@@ -78,7 +78,7 @@ public sealed class Scene
         var middle = Vector2.Lerp(eye, at, 0.5f);
         float half = Mathf.Min(reach, 40f + Vector2.Distance(eye, at));
         lo = new Vector3(middle.x - half, -4f, middle.y - half);
-        hi = new Vector3(middle.x + half, 45f, middle.y + half);
+        hi = new Vector3(middle.x + half, key == ConeLanding.Key ? 96f : 45f, middle.y + half);
         foreach (var b in plan.buildings) _ = TestGrounds.LookAt(ground, b.at.x, b.at.y);
         foreach (var b in plan.buildings.Where(b => b.kit != null)) Lit(SettlementKinds.Make(b, CottageDress.Below(b, ground.Height)), new Vector3(CottageDress.Corner(b).x, b.floor, CottageDress.Corner(b).y), Quaternion.Euler(0f, b.Turn, 0f), b.mirrored);
         foreach (var (recipe, corner, turn) in plan.pieces) Lit(recipe, corner, Quaternion.Euler(0f, turn, 0f), false);
@@ -87,6 +87,11 @@ public sealed class Scene
         Scattered(eye);
         Blades(eye);
         Glows(eye, reach);
+        if (key == ConeLanding.Key)
+        {
+            int k = 0;
+            foreach (var (at2, turn, f) in ConeFolk.At(hour)) new FolkDrawn(Skin, at2.x * 7.3f + k++).Draw(new Vector3(at2.x, FloorAt(at2.x, at2.y) + f.up, at2.y), turn, f);
+        }
         if (key != HomeVillageMade.Key) return;
         var site = HomeVillageMade.Plan.site;
         int n = 0;
@@ -105,7 +110,7 @@ public sealed class Scene
         {
             foreach (var g in r.glows)
             {
-                if (g.look == CityLooks.HomeFlameHigh) continue;
+                if (g.look == CityLooks.HomeFlameHigh || g.look.StartsWith("kit.glass") || g.look == CityLooks.Linen) continue;
                 var at = g.at;
                 if (!float.IsNaN(mirror)) at.x = mirror - at.x;
                 at = corner + turn * at;
@@ -140,6 +145,7 @@ public sealed class Scene
     void Ground(Vector2 eye)
     {
         var rings = new (float from, float to, float step, float under)[] { (0f, 11f, 0.12f, 0f), (10.8f, 34f, 0.35f, 0.01f), (33f, 120f, 1f, 0.03f), (118f, 420f, 3f, 0.1f), (416f, 1500f, 8f, 0.4f) };
+        if (plan.key == ConeLanding.Key) rings = new[] { rings[0], rings[1], (33f, 150f, 0.6f, 0.03f), (149f, 760f, 2f, 0.12f), (756f, 1500f, 6f, 0.4f) };
         foreach (var (from, to, step, under) in rings)
         {
             int i0 = Mathf.Max(0, Mathf.FloorToInt((eye.x - to) / step)), i1 = Mathf.Min(Mathf.FloorToInt(ground.Size / step) - 1, Mathf.CeilToInt((eye.x + to) / step));

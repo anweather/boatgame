@@ -112,6 +112,7 @@ public static class TestGrounds
         [StiltQuarter.Key] = StiltGround.Laid(StiltQuarter.Key, false),
         [StiltQuarter.LowKey] = StiltGround.Laid(StiltQuarter.LowKey, true),
         [CapLanding.Key] = CapLanding.Drawn(),
+        [ConeLanding.Key] = ConeLanding.Drawn(),
     };
 
     public static ITestGround Current { get; private set; } = all[Valley];

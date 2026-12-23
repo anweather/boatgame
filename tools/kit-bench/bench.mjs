@@ -11,8 +11,8 @@ const root = resolve(here, '../..');
 const boat = join(root, 'unity/Assets/Boat');
 const build = join(here, 'build');
 const kitShaders = join(boat, 'Scripts/Materials/Shaders');
-const ShadowSize = 4096, Sun = 1, Canopies = 32, Lamps = 40;
-const Glows = { 'cap.lantern': 0.5, 'cap.glowmoss': 0.36 };
+const ShadowSize = 4096, Sun = 1, Canopies = 32, Lamps = 64, Smokes = 12;
+const Glows = { 'cap.lantern': 0.5, 'cap.glowmoss': 0.36, 'kit.glassblue': 0.8, 'kit.glassgreen': 0.6, 'kit.glassamber': 0.5, 'kit.glassruby': 0.7, 'kit.glassclear': 0.3 };
 
 const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((most, f) => {
   if (f.name === 'bin' || f.name === 'obj' || f.name === 'build') return most;
@@ -113,11 +113,11 @@ export function draw(o) {
 function shineOf(scene, o, light) {
   const near = [0, 1, 2].map((i) => scene.eye[i] + 0.3 * (scene.at[i] - scene.eye[i])), from = (p) => Math.hypot(...p.map((v, i) => v - near[i]));
   const caps = [...(scene.canopies ?? [])].sort((a, b) => from(a.slice(0, 3)) - a[3] - from(b.slice(0, 3)) + b[3]).slice(0, Canopies);
-  const lamps = o.lit ? [...(scene.lamps ?? [])].filter((l) => !(l.look in Glows) || l.size > 0).sort((a, b) => from(a.at) - 6 * a.size - from(b.at) + 6 * b.size).slice(0, Lamps) : [];
+  const lamps = o.lit ? [...(scene.lamps ?? [])].filter((l) => (!(l.look in Glows) || l.size > 0) && !(l.look === 'kit.linen' && o.lamps)).sort((a, b) => from(a.at) - 6 * a.size - from(b.at) + 6 * b.size).slice(0, Lamps) : [];
   const high = light.high ?? light.behind, low = light.low ?? light.behind;
   return {
     _BenchCanopies: caps.flat(), _BenchLamps: lamps.flatMap((l) => [...l.at, 4 + 7 * l.size]),
-    _BenchLampColours: lamps.flatMap((l) => [...l.colour.map((c) => (0.65 * linear(c) + 0.2) * o.lit * (0.35 + 1.5 * l.size) * (l.look === 'cap.glowmoss' ? 0.55 : 1.4)), 0]),
+    _BenchLampColours: lamps.flatMap((l) => [...l.colour.map((c) => (0.65 * linear(c) + 0.2) * o.lit * (0.35 + 1.5 * l.size) * (l.look === 'cap.glowmoss' ? 0.55 : l.look.startsWith('kit.glass') ? 0.9 : 1.4)), 0]),
     _BenchCounts: [caps.length, lamps.length, o.shade, o.wet ?? 0], _BenchHaze: [...(o.air ?? [0, 0]), ...(o.mist ?? [0, 0])],
     _BenchHigh: [...high.map(linear), 0], _BenchLow: [...low.map(linear), 0], _BenchGlow: [...(light.glow ?? [0, 0, 0]).map(linear), light.high || light.low ? 1 : 0],
   };
@@ -164,7 +164,7 @@ function drawn(o, folder) {
       base: painted?.name ?? 'white',
       wet: skin.look === 'water',
       lamp: skin.look.endsWith(' glow'),
-      globals: { _BaseColor: [...(skin.look.startsWith('kit.homeflame') ? own.map((c) => c * 0.06) : own), 1], _Smoothness: missing ? kit.missingGloss : skin.smoothness >= 0 ? skin.smoothness : material.smoothness, _BenchLayer: skin.layers, _BenchEmission: missing ? own.map((c) => c * linear(kit.missingGlow)) : skin.look.endsWith(' glow') ? own.map((c) => c * (o.lamps ?? 0) * (skin.look === 'lamp glow' ? 1 : 0.07)) : own.map((c) => c * glow) },
+      globals: { _BaseColor: [...(skin.look.startsWith('kit.homeflame') ? own.map((c) => c * 0.06) : skin.look.startsWith('kit.glass') ? own.map((c) => c * 0.4) : own), 1], _Smoothness: missing ? kit.missingGloss : skin.smoothness >= 0 ? skin.smoothness : material.smoothness, _BenchLayer: skin.layers, _BenchEmission: missing ? own.map((c) => c * linear(kit.missingGlow)) : skin.look.endsWith(' glow') ? own.map((c) => c * (o.lamps ?? 0) * (skin.look === 'lamp glow' ? 1 : 0.07)) : own.map((c) => c * glow) },
     };
   }));
   for (const p of Object.values(paintings)) texture(p.name, p, 'repeat', p.name === 'straw' ? 'nearest' : 'linear');
@@ -229,7 +229,7 @@ function drawn(o, folder) {
       seq.step('whole.vert.spv', 'open', reflects.open, { globals: eye, outputs: [`open${size}`], images: { _BenchFacings: `facing${size}` } });
       seq.step('whole.vert.spv', 'smooth', reflects.smooth, { globals: eye, outputs: [`smooth${size}`], images: { _BenchFacings: `facing${size}`, _BenchOpen: `open${size}` } });
     }
-    const behind = [...light.behind.map(linear), 1], air = { _BenchHorizon: behind, _BenchZenith: [...(o.zenith ?? light.behind).map(linear), 1], _BenchFlip: [1, o.haze || 1e9, o.lamps ? 1 : 0, 0], _BenchShallow: o.sea ? [...o.sea.slice(0, 3).map(linear), o.sea[6]] : [0.12, 0.105, 0.075, 1.3], _BenchDeep: o.sea ? [...o.sea.slice(3, 6).map(linear), 0] : [0.045, 0.065, 0.05, 0] };
+    const behind = [...light.behind.map(linear), 1], air = { _BenchHorizon: behind, _BenchZenith: [...(o.zenith ?? light.behind).map(linear), 1], _BenchFlip: [1, o.haze || 1e9, o.lamps ? 1 : 0, 0], _BenchSmokes: (kit.scene?.smokes ?? []).slice(0, Smokes).flatMap((s) => s.at), _BenchSmokeForms: (kit.scene?.smokes ?? []).slice(0, Smokes).flatMap((s) => s.form), _BenchSmokeCount: [Math.min(Smokes, kit.scene?.smokes?.length ?? 0), 0.25 + 0.95 * (o.lamps ? 1 : 0), 0, 0], _BenchShallow: o.sea ? [...o.sea.slice(0, 3).map(linear), o.sea[6]] : [0.12, 0.105, 0.075, 1.3], _BenchDeep: o.sea ? [...o.sea.slice(3, 6).map(linear), 0] : [0.045, 0.065, 0.05, 0] };
     const lit = (into, depth, things, globals, open) => things.forEach((s, k) => seq.step('kit.vert.spv', 'kit', reflects.kit, {
       globals: { ...globals, ...s.globals }, outputs: [into], depth, draw: kit.scene && into !== `lit${size}` ? { ...s.draw, cull: false } : s.draw, wipe: k ? [] : [...(kit.scene ? [] : [[into, behind]]), [depth, [0, 0, 0, 0]]],
       images: { _BaseMap: s.base, _MainLightShadowmapTexture: shadows[i].name, _ScreenSpaceOcclusionTexture: open },

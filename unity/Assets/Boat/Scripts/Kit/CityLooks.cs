@@ -81,8 +81,9 @@ public static class CityLooks
     public const string RedBoard = "kit.redboard", OchreBoard = "kit.ochreboard", WhiteBoard = "kit.whiteboard";
     public const string CapSkin = "kit.capskin", CapCrown = "kit.capcrown", CapRim = "kit.caprim", CapGill = "kit.capgill", CapFoot = "kit.capfoot", MilkPool = "kit.milkpool", CapBrown = "kit.capbrown";
     public const string HomeStraw = "kit.homestraw", HomeThatch = "kit.homethatch", HomeGrey = "kit.homegrey", HomeDark = "kit.homedark", Drift = "kit.drift", DarkWood = "kit.darkwood", Coral = "kit.coral", OldCoral = "kit.oldcoral", Saffron = "kit.saffron", Pandanus = "kit.pandanus", Indigo = "kit.indigo", Flame = "kit.flame", FlameDeep = "kit.flamedeep", FlameGold = "kit.flamegold", Leaf = "kit.leaf", LeafLight = "kit.leaflight", LeafDeep = "kit.leafdeep", TreeBark = "kit.treebark", GourdSkin = "kit.gourdskin", HomeFlameLow = "kit.homeflamelow", HomeFlameHigh = "kit.homeflamehigh", Tidepool = "kit.tidepool";
+    public const string LavaSheen = "kit.lavasheen", LavaRust = "kit.lavarust", AshStone = "kit.ashstone", PumiceWarm = "kit.pumicewarm", Travertine = "kit.travertine", BreadCrust = "kit.breadcrust", GlassBlue = "kit.glassblue", GlassGreen = "kit.glassgreen", GlassAmber = "kit.glassamber", GlassRuby = "kit.glassruby", GlassClear = "kit.glassclear", SpringWater = "kit.springwater";
     public const string Missing = "kit.missing";
-    public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Plait, OldPlait, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining, OldPlank, Soot, Linen, Madder, Woad, Smoked, Stockfish, RedBoard, OchreBoard, WhiteBoard, CapSkin, CapCrown, CapRim, CapGill, CapFoot, MilkPool, CapBrown, HomeStraw, HomeThatch, HomeGrey, HomeDark, Drift, DarkWood, Coral, OldCoral, Saffron, Pandanus, Indigo, Flame, FlameDeep, FlameGold, Leaf, LeafLight, LeafDeep, TreeBark, GourdSkin, HomeFlameLow, HomeFlameHigh, Tidepool };
+    public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Plait, OldPlait, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining, OldPlank, Soot, Linen, Madder, Woad, Smoked, Stockfish, RedBoard, OchreBoard, WhiteBoard, CapSkin, CapCrown, CapRim, CapGill, CapFoot, MilkPool, CapBrown, HomeStraw, HomeThatch, HomeGrey, HomeDark, Drift, DarkWood, Coral, OldCoral, Saffron, Pandanus, Indigo, Flame, FlameDeep, FlameGold, Leaf, LeafLight, LeafDeep, TreeBark, GourdSkin, HomeFlameLow, HomeFlameHigh, Tidepool, LavaSheen, LavaRust, AshStone, PumiceWarm, Travertine, BreadCrust, GlassBlue, GlassGreen, GlassAmber, GlassRuby, GlassClear, SpringWater };
 
     static readonly Dictionary<string, (KitLook paint, TintRatio layer)> shared = new()
     {
@@ -154,6 +155,18 @@ public static class CityLooks
         { HomeFlameLow, (KitLook.Cloth, T(1.07, 0.9, 0.45)) },
         { HomeFlameHigh, (KitLook.Cloth, T(1.07, 0.52, 0.12)) },
         { Tidepool, (KitLook.Resin, T(0.27, 1.2, 6.6)) },
+        { LavaSheen, (KitLook.Stone, T(0.75, 0.7162, 0.7714)) },
+        { LavaRust, (KitLook.Stone, T(0.9737, 0.6081, 0.5)) },
+        { AshStone, (KitLook.Stone, T(1.237, 1.203, 1.229)) },
+        { PumiceWarm, (KitLook.Stone, T(1.737, 1.622, 1.543)) },
+        { Travertine, (KitLook.Stone, T(2.105, 1.676, 1.257)) },
+        { BreadCrust, (KitLook.Stone, T(1.737, 1.135, 0.5714)) },
+        { GlassBlue, (KitLook.Resin, T(0.0641, 0.5778, 7.75)) },
+        { GlassGreen, (KitLook.Resin, T(0.1154, 1.044, 4.125)) },
+        { GlassAmber, (KitLook.Resin, T(1.154, 1.111, 1.25)) },
+        { GlassRuby, (KitLook.Resin, T(0.9231, 0.1778, 1.125)) },
+        { GlassClear, (KitLook.Resin, T(0.52, 1.36, 7.4)) },
+        { SpringWater, (KitLook.Resin, T(0.141, 0.756, 4.5)) },
         { MilkPool, (KitLook.Resin, T(0.8, 1.44, 7.4)) },
     };
 

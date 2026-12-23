@@ -157,6 +157,7 @@ public static class TestGroundVillages
         [StiltQuarter.Key] = new(() => StiltQuarter.Settlement(Stilt, StiltQuarter.Key)),
         [StiltQuarter.LowKey] = new(() => StiltQuarter.Settlement(StiltLow, StiltQuarter.LowKey)),
         [CapLanding.Key] = new(CapLanding.Settlement),
+        [ConeLanding.Key] = new(ConeLanding.Settlement),
         [CoastalVillage.Key] = new(() => CoastalVillage.Settlement(Coastal)),
         [FieldVillage.Key] = new(() => FieldVillage.Settlement(Field)),
         [ForestVillage.Key] = new(() => ForestVillage.Settlement(ForestPads)),
