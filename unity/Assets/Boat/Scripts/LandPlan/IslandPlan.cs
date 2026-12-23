@@ -81,6 +81,7 @@ public sealed class IslandPlan
     public static System.Func<IslandPlan, List<FineArea>> FineAreasOf;
     public static System.Func<IslandPlan, Vector2, float, float> VillageWorksDrawnFine;
     public static System.Func<IslandPlan, float> VillageReachOf;
+    public static System.Func<IslandPlan, Vector2, bool> VillageStandsOn;
 
     public float VillageReach => Mathf.Max(villageRound, VillageReachOf?.Invoke(this) ?? 0f);
     [System.ThreadStatic] static bool drawingFine;

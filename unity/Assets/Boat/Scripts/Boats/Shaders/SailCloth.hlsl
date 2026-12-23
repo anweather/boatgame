@@ -3,6 +3,8 @@
 #define BOAT_SAIL_CLOTH_INCLUDED
 
 float4 _SailMetres;
+float _SailMarked;
+TEXTURE2D(_SailMark); SAMPLER(sampler_SailMark);
 
 float SailHash(float2 p)
 {
@@ -122,6 +124,12 @@ void ApplySailCloth(float2 uv, inout SurfaceData s)
     c *= 1.0 - 0.3 * patchStitch - 0.1 * inPatch * (1.0 - smoothstep(0.0, 0.03 + sailBlur, min(toPatch.x, toPatch.y)));
     c = lerp(c, c * half3(1.04, 1.04, 1.06), 0.5 * bleach);
     c *= 1.0 - 0.4 * mildew;
+    [branch] if (_SailMarked > 0.0)
+    {
+        half4 mark = SAMPLE_TEXTURE2D(_SailMark, sampler_SailMark, uv);
+        float worn = 0.93 - 0.3 * smoothstep(0.45, 0.9, SailNoise(m * 7.0)) * SailNoise(m * float2(60.0, 60.0));
+        c = lerp(c, mark.rgb * (0.35 + 0.95 * dot(c, half3(0.3, 0.6, 0.1))), mark.a * worn);
+    }
     s.albedo = s.albedo * 0.0 + _BaseColor.rgb * 0.92 * c;
     s.smoothness = min(s.smoothness, 0.12);
 }

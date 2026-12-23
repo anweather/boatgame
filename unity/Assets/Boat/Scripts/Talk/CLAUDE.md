@@ -335,6 +335,8 @@ half of drawing them: what a scene needs each moment, from their days.
 - **Its people are handed over:** where every `TalkHome` has a `household` (`TalkMember`: age, job, trade), `Townsfolk.Of`
   takes them as they are (`HandedOver`, `Employ`): the trade's workplace by the voice's `days.trades`, `@home` at their own
   door, by the thing at `TalkHome.craft` when there is one. An old one may keep a grown one's job (the cook, the net-mender).
+- **Its own posts** (#149): `CrowdSettings.posted` gives a person's stay a set place and way to face (`CrowdPost`) in place of the ground's stand, and walks are led to it;
+  `CityCrowd.Stays(person, day)` hands the whole day out as stays and ways (`CrowdStay`). Unset, nothing changes. The home village's fill it (`HomeVillageAlive`).
 - **Its own numbers travel with it:** `TalkTown.habits` (`PeopleSettings`), `standing` (`CrowdSettings`) and
   `waysMeetWithin` (the street graph's joins); `Folk`, `CityCrowd` and `StreetGraph` take them when given none.
 - **Its voice and day** are `CityVoices.Villages` and `CityDays.Villages` (id `home`), from `docs/design/cities/home/`, whose

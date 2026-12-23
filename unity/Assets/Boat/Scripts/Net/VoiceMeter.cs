@@ -11,6 +11,7 @@ public class VoiceMeter : MonoBehaviour
     readonly object gate = new();
 
     public float Level { get; private set; }
+    public float Quick { get; private set; }
 
     void Update()
     {
@@ -27,13 +28,13 @@ public class VoiceMeter : MonoBehaviour
 
     void OnAudioFilterRead(float[] data, int channels)
     {
-        float loud = NetVoice.Loud;
+        Quick = VoiceEar.Level(data);
         lock (gate)
         {
             for (int i = 0; i < data.Length; i++)
             {
                 sum += data[i] * data[i];
-                data[i] *= loud;
+                data[i] *= NetVoice.Loud;
             }
             count += data.Length;
         }

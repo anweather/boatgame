@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
+[PlaceTool("fjord-town")]
 public static class FjordTownTool
 {
     public const float FromX = 255f, FromZ = 295f, ToX = 565f, ToZ = 895f, Step = 0.5f, Cut = 0.2f, Low = -16f, High = 72f;
@@ -13,7 +14,7 @@ public static class FjordTownTool
     public static int Run(string[] args)
     {
         string into = args.Length > 1 ? args[1] : "fjord-town.png";
-        var plan = TestGroundVillages.Town;
+        var plan = FjordTownDrawn.Plan;
         Print(plan);
         Draw(plan, into);
         if (args.Length > 2) Section(plan, args[2]);
@@ -97,7 +98,7 @@ public static class FjordTownTool
         _ => new Color(0.75f, 0.62f, 0.45f),
     };
 
-    sealed class Sheet
+    internal sealed class Sheet
     {
         public readonly Picture pic;
         public readonly float fromX, fromZ, step;

@@ -6,7 +6,7 @@ using UnityEngine;
 
 public class FjordTownTests
 {
-    static readonly FjordTownPlan plan = TestGroundVillages.Town;
+    static readonly FjordTownPlan plan = FjordTownDrawn.Plan;
 
     [Test]
     public void ItIsATownOfFourHundredToFifteenHundredPeopleInItsQuarters()

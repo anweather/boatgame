@@ -1,0 +1,24 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+// The settlements' own kinds of building behind one face (D56): a settlement plan's building names its kind (SettlementBuilding.kit) and this finds the kit that makes it in the list of places (PlaceList), so the drawer and the kit bench name none; which of a plan's buildings of a kind to show side by side, the ones that differ most, and what each is in words.
+public static class SettlementKinds
+{
+    public static KitRecipe Make(SettlementBuilding h, Func<Vector2, float> below = null) => PlaceList.KitOf(h.kit).make(h, below);
+
+    public static string Said(SettlementBuilding h) => PlaceList.KitOf(h.kit).said(h);
+
+    public static List<int> Shown(SettlementPlan plan, string kind, int count)
+    {
+        var kit = PlaceList.KitOf(kind);
+        var all = Enumerable.Range(0, plan.buildings.Count).Where(i => plan.buildings[i].kit == kind).ToList();
+        var said = all.ToDictionary(i => i, i => kit.features(plan.buildings[i]));
+        var shown = new List<int>();
+        int Apart(int i, int o) => said[i].Where((f, k) => f != said[o][k]).Count();
+        while (shown.Count < count && shown.Count < all.Count)
+            shown.Add(all.Where(i => !shown.Contains(i)).OrderByDescending(i => shown.Count == 0 ? said[i].Count(f => f.StartsWith("+")) + kit.firstShown(plan.buildings[i]) : shown.Min(o => Apart(i, o)) * 10 + shown.Sum(o => Apart(i, o))).First());
+        return shown;
+    }
+}

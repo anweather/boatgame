@@ -182,7 +182,7 @@ public partial class Sailor
             if (h == null || h.carried) continue;
             var shoulder = ShoulderOf(eyes, body, i);
             var hand = h.HandAt(shoulder, ArmReach(i), true);
-            leans = Mathf.Max(leans, Grips.Lean(AboardSums.ShoulderOver(shoulder.y, lowered, restLowered), hand.y, ArmReach(i)));
+            leans = Mathf.Max(leans, RobotBody.Leans(robot, AboardSums.ShoulderOver(shoulder.y, lowered, restLowered), hand.y, ArmReach(i)));
             step += Grips.Step(shoulder, hand, ArmReach(i));
             gripsAt += boat.transform.InverseTransformPoint(hand).z;
             grips++;
