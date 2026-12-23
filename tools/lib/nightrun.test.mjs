@@ -6,8 +6,8 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { editorKeeper, flakesDue, openFlakeIssues, readFlakes, runStages } from './nightrun.mjs';
-import { checksOf, countsOf, failures } from './nightly.mjs';
+import { editorKeeper, flakesDue, lockKeeper, openFlakeIssues, readFlakes, runStages } from './nightrun.mjs';
+import { checksOf, countsOf, failures, lockSaid } from './nightly.mjs';
 import { madeUpNight } from './madeupnight.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -154,6 +154,74 @@ test('no stage begins when the time for second runs is gone', async () => {
   const done = await runStages(stages, { step: async (s) => { given.push(s.minutes); left -= 15; return { code: 0, text: '', minutes: 15 }; }, editor: editorKeeper({}), hasBuild: () => true, minutesLeft: () => left });
   assert.deepEqual(given, [5, 15]);
   assert.equal(done.c.notRun, 'no time left');
+});
+
+function underTheLock(done) {
+  let held = false;
+  const under = [], outside = [];
+  for (const d of done) {
+    if (d === 'lock') held = true;
+    else if (d === 'unlock') held = false;
+    else if (/^(first|again|develop) /.test(d)) (held ? under : outside).push(d.split(' ')[1]);
+  }
+  return { under, outside };
+}
+const noUnity = ['corePlain', 'faults', 'core', 'golden'];
+
+test('no stage without Unity runs under the graphics lock, and every stage with it does; the Editor is closed before it is let go', () => night({ first: { guards: all } }, ({ done, html, night: n }) => {
+  const { under, outside } = underTheLock(done);
+  assert.deepEqual(outside.toSorted(), noUnity.toSorted());
+  assert.ok(under.length > 5 && under.every((k) => !noUnity.includes(k)), under.join());
+  assert.equal(done.filter((d) => d === 'lock').length, 1);
+  assert.ok(done.indexOf('unlock') > done.indexOf('first bench') && done.indexOf('unlock') < done.indexOf('first corePlain'));
+  assert.ok(done.indexOf('close') < done.indexOf('unlock'));
+  assert.match(html, /The graphics lock: held \d\d:\d\d to \d\d:\d\d \(0 min\)\./);
+  assert.equal(n.lock.length, 1);
+}));
+
+test('an Editor still open when the lock is let go is closed first', () => night({ only: ['editor', 'core'] }, ({ done }) => {
+  assert.deepEqual(done.slice(0, 5), ['lock', 'open', 'first editor', 'close', 'unlock']);
+}));
+
+test('a red with no Unity in it runs again without the lock; a red guard takes it again', async () => {
+  await night({ first: { guards: all, core: failedTest('Sea.Swells') } }, ({ done }) => assert.equal(done.filter((d) => d === 'lock').length, 1));
+  await night({ first: { guards: walkRed, core: failedTest('Sea.Swells') }, again: { guards: walkAgain } }, ({ done }) => {
+    assert.equal(done.filter((d) => d === 'lock').length, 2);
+    const { under, outside } = underTheLock(done.slice(done.lastIndexOf('lock')));
+    assert.deepEqual([under, outside], [['guards'], ['core']]);
+  });
+});
+
+test('a second run that cannot have the lock did not run, and what needs none still does', () => night({ first: { guards: walkRed, core: failedTest('Sea.Swells') }, lock: { first: 'held' } }, ({ done, ran, night: n, line }) => {
+  assert.ok(ran.every((r) => noUnity.includes(r.key)), ran.map((r) => r.key).join());
+  assert.ok(!done.includes('open'));
+  assert.equal(n.steps.build.notRun, 'waited for the graphics lock past its deadline');
+  assert.match(line, /did not run/);
+}));
+
+test("after a batch the nightly takes no lock itself: each tool takes its own", () => night({ afterBatch: true, first: { guards: all } }, ({ done, html }) => {
+  assert.ok(!done.includes('lock') && !done.includes('unlock'));
+  assert.match(html, /taken by each tool for itself/);
+}));
+
+test('the waits for the lock together never pass their hour, and a wait never passes the time the second runs have left', async () => {
+  let clock = 0, get = false;
+  const asked = [];
+  const lock = lockKeeper({ now: () => clock, release: () => {}, waitMinutes: 60, take: async (most) => { asked.push(most); if (get) return {}; clock += most * 60000; return null; } });
+  assert.match(await lock.want(25), /graphics lock/);
+  assert.match(await lock.want(), /graphics lock/);
+  assert.match(await lock.want(), /graphics lock/);
+  assert.deepEqual(asked, [25, 35, 0]);
+  get = true;
+  assert.equal(await lock.want(), null);
+  assert.equal(await lock.want(), null);
+  assert.equal(asked.length, 4);
+  clock += 150 * 60000;
+  assert.equal(lock.spans[0].to, null);
+  lock.free();
+  lock.free();
+  assert.deepEqual(lock.spans, [{ from: 60 * 60000, to: 210 * 60000 }]);
+  assert.match(lockSaid(lock.spans), /\(150 min\)/);
 });
 
 const flake = (date, check = 'guard hands') => `${date} | ${check} | abcdef1234 | first 1 | again 0`;

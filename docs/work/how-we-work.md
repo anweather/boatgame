@@ -558,7 +558,8 @@ playthrough of the problem areas, the golden views, the quick scripted run twice
 players, the frame rate, the core's plain and long sets, the planted faults and the logs' errors, when the tip
 has changed outside `docs/` since the last night (`tools/CLAUDE.md`, "The nightly run"). It never touches a builder's
 clone; it waits up to an hour for the graphics lock and for the PC to be given back (`desktop-lock.txt` empty or gone) and otherwise skips the night, saying so in
-`C:\Users\Andrew\Nightly\summary.md`. Builders: leave nothing holding the lock overnight.
+`C:\Users\Andrew\Nightly\summary.md`. It lets the lock go once its frame rate step has ended, before its hours of core tests (#1669), so pictures
+can be taken from then. Builders: leave nothing holding the lock overnight.
 
 **Where it looks (T178):** the work line, `develop`, named once in `tools/lib/branches.mjs`. The scheduler's
 `C:\Users\Andrew\Nightly\nightly.cmd` (written by `node tools/make/nightly-install.mjs install`) moves the clone to
