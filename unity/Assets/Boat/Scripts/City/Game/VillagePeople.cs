@@ -56,6 +56,7 @@ public class VillagePeople : MonoBehaviour
     readonly List<float> metres = new();
     readonly HashSet<int> wasWhole = new();
     readonly Dictionary<int, PersonPose> laid = new();
+    readonly Dictionary<int, float> struck = new();
     int seed;
     Vector2 centre;
 
@@ -227,6 +228,14 @@ public class VillagePeople : MonoBehaviour
         if (!gone) made.talk?.Step(t, eye, cam.transform.forward);
     }
 
+    void Strikes(int person, in LiveNow n, Vector3 eye)
+    {
+        if (!n.seen || n.act == null || n.act.thing != PersonThing.Mallet) return;
+        float was = struck.TryGetValue(person, out float then) ? then : float.MaxValue;
+        struck[person] = n.actTime;
+        if (ActsHeard.Strikes(n.act, was, n.actTime, out int nth)) HeardHere.Play(ActsHeard.Blow(seed, person, nth, n.at, n.Turned), eye);
+    }
+
     void Everybody(Vector3 eye, float t)
     {
         var people = made.alive.life.people;
@@ -240,6 +249,7 @@ public class VillagePeople : MonoBehaviour
             if (n.seen && !n.walks && Watches != null && Watches(made.alive, p.index) is { } watched) n.looks = watched;
             now.Add(n);
             float far = n.seen ? (n.at - eye).magnitude : float.PositiveInfinity;
+            Strikes(p.index, n, eye);
             metres.Add(wasWhole.Contains(p.index) ? far - Lets : far);
         }
         var levels = LevelsOf(metres);

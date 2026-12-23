@@ -65,6 +65,15 @@
     <Compile Include="$(Game)World/ChancesInPlay.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/FreakWaves.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/GreatBacks.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/Sounds.cs" Link="Game/World/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/HeardHere.cs" Link="Game/World/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/Uneven.cs" Link="Game/World/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/VoiceRoom.cs" Link="Game/World/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/AfloatHeard.cs" Link="Game/World/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/BirdsMurmur.cs" Link="Game/Life/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Ashore/AshoreHeard.cs" Link="Game/Life/Ashore/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/AboardHeard.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/HereRecipes.cs" Link="Game/Sound/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/WhaleHeard.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/ChafeSaved.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WeatherCells.cs" Link="Game/%(Filename)%(Extension)" />

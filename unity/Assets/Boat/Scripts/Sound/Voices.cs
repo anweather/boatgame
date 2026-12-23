@@ -32,6 +32,8 @@ public static class Voices
     static readonly Dictionary<AudioClip, float[]> data = new();
     static readonly Dictionary<long, AnimationCurve> curves = new();
     static AudioSource[] pool;
+    static bool[] busy;
+    static int[] matters;
     static Transform root;
     static int next;
 
@@ -40,6 +42,8 @@ public static class Voices
         if (pool != null && root != null) return;
         root = new GameObject("Sounds") { hideFlags = HideFlags.DontSave }.transform;
         pool = new AudioSource[40];
+        busy = new bool[pool.Length];
+        matters = new int[pool.Length];
         for (int i = 0; i < pool.Length; i++)
         {
             var go = new GameObject("Sound: one-shot") { hideFlags = HideFlags.DontSave };
@@ -75,17 +79,15 @@ public static class Voices
         if (voice.source != null) Object.Destroy(voice.source.gameObject);
     }
 
-    public static void Play(string group, AudioClip clip, Vector3? at, float volume, float pitch = 1f, float near = 2f, float far = 120f)
+    public static void Play(string group, AudioClip clip, Vector3? at, float volume, float pitch = 1f, float near = 2f, float far = 120f, int matter = HeardHere.Usual, float late = 0f)
     {
         if (clip == null || volume <= 1e-4f) return;
         MakePool();
-        AudioSource s = null;
-        for (int k = 0; k < pool.Length && s == null; k++)
-        {
-            var c = pool[(next + k) % pool.Length];
-            if (!c.isPlaying) s = c;
-        }
-        if (s == null) s = pool[next % pool.Length];
+        for (int k = 0; k < pool.Length; k++) busy[k] = pool[k].isPlaying;
+        int chosen = VoiceRoom.For(busy, matters, next, matter);
+        if (chosen == VoiceRoom.None) return;
+        var s = pool[chosen];
+        matters[chosen] = matter;
         next = (next + 1) % pool.Length;
         bool placed = at.HasValue;
         Place(s, near, placed ? far : 0f);
@@ -93,9 +95,10 @@ public static class Voices
         s.clip = clip;
         s.volume = Mathf.Clamp01(volume);
         s.pitch = Mathf.Clamp(pitch * Lift, 0.3f, 2.5f);
-        s.Play();
+        if (late > 0f) s.PlayDelayed(late);
+        else s.Play();
         if (Tracking)
-            Shots.Add(new Shot { group = group, clip = clip, start = GameClock.Time, volume = s.volume, pitch = s.pitch, near = near, far = far, at = placed ? at.Value : Vector3.zero, placed = placed });
+            Shots.Add(new Shot { group = group, clip = clip, start = GameClock.Time + late, volume = s.volume, pitch = s.pitch, near = near, far = far, at = placed ? at.Value : Vector3.zero, placed = placed });
     }
 
     public static void Lifted(float lift)
