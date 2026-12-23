@@ -46,7 +46,7 @@ public static class SettingsApplied
             if (urp.msaaSampleCount != samples) urp.msaaSampleCount = samples;
         }
         CloudFeature.FullDetail = Settings.Detail >= 2;
-        CloudsLight.LowDetail = Settings.Detail == 0;
+        CloudsLight.Choose(Settings.Detail, Settings.DetailGiven, Settings.CloudsKeptLight, SystemInfo.graphicsDeviceVendor, SystemInfo.graphicsDeviceName, SystemInfo.graphicsMemorySize);
         GrassShells.Few = GrassPlan.FewAt(Settings.Detail);
     }
 }
