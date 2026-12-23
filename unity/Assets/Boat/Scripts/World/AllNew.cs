@@ -11,6 +11,7 @@ public static class AllNew
         new("all-looks", "the new looks of the sky and the sea"),
         new("slow-sun", "the slow sun at dusk and dawn"),
         new("beach", "the beach and the shallows"),
+        new("cay-made", "the island one wakes on, with the camp somebody left"),
         new("raft-made", "the raft made a home"),
         new("ship-made", "the crew's ship as a home"),
         new("home-village-made", "the home village as made"),

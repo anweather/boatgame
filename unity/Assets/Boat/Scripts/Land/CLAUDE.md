@@ -205,6 +205,9 @@ mast, skip point, wash up, lost.
 
 ### How a game begins (`Castaway`, D16)
 
+- With `-cay-made` (off) the starting island is the made cay: `../../../../docs/islands-and-land.md`, "The starting cay made".
+  `Castaway` then lays its parts by `CayPlan` and wakes the player lying down.
+
 - Wrecked on the starting island (`IslandPlan.Wreck`), with logs and a mast
   on the beach to carry to the shallows and lay into a raft. The raft itself
   waits there hidden until needed (`Boat.Stow`) until it is built. The logs

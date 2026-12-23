@@ -1196,3 +1196,17 @@ were. Every copy of the game in a crew must start alike: the trunks are solid.
   footpath. Inside a palm isle's thickest grove the game's own palms, as they are today, take it to 122k near.
 - **Pictures without Unity:** `tools/ashore-bench/`; kept in `docs/design/studies/ashore/`.
 - **Still painted ground:** the kinds with no rules, the wide open beaches, faces steeper than 1.3, and the cities' islands.
+
+## The starting cay made (`-cay-made`, off by default)
+
+- `CayPlan` (`LandPlan/`) is its shape, palms and places in the cay's own frame, `side` and `ahead`, ahead being the way the
+  starting wind blows, to the smoke. `IslandPlan.MakeWreck(seed, home, made)` gives the plan its `cay`; `IslandOptions.cayMade`
+  and `IslandWorld.MakeTheCay` choose it, `HomeGrownInPlay.Begin` reads the switch (`CaySwitch`). Off, `cay` is null and nothing changes.
+  Everybody in a crew starts with the same switch: its ground and trunks are solid.
+- `PalmGroves.Place` lays `CayPlan.Trees`; `PlantsStep` keeps plants off its places and the line of sight to the smoke (`CayPlan.Kept`);
+  `GroundPalette.Cay` is its paler, drier grass.
+- `Land/CayWreck`, `CayCamp`, `CayShore` and `CayTerns` are its things, laid through `CayLaid` as building kit recipes; `CayStep` makes them on
+  the worker and raises them. The wreck and her rag are drawn as far as the cay; the rest near.
+- `Castaway` puts the raft's logs, mast and the mould by `CayPlan` (`Dry` moves one up the beach where the wash would reach it) and wakes
+  the player lying down (`ILandCrew.WakeLying`): any step gets up, as from any rest.
+- Tests: `core/Tests.Integration.Islands/CayMadeTests.cs`. Pictures: `tools/sea-bench/cay-views.mjs`; the study: `docs/design/studies/the-cay/`.

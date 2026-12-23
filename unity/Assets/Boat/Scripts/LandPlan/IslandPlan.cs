@@ -61,6 +61,7 @@ public sealed class IslandPlan
         return paths;
     }
     public TallLand tall;
+    public CayPlan cay { get; private set; }
     public GrownHome Grown { get; private set; }
     public HomePlaces Places { get; private set; }
     public float GridStep { get; private set; }
@@ -237,7 +238,7 @@ public sealed class IslandPlan
 
     public static IslandPlan Wreck(int worldSeed) => IslandWorld.Current.Wreck(worldSeed);
 
-    public static IslandPlan MakeWreck(int worldSeed, IslandPlan home)
+    public static IslandPlan MakeWreck(int worldSeed, IslandPlan home, bool made = false)
     {
         {
             var to = home.DockHead;
@@ -257,11 +258,12 @@ public sealed class IslandPlan
             };
             p.Finish();
             var way = (to - p.centre).normalized;
+            if (made) p.cay = new CayPlan(p.centre, way, p.seed);
             float s = p.radius * 1.9f;
             while (s > 4f && p.Height(p.centre + way * s) < -1f) s -= 0.5f;
             p.dockFrom = p.centre + way * s;
             while (s > 4f && p.Height(p.centre + way * s) < 1f) s -= 0.5f;
-            p.village = p.centre + way * s;
+            p.village = made ? p.cay.World(CayPlan.Wakes) : p.centre + way * s;
             p.villageWay = way;
             return p;
         }
@@ -736,6 +738,7 @@ public sealed class IslandPlan
         if (Grown != null) return Grown.Shape(xz, out coral, out rock, out ashore, tunnels, path);
         if (made != null) return made.Shape(xz - centre, out coral, out rock, out ashore);
         if (tall != null) return tall.Shape(xz, out coral, out rock, out ashore);
+        if (cay != null) return cay.Shape(xz, out coral, out rock, out ashore);
         float ct = Mathf.Cos(turn), st = Mathf.Sin(turn);
         var bent = Bent(xz, out var np);
         float r = bent.magnitude;

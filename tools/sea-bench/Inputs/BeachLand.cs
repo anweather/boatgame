@@ -11,7 +11,9 @@ public static class BeachLand
 {
     const float Reach = 700f;
 
-    static string folder;
+    static string folder, stage;
+    static CayPlan cay;
+    static Vector2 stood;
     static readonly List<string> textures = new(), globals = new();
 
     static string F(float v) => float.IsFinite(v) ? v.ToString("R", CultureInfo.InvariantCulture) : "0";
@@ -71,11 +73,12 @@ public static class BeachLand
     {
         "home" => IslandPlan.Home(seed),
         "coral" => IslandPlan.Wreck(seed),
+        "cay" => new IslandWorld(new IslandOptions(homeGrown: true, cayMade: true)).Wreck(seed),
         "black" => IslandPlan.Forest(seed),
-        _ => throw new ArgumentException($"no beach {place}: home, coral or black"),
+        _ => throw new ArgumentException($"no beach {place}: home, coral, black or cay"),
     };
 
-    public static int Make(string into, string place, int seed)
+    public static int Make(string into, string place, int seed, string stage = "woken", float side = 0f, float ahead = 0f)
     {
         folder = into;
         Directory.CreateDirectory(folder);
@@ -89,7 +92,10 @@ public static class BeachLand
         float grid = island.step;
         float High(Vector2 local) => BeachPlants.GroundAt(island.heights, n, grid, plan.half, local);
 
-        var (shore, inland) = Frame(place, plan, island, High);
+        cay = plan.cay;
+        BeachLand.stage = stage;
+        stood = new Vector2(side, ahead);
+        var (shore, inland) = cay != null ? (Vector2.zero, cay.ahead) : Frame(place, plan, island, High);
         var along = new Vector2(inland.y, -inland.x);
         Ground(island, plan, shore);
         Grown(island, plan, shore, inland, along, seed, High);
@@ -97,6 +103,16 @@ public static class BeachLand
         Bed(island, plan);
         Maps(island, plan);
         var at = plan.centre + shore;
+        if (cay != null)
+        {
+            const int grid2 = 340;
+            var heights = new float[grid2 * grid2];
+            for (int j = 0; j < grid2; j++)
+                for (int i = 0; i < grid2; i++) heights[j * grid2 + i] = High(cay.Local(new Vector2((i - grid2 / 2) * 0.5f, (j - grid2 / 2) * 0.5f)));
+            Raw("own-heights.bin", heights);
+            var smoke = CayLand.SmokeFoot(seed);
+            Global("_BenchSmoke", smoke.x, smoke.y, smoke.z, 140f);
+        }
         var sb = new StringBuilder("{\n");
         sb.Append($"  \"place\": \"{place}\", \"kind\": \"{plan.kind}\", \"shore\": [{F(at.x)}, {F(at.y)}], \"inland\": [{F(inland.x)}, {F(inland.y)}], \"half\": {F(plan.half)}, \"grid\": {F(grid)}, \"points\": {n},\n");
         sb.Append($"  \"profile\": [{string.Join(", ", Enumerable.Range(-30, 71).Select(k => F(High(shore + inland * k))))}],\n");
@@ -223,15 +239,20 @@ public static class BeachLand
                     raft.Face(p, r, s);
                 }
         }
+        if (cay != null)
+        {
+            var (count, words) = CayLand.Stand(plan, high, seed, stage, stood, (v, m, colour, tris, at, kind) => Lay(v, m, colour, tris, at, 0f, Vector3.one, kind));
+            Console.WriteLine($"cay: {count} triangles in its recipes: {words}; {island.Of<PalmsStep.Made>().palms.Count} palms, top {island.heights.Max():0.00} m");
+        }
         var raftAt = shore - inland * 19f + along * 9f;
         var afloat = centre + new Vector3(raftAt.x, 0.04f, raftAt.y);
         Global("_BenchAfloat", afloat.x, afloat.z);
         var heading = Quaternion.Euler(0f, Mathf.Atan2(inland.x, inland.y) * Mathf.Rad2Deg + 35f, 0f);
         Color log = new(0.2f, 0.145f, 0.095f), spar = new(0.26f, 0.2f, 0.13f), cloth = new(0.62f, 0.55f, 0.42f);
-        for (int i = 0; i < 8; i++) Box(afloat + heading * new Vector3(-1.05f + 0.3f * i, 0.02f, 0.06f * (i * 5 % 3 - 1)), new Vector3(0.135f, 0.13f, 2f), heading, log * (0.85f + 0.05f * (i * 3 % 5)));
-        foreach (float z in new[] { -1.5f, 0f, 1.4f }) Box(afloat + heading * new Vector3(0f, 0.2f, z), new Vector3(1.2f, 0.06f, 0.07f), heading, spar);
-        Box(afloat + heading * new Vector3(0f, 1.7f, 1.4f), new Vector3(0.06f, 1.6f, 0.06f), heading, spar);
-        Box(afloat + heading * new Vector3(0f, 3f, 1.35f), new Vector3(1.4f, 0.05f, 0.05f), heading, spar);
+        if (cay == null) for (int i = 0; i < 8; i++) Box(afloat + heading * new Vector3(-1.05f + 0.3f * i, 0.02f, 0.06f * (i * 5 % 3 - 1)), new Vector3(0.135f, 0.13f, 2f), heading, log * (0.85f + 0.05f * (i * 3 % 5)));
+        if (cay == null) foreach (float z in new[] { -1.5f, 0f, 1.4f }) Box(afloat + heading * new Vector3(0f, 0.2f, z), new Vector3(1.2f, 0.06f, 0.07f), heading, spar);
+        if (cay == null) Box(afloat + heading * new Vector3(0f, 1.7f, 1.4f), new Vector3(0.06f, 1.6f, 0.06f), heading, spar);
+        if (cay == null) Box(afloat + heading * new Vector3(0f, 3f, 1.35f), new Vector3(1.4f, 0.05f, 0.05f), heading, spar);
         Box(afloat + heading * new Vector3(0f, 2f, 1.38f), new Vector3(1.3f, 0.95f, 0.015f), heading, cloth);
         raft.Write("raft");
         weed.Write("weed");
@@ -255,9 +276,21 @@ public static class BeachLand
                 if (high(at) > 0.33f) steps.Add((plan.centre + at, facing, k % 2 != 0));
             }
         }
-        Walk(shore + along * 1.6f, shore + inland * 22f + along * 4f, 0.8f);
-        Walk(shore + inland * 6.5f - along * 40f, shore + inland * 6.5f + along * 38f, 1.2f);
-        var middle = plan.centre + shore + inland * 5f + along * 2f;
+        if (cay == null)
+        {
+            Walk(shore + along * 1.6f, shore + inland * 22f + along * 4f, 0.8f);
+            Walk(shore + inland * 6.5f - along * 40f, shore + inland * 6.5f + along * 38f, 1.2f);
+        }
+        else if (stage != "woken")
+        {
+            Vector2 At(float s, float a) => cay.Local(new Vector2(s, a));
+            Walk(At(0f, 22f), At(7.4f, 25.8f), 0.4f);
+            Walk(At(7f, 25f), At(0.6f, 28f), 0.3f);
+            Walk(At(1f, 23f), At(23f, 20.4f), 1.2f);
+            Walk(At(24f, 19.6f), At(34f, 11.6f), -0.6f);
+            Walk(At(-0.4f, 21f), At(4.6f, -11.6f), 1.6f);
+        }
+        var middle = cay != null ? plan.centre + cay.Local(stood) : plan.centre + shore + inland * 5f + along * 2f;
         var corner = SandPatchPlan.Corner(middle);
         int n = SandPatchPlan.Texels;
         var patch = new float[n * n * 2];
@@ -343,7 +376,7 @@ public static class BeachLand
         }
         var look = GrownGroundLook.Of(plan);
         Global("_GrownLook", look.x, look.y, look.z, look.w);
-        var p = GroundPalette.For(plan.kind);
+        var p = plan.cay != null ? GroundPalette.Cay : GroundPalette.For(plan.kind);
         Shade("_Sand", p.sand);
         Shade("_BenchSandAfter", BeachSands.For(plan));
         Shade("_Grass", p.grass);
