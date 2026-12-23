@@ -1,6 +1,7 @@
 // The sea over a beach's shallows (-beach, BeachLook.cs, _BeachLook.x its strength, 0 off): the bottom seen through clear water, green then blue as it
 // goes down, the light the sand sends back into the water round it, sand stirred up where the waves break in a wind, and the wash's foam torn into lace
-// behind its edge; all from what Sea.shader has already read, no texture read of its own.
+// behind its edge; all from what Sea.shader has already read, but for the small waves' middle square once more, smoothed over a hand's breadth, so what
+// lies close under the surface wavers and is not torn.
 #ifndef BOAT_SEA_SHALLOWS
 #define BOAT_SEA_SHALLOWS
 
@@ -8,6 +9,7 @@ float4 _BeachLook;
 
 static const half3 ShallowClearer = half3(1.05, 0.62, 0.5), ShallowGlow = half3(0.012, 0.088, 0.088);
 static const float StirFrom = 2.0, StirWhole = 4.4, LaceReach = 60.0;
+static const float BendSmoothed = 0.12, BendSoft = 1.6, BendWhole = 4.0, BendBy = 0.125, BendMost = 0.045;
 
 float SeaStirred(float presence, float broken, float depth, float level)
 {
@@ -18,6 +20,13 @@ float2 SeaShoreCarried(float2 world, float wobble)
 {
     float rush = lerp(SurfRush(_SeaSurfPhase.x, wobble), SurfRush(_SeaSurfPhase.y, wobble), _SeaSurf.z);
     return float2(0.8, 0.6) * rush * 0.7;
+}
+
+float2 ShallowBend(half3 n, half3 soft, float here, float over)
+{
+    half3 leans = lerp(soft, n, smoothstep(BendSoft, BendWhole, over));
+    float2 seen = mul((float3x3)UNITY_MATRIX_V, float3(leans.x, 0.0, leans.z)).xy * float2(UNITY_MATRIX_P._m00, abs(UNITY_MATRIX_P._m11));
+    return seen * min(BendBy * over / max(here, 0.5), BendMost);
 }
 
 half3 ShallowSeen(half3 open, half3 bed, float along, float under, float water, half3 lit, half3 absorbed, float rain, float stirred)

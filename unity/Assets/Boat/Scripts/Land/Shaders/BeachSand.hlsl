@@ -176,10 +176,12 @@ void BeachCrabs(inout BeachGround g, float2 q, float2 fall, float share, float p
     g.color *= 1.0 - 0.93 * smoothstep(wide + soft, wide - soft, away);
 }
 
-float BeachNets(float2 q, float deep, float2 toSun, float time)
+static const float NetsKnee = 6.6, NetsDeep = 4.4, NetsFrom = 0.7, NetsWhole = 1.5;
+
+float BeachNets(float2 q, float deep, float2 toSun, float time, float close)
 {
     float2 warped = q + 0.35 * float2(Noise(q * 0.9 + 3.0), Noise(q * 0.9 + 19.0)) + toSun * deep * 0.75;
-    float2 at = fmod(warped * 4.4 + 62831.853, 6.2831853) - 250.0, i = at;
+    float2 at = fmod(warped * close + 62831.853, 6.2831853) - 250.0, i = at;
     float sum = 1.0;
     [unroll] for (int k = 0; k < 4; k++)
     {
@@ -202,7 +204,10 @@ half3 BeachMirror(float3 n, float3 view, float3 toSun, half3 sun)
 
 float BeachGathered(float2 q, float deep, float2 toSun, float time)
 {
-    return lerp(1.0, BeachNets(q, deep, toSun, time), 0.62 * saturate(deep * 5.0) * exp(-deep / 7.0));
+    float far = smoothstep(NetsFrom, NetsWhole, deep), nets = 0.0;
+    [branch] if (far < 1.0) nets += (1.0 - far) * BeachNets(q, deep, toSun, time, NetsKnee);
+    [branch] if (far > 0.0) nets += far * BeachNets(q, deep, toSun, time, NetsDeep);
+    return lerp(1.0, nets, 0.62 * saturate(deep * 5.0) * exp(-deep / 7.0));
 }
 
 void BeachUnder(inout BeachGround g, float2 q, float deep, float2 fall, float reef, float pixel, float2 toSun, float time)
@@ -242,16 +247,16 @@ BeachGround BeachAt(half3 sand, float2 q, float above, float3 n, float reef, flo
     BeachGround g;
     float2 fall = -n.xz / max(n.y, 0.3), toSun = -light.xz / max(light.y, 0.25);
     float steep = length(fall), line_ = 0.75 + 0.25 * Noise(q * 0.06);
-    float black = 1.0 - smoothstep(0.02, 0.12, dot(sand, half3(0.3, 0.59, 0.11)));
+    float black = 1.0 - smoothstep(0.09, 0.2, dot(sand, half3(0.3, 0.59, 0.11)));
     float broad = Noise(q * 0.13 + 3.0), middle = Noise(q * 0.9 + 7.0), close = Noise(q * 7.0 + 1.0);
     g.color = sand * (0.8 + 0.16 * broad + 0.12 * middle + 0.12 * close);
-    half3 soaked = lerp(sand, dot(sand, half3(0.3, 0.59, 0.11)).xxx, 0.3) * half3(0.5, 0.5, 0.52) * (0.9 + 0.16 * broad);
+    half3 soaked = lerp(sand, dot(sand, half3(0.3, 0.59, 0.11)).xxx, 0.3) * half3(0.5, 0.5, 0.52) * (0.9 + 0.16 * broad), drenched = soaked * lerp(1.0, 0.42, black);
     g.rise = 0.0;
     g.film = film;
     g.still = 0.0;
     [branch] if (above < 0.0)
     {
-        g.color = lerp(soaked * 1.1, g.color, smoothstep(0.0, 0.5, -above));
+        g.color = lerp(drenched * 1.1, g.color, smoothstep(0.0, 0.5, -above));
         BeachUnder(g, q, -above, fall, reef, pixel, toSun, time);
         g.film = 0.0;
         return g;
@@ -270,7 +275,7 @@ BeachGround BeachAt(half3 sand, float2 q, float above, float3 n, float reef, flo
     }
     float damp = firm * (1.0 - wet);
     g.color = lerp(g.color, soaked, damp * (0.34 * smoothstep(line_ + 0.05, line_ - 0.3, above) + 0.4 * smoothstep(0.42, 0.05, above + 0.12 * (middle - 0.5))));
-    g.color = lerp(g.color, soaked, wet);
+    g.color = lerp(g.color, drenched, wet);
     float beads, marks = BeachMarks(q, above, fall, pixel, beads) * firm * smoothstep(0.75, 0.45, wet);
     g.color = lerp(g.color, lerp(half3(0.62, 0.57, 0.48), half3(0.5, 0.48, 0.42), black), marks * lerp(0.55, 0.8, black));
     g.color *= 1.0 - 0.1 * beads * firm;
