@@ -63,7 +63,7 @@ public sealed class CliffFeetTests
     public void EveryBigStoneIsASolidOfItsOwnNearByAndInTheSkinFarOff()
     {
         var of = CliffHeadland.Made();
-        var stones = CliffStones.Near(of, -CliffHeadland.Half, -CliffHeadland.Half, CliffHeadland.Half, CliffHeadland.Half, false);
+        var stones = CliffStones.Near(of, -CliffHeadland.Half, -CliffHeadland.Half, CliffHeadland.Half, CliffHeadland.Half);
         var near = Solids(of, CliffKey.Near);
         Assert.That(stones.All(s => s.size >= CliffStones.Solid));
         Assert.That(near.Sum(s => s.stones.Count), Is.EqualTo(stones.Count).Within(stones.Count / 20));

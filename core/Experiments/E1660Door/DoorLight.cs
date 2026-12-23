@@ -227,6 +227,12 @@ public sealed class DoorLight
         return seen;
     }
 
+    public static Quaternion Kept(Quaternion q)
+    {
+        float x = Mathf.RoundToInt(q.x * 127f), y = Mathf.RoundToInt(q.y * 127f), z = Mathf.RoundToInt(q.z * 127f), w = Mathf.RoundToInt(q.w * 127f), l = Mathf.Sqrt(x * x + y * y + z * z + w * w);
+        return new Quaternion(x / l, y / l, z / l, w / l);
+    }
+
     static void Whole(BinaryWriter w, uint v)
     {
         while (v > 127)

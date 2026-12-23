@@ -996,9 +996,13 @@ Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.
 - **Seams:** a curtain slants past each chunk's edge into the stone, and behind the finer skins lies the core, so a pinhole shows dark rock.
 - **Feet:** `Islands.HeightAt` and `GroundBelow` read the broken top; when a new solid takes over under the player, `CliffFeet.Freed` lifts them out of
   it. Plants on broken ground are set on its top or left out, the old rocks there left out, grass kept off it, birds seated on ledges (`Colony.Ledge`).
+- **No stone in the air** (`RockHold`, `CliffHold`): rock with rock under it all the way down stands, and the heart of the mass. What juts out is weighed
+  from its tip inward: weight beyond a section times how far out it lies, against the faces there and how tall they are. A shelf stands out about 1.5 times
+  the square root of its thickness, in metres. Where a section fails, all beyond it is gone, at every fineness. A way, camp or site over a hollow is propped with rock;
+  a tree over one stands on the ledge below or is gone. Loose stones sink till three corners or more touch round their middle.
 - **Look:** `Boat/Broken Cliff` (`BrokenRock.hlsl`, the Door's) in `CliffLook`'s colours; ground left on the tops is the island's own material.
 - **Far off** the island's far shape is still the height map's: within 0.1 pixel on average of as near to the new skin as to today's cliffs, 2 to 12 km.
-- Tests: `CliffStreamTests`, `CliffPieceTests`, `CliffFeetTests` (`core/Tests.Landplan`), `BrokenCliffsRaisedTests` (`core/Tests.Integration.Islands`).
+- Tests: `CliffStreamTests`, `CliffPieceTests`, `CliffFeetTests`, `RockHoldTests`, `NoStoneInTheAirTests` (seeds 2 to 20 long) (`core/Tests.Landplan`), `BrokenCliffsRaisedTests` (`core/Tests.Integration.Islands`).
 
 ## The forest island's cliffs (C184, the model; drawn in C185)
 

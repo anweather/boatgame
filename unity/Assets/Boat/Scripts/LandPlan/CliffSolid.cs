@@ -20,7 +20,7 @@ public sealed class CliffSolid
 
     public static CliffSolid Of(BrokenCliffs of, CliffKey key, Vector3[] at, int[] tris)
     {
-        var solid = new CliffSolid { key = key, at = at, tris = tris, stones = CliffPiece.StonesOf(of, key, false) };
+        var solid = new CliffSolid { key = key, at = at, tris = tris, stones = CliffPiece.StonesOf(of, key) };
         if (key.level <= CliffKey.Feet && solid.stones.Count > 0)
         {
             var points = new List<Vector3>(at);

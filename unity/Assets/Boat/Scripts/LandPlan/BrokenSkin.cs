@@ -1,4 +1,4 @@
-// The drawn skin of an island's broken cliffs (#1660), a chunk at a time: a point in every cell of a grid the stone's surface passes through, put where the flat planes found on the cell's edges meet (dual contouring, Ju 2002), so a scar is flat and its edges sharp whatever the grid. A grid edge belongs to one chunk, so chunks laid side by side join; places are snapped to 1/256 m. A bit of rock that touches nothing (a chip left in the air when what held it fell) is left out, followed across the chunk's border so that both chunks it lies in say the same. Each triangle keeps what it is made of.
+// The drawn skin of an island's broken cliffs (#1660), a chunk at a time: a point in every cell of a grid the stone's surface passes through, put where the flat planes found on the cell's edges meet (dual contouring, Ju 2002), so a scar is flat and its edges sharp whatever the grid. A grid edge belongs to one chunk, so chunks laid side by side join; places are snapped to 1/256 m. What has no hold (CliffHold) is left out, asked a tile at a time so that both chunks it lies in say the same, and the break is flat where a crack ran. Each triangle keeps what it is made of.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -17,17 +17,18 @@ public sealed class BrokenSkin
     public readonly List<Vector3> at = new();
     public readonly List<int> tris = new();
     public readonly List<StoneFace> faces = new();
-    public int asked;
 
     readonly BrokenCliffs of;
     readonly BrokenCliffs.Seen seen;
     readonly float cell;
+    readonly CliffHold hold;
 
     BrokenSkin(BrokenCliffs of, float cell)
     {
         this.of = of;
         this.cell = cell;
         seen = new BrokenCliffs.Seen(cell >= 2f);
+        hold = of.Hold(cell);
     }
 
     public static float Size(float cell) => Cells * cell;
@@ -100,15 +101,6 @@ public sealed class BrokenSkin
         return skin;
     }
 
-    bool Asked(int gx, int gy, int gz, int column)
-    {
-        float y = gy * cell;
-        if (y >= ground[column] && y >= heaped[column]) return false;
-        asked++;
-        int one = Mathf.RoundToInt(cell * BrokenCliffs.Unit);
-        return of.At(gx * one, gy * one, gz * one, ground[column], heaped[column], spares[column], seen, out _) != RockSide.Air;
-    }
-
     int originX, originZ;
 
     void Make(int ox, int oy, int oz)
@@ -118,7 +110,7 @@ public sealed class BrokenSkin
         heaped = new float[S * S];
         spares = new KeptHere[S * S];
         solid = new bool[S * S * S];
-        bool any = false;
+        if (!Stones(ox, oy, oz)) return;
         for (int z = 0; z < S; z++)
             for (int x = 0; x < S; x++)
             {
@@ -127,10 +119,7 @@ public sealed class BrokenSkin
                 ground[c] = of.Ground(px, pz);
                 heaped[c] = of.Heap(px, pz);
                 spares[c] = of.Spare(px, pz);
-                for (int y = 0; y < S; y++) any |= solid[c * S + y] = Asked(ox + x, oy + y, oz + z, c);
             }
-        if (!any) return;
-        DropChips(oy, oz, ox);
         var index = new int[S * S * S];
         Span<Vector3> hits = stackalloc Vector3[12], slopes = stackalloc Vector3[12];
         for (int z = 0; z + 1 < S; z++)
@@ -179,80 +168,26 @@ public sealed class BrokenSkin
                 }
     }
 
-    public const int ChipCells = 40;
-
-    static readonly (int x, int y, int z)[] around = Around();
-
-    static (int, int, int)[] Around()
+    bool Stones(int ox, int oy, int oz)
     {
-        var all = new List<(int, int, int)>();
-        for (int k = 0; k < 27; k++)
-            if (k != 13) all.Add((k % 3 - 1, k / 3 % 3 - 1, k / 9 - 1));
-        return all.ToArray();
-    }
-
-    void DropChips(int oy, int oz, int ox)
-    {
-        var known = new bool[solid.Length];
-        var line = new List<int>();
-        for (int from = 0; from < solid.Length; from++)
+        bool any = false;
+        for (int t = 0; t < 27; t++)
         {
-            if (!solid[from] || known[from]) continue;
-            line.Clear();
-            line.Add(from);
-            known[from] = true;
-            bool side = false;
-            for (int at = 0; at < line.Count; at++)
-            {
-                int k = line[at], y = k % S, x = k / S % S, z = k / (S * S);
-                foreach (var (dx, dy, dz) in around)
+            int a = t % 3 - 1, b = t / 3 % 3 - 1, c = t / 9 - 1, tx = (ox + 1 >> 5) + a, ty = (oy + 1 >> 5) + b, tz = (oz + 1 >> 5) + c;
+            var rock = hold.Rock(tx, ty, tz, seen);
+            if (CliffHold.Empty(rock)) continue;
+            int x0 = a < 0 ? 31 : 0, x1 = a > 0 ? 1 : 32, y0 = b < 0 ? 31 : 0, y1 = b > 0 ? 1 : 32, z0 = c < 0 ? 31 : 0, z1 = c > 0 ? 1 : 32;
+            var gone = hold.Fell(tx, ty, tz, x0, x1, z0, z1, b < 0 ? 1u << 31 : b > 0 ? 1u : uint.MaxValue, seen);
+            for (int z = z0; z < z1; z++)
+                for (int x = x0; x < x1; x++)
                 {
-                    int a = x + dx, b = y + dy, c = z + dz;
-                    if (a < 0 || b < 0 || c < 0 || a >= S || b >= S || c >= S)
-                    {
-                        side = true;
-                        continue;
-                    }
-                    int o = (c * S + a) * S + b;
-                    if (!solid[o] || known[o]) continue;
-                    known[o] = true;
-                    line.Add(o);
+                    uint bits = CliffHold.Column(rock, z * 32 + x) & ~CliffHold.Column(gone, z * 32 + x);
+                    if (bits == 0u) continue;
+                    int at = ((c * 32 + z + 1) * S + a * 32 + x + 1) * S + b * 32 + 1;
+                    for (int y = y0; y < y1; y++) any |= solid[at + y] = (bits >> y & 1u) != 0u;
                 }
-            }
-            if (line.Count > ChipCells || side && !Alone(line, ox, oy, oz)) continue;
-            foreach (int k in line) solid[k] = false;
         }
-    }
-
-    bool Alone(List<int> chip, int ox, int oy, int oz)
-    {
-        var known = new HashSet<(int, int, int)>();
-        var line = new List<(int x, int y, int z)>();
-        foreach (int k in chip)
-        {
-            var at = (ox + k / S % S, oy + k % S, oz + k / (S * S));
-            known.Add(at);
-            line.Add(at);
-        }
-        for (int at = 0; at < line.Count; at++)
-        {
-            if (line.Count > ChipCells) return false;
-            var (x, y, z) = line[at];
-            foreach (var (dx, dy, dz) in around)
-            {
-                var o = (x + dx, y + dy, z + dz);
-                if (known.Add(o) && SolidAt(o.Item1, o.Item2, o.Item3)) line.Add(o);
-            }
-        }
-        return true;
-    }
-
-    bool SolidAt(int gx, int gy, int gz)
-    {
-        float px = gx * cell, pz = gz * cell, y = gy * cell, low = of.Ground(px, pz), heap = of.Heap(px, pz);
-        if (y >= low && y >= heap) return false;
-        int one = Mathf.RoundToInt(cell * BrokenCliffs.Unit);
-        return of.At(gx * one, gy * one, gz * one, low, heap, of.Spare(px, pz), seen, out _) != RockSide.Air;
+        return any;
     }
 
     void LetGo()
@@ -315,10 +250,13 @@ public sealed class BrokenSkin
         float gr = ground[column], hr = heaped[column];
         var sr = spares[column];
         RockSide At(Vector3 p, out BrokenCliffs.Place place) => upright ? of.At(p, gr, hr, sr, seen, out place) : of.At(p, seen, out place);
-        for (int k = 0; k < 5; k++)
+        bool broke = At(air, out var far) != RockSide.Air;
+        At(rock, out var near);
+        bool parted = broke && Parted(near, far);
+        for (int k = 0; k < 5 && (!broke || parted); k++)
         {
             var half = (rock + air) * 0.5f;
-            if (At(half, out _) != RockSide.Air) rock = half;
+            if (At(half, out var there) != RockSide.Air && (!broke || !Parted(near, there))) rock = half;
             else air = half;
         }
         var way = (air - rock).normalized;
@@ -349,6 +287,17 @@ public sealed class BrokenSkin
             n = Vector3.zero;
             return;
         }
+        if (broke)
+        {
+            face.scar = true;
+            face.young = 3;
+            face.column = inside.drum.high > 0;
+            if (!parted)
+            {
+                n = way;
+                return;
+            }
+        }
         ref readonly var gone = ref outside.piece.Leaf(outside.leaf);
         if (gone.gone)
         {
@@ -375,13 +324,20 @@ public sealed class BrokenSkin
         }
         int x = Mathf.RoundToInt(hit.x * BrokenCliffs.Unit), y = Mathf.RoundToInt(hit.y * BrokenCliffs.Unit), z = Mathf.RoundToInt(hit.z * BrokenCliffs.Unit);
         var inward = of.Inward(x, y, z, seen);
-        if (inside.leaf != outside.leaf && !BrokenCliffs.WornAway(outside, inside) && inside.piece.Between(inside.s, inside.y, inside.deep, outside.s, outside.y, outside.deep, out var cut))
+        if (inside.leaf != outside.leaf && (broke || !BrokenCliffs.WornAway(outside, inside)) && inside.piece.Between(inside.s, inside.y, inside.deep, outside.s, outside.y, outside.deep, out var cut))
         {
             n = of.InWorld(inside, cut, inward).normalized;
             if (Vector3.Dot(n, air - rock) < 0f) n = -n;
             return;
         }
         n = of.WornSlope(inside, inward);
+    }
+
+    static bool Parted(in BrokenCliffs.Place a, in BrokenCliffs.Place b)
+    {
+        if (a.piece == null || b.piece == null) return false;
+        if (a.drum.high > 0 && b.drum.high > 0) return !a.drum.OneColumn(b.drum) || a.drum.k != b.drum.k;
+        return a.cell != b.cell || a.leaf != b.leaf;
     }
 
     static Vector3 Beside(in BrokenCliffs.Place a, in BrokenCliffs.Place b, Vector3 way)
