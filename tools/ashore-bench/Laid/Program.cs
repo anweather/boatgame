@@ -41,7 +41,7 @@ public static class Program
         Directory.CreateDirectory(folder);
         int seed = int.Parse(args[2]);
         var asked = args[4].Split(',');
-        var view = new View { fov = Number(args, "fov", 60f), aspect = Number(args, "aspect", 16f / 9f), wind = Number(args, "wind", 5f), clock = Number(args, "clock", 30f), hour = Number(args, "hour", 10f), film = (int)Number(args, "film", 1f), animals = Word(args, "animals"), crew = Word(args, "crew"), leaf = Number(args, "leaf", 0f), sunUp = Number(args, "sun-up", 1f), sunWay = new Vector3(Number(args, "sun-x", -1f), Number(args, "sun-up", 1f), Number(args, "sun-z", 0f)) };
+        var view = new View { fov = Number(args, "fov", 60f), aspect = Number(args, "aspect", 16f / 9f), wind = Number(args, "wind", 5f), clock = Number(args, "clock", 30f), hour = Number(args, "hour", 10f), day = (long)Number(args, "day", 4f), rate = Number(args, "rate", 10f), film = (int)Number(args, "film", 1f), animals = Word(args, "animals"), beasts = Word(args, "beasts"), look = Word(args, "look"), crew = Word(args, "crew"), leaf = Number(args, "leaf", 0f), sunUp = Number(args, "sun-up", 1f), sunWay = new Vector3(Number(args, "sun-x", -1f), Number(args, "sun-up", 1f), Number(args, "sun-z", 0f)) };
         if (args[3] == "home") HomeScene.Write(folder, seed, asked, view, args.Contains("--plants"));
         else Scene.Write(folder, seed, IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3])), asked, view, args.Contains("--plants"));
         return 0;
@@ -75,7 +75,9 @@ public sealed class View
 {
     public float fov, aspect, wind, clock, hour, leaf, sunUp;
     public int film = 1;
-    public string animals, crew;
+    public long day = 4;
+    public float rate = 10f;
+    public string animals, beasts, look, crew;
     public Vector3 sunWay;
 }
 

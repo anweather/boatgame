@@ -33,6 +33,11 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
   company and looks at it; `--film <frames>` takes ten a second, `--crew walk|run|creep` walks the eye in after 1.5 s.
   `--animals parade:Goat:6:1.4+Deer:10:2.4` lines up a kind's poses (metres off, metres apart), one kind a frame of `--film`.
   `ashorelaid.dll life <seed>:<key> ...`: who lives there, who is met at the landing, and what a frame costs.
+- `--beasts` (K44, #1634): dinosaurs. `--beasts walk:26:90+raptor-look:2:150` parades one body an eye (what, metres off, degrees turned; `walk`, `browse`,
+  `drink`, `lie`, `walkcalf`, `raptor-stand`, `-walk`, `-rush`, `-low`, `-lie`, `-look`; the eye `stage` is open ground), `--look ahead:aside:up` where
+  each eye looks. `--beasts life --plants` on their island (seed 1: 537722720): `--look` places each eye: `beast:<herd>:<member, -1 the
+  calf>:<metres>:<degrees>:<look up>`, `pack:<which>:<metres>:<degrees>:<up>`, `print|dung|nest|camp:...`, `dawn:<herd>:<member>:<from m>:<to m>:<eye up>:0:<up>`,
+  `rush:<x>:<z>:<Clicking|Silent|Rushing>:<seconds in>`; `--day`, `--hour`, `--film <frames>`, `--rate <a second>`; `--shade <m>` the shadow's reach.
 - `--size`, `--fov`, `--hour`, `--weather` (as the sky bench's), `--wind` (m/s), `--clock` (s), `--set _Name=a,b,c`, `--keep`.
 - Beside the pictures a `.json` says what stands on the island, each picture's triangles of plants near (30 m), middle (300 m) and far,
   and every number the shaders read that nothing set.

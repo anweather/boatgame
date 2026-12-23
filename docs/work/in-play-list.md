@@ -6,7 +6,7 @@ The parts that are on and off are said in one line of the log at the start: `NEW
 ## Before the round
 
 ```sh
-node tools/make/compile.mjs build      # the scene is laid again: the village's letters, the cliff's, the words' and the animals' (`Ashore.mat`) materials; the new parts are "Animals ashore" and "Whales"
+node tools/make/compile.mjs build      # the scene is laid again: the village's letters, the cliff's, the words' and the animals' (`Ashore.mat`) materials; the new parts are "Animals ashore", "Whales" and "Dinosaurs" (`Beast.mat`)
 node tools/make/build.mjs
 Boat.exe -all-new -aboard -start-hour 9
 ```
@@ -49,6 +49,7 @@ Boat.exe -all-new -aboard -start-hour 9
 | Nimer in world 3, or any lived-on island with cliffs | walk from the houses to the cliff's foot | the island keeps its broken rock, and none of it is in a yard or across a way | `-island-homes` with `-broken-cliffs`, `-island-plants` |
 | The ground underfoot: home's square, the near isle's green, Ras and Sus (world 4), 12:00 and 17:00 | look down at the well, the fire, a door, the landing | each told by the ground alone: soot and a black stick, mud and planks at the well, chips and rollers at the landing; no grass standing in a lane; the loose things do not pop at 18 m. No puddles: nothing tells the ground of rain yet | `-trodden-ground` |
 | The green downs, 10:00; a lived-on island; a jungle's landing, 18:00; then 19:00 to 22:00 | walk at each animal, then creep; lift a crab from behind; lead the roped goat; take an egg, put it back; leave a fish for the gulls | the log says `ASHORE` and who lives there; lit and shaded as the trees are, no feet sliding, no jump as a body changes at 22 m or as the slow sun begins; goats go round the houses; none in a rock or over the broken cliff's old line; bats leave at dusk; fireflies bright enough and not too bright | `-animals-ashore` (wants `-island-plants`, `-made-islands`), with `-broken-cliffs`, `-slow-sun` |
+| The island of dinosaurs, world 1, the jungle 71 km from home: land at sunrise, stay a day; 17:00 to 20:00 by the small path, first bare handed, then with a torch, then by the old camp at the landing | stand on a wide bare road at noon; follow it to a stand of stripped trees; wait at dusk | `DINOSAURS: herds of ..., lair, camp` in the log; the ground shakes and the puddles shiver before one passes; feet on the ground, none in a trunk, none over a cliff's broken edge; lit as the trees are, no jump at 45 m; clicks, 20 s of nothing, then one knocks you down for 2.5 s and your hands are empty; not by the camp, not with a torch | `-dinosaurs` with `-broken-cliffs`, `-island-plants` |
 | Three strange islands: the ash garden (world 5, island 536543184), whalefall (world 4, 536674384), the mushroom wood (world 2, 537591744), noon and a low sun | land, follow the path to its view, walk the beach | the hitch as the ash garden is raised (83,000 things) and frames a second from the landing to the top; the whales' ribs are not solid; caps change without a pop; the glass does not flicker; the beach's solid shells and the painted weed line of `-beach` belong together. No animals live on these twelve kinds yet | `-island-plants`, `-beach` |
 | Alongside the ship at her pier, noon | Debug page, "A ship by the dock"; go aboard, down, aft; then full sail | the goose on the sail; no sea through a door; the anchor at the windlass; the stone leaves the bow | `-ship-made` |
 | The ship, 18:12 and 22:00 | from astern, then in each room | four windows and three lanterns; rooms neither black nor glaring. Her 6 lights, the village's 6 and the raft's 1 burn at once here: does any go out | `-ship-made`, the lamps |
@@ -84,6 +85,7 @@ Read the cost lines with the debug panel open, at each place, with `-all-new` an
 | `IslandPlantsStep.Stand`, `.Trunks` | coming in to the green downs, 69,000 things | one long frame at most |
 | the whale's lines (`Whales`), and frames a second with her under the raft | half way across | 0.5 ms; as without her |
 | `AshoreAnimals.Put`, `.Ask`, `.Update` | the thorn scrub, all its animals in sight | 1 ms |
+| `Dinosaurs.Ask`, `.Put`, `.Hunt`, `.LateUpdate` | a stand of the herd's; the dearest look is 162,000 triangles without shadows | 1 ms |
 | `SongInPlay.Update` | the village's fire while they sing; a quay at dusk | 0.5 ms |
 | the start, from the click to the first frame | with and without `-all-new`, and `-all-new -not broken-cliffs` | say all three |
 
@@ -103,6 +105,9 @@ game waits for home at the start, that is the first number to bring down, or to 
 
 The rock, the ship, her slip, the near isle's village, the islands' homes, the islands raised and the far islands share ONE budget of 2 ms a frame (`FrameShare`), and nobody waits more than a few
 frames. One piece of work can still be longer than that by itself. If islands come in too slowly, `FrameShare.BudgetMs` is the number.
+
+What is off costs nothing: the light through leaves, the whale and the trodden ground are compiled in only when they are on (`LEAF_LIT`, `SEA_WHALE`, `TRODDEN_GROUND`). With nothing switched on the
+sea's, trees' and grass's shaders are develop's to the instruction and the land's has 83 of 22,800 more. If develop's frame and this one's differ with nothing on, look elsewhere first.
 
 ## Two players
 

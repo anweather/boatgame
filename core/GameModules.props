@@ -159,6 +159,7 @@
     <GameModuleFile Include="$(Game)LandPlan/HomePlantedSwitch.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomeWalk.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IBrokenRock.cs"                              Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/IWildWood.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/InlandPlants.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandFlow.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/IslandPlan.cs"                               Module="landplan" />
@@ -744,6 +745,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/CityYard.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CliffRelief.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/DinosaurIsland.cs"                        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/DinosaurSwitch.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Earthwork.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Embankment.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/EveningDoor/DoorArch.cs"                  Module="islandmaker" />
@@ -824,20 +826,38 @@
     <GameModuleFile Include="$(Game)MadeIslands/TroddenGiven.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/ValleyIsleDress.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/ValleyIslePlaces.cs"                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/WildWoods.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/LegendGrounds.cs"           Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/BeastBones.cs"                                 Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/BeastFlesh.cs"                                 Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/BeastLook.cs"                                  Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/BeastMesh.cs"                                  Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/BeastPaint.cs"                                 Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/BeastProps.cs"                                 Module="legend" />
     <GameModuleFile Include="$(Game)Legend/DayRounds.cs"                                  Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/DinosaurIsle.cs"                               Module="legend" />
     <GameModuleFile Include="$(Game)Legend/DinosaurRange.cs"                              Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/DinosaurShow.cs"                               Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/DinosaurSigns.cs"                              Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/DinosaurVoices.cs"                             Module="legend" />
     <GameModuleFile Include="$(Game)Legend/Gait.cs"                                       Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/HerdWays.cs"                                   Module="legend" />
     <GameModuleFile Include="$(Game)Legend/HoofPrint.cs"                                  Module="legend" />
     <GameModuleFile Include="$(Game)Legend/HoofTrack.cs"                                  Module="legend" />
     <GameModuleFile Include="$(Game)Legend/LegendGround.cs"                               Module="legend" />
     <GameModuleFile Include="$(Game)Legend/LegendSettings.cs"                             Module="legend" />
-    <GameModuleFile Include="$(Game)Legend/LoftedBody.cs"                                 Module="legend" />
-    <GameModuleFile Include="$(Game)Legend/LongNeckShape.cs"                              Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/LongNeckActs.cs"                               Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/LongNeckBody.cs"                               Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/LongNeckGaits.cs"                              Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/LongNeckPose.cs"                               Module="legend" />
     <GameModuleFile Include="$(Game)Legend/LongNecks.cs"                                  Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/PackHunt.cs"                                   Module="legend" />
     <GameModuleFile Include="$(Game)Legend/PackRush.cs"                                   Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/PackWatch.cs"                                  Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/RaptorActs.cs"                                 Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/RaptorBody.cs"                                 Module="legend" />
     <GameModuleFile Include="$(Game)Legend/RaptorPack.cs"                                 Module="legend" />
-    <GameModuleFile Include="$(Game)Legend/RaptorShape.cs"                                Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/RaptorPose.cs"                                 Module="legend" />
     <GameModuleFile Include="$(Game)Legend/RocIsland.cs"                                  Module="legend" />
     <GameModuleFile Include="$(Game)Legend/RocOutline.cs"                                 Module="legend" />
     <GameModuleFile Include="$(Game)Legend/RocPassing.cs"                                 Module="legend" />
@@ -1354,6 +1374,7 @@
     <GameModuleFile Include="$(Game)Play/TrailedLinePlan.cs"                              Module="player" />
     <GameModuleFile Include="$(Game)Play/ViewClear.cs"                                    Module="player" />
     <GameModuleFile Include="$(Game)Sound/AskedRecipes.cs"                                Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/BeastRecipes.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/DeedRecipes.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Echoes.cs"                                      Module="sound" />
     <GameModuleFile Include="$(Game)Sound/HumMade.cs"                                     Module="sound" />

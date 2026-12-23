@@ -124,6 +124,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void AnimalHand(long island, int herd, int which, int deed, bool take, int who, Vector2 at, double clock) => AnimalHandRpc(island, herd, which, deed, take, who, at, clock);
     public void WhaleTurned(long group, double begins, Vector3 wayAndSide, float draught, double seen, Vector2 at, Vector2 going) => WhaleTurnedRpc(group, begins, wayAndSide, draught, seen, at, going);
     public void WhaleStruck(long group, double at) => WhaleStruckRpc(group, at);
+    public void Pack(long island, byte[] told) => PackRpc(island, told);
     public void LineChafed(string boat, int mast, float chafe, bool parted, int knots) => LineChafedRpc(boat, mast, chafe, parted, knots);
     public void KnotLine(string boat, int mast) => KnotLineRpc(boat, mast);
     public void BellRung(bool brought) => BellRungRpc(brought);
@@ -144,8 +145,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         else CharmAskRpc(kind, from, aim, tick, landedOn, boat);
     }
 
-    [Rpc(SendTo.Server)]
-    public void CharmAskRpc(int kind, Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat) => CharmRpc(kind, from, aim, tick, landedOn, boat);
+    [Rpc(SendTo.Server)] public void CharmAskRpc(int kind, Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat) => CharmRpc(kind, from, aim, tick, landedOn, boat);
 
     [Rpc(SendTo.Everyone)]
     public void CharmRpc(int kind, Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat) => Meteors.Heard((CharmKind)kind, from, aim, tick, landedOn, boat);
@@ -219,11 +219,12 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void HaulLineRpc(string boat) => TrailedLines.HauledHere(boat);
     [Rpc(SendTo.Everyone)] public void AnimalHandRpc(long island, int herd, int which, int deed, bool take, int who, Vector2 at, double clock) => AnimalsAtHand.Heard(island, herd, which, deed, take, who, at, clock);
 
+    [Rpc(SendTo.NotMe)] public void PackRpc(long island, byte[] told) => PackAtHand.Heard(island, told);
+
     [Rpc(SendTo.NotServer)]
     public void LineChafedRpc(string boat, int mast, float chafe, bool parted, int knots) => ChafedSheets.Shown(new ChafeSaved { boat = boat, mast = mast, chafe = chafe, parted = parted, knots = knots });
 
-    [Rpc(SendTo.Server)]
-    public void KnotLineRpc(string boat, int mast) => ChafedSheets.KnottedHere(boat, mast);
+    [Rpc(SendTo.Server)] public void KnotLineRpc(string boat, int mast) => ChafedSheets.KnottedHere(boat, mast);
 
     [Rpc(SendTo.Server)]
     public void PatchDeedRpc(int deed, Vector3 local, float reach)

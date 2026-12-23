@@ -19,14 +19,16 @@ public sealed class LegendGround
     readonly IslandGround[] grounds;
     public readonly int mainLand;
     readonly List<Vector3> solids;
+    readonly System.Func<Vector2, bool> gone;
 
-    public LegendGround(System.Func<Vector2, float> height, System.Func<Vector2, bool> fresh, System.Func<float, float> bandOf, float reach, float cell, float steepest, List<Vector3> solids = null, float girth = 0.4f)
+    public LegendGround(System.Func<Vector2, float> height, System.Func<Vector2, bool> fresh, System.Func<float, float> bandOf, float reach, float cell, float steepest, List<Vector3> solids = null, float girth = 0.4f, System.Func<Vector2, bool> gone = null)
     {
         this.height = height;
         this.fresh = fresh;
         this.cell = cell;
         this.steepest = steepest;
         this.solids = solids;
+        this.gone = gone;
         n = Mathf.CeilToInt(reach * 2f / cell) + 1;
         half = (n - 1) * cell * 0.5f;
         heights = new float[n * n];
@@ -51,7 +53,7 @@ public sealed class LegendGround
                 int c = y * n + x;
                 float band = bandOf(heights[c]);
                 grounds[c] = band < 0.35f ? IslandGround.Low : band < 0.7f ? IslandGround.Mid : IslandGround.High;
-                open[c] = heights[c] >= LowestFoot && !wet[c] && Gentle(c);
+                open[c] = heights[c] >= LowestFoot && !wet[c] && Gentle(c) && Whole(At(c), gone, Mathf.Max(cell, girth));
             }
         });
         Shut(wet, girth);
@@ -69,8 +71,17 @@ public sealed class LegendGround
         mainLand = Lands();
     }
 
-    public static LegendGround Of(IslandShape shape, float cell, float steepest, List<Vector3> solids = null, float girth = 0.4f) =>
-        new(shape.Height, p => Fresh(shape, p), h => h / Mathf.Max(shape.recipe.peak, 1f), shape.recipe.LandReach + cell, cell, steepest, solids, girth);
+    public static LegendGround Of(IslandShape shape, float cell, float steepest, List<Vector3> solids = null, float girth = 0.4f, System.Func<Vector2, bool> gone = null) =>
+        new(shape.Height, p => Fresh(shape, p), h => h / Mathf.Max(shape.recipe.peak, 1f), shape.recipe.LandReach + cell, cell, steepest, solids, girth, gone);
+
+    static bool Whole(Vector2 p, System.Func<Vector2, bool> gone, float round)
+    {
+        if (gone == null) return true;
+        if (gone(p)) return false;
+        for (int k = 0; k < 8; k++)
+            if (gone(p + new Vector2(Mathf.Cos(k * 0.7854f), Mathf.Sin(k * 0.7854f)) * round)) return false;
+        return true;
+    }
 
     public static bool Fresh(IslandShape shape, Vector2 p)
     {
@@ -80,6 +91,8 @@ public sealed class LegendGround
             if (r.InWater(p, h)) return true;
         return false;
     }
+
+    public bool Gone(Vector2 p) => gone != null && gone(p);
 
     public Vector2 At(int c) => new Vector2(c % n * cell - half, c / n * cell - half);
 

@@ -211,6 +211,47 @@ public class EverythingNewTests
             if (p.stem > 0f) Assert.IsFalse(rock != null && rock.Changed(p.at.x, p.at.z), $"a {p.kind} stands on broken ground at {p.at}");
     }
 
+    [TestCase(1)]
+    [TestCase(18)]
+    public void TheHerdsOfTheIslandOfDinosaursWalkOnWholeGround(int world)
+    {
+        var (on, settles) = (DinosaurSwitch.On, WildWoods.Settles);
+        try
+        {
+            DinosaurSwitch.On = true;
+            WildWoods.Settles = DinosaurIsle.Settle;
+            var source = MadeIslands.Use(IslandWorld.Current);
+            var placed = IslandLayout.All(world, IslandWorld.Current.HandMade(world));
+            var there = placed.First(q => q.key == WorldSites.Make(world, placed).dinosaurKey);
+            source.Only = there.key;
+            var found = new List<IslandPlan>();
+            source.In(world, there.i, there.j, found);
+            var island = Raised(found[0]);
+            var g = island.Of<IslandPlantsStep.Made>();
+            var isle = (DinosaurIsle)g.wild;
+            var cliffs = Cliffs(island);
+            var broken = new List<string>();
+            void On(string what, Vector2 at)
+            {
+                if (cliffs.Changed(at.x, at.y)) broken.Add($"{what} at {at:0}");
+            }
+            foreach (var s in found[0].planted.streets)
+                foreach (var p in s.line) On("a street", p);
+            for (int h = 0; h < isle.herds.Herds; h++)
+                foreach (var spot in isle.herds.Ways(h).places.SelectMany(p => p.spots)) On("a stand", spot.at);
+            On("the nest", isle.nest);
+            if (isle.camp is { } camp) On("the camp", camp);
+            foreach (var p in g.planting.pieces)
+                if (p.stem > 0f) On($"a {p.kind}", p.Local);
+            TestContext.Out.WriteLine($"world {world}: {found[0].planted.streets.Count} streets, {cliffs.holes} holes, {g.planting.pieces.Count} pieces; on broken ground {broken.Count}: {string.Join(", ", broken.Take(12))}");
+            Assert.IsEmpty(broken);
+        }
+        finally
+        {
+            (DinosaurSwitch.On, WildWoods.Settles) = (on, settles);
+        }
+    }
+
     static void AnimalsKeepOut(RaisedIsland island, HomesLand homes)
     {
         var plan = island.plan;

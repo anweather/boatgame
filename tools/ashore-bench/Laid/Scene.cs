@@ -25,6 +25,8 @@ public static class Scene
     {
         var clock = System.Diagnostics.Stopwatch.StartNew();
         IslandPlantsSwitch.On = plants;
+        DinosaurSwitch.On = plants;
+        WildWoods.Settles = DinosaurIsle.Settle;
         var source = MadeIslands.Use();
         source.Only = placed.key;
         var into = new List<IslandPlan>();
@@ -155,11 +157,16 @@ public static class Scene
 
         var seen = new List<string>();
         var animals = view.animals != null ? new Animals(plan, island, seed, view, of.own) : null;
+        var beasts = view.beasts != null ? new Beasts(view, of.own, folder, island) : null;
         foreach (var name in asked)
         for (int frame = 0; frame < view.film; frame++)
         {
             var (eye, at) = animals != null ? animals.Eye(name, frame) : of.eyes(name);
             string id = "eye" + seen.Count;
+            beasts?.Pose(Nth(view.beasts, seen.Count / view.film), eye, at, frame);
+            string look = Nth(view.look, seen.Count / view.film);
+            if (beasts != null) (eye, at) = view.beasts.StartsWith("life") ? beasts.Lives(view.beasts, look, frame, (eye, at)) : beasts.Eye(eye, at, look);
+            if (beasts != null && frame % 10 == 0) System.Console.WriteLine($"{name} {look} {frame}: {beasts.said}");
             var forward = (at - eye).normalized;
             float half = Mathf.Atan(Mathf.Tan(view.fov * 0.5f * Mathf.Deg2Rad) * Mathf.Sqrt(1f + view.aspect * view.aspect));
             float cos = Mathf.Cos(half);
@@ -215,7 +222,7 @@ public static class Scene
             Bytes.Write(Path.Combine(folder, id + "-grass-tris.bin"), patch.tris);
             int sea = Sea(folder, id, plan, eye);
             int ashore = animals?.Write(folder, id, eye, at) ?? 0;
-            seen.Add($"{{\"name\":\"{(view.film > 1 ? $"{name}-{frame:000}" : name)}\",\"id\":\"{id}\",\"far\":{(plan.Grown != null && HomeScene.FromFar(plan, eye) ? "true" : "false")},\"eye\":{N(eye.x, eye.y, eye.z)},\"at\":{N(at.x, at.y, at.z)},\"grass\":{patch.tris.Length},\"sea\":{sea},\"ashore\":{ashore},\"said\":\"{animals?.said}\",\"triangles\":{N(triangles)},\"dear\":{{{string.Join(",", byKind.OrderByDescending(x => x.Value.Sum()).Take(9).Select(x => $"\"{x.Key}\":{N(x.Value)}"))}}},\"drawn\":[{string.Join(",", drawn)}]}}");
+            seen.Add($"{{\"name\":\"{(view.film > 1 ? $"{name}{seen.Count / view.film}-{frame:000}" : asked.Count(x => x == name) > 1 ? name + seen.Count : name)}\",\"id\":\"{id}\",\"far\":{(plan.Grown != null && HomeScene.FromFar(plan, eye) ? "true" : "false")},\"eye\":{N(eye.x, eye.y, eye.z)},\"at\":{N(at.x, at.y, at.z)},\"grass\":{patch.tris.Length},\"sea\":{sea},\"ashore\":{ashore},\"beasts\":{beasts?.Write(id) ?? "[]"},\"said\":\"{animals?.said}\",\"triangles\":{N(triangles)},\"dear\":{{{string.Join(",", byKind.OrderByDescending(x => x.Value.Sum()).Take(9).Select(x => $"\"{x.Key}\":{N(x.Value)}"))}}},\"drawn\":[{string.Join(",", drawn)}]}}");
         }
         Field("biome", $"\"{of.kind}\"");
         Field("made", made.ToString("0.0", Inv));
@@ -224,9 +231,12 @@ public static class Scene
         Field("maps", "[" + string.Join(",", maps) + "]");
         Field("globals", "{" + string.Join(",", globals) + "}");
         Field("shapes", "[" + string.Join(",", shapes) + "]");
+        Field("beasts", beasts?.Shapes ?? "[]");
         Field("eyes", "[" + string.Join(",", seen) + "]");
         File.WriteAllText(Path.Combine(folder, "scene.json"), json.Append('}').ToString());
     }
+
+    static string Nth(string words, int n) => words?.Split('+') is { } all ? all[n % all.Length] : null;
 
     static void Corner(List<float> into, Vector3 p, Vector3 n, Color c, Vector4 look, Vector4 over, Vector4 lichen)
     {

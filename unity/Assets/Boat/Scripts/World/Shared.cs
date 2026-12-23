@@ -39,6 +39,7 @@ public interface ISharedWorld
     void LineState(string boat, bool trailed, bool baited, bool hooked);
     void HaulLine(string boat);
     void AnimalHand(long island, int herd, int which, int deed, bool take, int who, Vector2 at, double clock);
+    void Pack(long island, byte[] told);
     void LineChafed(string boat, int mast, float chafe, bool parted, int knots);
     void KnotLine(string boat, int mast);
     void BellRung(bool brought);
@@ -105,6 +106,7 @@ public sealed class Alone : ISharedWorld
     public void LineState(string boat, bool trailed, bool baited, bool hooked) { }
     public void HaulLine(string boat) { }
     public void AnimalHand(long island, int herd, int which, int deed, bool take, int who, Vector2 at, double clock) { }
+    public void Pack(long island, byte[] told) { }
     public void LineChafed(string boat, int mast, float chafe, bool parted, int knots) { }
     public void KnotLine(string boat, int mast) { }
     public void BellRung(bool brought) { }

@@ -3,7 +3,7 @@ using UnityEngine;
 // The sounds asked for by name as plain sums (R12, T179), compiled by Unity and the core alike: each one-shot's recipe and the voice group it plays in (the bell, the switches, the peg, the hurry, the charm, the doors, the boat hook, the ice, the chart, a board game); AskedSounds makes their clips, and the thunder's (ThunderSound) beside them.
 public static class AskedRecipes
 {
-    public static readonly (string group, SoundRecipe recipe)[] All =
+    static readonly (string group, SoundRecipe recipe)[] plain =
     {
         ("Bell", new SoundRecipe("Bell: rung", 2.6f, 431u, (ref Maker m) =>
             Noise.Knock(m.t, 392f, 1.1f) + 0.6f * Noise.Knock(m.t, 784f * 1.01f, 0.7f) + 0.35f * Noise.Knock(m.t, 1176f * 1.03f, 0.35f) + 0.2f * Noise.Knock(m.t, 1650f, 0.15f) + 0.3f * m.White() * Noise.Decay(m.t, 0.004f))),
@@ -108,6 +108,8 @@ public static class AskedRecipes
         ("Door", new SoundRecipe("Door: bar", 0.5f, 461u, (ref Maker m) =>
             Noise.Knock(m.t, 410f, 0.09f) + 0.5f * Noise.Knock(m.t, 690f * 1.02f, 0.05f) + 0.3f * m.White() * Noise.Decay(m.t, 0.003f))),
     };
+
+    public static readonly (string group, SoundRecipe recipe)[] All = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Concat(plain, BeastRecipes.All));
 
     public static readonly SoundRecipe[][] KnockTakes =
     {
