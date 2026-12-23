@@ -8,7 +8,7 @@ import { opened } from './look.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), folder = process.argv[2] ?? mkdtempSync(join(tmpdir(), 'walk-who-'));
 const { page, said, close } = await opened(join(here, 'out'), 'home-village', { size: [360, 480] });
-await page.addStyleTag({ content: '#bar,#hint,#debug,#marks{display:none!important}' });
+await page.addStyleTag({ content: '#bar,#hint,#debug,#marks,#birds,#found,#finds{display:none!important}' });
 const files = [];
 for (let i = 0; i < 8; i++) {
   await page.evaluate(async (who) => {

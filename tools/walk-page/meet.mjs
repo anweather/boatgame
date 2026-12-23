@@ -8,7 +8,7 @@ import { opened } from './look.mjs';
 const here = dirname(fileURLToPath(import.meta.url)), args = process.argv.slice(2), taken = (n, usual) => (args.includes(`--${n}`) ? args[args.indexOf(`--${n}`) + 1] : usual), phone = args.includes('--phone'), many = Number(taken('many', 6)), near = Number(taken('near', 3)), [key, folder] = args;
 mkdirSync(folder, { recursive: true });
 const { page, said, close } = await opened(resolve(taken('in', join(here, 'out'))), key, { size: phone ? [390, 560] : [640, 896], phone });
-await page.addStyleTag({ content: '#bar,#hint,#debug,#marks{display:none!important}' });
+await page.addStyleTag({ content: '#bar,#hint,#debug,#marks,#birds,#found,#finds{display:none!important}' });
 const files = [];
 for (const hour of ['noon', 'dusk']) {
   for (let i = 0; i < many; i++) {

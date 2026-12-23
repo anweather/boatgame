@@ -8,7 +8,7 @@ import { opened } from './look.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), args = process.argv.slice(2), taken = (n, usual) => (args.includes(`--${n}`) ? args[args.indexOf(`--${n}`) + 1] : usual), [city, picture] = args, folder = mkdtempSync(join(tmpdir(), 'walk-dress-')), face = args.includes('--face');
 const { page, said, close } = await opened(join(here, 'out'), 'home-village', { size: [1280, 640] });
-await page.addStyleTag({ content: '#bar,#hint,#debug,#marks{display:none!important}' });
+await page.addStyleTag({ content: '#bar,#hint,#debug,#marks,#birds,#found,#finds{display:none!important}' });
 const parts = city === 'none' ? 0 : readdirSync(join(here, 'people', city)).length, files = [];
 for (const level of face ? [0] : [0, 1, 2]) {
   await page.evaluate(async ([city, parts, level, act, hour, face]) => {
