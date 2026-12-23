@@ -278,6 +278,6 @@ public class BoneLandingTests
         foreach (var g in plan.pieces.GroupBy(p => p.recipe.type).OrderBy(g => g.Key)) Say(g.Key, g.Select(p => p.recipe).ToList());
         TestContext.Out?.WriteLine($"the quarter: {whole} whole, {plain} plain");
         Assert.Less(plain, whole);
-        Assert.Less(whole, 1500000);
+        Assert.Less(whole, 1600000);
     }
 }

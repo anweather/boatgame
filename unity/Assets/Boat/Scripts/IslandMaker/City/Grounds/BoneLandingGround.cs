@@ -216,7 +216,7 @@ public sealed class BoneLandingGround : ITestGround
                 float x = (i + 0.5f + 0.45f * TestGround.Hash(i, j, 8401)) * cell, z = (j + 0.5f + 0.45f * TestGround.Hash(i, j, 8403)) * cell, h = Height(x, z), d = Inland(x, z);
                 if (h < -0.3f || z > QuayFace - 20f && x > QuayWest - 4f && x < QuayEast + 6f) continue;
                 float u = 0.5f + 0.5f * TestGround.Hash(i, j, 8405), v = 0.5f + 0.5f * TestGround.Hash(i, j, 8407), off = BoneLandingWays.Nearest(new Vector2(x, z), out _, out _);
-                if (off < 0.8f) continue;
+                if (off < 0.8f || FromHomes(x, z) < 7f) continue;
                 float slope = TestGrounds.Slope(this, x, z);
                 if (u < 0.05f + 0.35f * Mathf.Clamp01(slope - 0.35f) + (d < 14f ? 0.08f : 0f))
                 {

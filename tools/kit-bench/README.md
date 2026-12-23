@@ -20,9 +20,9 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
   common type's four blueprints); a village's are its houses in the plan's order.
 - `village:<key>` with one of a town's own kinds (`village:fjord-town "wharf store"`, `"town house"`, `church`, `"loft on posts"`,
   `boathouse`) draws buildings of the plan that differ most (`FjordTownKit.Shown`), or `--variants` by their place in the plan.
-- `scene <settlement key> <name> <folder> --eye x,up,z --at x,up,z [--figure x,z[,up] ...] [--reach metres]` draws the whole
+- `scene <settlement key> <name> <folder> --eye x,up,z --at x,up,z [--figure x,z[,up] ...] [--reach metres] [--whole metres]` draws the whole
   settlement on its worked test ground from an eye in it (`Meshes/Scene.cs`; x and z the ground's metres, up from the ground
-  or the water): whole within 75 m, 15 to 20 s a picture. E.g. the fjord town's street:
+  or the water): whole within 75 m (`--whole` for farther), 15 to 20 s a picture. E.g. the fjord town's street:
   `node tools/kit-bench/bench.mjs scene fjord-town street out/ --eye 375.6,1.7,739 --at 373.6,2.9,800 --fov 62 --sun 34,150`.
 - `python3 tools/kit-bench/kind_sheet.py <folder> <picture stem> <out.jpg> "<title>"` puts one kind's pictures on one sheet for
   the user: the corner large, the four sides, the four variations with what each is.

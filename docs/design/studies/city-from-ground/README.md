@@ -61,3 +61,8 @@ Its five kinds of building, a sheet each, and the town pictured in the street an
 The user: "Let's do a fjord city too." A town of about 480 people grown beside the fjord village on the fjord ground,
 the village left as it is: its design guide from real fjord towns (`towns/fjord/guide.md`), its plan, rounds and the
 PC's steps (`towns/fjord/plan.md`), the plan sheet and the section (`towns/fjord/plan.png`, `section.png`).
+
+## The bone city's landing quarter (2026-12-23)
+
+One quarter of a great city made on its own hand-shaped ground: the landing, the works, the market and the way up through a
+whale's skeleton to the rib hall; 45 buildings, six kinds, its pictures at noon and in a low sun: `quarters/bone/README.md`.

@@ -592,6 +592,12 @@ and the sailing word follows once in brackets.
   piece (a steering paddle has a crutch grip), a **coconut grater** (a low seat with a shell grater on its neck), a
   **mortar** with its pestle (or a pounding board), and a **fish-drying rack** (split fish hung on cords between forked
   posts). No box beds, tables, chairs or barrels: they are not these people's.
+**Landing quarter** (the bone city's), its **Old One**, **jaw gate**, **hump**, **heaped hut**, **vault**, **rib bay**, **listeners' well**
+: The first quarter of the bone city a sailor meets, made on its own ground (`City/Quarters/BoneLanding`, key `bone-landing`,
+  its ground `bone-bay`; `docs/design/studies/city-from-ground/quarters/bone/`). The **Old One** is a whale's skeleton left
+  lying in the hill: the stair to the rib hall runs up inside its ribs, its skull stands at the look-out. A **hump** is the
+  pointed curve two leaning ribs make, their tips crossed over the ridge; every kelp roof is laid on one. A **vault** is a
+  building walled in whole vertebrae; the **rib bay** is the market's two rows of arches.
 **Fjord town** (the fjord ground's town plan), its **holm**, **wharf**, **store rows** and **passages**, **fire house**, **loft**, **back street**, **potato terraces**, **cotter**, **farm yard**, **picket** and **round-pole fences**, **stile** and **steps through a wall**
 : The town of about 480 people on the fjord ground's delta beside the fishing village (C152, `City/Villages/FjordTown`,
   drawn with the village as ground key `fjord-town`; `docs/design/studies/city-from-ground/towns/fjord/`). The **holm**

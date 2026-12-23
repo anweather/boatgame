@@ -99,7 +99,7 @@ public static class BoneLanding
         new(BoneQuarterPart.Brow, "the listeners' house", H, "low", 199f, 99f, 55f, 4.8f, 8f, 3.7f, High, "listener"),
     };
 
-    public static readonly (float x, float z, float wide, float deep, float turn)[] Gardens = { (249f, 163.8f, 17f, 4.6f, 3f), (268.5f, 162.6f, 16f, 4.8f, -2f), (251.5f, 149.8f, 18f, 5f, 2f), (271.5f, 147.6f, 17f, 5f, -4f), (255f, 141.6f, 16f, 4.6f, 2f), (274f, 139.4f, 15f, 4.6f, -4f) };
+    public static readonly (float x, float z, float wide, float deep, float turn)[] Gardens = { (249f, 163.8f, 17f, 4.6f, 3f), (268.5f, 162.6f, 16f, 4.8f, -2f), (251.5f, 149.8f, 18f, 5f, 2f), (271.5f, 147.6f, 17f, 5f, -4f), (255f, 141.6f, 16f, 4.6f, 2f), (274f, 139.4f, 15f, 4.6f, -4f), (236f, 145.4f, 10f, 4.8f, 12f) };
 
     static readonly Lazy<Dictionary<string, float>> floors = new(() => Houses.ToDictionary(h => h.name, Floored));
 

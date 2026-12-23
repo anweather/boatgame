@@ -56,6 +56,9 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   `ClearedGround` (the fjord ground to 900 m, its trees off the ways and walls). `FjordTownTests`, `FjordTownKitTests`; tool
   `fjord-town <plan png> [section png]`; pictures without Unity by the kit bench's `scene`. The detail:
   `../../../../docs/building-kit.md`, "A northern timber town's kinds".
+- **The bone city's landing quarter**: `City/Quarters/BoneLanding` (key `bone-landing`) on `Grounds/BoneLandingGround`, 45 buildings
+  of six kinds (`BoneLandingKit` over `BoneParts`), its ways and works; it stands beside the old bone city's code and uses none of
+  its recipes but the door leaf and the play things. `BoneLandingTests`; `../../../../docs/building-kit.md`, "The bone city's landing quarter".
 - **A site ground and the fjord island** (C168, D56's step 8): `SiteGround` keeps a hand-shaped ground exact inside its
   kept bounds and blends it into an island's own ground over its blend (`Blended`, `Weight`, `ToSite`, `ToIsland`,
   `Outline`); `FjordIsland` is the fjord test ground kept so inside an island fixed from home in the cold band, its own

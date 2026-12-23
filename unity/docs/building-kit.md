@@ -281,6 +281,18 @@ sheets in `docs/design/studies/city-from-ground/things/kit/`).
   `gate-3`, straight out from the door of the lived-in home and the two with the most yard things; `ground.mjs --no-figure`
   pictures them with the stand-in figure out of shot.
 
+## The bone city's landing quarter (plain C# in the core)
+
+- **`BoneParts`** (`IslandMaker/City/Quarters/`): `BoneHump` (a leaning pair of ribs' curve: `At`, `HighAt`, `HalfAt`), `Along` and
+  `Bowed` (a rib by points), `Pair`, `Roof` (kelp in courses over a hump, cut by a `BoneGap`), `Screen` (a baleen end), `Doorway`
+  and `Hang`, `Wall` (whole vertebrae, ends out or in long courses), `Awning`, `Fronds`, `Lamp`, `Pot`.
+- **`BoneLandingKit.Make(building)`** its six kinds; **`BoneLandingWorks`** everything else, each loose thing laid only where `Free`
+  (off every way, door path and building); **`BoneLandingWays`** the ways with their heights, the level places and the stretches
+  under kelp; **`BoneLandingGround`** grades both into the land. `SettlementKits` asks the right kit for a building's kind.
+- A bone in a worn or an oiled look is drawn as a bone by `BoneForm.Rib` or `Whole` (`Fitted` knows only the plain looks).
+- `VillageGround.Make(..., dryStone: false)`: the retaining walls are left to the settlement's own pieces.
+- Tests `BoneLandingTests`; tool `bone-landing <plan png>`; pictures `docs/design/studies/city-from-ground/quarters/bone/`.
+
 ## A northern timber town's kinds (#1028, plain C# in the core)
 
 - **`TimberParts`** (`IslandMaker/City/`): parts over the kit's for boarded and log buildings. `TimberFace` is one side of a

@@ -123,12 +123,12 @@ public static class BoneLandingWays
 
     public const string Spine = "Kevak Spine", Stair = "the Old One's stair", Brow = "the brow stair", Strand = "Salok strand", Newa = "Newa lane", Well = "the well lane", Comb = "Comb lane", Pos = "Pos lane", Road = "Hata Road";
 
-    public static readonly BoneLevel Quay = new("the landing", 230f, 275f, 72f, 17f, 1.6f, 1f), Market = new("Tava market", 270f, 193f, 33f, 20f, 8.2f, 4f), WellYard = new("the listeners' well", 220f, 171f, 13f, 12f, 12.6f, 5f),
+    public static readonly BoneLevel Quay = new("the landing", 230f, 275f, 72f, 17f, 1.6f, 1f), MarketPlace = new("Tava market", 270f, 193f, 33f, 20f, 8.2f, 4f), WellYard = new("the listeners' well", 220f, 171f, 13f, 12f, 12.6f, 5f),
         Shelf = new("the look-out", 200f, 133f, 9f, 9f, 21f, 4f), HallYard = new("the hall's yard", 211f, 113f, 24f, 24f, 25.8f, 8f), HallFloor = new("the hall's floor", 247f, 96f, 25f, 66f, 25.8f, 5f, 312f), Green = new("the play green", 326f, 246f, 13f, 12f, 3.6f, 4f);
 
     public static readonly BoneLevel Tail = new("the tail landing", 125f, 281f, 11f, 9f, 1.5f, 4f);
 
-    public static readonly BoneLevel[] Levels = { Quay, Market, WellYard, Shelf, HallYard, HallFloor, Green, Tail };
+    public static readonly BoneLevel[] Levels = { Quay, MarketPlace, WellYard, Shelf, HallYard, HallFloor, Green, Tail };
 
     public static readonly (string way, float from, float to)[] Covered = { (Well, 19.5f, 32f), (Stair, 11.5f, 23.5f) };
 

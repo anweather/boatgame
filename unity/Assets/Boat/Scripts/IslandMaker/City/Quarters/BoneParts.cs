@@ -57,7 +57,7 @@ public readonly struct BoneGap
 
 public static class BoneParts
 {
-    public const string Rib = "bone.rib", Vertebra = "bone.vertebra", Sand = "bone.bonesand", Shingle = "bone.shingle", Baleen = "bone.baleen", Kelp = "bone.kelp", Rye = "bone.rye", Fish = "bone.fish", Soot = "bone.soot";
+    public const string Rib = "bone.rib", Vertebra = "bone.vertebra", Sand = "bone.bonesand", Shingle = "bone.shingle", Baleen = "bone.baleen", Kelp = "bone.kelp", Rye = "bone.rye", SplitFish = "bone.fish", Soot = "bone.soot";
     public const string Dyed = Rye + KitMesh.Fine, OldKelp = Kelp + KitMesh.Worn, NewKelp = Kelp + KitMesh.Fine, OldBone = Vertebra + KitMesh.Worn, OldRib = Rib + KitMesh.Worn, Oiled = Rib + KitMesh.Fine, OldRye = Rye + KitMesh.Worn, OldBaleen = Baleen + KitMesh.Worn;
     public const float Floor = 0.02f, Sunk = 0.18f, DoorWide = 0.92f, DoorHigh = 1.98f, KelpThick = 0.09f, FootHigh = 0.34f;
 
@@ -413,7 +413,7 @@ public static class BoneParts
                 else
                 {
                     r.Begin(KitPart.Wall, Vertebra);
-                    r.near.Add(new KitSolid(SolidShape.Round, u < worn ? OldBone : Vertebra, r.parts.Count - 1, p, new Vector3(step * 1.02f, size * 1.12f, deep * 1.12f), turn, 44, 0f, BoneForm.AlongX));
+                    r.near.Add(new KitSolid(SolidShape.Round, u < worn ? OldBone : Vertebra, r.parts.Count - 1, p, new Vector3(step * 1.04f, size * 1.24f, deep * 1.36f), turn, 44, 0f, BoneForm.AlongX));
                 }
             }
         }
@@ -485,12 +485,12 @@ public static class BoneParts
 
     public static void Split(KitRecipe r, Vector3 hang, float size, float turn, int seed)
     {
-        r.Begin(KitPart.Panel, Fish);
+        r.Begin(KitPart.Panel, SplitFish);
         var by = Quaternion.Euler(0f, turn, 0f);
         float swing = 5f * (U(seed, 1, 7191) - 0.5f);
         foreach (float s in new[] { -1f, 1f })
-            r.Add(SolidShape.Box, Fish, hang + by * new Vector3(s * size * 0.12f, -size * 0.46f, s * 0.004f), new Vector3(size * 0.22f, size * 0.86f, 0.018f), by * Quaternion.Euler(swing, s * 14f, s * 3f));
-        r.Add(SolidShape.Pyramid, Fish, hang + by * new Vector3(0f, -size * 0.96f, 0f), new Vector3(size * 0.3f, size * 0.2f, 0.02f), by * Quaternion.Euler(0f, 0f, 180f));
+            r.Add(SolidShape.Box, SplitFish, hang + by * new Vector3(s * size * 0.12f, -size * 0.46f, s * 0.004f), new Vector3(size * 0.22f, size * 0.86f, 0.018f), by * Quaternion.Euler(swing, s * 14f, s * 3f));
+        r.Add(SolidShape.Pyramid, SplitFish, hang + by * new Vector3(0f, -size * 0.96f, 0f), new Vector3(size * 0.3f, size * 0.2f, 0.02f), by * Quaternion.Euler(0f, 0f, 180f));
     }
 
     public static void Fronds(KitRecipe r, Vector3 a, Vector3 b, float drop, int seed, Standing standing = Standing.Middle, float full = 0.86f, string look = null)

@@ -170,15 +170,15 @@ public static class BoneLandingWorks
                     if (y > 2f || s < 0f) for (int i = 0; i < 15; i++) if (U(seed, i + (int)(y * 9f + s * 40f), 7521) < 0.8f) BoneParts.Split(r, new Vector3(at, y - 0.03f, 12.6f + 0.36f * i), 0.62f + 0.16f * U(seed, i, 7523), 90f, seed + i);
                 }
             BoneLandingKit.Counter(r, new Vector3(-1f, 0f, 8.2f), 90f, 2.2f, seed);
-            for (int i = 0; i < 6; i++) BoneParts.Slab(r, BoneParts.Fish, new Vector3(-1f, 0.88f + 0.02f * i, 7.4f + 0.3f * i), new Vector3(0.5f, 0.06f, 0.14f), Quaternion.Euler(0f, 24f * KitNoise.Hash(seed, i, 7525), 0f));
-            BoneParts.Basket(r, new Vector3(-1.1f, 0f, 10.1f), 0.62f, 0.42f, seed, BoneParts.Fish);
+            for (int i = 0; i < 6; i++) BoneParts.Slab(r, BoneParts.SplitFish, new Vector3(-1f, 0.88f + 0.02f * i, 7.4f + 0.3f * i), new Vector3(0.5f, 0.06f, 0.14f), Quaternion.Euler(0f, 24f * KitNoise.Hash(seed, i, 7525), 0f));
+            BoneParts.Basket(r, new Vector3(-1.1f, 0f, 10.1f), 0.62f, 0.42f, seed, BoneParts.SplitFish);
             BoneParts.Basket(r, new Vector3(1.35f, 0f, 6.8f), 0.55f, 0.4f, seed + 1);
             BoneParts.Pot(r, new Vector3(1.4f, 0f, 9f), 0.6f, 0.62f, seed + 2);
             foreach (float z in new[] { length - 0.4f, 11f }) BoneParts.Drum(r, BoneParts.Vertebra, new Vector3(1.6f, 0f, z), 0.46f, 0.62f, 20f, true);
         }, level: top);
     }
 
-    public const float GateAt = 21f, GateHalf = 3.7f, GateRise = 7f;
+    public const float GateAt = 21f, GateHalf = 3.7f, GateRise = 8.1f;
 
     static void Gate(Laying l)
     {
@@ -192,14 +192,14 @@ public static class BoneLandingWorks
                 BoneParts.Drum(r, BoneParts.OldBone, new Vector3(s * (GateHalf + 0.15f), -0.5f, 0f), 1.9f, 1.2f, 0f, true);
                 BoneParts.Along(r, BoneParts.Rib, new[]
                 {
-                    new Vector3(s * (GateHalf + 0.1f), 0.2f, 0f), new Vector3(s * (GateHalf + 0.55f), 1.7f, 0.05f), new Vector3(s * (GateHalf + 0.45f), 3.3f, 0.1f), new Vector3(s * (GateHalf - 0.25f), 4.9f, 0.1f * s), new Vector3(s * (GateHalf - 1.6f), 6.2f, 0.14f * s),
+                    new Vector3(s * (GateHalf + 0.1f), 0.2f, 0f), new Vector3(s * (GateHalf + 0.55f), 1.7f, 0.05f), new Vector3(s * (GateHalf + 0.45f), 3.3f, 0.1f), new Vector3(s * (GateHalf - 0.2f), 5.4f, 0.1f * s), new Vector3(s * (GateHalf - 1.4f), 7.1f, 0.14f * s),
                     new Vector3(s * 0.55f, GateRise + 0.05f, 0.18f * s), new Vector3(-s * 0.7f, GateRise + 0.75f, 0.2f * s), new Vector3(-s * 1.5f, GateRise + 1.75f, 0.2f * s),
                 }, 0.5f, 0.12f);
                 for (int i = 0; i < 7; i++) r.Add(SolidShape.Round, CityLooks.Rope, new Vector3(s * (GateHalf + 0.36f), 1.0f + 0.055f * i, 0.02f), new Vector3(1.0f, 0.05f, 1.0f), Quaternion.Euler(0f, 0f, 4f));
                 for (int k = 0; k < 3; k++) BoneParts.Slab(r, BoneParts.Dyed, new Vector3(s * (GateHalf - 0.35f - 0.32f * k), 3.35f + 0.1f * (k % 2), -0.36f), new Vector3(0.28f, 2.1f + 0.3f * (k % 2), 0.03f), Quaternion.Euler(2f, 0f, 2f * (k - 1)));
                 BoneParts.Bowed(r, BoneParts.Rib, new Vector3(s * (GateHalf + 0.2f), 4.62f, -0.36f), new Vector3(s * (GateHalf - 1.3f), 4.48f, -0.36f), Vector3.zero, 0.05f, 0.04f, 2, KitPart.Beam);
             }
-            BoneLandingKit.Festoon(r, new Vector3(-GateHalf + 0.9f, 5.55f, 0f), new Vector3(GateHalf - 0.9f, 5.55f, 0f), 0.5f, seed, 3);
+            BoneLandingKit.Festoon(r, new Vector3(-GateHalf + 0.8f, 6.1f, 0f), new Vector3(GateHalf - 0.8f, 6.1f, 0f), 0.5f, seed, 3);
             BoneParts.Gull(r, new Vector3(-1.35f, GateRise + 1.68f, 0f), 160f, seed);
         });
     }
@@ -752,13 +752,20 @@ public static class BoneLandingWorks
 
     static void Baskets(KitRecipe r, int seed)
     {
-        for (int i = 0; i < 3; i++) BoneParts.Basket(r, new Vector3(0.62f * i - 0.6f, 0f, 0.35f * (i % 2)), 0.5f + 0.12f * U(seed, i, 7651), 0.32f + 0.12f * U(seed, i, 7653), seed + i, i == 0 ? BoneParts.Fish : i == 1 ? BoneParts.NewKelp : null);
+        for (int i = 0; i < 3; i++) BoneParts.Basket(r, new Vector3(0.62f * i - 0.6f, 0f, 0.35f * (i % 2)), 0.5f + 0.12f * U(seed, i, 7651), 0.32f + 0.12f * U(seed, i, 7653), seed + i, i == 0 ? BoneParts.SplitFish : i == 1 ? BoneParts.NewKelp : null);
     }
 
     static void Nets(KitRecipe r, int seed)
     {
-        for (int i = 0; i < 5; i++) r.Add(SolidShape.Dome, CityLooks.Net, new Vector3(0.4f * Mathf.Cos(i * 2f), 0.16f + 0.08f * i, 0.35f * Mathf.Sin(i * 2f)), new Vector3(1.25f - 0.16f * i, 0.36f, 1.05f - 0.12f * i), Quaternion.Euler(0f, 40f * i, 6f));
-        for (int i = 0; i < 4; i++) BoneParts.Drum(r, BoneParts.OldBone, new Vector3(0.75f * Mathf.Cos(i * 1.7f), 0f, 0.7f * Mathf.Sin(i * 1.7f)), 0.2f, 0.14f);
+        r.Begin(KitPart.Tub, CityLooks.Net);
+        for (int i = 0; i < 4; i++) r.Add(SolidShape.Dome, CityLooks.Net, new Vector3(0.24f * Mathf.Cos(i * 2.2f), 0.09f + 0.05f * i, 0.2f * Mathf.Sin(i * 2.2f)), new Vector3(1.0f - 0.18f * i, 0.2f, 0.8f - 0.13f * i), Quaternion.Euler(0f, 40f * i, 5f));
+        for (int i = 0; i < 16; i++)
+        {
+            float a = 23f * i, reach = 0.3f + 0.24f * U(seed, i, 7655);
+            Vector3 Lie(float turn, float up) => new(Mathf.Cos(turn * Mathf.Deg2Rad) * reach, up, Mathf.Sin(turn * Mathf.Deg2Rad) * reach * 0.8f);
+            BoneParts.Cord(r, Lie(a, 0.13f + 0.1f * U(seed, i, 7657)), Lie(a + 95f + 50f * U(seed, i, 7659), 0.14f + 0.12f * U(seed, i, 7661)), 0.032f);
+        }
+        for (int i = 0; i < 5; i++) BoneParts.Drum(r, BoneParts.Vertebra, new Vector3(0.56f * Mathf.Cos(i * 1.4f), 0f, 0.5f * Mathf.Sin(i * 1.4f)), 0.17f, 0.12f);
     }
 
     static void Planks(KitRecipe r, int seed)
@@ -794,7 +801,7 @@ public static class BoneLandingWorks
             ("bales", 236.5f, 277.5f, 20f, 1f), ("bales", 251.5f, 278f, 70f, 1f), ("bales", 209.5f, 277.6f, 95f, 1f), ("pots", 254f, 277.4f, 0f, 0.9f), ("pots", 234f, 279.3f, 0f, 0.8f), ("baskets", 247f, 280f, 10f, 0.9f), ("baskets", 176f, 274.8f, 60f, 0.8f), ("baskets", 260f, 277.6f, 30f, 0.9f),
             ("nets", 199.5f, 278.5f, 0f, 0.9f), ("nets", 270f, 275.8f, 0f, 0.9f), ("nets", 166f, 281f, 0f, 0.9f), ("nets", 317f, 274f, 0f, 0.9f), ("nets", 175.5f, 231f, 0f, 0.8f), ("planks", 212.5f, 268.4f, 84f, 1.4f), ("planks", 244f, 270.5f, 95f, 1.4f),
             ("midden", 148f, 217f, 30f, 1.3f), ("midden", 176f, 249f, 70f, 1.3f), ("midden", 317f, 240f, 0f, 1.3f), ("heap", 249f, 214f, 0f, 1f), ("ribs", 235f, 220f, 150f, 1.4f), ("baleen", 283.6f, 178f, 180f, 1.1f), ("pots", 263.7f, 184.3f, 0f, 0.6f), ("bales", 284f, 206.5f, 20f, 0.8f), ("baskets", 270.5f, 204.5f, 0f, 0.7f),
-            ("pots", 163f, 246.5f, 0f, 0.6f), ("baskets", 157.5f, 234.4f, 0f, 0.6f), ("pots", 166f, 233f, 0f, 0.6f), ("baskets", 168.5f, 215f, 0f, 0.6f), ("nets", 157f, 219.5f, 0f, 0.7f), ("pots", 174f, 198f, 0f, 0.6f), ("baskets", 219f, 210f, 0f, 0.5f), ("pots", 224.6f, 199.5f, 0f, 0.5f), ("baskets", 226f, 219.5f, 0f, 0.5f), ("pots", 218.6f, 231.6f, 0f, 0.6f),
+            ("pots", 163f, 246.5f, 0f, 0.6f), ("baskets", 168f, 219.2f, 30f, 0.6f), ("baskets", 157.5f, 234.4f, 0f, 0.6f), ("pots", 166f, 233f, 0f, 0.6f), ("baskets", 168.5f, 215f, 0f, 0.6f), ("nets", 157f, 219.5f, 0f, 0.7f), ("pots", 174f, 198f, 0f, 0.6f), ("baskets", 219f, 210f, 0f, 0.5f), ("pots", 224.6f, 199.5f, 0f, 0.5f), ("baskets", 226f, 219.5f, 0f, 0.5f), ("pots", 218.6f, 231.6f, 0f, 0.6f),
             ("pots", 267.6f, 235.4f, 0f, 0.6f), ("baskets", 283f, 239.5f, 0f, 0.7f), ("nets", 302f, 252f, 0f, 0.8f), ("baskets", 295f, 237f, 0f, 0.7f), ("pots", 311f, 191.6f, 0f, 0.6f), ("pots", 331f, 166f, 0f, 0.7f), ("bales", 204f, 114f, 40f, 0.9f), ("ribs", 243f, 251.6f, 100f, 1.4f),
         })
         {
@@ -838,7 +845,7 @@ public static class BoneLandingWorks
                     BoneParts.Drum(r, BoneParts.Vertebra, new Vector3(0f, -0.03f, 0f), 0.52f, 0.42f, 30f, true);
                     BoneParts.Basket(r, new Vector3(0.45f, 0f, 0.1f), 0.36f, 0.26f, k);
                 });
-                else if (u < 0.78f && h.standing != Standing.High) l.Loose("nets", p.x, p.y, 0f, 0.5f, (r, k) => r.Add(SolidShape.Dome, CityLooks.Net, new Vector3(0f, 0.18f, 0f), new Vector3(0.95f, 0.42f, 0.8f), Quaternion.Euler(0f, k, 5f)));
+                else if (u < 0.78f && h.standing != Standing.High) l.Loose("nets", p.x, p.y, 0f, 0.5f, Nets);
             }
         }
     }
@@ -974,19 +981,19 @@ public static class BoneLandingWorks
                 BoneParts.Awning(r, -1.45f, 1.45f, -1.05f, 0.85f, 2.42f, 2.62f, seed, Standing.Middle, kind % 2 == 0 ? BoneParts.Dyed : null, 0.1f);
             });
         }
-        foreach (var (x, z, turn, kind) in new[] { (235.4f, 273.4f, 14f, 0), (222.4f, 275.6f, 70f, 1), (233.6f, 276.4f, 95f, 2), (221f, 279.4f, 8f, 0), (252f, 273.6f, 20f, 1), (207f, 274.6f, 80f, 2), (257.4f, 196.4f, 88f, 1), (258f, 203.6f, 10f, 2), (280.6f, 190f, 85f, 0), (300f, 267f, 40f, 0), (282f, 268f, 95f, 2), (173.4f, 219f, 20f, 0), (155f, 249.8f, 60f, 2), (147f, 266.8f, 90f, 1) })
+        foreach (var (x, z, turn, kind) in new[] { (235.4f, 273.4f, 14f, 0), (222.4f, 275.6f, 70f, 1), (233.6f, 276.4f, 95f, 2), (221f, 279.4f, 8f, 0), (252f, 273.6f, 20f, 1), (207f, 274.6f, 80f, 2), (257.4f, 196.4f, 88f, 1), (258f, 203.6f, 10f, 2), (280.6f, 190f, 85f, 0), (300f, 267f, 40f, 0), (282f, 268f, 95f, 2), (173.4f, 219f, 20f, 0), (166.4f, 227.6f, 65f, 0), (155f, 249.8f, 60f, 2), (147f, 266.8f, 90f, 1) })
             l.Loose("a mat spread", x, z, turn, 0.95f, (r, seed) =>
             {
                 for (int i = 0; i < 2; i++) BoneParts.Slab(r, kind == 1 ? BoneParts.Dyed : i == 0 ? BoneParts.Rye : BoneParts.OldRye, new Vector3(0.62f * (i * 2 - 1) * 0.92f, 0.03f + 0.01f * i, 0.1f * i), new Vector3(1.18f, 0.03f, 1.7f), Quaternion.Euler(0f, 4f * (i * 2 - 1), 0f));
                 for (int i = 0; i < 12; i++)
                 {
                     var at = new Vector3(-0.9f + 0.36f * (i % 6), 0.07f, i < 6 ? -0.4f : 0.42f);
-                    if (kind == 0) BoneParts.Slab(r, BoneParts.Fish, at, new Vector3(0.2f, 0.04f, 0.6f), Quaternion.Euler(0f, 12f * KitNoise.Hash(seed, i, 7771), 0f));
+                    if (kind == 0) BoneParts.Slab(r, BoneParts.SplitFish, at, new Vector3(0.2f, 0.04f, 0.6f), Quaternion.Euler(0f, 12f * KitNoise.Hash(seed, i, 7771), 0f));
                     else if (kind == 1 && i % 2 == 0) BoneParts.Pot(r, at, 0.24f + 0.1f * U(seed, i, 7773), 0.24f + 0.16f * U(seed, i, 7775), seed + i, i % 3 == 0);
                     else if (kind == 2) BoneParts.Slab(r, i % 3 == 0 ? BoneParts.NewKelp : BoneParts.Kelp, at, new Vector3(0.26f, 0.05f, 0.72f), Quaternion.Euler(0f, 18f * KitNoise.Hash(seed, i, 7777), 0f));
                 }
             });
-        foreach (var (x, z) in new[] { (163.4f, 235.6f), (157.4f, 246.2f), (170f, 210f), (186f, 200.5f), (164.6f, 259.4f) })
+        foreach (var (x, z) in new[] { (166.4f, 221f), (163.4f, 235.6f), (157.4f, 246.2f), (170f, 210f), (186f, 200.5f), (164.6f, 259.4f) })
             l.Loose("a cooking ring", x, z, 0f, 0.75f, (r, seed) =>
             {
                 for (int i = 0; i < 9; i++) BoneParts.EndOn(r, i % 3 == 0 ? BoneParts.OldBone : BoneParts.Vertebra, new Vector3(0.55f * Mathf.Cos(i * 0.698f), 0.08f, 0.55f * Mathf.Sin(i * 0.698f)), 0.28f, 0.24f, Quaternion.Euler(0f, 40f * i, 0f));
