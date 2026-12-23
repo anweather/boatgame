@@ -150,4 +150,73 @@ public class WeatherAsFeltTests
         kept.Add(new PaceRecord.Named { name = WorldRadius.Km.name, value = 2500f });
         Assert.AreEqual(2500f, PaceSettings.Of(record, kept)[WorldRadius.Km]);
     }
+
+    [Test]
+    public void UnderAGreatStormsDeckTheSkyIsAsDarkAndWetAsTheDarkerOfTheTwo()
+    {
+        var clear = new WeatherCells.Local { overcast = 0.2f, humidity = 0.3f, rainSheet = 0f, high = 0.1f };
+        Assert.AreEqual(0.2f, clear.Seen.overcast);
+        var under = clear;
+        under.spreadDeck = under.spreadRain = under.spreadAnvil = 1f;
+        Assert.AreEqual(0.85f, under.Seen.overcast, 1e-4f);
+        Assert.AreEqual(0.9f, under.Seen.humidity, 1e-4f);
+        Assert.AreEqual(0.85f, under.Seen.rainSheet, 1e-4f);
+        Assert.Greater(under.Seen.high, 0.1f);
+        under.overcast = under.humidity = 1f;
+        Assert.AreEqual(1f, under.Seen.overcast, "never lighter for the deck");
+        Assert.AreEqual(1f, under.Seen.humidity);
+    }
+
+    [Test]
+    public void AGustIsSeenEightSecondsOffRunningInAndBlowsForFour()
+    {
+        const double strikes = 100.0;
+        Assert.AreEqual(0f, WeatherHereNow.GustComing(91.9, strikes));
+        Assert.AreEqual(0.5f, WeatherHereNow.GustComing(96.0, strikes), 1e-4f);
+        Assert.AreEqual(1f, WeatherHereNow.GustComing(103.9, strikes));
+        Assert.AreEqual(0f, WeatherHereNow.GustComing(104.6, strikes));
+        var gust = new WeatherHere.FirstBreeze { gustStrikes = strikes, toward = new Vector2(0f, 3f) };
+        var place = new Vector2(40f, 50f);
+        Assert.AreEqual(Vector4.zero, WeatherHereNow.SquallOf(91.0, gust, place).at, "no dark patch yet");
+        var coming = WeatherHereNow.SquallOf(95.0, gust, place);
+        Assert.AreEqual(1f, coming.at.w, 1e-4f);
+        Assert.AreEqual(70f, coming.at.z, 1e-3f, "seventy metres off, five seconds away");
+        Assert.AreEqual(1f, coming.way.y, 1e-4f);
+    }
+
+    static WeatherCells.Systems Towers(params (float east, float built)[] towers)
+    {
+        var s = new WeatherCells.Systems { cellCount = towers.Length };
+        for (int i = 0; i < towers.Length; i++) s.cells[i] = new WeatherCells.Cell { at = new Vector2(1000f + towers[i].east, 2000f), fate = true, intensity = towers[i].built };
+        return s;
+    }
+
+    [Test]
+    public void TheNearestStormIsTheNearestBuiltOneWithinSixtyKilometres()
+    {
+        var here = new Vector2(1000f, 2000f);
+        var near = WeatherHereNow.NearestStorm(here, Towers((-30000f, 0.8f), (20000f, 0.9f), (5000f, 0.1f), (40000f, 1f)));
+        Assert.IsTrue(near.any);
+        Assert.AreEqual(20f, near.km, 1e-3f);
+        Assert.AreEqual(90f, near.bearing, 1e-2f, "due east");
+        Assert.AreEqual(21000f, near.at.x, 1e-1f);
+        Assert.AreEqual(270f, WeatherHereNow.NearestStorm(here, Towers((-30000f, 0.8f))).bearing, 1e-2f, "due west");
+        Assert.IsFalse(WeatherHereNow.NearestStorm(here, Towers((70000f, 1f))).any);
+    }
+
+    [Test]
+    public void TheForestWearsItsCloudInDampWindAndLosesItInAStorm()
+    {
+        var forest = IslandsSeen.Forest(1);
+        ForestCap.Cap In(float humidity, float wind, float storm = 0f) => ForestCap.Of(forest, new WeatherCells.Local { humidity = humidity, storm = storm }, new Vector2(wind, 0f));
+        Assert.AreEqual(1f, In(1f, 12f).amount, 1e-4f);
+        Assert.AreEqual(1f, In(1f, 40f).amount, 1e-4f, "whole, never more");
+        Assert.AreEqual(0f, In(0f, 12f).amount, 1e-4f, "dry air");
+        Assert.AreEqual(0f, In(1f, 12f, 1f).amount, 1e-4f, "lost in the storm's own");
+        Assert.That(In(1f, 0f).amount, Is.InRange(0.01f, 0.99f), "thinner with no wind to lift it");
+        Assert.AreEqual(ForestCap.StreamShortest, In(1f, 0f).length, 1e-2f);
+        Assert.Greater(In(1f, 8f).length, In(1f, 2f).length, "streaming farther in more wind");
+        Assert.AreEqual(ForestCap.StreamLongest, In(1f, 200f).length, 1e-2f);
+        Assert.AreEqual(1f, In(1f, 5f).downwind.x, 1e-4f);
+    }
 }
