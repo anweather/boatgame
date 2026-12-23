@@ -4,22 +4,22 @@
  "kinds": [
   {
    "kind": "day, fair with heaped clouds",
-   "share": 25.3,
-   "minutes an evening": 45.6,
+   "share": 25.4,
+   "minutes an evening": 45.7,
    "lasts, middle": 2.0,
    "lasts, 9 in 10 under": 9.0,
    "times an evening": 12.1,
    "evenings with it": 100.0,
    "where": {
     "at sea": 5.3,
-    "near an island": 26.1,
+    "near an island": 26.0,
     "in port": 39.6,
     "ashore": 29.0
    },
    "middle": {
-    "hour": 12.22,
+    "hour": 12.23,
     "sun": 45.88,
-    "moon": -15.6,
+    "moon": -15.42,
     "lit": 0.67,
     "humidity": 0.48,
     "overcast": 0.07,
@@ -52,7 +52,7 @@
    "middle": {
     "hour": 19.16,
     "sun": -40.91,
-    "moon": -33.13,
+    "moon": -33.1,
     "lit": 0.21,
     "humidity": 0.52,
     "overcast": 0.06,
@@ -79,13 +79,13 @@
    "where": {
     "at sea": 6.0,
     "near an island": 45.1,
-    "in port": 31.7,
+    "in port": 31.8,
     "ashore": 17.1
    },
    "middle": {
     "hour": 5.15,
     "sun": -50.0,
-    "moon": 45.92,
+    "moon": 45.93,
     "lit": 0.81,
     "humidity": 0.48,
     "overcast": 0.06,
@@ -103,22 +103,22 @@
   },
   {
    "kind": "day, broken overcast",
-   "share": 9.7,
-   "minutes an evening": 17.5,
+   "share": 9.8,
+   "minutes an evening": 17.6,
    "lasts, middle": 2.0,
    "lasts, 9 in 10 under": 6.0,
    "times an evening": 6.8,
    "evenings with it": 100.0,
    "where": {
     "at sea": 9.2,
-    "near an island": 41.2,
+    "near an island": 41.1,
     "in port": 37.2,
     "ashore": 12.5
    },
    "middle": {
-    "hour": 12.2,
-    "sun": 47.05,
-    "moon": 9.85,
+    "hour": 12.22,
+    "sun": 47.02,
+    "moon": 9.86,
     "lit": 0.31,
     "humidity": 0.83,
     "overcast": 0.35,
@@ -131,7 +131,7 @@
     "fog": 0.0,
     "cover": 0.99,
     "wind": 0.86,
-    "stormKm": 24.01
+    "stormKm": 24.04
    }
   },
   {
@@ -144,14 +144,14 @@
    "evenings with it": 100.0,
    "where": {
     "at sea": 11.5,
-    "near an island": 43.0,
-    "in port": 30.2,
-    "ashore": 15.3
+    "near an island": 42.9,
+    "in port": 30.3,
+    "ashore": 15.2
    },
    "middle": {
-    "hour": 18.81,
-    "sun": -43.52,
-    "moon": -40.9,
+    "hour": 18.8,
+    "sun": -43.5,
+    "moon": -40.84,
     "lit": 0.13,
     "humidity": 0.83,
     "overcast": 0.37,
@@ -164,7 +164,7 @@
     "fog": 0.0,
     "cover": 0.99,
     "wind": 0.94,
-    "stormKm": 26.99
+    "stormKm": 27.02
    }
   },
   {
@@ -202,22 +202,22 @@
   },
   {
    "kind": "low sun, open sky with heaped clouds",
-   "share": 5.7,
-   "minutes an evening": 10.3,
+   "share": 5.8,
+   "minutes an evening": 10.4,
    "lasts, middle": 1.0,
    "lasts, 9 in 10 under": 1.0,
-   "times an evening": 10.3,
+   "times an evening": 10.4,
    "evenings with it": 100.0,
    "where": {
     "at sea": 6.2,
-    "near an island": 39.6,
-    "in port": 37.7,
-    "ashore": 16.5
+    "near an island": 39.7,
+    "in port": 37.5,
+    "ashore": 16.6
    },
    "middle": {
-    "hour": 6.54,
-    "sun": -1.63,
-    "moon": -10.03,
+    "hour": 6.55,
+    "sun": -1.57,
+    "moon": -9.92,
     "lit": 0.59,
     "humidity": 0.48,
     "overcast": 0.06,
@@ -238,19 +238,19 @@
    "share": 3.7,
    "minutes an evening": 6.7,
    "lasts, middle": 1.0,
-   "lasts, 9 in 10 under": 4.800000000000068,
+   "lasts, 9 in 10 under": 4.600000000000023,
    "times an evening": 3.2,
    "evenings with it": 96.7,
    "where": {
-    "at sea": 12.1,
-    "near an island": 43.3,
-    "in port": 28.0,
+    "at sea": 12.0,
+    "near an island": 43.5,
+    "in port": 27.9,
     "ashore": 16.5
    },
    "middle": {
-    "hour": 18.76,
-    "sun": -50.85,
-    "moon": 44.32,
+    "hour": 18.78,
+    "sun": -50.66,
+    "moon": 44.34,
     "lit": 0.86,
     "humidity": 0.81,
     "overcast": 0.35,
@@ -272,18 +272,18 @@
    "minutes an evening": 6.0,
    "lasts, middle": 2.0,
    "lasts, 9 in 10 under": 7.0,
-   "times an evening": 2.1,
+   "times an evening": 2.2,
    "evenings with it": 72.9,
    "where": {
-    "at sea": 9.7,
-    "near an island": 39.9,
-    "in port": 33.0,
-    "ashore": 17.4
+    "at sea": 9.8,
+    "near an island": 39.8,
+    "in port": 32.8,
+    "ashore": 17.5
    },
    "middle": {
-    "hour": 11.87,
-    "sun": 47.1,
-    "moon": -3.36,
+    "hour": 11.83,
+    "sun": 47.04,
+    "moon": -3.34,
     "lit": 0.62,
     "humidity": 0.28,
     "overcast": 0.0,
@@ -296,7 +296,7 @@
     "fog": 0.0,
     "cover": 0.15,
     "wind": 0.71,
-    "stormKm": 17.26
+    "stormKm": 17.3
    }
   },
   {
@@ -314,16 +314,16 @@
     "ashore": 14.8
    },
    "middle": {
-    "hour": 12.04,
-    "sun": 44.37,
-    "moon": -5.33,
+    "hour": 12.06,
+    "sun": 44.35,
+    "moon": -5.22,
     "lit": 0.65,
     "humidity": 0.92,
     "overcast": 0.52,
     "high": 0.0,
     "mid": 0.0,
     "cirrus": 0.0,
-    "stratus": 0.02,
+    "stratus": 0.01,
     "rainSheet": 0.0,
     "storm": 0.0,
     "fog": 0.0,
@@ -367,35 +367,35 @@
   },
   {
    "kind": "rain by day",
-   "share": 2.2,
-   "minutes an evening": 3.9,
+   "share": 2.1,
+   "minutes an evening": 3.8,
    "lasts, middle": 1.0,
    "lasts, 9 in 10 under": 2.0,
    "times an evening": 2.7,
-   "evenings with it": 96.7,
+   "evenings with it": 95.0,
    "where": {
-    "at sea": 9.7,
-    "near an island": 39.9,
-    "in port": 36.6,
-    "ashore": 13.7
+    "at sea": 9.4,
+    "near an island": 40.7,
+    "in port": 37.0,
+    "ashore": 12.9
    },
    "middle": {
-    "hour": 15.91,
-    "sun": 26.07,
-    "moon": -0.36,
-    "lit": 0.4,
+    "hour": 15.85,
+    "sun": 26.54,
+    "moon": -1.9,
+    "lit": 0.39,
     "humidity": 0.66,
-    "overcast": 0.19,
+    "overcast": 0.2,
     "high": 0.0,
     "mid": 0.0,
     "cirrus": 0.0,
     "stratus": 0.0,
-    "rainSheet": 0.56,
+    "rainSheet": 0.57,
     "storm": 0.0,
     "fog": 0.0,
     "cover": 1.0,
-    "wind": 1.18,
-    "stormKm": 24.75
+    "wind": 1.22,
+    "stormKm": 23.06
    }
   },
   {
@@ -405,18 +405,18 @@
    "lasts, middle": 1.0,
    "lasts, 9 in 10 under": 1.0,
    "times an evening": 3.6,
-   "evenings with it": 96.2,
+   "evenings with it": 97.1,
    "where": {
-    "at sea": 8.9,
-    "near an island": 44.5,
-    "in port": 32.6,
-    "ashore": 13.9
+    "at sea": 9.1,
+    "near an island": 44.4,
+    "in port": 32.5,
+    "ashore": 14.1
    },
    "middle": {
     "hour": 6.51,
-    "sun": -0.23,
+    "sun": -0.27,
     "moon": -7.09,
-    "lit": 0.23,
+    "lit": 0.39,
     "humidity": 0.83,
     "overcast": 0.36,
     "high": 0.0,
@@ -427,41 +427,41 @@
     "storm": 0.0,
     "fog": 0.0,
     "cover": 0.99,
-    "wind": 0.9,
+    "wind": 0.92,
     "stormKm": 23.65
    }
   },
   {
    "kind": "rain by night",
-   "share": 1.1,
+   "share": 1.0,
    "minutes an evening": 1.9,
    "lasts, middle": 1.0,
    "lasts, 9 in 10 under": 2.0,
-   "times an evening": 1.4,
+   "times an evening": 1.3,
    "evenings with it": 78.8,
    "where": {
-    "at sea": 9.4,
-    "near an island": 42.7,
-    "in port": 30.1,
-    "ashore": 17.9
+    "at sea": 9.3,
+    "near an island": 42.8,
+    "in port": 28.4,
+    "ashore": 19.5
    },
    "middle": {
-    "hour": 19.46,
-    "sun": -30.3,
-    "moon": 12.96,
+    "hour": 19.5,
+    "sun": -30.17,
+    "moon": 11.74,
     "lit": 0.43,
     "humidity": 0.7,
-    "overcast": 0.22,
-    "high": 0.15,
-    "mid": 0.13,
+    "overcast": 0.21,
+    "high": 0.18,
+    "mid": 0.31,
     "cirrus": 0.0,
     "stratus": 0.0,
-    "rainSheet": 0.55,
+    "rainSheet": 0.56,
     "storm": 0.0,
     "fog": 0.0,
     "cover": 1.0,
-    "wind": 1.43,
-    "stormKm": 20.04
+    "wind": 1.46,
+    "stormKm": 19.92
    }
   },
   {
@@ -473,17 +473,17 @@
    "times an evening": 1.1,
    "evenings with it": 54.2,
    "where": {
-    "at sea": 9.4,
-    "near an island": 39.4,
-    "in port": 36.2,
+    "at sea": 9.5,
+    "near an island": 39.1,
+    "in port": 36.4,
     "ashore": 15.0
    },
    "middle": {
-    "hour": 17.5,
-    "sun": 0.62,
-    "moon": 3.87,
+    "hour": 17.51,
+    "sun": 0.55,
+    "moon": 3.95,
     "lit": 0.6,
-    "humidity": 0.91,
+    "humidity": 0.92,
     "overcast": 0.52,
     "high": 0.0,
     "mid": 0.0,
@@ -493,8 +493,8 @@
     "storm": 0.0,
     "fog": 0.0,
     "cover": 1.0,
-    "wind": 1.32,
-    "stormKm": 20.27
+    "wind": 1.31,
+    "stormKm": 19.5
    }
   },
   {
@@ -574,13 +574,13 @@
   "of night: that moon and no fog, rain or whole cloud": 39.6,
   "of night: moon up and half lit": 32.9,
   "of night: moonless": 55.8,
-  "all grey, fog or rain": 15.7,
-  "of day: all grey, fog or rain": 20.6,
+  "all grey, fog or rain": 15.6,
+  "of day: all grey, fog or rain": 20.5,
   "broken overcast": 22.1,
-  "open": 62.2,
+  "open": 62.3,
   "of day: open": 59.4,
   "fog": 6.3,
-  "rain": 3.3,
+  "rain": 3.2,
   "nearly clear": 7.9,
   "a high veil": 4.3,
   "a grey veil": 3.4,

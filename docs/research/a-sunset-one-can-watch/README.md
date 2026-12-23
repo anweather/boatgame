@@ -53,10 +53,24 @@ pace**, for `CityCrowd` places a walker by the hour. That needs Unity to look at
 
 ## Showers (`Showers`, on; `-showers 0` takes them away)
 
-SHARES
+240 first evenings of three hours, on 40 worlds, by the study's own meter (`shares-*.json`):
+
+| | Before | With showers | With showers and the slow sun |
+|---|---|---|---|
+| rain | 1.3% | 3.2% | 3.1% |
+| evenings with no rain | 29.6% | 0.8% | 0.4% |
+| all grey, without rain or fog | 6.3% | 6.2% | 6.0% |
+| grey, fog or rain together | 13.8% | 15.6% | 15.1% |
+| fog | 6.3% | 6.3% | 6.0% |
+| night | 42.2% | 42.2% | 34.3% |
+| the sun within 8 degrees of the horizon | 9.3% | 9.3% | 27.6% |
+| a sunset in the hand | 24 s | 24 s | 70 s |
+| the same, not hurried | 57 s | 57 s | 166 s |
+
+- Low light is then more than a quarter of an evening. Whether that is lovely or too much is what the film is for.
 
 - "Grey, fog or rain" goes up by the rain itself. The sky all grey without rain does not.
-- Each shower: 2 to 5 minutes, a minute of it coming on and a minute going off, 1.8 to 3 km wide, drifting 8 m/s. Its cloud stands
+- Each shower: 2 to 5 minutes, 80 s of it coming on and 80 s going off, 1.8 to 3 km wide, drifting 8 m/s. Its cloud stands
   tall a minute or more before the first drop.
 - **How long one sees it come:** a shower drifts only 1 to 2.4 km while it rains, so a crew under its path sees the rain itself coming
   for anything from no time to about four minutes, after a minute or two of its cloud growing. From the side one sees all of it.
