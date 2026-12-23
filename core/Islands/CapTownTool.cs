@@ -32,6 +32,12 @@ public static class CapTownTool
         Console.WriteLine($"the queen cap is seen from {100f * seen.Count(s => s.seen) / seen.Count:0}% of {seen.Count} places on the ways; {loops * 100f:0}% of the ways' length lies on a loop");
         foreach (CapHour hour in Enum.GetValues(typeof(CapHour)))
             Console.WriteLine($"{hour}: main street {town.Carried(hour, Main) / town.Carried(hour, _ => true) * 100f:0}% of all the walking; busiest {string.Join(", ", p.ways.Where(w => w.kind != CapWay.Door).OrderByDescending(w => town.Busiest(hour, w)).Take(6).Select(w => $"{w.name} {town.Busiest(hour, w):0}"))}");
+        var settlement = TestGroundVillages.Plan(CapLanding.Key);
+        foreach (CapHour hour in Enum.GetValues(typeof(CapHour)))
+        {
+            var folk = town.Folk(hour, settlement);
+            Console.WriteLine($"{hour}: {folk.Count} people about: {string.Join(", ", folk.GroupBy(f => (f.child ? "child " : "") + f.pose).Select(g => $"{g.Key} {g.Count()}"))}; at each green {string.Join(", ", p.All(CapUse.Green).Select(g => folk.Count(f => Vector2.Distance(new Vector2(f.at.x, f.at.z), g.at) < g.reach + 1f)))}");
+        }
         if (args.Length < 2) return 0;
         Directory.CreateDirectory(args[1]);
         Ground(Path.Combine(args[1], "ground.png"));

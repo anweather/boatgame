@@ -231,7 +231,7 @@ public static class CapLanding
         (332.6f, 254.4f, 186f, 6.5f, 4.5f, true, false, "the queen's gatekeeper's house", CottageTrade.Forester, Standing.High),
         (353.4f, 140.4f, 137f, 6.4f, 2.7f, false, true, "the net dryer's house", CottageTrade.Fisher, Standing.Middle),
         (362.8f, 149.4f, 165f, 7.6f, 2.7f, false, true, "the trap maker's house", CottageTrade.Fisher, Standing.Middle),
-        (334.6f, 127.8f, 94f, 6.2f, 4.2f, true, false, "the tide watcher's house", CottageTrade.Fisher, Standing.Middle),
+        (346.4f, 133.4f, 118f, 6.2f, 4.2f, true, false, "the tide watcher's house", CottageTrade.Fisher, Standing.Middle),
     };
 
     static readonly (float along, float side, string name)[] Huts =
@@ -350,6 +350,7 @@ public static class CapLanding
         Put(CapUse.Watch, "the lookout", 324f, 153f, 2.6f);
         var gate = At(p.ways.Find(w => w.name == HillPathName).line, 38f, out var way);
         Put(CapUse.Gate, "the hill gate", gate.x, gate.y, 0f, Mathf.Atan2(way.y, way.x) * Mathf.Rad2Deg);
+        p.kept.Add((gate, 3.4f));
         p.kept.Add((SlipHead, 8f));
         p.kept.Add((SlipHead - new Vector2(0f, 20f), 7f));
         p.kept.Add((SlipHead + new Vector2(-9.5f, -4f), 4.5f));

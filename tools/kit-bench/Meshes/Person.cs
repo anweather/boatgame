@@ -26,18 +26,18 @@ public static class Person
         float hip = sits ? 0.1f * s : 0.86f * s, lean = bent ? 0.34f * s : f.pose == CapPose.Walk ? 0.05f * s : 0.01f, tall = hip + (bent ? 0.5f : 0.56f) * s;
         var hips = new Vector3(0f, hip, 0f);
         var chest = new Vector3(0f, tall, lean);
-        float stride = f.pose switch { CapPose.Walk => 0.26f * s, CapPose.Carry => 0.16f * s, CapPose.Play => 0.2f * s, _ => 0.03f };
+        float stride = (robed ? 0.42f : 1f) * f.pose switch { CapPose.Walk => 0.26f * s, CapPose.Carry => 0.16f * s, CapPose.Play => 0.2f * s, _ => 0.03f };
         foreach (float side in new[] { -1f, 1f })
         {
             float x = side * 0.09f * wide, ahead = side * stride;
-            var knee = sits ? new Vector3(x * 1.2f, hip + 0.02f, 0.4f * s) : new Vector3(x, hip * 0.52f, ahead * 0.65f + 0.05f * s);
+            var knee = sits ? new Vector3(x * 1.2f, hip + 0.02f, 0.4f * s) : new Vector3(x, hip * 0.52f, ahead * 0.65f + (robed ? 0f : 0.05f) * s);
             var foot = sits ? new Vector3(x * 1.2f, hip - 0.4f * s, 0.42f * s) : new Vector3(x, 0.05f * s + (ahead < 0f ? 0.06f * s : 0f), ahead);
-            g.Tube(new[] { hips + new Vector3(x, 0f, 0f), knee, foot }, t => (0.085f - 0.035f * t) * wide, 7, (_, _) => legs);
+            if (!robed) g.Tube(new[] { hips + new Vector3(x, 0f, 0f), knee, foot }, t => (0.085f - 0.035f * t) * wide, 7, (_, _) => legs);
             g.Tube(new[] { foot - new Vector3(0f, 0.01f, 0.06f * s), foot + new Vector3(0f, -0.015f, 0.14f * s) }, _ => 0.05f * s, 6, (_, _) => legs);
         }
         float hem = sits ? hip - 0.03f * s : robed ? 0.2f * s : hip - 0.24f * s, flare = robed ? 0.24f : 0.2f;
-        g.Tube(new[] { new Vector3(0f, hem, sits ? 0.12f * s : 0f), hips + Vector3.up * 0.06f * s, Vector3.Lerp(hips, chest, 0.7f), chest, chest + new Vector3(0f, 0.07f * s, 0.01f) }, t => (t < 0.3f ? Mathf.Lerp(flare, 0.15f, t / 0.3f) : t > 0.9f ? 0.075f : 0.16f + 0.02f * Mathf.Sin(3f * t)) * wide, 12, (_, _) => cloth, (a, t) => (1f - 0.24f * Mathf.Abs(Mathf.Sin(a))) * (1f + (t < 0.2f ? 0.05f * CapGrowth.Wave(a, n, 3, 6) : 0f)));
-        g.Tube(new[] { hips + Vector3.up * 0.09f * s, hips + Vector3.up * 0.14f * s }, _ => 0.158f * wide, 12, (_, _) => "sash", (a, _) => 1f - 0.22f * Mathf.Abs(Mathf.Sin(a)));
+        g.Tube(new[] { new Vector3(0f, hem, sits ? 0.12f * s : 0f), hips + Vector3.up * 0.06f * s, Vector3.Lerp(hips, chest, 0.7f), chest, chest + new Vector3(0f, 0.07f * s, 0.01f) }, t => (t < 0.3f ? Mathf.Lerp(flare, 0.15f, t / 0.3f)  : t > 0.9f ? 0.075f : 0.16f + 0.02f * Mathf.Sin(3f * t)) * wide, 12, (_, _) => cloth, (a, t) => (1f - (robed ? 0.06f : 0.24f) * Mathf.Abs(Mathf.Sin(a))) * (1f + (t < 0.2f ? 0.05f * CapGrowth.Wave(a, n, 3, 6) : 0f)));
+        g.Tube(new[] { hips + Vector3.up * 0.09f * s, hips + Vector3.up * 0.14f * s }, _ => 0.176f * wide, 12, (_, _) => "sash", (a, _) => 1f - 0.22f * Mathf.Abs(Mathf.Sin(a)));
         var skull = chest + new Vector3(0f, 0.24f * s, 0.03f * s + (bent ? 0.06f * s : 0f));
         g.Tube(new[] { chest, skull }, _ => 0.05f * s, 7, (_, _) => skin);
         CapGrowth.Puffball(g, skull - Vector3.up * 0.02f, head, n, skin);
@@ -71,7 +71,7 @@ public static class Person
         {
             var on = skull + Vector3.up * head * 0.86f;
             float size = f.child ? 0.14f : 0.2f;
-            g.Tube(new[] { on, on + Vector3.up * size * 0.9f, on + Vector3.up * size * 1.6f, on + Vector3.up * size * 1.9f }, t => size * (0.55f + 0.4f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t))), 11, (_, _) => "jar");
+            g.Tube(new[] { on, on + Vector3.up * size * 0.9f, on + Vector3.up * size * 1.6f, on + Vector3.up * size * 1.9f }, t => size * (t > 0.92f ? 0.62f : 0.42f + 0.62f * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp01(t * 1.02f)), 0.8f)), 11, (_, _) => "jar");
         }
         return r;
     }

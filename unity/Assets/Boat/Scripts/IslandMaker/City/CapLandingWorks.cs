@@ -478,6 +478,16 @@ public static class CapLandingWorks
             return new Vector3(q.x, up[i] - up[0], q.y);
         }, (_, _) => CityLooks.MilkPool, false, true);
         all.Add((brook, new Vector3(from.x, up[0], from.y), 0f));
+        int stained = Array.FindIndex(line, q => q.y < CapLanding.DyeYard.y);
+        var stain = Recipe("the dye in the brook", 7);
+        new Grown(stain).Sheet(line.Length - 1 - stained, 2, (i, j) =>
+        {
+            int k = i + stained;
+            var way = (line[Mathf.Min(line.Length - 1, k + 1)] - line[Mathf.Max(0, k - 1)]).normalized;
+            var q = line[k] + new Vector2(way.y, -way.x) * ((0.25f + 0.08f * Mathf.Min(i, 12) + 0.18f * U(k, j, 8376)) * (j - 1f) + 0.25f * Mathf.Sin(0.9f * i)) - from;
+            return new Vector3(q.x, up[k] - up[0] + 0.02f, q.y);
+        }, (_, _) => Dye, false, true);
+        all.Add((stain, new Vector3(from.x, up[0], from.y), 0f));
         var shore = CapLanding.Plan;
         foreach (var w in shore.ways.Where(w => w.kind is CapWay.Lane or CapWay.Crawl))
             for (int i = 1; i < w.line.Length; i++)
@@ -756,9 +766,9 @@ public static class CapLandingWorks
                 Sack(g, new Vector3(0.58f, 0f, 0.12f), 0.31f, seed + 1, standing == Standing.High ? Dye : Puff);
                 break;
             case 8:
-                r.Begin(KitPart.Footing, Tuff);
-                r.Add(SolidShape.Box, Tuff, new Vector3(0f, 0.12f, -0.1f), new Vector3(0.9f, 0.7f, 0.4f), Quaternion.identity);
-                CapGrowth.Bracket(g, new Vector3(0f, 0.5f, -0.25f), 0f, 1.9f, 0.62f, 0.14f, seed);
+                foreach (float x in new[] { -0.58f, 0.58f })
+                    for (int k = 0; k < 2; k++) CapGrowth.Boulder(g, new Vector3(x, 0.06f + 0.24f * k, 0.02f), new Vector3(0.27f - 0.03f * k, 0.2f, 0.25f), 40f * k + 30f * x, seed + k, k == 0 ? CapGrowth.WornTuff : Tuff);
+                CapGrowth.Plate(g, new Vector3(0f, 0.5f, 0.02f), 0.98f, 0.31f, 0.13f, 2.4f, Quaternion.identity, seed);
                 break;
             default:
                 g.Tube(new[] { new Vector3(0f, -0.1f, 0f), new Vector3(0f, 0.42f, 0f) }, t => 0.42f + 0.06f * t, 14, (_, _) => Tuff);

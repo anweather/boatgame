@@ -273,7 +273,8 @@ public sealed class CapTown
     {
         var all = new List<CapFolk>();
         int n = 0;
-        float U(int salt) => CapGrowth.U(n, (int)hour, salt);
+        int asked = 0;
+        float U(int salt) => CapGrowth.U(++asked, (int)hour, salt);
         void Put(Vector2 at, float turn, CapPose pose, bool child = false, float up = 0f, float apart = 0.55f)
         {
             n++;
@@ -350,7 +351,7 @@ public sealed class CapTown
                     }
                     var spots = recipe.type switch
                     {
-                        "a play thing: swing" => new[] { (-0.95f, 0.7f, 0.62f, 0f, CapPose.Sit), (0.95f, 0.05f, 0.55f, 0f, CapPose.Sit), (-0.9f, -0.7f, 0f, 0f, CapPose.Stand) },
+                        "a play thing: swing" => new[] { (-0.95f, 0.7f, 0.86f, 0f, CapPose.Sit), (0.95f, 0.05f, 0.62f, 0f, CapPose.Sit), (-0.9f, -0.7f, 0f, 0f, CapPose.Stand) },
                         "a play thing: slide" => new[] { (-2.3f, 0f, 1.12f, 270f, CapPose.Sit), (-0.2f, 0.15f, 2f, 270f, CapPose.Stand), (0.9f, 1.75f, 0f, 210f, CapPose.Walk) },
                         "a play thing: steps" => new[] { (1.35f * Mathf.Cos(1.5f), 1.35f * Mathf.Sin(1.5f), 0.5f, 300f, CapPose.Play), (1.35f * Mathf.Cos(3.75f), 1.35f * Mathf.Sin(3.75f), 0.83f, 150f, CapPose.Play) },
                         "a play thing: bounce" => new[] { (0f, 0f, 1.15f, 40f, CapPose.Play), (1.05f, 0.5f, 0.75f, 250f, CapPose.Play), (-1.3f, 0.7f, 0f, 120f, CapPose.Stand) },
