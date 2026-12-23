@@ -307,5 +307,8 @@ sheets in `docs/design/studies/city-from-ground/things/kit/`).
   use), water market, tide temple. `y = 0` is the building's floor; the sea at high water is at `-floor`.
 - **A recipe laid in the world's heights** must not put parts within 0.15 m under its `y = 0`: `KitRecipe.Add` lifts them onto it.
   `StiltQuarterWorks` lays from a datum 10 m down for that.
-- Three looks of the city's own: `stilt.greynipa`, `stilt.oldnipa`, `stilt.greypole`. Tests: `StiltQuarterTests`; sheets:
+- **`StiltTownKit`** (rain house, smokehouse, bark tannery, canoe yard, watch, long house) and `StiltQuarterWorks`' town half
+  (`StiltTownWorks.cs`): a turned thing is made square in a recipe of its own and set down turned (`Turned`, which carries its glows; `KitRecipe.Place`
+  does not). Sheets: `docs/design/studies/city-from-ground/quarters/stilt/town/kinds.md`.
+- Five looks of the city's own: `stilt.leaf`, `stilt.youngleaf` (the gardens), `stilt.greynipa`, `stilt.oldnipa`, `stilt.greypole`. Tests: `StiltQuarterTests`; sheets:
   `docs/design/studies/city-from-ground/quarters/stilt/kinds.md`.

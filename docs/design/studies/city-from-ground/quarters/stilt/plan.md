@@ -2,6 +2,9 @@
 
 One quarter of the stilt city made on one hand-shaped ground, beside the old city and touching none of it: the landing, the
 two rings of boardwalk nearest it, the water market in its pool between them, and the tide temple alone in a pool of its own.
+**It has since been made to work as a town, 55 buildings with water, greens, works and a watch: [town/README.md](town/README.md).** What
+follows is the quarter as first laid.
+
 The guide (`../../../../cities/stilt/`) is the word on what the place is; `kinds.md` reads each building against it.
 
 **41 buildings, 184 people in 37 households, 671 m of boardwalk.** Laid twice, at high and at low water, by two keys

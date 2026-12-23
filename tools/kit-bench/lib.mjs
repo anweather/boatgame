@@ -285,7 +285,7 @@ export function person(foot, n, turn = null, pose = 'stand') {
   const drop = pose === 'sit' || pose === 'mend' ? -0.42 : pose === 'swing' ? -0.4 : pose === 'swim' ? -0.95 : 0;
   const P = ([x, y, z]) => [foot[0] + (x * Math.cos(a) + z * Math.sin(a)) * high, foot[1] + (y + drop) * high, foot[2] + (-x * Math.sin(a) + z * Math.cos(a)) * high];
   const L = (p, q, r, s, c) => [limb(P(p), P(q), r * high, s * high), c];
-  const cloth = cloths[n % 6], wrap = cloths[(n * 5 + 2) % 6], skin = skins[n % 3], hair = [0.09, 0.07, 0.06], straw = [0.66, 0.57, 0.36], made = [];
+  const cloth = cloths[n % 6], wrap = cloths[(n + 2) % 6], skin = skins[n % 3], hair = [0.09, 0.07, 0.06], straw = [0.66, 0.57, 0.36], made = [];
   const seated = drop < 0 && pose !== 'swim', stride = pose === 'walk' || pose === 'carry' || pose === 'pole' ? 0.2 : pose === 'run' ? 0.34 : 0.04;
   for (const s of [-1, 1]) {
     const hip = [0.09 * s, 0.86, 0], knee = seated ? [0.11 * s, 0.84, 0.4] : [0.1 * s, 0.46, 0.06 + stride * s * 0.6], heel = seated ? [0.11 * s, 0.46, 0.44 + (pose === 'swing' ? 0.2 : 0)] : [0.1 * s, 0.07, stride * s - (pose === 'run' && s < 0 ? 0.12 : 0)];
@@ -301,7 +301,7 @@ export function person(foot, n, turn = null, pose = 'stand') {
   }[pose] ?? [[-0.23, 1.12, 0], [-0.21, 0.87, 0.06], [0.23, 1.12, 0], [0.21, 0.87, 0.06]];
   [0, 2].forEach((k) => made.push(L([k ? 0.18 : -0.18, 1.37, 0], arms[k], 0.052, 0.044, small ? skin : cloth), L(arms[k], arms[k + 1], 0.042, 0.034, skin)));
   const big = small ? 1.32 : 1;
-  made.push(L([0, 1.57, 0.012], [0, 1.67, 0.012], 0.088 * big, 0.1 * big, skin), L([0, 1.64, -0.022], [0, 1.71, -0.015], 0.103 * big, 0.098 * big, hair));
+  made.push(L([0, 1.57, 0.012], [0, 1.67, 0.012], 0.088 * big, 0.1 * big, skin), L([0, small ? 1.67 : 1.64, small ? -0.045 : -0.022], [0, small ? 1.75 : 1.71, small ? -0.03 : -0.015], 0.103 * big, 0.098 * big, hair));
   const hat = (y, r) => made.push([turned(P([0, 0, 0]), [[y, r], [y + 0.012, r + 0.01], [y + 0.15, 0.03], [y + 0.16, 0]].map(([h, w]) => [h * high, w * high])), straw]);
   if (pose === 'carry') {
     made.push([turned(P([0, 0, 0]), [[1.76, 0.1], [1.8, 0.2], [1.94, 0.22], [2.05, 0.13], [2.12, 0.1], [2.13, 0]].map(([h, w]) => [h * high, w * high])), n % 2 ? [0.62, 0.42, 0.14] : [0.3, 0.24, 0.2]]);

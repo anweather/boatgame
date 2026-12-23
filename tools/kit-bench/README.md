@@ -26,7 +26,10 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
   `node tools/kit-bench/bench.mjs scene fjord-town street out/ --eye 375.6,1.7,739 --at 373.6,2.9,800 --fov 62 --sun 34,150`.
 - A scene's air and light: `--zenith r,g,b` (the sky overhead; `--behind` is its horizon), `--haze metres`, `--lamps brightness` (the
   recipes' glows lit, with a soft bloom). An eye's `up` is from the ground, the water or a boardwalk (`SettlementPlan.decks`), whichever is highest.
-- `node tools/kit-bench/scenes.mjs <views.json> <folder> [--only name,name]` takes a study's whole set again, about 15 s a
+- A scene's people: `--figure x,z[,up[,turn[,pose]]]`, the pose one of `stand walk sit carry pole give child run swing swim mend`
+  (`lib.mjs`, `poses`; a sitter's `up` is the deck's, its seat 0.45 m over it). `--lamp-light strength` lets the 48 lamps nearest the view
+  light what stands within 16 m of them, with no shadows of their own: a night street can be judged, not its shadows.
+- `node tools/kit-bench/scenes.mjs <views.json> <folder> [--only name,name] [--size 960x540]` takes a study's whole set again, about 15 s a
   picture: `docs/design/studies/city-from-ground/quarters/stilt/views.json` is a list to copy.
 - `python3 tools/kit-bench/kind_sheet.py <folder> <picture stem> <out.jpg> "<title>"` puts one kind's pictures on one sheet for
   the user: the corner large, the four sides, the four variations with what each is.

@@ -82,7 +82,7 @@ public static class StiltQuarter
     public const float QuayLevel = 1.6f, WalkLevel = 1.75f, MarketLevel = 0.9f, RaftLevel = 0.55f, TempleLift = 1.6f, RaftOff = 0.75f, Inner = 35f, Outer = 72f;
     public const string Quay = "Heron Quay", LongWalk = "the Long Walk", Kettle = "Kettle Ring", LampRing = "Lamp Ring", Needle = "Needle Lane", HoneyLane = "Honey Lane", CrabLane = "Crab Lane", NetLane = "Net Lane", RaftLane = "Raft Lane", TideWalk = "the Tide Walk", MarketDeck = "the market deck", MarketSteps = "the market steps", Jetty = "the fish landing", Stage = "the canoe stage", ShellWalk = "the Shell Walk", WorksWalk = "the Works Walk", DuckLane = "Duck Lane", GardenWalk = "the Garden Walk", RainCross = "the Rain Cross", KettleCross = "the Kettle Cross";
 
-    public static readonly Vector2 ShellGreen = new(181f, 158.6f), DuckPool = new(295f, 223.6f), DuckPoolHalf = new(6.6f, 6.2f), WashStage = new(231f, 236.6f), Gardens = new(257.6f, 287f);
+    public static readonly Vector2 ShellGreen = new(181f, 158.6f), DuckPool = new(296f, 225f), DuckPoolHalf = new(6.6f, 6.2f), WashStage = new(231f, 236.6f), Gardens = new(257.6f, 287f);
     public const float DuckPoolTurn = 40f;
 
     public static readonly (string name, string way, Vector2 at)[] RainCups =
@@ -177,22 +177,22 @@ public static class StiltQuarter
         Put(p.Way(CrabLane), new(257.4f, 192.6f), -1, StiltQuarterKit.Shop, StiltQuarterKit.Crab, "the crab seller's", 7.2f, 5.4f, 2.35f, 2.1f, StiltParts.Mat, Standing.Middle, 4);
 
         House(LampRing, R(-57f), 1, "stilt driver", "the stilt driver's", 5.2f, 8.2f, false, false, Standing.Middle, 5);
-        House(LampRing, R(-51.4f), 1, "net maker", "the net maker's", 5.8f, 7.4f, false, true, Standing.Middle, 5);
+        House(LampRing, R(-51.4f), 1, "net maker", "the net maker's", 6.8f, 7.4f, false, true, Standing.Middle, 5);
         House(LampRing, R(-43f), 1, "mark keeper", "the old mark keeper's", 5.6f, 8.8f, true, false, Standing.High, 4, true);
-        House(LampRing, R(-37.2f), 1, "candle maker", "the candle maker's", 5f, 5.4f, false, false, Standing.High, 5);
-        House(LampRing, R(-29.6f), 1, "canoe builder", "the canoe builder's", 5.4f, 8f, false, true, Standing.High, 5);
+        House(LampRing, R(-37.2f), 1, "candle maker", "the candle maker's", 5f, 7.4f, false, false, Standing.High, 5);
+        House(LampRing, R(-29.6f), 1, "canoe builder", "the canoe builder's", 7.4f, 8f, false, true, Standing.High, 5);
         House(LampRing, R(1.5f), 1, "ferry keeper", "the ferry keeper's", 5.8f, 8.8f, true, false, Standing.Middle, 5);
-        House(LampRing, R(7f), 1, "pot hauler", "the pot hauler's", 4.8f, 5.4f, false, false, Standing.Middle, 5, true);
-        House(LampRing, R(16f), 1, "hive climber", "the hive climber's", 7f, 5.6f, false, true, Standing.Middle, 5);
+        House(LampRing, R(7f), 1, "pot hauler", "the pot hauler's", 4.8f, 7.4f, false, false, Standing.Middle, 5, true);
+        House(LampRing, R(16f), 1, "hive climber", "the hive climber's", 7f, 7.6f, false, true, Standing.Middle, 5);
         House(LampRing, R(22.4f), 1, "weaver", "the weaver's", 5.2f, 8.6f, true, false, Standing.Middle, 5);
-        House(LampRing, R(31.5f), 1, "pole cutter", "the pole cutter's", 5.4f, 5.6f, false, false, Standing.Middle, 5, true);
-        House(LampRing, R(37.4f), 1, "smoker", "the crab smoker's", 5.6f, 7.2f, false, true, Standing.Low, 5);
+        House(LampRing, R(31.5f), 1, "pole cutter", "the pole cutter's", 5.4f, 7.6f, false, false, Standing.Middle, 5, true);
+        House(LampRing, R(37.4f), 1, "smoker", "the crab smoker's", 6.6f, 7.2f, false, true, Standing.Low, 5);
         House(LampRing, R(45.2f), 1, "lamp keeper", "the lamp keeper's", 5f, 8.2f, true, false, Standing.Middle, 4);
-        House(LampRing, R(42.6f), -1, "ropemaker", "the ropemaker's", 5.2f, 5.2f, false, false, Standing.Low, 5, true);
-        House(LampRing, R(-41f), -1, "dyer", "the dyer's", 5.8f, 6.8f, false, true, Standing.Middle, 5, true);
+        House(LampRing, R(42.6f), -1, "ropemaker", "the ropemaker's", 5.2f, 7.2f, false, false, Standing.Low, 5, true);
+        House(LampRing, R(-41f), -1, "dyer", "the dyer's", 6.8f, 6.8f, false, true, Standing.Middle, 5, true);
         House(LampRing, R(-50f), -1, "basket maker", "the basket maker's", 4.9f, 7f, false, false, Standing.Middle, 4);
-        House(LampRing, R(24f), -1, "shell burner", "the shell burner's", 5f, 5.4f, true, false, Standing.Middle, 5);
-        House(LampRing, R(33f), -1, "paddle carver", "the paddle carver's", 7f, 5.8f, false, true, Standing.Middle, 5);
+        House(LampRing, R(24f), -1, "shell burner", "the shell burner's", 5f, 7.4f, true, false, Standing.Middle, 5);
+        House(LampRing, R(33f), -1, "paddle carver", "the paddle carver's", 7f, 6.8f, false, true, Standing.Middle, 5);
         House(Kettle, R(-49f, Inner), 1, "harbour keeper", "the harbour keeper's", 5.6f, 7.8f, true, false, Standing.High, 4);
         House(Kettle, R(46f, Inner), 1, "midwife", "the midwife's", 5.2f, 7.6f, false, false, Standing.Middle, 4, true);
 

@@ -1,4 +1,4 @@
-// The stilt quarter measured as a town (StiltTown; docs/design/studies/city-from-ground/quarters/stilt/town/): writes its water, mud and woods as one flat picture and its ways, buildings, places, lamps, the walkers of dawn, noon and dusk and the table of walks as one file, which tools/measure/city/town_sheets.py draws as the key map, the flow and the table. Usage: stilt-town <folder>.
+// The stilt quarter measured as a town (StiltTown; docs/design/studies/city-from-ground/quarters/stilt/town/): writes its water, mud and woods as one flat picture and its ways, buildings, places, lamps, the walkers of dawn, noon and dusk and the table of walks as one file, which tools/measure/city/town_sheets.py draws as the key map, the flow and the table. Usage: stilt-town <folder>, or stilt-town floors x,z ... (what the kit bench measures an eye's and a figure's height from there, at high and at low water).
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -16,6 +16,15 @@ public static class StiltTownTool
 
     public static int Run(string[] args)
     {
+        if (args.Length > 2 && args[1] == "floors")
+        {
+            foreach (var p in args.Skip(2).Select(a => a.Split(',').Select(n => float.Parse(n, System.Globalization.CultureInfo.InvariantCulture)).ToArray()))
+            {
+                float deck = TestGroundVillages.Plan(StiltQuarter.Key).DeckAt(new Vector2(p[0], p[1])), mud = StiltGround.HeightAt(p[0], p[1]);
+                Console.WriteLine($"floor {p[0]} {p[1]} {Mathf.Max(deck, Mathf.Max(0f, mud)):0.00} {Mathf.Max(deck, Mathf.Max(-StiltGround.Range, mud)):0.00}");
+            }
+            return 0;
+        }
         string into = args.Length > 1 ? args[1] : ".";
         Directory.CreateDirectory(into);
         var plan = TestGroundVillages.Stilt;

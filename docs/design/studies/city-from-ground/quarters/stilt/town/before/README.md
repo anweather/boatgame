@@ -12,7 +12,7 @@ The quarter as `feature/quarter-stilt` left it, held to `town.md` line by line. 
 2. **The Kettle Ring does not reach the quay.** Both its ends stop half a metre short of the quay's edge (0.54 and 0.51 m), with water
    between. It looks joined. So its last 25 m on each side are walked by nobody, and everyone from the west walks round by the Long Walk.
    The test let it pass because it allowed 0.6 m.
-3. **The narrowest lane is the busiest lane.** Needle Lane, 1.6 m wide, carries 19 to 22 people; Honey Lane, 2.7 m wide, 2 at dawn and dusk.
+3. **The narrowest lane is the busiest lane.** Needle Lane, 1.6 m wide, carries 18 to 22 people; Honey Lane, 2.7 m wide, 2 at dawn and dusk.
 4. **The Lamp Ring's west end stops in the air.** The west side's only way to the quay is through Needle Lane.
 5. **What the town makes is not said.** Dyer, smoker, canoe builder and shell burner have homes and no place to work.
 6. **What was right:** the main street (quay, market, temple) is the widest, the busiest and lit; the market is the busiest place at noon
@@ -65,7 +65,7 @@ The quarter as `feature/quarter-stilt` left it, held to `town.md` line by line. 
 
 `StiltTown` walks the boardwalks as one network (a point every half metre; two ways join where their boards meet at one level) and sends
 everybody by the shortest way: at dawn to work and for the first water, at noon to the market, a shop and the green, at dusk home, to the
-inn, the temple and the green, with 24 people off the boats. Half of each home are grown, a third are children. Who works where goes by
+inn, the temple and the green, with 24 people off the boats and porters at dawn and dusk; wide ways are liked a little better than narrow. Half of each home are grown, a third are children. Who works where goes by
 their trade. It is a sum, not a person's day: it shows which way is used, not how many stand on it at once.
 
 ```sh

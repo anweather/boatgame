@@ -600,6 +600,13 @@ and the sailing word follows once in brackets.
   are the wider water the market and the temple stand in. The **lookout** is the mark keepers' floor between the temple's two
   roofs. A **gangplank** joins a raft to its lane whatever the tide. A **ferry post** is a mooring post with a shell bell where a
   way ends at the water. The **pickers' things** are the mud sledges, rakes and baskets out at low water.
+**Stilt town** (the stilt quarter made to work as a town), its **rain house** and **rain cups**, **wash stage**, **Shell Green**, **Duck Pool**, **minders' seat**, **Rain Cross** and **Kettle Cross**, **the watch**, **marks** and **sea marks**, **long house**, **key map**, **flow**
+: The same quarter with what a town needs (`docs/design/studies/city-from-ground/quarters/stilt/town/`). A **rain cup** is a nipa roof
+  turned over to run the rain into a cask; the **rain house** is the great one. The **Shell Green** is a heap of shell above the tide, the
+  **Duck Pool** a staked pen to swim in, both the children's; a **minders' seat** is the roofed bench facing them. The two **crosses** are
+  widened crossings with a name. **The watch** is the hut on tall legs with the bell and the beacon. The **marks** are striped posts where the town
+  ends, the **sea marks** the two at the way in. A **long house** is three households under three gables. A town's **key map** is its plan in flat
+  colours, its **flow** the same with each way as wide as it is walked (`StiltTown`, `tools/measure/city/town_sheets.py`).
 **Fjord town** (the fjord ground's town plan), its **holm**, **wharf**, **store rows** and **passages**, **fire house**, **loft**, **back street**, **potato terraces**, **cotter**, **farm yard**, **picket** and **round-pole fences**, **stile** and **steps through a wall**
 : The town of about 480 people on the fjord ground's delta beside the fishing village (C152, `City/Villages/FjordTown`,
   drawn with the village as ground key `fjord-town`; `docs/design/studies/city-from-ground/towns/fjord/`). The **holm**
