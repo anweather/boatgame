@@ -17,6 +17,11 @@ public sealed class BodyNumbers
     public float steersInAir = 0f;
     public float keepsToGround = 0f;
     public float scrambleUp = 0.45f;
+    public float stepUp = 0.36f;
+    public float stepDown = 0.38f;
+    public float slidesByStepsAt = 0.9f;
+    public float stepsEaseIn = 0.09f;
+    public float hoistsUp = 0f;
     public float eyesHigh = 1.6f;
     public float eyesHighAboard = 1f;
     public float headBobs = 0.02f;

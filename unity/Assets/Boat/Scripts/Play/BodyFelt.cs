@@ -12,6 +12,10 @@ public sealed class BodyFelt
     public float jumpEarlyBy = 0f;
     public float steersInAir = 0f;
     public float keepsToGround = 0f;
+    public float stepUp = 0.46f;
+    public float slidesByStepsAt = 0.98f;
+    public float stepsEaseIn = 0.09f;
+    public float hoistsUp = 1.15f;
     public float headBobs = 0.02f;
     public float headBobsRound = 0f;
 }

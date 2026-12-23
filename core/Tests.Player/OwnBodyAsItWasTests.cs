@@ -116,4 +116,94 @@ public class OwnBodyAsItWasTests
         }
         Assert.That(Math.Min(leapt, Math.Min(stopped, flew)), Is.GreaterThan(40), $"it leapt {leapt} times, was stopped {stopped} and flew {flew} steps");
     }
+
+    sealed class StrideAsItWas
+    {
+        readonly TownStride.TownMover moves;
+        float still;
+        public Vector3 At;
+        public float Rise, Lift;
+        public bool InAir;
+
+        public StrideAsItWas(TownStride.TownMover moves) => this.moves = moves;
+
+        public void Steps(Vector3 from, Vector3 step, float rise, bool inAir, bool leaps, float jump, float dt)
+        {
+            Rise = rise;
+            InAir = inAir;
+            At = from;
+            if (inAir || leaps)
+            {
+                if (!inAir) Rise = jump;
+                Rise = Mathf.Max(Rise - 9.81f * dt, -14f);
+                At = moves(from, step + Vector3.up * (Rise * dt), Rise > 0f ? 0.03f : 0.36f, out bool below, out bool above);
+                if (Rise > 0f && above) Rise = 0f;
+                still = Rise <= 0f && (At - from).sqrMagnitude < 1e-6f ? still + dt : 0f;
+                InAir = Rise > 0f || !below && still < 0.3f;
+                if (!InAir) Rise = still = 0f;
+            }
+            else
+            {
+                var walked = Strode(from, step);
+                var sunk = moves(walked, Vector3.down * 0.38f, 0.03f, out bool below, out _);
+                At = below ? sunk : walked;
+                InAir = !below;
+                Rise = 0f;
+            }
+            Lift = (inAir || leaps || InAir ? Lift : Mathf.Clamp(Lift + from.y - At.y, -0.5f, 0.5f)) * Mathf.Exp(-dt / 0.09f);
+        }
+
+        Vector3 Strode(Vector3 from, Vector3 step)
+        {
+            var best = from;
+            float most = -1f, wanted = new Vector3(step.x, 0f, step.z).magnitude;
+            foreach (float up in new[] { 0.03f, 0.23f, 0.36f })
+            {
+                var to = moves(from, step, up, out _, out _);
+                float gone = new Vector3(to.x - from.x, 0f, to.z - from.z).magnitude;
+                if (gone > most + 1e-4f) (best, most) = (to, gone);
+                if (gone >= wanted * 0.9f) break;
+            }
+            return best;
+        }
+    }
+
+    [Test]
+    public void Slopes_steps_stairs_and_ledges_are_as_they_were()
+    {
+        var world = new TownStrideTests.Boxes();
+        world.all.Add((new Vector3(-9f, -1f, -9f), new Vector3(9f, 0f, 9f)));
+        for (int k = 0; k < 8; k++) world.all.Add((new Vector3(k * 0.3f, 0f, -2f), new Vector3(9f, 0.18f * (k + 1), 1f)));
+        world.all.Add((new Vector3(-4f, 0f, -3f), new Vector3(-3f, 0.5f, 3f)));
+        world.all.Add((new Vector3(-7f, 1.9f, -3f), new Vector3(-5f, 2.3f, 3f)));
+        int flew = 0, climbed = 0;
+        for (int seed = 1; seed <= 2; seed++)
+        {
+            var dice = new Dice(seed + 40);
+            var was = new StrideAsItWas(world.Moves);
+            var now = new TownStride(world.Moves, OneBody.Numbers(false));
+            was.At = new Vector3(-1f, 0f, 0f);
+            var at = was.At;
+            float rise = 0f;
+            bool inAir = false;
+            var way = Vector3.zero;
+            for (int i = 0; i < Steps / 2; i++)
+            {
+                float dt = dice.In(0.004f, 0.05f);
+                if (i % 25 == 0) way = new Vector3(dice.In(-1f, 1f), 0f, dice.In(-1f, 1f)).normalized * dice.In(1f, 5.6f);
+                if (new Vector2(was.At.x, was.At.z).magnitude > 8f) way = -new Vector3(was.At.x, 0f, was.At.z).normalized * 4f;
+                bool leaps = !was.InAir && dice.One(20);
+                was.Steps(was.At, way * dt, was.Rise, was.InAir, leaps, 4.4f, dt);
+                now.Steps(at, way * dt, rise, inAir, leaps, 4.4f, dt);
+                (at, rise, inAir) = (now.At, now.Rise, now.InAir);
+                if (inAir) flew++;
+                if (at.y > 0.3f) climbed++;
+                Same(at, was.At, $"at, step {i}");
+                Same(rise, was.Rise, $"rise, step {i}");
+                Same(now.Lift, was.Lift, $"the eyes over the feet, step {i}");
+                Assert.That(inAir, Is.EqualTo(was.InAir), $"in the air, step {i}");
+            }
+        }
+        Assert.That(Math.Min(flew, climbed), Is.GreaterThan(40), $"{flew} steps in the air, {climbed} up on something");
+    }
 }

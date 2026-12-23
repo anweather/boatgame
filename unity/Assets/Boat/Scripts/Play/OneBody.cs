@@ -19,6 +19,10 @@ public static class OneBody
         n.jumpEarlyBy = f.jumpEarlyBy;
         n.steersInAir = f.steersInAir;
         n.keepsToGround = f.keepsToGround;
+        n.stepUp = f.stepUp;
+        n.slidesByStepsAt = f.slidesByStepsAt;
+        n.stepsEaseIn = f.stepsEaseIn;
+        n.hoistsUp = f.hoistsUp;
         n.headBobs = f.headBobs;
         n.headBobsRound = f.headBobsRound;
         return n;

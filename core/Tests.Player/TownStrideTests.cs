@@ -6,7 +6,7 @@ using UnityEngine;
 // The town feet's rules (TownStride) on a small made world of flat boxes: a step is climbed, a table is not, a low lintel over a stair does not stop one, an edge is walked off and fallen from, a leap stops at the ceiling, and swimming against a quay hauls one out only where it can be stood on.
 public class TownStrideTests
 {
-    sealed class Boxes
+    internal sealed class Boxes
     {
         public readonly List<(Vector3 lo, Vector3 hi)> all = new();
 
