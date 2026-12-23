@@ -96,6 +96,7 @@ Shader "Boat/Sea"
             static const float SharpSkyBelow = 0.03, SharpSkyFade = 0.02, GlassMirrorMost = 0.85, NightMirrorMost = 0.97, NightMirrorPower = 0.6;
             static const float StarSkyWidth = 1.7, StarAside = 2.5, StarsKeptTo = 12.0, StarsGoneAt = 24.0, StarEase = 0.0025, StarSwellShortest = 50.0, StarFoldBy = 2.0, StarSwellShare = 0.5;
             static const float SwellShown = 0.3, SwellSunShare = 0.5, SwellFlattest = 0.0005, SwellSunUp = 4.0;
+            static const float SunWayDisc = 0.0285 / 937.5, ShadowsBlur = 0.25, ShadowsWhole = 0.5;
             static const float FarFlashBelow = 0.10, FarFlashGone = 0.16, FarFlashCloudInner = 4000.0, FarFlashCloudOuter = 7000.0, FarFlashGlow = 0.1, FarFlashNoBrighter = 1.1;
             static const float ThroughSteepFrom = 0.08, ThroughSteepFull = 0.25, ThroughCrestFrom = 0.25, ThroughCrestFull = 0.75, ThroughGlancingFrom = 0.35;
             static const float ThroughGlancingFull = 0.12, ThroughBeyondUp = 0.2, ThroughPathThick = 5.0, ThroughPathThin = 1.5, ThroughGain = 1.4, ThroughGrey = 0.4;
@@ -108,7 +109,7 @@ Shader "Boat/Sea"
             TEXTURE2D(_CloudRegion);
             TEXTURE2D(_CloudRegion2);
             float4 _CloudRegionRect;
-            float _CloudBase, _StormMurk;
+            float _CloudBase, _StormMurk, _DuskSteady;
             static const float SunWayAbove = 700.0, SunWayFarthest = 60000.0, SunWayHighFrom = 0.3, SunWayHighTo = 0.4, SunWayMurkGone = 0.6;
 
             TEXTURE2D(_WakeTex);
@@ -154,15 +155,17 @@ Shader "Boat/Sea"
                 return float3(t.x * turn.x + t.y * turn.y, -t.x * turn.y + t.y * turn.x, t.z);
             }
 
-            float3 Weather(float2 xz)
+            float3 Weather(float2 xz, float mip)
             {
                 if (_CloudRegionRect.z <= 0.0) return float3(1.0, 0.0, 0.0);
                 float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
-                float4 a = SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_LinearClamp, uv, 0);
-                float4 b = SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_LinearClamp, uv, 0);
+                float4 a = SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_LinearClamp, uv, mip);
+                float4 b = SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_LinearClamp, uv, mip);
                 float light = lerp(1.0, 0.3, a.b) * lerp(1.0, 0.7, a.a) * lerp(1.0, 0.85, b.r) * lerp(1.0, 0.35, b.g) * lerp(1.0, 0.5, b.b) * lerp(1.0, 0.4, b.a);
                 return float3(light, a.b, max(saturate((a.b - 0.35) * 2.5), b.b));
             }
+
+            float3 Weather(float2 xz) { return Weather(xz, 0.0); }
 
             float SunWayLight(float2 xz, float here, float3 toSun)
             {
@@ -170,7 +173,8 @@ Shader "Boat/Sea"
                 float low = (1.0 - smoothstep(SunWayHighFrom, SunWayHighTo, toSun.y)) * (1.0 - saturate(_StormMurk / SunWayMurkGone));
                 if (low <= 0.0 || level < 1e-3) return here;
                 float reach = min((_CloudBase + SunWayAbove) / max(toSun.y / level, 0.02), SunWayFarthest);
-                return max(here, lerp(here, Weather(xz + toSun.xz / level * reach).x, low));
+                if (_DuskSteady < 0.5) return max(here, lerp(here, Weather(xz + toSun.xz / level * reach).x, low));
+                return max(here, lerp(here, Weather(xz + toSun.xz / level * reach, clamp(log2(max(reach * SunWayDisc * level / max(toSun.y, 0.02), 1.0)), 0.0, 5.0)).x, low));
             }
 
             static const float GustsSeenWithin = 500.0, GustsGoneBy = 1200.0, GustsFarAcross = 260.0, GustsFarWarp = 240.0;
@@ -458,7 +462,7 @@ Shader "Boat/Sea"
                 float3 v = GetWorldSpaceNormalizeViewDir(p);
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 light.color = LowSunOnTheSea(light.color);
-                float cloud = lerp(CloudShadow(p.xz), 1.0, saturate(over.y * 2.0));
+                float cloud = lerp(_DuskSteady < 0.5 ? CloudShadow(p.xz) : lerp(1.0, CloudShadow(p.xz), smoothstep(ShadowsBlur, ShadowsWhole, light.direction.y)), 1.0, saturate(over.y * 2.0));
                 float sunOver = SunWayLight(p.xz, over.x, light.direction);
                 half3 sun = light.color * (0.35 + 0.65 * light.shadowAttenuation) * clamp(sunOver / max(mine.x, 0.05), 0.25, 3.0) * cloud;
 

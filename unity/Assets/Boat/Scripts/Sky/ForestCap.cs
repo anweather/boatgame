@@ -102,7 +102,7 @@ public static class ForestCap
                 if (c.rain >= Rains) rained += 24f / DaySteps;
                 if (d == 0 && i % 4 == 0)
                 {
-                    float hour = (pace.startHour + 24f * (i + 0.5f) / DaySteps) % 24f;
+                    float hour = pace.Sun.SkyHour((pace.startHour + 24f * (i + 0.5f) / DaySteps) % 24f);
                     text.AppendLine($"{hour,5:0.0} | {c.humidity,8:0.00} | {c.wind,8:0.0} | {c.amount,4:0.00} | {c.length,9:0} | {c.rain,4:0.00}");
                 }
             }

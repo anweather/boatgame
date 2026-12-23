@@ -7,6 +7,7 @@ import { Sequence, bearing, cloudsLaidOver, compile as compileSky, hazeLine, inp
 import { camera, cameraPush, horizonRow, linearToRgb, looksOf, passProgram, png, toneNumbers } from '../sky-bench/lib.mjs';
 import { FaceSide, ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, faces, foamShares, halves, lightToward, meanColour, shadowOver, shadowRect, skyLight, smallWaveStages } from './lib.mjs';
 
+export const material_ = () => material, seaDll = join(dirname(fileURLToPath(import.meta.url)), 'build/seainputs/seainputs.dll');
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
 const scripts = join(root, 'unity/Assets/Boat/Scripts');
@@ -24,9 +25,9 @@ const newest = (folder, kind) => readdirSync(folder, { withFileTypes: true }).re
 const shaderFile = /\.(shader|hlsl|compute|mjs)$/, codeFile = /\.(cs|csproj|props|targets)$/;
 const kernels = [['spectrum', 'SmallWaves.compute', 'Spectrum'], ['stage', 'SmallWaves.compute', 'Step'], ['assemble', 'SmallWaves.compute', 'Assemble'], ['foam', 'SeaFoam.compute', 'Step'], ['torn', 'SeaFoam.compute', 'StepTorn']];
 
-const spvOf = (keyword) => join(build, `spv${keyword ? `-${keyword}` : ''}`);
+export const spvOf = (keyword) => join(build, `spv${keyword ? `-${keyword}` : ''}`);
 
-function compiled(t, keyword) {
+export function compiled(t, keyword) {
   const out = spvOf(keyword), stamp = join(out, 'reflects.json'), skyStamp = join(out, 'sky-reflects.json');
   const sinceOf = (folders) => Math.max(...folders.map((f) => newest(f, shaderFile)));
   const skySince = sinceOf([skyShaders, join(scripts, 'Air/Shaders'), join(scripts, 'World/Shaders'), here, join(here, '../sky-bench')]);
@@ -73,7 +74,7 @@ const samplers = {
   sampler_SeaDetail: 'repeat linear slanted', sampler_SeaSmall0: 'repeat linear slanted', sampler_BlitTexture: 'clamp linear',
 };
 
-class Steps extends Sequence {
+export class Steps extends Sequence {
   constructor(folder, spv, textures = {}) {
     super(folder, spv);
     this.known = new Set(Object.keys(textures));
@@ -109,7 +110,7 @@ class Steps extends Sequence {
   }
 }
 
-const vec4Picture = (width, height, data) => ({ dims: 2, width, height, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', data });
+export const vec4Picture = (width, height, data) => ({ dims: 2, width, height, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', data });
 
 function seaInputs(t, v, folder, skyFolder) {
   const plain = join(here, 'build/seainputs'), dll = join(plain, 'seainputs.dll');
@@ -132,7 +133,7 @@ function setsOfTheSky(reflects, sets) {
   return Object.fromEntries(Object.entries(sets).filter(([name]) => read.has(name)));
 }
 
-function behindOf(t, reflects, spv, v, sky, sea, skyFolder, folder) {
+export function behindOf(t, reflects, spv, v, sky, sea, skyFolder, folder) {
   const sets = setsOfTheSky(reflects, v.sets);
   const skyOnly = Object.fromEntries(['_HazeGrey', '_Air', '_FogLook', '_StormMurk', '_RaysFaded', '_WorldShape', '_GreenFlash'].map((k) => [k, sea.globals[k]]));
   const base = { ...sky.globals, ...skyOnly };
@@ -178,7 +179,7 @@ function behindOf(t, reflects, spv, v, sky, sea, skyFolder, folder) {
   return read();
 }
 
-function smallWaves(seq, reflects, globals, squares) {
+export function smallWaves(seq, reflects, globals, squares) {
   const groups = [32, 32, 3];
   seq.compute('spectrum', reflects.spectrum, { globals, images: { _Out: 'ping' }, groups });
   let [from, to] = ['ping', 'pong'];

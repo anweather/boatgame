@@ -59,7 +59,6 @@ Shader "Boat/Sky"
             }
 
             float3 _TrueSun;
-            float4 _MoonDir;
             float4 _MoonSmall;
             float3 _MoonLight;
 

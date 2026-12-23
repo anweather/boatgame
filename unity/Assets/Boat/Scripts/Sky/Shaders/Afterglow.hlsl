@@ -14,13 +14,13 @@ static const float3 GlowMauveLit = float3(0.2423, 0.1329, 0.1981), GlowRose = fl
 static const float3 GlowBlush = float3(0.6240, 0.3467, 0.3278);
 static const float3 GlowStrip = float3(0.8714, 0.0844, 0.0423), GlowSide = float3(0.3140, 0.1746, 0.2307), GlowSlate = float3(0.0578, 0.0369, 0.0782);
 static const float3 GlowBand = float3(0.2664, 0.1274, 0.1878), GlowCoral = float3(0.7454, 0.2623, 0.2159), GlowPink = float3(0.3916, 0.1170, 0.1500);
-static const float GlowFromBelow = -0.2, GlowFromBeside = 0.05, GlowSkin = 1.4, GlowSkinAbove = 3.2, GlowFloorHigh = 3200.0, GlowDeep = 0.12, GlowDeepShare = 0.05;
+static const float GlowFromBelow = -0.2, GlowFromBeside = 0.05, GlowTurnsFrom = 0.25, GlowSkin = 1.4, GlowSkinAbove = 3.2, GlowFloorHigh = 3200.0, GlowDeep = 0.12, GlowDeepShare = 0.05;
 static const float GlowBreathLeast = 0.2, GlowNarrowAbove = 1.6, GlowSoftLit = 0.62, GlowSoftSkin = 0.45, GlowSoftNear = 0.8, GlowGoneFrom = 40000.0, GlowGoneBy = 62000.0;
 static const float GlowUnderTill = 0.4, GlowSidesKept = 0.10, GlowTallKept = 0.6, GlowTallAround = 0.35, GlowBurns = 0.7, GlowEdge = 1.6, GlowEdgeThin = 12.0;
 static const float GlowTallNear = 7000.0, GlowTallFar = 15000.0, GlowTallFrom = 3400.0, GlowTallTo = 6000.0, GlowKeptUnderDeck = 1.0, GlowStripShare = 1.0;
 static const float GlowStripRise = 1.6, GlowStormDark = 0.5, GlowClears = 0.75, GlowSheetShare = 0.45, GlowMeltsLater = 0.75, GlowMeltsFrom = 25000.0;
 static const float GlowMeltsTo = 58000.0;
-static const float GlowShadowSoft = 1.1, GlowShadowLow = 1.0, GlowShadowKm = 0.55, GlowTowardLater = 2.2, GlowHighTill = 3.2, GlowHighToward = 1.6, GlowHighSoft = 1.3;
+static const float GlowShadowSoft = 1.8, GlowShadowLow = 1.0, GlowShadowKm = 0.55, GlowTowardLater = 2.2, GlowHighTill = 3.2, GlowHighToward = 1.6, GlowHighSoft = 1.3;
 
 float GlowLeaves()
 {
@@ -30,8 +30,9 @@ float GlowLeaves()
 
 float3 GlowComesIn(float3 before, float3 glow)
 {
-    before /= 1.0 + 2.0 * _Afterglow.x * max(before.r, max(before.g, before.b));
-    return exp(lerp(log(max(before, 1e-5)), log(max(glow, 1e-5)), _Afterglow.x));
+    float share = _Afterglow.x * _Afterglow.x;
+    before *= pow(1.0 + 2.0 * max(before.r, max(before.g, before.b)), -share);
+    return exp(lerp(log(max(before, 1e-5)), log(max(glow, 1e-5)), share));
 }
 
 float GlowToward(float3 d, float3 sun)
@@ -42,7 +43,7 @@ float GlowToward(float3 d, float3 sun)
 float3 GlowWay(float3 sun, bool above)
 {
     float3 low = normalize(float3(sun.x, above ? GlowFromBeside : GlowFromBelow, sun.z));
-    return normalize(lerp(sun, low, _Afterglow.x));
+    return normalize(lerp(sun, low, smoothstep(GlowTurnsFrom, 1.0, _Afterglow.x)));
 }
 
 float3 GlowTint(float x)

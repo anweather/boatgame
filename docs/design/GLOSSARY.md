@@ -818,7 +818,7 @@ and the sailing word follows once in brackets.
   the sea goes still: the sail hangs, with no wind on it at all, and the
   pennant droops; a crew rows or waits (B59, B87, `Calm`).
   About once every two days at a place (`calmDays`), for 4 to 8 minutes
-  (`calmLeast`, `calmMost`), as often in the home waters as anywhere; never
+  (from half of `calmMost` to all of it), as often in the home waters as anywhere; never
   with a storm overhead or a storm's signs showing, nor where the fronts'
   own wind is fresh (over wind level 2). Its signs, from 4 minutes before
   (`calmSignMinutes`): the wind easing step by step (three steps a minute

@@ -64,4 +64,12 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
 - `../sky-bench/Inputs/HeldWeather.cs`: a held sky's patches use Perlin's noise in place of Unity's.
 - One sample a pixel in place of 4x MSAA; 32-bit targets in place of 16, but for the foam's.
 
-The tests: `node --test tools/sea-bench/lib.test.mjs` (with the tools' tests; no GPU, compiler or Unity).
+## How steady a dusk is (`steady.mjs`, #1518)
+
+`node tools/sea-bench/steady.mjs <folder> <sky> dusk|dawn [--looks all] [--pictures] [--from 17.5 --to 18.5 --every 0.05]` holds one of the skies of `skies.json` (as the seed
+gives them) still, moves only the hour, and finds the quickest any of the picture's ten bands changes in half a second of the even sun (0.01 hours; the slow sun takes three times as long).
+Dusk runs from noon to 20:30 and dawn from 3:30 to noon, so together they hold the ten minutes before each. It halves the hours until nothing over the limit can hide between two of them.
+A run is 2 to 5 minutes, three or four at once on 4 cores with `LP_NUM_THREADS=1`. The game also eases the shade at the eye over 0.4 s, which is not in it. `skyinputs.dll evenings <seeds> <x> <z>`
+lists the skies a seed gives at its first dusks and dawns, to choose others. `film.mjs` draws a film from a plan (`docs/research/a-sunset-one-can-watch/plans.mjs`); both draw through `moments.mjs`.
+
+The tests: `node --test tools/sea-bench/lib.test.mjs tools/sea-bench/steadiness.test.mjs` (with the tools' tests; no GPU, compiler or Unity).
