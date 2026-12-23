@@ -178,6 +178,20 @@
     "rooms": 0.8
    },
    "picture": "02-the-landing-low-sun"
+  },
+  {
+   "key": "bone-landing",
+   "name": "The City of Bone",
+   "line": "Whale hunters and bone carvers live here, in houses hung on the ribs of whales.",
+   "views": "docs/design/studies/city-from-ground/quarters/bone/views.json",
+   "eye": [228, null, 280],
+   "look": [236, 8, 200],
+   "made": {
+    "thin": 1.8,
+    "small": 1,
+    "rooms": 0.8
+   },
+   "picture": "03-landing-low"
   }
  ]
 }
