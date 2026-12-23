@@ -7,7 +7,7 @@ public static partial class SeaTakes
 
     static readonly int[] GalePieces = { 223706, 208278, 186238, 228114, 220400, 167504, 177422, 207176, 199462, 167504, 222604 };
 
-    static readonly int[] StormPieces = { 201666, 245746, 236930, 243542, 246848, 251256, 242440, 200564, 211584, 225910 };
+    static readonly int[] StormPieces = { 192850, 204972, 246848, 211584, 200564, 188442, 242440, 208278, 249052, 198360 };
 
     static readonly int[] EarsPieces = { 210482, 190646, 176320, 185136, 168606, 213788, 166402, 170810, 188442 };
 

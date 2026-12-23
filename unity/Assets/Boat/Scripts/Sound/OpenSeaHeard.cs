@@ -26,7 +26,7 @@ public static class OpenSeaHeard
 
     public static float EarsPitch(float air) => 0.86f + 0.0085f * Mathf.Min(air, 40f);
 
-    public static float InTheRigging(float air) => 0.8f * Mathf.Pow(Mathf.Clamp01((air - 5f) / 26f), 1.3f);
+    public static float InTheRigging(float air) => 0.62f * Mathf.Pow(Mathf.Clamp01((air - 5f) / 30f), 1.2f);
 
     public static float RiggingPitch(float air) => Mathf.Clamp(0.55f + air / 36f, 0.55f, 1.6f);
 

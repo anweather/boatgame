@@ -26,18 +26,34 @@ waves break. The rules: `unity/Assets/Boat/Scripts/Sound/CLAUDE.md`, "The sea by
 | The oar, a breeze | -26.0, -30.2, -32.6 | -37.6, -28.9 | 81 on the water, 9 drains, 89 of wood and rope |
 | At anchor, a still night | -27.9, -31.7, -51.1 | -58.6, -45.3 | 25 laps, 24 drips, 28 of wood and rope |
 | At anchor in a swell | -26.6, -31.2, -42.8 | -47.4, -38.4 | 69 laps, 43 drips, 46 of wood and rope |
-| The raft in a gale | -20.5, -24.3, -24.4 | -27.0, -19.9 | 85 on the water, 15 crests, 109 of wood and rope |
-| The great storm, the ship | -18.5, -23.6, -22.1 | -24.8, -18.9 | 50 on the water, 38 crests, 82 of wood and rope |
+| The raft in a gale | -20.5, -24.3, -24.5 | -27.1, -20.4 | 85 on the water, 15 crests, 109 of wood and rope |
+| The great storm, the ship | -18.5, -23.6, -22.3 | -26.3, -19.2 | 50 on the water, 38 crests, 82 of wood and rope |
 | Below deck, a fresh breeze | -21.9, -23.5, -32.5 | -40.3, -26.9 | 95 through the planks, 80 of wood |
 | Below deck, a gale | -18.9, -21.4, -27.7 | -34.2, -22.4 | 81 through the planks, 115 of wood |
 
 From the still night to the great storm: 9 dB today, 8 with -sound-3, 29 now.
 
 **Distance from the real sea heard from a boat** (T181's seven kept measures against six recordings; inside is under 1.86): the oar 2.01
-today, 1.43, 0.91 now; the gale 1.96, 2.30, 0.63; the great storm 2.13, 1.02, 1.59; below deck 2.17, 3.04, 1.44; the still night 4.70, 0.80,
+today, 1.43, 0.91 now; the gale 1.96, 2.30, 0.55; the great storm 2.13, 1.02, 1.74; below deck 2.17, 3.04, 1.44; the still night 4.70, 0.80,
 3.07, outside, as a night with no sea in it should be. **Read it with care:** the sets are small and were put together again for this round
-(T181's own files are not on this machine), and the breeze's and the fresh sea's recording is itself one of the six, in
--sound-3's sea too.
+(T181's own files are not on this machine), and two of the six are recordings ours is cut from (the breeze's, which is
+-sound-3's sea too, and the gale's).
+
+**Brief 221's listener and critic** (`sound.mjs critic`, `feature/ears-for-the-deaf`), told only the files' names; the weight is how much
+stands out as wrong. Today's are its own renders of the same places:
+
+| Place | Today, taken for | Weight | New, taken for | Weight |
+|---|---|---|---|---|
+| The oar | Pink noise 68%, "static hiss" | 5.5 | Boat 59%, ocean 40%, "water lapping against a wooden raft" | 0.0 |
+| At anchor | Pink noise 55%, white noise 24% | 7.1 | Boat 49%, rowboat 29% | 0.5 |
+| The gale | Pink noise 69%, "static hiss" | 4.7 | Waves 56%, ocean 56%, wind 39% | 0.0 |
+| The great storm (today's is our render) | Pink noise 60%, "static hiss" | 0.7 | Waves 54%, ocean 51%, "a storm at sea" | 0.0 |
+| Below deck | Pink noise 73%, "static hiss" | 4.7 | Boat 62%, ocean 50%, wind 48% | 0.0 |
+
+**The weights are not quite one to one:** its own places are also asked whether they are known for where they are, and ours, by their names,
+were not; that question is part of today's weight at all but the storm. What each is taken for is the fairer half. It cannot be trusted
+with everything: bubbles in the open sea pass it, its models may know freesound's recordings, and it does not name the timber below deck,
+which ought to be heard there.
 
 **Costs:** the banks 3.8 MB in the build (8.6 MB with -sound-3's, of 20). In memory about 340 s of loops and 84 s of takes as floats,
 37 MB; the 106 s of -sound-3's sea and wind and the old hull and creak (60 s) are not made then, so about 23 MB more than -sound-3. At
@@ -56,6 +72,9 @@ once: at most 11 takes and 17 loops, of which the unheard are paused; about ten 
    looked through for a stretch that comes back; only one turn of those two is used. Drips were a tap's hiss: another recording, fewer, lower.
 5. The tests found a take that could follow itself, and one crest heard twice from two places beside each other. On a still night the
    wood was silent: it now gives at smaller loads, more softly. The luff louder; below deck a gale louder than a breeze.
+
+6. The critic took the great storm for a jet engine: its lowest notes had been lifted and slowed too far, and the moan stood too steady
+   over it. Both down.
 
 ## What was looked for and not found
 
