@@ -58,6 +58,11 @@ A city is laid on a height map, and the ground's shape and stone decide how it i
 The town in the caps' landing quarter on its own ground, 43 buildings, pictured without Unity by day, in a low sun and at dusk:
 `quarters/cap/README.md`.
 
+## The rookery landing (2026-12-23)
+
+The cliff city of the birds' landing quarter on its own cliff, 38 buildings, each home furnished by who lives in it, pictured without Unity outside and in, with
+its walks, its flow and its key map: `quarters/rookery/README.md`.
+
 ## The fjord town (C152, 2026-12-10; its buildings #1028, 2026-12-23)
 
 Its five kinds of building, a sheet each, and the town pictured in the street and from the water without Unity:

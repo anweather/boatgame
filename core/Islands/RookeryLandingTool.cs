@@ -83,7 +83,7 @@ public static class RookeryLandingTool
         };
         all = all.Concat(new[] { ("the grandmother's house", 0.72f, false), ("the grandmother's house", 0f, true), ("the seven sisters' house", 0f, true), ("the net mender's house", 0.72f, false), ("the quilter's house", 0.72f, false), ("the egg counter's house", 0.72f, false), ("the inn", 0.72f, false), ("the feather seller", 0.72f, false), ("the climber's house", 0.1f, false) }.Select(Within)).ToArray();
         static string Up(Vector3 q) => $"{q.x:0.00},{q.y - (q.x < 0f || q.z < 0f || q.x > RookeryShelf.Span || q.z > RookeryShelf.Span ? 0f : Mathf.Max(0f, TestGrounds.Use(RookeryLanding.Key).Height(q.x, q.z))):0.00},{q.z:0.00}";
-        Console.WriteLine("{\n" + string.Join(",\n", all.Select(v => $"\"{v.name}\": \"--eye {Up(v.eye)} --at {Up(v.at)} --fov {v.fov}\"")) + "\n}");
+        Console.WriteLine("{\n" + string.Join(",\n", all.Select(v => $"\"{v.name}\": \"--eye {Up(v.eye)} --at {Up(v.at)} --fov {v.fov}{(v.name is "from-the-sea" or "up-the-cliff" ? " --reach 620" : "")}\"")) + "\n}");
         return 0;
     }
 
@@ -123,6 +123,8 @@ public static class RookeryLandingTool
             Console.WriteLine($"{kind}: {100f * lit:0}% within 9 m of a lamp; from {100f * seen:0}% the hall, the stair or the great stack is seen");
         }
         Console.WriteLine($"{lamps.Count} lamps out of doors");
+        int Birds(string type, int each) => settlement.pieces.Where(o => o.recipe.type == type).Sum(o => o.recipe.grown.Where(g => g.shown == GrownShown.Plain && g.look == "rookery.feather").Sum(g => g.triangles.Count / 3)) / each;
+        Console.WriteLine($"{Birds("the cliff", 8) + Birds("a stack", 8)} birds on the cliff and the stacks, {Birds("birds on the air", 16)} on the air");
         Key(p, System.IO.Path.Combine(folder, "key-map.png"), null);
         for (int hour = 0; hour < 3; hour++) Key(p, System.IO.Path.Combine(folder, $"flow-{new[] { "dawn", "noon", "dusk" }[hour]}.png"), (walks, walks.Flow(hour)));
         return 0;

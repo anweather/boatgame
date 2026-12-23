@@ -599,6 +599,13 @@ and the sailing word follows once in brackets.
   through the root huts. A **stem's yard** is the ground and lane round one stem that its houses face. A stem's **landing** is the
   shelf the bridges come to; the **gallery** is the high one under the queen cap's gills.
 
+**Rookery landing** (the cliff city's landing quarter), its **shelf**, **Landing Street**, the **Gut**, **Low** and **High Gallery**, the **rib**, **Nest Stair**, **Hath Ledge**, **Count Stair** and **lookout**, **weighing ground**, **rain basin** and **rope green**
+: The 38-building quarter on a cliff of its own (`City/Villages/RookeryLanding`, ground key `rookery-landing`;
+  `docs/design/studies/city-from-ground/quarters/rookery/`). The **shelf** is the flat ground at the cliff's foot; **Landing Street** crosses it from the
+  quay to the egg market; the **Gut** is the narrow lane between the foot houses and the huts. The **rib** is the bare spur the zigzag stair climbs, past the
+  two galleries, to **Hath Ledge** and the hall; the **Nest Stair** is the western way up; the **Count Stair** goes on to the **lookout**, where the dusk flight is
+  counted. A **drawn face** is a cliff's rock drawn over its height map from the same shape.
+
 **Grown skin** and **canopy** (a building kit recipe's)
 : A soft shape no box or post can say (a cap, its gills, a stem, a carved round wall), laid as sheets with smooth normals
   (`KitGrown`). A **canopy** is how far a broad cap reaches, for the shade under it.
