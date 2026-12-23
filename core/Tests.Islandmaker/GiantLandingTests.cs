@@ -6,7 +6,7 @@ using UnityEngine;
 
 public class GiantLandingTests
 {
-    static readonly GiantLandingPlan plan = GiantLanding.Plan;
+    static readonly GiantLandingPlan plan = TestGroundVillages.Giant;
     static readonly SettlementPlan settlement = TestGroundVillages.Plan(GiantLanding.Key);
 
     static float Ground(float x, float z) => GiantLandingGround.HeightAt(x, z);
@@ -79,10 +79,10 @@ public class GiantLandingTests
             }
         }
         Assert.IsEmpty(plan.ways.Where((_, i) => !reached.Contains(i)).Select(w => w.name));
-        foreach (var b in plan.buildings) Assert.Less(plan.Off(GiantLanding.DoorOf(b)), 0.01f, $"{b.household.name}'s door is on no way");
+        foreach (var b in plan.buildings) Assert.Less(plan.Off(plan.DoorOf(b)), 0.01f, $"{b.household.name}'s door is on no way");
     }
 
-    static bool AtTheMarket(GiantStreet w) => w.kind != GiantWay.Door && w.line.Any(q => Vector2.Distance(q, GiantLanding.MarketAt) < GiantLanding.MarketReach);
+    static bool AtTheMarket(GiantStreet w) => w.kind != GiantWay.Door && w.line.Any(q => Vector2.Distance(q, plan.Market) < GiantLanding.MarketReach);
 
     static float Between(Vector2[] a, Vector2[] b)
     {
@@ -98,7 +98,7 @@ public class GiantLandingTests
         {
             for (float s = 0f; s <= CapLanding.LengthOf(w.line); s += 0.5f) Assert.Greater(Ground(CapLanding.At(w.line, s, out _)), 1f, $"{w.name} at {s:0} m");
             if (w.kind == GiantWay.Door) continue;
-            float worst = GiantLanding.Steepest(w.line, out var where);
+            float worst = GiantLanding.Steepest(plan, w.line, out var where);
             Assert.Less(worst, w.kind == GiantWay.Arm ? 0.31f : 0.62f, $"{w.name} climbs 1 in {1f / worst:0.0} at {where}, rungs or no");
         }
         Assert.Greater(plan.ways.Where(w => w.kind != GiantWay.Door).Select(w => w.half).Distinct().Count(), 6, "ways of many widths");
@@ -128,7 +128,7 @@ public class GiantLandingTests
             var at = new Vector2(corner.x, corner.z);
             if (SettlementSums.Nearest(pontoon.line, at, out _) < pontoon.half) continue;
             Assert.Greater(plan.Off(at), 0.02f, $"{recipe.type} at {at} stands in a way");
-            foreach (var b in plan.buildings) Assert.Greater(Vector2.Distance(at, GiantLanding.DoorOf(b)), 0.6f, $"{recipe.type} stands in {b.household.name}'s doorway");
+            foreach (var b in plan.buildings) Assert.Greater(Vector2.Distance(at, plan.DoorOf(b)), 0.6f, $"{recipe.type} stands in {b.household.name}'s doorway");
         }
     }
 
@@ -191,7 +191,7 @@ public class GiantLandingTests
     [Test]
     public void TheSameQuarterIsMadeTwice()
     {
-        var again = GiantLanding.Settlement();
+        var again = GiantLanding.Settlement(GiantLanding.Make(SettlementGrounds.Giant));
         Assert.AreEqual(settlement.pieces.Count, again.pieces.Count);
         for (int k = 0; k < again.pieces.Count; k += 37)
         {

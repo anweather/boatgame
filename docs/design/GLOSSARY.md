@@ -599,6 +599,15 @@ and the sailing word follows once in brackets.
   through the root huts. A **stem's yard** is the ground and lane round one stem that its houses face. A stem's **landing** is the
   shelf the bridges come to; the **gallery** is the high one under the queen cap's gills.
 
+**Giant landing** (the city on the giant's back's landing quarter), its **Pontoon**, **Palm**, **Arm**, **girths**, **ledges**, **Fold**, **Lap**, **Brow Climb** and **Watch**
+: The 39-building quarter on a ground of its own (`City/Villages/GiantLanding`, ground key `giant-landing`;
+  `docs/design/studies/city-from-ground/quarters/giant/`). The **Arm** is the street up the giant's arm from the **Palm**, the open place on its
+  hand; a **girth** here is two great ropes with the street a ladder of poles between; a **ledge** runs along the flank from girth to girth; the
+  **Fold** is the lane down in a wrinkle of the neck; the **Lap** is the families' green; the **Watch** is the walk along the brow over the eye.
+
+**Dulse red**
+: The red the riders dye from red weed for their knots, banners and lashings (proposed).
+
 **Grown skin** and **canopy** (a building kit recipe's)
 : A soft shape no box or post can say (a cap, its gills, a stem, a carved round wall), laid as sheets with smooth normals
   (`KitGrown`). A **canopy** is how far a broad cap reaches, for the shade under it.

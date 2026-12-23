@@ -53,6 +53,11 @@ A city is laid on a height map, and the ground's shape and stone decide how it i
 5. A second quarter beside it, and the edge between them.
 6. A whole small city on the same ground; then the ground varied (flat, steep, a river); then the kinds; then seeds.
 
+## The giant landing (2026-12-23)
+
+The quarter where a sailor steps onto the sleeping giant, 39 buildings on a beast with a face, pictured without Unity by day, in a low sun
+and at dusk: `quarters/giant/README.md`.
+
 ## The cap landing (2026-12-23)
 
 The town in the caps' landing quarter on its own ground, 43 buildings, pictured without Unity by day, in a low sun and at dusk:

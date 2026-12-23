@@ -604,7 +604,7 @@ public static class GiantLandingWorks
 
     static void Garlands(Site s)
     {
-        var mid = GiantLanding.MarketAt;
+        var mid = s.p.Market;
         const int lines = 9;
         float well = s.p.buildings.Find(b => b.kit == GiantLandingKit.WellHouse).floor + 3.55f;
         for (int k = 0; k < lines; k++)

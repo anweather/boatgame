@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 
 // The giant landing's test ground (docs/design/studies/city-from-ground/quarters/giant/): a 600 m square of sea holding one sleeping giant, hand-shaped from its own limbs and no seed: the great head lying to the west with its eye shut, the nape dipping behind it round the blowhole, the shoulder and the long back with its knobs, the tail curled round to the south, one arm stretched out into the sea in the lee of the jaw, its five fingers in the water, and a hind limb. Its cover: grey cracked hide, weed combed down the back, pale old scars, barnacle crust where the sea washes it, hide polished pale where feet go. Nothing on it is cut or levelled.
@@ -267,5 +268,15 @@ public sealed class GiantLandingGround : ITestGround
                 s.trees.Add(new TestTree(new Vector3(p.x, h, p.y), high, high * 1.3f, 0.08f, 0f, 6f * roll, 0.35f * TestGround.Hash(i, j, 8546), TestTreeKind.Shrub, TestSpecies.Gorse, 0f));
             }
         return s;
+    }
+
+    public static ITestGround Drawn() => new WorkedGround(GiantLanding.Key, new GiantLandingGround(Trodden, (q, room) => TestGroundVillages.Giant.Off(q) > room && TestGroundVillages.Giant.OffWalls(q) > room && TestGroundVillages.Giant.OffRopes(q) > 0.8f * room), _ => Array.Empty<EarthPad>(), null, (_, h) => QuarterPieces.Village(TestGroundVillages.Plan(GiantLanding.Key), h, GiantLanding.Key));
+
+    static readonly Lazy<WornLines> trod = new(() => new WornLines(TestGroundVillages.Giant.ways.Where(w => w.kind != GiantWay.Quay).Select(w => (w.line, w.half * 0.8f))));
+
+    static float Trodden(float x, float z)
+    {
+        float well = Vector2.Distance(new Vector2(x, z), Blowhole), market = Mathf.Clamp01((GiantLanding.MarketReach - well + 1.5f * TestGround.Noise(x / 3f, z / 3f, 8621)) / 2f) * Mathf.Clamp01((well - 3.4f) / 0.8f);
+        return Mathf.Max(trod.Value.Worn(x, z), 0.9f * market);
     }
 }

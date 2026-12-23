@@ -202,7 +202,7 @@ public static class GiantLandingKit
             g.shown = GrownShown.Always;
         }
         Floored(g, f, 0.95f, h.deep - 0.8f, Weed);
-        float step = Local(h, GiantLanding.StepAcross(h));
+        float step = StepAt(h, ground);
         Stairs(r, g, step, 1.05f, Gangboard, ground);
         float back = h.deep * 0.66f;
         Entered(r, f, WallAt, back, half - 0.32f - 0.48f, 1f, LeafHigh);
@@ -228,7 +228,7 @@ public static class GiantLandingKit
         }
     }
 
-    static float Local(SettlementBuilding h, float across) => h.wide * 0.5f + across;
+    static float StepAt(SettlementBuilding h, Func<Vector2, float> ground) => ground(new Vector2(h.wide - 0.75f, -0.5f)) >= ground(new Vector2(0.75f, -0.5f)) ? h.wide - 0.75f : 0.75f;
 
     static void Hut(KitRecipe r, SettlementBuilding h, Func<Vector2, float> ground)
     {
@@ -267,14 +267,15 @@ public static class GiantLandingKit
         }
         GiantGrowth.Pole(g, new Vector3(-0.15f, high, 0.27f), new Vector3(h.wide + 0.15f, high, 0.27f), 0.06f, h.seed + 4);
         float door = 0.48f;
+        float Above(float x, float z) => Mat(Mathf.InverseLerp(-0.12f, h.wide + 0.12f, x), Mathf.InverseLerp(-0.15f, h.deep + 0.15f, z)).y - 0.02f;
         g.shown = GrownShown.Whole;
         foreach (float side in new[] { -1f, 1f })
         {
-            GiantGrowth.Woven(g, (u, v) => new Vector3(side < 0f ? x0 : x1, v * (Roof(Mathf.Lerp(z0, z1, u)) + 0.05f), Mathf.Lerp(z0, z1, u)), 20, 15);
-            GiantGrowth.Woven(g, (u, v) => new Vector3(Mathf.Lerp(cx + side * door, side < 0f ? x0 : x1, u), v * (Roof(z0) + 0.05f), z0), 14, 18);
+            GiantGrowth.Woven(g, (u, v) => new Vector3(side < 0f ? x0 : x1, v * Above(side < 0f ? x0 : x1, Mathf.Lerp(z0, z1, u)), Mathf.Lerp(z0, z1, u)), 20, 15);
+            GiantGrowth.Woven(g, (u, v) => new Vector3(Mathf.Lerp(cx + side * door, side < 0f ? x0 : x1, u), v * Above(Mathf.Lerp(cx + side * door, side < 0f ? x0 : x1, u), z0), z0), 14, 18);
         }
-        GiantGrowth.Woven(g, (u, v) => new Vector3(Mathf.Lerp(cx - door, cx + door, u), Mathf.Lerp(DoorHigh, Roof(z0) + 0.05f, v), z0), 6, 3);
-        GiantGrowth.Woven(g, (u, v) => new Vector3(Mathf.Lerp(x0, x1, u), v * (Roof(z1) + 0.05f), z1), 14, 7);
+        GiantGrowth.Woven(g, (u, v) => new Vector3(Mathf.Lerp(cx - door, cx + door, u), Mathf.Lerp(DoorHigh, Above(Mathf.Lerp(cx - door, cx + door, u), z0), v), z0), 6, 3);
+        GiantGrowth.Woven(g, (u, v) => new Vector3(Mathf.Lerp(x0, x1, u), v * Above(Mathf.Lerp(x0, x1, u), z1), z1), 14, 7);
         g.shown = GrownShown.Plain;
         foreach (float x in new[] { x0, x1 }) g.Leaf(1, 1, (i, j) => new Vector3(x, j * Roof(i == 0 ? z0 : z1), i == 0 ? z0 : z1), Weed);
         g.shown = GrownShown.Always;
@@ -282,7 +283,7 @@ public static class GiantLandingKit
         g.within = true;
         g.Sheet(6, 6, (i, j) => new Vector3(Mathf.Lerp(x0, x1, i / 6f), FloorTop, Mathf.Lerp(z0, z1, j / 6f)), (i, j) => (i + j) % 2 == 0 ? Weed : WornWeed);
         g.within = false;
-        Stairs(r, g, Local(h, GiantLanding.StepAcross(h)), 0.9f, 0.2f, ground);
+        Stairs(r, g, StepAt(h, ground), 0.9f, 0.2f, ground);
         var f = new ShellForm { at = new Vector3(cx, 0f, 0f) };
         Entered(r, f, z0, z0 + 2.05f, cx - x0 - 0.42f, 0.94f, 1.95f);
         r.Glow(SolidShape.Dome, CityLooks.PearlLit, new Vector3(cx, 1.4f, 2f), Vector3.one * 0.5f, Quaternion.identity);

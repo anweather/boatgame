@@ -108,6 +108,7 @@ public static class SettlementGrounds
     });
     static readonly Lazy<ISettlementGround> mountain = new(() => new TestSettlementGround(new MountainTestGround(), MountainGround.Height, SiteMarks.None));
     static readonly Lazy<ISettlementGround> tundra = new(() => new TestSettlementGround(new TundraTestGround(), TundraGround.Height, SiteMarks.None, TundraGround.Water, (x, z) => TundraGround.Water(x, z) >= TundraGround.Ground(x, z) - TestSettlementGround.WetWithin));
+    static readonly Lazy<ISettlementGround> giant = new(() => new TestSettlementGround(new GiantLandingGround(), GiantLandingGround.HeightAt, new SiteMarks().Point(GiantLanding.BlowholeMark, GiantLandingGround.Blowhole).Line(GiantLanding.FoldMark, GiantLandingGround.Fold).Line(GiantLanding.TendonMark, GiantLandingGround.Tendon)));
     static readonly Lazy<ISettlementGround> valley = new(() =>
     {
         var g = TestGrounds.Of(TestGrounds.Valley);
@@ -120,6 +121,7 @@ public static class SettlementGrounds
     public static ISettlementGround Forest => forest.Value;
     public static ISettlementGround Mountain => mountain.Value;
     public static ISettlementGround Tundra => tundra.Value;
+    public static ISettlementGround Giant => giant.Value;
     public static ISettlementGround Valley => valley.Value;
 }
 
@@ -127,6 +129,7 @@ public static class TestGroundVillages
 {
     static readonly Lazy<FjordVillagePlan> fjord = new(() => FjordVillage.Make(SettlementGrounds.Fjord));
     static readonly Lazy<FjordTownPlan> town = new(() => FjordTown.Make(Fjord));
+    static readonly Lazy<GiantLandingPlan> giant = new(() => GiantLanding.Make(SettlementGrounds.Giant));
     static readonly Lazy<CoastalVillagePlan> coastal = new(() => CoastalVillage.Make(SettlementGrounds.Coastal));
     static readonly Lazy<FieldVillage.Plan> field = new(() => FieldVillage.Laid(SettlementGrounds.Field));
     static readonly Lazy<System.Collections.Generic.List<ForestVillage.Pad>> forestPads = new(() => ForestVillage.PadsOn(SettlementGrounds.Forest));
@@ -135,6 +138,7 @@ public static class TestGroundVillages
     static readonly Lazy<QuarterPlan> quarter = new(() => FishingQuarter.Lay(SettlementGrounds.Valley));
 
     public static FjordVillagePlan Fjord => fjord.Value;
+    public static GiantLandingPlan Giant => giant.Value;
     public static FjordTownPlan Town => town.Value;
     public static CoastalVillagePlan Coastal => coastal.Value;
     public static FieldVillage.Plan Field => field.Value;
@@ -149,7 +153,7 @@ public static class TestGroundVillages
         [FjordVillage.Key] = new(() => FjordVillage.Settlement(Fjord)),
         [FjordTown.Key] = new(() => FjordTown.Settlement(Town)),
         [CapLanding.Key] = new(CapLanding.Settlement),
-        [GiantLanding.Key] = new(GiantLanding.Settlement),
+        [GiantLanding.Key] = new(() => GiantLanding.Settlement(Giant)),
         [CoastalVillage.Key] = new(() => CoastalVillage.Settlement(Coastal)),
         [FieldVillage.Key] = new(() => FieldVillage.Settlement(Field)),
         [ForestVillage.Key] = new(() => ForestVillage.Settlement(ForestPads)),

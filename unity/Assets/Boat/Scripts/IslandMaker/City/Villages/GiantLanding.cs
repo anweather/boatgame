@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The giant landing's plan (docs/design/studies/city-from-ground/quarters/giant/plan.md): the quarter where a sailor steps onto the sleeping giant: the pontoon in the lee of the jaw, the hand and its market of boats, the street up the arm to the great knot at the shoulder, the girths (each two great ropes laid flank to flank with the street a ladder of poles between them), the ledges that join them along the flank, the Fold down in a wrinkle of the neck, the market round the blowhole, and the climb to the brow house over the eye. Every house is lashed to a rope and stands on padded posts; nothing is cut or levelled. No seed: every choice is written here or is a fixed hash of a place.
+// The giant landing's plan (docs/design/studies/city-from-ground/quarters/giant/plan.md): the quarter where a sailor steps onto the sleeping giant: the pontoon in the lee of the jaw, the hand and its market of boats, the street up the arm to the great knot at the shoulder, the girths (each two great ropes laid flank to flank with the street a ladder of poles between them), the ledges that join them along the flank, the Fold down in a wrinkle of the neck, the market round the blowhole, and the climb to the brow house over the eye. Every house is lashed to a rope and stands on padded posts; nothing is cut or levelled. It is handed its ground (ISettlementGround) with the giant's own marks on it: the blowhole, the fold and the neck's tendon. No seed: every choice is written here or is a fixed hash of a place.
 public enum GiantWay { Quay, Arm, Girth, Spine, Nape, Ledge, Climb, Fold, Hand, Door }
 
 public enum GiantRopeKind { Great, Bare, Breast, Climb }
@@ -42,11 +42,28 @@ public sealed class GiantRope
 
 public sealed class GiantLandingPlan
 {
+    public readonly ISettlementGround ground;
     public readonly List<GiantStreet> ways = new();
     public readonly List<GiantRope> ropes = new();
     public readonly List<SettlementBuilding> buildings = new();
     public readonly List<(Vector2 at, float turn)> stalls = new();
     public readonly List<(Vector2 at, float turn, bool drawnUp, bool sails)> boats = new();
+
+    public GiantLandingPlan(ISettlementGround ground) => this.ground = ground;
+
+    public Vector2 Market => ground.Marks.PointOf(GiantLanding.BlowholeMark);
+
+    public float H(Vector2 p) => ground.Height(p.x, p.y);
+
+    public float StepAcross(SettlementBuilding b)
+    {
+        if (b.kit is not (GiantLandingKit.GirthHouse or GiantLandingKit.FlankHut)) return 0f;
+        float side = b.wide * 0.5f - 0.75f;
+        var face = b.at + b.front * (b.deep * 0.5f + 0.5f);
+        return H(face + b.Across * side) >= H(face - b.Across * side) ? side : -side;
+    }
+
+    public Vector2 DoorOf(SettlementBuilding b) => b.at + b.front * (b.kit == GiantLandingKit.WellHouse ? b.wide * 0.5f : b.deep * 0.5f) + b.Across * StepAcross(b);
 
     public GiantStreet Way(string name) => ways.Find(w => w.name == name);
 
@@ -75,20 +92,14 @@ public sealed class GiantLandingPlan
 
 public static class GiantLanding
 {
-    public const string Key = "giant-landing", QuayName = "the Pontoon", GangwayName = "the gangway", ArmName = "the Arm", NapeName = "Nape Way", SpineName = "the Spine Walk", ClimbName = "the Brow Climb", FoldName = "the Fold", HighLedge = "the High Ledge", LowLedge = "the Low Ledge";
+    public const string Key = "giant-landing", QuayName = "the Pontoon", GangwayName = "the gangway", ArmName = "the Arm", NapeName = "Nape Way", SpineName = "the Spine Walk", ClimbName = "the Brow Climb", FoldName = "the Fold", HighLedge = "the High Ledge", LowLedge = "the Low Ledge", BlowholeMark = "blowhole", FoldMark = "fold", TendonMark = "neck tendon";
     public const float DeckHigh = 1.15f, RopeOff = 0.42f, GreatRound = 0.3f, MarketReach = 12.5f, PadsHigh = 0.55f;
-    public static readonly Vector2 Palm = new(286f, 144f), Knot = new(266f, 262f), MarketAt = GiantLandingGround.Blowhole, Forecourt = new(153.5f, 266f), QuayHead = new(243f, 80f), QuayFoot = new(243f, 147f), GangwayFoot = new(265.5f, 143f);
+    public static readonly Vector2 Palm = new(286f, 144f), Knot = new(266f, 262f), Forecourt = new(153.5f, 266f), QuayHead = new(243f, 80f), QuayFoot = new(243f, 147f), GangwayFoot = new(265.5f, 143f);
     public static readonly float[] Girths = { 266f, 288f, 310f, 332f, 354f };
     static readonly string[] girthNames = { "Fadu Girth", "Sumun Girth", "Orrel Girth", "Kethi Girth", "Hanno Girth" };
     static readonly float[] bareGirths = { 244f, 376f, 398f, 420f, 442f, 462f };
 
-    static readonly Lazy<GiantLandingPlan> plan = new(Make);
-
-    public static GiantLandingPlan Plan => plan.Value;
-
     static Vector2 V(float x, float z) => new(x, z);
-
-    public static float H(Vector2 p) => GiantLandingGround.HeightAt(p.x, p.y);
 
     static float U(int k, int salt) => CapGrowth.U(k, 3, salt);
 
@@ -118,22 +129,22 @@ public static class GiantLanding
 
     static readonly Vector2[] armLine = Curve(GangwayFoot, V(274f, 143.5f), V(283f, 149f), V(284.5f, 163f), V(280f, 184f), V(274f, 208f), V(269.5f, 232f), V(266.5f, 250f), Knot);
 
-    static float GirthEnds(float x, bool south)
+    static float GirthEnds(GiantLandingPlan p, float x, bool south)
     {
         float z = 300f;
-        while (H(V(x, z)) > -1.2f) z += south ? -0.5f : 0.5f;
+        while (p.H(V(x, z)) > -1.2f) z += south ? -0.5f : 0.5f;
         return z;
     }
 
     static Vector2[] Across(float x, float from, float to)
     {
         int n = Mathf.Max(4, Mathf.CeilToInt(Mathf.Abs(to - from) / 4f));
-        return Enumerable.Range(0, n + 1).Select(k => Mathf.Lerp(from, to, k / (float)n)).Select(z => V(x + 0.8f * TestGround.Noise(x, z / 17f, 8601), z)).ToArray();
+        return Enumerable.Range(0, n + 1).Select(k => Mathf.Lerp(from, to, k / (float)n)).Select(z => V(x + 0.8f * SettlementSums.Noise(x, z / 17f, 8601), z)).ToArray();
     }
 
-    static GiantLandingPlan Make()
+    public static GiantLandingPlan Make(ISettlementGround ground)
     {
-        var p = new GiantLandingPlan();
+        var p = new GiantLandingPlan(ground);
         Ways(p);
         Ropes(p);
         Lay(p);
@@ -159,13 +170,13 @@ public static class GiantLanding
             Add(girthNames[k], GiantWay.Girth, 1.9f, k == 0 ? Across(x, 297f, 268f).Append(Knot).ToArray() : Across(x, 299f, end));
         }
         Add(NapeName, GiantWay.Nape, 2.1f, Curve(Knot, V(255f, 268.5f), V(241f, 277f), V(228f, 285f), V(217f, 289.5f)));
-        Add(ClimbName, GiantWay.Climb, 1.5f, GiantLandingGround.Tendon);
+        Add(ClimbName, GiantWay.Climb, 1.5f, p.ground.Marks.LineOf(TendonMark));
         Add("the forecourt", GiantWay.Climb, 3.4f, V(149.5f, 263f), V(149.5f, 269f));
         Add("the Watch", GiantWay.Climb, 1.1f, Curve(V(149f, 260f), V(143f, 256.5f), V(132f, 256.5f), V(118f, 257f)));
         Add(HighLedge, GiantWay.Ledge, 1.25f, Curve(V(266.4f, 253.5f), V(277f, 253f), V(288f, 254f), V(299f, 256f), V(310f, 257f), V(332f, 257.5f), V(354f, 257f)));
         Add("the Lap", GiantWay.Ledge, 2.7f, V(297.5f, 256f), V(300.5f, 256f));
         Add(LowLedge, GiantWay.Ledge, 1f, Curve(V(272.5f, 216f), V(281f, 224f), V(288f, 231f), V(299f, 232.5f), V(310f, 232f), V(321f, 231.5f), V(332f, 231f)));
-        Add(FoldName, GiantWay.Fold, 0.8f, new[] { V(272f, 219.5f) }.Concat(GiantLandingGround.Fold).Append(V(212f, 284f)).ToArray());
+        Add(FoldName, GiantWay.Fold, 0.8f, new[] { V(272f, 219.5f) }.Concat(p.ground.Marks.LineOf(FoldMark)).Append(V(212f, 284f)).ToArray());
     }
 
     static void Ropes(GiantLandingPlan p)
@@ -173,11 +184,11 @@ public static class GiantLanding
         void Add(string name, GiantRopeKind kind, float round, Vector2[] line) => p.ropes.Add(new GiantRope(name, kind, round, line));
         for (int k = 0; k < Girths.Length; k++)
         {
-            float x = Girths[k], north = GirthEnds(x, false);
+            float x = Girths[k], north = GirthEnds(p, x, false);
             foreach (float side in new[] { -1f, 1f })
             {
                 float off = side * (1.9f + RopeOff);
-                if (k > 0) Add(girthNames[k], GiantRopeKind.Great, GreatRound, Across(x, north, k == 1 ? 219f : GirthEnds(x, true)).Select(q => q + V(off, 0f)).ToArray());
+                if (k > 0) Add(girthNames[k], GiantRopeKind.Great, GreatRound, Across(x, north, k == 1 ? 219f : GirthEnds(p, x, true)).Select(q => q + V(off, 0f)).ToArray());
                 else
                 {
                     var arm = Beside(armLine, side * (2.3f + RopeOff));
@@ -187,16 +198,16 @@ public static class GiantLanding
             }
         }
         foreach (float x in bareGirths)
-            foreach (float off in new[] { -0.62f, 0.62f }) Add("a bare girth", GiantRopeKind.Bare, GreatRound, Across(x, GirthEnds(x, false), x < 250f ? 286f : GirthEnds(x, true)).Select(q => q + V(off, 0f)).ToArray());
+            foreach (float off in new[] { -0.62f, 0.62f }) Add("a bare girth", GiantRopeKind.Bare, GreatRound, Across(x, GirthEnds(p, x, false), x < 250f ? 286f : GirthEnds(p, x, true)).Select(q => q + V(off, 0f)).ToArray());
         Add("the nape rope", GiantRopeKind.Breast, 0.17f, Part(Beside(p.Way(NapeName).line, -(2.1f + 0.4f)), 4f, 42f));
         Add("the spine rope", GiantRopeKind.Breast, 0.17f, Part(Beside(p.Way(SpineName).line, -(2f + 0.4f)), 6f, 135f));
         foreach (float side in new[] { -1f, 1f }) Add("the climb rope", GiantRopeKind.Climb, 0.2f, Part(Beside(p.Way(ClimbName).line, side * 1.9f), 0f, 49f));
         Add("the ledge rope", GiantRopeKind.Breast, 0.15f, Beside(p.Way(HighLedge).line, -1.6f));
         Add("the low rope", GiantRopeKind.Breast, 0.15f, Beside(p.Way(LowLedge).line, -1.35f));
-        Add("the fold rope", GiantRopeKind.Breast, 0.17f, Beside(GiantLandingGround.Fold, 4.6f));
-        Add("the fold rope", GiantRopeKind.Breast, 0.17f, Beside(GiantLandingGround.Fold, -4.6f));
-        Add("the market girth", GiantRopeKind.Breast, 0.22f, Enumerable.Range(0, 41).Select(k => MarketAt + Toward(9f * k) * (14.6f + 0.4f * CapGrowth.Wave(2f * Mathf.PI * k / 40f, 7, 2, 4))).ToArray());
-        foreach (float x in new[] { 114f, 124f, 134f, 144f }) Add("a brow girth", GiantRopeKind.Bare, 0.26f, Across(x, GirthEnds(x, false), 246f));
+        Add("the fold rope", GiantRopeKind.Breast, 0.17f, Beside(p.ground.Marks.LineOf(FoldMark), 4.6f));
+        Add("the fold rope", GiantRopeKind.Breast, 0.17f, Beside(p.ground.Marks.LineOf(FoldMark), -4.6f));
+        Add("the market girth", GiantRopeKind.Breast, 0.22f, Enumerable.Range(0, 41).Select(k => p.Market + Toward(9f * k) * (14.6f + 0.4f * CapGrowth.Wave(2f * Mathf.PI * k / 40f, 7, 2, 4))).ToArray());
+        foreach (float x in new[] { 114f, 124f, 134f, 144f }) Add("a brow girth", GiantRopeKind.Bare, 0.26f, Across(x, GirthEnds(p, x, false), 246f));
     }
 
     static readonly (int girth, float z, float side, float wide, int form, string name, CottageTrade trade, Standing standing)[] GirthHouses =
@@ -237,12 +248,12 @@ public static class GiantLanding
         return new Vector2(Mathf.Max(0f, x), Mathf.Max(0f, z)).magnitude + Mathf.Min(0f, Mathf.Max(x, z)) - corner;
     }
 
-    static float FloorFor(Vector2 at, Vector2 front, float wide, float deep, float over)
+    static float FloorFor(GiantLandingPlan p, Vector2 at, Vector2 front, float wide, float deep, float over)
     {
         var across = new Vector2(-front.y, front.x);
         float high = float.MinValue;
         for (int i = -4; i <= 4; i++)
-            for (int j = -4; j <= 4; j++) high = Mathf.Max(high, H(at + across * (wide * 0.125f * i) + front * (deep * 0.125f * j)));
+            for (int j = -4; j <= 4; j++) high = Mathf.Max(high, p.H(at + across * (wide * 0.125f * i) + front * (deep * 0.125f * j)));
         return high + over;
     }
 
@@ -252,7 +263,7 @@ public static class GiantLanding
     {
         front = front.normalized;
         int seed = Mathf.RoundToInt(at.x * 11f) * 31 + Mathf.RoundToInt(at.y * 11f);
-        p.buildings.Add(new SettlementBuilding(at, front, wide, deep, FloorFor(at, front, wide, deep, FloorOver(kit)), eaves, rise, GiantGrowth.Weed, GiantGrowth.Scale, (form & 1) == 1, (form & 2) == 2, seed, new SettlementHousehold(use, name, lived, trade, standing), VillageWalling.Rubble, kit));
+        p.buildings.Add(new SettlementBuilding(at, front, wide, deep, FloorFor(p, at, front, wide, deep, FloorOver(kit)), eaves, rise, GiantGrowth.Weed, GiantGrowth.Scale, (form & 1) == 1, (form & 2) == 2, seed, new SettlementHousehold(use, name, lived, trade, standing), VillageWalling.Rubble, kit));
     }
 
     static void Lay(GiantLandingPlan p)
@@ -260,7 +271,7 @@ public static class GiantLanding
         foreach (var h in GirthHouses)
         {
             float x = Girths[h.girth], deep = 6.6f + 0.3f * (h.form & 1);
-            Build(p, GiantLandingKit.GirthHouse, V(x + 0.8f * TestGround.Noise(x, h.z / 17f, 8601) + h.side * (1.9f + 1.3f + deep * 0.5f), h.z), V(-h.side, 0f), h.wide, deep, 1.5f, 2f + 0.25f * (h.form & 1), h.form, h.name, "home", true, h.trade, h.standing);
+            Build(p, GiantLandingKit.GirthHouse, V(x + 0.8f * SettlementSums.Noise(x, h.z / 17f, 8601) + h.side * (1.9f + 1.3f + deep * 0.5f), h.z), V(-h.side, 0f), h.wide, deep, 1.5f, 2f + 0.25f * (h.form & 1), h.form, h.name, "home", true, h.trade, h.standing);
         }
         foreach (var h in Beside_)
         {
@@ -273,19 +284,9 @@ public static class GiantLanding
         Build(p, GiantLandingKit.GirthHouse, V(295f, 267.6f), V(0.06f, -1f), 5.4f, 6.9f, 1.5f, 2.25f, 1, "the big family's house", "home", true, CottageTrade.Fisher, Standing.Middle);
         Build(p, GiantLandingKit.Store, V(303.6f, 146.8f), V(-1f, -0.12f), 9f, 15f, 1.1f, 4.2f, 0, "the pontoon store", "store", false, default, Standing.Middle);
         Build(p, GiantLandingKit.Inn, V(271.8f, 157.4f), V(1f, -0.12f), 7f, 10f, 1.9f, 2.6f, 0, "the inn", "inn", true, CottageTrade.Alewife, Standing.High);
-        Build(p, GiantLandingKit.WellHouse, MarketAt, V(1f, 0f), 10f, 10f, 3f, 1.3f, 0, "the blowhole well-house", "well", false, default, Standing.High);
+        Build(p, GiantLandingKit.WellHouse, p.Market, V(1f, 0f), 10f, 10f, 3f, 1.3f, 0, "the blowhole well-house", "well", false, default, Standing.High);
         Build(p, GiantLandingKit.BrowHouse, V(130.5f, 266f), V(1f, 0f), 11f, 31f, 3f, 5.4f, 0, "the brow house", "hall", false, default, Standing.High);
     }
-
-    public static float StepAcross(SettlementBuilding b)
-    {
-        if (b.kit is not (GiantLandingKit.GirthHouse or GiantLandingKit.FlankHut)) return 0f;
-        float side = b.wide * 0.5f - 0.75f;
-        var face = b.at + b.front * (b.deep * 0.5f + 0.5f);
-        return H(face + b.Across * side) >= H(face - b.Across * side) ? side : -side;
-    }
-
-    public static Vector2 DoorOf(SettlementBuilding b) => b.at + b.front * (b.kit == GiantLandingKit.WellHouse ? b.wide * 0.5f : b.deep * 0.5f) + b.Across * StepAcross(b);
 
     static Vector2 Nearest(Vector2[] line, Vector2 p)
     {
@@ -304,7 +305,7 @@ public static class GiantLanding
         int laid = p.ways.Count;
         foreach (var b in p.buildings)
         {
-            var door = DoorOf(b);
+            var door = p.DoorOf(b);
             var best = Vector2.zero;
             float near = float.MaxValue;
             for (int i = 0; i < laid; i++)
@@ -323,7 +324,7 @@ public static class GiantLanding
             for (int k = 0; k < 30; k++)
             {
                 float a = 12f * k + 5f;
-                var at = MarketAt + Toward(a) * reach;
+                var at = p.Market + Toward(a) * reach;
                 if (a < 33f || a > 345f || p.Off(at) < 1.15f || p.OffWalls(at) < 1.9f || p.stalls.Any(s => Vector2.Distance(s.at, at) < 3.1f)) continue;
                 p.stalls.Add((at, a + 180f));
             }
@@ -339,13 +340,13 @@ public static class GiantLanding
         }) p.boats.Add((V(x, z), turn, up, sails));
     }
 
-    public static float Steepest(Vector2[] line, out Vector2 where)
+    public static float Steepest(GiantLandingPlan p, Vector2[] line, out Vector2 where)
     {
         float worst = 0f, length = CapLanding.LengthOf(line);
         where = line[0];
         for (float s = 1.5f; s < length - 1.5f; s += 0.5f)
         {
-            float grade = Mathf.Abs(H(CapLanding.At(line, s + 1.5f, out _)) - H(CapLanding.At(line, s - 1.5f, out _))) / 3f;
+            float grade = Mathf.Abs(p.H(CapLanding.At(line, s + 1.5f, out _)) - p.H(CapLanding.At(line, s - 1.5f, out _))) / 3f;
             if (grade > worst) (worst, where) = (grade, CapLanding.At(line, s, out _));
         }
         return worst;
@@ -383,28 +384,17 @@ public static class GiantLanding
                 if (worst < 0f && r.kind != GiantRopeKind.Breast) said.Add($"{r.name} runs {-worst:0.0} m under {b.household.name}");
             }
         foreach (var b in p.buildings)
-            if (b.kit != GiantLandingKit.WellHouse && p.Off(DoorOf(b), w => w.kind != GiantWay.Door) > 6f) said.Add($"{b.household.name}'s door is {p.Off(DoorOf(b), w => w.kind != GiantWay.Door):0.0} m off any way");
+            if (b.kit != GiantLandingKit.WellHouse && p.Off(p.DoorOf(b), w => w.kind != GiantWay.Door) > 6f) said.Add($"{b.household.name}'s door is {p.Off(p.DoorOf(b), w => w.kind != GiantWay.Door):0.0} m off any way");
         return said;
     }
 
-    public static SettlementPlan Settlement()
+    public static SettlementPlan Settlement(GiantLandingPlan p)
     {
-        var p = Plan;
         var v = new SettlementPlan(Key);
         v.buildings.AddRange(p.buildings);
         foreach (var w in p.ways)
             if (w.kind != GiantWay.Quay) v.ways.Add((w.line, w.half));
-        v.pieces.AddRange(GiantLandingWorks.Pieces(p, H));
+        v.pieces.AddRange(GiantLandingWorks.Pieces(p, p.H));
         return v;
-    }
-
-    public static ITestGround Drawn() => new WorkedGround(Key, new GiantLandingGround(Trodden, (q, room) => Plan.Off(q) > room && Plan.OffWalls(q) > room && Plan.OffRopes(q) > 0.8f * room), _ => Array.Empty<EarthPad>(), null, (_, h) => QuarterPieces.Village(TestGroundVillages.Plan(Key), h, Key));
-
-    static readonly Lazy<WornLines> trod = new(() => new WornLines(Plan.ways.Where(w => w.kind != GiantWay.Quay).Select(w => (w.line, w.half * 0.8f))));
-
-    static float Trodden(float x, float z)
-    {
-        float well = Vector2.Distance(new Vector2(x, z), MarketAt), market = Mathf.Clamp01((MarketReach - well + 1.5f * TestGround.Noise(x / 3f, z / 3f, 8621)) / 2f) * Mathf.Clamp01((well - 3.4f) / 0.8f);
-        return Mathf.Max(trod.Value.Worn(x, z), 0.9f * market);
     }
 }

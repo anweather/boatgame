@@ -29,9 +29,9 @@ public static class GiantLandingTool
 
     public static int Run(string[] args)
     {
-        var p = GiantLanding.Plan;
-        foreach (var b in p.buildings) Console.WriteLine($"{b.household.name}: {b.kit}, {b.wide:0.0} by {b.deep:0.0} m at {b.at.x:0.0},{b.at.y:0.0}, floor {b.floor:0.0}, {b.floor - GiantLanding.H(GiantLanding.DoorOf(b)):0.0} m over its step");
-        foreach (var w in p.ways.Where(w => w.kind != GiantWay.Door)) Console.WriteLine($"{w.name}: {w.kind}, {w.half * 2f:0.0} m wide, {CapLanding.LengthOf(w.line):0} m, {GiantLanding.H(w.line[0]):0.0} to {GiantLanding.H(w.line[^1]):0.0} m up, steepest 1 in {1f / Mathf.Max(0.001f, GiantLanding.Steepest(w.line, out var at)):0.0} at {at}");
+        var p = TestGroundVillages.Giant;
+        foreach (var b in p.buildings) Console.WriteLine($"{b.household.name}: {b.kit}, {b.wide:0.0} by {b.deep:0.0} m at {b.at.x:0.0},{b.at.y:0.0}, floor {b.floor:0.0}, {b.floor - p.H(p.DoorOf(b)):0.0} m over its step");
+        foreach (var w in p.ways.Where(w => w.kind != GiantWay.Door)) Console.WriteLine($"{w.name}: {w.kind}, {w.half * 2f:0.0} m wide, {CapLanding.LengthOf(w.line):0} m, {p.H(w.line[0]):0.0} to {p.H(w.line[^1]):0.0} m up, steepest 1 in {1f / Mathf.Max(0.001f, GiantLanding.Steepest(p, w.line, out var at)):0.0} at {at}");
         Console.WriteLine($"{p.buildings.Count} buildings, {p.stalls.Count} stalls, {p.boats.Count} boats, {p.ropes.Count} ropes of {p.ropes.Sum(r => CapLanding.LengthOf(r.line)):0} m");
         foreach (var f in GiantLanding.Faults(p)) Console.WriteLine("FAULT " + f);
         if (args.Length > 1) Draw(p, args[1], 90f, 70f, 280f, 250f, 0.25f);
@@ -74,7 +74,7 @@ public static class GiantLandingTool
         {
             float reach = 0.6f * (b.wide + b.deep);
             Paint((x, z) => GiantLanding.OffPlot(b, new Vector2(x, z)) < 0f, KindColour(b.kit), 0.95f, b.at.x - reach, b.at.y - reach, b.at.x + reach, b.at.y + reach);
-            var d = GiantLanding.DoorOf(b);
+            var d = p.DoorOf(b);
             Paint((x, z) => Vector2.Distance(new Vector2(x, z), d) < 0.6f, Color.white, 1f, d.x - 1f, d.y - 1f, d.x + 1f, d.y + 1f);
         }
         foreach (var (at, _) in p.stalls) Paint((x, z) => Vector2.Distance(new Vector2(x, z), at) < 1f, new Color(0.55f, 0.3f, 0.6f), 1f, at.x - 2f, at.y - 2f, at.x + 2f, at.y + 2f);
