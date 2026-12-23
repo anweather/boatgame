@@ -176,6 +176,8 @@ function frame(now) {
   for (const c of solid.near(at[0], at[2], 2.5)) if (!c.solid) drawn.near(c, solid);
   if (!state.held) moved(dt);
   jumped = false;
+  const sets = drawn.town.facts.sets;
+  if (sets && !state.held && !state.hourTurn) state.want = Math.min(sets.to, state.want + (dt * (sets.to - drawn.town.facts.hour)) / sets.seconds);
   state.t += Math.max(-dt * 0.6, Math.min(dt * 0.6, state.want - state.t));
   const stood = shownAt(), low = state.sat ? (state.sat.doing === 'sit' ? 0.82 : state.sat.high + 0.76) : Eye;
   state.low += (low - state.low) * (1 - Math.exp(-dt * 7));
@@ -187,7 +189,7 @@ function frame(now) {
     noted(finds.step(stood), now / 1000);
     finds.enters(stood, now);
   }
-  drawn.frame({ eye, way, fov: state.held?.fov ?? (tall ? 76 : 64), t: state.t, clock: now / 1000, shared: (Date.now() / 1000) % 86400, still: Math.abs(state.want - state.t) < 1e-3, figures: [...others.map((f) => f.figure), ...lives(dt, eye, stood, others), ...(state.figures ?? [])] });
+  drawn.frame({ eye, way, fov: state.held?.fov ?? (tall ? 76 : 64), t: state.t, clock: now / 1000, shared: (Date.now() / 1000) % 86400, still: !(sets && state.want < sets.to) && Math.abs(state.want - state.t) < 1e-3, figures: [...others.map((f) => f.figure), ...lives(dt, eye, stood, others), ...(state.figures ?? [])] });
   marks.step(others, { eye, seen: drawn.seen, solid, now });
   frames.push(now);
   if (frames.length > 90) frames.shift();

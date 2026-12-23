@@ -2546,5 +2546,251 @@
     ]
    }
   }
+ },
+ "evening-door": {
+  "voice": "home",
+  "spots": {},
+  "out": [],
+  "greet": [
+   "You found the door, then.",
+   "Come in. We always wanted to say that.",
+   "You came with the evening. So did we."
+  ],
+  "greetNoon": [
+   "The sun is over the wall. The day is long now."
+  ],
+  "greetDusk": [
+   "Quick. Look at the door."
+  ],
+  "leave": [
+   "There is a roof to finish."
+  ],
+  "leaveNoon": [
+   "Come back when the light turns."
+  ],
+  "leaveDusk": [
+   "Stay until it is gone."
+  ],
+  "weather": {
+   "noon": [
+    "No wind in here. We had to learn to hear without it.",
+    "The gulls came in after us. They have opinions."
+   ],
+   "dusk": [
+    "It goes down in the door, every evening. No one has missed one yet.",
+    "When it touches the water, nobody talks. Then everybody does."
+   ]
+  },
+  "at": {
+   "stand": [
+    "Watching. It is work, here, in the evening."
+   ],
+   "sit": [
+    "Sitting. I have waited a whole sea to do it."
+   ],
+   "floor": [
+    "The sand is warm until the stars."
+   ],
+   "walk": [
+    "To the ship and back. I still count the steps."
+   ],
+   "carry": [
+    "The last bundle. This time I mean it."
+   ],
+   "old": [
+    "I said I was too old for it. I was, and here I am."
+   ]
+  },
+  "child": [
+   "No.",
+   "No! It's my beach.",
+   "No, I found it first.",
+   "No. Look, the sun is going home."
+  ],
+  "asleep": [
+   "Mm... still swaying..."
+  ],
+  "near": {},
+  "say": [
+   "Lower no sail, the song said. We lowered none.",
+   "There is stone all round, and one way out. It is a good house.",
+   "Nobody lived here. We looked for a week, to be polite.",
+   "The well is a waterfall. We are spoiled already.",
+   "Up the long path, on the wall, one can see both seas.",
+   "We kept the ship's lamp burning. She is somebody, too."
+  ],
+  "bird": {
+   "1": "There is someone at the top of the long path who has never come down. Small, and very patient.",
+   "2": "Someone moved into the long house before we did. We let them keep the corner."
+  },
+  "way": "{place}: {legs}.",
+  "side": "Look {side}.",
+  "own": {
+   "1": {
+    "any": [
+     "I steered for a light in a stone. I did not breathe under it.",
+     "She lies to her stone in still water. I go and look at her, most evenings."
+    ],
+    "dusk": [
+     "There. That is how we came in."
+    ]
+   },
+   "2": {
+    "any": [
+     "Seven coals, and one was still red. That one is all this fire.",
+     "The smoke goes straight up here. At home it always had somewhere to be."
+    ]
+   },
+   "3": {
+    "any": [
+     "The first cloth is on the loom. It has sand in it from two beaches.",
+     "My sister would like the light. I will send her a mat with this colour in it."
+    ]
+   },
+   "4": {
+    "any": [
+     "No. I'm staying up until it's gone.",
+     "No! It isn't dark. It's red."
+    ]
+   },
+   "5": {
+    "any": [
+     "Every knot held. I went over them all, and I had nothing to do.",
+     "My brother would not believe this bay. No hole in it but one."
+    ]
+   },
+   "6": {
+    "any": [
+     "I caught one fish here, and it looked surprised. Nobody had asked it before.",
+     "I have been past everything now. I should like to sit."
+    ]
+   },
+   "7": {
+    "any": [
+     "Three children, and every door open. One can hear them all from here.",
+     "The first night I set out one pot too many. Then someone was hungry."
+    ]
+   },
+   "8": {
+    "any": [
+     "There is a reef by the north wall that nobody ever walked. I go slowly.",
+     "I know eleven stones in this water already."
+    ]
+   },
+   "9": {
+    "any": [
+     "We hung the bell on the first evening. It sounds deeper here, for the stone answers.",
+     "One stroke when the sun touches the water. Listen for it."
+    ]
+   },
+   "10": {
+    "any": [
+     "The taro took. The breadfruit is sulking, but it is green.",
+     "Two young palms from home stand by the oldest one's door. They lean toward the light."
+    ]
+   },
+   "11": {
+    "any": [
+     "Sail, rope, a door, a hen. Everything walks up this path once.",
+     "The ship is nearly light again. She sits higher, like somebody rested."
+    ]
+   },
+   "12": {
+    "any": [
+     "I do not look back now. It is all in front, and it is orange.",
+     "I left my door open at home. I left this one open, too."
+    ]
+   },
+   "13": {
+    "any": [
+     "The goose looked, and I looked, and there was a hole in the world with the sun in it.",
+     "Stand here, a little left. Now it goes down in the very middle."
+    ]
+   },
+   "14": {
+    "any": [
+     "You climbed it! From here one sees the sea we came by, and the bay, and no more to ask for.",
+     "I keep a watch up here, but there is nothing to warn them of. So I wave."
+    ]
+   },
+   "15": {
+    "any": [
+     "Fish on hot stone, taro in leaf. The red lamp hangs over my door now.",
+     "The smallest one ate twice. That is how one knows a place is good."
+    ]
+   },
+   "16": {
+    "any": [
+     "This was my oar, and now it is a door post. It was always going to hold something.",
+     "Twelve a side, the last mile. She breathed, and then there was no wind, and we were in."
+    ]
+   },
+   "17": {
+    "any": [
+     "No. I'm a crab.",
+     "No! She started it."
+    ]
+   },
+   "18": {
+    "any": [
+     "The green blanket is on a bed that does not swing. I wake up and wait for it to.",
+     "The lamp from the caps likes the wet wall. It has had a small one."
+    ]
+   },
+   "19": {
+    "any": [
+     "There is a beam in the long house with twenty-four hooks. The cups are all up.",
+     "I sleep on something that stays. I am learning."
+    ]
+   },
+   "20": {
+    "any": [
+     "I am carving the bird for this place. I know its face now.",
+     "It has its wings open. It took me two evenings to be sure."
+    ]
+   },
+   "21": {
+    "any": [
+     "I drew the edge today. The chart does not stop at my thumb any more.",
+     "Nine cities, and this one is not a city. I have left the name empty."
+    ]
+   },
+   "22": {
+    "any": [
+     "My grandmother sang that song, and thought it was about a baby being born.",
+     "Go in with the evening, and be home. I had wondered if there was more."
+    ]
+   },
+   "23": {
+    "any": [
+     "She needs two planks and a rest. So do I.",
+     "A small raft next, for the children. For going round the wall and coming back."
+    ]
+   },
+   "24": {
+    "any": [
+     "No. I'm still a goose.",
+     "No! I'm not tired. You're tired."
+    ]
+   },
+   "25": {
+    "any": [
+     "I came after, alone in the raft. I had the lamp to talk to.",
+     "The raft is by the shed. It has done two crossings, and it may stop now."
+    ]
+   },
+   "26": {
+    "any": [
+     "I waved until I could not see them. Then I found I was waving at nobody, and I went.",
+     "I brought the dock lamp. Someone may still come."
+    ]
+   },
+   "27": {
+    "any": [
+     "New floor, all sand, and I am sweeping it. Do not tell me.",
+     "The flame tree sent a pod, in my broom. I have planted it by the fire."
+    ]
+   }
+  }
  }
 }

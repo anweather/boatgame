@@ -8,7 +8,7 @@ using UnityEngine;
 // The ground under a place for the walk page: its heights and its colours on two grids, half a metre apart round the town and two metres apart out to the ground's edge, each number said as how far it lies from what its neighbours make likely.
 public sealed class Land
 {
-    const float Fine = 0.5f, Coarse = 2f, HighStep = 0.01f;
+    const float Fine = 0.5f, Coarse = 2f;
     const int Shades = 63;
 
     sealed class Grid
@@ -20,12 +20,14 @@ public sealed class Land
     }
 
     readonly List<Grid> grids = new();
+    readonly float HighStep = 0.01f;
     readonly ITestGround ground;
     readonly List<(Soup soup, Vector3 corner, Quaternion turn, float size)> stood;
 
-    public Land(MadePlace place, SettlementPlan plan, ITestGround ground, float beyond, Vector2? out_, IEnumerable<(Soup soup, Vector3 corner, Quaternion turn, float size)> stood)
+    public Land(MadePlace place, SettlementPlan plan, ITestGround ground, float beyond, Vector2? out_, bool sheer, IEnumerable<(Soup soup, Vector3 corner, Quaternion turn, float size)> stood)
     {
         this.ground = ground;
+        if (sheer) HighStep = 0.03f;
         this.stood = stood.ToList();
         var at = plan.buildings.Select(b => b.at).ToList();
         float x0 = at.Min(p => p.x) - beyond, x1 = at.Max(p => p.x) + beyond, z0 = at.Min(p => p.y) - beyond, z1 = at.Max(p => p.y) + beyond;

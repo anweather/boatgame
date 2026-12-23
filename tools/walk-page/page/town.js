@@ -1,6 +1,6 @@
 // A town as it was sent, read back: fetches its files, opens the gzip, and gives its facts and its shapes; then lays the shapes that stand in one square of the town into corners ready to be drawn, with their normals worked out here (soft over a curved skin, hard at an edge). No drawing here: the page and its tests both use it.
 const Curved = 1, Indoors = 2;
-const Large = 17, Small = 2.6, Bulges = 0.75, Bends = 0.985;
+const Band = 50, Large = 17, Small = 2.6, Bulges = 0.75, Bends = 0.985;
 export const Unit = 0.002, Reach = 65.5;
 
 const read = async (folder, names, told = () => {}) => {
@@ -46,12 +46,14 @@ export class Town {
   }
 
   section(name) {
+    if (!this.facts.sections[name] && this.restAt?.[name]) return this.rest.subarray(this.restAt[name][0], this.restAt[name][0] + this.restAt[name][1]);
     const [from, long] = this.facts.sections[name];
     return this.bytes.subarray(from, from + long);
   }
 
   more(bytes) {
-    const size = new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true), at = JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + size))), rest = bytes.subarray(4 + size), late = (this.facts.late ?? []).map((i) => this.shapes[i]);
+    const size = new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true), at = JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + size))), rest = (this.rest = bytes.subarray(4 + size)), late = (this.facts.late ?? []).map((i) => this.shapes[i]);
+    this.restAt = at;
     this.read((name) => rest.subarray(at[name][0], at[name][0] + at[name][1]), late, [0]);
     for (const s of late) Object.assign(s, { late: false, cuts: undefined, weight: undefined, lo: undefined, hi: undefined });
     const parts = new Set(this.facts.parts.flatMap((p, i) => (late.includes(this.shapes[p[0]]) ? [i] : [])));
@@ -163,8 +165,8 @@ export class Town {
       const s = this.boundsOf(this.shapes[p[0]]);
       if (s.lo[0] > s.hi[0]) return;
       const mid = placed(p, (s.lo[0] + s.hi[0]) / 2, (s.lo[1] + s.hi[1]) / 2, (s.lo[2] + s.hi[2]) / 2), hour = hourOf(i);
-      const x = Math.floor(mid[0] / across), z = Math.floor(mid[2] / across), wood = this.facts.lookNames[(this.shapes[p[0]].levels[0][0] ?? this.shapes[p[0]].levels[1][0] ?? { look: 0 }).look]?.startsWith('tree ') ? 'wood' : '', large = !hour && !wood && Math.hypot(s.hi[0] - s.lo[0], s.hi[2] - s.lo[2]) > Large, key = large ? `large ${i}` : `${x},${z},${hour}${wood}`;
-      if (!by.has(key)) by.set(key, { x, z, hour, wood, from: large ? [mid[0] - Reach, mid[1] - Reach, mid[2] - Reach] : [(x + 0.5) * across - Reach, Math.floor(this.heightAt(mid[0], mid[2])) - 40, (z + 0.5) * across - Reach], parts: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
+      const x = Math.floor(mid[0] / across), z = Math.floor(mid[2] / across), wood = this.facts.lookNames[(this.shapes[p[0]].levels[0][0] ?? this.shapes[p[0]].levels[1][0] ?? { look: 0 }).look]?.startsWith('tree ') ? 'wood' : '', large = !hour && !wood && Math.hypot(s.hi[0] - s.lo[0], s.hi[2] - s.lo[2]) > Large, band = this.facts.coarse ? Math.floor(mid[1] / Band) : 0, key = large ? `large ${i}` : `${x},${z},${hour}${wood}${band || ''}`;
+      if (!by.has(key)) by.set(key, { x, z, hour, wood, from: large ? [mid[0] - Reach, mid[1] - Reach, mid[2] - Reach] : [(x + 0.5) * across - Reach, this.facts.coarse ? band * Band - 40 : Math.floor(this.heightAt(mid[0], mid[2])) - 40, (z + 0.5) * across - Reach], parts: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
       const cell = by.get(key);
       cell.parts.push(i);
       this.reaches(cell, i);
@@ -188,8 +190,8 @@ export class Town {
     const across = 72, by = new Map();
     for (const c of this.cells) {
       if (c.hour) continue;
-      const x = Math.floor((c.from[0] + Reach) / across), z = Math.floor((c.from[2] + Reach) / across), key = `${x},${z},${c.wood}`;
-      if (!by.has(key)) by.set(key, { wood: c.wood, from: [(x + 0.5) * across - Reach, this.facts.water - 20, (z + 0.5) * across - Reach], cells: [], parts: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
+      const x = Math.floor((c.from[0] + Reach) / across), z = Math.floor((c.from[2] + Reach) / across), band = this.facts.coarse ? Math.floor((c.lo[1] + c.hi[1]) / 2 / Band) : 0, key = `${x},${z},${c.wood}${band || ''}`;
+      if (!by.has(key)) by.set(key, { wood: c.wood, from: [(x + 0.5) * across - Reach, this.facts.coarse ? band * Band - 40 : this.facts.water - 20, (z + 0.5) * across - Reach], cells: [], parts: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
       const w = by.get(key);
       w.cells.push(c);
       w.parts.push(...c.parts);

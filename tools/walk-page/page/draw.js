@@ -3,7 +3,7 @@ import { program, linked, told, texture, eyeMatrix, mirrored, sunMatrix, within 
 import { Crowd } from './people.js';
 import { Brook, carved, Flying, Heave, HeaveWide, looksUp } from './alive.js';
 import { nighted, tints, turns } from './nights.js';
-import { Surf, Vista } from './afar.js';
+import { Fall, Surf, Vista } from './afar.js';
 import { Ropes } from './ropes.js';
 import * as shaders from './shaders.js';
 import { airBox, hourAt, linear, roomsOf } from './light.js';
@@ -74,7 +74,10 @@ export class Drawn {
     this.heaveMap = kept(texture(gl, { wide: HeaveWide, deep: HeaveWide, inside: gl.R8, format: gl.RED, type: gl.UNSIGNED_BYTE, data: this.heave.map, filter: gl.LINEAR }));
     this.flying = new Flying(gl, town, place);
     this.brook = f.brook ? new Brook(gl, town, f.brook) : null;
-    this.vista = f.vista ? new Vista(gl, town) : null;
+    this.vista = f.vista ? new Vista(gl, town, !!f.coarse) : null;
+    this.fall = f.fall ? new Fall(gl, town) : null;
+    if (f.coarse) this.shadows.ring ??= this.map(this.small ? 1024 : 2048);
+    this.ringWas = null;
     this.surf = f.surf ? new Surf(gl, town) : null;
     this.ropes ??= new Ropes(gl);
     this.birds = this.perched(town);
@@ -98,7 +101,7 @@ export class Drawn {
     for (const c of [...(this.town?.cells ?? []), ...(this.town?.wide ?? [])]) for (const m of c.made ?? []) this.drop(m);
     for (const r of this.rooms ?? []) this.drop(r.made);
     for (const b of this.birds ?? []) this.drop(b.mesh);
-    for (const m of [this.flying?.bird, this.flying?.many, this.flying?.lights, this.vista, this.surf]) this.drop(m);
+    for (const m of [this.flying?.bird, this.flying?.many, this.flying?.lights, this.vista, this.surf, this.fall]) this.drop(m);
     this.drop(this.lamps);
     this.drop(this.smokes);
     this.drop(this.shines);
@@ -357,6 +360,11 @@ export class Drawn {
 
   comes(bytes) {
     const { cells, parts } = this.town.more(bytes);
+    if (this.town.facts.coarse && !this.small) {
+      this.drop(this.vista);
+      this.vista = new Vista(this.gl, this.town);
+      this.ringWas = null;
+    }
     for (const c of cells) {
       if (c.made?.[0]) this.drop(c.made[0]);
       if (c.made) c.made[0] = undefined;
@@ -435,6 +443,18 @@ export class Drawn {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     };
     const was = { ...this.counted };
+    if (this.vista && this.town.facts.coarse && this.ringWas !== key) {
+      const map = this.shadows.ring, half = this.town.facts.size * 0.52, c = (this.programs.cast ??= linked(gl, program(gl, shaders.cast)));
+      map.seen = sunMatrix(h.sun, [this.town.facts.size / 2, 60, this.town.facts.size / 2], half, half + 300);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, map.into);
+      gl.viewport(0, 0, map.size, map.size);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(c.p);
+      told(gl, c, { seen: map.seen });
+      this.vista.casts();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      this.ringWas = key;
+    }
     if (this.sunWas !== key) {
       const half = Math.hypot(g.x1 - g.grid[0], g.z1 - g.grid[1]) / 2;
       cast(far, half, [(g.grid[0] + g.x1) / 2, 8, (g.grid[1] + g.z1) / 2], half + 60, 1);
@@ -496,7 +516,7 @@ export class Drawn {
     }
     const all = {
       folkShade: this.shadows.folk.picture, folkSun: this.shadows.folk.seen, folks: folks ? 1 : 0,
-      eye, clock, sunWay: h.sun, sunLight: h.sunLight, skyMean: h.mean, skyRise: h.rise, skyBend: h.bend, high: h.high, low: h.low, glow: h.glow, haze: [...h.haze, 0, 0], clouds: h.clouds,
+      eye, clock, sunWay: h.sun, sunLight: h.sunLight, skyMean: h.mean, skyRise: h.rise, skyBend: h.bend, high: h.high, low: h.low, glow: h.glow, haze: [...h.haze, 0, 0], clouds: h.clouds, disc: f.disc ?? 0, ringed: f.coarse ? 1 : 0, ringShade: (f.coarse ? this.shadows.ring : this.shadows.near).picture, ringSun: this.shadows.ring?.seen ?? this.shadows.near.seen,
       farShade: this.shadows.far.picture, nearShade: this.shadows.near.picture, farSun: this.shadows.far.seen, nearSun: this.shadows.near.seen, shadeStep: [1 / this.can.near, 1 / this.can.shade],
       heaveMap: this.heaveMap, heaveAt: this.heave.at, heave: this.heave.now(shared),
       ...this.air, lamps: h.lit, lit: h.lit, turned: turns(h.lit), least: h.shade, plainly: this.small ? 1 : 0, looks: this.looks, water: f.water, level: f.water, under: -1e4, back: cam.back,
@@ -517,6 +537,7 @@ export class Drawn {
       this.stood({ ...all, seen, plainly: 1, under: f.water - 0.02 }, seen, eye, h, 1);
       if (folks) this.crowd.draw('person', { ...all, seen, plainly: 1, under: f.water - 0.02 }, (o) => o.far < 40 && !o.near, this.counted, 2);
       this.grounded({ ...all, seen, plainly: 1, under: f.water - 0.02 }, seen, eye, this.small ? 3 : 2);
+      if (f.coarse) this.vista?.draw({ ...all, seen, plainly: 1, under: f.water - 0.02 }, eye, this.counted);
       gl.frontFace(gl.CW);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
@@ -551,6 +572,7 @@ export class Drawn {
       this.counted.draws++;
     }
     this.surf?.draw(all, this.counted);
+    this.fall?.draw(all, this.counted);
     this.brook?.draw(all, cam.seen, this.counted);
     this.smoked(all, cam);
     this.flying.draw(all, clock, shared, this.counted);
