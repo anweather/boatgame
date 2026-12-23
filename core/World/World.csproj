@@ -420,6 +420,9 @@
     <Compile Include="$(Game)ValleyChem/ValleyChemistry.cs" Link="Game/ValleyChem/%(Filename)%(Extension)" />
     <Compile Include="$(Game)ValleyChem/ValleyCellLook.cs" Link="Game/ValleyChem/%(Filename)%(Extension)" />
     <Compile Include="$(Game)ValleyChem/CellWarmth.cs" Link="Game/ValleyChem/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)ValleyChem/GrassWater.cs" Link="Game/ValleyChem/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)ValleyChem/GrassByHour.cs" Link="Game/ValleyChem/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)ValleyChem/UphillFire.cs" Link="Game/ValleyChem/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Strike/*.cs" Link="Game/Strike/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Meteor/MeteorSpell.cs" Link="Game/Meteor/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Meteor/MeteorFall.cs" Link="Game/Meteor/%(Filename)%(Extension)" />

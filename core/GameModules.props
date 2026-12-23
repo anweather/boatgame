@@ -102,6 +102,9 @@
     <GameModuleFile Include="$(Game)LandPlan/VillageGroundMap.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WeatherSteering.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)ValleyChem/CellWarmth.cs"                            Module="valleychem" />
+    <GameModuleFile Include="$(Game)ValleyChem/GrassByHour.cs"                           Module="valleychem" />
+    <GameModuleFile Include="$(Game)ValleyChem/GrassWater.cs"                            Module="valleychem" />
+    <GameModuleFile Include="$(Game)ValleyChem/UphillFire.cs"                            Module="valleychem" />
     <GameModuleFile Include="$(Game)ValleyChem/ValleyCellLook.cs"                        Module="valleychem" />
     <GameModuleFile Include="$(Game)ValleyChem/ValleyCells.cs"                           Module="valleychem" />
     <GameModuleFile Include="$(Game)ValleyChem/ValleyChemistry.cs"                       Module="valleychem" />
