@@ -5,3 +5,5 @@ Never merged: this branch only holds films, so the game's history does not carry
 
 - `ships.mp4`: a walk through the city of lashed ships, 91 s: by boat between two hulls in the late afternoon, Hawser Street, the flagship's bow, her
   market on deck, her hold among the figureheads, and the lookout as the lamps come on over the rigging below.
+- `cliffs.mp4`: a walk through the cliff city of the birds, 100 s: up the quay in the evening as four thousand birds come home, Landing Street, the Gut,
+  the grandmother's upper room, the white zigzag, the lookout 58 m up, and the inn's fire.
