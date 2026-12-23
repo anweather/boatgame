@@ -6,7 +6,7 @@
   <ItemGroup>
     <Compile Include="../Tests/SeededIslands.cs" Link="Tests/%(Filename)%(Extension)" />
     <Compile Include="../Experiments/PeopleInTheWind/SailorInWind.cs;../Experiments/PeopleInTheWind/StormHours.cs;../Experiments/PeopleInTheWind/WindOverHome.cs;../Experiments/PeopleInTheWind/HomeInTheStorm.cs;../Experiments/PeopleInTheWind/Walker.cs;../Experiments/PeopleInTheWind/Players.cs" Link="Study/%(Filename)%(Extension)" />
-    <BoatModule Include="world;landplan;patches;citykindfaces;islandmaker;air;far;sky;sea;look;boatplan;land;boats;player;city;talk;goals" />
+    <BoatModule Include="world;landplan;patches;citykindfaces;islandmaker;air;far;sky;sea;look;boatplan;land;life;boats;player;city;talk;goals" />
     <BoatModule Include="materials" />
     <BoatModule Include="paths" />
     <BoatModule Include="kit" />

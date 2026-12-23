@@ -112,26 +112,31 @@ public sealed partial class GroundStep : RaisingStep
         return drawn;
     }
 
+    internal static int Corners(Mesh mesh, Packed[] packed, PackedLooks[] packedLooks)
+    {
+        const MeshUpdateFlags quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontRecalculateBounds;
+        if (packedLooks != null)
+        {
+            mesh.SetVertexBufferParams(packedLooks.Length, LayoutWithLooks);
+            mesh.SetVertexBufferData(packedLooks, 0, 0, packedLooks.Length, 0, quick);
+            return packedLooks.Length;
+        }
+        mesh.SetVertexBufferParams(packed.Length, Layout);
+        mesh.SetVertexBufferData(packed, 0, 0, packed.Length, 0, quick);
+        return packed.Length;
+    }
+
     static Mesh PackedMesh(string name, Made g) => PackedMesh(name, g.packed, g.packedLooks, g.tris, g.bounds);
 
     static Mesh PackedMesh(string name, Packed[] packed, PackedLooks[] packedLooks, int[] tris, Bounds bounds)
     {
         var mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
         const MeshUpdateFlags quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontRecalculateBounds;
-        if (packedLooks != null)
-        {
-            mesh.SetVertexBufferParams(packedLooks.Length, LayoutWithLooks);
-            mesh.SetVertexBufferData(packedLooks, 0, 0, packedLooks.Length, 0, quick);
-        }
-        else
-        {
-            mesh.SetVertexBufferParams(packed.Length, Layout);
-            mesh.SetVertexBufferData(packed, 0, 0, packed.Length, 0, quick);
-        }
+        int corners = Corners(mesh, packed, packedLooks);
         mesh.SetIndexBufferParams(tris.Length, IndexFormat.UInt32);
         mesh.SetIndexBufferData(tris, 0, 0, tris.Length, quick);
         mesh.subMeshCount = 1;
-        mesh.SetSubMesh(0, new SubMeshDescriptor(0, tris.Length, MeshTopology.Triangles) { bounds = bounds, vertexCount = packed != null ? packed.Length : packedLooks.Length }, quick);
+        mesh.SetSubMesh(0, new SubMeshDescriptor(0, tris.Length, MeshTopology.Triangles) { bounds = bounds, vertexCount = corners }, quick);
         mesh.bounds = bounds;
         return mesh;
     }

@@ -16,6 +16,7 @@ public sealed class GrassShells
     readonly int n;
     readonly float step;
     readonly FineGround fine;
+    readonly System.Func<int, int, bool> bare;
     readonly MaterialPropertyBlock[] shells = new MaterialPropertyBlock[GrassPlan.Shells];
     readonly MaterialPropertyBlock[] few = new MaterialPropertyBlock[GrassPlan.FewShells];
     Mesh mesh;
@@ -28,9 +29,10 @@ public sealed class GrassShells
 
     public int Triangles => triangles;
 
-    public GrassShells(IslandPlan plan, float[] heights, Color32[] colors, int n, float step, System.Action<MaterialPropertyBlock> shade, FineGround fine = null)
+    public GrassShells(IslandPlan plan, float[] heights, Color32[] colors, int n, float step, System.Action<MaterialPropertyBlock> shade, FineGround fine = null, System.Func<int, int, bool> bare = null)
     {
         this.fine = fine;
+        this.bare = bare;
         this.plan = plan;
         this.heights = heights;
         this.colors = colors;
@@ -97,7 +99,7 @@ public sealed class GrassShells
         }
         if (!built)
         {
-            builder.Build(plan, heights, colors, n, step, at, GrassPlan.Reach + GrassPlan.MovedBy, fine);
+            builder.Build(plan, heights, colors, n, step, at, GrassPlan.Reach + GrassPlan.MovedBy, fine, bare);
             Upload();
         }
         else if (building == null && GrassPlan.Moved(centre, at)) building = BuildAway(at);

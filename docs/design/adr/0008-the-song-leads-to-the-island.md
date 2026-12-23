@@ -35,3 +35,6 @@
 - **To be built by:** S04 to S11 (#1624 to #1631): the paper play first, then
   the island, the storm, the carrying, the verses that lead there and the new
   village in the core, and the storm and the crossing in Unity.
+- **Open:** what the island is and what finding it does (an ending, a new
+  sea, the village moving?). Answered: the village moves there (the user, 2026-12-22, "A new home for everyone"), and
+  the island is the Evening Door (D64).

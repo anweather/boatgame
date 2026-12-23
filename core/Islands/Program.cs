@@ -10,6 +10,7 @@ public static class Program
     {
         string what = args.Length > 0 ? args[0] : "census";
         if (PlaceToolAttribute.Find(what) is { } tool) return tool(args);
+        if (what == "evening-door") return EveningDoorTool.Run(args);
         if (what == "planexport") return PlanExport.Run(args);
         if (what == "buildings") return BuildingSheet.Run(args);
         if (what == "kind") return KindPicture.Run(args);

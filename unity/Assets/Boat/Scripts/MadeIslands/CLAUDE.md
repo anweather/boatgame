@@ -2,13 +2,14 @@
 
 The island maker's game-facing files (R18): the made islands handed to the islands' plan (`MadeIslands`,
 `MadeIslandsInPlay`), their growth (`Growth`), the nearest great city (`NearestCity`, handed to `HomeLane` by `HomeLaneFilled` as the game
-loads, R35); the valley isle's dress (`ValleyIsleDress`, I23: its biome, nature, looks outside the valley and a site in each of the user's five circles) and its hand-in as the game loads (`ValleyIsleInPlay`, I24); the near isle's hand-in (`NearIsleHanded`, #1571, called by nothing in play yet); the ground a settlement's maker is handed from the home island's plan (`PlannedSettlementGround`, an `ISettlementGround`, C162; `core/Tests.Islandmaker/SettlementGroundTests`). It is not the island maker (`../IslandMaker/`, which knows nothing of the game) and counts as the `islandmaker` module.
+loads, R35); the valley isle's dress (`ValleyIsleDress`, I23: its biome, nature, looks outside the valley and a site in each of the user's five circles) and its hand-in as the game loads (`ValleyIsleInPlay`, I24); the near isle's hand-in (`NearIsleHanded`, #1571) and the Evening Door's (`EveningDoorHanded`, #1625), called by nothing in play yet; the ground a settlement's maker is handed from the home island's plan (`PlannedSettlementGround`, an `ISettlementGround`, C162; `core/Tests.Islandmaker/SettlementGroundTests`). It is not the island maker (`../IslandMaker/`, which knows nothing of the game) and counts as the `islandmaker` module.
 
 - **The valley isle's five places** (#1557): `ValleyIslePlaces.Of(dress)` lays each of the dress's places, built (`SitePlaces`):
   `all` (`PlacedSite`: its place, `at`, `yaw`, `level`, `Corner`, `Turn`), `Ground` (the dressed ground with their pads in
   it, to hand in as `IslandWorld.ValleyGround`), `KeepsOff(local)` (no grass, plants, trees or rocks). The mine is set to
   the isle's drawn grid (`GridStep`, 4 m), so its cut is one cell wide. Not in play yet (#1570).
 
+- **What broken cliffs leave alone** (#1660): `CliffsKept.Of` (a made island) and `OfHome`, and `RockOf(biome)`, for `../LandPlan/BrokenCliffs`; `CliffsAnswered` hands them, the rock and the colours over as the game loads.
 - **Faces:** none of its own; it fills the islands' plan's `IIslandSource` and the world's `INearestCity` (`HomeLaneFilled`).
 - **Trade ships** (#1558): `MadeIslands.TradersNear(seed, at, within, time, into)`; the ways are laid as a seed's world is.
 - **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.Paths`, `Boat.IslandMaker`.

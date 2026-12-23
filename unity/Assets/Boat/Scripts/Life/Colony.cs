@@ -297,20 +297,43 @@ public sealed partial class Colony
 
     Vector3[] spots;
     bool[] spotted;
+    bool spotsBroken;
 
     Vector3 Spot(int bird)
     {
-        if (spots == null || spots.Length != count)
+        if (spots == null || spots.Length != count || spotsBroken != island.Broken)
         {
+            spotsBroken = island.Broken;
             spots = new Vector3[count];
             spotted = new bool[count];
         }
         if (spotted[bird]) return spots[bird];
         var spot = roost + new Vector3((U(bird, 0) - 0.5f) * 2f, 0f, (U(bird, 1) - 0.5f) * 2f) * (kind.trees ? 11f : 16f);
-        spot.y = Mathf.Max(island.Height(new Vector2(spot.x, spot.z)), 0.4f) + 0.12f;
+        if (spotsBroken && !kind.trees && Ledge(bird, out var ledge)) spot = ledge;
+        spot.y = Mathf.Max(island.Standing(new Vector2(spot.x, spot.z)), 0.4f) + 0.12f;
         spots[bird] = spot;
         spotted[bird] = true;
         return spot;
+    }
+
+    const int LedgeTries = 24;
+    const float LedgeWithin = 34f, LedgeWide = 0.35f, LedgeRises = 0.3f, LedgeLeast = 4f;
+
+    bool Ledge(int bird, out Vector3 at)
+    {
+        for (int k = 0; k < LedgeTries; k++)
+        {
+            float a = U(bird, 200 + 2 * k) * Mathf.PI * 2f, r = LedgeWithin * Mathf.Sqrt(U(bird, 201 + 2 * k));
+            var xz = new Vector2(roost.x + Mathf.Cos(a) * r, roost.z + Mathf.Sin(a) * r);
+            float up = island.Standing(xz);
+            at = new Vector3(xz.x, up, xz.y);
+            if (up < LedgeLeast || Mathf.Abs(up - island.Height(xz)) < 1f) continue;
+            bool flat = true;
+            for (int w = 0; w < 4 && flat; w++) flat = Mathf.Abs(island.Standing(xz + new Vector2(w == 0 ? LedgeWide : w == 1 ? -LedgeWide : 0f, w == 2 ? LedgeWide : w == 3 ? -LedgeWide : 0f)) - up) < LedgeRises;
+            if (flat) return true;
+        }
+        at = default;
+        return false;
     }
 
     static BirdAt Sitting(Vector3 spot, BirdDoing doing) => new() { at = spot, doing = doing, perched = true };

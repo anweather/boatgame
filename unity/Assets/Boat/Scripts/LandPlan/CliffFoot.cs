@@ -1,0 +1,128 @@
+// The stone fallen at the foot of an island's broken cliffs (#1660): a cone poured at each place along the foot, tall below a gully, steep at its head and flatter at its toe, the highest of them all kept a metre apart in tiles; behind the old face it runs on into the hollows. It never stands steeper than loose stone can beside ground that is kept, nor on the brink of a lower cliff.
+using System.Collections.Generic;
+using UnityEngine;
+
+public sealed class CliffFoot
+{
+    public const int Wide = 32;
+    const float Bucket = 16f, Widest = 21f;
+
+    readonly struct Cone
+    {
+        public readonly float x, z, from, tall, reach;
+
+        public Cone(float x, float z, float from, float tall)
+        {
+            this.x = x;
+            this.z = z;
+            this.from = from;
+            this.tall = tall;
+            reach = tall / BrokenCliffs.LooseLies;
+        }
+    }
+
+    readonly BrokenCliffs of;
+    readonly List<Cone> cones = new();
+    readonly List<int>[] near;
+    readonly float[][] tiles;
+    readonly int across, buckets;
+
+    public CliffFoot(BrokenCliffs of)
+    {
+        this.of = of;
+        across = Mathf.CeilToInt(2f * of.half / Wide) + 1;
+        buckets = Mathf.CeilToInt(2f * of.half / Bucket) + 1;
+        tiles = new float[across * across][];
+        near = new List<int>[buckets * buckets];
+    }
+
+    public void Pour(float x, float z, float from, float tall)
+    {
+        int i = Mathf.FloorToInt((x + of.half) / Bucket), j = Mathf.FloorToInt((z + of.half) / Bucket);
+        (near[j * buckets + i] ??= new List<int>()).Add(cones.Count);
+        cones.Add(new Cone(x, z, from, tall));
+    }
+
+    public void Lay()
+    {
+        foreach (var c in cones)
+            for (int j = Tile(c.z - Widest); j <= Tile(c.z + Widest); j++)
+                for (int i = Tile(c.x - Widest); i <= Tile(c.x + Widest); i++)
+                    if (i >= 0 && j >= 0 && i < across && j < across) tiles[j * across + i] ??= Laid(i, j);
+    }
+
+    int Tile(float v) => Mathf.FloorToInt((v + of.half) / Wide);
+
+    float[] Laid(int ti, int tj)
+    {
+        const int S = Wide + 1;
+        var all = new float[S * S];
+        var some = new List<Cone>();
+        float x0 = ti * Wide - of.half, z0 = tj * Wide - of.half;
+        for (int j = Mathf.Max(0, Mathf.FloorToInt((tj * Wide - Widest) / Bucket)); j <= Mathf.Min(buckets - 1, Mathf.FloorToInt((tj * Wide + Wide + Widest) / Bucket)); j++)
+            for (int i = Mathf.Max(0, Mathf.FloorToInt((ti * Wide - Widest) / Bucket)); i <= Mathf.Min(buckets - 1, Mathf.FloorToInt((ti * Wide + Wide + Widest) / Bucket)); i++)
+                if (near[j * buckets + i] != null)
+                    foreach (int k in near[j * buckets + i]) some.Add(cones[k]);
+        for (int z = 0; z < S; z++)
+            for (int x = 0; x < S; x++) all[z * S + x] = High(x0 + x, z0 + z, some);
+        return all;
+    }
+
+    float High(float x, float z, List<Cone> some)
+    {
+        float ground = of.Drawn(x, z), top = BrokenCliffs.NoHeap, sum = 0f, weight = 0f, nearest = Widest;
+        foreach (var c in some)
+        {
+            float dx = x - c.x, dz = z - c.z, d = dx * dx + dz * dz;
+            if (d >= Widest * Widest) continue;
+            d = Mathf.Sqrt(d);
+            float over = d < c.reach ? c.from + c.tall * (1f - d / c.reach) * (1f - 0.3f * d / c.reach) - ground : c.from - 0.9f * (d - c.reach) - ground;
+            if (over > 0f) over *= Mathf.Clamp01((ground - c.from + 4f) * 0.5f);
+            over -= 5f * Mathf.Max(0f, c.from - 3.5f - ground);
+            if (over > -16f) top = Mathf.Max(top, ground + over);
+            if (ground < c.from + c.tall || ground > c.from + 45f) continue;
+            float w = 1f / (4f + d * d);
+            sum += w * w * (c.from + c.tall);
+            weight += w * w;
+            nearest = Mathf.Min(nearest, d);
+        }
+        if (weight > 0f)
+        {
+            float behind = sum / weight + BrokenCliffs.RisesIn * nearest - 1.5f * Mathf.Max(0f, nearest - 9f);
+            if (behind < ground - 1f) top = Mathf.Max(top, behind);
+        }
+        if (top <= ground) return top;
+        top = ground + (top - ground) * (1f - of.Brink(x, z));
+        return Mathf.Max(ground - 0.6f, of.Clear(x, z, top));
+    }
+
+    public float At(float x, float z)
+    {
+        float u = x + of.half, v = z + of.half;
+        int i = Mathf.FloorToInt(u / Wide), j = Mathf.FloorToInt(v / Wide);
+        if (i < 0 || j < 0 || i >= across || j >= across) return BrokenCliffs.NoHeap;
+        var t = tiles[j * across + i];
+        if (t == null) return BrokenCliffs.NoHeap;
+        u -= i * Wide;
+        v -= j * Wide;
+        int a = Mathf.Min(Wide - 1, (int)u), b = Mathf.Min(Wide - 1, (int)v), o = b * (Wide + 1) + a;
+        u -= a;
+        v -= b;
+        float low = t[o] + (t[o + 1] - t[o]) * u, high = t[o + Wide + 1] + (t[o + Wide + 2] - t[o + Wide + 1]) * u;
+        return low + (high - low) * v;
+    }
+
+    public bool Over(float x, float z, float step)
+    {
+        int i = Tile(x), j = Tile(z);
+        if (i < 0 || j < 0 || i >= across || j >= across || (tiles[j * across + i] == null && (i + 1 >= across || tiles[j * across + i + 1] == null) && (j + 1 >= across || tiles[(j + 1) * across + i] == null))) return false;
+        int parts = Mathf.CeilToInt(step);
+        for (int b = 0; b <= parts; b++)
+            for (int a = 0; a <= parts; a++)
+            {
+                float px = x + step * a / parts, pz = z + step * b / parts;
+                if (At(px, pz) > of.Drawn(px, pz) + 0.02f) return true;
+            }
+        return false;
+    }
+}

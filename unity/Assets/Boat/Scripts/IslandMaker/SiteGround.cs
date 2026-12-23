@@ -1,13 +1,15 @@
 using System;
 using UnityEngine;
 
-// A site ground (D56): a hand-shaped ground's heights in its own frame, carried into an island's shape at a place and a turn, kept exact inside its kept bounds (a rectangle with rounded corners, in the site's frame) and blended into the island's own ground over its blend width outside them; plain sums, any thread.
+// A site ground (D56): a hand-shaped ground's heights in its own frame, carried into an island's shape at a place and a turn, kept exact inside its kept bounds (a rectangle with rounded corners, in the site's frame) and blended into the island's own ground over its blend width outside them; where it is a whole island's it also says how far inland a place is and where fresh water stands (inland, wet); plain sums, any thread.
 public sealed class SiteGround
 {
     public readonly Func<float, float, float> height;
     public readonly Vector2 keptMin, keptMax;
     public readonly float corner, blend, turn;
     public readonly Vector2 place;
+    public Func<float, float, float> inland;
+    public Func<float, float, bool> wet;
     readonly float cos, sin;
 
     public SiteGround(Func<float, float, float> height, Vector2 keptMin, Vector2 keptMax, float corner, float blend, Vector2 place, float turn)
@@ -64,6 +66,20 @@ public sealed class SiteGround
     {
         var s = ToSite(island);
         return height(s.x, s.y);
+    }
+
+    public bool Wet(Vector2 island)
+    {
+        if (wet == null || !Keeps(island)) return false;
+        var s = ToSite(island);
+        return wet(s.x, s.y);
+    }
+
+    public float Inland(Vector2 island, float own)
+    {
+        if (inland == null || !Keeps(island)) return own;
+        var s = ToSite(island);
+        return inland(s.x, s.y);
     }
 
     public float Blended(Vector2 island, Func<Vector2, float> own)

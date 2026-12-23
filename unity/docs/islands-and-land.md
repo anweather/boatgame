@@ -276,6 +276,25 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   1.1 s on 4 threads). Pictures: `dotnet run --project core/Islands -c Release -- fjord-island <folder> [seed]`, kept in
   `docs/design/studies/settlements-in-the-world/fjord-island/`. Tests `FjordIslandTests`, `SiteGroundTests`. Not in
   `IslandWorld`, not raised: the steps into play are in that folder's README.
+- **The Evening Door (#1625, D64; GLOSSARY: Evening Door; the core only, raised by nothing yet).** Its place and what is
+  kept clear are `World/EveningDoorPlace` (42,000 m due east; `Kept`, the circles in `IslandWorld.HandMade`; `Quiet`, read by
+  `WorldSites` for cities, great sites and lanes, and by `WorldSites.NobodyLivesOn`, which `MadeIslands` asks), all of it only in
+  a world with `IslandOptions.eveningDoor`, which `EveningDoorHanded.HandIn` sets: until it is handed in no other island moves. Its files
+  are `StreamingAssets/EveningDoor/` (`island.json`, `island.bin`: 640 cells of 2 m; `arch.json`, `arch.bin`), written by
+  `core/Experiments/E1625`'s `e1625 isle door <folder>`: change the shape there and write them again.
+  `EveningDoorHanded.Read(folder)` gives the `EveningDoorIsle` (`IslandMaker/EveningDoor/`): its `shape` (an `IslandShape` whose
+  site is the whole file, with its own `inland` and `wet`), the marks, `Home(seed)`, `LaidVillage(seed)`, `Clear(eye, way,
+  radius)` (is a line of sight open, arch and all). `DoorArch.Shell(Drawn | Solid | Far)` is the mesh, the collider's and the
+  far shape's, each closed and facing outward with `thick` a vertex; `DoorWind` the wind in the gap and the ring and its
+  sign. `HandIn(world, isle)` hands its ground to the plan; do not call it before the arch is drawn, or the way in is a gap.
+  Tests: `EveningDoorTests`, `EveningDoorPlaceTests`, `EveningDoorSeenTests` (the ship, the sun, the wind); tool `evening-door
+  place|chart`; study `docs/design/studies/evening-door/`.
+  **Its broken rock** (#1660, `-evening-door-rock`, off; `MadeIslands/EveningDoorInPlay` hands the island and rock in as the game loads): `DoorRock` (`LandPlan/`) reads `rock.bin`, made by
+  `core/Experiments/E1660Door` in about 8.5 minutes and kept in git (`StreamingAssets/EveningDoor/`): 48 m cubes of skin at four finenesses, the whole ring once for the far view, the
+  feet's skin, the stones, and the ground's heights where the rock changes them (`Ground(p, out height, out rocky)`; where all four
+  corners are rocky the ground is not drawn). `LevelAt(cube, eye)` says which fineness, `Shell(skin)` gives the mesh with its `curtain`
+  (draw it where a neighbour shows another fineness), `Shows(stone, eye)`, `Ledges()` for plants. Painted by `Land/Shaders/BrokenRock.hlsl`.
+  It takes `arch.bin`'s place. `docs/design/studies/evening-door/rock/`.
 - **The near isle (#1571, D61; GLOSSARY: near isle; the core only, raised by nothing yet).** Its place is
   `IslandPlan.NearIsleCentre`, 7,400 m at 335 degrees from `World.HomeCentre`, (-3,127, 7,007), kept clear whether its ground
   is handed in or not (`IslandWorld.HandMade`, `IslandPlan.CrowdsNearIsle`; `NearIsleReach` 330 m, `NearIsleClear` 250 m).
@@ -923,6 +942,26 @@ Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.
   The rock by the fall (`CliffRock.shader`, the fall's face) is darker when wet, its floors wet gravel with puddles and
   no ledge moss, its moss in patches only where light reaches (`ForestRock.FallsMossOpen`). Views
   `tools/views/near/c187-cliff-look-views.txt` (C186's eight and the fall from its pool and from the sea).
+
+## Broken cliffs on every other island (#1660, behind `-broken-cliffs`)
+
+- **The step** (`Land/Raising/BrokenCliffsStep`): `GroundStep` asks it for the hole, so near ground, far ground (`FarGround`: small squares round
+  the hole, stitched to the big ones) and collider leave it out; nothing answers for the forest island (its own cliffs) or the valley isle. On the
+  worker with the island: the 4 m skin and its dark core, the 2 m skin and its solid. Raised a slice a frame (`SliceMs`), solids too (`CollideInParts`).
+- **Streaming** (`CliffStream`): drawn at 2 m within 420 m, 1 m within 130, 0.5 m within 34 (columns 24); solid at 1 m within 40 m, 2 m beyond, each with a
+  let-go line farther out. One piece of work a frame: a copy to the card (at most about 220 KB), a solid laid, a baked solid taken up, a change
+  over, a chunk given back. A chunk gives way only once all it holds stand, so every place is drawn once and solid once in every frame.
+- **No change at a stroke** (`RockFade`): for 0.5 s old skin and new share the screen's dots (`_RockBand`, `Look/Shaders/StandIn.hlsl`). About 30% of a
+  chunk's dots change with its fineness at any distance (`e1660 pops`, `e1660door pops`), so farther lines do not help; the fade makes it 1% a frame.
+- **The Evening Door** goes through the same step: ring cubes in blocks of eight at the two coarser skins, 0.3 m within 300 m (columns 570), 5 cm
+  within 90; feet's own skin with the big stones solid from the start; loose stones by `Graphics.RenderMeshInstanced`, each growing in; its far shape
+  (`Land/DoorFar`, `IslandFar.Own`) has the arch open. Views `tools/views/near/e1660-door-rock-views.txt`. Tests `DoorCliffsTests`, `RockFadeTests`, `DoorRaisedTests`.
+- **Seams:** a curtain slants past each chunk's edge into the stone, and behind the finer skins lies the core, so a pinhole shows dark rock.
+- **Feet:** `Islands.HeightAt` and `GroundBelow` read the broken top; when a new solid takes over under the player, `CliffFeet.Freed` lifts them out of
+  it. Plants on broken ground are set on its top or left out, the old rocks there left out, grass kept off it, birds seated on ledges (`Colony.Ledge`).
+- **Look:** `Boat/Broken Cliff` (`BrokenRock.hlsl`, the Door's) in `CliffLook`'s colours; ground left on the tops is the island's own material.
+- **Far off** the island's far shape is still the height map's: within 0.1 pixel on average of as near to the new skin as to today's cliffs, 2 to 12 km.
+- Tests: `CliffStreamTests`, `CliffPieceTests`, `CliffFeetTests` (`core/Tests.Landplan`), `BrokenCliffsRaisedTests` (`core/Tests.Integration.Islands`).
 
 ## The forest island's cliffs (C184, the model; drawn in C185)
 

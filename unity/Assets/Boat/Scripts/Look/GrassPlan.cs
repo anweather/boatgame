@@ -105,7 +105,7 @@ public static class GrassPlan
         int n;
         float step, half;
 
-        public void Build(IslandPlan plan, float[] heights, Color32[] colorsAt, int n, float step, Vector2 eye, float reach, FineGround fine = null)
+        public void Build(IslandPlan plan, float[] heights, Color32[] colorsAt, int n, float step, Vector2 eye, float reach, FineGround fine = null, System.Func<int, int, bool> bare = null)
         {
             this.plan = plan;
             this.heights = heights;
@@ -132,7 +132,7 @@ public static class GrassPlan
                 {
                     var middle = new Vector2(-half + (i + 0.5f) * step, -half + (j + 0.5f) * step);
                     if ((middle - local).sqrMagnitude > within) continue;
-                    if (fine != null && fine.Holds(i, j)) continue;
+                    if (fine != null && fine.Holds(i, j) || bare != null && bare(i, j)) continue;
                     int a = j * n + i, b = a + 1, c = a + n, d = c + 1;
                     if (ClearAt(a) <= 0f && ClearAt(b) <= 0f && ClearAt(c) <= 0f && ClearAt(d) <= 0f) continue;
                     int ta = Take(a), tb = Take(b), tc = Take(c), td = Take(d);

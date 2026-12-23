@@ -18,6 +18,10 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
   from its corner, all from one distance so their sizes compare) and a `.json` of the facts, the light and the seconds.
   A wrong place or kind prints the names there are. The variations are those `measure/city/kit.mjs` lays (seed 13, a
   common type's four blueprints); a village's are its houses in the plan's order.
+- `scene new-village:<seed>:<days since the landing>[:<crew>] <name> <folder> --eye x,up,z --at x,up,z [--reach metres]` draws
+  the new village on its island (`core/Islands/NewVillageScene.cs`, `Meshes/Scene.cs`), 15 to 40 s a picture; an eye 14 m up or
+  more is taken as looking from above. `new-village marks <seed>` (core/Islands) says where things stand. Its huts, palms and
+  people are plain stand-ins. `python3 tools/kit-bench/new_village_sheet.py <folder> <out.jpg>` makes the user's sheet.
 - `village:<key>` with one of a town's own kinds (`village:fjord-town "wharf store"`, `"town house"`, `church`, `"loft on posts"`,
   `boathouse`) draws buildings of the plan that differ most (`SettlementKinds.Shown`), or `--variants` by their place in the plan.
 - `scene <settlement key> <name> <folder> --eye x,up,z --at x,up,z [--figure x,z[,up] ...] [--reach metres] [--whole metres] [--plain metres]` draws the whole
@@ -46,10 +50,6 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
 - `--smooth` with `draw`: more shadow bias, for grown (smooth) skins such as `village:cap-landing "stem cap house"`.
 - `python3 tools/kit-bench/kind_sheet.py <folder> <picture stem> <out.jpg> "<title>"` puts one kind's pictures on one sheet for
   the user: the corner large, the four sides, the four variations with what each is.
-- `scene new-village:<seed>:<days since the landing>[:<crew>] <name> <folder> --eye x,up,z --at x,up,z [--reach metres]` draws
-  the new village on its island (`core/Islands/NewVillageScene.cs`, `Meshes/Scene.cs`), 15 to 40 s a picture; an eye 14 m up or
-  more is taken as looking from above. `new-village marks <seed>` (core/Islands) says where things stand. Its huts, palms and
-  people are plain stand-ins. `python3 tools/kit-bench/new_village_sheet.py <folder> <out.jpg>` makes the user's sheet.
 - `--count`, `--variants a,b,c`, `--seed`, `--which 3` (the one the big pictures show), `--furniture` (a piece),
   `--views corner`, `--no-sheet`, `--no-figure`, `--size`, `--fov`, `--eye x,y,z --at x,y,z` (in the plot's metres: x along
   the street, z back from it), `--sunk 1` (the ground's height up the building).

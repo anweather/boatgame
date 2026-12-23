@@ -120,6 +120,14 @@ public sealed class IslandPlan
     }
 
     public int Detail => outline ? 0 : coarse ? 1 : 2;
+
+    System.Func<Vector2, float> brokenTop;
+
+    public bool Broken => System.Threading.Volatile.Read(ref (of ?? this).brokenTop) != null;
+
+    public void Break(System.Func<Vector2, float> topAt) => System.Threading.Volatile.Write(ref (of ?? this).brokenTop, topAt);
+
+    public float Standing(Vector2 xz) => System.Threading.Volatile.Read(ref (of ?? this).brokenTop)?.Invoke(xz - centre) ?? Height(xz);
     public static Vector2 Focus
     {
         get => IslandWorld.Current.Focus;
@@ -360,6 +368,31 @@ public sealed class IslandPlan
     }
 
     public static bool CrowdsNearIsle(IslandPlan p) => (p.centre - NearIsleCentre).magnitude - p.half - NearIsleReach < NearIsleClear;
+
+    public static IslandPlan MakeEveningDoor(int worldSeed, IMadeGround ground)
+    {
+        var p = new IslandPlan
+        {
+            kind = IslandKind.High,
+            seed = worldSeed * 67 + 41,
+            centre = EveningDoorPlace.Centre,
+            radius = EveningDoorPlace.LandReach,
+            hills = 1,
+            peak = ground.Peak,
+            reefAt = 0f,
+            breaks = 0,
+            palms = 0f,
+            rocks = 0,
+            made = ground,
+        };
+        p.Finish();
+        p.half = EveningDoorPlace.Half;
+        return p;
+    }
+
+    public static bool CrowdsEveningDoor(IslandPlan p) => EveningDoorPlace.Crowded(p.centre, p.half);
+
+    public static IslandPlan EveningDoor(int worldSeed) => IslandWorld.Current.EveningDoor(worldSeed);
 
     public static IslandPlan NearIsle(int worldSeed) => IslandWorld.Current.NearIsle(worldSeed);
 

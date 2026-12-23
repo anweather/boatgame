@@ -1,0 +1,306 @@
+// A chunk of an island's broken cliffs ready to be drawn or stood on (#1660), all plain arrays made on any thread: the broken skin at its fineness made light (LightSkin, flat faces as few triangles, its edge held so neighbours join), split where the rock's look or a sharp edge parts it, each corner with its way, its look (how lately it broke, its tone, its bed, how open it lies) and a curtain hung slanting past the chunk's edge into the stone, so no line of sky shows beside a neighbour of another fineness; its fallen stones; Core is the same rock's dark inside, the coarsest skin sunk a few metres into the stone, drawn behind the finer skins so that a pinhole at a seam shows rock and never sky; the ground left on top of the cliff kept apart, to be drawn as the rest of the island's ground is.
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using UnityEngine;
+
+public sealed class CliffPiece
+{
+    public const int CornerBytes = 20;
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct Corner
+    {
+        public Vector3 at;
+        public Color32 way, look;
+    }
+
+    public sealed class Part
+    {
+        public Corner[] corners;
+        public int[] tris;
+        public int curtain;
+
+        public bool Empty => tris.Length == 0;
+
+        public Vector3 Way(int k) => new Vector3(corners[k].way.r - 127.5f, corners[k].way.g - 127.5f, corners[k].way.b - 127.5f).normalized;
+    }
+
+    public const byte Rock = 0, Column = 64, Soft = 128, Fallen = 255;
+    public const float Crease = 0.8f;
+    static readonly float[] Slack = { 0.45f, 0.16f, 0.06f, 0.025f };
+
+    public CliffKey key;
+    public Part rock, ground;
+    public Vector3 lo, hi;
+    public int raw;
+
+    public bool Empty => rock.Empty && ground.Empty;
+
+    public int Corners => rock.corners.Length + ground.corners.Length;
+
+    public int Triangles => (rock.tris.Length + ground.tris.Length) / 3;
+
+    public int Bytes => Corners * CornerBytes + Triangles * 6;
+
+    public static (Vector3[] at, int[] tris, StoneFace[] faces) Skin(BrokenCliffs of, CliffKey key, out int raw)
+    {
+        var skin = BrokenSkin.Made(of, key.Cell, key.x, key.y, key.z);
+        raw = skin.faces.Count;
+        var tris = skin.tris.ToArray();
+        var at = skin.at.ToArray();
+        var edge = Edge(tris, at.Length);
+        for (int f = 0; f < skin.faces.Count; f++)
+        {
+            if (!Turf(skin.faces[f], Way(at, tris, f).normalized)) continue;
+            for (int c = 0; c < 3; c++) edge[tris[3 * f + c]] = true;
+        }
+        var light = new LightSkin(at, tris, v => edge[v]);
+        light.Down(Slack[key.level]);
+        var (some, own) = light.Now(out var from);
+        var faces = new StoneFace[from.Length];
+        for (int k = 0; k < from.Length; k++) faces[k] = skin.faces[from[k]];
+        return (some, own, faces);
+    }
+
+    public const float TurfFrom = 0.7f;
+
+    static bool Turf(in StoneFace face, Vector3 way) => face.side == RockSide.Ground && way.y > TurfFrom;
+
+    static Vector3 Way(Vector3[] at, int[] tris, int f) => Vector3.Cross(at[tris[3 * f + 1]] - at[tris[3 * f]], at[tris[3 * f + 2]] - at[tris[3 * f]]);
+
+    static bool[] Edge(int[] tris, int points)
+    {
+        var edge = new bool[points];
+        foreach (var (a, b) in Open(tris).Keys) edge[a] = edge[b] = true;
+        return edge;
+    }
+
+    static Dictionary<(int, int), int> Open(int[] tris)
+    {
+        var open = new Dictionary<(int, int), int>();
+        for (int k = 0; k < tris.Length; k++)
+        {
+            int a = tris[k], b = tris[k - k % 3 + (k + 1) % 3];
+            if (!open.Remove((b, a))) open[(a, b)] = k;
+        }
+        return open;
+    }
+
+    static byte LookOf(in StoneFace f, out byte tone, out byte kind)
+    {
+        tone = (byte)(f.tone * 255 / 7);
+        kind = f.side == RockSide.Heap ? Fallen : f.column ? Column : f.soft ? Soft : Rock;
+        return (byte)(f.scar ? Mathf.Min(4, f.young) * 255 / 4 : 0);
+    }
+
+    public static CliffPiece Made(BrokenCliffs of, CliffOpen open, CliffKey key) => Made(of, open, key, Skin(of, key, out int raw), raw);
+
+    public static CliffPiece Made(BrokenCliffs of, CliffOpen open, CliffKey key, (Vector3[] at, int[] tris, StoneFace[] faces) skin, int raw)
+    {
+        var (at, tris, faces) = skin;
+        var piece = new CliffPiece { key = key, raw = raw, lo = Vector3.one * float.MaxValue, hi = Vector3.one * float.MinValue };
+        foreach (var p in at)
+        {
+            piece.lo = Vector3.Min(piece.lo, p);
+            piece.hi = Vector3.Max(piece.hi, p);
+        }
+        var ways = new Vector3[faces.Length];
+        var turfs = new bool[faces.Length];
+        for (int f = 0; f < faces.Length; f++)
+        {
+            ways[f] = Way(at, tris, f);
+            turfs[f] = Turf(faces[f], ways[f].normalized);
+        }
+        var round = new List<int>[at.Length];
+        for (int k = 0; k < tris.Length; k++) (round[tris[k]] ??= new List<int>(6)).Add(k);
+        var eye = new CliffOpen.Eye();
+        var parts = new[] { new Making(), new Making() };
+        var place = new int[tris.Length];
+        var seen = new BrokenCliffs.Seen();
+        for (int v = 0; v < at.Length; v++)
+        {
+            var mine = round[v];
+            if (mine == null) continue;
+            for (int i = 0; i < mine.Count; i++)
+            {
+                int c = mine[i];
+                if (c < 0) continue;
+                int f = c / 3;
+                bool turf = turfs[f];
+                var into = parts[turf ? 1 : 0];
+                var way = ways[f];
+                var facing = way.normalized;
+                byte fresh = LookOf(faces[f], out byte tone, out byte kind);
+                place[c] = into.corners.Count;
+                for (int j = i + 1; j < mine.Count; j++)
+                {
+                    int o = mine[j];
+                    if (o < 0) continue;
+                    ref readonly var other = ref faces[o / 3];
+                    if (turfs[o / 3] != turf) continue;
+                    if (!turf && (LookOf(other, out byte t, out byte s) != fresh || t != tone || s != kind)) continue;
+                    if (Vector3.Dot(ways[o / 3].normalized, facing) < Crease) continue;
+                    way += ways[o / 3];
+                    place[o] = into.corners.Count;
+                    mine[j] = -1;
+                }
+                way = way.sqrMagnitude > 0f ? way.normalized : Vector3.up;
+                into.corners.Add(new Corner { at = at[v], way = Packed(way), look = new Color32(fresh, tone, kind, (byte)(255f * open.At(at[v], way, eye))) });
+            }
+        }
+        for (int f = 0; f < faces.Length; f++)
+        {
+            var into = parts[turfs[f] ? 1 : 0];
+            for (int c = 0; c < 3; c++) into.tris.Add(place[3 * f + c]);
+        }
+        foreach (var stone in StonesDrawn(of, key)) parts[0].Lay(stone, open, eye);
+        foreach (var part in parts) part.curtain = part.tris.Count;
+        var outward = new Vector3[at.Length];
+        var edges = Open(tris);
+        foreach (var ((a, b), c) in edges)
+        {
+            var past = Vector3.Cross(at[b] - at[a], ways[c / 3].normalized);
+            outward[a] += past;
+            outward[b] += past;
+        }
+        foreach (var ((a, b), c) in edges)
+            parts[turfs[c / 3] ? 1 : 0].Hang(of, seen, place[c], place[c - c % 3 + (c + 1) % 3], outward[a].normalized, outward[b].normalized, key.Cell);
+        foreach (var c in parts[0].corners)
+        {
+            piece.lo = Vector3.Min(piece.lo, c.at);
+            piece.hi = Vector3.Max(piece.hi, c.at);
+        }
+        piece.rock = parts[0].Done();
+        piece.ground = parts[1].Done();
+        return piece;
+    }
+
+    public static readonly float[] StonesFrom = { 1.6f, 0.9f, 0f, 0.22f };
+
+    public static List<CliffStone> StonesDrawn(BrokenCliffs of, CliffKey key)
+    {
+        var laid = StonesOf(of, key, key.level == CliffKey.Finest);
+        laid.RemoveAll(s => s.size < StonesFrom[key.level]);
+        return laid;
+    }
+
+    public static List<CliffStone> StonesOf(BrokenCliffs of, CliffKey key, bool small)
+    {
+        var lo = key.Lo;
+        float size = key.Size;
+        var laid = CliffStones.Near(of, lo.x, lo.z, lo.x + size, lo.z + size, false);
+        if (small) laid.AddRange(CliffStones.Near(of, lo.x, lo.z, lo.x + size, lo.z + size, true));
+        laid.RemoveAll(s => s.at.y < lo.y || s.at.y >= lo.y + size);
+        return laid;
+    }
+
+    public static Color32 Packed(Vector3 way) => new((byte)Mathf.RoundToInt(way.x * 127.5f + 127.5f), (byte)Mathf.RoundToInt(way.y * 127.5f + 127.5f), (byte)Mathf.RoundToInt(way.z * 127.5f + 127.5f), 255);
+
+    static readonly (float past, float deep)[] Hung = { (1.9f, 1.1f), (1.4f, 1.6f), (0.8f, 1.9f), (0.3f, 2f), (0f, 1f), (0f, 0.5f) };
+
+    static readonly float[] Sunk = { 3.4f, 2.4f, 1.5f };
+
+    public static Part Core(BrokenCliffs of, CliffKey key)
+    {
+        var (at, tris, _) = Skin(of, key, out _);
+        var way = new Vector3[at.Length];
+        for (int t = 0; t < tris.Length; t += 3)
+        {
+            var n = Vector3.Cross(at[tris[t + 1]] - at[tris[t]], at[tris[t + 2]] - at[tris[t]]);
+            for (int c = 0; c < 3; c++) way[tris[t + c]] += n;
+        }
+        var seen = new BrokenCliffs.Seen();
+        bool Whole(Vector3 p) => of.At(p, seen, out _) != RockSide.Air;
+        var corners = new Corner[at.Length];
+        var sunk = new bool[at.Length];
+        for (int v = 0; v < at.Length; v++)
+        {
+            var n = way[v].normalized;
+            corners[v] = new Corner { at = at[v], way = Packed(n), look = new Color32(0, 0, CliffPiece.Rock, 0) };
+            foreach (float deep in Sunk)
+            {
+                if (!Whole(at[v] - n * deep) || !Whole(at[v] - n * (deep * 0.6f))) continue;
+                corners[v].at = at[v] - n * deep;
+                sunk[v] = true;
+                break;
+            }
+        }
+        var kept = new List<int>(tris.Length);
+        for (int t = 0; t < tris.Length; t += 3)
+        {
+            int i = tris[t], j = tris[t + 1], k = tris[t + 2];
+            if (!sunk[i] || !sunk[j] || !sunk[k]) continue;
+            Vector3 a = corners[i].at, b = corners[j].at, c = corners[k].at;
+            if (!Whole((a + b + c) / 3f) || !Whole((a + b) * 0.5f) || !Whole((b + c) * 0.5f) || !Whole((c + a) * 0.5f)) continue;
+            kept.Add(i);
+            kept.Add(j);
+            kept.Add(k);
+        }
+        return new Part { corners = corners, tris = kept.ToArray(), curtain = kept.Count };
+    }
+
+    sealed class Making
+    {
+        public readonly List<Corner> corners = new();
+        public readonly List<int> tris = new();
+        readonly Dictionary<int, int> under = new();
+        public int curtain;
+
+        int Under(BrokenCliffs of, BrokenCliffs.Seen seen, int k, Vector3 outward, float cell)
+        {
+            if (under.TryGetValue(k, out int known)) return known;
+            var c = corners[k];
+            var way = Way(k);
+            var to = c.at - way * (0.3f * cell);
+            foreach (var (past, deep) in Hung)
+            {
+                var end = c.at + outward * (past * cell) - way * (deep * cell);
+                if (of.At(end, seen, out _) == RockSide.Air) continue;
+                to = end;
+                break;
+            }
+            c.at = to;
+            corners.Add(c);
+            return under[k] = corners.Count - 1;
+        }
+
+        public void Hang(BrokenCliffs of, BrokenCliffs.Seen seen, int a, int b, Vector3 pastA, Vector3 pastB, float cell)
+        {
+            int c = Under(of, seen, a, pastA, cell), d = Under(of, seen, b, pastB, cell);
+            var toward = Way(a) + Way(b) + pastA + pastB;
+            Outward(b, a, c, toward);
+            Outward(b, c, d, toward);
+        }
+
+        Vector3 Way(int k) => new Vector3(corners[k].way.r - 127.5f, corners[k].way.g - 127.5f, corners[k].way.b - 127.5f).normalized;
+
+        void Outward(int a, int b, int c, Vector3 toward)
+        {
+            bool turned = Vector3.Dot(Vector3.Cross(corners[b].at - corners[a].at, corners[c].at - corners[a].at), toward) < 0f;
+            tris.Add(a);
+            tris.Add(turned ? c : b);
+            tris.Add(turned ? b : c);
+        }
+
+        public void Lay(CliffStone stone, CliffOpen open, CliffOpen.Eye eye)
+        {
+            var (points, faces) = CliffSolid.Shape(stone.shape);
+            var turned = new Vector3[points.Length];
+            for (int k = 0; k < faces.Length; k += 3)
+                turned[faces[k]] = turned[faces[k + 1]] = turned[faces[k + 2]] = Vector3.Cross(points[faces[k + 1]] - points[faces[k]], points[faces[k + 2]] - points[faces[k]]).normalized;
+            int first = corners.Count;
+            byte tone = (byte)(Seeded.Unit(stone.shape, Mathf.FloorToInt(stone.at.x * 8f), Mathf.FloorToInt(stone.at.z * 8f), StoneTone) * 255f), lies = (byte)(255f * open.At(stone.at, Vector3.up, eye));
+            for (int v = 0; v < points.Length; v++)
+            {
+                var n = turned[v];
+                var way = stone.right * n.x + stone.up * n.y + stone.ahead * n.z;
+                corners.Add(new Corner { at = stone.Place(points[v]), way = Packed(way), look = new Color32(0, tone, Rock, (byte)(lies * (0.75f + 0.25f * way.y))) });
+            }
+            foreach (int f in faces) tris.Add(first + f);
+        }
+
+        const int StoneTone = 16690;
+
+        public Part Done() => new() { corners = corners.ToArray(), tris = tris.ToArray(), curtain = curtain };
+    }
+}

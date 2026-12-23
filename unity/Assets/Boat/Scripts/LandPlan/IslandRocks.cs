@@ -59,7 +59,7 @@ public static class IslandRocks
 
     public static Made Build(IslandOptions options, IslandPlan plan, float[] heights, int n, float step, List<Vector2> clearOf) => Build(options, plan, heights, n, step, clearOf, Vector2.zero);
 
-    public static Made Build(IslandOptions options, IslandPlan plan, float[] heights, int n, float step, List<Vector2> clearOf, Vector2 weatherFrom)
+    public static Made Build(IslandOptions options, IslandPlan plan, float[] heights, int n, float step, List<Vector2> clearOf, Vector2 weatherFrom, System.Func<Vector2, bool> broken = null)
     {
         var made = new Made();
         bool any = plan.kind != IslandKind.Cay && !options.rocksHidden;
@@ -120,7 +120,7 @@ public static class IslandRocks
                     made.rocks[k] = r;
                 }
             }
-            if (plan.Places != null) (verts, tris) = OffThePlaces(plan, made, verts);
+            if (plan.Places != null || broken != null) (verts, tris) = OffThePlaces(plan, made, verts, broken);
         }
         made.verts = verts.ToArray();
         made.tris = tris.ToArray();
@@ -152,7 +152,7 @@ public static class IslandRocks
         return made;
     }
 
-    static (List<Vector3> verts, List<int> tris) OffThePlaces(IslandPlan plan, Made made, List<Vector3> verts)
+    static (List<Vector3> verts, List<int> tris) OffThePlaces(IslandPlan plan, Made made, List<Vector3> verts, System.Func<Vector2, bool> broken)
     {
         var rocks = new List<Rock>();
         var lichen = new List<float>();
@@ -162,7 +162,7 @@ public static class IslandRocks
         for (int k = 0; k < made.rocks.Count; k++)
         {
             var r = made.rocks[k];
-            if (plan.Places.Clears(new Vector2(r.at.x, r.at.z), Mathf.Max(r.size.x, r.size.z) * 0.5f)) continue;
+            if (broken != null && broken(new Vector2(r.at.x, r.at.z)) || plan.Places != null && plan.Places.Clears(new Vector2(r.at.x, r.at.z), Mathf.Max(r.size.x, r.size.z) * 0.5f)) continue;
             int first = kept.Count;
             for (int v = 0; v < r.count; v++)
             {

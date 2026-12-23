@@ -712,6 +712,12 @@ and the sailing word follows once in brackets.
   top lit. Basalt stands in columns, each flow of them ending at a **flow top**, a set-back band of broken rock. A
   **fallen block** lies at the cliff's foot, as large as the joints it came away from.
 
+**Broken cliffs**, **wall**, **fan** and **kept round** (#1660)
+: Steep ground drawn as rock that has fallen for centuries (`BrokenCliffs`, off by default). A **wall** is a piece of such a
+  face, 64 m square, made beforehand by the falling itself, twelve a rock. A **fan** is the talus as laid by rule at a
+  broken cliff's foot. A **kept round** is a circle of ground that must stay as it is: under a tree, a way, a site. A **drum** is
+  one length of a basalt column, whole or gone; a **shell** is one sheet of granite, peeling parallel to the face.
+
 **Notch**, **talus**, **wave-cut platform**, **dyke**, **colonnade**, **entablature** and **the recess behind the fall** (C184)
 : A **notch** is the hollow the sea cuts along a cliff's foot a little above the still water, the rock over it hanging
   until it falls. **Talus** is the heap of broken rock at a cliff's foot, at its angle of rest; the bigger pieces are
@@ -1283,6 +1289,14 @@ and the sailing word follows once in brackets.
   (`Footing`). Flat open ground walks at the walking pace; the **hill path**'s worn earth is a little quicker
   (1.08), rock slower (0.75), plants by how dense they stand; a gentle grade costs nothing and a steep one a lot,
   steep ground down less, so on the hill the path's switchbacks beat the straight line up.
+
+**Evening Door**, its **arch**, its **fairway** and its **quiet water**
+: The **Evening Door** (D64, #1625; `EveningDoorPlace`, `EveningDoorIsle`) is the island the old song leads to and the story
+  ends on: a ring of cliffs round a hidden bay, 42 km due east of home in every world. Nobody in the game says its name.
+  Its **arch** (`DoorArch`) is the stone 95 m over the way in, which the ship sails under; its **fairway** the clear sea to
+  the west from which the sun is seen to rise in the arch; its **quiet water** the 18 km round it with no city, no lane
+  and nobody living. Its **columns** (#1660, `RockColumns`) are the basalt pillars its arch is made of, its **steps** the ones broken
+  off low at the water, its **great gully** the cleft in the north west with a fan of stone at its foot.
 
 **Fore deck** (forecastle)
 : The ship's raised deck at the front, over the cabin, running out to the pole over the bow (the bowsprit) (D21).

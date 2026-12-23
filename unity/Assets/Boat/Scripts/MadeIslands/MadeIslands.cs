@@ -541,7 +541,7 @@ public sealed class MadeIslands : IIslandSource
                 if (!w.bySquare.TryGetValue(at, out var list)) w.bySquare[at] = list = new List<PlacedIsland>();
                 list.Add(p);
             }
-            w.sites = WorldSites.Make(worldSeed, placed);
+            w.sites = WorldSites.Make(worldSeed, placed, eveningDoor: world.Options.eveningDoor);
             w.sites.LayWays(handMade);
             worlds[worldSeed] = w;
             return w;
@@ -648,6 +648,15 @@ public sealed class MadeIslands : IIslandSource
     {
         var w = Of(worldSeed);
         lock (w) return w.plans.TryGetValue(key, out var s) ? s : null;
+    }
+
+    public IslandSites SitesOn(int worldSeed, IMadeGround ground)
+    {
+        var w = Of(worldSeed);
+        lock (w)
+            foreach (var (key, plan) in w.made)
+                if (plan.made == ground) return w.plans.TryGetValue(key, out var s) ? s : null;
+        return null;
     }
 
     public CityPlan CityPlanOf(int worldSeed, int key, out IslandShape shape)
@@ -857,9 +866,9 @@ public sealed class MadeIslands : IIslandSource
         return true;
     }
 
-    KeptLand KeptLandOf(int worldSeed, int key)
+    KeptLand KeptLandOf(int worldSeed, PlacedIsland p)
     {
-        lock (keptLand) return keptLand.TryGetValue((worldSeed, key), out var land) ? land : null;
+        lock (keptLand) return keptLand.TryGetValue((worldSeed, p.key), out var land) ? land : world.Options.eveningDoor ? WorldSites.NobodyLivesOn(p) : null;
     }
 
     (IslandShape shape, IslandSites sites) Settle(Laid w, PlacedIsland p, out bool wasKept)
@@ -870,7 +879,7 @@ public sealed class MadeIslands : IIslandSource
                 wasKept = false;
                 return had;
             }
-        return IslandsKept.SettledIn(IslandsKept.Folder, IslandsKept.Fingerprint, w.seed, p.key, p.recipe, w.sites.GrantOf(p), w.sites.OrderOf(p), out wasKept, KeptLandOf(w.seed, p.key));
+        return IslandsKept.SettledIn(IslandsKept.Folder, IslandsKept.Fingerprint, w.seed, p.key, p.recipe, w.sites.GrantOf(p), w.sites.OrderOf(p), out wasKept, KeptLandOf(w.seed, p));
     }
 
     IslandPlan Make(Laid w, PlacedIsland p)

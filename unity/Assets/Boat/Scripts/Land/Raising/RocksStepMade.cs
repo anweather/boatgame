@@ -24,7 +24,7 @@ public sealed partial class RocksStep : RaisingStep
     public override void Make(RaisedIsland island)
     {
         var g = island.Of<Made>();
-        g.rocks = IslandRocks.Build(IslandWorld.Current.Options, island.plan, island.heights, island.n, island.step, island.standing, GroundLayers.WeatherFrom(island.worldSeed));
+        g.rocks = IslandRocks.Build(IslandWorld.Current.Options, island.plan, island.heights, island.n, island.step, island.standing, GroundLayers.WeatherFrom(island.worldSeed), BrokenCliffsStep.Changed(island));
         if (g.rocks.verts != null && g.rocks.tris != null) g.cut = CutOf(g.rocks);
     }
 

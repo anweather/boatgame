@@ -67,6 +67,7 @@ public sealed partial class GroundStep : RaisingStep
         }
         if (made == null) GridRows.Each(n, Row);
         else for (int j = 0; j < n; j++) Row(j);
+        BrokenCliffsStep.Under(island);
         GridRows.Each(n, j =>
         {
             for (int i = 0; i < n; i++) island.normals[j * n + i] = GrassPlan.GroundNormal(island.heights, n, step, i, j);
@@ -78,6 +79,8 @@ public sealed partial class GroundStep : RaisingStep
         island.fine = g.skin;
         System.Func<int, int, bool> fineHole = g.skin == null ? null : g.skin.Holds;
         var cliffHole = CliffsStep.Hole(island);
+        var brokenHole = cliffHole == null ? BrokenCliffsStep.Hole(island) : null;
+        cliffHole ??= brokenHole;
         System.Func<int, int, bool> hole = cliffHole == null ? fineHole : fineHole == null ? cliffHole : (i, j) => fineHole(i, j) || cliffHole(i, j);
         island.colorBytes = new Color32[n * n];
         for (int k = 0; k < n * n; k++) island.colorBytes[k] = island.colors[k];
@@ -103,5 +106,14 @@ public sealed partial class GroundStep : RaisingStep
                 g.farOvers[j * m + i] = new Vector4(0f, 0f, 0f, island.overs[from].w);
             }
         g.farTris = GroundTiles.Grid(m, m);
+        if (brokenHole == null) return;
+        var far = FarGround.Of(island.heights, n, step, plan.half, brokenHole);
+        g.farTris = far.tris;
+        g.farVerts = far.verts;
+        g.farNormals = System.Array.ConvertAll(far.from, k => island.normals[k]);
+        g.farColors = System.Array.ConvertAll(far.from, k => island.colors[k]);
+        if (made == null) return;
+        g.farLooks = System.Array.ConvertAll(far.from, k => island.looks[k]);
+        g.farOvers = System.Array.ConvertAll(far.from, k => new Vector4(0f, 0f, 0f, island.overs[k].w));
     }
 }

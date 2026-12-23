@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>e1625</AssemblyName>
+    <NoWarn>$(NoWarn);CS0436</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Tests/**" />
+    <ProjectReference Include="../../World/World.csproj" />
+    <Compile Include="../E1280/Mathematics.cs" Link="Mathematics.cs" />
+    <Compile Include="../../Islands/NewVillageScene.cs;../../Islands/NewVillageTool.cs" Link="Islands/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/ShoreField.cs" Link="Game/ShoreField.cs" />
+    <Compile Include="$(Game)Sea/Surf.cs" Link="Game/Surf.cs" />
+    <Compile Include="$(Game)Look/PalmShape.cs" Link="Game/PalmShape.cs" />
+  </ItemGroup>
+</Project>
