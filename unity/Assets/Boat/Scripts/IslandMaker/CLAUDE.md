@@ -30,7 +30,10 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 
 - **The starting village ruined** (S06): `HomeVillageRuin.Of(plan, storm, palms, text)`: each building `Whole`, `Torn`, `Bare` or `Down` with
   when it goes, what is `strewn`, the `palms` felled, and each of the 24 people's hours and places (`HomeSheltered.At(since)`, seconds from the storm's
-  arrival); `SeaAt(since)`, the sea's reach; `Text`, its line for the save, which wins over the sums. `HomeVillageRuinTests`; tool `home-ruin <folder> [seed]`.
+  arrival); `SeaAt(since)`, the sea's reach; `Text`, its line for the save, which wins over the sums. In two halves (#1648):
+  `building.At(since)`, `first` as the eye shows it, `racked` (leaning, falls to the second wind), `worseAt`; `palm.second`; people cross to `across` in the
+  eye; `late` (`HomeLate`, null on 8 of 60 seeds) is the old one to run for: `run`, `back`, `pace`, `Helped`, `Alone`, `AtFetched(since)`.
+  `HomeVillageRuinTests`; tool `home-ruin <folder> [seed]`.
 
 - **The ground a settlement's maker is handed** (C162, D56's step 2): `ISettlementGround` (`City/Grounds/SettlementGround.cs`:
   the height, the water and its level, where it is wet, its look, a seed, the bounds and the site's marks, `SiteMarks`;

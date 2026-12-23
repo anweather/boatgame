@@ -45,7 +45,7 @@ public struct StormShape : IEquatable<StormShape>
         return strikes * (1f - Smooth(SecondTo, SecondTo + tail * WindDiesAt, since));
     }
 
-    readonly float Risen(float since) => since < rise ? Mathf.Lerp(wall, 1f, Smooth(0f, rise, since)) : Pushing(since - rise, height, pushes);
+    readonly float Risen(float since) => since < rise ? Mathf.Lerp(wall, 1f, Smooth(0f, rise, since)) : Pushing(since - rise, height - Edge, pushes);
 
     readonly float Pushing(float into, float whole, int many)
     {
@@ -60,7 +60,7 @@ public struct StormShape : IEquatable<StormShape>
     }
 
     public readonly float PushFrom(int push) => push < pushes
-        ? rise + 2 * push * height / (2 * pushes - 1)
+        ? rise + 2 * push * (height - Edge) / (2 * pushes - 1)
         : EyeTo + 2 * (push - pushes) * second / (2 * pushesAfter - 1);
 
     public readonly float Open(float since) => Smooth(EyeFrom - LightLeads, EyeFrom + LightStays, since) * (1f - Smooth(EyeTo - LightStays, EyeTo + LightLeads, since));

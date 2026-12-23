@@ -339,7 +339,7 @@ public sealed class HomeVillageRuin
         }
         var shape = storm.shape;
         int many = second ? shape.pushesAfter : shape.pushes, push = Mathf.Min(many - 1, (int)(U(i, 6) * many));
-        float each = (second ? shape.second : shape.height) / (2 * many - 1), latest = second ? shape.SecondTo : shape.EyeFrom - StormShape.Edge;
+        float each = (second ? shape.second : shape.height - StormShape.Edge) / (2 * many - 1), latest = second ? shape.SecondTo : shape.EyeFrom - StormShape.Edge;
         float goes = Mathf.Min(latest, shape.PushFrom(second ? shape.pushes + push : push) + StormShape.Edge + U(i, 7) * Mathf.Max(0f, each - StormShape.Edge));
         return new HomePalmDown { foot = foot, height = height, turn = turn, second = second, goesAt = goes };
     }
