@@ -1,0 +1,55 @@
+seeds 1 to 20; every range is the least and the most over them
+
+| stream | metres of water | calm, today -> stepped | in runs of 5 m or more, share of the calm | in runs of 5 m or more, share of the stream | the longest run m | eyes that see calm water 5 degrees tall |
+|---|---|---|---|---|---|---|
+| the forest's, spring to sea | 147 to 184 | 0 to 3% -> 10 to 18% | 0 to 100% -> 47 to 91% | 0 to 3% -> 6 to 14% | 0 to 6 -> 5 to 8 | 0 to 8% -> 15 to 27% |
+| the forest's, below its falls | 62 to 66 | 0 to 9% -> 30 to 44% | 0 to 100% -> 47 to 91% | 0 to 9% -> 17 to 38% | 0 to 6 -> 5 to 8 | 0 to 20% -> 44 to 64% |
+| home's first, with the falls | 725 to 795 | 7 to 11% -> 56 to 60% | 100% -> 94 to 97% | 7 to 11% -> 53 to 57% | 36 -> 48 to 138 | 8 to 13% -> 54 to 62% |
+| home's second | 636 | 35% -> 65 to 66% | 100% -> 98 to 99% | 35% -> 65 to 66% | 205 -> 169 to 259 | 37% -> 69 to 70% |
+| home's third | 764 | 16% -> 55 to 56% | 100% -> 96 to 98% | 16% -> 53 to 54% | 119 -> 88 to 156 | 16% -> 60 to 62% |
+
+| stream | the level's most rise m | most over today's level m | where it steps, the water's edge over its bank by 5 cm or more, share of the length, today -> stepped | the most over it m | off today's level at its ends m, up, down | where it steps, ground through the water, share of its middle, the most m |
+|---|---|---|---|---|---|---|
+| the forest's, spring to sea | 0.000 | 0.000 | 0 to 37% -> 0% | 0.21 -> 0.04 | 0.000, 0.000 | 0.0 to 0.1%, 0.01 |
+| the forest's, below its falls | 0.000 | 0.000 | 0 to 37% -> 0% | 0.21 -> 0.04 | 0.000, 0.000 | 0.0 to 0.1%, 0.01 |
+| home's first, with the falls | 0.000 | 0.000 | 98 to 99% -> 0% | 0.70 -> 0.35 | 0.000, 0.000 | 0.0%, 0.18 |
+| home's second | 0.000 | 0.000 | 95 to 96% -> 0% | 0.54 -> 0.00 | 0.000, 0.000 | 0.0%, 0.11 |
+| home's third | 0.000 | 0.000 | 98% -> 0% | 0.53 -> 0.14 | 0.000, 0.000 | 0.0%, 0.12 |
+
+where the stepped water's edge still stands 5 cm or more over its bank, 11 places in all:
+
+| stream | seed | m along its stretch, from, to | the most over m | today's water there, the most over m |
+|---|---|---|---|---|
+| home's third | 2 | 3.0, 3.0 | 0.12 | 0.36 |
+| home's first, with the falls | 5 | 618.6, 619.0 | 0.19 | 0.42 |
+| home's third | 5 | 3.0, 3.0 | 0.08 | 0.36 |
+| home's third | 7 | 3.0, 3.0 | 0.09 | 0.36 |
+| home's third | 8 | 3.0, 3.0 | 0.14 | 0.36 |
+| home's third | 10 | 3.0, 3.0 | 0.12 | 0.36 |
+| home's first, with the falls | 11 | 570.6, 571.0 | 0.35 | 0.45 |
+| home's third | 12 | 3.0, 3.0 | 0.12 | 0.36 |
+| home's third | 13 | 3.0, 3.0 | 0.07 | 0.36 |
+| home's third | 16 | 3.0, 3.0 | 0.10 | 0.36 |
+| home's third | 20 | 3.0, 3.0 | 0.09 | 0.36 |
+
+| stream | valley's fall | drops | their height m, mean, least, most | lip to lip m, mean | in stream widths | the runs' fall in 100, mean, most | (height / spacing) / valley |
+|---|---|---|---|---|---|---|---|
+| the forest's, spring to sea | 10 to 20% | 3.0 a seed | 1.33, 0.87, 1.50 | 8.8 | 2.3 | 0.66, 0.99 | 0.96 |
+| the forest's, spring to sea | over 20% | 1.4 a seed | 1.38, 1.20, 1.50 | 5.6 | 1.5 | 0.68, 1.00 | 0.98 |
+| home's first, with the falls | under 5% | 11.0 a seed | 0.74, 0.50, 1.34 | 32.4 | 8.5 | 0.58, 0.99 | 0.86 |
+| home's first, with the falls | 5 to 10% | 2.7 a seed | 0.96, 0.66, 1.38 | 16.0 | 4.2 | 0.60, 1.00 | 0.93 |
+| home's first, with the falls | 10 to 20% | 3.0 a seed | 1.32, 1.19, 1.50 | 9.3 | 2.4 | 0.65, 0.99 | 0.98 |
+| home's first, with the falls | over 20% | 6.7 a seed | 1.38, 1.20, 1.50 | 5.4 | 1.4 | 0.62, 1.00 | 0.99 |
+| home's second | under 5% | 4.3 a seed | 0.74, 0.52, 1.45 | 76.6 | 20.2 | 0.44, 0.96 | 0.85 |
+| home's second | 5 to 10% | 5.6 a seed | 0.95, 0.58, 1.34 | 16.0 | 4.2 | 0.61, 0.99 | 0.92 |
+| home's second | 10 to 20% | 1.5 a seed | 1.35, 1.20, 1.49 | 10.2 | 2.7 | 0.63, 0.98 | 0.96 |
+| home's second | over 20% | 1.4 a seed | 1.38, 1.21, 1.50 | 5.9 | 1.5 | 0.62, 0.98 | 0.98 |
+| home's third | under 5% | 5.4 a seed | 0.77, 0.51, 1.42 | 47.4 | 12.5 | 0.49, 1.00 | 0.86 |
+| home's third | 5 to 10% | 9.6 a seed | 1.02, 0.54, 1.46 | 14.1 | 3.7 | 0.61, 1.00 | 0.97 |
+| home's third | 10 to 20% | 5.7 a seed | 1.32, 1.08, 1.49 | 11.3 | 3.0 | 0.65, 1.00 | 0.95 |
+| home's third | over 20% | 2.9 a seed | 1.37, 1.21, 1.50 | 5.8 | 1.5 | 0.61, 0.99 | 0.98 |
+
+| island | stones in its stream | standing out of the water, today -> stepped | drowned by the steps | hanging over the water, today -> stepped | standing out of calm water, today -> stepped | palms in the water today | things left hanging by over 0.1 m |
+|---|---|---|---|---|---|---|---|
+| forest | 31 to 51 | 14 to 31 -> 15 to 30 | 0 | 0 to 2 -> 0 to 2 | 0 to 5 -> 6 to 15 | 0 | 0 |
+| home | 0 to 3 | 0 -> 0 to 1 | 0 | 0 -> 0 | 0 -> 0 to 1 | 30 to 69 | 0 |
