@@ -1,0 +1,7 @@
+# The films of 2026-12-23
+
+Never merged: this branch only holds films, so the game's history does not carry them. All were drawn without Unity, by
+`tools/kit-bench/walk-film.mjs` on `feature/three-walks`. 1280 x 720, H.264, 24 frames a second, a picture beside each.
+
+- `ships.mp4`: a walk through the city of lashed ships, 91 s: by boat between two hulls in the late afternoon, Hawser Street, the flagship's bow, her
+  market on deck, her hold among the figureheads, and the lookout as the lamps come on over the rigging below.
