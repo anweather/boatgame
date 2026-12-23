@@ -134,7 +134,7 @@ export class Plants {
 export class Flora {
   constructor(gl, town, can) {
     const p = (this.plants = town.flora);
-    Object.assign(this, { gl, can, s: linked(gl, program(gl, shaders.flora)), shade: linked(gl, program(gl, shaders.floraShade)), buffers: [gl.createBuffer(), gl.createBuffer()], sets: {}, glows: town.facts.flora.glows ?? {} });
+    Object.assign(this, { gl, can, s: linked(gl, program(gl, shaders.flora)), shade: linked(gl, program(gl, shaders.floraShade)), buffers: [gl.createBuffer(), gl.createBuffer()], sets: {}, glows: town.facts.flora.glows ?? {}, through: town.facts.flora.through ?? {} });
     gl.bindVertexArray(null);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[0]);
     gl.bufferData(gl.ARRAY_BUFFER, p.corners, gl.STATIC_DRAW);
@@ -180,7 +180,7 @@ export class Flora {
     if (w && Math.hypot(eye[0] - w.eye[0], eye[1] - w.eye[1], eye[2] - w.eye[2]) < 0.8 && turned > 0.996 && w.wider === wider.key) return;
     this.was = { eye: [...eye], f: [...cam.f], wider: wider.key };
     let picked;
-    for (let share = 1; share > 0.3; share *= 0.88) if ((picked = this.plants.picked(eye, wider.seen, this.can, share)).triangles < this.can.floraMost) break;
+    for (let share = 1; share > 0.12; share *= 0.88) if ((picked = this.plants.picked(eye, wider.seen, this.can, share)).triangles < this.can.floraMost) break;
     this.put('seen', picked);
   }
 
@@ -207,7 +207,7 @@ export class Flora {
         gl.vertexAttribDivisor(i, 1);
       }
       const glow = this.glows[d.k.name] ?? this.glows[d.k.name.split(' ')[0]] ?? [0, 0, 0, 0];
-      told(gl, s, { step_: d.k.step, tall: d.k.reach, glowing_: glow, lies: Lies.test(d.k.name) ? 1 : 0 });
+      told(gl, s, { through_: this.through[d.k.name.split(' ')[0]] ?? [0, 0, 0, 0], step_: d.k.step, tall: d.k.reach, glowing_: glow, lies: Lies.test(d.k.name) ? 1 : 0 });
       gl.drawElementsInstanced(gl.TRIANGLES, d.level.tris * 3, gl.UNSIGNED_SHORT, d.level.face * 6, d.count);
       counted.triangles += d.level.tris * d.count;
       counted.draws++;
@@ -220,7 +220,8 @@ export class Flora {
   }
 
   mirrored(all, counted) {
-    this.call(this.s, 'seen', all, counted, (d) => d.k.reach * d.k.most > 3 && d.level !== d.k.levels[0]);
+    let left = this.can.floraFew ? 24e3 : 2e5;
+    this.call(this.s, 'seen', all, counted, (d) => d.k.reach * d.k.most > 3 && d.level !== d.k.levels[0] && (left -= d.level.tris * d.count) > 0);
   }
 
   casts(which, seen, middle, half) {

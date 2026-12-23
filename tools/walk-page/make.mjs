@@ -79,7 +79,16 @@ function isled(facts, place, isle, parts) {
   if (place.heats) facts.heat = apart(stood(new RegExp(place.heats.over)).filter((q) => inside(q, 30)), place.heats.apart).map((q) => round([q[0], q[1], q[2], place.heats.wide]));
   if (place.steams) facts.smokes.push(...apart(stood(new RegExp(place.steams.over)).filter((q) => inside(q, 60)), place.steams.apart).map((q, i) => round([q[0], q[1] + 0.2 * q[3], q[2], 0.32 * q[3], place.steams.high * (0.7 + 0.6 * ((i * 0.618) % 1)), place.steams.leans, place.steams.pale ?? 1, 0])));
   if (place.canopies) facts.canopies.push(...stood(new RegExp(place.canopies.over)).filter((q) => inside(q, 8)).map((q) => round([q[0], q[1] + place.canopies.up * q[3], q[2], place.canopies.wide * q[3]])));
-  for (const g of place.gleams ?? []) facts.lamps.push(...(g.at ?? apart(stood(new RegExp(g.over)).filter((q) => inside(q)), g.apart)).map((q) => ({ at: round([q[0], q[1] + g.up, q[2]]), size: g.size, colour: g.colour, much: g.much })));
+  const trail = isle.trail.flat(), beside = (q) => Math.min(...trail.map((p) => Math.hypot(p[0] - q[0], p[2] - q[2])));
+  if (place.motes) facts.motes = place.motes;
+  if (place.snails) {
+    const caps = stood(new RegExp(place.snails.over)).map((q) => [beside(q), q]).filter(([d]) => d > 0.7 && d < place.snails.within).sort((a, b) => a[0] - b[0]), step = Math.max(1, Math.floor(caps.length / place.snails.many));
+    facts.snails = caps.filter((_, i) => i % step === 0).map(([, q], i) => {
+      const r = (n) => (((i + 1) * 0.7548 * n) % 1 + 1) % 1;
+      return i % 5 < 3 ? { at: round(q), on: q[3], round: Math.round(60 * q[3] * (0.8 + 0.4 * r(3))) / 1000, drop: 0.35, quick: 0.05 * (i % 2 ? 1 : -1), size: Math.round(1000 * (0.19 + 0.08 * r(7))) / 1000 } : { at: round(q), way: Math.round(628 * r(5)) / 100, long: 1.1 + Math.round(10 * r(2)) / 10, quick: 0.012, size: Math.round(1000 * (0.17 + 0.11 * r(7))) / 1000 };
+    });
+  }
+  for (const g of place.gleams ?? []) facts.lamps.push(...(g.at ?? apart(stood(new RegExp(g.over)).filter((q) => inside(q) && (!g.within || beside(q) < g.within)), g.apart)).map((q) => ({ at: round([q[0], q[1] + g.up, q[2]]), size: g.size, colour: g.colour, much: g.much })));
 }
 
 const sung = (which) => ({ notes: JSON.parse(readFileSync(join(here, 'heard-song.json'), 'utf8'))[which] });
@@ -105,7 +114,7 @@ export async function packet(folder, place) {
   const told = place.told && existsSync(join(here, place.told, 'flora.json')) ? join(here, place.told) : null;
   if (told) {
     for (const n of ['flora-shapes', 'flora-places']) parts.push({ name: n, bytes: readFileSync(join(told, `${n}.bin`)) });
-    facts.flora = { ...JSON.parse(readFileSync(join(told, 'flora.json'), 'utf8')), glows: place.glows };
+    facts.flora = { ...JSON.parse(readFileSync(join(told, 'flora.json'), 'utf8')), glows: place.glows, through: place.through };
     isled(facts, place, JSON.parse(readFileSync(join(told, 'isle.json'), 'utf8')), parts);
   }
   let at = 0;

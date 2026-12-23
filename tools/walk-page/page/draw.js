@@ -6,6 +6,8 @@ import { nighted, tints, turns } from './nights.js';
 import { Fall, Surf, Vista } from './afar.js';
 import { Flora } from './flora.js';
 import { Heat } from './heat.js';
+import { Motes } from './motes.js';
+import { Snails } from './snails.js';
 import { Ropes } from './ropes.js';
 import * as shaders from './shaders.js';
 import { airBox, hourAt, linear, rekindled, roomsOf } from './light.js';
@@ -20,7 +22,7 @@ export class Drawn {
     if (!gl) throw new Error('This browser cannot draw the town (it has no WebGL2).');
     this.canvas = canvas;
     this.small = small;
-    this.can = { nearTo: small ? 26 : 44, plainTo: small ? 95 : 190, roomsTo: small ? 9 : 24, nearMost: small ? 56e3 : 520e3, plainMost: small ? 40e3 : 340e3, allMost: small ? 130e3 : Infinity, patch: small ? 64 : 32, tile: small ? 11 : 6, grassTo: small ? 21 : 36, deep: small ? 16 : 24, shade: small ? 1280 : 4096, near: small ? 1024 : 2048, grass: small ? 0.45 : 1, folk: small ? 512 : 1024, folkNear: small ? 9 : 20, folkWhole: small ? 4.5 : 12, wholeMost: small ? 1 : 10, folkMost: small ? 4 : 30, folkTo: small ? 80 : 120, mirror: small ? 0.35 : 0.5, flora: small ? 0.5 : 1, floraTo: small ? 130 : 420, floraAll: small ? 17 : 48, floraFew: small, floraMost: small ? 125e3 : 1.1e6 };
+    this.can = { nearTo: small ? 26 : 44, plainTo: small ? 95 : 190, roomsTo: small ? 9 : 24, nearMost: small ? 56e3 : 520e3, plainMost: small ? 40e3 : 340e3, allMost: small ? 130e3 : Infinity, patch: small ? 64 : 32, tile: small ? 11 : 6, grassTo: small ? 21 : 36, deep: small ? 16 : 24, shade: small ? 1280 : 4096, near: small ? 1024 : 2048, grass: small ? 0.45 : 1, folk: small ? 512 : 1024, folkNear: small ? 9 : 20, folkWhole: small ? 4.5 : 12, wholeMost: small ? 1 : 10, folkMost: small ? 4 : 30, folkTo: small ? 80 : 120, mirror: small ? 0.35 : 0.5, flora: small ? 0.5 : 1, floraTo: small ? 130 : 420, floraAll: small ? 17 : 48, floraFew: small, floraMost: small ? 112e3 : 5.5e5 };
     this.names = ['town', 'room', 'shade', 'ground', 'grass', 'sky', 'water', 'halo', 'smoke', 'shine'];
     this.programs = Object.fromEntries(this.names.map((n) => [n, program(gl, shaders[n])]));
     gl.enable(gl.DEPTH_TEST);
@@ -87,6 +89,8 @@ export class Drawn {
     this.ropes ??= new Ropes(gl);
     this.flora = town.flora ? new Flora(gl, town, this.can) : null;
     this.heat = f.heat ? new Heat(gl, f.heat) : null;
+    this.snails = f.snails ? new Snails(gl, town, f.snails, this.small) : null;
+    this.motes = f.motes ? new Motes(gl, f.motes) : null;
     this.birds = this.perched(town);
     this.rooms = roomsOf(town);
     this.patches = this.patched(town);
@@ -109,7 +113,7 @@ export class Drawn {
     for (const c of [...(this.town?.cells ?? []), ...(this.town?.wide ?? [])]) for (const m of c.made ?? []) this.drop(m);
     for (const r of this.rooms ?? []) this.drop(r.made);
     for (const b of this.birds ?? []) this.drop(b.mesh);
-    for (const m of [this.flying?.bird, this.flying?.many, this.flying?.lights, this.vista, this.surf, this.fall, this.heat]) this.drop(m);
+    for (const m of [this.flying?.bird, this.flying?.many, this.flying?.lights, this.vista, this.surf, this.fall, this.heat, this.snails, this.motes]) this.drop(m);
     this.flora?.gone();
     this.flora = null;
     this.drop(this.lamps);
@@ -608,6 +612,8 @@ export class Drawn {
     all.seen = cam.seen;
     this.stood(all, cam.seen, eye, h, 0);
     this.flora?.draw(all, this.counted);
+    this.snails?.draw(all, eye, cam.seen, shared, Math.min(0.1, Math.max(0, clock - (this.clockWas ?? clock))), this.counted);
+    this.clockWas = clock;
     this.roomed(all, cam.seen, eye, h);
     this.grounded(all, cam.seen, eye, 0);
     this.shone(all);
@@ -639,6 +645,7 @@ export class Drawn {
     this.brook?.draw(all, cam.seen, this.counted);
     this.heat?.draw(all, eye, cam.seen, [width, height], this.counted);
     this.smoked(all, cam);
+    this.motes?.draw(all, cam, h.lit, this.counted);
     this.flying.draw(all, clock, shared, this.counted);
     if (h.lit > 0.4) {
       const l = this.programs.halo;

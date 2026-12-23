@@ -927,17 +927,18 @@ void main() {
   frag: `${air}${lit}
 in vec3 at, normal, own;
 in float shine, low_, salt;
-uniform float under, lit;
-uniform vec4 glowing_;
+uniform float under, lit, tall;
+uniform vec4 glowing_, through_;
 out vec4 colour;
 void main() {
   if (at.y < under) discard;
   vec3 n = normalize(normal), to = normalize(eye - at);
   vec4 l = lampsAt(at, n);
-  float sun_ = sunned(at, n), through = clamp(-dot(n, sunWay), 0.0, 1.0) * 0.3 * (1.0 - shine);
+  float sun_ = sunned(at + n * clamp(tall * 0.045 - 0.05, 0.0, 0.24), n), through = clamp(-dot(n, sunWay), 0.0, 1.0) * 0.3 * (1.0 - shine);
   float grain = 0.92 + 0.16 * noise(at.xz * 7.0 + at.y * 5.0);
-  vec3 base = own * grain, c = surfaced(base, shine * 0.3, at, n, openSky(l.a, n) * low_, l.rgb * lamps, sun_);
+  vec3 base = own * grain * (glowing_.a >= 0.6 ? 0.62 : 1.0), c = surfaced(base, shine * 0.3, at, n, openSky(l.a, n) * low_, l.rgb * lamps, sun_);
   c += base * sunLight * through * sun_;
+  if (through_.a > 0.0) c += through_.rgb * sunLight * clamp(-n.y, 0.0, 1.0) * clamp(sunWay.y + 0.25, 0.0, 1.0) * own * 1.25;
   float most = max(own.r, max(own.g, own.b)), pure = most > 0.0 ? 1.0 - min(own.r, min(own.g, own.b)) / most : 0.0;
   if (glowing_.a > 0.0) c += own * glowing_.rgb * glowing_.a * smoothstep(0.25, 0.7, pure) * clamp(lit, 0.0, 1.6) * (0.8 + 0.2 * sin(clock * 0.9 + salt * 40.0));
   colour = toned(hazed(c, at));
@@ -991,5 +992,92 @@ void main() {
   if (strong < 0.01) discard;
   vec3 c = texture(behind, clamp(gl_FragCoord.xy / screen + off * vec2(0.016, 0.022) * strong, 0.001, 0.999)).rgb;
   colour = vec4(c * (1.0 + 0.10 * strong * (off.y + 0.35)), min(1.0, strong * 3.0));
+}`,
+};
+
+export const snail = {
+  vert: `
+uniform mat4 seen;
+layout(location=0) in vec3 corner;
+layout(location=1) in vec3 facing;
+layout(location=2) in vec4 tint;
+layout(location=3) in vec4 foot;
+layout(location=4) in vec4 way;
+uniform float clock;
+out vec3 at, normal, own;
+void main() {
+  vec3 p = corner;
+  if (tint.a > 0.5) p = mix(p, vec3(corner.x * 0.4, 0.2, 0.5), way.y * 0.92) + vec3(0.012 * sin(clock * 0.7 + foot.x * 9.0 + corner.x * 4.0), 0.0, 0.0) * (1.0 - way.y) * smoothstep(0.25, 0.5, corner.y);
+  else if (corner.y < 0.25) p.z *= 1.0 - 0.16 * way.y + 0.03 * sin(clock * 1.1 + foot.z * 7.0);
+  float s = sin(way.x), c = cos(way.x);
+  at = foot.xyz + vec3(p.x * c + p.z * s, p.y, p.z * c - p.x * s) * foot.w;
+  normal = vec3(facing.x * c + facing.z * s, facing.y, facing.z * c - facing.x * s);
+  own = tint.rgb * (0.8 + 0.5 * fract(foot.x * 3.1 + foot.z * 1.7));
+  gl_Position = seen * vec4(at, 1.0);
+}`,
+  frag: `${air}${lit}
+in vec3 at, normal, own;
+out vec4 colour;
+void main() {
+  vec3 n = normalize(normal);
+  vec4 l = lampsAt(at, n);
+  colour = toned(hazed(surfaced(own, 0.62, at, n, openSky(l.a, n), l.rgb * lamps, sunned(at, n)), at));
+}`,
+};
+
+export const snailTrail = {
+  vert: `
+uniform mat4 seen;
+layout(location=3) in vec4 foot;
+layout(location=4) in vec4 way;
+out vec3 at;
+out vec2 uv;
+void main() {
+  uv = vec2(float(gl_VertexID & 1) * 2.0 - 1.0, float(gl_VertexID >> 1));
+  vec2 ahead = vec2(sin(way.x), cos(way.x)), side = vec2(ahead.y, -ahead.x);
+  vec2 p = foot.xz - ahead * uv.y * max(way.z, 0.02) * way.w + side * uv.x * foot.w * 0.13 * way.w;
+  at = vec3(p.x, foot.y + 0.012, p.y);
+  gl_Position = seen * vec4(at, 1.0);
+}`,
+  frag: `${air}
+in vec3 at;
+in vec2 uv;
+out vec4 colour;
+void main() {
+  float a = (1.0 - uv.x * uv.x) * smoothstep(1.0, 0.4, uv.y) * (0.5 + 0.5 * noise(at.xz * 60.0));
+  vec3 flipped = reflect(normalize(at - eye), normalize(vec3(noise(at.xz * 40.0) - 0.5, 4.0, noise(at.zx * 40.0) - 0.5)));
+  colour = toned(airOf(vec3(flipped.x, abs(flipped.y), flipped.z)) * 0.8 + sunLight * 0.5 * pow(max(dot(flipped, sunWay), 0.0), 40.0));
+  colour.a = a * 0.5;
+}`,
+};
+
+export const motes = {
+  vert: `
+uniform mat4 seen;
+uniform vec3 eye, across, upward, box;
+uniform float clock, falls, size, blinks, floor_;
+out vec2 uv;
+out float bright;
+float h_(float n) { return fract(sin(n * 78.233 + 1.7) * 43758.5453); }
+void main() {
+  float i = float(gl_InstanceID), a = h_(i), b = h_(i + 71.0), c = h_(i + 137.0), t = clock * (0.6 + 0.8 * c);
+  uv = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)) * 2.0 - 1.0;
+  vec3 drift = vec3(sin(t * 0.23 + a * 40.0) * 0.6 + sin(t * 0.61 + b * 30.0) * 0.2, -falls * clock * (0.6 + 0.8 * a) + 0.25 * sin(t * 0.37 + c * 20.0), cos(t * 0.19 + b * 40.0) * 0.6), own = vec3(a, b, c) * box + drift;
+  vec3 p = eye + mod(own - eye, box) - box * 0.5;
+  float far = distance(p, eye), edge = smoothstep(0.5, 0.38, max(abs(p.x - eye.x) / box.x, max(abs(p.y - eye.y) / box.y, abs(p.z - eye.z) / box.z)));
+  bright = edge * smoothstep(0.25, 1.0, far) * (blinks > 0.0 ? pow(max(0.0, sin(clock * (0.7 + 0.6 * a) + b * 50.0)), 6.0) : 0.55 + 0.45 * sin(t * 0.9 + a * 60.0));
+  if (p.y < floor_) bright = 0.0;
+  gl_Position = seen * vec4(p + (across * uv.x + upward * uv.y) * size * (0.6 + 0.8 * c) * (1.0 + far * 0.12) * 2.5, 1.0);
+}`,
+  frag: `
+in vec2 uv;
+in float bright;
+uniform vec3 tint;
+uniform float much;
+out vec4 colour;
+void main() {
+  float d = length(uv);
+  if (d > 1.0) discard;
+  colour = vec4(tint * bright * much * (smoothstep(0.42, 0.2, d) * 0.7 + 0.35 * (1.0 - d) * (1.0 - d)), 0.0);
 }`,
 };
