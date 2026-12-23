@@ -229,6 +229,15 @@ and home spends what it gets above its own on the crew's goods and its asks, so 
 `PlayedCrewTests.ThePacingTable` (long) prints 40 and 150 hours, seeds 1 to 3, the three crews; `FortyHoursOfTheCrewThatDoesEverything`
 and `TheFirstHoursOfTheCrewsLog` (each voyage, ask taken and paid) are quick.
 
+**What each kind of ask earns** (#218, `AskKinds.cs`; `CrewTally.kinds`): a row a kind, by the boat in use, of the asks
+read on a board, taken, paid, given up and lapsed, their coins and goods at their worth, the crew's own goods handed over
+(a fetch's), the minutes the scoring said each paid ask added to its way (the world's clock) and what those are meant to
+pay (`AskPace.Rate` of its farthest stop; `farRate` for a market run and a storm, which the crew does in the ship only).
+It only counts. `ThePacingTable` and `ThePaceAgainstTheReference` print it, and under it the kinds over twice or under
+half their rate and those never offered or taken. Read it with care: an ask on the way adds few minutes or none, two
+taken off one board are each measured alone, and an ask given up can still be paid. The test's sea has no island
+unsighted or uncharted, no beast and no wreck, so find, chart, hunt and raise are never offered there.
+
 ## The pace meets the reference (K29)
 
 The owner's ruling (2026-11-25): "Pay on delivery, and more jobs nearby". Each number is a setting (`AskPace`,
