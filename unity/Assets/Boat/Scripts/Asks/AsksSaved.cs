@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Text;
 using UnityEngine;
 
-// Home's asks as saved text (#1554), for the save and for a friend, with a version of its own as the chart's is: the day, home's chest and stock, each purse, the crew's chest and strongbox, the coins lying and where they fell, the stall's sail, the city's yard (when each piece of the ship was paid for, what lies by the slip, the ships launched), the standing kept from asks put away, and each ask of the day's board and the crew's journal with its steps, its pay and who took it. The board is written as it was laid, since what home could pay has moved since. A newer version is refused, a broken text gives a new start and says so, and an empty one (an older save's) is a new start. Version 1 had no chest, strongbox or stall: the two read as empty, the stall with its first sail; version 2 had no yard: its slip reads as empty. A text with the city's yard in it is read only when the same city is handed in.
+// Home's asks as saved text (#1554), for the save and for a friend, with a version of its own as the chart's is: the day, home's chest and stock, each purse, the crew's chest and strongbox, the coins lying and where they fell, the stall's sail, what the raft has from it, the city's yard (when each piece of the ship was paid for, what lies by the slip, the ships launched), the standing kept from asks put away, and each ask of the day's board and the crew's journal with its steps, its pay and who took it. The board is written as it was laid, since what home could pay has moved since. A newer version is refused, a broken text gives a new start and says so, and an empty one (an older save's) is a new start. Version 1 had no chest, strongbox or stall: the two read as empty, the stall with its first sail; version 2 had no yard and nothing for the raft: the slip reads as empty, the raft as bare. A text with the city's yard in it is read only when the same city is handed in.
 public static class AsksSaved
 {
     public const int Version = 3;
@@ -66,6 +66,7 @@ public static class AsksSaved
         Line(sb, "strongbox").And(asks.hoards.strongbox.coins).Append('\n');
         Held(sb, asks.hoards.strongbox);
         Line(sb, "stall").And(asks.stall.sails).Append('\n');
+        foreach (string name in asks.raft.Names) Line(sb, "raft").And(Word(name)).Append('\n');
         if (asks.yard != null)
         {
             Line(sb, "yard").And(asks.yard.city).And(asks.yard.launched).Append('\n');
@@ -133,6 +134,9 @@ public static class AsksSaved
                         break;
                     case "stall":
                         asks.stall.sails = I(w[1]);
+                        break;
+                    case "raft":
+                        asks.raft.Add(RaftThings.Find(Unword(w[1])));
                         break;
                     case "yard":
                         if (asks.yard == null || asks.yard.city != I(w[1])) throw new FormatException(lines[n]);

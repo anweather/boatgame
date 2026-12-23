@@ -160,6 +160,7 @@
     <GameModuleFile Include="$(Game)Goals/MarketRun.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/PlayedCrew.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Provisions.cs"                                 Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/RaftThings.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Settlement.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/ShipPieces.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Shipyard.cs"                                   Module="goals" />

@@ -113,6 +113,10 @@ into a settlement's chest; the goods spent are used up.
   `Saved`, `Total`, `Open`, and `Said()`, the yard's words. Tests: `YardQuoteTests`.
   `Launch(at, now)` at the city once `buildMinutes` (20, one game day) of play have passed; one ship building at a
   time.
+- **What the village sells for the raft** (#1656, `RaftThings`, `RaftFit`): the **cargo rack** (60 bronze; she holds 420 kg, not
+  `CrewPace.raftKg` 150) and the **raft shelter** with its water cask (90 bronze and 6 flax; hops of 14 km, not `AskPace.raftReachKm`
+  8), once each, after `AfterStanding` (2) standing at home. `RaftFit.HoldKg`, `ReachKm`. The boards' own reach and pay stay a bare
+  raft's on purpose: a job past 8 km goes on paying a canoe's rate. `PlayedCrew` buys neither. Tests: `RaftThingsTests`.
 - **The ship in five pieces** (#1655, `ShipPieces.Five`, `ShipPiece`): her keel, ribs, planks, deck and masts, sails and name. A
   piece's coins, goods and minutes are the `ShipPrice`'s shared by weights (`PieceShare`), so the five always sum to her whole
   price; the standing wanted is 1 to 5. `yard.Next`, `Quote(e, at, journal, kit, count)`, `Pay(e, at, journal, payer, kit, now,

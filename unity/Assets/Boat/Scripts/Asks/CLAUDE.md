@@ -24,6 +24,9 @@
   `Take(ask, player, now)`, `GiveUp(ask)`, `Tell(deed)` (how many of the thing it took: the rest just lies there),
   `Collect(ask, player)` (the coins paid, -1 if it pays nothing), `Purse(player)`, `TakerOf`, `Find(id)`, `Tokens(now)`, `Coins`
   (every coin there is, the same at every step). A player is the save's own id for them, a string (`CrewPlace.id`).
+- **What is sold for the raft** (#1656): `ForSale()` lists the cargo rack and the shelter once the crew has done two jobs at home. The
+  shelter's offer has `flax` 6: that many bundles must lie on the mat, and `Buy(offer, player, out used)` names the ones it took. What
+  she has is `CrewAsks.raft` (`RaftFit`), saved.
 - **`ShipCity`** (#1655, the last argument of `CrewAsks` and of `AsksSaved.Parse`): the great city nearest home, its place's number,
   goods, fish and yard's offer, read by the game off the seed's islands. With it the city is in the crew's economy and
   `CrewAsks.yard` builds the ship: `Quote(player, count)`, `PayTheYard(player, now, count)`, and `yard.LayByTheSlip`, `Standing`,
