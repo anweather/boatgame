@@ -86,7 +86,11 @@ public static class GiantRooms
         }
         t.In(V(s.cx + open * 0.72f, 0f, s.z0 + 0.42f), 0f, () => t.Bell(0f, 0f));
         int hung = seed % 7;
-        void Wall(float side, float z) => Side(side, z, 0.45f, () => t.OnTheWall(hung++ * 3 + 1, 0.42f));
+        void Wall(float side, float z)
+        {
+            if (poor && side == leaf && z < 2.4f) return;
+            Side(side, z, 0.45f, () => t.OnTheWall(hung++ * 3 + 1, 0.42f));
+        }
         int seats = poor ? 1 : who.People;
         switch (who.lay)
         {
@@ -223,7 +227,7 @@ public static class GiantRooms
         foreach (float z in new[] { 4f, 11f }) room.windows.Add((V(s.cx, 3.4f, z), 0.6f, CityLooks.Linen));
         for (int k = 0; k < 6; k++)
         {
-            float z = 3.1f + 2f * k;
+            float z = 3.85f + 1.88f * k;
             foreach (float side in new[] { -1f, 1f })
             {
                 float x = side * 2.25f;
@@ -251,7 +255,7 @@ public static class GiantRooms
         foreach (float y in new[] { 0.5f, 0.95f }) t.Cord(V(s.cx - 0.45f, loft + 0.1f + y, from), V(s.cx + 1.8f, loft + 0.1f + y, from), 0.045f, y > 0.6f ? CityLooks.Dulse : CityLooks.GreatRope, 0.06f);
         Ladder(g, V(s.cx - 0.95f, 0f, ladder), V(s.cx - 0.95f, loft + 1.1f, from + 0.1f), 0.3f, 0.28f, loft);
         for (int k = 0; k < 3; k++) t.Lamp(s.cx + (k == 2 ? 0.9f : 0.25f), k == 2 ? 3.4f : 2.3f, new[] { 4f, 7f, 10.6f }[k], 0.17f, k == 0);
-        t.In(V(s.cx + 0.95f, 0f, 1.75f), 0f, () => t.Bell(0f, 0f));
+        t.In(V(s.cx + 1.32f, 0f, 2.9f), 0f, () => t.Bell(0f, 0f));
         Clear(r, s.cx - 0.55f, s.cx + 1.1f, 3.1f, 13.2f);
         r.Room(V(s.cx - 0.42f, loft + 0.16f, from + 0.2f), V(s.cx + 0.42f, loft + 0.16f + 1.95f, 11.9f));
         g.within = false;

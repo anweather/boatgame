@@ -14,7 +14,7 @@ weaver-bed-night | the weed weaver's house | night | 2.4,1.5,5.1 | 2.4,1.0,1.6 |
 family-door-noon | the big family's house | noon | 2.7,1.6,1.75 | 2.7,1.35,4.6 | 84
 family-night | the big family's house | night | 2.7,1.5,4.6 | 2.6,1.1,1.8 | 84
 widow-door-night | the widow's hut | night | 2.2,1.55,1.25 | 2.2,1.0,4 | 82
-picker-door-noon | the cord picker's hut | noon | 2.1,1.55,1.25 | 2.1,1.0,4 | 84
+picker-door-noon | the cord picker's hut | noon | 2.1,1.55,2.0 | 2.1,1.0,4.6 | 84
 ferry-door-low | the ferry boy's hut | low | 2,1.55,1.25 | 2,1.0,4 | 82
 cutter-door-night | the weed cutter's hut | night | 2.2,1.55,1.25 | 2.2,1.0,4 | 82
 hall-in-noon | the brow house | noon | 5.5,1.7,3.6 | 5.3,2.8,14 | 76

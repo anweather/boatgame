@@ -105,11 +105,11 @@ public static class GiantHuts
 
     public static GiantShape HungBasket(KitRecipe r, Grown g, SettlementBuilding h, Func<Vector2, float> ground)
     {
-        float reach = Mathf.Min(h.wide * 0.5f, (h.deep - 0.9f) * 0.5f + 0.25f) + 0.02f, mid = h.deep - reach - 0.02f, front = 1f;
+        float reach = Mathf.Min(h.wide * 0.5f, (h.deep - 0.9f) * 0.5f + 0.25f) + 0.02f, mid = h.deep - reach - 0.02f, front = mid - 0.72f * reach;
         var s = new GiantShape { cx = h.wide * 0.5f, z0 = front, z1 = mid + reach - 0.03f };
         s.half = z => Mathf.Sqrt(Mathf.Max(0.05f, reach * reach - (z - mid) * (z - mid)));
         s.roof = (x, z) => 2.12f + 1.35f * Mathf.Pow(Mathf.Clamp01(1f - new Vector2(x, z - mid).magnitude / (reach + 0.3f)), 0.8f);
-        Vector3 Head(int k, float up, float in_) => V(s.cx + Mathf.Cos(Round * (k + 0.25f) / 3f) * (reach + 0.45f - in_), up, mid + Mathf.Sin(Round * (k + 0.25f) / 3f) * (reach + 0.45f - in_));
+        Vector3 Head(int k, float up, float in_) => V(s.cx + Mathf.Cos(Round * (k + 0.75f) / 3f) * (reach + 0.45f - in_), up, mid + Mathf.Sin(Round * (k + 0.75f) / 3f) * (reach + 0.45f - in_));
         for (int k = 0; k < 3; k++)
         {
             var foot = Head(k, 0f, 0f);
@@ -122,7 +122,7 @@ public static class GiantHuts
         }
         for (int k = 0; k < 9; k++)
         {
-            float a = Round * (k + 0.25f) / 9f;
+            float a = Round * (k + 2.25f) / 9f;
             var rim = V(s.cx + Mathf.Cos(a) * reach, 2.1f, mid + Mathf.Sin(a) * reach);
             CapGrowth.Rope(g, k % 3 == 0 ? Head(k / 3, 3.75f, 0.2f) : Vector3.Lerp(Head(k / 3, 3.75f, 0.2f), Head(k / 3 + 1, 3.75f, 0.2f), k % 3 / 3f), rim + V(Mathf.Cos(a) * 0.05f, 0.1f, Mathf.Sin(a) * 0.05f), 0f, 0.045f, 1, CityLooks.GreatRope);
             if (Mathf.Sin(a) > -0.75f) CapGrowth.Rope(g, rim, V(s.cx + Mathf.Cos(a) * reach * 1.01f, -0.2f, mid + Mathf.Sin(a) * reach * 1.01f), 0f, 0.05f, 1, CityLooks.GreatRope);
@@ -137,8 +137,8 @@ public static class GiantHuts
             }, (i, j) => (i + j) % 2 == 0 ? CityLooks.OldWeed : j % 3 == 0 ? CityLooks.DriedWeed : WornWeed, true, under);
             g.within = false;
         }
-        foreach (float y in new[] { -0.16f, 0.75f, 1.5f }) g.Tube(Enumerable.Range(0, 25).Select(k => Round * k / 24f).Select(a => V(s.cx + Mathf.Cos(a) * reach * 1.035f, y, mid + Mathf.Sin(a) * reach * 1.035f)).Where(p => p.z > front - 0.02f).ToArray(), _ => y < 0f ? 0.07f : 0.035f, 6, (_, _) => y < 0f ? WornThicket : Thicket);
         float corner = Mathf.Asin(Mathf.Clamp((front - mid) / reach, -1f, 1f));
+        foreach (float y in new[] { -0.16f, 0.75f, 1.5f }) g.Tube(Enumerable.Range(0, 25).Select(k => Mathf.PI - corner - k / 24f * (Mathf.PI - 2f * corner)).Select(a => V(s.cx + Mathf.Cos(a) * reach * 1.035f, y, mid + Mathf.Sin(a) * reach * 1.035f)).ToArray(), _ => y < 0f ? 0.07f : 0.035f, 6, (_, _) => y < 0f ? WornThicket : Thicket);
         Walls(g, s, u =>
         {
             float a = Mathf.PI - corner - u * (Mathf.PI - 2f * corner);

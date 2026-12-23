@@ -97,6 +97,37 @@ public class GiantTownTests
     }
 
     [Test]
+    public void EveryDoorwayIsOpenToABodyAndAStepUpFromTheHide()
+    {
+        foreach (var b in plan.buildings.Where(b => b.kit != GiantLandingKit.WellHouse))
+        {
+            var r = Made(b);
+            var door = r.doors.Single();
+            foreach (float x in new[] { -0.28f, 0f, 0.28f })
+                foreach (float y in new[] { 0.3f, 0.75f, 1.2f, 1.5f, 1.85f })
+                {
+                    Vector3 from = new(door.at.x + x, GiantLandingKit.FloorTop + y, door.at.z - 0.7f), way = new(0f, 0f, 1.3f);
+                    foreach (var g in r.grown.Where(g => g.shown != GrownShown.Plain))
+                        for (int i = 0; i < g.triangles.Count; i += 3) Assert.IsFalse(Met(from, way, g.vertices[g.triangles[i]], g.vertices[g.triangles[i + 1]], g.vertices[g.triangles[i + 2]]), $"{b.household.name}: {g.look} across its doorway, {y} m up, near {g.vertices[g.triangles[i]]}, the door at {door.at}, within {g.within}");
+                }
+        }
+        var hall = plan.buildings.Single(b => b.kit == GiantLandingKit.BrowHouse);
+        float lowest = Made(hall).grown.Where(g => g.look.StartsWith(GiantGrowth.Thicket) && !g.within).SelectMany(g => g.vertices).Where(v => v.z < 0.6f && Mathf.Abs(v.x - hall.wide * 0.5f) < 1f && v.y < 0.5f).Min(v => v.y - CottageDress.Below(hall, Ground)(new Vector2(v.x, v.z)));
+        Assert.Less(lowest, 0.25f, "the hall's lowest step is by the hide");
+    }
+
+    static bool Met(Vector3 from, Vector3 way, Vector3 a, Vector3 b, Vector3 c)
+    {
+        Vector3 e = b - a, f = c - a, h = Vector3.Cross(way, f), s = from - a;
+        float d = Vector3.Dot(e, h);
+        if (Mathf.Abs(d) < 1e-9f) return false;
+        float u = Vector3.Dot(s, h) / d;
+        var q = Vector3.Cross(s, e);
+        float v = Vector3.Dot(way, q) / d, t = Vector3.Dot(f, q) / d;
+        return u >= 0f && v >= 0f && u + v <= 1f && t is >= 0f and <= 1f;
+    }
+
+    [Test]
     public void EveryHomeIsFurnishedForWhoLivesThereAndNoTwoAreAlike()
     {
         var seen = new Dictionary<string, string>();

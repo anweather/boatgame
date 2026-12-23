@@ -49,6 +49,13 @@ The guide has one flank hut, a lean-to. **The other three are ours, for the user
 
 No other building has a second floor (the guide's rule).
 
+## Walked
+
+Another session sent a walking body over the town (`../../../WALKED.md`) and found four homes it could not go into. All are mended, and its walk run again: 40 doors, 64 ways and every home
+come to, gone into and walked, and no door leaf that hits anything. The hall's floor had stood 0.6 m over the hide at its door with no step (now log steps); the two hung baskets had a hoop, a
+pole and their window across the doorway; two leaves met a bell and a stack of scales. What it still names is the well-house, which is open and has no floor, and the ribs of the hall's eye.
+`GiantTownTests.EveryDoorwayIsOpenToABodyAndAStepUpFromTheHide` holds it.
+
 ## Light
 
 By day through the door, two pearl panes and a smoke hole in the ridge; the hall by the gaps between its seven bands and by its eye. After dark by

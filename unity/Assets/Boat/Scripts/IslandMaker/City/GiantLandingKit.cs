@@ -229,8 +229,8 @@ public static class GiantLandingKit
         int form = Form(h);
         if (form > 0)
         {
-            Raft(r, g, h, ground, 0.2f, h.wide - 0.2f, 0f, form == 2 ? 1.05f : h.deep - 0.2f);
             var made = form == 1 ? GiantHuts.TurnedScale(r, g, h, ground) : form == 2 ? GiantHuts.HungBasket(r, g, h, ground) : GiantHuts.Shaggy(r, g, h, ground);
+            Raft(r, g, h, ground, 0.2f, h.wide - 0.2f, 0f, form == 2 ? made.z0 + 0.1f : h.deep - 0.2f);
             Hutted(r, g, h, made, ground);
             return;
         }
@@ -296,7 +296,7 @@ public static class GiantLandingKit
         Entered(r, s.cx, s.z0, 0.94f, 1.95f);
         int leaf = -TimberParts.FirstHinge(h.seed);
         var room = GiantRooms.Lit(r, s, 0.94f, 3.4f);
-        float x = -leaf * Mathf.Min(1.15f, s.half(s.z0) - 0.3f);
+        float x = -leaf * Mathf.Min(1.15f, 0.5f * (0.56f + s.half(s.z0)));
         GiantGrowth.Pane(g, new Vector3(s.cx + x, 1.4f, s.z0 - 0.04f), 0.17f, CityLooks.PearlLit);
         GiantGrowth.Turns(g, new Vector3(s.cx + x, 1.4f, s.z0 - 0.03f), Vector3.forward, 0.17f, 1, 0.03f, Thicket);
         room.windows.Add((new Vector3(s.cx + x, 1.4f, s.z0 + 0.4f), 0.2f, CityLooks.PearlLit));
@@ -502,6 +502,9 @@ public static class GiantLandingKit
             return new Vector3(x, FloorTop, z);
         }, (i, j) => U(i, j, 8841) < 0.05f ? CityLooks.HidePale : CityLooks.Hide);
         g.within = false;
+        g.Sheet(8, 1, (i, j) => new Vector3(cx - half + half * i / 4f, j == 0 ? FloorTop : ground(new Vector2(cx - half + half * i / 4f, 1.4f)) - 0.05f, 1.4f), (_, _) => CityLooks.HideDark);
+        for (float y = FloorTop - 0.04f, z = 1.36f; y - ground(new Vector2(cx, z)) > 0.06f && z > -3f; y -= 0.17f, z -= 0.3f)
+            foreach (float o in new[] { -0.08f, 0.07f }) g.Tube(new[] { new Vector3(cx - 1.9f, y - 0.06f, z + o), new Vector3(cx, y - 0.06f, z + o), new Vector3(cx + 1.9f, y - 0.06f, z + o) }, _ => 0.085f, 7, (_, _) => o < 0f ? Thicket : WornThicket);
         Eye(r, g, f, h);
         Entered(r, cx, wall, 2.6f, 2.68f, true);
         var shape = Shape(f, wall, back, 0.55f);
