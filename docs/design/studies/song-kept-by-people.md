@@ -19,3 +19,13 @@ Each kind of city has one person who has a line of the old song. A world has fiv
 | **Suna**, the bone city | a lamp-bearer | a pot with a fire in it | Room, so. For one, and a small fire. | Forty lamps in the hall, counted. This one was always over. | Your fire, so. Mine is the elder. |
 
 Why they come is never the storm: nobody knows of it. Nobody says what the thing will be for.
+
+## Who names what, in world 5
+
+Whoever has sung a line says where the next is, from where they are standing when they say it: on the quay, on the deck, or at home once they have sung at your fire. The bearing is by the sun and
+the days are the ship's own; both are held to the map in twenty worlds. Nothing is written or marked on the chart.
+
+- Maren's shipwright, at Sagorith: *They've a line of that at Kes. I'd not call it singing.* Then: *Kes lies into the sunrise. Eight days by ship, in fair weather.*
+- Liluk, on the quay at Kes: *We sing it here, they sing it in Kar.* Then: *Kar, left of the sunrise. Thirteen days by ship, thirteen days by ship.*
+- Liluk again, at your fire that night, names Topath: from home it is the nearer of the two.
+- With the whole song known nobody names a city.
