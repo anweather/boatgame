@@ -1,6 +1,7 @@
 // The drawing of words in the air (words.js has the sums): each people's own letters (letters-<people>.json, open fonts), a line written word by word into one sheet with its glow, and laid over the finished picture, so that nothing in the world can stand before it. The glow is worked out against what is really behind it: that piece of the picture is copied first, and only as much of its light is taken away as the letters need. Nothing is drawn, copied or asked while nobody speaks to whoever looks.
 import { linked, program, told } from './gl.js';
-import { Contrast, Face, Faces, Row, faceOf, inPicture, lightOf, placed, soft, viewOf } from './words.js';
+import { WordsLaid$ } from './rules.js';
+import { Faces, darkest, faceIn, faceOf, lightOf, placed, soft, viewOf } from './words.js';
 
 const Colours = { cap: '#e4ffe9', bone: '#fbf3df', chalk: '#ffffff', cone: '#ffecd2', fjord: '#ffefdf', giant: '#e6f4ff', home: '#fff6e0', hulks: '#fff0d6', rookery: '#ffffff', salt: '#fff0f2', stilt: '#fff3cf' };
 const Said = 0.955, Pad = 0.85, Fades = 0.45, Comes = 0.16, Larger = 0.09, Far = 8;
@@ -117,8 +118,8 @@ export class Lettering {
     for (const v of [...w.life.all, ...w.together.friends.values()]) {
       const f = v.figure;
       if (v === but || !f.head || f.headless || Math.hypot(f.head[0] - eye[0], f.head[2] - eye[2]) > Faces) continue;
-      const b = view.box(faceOf(f), Face, f.size * 1.12);
-      if (b.ahead > 0.1 && inPicture(b, view.aspect)) out.push({ ...b, f });
+      const b = faceIn(view, f);
+      if (b.ahead > 0.1 && b.In(view.aspect)) out.push(b);
     }
     return out;
   }
@@ -128,8 +129,8 @@ export class Lettering {
     return !(seen(0, 0) || seen(0.16, 0) || seen(-0.16, 0) || seen(0, 0.18) || seen(0, -0.35));
   }
 
-  busy(b, view, eye, head) {
-    const { f, r, u } = this.drawn.basis, s = window.walk.solid, far = Math.max(0.6, head.ahead);
+  busy(b, view, eye) {
+    const { f, r, u } = this.drawn.basis, s = window.walk.solid, far = Math.max(0.6, b.ahead);
     let n = 0;
     for (const [a, c] of [[0, 0], [-0.9, 0], [0.9, 0], [0, 0.9], [0, -0.9]]) {
       const x = (b.x + a * b.w) * 2 * view.tall, y = (b.y + c * b.h) * 2 * view.tall;
@@ -157,7 +158,7 @@ export class Lettering {
       const hidden = l.behind ? 0 : 1;
       l.shows += Math.max(-dt / 0.12, Math.min(dt / 0.12, hidden - l.shows));
       this.facesNow = this.faces(l.v, view, eye);
-      const at = placed(l, { view, figure: l.v.figure, faces: this.facesNow, others, high: this.face.high, step: this.size, busy: (b, head) => this.busy(b, view, eye, head) }, dt);
+      const at = placed(l, { view, figure: l.v.figure, faces: this.facesNow, others, high: this.face.high, step: this.size, busy: (b) => this.busy(b, view, eye) }, dt);
       if (!at) continue;
       others.push(at);
       this.boxes.push({ ...at, l });
@@ -169,16 +170,14 @@ export class Lettering {
   laid(l, at, shows, aspect, width, height) {
     const { gl } = this, c = this.spare, { em } = at, top = at.y + at.h;
     let o = 0;
-    for (const [j, row] of l.o.rows.entries()) {
-      const left = l.side > 0 ? at.x - at.w : l.side < 0 ? at.x + at.w - row.wide * em : at.x - (row.wide * em) / 2, base = top - (j * Row + 0.93) * em;
-      for (const { i, x } of row.words) {
-        const w = l.words[i], came = soft((l.t - w.at) / Comes), next = l.words[i + 1]?.at ?? l.lastSaid ?? w.at + 0.5, now = l.over === null ? came * (1 - soft((l.t - Math.max(next, w.at + 0.22)) / 0.2)) : 0;
-        if (came <= 0 || o + 36 > c.length) continue;
-        const middle = left + (x + w.wide / 2) * em, half = (w.wide / 2 + Pad) * em * (1 + Larger * now), mid = base + 0.33 * em, up = (0.98 + Pad - 0.33) * em * (1 + Larger * now), down = (0.36 + Pad + 0.33) * em * (1 + Larger * now), [u0, v0, u1, v1] = w.uv;
-        for (const [a, b, u, v] of [[-half, up, u0, v0], [half, up, u1, v0], [-half, -down, u0, v1], [-half, -down, u0, v1], [half, up, u1, v0], [half, -down, u1, v1]]) {
-          c.set([middle + a, mid + b, u, v, came * shows, now], o);
-          o += 6;
-        }
+    const { block, side } = l.room, lefts = block.rows.map((wide) => (side > 0 ? at.x - at.w : side < 0 ? at.x + at.w - wide * em : at.x - (wide * em) / 2));
+    for (const [i, { row, from: x }] of block.parts.entries()) {
+      const left = lefts[row], base = top - (row * WordsLaid$.LineHigh + 0.93) * em, w = l.words[i], came = soft((l.t - w.at) / Comes), next = l.words[i + 1]?.at ?? l.lastSaid ?? w.at + 0.5, now = l.over === null ? came * (1 - soft((l.t - Math.max(next, w.at + 0.22)) / 0.2)) : 0;
+      if (came <= 0 || o + 36 > c.length) continue;
+      const middle = left + (x + w.wide / 2) * em, half = (w.wide / 2 + Pad) * em * (1 + Larger * now), mid = base + 0.33 * em, up = (0.98 + Pad - 0.33) * em * (1 + Larger * now), down = (0.36 + Pad + 0.33) * em * (1 + Larger * now), [u0, v0, u1, v1] = w.uv;
+      for (const [a, b, u, v] of [[-half, up, u0, v0], [half, up, u1, v0], [-half, -down, u0, v1], [-half, -down, u0, v1], [half, up, u1, v0], [half, -down, u1, v1]]) {
+        c.set([middle + a, mid + b, u, v, came * shows, now], o);
+        o += 6;
       }
     }
     if (!o) return;
@@ -200,7 +199,7 @@ export class Lettering {
     gl.bindVertexArray(this.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
     gl.bufferData(gl.ARRAY_BUFFER, c.subarray(0, o), gl.DYNAMIC_DRAW);
-    told(gl, this.program, { wide: [aspect / 2, 0.5], letters: l.sheet, behind: this.behind, from: [x0, y0, x1 - x0, y1 - y0], colour: this.colour, most: Math.max(0.004, (this.light + 0.05) / Contrast[this.glow] - 0.05) });
+    told(gl, this.program, { wide: [aspect / 2, 0.5], letters: l.sheet, behind: this.behind, from: [x0, y0, x1 - x0, y1 - y0], colour: this.colour, most: darkest(this.light, this.glow) });
     for (const glows of [1, 0]) {
       told(gl, this.program, { glows });
       gl.drawArrays(gl.TRIANGLES, 0, o / 6);

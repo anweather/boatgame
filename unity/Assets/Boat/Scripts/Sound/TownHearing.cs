@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-// What a town sounds like to whoever stands in it (-town-sound): the town's sounds as plain data (Resources/TownSound/<town>.json: what, where, how high, at which hours, a loop or strokes and how often, how loud and how far), and which of them can be heard from where the ears are at this moment of the clock, how loud, how dull behind a wall, and which stroke of each. Plain sums on the clock and the seed, the same on every machine; the walk page's sound.js is their twin, and TownHearingTests holds the two together.
+// What a town sounds like to whoever stands in it (-town-sound): the town's sounds as plain data (Resources/TownSound/<town>.json: what, where, how high, at which hours, a loop or strokes and how often, how loud and how far), and which of them can be heard from where the ears are at this moment of the clock, how loud, how dull behind a wall, and which stroke of each. Plain sums on the clock and the seed, the same on every machine; the walk page (tools/walk-page) hears by this very file, turned to JavaScript by tools/walk-code.
 public sealed class TownSounds
 {
     public sealed class Clip
@@ -134,7 +134,9 @@ public static class TownHearing
 
     static double Clamp(double v) => Math.Max(0.0, Math.Min(1.0, v));
 
-    public static double Unit(int seed, long a, long b, int salt)
+    public static double Unit(int seed, long a, long b, int salt) => Luck(seed, unchecked((int)a), unchecked((int)b), salt);
+
+    public static double Luck(int seed, int a, int b, int salt)
     {
         unchecked
         {
@@ -246,6 +248,8 @@ public static class TownHearing
         }
         return best;
     }
+
+    public static double OffLine(double[][] line, double[] p) => Far(NearestOn(line, p), p);
 
     public static double WindAt(double clock) => 0.62 + 0.24 * Math.Sin(clock * 0.19 + 1.7 * Math.Sin(clock * 0.037)) + 0.14 * Math.Sin(clock * 0.43 + 2.0);
 

@@ -35,6 +35,7 @@
     <GameModuleFile Include="$(Game)World/FacesNear.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/FireHeat.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/FireSong.cs"                                    Module="world" />
+    <GameModuleFile Include="$(Game)World/FolkManners.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/FrameShare.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/FreakWaves.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/GameDay.cs"                                     Module="world" />
@@ -325,6 +326,7 @@
     <GameModuleFile Include="$(Game)People/PersonWhole.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/TownAlive.cs"                                  Module="people" />
     <GameModuleFile Include="$(Game)People/VillageLife.cs"                                Module="people" />
+    <GameModuleFile Include="$(Game)People/WalkedLine.cs"                                 Module="people" />
     <GameModuleFile Include="$(Game)People/WayBody.cs"                                    Module="people" />
     <GameModuleFile Include="$(Game)People/WayGround.cs"                                  Module="people" />
     <GameModuleFile Include="$(Game)People/WaySigns.cs"                                   Module="people" />

@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A line's words laid out as lettering in the air (D50, #1567), as plain sums in the letters' own size: rows no wider than there is room for, a sentence beginning its own where it can, each word coming with its own beat of the murmur; how large a capital is at a distance, in shares of the picture's height; how long a line stays; and how dark the glow behind the letters must be against what is really there. Where a line stands is WordsRoom's. The font is handed in as how far each letter goes.
+// A line's words laid out as lettering in the air (D50, #1567), as plain sums in the letters' own size: rows no wider than there is room for, a sentence beginning its own where it can, each word coming with its own beat of the murmur; how large a capital is at a distance, in shares of the picture's height; how long a line stays; and how dark the glow behind the letters must be against what is really there. Where a line stands is WordsRoom's. The font is handed in as how far each letter goes, or a line with its words already measured.
 public static class WordsLaid
 {
     public const float CapitalLeast = 0.026f, CapitalMost = 0.05f, Capital = 0.06f, Edge = 0.04f, LineHigh = 1.24f, Space = 1.1f;
-    public const float Fades = 0.35f, Comes = 0.16f, AWord = 1f / 3f, AndASecond = 1f, Larger = 0.09f, Said = 0.955f;
+    public const float Fades = 0.35f, Comes = 0.16f, AWord = 0.33333334f, AndASecond = 1f, Larger = 0.09f, Said = 0.955f;
     public static readonly float[] Sizes = { 1f, 1.2f, 1.45f, 1.75f }, Contrast = { 10.5f, 13f, 17f };
 
     public struct Letter
@@ -31,19 +31,34 @@ public static class WordsLaid
         public float High => lines * LineHigh;
     }
 
+    public sealed class Line
+    {
+        public string[] words;
+        public float[] wide;
+        public float space;
+        public System.Func<char, float> advance;
+
+        public static Line Of(string said, System.Func<char, float> advance)
+        {
+            var l = new Line { words = said.Split(' ', System.StringSplitOptions.RemoveEmptyEntries), space = advance(' ') * Space, advance = advance };
+            l.wide = new float[l.words.Length];
+            for (int i = 0; i < l.words.Length; i++)
+                foreach (char c in l.words[i]) l.wide[i] += advance(c);
+            return l;
+        }
+    }
+
     static bool Ends(string word) => word[^1] is '.' or '?' or '!';
 
-    public static Block Of(string words, float wide, System.Func<char, float> advance)
+    public static Block Of(string words, float wide, System.Func<char, float> advance) => Broken(Line.Of(words, advance), wide);
+
+    public static Block Broken(Line line, float wide)
     {
         var block = new Block();
-        var all = words.Split(' ', System.StringSplitOptions.RemoveEmptyEntries);
-        var longs = new float[all.Length];
-        float space = advance(' ') * Space, left = -space;
-        for (int i = 0; i < all.Length; i++)
-        {
-            foreach (char c in all[i]) longs[i] += advance(c);
-            left += longs[i] + space;
-        }
+        var all = line.words;
+        var longs = line.wide;
+        float space = line.space, left = -space;
+        foreach (float l in longs) left += l + space;
         float x = 0f;
         int row = -1, word = 0, ends = 0, broken = 0, inRow = 0;
         for (int i = 0; i < all.Length; i++)
@@ -61,11 +76,13 @@ public static class WordsLaid
             x += space;
             int spoken = Murmur.Syllables(all[i]) > 0 ? word : Mathf.Max(0, word - 1);
             block.parts.Add(new Part { row = row, word = spoken, from = x, to = x + longs[i] });
-            foreach (char c in all[i])
-            {
-                block.letters.Add(new Letter { c = c, x = x, row = row, word = spoken, part = i });
-                x += advance(c);
-            }
+            if (line.advance == null) x += longs[i];
+            else
+                foreach (char c in all[i])
+                {
+                    block.letters.Add(new Letter { c = c, x = x, row = row, word = spoken, part = i });
+                    x += line.advance(c);
+                }
             block.rows[row] = x;
             left -= longs[i] + space;
             inRow++;
@@ -79,19 +96,16 @@ public static class WordsLaid
 
     static readonly float[] widths = { 5f, 6.5f, 8f, 9.5f, 11f, 13f, 15f, 17.5f, 20f };
 
-    public static List<Block> Several(string words, float most, System.Func<char, float> advance)
+    public static List<Block> Several(string words, float most, System.Func<char, float> advance) => Several(Line.Of(words, advance), most);
+
+    public static List<Block> Several(Line line, float most)
     {
         var all = new List<Block>();
-        float longest = 0f, whole = Of(words, 1e6f, advance).wide;
-        foreach (string w in words.Split(' '))
-        {
-            float l = 0f;
-            foreach (char c in w) l += advance(c);
-            longest = Mathf.Max(longest, l);
-        }
+        float longest = 0f, whole = Broken(line, 1e6f).wide;
+        foreach (float l in line.wide) longest = Mathf.Max(longest, l);
         void Add(float wide)
         {
-            var b = Of(words, wide, advance);
+            var b = Broken(line, wide);
             if (b.wide <= Mathf.Max(most, longest) + 1e-4f && !all.Exists(o => o.lines == b.lines && Mathf.Abs(o.wide - b.wide) < 1e-3f)) all.Add(b);
         }
         foreach (float aim in widths)

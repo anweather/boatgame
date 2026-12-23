@@ -1,11 +1,11 @@
-// The words of many talks, as sums with nothing drawn: in every made town where somebody lives somebody is spoken to from 1 to 5 metres, all round them, standing, sitting and walking, by day and by night, on a wide screen and on a phone's, and the page's own rules (page/words.js) say where each line stands while people move. Told: how much of the letters something stands before, how much of any face within 12 m the words cover, how many letters leave the picture, the least capital, the least light of a letter against what is behind it over every light a picture can have, and how often a line changed its side. `--before` measures the page as it was until 2026-12-23. Usage: node tools/walk-page/talks.mjs [--many 400] [--only key,key] [--before] [--json].
+// The words of many talks, as sums with nothing drawn: in every made town where somebody lives somebody is spoken to from 1 to 5 metres, all round them, standing, sitting and walking, by day and by night, on a wide screen and on a phone's, and the page's own rules (page/words.js) say where each line stands while people move. Told: how much of any face within 12 m the words cover, how many letters leave the picture, the least capital, the least light of a letter against what is behind it over every light a picture can have, and how often a line changed its side. Usage: node tools/walk-page/talks.mjs [--many 400] [--only key,key] [--json].
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { lived, peopled } from './arm.mjs';
 import { beatsOf } from './page/talk.js';
-import { Contrast, Face, Faces, against, faceOf, inPicture, lastsFor, lies, lightOf, needs, placed, rowsOf, soft, viewOf } from './page/words.js';
+import { Faces, against, faceIn, faceOf, lastsFor, lightOf, needs, placed, viewOf } from './page/words.js';
 
 const here = dirname(fileURLToPath(import.meta.url)), rand = (seed) => () => (((seed = Math.imul(seed ^ (seed >>> 15), 2246822519) + 0x9e3779b9) >>> 0) % 1e6) / 1e6;
 const Wide = { i: 0.3, l: 0.3, "'": 0.25, '.': 0.27, ',': 0.27, t: 0.36, f: 0.34, r: 0.4, j: 0.3, m: 0.86, w: 0.78, M: 0.86, W: 0.95, ' ': 0.27 }, wideOf = (s) => [...s].reduce((n, c) => n + (Wide[c] ?? 0.55), 0);
@@ -15,22 +15,8 @@ function basisOf(eye, to) {
   return { eye, f, r, u: u[1] < 0 ? u.map((x) => -x) : u };
 }
 
-function stands(eye, to, people, solid) {
-  if (solid.between(eye, to)) return true;
-  const d = to.map((x, i) => x - eye[i]), long = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
-  const ball = (c, r) => {
-    const u = c.reduce((s, x, i) => s + (x - eye[i]) * d[i], 0) / long;
-    return u > 0 && u < 1 && Math.hypot(...c.map((x, i) => eye[i] + d[i] * u - x)) < r;
-  };
-  return people.some((f) => {
-    if (!f.head || Math.hypot(f.at[0] - eye[0], f.at[2] - eye[2]) > 6) return false;
-    const face = faceOf(f), hips = [f.at[0], f.head[1] - 0.75, f.at[2]];
-    return ball(face, 0.13) || [0.25, 0.45, 0.65].some((k) => ball([0, 1, 2].map((i) => f.head[i] + (hips[i] - f.head[i]) * k), 0.17)) || f.hands.some((h) => ball(h, 0.06));
-  });
-}
-
-export async function talked(key, many, before = false) {
-  const p = await peopled(key), out = { key, talks: 0, frames: 0, letters: 0, hidden: 0, faces: 0, covered: 0, most: 0, left: 0, least: 9, light: 99, lines: 0, sides: 0, slow: 0 };
+export async function talked(key, many) {
+  const p = await peopled(key), out = { key, talks: 0, frames: 0, letters: 0, faces: 0, covered: 0, most: 0, left: 0, least: 9, light: 99, lines: 0, sides: 0, slow: 0 };
   if (!p) return out;
   const { life, town } = p, r = rand(key.length * 77 + key.charCodeAt(2)), data = JSON.parse(readFileSync(join(here, 'page', `talk-${key}.json`), 'utf8')), laid = new Float32Array(400), high = JSON.parse(readFileSync(join(here, 'page', `letters-${data.voice}.json`), 'utf8')).high, solid = p.ground.solid;
   for (let n = 0; n < many; n++) {
@@ -45,7 +31,7 @@ export async function talked(key, many, before = false) {
     }
     if (!at) continue;
     out.talks++;
-    const text = data.lines[Math.floor(r() * data.lines.length)], beats = beatsOf(text, data.murmur, 0, n), words = beats.words.map((w) => ({ ...w, wide: wideOf(w.text) })), aspect = phone ? 390 / 844 : 16 / 9, tall = Math.tan(((phone ? 76 : 64) * Math.PI) / 360), l = { words, space: 0.3 }, eye = [at[0], at[1] + 1.6, at[2]], dt = 0.1, lasts = lastsFor(words, beats.seconds), aside = (r() - 0.5) * (phone ? 0.3 : 0.9);
+    const text = data.lines[Math.floor(r() * data.lines.length)], beats = beatsOf(text, data.murmur, 0, n), words = beats.words.map((w) => ({ ...w, wide: wideOf(w.text) })), aspect = phone ? 390 / 844 : 16 / 9, tall = Math.tan(((phone ? 76 : 64) * Math.PI) / 360), l = { words, space: 0.3 }, eye = [at[0], at[1] + 1.6, at[2]], dt = 0.1, lasts = lastsFor(text, beats.seconds), aside = (r() - 0.5) * (phone ? 0.3 : 0.9);
     let side = null, near;
     for (let t = -0.5; t < Math.min(lasts, 7); t += dt) {
       const people = life.step(dt, clock0 + 8 + t, eye, [{ at, vel: [0, 0, 0], low: 1.6 }], Faces + 2);
@@ -53,46 +39,23 @@ export async function talked(key, many, before = false) {
       const f = v.figure;
       if (t < 0 || !f.head) continue;
       const to = faceOf(f), basis = basisOf(eye, [to[0] + Math.cos(f.yaw) * aside, to[1] - 0.1, to[2] - Math.sin(f.yaw) * aside]), view = viewOf(basis, tall, aspect), open = !solid.between(eye, to);
-      const faces = people.filter((o) => o !== f && Math.hypot(o.head[0] - eye[0], o.head[2] - eye[2]) < Faces).map((o) => ({ ...view.box(faceOf(o), Face, o.size * 1.12), o })).filter((b) => b.ahead > 0.1 && inPicture(b, aspect));
+      const faces = people.filter((o) => o !== f && Math.hypot(o.head[0] - eye[0], o.head[2] - eye[2]) < Faces).map((o) => Object.assign(faceIn(view, o), { o })).filter((b) => b.ahead > 0.1 && b.In(aspect));
       const said = words.filter((w) => w.at <= t);
       out.frames++;
-      let box, hidden = 0, spots = [];
-      if (before) {
-        const own = view.of(f.head), ahead = own.ahead, deep = Math.max(0.5, ahead - 0.28), em = 0.104 * (Math.max(deep, 1) / 2.4) ** 0.58, most = phone ? 12.5 : 16.5, whole = words.reduce((s, w) => s + w.wide + 0.3, -0.3), rows = rowsOf(words, words.map((w) => w.wide), 0.3, Math.min(most, Math.max(...words.map((w) => w.wide), (whole / Math.ceil(whole / most)) * 1.09))), half = (Math.min(most, rows.wide) / 2) * em, tallest = (rows.rows.length * 1.22 + 0.2) * em, on = (a) => f.head.reduce((s, x, i) => s + (x - eye[i]) * a[i], 0), wantX = on(basis.r), wantY = on(basis.u) + 0.15 + 0.05 * soft(t / lasts), mostX = Math.max(0, tall * aspect * deep * 0.95 - half), mostY = tall * deep * 0.9 - tallest, clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x)), x = wantX + clamp(clamp(wantX, -mostX, mostX) - wantX, -0.75, 0.75), y = wantY + clamp(clamp(wantY, -tall * deep * 0.72, mostY) - wantY, -0.62, 0.62), spot = (a, b) => [0, 1, 2].map((k) => eye[k] + basis.f[k] * deep + basis.r[k] * (x + a) + basis.u[k] * (y + b));
-        if (near === undefined) {
-          const ends = [[0, tallest * 0.5], [-half * 0.95, tallest * 0.2], [half * 0.95, tallest * 0.2], [-half * 0.85, tallest * 0.85], [half * 0.85, tallest * 0.85], [0, tallest]].map(([a, b]) => spot(a, b));
-          near = [1, 0.8, 0.62, 0.46, 0.34].find((k) => !ends.some((e) => solid.between(eye, e.map((x, i) => eye[i] + (x - eye[i]) * k)))) ?? 0.34;
-        }
-        rows.rows.forEach((row, j) => row.words.forEach(({ i, x: from }) => {
-          if (words[i].at > t) return;
-          [...words[i].text].forEach((_, k) => spots.push([(-row.wide / 2 + from + ((k + 0.5) * words[i].wide) / words[i].text.length) * em, (rows.rows.length - 1 - j) * 1.22 * em + 0.3 * em]));
-        }));
-        const k = 1 / (2 * tall * deep);
-        box = { x: x * k, y: (y + tallest / 2) * k, w: half * k, h: (tallest / 2) * k };
-        for (const [a, b] of spots) {
-          const s = spot(a, b).map((q, i) => eye[i] + (q - eye[i]) * near);
-          if (stands(eye, s, people, solid)) hidden++;
-          if (Math.abs((x + a) * k) > aspect / 2 || Math.abs((y + b) * k) > 0.5) out.left++;
-        }
-        out.letters += spots.length;
-        out.least = Math.min(out.least, em * 0.69 * k);
-      } else {
-        if (!open) continue;
-        box = placed(l, { view, figure: f, faces, others: [], high, step: 0 }, dt);
-        const many = said.reduce((s, w) => s + w.text.length, 0);
-        out.letters += many;
-        if (Math.abs(box.x) + box.w > aspect / 2 - 0.0399 || Math.abs(box.y) + box.h > 0.4601) out.left += many;
-        out.least = Math.min(out.least, box.em * high);
-        const now = Math.sign(l.keeps.x.s) * 2 + l.keeps.y.s;
-        if (side !== null && now !== side) out.sides++;
-        side = now;
-      }
-      out.hidden += hidden;
+      if (!open) continue;
+      const box = placed(l, { view, figure: f, faces, others: [], high, step: 0 }, dt);
+      const many = said.reduce((s, w) => s + w.text.length, 0);
+      out.letters += many;
+      if (Math.abs(box.x) + box.w > aspect / 2 - 0.0399 || Math.abs(box.y) + box.h > 0.4601) out.left += many;
+      out.least = Math.min(out.least, box.em * high);
+      const now = l.room.Sides;
+      if (side !== null && now !== side) out.sides++;
+      side = now;
       const shown = said.length / words.length;
       if (!shown) continue;
-      for (const b of [...faces, { ...view.box(to, Face, f.size), o: f }]) {
-        if (!inPicture(b, aspect) || solid.between(eye, faceOf(b.o))) continue;
-        const exact = { x: b.x, y: b.y, w: b.w / (b.o === f ? 1 : 1.12), h: b.h / (b.o === f ? 1 : 1.12) }, part = lies(box, exact) / (4 * exact.w * exact.h);
+      for (const b of [...faces, Object.assign(faceIn(view, f, 1), { o: f })]) {
+        if (!b.In(aspect) || solid.between(eye, faceOf(b.o))) continue;
+        const exact = { x: b.x, y: b.y, w: b.w / (b.o === f ? 1 : 1.12), h: b.h / (b.o === f ? 1 : 1.12) }, part = box.Over(exact) / (4 * exact.w * exact.h);
         out.faces++;
         out.covered += part;
         out.most = Math.max(out.most, part);
@@ -106,7 +69,7 @@ export async function talked(key, many, before = false) {
 export function lights(letter = lightOf(0.955, 0.925 * 0.955, 0.812 * 0.955), step = 0) {
   let least = 99;
   for (let b = 0; b <= 1.0001; b += 0.01) {
-    const much = Math.max(needs(b, letter, Contrast[step]), 0.12), after = (b ** (1 / 2.2) * (1 - much) + 0.03 * 0.6 * much) ** 2.2;
+    const much = Math.max(needs(b, letter, step), 0.12), after = (b ** (1 / 2.2) * (1 - much) + 0.03 * 0.6 * much) ** 2.2;
     least = Math.min(least, against(letter, after));
   }
   return least;
@@ -114,18 +77,18 @@ export function lights(letter = lightOf(0.955, 0.925 * 0.955, 0.812 * 0.955), st
 
 export function summed(all) {
   const s = (k) => all.reduce((n, o) => n + o[k], 0);
-  return { talks: s('talks'), moments: s('frames'), hidden: s('hidden') / s('letters'), 'faces covered': s('covered') / s('faces'), 'the most of one face': Math.max(...all.map((o) => o.most)), 'letters out of the picture': s('left') / s('letters'), 'least capital': Math.min(...all.map((o) => o.least)), 'changes of side': s('sides') };
+  return { talks: s('talks'), moments: s('frames'), 'faces covered': s('covered') / s('faces'), 'the most of one face': Math.max(...all.map((o) => o.most)), 'letters out of the picture': s('left') / s('letters'), 'least capital': Math.min(...all.map((o) => o.least)), 'changes of side': s('sides') };
 }
 
 async function main() {
-  const args = process.argv.slice(2), taken = (n) => (args.includes(`--${n}`) ? args[args.indexOf(`--${n}`) + 1] : undefined), many = Number(taken('many') ?? 400), only = taken('only')?.split(',') ?? lived, before = args.includes('--before');
-  if (args.includes('--one')) return void console.log(JSON.stringify(await talked(only[0], many, before)));
+  const args = process.argv.slice(2), taken = (n) => (args.includes(`--${n}`) ? args[args.indexOf(`--${n}`) + 1] : undefined), many = Number(taken('many') ?? 400), only = taken('only')?.split(',') ?? lived;
+  if (args.includes('--one')) return void console.log(JSON.stringify(await talked(only[0], many)));
   const left = [...only], all = [];
   await Promise.all([0, 1, 2, 3].map(async () => {
     while (left.length) {
       const key = left.shift();
       const said = await new Promise((done) => {
-        const c = spawn(process.execPath, [fileURLToPath(import.meta.url), '--one', '--only', key, '--many', String(Math.ceil(many / only.length)), ...(before ? ['--before'] : [])], { stdio: ['ignore', 'pipe', 'inherit'] });
+        const c = spawn(process.execPath, [fileURLToPath(import.meta.url), '--one', '--only', key, '--many', String(Math.ceil(many / only.length))], { stdio: ['ignore', 'pipe', 'inherit'] });
         let text = '';
         c.stdout.on('data', (d) => (text += d));
         c.on('close', () => done(text));
@@ -134,8 +97,8 @@ async function main() {
     }
   }));
   if (args.includes('--json')) return void console.log(JSON.stringify({ ...summed(all), light: lights() }));
-  for (const o of all) console.log(`talks: ${o.key}: ${o.talks} talks, hidden ${((100 * o.hidden) / o.letters).toFixed(1)}, faces ${((100 * o.covered) / o.faces).toFixed(2)}, most ${(100 * o.most).toFixed(0)}, out ${((100 * o.left) / o.letters).toFixed(1)}, sides ${o.sides}`);
-  console.log('talks: all:', JSON.stringify(summed(all)), before ? '' : `the least light ${lights().toFixed(1)} to 1`);
+  for (const o of all) console.log(`talks: ${o.key}: ${o.talks} talks, faces ${((100 * o.covered) / o.faces).toFixed(2)}, most ${(100 * o.most).toFixed(0)}, out ${((100 * o.left) / o.letters).toFixed(1)}, sides ${o.sides}`);
+  console.log('talks: all:', JSON.stringify(summed(all)), `the least light ${lights().toFixed(1)} to 1`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

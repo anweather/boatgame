@@ -6,6 +6,7 @@
     <AssemblyName>same</AssemblyName>
     <RootNamespace></RootNamespace>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <RollForward>Major</RollForward>
     <Optimize>true</Optimize>
     <NoWarn>$(NoWarn);CS1591;CS0649;CS0414;CS0436</NoWarn>
     <Tree Condition="'$(Tree)' == ''">../../../</Tree>

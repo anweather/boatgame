@@ -69,9 +69,10 @@ async function told(mine) {
       const k = (Math.max(0, Math.min(seen.H - 1, Math.floor(y))) * seen.W + Math.max(0, Math.min(seen.W - 1, Math.floor(x)))) * 4;
       return lightOf(from[k] / 255, from[k + 1] / 255, from[k + 2] / 255);
     }, pairs = [], were = [];
-    if (seen.at && !l.behind) for (const [j, row] of l.o.rows.entries()) {
-      const { em } = seen.at, asp = seen.W / seen.H, left = l.side > 0 ? seen.at.x - seen.at.w : l.side < 0 ? seen.at.x + seen.at.w - row.wide * em : seen.at.x - (row.wide * em) / 2, base = seen.at.y + seen.at.h - (j * 1.24 + 0.93) * em;
-      for (const { i, x } of row.words) {
+    if (seen.at && !l.behind) {
+      const { em } = seen.at, { block, side } = l.room, asp = seen.W / seen.H;
+      for (const [i, { row, from: x }] of block.parts.entries()) {
+        const wide = block.rows[row] * em, left = side > 0 ? seen.at.x - seen.at.w : side < 0 ? seen.at.x + seen.at.w - wide : seen.at.x - wide / 2, base = seen.at.y + seen.at.h - (row * 1.24 + 0.93) * em;
         const q = l.words[i], E = t.words.em, x0 = q.uv[0] * t.words.wide, y0 = q.uv[1] * t.words.deep, x1 = q.uv[2] * t.words.wide, y1 = q.uv[3] * t.words.deep, X = (px) => (0.5 + (left + (x - 0.85) * em + ((px - x0) / E) * em) / asp) * seen.W, Y = (py) => (0.5 + base + (0.98 + 0.85) * em - ((py - y0) / E) * em) * seen.H, edge = Math.ceil((E / (em * seen.H)) * 1.1), ink = (px, py) => pen.data[(Math.round(py) * t.words.wide + Math.round(px)) * 4];
         for (let py = y0; py < y1; py += E / 24) for (let px = x0; px < x1; px += E / 24) {
           if (ink(px, py) < 250 || [[edge, 0], [-edge, 0], [0, edge], [0, -edge]].some(([a, b]) => ink(px + a, py + b) < 250)) continue;

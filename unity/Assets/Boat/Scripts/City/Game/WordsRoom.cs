@@ -30,6 +30,8 @@ public readonly struct WordsView
         this.aspect = aspect;
     }
 
+    public WordsView(Vector3 eye, Vector3 ahead, Vector3 right, Vector3 up, float tall, float aspect) => (this.eye, this.ahead, this.right, this.up, this.tall, this.aspect) = (eye, ahead, right, up, tall, aspect);
+
     public WordsBox Box(Vector3 at, Vector2 half, float size)
     {
         var d = at - eye;
@@ -43,7 +45,7 @@ public readonly struct WordsView
 
 public sealed class WordsRoom
 {
-    public const float NearTo = 1.7f, Gap = 0.012f, FaceMore = 1.12f;
+    public const float NearTo = 1.7f, Gap = 0.012f, FaceMore = 1.12f, ClothEases = 5f;
     public static readonly Vector2 Face = new(0.1f, 0.13f), Skull = new(0.13f, 0.17f);
 
     struct Kept
@@ -65,6 +67,8 @@ public sealed class WordsRoom
     float share, aspect;
     int size = -1;
     bool placed;
+    WordsLaid.Line line;
+    string lineOf;
 
     public int Sides => x.s * 3 + y.s;
 
@@ -122,6 +126,12 @@ public sealed class WordsRoom
 
     public WordsBox? Place(string words, System.Func<char, float> advance, float high, in WordsView view, in FaceNear speaker, List<WordsBox> faces, int size, float dt, System.Func<WordsBox, float> busy = null)
     {
+        if (lineOf != words) (line, lineOf) = (WordsLaid.Line.Of(words, advance), words);
+        return PlaceLine(line, high, view, speaker, faces, size, dt, busy);
+    }
+
+    public WordsBox? PlaceLine(WordsLaid.Line line, float high, in WordsView view, in FaceNear speaker, List<WordsBox> faces, int size, float dt, System.Func<WordsBox, float> busy)
+    {
         head = placed && (speaker.at - head).magnitude < 1f ? Vector3.Lerp(head, speaker.at, 1f - Mathf.Exp(-9f * dt)) : speaker.at;
         var by = view.Box(head, Skull, speaker.size);
         var taken = faces;
@@ -129,7 +139,7 @@ public sealed class WordsRoom
         own.much = 3f;
         if (own.In(view.aspect)) taken.Add(own);
         float capital = WordsLaid.CapitalAt(by.far, view.tall, size);
-        if (block == null || aspect != view.aspect || this.size != size) Choose(words, advance, high, view, by, taken, capital, busy);
+        if (block == null || aspect != view.aspect || this.size != size) Choose(line, high, view, by, taken, capital, busy);
         (this.size, aspect) = (size, view.aspect);
         if (block == null) return null;
         var (w, h, e) = Sized(block, capital, share, high, view.aspect);
@@ -142,27 +152,55 @@ public sealed class WordsRoom
         return new WordsBox { x = pos.x, y = pos.y, w = w, h = h, ahead = by.ahead, far = by.far, much = 1f };
     }
 
-    void Choose(string words, System.Func<char, float> advance, float high, in WordsView view, in WordsBox by, List<WordsBox> taken, float capital, System.Func<WordsBox, float> busy)
+    public WordsBox? Hang(float w, float h, in WordsView view, in FaceNear speaker, List<WordsBox> faces, float dt)
+    {
+        var by = view.Box(speaker.at, Skull, speaker.size);
+        if (!placed || aspect != view.aspect)
+        {
+            var all = new List<(float cost, WordsBox at, WordsLaid.Block block, float share, int side)>();
+            Weigh(all, null, w, h, 1f, by, faces, view.aspect);
+            if (all.Count == 0) return null;
+            Best(all, by, null);
+            aspect = view.aspect;
+        }
+        var want = Keep(new Vector2(x.At(w, by.x, by.w), y.At(h, by.y, by.h)), w, h, by, faces, view.aspect);
+        pos = placed ? Vector2.Lerp(pos, want, 1f - Mathf.Exp(-ClothEases * dt)) : want;
+        placed = true;
+        var at = Keep(pos, w, h, by, faces, view.aspect);
+        return new WordsBox { x = at.x, y = at.y, w = w, h = h, ahead = by.ahead, far = by.far, much = 1f };
+    }
+
+    void Choose(WordsLaid.Line line, float high, in WordsView view, in WordsBox by, List<WordsBox> taken, float capital, System.Func<WordsBox, float> busy)
     {
         var all = new List<(float cost, WordsBox at, WordsLaid.Block block, float share, int side)>();
-        foreach (var b in WordsLaid.Several(words, (view.aspect - 2f * WordsLaid.Edge) * high / WordsLaid.CapitalLeast - 2f * hem, advance))
+        foreach (var b in WordsLaid.Several(line, (view.aspect - 2f * WordsLaid.Edge) * high / WordsLaid.CapitalLeast - 2f * hem))
             foreach (float k in smaller)
             {
                 if (k < 1f && capital * k < WordsLaid.CapitalLeast * 0.999f) continue;
                 var (w, h, _) = Sized(b, capital, k, high, view.aspect);
-                Rooms(w, h, by, taken, view.aspect, null);
-                foreach (float px in xs)
-                    foreach (float py in ys)
-                    {
-                        var at = new WordsBox { x = px, y = py, w = w, h = h };
-                        float hides = Hides(at, taken);
-                        int s = px - w >= by.x + by.w ? 1 : px + w <= by.x - by.w ? -1 : 0;
-                        bool below = py + h <= by.y - by.h * 0.5f, near = by.far < NearTo;
-                        float cost = hides * 4000f + (hides > 0f ? 60f : 0f) + at.Apart(by) * 7f + Mathf.Max(0f, 2f * w - view.aspect * 0.62f) * 1.5f + Mathf.Max(0, b.lines - 3) * 0.12f + (1f - k) * 3f + b.uneven * 0.3f
-                            + (s != 0 ? Mathf.Abs(py - by.y) * 0.8f : below ? 0.16f : 0.1f) + (near && s == 0 && !below ? 6f : 0f) + (near && s != 0 && py - h > by.y ? 2f : 0f) - (s != 0 && (by.x > 0f ? -1 : 1) == s ? 0.05f : 0f) + Mathf.Abs(px) * 0.05f;
-                        all.Add((cost, at, b, k, s));
-                    }
+                Weigh(all, b, w, h, k, by, taken, view.aspect);
             }
+        Best(all, by, busy);
+    }
+
+    void Weigh(List<(float cost, WordsBox at, WordsLaid.Block block, float share, int side)> all, WordsLaid.Block b, float w, float h, float k, in WordsBox by, List<WordsBox> taken, float aspect)
+    {
+        Rooms(w, h, by, taken, aspect, null);
+        foreach (float px in xs)
+            foreach (float py in ys)
+            {
+                var at = new WordsBox { x = px, y = py, w = w, h = h, ahead = by.ahead, far = by.far };
+                float hides = Hides(at, taken);
+                int s = px - w >= by.x + by.w ? 1 : px + w <= by.x - by.w ? -1 : 0;
+                bool below = py + h <= by.y - by.h * 0.5f, near = by.far < NearTo;
+                float cost = hides * 4000f + (hides > 0f ? 60f : 0f) + at.Apart(by) * 7f + Mathf.Max(0f, 2f * w - aspect * 0.62f) * 1.5f + (b == null ? 0f : Mathf.Max(0, b.lines - 3) * 0.12f + b.uneven * 0.3f) + (1f - k) * 3f
+                    + (s != 0 ? Mathf.Abs(py - by.y) * 0.8f : below ? 0.16f : 0.1f) + (near && s == 0 && !below ? 6f : 0f) + (near && s != 0 && py - h > by.y ? 2f : 0f) - (s != 0 && (by.x > 0f ? -1 : 1) == s ? 0.05f : 0f) + Mathf.Abs(px) * 0.05f;
+                all.Add((cost, at, b, k, s));
+            }
+    }
+
+    void Best(List<(float cost, WordsBox at, WordsLaid.Block block, float share, int side)> all, in WordsBox by, System.Func<WordsBox, float> busy)
+    {
         all.Sort((a, b) => a.cost.CompareTo(b.cost));
         float least = float.PositiveInfinity;
         for (int i = 0; i < all.Count && i < 10; i++)
