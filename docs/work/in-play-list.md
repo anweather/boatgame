@@ -23,7 +23,7 @@ Boat.exe -all-new -aboard -start-hour 9
 
 Nobody has seen these in Unity; the rest of the round comes after them.
 
-1. A player's build, not the Editor: the console's line `looks: none, all or mixed`, how long the sky's shaders took, then the game's log with no switch, with `-all-new`, with `-all-new -not cloud-fluff` and with `-slow-sun` alone. No pink, no missing sky.
+1. A player's build, not the Editor: the console's line `looks: none, all or mixed`, how long the sky's shaders took (the slowest one should be about a minute, not twelve), then the game's log with no switch, with `-all-new`, with `-all-new -not cloud-fluff` and with `-slow-sun` alone. No pink, no missing sky.
 2. With no switch: the frame's time at noon and at sunset beside develop's. It should be no dearer.
 3. A low sun, `-all-looks`: the rays between the clouds, as the sun goes down through 20 to 6 degrees and as one turns. They are a pass of their own now.
 4. The lee behind home's hill, then a squall and the great storm in it (`-wind-shadow`).
