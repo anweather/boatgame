@@ -591,6 +591,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         landRaised = EveningLight.Sun(sunUp);
         float shadeRaised = EveningLight.Shade(shadeLost, sunUp);
         LowSunLight.Set(landRaised, EveningLight.SunThrough(sunUp), EveningLight.ThroughFrom, EveningLight.ThroughWhole, EveningLight.BladesCatch(sunUp));
+        LeafLightShown.Set(sunUp);
         ambient?.Dimmed(FireDim * shadeRaised, EveningLight.ShadeTint(sunUp));
         IndoorLight.Lifted(shadeLost / shadeRaised);
         var sunLight = lightNow * (adapt * FireDim);

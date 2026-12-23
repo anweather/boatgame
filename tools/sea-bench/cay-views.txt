@@ -1,0 +1,13 @@
+# The starting cay's storyboard (tools/sea-bench/cay-views.mjs): what a crew sees minute by minute, a day being twenty minutes and beginning at 7.
+# name side ahead up face pitch fov hour stage: side and ahead in the cay's own metres (ahead toward the smoke), up over the ground or the sea, face from ahead to the right.
+1-eyes-open 0 21.64 0.4 10 30 76 7.0 woken
+2-sitting-up 0 22 0.78 70 3 64 7.3 woken
+3-the-wreck 31 15 1.62 104 9 66 7.8 woken
+4-first-thing 6.2 23.8 1.62 58 -24 62 8.2 woken
+5-the-frame -1.4 27.2 1.62 11 -9 66 9.0 building
+6-the-smoke 5 -13.4 1.62 -4 -2 62 9.6 building
+7-who-was-here -13 0.3 1.5 200 -17 64 10.2 building
+7b-the-knot -13.6 -5.6 1.45 158 -4 40 10.2 building
+8-afloat 3.4 30.4 1.62 -14 -4 64 11.0 afloat
+9-half-way 4.2 328.9 1.62 180 1 22 14.4 gone
+9b-terns -27 12 1.3 262 -6 52 10.0 building

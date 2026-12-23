@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // The colours of what grows, lies and stands on the ordinary islands (#202), a swatch each as it is seen in fair light, by the kind of island it is on; read in linear light by the shapes (IslandPlantShapes); and the ground's own patches, last, as an inspector shows them (IslandGroundCovers).
-public static class IslandPlantPalette
+public static partial class IslandPlantPalette
 {
     static Color C(int rgb)
     {

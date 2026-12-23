@@ -62,6 +62,12 @@ public static class HomeParts
         }, (_, _) => look, true);
     }
 
+    public static void Ball(KitRecipe r, string look, Vector3 at, Vector3 size)
+    {
+        r.Add(SolidShape.Dome, look, at + Vector3.up * (size.y * 0.25f), new Vector3(size.x, size.y * 0.5f, size.z), Quaternion.identity);
+        r.Add(SolidShape.Dome, look, at + Vector3.down * (size.y * 0.25f), new Vector3(size.x, size.y * 0.5f, size.z), Quaternion.Euler(180f, 0f, 0f));
+    }
+
     static void Boulder(KitRecipe r, Vector3 at, Vector3 size, float turn, int number, string look)
     {
         CapGrowth.Boulder(new Grown(r) { shown = GrownShown.Whole }, at, size, turn, number, look);

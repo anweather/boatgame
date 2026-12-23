@@ -30,7 +30,7 @@ public class SameWorldTests
     [Test]
     public void EveryNewPartButALookOrTheHostsMustBeTheSame()
     {
-        var free = new[] { "-all-looks", "-slow-sun", "-beach", "-made-islands" };
+        var free = new[] { "-all-looks", "-slow-sun", "-beach", "-trodden-ground", "-made-islands", "-town-nights" };
         CollectionAssert.AreEquivalent(free, AllNew.Parts.Select(p => p.flag).Where(f => SameWorld.Same.All(s => s.flag != f)));
     }
 
@@ -47,9 +47,9 @@ public class SameWorldTests
     }
 
     [TestCase(new[] { "-all-new" }, "-all-new")]
-    [TestCase(new[] { "-all-new", "-not", "talk", "town-hands" }, "-all-new -not talk town-hands")]
+    [TestCase(new[] { "-all-new", "-not", "talk", "animals-ashore" }, "-all-new -not talk animals-ashore")]
     [TestCase(new[] { "-all-new", "-town", "bone" }, "-all-new -town bone")]
-    [TestCase(new[] { "-broken-cliffs" }, "-broken-cliffs")]
+    [TestCase(new[] { "-cay-made" }, "-cay-made")]
     [TestCase(new[] { "-made-islands", "-island-homes" }, "-island-homes -made-islands")]
     [TestCase(new string[0], "")]
     public void HowToStartTheSameIsSaidTheShortWay(string[] hosts, string how) => Assert.AreEqual(how, SameWorld.HowToStart(Started(hosts)));
@@ -60,9 +60,9 @@ public class SameWorldTests
         Assert.IsNull(SameWorld.Refusal(Started("-all-new"), World("-all-new")));
         Assert.IsNull(SameWorld.Refusal(Started("-made-islands"), World()), "the host's made islands are followed");
         Assert.AreEqual("You would not see the same world: your friend's game has the people and the people's talk, and yours has not.", SameWorld.Differs("-people -talk", ""));
-        Assert.AreEqual("You would not see the same world: your game has the other islands' own woods, and your friend's has not.", SameWorld.Differs("", "-island-plants"));
+        Assert.AreEqual("You would not see the same world: your game has the animals, and your friend's has not.", SameWorld.Differs("", "-animals-ashore"));
         Assert.AreEqual("You would not see the same world: your friend's game has a town in the sea (bone), and yours has a town in the sea (salt).", SameWorld.Differs("-town bone", "-town salt"));
-        StringAssert.IsMatch(@"has the people, the people's talk and \d+ other things, and yours has not\.$", SameWorld.Differs(World("-all-new"), ""));
+        StringAssert.IsMatch(@"has the new island to wake on, the people and \d+ other things, and yours has not\.$", SameWorld.Differs(World("-all-new"), ""));
         var (said, hosts) = SameWorld.Told(SameWorld.Refusal(Started("-all-new"), World()));
         StringAssert.EndsWith($"To join, choose \"{SameWorld.StartAgain}\" below, or start Boat yourself with -all-new.", said);
         StringAssert.DoesNotContain("#", said);
@@ -84,7 +84,7 @@ public class SameWorldTests
     public void AGameStartedAgainHasTheHostsWorldAndItsOwnPictureAndJoins()
     {
         string hosts = Started("-all-new", "-town", "bone");
-        foreach (var mine in new[] { Game("-broken-cliffs", "-town", "salt", "-detail", "0", "-new-game", "-host-online"), Game("-all-new", "-not", "beach", "-detail", "0"), Game("-made-islands", "-detail", "0", "-join-code", "XXXXXX", "-started-new") })
+        foreach (var mine in new[] { Game("-cay-made", "-town", "salt", "-detail", "0", "-new-game", "-host-online"), Game("-all-new", "-not", "beach", "-detail", "0"), Game("-made-islands", "-detail", "0", "-join-code", "XXXXXX", "-started-new") })
         {
             var again = new[] { "Boat.exe" }.Concat(SameWorld.StartedLike(mine, hosts, "BCD678", false)).ToArray();
             Assert.AreEqual(World("-all-new", "-town", "bone"), SameWorld.Of(AllNew.Given(again)));

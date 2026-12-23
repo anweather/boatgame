@@ -55,7 +55,7 @@ public static class SaltQuarterKit
 
     static SaltWalling Form(int seed, float thick, string inside = Block) => new() { seed = seed, thick = thick, inside = inside };
 
-    static void Leaf(KitRecipe r, float mid, float wide, float high, float wall, bool pair = false) => TimberParts.Hang(r, U(r.seed, 9, 8201) < 0.5f ? Grey : CityLooks.WornPlank, mid, wall + 0.01f + TimberParts.LeafThick, wide, high, 0f, 0f, 1, pair);
+    public static void Leaf(KitRecipe r, float mid, float wide, float high, float wall, bool pair = false) => TimberParts.Hang(r, U(r.seed, 9, 8201) < 0.5f ? Grey : CityLooks.WornPlank, mid, wall + 0.01f + TimberParts.LeafThick, wide, high, 0f, 0f, 1, pair);
 
     static Action<KitRecipe> NicheGoods(int seed) => k =>
     {
@@ -70,7 +70,7 @@ public static class SaltQuarterKit
         }
     };
 
-    static void Slab(KitRecipe r, float x0, float z0, float x1, float z1, float y0, float y1, string look, params (float x0, float z0, float x1, float z1)[] gaps)
+    public static void Slab(KitRecipe r, float x0, float z0, float x1, float z1, float y0, float y1, string look, params (float x0, float z0, float x1, float z1)[] gaps)
     {
         r.Begin(KitPart.FlatRoof, look);
         var xs = new SortedSet<float> { x0, x1 };
@@ -93,7 +93,7 @@ public static class SaltQuarterKit
             }
     }
 
-    static void Joists(KitRecipe r, float x0, float x1, float z0, float z1, float y, bool acrossX, int seed)
+    public static void Joists(KitRecipe r, float x0, float x1, float z0, float z1, float y, bool acrossX, int seed)
     {
         r.Within = true;
         r.Begin(KitPart.Beam, Palm);
@@ -380,6 +380,8 @@ public static class SaltQuarterKit
         SaltParts.Lantern(r, V(0.32f, 2.35f, -0.32f), 0.34f, true);
     }
 
+    public static float VaultDoor(int seed, float wide) => wide * 0.5f + (U(seed, 2, 8233) < 0.5f ? -0.62f : 0.62f);
+
     static void RakersVault(KitRecipe r, SettlementBuilding h)
     {
         int seed = h.seed;
@@ -394,7 +396,7 @@ public static class SaltQuarterKit
             SaltParts.Wall(r, V(side == 0 ? 0.02f : w - 0.02f, 0f, z0), V(side == 0 ? 0.02f : w - 0.02f, 0f, z1), low, spring + 0.04f, side == 0 ? Vector3.left : Vector3.right, f);
         }
         SaltParts.Vault(r, x0, x1, z0 + 0.02f, z1 - 0.02f, spring, crown, t, Block, Block, seed);
-        float door = mid + (U(seed, 2, 8233) < 0.5f ? -0.62f : 0.62f), other = 2f * mid - door;
+        float door = VaultDoor(seed, w), other = 2f * mid - door;
         SaltParts.EndWall(r, x0 - 0.01f, x1 + 0.01f, z0 + 0.12f, 0.3f, spring, crown, true, Block, Block, low, new Hole(door, 0f, 0.96f, 2.2f, 1.75f), new Hole(other, 1.0f, 0.62f, 0.9f, 0.5f, HoleKind.Pane), new Hole(mid, 2.9f, 0.5f, 0.75f, 0.35f, HoleKind.Pane));
         SaltParts.EndWall(r, x0 - 0.01f, x1 + 0.01f, z1 - 0.42f, 0.3f, spring, crown, false, Rose, Block, low, new Hole(mid, 2.55f, 0.66f, 0.95f, 0.5f, HoleKind.Pane));
         Slab(r, 0.05f, 0f, w - 0.05f, d - 0.05f, low, 0f, Sand);

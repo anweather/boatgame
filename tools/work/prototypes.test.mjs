@@ -18,6 +18,6 @@ test("the daily line counts the merge's checks by whether they need the engine",
 
 test("the game's owed file holds the sky's and the sea's looks with their tidy-up #1541, and every line names its experiment and its tidy-up", () => {
   const rows = readRows();
-  assert.deepEqual(rows.filter((r) => r.tidy === '#1541').map((r) => r.experiment).sort(), ['#1490', '#1491', '#1492', '#1493', '#1518', '#1518', '#1518', '#1518', '#1518', '#1518', '#1526', '#1549', '#1644', '#1644', '#1647', '#1651']);
+  assert.deepEqual(rows.filter((r) => r.tidy === '#1541').map((r) => r.experiment).sort(), ['#1122', '#1490', '#1491', '#1492', '#1493', '#1518', '#1518', '#1518', '#1518', '#1518', '#1518', '#1526', '#1549', '#1644', '#1644', '#1647', '#1651']);
   assert.ok(rows.every((r) => /^#\d+$/.test(r.experiment) && /^#\d+$/.test(r.tidy)));
 });

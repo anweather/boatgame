@@ -45,6 +45,7 @@ public sealed class HomesLaying
         var r = laid.hand.Piece(type, ++count);
         r.nearOnly = near;
         make(r, count * 131 + 7);
+        if (type != HomesHand.SeaLamp) HomesHand.Dark(r);
         pieces.Add((r, new Vector3(at.x, (float.IsNaN(level) ? High(at) : level) + up, at.y), turn));
         return r;
     }

@@ -98,12 +98,12 @@ public class SeaSound : MonoBehaviour
             float rush = Flight.Wind(me.FlightSpeed);
             Set(wind, (FlyingFloor + rush * FlyingTop) * shelter, 0.55f + 0.5f * rush, dt);
         }
-        else Set(wind, SeaRecipes.WindLoud(air) * shelter, RecordedParts.Pitch(SeaRecipes.WindPitch(air)), dt);
+        else Set(wind, SeaRecipes.WindLoud(air) * shelter * HumsHeard.Room, RecordedParts.Pitch(SeaRecipes.WindPitch(air)), dt);
         float hs = sea.Waves.SignificantHeight, breaking = SeaRecipes.Breaking(sea.weather.windStrength);
         var isles = Islands.Instance;
         float deep = isles != null ? sea.level - isles.HeightAt(new Vector2(eye.x, eye.z)) : 100f;
         float ashore = SeaRecipes.Ashore(deep);
-        Set(wash, SeaRecipes.WashLoud(hs, breaking, ashore) * SeaRecipes.GustShare(gust), RecordedParts.Pitch(SeaRecipes.WashPitch(breaking)), dt);
+        Set(wash, SeaRecipes.WashLoud(hs, breaking, ashore) * SeaRecipes.GustShare(gust) * HumsHeard.Room, RecordedParts.Pitch(SeaRecipes.WashPitch(breaking)), dt);
         float heard = sea.whirlpools.Heard(new Vector2(eye.x, eye.z), GameClock.World, out var roaring);
         if (heard > 0f) (roar.source.transform.position, roar.source.spatialBlend) = HeardFrom.Round(eye, new Vector3(roaring.x, sea.level, roaring.y), Whirlpool.Core);
         Set(roar, heard * RoarTop, 0.75f + 0.3f * heard, dt);

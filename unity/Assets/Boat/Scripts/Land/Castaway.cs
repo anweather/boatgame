@@ -308,11 +308,11 @@ public class Castaway : MonoBehaviour
         while (LandCrew.Mine == null) yield return null;
         do
         {
-            LandCrew.Mine.Strand(Camp, facing);
+            Wakes(facing);
             yield return null;
         }
         while (Held(opensElsewhere));
-        LandCrew.Mine.Strand(Camp, facing);
+        Wakes(facing);
         BuildParts();
         Waiting = false;
     }
@@ -330,6 +330,20 @@ public class Castaway : MonoBehaviour
         bool holds = Hold.Step(GameClock.FramesFixed ? GameClock.Step : GameClock.FrameTookSeconds, ground || opensElsewhere, ground && islands.Ready, islands != null && islands.CannotBeMadeAt(under));
         if (!holds) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "START held for {0:0.0} s while the islands were made{1}", Hold.Seconds, ground && islands.Ready ? "" : opensElsewhere ? ", the game opening elsewhere" : ", the ground there and the rest still coming"));
         return holds;
+    }
+
+    void Wakes(float facing)
+    {
+        if (plan.cay != null) LandCrew.Mine.WakeLying(Camp, facing);
+        else LandCrew.Mine.Strand(Camp, facing);
+    }
+
+    Vector3 OnTheCay(CayPlan.Spot s, float up, out Quaternion turn)
+    {
+        var own = plan.cay.Dry(s, l => plan.Height(plan.centre + l));
+        var at = plan.centre + plan.cay.Local(own);
+        turn = Quaternion.Euler(0f, plan.cay.Bearing(s.turn), 0f);
+        return new Vector3(at.x, plan.Height(at) + up, at.y);
     }
 
     void BuildParts()
@@ -351,7 +365,9 @@ public class Castaway : MonoBehaviour
         {
             var at = Shore(round[i] + (Hash(i) - 0.5f) * 14f, out var along);
             at.y += thick * 0.42f;
-            var log = Log("Log", at, Quaternion.LookRotation(along, Vector3.up) * Quaternion.Euler(0f, (Hash(i + 10) - 0.5f) * 40f, 0f), thick, length, true);
+            var lies = Quaternion.LookRotation(along, Vector3.up) * Quaternion.Euler(0f, (Hash(i + 10) - 0.5f) * 40f, 0f);
+            if (plan.cay != null) at = OnTheCay(CayPlan.LogsLie[i], thick * 0.42f, out lies);
+            var log = Log("Log", at, lies, thick, length, true);
             items[i] = things.Add(log, LooseKind.Log, 45f, thick * 0.5f, i);
         }
         frame = new GameObject("Raft's frame").transform;
@@ -383,17 +399,20 @@ public class Castaway : MonoBehaviour
         strip.name = "Strip of sailcloth";
         strip.SetPositionAndRotation(ragAt, Quaternion.LookRotation(way, Vector3.up));
         var mastAt = Shore(-142f, out var mastAlong) + Vector3.up * 0.13f;
-        var mast = Mast("Mast and sail", mastAt, Quaternion.LookRotation(mastAlong, Vector3.up));
+        var mastTurn = Quaternion.LookRotation(mastAlong, Vector3.up);
+        if (plan.cay != null) mastAt = OnTheCay(CayPlan.MastLies, 0.14f, out mastTurn);
+        var mast = Mast("Mast and sail", mastAt, mastTurn);
         var solid = mast.gameObject.AddComponent<CapsuleCollider>();
         solid.direction = 2;
         solid.radius = 0.13f;
         solid.height = 4f;
         items[items.Length - 1] = things.Add(mast, LooseKind.Mast, 30f, 0.13f, items.Length - 1);
         var mouldAt = edge + side * 7.2f - way * 2.6f;
+        if (plan.cay != null) mouldAt = OnTheCay(CayPlan.Mould, 0f, out _);
         mouldAt.y = plan.Height(new Vector2(mouldAt.x, mouldAt.z)) + Moulds.Height * 0.5f + 0.05f;
         Moulds.SetPlace(Moulds.ByTheWreck, mouldAt);
         things.MakeMoulds();
-        for (int i = 0; i < 5; i++)
+        for (int i = 0; i < 5 && plan.cay == null; i++)
         {
             var at = edge + side * (9f + i * 0.7f + Hash(i + 20)) - way * (1.5f + Hash(i + 30) * 2.5f);
             at.y = plan.Height(new Vector2(at.x, at.z)) + 0.25f;

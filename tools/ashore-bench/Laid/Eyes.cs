@@ -12,16 +12,18 @@ public sealed class Eyes
     readonly IslandGrowth growth;
     readonly RaisedIsland island;
     readonly List<Stand> stands;
+    readonly Vector3 sunWay;
 
-    public Eyes(IslandPlan plan, IslandGrowth growth, RaisedIsland island, List<Stand> stands)
+    public Eyes(IslandPlan plan, IslandGrowth growth, RaisedIsland island, List<Stand> stands, Vector3 sunWay)
     {
+        this.sunWay = sunWay;
         this.plan = plan;
         this.growth = growth;
         this.island = island;
         this.stands = stands;
     }
 
-    float Ground(Vector2 p) => BeachPlants.GroundAt(island.heights, island.n, island.step, plan.half, p);
+    public float Ground(Vector2 p) => BeachPlants.GroundAt(island.heights, island.n, island.step, plan.half, p);
 
     (Vector3, Vector3) Standing(Vector2 p, Vector2 toward, float up = Up, float look = 0f)
     {
@@ -80,7 +82,7 @@ public sealed class Eyes
 
     public const float Room = 1.6f;
 
-    bool Free(Vector2 p, float room)
+    public bool Free(Vector2 p, float room)
     {
         if (about == null) Things();
         int x = Mathf.FloorToInt(p.x / 4f), y = Mathf.FloorToInt(p.y / 4f);
@@ -90,7 +92,7 @@ public sealed class Eyes
         return true;
     }
 
-    float Steep(Vector2 p) => new Vector2(Ground(p + new Vector2(2f, 0f)) - Ground(p - new Vector2(2f, 0f)), Ground(p + new Vector2(0f, 2f)) - Ground(p - new Vector2(0f, 2f))).magnitude / 4f;
+    public float Steep(Vector2 p) => new Vector2(Ground(p + new Vector2(2f, 0f)) - Ground(p - new Vector2(2f, 0f)), Ground(p + new Vector2(0f, 2f)) - Ground(p - new Vector2(0f, 2f))).magnitude / 4f;
 
     Vector2 Clear(Vector2 p, Vector2 way)
     {
@@ -123,9 +125,44 @@ public sealed class Eyes
         return growth.trail.view;
     }
 
+    (Vector3, Vector3) Turned(string name)
+    {
+        var parts = name.Split('@');
+        var (eye, _) = Of(parts[0]);
+        var way = new Vector2(sunWay.x, sunWay.z).normalized;
+        if (parts[1].StartsWith("away", StringComparison.Ordinal)) way = -way;
+        float up = parts.Length > 2 ? float.Parse(parts[2], CultureInfo.InvariantCulture) : 0.06f;
+        return (eye, eye + new Vector3(way.x, up, way.y) * 14f);
+    }
+
+    (Vector3, Vector3) UnderPalms()
+    {
+        var palms = stands.Where(s => s.name.StartsWith("Palm", StringComparison.Ordinal)).SelectMany(s => s.places).Select(m => new Vector2(m.m03, m.m23)).ToList();
+        var way = new Vector2(sunWay.x, sunWay.z).normalized;
+        var across = new Vector2(-way.y, way.x);
+        float Score(Vector2 p)
+        {
+            if (Ground(p) < 0.7f || Ground(p) > 4.5f || Steep(p) > 0.3f || !Free(p, 1.2f)) return -1f;
+            for (float d = 60f; d < 400f; d += 20f)
+                if (Ground(p + way * d) > 3f + d * 0.02f) return -1f;
+            float sum = 0f;
+            foreach (var q in palms)
+            {
+                float on = Vector2.Dot(q - p, way), off = Mathf.Abs(Vector2.Dot(q - p, across));
+                if (on > 5f && on < 45f && off < 0.7f * on) sum += on < 25f ? 1f : 0.6f;
+            }
+            return Mathf.Min(sum, 14f);
+        }
+        var best = palms.Where((_, i) => i % 2 == 0).SelectMany(p => new[] { p - way * 9f, p - way * 14f + across * 4f }).OrderByDescending(Score).First();
+        var eye = new Vector3(best.x, Ground(best) + Up, best.y);
+        return (eye, eye + new Vector3(way.x, 0.12f, way.y) * 14f);
+    }
+
     public (Vector3 eye, Vector3 at) Of(string name)
     {
-        var trail = growth.trail;
+        if (name.Contains('@')) return Turned(name);
+        if (name == "palms") return UnderPalms();
+        var trail = growth?.trail;
         if (name.Contains('>'))
         {
             var v = name.Split('>').Select(s => s.Split(':').Select(x => float.Parse(x, CultureInfo.InvariantCulture)).ToArray()).ToArray();
@@ -155,9 +192,12 @@ public sealed class Eyes
             }
             case "wood": return Wood();
             case "top": return Standing(trail.view, trail.landing);
+            case "crown": return Crown();
             case "far":
+            case "weather":
+            case "lee":
             {
-                var away = -trail.landing.normalized;
+                var away = name == "far" || plan.planted == null ? -trail.landing.normalized : plan.planted.weatherFrom * (name == "lee" ? -1f : 1f);
                 for (int turned = 0; turned < 12; turned++)
                 {
                     float a = (turned % 2 == 0 ? 1f : -1f) * (turned + 1) / 2 * 12f * Mathf.Deg2Rad;
@@ -188,12 +228,29 @@ public sealed class Eyes
         throw new ArgumentException("no eye named " + name);
     }
 
+    static readonly string[] crowns = { "DesertRose", "IceWindow", "LightningTree 2", "WarmPools", "NailStone", "JawGate", "ShutEye", "RainClam", "GiantCap 3", "LanternTree 2", "WindFlutes", "EggSeat", "Cairn 1" };
+
+    (Vector3, Vector3) Crown()
+    {
+        var view = growth.trail.view;
+        foreach (string crown in crowns)
+            foreach (var s in stands.Where(s => s.name.StartsWith(crown, StringComparison.Ordinal)))
+                foreach (var m in s.places)
+                {
+                    var at = new Vector2(m.m03, m.m23);
+                    if ((at - view).magnitude > 40f) continue;
+                    var eye = Clear(at + (view - at).normalized * Mathf.Min((view - at).magnitude + 2f, 11f), (at - view).normalized);
+                    return (new Vector3(eye.x, Ground(eye) + Up, eye.y), new Vector3(at.x, Ground(at) + 1.4f, at.y));
+                }
+        return Of("top");
+    }
+
     (Vector3, Vector3) By(string kind, float off)
     {
         var all = stands.Where(s => s.name.StartsWith(kind, StringComparison.OrdinalIgnoreCase)).SelectMany(s => s.places).Select(m => new Vector2(m.m03, m.m23)).ToList();
         if (all.Count == 0) return Of("top");
         var tried = all.Where((_, i) => i % Mathf.Max(1, all.Count / 400) == 0).ToList();
-        var best = tried.OrderByDescending(p => all.Count(q => (q - p).sqrMagnitude < 144f) - 0.004f * (p - growth.trail.view).magnitude).First();
+        var best = tried.OrderByDescending(p => all.Count(q => (q - p).sqrMagnitude < 144f) - 0.004f * (p - (growth?.trail.view ?? Vector2.zero)).magnitude).First();
         for (float r = off; r < off + 12f; r += 1.5f)
             for (int k = 0; k < 12; k++)
             {
@@ -203,7 +260,7 @@ public sealed class Eyes
                 float h = Ground(p) + Up;
                 return (new Vector3(p.x, h, p.y), new Vector3(best.x, Mathf.Lerp(Ground(best) + 1.2f, h, 0.4f), best.y));
             }
-        return Standing(best, growth.trail.view);
+        return Standing(best, growth?.trail.view ?? Vector2.zero);
     }
 
     (Vector3, Vector3) Wood()

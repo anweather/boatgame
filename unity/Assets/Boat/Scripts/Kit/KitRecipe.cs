@@ -34,6 +34,8 @@ public readonly struct KitRoom
 
     public Vector3 Middle => new Vector3((lo.x + hi.x) * 0.5f, lo.y, (lo.z + hi.z) * 0.5f);
 
+    public KitRoom Moved(Vector3 by) => new(lo + by, hi + by, walled, face + by.z, roof + by.y);
+
     public bool Holds(float x, float z, float slack = 0f) => x >= lo.x - slack && x <= hi.x + slack && z >= lo.z - slack && z <= hi.z + slack;
 }
 
@@ -69,6 +71,19 @@ public sealed class KitStorey
     public void Windowed(System.Func<float, float> size)
     {
         for (int k = 0; k < windows.Count; k++) windows[k] = (windows[k].at, size(windows[k].size), windows[k].look);
+    }
+
+    public KitStorey Moved(Vector3 by)
+    {
+        var s = new KitStorey { lo = lo + by, hi = hi + by, fire = fire + by, lamp = lamp + by, flame = flame + by, fireMost = fireMost, faces = faces };
+        foreach (var d in doors) s.doors.Add(d + by);
+        foreach (var w in windows) s.windows.Add((w.at + by, w.size, w.look));
+        foreach (var l in small) s.small.Add((l.at + by, l.size, l.look));
+        foreach (var t in stands) s.stands.Add((t.what, t.at + by));
+        foreach (var o in outline) s.outline.Add(o + new Vector2(by.x, by.z));
+        foreach (var c in clear) s.clear.Add(c.Moved(by));
+        s.wanting.AddRange(wanting);
+        return s;
     }
 
     public bool Holds(Vector3 p, float slack = 0f) => p.x >= lo.x - slack && p.x <= hi.x + slack && p.y >= lo.y - slack && p.y <= hi.y + slack && p.z >= lo.z - slack && p.z <= hi.z + slack;
@@ -465,6 +480,32 @@ public sealed class KitRecipe
         r.ladders.AddRange(ladders);
         r.climbs.AddRange(climbs);
         r.marks.AddRange(marks);
+        return r;
+    }
+
+    public KitRecipe Shifted(Vector3 by, string type, float wide, float deep)
+    {
+        var r = new KitRecipe(city, type, role, open, wide, deep, seed, variant) { floor = floor, fire = fire + by, sign = sign };
+        foreach (var l in Leaves) r.leaves.Add(l.Moved(by));
+        r.doorways = doorways;
+        r.shut = shut;
+        r.parts.AddRange(parts);
+        r.partLooks.AddRange(partLooks);
+        foreach (var (from, to) in new[] { (near, r.near), (block, r.block), (inside, r.inside), (within, r.within), (windows, r.windows), (glows, r.glows), (plain, r.plain) })
+            foreach (var s in from) to.Add(s.Moved(Quaternion.identity, by, s.part));
+        foreach (var g in grown)
+        {
+            for (int i = 0; i < g.vertices.Count; i++) g.vertices[i] += by;
+            r.grown.Add(g);
+        }
+        foreach (var c in canopies) r.canopies.Add(new KitCanopy(c.at + by, c.reach));
+        foreach (var s in storeys) r.storeys.Add(s.Moved(by));
+        foreach (var (foot, head, w) in ladders) r.ladders.Add((foot + by, head + by, w));
+        foreach (var c in climbs) r.climbs.Add(new KitClimb(c.what, c.treads.ConvertAll(t => t + by)));
+        foreach (var k in rooms) r.rooms.Add(k.Moved(by));
+        foreach (var k in thresholds) r.thresholds.Add(k.Moved(by));
+        foreach (var d in doors) r.doors.Add(new KitDoor(d.at + by, d.wide, d.high));
+        foreach (var t in rests) r.rests.Add(new KitRest(t.at + by, t.facing, t.pose, t.takes, t.piece));
         return r;
     }
 

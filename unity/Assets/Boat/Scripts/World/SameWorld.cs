@@ -20,11 +20,17 @@ public static class SameWorld
 {
     public static readonly SharedSwitch[] Same =
     {
+        new("cay-made", "the new island to wake on"),
         new("people", "the people"),
         new("talk", "the people's talk"),
         new("home-village-made", "the new home village"),
+        new("home-planted", "home's own woods"),
+        new("trade", "the asks and the stall"),
+        new("near-isle", "the near isle and its village"),
+        new("near-village-made", "the near village made again"),
         new("island-homes", "the farms and villages on the other islands"),
         new("island-plants", "the other islands' own woods"),
+        new("animals-ashore", "the animals"),
         new("broken-cliffs", "the broken cliffs"),
         new("evening-door-rock", "the Evening Door"),
         new("raft-made", "the raft as a home"),
@@ -60,8 +66,8 @@ public static class SameWorld
     public static readonly string[] Picture =
     {
         "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "evening-light", "fish-flick",
-        "foam-torn", "fog-drifts", "moon-silver", "sea-blue", "sea-glow", "shade-kept", "sky-deep", "sky-flat", "sky-openness", "sound-2", "sound-3", "sunset-blue",
-        "under-teal", "no-boat-standins", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-night-lights", "no-skyline",
+        "foam-torn", "fog-drifts", "leaf-light", "moon-silver", "sea-blue", "sea-glow", "shade-kept", "sky-deep", "sky-flat", "sky-openness", "sound-2", "sound-3", "sunset-blue", "town-nights",
+        "trodden-ground", "under-teal", "no-boat-standins", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-night-lights", "no-skyline",
         "no-small-standins", "no-tree-standins", "no-village-standins", "no-windows",
     };
 

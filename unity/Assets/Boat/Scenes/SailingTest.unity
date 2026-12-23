@@ -3267,6 +3267,51 @@ MonoBehaviour:
   - {fileID: 2100000, guid: 0bcab58fa24693848afecd56d6b41150, type: 2}
   - {fileID: 2100000, guid: 46391fc9fd1310e46af9048b86b3fdfe, type: 2}
   - {fileID: 2100000, guid: 4800ec859285e415e8eb9636870d1df4, type: 2}
+--- !u!1 &5161981781318000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5161981781318001}
+  - component: {fileID: 5161981781318002}
+  m_Layer: 0
+  m_Name: Animals ashore
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5161981781318001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5161981781318000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5161981781318002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5161981781318000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2c726282fd64ca19decc46a28e6364e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Boat.Life::AshoreAnimals
+  material: {fileID: 2100000, guid: 5a145db6f495249d7ba4960e9caf3420, type: 2}
 --- !u!1 &5492204586071000
 GameObject:
   m_ObjectHideFlags: 0
@@ -5164,6 +5209,7 @@ SceneRoots:
   - {fileID: 4915436364342001}
   - {fileID: 1483710353735001}
   - {fileID: 5627212531821001}
+  - {fileID: 5161981781318001}
   - {fileID: 8464971134265001}
   - {fileID: 7757333536175001}
   - {fileID: 2542162129201001}

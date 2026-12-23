@@ -161,12 +161,12 @@ public class WorldSound : MonoBehaviour
         float behindA = Surf.Behind(cell.y, s.periodA, s.phaseA, wobble), behindB = Surf.Behind(cell.y, s.periodB, s.phaseB, wobble);
         float crash = Mathf.Lerp(SurfHeard.Crash(behindA), SurfHeard.Crash(behindB), s.blend);
         surf.source.transform.position = new Vector3(breakAt.x, sea.level + 0.5f, breakAt.y);
-        float want = SurfLevel * SurfHeard.Heard(crash) * sheltered;
+        float want = SurfLevel * SurfHeard.Heard(crash) * sheltered * HumsHeard.Room;
         surf.source.volume = Mathf.Lerp(surf.source.volume, want, k);
         surf.source.pitch = RecordedParts.Pitch(SurfHeard.Pitch(h0));
         if (surfRun == null) return;
         surfRun.source.transform.position = surf.source.transform.position;
-        surfRun.source.volume = Mathf.Lerp(surfRun.source.volume, SurfLevel * Mathf.Lerp(SurfHeard.RunLoud(behindA), SurfHeard.RunLoud(behindB), s.blend) * sheltered, k);
+        surfRun.source.volume = Mathf.Lerp(surfRun.source.volume, SurfLevel * Mathf.Lerp(SurfHeard.RunLoud(behindA), SurfHeard.RunLoud(behindB), s.blend) * sheltered * HumsHeard.Room, k);
         surfRun.source.pitch = SurfHeard.Pitch(h0) * Mathf.Lerp(SurfHeard.RunPitch(behindA), SurfHeard.RunPitch(behindB), s.blend);
     }
 
@@ -219,7 +219,7 @@ public class WorldSound : MonoBehaviour
                 wood[v] = Voices.Loop("Wood", Noise.Clip(WoodRecipes.Of((WoodVoices.Voice)v).name, woodMade[v].Result), transform, true, WoodVoices.HeardWithin, WoodVoices.HeardWithin * 3f);
                 wood[v].source.volume = 0f;
             }
-            float want = near != null ? woodHeard[v].loud * WoodRecipes.Level : 0f;
+            float want = near != null ? woodHeard[v].loud * WoodRecipes.Level * HumsHeard.Room : 0f;
             wood[v].source.volume = Mathf.Lerp(wood[v].source.volume, want, k);
             if (near == null) continue;
             var from = woodHeard[v].from + on.plan.centre;

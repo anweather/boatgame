@@ -11,6 +11,8 @@
   `LooseThingsMade.cs` (making each kind), `LooseThingsTimber.cs` (hauling and towing timber), `LooseThingsHands.cs` (carrying, looking,
   taking and letting go) and `LooseThingsShared.cs` (`LooseShared`, following the host, the save). A change goes in the file of its job;
   a new job gets a file of its own, each under 600 lines.
+- **A floor over a head (`HighFloors`):** the player's look for its ground begins 3 m over its feet, so an upper floor's collider is listed
+  here and counts only from its stair. A new room upstairs lists its floor (`SmallPlaceShown` does); a stair is a slope, for a body climbs no step.
 - **Plain parts in the core (R47, part A):** a scene class keeps thin forwarders to plain classes `core/World/World.csproj` compiles,
   so a sum is changed and tested there (`core/Tests.Land/`): `ShrineShape` and `ShrineShapes` (the shrine's stones, timber, carving and
   shells, from `Shrine`), `CastawayPlaces` (the castaway start's crossing, storm, valley and glass places, from `Castaway`),
@@ -204,6 +206,9 @@ Glossary: the start, starting island, starting wind, first trip's gust, new
 mast, skip point, wash up, lost.
 
 ### How a game begins (`Castaway`, D16)
+
+- With `-cay-made` (off) the starting island is the made cay: `../../../../docs/islands-and-land.md`, "The starting cay made".
+  `Castaway` then lays its parts by `CayPlan` and wakes the player lying down.
 
 - Wrecked on the starting island (`IslandPlan.Wreck`), with logs and a mast
   on the beach to carry to the shallows and lay into a raft. The raft itself
@@ -930,3 +935,4 @@ A making step's new code that needs Unity (a mesh, `Bounds`, a texture, `GameClo
 **An ordinary island's plants** (#202, `-island-plants`): `Raising/IslandPlantsStep` lays, raises and draws them, `IslandPlantStand`
 by squares of 32 m, three levels and a cross-fade; its trunks are `SolidTrunks` under their own number (4), so every copy of
 the game in a crew starts with the same switch. `Land.shader`'s `_WaysWorn` (0 but on these) ruts the roads and blows sand over them.
+- **Light through the leaves (#1122):** each stand hands its kind's crown and share to `Boat/Forest Tree` by `LeafGrowthShown.Put` (nothing without `-leaf-light`); a new stand must too, or its plants stay dark against the sun.

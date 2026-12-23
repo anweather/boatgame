@@ -8,7 +8,7 @@ public static class TownWalkMaker
 {
     public static KitRecipe Recipe(SettlementBuilding h, Func<float, float, float> height) => h.kit == null ? null : SettlementKinds.Make(h, CottageDress.Below(h, height));
 
-    public static (Vector3 corner, Quaternion turn) Stands(SettlementBuilding h, string key) => PlaceList.Find(key)?.stands(h, 0f) ?? MadePlace.Upright(h);
+    public static (Vector3 corner, Quaternion turn) Stands(SettlementBuilding h, MadePlace place) => place.stands(h, 0f);
 
     public static List<(Vector3 lo, Vector3 hi)> Floors(KitRecipe r)
     {
@@ -37,7 +37,7 @@ public static class TownWalkMaker
         return new[] { new Vector3(side < end ? x : at.x, y, side < end ? at.z : z), new Vector3(x, y, z) };
     }
 
-    public static IEnumerable<(string name, Vector2[] line, float half)> Ways(SettlementPlan plan) => PlaceList.Find(plan.key).Ways;
+    public static IEnumerable<(string name, Vector2[] line, float half)> Ways(MadePlace place) => place.Ways;
 
-    public static IEnumerable<(string name, Vector3[] line, float half)> Heights(string key) => PlaceList.Find(key).Heights;
+    public static IEnumerable<(string name, Vector3[] line, float half)> Heights(MadePlace place) => place.Heights;
 }

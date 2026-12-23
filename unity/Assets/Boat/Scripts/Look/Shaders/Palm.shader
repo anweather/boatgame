@@ -103,9 +103,11 @@ Shader "Boat/Palm"
             #pragma multi_compile_instancing
             #pragma instancing_options renderinglayer
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
+            #include "../../World/Shaders/LeafShadow.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
             #include "PalmSway.hlsl"
+            #include "PalmLeaf.hlsl"
             #include "../../Air/Shaders/AiredLit.hlsl"
 
             struct PalmAttributes
@@ -119,7 +121,7 @@ Shader "Boat/Palm"
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
-            Varyings PalmForwardVertex(PalmAttributes p)
+            Varyings PalmForwardVertex(PalmAttributes p, out float2 leaf : TEXCOORD12)
             {
                 Attributes a = (Attributes)0;
                 UNITY_SETUP_INSTANCE_ID(p);
@@ -128,11 +130,12 @@ Shader "Boat/Palm"
                 a.normalOS = p.normalOS;
                 a.tangentOS = p.tangentOS;
                 a.texcoord = p.texcoord;
+                leaf = PalmLeaf(p.positionOS.xyz, p.sway, p.crown);
                 return LitPassVertex(a);
             }
 
             void PalmForwardFragment(
-                Varyings input
+                Varyings input, float2 leaf : TEXCOORD12
                 , out half4 outColor : SV_Target0
             #ifdef _WRITE_RENDERING_LAYERS
                 , out uint outRenderingLayers : SV_Target1
@@ -161,6 +164,7 @@ Shader "Boat/Palm"
 
                 half4 color = UniversalFragmentPBR(inputData, surfaceData);
                 color.rgb = AiredOrSceneFog(color.rgb, inputData.positionWS, inputData.fogCoord);
+                color.rgb += PalmLeafAdded(inputData.positionWS, inputData.normalWS, input.uv, leaf);
                 color.a = OutputAlpha(color.a, IsSurfaceTypeTransparent(_Surface));
 
                 outColor = color;

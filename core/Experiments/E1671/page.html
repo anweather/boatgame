@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Which town is this?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:search" content="A twelve-question game for a sailing game: a dark night at sea, a town's lights far off, and four towns to choose from by what their lights are known for.">
+<style>
+:root{color-scheme:dark;--ink:#e2e7ea;--soft:#9fb0bb;--night:#0b1118;--line:#33434f;--lamp:#f0c987;--right:#8fd6a8;--wrong:#f29a86}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--ink);font:1.05rem/1.5 Georgia,"Times New Roman",serif}
+main{max-width:60rem;margin:0 auto;padding:1rem 1rem 3rem}
+h1{font-size:1.6rem;line-height:1.2;margin:.4rem 0 .6rem;text-wrap:balance}
+p{max-width:38rem;margin:.5rem 0}
+canvas{display:block;width:100%;aspect-ratio:480/170;border:1px solid var(--line);background:#141a24}
+.seen{color:var(--soft);margin:.5rem 0 .8rem}
+.four{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+@media(max-width:40rem){.four{grid-template-columns:1fr}canvas{aspect-ratio:480/240}}
+button{font:inherit;color:inherit;background:none;border:2px solid var(--line);border-radius:4px;padding:.6rem .9rem;cursor:pointer;min-height:44px}
+button:hover:enabled{border-color:var(--lamp)}
+button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+button:disabled{cursor:default}
+.four button{text-align:left}
+.four b{display:block}
+.four span{color:var(--soft)}
+.right{border-color:var(--right)}.right b{color:var(--right)}
+.wrong{border-color:var(--wrong)}.wrong b{color:var(--wrong)}
+.go{background:var(--lamp);color:#1b1408;border-color:var(--lamp);margin:.8rem 0 0}
+#said{min-height:3rem}
+table{border-collapse:collapse;margin:.8rem 0;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:.35rem 1.4rem .35rem 0;border-bottom:1px solid var(--line)}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<section id="start">
+<h1>Which town is this?</h1>
+<p>A dark night, no moon. You are on the raft, and there are lights far off. Four towns, and what each is known by at night. Which one are you looking at?</p>
+<p>Twelve questions. Watch the lights for a few seconds before you choose: some of them move. Nothing you do is kept or sent.</p>
+<button class="go" id="begin">Go out on the water</button>
+</section>
+<section id="ask" hidden>
+<h1 id="count"></h1>
+<canvas id="sea" role="img" aria-label="A town's lights on the horizon at night"></canvas>
+<p class="seen" id="seen"></p>
+<div class="four" id="four"></div>
+<p id="said" role="status"></p>
+<button class="go" id="next" hidden></button>
+</section>
+<section id="end" hidden>
+<h1 id="total"></h1>
+<table><thead><tr><th>Seen from</th><th>Right</th></tr></thead><tbody id="by"></tbody></table>
+<p id="missed"></p>
+<p>A guess gets one in four.</p>
+<button class="go" id="again">Go out again</button>
+</section>
+</main>
+<script>
+const places = /*PLACES*/;
+const questions = /*QUESTIONS*/;
+const $ = id => document.getElementById(id);
+const canvas = $("sea"), ctx = canvas.getContext("2d");
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let at = 0, right = [], began = 0, drawing = 0;
+const sprites = new Map();
+function sprite(tones) {
+  if (!sprites.has(tones)) {
+    const s = document.createElement("canvas"), n = 32;
+    s.width = s.height = n * 2;
+    const c = s.getContext("2d"), g = c.createRadialGradient(n, n, 0, n, n, n);
+    const rgb = k => [0, 2, 4].map(i => parseInt(tones.substr(k * 6 + i, 2), 16)).join(",");
+    g.addColorStop(0, `rgb(${rgb(0)})`);
+    g.addColorStop(.5, `rgb(${rgb(1)})`);
+    g.addColorStop(.74, `rgb(${rgb(2)})`);
+    g.addColorStop(1, `rgba(${rgb(2)},0)`);
+    c.fillStyle = g;
+    c.fillRect(0, 0, n * 2, n * 2);
+    sprites.set(tones, s);
+  }
+  return sprites.get(tones);
+}
+const stars = Array.from({ length: 90 }, (_, k) => { const u = n => { const v = Math.sin(k * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v); }; return [u(1), u(2), .12 + .5 * u(3) ** 5]; });
+function draw(now) {
+  const q = questions[at], ratio = Math.min(devicePixelRatio || 1, 2), W = Math.round(canvas.clientWidth * ratio), H = Math.round(canvas.clientHeight * ratio);
+  if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+  const t = (now - began) / 1000, wide = Math.max(190, Math.min(480, q.half * 1.15)), z = W / wide;
+  const heave = q.rough && !still ? 1.3 * Math.sin(t * .8) + .7 * Math.sin(t * 1.37 + 1) : 0;
+  const sea = H * .72, X = x => W / 2 + x * z;
+  const wave = x => q.rough ? -.5 + heave * .3 + Math.sin(x * .031 + (still ? 0 : t * .55)) + .8 * Math.sin(x * .067 - (still ? 1 : t * .8)) + .35 * Math.sin(x * .19 + (still ? 2 : t * 1.3)) : -1.3;
+  const up = y => sea - (y - heave) * z;
+  ctx.globalCompositeOperation = "source-over";
+  const g = ctx.createLinearGradient(0, 0, 0, sea);
+  g.addColorStop(0, "#1a202c"); g.addColorStop(1, "#141a24");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (const [x, y, b] of stars) { ctx.fillStyle = `rgba(214,224,240,${b})`; ctx.fillRect(x * W, y * sea * .92 + heave * z * .5, 1.4 * ratio, 1.4 * ratio); }
+  ctx.fillStyle = "#0a0d12";
+  ctx.beginPath(); ctx.moveTo(X(-q.half), up(-3));
+  q.land.forEach((y, k) => ctx.lineTo(X(-q.half + 2 * q.half * k / (q.land.length - 1)), up(y)));
+  ctx.lineTo(X(q.half), up(-3)); ctx.fill();
+  const light = l => {
+    const [x, y, r, tones, depth, period, phase, lift] = l, turn = period ? 2 * Math.PI * (t / period + phase) : 0;
+    const b = depth && period ? 1 - depth * (.5 + .5 * (Math.sin(turn) + .35 * Math.sin(turn * 2.7)) / 1.35) : 1;
+    const R = r * z, yy = up(y + (period ? lift * Math.sin(turn) : 0));
+    ctx.globalAlpha = Math.max(0, b);
+    ctx.drawImage(sprite(tones), X(x) - R, yy - R, 2 * R, 2 * R);
+    ctx.globalAlpha = 1;
+  };
+  ctx.globalCompositeOperation = "screen";
+  for (const l of q.lights) if (!l[8]) light(l);
+  ctx.globalCompositeOperation = "source-over";
+  ctx.fillStyle = "#0b1016";
+  ctx.beginPath(); ctx.moveTo(0, H);
+  for (let x = 0; x <= W + 4; x += 4) ctx.lineTo(x, sea - wave((x - W / 2) / z) * z);
+  ctx.lineTo(W, H); ctx.fill();
+  if (!q.rough) { ctx.globalCompositeOperation = "screen"; for (const l of q.lights) if (l[8]) light(l); }
+  drawing = requestAnimationFrame(draw);
+}
+function show(id) { for (const s of ["start", "ask", "end"]) $(s).hidden = s !== id; scrollTo(0, 0); }
+function ask() {
+  const q = questions[at];
+  show("ask");
+  $("count").textContent = `Which town is this? ${at + 1} of ${questions.length}`;
+  $("seen").textContent = `${q.km} km off, ${q.rough ? "a rough sea" : "a calm sea"}`;
+  $("said").textContent = "";
+  $("next").hidden = true;
+  $("four").replaceChildren(...q.of.map((p, k) => {
+    const b = document.createElement("button"), n = document.createElement("b"), s = document.createElement("span");
+    n.textContent = places[p][0]; s.textContent = places[p][1];
+    b.append(n, s); b.onclick = () => answer(k);
+    return b;
+  }));
+  began = performance.now();
+  cancelAnimationFrame(drawing); drawing = requestAnimationFrame(draw);
+}
+function answer(k) {
+  const q = questions[at], all = [...$("four").children];
+  all.forEach(b => b.disabled = true);
+  all[q.is].classList.add("right");
+  if (k !== q.is) all[k].classList.add("wrong");
+  right.push(k === q.is);
+  const p = places[q.of[q.is]];
+  $("said").textContent = `${k === q.is ? "Yes." : `No, it is this one: ${p[0].toLowerCase()}.`} Know it by ${p[2]}.`;
+  $("next").textContent = at + 1 < questions.length ? "Sail on" : "See how you did";
+  $("next").hidden = false;
+  $("next").focus();
+}
+$("next").onclick = () => { if (++at < questions.length) ask(); else end(); };
+function end() {
+  cancelAnimationFrame(drawing);
+  show("end");
+  $("total").textContent = `You knew ${right.filter(Boolean).length} of ${right.length}`;
+  $("by").replaceChildren(...[3, 5, 8].map(km => {
+    const mine = right.filter((_, k) => questions[k].km === km), tr = document.createElement("tr");
+    for (const t of [`${km} km`, `${mine.filter(Boolean).length} of ${mine.length}`]) { const d = document.createElement("td"); d.textContent = t; tr.append(d); }
+    return tr;
+  }));
+  const missed = [...new Set(questions.filter((_, k) => !right[k]).map(q => places[q.of[q.is]][0]))];
+  $("missed").textContent = missed.length ? `You took these for others: ${missed.join(", ")}.` : "You took none for another.";
+}
+function begin() { at = 0; right = []; ask(); }
+$("begin").onclick = begin;
+$("again").onclick = begin;
+</script>
+</body>
+</html>

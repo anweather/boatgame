@@ -5,7 +5,7 @@ using UnityEngine;
 // The places home's asks may name, read from the islands' plan (#1554): home by its dock, the wreck cay, the forest island and the valley isle by a number each, any other island by its square's and, where several share a square (the island maker's world), its order among them, so it is the same however it is reached, with what a hand can bring from there today: coconuts and fish at home, resin on the forest island, flax wherever the land says it grows (handed in, since the land is above this module). No timber: the canoe yard takes the first logs landed.
 public static class AskPlaces
 {
-    public const int Home = HomeSea.Home, Wreck = 2, Forest = 3, Valley = 4;
+    public const int Home = HomeSea.Home, Wreck = 2, Forest = 3, Valley = 4, Near = 5;
     public const string CoconutGood = "coconut", FishGood = "fish", ResinGood = "resin", FlaxGood = "flax";
     const int SquaresKeyed = 8192, SquaresHalf = SquaresKeyed / 2;
 
@@ -38,6 +38,7 @@ public static class AskPlaces
         [Chart.KeyOf(IslandPlan.Wreck(worldSeed).centre)] = Wreck,
         [Chart.KeyOf(IslandPlan.Forest(worldSeed).centre)] = Forest,
         [Chart.KeyOf(IslandPlan.ValleyCentre)] = Valley,
+        [Chart.KeyOf(IslandPlan.NearIsleCentre)] = Near,
     };
 
     public static List<AskPlace> Of(int worldSeed, Func<IslandPlan, bool> flaxGrows, float reachKm = 8f)
@@ -54,7 +55,8 @@ public static class AskPlaces
             if (key == Home) continue;
             var goods = new List<string>();
             if (key == Forest) goods.Add(ResinGood);
-            if (flaxGrows != null && flaxGrows(plan)) goods.Add(FlaxGood);
+            if (key == Near) goods.AddRange(Settlement.NearVillageGoods);
+            else if (flaxGrows != null && flaxGrows(plan)) goods.Add(FlaxGood);
             places.Add(new AskPlace(key, plan.centre, goods.ToArray(), null, island));
         }
         return places;

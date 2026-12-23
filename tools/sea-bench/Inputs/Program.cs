@@ -44,7 +44,7 @@ public static class SeaInputs
             Console.Error.WriteLine("usage: seainputs <folder> sky=<folder> [name=value ...]");
             return 2;
         }
-        if (args[0] == "beach") return BeachLand.Make(args[1], args[2], int.Parse(args[3], CultureInfo.InvariantCulture));
+        if (args[0] == "beach") return BeachLand.Make(args[1], args[2], int.Parse(args[3], CultureInfo.InvariantCulture), args.Length > 4 ? args[4] : "woken", args.Length > 5 ? float.Parse(args[5], CultureInfo.InvariantCulture) : 0f, args.Length > 6 ? float.Parse(args[6], CultureInfo.InvariantCulture) : 0f);
         folder = args[0];
         for (int i = 1; i < args.Length; i++)
         {
@@ -108,7 +108,8 @@ public static class SeaInputs
         waves.Advance(world, ox, oz);
 
         Waves(waves, seed, weather, ox);
-        if (Number("surf", 0f) > 0f) Surfs(waves);
+        if (Number("surf", 0f) > 0f)
+            foreach (var (name, v) in Surfs(waves)) Global(name, v);
         if (given.GetValueOrDefault("bed", "") == "home") Bed(seed, waves);
         eye.y += Boat(waves, at2, ox, oz, (int)Number("wake-steps", 480f));
         Global("_SeaGlow", SeaGlow.Shown(Number("glow", 0f), Number("thick", 1f)));
@@ -141,15 +142,6 @@ public static class SeaInputs
         sb.Append("  \"globals\": {\n").Append(string.Join(",\n", globals)).Append("\n  }\n}\n");
         File.WriteAllText(Path.Combine(folder, "sea.json"), sb.ToString());
         return 0;
-    }
-
-    static void Surfs(SeaWaves w)
-    {
-        T Of<T>(string field) => (T)typeof(SeaWaves).GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(w);
-        var toward = Of<Vector2>("meanToward");
-        Global("_SeaSurf", Of<float>("surfPeriodA"), Of<float>("surfPeriodB"), Of<float>("surfBlend"), w.drawn > 0 ? 1f : 0f);
-        Global("_SeaSurfPhase", (float)Of<double>("surfPhaseA"), (float)Of<double>("surfPhaseB"), toward.x, toward.y);
-        Global("_SeaSurfWash", (float)Of<double>("surfWashA"), (float)Of<double>("surfWashB"), 0f, 0f);
     }
 
     static void Waves(SeaWaves w, int seed, SeaWeather weather, double ox)

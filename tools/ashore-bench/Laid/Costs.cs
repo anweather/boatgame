@@ -6,36 +6,6 @@ using UnityEngine;
 
 public static class Costs
 {
-    public static List<Stand> Home(int seed, out IslandPlan plan, out RaisedIsland island)
-    {
-        IslandWorld.Current.GrowHome(true);
-        plan = IslandPlan.Home(seed);
-        island = new RaisedIsland(plan, seed);
-        List<ForestTrees.Tree> trees = null;
-        foreach (var step in RaisingStep.ByMake)
-        {
-            if (step.MakeOrder >= 40 && trees == null)
-            {
-                trees = GrownForest.Place(plan, island.heights, island.n, island.step);
-                foreach (var t in trees) if (!ForestTrees.Low(t.kind)) island.standing.Add(new Vector2(t.foot.x, t.foot.z));
-            }
-            step.Make(island);
-        }
-        var stands = Stands.Today(island);
-        foreach (var kind in trees.GroupBy(t => t.kind))
-        {
-            bool low = ForestTrees.Low(kind.Key);
-            var stand = new Stand("Forest " + kind.Key, (ForestShapes.Of(kind.Key, true), low ? TreeLevels.ShrubWholeTo : TreeLevels.ForestWholeTo), (ForestShapes.Of(kind.Key, false), low ? TreeLevels.LowGrowthTo : 1e9f)) { shadow = !low };
-            foreach (var t in kind)
-            {
-                ForestShapes.Stand(t, Vector2.zero, out var at, out var turn, out var size);
-                stand.places.Add(Matrix4x4.TRS(at, turn, size));
-            }
-            stands.Add(stand);
-        }
-        return stands;
-    }
-
     public static (float near, float middle, float far) At(List<Stand> stands, Vector3 eye, float fov, float aspect)
     {
         const int ways = 12;
@@ -74,7 +44,7 @@ public static class Costs
         var ground = (MadeGround)into[0].made;
         var growth = IslandGrowth.For(ground.shape, source.SitesOf(seed, key), seed, GroundLayers.WeatherFrom(seed), ground);
         var stands = Stands.Today(island);
-        var eyes = new Eyes(into[0], growth, island, stands);
+        var eyes = new Eyes(into[0], growth, island, stands, new Vector3(-1f, 0f, 0f));
         var most = new float[4];
         foreach (string eye in new[] { "landing", "in100", "wood", "top", "far" })
         {
@@ -87,20 +57,20 @@ public static class Costs
         Console.WriteLine($"{placed.recipe.biome.id}\t{(plants ? "planted" : "today")}\t{stands.Sum(s => s.places.Count)}\t{most[0] / 1000f:0}k\t{most[1] / 1000f:0}k\t{most[2] / 1000f:0}k\t{most[3] / 1000f:0}k");
     }
 
-    public static void HomeSaid(int seed)
+    public static void HomeSaid(int seed, bool plants)
     {
-        var stands = Home(seed, out var plan, out var island);
+        var stands = HomeScene.Raised(seed, plants, out var plan, out var island);
         Console.WriteLine($"home: {stands.Sum(s => s.places.Count)} plants; ground {island.n} x {island.n} points");
         var middle = plan.village - plan.centre;
         var places = new List<(string, Vector2)> { ("the village", middle), ("the dock side", middle + plan.villageWay * 40f), ("behind the village", middle - plan.villageWay * 60f), ("up the slope", middle - plan.villageWay * 160f), ("the forest", middle - plan.villageWay * 320f), ("the hill path's top", plan.path != null ? plan.path.Top - plan.centre : middle) };
         foreach (var (name, p) in places) Said(name, stands, island, plan, p);
-        foreach (var s in stands.OrderByDescending(s => s.places.Count).Take(14)) Console.WriteLine($"  {s.name}: {s.places.Count}, triangles {string.Join(", ", s.levels.Select(l => l.shape.Tris))}");
+        foreach (var s in stands.OrderByDescending(s => s.places.Count).Take(plants ? 60 : 14)) Console.WriteLine($"  {s.name}: {s.places.Count}, triangles {string.Join(", ", s.levels.Select(l => l.shape.Tris))}");
     }
 
     public static void Said(string name, List<Stand> stands, RaisedIsland island, IslandPlan plan, Vector2 p)
     {
         var eye = new Vector3(p.x, BeachPlants.GroundAt(island.heights, island.n, island.step, plan.half, p) + 1.65f, p.y);
         var c = At(stands, eye, 60f, 16f / 9f);
-        Console.WriteLine($"  {name}: near {c.near / 1000f:0}k, middle {c.middle / 1000f:0}k, far {c.far / 1000f:0}k, all {(c.near + c.middle + c.far) / 1000f:0}k");
+        Console.WriteLine($"  {name}: near {c.near / 1000f:0}k, middle {c.middle / 1000f:0}k, far {c.far / 1000f:0}k, all {(c.near + c.middle + c.far) / 1000f:0}k; dearest " + string.Join(", ", stands.GroupBy(s => s.name.Split(' ')[0]).Select(g => (g.Key, At(g.ToList(), eye, 60f, 16f / 9f))).Select(x => (x.Key, x.Item2.near + x.Item2.middle + x.Item2.far)).OrderByDescending(x => x.Item2).Take(7).Select(x => $"{x.Key} {x.Item2 / 1000f:0}k")));
     }
 }

@@ -2,7 +2,7 @@
 
 Code in `Assets/Boat/Scripts/People/`, plain C#; its files in `Assets/Boat/People/`: sixteen models (`.fbx`, `.png`), `Moves/*.bytes`,
 `bodies.txt`, `people.txt`, `parts.txt`, `Crowd/*.bytes` and `Whole/*.bytes` (the same bodies as plain numbers, far and near, by `crowd_shapes.py`). All are written by `docs/design/studies/149-figures/people/making/` (`unity.py`, `ingame.py`), never by
-hand. How to bring it up in Unity, step by step: `docs/design/studies/149-figures/people/in-the-game.md`.
+hand. `Cities/` holds the nine cities' peoples and home's the same way (far shapes, `people.txt`, `bodies.txt`; `city_game.py`), read by nothing in the scene yet: `docs/design/studies/149-nine-peoples/README.md`. How to bring it up in Unity, step by step: `docs/design/studies/149-figures/people/in-the-game.md`.
 
 ## As a module (R25)
 

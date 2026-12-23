@@ -82,6 +82,8 @@ public static class HomePlaceRecipes
             built.treeWhole = GreatTreeShape.Of(GreatTreeShape.Level.Whole, Under);
             built.treePlain = GreatTreeShape.Of(GreatTreeShape.Level.Plain, Under);
             built.treeBlock = GreatTreeShape.Of(GreatTreeShape.Level.Block, Under);
+            if (plan.planted?.home != null)
+                foreach (var s in new[] { built.treeWhole, built.treePlain, built.treeBlock }) GreatTreeShape.NoTallerThan(s, HomePlanted.OldTreeUnderKass);
             built.stems.AddRange(GreatTreeShape.StrandsOf(Under));
             built.stems.AddRange(GreatTreeShape.PillarsOf(Under));
             return built;
