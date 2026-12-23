@@ -17,6 +17,7 @@ public abstract class CountryHand : HomesHand
     protected virtual string Edging => "a rope fence";
     protected virtual int Herd => 6;
     protected virtual float BoatReach => 1.7f;
+    protected virtual bool BoatNearWays => true;
 
     protected abstract void Well(KitRecipe r, int seed);
     protected abstract void Lamp(KitRecipe r, int seed, float high);
@@ -94,7 +95,7 @@ public abstract class CountryHand : HomesHand
         for (int k = 0; k < boats; k++)
         {
             float off = (k % 2 == 0 ? 1f : -1f) * (3.6f + 3.1f * (k / 2) + 0.8f * U(seed, k, 11013));
-            l.Loose("a boat", shore - sea * (3.6f + 2.2f * U(seed, k, 11015)) + along * off, HomesLaying.Heading(sea) + 16f * KitNoise.Hash(seed, k, 11017), BoatReach, Ours(Boat), false, true, 40, 0.25f);
+            l.Loose("a boat", shore - sea * (3.6f + 2.2f * U(seed, k, 11015)) + along * off, HomesLaying.Heading(sea) + 16f * KitNoise.Hash(seed, k, 11017), BoatReach, Ours(Boat), false, BoatNearWays, 40, 0.25f);
         }
         if (!farm)
         {

@@ -371,6 +371,12 @@ public sealed class HomesMaker
         }
     }
 
+    Vector2 Square(Vector2 way)
+    {
+        float sea = HomesLaying.Heading(laid.seaward);
+        return IslandShape.Compass(sea + 90f * Mathf.Round((HomesLaying.Heading(way) - sea) / 90f));
+    }
+
     static Vector2 Turned(Vector2 v, float degrees)
     {
         float a = degrees * Mathf.Deg2Rad, c = Mathf.Cos(a), s = Mathf.Sin(a);
@@ -394,8 +400,9 @@ public sealed class HomesMaker
             }
             int t = 0;
             bool set = false;
-            foreach (var (at, front) in Slots(lots[k], k, lots.Count))
+            foreach (var (at, facing) in Slots(lots[k], k, lots.Count))
             {
+                var front = hand.Squared ? Square(facing) : facing;
                 var slot = (k, t++);
                 if (struck.Contains(slot)) continue;
                 var h = new HomesHouse { lot = lots[k], at = at, front = front, seed = seed * 7 + k * 131 };

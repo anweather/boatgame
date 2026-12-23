@@ -44,6 +44,7 @@ public abstract class HomesHand
     public abstract void Lay(HomesLaying l);
     public virtual float DoorOff(HomesHouse h) => 0f;
     public virtual HomesOdd Brow => null;
+    public virtual bool Squared => false;
 
     public const string SeaLamp = "the landing's lamp";
 
@@ -61,7 +62,7 @@ public abstract class HomesHand
 
 public static class HomesHands
 {
-    public static readonly HomesHand[] All = { new CountryBone(), new CountryChalk(), new CountryHulks(), new CountryGiant(), new CountryCone(), new CountryCliff(), new CountryCaps() };
+    public static readonly HomesHand[] All = { new CountryBone(), new CountryChalk(), new CountryHulks(), new CountryGiant(), new CountryCone(), new CountryCliff(), new CountryCaps(), new CountryGrid() };
 
     public static HomesHand Of(string people) => Array.Find(All, h => h.People == people);
 
