@@ -1,0 +1,17 @@
+Every answer (#1686), told nothing, one beach or one swim each, five pictures: the picture (gap 15 m wide), the gap's columns, the column answered (right: within the gap or 40 columns of it).
+launch sand fresh  [982, 1237] 1100 HIT  "planks drifted towards about 1100 from both sides"
+launch sand light  [128, 381]  200  HIT  "floating things drawn along the shore to it and then out to sea there"
+launch sand strong [217, 476]  400  HIT  "a lasting gap of dark, unbroken water"
+launch sand fresh  [599, 794]  690  HIT  "bits drift along the shore towards that gap"
+launch rise fresh  [414, 516]  485  HIT  "looks like a channel (rip) going out"
+launch rise light  [804, 904]  870  HIT  "a channel out through the surf"
+launch rise strong [531, 628]  580  HIT  "a steady gap in the breakers"
+launch rise fresh  [421, 517]  345       aims for the gap at 475, from the bay in the sand behind it
+land raft fresh    [329, 468]  800  beside, avoid 250: the white water
+land raft light    [861, 1006] 250  beside, avoid 925: the gap, "where a current runs back out"
+land raft strong   [567, 657]  300  beside, avoid 1100: the white water; "a little wary" of 650
+land raft fresh    [352, 467]  900  beside, avoid 350: the white water
+swim strong, the stream     aside, swimming hard, then in with the waves; "stayed"
+swim fresh, the stream      straight on, swimming hard; "nearer, by a little"
+swim strong, no stream      straight on, swimming hard; "nearer"
+swim fresh, no gap          straight on, swimming hard; "nearer, steadily"
