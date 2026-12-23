@@ -276,7 +276,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   1.1 s on 4 threads). Pictures: `dotnet run --project core/Islands -c Release -- fjord-island <folder> [seed]`, kept in
   `docs/design/studies/settlements-in-the-world/fjord-island/`. Tests `FjordIslandTests`, `SiteGroundTests`. Not in
   `IslandWorld`, not raised: the steps into play are in that folder's README.
-- **The near isle (#1571, D61; GLOSSARY: near isle; the core only, raised by nothing yet).** Its place is
+- **The near isle (#1571, D61; GLOSSARY: near isle; raised in play behind `-near-isle`, off).** Its place is
   `IslandPlan.NearIsleCentre`, 7,400 m at 335 degrees from `World.HomeCentre`, (-3,127, 7,007), kept clear whether its ground
   is handed in or not (`IslandWorld.HandMade`, `IslandPlan.CrowdsNearIsle`; `NearIsleReach` 330 m, `NearIsleClear` 250 m).
   `NearIsleHanded.HandIn(world)` (`Scripts/MadeIslands/`) hands in its ground, a `MadeGround` on the plan's own grid; then
@@ -291,6 +291,18 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   the plan's `centre` more to the world's. Tests `NearIsleTests`, `NearVillageTests`, `NearIslePlaceTests`,
   `NearVillageTradeTests`; tools `near-isle <folder> [seed]` (its pictures and the sheet) and `near-isle-place [seeds] [reach]`
   (the search for its place); pictures and the steps into play: `docs/design/studies/settlements-in-the-world/near-isle/`.
+- **The near isle in play (`-near-isle`, off; written and compiled against Unity's assemblies, not yet seen).** `NearIsleInWorld`
+  (`City/Game/`) hands in `NearIsleLaid` (`MadeIslands/`) before the scene loads: the isle's shape, and nothing else until one
+  is near. `NearIsleLaid` is the plan's ground and its **laid land** (`ILaidLand`, `IslandPlan.laid`): the village's trodden
+  ground, its worn ways, its palms (`NearIslePalms`, none with nuts) and where nothing wild grows, so the raising steps dress
+  it with no step of its own. The village is laid on the grid's own heights, in the isle's frame. Within 12 km `NearIsleMade`
+  is made on a worker (the light step's levels, the far block, lamps, solids); the block and lamps stand beside the far shape
+  (`FarShapes.Beside`, now with a night of its own, `litBy`); once the isle is raised `NearVillageShown` draws `TownSeen`'s
+  levels, lays `NearSolids`, hangs the lamps, lights the fire and makes the landing's two posts. Its people are `NearPeople` (a
+  `VillagePeople`) living `NearVillageAlive`: `NearCast`, `NearDays`, the gleaners' raft, Maru's coming down (`Meet`). The
+  stall's rules are `Asks/NearStall`, called by nothing yet, as home's. Tests `NearIsleLaidTests` (a body walks to every door),
+  `NearIsleMadeTests`, `NearIsleInTheSeaTests`, `NearVillageAliveTests`, `NearStallTests`, `NearIsleMarksTests` (the core's raft
+  in by the leading marks); pictures `tools/views/near/1571-near-isle-views.txt`.
 - **The forest island (B147; GLOSSARY: forest island).** `IslandPlan.Forest(seed)`, one plan a seed, kept (as
   `Wreck`): kind `IslandKind.Tall`, its ground made by `TallLand` (the same file), which `Shape` hands it to; no flax
   (`Flax.Grows` wants `High`), no palms, no reef, no land or sea breeze yet (`LandAndSeaBreeze.Share` gives a new kind
