@@ -222,6 +222,8 @@ public static class CommandLine
         new("-screen-fullscreen", "world", "Unity's own: the window as saved"),
         new("-screen-width", "world", "Unity's own: the window as saved"),
         new("-settings-window", "world", "unset: the saved window"),
+        new("-shade-kept", "sky", "1: the sky's light on shaded ground as bright as before the haze under the horizon was dimmed (a number from 0 to 1 after it: less of that, 0 the shade as dark as a clear sky makes it)", "#1644"),
+        new("-shade-late", "sky", "0: with -shade-kept the land dims with its shade when the sun is low (a number from 0 to 1 after it: the light on things raised late in the day by that power of what the shade lost)", "#1644"),
         new("-ship-check", "measure", "unset: no check"),
         new("-sky-deep", "sky", "off: the clear sky deepened upward at strength 1 (a number after it: another strength)", "#1519"),
         new("-sky-flat", "sky", "off: the clear sky deepened upward", "#1519"),

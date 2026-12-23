@@ -12,6 +12,7 @@ What is the game's own, included or read and never copied:
 | the air's small table | `Sky/Shaders/SkyTable.shader`, drawn first, as `Sky.FillTable` does |
 | the clouds | `Sky/Shaders/CloudPass.shader`'s Trace and Resolve, at half size, a quarter of the pixels a frame in `CloudFeature`'s turn, kept over 48 frames (`--frames`), then laid in by the skybox (`_CloudsFromPass` 1) |
 | the tone curve | `Sky/Shaders/ToneCurve.shader`, its knee and spread read from `Sky/ToneCurve.cs` |
+| the heaps' two wide fields (with `_CloudFluff` on) | `CloudPass.shader`'s Fields and Wander passes, drawn first, as `CloudFields.Make` does |
 | the noise volumes and footprints | `CloudNoise` (core), mips made by halving as Unity's `Apply(true)` does |
 | the combed cirrus's drawings (`--set _CirrusCombed=1`) | `CirrusWisps`, `CirrusFalls` (core), read with 8 times anisotropy as `CirrusCombed` asks |
 | the air's two tables | `Atmosphere` (core), rounded to half floats as `AtmosphereTables` keeps them |
@@ -65,6 +66,8 @@ node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/
 - With `_CloudSea` set and the eye over the clouds' base, the kept clouds are laid over the picture under the horizon too (`over.hlsl`, standing in for
   `CloudPass.shader`'s Over pass, with no depth). `--mask` writes `<out>.mask.png`, how much of each pixel the clouds hide. `--compiled` takes the
   shaders as last compiled and `--run <name>` a run folder of its own, so several can draw at once.
+- `--looks cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow`: the looks turned on by the game's own plain code (`CloudGold.Shown` and the
+  like, for the sun of the picture), with the ceilings the fluff asks for, in place of a `--set` for each.
 - `compare`: the golden views' own sums (`tools/check/golden.py`, CIE76 by region, the horizon from `--horizon`, a
   share of the picture from the top) of ours beside a kept picture, and the three-up picture `<name>-compare.jpg`.
 - The golden views' place `sea:<out>,<up>`: `dotnet tools/sky-bench/build/skyinputs/skyinputs.dll sea <out>` prints its x,

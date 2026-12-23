@@ -204,7 +204,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     [System.NonSerialized] bool bakeAway;
     [System.NonSerialized] bool landWhenDone;
     static System.Func<WeatherCells.Local, Vector2, int, WeatherCells.Local> forcedAt;
-    float sunIntensity = -1f, sunFelt = -1f;
+    float sunIntensity = -1f, sunFelt = -1f, landRaised = 1f;
     Color sunBase = Color.white;
     bool sunBaseKept;
     float nextAir = -1f, airHour = float.NaN;
@@ -575,7 +575,11 @@ public partial class Sky : MonoBehaviour, IAirMaker
         if (GameClock.Reached(nextAir) || Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour)) Air(dir, lightNow);
         var eye = Camera.main;
         FireDim = Application.isPlaying && eye != null ? FireDims(FireLights.AtEye(eye.transform.position), SunDirection(HourHere, Latitude).y) : 1f;
-        ambient?.Dimmed(FireDim);
+        float shadeLost = ambient != null ? ambient.ShadeLost : 1f;
+        landRaised = ShadeKept.Raised(shadeLost, dir.y);
+        float shadeRaised = ShadeKept.ShadeRaised(shadeLost, dir.y);
+        ambient?.Dimmed(FireDim * shadeRaised);
+        IndoorLight.Lifted(shadeLost / shadeRaised);
         var sunLight = lightNow * (adapt * FireDim);
         SetF(SunDimId, hereLook.y);
         BreezeWater(at);
@@ -741,7 +745,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         {
             if (sunIntensity < 0f) sunIntensity = sun.intensity;
             sunFelt = sunIntensity * adapt * Mathf.Lerp(1f, 0.3f, h.Dark) * Mathf.Lerp(1f, 0.7f, h.overcast)
-                * Veiled(h) * Mathf.Lerp(1f, 0.4f, h.stratus);
+                * Veiled(h) * Mathf.Lerp(1f, 0.4f, h.stratus) * landRaised;
         }
         now.world = GameClock.World;
         now.drivesSea = driveSea;
@@ -893,6 +897,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
             if (shader == null) return;
             shadowMaterial = new Material(shader) { hideFlags = HideFlags.DontSave };
         }
+        if (CloudFluff.Strength > 0f) CloudFields.Make(shadowMaterial);
         if (shadows == null)
         {
             shadows = new RenderTexture(shadowTexels, shadowTexels, 0, RenderTextureFormat.R16, RenderTextureReadWrite.Linear)
@@ -954,8 +959,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public const float MidLayerTop = 5350f;
     const int CeilingCells = WeatherMapBake.CeilingCells;
     Texture2D ceilings;
-    [System.NonSerialized] float[] ceilingShare, ceilingAcross, ceilingPx;
-    [System.NonSerialized] byte[] wasTops, wasStorm, wasRain;
+    [System.NonSerialized] float[] ceilingShare, ceilingAcross, ceilingPx, plainPx, ceilingShown;
+    [System.NonSerialized] byte[] wasTops, wasStorm, wasRain, overcastMost;
     static readonly int CeilingsId = Shader.PropertyToID("_CloudCeilings");
 
     void Ceilings()
@@ -979,9 +984,25 @@ public partial class Sky : MonoBehaviour, IAirMaker
             rain = wasRain;
         }
         WeatherMapBake.Ceilings(tops, storm, rain, cloudBase, cloudTop, MidLayerTop, ceilingShare, ceilingAcross, ceilingPx, CloudFluff.Strength > 0f ? CloudFluff.CeilingLeast : CloudSea.Strength > 0f ? CloudSea.CeilingLeast : 0.16f);
+        plainPx ??= new float[cells];
+        ceilingShown ??= new float[cells * 2];
+        if (CloudFluff.Strength >= 1f && CloudFields.Made)
+        {
+            overcastMost ??= new byte[cells];
+            System.Array.Clear(overcastMost, 0, cells);
+            WeatherMapBake.GatherOvercast(bake.weather, overcastMost);
+            if (mapBlend.FromShown) WeatherMapBake.GatherOvercast(mapBlend.FromWeather, overcastMost);
+            WeatherMapBake.Plain(tops, storm, rain, overcastMost, ceilingShare, ceilingAcross, plainPx);
+        }
+        else System.Array.Clear(plainPx, 0, cells);
+        for (int k = 0; k < cells; k++)
+        {
+            ceilingShown[2 * k] = ceilingPx[k];
+            ceilingShown[2 * k + 1] = plainPx[k];
+        }
         if (ceilings == null)
         {
-            ceilings = new Texture2D(CeilingCells, CeilingCells, TextureFormat.RFloat, false, true)
+            ceilings = new Texture2D(CeilingCells, CeilingCells, TextureFormat.RGFloat, false, true)
             {
                 name = "Cloud ceilings",
                 wrapMode = TextureWrapMode.Clamp,
@@ -989,7 +1010,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
                 hideFlags = HideFlags.DontSave,
             };
         }
-        ceilings.SetPixelData(ceilingPx, 0);
+        ceilings.SetPixelData(ceilingShown, 0);
         ceilings.Apply(false, false);
         SetT(CeilingsId, ceilings);
     }

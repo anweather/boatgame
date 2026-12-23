@@ -6,7 +6,7 @@ using System.Reflection;
 using System.Text;
 using UnityEngine;
 
-// The sky bench's inputs from the game's own plain code (#1547): the clouds' noise volumes and footprints (CloudNoise), the air's two tables (Atmosphere), the weather map round the eye baked from the seed's weather (WeatherCells, WeatherMapBake) and the globals that plain sums give (the islands' own clouds, the sun's way, the sky's light on the clouds, the deepening, the cirrus's grid, the drift), written as raw floats and inputs.json for tools/sky-bench/bench.mjs. Usage: skyinputs <folder> [seed] [world seconds] [hour] [x] [z] [eye height] [held weather, humidity=0.5,overcast=0.6 as a view gives it]; skyinputs sea|home <metres out> [seed] prints the golden views' place that far out from the dock's head along the village's way, and that way's bearing.
+// The sky bench's inputs from the game's own plain code (#1547): the clouds' noise volumes and footprints (CloudNoise), the air's two tables (Atmosphere), the weather map round the eye baked from the seed's weather (WeatherCells, WeatherMapBake) and the globals that plain sums give (the islands' own clouds, the sun's way, the sky's light on the clouds, the deepening, the cirrus's grid, the drift), written as raw floats and inputs.json for tools/sky-bench/bench.mjs. Usage: skyinputs <folder> [seed] [world seconds] [hour] [x] [z] [eye height] [held weather, humidity=0.5,overcast=0.6 as a view gives it] [looks turned on, cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow]; skyinputs sea|home <metres out> [seed] prints the golden views' place that far out from the dock's head along the village's way, and that way's bearing.
 public static class Program
 {
     const float SunIntensity = 1.25f, Exposure = 14f, Drift = 1f, StepScale = 0.35f;
@@ -41,6 +41,7 @@ public static class Program
         var at = new Vector2(args.Length > 4 ? Number(args[4]) : 0f, args.Length > 5 ? Number(args[5]) : 0f);
         float eye = args.Length > 6 ? Number(args[6]) : 1.7f;
         held = args.Length > 7 && args[7] != "" ? Held(args[7]) : null;
+        looks = new HashSet<string>((args.Length > 8 ? args[8] : "").Split(',', StringSplitOptions.RemoveEmptyEntries));
         Directory.CreateDirectory(folder);
         PlanFacesFilled.Fill();
         IslandPlan.FocusSeed = seed;
@@ -87,6 +88,13 @@ public static class Program
 
         var seen = here.Seen;
         Global("_CirrusCover", held != null ? 0.45f : Mathf.Lerp(0.3f, 0.85f, here.cirrus));
+        Global("_CloudFluff", Look("cloud-fluff"));
+        Global("_CloudSea", Look("cloud-sea"));
+        Global("_CirrusCombed", Look("cirrus-combed"));
+        Four("_CloudGold", CloudGold.Shown(Look("cloud-gold"), sun.y));
+        Four("_CloudRim", CloudRim.Shown(Look("cloud-rim"), sun.y));
+        Global("_SunsetBlue", SunsetBlue.Untinted(Look("sunset-blue"), sun.y), SunsetBlue.Deepened(Look("sunset-blue"), sun.y) * Afterglow.DarksLeft(Look("afterglow"), sun.y), SunsetBlue.Pivot, SunsetBlue.Least);
+        Four("_Afterglow", Afterglow.Shown(Look("afterglow"), sun.y, 1f));
         Global("_SunDim", Mathf.Lerp(1f, 0.85f, seen.high) * Mathf.Lerp(1f, 0.35f, seen.mid) * Mathf.Lerp(1f, 0.5f, seen.rainSheet));
         float gloom = Mathf.Max(Mathf.Max(seen.Dark, seen.overcast * 0.6f), Mathf.Max(seen.rainSheet * 0.8f, seen.stratus * 0.7f));
         Global("_SkyHere", gloom, Mathf.Clamp01(Mathf.Max(seen.Dark, seen.rainSheet) / 0.3f), 0f, 0f);
@@ -130,6 +138,12 @@ public static class Program
 
     static WeatherCells.Local? held;
 
+    static HashSet<string> looks = new();
+
+    static float Look(string name) => looks.Contains(name) ? 1f : 0f;
+
+    static void Four(string name, Vector4 v) => Global(name, v.x, v.y, v.z, v.w);
+
     static WeatherCells.Local Held(string weather)
     {
         object sky = new WeatherCells.Local();
@@ -167,7 +181,7 @@ public static class Program
         float adapt = Mathf.Clamp(Mathf.Sqrt(noonHorizon / Mathf.Max(Luminance(horizonMean), 1e-6f)), 1f, 8f);
         var s = sunLight * adapt;
         var horizonLight = Scale(horizonMean * Exposure, s);
-        var top = Scale(topSum / 24f * (Exposure * adapt) * 1.6f, s);
+        var top = Scale(topSum / 24f * (Exposure * adapt) * 1.6f, SunsetBlue.Tint(s, SunsetBlue.Untinted(Look("sunset-blue"), sun.y)));
         var sea = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, sun.y) * Mathf.Max(sun.y, 0f) * 0.06f;
         var bottom = top * 0.4f + Scale(sea, s);
         Global("_SunColor", s.x, s.y, s.z);
@@ -175,7 +189,7 @@ public static class Program
         Global("_HorizonColor", horizonLight.x, horizonLight.y, horizonLight.z);
         Global("_AmbientTop", top.x, top.y, top.z);
         Global("_AmbientBottom", bottom.x, bottom.y, bottom.z);
-        Global("_SkyDeep", deep.x, deep.y, Luminance(Scale(horizonMean, sunLight)) * Exposure * adapt, 0f);
+        Global("_SkyDeep", deep.x, deep.y, Luminance(Scale(horizonMean, SunsetBlue.Tint(sunLight, SunsetBlue.Untinted(Look("sunset-blue"), sun.y)))) * Exposure * adapt, 0f);
         Global("unity_FogColor", horizonLight.x, horizonLight.y, horizonLight.z, 1f);
         var ring = new float[256 * 4];
         for (int i = 0; i < 256; i++)
@@ -295,8 +309,17 @@ public static class Program
         Packed("_CloudRegion2", bake.sheets, n);
         const int cells = WeatherMapBake.CeilingCells * WeatherMapBake.CeilingCells;
         float[] share = new float[cells], across = new float[cells], into = new float[cells];
-        WeatherMapBake.Ceilings(bake.tops, bake.storm, bake.rain, Sky.DefaultCloudBase, Sky.DefaultCloudTop, 5350f, share, across, into);
-        Texture("_CloudCeilings", 2, WeatherMapBake.CeilingCells, WeatherMapBake.CeilingCells, 1, 1, 1, "clamp", "nearest", into);
+        WeatherMapBake.Ceilings(bake.tops, bake.storm, bake.rain, Sky.DefaultCloudBase, Sky.DefaultCloudTop, 5350f, share, across, into, Look("cloud-fluff") > 0f ? 1f : Look("cloud-sea") > 0f ? 0.5f : 0.16f);
+        var plain = new float[cells];
+        if (Look("cloud-fluff") > 0f)
+        {
+            var overcast = new byte[cells];
+            WeatherMapBake.GatherOvercast(bake.weather, overcast);
+            WeatherMapBake.Plain(bake.tops, bake.storm, bake.rain, overcast, share, across, plain);
+        }
+        var shown = new float[cells * 2];
+        for (int k = 0; k < cells; k++) (shown[2 * k], shown[2 * k + 1]) = (into[k], plain[k]);
+        Texture("_CloudCeilings", 2, WeatherMapBake.CeilingCells, WeatherMapBake.CeilingCells, 1, 1, 2, "clamp", "nearest", shown);
         Global("_CloudRegionRect", x0, z0, 1f / WeatherCells.MapSize, 1f);
     }
 

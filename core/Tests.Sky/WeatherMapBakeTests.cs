@@ -84,6 +84,39 @@ public class WeatherMapBakeTests
         return ceilingPx;
     }
 
+    [Test]
+    public void APlainPlaceHoldsNoStormTowerRainOrThickOvercastWithinReach()
+    {
+        const int cells = WeatherMapBake.CeilingCells, reach = WeatherMapBake.CeilingReach;
+        int per = N / cells, plainPlaces = 0;
+        foreach (var (seed, time, at) in Cases)
+        {
+            var systems = new WeatherCells.Systems();
+            WeatherCells.Now(seed, time, at, systems);
+            var (px, px2, _, _, _) = OldBake(seed, at, time, systems);
+            var weather = MemoryMarshal.Cast<Color32, uint>(px).ToArray();
+            byte[] tops = new byte[cells * cells], storm = new byte[cells * cells], rain = new byte[cells * cells], overcast = new byte[cells * cells];
+            WeatherMapBake.Gather(weather, MemoryMarshal.Cast<Color32, uint>(px2).ToArray(), tops, storm, rain);
+            WeatherMapBake.GatherOvercast(weather, overcast);
+            var plain = new float[cells * cells];
+            WeatherMapBake.Plain(tops, storm, rain, overcast, new float[cells * cells], new float[cells * cells], plain);
+            for (int cj = 0; cj < cells; cj++)
+                for (int ci = 0; ci < cells; ci++)
+                {
+                    bool clear = true;
+                    for (int j = Math.Max(0, (cj - reach) * per); j < Math.Min(N, (cj + reach + 1) * per); j++)
+                        for (int i = Math.Max(0, (ci - reach) * per); i < Math.Min(N, (ci + reach + 1) * per); i++)
+                        {
+                            var w = px[j * N + i];
+                            clear &= w.g <= WeatherMapBake.PlainTopsMost && w.b == 0 && w.a <= WeatherMapBake.PlainOvercastMost && px2[j * N + i].b == 0;
+                        }
+                    Assert.That(plain[cj * cells + ci], Is.EqualTo(clear ? 1f : 0f), $"seed {seed}, cell {ci}, {cj}");
+                    if (clear) plainPlaces++;
+                }
+        }
+        Assert.That(plainPlaces, Is.GreaterThan(0), "no plain place in any of the cases");
+    }
+
     static float[] NewCeilings(WeatherMapBake bake, uint[] fromWeather, uint[] fromSheets, bool fromShown)
     {
         const int cells = WeatherMapBake.CeilingCells * WeatherMapBake.CeilingCells;

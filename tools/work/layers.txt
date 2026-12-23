@@ -87,6 +87,7 @@ Scripts/Sky/CloudFeature.cs      sky
 Scripts/Sky/CirrusCombed.cs       sky
 Scripts/Sky/CirrusGrid.cs        sky
 Scripts/Sky/CirrusWisps.cs       sky
+Scripts/Sky/CloudFields.cs       sky
 Scripts/Sky/CloudFluff.cs        sky
 Scripts/Sky/CloudGold.cs         sky
 Scripts/Sky/CloudNoise.cs        sky
@@ -121,6 +122,7 @@ Scripts/Sea/FarWaves.cs          far
 Scripts/Sea/ShoreField.cs        middle
 Scripts/Sky/Sky.cs               sky
 Scripts/Sky/SkyAmbient.cs        sky
+Scripts/Sky/ShadeKept.cs         sky
 Scripts/Sky/SkyFigures.cs        sky
 Scripts/Sky/ThunderSound.cs      shared
 Scripts/Sky/SkyFog.cs            far
@@ -253,6 +255,7 @@ Scripts/Sky/Shaders/Sky.shader               sky
 Scripts/Sky/Shaders/SkyAmbient.compute       sky
 Scripts/Sky/Shaders/SkyCommon.hlsl           sky
 Scripts/Sky/Shaders/SkyOver.hlsl             sky
+Scripts/Sky/Shaders/SkyTufts.hlsl            sky
 Scripts/Sea/Shaders/SmallWaves.compute       near
 Scripts/Land/Shaders/Smoke.shader             middle
 Scripts/Sea/Shaders/Spray.shader             near

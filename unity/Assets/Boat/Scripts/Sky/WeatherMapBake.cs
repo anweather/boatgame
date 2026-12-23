@@ -91,6 +91,38 @@ public sealed class WeatherMapBake
 
     static byte Most(byte a, uint b) => b > a ? (byte)b : a;
 
+    public const byte PlainTopsMost = 3, PlainOvercastMost = 88;
+
+    public static void GatherOvercast(uint[] weather, byte[] overcast)
+    {
+        for (int j = 0; j < Texels; j++)
+            for (int i = 0; i < Texels; i++)
+            {
+                int c = j / TexelsACeiling * CeilingCells + i / TexelsACeiling;
+                overcast[c] = Most(overcast[c], weather[j * Texels + i] >> 24);
+            }
+    }
+
+    public static void Plain(byte[] tops, byte[] storm, byte[] rain, byte[] overcast, float[] here, float[] across, float[] into)
+    {
+        const int n = CeilingCells;
+        for (int k = 0; k < n * n; k++) here[k] = tops[k] <= PlainTopsMost && storm[k] == 0 && rain[k] == 0 && overcast[k] <= PlainOvercastMost ? 1f : 0f;
+        for (int cj = 0; cj < n; cj++)
+            for (int ci = 0; ci < n; ci++)
+            {
+                float s = 1f;
+                for (int i = Math.Max(0, ci - CeilingReach); i <= Math.Min(n - 1, ci + CeilingReach); i++) s = Mathf.Min(s, here[cj * n + i]);
+                across[cj * n + ci] = s;
+            }
+        for (int cj = 0; cj < n; cj++)
+            for (int ci = 0; ci < n; ci++)
+            {
+                float s = 1f;
+                for (int j = Math.Max(0, cj - CeilingReach); j <= Math.Min(n - 1, cj + CeilingReach); j++) s = Mathf.Min(s, across[j * n + ci]);
+                into[cj * n + ci] = s;
+            }
+    }
+
     public static void Ceilings(byte[] tops, byte[] storm, byte[] rain, float cloudBase, float cloudTop, float midLayerTop, float[] share, float[] across, float[] into, float least = 0.16f)
     {
         const int n = CeilingCells;
