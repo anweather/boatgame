@@ -871,7 +871,7 @@ float CastRolls(float2 xz)
     return smoothstep(0.1, 0.75, broad * 0.65 + fine * 0.55 + grain * CastGrain);
 }
 
-static const float FloorBigSize = 12000.0, FloorMidSize = 5000.0, FloorSmallSize = 1500.0, FloorLowest = 190.0, FloorTall = 580.0, FloorSoft = 25.0, FloorMid = 0.18, FloorSmall = 0.07, FloorDense = 1.6, FloorRoundTill = 4000.0, FloorPuffs = 260.0, FloorPuffTiny = 150.0, FloorBulge = 260.0, FloorBulgeSize = 2400.0, FloorBulgeTurns = 0.011, FloorPuffBig = 1200.0, FloorPuffSmall = 400.0, FloorFarFrom = 7000.0, FloorFarTo = 30000.0, FloorPuffsFar = 0.35, FloorMidFrom = 25000.0, FloorMidTo = 60000.0, FloorMeltsFrom = 25000.0, FloorMeltsTo = 100000.0, FloorMelts = 0.8, FloorHoleAt = 0.48, FloorHoleSpan = 0.13, FloorEyeRise = 690.0, FloorSmallFrom = 4000.0, FloorSmallTo = 10000.0;
+static const float FloorBigSize = 12000.0, FloorMidSize = 5000.0, FloorSmallSize = 1500.0, FloorLowest = 190.0, FloorTall = 580.0, FloorSoft = 25.0, FloorMid = 0.18, FloorSmall = 0.07, FloorDense = 1.6, FloorRoundTill = 4000.0, FloorPuffs = 190.0, FloorLevelFrom = 18000.0, FloorLevelTo = 42000.0, FloorPuffTiny = 150.0, FloorBulge = 260.0, FloorBulgeSize = 2400.0, FloorBulgeTurns = 0.011, FloorPuffBig = 1200.0, FloorPuffSmall = 400.0, FloorFarFrom = 3000.0, FloorFarTo = 20000.0, FloorPuffsFar = 0.35, FloorMidFrom = 25000.0, FloorMidTo = 60000.0, FloorMeltsFrom = 14000.0, FloorMeltsTo = 60000.0, FloorMelts = 0.85, FloorHoleAt = 0.48, FloorHoleSpan = 0.13, FloorEyeRise = 690.0, FloorSmallFrom = 4000.0, FloorSmallTo = 10000.0;
 
 float FloorShare()
 {
@@ -950,10 +950,10 @@ float3 FloorLight(float3 q, float up, float dist, float3 sun, float3 sunHere)
     }
     float open = 1.0 - smoothstep(0.0, 0.5, hidden);
     float noon = smoothstep(0.15, 0.4, sun.y);
-    float lit = saturate(smoothstep(0.15, 0.85, high) * smoothstep(0.45, 1.0, facing) + relief * 0.6 + puff * 0.5);
-    float crown = smoothstep(0.66, 1.0, high + puff * 0.5) * smoothstep(0.86, 0.99, facing + relief * 0.25) * saturate(0.55 + puff * 1.6 + relief * 2.0);
+    float lit = saturate(smoothstep(0.2, 0.8, high) * smoothstep(0.4, 0.95, facing) * 0.95 + relief * 0.5 + puff * 0.35);
+    float crown = smoothstep(0.55, 0.85, high + puff * 0.4) * smoothstep(0.8, 0.97, facing + relief * 0.25) * saturate(0.6 + puff * 1.5 + relief * 2.0);
     float3 day = Steps3(float3(0.035, 0.05, 0.088), float3(0.135, 0.163, 0.215), float3(0.34, 0.38, 0.435), lit) + crown * float3(0.62, 0.6, 0.56);
-    float gilt = saturate(smoothstep(-0.12, 0.7, facing + relief) * lerp(0.35, 1.0, open) + puff * 0.2);
+    float gilt = saturate(smoothstep(-0.12, 0.62, facing + relief * 0.7) * lerp(0.35, 1.0, open) + puff * 0.2);
     float3 shade = lerp(float3(0.045, 0.04, 0.065), float3(0.1, 0.085, 0.125), saturate(high + puff * 0.8));
     float3 low = Steps3(shade, float3(0.27, 0.18, 0.13), float3(0.8, 0.53, 0.27), gilt);
     return lerp(low, day, noon);
@@ -974,6 +974,7 @@ float CastDensity(float3 p, float3 q, float dist, float whole, out float local)
         float2 broad = far < FloorRoundTill ? FootprintsRound(bent + 3000.0, FloorBigSize) : FloorBroad(bent);
         if (up > FloorMost(broad) + FloorPuffs * 0.5) return 0.0;
         float roof = FloorHeight(bent, far, broad);
+        roof = lerp(roof, FloorLowest + FloorTall * 0.6, smoothstep(FloorLevelFrom, FloorLevelTo, far));
         if (up > roof + FloorPuffs * 0.5) return 0.0;
         float ragged = FloorPuff(q, far);
         roof += ragged * FloorPuffs;
