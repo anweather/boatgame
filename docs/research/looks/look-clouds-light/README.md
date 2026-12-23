@@ -19,3 +19,37 @@ The compiled trace with every look off is 13,911 instructions and 318 texture re
 
 The picture: the same to the byte in eight of the ten views; at noon and at sunset with every look off 2 pixels of 921,600 differ by 1 of 255, rounding as
 the compiler orders the sums anew. Sheet: `step1-variants.jpg`.
+
+## Step 2: fewer steps through empty air
+
+Before, only a ray over every cloud of its place was let go on without a look, and the thin sheet at 5,000 m held that roof up over every sky: a noon ray
+asked for the whole density all the way from the low clouds' tops at 3,000 m to 5,000. Now a step asks nothing of the clouds
+
+- over the low clouds' tops and out of the thin sheet's 350 m (the ceilings map has a third channel, the low tops alone);
+- past the highest cloud anywhere, where the ray simply ends (`_CloudRoof`);
+- between the heaps, where a new map says none can stand in air as damp as it is there, or none so high (`CloudNeeds.cs`, made once on a worker in about a
+  second from the clouds' own noise; the ceilings' fourth channel is the dampest air near). One read clears up to 420 m with the looks off, 940 with the fluff;
+- over a whole overcast, which ends 1,260 m up.
+
+The steps stay exactly where they were, so the same cloud is met at the same places: only steps that are sure to find nothing are taken without a read.
+"Steps" below counts those that read something. The march already stopped once 1 per cent of the light was left, and still does.
+
+Rays under a storm or thick rain gain nothing: there the map stays silent, and such rays are short but for those along the horizon.
+
+| view | steps a ray, mean (worst) | looks at the cloud, mean (worst) | texture reads of the march, mean (worst) |
+|---|---|---|---|
+| all-noon | 108 (220) to 72 (219) | 107 (220) to 54 (207) | 1172 (3477) to 777 (3048) |
+| all-sunset | 93 (220) to 70 (215) | 92 (220) to 59 (209) | 1324 (5043) to 1106 (4592) |
+| all-overcast | 33 (220) to 26 (136) | 32 (220) to 23 (94) | 516 (1610) to 509 (1512) |
+| all-above | 148 (220) to 70 (162) | 148 (220) to 51 (153) | 1968 (4702) to 1172 (4209) |
+| storm | 20 (220) to 20 (220) | 19 (220) to 19 (220) | 940 (5804) to 940 (5804) |
+| noon-off | 109 (220) to 42 (110) | 64 (177) to 30 (79) | 1474 (3985) to 757 (1998) |
+| night-off | 86 (220) to 35 (121) | 51 (184) to 28 (93) | 1294 (4171) to 795 (2414) |
+| dusk | 94 (220) to 71 (215) | 93 (220) to 59 (207) | 1290 (4779) to 1066 (4569) |
+| sunset-off | 89 (220) to 36 (114) | 53 (183) to 28 (93) | 1361 (4196) to 861 (2617) |
+| storm-all | 19 (193) to 19 (193) | 19 (192) to 19 (192) | 1351 (7181) to 1351 (7181) |
+
+(Reads of the whole trace, with the air, rain and sun rays, are 220 to 1,150 more a ray; the sun's rays at a low sun are the most of
+it, and step 3 cuts them.)
+
+The picture: no pixel of any view moves by more than 1 of 255. Sheet: `step2-clear-air.jpg`.

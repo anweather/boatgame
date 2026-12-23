@@ -1277,11 +1277,12 @@ float LandTops(float3 p)
     return land > 0.0 ? _CloudBase + 0.6 * smoothstep(0.0, 0.8, land) * (_CloudTop - _CloudBase) + 100.0 : 0.0;
 }
 
+#include "ClearAir.hlsl"
+
 bool AboveEveryCloud(float3 p)
 {
-    float2 roof = SAMPLE_TEXTURE2D_LOD(_CloudCeilings, sampler_CloudCeilings, (p.xz - _CloudRegionRect.xy) * _CloudRegionRect.z, 0).rg;
-    PlainHere = roof.g > 0.5 && _CloudRegionRect.w > 0.5 && !LandCloudNear(p.xz);
-    return _CloudRegionRect.w > 0.5 && p.y > roof.r && p.y > LandTops(p);
+    float4 roof = CeilingsAt(p.xz);
+    return p.y > LandTops(p) && OverTheRoof(p.y, roof);
 }
 
 static const float FarHeapFrom = 9000.0, FarHeapWhole = 16000.0, FarHeapMeltsFrom = 34000.0, FarHeapMelted = 62000.0, FarHeapMeltHeld = 1.1, FarHeapHazeKept = 0.2;
@@ -1488,6 +1489,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     CastKnown = _CloudFluff > 0.0;
     CastShareNow = 0.0;
     CastWholeNow = 0.0;
+    float stop = min(end, RoofLeft(o, d));
     [loop] for (int i = 0; i < 220; i++)
     {
         if (!inFarBand && t > FarBandFrom && end > FarBandFrom)
@@ -1495,22 +1497,31 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             inFarBand = true;
             t = farFrom + farStride * jitter;
         }
-        if (t > end || transmit < MarchEnds) break;
-        ds = inFarBand ? farStride : clamp(25.0 + t * 0.006, 25.0, 400.0) * scale;
-        float stride = !inFarBand && empty >= EmptyBeforeStriding ? max(ds, min(ds * (_CloudFluff > 0.0 ? FluffStride * (1.0 - FluffStrideJitter * 0.5 + FluffStrideJitter * frac(jitter + i * 0.618034)) : EmptyStride), EmptyStrideMost)) : ds;
-        float3 pc = o + d * t;
-        float3 p = float3(camera.x + d.x * t, length(pc) - Earth, camera.z + d.z * t);
-        if (AboveEveryCloud(p))
-        {
-            t += stride;
-            empty++;
-            continue;
-        }
+        if (t > stop || transmit < MarchEnds) break;
+        ds = inFarBand ? farStride : StepAt(t, scale);
+        float stride = StrideAt(ds, inFarBand, empty, jitter, i);
+        float3 p = AlongRay(o, d, camera, t);
+        ClearAir air = OverHead(p);
         bool plain = PlainHere;
         [branch] if (CastKnown && t > castTill)
         {
             CastShareNow = CastShare(p.xz, CastWholeNow);
             castTill = t + CastShareEvery;
+        }
+        [branch] if (air.room <= 0.0) air = BetweenHeaps(p, air);
+        [branch] if (air.room > 0.0)
+        {
+            [loop] while (true)
+            {
+                t += stride;
+                empty++;
+                if (i >= 219 || t > stop || (!inFarBand && t > FarBandFrom && end > FarBandFrom)) break;
+                ds = inFarBand ? farStride : StepAt(t, scale);
+                stride = StrideAt(ds, inFarBand, empty, jitter, i + 1);
+                if (!StillClear(AlongRay(o, d, camera, t), air) || (CastKnown && air.asked && t > castTill)) break;
+                i++;
+            }
+            continue;
         }
         float local, storm;
         float dens = Density(p, t, local, storm);

@@ -973,12 +973,43 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public const float MidLayerTop = 5350f;
     const int CeilingCells = WeatherMapBake.CeilingCells;
     Texture2D ceilings;
-    [System.NonSerialized] float[] ceilingShare, ceilingAcross, ceilingPx, plainPx, ceilingShown;
+    [System.NonSerialized] float[] ceilingShare, ceilingAcross, ceilingPx, plainPx, dampPx, dampWas, ceilingShown;
     [System.NonSerialized] byte[] wasTops, wasStorm, wasRain, overcastMost;
     static readonly int CeilingsId = Shader.PropertyToID("_CloudCeilings");
 
+    static readonly int NeedsId = Shader.PropertyToID("_CloudNeeds"), NeedsLookId = Shader.PropertyToID("_CloudNeedsLook"), RoofId = Shader.PropertyToID("_CloudRoof");
+    [System.NonSerialized] CloudNeeds needs;
+    [System.NonSerialized] System.Threading.Tasks.Task<CloudNeeds> needsMade;
+    Texture2D needsShown;
+
+    void Needs()
+    {
+        bool plain = CloudFluff.Strength <= 0f && CloudSea.Strength <= 0f, gathered = CloudFluff.Strength >= 1f;
+        if (needs != null && needs.gathered != gathered) needs = null;
+        if (needs == null && (plain || gathered))
+        {
+            needsMade ??= System.Threading.Tasks.Task.Run(() => CloudNeeds.Of(gathered));
+            if (!Application.isPlaying || GameClock.FramesFixed) needsMade.Wait();
+            if (needsMade.IsCompleted)
+            {
+                needs = needsMade.Result;
+                needsMade = null;
+                if (needsShown != null) DestroyImmediate(needsShown);
+                needsShown = new Texture2D(needs.cells, needs.cells, TextureFormat.RGBAFloat, false, true)
+                {
+                    name = "Cloud needs", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Point, hideFlags = HideFlags.DontSave,
+                };
+                needsShown.SetPixelData(needs.needs, 0);
+                needsShown.Apply(false, true);
+                SetT(NeedsId, needsShown);
+            }
+        }
+        SetV(NeedsLookId, needs != null && (plain || gathered) ? needs.Look : Vector4.zero);
+    }
+
     void Ceilings()
     {
+        Needs();
         const int cells = CeilingCells * CeilingCells;
         ceilingShare ??= new float[cells];
         ceilingAcross ??= new float[cells];
@@ -997,9 +1028,9 @@ public partial class Sky : MonoBehaviour, IAirMaker
             storm = wasStorm;
             rain = wasRain;
         }
-        WeatherMapBake.Ceilings(tops, storm, rain, cloudBase, cloudTop, MidLayerTop, ceilingShare, ceilingAcross, ceilingPx, CloudFluff.Strength > 0f ? CloudFluff.CeilingLeast : CloudSea.Strength > 0f ? CloudSea.CeilingLeast : 0.16f);
+        WeatherMapBake.Ceilings(tops, storm, rain, cloudBase, cloudTop, ceilingShare, ceilingAcross, ceilingPx, CloudFluff.Strength >= 1f && needs != null ? needs.Ceiling : CloudFluff.Strength > 0f ? CloudFluff.CeilingLeast : CloudSea.Strength > 0f ? CloudSea.CeilingLeast : 0.16f);
         plainPx ??= new float[cells];
-        ceilingShown ??= new float[cells * 2];
+        ceilingShown ??= new float[cells * 4];
         if (CloudFluff.Strength >= 1f && CloudFields.Made)
         {
             overcastMost ??= new byte[cells];
@@ -1009,14 +1040,18 @@ public partial class Sky : MonoBehaviour, IAirMaker
             WeatherMapBake.Plain(tops, storm, rain, overcastMost, ceilingShare, ceilingAcross, plainPx);
         }
         else System.Array.Clear(plainPx, 0, cells);
-        for (int k = 0; k < cells; k++)
+        dampPx ??= new float[cells];
+        WeatherMapBake.Damp(bake.weather, bake.sheets, CloudFluff.Strength <= 0f, dampPx);
+        if (mapBlend.FromShown)
         {
-            ceilingShown[2 * k] = ceilingPx[k];
-            ceilingShown[2 * k + 1] = plainPx[k];
+            dampWas ??= new float[cells];
+            WeatherMapBake.Damp(mapBlend.FromWeather, mapBlend.FromSheets, CloudFluff.Strength <= 0f, dampWas);
+            for (int k = 0; k < cells; k++) dampPx[k] = Mathf.Max(dampPx[k], dampWas[k]);
         }
+        SetF(RoofId, WeatherMapBake.Shown(ceilingPx, plainPx, dampPx, cloudBase, cloudTop, MidLayerTop, ceilingShown));
         if (ceilings == null)
         {
-            ceilings = new Texture2D(CeilingCells, CeilingCells, TextureFormat.RGFloat, false, true)
+            ceilings = new Texture2D(CeilingCells, CeilingCells, TextureFormat.RGBAFloat, false, true)
             {
                 name = "Cloud ceilings",
                 wrapMode = TextureWrapMode.Clamp,

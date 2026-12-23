@@ -6,7 +6,7 @@
 
 #define MOST_IMAGES 64
 #define MOST_PASSES 512
-#define MOST_BINDS 24
+#define MOST_BINDS 48
 #define MOST_OUTPUTS 4
 #define MOST_PIPELINES 16
 

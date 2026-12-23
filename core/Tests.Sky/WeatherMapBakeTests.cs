@@ -1,5 +1,6 @@
 // The weather map baked on a worker (B488, WeatherMapBake) comes out byte for byte as the sky's bake on the frame's thread did before it: the same texels from the bake's own copy of the weather's systems while the sky's own are worked out again for a later time, the same storms for the sea, and the same clouds' ceilings, a new map's and the one it blends from.
 using System;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using NUnit.Framework;
@@ -123,7 +124,11 @@ public class WeatherMapBakeTests
         byte[] tops = (byte[])bake.tops.Clone(), storm = (byte[])bake.storm.Clone(), rain = (byte[])bake.rain.Clone();
         if (fromShown) WeatherMapBake.Gather(fromWeather, fromSheets, tops, storm, rain);
         var into = new float[cells];
-        WeatherMapBake.Ceilings(tops, storm, rain, CloudBase, CloudTop, MidLayerTop, new float[cells], new float[cells], into);
+        WeatherMapBake.Ceilings(tops, storm, rain, CloudBase, CloudTop, new float[cells], new float[cells], into);
+        var shown = new float[cells * 4];
+        float highest = WeatherMapBake.Shown(into, new float[cells], new float[cells], CloudBase, CloudTop, MidLayerTop, shown);
+        for (int k = 0; k < cells; k++) into[k] = shown[4 * k];
+        Assert.That(highest, Is.EqualTo(into.Max()));
         return into;
     }
 

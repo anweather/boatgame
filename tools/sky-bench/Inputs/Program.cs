@@ -361,17 +361,22 @@ public static class Program
         Packed("_CloudRegion2", bake.sheets, n);
         const int cells = WeatherMapBake.CeilingCells * WeatherMapBake.CeilingCells;
         float[] share = new float[cells], across = new float[cells], into = new float[cells];
-        WeatherMapBake.Ceilings(bake.tops, bake.storm, bake.rain, Sky.DefaultCloudBase, Sky.DefaultCloudTop, 5350f, share, across, into, Look("cloud-fluff") > 0f ? 1f : Look("cloud-sea") > 0f ? 0.5f : 0.16f);
+        bool fluff = Look("cloud-fluff") > 0f, sea = Look("cloud-sea") > 0f;
+        var needs = fluff || !sea ? CloudNeeds.Of(fluff) : null;
+        WeatherMapBake.Ceilings(bake.tops, bake.storm, bake.rain, Sky.DefaultCloudBase, Sky.DefaultCloudTop, share, across, into, fluff ? needs.Ceiling : sea ? 0.5f : 0.16f);
         var plain = new float[cells];
-        if (Look("cloud-fluff") > 0f)
+        if (fluff)
         {
             var overcast = new byte[cells];
             WeatherMapBake.GatherOvercast(bake.weather, overcast);
             WeatherMapBake.Plain(bake.tops, bake.storm, bake.rain, overcast, share, across, plain);
         }
-        var shown = new float[cells * 2];
-        for (int k = 0; k < cells; k++) (shown[2 * k], shown[2 * k + 1]) = (into[k], plain[k]);
-        Texture("_CloudCeilings", 2, WeatherMapBake.CeilingCells, WeatherMapBake.CeilingCells, 1, 1, 2, "clamp", "nearest", shown);
+        float[] damp = new float[cells], shown = new float[cells * 4];
+        WeatherMapBake.Damp(bake.weather, bake.sheets, !fluff, damp);
+        Global("_CloudRoof", WeatherMapBake.Shown(into, plain, damp, Sky.DefaultCloudBase, Sky.DefaultCloudTop, 5350f, shown));
+        Texture("_CloudCeilings", 2, WeatherMapBake.CeilingCells, WeatherMapBake.CeilingCells, 1, 1, 4, "clamp", "nearest", shown);
+        if (needs != null) Texture("_CloudNeeds", 2, needs.cells, needs.cells, 1, 1, 4, "repeat", "nearest", needs.needs);
+        Four("_CloudNeedsLook", needs != null ? needs.Look : Vector4.zero);
         Global("_CloudRegionRect", x0, z0, 1f / WeatherCells.MapSize, 1f);
     }
 
