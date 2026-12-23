@@ -38,6 +38,7 @@ public class WorldSound : MonoBehaviour
         surfRun = NewSounds.On && !NewSounds.Recorded ? Voices.Loop("Surf", Noise.Loop(WorldRecipes.SurfRun), transform, true, 10f, 450f) : null;
         falls = Voices.Loop("Falls", RecordedSounds.Loop(RecordedParts.Falls, WorldRecipes.FallsPlayed), transform, true, FallsNear, FallsFar);
         falls.fall = d => Voices.Fall(FallsNear, FallsFar, d, FallsSteep);
+        if (falls.source.TryGetComponent<EarPathPlayed>(out var way)) way.steep = FallsSteep;
         falls.source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, Voices.Curve(FallsNear, FallsFar, FallsSteep));
         stream = Voices.Loop("Stream", RecordedSounds.Loop(RecordedParts.Stream, WorldRecipes.StreamPlayed), transform, true, StreamNear, StreamFar);
         cries = System.Array.ConvertAll(WorldRecipes.CriesPlayed, r => Noise.Once(r));
@@ -78,10 +79,10 @@ public class WorldSound : MonoBehaviour
         if (cam == null || surf == null) return;
         var ear = cam.transform.position;
         Fires();
-        Surfing(ear);
+        if (!NewSounds.Ears) Surfing(ear);
         Falls(ear);
         Birds(ear);
-        Wood(ear);
+        if (!NewSounds.Ears) Wood(ear);
     }
 
     void Fires()
@@ -254,7 +255,7 @@ public class WorldSound : MonoBehaviour
         }
     }
 
-    static bool Breaks(SurfBed bed, Vector2 p, float level, float open)
+    public static bool Breaks(SurfBed bed, Vector2 p, float level, float open)
     {
         var w = new Unity.Mathematics.float2(p.x, p.y);
         float depth = level - bed.At(w).x;

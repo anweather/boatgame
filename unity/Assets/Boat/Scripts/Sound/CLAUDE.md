@@ -73,6 +73,18 @@ the switch the loops' pitches bend a quarter as far (`RecordedParts.Pitch`), the
 and what only the ear can settle: `../../../../../docs/research/sound/T181.md`. Cost: the banks 4.8 MB in the build;
 362 s of loops as floats (32 MB) once made. `core/Tests.Sound/PartsMixerTests`.
 
+**Where one is, by ear, `-ears` (#1414, #1416, #1430, #1445, #1512, #1514; off by default, in `-all-new`, turns `-sound-2` and `-sound-3` on; the user's
+ear decides):** the plain sums: `EarPlace` (93 rays round the ears, three a frame, and the ground a way off: how open, how roofed, the door, the lee,
+the height; eased over 0.5 s), `Stuffs` (what a wall swallows, gives back and lets through; guessed from a thing's or its material's name), `RoomMade`
+and `RoomEcho` (six first echoes and a tail, faded from room to room), `Farness` (the air's dulling, smeared edges, land's shadow), `EarWants` (what each
+ear is to get of a sound at a place, all round, on things or one's own), `EarPath` (two ears: lag, shade, darker astern; `-ears speakers` leaves the lag
+out and leans harder), `EchoBack` (a cliff or a stone wall answers `EchoBack.Answers`' groups), `SurfLine` (five points along the surf), `Groves` (stands of palm,
+leaf, reed, grass, needles, each by the gust over it), `RainOn` (thatch, deck, sail, leaves, sand, water, hat, the drip after). Unity's thin side:
+`EarsHeard` and `PlacesSound` on the listener, `RoomPlayed` before `UnderEar`, `EarPathPlayed` on every voice (`Voices` makes its sources flat and hands
+the fall to the path). Under it `WorldSound` plays no surf and no wood of its own, and a hut is not `Sheltered`. The banks: `RecordedParts.Places`
+(`PlaceParts.cs`), `docs/research/sound/places.json`. The murmurs (`HumsHeard`) and crew voices (`NetVoice`) still use Unity's own pan and have no room.
+Walks to listen to: `docs/design/studies/places-by-ear/`; `core/Tests.Sound/EarPlaceTests`, `EarPathTests`.
+
 **The old song and the great storm, `-song` (#1628, #1648; off by default, the user's ear decides):** the tune is data
 (`OldSong`: a note's pitch, length and syllable; `Timed` lays it in seconds), sung by `SungVoice` (a pitch that slides and
 drifts, harmonics weighed by the mouth's shape, breath; a `Singer` a voice), played by `SongPlayers` (the shell, five
