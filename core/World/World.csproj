@@ -623,6 +623,14 @@
     <Compile Include="$(Game)Sound/LoopPitch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/Maker.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/HumMade.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/Living.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/LivingDeeds.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/LivingHeard.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/LivingBeds.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/LivingClips.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/SpokenBits.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/SpokenNonsense.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/VoicesMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/HumRoom.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/PartsMixer.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/RecordedParts.cs" Link="Game/%(Filename)%(Extension)" />
@@ -767,6 +775,9 @@
     <Compile Include="$(Game)City/Game/HomesAlive.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomesTalk.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeVillageAlive.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/LivingVillage.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/LivingTalk.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/LivingCity.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/IslandHomesHanded.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Chart/*.cs" Link="Game/Chart/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Asks/*.cs" Link="Game/Asks/%(Filename)%(Extension)" />

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-// Renders the game's own sounds to WAV files with no Unity (T179): each recipe the sea, the world, the deeds and the names ask for (SeaRecipes, WorldRecipes, DeedRecipes, AskedRecipes, ThunderSound), played at named settings with the game's own levels and pitches, the wind turned by the game's own gusts (WindGusts) at a still ear, and a list of what each file is (ours.tsv). Usage: soundrender murmurs <folder> (people talking, Murmurs.cs), fire-sings <folder> (three evenings at the fire, FireEvenings.cs), or soundrender [folder] [-sound-2] [-sound-3 banks] [-song [only=name]], the second for the new recipes behind that switch (E1335), the third for the sounds made from real recordings (T181), their banks as WAVs in the folder named, the last for the old song's and the great storm's pieces alone (#1628, SongToHear).
+// Renders the game's own sounds to WAV files with no Unity (T179): each recipe the sea, the world, the deeds and the names ask for (SeaRecipes, WorldRecipes, DeedRecipes, AskedRecipes, ThunderSound), played at named settings with the game's own levels and pitches, the wind turned by the game's own gusts (WindGusts) at a still ear, and a list of what each file is (ours.tsv). Usage: soundrender murmurs <folder> (people talking, Murmurs.cs), fire-sings <folder> (three evenings at the fire, FireEvenings.cs), living <folder> <banks> <what...> (home and the towns by ear, LivingScenes.cs), or soundrender [folder] [-sound-2] [-sound-3 banks] [-song [only=name]], the second for the new recipes behind that switch (E1335), the third for the sounds made from real recordings (T181), their banks as WAVs in the folder named, the last for the old song's and the great storm's pieces alone (#1628, SongToHear).
 public static class Program
 {
     const float SeaVolume = 0.7f, Long = 64f, FairGusts = 0.15f, StormGusts = 0.95f;
@@ -17,6 +17,7 @@ public static class Program
     public static int Main(string[] args)
     {
         if (args.Length > 1 && args[0] == "murmurs") return Murmurs.Render(args[1]);
+        if (args.Length > 3 && args[0] == "living") return LivingScenes.Render(args[1], args[2], args[3..]);
         if (args.Length > 1 && args[0] == "fire-sings") return FireEvenings.Render(args[1]);
         folder = args.Length > 0 && !args[0].StartsWith("-") ? args[0] : "unity/Builds/sound/T179/ours";
         NewSounds.On = Array.IndexOf(args, NewSounds.Flag) >= 0;

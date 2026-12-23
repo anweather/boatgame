@@ -77,10 +77,13 @@ public class VillagePeople : MonoBehaviour
         foreach (var b in bodiesNear.Values) b.Dispose();
         bodiesNear.Clear();
         if (unpainted != null) Destroy(unpainted);
+        if (living != null) global::Living.Gone(living);
         Gone();
     }
 
     protected virtual void Gone() { }
+
+    LivingVillage living;
 
     protected virtual bool Wanted => CommandLine.Has(PeoplePicked.Flag) && HomeVillageLaid.Made;
 
@@ -206,6 +209,14 @@ public class VillagePeople : MonoBehaviour
             made.stools = Stools(made.alive.life);
             making = null;
             OnLaid(made.alive);
+            if (NewSounds.Ears)
+            {
+                global::Living.Gone(living);
+                living = LivingVillage.Of(made.alive);
+                var talk = made.talk;
+                if (talk != null) living.busy = i => talk.shown.Talks(i);
+                global::Living.Laid(living);
+            }
             centre = made.alive.middle;
             drawn ??= new VillageCrowd(crowdLook, WholeLook, made.far, made.bakes, made.rows, made.alive.life.people);
             foreach (var b in bodiesNear.Values) b.Dispose();
@@ -242,6 +253,7 @@ public class VillagePeople : MonoBehaviour
             float far = n.seen ? (n.at - eye).magnitude : float.PositiveInfinity;
             metres.Add(wasWhole.Contains(p.index) ? far - Lets : far);
         }
+        living?.Stands(now, t);
         var levels = LevelsOf(metres);
         shownWhole = shownBaked = shownPlain = 0;
         wasWhole.Clear();

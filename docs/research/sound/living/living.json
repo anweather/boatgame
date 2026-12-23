@@ -1,0 +1,1003 @@
+{
+ "syllables": 30,
+ "speech": [
+  {
+   "who": "woman",
+   "file": "gib-407767.mp3",
+   "from": 0,
+   "seconds": 120
+  },
+  {
+   "who": "woman",
+   "file": "gib-800349.mp3",
+   "from": 0,
+   "seconds": 120
+  },
+  {
+   "who": "man",
+   "file": "gib-832122.mp3",
+   "from": 0,
+   "seconds": 120
+  },
+  {
+   "who": "man",
+   "file": "gib-803881.mp3",
+   "from": 0,
+   "seconds": 120
+  }
+ ],
+ "clips": {
+  "mallet": {
+   "bank": "common",
+   "kind": "hits",
+   "takes": 8,
+   "longest": 0.45,
+   "from": [
+    {
+     "file": "mallet-535629.mp3"
+    },
+    {
+     "file": "mallet-386228.mp3"
+    }
+   ]
+  },
+  "saw": {
+   "bank": "common",
+   "kind": "bouts",
+   "takes": 4,
+   "longest": 2.6,
+   "from": [
+    {
+     "file": "saw-383725.mp3"
+    },
+    {
+     "file": "saw-658878.mp3"
+    }
+   ]
+  },
+  "scrape": {
+   "bank": "common",
+   "kind": "bouts",
+   "takes": 5,
+   "longest": 1.5,
+   "from": [
+    {
+     "file": "scrape-649080.mp3"
+    },
+    {
+     "file": "scrape-847375.mp3"
+    }
+   ]
+  },
+  "whittle": {
+   "bank": "common",
+   "kind": "bouts",
+   "takes": 5,
+   "longest": 1.3,
+   "from": [
+    {
+     "file": "whittle-594298.mp3"
+    }
+   ],
+   "loud": 0.18
+  },
+  "loom": {
+   "bank": "common",
+   "kind": "bouts",
+   "takes": 5,
+   "longest": 2.4,
+   "from": [
+    {
+     "file": "loom-510266.mp3"
+    }
+   ]
+  },
+  "grate": {
+   "bank": "common",
+   "kind": "bouts",
+   "takes": 5,
+   "longest": 1.4,
+   "from": [
+    {
+     "file": "grate-515330.mp3"
+    }
+   ]
+  },
+  "pound": {
+   "bank": "common",
+   "kind": "hits",
+   "takes": 7,
+   "longest": 0.5,
+   "from": [
+    {
+     "file": "pound-621170.mp3"
+    }
+   ]
+  },
+  "dough": {
+   "bank": "common",
+   "kind": "bouts",
+   "takes": 5,
+   "longest": 1.6,
+   "from": [
+    {
+     "file": "dough-612769.mp3"
+    }
+   ]
+  },
+  "pour": {
+   "bank": "common",
+   "kind": "phrases",
+   "takes": 5,
+   "longest": 3.2,
+   "from": [
+    {
+     "file": "pour-676742.mp3"
+    },
+    {
+     "file": "pour-700352.mp3"
+    },
+    {
+     "file": "pour-700353.mp3"
+    }
+   ]
+  },
+  "sweep": {
+   "bank": "common",
+   "kind": "bouts",
+   "takes": 5,
+   "longest": 1.7,
+   "from": [
+    {
+     "file": "sweep-515146.mp3"
+    },
+    {
+     "file": "sweep-138067.mp3"
+    }
+   ]
+  },
+  "shells": {
+   "bank": "common",
+   "kind": "phrases",
+   "takes": 6,
+   "longest": 1.6,
+   "from": [
+    {
+     "file": "shells-871411.mp3"
+    },
+    {
+     "file": "shells-555633.mp3"
+    }
+   ]
+  },
+  "plait": {
+   "bank": "common",
+   "kind": "bouts",
+   "takes": 6,
+   "longest": 1.7,
+   "from": [
+    {
+     "file": "plait-288942.mp3"
+    },
+    {
+     "file": "plait-542690.mp3"
+    }
+   ]
+  },
+  "lid": {
+   "bank": "common",
+   "kind": "hits",
+   "takes": 5,
+   "longest": 0.9,
+   "from": [
+    {
+     "file": "lid-770042.mp3",
+     "at": 0.0
+    },
+    {
+     "file": "cups-874903.mp3"
+    }
+   ]
+  },
+  "simmer": {
+   "bank": "common",
+   "kind": "bouts",
+   "takes": 3,
+   "longest": 6.5,
+   "from": [
+    {
+     "file": "fire-pot-380828.mp3"
+    },
+    {
+     "file": "fire-pot-637935.mp3"
+    }
+   ],
+   "loud": 0.12,
+   "clean": 0
+  },
+  "chop": {
+   "bank": "common",
+   "kind": "bouts",
+   "takes": 4,
+   "longest": 3.0,
+   "from": [
+    {
+     "file": "chop-634119.mp3"
+    },
+    {
+     "file": "chop-569389.mp3"
+    }
+   ]
+  },
+  "cups": {
+   "bank": "common",
+   "kind": "hits",
+   "takes": 8,
+   "longest": 0.5,
+   "from": [
+    {
+     "file": "cups-874903.mp3"
+    },
+    {
+     "file": "cups-264760.mp3"
+    }
+   ]
+  },
+  "dig": {
+   "bank": "common",
+   "kind": "bouts",
+   "takes": 5,
+   "longest": 1.6,
+   "from": [
+    {
+     "file": "dig-384361.mp3"
+    },
+    {
+     "file": "dig-384362.mp3"
+    }
+   ]
+  },
+  "childrun": {
+   "bank": "common",
+   "kind": "bouts",
+   "takes": 5,
+   "longest": 2.2,
+   "from": [
+    {
+     "file": "childrun-197401.mp3"
+    },
+    {
+     "file": "childrun-850273.mp3"
+    }
+   ]
+  },
+  "children": {
+   "bank": "common",
+   "kind": "phrases",
+   "takes": 6,
+   "longest": 2.2,
+   "from": [
+    {
+     "file": "children-439572.mp3"
+    },
+    {
+     "file": "children-213350.mp3"
+    }
+   ],
+   "dull": 2600
+  },
+  "laughw": {
+   "bank": "common",
+   "kind": "phrases",
+   "takes": 5,
+   "longest": 2.4,
+   "from": [
+    {
+     "file": "laughw-625135.mp3"
+    },
+    {
+     "file": "laughw-816323.mp3"
+    },
+    {
+     "file": "laughw-382998.mp3"
+    }
+   ]
+  },
+  "laughm": {
+   "bank": "common",
+   "kind": "phrases",
+   "takes": 5,
+   "longest": 2.2,
+   "from": [
+    {
+     "file": "laughm-643665.mp3"
+    },
+    {
+     "file": "laughm-463814.mp3"
+    },
+    {
+     "file": "laughm-702394.mp3"
+    }
+   ]
+  },
+  "laughc": {
+   "bank": "common",
+   "kind": "phrases",
+   "takes": 5,
+   "longest": 2.4,
+   "from": [
+    {
+     "file": "laughc-135387.mp3"
+    },
+    {
+     "file": "laughc-439667.mp3"
+    },
+    {
+     "file": "laughc-616088.mp3"
+    }
+   ]
+  },
+  "laughs": {
+   "bank": "common",
+   "kind": "phrases",
+   "takes": 4,
+   "longest": 3.2,
+   "from": [
+    {
+     "file": "laughs-416703.mp3"
+    },
+    {
+     "file": "laughs-538223.mp3"
+    },
+    {
+     "file": "laughs-324894.mp3"
+    }
+   ]
+  },
+  "baby": {
+   "bank": "common",
+   "kind": "phrases",
+   "takes": 4,
+   "longest": 2.6,
+   "from": [
+    {
+     "file": "baby-471060.mp3"
+    },
+    {
+     "file": "baby-575331.mp3"
+    }
+   ]
+  },
+  "cough": {
+   "bank": "common",
+   "kind": "phrases",
+   "takes": 5,
+   "longest": 1.3,
+   "from": [
+    {
+     "file": "cough-272029.mp3"
+    },
+    {
+     "file": "cough-722623.mp3"
+    },
+    {
+     "file": "cough-650914.mp3"
+    }
+   ]
+  },
+  "throat": {
+   "bank": "common",
+   "kind": "phrases",
+   "takes": 4,
+   "longest": 1.2,
+   "from": [
+    {
+     "file": "throat-151921.mp3"
+    },
+    {
+     "file": "throat-592495.mp3"
+    },
+    {
+     "file": "throat-336672.mp3"
+    }
+   ]
+  },
+  "yawn": {
+   "bank": "common",
+   "kind": "phrases",
+   "takes": 4,
+   "longest": 2.8,
+   "from": [
+    {
+     "file": "yawn-662502.mp3"
+    },
+    {
+     "file": "yawn-545722.mp3"
+    }
+   ]
+  },
+  "snore": {
+   "bank": "common",
+   "kind": "bouts",
+   "takes": 5,
+   "longest": 2.6,
+   "from": [
+    {
+     "file": "snore-628265.mp3"
+    },
+    {
+     "file": "snore-871801.mp3"
+    }
+   ],
+   "floor": 60
+  },
+  "humw": {
+   "bank": "common",
+   "kind": "phrases",
+   "takes": 5,
+   "longest": 3.0,
+   "from": [
+    {
+     "file": "humw-439504.mp3"
+    },
+    {
+     "file": "humw-680709.mp3"
+    }
+   ]
+  },
+  "humm": {
+   "bank": "common",
+   "kind": "phrases",
+   "takes": 4,
+   "longest": 3.0,
+   "from": [
+    {
+     "file": "humming-816688.mp3",
+     "pitch": 0.72
+    },
+    {
+     "file": "humw-646179.mp3",
+     "pitch": 0.66
+    }
+   ]
+  },
+  "whisper": {
+   "bank": "common",
+   "kind": "phrases",
+   "takes": 5,
+   "longest": 1.6,
+   "from": [
+    {
+     "file": "whisper-193811.mp3"
+    },
+    {
+     "file": "whisper-193818.mp3"
+    }
+   ]
+  },
+  "clap": {
+   "bank": "common",
+   "kind": "bouts",
+   "takes": 4,
+   "longest": 2.0,
+   "from": [
+    {
+     "file": "clap-34330.mp3"
+    }
+   ]
+  },
+  "dog": {
+   "bank": "common",
+   "kind": "phrases",
+   "takes": 6,
+   "longest": 1.4,
+   "from": [
+    {
+     "file": "dog-826694.mp3"
+    },
+    {
+     "file": "dog-485961.mp3"
+    },
+    {
+     "file": "dog-843416.mp3"
+    }
+   ]
+  },
+  "cock": {
+   "bank": "common",
+   "kind": "phrases",
+   "takes": 5,
+   "longest": 2.6,
+   "from": [
+    {
+     "file": "cock-411424.mp3"
+    },
+    {
+     "file": "cock-719773.mp3"
+    },
+    {
+     "file": "cock-435508.mp3"
+    },
+    {
+     "file": "cock-448132.mp3"
+    }
+   ]
+  },
+  "hens": {
+   "bank": "common",
+   "kind": "phrases",
+   "takes": 5,
+   "longest": 2.0,
+   "from": [
+    {
+     "file": "hens-823065.mp3"
+    },
+    {
+     "file": "hens-456803.mp3"
+    }
+   ]
+  },
+  "goats": {
+   "bank": "common",
+   "kind": "phrases",
+   "takes": 5,
+   "longest": 1.6,
+   "from": [
+    {
+     "file": "goats-200333.mp3"
+    },
+    {
+     "file": "goats-581240.mp3"
+    }
+   ]
+  },
+  "fish": {
+   "bank": "common",
+   "kind": "hits",
+   "takes": 6,
+   "longest": 0.4,
+   "from": [
+    {
+     "file": "fish-637530.mp3"
+    },
+    {
+     "file": "fish-803193.mp3"
+    }
+   ]
+  },
+  "ladle": {
+   "bank": "common",
+   "kind": "hits",
+   "takes": 6,
+   "longest": 0.7,
+   "from": [
+    {
+     "file": "ladle-554557.mp3"
+    }
+   ],
+   "loud": 0.16
+  },
+  "crickets": {
+   "bank": "beds",
+   "kind": "bed",
+   "takes": 1,
+   "longest": 20,
+   "from": [
+    {
+     "file": "crickets-522298.mp3"
+    },
+    {
+     "file": "crickets-637416.mp3"
+    }
+   ],
+   "loud": 0.16,
+   "share": [
+    0.6,
+    1.0
+   ]
+  },
+  "dawnbirds": {
+   "bank": "beds",
+   "kind": "bed",
+   "takes": 1,
+   "longest": 24,
+   "from": [
+    {
+     "file": "dawnbirds-426276.mp3"
+    }
+   ],
+   "loud": 0.16
+  },
+  "floor-talk": {
+   "bank": "beds",
+   "kind": "bed",
+   "takes": 1,
+   "longest": 16,
+   "from": [
+    {
+     "file": "talk-240310.mp3"
+    }
+   ],
+   "dull": 2200
+  },
+  "bone-rasp": {
+   "bank": "bone",
+   "kind": "bouts",
+   "takes": 5,
+   "longest": 1.6,
+   "from": [
+    {
+     "file": "bone-rasp-825809.mp3"
+    },
+    {
+     "file": "bone-rasp-365422.mp3"
+    }
+   ]
+  },
+  "bone-try": {
+   "bank": "bone",
+   "kind": "bouts",
+   "takes": 3,
+   "longest": 6.8,
+   "from": [
+    {
+     "file": "bone-try-544107.mp3"
+    },
+    {
+     "file": "bone-try-315915.mp3"
+    }
+   ],
+   "clean": 0,
+   "dull": 3000
+  },
+  "bone-baleen": {
+   "bank": "bone",
+   "kind": "phrases",
+   "takes": 5,
+   "longest": 2.4,
+   "from": [
+    {
+     "file": "plait-202965.mp3"
+    },
+    {
+     "file": "shells-853538.mp3"
+    }
+   ],
+   "pitch": 0.7
+  },
+  "cap-quern": {
+   "bank": "cap",
+   "kind": "bouts",
+   "takes": 3,
+   "longest": 5.8,
+   "from": [
+    {
+     "file": "cap-quern-789451.mp3"
+    },
+    {
+     "file": "cap-quern-578491.mp3"
+    }
+   ],
+   "clean": 0.8
+  },
+  "cap-drip": {
+   "bank": "cap",
+   "kind": "hits",
+   "takes": 8,
+   "longest": 0.9,
+   "from": [
+    {
+     "file": "cap-drip-135410.mp3"
+    },
+    {
+     "file": "cap-drip-628404.mp3"
+    }
+   ]
+  },
+  "cap-boards": {
+   "bank": "cap",
+   "kind": "bouts",
+   "takes": 4,
+   "longest": 3.6,
+   "from": [
+    {
+     "file": "cap-boards-253090.mp3"
+    },
+    {
+     "file": "cap-boards-877196.mp3"
+    }
+   ]
+  },
+  "chalk-sheep": {
+   "bank": "chalk",
+   "kind": "phrases",
+   "takes": 7,
+   "longest": 1.8,
+   "from": [
+    {
+     "file": "chalk-sheep-709920.mp3"
+    },
+    {
+     "file": "chalk-sheep-668661.mp3"
+    }
+   ]
+  },
+  "chalk-bell": {
+   "bank": "chalk",
+   "kind": "hits",
+   "takes": 3,
+   "longest": 4.5,
+   "from": [
+    {
+     "file": "chalk-bell-693774.mp3"
+    }
+   ]
+  },
+  "chalk-mill": {
+   "bank": "chalk",
+   "kind": "bouts",
+   "takes": 3,
+   "longest": 6.8,
+   "from": [
+    {
+     "file": "chalk-mill-148292.mp3"
+    }
+   ],
+   "clean": 0.8
+  },
+  "cone-knap": {
+   "bank": "cone",
+   "kind": "hits",
+   "takes": 8,
+   "longest": 0.35,
+   "from": [
+    {
+     "file": "cone-knap-323452.mp3"
+    },
+    {
+     "file": "cone-knap-798394.mp3"
+    }
+   ]
+  },
+  "cone-forge": {
+   "bank": "cone",
+   "kind": "hits",
+   "takes": 7,
+   "longest": 1.2,
+   "from": [
+    {
+     "file": "cone-forge-452584.mp3"
+    }
+   ],
+   "dull": 5000
+  },
+  "cone-steam": {
+   "bank": "cone",
+   "kind": "bouts",
+   "takes": 2,
+   "longest": 8.5,
+   "from": [
+    {
+     "file": "cone-steam-870180.mp3"
+    },
+    {
+     "file": "cone-steam-234782.mp3"
+    }
+   ],
+   "clean": 0,
+   "dull": 3800
+  },
+  "giant-rope": {
+   "bank": "giant",
+   "kind": "phrases",
+   "takes": 6,
+   "longest": 1.8,
+   "from": [
+    {
+     "file": "giant-rope-862995.mp3"
+    },
+    {
+     "file": "giant-rope-861827.mp3"
+    }
+   ]
+  },
+  "giant-breath": {
+   "bank": "giant",
+   "kind": "bouts",
+   "takes": 3,
+   "longest": 6.5,
+   "from": [
+    {
+     "file": "giant-breath-25518.mp3",
+     "pitch": 0.45
+    },
+    {
+     "file": "giant-breath-832102.mp3",
+     "pitch": 0.42
+    }
+   ],
+   "dull": 700
+  },
+  "giant-scales": {
+   "bank": "giant",
+   "kind": "hits",
+   "takes": 7,
+   "longest": 0.6,
+   "from": [
+    {
+     "file": "giant-scales-386748.mp3"
+    },
+    {
+     "file": "giant-scales-498573.mp3"
+    }
+   ],
+   "dull": 4200
+  },
+  "hulks-hull": {
+   "bank": "hulks",
+   "kind": "bouts",
+   "takes": 5,
+   "longest": 4.0,
+   "from": [
+    {
+     "file": "hulks-hull-397620.mp3"
+    },
+    {
+     "file": "hulks-hull-851577.mp3"
+    }
+   ],
+   "clean": 1.0
+  },
+  "hulks-pump": {
+   "bank": "hulks",
+   "kind": "bouts",
+   "takes": 3,
+   "longest": 5.5,
+   "from": [
+    {
+     "file": "hulks-pump-153482.mp3"
+    },
+    {
+     "file": "hulks-pump-642790.mp3"
+    }
+   ],
+   "clean": 0.8
+  },
+  "hulks-caulk": {
+   "bank": "hulks",
+   "kind": "hits",
+   "takes": 7,
+   "longest": 0.4,
+   "from": [
+    {
+     "file": "hulks-caulk-621332.mp3"
+    }
+   ]
+  },
+  "rookery-birds": {
+   "bank": "rookery",
+   "kind": "bouts",
+   "takes": 4,
+   "longest": 9.8,
+   "from": [
+    {
+     "file": "rookery-birds-587956.mp3"
+    },
+    {
+     "file": "rookery-birds-352355.mp3"
+    }
+   ],
+   "clean": 0
+  },
+  "rookery-windlass": {
+   "bank": "rookery",
+   "kind": "bouts",
+   "takes": 4,
+   "longest": 4.6,
+   "from": [
+    {
+     "file": "rookery-windlass-491705.mp3"
+    }
+   ]
+  },
+  "rookery-turf": {
+   "bank": "rookery",
+   "kind": "bouts",
+   "takes": 5,
+   "longest": 1.6,
+   "from": [
+    {
+     "file": "rookery-turf-353907.mp3"
+    },
+    {
+     "file": "dig-384361.mp3"
+    }
+   ]
+  },
+  "salt-crust": {
+   "bank": "salt",
+   "kind": "bouts",
+   "takes": 5,
+   "longest": 1.8,
+   "from": [
+    {
+     "file": "salt-crust-721936.mp3"
+    },
+    {
+     "file": "salt-crust-624168.mp3"
+    }
+   ]
+  },
+  "salt-sweep": {
+   "bank": "salt",
+   "kind": "phrases",
+   "takes": 5,
+   "longest": 2.6,
+   "from": [
+    {
+     "file": "salt-sweep-130364.mp3"
+    },
+    {
+     "file": "salt-sweep-456763.mp3"
+    }
+   ]
+  },
+  "salt-rake": {
+   "bank": "salt",
+   "kind": "bouts",
+   "takes": 5,
+   "longest": 1.7,
+   "from": [
+    {
+     "file": "salt-rake-419925.mp3"
+    },
+    {
+     "file": "sweep-542678.mp3"
+    }
+   ]
+  },
+  "stilt-knock": {
+   "bank": "stilt",
+   "kind": "hits",
+   "takes": 7,
+   "longest": 0.7,
+   "from": [
+    {
+     "file": "stilt-knock-636080.mp3"
+    },
+    {
+     "file": "stilt-knock-480845.mp3"
+    }
+   ],
+   "dull": 3000
+  },
+  "stilt-beat": {
+   "bank": "stilt",
+   "kind": "hits",
+   "takes": 7,
+   "longest": 0.45,
+   "from": [
+    {
+     "file": "stilt-beat-519567.mp3"
+    },
+    {
+     "file": "stilt-beat-360894.mp3"
+    }
+   ]
+  },
+  "stilt-pot": {
+   "bank": "stilt",
+   "kind": "phrases",
+   "takes": 5,
+   "longest": 3.0,
+   "from": [
+    {
+     "file": "stilt-pot-173938.mp3"
+    },
+    {
+     "file": "stilt-pot-223050.mp3"
+    }
+   ]
+  }
+ }
+}
