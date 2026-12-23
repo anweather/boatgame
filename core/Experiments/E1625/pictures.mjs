@@ -56,6 +56,11 @@ export const views = {
     south: { eye: [-420, 6.1, -760], at: [-150, 100, -360], fov: 50, hour: 14.2, with: 'afloat' },
     top: { eye: [-287, 1.7, -141], at: [-320, 168, -20], fov: 70, hour: 15, with: '' },
     smoke: { eye: [-700, 6.1, -10], at: [0, 95, -10], fov: 40, hour: 9.5, with: 'afloat day:24 ship:90,0.9,3.22,9.4' },
+    vault: { eye: [-349, 3.2, -11.2], at: [-300, 52, -32], fov: 80, hour: 16.4, with: 'afloat' },
+    offnoon: { eye: [-690, 6.1, -60], at: [-330, 70, 0], fov: 50, hour: 12.2, with: 'afloat' },
+    offlow: { eye: [-690, 6.1, -60], at: [-330, 70, 0], fov: 50, hour: 17.5, with: 'afloat' },
+    back: { eye: [-120, 6.1, -30], at: [-300, 56, -4], fov: 62, hour: 17.4, with: 'afloat' },
+    causeway: { eye: [-399, 6.2, -73], at: [-352, 24, 10], fov: 66, hour: 15.6, with: 'afloat' },
   },
   levels: {
     near: { eye: [-462, 6.1, 66], at: [-372, 40, 66], fov: 60, hour: 15.6, with: 'afloat' },

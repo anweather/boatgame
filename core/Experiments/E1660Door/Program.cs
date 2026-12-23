@@ -1,4 +1,4 @@
-// The Evening Door in broken rock (#1660), a look at a time: `e1660door look <kept folder> <columns: none|straight|sheaf|rays> <step> <out folder> <eyes: name,name> [--wide 1200] [--light noon,low] [--grey]` bakes the squares those eyes see (falls and all kept in the folder) and draws them with the experiment's ray tracer; `make <kept folder> <columns> <step> <out folder>` bakes the whole ring and writes rock.bin; `weigh <folder of rock.bin>` says how many faces each eye is shown. Through ../E1661/run.mjs's way (run.mjs here) each step says its seconds.
+// The Evening Door in broken rock (#1660), a look at a time: `e1660door look <kept folder> <columns|blocks> <step> <out folder> <eyes: name,name> [--wide 1200] [--light noon,low] [--grey]` bakes the squares those eyes see (falls and all kept in the folder) and draws them with the experiment's ray tracer; `make <kept folder> <columns|blocks> <step> <out folder>` bakes the whole ring and writes rock.bin; `weigh <folder of rock.bin>` says how many faces each eye is shown. Through ../E1661/run.mjs's way (run.mjs here) each step says its seconds.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -45,8 +45,7 @@ public static class E1660Program
             Say("drawn");
             return 0;
         }
-        ColumnStand? stand = args[2] == "none" ? null : Enum.Parse<ColumnStand>(args[2], true);
-        var bake = new DoorBake(field, stand);
+        var bake = new DoorBake(field, args[2] == "columns");
         if (Given("--say", "0") == "1") bake.says = Say;
         var tiles = bake.Tiles().ToList();
         Say($"{tiles.Count} squares of rock");

@@ -25,12 +25,12 @@ public sealed class DoorPiece
 
 public sealed class DoorBake
 {
-    public const float Tile = 96f, Margin = 24f;
-    public const int Seed = 1660, Winters = 40, Fresh = 220;
+    public const float Tile = 96f, Margin = 24f, Fine = 0.4f;
+    public const int Seed = 1660, Winters = 40, Fresh = 220, LengthsFrom = 90000000;
     static readonly Vector3 lo = new(-640f, -24f, -640f), hi = new(640f, 360f, 640f);
 
     public readonly DoorField field;
-    public readonly ColumnStand? stand;
+    public readonly bool columns;
     readonly float[] lip;
     readonly ConcurrentDictionary<ulong, byte> gone = new();
     readonly ConcurrentBag<(Vector3 at, float volume)> fell = new();
@@ -38,10 +38,10 @@ public sealed class DoorBake
     public DoorHeaps heaps;
     public Action<string> says = _ => { };
 
-    public DoorBake(DoorField field, ColumnStand? stand)
+    public DoorBake(DoorField field, bool columns)
     {
         this.field = field;
-        this.stand = stand;
+        this.columns = columns;
         lip = field.big.Rims();
     }
 
@@ -178,12 +178,12 @@ public sealed class DoorBake
         var went = new int[g.Length];
         for (int l = 0; l < g.Length; l++)
             if (gone.TryGetValue(tree.paths[l], out byte at)) (g[l], went[l]) = (true, at);
-        return new DoorBody(field, tree, new WornRock(tree, field.Old, 2.6f, 0.85f, Uneven), g, went, heaps, stand);
+        return new DoorBody(field, tree, new WornRock(tree, field.Old, 2.6f, 0.85f, Uneven), g, went, heaps, columns);
     }
 
     public DoorPiece Kept(string folder, int i, int j, float step, bool stones)
     {
-        string path = Path.Combine(folder, $"skin-{stand?.ToString() ?? "Blocks"}-{step.ToString(System.Globalization.CultureInfo.InvariantCulture)}-{(stones ? 1 : 0)}-{i}-{j}.bin");
+        string path = Path.Combine(folder, $"skin-{(columns ? "Columns" : "Blocks")}-{step.ToString(System.Globalization.CultureInfo.InvariantCulture)}-{(stones ? 1 : 0)}-{i}-{j}.bin");
         if (!File.Exists(path))
         {
             var made = Skin(i, j, step, stones);
@@ -223,13 +223,57 @@ public sealed class DoorBake
         return piece;
     }
 
+    bool Finer(int i, int j) => columns && DoorBody.Touches(i * Tile, j * Tile, (i + 1) * Tile, (j + 1) * Tile);
+
+    static void Clip(RockSkin skin, int axis, float wall, float keeps)
+    {
+        float Past(int v) => (axis == 0 ? skin.at[v].x : skin.at[v].z) is var a && Mathf.Abs(a - wall) < 0.002f ? 0f : (a - wall) * keeps;
+        var cuts = new Dictionary<(int, int), int>();
+        int Cut(int a, int b)
+        {
+            var key = a < b ? (a, b) : (b, a);
+            if (cuts.TryGetValue(key, out int m)) return m;
+            Vector3 p = skin.at[a], q = skin.at[b];
+            if (p.x > q.x || p.x == q.x && (p.y > q.y || p.y == q.y && p.z > q.z)) (p, q) = (q, p);
+            float u = axis == 0 ? (wall - p.x) / (q.x - p.x) : (wall - p.z) / (q.z - p.z);
+            var at = Vector3.Lerp(p, q, u);
+            skin.at.Add(axis == 0 ? new Vector3(wall, at.y, at.z) : new Vector3(at.x, at.y, wall));
+            return cuts[key] = skin.at.Count - 1;
+        }
+        var kept = new List<int>(skin.tris.Count);
+        var ring = new List<int>(4);
+        for (int t = 0; t < skin.tris.Count; t += 3)
+        {
+            ring.Clear();
+            for (int k = 0; k < 3; k++)
+            {
+                int a = skin.tris[t + k], b = skin.tris[t + (k + 1) % 3];
+                float x = Past(a), y = Past(b);
+                if (x >= 0f) ring.Add(a);
+                if (x > 0f && y < 0f || x < 0f && y > 0f) ring.Add(Cut(a, b));
+            }
+            for (int k = 1; k + 1 < ring.Count; k++)
+                if (Past(ring[0]) + Past(ring[k]) + Past(ring[k + 1]) > 0f) kept.AddRange(new[] { ring[0], ring[k], ring[k + 1] });
+        }
+        skin.tris.Clear();
+        skin.tris.AddRange(kept);
+    }
+
     public DoorPiece Skin(int i, int j, float step, bool stones)
     {
         var body = Body(i, j);
         says($"  {i},{j} cut");
+        bool fine = Finer(i, j);
+        var parts = new[] { Finer(i - 1, j) != fine, Finer(i + 1, j) != fine, Finer(i, j - 1) != fine, Finer(i, j + 1) != fine };
+        if (fine) step = Fine;
         float x0 = i * Tile, z0 = j * Tile, more = 8f * step;
+        float west = parts[0] ? 2f * step : 0f, east = parts[1] ? 2f * step : 0f, south = parts[2] ? 2f * step : 0f, north = parts[3] ? 2f * step : 0f;
         Vector3 from = new(x0 - more, -16f, z0 - more), to = new(x0 + Tile + more, 352f, z0 + Tile + more);
-        var skin = new RockSkin(body).Made(from, to, step, p => p.x >= x0 && p.x < x0 + Tile && p.z >= z0 && p.z < z0 + Tile);
+        var skin = new RockSkin(body).Made(from, to, step, p => p.x >= x0 - west && p.x < x0 + Tile + east && p.z >= z0 - south && p.z < z0 + Tile + north);
+        if (parts[0]) Clip(skin, 0, x0, 1f);
+        if (parts[1]) Clip(skin, 0, x0 + Tile, -1f);
+        if (parts[2]) Clip(skin, 2, z0, 1f);
+        if (parts[3]) Clip(skin, 2, z0 + Tile, -1f);
         says($"  {i},{j} skinned, {skin.tris.Count / 3} faces");
         var used = new int[skin.at.Count];
         var at = new List<Vector3>();
@@ -269,6 +313,14 @@ public sealed class DoorBake
             float u = Shaping.Unit(k, i - 7 * j, 1704), low = Mathf.Clamp01(1f - level / 30f);
             some.Add(new LooseStone { at = new Vector3(p.x, level + 1.5f, p.y), volume = 0.15f + (1.5f + 22f * low) * u * u * u * u, winter = 30, key = 50000000 + k });
         }
+        for (int k = 0, key = LengthsFrom; k < 420 && Finer(i, j); k++, key++)
+        {
+            while (DoorStones.Shape(key) % 3 != 2) key++;
+            var p = new Vector3(x0 + Tile * Shaping.Unit(k, i + 50, 1705), 9f, z0 + Tile * Shaping.Unit(k, j + 50, 1706));
+            if (!body.Zone(p) || field.Old(new Vector3(p.x, 3f, p.z)) is < 0.5f or > DoorBody.StubsReach || body.Solid(p)) continue;
+            while (p.y > -1.5f && !body.Solid(p)) p.y -= 0.3f;
+            if (p.y > -1.5f) some.Add(new LooseStone { at = p + Vector3.up * 1.4f, volume = 0.8f + 3f * Shaping.Unit(k, i - 7 * j, 1707), winter = 30, key = key });
+        }
         if (some.Count == 0) return new List<RockPiece>();
         float top = Mathf.Min(350f, some.Max(s => s.at.y) + 8f);
         Vector3 a = new(x0 - 30f, -16f, z0 - 30f), b = new(x0 + Tile + 30f, top, z0 + Tile + 30f);
@@ -283,6 +335,7 @@ public sealed class DoorBake
             p.leaf = shape;
             p.winter = s.winter;
             p.at = s.at;
+            if (s.key >= LengthsFrom) p.turn = Quaternion.AngleAxis(360f * U(7), Vector3.up) * Quaternion.AngleAxis(84f, Vector3.right);
             var way = field.Out(s.at, 3f);
             way = new Vector3(way.x, 0f, way.z).normalized;
             for (int k = 0; k < 30 && s.key < 50000000 && field.Old(p.at) < p.round * 0.8f; k++) p.at += way * 0.6f + Vector3.up * 0.1f;

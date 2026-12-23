@@ -1,4 +1,4 @@
-// The Evening Door's rock held to plain rules (#1660): columns fill the stone and find their own place again, a flat face becomes a few triangles and stays closed, no ray slips between two finenesses of neighbours, what is kept reads back, the way in stays open and the way up stays where it was.
+// The Evening Door's rock held to plain rules (#1660): a flat face becomes a few triangles and stays closed, no ray slips between two finenesses of neighbours, what is kept reads back, the way in stays open and the way up stays where it was.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,21 +8,6 @@ using UnityEngine;
 public class DoorInRockTests
 {
     static readonly Lazy<DoorField> field = new(() => new DoorField(new DoorBig(), System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"door-field-{Guid.NewGuid():N}.bin")));
-
-    [TestCase(ColumnStand.Straight)]
-    [TestCase(ColumnStand.Sheaf)]
-    [TestCase(ColumnStand.Rays)]
-    public void EveryDrumIsFoundAgainFromItsMiddle(ColumnStand stand)
-    {
-        var columns = DoorBody.Columns(stand);
-        for (int k = 0; k < 400; k++)
-        {
-            var p = new Vector3(-420f + 200f * Shaping.Unit(k, 1, 1), 1f + 110f * Shaping.Unit(k, 2, 1), -110f + 200f * Shaping.Unit(k, 3, 1));
-            Assert.That((columns.Back(columns.Laid(p)) - p).magnitude, Is.LessThan(0.25f), $"{p}");
-            var drum = columns.At(p);
-            Assert.That(columns.At(columns.Middle(drum)).Same(drum), $"{p}");
-        }
-    }
 
     static (Vector3[] at, int[] tris) Sheet(int n, float step, Func<float, float, float> high, float x0 = 0f)
     {
@@ -102,7 +87,7 @@ public class DoorInRockTests
     [Test]
     public void TheWayInStaysOpenThroughTheColumns()
     {
-        var body = new DoorBake(field.Value, ColumnStand.Sheaf).Body(-4, -1);
+        var body = new DoorBake(field.Value, true).Body(-4, -1);
         int stone = 0, asked = 0;
         for (int k = 0; k < 60000; k++)
         {
