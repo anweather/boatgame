@@ -83,7 +83,14 @@ export function horizonRow(pitch, fov) {
   return 0.5 + Math.tan(rad(pitch)) / (2 * Math.tan(rad(fov) / 2));
 }
 
-const sizes = { float: 1, vec2: 2, vec3: 3, vec4: 4, mat4: 16, int: 1, uint: 1 };
+const sizes = { float: 1, vec2: 2, vec3: 3, vec4: 4, mat4: 16, int: 1, uint: 1, float16_t: 1, f16vec2: 2, f16vec3: 3, f16vec4: 4 };
+
+export function toHalf(x) {
+  const sign = x < 0 || Object.is(x, -0) ? 0x8000 : 0, size = Math.min(Math.abs(x), 65504);
+  if (size < 2 ** -24) return sign;
+  const e = Math.max(Math.floor(Math.log2(size)), -14), whole = Math.round(size / 2 ** (e - 10));
+  return sign + (e + 14) * 1024 + whole;
+}
 
 export function uniformBlock(reflect, globals) {
   const ubo = reflect.ubos?.[0];
@@ -108,8 +115,9 @@ export function uniformBlock(reflect, globals) {
       for (let c = 0; c < each; c++) {
         const x = values[i * each + c];
         if (x === undefined) continue;
-        const at = m.offset + i * stride + c * 4;
+        const narrow = m.type.includes('16'), at = m.offset + i * stride + c * (narrow ? 2 : 4);
         if (m.type === 'int' || m.type === 'uint') bytes.writeInt32LE(x, at);
+        else if (narrow) bytes.writeUInt16LE(toHalf(x), at);
         else bytes.writeFloatLE(x, at);
       }
   }

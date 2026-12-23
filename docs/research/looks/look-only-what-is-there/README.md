@@ -83,3 +83,29 @@ Counted from the shaders' keyword lines (`cost.mjs variants`), a graphics interf
 Every mix of ours can occur: the looks are switches, a storm can stand under a low sun, and what cannot (the skybox both marching and laying in the kept clouds; two of the sea's looks by two
 keywords) was made impossible by putting them in one keyword line, so there is nothing of ours to strip. Of the sea's 384, Unity's own four lines make 32 to each of ours (with the hull it is kept out of, 64); those
 its settings rule out it strips itself (`m_StripUnusedVariants` is on): the screen-space shadows, which no renderer here uses, are a quarter. How many are left only the build's log says.
+
+## Half-width numbers, a try, left off
+
+On a Mac every number is 32 bits, also where a shader says `half`. **What the setting would change** (`shaderPrecisionModel` in ProjectSettings, now 0, the platform's default; Player Settings, Shader Precision Model,
+Unified, by [Unity's page](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/ShaderPrecisionModel.html)): `half` becomes `min16float` on every platform, so on the Mac and on the PC at once; a plain
+sampler reads at full width unless it says otherwise, as desktops do now; buffers keep their layout. That is 971 uses in 70 of our shader files, and Unity's own; every shader compiles again, and the golden views are
+to be looked at on both machines. The clouds' march holds no `half`, so the setting alone does nothing for it.
+
+`halves.mjs` writes a copy of the sky's shaders with half-width numbers in the march and the bench draws it with true 16-bit ones (`SKY_BENCH_HALF=1`); the game's shaders are untouched.
+Ten skies (noon, a low sun, dusk, night, a storm, each with no look and every look) at 640x360, against 32 bits:
+
+| what is 16 bits | the picture moves by at most, of 255 | pixels moved by more than 2 |
+|---|---|---|
+| the setting alone, the sky | 0 | none |
+| the setting alone, seven seas | 5 (looking at a low sun; else 1) | 3 of 230,400 |
+| and the clouds' colours and light | 1 | none |
+| and the clouds' thickness and shares | 29 | 0.3% at the worst view |
+
+The sheet: `half-numbers.jpg`, the difference twenty times over.
+
+- **Can be half without the eye telling:** the clouds' colours and light, but for the sunlight on a cloud and what is made of it (`sunlit`, `rimHere`, `l`, `GoldHeld`). Toward a low sun with `-cloud-rim` that light
+  passes 65,504, the most a half can hold, and the first try drew the whole picture white.
+- **Moves single points at clouds' edges:** thickness. I do not see it in a still; in motion it was not looked at.
+- **Must stay wide:** places, distances, the pull of the wind on a place, and how much light a ray has left.
+- **What it gives:** on AMD's compiler nothing: the same registers, some 5% more instructions with the thickness halved, for most sums still meet a wide number, and each meeting is a change of width. Apple's cards change
+  width for free and count registers by halves, so only the Mac can say. The light alone is too little of the march to expect much (33 of some 4,400 sums).

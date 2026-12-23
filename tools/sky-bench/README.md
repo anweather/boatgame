@@ -113,3 +113,8 @@ machine with Unity: it has never been run.
 `node --test tools/sky-bench/lib.test.mjs` (with the tools' tests): the passes taken out of their `.shader` files, the
 camera, the globals packed as the compiled block lays them out, the tone curve's numbers, the PNG and the dumper's
 code; none needs dxc, Vulkan or Unity.
+
+## Half-width numbers (`halves.mjs`, #1647)
+
+`node tools/sky-bench/halves.mjs <folder> [march|light|none]` writes a copy of the sky's shaders with 16-bit numbers in the clouds' march; draw it with `SKY_BENCH_HALF=1 SKY_BENCH_SHADERS=<folder>/Sky/Shaders`.
+`SKY_BENCH_HALF=1` makes every `half` of the sky's and the sea's shaders a true 16-bit number, as Unity's Unified precision model would. The answer: `docs/research/looks/look-only-what-is-there/README.md`.
