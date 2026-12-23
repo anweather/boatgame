@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// The kinds of ask (D25): each makes one ask from the asker's place, the day and a slot (all from the seed, D2) and what it may know of the world (IAskWorld): gather (on its own shore, K29), fetch, carry, ferry, find, chart, catch, raise, hunt, race, supply, sound, weather. A new kind is a new class here and a row in All; an archetype that finds nothing to ask (no wreck near, no fish) gives null and the board tries the next.
+// The kinds of ask (D25): each makes one ask from the asker's place, the day and a slot (all from the seed, D2) and what it may know of the world (IAskWorld): gather (on its own shore, K29), fetch, carry, ferry, find, chart, catch, raise, hunt, race, supply, sound, weather. A new kind is a new class here and a row in All; one that nothing in the game does yet, or that needs a better boat, has a row in Waits until it can be done (#1641); an archetype that finds nothing to ask (no wreck near, no fish) gives null and the board tries the next.
 public interface IAskWorld
 {
     IReadOnlyList<int> Near(int place, int most);
@@ -75,6 +75,16 @@ public abstract class Archetype
     {
         new FetchAsk(), new CarryAsk(), new FerryAsk(), new FindAsk(), new ChartAsk(), new CatchAsk(), new RaiseAsk(), new HuntAsk(), new RaceAsk(), new SupplyAsk(), new SoundAsk(), new StormAsk(),
     };
+
+    public static readonly Dictionary<string, AskBoat?> Waits = new()
+    {
+        ["raise"] = null,
+        ["hunt"] = null,
+        ["sound"] = AskBoat.Canoe,
+        ["weather"] = AskBoat.Ship,
+    };
+
+    public bool DoneBy(AskBoat boat) => !Waits.TryGetValue(Id, out var least) || least != null && boat >= least;
 
     public static readonly Archetype[] Near =
     {
@@ -253,7 +263,7 @@ public sealed class RaceAsk : Archetype
         var a = New(s, "My boat is faster than yours. To there and back before mine.", Trip(s, w, s.place, to) * 2);
         a.steps.Add(S(DeedKind.Reached, AskStep.AnyThing, to, 1));
         a.steps.Add(S(DeedKind.Reached, AskStep.AnyThing, s.place, 1));
-        a.until = s.Start + 2.0 * s.pace.Seconds(km) * s.pace.raceTimes;
+        a.lasts = 2.0 * s.pace.Seconds(km) * s.pace.raceTimes;
         return a;
     }
 }

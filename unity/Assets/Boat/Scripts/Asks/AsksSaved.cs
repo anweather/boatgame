@@ -76,7 +76,7 @@ public static class AsksSaved
     {
         Line(sb, "ask").And(today ? 1 : 0).And(Word(a.id)).And(Word(a.archetype)).And(a.giver).And((int)a.state).And(D(a.offered)).And(D(a.until))
             .And(a.inOrder ? 1 : 0).And(a.onDelivery ? 1 : 0).And(a.reward.coins).And(a.reward.standing).And(a.standingGot).And(a.standingThere)
-            .And(Word(asks.TakerOf(a))).And(Word(a.by)).And(Word(a.reward.unlock)).And(Word(a.words)).Append('\n');
+            .And(Word(asks.TakerOf(a))).And(Word(a.by)).And(Word(a.reward.unlock)).And(Word(a.words)).And(D(a.lasts)).Append('\n');
         foreach (var s in a.steps) Line(sb, "step").And((int)s.kind).And(Word(s.what)).And(s.where).And(s.need).And(s.done).Append('\n');
         foreach (var g in a.reward.goods) Line(sb, "pays").And(g.Value).And(Word(g.Key)).Append('\n');
     }
@@ -162,6 +162,7 @@ public static class AsksSaved
         ask.reward.coins = I(w[10]);
         ask.reward.standing = I(w[11]);
         ask.reward.unlock = Unword(w[16]);
+        if (w.Length > 18) ask.lasts = D(w[18]);
         return ask;
     }
 }

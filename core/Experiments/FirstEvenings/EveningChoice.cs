@@ -188,7 +188,7 @@ public sealed partial class EveningCrew
 
     List<Ask> Board()
     {
-        var board = BoardTrial.For(e.seed, at, day, sea, Reach, rules);
+        var board = BoardTrial.For(e.seed, at, day, sea, boat, rules);
         var asks = new List<Ask>();
         foreach (var a in board)
         {
@@ -230,7 +230,7 @@ public sealed partial class EveningCrew
                 o.worth = r.why == Why.Can && score >= temper.leastRate;
                 e.offered.Add(o);
             }
-            if (a.state != AskState.Offered || r.why != Why.Can || purse.coins < r.cost || now + r.seconds * temper.slack > a.until) continue;
+            if (a.state != AskState.Offered || r.why != Why.Can || purse.coins < r.cost || now + r.seconds * temper.slack > a.DueBy(now)) continue;
             best = Math.Max(best, score);
             if (score >= temper.leastRate) takeable.Add((a, r, score));
         }
@@ -243,7 +243,7 @@ public sealed partial class EveningCrew
             if (stops.Count > 0)
             {
                 double marginal = Tour(stops.Union(r.stops).ToList()) - Tour(stops) + r.work;
-                if ((Pay(a) - r.cost) / Math.Max(LeastMinutes, marginal) < temper.leastRate || now + (Tour(stops) * HurryGuess * 60.0 + r.seconds) * temper.slack > a.until) continue;
+                if ((Pay(a) - r.cost) / Math.Max(LeastMinutes, marginal) < temper.leastRate || now + (Tour(stops) * HurryGuess * 60.0 + r.seconds) * temper.slack > a.DueBy(now)) continue;
             }
             if (Reckon(a).why != Why.Can || !journal.Take(a, now)) continue;
             takenAt[a.id] = now;
@@ -397,7 +397,7 @@ public sealed partial class EveningCrew
         }
         To(a.PaysAt);
         if (kg > Ashore.Kg(boat)) Not(Why.TooHeavy);
-        if (now + r.seconds > a.until) Not(Why.TooLate);
+        if (now + r.seconds > a.DueBy(now)) Not(Why.TooLate);
         return r;
     }
 

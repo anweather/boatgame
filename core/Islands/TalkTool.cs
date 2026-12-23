@@ -123,7 +123,7 @@ public static class TalkTool
         return m;
     }
 
-    static Ask Copy(Ask a) => new Ask { id = a.id, archetype = a.archetype, words = a.words, giver = a.giver, offered = a.offered, until = a.until, steps = a.steps, reward = a.reward, onDelivery = a.onDelivery, state = a.state };
+    static Ask Copy(Ask a) => new Ask { id = a.id, archetype = a.archetype, words = a.words, giver = a.giver, offered = a.offered, until = a.until, lasts = a.lasts, steps = a.steps, reward = a.reward, onDelivery = a.onDelivery, state = a.state };
 
     public static List<string> Scene(Walk w, TalkSettings s)
     {

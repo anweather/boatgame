@@ -907,7 +907,7 @@ public sealed class PlayedCrew
     void Board()
     {
         lookedOn[at] = day;
-        var board = AskBoard.For(seed, at, day, sea, AskBoard.Slots, pace);
+        var board = AskBoard.For(seed, at, day, sea, AskBoard.Slots, pace, new AskTerms { boat = boat });
         var run = at == home && plays != CrewPlays.TradeOnly && marketTerms != null && !marketRuns.Exists(r => !r.sold && !dropped.Contains(r.ask.id)) ? MarketRun.Offer(economy, home, day, sea, boat, pace, marketTerms) : null;
         if (run != null) board.Add(run.ask);
         var scored = new List<(Ask ask, double score, int worth, int unbacked, bool strung)>();
@@ -1043,7 +1043,7 @@ public sealed class PlayedCrew
             alone += WaySeconds(from, p);
             from = p;
         }
-        if (double.IsInfinity(alone) || now + alone > a.until) return (false, null, 0, 0, 0);
+        if (double.IsInfinity(alone) || now + alone > a.DueBy(now)) return (false, null, 0, 0, 0);
         return (true, stops, alone, actions, cost);
     }
 
