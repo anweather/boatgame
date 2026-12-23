@@ -1,4 +1,4 @@
-# Everything new, in one round: what to look at (branch stack/1223-story-on-play)
+# Everything new, in one round: what to look at (branch stack/1223-story-gate)
 
 One builder with Unity, about two hours. Nothing here has been seen in Unity by the people who made it, unless it says so.
 The parts that are on and off are said in one line of the log at the start: `NEW PARTS on: ...; off: ...`.
@@ -80,6 +80,16 @@ folder; the log says the path it looked for). A town is asked for by name; witho
 | A vast island: `node core/Islands` `sizes chart 1 <picture>` shows where | come in from 12 km, land, walk | no pop as it is made whole at 5 km, frames a second, memory; with `-made-islands` | |
 | The home stall and the first city's yard | look at the board and the yard's quote | the rules say 8 gold for the ship, 60 bronze for the rack, 90 and six flax for the shelter. With `-trade` the stall sells the rack and the shelter and the raft begins bare; without it `-raft-made` shows her whole. The ship's pieces are in the same book: nobody sells them at the yard yet but the Debug page. Save and load, still there | |
 | The great storm (S06), brought on by hand | stay through it | a wall, three pushes, a still eye, the second wind from the other side | |
+
+## The Mac's small batch (always on, no switch unless one is named)
+
+| Place and hour | Do | Look for | To have it as it was |
+|---|---|---|---|
+| The log, first minute | read the line `CLOUDS light` or `CLOUDS full` | full clouds on this card, light ones on a weak card at the middle detail; moving Detail in the menu changes it and says so | `-detail`, or `-clouds-light` for the light ones on any card |
+| The village's fire, and the beach by the dock | sit on the flat stones | level, dry, out of every way, one where a sitter sees the sea | |
+| Home and its peak, 21:00 to 23:00, from the sea | look for pale ovals over the island | none: they were the peak's cloud cap | |
+| Straight above an island, by the free camera | go up through the height where it hands over to its far shape | no pop, no two shapes at once | |
+| Any stream of the sea, the sail down | let go a loose thing and float beside the raft | the three go together | |
 
 `-song` lets the old song and the storm's sounds be made, but nothing in play asks for them yet; their 24 sound files are not in the branch.
 
