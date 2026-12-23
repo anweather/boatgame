@@ -12,6 +12,7 @@
 
 path docs/                              nothing
 path tools/                             nothing
+path tools/kit-bench/walks/             own
 path **.md                              nothing
 path .claude/                           nothing
 path .github/                           nothing

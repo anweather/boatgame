@@ -44,6 +44,8 @@ public static class HulkInside
         return b.mirrored ? new Vector3(-down.x, down.y, down.z) : down;
     }
 
+    const float HangsAt = 1.55f;
+
     public static List<Vector2> Edge(HullForm h, float from, float to, float y, float inset, float cut = 0f)
     {
         var ring = new List<Vector2>();
@@ -51,7 +53,7 @@ public static class HulkInside
             for (int i = 0; i <= 7; i++)
             {
                 float s = Mathf.Lerp(from, to, (hand < 0f ? i : 7 - i) / 7f);
-                ring.Add(P(h.On(Mathf.Min(s, h.length - 0.02f), y, hand * (h.Wide(s, y) - inset))));
+                ring.Add(P(h.On(Mathf.Min(s, h.length - 0.02f), y, hand * (Mathf.Min(h.Wide(s, y), h.Wide(s, y + HangsAt) + 0.05f) - inset))));
             }
         return ring;
     }
@@ -278,8 +280,8 @@ public static class HulkInside
                     foreach (float x in new[] { -0.2f, 0.12f, 0.3f }) g.Tube(new[] { V(x - 0.05f, 1.2f + 0.3f * Mathf.Abs(x), 0.09f), V(x + 0.05f, 1.2f + 0.3f * Mathf.Abs(x), 0.09f) }, _ => 0.045f, 7, (_, _) => x > 0f ? Red : Bleached);
                     break;
                 case 4:
-                    foreach (float d in new[] { -1f, 1f }) c.Spar(d < 0f ? Fresh : Plank, V(-0.8f * d, 1f, 0.06f), V(0.8f * d, 1.72f, 0.06f), 0.045f, 5);
-                    foreach (float d in new[] { -1f, 1f }) c.Box(d < 0f ? Red : Bleached, V(0.66f * d, 1.655f, 0.07f), V(0.36f, 0.13f, 0.022f), Quaternion.Euler(0f, 0f, 24f * d));
+                    foreach (float d in new[] { -1f, 1f }) c.Spar(d < 0f ? Fresh : Plank, V(-0.52f * d, 0.9f, 0.1f), V(0.52f * d, 1.72f, 0.1f), 0.045f, 5);
+                    foreach (float d in new[] { -1f, 1f }) c.Box(d < 0f ? Red : Bleached, V(0.44f * d, 1.6f, 0.11f), V(0.32f, 0.13f, 0.022f), Quaternion.Euler(0f, 0f, 38f * d));
                     break;
                 case 5:
                     c.Box(Bleached, V(0f, 1.42f, 0.03f), V(0.95f, 0.2f, 0.035f));
@@ -305,7 +307,7 @@ public static class HulkInside
         g.within = was;
     }
 
-    public static void Overhead(KitRecipe r, Grown g, HulkRoom room, KitStorey lit, Vector3 plumb, int seed, int most, Vector2 clear)
+    public static void Overhead(KitRecipe r, Grown g, HulkRoom room, KitStorey lit, Vector3 plumb, int seed, int most, HulkLadder climb)
     {
         bool was = g.within;
         var shown = g.shown;
@@ -318,7 +320,7 @@ public static class HulkInside
         {
             float x0 = room.edge.Min(p => p.x), x1 = room.edge.Max(p => p.x), z0 = room.edge.Min(p => p.y), z1 = room.edge.Max(p => p.y);
             var at = new Vector2(Mathf.Lerp(x0, x1, U(seed, k, 9481)), Mathf.Lerp(z0, z1, U(seed, k, 9482)));
-            if (room.Inside(at) < 0.7f || Vector2.Distance(at, clear) < 1.7f || room.placed.Any(q => q.thing.name.Contains("table") && Vector2.Distance(q.On(0f, q.thing.deep * 0.5f), at) < 1f)) continue;
+            if (room.Inside(at) < 0.7f || SettlementSums.Nearest(new[] { climb.On(0f), climb.On(climb.Long) }, at, out _) < 1.6f || room.placed.Any(q => q.thing.name.Contains("table") && Vector2.Distance(q.On(0f, q.thing.deep * 0.5f), at) < 1f)) continue;
             var hook = new Vector3(at.x, up, at.y);
             switch (room.high < 2.6f ? 1 : (hung + Mathf.Abs(seed)) % 6)
             {

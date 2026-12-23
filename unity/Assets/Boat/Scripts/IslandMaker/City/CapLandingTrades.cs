@@ -169,6 +169,15 @@ public static partial class CapLandingKit
         r.Door(x, wide, high, face, FloorTop);
         r.Threshold(new Vector3(x - half + 0.08f, FloorTop, face), new Vector3(x + half - 0.08f, FloorTop + high - 0.06f, front), face);
         r.Room(new Vector3(x - inner, FloorTop, front), new Vector3(x + inner, FloorTop + high, back));
+        var lit = LitBy(r, w, FloorTop - 0.02f, w.high);
+        DoorLight(lit, w, FloorTop);
+        for (int k = 0; k < 40; k++)
+        {
+            var ring = new[] { 0.3f, 1f, 1.75f }.Select(y => Flat(CapGrowth.OnWall(w, Round * k / 40f, y, -w.thick - 0.12f)));
+            lit.outline.Add(ring.OrderBy(q => Vector2.Distance(q, Flat(w.at))).First());
+        }
+        lit.stands.Add(("inside the door", new Vector3(x, FloorTop, front + 0.1f)));
+        lit.stands.Add(("the middle of the floor", new Vector3(x, FloorTop, back - 0.1f)));
         if (wide > 2f) return;
         r.Within = true;
         r.Begin(KitPart.Post, Tuff);
@@ -188,4 +197,6 @@ public static partial class CapLandingKit
         r.Glow(SolidShape.Dome, Lantern, new Vector3(x, 1.4f, from), Vector3.one * 0.5f, Quaternion.identity);
         g.within = false;
     }
+
+    static Vector2 Flat(Vector3 p) => new(p.x, p.z);
 }
