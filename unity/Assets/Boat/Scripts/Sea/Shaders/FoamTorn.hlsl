@@ -4,7 +4,7 @@
 
 float4 _FoamTorn;
 
-static const half3 TornWhite = half3(0.97, 0.99, 1.0), TornGrey = half3(0.42, 0.56, 0.68), TornStain = half3(0.055, 0.27, 0.42);
+static const half3 TornWhite = half3(0.97, 0.99, 1.0), TornGrey = half3(0.3, 0.42, 0.53), TornStreak = half3(0.55, 0.68, 0.78), TornStain = half3(0.055, 0.27, 0.42);
 static const float TornMean = 0.548, TornSpread = 0.218, TornCapArea = 2.5, TornCapLives = 6.0, TornCapsInside = 0.55, TornCapsFrom = 60.0, TornCapsWhole = 130.0;
 
 struct TornPattern
@@ -105,8 +105,8 @@ float3 TornFoam(float2 still, float4 kept, half3 light, half3 color, out float c
     TornPattern bend = TornAlong(still, dx, dy, float2(61.0, 23.0), 0.17);
     float2 bent = still + bend.height * 0.9 * float2(-_SeaStreakA.y, _SeaStreakA.x);
     TornPattern broad = TornAlong(bent, dx, dy, float2(34.0, 5.3), 0.0);
-    TornPattern thin = TornAlong(bent, dx, dy, float2(13.0, 1.7), 0.43);
-    TornPattern hairs = TornAlong(bent, dx, dy, float2(7.0, 0.62), 0.83);
+    TornPattern thin = TornAlong(bent, dx, dy, float2(21.0, 1.9), 0.43);
+    TornPattern hairs = TornAlong(bent, dx, dy, float2(11.0, 0.7), 0.83);
     TornPattern rags = TornAlong(bent, dx, dy, float2(3.1, 4.7), 0.71);
     TornPattern crumbs = TornAlong(still, dx, dy, float2(0.83, 1.1), 0.29);
 
@@ -127,17 +127,17 @@ float3 TornFoam(float2 still, float4 kept, half3 light, half3 color, out float c
     float old = TornCover(patches, lerp(1.8, 0.0, sqrt(lying)), 0.75 + 1.3 * patchLost) * smoothstep(0.02, 0.35, kept.x) * 0.55;
 
     float dragged = saturate(kept.y / 0.8);
-    float lines = 0.45 * broad.height + 0.75 * thin.height + 0.5 * hairs.height + 0.15 * crumbs.height + 0.4 * froth;
+    float lines = 0.4 * broad.height + 0.8 * thin.height + 0.7 * hairs.height + 0.1 * crumbs.height + 0.28 * froth;
     float linesLost = 0.25 * broad.lost + 0.45 * thin.lost + 0.3 * hairs.lost;
-    float streaks = TornCover(lines, lerp(1.7, 0.05, sqrt(dragged)), 0.7 + 1.3 * linesLost) * smoothstep(0.03, 0.4, kept.y) * 0.82;
+    float streaks = TornCover(lines, lerp(1.7, 0.15, sqrt(dragged)), 0.8 + 1.3 * linesLost) * smoothstep(0.03, 0.4, kept.y) * 0.82;
 
-    float breaking = smoothstep(0.1, 1.0, kept.w);
+    float breaking = smoothstep(0.08, 0.75, kept.w);
     float ragged = 0.45 * thin.height + 0.7 * rags.height + 0.45 * crumbs.height + 1.1 * froth;
     float raggedLost = 0.25 * thin.lost + 0.45 * rags.lost + 0.3 * crumbs.lost;
     float crest = TornCover(ragged, lerp(1.8, -1.0, breaking), 0.4 + 1.6 * raggedLost) * smoothstep(0.05, 0.3, kept.w);
 
     float soft = 1.0 - (1.0 - old) * (1.0 - streaks);
-    half3 grey = lerp(TornGrey, TornWhite, 0.6 * dragged * dragged);
+    half3 grey = lerp(TornGrey, TornStreak, dragged);
     color = lerp(color, grey * light, soft);
     color = lerp(color, TornWhite * light * (1.0 - 0.22 * saturate(0.4 - 0.7 * froth - 0.2 * rags.height)), crest);
     cover = 1.0 - (1.0 - soft) * (1.0 - crest);
