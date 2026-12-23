@@ -17,7 +17,7 @@ public class TownsWalkedTests
     public void APersonWalksAllOfTheTownInTheCaps() => Walked(CapLanding.Key, 58);
 
     [Test]
-    public void APersonWalksAllOfTheFjordTown() => Walked(FjordTown.Key, 79, "cottage 8", "the south house's store");
+    public void APersonWalksAllOfTheFjordTown() => Walked(FjordTown.Key, 111, "cottage 8", "the south house's store");
 
     [Test]
     public void ABodyIsStoppedByALowBeamAndAStepTooHighAndClimbsAStair()

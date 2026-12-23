@@ -172,7 +172,9 @@ public sealed class KitRecipe
     public bool Rides => waterline >= 0f;
     public readonly List<KitPart> parts = new();
     public readonly List<string> partLooks = new();
-    public readonly List<KitSolid> near = new(), block = new(), inside = new(), within = new(), windows = new(), glows = new();
+    public readonly List<KitSolid> near = new(), block = new(), inside = new(), within = new(), windows = new(), glows = new(), plain = new();
+    readonly List<(int from, int to)> fine = new();
+    int fineFrom, fineDeep;
     public readonly List<GabledThatch.Laid> thatches = new();
     public readonly List<GrownSkin> grown = new();
     public readonly List<KitCanopy> canopies = new();
@@ -275,6 +277,36 @@ public sealed class KitRecipe
     public void Box(string look, Vector3 lo, Vector3 hi, int tris = 0, float course = 0f) =>
         Add(SolidShape.Box, look, (lo + hi) * 0.5f, hi - lo, Quaternion.identity, tris, course);
 
+    public void Fine()
+    {
+        if (fineDeep++ == 0) fineFrom = near.Count;
+    }
+
+    public void FineTo()
+    {
+        if (--fineDeep == 0 && near.Count > fineFrom) fine.Add((fineFrom, near.Count));
+    }
+
+    public bool FineIn(int solid)
+    {
+        int lo = 0, hi = fine.Count - 1;
+        while (lo <= hi)
+        {
+            int mid = (lo + hi) / 2;
+            if (solid < fine[mid].from) hi = mid - 1;
+            else if (solid >= fine[mid].to) lo = mid + 1;
+            else return true;
+        }
+        return false;
+    }
+
+    public void Plain(SolidShape shape, string look, Vector3 at, Vector3 size, Quaternion turn)
+    {
+        if (into == near) plain.Add(new KitSolid(shape, look, -1, at, size, turn, KitCost.Of(shape), 0f, BoneForm.Plain));
+    }
+
+    public void PlainBox(string look, Vector3 lo, Vector3 hi) => Plain(SolidShape.Box, look, (lo + hi) * 0.5f, hi - lo, Quaternion.identity);
+
     public void Block(SolidShape shape, string look, Vector3 lo, Vector3 hi, float turnY = 0f) =>
         block.Add(new KitSolid(shape, look, -1, (lo + hi) * 0.5f, Turned(hi - lo, turnY), Quaternion.Euler(0f, turnY, 0f), KitCost.Block(shape)));
 
@@ -332,6 +364,8 @@ public sealed class KitRecipe
         r.doorways = doorways;
         r.shut = shut;
         foreach (var s in block) r.block.Add(s.Looked(look(s.look)));
+        foreach (var s in plain) r.plain.Add(s.Looked(look(s.look)));
+        r.fine.AddRange(fine);
         r.windows.AddRange(windows);
         r.glows.AddRange(glows);
         r.doors.AddRange(doors);
