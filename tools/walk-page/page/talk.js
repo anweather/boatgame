@@ -2,9 +2,9 @@
 import { Lettering } from './letters.js';
 import { Cloth } from './cloth.js';
 import { Moments, Rare, Song, sungWords, wordsAt } from './moments.js';
-import { Steps, lastsFor, nameOf } from './words.js';
+import { lastsFor, nameOf } from './words.js';
 import { turnTo } from './friends.js';
-import { CityMurmur$, Murmur$ } from './rules.js';
+import { CityMurmur$, Murmur$, WordsLaid$ } from './rules.js';
 
 const Dozing = { name: 'chin in hand, on a seat', speaks: false };
 const Reach = 5, Leaves = 7, Hears = 14, Answers = 3, Rests = 40, Waits = 10, Every = Math.PI * 2;
@@ -415,7 +415,7 @@ class Talking {
     this.captioned = says;
     at.classList.toggle('on', !!says);
     if (!says) return;
-    at.style.setProperty('--much', Steps[size]);
+    at.style.setProperty('--much', WordsLaid$.Sizes[size]);
     at.children[0].textContent = says.name;
     at.children[1].textContent = says.text;
   }

@@ -1,7 +1,7 @@
 // The words in the air, between the page and the game's own rules (WordsLaid.cs and WordsRoom.cs, D50, out of rules.js): how a line is broken into rows, how large a capital is, how long a line stays, where it finds room beside whoever says it and how it keeps that place. Here is only what hands the page's people, picture and measured words over to them, and what is the page's alone: a passer-by's name, and how much of the glow is needed over a picture whose light is not laid in plain sums. Nothing here needs a browser; letters.js draws by it, cloth.js too.
 import { Color$, FaceNear$, PersonTurns$, Vector3$, WordsLaid$, WordsLaid_Line$, WordsRoom$, WordsView$ } from './rules.js';
 
-export const { LineHigh: Row, CapitalLeast: Least, CapitalMost: Most, Sizes: Steps, Contrast, Against: against } = WordsLaid$, Faces = 12, soft = PersonTurns$.Soft;
+export const Faces = 12, soft = PersonTurns$.Soft, against = WordsLaid$.Against;
 export const capitalAt = (far, tall, step = 0) => WordsLaid$.CapitalAt(far, tall, step), darkest = (letter, step) => WordsLaid$.Darkest(letter, step), lastsFor = (text, seconds) => WordsLaid$.Lasts(text, seconds);
 export const lightOf = (r, g, b) => WordsLaid$.LightOf(Object.assign(Color$.fresh(), { r, g, b }));
 export const needs = (behind, letter, step) => (behind <= darkest(letter, step) ? 0 : 1 - (darkest(letter, step) / behind) ** (1 / 2.2));

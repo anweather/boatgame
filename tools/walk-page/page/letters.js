@@ -1,6 +1,7 @@
 // The drawing of words in the air (words.js has the sums): each people's own letters (letters-<people>.json, open fonts), a line written word by word into one sheet with its glow, and laid over the finished picture, so that nothing in the world can stand before it. The glow is worked out against what is really behind it: that piece of the picture is copied first, and only as much of its light is taken away as the letters need. Nothing is drawn, copied or asked while nobody speaks to whoever looks.
 import { linked, program, told } from './gl.js';
-import { Faces, Row, darkest, faceIn, faceOf, lightOf, placed, soft, viewOf } from './words.js';
+import { WordsLaid$ } from './rules.js';
+import { Faces, darkest, faceIn, faceOf, lightOf, placed, soft, viewOf } from './words.js';
 
 const Colours = { cap: '#e4ffe9', bone: '#fbf3df', chalk: '#ffffff', cone: '#ffecd2', fjord: '#ffefdf', giant: '#e6f4ff', home: '#fff6e0', hulks: '#fff0d6', rookery: '#ffffff', salt: '#fff0f2', stilt: '#fff3cf' };
 const Said = 0.955, Pad = 0.85, Fades = 0.45, Comes = 0.16, Larger = 0.09, Far = 8;
@@ -171,7 +172,7 @@ export class Lettering {
     let o = 0;
     const { block, side } = l.room, lefts = block.rows.map((wide) => (side > 0 ? at.x - at.w : side < 0 ? at.x + at.w - wide * em : at.x - (wide * em) / 2));
     for (const [i, { row, from: x }] of block.parts.entries()) {
-      const left = lefts[row], base = top - (row * Row + 0.93) * em, w = l.words[i], came = soft((l.t - w.at) / Comes), next = l.words[i + 1]?.at ?? l.lastSaid ?? w.at + 0.5, now = l.over === null ? came * (1 - soft((l.t - Math.max(next, w.at + 0.22)) / 0.2)) : 0;
+      const left = lefts[row], base = top - (row * WordsLaid$.LineHigh + 0.93) * em, w = l.words[i], came = soft((l.t - w.at) / Comes), next = l.words[i + 1]?.at ?? l.lastSaid ?? w.at + 0.5, now = l.over === null ? came * (1 - soft((l.t - Math.max(next, w.at + 0.22)) / 0.2)) : 0;
       if (came <= 0 || o + 36 > c.length) continue;
       const middle = left + (x + w.wide / 2) * em, half = (w.wide / 2 + Pad) * em * (1 + Larger * now), mid = base + 0.33 * em, up = (0.98 + Pad - 0.33) * em * (1 + Larger * now), down = (0.36 + Pad + 0.33) * em * (1 + Larger * now), [u0, v0, u1, v1] = w.uv;
       for (const [a, b, u, v] of [[-half, up, u0, v0], [half, up, u1, v0], [-half, -down, u0, v1], [-half, -down, u0, v1], [half, up, u1, v0], [half, -down, u1, v1]]) {

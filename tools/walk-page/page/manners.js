@@ -2,7 +2,7 @@
 import { FolkManners$, SolidWalk$ } from './rules.js';
 import { at3, faceIs } from './words.js';
 
-export const { Clears, Gives, Back } = FolkManners$, Inside = 0.35, Met = 1.7, FaceKept = SolidWalk$.FaceKept;
+export const Inside = 0.35, Met = 1.7, FaceKept = SolidWalk$.FaceKept;
 
 export const eyesOf = (c) => [c.at[0], c.at[1] + (c.low ?? 1.6), c.at[2]];
 export const goesOn = (p, [x, y], pace, comer) => FolkManners$.GoesOn(at3(p), { x, y }, pace, at3(comer.at));

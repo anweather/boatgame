@@ -1,6 +1,7 @@
 // A line on a piece of the speaker's own cloth, unrolled as a hand would and moved a little by the wind: for the moments moments.js names and no others. Its ground, border and fringe are that people's own; its letters are the ones they speak in, as light against it as the rest of their words. It finds its place by the same sums (words.js) and is laid over the finished picture, so that nothing stands before it and it covers no face.
 import { linked, program, told } from './gl.js';
-import { Least, Most, hung, soft, viewOf } from './words.js';
+import { WordsLaid$ } from './rules.js';
+import { hung, soft, viewOf } from './words.js';
 
 export const Weaves = { home: { ground: '#1f2c49', thread: '#2b3b5e', bands: ['#a84030', '#c08a2e', '#d8cbae', '#5f6e3c'], letters: '#fbf3df', sung: '#ffffff' } };
 const Hem = 1.5, Fringe = 0.5, Rows = 1.42, Turns = 700;
@@ -152,11 +153,11 @@ export class Cloth {
     if (gone >= 1) return void (this.shown = null);
     const { width, height } = drawn.canvas, tall = Math.tan((fov * Math.PI) / 360), aspect = width / height, view = viewOf(drawn.basis, tall, aspect), { eye } = drawn.basis, { high: capital } = letters.face, step = [1, 1.12, 1.25, 1.4][letters.size] ?? 1;
     if (!l.laid || l.aspect !== aspect) {
-      const most = (aspect - 0.08) / ((Least * 1.06) / capital) - Hem * 2;
+      const most = (aspect - 0.08) / ((WordsLaid$.CapitalLeast * 1.06) / capital) - Hem * 2;
       Object.assign(l, { aspect, laid: this.laid(l.lines, most) });
       this.on = null;
     }
-    const em = Math.max((Least * 1.04) / capital, Math.min((0.031 * step) / capital, Most / capital, (aspect - 0.08) / l.laid.wide, 0.62 / l.laid.high)), size = { w: (l.laid.wide * em) / 2, h: (l.laid.high * em) / 2 };
+    const em = Math.max((WordsLaid$.CapitalLeast * 1.04) / capital, Math.min((0.031 * step) / capital, WordsLaid$.CapitalMost / capital, (aspect - 0.08) / l.laid.wide, 0.62 / l.laid.high)), size = { w: (l.laid.wide * em) / 2, h: (l.laid.high * em) / 2 };
     const box = (this.box = hung(l, size, { view, figure: l.v.figure, faces: letters.faces(null, view, eye) }, dt));
     if (!box) return;
     if (this.on !== on) this.woven(l.laid, words, on);

@@ -2,8 +2,8 @@
 import { Figure, RunStride, SeatHigh, Stride } from './people.js';
 import { turnTo } from './friends.js';
 import { sungAt } from './evening.js';
-import { Back, Clears, Gives, eyesOf, givesTo, goesOn } from './manners.js';
-import { WalkedLine$ } from './rules.js';
+import { eyesOf, givesTo, goesOn } from './manners.js';
+import { FolkManners$, WalkedLine$ } from './rules.js';
 
 const Beat = 6, Changes = 0.5, Near = 24;
 const Dyes = [[153, 60, 42], [51, 80, 115], [92, 99, 69], [178, 128, 56], [102, 115, 87], [120, 78, 56], [142, 108, 62], [84, 62, 104]];
@@ -250,7 +250,7 @@ export class Life {
     for (const c of others) {
       const dx = px - c.at[0], dz = pz - c.at[2], d = Math.hypot(dx, dz);
       if (d > 4.2 || Math.abs(base[1] - c.at[1]) > 1.6) continue;
-      const vx = (v.way ? ux * v.pace : 0) - c.vel[0], vz = (v.way ? uz * v.pace : 0) - c.vel[2], sp = vx * vx + vz * vz, soon = sp > 0.04 ? Math.max(0, Math.min(2.4, -(dx * vx + dz * vz) / sp)) : 0, mx = dx + vx * soon, mz = dz + vz * soon, miss = Math.hypot(mx, mz), need = v.way ? (c.person ? 0.85 : Clears + 0.1) : c.person ? 0 : 0.7;
+      const vx = (v.way ? ux * v.pace : 0) - c.vel[0], vz = (v.way ? uz * v.pace : 0) - c.vel[2], sp = vx * vx + vz * vz, soon = sp > 0.04 ? Math.max(0, Math.min(2.4, -(dx * vx + dz * vz) / sp)) : 0, mx = dx + vx * soon, mz = dz + vz * soon, miss = Math.hypot(mx, mz), need = v.way ? (c.person ? 0.85 : FolkManners$.Clears + 0.1) : c.person ? 0 : 0.7;
       if (miss > need) continue;
       const right = v.side ?? (v.side = Math.abs(mx * uz - mz * ux) > 0.12 ? Math.sign(mx * uz - mz * ux) : c.person ? 1 : v.n % 2 ? 1 : -1), much = (need - miss) + 0.15;
       wx += uz * right * much;
@@ -290,7 +290,7 @@ export class Life {
     const nears = (c, least) => {
       const d = Math.hypot(c.at[0] - x, c.at[2] - z);
       return d < least && Math.abs(c.at[1] - b[1]) < 1.6 && d < Math.hypot(c.at[0] - v.last[0], c.at[2] - v.last[2]) - 1e-4;
-    }, met = comers.some((c) => nears(c, Clears)), jams = !met && this.near(v, x, z).some((o) => nears(o, (v.jams ?? 0) < 4 ? 0.4 : 0.31));
+    }, met = comers.some((c) => nears(c, FolkManners$.Clears)), jams = !met && this.near(v, x, z).some((o) => nears(o, (v.jams ?? 0) < 4 ? 0.4 : 0.31));
     v.jams = jams ? (v.jams ?? 0) + dt : 0;
     if (!met && !(jams && v.jams < 4)) return;
     Object.assign(v, { off: kept.off, gave: kept.gave });
@@ -308,7 +308,7 @@ export class Life {
       if (d < far && Math.abs(c.at[1] - p[1]) < 1.6) [near, far] = [c, d];
     }
     const down = v.kind === 'sit' || v.kind === 'floor' || v.kind === 'squat' || v.kind === 'work', stands = !down && !(v.way && (v.slow ?? 0) < 0.5 && (v.moving ?? 0) > 0.3);
-    if (far < Gives) {
+    if (far < FolkManners$.Gives) {
       v.minds = clock + 1.5;
       v.eyes = eyesOf(near);
       if (stands && !v.given && (v.givesAt ?? 0) <= clock) {
@@ -316,15 +316,15 @@ export class Life {
         v.given = givesTo(p, near, (x, z) => this.free(x, p[1], z) && !this.near(v, x, z).some((o) => Math.hypot(o.at[0] - x, o.at[2] - z) < 0.5));
       }
     }
-    if (far > Back && clock > (v.minds ?? 0)) v.given = v.eyes = undefined;
-    if (near && v.way && v.given && far > Gives && goesOn(base, [Math.sin(v.figure.yaw), Math.cos(v.figure.yaw)], 0, near) >= 1) v.given = undefined;
+    if (far > FolkManners$.Back && clock > (v.minds ?? 0)) v.given = v.eyes = undefined;
+    if (near && v.way && v.given && far > FolkManners$.Gives && goesOn(base, [Math.sin(v.figure.yaw), Math.cos(v.figure.yaw)], 0, near) >= 1) v.given = undefined;
     const to = v.given ?? [0, 0], dx = to[0] - v.gave[0], dz = to[1] - v.gave[1], l = Math.hypot(dx, dz), go = l < 1e-4 ? 0 : Math.min(1, ((v.given ? 1.3 : 0.6) * dt) / l);
     if (go) {
       const next = [v.gave[0] + dx * go, v.gave[1] + dz * go];
       const x = base[0] + v.off[0] + next[0], z = base[2] + v.off[1] + next[1], d = near ? Math.hypot(near.at[0] - x, near.at[2] - z) : 9;
-      if (!this.crowds(v, p[0], p[2], x, z) && (d > Gives || d > far) && this.free(x, base[1], z)) v.gave = next;
+      if (!this.crowds(v, p[0], p[2], x, z) && (d > FolkManners$.Gives || d > far) && this.free(x, base[1], z)) v.gave = next;
     }
-    const facing = near ? Math.abs(turnTo(v.figure.yaw, Math.atan2(near.at[0] - p[0], near.at[2] - p[2]))) : 9, leans = down && far < Gives + 0.15 ? (facing < 1.7 ? 1 : -0.5) : 0;
+    const facing = near ? Math.abs(turnTo(v.figure.yaw, Math.atan2(near.at[0] - p[0], near.at[2] - p[2]))) : 9, leans = down && far < FolkManners$.Gives + 0.15 ? (facing < 1.7 ? 1 : -0.5) : 0;
     v.leans += (leans - v.leans) * (1 - Math.exp(-dt * 5));
     v.figure.lean = Math.abs(v.leans) < 1e-3 ? 0 : v.leans;
   }

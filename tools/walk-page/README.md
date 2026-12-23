@@ -29,10 +29,10 @@ An address ending in `#debug` shows frames a second, triangles, draws, what was 
 
 ## What people say, and how near they come
 
-The rules are in `docs/design/adr/0050-words-belong-to-the-world.md`. `page/words.js` has the sums (size, rows, the place beside the head, the
+The rules are in `docs/design/adr/0050-words-belong-to-the-world.md`. the game's own files have the sums (`docs/work/one-set-of-rules.md`; size, rows, the place beside the head, the
 glow's darkness), `page/letters.js` draws by them over the finished picture, `page/cloth.js` is the song's cloth at the Evening Door, and
 `page/moments.js` is the one place that says which moments are on a cloth. Each people's letters are `page/letters-<people>.json`, made by
-`tools/words/letters.py`. `page/manners.js` says how near people come and how one slides round them.
+`tools/words/letters.py`. How near people come and how one slides round them is the game's too (`page/manners.js` hands it over).
 
 ```sh
 node tools/walk-page/talks.mjs                                   # 400 talks as sums, 20 s: what is hidden, covered, cut off (--before: as it was)
@@ -158,6 +158,7 @@ node tools/walk-page/make.mjs --only none --looks                               
 | `ways.mjs` | gives every person somewhere to stand or a way to walk, tried by the page's body against what is drawn |
 | `shade.mjs` | the soft shade of rooms and which squares of air each lamp can see |
 | `page/people.js`, `life.js` | a body laid from its acts; the people who live there, by the clock, making way |
+| `page/rules.js`, `words.js`, `manners.js` | the game's own rules, made from its C# (`docs/work/one-set-of-rules.md`), and what hands the page's people and words to them |
 | `page/ropes.js`, `afar.js` | ropes in people's hands; the horizon, a ring of rock, surf and a fall |
 | `page/evening.js`, `cast/`, `heard/` | an evening that goes by itself; who is where in it; what is heard where |
 | `Door/`, `Cay/`, `Heard/` | tell a place or its sounds from a branch not merged yet, in plain files the maker reads |

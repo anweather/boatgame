@@ -83,3 +83,6 @@ second at the start, 27 MB, and more than the one second from a change to seeing
 The real task: teach the translator `long`, `Trim` and `Array.IndexOf`; run the page's talk from `Murmur.cs` and its keeping apart from
 `SolidFolk.cs`; delete those two pieces of JavaScript; run the bit-for-bit test with the tools' tests. About 1,100 lines of
 translator are then ours to keep. Before relying on it for the look of the sea: a small mesh and two passes, on a real phone.
+
+**Since then** it is how the page is made: `docs/work/one-set-of-rules.md`. The quay's page and .NET's WebAssembly beside it are in the
+experiment's commit, d0d1b850d; the turner knows all that the table above says is refused.
