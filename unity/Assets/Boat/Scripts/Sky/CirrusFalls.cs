@@ -8,7 +8,7 @@ public static class CirrusFalls
     public const float Top = 0.14f, Bottom = 0.03f;
 
     const int Steps = 640, Margin = 14;
-    const float Ink = 9f, VeilMost = 0.66f, HeadMost = 0.9f, Under = 0.10f;
+    const float Ink = 9f, VeilMost = 0.66f, HeadMost = 0.9f, Under = 0.13f;
 
     readonly struct Shape
     {
@@ -97,9 +97,9 @@ public static class CirrusFalls
 
     static void Head(float[] ink, Shape shape, ref CirrusWisps.Draws draws)
     {
-        for (int n = 34; n > 0; n--)
+        for (int n = 40; n > 0; n--)
         {
-            float x = draws.Bell() * shape.headWide * 0.42f, down = -0.035f + 0.02f * draws.Bell() + 0.05f * draws.Fading() * draws.Unit(), size = draws.Between(0.02f, 0.06f), tall = draws.Between(0.006f, 0.018f), lit = shape.head * draws.Between(0.2f, 0.75f);
+            float x = draws.Bell() * shape.headWide * 0.42f, down = -0.035f + 0.02f * draws.Bell() + 0.05f * draws.Fading() * draws.Unit(), size = draws.Between(0.02f, 0.06f), tall = draws.Between(0.006f, 0.018f), lit = shape.head * draws.Between(0.35f, 1.1f);
             float cx = (0.5f + 0.5f * x) * Wide, cy = Row(down), sx = 0.5f * size * Wide, sy = tall * High, lean = draws.Bell() * 0.25f;
             for (int j = Math.Max(0, (int)(cy - 3f * sy)); j < Math.Min(High, cy + 3f * sy); j++)
                 for (int i = Math.Max(0, (int)(cx - 4f * sx)); i < Math.Min(Wide, cx + 4f * sx); i++)
@@ -124,7 +124,7 @@ public static class CirrusFalls
                 float fromX = i + ((slow.At(x, y) - 0.5f) * 0.10f + (quick.At(x, y) - 0.5f) * (0.008f + 0.11f * atHead)) * Wide;
                 float fromY = j + (down.At(x, y) - 0.5f) * (0.02f + 0.05f * atHead) * High;
                 float edge = Math.Clamp(Math.Min(Math.Min(i, Wide - 1 - i), Math.Min(j, High - 1 - j)) / (float)Margin, 0f, 1f);
-                frayed[j * Wide + i] = Math.Clamp(CirrusWisps.Read(ice, fromX, fromY, Wide, High) * (0.55f + 0.9f * thick.At(x, y)), 0f, 1f) * edge;
+                frayed[j * Wide + i] = Math.Clamp(CirrusWisps.Read(ice, fromX, fromY, Wide, High) * (0.62f + 0.4f * atHead + 0.76f * thick.At(x, y)), 0f, 1f) * edge;
             }
         return frayed;
     }

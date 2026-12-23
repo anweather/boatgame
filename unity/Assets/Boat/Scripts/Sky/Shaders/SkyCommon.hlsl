@@ -1531,7 +1531,7 @@ float Wisp(float2 p, float2 cell, WispKind kind, WispSeen seen, inout float sunl
 static const float FallTop = 0.14, FallDrawn = 0.83, FallTall = 2100.0, FallHalfWide = 1250.0;
 static const float3 FallCells = float3(18000.0, 12000.0, 6000.0), FallShown = float3(1.0, 0.7, 0.14), FallLeast = float3(1.3, 0.8, 0.45), FallMost = float3(1.9, 1.3, 0.75);
 static const float2 FallLong = float2(4200.0, 7200.0);
-static const float FallTurned = 0.4, FallFans = 0.46, FallGroupLeast = 0.42, FallHalfHeadSoft = 0.06;
+static const float FallTurned = 0.4, FallFans = 0.46, FallFansEndOn = 0.3, FallGroupLeast = 0.42, FallHalfHeadSoft = 0.06;
 static const float2 FallTiles = float2(4.0, 3.0), FallStrength = float2(0.8, 1.05);
 static const float2 FallOverhead = float2(0.60, 0.76);
 
@@ -1560,11 +1560,12 @@ float Falling(float2 cell, float size, int kind, float2 here, float3 d, float2 a
     float scale = lerp(FallLeast[kind], FallMost[kind], h3);
     float tall = FallTall * scale * lerp(0.8, 1.2, frac(h1 * 57.3)), longs = lerp(FallLong.x, FallLong.y, frac(h2 * 91.7)) * scale;
     float q = -at.y / tall;
-    if (q <= -FallTop || q >= FallDrawn + 0.03) return 0.0;
+    if (q <= -FallTop / FallDrawn || q >= 1.03) return 0.0;
     float f = dot(along, beside), g = dot(along, ahead), fallen = max(q, 0.0), eased = fallen * fallen / (fallen + FallHalfHeadSoft);
     float bow = longs * (f * fallen * fallen - FallTurned * g * eased);
     float slope = longs * (2.0 * f * fallen - FallTurned * g);
-    float halfWide = FallHalfWide * scale + longs * FallFans * fallen * (0.4 + fallen);
+    float fans = longs * FallFans * lerp(FallFansEndOn, 1.0, abs(f));
+    float halfWide = FallHalfWide * scale + fans * fallen * (0.4 + fallen);
     float across = (at.x - bow) / halfWide;
     if (abs(across) >= 1.0) return 0.0;
     float mirrored = frac(h1 * 173.9) < 0.5 ? -1.0 : 1.0, shape = floor(frac(h2 * 311.3 + h1) * FallTiles.x * FallTiles.y * 0.9999);
@@ -1572,7 +1573,7 @@ float Falling(float2 cell, float size, int kind, float2 here, float3 d, float2 a
     float2 uv = (tile + float2(0.5 + 0.5 * across * mirrored, q * FallDrawn + FallTop)) / FallTiles;
     float pixel = dist * SkyPixelSpread * blur, dq = -pixel / tall;
     float2 stepBeside = float2(0.5 * mirrored * pixel / halfWide, 0.0);
-    float2 stepUp = float2(-0.5 * mirrored * (slope + across * longs * FallFans * (0.4 + 2.0 * fallen)) * dq / halfWide, dq * FallDrawn);
+    float2 stepUp = float2(-0.5 * mirrored * (slope + across * fans * (0.4 + 2.0 * fallen)) * dq / halfWide, dq * FallDrawn);
     float2 flip = float2(1.0, -1.0) / FallTiles;
     float2 ice = SAMPLE_TEXTURE2D_GRAD(_CirrusFalls, sampler_CirrusFalls, float2(uv.x, 1.0 - uv.y), stepBeside * flip, stepUp * flip).rg;
     float one = min(ice.r, 0.93) * low * lerp(FallStrength.x, FallStrength.y, frac(h3 * 211.7));
