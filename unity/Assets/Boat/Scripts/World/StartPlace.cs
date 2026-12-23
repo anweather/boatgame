@@ -1,0 +1,9 @@
+using UnityEngine;
+
+// Where a game that opens away from home opens (the town in the caps' quay, -cap-town-start): who opens it there sets Eye before the scene loads and lets it go once the player stands there, and until then the islands are raised round it, not round the scene's own camera at home.
+public static class StartPlace
+{
+    public const string CapTownFlag = "-cap-town-start";
+
+    public static Vector2? Eye { get; set; }
+}

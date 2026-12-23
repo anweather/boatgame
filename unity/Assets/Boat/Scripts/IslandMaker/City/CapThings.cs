@@ -315,6 +315,7 @@ public static class CapThings
             case CapWork.Rope:
                 foreach (var (x, y, s) in new[] { (-0.42f, 1.5f, 0.2f), (0.02f, 1.62f, 0.17f), (0.4f, 1.46f, 0.22f) })
                 {
+                    if (c.Windowed(x, 2f * s)) continue;
                     var h = c.OnWall(x, y, 0.09f);
                     c.Stick(c.OnWall(x, y + s * 0.9f, -0.02f), c.OnWall(x, y + s * 0.95f, 0.16f), 0.018f);
                     c.In(h, Quaternion.Euler(90f, 0f, 0f), () => c.Coil(Vector3.zero, s, 0.018f, 5));
@@ -660,7 +661,7 @@ public static class CapThings
         CapGrowth.Boulder(c.g, V(x, 0.1f, 0.3f), V(0.13f, 0.46f, 0.16f), 0f, 2, Tuff);
     }
 
-    public static CapThing Own(CapHousehold h) => new(h.own, 0.62f, 0.5f, 0.95f, c =>
+    public static CapThing Own(CapHousehold h) => new(h.own, 0.62f, 0.5f, h.own is "a rope ladder to nowhere" or "glass floats" ? 1.8f : 0.95f, c =>
     {
         void Plinth(float high) => CapGrowth.Boulder(c.g, V(0f, high * 0.35f, 0.26f), V(0.17f, high * 0.65f, 0.16f), 15f, c.number, Tuff);
         var top = V(0f, 0.42f, 0.26f);
@@ -673,8 +674,86 @@ public static class CapThings
                 c.Rope(V(0f, 0.44f, 0.22f), V(0.02f, 0.26f, 0.24f), 0f, 0.02f, 1);
                 break;
             case "a rope ladder to nowhere":
-                foreach (float s in new[] { -0.14f, 0.14f }) c.Rope(c.OnWall(s, 2.05f, 0.08f), V(s, 0.02f, 0.3f), 0f, 0.022f, 3);
-                for (int k = 0; k < 7; k++) c.Stick(Vector3.Lerp(c.OnWall(-0.17f, 2.05f, 0.08f), V(-0.17f, 0.02f, 0.3f), 0.12f + 0.13f * k), Vector3.Lerp(c.OnWall(0.17f, 2.05f, 0.08f), V(0.17f, 0.02f, 0.3f), 0.12f + 0.13f * k), 0.015f);
+                c.Stick(c.OnWall(0f, 1.68f, -0.04f), c.OnWall(0f, 1.76f, 0.17f), 0.024f);
+                CapGrowth.Puffball(c.g, c.OnWall(0f, 1.77f, 0.18f), 0.036f, 3, CityLooks.CapSkin);
+                foreach (var (proud, round, drop) in new[] { (0.05f, 0.21f, 0.02f), (0.09f, 0.24f, 0f), (0.13f, 0.2f, 0.03f), (0.16f, 0.23f, 0.01f) })
+                    c.g.Tube(Enumerable.Range(0, 17).Select(i => c.OnWall(0.8f * round * Mathf.Sin(CapCraft.Round * i / 16f), 1.7f - drop - 1.25f * round * (1f - Mathf.Cos(CapCraft.Round * i / 16f)), proud + 0.012f * Mathf.Sin(2.3f * i))).ToList(), _ => 0.016f, 5, (_, _) => CityLooks.Rope);
+                for (int k = 0; k < 7; k++)
+                {
+                    float a = CapCraft.Round * (0.24f + 0.09f * k), x = 0.18f * Mathf.Sin(a), y = 1.69f - 0.29f * (1f - Mathf.Cos(a));
+                    c.Stick(c.OnWall(x, y, 0.03f), c.OnWall(x + 0.015f * (k % 2), y, 0.2f), 0.014f);
+                }
+                break;
+            case "a boat no longer than a hand":
+                Plinth(0.42f);
+                c.g.Sheet(10, 3, (i, j) => top + V(Mathf.Cos(CapCraft.Round * i / 10f) * (0.05f + 0.04f * j), 0.02f + 0.02f * j, Mathf.Sin(CapCraft.Round * i / 10f) * (0.012f + 0.01f * j)), (_, _) => CityLooks.CapSkin, true);
+                c.Stick(top + V(0f, 0.03f, 0f), top + V(0f, 0.16f, 0f), 0.004f);
+                c.g.Leaf(2, 2, (i, j) => top + V(0.045f * i * (1f - 0.5f * j), 0.06f + 0.045f * j, 0.004f), CityLooks.Linen);
+                break;
+            case "a row of worn scrapers":
+                c.Stick(c.OnWall(-0.26f, 1.02f, 0.03f), c.OnWall(0.26f, 1.02f, 0.03f), 0.016f);
+                for (int k = 0; k < 5; k++)
+                {
+                    float x = -0.2f + 0.1f * k, long_ = 0.34f - 0.045f * k;
+                    c.Stick(c.OnWall(x, 1.01f, 0.05f), c.OnWall(x, 1.01f - long_, 0.05f), 0.011f);
+                    c.Turned(c.OnWall(x, 0.95f - long_, 0.05f), CityLooks.Tarred, 8, (0.03f, 0f), (0.034f, 0.02f), (0.012f, 0.06f));
+                }
+                break;
+            case "a knot nobody can undo":
+                Plinth(0.42f);
+                c.g.Tube(Enumerable.Range(0, 46).Select(i => { float a = CapCraft.Round * i / 45f; return top + V(0.1f * Mathf.Sin(3f * a) + 0.05f * Mathf.Sin(2f * a), 0.13f + 0.09f * Mathf.Cos(2f * a) + 0.03f * Mathf.Sin(7f * a), 0.08f * Mathf.Cos(3f * a)); }).ToList(), _ => 0.021f, 6, (_, _) => CityLooks.Rope);
+                break;
+            case "a purple hand on the wall":
+                CapGrowth.Puffball(c.g, c.OnWall(0f, 0.86f, 0.004f), 0.05f, 1, CapGrowth.Dye);
+                for (int k = 0; k < 5; k++)
+                {
+                    float a = (k == 0 ? 158f : 118f - 19f * k) * Mathf.Deg2Rad, long_ = k == 0 ? 0.075f : 0.1f - 0.012f * Mathf.Abs(k - 2.4f);
+                    c.Stick(c.OnWall(0.035f * Mathf.Cos(a), 0.86f + 0.035f * Mathf.Sin(a), 0.004f), c.OnWall(long_ * Mathf.Cos(a), 0.86f + long_ * Mathf.Sin(a), 0.004f), 0.011f, CapGrowth.Dye);
+                }
+                break;
+            case "a stone with a hole":
+                Plinth(0.42f);
+                c.g.Tube(Enumerable.Range(0, 15).Select(i => top + V(0.095f * Mathf.Cos(CapCraft.Round * i / 14f), 0.13f + 0.1f * Mathf.Sin(CapCraft.Round * i / 14f), 0f)).ToList(), s => 0.05f + 0.012f * Mathf.Sin(9f * s), 9, (_, _) => Tuff);
+                break;
+            case "a jar of black spores":
+                Plinth(0.42f);
+                c.Jar(top, 0.09f, 0.2f, CapGrowth.Puff);
+                CapGrowth.Puffball(c.g, top + V(0f, 0.19f, 0f), 0.062f, 2, CityLooks.Soot);
+                CapGrowth.Little(c.g, V(0.2f, 0f, 0.3f), 0.16f, 0.07f, c.number);
+                break;
+            case "a puffball with a face":
+                Plinth(0.38f);
+                CapGrowth.Puffball(c.g, V(0f, 0.55f, 0.26f), 0.17f, 4, CapGrowth.Puff);
+                foreach (float x in new[] { -0.055f, 0.06f }) CapGrowth.Puffball(c.g, V(x, 0.59f, 0.415f), 0.017f, 1, CityLooks.Soot);
+                c.Bent(CityLooks.Soot, 0.007f, 5, V(-0.06f, 0.51f, 0.418f), V(0f, 0.485f, 0.43f), V(0.07f, 0.515f, 0.415f));
+                break;
+            case "a net for catching birds":
+                c.Stick(V(-0.2f, 0f, 0.1f), c.OnWall(0.1f, 0.94f, 0.05f), 0.014f);
+                c.g.Tube(Enumerable.Range(0, 13).Select(i => c.OnWall(0.1f + 0.15f * Mathf.Cos(CapCraft.Round * i / 12f), 0.78f + 0.13f * Mathf.Sin(CapCraft.Round * i / 12f), 0.06f)).ToList(), _ => 0.009f, 5, (_, _) => Shelf);
+                c.Net(c.OnWall(-0.03f, 0.79f, 0.08f), c.OnWall(0.23f, 0.79f, 0.08f), 0.34f, 7, 7, CityLooks.Net);
+                break;
+            case "a trap for one small eel":
+                Plinth(0.42f);
+                foreach (float x in new[] { -0.1f, -0.03f, 0.04f, 0.11f }) c.g.Tube(Enumerable.Range(0, 11).Select(i => top + V(x, 0.07f + 0.055f * Mathf.Sin(CapCraft.Round * i / 10f), 0.055f * Mathf.Cos(CapCraft.Round * i / 10f))).ToList(), _ => 0.005f, 4, (_, _) => Shelf);
+                for (int k = 0; k < 7; k++) c.Stick(top + V(-0.12f, 0.07f + 0.055f * Mathf.Sin(0.9f * k), 0.055f * Mathf.Cos(0.9f * k)), top + V(0.14f, 0.07f + 0.03f * Mathf.Sin(0.9f * k), 0.03f * Mathf.Cos(0.9f * k)), 0.004f);
+                break;
+            case "a stick notched by tides":
+                c.Stick(V(-0.05f, 0f, 0.14f), c.OnWall(0.05f, 0.93f, 0.04f), 0.02f);
+                for (int k = 0; k < 9; k++) c.Stick(Vector3.Lerp(V(-0.05f, 0f, 0.14f), c.OnWall(0.05f, 0.93f, 0.04f), 0.18f + 0.085f * k) + V(-0.026f, 0f, 0.012f), Vector3.Lerp(V(-0.05f, 0f, 0.14f), c.OnWall(0.05f, 0.93f, 0.04f), 0.18f + 0.085f * k) + V(0.026f, 0f, 0.012f), 0.006f, k % 3 == 0 ? CapGrowth.Dye : CityLooks.Soot);
+                break;
+            case "a first lantern, gone brown":
+                c.Stick(c.OnWall(0f, 0.92f, -0.03f), c.OnWall(0f, 0.94f, 0.2f), 0.014f);
+                c.Rope(c.OnWall(0f, 0.93f, 0.19f), c.OnWall(0f, 0.8f, 0.19f), 0f, 0.012f, 1);
+                c.g.at += c.g.turn * c.OnWall(0f, 0.66f, 0.19f);
+                CapGrowth.Cap(c.g, new CapForm { at = Vector3.zero, reach = 0.15f, high = 0.13f, inner = 0.03f, droop = 0.02f, number = c.number, sides = 12, rings = 4, skin = CityLooks.CapBrown, crown = CityLooks.CapBrown, rim = CityLooks.CapFoot });
+                break;
+            case "a pair of long shears":
+                foreach (float s in new[] { -1f, 1f })
+                {
+                    c.Stick(c.OnWall(0.07f * s, 0.93f, 0.04f), c.OnWall(-0.02f * s, 0.68f, 0.04f), 0.013f, CityLooks.Tarred);
+                    c.Stick(c.OnWall(-0.02f * s, 0.68f, 0.045f), c.OnWall(-0.012f * s, 0.4f, 0.045f), 0.009f, CityLooks.Linen);
+                }
+                c.Stick(c.OnWall(0f, 0.95f, -0.03f), c.OnWall(0f, 0.96f, 0.09f), 0.012f);
                 break;
             case "a stuffed eel":
                 Plinth(0.4f);

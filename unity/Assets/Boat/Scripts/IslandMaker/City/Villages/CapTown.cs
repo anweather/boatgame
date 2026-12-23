@@ -251,6 +251,8 @@ public sealed class CapTown
 
     float HeightAt(float x, float z) => plan.Height(new Vector2(x, z));
 
+    public List<CapFolk> Folk(CapHour hour, SettlementPlan settlement) => Folk((PlaceHour)hour, settlement).Select(CapFolk.Of).ToList();
+
     public List<PlacePerson> Folk(PlaceHour hour, SettlementPlan settlement)
     {
         var all = new List<PlacePerson>();
