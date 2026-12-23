@@ -9,6 +9,7 @@ public static class FjordTown
     public const float TerraceRise = 2f, TerraceFoot = 3f;
     public const int Terraces = 6;
     public const string Key = "fjord-town", FanStream = "fan stream";
+    public const float GroundSize = 900f;
     public static readonly Vector2 Market = new(386f, 713f);
 
     static Vector2 V(float x, float z) => new(x, z);
@@ -804,7 +805,30 @@ public static class FjordTown
             if (w.kind is FjordTownWorkKind.FishRack or FjordTownWorkKind.NetRack or FjordTownWorkKind.HayRack) v.racks.Add((w.from, w.to));
             else if (w.kind is FjordTownWorkKind.Slipway or FjordTownWorkKind.Landing) v.ways.Add((new[] { w.from, w.to }, w.width * 0.5f));
         }
+        v.pieces.AddRange(FjordTownWorks.Of(plan));
+        foreach (var b in plan.buildings) AtTheDoor(v, b);
         return v.Gated();
+    }
+
+    static void AtTheDoor(SettlementPlan v, FjordTownBuilding b)
+    {
+        var outward = (b.door - b.pad.centre).normalized;
+        var side = new Vector2(-outward.y, outward.x);
+        void Put(QuarterThing kind, Vector2 at, int salt) => v.things.Add((kind, at, 360f * Unit(at, salt)));
+        if (b.use == FjordTownUse.WharfStore)
+        {
+            float quay = b.pad.centre.x + b.pad.size.x * 0.5f;
+            for (int k = 0; k < 4; k++)
+            {
+                var at = V(quay + 0.7f, b.pad.centre.y - 2.4f + k * 0.85f);
+                if (Unit(at, 872) < 0.6f && Mathf.Abs(at.y - b.pad.centre.y) > 1.1f) Put(Unit(at, 873) < 0.6f ? QuarterThing.Barrel : QuarterThing.Crate, at, 874);
+            }
+            return;
+        }
+        if (!b.Home || b.use == FjordTownUse.WharfHouse) return;
+        float half = Mathf.Abs(Vector2.Dot(b.pad.Along * b.pad.size.x * 0.5f, side)) + Mathf.Abs(Vector2.Dot(b.pad.Across * b.pad.size.y * 0.5f, side));
+        var corner = b.door + side * ((Unit(b.door, 875) < 0.5f ? -1f : 1f) * (half - 0.6f)) + outward * 0.55f;
+        Put(Unit(b.door, 876) < 0.55f ? QuarterThing.Barrel : QuarterThing.Tub, corner, 877);
     }
 
     static int SeedOf(int i) => 9001 + (i + 1) * 37;

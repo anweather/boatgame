@@ -52,7 +52,7 @@ public enum TimberCladding { Lapped, Standing }
 public static class TimberParts
 {
     public const float Thick = 0.14f, Course = 0.2f, LapOver = 0.025f, Lean = 7f, Casing = 0.12f, CasingProud = 0.075f, Glazing = 0.035f, GlassIn = 0.055f, CornerWide = 0.17f, CornerProud = 0.06f;
-    public const float LeafThick = 0.045f, Verge = 0.35f, Eave = 0.38f, Deck = 0.06f, SlateCourse = 0.36f, LogHigh = 0.26f, LogPast = 0.24f;
+    public const float LeafThick = 0.045f, Verge = 0.35f, Eave = 0.38f, UnderRoof = 0.06f, SlateCourse = 0.36f, LogHigh = 0.26f, LogPast = 0.24f;
 
     static float U(int seed, int k, int salt) => 0.5f + 0.5f * KitNoise.Hash(seed, k, salt);
 
@@ -274,7 +274,7 @@ public static class TimberParts
             var turn = Quaternion.LookRotation(down, outward);
             void Lay(string l, float u0, float u1, float v0, float v1, float w0, float w1, float lift = 0f) =>
                 r.Add(SolidShape.Box, l, from + along * ((u0 + u1) * 0.5f) + down * ((v0 + v1) * 0.5f) + outward * ((w0 + w1) * 0.5f), new Vector3(u1 - u0, w1 - w0, v1 - v0), turn * Quaternion.Euler(lift, 0f, 0f));
-            Lay(CityLooks.OldPlank, 0.02f, run - 0.02f, 0f, slope - 0.03f, 0f, Deck);
+            Lay(CityLooks.OldPlank, 0.02f, run - 0.02f, 0f, slope - 0.03f, 0f, UnderRoof);
             int salt = seed * 3 + s;
             if (look == CityLooks.Slate)
             {
@@ -285,7 +285,7 @@ public static class TimberParts
                     {
                         float next = Mathf.Min(run, u + 0.5f + 0.75f * U(salt, n, 3141));
                         if (run - next < 0.25f) next = run;
-                        Lay(look, u + 0.004f, next - 0.004f, j * each - (j > 0 ? 0.05f : 0f), (j + 1) * each + 0.015f * U(salt, n, 3143), Deck + 0.01f, Deck + 0.035f + 0.012f * U(salt, n, 3145), -2.2f);
+                        Lay(look, u + 0.004f, next - 0.004f, j * each - (j > 0 ? 0.05f : 0f), (j + 1) * each + 0.015f * U(salt, n, 3143), UnderRoof + 0.01f, UnderRoof + 0.035f + 0.012f * U(salt, n, 3145), -2.2f);
                         u = next;
                     }
             }
@@ -297,16 +297,16 @@ public static class TimberParts
                     float next = Mathf.Min(run, u + 0.2f + 0.08f * U(salt, k, 3147));
                     if (run - next < 0.1f) next = run;
                     float up = k % 2 == 0 ? 0.035f : 0f;
-                    Lay(look, u + 0.003f, next - 0.003f, 0f, slope + 0.05f * U(salt, k, 3149), Deck, Deck + 0.03f + up);
+                    Lay(look, u + 0.003f, next - 0.003f, 0f, slope + 0.05f * U(salt, k, 3149), UnderRoof, UnderRoof + 0.03f + up);
                     u = next;
                 }
             }
             if (trim != null)
             {
-                Lay(trim, -0.045f, 0f, 0f, slope, -0.17f, Deck + 0.05f);
-                Lay(trim, run, run + 0.045f, 0f, slope, -0.17f, Deck + 0.05f);
+                Lay(trim, -0.045f, 0f, 0f, slope, -0.17f, UnderRoof + 0.05f);
+                Lay(trim, run, run + 0.045f, 0f, slope, -0.17f, UnderRoof + 0.05f);
             }
-            Lay(look == CityLooks.Slate ? CityLooks.Damp : look, -0.02f, run + 0.02f, -0.06f, 0.2f, Deck + 0.04f, Deck + 0.08f);
+            Lay(look == CityLooks.Slate ? CityLooks.Damp : look, -0.02f, run + 0.02f, -0.06f, 0.2f, UnderRoof + 0.04f, UnderRoof + 0.08f);
         }
     }
 

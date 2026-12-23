@@ -92,8 +92,7 @@ its way passes.
 ## Critique against the bar
 
 - From the water the wharf should read as the town: twelve stores 2 and 3 storeys, gable on, staggered with the bank,
-  over a quay; the church's white turret over the street behind. Good from above; the eye-height read waits for the
-  PC's kit pieces (the wharf store, the painted boards).
+  over a quay. It does (`from-the-water.jpg`, 2026-12-23), but the church's turret does not show over them.
 - The street is a single row each side; real towns of this size had a few lanes off it (*veiter*) to the river. A
   next round could cut two lanes east to a river path with boathouses on the river.
 - The back street's cottages and the shore cottages are near alike in size; their difference is turn, paint and roof.
@@ -118,23 +117,17 @@ its way passes.
 
 ## What the PC must do to draw it on the fjord test ground
 
-The plan and its drawing are plain C# already in the core; the ground key **`fjord-town`** is registered in
-`TestGrounds` (`FjordTown.Settlement`, the one settlement plan every maker gives): the fjord test ground worked with the village and the town together,
-the town's pads and terrace treads levelled, its houses from the village kit's plain parts, its walls and fences, its
-ways worn and its racks. `FjordTownTests.TheTownIsDrawnWithTheVillageOnTheFjordGroundItsPadsLevelled` holds that every
-town pad lies within 0.6 m of its floor on the worked ground. So:
+The plan and its drawing are plain C# in the core, on the one settlement plan (`FjordTown.Settlement`, ground key **`fjord-town`**
+in `TestGrounds`): the fjord village as it is and the town beside it, its pads and terrace treads levelled, five kinds of
+building from their own recipes (`kinds.md`), the rest from the villages' pieces, its walls, fences, gates, racks, quay, cranes,
+bridges and well. Its trees are cleared from the ways and walls (`ClearedGround`), and its test ground is drawn to 900 m, not
+800: 44 of its buildings stand north of 800 m, where the fjord's heights hold (the fjord island keeps them to 910 m) but no
+stones, tufts or trees are scattered yet.
 
-1. Pull `feature/1028-fjord-town`, close the Editor first (`unity close unity`), then open it and
-   `node tools/make/compile.mjs build` (two new files under `IslandMaker/City/Villages/` and one under `City/Grounds/`
-   come with their `.meta` files; Unity keeps them).
-2. Picture it: `node tools/measure/city/ground.mjs <folder> --biome fjord-town` (the test ground's scene,
-   `Scenes/Modules/CityTestGround.unity`, on the ground key `fjord-town`, at noon and golden hour, from
-   `tools/measure/city/ground-views-fjord-town.txt`: the wharf from the water, along the quay, down a passage, the
-   market, the street, the church, the shore, the terraces and from their head, the farms across the river, the
-   bridge, and from 90 m over the fjord; `--film` walks from the wharf up the street). Takes the graphics lock.
-3. Send the contact sheet to the user with `plan.png` and `section.png`.
-4. Judge them against `guide.md` and the village brief's bar; the bridges, the quay's crib, the cranes, the retaining
-   walls with their steps, the painted boards (drawn as fresh plank for now) and the lofts on posts are kit pieces
-   still missing (guide.md, "The kit pieces"), so they will show as the plain kit or not at all.
-
-`dotnet test core` and `node tools/work/lint.mjs` pass on the branch; nothing in the Editor's scenes was changed.
+1. Pull `feature/1028-fjord-town` with the Editor closed, open it and `node tools/make/compile.mjs build`.
+2. `node tools/measure/city/ground.mjs <folder> --biome fjord-town` (views in `tools/measure/city/ground-views-fjord-town.txt`;
+   `--film` for the walk), noon and golden hour, beside `street.jpg`, `from-the-water.jpg` and `quay.jpg` here.
+3. Look first at what no picture here could judge: the three board paints on the game's own light (white reads pale grey on the
+   bench), the ground and its edge at 900 m, the turf on gables that face the street, and whether doors, floors and the quay's
+   deck can be walked.
+4. Give it its distance levels and count it against D53's bars (150,000 triangles, 100 draws whole).

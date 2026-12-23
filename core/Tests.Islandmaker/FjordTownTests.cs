@@ -189,6 +189,30 @@ public class FjordTownTests
     }
 
     [Test]
+    public void TheTownLiesOnTheGroundTheFjordIslandKeepsAndOnTheGroundItIsDrawnOn()
+    {
+        var drawn = TestGrounds.Of(FjordTown.Key);
+        foreach (var p in plan.buildings.SelectMany(b => b.pad.Corners).Concat(plan.ways.SelectMany(w => w.line)).Concat(plan.plots.SelectMany(q => q.edge)))
+        {
+            Assert.IsTrue(p.x > FjordIsland.KeptWest && p.x < FjordIsland.KeptEast && p.y > FjordIsland.KeptSouth && p.y < FjordIsland.KeptNorth, $"{p} is off the ground the island keeps");
+            Assert.IsTrue(p.x < drawn.Size && p.y < drawn.Size, $"{p} is off the drawn ground");
+            Assert.AreEqual(drawn.Folded(p.y), p.y, 1e-3f, "drawn as itself, not folded back");
+        }
+    }
+
+    [Test]
+    public void NoTreeStandsInAWayOrAgainstAWall()
+    {
+        var v = TestGroundVillages.Plan(FjordTown.Key);
+        var before = new FjordTestGround().Scatter().trees;
+        var after = TestGrounds.Of(FjordTown.Key).Scatter().trees;
+        TestContext.Out?.WriteLine($"{before.Count} trees on the ground, {after.Count} left standing");
+        Assert.Less(after.Count, before.Count);
+        Assert.Greater(after.Count, before.Count / 2);
+        foreach (var t in after) Assert.IsTrue(ClearedGround.Stands(t, v), $"a tree stands in the town's way at {t.foot}");
+    }
+
+    [Test]
     public void TheWharfsStoreRowsStandGableToTheQuayWithAPassageBetween()
     {
         var stores = plan.buildings.Where(b => b.use == FjordTownUse.WharfStore).ToList();

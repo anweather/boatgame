@@ -50,6 +50,12 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   step 5). Every plan kept value for value (`SettlementPlansKeptTests`: each read back into the old drawing's shape
   gives the digest kept of the old drawing) and every drawn kit, scatter, footing and earthwork the same
   (`SettlementMeshesKeptTests`, long, digests taken on develop's code before the change).
+- **The fjord town** (C152, #1028): `City/Villages/FjordTown` lays 111 buildings beside the fjord village on the ground it is
+  handed (its marks: `fan stream`), given as one settlement plan with the village in it (key `fjord-town`); its own kinds of
+  building `City/FjordTownKit` over `City/TimberParts`, its quay, cranes, bridges and well `City/FjordTownWorks`; drawn on
+  `ClearedGround` (the fjord ground to 900 m, its trees off the ways and walls). `FjordTownTests`, `FjordTownKitTests`; tool
+  `fjord-town <plan png> [section png]`; pictures without Unity by the kit bench's `scene`. The detail:
+  `../../../../docs/building-kit.md`, "A northern timber town's kinds".
 - **A site ground and the fjord island** (C168, D56's step 8): `SiteGround` keeps a hand-shaped ground exact inside its
   kept bounds and blends it into an island's own ground over its blend (`Blended`, `Weight`, `ToSite`, `ToIsland`,
   `Outline`); `FjordIsland` is the fjord test ground kept so inside an island fixed from home in the cold band, its own

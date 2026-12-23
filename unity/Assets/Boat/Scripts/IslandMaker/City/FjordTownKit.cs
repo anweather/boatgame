@@ -340,7 +340,7 @@ public static class FjordTownKit
     static void ChurchOf(KitRecipe r, SettlementBuilding h, float down)
     {
         float wide = h.wide, deep = h.deep, t = TimberParts.Thick, door = wide * 0.5f, lift = 0.4f, top = lift + FloorTop, eaves = h.eaves, porchDeep = 2.3f, chancelDeep = deep * 0.27f, inset = 1.45f;
-        string wall = h.wall, trim = CityLooks.WhiteBoard, stone = CityLooks.OldLimewash;
+        string wall = h.wall, trim = CityLooks.WhiteBoard;
         int seed = h.seed;
         r.floor = top;
         float z0 = porchDeep, z1 = deep - chancelDeep;

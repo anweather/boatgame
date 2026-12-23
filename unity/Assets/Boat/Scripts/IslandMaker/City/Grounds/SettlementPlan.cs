@@ -75,6 +75,7 @@ public sealed class SettlementPlan
     public readonly List<(Vector2 from, Vector2 to)> racks = new();
     public readonly List<(QuarterThing kind, Vector2 at, float turn)> things = new();
     public readonly List<(Vector2[] outline, float high)> heaps = new();
+    public readonly List<(KitRecipe recipe, Vector3 corner, float turn)> pieces = new();
 
     public SettlementPlan(string key) => this.key = key;
 

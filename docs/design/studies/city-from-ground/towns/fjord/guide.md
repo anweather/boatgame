@@ -1,6 +1,6 @@
 # The fjord town: a design guide (C152)
 
-The user, 2026-12-10: "Let's do a fjord town too." This guide says how a real fjord town of 400 to 1,500 people sits
+The user, 2026-12-10: "Let's do a fjord city too." This guide says how a real fjord town of 400 to 1,500 people sits
 on its delta and its walls, and what makes it read as a town and not the fishing village beside it. The plan
 (`plan.md`, `FjordTown`) follows it.
 

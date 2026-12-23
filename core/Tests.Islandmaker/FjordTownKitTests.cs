@@ -88,6 +88,30 @@ public class FjordTownKitTests
     }
 
     [Test]
+    public void TheTownsTrianglesWholeAndPlainAreCountedByKind()
+    {
+        KitMesh Laid(IEnumerable<SettlementBuilding> some, bool plain)
+        {
+            var mesh = plain ? new KitMesh { plain = true, leavesWithin = true } : new KitMesh();
+            foreach (var b in some) mesh.Add(Made(b), Vector3.zero, Quaternion.identity);
+            return mesh;
+        }
+        int all = 0, far = 0;
+        foreach (var kind in FjordTownKit.Kinds)
+        {
+            var of = Of(kind);
+            var whole = Laid(of, false);
+            int straw = whole.thatch.triangles.Count / 3, plain = Laid(of, true).Triangles;
+            TestContext.Out?.WriteLine($"{kind}: {of.Count}, {whole.Triangles} triangles whole and {straw} of turf, {plain} plain");
+            all += whole.Triangles;
+            far += plain;
+        }
+        TestContext.Out?.WriteLine($"the town's five kinds: {all} whole, {far} plain");
+        Assert.Less(far, all);
+        Assert.Less(all, 1200000, "every kind's building whole, the turf's grass apart");
+    }
+
+    [Test]
     public void EachKindsShownFourDifferAndTheSameBuildingIsMadeTheSameTwice()
     {
         foreach (var kind in FjordTownKit.Kinds)
