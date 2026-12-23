@@ -820,9 +820,9 @@ float SeaLumps(float3 at, float v, float local, float dist)
     return ((SeaLumpBulge - lumps) * lerp(1.0, SeaNoonLumpsDeeper, noonSea) + (0.5 - tiny) * SeaTinyEats * close) * SeaLumpEats * saturate(_CloudSea) * smoothstep(0.1, 0.5, local) * (1.0 - saturate(v * SeaLumpInside));
 }
 
-static const float CastFrom = 0.2, CastFull = 0.27, CastWhole = 0.5, CastMip = 5.0, CastLowest = 60.0, CastSag = 260.0, CastDeep = 1000.0, CastTearAt = 0.41, CastTearSpan = 0.24, CastClosesFrom = 9000.0, CastClosesTo = 40000.0, CastRagged = 1.3, CastDense = 0.8, CastThins = 0.16, CastBurnFrom = 6000.0, CastBurnTo = 20000.0, CastBurnFar = 0.16, CastBurn = 1.7, CastRollDeep = 0.96, CastGrain = 0.25, CastMeltsFrom = 18000.0, CastMeltsTo = 80000.0, CastFrays = 900.0;
+static const float CastFrom = 0.2, CastFull = 0.27, CastWhole = 0.5, CastMip = 5.0, CastLowest = 60.0, CastSag = 260.0, CastDeep = 1000.0, CastTearAt = 0.41, CastTearSpan = 0.3, CastOpens = 0.5, CastClosesFrom = 9000.0, CastClosesTo = 40000.0, CastRagged = 1.3, CastDense = 0.8, CastThins = 0.16, CastBurnFrom = 6000.0, CastBurnTo = 20000.0, CastBurnFar = 0.1, CastBurn = 1.5, CastRollDeep = 0.96, CastGrain = 0.25, CastMeltsFrom = 18000.0, CastMeltsTo = 80000.0, CastFrays = 900.0;
 static const float3 CastStrip = float3(1.27, 1.16, 1.05), CastThrough = float3(1.2, 1.05, 0.88);
-static const float3 CastDark = float3(0.07, 0.125, 0.27), CastPale = float3(1.4, 1.65, 2.05);
+static const float3 CastDark = float3(0.07, 0.125, 0.27), CastPale = float3(1.5, 1.75, 2.15);
 static const float CastClears = 3.0, CastGathers = 1.2;
 static float CastHere = 0.0;
 
@@ -862,6 +862,7 @@ float CastDensity(float3 p, float3 q, float dist, float whole, out float local)
     local = saturate(up / CastDeep);
     if (up > CastDeep + CastSag) return 0.0;
     float cover = CastCover(q.xz, whole) + (dist > 0.0 ? 2.0 * smoothstep(CastClosesFrom, CastClosesTo, dist) : 0.0);
+    cover -= CastOpens * (1.0 - smoothstep(-0.2, 0.9, cover));
     if (cover < -CastRagged) return 0.0;
     float sag = Noise2(q.xz / 8000.0, 0.83) * CastSag;
     float deep = CastDeep * smoothstep(-0.4, 2.2, cover);
