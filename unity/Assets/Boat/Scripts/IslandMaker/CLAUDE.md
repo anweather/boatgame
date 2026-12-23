@@ -783,7 +783,9 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   terrace's face), and where taking it out would leave a building other than a home fronting no street, the street ends at
   that corner instead (`LeavesAFrontless`, `EndsAtTheCorner`; C107: Tonos's burial ground so lost Nes Street's end, 15 m
   off); the `level` tool counts both on the bone cities (the island's own paths apart): ends doubling back 47
-  to 9, turning back by a gate 1 to 0. **No road goes out of one gate and back in by another (C98):** where the wall's
+  to 9, turning back by a gate 1 to 0. A lane by a gate that comes back to where it began and serves no building or other
+  street is taken off (`LoopsByAGate`, `ServesNothing`: seed 25's Rith Lane, #832); every walled city is held to it by
+  `CityWallTests.NoStreetTurnsBackByAGate` (`docs/design/studies/C90/`). **No road goes out of one gate and back in by another (C98):** where the wall's
   line cuts across a street's corner (one street's bend, or two streets meeting end to end) so that it leaves by one gate
   and comes back within `CityJoins.OutsideMost` (60 m) by another (Mawas's Nene and Rahok Streets: a V outside the wall,
   the run carried on to the shore across their corner), the corner is cut by a straight piece inside the wall

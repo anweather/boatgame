@@ -661,8 +661,35 @@ public static class CityJoins
         var said = w.plan.joins ?? new Said();
         var gates = new List<Vector2>();
         if (w.plan.wall != null) foreach (var g in w.plan.wall.gates) gates.Add(g.at);
-        foreach (var a in w.plan.streets)
-            if (Editable(a) && a.rank != RoadRank.Major) Unhook(w, a, said, gates);
+        foreach (var a in new List<CityStreet>(w.plan.streets))
+        {
+            if (!Editable(a) || a.rank == RoadRank.Major) continue;
+            if (LoopsByAGate(a, gates) && ServesNothing(w.plan, a)) TakeOff(w, a, said);
+            else Unhook(w, a, said, gates);
+        }
+    }
+
+    static bool LoopsByAGate(CityStreet s, List<Vector2> gates)
+    {
+        var line = Flat(s);
+        return line.Count > 2 && (line[0] - line[^1]).magnitude <= s.way.halfWidth && gates.Exists(g => line.Exists(p => (g - p).magnitude <= GateWithin));
+    }
+
+    static bool ServesNothing(CityPlan plan, CityStreet s)
+    {
+        if (plan.plots.Exists(p => p.street == s || CityLayouts.FrontsOnly(plan, p, s)) || plan.open.Exists(p => p.street == s)) return false;
+        var mouth = Flat(s)[0];
+        return !plan.streets.Exists(o => o != s && o.kind != CityStreetKind.Bridge && Flat(o) is var l && (EndsUpIt(l[0]) || EndsUpIt(l[^1])));
+
+        bool EndsUpIt(Vector2 end) => (end - mouth).magnitude > CityLayouts.JoinWithin && s.way.Nearest(end, out _) <= s.way.halfWidth + StubPast;
+    }
+
+    static void TakeOff(CityWork w, CityStreet s, Said said)
+    {
+        var line = Flat(s);
+        w.Take(s);
+        w.plan.signs.RemoveAll(sign => sign.on == "street corner" && sign.words == s.name && ((sign.at - line[0]).magnitude < 1f || (sign.at - line[^1]).magnitude < 1f));
+        said.unhooked++;
     }
 
     static void Unhook(CityWork w, CityStreet s, Said said, List<Vector2> gates = null)

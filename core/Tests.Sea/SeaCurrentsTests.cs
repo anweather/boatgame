@@ -2,10 +2,12 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 
-// The sea's steady currents as a player drifts in them (W15, W18): the streams of two belts side by side run opposite ways, fastest down each belt's middle and gone at its edge; between two islands close together the water runs through the gap the stream's way, faster the narrower it is, and is still again past its ends; islets, islands far apart and islands run together make no channel; and the open sea carries what floats on it with them.
+// The sea's steady currents as a player drifts in them (W15, W18): the streams of two belts side by side run opposite ways, fastest down each belt's middle and gone at its edge; between two islands close together the water runs through the gap the nearer stream's way (#1638: never against it, also where the stream itself has died away, seeds 1 to 20), faster the narrower it is, and is still again past its ends; islets, islands far apart and islands run together make no channel; and the open sea carries what floats on it with them.
 public class SeaCurrentsTests
 {
     static readonly WindBelts Belts = new WindBelts(1);
+    static readonly float[] AcrossTheBelt = { 0.05f, 0.15f, 0.3f, 0.5f, 0.7f, 0.85f, 0.95f };
+    static readonly Vector2[] FromOneToTheOther = { new Vector2(0f, 1f), new Vector2(0.6f, 0.8f), new Vector2(-0.6f, 0.8f) };
 
     static Vector2 Middle(int belt, float x = 0f) => new Vector2(x, Belts.offset + Belts.Edge(x) + Belts.width * (belt + 0.5f));
 
@@ -107,5 +109,36 @@ public class SeaCurrentsTests
         Assert.AreEqual(0f, sea.HeightAt(new Vector3(600f, 0f, 0f)), 1e-3f);
         sea.now = 100.0 + Whirlpool.Period * 0.5;
         Assert.AreEqual(-0.06f, sea.HeightAt(new Vector3(300f, 0f, 0f)), 0.01f, "and hardly any a quarter of an hour on");
+    }
+
+    [Test]
+    public void NoGapBetweenIslandsRunsAgainstTheStreamOfItsBelt()
+    {
+        var against = new List<string>();
+        int gaps = 0, beyondTheStream = 0;
+        for (int seed = 1; seed <= 20; seed++)
+        {
+            var belts = new WindBelts(seed);
+            for (int band = 0; band < 2; band++)
+                foreach (float share in AcrossTheBelt)
+                    foreach (var way in FromOneToTheOther)
+                        foreach (float order in new[] { 1f, -1f })
+                        {
+                            var gap = new Vector2(0f, belts.offset + belts.Edge(0f) + belts.width * (band + share));
+                            var middle = new Vector2(0f, belts.offset + belts.Edge(0f) + belts.width * (band + 0.5f));
+                            var off = way * (order * 1000f);
+                            var currents = new SeaCurrents(belts, new[] { (gap - off, 500f), (gap + off, 500f) });
+                            Assert.AreEqual(1, currents.channels.Count);
+                            var stream = currents.Stream(middle);
+                            Assert.AreEqual(SeaCurrents.StreamSpeed, stream.magnitude, 0.01f, "the stream runs whole down the belt's middle");
+                            gaps++;
+                            if (currents.StreamShare(gap) <= 0f) beyondTheStream++;
+                            if (Vector2.Dot(currents.channels[0].way, stream) <= 0f)
+                                against.Add($"seed {seed} belt {band} at {share:0.00} of its width, {way} by {order}");
+                        }
+        }
+        TestContext.Out?.WriteLine($"{gaps} gaps, {beyondTheStream} beyond the stream's reach, {against.Count} against it");
+        Assert.Greater(beyondTheStream, gaps / 3, "many gaps lie where the stream itself no longer runs");
+        Assert.IsEmpty(against, $"{against.Count} of {gaps} run against their stream");
     }
 }
