@@ -566,8 +566,7 @@ public sealed class TownWalked
                 }
             if (hit != null) found.Add(new WalkFault("door", s.name, hit, where, 3.5f));
         }
-        bool panesOut = TownWalkMaker.PanesOut;
-        foreach (var (at, round, from) in TownWalkMaker.Windows(r))
+        foreach (var (at, round, from, panesOut) in TownWalkMaker.Windows(r))
         {
             var out_ = at - from;
             out_.y = 0f;

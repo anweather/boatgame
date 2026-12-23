@@ -381,7 +381,9 @@ public static class StiltQuarterKit
                 float z = Mathf.Lerp(z0, zb, i / 5f);
                 KitParts.Post(r, StiltParts.GreyPole, new Vector3(x + o * 0.05f, 0f, z), low, 0.22f);
                 KitParts.Post(r, StiltParts.GreyPole, new Vector3(x + o * 0.3f, low, z), top - low, 0.18f);
-                r.Add(SolidShape.Round, Black, new Vector3(x + o * 0.2f, low - 0.16f, z), new Vector3(0.24f, 1.5f, 0.24f), Quaternion.Euler(0f, 0f, 90f));
+                var (_, stairTo, stairHole) = StiltInside.StoreStair(z0 + 0.07f, zb - 0.07f, low + 0.06f);
+                bool overStair = s == 0 && z > stairHole - 0.3f && z < stairTo + 0.3f;
+                r.Add(SolidShape.Round, Black, new Vector3(x + o * (overStair ? 0.45f : 0.2f), low - 0.16f, z), new Vector3(0.24f, overStair ? 1f : 1.5f, 0.24f), Quaternion.Euler(0f, 0f, 90f));
             }
         }
         StiltParts.Daubed(r, true, x0, x1, zb, 1, 0f, low, h.wall, 0.55f, Array.Empty<StiltParts.Hole>(), seed + 9, false);
@@ -812,6 +814,10 @@ public static class StiltQuarterKit
             float y = -step + step * k / (treads + 1f), a = zs + stairs * (k - 1f) / treads - 0.35f, b = a + stairs / treads + 0.04f;
             r.Box(StiltParts.BoardLook(seed, k, 0.55f), new Vector3(cx - 2.25f, y - 0.1f, a), new Vector3(cx + 2.25f, y, b));
         }
+        r.Begin(KitPart.Decking, Black);
+        for (int k = 0; k < 6; k++) r.Box(StiltParts.BoardLook(seed, k + 90, 0.6f), new Vector3(cx - 2.6f, -step - 0.02f - StiltParts.Board, zs - 0.34f - 0.3f * (k + 1) + 0.01f), new Vector3(cx + 2.6f, -step - 0.02f, zs - 0.34f - 0.3f * k));
+        r.Begin(KitPart.Post, Mangrove);
+        foreach (float s in new[] { -1f, 1f }) StiltParts.Bar(r, Mangrove, new Vector3(cx + s * 2.2f, below(new Vector2(cx + s * 2.2f, zs - 1.7f)) - 0.5f, zs - 1.7f), new Vector3(cx + s * 2.2f, -step - 0.1f, zs - 1.7f), 0.26f);
         foreach (float s in new[] { -1f, 1f })
         {
             StiltParts.Slat(r, Mangrove, new Vector3(cx + s * 2.32f, -step - 0.1f, zs - 0.4f), new Vector3(cx + s * 2.32f, -0.05f, zs + stairs - 0.35f), 0.12f, 0.34f, Vector3.right);
@@ -823,6 +829,7 @@ public static class StiltQuarterKit
         for (int k = 0; k < 24; k++)
         {
             float a = 15f * k + 15f;
+            if (Mathf.Abs(Mathf.DeltaAngle(a, 0f)) < 8f) continue;
             bool main = k % 2 == 0;
             float out_ = reach - 0.45f, g = below(new Vector2(On(a, out_, 0f).x, On(a, out_, 0f).z)) - 0.5f;
             var head = On(a, out_, -StiltParts.Board);
@@ -845,7 +852,7 @@ public static class StiltQuarterKit
         for (int k = 0; k < 12; k++)
         {
             StiltParts.Bar(r, Mangrove, On(30f * k + 15f, reach - 0.7f, eaves - 0.02f), On(30f * k + 45f, reach - 0.7f, eaves - 0.02f), 0.22f);
-            StiltParts.Bar(r, Mangrove, On(30f * k + 15f, reach - 0.35f, -0.45f), On(30f * k + 45f, reach - 0.35f, -0.45f), 0.24f);
+            if (k < 11) StiltParts.Bar(r, Mangrove, On(30f * k + 15f, reach - 0.35f, -0.45f), On(30f * k + 45f, reach - 0.35f, -0.45f), 0.24f);
         }
         float skirt = reach + 1.35f;
         (float reach, float up) Low(float v) => (Mathf.Lerp(skirt, 3.75f, 1f - Mathf.Pow(1f - v, 1.3f)), (LookoutUp - eaves + 0.25f) * (0.42f * v + 0.58f * v * v));
