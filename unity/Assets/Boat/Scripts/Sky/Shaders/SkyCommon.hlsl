@@ -857,7 +857,7 @@ static const float CastClears = 3.0, CastGathers = 1.2;
 static const float LandCapFrom = 0.12, LandCapGone = 0.3;
 static const float CastWall = 1.2, CastWedge = 3.5, CastBurnLeast = 0.5, CastRough = 1.6;
 static float CastHere = 0.0, CastWay = 0.0, CastOver = 0.0, DampRound = 0.0, GreyRound = 0.0, OpensHere = 0.0;
-static const float RoundMip = 3.0, CastRoundFrom = 0.12, CastRoundFull = 0.24, OpensFrom = 0.3, OpensOwn = 1.0, OpensGreyFrom = 0.2, OpensGreyGone = 0.35, OpensAbove = 2500.0, OpensLess = 0.29, OpensTill = 0.64, OpensCloses = 2.4, SplitFrom = 0.44, SplitWhole = 0.62, SplitShare = 0.5, SplitLower = 0.5, SplitScale = 0.6, SplitShift = 15000.0, OpenGlowFrom = 0.02, OpenGlowTo = 0.2;
+static const float RoundMip = 3.0, CastRoundFrom = 0.12, CastRoundFull = 0.24, OpensFrom = 0.3, OpensOwn = 0.4, OpensGreyFrom = 0.2, OpensGreyGone = 0.35, OpensAbove = 2500.0, OpensLess = 0.29, OpensTill = 0.64, OpensCloses = 2.4, SplitFrom = 0.44, SplitWhole = 0.62, SplitShare = 0.5, SplitLower = 0.5, SplitScale = 0.6, SplitShift = 15000.0, OpenGlowFrom = 0.02, OpenGlowTo = 0.2;
 
 float OpensUnder(float overcast)
 {
