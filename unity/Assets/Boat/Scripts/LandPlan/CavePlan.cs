@@ -236,7 +236,7 @@ public sealed class CavePlan
         for (int k = 0; k < Pots; k++)
         {
             var side = new Vector2(shelf.along.y, -shelf.along.x) * ((k - (Pots - 1) * 0.5f) * 0.42f);
-            var at = Flat(shelf.middle) + side + shelf.along * (0.1f + (Draw() - 0.5f) * 0.12f);
+            var at = Flat(shelf.middle) + side + shelf.along * (0.38f + (Draw() - 0.5f) * 0.1f);
             things.Add(new CaveThing(kinds[k], field.Floor(at, shelf.middle.y), Vector3.up, Mathf.Lerp(0.14f, 0.2f, Draw()), Draw() * 360f));
         }
     }

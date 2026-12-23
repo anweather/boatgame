@@ -20,9 +20,9 @@ The sheet, from the top left:
 | | asked | got |
 |---|---|---|
 | The door | 3 by 2.5 m, dry | 3 by 2.5 m (2.90 by 2.55 as cut), 0.42 m over the pool's water, 10.1 m from its middle |
-| The way in | 8 m | 7.6 m along its line, bending 40 degrees after 3.5 m |
+| The way in | 8 m | 7.7 m along its line, bending 40 degrees after 3.5 m |
 | The outer chamber | 9 by 7 m, 4 m high | 8.4 by 6.3 m, 4.4 m high |
 | The inner chamber | 6 m across | 5.9 by 5.8 m, 3.5 m high, 0.6 m over the door's floor |
-| Rock over it, more than 3 m from the door | 2 m | 3.27 m at the least; 3.3 m or more on twenty seeds |
+| Rock over it, more than 3 m from the door | 2 m | 3.27 m at the least straight up, 3.26 m over twenty seeds; the shortest way out through the rock is 1.8 m, near the door, and 3.1 m from 5 m in |
 | Triangles at 0.5 m cells, at 1 m | under 10,000 | 3,546, 898 |
-| Planned and meshed, one thread | under 200 ms | about 70 ms once warm; about 260 ms the first time, .NET compiling it as it runs |
+| Planned and meshed, one thread | under 200 ms | 50 to 70 ms once warm; 195 ms the first time, .NET compiling it as it runs |
