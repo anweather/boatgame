@@ -32,6 +32,13 @@ public sealed class MovePlayer
         if (move != null) on.Add(new Playing { move = move, fade = on.Count == 0 ? 0f : fade, from = from, pace = pace, since = late });
     }
 
+    public void Only(PersonMove move, float at)
+    {
+        on.Clear();
+        Play(move, 0f, at);
+        Step(0f);
+    }
+
     public void Step(float dt)
     {
         foreach (var p in on) p.since += dt;

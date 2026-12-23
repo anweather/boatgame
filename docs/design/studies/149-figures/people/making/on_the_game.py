@@ -19,8 +19,8 @@ def cell(name, pose, v, bars, tip, told):
     D, P, face = mats(back_turn(v[:212].reshape(53, 4))), back_spot(v[212:215]), dict(zip(FACES, map(float, v[215:])))
     p = played(b, D, P / b.hipz)
     rig = p.solve()
-    if b.p['wear'] == 'shorts':
-        up = np.mean([nrm(rig.P['calf_' + q] - rig.P['thigh_' + q])[2] for q in 'lr'])
+    up = max(nrm(rig.P['calf_' + q] - rig.P['thigh_' + q])[2] for q in 'lr')
+    if up > -.84:
         face['Seated'] = float(np.clip((up + .85) / .6, 0, 1))
     lies, swims = pose == 'lying', pose == 'swimming'
     items = p.dress(b.f, {c: x for c, x in face.items() if abs(x) > .003}, not lies)

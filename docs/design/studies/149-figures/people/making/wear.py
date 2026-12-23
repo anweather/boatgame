@@ -812,6 +812,9 @@ def person(name, strength='half', crew=None, far=False, p=None, morphs=False, lo
     if top == 'robe':
         low_c = shirt_c
     lower = worn(p['wear'], p, d, col(low_c), rng, cut) if p['wear'] in LEGS else wrap(p, d, [shirt], col(low_c), rng, far, p.get('long', .62), top == 'robe')
+    if p['wear'] not in LEGS:
+        import sitting
+        sitting.give(p, d, lower)
     deep = covered(p)
     pull = .016 * p['height'] / 1.76 * smooth(-.05, .4, deep) * (1 - .6 * (FACE > .1))
     V = d['V'] - vnormals(d['V'], BODY) * pull[:, None]

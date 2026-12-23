@@ -165,10 +165,12 @@ def write(name, path, who=None):
     band = np.abs(F_['hat'].C - crew).max(1) < 1e-6
     plain = [F_[a] for a in ('skin', 'hair', 'beard', 'eyes') if a in F_]
     for q in plain:
-        q.S, q.morphs = np.zeros_like(q.V), {}
+        q.S = np.zeros_like(q.V)
+    for q in F_.values():
+        q.morphs = {'Seated': q.morphs.get('Seated', np.zeros_like(q.V))}
     dyed = [q for a, q in F_.items() if q.dye] + ([F_['hat'].only(band)] if band.any() else [])
     cloth = [q for a, q in F_.items() if a in ('shirt', 'lower', 'over', 'feet') and not q.dye]
-    mesh('Far', [(join(plain + [F_['hat'].only(~band)]), 0), (join(dyed), 1)] + ([(join(cloth), 2)] if cloth else []), [])
+    mesh('Far', [(join(plain + [F_['hat'].only(~band)]), 0), (join(dyed), 1)] + ([(join(cloth), 2)] if cloth else []), ['Seated'])
     facts = dict(person=p.get('trade') or folk.NAMES.get(name, name), height=p['height'], trianglesNear=count(near), trianglesFar=count(far), numbers=p['face'], base='MakeHuman core assets, CC0')
     doc = dict(asset=dict(version='2.0', generator='boat game people, making/models.py', copyright='CC0: shaped on MakeHuman core assets'), scene=0, scenes=[dict(nodes=[0] + tops)], nodes=nodes, meshes=meshes,
                skins=[skin], materials=mats, accessors=out.accessors, bufferViews=out.views, buffers=[dict(byteLength=len(out.blob))], extras=facts)

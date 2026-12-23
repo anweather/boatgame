@@ -1,4 +1,4 @@
-// The people's own moves and life played with no Unity, for pictures of them (#149): "film <film.txt> <bodies.txt> <out>" plays each actor of a film (their moves in order, where they look, how loud they speak, what they feel, a line a step, written by making/beside.py) and writes every bone's turn, the hips and the face of every step; "game <bodies.txt> <out>" lays people on the game's own poses (GamePoses).
+// The people's own moves and life played with no Unity, for pictures of them (#149): "film <film.txt> <bodies.txt> <out>" plays each actor of a film (their moves in order, where they look, how loud they speak, what they feel, a line a step, written by making/beside.py) and writes every bone's turn, the hips and the face of every step; "game <bodies.txt> <out>" lays people on the game's own poses (GamePoses); "acts <bodies.txt> <shapes> <out> <act:person:second:seat ...>" lays a villager's acts on people as triangles (ActsShown).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -53,7 +53,12 @@ public static class Program
             GamePoses.Write(PersonFrame.Read(File.ReadAllText(args[1])), Moves(), args[2]);
             return 0;
         }
-        Console.Error.WriteLine("peopleposed film <film.txt> <bodies.txt> <out> | game <bodies.txt> <out>");
+        if (args.Length >= 5 && args[0] == "acts")
+        {
+            ActsShown.Write(PersonFrame.Read(File.ReadAllText(args[1])), Moves(), args[2], args[3], args[4..]);
+            return 0;
+        }
+        Console.Error.WriteLine("peopleposed acts <bodies.txt> <shapes> <out> <act:person:second:seat ...> | film <film.txt> <bodies.txt> <out> | game <bodies.txt> <out>");
         return 1;
     }
 
