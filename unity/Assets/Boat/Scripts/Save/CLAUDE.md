@@ -62,6 +62,11 @@ puts the world back from it.
   or a loose thing aboard, `LooseSaved.Aboard`) through `onto` and counts those moved; a loose thing moved is marked
   moved, so it is dropped, not held still. The menu hands it `HomeLift.Onto` (`../LandPlan/HomeLift.cs`) when the save
   was made on the other shape (`../Play/CLAUDE.md`, version 25). `OldSavesOnTheGrownHomeTests` (`core/Tests.Integration.Save/`).
+- **A save from before the forest island moved (0.0.13 and before, version 23 and under):** the forest island stood 25 degrees
+  off the dock and stands at 160 now, in another shape. `OldWorld` (`../LandPlan/OldWorld.cs`) carries over what the save has there,
+  `Person` for people and things, `Afloat` for boats (`Lifted(onto, afloat)`), before `HomeLift`; whoever stood on an island that is gone
+  comes to by the dock. The first save written over an older version's keeps that one as `save.from-<its game>.json` (`KeptFrom`),
+  never written over. `OldRaftTests` (`core/Tests.Integration.Save/`) on a save 0.0.13's own code wrote.
 - **The ice the players broke (W07, version 26):** `ice`, the ice's `IceBreaks` text (its own version, 1): the
   meteors' bites out of the ice wall and the drifting ice they shattered; an older save's is empty, none (`IceKept`).
 - **The freak waves met (B292, version 27):** `freakWaves`, each boat's name and the world's time it last met one (`FreakWaves.Met`), so a reload brings no second one inside the hour; an older save loads with none.
