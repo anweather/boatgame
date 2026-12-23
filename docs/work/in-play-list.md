@@ -83,7 +83,7 @@ frames. One piece of work can still be longer than that by itself. If islands co
 1. Four metres apart in the village: the same person turns to the one who raised a hand; the other hears a hum and reads nothing.
 2. The joiner sees the same ship: her name, her keepsakes, her sail; and the same trees and stones underfoot at the jungle's cliffs.
 3. Two boats an hour apart, each with the chart: two lines, a picture at each end.
-4. Save with two, load with two. The save is version 36: an older Boat refuses it.
+4. Save with two, load with two. The save is version 37 (36 keeps what the villagers have said, 37 the ship's story): an older Boat refuses it.
 
 ## In the branch, but nothing to look at yet
 

@@ -1,0 +1,32 @@
+hello: One wave. Counted.
+hello: Two feet, both dry. Good.
+hello: You're white to the knee. That's one day here.
+day: I'm checking his count. He's checking mine.
+day: One sack. It was two, then I learned.
+day: This is the ninth. The tenth is worse.
+day: Six dates to the bronze. Not seven.
+day: Put it on the beam. The beam doesn't smile.
+evening: The wind stopped at sundown. It does that to the minute.
+night: Nine lamps, eight now. That's bed.
+rain: One drop, two. That's a month.
+wind: Forty hats in the third pan. I had one of them.
+storm: Two of us, one door, and it opens in. Lean.
+after: Two hundred pans to start again. One.
+any: The salt carver made a swan. It rained one hour.
+any: The midwife has caught two hundred and twelve of us. She calls us by number.
+any: The rope twister has one joke. It's long.
+any: The flock reader counts flamingos. They stand on one leg to spoil it.
+any: The chief weigher put his thumb on the beam once. Once.
+any: The crystal master grew one as big as a dog. He gave it a name.
+any: The singers know one song of sixty verses. It's one pan long.
+any: The date seller eats one in ten. Look at him, it's more.
+any: The inn salts the beer. You drink two.
+often: The beam doesn't know your name.
+often: Count it twice and carry it once.
+old: Sixty years of salt. I'll keep.
+old: I raked that hill. All of it, twice.
+child: No, that's one no. No.
+child: No, I didn't lick it. Once.
+child: No! Eight, nine, ten, coming!
+child: No. You have to hop.
+child night: No... one more jar...

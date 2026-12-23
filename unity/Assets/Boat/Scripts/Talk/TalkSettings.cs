@@ -28,7 +28,7 @@ public sealed class TalkSettings
 
     public bool handHolds;
     public double lowerSeconds = 1.2, breathSeconds = 0.7;
-    public int childLines = 2, ladenLines = 3;
+    public int childLines = 2, ladenLines = 3, ownLines = 2;
     public float farPointDegrees = 9f, farMostKm = 60f;
 
     public static readonly TalkSettings Default = new();
