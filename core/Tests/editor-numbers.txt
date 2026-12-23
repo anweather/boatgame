@@ -46,7 +46,7 @@ The weather over (346, 591), seed 1, from 0 s of the world's clock for 3 hours, 
    +22:59    1379.2 s of the world's clock, 10:37: the wind falls below wind level 1 (wind level 1.0 from the SW, storm 0.00)
    +25:59    1559.8 s of the world's clock, 14:13: the wind rises to wind level 1 (wind level 1.0 from the SE, storm 0.00)
    +26:41    1601.6 s of the world's clock, 15:04: the wind rises to wind level 2 (wind level 2.0 from the E, storm 0.00)
-   +27:19    1639.4 s of the world's clock, 15:49: the wind rises to wind level 3 (wind level 3.0 from the E, storm 0.00)
+   +27:18    1638.2 s of the world's clock, 15:47: the wind rises to wind level 3 (wind level 3.0 from the NE, storm 0.00)
    +28:50    1730.0 s of the world's clock, 17:38: the village's fires are lit (wind level 3.2 from the NE, storm 0.00)
    +29:08    1748.3 s of the world's clock, 18:00: the sun sets (wind level 3.2 from the NE, storm 0.00)
    +29:48    1788.1 s of the world's clock, 18:47: night: the stars all out (wind level 3.2 from the NE, storm 0.00)
@@ -292,7 +292,7 @@ Every ten minutes (the time from now, the world's clock, the weather's own time,
 30 45af3c25 c6a3dab7 3f840fda be86587e 3eb348b3 3e0076a2 be45bd54 bdb2646a 3f840fda 40eff3e000000001 63 63
 31 c706b622 46af94eb 3da3db8c bc720709 bd852015 3d5aeabc bc8d92d9 bbd1e08c 3da3db8c 40f08104cccccccd 40 40
 32 4619fe15 44f93754 3daab446 3cdc46ad 3d9a37e0 be42875a bc563ec1 bcca48f6 3daab446 40f108199999999a 56 56
-33 c68ab9bc c6b0c806 4018664f 3dbc2108 3e98104d bfb8dbd4 3e8e479f 3f2ef7d6 4018664f 40f18f2e66666667 64 64
+33 c68ab9bc c6b0c806 40185fb5 3dba39cf 3e98adfb bfb8c849 3e8e1f8b 3f2ed1ba 40185fb5 40f18f2e66666667 64 64
 34 c577af49 473c0820 3e3e8f90 bbb6d33f bd038cfb bddef18e 3d27b431 bacabbdd 3e3e8f90 40f2164333333334 45 45
 35 4642fc3e c62fb194 3ea7888d bd11958c 3d487247 bde01f79 bd347bc9 3cb2dc93 3ea7888d 40f29d5800000000 63 63
 36 c70c9f92 43ede054 3e224f05 bda7b00f bdbbd723 bd1a7da4 be39f380 bd90e2cc 3e224f05 40f3246ccccccccd 60 60
@@ -313,7 +313,7 @@ Every ten minutes (the time from now, the world's clock, the weather's own time,
 51 45224fcd c6a0759a 3fe29662 3cd5b0e9 bddf377b 3f08dfc4 3e10b895 bdac7004 3fe29662 40fb0ea4cccccccd 64 64
 52 c6edf769 46cce5e3 3f44d941 3e40a7c2 3e3049f1 3eaf86b5 3f16a651 3d7cb19d 3f44d941 40fb95b99999999a 62 62
 53 460c8818 441cfc21 3e9a4746 3d2cc2af 3e1a4c60 bea06a22 bd019d5a 3cdfdd7e 3e9a4746 40fc1cce66666667 58 58
-54 c69bcee5 c69732f1 3fede081 bef55cff 3ea5d534 be81e1a0 3d43e091 be8a0b9d 3fede081 40fca3e333333334 63 63
+54 c69bcee5 c69732f1 3febb02a bee11f26 3e98446a be20fc61 3c76a0ee be5256a3 3febb02a 40fca3e333333334 64 64
 55 45160464 473886ab 3e0da6d3 bcbc48ad 3d22f5fa bdab5ef7 3cb9aec3 3d1a6c17 3e0da6d3 40fd2af800000001 40 40
 56 461f3ce7 c63c09d8 3e10e3ee bc8a0175 bcf9390e bdc9fe6f 3c7fb8e2 3d810ee2 3e10e3ee 40fdb20cccccccce 56 56
 57 c7076838 45a08413 3e60eda7 bda231b2 3dd1e25c 3e58c725 be59338c bd0e9731 3e60eda7 40fe39219999999a 60 60
