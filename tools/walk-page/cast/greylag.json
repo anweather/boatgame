@@ -1,0 +1,962 @@
+{
+ "frame": {
+  "at": [
+   1398,
+   2.9,
+   878
+  ],
+  "turn": 96
+ },
+ "noon": [
+  {
+   "n": 1,
+   "who": "the one who steers",
+   "look": "home-boatwright",
+   "kind": "stand",
+   "at": [
+    0,
+    2.2,
+    -11.65
+   ],
+   "t": 0,
+   "acts": [
+    "standing easy",
+    "shading the eyes, standing",
+    "hands on the hips, standing"
+   ]
+  },
+  {
+   "n": 2,
+   "who": "the keeper of the coals",
+   "look": "home-elder",
+   "kind": "floor",
+   "at": [
+    0.95,
+    -0.6,
+    2.75
+   ],
+   "t": 215,
+   "old": true,
+   "acts": [
+    "talking, on the ground",
+    "hands in the lap, on the ground"
+   ],
+   "with": "coals"
+  },
+  {
+   "n": 3,
+   "who": "the weaver",
+   "look": "home-weaver",
+   "kind": "floor",
+   "at": [
+    -0.9,
+    -0.6,
+    2.9
+   ],
+   "t": 140,
+   "acts": [
+    "plaiting a basket, on the ground"
+   ],
+   "with": "coals"
+  },
+  {
+   "n": 4,
+   "who": "a child who will not sleep",
+   "look": "home-child",
+   "kind": "run",
+   "at": [
+    1.9,
+    -0.6,
+    -4
+   ],
+   "t": 60,
+   "child": true,
+   "tall": 1.15,
+   "round": true,
+   "path": [
+    [
+     1.9,
+     -0.6,
+     -4
+    ],
+    [
+     1.9,
+     -0.6,
+     -0.5
+    ],
+    [
+     2.2,
+     -0.6,
+     0.6
+    ],
+    [
+     1.6,
+     -0.6,
+     -0.6
+    ],
+    [
+     1.5,
+     -0.6,
+     -3.6
+    ],
+    [
+     1.9,
+     -0.6,
+     -4
+    ]
+   ]
+  },
+  {
+   "n": 5,
+   "who": "the net-mender",
+   "look": "home-elder",
+   "kind": "sit",
+   "at": [
+    -2.88,
+    -0.15999999999999998,
+    -2.75
+   ],
+   "t": 90,
+   "old": true,
+   "acts": [
+    "twisting cord, on a seat"
+   ]
+  },
+  {
+   "n": 6,
+   "who": "a young fisher",
+   "look": "home-fisher",
+   "kind": "stand",
+   "at": [
+    0.6,
+    -0.6,
+    1.6
+   ],
+   "t": 200,
+   "acts": [
+    "hauling"
+   ],
+   "rope": [
+    0.32,
+    8.2,
+    1.0
+   ]
+  },
+  {
+   "n": 7,
+   "who": "the reef's mother",
+   "look": "home-reef-fisher",
+   "kind": "carry",
+   "at": [
+    -2.1,
+    -0.6,
+    5.4
+   ],
+   "t": 200,
+   "path": [
+    [
+     -2.1,
+     -0.6,
+     5.4
+    ],
+    [
+     -2.0,
+     -0.6,
+     1.4
+    ]
+   ],
+   "pace": 0.7
+  },
+  {
+   "n": 8,
+   "who": "the reef's father",
+   "look": "home-fisher",
+   "kind": "stand",
+   "at": [
+    -1.7,
+    -0.6,
+    4.6
+   ],
+   "t": 10,
+   "acts": [
+    "hauling"
+   ],
+   "rope": [
+    -1.2,
+    6.0,
+    6.9
+   ]
+  },
+  {
+   "n": 9,
+   "who": "the bell's keeper",
+   "look": "home-grower",
+   "kind": "stand",
+   "at": [
+    1.5,
+    -0.6,
+    4.6
+   ],
+   "t": 230,
+   "acts": [
+    "listening, standing",
+    "standing easy",
+    "warming the hands, standing"
+   ]
+  },
+  {
+   "n": 10,
+   "who": "the one who grows things",
+   "look": "home-grower",
+   "kind": "stand",
+   "at": [
+    -1.5,
+    -0.6,
+    -2.4
+   ],
+   "t": 90,
+   "acts": [
+    "filling a gourd, on the heels",
+    "standing easy",
+    "digging, on the heels"
+   ]
+  },
+  {
+   "n": 11,
+   "who": "the carrier",
+   "look": "home-boatwright",
+   "kind": "carry",
+   "at": [
+    -1.9,
+    -0.6,
+    -4.6
+   ],
+   "t": 0,
+   "path": [
+    [
+     -1.95,
+     -0.6,
+     -4.6
+    ],
+    [
+     -1.95,
+     -0.6,
+     -1
+    ],
+    [
+     -2.0,
+     -0.6,
+     1.4
+    ]
+   ],
+   "pace": 0.7
+  },
+  {
+   "n": 12,
+   "who": "the one who looks back",
+   "look": "home-reef-fisher",
+   "kind": "stand",
+   "at": [
+    0.9,
+    1.6,
+    8.9
+   ],
+   "t": 180,
+   "acts": [
+    "shading the eyes, standing",
+    "standing easy"
+   ]
+  },
+  {
+   "n": 13,
+   "who": "the bow's watch",
+   "look": "home-fisher",
+   "kind": "stand",
+   "at": [
+    0.9,
+    1.6,
+    11.4
+   ],
+   "t": 20,
+   "acts": [
+    "shading the eyes, standing",
+    "pointing the way, standing",
+    "standing easy"
+   ]
+  },
+  {
+   "n": 14,
+   "who": "the nest's watch",
+   "look": "home-reef-fisher",
+   "kind": "stand",
+   "at": [
+    0.35,
+    10.4,
+    0.05
+   ],
+   "t": 190,
+   "acts": [
+    "shading the eyes, standing",
+    "standing easy",
+    "hailing, standing"
+   ]
+  },
+  {
+   "n": 15,
+   "who": "the cook",
+   "look": "home-grower",
+   "kind": "stand",
+   "at": [
+    1.05,
+    -2.8,
+    -7.3
+   ],
+   "t": 110,
+   "acts": [
+    "stirring a pot",
+    "stirring a pot",
+    "standing easy"
+   ]
+  },
+  {
+   "n": 16,
+   "who": "a hand on the lower deck",
+   "look": "home-boatwright",
+   "kind": "floor",
+   "at": [
+    1.2,
+    -2.8,
+    -4.4
+   ],
+   "t": 270,
+   "acts": [
+    "arms round the knees, knees up",
+    "hands in the lap, on the ground"
+   ]
+  },
+  {
+   "n": 17,
+   "who": "the boatwright's child",
+   "look": "home-child",
+   "kind": "floor",
+   "at": [
+    -1.25,
+    -2.8,
+    -2.9
+   ],
+   "t": 90,
+   "child": true,
+   "tall": 1.2,
+   "acts": [
+    "hands in the lap, on the ground",
+    "eating, on the ground"
+   ]
+  },
+  {
+   "n": 18,
+   "who": "the hammock's owner",
+   "look": "home-weaver",
+   "kind": "floor",
+   "at": [
+    -1.2,
+    -2.8,
+    0.3
+   ],
+   "t": 60,
+   "acts": [
+    "plaiting a basket, on the ground"
+   ]
+  },
+  {
+   "n": 19,
+   "who": "the hammock's neighbour",
+   "look": "home-fisher",
+   "kind": "floor",
+   "at": [
+    1.25,
+    -2.8,
+    0.4
+   ],
+   "t": 300,
+   "acts": [
+    "twisting cord, on the ground"
+   ]
+  },
+  {
+   "n": 20,
+   "who": "the one who carves",
+   "look": "home-boatwright",
+   "kind": "sit",
+   "at": [
+    0.12,
+    -0.13999999999999996,
+    11.35
+   ],
+   "t": 0,
+   "acts": [
+    "whittling, on a seat",
+    "whittling, on a seat",
+    "chin in hand, on a seat"
+   ]
+  },
+  {
+   "n": 21,
+   "who": "the reader of the chart",
+   "look": "home-weaver",
+   "kind": "sit",
+   "at": [
+    0.82,
+    -0.15999999999999998,
+    -11.9
+   ],
+   "t": 270,
+   "with": "table"
+  },
+  {
+   "n": 22,
+   "who": "the oldest",
+   "look": "home-elder",
+   "kind": "sit",
+   "at": [
+    -0.82,
+    -0.15999999999999998,
+    -11.2
+   ],
+   "t": 90,
+   "old": true,
+   "with": "table"
+  },
+  {
+   "n": 23,
+   "who": "the boatwright",
+   "look": "home-fisher",
+   "kind": "sit",
+   "at": [
+    -0.82,
+    -0.15999999999999998,
+    -12.0
+   ],
+   "t": 90,
+   "with": "table"
+  },
+  {
+   "n": 24,
+   "who": "the smallest",
+   "look": "home-child",
+   "kind": "stand",
+   "at": [
+    -2.3,
+    -0.6,
+    -5.2
+   ],
+   "t": 0,
+   "child": true,
+   "tall": 1.0,
+   "acts": [
+    "hopping",
+    "standing easy",
+    "clapping, standing"
+   ]
+  },
+  {
+   "n": 25,
+   "who": "the one on the raft",
+   "look": "home-reef-fisher",
+   "kind": "stand",
+   "at": [
+    -5.25,
+    -2.6,
+    3.4
+   ],
+   "t": 260,
+   "acts": [
+    "standing easy",
+    "hauling",
+    "shading the eyes, standing"
+   ]
+  },
+  {
+   "n": 26,
+   "who": "the last ashore",
+   "look": "home-reef-fisher",
+   "kind": "stand",
+   "ashore": true,
+   "at": [
+    1339.6,
+    875.1
+   ],
+   "t": 80,
+   "acts": [
+    "hailing, standing",
+    "shading the eyes, standing",
+    "standing easy"
+   ]
+  },
+  {
+   "n": 27,
+   "who": "the one who sweeps",
+   "look": "home-weaver",
+   "kind": "work",
+   "ashore": true,
+   "at": [
+    1322.2,
+    872.7
+   ],
+   "t": 90,
+   "acts": [
+    "sweeping",
+    "standing easy"
+   ]
+  }
+ ],
+ "dusk": [
+  {
+   "n": 1,
+   "who": "the one who steers",
+   "look": "home-boatwright",
+   "kind": "stand",
+   "at": [
+    0,
+    2.2,
+    -11.65
+   ],
+   "t": 0,
+   "acts": [
+    "standing easy",
+    "shading the eyes, standing",
+    "hands on the hips, standing"
+   ]
+  },
+  {
+   "n": 2,
+   "who": "the keeper of the coals",
+   "look": "home-elder",
+   "kind": "floor",
+   "at": [
+    0.95,
+    -0.6,
+    2.75
+   ],
+   "t": 215,
+   "old": true,
+   "acts": [
+    "talking, on the ground",
+    "hands in the lap, on the ground"
+   ],
+   "with": "coals"
+  },
+  {
+   "n": 3,
+   "who": "the weaver",
+   "look": "home-weaver",
+   "kind": "floor",
+   "at": [
+    -0.9,
+    -0.6,
+    2.9
+   ],
+   "t": 140,
+   "acts": [
+    "plaiting a basket, on the ground"
+   ],
+   "with": "coals"
+  },
+  {
+   "n": 4,
+   "who": "a child who will not sleep",
+   "look": "home-child",
+   "kind": "floor",
+   "at": [
+    -1.0,
+    -0.6,
+    1.6
+   ],
+   "t": 60,
+   "child": true,
+   "tall": 1.15,
+   "acts": [
+    "arms round the knees, knees up",
+    "hands in the lap, on the ground"
+   ],
+   "with": "coals"
+  },
+  {
+   "n": 5,
+   "who": "the net-mender",
+   "look": "home-elder",
+   "kind": "floor",
+   "at": [
+    0.35,
+    -0.6,
+    3.35
+   ],
+   "t": 185,
+   "old": true,
+   "acts": [
+    "twisting cord, on the ground",
+    "drinking, on the ground"
+   ],
+   "with": "coals"
+  },
+  {
+   "n": 6,
+   "who": "a young fisher",
+   "look": "home-fisher",
+   "kind": "floor",
+   "at": [
+    1.45,
+    -0.6,
+    2.2
+   ],
+   "t": 265,
+   "acts": [
+    "eating, on the ground",
+    "hands in the lap, on the ground"
+   ],
+   "with": "coals"
+  },
+  {
+   "n": 7,
+   "who": "the reef's mother",
+   "look": "home-reef-fisher",
+   "kind": "stand",
+   "at": [
+    -1.4,
+    -0.6,
+    5.2
+   ],
+   "t": 200,
+   "with": "mast"
+  },
+  {
+   "n": 8,
+   "who": "the reef's father",
+   "look": "home-fisher",
+   "kind": "stand",
+   "at": [
+    -1.7,
+    -0.6,
+    3.9
+   ],
+   "t": 20,
+   "with": "mast"
+  },
+  {
+   "n": 9,
+   "who": "the bell's keeper",
+   "look": "home-grower",
+   "kind": "stand",
+   "at": [
+    1.5,
+    -0.6,
+    4.6
+   ],
+   "t": 230,
+   "acts": [
+    "listening, standing",
+    "standing easy",
+    "warming the hands, standing"
+   ]
+  },
+  {
+   "n": 10,
+   "who": "the one who grows things",
+   "look": "home-grower",
+   "kind": "stand",
+   "at": [
+    -1.5,
+    -0.6,
+    -2.4
+   ],
+   "t": 90,
+   "acts": [
+    "filling a gourd, on the heels",
+    "standing easy",
+    "digging, on the heels"
+   ]
+  },
+  {
+   "n": 11,
+   "who": "the carrier",
+   "look": "home-boatwright",
+   "kind": "carry",
+   "at": [
+    -1.9,
+    -0.6,
+    -4.6
+   ],
+   "t": 0,
+   "path": [
+    [
+     -1.95,
+     -0.6,
+     -4.6
+    ],
+    [
+     -1.95,
+     -0.6,
+     -1
+    ],
+    [
+     -2.0,
+     -0.6,
+     1.4
+    ]
+   ],
+   "pace": 0.7
+  },
+  {
+   "n": 12,
+   "who": "the one who looks back",
+   "look": "home-reef-fisher",
+   "kind": "stand",
+   "at": [
+    0.9,
+    1.6,
+    8.9
+   ],
+   "t": 180,
+   "acts": [
+    "shading the eyes, standing",
+    "standing easy"
+   ]
+  },
+  {
+   "n": 13,
+   "who": "the bow's watch",
+   "look": "home-fisher",
+   "kind": "stand",
+   "at": [
+    0.9,
+    1.6,
+    11.4
+   ],
+   "t": 20,
+   "acts": [
+    "shading the eyes, standing",
+    "pointing the way, standing",
+    "standing easy"
+   ]
+  },
+  {
+   "n": 14,
+   "who": "the nest's watch",
+   "look": "home-reef-fisher",
+   "kind": "stand",
+   "at": [
+    0.35,
+    10.4,
+    0.05
+   ],
+   "t": 190,
+   "acts": [
+    "shading the eyes, standing",
+    "standing easy",
+    "hailing, standing"
+   ]
+  },
+  {
+   "n": 15,
+   "who": "the cook",
+   "look": "home-grower",
+   "kind": "stand",
+   "at": [
+    1.05,
+    -2.8,
+    -7.3
+   ],
+   "t": 110,
+   "acts": [
+    "stirring a pot",
+    "stirring a pot",
+    "standing easy"
+   ]
+  },
+  {
+   "n": 16,
+   "who": "a hand on the lower deck",
+   "look": "home-boatwright",
+   "kind": "floor",
+   "at": [
+    1.2,
+    -2.8,
+    -4.4
+   ],
+   "t": 270,
+   "acts": [
+    "arms round the knees, knees up",
+    "hands in the lap, on the ground"
+   ]
+  },
+  {
+   "n": 17,
+   "who": "the boatwright's child",
+   "look": "home-child",
+   "kind": "floor",
+   "at": [
+    -1.25,
+    -2.8,
+    -2.9
+   ],
+   "t": 90,
+   "child": true,
+   "tall": 1.2,
+   "acts": [
+    "hands in the lap, on the ground",
+    "eating, on the ground"
+   ]
+  },
+  {
+   "n": 18,
+   "who": "the hammock's owner",
+   "look": "home-weaver",
+   "kind": "floor",
+   "at": [
+    -1.2,
+    -2.8,
+    0.3
+   ],
+   "t": 60,
+   "with": "below"
+  },
+  {
+   "n": 19,
+   "who": "the hammock's neighbour",
+   "look": "home-fisher",
+   "kind": "floor",
+   "at": [
+    1.25,
+    -2.8,
+    0.4
+   ],
+   "t": 300,
+   "with": "below"
+  },
+  {
+   "n": 20,
+   "who": "the one who carves",
+   "look": "home-boatwright",
+   "kind": "sit",
+   "at": [
+    0.12,
+    -0.13999999999999996,
+    11.35
+   ],
+   "t": 0,
+   "acts": [
+    "whittling, on a seat",
+    "whittling, on a seat",
+    "chin in hand, on a seat"
+   ]
+  },
+  {
+   "n": 21,
+   "who": "the reader of the chart",
+   "look": "home-weaver",
+   "kind": "sit",
+   "at": [
+    0.82,
+    -0.15999999999999998,
+    -11.9
+   ],
+   "t": 270,
+   "with": "table"
+  },
+  {
+   "n": 22,
+   "who": "the oldest",
+   "look": "home-elder",
+   "kind": "sit",
+   "at": [
+    -0.82,
+    -0.15999999999999998,
+    -11.2
+   ],
+   "t": 90,
+   "old": true,
+   "with": "table"
+  },
+  {
+   "n": 23,
+   "who": "the boatwright",
+   "look": "home-fisher",
+   "kind": "sit",
+   "at": [
+    -0.82,
+    -0.15999999999999998,
+    -12.0
+   ],
+   "t": 90,
+   "with": "table"
+  },
+  {
+   "n": 24,
+   "who": "the smallest",
+   "look": "home-child",
+   "kind": "stand",
+   "at": [
+    -2.3,
+    -0.6,
+    -5.2
+   ],
+   "t": 0,
+   "child": true,
+   "tall": 1.0,
+   "acts": [
+    "hopping",
+    "standing easy",
+    "clapping, standing"
+   ]
+  },
+  {
+   "n": 25,
+   "who": "the one on the raft",
+   "look": "home-reef-fisher",
+   "kind": "stand",
+   "at": [
+    -5.25,
+    -2.6,
+    3.4
+   ],
+   "t": 260,
+   "acts": [
+    "standing easy",
+    "hauling",
+    "shading the eyes, standing"
+   ]
+  },
+  {
+   "n": 26,
+   "who": "the last ashore",
+   "look": "home-reef-fisher",
+   "kind": "stand",
+   "ashore": true,
+   "at": [
+    1339.6,
+    875.1
+   ],
+   "t": 80,
+   "acts": [
+    "hailing, standing",
+    "shading the eyes, standing",
+    "standing easy"
+   ]
+  },
+  {
+   "n": 27,
+   "who": "the one who sweeps",
+   "look": "home-weaver",
+   "kind": "work",
+   "ashore": true,
+   "at": [
+    1322.2,
+    872.7
+   ],
+   "t": 90,
+   "acts": [
+    "sweeping",
+    "standing easy"
+   ]
+  }
+ ]
+}

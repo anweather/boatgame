@@ -7,7 +7,7 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import { Town } from './page/town.js';
 import { shaded } from './shade.mjs';
 import { castOf, lifeOf } from './ways.mjs';
-import { linear, materials, painting, readPng, skyLight, toSun, under, workbench } from '../kit-bench/lib.mjs';
+import { linear, materials, skyLight, toSun, workbench } from '../kit-bench/lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), boat = join(root, 'unity/Assets/Boat');
 const PartMost = 960000;
@@ -37,17 +37,12 @@ export function figuresOf(place) {
 const indoorsBy = { noon: [0.9, 0.8, 0.25, 0.25], low: [1.4, 1.8, 0.2, 0.3], dusk: [2.4, 3.6, 0, 0.4] };
 
 function looksOf(looks) {
-  const laid = materials(boat), pictures = {};
+  const laid = materials(boat);
   return looks.map((l) => {
-    if (!l.paint) return [...l.colour.map(linear), 0.15, l.glow, l.burns ? 1 : 0];
-    const m = laid[l.paint] ?? laid.Stone;
-    let own = l.colour.map(linear);
-    if (m.picture) {
-      const p = (pictures[m.picture] ??= painting(readPng(readFileSync(m.picture)), { firstRowOnTop: true, mips: false }));
-      own = under(l.colour, p.mean).map((c, i) => c * p.data[i]);
-    }
-    if (l.burns) own = own.map((c) => c * Math.max(0.06, 1 - l.glow));
-    return [...own, m.smoothness, l.burns ? l.glow / Math.max(0.06, 1 - l.glow) : l.glow, l.burns ? 1 : 0];
+    const own = l.colour.map(linear);
+    if (!l.paint) return [...own, 0.15, l.glow, l.burns ? 1 : 0];
+    const kept = Math.max(0.06, 1 - l.glow), burns = l.burns && l.glow;
+    return [...own.map((c) => (burns ? c * kept : c)), (laid[l.paint] ?? laid.Stone).smoothness, burns ? l.glow / kept : l.glow, l.burns ? 1 : 0];
   });
 }
 
@@ -88,7 +83,7 @@ export async function packet(folder, place) {
   facts.lookNames = facts.looks.map((l) => l.name);
   const tinted = facts.looks.map((l) => place.looks?.[l.name]);
   facts.looks = looksOf(facts.looks).map((l, i) => tinted[i] ?? l);
-  Object.assign(facts, { name: place.name, line: place.line, eye: place.eye, look: place.look, sees: place.sees ?? null, tilt: place.tilt ?? null });
+  Object.assign(facts, { name: place.name, line: place.line, eye: place.eye, look: place.look, sees: place.sees ?? null, tilt: place.tilt ?? null, hour: place.hour ?? null, open: place.open ?? null });
   const parts = readdirSync(folder).filter((f) => f.endsWith('.bin')).sort().map((f) => ({ name: f.slice(0, -4), bytes: readFileSync(join(folder, f)) }));
   let at = 0;
   facts.sections = Object.fromEntries(parts.map((p) => {

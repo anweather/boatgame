@@ -26,6 +26,33 @@
    "eyes": ["4-the-beach-noon", "5-the-web-dusk", "6-the-pans-noon", "7-the-rope-walk-noon", "8b-over-the-village-noon", "10-the-stall-noon", "3b-over-the-lagoon-noon", "15-the-sweet-clam-noon"]
   },
   {
+   "key": "greylag",
+   "folk": "home",
+   "balls": true,
+   "open": true,
+   "hour": 0.8,
+   "heave": { "kind": "anchor", "x": 1398, "z": 878, "wide": 34, "high": 0.13, "long": 46, "seconds": 6.8 },
+   "name": "The Ship at Anchor",
+   "line": "Two dozen people, their hens and their seedlings are aboard the Greylag tonight. She sails in the morning.",
+   "views": "docs/design/studies/home-village-made/views.json",
+   "lights": {
+    "low": { "of": "low-sun", "sun": "11,232", "side": "0.8,0.72,0.66", "lit": 0.7, "indoors": "2.4,2.8,0.5,0.9" },
+    "dusk": { "of": "dusk", "sun": "2,240", "lit": 2.4, "sky": "0.42,0.47,0.66", "side": "0.5,0.45,0.52", "indoors": "3.4,3.8,0.12,1" }
+   },
+   "eye": [1394.6, 2.3, 875.5],
+   "look": [1404, 3.6, 878.6],
+   "made": {
+    "thin": 0.55,
+    "village": 4.5,
+    "small": 1,
+    "rooms": 0.8,
+    "wood": 200,
+    "first": 24
+   },
+   "picture": "last-night-deck",
+   "eyes": [{"name":"deck","eye":[1394.4,4.05,875.0],"at":[1402.6,3.2,878]},{"name":"nest","eye":[1398.2,14.9,878.4],"at":[1385,3,872]},{"name":"below","eye":[1402.2,1.7,876.5],"at":[1394,1.1,878.8]},{"name":"cabin","eye":[1406.2,3.9,877],"at":[1410.2,3.3,876.6]},{"name":"raft","eye":[1401,1.9,882.6],"at":[1398,3.2,877]},{"name":"water","eye":[1375,1.6,892],"at":[1398,5,878]},{"name":"wheel","eye":[1385.2,6.75,879.8],"at":[1394,5.1,878]},{"name":"dock","eye":[1342,2.4,874.6],"at":[1390,4,878]}]
+  },
+  {
    "key": "cap-landing",
    "folk": "cap",
    "name": "The Town in the Caps",

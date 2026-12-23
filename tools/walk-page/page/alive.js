@@ -32,6 +32,7 @@ export class Heave {
       for (let i = 0; i < Wide; i++, o++) {
         const x = g.x + (i / (Wide - 1)) * this.at[2], z = g.z + (j / (Wide - 1)) * this.at[3], up = town.heightAt(x, z) - town.facts.water;
         if (said.kind === 'breath') this.map[o] = up <= 0.2 ? 0 : 255 * Math.exp(-(((x - said.x) / said.wide) ** 2)) * Smooth((z - said.z) / said.deep) * Smooth((x - said.neck) / 90) * Smooth(up / 9);
+        else if (said.kind === 'anchor') this.map[o] = 255 * Smooth((said.wide - Math.hypot(x - said.x, z - said.z)) / 6);
         else this.map[o] = 255 * Smooth((-0.2 - up) / 0.8);
       }
   }

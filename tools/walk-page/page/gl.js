@@ -33,7 +33,8 @@ export function told(gl, made, values) {
     if (u.unit >= 0) {
       gl.activeTexture(gl.TEXTURE0 + u.unit);
       gl.bindTexture(u.type === gl.SAMPLER_3D ? gl.TEXTURE_3D : gl.TEXTURE_2D, v);
-    } else if (u.type === gl.FLOAT) gl.uniform1f(u.where, v);
+    } else if (u.type === gl.FLOAT && typeof v !== 'number') gl.uniform1fv(u.where, v);
+    else if (u.type === gl.FLOAT) gl.uniform1f(u.where, v);
     else if (u.type === gl.INT) gl.uniform1i(u.where, v);
     else if (u.type === gl.FLOAT_VEC2) gl.uniform2fv(u.where, v);
     else if (u.type === gl.FLOAT_VEC3) gl.uniform3fv(u.where, v);

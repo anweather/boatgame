@@ -2,7 +2,7 @@
 import { fetched } from './town.js';
 import { Drawn } from './draw.js';
 import { within } from './gl.js';
-import { Body, Eye, Run, Solid, Walk } from './body.js';
+import { Body, Eye, Ladder, Run, Solid, Walk } from './body.js';
 import { Folk } from './people.js';
 import { Together, Who } from './friends.js';
 import { Life } from './life.js';
@@ -111,14 +111,14 @@ async function enter(place) {
       life = town.facts.life ? new Life(folk, town, new Body(solid, town.facts.water)) : null;
       together.enter(place.key, town, folk);
     });
-    Object.assign(state, { sat: null, climb: null, hourTurn: 0 });
+    Object.assign(state, { sat: null, climb: null, ladder: null, hourTurn: 0 });
     key = place.key;
     finds.take(town, solid, Number(kept(`birds ${key}`) ?? 0) & 31);
     company();
     state.high = body.at[1];
     state.yaw = Math.atan2(lx - x, lz - z);
     state.pitch = town.facts.tilt ?? 0.05;
-    state.t = state.want = Number(kept('hour') ?? 0.5);
+    state.t = state.want = town.facts.hour ?? Number(kept('hour') ?? 0.5);
     $('hour').value = state.t;
     state.walking = true;
     state.ready = performance.now() - began;
@@ -160,6 +160,7 @@ function wish() {
       runs = far > 80;
     }
   }
+  state.ahead = z ? (z / Math.hypot(x, z)) * much : 0;
   const m = Math.hypot(x, z) || 1, pace = much * (runs ? Run : Walk), s = Math.sin(state.yaw), c = Math.cos(state.yaw);
   return [((x * c + z * s) / m) * pace, ((z * c - x * s) / m) * pace];
 }
@@ -237,6 +238,17 @@ function moved(dt) {
     if (vx || vz || jumped) stands();
     return;
   }
+  state.ladder ??= Ladder.met(drawn.town.facts.ladders, body, vx, vz);
+  if (state.ladder) {
+    const from = [body.at[0], state.high, body.at[2]], left = jumped || state.ladder.step(dt, state.ahead, body);
+    if (jumped) body.stands = false;
+    if (left) {
+      state.ladder = null;
+      if (!jumped) state.climb = { from, u: 0 };
+    }
+    state.high = left && !jumped ? state.high : state.high + (body.at[1] - state.high) * (1 - Math.exp(-dt * 13));
+    return;
+  }
   const was = [...body.at], high = state.high;
   body.step(dt, vx * dt, vz * dt, jumped);
   const apart = life?.keepsOff(body.at);
@@ -257,7 +269,7 @@ function shownAt() {
 
 function doing() {
   if (state.sat) return state.sat.doing;
-  if (state.climb || state.steep > 0.6) return 'climb';
+  if (state.climb || state.ladder || state.steep > 0.6) return 'climb';
   return body.swims ? 'swim' : state.air > 0.1 ? 'air' : 'walk';
 }
 
@@ -387,7 +399,7 @@ $('sit').addEventListener('click', () => {
 });
 $('same').addEventListener('change', (e) => (state.same = e.target.checked));
 $('back').addEventListener('click', () => {
-  Object.assign(state, { sat: null, climb: null });
+  Object.assign(state, { sat: null, climb: null, ladder: null });
   body.back();
   state.high = body.at[1];
   shown('panel', false);

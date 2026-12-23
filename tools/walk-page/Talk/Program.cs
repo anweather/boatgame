@@ -56,6 +56,7 @@ public static class Program
 
     static (string name, Vector2[] line, float half)[] StreetsOf(string key)
     {
+        if (PlaceList.Find(key) == null) return Array.Empty<(string, Vector2[], float)>();
         var said = PlaceList.Find(key).Ways.Where(w => w.line.Length > 0).ToArray();
         string[] names = key switch
         {
@@ -226,6 +227,7 @@ public static class Program
 
         (string said, int heading, float score)? WayTo(One p, TalkSpot to)
         {
+            if (town.streets.Count == 0) return null;
             float far = (to.at - p.P).magnitude;
             if (far < 24f || far > 170f) return null;
             var r = Directions.Way(town, graph, p.P, to.at, settings);

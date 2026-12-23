@@ -23,12 +23,13 @@ public sealed class Land
     readonly ITestGround ground;
     readonly List<(Soup soup, Vector3 corner, Quaternion turn, float size)> stood;
 
-    public Land(MadePlace place, SettlementPlan plan, ITestGround ground, float beyond, IEnumerable<(Soup soup, Vector3 corner, Quaternion turn, float size)> stood)
+    public Land(MadePlace place, SettlementPlan plan, ITestGround ground, float beyond, Vector2? out_, IEnumerable<(Soup soup, Vector3 corner, Quaternion turn, float size)> stood)
     {
         this.ground = ground;
         this.stood = stood.ToList();
         var at = plan.buildings.Select(b => b.at).ToList();
         float x0 = at.Min(p => p.x) - beyond, x1 = at.Max(p => p.x) + beyond, z0 = at.Min(p => p.y) - beyond, z1 = at.Max(p => p.y) + beyond;
+        if (out_ is { } o) (x0, x1, z0, z1) = (Mathf.Min(x0, o.x), Mathf.Max(x1, o.x), Mathf.Min(z0, o.y - 26f), Mathf.Max(z1, o.y + 26f));
         float Down(float v) => Mathf.Clamp(Mathf.Floor(v / Coarse) * Coarse, 0f, ground.Size);
         grids.Add(Made("fine", Down(x0), Down(z0), Down(x1 + Coarse), Down(z1 + Coarse), Fine));
         grids.Add(Made("coarse", 0f, 0f, ground.Size, ground.Size, Coarse));

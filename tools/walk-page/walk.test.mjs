@@ -82,7 +82,7 @@ for (const place of JSON.parse(readFileSync(new URL('places.json', import.meta.u
       body.ready();
       const under = body.floor(b[0], b[2], b[1] + 0.05);
       assert.ok(b[1] - under < 0.08, `bird ${i} hangs ${(b[1] - under).toFixed(2)} m over what is under it`);
-      assert.ok(birds.every((o, k) => k === i || Math.hypot(o[0] - b[0], o[2] - b[2]) > 12), `bird ${i} is beside another`);
+      assert.ok(birds.every((o, k) => k === i || Math.hypot(...[0, 1, 2].map((c) => o[c] - b[c])) > 12), `bird ${i} is beside another`);
     });
   });
 }

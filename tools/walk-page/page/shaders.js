@@ -342,7 +342,10 @@ void main() {
 uniform sampler2D mirror;
 uniform vec2 screen;
 uniform vec3 shallow, deepest;
-uniform float mirrors, clearTo;
+uniform float mirrors, clearTo, dries;
+uniform vec4 dryAt;
+uniform vec2 dryEnds;
+uniform float dryHalf[33];
 in vec3 at;
 out vec4 colour;
 vec2 rippled(vec2 p, float far) {
@@ -358,7 +361,15 @@ vec2 rippled(vec2 p, float far) {
   }
   return slope;
 }
+bool dry(vec2 p) {
+  vec2 off = p - dryAt.xy;
+  float along = dot(off, dryAt.zw), k = (along - dryEnds.x) / (dryEnds.y - dryEnds.x) * 32.0;
+  if (k <= 0.0 || k >= 32.0) return false;
+  int i = int(k);
+  return abs(off.x * dryAt.w - off.y * dryAt.z) < mix(dryHalf[i], dryHalf[i + 1], fract(k));
+}
 void main() {
+  if (dries > 0.5 && dry(at.xz)) discard;
   vec3 to = at - eye;
   float far = length(to);
   vec2 slope = rippled(at.xz, far);

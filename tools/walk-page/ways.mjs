@@ -94,9 +94,14 @@ export function castOf(town, said, cast, looks) {
     if (!fit.length) throw new Error(`nobody looks like ${name}`);
     return fit.sort((a, b) => (taken.get(a) ?? 0) - (taken.get(b) ?? 0))[0];
   };
+  const placed = (c) => {
+    if (!cast.frame || c.ashore) return c;
+    const { at: o, turn } = cast.frame, a = (turn * Math.PI) / 180, W = (p) => (p.length > 2 ? [o[0] + p[0] * Math.cos(a) + p[2] * Math.sin(a), o[1] + p[1], o[2] - p[0] * Math.sin(a) + p[2] * Math.cos(a)] : p);
+    return { ...c, at: W(c.at), t: (c.t ?? 0) + turn, ...(c.path ? { path: c.path.map(W) } : {}), ...(c.rope ? { rope: W(c.rope) } : {}) };
+  };
   for (const hour of ['noon', 'dusk']) {
     const taken = new Map(), circles = new Map();
-    life[hour] = cast[hour].map((c, i) => {
+    life[hour] = cast[hour].map(placed).map((c, i) => {
       const own = said?.[hour]?.find((p) => p.number + 1 === c.n) ?? {}, kind = c.kind ?? { Sit: 'sit', Swing: 'sit', Mend: 'sit', Floor: 'floor', Squat: 'squat', Work: 'work', Play: 'play', Swim: 'swim', Walk: 'walk', Run: 'run', Carry: 'carry' }[own.pose] ?? 'stand', tall = c.tall ?? own.tall ?? 1.68, child = c.child ?? tall < 1.45;
       const look = lookOf(c.look, child, c.old ?? own.old, taken), given = c.at ?? own.at, [x, z] = [given[0], given.at(-1)], up = given.length > 2 ? given[1] : Math.max(town.heightAt(x, z), water) + 0.5;
       taken.set(look, (taken.get(look) ?? 0) + 1);

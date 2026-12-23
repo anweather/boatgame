@@ -352,7 +352,7 @@ export class Drawn {
 
   weigh(c, level) {
     c.weight ??= [];
-    return (c.weight[level] ??= c.parts.reduce((n, i) => n + (this.town.shapes[this.town.facts.parts[i][0]].weight ??= this.town.shapes[this.town.facts.parts[i][0]].levels.map((l) => l.reduce((m, g) => m + g.tri.length / 3, 0)))[level], 0));
+    return (c.weight[level] ??= c.parts.reduce((n, i) => n + (this.town.shapes[this.town.facts.parts[i][0]].weight ??= this.town.shapes[this.town.facts.parts[i][0]].levels.map((l) => l.reduce((m, g) => m + (this.town.facts.dry && g.kind & 2 ? 0 : g.tri.length / 3), 0)))[level], 0));
   }
 
   comes(bytes) {
@@ -504,6 +504,7 @@ export class Drawn {
     let sea = false;
     let shore = 1e9;
     for (const p of this.patches) if (p.lo[1] + 1.5 < f.water && within(cam.seen, p.lo, p.hi)) [sea, shore] = [true, Math.min(shore, away(p, eye))];
+    if (f.open) [sea, shore] = [true, Math.min(shore, 40)];
     sea = sea && eye[1] > f.water;
     const glassy = sea && (!this.small || shore < 45);
     if (glassy) {
@@ -543,7 +544,7 @@ export class Drawn {
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       const c = h.sea;
-      told(gl, w, { ...all, heights: g.heights, grid: g.grid, gridSize: g.gridSize, mirror: this.glass?.picture ?? this.looks, mirrors: glassy ? 1 : 0, screen: [width, height], shallow: c ? c.slice(0, 3).map(linear) : [0.12, 0.105, 0.075], deepest: c ? c.slice(3, 6).map(linear) : [0.045, 0.065, 0.05], clearTo: c ? c[6] : 1.3 });
+      told(gl, w, { ...all, heights: g.heights, grid: g.grid, gridSize: g.gridSize, mirror: this.glass?.picture ?? this.looks, mirrors: glassy ? 1 : 0, screen: [width, height], shallow: c ? c.slice(0, 3).map(linear) : [0.12, 0.105, 0.075], deepest: c ? c.slice(3, 6).map(linear) : [0.045, 0.065, 0.05], clearTo: c ? c[6] : 1.3, dries: f.dry ? 1 : 0, ...(f.dry ? { dryAt: [...f.dry.at, ...f.dry.way], dryEnds: [f.dry.from, f.dry.to], dryHalf: f.dry.half } : {}) });
       gl.bindVertexArray(this.sea.vao);
       gl.drawArrays(gl.TRIANGLES, 0, this.sea.count);
       gl.disable(gl.BLEND);

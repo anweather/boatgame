@@ -18,13 +18,14 @@ public sealed class Light
 
     static float[] A(Vector3 p) => new[] { R(p.x), R(p.y), R(p.z) };
 
-    public Light(MadePlace place, SettlementPlan plan, IEnumerable<(KitRecipe recipe, Vector3 corner, Quaternion turn, bool mirrored)> buildings)
+    public Light(MadePlace place, SettlementPlan plan, IEnumerable<(KitRecipe recipe, Vector3 corner, Quaternion turn, bool mirrored)> buildings, IEnumerable<(KitRecipe recipe, Vector3 corner, Quaternion turn, bool mirrored)> more)
     {
         this.place = place;
         foreach (var (r, corner, turn, mirrored) in buildings) Take(r, corner, turn, mirrored);
         foreach (var (r, corner, turn) in plan.pieces) Take(r, corner, Quaternion.Euler(0f, turn, 0f), false);
+        foreach (var (r, corner, turn, mirrored) in more) Take(r, corner, turn, mirrored);
         if (place.column is { } k) smokes.Add(A(k.at).Concat(new[] { R(k.reach), R(k.rise), R(k.lean), R(k.pale), R(k.fire) }).ToArray());
-        glows = PlaceList.All.SelectMany(p => p.glows).GroupBy(g => g.look).ToDictionary(g => g.Key, g => (object)new { g.First().share, g.First().lights, g.First().burns });
+        glows = Program.GlowsOf.GroupBy(g => g.look).ToDictionary(g => g.Key, g => (object)new { g.First().share, g.First().lights, g.First().burns });
     }
 
     void Shine(MadePlace place, KitSolid g, Vector3 at, Quaternion turn)
@@ -60,7 +61,7 @@ public sealed class Light
         return new[] { R(c.r), R(c.g), R(c.b) };
     }
 
-    static float Lights(string look) => PlaceList.All.SelectMany(p => p.glows).Where(g => look.StartsWith(g.look)).OrderByDescending(g => g.look.Length).Select(g => g.lights).DefaultIfEmpty(1.4f).First();
+    static float Lights(string look) => Program.GlowsOf.Where(g => look.StartsWith(g.look)).OrderByDescending(g => g.look.Length).Select(g => g.lights).DefaultIfEmpty(1.4f).First();
 
     void Take(KitRecipe r, Vector3 corner, Quaternion turn, bool mirrored)
     {

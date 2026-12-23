@@ -2289,5 +2289,262 @@
     ]
    }
   }
+ },
+ "greylag": {
+  "voice": "home",
+  "spots": {},
+  "out": [],
+  "greet": [
+   "You are aboard, then.",
+   "Mind the coop.",
+   "So you could not sleep either.",
+   "Come out of the wind."
+  ],
+  "greetNoon": [
+   "Careful. Everything is on its way somewhere."
+  ],
+  "greetDusk": [
+   "Nobody will sleep. We have all said good night twice."
+  ],
+  "leave": [
+   "I should tie this down.",
+   "Go and find your berth."
+  ],
+  "leaveNoon": [
+   "There is more on the beach."
+  ],
+  "leaveDusk": [
+   "We go with the morning wind."
+  ],
+  "weather": {
+   "noon": [
+    "The wind is wrong today. It will be right tomorrow.",
+    "The glass is high. She pulls at her stone like a dog."
+   ],
+   "dusk": [
+    "Still water. She turns once round her stone, and looks at home.",
+    "The evening wind smells of our own smoke."
+   ]
+  },
+  "at": {
+   "stand": [
+    "Standing. There is nowhere left to sit that is not a hen."
+   ],
+   "sit": [
+    "Sitting, while it still stays where I put it."
+   ],
+   "floor": [
+    "The boards are warm here, from the coals."
+   ],
+   "walk": [
+    "To see if it is tied. It was tied last time."
+   ],
+   "carry": [
+    "This is the last one. I have said so all day."
+   ],
+   "old": [
+    "I was born before this wood was cut."
+   ]
+  },
+  "child": [
+   "No.",
+   "No. I'm the lookout.",
+   "No! The hen is asleep.",
+   "No, I'm not tired. No."
+  ],
+  "asleep": [
+   "Mm... is it morning..."
+  ],
+  "near": {},
+  "say": [
+   "A roof is a boat that has not thought of it yet.",
+   "We leave the doors open. Someone may want the shade.",
+   "Twenty-four cups, and each is somebody's.",
+   "What you cannot carry, tell someone.",
+   "She has been to nine cities. Each hung something on her.",
+   "The Door is where the sun goes. We will ask it why."
+  ],
+  "bird": {
+   "1": "There is someone in the nest who does not take turns. Small, and made of wood.",
+   "3": "The raft has a passenger already. It got there first, and it cannot swim."
+  },
+  "way": "{place}: {legs}.",
+  "side": "Look {side}.",
+  "own": {
+   "1": {
+    "any": [
+     "One spoke is orange. In the dark, my hand knows where the middle is.",
+     "I will not touch the wheel until the stone is up. I only stand by it."
+    ],
+    "dusk": [
+     "The sun goes down just there. That is the whole of my chart."
+    ]
+   },
+   "2": {
+    "any": [
+     "This is the village's fire. It has not been out since my grandmother.",
+     "Three coals would do. I took seven, and I am not sorry."
+    ],
+    "dusk": [
+     "Sit near. It has never been on the water before."
+    ]
+   },
+   "3": {
+    "any": [
+     "I cut the last cloth off the loom at noon. The loom is under your feet.",
+     "My sister stays on the near isle. She has the blue mat, and she will not give it back."
+    ]
+   },
+   "4": {
+    "any": [
+     "No. I'm keeping the fire awake.",
+     "No! I have a hammock. It is mine, and it swings."
+    ]
+   },
+   "5": {
+    "any": [
+     "I am bringing the nets. All of them, and the holes.",
+     "My brother is a day off, on the low isle. I waved, and he will say he saw."
+    ]
+   },
+   "6": {
+    "any": [
+     "I caught a fish and let it go. I told it where we live.",
+     "I have never been past the reef. By noon I will have been past everything."
+    ]
+   },
+   "7": {
+    "any": [
+     "Three children, two berths, one pillow. We have sailed worse.",
+     "I left the pot on the hook. Somebody will come in hungry."
+    ]
+   },
+   "8": {
+    "any": [
+     "I walked the reef once more this morning. It did not say anything.",
+     "I know every stone in that water. Tomorrow I know none."
+    ],
+    "noon": [
+     "Pull, and do not look down. It is only the loom."
+    ]
+   },
+   "9": {
+    "any": [
+     "The village's bell. It rang for births and for boats, and tonight it hangs still.",
+     "If I ring it now, they will all run home."
+    ]
+   },
+   "10": {
+    "any": [
+     "Taro, breadfruit, two young palms. A place is only a place when it feeds you.",
+     "The hens have settled. They think this is a house, and they are right."
+    ]
+   },
+   "11": {
+    "any": [
+     "The last bundle. Then the last one after that.",
+     "Somebody packed stones from the beach. I will not say who."
+    ]
+   },
+   "12": {
+    "any": [
+     "I am not looking back. I am looking at the lamps, and they are behind us.",
+     "My door is the third on the left. I left it open."
+    ]
+   },
+   "13": {
+    "any": [
+     "The goose looks where we are going. I look where the goose looks.",
+     "West, and then where the sun goes in. They say there is a door."
+    ]
+   },
+   "14": {
+    "any": [
+     "From here the village fits behind my thumb.",
+     "I can see the low isle's bird, white wings straight up. They have lit it for us."
+    ]
+   },
+   "15": {
+    "any": [
+     "Fish, taro, and a red lamp from the mountain to see it by.",
+     "Mind your head, mind the sand, mind the pot. In that order."
+    ]
+   },
+   "16": {
+    "any": [
+     "My oar is the fourth. I have rubbed it smooth, so it knows me.",
+     "When the wind fails, twelve a side. Then you hear her breathe."
+    ]
+   },
+   "17": {
+    "any": [
+     "No. I'm guarding the barrels.",
+     "No! It creaks because it is happy. Father said."
+    ]
+   },
+   "18": {
+    "any": [
+     "This one is mine, with the green blanket. It smells of the loom still.",
+     "The caps gave us that lamp. It grows, so I water it."
+    ]
+   },
+   "19": {
+    "any": [
+     "The beam has a hook for each cup. I counted, and then I counted us.",
+     "I shall sleep when she moves. I never sleep on things that stay."
+    ]
+   },
+   "20": {
+    "any": [
+     "One bird for each city. This one is for the Door, so I do not know its face yet.",
+     "Four coats, four pairs of boots. We were four, when she was new."
+    ]
+   },
+   "21": {
+    "any": [
+     "The chart ends here, at my thumb. After that it is table.",
+     "Nine cities, and each drew us a little more of the edge."
+    ]
+   },
+   "22": {
+    "any": [
+     "I am too old for this voyage. I said so, and then I packed.",
+     "The pink stone is salt, with a flame in it. Lick it, and you are in the white city."
+    ]
+   },
+   "23": {
+    "any": [
+     "I built the raft you came on, and I built this. The raft had fewer opinions.",
+     "She has forty planks that are not her first. I know them by name."
+    ]
+   },
+   "24": {
+    "any": [
+     "No. I'm a goose.",
+     "No! I'm not going to bed on a boat."
+    ]
+   },
+   "25": {
+    "any": [
+     "I am the last ladder. When I come up, it comes up.",
+     "This raft crossed to the low isle once. It stays, for whoever wants to follow."
+    ],
+    "dusk": [
+     "Put a hand in. The water is warmer than the air."
+    ]
+   },
+   "26": {
+    "any": [
+     "Someone has to wave. I will come after, in the raft, when I have waved enough.",
+     "I will keep a lamp on the dock. It costs nothing."
+    ]
+   },
+   "27": {
+    "any": [
+     "I am sweeping. You do not leave a floor dirty because you leave it.",
+     "The flame tree was not asked. It will flower anyway."
+    ]
+   }
+  }
  }
 }

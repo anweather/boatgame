@@ -331,3 +331,34 @@ export class Body {
     this.swims = false;
   }
 }
+
+export class Ladder {
+  constructor(ladder, down) {
+    Object.assign(this, { ladder, u: down ? 1 : 0, way: down ? -1 : 1, long: Math.hypot(...ladder.head.map((v, i) => v - ladder.foot[i])) });
+  }
+
+  static met(ladders, body, dx, dz) {
+    const far = Math.hypot(dx, dz), [x, y, z] = body.at;
+    if (far < 1e-6) return null;
+    const toward = (a, b, r) => Math.hypot(a[0] - x, a[2] - z) < r && ((b[0] - x) * dx + (b[2] - z) * dz) / far > 0.35 * Math.hypot(b[0] - x, b[2] - z);
+    for (const l of ladders ?? []) {
+      if (body.stands && Math.abs(y - l.stand[1]) < 0.7 && toward(l.stand, l.foot, 0.75)) return new Ladder(l, false);
+      if (body.swims && Math.abs(l.foot[1] - body.water) < 1 && Math.hypot(l.foot[0] - x, l.foot[2] - z) < 0.9) return new Ladder(l, false);
+      if (body.stands && Math.abs(y - l.top[1]) < 0.5 && toward(l.top, l.head, 0.6)) return new Ladder(l, true);
+    }
+    return null;
+  }
+
+  step(dt, ahead, body) {
+    const { ladder: l } = this;
+    this.u += (this.way * ahead * dt * 1.15) / this.long;
+    const end = this.u > 1 ? l.top : this.u < 0 ? l.stand : null;
+    if (end) {
+      body.set(end[0], end[1] + 0.2, end[2]);
+      return true;
+    }
+    body.at = l.foot.map((v, i) => v + (l.head[i] - v) * this.u);
+    Object.assign(body, { up: 0, stands: true, swims: false });
+    return false;
+  }
+}
