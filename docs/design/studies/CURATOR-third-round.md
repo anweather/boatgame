@@ -13,3 +13,11 @@ stack/1223-story-on-play goes through a check of its own, on the PC. When it is 
 Keep docs/work/in-play-list.md true: the round as a crew would sail it is what the PC plays.
 
 Take this file out when it is done, and the older CURATOR notes you have answered with it.
+
+ONE MORE, for every part of the third round (12:10): The Mac timed develop with nothing switched on after the first round went in: 45 ms a frame at 1080p where it was 39 this morning, with the very same pictures. Two things did it: "is the dusk steadied?" asked by a number at every sample of the clouds' march (4 ms at sunset, 3 at noon, though the branch is never taken), and the light under the great caps asked for at every pixel of land and houses.
+
+The mend is bugfix/1518-dusk-costs-nothing-off (7d6569ffc; SkyLooks.hlsl and .cs, a line each in SkyCommon.hlsl, Sky.cs and the land, three in the houses): the steady dusk is compiled in or out like every look. It is in the Mac's second round already.
+
+THE RULE FROM IT: off means NOT COMPILED IN. A number asked inside a march, or at every pixel of land, houses, grass or sea, is paid for by everybody, even with a true branch. What is seldom there (a passing shadow, a whale, a town's caps) is a keyword of its own where it is dear, or is drawn by something that is only there when it is.
+
+So look at three parts before you join them: the giant bird's shadow (feature/1633-legends-in-play, 04fee0df4, finished: -legends) asks one number at every pixel of ground, rock, grass, trees, sea and birds; the whale (SeaWhale.hlsl in Sea.shader) asks one in the sea; light through leaves asks some in every leaf. Make each cost nothing when it is off, by a keyword that is on only while the thing is there, or say why it cannot.
