@@ -44,6 +44,7 @@ public sealed class WayRules
     public TriedPiece[] pieces = TriedPiece.Whole(ShipPrice.Default);
     public bool yardKeeps, slowRaft, notTheirOwn, game, inPieces, soldForTheRaft, villageBuilds, saltless, cityCalls, backForThePiece;
     public int jobsAWork;
+    public TownWay towns;
     public int homeAsksAStanding, homeStandingMost = 4, runShareMilli;
 
     public int CoinsInAll => pieces.Sum(p => p.coins);
@@ -58,6 +59,12 @@ public sealed class WayRules
     static readonly EveningRules Capped = new() { shipOnly = true, marketCapsPay = true };
 
     static readonly EveningRules FiveGold = new() { shipOnly = true, marketCapsPay = true, price = new ShipPrice { coins = 500 } };
+
+    static readonly ShipPrice Yardless = new() { coins = 0, timber = 0, resin = 0, sails = 0, standing = 0, shares = Array.Empty<PieceShare>() };
+
+    static readonly ShipPrice HullOnly = new() { coins = 360, timber = 8, resin = 6, sails = 0, standing = 3, shares = ShipPieces.Five.Take(3).ToArray() };
+
+    static WayRules FromTowns(string name, ShipPrice atTheYard, TownWay towns) => new() { name = name, game = true, inPieces = true, soldForTheRaft = true, notTheirOwn = true, rules = new EveningRules { shipOnly = true, marketCapsPay = true, price = atTheYard }, towns = towns };
 
     static readonly TriedThing[] RackAndShelter = { TriedThing.Rack, TriedThing.Shelter };
 
@@ -99,5 +106,13 @@ public sealed class WayRules
         new() { name = "all five, and a crew that can pay for the next piece goes back to the yard", game = true, inPieces = true, soldForTheRaft = true, notTheirOwn = true, rules = Capped, backForThePiece = true },
         new() { name = "all five, the ship at 5 gold, not 6", game = true, inPieces = true, soldForTheRaft = true, notTheirOwn = true, rules = FiveGold },
         new() { name = "all five, the village's works by jobs, and back for the next piece", game = true, inPieces = true, soldForTheRaft = true, notTheirOwn = true, rules = Capped, jobsAWork = 5, backForThePiece = true },
+        FromTowns("the same price at the city only, five shares", Yardless, new TownWay { parts = 5, coins = 153, alikeCount = true, cityOnly = true, cityMakesItsOwn = false }),
+        FromTowns("any town's part counts: five, two alike or not", Yardless, new TownWay { parts = 5, coins = 153, alikeCount = true }),
+        FromTowns("the same, and crews that sail on for a part", Yardless, new TownWay { parts = 5, coins = 153, alikeCount = true, seeks = true }),
+        FromTowns("each town's own part: four of nine", Yardless, new TownWay { parts = 4, coins = 191 }),
+        FromTowns("the same, and crews that sail on for a part", Yardless, new TownWay { parts = 4, coins = 191, seeks = true }),
+        FromTowns("the hull at the yard, four different parts only from elsewhere", HullOnly, new TownWay { parts = 4, coins = 68, plain = false, cityMakesItsOwn = false, standingBefore = 3, seeks = true }),
+        FromTowns("the hull at the yard, plain parts too, at half as much again", HullOnly, new TownWay { parts = 4, coins = 68, plainMilli = 1500, standingBefore = 3 }),
+        FromTowns("the same, and crews that sail on for a part", HullOnly, new TownWay { parts = 4, coins = 68, plainMilli = 1500, standingBefore = 3, seeks = true }),
     };
 }
