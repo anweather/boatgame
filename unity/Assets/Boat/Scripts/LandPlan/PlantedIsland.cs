@@ -22,6 +22,7 @@ public sealed class PlantedIsland
     public int seed;
     public Vector2 weatherFrom = Vector2.up;
     public float peak = 1f;
+    public Vector2? view;
     public readonly List<Line> lines = new();
     public readonly List<Round> rounds = new();
     public readonly List<List<Vector2>> trodden = new();

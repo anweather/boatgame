@@ -4,7 +4,7 @@ using UnityEngine;
 // An ordinary island planted (#202), from its raised grid, its made ground and its kind's rules (PlantRules), as plain sums of its seed for the island's worker: first what each place is like on an 8 m grid (how sheltered from the weather, how far in a hollow, how near water), then rule by rule, the trees first: each try kept in its own slot across the cores and then taken in order where it has room, so the same island on every machine; the trees' shade is worked out before what grows under them. Nothing stands on a way, a landing, a site, a cliff, a rock or in water.
 public sealed class IslandPlanting
 {
-    public const float Coarse = 8f, ShadeCell = 4f, Lowest = 0.7f, RoomCell = 6f, BeforeWay = 0.15f, CarpetWithin = 0.6f;
+    public const float Coarse = 8f, ShadeCell = 4f, Lowest = 0.7f, Deepest = -1.2f, RoomCell = 6f, BeforeWay = 0.15f, CarpetWithin = 0.6f;
     public const int ShelterLooks = 6;
 
     public readonly List<PlantedPiece> pieces = new();
@@ -41,6 +41,11 @@ public sealed class IslandPlanting
         var g = new IslandPlanting(planted, made, heights, n, step, half);
         g.Look();
         foreach (var s in solid) g.Take(new Vector2(s.x, s.y), s.z);
+        foreach (var mark in PathMarks.Lay(planted, g.At))
+        {
+            g.pieces.Add(mark);
+            if (mark.stem > 0f) g.Take(mark.Local, mark.stem + 0.3f);
+        }
         bool shaded = false;
         for (int r = 0; r < rules.Length; r++)
         {
@@ -67,7 +72,7 @@ public sealed class IslandPlanting
             {
                 var p = new Vector2(-half + i * Coarse, -half + j * Coarse);
                 float h = Height(p);
-                if (h < -1f) continue;
+                if (h < Deepest - 1f) continue;
                 float most = -1f;
                 for (int k = 1; k <= ShelterLooks; k++)
                 {
@@ -105,7 +110,7 @@ public sealed class IslandPlanting
     public PlantPlace At(Vector2 p)
     {
         var at = new PlantPlace { seed = planted.seed, p = p, height = Height(p), way = planted.FromAWay(p), round = planted.FromARound(p), within = planted.InARound(p) };
-        if (at.height < Lowest) return at;
+        if (at.height < Deepest) return at;
         float dx = Height(p + new Vector2(1.5f, 0f)) - Height(p - new Vector2(1.5f, 0f)), dz = Height(p + new Vector2(0f, 1.5f)) - Height(p - new Vector2(0f, 1.5f));
         at.slope = Mathf.Sqrt(dx * dx + dz * dz) / 3f;
         made.Shape(p, out _, out _, out at.ashore);
@@ -189,7 +194,7 @@ public sealed class IslandPlanting
         }
     }
 
-    static bool Suits(PlantRule rule, PlantPlace at) => at.height >= Lowest && at.slope <= rule.steepest && at.way > rule.fromAWay + BeforeWay && (rule.room > 0f ? at.round > rule.fromAWay : at.within < CarpetWithin) && (at.Green || at.Beach);
+    static bool Suits(PlantRule rule, PlantPlace at) => at.height >= rule.lowest && at.slope <= rule.steepest && at.way > rule.fromAWay + BeforeWay && (rule.room > 0f ? at.round > rule.fromAWay : at.within < CarpetWithin) && (at.Dry || rule.inWater);
 
     Tried Laid(PlantRule rule, int index, PlantPlace at, int i, int j, int k, float smaller)
     {
@@ -212,7 +217,7 @@ public sealed class IslandPlanting
             shape = (byte)(rule.firstShape + Mathf.Min(rule.shapes - 1, (int)(R(index, 8 + k * 5, i, j) * rule.shapes))),
             at = new Vector3(at.p.x, at.height - rule.sunk * size, at.p.y),
             size = size,
-            high = size * Mathf.Lerp(0.92f, 1.08f, R(index, 9 + k * 5, i, j)),
+            high = rule.topAt > 0f ? Mathf.Max(rule.topAt - at.height, 0.2f) : size * Mathf.Lerp(0.92f, 1.08f, R(index, 9 + k * 5, i, j)),
             turn = turn,
             stem = rule.stem * size,
             up = up,

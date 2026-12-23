@@ -4,6 +4,8 @@ using static IslandPlantPalette;
 // The colours an ordinary island's ground takes in patches (#202), by the same drifts its plants stand in (PlantFields, PlantRules): hay and close turf and thin chalk on the downs, gold grass and cracked earth in the scrub, fed green and burrow earth on the bird mountain, needles and moss and heather ground on the fells; and the earth its footpath is worn to.
 public static class IslandGroundCovers
 {
+    const string ConeBiome = "cone";
+
     public static Color Cover(string biome, int seed, IslandGround look, Color colour, Vector2 p)
     {
         if (look != IslandGround.Low && look != IslandGround.Mid && look != IslandGround.High) return colour;
@@ -13,6 +15,12 @@ public static class IslandGroundCovers
             "thorn" => Thorn(seed, look, colour, p),
             "birdmount" => BirdMountain(seed, look, colour, p),
             "pines" => Pines(seed, look, colour, p),
+            "palms" => Patches(seed, p, colour, (SunGrass, 0.7f), (GroveFloor, 0.7f), (LitterGold, 0.6f)),
+            "jungle" => Patches(seed, p, colour, (JungleMoss, 0.75f), (LeafMould, 0.8f), (JungleMoss, 0.7f)),
+            "mangrove" => Patches(seed, p, colour, (WetMud, 0.85f), (AlgaeMud, 0.7f), (PaleSilt, 0.5f)),
+            "organ" => Patches(seed, p, colour, (CrackTurf, 0.8f), (BasaltGround, 0.8f), (Splashed, 0.35f)),
+            ConeBiome => look == IslandGround.Low ? Patches(seed, p, colour, (FernGround, 0.7f), (BlackCinder, 0.7f), (AshPale, 0.3f)) : Patches(seed, p, colour, (AshPale, 0.6f), (BlackCinder, 0.85f), (RustCinder, 0.7f)),
+            "moor" => Patches(seed, p, colour, (MoorHeather, 0.7f), (MoorGrass, 0.75f), (PeatDark, 0.7f)),
             _ => colour,
         };
     }
@@ -20,12 +28,21 @@ public static class IslandGroundCovers
     public static Color? Trodden(string biome) => biome switch
     {
         "thorn" => RedTrack,
+        ConeBiome => AshPale,
+        "jungle" => LitterGold,
         _ => null,
     };
 
     static float S(float from, float to, float x) => PlantFields.Step(from, to, x);
 
     static float Field(int seed, int salt, Vector2 p, float wide) => PlantFields.At(seed, salt, p, wide);
+
+    static Color Patches(int seed, Vector2 p, Color c, (Color colour, float most) wide, (Color colour, float most) glade, (Color colour, float most) bed)
+    {
+        c = Color.Lerp(c, wide.colour, wide.most * S(0.4f, 0.56f, Field(seed, 1, p, PlantFields.Wide)));
+        c = Color.Lerp(c, glade.colour, glade.most * S(0.5f, 0.64f, Field(seed, 2, p, PlantFields.Glade)));
+        return Color.Lerp(c, bed.colour, bed.most * S(0.56f, 0.7f, Field(seed, 3, p, PlantFields.Bed)));
+    }
 
     static Color Downs(int seed, IslandGround look, Color c, Vector2 p)
     {

@@ -46,7 +46,7 @@ public static class IslandPlantPalette
         MallowStem = C(0x8E7656), MallowDeep = C(0x5C8440), MallowLit = C(0xB0CC72), MallowPink = C(0xF29ACB),
         MallowEye = C(0xC04A92), CradleRib = C(0xB08A5A), CradleTip = C(0xE6D09A), CradleWeave = C(0x8A9A56),
         EggPale = C(0xF3EFE2), EggBlue = C(0xBFD8D6), CradleDown = C(0xFFFDF4), ThriftLeaf = C(0x5F8A44),
-        ThriftLeafLit = C(0x93B25C), ThriftPink = C(0xF08CB4), ThriftPale = C(0xFBC4D6), CradleTouchA = C(0xF2B45A),
+        ThriftLeafLit = C(0x7FA05A), ThriftPink = C(0xF08CB4), ThriftPale = C(0xFBC4D6), CradleTouchA = C(0xF2B45A),
         ScurvyGrassLeaf = C(0x3F7A3C), ScurvyGrassLit = C(0x86B858), ScurvyGrassWhite = C(0xFBFBF2), ScurvyGrassTouchA = C(0xF4E48C),
         BurrowDark = C(0x1A120C), BurrowEarth = C(0x7A5A3E), BurrowPale = C(0xA98462), BurrowTurf = C(0x7E9A48),
         WhiteStonesLow = C(0x6E6A62), WhiteStonesHigh = C(0xA9A498), WhiteStonesWhite = C(0xF6F4EA);
@@ -71,4 +71,31 @@ public static class IslandPlantPalette
         BurrowGround = new Color(0.56f, 0.42f, 0.30f), Splashed = new Color(0.93f, 0.92f, 0.86f), SaltTurf = new Color(0.66f, 0.68f, 0.40f),
         NeedleFloor = new Color(0.52f, 0.36f, 0.22f), DeepMoss = new Color(0.36f, 0.50f, 0.20f), HeatherGround = new Color(0.44f, 0.40f, 0.30f),
         FellGrass = new Color(0.60f, 0.60f, 0.34f), RedTrack = new Color(0.74f, 0.46f, 0.29f);
+
+    public static readonly Color
+        FanTrunk = C(0x8A7458), FanStalk = C(0xB8B060), FanLeaf = C(0x3F7A34), FanLeafLit = C(0xA4C850),
+        HibiscusWood = C(0x7A6248), HibiscusDeep = C(0x2F6430), HibiscusLit = C(0x86B848), HibiscusRed = C(0xE8382E),
+        HibiscusGold = C(0xF7B832), HibiscusEye = C(0x8A1A34), TaroStalk = C(0x8A9A54), TaroRib = C(0xC8D88C),
+        TaroDeep = C(0x3A7238), TaroLit = C(0x8EC45A), LilyDeep = C(0x3E7A3A), LilyLit = C(0x9CC860),
+        LilyWhite = C(0xFFFFF6), HuskDark = C(0x5E4630), HuskPale = C(0xB08A5C), HuskGreen = C(0x8EA048),
+        CupStalk = C(0xA86A7A), CupDeep = C(0x2E6A58), CupLeaf = C(0x4E9A70), CupLeafLit = C(0xA8DC8C),
+        CupRim = C(0xF0A8B8), CupWater = C(0x9AD8F0), GiantBarkLow = C(0x6E6250), GiantBark = C(0xA09078),
+        GiantMoss = C(0x7A9440), GiantDeep = C(0x2C5C2C), GiantLit = C(0x8CB844), GiantVine = C(0x6A7A3A),
+        GiantVineLit = C(0xA8CC54), FernTrunk = C(0x5A4232), OrchidViolet = C(0xB45AE0), OrchidGold = C(0xFFC23A),
+        OrchidThroat = C(0xFFF2F8), HarpWood = C(0x7E6A5C), HarpLeaf = C(0x3C6E5A), HarpLeafLit = C(0x84BC94),
+        HarpThread = C(0xDCE8EC), HarpDrop = C(0xFFFFFF), StiltBark = C(0x8A6A56), StiltRoot = C(0xB8906C),
+        StiltDeep = C(0x2E5A34), StiltLit = C(0x8CAE4A), NipaRib = C(0xB8A45C), NipaDeep = C(0x3E6E34),
+        NipaLit = C(0xA4C054), TideStalk = C(0x5E8A6A), TideLeaf = C(0x3A7A64), TideLeafLit = C(0x8CD0A4),
+        TidePetal = C(0xFFD8EC), TidePetalTwo = C(0xF6A8D0), TideThroat = C(0xFFD84A), ColumnLow = C(0x34363C),
+        ColumnHigh = C(0x5C606A), ColumnTop = C(0x7A7E86), CinderLow = C(0x1E1A1C), CinderHigh = C(0x4A4042),
+        CinderRust = C(0x7A3A2A), FireStem = C(0x5A7A3C), FireLeafLit = C(0x9CB454), FireThroat = C(0xFFE05A),
+        FirePetal = C(0xF0361E), FirePetalTwo = C(0xFA7A1E);
+
+    public static readonly Color
+        GroveFloor = new Color(0.46f, 0.5f, 0.22f), LitterGold = new Color(0.66f, 0.52f, 0.3f), SunGrass = new Color(0.5f, 0.66f, 0.24f),
+        LeafMould = new Color(0.34f, 0.26f, 0.16f), JungleMoss = new Color(0.28f, 0.46f, 0.16f), WetMud = new Color(0.38f, 0.32f, 0.24f),
+        AlgaeMud = new Color(0.42f, 0.44f, 0.22f), PaleSilt = new Color(0.6f, 0.54f, 0.42f), BasaltGround = new Color(0.36f, 0.37f, 0.4f),
+        CrackTurf = new Color(0.46f, 0.6f, 0.3f), BlackCinder = new Color(0.24f, 0.21f, 0.21f), RustCinder = new Color(0.5f, 0.28f, 0.2f),
+        AshPale = new Color(0.62f, 0.59f, 0.55f), FernGround = new Color(0.3f, 0.44f, 0.2f), MoorHeather = new Color(0.48f, 0.36f, 0.42f),
+        PeatDark = new Color(0.3f, 0.24f, 0.17f), MoorGrass = new Color(0.58f, 0.58f, 0.34f);
 }

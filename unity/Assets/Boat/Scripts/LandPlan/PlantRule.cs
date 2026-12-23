@@ -12,6 +12,9 @@ public sealed class PlantRule
     public float groupReach = 2f;
     public bool combed, downhill;
     public float withSlope, steepest = 0.8f, fromAWay = 0.5f, sunk = 0.03f;
+    public float lowest = IslandPlanting.Lowest;
+    public bool inWater;
+    public float topAt;
     public Func<PlantPlace, float> where = _ => 1f;
 }
 
@@ -24,6 +27,7 @@ public struct PlantPlace
 
     public float Drift(int salt, float metres) => PlantFields.At(seed, salt, p, metres);
 
+    public bool Dry => Green || Beach;
     public bool Low => look == MadeLook.Low;
     public bool Mid => look == MadeLook.Mid;
     public bool High => look == MadeLook.High;

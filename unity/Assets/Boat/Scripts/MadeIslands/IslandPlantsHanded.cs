@@ -4,7 +4,7 @@ using UnityEngine;
 // An ordinary made island handed its planting (#202, IslandPlantsSwitch): what the planting is told of it (PlantedIsland) from its shape, its sites and its growth's trail, the ground's colours in its kind's patches, and the footpath worn from its landing to its best view, laid as a walker would wear it and left out where one of the island's own ways already runs. A great city's island and a kind with no rules are left as they were.
 public static class IslandPlantsHanded
 {
-    public const float LandingRound = 9f, ViewRound = 5f, Wander = 1.1f, WalkedEvery = 5f, ShortestRun = 14f, SiteShare = 0.9f;
+    public const float LandingRound = 9f, ViewRound = 5f, Wander = 1.1f, WalkedEvery = 5f, ShortestRun = 14f, BesideAWay = 2.4f, SiteShare = 0.9f;
 
     public static void Fill(IslandPlan plan, IslandShape shape, IslandSites sites, int worldSeed, MadeGround ground)
     {
@@ -21,6 +21,7 @@ public static class IslandPlantsHanded
             foreach (var s in sites.sites) planted.rounds.Add(new PlantedIsland.Round { at = s.at, reach = s.type.radius * SiteShare });
         if (growth.trail.points.Count > 1)
         {
+            planted.view = growth.trail.view;
             planted.rounds.Add(new PlantedIsland.Round { at = growth.trail.view, reach = ViewRound });
             var walked = Walked(growth.trail.points, seed);
             foreach (var run in OffTheWays(walked, shape.ways))
@@ -76,12 +77,15 @@ public static class IslandPlantsHanded
         {
             bool on = false;
             foreach (var w in ways)
-                if (w.NearestWithin(p, w.halfWidth + 0.5f, out float d, out _) && d < w.halfWidth) on = true;
-            if (run == null) run = new List<Vector2>();
-            run.Add(p);
-            if (!on) continue;
-            if (run.Count > 1) runs.Add(run);
-            run = new List<Vector2> { p };
+                if (w.kind != WayKind.Bridge && w.NearestWithin(p, w.halfWidth + BesideAWay, out float d, out _) && d < w.halfWidth + BesideAWay) on = true;
+            if (!on)
+            {
+                run ??= new List<Vector2>();
+                run.Add(p);
+                continue;
+            }
+            if (run != null && run.Count > 1) runs.Add(run);
+            run = null;
         }
         if (run != null && run.Count > 1) runs.Add(run);
         runs.RemoveAll(r => LengthOf(r) < ShortestRun);
