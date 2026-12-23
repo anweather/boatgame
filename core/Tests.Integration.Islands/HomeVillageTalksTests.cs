@@ -94,6 +94,21 @@ public class HomeVillageTalksTests
     }
 
     [Test]
+    public void ANodToALookIsSeenOnTheBodyWithNoWordsAndNoStopping()
+    {
+        var (who, t) = Somebody(n => n.seen && !n.walks && n.act.posture == Posture.Seat && !n.act.atWork && n.share >= 1f, 4f);
+        var shown = new TalkShown(alive, acting);
+        shown.Heard(Sent(who, (int)TalkKind.Nod, 0.0, read: false), t);
+        var eyes = alive.life.Now(alive.life.people[who], t).at + new Vector3(2f, 1.6f, 1f);
+        shown.Now(who, t + 0.3f, eyes, 0.1f);
+        Assert.AreEqual("nodding", VillageLife.Does(shown.Now(who, t + 0.9f, eyes, 0.1f).act));
+        Assert.AreEqual(0, shown.SpeaksTo(who, t + 0.9f));
+        Assert.IsEmpty(shown.Words(0, t + 0.9f));
+        Assert.IsEmpty(shown.Begun());
+        Assert.AreEqual(alive.life.Now(alive.life.people[who], t + 3.5f).act, shown.Now(who, t + 3.5f, null).act);
+    }
+
+    [Test]
     public void SomebodyPickingFruitLetsItWait()
     {
         var (who, t) = Somebody(n => n.seen && VillageLife.Does(n.act) == "picking fruit" && n.share >= 1f, 3f);

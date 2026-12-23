@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The talks of the village as one machine shows them (#1567), from nothing but what the host sent (TalkSent): who has stopped (LivePause: a walker slows to a stand and goes on after), turned to the player, does what with body and face while a line is out and between lines, how loud their mouth is by the murmur's own beats, whose voice is to begin, and the words for the one player they are said to. Somebody at a work that cannot stop (a pot, fish on the fire, the loom, anything done sitting) keeps their hands at it the whole talk and turns only the head, while fruit, a broom or a hammer waits; somebody laden stands with their load, their feet together; a sleeper hums and sleeps on.
+// The talks of the village as one machine shows them (#1567), from nothing but what the host sent (TalkSent): who has stopped (LivePause: a walker slows to a stand and goes on after), turned to the player, does what with body and face while a line is out and between lines, how loud their mouth is by the murmur's own beats, whose voice is to begin, and the words for the one player they are said to; somebody who nods to a look or calls a warning without being talked to does it where they are and in the middle of what they do. Somebody at a work that cannot stop (a pot, fish on the fire, the loom, anything done sitting) keeps their hands at it the whole talk and turns only the head, while fruit, a broom or a hammer waits; somebody laden stands with their load, their feet together; a sleeper hums and sleeps on.
 public sealed class TalkShown
 {
-    public const float TurnRate = 200f, Lingers = 1.1f, ReadsAChar = 0.05f, Changes = 0.45f, WayShare = 0.45f;
+    public const float TurnRate = 200f, Lingers = 1.1f, ReadsAChar = 0.05f, Changes = 0.45f, GlanceLeast = 1.7f, WayShare = 0.45f;
     const int Phases = 24;
 
     public sealed class Spoken
@@ -27,7 +27,7 @@ public sealed class TalkShown
 
     sealed class One
     {
-        public readonly LivePause pause = new();
+        public readonly LivePause pause = new(), glance = new();
         public int to = -1;
         public Spoken said, before;
         public PersonAct act, was, kept;
@@ -65,7 +65,7 @@ public sealed class TalkShown
 
     public int SpeaksTo(int person, float t) => Speaking(person, t) ? all[person].to >= 0 ? all[person].to : all[person].said.to : -1;
 
-    public bool Speaking(int person, float t) => all[person].to >= 0 || all[person].said is { } s && t < s.from + s.seconds + 0.2f;
+    public bool Speaking(int person, float t) => all[person].to >= 0 || all[person].glance.Open(t) > 0f || all[person].said is { } s && t < s.from + s.seconds + 0.2f;
 
     public Spoken SaidBy(int person) => all[person].said;
 
@@ -96,6 +96,12 @@ public sealed class TalkShown
         o.before = o.said;
         o.said = new Spoken { person = s.person, to = s.to, line = line, beats = beats, mouth = TalkHum.Mouthed(beats), from = t, seconds = Murmur.Seconds(beats), read = s.read && line.words.Length > 0, toward = Toward(line, s) };
         Does(o, ActOf(line.kind), t);
+        if (o.to < 0 && line.kind != TalkKind.LeaveTaking && line.kind != TalkKind.Reason)
+        {
+            o.chosen = false;
+            o.glance.Begin(t);
+            o.glance.End(t + Mathf.Max(GlanceLeast, o.said.seconds + 0.2f));
+        }
         if (beats.Count > 0) begins.Add(new Voiced { person = s.person, from = t, hum = TalkHum.Of(line, mouths[s.person]) });
     }
 
@@ -168,7 +174,8 @@ public sealed class TalkShown
         var o = all[person];
         var p = alive.life.people[person];
         var n = alive.life.Now(p, o.pause.Own(t));
-        float open = o.pause.Open(t), turned = o.pause.Turned(t);
+        float glance = o.glance.Open(t), open = Mathf.Max(o.pause.Open(t), n.walks ? 0f : glance), turned = o.pause.Turned(t);
+        if (glance > 0f && n.seen && n.walks && turned <= 0f && eyes != null) n.looks = eyes;
         if (!n.seen || open <= 0f && turned <= 0f)
         {
             o.turned = float.NaN;
