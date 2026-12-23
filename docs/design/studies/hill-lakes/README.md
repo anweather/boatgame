@@ -21,10 +21,11 @@ The first three islands are the trial's, with its seven lakes. The trial read th
 To judge: whether a lake on a mesa's very top reads as odd (#1119 asked), and whether five lakes on one mesa are too many.
 The most an island may have is `HillWater.MostLakes`.
 
-## Left for the curator: one view test
+## The view test the lakes tipped, mended in the stack
 
 `ViewsTests.EveryIslandKeepsTheViewRules` (long) allows 4 of its 44 islands to have no lookout showing something out of
-reach, and now finds 5. Over four seeds of the same islands (3 to 6, 176 islands) such islands went from 22 to 21: by seed
-4, 6, 3, 9 before and 5, 5, 3, 8 now. So the old code already broke the limit on seeds 4 and 6, and passed on the one seed the
-test reads. The island that tipped it is a glowmoss dome whose trail now passes its ring of stones. The test is left as it
-was, failing.
+reach, and with the lakes it found 5. The island that tipped it, a glowmoss dome, had been given a ring of stones to look at
+from its summit, but a way passed inside the 19 m at which a ring that size counts as reached: the search for something out
+of reach asked only for 8 m (`Views.OutOfReach`), whatever the thing's size. It now asks by the rule's own distance
+(`Views.Walked`), and the test finds 3 of 44 on its seed. On seeds 4, 5 and 6 of the same islands the count stays 5, 3 and
+8, so on seeds the test does not read more than a tenth can still lack one. No kept print of seeds 1 to 20 moved.

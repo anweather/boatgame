@@ -391,12 +391,13 @@ public static class Views
         }
     }
 
-    static bool Walked(Ground g, Sight s)
+    static bool Walked(Ground g, Sight s) => s.type.place == SightPlace.Sky || Walked(g, s.type, s.at);
+
+    static bool Walked(Ground g, SightType t, Vector2 at)
     {
-        if (s.type.place == SightPlace.Sky) return true;
-        float within = Mathf.Max(OnWay, s.type.size * 0.5f + 4f);
+        float within = Mathf.Max(OnWay, t.size * 0.5f + 4f);
         foreach (var q in g.wayPoints)
-            if ((new Vector2(q.x, q.z) - s.at).sqrMagnitude < within * within) return true;
+            if ((new Vector2(q.x, q.z) - at).sqrMagnitude < within * within) return true;
         return false;
     }
 
@@ -667,7 +668,7 @@ public static class Views
             {
                 var at = spring ? rise[c] : d.At(c % n, c / n);
                 float dist = (at - v.At).magnitude;
-                if (dist < least || dist > most || (!spring && !Fits(g, shape, t.place, c)) || !Clear(sites, views, at) || Near(g, at)) continue;
+                if (dist < least || dist > most || (!spring && !Fits(g, shape, t.place, c)) || !Clear(sites, views, at) || Walked(g, t, at)) continue;
                 var top = Top(t, at, spring ? shape.Height(at) : d.heights[c]);
                 if (!LooksDown(t, v.eye, top) || !g.Sees(v.eye, top) || !g.Exactly(shape, v.eye, top)) continue;
                 return new Sight { type = t, at = at, top = top, approach = ApproachKind.Wild };
