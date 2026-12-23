@@ -1,4 +1,4 @@
-// The kit bench's meshes: a building kind's recipes made by the game's own plain code (KitBuildings, KitBlueprints, SettlementGrounds, KitMesh) and written as raw vertices and triangles with each skin's look, colour, paint and rendering layers, as KitDrawn (Unity's half) hands them to the kit's shader; the paintings made at run time (the plait, the checker, the straw's palette) beside them. Usage: kitmeshes <folder> scene:<key> eye=x,up,z at=x,up,z [reach=metres] [whole=metres] [hour=dawn|noon|dusk] [in=a building's name[+another ...]] [cut=metres] [rock=degrees] [time=seconds] [hovers=1] [figure=x,z[,up[,turn[,pose]]] ...], a whole place from an eye in it (Scene.cs), or kitmeshes <folder> <city | village:<key>> <type> <type|furniture> <seed> <count> <variants a,b,c | ->.
+// The kit bench's meshes: a building kind's recipes made by the game's own plain code (KitBuildings, KitBlueprints, SettlementGrounds, KitMesh) and written as raw vertices and triangles with each skin's look, colour, paint and rendering layers, as KitDrawn (Unity's half) hands them to the kit's shader; the paintings made at run time (the plait, the checker, the straw's palette) beside them. Usage: kitmeshes <folder> scene:<key> eye=x,up,z at=x,up,z [reach=metres] [whole=metres] [hour=dawn|noon|dusk] [in=a building's name[+another ...]] [cut=metres] [rock=degrees] [time=seconds] [hovers=1] [figure=x,z[,up[,turn[,pose]]] ...], a whole place from an eye in it (Scene.cs), kitmeshes <folder> raft <spec.json>, the raft on her sea (RaftScene.cs), or kitmeshes <folder> <city | village:<key>> <type> <type|furniture> <seed> <count> <variants a,b,c | ->.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -24,6 +24,7 @@ public static class Program
     public static int Main(string[] args)
     {
         if (args.Length > 1 && args[1].StartsWith(ScenePrefix)) return Scened(args[0], args[1].Substring(ScenePrefix.Length), args.Skip(2).ToArray());
+        if (args.Length == 3 && args[1] == "raft") return RaftScene.Made(args[0], args[2]);
         if (args.Length != 7)
         {
             Console.Error.WriteLine("kitmeshes <folder> <city | village:<key>> <type> <type|furniture> <seed> <count> <variants a,b,c | ->");

@@ -2883,3 +2883,10 @@ and the sailing word follows once in brackets.
   until the tidy-up is done; till then its switch may not go on by default nor its code lose its switch. The **loop** is a
   round seen as three parts: **build** (compiling), **measure** (pictures and checks) and **learn** (the wait until the next
   round begins, the looking and deciding); `tools/work/rounds.mjs` times each.
+
+**The raft made**, a **step**, a **keepsake**, the **rack**, the **shelter**, **loose** and **lashed**
+: The raft as her crew has made her into a home (#1656, `Scripts/Boats/RaftMade.cs`, behind `-raft-made`). A **step** is one of the eight
+  things she can gain (`RaftSteps`): the mat and first box, the cargo **rack** on her starboard quarter, the **shelter** on her port
+  quarter, the lamp, the fish line, the painted sail, the carved post and the small things. A **keepsake** is one of those small things
+  (`RaftGift`), given by a city or a friend. A thing on her deck is **lashed**, and no sea takes it, or **loose**, and it slides once
+  before a later sea takes it (`RaftSea`).
