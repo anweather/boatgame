@@ -12,7 +12,7 @@ export const Asked = [
 ];
 const Head = '// The rules of the game this page runs on, made from the game\'s C# by tools/walk-code/make.mjs and never changed here.\n';
 
-export const hasNet = () => /^8\./m.test(spawnSync('dotnet', ['--list-sdks'], { encoding: 'utf8' }).stdout ?? '');
+export const hasNet = () => [...(spawnSync('dotnet', ['--list-sdks'], { encoding: 'utf8' }).stdout ?? '').matchAll(/^(\d+)\./gm)].some((m) => Number(m[1]) >= 8);
 
 export function turner() {
   const made = join(here, 'build/turner/turner.dll'), from = join(here, 'Turner'), newest = Math.max(...readdirSync(from).filter((f) => /\.(cs|js|csproj)$/.test(f)).map((f) => statSync(join(from, f)).mtimeMs));

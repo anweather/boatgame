@@ -1,7 +1,7 @@
 // What a town sounds like to whoever walks in it: which of its sounds can be heard from where the ears are at this moment of the clock, how loud, how dull behind a wall, and which stroke of each (the game's own TownHearing.cs, out of rules.js), then played through the browser's own sound. It begins with the click that chooses a place, reads the walk page's own town and hour (window.walk), and lays one small button to be quiet beside the hour's. A town without a sound file is silent.
 import { TownHearing$, TownNow$, TownShape$, TownShape_Room$, TownSounds$, TownSounds_Clip$, TownSounds_Sound$ } from './rules.js';
 
-export const Every = 0.1, { Most, Luck: unit, ShareAt: shareAt, Cutoff: cutoffOf } = TownHearing$;
+export const Every = 0.1, { Luck: unit, ShareAt: shareAt, Cutoff: cutoffOf } = TownHearing$;
 export const fall = (near, far, d, steep = 1) => TownHearing$.Fall(near, far, d, steep);
 
 const asked = new WeakMap(), once = (of, made) => asked.get(of) ?? (asked.set(of, made(of)), asked.get(of));

@@ -5,7 +5,7 @@ using UnityEngine;
 public static class WordsLaid
 {
     public const float CapitalLeast = 0.026f, CapitalMost = 0.05f, Capital = 0.06f, Edge = 0.04f, LineHigh = 1.24f, Space = 1.1f;
-    public const float Fades = 0.35f, Comes = 0.16f, AWord = 1f / 3f, AndASecond = 1f, Larger = 0.09f, Said = 0.955f;
+    public const float Fades = 0.35f, Comes = 0.16f, AWord = 0.33333334f, AndASecond = 1f, Larger = 0.09f, Said = 0.955f;
     public static readonly float[] Sizes = { 1f, 1.2f, 1.45f, 1.75f }, Contrast = { 10.5f, 13f, 17f };
 
     public struct Letter

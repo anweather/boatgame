@@ -12,7 +12,7 @@ on another core (a web worker), and nobody has tried it on a real phone.
 
 | | Found | Take it if |
 |---|---|---|
-| the core's raft and the page's after ten minutes, the same wind, sea and helm | **0 m apart** after 1.7 km; 96,000 numbers, none different | a few raft's lengths |
+| the core's raft and the page's after ten minutes, the same wind, sea and helm | **0 m apart** after 1.8 km; 96,000 numbers, none different | a few raft's lengths |
 | the same for half a minute among shoals and posts | **0 of 4,800 different** | |
 | the sums a frame, Chromium slowed four times | **13.9 ms** (one in twenty over 25); not slowed 2.6 | 4 ms: **missed** |
 | the same with no WebAssembly | 37 ms slowed: too slow to sail | |

@@ -4,7 +4,8 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { Most, fall, heard, hourOf, shareAt, strokesOf, underfoot } from '../walk-page/page/sound.js';
+import { TownHearing$ } from '../walk-page/page/rules.js';
+import { fall, heard, hourOf, shareAt, strokesOf, underfoot } from '../walk-page/page/sound.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), kept = join(root, 'unity/Assets/Resources/TownSound'), page = join(root, 'tools/walk-page/page'), read = (f) => JSON.parse(readFileSync(f, 'utf8'));
 const town = read(join(kept, 'cap-landing.json')), { shape } = read(join(root, 'core/Tests.Sound/town-hearing.json'));
@@ -14,7 +15,7 @@ test('the same place and moment sound the same, never more than twelve at once',
   for (let i = 0; i < 80; i++) {
     const a = at(market, 18.6, 40000 + i);
     assert.deepEqual(a, at(market, 18.6, 40000 + i));
-    assert.ok(a.length <= Most);
+    assert.ok(a.length <= TownHearing$.Most);
   }
 });
 

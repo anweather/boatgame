@@ -68,6 +68,7 @@ public sealed partial class Writer
         Statics();
         for (int i = 0; i < asked.Length; i++) Handed(asked[i], said[i].Contains(':') ? said[i].Split(':')[1].Split(',') : null);
         foreach (var t in InOrder(reached.types)) if (!t.IsStatic && t.TypeKind != TypeKind.Interface && !asked.Contains(t, SymbolEqualityComparer.Default)) Handed(t, null);
+        if (!Shortly) into.Append($"export const $classes = {{ {string.Join(", ", classes.Select(TypeName))} }};\n");
         string text = into.ToString();
         return Needed(text) + text;
     }
