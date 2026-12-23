@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { bodyIn, townOf, way } from '../walk-page/route.mjs';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), out = join(root, 'tools/walk-page/out'), Seconds = 60, Often = 20, Rate = 44100;
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), out = join(root, 'tools/walk-page/out'), Seconds = 60, Often = 20, Rate = 44100, Patient = 30000;
 const Stops = [{ name: 'the market', at: [292.5, 7.5, 189.5], rests: 3 }, { name: 'a home', at: [274.4, 7.9, 203.1], rests: 7 }, { name: 'the stair', at: [268, 7.3, 197], rests: 0 }, { name: 'the bridge', at: [271, 14.9, 182.5], rests: 6 }];
 
 async function legOf(k) {
@@ -75,6 +75,7 @@ function served() {
 async function played({ walk, hour, shape, rate, wet, begins }) {
   const m = await import('/sound.js'), seconds = walk.said.length / 20, context = new OfflineAudioContext(2, Math.ceil(seconds * rate), rate), { town, buffers } = await m.brought(context, 'cap-landing', '/');
   const ears = new m.Ears(context, town, buffers, shape), told = [];
+  let failed = null;
   const turn = (i) => {
     const p = walk.said[i], was = walk.said[Math.max(0, i - 1)], at = context.currentTime, moved = Math.hypot(p.at[0] - was.at[0], p.at[2] - was.at[2]);
     if (moved) ears.walk(p.at, p.over, moved, moved * 20 > 2.4, at);
@@ -82,11 +83,17 @@ async function played({ walk, hour, shape, rate, wet, begins }) {
     if (i % 10 === 0) told.push({ t: i / 20, heard: ears.now.map((h) => [town.sounds[Math.floor(h.own / 97)].name, Number(h.loud.toFixed(3)), Number(h.dull.toFixed(2))]) });
   };
   for (let i = 1; i < walk.said.length; i++) context.suspend(i / 20).then(() => {
-    turn(i);
+    try {
+      turn(i);
+    } catch (e) {
+      failed ??= `at ${i / 20} s: ${e.stack}`;
+    }
     context.resume();
   });
   turn(0);
-  const b = await context.startRendering(), both = new Float32Array(b.length * 2);
+  const b = await context.startRendering();
+  if (failed) throw new Error(failed);
+  const both = new Float32Array(b.length * 2);
   for (let c = 0; c < 2; c++) b.getChannelData(c).forEach((v, i) => (both[i * 2 + c] = v));
   const bytes = new Uint8Array(both.buffer);
   let text = '';
@@ -111,21 +118,32 @@ function wav(floats) {
   return Buffer.concat([head, floats]);
 }
 
+async function tried(browser, at, asked, name) {
+  for (let k = 1; ; k++) {
+    const page = await browser.newPage(), late = new Promise((done) => setTimeout(done, Patient, null));
+    await page.goto(at);
+    const made = await Promise.race([page.evaluate(played, asked), late]);
+    page.close().catch(() => {});
+    if (made) return made;
+    if (k === 3) throw new Error(`${name} stood still three times`);
+    console.error(`${name}: the browser stood still for ${Patient / 1000} s, once more`);
+  }
+}
+
 async function mix(file, folder, ...asked) {
   const walk = JSON.parse(readFileSync(file, 'utf8')), town = await townOf('cap-landing'), site = await served(), { chromium } = createRequire(import.meta.url)('playwright'), browser = await chromium.launch();
   mkdirSync(folder, { recursive: true });
   const hours = asked.length ? Array.from({ length: asked.length / 2 }, (_, i) => [asked[i * 2], Number(asked[i * 2 + 1])]) : [['noon', 11.75], ['dusk', 18.6], ['two-in-the-morning', 2]];
   await Promise.all(hours.map(async ([name, hour], i) => {
-    const page = await browser.newPage();
-    page.on('pageerror', (e) => console.log(e.message));
-    await page.goto(site.at);
-    const { sound, told } = await page.evaluate(played, { walk, hour, wet: 0, begins: 40000 + 700 * i, rate: Rate, shape: { rooms: town.facts.rooms.map(({ at, size, turn, doors }) => ({ at, size, turn, doors })), canopies: town.facts.canopies } });
+    const asked = { walk, hour, wet: 0, begins: 40000 + 700 * i, rate: Rate, shape: { rooms: town.facts.rooms.map(({ at, size, turn, doors }) => ({ at, size, turn, doors })), canopies: town.facts.canopies } };
+    const { sound, told } = await tried(browser, site.at, asked, name);
     writeFileSync(join(folder, `${name}.wav`), wav(Buffer.from(sound, 'base64')));
     writeFileSync(join(folder, `${name}.json`), JSON.stringify(told));
     for (const t of told.filter((_, k) => k % 12 === 6)) console.log(`${name} ${t.t}: ${t.heard.map((h) => h.join(' ')).join('; ')}`);
   }));
   await browser.close();
   site.close();
+  process.exit(0);
 }
 
 const [what, ...rest] = process.argv.slice(2);

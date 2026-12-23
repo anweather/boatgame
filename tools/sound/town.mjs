@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// A town's sounds laid and handed over: `lay <list> <spots> <clips> <sounds folder>` joins the list of what sounds (docs/research/sound/<town>.json), the places its plan says (dotnet run --project core/Islands -- cap-spots <file>) and the made clips (town.py make) into one plain file, <key>.json, beside the clips where the game reads them (unity/Assets/Resources/TownSound); `page <key>` writes the walk page's copy of the same: sound-<key>.json and the clips in base64 in parts of under 1 MB; `credits <list>` prints the recordings and who made them.
+// A town's sounds laid and handed over: `lay <list> <spots> <clips> <sounds folder>` joins the list of what sounds (docs/research/sound/<town>.json), the places its plan says (dotnet run --project core/Islands -- cap-spots <file>) and the made clips (town.py make) into one plain file, <key>.json, beside the clips where the game reads them (unity/Assets/Resources/TownSound); `page <key>` writes the walk page's copy of the same: sound-<key>.json and the clips in base64 in parts of under 1 MB; `credits <list>` prints the recordings and who made them; `twin <key>` writes what the page's sound.js hears at sixty places and hours for the game's own sums to be held to (core/Tests.Sound/town-hearing.json), from the made page.
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -61,4 +61,14 @@ if (asked === 'lay') {
     const r = list.recordings[f];
     if (r?.item) console.log(`- ${by.join(', ')}: "${r.title}" by ${r.by}, https://archive.org/details/${r.item} (${r.licence})`);
   }
-} else if (asked) throw new Error('town.mjs lay | page | credits');
+} else if (asked === 'twin') {
+  const [key] = args, { heard, unit } = await import('../walk-page/page/sound.js'), { townOf } = await import('../walk-page/route.mjs');
+  const { facts } = await townOf(key), town = read(join(kept, `${key}.json`)), rows = [];
+  const shape = { rooms: facts.rooms.map(({ at, size, turn, doors }) => ({ at, size, turn, doors })), canopies: facts.canopies };
+  for (let i = 0; i < 60; i++) {
+    const room = shape.rooms[i], ear = i % 4 === 3 ? [room.at[0], room.at[1] + 1.6, room.at[2]] : [200 + 170 * unit(9, i, 0, 0), 4 + 16 * unit(9, i, 1, 0), 110 + 190 * unit(9, i, 2, 0)], now = { clock: 86000 * unit(9, i, 3, 0), hour: (i * 2.4) % 24, wet: i % 5 === 0 ? 1 : 0 };
+    rows.push({ ear, ...now, heard: heard(town, shape, ear, now).map((h) => [h.key, h.clip, h.loud, h.dull, h.wet, h.take ?? 0, h.pitch ?? 1, ...h.at]) });
+  }
+  writeFileSync(join(root, 'core/Tests.Sound/town-hearing.json'), `{"town":"${key}","shape":${JSON.stringify(shape)},\n"rows":[\n${rows.map((r) => JSON.stringify(r)).join(',\n')}\n]}\n`);
+  console.log(`${rows.length} rows`);
+} else if (asked) throw new Error('town.mjs lay | page | credits | twin');

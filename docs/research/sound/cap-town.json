@@ -969,23 +969,23 @@
     ],
     [
      7,
-     0.12
-    ],
-    [
-     11.5,
      0.16
     ],
     [
-     12.5,
+     11.8,
+     0.26
+    ],
+    [
+     12.6,
      0.1
     ],
     [
-     15,
-     0.14
+     14.8,
+     0.12
     ],
     [
      16.5,
-     0.32
+     0.36
     ],
     [
      18,
@@ -1025,23 +1025,23 @@
     ],
     [
      7,
-     0.12
-    ],
-    [
-     11.5,
      0.16
     ],
     [
-     12.5,
+     11.8,
+     0.26
+    ],
+    [
+     12.6,
      0.1
     ],
     [
-     15,
-     0.14
+     14.8,
+     0.12
     ],
     [
      16.5,
-     0.32
+     0.36
     ],
     [
      18,
@@ -1216,15 +1216,33 @@
   {
    "name": "the hollow of a great cap",
    "clip": "hollow",
-   "place": "cap",
-   "level": 0.13
+   "place": "canopy",
+   "level": 0.11
   },
   {
    "name": "wind in the gills",
    "clip": "gills",
-   "place": "cap",
+   "place": "canopy",
    "wind": true,
-   "level": 0.15
+   "level": 0.13,
+   "hours": [
+    [
+     5,
+     0.45
+    ],
+    [
+     8,
+     1
+    ],
+    [
+     19,
+     1
+    ],
+    [
+     22,
+     0.45
+    ]
+   ]
   },
   {
    "name": "drops off a rim",
@@ -1288,8 +1306,8 @@
    "line": "shore",
    "near": 6,
    "far": 130,
-   "steep": 0.9,
-   "level": 0.42
+   "steep": 1.0,
+   "level": 0.27
   },
   {
    "name": "the boatyard's adze",
@@ -1543,28 +1561,28 @@
    "at": [
     [
      196,
-     null,
+     3.0,
      204
     ],
     [
      188,
-     null,
+     2.9,
      186
     ],
     [
      214,
-     null,
+     3.5,
      240
     ],
     [
      246,
-     null,
+     10.8,
      292
     ],
     [
-     232,
-     null,
-     206
+     176,
+     2.8,
+     214
     ]
    ],
    "every": 0.95,
@@ -1575,7 +1593,7 @@
    ],
    "near": 4,
    "far": 95,
-   "level": 0.42,
+   "level": 0.85,
    "hours": [
     [
      19.5,
@@ -1606,7 +1624,7 @@
   {
    "name": "a moth cloud at the caps",
    "clip": "moths",
-   "place": "cap",
+   "place": "canopy",
    "level": 0.09,
    "hours": [
     [
@@ -1631,7 +1649,7 @@
    "name": "the town asleep",
    "clip": "night",
    "place": "round",
-   "level": 0.09,
+   "level": 0.05,
    "hours": [
     [
      19,
@@ -1663,25 +1681,25 @@
    "name": "feet on tuff",
    "clip": "tuff",
    "walks": "tuff",
-   "level": 0.3
+   "level": 0.13
   },
   {
    "name": "feet on boards",
    "clip": "boards",
    "walks": "boards",
-   "level": 0.36
+   "level": 0.16
   },
   {
    "name": "feet on moss",
    "clip": "moss",
    "walks": "moss",
-   "level": 0.26
+   "level": 0.11
   },
   {
    "name": "feet on sand",
    "clip": "sand",
    "walks": "sand",
-   "level": 0.27
+   "level": 0.12
   }
  ]
 }

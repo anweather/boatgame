@@ -134,8 +134,8 @@ export function heard(town, shape, ear, now) {
   const add = (s, i, spot, stroke, share) => {
     const at = s.place === 'round' ? ear : placeOf(s, spot, stroke, ear, over, shape, town.seed);
     if (!at) return;
-    const open = s.place === 'round' || s.place === 'cap', d = open ? 0 : far(at, ear);
-    let loud = s.level * share * (stroke?.loud ?? 1) * (open ? (s.place === 'cap' ? over.under : 1) : fall(s.near, s.far, d, s.steep)) * (s.wind ? windAt(now.clock) : 1);
+    const open = s.place === 'round' || s.place === 'canopy', d = open ? 0 : far(at, ear);
+    let loud = s.level * share * (stroke?.loud ?? 1) * (open ? (s.place === 'canopy' ? over.under : 1) : fall(s.near, s.far, d, s.steep)) * (s.wind ? windAt(now.clock) : 1);
     if (loud < Quietest) return;
     const dull = open ? (home < 0 ? 0 : 0.75) : dulled(shape.rooms, ear, at);
     const together = home < 0 && over.cap >= 0 && !open && Math.hypot(at[0] - shape.canopies[over.cap][0], at[2] - shape.canopies[over.cap][2]) < shape.canopies[over.cap][3];

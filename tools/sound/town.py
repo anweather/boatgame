@@ -173,7 +173,7 @@ def strokes(plan, raw, rng):
         if body:
             t = np.arange(len(y)) / RATE
             hz = plan['thud'] * (0.92 + 0.16 * rng.random())
-            y = y / np.max(np.abs(y)) + 0.8 * np.sin(2 * np.pi * hz * t) * np.exp(-t / 0.035) * np.minimum(1, t / 0.006)
+            y = y / np.max(np.abs(y)) + 0.4 * np.sin(2 * np.pi * hz * t) * np.exp(-t / 0.035) * np.minimum(1, t / 0.006)
         if 'dulled' in plan:
             y = between(y, None, plan['dulled'])
         out.append(ended(y, plan.get('rises', 0.004), plan.get('dies', 0.5)))

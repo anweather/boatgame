@@ -25,7 +25,7 @@ By night: the whole town glowing at dusk; two lanterns at each end of every rope
 2,001 m of bridges), glow posts along the ring road, and the field guide's own signs of the wood: spores glowing on the
 water at night, clouds of spore moths rising from the caps at dusk.
 
-What you hear (proposed): the bridges' boards knocking softly as people cross, the quern stones grinding spore flour,
+What you hear (proposed; the whole list, where and when: [sound.md](sound.md)): the bridges' boards knocking softly as people cross, the quern stones grinding spore flour,
 little hammering (there is no smithy, only the root slip by the water), and after dark the clicking of many legs in the litter: the giant
 centipede's tell. On the wind before you see it, a sweet rot (the biome's own sign).
 
@@ -56,6 +56,7 @@ on a stem of tuff, glow moss up its walls. Downwind, in the low roots, the dye h
 - [plan.md](plan.md): the ring, the caps, the bridges, the zoning, the picture from above.
 - [people.md](people.md): who lives here, what they care about and fear, their day.
 - [days.md](days.md): their people's day hour by hour, their customs and night watches, what the weather and their needs change, and the asks their needs make (K31, proposed).
+- [sound.md](sound.md): what it sounds like: fifteen sounds, where, when, how far, and what each tells.
 - [goods.md](goods.md): what it makes and needs, prices, the one good found only here.
 - [voice.md](voice.md) and [voice.json](voice.json): how they speak (the sideways).
 - [open-questions.md](open-questions.md): what is not decided.
