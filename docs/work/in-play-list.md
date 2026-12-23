@@ -97,14 +97,16 @@ The start is where it costs most. Worked out without Unity on a busy four-core c
 
 | What | Seconds, all new | Seconds, develop | Megabytes held, all new and develop |
 |---|---|---|---|
-| Home made | 34 (62 of one core) | 7 (11) | 266, 216 |
-| The jungle island made | 5.7 (10) | 0.9 (1) | 113, 69 |
+| Home made | 31 (56 of one core) | 7 (11) | 308, 216 |
+| The jungle island made | 4.8 (8) | 0.9 (1) | 113, 69 |
+| The island of dinosaurs made, when near, and every beast's shape once | 14.3 (26) | not there | 290 |
 | The Evening Door read, at the start | 0.3 | none | 33 |
 | The Evening Door made, when near | 0.8 | none | 60 |
 | The ship laid out and her sails painted | 1.3 | none | 26 |
 | The raft dressed | 0.7 | none | 1 |
 
-Home's 27 seconds more are the broken rock alone: 15 in working out the ground with its hole, 8 in the first chunks. The made village adds nothing. If the
+Home's 24 seconds more are the broken rock alone: some 15 in working out the ground with its hole, 8 in the first chunks. The made village, home's planted hill and the trodden ground add
+nothing to be seen beside it. The dinosaurs' island is the dearest to raise by far: sail in on it and say whether it stands before one is near. If the
 game waits for home at the start, that is the first number to bring down, or to keep in a file as the Door's rock is.
 
 The rock, the ship, her slip, the near isle's village, the islands' homes, the islands raised and the far islands share ONE budget of 2 ms a frame (`FrameShare`), and nobody waits more than a few
