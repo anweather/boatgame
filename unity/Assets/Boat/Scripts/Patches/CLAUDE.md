@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.Patches` (R17), below.
 - **Faces:** `PatchShare` (what the network sends of a thing's patches). **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none (`PatchCells.compute`, which draws them on the kit, is the land's). **Tests:** `core/Tests.Patches/` (1 file, `PatchesTests`, and `PatchCostTests`: the rules alone); the patches on the real boats, huts and weather in `core/Tests.Integration.Patches/` (T141: `PatchCutTests`, `PatchFireTests`, `PatchPackTests`, `PatchRulesTests`, `PatchWeatherTests`, `HutFireTests`, `VillageKeptTests`, and `PatchPackCostTests` from `Tests/`); its Unity tests in `Tests/`, its own test assembly `Boat.Patches.Tests` (R26): `PatchCostTests`, `PatchPackCostTests`. **Scene part:** none.
+- **Shaders:** none (`PatchCells.compute`, which draws them on the kit, is the land's). **Tests:** `core/Tests.Patches/` (`PatchesTests`, `PatchDeedsTests`, and `PatchCostTests`: the rules alone); the patches on the real boats, huts and weather in `core/Tests.Integration.Patches/` (T141: `PatchCutTests`, `PatchFireTests`, `PatchPackTests`, `PatchRulesTests`, `PatchWeatherTests`, `HutFireTests`, `VillageKeptTests`, and `PatchPackCostTests` from `Tests/`); its Unity tests in `Tests/`, its own test assembly `Boat.Patches.Tests` (R26): `PatchCostTests`, `PatchPackCostTests`. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`. The rest of this file is its detail and its gotchas.
 
 The patches' rules, plain C# built in the core (`core/World/World.csproj` takes every file here) and tested there
@@ -144,7 +144,7 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
   guests (`NetWorld.PatchesRpc`), a guest asks once for the whole set (`PatchesAskRpc`, answered with `ForJoiner()`) and
   a guest's deed (light, wet the deck, douse) goes to the host (`PatchDeedRpc`, `PatchesShown.Deed`); every machine gives
   the ship her patches when she is laid (`OwnRafts.Update`). Two players (Mac, `make/net.mjs <folder> 170 local fire`,
-  `Net/NetFireTest`): a fire the guest lit, the same hash at the same patch step on both 13 of 13 (again after the guest
+  `Net/Runs/NetFireTest`): a fire the guest lit, the same hash at the same patch step on both 13 of 13 (again after the guest
   dropped its patches and asked 90 s in); 9.3 kB a second sent while 300 to 800 burned, 38.7 kB a second over two
   minutes up to 5,538 burning; the whole set 18.5 kB before the fire and 45.6 kB with 3,959 burning. The save: `PatchThings` (X30, below).
 - **Unity's half (as planned):** one `HostPatchShare` a thing with patches; the host calls `PatchFire.Step` and sends `Due()` to

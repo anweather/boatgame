@@ -9,7 +9,7 @@
   which the network's sailor wears and keeps in `Crews.Shared`; the session is `Peers.Net` (`World/Peers.cs`: together,
   hosting, how many); the menu being open is `MenuRows.Open`. `PlanFacesFilled.cs` (R40, its own module `planfaces` in this
   assembly) hands the islands' plan to the far view's, the sky's and the sea's faces (`IslandsSeen`, `SkyFaces.Plan`). It names nothing of the game's assembly (0 upward
-  crossings). **May reference:** `Boat.World`, `Materials`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `Life`,
+  crossings). **May reference:** `Boat.World`, `Materials`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Ice`, `Look`, `Land`, `Life`,
   `Boats`, `Patches`, `Chart`, `BoatPlan`; the Input System, and the render pipelines' core (`DeviceIntent` turns its
   debug keys off).
 - **Shaders:** `Shaders/ChartSheet.shader` (the building kit carries it so a build has it). **Tests:** `core/Tests.Player/`;
@@ -23,7 +23,7 @@
 
 ## The player, the hands, the menu and the body
 
-Code in `Assets/Boat/Scripts/Play/` and `Scripts/Look/`. Two hands and few
+Code in `Assets/Boat/Scripts/Play/` and `Scripts/Menu/`. Two hands and few
 actions: D7, `docs/design/adr/0007-two-hands-few-actions.md`.
 
 ### The player (`Sailor`)
@@ -335,7 +335,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   sticks move the hands over it instead of the feet and the eyes, and the hands dig, carry, pour, push and pat it:
   `../Land/CLAUDE.md`, "Hands in the sand". A scripted run moves the right hand with `TestAim` (the look's degrees).
 
-### The body (`Look/`)
+### The body (`RobotBody`)
 
 - `RobotBody`: the players' body, the 5e game's robot (Unity's Starter Assets
   figure), copied into `Assets/Starter Assets` by hand and **not in git**.
@@ -353,7 +353,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   [--pictures <folder>]` checks it in play: standing, walking, running, wading, swimming, carrying a log, the mast,
   a torch and flax, aboard and steering, each looking straight down; `tools/measure/play/own-view.cs` casts rays over the view at
   one's own body and says the share that meets an inside face.
-- **Hands on what they hold (B208, `Boats/Grips`, plain C# built in the core):** each grip is a bar (the tiller,
+- **Hands on what they hold (B208, `BoatPlan/Grips`, plain C# built in the core):** each grip is a bar (the tiller,
   an oar's loom, a paddle's shaft), a line (the sheet, the halyard, the anchor's line) or a carried thing
   (`Grips.Of`; a new `Grip` with no place for the hand fails `GripsTests`). `BoatGear.GripLine` gives the bar or the
   line where it is now; `Handle.HandAt` puts the hand at its nearest point to the shoulder, and on a line slides
@@ -413,8 +413,8 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
 ### What the screen shows
 
 - The aim ring on what a hand can take, with its grab icon (`HelmHud.Dot`,
-  `Marks`, B08): the only thing the game draws, but for the small faint rings
-  on the raft frame's empty log places while a log or the mast is carried
+  `Marks`, B08): the only thing the game draws, but for the held mark low in the view
+  (`Marks.Keys`), a held charm's icon (X28) and the small faint rings on the raft frame's empty log places while a log or the mast is carried
   near it (`HelmHud.EmptyPlaces`, B75; `../Land/CLAUDE.md`).
 - The debug panel (F2) and frame times (F3, `FrameMeter`) are shut until
   asked for. No words on the screen outside the menu and the debug panel.
@@ -639,7 +639,7 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     shaped and made with its parts' seconds (`MadeIslands.TookSaid`), the island maker's worker's jobs meanwhile
     (`JobsSaid`, by world seed) and its ground's making (`RaisedIsland.makingFrom`).
   - 25: whether the home island was the grown one (C160, `homeGrown`, `IslandWorld.Current.Options.homeGrown` when it
-    was saved; every older save was made on today's). A save loaded on the other shape (`-home-grown` on or off) has
+    was saved; every older save was made on today's). A save loaded on the other shape (a run with `-home-today`, or a save from before C174) has
     each place it holds of a body in the world (the raft, the player, the crew ashore, the loose things not aboard, the
     raft's parts, the new mast, the own rafts, the ship, the canoe and their anchors and cone; `SaveGame.Lifted`) lifted
     by `HomeLift` (`../LandPlan/`) to `Clear` (0.5 m) above the ground it loads on, where that ground rose more than
@@ -653,6 +653,7 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
   - 27: the freak waves met (B292, `freakWaves`), so a reload brings no second one inside the hour; an older save
     loads with none.
   - 28: the ship's hatch battened (B417, `shipBattened`); an older save loads with it open (`../Save/CLAUDE.md`).
+  - 29, 30 and 33: the ship's reef hole, the village canoe kept whole, the freak wave seen coming (`../Save/CLAUDE.md`).
   - 31: the bites that came to nothing since the last that took (#1341, `chance.bitesHarmless`, the bite's bag,
     `-chance-bag`); an older save's is 0 (`../Save/CLAUDE.md`).
   - 32: each boat's chafed sheets (B512, `chafedLines`, `ChafeSaved`: her name, the mast, the wear, parted, the knots), loaded
