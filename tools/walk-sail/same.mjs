@@ -11,7 +11,7 @@ const Row = 16;
 export async function same(seconds, ashore, file = join(build, 'sails.js')) {
   if (!existsSync(told)) net();
   if (!existsSync(file)) rules(file);
-  const { Trial$ } = await import(pathToFileURL(file)), start = JSON.parse(readFileSync(join(here, 'told/crossing.json'), 'utf8')).told, folder = mkdtempSync(join(tmpdir(), 'same-')), bin = join(folder, 'net.bin');
+  const { Trial$ } = await import(pathToFileURL(file)), start = JSON.parse(readFileSync(join(here, 'kept/crossing.json'), 'utf8')).told, folder = mkdtempSync(join(tmpdir(), 'same-')), bin = join(folder, 'net.bin');
   execFileSync('dotnet', [told, 'trial', start.join(','), String(seconds), bin, ...(ashore ? ['ashore'] : [])]);
   const a = new Float32Array(new Uint8Array(readFileSync(bin)).buffer), began = performance.now(), b = Float32Array.from(Trial$[ashore ? 'Ashore' : 'All_Singles_Single'](start.map(Math.fround), seconds)), ms = (performance.now() - began) / (seconds * 80), last = a.length - Row;
   rmSync(folder, { recursive: true });

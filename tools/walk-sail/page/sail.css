@@ -12,3 +12,5 @@
 #hands i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px; border-radius: 50%; background: #fff4; transform: translate(var(--x, 0), var(--y, 0)); }
 #hands i.on { opacity: 1; }
 @media (max-height: 520px) { #begin p { font-size: 16px; margin: 4px 0 10px; } }
+#back { position: fixed; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); min-height: 44px; padding: 8px 14px; border-radius: 4px; background: #1c1a2680; font-size: 15px; display: none; }
+#back.on { display: block; }

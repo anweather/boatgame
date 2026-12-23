@@ -69,5 +69,9 @@ for (let i = 0; i < 9 && (await now()).on === 'raft'; i++) {
 await page.waitForTimeout(1200);
 await tell('ashore');
 await shot('5-ashore');
+await page.tap('#back');
+await page.waitForTimeout(1500);
+await tell('back to the beach');
+await shot('6-the-beach-again');
 if (said.length) console.log(said.join('\n').slice(0, 1500));
 await close();

@@ -61,6 +61,11 @@ Missing: one page that sails her for both and sends her place, turn, sheet and o
 - **What is left is the work itself:** 249 corners of the hull, 63 waves, five times each, eighty times a second. To come under 4 ms the game would have to ask less: a coarser hull
   for the raft, or the sea asked every second step. That changes how she sails, so it is a decision, not a tidy-up.
 
+## To put it online for a phone
+
+It asks for WebGL2, a web worker from the page's own files, and WebAssembly (with SIMD: iOS 16.4, Chrome 91 or later); an artifact page allows the worker, and WebAssembly there is
+to be tried first, since without it the raft is too slow on a phone. It is 52 files and 6.9 MB, 4.5 MB as sent. No server is needed. A button leads back to the beach.
+
 ## To put it between two places of the voyage
 
 The worker, the sea, the raft and the hands take any two places: a `Frame` each says where they lie in the world. For one more crossing: its line in `Told/Crossing.cs` (where from,

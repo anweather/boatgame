@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { root, turner } from '../walk-code/make.mjs';
 
 export const here = dirname(fileURLToPath(import.meta.url)), out = join(here, 'out'), build = join(here, 'build'), told = join(build, 'told/told.dll');
-const walk = join(root, 'tools/walk-page/page'), kept = join(here, 'told'), Places = ['the-cay', 'home-village'];
+const walk = join(root, 'tools/walk-page/page'), kept = join(here, 'kept'), Places = ['the-cay', 'home-village'];
 
 export function net() {
   execFileSync('dotnet', ['build', join(here, 'Told'), '-c', 'Release', '-o', dirname(told), '-v', 'q', '--nologo'], { stdio: ['ignore', 'ignore', 2] });
@@ -29,8 +29,8 @@ function files() {
 function places() {
   const at = spawnSync('git', ['rev-parse', 'origin/pages/walk'], { cwd: root, encoding: 'utf8' });
   if (at.status) throw new Error('the places come from pages/walk: git fetch origin pages/walk:refs/remotes/origin/pages/walk');
-  const tar = execFileSync('git', ['archive', 'origin/pages/walk', ...Places, 'places.json', 'people'], { cwd: root, maxBuffer: 1e9 });
-  execFileSync('tar', ['x', '-C', out], { input: tar });
+  const tar = execFileSync('git', ['archive', 'origin/pages/walk', ...Places, 'places.json', 'people/home', 'people/0.json', 'people/1.json'], { cwd: root, maxBuffer: 1e9 });
+  execFileSync('tar', ['x'], { input: tar, cwd: out });
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

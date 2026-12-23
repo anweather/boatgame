@@ -9,7 +9,7 @@ import { Frame, Pose, turned } from './page/frames.js';
 import { boards, Half, stepped, Thumbs } from './page/hands.js';
 import { same } from './same.mjs';
 
-const skip = hasNet() ? false : 'no .NET 8 on this machine: the page\'s raft is not held against the core\'s', crossing = JSON.parse(readFileSync(join(here, 'told/crossing.json'), 'utf8')), close = (a, b, by, what) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < by, `${what}: ${a} is not ${b}`));
+const skip = hasNet() ? false : 'no .NET 8 on this machine: the page\'s raft is not held against the core\'s', crossing = JSON.parse(readFileSync(join(here, 'kept/crossing.json'), 'utf8')), close = (a, b, by, what) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < by, `${what}: ${a} is not ${b}`));
 
 test('the page\'s raft sails as the core\'s does, to the bit', { skip }, async () => {
   const file = join(build, 'tested.js');

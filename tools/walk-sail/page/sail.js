@@ -12,7 +12,7 @@ import { Heard } from './heard.js';
 import { boards, near, Seat, SeatHigh, StandHigh, stepped, Thumbs } from './hands.js';
 
 const $ = (id) => document.getElementById(id), touch = matchMedia('(pointer: coarse)').matches, small = touch || Math.min(screen.width, screen.height) < 600, debug = location.hash.includes('debug');
-const canvas = $('view'), keys = new Set(), thumbs = new Thumbs(), heard = new Heard(), Told = 32, Between = 330, Deck = 0.02, Leans = 0.38;
+const canvas = $('view'), keys = new Set(), thumbs = new Thumbs(), heard = new Heard(), Told = 32, Beach = [161.2, 183.4], Between = 330, Deck = 0.02, Leans = 0.38;
 const me = { on: 'cay', local: [0, 0, 0], yaw: 0, pitch: 0, high: 0, low: StandHigh, holds: false, sits: 0, climb: null, stick: null, look: null, jumped: false };
 const state = { begun: false, share: 1, rate: 0, ms: 0, frames: [], said: null, pose: null, spare: null, waits: true, arrived: false, held: null, gone: 0, clock: 0, taught: new Set() };
 let cay, home, raft, water, worker, crossing, waves, last = 0;
@@ -99,20 +99,42 @@ async function begins() {
   raft = new Raft(gl, raftTold);
   water = new Water(gl, small);
   share(0.92);
-  const [x, z] = [161.2, 183.4];
+  const [x, z] = Beach;
   for (const c of cay.solid.near(x, z, 6)) cay.drawn.near(c, cay.solid);
-  cay.body.set(x, undefined, z);
-  Object.assign(me, { high: cay.body.at[1], yaw: Math.atan2(160.4 - x, 194 - z), pitch: -0.04 });
+  onTheBeach();
   for (let left = 1, from = performance.now(); left && performance.now() - from < 15000; await wait()) left = cay.drawn.fill([x, 3, z], 60, cay.solid);
   while (!waves) await new Promise((r) => setTimeout(r, 30));
   water.bank(waves);
   water.fold = state.fold;
-  const [wx, wz] = cayFrame.world(160, 191.2);
-  worker.postMessage({ ties: [wx, wz, 1.6, true] });
+  tiedToTheBeach();
   share(1);
   Object.assign($('go'), { disabled: false, textContent: 'Wade out to her' });
   requestAnimationFrame(frame);
   folk().catch((e) => console.error(e));
+}
+
+function onTheBeach() {
+  const [x, z] = Beach;
+  cay.body.set(x, undefined, z);
+  Object.assign(me, { on: 'cay', holds: false, sheeted: false, sits: 0, climb: null, stick: null, look: null, high: cay.body.at[1], yaw: Math.atan2(160.4 - x, 194 - z), pitch: -0.04, raftYaw: null });
+}
+
+function tiedToTheBeach() {
+  const [x, z] = cay.frame.world(160, 191.2);
+  worker.postMessage({ ties: [x, z, 1.6, true] });
+}
+
+function backs() {
+  if (document.pointerLockElement) document.exitPointerLock();
+  worker.postMessage({ puts: crossing.told.slice(10, 13) });
+  tiedToTheBeach();
+  thumbs.oar = thumbs.sheet = null;
+  state.place = cay;
+  cay.drawn.sunWas = cay.drawn.nearWas = null;
+  water.crossed();
+  onTheBeach();
+  Object.assign(state, { arrived: false, sailed: false, taught: new Set() });
+  says('The beach again. She is tied where she was.', 5);
 }
 
 async function folk() {
@@ -414,8 +436,14 @@ canvas.addEventListener('webglcontextlost', () => location.reload());
 $('go').addEventListener('click', () => {
   state.begun = true;
   $('begin').classList.add('gone');
+  shown('back', true);
   heard.begins();
   says(touch ? '<b>Left thumb</b> walks, <b>right thumb</b> looks. Walk to the raft and on to her.' : '<b>W A S D</b> walks, the mouse looks. Walk to the raft and on to her.', 9);
+});
+
+$('back').addEventListener('click', (e) => {
+  e.target.blur();
+  backs();
 });
 
 function trouble(what) {

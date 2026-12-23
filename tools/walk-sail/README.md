@@ -17,7 +17,7 @@ node --test tools/walk-sail/sail.test.mjs        # to the bit, the places, the h
 | | |
 |---|---|
 | `Rules/` | C# run by .NET and the page alike: `Afloat` (the core's boat, wind, ground, posts, painter), `SailSeen` (her cloth), `Aboard` (what the worker asks), `Trial` |
-| `Told/`, `told/` | .NET tells the crossing and the raft's faces; what it told, kept |
+| `Told/`, `kept/` | .NET tells the crossing and the raft's faces; what it told, kept |
 | `page/` | `worker.js` sails her; `sail.js` the page; `water.js`, `raft.js`, `farisle.js` draw; `hands.js`, `frames.js` sums; `heard.js` sounds |
 
 Keys: W A S D, the mouse looks, click (or E) takes hold and lets go; then A D the oar, W S the sheet.
