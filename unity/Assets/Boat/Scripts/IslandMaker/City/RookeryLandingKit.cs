@@ -83,7 +83,7 @@ public static class RookeryLandingKit
         var up = new RoomForm { x0 = x0, x1 = x1, z0 = z0 + 0.12f, z1 = back, y = Storey, high = f.high - Storey - 0.05f };
         RookeryRooms.Cut(r, g, up, h.seed + 5);
         float a = low.stairLeft ? x0 - 0.2f : x1 - RookeryRooms.StairWide - 0.02f, b = low.stairLeft ? x0 + RookeryRooms.StairWide + 0.02f : x1 + 0.2f;
-        RookeryRooms.Floored(r, up, CityLooks.WornPlank, 0.13f, a, b, back - RookeryRooms.StairRun, back);
+        RookeryRooms.Floored(r, up, CityLooks.WornPlank, 0.13f, a, b, RookeryRooms.StairFoot(low) + RookeryRooms.OverFoot, RookeryRooms.StairHead(low));
         RookeryRooms.Stair(r, g, low, Storey, h.seed);
         RookeryRooms.Joists(g, low, Storey - 0.13f, h.seed);
         up.stair = true;
@@ -110,6 +110,7 @@ public static class RookeryLandingKit
         int n = Mathf.Clamp(Mathf.CeilToInt((-low - 0.05f) / 0.19f), 0, 9);
         r.Begin(KitPart.Stair, Black);
         for (int k = 0; k < n; k++) r.Box(k % 2 == 0 ? Black : RookeryParts.Deep, new Vector3(door.at - door.wide * 0.5f - 0.2f - 0.05f * k, low - 0.3f, face - 0.32f * (k + 1)), new Vector3(door.at + door.wide * 0.5f + 0.2f + 0.05f * k, -0.17f * (k + 1), face - 0.32f * k + 0.05f));
+        r.Begin(KitPart.Footing, Black);
     }
 
     static void NestPanel(KitRecipe r, Grown g, FrontForm f, float at, float low, float wide, int rows, int seed)
@@ -422,7 +423,6 @@ public static class RookeryLandingKit
         Thatch(g, x0 - 0.1f, x1 + 0.1f, z - 0.4f, f.Z(middle, 3f) + 0.35f, 2.52f, 3.12f, h.seed);
         Sign(r, g, new Vector3(x0 + 0.95f, 2.42f, z - 0.12f), trade, h.seed);
         RookeryParts.OilBowl(r, g, f.At(middle - 1.15f, 1.7f, 0.2f), 0.12f, 0.9f);
-        DoorSteps(r, f, door, ground);
         float back = h.deep - 0.25f;
         Rooms(r, g, h, f, 0.6f, h.wide - 0.6f, back, false, 2.85f);
         Entered(r, f, door, 1.9f, h.wide - 1.9f, back - 1.35f, LeafOf(h), true);

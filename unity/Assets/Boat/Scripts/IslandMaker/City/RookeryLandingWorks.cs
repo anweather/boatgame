@@ -374,7 +374,8 @@ public static class RookeryLandingWorks
             r.Begin(KitPart.Wall, White);
             n = 0;
             const float each = 0.86f;
-            for (float s = s0 + (count ? 0f : 0.1f); s < s1 - each * 0.4f; s += each, n++)
+            float walled = count ? RookeryCliff.AlongAt(RookeryCliff.CountFoot) : s1;
+            for (float s = s0 + (count ? 0f : 0.1f); s < walled - each * 0.4f; s += each, n++)
             {
                 float mid = s + each * 0.5f, y = RookeryCliff.Level(k, mid);
                 Vector3 a = RookeryCliff.On(k, s, wide + 0.16f), b = RookeryCliff.On(k, s + each, wide + 0.16f);

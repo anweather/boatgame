@@ -105,7 +105,15 @@ public static class RookeryFace
     {
         int cell = Mathf.FloorToInt(s / 4.6f + 2f * U(bed, 3, 8761));
         float has = U(cell, bed, 8762) < 0.2f + 0.72f * Birds(s, y) ? 1f - 0.85f * Bluff(s, y) : 0.08f;
-        return has * (0.35f + 0.5f * U(cell, bed, 8763)) * (1f - Lived(s, y));
+        return has * (0.35f + 0.5f * U(cell, bed, 8763)) * (1f - Lived(s, y)) * (1f - ByTheStair(s, y));
+    }
+
+    const float OverHead = 2.3f;
+
+    static float ByTheStair(float s, float y)
+    {
+        float up = y - RookeryCliff.Level(CliffLedge.CountStair, s);
+        return Smooth(RookeryCliff.Wide(CliffLedge.CountStair, s) / 0.6f) * Smooth(up / 0.05f) * Smooth((OverHead + 0.4f - up) / 0.4f);
     }
 
     static float Kept(float s, float y, List<Room> rooms)
@@ -120,7 +128,8 @@ public static class RookeryFace
         float x = RookeryCliff.Foot(s).x, stair = Mathf.Max(RookeryCliff.FlightFrom - 0.5f - s, s - RookeryCliff.FlightTo - 0.5f);
         float calm = Kept(s, y, rooms) * Mathf.Lerp(0.25f, 1f, Smooth(stair / 2f)) * Smooth(edge / 0.7f);
         float columns = Smooth((6f - y) / 2.5f) * Columns(s, y, 5.4f + 2f * N(s / 6f, 9f, 8758)) * (x > 197f && x < 292f ? 0.45f : 1f);
-        return calm * (Blocky(s, y, bed) * Mathf.Clamp01((y - 2f) / 4f) + columns - 2.6f * Gully(s, y));
+        float proud = calm * (Blocky(s, y, bed) * Mathf.Clamp01((y - 2f) / 4f) + columns - 2.6f * Gully(s, y));
+        return proud > 0f ? proud * (1f - ByTheStair(s, y)) : proud;
     }
 
     readonly struct Row

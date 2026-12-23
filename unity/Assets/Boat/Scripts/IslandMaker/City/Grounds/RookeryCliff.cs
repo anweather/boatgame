@@ -8,7 +8,7 @@ public enum CliffLedge { FirstFlight, LowGallery, SecondFlight, HighGallery, Thi
 public static class RookeryCliff
 {
     public const int Ledges = 9;
-    public const float Deepest = -7f, FlightWide = 2.7f, HallHigh = 46f, RibOut = 13f, Cell = 0.5f;
+    public const float Deepest = -7f, FlightWide = 2.7f, HallHigh = 46f, RibOut = 13f, Cell = 0.5f, CountFoot = 375.5f;
 
     static readonly Vector2[] FootPoints =
     {
