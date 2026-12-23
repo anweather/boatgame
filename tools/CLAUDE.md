@@ -625,7 +625,8 @@ the others and exits 1.
   list of `key=value`: the sky's fields (`humidity`, `overcast`, `mid`, ...: `WeatherCells.Local`'s), `storm=<km>@<bearing>:<size>`,
   `line=<km>@<bearing>[:<strength>]` (a cold front's line of storm discs held that far off, coming from that bearing,
   experiment #1293; `linegap=1` slides it so the eye faces the middle of its nearest gap, `linebare=1` the front's band alone, as today),
-  `flash=` or `bolt=<km>@<bearing>|off`, `fog=`, `wind=` (the sea's waves), `world=<km>|flat` (the world's radius in the
+  `calm=<km>@<bearing>[:<km across>]` (a calm disc held with its near edge that far off, 5 km across unless said; only with
+  `--game -calm-discs`, experiment #1295), `flash=` or `bolt=<km>@<bearing>|off`, `fog=`, `wind=` (the sea's waves), `world=<km>|flat` (the world's radius in the
   drawing; a new game's when not given), `detail=0|1|2` (the menu's detail), `as=swimmer` (the player swimming at the place, held that far under the surface over it, so the underwater look comes on as in play: T60), `as=flown` (the player flown there, the
   view its own eyes, so all that follows the player follows; else the camera is set there with the player left
   aboard), `rock=<m>` (the camera rocks as on a raft in a swell that high: three pictures `<view>-1` to `-3`, 2 s of the

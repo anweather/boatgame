@@ -120,6 +120,7 @@ public class ViewTaker : MonoBehaviour
         GameClock.GiveUpSource(TheViews);
         if (sky != null) { sky.force = null; sky.held = null; sky.heldFog = null; sky.driveSea = true; }
         Lightning.Held = null;
+        CalmDiscs.Held = null;
         var body = GameObject.Find("View figure");
         if (body != null) Destroy(body);
         Finished = true;
@@ -1021,6 +1022,7 @@ public class ViewTaker : MonoBehaviour
             Lightning.Held = (new Vector3(eye.x + Mathf.Sin(b) * d, sky.cloudBase + 600f, eye.z + Mathf.Cos(b) * d), v.bolt, 1f);
         }
         sky.heldFog = v.fog is { } f ? new Fog.Amounts { fog = f } : null;
+        CalmDiscs.Held = v.calm ? CalmDiscs.HeldOff(World.Of(e2), v.calmKm, v.calmBearing, v.calmAcross) : null;
         if (v.wind is { } wind)
         {
             sky.driveSea = false;

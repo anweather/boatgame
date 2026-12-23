@@ -5,7 +5,9 @@ or great storm's track, its water glassy with the ripples stopping at a sharp ed
 skirt it? Today a calm (`Calm`, B59) settles over a fixed site for 4 to 8 minutes. Its still water fades in over about
 4 km, so there is no edge to steer by, and the crew feels it coming only as the wind easing.
 
-**Verdict: needs Unity to tell.** Outside Unity the idea works, but only at close range.
+**Verdict: only the pictures can tell, and they are ready to take.** Since 2026-12-22 the discs are in the game behind
+`-calm-discs` with their glassy water drawn (below, "The discs in the game"). Nobody has seen them drawn yet. Outside
+Unity the idea works, but only at close range.
 
 - **From the raft's deck the glassy disc shows only about 0.7 km off.** The world's drawn radius is 2000 km, so from
   an eye 1.8 m up the horizon is 2.7 km away. Seen from there the disc is a bright band 1 pixel tall (at 1280x720,
@@ -158,14 +160,39 @@ happens only within about 0.7 km. Two things outside the core decide whether it 
 If it does not read, the calm needs another sign that shows from farther away, such as clouds standing still over
 it (the sign B438 took out). Then it is worth having for the crew that waits, and costs little for the crew that rows.
 
-## What a Unity builder must do
+## The discs in the game (2026-12-22)
 
-1. **The disc behind a switch** (`-calm-discs`), with the default unchanged: `CalmDiscTrial` brought into the game as
-   a calm source. The weather's wind (`WeatherCells.Wind`) and the sea's memory of the wind would read its level, with
-   the ripples' share in the sea shader set to none inside its glass edge.
-2. **Views** from the raft's deck at 5, 2, 1, 0.5 and 0.05 km, and from the ship's wheel and crow's nest at 5 and 2
-   km, each in a clear sky and under an overcast, set beside the same views with no calm. Check whether the bright
-   line under the horizon reads at 0.5 to 1 km from the raft, and how many pixels it is.
+`-calm-discs` is off by default, and unchanged when off. It puts two things in the game:
+
+- **The rule** (`Sky/CalmDiscs.cs`), built earlier with its own numbers: [first-write-up.md](first-write-up.md). It is
+  not the trial above but close to it: discs 2 to 8 km across, still for 30 to 90 minutes, some left by dying storms.
+  Their edge is sharper: the wind goes from whole to none over 300 m, where the trial took 400.
+- **The water** (`Sea/PlaceWind.cs`, `Sea/Shaders/PlaceWind.hlsl`). The sea's shader drew a calm only as a moment that
+  passes over the eye, so a disc ahead never showed. Now each disc near the view is a place on the water. Inside its
+  edge the small waves all but go, with the gust patches and the whitecaps, and the sky stands in the water. The edge
+  comes on in oily patches, as today's calm does. #1183's lee uses the same code, and the checks are in
+  [its write-up](../1183-wind-shadow/README.md).
+
+The sails feel the wind the water shows. From inside a disc the water past the edge is drawn ruffled by the wind that
+blows there. With the switch on, looking for the discs takes 0.03 ms each half second and took 1.1 ms at worst in
+2,400 looks near a disc, on a busy Mac.
+
+## What waits for Unity and for players
+
+1. ~~The disc behind a switch, its water drawn.~~ Done, above.
+2. **The pictures.** Take the eight views twice and set the two takes side by side:
+
+   ```
+   node tools/views/views.mjs tools/views/sea/e1295-calm-disc-views.txt <folder>/off
+   node tools/views/views.mjs tools/views/sea/e1295-calm-disc-views.txt <folder>/on --game -calm-discs
+   node tools/views/views.mjs compare <folder>/off <folder>/on
+   ```
+
+   They hold a disc 5 km across with its near edge 0.5, 1 and 2 km off, from the raft's deck and from the ship's wheel,
+   once under a grey sky and once from 480 m up. A views file can hold a disc anywhere, with
+   `calm=<km>@<bearing>:<km across>`. A player at 1440p sees twice the pixels in the table above, so take them once
+   with `--game -views-saved --game 2560x1440` too. Does the bright line under the horizon read at 0.5 to 1 km from
+   the raft?
 3. **A play:** a crew in the raft, nobody rowing, sails toward a disc. Do they see it in time to turn?
 4. If the line does not read: try a sign seen from farther (still clouds over the disc, or a pale sheen on the
    horizon), and run these views again.

@@ -1,4 +1,4 @@
-// The views the game takes pictures of (T52, ViewList): every views file in tools/ reads, each view's weather goes where it should, the pictures a rocking view and a view taken apart make, what a valley view does to the isle's cells, the lee's views as far from its edge as their names say, and a mistake in a line is said rather than passed over.
+// The views the game takes pictures of (T52, ViewList): every views file in tools/ reads, each view's weather goes where it should, the pictures a rocking view and a view taken apart make, what a valley view does to the isle's cells, a calm disc held ahead, the lee's and the calm disc's views as far from their edges as their names say, and a mistake in a line is said rather than passed over.
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
@@ -16,7 +16,7 @@ public class ViewListTests
     [Test]
     public void EveryViewsFileReads()
     {
-        foreach (var name in new[] { "check/golden-views.txt", "views/far/horizon-views.txt", "views/near/near-views.txt", "views/far/f32-film-views.txt", "views/far/f33-height-views.txt", "views/near/l13-views.txt", "views/near/valley-fire-views.txt", "views/sky/f37-flying-views.txt", "views/far/f36-fog-bank-views.txt", "measure/land/survey-views.txt", "views/far/f23-crest-views.txt", "views/far/f23-film-views.txt", "views/sea/e1183-wind-shadow-views.txt" })
+        foreach (var name in new[] { "check/golden-views.txt", "views/far/horizon-views.txt", "views/near/near-views.txt", "views/far/f32-film-views.txt", "views/far/f33-height-views.txt", "views/near/l13-views.txt", "views/near/valley-fire-views.txt", "views/sky/f37-flying-views.txt", "views/far/f36-fog-bank-views.txt", "measure/land/survey-views.txt", "views/far/f23-crest-views.txt", "views/far/f23-film-views.txt", "views/sea/e1183-wind-shadow-views.txt", "views/sea/e1295-calm-disc-views.txt" })
         {
             var file = Path.Combine(Repo(), "tools", name);
             if (!File.Exists(file)) continue;
@@ -126,6 +126,18 @@ public class ViewListTests
         Assert.That(ViewList.Parse("a 12 survey:5 survey -45 60 film=20,drift=1 - -").Single().ArriveFrames, Is.EqualTo(0));
     }
 
+    [Test]
+    public void ACalmDiscIsHeldAhead()
+    {
+        var v = ViewList.Parse("disc 12 sea:300,2 out 0 60 wind=2,calm=0.5@90:3 - -").Single();
+        Assert.That(v.calm, Is.True);
+        Assert.That((v.calmKm, v.calmBearing, v.calmAcross), Is.EqualTo((0.5f, 90f, 3f)));
+        Assert.That(ViewList.Parse("disc 12 sea:300,2 out 0 60 calm=2@0 - -").Single().calmAcross, Is.EqualTo(5f));
+        Assert.That(ViewList.Parse("a 12 sea:300,2 out 0 60 - - -").Single().calm, Is.False);
+        Assert.Throws<System.FormatException>(() => ViewList.Parse("a 12 sea:300,2 out 0 60 calm=2 - -"));
+        Assert.Throws<System.FormatException>(() => ViewList.Parse("a 12 sea:300,2 out 0 60 calm=2:5@0 - -"));
+    }
+
     static UnityEngine.Vector2 EyeOf(ViewSpec v)
     {
         var at = v.place.Substring("xyz:".Length).Split(',').Select(n => float.Parse(n, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
@@ -151,6 +163,24 @@ public class ViewListTests
             Assert.That(WindShadow.At(home, north, eye).share, Is.EqualTo(1f), v.name + ": the eye in the open wind");
             Assert.That(WindShadow.At(home, north, eye + west * off).share, Is.EqualTo(1f - 0.5f * (1f - WindShadow.Lowest)).Within(0.01f), v.name + ": the middle of the soft edge");
             Assert.That(WindShadow.At(home, north, eye + west * (off + 500f)).share, Is.EqualTo(WindShadow.Lowest).Within(1e-3f), v.name + ": the lee past it");
+            judged++;
+        }
+        Assert.That(judged, Is.EqualTo(6));
+    }
+
+    [Test]
+    public void TheCalmDiscsViewsStandAsFarFromItsEdgeAsTheySay()
+    {
+        int judged = 0;
+        foreach (var v in ViewList.Parse(File.ReadAllText(Path.Combine(Repo(), "tools", "views/sea/e1295-calm-disc-views.txt"))))
+        {
+            Assert.That(v.calm, Is.True, v.name);
+            float off = MetresInTheName(v);
+            if (float.IsNaN(off)) continue;
+            var eye = EyeOf(v);
+            var disc = CalmDiscs.HeldOff(eye, v.calmKm, v.calmBearing, v.calmAcross);
+            Assert.That((disc.born - eye).magnitude - disc.radius, Is.EqualTo(off).Within(0.1f), v.name);
+            Assert.That(disc.born.y - eye.y, Is.EqualTo(off + 2500f).Within(0.1f), v.name + ": straight ahead, to the north");
             judged++;
         }
         Assert.That(judged, Is.EqualTo(6));

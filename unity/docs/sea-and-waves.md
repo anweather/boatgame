@@ -667,7 +667,8 @@ same sums on the same packed numbers, so change both:
 - With `-calm-discs` on `CalmWater` works nothing out: a calm is then drawn as places, not as time along the wind. The
   bench's held glass (`CalmWater.held`) still works.
 - With neither switch on nothing is handed over, and the shader skips it by one test a pixel. The waves never change (D3).
-- Views: `tools/views/sea/e1183-wind-shadow-views.txt`.
+- Views: `tools/views/sea/e1183-wind-shadow-views.txt` and `tools/views/sea/e1295-calm-disc-views.txt`. A view holds a
+  disc with `calm=<km>@<bearing>:<km across>` (`CalmDiscs.Held`).
 
 ## The glass sea's reflection (B74)
 

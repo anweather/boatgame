@@ -1,0 +1,13 @@
+# #1295: a calm disc's glassy water ending at its edge (-calm-discs). A disc 5 km across held to the north on open sea in a fresh wind (calm=<km>@<bearing>:<km across>, its near edge, where the wind is at half, that far from the eye), 0.5, 1 and 2 km off, from the raft's deck (1.8 m over the water there) and the ship's wheel (6.7 m), once under a grey sky, and from 480 m up with the whole disc in sight. Seed 1. Without -calm-discs the key does nothing, so the first take is the same sea with no calm.
+# node tools/views/views.mjs tools/views/sea/e1295-calm-disc-views.txt <folder>/off
+# node tools/views/views.mjs tools/views/sea/e1295-calm-disc-views.txt <folder>/on --game -calm-discs; node tools/views/views.mjs compare <folder>/off <folder>/on
+# What to look for: a bright line of glass right under the horizon, in oily patches first over the 300 m of its edge, with no whitecaps in it. By geometry alone it stands 1.6, 0.5 and 0 pixels tall from the raft and 7.5, 3 and 0.9 from the wheel at 1280x720; a player at 1440p sees twice that (--game -views-saved --game 2560x1440).
+# name  hour  place  yaw  pitch  fov  weather  with  near
+disc-raft-500m    12  xyz:-1995,1.6,6000  0  0    60  humidity=0.3,wind=2,windto=60,calm=0.5@0:5                  -  -
+disc-raft-1km     12  xyz:-1995,1.6,6000  0  0    60  humidity=0.3,wind=2,windto=60,calm=1@0:5                    -  -
+disc-raft-2km     12  xyz:-1995,1.6,6000  0  0    60  humidity=0.3,wind=2,windto=60,calm=2@0:5                    -  -
+disc-wheel-500m   12  xyz:-1995,6.5,6000  0  0    60  humidity=0.3,wind=2,windto=60,calm=0.5@0:5                  -  -
+disc-wheel-1km    12  xyz:-1995,6.5,6000  0  0    60  humidity=0.3,wind=2,windto=60,calm=1@0:5                    -  -
+disc-wheel-2km    12  xyz:-1995,6.5,6000  0  0    60  humidity=0.3,wind=2,windto=60,calm=2@0:5                    -  -
+disc-wheel-grey   12  xyz:-1995,6.5,6000  0  0    60  humidity=0.8,overcast=1,mid=0.8,wind=2,windto=60,calm=1@0:5  -  -
+disc-above        12  xyz:-1995,480,6000  0  -10  60  humidity=0.3,wind=2,windto=60,calm=2@0:5                    -  -

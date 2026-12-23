@@ -83,7 +83,8 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   fixed sites (`Calm.Regional`): discs 2 to 8 km across with a sharp edge, drifting under 1 m/s. Some stand on a lattice of
   their own, and half the middling and great storms leave one where they die (`Storms.Ends`). Each disc's air is dead for
   30 to 90 minutes, and with the discs a calm gives way only to a storm's rain. Tests `core/Tests.Sky/CalmDiscTests.cs`.
-  The numbers: `docs/research/experiments/1295-calm-discs/README.md`.
+  The sea draws their glassy water (`Sea/PlaceWind.cs`); a view holds one with `calm=<km>@<bearing>:<km across>`
+  (`CalmDiscs.Held`). The numbers: `docs/research/experiments/1295-calm-discs/README.md`.
 - **Kept off a reload:** `Sky`'s byte and pixel arrays are `NonSerialized`, since a reload of the scripts would bring
   them back empty; they are made again.
 - **Doc:** `../../../../docs/weather-and-storms.md`, `../../../../docs/sky-and-light.md`.

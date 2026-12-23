@@ -1,6 +1,6 @@
 # #1295: a calm as a drifting disc of still air
 
-_The first write-up (2026-12-17): the rule as it is built in the game, behind `-calm-discs`, and its numbers. The later one, how far off a disc shows and whether skirting it pays, is [README.md](README.md). The text is as it was but for its files' new names._
+_The first write-up (2026-12-17): the rule as it is built in the game, behind `-calm-discs`, and its numbers. The later one, how far off a disc shows and whether skirting it pays, is [README.md](README.md). The text is as it was but for its files' new names. The disc's water and its view key, which it lists as left for Unity, were built on 2026-12-22 (README.md, "The discs in the game"); the pictures were not taken._
 
 **The question:** would a calm as a disc of still air 2 to 8 km across, drifting slowly (under 1 m/s), its glassy
 water ending at a sharp edge, often left behind by a storm, be seen from a distance in time for a crew to skirt it?
