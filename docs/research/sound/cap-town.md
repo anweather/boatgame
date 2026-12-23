@@ -63,7 +63,7 @@ Sixty seconds from the quay's end by the market into the flour seller's house an
 
 1. **The late-morning market** is one murmur and a few voices: nobody stands at the stalls by day in the plan, so there is little to hear.
 2. **The voices** are few: 12 phrases for 23 places. By the numbers they are voices; whether shuffled syllables sound like people or like a fault only an ear can say.
-3. **The quern** is a windmill's stone, slowed and given a hand's swing; the lantern works is an accordion mender's bench.
+3. **The quern** is a windmill's stone, given only the swell of a hand's turn; the lantern works is an accordion mender's bench.
 4. **Hills and stems** do not stop sound, only rooms do.
 5. **The clicking in the litter** stands at five fixed places. The game has no centipede there yet: tie the two together before it is believed.
 6. The levels against the game's own sea, wind and steps are not tried: that needs Unity.
