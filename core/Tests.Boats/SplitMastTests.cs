@@ -32,5 +32,24 @@ public class SplitMastTests
         foreach (var s in sails) Assert.IsFalse(s.Split);
         Assert.IsFalse(ship.step.NeedsAMast);
         Assert.AreEqual(BoatDesign.Ship.sailArea / sails.Length, sails[0].area, 1e-3f);
+        Assert.AreEqual(0f, sails[0].set, "the new mast's sail is furled, to be raised");
+        Assert.AreEqual(0.7f, sails[1].set, "the others stay as they were set");
+        Assert.AreEqual(BoatDesign.Ship.sailArea / sails.Length, sails[1].area, 1e-3f);
+    }
+
+    [Test]
+    public void ANewMastDoesNotMakeABurntSailWholeAgain([Values(false, true)] bool everyMastBroke)
+    {
+        var ship = new CoreBoat(BoatDesign.Ship, new OpenSea(new SeaWaves()), Vector3.zero);
+        var sails = ship.step.Sails;
+        float whole = sails[0].area;
+        sails[0].Burn(0.2f);
+        sails[1].Burn(0.4f);
+        if (everyMastBroke) ship.step.BreakMast();
+        else sails[0].SplitMast();
+        ship.step.StepMast(BoatDesign.Ship.sailArea);
+        Assert.IsFalse(ship.step.NeedsAMast);
+        Assert.AreEqual(0.8f * whole, sails[0].area, 1e-2f, "a fifth burnt on the new mast");
+        Assert.AreEqual(0.6f * whole, sails[1].area, 1e-2f, "two fifths burnt on another mast");
     }
 }

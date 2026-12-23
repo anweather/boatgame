@@ -14,7 +14,8 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   grass. Nothing is drawn: the same seed and cell give the same grass (`GrassAt`, `At`), and the core's counted chance
   does the rest, so a fire runs fast through the dry patches, stalls on the lush ones and comes out ragged, not square
   (`AMeadowFireBurnsARaggedFrontLongerDownwind`). Its `Version` is `valley-isle:`, the file's `inputs` and
-  `:grass-<seed>`, so a world made from another file or seed is another world. Heights are not taken yet.
+  `:grass-<seed>`, so a world made from another file or seed is another world. That is the grass of the clear day's mean
+  hour; `HourWetness` moves it all at once ("The hour", below).
 - `ValleyChemistry`: the game's rules (`StreamingAssets/Chemistry`, `ReadRules`) with the valley's own settings
   (`ValleyRules`), a world of 1728 x 1728 cells (27 x 27 chunks) made from `ValleyCells` with every chunk asleep;
   `CellOf` turns world metres into the isle's cells around `IslandPlan.ValleyCentre`, `MetresOf` back; `Step(players)`
@@ -62,11 +63,38 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   settled), picks a line by the core's counted chance (`Below` on `FireSpread`: no draw, the dice' stream untouched)
   and lands the ember `EmberCells` (speed / 2 cells) to twice that ahead along the true wind, any direction, and up
   to half that across; it lights the grass or brush it falls on (`Apply`, not direct), a spot of its own that burns
-  out and joins the front. A minute on the broad meadow, east: 72, 89, 121, 156 cells at 4, 8, 12, 16 m/s, 20, 38 and
-  58 spots lit, 6 to 12 cells ahead of their front; the front out of line 4.0, 3.8, 9.2, 10.8; the diagonal at 12 m/s
+  out and joins the front. A minute on the broad meadow, east: 72, 88, 119, 155 cells at 4, 8, 12, 16 m/s, 20, 38 and
+  58 spots lit, 6 to 12 cells ahead of their front; the front out of line 4.1, 5.2, 8.0, 10.6; the diagonal at 12 m/s
   91 north, 98 east (`AStrongerWindDrivesTheFireFurtherDownwind`, `EmberShare`'s numbers in
   `EmbersFlyOnlyInAStrongWindMoreAndFurtherAsItRises`). `EmbersThrown`, `EmbersLit`, `EmbersAheadSum` and
   `EmbersPastTheHead` count them. A spell's own wind throws none.
+- **The fire knows the slope** (#1621, experiment #1426; `UphillFire`): each tick, after the plan (so after `Blow` and
+  `Throw`), every grass or brush cell above a burning one beside it is owed `Push` (990) thousandths times its rise over
+  its run, times how readily it catches against plain grass (dry 1.43, lush 0.63; less while damp, so wet ground still
+  holds a fire); at a thousand it is lit. No chance is drawn. Heights are the isle file's own (`cells.ground.HeightOf`,
+  held once, no copy). A minute in calm air on a made hill at the mean hour: on the trial's six patches of grass 1.9 cells
+  up for each one down at 10 degrees and 3.8 at 20, level on the flat; on two other seeds' grass 1.5 and 3.0 to 3.2 (the
+  reach up is the same, 53 to 63 and 120 to 126 cells; their fires go further down). From the foot of the isle's 14 degree
+  hill (cells 1232, 156): 66 cells up (39 before). The uphill front's out of line, by the ragged tests' sum: 3.3 to 4.2
+  cells at 10 degrees (3.0 to 5.0 on the flat, some hills under 1), 9 to 11 at 20, much of that its pointed shape. Under about 7 degrees nothing changes, a grass cell burning
+  too few ticks to owe a thousand, and a fire going down is not slowed (both the user's to rule on).
+- **The fire knows the hour** (#1621, experiment #1427; `GrassWater`, `GrassByHour`): `GrassWater` is the water in the
+  fine dead grass, in percent, a minute of the world's day at a time: the air's balance at `HomeHour` and `Where`, an hour
+  behind, dew and fog (`FogWets`, 0.3 and up) toward 30, rain (`RainSoaks`, 0.1 and up) toward 35 in a quarter of the
+  time. Its distance from the clear day's mean (15.2), in whole points of 300, is `ValleyCells.HourWetness`, added to every
+  grass cell's `Wetness`: +4,200 at 06:00, 0 about 01:00 and 10:20, -2,100 at 16:00. An hour's rain is back under the mean
+  1.4 hours after it stops. **The fog and rain are handed in** as `WeatherAgo`, a function of how many hours ago (0 now)
+  giving the fog and the rain over the isle then, 0 to 1 each; none is a clear sky, as in play until #1622 fills it. It is
+  asked for the last 8 hours when the valley is made or the hour jumps, so a player arriving after a night's fog finds wet
+  grass, and once a minute of the world's day after. When the number moves, the unburnt grass of one awake chunk a tick, in
+  turn round the isle, is made again; a waking chunk's before it is switched on. Grass grown back takes its place's kind
+  then (the core grows it back plain). The same fire on the broad meadow burns 2.75 times the ground in two minutes at 16:00
+  on a dry day as at 06:00 after fog, 1.65 in 4 m/s.
+- **Their parts of a tick:** `Part.Climb` (four live chunks read, or 128 cells lit) and `Part.Grass` (one chunk made
+  again); in a blaze on .NET 0.45 and 0.12 ms a tick, a part under 0.1 and 0.3 ms 99 times in 100 (a stopwatch round `StepOne`, 2026-12-23, 1,500
+  ticks at 8 m/s from 06:00 to 16:00; the dearest single parts, 9.1 and 2.8 ms, are not explained, so measure them in a build). Each chemistry holds its own
+  `ValleyCells` (`Own`), so two never share an hour. A test that wants the grass of before sets `HomeHour` to
+  `ValleyChemistryTests.MeanHour()`; with none it is noon, a little dry.
 - `ValleyChemistry`'s deeds (I26b): `Light(x, y)` (fire on the 3 x 3 round a cell), `Wet(x, y, reach, power)` (water on a
   round of cells), `DouseAll()` (water on every burning cell awake), `MeadowNear(x, y)` (the nearest cell whose 3 x 3 is
   all grass, within 40); a deed acts only on awake cells.
@@ -90,7 +118,7 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   second that costs the pace, about 2 to 3 ticks a second on Mono), less `LookLeastMs` (0.5 ms) kept for the look (at most 2 ticks owed, the rest dropped; none while `Held`). A part
   starts only when the dearest of the last 16 of its kind (a slice's kind its stage) fits what is left, or nothing ran yet this frame (I32), so the
   frame's step stays inside its budget but for a part dearer than the budget alone. Its cost lines: `ValleyChemShown.Step`
-  (all of it), inside it `.Plan`, `.Wake` (unpacks and switches), `.CatchUp`, `.Begin` (the core's tick start) and
+  (all of it), inside it `.Plan`, `.Climb` (the uphill share), `.Wake` (unpacks and switches), `.Grass` (a chunk's grass made for the hour), `.CatchUp`, `.Begin` (the core's tick start) and
   `.Slice` (`Stages`, 11: the core's tick stages, `TickStageNumber`, a kind each); the
   look's packing, after it in what the step left (at least 0.5 ms), `ValleyChemShown.Look` with the players' places (`Crews.Shared`'s feet, else `Crews.Here`) and a measurer's
   `Watched` place as its characters. After each step the changed chunks are sent (24 a frame at most) into one texture
@@ -104,8 +132,8 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   the edge within `WallNear` (30 m) a wall of them (X43, X44), smoke rising off the line (`LineSmokes`, 3 a turn) and
   in columns; with no flame on the edge in view, `SmokesAtOnce` (5) smoking cells smoke. Up to `FrontLightsHeld` (3) spots on the front light the ground and grass (`FireLights`' slots, X32) and
   `FireLooks.Far` the sea, and one point light stands 3 m over the fire's middle (brighter and wider the more burns). The flame's and smoke's shaders come from
-  `FireLooks` (`Scripts/World/`, filled by the village). **Heights:** the cells carry none (I26a gives every cell
-  height 0), so the core's fire and water know no slope (water poured on a hillside does not run down it) and the
+  `FireLooks` (`Scripts/World/`, filled by the village). **Heights:** the core's cells carry none (I26a gives every cell
+  height 0), so its water knows no slope (water poured on a hillside does not run down it; the fire does, `UphillFire`), and the
   drawing stands the flames, smoke and light on the isle file's own heights (`IsleFileGround.HeightOf`); the texture is
   read by x and z, so it needs none.
 - **Its Debug rows** (`MenuRows.Debug`, alone only, once the chemistry is made): "Light a fire here (the valley isle)"
@@ -160,9 +188,9 @@ chemistry core (`packages/com.anweather.chemistry-core`), proved without Unity, 
   `Steps`, `Characters`, `Said`), named by the measurers and the two-player run (`Net/Runs/NetValleyTest`) only. **May reference:** `Boat.World`, `Boat.LandPlan`, `Chemistry`, `Chem.Land` and
   `Boat.Analyzers`; it reaches the drawing through the world's faces (`GroundCells`, `FireLooks`) and the wind through `WindOverLand`.
 - **Shaders:** none of its own (the cells' include is the world's, `Scripts/World/Shaders/ValleyCells.hlsl`, so the land and
-  the look may read it). **Tests:** `core/Tests.Valleychem/ValleyChemistryTests.cs`, `ValleyCellLookTests.cs` and `ValleyWarmthTests.cs` (the
+  the look may read it). **Tests:** `core/Tests.Valleychem/ValleyChemistryTests.cs`, `ValleyCellLookTests.cs`, `ValleyWarmthTests.cs`, `UphillFireTests.cs` and `GrassWaterTests.cs` (the
   project `Tests.Valleychem`, which references `core/Chemistry`); no Unity tests. `core/World/World.csproj` compiles its
-  plain files by name (`ValleyCells`, `ValleyChemistry`, `ValleyCellLook`, `CellWarmth`; not `ValleyChemShown`) and so references
+  plain files by name (`ValleyCells`, `ValleyChemistry`, `ValleyCellLook`, `CellWarmth`, `UphillFire`, `GrassWater`, `GrassByHour`; not `ValleyChemShown`) and so references
   `core/Chemistry`.
 - **Prove a change:** `node tools/work/lint.mjs`, `node tools/make/compile.mjs`,
   `dotnet test core/Tests.Valleychem` and its long test (`--settings core/Tests/long.runsettings`); a change to the

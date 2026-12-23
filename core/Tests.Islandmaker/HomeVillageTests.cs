@@ -17,6 +17,7 @@ public class HomeVillageTests
     {
         var p = IslandPlan.Home(seed);
         var site = HomeVillageSite.Of(seed, p.village, p.villageWay, p.villageLevel, p.villageRound, p.dockFrom, p.dockLength, (x, z) => p.Height(new Vector2(x, z)));
+        site.windBlows = new WindBelts(seed).Wind(p.village);
         if (p.path != null) site.keptWays.Add(p.path.points.Select(q => new Vector2(q.x, q.z)).ToArray());
         for (int k = 0; k < 360; k++)
         {

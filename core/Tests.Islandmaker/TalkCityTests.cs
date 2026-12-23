@@ -25,6 +25,21 @@ public class TalkCityTests
     static readonly string[] Themes = new[] { WorldSites.GameSeedsNearestCity, "giant" }.Where(CityPlanTests.InPlay).ToArray();
 
     [Test]
+    public void AnAskAtMawasInItsAfternoonIsSaidByItsOwnSky()
+    {
+        var (_, sites) = CityPlanTests.Settle(13, "bone");
+        var (placed, ws) = CityThemesTests.World1(13);
+        int key = ws.cityKeys.First(k => ws.ThemeOf(k).id == "bone");
+        var island = placed.First(p => p.key == key).centre;
+        var town = TalkTowns.From(13, key, sites.city, island);
+        double now = S.TimeOf(3, 17.1f) - Warmth.DaysEast(island.x) * S.daySeconds;
+        var ask = new Ask { id = "4242:3:0", archetype = "carry", giver = key, offered = 0, until = now + 6.0 / 24.0 * S.daySeconds };
+        ask.steps.Add(new AskStep { kind = DeedKind.Got, what = "parcel", where = key, need = 1 });
+        Assert.AreEqual(17.1f, S.HourAt(now, town.centre), 0.05f, "the talk reads the hour where the city is");
+        Assert.AreEqual("dusk", SpokenAsk.Of(ask, town, now, S).byKey);
+    }
+
+    [Test]
     public void TheTownIsThePlans()
     {
         foreach (var theme in Themes)

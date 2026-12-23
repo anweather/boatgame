@@ -346,7 +346,7 @@ public static class ForestShapes
         size = new Vector3(wide, up, wide);
     }
 
-    static void Sways(Shape s, int leaves, float top)
+    internal static void Sways(Shape s, int leaves, float top)
     {
         s.sway.Clear();
         for (int i = 0; i < s.verts.Count; i++)
@@ -427,7 +427,7 @@ public static class ForestShapes
         }
     }
 
-    static void Lumpy(Shape s, Vector3 at, float r, int round, int up, int seed, Color dark, Color lit, float flat, float rough)
+    internal static void Lumpy(Shape s, Vector3 at, float r, int round, int up, int seed, Color dark, Color lit, float flat, float rough)
     {
         int first = s.verts.Count;
         for (int j = 0; j <= up; j++)
@@ -488,7 +488,7 @@ public static class ForestShapes
         }
     }
 
-    static void Heap(Shape s, Vector3 at, float r, int round, int up, int seed, Color dark, Color lit, float flat)
+    internal static void Heap(Shape s, Vector3 at, float r, int round, int up, int seed, Color dark, Color lit, float flat)
     {
         int first = s.verts.Count;
         for (int j = 0; j <= up; j++)

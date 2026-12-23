@@ -4,7 +4,8 @@
   </PropertyGroup>
   <Import Project="../Tests.props" />
   <ItemGroup>
-    <BoatModule Include="ice;world;landplan;air;far" />
+    <BoatModule Include="ice;world;air;far" />
+    <BoatModule Include="landplan" Why="the islands' plan behind the far view's face, which the ice asks for the islands near it (IceLandTests.cs, #1553)" />
     <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
     <BoatModule Include="sky" />
     <BoatModule Include="planfaces" Why="the islands' plan handed to the far view's and the sky's faces as the game loads (PlanFacesFilled.cs, R40)" />

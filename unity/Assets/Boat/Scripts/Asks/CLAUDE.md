@@ -1,0 +1,68 @@
+# Home's asks, coins and stall in play (#1554, #1561, #1562, #228, D25)
+
+## As a module (R25)
+
+- **Is:** `Boat.Asks`: the one class play calls for home's ask board, its text and what a token shows, as plain C#. Not the rules
+  themselves (`../Goals/`), not the board, the mat and the hands in Unity (#1560, `Drawn/`), not who gives an ask (`../Talk/`).
+- **Faces:** none filled by the game; the land hands in where flax grows (`AskPlaces.Of`'s function). **May reference:**
+  `Boat.World`, `Boat.LandPlan` (where the islands are), `Boat.Goals`, `Boat.Chart` (what is sighted), `Boat.Kit` (the
+  token's parts), `Boat.Materials` (`KitLook`, the parts' looks).
+- **Shaders:** none. **Tests:** `core/Tests.Asks/` (7 files). **Scene part:** none.
+- **Prove a change:** `dotnet test core/Tests.Asks core/Tests.Goals`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`;
+  `dotnet run --project core/Islands -c Release -- home-board <folder> [seed] [days]` for the boards as a table and the tokens
+  on a sheet, close up and as seen at 3 m.
+- Doc: this file; the rules in `../Goals/CLAUDE.md`; the sheet in `docs/design/studies/home-board-1554/`.
+
+## Its face
+
+- **`AskPlaces.Of(seed, flaxGrows, reachKm)`**: the places by number: home 1 (as on the chart), the wreck cay 2, the forest island 3, the
+  valley isle 4 (12.25 km off, so past the reach today), any other its square's key (`SquareKey`, the same number as the
+  island maker's `IslandRecipe.Key`), and where several islands share a square one more `8192 * 8192` for each before it (`PlaceOf`). The game hands in `p => Flax.Stands(p).Count > 0`.
+- **`HomeSea`** (`IAskWorld`): those of the handed places within 8 km. Only home is peopled. `Sighted` and `Charted` read the
+  crew's chart if one is handed in (none of today's kinds asks them).
+- **`CrewAsks`**, one a crew, on the host: `Advance(world)` (true when anything changed), `board` and `Hanging()`,
+  `Take(ask, player, now)`, `GiveUp(ask)`, `Tell(deed)` (how many of the thing it took: the rest just lies there),
+  `Collect(ask, player)` (the coins paid, -1 if it pays nothing), `Purse(player)`, `TakerOf`, `Find(id)`, `Tokens(now)`, `Coins`
+  (every coin there is, the same at every step). A player is the save's own id for them, a string (`CrewPlace.id`).
+- **`AsksSaved`**: `Write`, `Into`, `Parse` (`Read`, `Empty`, `Newer`, `WillNotRead`), version 1. About 1.4 KB.
+- **`AskToken`**: the numbers, `parts` (kit parts) and `discs` (each a part and its `CoinMetal`; draw it in `ColourOf`, the kit
+  having no look for metal). It hangs from the origin, its face to +z, about 14 by 22 cm.
+
+- **`CrewHoards`** (`CrewAsks.hoards`, #1561): `Purse(player)`, `chest` (the crew's, at home; not the village's), `strongbox`,
+  `piles`. `Handful(from, purse)`, `Pour(purse, into)`, `WashedUp(player, places)` (the places from `Strewn.Places`, three asked
+  for), `ShipLost(where)`, `PickUp(pile, player)`, `Pile(number)` for a pile named over the network. Each says how much moved,
+  0 when nothing may. Whether a friend's purse is open is play's to say.
+- **`CoinsLaid(sum)`** (#1561): the coins to draw for any sum, lying on the origin, +y up, +z away from the one who looks; each
+  disc in `AskToken.ColourOf`. The same for a palm, a dish, a chest, a pile and a price.
+- **`HomeStall`** (`CrewAsks.stall`, #1562): `ForSale()`, `Buy(offer, player)`; `Lay(thing, good, gotAt)`, `TakeBack(thing)`,
+  `Answers(now)`, `Sell(answer, player, now)` (the numbers of the things sold, none when refused). Hand back the offer the hand
+  saw: it is refused if another hand has traded in that kind since or the coins have moved. What lies on the mat is not saved
+  here: lay the loose things again after a load.
+- **`ChartDeeds(chart)`** (#228), one beside the crew's chart, made anew whenever the chart is (a load): `Landed(at)` where the
+  chart's own `Landed` is called, `Look(now)` after each feed gives the deeds for `CrewAsks.Tell`, `ChartShown(place, now, out
+  gave)` and `ChartPutAway()` for the chart held up at a board. `ShoreDrawn(island)` is what of a shore is drawn already.
+
+## Gotchas
+
+- **The chart cannot tell a second landing** (a side landed on stays so), and a find or a race ends with a landing at home: so
+  `ChartDeeds.Landed` is told, not read off the chart.
+- **A shore drawn before a chart ask is taken is not told again**, so an ask for all of it would never end: whoever lets the
+  chart kind onto the board (#1568) starts its count from `ShoreDrawn`.
+- **What home has promised its asks is not the stall's to spend** (`CrewAsks.Unpromised`): an answer goes when it would eat into it.
+- **Food can be bought and given to an ask**: a coconut costs 1 at the stall and a gather pays 3 each, a fish 3 or 4 and a feast 8.
+
+- **The giving is the whole ask.** The goals' gather and catch are two steps in order (Got five, then Gave five), so a nut laid
+  before the fifth was picked counted for nothing, and two hands carry two. `CrewAsks` drops the getting: only Gave at
+  home counts. Got and Caught may still be told; nothing here waits for them.
+- **Whether a fish is still fresh is the teller's to say** (`Goods.Spoiled`): tell no Gave for a spoiled one.
+- **A thing is counted once**, for the ask soonest due, then the oldest. `Journal.Record` counts it for every ask that wants it, so
+  play calls `Tell`, never `journal.Record`.
+- **What home has promised is kept back** when a board is laid, so every ask held is paid whole; a crew that takes asks and leaves
+  them undone sees fewer new ones until it gives some up.
+- **The day turns at the world's clock's whole days** (`GameDay`, 20 minutes from its zero), not at the sky's midnight
+  (`PaceSettings.Days` adds the start hour).
+- A crew that begins on a later day (an older save) begins with that day's board; the days before are not run.
+- A settled ask is put away as the day turns: its standing stays (`Journal.standings`), it and the deeds go, so the text does
+  not grow.
+- **Home runs out of spare coins** in 14 to 16 game days if a crew does all it can without a voyage, 7 to 10 if it does every
+  ask, spending nothing (seeds 1 to 5): the stall (#1564) brings them back. `ReserveMilli` (250) is for until then.

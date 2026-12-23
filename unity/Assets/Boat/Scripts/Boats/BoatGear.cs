@@ -99,6 +99,12 @@ public sealed class BoatGear
             case Grip.Oar:
             {
                 var oar = h.transform.parent;
+                if (BoatRowing.Raft(Design))
+                {
+                    var (inner, outer) = RaftParts.OarHeld(h.side, RaftParts.RaftLoom);
+                    if (atRest) return (oar.parent.TransformPoint(oar.localPosition + inner), oar.parent.TransformPoint(oar.localPosition + outer), 0f);
+                    return (oar.TransformPoint(inner), oar.TransformPoint(outer), 0f);
+                }
                 var inboard = new Vector3(-h.side, 0f, 0f);
                 float loom = h.paddle ? BoatRowing.PaddleLoom : BoatRowing.OarLoom;
                 if (atRest) return (oar.parent.TransformPoint(oar.localPosition + h.Rest + inboard * loom), oar.parent.TransformPoint(oar.localPosition + h.Rest - inboard * 0.2f), 0f);

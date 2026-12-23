@@ -93,13 +93,15 @@ public static class SiteTypes
     static SiteType Great(string id, string name, SiteKind kind, SiteNeed need, float radius, int roomsFrom, int roomsTo, int levelsFrom, int levelsTo, string gives, string[] parts, string[] maybeParts, SiteSize smallest, params string[] biomes) =>
         new SiteType { id = id, name = name, tier = SiteTier.Great, kind = kind, need = need, radius = radius, rooms = new Vector2Int(roomsFrom, roomsTo), levels = new Vector2Int(levelsFrom, levelsTo), gives = gives, parts = parts, maybeParts = maybeParts, smallest = smallest, biomes = biomes };
 
+    public const string Spring = "spring";
+
     public static readonly SiteType[] All =
     {
         Minor("shrine", "a shrine on a hill", SiteKind.Sacred, SiteNeed.Summit, "a view to chart from; an offering asked"),
         Minor("forestshrine", "a shrine in the trees", SiteKind.Sacred, SiteNeed.Inland, "a carved verse, sometimes"),
         Minor("cairn", "a lookout cairn", SiteKind.Lookout, SiteNeed.Summit, "bearings to the next islands"),
         Minor("stone", "a standing stone", SiteKind.Sacred, SiteNeed.Slope, "a line to the solstice sun"),
-        Minor("spring", "a fresh spring", SiteKind.Wonder, SiteNeed.Inland, "water for the crossing"),
+        Minor(Spring, "a fresh spring", SiteKind.Wonder, SiteNeed.Inland, "water for the crossing"),
         Minor("hermit", "a hermit's hut", SiteKind.Settlement, SiteNeed.Inland, "a story, an ask, a trade"),
         Minor("petroglyph", "a carved rock", SiteKind.Sacred, SiteNeed.Cliff, "a clue to a verse"),
         Minor("beachwreck", "a wreck on the beach", SiteKind.Wreck, SiteNeed.Shore, "salvage, a name to look up"),

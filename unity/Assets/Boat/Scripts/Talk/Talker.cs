@@ -282,7 +282,7 @@ public sealed class Talker
                 best = sp;
             }
         }
-        return best ?? who.town.Spot(TalkSpotKind.Market) ?? (who.town.spots.Count > 0 ? who.town.spots[0] : null);
+        return best ?? who.town.Spot(TalkSpotKind.Market) ?? who.town.Spot(TalkSpotKind.Great) ?? (who.town.spots.Count > 0 ? who.town.spots[0] : null);
     }
 
     static Hearer Find(IList<Hearer> hearers, int id)

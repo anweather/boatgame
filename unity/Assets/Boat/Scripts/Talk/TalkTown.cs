@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A settlement as its people know it (D50, K31): its name, its voice, where it lies in the world (its sky's hours are read there), how many live there, the places in it a person gives directions by and works at (the market, the quay, the great building, the shops by their signs, the works, the fields, the quarters), each in its zone of the plan, its streets with their points, its homes, and the other islands round it with where they lie. Plain data the game (or the tool, from the island maker's plan) fills; the talk knows nothing else of the world.
+// A settlement as its people know it (D50, K31): its name, its voice, where it lies in the world (its sky's hours are read there), how many live there, the places in it a person gives directions by and works at (the market, the quay, the great building, the shops by their signs, the works, the fields, the quarters), each in its zone of the plan, its streets with their points, its homes, and the other islands round it with where they lie. A home may hand over its household as it is (TalkMember: each one's age, job and trade), as the starting village's plan does (#1556); a town may bring its people's own numbers (habits, standing) and how near its ways must lie to meet (waysMeetWithin; 0 the talk's own joins). Plain data the game (or the tool, from the island maker's plan) fills; the talk knows nothing else of the world.
 public enum TalkSpotKind
 {
     Market,
@@ -68,6 +68,20 @@ public sealed class TalkStreet
     }
 }
 
+public readonly struct TalkMember
+{
+    public readonly AgeBand age;
+    public readonly Job job;
+    public readonly string trade;
+
+    public TalkMember(AgeBand age, Job job, string trade)
+    {
+        this.age = age;
+        this.job = job;
+        this.trade = trade;
+    }
+}
+
 public sealed class TalkHome
 {
     public Vector2 at, door, front;
@@ -75,6 +89,8 @@ public sealed class TalkHome
     public bool poor, byYard;
     public int dwellers, flat;
     public TalkZone zone = TalkZone.Dwelling;
+    public TalkMember[] household;
+    public TalkThing craft;
 }
 
 public sealed class TalkNeighbour
@@ -114,6 +130,9 @@ public sealed class TalkTown
     public readonly List<TalkNeighbour> neighbours = new();
     public readonly Dictionary<int, string> names = new();
     public TownGround ground;
+    public PeopleSettings habits;
+    public CrowdSettings standing;
+    public float waysMeetWithin;
 
     public CityVoice CityVoice => global::CityVoice.Of(voice);
 

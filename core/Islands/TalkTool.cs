@@ -51,7 +51,7 @@ public static class TalkTool
         if (!ws.cityKeys.Contains(key)) return null;
         var p = placed.First(x => x.key == key);
         var (shape, sites) = IslandsKeptInTheCore.Settled(seed, p, SiteGrant.City, ws.OrderOf(p));
-        var town = TalkTowns.From(seed, key, sites.city);
+        var town = TalkTowns.From(seed, key, sites.city, p.centre);
         var near = placed.Where(x => x.key != key).OrderBy(x => World.Distance(x.centre, p.centre)).ThenBy(x => x.key).Take(NearIslands).ToList();
         var settled = new bool[near.Count];
         Parallel.For(0, near.Count, k =>

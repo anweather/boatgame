@@ -97,4 +97,20 @@ public class RaftPartsTests
         Assert.That(Mathf.Sqrt(dx * dx + (centre + r) * (centre + r)), Is.GreaterThanOrEqualTo(r + round - 1e-4f));
         Assert.That(Raft.Top(Raft.LogX(2), 0.1f), Is.EqualTo(0f).Within(1e-5f));
     }
+
+    [Test]
+    public void TheRowersHandsAreOnTheWoodOfTheRaftsOars([Values(-1, 1)] int side)
+    {
+        var along = RaftParts.OarAlong(side);
+        var (inner, outer) = RaftParts.OarHeld(side, RaftParts.RaftLoom);
+        Assert.That(Vector3.Cross(inner.normalized, along).magnitude, Is.LessThan(1e-4f), "the line held lies along the drawn oar");
+        Assert.That(Vector3.Cross(outer.normalized, along).magnitude, Is.LessThan(1e-4f));
+        float end = float.MaxValue;
+        foreach (var p in RaftParts.Oar(side, 2f, RaftParts.RaftLoom))
+            if (p.kind == BuiltParts.Kind.Oar) end = Mathf.Min(end, Vector3.Dot(p.at, along) - p.size.z * 0.5f);
+        TestContext.Out?.WriteLine($"side {side}: the oar's inner end {end:0.00} m from its pin, the hand's line from {Vector3.Dot(inner, along):0.00} to {Vector3.Dot(outer, along):0.00} m");
+        Assert.That(Vector3.Dot(inner, along), Is.InRange(end, end + 0.1f), "it begins at the oar's own end, not past it");
+        Assert.That(Vector3.Dot(outer, along), Is.LessThan(-0.1f), "and stops short of the pin");
+        Assert.That(inner.magnitude, Is.InRange(0.7f, 0.9f), "the loom reaches in to a rower at the raft's middle");
+    }
 }

@@ -1,4 +1,4 @@
-// Each city's day as its people keep it (K31), the numbers of the days.md in each city's compendium folder (docs/design/cities/<id>/days.md): when they wake and sleep, the hours of work, of the market and of the noon rest, who goes out at dusk and where, their customs (the cone's climb to the fire before dawn, the stilt city's pots at first light, the birds coming home to the cliff at dusk), who keeps watch all night (the hulks' tar-watch, the bone city's counters), and for the giant's back the hour when everything stops. Hours are of the 20-minute game day (GameDay), 0 to 24; a sleep past midnight is written past 24, and a span that crosses midnight (work from 19 to 3, a market at midnight) ends before it begins (DaySpan.Crosses), so a whole city may keep the night (C111: one that sleeps by day wakes after it sleeps). The city's day also says when its lights burn (C111, the study docs/design/studies/city-kind/, round 5): its windows and lamps lit from lit.from to lit.to, its homes far off going dark between lightsOut.from and lightsOut.to; every city has the bone city's hours until its own night is made.
+// Each city's day as its people keep it (K31), the numbers of the days.md in each city's compendium folder (docs/design/cities/<id>/days.md): when they wake and sleep, the hours of work, of the market and of the noon rest, who goes out at dusk and where, their customs (the cone's climb to the fire before dawn, the stilt city's pots at first light, the birds coming home to the cliff at dusk), who keeps watch all night (the hulks' tar-watch, the bone city's counters), and for the giant's back the hour when everything stops. Hours are of the 20-minute game day (GameDay), 0 to 24; a sleep past midnight is written past 24, and a span that crosses midnight (work from 19 to 3, a market at midnight) ends before it begins (DaySpan.Crosses), so a whole city may keep the night (C111: one that sleeps by day wakes after it sleeps). The city's day also says when its lights burn (C111, the study docs/design/studies/city-kind/, round 5): its windows and lamps lit from lit.from to lit.to, its homes far off going dark between lightsOut.from and lightsOut.to; every city has the bone city's hours until its own night is made. Villages holds a village's own day (#1556, the starting village's, docs/design/cities/home/days.md): its work and its evening lie out of doors (outOfDoors: rain empties the fire's round, a storm sends everyone home) and no child is sent to a well (fetchesWater).
 public enum AgeBand
 {
     Child,
@@ -54,7 +54,7 @@ public sealed class CityDay
     public string duskWhere = "inn";
     public DayCustom[] customs = new DayCustom[0];
     public NightWatch[] watches = new NightWatch[0];
-    public bool still;
+    public bool still, outOfDoors, fetchesWater = true;
     public float stillEarliest, stillLatest, stillHours = 1f, packHours = 0.5f;
     public DaySpan lit = new(17.6f, 6.4f), lightsOut = new(21f, 23.6f);
 
@@ -142,11 +142,28 @@ public static class CityDays
         },
     };
 
+    public static readonly CityDay[] Villages =
+    {
+        new CityDay
+        {
+            id = "home", wake = 5f, sleep = 21.5f, work = new[] { S(7f, 11.5f), S(14.5f, 17.25f) }, market = new DaySpan[0], rest = S(11.5f, 14.5f), oldWorkTo = 11f,
+            duskFrom = 18f, duskTo = 20.5f, duskShare = 1f, duskWhere = "great", outOfDoors = true, fetchesWater = false,
+            customs = new[]
+            {
+                new DayCustom { why = "dawn", where = "work", doing = Doing.Work, from = 5.5f, to = 7f, jobs = new[] { Job.Fisher }, bands = new[] { AgeBand.Grown } },
+                new DayCustom { why = "shade", where = "loom", doing = Doing.Rest, from = 12f, to = 14f, share = 0.6f, bands = new[] { AgeBand.Old } },
+                new DayCustom { why = "gather", where = "great", from = 18f, to = 19.5f, bands = new[] { AgeBand.Child } },
+            },
+        },
+    };
+
     public static CityDay Of(string voice)
     {
         var v = CityVoice.Of(voice);
         string id = v != null ? v.id : voice;
         foreach (var d in All)
+            if (d.id == id) return d;
+        foreach (var d in Villages)
             if (d.id == id) return d;
         return All[0];
     }

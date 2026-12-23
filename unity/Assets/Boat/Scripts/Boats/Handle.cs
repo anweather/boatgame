@@ -56,6 +56,16 @@ public class Handle : MonoBehaviour
         return Grips.Hand(Grips.Of(grip), a, b, shoulder, worked, reach, ropeToTheHand);
     }
 
+    public Vector3 Along
+    {
+        get
+        {
+            if (Boat == null || carried) return Vector3.zero;
+            var (a, b, _) = Boat.Gear.GripLine(this);
+            return (b - a).normalized;
+        }
+    }
+
     public string Label => grip switch
     {
         Grip.Oar => (side < 0 ? "port " : "starboard ") + (paddle ? "paddle" : "oar"),

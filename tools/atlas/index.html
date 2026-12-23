@@ -126,7 +126,7 @@ body { background: var(--sea); color: var(--ink); font-family: var(--body); over
   const cam = { x: 0, z: 0, s: 0.004 };
   const layers = { great: true, cities: true, traders: true, sites: true, squares: false, seas: true, views: true };
   let selected = null, hover = null, biomeFilter = null, day = 0, playing = false;
-  const DAY = 86400;
+  const DAY = 1200;
 
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const C = {};
@@ -331,24 +331,32 @@ body { background: var(--sea); color: var(--ink); font-family: var(--body); over
   function lanes(copies) {
     ctx.strokeStyle = C.lane; ctx.lineWidth = 1.5 * dpr; ctx.setLineDash([7 * dpr, 6 * dpr]);
     for (const off of copies) for (const l of world.lanes) {
-      const bx = nearX(l.b[0], l.a[0]);
-      const [ax, ay] = toScreen(l.a[0] + off, l.a[1]), [qx, qy] = toScreen(bx + off, l.b[1]);
-      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(qx, qy); ctx.stroke();
+      ctx.beginPath();
+      l.way.forEach(([x, z], k) => { const [px, py] = toScreen(x + off, z); if (k) ctx.lineTo(px, py); else ctx.moveTo(px, py); });
+      ctx.stroke();
     }
     ctx.setLineDash([]);
   }
 
+  function onWay(l, share) {
+    if (!l.sofar) {
+      l.sofar = [0];
+      for (let k = 1; k < l.way.length; k++) l.sofar.push(l.sofar[k - 1] + Math.hypot(l.way[k][0] - l.way[k - 1][0], l.way[k][1] - l.way[k - 1][1]));
+    }
+    const d = share * l.sofar[l.sofar.length - 1];
+    let k = 1;
+    while (k < l.way.length - 1 && l.sofar[k] < d) k++;
+    const [ax, az] = l.way[k - 1], [bx, bz] = l.way[k], f = (d - l.sofar[k - 1]) / (l.sofar[k] - l.sofar[k - 1] || 1);
+    return [ax + (bx - ax) * f, az + (bz - az) * f, bx - ax, bz - az];
+  }
+
   function traderAt(l, n, t) {
-    let phase = t / l.round + n / l.traders + l.phase; phase -= Math.floor(phase);
-    let u = phase * l.round;
-    const a = l.a, b = [nearX(l.b[0], l.a[0]), l.b[1]];
-    if (u < l.dwell) return [a[0], a[1], true];
-    u -= l.dwell;
-    if (u < l.sail) { const f = u / l.sail; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, false, b[0] - a[0], b[1] - a[1]]; }
-    u -= l.sail;
-    if (u < l.dwell) return [b[0], b[1], true];
-    u -= l.dwell; const f = u / l.sail;
-    return [b[0] + (a[0] - b[0]) * f, b[1] + (a[1] - b[1]) * f, false, a[0] - b[0], a[1] - b[1]];
+    const round = l.traders * l.every, since = t - l.first - n * l.every, u = since - Math.floor(since / round) * round, back = l.sail + l.port;
+    if (u < l.sail) { const [x, z, dx, dz] = onWay(l, u / l.sail); return [x, z, false, dx, dz]; }
+    if (u < back) { const [x, z] = onWay(l, 1); return [x, z, true]; }
+    if (u < back + l.sail) { const [x, z, dx, dz] = onWay(l, 1 - (u - back) / l.sail); return [x, z, false, -dx, -dz]; }
+    const [x, z] = onWay(l, 0);
+    return [x, z, true];
   }
 
   function traders(copies) {

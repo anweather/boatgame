@@ -2,7 +2,8 @@
 
 **Status:** Accepted (the user, 2026-12-10, by three answers: one hand-made village on several islands at first,
 yes; made islands turned on with the first village in the world, not before; the first village in the world is the
-fjord village). Written by the curator, 2026-12-10. Asked for by the user's rulings of
+fjord village); its order amended 2026-12-22 (a second village near home before the fjord's, below). Written by the
+curator, 2026-12-10. Asked for by the user's rulings of
 2026-12-09 ("start over": the starting village and, when they resume, the cities are rebuilt on the test grounds' way
 of building) and 2026-12-10 (the starting island grows). Builds on D18 (one building kit), D22 (modules), D26 and D55
 (islands from recipes, and islands fixed by hand), D28 (a village is a major site), D29 (a great site shapes its
@@ -63,3 +64,12 @@ island), D30 (ways and earthworks) and D53 (stand-ins at distance). The survey i
   the maker from rules comes forward); a site ground cannot be blended into an island without a seam the eye
   finds; the drawer cannot hold the fjord town within D53's bars; or the user would rather every village were
   made from rules from the start.
+- **Amended (2026-12-22): a second village first, on an island of its own.** The user, asked whether there should be one:
+  "Yes, on its own island": near enough for the first raft, about ten minutes with time sped up, to sell coconuts and
+  fish and carry parcels to. So one step comes before step 3 of the order of work: a small village of the island people
+  on a palm isle about 7 km from home, the isle fixed from home as the valley isle is (D55's way), the village drawn by
+  the one drawer of step 2 (#1571: the isle, the village's plan and its trade, in the core). It is the first other
+  village a crew reaches; the fjord village comes after it.
+  - **Not said by the answer:** whether the made islands are turned on with this village, now the first, or still with the
+    fjord's. The answer of 2026-12-10 was "With the first village", when that was the fjord's. They stay off until the
+    user says.
