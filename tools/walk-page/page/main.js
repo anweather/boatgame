@@ -74,7 +74,7 @@ function spotOf(eye, look, who) {
   return out[who % out.length];
 }
 
-async function enter(place) {
+async function enter(place, came = null) {
   shown('places', false);
   shown('trouble', false);
   shown('wait', true);
@@ -93,7 +93,7 @@ async function enter(place) {
     drawn.take(town, place.key);
     solid = new Solid(town);
     body = new Body(solid, town.facts.water);
-    const [x, up, z] = town.facts.eye, [lx, , lz] = town.facts.look;
+    const [x, up, z] = came ? [came.eye[0], null, came.eye[1]] : town.facts.eye, [lx, , lz] = came ? [came.look[0], 0, came.look[1]] : town.facts.look, hourWas = state.t;
     for (const c of solid.near(x, z, 3)) drawn.near(c, solid);
     told(0.85);
     await wait();
@@ -123,12 +123,13 @@ async function enter(place) {
     state.yaw = Math.atan2(lx - x, lz - z);
     state.pitch = town.facts.wakes ? town.facts.wakes.pitch : town.facts.tilt ?? 0.05;
     if (state.wakes) Object.assign(state, { yaw: state.wakes.yaw, low: 0.34, rises: null });
-    state.t = state.want = town.facts.hour ?? Number(kept('hour') ?? 0.5);
+    state.t = state.want = came ? Math.min(1, hourWas) : town.facts.hour ?? Number(kept('hour') ?? 0.5);
     const sets = town.facts.sets;
     state.evening = sets ? new Evening(sets, Date.now() / 1000) : null;
     $('hour-said').replaceChildren(...['Noon', 'Low sun', 'Dusk', ...(sets ? ['Night'] : [])].map((n) => Object.assign(document.createElement('span'), { textContent: n })));
     $('hour').max = sets ? 1.5 : 1;
     $('hour').value = slid(state.t);
+    state.joins = (place.joins ?? []).map((j) => ({ ...j, place: list.find((p) => p.key === j.to) })).filter((j) => j.place);
     state.walking = true;
     state.ready = performance.now() - began;
     state.bytes = place.bytes;
@@ -144,6 +145,16 @@ async function enter(place) {
     shown('trouble', true);
     console.error(e);
   }
+}
+
+function goesOn(join) {
+  state.walking = false;
+  together.leave();
+  marks.clear();
+  shown('bar', false);
+  shown('birds', false);
+  if (document.activeElement) document.activeElement.blur();
+  enter(join.place, join);
 }
 
 function sized() {
@@ -185,6 +196,8 @@ function frame(now) {
   for (const c of solid.near(at[0], at[2], 2.5)) if (!c.solid) drawn.near(c, solid);
   if (!state.held) moved(dt);
   jumped = false;
+  const join = state.held ? null : state.joins?.find((j) => Math.hypot(body.at[0] - j.at[0], body.at[2] - j.at[1]) < j.near);
+  if (join) return void goesOn(join);
   const { evening } = state, second = Date.now() / 1000;
   if (evening && !state.held) state.want = evening.hour(second);
   state.t += Math.max(-dt * 0.6, Math.min(dt * 0.6, state.want - state.t));

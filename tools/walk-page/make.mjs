@@ -72,14 +72,15 @@ function laid(parts) {
 }
 
 function isled(facts, place, isle, parts) {
-  const { kinds, grain, places: many } = facts.flora, p = parts.find((q) => q.name === 'flora-places').bytes, wide = (k, i) => p[k * many + i] | (p[(k + 3) * many + i] << 8), stood = (want) => kinds.filter((k) => want.test(k.name)).flatMap((k) => Array.from({ length: k.count }, (_, n) => {
+  const { kinds, grain, rise, places: many } = facts.flora, p = parts.find((q) => q.name === 'flora-places').bytes, wide = (k, i) => p[k * many + i] | (p[(k + 3) * many + i] << 8), stood = (want) => kinds.filter((k) => want.test(k.name)).flatMap((k) => Array.from({ length: k.count }, (_, n) => {
     const i = k.first + n;
-    return [wide(0, i) / grain, wide(1, i) / 200 - 40, wide(2, i) / grain, (p[9 * many + i] / 255) * k.most];
+    return [wide(0, i) / grain, wide(1, i) / rise - 40, wide(2, i) / grain, (p[9 * many + i] / 255) * k.most];
   })), round = (v) => v.map((x) => Math.round(x * 100) / 100), box = isle.fine, inside = ([x, , z], by = 0) => x > box.x - by && z > box.z - by && x < box.x + (box.wide - 1) * box.step + by && z < box.z + (box.deep - 1) * box.step + by, apart = (list, far) => list.reduce((kept, q) => (kept.some((o) => Math.hypot(o[0] - q[0], o[2] - q[2]) < far) ? kept : [...kept, q]), []);
   if (place.heats) facts.heat = apart(stood(new RegExp(place.heats.over)).filter((q) => inside(q, 30)), place.heats.apart).map((q) => round([q[0], q[1], q[2], place.heats.wide]));
   if (place.steams) facts.smokes.push(...apart(stood(new RegExp(place.steams.over)).filter((q) => inside(q, 60)), place.steams.apart).map((q, i) => round([q[0], q[1] + 0.2 * q[3], q[2], 0.32 * q[3], place.steams.high * (0.7 + 0.6 * ((i * 0.618) % 1)), place.steams.leans, place.steams.pale ?? 1, 0])));
   if (place.canopies) facts.canopies.push(...stood(new RegExp(place.canopies.over)).filter((q) => inside(q, 8)).map((q) => round([q[0], q[1] + place.canopies.up * q[3], q[2], place.canopies.wide * q[3]])));
   const trail = isle.trail.flat(), beside = (q) => Math.min(...trail.map((p) => Math.hypot(p[0] - q[0], p[2] - q[2])));
+  if (place.flocks) facts.flocks.push(...place.flocks);
   for (const k of ['motes', 'whale', 'strings']) if (place[k]) facts[k] = place[k];
   if (place.snails) {
     const caps = stood(new RegExp(place.snails.over)).map((q) => [beside(q), q]).filter(([d]) => d > 0.7 && d < place.snails.within).sort((a, b) => a[0] - b[0]), step = Math.max(1, Math.floor(caps.length / place.snails.many));
@@ -202,7 +203,7 @@ async function main() {
     for (const f of own) copyFileSync(join(people, place.folk, f), join(out, 'people', place.folk, f));
     const picture = join(here, 'pictures', `${place.key}.jpg`), files = readdirSync(to).filter((f) => f.endsWith('.json'));
     if (existsSync(picture)) copyFileSync(picture, join(out, `${place.key}.jpg`));
-    said.push({ key: place.key, name: place.name, line: place.line, tale: place.tale, leg: place.leg, parts: files.filter((f) => !f.startsWith('later')).length, later: files.filter((f) => f.startsWith('later')).length, sound: existsSync(join(here, 'page', `sound-${place.key}.json`)), bytes: files.reduce((n, f) => n + statSync(join(to, f)).size, 0), ...(own.length ? { folk: place.folk, folks: own.length } : {}), picture: existsSync(picture) ? `${place.key}.jpg` : null });
+    said.push({ key: place.key, name: place.name, line: place.line, tale: place.tale, leg: place.leg, parts: files.filter((f) => !f.startsWith('later')).length, later: files.filter((f) => f.startsWith('later')).length, ...(place.joins ? { joins: place.joins } : {}), sound: existsSync(join(here, 'page', `sound-${place.key}.json`)), bytes: files.reduce((n, f) => n + statSync(join(to, f)).size, 0), ...(own.length ? { folk: place.folk, folks: own.length } : {}), picture: existsSync(picture) ? `${place.key}.jpg` : null });
   }
   writeFileSync(join(out, 'places.json'), JSON.stringify({ title: list.title, said: list.said, people: folk.length, places: said }, null, 1));
 }

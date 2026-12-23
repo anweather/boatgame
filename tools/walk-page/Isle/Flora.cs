@@ -8,6 +8,8 @@ using UnityEngine;
 // The plants as the walk page draws them (page/flora.js): each kind's corners as whole steps of its own size, a normal, a colour in the square root of its light and how far the wind moves it, at three levels; and each plant as sixteen bytes: where its foot is, how it is turned, how large and how tall. The halves of every number lie apart, so that gzip finds what repeats.
 public static class Flora
 {
+    const float Rise = 150f;
+
     static byte B(float v) => (byte)Mathf.RoundToInt(Mathf.Clamp01(v) * 255f);
 
     static byte Signed(float v) => (byte)(sbyte)Mathf.RoundToInt(Mathf.Clamp(v, -1f, 1f) * 127f);
@@ -51,7 +53,7 @@ public static class Flora
         int first = 0, corners = 0, faces = 0;
         foreach (var s in stands.OrderBy(s => s.name, StringComparer.Ordinal))
         {
-            float reach = s.levels.Max(l => l.shape.verts.Count == 0 ? 0f : l.shape.verts.Max(v => Mathf.Max(Mathf.Abs(v.x), Mathf.Max(Mathf.Abs(v.y), Mathf.Abs(v.z))))), step = reach / 32000f;
+            float reach = s.levels.Max(l => l.shape.verts.Count == 0 ? 0f : l.shape.verts.Max(v => Mathf.Max(Mathf.Abs(v.x), Mathf.Max(Mathf.Abs(v.y), Mathf.Abs(v.z))))), step = Mathf.Max(reach / 32000f, Mathf.Min(reach / 2500f, 0.006f));
             var levels = new List<object>();
             foreach (var (shape, to) in s.levels)
             {
@@ -75,14 +77,14 @@ public static class Flora
                 corners += c.all.Count;
                 faces += c.tris.Count / 3;
             }
-            var stood = s.places.Where(m => Mathf.Abs(m.m03) < size * 0.5f - 1f && Mathf.Abs(m.m23) < size * 0.5f - 1f).OrderBy(m => Mathf.FloorToInt(m.m03 / 16f)).ThenBy(m => Mathf.FloorToInt(m.m23 / 16f)).ThenBy(m => m.m03).ToList();
+            var stood = s.places.Where(m => m.m03 + corner.x > 1f && m.m23 + corner.z > 1f && m.m03 + corner.x < size - 1f && m.m23 + corner.z < size - 1f).OrderBy(m => Mathf.FloorToInt(m.m03 / 16f)).ThenBy(m => Mathf.FloorToInt(m.m23 / 16f)).ThenBy(m => m.m03).ToList();
             float most = stood.Count == 0 ? 1f : stood.Max(m => Mathf.Max(new Vector3(m.m00, m.m10, m.m20).magnitude, new Vector3(m.m01, m.m11, m.m21).magnitude));
             foreach (var m in stood)
             {
                 Vector3 x = new(m.m00, m.m10, m.m20), y = new(m.m01, m.m11, m.m21), z = new(m.m02, m.m12, m.m22);
                 var turn = Quaternion.LookRotation(z.normalized, y.normalized);
                 if (turn.w < 0f) turn = new Quaternion(-turn.x, -turn.y, -turn.z, -turn.w);
-                var shorts = new[] { (m.m03 + corner.x) * grain, (m.m13 + 40f) * 200f, (m.m23 + corner.z) * grain };
+                var shorts = new[] { (m.m03 + corner.x) * grain, (m.m13 + 40f) * Rise, (m.m23 + corner.z) * grain };
                 for (int k = 0; k < 3; k++)
                 {
                     int v = Mathf.Clamp(Mathf.RoundToInt(shorts[k]), 0, 65535);
@@ -102,7 +104,7 @@ public static class Flora
         byte[] Joined(IEnumerable<MemoryStream> all) => all.SelectMany(m => m.ToArray()).ToArray();
         File.WriteAllBytes(Path.Combine(folder, "flora-shapes.bin"), Joined(at.Append(rest).Concat(tris)));
         File.WriteAllBytes(Path.Combine(folder, "flora-places.bin"), Joined(places.Take(12)));
-        File.WriteAllText(Path.Combine(folder, "flora.json"), JsonSerializer.Serialize(new { corners, faces, places = first, grain, kinds = said }));
+        File.WriteAllText(Path.Combine(folder, "flora.json"), JsonSerializer.Serialize(new { corners, faces, places = first, grain, rise = Rise, kinds = said }));
         Console.WriteLine($"isle: {stands.Count} kinds, {corners} corners, {faces} faces, {first} plants");
     }
 }

@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text.Json;
 using UnityEngine;
 
-// A strange island for the walk page (`ash-garden`, `cap-wood`, `whale-bones`): read from the plain files Isle/ writes (told=<folder>), so that the maker needs no code of that branch. Its ground in the colours it was told, its rocks as things one can walk among, where the sea breaks round it, and what somebody left there (IsleThings). Its plants go past the maker as they are (page/flora.js).
+// A strange island for the walk page (`ash-garden`, `cap-wood`, `whale-bones`), or home's hill (`home-hill`, told by Hill/, the village below it laid coarse): read from the plain files Isle/ writes (told=<folder>), so that the maker needs no code of that branch. Its ground in the colours it was told, its rocks as things one can walk among, where the sea breaks round it, and what somebody left there (IsleThings). Its plants go past the maker as they are (page/flora.js).
 public interface IColoured
 {
     (Color colour, float grass) ColourAt(float x, float z);
@@ -75,12 +75,16 @@ public static partial class Program
         isle = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "isle.json"))).RootElement;
         var ground = new IsleGround(key, folder, isle);
         var shore = isle.GetProperty("shore").EnumerateArray().Select(p => new Vector2(p[0].GetSingle(), p[1].GetSingle())).ToArray();
-        return new MadePlace(key, () => new SettlementPlan(key), () => ground, PlaceList.Find(HomeVillageMade.Key).kit)
+        bool hill = key == HomeHill;
+        if (hill) HomeIslandGround.Fill();
+        return new MadePlace(key, () => hill ? PlaceList.Find(HomeVillageMade.Key).Plan : new SettlementPlan(key), () => ground, PlaceList.Find(HomeVillageMade.Key).kit)
         {
             ways = () => isle.GetProperty("trail").EnumerateArray().Select((r, i) => ($"path {i}", r.EnumerateArray().Select(p => new Vector2(p[0].GetSingle(), p[2].GetSingle())).ToArray(), 0.55f)),
-            folk = _ => Array.Empty<PlacePerson>(), surf = () => new[] { (Smooth(shore), 1.5f) },
+            folk = _ => Array.Empty<PlacePerson>(), surf = shore.Length == 0 ? null : () => new[] { (Smooth(shore), 1.5f) },
         };
     }
+
+    const string HomeHill = "home-hill";
 
     static Vector2[] Smooth(Vector2[] ring)
     {
@@ -91,8 +95,9 @@ public static partial class Program
 
     const float RockCell = 11f;
 
-    static IEnumerable<Part> IsleRocks()
+    static IEnumerable<Part> IsleRocks(ITestGround ground)
     {
+        Vector3 Foot((int x, int z) cell) => new((cell.x + 0.5f) * RockCell, Mathf.Round(ground.Height((cell.x + 0.5f) * RockCell, (cell.z + 0.5f) * RockCell)), (cell.z + 0.5f) * RockCell);
         static float Q(float v) => Mathf.Round(Mathf.Clamp01(v) * 24f) / 24f;
         var cells = new Dictionary<(int, int), Soup>();
         using var r = new BinaryReader(File.OpenRead(Path.Combine(isleFolder, "rocks.bin")));
@@ -102,11 +107,11 @@ public static partial class Program
             Vector3 a = V(), b = V(), c = V(), n = V(), own = V();
             var key = (Mathf.FloorToInt((a.x + b.x + c.x) / (3f * RockCell)), Mathf.FloorToInt((a.z + b.z + c.z) / (3f * RockCell)));
             if (!cells.TryGetValue(key, out var s)) cells[key] = s = new Soup();
-            var foot = new Vector3((key.Item1 + 0.5f) * RockCell, 0f, (key.Item2 + 0.5f) * RockCell);
+            var foot = Foot(key);
             var tint = new Color(Q(own.x), Q(own.y), Q(own.z));
             bool turned = Vector3.Dot(Vector3.Cross(b - a, c - a), n) < 0f;
             s.Add(a - foot, (turned ? c : b) - foot, (turned ? b : c) - foot, Look($"rock {tint.r:0.000} {tint.g:0.000} {tint.b:0.000}", tint), 0);
         }
-        foreach (var (key, s) in cells) yield return new Part { corner = new Vector3((key.Item1 + 0.5f) * RockCell, 0f, (key.Item2 + 0.5f) * RockCell), turn = Quaternion.identity, name = "rock", levels = Levels(s) };
+        foreach (var (key, s) in cells) yield return new Part { corner = Foot(key), turn = Quaternion.identity, name = "rock", levels = Levels(s) };
     }
 }

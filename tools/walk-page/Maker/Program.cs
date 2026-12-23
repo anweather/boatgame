@@ -101,6 +101,24 @@ public static partial class Program
         return new[] { near.Split(t => Shaded(near, t)), plain, far };
     }
 
+    static Soup Sparser(Soup s, int each, float grown)
+    {
+        var piece = s.Pieces(out var sizes);
+        var sums = new (Vector3 at, int many)[sizes.Length];
+        for (int c = 0; c < s.corners.Count; c++) sums[piece[c]] = (sums[piece[c]].at + s.corners[c], sums[piece[c]].many + 1);
+        var made = new Soup();
+        for (int t = 0; t < s.Triangles; t++)
+        {
+            int own = piece[s.triangles[t * 3]];
+            bool small = sizes[own] < 1f;
+            if (small && own % each != 0) continue;
+            var middle = sums[own].at / Mathf.Max(1, sums[own].many);
+            Vector3 At(int k) => small ? middle + (s.corners[s.triangles[t * 3 + k]] - middle) * grown : s.corners[s.triangles[t * 3 + k]];
+            made.Add(At(0), At(1), At(2), s.looks[t], s.kinds[t]);
+        }
+        return made;
+    }
+
     static float Across(Part p) => p.levels[0].corners.Count == 0 ? 0f : p.levels[0].corners.Max(c => new Vector2(c.x, c.z).magnitude) * p.size;
 
     static float[] A(Vector3 p) => new[] { R(p.x), R(p.y), R(p.z) };
@@ -187,8 +205,14 @@ public static partial class Program
             }
             var s = SoupOf(m);
             if (p.fine && p.building) Roomed(s);
-            p.levels = Levels(s, p.building, shipped && !p.fine ? villageThin : 1f, s.corners.All(c => c.y < SmallThing));
+            p.levels = Levels(s, p.building, (shipped || key == HomeHill) && !p.fine ? villageThin : 1f, s.corners.All(c => c.y < SmallThing));
         });
+        if (key == HomeHill)
+            foreach (var p in parts)
+            {
+                if (p.name == "flame tree") p.levels = new[] { p.levels[1], Sparser(p.levels[1], 6, 2.3f), Sparser(p.levels[1], 13, 3.3f) };
+                p.levels[0] = p.levels[1];
+            }
         var flocks = parts.Where(p => !p.building && p.name == "birds on the air").Select(p => new[] { R(p.corner.x), R(p.corner.y + p.levels[0].corners.Average(c => c.y)), R(p.corner.z), 16f, 14f }).ToArray();
         parts.RemoveAll(p => p.name == "birds on the air" || args.Contains("without=" + p.name));
         parts.AddRange(Rest(place.key, plan, ground));
@@ -210,7 +234,7 @@ public static partial class Program
         }
         if (strange)
         {
-            parts.AddRange(IsleRocks());
+            parts.AddRange(IsleRocks(ground));
             parts.AddRange(IsleThings(key, ground));
         }
         Took($"{parts.Count} things made and thinned");
@@ -265,7 +289,7 @@ public static partial class Program
         for (int l = 0; l < 3; l++) Console.WriteLine($"maker: level {l}: {parts.Sum(p => p.levels[l].Triangles):N0} triangles laid, {parts.GroupBy(p => p.shape).Sum(g => g.First().levels[l].Triangles):N0} sent");
         Took("packed");
 
-        var land = new Land(place, plan, ground, alone ? 78f : Beyond, shipped ? new Vector2(ShipAt.x + 34f, ShipAt.z) : inside ? door.At("landing") + new Vector2(-26f, 0f) : null, inside, parts.Where(p => p.name is not ("trees" or "stones" or "rock" or "the ship")).Select(p => (p.levels[1], p.corner, p.turn, p.size)));
+        var land = new Land(place, plan, ground, alone ? 78f : Beyond, shipped ? new Vector2(ShipAt.x + 34f, ShipAt.z) : inside ? door.At("landing") + new Vector2(-26f, 0f) : null, inside || key == HomeHill, parts.Where(p => p.name is not ("trees" or "stones" or "rock" or "the ship")).Select(p => (p.levels[1], p.corner, p.turn, p.size)));
         foreach (var (name, bytes) in land.Parts()) File.WriteAllBytes(Path.Combine(folder, name + ".bin"), bytes);
         Took("the ground");
 

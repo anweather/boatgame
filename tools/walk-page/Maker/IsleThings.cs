@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// What somebody left on the strange islands of the walk page, one thing each worth finding that nothing points at, and the raft one came ashore on: a pair of scorched sandals set side by side where the hot ground ends, with their toes to the sea; a door no taller than a hand in the foot of a stalk, its lamp lit after dusk.
+// What somebody left on the strange islands of the walk page, one thing each worth finding that nothing points at, and the raft one came ashore on: a pair of scorched sandals set side by side where the hot ground ends, with their toes to the sea; a door no taller than a hand in the foot of a stalk, its lamp lit after dusk; a boat of bark with a leaf for a sail, come down the stream from somebody's hands.
 public static partial class Program
 {
     static Part Stood(ITestGround ground, KitRecipe r, float x, float z, float turn, string name, float over = 0f, bool lies = true)
@@ -55,12 +55,25 @@ public static partial class Program
         foreach (float s in new[] { -1f, 1f }) Box(r, CityLooks.Tarred, new Vector3(-0.09f + s * 0.011f, 0.026f, 0.105f), new Vector3(0.016f, 0.026f, 0.034f));
     });
 
+    static KitRecipe SmallBoat() => Made("a boat of bark", r =>
+    {
+        for (int k = -3; k <= 3; k++)
+        {
+            float wide = 0.085f * Mathf.Sqrt(1f - k * k / 12.5f);
+            Box(r, CityLooks.OldLog, new Vector3(0f, 0.012f, k * 0.045f), new Vector3(wide * 1.5f, 0.016f, 0.05f));
+            foreach (float s in new[] { -1f, 1f }) Box(r, CityLooks.OldLog, new Vector3(s * wide, 0.04f, k * 0.045f), new Vector3(0.014f, 0.055f, 0.052f), Quaternion.Euler(0f, 0f, -s * 24f));
+        }
+        Box(r, CityLooks.Pole, new Vector3(0f, 0.13f, 0.03f), new Vector3(0.009f, 0.24f, 0.009f));
+        for (int k = 0; k < 6; k++) Box(r, CityLooks.Leafage, new Vector3(0f, 0.075f + 0.032f * k, 0.03f - 0.012f * Mathf.Sin(k * 0.6f)), new Vector3(0.15f * Mathf.Sin((k + 0.8f) / 6.4f * Mathf.PI), 0.034f, 0.006f), Quaternion.Euler(10f - 5f * k, 8f, 0f));
+        Box(r, CityLooks.Madder, new Vector3(0f, 0.035f, -0.07f), new Vector3(0.03f, 0.022f, 0.03f), null, SolidShape.Dome);
+    });
+
     static IEnumerable<Part> IsleThings(string key, ITestGround ground)
     {
         foreach (var t in things)
         {
-            var recipe = t.what switch { "raft" => Raft(), "sandals" => Sandals(), "door" => Door(), _ => throw new ArgumentException(t.what) };
-            yield return Stood(ground, recipe, t.x, t.z, t.turn, t.what, t.over, t.what != "door");
+            var recipe = t.what switch { "raft" => Raft(), "sandals" => Sandals(), "door" => Door(), "small boat" => SmallBoat(), _ => throw new ArgumentException(t.what) };
+            yield return Stood(ground, recipe, t.x, t.z, t.turn, t.what, t.over, t.what is not ("door" or "small boat"));
         }
     }
 

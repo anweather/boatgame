@@ -2,8 +2,22 @@
 import { linked, program, told, within } from './gl.js';
 import * as shaders from './shaders.js';
 
-const Square = 16, Hard = /^(GiantCap|Puffball|ShelfStump|WhaleRibs|Backbone|JawGate|Seat|Hearth|WindWall|Cairn|CinderStones|SulphurVent|BankLedge|DeadThorn|BrushTree|StormLeft|WarmPools|Driftwood|Palm|Oak|Birch|RedPine|GreyStones|Sarsen|FallenPalm|RottenPalm|Forest|Snail)/, Lies = /^(Driftwood|StormLeft|FallenPalm|RottenPalm)/, Alike = /^(BoneCrust|Fireweed|CinderStones|BrushTree|DeadThorn|StepLog|Cairn|Bracken|GlowMoss|BankMoss|BankLedge|WetStreak|LaidBranch|ShelfStump|Marram|SeaKale|AirKelp|KelpHeap|Backbone) /, Round = 24;
+const Square = 16, Hard = /^(GiantCap|Puffball|ShelfStump|WhaleRibs|Backbone|JawGate|Seat|Hearth|WindWall|Cairn|CinderStones|SulphurVent|BankLedge|DeadThorn|BrushTree|StormLeft|WarmPools|Driftwood|Palm|Oak|Birch|RedPine|GreyStones|Sarsen|FallenPalm|RottenPalm|Forest|HillTree|Candlenut|Bamboo|Ironwood|ButtressTree|Pandanus|TreeFern|TreeHeliotrope|TropicalAlmond|BeachMahogany|Breadfruit|TallTree|MossLog|Worn|Peg|Pole)/, Lies = /^(Driftwood|StormLeft|FallenPalm|RottenPalm)/, Alike = /^(BoneCrust|Fireweed|CinderStones|BrushTree|DeadThorn|StepLog|Cairn|Bracken|GlowMoss|BankMoss|BankLedge|WetStreak|LaidBranch|ShelfStump|Marram|SeaKale|AirKelp|KelpHeap|Backbone|WoodFern|HillTree|Candlenut|Bamboo|ButtressTree|Taro|Ironwood|SwordGrass|Naupaka|TreeFern|Pandanus|Ginger|Palm|SpiderLily|RowWater|HillBush|Orchid|Husks|TreeHeliotrope|TropicalAlmond|BeachMahogany|MossLog|Croton|FallenFruit) /, Round = 24;
 const hashed = (n) => ((Math.imul(n ^ (n >>> 13), 0x5bd1e995) >>> 8) & 0xffff) / 65536;
+
+function fewer(all, most) {
+  const filled = all.flatMap(([k, lists]) => lists.map((list, l) => ({ lists, l, held: l < 2 && k.reach * k.most > 2.5 })).filter((o) => o.lists[o.l].length));
+  let left = filled.length;
+  for (const { lists, l, held } of filled.sort((a, b) => a.lists[a.l].length - b.lists[b.l].length)) {
+    if (left <= most) return;
+    if (held) continue;
+    const to = [l + 1, l - 1, l + 2, l - 2].find((o) => lists[o]?.length);
+    if (to === undefined) continue;
+    for (const v of lists[l]) lists[to].push(v);
+    lists[l].length = 0;
+    left--;
+  }
+}
 
 export class Plants {
   constructor(town) {
@@ -36,7 +50,7 @@ export class Plants {
       const by = new Map();
       for (let i = k.first; i < k.first + k.count; i++) {
         const o = i * 9, q = [small(6, i), small(7, i), small(8, i)];
-        this.places.set([wide(0, i) / f.grain, wide(1, i) / 200 - 40, wide(2, i) / f.grain, (p[9 * m + i] / 255) * k.most, ...q, (p[10 * m + i] / 255) * k.most, (p[11 * m + i] / 255) * k.most], o);
+        this.places.set([wide(0, i) / f.grain, wide(1, i) / f.rise - 40, wide(2, i) / f.grain, (p[9 * m + i] / 255) * k.most, ...q, (p[10 * m + i] / 255) * k.most, (p[11 * m + i] / 255) * k.most], o);
         const x = this.places[o], y = this.places[o + 1], z = this.places[o + 2], key = Math.floor(x / Square) * 4096 + Math.floor(z / Square), far = reach * Math.max(this.places[o + 3], this.places[o + 7]);
         let c = by.get(key);
         if (!c) by.set(key, (c = { own: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] }));
@@ -104,6 +118,7 @@ export class Plants {
       if (only && !only(k)) continue;
       const tall = k.reach * k.most, sparse = tall < 1.6, reaches = k.levels.map((l, i) => l.to * can.flora * share * (i === k.levels.length - 1 && sparse ? 1 : 1)), last = Math.min(reaches.at(-1), can.floraTo * (tall > 3 ? 4 : 1)), own = can.floraFew ? k.as : k, lists = by.get(own) ?? k.levels.map(() => []);
       by.set(own, lists);
+      if (tall > 2.5 && reaches.length > 2) reaches[1] = Math.max(reaches[1], 26);
       for (const c of k.cells) {
         const far = Math.hypot(...[0, 1, 2].map((a) => Math.max(c.lo[a] - eye[a], 0, eye[a] - c.hi[a])));
         if (far > last || (seen && !within(seen, c.lo, c.hi))) continue;
@@ -122,6 +137,7 @@ export class Plants {
         }
       }
     }
+    fewer([...by], can.floraDraws ?? 1e9);
     const out = [...by].flatMap(([k, lists]) => lists.flatMap((list, l) => (list.length ? [{ k, level: k.levels[l], list }] : [])));
     for (const { level, list } of out) {
       triangles += (level.tris * list.length) / 2;
@@ -220,8 +236,8 @@ export class Flora {
   }
 
   mirrored(all, counted) {
-    let left = this.can.floraFew ? 24e3 : 2e5;
-    this.call(this.s, 'seen', all, counted, (d) => d.k.reach * d.k.most > 3 && d.level !== d.k.levels[0] && (left -= d.level.tris * d.count) > 0);
+    let left = this.can.floraFew ? 24e3 : 2e5, draws = this.can.floraFew ? 2 : 99;
+    this.call(this.s, 'seen', all, counted, (d) => d.k.reach * d.k.most > 3 && d.level !== d.k.levels[0] && (left -= d.level.tris * d.count) > 0 && draws-- > 0);
   }
 
   casts(which, seen, middle, half) {

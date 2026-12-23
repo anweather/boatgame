@@ -519,6 +519,7 @@ void main() {
 in vec3 at;
 in vec4 way;
 uniform vec3 body, stain;
+uniform float shaded;
 out vec4 colour;
 void main() {
   float side = way.y, far = distance(at, eye), quick = 0.55 + 0.75 * way.z, s = way.x - clock * quick;
@@ -528,12 +529,12 @@ void main() {
   vec2 k = vec2(s * 1.6 + 0.8 * noise(vec2(way.x * 0.7, side * 3.0)), side * 5.0 + 0.6 * sin(way.x * 0.9));
   float a = noise(k), b = noise(k + vec2(0.18, 0.0)), c = noise(k + vec2(0.0, 0.18)), fine = noise(k * vec2(2.7, 1.9) + 5.0);
   vec3 n = normalize(vec3((a - b) * 1.5 * fades, 1.0, (a - c) * 1.5 * fades)), ray = (at - eye) / far, flipped = reflect(ray, n);
-  flipped.y = abs(flipped.y);
+  flipped.y = mix(0.65, abs(flipped.y), shaded);
   float facing = clamp(dot(-ray, n), 0.0, 1.0), fresnel = 0.05 + 0.95 * pow(1.0 - facing, 4.0);
   vec3 own = mix(body, stain, way.w * (0.45 + 0.4 * noise(vec2(s * 0.5, side * 2.5)))) * (0.8 + 0.3 * a);
   vec3 lit = own * (skyLight(vec3(0.0, 1.0, 0.0)) + sunLight * clamp(sunWay.y, 0.0, 1.0) * 0.6);
-  lit = mix(lit, airOf(flipped), clamp(fresnel, 0.0, 0.85));
-  lit += sunLight * pow(max(dot(flipped, sunWay), 0.0), 220.0) * 1.6;
+  lit = mix(lit, airOf(flipped) * shaded, clamp(fresnel, 0.0, 0.85));
+  lit += shaded * shaded * sunLight * pow(max(dot(flipped, sunWay), 0.0), 220.0) * 1.6;
   float foam = smoothstep(0.62, 0.86, a * 0.6 + fine * 0.5) * (0.25 + 0.75 * way.z) + smoothstep(0.14, 0.02, bank) * smoothstep(0.35, 0.7, fine);
   lit = mix(lit, vec3(0.86) * (skyLight(vec3(0.0, 1.0, 0.0)) + sunLight * 0.45), clamp(foam, 0.0, 1.0) * 0.6);
   colour = toned(hazed(lit, at));

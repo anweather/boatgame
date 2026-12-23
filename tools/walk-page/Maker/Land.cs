@@ -27,7 +27,7 @@ public sealed class Land
     public Land(MadePlace place, SettlementPlan plan, ITestGround ground, float beyond, Vector2? out_, bool sheer, IEnumerable<(Soup soup, Vector3 corner, Quaternion turn, float size)> stood)
     {
         this.ground = ground;
-        if (sheer) HighStep = 0.03f;
+        if (sheer) HighStep = ground is IColoured ? 0.02f : 0.03f;
         this.stood = stood.ToList();
         var at = plan.buildings.Select(b => b.at).DefaultIfEmpty(Vector2.one * ground.Size * 0.5f).ToList();
         float x0 = at.Min(p => p.x) - beyond, x1 = at.Max(p => p.x) + beyond, z0 = at.Min(p => p.y) - beyond, z1 = at.Max(p => p.y) + beyond;

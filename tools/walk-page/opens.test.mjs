@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { opened } from './look.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url)), out = join(here, 'out'), only = process.env.ONLY?.split(','), places = JSON.parse(readFileSync(join(here, 'places.json'), 'utf8')).places.filter((p) => !only || only.includes(p.key));
+const here = dirname(fileURLToPath(import.meta.url)), out = join(here, 'out'), only = (process.env.ONLY || undefined)?.split(','), places = JSON.parse(readFileSync(join(here, 'places.json'), 'utf8')).places.filter((p) => !only || only.includes(p.key));
 
 test('every place opens and nothing goes wrong', { concurrency: 3 }, async (t) => {
   await Promise.all(places.map((place) => t.test(place.name, { skip: existsSync(join(out, place.key, '0.json')) ? false : 'the page is not made' }, async () => {

@@ -120,7 +120,7 @@ export class Brook {
   draw(all, seen, counted) {
     const { gl, s, said } = this;
     gl.useProgram(s.p);
-    told(gl, s, { ...all, seen, body: said.body, stain: said.stain ?? said.body });
+    told(gl, s, { ...all, seen, body: said.body, stain: said.stain ?? said.body, shaded: said.shaded ?? 1 });
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);

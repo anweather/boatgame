@@ -38,7 +38,8 @@ export class Town {
     const size = new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true);
     this.facts = JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + size)));
     this.bytes = bytes.subarray(4 + size);
-    if (across) this.facts.cell = this.facts.flora ? 66 : across;
+    if (this.facts.flora) this.facts.cell = across ? 66 : 48;
+    else if (across) this.facts.cell = across;
     this.shapes = this.facts.shapes.map((step) => ({ step }));
     this.read((name) => this.section(name), this.shapes, [0, 1, 2]);
     for (const i of this.facts.late ?? []) this.shapes[i].late = true;
