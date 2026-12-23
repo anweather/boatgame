@@ -538,6 +538,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
             }
             if (force != null) systems.weatherTime = double.NaN;
             using (Cost.Of("Sky.StartRegion")) StartRegion(at, unwrapped);
+            StormsOut(at, toward);
             float still, calm;
             using (Cost.Of("Sky.Here"))
             {
@@ -708,7 +709,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     {
         var grey = Color.Lerp(weatherGrey, global::Air.Grey(weatherGrey), FogLook).linear;
         Shader.SetGlobalVector(HazeGreyId, new Vector4(grey.r, grey.g, grey.b, 1f));
-        SetV(SkyHereId, new Vector4(hereLook.z, Mathf.Clamp01(Mathf.Max(Here.Dark, Here.Seen.rainSheet) / WetDeckHazeFull), 0f, 0f));
+        SetV(SkyHereId, new Vector4(hereLook.z, Mathf.Clamp01(Mathf.Max(Here.Dark, Here.Seen.rainSheet) / WetDeckHazeFull), Here.Seen.overcast, 0f));
         if (!Far.IsDrawn) Far.Fill(horizonLight);
         var mean = Far.Mean;
         AirHere = AirHere.Hazed(new Color(mean.x, mean.y, mean.z).gamma, Far).Lying(FogAloft.Of(FogDriftsStrength, FogAdded, horizonMean, aloftMean, Lid(Here.Seen)));
@@ -836,6 +837,16 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public float landCloudReach = 1400f;
     readonly System.Collections.Generic.List<IslandSeen> lands = new();
     readonly Vector4[] landClouds = new Vector4[4];
+    static readonly int StormAfarId = Shader.PropertyToID("_StormAfar"), StormAfarWayId = Shader.PropertyToID("_StormAfarWay");
+    readonly Vector4[] stormsAfar = new Vector4[StormsAfar.Most];
+
+    void StormsOut(Vector2 at, Vector2 toward)
+    {
+        int count = CloudFluff.Strength > 0f && force == null ? StormsAfar.Find(systems, at, World.By, stormsAfar) : 0;
+        Shader.SetGlobalVectorArray(StormAfarId, stormsAfar);
+        SetV(StormAfarWayId, StormsAfar.Way(toward, cloudBase, cloudTop, count));
+    }
+
     static readonly int LandId = Shader.PropertyToID("_CloudLand4");
 
     void LandClouds(Vector2 at)

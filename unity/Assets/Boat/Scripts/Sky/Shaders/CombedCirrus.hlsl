@@ -1,5 +1,5 @@
 // The combed cirrus (#1491, -cirrus-combed; CirrusCombed.cs, its drawings CirrusWisps.cs): mares' tails of three sizes in loose groups, each a
-// drawn bundle standing in the sky seen from its own side, and the sheets ahead of a front; what light they take (CombedLight).
+// drawn bundle standing in the sky seen from its own side, and the sheets ahead of a front; none stands under some fourteen degrees, where its bundle seen from the side was a tick or a comma; what light they take (CombedLight).
 #ifndef BOAT_COMBED_CIRRUS
 #define BOAT_COMBED_CIRRUS
 
@@ -10,10 +10,10 @@ static const float2 WispTilt = float2(0.98058, 0.19612), WispReach = float2(-340
 static const float2 PartedWithin = float2(21000.0, 13500.0);
 static const float2 PartedNarrow = float2(0.32, 0.60), PartedLong = float2(0.50, 1.0), PartedBack = float2(-0.03, 0.27);
 static const float PartedApart = 0.085, PartedTurn = 0.13, PartedBody = 0.62;
-static const float WispAcross = 0.17, WispLowest = 0.05, WispTurn = 0.5, WispOwnTurn = 0.25, WispTurnSize = 90000.0;
-static const float2 WispLow = float2(0.09, 0.34), SmallLow = float2(0.16, 0.30), WispEndOn = float2(0.08, 0.30);
+static const float WispAcross = 0.17, WispLowest = 0.24, WispTurn = 0.5, WispOwnTurn = 0.25, WispTurnSize = 90000.0;
+static const float2 WispLow = float2(0.24, 0.52), SmallLow = float2(0.45, 0.65), WispEndOn = float2(0.08, 0.30);
 static const float SheetRaised = 0.38, SheetTurn = 0.05, SheetFall = 0.03, SheetFallBend = 1.4, SheetLeanMost = 1.8;
-static const float2 WispsShown = float2(0.42, 0.45), SmallShown = float2(0.2, 0.25), SheetsShown = float2(0.35, 0.9);
+static const float2 WispsShown = float2(0.3, 0.38), SmallShown = float2(0.08, 0.14), SheetsShown = float2(0.35, 0.9);
 static const float2 WispStrength = float2(0.28, 0.7), SmallStrength = float2(0.15, 0.45), SheetStrength = float2(0.7, 1.0);
 static const float2 GroupSize = float2(45000.0, 24000.0), GroupFrom = float2(5.0, 4.0);
 static const float GroupLeast = 0.43, FlowAlong = 120000.0, FlowReach = 16000.0;

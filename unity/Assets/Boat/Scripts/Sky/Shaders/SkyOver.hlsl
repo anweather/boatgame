@@ -5,6 +5,7 @@
 float4 _FogLook;
 #include "FogDrifts.hlsl"
 float4 _SkyHere;
+#include "OvercastEvening.hlsl"
 static const float GloomDims = 0.55, DryDeckHaze = 0.12, MurkDepth = 0.4, LowestRise = 0.02;
 static const float BreakHazeInFront = 0.6, BreakHazePhase = 0.8;
 
@@ -73,7 +74,8 @@ SkyAir SkyAirAt(float3 d, float3 sun, float disc)
 
 half3 SkySeen(SkyAir a, float3 d, float3 sun, float3 night, float4 clouds, float bands, half3 haze, float curtains = 1.0)
 {
-    float3 sky = lerp(Veils(d, sun, Cirrus(d, sun, night)) * lerp(1.0, GloomDims, _SkyHere.x * a.shut), DeckGrey(a.atmos), a.deck * a.shut);
+    clouds = OvercastAtEvening(clouds, d, sun);
+    float3 sky = lerp(StormsAfar(d, sun, Veils(d, sun, Cirrus(d, sun, night)), haze) * lerp(1.0, GloomDims, _SkyHere.x * a.shut), DeckGrey(a.atmos), a.deck * a.shut);
     sky = lerp(sky, haze, smoothstep(0.0, MurkShieldFull, _StormMurk));
     float near = a.near * a.shut * lerp(DryDeckHaze, 1.0, _SkyHere.y);
     float3 seen = HazeUnderDeck(clouds.rgb + sky * clouds.a, d, a.atmos, near);

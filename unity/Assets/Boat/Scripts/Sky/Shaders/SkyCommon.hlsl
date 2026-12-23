@@ -774,6 +774,8 @@ float LandAt(float2 xz)
     return land;
 }
 
+float StormMarched(float2 xz);
+
 float NearStormTower(float4 wide)
 {
     return smoothstep(0.02, 0.22, wide.g) * smoothstep(0.05, 0.3, wide.b);
@@ -788,6 +790,7 @@ float Anvil(float3 q, float layer, float2 at, bool fine)
     if (band <= 0.0) return 0.0;
     float amount = NearStormTower(wide) * band;
     if (amount < 0.05) return 0.0;
+    amount *= StormMarched(at);
     float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / float3(8000.0, 4000.0, 8000.0) + 0.4, 0).r;
     if (fine)
         n = n * (1.0 - AnvilFeather) + (SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 1500.0 + 0.7, 0).r * 0.6
@@ -798,6 +801,8 @@ float Anvil(float3 q, float layer, float2 at, bool fine)
 #include "HeapShapes.hlsl"
 
 #include "BrokenOvercast.hlsl"
+
+#include "StormAfar.hlsl"
 
 #include "HeapsDensity.hlsl"
 
@@ -1289,7 +1294,7 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
             rainAbove = Region(p.xz + stray);
             sheetAbove = Region2(p.xz + stray).b;
             shaft = saturate(max(rainAbove.g, rainAbove.b) * 2.5);
-            rain = max(saturate((rainAbove.b - 0.35) * 2.5) * lerp(0.25, RainShaft, shaft), saturate(sheetAbove * 2.2 - 1.0) * 0.5);
+            rain = max(saturate((rainAbove.b - 0.35) * 2.5) * lerp(0.25, RainShaft, shaft) * StormMarched(p.xz), saturate(sheetAbove * 2.2 - 1.0) * 0.5);
         }
         if (rain > 0.0)
         {
