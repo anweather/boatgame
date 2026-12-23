@@ -16,7 +16,7 @@ public static class Counts
 
     static string Minutes(IEnumerable<double> seconds, int of)
     {
-        var s = seconds.Where(x => !double.IsNaN(x)).ToList();
+        var s = seconds.Where(x => x <= Evening.Length).ToList();
         return $"{100.0 * s.Count / of:0}% ({(s.Count == 0 ? "-" : $"{Middle(s) / 60.0:0}")})";
     }
 
@@ -33,6 +33,9 @@ public static class Counts
         ("the ship ordered", g => Minutes(g.Select(e => e.orderedAt), g.Count)),
         ("the ship in the first hour", g => Share(g, e => e.shipAt < Evening.Hour)),
         ("standing at the city at the end", g => $"{Middle(g.Select(e => (double)e.standing)):0}"),
+        ("bronze the village's asks pay in coin, first / second / third hour", g => string.Join(" / ", Enumerable.Range(0, 3).Select(h => $"{Middle(g.SelectMany(e => e.offered).Where(o => o.giver == EveningWorld.HomeKey && (int)(o.played / Evening.Hour) == h).Select(o => (double)o.coins)):0}"))),
+        ("of all earned, spent on anything but food", g => $"{100.0 * g.Sum(e => e.spent.Where(s => s.Key is not ("food" or "goods for asks" or "cargo")).Sum(s => s.Value)) / Math.Max(1, g.Sum(e => e.Earned)):0}%"),
+        ("minutes a passage, the middle", g => $"{Middle(g.SelectMany(e => e.passages)):0}"),
         ("boards with nothing taken and nothing in hand", g => $"{100.0 * g.Sum(e => e.boardsBare) / Math.Max(1, g.Sum(e => e.boardsLooked)):0}% of {g.Sum(e => e.boardsLooked)}"),
         ("evenings with 10 minutes or more of nothing to do", g => Share(g, e => e.IdleMinutes >= 10.0)),
         ("minutes of nothing to do, middle / worst tenth", g => $"{Middle(g.Select(e => e.IdleMinutes)):0} / {g.Select(e => e.IdleMinutes).OrderBy(x => x).ElementAt(g.Count * 9 / 10):0}"),
@@ -44,10 +47,25 @@ public static class Counts
         ("evenings an hour passed with nothing new", g => Share(g, e => e.LongestWithoutNew(_ => true) >= Evening.Hour)),
         ("evenings an hour passed with no new place", g => Share(g, e => e.LongestWithoutNew(k => k is "landed" or "sighted") >= Evening.Hour)),
         ("storms on the boat (light / worse)", g => $"{g.Sum(e => e.dangers.Count(d => d.storm && d.size < 1f / 3f))} / {g.Sum(e => e.dangers.Count(d => d.storm && d.size >= 1f / 3f))}"),
-        ("storms with under a minute's sign", g => $"{g.Sum(e => e.dangers.Count(d => d.storm && d.warnedPlayed < 60.0))}"),
+        ("storms with under a minute between their first sign and the rain", g => $"{g.Sum(e => e.dangers.Count(d => d.storm && d.SignBefore < 60.0))}"),
+        ("storms the hurried passage ran into without stopping", g => $"{g.Sum(e => e.dangers.Count(d => d.storm && !d.stopped))}"),
+        ("minutes from a storm's first sign to its rain, the middle", g => $"{Middle(g.SelectMany(e => e.dangers).Where(d => d.storm).Select(d => d.SignBefore / 60.0)):0.0}"),
         ("gales (under a minute's sign)", g => $"{g.Sum(e => e.dangers.Count(d => !d.storm))} ({g.Sum(e => e.dangers.Count(d => !d.storm && d.warnedPlayed < 60.0))})"),
         ("calls made while the people sleep", g => $"{100.0 * g.Sum(e => e.callsAsleep) / Math.Max(1, g.Sum(e => e.calls)):0}%"),
     };
+
+    static readonly string[] Told =
+    {
+        "earned, bronze", "coins held", "the canoe: evenings", "the city reached", "islands landed", "minutes a passage", "asks offered that", "evenings one ask", "evenings with an hour of coins", "of all earned", "bronze the village's", "evenings an hour passed with nothing", "evenings an hour passed with no new", "evenings with 10 minutes", "storms the hurried", "storms on the boat", "minutes from a storm's",
+    };
+
+    public static string Mends(IReadOnlyList<(string name, List<Evening> evenings)> sets)
+    {
+        var rows = Told.Select(t => Array.Find(Rows, r => r.name.StartsWith(t, StringComparison.Ordinal))).ToList();
+        var sb = new StringBuilder($"{sets[0].evenings.Count} evenings a rule\n\n| | {string.Join(" | ", sets.Select(s => s.name))} |\n|---|{string.Concat(sets.Select(_ => "---|"))}\n");
+        foreach (var (name, of) in rows) sb.Append($"| {name} | {string.Join(" | ", sets.Select(s => of(s.evenings)))} |\n");
+        return sb.ToString();
+    }
 
     public static string Table(List<Evening> all)
     {

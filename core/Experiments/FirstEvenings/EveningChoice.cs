@@ -71,6 +71,8 @@ public sealed partial class EveningCrew
 
     void SellPaidInKind()
     {
+        if (at == Home)
+            foreach (var g in chest.goods.Keys.ToList()) chest.MoveGood(purse, g, chest.Has(g));
         var need = new HashSet<string>(Active().SelectMany(a => a.steps).Where(st => st.kind == DeedKind.Gave && !st.Done).Select(st => st.what));
         int got = 0;
         foreach (var g in purse.goods.Keys.ToList())
@@ -84,6 +86,9 @@ public sealed partial class EveningCrew
             int keep = Math.Min(purse.Has(g), Math.Max(0, KitNeed(g) - kit.Has(g)));
             if (keep > 0) purse.MoveGood(kit, g, keep);
             got += economy.Sell(purse, at, g, purse.Has(g));
+            if (purse.Has(g) == 0) continue;
+            if (at == Home) purse.MoveGood(chest, g, purse.Has(g));
+            else if (Room < Ashore.Kg(boat) * CrewPace.Default.kitShareOfHold) purse.MoveGood(economy.At(at).chest, g, purse.Has(g));
         }
         if (got > 0) Say($"Sold goods we were paid in for {Coins_(got)}.".Replace("we were", players == 1 ? "you were" : "you were"));
     }
@@ -102,6 +107,13 @@ public sealed partial class EveningCrew
         }
         if (boat == AskBoat.Raft && at == Home)
         {
+            int worth = kept.goods.Sum(g => g.Value * Goods.Value(g.Key));
+            if (worth > 0 && purse.coins >= worth + Shipyard.CoinsFor(Build.Canoe) + temper.floatCoins)
+            {
+                purse.MoveCoins(s.chest, worth);
+                Spent("the canoe", worth);
+                foreach (var g in kept.goods.Keys.ToList()) kept.MoveGood(kit, g, kept.Has(g));
+            }
             int cost = Shipyard.CostOfCanoe(economy, kit, at);
             if (cost >= 0 && purse.coins - cost >= temper.floatCoins)
             {
@@ -163,6 +175,7 @@ public sealed partial class EveningCrew
             if (boat == AskBoat.Raft)
             {
                 if (Held < Shipyard.CoinsFor(Build.Canoe) + temper.floatCoins) return false;
+                if (kept.goods.Count > 0) return false;
                 int cost = Shipyard.CostOfCanoe(economy, kit, Home);
                 return cost < 0 || cost > Held;
             }
@@ -175,18 +188,25 @@ public sealed partial class EveningCrew
 
     List<Ask> Board()
     {
-        var board = AskBoard.For(e.seed, at, day, sea, AskBoard.Slots, rules.pace);
+        var board = BoardTrial.For(e.seed, at, day, sea, Reach, rules);
         var asks = new List<Ask>();
         foreach (var a in board)
         {
             if (!known.TryGetValue(a.id, out var kept))
             {
                 economy.Offer(a);
+                if (rules.choreShare < 1f && a.steps.TrueForAll(st => st.where == a.giver || st.where == Deed.Anywhere)) Cut(a);
                 known[a.id] = kept = a;
             }
             asks.Add(kept);
         }
         return asks;
+    }
+
+    void Cut(Ask a)
+    {
+        a.reward.coins = (int)(a.reward.coins * rules.choreShare);
+        for (int k = 0; k < a.reward.goods.Count; k++) a.reward.goods[k] = new KeyValuePair<string, int>(a.reward.goods[k].Key, (int)Math.Ceiling(a.reward.goods[k].Value * rules.choreShare));
     }
 
     int Pay(Ask a) => a.reward.coins + (int)(InKindShare * a.reward.goods.Sum(g => Math.Min(g.Value, (int)(Mathf.Max(0f, Room) / Mathf.Max(0.01f, Goods.Of(g.Key).kg))) * Goods.Value(g.Key)));
@@ -206,7 +226,7 @@ public sealed partial class EveningCrew
             if (r.minutes > 0 && r.stops.Any(p => sea.KmBetween(at, p) > temper.farKm)) score *= 0.5;
             if (!noted.ContainsKey(a.id))
             {
-                var o = noted[a.id] = new Offered { id = a.id, kind = a.archetype, what = What(a), giver = a.giver, to = a.steps[^1].where == a.giver ? a.steps[0].where : a.steps[^1].where, why = r.why, played = played, rate = rate, score = score, pay = Pay(a), ownMarket = r.ownMarket };
+                var o = noted[a.id] = new Offered { id = a.id, kind = a.archetype, what = What(a), giver = a.giver, to = a.steps[^1].where == a.giver ? a.steps[0].where : a.steps[^1].where, why = r.why, played = played, rate = rate, score = score, pay = Pay(a), coins = a.reward.coins, ownMarket = r.ownMarket };
                 o.worth = r.why == Why.Can && score >= temper.leastRate;
                 e.offered.Add(o);
             }
@@ -517,7 +537,7 @@ public sealed partial class EveningCrew
         }
     }
 
-    bool WantsKit => boat == AskBoat.Raft && Held >= Shipyard.CoinsFor(Build.Canoe) + temper.floatCoins && Shipyard.GoodsFor(Build.Canoe).Any(g => kit.Has(g.good) < g.count);
+    bool WantsKit => kept.goods.Count == 0 && boat == AskBoat.Raft && Held >= Shipyard.CoinsFor(Build.Canoe) + temper.floatCoins && Shipyard.GoodsFor(Build.Canoe).Any(g => kit.Has(g.good) < g.count);
 
     void GatherKit()
     {

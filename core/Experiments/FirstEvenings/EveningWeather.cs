@@ -1,4 +1,4 @@
-// The seed's own weather read for a boat (WeatherAhead, HurryWatch: the wind felt, the storm overhead and its size, what a hurried passage stops for, how far one sees), on a grid of places and minutes shared by every crew of a seed, and the boats' pace in it: the core's measured speeds off the wind at each wind level (C70's table) with the way made good, or the oars' way straight into it (B354 to B357) where that is quicker, and none in a gale (B357).
+// The seed's own weather read for a boat (WeatherAhead, HurryWatch: the wind felt, the storm overhead and its size, whether one comes here within its signs' lead and what the hurried passage makes of it, how far one sees), on a grid of places and minutes shared by every crew of a seed, and the boats' pace in it: the core's measured speeds off the wind at each wind level (C70's table) with the way made good, or the oars' way straight into it (B354 to B357) where that is quicker, and none in a gale (B357).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -8,35 +8,35 @@ using UnityEngine;
 
 public readonly struct SeaNow
 {
-    public readonly float level, storm, size, see, sun, hour, veil;
+    public readonly float level, size, see, sun;
     public readonly Vector2 toward;
+    public readonly bool comes, overhead;
     public readonly Hurry.Why signs;
 
-    public SeaNow(WeatherAhead.Moment m, float size, Hurry.Why signs)
+    public SeaNow(WeatherAhead.Moment m, bool overhead, float size, bool comes, Hurry.Why signs)
     {
         level = m.strength;
-        storm = m.storm;
-        this.size = size;
         see = Mathf.Min(m.see, Air.ReachIn(m.local.humidity) * Mathf.Log(5f));
         sun = m.sunHeight;
-        hour = m.hour;
-        veil = Mathf.Max(m.local.high, m.local.mid);
         toward = m.wind.sqrMagnitude > 1e-6f ? m.wind.normalized : Vector2.up;
+        this.overhead = overhead;
+        this.size = size;
+        this.comes = comes;
         this.signs = signs;
     }
-
-    public bool Overhead => storm >= WeatherAhead.StormOverhead;
 }
 
 public sealed class EveningWeather
 {
-    public const float Cell = 500f;
-    public const double Every = 120.0;
+    public const float Cell = 500f, WindCell = 1000f, TowerSeen = 12000f;
+    public const double Every = 120.0, WindEvery = 240.0;
 
     public readonly int seed;
     readonly PaceSettings pace;
     readonly WeatherCells.Systems systems = new();
     readonly Dictionary<(int, int, int), SeaNow> read = new();
+    readonly Dictionary<(int, int, int), WeatherAhead.Moment> winds = new();
+    readonly Dictionary<(int, int, int), bool> storms = new();
 
     public EveningWeather(int seed, PaceSettings pace)
     {
@@ -46,14 +46,38 @@ public sealed class EveningWeather
 
     public SeaNow At(Vector2 place, double world)
     {
-        var key = ((int)Mathf.Round(place.x / Cell), (int)Mathf.Round(place.y / Cell), (int)(world / Every));
-        if (read.TryGetValue(key, out var now)) return now;
-        var at = new Vector2(key.Item1 * Cell, key.Item2 * Cell);
-        double t = key.Item3 * Every;
-        var m = WeatherAhead.At(seed, at, t, pace, 0f, Sky.DefaultLatitude, systems);
-        float size = m.storm >= WeatherAhead.StormOverhead ? WeatherAhead.SizeAt(seed, at, t, pace) : 0f;
-        read[key] = now = new SeaNow(m, size, HurryWatch.Signs(seed, at, t, pace, 0f));
-        return now;
+        int x = Mathf.RoundToInt(place.x / Cell), y = Mathf.RoundToInt(place.y / Cell), tick = (int)(world / Every);
+        if (read.TryGetValue((x, y, tick), out var now)) return now;
+        var at = new Vector2(x * Cell, y * Cell);
+        double t = tick * Every;
+        int lead = (int)(Mathf.Min(Storms.Weather.Lead(pace), HurryWatch.LooksFurthest) / Every);
+        bool overhead = StormAt(x, y, tick), comes = false;
+        for (int k = 1; k <= lead && !comes; k++) comes = StormAt(x, y, tick + k) && !StormAt(x, y, tick + k - 1);
+        now = new SeaNow(Wind(place, world), overhead, overhead ? WeatherAhead.SizeAt(seed, at, t, pace) : 0f, comes, comes ? HurryWatch.Signs(seed, at, t, pace, 0f) : Hurry.Why.None);
+        return read[(x, y, tick)] = now;
+    }
+
+    WeatherAhead.Moment Wind(Vector2 place, double world)
+    {
+        var key = (Mathf.RoundToInt(place.x / WindCell), Mathf.RoundToInt(place.y / WindCell), (int)(world / WindEvery));
+        if (winds.TryGetValue(key, out var m)) return m;
+        return winds[key] = WeatherAhead.At(seed, new Vector2(key.Item1 * WindCell, key.Item2 * WindCell), key.Item3 * WindEvery, pace, 0f, Sky.DefaultLatitude, systems);
+    }
+
+    bool StormAt(int x, int y, int tick)
+    {
+        if (storms.TryGetValue((x, y, tick), out var over)) return over;
+        return storms[(x, y, tick)] = Storms.Weather.Here(seed, new Vector2(x * Cell, y * Cell), tick * Every, pace, 0f, systems) >= Storms.Weather.Over;
+    }
+
+    public bool StormComes(Vector2 at, double world) => !double.IsNaN(WeatherKinds.Next(Storms.Weather, seed, at, world, 0f, pace, Mathf.Min(Storms.Weather.Lead(pace), HurryWatch.LooksFurthest), HurryWatch.LooksStep));
+
+    public (bool comes, bool veil, bool tower) SignsAt(Vector2 place, double world)
+    {
+        var m = WeatherAhead.At(seed, place, world, pace, 0f, Sky.DefaultLatitude, systems);
+        bool tower = false;
+        for (int i = 0; i < Storms.Count(systems); i++) tower |= systems.sites[i].towers >= WeatherAhead.TowersAt && (systems.sites[i].at - place).magnitude < TowerSeen;
+        return (StormComes(place, world), Mathf.Max(m.local.high, m.local.mid) >= WeatherAhead.SignAt, tower);
     }
 }
 

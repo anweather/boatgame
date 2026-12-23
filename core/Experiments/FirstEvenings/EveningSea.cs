@@ -10,6 +10,8 @@ public sealed class EveningSea : IAskWorld
     public readonly HashSet<int> sighted = new(), charted = new(), visited = new();
     readonly Dictionary<int, Isle> byKey = new();
     readonly Dictionary<int, List<int>> nearest = new();
+    readonly Dictionary<(int, int, float), float> ways = new();
+    int waysKnown = -1;
 
     public EveningSea(EveningWorld world)
     {
@@ -79,6 +81,17 @@ public sealed class EveningSea : IAskWorld
     }
 
     public float WayKm(int from, int to, float reachKm)
+    {
+        if (waysKnown != sighted.Count)
+        {
+            ways.Clear();
+            waysKnown = sighted.Count;
+        }
+        if (ways.TryGetValue((from, to, reachKm), out var known)) return known;
+        return ways[(from, to, reachKm)] = Sum(from, to, reachKm);
+    }
+
+    float Sum(int from, int to, float reachKm)
     {
         var way = Way(from, to, reachKm);
         if (way == null) return float.PositiveInfinity;

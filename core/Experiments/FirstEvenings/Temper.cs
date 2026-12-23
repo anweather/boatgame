@@ -50,6 +50,34 @@ public sealed class EveningRules
     public AskPace pace = AskPace.Default;
     public ShipPrice price = ShipPrice.Default;
     public PaceSettings weather = PaceSettings.Default;
+    public bool stormsStopTheHurry, homeLane, canoeKitKept, oneSomewhereNew, withinReach;
+    public float landShare = 1f, choreShare = 1f;
+    public string[] notOffered = System.Array.Empty<string>();
+    public int daysApart, reserveMilli = Economy.ReserveMilli;
+
+    public bool BoardAsBuilt => notOffered.Length == 0 && daysApart == 0 && !oneSomewhereNew && !withinReach;
+
+    static readonly AskPace LongerRace = new() { raceTimes = 2f };
+    static readonly string[] NoRuleYet = { "raise", "hunt", "weather" };
 
     public static readonly EveningRules AsBuilt = new();
+
+    public static readonly EveningRules[] Mends =
+    {
+        AsBuilt,
+        new() { name = "a storm's signs stop the hurry", stormsStopTheHurry = true },
+        new() { name = "a trade ship from the city calls at the village", homeLane = true },
+        new() { name = "the village keeps the first canoe's timber and resin", canoeKitKept = true },
+        new() { name = "both: the trade ship and the timber kept", homeLane = true, canoeKitKept = true },
+        new() { name = "no ask the game cannot do", notOffered = NoRuleYet },
+        new() { name = "nor an ask past the boat's reach", notOffered = NoRuleYet, withinReach = true },
+        new() { name = "a race's time twice the fair pace's, not 1.15", pace = LongerRace },
+        new() { name = "no ask hung again within three days", daysApart = 3 },
+        new() { name = "the board mended: those four together", pace = LongerRace, notOffered = NoRuleYet, withinReach = true, daysApart = 3 },
+        new() { name = "the hurry eases for land at half the distance", landShare = 0.5f },
+        new() { name = "the first ask leads somewhere new in reach", oneSomewhereNew = true },
+        new() { name = "one ask near by, not three", pace = new AskPace { nearAsks = 1 } },
+        new() { name = "jobs on the asker's own shore pay half", choreShare = 0.5f },
+        new() { name = "the three mends: the storm's stop, the trade ship and timber, the board", pace = LongerRace, stormsStopTheHurry = true, homeLane = true, canoeKitKept = true, notOffered = NoRuleYet, withinReach = true, daysApart = 3 },
+    };
 }

@@ -21,7 +21,7 @@ public sealed class Offered
     public Why why;
     public double played, rate, score;
     public bool taken, failed, ownMarket, worth;
-    public int pay;
+    public int pay, coins;
 
     public string Same => $"{kind}|{what}|{giver}|{to}";
 }
@@ -30,7 +30,10 @@ public sealed class Danger
 {
     public double played, warnedPlayed, warnedWorld;
     public float size;
-    public bool storm, crossedInto;
+    public double comesBefore, veilBefore, towerBefore;
+
+    public double SignBefore => Math.Max(comesBefore, Math.Max(veilBefore, towerBefore));
+    public bool storm, stopped;
 }
 
 public sealed class Evening
@@ -46,6 +49,7 @@ public sealed class Evening
     public readonly List<(double played, string kind, int pay)> paid = new();
     public readonly List<(double played, double minutes)> idle = new();
     public readonly List<(double played, int coins, bool blocked)> purse = new();
+    public readonly List<double> passages = new();
     public readonly SortedDictionary<string, int> spent = new(StringComparer.Ordinal);
     public readonly SortedDictionary<string, double> time = new(StringComparer.Ordinal);
     public int boardsLooked, boardsBare, calls, callsAsleep, stormsWaited, turnedBack, landed, standing, coins, cityKm;

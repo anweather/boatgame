@@ -6,7 +6,7 @@ using UnityEngine;
 
 public sealed partial class EveningCrew
 {
-    const double Step = 60.0, MostPassage = 5 * 3600.0, MostWait = 2 * 3600.0, SignsForget = 600.0;
+    const double Step = 60.0, MostPassage = 5 * 3600.0, MostWait = 2 * 3600.0, SignsForget = 600.0, LooksBack = 1500.0;
     const float DeckEye = 2.5f, BeachEye = 2.5f, StormLead = 900f, Harms = 1f / 3f, NightSun = -0.1f;
     const string Parcel = "parcel", Passenger = "passenger", Water = "fresh water";
 
@@ -18,7 +18,7 @@ public sealed partial class EveningCrew
     public readonly Temper temper;
     public readonly Economy economy;
     public readonly Journal journal = new();
-    public readonly Hoard purse = new(HoardKind.Purse), chest = new(HoardKind.Chest), cargo = new(HoardKind.Strongbox), kit = new(HoardKind.Strongbox);
+    public readonly Hoard purse = new(HoardKind.Purse), chest = new(HoardKind.Chest), cargo = new(HoardKind.Strongbox), kit = new(HoardKind.Strongbox), kept = new(HoardKind.Chest);
     public readonly Provisions provisions = new();
     public readonly Shipyard yard;
     public readonly List<Harm> harm = new();
@@ -28,7 +28,8 @@ public sealed partial class EveningCrew
     int at = EveningWorld.WreckKey, day, cargoTo = -1;
     Vector2 pos;
     double foodClock, signPlayed = double.NaN, signWorld, signLast, windPlayed = double.NaN;
-    bool under, galing;
+    bool under, galing, held;
+    readonly List<(double played, double world, Vector2 at)> track = new();
     readonly long coinsAtStart;
     readonly Dictionary<string, Ask> known = new();
     readonly Dictionary<string, Offered> noted = new();
@@ -56,16 +57,20 @@ public sealed partial class EveningCrew
             economy.Add(i.key == Home ? Settlement.Home(world.seed, i.key, i.Goods, i.Fish) : Settlement.Make(world.seed, i.key, i.people.Value, i.Goods, i.Fish));
         }
         economy.At(Home).works = new VillageWorks(Home, world.city) { wornInDay = false };
+        if (rules.homeLane && world.city >= 0) economy.Lane(Home, world.city);
+        economy.reserveMilli = rules.reserveMilli;
         yard = new Shipyard(world.city, rules.price);
+        if (rules.canoeKitKept)
+            foreach (var g in Shipyard.GoodsFor(Build.Canoe)) economy.At(Home).chest.MoveGood(kept, g.good, g.count);
         journal.deliveredStanding = rules.pace.deliveredStanding;
         pos = sea.Of(at).centre;
         coinsAtStart = Coins;
         if (world.city >= 0) e.cityKm = (int)sea.KmBetween(Home, world.city);
     }
 
-    long Coins => economy.Coins(purse, chest, cargo, kit, provisions.stores);
+    long Coins => economy.Coins(purse, chest, cargo, kit, kept, provisions.stores);
 
-    float Reach => boat == AskBoat.Raft ? rules.pace.raftReachKm : boat == AskBoat.Canoe ? rules.pace.canoeReachKm : 1000f;
+    public float Reach => boat == AskBoat.Raft ? rules.pace.raftReachKm : boat == AskBoat.Canoe ? rules.pace.canoeReachKm : 1000f;
 
     float Hour => rules.weather.HourAt(now, 0f);
 
@@ -188,19 +193,21 @@ public sealed partial class EveningCrew
 
     float LandNear(Vector2 p) => world.isles.Min(i => (i.centre - p).magnitude - i.land);
 
-    bool Danger(SeaNow s) => s.signs == Hurry.Why.Storm || s.Overhead;
+    static bool Storming(SeaNow s) => s.comes || s.overhead;
+
+    bool HurryStops(SeaNow s) => rules.stormsStopTheHurry ? s.comes : s.signs == Hurry.Why.Storm;
 
     void WaitOutWeather()
     {
         var s = weather.At(pos, now);
-        bool storm = temper.heedsSigns && Danger(s);
+        bool storm = temper.heedsSigns && Storming(s);
         if (!storm && s.level < BoatWay.Gale) return;
         double was = now;
         if (storm) e.stormsWaited++;
         while (!Over && now - was < MostWait)
         {
             s = weather.At(pos, now);
-            if (!(temper.heedsSigns && Danger(s)) && s.level < BoatWay.Gale) break;
+            if (!(temper.heedsSigns && Storming(s)) && s.level < BoatWay.Gale) break;
             Pass(300.0, Ashore.RestTimes, "waiting for weather");
         }
         Say(storm ? $"The sky says storm. {Crew} stayed ashore {(now - was) / 60.0 / Ashore.RestTimes:0} minutes until it had gone by." : $"Too much wind to put out; {(now - was) / 60.0 / Ashore.RestTimes:0} minutes' wait.");
@@ -227,6 +234,7 @@ public sealed partial class EveningCrew
             if (Sail(pos + dir * length, null, way[k])) continue;
             return false;
         }
+        e.passages.Add((played - began) / 60.0);
         Arrive(to, $"{(boat == AskBoat.Raft ? "The raft" : boat == AskBoat.Canoe ? "The canoe" : "The ship")} came in at {(sea.visited.Contains(to) ? Called(to) : "a new shore")} after {(played - began) / 60.0:0} minutes ({(now - world0) / 3600.0:0.0} hours by the sun's clock).");
         return true;
     }
@@ -234,16 +242,20 @@ public sealed partial class EveningCrew
     bool Sail(Vector2 goal, Func<bool> until, int landfall)
     {
         double began = now;
+        track.Clear();
         while (now - began < MostPassage && !Over)
         {
             var left = goal - pos;
             if (left.magnitude < 1f || until != null && until()) return true;
             var s = weather.At(pos, now);
+            track.Add((played, now, pos));
             if (Meet(s) && temper.heedsSigns && landfall >= 0 && Shelter(goal)) return false;
             float v = BoatWay.MetresASecond(boat, s, left.normalized);
             double dt = v > 0.01f ? Math.Min(Step, left.magnitude / v) : Step;
-            bool stopped = Danger(s) || landfall >= 0 && left.magnitude < Hurry.Ahead(v);
-            float top = stopped ? 1f : Hurry.TopFor(LandNear(pos), float.PositiveInfinity, v);
+            held |= HurryStops(s);
+            if (!Storming(s)) held = false;
+            bool stopped = HurryStops(s) || landfall >= 0 && left.magnitude < Hurry.Ahead(v);
+            float top = stopped ? 1f : Hurry.TopFor(LandNear(pos) / rules.landShare, float.PositiveInfinity, v);
             Pass(dt, top, "sailing");
             pos += left.normalized * (float)(v * dt);
             e.km += v * dt / 1000.0;
@@ -257,28 +269,28 @@ public sealed partial class EveningCrew
 
     bool Meet(SeaNow s)
     {
-        bool sign = s.signs == Hurry.Why.Storm || s.veil >= WeatherAhead.SignAt;
+        bool sign = s.comes;
         bool first = false;
-        if (sign || s.Overhead)
+        if (sign || s.overhead)
         {
             if (double.IsNaN(signPlayed))
             {
-                first = s.signs == Hurry.Why.Storm;
+                first = true;
                 signPlayed = played;
                 signWorld = now;
-                if (!s.Overhead) Say("High cloud thickens and the light goes grey: a storm is on its way.");
+                if (!s.overhead) Say("High cloud thickens and the light goes grey: a storm is on its way.");
             }
             signLast = now;
         }
         else if (now - signLast > SignsForget) signPlayed = double.NaN;
-        if (s.Overhead && !under) Struck(s);
-        under = s.Overhead;
+        if (s.overhead && !under) Struck(s);
+        under = s.overhead;
         if (s.level >= 3f)
         {
             if (double.IsNaN(windPlayed)) windPlayed = played;
         }
         else windPlayed = double.NaN;
-        bool gale = s.level >= BoatWay.Gale && !s.Overhead;
+        bool gale = s.level >= BoatWay.Gale && !s.overhead;
         if (gale && !galing) e.dangers.Add(new Danger { played = played, warnedPlayed = played - windPlayed, size = s.level });
         galing = gale;
         return first;
@@ -286,7 +298,7 @@ public sealed partial class EveningCrew
 
     void Struck(SeaNow s)
     {
-        e.dangers.Add(new Danger { played = played, warnedPlayed = played - signPlayed, warnedWorld = now - signWorld, size = s.size, storm = true });
+        e.dangers.Add(Before(new Danger { played = played, warnedPlayed = played - signPlayed, warnedWorld = now - signWorld, size = s.size, storm = true, stopped = held }));
         if (e.seen.All(x => x.what != "a storm")) New("weather", "a storm");
         if (s.size < Harms)
         {
@@ -299,6 +311,21 @@ public sealed partial class EveningCrew
         bool lost = boat == AskBoat.Raft && cargo.goods.Count > 0;
         if (boat == AskBoat.Raft) cargo.goods.Clear();
         Say($"A {Storms.Kind(s.size)} storm is on the boat. No way can be made; {(boat == AskBoat.Raft ? "a log splits" : "a line parts")}{(lost ? " and the cargo goes over the side" : "")}.");
+    }
+
+    Danger Before(Danger d)
+    {
+        double left = track[0].world;
+        for (double back = now; back > now - LooksBack; back -= EveningWeather.Every)
+        {
+            int k = back <= left ? 0 : track.FindLastIndex(t => t.world <= back);
+            double before = played - track[k].played + Math.Max(0.0, left - back);
+            var (comes, veil, tower) = weather.SignsAt(track[k].at, back);
+            if (comes) d.comesBefore = before;
+            if (veil) d.veilBefore = before;
+            if (tower) d.towerBefore = before;
+        }
+        return d;
     }
 
     bool Shelter(Vector2 goal)
