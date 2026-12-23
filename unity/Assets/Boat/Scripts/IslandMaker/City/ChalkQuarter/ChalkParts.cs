@@ -495,6 +495,7 @@ public static class ChalkParts
 
     public static float Flight(KitRecipe r, Vector3 foot, Vector3 head, float wide, string tread = Oak, string side = DarkOak, bool solid = false, float thick = 0.06f)
     {
+        r.ladders.Add((foot, head, wide));
         r.Begin(KitPart.Stair, tread);
         float rise = head.y - foot.y;
         int n = Mathf.Max(2, Mathf.CeilToInt(rise / 0.205f));

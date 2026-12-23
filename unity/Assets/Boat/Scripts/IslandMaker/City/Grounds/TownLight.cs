@@ -104,7 +104,7 @@ public sealed class TownLight
         var thinner = new KitThin[things.Count];
         foreach (var t in things) _ = t.recipe.Leaves;
         if (things.Count > 0) _ = height(things[0].corner.x, things[0].corner.z);
-        System.Threading.Tasks.Parallel.For(0, lots.Count, n =>
+        LowWork.For(0, lots.Count, n =>
         {
             for (int l = 0; l < count; l++) shapes[l][n] = new KitShapes();
             for (int i = lots[n].from; i < lots[n].to; i++)
@@ -206,7 +206,7 @@ public sealed class TownLight
         for (int tries = 0; tries < 24; tries++, by = by.Looser(Loosened))
         {
             var now = by;
-            System.Threading.Tasks.Parallel.For(0, lots.Count, n =>
+            LowWork.For(0, lots.Count, n =>
             {
                 shapes[n] = new KitShapes();
                 for (int i = lots[n].from; i < lots[n].to; i++) made[order[i]] = thinner[order[i]].At(now, shapes[n]);

@@ -54,6 +54,11 @@ public static class IslandHomes
         }
     }
 
+    public static void Handed(int seed, List<PlacedIsland> placed, WorldSites sites)
+    {
+        lock (worlds) worlds[seed] = (placed, sites);
+    }
+
     public static int NearestCity(WorldSites w, Vector2 at) => w.cityKeys.OrderBy(k => global::World.Distance(w.CentreOf(k), at)).First();
 
     public static IEnumerable<IslandHome> On(int seed, PlacedIsland p)

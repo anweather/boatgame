@@ -145,6 +145,11 @@ public sealed partial class GroundStep : RaisingStep
         if (g.skin != null)
         {
             g.fine = RaisedIsland.MakeMesh("Island, fine", g.skin.verts, g.skin.normals, g.skin.colors, g.skin.tris);
+            if (g.skinLooks != null)
+            {
+                g.fine.SetUVs(1, g.skinLooks);
+                g.fine.SetUVs(2, g.skinOvers);
+            }
             g.fine.RecalculateBounds();
             island.near.Add(RaisedIsland.Part(island.root.transform, "Ground, fine", g.fine, material));
             var solids = new Mesh[g.solids.Length + 1];

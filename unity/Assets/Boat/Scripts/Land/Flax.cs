@@ -26,6 +26,7 @@ public static partial class Flax
             {
                 var xz = plan.centre + new Vector2(x + (Seeded.Unit(plan.seed, 310000 + index) - 0.5f) * cell, z + (Seeded.Unit(plan.seed, 350000 + index) - 0.5f) * cell);
                 if ((xz - plan.centre).magnitude > landTo) continue;
+                if (plan.laid != null && plan.laid.Bare(xz - plan.centre)) continue;
                 float h = plan.Shape(xz, out _, out float rock, out float ashore);
                 if (h < 0.8f || h > 4f || ashore < 6f || ashore > 45f || rock > 0.2f) continue;
                 float dx = plan.Height(xz + new Vector2(1.5f, 0f)) - plan.Height(xz - new Vector2(1.5f, 0f));

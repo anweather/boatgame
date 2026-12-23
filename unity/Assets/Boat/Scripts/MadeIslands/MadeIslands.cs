@@ -543,6 +543,7 @@ public sealed class MadeIslands : IIslandSource
             }
             w.sites = WorldSites.Make(worldSeed, placed);
             w.sites.LayWays(handMade);
+            if (HomesLand.On) IslandHomes.Handed(worldSeed, placed, w.sites);
             worlds[worldSeed] = w;
             return w;
         }
@@ -909,6 +910,7 @@ public sealed class MadeIslands : IIslandSource
         var ground = new MadeGround(shape, plan.half, step);
         if (background) ground.Warm();
         plan.made = ground;
+        if (HomesLand.On) HomesLand.Of(w.seed, p, w.sites, shape, sites, ground, plan)?.GiveTo(plan);
         lock (took) parts[(w.seed, p.key)] = (t1 - t0, t2 - t1, t3 - t2, Clock() - t3);
         lock (w)
         {

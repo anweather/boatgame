@@ -92,6 +92,8 @@ public sealed class HomesLaid
         return best;
     }
 
+    public IEnumerable<Vector2> Stands() => Plan().pieces.Select(p => new Vector2(p.corner.x, p.corner.z));
+
     public SettlementPlan Plan()
     {
         if (plan != null) return plan;
@@ -145,12 +147,12 @@ public sealed class HomesMaker
         laid = new HomesLaid { key = key, home = home, ground = ground, hand = hand };
     }
 
-    public static HomesLaid Lay(IslandHome home, string key = null, HomesHand hand = null)
+    public static HomesLaid Lay(IslandHome home, string key = null, HomesHand hand = null, Func<Vector2, float> drawn = null)
     {
         hand ??= HomesHands.Of(home.people);
         if (hand == null) return null;
         key ??= $"home-{home.worldSeed}-{home.island.key}-{(int)home.kind}";
-        var ground = new IslandHomeGround(home, key);
+        var ground = new IslandHomeGround(home, key, drawn);
         HomesLaid best = null;
         foreach (var (rise, hard, byRoad) in new[] { (Rise, false, false), (RiseLeast, false, false), (Rise, true, false), (Rise, false, true), (RiseLeast, true, true) })
         {

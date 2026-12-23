@@ -49,6 +49,13 @@ public static class CountryBoneKit
 
     static float U(int seed, int k, int salt) => BoneSkin.U(seed, k, salt);
 
+    static void InFromTheDoor(KitRecipe r)
+    {
+        if (r.rooms.Count == 0 || r.thresholds.Count == 0) return;
+        var door = r.thresholds[0];
+        r.rooms.Add(new KitRoom(new Vector3(door.lo.x - 0.15f, door.lo.y, door.hi.z - 0.1f), new Vector3(door.hi.x + 0.15f, door.hi.y, r.rooms[0].lo.z + 0.1f), false));
+    }
+
     public static KitRecipe Make(SettlementBuilding h, Func<Vector2, float> below = null)
     {
         var r = new KitRecipe(BoneLandingKit.Id, h.kit, h.kit == Byre ? BuildingRole.Works : BuildingRole.PoorHouse, h.kit == Byre, h.wide, h.deep, h.seed) { floor = BoneParts.Floor };
@@ -62,6 +69,7 @@ public static class CountryBoneKit
                 break;
             case Hut:
                 BoneHouses.Hut(r, own, false);
+                InFromTheDoor(r);
                 BoneLight.Of(r, own);
                 break;
             case Byre: Byred(r, h); break;
