@@ -44,6 +44,15 @@ public sealed partial class EveningCrew
     partial void Hung(List<Ask> board);
     partial void Began(int to);
     partial void Came(int to);
+    partial void WentAshore(Isle isle);
+    partial void Cares(ref float forCoins, ref int forNew);
+    partial void Dares(ref float km);
+    partial void Terms(AskTerms terms);
+    partial void Climbs(ref bool climbs);
+    partial void Shelters(ref bool heeds);
+    partial void CameUp(Isle isle);
+    partial void RidesOut(ref float metresASecond, SeaNow sea, Vector2 heading);
+    partial void Restless(ref bool none);
     readonly List<(double played, double world, Vector2 at)> track = new();
     public readonly List<Passed> passed = new();
     readonly long coinsAtStart;
@@ -225,6 +234,7 @@ public sealed partial class EveningCrew
     {
         float v = BoatWay.MetresASecond(boat, s, heading);
         Rigged(ref v, s, heading);
+        RidesOut(ref v, s, heading);
         return v;
     }
 
@@ -234,17 +244,27 @@ public sealed partial class EveningCrew
 
     static bool HurryStops(SeaNow s) => s.signs == Hurry.Why.Storm;
 
+    bool HeedsSigns
+    {
+        get
+        {
+            bool heeds = temper.heedsSigns;
+            Shelters(ref heeds);
+            return heeds;
+        }
+    }
+
     void WaitOutWeather()
     {
         var s = weather.At(pos, now);
-        bool storm = temper.heedsSigns && Storming(s);
+        bool storm = HeedsSigns && Storming(s);
         if (!storm && s.level < BoatWay.Gale) return;
         double was = now;
         if (storm) e.stormsWaited++;
         while (!Over && now - was < MostWait)
         {
             s = weather.At(pos, now);
-            if (!(temper.heedsSigns && Storming(s)) && s.level < BoatWay.Gale) break;
+            if (!(HeedsSigns && Storming(s)) && s.level < BoatWay.Gale) break;
             Pass(300.0, Ashore.RestTimes, "waiting for weather");
         }
         Say(storm ? $"The sky says storm. {Crew} stayed ashore {(now - was) / 60.0 / Ashore.RestTimes:0} minutes until it had gone by." : $"Too much wind to put out; {(now - was) / 60.0 / Ashore.RestTimes:0} minutes' wait.");
@@ -287,7 +307,7 @@ public sealed partial class EveningCrew
             if (left.magnitude < 1f || until != null && until()) return true;
             var s = weather.At(pos, now);
             track.Add((played, now, pos));
-            if (Meet(s) && temper.heedsSigns && landfall >= 0 && Shelter(goal)) return false;
+            if (Meet(s) && HeedsSigns && landfall >= 0 && Shelter(goal)) return false;
             float v = Speed(s, left.normalized);
             double dt = v > 0.01f ? Math.Min(Step, left.magnitude / v) : Step;
             held |= HurryStops(s);
@@ -393,9 +413,13 @@ public sealed partial class EveningCrew
         New("landed", i.name);
         Say($"First time ashore at {i.name}: {i.Biome.name.ToLowerInvariant()}{(i.draw.Length > 0 ? $", {i.draw}" : "")}{(i.people == null ? "; nobody lives here" : "")}.");
         if (to == world.city) e.cityAt = played;
-        if (temper.climbs)
+        WentAshore(i);
+        bool climbs = temper.climbs;
+        Climbs(ref climbs);
+        if (climbs)
         {
             Pass(Ashore.Hilltop * 60.0, 1.0, "ashore");
+            CameUp(i);
             LookRound(i.peak + BeachEye, $"from the top of {i.name}");
         }
     }

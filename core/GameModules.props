@@ -161,6 +161,7 @@
     <GameModuleFile Include="$(Game)Goals/Deed.cs"                                       Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Economy.cs"                                    Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Goods.cs"                                      Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/HalfWay.cs"                                    Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Hirelings.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Hoard.cs"                                      Module="goals" />
     <GameModuleFile Include="$(Game)Goals/IceTrade.cs"                                   Module="goals" />
@@ -177,6 +178,7 @@
     <GameModuleFile Include="$(Game)Goals/TradeCargo.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Trader.cs"                                     Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Untold.cs"                                     Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/Unwalked.cs"                                   Module="goals" />
     <GameModuleFile Include="$(Game)Goals/VillageWorks.cs"                               Module="goals" />
     <GameModuleFile Include="$(Game)Goals/YardOffers.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/YardQuote.cs"                                  Module="goals" />
@@ -211,6 +213,7 @@
     <GameModuleFile Include="$(Game)Talk/Reasons.cs"                                     Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Speech.cs"                                      Module="talk" />
     <GameModuleFile Include="$(Game)Talk/SpokenAsk.cs"                                   Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/Tales.cs"                                       Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TalkSettings.cs"                                Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TalkTown.cs"                                    Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TalkWords.cs"                                   Module="talk" />
