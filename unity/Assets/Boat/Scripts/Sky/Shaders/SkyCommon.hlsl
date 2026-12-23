@@ -410,7 +410,7 @@ float3 SkyTinted(float3 d, float3 sun)
     return lerp(_SunColor.rgb, dot(_SunColor.rgb, Lum), _SunsetBlue.x * (1.0 - toward * toward));
 }
 
-float OpenGlowHere();
+float OpenGlowHere(float up);
 
 static const float3 HazeNeutral = float3(0.8, 0.86, 0.93);
 static const float HazeNeutralShare = 0.9, HazeNeutralTo = 0.16;
@@ -425,7 +425,7 @@ float3 Atmosphere(float3 d, float3 sun, float disc)
     float low = 1.0 - saturate(sun.y / SunLowFrom);
     float nu = saturate(dot(air, sun));
     col *= lerp(1.0, LowSunWarmth, low * nu * nu * nu * nu);
-    [branch] if (_Afterglow.x > 0.0) col = lerp(col, GlowSky(air, sun) * OpenGlowHere(), GlowSkyShare());
+    [branch] if (_Afterglow.x > 0.0) col = lerp(col, GlowSky(air, sun) * OpenGlowHere(air.y), GlowSkyShare());
     float edge = lerp(0.99955, SunLowEdge, low);
     float shape = smoothstep(edge, lerp(0.9998, SunLowEdge + 0.00004, low), dot(d, sun)) * disc;
     float3 high = _SunColor * through * 20.0 * lerp(1.0, SunLowBright, low);
@@ -847,18 +847,25 @@ static const float3 CastDark = float3(0.07, 0.125, 0.27), CastPale = float3(1.5,
 static const float CastClears = 3.0, CastGathers = 1.2;
 static const float LandCapFrom = 0.12, LandCapGone = 0.3;
 static const float CastWall = 1.2, CastWedge = 3.5, CastBurnLeast = 0.5, CastRough = 1.6;
-static float CastHere = 0.0, CastWay = 0.0, CastOver = 0.0, DampRound = 0.0, GreyRound = 0.0;
-static const float RoundMip = 3.0, CastRoundFrom = 0.12, CastRoundFull = 0.24, OpensFrom = 0.34, OpensLess = 0.08, OpensTill = 0.62, OpensCloses = 4.0, SplitFrom = 0.45, SplitWhole = 0.55, SplitShare = 0.55, SplitLower = 0.6, SplitScale = 0.6, SplitShift = 15000.0, OpenGlow = 0.6;
+static float CastHere = 0.0, CastWay = 0.0, CastOver = 0.0, DampRound = 0.0, GreyRound = 0.0, OpensHere = 0.0;
+static const float RoundMip = 3.0, CastRoundFrom = 0.12, CastRoundFull = 0.24, OpensFrom = 0.365, OpensOwn = 1.0, OpensGreyFrom = 0.2, OpensGreyGone = 0.35, OpensAbove = 2500.0, OpensLess = 0.04, OpensTill = 0.62, OpensCloses = 4.0, SplitFrom = 0.49, SplitWhole = 0.54, SplitShare = 0.55, SplitLower = 0.72, SplitScale = 0.6, SplitShift = 15000.0, OpenGlow = 1.5, OpenGlowFrom = 0.02, OpenGlowTo = 0.2;
+
+float OpensUnder(float overcast)
+{
+    return (1.0 - smoothstep(OpensGreyFrom, OpensGreyGone, overcast)) * (1.0 - smoothstep(_CloudBase, _CloudBase + OpensAbove, _WorldSpaceCameraPos.y));
+}
 
 float HeapsAir(float air)
 {
     float past = max(DampRound - OpensFrom, 0.0), closing = max(DampRound - OpensTill, 0.0);
-    return air * min(1.0, (min(DampRound, OpensFrom) + past * OpensLess + closing * closing * OpensCloses) / max(DampRound, 1e-3));
+    float level = min(DampRound, OpensFrom) + past * OpensLess + closing * closing * OpensCloses;
+    float opened = clamp(level * _CloudCoverage + (air - DampRound * _CloudCoverage) * OpensOwn, 0.0, air);
+    return lerp(air, opened, OpensHere);
 }
 
 float HeapsSplit()
 {
-    return smoothstep(SplitFrom, SplitWhole, DampRound);
+    return smoothstep(SplitFrom, SplitWhole, DampRound) * OpensHere;
 }
 
 static const float GreyFrom = 0.4, GreyFull = 0.52, GreyBent = 0.3, GreyRollDeep = 0.8;
@@ -871,16 +878,19 @@ float CastShare(float2 xz, out float whole)
     if (_CloudFluff <= 0.0) return 0.0;
     float4 broad = RegionAt(xz, CastMip), round = RegionAt(xz, RoundMip);
     DampRound = round.r;
+    OpensHere = OpensUnder(round.a);
     GreyRound = smoothstep(GreyFrom, GreyFull, round.a);
     whole = smoothstep(CastFull, CastWhole, broad.a);
-    return saturate(_CloudFluff) * smoothstep(CastFrom, CastFull, broad.a) * smoothstep(CastRoundFrom, CastRoundFull, round.a) * (1.0 - smoothstep(0.02, 0.1, max(broad.b, broad.g)));
+    return saturate(_CloudFluff) * smoothstep(CastFrom, CastFull, broad.a) * smoothstep(CastRoundFrom, CastRoundFull, round.a) * (1.0 - smoothstep(0.02, 0.1, max(round.b, round.g)));
 }
 
-float OpenGlowHere()
+float OpenGlowHere(float up)
 {
     if (_CloudFluff <= 0.0 || SeaOfCloudSeen()) return 1.0;
-    DampRound = RegionAt(_WorldSpaceCameraPos.xz, RoundMip).r;
-    return 1.0 + OpenGlow * HeapsSplit();
+    float4 round = RegionAt(_WorldSpaceCameraPos.xz, RoundMip);
+    DampRound = round.r;
+    OpensHere = OpensUnder(round.a);
+    return 1.0 + OpenGlow * HeapsSplit() * smoothstep(OpenGlowFrom, OpenGlowTo, up);
 }
 
 float CastNoise(float2 xz, float slice)
@@ -1520,11 +1530,11 @@ float3 GoldHeld(float3 c, float gold)
     return c * lerp(1.0, held / most, gold);
 }
 
-static const float EdgeBurns = 0.9, EdgeThin = 1.1, EdgeRound = 2.0;
+static const float EdgeBurns = 1.1, EdgeThin = 1.1, EdgeRound = 2.0, EdgeNear = 15000.0, EdgeFar = 45000.0;
 
 float3 BurningEdge(float3 d, float3 sun, float3 p, float dist, float od)
 {
-    float toward = GlowToward(d, sun);
+    float toward = GlowToward(d, sun) * (1.0 - smoothstep(EdgeNear, EdgeFar, dist));
     return GlowTint(EdgeBurns * pow(toward, EdgeRound) * exp(-EdgeThin * od) * GlowReaches(p.y, dist, toward)) * (_Afterglow.x * _Afterglow.z * HeapsSplit());
 }
 
