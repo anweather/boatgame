@@ -21,7 +21,8 @@ Varyings LitPassVertex(Attributes input)
 {
     Varyings o;
     o.uv = input.texcoord * _BaseMap_ST.xy + _BaseMap_ST.zw;
-    o.positionWS = BenchSwayed(input.positionOS.xyz, input.normalOS);
+    benchShift = BenchSwayed(input.positionOS.xyz, input.normalOS) - input.positionOS.xyz;
+    o.positionWS = input.positionOS.xyz + benchShift;
     o.normalWS = _BenchMoves.x > 0.0 ? normalize(input.normalOS) : input.normalOS;
     o.positionCS = TransformWorldToHClip(o.positionWS);
     return o;

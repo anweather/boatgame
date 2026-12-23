@@ -129,9 +129,11 @@ float BenchKindled(float3 p)
     return smoothstep(when - 0.03, when + 0.03, _BenchGlows.w * 1.1 - 0.03);
 }
 
+static float3 benchShift = 0.0;
+
 float3 TransformObjectToWorld(float3 p)
 {
-    return p;
+    return p + benchShift;
 }
 
 float4 TransformWorldToHClip(float3 p)
