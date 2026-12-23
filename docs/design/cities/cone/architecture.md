@@ -28,7 +28,7 @@ name (C36), sized to its plot; the kit's sizes are the plan's.
 |---|---|---|---|
 | terrace house (a house, to five; 2 floors) | 6 x 10 | 5.4 x 8.3, 5.0 high | a lava floor and a pumice floor backed into the terrace, a flat roof walked on, a red ohia in a lava trough at the door |
 | fern hut (the poor) | 4 x 6 | 3.8 x 5.0, 3.2 high | one room of dry clinker walls against the terrace face, a pioneer-fern lean-to on tree-fern rafters rising to the face, a warm-rock bed under it |
-| fire temple (the great building, open) | 24 x 24 | 23.6 x 23.6, 8.1 high | three lava courses stepped up to a court open to the plume, a fire kept on it, pumice pillars round |
+| fire temple (the great building, open) | 24 x 24 | 23.6 x 23.6, 15.4 high | three lava courses stepped up to a court open to the plume, a fire kept on it, ten tall pumice pillars round, seen over the terraces (C122) |
 | black-sand slip (the yard) | 16 x 40 | 15.6 x 39.6, 9.4 high | a lava slip on tree-fern rollers from the street to the water, the ship on lava keel blocks and ohia shores, a fern shed at the street, ohia, plank and pumice floats stacked beside her, a steam box, sheer legs at the water |
 | obsidian market (the market, open; the kit's) | 16 x 12 | 15.0 x 11.0, 2.8 high | the widest terrace: knapping floors and stalls under fern awnings on ohia posts |
 | forge (smiths) | 6 x 12 | 6.0 x 11.8, 6.6 high | a lava barrel vault into the terrace face, glowing at night, its clinker chimney up through the face; a yard before it under a fern awning, the anvil and the quench tub |

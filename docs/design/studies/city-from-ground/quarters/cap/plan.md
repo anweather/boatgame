@@ -73,6 +73,6 @@ doorway; every room is entered by a real door and clear; the same twice; triangl
 - From 300 m out the houses are specks: the caps carry the outline alone. At dusk the glow is weaker over the water than the guide
   promises ("the town shines out over the sea").
 - The ground is a stand-in here, one colour a patch; close to, the street and litter are the plainest thing in every picture.
-- Rooms have a table, seats and a lamp only; the bench has no figure but a capsule; the upper rooms have no stair inside.
+- The bench has no figure but a capsule. (The rooms, bare here, were made after: `inside/`.)
 - Under the giant caps at noon the Crawl is dim to the point of drab: the game's own light must judge it.
 - The black specks on some caps are old moss seen dark against the sky; they may want to go.

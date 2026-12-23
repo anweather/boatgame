@@ -69,6 +69,7 @@ Shader "Boat/Land"
         #include "SandPatch.hlsl"
         #include "../../World/Shaders/ValleyCells.hlsl"
         #include "../../World/Shaders/FireLight.hlsl"
+        #include "../../World/Shaders/LowSun.hlsl"
 
         float _SeaLevel, _SeaUnder;
         TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
@@ -464,7 +465,8 @@ Shader "Boat/Land"
                     float gathered = clamp(1.0 + squeeze * 0.4 * saturate(deep / 0.7) * exp(-deep / 6.0), 0.75, 1.6);
                     sunHere *= gathered * gathered * 1.2;
                 }
-                half3 lit = light.color * (saturate(dot(n, light.direction)) * light.shadowAttenuation * sunHere) + SampleSH(n) * ((1.0 - palmShade.g) * GroundShadeAt(input.positionCS));
+                half3 lit = light.color * ((saturate(dot(n, light.direction)) + LowSunGrazing(n, light.direction)) * light.shadowAttenuation * sunHere) + SampleSH(n)
+                    * ((1.0 - palmShade.g) * GroundShadeAt(input.positionCS));
                 SkyClosedOff(lit, SampleSH(n) * ((1.0 - palmShade.g) * GroundShadeAt(input.positionCS)), input.local);
                 lit += FireLightShadowedOn(p, n, 0.25, _EffectTime, GetNormalizedScreenSpaceUV(input.positionCS));
                 float3 view = normalize(_WorldSpaceCameraPos - p);
@@ -528,6 +530,7 @@ Shader "Boat/Land"
 
             half4 Frag(Shadowed input) : SV_Target
             {
+                LowSunThin(input.positionWS, _LightDirection, LowSunThinned(input.positionWS));
                 #ifdef LOD_FADE_CROSSFADE
                 LODFadeCrossFade(input.positionCS);
                 #endif

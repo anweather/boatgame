@@ -15,6 +15,8 @@ public interface IVillageHomes
     IReadOnlyList<HutPlan.Hut> Huts(int seed);
 
     IReadOnlyList<VillageRoom> Rooms(int seed);
+
+    bool CoversTheLoom { get; }
 }
 
 public sealed class VillageRoom

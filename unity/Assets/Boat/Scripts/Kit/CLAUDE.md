@@ -9,7 +9,7 @@ worn and fine tints, `CityLook.Bone`, `WornTint`, `FineTint`, filled by its city
 
 - **Is:** `Boat.Kit` (this folder, plain, built in the core): `KitRecipe` (a recipe: its parts, rooms, openings, doors,
   rests and the ship's room), `KitParts` (the parts as plan shapes: posts, beams, gables, roofs, arches), `KitSolid` (one
-  shape in one look, `SolidShape`, and its triangles, `KitCost`), `KitGrown` (`Grown`: soft bodies laid as smooth sheets, tubes and leaves, a `GrownSkin` a look, drawn whole, plain or always, which `KitMesh` lays; `KitCanopy`: a broad cap's reach over what it shades), `KitShell` (a recipe's walled rooms), `KitLeaf` (a
+  shape in one look, `SolidShape`, and its triangles, `KitCost`), `KitGrown` (`Grown`: soft bodies laid as smooth sheets, tubes and leaves or as flat facets (`Facet`), a `GrownSkin` a look, drawn whole, plain or always, which `KitMesh` lays; `KitCanopy`: a broad cap's reach over what it shades), `KitStorey` (in `KitRecipe`, `storeys`: one floor of a building from within: the box, doors, hearth, lamp, windows and small lights it is lit by, its wall's inner line, its clear floor and where one must be able to stand; nothing in Unity reads it yet), `KitShell` (a recipe's walled rooms), `RigShapes` (a ship's gear as grown skins: spars, ropes, shrouds, furled sails, awnings, lanterns, nets, coils, casks; the hulk quarter and the made ship rig with it), `KitLeaf` (a
   door's leaf on its hinge), `KitMesh` (a recipe as mesh data: a skin a look, whole, plain and block, mirrored, the
   thatch's own), `GabledThatch` (a gabled roof's straw), `CityLooks` (every look's id, paint and swatch layer),
   `KitNoise` (its hash and smooth noise; the test grounds' `TestGround.Hash` and `Noise` ask it). The built parts (R41,
@@ -21,6 +21,8 @@ worn and fine tints, `CityLook.Bone`, `WornTint`, `FineTint`, filled by its city
   as GameObjects: skins, the paletted far mesh, the materials by look through `MaterialFaces`), `KitLevels` (the levels by
   distance, as the view's field of view moves them), `PartsDrawn` (built parts as a mesh a look under a transform, in
   the look's material from `MaterialFaces`).
+  A recipe may give its own plain shapes (`Plain`, `Fine` to `FineTo`): `../../../../docs/building-kit.md`, "A northern timber
+  town's kinds".
 - **Is not:** a city's recipes (`../IslandMaker/City/`, `KitBuildings` and each city's kit), the settlements' plans
   (`../IslandMaker/City/Grounds/`, `Villages/`), where a look comes from in its biome (`CityLookSources`, the island
   maker's), the ship's berth (`ShipBerth`), the land's older kit (`../Land/BuildingKit`).

@@ -171,7 +171,7 @@ public static class ShipParts
         Add(kind, look, shape, (a + b) * 0.5f, new Vector3(wide, high, along.magnitude), Quaternion.LookRotation(way, up), owner);
     }
 
-    static Vector2 SectionAt(float z, float g, float top)
+    public static Vector2 SectionAt(float z, float g, float top)
     {
         const int n = 48;
         float bottom = HullPlan.BottomAt(D, z), hullTop = HullPlan.TopAt(D, z);
@@ -333,7 +333,7 @@ public static class ShipParts
         return float.NaN;
     }
 
-    static Vector3 AtStem(float y, float side)
+    public static Vector3 AtStem(float y, float side)
     {
         const int n = 64;
         var prev = StemLine(0f);
@@ -351,7 +351,7 @@ public static class ShipParts
         return new Vector3(side * StemThick * 0.5f, y, prev.z - StemDeep * 0.4f);
     }
 
-    static Vector3 StemLine(float t)
+    public static Vector3 StemLine(float t)
     {
         float keelFore = ShipPlan.Length * 0.5f * ShipPlan.KeelLength;
         var heel = new Vector3(0f, HullPlan.BottomAt(D, keelFore) - KeelEnds * 0.5f, keelFore);

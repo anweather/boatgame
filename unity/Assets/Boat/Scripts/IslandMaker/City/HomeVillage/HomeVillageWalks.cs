@@ -110,7 +110,7 @@ public static class HomeVillageWalks
         _ => h.DoorOut,
     };
 
-    public static List<(Vector2 a, Vector2 b, int people)> Flow(HomeVillagePlan plan, FolkHour hour)
+    public static List<(Vector2 a, Vector2 b, int people)> Flow(HomeVillagePlan plan, PlaceHour hour)
     {
         var n = Of(plan);
         var passed = new Dictionary<(int, int), int>();
@@ -131,11 +131,11 @@ public static class HomeVillageWalks
             int up = hh.grown + hh.old;
             switch (hour)
             {
-                case FolkHour.Morning:
+                case PlaceHour.Dawn:
                     Go(h.DoorOut, spring, 1);
                     Go(h.DoorOut, WorkOf(plan, h), Mathf.Max(1, hh.grown));
                     break;
-                case FolkHour.Day:
+                case PlaceHour.Noon:
                     if (hh.children > 0) Go(h.DoorOut, green, hh.children);
                     Go(WorkOf(plan, h), stall, 1);
                     Go(dock, fire, 1);

@@ -2,6 +2,9 @@
 
 One quarter of the stilt city made on one hand-shaped ground, beside the old city and touching none of it: the landing, the
 two rings of boardwalk nearest it, the water market in its pool between them, and the tide temple alone in a pool of its own.
+**It has since been made to work as a town, 55 buildings with water, greens, works and a watch: [town/README.md](town/README.md).** What
+follows is the quarter as first laid.
+
 The guide (`../../../../cities/stilt/`) is the word on what the place is; `kinds.md` reads each building against it.
 
 **41 buildings, 184 people in 37 households, 671 m of boardwalk.** Laid twice, at high and at low water, by two keys
@@ -76,7 +79,8 @@ The first four are held by tests (`StiltQuarterTests`); the rest by how the code
 
 ## Rounds
 
-Every picture was looked at full size, and the worst things in it mended.
+Rounds 1 to 7 each took the views being mended, looked at full size; the whole set of 26 was taken in round 8, looked over side by side,
+and the lane, the dusk and the raft lane taken once more after it.
 
 1. **First stand.** The outline and the reflections held. Wrong: thatch patched like camouflage, every pole the same red, wall
    wear in stair-steps, jars like robots, a bare market.
@@ -96,7 +100,7 @@ Every picture was looked at full size, and the worst things in it mended.
 
 - **Too many triangles far off:** 1.35 million whole, 0.31 million plain, against D53's 0.15 million. It needs distance levels.
 - **Thatch up close** still reads as broad leaves or shakes, not fine straw. Right at 10 m, coarse at 2 m.
-- **Rooms are empty** but for the floor.
+- Rooms were empty but for the floor. They are furnished now: `inside/README.md`.
 - The houses are all of one family. Two or three more outlines (a double house, a house with a kitchen hut) would help the rings.
 - The market is busy at its edges and thin in its middle, and there are no people in it.
 - The mangroves, the water, the sky and the haze are the bench's stand-ins. Judge the buildings, the boards and what lies on them.
@@ -125,7 +129,7 @@ Every picture was looked at full size, and the worst things in it mended.
    colliders from them, the market's deck, the porches, the temple's deck, its stair and its lookout.
 4. **Distance levels**, then its draws counted.
 5. **Lamps and windows:** each lamp and window has a glow in its recipe (`KitRecipe.glows`); light them at dusk.
-6. Furnish the rooms by the city's own furniture.
+6. The rooms: `inside/README.md`, its own list of what comes next.
 
 ## Taking the pictures again
 

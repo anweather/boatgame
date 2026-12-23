@@ -35,6 +35,26 @@ public class FarHazeTests
     }
 
     [Test]
+    public void EachBearingIsTheMeanOfItsLooksSideBySide()
+    {
+        var line = Line();
+        var looks = new Vector4[FarHaze.Ways * FarHaze.CloudLooks];
+        for (int k = 0; k < FarHaze.CloudLooks; k++)
+            for (int i = 0; i < FarHaze.Ways; i++)
+            {
+                float brighter = 1f + 0.1f * (k - (FarHaze.CloudLooks - 1) * 0.5f);
+                looks[k * FarHaze.Ways + i] = new Vector4(line[i].x * brighter, line[i].y * brighter, line[i].z * brighter, 1f);
+            }
+        var haze = new FarHaze();
+        haze.DrawnSideBySide(line);
+        Assert.That(haze.IsDrawn, Is.False, "one look a bearing is not enough");
+        haze.DrawnSideBySide(looks);
+        Assert.That(haze.IsDrawn, Is.True);
+        for (int i = 0; i < FarHaze.Ways; i++)
+            Assert.That(Mathf.Abs(haze.ring[i].x - line[i].x) + Mathf.Abs(haze.ring[i].y - line[i].y) + Mathf.Abs(haze.ring[i].z - line[i].z), Is.LessThan(1e-5f), $"way {i}");
+    }
+
+    [Test]
     public void ARingHalfMadeOrBrokenIsNotTaken()
     {
         var haze = new FarHaze();

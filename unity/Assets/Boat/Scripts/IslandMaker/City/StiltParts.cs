@@ -6,7 +6,7 @@ using UnityEngine;
 public static class StiltParts
 {
     public const string Mangrove = "stilt.mangrove", Black = "stilt.blackwood", Nipa = "stilt.nipa", Mud = "stilt.mud", Shell = "stilt.shell", Tannin = "stilt.tannin", Wax = "stilt.wax";
-    public const string GreyNipa = "stilt.greynipa", OldNipa = "stilt.oldnipa", GreyPole = "stilt.greypole", Limed = CityLooks.OldLimewash, Mat = CityLooks.OldPlait, Pale = CityLooks.OldPlank;
+    public const string GreyNipa = "stilt.greynipa", OldNipa = "stilt.oldnipa", GreyPole = "stilt.greypole", Leaf = "stilt.leaf", Young = "stilt.youngleaf", Limed = CityLooks.OldLimewash, Mat = CityLooks.OldPlait, Pale = CityLooks.OldPlank;
     public const float Board = 0.17f, PlankWide = 0.29f;
 
     public static float U(int seed, int k, int salt) => 0.5f + 0.5f * KitNoise.Hash(seed, k, salt);
@@ -350,7 +350,7 @@ public static class StiltParts
         void Piece(string l, float x0, float x1, float y0, float y1, float proud)
         {
             if (x1 - x0 < 0.02f || y1 - y0 < 0.02f) return;
-            float lo = plane + (outward < 0 ? -t - proud : -t), hi = plane + (outward < 0 ? t : t + proud);
+            float inner = proud > 0f ? 0f : t, lo = plane + (outward < 0 ? -t - proud : -inner), hi = plane + (outward < 0 ? inner : t + proud);
             if (alongX) r.Box(l, new Vector3(x0, y0, lo), new Vector3(x1, y1, hi));
             else r.Box(l, new Vector3(lo, y0, x0), new Vector3(hi, y1, x1));
         }

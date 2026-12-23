@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // A grown thing's skin in a building kit recipe: a soft body no box, post or dome can say (a mushroom's cap, its gills, a stem, a root, a wall carved round), laid as sheets of points with smooth normals, one skin a look, drawn whole, plain or always (GrownShown) and outside or within a room; Grown gathers a recipe's sheets, KitMesh lays them beside its solids, and KitCanopy says how much sky a broad cap hides from what stands under it.
@@ -23,6 +24,7 @@ public sealed class GrownSkin
     public readonly GrownShown shown;
     public readonly bool within;
     public readonly List<Vector3> vertices = new(), normals = new();
+    public readonly List<Vector2> uvs = new();
     public readonly List<int> triangles = new();
 
     public GrownSkin(string look, GrownShown shown, bool within)
@@ -37,8 +39,18 @@ public sealed class GrownSkin
         var g = new GrownSkin(other, shown, within);
         g.vertices.AddRange(vertices);
         g.normals.AddRange(normals);
+        g.uvs.AddRange(uvs);
         g.triangles.AddRange(triangles);
         return g;
+    }
+
+    public Vector2 UvOf(int vertex) => vertex < uvs.Count ? uvs[vertex] : Vector2.zero;
+
+    public static void Lay(List<Vector2> uvs, int vertex, Vector2 uv)
+    {
+        while (uvs.Count < vertex) uvs.Add(Vector2.zero);
+        if (uvs.Count == vertex) uvs.Add(uv);
+        else uvs[vertex] = uv;
     }
 
     public bool Drawn(bool plain) => shown == GrownShown.Always || (shown == GrownShown.Plain) == plain;
@@ -48,9 +60,11 @@ public sealed class Grown
 {
     readonly KitRecipe r;
     public GrownShown shown = GrownShown.Always;
-    public bool within;
+    public bool within, thrifty;
+    public float least = 0.3f;
     public Vector3 at = Vector3.zero;
     public Quaternion turn = Quaternion.identity;
+    public Func<int, int, Vector2> painted;
 
     public Grown(KitRecipe r) => this.r = r;
 
@@ -63,8 +77,37 @@ public sealed class Grown
         return made;
     }
 
+    static int Fewer(int parts, bool closed) => closed ? Mathf.Clamp(Mathf.CeilToInt(parts / 4f), 3, 6) : Mathf.Max(1, Mathf.CeilToInt(parts / 6f));
+
+    bool Seen(IEnumerable<Vector3> points)
+    {
+        Vector3 lo = points.First(), hi = lo;
+        foreach (var p in points) (lo, hi) = (Vector3.Min(lo, p), Vector3.Max(hi, p));
+        return (hi - lo).magnitude >= least;
+    }
+
+    void Both(Action whole, Action plain)
+    {
+        shown = GrownShown.Whole;
+        whole();
+        shown = GrownShown.Plain;
+        plain();
+        shown = GrownShown.Always;
+    }
+
     public void Sheet(int across, int along, Func<int, int, Vector3> point, Func<int, int, string> look, bool closed = false, bool turned = false, Func<int, int, bool> open = null)
     {
+        if (thrifty && !within && shown == GrownShown.Always)
+        {
+            int a = Fewer(across, closed), b = Fewer(along, false);
+            int I(int i) => i * across / a;
+            int J(int j) => j * along / b;
+            Both(() => Sheet(across, along, point, look, closed, turned, open), () =>
+            {
+                if (Seen(Enumerable.Range(0, 9).Select(k => point(across * (k % 3) / (closed ? 3 : 2), along * (k / 3) / 2)))) Sheet(a, b, (i, j) => point(I(i), J(j)), (i, j) => look(Mathf.Min(across - 1, (I(i) + I(i + 1)) / 2), (J(j) + J(j + 1)) / 2), closed, turned, open == null ? null : (i, j) => open(Mathf.Min(across - 1, (I(i) + I(i + 1)) / 2), (J(j) + J(j + 1)) / 2));
+            });
+            return;
+        }
         int rows = along + 1, columns = closed ? across : across + 1;
         var p = new Vector3[columns, rows];
         for (int i = 0; i < columns; i++)
@@ -99,6 +142,7 @@ public sealed class Grown
             placed[(g, i, j)] = k = g.vertices.Count;
             g.vertices.Add(p[i, j]);
             g.normals.Add(n[i, j]);
+            if (painted != null) GrownSkin.Lay(g.uvs, k, painted(i, j));
             return k;
         }
         void Face(GrownSkin g, (int i, int j) a, (int i, int j) b, (int i, int j) c)
@@ -123,6 +167,23 @@ public sealed class Grown
             }
     }
 
+    public void Facet(Vector3 a, Vector3 b, Vector3 c, string look)
+    {
+        a = at + turn * a;
+        b = at + turn * b;
+        c = at + turn * c;
+        var n = Vector3.Cross(b - a, c - a);
+        if (n.sqrMagnitude < 1e-10f) return;
+        n = n.normalized;
+        var g = Of(look);
+        foreach (var p in new[] { a, b, c })
+        {
+            g.triangles.Add(g.vertices.Count);
+            g.vertices.Add(p);
+            g.normals.Add(n);
+        }
+    }
+
     public void Leaf(int across, int along, Func<int, int, Vector3> point, string look, string under = null)
     {
         Sheet(across, along, point, (_, _) => look);
@@ -131,6 +192,16 @@ public sealed class Grown
 
     public void Tube(IReadOnlyList<Vector3> path, Func<float, float> round, int sides, Func<int, int, string> look, Func<float, float, float> swell = null, bool capped = true)
     {
+        if (thrifty && !within && shown == GrownShown.Always)
+        {
+            int last = path.Count - 1, far = path.Count < 4 ? 1 : Mathf.Max(1, Mathf.Min(4, last / 4));
+            Both(() => Tube(path, round, sides, look, swell, capped), () =>
+            {
+                float thick = Mathf.Max(round(0f), round(0.5f));
+                if (thick >= 0.03f && Seen(path)) Tube(Enumerable.Range(0, far + 1).Select(k => path[k * last / far]).ToArray(), round, thick > 0.3f ? 5 : 3, (i, _) => look(i * sides / 5, last / 2), null, false);
+            });
+            return;
+        }
         int n = path.Count;
         var ways = new Vector3[n];
         for (int j = 0; j < n; j++) ways[j] = (path[Mathf.Min(n - 1, j + 1)] - path[Mathf.Max(0, j - 1)]).normalized;

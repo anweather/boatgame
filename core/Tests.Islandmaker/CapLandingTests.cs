@@ -1,4 +1,4 @@
-// The cap landing, the mushroom town's landing quarter (docs/design/studies/city-from-ground/quarters/cap/): 25 to 45 buildings of its five kinds on dry ground, none on another, in a way or against a great cap's stem; every door on a way and every way walked to from the quay but by no cliff; its bridges clear of every cap and roof and no steeper than a walk; nothing left lying in a way or a doorway; every room entered by a real door and clear; the grown skins facing outward; the same twice; and its triangles counted, whole and plain.
+// The cap landing, the mushroom town's landing quarter (docs/design/studies/city-from-ground/quarters/cap/): 45 to 65 buildings of its eight kinds on dry ground, none on another, in a way or against a great cap's stem; every door on a way and every way walked to from the quay but by no cliff; its bridges clear of every cap and roof and no steeper than a walk; nothing left lying in a way or a doorway; every room entered by a real door and clear; the grown skins facing outward; the same twice; its triangles counted, whole and plain; and that it works as a town (town/README.md): fresh water within 100 m of every home and a children's green within 150 m, a green in every quarter where people live, lamps no more than 15 m apart along Stem Street, most ways on a loop, under a third at work at home, the poorest lane not the busiest at dawn, and the standing stones whole round the land side but for the hill gate.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -6,7 +6,7 @@ using UnityEngine;
 
 public class CapLandingTests
 {
-    static readonly CapLandingPlan plan = CapLanding.Plan;
+    static readonly CapLandingPlan plan = CapLandingDrawn.Plan;
     static readonly SettlementPlan settlement = TestGroundVillages.Plan(CapLanding.Key);
 
     static float Ground(float x, float z) => CapLandingGround.HeightAt(x, z);
@@ -18,10 +18,10 @@ public class CapLandingTests
     static IEnumerable<SettlementBuilding> Of(string kind) => plan.buildings.Where(b => b.kit == kind);
 
     [Test]
-    public void ItIsAQuarterOfItsFiveKinds()
+    public void ItIsAQuarterOfItsEightKinds()
     {
         foreach (var kind in CapLandingKit.Kinds) TestContext.Out?.WriteLine($"{kind}: {Of(kind).Count()}");
-        Assert.That(plan.buildings.Count, Is.InRange(25, 45));
+        Assert.That(plan.buildings.Count, Is.InRange(45, 65));
         foreach (var kind in CapLandingKit.Kinds) Assert.IsNotEmpty(Of(kind), kind);
         Assert.AreEqual(1, Of(CapLandingKit.QueenHall).Count());
         Assert.AreEqual(plan.buildings.Count, plan.buildings.Select(b => b.household.name).Distinct().Count(), "each building its own name");
@@ -78,7 +78,7 @@ public class CapLandingTests
         {
             for (float s = 0f; s <= CapLanding.LengthOf(w.line); s += 0.5f) Assert.Greater(Ground(CapLanding.At(w.line, s, out _)), 0.15f, $"{w.name} at {s:0} m");
             if (w.kind == CapWay.Door) continue;
-            float worst = CapLanding.Steepest(w.line, out var where);
+            float worst = CapLanding.Steepest(plan, w.line, out var where);
             Assert.Less(worst, w.kind == CapWay.Street ? 0.22f : 0.5f, $"{w.name} climbs 1 in {1f / worst:0.0} at {where}, steps or no");
         }
         Assert.Greater(plan.ways.Where(w => w.kind != CapWay.Door).Select(w => w.half).Distinct().Count(), 5, "ways of many widths");
@@ -112,7 +112,7 @@ public class CapLandingTests
     [Test]
     public void NothingIsLeftLyingInAWayOrADoorway()
     {
-        string[] lying = { "a yard thing", "spore stall", "a moss lamp", "a ring stone", "a street stone", "the drip basin", "a market cap" };
+        string[] lying = { "a yard thing", "spore stall", "a moss lamp", "a ring stone", "a street stone", "the drip basin", "a market cap", "a street lantern", "a well", "the spring", "an inn table", "a standing stone", "the hem of a green", "a green's lamp", "a spawn bed", "the washing stones", "a barrow" };
         foreach (var (recipe, corner, _) in settlement.pieces.Where(p => lying.Contains(p.recipe.type)))
         {
             var at = new Vector2(corner.x, corner.z);
@@ -143,6 +143,75 @@ public class CapLandingTests
                         Assert.IsFalse(v.x > room.lo.x && v.x < room.hi.x && v.z > room.lo.z && v.z < room.hi.z && v.y > room.lo.y + 0.1f && v.y < room.lo.y + KitRecipe.HeadRoom, $"{name}: {g.look} stands in its room at {v}");
             }
         }
+    }
+
+    static readonly CapTown town = new(plan, settlement);
+
+    [Test]
+    public void FreshWaterIsAShortCarryAndAGreenAShortWalkFromEveryHome()
+    {
+        foreach (var h in town.homes)
+        {
+            Assert.Less(h.walks[CapWalk.Water], 100f, $"{h.building.household.name} to fresh water");
+            if (h.children > 0) Assert.Less(h.walks[CapWalk.Green], 150f, $"{h.building.household.name} to a children's green");
+        }
+        Assert.AreEqual(plan.buildings.Count(b => b.household.lived), town.homes.Count, "a household for every home");
+    }
+
+    [Test]
+    public void EveryQuarterWherePeopleLiveHasItsGreen()
+    {
+        var greens = plan.All(CapUse.Green).ToList();
+        foreach (var quarter in town.homes.GroupBy(h => plan.QuarterOf(h.building.at)))
+            Assert.IsTrue(greens.Any(g => quarter.Min(h => Vector2.Distance(h.building.at, g.at)) < 25f), $"{quarter.Key} has no green beside its homes");
+        foreach (var g in greens) Assert.GreaterOrEqual(Mathf.PI * g.reach * g.reach, 3f * 6f * 6f, $"{g.name}: three house plots or more");
+    }
+
+    [Test]
+    public void TheMainStreetIsLitItsLampsNoMoreThanFifteenMetresApart()
+    {
+        Assert.LessOrEqual(town.WidestLampGap(plan.ways.Find(w => w.name == CapLanding.StreetName).line, 5f), 15f);
+        Assert.Greater(town.Lit(w => w.kind is CapWay.Lane or CapWay.Stem or CapWay.Crawl or CapWay.Ring, 12.5f).share, 0.95f);
+    }
+
+    [Test]
+    public void TheWaysAreLoopsAndCarryThePeopleTheyAreWideEnoughFor()
+    {
+        Assert.Greater(town.net.ShareInLoops(), 0.75f);
+        var crawl = plan.ways.Find(w => w.name == CapLanding.CrawlName);
+        var street = plan.ways.Find(w => w.name == CapLanding.StreetName);
+        Assert.Less(town.Busiest(PlaceHour.Dawn, crawl), 30f, "the poorest lane carries the town's water no more");
+        foreach (var hour in new[] { PlaceHour.Noon, PlaceHour.Dusk })
+            foreach (var w in plan.ways.Where(w => w.kind is not CapWay.Door and not CapWay.Street and not CapWay.Quay)) Assert.LessOrEqual(town.Busiest(hour, w), town.Busiest(hour, street), $"{w.name} is walked more than the main street at {hour}");
+    }
+
+    [Test]
+    public void FewWorkAtHomeAndEveryWorkIsThere()
+    {
+        int grown = town.homes.Sum(h => h.works.Length);
+        Assert.Less(town.homes.Sum(h => h.works.Count(w => w == CapTown.Home)), grown / 3f);
+        foreach (string work in new[] { CapTown.Slip, CapTown.DyeHouse, CapTown.SmokeHouse, CapTown.Mill, CapTown.WorksName, CapTown.Lookout, CapTown.Stones }) Assert.IsTrue(town.homes.Any(h => h.works.Contains(work)), $"nobody works at {work}");
+    }
+
+    [Test]
+    public void TheStonesStandRoundTheLandSideWithOneGate()
+    {
+        var stones = CapLandingTown.EdgeStones(plan);
+        Assert.Greater(stones.Count, 80);
+        var gaps = Enumerable.Range(1, stones.Count - 1).Where(i => Vector2.Distance(stones[i], stones[i - 1]) > 10f).ToList();
+        Assert.AreEqual(1, gaps.Count, "one gap, the hill gate's");
+        Assert.Less(Vector2.Distance((stones[gaps[0]] + stones[gaps[0] - 1]) * 0.5f, plan.All(CapUse.Gate).Single().at), 4f);
+        foreach (var end in new[] { stones[0], stones[^1] }) Assert.Less(CapLandingGround.Inland(end.x, end.y), 14f, "each end by the water");
+        foreach (var b in plan.buildings) Assert.IsTrue(Inside(stones, b.at), $"{b.household.name} stands outside the stones");
+    }
+
+    static bool Inside(List<Vector2> stones, Vector2 p)
+    {
+        bool inside = false;
+        var line = stones.Append(new Vector2(stones[^1].x, 0f)).Append(new Vector2(stones[0].x, 0f)).ToList();
+        for (int i = 0, j = line.Count - 1; i < line.Count; j = i++)
+            if (line[i].y > p.y != line[j].y > p.y && p.x < (line[j].x - line[i].x) * (p.y - line[i].y) / (line[j].y - line[i].y) + line[i].x) inside = !inside;
+        return inside;
     }
 
     [Test]
@@ -200,13 +269,15 @@ public class CapLandingTests
         }
         TestContext.Out?.WriteLine($"the quarter: {all} whole, {far} plain");
         Assert.Less(far, all / 2);
-        Assert.Less(all, 6000000);
+        int rooms = plan.buildings.Sum(b => Made(b).grown.Where(g => g.within).Sum(g => g.triangles.Count / 3));
+        TestContext.Out?.WriteLine($"of them in its rooms, drawn only near: {rooms}");
+        Assert.Less(all - rooms, 6000000);
     }
 
     [Test]
     public void TheSameQuarterIsMadeTwice()
     {
-        var again = CapLanding.Settlement();
+        var again = CapLanding.Settlement(CapLanding.Make(CapLandingDrawn.Ground));
         Assert.AreEqual(settlement.pieces.Count, again.pieces.Count);
         for (int k = 0; k < again.pieces.Count; k += 37)
         {

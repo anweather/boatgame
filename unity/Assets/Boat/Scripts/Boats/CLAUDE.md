@@ -138,6 +138,11 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   stone, the painter's coil, the horn and the spare spar laid on the logs' surface (`Raft.Top`, `RestAt`). Only her
   look moved: her hull sums, handles' places (but the gear laid on her, a few centimetres down) and the cross beams'
   sums for the feet are as they were. The ship keeps hers (C177).
+- **The raft made a home (#1656, `-raft-made`, off):** `RaftSteps` (her eight steps and the keepsakes as data: earned, use, room, what
+  each leaves free), `RaftKeeps` (what must stay free, read from the raft's own sums), `RaftSea` (weed, barnacles, fish, the mat, what a
+  sea takes: only what is loose, after it has slid), `RaftMade` (her drawn, through `RaftSkins`; `Over` is what is laid on the game's raft)
+  are plain, in `core/Tests.Boats/RaftMadeTests.cs`; `RaftMadeShown` draws it in play and has not been compiled in Unity. Nothing taller
+  than 0.42 m can stand at her bow: the sail's foot sweeps it. Study: `docs/design/studies/raft-made/README.md`.
 - **The carved boats' fittings from kit parts (C176, the user: "some of the wood planks on edges of boat are jagged and
   not cut clean"):** `SmallBoatParts` (plain, `core/Tests.Boats/SmallBoatPartsTests.cs`) caps each gunwale of the village
   canoe and the dugout (her hull in the kit's hewn log wood, grain along her; the inside of her hollow in adzed wood, `KitLook.Adzed`, its own part of her hull's mesh, `BoatLook.WetBelow`) with a pale worn rail along her sheer from end to end and a carved cap over each end; two thwarts lashed
@@ -1048,6 +1053,17 @@ walk to the other place.
   furled at the helm and rowed in from her oar place against the wind; the raft with the wind across her way home, as
   one player alone rows her into a fresh wind at about 1.3 knots, which the user keeps hard); two players:
   `make/net.mjs <folder> 200 local shipwheel` (a guest at her wheel, the host at her oar place).
+
+## The ship made as a home (`-ship-made`)
+
+`ShipMade` (plain, in the core) draws the same ship as a place a crew lives in, beside `ShipParts` and off by default; the study with its
+pictures, its weak places and what is left for Unity is `docs/design/studies/ship-made/`. A `ShipDress` says her age (new, lived in, the last night), how
+far she is built on the slip, her name, her berths, her keepsakes (`CityKind.keepsake` says which city gives which) and how her sails
+are; `ShipMade.Pieces` hands out a building kit recipe for each thing that moves by itself (the hull, the rooms, the wheel, each mast,
+its yards, its sails), in the hull's frame, which `ShipLook.DrawMade` puts on the pivots the old look has. `ShipWright` lays planks and
+timbers with their painted grain (`GrownSkin.uvs`). Every place is asked of `ShipPlan` and `ShipParts`; `core/Tests.Boats/ShipMadeTests.cs`
+holds her plan's sum, her triangles (60,000 outside, 40,000 inside, whatever she wears), her walkways and her yards' swing clear. The set sails are
+the bench's only. Pictures without Unity: `node tools/kit-bench/scenes.mjs docs/design/studies/ship-made/views.json <folder> [--only parts of names]`.
 
 ## The ship sized to the player (B360)
 

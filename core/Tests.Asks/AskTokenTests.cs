@@ -41,6 +41,16 @@ public class AskTokenTests
     }
 
     [Test]
+    public void ARacesCordIsWholeUntilItIsTaken()
+    {
+        var race = Wanting("coconut", 1, 24, 0);
+        race.lasts = 100.0;
+        Assert.AreEqual(1f, new AskToken(race, 500.0).timeLeft, 1e-4f);
+        new Journal().Take(race, 500.0);
+        Assert.AreEqual(0.25f, new AskToken(race, 575.0).timeLeft, 1e-4f);
+    }
+
+    [Test]
     public void TheNotchesTheDiscsAndTheThingKeepToTheSlat([Values("coconut", "fish", "resin", "flax", "a thing not drawn yet")] string what, [Values(1, 144, 199)] int coins)
     {
         var t = new AskToken(Wanting(what, 8, coins, 8), 0.0);

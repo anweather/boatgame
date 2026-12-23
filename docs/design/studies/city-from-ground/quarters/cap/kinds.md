@@ -10,7 +10,7 @@ Recipes in `CapLandingKit.cs`, their soft shapes in `CapGrowth.cs` (grown skins,
 | round-cornered carved cap flesh walls | yes, bellied and leaning a little, 0.26 m thick |
 | a 0.4 m slab of soft tuff; never flesh on the ground | tuff stones 0.3 m over the floor and down to the ground under it, not a slab |
 | its own small dome of cap flesh, overhanging like a mushroom's | yes, gilled underneath, its hem waved, seen from inside as the ceiling |
-| a room up in the cap; a shelf-fungus balcony on some | yes: half are two floors; eight have the balcony, its door and rail |
+| a room up in the cap; a shelf-fungus balcony on some | yes: half are two floors; ten have the balcony, its door and rail |
 | a glow-moss strip by the door | yes |
 | houses ring the stems, facing the lane | yes; those on Stem Street face it |
 
@@ -31,7 +31,7 @@ colours of cap (red-brown, dark, brown).
 |---|---|
 | a room about a tuff stem, the sleeping room up in a wide cap over it | yes, lit all round |
 | the stem going on up to a small cap of its own | yes |
-| a stair outside to the cap | yes, shelf-fungus steps round the wall to a landing; the upper door is drawn shut |
+| a stair outside to the cap | yes, shelf-fungus steps round the wall to a landing; the upper door stands open on four beds (`inside/`) |
 | a cup on its sign, by the quay | yes, in a ring of glow moss |
 
 ## 4. The lantern works (1; `kinds/lantern-works.jpg`)

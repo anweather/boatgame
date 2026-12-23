@@ -150,10 +150,10 @@ public class HomeVillageMadeTests
             }
     }
 
-    [TestCase(FolkHour.Day, 24)]
-    [TestCase(FolkHour.Evening, 24)]
-    [TestCase(FolkHour.Morning, 6)]
-    public void EveryPersonIsOfAHouseholdAndOutOfTheWalls(FolkHour hour, int many)
+    [TestCase(PlaceHour.Noon, 24)]
+    [TestCase(PlaceHour.Dusk, 24)]
+    [TestCase(PlaceHour.Dawn, 6)]
+    public void EveryPersonIsOfAHouseholdAndOutOfTheWalls(PlaceHour hour, int many)
     {
         var folk = HomeVillageFolk.At(hour);
         Assert.AreEqual(many, folk.Count);

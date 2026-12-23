@@ -157,9 +157,9 @@ public static class PlanDigest
 
     static bool Skipped(Type t) => typeof(Delegate).IsAssignableFrom(t) || t.IsInterface && !typeof(IEnumerable).IsAssignableFrom(t) || t.GetInterfaces().Any(i => i.Name.EndsWith("Ground", StringComparison.Ordinal));
 
-    static readonly (Type of, string field)[] AddedSince = { (typeof(SettlementBuilding), nameof(SettlementBuilding.kit)), (typeof(SettlementBuilding), nameof(SettlementBuilding.mirrored)), (typeof(SettlementBuilding), nameof(SettlementBuilding.sideOn)), (typeof(SettlementPlan), nameof(SettlementPlan.pieces)), (typeof(SettlementPlan), nameof(SettlementPlan.decks)) };
+    static readonly (Type of, string field)[] AddedSince = { (typeof(SettlementBuilding), nameof(SettlementBuilding.kit)), (typeof(SettlementBuilding), nameof(SettlementBuilding.mirrored)), (typeof(SettlementBuilding), nameof(SettlementBuilding.sideOn)), (typeof(SettlementBuilding), nameof(SettlementBuilding.doorOff)), (typeof(SettlementBuilding), nameof(SettlementBuilding.porch)), (typeof(SettlementPlan), nameof(SettlementPlan.pieces)), (typeof(SettlementPlan), nameof(SettlementPlan.decks)), (typeof(SettlementHousehold), nameof(SettlementHousehold.people)) };
 
-    static bool AddedAndEmpty(FieldInfo f, object o) => AddedSince.Contains((f.DeclaringType, f.Name)) && f.GetValue(o) is (null or false or ICollection { Count: 0 });
+    static bool AddedAndEmpty(FieldInfo f, object o) => AddedSince.Contains((f.DeclaringType, f.Name)) && f.GetValue(o) is (null or false or 0 or 0f or ICollection { Count: 0 });
 
     static bool Ours(Type t) => t.Namespace == null && !t.IsGenericType;
 

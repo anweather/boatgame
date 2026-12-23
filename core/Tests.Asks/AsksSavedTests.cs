@@ -42,6 +42,20 @@ public class AsksSavedTests
     }
 
     [Test]
+    public void HowLongAnAskLastsOnceTakenIsKeptAndAnOlderTextWithoutItReads()
+    {
+        var asks = new CrewAsks(1, HomeBoardTests.SeaOf(1));
+        asks.Advance(At(0));
+        var a = asks.board[0];
+        a.lasts = 1234.5;
+        string text = AsksSaved.Write(asks);
+        Assert.AreEqual(1234.5, Reread(asks).Find(a.id).lasts);
+        var older = string.Join("\n", System.Array.ConvertAll(text.Split('\n'), l => l.StartsWith("ask ") ? l.Substring(0, l.LastIndexOf(' ')) : l));
+        Assert.AreEqual(AsksSaved.Read.Read, AsksSaved.Parse(older, 1, HomeBoardTests.SeaOf(1), out var back));
+        Assert.IsTrue(double.IsPositiveInfinity(back.Find(a.id).lasts));
+    }
+
+    [Test]
     public void ALapsedOneReadBackPaysNothing()
     {
         var asks = new CrewAsks(1, HomeBoardTests.SeaOf(1));

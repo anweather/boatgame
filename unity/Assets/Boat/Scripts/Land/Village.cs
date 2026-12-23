@@ -115,19 +115,7 @@ public partial class Village : MonoBehaviour
         homesDrawn = HomesDrawn?.Invoke(transform, seed, Farther);
         HomeFires();
         var back = middle - toSea * 6.5f;
-        var shelter = new GameObject("Shelter").transform;
-        shelter.SetParent(transform, false);
-        shelter.SetPositionAndRotation(back, Quaternion.Euler(0f, facing, 0f));
-        for (int i = 0; i < 4; i++)
-        {
-            var foot = back + Quaternion.Euler(0f, facing, 0f) * new Vector3(i % 2 == 0 ? -2.2f : 2.2f, 0f, i < 2 ? -1.3f : 1.3f);
-            var post = BuildingKit.Post(shelter, foot, foot + Vector3.up * 2.2f, 0.16f);
-            var solid = post.gameObject.AddComponent<CapsuleCollider>();
-            solid.height = 2f;
-            Block(BuildingKit.Of(KitLook.Log))?.Round(foot, foot + Vector3.up * 2.2f, 0.08f, 4);
-            BuildingKit.Lashing(shelter, foot + Vector3.up * 2.05f, Vector3.up, 0.16f);
-        }
-        BuildingKit.Pitch(shelter, back + Vector3.up * 2.1f, new Vector3(3.6f, 1.5f, 2.5f), Quaternion.Euler(0f, facing + 45f, 0f), false);
+        if (VillageHomes.Laid is not { CoversTheLoom: true }) Shelter(back, facing);
         Bench(middle + new Vector3(toSea.z, 0f, -toSea.x) * VillageLayout.BenchOut, facing + 90f);
 
         Fire = middle;
@@ -200,6 +188,23 @@ public partial class Village : MonoBehaviour
             VillageStandIns.Make(this, new[] { glow }, new[] { storm, calm }, blocks, middle, homesDrawn, farther);
         }
         if (VillageHomes.Laid != null) Roomed();
+    }
+
+    void Shelter(Vector3 back, float facing)
+    {
+        var shelter = new GameObject("Shelter").transform;
+        shelter.SetParent(transform, false);
+        shelter.SetPositionAndRotation(back, Quaternion.Euler(0f, facing, 0f));
+        for (int i = 0; i < 4; i++)
+        {
+            var foot = back + Quaternion.Euler(0f, facing, 0f) * new Vector3(i % 2 == 0 ? -2.2f : 2.2f, 0f, i < 2 ? -1.3f : 1.3f);
+            var post = BuildingKit.Post(shelter, foot, foot + Vector3.up * 2.2f, 0.16f);
+            var solid = post.gameObject.AddComponent<CapsuleCollider>();
+            solid.height = 2f;
+            Block(BuildingKit.Of(KitLook.Log))?.Round(foot, foot + Vector3.up * 2.2f, 0.08f, 4);
+            BuildingKit.Lashing(shelter, foot + Vector3.up * 2.05f, Vector3.up, 0.16f);
+        }
+        BuildingKit.Pitch(shelter, back + Vector3.up * 2.1f, new Vector3(3.6f, 1.5f, 2.5f), Quaternion.Euler(0f, facing + 45f, 0f), false);
     }
 
     readonly Dictionary<Material, VillageLevels.Shape> blocks = new();

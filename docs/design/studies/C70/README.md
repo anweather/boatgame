@@ -196,3 +196,30 @@ What it says (inferred):
    a twin of Rik's plan)? And would Rik keep bone (two bone cities) or go back to chalk?
 3. **8 times needs a fast machine** (section 5, 4): keep 8 as the top and let a slow machine ease, or raise the frame
    cap?
+
+## 8. Made again, 2026-12-23 (#1640): a storm stops it
+
+Section 4's "no storm's signs came on any of these passages" was a fault, not the weather: `Passage.SignsAt`, and play's
+`HurryWatch.Signs` with it, compared two different objects for the storm's kind, so a storm was told as an ordinary sign and never stopped a
+passage. `Storms.Weather` now hands out the listed kind, and every such comparison holds.
+
+The tables were made again from the same speeds, with the storm's kind as it was and as it is, on the world as it is today
+(its winds have changed since C70, so section 4's minutes are not today's). From off the starting island at 7:00 of a new world:
+
+| to | boat | plain, real min | hurried, before | **hurried, now** | stops now: land, storm, boat | world min stopped, before and now |
+|---|---|---|---|---|---|---|
+| Rik (21 km) | the raft | 631 | 91 | **91** | 1, 0, 0 | 3, 3 |
+| | the village canoe | 761 | 108 | **108** | 1, 0, 0 | 4, 4 |
+| | the ship | 278 | 43 | **43** | 1, 0, 0 | 2, 2 |
+| Magoth (52 km) | the raft | 964 | 160 | **235** | 0, 11, 2 | 3, 92 |
+| | the village canoe | 1,149 | 188 | **256** | 0, 7, 3 | 4, 87 |
+| | the ship | 527 | 97 | **133** | 0, 8, 2 | 2, 45 |
+
+- **The way to Rik is not moved, at any hour tried** (0, 2, 4, 8 and 16 world hours after 7:00): the home waters and the home
+  lane (`Storms.HomeKm`, `LaneKm`) keep every storm off it. The raft takes 91, 92, 99, 77 and 67 minutes.
+- **Past the lane storms stop it, and the passage is longer for it:** to Magoth 36 to 75 real minutes more. A storm's
+  signs hold the hurry to the common pace for as long as they last, 15 minutes at most.
+- W14's to W16's passage times come from another model (`WindsTool`) that looks for no weather's signs at all, so they count
+  no storm stop either, and stand unchanged.
+
+`dotnet run --project core/Islands -c Release -- passage 1 hulks --speeds docs/design/studies/C70/speeds-seed1.txt` prints Magoth's.

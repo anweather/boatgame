@@ -5,7 +5,7 @@ public enum PaintRecipe { None, Planks, DockPlanks, Grain, HullPlanks, Bark, Clo
 
 public enum SwatchForm { Plank, Pole, Bark }
 
-public enum SwatchVariant { Plain, Fresh, Worn, Sealed, Tarred, Adzed }
+public enum SwatchVariant { Plain, Fresh, Worn, Sealed, Tarred, Adzed, Weathered }
 
 public readonly struct Swatch
 {
