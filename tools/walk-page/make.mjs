@@ -83,6 +83,10 @@ function main() {
   const maker = join(here, 'Maker/bin/Release/net8.0/walkmaker.dll');
   if (args.includes('--build') || !existsSync(maker)) execFileSync('dotnet', ['build', join(here, 'Maker'), '-c', 'Release', '-v', 'q', '--nologo'], { stdio: 'inherit' });
   mkdirSync(out, { recursive: true });
+  const people = join(here, 'people'), folk = readdirSync(people).filter((f) => f.endsWith('.json'));
+  mkdirSync(join(out, 'people'), { recursive: true });
+  copyFileSync(join(here, 'pictures/who.jpg'), join(out, 'who.jpg'));
+  for (const f of folk) copyFileSync(join(people, f), join(out, 'people', f));
   for (const f of readdirSync(join(here, 'page'))) copyFileSync(join(here, 'page', f), join(out, f));
   const said = [];
   for (const place of list.places) {
@@ -100,7 +104,7 @@ function main() {
     if (existsSync(picture)) copyFileSync(picture, join(out, `${place.key}.jpg`));
     said.push({ key: place.key, name: place.name, line: place.line, parts: files.length, bytes: files.reduce((n, f) => n + statSync(join(to, f)).size, 0), picture: existsSync(picture) ? `${place.key}.jpg` : null });
   }
-  writeFileSync(join(out, 'places.json'), JSON.stringify({ title: list.title, said: list.said, places: said }, null, 1));
+  writeFileSync(join(out, 'places.json'), JSON.stringify({ title: list.title, said: list.said, people: folk.length, places: said }, null, 1));
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

@@ -1,13 +1,17 @@
-// The page itself: the list of places to choose from, the wait while one comes, and the walk: keys and mouse, or two thumbs, moved through the body (body.js) and drawn (draw.js); one small button for the hour, the way back to where one began, and the places.
+// The page itself: who one is and the list of places to choose from, the wait while one comes, and the walk: keys and mouse, or two thumbs, moved through the body (body.js) and drawn (draw.js), with whoever else is there (friends.js); one small button for the hour, sitting down, waving, the way back to where one began, and the places.
 import { fetched } from './town.js';
 import { Drawn } from './draw.js';
 import { Body, Eye, Run, Solid, Walk } from './body.js';
+import { Folk } from './people.js';
+import { Together, Who } from './friends.js';
+import { Marks } from './marks.js';
 
 const $ = (id) => document.getElementById(id), touch = matchMedia('(pointer: coarse)').matches;
 const small = touch || Math.min(screen.width, screen.height) < 600, debug = location.hash.endsWith('debug');
-const state = { t: 0.5, want: 0.5, yaw: 0, pitch: 0, keys: new Set(), stick: null, look: null, high: 0, walking: false };
+const state = { t: 0.5, want: 0.5, yaw: 0, pitch: 0, keys: new Set(), stick: null, look: null, high: 0, walking: false, who: 0, waves: 0, hourTurn: 0, same: true, sat: null, climb: null, air: 0 };
 const canvas = $('view');
-let drawn = null, body = null, solid = null, list = [], began = 0, frames = [];
+const together = new Together({ onChange: () => company() }), marks = new Marks($('marks'));
+let drawn = null, body = null, solid = null, list = [], began = 0, frames = [], people = null, folk = null, key = null;
 
 const shown = (id, on) => $(id).classList.toggle('on', on);
 const wait = () => new Promise((r) => setTimeout(r, 0));
@@ -23,11 +27,41 @@ function kept(name, value) {
 
 async function choose() {
   state.walking = false;
+  key = null;
+  together.leave();
+  marks.clear();
   if (document.pointerLockElement) document.exitPointerLock();
   shown('bar', false);
   shown('panel', false);
   shown('wait', false);
   shown('places', true);
+}
+
+function company() {
+  const n = together.friends.size, here = together.here && together.reached;
+  $('company').textContent = !together.room ? 'You walk alone.' : !here ? 'The others cannot be reached just now.' : n ? `${n + 1} of you are here.` : 'Nobody else is here yet.';
+  $('same-row').style.display = together.room ? '' : 'none';
+  for (const p of list) if (p.said) {
+    const k = together.in(p.key);
+    p.said.textContent = k ? `${k} ${k > 1 ? 'are' : 'is'} walking here now` : '';
+  }
+}
+
+function chosen(who) {
+  state.who = who;
+  kept('who', String(who));
+  document.querySelectorAll('#who button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === who)));
+}
+
+function spotOf(eye, look, who) {
+  const a = Math.atan2(look[0] - eye[0], look[2] - eye[2]), out = [];
+  for (const [side, back] of [[0, 0], [1, 0], [-1, 0], [0, 1], [1, 1], [-1, 1], [2, 0], [-2, 0], [0, 2], [2, 1], [-2, 1], [1, 2], [-1, 2], [0, -1], [1, -1], [-1, -1]]) {
+    const x = eye[0] + (side * Math.cos(a) - back * Math.sin(a)) * 0.85, z = eye[2] + (-side * Math.sin(a) - back * Math.cos(a)) * 0.85;
+    body.set(x, eye[1] ?? undefined, z);
+    const y = body.at[1], held = body.held(x, y, z);
+    if (!out.length || (Math.abs(y - out[0][1]) < 0.35 && held.deep < 0.01)) out.push([x, y, z]);
+  }
+  return out[who % out.length];
 }
 
 async function enter(place) {
@@ -42,6 +76,7 @@ async function enter(place) {
   try {
     await wait();
     drawn ??= new Drawn(canvas, small);
+    people ??= Folk.fetched(state.people).catch(() => null);
     const town = await fetched(place.key, place.parts, (s) => told(s * 0.6));
     told(0.7);
     await wait();
@@ -58,7 +93,15 @@ async function enter(place) {
       told(0.98 - Math.min(0.13, left / 3000));
       await wait();
     }
-    body.set(x, up, z);
+    const [sx, sy, sz] = spotOf([x, up, z], [lx, 0, lz], state.who);
+    body.home = null;
+    body.set(sx, sy, sz);
+    folk = await people;
+    if (folk) drawn.peopled(folk);
+    Object.assign(state, { sat: null, climb: null, hourTurn: 0 });
+    key = place.key;
+    if (folk) together.enter(key, town, folk);
+    company();
     state.high = body.at[1];
     state.yaw = Math.atan2(lx - x, lz - z);
     state.pitch = 0.05;
@@ -69,7 +112,7 @@ async function enter(place) {
     state.bytes = place.bytes;
     shown('wait', false);
     shown('bar', true);
-    $('hint').textContent = touch ? 'Left thumb walks, right thumb looks' : 'W A S D to walk, drag or click to look, Shift to run, Space to jump';
+    $('hint').textContent = touch ? 'Left thumb walks, right thumb looks, two fingers wave' : 'W A S D to walk, drag or click to look, Shift to run, Space to jump, F to wave, C to sit';
     shown('hint', true);
     setTimeout(() => shown('hint', false), 6000);
   } catch (e) {
@@ -116,17 +159,17 @@ function frame(now) {
   sized();
   const at = body.at;
   for (const c of solid.near(at[0], at[2], 2.5)) if (!c.solid) drawn.near(c, solid);
-  if (!state.held) {
-    const [vx, vz] = wish();
-    body.step(dt, vx * dt, vz * dt, jumped);
-  }
+  if (!state.held) moved(dt);
   jumped = false;
-  state.high += (body.at[1] - state.high) * (Math.abs(body.at[1] - state.high) > 3 ? 1 : 1 - Math.exp(-dt * 13));
   state.t += Math.max(-dt * 0.6, Math.min(dt * 0.6, state.want - state.t));
-  const eye = state.held?.eye ?? [body.at[0], state.high + Eye, body.at[2]], way = state.held?.way ?? [Math.sin(state.yaw) * Math.cos(state.pitch), Math.sin(state.pitch), Math.cos(state.yaw) * Math.cos(state.pitch)];
+  const stood = shownAt(), low = state.sat ? (state.sat.doing === 'sit' ? 0.82 : state.sat.high + 0.76) : Eye;
+  state.low += (low - state.low) * (1 - Math.exp(-dt * 7));
+  const eye = state.held?.eye ?? [stood[0], stood[1] + state.low, stood[2]], way = state.held?.way ?? [Math.sin(state.yaw) * Math.cos(state.pitch), Math.sin(state.pitch), Math.cos(state.yaw) * Math.cos(state.pitch)];
   state.left = drawn.fill(eye, state.held ? 40 : 5, solid);
-  const tall = innerHeight > innerWidth;
-  drawn.frame({ eye, way, fov: state.held?.fov ?? (tall ? 76 : 64), t: state.t, clock: now / 1000, still: Math.abs(state.want - state.t) < 1e-3 });
+  const tall = innerHeight > innerWidth, others = together.step(dt);
+  if (key) together.tell({ at: stood.map((v) => Math.round(v * 1000) / 1000), yaw: Math.round(state.yaw * 1000) / 1000, pitch: Math.round(state.pitch * 1000) / 1000, doing: doing(), who: state.who, s: Math.round(now) / 1000, waves: state.waves, high: state.sat?.high ?? 0.42, hour: [state.want, state.hourTurn] });
+  drawn.frame({ eye, way, fov: state.held?.fov ?? (tall ? 76 : 64), t: state.t, clock: now / 1000, still: Math.abs(state.want - state.t) < 1e-3, figures: [...others.map((f) => f.figure), ...(state.figures ?? [])] });
+  marks.step(others, { eye, seen: drawn.seen, solid, now });
   frames.push(now);
   if (frames.length > 90) frames.shift();
   const rate = frames.length > 2 ? ((frames.length - 1) * 1000) / (now - frames[0]) : 0;
@@ -142,6 +185,73 @@ function frame(now) {
   if (debug && Math.floor(now / 250) !== Math.floor((now - dt * 1000) / 250)) $('debug').textContent = `${rate.toFixed(0)} a second, ${canvas.width} x ${canvas.height}\n${Math.round(drawn.counted.triangles).toLocaleString('en')} triangles, ${drawn.counted.draws} draws (shadows ${Math.round(drawn.shadowed.triangles).toLocaleString('en')})\n${(state.bytes / 1e6).toFixed(2)} MB, ${(state.ready / 1000).toFixed(1)} s to walk, ${state.left} to lay\nat ${eye.map((v) => v.toFixed(1)).join(' ')}`;
 }
 
+function moved(dt) {
+  const [vx, vz] = wish();
+  if (state.climb) {
+    state.climb.u += dt / 0.6;
+    if (state.climb.u >= 1) state.climb = null;
+    state.high = body.at[1];
+    return;
+  }
+  if (state.sat) {
+    if (vx || vz || jumped) stands();
+    return;
+  }
+  const was = [...body.at], high = state.high;
+  body.step(dt, vx * dt, vz * dt, jumped);
+  const up = body.at[1] - was[1], far = Math.hypot(body.at[0] - was[0], body.at[2] - was[2]);
+  if (up > 0.5 && up < 3 && far < 1.2) state.climb = { from: [was[0], high, was[2]], u: 0 };
+  state.air = body.stands || body.swims ? 0 : state.air + dt;
+  state.steep = (state.steep ?? 0) * Math.exp(-dt * 6) + (up > 0 && far < up * 0.8 && body.stands ? dt * 6 : 0);
+  if (!state.climb) state.high += (body.at[1] - state.high) * (Math.abs(body.at[1] - state.high) > 3 ? 1 : 1 - Math.exp(-dt * 13));
+}
+
+function shownAt() {
+  if (state.sat) return [...state.sat.at];
+  if (!state.climb) return [body.at[0], state.high, body.at[2]];
+  const { from, u } = state.climb, soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), a = soft(u * 1.6 - 0.6), b = soft(u * 1.5);
+  return [from[0] + (body.at[0] - from[0]) * a, from[1] + (body.at[1] - from[1]) * b, from[2] + (body.at[2] - from[2]) * a];
+}
+
+function doing() {
+  if (state.sat) return state.sat.doing;
+  if (state.climb || state.steep > 0.6) return 'climb';
+  return body.swims ? 'swim' : state.air > 0.1 ? 'air' : 'walk';
+}
+
+function sits() {
+  if (state.sat) return stands();
+  if (!body.stands) return;
+  const [x, y, z] = body.at, s = Math.sin(state.yaw), c = Math.cos(state.yaw);
+  for (const far of [0.3, 0.42, 0.55, 0.7]) {
+    const px = x + s * far, pz = z + c * far, top = solid.over(px, pz, y + 0.25, y + 0.66);
+    if (top === -Infinity || solid.under(px, pz, top + 0.1, top + 1) < Infinity) continue;
+    state.sat = { doing: 'seat', high: Math.min(0.7, Math.max(0.24, top - y)), at: [px, y, pz] };
+    state.yaw += Math.PI;
+    return;
+  }
+  state.sat = { doing: 'sit', high: 0.42, at: [x, state.high, z] };
+}
+
+function stands() {
+  state.sat = null;
+}
+
+function waves() {
+  state.waves = (state.waves + 1) % 1000000;
+  $('hint').textContent = together.friends.size ? 'You wave' : 'You wave, though nobody is here to see it';
+  shown('hint', true);
+  clearTimeout(state.hinting);
+  state.hinting = setTimeout(() => shown('hint', false), 1400);
+}
+
+together.hourSaid = (hour, before) => {
+  if (!hour || !state.same || !state.walking) return;
+  if (hour[1] < state.hourTurn || (hour[1] === state.hourTurn && (!before || Math.abs(hour[0] - state.want) < 1e-4))) return;
+  [state.want, state.hourTurn] = hour;
+  $('hour').value = state.want;
+};
+
 function turnBy(dx, dy, k) {
   state.yaw += dx * k;
   state.pitch = Math.max(-1.45, Math.min(1.45, state.pitch - dy * k));
@@ -150,11 +260,32 @@ function turnBy(dx, dy, k) {
 addEventListener('keydown', (e) => {
   if (!state.walking) return;
   if (e.code === 'Space' && !e.repeat) jumped = true;
+  if (e.code === 'KeyF' && !e.repeat) waves();
+  if (e.code === 'KeyC' && !e.repeat) sits();
   if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
   state.keys.add(e.code);
 });
 addEventListener('keyup', (e) => state.keys.delete(e.code));
 addEventListener('blur', () => state.keys.clear());
+
+const fingers = {
+  all: new Map(),
+  pair: null,
+  down(e) {
+    this.all.set(e.pointerId, { x: e.clientX, y: e.clientY, at: performance.now() });
+    const [a, b] = [...this.all.values()];
+    this.pair = this.all.size === 2 && Math.abs(a.at - b.at) < 220 ? { at: performance.now(), up: 0, far: 0 } : null;
+    return true;
+  },
+  up(e) {
+    const was = this.all.get(e.pointerId), p = this.pair;
+    this.all.delete(e.pointerId);
+    if (!p || !was || e.type !== 'pointerup') return false;
+    p.far = Math.max(p.far, Math.hypot(e.clientX - was.x, e.clientY - was.y));
+    p.up++;
+    return p.up === 2 && p.far < 22 && performance.now() - p.at < 420;
+  },
+};
 
 canvas.addEventListener('pointerdown', (e) => {
   shown('panel', false);
@@ -164,7 +295,7 @@ canvas.addEventListener('pointerdown', (e) => {
       try {
         canvas.requestPointerLock?.()?.catch?.(() => {});
       } catch {}
-  } else if (e.clientX < innerWidth / 2 && !state.stick) state.stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY };
+  } else if (fingers.down(e) && e.clientX < innerWidth / 2 && !state.stick) state.stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY };
   else if (!state.look) state.look = { id: e.pointerId, x: e.clientX, y: e.clientY, from: performance.now(), far: 0 };
   try {
     canvas.setPointerCapture(e.pointerId);
@@ -180,9 +311,13 @@ addEventListener('pointermove', (e) => {
   Object.assign(state.look, { x: e.clientX, y: e.clientY });
 });
 const lifted = (e) => {
+  if (e.pointerType !== 'mouse' && fingers.up(e)) {
+    state.stick = state.look = null;
+    return waves();
+  }
   if (state.stick?.id === e.pointerId) state.stick = null;
   if (state.look?.id === e.pointerId) {
-    if (e.type === 'pointerup' && e.pointerType !== 'mouse' && state.look.far < 8 && performance.now() - state.look.from < 250) jumped = true;
+    if (e.type === 'pointerup' && e.pointerType !== 'mouse' && state.look.far < 8 && performance.now() - state.look.from < 250 && !fingers.pair) jumped = true;
     state.look = null;
   }
 };
@@ -197,10 +332,22 @@ $('button').addEventListener('click', () => {
 });
 $('hour').addEventListener('input', (e) => {
   state.want = Number(e.target.value);
+  state.hourTurn++;
   kept('hour', e.target.value);
 });
+$('wave').addEventListener('click', () => {
+  shown('panel', false);
+  waves();
+});
+$('sit').addEventListener('click', () => {
+  shown('panel', false);
+  sits();
+});
+$('same').addEventListener('change', (e) => (state.same = e.target.checked));
 $('back').addEventListener('click', () => {
+  Object.assign(state, { sat: null, climb: null });
   body.back();
+  state.high = body.at[1];
   shown('panel', false);
 });
 $('others').addEventListener('click', choose);
@@ -209,6 +356,18 @@ $('again').addEventListener('click', choose);
 async function start() {
   const r = await fetch('places.json'), said = await r.json();
   list = said.places;
+  state.people = said.people ?? 0;
+  state.low = Eye;
+  Who.forEach((w, i) => {
+    const b = document.createElement('button');
+    b.style.backgroundPositionX = `${(i * 100) / (Who.length - 1)}%`;
+    b.style.setProperty('--mark', w.mark);
+    b.setAttribute('aria-label', `Somebody to be, ${i + 1} of ${Who.length}`);
+    b.addEventListener('click', () => chosen(i));
+    $('who').append(b);
+  });
+  const was = Number(kept('who') ?? NaN);
+  chosen(Number.isInteger(was) && was >= 0 && was < Who.length ? was : Math.floor(Math.random() * Who.length));
   $('title').textContent = said.title;
   $('said').textContent = said.said;
   for (const p of list) {
@@ -222,7 +381,8 @@ async function start() {
     const name = document.createElement('strong'), line = document.createElement('span');
     name.textContent = p.name;
     line.textContent = p.line;
-    b.append(name, line);
+    p.said = document.createElement('em');
+    b.append(name, line, p.said);
     b.addEventListener('click', () => enter(p));
     $('list').append(b);
   }
@@ -231,9 +391,10 @@ async function start() {
   if (asked) enter(asked);
   else shown('places', true);
   requestAnimationFrame(frame);
+  together.start();
 }
 
-window.walk = { state, get body() { return body; }, get drawn() { return drawn; }, get solid() { return solid; } };
+window.walk = { state, together, get folk() { return folk; }, get body() { return body; }, get drawn() { return drawn; }, get solid() { return solid; } };
 start().catch((e) => {
   $('trouble-said').textContent = e.message;
   shown('trouble', true);

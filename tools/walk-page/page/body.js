@@ -83,6 +83,16 @@ export class Solid {
     return best;
   }
 
+  between(a, b) {
+    const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], long = Math.hypot(d[0], d[2]), n = Math.max(1, Math.ceil(long / 0.5)), lo = Math.min(a[1], b[1]), hi = Math.max(a[1], b[1]);
+    let met = false;
+    for (let i = 0; i <= n && !met; i++) {
+      const u = i / n;
+      this.each(a[0] + d[0] * u, a[2] + d[2] * u, 0.26, lo, hi, (all, t) => (met ||= pierced(all, t, a, d)));
+    }
+    return met;
+  }
+
   under(x, z, from, to) {
     let best = Infinity;
     this.each(x, z, 0.01, from, to, (a, t) => {
@@ -91,6 +101,16 @@ export class Solid {
     });
     return best;
   }
+}
+
+function pierced(m, t, a, d) {
+  const e1x = m[t + 3] - m[t], e1y = m[t + 4] - m[t + 1], e1z = m[t + 5] - m[t + 2], e2x = m[t + 6] - m[t], e2y = m[t + 7] - m[t + 1], e2z = m[t + 8] - m[t + 2];
+  const px = d[1] * e2z - d[2] * e2y, py = d[2] * e2x - d[0] * e2z, pz = d[0] * e2y - d[1] * e2x, det = e1x * px + e1y * py + e1z * pz;
+  if (Math.abs(det) < 1e-9) return false;
+  const sx = a[0] - m[t], sy = a[1] - m[t + 1], sz = a[2] - m[t + 2], u = (sx * px + sy * py + sz * pz) / det;
+  if (u < 0 || u > 1) return false;
+  const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x, v = (d[0] * qx + d[1] * qy + d[2] * qz) / det, k = (e2x * qx + e2y * qy + e2z * qz) / det;
+  return v >= 0 && u + v <= 1 && k > 0.02 && k < 0.98;
 }
 
 function thin(a, t) {

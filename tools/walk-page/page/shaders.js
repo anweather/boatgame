@@ -51,9 +51,10 @@ vec4 toned(vec3 c) {
 }`;
 
 const lit = `
-uniform highp sampler2DShadow farShade, nearShade;
+uniform highp sampler2DShadow farShade, nearShade, folkShade;
 uniform highp sampler3D lampLight, lampWay;
-uniform mat4 farSun, nearSun;
+uniform mat4 farSun, nearSun, folkSun;
+uniform float folks;
 uniform vec3 boxFrom, boxSize;
 uniform vec2 shadeStep;
 uniform float lamps, least, plainly;
@@ -63,13 +64,20 @@ float sampled(highp sampler2DShadow map, vec3 at, float texel) {
   for (int i = 0; i < 4; i++) sum += texture(map, at + vec3((float(i & 1) - 0.5) * 1.5 * texel, (float(i >> 1) - 0.5) * 1.5 * texel, 0.0));
   return sum * 0.25;
 }
-float sunned(vec3 p, vec3 n) {
+float still(vec3 p, vec3 n) {
   float lean = 1.0 - clamp(dot(n, sunWay), 0.0, 1.0);
   vec3 at = (nearSun * vec4(p + n * (0.02 + 0.05 * lean) + sunWay * 0.03, 1.0)).xyz * 0.5 + 0.5;
   vec2 edge = abs(at.xy - 0.5);
   if (max(edge.x, edge.y) < 0.49 && at.z < 1.0) return sampled(nearShade, at, shadeStep.x);
   at = (farSun * vec4(p + n * (0.08 + 0.2 * lean) + sunWay * 0.12, 1.0)).xyz * 0.5 + 0.5;
   return at.z >= 1.0 ? 1.0 : sampled(farShade, at, shadeStep.y);
+}
+float sunned(vec3 p, vec3 n) {
+  float share = still(p, n);
+  if (folks < 0.5 || share < 0.01) return share;
+  vec3 at = (folkSun * vec4(p + n * 0.03 + sunWay * 0.04, 1.0)).xyz * 0.5 + 0.5;
+  vec2 edge = abs(at.xy - 0.5);
+  return max(edge.x, edge.y) < 0.49 && at.z < 1.0 && at.z > 0.0 ? share * texture(folkShade, at) : share;
 }
 vec4 lampsAt(vec3 p, vec3 n) {
   vec3 at = (p + n * 0.5 - boxFrom) / boxSize;
@@ -424,5 +432,83 @@ void main() {
   vec3 c = mix(vec3(0.34), vec3(0.72), own.x) * (skyLight(bulge) * 0.75 + sunLight * (0.12 + 0.34 * clamp(dot(bulge, sunWay) * 0.6 + 0.4, 0.0, 1.0))) + vec3(1.0, 0.28, 0.06) * own.y * 0.9 * (1.2 - 0.6 * uv.y);
   colour = toned(hazed(c, at));
   colour.a = thick * own.z * own.w;
+}`,
+};
+
+const boned = `
+uniform mat4 seen;
+uniform highp sampler2D bones;
+uniform float grain, seatGrain;
+layout(location=0) in ivec4 corner;
+layout(location=1) in vec4 facing;
+layout(location=2) in ivec4 seat;
+layout(location=3) in uvec4 hung;
+layout(location=4) in vec4 one;
+mat3x4 bone(uint b) {
+  int x = int(b) * 3, y = int(one.x);
+  return mat3x4(texelFetch(bones, ivec2(x, y), 0), texelFetch(bones, ivec2(x + 1, y), 0), texelFetch(bones, ivec2(x + 2, y), 0));
+}
+bool shown() {
+  int thing = int(hung.x), held = int(one.z);
+  return thing == 0 || (thing == 255 ? one.w > 0.5 : thing == held % 16 || thing == held / 16);
+}
+vec4 laid(out vec3 normal) {
+  mat3x4 m = bone(hung.y) * (float(hung.w) / 255.0) + bone(hung.z) * (1.0 - float(hung.w) / 255.0);
+  vec3 p = vec3(corner.xyz) / grain + vec3(seat.xyz) / seatGrain * one.y;
+  normal = vec4(facing.xyz, 0.0) * m;
+  return vec4(vec4(p, 1.0) * m, 1.0);
+}`;
+
+export const person = {
+  vert: `${boned}
+uniform highp sampler2D colours;
+out vec3 at, normal, own;
+void main() {
+  if (!shown()) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    return;
+  }
+  vec4 p = laid(normal);
+  at = p.xyz;
+  own = pow(texelFetch(colours, ivec2(corner.w, int(one.x)), 0).rgb, vec3(2.2));
+  gl_Position = seen * p;
+}`,
+  frag: `${air}${lit}
+in vec3 at, normal, own;
+uniform float under;
+out vec4 colour;
+void main() {
+  if (at.y < under) discard;
+  vec3 n = normalize(normal);
+  vec4 l = lampsAt(at, n);
+  vec3 c = surfaced(own, 0.16, at, n, openSky(l.a, n), l.rgb * lamps, sunned(at, n));
+  colour = toned(hazed(c, at));
+}`,
+};
+
+export const personShade = {
+  vert: `${boned}
+void main() {
+  vec3 n;
+  gl_Position = shown() ? seen * laid(n) : vec4(2.0, 2.0, 2.0, 1.0);
+}`,
+  frag: `void main() {}`,
+};
+
+export const foot = {
+  vert: `
+uniform mat4 seen;
+layout(location=0) in vec4 one;
+out vec2 uv;
+void main() {
+  uv = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)) * 2.0 - 1.0;
+  gl_Position = seen * vec4(one.x + uv.x * one.w, one.y + 0.022, one.z + uv.y * one.w, 1.0);
+}`,
+  frag: `
+in vec2 uv;
+out vec4 colour;
+void main() {
+  float d = 1.0 - min(1.0, dot(uv, uv));
+  colour = vec4(vec3(1.0 - 0.5 * d * d), 1.0);
 }`,
 };

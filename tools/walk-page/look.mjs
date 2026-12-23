@@ -19,16 +19,20 @@ export function served(folder) {
   });
 }
 
-export async function opened(folder, key, { size = [1280, 720], phone = false } = {}) {
+export async function opened(folder, key, { size = [1280, 720], phone = false, standin = null, tabs = 1, scale = 1 } = {}) {
   const { chromium } = createRequire(import.meta.url)('playwright'), site = await served(folder);
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const page = await browser.newPage({ viewport: { width: size[0], height: size[1] }, hasTouch: phone, isMobile: phone });
-  const said = [];
-  page.on('console', (m) => m.type() === 'error' && said.push(m.text()));
-  page.on('pageerror', (e) => said.push(e.message));
-  await page.goto(`${site.at}#${key}#debug`);
-  await page.waitForFunction(() => window.walk?.state.walking || document.getElementById('trouble').classList.contains('on'), null, { timeout: 90000 }).catch((e) => said.push(e.message));
-  return { page, said, close: async () => (await browser.close(), site.close()) };
+  const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: phone, isMobile: phone, deviceScaleFactor: scale }), said = [], pages = [];
+  if (standin) await context.addInitScript(`window.standin=${JSON.stringify(standin)};\n${readFileSync(join(here, 'standin/room.js'), 'utf8')}`);
+  for (let i = 0; i < tabs; i++) {
+    const page = await context.newPage();
+    pages.push(page);
+    page.on('console', (m) => m.type() === 'error' && said.push(m.text()));
+    page.on('pageerror', (e) => said.push(e.message));
+    await page.goto(`${site.at}${key ? `#${key}#debug` : ''}`);
+    if (key) await page.waitForFunction(() => window.walk?.state.walking || document.getElementById('trouble').classList.contains('on'), null, { timeout: 90000 }).catch((e) => said.push(e.message));
+  }
+  return { page: pages[0], pages, said, close: async () => (await browser.close(), site.close()) };
 }
 
 async function main() {

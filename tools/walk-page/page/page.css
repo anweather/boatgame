@@ -34,3 +34,15 @@ h2 { font-size: 30px; font-weight: 500; }
 #debug { position: fixed; left: 10px; top: 10px; font: 12px/1.5 ui-monospace, Menlo, monospace; text-shadow: 0 1px 2px #000; display: none; pointer-events: none; }
 #debug.on { display: block; }
 button:focus-visible, input:focus-visible { outline: 2px solid #e9b66a; outline-offset: 3px; }
+#who-said { font-size: 18px; margin: 18px 0 8px; }
+#who { display: grid; grid-template-columns: repeat(8, minmax(0, 92px)); gap: 8px; }
+#who button { aspect-ratio: 3 / 4; border-radius: 4px; background: #2b2838 url(who.jpg) 0 0 / 800% 100%; border-bottom: 4px solid transparent; opacity: 0.72; }
+#who button[aria-pressed=true] { opacity: 1; border-bottom-color: var(--mark); }
+#list em { font-style: normal; color: #e9b66a; }
+#panel #same-row { justify-content: flex-start; gap: 8px; font-size: 15px; padding: 8px 0 2px; align-items: center; }
+#same { width: 18px; height: 18px; accent-color: #e9b66a; }
+#company { font-size: 15px; color: #d8cebf; }
+#marks { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+#marks i { position: absolute; left: 0; top: 0; width: 18px; height: 18px; margin: -9px; border-radius: 50%; background: var(--mark); box-shadow: 0 0 0 2px #1c1a2699; opacity: 0; transition: opacity 0.3s; }
+#marks i::after { content: ''; position: absolute; left: 14px; top: 4px; border: 5px solid transparent; border-left-color: var(--mark); transform-origin: -5px 5px; transform: rotate(var(--way)); display: var(--points); }
+@media (max-width: 600px) { #who { grid-template-columns: repeat(4, 1fr); } #who button { aspect-ratio: 1; background-size: 800% auto; } }

@@ -1,0 +1,338 @@
+// The people of the towns: ten builds of the game's own crowd and what they can be seen doing (made by Folk/, sent once for every town), a body laid from what it does now, what it did before and where it looks, and all of them drawn a build at a draw. The laying (Folk, Figure) needs no browser; the drawing (Crowd) does.
+import { linked, program, told, within } from './gl.js';
+import * as shaders from './shaders.js';
+
+const Unpacked = 4095, Hidden = 255, Most = 220;
+export const Neck = 21, Head = 22, Hips = 1, Waist = 10, SeatHigh = 0.42, Stride = 1.01, RunStride = 1.85;
+const soft = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+
+export class Folk {
+  constructor(said, bytes) {
+    Object.assign(this, said);
+    this.bytes = bytes;
+    this.act = Object.fromEntries(said.acts.map((a, i) => [a.name, Object.assign(a, { i })]));
+    this.wide = this.bones * 3 + 4;
+    this.builds.forEach((b) => this.open(b));
+  }
+
+  static async opened(texts) {
+    const bytes = texts.map((t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0)));
+    const all = new Uint8Array(await new Response(new Blob(bytes).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    const size = new DataView(all.buffer).getUint32(0, true);
+    return new Folk(JSON.parse(new TextDecoder().decode(all.subarray(4, 4 + size))), all.subarray(4 + size));
+  }
+
+  static async fetched(count) {
+    return Folk.opened(await Promise.all(Array.from({ length: count }, async (_, i) => {
+      const r = await fetch(`people/${i}.json`);
+      if (!r.ok) throw new Error(`the people did not come: ${r.status}`);
+      return r.json();
+    })));
+  }
+
+  open(b) {
+    let o = b.from;
+    const shorts = (n) => {
+      const out = new Int16Array(n);
+      for (let i = 0; i < n; i++) out[i] = this.bytes[o + i] | (this.bytes[o + n + i] << 8);
+      o += n * 2;
+      return out;
+    };
+    const small = (n, kind) => {
+      const out = new kind(this.bytes.slice(o, o + n).buffer);
+      o += n;
+      return out;
+    };
+    b.levels = [[b.corners, b.triangles], [b.plainCorners, b.plainTriangles]].map(([n, count]) => {
+      const l = { n, at: [0, 1, 2].map(() => shorts(n)), normal: [0, 1, 2].map(() => small(n, Int8Array)), seated: [0, 1, 2].map(() => small(n, Int8Array)) };
+      [l.first, l.second, l.share, l.thing] = [0, 1, 2, 3].map(() => small(n, Uint8Array));
+      l.square = shorts(n);
+      const tri = shorts(count);
+      l.tri = new Uint16Array(count);
+      for (let i = 0, was = 0; i < count; i++) {
+        const d = tri[i] & 0xffff;
+        l.tri[i] = was += (d >>> 1) ^ -(d & 1);
+      }
+      return l;
+    });
+    b.laid = new Float32Array(this.rows * this.wide);
+    for (let c = 0; c < this.wide; c++) {
+      const by = c < this.bones * 3 ? 1 / Unpacked : c < this.wide - 1 ? 1 / this.grain : 1 / 255;
+      for (let r = 0, was = 0; r < this.rows; r++) {
+        const d = this.bytes[o + r] | (this.bytes[o + this.rows + r] << 8);
+        was += (d >>> 1) ^ -(d & 1);
+        b.laid[r * this.wide + c] = was * by;
+      }
+      o += this.rows * 2;
+    }
+    b.offsets = b.joints.map((j, i) => (i ? j.map((v, c) => v - b.joints[this.parents[i]][c]) : j));
+  }
+
+  painted(build, wears) {
+    const b = this.builds[build], own = b.wears, [skin, hair, upper, lower, iris, dye, crew] = wears, out = new Uint8Array(b.painted.length * 4);
+    const by = { 1: [own[0], skin], 2: [own[1], hair], 3: [own[2] ?? own[6], upper ?? dye ?? crew], 4: [own[3] ?? own[6], lower ?? dye ?? crew], 5: [own[4], iris], 6: [own[6], dye ?? crew], 8: [own[6], dye ?? crew] };
+    b.painted.forEach(([r, g, bl, part], i) => {
+      const c = [r, g, bl], turned = by[part];
+      for (let k = 0; k < 3; k++) out[i * 4 + k] = turned && turned[0][k] ? Math.min(255, (c[k] * turned[1][k]) / turned[0][k]) : c[k];
+      out[i * 4 + 3] = part;
+    });
+    return out;
+  }
+}
+
+function sampled(folk, build, act, t, into) {
+  const a = folk.acts[act], n = a.rows, wide = folk.wide, laid = build.laid, u = a.loops ? (t / a.seconds - Math.floor(t / a.seconds)) * n : Math.min(1, Math.max(0, t / a.seconds)) * (n - 1);
+  const k = Math.min(Math.floor(u), n - 1), next = a.loops ? (k + 1) % n : Math.min(k + 1, n - 1), s = u - k, p = (a.row + k) * wide, q = (a.row + next) * wide;
+  for (let c = 0; c < wide; c++) into[c] = laid[p + c] + (laid[q + c] - laid[p + c]) * s;
+}
+
+const from_ = new Float32Array(80), to_ = new Float32Array(80), whole = new Float32Array(92), place = new Float32Array(69);
+
+function blended(folk, a, b, u, first) {
+  const last = folk.bones * 3;
+  for (let i = first * 3; i < last; i += 3) {
+    const aw = Math.sqrt(Math.max(0, 1 - a[i] ** 2 - a[i + 1] ** 2 - a[i + 2] ** 2)), bw = Math.sqrt(Math.max(0, 1 - b[i] ** 2 - b[i + 1] ** 2 - b[i + 2] ** 2)), sign = a[i] * b[i] + a[i + 1] * b[i + 1] + a[i + 2] * b[i + 2] + aw * bw < 0 ? -1 : 1;
+    let x = a[i] * (1 - u) + b[i] * u * sign, y = a[i + 1] * (1 - u) + b[i + 1] * u * sign, z = a[i + 2] * (1 - u) + b[i + 2] * u * sign, w = aw * (1 - u) + bw * u * sign;
+    const m = (w < 0 ? -1 : 1) / (Math.sqrt(x * x + y * y + z * z + w * w) || 1);
+    a[i] = x * m;
+    a[i + 1] = y * m;
+    a[i + 2] = z * m;
+  }
+  if (first === 0) for (let i = last; i < folk.wide; i++) a[i] += (b[i] - a[i]) * u;
+}
+
+const quatTimes = (o, out, ax, ay, az, aw, bx, by, bz, bw) => {
+  out[o] = aw * bx + ax * bw + ay * bz - az * by;
+  out[o + 1] = aw * by - ax * bz + ay * bw + az * bx;
+  out[o + 2] = aw * bz + ax * by - ay * bx + az * bw;
+  out[o + 3] = aw * bw - ax * bx - ay * by - az * bz;
+};
+
+export class Figure {
+  constructor(folk, build, wears, { hat = false, size = 1 } = {}) {
+    Object.assign(this, { folk, build, wears, hat, size, now: folk.act['standing easy'].i, time: 0, was: 0, wasTime: 0, share: 1, over: -1, overTime: 0, overShare: 0, at: [0, 0, 0], yaw: 0, headYaw: 0, headPitch: 0, seat: SeatHigh, wasSeat: SeatHigh, things: 0, lean: 0 });
+  }
+
+  get frame() {
+    return this.folk.builds[this.build];
+  }
+
+  does(name, t = 0, seat = SeatHigh) {
+    const i = this.folk.act[name].i;
+    if (i === this.now) return;
+    Object.assign(this, { was: this.now, wasTime: this.time, wasSeat: this.seat, now: i, time: t, seat, share: this.share > 0.35 || this.laid === undefined ? 0 : 1 - this.share });
+  }
+
+  lay(into, row) {
+    const { folk } = this, b = this.frame, acts = folk.acts, s = soft(this.share);
+    sampled(folk, b, this.now, this.time, from_);
+    if (s < 1) {
+      sampled(folk, b, this.was, this.wasTime, to_);
+      blended(folk, from_, to_, 1 - s, 0);
+    }
+    if (this.over >= 0 && this.overShare > 0) {
+      sampled(folk, b, this.over, this.overTime, to_);
+      blended(folk, from_, to_, soft(this.overShare), Waist);
+    }
+    const last = folk.bones * 3, up = (acts[this.now].seated ? this.seat - SeatHigh : 0) * s + (acts[this.was].seated ? this.wasSeat - SeatHigh : 0) * (1 - s);
+    this.laid = from_[last + 3];
+    for (let i = 0; i < folk.bones; i++) {
+      const o = i * 4, l = i * 3, x = from_[l], y = from_[l + 1], z = from_[l + 2], w = Math.sqrt(Math.max(0, 1 - x * x - y * y - z * z)), p = folk.parents[i];
+      if (p < 0) {
+        const h = Math.sin(this.yaw / 2), c = Math.cos(this.yaw / 2);
+        quatTimes(o, whole, 0, h, 0, c, x, y, z, w);
+        const off = turned(0, h, 0, c, b.joints[0][0] + from_[last], b.joints[0][1] + from_[last + 1] + up / this.size, b.joints[0][2] + from_[last + 2]);
+        for (let k = 0; k < 3; k++) place[l + k] = this.at[k] + off[k] * this.size;
+        continue;
+      }
+      const q = p * 4, j = b.offsets[i];
+      quatTimes(o, whole, whole[q], whole[q + 1], whole[q + 2], whole[q + 3], x, y, z, w);
+      const off = turned(whole[q], whole[q + 1], whole[q + 2], whole[q + 3], j[0], j[1], j[2]);
+      for (let k = 0; k < 3; k++) place[l + k] = place[p * 3 + k] + off[k] * this.size;
+      const much = i === Neck ? 0.4 : i === Head ? 0.6 : 0;
+      if (much) {
+        const a = (this.headYaw * much) / 2, e = (-this.headPitch * much) / 2, sy = Math.sin(this.yaw + this.headYaw), cy = Math.cos(this.yaw + this.headYaw), h = Math.sin(e), hx = cy * h, hz = -sy * h, hw = Math.cos(e), sa = Math.sin(a), ca = Math.cos(a);
+        const [ox, oy, oz, ow] = [whole[o], whole[o + 1], whole[o + 2], whole[o + 3]];
+        quatTimes(o, whole, 0, sa, 0, ca, ox, oy, oz, ow);
+        quatTimes(o, whole, hx, 0, hz, hw, whole[o], whole[o + 1], whole[o + 2], whole[o + 3]);
+      }
+    }
+    for (let i = 0, o = row; i < folk.bones; i++, o += 12) {
+      const q = i * 4, x = whole[q], y = whole[q + 1], z = whole[q + 2], w = whole[q + 3], j = b.joints[i], z_ = this.size;
+      const m = [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w), 2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w), 2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)];
+      for (let r = 0; r < 3; r++) {
+        const a = m[r * 3] * z_, c = m[r * 3 + 1] * z_, d = m[r * 3 + 2] * z_;
+        into[o + r * 4] = a;
+        into[o + r * 4 + 1] = c;
+        into[o + r * 4 + 2] = d;
+        into[o + r * 4 + 3] = place[i * 3 + r] - (a * j[0] + c * j[1] + d * j[2]);
+      }
+    }
+    const h = Head * 3;
+    this.head = [place[h], place[h + 1] + 0.1, place[h + 2]];
+    this.feet = [4, 8].map((f) => [place[f * 3], place[f * 3 + 1], place[f * 3 + 2]]);
+    return this;
+  }
+}
+
+const off_ = [0, 0, 0];
+function turned(x, y, z, w, a, b, c) {
+  const tx = 2 * (y * c - z * b), ty = 2 * (z * a - x * c), tz = 2 * (x * b - y * a);
+  off_[0] = a + w * tx + y * tz - z * ty;
+  off_[1] = b + w * ty + z * tx - x * tz;
+  off_[2] = c + w * tz + x * ty - y * tx;
+  return off_;
+}
+
+export class Crowd {
+  constructor(gl, folk) {
+    Object.assign(this, { gl, folk, bones: new Float32Array(Most * folk.bones * 12), rows: new Map(), count: 0, said: new Float32Array(Most * 8) });
+    this.programs = { person: linked(gl, program(gl, shaders.person)), shade: linked(gl, program(gl, shaders.personShade)), foot: linked(gl, program(gl, shaders.foot)) };
+    this.picture = this.sheet(folk.bones * 3, Most, gl.RGBA32F, gl.FLOAT);
+    this.wide = Math.max(...folk.builds.map((b) => b.painted.length));
+    this.colours = this.sheet(this.wide, Most, gl.RGBA8, gl.UNSIGNED_BYTE);
+    this.each = gl.createBuffer();
+    this.meshes = folk.builds.map((b) => b.levels.map((l) => this.mesh(l)));
+    this.feet = this.discs();
+  }
+
+  sheet(wide, high, inside, type) {
+    const gl = this.gl, t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, inside, wide, high);
+    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
+    return Object.assign(t, { wide, type });
+  }
+
+  mesh(l) {
+    const gl = this.gl, bytes = new ArrayBuffer(l.n * 20), s = new Int16Array(bytes), b = new Uint8Array(bytes), i8 = new Int8Array(bytes), vao = gl.createVertexArray();
+    for (let v = 0; v < l.n; v++) {
+      for (let c = 0; c < 3; c++) {
+        s[v * 10 + c] = l.at[c][v];
+        i8[v * 20 + 8 + c] = l.normal[c][v];
+        i8[v * 20 + 12 + c] = l.seated[c][v];
+      }
+      s[v * 10 + 3] = l.square[v];
+      [l.thing, l.first, l.second, l.share].forEach((from, k) => (b[v * 20 + 16 + k] = from[v]));
+    }
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribIPointer(0, 4, gl.SHORT, 20, 0);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 4, gl.BYTE, true, 20, 8);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribIPointer(2, 4, gl.BYTE, 20, 12);
+    gl.enableVertexAttribArray(3);
+    gl.vertexAttribIPointer(3, 4, gl.UNSIGNED_BYTE, 20, 16);
+    gl.enableVertexAttribArray(4);
+    gl.vertexAttribDivisor(4, 1);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, l.tri, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    return { vao, count: l.tri.length };
+  }
+
+  discs() {
+    const gl = this.gl, vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribDivisor(0, 1);
+    gl.bindVertexArray(null);
+    return vao;
+  }
+
+  forget() {
+    this.rows.clear();
+  }
+
+  rowOf(f) {
+    let row = this.rows.get(f);
+    if (row !== undefined) return row;
+    const gl = this.gl, taken = new Set(this.rows.values());
+    row = 0;
+    while (taken.has(row)) row++;
+    if (row >= Most) return -1;
+    this.rows.set(f, row);
+    const c = this.folk.painted(f.build, f.wears);
+    gl.bindTexture(gl.TEXTURE_2D, this.colours);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, row, c.length / 4, 1, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    return row;
+  }
+
+  leaves(f) {
+    this.rows.delete(f);
+  }
+
+  take(figures, eye, seen, nearTo, most) {
+    const gl = this.gl, wide = this.folk.bones * 12, by = new Map();
+    let n = 0;
+    this.clock = (this.clock ?? 0) + 1;
+    const all = figures.map((f) => [Math.hypot(f.at[0] - eye[0], f.at[1] - eye[1], f.at[2] - eye[2]), f]).sort((a, b) => a[0] - b[0]);
+    this.shown = [];
+    all.forEach(([far, f], i) => {
+      const row = this.rowOf(f);
+      if (row < 0) return;
+      f.inView = within(seen, [f.at[0] - 1, f.at[1] - 0.5, f.at[2] - 1], [f.at[0] + 1, f.at[1] + 2.2, f.at[2] + 1]);
+      if (far > nearTo && f.laidAt === row && (this.clock + i) % (far > nearTo * 2 ? 4 : 2)) n = Math.max(n, row + 1);
+      else {
+        f.lay(this.bones, row * wide);
+        f.laidAt = row;
+        n = Math.max(n, row + 1);
+      }
+      this.shown.push({ f, row, far, near: i < most && far < nearTo });
+    });
+    this.many = n;
+    if (!n) return;
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.picture);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, this.picture.wide, n, gl.RGBA, gl.FLOAT, this.bones, 0);
+  }
+
+  draw(kind, all, chosen, told_) {
+    const gl = this.gl, s = this.programs[kind], by = new Map();
+    for (const o of this.shown ?? []) {
+      if (!chosen(o)) continue;
+      const key = o.f.build * 2 + (kind === 'shade' || !o.near ? 1 : 0);
+      if (!by.has(key)) by.set(key, []);
+      by.get(key).push(o);
+    }
+    gl.useProgram(s.p);
+    told(gl, s, { ...all, bones: this.picture, colours: this.colours, grain: this.folk.grain, seatGrain: this.folk.seatGrain });
+    for (const [key, list] of by) {
+      const m = this.meshes[key >> 1][key & 1];
+      list.forEach(({ f, row }, i) => this.said.set([row, f.laid ?? 0, f.things, f.hat ? 1 : 0], i * 4));
+      gl.bindVertexArray(m.vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.each);
+      gl.bufferData(gl.ARRAY_BUFFER, this.said.subarray(0, list.length * 4), gl.DYNAMIC_DRAW);
+      gl.vertexAttribPointer(4, 4, gl.FLOAT, false, 16, 0);
+      gl.drawElementsInstanced(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0, list.length);
+      told_.triangles += (m.count / 3) * list.length;
+      told_.draws++;
+    }
+    gl.bindVertexArray(null);
+  }
+
+  under(all, counted) {
+    const gl = this.gl, s = this.programs.foot, list = (this.shown ?? []).filter((o) => o.f.inView && o.far < 40 && !o.f.floats);
+    if (!list.length) return;
+    list.forEach(({ f }, i) => this.said.set([f.at[0], f.at[1], f.at[2], f.folk.acts[f.now].seated || f.laid > 0.5 ? 0.42 : 0.3], i * 4));
+    gl.useProgram(s.p);
+    told(gl, s, all);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ZERO, gl.SRC_COLOR);
+    gl.depthMask(false);
+    gl.bindVertexArray(this.feet);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.each);
+    gl.bufferData(gl.ARRAY_BUFFER, this.said.subarray(0, list.length * 4), gl.DYNAMIC_DRAW);
+    gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, list.length);
+    gl.bindVertexArray(null);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+    counted.draws++;
+  }
+}
+
+export const HatShown = Hidden;

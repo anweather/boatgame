@@ -1,9 +1,10 @@
 // Draws a town: its squares near, plain or far by how far off they stand, its rooms when one is close, the ground in patches, grass round the eye, people of the hour, the water with the town upside down in it, the sky, and halos round the lamps. The sun's shadows are two pictures, one of the whole town and a sharp one round the eye, drawn again only when the sun or the eye has moved.
 import { program, linked, told, texture, eyeMatrix, mirrored, sunMatrix, within } from './gl.js';
+import { Crowd } from './people.js';
 import * as shaders from './shaders.js';
 import { airBox, hourAt, linear, roomsOf } from './light.js';
 
-const Patch = 32, NearHalf = 34, Tile = 6;
+const Patch = 32, NearHalf = 34, FolkHalf = 20, Tile = 6;
 const away = (cell, eye) => Math.hypot(...[0, 1, 2].map((c) => Math.max(cell.lo[c] - eye[c], 0, eye[c] - cell.hi[c])));
 
 export class Drawn {
@@ -12,14 +13,14 @@ export class Drawn {
     if (!gl) throw new Error('This browser cannot draw the town (it has no WebGL2).');
     this.canvas = canvas;
     this.small = small;
-    this.can = { nearTo: small ? 25 : 44, plainTo: small ? 120 : 190, roomsTo: small ? 14 : 24, shade: small ? 2048 : 4096, near: small ? 1024 : 2048, grass: small ? 0.45 : 1, mirror: small ? 0.35 : 0.5 };
+    this.can = { nearTo: small ? 25 : 44, plainTo: small ? 120 : 190, roomsTo: small ? 14 : 24, shade: small ? 2048 : 4096, near: small ? 1024 : 2048, grass: small ? 0.45 : 1, folk: small ? 512 : 1024, folkNear: small ? 12 : 20, folkMost: small ? 14 : 30, folkTo: small ? 80 : 120, mirror: small ? 0.35 : 0.5 };
     this.names = ['town', 'room', 'shade', 'ground', 'grass', 'sky', 'water', 'halo', 'smoke'];
     this.programs = Object.fromEntries(this.names.map((n) => [n, program(gl, shaders[n])]));
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
     gl.frontFace(gl.CW);
     this.counted = { triangles: 0, draws: 0 };
-    this.shadows = { far: this.map(this.can.shade), near: this.map(this.can.near) };
+    this.shadows = { far: this.map(this.can.shade), near: this.map(this.can.near), folk: this.map(this.can.folk) };
   }
 
   map(size) {
@@ -28,6 +29,10 @@ export class Drawn {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, picture, 0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     return { size, picture, into, seen: new Float32Array(16) };
+  }
+
+  peopled(folk) {
+    this.crowd ??= new Crowd(this.gl, folk);
   }
 
   take(town) {
@@ -66,6 +71,7 @@ export class Drawn {
     this.smokes = this.smokeLaid(town);
     this.sunWas = null;
     this.nearWas = null;
+    this.crowd?.forget();
   }
 
   leave() {
@@ -324,6 +330,18 @@ export class Drawn {
     this.counted = was;
   }
 
+  folkShades(h, eye) {
+    const gl = this.gl, map = this.shadows.folk, was = { ...this.counted };
+    map.seen = sunMatrix(h.sun, [Math.round(eye[0]), Math.round(eye[1]), Math.round(eye[2])], FolkHalf, 90);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, map.into);
+    gl.viewport(0, 0, map.size, map.size);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    this.crowd.draw('shade', { seen: map.seen }, (o) => o.far < FolkHalf * 1.4, this.counted);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    this.shadowed.triangles += this.counted.triangles - was.triangles;
+    this.counted = was;
+  }
+
   mirror(wide, deep) {
     const gl = this.gl;
     if (this.glass?.wide === wide && this.glass.deep === deep) return this.glass;
@@ -341,12 +359,19 @@ export class Drawn {
     return (this.glass = { wide, deep, picture, into, depth });
   }
 
-  frame({ eye, way, fov, t, clock, still }) {
+  frame({ eye, way, fov, t, clock, still, figures = [] }) {
     const gl = this.gl, town = this.town, f = town.facts, h = hourAt(f.hours, t), { width, height } = this.canvas;
     this.counted = { triangles: 0, draws: 0 };
     this.shades(h, eye, still);
     const cam = eyeMatrix(eye, way, fov, width / height, 0.07, 1600);
+    this.seen = cam.seen;
+    const folks = this.crowd && figures.length > 0;
+    if (folks) {
+      this.crowd.take(figures.filter((f) => Math.hypot(f.at[0] - eye[0], f.at[2] - eye[2]) < this.can.folkTo), eye, cam.seen, this.can.folkNear, this.can.folkMost);
+      this.folkShades(h, eye);
+    }
     const all = {
+      folkShade: this.shadows.folk.picture, folkSun: this.shadows.folk.seen, folks: folks ? 1 : 0,
       eye, clock, sunWay: h.sun, sunLight: h.sunLight, skyMean: h.mean, skyRise: h.rise, skyBend: h.bend, high: h.high, low: h.low, glow: h.glow, haze: [...h.haze, 0, 0], clouds: h.clouds,
       farShade: this.shadows.far.picture, nearShade: this.shadows.near.picture, farSun: this.shadows.far.seen, nearSun: this.shadows.near.seen, shadeStep: [1 / this.can.near, 1 / this.can.shade],
       ...this.air, lamps: h.lit, lit: h.lit, least: h.shade, plainly: this.small ? 1 : 0, looks: this.looks, water: f.water, level: f.water, under: -1e4, back: cam.back,
@@ -362,6 +387,7 @@ export class Drawn {
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.frontFace(gl.CCW);
       this.stood({ ...all, seen, plainly: 1, under: f.water - 0.02 }, seen, eye, h, 1);
+      if (folks) this.crowd.draw('person', { ...all, seen, plainly: 1, under: f.water - 0.02 }, (o) => o.far < 40 && !o.near, this.counted);
       this.grounded({ ...all, seen, plainly: 1, under: f.water - 0.02 }, seen, eye, 2);
       gl.frontFace(gl.CW);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -372,6 +398,8 @@ export class Drawn {
     this.stood(all, cam.seen, eye, h, 0);
     this.roomed(all, cam.seen, eye, h);
     this.grounded(all, cam.seen, eye, 0);
+    if (folks) this.crowd.under(all, this.counted);
+    if (folks) this.crowd.draw('person', all, (o) => o.f.inView, this.counted);
     this.grassed(all, cam.seen, eye);
     const s = this.programs.sky;
     gl.useProgram(s.p);
