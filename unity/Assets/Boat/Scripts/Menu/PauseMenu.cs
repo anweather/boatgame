@@ -173,6 +173,7 @@ public partial class PauseMenu : MonoBehaviour
     {
         Application.quitting -= Leaving;
         if (Open) Show(false);
+        LoadDone();
     }
 
     void Ring()

@@ -387,8 +387,8 @@ public sealed class BoatAfloat
             var shown = boat.GetComponent<PatchesShown>();
             if (shown != null && shown.Set != null)
             {
-                int broken = BoatPatches.Holed(shown.Set, boat.transform.InverseTransformPoint(at), litres);
-                boat.Tell($"Struck {what} at {StruckBy * 1.944f:0} knots: {broken} patches of her hull broken");
+                shown.Deed(PatchesShown.DeedHole, boat.transform.InverseTransformPoint(at), litres);
+                boat.Tell($"Struck {what} at {StruckBy * 1.944f:0} knots: {BoatPatches.BrokenBy(litres)} patches of her hull broken");
             }
             else
             {

@@ -2,12 +2,10 @@ using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 
-// The sea's domains run (B228, D19 amended): the host works out each second, from where the players are, which player masters which domain (Domains) and hands each boat to her master, the host's or a joiner's, or lets her sleep where she lies when no player is within reach; a load takes every boat back first. Lines "NET DOMAINS" when the masters change.
+// The sea's domains run (B228, D19 amended): the host works out each second, from where the players are, which player masters which domain (Domains) and hands each boat to her master, the host's or a joiner's, or lets her sleep where she lies when no player is within reach; a load takes every boat back first and keeps them until it is done (DomainSteps, #1573). Lines "NET DOMAINS" when the masters change.
 public static class NetDomains
 {
-    public const float Every = 1f;
-
-    static float next;
+    static readonly DomainSteps steps = new();
     static Dictionary<ulong, ulong> masters = new();
     static readonly Dictionary<ulong, ulong?> boatMasters = new();
     static readonly List<(ulong id, Vector2 at)> players = new();
@@ -19,8 +17,7 @@ public static class NetDomains
     public static void Step()
     {
         var net = NetworkManager.Singleton;
-        if (net == null || !net.IsServer || GameClock.Time < next) return;
-        next = GameClock.Time + Every;
+        if (net == null || !net.IsServer || !steps.Due(GameClock.Time)) return;
         players.Clear();
         foreach (var o in NetSailor.All)
         {
@@ -62,8 +59,11 @@ public static class NetDomains
         shared.Sleep(false);
     }
 
+    public static void LetGo() => steps.Release(GameClock.Time);
+
     public static void TakeAllBack()
     {
+        steps.Hold();
         var net = NetworkManager.Singleton;
         if (net == null || !net.IsServer) return;
         foreach (var b in Every<Boat>.All)
@@ -73,7 +73,6 @@ public static class NetDomains
             shared.Sleep(false);
         }
         boatMasters.Clear();
-        next = GameClock.Time + Every;
         Debug.Log("NET DOMAINS every boat taken back by the host (a load)");
     }
 

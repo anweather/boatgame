@@ -337,6 +337,7 @@
     <Compile Include="$(Game)Boats/BoatSane.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Net/NetVersion.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Net/Domains.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Net/DomainSteps.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Net/HandoverEase.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Net/NetWords.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Menu/HelmWords.cs" Link="Game/%(Filename)%(Extension)" />
@@ -492,6 +493,8 @@
     <Compile Include="$(Game)Boats/BoatFire.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/BoatSoak.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/FireHarm.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/BoatKnocks.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Boats/HaulsTold.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/SeaOverHoles.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/VillageLayout.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/VillageLevels.cs" Link="Game/%(Filename)%(Extension)" />

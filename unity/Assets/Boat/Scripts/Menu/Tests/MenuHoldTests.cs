@@ -11,6 +11,7 @@ public class MenuHoldTests
         public bool Hosting => listening;
         public int Count => listening ? 2 : 1;
         public void TakeBoatsBack() { }
+        public void LetBoatsGo() { }
         public string Status => "";
         public string Voice => "";
         public string StartsLike => null;

@@ -1047,6 +1047,7 @@
     <GameModuleFile Include="$(Game)Boats/BoatFire.cs"                                    Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatFittings.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatKeepings.cs"                                Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/BoatKnocks.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatLevels.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatPatches.cs"                                 Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatSane.cs"                                    Module="boats" />
@@ -1056,6 +1057,7 @@
     <GameModuleFile Include="$(Game)Boats/CrewStub.cs"                                    Module="boats" />
     <GameModuleFile Include="$(Game)Boats/CrewSums.cs"                                    Module="boats" />
     <GameModuleFile Include="$(Game)Boats/FireHarm.cs"                                    Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/HaulsTold.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ICrew.cs"                                       Module="boats" />
     <GameModuleFile Include="$(Game)Boats/IceAboard.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/LineChafe.cs"                                   Module="boats" />
@@ -1213,6 +1215,7 @@
     <GameModuleFile Include="$(Game)Sound/SurfHeard.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/WoodRecipes.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/WorldRecipes.cs"                                Module="sound" />
+    <GameModuleFile Include="$(Game)Net/DomainSteps.cs"                                   Module="net" />
     <GameModuleFile Include="$(Game)Net/Domains.cs"                                       Module="net" />
     <GameModuleFile Include="$(Game)Net/HandoverEase.cs"                                  Module="net" />
     <GameModuleFile Include="$(Game)Net/HostClockFollow.cs"                               Module="net" />

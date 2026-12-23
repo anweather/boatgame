@@ -30,6 +30,13 @@ public partial class PauseMenu
         StartCoroutine(Loading(save));
     }
 
+    void LoadDone()
+    {
+        if (!loading) return;
+        loading = false;
+        Peers.Net.LetBoatsGo();
+    }
+
     static void LetEveryLashingGo()
     {
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
@@ -187,6 +194,6 @@ public partial class PauseMenu
             }
         }
         CrewChart.GiveTheOldTrack();
-        loading = false;
+        LoadDone();
     }
 }
