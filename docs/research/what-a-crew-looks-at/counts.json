@@ -1,0 +1,1090 @@
+{
+ "plays": 25,
+ "things": {
+  "Sea": {
+   "guess": [
+    69.2,
+    68.0,
+    32.6
+   ],
+   "bands": [
+    41.9,
+    22.0,
+    5.3
+   ],
+   "view": 353,
+   "crews": {
+    "one player": 75.1,
+    "two players": 63.0,
+    "four players": 61.5,
+    "two in a hurry": 66.1,
+    "two who wander": 80.2
+   }
+  },
+  "Grass": {
+   "guess": [
+    63.7,
+    61.8,
+    36.9
+   ],
+   "bands": [
+    52.8,
+    9.7,
+    1.2
+   ],
+   "view": 292,
+   "crews": {
+    "one player": 61.2,
+    "two players": 61.0,
+    "four players": 58.7,
+    "two in a hurry": 62.7,
+    "two who wander": 74.9
+   }
+  },
+  "Shallows": {
+   "guess": [
+    51.8,
+    47.1,
+    28.9
+   ],
+   "bands": [
+    45.2,
+    6.6,
+    0.0
+   ],
+   "view": 216,
+   "crews": {
+    "one player": 60.9,
+    "two players": 53.1,
+    "four players": 46.4,
+    "two in a hurry": 57.8,
+    "two who wander": 40.6
+   }
+  },
+  "NightSky": {
+   "guess": [
+    45.4,
+    64.4,
+    24.6
+   ],
+   "bands": [
+    0.0,
+    0.0,
+    45.4
+   ],
+   "view": 229,
+   "crews": {
+    "one player": 45.7,
+    "two players": 44.5,
+    "four players": 44.3,
+    "two in a hurry": 44.4,
+    "two who wander": 47.9
+   }
+  },
+  "ShipDeck": {
+   "guess": [
+    42.2,
+    45.8,
+    27.8
+   ],
+   "bands": [
+    42.2,
+    0.0,
+    0.0
+   ],
+   "view": 128,
+   "crews": {
+    "one player": 21.5,
+    "two players": 53.7,
+    "four players": 54.4,
+    "two in a hurry": 46.3,
+    "two who wander": 35.3
+   }
+  },
+  "Sand": {
+   "guess": [
+    41.4,
+    40.1,
+    24.9
+   ],
+   "bands": [
+    39.5,
+    1.9,
+    0.0
+   ],
+   "view": 179,
+   "crews": {
+    "one player": 45.1,
+    "two players": 39.4,
+    "four players": 41.3,
+    "two in a hurry": 40.9,
+    "two who wander": 40.3
+   }
+  },
+  "Fog": {
+   "guess": [
+    34.2,
+    38.0,
+    16.7
+   ],
+   "bands": [
+    0.0,
+    0.0,
+    34.2
+   ],
+   "view": 92,
+   "crews": {
+    "one player": 36.7,
+    "two players": 33.7,
+    "four players": 30.7,
+    "two in a hurry": 34.7,
+    "two who wander": 35.0
+   }
+  },
+  "ShipSails": {
+   "guess": [
+    30.2,
+    17.2,
+    54.7
+   ],
+   "bands": [
+    30.2,
+    0.0,
+    0.0
+   ],
+   "view": 128,
+   "crews": {
+    "one player": 43.4,
+    "two players": 35.0,
+    "four players": 18.6,
+    "two in a hurry": 30.9,
+    "two who wander": 23.2
+   }
+  },
+  "RaftSail": {
+   "guess": [
+    28.4,
+    22.4,
+    35.3
+   ],
+   "bands": [
+    28.4,
+    0.0,
+    0.0
+   ],
+   "view": 114,
+   "crews": {
+    "one player": 30.6,
+    "two players": 26.4,
+    "four players": 22.8,
+    "two in a hurry": 23.9,
+    "two who wander": 38.4
+   }
+  },
+  "GreySky": {
+   "guess": [
+    24.6,
+    36.5,
+    14.4
+   ],
+   "bands": [
+    0.0,
+    0.0,
+    24.6
+   ],
+   "view": 134,
+   "crews": {
+    "one player": 26.8,
+    "two players": 25.8,
+    "four players": 23.9,
+    "two in a hurry": 21.3,
+    "two who wander": 25.2
+   }
+  },
+  "TownStreet": {
+   "guess": [
+    21.6,
+    22.3,
+    13.6
+   ],
+   "bands": [
+    20.1,
+    1.5,
+    0.0
+   ],
+   "view": 87,
+   "crews": {
+    "one player": 20.8,
+    "two players": 24.3,
+    "four players": 23.5,
+    "two in a hurry": 25.5,
+    "two who wander": 14.2
+   }
+  },
+  "FairSky": {
+   "guess": [
+    19.9,
+    29.5,
+    11.8
+   ],
+   "bands": [
+    0.0,
+    0.0,
+    19.9
+   ],
+   "view": 112,
+   "crews": {
+    "one player": 20.8,
+    "two players": 18.7,
+    "four players": 20.0,
+    "two in a hurry": 20.0,
+    "two who wander": 20.1
+   }
+  },
+  "Friend": {
+   "guess": [
+    15.5,
+    13.6,
+    83.0
+   ],
+   "bands": [
+    15.5,
+    0.0,
+    0.0
+   ],
+   "view": 272,
+   "crews": {
+    "one player": 0.0,
+    "two players": 12.9,
+    "four players": 37.2,
+    "two in a hurry": 13.5,
+    "two who wander": 14.0
+   }
+  },
+  "TownPeople": {
+   "guess": [
+    10.2,
+    4.6,
+    24.5
+   ],
+   "bands": [
+    10.2,
+    0.1,
+    0.0
+   ],
+   "view": 43,
+   "crews": {
+    "one player": 9.4,
+    "two players": 12.7,
+    "four players": 12.4,
+    "two in a hurry": 9.4,
+    "two who wander": 7.2
+   }
+  },
+  "Chart": {
+   "guess": [
+    10.0,
+    6.3,
+    17.6
+   ],
+   "bands": [
+    10.0,
+    0.0,
+    0.0
+   ],
+   "view": 243,
+   "crews": {
+    "one player": 10.0,
+    "two players": 9.9,
+    "four players": 9.6,
+    "two in a hurry": 9.9,
+    "two who wander": 10.6
+   }
+  },
+  "HomeThing": {
+   "guess": [
+    9.5,
+    7.2,
+    14.2
+   ],
+   "bands": [
+    9.3,
+    0.2,
+    0.0
+   ],
+   "view": 74,
+   "crews": {
+    "one player": 9.4,
+    "two players": 10.1,
+    "four players": 12.6,
+    "two in a hurry": 8.2,
+    "two who wander": 7.3
+   }
+  },
+  "Villager": {
+   "guess": [
+    7.4,
+    3.3,
+    18.3
+   ],
+   "bands": [
+    7.3,
+    0.1,
+    0.0
+   ],
+   "view": 37,
+   "crews": {
+    "one player": 6.9,
+    "two players": 8.2,
+    "four players": 10.3,
+    "two in a hurry": 5.5,
+    "two who wander": 6.1
+   }
+  },
+  "CountryPeople": {
+   "guess": [
+    6.5,
+    2.6,
+    16.1
+   ],
+   "bands": [
+    6.5,
+    0.0,
+    0.0
+   ],
+   "view": 24,
+   "crews": {
+    "one player": 8.1,
+    "two players": 5.5,
+    "four players": 5.8,
+    "two in a hurry": 5.8,
+    "two who wander": 7.4
+   }
+  },
+  "RaftDeck": {
+   "guess": [
+    6.1,
+    6.1,
+    3.5
+   ],
+   "bands": [
+    6.1,
+    0.0,
+    0.0
+   ],
+   "view": 143,
+   "crews": {
+    "one player": 7.8,
+    "two players": 5.1,
+    "four players": 4.4,
+    "two in a hurry": 5.7,
+    "two who wander": 7.7
+   }
+  },
+  "TownHouse": {
+   "guess": [
+    6.0,
+    5.2,
+    10.2
+   ],
+   "bands": [
+    1.7,
+    4.3,
+    0.0
+   ],
+   "view": 70,
+   "crews": {
+    "one player": 5.8,
+    "two players": 6.2,
+    "four players": 7.1,
+    "two in a hurry": 7.1,
+    "two who wander": 3.9
+   }
+  },
+  "Rock": {
+   "guess": [
+    5.7,
+    5.8,
+    5.4
+   ],
+   "bands": [
+    3.2,
+    1.6,
+    0.8
+   ],
+   "view": 89,
+   "crews": {
+    "one player": 4.9,
+    "two players": 5.1,
+    "four players": 5.1,
+    "two in a hurry": 4.1,
+    "two who wander": 9.4
+   }
+  },
+  "Field": {
+   "guess": [
+    5.7,
+    5.2,
+    3.9
+   ],
+   "bands": [
+    5.3,
+    0.4,
+    0.0
+   ],
+   "view": 22,
+   "crews": {
+    "one player": 4.1,
+    "two players": 3.1,
+    "four players": 4.1,
+    "two in a hurry": 10.0,
+    "two who wander": 7.2
+   }
+  },
+  "Bush": {
+   "guess": [
+    5.3,
+    4.5,
+    3.6
+   ],
+   "bands": [
+    4.1,
+    1.3,
+    0.0
+   ],
+   "view": 65,
+   "crews": {
+    "one player": 4.7,
+    "two players": 3.8,
+    "four players": 4.9,
+    "two in a hurry": 5.7,
+    "two who wander": 7.5
+   }
+  },
+  "CountryHome": {
+   "guess": [
+    5.0,
+    4.3,
+    7.1
+   ],
+   "bands": [
+    5.0,
+    0.1,
+    0.0
+   ],
+   "view": 33,
+   "crews": {
+    "one player": 6.7,
+    "two players": 4.3,
+    "four players": 4.8,
+    "two in a hurry": 4.2,
+    "two who wander": 5.2
+   }
+  },
+  "OwnBoat": {
+   "guess": [
+    4.8,
+    2.6,
+    17.5
+   ],
+   "bands": [
+    4.2,
+    0.6,
+    0.0
+   ],
+   "view": 69,
+   "crews": {
+    "one player": 4.6,
+    "two players": 5.1,
+    "four players": 5.1,
+    "two in a hurry": 6.0,
+    "two who wander": 3.1
+   }
+  },
+  "Held": {
+   "guess": [
+    4.8,
+    8.7,
+    11.7
+   ],
+   "bands": [
+    4.8,
+    0.0,
+    0.0
+   ],
+   "view": 229,
+   "crews": {
+    "one player": 5.5,
+    "two players": 4.6,
+    "four players": 4.3,
+    "two in a hurry": 6.1,
+    "two who wander": 3.4
+   }
+  },
+  "LowSunSky": {
+   "guess": [
+    4.3,
+    6.2,
+    10.9
+   ],
+   "bands": [
+    0.0,
+    0.0,
+    4.3
+   ],
+   "view": 23,
+   "crews": {
+    "one player": 4.0,
+    "two players": 4.3,
+    "four players": 4.8,
+    "two in a hurry": 4.8,
+    "two who wander": 3.6
+   }
+  },
+  "Tree": {
+   "guess": [
+    4.2,
+    4.7,
+    4.8
+   ],
+   "bands": [
+    1.4,
+    2.4,
+    0.5
+   ],
+   "view": 46,
+   "crews": {
+    "one player": 3.4,
+    "two players": 3.9,
+    "four players": 3.7,
+    "two in a hurry": 4.6,
+    "two who wander": 5.4
+   }
+  },
+  "Palm": {
+   "guess": [
+    3.7,
+    4.3,
+    2.9
+   ],
+   "bands": [
+    1.0,
+    2.8,
+    0.0
+   ],
+   "view": 90,
+   "crews": {
+    "one player": 3.2,
+    "two players": 4.0,
+    "four players": 4.4,
+    "two in a hurry": 4.0,
+    "two who wander": 3.0
+   }
+  },
+  "HomeHut": {
+   "guess": [
+    3.7,
+    2.6,
+    5.6
+   ],
+   "bands": [
+    2.9,
+    0.7,
+    0.0
+   ],
+   "view": 63,
+   "crews": {
+    "one player": 3.6,
+    "two players": 3.9,
+    "four players": 4.8,
+    "two in a hurry": 2.9,
+    "two who wander": 3.0
+   }
+  },
+  "Path": {
+   "guess": [
+    2.5,
+    2.9,
+    1.4
+   ],
+   "bands": [
+    2.0,
+    0.5,
+    0.0
+   ],
+   "view": 48,
+   "crews": {
+    "one player": 2.2,
+    "two players": 2.5,
+    "four players": 2.6,
+    "two in a hurry": 1.9,
+    "two who wander": 3.4
+   }
+  },
+  "Reef": {
+   "guess": [
+    1.5,
+    1.2,
+    1.4
+   ],
+   "bands": [
+    0.7,
+    0.7,
+    0.0
+   ],
+   "view": 24,
+   "crews": {
+    "one player": 1.5,
+    "two players": 1.5,
+    "four players": 1.4,
+    "two in a hurry": 1.7,
+    "two who wander": 1.3
+   }
+  },
+  "FarIsland": {
+   "guess": [
+    1.3,
+    0.6,
+    6.1
+   ],
+   "bands": [
+    0.0,
+    0.0,
+    1.3
+   ],
+   "view": 4,
+   "crews": {
+    "one player": 1.2,
+    "two players": 1.2,
+    "four players": 1.1,
+    "two in a hurry": 1.2,
+    "two who wander": 1.5
+   }
+  },
+  "RaftOar": {
+   "guess": [
+    0.8,
+    2.2,
+    2.4
+   ],
+   "bands": [
+    0.8,
+    0.0,
+    0.0
+   ],
+   "view": 116,
+   "crews": {
+    "one player": 1.3,
+    "two players": 0.7,
+    "four players": 0.5,
+    "two in a hurry": 0.8,
+    "two who wander": 1.0
+   }
+  },
+  "Wreckage": {
+   "guess": [
+    0.8,
+    0.7,
+    3.3
+   ],
+   "bands": [
+    0.8,
+    0.0,
+    0.0
+   ],
+   "view": 11,
+   "crews": {
+    "one player": 1.2,
+    "two players": 0.8,
+    "four players": 0.5,
+    "two in a hurry": 0.8,
+    "two who wander": 0.7
+   }
+  },
+  "BeachPlant": {
+   "guess": [
+    0.5,
+    0.4,
+    0.3
+   ],
+   "bands": [
+    0.5,
+    0.0,
+    0.0
+   ],
+   "view": 10,
+   "crews": {
+    "one player": 0.6,
+    "two players": 0.6,
+    "four players": 0.4,
+    "two in a hurry": 0.5,
+    "two who wander": 0.4
+   }
+  },
+  "HomeFire": {
+   "guess": [
+    0.3,
+    0.2,
+    1.1
+   ],
+   "bands": [
+    0.3,
+    0.0,
+    0.0
+   ],
+   "view": 5,
+   "crews": {
+    "one player": 0.3,
+    "two players": 0.5,
+    "four players": 0.7,
+    "two in a hurry": 0.1,
+    "two who wander": 0.2
+   }
+  },
+  "Stream": {
+   "guess": [
+    0.1,
+    0.1,
+    0.1
+   ],
+   "bands": [
+    0.1,
+    0.0,
+    0.0
+   ],
+   "view": 1,
+   "crews": {
+    "one player": 0.0,
+    "two players": 0.0,
+    "four players": 0.0,
+    "two in a hurry": 0.1,
+    "two who wander": 0.2
+   }
+  }
+ },
+ "kind": {
+  "peopled isle": 136.4,
+  "home": 132.9,
+  "city": 128.3,
+  "open": 78.9,
+  "empty isle": 70.6,
+  "wreck": 29.4,
+  "forest": 23.6
+ },
+ "light": {
+  "day": 288.9,
+  "dark": 157.5,
+  "moonlit": 98.4,
+  "low sun": 55.2
+ },
+ "what": {
+  "sailing:": 233.8,
+  "ashore:land": 94.0,
+  "ashore:talk": 75.5,
+  "ashore:gather": 60.6,
+  "ashore:load": 45.1,
+  "ashore:fish": 26.2,
+  "ashore:hill": 19.2,
+  "nothing to do:": 13.7,
+  "sailing:coast": 9.5,
+  "ashore:build": 9.2,
+  "waiting:": 5.8,
+  "waiting for weather:": 4.0,
+  "ashore:mend": 3.0,
+  "ashore:water": 0.3
+ },
+ "dull": [
+  [
+   184,
+   2,
+   "one player",
+   380,
+   564
+  ],
+  [
+   169,
+   4,
+   "two who wander",
+   311,
+   480
+  ],
+  [
+   160,
+   4,
+   "one player",
+   389,
+   549
+  ],
+  [
+   160,
+   3,
+   "one player",
+   350,
+   510
+  ],
+  [
+   156,
+   4,
+   "two players",
+   444,
+   600
+  ],
+  [
+   147,
+   5,
+   "two players",
+   396,
+   543
+  ],
+  [
+   131,
+   5,
+   "one player",
+   263,
+   394
+  ],
+  [
+   129,
+   2,
+   "two players",
+   334,
+   463
+  ],
+  [
+   125,
+   2,
+   "four players",
+   389,
+   514
+  ],
+  [
+   120,
+   4,
+   "two who wander",
+   480,
+   600
+  ],
+  [
+   120,
+   1,
+   "one player",
+   443,
+   563
+  ],
+  [
+   117,
+   5,
+   "four players",
+   416,
+   533
+  ],
+  [
+   115,
+   2,
+   "two in a hurry",
+   275,
+   390
+  ],
+  [
+   113,
+   2,
+   "two who wander",
+   487,
+   600
+  ],
+  [
+   109,
+   5,
+   "two in a hurry",
+   460,
+   569
+  ],
+  [
+   106,
+   4,
+   "four players",
+   494,
+   600
+  ],
+  [
+   105,
+   4,
+   "four players",
+   352,
+   457
+  ],
+  [
+   105,
+   1,
+   "two players",
+   320,
+   425
+  ],
+  [
+   104,
+   1,
+   "two in a hurry",
+   473,
+   577
+  ],
+  [
+   104,
+   1,
+   "four players",
+   440,
+   544
+  ],
+  [
+   102,
+   4,
+   "two in a hurry",
+   384,
+   486
+  ],
+  [
+   100,
+   5,
+   "four players",
+   293,
+   393
+  ],
+  [
+   98,
+   2,
+   "two players",
+   502,
+   600
+  ],
+  [
+   98,
+   2,
+   "two in a hurry",
+   492,
+   590
+  ],
+  [
+   95,
+   5,
+   "two players",
+   55,
+   150
+  ],
+  [
+   94,
+   4,
+   "two who wander",
+   162,
+   256
+  ],
+  [
+   93,
+   3,
+   "two who wander",
+   505,
+   598
+  ],
+  [
+   93,
+   3,
+   "one player",
+   81,
+   174
+  ],
+  [
+   88,
+   5,
+   "two who wander",
+   440,
+   528
+  ],
+  [
+   86,
+   3,
+   "two in a hurry",
+   358,
+   444
+  ],
+  [
+   84,
+   1,
+   "two players",
+   425,
+   509
+  ],
+  [
+   82,
+   3,
+   "two in a hurry",
+   518,
+   600
+  ],
+  [
+   82,
+   1,
+   "two in a hurry",
+   143,
+   225
+  ],
+  [
+   80,
+   5,
+   "two who wander",
+   321,
+   401
+  ],
+  [
+   76,
+   1,
+   "four players",
+   299,
+   375
+  ],
+  [
+   75,
+   4,
+   "two in a hurry",
+   525,
+   600
+  ],
+  [
+   75,
+   1,
+   "two players",
+   217,
+   292
+  ],
+  [
+   74,
+   3,
+   "two in a hurry",
+   444,
+   518
+  ],
+  [
+   74,
+   1,
+   "two in a hurry",
+   324,
+   398
+  ],
+  [
+   73,
+   3,
+   "two players",
+   391,
+   464
+  ]
+ ],
+ "longest by hour": [
+  15,
+  27,
+  30,
+  33,
+  37,
+  39,
+  36,
+  43,
+  48,
+  48
+ ]
+}

@@ -20,10 +20,14 @@ public sealed class ShipPrice
     public float buildMinutes = 20f;
     public int yardWorthMilli = 1000;
     public PieceShare[] shares = ShipPieces.Five;
+    public bool fromTowns, twoAlikeCount = true;
+    public int partCoins = 160, partStanding = 1;
 
     public const string Timber = "timber", Resin = "resin", WovenSail = "woven sail", Sailcloth = "sailcloth";
 
-    public static readonly ShipPrice Default = new();
+    public static readonly ShipPrice Default = new(), WithTownParts = new() { fromTowns = true };
+
+    public static ShipPrice InPlay => CommandLine.Has(TownParts.Flag) ? WithTownParts : Default;
 
     public int YardAsks(string good) => System.Math.Max(1, (int)((long)Goods.Value(good) * yardWorthMilli / 1000));
 
@@ -60,7 +64,8 @@ public sealed class Shipyard
     public readonly ShipPiece[] pieces;
     public readonly System.Collections.Generic.List<double> paidAt = new();
     public readonly Hoard slip = new(HoardKind.Chest);
-    public int launched;
+    public readonly System.Collections.Generic.List<PartBrought> parts = new();
+    public int launched, stood;
 
     public Shipyard(int city, ShipPrice price = null, Hoard chest = null, YardOffer offer = null)
     {
@@ -78,6 +83,33 @@ public sealed class Shipyard
     public int Left => pieces.Length - paidAt.Count;
 
     public ShipPiece Next => Left == 0 ? null : pieces[paidAt.Count];
+
+    public int PartsWaiting => launched == 0 ? parts.Count - stood : 0;
+
+    int PaidInCoins => paidAt.Count - stood;
+
+    bool StandsAPart(int piece, int partsBefore) => piece > 0 && partsBefore < PartsWaiting;
+
+    public bool Wears(string part) => parts.Exists(p => p.part == part);
+
+    int PiecesOpenToParts => pieces.Length - System.Math.Max(1, paidAt.Count) - PartsWaiting;
+
+    public string PartRefused(Journal journal, int place, TownPart part)
+    {
+        if (!price.fromTowns || part == null || !offer.Offers(YardWork.Order)) return "no part of the ship is made here";
+        if (parts.Exists(p => p.place == place)) return "their part is made";
+        if (Wears(part.id) && (!price.twoAlikeCount || launched > 0)) return "she has one";
+        if (launched == 0 && PiecesOpenToParts <= 0) return "she wants no more before she sails";
+        return journal.Standing(place) < price.partStanding ? "a job done here first" : null;
+    }
+
+    public int BuyPart(Economy e, Journal journal, Hoard payer, int place, string ground, string cityKind, double now)
+    {
+        var part = TownParts.Of(ground, cityKind);
+        if (PartRefused(journal, place, part) != null || !payer.MoveCoins(e.At(place).chest, price.partCoins, "a part of the ship")) return -1;
+        parts.Add(new PartBrought(part.id, place, ground, now));
+        return price.partCoins;
+    }
 
     public bool Offers(YardWork work) => offer.Offers(work);
 
@@ -176,12 +208,17 @@ public sealed class Shipyard
         count = System.Math.Clamp(count, 0, Left);
         var q = new YardQuote { stands = journal.Standing(city), refused = Refused(at) };
         if (q.refused == null && !CanBuild(e.At(city), Build.Ship)) q.refused = NoShipsBuilt;
-        int timber = 0, resin = 0, sails = 0;
+        int timber = 0, resin = 0, sails = 0, inCoins = PaidInCoins;
         for (int k = paidAt.Count; k < paidAt.Count + count; k++)
         {
             q.pieces.Add(pieces[k]);
+            if (StandsAPart(k, q.parts.Count))
+            {
+                q.parts.Add(parts[stood + q.parts.Count]);
+                continue;
+            }
             q.building += pieces[k].coins;
-            q.standing = System.Math.Max(q.standing, pieces[k].standing);
+            q.standing = System.Math.Max(q.standing, pieces[inCoins++].standing);
             timber += pieces[k].timber;
             resin += pieces[k].resin;
             sails += pieces[k].sails;
@@ -202,6 +239,7 @@ public sealed class Shipyard
             Uses(kit, line.good, line.own - lying);
         }
         foreach (var _ in q.pieces) paidAt.Add(now);
+        stood += q.parts.Count;
         return q.Total;
     }
 
@@ -216,8 +254,15 @@ public sealed class Shipyard
     public int StillWanted(string good)
     {
         int wanted = 0;
-        for (int k = paidAt.Count; k < pieces.Length; k++)
+        for (int k = paidAt.Count, covered = 0; k < pieces.Length; k++)
+        {
+            if (StandsAPart(k, covered))
+            {
+                covered++;
+                continue;
+            }
             wanted += good == ShipPrice.Timber ? pieces[k].timber : good == ShipPrice.Resin ? pieces[k].resin : good == ShipPrice.Sailcloth ? pieces[k].sails * price.clothASail : 0;
+        }
         return System.Math.Max(0, wanted - Own(slip, good));
     }
 
@@ -276,6 +321,7 @@ public sealed class Shipyard
     {
         if (at != city || now < ReadyAt) return false;
         paidAt.Clear();
+        stood = 0;
         launched++;
         return true;
     }

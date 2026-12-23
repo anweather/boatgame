@@ -25,6 +25,7 @@ public sealed class YardQuote
 {
     public readonly List<ShipPiece> pieces = new();
     public readonly List<YardLine> lines = new();
+    public readonly List<PartBrought> parts = new();
     public int building, standing, stands;
     public string refused;
 
@@ -64,7 +65,8 @@ public sealed class YardQuote
             said.Add(refused);
             return said;
         }
-        said.Add($"{Named()}: {Coins.Say(building)}");
+        said.Add(parts.Count == pieces.Count && parts.Count > 0 ? $"{Named()}: nothing to pay" : $"{Named()}: {Coins.Say(building)}");
+        foreach (var p in parts) said.Add($"a part from away stands for it: {TownParts.Named(p.part).name}");
         foreach (var l in lines)
         {
             string yours = l.own > 0 ? $", {l.own} of them yours" : "";

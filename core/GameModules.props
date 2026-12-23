@@ -27,8 +27,8 @@
     <GameModuleFile Include="$(Game)World/CommandLine.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/Cost.cs"                                       Module="world" />
     <GameModuleFile Include="$(Game)World/EffectClock.cs"                                Module="world" />
-    <GameModuleFile Include="$(Game)World/EveningLight.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)World/EveningDoorPlace.cs"                           Module="world" />
+    <GameModuleFile Include="$(Game)World/EveningLight.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)World/FireHeat.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/FreakWaves.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/GameDay.cs"                                    Module="world" />
@@ -175,7 +175,9 @@
     <GameModuleFile Include="$(Game)Goals/Settlement.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/ShipPieces.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Shipyard.cs"                                   Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/SongPieces.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Stall.cs"                                      Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/TownParts.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/TradeCargo.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Trader.cs"                                     Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Untold.cs"                                     Module="goals" />
@@ -560,11 +562,11 @@
     <GameModuleFile Include="$(Game)Sky/RuiningStorm.cs"                                 Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SeaWeather.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/ShadeKept.cs"                                    Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/Showers.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyDeep.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyFaces.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyFigures.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyLooks.cs"                                     Module="sky" />
-    <GameModuleFile Include="$(Game)Sky/Showers.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/StarCompass.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/StartingWind.cs"                                 Module="sky" />
     <GameModuleFile Include="$(Game)Sky/StormLine.cs"                                    Module="sky" />

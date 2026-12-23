@@ -72,6 +72,8 @@ public static class AsksSaved
             Line(sb, "yard").And(asks.yard.city).And(asks.yard.launched).Append('\n');
             Held(sb, asks.yard.slip);
             foreach (double at in asks.yard.paidAt) Line(sb, "piece").And(D(at)).Append('\n');
+            if (asks.yard.stood > 0) Line(sb, "stood").And(asks.yard.stood).Append('\n');
+            foreach (var p in asks.yard.parts) Line(sb, "part").And(Word(p.part)).And(p.place).And(Word(p.ground)).And(D(p.at)).Append('\n');
         }
         foreach (var h in asks.economy.lying)
         {
@@ -145,6 +147,12 @@ public static class AsksSaved
                         break;
                     case "piece":
                         asks.yard.paidAt.Add(D(w[1]));
+                        break;
+                    case "stood":
+                        asks.yard.stood = I(w[1]);
+                        break;
+                    case "part":
+                        asks.yard.parts.Add(new PartBrought(Unword(w[1]), I(w[2]), Unword(w[3]), D(w[4])));
                         break;
                     case "chest":
                         open = Opened(asks.hoards.chest, I(w[1]));

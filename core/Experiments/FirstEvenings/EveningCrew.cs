@@ -13,9 +13,9 @@ public sealed partial class EveningCrew
     public readonly Evening e = new();
     public readonly EveningWorld world;
     public readonly EveningSea sea;
-    public readonly EveningWeather weather;
+    public EveningWeather weather;
     public readonly EveningRules rules;
-    public readonly Temper temper;
+    public Temper temper;
     public readonly Economy economy;
     public readonly Journal journal = new();
     public readonly Hoard purse = new(HoardKind.Purse), chest = new(HoardKind.Chest), cargo = new(HoardKind.Strongbox), kit = new(HoardKind.Strongbox), kept = new(HoardKind.Chest);
@@ -44,6 +44,8 @@ public sealed partial class EveningCrew
     partial void Hung(List<Ask> board);
     partial void Began(int to);
     partial void Came(int to);
+    partial void Aloft(ref float eye);
+    partial void Worth(ref double rate);
     readonly List<(double played, double world, Vector2 at)> track = new();
     public readonly List<Passed> passed = new();
     readonly long coinsAtStart;
@@ -70,7 +72,7 @@ public sealed partial class EveningCrew
         foreach (var i in world.isles)
         {
             if (i.people == null) continue;
-            economy.Add(i.key == Home ? Settlement.Home(world.seed, i.key, i.Goods, i.Fish) : Settlement.Make(world.seed, i.key, i.people.Value, i.Goods, i.Fish));
+            economy.Add(i.key == Home ? Settlement.Home(world.seed, i.key, i.Goods, i.Fish) : i.key == EveningWorld.NearKey ? Settlement.Near(world.seed, i.key) : Settlement.Make(world.seed, i.key, i.people.Value, i.Goods, i.Fish));
         }
         economy.At(Home).works = new VillageWorks(Home, world.city) { wornInDay = false };
         if (rules.homeLane && world.city >= 0) economy.Lane(Home, world.city);
@@ -90,6 +92,16 @@ public sealed partial class EveningCrew
 
     public float Reach => reachNow > 0f ? reachNow : boat == AskBoat.Raft ? raftReach : boat == AskBoat.Canoe ? rules.pace.canoeReachKm : 1000f;
 
+    float LookoutEye
+    {
+        get
+        {
+            float eye = DeckEye;
+            Aloft(ref eye);
+            return eye;
+        }
+    }
+
     float Hour => rules.weather.HourAt(now, 0f);
 
     int Held => purse.coins + chest.coins;
@@ -108,7 +120,9 @@ public sealed partial class EveningCrew
         }
     }
 
-    bool Over => played >= e.length || finished;
+    public static double StopsAt = double.PositiveInfinity;
+
+    bool Over => played >= Math.Min(e.length, StopsAt) || finished;
 
     void Say(string text) => e.log.Add((played, now, text));
 
@@ -147,7 +161,7 @@ public sealed partial class EveningCrew
         sea.visited.Add(Home);
         New("landed", "the wreck cay");
         Say($"{(players == 1 ? "You wake" : "The two of you wake")} wrecked on a low cay. Smoke stands over the water: a village.");
-        Pass((players == 1 ? Ashore.RaftBuiltByOne : Ashore.RaftBuiltByTwo) * 60.0, 1.0, "ashore");
+        Pass((players == 1 ? Ashore.RaftBuiltByOne : Ashore.RaftBuiltByTwo) * 60.0, 1.0, "ashore", "build");
         Say("The raft is built from what washed up: logs, a mast, a strip of sail.");
         New("boat", "the raft");
         Pass(Ashore.FirstCrossing * 60.0, 1.0, "sailing");
@@ -156,18 +170,18 @@ public sealed partial class EveningCrew
         New("landed", "the village");
         at = Home;
         pos = sea.Of(Home).centre;
-        Pass(Ashore.NewMast * 60.0, 1.0, "ashore");
-        Pass(Ashore.HomeHill * 60.0, 1.0, "ashore");
+        Pass(Ashore.NewMast * 60.0, 1.0, "ashore", "mend");
+        Pass(Ashore.HomeHill * 60.0, 1.0, "ashore", "hill");
         LookRound(sea.Of(Home).peak + BeachEye, "from the hill over the village");
     }
 
-    void Pass(double seconds, double times, string what)
+    void Pass(double seconds, double times, string what, string doing = "")
     {
         times = Math.Max(1.0, times);
         for (int guard = 0; seconds > 1e-6 && guard < 10000; guard++)
         {
             double step = Math.Min(seconds, (day + 1) * GameDay.Seconds - now);
-            passed.Add(new Passed(played, step / times, now, step, pos, at, what));
+            passed.Add(new Passed(played, step / times, now, step, pos, at, what, doing, boat));
             now += step;
             seconds -= step;
             played += step / times;
@@ -297,7 +311,7 @@ public sealed partial class EveningCrew
             Pass(dt, top, "sailing");
             pos += left.normalized * (float)(v * dt);
             e.km += v * dt / 1000.0;
-            LookRound(DeckEye, "from the deck");
+            LookRound(LookoutEye, "from the deck");
         }
         if (Over) return true;
         Say($"No way made for hours; {Crew.ToLowerInvariant()} gave the passage up.");
@@ -383,7 +397,7 @@ public sealed partial class EveningCrew
     {
         at = to;
         pos = sea.Of(to).centre;
-        Pass(Ashore.Land(boat), 1.0, "ashore");
+        Pass(Ashore.Land(boat), 1.0, "ashore", "land");
         if (how != null) Say(how);
         e.landed++;
         Came(to);
@@ -395,7 +409,7 @@ public sealed partial class EveningCrew
         if (to == world.city) e.cityAt = played;
         if (temper.climbs)
         {
-            Pass(Ashore.Hilltop * 60.0, 1.0, "ashore");
+            Pass(Ashore.Hilltop * 60.0, 1.0, "ashore", "hill");
             LookRound(i.peak + BeachEye, $"from the top of {i.name}");
         }
     }

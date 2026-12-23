@@ -28,6 +28,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 
 | Path | What it is |
 |---|---|
+| `research/what-a-crew-looks-at/` | Where a crew's eyes go in its first ten hours, minute by minute, and the ten things most worth work for it (brief 145) |
 | `research/weather/storm-shape/` | The great storm's shape with its still eye (#1648): minute by minute, from the side for a painter, the island at seven moments |
 | `research/sound/song-and-storm/` | The old song's tune, its score and how it is met, and the great storm from the beach and from a hut, to listen to (#1628) |
 | `research/weather/people-in-the-wind/` | What a person on foot could do in the great storm: where on the home island one can stand, stronger storms, an eye |

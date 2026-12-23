@@ -30,7 +30,7 @@ public sealed partial class EveningCrew
         if (s != null)
         {
             if (Asleep()) e.callsAsleep++;
-            Pass(Ashore.Call, 1.0, "ashore");
+            Pass(Ashore.Call, 1.0, "ashore", "talk");
             if (at == Home) chest.MoveCoins(purse, chest.coins);
             SellCargo();
             SellPaidInKind();
@@ -237,6 +237,7 @@ public sealed partial class EveningCrew
         {
             var r = Reckon(a);
             double rate = (Pay(a) - r.cost) / Math.Max(LeastMinutes, r.minutes);
+            Worth(ref rate);
             double score = rate + temper.novelty * r.stops.Count(p => !sea.visited.Contains(p)) / Math.Max(StayFor, r.minutes);
             if (r.minutes > 0 && r.stops.Any(p => sea.KmBetween(at, p) > temper.farKm)) score *= 0.5;
             if (!noted.ContainsKey(a.id))
@@ -324,7 +325,7 @@ public sealed partial class EveningCrew
     double SightingKm(int from, int isle)
     {
         var i = sea.Of(isle);
-        return Math.Max(0.5, sea.KmBetween(from, isle) - (sea.Of(from).land + i.land + EveningSea.Reaches(i, DeckEye)) / 1000f + 0.5);
+        return Math.Max(0.5, sea.KmBetween(from, isle) - (sea.Of(from).land + i.land + EveningSea.Reaches(i, LookoutEye)) / 1000f + 0.5);
     }
 
     Reckoned Reckon(Ask a)
@@ -436,6 +437,7 @@ public sealed partial class EveningCrew
         {
             case DeedKind.Caught: return a.giver;
             case DeedKind.Sighted: return a.giver;
+            case DeedKind.Weathered: return null;
             case DeedKind.Gave:
                 if (!Shops(st.what) || purse.Has(st.what) >= st.need - st.done) return st.where;
                 int src = SourceOf(st.what, st.need - st.done);
@@ -463,7 +465,7 @@ public sealed partial class EveningCrew
         switch (st.kind)
         {
             case DeedKind.Got when st.where == at:
-                Pass(Shops(st.what) ? Ashore.Gather(st.what, left, players) : Ashore.Load, 1.0, "ashore");
+                Pass(Shops(st.what) ? Ashore.Gather(st.what, left, players) : Ashore.Load, 1.0, "ashore", Shops(st.what) ? "gather " + st.what : "load");
                 purse.Add(st.what, left);
                 Record(DeedKind.Got, st.what, at, left);
                 Say(st.what == Parcel ? "The parcel is stowed." : st.what == Passenger ? "The passenger steps aboard." : $"Gathered {left} {st.what}.");
@@ -473,18 +475,18 @@ public sealed partial class EveningCrew
                 return a.Current != k;
             case DeedKind.Caught when at == a.giver:
                 if (!Ashore.FishBite(Hour)) Pass(Ashore.UntilFishBite(Hour), Ashore.RestTimes, "waiting");
-                Pass(Ashore.Fish(left, players), 1.0, "ashore");
+                Pass(Ashore.Fish(left, players), 1.0, "ashore", "fish");
                 purse.Add(st.what, left);
                 Record(DeedKind.Caught, st.what, at, left);
                 Say($"Fished off the shore until there were {left} {st.what}.");
                 return true;
             case DeedKind.Sounded when st.where == at && boat != AskBoat.Raft:
-                Pass(Ashore.Sound(left), 1.0, "ashore");
+                Pass(Ashore.Sound(left), 1.0, "ashore", "sound");
                 Record(DeedKind.Sounded, st.what, at, left);
                 Say("Sounded the gap in the reef with the lead line.");
                 return true;
             case DeedKind.Charted when st.where == at:
-                Pass(Coasting(at, left), 1.0, "sailing");
+                Pass(Coasting(at, left), 1.0, "sailing", "coast");
                 Record(DeedKind.Charted, "", at, left);
                 sea.charted.Add(at);
                 purse.Add("chart", 1);
@@ -504,7 +506,7 @@ public sealed partial class EveningCrew
         if (purse.Has(st.what) >= left)
         {
             if (st.where != at) return false;
-            Pass(Ashore.Load, 1.0, "ashore");
+            Pass(Ashore.Load, 1.0, "ashore", "load");
             purse.Take(st.what, left);
             Record(DeedKind.Gave, st.what, at, left);
             return true;
@@ -514,7 +516,7 @@ public sealed partial class EveningCrew
         if (st.what == Water)
         {
             if (s == null) return false;
-            Pass(Ashore.Water, 1.0, "ashore");
+            Pass(Ashore.Water, 1.0, "ashore", "water");
             purse.Add(Water, lack);
             return true;
         }
@@ -528,7 +530,7 @@ public sealed partial class EveningCrew
             return got > 0;
         }
         if (!sea.Of(at).Goods.Contains(st.what)) return false;
-        Pass(Ashore.Gather(st.what, lack, players), 1.0, "ashore");
+        Pass(Ashore.Gather(st.what, lack, players), 1.0, "ashore", "gather " + st.what);
         purse.Add(st.what, lack);
         Say($"Gathered {lack} {st.what} on {Called(at)}.");
         return true;
@@ -568,7 +570,7 @@ public sealed partial class EveningCrew
             LeaveGoods(want * Goods.Of(g.good).kg);
             int n = Math.Min(want, (int)(Room / Goods.Of(g.good).kg));
             if (n <= 0) continue;
-            Pass(Ashore.Gather(g.good, n, players), 1.0, "ashore");
+            Pass(Ashore.Gather(g.good, n, players), 1.0, "ashore", "gather " + g.good);
             kit.Add(g.good, n);
             Say($"{(g.good == ShipPrice.Timber ? "Felled" : "Tapped")} {n} {g.good} for the canoe.");
         }
@@ -614,6 +616,7 @@ public sealed partial class EveningCrew
             if (stop == null || stop != at && double.IsInfinity(WaySeconds(at, stop.Value)))
             {
                 dropped.Add(a.id);
+                if (stop == null && a.steps[a.Current].kind == DeedKind.Weathered) continue;
                 Say($"Gave up on {Short(a)}: no way to do it from here.");
                 continue;
             }
@@ -719,7 +722,7 @@ public sealed partial class EveningCrew
         Spent("cargo", before - purse.coins);
         e.paid.Add((played, "cargo", before > purse.coins ? purse.coins - before : 0));
         cargoTo = to;
-        Pass(Ashore.Load, 1.0, "ashore");
+        Pass(Ashore.Load, 1.0, "ashore", "load");
         Say($"Loaded {got} {best} to sell at {Called(to)}, for {Coins_(before - purse.coins)}.");
     }
 

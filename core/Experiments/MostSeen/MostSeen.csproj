@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>most-seen</AssemblyName>
+    <RootNamespace></RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../FirstEvenings/*.cs" Exclude="../FirstEvenings/Program.cs;../FirstEvenings/Counts.cs" />
+    <Compile Include="../EveningsToTheShip/*.cs" Exclude="../EveningsToTheShip/Program.cs" />
+    <Compile Include="../ShipToTheDoor/*.cs" Exclude="../ShipToTheDoor/Program.cs" />
+    <ProjectReference Include="../../World/World.csproj" />
+  </ItemGroup>
+</Project>

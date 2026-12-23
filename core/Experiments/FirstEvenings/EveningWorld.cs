@@ -17,10 +17,10 @@ public sealed class Isle
 
     public Biome Biome => Array.Find(Biomes.All, b => b.id == biome);
 
-    public bool HandMade => key == EveningWorld.HomeKey || key == EveningWorld.WreckKey || key == EveningWorld.ForestKey;
+    public bool HandMade => key == EveningWorld.HomeKey || key == EveningWorld.WreckKey || key == EveningWorld.ForestKey || key == EveningWorld.NearKey;
 
-    public string[] Goods => key == EveningWorld.HomeKey ? new[] { "flax", "coconut", "salted fish" } : key == EveningWorld.ForestKey ? new[] { "timber", "resin" } : key == EveningWorld.WreckKey ? new[] { "coconut" } : Biome.goods;
-    public string[] Fish => key == EveningWorld.HomeKey ? new[] { "parrotfish", "reef snapper" } : key == EveningWorld.ForestKey ? new[] { "reef snapper" } : key == EveningWorld.WreckKey ? new[] { "parrotfish" } : Biome.fish;
+    public string[] Goods => key == EveningWorld.HomeKey ? new[] { "flax", "coconut", "salted fish" } : key == EveningWorld.ForestKey ? new[] { "timber", "resin" } : key == EveningWorld.WreckKey ? new[] { "coconut" } : key == EveningWorld.NearKey ? Settlement.NearVillageGoods : Biome.goods;
+    public string[] Fish => key == EveningWorld.HomeKey ? new[] { "parrotfish", "reef snapper" } : key == EveningWorld.ForestKey ? new[] { "reef snapper" } : key == EveningWorld.WreckKey ? new[] { "parrotfish" } : key == EveningWorld.NearKey ? Settlement.NearVillageFish : Biome.fish;
     public string[] Hunts => HandMade ? Array.Empty<string>() : Biome.hunts;
     public string[] Wrecks => HandMade ? Array.Empty<string>() : Biome.wrecks;
 }
@@ -28,7 +28,7 @@ public sealed class Isle
 public sealed class EveningWorld
 {
     public const float WithinKm = 26f;
-    public const int WreckKey = 1, ForestKey = 2;
+    public const int WreckKey = 1, ForestKey = 2, NearKey = 3;
     public static readonly int HomeKey = IslandRecipe.Key(0, 0);
 
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -58,6 +58,13 @@ public sealed class EveningWorld
         var part = file + "." + Environment.ProcessId;
         File.WriteAllLines(part, w.Lines());
         File.Move(part, file, true);
+        return w;
+    }
+
+    public static EveningWorld WithTheNearVillage(int seed)
+    {
+        var w = Of(seed);
+        w.isles.Add(new Isle { key = NearKey, centre = IslandPlan.NearIsleCentre, land = NearIsle.Radius, peak = NearIsle.Peak, biome = "palms", name = "the near isle", draw = "a village of five homes", people = SettlementKind.SmallVillage });
         return w;
     }
 
@@ -100,7 +107,7 @@ public sealed class EveningWorld
         return isle;
     }
 
-    static SettlementKind? KindOf(SiteType t)
+    public static SettlementKind? KindOf(SiteType t)
     {
         if (t.kind != SiteKind.Settlement) return null;
         if (t.tier == SiteTier.Great) return SettlementKind.GreatSite;

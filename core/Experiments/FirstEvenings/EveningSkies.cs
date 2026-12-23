@@ -12,9 +12,10 @@ public readonly struct Passed
     public readonly double played, minutes, world, seconds;
     public readonly Vector2 at;
     public readonly int place;
-    public readonly string what;
+    public readonly string what, doing;
+    public readonly AskBoat boat;
 
-    public Passed(double played, double minutes, double world, double seconds, Vector2 at, int place, string what)
+    public Passed(double played, double minutes, double world, double seconds, Vector2 at, int place, string what, string doing, AskBoat boat)
     {
         this.played = played;
         this.minutes = minutes;
@@ -23,6 +24,8 @@ public readonly struct Passed
         this.at = at;
         this.place = place;
         this.what = what;
+        this.doing = doing;
+        this.boat = boat;
     }
 }
 
