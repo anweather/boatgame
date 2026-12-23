@@ -138,7 +138,7 @@ public static class GiantLandingKit
             GiantGrowth.Pane(g, new Vector3(cx + x, y, z0 - 0.04f), eye, CityLooks.PearlLit);
             GiantGrowth.Turns(g, new Vector3(cx + x, y, z0 - 0.03f), Vector3.forward, eye, 1, 0.035f, Thicket);
             r.Glow(SolidShape.Dome, CityLooks.PearlLit, new Vector3(cx + x, y, z0 - 0.25f), Vector3.one * 0.34f, Quaternion.identity);
-            room?.windows.Add((new Vector3(cx + x, y, z0 + 0.25f), 0.42f, CityLooks.PearlLit));
+            room?.windows.Add((new Vector3(cx + x, y, z0 + 0.4f), 0.2f, CityLooks.PearlLit));
         }
         g.Tube(new[] { new Vector3(cx - door - 0.15f, doorHigh + 0.03f, z0 - 0.05f), new Vector3(cx + door + 0.15f, doorHigh + 0.03f, z0 - 0.05f) }, _ => 0.06f, 6, (_, _) => WornThicket);
     }
@@ -299,7 +299,7 @@ public static class GiantLandingKit
         float x = -leaf * Mathf.Min(1.15f, s.half(s.z0) - 0.3f);
         GiantGrowth.Pane(g, new Vector3(s.cx + x, 1.4f, s.z0 - 0.04f), 0.17f, CityLooks.PearlLit);
         GiantGrowth.Turns(g, new Vector3(s.cx + x, 1.4f, s.z0 - 0.03f), Vector3.forward, 0.17f, 1, 0.03f, Thicket);
-        room.windows.Add((new Vector3(s.cx + x, 1.4f, s.z0 + 0.25f), 0.42f, CityLooks.PearlLit));
+        room.windows.Add((new Vector3(s.cx + x, 1.4f, s.z0 + 0.4f), 0.2f, CityLooks.PearlLit));
         GiantRooms.Furnish(r, g, room, s, GiantHousehold.Of(h.household.name), leaf, Mathf.Abs(h.seed) % 9973, true);
         if (Form(h) == 0) return;
         GiantGrowth.Lamp(r, g, new Vector3(s.cx + leaf * 0.85f, s.roof(0.85f, s.z0), s.z0 - 0.3f), 0.35f, 0.14f);

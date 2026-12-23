@@ -149,7 +149,13 @@ public static class GiantGrowth
             var was = g.within;
             g.Sheet(across, up, (i, j) => P(i, j, 0f), Look, false, front);
             g.within = true;
-            g.Sheet(across, up, (i, j) => P(i, j, (front ? -1f : 1f) * Mathf.Max(4.2f, bulge * 1.7f / 0.012f)), Lined, false, !front);
+            float deep = (front ? -1f : 1f) * Mathf.Max(0.05f, 1.7f * bulge);
+            g.Sheet(across, up, (i, j) =>
+            {
+                float u = Mathf.Min(0.98f, i / (float)across), v = Mathf.Min(0.98f, j / (float)up);
+                var at = on(u, v);
+                return P(i, j, 0f) + Vector3.Cross(on(u + 0.02f, v) - at, on(u, v + 0.02f) - at).normalized * deep;
+            }, Lined, false, !front);
             g.within = was;
             return;
         }
