@@ -70,17 +70,18 @@ public sealed class ChalkTown
         var far = Enumerable.Repeat(float.MaxValue, at.Count).ToArray();
         var back = Enumerable.Repeat(-1, at.Count).ToArray();
         far[start] = 0f;
-        var todo = new PriorityQueue<int, float>();
-        todo.Enqueue(start, 0f);
-        while (todo.TryDequeue(out int i, out float d))
+        var todo = new WayFinder.Heap();
+        todo.Push(start, 0f);
+        while (todo.Count > 0)
         {
+            int i = todo.Pop(out float d);
             if (d > far[i]) continue;
             foreach (var (j, l) in next[i])
                 if (d + l < far[j])
                 {
                     far[j] = d + l;
                     back[j] = i;
-                    todo.Enqueue(j, d + l);
+                    todo.Push(j, d + l);
                 }
         }
         return (far, back);
