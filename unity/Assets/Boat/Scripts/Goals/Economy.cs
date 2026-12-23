@@ -11,6 +11,7 @@ public sealed class Economy
     public readonly List<Hoard> lying = new();
     public readonly Ledger ledger = new();
     readonly HashSet<int> cutOff = new();
+    public bool paysInKind = true;
     public int richMilli = RichMilli;
     public int day, weaversLeaveDays = WeaversLeaveDays, reserveMilli = ReserveMilli, askShareMilli = AskShareMilli;
 
@@ -103,7 +104,7 @@ public sealed class Economy
         int rest = ask.reward.coins - most;
         ask.reward.coins = most;
         var given = new Dictionary<string, int>();
-        for (int n = 0; n < InKindGoods && rest > 0; n++)
+        for (int n = 0; paysInKind && n < InKindGoods && rest > 0; n++)
         {
             string good = InKind(s, given);
             if (good == null) break;

@@ -138,7 +138,9 @@ and the sailing word follows once in brackets.
 **Ask token**
 : The small thing an asker holds out while saying their ask aloud (D50; a chalk tally, a knotted cord, each city its
   own in its `voice.json`): a hand that takes it takes the ask, walking off with it not taken refuses it, and given back
-  with the ask done it is paid.
+  with the ask done it is paid. On home's board (#1554, `AskToken`) it is a wooden slat that shows the thing wanted, a
+  **token's notch** down its edge for each one asked, filled for each given, the pay as gold, silver and bronze discs, and
+  for an ask with a deadline a cord beside it, burning up from its foot, as long as the time left.
 
 **Sign** (the weather's, as said)
 : The weather a person sees and says (D50, `TalkSign`): fair, wind rising, storm, fog, calm, rain. Wind rising, storm

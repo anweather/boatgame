@@ -102,6 +102,17 @@ public sealed class KitRaster
         }
     }
 
+    public void Draw(BuiltParts.Part part, Color srgb, int id)
+    {
+        var c = Linear(srgb);
+        foreach (var piece in PartsMesh.Build(new[] { part }).Values)
+            for (int t = 0; t + 2 < piece.triangles.Count; t += 3)
+            {
+                int a = piece.triangles[t], b = piece.triangles[t + 1], d = piece.triangles[t + 2];
+                Triangle(piece.vertices[a], piece.vertices[b], piece.vertices[d], piece.normals[a], c, id);
+            }
+    }
+
     public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color srgb, int id)
     {
         var n = Vector3.Cross(b - a, c - a).normalized;
@@ -228,11 +239,11 @@ public sealed class KitRaster
         return pic;
     }
 
-    public void Into(Picture pic, int ox, int oy, int magnify)
+    public void Into(Picture pic, int ox, int oy, int magnify, bool inked = true)
     {
         var lines = new bool[w * h];
         for (int y = 0; y < h; y++)
-            for (int x = 0; x < w; x++) lines[y * w + x] = Outline(x, y);
+            for (int x = 0; x < w; x++) lines[y * w + x] = inked && Outline(x, y);
         for (int y = 0; y < height; y++)
             for (int x = 0; x < width; x++)
             {

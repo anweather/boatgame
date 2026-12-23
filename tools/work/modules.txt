@@ -23,6 +23,7 @@
 #   games    the games played with friends: the game post's round and each game's rules
 #   talk     people speaking (D50): who speaks, how talk starts and ends with no button, what they say in their city's voice, asks said aloud, the way; their households, trades and days, and the asks their needs make (K31)
 #   chart    the crew's chart (H10): what the crew has found and how well, its span redrawn smaller as the known world grows, drawn on bark cloth
+#   asks     home's asks in play (#1554): the sea as its asks see it, the crew's journal, purses and home's chest, the day's board, what a token shows, their text
 #   city     a great city in play (C38): its ground, streets and quay drawn from its plan, and its own scene
 #   islandmaker the island maker (D26): biomes, recipes, an island's shape from its recipe, the landing check; the islands it makes handed to the islands' plan (K02)
 #   citykindfaces the city kind's words (the study docs/design/studies/city-kind/): the record naming a great city's seven parts by
@@ -78,6 +79,7 @@ module kit      uses world materials citykindfaces
 module islandmaker uses world landplan paths citykindfaces materials kit
 module citykind uses world citykindfaces islandmaker talk goals
 module chart    uses world landplan goals
+module asks     uses world landplan goals chart kit materials
 module save     uses world
 module air      uses world
 module far      uses world air
@@ -125,6 +127,7 @@ assembly Boat.KitDrawn   Scripts/Kit/Drawn/    +Boat.World +Boat.Materials +Boat
 assembly Boat.IslandMaker Scripts/IslandMaker/  islandmaker
 assembly Boat.CityKinds  Scripts/CityKinds/    citykind
 assembly Boat.Chart       Scripts/Chart/        chart
+assembly Boat.Asks        Scripts/Asks/         asks
 assembly Boat.Air        Scripts/Air/          air
 assembly Boat.Far        Scripts/Far/          far
 assembly Boat.Sky        Scripts/Sky/          sky +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime
@@ -224,6 +227,7 @@ Shaders/                           sea
 Scripts/Boats/                     boats
 Scripts/Goals/                     goals
 Scripts/Chart/                     chart
+Scripts/Asks/                      asks
 Scripts/Patches/                   patches
 Scripts/Materials/                 materials
 Scripts/Games/                     games

@@ -1,0 +1,177 @@
+using System;
+using System.Collections.Generic;
+
+// Home's asks in play (#1554, D25), one a crew, kept by the host: home's closed economy, the crew's journal, a purse a player and the day's board. Advance steps the economy each game day, lets asks lapse and lays the day's board within what home can pay beside all it has promised; Take, GiveUp, Tell and Collect are the hand on a token, the thing on the mat and the coins from home's chest into the purse of whoever collects. A thing given is counted once, to the ask soonest due, and goes into home's chest; for a thing gathered or caught the giving is the whole ask, so it may be laid two at a time and in any order. A day that has turned puts the settled asks away, their standing kept, so what is saved does not grow.
+public sealed class CrewAsks
+{
+    public const int ReserveMilli = 250, MostEach = 8, MostFish = 4;
+
+    public static readonly string[] Kinds = { "gather", "catch", "fetch" };
+
+    public readonly int worldSeed;
+    public readonly IAskWorld sea;
+    public readonly AskPace pace;
+    public readonly Economy economy;
+    public readonly Journal journal = new();
+    public readonly SortedDictionary<string, Hoard> purses = new(StringComparer.Ordinal);
+    public readonly List<Ask> board = new();
+    public readonly Dictionary<string, string> takers = new(StringComparer.Ordinal);
+    public int day = -1;
+
+    readonly AskTerms terms;
+    int promised;
+
+    public CrewAsks(int worldSeed, IAskWorld sea, AskPace pace = null)
+    {
+        this.worldSeed = worldSeed;
+        this.sea = sea;
+        this.pace = pace ?? AskPace.Default;
+        economy = new Economy(worldSeed) { reserveMilli = ReserveMilli, paysInKind = false };
+        economy.Add(Settlement.Home(worldSeed, HomeSea.Home, sea.GoodsOf(HomeSea.Home), sea.FishOf(HomeSea.Home)));
+        terms = new AskTerms { kinds = Kinds, mostEach = MostEach, covers = Covers };
+        terms.mostOf["catch"] = MostFish;
+    }
+
+    public Settlement Home => economy.At(HomeSea.Home);
+
+    public Hoard Purse(string player)
+    {
+        player ??= "";
+        if (purses.TryGetValue(player, out var purse)) return purse;
+        purses[player] = purse = new Hoard(HoardKind.Purse);
+        economy.ledger.Name(purse, $"purse {player}");
+        return purse;
+    }
+
+    public long Coins
+    {
+        get
+        {
+            var carried = new Hoard[purses.Count];
+            purses.Values.CopyTo(carried, 0);
+            return economy.Coins(carried);
+        }
+    }
+
+    public int DayOf(double world) => (int)Math.Floor(world / pace.DaySeconds);
+
+    public bool Advance(double world)
+    {
+        bool changed = false;
+        foreach (var a in journal.asks) changed |= a.Lapse(world);
+        int today = DayOf(world);
+        if (today <= day) return changed;
+        if (day < 0) economy.day = today;
+        else
+            while (economy.day < today) economy.Day();
+        day = today;
+        PutAwaySettled();
+        LayBoard();
+        return true;
+    }
+
+    void PutAwaySettled()
+    {
+        journal.deeds.Clear();
+        foreach (var a in journal.asks.ToArray())
+            if (journal.PutAway(a)) takers.Remove(a.id);
+        journal.asks.Sort(OldestFirst);
+    }
+
+    void LayBoard()
+    {
+        promised = 0;
+        foreach (var a in journal.asks) promised += a.reward.coins;
+        board.Clear();
+        board.AddRange(AskBoard.For(worldSeed, HomeSea.Home, day, sea, AskBoard.Slots, pace, terms));
+        foreach (var a in board) GivingIsAll(a);
+    }
+
+    bool Covers(Ask ask)
+    {
+        if (economy.Offer(ask) > 0 || promised + ask.reward.coins > economy.Spare(Home)) return false;
+        promised += ask.reward.coins;
+        return true;
+    }
+
+    static void GivingIsAll(Ask ask)
+    {
+        var last = ask.steps[ask.steps.Count - 1];
+        if (last.kind == DeedKind.Gave && last.where == ask.giver)
+            ask.steps.RemoveAll(s => s.what == last.what && (s.kind == DeedKind.Got || s.kind == DeedKind.Caught));
+    }
+
+    public Ask Find(string id) => board.Find(a => a.id == id) ?? journal.asks.Find(a => a.id == id);
+
+    public string TakerOf(Ask ask) => takers.TryGetValue(ask.id, out var player) ? player : null;
+
+    public List<Ask> Hanging()
+    {
+        var hanging = new List<Ask>();
+        foreach (var a in journal.asks)
+            if (!board.Contains(a) && Hangs(a)) hanging.Add(a);
+        foreach (var a in board)
+            if (Hangs(a)) hanging.Add(a);
+        return hanging;
+    }
+
+    static bool Hangs(Ask a) => a.state == AskState.Offered || a.state == AskState.Taken || a.state == AskState.Done;
+
+    public bool Take(Ask ask, string player, double now)
+    {
+        if (ask == null || !board.Contains(ask) || now > ask.until || !journal.Take(ask, now)) return false;
+        takers[ask.id] = player ?? "";
+        return true;
+    }
+
+    public bool GiveUp(Ask ask)
+    {
+        if (ask == null || !journal.GiveUp(ask)) return false;
+        takers.Remove(ask.id);
+        return true;
+    }
+
+    public int Tell(Deed deed)
+    {
+        journal.deeds.Add(deed);
+        if (deed.kind != DeedKind.Gave)
+        {
+            int moved = 0;
+            foreach (var a in journal.asks)
+                if (a.Take(deed)) moved = deed.count;
+            return moved;
+        }
+        int left = deed.count;
+        foreach (var a in SoonestDue())
+        {
+            if (left <= 0) break;
+            int before = GivenOf(a, deed);
+            a.Take(new Deed(deed.kind, deed.what, deed.where, left, deed.when, deed.who));
+            left -= GivenOf(a, deed) - before;
+        }
+        int taken = deed.count - left;
+        economy.At(deed.where)?.chest.Add(deed.what, taken);
+        return taken;
+    }
+
+    static int GivenOf(Ask ask, Deed deed)
+    {
+        int given = 0;
+        foreach (var s in ask.steps)
+            if (s.Counts(deed)) given += s.done;
+        return given;
+    }
+
+    List<Ask> SoonestDue()
+    {
+        var due = journal.asks.FindAll(a => a.state == AskState.Taken);
+        due.Sort((a, b) => a.until != b.until ? a.until.CompareTo(b.until) : OldestFirst(a, b));
+        return due;
+    }
+
+    static int OldestFirst(Ask a, Ask b) => a.offered != b.offered ? a.offered.CompareTo(b.offered) : string.CompareOrdinal(a.id, b.id);
+
+    public int Collect(Ask ask, string player) => ask == null || ask.state != AskState.Done ? -1 : economy.Claim(journal, ask, HomeSea.Home, Purse(player));
+
+    public List<AskToken> Tokens(double now) => Hanging().ConvertAll(a => new AskToken(a, now));
+}

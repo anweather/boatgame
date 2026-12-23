@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>asks</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="asks;world" />
+    <BoatModule Include="landplan" />
+    <BoatModule Include="goals" />
+    <BoatModule Include="chart" />
+    <BoatModule Include="kit" />
+    <BoatModule Include="materials" />
+    <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
+    <BoatModule Include="citykindfaces" Why="the kit names the city kind's words, BuildingRole (C103)" />
+  </ItemGroup>
+</Project>
