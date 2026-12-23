@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // What each ear is to be given of a sound, from where it is and where the ears are (-ears): a sound at a place falls off, grows dull and loses its edges by its distance, is shadowed by land between, and heard from inside comes in at the door and dully through the walls; a sound all round (wind, sea, rain) the same for walls and door; a sound of one's own has only the room. The game's voices and the core's renderer both ask here, so what is rendered is what is played.
-public enum AllRound { None, Wind, Sea, Rain }
+public enum AllRound { None, Wind, Sea, Rain, Life }
 
 public static class EarWants
 {
@@ -61,6 +61,7 @@ public static class EarWants
     {
         AllRound.Wind => Round(place, ahead, 1f, Mathf.Lerp(place.WindHz(air), Farness.OpenHz, place.inside)),
         AllRound.Sea => Round(place, ahead, 1f, place.SeaHz),
+        AllRound.Life => Round(place, ahead, 1f, Farness.OpenHz),
         _ => Round(place, ahead, RainOn.BedShare(place), Farness.OpenHz),
     };
 

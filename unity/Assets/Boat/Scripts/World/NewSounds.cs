@@ -24,4 +24,8 @@ public static class NewSounds
 
     public static bool Song = CommandLine.Has(SongFlag);
     public static bool Town = CommandLine.Has(TownFlag);
+
+    public const string VoicesFlag = "-ears-voices";
+
+    public static int Voices = (int)CommandLine.Strength(CommandLine.Given, VoicesFlag, 2f, 3f);
 }

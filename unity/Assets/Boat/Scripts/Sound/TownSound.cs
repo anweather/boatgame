@@ -28,6 +28,7 @@ public sealed class TownSound : MonoBehaviour
     TownSounds town;
     TownShape shape;
     float next, wet;
+    bool lived;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
@@ -44,7 +45,12 @@ public sealed class TownSound : MonoBehaviour
         var cam = Camera.main;
         if (cam == null) return;
         var here = TownHeard.Here;
-        if (here != of) Take(here);
+        bool livedNow = NewSounds.Ears && here != null && LivedIn.At(here.corner, Within);
+        if (here != of || livedNow != lived)
+        {
+            lived = livedNow;
+            Take(here);
+        }
         if (town == null) return;
         var ear = cam.transform.position - of.corner;
         Ease();
@@ -91,6 +97,7 @@ public sealed class TownSound : MonoBehaviour
             return;
         }
         var read = TownSounds.Read(text);
+        if (lived) read.sounds.RemoveAll(s => LivedIn.BringsItself(s.clip));
         foreach (var s in read.sounds)
             if (s.walks == null && !clips.ContainsKey(s.clip) && !Cut(s.clip, read.clips[s.clip])) return;
         (town, shape) = (read, ShapeOf(here));
