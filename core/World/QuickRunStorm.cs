@@ -49,7 +49,12 @@ public static partial class QuickRun
 
         public Watched Before(float seconds)
         {
-            float t = (Lived ? ShipLieSeconds : lostAt) - seconds;
+            if (watched.Count == 0) return default;
+            return At((Lived ? watched[watched.Count - 1].t : lostAt) - seconds);
+        }
+
+        public Watched At(float t)
+        {
             var best = watched.Count > 0 ? watched[0] : default;
             foreach (var w in watched)
                 if (w.t <= t + 1e-3f) best = w;
@@ -144,21 +149,37 @@ public static partial class QuickRun
         return r;
     }
 
-    public static List<StormFate> ShipOverStarts(int way, float gusts = StormGusts, int starts = StormStarts, float seconds = ShipLieSeconds)
+    public readonly struct StormRun
     {
-        var fates = new StormFate[starts];
+        public readonly int way, start;
+        public readonly float seconds, water;
+
+        public StormRun(int way, int start, float seconds, float water = 0f)
+        {
+            this.way = way;
+            this.start = start;
+            this.seconds = seconds;
+            this.water = water;
+        }
+    }
+
+    public static List<StormRun> FromStarts(int way, int starts, float seconds, float water = 0f) =>
+        Enumerable.Range(0, starts).Select(i => new StormRun(way, i, seconds, water)).ToList();
+
+    public static List<StormFate> ShipSails(List<StormRun> runs, float gusts = StormGusts)
+    {
+        var fates = new StormFate[runs.Count];
         var options = new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = System.Environment.ProcessorCount };
-        System.Threading.Tasks.Parallel.For(0, starts, options, i => fates[i] = ShipFromStart(way, i, gusts, seconds));
+        var each = System.Collections.Concurrent.Partitioner.Create(Enumerable.Range(0, runs.Count), System.Collections.Concurrent.EnumerablePartitionerOptions.NoBuffering);
+        System.Threading.Tasks.Parallel.ForEach(each, options, k => fates[k] = ShipFromStart(runs[k].way, runs[k].start, gusts, runs[k].seconds, runs[k].water));
         return fates.ToList();
     }
 
-    public static List<(int way, List<StormFate> fates)> ShipOverStartsEveryWay(float gusts = StormGusts, int starts = StormStarts, float seconds = ShipLieSeconds)
-    {
-        var fates = new StormFate[StormStartWays.Length * starts];
-        var options = new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = System.Environment.ProcessorCount };
-        System.Threading.Tasks.Parallel.For(0, fates.Length, options, k => fates[k] = ShipFromStart(k / starts, k % starts, gusts, seconds));
-        return Enumerable.Range(0, StormStartWays.Length).Select(w => (w, fates.Skip(w * starts).Take(starts).ToList())).ToList();
-    }
+    public static List<StormFate> ShipOverStarts(int way, float gusts = StormGusts, int starts = StormStarts, float seconds = ShipLieSeconds) =>
+        ShipSails(FromStarts(way, starts, seconds), gusts);
+
+    public static float SecondsLeftAlone(List<StormFate> fromDry, List<StormFate> laden, float seconds, float water) =>
+        water * seconds / fromDry.Average(f => f.At(seconds).water) + Middle(laden);
 
     public static float Middle(List<StormFate> fates)
     {

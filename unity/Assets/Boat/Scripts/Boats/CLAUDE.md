@@ -585,7 +585,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   Battened and on her sea anchor bow to the sea she rides a great storm's freak wave over with green water on her deck;
   open, the same wave founders her (`tools/measure/play/freak.mjs --cone [--battened]`). A crest
   breaking aboard (`Broke`) comes in whole, as before, so left beam-on in a great storm with nobody pumping she is still
-  lost in most starts (`ShipInAStormTests`: 16 of 24 at a quarter; 8 at 2%, her hatch's own area over her floor's, which
+  lost in most starts (at the time: 16 of 24 in 12 minutes at a quarter; 8 at 2%, her hatch's own area over her floor's, which
   failed it, and 0 with breaking crests shared too). Knocked down to 85 degrees in still water she rights herself in 1.8
   s and takes under a tenth of her hold; on the rogue wave's 120 m wall (`tools/measure/meteor/rogue.mjs`) she heels to
   about 89 degrees, takes up to about 70 m3 and stays afloat with a list. The water's weight on her floor rises no higher
@@ -745,7 +745,10 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   and one player still cannot row her into a fresh wind (-0.3 knots, `ShipOarsTests` fails, the owner's to rule; since B343 the wheel steers the oars and two rowers make 1.9 knots, one still falls off): her roll
   period fell from 5.1 s to 3.8 s, by the fresh sea's 4.1 s waves, and she pitches less, and the sea turns her off the wind
   (beam-on within two minutes) whatever the oars, ports, blades, trim or rudder are; three rowers hold her head (2.5 knots). `node tools/check/sailing.mjs storm`;
-  `ShipInAStormTests` (long).
+  `ShipInAStormTests` (long). **How long she lasts left alone:** every one of the 24 starts is lost if it is sailed on (the first at
+  6.8 minutes, the middle one at 11.8, the last at 16.4); a count of the lost at 12 minutes cuts through the thick of them, so it swings by
+  several starts on a change that hardly moves her. The test measures the two halves instead, over 8 starts of 5 minutes: how fast the sea
+  fills her from dry (40 m3 in 5 minutes) and how soon she goes over from 60 m3 (all lost, the middle about 3 minutes later), together 11.0 minutes, held between 8 and 12.
 - **The wind on the hull, as far as the sails are down (B307, the user, 2026-11-24):** `BoatStep.Windage` pushes every
   boat's hull and rigging by 0.5 rho |w| (1 - set) (`windage` times the wind's part across her, `WindageAhead` times
   its part along her), flat, at her gunwale's middle, set the most any sail is set: counted always, she hardly worked

@@ -305,6 +305,22 @@ minute and 50 m3. Head to sea she rolls 5 degrees rms with 8 m3 in her. The stif
 weigh: one player no longer rows her into a fresh wind (-0.3 knots, 0.5 before), she runs 7% over the plan's speed
 (8.2 knots against 7.6), and 100 m3 aboard puts her over in still water.
 
+### Where the count went, and what is measured now (2026-12-23)
+
+The same 24 starts left beam-on with nobody pumping, on the versions either side of each change, sailed to the end:
+
+| Change | Lost in 12 minutes | The middle start | The last |
+|---|---|---|---|
+| The stiffer ship (B339) | 19 | 10.3 min | 14.7 min |
+| A quarter of the sea over her rail goes below (B372, 2026-12-01) | 16 | 11.5 min | 15.3 min |
+| No more goes below than her hatch passes, deck awash to 0.6 m (B490, 2026-12-20) | 11 | 12.3 min | 15.5 min |
+| The same, deck awash to 0.75 m (#1504, 2026-12-21) | 13 | 11.8 min | 16.4 min |
+
+Every start is lost in the end, in all four. The count swings because the 12 minutes fall where most of them go. So
+`ShipInAStormTests` asks how long she lasts instead: the time the sea takes to bring 60 m3 from dry, at its mean rate over 5
+minutes and 8 starts, and the middle start's time to go over from 60 m3: 11.0 minutes, held to the ruling's 8 to 12. The
+other 16 starts, 8 at a time, and her ballast, her water's run or the crests changed by a hundredth or two, move it by a few tenths.
+
 ## The stiffer ship rows and runs (B339, 2026-11-26)
 
 The owner's ruling: keep her stiffer (B338), then mend what it cost. Measured in the core.

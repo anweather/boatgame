@@ -921,8 +921,8 @@ the bit (the plain set and every kept table pass; the ship in a storm to the las
 times as fast. On a 4-core cloud machine the plain set took 1 min 22 s (3 min 53 s before), the boats' long set 89 min
 (`MastTests` 48 s, 77 before) and the ship's 73.7 min (over 72 unfinished before); the rest of the long set a project at
 a time, before and after: the island maker 1,550 s and 289, the sea 1,033 and 617, the sky 1,105 and 450, the patches 312
-and 196, the islands' plan 164 and 65, the Editor's 92 and 40, the goals 117 and 40, the measurers 34 and 10, life 18 and 9. The ship's storm runs are all four
-ways' 96 starts in one pool (`QuickRun.ShipOverStartsEveryWay`, `ShipInAStormTests`), and they and `ShipFireTests` use
+and 196, the islands' plan 164 and 65, the Editor's 92 and 40, the goals 117 and 40, the measurers 34 and 10, life 18 and 9. The ship's storm runs go in one
+pool (`QuickRun.ShipSails`, `ShipInAStormTests`; 96 starts of 12 minutes then, 40 of 5 since 2026-12-23), and they and `ShipFireTests` use
 every core the machine has (eight at most before). What is left is the sailing itself: the ship's water step is 3.1 ms,
 2.35 of it the sea asked at her 325 hull corners (64 waves, four passes to find the water over a point), so the boats'
 and the ship's long sets are bounded by the machine's cores, and a round skips them unless the boats or what they read

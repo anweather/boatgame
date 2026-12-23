@@ -940,8 +940,8 @@ away over 6 s as it sinks to half its height (`FreakFate.HeightKept`, `RolledHei
 breaks nothing and brings nothing aboard (`RingInSea.Deck` none), so she lifts and rides it (the lucky end, the
 curator). The user's ruling (#1262): a breaking one hurts but met head-on never capsizes her; a decked hull takes below
 no faster than over her hatch's coaming with the deck awash to 0.75 m (`Bilge.HatchTakesMost`, about 9.6 m3/s; the rest
-runs off her deck; 0.6 m, 6.8 m3/s, until #1504: with it the ship left beam-on in a great storm lived 13 starts of 24, where
-B338 has her lost in most), so head-on she heels 39 to 54 degrees and ships 6 to 18 m3, upright in B490's 4 films of 4
+runs off her deck; 0.6 m, 6.8 m3/s, until #1504: with it the ship left beam-on in a great storm lived 12 minutes in 13 starts of 24, though
+sailed on she was lost all the same), so head-on she heels 39 to 54 degrees and ships 6 to 18 m3, upright in B490's 4 films of 4
 (two of three capsized before, 40 m3/s going below as her bow buried in the wall); with her heading held about her own
 mast's axis, as her rudder turns her, upright at `--spot` 0 to 3 in 8 films of 8 (#1511: pitched 28 to 61 degrees, tilted
 at most 82, 0.2 to 28 m3 in her; the film had held her about the world's vertical, and with her pitched 50 to 60 degrees
