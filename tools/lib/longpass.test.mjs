@@ -8,6 +8,7 @@ import { longClasses, hashed, inputsOf, pending, readTrx, settle, slowest, times
 const ctx = load();
 const L = layout(ctx);
 const classes = longClasses(ctx, L);
+const allPassed = (xs) => new Map(xs.map((x) => [x.c, { passed: 1, failed: 0, skipped: 0 }]));
 const boats = 'unity/Assets/Boat/Scripts/Boats/Oars.cs';
 
 test('every long class has a hash, the same twice', () => {
@@ -21,7 +22,7 @@ test('every long class has a hash, the same twice', () => {
 test('a second round on an unchanged tree runs no long class', () => {
   const now = hashed(classes, ctx, L, ctx.read, 'v');
   const record = { classes: {} };
-  settle(record, now, new Map(), true, '2026-11-30T00:00:00Z');
+  settle(record, now, allPassed(now), true, '2026-11-30T00:00:00Z');
   const { run, skipped } = pending(now, record);
   assert.equal(run.length, 0);
   assert.equal(skipped.length, now.length);
@@ -31,25 +32,25 @@ test('a second round on an unchanged tree runs no long class', () => {
 test('a one-line change in a boats file runs only the classes that read it', () => {
   const before = hashed(classes, ctx, L, ctx.read, 'v');
   const record = { classes: {} };
-  settle(record, before, new Map(), true);
+  settle(record, before, allPassed(before), true);
   const changed = (f) => (f === boats ? ctx.read(f) + '\n' : ctx.read(f));
   const { run, skipped } = pending(hashed(classes, ctx, L, changed, 'v'), record);
-  const reading = classes.filter((x) => inputsOf(x.file, x.p, ctx, L).includes(boats)).map((x) => x.c);
+  const reading = classes.filter((x) => inputsOf(x, ctx, L).includes(boats)).map((x) => x.c);
   assert.deepEqual(run.map((x) => x.c), reading);
   assert.ok(run.some((x) => x.c === 'ShipOarsTests'));
   for (const c of ['CityPlanTests', 'StormTests', 'FogTests', 'ViewsTests']) assert.ok(skipped.some((x) => x.c === c), `${c} does not read the oars`);
   console.log(`a line added to ${boats}: ${run.length} of ${classes.length} long classes run, ${skipped.length} skipped`);
 });
 
-test('a failed class is not kept; a class with no result is kept only from a clean run', () => {
+test('a failed class is not kept, nor one with no result, from a clean run or not (#1659)', () => {
   const xs = [{ c: 'A', p: 'p', hash: '1' }, { c: 'B', p: 'p', hash: '2' }, { c: 'C', p: 'p', hash: '3' }];
   const record = { classes: { B: { hash: '0' } } };
   const said = settle(record, xs, new Map([['A', { passed: 3, failed: 0, skipped: 1 }], ['B', { passed: 1, failed: 1, skipped: 0 }]]), false);
-  assert.deepEqual(said, { passed: ['A'], failed: ['B'], unknown: ['C'] });
+  assert.deepEqual(said, { passed: ['A'], failed: ['B'], unknown: ['C'], empty: [] });
   assert.deepEqual(Object.keys(record.classes), ['A']);
   assert.equal(record.classes.A.tests, 4);
-  settle(record, xs.slice(2), new Map(), true);
-  assert.ok(record.classes.C);
+  assert.deepEqual(settle(record, xs.slice(2), new Map(), true).empty, ['C']);
+  assert.equal(record.classes.C, undefined);
 });
 
 test('a trx is read by class', () => {
