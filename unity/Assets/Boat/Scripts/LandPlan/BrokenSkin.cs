@@ -286,7 +286,12 @@ public sealed class BrokenSkin
 
     static Vector3 Beside(in BrokenCliffs.Place a, in BrokenCliffs.Place b, Vector3 way)
     {
-        if (a.cx == b.cx && a.cz == b.cz) return way.normalized;
+        if (a.cx == b.cx && a.cz == b.cz)
+        {
+            if (a.part == b.part) return way.normalized;
+            var side = new Vector3(-a.oz, 0f, a.ox).normalized;
+            return Vector3.Dot(side, way) < 0f ? -side : side;
+        }
         var n = new Vector3(b.cx - a.cx, 0f, b.cz - a.cz).normalized;
         return Vector3.Dot(n, way) > 0f ? n : way.normalized;
     }

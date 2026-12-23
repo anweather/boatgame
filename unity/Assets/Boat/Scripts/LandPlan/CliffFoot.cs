@@ -79,14 +79,14 @@ public sealed class CliffFoot
             float over = d < c.reach ? c.from + c.tall * (1f - d / c.reach) * (1f - 0.3f * d / c.reach) - ground : c.from - 0.9f * (d - c.reach) - ground;
             if (over > 0f) over *= Mathf.Clamp01((ground - c.from + 4f) * 0.5f);
             over -= 5f * Mathf.Max(0f, c.from - 3.5f - ground);
-            if (over > -6f) top = Mathf.Max(top, ground + over);
+            if (over > -16f) top = Mathf.Max(top, ground + over);
             if (ground < c.from + c.tall || ground > c.from + 45f) continue;
             float w = 1f / (4f + d * d);
             sum += w * w * (c.from + c.tall);
             weight += w * w;
             nearest = Mathf.Min(nearest, d);
         }
-        if (weight > 0f && nearest < BrokenCliffs.FanWide)
+        if (weight > 0f)
         {
             float behind = sum / weight + BrokenCliffs.RisesIn * nearest - 1.5f * Mathf.Max(0f, nearest - 9f);
             if (behind < ground - 1f) top = Mathf.Max(top, behind);
