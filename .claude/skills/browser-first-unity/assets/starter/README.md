@@ -31,7 +31,8 @@ From the boat game (github.com/anweather/boatgame), made small and free of that 
 - **Sines and powers** agree in all the kept runs, after rounding to a `float`. That is likely everywhere, and promised nowhere: do not build a network game on it.
 - **One field, one walker, on heights:** something to walk under has to answer by the height of one's feet (the guide says how), no walls thinner than a step of the walk, no sound.
 - **A file put back with its old date** is not built again by .NET, and `check` then speaks of the old one: save it once more.
-- Tried on Linux with .NET 8 and Chromium. Windows, macOS, Safari and Firefox are written for and untried.
+- Tried on Linux with .NET 8 and Chromium, and on Windows 11 with .NET 10 and Chromium: laid out, checked, walked, a new thing made, shared, compiled against an installed Unity 6000.3. macOS, Safari and Firefox are written for and untried.
+- **A number too large for the kind it is cut to** (`(int)1e10f`) is not held: .NET 8 and .NET 10 themselves give different answers there. A rule had better clamp first.
 
 ## Changing the kit
 

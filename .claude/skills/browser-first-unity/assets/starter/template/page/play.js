@@ -130,10 +130,10 @@ export function field(rules, types, things, { asked = new URLSearchParams(locati
 
   const down = (...keys) => keys.some((k) => held.has(k)) ? 1 : 0;
   addEventListener('keydown', (e) => {
-    if (e.target.matches('input') && !['Space', 'KeyV'].includes(e.code) && !/^Key[WASD]$/.test(e.code)) return;
+    if (e.target.matches?.('input') && !['Space', 'KeyV'].includes(e.code) && !/^Key[WASD]$/.test(e.code)) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === 'KeyV' && !e.repeat) above = !above;
-    if (/^(Space|Arrow)/.test(e.code) && !e.target.matches('button, summary')) e.preventDefault();
+    if (/^(Space|Arrow)/.test(e.code) && !e.target.matches?.('button, summary')) e.preventDefault();
     held.add(e.code);
   });
   addEventListener('keyup', (e) => held.delete(e.code));

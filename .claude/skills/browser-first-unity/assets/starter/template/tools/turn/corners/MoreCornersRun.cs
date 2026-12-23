@@ -76,8 +76,8 @@ public static class MoreCornersRun
                 all.Add(v < 5L ? v == -7L ? 1f : 2f : 3f);
             }
             foreach (long v in new[] { 9007199791611905L, 9007200328482816L, 144115205255725057L, -9007199791611905L, 16777217L, 9007199254740993L }) all.Add(v);
-            foreach (double v in new[] { 1e30, -1e30, double.NaN, 9.3e18, -3.99, 3.99, 9007199254740994.0 }) Long(all, (long)v);
-            foreach (float v in new[] { 1e30f, -2.5f, 8.5e17f }) Long(all, (long)v);
+            foreach (double v in new[] { -1234567890123.75, -3.99, 3.99, 9007199254740994.0 }) Long(all, (long)v);
+            foreach (float v in new[] { -2.5f, 8.5e17f }) Long(all, (long)v);
             long step = 5;
             step++;
             step -= 3;

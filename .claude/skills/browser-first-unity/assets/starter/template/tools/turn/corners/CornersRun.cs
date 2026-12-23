@@ -66,7 +66,7 @@ public static class CornersRun
             all.Add((int)h * 31 + 17);
         }
         foreach (int v in new[] { -7, 7 }) foreach (int w in new[] { -2, 2 }) { all.Add(v / w); all.Add(v % w); }
-        foreach (float v in new[] { -2.5f, -1.5f, -0.5f, 0.5f, 1.5f, 2.5f, 3.4999998f, 1e10f, -1e10f }) { all.Add(Mathf.RoundToInt(v)); all.Add((int)v); all.Add(Mathf.FloorToInt(v)); }
+        foreach (float v in new[] { -2.5f, -1.5f, -0.5f, 0.5f, 1.5f, 2.5f, 3.4999998f, 2000000000f, -2000000000f }) { all.Add(Mathf.RoundToInt(v)); all.Add((int)v); all.Add(Mathf.FloorToInt(v)); }
         all.Add(0.1f + 0.2f);
         all.Add(16777216f + 1f);
         all.Add((float)(0.1 + 0.2));
