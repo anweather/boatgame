@@ -5,8 +5,10 @@ using UnityEngine;
 public sealed class HomeGardens
 {
     public const int Rows = 42;
-    public const float RowApart = 1.15f, PlantApart = 0.92f, WayClear = 2.4f, Lowest = 1.7f, Highest = 7.5f, Near = 24f, Far = 95f, Level = 0.16f, Water = 1.9f;
+    public const float RowApart = 1.15f, PlantApart = 0.92f, WayClear = 2.4f, Lowest = 1.7f, Highest = 9f, Near = 24f, Far = 95f, Water = 1.9f;
     public const float TreeNear = 40f, TreeFar = 92f, TreeSeen = 12f, TreeClear = 8f, TreeSide = 25f;
+
+    static readonly float[] Levels = { 0.16f, 0.24f, 0.36f };
 
     public struct Bed
     {
@@ -32,22 +34,23 @@ public sealed class HomeGardens
     {
         var first = walk.bends.Count > 1 ? walk.bends[1].at : walk.village - walk.toVillage * 30f;
         int left = Rows;
-        foreach (var (rows, length) in new[] { (20, 21f), (18, 17f), (15, 14f), (12, 12f) })
+        foreach (float level in Levels)
         {
-            if (Found(walk, height, taken, fromPath, first, rows, length, false, null) is not { } bed) continue;
-            beds.Add(bed);
-            left -= rows;
-            break;
-        }
-        foreach (var (rows, length) in new[] { (left, 22f), (left, 16f), (left / 2, 14f), (left / 3, 12f) })
-        {
-            while (left > 0 && Found(walk, height, taken, fromPath, walk.village, Mathf.Min(rows, left), length, true, beds) is { } bed)
+            foreach (var (rows, length) in new[] { (20, 21f), (18, 17f), (15, 14f), (12, 12f), (7, 10f) })
             {
+                if (beds.Count > 0 || Found(walk, height, taken, fromPath, first, rows, length, false, null, level) is not { } bed) continue;
                 beds.Add(bed);
-                left -= bed.rows;
+                left -= rows;
             }
-            if (left <= 0) break;
+            if (beds.Count > 0) break;
         }
+        foreach (float level in Levels)
+            foreach (var (rows, length) in new[] { (Rows, 22f), (Rows, 16f), (11, 14f), (7, 12f), (4, 9f) })
+                while (left > 0 && Found(walk, height, taken, fromPath, walk.village, Mathf.Min(rows, left), length, true, beds, level) is { } bed)
+                {
+                    beds.Add(bed);
+                    left -= bed.rows;
+                }
         tree = Tree(walk, height, taken, fromPath);
     }
 
@@ -58,7 +61,7 @@ public sealed class HomeGardens
         return false;
     }
 
-    static Bed? Found(HomeWalk walk, System.Func<Vector2, float> height, System.Func<Vector2, bool> taken, System.Func<Vector2, float> fromPath, Vector2 by, int rows, float length, bool lazy, List<Bed> others)
+    static Bed? Found(HomeWalk walk, System.Func<Vector2, float> height, System.Func<Vector2, bool> taken, System.Func<Vector2, float> fromPath, Vector2 by, int rows, float length, bool lazy, List<Bed> others, float level)
     {
         if (rows <= 0) return null;
         Bed? best = null;
@@ -86,7 +89,7 @@ public sealed class HomeGardens
                         if (fits && others != null)
                             foreach (var o in others) fits &= !o.Holds(p, 4f);
                     }
-                if (!fits || uneven / (0.5f * Mathf.Max(length, bed.Deep)) > Level) continue;
+                if (!fits || uneven / (0.5f * Mathf.Max(length, bed.Deep)) > level) continue;
                 float cost = uneven * 4f + 0.12f * (at - by).magnitude;
                 if (cost >= least) continue;
                 least = cost;

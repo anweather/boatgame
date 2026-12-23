@@ -4,7 +4,7 @@ using UnityEngine;
 // The walk up home's hill as whoever plants it needs it (#202), found from the island's own path and never written down as places: where the path bends and how far along, the seat at the top (a stone worn smooth, looking down on the village), the way on from the top to the old wood by the stream, and the lines nothing may grow into: from the top down to the village, the dock, the reef's gap, the cay one was wrecked on and the next island, and at each bend the one new thing it shows. All in metres from the island's middle.
 public sealed class HomeWalk
 {
-    public const float TurnOver = 7f, TurnLeast = 55f, BendsApart = 12f, SeatOff = 6.6f, SeatEye = 1.2f, Eye = 1.6f, WoodShort = 7f, WayStep = 6f, WaySteepest = 0.42f, WayWander = 1.4f;
+    public const float TurnOver = 7f, TurnLeast = 55f, BendsApart = 12f, SeatOff = 6.6f, SeatClear = 3f, SeatEye = 1.2f, Eye = 1.6f, WoodShort = 7f, WayStep = 6f, WaySteepest = 0.42f, WayWander = 1.4f;
 
     public struct Bend
     {
@@ -37,6 +37,7 @@ public sealed class HomeWalk
     public readonly List<Vector2> path = new(), onward = new();
     public readonly Vector2 village, dock, top, seat, toVillage;
     public readonly float length, topHigh;
+    public Vector2? stream { get; private set; }
 
     public HomeWalk(IslandPlan plan, System.Func<Vector2, float> height)
     {
@@ -48,9 +49,7 @@ public sealed class HomeWalk
         foreach (var p in plan.path.points) path.Add(new Vector2(p.x, p.z) - plan.centre);
         for (int k = 1; k < path.Count; k++) length += (path[k] - path[k - 1]).magnitude;
         Bends();
-        float side = Vector2.Dot(new Vector2(toVillage.y, -toVillage.x), Vector2.right) > 0f ? -1f : 1f;
-        var aside = new Vector2(toVillage.y, -toVillage.x) * side;
-        seat = top + (toVillage * 0.55f + aside * 0.83f).normalized * SeatOff;
+        seat = Seat(plan);
         Onward(plan, height);
         var eye = new Vector3(top.x, height(top) + Eye, top.y);
         Look("the village", eye, village, height(village) + 3.5f, 4f, 20f);
@@ -61,6 +60,25 @@ public sealed class HomeWalk
         Look("the cay", eye, g.wreckCentre - plan.centre, 2f, 3f, 30f);
         var next = IslandPlan.ForestCentreFrom(g.old) - plan.centre;
         Look("the next island", eye, top + (next - top).normalized * 900f, 20f, 3f, 40f);
+    }
+
+    Vector2 Seat(IslandPlan plan)
+    {
+        var aside = new Vector2(toVillage.y, -toVillage.x);
+        var best = top + toVillage * SeatOff;
+        float most = float.MinValue;
+        for (int k = -9; k <= 9; k++)
+        {
+            float a = k * 10f * Mathf.Deg2Rad;
+            var p = top + (toVillage * Mathf.Cos(a) + aside * Mathf.Sin(a)) * SeatOff;
+            float clear = plan.path.From(plan.centre + p);
+            foreach (var stone in new[] { plan.path.StormShrine, plan.path.CalmStone }) clear = Mathf.Min(clear, (stone - plan.centre - p).magnitude - 0.5f);
+            float worth = Mathf.Min(clear, SeatClear) * 2f + Mathf.Cos(a);
+            if (worth <= most) continue;
+            most = worth;
+            best = p;
+        }
+        return best;
     }
 
     public void Look(string name, Vector3 from, Vector2 to, float high, float halfFrom, float halfTo) => sights.Add(new Sight { name = name, from = from, to = new Vector3(to.x, high, to.y), halfFrom = halfFrom, halfTo = halfTo });
@@ -120,6 +138,7 @@ public sealed class HomeWalk
                 to = local;
             }
         to += (top - to).normalized * WoodShort;
+        stream = to;
         var from = top + (to - top).normalized * HillPath.Pad;
         var along = to - from;
         float whole = along.magnitude;
@@ -127,7 +146,7 @@ public sealed class HomeWalk
         var side = new Vector2(-way.y, way.x);
         List<Vector2> best = null;
         float gentlest = float.MaxValue;
-        for (int bow = -6; bow <= 6; bow++)
+        for (int bow = -12; bow <= 12; bow++)
         {
             var line = new List<Vector2>();
             float steepest = 0f;

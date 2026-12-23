@@ -2936,6 +2936,11 @@ and the sailing word follows once in brackets.
   **raincup** (palm isle), a leaf like a dish with rain in it; the **cloud harp** (cloud jungle), a bow strung with wet
   threads on the side the clouds come from; and the **tide lily** (mangrove maze), whose cups all open at one height, just
   over the highest water.
+- **Home planted:** the home island's hill and woods as **six places** (#202, `-home-planted`, off by default): the shore, the
+  **grove** (breadfruit behind the huts), the **gardens** (two beds, forty-two rows of taro), the **old wood** (where the stream
+  comes down), the hill's **weather side** and **lee**, and the top. The **tall breadfruit** is the one Kas climbs, the tallest tree
+  on the island; the **uncut tree** is the one in the old wood nobody has felled; the **seat** is the stone at the top worn smooth;
+  a **sight** is a line nothing may grow into, from the top or a bend of the hill path to the one thing it shows.
 - **Path marks:** what people have left along a planted island's footpath: a **cairn** beside it now and then and a tall one
   at the view it leads to, a **step log** let in across it where it climbs hard, **laid branches** over a wet place.
 - **Wood voices:** how what grows near you sounds in the wind: leaves hiss, needles sigh, fronds clatter, dry grass whispers.

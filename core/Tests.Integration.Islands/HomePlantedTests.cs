@@ -58,6 +58,7 @@ public class HomePlantedTests
             Assert.Greater(p.at.y, 0.3f, said + " in the sea");
             if (p.stem <= 0f) continue;
             Assert.Greater((world - plan.path.Top).magnitude, HillPath.Pad, said + " by the shrine");
+            Assert.Greater((world - FallsShape.GrownPoolAt(plan.Grown, out _)).magnitude, HomePlanted.CaveDoor, said + " before the cave");
             Assert.Greater(home.Ashore(p.Local), HomePlanted.SwimmersShore - 3f, said + " where a swimmer comes up");
         }
     }

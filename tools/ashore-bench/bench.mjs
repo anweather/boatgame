@@ -150,7 +150,7 @@ function drawn(o, folder) {
   const tone = toneNumbers(readFileSync(join(scripts, 'Sky/ToneCurve.cs'), 'utf8'));
   const steady = {
     ...scene.globals, _Air: [1 / 40000, 0, 0, 0], _FarHaze: sky.haze, unity_FogColor: sky.fog, _WorldShape: [0, 0, 0, 0], _GroundShade: 0, _SeaLevel: 0, _SeaUnder: 0, _SeaGusts: 0,
-    _WetSandLook: [1, 1, 0, 0], _BenchSunWay: [...sky.sun, 0], _BenchSunLight: [...sky.sunLight.map((c) => c * (sky.dim?.[0] ?? 1)), 1], ...ambientOf(sky), _Porous: 1, ...o.sets,
+    _WetSandLook: [1, 1, 0, 0], _BenchSunWay: [...sky.sun, 0], _BenchSunLight: [...sky.sunLight.map((c) => c * (sky.dim?.[0] ?? 1) * Math.min(1, Math.max(0, sky.sun[1] / 0.04))), 1], ...ambientOf(sky), _Porous: 1, ...o.sets,
   };
   for (const e of scene.eyes) {
     const view = { eye: e.eye, at: e.at, fov: o.fov, width: w, height: h, near: 0.08 }, seen = seenFrom(view), { forward, right, up } = basis(e.eye, e.at);

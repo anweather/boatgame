@@ -11,7 +11,7 @@ public sealed class HomePlanted
 {
     public const string Biome = "home";
     public const float Coarse = 8f, StreamClear = 2.6f, SwimmersShore = 9f, VillageTrees = 46f, DockWay = 9f, RoostTrees = 45f, WoodReach = 92f, HillReach = 300f;
-    public const float ShorePalms = 36f, ShoreHigh = 6.5f, TallTree = 23.4f, NearPeople = 0.02f, PalmRoom = 0.6f;
+    public const float ShorePalms = 36f, ShoreHigh = 6.5f, TallTree = 23.4f, NearPeople = 0.02f, PalmRoom = 0.6f, CaveDoor = 14f;
 
     public readonly IslandPlan plan;
     public readonly PlantedIsland planted;
@@ -66,6 +66,7 @@ public sealed class HomePlanted
         gardens = new HomeGardens(walk, Height, Taken, p => plan.path.From(plan.centre + p));
         for (int k = 1; k < walk.path.Count; k++) planted.Add(walk.path[k - 1], walk.path[k], HillPath.Worn);
         planted.rounds.Add(new PlantedIsland.Round { at = walk.top, reach = HillPath.Pad });
+        planted.rounds.Add(new PlantedIsland.Round { at = FallsShape.GrownPoolAt(plan.Grown, out _) - plan.centre, reach = CaveDoor });
         if (plan.Places != null)
             foreach (var place in plan.Places.all) planted.rounds.Add(new PlantedIsland.Round { at = place.local, reach = place.clear });
         if (walk.onward.Count > 1)
@@ -75,6 +76,7 @@ public sealed class HomePlanted
             var end = walk.onward[walk.onward.Count - 1];
             oldTree = Uncut(end, (end - walk.onward[walk.onward.Count - 2]).normalized);
         }
+        else if (walk.stream.HasValue) oldTree = Uncut(walk.stream.Value, (walk.stream.Value - walk.top).normalized);
         Seen(walk);
         groveAt = gardens.tree.HasValue ? gardens.tree.Value - walk.toVillage * 8f : walk.village - walk.toVillage * 55f;
     }
@@ -222,7 +224,7 @@ public sealed class HomePlanted
 
     public bool Refuses(Vector2 p, float stem, float crown, float top, float ground)
     {
-        if (gardens.Holds(p, stem > 0f ? 2.5f + crown * 0.4f : 0.4f) || Taken(p)) return true;
+        if (gardens.Holds(p, crown > 1.4f ? 2.5f + crown * 0.5f : 0.4f) || Taken(p)) return true;
         if (stem > 0f && Ashore(p) < SwimmersShore) return true;
         if (gardens.tree.HasValue && (gardens.tree.Value - p).magnitude < 2f + crown * 0.8f) return true;
         if (oldTree.HasValue && (oldTree.Value - p).magnitude < 4f + crown) return true;

@@ -1134,3 +1134,21 @@ were. Every copy of the game in a crew must start alike: the trunks are solid.
   footpath. Inside a palm isle's thickest grove the game's own palms, as they are today, take it to 122k near.
 - **Pictures without Unity:** `tools/ashore-bench/`; kept in `docs/design/studies/ashore/`.
 - **Still painted ground:** the kinds with no rules, the wide open beaches, faces steeper than 1.3, and the cities' islands.
+
+## Home planted (#202, `-home-planted`, off by default)
+
+The grown home's forest, inland plants and most of the palms on its hills are replaced by six places planted by the ordinary islands'
+code (`IslandPlanting`, `IslandPlantStand`). Every copy of the game in a crew must start alike: the trunks are solid.
+
+- **The plan** (`LandPlan/HomeWalk`, `HomeGardens`, `HomePlanted`, `PlantRulesHome`): found on each seed's own ground, from the plan alone.
+  `HomeShares` says how much of each place a spot is, on an 8 m grid. What is small is laid only where people walk (`nearPeople`).
+- **What stays:** the village and its palms within 46 m, its gardens' flora, the shore's flora, the hill path and shrine, the streams, the pool
+  by the cave's door, the birds' roosting trees (45 m), the home's places, a shore clear of trunks for a swimmer. Nothing on home is gathered
+  by hand: flax, timber and resin grow on other islands, and no code takes a nut from a palm.
+- **Sights:** nothing tall is laid in a line from the top to the village, the dock, the gap, the wreck cay or the next island, or from a bend to
+  what it shows; nor is a palm kept there past the village.
+- **The ground:** `HomePlanted.Coloured` changes the layers' map (lush, dry, worn) by place; `GroundPalette.HomePlanted` lays leaf litter only
+  under a crown (`_LitterUnder` in `Land.shader`, 0 everywhere else).
+- **From far off:** the far shape takes the trees' crowns in their own greens (`HomePlanted.FarCrowns`, `ForestFar.Top.leaf`).
+- **Cost:** 962,000 triangles of plants at the dearest of six places, where today's are 2,928,000 (`tools/ashore-bench`, `home 1 [--plants]`).
+- **Pictures:** `docs/design/studies/home-planted/`.
