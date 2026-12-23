@@ -39,6 +39,9 @@ How it lives, what it costs, and what a builder with Unity does next: `docs/desi
   (each act's bones as numbers a shader reads) and `CrowdDrawn` (a row a person). The numbers are held by `CrowdBakeTests` and `HomeVillageAliveTests`.
 - **Gotcha:** seat height is the floor's, not the bone's; an idle arm on a low seat goes through it unless the act `KeepsLow`.
 
+- **On a rolling deck** (#1631): a `LiveNow` with `tipped` set stands by that turn and not by its `turn` alone, and `bends` is its back's lean (near bodies only).
+  The crossing's acts are rows of their own (`ActsAboard`, hands `HandsAboard`), in `PersonActs.Of` but not in `All`.
+
 ## Across machines
 
 Nothing is sent. Every pick (a blink, a wait, a mouth shape) comes from the person's own seed, and what `BodySays` is told each machine sees for

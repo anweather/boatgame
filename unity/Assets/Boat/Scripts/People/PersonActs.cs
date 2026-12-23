@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 
 // What somebody in a village can be seen doing, each by a name and as data: how the body rests (standing, on a seat, on the ground, down on the heels, going), the move laid over it if one of the moves is it, else what the hands do by themselves (PersonHands), what each hand has in it, the look on the face, and whether the eyes are on the work. PersonActing lays one on a body at any second of it; the crowd's baked frames are the same acts (CrowdBake).
-public enum Posture { Stand, Seat, Floor, KneesUp, Squat, Kneel, Own, Go }
+public enum Posture { Stand, Seat, Floor, KneesUp, Squat, Kneel, Own, Go, Curled, Back }
 
-public enum HandJob { None, Lap, Knees, Hips, Drink, Eat, Plait, Whittle, Cord, HugKnees, LeanBack, Chin, Cradle, Jar, Ropes, Push, Hang, Dig, Fill, Grate, Cup, Toy, Rub, Mat, Weft }
+public enum HandJob { None, Lap, Knees, Hips, Drink, Eat, Plait, Whittle, Cord, HugKnees, LeanBack, Chin, Cradle, Jar, Ropes, Push, Hang, Dig, Fill, Grate, Cup, Toy, Rub, Mat, Weft, Pot, PotHigh, PassLeft, PassRight, BowlUp, Steady, Rail, RailHard, Point, Curl, Asleep, Nods, Hug, HangLeft, HangRight, GivesArm, TakesArm, Bears, Neck, Wade, Line, Rungs, Load }
 
-public enum PersonThing { None, Cup, Plate, Basket, Stick, Knife, Cord, Jar, Gourd, Net, Needle, Spoon, Mallet, Broom, Bowl, SmallSpoon, Fish, FullBasket, Log, Toy, Scraper, Leaf, Nut }
+public enum PersonThing { None, Cup, Plate, Basket, Stick, Knife, Cord, Jar, Gourd, Net, Needle, Spoon, Mallet, Broom, Bowl, SmallSpoon, Fish, FullBasket, Log, Toy, Scraper, Leaf, Nut, FirePot, CookPot, NetRoll, Comb, BirdBasket, Bundle, SailSpread }
 
 public sealed class PersonAct
 {
@@ -26,9 +26,11 @@ public static class PersonActs
     public const float Rests = 6f;
 
     static readonly Dictionary<string, PersonAct> all = new();
-    static readonly List<PersonAct> inOrder = new();
+    static readonly List<PersonAct> inOrder = new(), aboard = new();
 
     public static IReadOnlyList<PersonAct> All => inOrder;
+
+    public static IReadOnlyList<PersonAct> Aboard => aboard;
 
     public static PersonAct Of(string name) => all.TryGetValue(name, out var a) ? a : throw new KeyNotFoundException("no act " + name);
 
@@ -53,7 +55,7 @@ public static class PersonActs
     static void Own(string name, string move, float seconds, PersonThing thing = PersonThing.None, PersonThing other = PersonThing.None, float seat = -1f, bool work = true, FaceShape look = FaceShape.Smile, float much = 0.1f, bool child = false, Posture posture = Posture.Own) =>
         Add(new PersonAct { name = name, posture = posture, move = move, seconds = seconds, thing = thing, other = other, movesSeat = seat, atWork = work, look = look, much = much, child = child });
 
-    public static string Word(Posture p) => p switch { Posture.Stand => "standing", Posture.Seat => "on a seat", Posture.Floor => "on the ground", Posture.KneesUp => "knees up", Posture.Squat => "on the heels", Posture.Kneel => "kneeling", _ => "going" };
+    public static string Word(Posture p) => p switch { Posture.Stand => "standing", Posture.Seat => "on a seat", Posture.Floor => "on the ground", Posture.KneesUp => "knees up", Posture.Squat => "on the heels", Posture.Kneel => "kneeling", Posture.Curled => "lying", Posture.Back => "on a back", _ => "going" };
 
     static PersonActs()
     {
@@ -124,5 +126,10 @@ public static class PersonActs
         Own("running away", "Flee", 0.6f, work: false, look: FaceShape.Laugh, much: 1f, child: true, posture: Posture.Go);
         Add(new PersonAct { name = "a jar on the head, going", posture = Posture.Go, move = "Walk", hands = HandJob.Jar, thing = PersonThing.Jar, seconds = 1.12f, much = 0.15f });
         Add(new PersonAct { name = "a jar on the head, standing", posture = St, hands = HandJob.Jar, thing = PersonThing.Jar, seconds = Rests, much = 0.25f });
+        foreach (var a in ActsAboard.Rows())
+        {
+            all[a.name] = a;
+            aboard.Add(a);
+        }
     }
 }

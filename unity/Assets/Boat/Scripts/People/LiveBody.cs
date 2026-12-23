@@ -43,6 +43,12 @@ public sealed class LiveBody
 
     PersonAct Welcome(PersonAct a) => a.posture switch { Posture.Seat => PersonActs.Of("greeting, on a seat"), Posture.Floor => PersonActs.Of("greeting, on the ground"), Posture.Stand => PersonActs.Of("greeting, standing"), _ => null };
 
+    void Bend(Vector2 by)
+    {
+        foreach (int b in new[] { PersonBones.Spine, PersonBones.Chest }) pose.Turn(b, PersonTurns.About(Vector3.right, by.x * 0.5f) * PersonTurns.About(Vector3.forward, by.y * 0.5f));
+        pose.Solve();
+    }
+
     void Meets(Vector3 at, float t, Vector3? player)
     {
         float far = player is { } p ? new Vector2(p.x - at.x, p.z - at.z).magnitude : float.PositiveInfinity;
@@ -68,6 +74,7 @@ public sealed class LiveBody
             acting.Lay(before, n.was, n.wasTime, n.wasSeat);
             acting.Between(pose, before, n.share);
         }
+        if (n.bends != Vector2.zero) Bend(n.bends);
         float since = t - greeted;
         Greets = voice == null && !n.walks && !n.act.atWork && since >= 0f && since < GreetSeconds + PersonActing.Eases;
         var welcome = Greets ? Welcome(n.act) : null;
@@ -82,7 +89,7 @@ public sealed class LiveBody
         var way = Vector2.zero;
         if (looks is { } to)
         {
-            var d = Quaternion.Euler(0f, -n.turn, 0f) * (to - n.at) - pose.EyesAt;
+            var d = Quaternion.Inverse(n.Turned) * (to - n.at) - pose.EyesAt;
             way = new Vector2(Mathf.Atan2(-d.x, d.z), Mathf.Atan2(d.y, Mathf.Sqrt(d.x * d.x + d.z * d.z)));
         }
         life.Step(dt, way, voice ?? (n.speaks ? Loud(seed, t) : 0f));

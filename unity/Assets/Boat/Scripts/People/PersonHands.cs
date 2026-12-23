@@ -20,6 +20,14 @@ public static class PersonHands
         HandJob.Jar => (-0.04f, 0f),
         HandJob.Rub => (0.16f, 0.1f),
         HandJob.Weft => (0.06f, 0.12f),
+        HandJob.Pot => (0.06f, 0.22f),
+        HandJob.BowlUp => (0.02f, 0.05f),
+        HandJob.Steady => (0.1f, -0.04f),
+        HandJob.Rail => (0.3f, -0.12f),
+        HandJob.RailHard => (0.2f, -0.05f),
+        HandJob.Asleep => (0.3f, 0.75f),
+        HandJob.Nods => (0.16f, 0.62f),
+        HandJob.Bears => (0.36f, -0.24f),
         _ => (0f, 0f),
     };
 
@@ -49,7 +57,7 @@ public static class PersonHands
         p.Solve();
     }
 
-    static void OnKnee(PersonPose p, int side, float along = 0.78f)
+    public static void OnKnee(PersonPose p, int side, float along = 0.78f)
     {
         Vector3 hip = p.at[PersonBones.Thigh(side)], knee = p.at[PersonBones.Shin(side)], way = (knee - hip).normalized;
         var up = Vector3.ProjectOnPlane(Vector3.up, way).normalized;
@@ -225,6 +233,9 @@ public static class PersonHands
                 Put(p, 1, new Vector3((0.02f + 0.1f * Mathf.Sin(turn)) * k, (0.12f + 0.015f * Mathf.Sin(turn * 3f)) * k, reach * k), new Vector3(-0.5f, -0.4f, 0.7f), new Vector3(-0.4f, -0.9f, 0f), 0.6f);
                 break;
             }
+            default:
+                HandsAboard.Lay(p, a, t);
+                break;
         }
         p.Solve();
     }
