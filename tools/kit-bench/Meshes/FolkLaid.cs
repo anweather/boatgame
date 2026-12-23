@@ -87,7 +87,7 @@ public sealed class FolkLaid
         var body = new AshoreBody();
         var looks = (at - eye).normalized;
         var feet = eye - Vector3.up * 1.65f;
-        var crew = new List<BeastCrew> { new() { who = 0, feet = feet, hand = eye + new Vector3(looks.x, 0f, looks.z).normalized * 0.75f + Vector3.down * 0.38f, known = words.Contains("known") } };
+        var crew = new List<BeastCrew> { new() { who = 0, feet = feet, hand = eye + new Vector3(looks.x, 0f, looks.z).normalized * 0.75f + Vector3.down * 0.38f, known = false } };
         float t = start + seconds[0] - 14f, from = start + float.Parse(words.FirstOrDefault(w => w.StartsWith("at", StringComparison.Ordinal))?[2..] ?? "0", System.Globalization.CultureInfo.InvariantCulture);
         bool done = false;
         for (int f = 0; f < seconds.Length; f++)
@@ -98,6 +98,7 @@ public sealed class FolkLaid
                 {
                     done = true;
                     with.sail = words.Contains("sail");
+                    crew[0] = new BeastCrew { who = 0, feet = crew[0].feet, hand = crew[0].hand, known = words.Contains("known") };
                     foreach (var w in words.Where(w => w.StartsWith("fish:", StringComparison.Ordinal)))
                     {
                         var p = w.Split(':').Skip(1).Select(n => float.Parse(n, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
