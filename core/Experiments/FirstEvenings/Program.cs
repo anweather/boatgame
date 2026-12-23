@@ -1,4 +1,4 @@
-// The first evenings played in plain code (the brief of 2026-12-22): `worlds <from> <to>` reads those seeds' seas into the cache; `evening <seed> <careful|greedy|wandering> <1|2>` prints one evening's log; `keep <folder> <from> <to> <every>` plays every rule on every so many of those seeds and keeps a file a seed, so several can run side by side and one stopped goes on; `kept <folder> [from] [to]` prints the counts and the mends from those files; `storms [from] [to]` lists every storm and gale met with how long its signs showed; `mends [from] [to]` plays them on each changed rule beside the rules as built (or those at the numbers that follow); `count [from] [to]` plays every kind of crew, alone and as two, on those seeds and prints the counts.
+// The first evenings played in plain code (the brief of 2026-12-22): `worlds <from> <to>` reads those seeds' seas into the cache; `evening <seed> <careful|greedy|wandering> <1|2>` prints one evening's log; `keep <folder> <from> <to> <every>` plays every rule on every so many of those seeds and keeps a file a seed, so several can run side by side and one stopped goes on; `kept <folder> [from] [to]` prints the counts and the mends from those files; `skies <folder> <from> <to> <every> [later] [setting=value ...]` keeps the sky over each crew at each played minute, a table a seed (EveningSkies); `looks <picked minutes> <out>` writes what the sky bench needs to draw them; `storms [from] [to]` lists every storm and gale met with how long its signs showed; `mends [from] [to]` plays them on each changed rule beside the rules as built (or those at the numbers that follow); `count [from] [to]` plays every kind of crew, alone and as two, on those seeds and prints the counts.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -39,13 +39,19 @@ public static class Program
                 var sets = AllRules(Arg(1, 1), Arg(2, 200), tried);
                 Console.WriteLine(Counts.Mends(tried.Select((r, k) => (r.name, sets[k])).ToList()));
                 break;
+            case "skies":
+                EveningSkies.Keep(args[1], Arg(2, 1), Arg(3, 200), Arg(4, 1), args.Skip(5).ToArray());
+                break;
+            case "looks":
+                EveningSkies.Looks(args[1], args[2]);
+                break;
             case "storms":
                 foreach (var e in All(Arg(1, 1), Arg(2, 200), EveningRules.AsBuilt))
                     foreach (var d in e.dangers)
                         Console.WriteLine($"seed {e.seed} {e.crew} {e.players} at {d.played / 60.0:0} min: {(d.storm ? $"storm {d.size:0.00}" : $"gale {d.size:0.0}")}, {(d.storm ? $"before it, in played minutes: due here {d.comesBefore / 60.0:0.0}, veils {d.veilBefore / 60.0:0.0}, towers {d.towerBefore / 60.0:0.0}; the hurry {(d.stopped ? "stopped" : "ran on")}" : $"strong wind {d.warnedPlayed / 60.0:0.0} min before")}");
                 break;
             default:
-                Console.Error.WriteLine("worlds, evening, count, mends, keep, kept or storms");
+                Console.Error.WriteLine("worlds, evening, count, mends, keep, kept, skies, looks or storms");
                 return 2;
         }
         return 0;
