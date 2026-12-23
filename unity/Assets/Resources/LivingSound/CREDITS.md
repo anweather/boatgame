@@ -7,8 +7,8 @@ Every one is released under CC0 1.0 on freesound: no credit is owed, and it is g
 
 - "Talking Gibberish.wav" by , https://freesound.org/s/407767/ (CC0 1.0)
 - "Female Gibberish" by , https://freesound.org/s/800349/ (CC0 1.0)
-- "Expressive Gibberish" by , https://freesound.org/s/832122/ (CC0 1.0)
 - "Jonum Clip" by , https://freesound.org/s/803881/ (CC0 1.0)
+- "Murmur" by , https://freesound.org/s/515798/ (CC0 1.0)
 
 ## mallet
 
@@ -68,8 +68,8 @@ Every one is released under CC0 1.0 on freesound: no credit is owed, and it is g
 
 ## lid
 
-- "Amphora - Hitting jar & wooden lid" by , https://freesound.org/s/770042/ (CC0 1.0)
 - "Cups picked up and put down on wood" by , https://freesound.org/s/874903/ (CC0 1.0)
+- "Kneading dough in metal pot" by , https://freesound.org/s/612769/ (CC0 1.0)
 
 ## simmer
 
@@ -169,7 +169,7 @@ Every one is released under CC0 1.0 on freesound: no credit is owed, and it is g
 
 ## clap
 
-- "hand clap comp.wav" by , https://freesound.org/s/34330/ (CC0 1.0)
+- "Claps Few People" by , https://freesound.org/s/417554/ (CC0 1.0)
 
 ## dog
 

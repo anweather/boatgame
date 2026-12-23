@@ -61,7 +61,7 @@ def marks(y, f0, hop):
     return sorted(set(out))
 
 
-def syllables(x, most, seed):
+def syllables(x, most, seed, loose=False):
     hop = 128
     f0, _, _ = librosa.pyin(x.astype(np.float32), fmin=60, fmax=420, sr=RATE, hop_length=hop, frame_length=1024)
     env = loudness(x, hop)[:len(f0)]
@@ -73,7 +73,7 @@ def syllables(x, most, seed):
     for a, b in zip(dips[:-1], dips[1:]):
         seconds, held = (b - a) * hop / RATE, f0[a:b]
         voiced = np.mean(~np.isnan(held))
-        fits.append(0.09 <= seconds <= 0.34 and voiced >= 0.5 and db[a:b].max() > top - 17 and abs(12 * np.log2(np.nanmedian(held) / middle)) < 5)
+        fits.append(0.08 <= seconds <= (0.42 if loose else 0.34) and voiced >= (0.34 if loose else 0.5) and db[a:b].max() > top - (22 if loose else 17) and abs(12 * np.log2(np.nanmedian(held) / middle)) < (7 if loose else 5))
     found = []
     for first in range(len(fits)):
         for count in (4, 3, 2):
@@ -85,7 +85,7 @@ def syllables(x, most, seed):
         a, b = cut[0], cut[-1]
         held = f0[a:b]
         p = np.nanmedian(held)
-        if np.nanmax(held) / np.nanmin(held) > 1.7 or max(db[a], db[b]) > db[a:b].max() - 6:
+        if np.nanmax(held) / np.nanmin(held) > (2.0 if loose else 1.7) or max(db[a], db[b]) > db[a:b].max() - (4 if loose else 6):
             continue
         i, j = a * hop, b * hop
         y = x[i:j].copy()
@@ -103,7 +103,7 @@ def syllables(x, most, seed):
     rng = np.random.default_rng(seed)
     kept = [found[int(rng.integers(len(found)))]]
     while len(kept) < min(most, len(found)):
-        left = [f for f in found if all(abs(f['at'] - k['at']) > 0.7 * RATE for k in kept)]
+        left = [f for f in found if all(abs(f['at'] - k['at']) > (0.3 if loose else 0.7) * RATE for k in kept)]
         if not left:
             break
         kept.append(max(left[:], key=lambda f: min(np.linalg.norm(f['shape'] - k['shape']) for k in kept) * (0.6 + 0.4 * rng.random())))
@@ -115,7 +115,7 @@ def main(plan, raw, out, code):
     rows, bank, at = [], [], 0
     for k, s in enumerate(spec['speech']):
         x = cleaned(decode(os.path.join(raw, s['file']), s['from'], s['seconds']))
-        kept, middle, of = syllables(x, spec['syllables'], 2250 + k)
+        kept, middle, of = syllables(x, spec['syllables'], 2250 + k, s.get('loose', False))
         said = []
         for c in kept:
             said.append((at, len(c['y']), round(c['hz'], 1), c['marks'], c['cuts']))

@@ -11,19 +11,22 @@
    "who": "woman",
    "file": "gib-800349.mp3",
    "from": 0,
-   "seconds": 120
-  },
-  {
-   "who": "man",
-   "file": "gib-832122.mp3",
-   "from": 0,
-   "seconds": 120
+   "seconds": 60,
+   "loose": true
   },
   {
    "who": "man",
    "file": "gib-803881.mp3",
    "from": 0,
-   "seconds": 120
+   "seconds": 60,
+   "loose": true
+  },
+  {
+   "who": "man",
+   "file": "gib-515798.mp3",
+   "from": 0,
+   "seconds": 120,
+   "loose": true
   }
  ],
  "clips": {
@@ -187,17 +190,19 @@
   "lid": {
    "bank": "common",
    "kind": "hits",
-   "takes": 5,
-   "longest": 0.9,
+   "takes": 6,
+   "longest": 0.8,
    "from": [
     {
-     "file": "lid-770042.mp3",
-     "at": 0.0
+     "file": "cups-874903.mp3",
+     "pitch": 0.68
     },
     {
-     "file": "cups-874903.mp3"
+     "file": "dough-612769.mp3",
+     "pitch": 0.9
     }
-   ]
+   ],
+   "dull": 3500
   },
   "simmer": {
    "bank": "common",
@@ -479,12 +484,13 @@
    "bank": "common",
    "kind": "bouts",
    "takes": 4,
-   "longest": 2.0,
+   "longest": 1.8,
    "from": [
     {
-     "file": "clap-34330.mp3"
+     "file": "clap-417554.mp3"
     }
-   ]
+   ],
+   "dull": 4500
   },
   "dog": {
    "bank": "common",

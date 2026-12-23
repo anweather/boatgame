@@ -257,6 +257,24 @@ sentence, sinks through it and drops at its end, or climbs for a question. About
 1.55 to 14 m (`HumRoom`), dulled behind something solid; for the one talked to (`Hums.TalkedTo`) the surf, wash, wind and leaves go 3 dB down; a next line cuts the last. Held by number to four real readers (pitch spread, pitch movement, share voiced, noise,
 bands); no ear has judged it but the user's. `soundrender murmurs <folder>` writes the ten manners and three of home.
 
+## Home and the towns lived in (`-ears`, brief 225; off by default, the user's ear decides)
+
+What people are drawn doing is what is heard. Whoever draws a village or a city hands it over as an `ILivingPlace` (`World/Living.cs`; `City/Game/LivingVillage`,
+`LivingCity`): who is near, where, what their hands are at (the act's name, or a town's trade), who has the word, and the place's things (a pot, a well, a quay, each home).
+
+- **The rules** (`LivingHeard`, plain): the four loudest pairs of hands stroke by stroke, in bouts and rests; everybody else's work and all talk too far to follow as two beds, as loud
+  as those people together are (`LivingBeds`: made of that town's own tools and of its own people saying its own lines); laughs, coughs, yawns, calls; cock, dogs, hens, insects by the
+  hour, hushed before rain. All on the clock and the seed: two players hear the same stroke.
+- **What each deed sounds like** is one table, `LivingDeeds`: a new act or trade is a row (or a word in `Like`), a town's own sound a row with its town. No two towns share theirs
+  (`LivingHeardTests`).
+- **People's murmur** is made one of three ways (`VoicesMade`, `-ears-voices 1`, `2`, `3`): the hum made from numbers, bettered (`HumMade.Bettered`); nonsense in runs of
+  syllables from people who truly spoke gibberish, moved to the line's own melody (`SpokenNonsense`, `SpokenBits`); the hum's chest under the nonsense's mouth. 2 when no number is given.
+  Not readings of books: cut into syllables they still gave whole words.
+- **The clips**: `Resources/LivingSound`, all CC0 (`CREDITS.md`), 3.2 MB; a shared bank, the beds, one bank a town, only the nearest town's loaded. Made again by
+  `tools/sound/living_cut.py` and `living_speech.py` from `docs/research/sound/living/living.json`.
+- `LivingSound` is Unity's thin side. Renders with no Unity: `soundrender living <folder> <banks> home:new:16.95:180 town:new:chalk:19.5:30:lane people`. What was measured and what is
+  still false: `../../../../../docs/research/sound/living/README.md`.
+
 ## Wind in the woods (#202)
 
 On an island planted with `-island-plants`, `WorldSound.Wood` plays `WoodVoices`' four voices from `WoodRecipes`' loops

@@ -24,6 +24,7 @@ public static partial class LivingScenes
         {
             var p = w.Split(':');
             if (p[0] == "voices") Voices();
+            if (p[0] == "people") People();
             if (p[0] == "home") Home(p[1], F(p[2]), F(p[3]), p.Length > 4 ? p[4] : "fire");
             if (p[0] == "day") Day();
             if (p[0] == "hours") Hours(p[1]);
@@ -174,6 +175,41 @@ public static partial class LivingScenes
         stage.Write(Path.Combine(folder, name + ".wav"));
         report.Add($"{name}: {stage.Table()}");
         File.WriteAllLines(Path.Combine(folder, name + ".tsv"), stage.told.OrderBy(x => x.at).Select(x => FormattableString.Invariant($"{x.at:0.0}\t{hourAt(from + (float)x.at):0.00}\t{x.what}\t{x.loud:0.000}\t{(x.from - stage.ear).magnitude:0} m")));
+    }
+
+    static void People()
+    {
+        foreach (var (name, make) in new (string, Func<HumLine, float[]>)[] { ("now", HumMade.Of), ("hummed", l => VoicesMade.Of(l, 1)), ("new", l => VoicesMade.Of(l, 2)), ("joined", l => VoicesMade.Of(l, 3)) })
+        {
+            NewSounds.Ears = name != "now";
+            NewSounds.Voices = name switch { "hummed" => 1, "joined" => 3, _ => 2 };
+            var stage = new LivingStage(34f) { ear = Vector3.zero };
+            double at = 0.3;
+            void Say(string town, string words, HumMouth mouth, AgeBand age, Vector3 from, int moment)
+            {
+                var line = Line(town, words, mouth, moment, age);
+                stage.Once("voices", make(line), from, at, LivingHeard.Fall(MouthNear, MouthFar, from.magnitude), 1f);
+                at += line.Seconds + 0.45;
+            }
+            HumMouth man = HumMouth.Of(8, false, false, false), old = HumMouth.Of(5, false, false, true), child = HumMouth.Of(6, false, true, false), woman = HumMouth.Of(12, true, false, false);
+            Say("home", Lines[1], man, AgeBand.Grown, new Vector3(-1f, 0f, 1.6f), 7);
+            Say("home", Lines[2], old, AgeBand.Old, new Vector3(1.3f, 0f, 1.5f), 8);
+            Say("home", Lines[0], child, AgeBand.Child, new Vector3(0.2f, 0f, 1.8f), 9);
+            Say("rookery", "Eggs. Fresh. Rope first. Hold.", woman, AgeBand.Grown, new Vector3(-0.8f, 0f, 1.8f), 10);
+            Say("bone", "Old bone first. A rib is stood, not bent.", man, AgeBand.Grown, new Vector3(0.8f, 0f, 1.8f), 11);
+            if (name != "now")
+            {
+                stage.Once("voices", LivingBeds.Calls(true, 7)[1], new Vector3(30f, 0f, 50f), at, 0.5f, 1f);
+                at += 2.2;
+                foreach (var (clip, take) in new[] { ("laughw", 1), ("yawn", 0), ("whisper", 1), ("humw", 2), ("cough", 2) })
+                {
+                    var c = Takes(clip)[take];
+                    stage.Once("voices", c, new Vector3(clip == "yawn" ? -1.2f : 1.2f, 0f, 1.6f), at, clip == "whisper" ? 0.2f : 0.4f, 1f);
+                    at += c.Length / (double)Noise.Rate + 0.5;
+                }
+            }
+            stage.Write(Path.Combine(folder, $"people-{name}.wav"));
+        }
     }
 
     static readonly string[] Lines = { "There you are. Sit, if you like. Wind is coming.", "A dry net is a good net. Look up before you push off.", "Will you eat first? The fire knows who is missing.", "Mend it while it is small. Leave the small ones." };

@@ -20,6 +20,7 @@
     <BoatModule Include="legend;legendshown" />
     <BoatModule Include="trade" />
     <BoatModule Include="people" />
+    <BoatModule Include="sound" />
     <BoatModule Include="life" />
   </ItemGroup>
 </Project>
