@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <OutputType>Exe</OutputType>
+    <LangVersion>9.0</LangVersion>
+    <AssemblyName>gamecode</AssemblyName>
+    <RootNamespace></RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CS1591;CS0649;CS0414;CS0436;IL2026;IL2104;IL3050</NoWarn>
+    <Tree Condition="'$(Tree)' == ''">../../../</Tree>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>full</TrimMode>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <InvariantTimezone>true</InvariantTimezone>
+    <WasmNativeStrip>true</WasmNativeStrip>
+    <WasmBuildNative>true</WasmBuildNative>
+    <WasmEmitSymbolMap>false</WasmEmitSymbolMap>
+    <DebuggerSupport>false</DebuggerSupport>
+    <DebugType>none</DebugType>
+    <EventSourceSupport>false</EventSourceSupport>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <StackTraceSupport>false</StackTraceSupport>
+    <WasmEnableLegacyJsInterop>false</WasmEnableLegacyJsInterop>
+    <WasmEnableSIMD>true</WasmEnableSIMD>
+    <WasmFingerprintAssets>false</WasmFingerprintAssets>
+    <CompressionEnabled>false</CompressionEnabled>
+    <RunAOTCompilation Condition="'$(Ahead)' == 'true'">true</RunAOTCompilation>
+    <WasmStripILAfterAOT Condition="'$(Ahead)' == 'true'">true</WasmStripILAfterAOT>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(Tree)/core/World/World.csproj" />
+    <Compile Include="../Same/Thousand.cs;../Same/Corners.cs" />
+  </ItemGroup>
+</Project>
