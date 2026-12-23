@@ -14,6 +14,7 @@ public sealed class Heard
     public float loud = 1f, pitch = 1f, near, far, steep = 1f, bearing, distance, indoors, hz;
     public Func<double, float> loudAt, pitchAt, bearingAt, distanceAt, dullAt;
     public int seed;
+    public Vector3? placed;
 
     public void Under(float roof)
     {
@@ -46,6 +47,7 @@ public sealed class SceneMixed
     public float[][] stems;
     public float[][] bands;
     public List<string> fates = new(), shots = new();
+    public List<string> told = new();
     public int asked, started, silent, cut, cutLouder, most, mostReal;
     public float lufs, peak, least = 1f;
 }
@@ -79,6 +81,12 @@ public static class VoyageMix
             var s = into[g];
             for (int i = 0; i < s.Length; i++) made.mix[i] += s[i];
         }
+        Finish(made, into, n, stems);
+        return made;
+    }
+
+    public static void Finish(SceneMixed made, Dictionary<string, float[]> into, int n, bool stems)
+    {
         if (NewSounds.Ears)
         {
             var ceiling = new SoftCeiling(Noise.Rate, 2);
@@ -116,7 +124,6 @@ public static class VoyageMix
         made.lufs = Loudness.Lufs(sum / n);
         made.bands = made.groups.Select(g => Banded(into[g], n)).ToArray();
         if (stems) made.stems = made.groups.Select(g => into[g]).ToArray();
-        return made;
     }
 
     static List<Shot> Allotted(List<Heard> shots, SceneMixed made)
@@ -132,34 +139,10 @@ public static class VoyageMix
             int slot = -1, busy = 0;
             for (int i = 0; i < Pool; i++) if (pool[i] != null && pool[i].to > h.at) busy++;
             if (h.loud <= 1e-4f) continue;
-            if (NewSounds.Ears)
-            {
-                if (!WhichPlays.Starts(gain))
-                {
-                    made.silent++;
-                    made.fates.Add($"{made.id}\t{h.at:0.00}\t{h.name}\t{Noise.Db(gain):0}\tnever started: it cannot be heard");
-                    continue;
-                }
-                for (int i = 0; i < Pool && slot < 0; i++) if (pool[i] == null || pool[i].to <= h.at) slot = i;
-                if (slot < 0)
-                {
-                    var now = Array.ConvertAll(pool, p => new Playing { loud = p.gain, gone = (float)(h.at - p.from), lasts = (float)(p.to - p.from), matters = WhichPlays.Matters(p.of.group) });
-                    slot = WhichPlays.GivesWay(now, Pool, gain, WhichPlays.Matters(h.group));
-                    if (slot < 0)
-                    {
-                        made.cut++;
-                        made.fates.Add($"{made.id}\t{h.at:0.00}\t{h.name}\t{Noise.Db(gain):0}\tnever started: every voice was busy with something louder");
-                        continue;
-                    }
-                }
-            }
-            else
-            {
-                if (gain < WhichPlays.Silent) made.silent++;
-                for (int k = 0; k < Pool && slot < 0; k++) if (pool[(next + k) % Pool] == null || pool[(next + k) % Pool].to <= h.at) slot = (next + k) % Pool;
-                if (slot < 0) slot = next % Pool;
-                next = (next + 1) % Pool;
-            }
+            if (gain < WhichPlays.Silent) made.silent++;
+            for (int k = 0; k < Pool && slot < 0; k++) if (pool[(next + k) % Pool] == null || pool[(next + k) % Pool].to <= h.at) slot = (next + k) % Pool;
+            if (slot < 0) slot = next % Pool;
+            next = (next + 1) % Pool;
             var shot = new Shot { of = h, gain = gain, from = h.at, to = h.at + h.clip.Length / (double)Noise.Rate / Mathf.Clamp(h.pitch, 0.3f, 2.5f) };
             if (pool[slot] != null && pool[slot].to > h.at)
             {

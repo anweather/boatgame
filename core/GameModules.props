@@ -569,9 +569,9 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeHouseholds.cs"       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeInsides.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeParts.cs"            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeRuinHeard.cs"        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeStorm.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeStormBoats.cs"       Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeRuinHeard.cs"        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeThatch.cs"           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeThingKit.cs"         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeVillage.cs"          Module="islandmaker" />
@@ -1465,6 +1465,7 @@
     <GameModuleFile Include="$(Game)Sound/BoatFelt.cs"                                    Module="sound" />
     <GameModuleFile Include="$(Game)Sound/BodyHeard.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/DeedRecipes.cs"                                 Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/EarLevels.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/EarPath.cs"                                     Module="sound" />
     <GameModuleFile Include="$(Game)Sound/EarPlace.cs"                                    Module="sound" />
     <GameModuleFile Include="$(Game)Sound/EarWants.cs"                                    Module="sound" />
@@ -1473,14 +1474,13 @@
     <GameModuleFile Include="$(Game)Sound/EndlessRun.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Farness.cs"                                     Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Groves.cs"                                      Module="sound" />
-    <GameModuleFile Include="$(Game)Sound/HullHeard.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/HandStuffs.cs"                                  Module="sound" />
-    <GameModuleFile Include="$(Game)Sound/HullsHeard.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/HereRecipes.cs"                                 Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/HullHeard.cs"                                   Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/HullsHeard.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/HumMade.cs"                                     Module="sound" />
     <GameModuleFile Include="$(Game)Sound/HumRoom.cs"                                     Module="sound" />
     <GameModuleFile Include="$(Game)Sound/LegendRecipes.cs"                               Module="sound" />
-    <GameModuleFile Include="$(Game)Sound/LivedIn.cs"                                     Module="sound" />
     <GameModuleFile Include="$(Game)Sound/LivingBeds.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/LivingClips.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/LivingDeeds.cs"                                 Module="sound" />
@@ -1498,15 +1498,14 @@
     <GameModuleFile Include="$(Game)Sound/RainOn.cs"                                      Module="sound" />
     <GameModuleFile Include="$(Game)Sound/RecordedParts.cs"                               Module="sound" />
     <GameModuleFile Include="$(Game)Sound/RecordedPieces.cs"                              Module="sound" />
-    <GameModuleFile Include="$(Game)Sound/EarLevels.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/RoomEcho.cs"                                    Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/RowingHeard.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SailHeard.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SeaByEar.cs"                                    Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SeaPieces.cs"                                   Module="sound" />
-    <GameModuleFile Include="$(Game)Sound/RowingHeard.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SeaRecipes.cs"                                  Module="sound" />
-    <GameModuleFile Include="$(Game)Sound/SoftCeiling.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SeaTakes.cs"                                    Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/SoftCeiling.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SongPlayers.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SongRecipes.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SpokenBits.cs"                                  Module="sound" />
@@ -1519,14 +1518,15 @@
     <GameModuleFile Include="$(Game)Sound/SungVoice.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SurfHeard.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SurfLine.cs"                                    Module="sound" />
-    <GameModuleFile Include="$(Game)Sound/TownHearing.cs"                                 Module="sound" />
-    <GameModuleFile Include="$(Game)Sound/Truly.cs"                                       Module="sound" />
     <GameModuleFile Include="$(Game)Sound/TimbersHeard.cs"                                Module="sound" />
-    <GameModuleFile Include="$(Game)Sound/VoicesMade.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/TouchLevels.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/TouchMixer.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/TouchPieces.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Touches.cs"                                     Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/TownHearing.cs"                                 Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/TownOrLiving.cs"                                Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/Truly.cs"                                       Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/VoicesMade.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/WalkersHeard.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/WhaleRecipes.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/WhichPlays.cs"                                  Module="sound" />

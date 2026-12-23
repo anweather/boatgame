@@ -118,3 +118,13 @@ public sealed class SeaByEar
         Set(EarLoop.Below, 0.07f + 0.22f * moving + 0.14f * chuckle, 0.92f + 0.12f * moving, b.world.MultiplyPoint3x4(new Vector3(0f, -1.5f, 0f)));
     }
 }
+
+public static class SeaByEarGroups
+{
+    static readonly string[] loops = { "Sea", "Sea", "Sea", "Sea", "Sea", "Wind", "Wind", "Wind", "Hull", "Hull", "Hull", "Hull", "Sail" };
+    static readonly string[] shots = { "Hull", "Hull", "Hull", "Hull", "Hull", "Creak", "Creak", "Creak", "Creak", "Creak", "Creak", "Creak", "Sail", "Sail", "Sea" };
+
+    public static string Of(EarLoop loop) => loops[(int)loop];
+
+    public static string Of(EarSound sound) => shots[(int)sound];
+}

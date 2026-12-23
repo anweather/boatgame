@@ -8,7 +8,7 @@ public static partial class LivingScenes
 {
     static readonly Dictionary<string, (LivingCity city, CityCrowd crowd, IslandShape shape)> towns = new();
 
-    static (LivingCity city, CityCrowd crowd, IslandShape shape) City(string theme)
+    public static (LivingCity city, CityCrowd crowd, IslandShape shape) City(string theme)
     {
         if (towns.TryGetValue(theme, out var had)) return had;
         string voice = theme;
@@ -49,7 +49,7 @@ public static partial class LivingScenes
         Console.WriteLine(theme + " trades: " + string.Join(", ", crowd.folk.people.GroupBy(p => p.trade).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {g.Count()}")));
     }
 
-    static Vector2 Stand(TalkTown town, string where, LivingCity city)
+    public static Vector2 Stand(TalkTown town, string where, LivingCity city)
     {
         var market = town.Spot(TalkSpotKind.Market).at;
         if (where == "market") return market + new Vector2(4f, 3f);

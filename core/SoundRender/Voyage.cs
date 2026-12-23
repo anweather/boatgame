@@ -19,6 +19,12 @@ public static class Voyage
         public float hour, seconds, wind, waves, gusty = Fair, through, rain, surfAt, surfWaves = 0.5f, surfPeriod = 9f, surfBearing = 90f, sheltered = 1f, indoors, deep = 100f;
         public Func<double, float> windAt, throughAt, rainAt, surfAtAt, deepAt, moving;
         public Action<Scene> more;
+        public Func<double, float> surfBearingAt;
+        public Func<double, FootOn> onto;
+        public float reefWide;
+        public Vector3 landEar = new(0f, 3.6f, 0f);
+        public OneSound.Boats boat;
+        public OneSound.Land land;
     }
 
     public static readonly Place[] All =
@@ -36,6 +42,7 @@ public static class Voyage
         new() { id = "gale", stands = "on deck, a gale that grows into the great storm", hour = 14f, seconds = 140f, gusty = Wild, windAt = t => Mathf.Lerp(16f, 29f, Mathf.SmoothStep(0f, 1f, (float)t / 110f)), waves = 5f, throughAt = t => 5f + 1.5f * (float)Math.Sin(t * 0.8), rainAt = t => Mathf.Clamp01(0.4f + (float)t / 90f), more = Gale },
         new() { id = "market", stands = "in the market of a great town, late morning", hour = 11.5f, seconds = 90f, wind = 5f, waves = 0.8f, surfAt = 190f, surfWaves = 0.8f, surfBearing = 180f, sheltered = 6e-6f, deep = -6f, more = s => Town(s, "noon") },
         new() { id = "lane", stands = "in a lane of the same town, before midnight", hour = 23.6f, seconds = 60f, wind = 3f, waves = 0.6f, surfAt = 200f, surfWaves = 0.6f, surfBearing = 180f, sheltered = 6e-6f, deep = -6f, more = s => Town(s, "lane") },
+        new() { id = "walk", stands = "up from the beach, through the village, past the fire and up the hill", hour = 17.4f, seconds = 80f, wind = 4f, waves = 0.5f, surfWaves = 0.5f, surfBearing = 180f, surfAtAt = t => 12f + 1.3f * (float)t, deepAt = _ => -2f, more = Up },
         new() { id = "arch", stands = "sailing in under the arch of the Evening Door", hour = 18.9f, seconds = 60f, wind = 6f, waves = 0.7f, surfWaves = 0.9f, surfAtAt = t => (float)Math.Max(38.0, 120.0 - 1.8 * t), surfBearing = -75f, throughAt = _ => 1.8f, more = Arch },
     };
 
@@ -59,11 +66,13 @@ public static class Voyage
         var places = All.Where(p => only == null || only.Contains(p.id)).Concat(only != null && only.Contains(Crowded.id) ? new[] { Crowded } : Array.Empty<Place>()).ToArray();
         var set = new Clips(banks);
         var mixed = new SceneMixed[places.Length];
+        var one = NewSounds.Ears ? new OneSound.Banks(banks, set) : null;
+        if (one != null) foreach (var p in places) AllByEar.Dress(p, one);
         Parallel.For(0, places.Length, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i =>
         {
-            var scene = new Scene(places[i], set);
+            var scene = new Scene(places[i], set) { touch = one };
             scene.Lay();
-            var m = mixed[i] = VoyageMix.Mix(places[i].id, places[i].seconds, scene.all, stems);
+            var m = mixed[i] = one != null ? OneSound.Mix(places[i], scene, one, stems) : VoyageMix.Mix(places[i].id, places[i].seconds, scene.all, stems);
             VoyageMix.Wav(Path.Combine(folder, places[i].id + ".wav"), m.mix);
             using (var w = new BinaryWriter(File.Create(Path.Combine(folder, places[i].id + ".bands"))))
                 foreach (var b in m.bands) foreach (float v in b) w.Write(v);
@@ -76,6 +85,7 @@ public static class Voyage
         File.WriteAllLines(Path.Combine(folder, "voyage.tsv"), lines);
         File.WriteAllLines(Path.Combine(folder, "fates.tsv"), mixed.SelectMany(m => m.fates));
         File.WriteAllLines(Path.Combine(folder, "shots.tsv"), mixed.SelectMany(m => m.shots));
+        File.WriteAllLines(Path.Combine(folder, "told.tsv"), mixed.SelectMany(m => m.told));
         File.WriteAllLines(Path.Combine(folder, "clips.tsv"), set.Said());
         foreach (var l in lines) Console.WriteLine(string.Join("  ", l.Split('\t').Where((_, k) => k != 3 && k != 13)));
         return 0;
@@ -149,7 +159,7 @@ public static class Voyage
 
         public float Air(double t) => p.windAt != null ? p.windAt(t) : p.wind;
 
-        static float Strength(float wind)
+        public static float Strength(float wind)
         {
             for (int i = 1; i < SeaWeather.Speeds.Length; i++)
                 if (wind <= SeaWeather.Speeds[i]) return i - 1 + Mathf.InverseLerp(SeaWeather.Speeds[i - 1], SeaWeather.Speeds[i], wind);
@@ -188,8 +198,37 @@ public static class Voyage
 
         public float[][] Takes(string name, SoundRecipe[] recipes) => recipes.Select((r, i) => clips.Get($"{name} #{i}", r.Once)).ToArray();
 
+        void Touched(string group, string name, List<TouchLaid> laid, double at, float loud, float bearing = 0f, float distance = 0f, float near = 1.5f, float far = 0f)
+        {
+            if (touch.Touched(laid) is { } clip) Once(group, name, clip, at, loud, 1f, bearing, distance, near, far);
+        }
+
+        public OneSound.Banks touch;
+
+        void Steps(double from, double to, FootOn on, float speed, float depth)
+        {
+            float along = 0f;
+            for (double t = from; t < to;)
+            {
+                int k = steps++;
+                bool boards = on is FootOn.Deck or FootOn.Floor;
+                var under = p.onto != null && on == FootOn.Sand ? p.onto(t) : on;
+                var laid = new List<TouchLaid>();
+                StepsHeard.Lay(laid, new Footfall { on = under, speed = speed, count = k, depth = depth, beam = boards ? StepsHeard.OverBeam(along) : 0f, creak = boards ? StepsHeard.CreakOf(7, new Vector2(0.4f, along % 6f)) : 0f });
+                Touched("Steps", "step on " + under, laid, t, TouchLevels.Steps);
+                float gone = StepsGait.Stride(speed, k);
+                t += gone / speed;
+                along += gone;
+            }
+        }
+
         public void Walk(double from, double to, string kind, float speed = 1.4f, float depth = 0f)
         {
+            if (NewSounds.Ears)
+            {
+                Steps(from, to, kind == "wade" ? FootOn.Wade : kind == "boards" ? FootOn.Deck : FootOn.Sand, speed, depth);
+                return;
+            }
             float level = DeedRecipes.StepLevel, pitch = 1f;
             float[][] takes;
             if (kind == "wade")
@@ -245,7 +284,7 @@ public static class Voyage
             var mouth = HumMouth.Of(who, woman, child, old);
             var line = new TalkLine { kind = TalkKind.Heard, who = new Person { town = new TalkTown { seed = Seed, place = 0, name = voice, voice = voice }, index = who, name = "somebody", age = old ? AgeBand.Old : AgeBand.Grown }, moment = (long)(at * 10), words = words };
             var hum = TalkHum.Of(line, mouth);
-            Once("Murmur", "talk: " + words, HumMade.Of(hum), at, HumRoom.Volume, 1f, bearing, distance, HumRoom.Near, HumRoom.Far);
+            Once("Murmur", "talk: " + words, VoicesMade.Of(hum), at, HumRoom.Volume, 1f, bearing, distance, HumRoom.Near, HumRoom.Far);
             return at + hum.Seconds;
         }
 
@@ -265,11 +304,14 @@ public static class Voyage
             return t => held[Math.Clamp((int)(t * per), 0, held.Length - 1)];
         }
 
-        static float RoofGain(float indoors) => Noise.Amplitude(-4f * Mathf.Clamp01(indoors));
-
         public void Lay()
         {
-            float roof = NewSounds.Ears ? RoofGain(p.indoors) : Muffle.Gain(p.indoors), indoorsGain = Muffle.Gain(p.indoors), breaking = SeaRecipes.Breaking(Strength(Air(0.0)));
+            if (NewSounds.Ears)
+            {
+                p.more?.Invoke(this);
+                return;
+            }
+            float roof = Muffle.Gain(p.indoors), indoorsGain = Muffle.Gain(p.indoors), breaking = SeaRecipes.Breaking(Strength(Air(0.0)));
             var gust = Eased(t => Gust(t));
             Func<double, float> rain = p.rainAt ?? (_ => p.rain), through = p.throughAt ?? (_ => p.through);
             Loop("Wind", clips.Get("wind"), Eased(t => Mathf.Clamp01(SeaRecipes.WindLoud(Air(t) * gust(t)) * indoorsGain) * SeaVolume), Eased(t => RecordedParts.Pitch(SeaRecipes.WindPitch(Air(t) * gust(t)))), true).indoors = p.indoors;
@@ -290,9 +332,8 @@ public static class Voyage
         {
             float far = SurfHeard.Far(Mathf.Max(p.surfWaves, p.waves));
             float Behind(double t) => (float)(t / p.surfPeriod % 1.0) - 0.3f;
-            var surf = Loop("Surf", clips.Get("surf"), Eased(t => (NewSounds.Ears ? SurfHeard.Volume(SurfHeard.Crash(Behind(t)), p.surfWaves) : WorldRecipes.SurfLevel * SurfHeard.Heard(SurfHeard.Crash(Behind(t)))) * p.sheltered * (NewSounds.Ears ? Muffle.Gain(p.indoors) : 1f), 0.08), _ => RecordedParts.Pitch(SurfHeard.Pitch(p.surfWaves)), true);
-            (surf.near, surf.far, surf.steep, surf.bearing, surf.distance, surf.distanceAt) = (NewSounds.Ears ? Truly.SurfNear : SurfHeard.Near, far, SurfHeard.Steep, p.surfBearing, p.surfAt, p.surfAtAt);
-            if (NewSounds.Ears) surf.indoors = p.indoors;
+            var surf = Loop("Surf", clips.Get("surf"), Eased(t => WorldRecipes.SurfLevel * SurfHeard.Heard(SurfHeard.Crash(Behind(t))) * p.sheltered, 0.08), _ => RecordedParts.Pitch(SurfHeard.Pitch(p.surfWaves)), true);
+            (surf.near, surf.far, surf.steep, surf.bearing, surf.distance, surf.distanceAt) = (SurfHeard.Near, far, SurfHeard.Steep, p.surfBearing, p.surfAt, p.surfAtAt);
             if (p.id == "reef") surf.bearingAt = t => (float)(Math.Atan2(-60.0, 420.0 - 8.5 * t) * 180.0 / Math.PI);
             if (!NewSounds.On || NewSounds.Recorded) return;
             var run = Loop("Surf", clips.Get("surf run", WorldRecipes.SurfRun.Looped), Eased(t => WorldRecipes.SurfLevel * SurfHeard.RunLoud(Behind(t)) * p.sheltered, 0.08), t => SurfHeard.Pitch(p.surfWaves) * SurfHeard.RunPitch(Behind(t)));
@@ -301,6 +342,7 @@ public static class Voyage
 
         public void Leaves(WoodVoices.Voice voice, float full, float bearing, float distance)
         {
+            if (NewSounds.Ears) return;
             var h = Loop("Wood", clips.Get(WoodRecipes.Of(voice).name, WoodRecipes.Of(voice).Looped), Eased(t => full * WoodVoices.Worked(voice, Air(t) * Gust(t)) * WoodRecipes.Level * Truly.Share("Wood"), 0.5), t => WoodRecipes.Pitch(Air(t)), true);
             (h.near, h.far, h.bearing, h.distance) = (WoodVoices.HeardWithin, WoodVoices.HeardWithin * 3f, bearing, distance);
         }
@@ -308,6 +350,17 @@ public static class Voyage
         public void Oars(double from, double to, float period = 2.4f)
         {
             int stroke = 0;
+            if (NewSounds.Ears)
+            {
+                for (double t = from; t < to; t += period, stroke++)
+                    for (int side = 0; side < 2; side++)
+                    {
+                        var laid = new List<TouchLaid>();
+                        RowingHeard.Stroke(laid, stroke * 2 + side * 57, period, 0.8f, false, RowingHeard.Apart(stroke, side));
+                        Touched("Oars", "stroke", laid, t, TouchLevels.Strokes, side == 0 ? -80f : 80f, 2f, TouchLevels.OarsNear, TouchLevels.OarsFar);
+                    }
+                return;
+            }
             for (double t = from; t < to; t += period, stroke++)
                 for (int side = 0; side < 2; side++)
                 {
@@ -323,16 +376,35 @@ public static class Voyage
 
         public void Sail(Func<double, float> luffs, float air, float distance = 3f)
         {
+            if (NewSounds.Ears) return;
             float share = Truly.Share("Sail");
             var h = Loop("Sail", clips.Get("Flap", DeedRecipes.FlapPlayed.Looped), Eased(t => DeedRecipes.SailLevel * share * Mathf.Clamp01(air / 8f) * luffs(t), 0.12), _ => 0.8f + Mathf.Clamp01(air / 12f) * 0.5f, true);
             (h.near, h.far, h.bearing, h.distance) = (2f, 80f, 12f, distance);
         }
 
-        public void Fills(double at, float air) => Once("Sail", "sail fills", clips.Get("Fill", DeedRecipes.Fill.Once), at, DeedRecipes.SailLevel * Mathf.Clamp01(air / 7f), 1f, 12f, 3f, 2f, 80f);
+        public void Hauls(double from, double to)
+        {
+            int k = 0;
+            for (double t = from; t < to; t += Touches.HaulEach * (1f + 0.1f * TouchMixer.Jig(k, 701)), k++)
+            {
+                var laid = new List<TouchLaid>();
+                Touches.Hauled(laid, 0.7f, k);
+                Touched("Hands", "hauls", laid, t, TouchLevels.Hands);
+            }
+        }
 
-        public void Creak(Func<double, float> strain) => Loop("Creak", clips.Get("Creak", SeaRecipes.CreakPlayed.Looped), Eased(t => strain(t) * 0.5f * SeaVolume * Truly.Share("Creak")), _ => 0.95f, true);
+        public void Hand(double at, string what, Action<List<TouchLaid>> lay)
+        {
+            var laid = new List<TouchLaid>();
+            lay(laid);
+            if (NewSounds.Ears) Touched("Hands", what, laid, at, TouchLevels.Hands);
+        }
 
-        public void Lands(double at, float slam) => Once("Landing", "hull lands", clips.Get("Landing", SeaRecipes.Landing.Once), at, Mathf.Clamp01(slam / 4f) * SeaVolume * 0.6f, Mathf.Clamp(1.3f - slam * 0.08f, 0.7f, 1.3f) * 0.9f);
+        public Heard Fills(double at, float air) => NewSounds.Ears ? null : Once("Sail", "sail fills", clips.Get("Fill", DeedRecipes.Fill.Once), at, DeedRecipes.SailLevel * Mathf.Clamp01(air / 7f), 1f, 12f, 3f, 2f, 80f);
+
+        public Heard Creak(Func<double, float> strain) => NewSounds.Ears ? null : Loop("Creak", clips.Get("Creak", SeaRecipes.CreakPlayed.Looped), Eased(t => strain(t) * 0.5f * SeaVolume * Truly.Share("Creak")), _ => 0.95f, true);
+
+        public Heard Lands(double at, float slam) => NewSounds.Ears ? null : Once("Landing", "hull lands", clips.Get("Landing", SeaRecipes.Landing.Once), at, Mathf.Clamp01(slam / 4f) * SeaVolume * 0.6f, Mathf.Clamp(1.3f - slam * 0.08f, 0.7f, 1.3f) * 0.9f);
 
         public void Strikes(double at, float km)
         {
@@ -371,13 +443,20 @@ public static class Voyage
         s.Once("Water", "out of the water", s.clips.Get("OutOf", DeedRecipes.OutOf.Once), 14.0, DeedRecipes.WaterLevel * 0.7f);
         s.Walk(15.0, 18.0, "boards", 1f);
         s.Oars(20.0, 54.0);
-        float share = Truly.Share("Sail");
-        var halyard = s.Loop("Sail", s.clips.Get("Halyard", DeedRecipes.Halyard.Looped), s.Eased(t => t > 55.0 && t < 62.0 ? DeedRecipes.SailLevel * DeedRecipes.HalyardShare * share : 0f, 0.12));
-        (halyard.near, halyard.far, halyard.distance) = (1.5f, 50f, 2f);
+        s.Hand(18.5, "takes the oars", l => Touches.OarTaken(l, 3));
+        if (NewSounds.Ears) s.Hauls(55.0, 62.0);
+        if (!NewSounds.Ears) Halyard(s);
         s.Sail(t => t > 56.0 && t < 65.0 ? Mathf.Clamp01((float)(t - 56.0) / 6f) : 0f, 5f);
         s.Fills(65.1, 5f);
         s.Walk(68.0, 73.0, "boards", 1f);
         s.Asked("Peg: knock", 74.0, 0.6f, 1f, 170f, 1.2f, 2f, 40f);
+    }
+
+    static void Halyard(Scene s)
+    {
+        float share = Truly.Share("Sail");
+        var halyard = s.Loop("Sail", s.clips.Get("Halyard", DeedRecipes.Halyard.Looped), s.Eased(t => t > 55.0 && t < 62.0 ? DeedRecipes.SailLevel * DeedRecipes.HalyardShare * share : 0f, 0.12));
+        (halyard.near, halyard.far, halyard.distance) = (1.5f, 50f, 2f);
     }
 
     static void Crossing(Scene s)
@@ -406,12 +485,17 @@ public static class Voyage
         s.Leaves(WoodVoices.Voice.Fronds, 0.5f, 160f, 14f);
         s.Asked("Door: mat", 9.0, 0.55f, 1f, -80f, 9f, 2f, 30f);
         s.Asked("Peg: knock", 16.0, 0.35f, 1.3f, 90f, 12f, 1.5f, 40f);
+        if (!NewSounds.Ears) Evening(s);
+        else s.Talk(24.0, 3, true, false, "Come and eat, the two of you.", -35f, 1.9f);
+        var clip = SungLines.Of(new SungLine { line = 0, how = SungAs.TheFire });
+        s.Once("Song", "the old song's line", clip, 78.0, SungLines.Loud, 1f, 20f, 3.5f, SungLines.Near, SungLines.Far);
+    }
+
+    static void Evening(Scene s)
+    {
         string[] said = { "The wind is getting up by noon. Twelve jars, then home?", "Home, yes. If the cloud holds off.", "It held off yesterday.", "Yesterday you had an easier boat.", "Come and eat, the two of you.", "In a while. Listen to the water." };
         double t = 12.0;
         for (int i = 0; i < said.Length; i++) t = s.Talk(t, 3 + i % 3 * 4, i % 3 != 1, i % 3 == 2, said[i], new[] { -40f, 35f, 80f }[i % 3], new[] { 2.2f, 3f, 5f }[i % 3]) + 1.4 + 0.9 * (i % 2);
-        t = Math.Max(t + 5.0, 66.0);
-        var clip = SungLines.Of(new SungLine { line = 0, how = SungAs.TheFire });
-        s.Once("Song", "the old song's line", clip, t, SungLines.Loud, 1f, 20f, 3.5f, SungLines.Near, SungLines.Far);
     }
 
     static void Hut(Scene s)
@@ -462,7 +546,7 @@ public static class Voyage
         s.Walk(4.0, 16.0, "sand", 1.3f);
         s.Walk(60.0, which == "noon" ? 74.0 : 58.0, "sand", 1.3f);
         s.Asked("Door: planks", 38.0, 0.55f, 1f, 70f, 8f, 2f, 30f);
-        if (town == null) return;
+        if (town == null || NewSounds.Ears) return;
         foreach (var line in File.ReadAllLines(town))
         {
             var c = line.Split('\t');
@@ -480,6 +564,17 @@ public static class Voyage
             }
             else if (N(3) >= 0.0 && N(3) < s.p.seconds) s.Once("Town", $"town {c[1]} {from}", part, N(3), (float)N(7), (float)N(9), bearing, 1f, 9000f, 10000f).indoors = dull;
         }
+    }
+
+    static void Up(Scene s)
+    {
+        s.Walk(1.0, 79.0, "sand", 1.35f);
+        if (NewSounds.Ears) return;
+        s.Birds(4, -60f, 90f, 0);
+        s.Leaves(WoodVoices.Voice.Fronds, 0.5f, -60f, 14f);
+        float loud = WorldRecipes.FireLevel;
+        var fire = s.Loop("Fire", s.clips.Get("fire"), _ => loud, null, true);
+        (fire.near, fire.far, fire.bearingAt, fire.distanceAt) = (1.5f, 70f, t => t < 42.0 ? 20f : 160f, t => 3f + 1.35f * (float)Math.Abs(t - 42.0));
     }
 
     static void Arch(Scene s)

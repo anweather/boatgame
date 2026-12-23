@@ -9,8 +9,6 @@ public class SeaByEarSound : MonoBehaviour
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
     public const float Volume = 0.7f, Often = 1f / 61f, Within = 60f, Leapt = 6f;
-    static readonly string[] groups = { "Sea", "Sea", "Sea", "Sea", "Sea", "Wind", "Wind", "Wind", "Hull", "Hull", "Hull", "Hull", "Sail" };
-    static readonly string[] shotGroups = { "Hull", "Hull", "Hull", "Hull", "Hull", "Creak", "Creak", "Creak", "Creak", "Creak", "Creak", "Creak", "Sail", "Sail", "Sea" };
 
     readonly SeaByEar ears = new();
     readonly BoatFelt felt = new();
@@ -52,7 +50,7 @@ public class SeaByEarSound : MonoBehaviour
         foreach (var shot in ears.shots.due)
         {
             var plan = SeaTakes.Of(shot.sound);
-            Voices.Play(shotGroups[(int)shot.sound], banks.Take(shot.sound, shot.count), shot.at, shot.loud * plan.level * Volume, shot.pitch, plan.near, plan.far);
+            Voices.Play(SeaByEarGroups.Of(shot.sound), banks.Take(shot.sound, shot.count), shot.at, shot.loud * plan.level * Volume, shot.pitch, plan.near, plan.far);
         }
     }
 
@@ -65,7 +63,7 @@ public class SeaByEarSound : MonoBehaviour
             var clip = banks.Loop(loop);
             if (clip == null || voices[i] != null) continue;
             bool round = SeaTakes.Wide(loop) || loop == EarLoop.Ears;
-            var v = Voices.Loop(groups[i], Voices.Another(clip, 60 + i), transform, loop <= EarLoop.Tops, round ? 0f : SeaTakes.NearOfALoop, round ? 0f : SeaTakes.FarOfALoop);
+            var v = Voices.Loop(SeaByEarGroups.Of(loop), Voices.Another(clip, 60 + i), transform, loop <= EarLoop.Tops, round ? 0f : SeaTakes.NearOfALoop, round ? 0f : SeaTakes.FarOfALoop);
             v.bed = loop == EarLoop.Ears ? AllRound.Wind : round ? AllRound.Sea : AllRound.None;
             voices[i] = v;
         }
