@@ -25,6 +25,7 @@ public sealed class AboardInPlay : MonoBehaviour
     bool changed;
     int seed = int.MinValue;
     LandedBy laidFor;
+    Vector2 laidBy;
     Task<(HomeVillagePlan plan, Vector3[] beach, float[] turn)> making;
     HomeVillagePlan village;
 
@@ -34,7 +35,7 @@ public sealed class AboardInPlay : MonoBehaviour
         if (!CommandLine.Has(AboardKept.Flag) || !CommandLine.Has(PeoplePicked.Flag) || !HomeVillageLaid.Made || Instance != null || Islands.Instance == null) return;
         Instance = new GameObject("Everybody aboard").AddComponent<AboardInPlay>();
         DontDestroyOnLoad(Instance.gameObject);
-        MenuRows.Place(Rows, false, add =>
+        MenuRows.Place(Rows, true, add =>
         {
             if (Instance == null || !Shared.Keeper) return;
             add("The village on the beach, the ship at her pier", Instance.OnTheBeach);
@@ -99,6 +100,13 @@ public sealed class AboardInPlay : MonoBehaviour
         Weigh();
     }
 
+    public static float HourAboard(double world)
+    {
+        var sky = SkyInScene.Handed;
+        if (!sky.Here) return 12f;
+        return Ship is { } s ? sky.HourAt(world, new Vector2(s.transform.position.x, s.transform.position.z)) : sky.Hour;
+    }
+
     static float Heel(Transform ship) => DeckSway.Lean(ship.rotation).y * Mathf.Rad2Deg;
 
     static float Height(Vector2 xz) => Islands.Instance != null ? Islands.Instance.HeightAt(xz) : -100f;
@@ -130,8 +138,8 @@ public sealed class AboardInPlay : MonoBehaviour
             Ground.gangwayHead = gangway.Head;
             Ground.toTheGangway = AshoreWay.ToTheGangway(village, pier.from, pier.way, pier.length, gangway.Foot);
         }
-        if (!Told.land.there || Told.land.shore == laidFor.shore) return;
-        laidFor = Told.land;
+        if (!Told.land.there || Told.land.shore == laidFor.shore && World.By == laidBy) return;
+        (laidFor, laidBy) = (Told.land, World.By);
         var here = Told.land;
         here.shore = World.InScene(here.shore);
         AshoreWay.Places(here, Height, Ground.landed, Ground.landedTurn);
@@ -180,7 +188,7 @@ public sealed class AboardInPlay : MonoBehaviour
         }
         var s = new CarrySeen
         {
-            world = world, hour = SkyInScene.Handed.Here ? SkyInScene.Handed.Hour : 12f, day = (int)TalkSettings.Default.Day(world, World.HomeCentre), raisedTo = asked,
+            world = world, hour = HourAboard(world), day = (int)TalkSettings.Default.Day(world, World.HomeCentre), raisedTo = asked,
             gangway = Gangway.Instance != null && Gangway.Instance.Down && Gangway.Instance.Ship == ship && ship != null && Ground.toTheGangway != null ? Ground.gangwaySide : 0,
             lively = ship != null && felt.Lively, heavy = ship != null && felt.Heavy, sighted = ship != null ? Sighted(ship) : null, land = Landing(ship),
             toTheGangway = i => Alive.GangwayMetres(i, Ground), toTheirPlace = i => Alive.DeckMetres(i, Ground.gangwaySide, Told.now), toTheSide = i => Alive.DeckMetres(i, Told.land.side, Told.now), toTheShore = i => Alive.ShoreSeconds(i, Told, Lies(), Ground),
@@ -202,7 +210,13 @@ public sealed class AboardInPlay : MonoBehaviour
         if (ship == null || Told.Count(CarriedAt.Aboard) + Told.Count(CarriedAt.Landing) == 0 || ship.Afloat.Alongside || !ship.Afloat.Resting && ship.Body.linearVelocity.magnitude > StillUnder) return default;
         var at = ship.transform.position;
         if (EveningDoorPlace.Off(World.Of(new Vector2(at.x, at.z))) > EveningDoorPlace.Half) return default;
-        if (Told.land.there && (World.InScene(Told.land.shore) - new Vector2(at.x, at.z)).magnitude < AshoreWay.Farthest) return Told.land;
+        var off = World.InScene(Told.land.shore) - new Vector2(at.x, at.z);
+        if (Told.land.there && off.magnitude < AshoreWay.Farthest)
+        {
+            var same = Told.land;
+            same.side = Vector2.Dot(off, new Vector2(ship.transform.right.x, ship.transform.right.z)) >= 0f ? 1 : -1;
+            return same;
+        }
         if (!AshoreWay.Find(at, ship.transform.eulerAngles.y, Height, out var land)) return default;
         land.shore = World.Of(land.shore);
         return land;

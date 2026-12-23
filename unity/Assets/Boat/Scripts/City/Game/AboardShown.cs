@@ -69,7 +69,7 @@ public sealed class AboardShown : VillagePeople
     protected override void Before(LiveVillage village, float t)
     {
         world = GameClock.World;
-        hour = SkyInScene.Handed.Here ? SkyInScene.Handed.Hour : 12f;
+        hour = AboardInPlay.HourAboard(world);
         ship = AboardInPlay.Lies();
         var told = Now.Told;
         float dt = double.IsNaN(lastSway) ? 0f : Mathf.Clamp((float)(world - lastSway), 0f, 0.25f);

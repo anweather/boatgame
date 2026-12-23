@@ -323,6 +323,28 @@ public class CarryingTests
     }
 
     [Test]
+    public void WhereTheFirstCameAshoreTheOthersDoTooAndASaveKeepsIt()
+    {
+        var m = Host();
+        AllAboard(m, Begins);
+        m.ship = At(new Vector3(12f, 0f, 1000f), 0f, Begins, 0f);
+        var first = new LandedBy { there = true, side = 1, shore = new Vector2(50f, 1000f), inland = new Vector2(1f, 0f) };
+        for (double t = Begins; t < Begins + 400.0; t += 0.2)
+        {
+            var s = Seen(m, t);
+            s.land = t < Begins + 250.0 ? first : default;
+            if (t < Begins + 0.1) s.raisedTo.Add(HomeCast.Sukir);
+            if (t > Begins + 300.0) s.raisedTo.Add(HomeCast.Neth);
+            m.told.Step(s);
+        }
+        Assert.AreEqual(8, m.told.Count(CarriedAt.Landed), "the fire's household and the one asked");
+        Assert.AreEqual(16, m.told.Count(CarriedAt.Aboard), "she has gone off again: nobody goes over her side");
+        Assert.IsTrue(PeopleCarried.TryRead(m.told.Text(), out var read));
+        Assert.IsTrue(read.land.there);
+        Assert.AreEqual(first.shore, read.land.shore);
+    }
+
+    [Test]
     public void SheLeansAndTheyComeAfter()
     {
         var sway = new DeckSway();

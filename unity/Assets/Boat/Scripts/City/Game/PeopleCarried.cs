@@ -225,8 +225,8 @@ public sealed class PeopleCarried
             else if (people[i].where == CarriedAt.Landing && s.world >= AshoreAt(i, s)) people[i] = new CarriedOne { where = CarriedAt.Landed, at = AshoreAt(i, s) - Settles, gate = people[i].gate };
         }
         if (sailedOn < 0 && s.gangway == 0 && Count(CarriedAt.Aboard) > 0) sailedOn = s.day;
-        if (Count(CarriedAt.Landing) == 0) land = s.land;
-        if (land.there && s.raisedTo != null)
+        if (Count(CarriedAt.Landing) == 0) Land(s.land);
+        if (land.there && s.land.there && s.raisedTo != null)
             foreach (int who in s.raisedTo)
                 if (who >= 0 && InTheShip(who) && Settled(s.world)) Lands(CarryPlan.HouseholdOf(who), s);
         Weather(s);
@@ -234,6 +234,12 @@ public sealed class PeopleCarried
         if (s.sighted is { } at && s.world > sightAt + SightEvery && now == DeckHours.Day && Settled(s.world) && Count(CarriedAt.Aboard) > 0) (sight, sightAt) = (at, s.world);
         Rounded();
         return Text() != before;
+    }
+
+    void Land(LandedBy by)
+    {
+        if (Count(CarriedAt.Landed) == 0) land = by;
+        else if (by.there) land.side = by.side;
     }
 
     void Rounded()

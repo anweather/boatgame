@@ -115,6 +115,36 @@ public class ShipWithEverybodyTests
         }
     }
 
+    [Test]
+    public void FromTheBeachAfterTheStormTheyComeDryAlongThePierToHerGangway()
+    {
+        foreach (int world in new[] { 1, 2, 5 })
+        {
+            var island = IslandPlan.Home(world);
+            var plan = HomeVillageLaid.PlanOf(island);
+            var ruin = HomeVillageRuin.Of(plan, new HomeRuinStorm { way = -plan.site.toSea, wind = RuiningStorm.WindSpeed });
+            Vector3[] beach = new Vector3[CarryPlan.People];
+            AshoreWay.Beach(plan, ruin.people, beach, new float[CarryPlan.People]);
+            var pier = OwnRaftPlan.ShipPier(plan.site.dockFrom, plan.site.toSea, plan.site.dockLength, 2.6f, ShipPlan.Length, ShipPlan.Breadth, ShipPlan.Draft, island.Height, 0f);
+            Assert.IsTrue(pier.deep, $"world {world}");
+            var foot = new Vector3(pier.gangwayFoot.x, OwnRaftPlan.PierHigh, pier.gangwayFoot.y);
+            var way = AshoreWay.ToTheGangway(plan, pier.from, pier.way, pier.length, foot);
+            float longest = 0f, nearest = float.PositiveInfinity, wettest = float.PositiveInfinity;
+            for (int i = 0; i < beach.Length; i++)
+            {
+                var whole = new[] { beach[i] }.Concat(way).ToArray();
+                longest = Mathf.Max(longest, DeckWays.Length(whole));
+                for (float u = 0f; u <= 1f; u += 0.05f) wettest = Mathf.Min(wettest, island.Height(Vector2.Lerp(new Vector2(beach[i].x, beach[i].z), new Vector2(way[0].x, way[0].z), u)));
+                for (int k = 0; k < i; k++) nearest = Mathf.Min(nearest, (beach[i] - beach[k]).magnitude);
+            }
+            TestContext.Out?.WriteLine($"world {world}: the longest way from the sand to the gangway {longest:0} m, {longest / 0.68f:0} s for the slowest; the lowest ground they cross {wettest:0.0} m; nearest two {nearest:0.00} m apart");
+            Assert.Less(longest, 220f);
+            Assert.Greater(wettest, 0f);
+            Assert.Greater(nearest, 0.45f);
+            for (int k = 1; k < way.Length; k++) Assert.Less(Mathf.Abs(way[k].y - way[k - 1].y) / Mathf.Max(0.5f, new Vector2(way[k].x - way[k - 1].x, way[k].z - way[k - 1].z).magnitude), 0.75f, $"world {world}: {way[k - 1]} to {way[k]}");
+        }
+    }
+
     static string Folder()
     {
         for (var d = new DirectoryInfo(TestContext.CurrentContext.TestDirectory); d != null; d = d.Parent)
