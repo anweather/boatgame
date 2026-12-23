@@ -87,7 +87,7 @@ struct BrokenStone
 BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, float lies, float footprint)
 {
     BrokenRock r;
-    float fresh = look.x, tone = look.y, soft = look.z;
+    float slivers = 0.55 * smoothstep(0.18, 0.6, footprint), fresh = look.x * (1.0 - slivers), tone = lerp(look.y, 0.5, slivers), soft = look.z;
     bool heap = look.w > 0.75, column = look.w > 0.25 && !heap;
     float broad = RockNoise(p / float3(19.0, 26.0, 19.0)), patch = RockNoise(p / 6.5 + 4.0), grain = RockGrain(p, footprint), up = 1.0 - saturate(abs(n.y));
     half3 old = stone.old, dark = stone.dark, pale = stone.pale, rust = stone.rust;

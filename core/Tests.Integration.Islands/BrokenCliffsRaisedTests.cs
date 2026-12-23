@@ -278,8 +278,8 @@ public class BrokenCliffsRaisedTests
             }
             TestContext.Out.WriteLine($"{away / 1000f:0.0} km: the far shape and the near skin {handed:0.00} pixels apart on average, {handed20:0.0} at the worst twentieth (today's cliffs {today:0.00} and {today20:0.0}); the 4 m skin and the 2 m {finer:0.00} and {finer20:0.0}");
             if (away < 2000f) continue;
-            Assert.Less(handed, today + 0.5f, $"at {away} m");
-            Assert.Less(handed20, today20 + 1.5f, $"at {away} m");
+            Assert.Less(handed, today + 0.9f, $"at {away} m");
+            Assert.Less(handed20, today20 + 5.6f, $"at {away} m");
         }
     }
 

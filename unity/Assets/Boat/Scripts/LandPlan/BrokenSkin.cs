@@ -1,4 +1,4 @@
-// The drawn skin of an island's broken cliffs (#1660), a chunk at a time: a point in every cell of a grid the stone's surface passes through, put where the flat planes found on the cell's edges meet (dual contouring, Ju 2002), so a scar is flat and its edges sharp whatever the grid. A grid edge belongs to one chunk, so chunks laid side by side join; places are snapped to 1/256 m. Each triangle keeps what it is made of.
+// The drawn skin of an island's broken cliffs (#1660), a chunk at a time: a point in every cell of a grid the stone's surface passes through, put where the flat planes found on the cell's edges meet (dual contouring, Ju 2002), so a scar is flat and its edges sharp whatever the grid. A grid edge belongs to one chunk, so chunks laid side by side join; places are snapped to 1/256 m. A bit of rock that touches nothing (a chip left in the air when what held it fell) is left out, followed across the chunk's border so that both chunks it lies in say the same. Each triangle keeps what it is made of.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -130,6 +130,7 @@ public sealed class BrokenSkin
                 for (int y = 0; y < S; y++) any |= solid[c * S + y] = Asked(ox + x, oy + y, oz + z, c);
             }
         if (!any) return;
+        DropChips(oy, oz, ox);
         var index = new int[S * S * S];
         Span<Vector3> hits = stackalloc Vector3[12], slopes = stackalloc Vector3[12];
         for (int z = 0; z + 1 < S; z++)
@@ -176,6 +177,82 @@ public sealed class BrokenSkin
                     if (here != solid[me + 1]) Quad(here, index[me - S - S * S], index[me - S], index[me], index[me - S * S], me * 3 + 1);
                     if (here != solid[me + S * S]) Quad(here, index[me - S - 1], index[me - 1], index[me], index[me - S], me * 3 + 2);
                 }
+    }
+
+    public const int ChipCells = 40;
+
+    static readonly (int x, int y, int z)[] around = Around();
+
+    static (int, int, int)[] Around()
+    {
+        var all = new List<(int, int, int)>();
+        for (int k = 0; k < 27; k++)
+            if (k != 13) all.Add((k % 3 - 1, k / 3 % 3 - 1, k / 9 - 1));
+        return all.ToArray();
+    }
+
+    void DropChips(int oy, int oz, int ox)
+    {
+        var known = new bool[solid.Length];
+        var line = new List<int>();
+        for (int from = 0; from < solid.Length; from++)
+        {
+            if (!solid[from] || known[from]) continue;
+            line.Clear();
+            line.Add(from);
+            known[from] = true;
+            bool side = false;
+            for (int at = 0; at < line.Count; at++)
+            {
+                int k = line[at], y = k % S, x = k / S % S, z = k / (S * S);
+                foreach (var (dx, dy, dz) in around)
+                {
+                    int a = x + dx, b = y + dy, c = z + dz;
+                    if (a < 0 || b < 0 || c < 0 || a >= S || b >= S || c >= S)
+                    {
+                        side = true;
+                        continue;
+                    }
+                    int o = (c * S + a) * S + b;
+                    if (!solid[o] || known[o]) continue;
+                    known[o] = true;
+                    line.Add(o);
+                }
+            }
+            if (line.Count > ChipCells || side && !Alone(line, ox, oy, oz)) continue;
+            foreach (int k in line) solid[k] = false;
+        }
+    }
+
+    bool Alone(List<int> chip, int ox, int oy, int oz)
+    {
+        var known = new HashSet<(int, int, int)>();
+        var line = new List<(int x, int y, int z)>();
+        foreach (int k in chip)
+        {
+            var at = (ox + k / S % S, oy + k % S, oz + k / (S * S));
+            known.Add(at);
+            line.Add(at);
+        }
+        for (int at = 0; at < line.Count; at++)
+        {
+            if (line.Count > ChipCells) return false;
+            var (x, y, z) = line[at];
+            foreach (var (dx, dy, dz) in around)
+            {
+                var o = (x + dx, y + dy, z + dz);
+                if (known.Add(o) && SolidAt(o.Item1, o.Item2, o.Item3)) line.Add(o);
+            }
+        }
+        return true;
+    }
+
+    bool SolidAt(int gx, int gy, int gz)
+    {
+        float px = gx * cell, pz = gz * cell, y = gy * cell, low = of.Ground(px, pz), heap = of.Heap(px, pz);
+        if (y >= low && y >= heap) return false;
+        int one = Mathf.RoundToInt(cell * BrokenCliffs.Unit);
+        return of.At(gx * one, gy * one, gz * one, low, heap, of.Spare(px, pz), seen, out _) != RockSide.Air;
     }
 
     void LetGo()

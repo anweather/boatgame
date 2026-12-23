@@ -67,9 +67,13 @@ public sealed class CliffChunks : RockChunks
 {
     public static readonly float[] DrawnWithin = { float.MaxValue, 420f, 130f, 34f };
     public static readonly float[] DrawnTill = { float.MaxValue, 470f, 155f, 44f };
+    public const float ColumnsFinest = 24f, ColumnsTill = 31f;
+
+    readonly bool columns;
 
     public CliffChunks(BrokenCliffs of)
     {
+        columns = of.Columned;
         for (int level = 0; level < CliffKey.Levels; level++)
         {
             var keys = new List<CliffKey>();
@@ -86,7 +90,7 @@ public sealed class CliffChunks : RockChunks
 
     public override float Away(CliffKey key, Vector3 eye) => key.Away(eye);
 
-    public override float Within(CliffKey key) => DrawnWithin[key.level];
+    public override float Within(CliffKey key) => columns && key.level == CliffKey.Finest ? ColumnsFinest : DrawnWithin[key.level];
 
-    public override float Till(CliffKey key) => DrawnTill[key.level];
+    public override float Till(CliffKey key) => columns && key.level == CliffKey.Finest ? ColumnsTill : DrawnTill[key.level];
 }

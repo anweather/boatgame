@@ -68,7 +68,7 @@ public sealed class BrokenCliffsTests
         Assert.That(all, Is.EqualTo(KeptDigest), "made otherwise than on the machine the digest was taken on");
     }
 
-    const long KeptDigest = 8817449288832388961;
+    const long KeptDigest = 5021217983271652649;
 
     [Test]
     public void ChunksJoinWithNoGap()
@@ -97,6 +97,48 @@ public sealed class BrokenCliffsTests
         }
         Assert.That(triangles, Is.GreaterThan(20000));
         Assert.That(open, Is.LessThan(triangles / 1000), "open edges away from the hole's outline");
+    }
+
+    [TestCase("basalt", 1f)]
+    [TestCase("chalk", 1f)]
+    [TestCase("sandstone", 1f)]
+    [TestCase("columns", 1f)]
+    [TestCase("basalt", 2f)]
+    [TestCase("chalk", 4f)]
+    public void NoChipOfRockHangsInTheAir(string rock, float cell)
+    {
+        var of = CliffHeadland.Made(rock);
+        var place = new Dictionary<Vector3, int>();
+        var up = new List<int>();
+        var at = new List<Vector3>();
+        int Root(int k)
+        {
+            while (up[k] != k) k = up[k] = up[up[k]];
+            return k;
+        }
+        foreach (var (x, y, z) in BrokenSkin.Chunks(of, cell))
+        {
+            var s = BrokenSkin.Made(of, cell, x, y, z, false);
+            var own = s.at.Select(p =>
+            {
+                if (!place.TryGetValue(p, out int k))
+                {
+                    place[p] = k = at.Count;
+                    at.Add(p);
+                    up.Add(k);
+                }
+                return k;
+            }).ToArray();
+            for (int t = 0; t < s.tris.Count; t += 3)
+            {
+                up[Root(own[s.tris[t + 1]])] = Root(own[s.tris[t]]);
+                up[Root(own[s.tris[t + 2]])] = Root(own[s.tris[t]]);
+            }
+        }
+        var bodies = Enumerable.Range(0, at.Count).GroupBy(Root).Where(b => b.Count() >= 4).Select(b => (lo: b.Select(k => at[k]).Aggregate(Vector3.Min), hi: b.Select(k => at[k]).Aggregate(Vector3.Max))).ToList();
+        var chips = bodies.Where(b => b.lo.y > 2f && (b.hi - b.lo).magnitude is var wide && wide > 1.5f * cell && wide < 5f * cell).ToList();
+        TestContext.Out.WriteLine($"{rock} at {cell} m: {bodies.Count} bodies, {chips.Count} chips in the air: {string.Join(" ", chips.Take(4).Select(b => $"{(b.lo + b.hi) * 0.5f} {(b.hi - b.lo).magnitude:0.0} m"))}");
+        Assert.That(chips, Is.Empty);
     }
 
     [Test]

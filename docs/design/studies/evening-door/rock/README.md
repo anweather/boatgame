@@ -1,7 +1,7 @@
 # The Evening Door in broken rock (#1660)
 
 The whole ring, broken as #1661's best state (centuries of falls, basalt), its arch in standing columns, made light enough for the
-game and kept in one file. Plain half only: nothing in the game draws it yet.
+game and kept in one file. Drawn in the game behind `-evening-door-rock`, off (`unity/docs/islands-and-land.md`); not yet seen in Unity.
 
 Start with `9-evening.jpg` (the village as the sun goes down in the arch), `5-under.jpg` (under the arch) and `also-steps.jpg`.
 
@@ -52,7 +52,7 @@ the columns, which change at 320 m and 820 m, lose their edges: both would be se
 and 800 m instead costs 60,000 to 162,000 faces for the rest of the ring where a sailor is within a kilometre, in place of 35,000 to 107,000: still less, with the near part, than the two aims
 together. It is one line, `DoorRock.ShownTo`.
 
-**The file:** 7.8 MB packed (the aim: under 25). Not in git. It is the same for every world.
+**The file:** 7.8 MB packed (the aim: under 25). It is in git, `StreamingAssets/EveningDoor/rock.bin`: making it on the player's machine would take minutes of every core and 8 GB. The same for every world.
 
 ```sh
 dotnet build core/Experiments/E1660Door -c Release

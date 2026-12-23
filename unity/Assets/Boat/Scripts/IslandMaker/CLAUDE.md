@@ -211,7 +211,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   Nobody names it: `Untold` (`../Goals/`) for boards and tales, `TalkTowns.Neighbours(..., untold)` for people.
   `NewHomeTests`; tool `new-home <from seed> <to seed> [folder]`; `../../../../../docs/design/studies/new-home/README.md`.
 - **The Evening Door** (#1625, D64): `EveningDoor/`: `EveningDoorIsle` (the island the story ends on, its ground handed in from its file),
-  `DoorArch` (its arch as data and shells), `DoorRock` (#1660: the ring's broken rock read from the kept file, its finenesses, curtains and stones;
+  `DoorArch` (its arch as data and shells), `../LandPlan/DoorRock` (#1660: the ring's broken rock read from the kept file, its finenesses, curtains and stones;
   nothing in the game calls it yet), `DoorWind`. `../../../../docs/islands-and-land.md`, "The Evening Door"; `NewHome.Of` is the
   fallback. `WorldSites.Quiet(p)`: no city, great site, settler or lane within `EveningDoorPlace.Quiet`.
 - **The new village** (S09, D8): `City/NewVillage/`. `NewVillage.Lay(ground, paidWorks)` lays `HomeVillageData`'s households on any
