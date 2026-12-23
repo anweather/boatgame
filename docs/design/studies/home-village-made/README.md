@@ -10,7 +10,7 @@ them (`City/Game/HomeIslandGround`). Stand-ins are the bench's: the ground's col
 
 ## Where the code is
 
-All in `unity/Assets/Boat/Scripts/`. Nothing here has been compiled by Unity.
+All in `unity/Assets/Boat/Scripts/`.
 
 | What | Where |
 |---|---|
@@ -27,20 +27,32 @@ All in `unity/Assets/Boat/Scripts/`. Nothing here has been compiled by Unity.
 - **The maps and the table:** `dotnet run --project core/Islands -c Release -- home-village-map <folder>`.
 - **A house alone:** `node tools/kit-bench/bench.mjs draw village:home-village "round house" <folder> --smooth`.
 
+## Seen in play on the Mac, 2026-12-23
+
+`-home-village-made` lays the new plan (`HomeVillageLayout.Made`) and draws it; without it the village is as it was. From this study's own cameras the
+game's village stands nearly picture for picture: see [`in-play/`](in-play/README.md).
+
+| What | Where |
+|---|---|
+| the houses and what stands between them, drawn from their recipes; from afar their blocks, and the tree's plain crown | `City/Game/HomeVillageMadeShown.cs` |
+| the gourd lamps: a glow on each, one draw for all, and a light at the six nearest the eye | `City/Game/HomeVillageLamps.cs` |
+| no palm, bush or plant in a made house or within 8 m of the great tree | `IslandPlan.VillageStandsOn` |
+| the family's yard and the ground under the tree trodden bare | `HomeVillageGround.MadeYard` |
+
+- The old houses are still laid and not drawn: their walls and floors are what one walks against, and their doors, beds and fires are where play has them.
+- The game's own dock, bell, fire, seats, bench, posts, gong, racks and canoe yard stay, so the recipes `dock`, `round the fire` and `canoe yard` are not
+  drawn. The old shelter is gone from under the sail house; its loom works there as before.
+- The tree, the gate, the sail walk and the sail house stop a body.
+- 931,000 triangles near, 154,000 of them the tree and 169,000 the households' things.
+
 ## What a builder with Unity does next
 
-1. **Compile, then look at the game as it is.** `HomeVillageDrawn` still draws the old houses, on the new plan: the weaver's hut and the three long houses
-   stand elsewhere and are larger. That is the first thing to check, before the new look goes in.
-2. **Draw the new village:** in `HomeVillageDrawn.Draw`, add `HomeVillageMade.Settlement(plan)`'s buildings and pieces to the kit mesh in place of the old
-   houses and yard things, after `HomeVillageMade.Hand(() => plan)`. Leave out what `Village.cs` already makes (the dock and bell, the fire and seats, the bench, the posts, the gong, the
-   torch rack, the flax rack, the mould shelf, the new mast, the shelter and loom, the canoe yard) or take the old drawing out, one piece at a time: each new one stands on the old one's place.
-3. **Colliders:** the walls and posts (the bays `HomeWall` leaves rolled or propped are open from 0.8 m up), the tree's trunk and roots, the gate's posts, the sail walk's poles.
-   The look-out (7.4 m up) has a rope ladder that nobody can climb yet.
-4. **The palms:** none of the game's stand within 8 m of the flame tree's trunk; `PalmGroves.InTheWay` should say so too (`HomeIslandGround.UnderTheTree`).
-5. **Light:** the lamps are `KitRecipe.glows` (57 of them, the fire's own light among them); the game lights few. The fire, the gate's two, the sail walk's and the home light at the tree's
-   top matter most. The shade under the tree and the roofs is `KitRecipe.canopies`.
-6. **People:** the 24 places and poses are plain data; the game's people take them.
-7. **Distance:** whole near, plain past it; the far block is not made. Then the golden views `village-from-sea`, `dock-noon`, `village-hill`, `hut-inside` are taken again.
+1. **The old smokehouse** still stands on the sand before the houses, in the old style: it is a place hands use, and needs a look of the new kind.
+2. **The canoe yard** shows only the game's trestles until a canoe is building; the study always has one on them.
+3. **The look-out** (7.4 m up) has a rope ladder nobody can climb yet.
+4. **People:** `feature/149-villages-alive` fills it, behind `-people`.
+5. **Light:** the shade under the tree and the roofs is `KitRecipe.canopies`; the game reads none of it.
+6. Then the golden views `village-from-sea`, `dock-noon`, `village-hill`, `hut-inside` are taken again, when the switch becomes the game.
 
 ## For the user to decide
 

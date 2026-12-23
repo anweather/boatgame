@@ -28,7 +28,8 @@ How a player reads, remembers and finds the way round this city (the five ingred
 - **Edges:** not yet.
 - **Districts, and what sets each apart:** not yet.
 - **Nodes:** not yet.
-- **Landmarks:** not yet.
+- **Landmarks:** *the salt store*, 15 m, and a *cistern tower*, 18 m, where many streets see no landmark (C122): 91, 99 and 92% of
+  Niri's, Magoth's and Nineduk's streets see one (60, 99 and 68% before).
 
 ## Major roads, minor streets and lanes
 

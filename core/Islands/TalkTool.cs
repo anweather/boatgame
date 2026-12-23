@@ -22,7 +22,7 @@ public static class TalkTool
         public bool Sighted(int place) => true;
         public string[] GoodsOf(int place) => places[place].recipe.biome.goods;
         public string[] FishOf(int place) => places[place].recipe.biome.fish;
-        public string[] BeastsOf(int place) => places[place].recipe.biome.hunts;
+        public string[] BeastsOf(int place) => IslandNature.For(places[place].recipe, SiteRules.SizeOf(places[place].recipe.EstimatedLand)).Beasts;
         public string[] WrecksOf(int place) => places[place].recipe.biome.wrecks;
         public bool Peopled(int place) => peopled.Contains(place);
         public float KmBetween(int a, int b) => World.Distance(places[a].centre, places[b].centre) / 1000f;
@@ -123,7 +123,7 @@ public static class TalkTool
         return m;
     }
 
-    static Ask Copy(Ask a) => new Ask { id = a.id, archetype = a.archetype, words = a.words, giver = a.giver, offered = a.offered, until = a.until, steps = a.steps, reward = a.reward, onDelivery = a.onDelivery, state = a.state };
+    static Ask Copy(Ask a) => new Ask { id = a.id, archetype = a.archetype, words = a.words, giver = a.giver, offered = a.offered, until = a.until, lasts = a.lasts, steps = a.steps, reward = a.reward, onDelivery = a.onDelivery, state = a.state };
 
     public static List<string> Scene(Walk w, TalkSettings s)
     {

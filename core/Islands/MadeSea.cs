@@ -28,7 +28,7 @@ public sealed class MadeSea : IAskWorld
     public bool Peopled(int place) => true;
     public string[] GoodsOf(int place) => places[place].r.biome.goods;
     public string[] FishOf(int place) => places[place].r.biome.fish;
-    public string[] BeastsOf(int place) => places[place].r.biome.hunts;
+    public string[] BeastsOf(int place) => IslandNature.For(places[place].r, SiteRules.SizeOf(places[place].r.EstimatedLand)).Beasts;
     public string[] WrecksOf(int place) => places[place].r.biome.wrecks;
     public float KmBetween(int a, int b) => World.Distance(At(a), At(b)) / 1000f;
 }

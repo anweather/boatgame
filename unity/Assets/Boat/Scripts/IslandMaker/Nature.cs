@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What makes an island alive (D37): its biome's plants in layers that grow together, the stone and sand it is made of, and its animals by role (birds, shore life, fish, prey, predators, scavengers, and on the strangest islands creatures out of myth), each predator with prey to eat and a sign that it is near. An island takes its own share of its biome's life by its size (an islet holds birds and crabs; only a large island has room for a bear) and its seed, so two islands of one biome differ.
+// What makes an island alive (D37): its biome's plants in layers that grow together, the stone and sand it is made of, and its animals by role (birds, shore life, fish, prey, predators, scavengers, and creatures out of myth, each met in one rare way of its own or only told of), each predator with prey to eat and a sign that it is near. An island takes its own share of its biome's life by its size (an islet holds birds and crabs; only a large island has room for a bear) and its seed, so two islands of one biome differ.
 public enum PlantLayer
 {
     Canopy,
@@ -120,6 +120,7 @@ public sealed class Animal
     public string[] eats = System.Array.Empty<string>();
     public SiteSize smallest = SiteSize.Tiny;
     public float strangeFrom;
+    public bool met;
 
     public bool Hunts => role == LifeRole.Predator || role == LifeRole.Myth && eats.Length > 0;
 }
@@ -176,6 +177,8 @@ public sealed class IslandNature
     public readonly List<Stone> stones = new();
     public readonly List<Animal> animals = new();
 
+    public string[] Beasts => System.Array.FindAll(Biomes.Find(of.biome).hunts, name => animals.Exists(a => a.name == name));
+
     public IEnumerable<Animal> Predators => animals.FindAll(a => a.Hunts);
 
     public static IslandNature For(IslandRecipe recipe, SiteSize size)
@@ -199,8 +202,13 @@ public sealed class IslandNature
         for (int k = 0; k < room.Count; k++)
         {
             var a = room[k];
+            if (a.role == LifeRole.Myth)
+            {
+                if (a.name == Natures.Giant) life.animals.Add(a);
+                continue;
+            }
             if (a.strangeFrom > 0f && recipe.strangeness < a.strangeFrom) continue;
-            float keep = a.role switch { LifeRole.Bird => 0.85f, LifeRole.Fish => 0.9f, LifeRole.Shore => 0.8f, LifeRole.Prey => 0.75f, LifeRole.Scavenger => 0.6f, LifeRole.Predator => 0.65f, _ => 0.7f };
+            float keep = a.role switch { LifeRole.Bird => 0.85f, LifeRole.Fish => 0.9f, LifeRole.Shore => 0.8f, LifeRole.Prey => 0.75f, LifeRole.Scavenger => 0.6f, LifeRole.Predator => 0.65f, _ => 1f };
             if (U(200 + k) < keep) life.animals.Add(a);
         }
         if (!life.animals.Exists(a => a.role == LifeRole.Prey))

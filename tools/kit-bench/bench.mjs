@@ -210,7 +210,7 @@ function drawn(o, folder) {
     if (skin.painting === 'none') return null;
     if (skin.painting) {
       const p = kit.paintings[skin.painting];
-      return (paintings[skin.painting] ??= Object.assign(painting({ ...p, rgb: readFileSync(join(folder, p.file)) }, { firstRowOnTop: false, mips: skin.painting !== 'straw' }), { name: skin.painting }));
+      return (paintings[skin.painting] ??= Object.assign(painting({ ...p, rgb: readFileSync(join(folder, p.file)) }, { firstRowOnTop: false, mips: !['straw', 'people'].includes(skin.painting) }), { name: skin.painting }));
     }
     const { picture } = laid[skin.paint] ?? laid.Stone;
     return picture ? (paintings[picture] ??= Object.assign(painting(readPng(readFileSync(picture)), { firstRowOnTop: true }), { name: `painting${Object.keys(paintings).length}` })) : null;
@@ -219,16 +219,17 @@ function drawn(o, folder) {
     const gleam = glowOf(kit.glows, skin.look), flame = gleam?.burns, glow = gleam ? gleam.share * (flame ? 1 : o.asked?.in ? Math.max(Math.min(o.lit, 1), o.indoors[3] * 0.9) : Math.min(o.lit, 1)) : 0;
     const lets = kit.scene && through[skin.look], still = kit.scene && glowOf(kit.stills, skin.look);
     const material = laid[skin.paint] ?? laid.Stone, painted = paintingOf(skin), missing = skin.painting === 'checker';
-    const own = skin.painting === 'straw' || skin.painting.startsWith('ground') || missing ? skin.colour.map(linear) : under(skin.colour, painted ? painted.mean : [1, 1, 1]);
+    const own = ['straw', 'people'].includes(skin.painting) || skin.painting.startsWith('ground') || missing ? skin.colour.map(linear) : under(skin.colour, painted ? painted.mean : [1, 1, 1]);
     return {
       draw: { mesh: 'kit', first: skin.first, count: skin.count, cull: !lets && !skin.twoSided && material.cull && skin.painting !== 'straw' },
       base: painted?.name ?? 'white',
+      frame: skin.frame ?? -1,
       wet: skin.look === 'water' || Boolean(still),
       lamp: skin.look.endsWith(' glow') && !skin.look.endsWith('fire glow'),
       globals: { _BaseColor: [...(flame ? own.map((c) => c * Math.max(0.06, 1 - gleam.share)) : gleam ? own.map((c) => c * gleam.body) : own), 1], _Smoothness: missing ? kit.missingGloss : skin.smoothness >= 0 ? skin.smoothness : material.smoothness, _BenchLayer: skin.layers, _BenchThrough: lets || [0, 0, 0, 0], ...(still ? { _BenchStill: [...still.colour.map(linear), still.deep] } : {}), _BenchEmission: missing ? own.map((c) => c * linear(kit.missingGlow)) : skin.look.endsWith('fire glow') ? own.map((c) => c * 0.8) : skin.look.endsWith(' glow') ? own.map((c) => c * o.lamps * (skin.look === 'lamp glow' ? 1 : 0.07)) : own.map((c) => c * glow) },
     };
   }));
-  for (const p of Object.values(paintings)) texture(p.name, p, 'repeat', p.name === 'straw' ? 'nearest' : 'linear');
+  for (const p of Object.values(paintings)) texture(p.name, p, 'repeat', ['straw', 'people'].includes(p.name) ? 'nearest' : 'linear');
   const stages = { vertices: [], triangles: [] };
   const staged = kit.things.map((thing) => {
     const { pad, figure } = stageOf(thing, o.sunk);
@@ -270,22 +271,23 @@ function drawn(o, folder) {
     });
     return from;
   };
+  const inFrame = (all, frame) => all.filter((s) => (s.frame ?? -1) < 0 || s.frame === frame);
   const shadows = kit.things.map((thing, i) => {
     const across = kit.scene ? SceneShadowSize : ShadowSize;
     const seen = kit.scene ? seenFromSun(sun, thing.lo, thing.hi, across) : seenFromSun(sun, [thing.lo[0] - 1.5, -0.1, thing.lo[2] - 1.5], [thing.hi[0] + 1.5, Math.max(thing.hi[1], 1.8), thing.hi[2] + 1.5], ShadowSize);
     const soft = seen.texel * 2.5, name = `shadow${i}`;
-    let made = false;
-    const cast = () => {
-      if (made) return;
-      made = true;
-      seq.lines.push(`depth ${name} ${across} ${across}`);
-      for (const s of [...skins[i], ...staged[i].slice(kit.scene ? 0 : 1)]) seq.step('shadow.vert.spv', 'shadow', { ...reflects.shadow, separate_images: [], separate_samplers: [] }, { globals: { ...steady, unity_MatrixVP: seen.clip, _ShadowBias: kit.scene || o.smooth ? [-1.2 * o.bias * seen.texel, -0.75 * o.bias * seen.texel, 0, 0] : [0.1 * soft, -0.3 * soft, 0, 0] }, depth: name, draw: s.draw });
+    let made = null;
+    const cast = (frame) => {
+      if (made === frame) return;
+      if (made === null) seq.lines.push(`depth ${name} ${across} ${across}`);
+      made = frame;
+      [...inFrame(skins[i], frame), ...staged[i].slice(kit.scene ? 0 : 1)].forEach((s, k) => seq.step('shadow.vert.spv', 'shadow', { ...reflects.shadow, separate_images: [], separate_samplers: [] }, { globals: { ...steady, unity_MatrixVP: seen.clip, _ShadowBias: kit.scene || o.smooth ? [-1.2 * o.bias * seen.texel, -0.75 * o.bias * seen.texel, 0, 0] : [0.1 * soft, -0.3 * soft, 0, 0] }, depth: name, wipe: k ? [] : [[name, [0, 0, 0, 0]]], draw: s.draw }));
     };
     return { name, map: seen.map, cast };
   });
   const framed = (thing) => [thing.lo, o.figure ? [thing.hi[0] + 1, Math.max(thing.hi[1], 1.8), thing.hi[2]] : thing.hi];
   const sizes = new Set();
-  const scene = (view, i, name) => {
+  const scene = (view, i, name, frame = 0) => {
     const [w, h] = [view.width * o.fine, view.height * o.fine], size = `${w}x${h}`;
     if (!sizes.has(size)) {
       sizes.add(size);
@@ -305,10 +307,10 @@ function drawn(o, folder) {
           seq.lines.push(`depth ${name}deep ${w} ${h}`);
         }
     }
-    shadows[i].cast();
+    shadows[i].cast(frame);
     const seen = seenFrom(view);
     const eye = { ...steady, unity_MatrixVP: seen.clip, _BenchFromClip: seen.back, _BenchForward: seen.forward, _WorldSpaceCameraPos: view.eye, _ScreenParams: [w, h, 1 + 1 / w, 1 + 1 / h], _MainLightWorldToShadow: shadows[i].map };
-    const all = [...skins[i], ...staged[i]], deep = `deep${size}`;
+    const all = [...inFrame(skins[i], frame), ...staged[i]], deep = `deep${size}`;
     let skyOver = 'white', skyUnder = 'white';
     if (skies.length) {
       const near = [0, 1, 2].map((c) => view.eye[c] + (kit.scene.at[c] - view.eye[c]) * Math.min(0.5, 25 / Math.hypot(...[0, 1, 2].map((d) => kit.scene.at[d] - view.eye[d]))));
@@ -345,8 +347,11 @@ function drawn(o, folder) {
   const first = kit.things[o.which] ?? kit.things[0], firstAt = kit.things.indexOf(first);
   for (const name of o.views) {
     const view = name === 'given' ? { eye: o.eye, at: o.at, fov, width, height, near: o.asked?.in ? 0.05 : 0.1 } : stand(name, ...framed(first), { fov, width, height });
-    scene(view, firstAt, `view-${name}`);
-    views.push({ name, view });
+    for (let f = 0; f < (o.film?.[0] ?? 1); f++) {
+      const title = o.film ? `${name}-${String(f).padStart(4, '0')}` : name;
+      scene(view, firstAt, `view-${title}`, f);
+      views.push({ name: title, view });
+    }
   }
   let sheet = null;
   if (o.sheet && kit.things.length > 1) {
@@ -392,7 +397,7 @@ function drawn(o, folder) {
   return report;
 }
 
-export const hours = ['dawn', 'noon', 'dusk'];
+export const hours = { dawn: 7.3, noon: 12, dusk: 19 };
 export const poses = ['stand', 'walk', 'carry', 'sit', 'floor', 'squat', 'work', 'reach', 'wave', 'play', 'pole', 'give', 'child', 'run', 'swing', 'swim', 'mend'];
 
 const usage = `usage, from the repository's root:
@@ -401,9 +406,10 @@ const usage = `usage, from the repository's root:
        [--views street,right,back,left,corner] [--no-sheet] [--no-figure] [--no-occlusion] [--size 1280x720] [--fov 40] [--smooth (grown skins: more shadow bias)]
        [--eye x,y,z --at x,y,z] [--sun high,from] [--sun-strength 1.6] [--sun-colour r,g,b] [--sky r,g,b] [--side r,g,b]
        [--ground r,g,b] [--behind r,g,b] [--set _Name=a,b,c] [--keep]
-  node tools/kit-bench/bench.mjs scene <place's key> <name> <folder> --eye x,up,z --at x,up,z [--reach 400 (metres)] [--whole 75 (metres drawn whole)] [--fine 1 (a draft)] [--bias 1 (the shadow's, more for thin cloth)]
+  node tools/kit-bench/bench.mjs scene <place's key> <name> <folder> --eye x,up,z --at x,up,z [--reach 400 (metres)] [--whole 75 (metres drawn whole)] [--plain 520 (metres drawn plain, far shapes past that)] [--fine 1 (a draft)] [--bias 1 (the shadow's, more for thin cloth)]
        (a whole place on its ground: x, z the ground's metres, up from the ground, the water or a boardwalk)
-       [--figure x,z[,up[,turn[,pose]]] ...] [--hour dawn|noon|dusk (the place's own people)]
+       (the new village as it rises: the key new-village:<seed>:<days since the landing>[:<crew>], an eye 14 m up or more taken as looking from above)
+       [--figure x,z[,up[,turn[,pose]]] ...] [--hour dawn|noon|dusk|18.6 (the place's own people at that hour of the clock)] [--film frames,a second,from (them moving, so many pictures from so many seconds after the hour)]
        [--high r,g,b --low r,g,b --glow r,g,b (the sky overhead, at its edge, round the sun)] [--clouds share,size,x,z] [--stars much,moon] [--haze metres[,from]] [--mist high,metres (lying low)]
        [--lit 1 (its lamps' light, and what glows)] [--lamps brightness (the flames themselves, with a bloom)] [--shade 0.22 (the least of the sky under a cap)]
        [--in "a building's name" (eye, at and figures in its own frame: x along its front, up from its floor, z back; several, joined by +, stand side by side cut open)] [--cut metres (nothing higher over each floor)]
@@ -429,12 +435,15 @@ export function sceneOptions(args) {
     if ([x, z, up, turn].some((n) => !Number.isFinite(n === '' ? NaN : Number(n))) || !poses.includes(pose)) throw new Error(`a figure is x,z[,up[,turn[,pose]]], the pose one of ${poses.join(' ')}: not ${f}\n${usage}`);
     figures.push(f);
   }
-  const [reach] = numbers('reach', [400], 1), [lamps] = numbers('lamps', [0], 1), [wet] = numbers('wet', [0], 1), [whole] = numbers('whole', [75], 1);
-  const haze = numbers('haze', null, 1, 2), mist = numbers('mist', null, 2), sea = numbers('sea', null, 7), clouds = numbers('clouds', null, 4), stars = numbers('stars', null, 2), hour = taken('hour');
-  if (hour && !hours.includes(hour)) throw new Error(`--hour is one of ${hours.join(', ')}\n${usage}`);
-  if (!(reach > 0) || !(lamps >= 0) || !(wet >= 0) || rest.length < 3) throw new Error(usage);
-  if (hour) asked.hour = hour;
-  const within = taken('in'), cut = numbers('cut', null, 1), rock = numbers('rock', null, 1), indoors = numbers('indoors', [0.9, 0, 1, 0.7], 4), smoke = numbers('smoke', [1], 1), wind = numbers('wind', [1, 0.25], 2), [ripple] = numbers('ripple', [0], 1), [snow] = numbers('snow', [0], 1), time = numbers('time', null, 1), skies = numbers('skies', null, 1, 2, 3, 4), bounce = numbers('bounce', null, 4), sunIn = rest.indexOf('--sun-in');
+  const [reach] = numbers('reach', [400], 1), [lamps] = numbers('lamps', [0], 1), [wet] = numbers('wet', [0], 1), [whole] = numbers('whole', [75], 1), [plain] = numbers('plain', [520], 1);
+  const haze = numbers('haze', null, 1, 2), mist = numbers('mist', null, 2), sea = numbers('sea', null, 7), clouds = numbers('clouds', null, 4), stars = numbers('stars', null, 2), film = numbers('film', null, 3), said = taken('hour'), hour = hours[said] ?? Number(said);
+  if (said !== undefined && !(hour >= 0 && hour <= 24)) throw new Error(`--hour is one of ${Object.keys(hours).join(', ')}, or an hour of the clock such as 18.6\n${usage}`);
+  if (film && !(Number.isInteger(film[0]) && film[0] > 0 && film[1] > 0)) throw new Error(`--film is how many frames, how many a second and from which second\n${usage}`);
+  if (!(reach > 0) || !(whole >= 0) || !(plain >= 0) || !(lamps >= 0) || !(wet >= 0) || rest.length < 3) throw new Error(usage);
+  if (film && said === undefined) throw new Error('--film needs an --hour to start from');
+  if (said !== undefined) asked.hour = hour;
+  if (film) asked.film = film.join(',');
+  const within = taken('in'), cut = numbers('cut', null, 1), rock = numbers('rock', null, 1), indoors = numbers('indoors', [0.9, 0, 1, 0.7], 4), smoke = numbers('smoke', [1], 1), wind = numbers('wind', [1, 0.25], 2), [ripple] = numbers('ripple', [0], 1), [snow] = numbers('snow', [0], 1), skies = numbers('skies', null, 1, 2, 3, 4), bounce = numbers('bounce', null, 4), time = numbers('time', null, 1), sunIn = rest.indexOf('--sun-in');
   if (sunIn >= 0) rest.splice(sunIn, 1);
   if (within) asked.in = within;
   if (cut) asked.cut = cut[0];
@@ -446,9 +455,10 @@ export function sceneOptions(args) {
   if (thin >= 0) asked.thin = rest.splice(thin, 1).length;
   if (thin >= 0 && (within || time)) throw new Error(`--thin is a whole town at rest, seen from outside its rooms: not with --in or --time\n${usage}`);
   asked.whole = whole;
+  asked.plain = plain;
   const o = options(rest);
   if (!o.eye) throw new Error('a scene needs --eye x,up,z and --at x,up,z (up from the ground or the water)');
-  return { ...o, scene: true, figures, asked, reach, haze, lamps, wet, sea, mist, clouds, stars, indoors, sunIn: sunIn >= 0, smoke: smoke[0], wind, ripple, snow, skies, bounce };
+  return { ...o, scene: true, figures, asked, film, reach, haze, lamps, wet, sea, mist, clouds, stars, indoors, sunIn: sunIn >= 0, smoke: smoke[0], wind, ripple, snow, skies, bounce };
 }
 
 export function options(args) {

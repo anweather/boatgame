@@ -4,10 +4,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define MOST_IMAGES 128
-#define MOST_PASSES 16384
+#define MOST_IMAGES 256
+#define MOST_PASSES 65536
 #define MOST_STEPS_A_SUBMIT 512
-#define MOST_BINDS 32
+#define MOST_BINDS 48
 #define MOST_OUTPUTS 4
 #define MOST_PIPELINES 32
 #define MOST_MESHES 8
@@ -17,7 +17,7 @@
 typedef struct
 {
     char name[64], file[256];
-    uint32_t dims, width, height, depth, mips, channels, repeat, nearest, target, deep, layers, stored, half;
+    uint32_t dims, width, height, depth, mips, channels, repeat, nearest, aniso, target, deep, layers, stored, half;
     VkFormat format;
     VkImage image;
     VkDeviceMemory memory;
@@ -237,7 +237,7 @@ static uint32_t Shrunk(uint32_t n, uint32_t mip)
 
 static void MakeImage(Image *t)
 {
-    t->format = t->deep ? VK_FORMAT_D32_SFLOAT : t->half ? VK_FORMAT_R16G16_SFLOAT : FormatOf(t->channels);
+    t->format = t->deep ? VK_FORMAT_D32_SFLOAT : t->half ? (t->channels == 4 ? VK_FORMAT_R16G16B16A16_SFLOAT : VK_FORMAT_R16G16_SFLOAT) : FormatOf(t->channels);
     VkImageUsageFlags usage = VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
     if (!t->layers) t->layers = 1;
     if (t->stored) usage |= VK_IMAGE_USAGE_STORAGE_BIT;
@@ -260,7 +260,8 @@ static void MakeImage(Image *t)
     VkFilter filter = t->nearest ? VK_FILTER_NEAREST : VK_FILTER_LINEAR;
     VkSamplerCreateInfo sampler = { VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO, .magFilter = filter, .minFilter = filter,
                                     .mipmapMode = t->nearest ? VK_SAMPLER_MIPMAP_MODE_NEAREST : VK_SAMPLER_MIPMAP_MODE_LINEAR,
-                                    .addressModeU = wrap, .addressModeV = wrap, .addressModeW = wrap, .maxLod = (float)t->mips };
+                                    .addressModeU = wrap, .addressModeV = wrap, .addressModeW = wrap, .maxLod = (float)t->mips,
+                                    .anisotropyEnable = t->aniso, .maxAnisotropy = 8.0f };
     CHECK(vkCreateSampler(device, &sampler, NULL, &t->sampler));
 }
 
@@ -300,7 +301,7 @@ static void Upload(VkCommandBuffer cmd, Image *t, const char *file, VkBuffer *st
     void *data = ReadAll(file, &size);
     size_t want = 0;
     for (uint32_t mip = 0; mip < t->mips; mip++)
-        want += (size_t)Shrunk(t->width, mip) * Shrunk(t->height, mip) * (t->dims == 3 ? Shrunk(t->depth, mip) : 1) * t->channels * 4;
+        want += (size_t)Shrunk(t->width, mip) * Shrunk(t->height, mip) * (t->dims == 3 ? Shrunk(t->depth, mip) : 1) * t->layers * t->channels * 4;
     if (size != want) Refuse("a texture file is not the size its line says", file);
     MakeBuffer(size, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, staging, stagingMemory);
     Fill(*stagingMemory, data, size);
@@ -309,9 +310,9 @@ static void Upload(VkCommandBuffer cmd, Image *t, const char *file, VkBuffer *st
     for (uint32_t mip = 0; mip < t->mips; mip++)
     {
         uint32_t w = Shrunk(t->width, mip), h = Shrunk(t->height, mip), d = t->dims == 3 ? Shrunk(t->depth, mip) : 1;
-        VkBufferImageCopy copy = { .bufferOffset = offset, .imageSubresource = { VK_IMAGE_ASPECT_COLOR_BIT, mip, 0, 1 }, .imageExtent = { w, h, d } };
+        VkBufferImageCopy copy = { .bufferOffset = offset, .imageSubresource = { VK_IMAGE_ASPECT_COLOR_BIT, mip, 0, t->layers }, .imageExtent = { w, h, d } };
         vkCmdCopyBufferToImage(cmd, *staging, t->image, VK_IMAGE_LAYOUT_GENERAL, 1, &copy);
-        offset += (VkDeviceSize)w * h * d * t->channels * 4;
+        offset += (VkDeviceSize)w * h * d * t->layers * t->channels * 4;
     }
 }
 
@@ -449,6 +450,12 @@ static void ReadManifest(void)
             {
                 if (sscanf(line, "%*s %63s %u %u %u %u %u %u %15s %15s %255s", t->name, &t->dims, &t->width, &t->height, &t->depth, &t->mips, &t->channels, wrap, filter, t->file) != 10)
                     Refuse("bad line", line);
+                if (t->dims == 4)
+                {
+                    t->dims = 2;
+                    t->layers = t->depth;
+                    t->depth = 1;
+                }
             }
             else
             {
@@ -460,6 +467,7 @@ static void ReadManifest(void)
             }
             t->repeat = !strcmp(wrap, "repeat");
             t->nearest = !strcmp(filter, "nearest");
+            t->aniso = !strcmp(filter, "aniso");
             MakeImage(t);
         }
         else if (!strcmp(kind, "depth"))
@@ -497,7 +505,7 @@ static void ReadManifest(void)
             char wrap[16], filter[16], kept[16] = "whole";
             if (sscanf(line, "%*s %63s %u %u %u %u %u %15s %15s %15s", t->name, &t->width, &t->height, &t->layers, &t->mips, &t->channels, wrap, filter, kept) < 8) Refuse("bad line", line);
             t->half = !strcmp(kept, "half");
-            if (t->half && t->channels != 2) Refuse("only two channels are kept in half floats", line);
+            if (t->half && t->channels != 2 && t->channels != 4) Refuse("only two or four channels are kept in half floats", line);
             t->dims = 2;
             t->depth = t->stored = 1;
             t->repeat = !strcmp(wrap, "repeat");

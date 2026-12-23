@@ -32,6 +32,23 @@ public class HomeVillageMadeTests
         Assert.AreEqual(24, plan.huts.Sum(h => h.household.People));
     }
 
+    [Test]
+    public void NoPostOfTheSailHouseStandsInAWayOrBeforeTheWalkInHutsDoor()
+    {
+        const float body = 0.25f;
+        var b = made.buildings.First(x => x.kit == HomeVillageKit.Sails);
+        var corner = CottageDress.Corner(b);
+        var turn = Quaternion.Euler(0f, b.Turn, 0f);
+        var posts = Made(b).near.Where(s => s.look == CityLooks.TreeBark && s.size.y > 2f).Select(s => corner + Flat(turn * s.at)).ToList();
+        Assert.AreEqual(14, posts.Count);
+        var hut = plan.huts[HomeVillageData.Kept];
+        foreach (var post in posts)
+        {
+            Assert.Greater(HomeWay.Segment(post, hut.Door, hut.DoorOut), HomeVillageKit.SailsPost * 0.5f + body, "before the door");
+            foreach (var w in plan.ways) Assert.Greater(w.Distance(post), HomeVillageKit.SailsPost * 0.5f + body, w.name);
+        }
+    }
+
     static float Between(HomeWay a, HomeWay b)
     {
         float best = float.MaxValue;

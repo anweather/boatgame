@@ -7,6 +7,7 @@ Shader "Boat/Forest Tree"
         _Tint ("A place's hue turn from, to (degrees), brightness from, to", Vector) = (0, 0, 0.8, 1.2)
         _Undersides ("Leaves show their own undersides", Float) = 0
         _LeafFlash ("The wind's share of flicked leaves, and its phase", Vector) = (0, 0, 0, 0)
+        _Porous ("A low sun comes through it", Float) = 1
     }
     SubShader
     {
@@ -21,12 +22,14 @@ Shader "Boat/Forest Tree"
         #include "Sway.hlsl"
         #include "StandIn.hlsl"
         #include "../../World/Shaders/KitIndoors.hlsl"
+        #include "../../World/Shaders/LowSun.hlsl"
 
         StructuredBuffer<float4x4> _Trees;
         float _FootLight;
         float4 _Tint;
         float _Undersides;
         float4 _LeafFlash;
+        float _Porous;
 
         half3 HueTurned(half3 c, float degrees)
         {
@@ -159,6 +162,8 @@ Shader "Boat/Forest Tree"
             {
                 float4 positionCS : SV_POSITION;
                 nointerpolation float2 band : TEXCOORD0;
+                float3 positionWS : TEXCOORD1;
+                nointerpolation float thinned : TEXCOORD2;
             };
 
             Varyings Vert(Attributes input, uint id : SV_InstanceID)
@@ -174,12 +179,15 @@ Shader "Boat/Forest Tree"
                 float4 positionCS = ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, toLight)));
                 o.positionCS = positionCS;
                 o.band = StandInBand(_Trees[id]);
+                o.positionWS = positionWS;
+                o.thinned = _Porous * LowSunThinned(TreePoint(float3(0, 0, 0), id));
                 return o;
             }
 
             half4 Frag(Varyings input) : SV_Target
             {
                 StandInClip(input.positionCS.xy, input.band);
+                LowSunThin(input.positionWS, _LightDirection, input.thinned);
                 return 0;
             }
             ENDHLSL

@@ -24,17 +24,17 @@ public static class SaltFolk
         }
     }
 
-    static PersonPose Posed(Pose pose) => pose switch
+    static PlacePose Posed(Pose pose) => pose switch
     {
-        Pose.Walk => PersonPose.Walk,
-        Pose.Carry => PersonPose.Carry,
-        Pose.Rake => PersonPose.Work,
-        Pose.Sit => PersonPose.Sit,
-        Pose.Bend => PersonPose.Work,
-        Pose.Climb => PersonPose.Reach,
-        Pose.Point => PersonPose.Wave,
-        Pose.Play => PersonPose.Play,
-        _ => PersonPose.Stand,
+        Pose.Walk => PlacePose.Walk,
+        Pose.Carry => PlacePose.Carry,
+        Pose.Rake => PlacePose.Work,
+        Pose.Sit => PlacePose.Sit,
+        Pose.Bend => PlacePose.Work,
+        Pose.Climb => PlacePose.Reach,
+        Pose.Point => PlacePose.Wave,
+        Pose.Play => PlacePose.Play,
+        _ => PlacePose.Stand,
     };
 
     static readonly string[] Robes = { CityLooks.Linen, SaltParts.Pink, SaltParts.Bush, SaltParts.Deep, CityLooks.OldLimewash, SaltParts.Rose };

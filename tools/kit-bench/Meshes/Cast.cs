@@ -21,7 +21,7 @@ public sealed class Cast
     static readonly Dictionary<string, string> cityOf = new() { ["salt"] = "salt", ["bone"] = "bone", ["rookery"] = "rookery", ["hulk"] = "hulks", ["chalk"] = "chalk", ["cone"] = "cone", ["giant"] = "giant", ["stilt"] = "stilt", ["cap"] = "cap", ["home"] = "home" };
 
     readonly List<Figure> figures = new();
-    readonly Scene.GroundPainting painting;
+    readonly Scene.Picture painting;
     readonly List<(Vector3 at, int who)> placed = new();
     public readonly List<Vector3> glows = new();
 
@@ -38,7 +38,7 @@ public sealed class Cast
     {
         using var r = new BinaryReader(File.OpenRead(path));
         int colours = r.ReadInt32(), many = r.ReadInt32();
-        painting = new Scene.GroundPainting { name = "groundpeople", size = Side, across = 1f, pixels = new Color[Side * Side] };
+        painting = new Scene.Picture { name = "groundpeople", size = Side, across = 1f, pixels = new Color[Side * Side] };
         for (int i = 0; i < colours; i++) painting.pixels[i] = new Color(r.ReadByte() / 255f, r.ReadByte() / 255f, r.ReadByte() / 255f);
         Vector3 V() => new(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
         for (int i = 0; i < many; i++)
@@ -56,24 +56,24 @@ public sealed class Cast
 
     static string Pose(PlacePerson p) => p.pose switch
     {
-        PersonPose.Walk or PersonPose.Carry or PersonPose.Pole => "walk",
-        PersonPose.Sit or PersonPose.Swing => "sit",
-        PersonPose.Mend => p.Young ? "sit" : "mend",
-        PersonPose.Floor => "floor",
-        PersonPose.Squat => "squat",
-        PersonPose.Work => p.Young ? "squat" : "work",
-        PersonPose.Reach => p.Young ? "wave" : "reach",
-        PersonPose.Give => p.Young ? "talk" : "give",
-        PersonPose.Wave => "wave",
-        PersonPose.Play or PersonPose.Run => p.Young ? "run" : "walk",
+        PlacePose.Walk or PlacePose.Carry or PlacePose.Pole => "walk",
+        PlacePose.Sit or PlacePose.Swing => "sit",
+        PlacePose.Mend => p.Young ? "sit" : "mend",
+        PlacePose.Floor => "floor",
+        PlacePose.Squat => "squat",
+        PlacePose.Work => p.Young ? "squat" : "work",
+        PlacePose.Reach => p.Young ? "wave" : "reach",
+        PlacePose.Give => p.Young ? "talk" : "give",
+        PlacePose.Wave => "wave",
+        PlacePose.Play or PlacePose.Run => p.Young ? "run" : "walk",
         _ => p.number % 3 == 0 ? "talk" : "stand",
     };
 
     public void Draw(PlacePerson p, Func<string, Scene.Plain> skin)
     {
-        if (p.pose == PersonPose.Swim) return;
+        if (p.pose == PlacePose.Swim) return;
         string pose = Pose(p);
-        bool laden = p.pose is PersonPose.Carry or PersonPose.Pole;
+        bool laden = p.pose is PlacePose.Carry or PlacePose.Pole;
         int age = p.Young ? 1 : p.old ? 2 : 0;
         var may = figures.Where(f => f.pose == pose && (f.flags & 3) == age).ToList();
         if (may.Count == 0) may = figures.Where(f => f.pose == pose).ToList();

@@ -71,7 +71,7 @@ public class IslandHomesTests
                 var folk = HomesFolk.At(laid, hour, sail).ToList();
                 Assert.That(folk.Count, Is.InRange(Mathf.CeilToInt(laid.People * 0.8f), laid.People), $"at {hour}");
                 foreach (var f in folk) Assert.IsFalse(laid.houses.Any(h => h.Outside(new Vector2(f.at.x, f.at.z)) < 0.1f), $"one stands in a wall at {hour}");
-                if (sail) Assert.IsTrue(folk.Any(f => Vector2.Distance(new Vector2(f.at.x, f.at.z), laid.landing) < 9f && f.pose == PersonPose.Wave), "nobody waves at the landing");
+                if (sail) Assert.IsTrue(folk.Any(f => Vector2.Distance(new Vector2(f.at.x, f.at.z), laid.landing) < 9f && f.pose == PlacePose.Wave), "nobody waves at the landing");
             }
         Assert.IsEmpty(HomesFolk.At(laid, 23f, true));
     }

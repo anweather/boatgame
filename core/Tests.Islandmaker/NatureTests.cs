@@ -1,4 +1,4 @@
-// What makes an island alive (D37): every biome's plants come in layers (a ground layer always; a canopy and an understory where it is wooded) and name partners that grow in it too; its stone and sand cover the beach and more; its animals hold birds and prey, every hunter has prey in the same biome and a sign that warns of it, and creatures of myth come only to strange islands; an islet carries no large land animals, every hunter an island keeps has prey there, and the same island always has the same life.
+// What makes an island alive (D37): every biome's plants come in layers (a ground layer always; a canopy and an understory where it is wooded) and name partners that grow in it too; its stone and sand cover the beach and more; its animals hold birds and prey, every hunter has prey in the same biome and a sign that warns of it, the beasts a hunt can name are among them (#1643), and of the creatures of myth no island's share holds any but the sleeping giant, five being met in ways of their own and twelve only told of; an islet carries no large land animals, every hunter an island keeps has prey there, and the same island always has the same life.
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -82,6 +82,43 @@ public class NatureTests
     }
 
     [Test]
+    public void ABiomesBeastsLiveThereAndHaveASign()
+    {
+        int beasts = 0;
+        foreach (var b in Biomes.All)
+            foreach (var name in b.hunts)
+            {
+                beasts++;
+                var a = Natures.Of(b.id).Animal(name);
+                Assert.IsNotNull(a, $"{b.id}: a hunt can name the {name}, and no {name} lives there");
+                Assert.IsTrue(a.Hunts, $"{b.id}: the {name} hunts");
+                Assert.IsNotEmpty(a.tell, $"{b.id}: the {name} has a sign (D2)");
+            }
+        Assert.GreaterOrEqual(beasts, 7);
+    }
+
+    [Test]
+    public void AHuntNamesOnlyABeastOfTheIslandsOwnLife()
+    {
+        int named = 0, none = 0;
+        foreach (var b in Biomes.All)
+            for (int k = 0; k < 40; k++)
+            {
+                var r = IslandRecipe.Of(b, 500 + k * 37);
+                var life = IslandNature.For(r, (SiteSize)(k % 4));
+                foreach (var name in life.Beasts)
+                {
+                    named++;
+                    Assert.IsTrue(life.animals.Exists(a => a.name == name && a.Hunts), $"{b.id} {(SiteSize)(k % 4)}: {name}");
+                    CollectionAssert.Contains(b.hunts, name);
+                }
+                if (b.hunts.Length > 0 && life.Beasts.Length == 0) none++;
+            }
+        Assert.Greater(named, 40);
+        Assert.Greater(none, 40, "an islet of a tiger's biome holds no tiger, so no hunt names one there");
+    }
+
+    [Test]
     public void AnIslandsLifeFitsItsSize()
     {
         int differ = 0;
@@ -109,18 +146,31 @@ public class NatureTests
     }
 
     [Test]
-    public void TheJungleHasDinosaursOnlyFarOut()
+    public void SeventeenCreaturesOfMythFiveMetAndTwelveToldOf()
     {
-        var near = IslandRecipe.Of(Biomes.Find("jungle"), 77);
-        near.strangeness = 0.15f;
-        Assert.IsFalse(IslandNature.For(near, SiteSize.Large).animals.Any(a => a.role == LifeRole.Myth));
-        int found = 0;
-        for (int k = 0; k < 10; k++)
-        {
-            var far = IslandRecipe.Of(Biomes.Find("jungle"), 77 + k);
-            far.strangeness = 0.8f;
-            if (IslandNature.For(far, SiteSize.Large).animals.Any(a => a.role == LifeRole.Myth)) found++;
-        }
-        Assert.GreaterOrEqual(found, 5);
+        var myths = Biomes.All.SelectMany(b => Natures.Of(b.id).animals).Where(a => a.role == LifeRole.Myth).ToList();
+        Assert.AreEqual(17, myths.Count);
+        CollectionAssert.AreEquivalent(new[] { Natures.Roc, Natures.Raptors, Natures.LongNeck, Natures.Unicorn, Natures.Giant }, myths.Where(a => a.met).Select(a => a.name));
+        Assert.IsFalse(Biomes.All.SelectMany(b => Natures.Of(b.id).animals).Any(a => a.met && a.role != LifeRole.Myth), "met is said of a creature of myth alone");
+    }
+
+    [Test]
+    public void NoIslandIsDealtACreatureOfMythButTheGiantItsOwn()
+    {
+        int giants = 0;
+        foreach (var b in Biomes.All)
+            foreach (SiteSize size in System.Enum.GetValues(typeof(SiteSize)))
+                for (int k = 0; k < 20; k++)
+                {
+                    var r = IslandRecipe.Of(b, 77 + k * 53);
+                    r.strangeness = 1f;
+                    foreach (var a in IslandNature.For(r, size).animals.Where(a => a.role == LifeRole.Myth))
+                    {
+                        Assert.AreEqual(Natures.Giant, a.name, $"{b.id} {size}");
+                        Assert.AreEqual(WorldSites.GiantBiome, b.id);
+                        giants++;
+                    }
+                }
+        Assert.AreEqual(20, giants, "every large sleeping giant is one");
     }
 }

@@ -115,6 +115,18 @@ Nothing shared may name a place: `PlaceListTests` reads the grounds, the kinds a
 
 The fjord town, the six villages and the fishing quarter have no list of their own but that last one.
 
+## People who live by the clock, and the new village
+
+- `--hour` is `dawn|noon|dusk` (7.3, 12 and 19 on the clock) or an hour such as 18.6. In the home village they are its 24 real ones as they
+  live by the clock (`HomeVillageAlive`, `Meshes/FolkLaid.cs`), near the eye in their near bodies with
+  `BENCH_PEOPLE=unity/Assets/Boat/People/Whole`; elsewhere stand-ins at the nearest of the place's three hours (`MadePlace.folk`).
+- `--film frames,a second,from` draws the real ones moving, so many pictures from so many seconds after the hour (five at a time;
+  `docs/design/studies/149-villages-alive/film.mjs` joins them).
+- `--plain 520` how far things are drawn plain; their far shapes past it (`--whole 0 --plain 0` pictures the far ones close by).
+- `scene new-village:<seed>:<days since the landing>[:<crew>] <name> <folder> --eye x,up,z --at x,up,z` draws the new village on its
+  island (`core/Islands/NewVillageScene.cs`), an eye 14 m up or more taken as looking from above. `new-village marks <seed>` (core/Islands)
+  says where things stand. `python3 tools/kit-bench/new_village_sheet.py <folder> <out.jpg>` makes the user's sheet.
+
 ## What is the game's own, read as it stands
 
 | Part | From |
@@ -127,14 +139,14 @@ The fjord town, the six villages and the fishing quarter have no list of their o
 
 ## What stands in
 
-- In a scene, what the game draws by its own shaders: the ground is a painting of the core's looks and palette (`Scene.GroundPainting`), its
+- In a scene, what the game draws by its own shaders: the ground is a painting of the core's looks and palette (`Scene.Picture`), its
   stones are boxes, its trees a trunk and cards of leaves (a mangrove on its prop roots), its people turned shapes 1.8 m tall. The
   water mirrors the scene drawn upside down, and the sky, the haze and the lamps' bloom are our own sums (`water.hlsl`). The caps' shade and the lamps' light are the bench's own sums: the game has neither yet. Judge the buildings, the street's shape and what stands where; never the ground, the trees or the water.
 - `include/`: the parts of URP the passes call (its BRDF, main light, shadow bias), written small from URP's own sums. A
   shiny face mirrors the sky's fill light, not a picture of the sky.
 - `occlusion.hlsl`: URP's shade in corners, by its sum and the game's settings, with our own taps and blur.
 - The sky's three colours are folded into a smooth light by our own sum; Unity's is not published.
-- One 4096 shadow map round the building in place of four cascades; each pixel drawn 2 x 2 in place of 4x MSAA.
+- One 4096 shadow map round the building (8192 round a scene) in place of four cascades; each pixel drawn 2 x 2 in place of 4x MSAA.
 - `Meshes/Program.cs` and `Straw.cs` say again the few lines of Unity's half that cannot build here: `KitDrawn`'s rendering
   layers and texture coordinates, and `TestGroundScattered`'s straw colours. Change them together.
 

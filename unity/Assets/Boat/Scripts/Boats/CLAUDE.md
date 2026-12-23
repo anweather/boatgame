@@ -141,8 +141,10 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
 - **The raft made a home (#1656, `-raft-made`, off):** `RaftSteps` (her eight steps and the keepsakes as data: earned, use, room, what
   each leaves free), `RaftKeeps` (what must stay free, read from the raft's own sums), `RaftSea` (weed, barnacles, fish, the mat, what a
   sea takes: only what is loose, after it has slid), `RaftMade` (her drawn, through `RaftSkins`; `Over` is what is laid on the game's raft)
-  are plain, in `core/Tests.Boats/RaftMadeTests.cs`; `RaftMadeShown` draws it in play and has not been compiled in Unity. Nothing taller
-  than 0.42 m can stand at her bow: the sail's foot sweeps it. Study: `docs/design/studies/raft-made/README.md`.
+  are plain, in `core/Tests.Boats/RaftMadeTests.cs`; `RaftMadeShown` draws it in play in place of the
+  raft's own logs, every step at once or as many as a script asks (`Redraw`); `RaftLamp` lights the deck from dusk to dawn and gives the glass its glow;
+  `RaftMark` draws the crew's mark once into a picture the size of the sail, which `SailCloth.hlsl` soaks into the cloth (`_SailMark`). Nothing taller
+  than 0.42 m can stand at her bow: the sail's foot sweeps it. Pictures in play: `tools/measure/boats/raft-made.mjs`. Study: `docs/design/studies/raft-made/README.md`.
 - **The carved boats' fittings from kit parts (C176, the user: "some of the wood planks on edges of boat are jagged and
   not cut clean"):** `SmallBoatParts` (plain, `core/Tests.Boats/SmallBoatPartsTests.cs`) caps each gunwale of the village
   canoe and the dugout (her hull in the kit's hewn log wood, grain along her; the inside of her hollow in adzed wood, `KitLook.Adzed`, its own part of her hull's mesh, `BoatLook.WetBelow`) with a pale worn rail along her sheer from end to end and a carved cap over each end; two thwarts lashed

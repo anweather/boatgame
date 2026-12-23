@@ -11,6 +11,40 @@ export function passProgram(shaderText, index = 0) {
   return { text: body.replace(/^\s*#pragma\b.*$/gm, ''), vertex: pragmas.vertex, fragment: pragmas.fragment };
 }
 
+function swapped(text, from, to, what) {
+  if (!from.test(text)) throw new Error(`the bench no longer finds ${what} in the shader`);
+  return text.replace(from, to);
+}
+
+export function countedMarch(skyCommon) {
+  const march = swapped(skyCommon, /(\[loop\] for \(int i = 0; i < [^;]+; i\+\+\)\s*\{)(?=\s*if \(!inFarBand)/, '$1 BenchSteps++;', "the clouds' march");
+  return swapped(march, /float dens = Density\(p, t, local, storm\);/, 'BenchLooks++; $&', "the march's look at the cloud");
+}
+
+export function countedTrace(pass) {
+  const none = swapped(pass, /o\.clouds = float4\(0\.0, 0\.0, 0\.0, 1\.0\);/, 'o.clouds = -1.0;', 'the untraced ray');
+  const clouds = swapped(none, /float4 clouds = Clouds\([^;]+;/, 'float benchBefore = BenchReads; $& float benchClouds = BenchReads - benchBefore;', 'the call of the march');
+  return swapped(clouds, /return o;(?=\s*\}\s*$)/, 'o.clouds = float4(BenchSteps, BenchLooks, benchClouds, BenchReads); return o;', "the trace's end");
+}
+
+export const skyLooks = ['cloud-fluff', 'cloud-gold', 'cloud-rim', 'cloud-sea', 'cirrus-combed', 'sunset-blue', 'afterglow', 'moon-silver', 'fog-drifts'], seaLooks = ['sea-blue', 'foam-torn', 'sea-glow'];
+
+export function looksOf(text) {
+  const asked = text.split(',').filter(Boolean).flatMap((l) => (l === 'all' ? [...skyLooks, ...seaLooks] : [l])), strange = asked.filter((l) => ![...skyLooks, ...seaLooks].includes(l));
+  if (strange.length) throw new Error(`no look ${strange.join(', ')}: one of all, ${[...skyLooks, ...seaLooks].join(', ')}`);
+  return { sky: skyLooks.filter((l) => asked.includes(l)).join(','), sea: seaLooks.filter((l) => asked.includes(l)) };
+}
+
+export function capOnScreen(pass) {
+  const corner = 'float2 uv = float2((corner << 1) & 2, corner & 2) * 2.0 - 1.0; o.trueWS = _WorldSpaceCameraPos + (_CloudViewForward + _CloudViewRight * uv.x * _CloudViewTan.x - _CloudViewUp * uv.y * _CloudViewTan.y) * 2000.0;';
+  return [
+    [/Varyings Vert\(float4 positionOS : POSITION\)/, 'Varyings Vert(uint corner : SV_VertexID)', "the cap's box"],
+    [/o\.trueWS = TransformObjectToWorld\([^;]+;/, corner, "the cap's corners"],
+    [/o\.positionCS = TransformWorldToHClip\([^;]+;/, 'o.positionCS = float4(uv, 0.5, 1.0);', "the cap's place on the screen"],
+    [/float whole, cast = CastShare\([^;]+;/, 'float cast = 0.0;', "the overcast over the cap"],
+  ].reduce((text, [from, to, what]) => swapped(text, from, to, what), pass);
+}
+
 const rad = (d) => (d * Math.PI) / 180;
 
 export function camera({ yaw, pitch, fov, width, height }) {

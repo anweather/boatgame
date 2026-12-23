@@ -47,6 +47,7 @@ public static class PalmGroves
             float along = Vector2.Dot(v, plan.villageWay);
             if (v.magnitude < plan.villageRound * VillageClear) return true;
             if (along > 0f && along < DockWay && (v - plan.villageWay * along).magnitude < DockWide) return true;
+            if (IslandPlan.VillageStandsOn != null && IslandPlan.VillageStandsOn(plan, xz)) return true;
         }
         if (plan.path != null && (plan.path.From(xz) < HillPath.Flat + PathClear || (xz - plan.path.Top).magnitude < HillPath.Pad * TopClear)) return true;
         return false;

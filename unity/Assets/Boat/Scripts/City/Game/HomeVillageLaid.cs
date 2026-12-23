@@ -19,9 +19,20 @@ public static class HomeVillageLaid
         IslandPlan.FineAreasOf = FineAreas;
         IslandPlan.VillageWorksDrawnFine = WorkedDrawnFine;
         IslandPlan.VillageReachOf = ReachOf;
+        IslandPlan.VillageStandsOn = Made ? StandsOn : null;
     }
 
-    public const float ReachEaves = 1.5f;
+    public const float ReachEaves = 1.5f, PlantsOff = 0.7f, TreeRoom = 8f;
+
+    static bool StandsOn(IslandPlan island, Vector2 xz)
+    {
+        if (!Ready(island)) return false;
+        var plan = PlanOf(island);
+        if ((xz - plan.site.At(HomeVillageWorks.Tree.x, HomeVillageWorks.Tree.y)).magnitude < TreeRoom) return true;
+        foreach (var h in plan.huts)
+            if (h.Outside(xz) < PlantsOff) return true;
+        return false;
+    }
 
     static float ReachOf(IslandPlan island)
     {
