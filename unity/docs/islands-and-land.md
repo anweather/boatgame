@@ -865,6 +865,10 @@ whose grid stays at 3 m on today's points (805² on seed 1, about 44 MB of mesh,
   The storm shrine and the calm stone stand `HillPath.ShrineAside` (3.6 m) east and west of the top (`StormShrine`,
   `CalmStone`). Tests `core/Tests.Landplan/GrownHillPathTests.cs` (seeds 1 and 13, and 1 to 20 long).
 
+**Its five places** (#1555, off until #1565 raises them): a lookout cairn on the summit, a notched stone on the west peak, a
+spring at the head of the hanging valley, a great old tree by the falls' stream and an old camp above the far western beach
+(`LandPlan/HomePlaces.cs`, `Land/HomePlaceRecipes.cs`, `Look/GreatTreeShape.cs`; `docs/design/studies/home-places/`).
+
 Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.md` and `swap.md`; tests
 `core/Tests.Landplan/GrownHomeTests.cs`.
 
