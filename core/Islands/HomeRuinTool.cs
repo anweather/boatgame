@@ -17,7 +17,7 @@ public static class HomeRuinTool
     {
         var home = island = IslandPlan.Home(seed);
         palms = PalmGroves.Place(island, seed).Select(p => (home.centre + p.Foot, p.height)).ToList();
-        return HomeVillageRuin.Of(HomeVillage.Lay(HomeVillageTool.Site(seed)), new HomeRuinStorm { way = -island.villageWay, over = RuiningStorm.Over, wind = RuiningStorm.WindSpeed }, palms);
+        return HomeVillageRuin.Of(HomeVillage.Lay(HomeVillageTool.Site(seed)), new HomeRuinStorm { way = -island.villageWay, wind = RuiningStorm.WindSpeed }, palms);
     }
 
     public static int Run(string[] args)

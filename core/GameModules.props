@@ -54,6 +54,7 @@
     <GameModuleFile Include="$(Game)World/SharedRoles.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/SmallLevels.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/StandIns.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/StormShape.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/Throwing.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/Warmth.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/WaterFaces.cs"                                 Module="world" />
