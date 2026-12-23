@@ -167,6 +167,11 @@ Every number is a field on the `Economy` (or the work, or the boat's `Wear`); 0 
 - **Asks within means** (`askShareMilli`, 200; `InKindGoods`, 3): `Offer(ask)` before the board shows it cuts its coins
   to that share of the giver's spare and pays the rest in the giver's own goods that keep, beyond a week of its need,
   at their worth; it returns what neither could cover (not offered). `Claim` pays it as before.
+- **A fetch pays no more for its goods than the asker's own market charges** (#1658, `marketCapsPay`): `Offer` cuts the goods' part
+  (`FetchAsk.ForGoods`) to that market's price, the way's part left whole. `SellsItself(ask)`: a fetch of what the place's own
+  stall holds is not to be offered; `onTheStall` says what lies there (home's: `HomeStall.Spare`), else all stock but the two a
+  trader leaves. Over 40 seeds the crew's share after a hundred days is 12.1% (12.3% before); one seed's swings from 4 to 16, so
+  the tests hold the middle of nine (`EconomyTests.MiddleShare`), as #1641's branch does. Tests: `FetchPayTests`.
 - **Upkeep** (the owner's question, built as recommended): a built work owes `upkeepMilli` (10) of its coins a day
   (`VillageWorks.Wear` in the day, `KeepUp` into the village's chest) and stands idle past `idleAfterDays` (5) owed
   (`Working`, `Settlement.Has`); a boat's `Wear` owes `hoursADay` (1) shipwright's hour a size a day, paid by `Mend` at
@@ -183,7 +188,7 @@ world, asks paid short under a tenth of what was offered, the canoe in 2 to 4 ho
 printing the chests and who paid whom; `EachRuleOfK28AndWhatTheWorldIsWithoutIt` takes each rule out alone. Since K35
 (the owner: "shrink, accept the drift") the cities are a third the size and the targets' floor is
 `EconomyTests.CrewShareFloor` 9% (K28's tenth before): seed 1's crew ends a hundred days at 9% (18% before), its second
-ship launched on `SecondShipDay` 94 (day 104 before) and the K22 crew's asks paid short `ShortPaidBeforeK27`
+ship launched on `SecondShipDay` 89 (day 104 before) and the K22 crew's asks paid short `ShortPaidBeforeK27`
 22,408 (11,141 before).
 
 ## Home's sailcloth goes to market (K23)

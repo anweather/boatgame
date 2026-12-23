@@ -49,6 +49,8 @@ public sealed class HomeStall
         sails++;
     }
 
+    public int Spare(string good) => Array.IndexOf(Sells, good) >= 0 ? Barter.Spare(Home, good) : 0;
+
     public List<StallOffer> ForSale()
     {
         var offers = new List<StallOffer>();
@@ -56,7 +58,7 @@ public sealed class HomeStall
         foreach (var thing in RaftThings.All)
             if (asks.raft.Offered(thing, asks.journal.Standing(HomeSea.Home))) offers.Add(new StallOffer(thing.name, 1, thing.coins, Traded(thing.name), thing.flax));
         foreach (string good in Sells)
-            if (offers.Count < Places && Barter.Spare(Home, good) > 0) offers.Add(new StallOffer(good, 1, asks.economy.CostOf(HomeSea.Home, good, 1), Traded(good)));
+            if (offers.Count < Places && Spare(good) > 0) offers.Add(new StallOffer(good, 1, asks.economy.CostOf(HomeSea.Home, good, 1), Traded(good)));
         return offers;
     }
 

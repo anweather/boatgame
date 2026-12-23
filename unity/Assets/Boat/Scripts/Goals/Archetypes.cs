@@ -84,7 +84,8 @@ public abstract class Archetype
 
 public sealed class FetchAsk : Archetype
 {
-    public override string Id => "fetch";
+    public const string Kind = "fetch";
+    public override string Id => Kind;
     public override float Weight => 3f;
 
     public override Ask Make(AskSeed s, IAskWorld w)
@@ -93,10 +94,12 @@ public sealed class FetchAsk : Archetype
         if (from < 0) return null;
         string good = s.Pick(w.GoodsOf(from), 2);
         int n = s.Count(3 + (int)(s.U(3) * 8f));
-        var a = New(s, $"Bring me {n} {good}.", Goods.Value(good) * n * 3 / 2 + Trip(s, w, s.place, from));
+        var a = New(s, $"Bring me {n} {good}.", ForGoods(good, n) + Trip(s, w, s.place, from));
         a.steps.Add(S(DeedKind.Gave, good, s.place, n));
         return a;
     }
+
+    public static int ForGoods(string good, int count) => Goods.Value(good) * count * 3 / 2;
 }
 
 public sealed class GatherAsk : Archetype

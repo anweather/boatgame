@@ -917,7 +917,7 @@ public sealed class PlayedCrew
         double tour = Tour(current);
         foreach (var a in board)
         {
-            if (journal.asks.Exists(x => x.id == a.id)) continue;
+            if (journal.asks.Exists(x => x.id == a.id) || economy.SellsItself(a)) continue;
             int worth = a.reward.coins;
             int unbacked = run != null && a == run.ask ? 0 : economy.Offer(a);
             var est = Estimate(a);

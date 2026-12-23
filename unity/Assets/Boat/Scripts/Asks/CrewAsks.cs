@@ -38,6 +38,7 @@ public sealed class CrewAsks
             economy.Add(Settlement.Make(worldSeed, city.place, SettlementKind.City, city.goods, city.fish));
             yard = new Shipyard(city.place, null, null, city.offer);
         }
+        economy.onTheStall = (s, good) => s == Home ? stall.Spare(good) : s.Stock(good) - Trader.LeavesStock;
         terms = new AskTerms { kinds = Kinds, mostEach = MostEach, covers = Covers };
         terms.mostOf["catch"] = MostFish;
     }
@@ -90,7 +91,7 @@ public sealed class CrewAsks
 
     bool Covers(Ask ask)
     {
-        if (economy.Offer(ask) > 0 || promised + ask.reward.coins > economy.Spare(Home)) return false;
+        if (economy.SellsItself(ask) || economy.Offer(ask) > 0 || promised + ask.reward.coins > economy.Spare(Home)) return false;
         promised += ask.reward.coins;
         return true;
     }
