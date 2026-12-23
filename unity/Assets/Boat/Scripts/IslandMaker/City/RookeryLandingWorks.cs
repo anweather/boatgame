@@ -7,7 +7,7 @@ using UnityEngine;
 public static class RookeryLandingWorks
 {
     const string White = RookeryParts.White, Black = RookeryParts.Black, Scrub = RookeryParts.Scrub, Straw = RookeryParts.Straw, Deep = RookeryParts.Deep, Yolk = RookeryParts.Yolk;
-    public const string YardThing = "a yard thing", Stall = "an egg stall", Lamp = "an oil bowl";
+    public const string YardThing = "a yard thing", EggStall = "an egg stall", Lamp = "an oil bowl";
 
     static float U(int k, int n, int salt) => RookeryParts.U(k, n, salt);
 
@@ -318,7 +318,7 @@ public static class RookeryLandingWorks
 
     static KitRecipe StallOf(int n)
     {
-        var r = Recipe(Stall, n);
+        var r = Recipe(EggStall, n);
         var g = new Grown(r);
         foreach (float x in new[] { -0.75f, 0.75f })
         {

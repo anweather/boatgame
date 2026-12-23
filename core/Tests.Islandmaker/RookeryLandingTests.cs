@@ -131,7 +131,7 @@ public class RookeryLandingTests
     [Test]
     public void NothingIsLeftLyingInAWayOrADoorway()
     {
-        string[] lying = { RookeryLandingWorks.YardThing, RookeryLandingWorks.Stall, RookeryLandingWorks.Lamp, "a drip cistern", "the weighing beam", "the rain basin", "the rope green", "the practice ledge", "the inn's fire" };
+        string[] lying = { RookeryLandingWorks.YardThing, RookeryLandingWorks.EggStall, RookeryLandingWorks.Lamp, "a drip cistern", "the weighing beam", "the rain basin", "the rope green", "the practice ledge", "the inn's fire" };
         foreach (var (recipe, corner, _) in settlement.pieces.Where(p => lying.Contains(p.recipe.type)))
         {
             Assert.Greater(plan.Off(corner), 0.02f, $"{recipe.type} at {corner} stands in {plan.Nearest(corner)}");
