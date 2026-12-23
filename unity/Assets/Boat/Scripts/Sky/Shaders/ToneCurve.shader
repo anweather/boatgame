@@ -19,10 +19,10 @@ Shader "Hidden/Boat/Tone Curve"
             float4 _SunsetBlue;
             static const float Richer = 1.4, OverheadEased = 0.7, OverheadFrom = 0.05, OverheadWhole = 0.34;
 
-            float Overhead(float2 pixel)
+            float Overhead(float2 uv)
             {
-                float3 look = ComputeWorldSpacePosition(pixel / _ScaledScreenParams.xy, 0.5, UNITY_MATRIX_I_VP) - _WorldSpaceCameraPos;
-                return smoothstep(OverheadFrom, OverheadWhole, look.y / max(length(look), 1e-4));
+                float3 look = normalize(mul((float3x3)UNITY_MATRIX_I_V, float3((uv * 2.0 - 1.0) / abs(float2(UNITY_MATRIX_P._m00, UNITY_MATRIX_P._m11)), -1.0)));
+                return smoothstep(OverheadFrom, OverheadWhole, look.y);
             }
 
             half4 Frag(Varyings input) : SV_Target
@@ -32,7 +32,7 @@ Shader "Hidden/Boat/Tone Curve"
                 [branch] if (_SunsetBlue.y > 0.0)
                 {
                     float3 spread = pow(max(c / max(max(c.r, max(c.g, c.b)), 1e-5), 1e-4), _SunsetBlue.y * Richer * (1.0 - share));
-                    c *= spread * max(pow(max(share, 1e-5), _SunsetBlue.y * (1.0 - OverheadEased * Overhead(input.positionCS.xy))), _SunsetBlue.w);
+                    c *= spread * max(pow(max(share, 1e-5), _SunsetBlue.y * (1.0 - OverheadEased * Overhead(input.texcoord))), _SunsetBlue.w);
                 }
                 float m = max(c.r, max(c.g, c.b));
                 float k = _ToneKnee;
