@@ -14,11 +14,40 @@ public sealed class BoneLandingGround : ITestGround
     static readonly (float d, float h)[] cliff = { (0f, 0f), (5f, 5f), (13f, 10f), (40f, 13f), (92f, 20f), (150f, 26f), (290f, 30f) };
     static readonly (float x, float s)[] share = { (0f, 0.22f), (70f, 0.36f), (120f, 0.62f), (160f, 0.84f), (200f, 1f), (460f, 1.04f) };
 
-    public static readonly TestPalette Colours = new(new Color(0.33f, 0.31f, 0.16f), new Color(0.6f, 0.54f, 0.35f), new Color(0.72f, 0.66f, 0.46f),
+    public static readonly TestPalette Colours = new(new Color(0.27f, 0.28f, 0.15f), new Color(0.47f, 0.44f, 0.28f), new Color(0.6f, 0.55f, 0.38f),
         new Color(0.55f, 0.5f, 0.41f), new Color(0.24f, 0.2f, 0.13f), new Color(0.8f, 0.77f, 0.68f), new Color(0.3f, 0.32f, 0.27f),
         new Color(0.74f, 0.71f, 0.63f), new Color(0.88f, 0.9f, 0.93f), new Color(0.84f, 0.81f, 0.72f));
 
-    static readonly Lazy<float[]> grid = new(Shaped);
+    static readonly Lazy<float[]> grid = new(Shaped), homes = new(Homes);
+
+    static float[] Homes()
+    {
+        int n = Mathf.RoundToInt(Side) + 1;
+        var near = new float[n * n];
+        Parallel.For(0, n, j =>
+        {
+            for (int i = 0; i < n; i++)
+            {
+                float best = 20f;
+                foreach (var h in BoneLanding.Houses)
+                {
+                    var d = new Vector2(i, j) - h.at;
+                    float x = Mathf.Max(0f, Mathf.Abs(d.x * h.Front.y - d.y * h.Front.x) - h.wide * 0.5f), z = Mathf.Max(0f, Mathf.Abs(Vector2.Dot(d, h.Front)) - h.deep * 0.5f);
+                    best = Mathf.Min(best, Mathf.Sqrt(x * x + z * z));
+                }
+                near[j * n + i] = best;
+            }
+        });
+        return near;
+    }
+
+    static float FromHomes(float x, float z)
+    {
+        int n = Mathf.RoundToInt(Side) + 1, i = Mathf.Clamp((int)x, 0, n - 2), j = Mathf.Clamp((int)z, 0, n - 2);
+        float u = Mathf.Clamp01(x - i), v = Mathf.Clamp01(z - j);
+        var g = homes.Value;
+        return Mathf.Lerp(Mathf.Lerp(g[j * n + i], g[j * n + i + 1], u), Mathf.Lerp(g[(j + 1) * n + i], g[(j + 1) * n + i + 1], u), v);
+    }
 
     public string Key => GroundKey;
     public float Size => Side;
@@ -160,7 +189,7 @@ public sealed class BoneLandingGround : ITestGround
             if (l.name != BoneLandingWays.Green.name) level = Mathf.Min(level, l.Outside(p));
         float beach = Mathf.Clamp01((15f + 5f * n - d) / 5f), wrack = Mathf.Clamp01(1f - Mathf.Abs(d - 9f - 3.5f * n) / 1.5f) * Mathf.Clamp01(0.55f + fine);
         bool laid = way != null && way.kind != BoneWayKind.Path && way.kind != BoneWayKind.Strand;
-        float street = laid ? Mathf.Clamp01(1f - (off + 0.25f + 0.35f * fine) / 0.5f) : 0f, trod = Mathf.Clamp01(1f - (Mathf.Min(off, level + 0.6f) + 0.4f * n) / 1.6f);
+        float street = laid ? Mathf.Clamp01(1f - (off + 0.25f + 0.35f * fine) / 0.5f) : 0f, home = FromHomes(x, z), trod = Mathf.Max(Mathf.Clamp01(1f - (Mathf.Min(off, level + 0.6f) + 0.4f * n) / 1.8f), Mathf.Clamp01((5.5f + 2.4f * n + 1.6f * fine - home) / 2.6f) * 0.95f);
         if (street > 0.5f || level < -0.8f + 0.5f * fine)
         {
             float bone = Cobble(x, z, way != null && way.kind == BoneWayKind.Spine || level < 0f ? 0.42f : 0.34f) * (level < 0f && off > 1.5f ? 0.75f : 1f);
@@ -171,7 +200,7 @@ public sealed class BoneLandingGround : ITestGround
         rock = Mathf.Max(rock, bald);
         float sand = beach * (1f - wrack) * (1f - rock), mud = beach * wrack * 0.85f;
         float room = Mathf.Max(0f, 1f - sand - mud - rock);
-        float shingle = Mathf.Min(room, scree), earth = Mathf.Min(room - shingle, trod * 0.85f + 0.12f * Mathf.Clamp01(fine));
+        float shingle = Mathf.Min(room, Mathf.Max(scree, trod * 0.2f * Mathf.Clamp01(0.4f + fine))), earth = Mathf.Min(room - shingle, trod * 0.95f + 0.12f * Mathf.Clamp01(fine));
         float lush = Mathf.Clamp01(0.75f - (height - 2f) / 22f + 0.45f * n + 0.4f * hollow);
         return new TestLook(0f, mud, shingle, earth, lush, Mathf.Clamp01(0.4f - 0.5f * n), rock, 0f, sand);
     }

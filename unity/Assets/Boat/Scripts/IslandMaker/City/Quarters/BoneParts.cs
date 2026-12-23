@@ -68,10 +68,7 @@ public static class BoneParts
         var d = b - a;
         float l = d.magnitude;
         if (l < 1e-3f) return;
-        var form = r.Bones;
-        r.Bones = BoneForm.Fitted;
-        r.near.Add(new KitSolid(SolidShape.Round, look, r.parts.Count - 1, (a + b) * 0.5f, new Vector3(from * 2f, l + Mathf.Min(0.06f, from * 0.35f), from * 2f), Quaternion.FromToRotation(Vector3.up, d / l), 28, Mathf.Clamp(to / from, 0.05f, 1f)));
-        r.Bones = form;
+        r.near.Add(new KitSolid(SolidShape.Round, look, r.parts.Count - 1, (a + b) * 0.5f, new Vector3(from * 2f, l + Mathf.Min(0.06f, from * 0.35f), from * 2f), Quaternion.FromToRotation(Vector3.up, d / l), 28, Mathf.Clamp(to / from, 0.05f, 1f), KitMesh.Unworn(look) == Rib ? BoneForm.Rib : BoneForm.Fitted));
     }
 
     public static void Along(KitRecipe r, string look, IReadOnlyList<Vector3> line, float from, float to, KitPart part = KitPart.Arch)
@@ -117,13 +114,23 @@ public static class BoneParts
     public static void Drum(KitRecipe r, string look, Vector3 foot, float wide, float high, float turn = 0f, bool whole = false)
     {
         r.Begin(KitPart.Footing, look);
-        r.near.Add(new KitSolid(SolidShape.Round, look, r.parts.Count - 1, foot + Vector3.up * (high * 0.5f), new Vector3(wide, high, wide), Quaternion.Euler(0f, turn, 0f), 0, 0f, whole ? BoneForm.Fitted : BoneForm.AlongY));
+        r.near.Add(new KitSolid(SolidShape.Round, look, r.parts.Count - 1, foot + Vector3.up * (high * 0.5f), new Vector3(wide, high, wide), Quaternion.Euler(0f, turn, 0f), 0, 0f, whole ? BoneForm.Whole : BoneForm.AlongY));
     }
 
     public static void EndOn(KitRecipe r, string look, Vector3 at, float across, float deep, Quaternion turn)
     {
         r.Begin(KitPart.Footing, look);
         r.near.Add(new KitSolid(SolidShape.Round, look, r.parts.Count - 1, at, new Vector3(across, across, deep), turn, 44, 0f, BoneForm.AlongZ));
+    }
+
+    public static void Canal(KitRecipe r, Vector3 at, float across, Quaternion turn)
+    {
+        var back = turn * Vector3.back;
+        var lie = turn * Quaternion.Euler(90f, 0f, 0f);
+        r.Begin(KitPart.Footing, OldBone);
+        r.Add(SolidShape.Smooth, OldBone, at + back * 0.05f, new Vector3(across * 0.62f, 0.12f, across * 0.62f), lie);
+        r.Add(SolidShape.Smooth, Vertebra, at + back * 0.08f, new Vector3(across * 0.46f, 0.12f, across * 0.46f), lie);
+        r.Add(SolidShape.Smooth, CityLooks.Opening, at + back * 0.1f + turn * Vector3.up * across * 0.06f, new Vector3(across * 0.15f, 0.12f, across * 0.15f), lie);
     }
 
     public static List<Vector3> RibLine(float mid, float z, BoneHump h, int side, float foot, float past, float lean = 0f, int steps = 7, float topAt = 1f)
@@ -162,7 +169,7 @@ public static class BoneParts
 
     static string KelpOf(int seed, int k, Standing s)
     {
-        float u = U(seed, k, 7111), old = s == Standing.Low ? 0.5f : s == Standing.High ? 0.06f : 0.2f;
+        float u = U(seed, k, 7111), old = s == Standing.Low ? 0.3f : s == Standing.High ? 0.04f : 0.1f;
         return u < old ? OldKelp : u > (s == Standing.Low ? 0.85f : 0.62f) ? NewKelp : Kelp;
     }
 
@@ -197,15 +204,21 @@ public static class BoneParts
                 else Sheet(z0, z1);
                 for (float z = z0 - 0.04f; z < z1; k++)
                 {
-                    float wide = 0.34f + 0.42f * U(seed, k, 7113), end = Mathf.Min(z + wide, z1 + 0.06f), at = (z + end) * 0.5f;
+                    float wide = 0.13f + 0.24f * U(seed, k, 7113), end = Mathf.Min(z + wide, z1 + 0.06f), at = (z + end) * 0.5f;
                     if (z1 - end < 0.15f) end = z1 + 0.04f + 0.08f * U(seed, k, 7115);
                     bool out_ = cut && end > gap.Value.from && z < gap.Value.to;
                     if (!out_)
                     {
-                        float hang = c == 0 && from <= 0f ? 0.02f : 0.12f + 0.3f * U(seed, k, 7117), kick = 3f + 5f * U(seed, k, 7119), l = length + hang;
+                        float hang = c == 0 && from <= 0f ? 0.02f : 0.1f + 0.62f * U(seed, k, 7117) * U(seed, k, 7118), kick = 2f + 5f * U(seed, k, 7119), l = length + hang;
                         var along = lit * Vector3.right;
-                        var centre = new Vector3(mid + side * (a.x + b.x) * 0.5f, (a.y + b.y) * 0.5f, at) - along * (hang * 0.5f) + up * (KelpThick * 0.5f + 0.03f + 0.02f * U(seed, k, 7121));
-                        r.near.Add(new KitSolid(SolidShape.Box, KelpOf(seed, k, standing), r.parts.Count - 1, centre, new Vector3(l, 0.06f, end - z - 0.015f), Quaternion.Euler(0f, 0f, turn + side * kick), 0));
+                        var centre = new Vector3(mid + side * (a.x + b.x) * 0.5f, (a.y + b.y) * 0.5f, at) - along * (hang * 0.5f) + up * (KelpThick * 0.5f + 0.02f + 0.05f * U(seed, k, 7121));
+                        r.near.Add(new KitSolid(SolidShape.Box, KelpOf(seed, k, standing), r.parts.Count - 1, centre, new Vector3(l, 0.045f, end - z + 0.02f), Quaternion.Euler(0f, 0f, turn + side * kick) * Quaternion.Euler(0f, 7f * KitNoise.Hash(seed, k, 7122), 0f), 0));
+                    }
+                    if (!out_ && U(seed, k, 7124) < 0.22f && c > 0)
+                    {
+                        float l = length * (1.2f + 0.9f * U(seed, k, 7126));
+                        var along = lit * Vector3.right;
+                        r.near.Add(new KitSolid(SolidShape.Box, U(seed, k, 7128) < 0.5f ? Kelp : OldRye, r.parts.Count - 1, new Vector3(mid + side * (a.x + b.x) * 0.5f, (a.y + b.y) * 0.5f, z + 0.1f) - along * (l * 0.25f) + up * (KelpThick * 0.5f + 0.11f), new Vector3(l, 0.03f, 0.05f), Quaternion.Euler(0f, 0f, turn + side * 3f) * Quaternion.Euler(0f, 16f * KitNoise.Hash(seed, k, 7130), 0f), 0));
                     }
                     z = end;
                 }
@@ -218,7 +231,7 @@ public static class BoneParts
         }
         if (!corded) return;
         int cords = Mathf.Max(1, Mathf.RoundToInt((z1 - z0) / 1.7f));
-        var over_ = h.Grown(0.12f);
+        var over_ = h.Grown(0.21f);
         for (int i = 0; i < cords; i++)
         {
             float z = Mathf.Lerp(z0, z1, (i + 0.5f) / cords) + 0.25f * (U(seed, i, 7133) - 0.5f);
@@ -335,9 +348,9 @@ public static class BoneParts
     public static void Hang(KitRecipe r, BoneDoors.Stuff stuff, float middle, float plane, float wide, float high, float face)
     {
         float half = wide * 0.5f;
-        KitLeaf Make(int side)
+        KitLeaf Make(int side, float share = 1f)
         {
-            float w = wide - KitLeaf.Gap * 2f, h = high - Floor - 0.05f;
+            float w = wide * share - KitLeaf.Gap * 2f, h = high - Floor - 0.05f;
             var l = new KitLeaf(BoneDoors.Leaf(stuff, w, h, r.seed), new Vector3(side > 0 ? middle - half + KitLeaf.Gap : middle + half - KitLeaf.Gap, Floor + 0.02f, plane), side, 1, w, h, BoneDoors.Thick, face, false);
             l.cord.Add(new KitSolid(SolidShape.Box, CityLooks.Rope, -1, new Vector3(w - 0.12f, 0.95f, -BoneDoors.Thick - 0.0125f), new Vector3(0.025f, 0.3f, 0.025f), Quaternion.identity, 0));
             l.bar.Add(new KitSolid(SolidShape.Box, Rib, -1, new Vector3(middle, 0.95f, face - 0.06f), new Vector3(wide + 0.3f, 0.08f, 0.08f), Quaternion.identity, 0));
@@ -347,6 +360,7 @@ public static class BoneParts
         int first = U(r.seed, 1, 7151) < 0.5f ? 1 : -1;
         choice.ways.Add(new[] { Make(first) });
         choice.ways.Add(new[] { Make(-first) });
+        choice.ways.Add(new[] { Make(1, 0.5f), Make(-1, 0.5f) });
         r.Hang(choice);
     }
 
@@ -405,7 +419,7 @@ public static class BoneParts
         }
         if (!backed) return;
         r.Begin(KitPart.Wall, Shingle);
-        const float piece = 0.7f;
+        float piece = gap != null ? 0.22f : 0.7f;
         int n = Mathf.Max(1, Mathf.CeilToInt(length / piece));
         for (int i = 0; i < n; i++)
         {

@@ -80,7 +80,7 @@ public static class BoneLandingKit
         float screen = front + 0.32f, hatch = loft ? 2.55f : float.NaN;
         BoneParts.Screen(r, mid, screen, hump.Grown(-0.03f), -1, seed + 1, s, mid, hatch: hatch, swags: s == Standing.High && !loft);
         BoneParts.Screen(r, mid, back - 0.3f, hump.Grown(-0.03f), 1, seed + 2, s);
-        float room = Clear(hump), z0 = screen + 0.62f, z1 = back - 0.3f - 0.5f;
+        float room = Clear(hump), z0 = screen + 1.0f, z1 = back - 0.3f - 0.5f;
         BoneParts.Doorway(r, mid, screen, z0, BoneDoors.Stuff.Plates, s, face: front - 0.05f);
         BoneParts.InnerFloor(r, mid - hump.half + 0.1f, screen, mid + hump.half - 0.1f, back - 0.3f);
         r.Room(new Vector3(mid - room, BoneParts.Floor, z0), new Vector3(mid + room, 2f, z1));
@@ -140,11 +140,11 @@ public static class BoneLandingKit
         var s = b.household.standing;
         var body = BoneParts.Piece("row", seed);
         float long0 = 0.35f, long1 = w - 0.35f;
-        Humped(body, 0f, long0, long1, hump, 4, s, seed, new BoneGap(1, w - door - 0.8f, w - door + 0.8f, 2.35f));
+        Humped(body, 0f, long0, long1, hump, 4, s, seed, new BoneGap(-1, w - door - 0.8f, w - door + 0.8f, 2.95f));
         foreach (float end in new[] { long0 + 0.3f, long1 - 0.3f }) BoneParts.Screen(body, 0f, end, hump.Grown(-0.03f), end < w * 0.5f ? -1 : 1, seed + (int)end, s);
         BoneParts.Merge(r, body, new Vector3(w, 0f, mid), -90f);
         float room = Clear(hump), z0 = mid - Mathf.Max(0.32f, room), z1 = mid + Mathf.Max(0.32f, room);
-        Porch(r, door, 0.18f, mid - half * 0.45f, 0.98f, 2.72f, s, seed + 9, BoneDoors.Stuff.Plates, z0);
+        Porch(r, door, 0.18f, Mathf.Min(mid - half * 0.45f, z0 - KitRecipe.Body - 0.28f), 0.98f, 2.72f, s, seed + 9, BoneDoors.Stuff.Plates, z0);
         BoneParts.InnerFloor(r, long0 + 0.2f, mid - half + 0.1f, long1 - 0.2f, mid + half - 0.1f);
         r.Room(new Vector3(long0 + 0.95f, BoneParts.Floor, z0), new Vector3(long1 - 0.95f, 2f, z1));
         var hood = BoneParts.Piece("hood", seed);
@@ -163,7 +163,7 @@ public static class BoneLandingKit
             float mid = middle + (k == 0 ? -half : half), front = k == 0 ? 0.35f : 0.35f + 0.9f * U(b.seed, 3, 7307), back = b.deep - 0.35f - (k == 0 ? 0.6f * U(b.seed, 4, 7307) : 0f), high = b.eaves - 0.35f - (k == 0 ? 0f : 0.35f);
             var hump = new BoneHump(half, high);
             Humped(r, mid, front, back, hump, 3, s, seed);
-            float screen = front + 0.32f, z0 = screen + 0.62f, z1 = back - 0.8f, room = Clear(hump);
+            float screen = front + 0.32f, z0 = screen + 1.0f, z1 = back - 0.8f, room = Clear(hump);
             BoneParts.Screen(r, mid, screen, hump.Grown(-0.03f), -1, seed + 1, s, mid);
             BoneParts.Screen(r, mid, back - 0.3f, hump.Grown(-0.03f), 1, seed + 2, s);
             BoneParts.Doorway(r, mid, screen, z0, BoneDoors.Stuff.Plates, s, face: front - 0.05f);
@@ -194,7 +194,7 @@ public static class BoneLandingKit
         var hump = new BoneHump(mid - 0.5f, high);
         var s = b.household.standing;
         Humped(r, mid, front, back, hump, 5, s, seed, null, 0.19f, 1.15f);
-        float screen = front + 0.4f, z0 = screen + 0.62f, room = Mathf.Min(2.1f, Clear(hump));
+        float screen = front + 0.4f, z0 = screen + 1.0f, room = Mathf.Min(2.1f, Clear(hump));
         BoneParts.Screen(r, mid, screen, hump.Grown(-0.03f), -1, seed + 1, s, mid, 1.1f, swags: false);
         BoneParts.Screen(r, mid, back - 0.35f, hump.Grown(-0.03f), 1, seed + 2, s);
         BoneParts.Doorway(r, mid, screen, z0, BoneDoors.Stuff.Plates, s, 1.1f, face: front - 0.1f);
@@ -225,9 +225,9 @@ public static class BoneLandingKit
         for (int i = 0; i < n; i++)
         {
             float w = wide * Mathf.Lerp(1f, 0.72f, i / (n - 1f)) * (0.94f + 0.12f * U(seed, i, 7311)), h = high / n;
-            string look = i >= n - sooted ? BoneParts.Soot : i >= n - sooted - 1 ? BoneParts.OldBone + "" : U(seed, i, 7313) < 0.3f ? BoneParts.OldBone : BoneParts.Vertebra;
+            string look = i >= n - sooted ? BoneParts.Soot : i >= n - sooted - 1 ? BoneParts.OldBone : U(seed, i, 7313) < 0.3f ? BoneParts.OldBone : BoneParts.Vertebra;
             r.Begin(KitPart.Tower, look);
-            r.near.Add(new KitSolid(SolidShape.Round, look, r.parts.Count - 1, new Vector3(foot.x + 0.04f * wide * KitNoise.Hash(seed, i, 7315), y + h * 0.5f, foot.z + 0.04f * wide * KitNoise.Hash(seed, i, 7317)), new Vector3(w, h * 1.03f, w), Quaternion.Euler(0f, 50f * i, 0f), 0, 0f, look == BoneParts.Soot ? BoneForm.AlongY : wide > 1f ? BoneForm.Fitted : BoneForm.AlongY));
+            r.near.Add(new KitSolid(SolidShape.Round, look, r.parts.Count - 1, new Vector3(foot.x + 0.04f * wide * KitNoise.Hash(seed, i, 7315), y + h * 0.5f, foot.z + 0.04f * wide * KitNoise.Hash(seed, i, 7317)), new Vector3(w, h * 1.03f, w), Quaternion.Euler(0f, 50f * i, 0f), 0, 0f, look == BoneParts.Soot ? BoneForm.AlongY : wide > 1f ? BoneForm.Whole : BoneForm.AlongY));
             y += h;
         }
         r.Add(SolidShape.Round, CityLooks.Opening, new Vector3(foot.x, y + 0.02f, foot.z), new Vector3(wide * 0.42f, 0.03f, wide * 0.42f), Quaternion.identity);
@@ -249,7 +249,7 @@ public static class BoneLandingKit
         float w = b.wide, mid = w * 0.5f, front = 3.3f, back = b.deep - 0.35f, high = b.eaves - 0.35f;
         var hump = new BoneHump(mid - 0.4f, high);
         Humped(r, mid, front, back, hump, tall ? 4 : 3, s, seed);
-        float screen = front + 0.32f, z0 = screen + 0.62f, room = Clear(hump);
+        float screen = front + 0.32f, z0 = screen + 1.0f, room = Clear(hump);
         BoneParts.Screen(r, mid, screen, hump.Grown(-0.03f), -1, seed + 1, s, mid);
         BoneParts.Screen(r, mid, back - 0.3f, hump.Grown(-0.03f), 1, seed + 2, s);
         BoneParts.Doorway(r, mid, screen, z0, BoneDoors.Stuff.Plates, s, face: front - 0.05f, crossed: false);
@@ -312,11 +312,11 @@ public static class BoneLandingKit
 
     static BoneHump HeapOf(float reach, float high) => new(reach, high);
 
-    static float HeapAt(float reach, float apex, float y) => reach * Mathf.Max(0.02f, 1f - Mathf.Pow(Mathf.Clamp01(y / apex), 1.75f));
+    static float HeapAt(float reach, float apex, float y) => reach * Mathf.Max(0.02f, 1f - Mathf.Pow(Mathf.Clamp01(y / apex), 2.2f));
 
     static void Heap(KitRecipe r, float cx, float cz, float reach, float apex, Standing s, int seed, float doorHalf, float doorHigh)
     {
-        const int layers = 9, sides = 16;
+        const int layers = 9, sides = 26;
         r.Begin(KitPart.Pitch, BoneParts.Kelp);
         int k = 0;
         for (int l = 0; l < layers; l++)
@@ -327,14 +327,14 @@ public static class BoneLandingKit
             {
                 float turn = 360f * (i + 0.5f * (l % 2) + 0.2f * KitNoise.Hash(seed, k, 7351)) / n, m = (a + b) * 0.5f;
                 var way = Quaternion.Euler(0f, turn, 0f) * Vector3.back;
-                float cross = Mathf.Abs(way.x * m), wide = 2f * Mathf.PI * m / n * 1.24f;
-                if (way.z < 0f && y0 < doorHigh - 0.1f && cross < doorHalf + wide * 0.3f) continue;
-                float hang = 0.08f + 0.24f * U(seed, k, 7353);
-                string look = U(seed, k, 7355) < 0.42f ? BoneParts.OldKelp : U(seed, k, 7355) > 0.8f ? BoneParts.NewKelp : BoneParts.Kelp;
-                var tilt = Quaternion.Euler(0f, turn, 0f) * Quaternion.Euler(90f - slope - 3f - 4f * U(seed, k, 7357), 0f, 0f);
+                float cross = Mathf.Abs(way.x * m), wide = 2f * Mathf.PI * m / n * 1.3f;
+                if (way.z < 0f && y0 < doorHigh - 0.1f && cross < doorHalf + wide * 0.55f) continue;
+                float hang = 0.06f + 0.5f * U(seed, k, 7353) * U(seed, k, 7354);
+                string look = U(seed, k, 7355) < 0.26f ? BoneParts.OldKelp : U(seed, k, 7355) > 0.8f ? BoneParts.NewKelp : BoneParts.Kelp;
+                var tilt = Quaternion.Euler(0f, turn, 0f) * Quaternion.Euler(90f - slope - 2f - 5f * U(seed, k, 7357), 0f, 6f * KitNoise.Hash(seed, k, 7358));
                 var mid = new Vector3(cx, (y0 + y1) * 0.5f, cz) + way * m;
                 r.near.Add(new KitSolid(SolidShape.Box, look, r.parts.Count - 1, mid + tilt * new Vector3(0f, -hang * 0.5f, -0.05f), new Vector3(wide, length + hang + 0.08f, 0.09f), tilt, 0));
-                r.near.Add(new KitSolid(SolidShape.Box, BoneParts.NewKelp, r.parts.Count - 1, mid + tilt * new Vector3(0f, 0f, 0.03f), new Vector3(wide * 1.12f, length + 0.12f, 0.07f), tilt, 0));
+                if (i % 2 == 0 && !(way.z < 0f && y0 < doorHigh - 0.1f && cross < doorHalf + wide * 1.1f)) r.near.Add(new KitSolid(SolidShape.Box, BoneParts.NewKelp, r.parts.Count - 1, mid + tilt * new Vector3(0f, 0f, 0.03f), new Vector3(wide * 2f, length + 0.12f, 0.07f), tilt, 0));
             }
         }
     }
@@ -378,10 +378,9 @@ public static class BoneLandingKit
         float each = pair ? b.wide * 0.5f : b.wide, apex = b.eaves - 0.55f;
         for (int k = 0; k < (pair ? 2 : 1); k++)
         {
-            float reach = each * 0.5f - 0.18f - (k == 1 ? 0.14f : 0f), cx = each * (k + 0.5f), cz = b.deep - reach - 0.25f, high = apex - (k == 1 ? 0.45f : 0f);
+            float reach = each * 0.5f - 0.18f - (k == 1 ? 0.14f : 0f), cx = each * (k + 0.5f), cz = b.deep - reach - 0.25f, high = apex - (k == 1 ? 0.25f : 0f);
             HutAt(r, cx, cz, reach, high, s, seed + k * 31, 0.62f, 2.3f);
-            float front = cz - reach - (pair ? 0.35f : 0.42f), room = HeapAt(reach, high, KitRecipe.HeadRoom + 0.12f) - KitRecipe.Body - 0.28f;
-            room = Mathf.Max(0.32f, Mathf.Min(room, room * 0.78f + 0.1f));
+            float front = cz - reach - (pair ? 0.35f : 0.42f), room = Mathf.Max(0.3f, (HeapAt(reach, high, KitRecipe.HeadRoom + 0.08f) - 0.24f) * 0.707f - KitRecipe.Body);
             Porch(r, cx, Mathf.Max(0.15f, front), cz - reach * 0.62f, 0.88f, 2.62f, s, seed + 11 + k, BoneDoors.Stuff.Mat, cz - room);
             BoneParts.InnerFloor(r, cx - reach * 0.7f, cz - reach * 0.7f, cx + reach * 0.7f, cz + reach * 0.7f, BoneParts.Sand);
             r.Room(new Vector3(cx - room, BoneParts.Floor, cz - room), new Vector3(cx + room, 2f, cz + room));
@@ -397,9 +396,9 @@ public static class BoneLandingKit
         string form = b.household.use;
         var s = b.household.standing;
         bool store = form == "store", shop = form == "oil seller";
-        float w = b.wide, d = b.deep, front = shop ? 0.35f : 0.3f, thick = 0.5f, high = store ? 4.7f : shop ? 2.75f : 2.0f, mid = w * 0.5f, left = shop ? 0.2f : 0.25f, right = w - left, back = d - 0.25f, bone = store ? 0.62f : 0.5f, wide = store ? 1.5f : 1f, doorTop = store ? 2.3f : 2.08f;
+        float w = b.wide, d = b.deep, front = shop ? 0.35f : 0.3f, thick = 0.5f, high = store ? 4.7f : shop ? 2.75f : 2.28f, mid = w * 0.5f, left = shop ? 0.2f : 0.25f, right = w - left, back = d - 0.25f, bone = store ? 0.62f : 0.5f, wide = store ? 1.5f : 1f, doorTop = store ? 2.3f : 2.08f;
         float door = mid;
-        bool Gap(float at, float y) => Mathf.Abs(left + at - door) < wide * 0.5f + bone * 0.36f && y < doorTop + bone * 0.4f;
+        bool Gap(float at, float y) => Mathf.Abs(left + at - door) < wide * 0.5f + bone * 0.58f && y < doorTop + bone * 0.66f;
         bool Loading(float at, float y) => store && Mathf.Abs(left + at - door) < 0.95f && y > 2.85f && y < 4.5f;
         float foot(float _) => -BoneParts.Sunk;
         float top(float x) => high - 0.06f * Mathf.Abs(KitNoise.Hash(seed, (int)(x * 2f), 7371));
@@ -410,9 +409,9 @@ public static class BoneLandingKit
         foreach (float x in new[] { left + 0.24f, right - 0.24f })
             for (float y = -BoneParts.Sunk; y < high - 0.1f; y += 0.52f) BoneParts.Drum(r, U(seed, (int)(x * 9f + y * 5f), 7373) < 0.3f ? BoneParts.OldBone : BoneParts.Vertebra, new Vector3(x, y, front + 0.2f), 0.86f, 0.54f, 70f * y, true);
         float inner = front + thick;
-        BoneParts.Doorway(r, door, front + 0.12f, inner + 0.72f, shop ? BoneDoors.Stuff.Plates : BoneDoors.Stuff.Planks, s, wide, store ? 2.2f : 1.98f, front - 0.2f, !store);
+        BoneParts.Doorway(r, door, front + 0.12f, inner + 1.2f, shop ? BoneDoors.Stuff.Plates : BoneDoors.Stuff.Planks, s, wide, store ? 2.2f : 1.98f, front - 0.2f, !store);
         BoneParts.InnerFloor(r, left + thick * 0.8f, front + 0.1f, right - thick * 0.8f, back - thick * 0.8f);
-        r.Room(new Vector3(left + thick + 0.5f, BoneParts.Floor, inner + 0.72f), new Vector3(right - thick - 0.5f, 2f, back - thick - 0.5f));
+        r.Room(new Vector3(left + thick + 0.55f, BoneParts.Floor, inner + 1.2f), new Vector3(right - thick - 0.5f, 2f, back - thick - 0.5f));
         if (shop) Blades(r, left, right, front, back, high, seed);
         else
         {
@@ -511,7 +510,6 @@ public static class BoneLandingKit
         }
         BoneParts.Roof(r, mid, front + 0.25f, back - 0.25f, hump, seed, s, 0.33f);
         foreach (float side in new[] { -1f, 1f }) BoneParts.Bowed(r, BoneParts.Rib, new Vector3(mid + side * hump.At(0.33f).x, hump.At(0.33f).y + 0.02f, front - 0.2f), new Vector3(mid + side * hump.At(0.33f).x, hump.At(0.33f).y + 0.02f, back + 0.2f), Vector3.zero, 0.08f, 0.06f, 1, KitPart.Beam);
-        BoneParts.Block(r, KitPart.Floor, BoneParts.Sand, new Vector3(0.6f, -0.04f, 0.4f), new Vector3(w - 0.6f, BoneParts.Floor, 11.4f));
         float hearth = 7.1f;
         BoneParts.Block(r, KitPart.Wall, BoneParts.Shingle + KitMesh.Worn, new Vector3(mid - 2.6f, -0.1f, hearth - 1.05f), new Vector3(mid + 2.6f, 0.95f, hearth + 1.1f));
         BoneParts.Wall(r, new Vector3(mid - 2.65f, 0f, hearth - 1.1f), new Vector3(mid + 2.65f, 0f, hearth - 1.1f), _ => -0.1f, _ => 1.12f, 0.36f, 0.42f, seed + 20, (x, y) => (Mathf.Abs(x - 1.35f) < 0.5f || Mathf.Abs(x - 3.95f) < 0.5f) && y < 0.72f, true, 0.4f, false);
@@ -540,7 +538,6 @@ public static class BoneLandingKit
     {
         int seed = b.seed;
         float w = b.wide, d = b.deep, mid = w * 0.5f;
-        BoneParts.Block(r, KitPart.Floor, BoneParts.Sand, new Vector3(0.2f, -0.04f, 0.2f), new Vector3(w - 0.2f, BoneParts.Floor, d - 0.2f));
         const int bays = 5;
         foreach (int side in new[] { -1, 1 })
         {
@@ -585,7 +582,7 @@ public static class BoneLandingKit
         BoneParts.Fronds(r, At(0.8f), At(0.93f), 0.7f, seed + 3, Standing.Middle, 0.8f);
     }
 
-    static void Stall(KitRecipe r, Vector3 at, float turn, int kind, int seed)
+    public static void Stall(KitRecipe r, Vector3 at, float turn, int kind, int seed)
     {
         var by = Quaternion.Euler(0f, turn, 0f);
         Counter(r, at, turn, 1.9f, seed);
@@ -613,6 +610,14 @@ public static class BoneLandingKit
                 for (int i = 0; i < 4; i++) BoneParts.Slab(r, i % 2 == 0 ? BoneParts.Kelp : BoneParts.NewKelp, On(-0.6f + 0.4f * i, 0.09f, 0f), new Vector3(0.42f, 0.16f, 0.5f), by * Quaternion.Euler(0f, 14f * i, 0f));
                 break;
         }
+        for (int i = 0; i < 6; i++)
+        {
+            var hung = at + by * new Vector3(-0.85f + 0.34f * i, 2.12f, 0.34f);
+            if (kind is 0 or 1) BoneParts.Split(r, hung, 0.5f + 0.14f * U(seed, i, 7441), turn, seed + i);
+            else if (kind is 2 or 4) BoneParts.Slab(r, BoneParts.Baleen, hung + Vector3.down * 0.3f, new Vector3(0.11f, 0.6f, 0.02f), by * Quaternion.Euler(0f, 0f, 5f * KitNoise.Hash(seed, i, 7443)));
+            else BoneParts.Slab(r, i % 2 == 0 ? BoneParts.Dyed : BoneParts.Rye, hung + Vector3.down * 0.32f, new Vector3(0.24f, 0.62f + 0.12f * (i % 3), 0.02f), by);
+        }
+        BoneParts.Bowed(r, BoneParts.OldRib, at + by * new Vector3(-1.2f, 2.14f, 0.34f), at + by * new Vector3(1.2f, 2.14f, 0.34f), Vector3.zero, 0.035f, 0.03f, 1, KitPart.Beam);
         BoneParts.Basket(r, at + by * new Vector3(-0.75f, 0f, -0.68f), 0.5f, 0.34f, seed, kind == 0 ? BoneParts.Fish : kind == 5 ? BoneParts.NewKelp : null);
         BoneParts.Pot(r, at + by * new Vector3(0.7f, 0f, -0.66f), 0.42f, 0.4f, seed + 1);
     }
@@ -663,6 +668,7 @@ public static class BoneLandingKit
                 BoneParts.Bowed(r, BoneParts.Vertebra, at + Vector3.up * 0.3f, at + new Vector3(0f, 1.15f + 0.4f * U(seed, n, 7431), 0.35f), Vector3.zero, 0.17f, 0.07f, 1);
             }
         }
+        BoneParts.Canal(r, crown[0], 1.2f, Quaternion.LookRotation((crown[1] - crown[0]).normalized, Vector3.up));
         var far = HallHump(HallPairs - 1, mid - 1.1f);
         float end = first + step * (HallPairs - 1) - 0.9f;
         GreatScreen(r, mid, end, far.Grown(-0.45f), seed);

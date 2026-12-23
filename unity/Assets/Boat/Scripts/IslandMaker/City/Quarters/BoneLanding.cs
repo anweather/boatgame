@@ -47,7 +47,7 @@ public static class BoneLanding
     public static readonly BoneHouse[] Houses =
     {
         new(BoneQuarterPart.Landing, "Peva's inn", H, "inn", 251f, 258f, 262f, 8f, 14f, 6.2f, High, "innkeeper"),
-        new(BoneQuarterPart.Landing, "the quay-keeper's", H, "side-on", 213f, 256f, 5f, 8.6f, 5f, 3.7f, Mid, "quay-keeper"),
+        new(BoneQuarterPart.Landing, "the quay-keeper's", H, "side-on", 209.2f, 257f, 4f, 8.6f, 5f, 3.7f, Mid, "quay-keeper"),
 
         new(BoneQuarterPart.Works, "the try-works", BoneLandingKit.TryWorks, "try-works", 151f, 281.5f, 180f, 11f, 12f, 8.6f, Mid, "try-boilers", false),
         new(BoneQuarterPart.Works, "the bone store", V, "store", 179.5f, 257f, 5f, 9f, 11f, 8f, Mid, "rib-setters", false),
@@ -69,30 +69,37 @@ public static class BoneLanding
         new(BoneQuarterPart.Market, "Zehovak's bone shop", H, "carver", 259f, 177.8f, 3f, 5.4f, 10f, 3.6f, Mid, "bone carver"),
         new(BoneQuarterPart.Market, "Ravath's oil shop", V, "oil seller", 268f, 178.2f, 0f, 6f, 8f, 4.2f, High, "oil seller"),
         new(BoneQuarterPart.Market, "Mago's baleen shop", H, "baleen maker", 277.5f, 178f, 358f, 5.6f, 9f, 5.6f, High, "baleen maker"),
-        new(BoneQuarterPart.Market, "the chandler's loft", H, "loft", 249.6f, 203f, 62f, 4.6f, 8.6f, 5.6f, Mid, "chandler"),
+        new(BoneQuarterPart.Market, "the chandler's loft", H, "loft", 249.8f, 204f, 62f, 4.8f, 8.6f, 6.1f, Mid, "chandler"),
 
-        new(BoneQuarterPart.Ribs, "Kesh the rib-setter's", H, "low", 243.6f, 222f, 57f, 4.4f, 7.6f, 3.5f, Mid, "rib-setter"),
-        new(BoneQuarterPart.Ribs, "the two Halis'", H, "double", 214.8f, 226f, 97f, 7.8f, 7.6f, 3.7f, Mid, "lamp trimmers"),
-        new(BoneQuarterPart.Ribs, "Borun's", H, "loft", 215.6f, 215f, 91f, 4.5f, 8.4f, 5.3f, Mid, "whaler"),
-        new(BoneQuarterPart.Ribs, "Neva's", H, "low", 215.6f, 205f, 89f, 4.3f, 7.4f, 3.4f, Mid, "weaver"),
-        new(BoneQuarterPart.Ribs, "Tamsa's", H, "low", 228.8f, 214.5f, 270f, 4.3f, 7.6f, 3.5f, Mid, "fisher"),
-        new(BoneQuarterPart.Ribs, "old Ferro's", H, "loft", 228.5f, 204.5f, 269f, 4.5f, 8.2f, 5.2f, Mid, "whaler"),
+        new(BoneQuarterPart.Ribs, "Lorrin the pilot's", H, "low", 220.6f, 252.6f, 66f, 4.4f, 7.6f, 3.6f, Mid, "pilot"),
+        new(BoneQuarterPart.Ribs, "the sail-mender's", H, "loft", 247.4f, 245.4f, 244f, 4.6f, 8.4f, 5.4f, Mid, "sail mender"),
+        new(BoneQuarterPart.Ribs, "Kesh the rib-setter's", H, "loft", 243.4f, 221.6f, 57f, 4.6f, 8f, 5.7f, Mid, "rib-setter"),
+        new(BoneQuarterPart.Ribs, "the two Halis'", H, "double", 216.6f, 226.4f, 95f, 7.8f, 7.6f, 3.7f, Mid, "lamp trimmers"),
+        new(BoneQuarterPart.Ribs, "Borun's", H, "loft", 216.3f, 215.6f, 90f, 4.5f, 8.4f, 5.3f, Mid, "whaler"),
+        new(BoneQuarterPart.Ribs, "Neva's", H, "low", 216.7f, 206.4f, 90f, 4.3f, 7.4f, 3.4f, Mid, "weaver"),
+        new(BoneQuarterPart.Ribs, "Tamsa's", H, "low", 227.4f, 214.2f, 270f, 4.3f, 7.6f, 3.5f, Mid, "fisher"),
+        new(BoneQuarterPart.Ribs, "old Ferro's", H, "loft", 227.7f, 204.8f, 270f, 4.5f, 8.2f, 5.2f, Mid, "whaler"),
         new(BoneQuarterPart.Ribs, "Sidra's", H, "side-on", 236.4f, 189.5f, 145f, 8.4f, 4.9f, 3.6f, Mid, "comb cutter"),
-        new(BoneQuarterPart.Ribs, "Arrin's", H, "low", 262f, 240f, 188f, 4.4f, 7.4f, 3.4f, Mid, "fisher"),
-        new(BoneQuarterPart.Ribs, "the two Jorans'", H, "double", 273f, 239f, 172f, 7.6f, 7.4f, 3.6f, Mid, "boat menders"),
-        new(BoneQuarterPart.Ribs, "Maru's", H, "loft", 273.6f, 221f, 355f, 4.5f, 8.4f, 5.4f, Mid, "whaler"),
+        new(BoneQuarterPart.Ribs, "Arrin's", H, "low", 262.4f, 239f, 186f, 4.4f, 7.4f, 3.4f, Mid, "fisher"),
+        new(BoneQuarterPart.Ribs, "the two Jorans'", H, "double", 272.4f, 238.6f, 174f, 7.6f, 7.4f, 3.6f, Mid, "boat menders"),
+        new(BoneQuarterPart.Ribs, "Maru's", H, "loft", 272.4f, 222.2f, 355f, 4.5f, 8.4f, 5.4f, Mid, "whaler"),
         new(BoneQuarterPart.Ribs, "Ilse's", H, "side-on", 292f, 246.5f, 155f, 8.6f, 4.9f, 3.6f, Mid, "kelp dyer"),
-        new(BoneQuarterPart.Ribs, "Pell's", H, "low", 299.5f, 229.5f, 330f, 4.4f, 7.6f, 3.5f, Mid, "fisher"),
+        new(BoneQuarterPart.Ribs, "Pell's", H, "low", 298.4f, 231.2f, 330f, 4.4f, 7.6f, 3.5f, Mid, "fisher"),
+        new(BoneQuarterPart.Ribs, "Wenna's", H, "low", 292.6f, 223.4f, 264f, 4.3f, 7.2f, 3.4f, Mid, "fish salter"),
+        new(BoneQuarterPart.Ribs, "Osk's", H, "double", 308f, 235f, 318f, 7.6f, 7.2f, 3.6f, Mid, "whalers"),
         new(BoneQuarterPart.Ribs, "Goran's", H, "low", 309f, 258.5f, 130f, 4.3f, 7.2f, 3.4f, Mid, "net mender"),
 
         new(BoneQuarterPart.Brow, "the lamp-master's", H, "loft", 305f, 200f, 187f, 4.8f, 9f, 5.8f, High, "lamp-master"),
         new(BoneQuarterPart.Brow, "the count-keeper's", H, "double", 319f, 193.6f, 205f, 8f, 8f, 3.9f, High, "count-keeper"),
+        new(BoneQuarterPart.Brow, "the ship-chandler's widow's", H, "loft", 311f, 178.5f, 28f, 4.7f, 8.6f, 5.6f, High, "money lender"),
         new(BoneQuarterPart.Brow, "Teyo's", H, "side-on", 327.5f, 161f, 96f, 9f, 5.2f, 3.9f, High, "ship's master"),
-        new(BoneQuarterPart.Brow, "the ambergris widow's", H, "low", 317f, 153f, 15f, 4.8f, 8f, 3.7f, High, "ambergris seller"),
+        new(BoneQuarterPart.Brow, "the ambergris widow's", H, "low", 325.8f, 172.6f, 40f, 4.8f, 8f, 3.7f, High, "ambergris seller"),
 
-        new(BoneQuarterPart.Brow, "the rib hall", BoneLandingKit.RibHall, "hall", 253f, 102.5f, 270f, 20f, 60f, 20f, High, "the listeners", false),
-        new(BoneQuarterPart.Brow, "the listeners' house", H, "low", 196f, 94f, 70f, 4.8f, 8f, 3.7f, High, "listener"),
+        new(BoneQuarterPart.Brow, "the rib hall", BoneLandingKit.RibHall, "hall", 248f, 95f, 312f, 20f, 60f, 20f, High, "the listeners", false),
+        new(BoneQuarterPart.Brow, "the listeners' house", H, "low", 199f, 99f, 55f, 4.8f, 8f, 3.7f, High, "listener"),
     };
+
+    public static readonly (float x, float z, float wide, float deep, float turn)[] Gardens = { (249f, 163.8f, 17f, 4.6f, 3f), (268.5f, 162.6f, 16f, 4.8f, -2f), (251.5f, 149.8f, 18f, 5f, 2f), (271.5f, 147.6f, 17f, 5f, -4f), (255f, 141.6f, 16f, 4.6f, 2f), (274f, 139.4f, 15f, 4.6f, -4f) };
 
     static readonly Lazy<Dictionary<string, float>> floors = new(() => Houses.ToDictionary(h => h.name, Floored));
 
@@ -120,7 +127,12 @@ public static class BoneLanding
     public static EarthPad Yard(BoneHouse h)
     {
         bool hall = h.kit == BoneLandingKit.RibHall;
-        float front = hall ? 0.2f : YardFront, side = hall ? 0.2f : YardSide, back = hall ? 0.2f : YardBack;
+        float ahead = YardFront;
+        for (float s = 0f; s < YardFront; s += 0.05f)
+            foreach (var w in BoneLandingWays.All)
+                foreach (float x in new[] { -0.5f, 0f, 0.5f })
+                    if (w.Off(h.Door + h.Front * s + new Vector2(-h.Front.y, h.Front.x) * (x * h.wide), out _, out _) < w.half + 0.35f) ahead = Mathf.Min(ahead, Mathf.Max(0.1f, s - 0.05f));
+        float front = hall ? 0.2f : ahead, side = hall ? 0.2f : YardSide, back = hall ? 0.2f : YardBack;
         return new EarthPad(h.at + h.Front * ((front - back) * 0.5f), h.wide + side * 2f, h.deep + front + back, FishingQuarter.Bearing(h.Front), FloorOf(h) - 0.06f, hall ? 0.3f : 0.85f);
     }
 
@@ -157,6 +169,11 @@ public static class BoneLanding
             plan.buildings.Add(Building(h));
             plan.pads.Add(Yard(h));
             plan.ways.Add((DoorPath(h).line, 0.45f));
+        }
+        foreach (var g in Gardens)
+        {
+            float turn = g.turn * Mathf.Deg2Rad;
+            plan.pads.Add(new EarthPad(new Vector2(g.x, g.z), g.wide, g.deep, g.turn, GroundWorks.Balanced(Ground.Height, new Vector2(g.x, g.z), new Vector2(Mathf.Sin(turn), Mathf.Cos(turn)), g.wide, g.deep), 0.9f));
         }
         foreach (var w in BoneLandingWays.All) plan.ways.Add((w.line, w.half));
         plan.pieces.AddRange(BoneLandingWorks.Of(new GroundWorks((x, z) => Ground.Height(x, z), (x, z) => GroundWorks.EarthStands, plan.Worked())));

@@ -228,10 +228,10 @@ public sealed class KitMesh
         if (!inRecipe || perSolid) Place(corner + turn * s.at);
         solids++;
         var k = Of(s.look);
-        var form = plainBones || plain || s.bone == BoneForm.Plain ? Bone.None : s.bone != BoneForm.Fitted ? Bone.Vertebra : BoneOf(s.look);
+        var form = plainBones || plain || s.bone == BoneForm.Plain ? Bone.None : s.bone == BoneForm.Rib ? Bone.Rib : s.bone != BoneForm.Fitted ? Bone.Vertebra : BoneOf(s.look);
         if (form != Bone.None && (s.shape == SolidShape.Box || s.shape == SolidShape.Round))
         {
-            if (s.bone != BoneForm.Fitted) Laid(k, s, (int)s.bone - (int)BoneForm.AlongX, corner, turn, mirrorFrontage);
+            if (s.bone is BoneForm.AlongX or BoneForm.AlongY or BoneForm.AlongZ) Laid(k, s, (int)s.bone - (int)BoneForm.AlongX, corner, turn, mirrorFrontage);
             else if (form == Bone.Rib) Rib(k, s, corner, turn, mirrorFrontage);
             else Vertebra(k, s, corner, turn, mirrorFrontage);
             return;
