@@ -6,6 +6,7 @@ import { Body, Eye, Ladder, Run, Solid, Walk } from './body.js';
 import { Folk } from './people.js';
 import { Together, Who } from './friends.js';
 import { Life } from './life.js';
+import { Slides } from './manners.js';
 import { Marks } from './marks.js';
 import { Finds } from './finds.js';
 import { Evening, goneAt } from './evening.js';
@@ -14,10 +15,10 @@ import './talk.js';
 
 const $ = (id) => document.getElementById(id), touch = matchMedia('(pointer: coarse)').matches;
 const small = touch || Math.min(screen.width, screen.height) < 600, debug = location.hash.endsWith('debug');
-const state = { t: 0.5, want: 0.5, yaw: 0, pitch: 0, keys: new Set(), stick: null, look: null, high: 0, walking: false, who: 0, waves: 0, hourTurn: 0, same: true, sat: null, climb: null, air: 0 };
+const state = { t: 0.5, want: 0.5, yaw: 0, pitch: 0, keys: new Set(), stick: null, look: null, high: 0, walking: false, who: 0, waves: 0, hourTurn: 0, same: true, sat: null, climb: null, air: 0, words: { size: 0, glow: 0, under: 0 } };
 const canvas = $('view');
 const together = new Together({ onChange: () => company() }), marks = new Marks($('marks')), finds = new Finds($('birds'), $('house'));
-let drawn = null, body = null, solid = null, list = [], began = 0, frames = [], people = null, folk = null, life = null, key = null;
+let slides = new Slides(), drawn = null, body = null, solid = null, list = [], began = 0, frames = [], people = null, folk = null, life = null, key = null;
 
 const shown = (id, on) => $(id).classList.toggle('on', on);
 const wait = () => new Promise((r) => setTimeout(r, 0));
@@ -112,6 +113,7 @@ async function enter(place, came = null) {
       if (!came || drawn.town !== town) return;
       folk = came;
       drawn.peopled(folk);
+      slides = new Slides();
       life = town.facts.life ? new Life(folk, town, new Body(solid, town.facts.water)) : null;
       together.enter(place.key, town, folk);
     });
@@ -238,7 +240,7 @@ function frame(now) {
 
 function lives(dt, eye, stood, others) {
   if (!life) return [];
-  const clock = (Date.now() / 1000) % 86400, me = { at: stood, vel: state.stoodAt ? stood.map((v, i) => (v - state.stoodAt[i]) / Math.max(dt, 1e-3)) : [0, 0, 0] };
+  const clock = (Date.now() / 1000) % 86400, me = { at: stood, low: state.low, vel: state.stoodAt ? stood.map((v, i) => (v - state.stoodAt[i]) / Math.max(dt, 1e-3)) : [0, 0, 0] };
   state.stoodAt = stood;
   life.sees = (at) => within(drawn.seen, [at[0] - 1, at[1], at[2] - 1], [at[0] + 1, at[1] + 2, at[2] + 1]);
   life.gone = state.gone;
@@ -289,8 +291,7 @@ function moved(dt) {
   }
   const was = [...body.at], high = state.high;
   body.step(dt, vx * dt, vz * dt, jumped);
-  const apart = life?.keepsOff(body.at);
-  if (apart && body.stands) body.move(apart[0] * Math.min(1, dt * 22), apart[1] * Math.min(1, dt * 22));
+  if (life && body.stands) slides.step(body, [body.at[0], body.at[1] + state.low, body.at[2]], [vx, vz], dt, life.all, was);
   const up = body.at[1] - was[1], far = Math.hypot(body.at[0] - was[0], body.at[2] - was[2]);
   if (up > 0.5 && up < 3 && far < 1.2) state.climb = { from: [was[0], high, was[2]], u: 0 };
   state.air = body.stands || body.swims ? 0 : state.air + dt;
@@ -451,6 +452,17 @@ $('sit').addEventListener('click', () => {
   shown('panel', false);
   sits();
 });
+for (const name of ['size', 'glow', 'under']) {
+  const at = $(`words-${name}`), most = Number(at.max) || 1, was = Math.max(0, Math.min(most, Math.round(Number(kept(`words ${name}`) ?? 0)) || 0)), box = at.type === 'checkbox';
+  state.words[name] = was;
+  if (box) at.checked = was > 0;
+  else at.value = was;
+  at.addEventListener('input', () => {
+    state.words[name] = box ? Number(at.checked) : Number(at.value);
+    kept(`words ${name}`, String(state.words[name]));
+    at.blur();
+  });
+}
 $('same').addEventListener('change', (e) => (state.same = e.target.checked));
 $('back').addEventListener('click', () => {
   Object.assign(state, { sat: null, climb: null, ladder: null, wakes: null, rises: null });

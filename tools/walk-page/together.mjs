@@ -13,7 +13,7 @@ mkdirSync(frames, { recursive: true });
 const { page, said, close } = await opened(join(here, 'out'), key, { size, phone: size[0] < 600 });
 await page.addStyleTag({ content: '#hint,#debug{display:none!important}' });
 await page.evaluate(async ({ rate, lost, many, t, to, begin }) => {
-  const w = window.walk, { Body } = await import('./body.js'), { Friend, believed, bounds } = await import('./friends.js');
+  const w = window.walk, { Body } = await import('./body.js'), { Slides } = await import('./manners.js'), { Friend, believed, bounds } = await import('./friends.js');
   w.state.walking = false;
   const from = begin, [x, y, z] = begin ?? w.body.home, look = w.drawn.town.facts.look, a = Math.atan2((to?.[0] ?? look[0]) - x, (to?.[1] ?? look[2]) - z), S = Math.sin(a), C = Math.cos(a), all = [];
   for (let i = 0; i < many; i++) {
@@ -67,8 +67,9 @@ await page.evaluate(async ({ rate, lost, many, t, to, begin }) => {
       life.hour(t > 0.7 ? 'dusk' : 'noon', eye.at, now + 9000);
       w.figures_ = life.step(part, now + 9000, eye.at, [{ at: eye.at, vel: [0, 0, 0] }, ...all.filter((o) => o.f.at).map((o) => ({ at: o.f.at, vel: o.f.vel }))], 90);
       for (const o of all) {
-        const off = life.keepsOff(o.b.at);
-        if (off) o.b.move(off[0] * 0.36, off[1] * 0.36);
+        const was = o.stoodAt ?? [...o.b.at];
+        (o.slides ??= new Slides()).step(o.b, [o.b.at[0], o.b.at[1] + 1.6, o.b.at[2]], [(o.b.at[0] - was[0]) / part, (o.b.at[2] - was[2]) / part], part, life.all, was);
+        o.stoodAt = [...o.b.at];
       }
       w.lens = { mid, high: (w.lens?.high ?? eye.at[1]) + (eye.at[1] - (w.lens?.high ?? eye.at[1])) * 0.12 };
     }
