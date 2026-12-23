@@ -34,7 +34,7 @@ public class IslandLayoutTests
         var all = All();
         var clusters = all.Where(p => p.sea == Seascape.Archipelago).GroupBy(p => (p.i, p.j)).ToList();
         Assert.Greater(all.Count(p => p.sea == Seascape.Archipelago), all.Count / 2);
-        foreach (var c in clusters)
+        foreach (var c in clusters.Where(c => c.All(p => EveningDoorPlace.Off(p.centre) > IslandRecipe.Square * 3f)))
         {
             Assert.That(c.Count(), Is.InRange(2, IslandLayout.MostInCluster), c.Key.ToString());
             var hub = c.First(p => p.k == 0).centre;

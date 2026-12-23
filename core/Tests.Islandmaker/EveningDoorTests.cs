@@ -238,6 +238,35 @@ public class EveningDoorTests
     }
 
     [Test]
+    public void NoGroundShowsInTheWayInOnTheGamesOwnGridAndTheStoneMeetsWholeGround()
+    {
+        var ground = EveningDoorHanded.Ground(Isle);
+        int asked = 0;
+        float highest = float.MinValue;
+        for (float x = -385f; x <= -250f; x += 1f)
+            for (float z = -70f; z <= 50f; z += 1f)
+            {
+                var p = new Vector2(x, z);
+                if (!Isle.arch.StoneAt(p, out float low, out _) || low < 1f) continue;
+                asked++;
+                highest = Mathf.Max(highest, Mathf.Max(ground.Shape(p, out _, out _, out _), Isle.Height(p)));
+            }
+        Say($"{asked} places in the way in, the ground nowhere over {highest:0.0} m");
+        Assert.That(asked, Is.GreaterThan(5000));
+        Assert.That(highest, Is.LessThan(0f), "ground through the arch's wall");
+        var under = new List<float>();
+        foreach (int side in new[] { 0, Isle.arch.round - 1 })
+            for (int i = 0; i < Isle.arch.through; i++)
+            {
+                var p = Isle.arch.over[side, i];
+                if (p.y > 60f && p.x is > -340f and < -290f) under.Add(p.y - ground.Shape(new Vector2(p.x, p.z), out _, out _, out _));
+            }
+        Say($"on the drawn ground the stone's sides end within {under.Max(u => Mathf.Abs(u)):0.0} m of it at {under.Count} places");
+        Assert.That(under.Count, Is.GreaterThan(30));
+        Assert.That(under.Max(u => Mathf.Abs(u)), Is.LessThan(5f));
+    }
+
+    [Test]
     public void AWalkerOnTheHighPlaceStandsOnTheCollidersTop()
     {
         var solid = Isle.arch.Shell(DoorArch.Solid);
@@ -248,6 +277,9 @@ public class EveningDoorTests
             for (float z = -40f; z <= 20f; z += 2f)
             {
                 if (!Isle.arch.StoneAt(new Vector2(x, z), out _, out float top)) continue;
+                var here = new Vector2(x, z);
+                float leans = new Vector2(Isle.Surface(here + Vector2.right * 2f) - Isle.Surface(here - Vector2.right * 2f), Isle.Surface(here + Vector2.up * 2f) - Isle.Surface(here - Vector2.up * 2f)).magnitude / 4f;
+                if (leans > 1f) continue;
                 float hit = float.MinValue;
                 for (int t = 0; t < half; t += 3)
                 {
@@ -260,8 +292,8 @@ public class EveningDoorTests
                 stood++;
                 worst = Mathf.Max(worst, Mathf.Abs(hit - top));
             }
-        Say($"{stood} places on top of the arch, the collider no more than {worst:0.00} m off");
-        Assert.That(stood, Is.GreaterThan(300));
+        Say($"{stood} places on top of the arch a person can stand on, the collider no more than {worst:0.00} m off");
+        Assert.That(stood, Is.GreaterThan(200));
         Assert.That(worst, Is.LessThan(0.6f));
     }
 

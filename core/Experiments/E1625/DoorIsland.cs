@@ -1,9 +1,9 @@
-// The Evening Door (#1625): a ring of green cliffs round a hidden bay, its one deep way in an arch of stone 95 m high and 92 m wide that the ship sails through; the ring sinks to a low neck of sand opposite, so the dawn stands in the door for whoever comes from the west, and each evening the sun comes in by it and lies across the water to the village.
+// The Evening Door (#1625): a ring of green cliffs round a hidden bay, its one deep way in an arch of stone 95 m high and 92 m wide that the ship sails through; the ring sinks to a low neck of sand opposite, so the dawn stands in the door for whoever comes from the west, and each evening the sun comes in by it and lies across the water to the village. The ground is cut away past the stone's own wall (CutTo) by more than a cell of the game's 4 m ground, so none of it shows in the way in, and the stone reaches past the cut (StoneTo) onto whole ground.
 using UnityEngine;
 
 public sealed class DoorIsland : SongIsland
 {
-    public const float HalfWide = 46f, Crown = 95f, DoorNorth = -10f, Sill = -13f;
+    public const float HalfWide = 46f, Crown = 95f, DoorNorth = -10f, Sill = -13f, CutTo = 1.13f, WholeFrom = 1.2f, StoneTo = 1.34f;
 
     public override string Key => "door";
     public override string Name => "The Evening Door";
@@ -78,7 +78,7 @@ public sealed class DoorIsland : SongIsland
     protected override float After(Vector2 p, float height)
     {
         if (!Way(p, out float aside)) return height;
-        float side = Mathf.Abs(aside) / 1.05f;
+        float side = Mathf.Abs(aside) / CutTo;
         if (side >= 1f) return p.x < -345f && height < 3f ? Mathf.Lerp(Mathf.Min(height, Sill), height, Shaping.Between(1f, 1.8f, side)) : height;
         return Mathf.Min(height, Sill + 9f * Mathf.Pow(side, 6f));
     }
@@ -88,7 +88,7 @@ public sealed class DoorIsland : SongIsland
     public override bool Vaulted(Vector2 p, out float under, out float over)
     {
         under = over = 0f;
-        if (!Way(p, out float aside) || Mathf.Abs(aside) >= 1.18f) return false;
+        if (!Way(p, out float aside) || Mathf.Abs(aside) >= WholeFrom) return false;
         over = Walled(p);
         under = Arched(p, aside);
         return over > under && over > 1f;
@@ -101,7 +101,7 @@ public sealed class DoorIsland : SongIsland
         over = new Vector3[Round + 1, Through + 1];
         for (int k = 0; k <= Round; k++)
         {
-            float u = 2f * k / Round - 1f, aside = 1.18f * Mathf.Sin(u * Mathf.PI * 0.5f);
+            float u = 2f * k / Round - 1f, aside = StoneTo * Mathf.Sin(u * Mathf.PI * 0.5f);
             Vector2 Stood(float x) => new(x, DoorNorth + aside * HalfWide * (1f + 0.07f * Shaping.Noise(x / 26f, DoorNorth / 60f, 91)));
             float Spare(float x) => Walled(Stood(x)) - Arched(Stood(x), aside);
             float middle = -300f;
@@ -113,7 +113,8 @@ public sealed class DoorIsland : SongIsland
                 float t = i / (float)Through, x = Mathf.Lerp(front, back, 0.5f - 0.5f * Mathf.Cos(t * Mathf.PI));
                 var p = Stood(x);
                 under[k, i] = new Vector3(p.x, Arched(p, aside), p.y);
-                over[k, i] = new Vector3(p.x, Mathf.Max(Walled(p), under[k, i].y), p.y);
+                float top = Mathf.Lerp(Walled(p), Mathf.Max(Height(p), 0f), Shaping.Between(WholeFrom, 0.5f * (WholeFrom + StoneTo), Mathf.Abs(aside)));
+                over[k, i] = new Vector3(p.x, Mathf.Max(top, under[k, i].y), p.y);
             }
         }
     }
