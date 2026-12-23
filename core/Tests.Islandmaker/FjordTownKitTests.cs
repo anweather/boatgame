@@ -122,28 +122,73 @@ public class FjordTownKitTests
         }
     }
 
-    [Test]
-    public void TheTownsTrianglesWholeAndPlainAreCountedByKind()
+    static (int whole, int rooms, int turf, int bare) Counted(KitMesh m)
     {
-        KitMesh Laid(IEnumerable<SettlementBuilding> some, bool plain)
+        int rooms = m.skins.Where(k => k.look.EndsWith(KitMesh.Indoors)).Sum(k => k.Triangles);
+        return (m.Triangles - rooms, rooms, m.thatchByCell.Values.Sum(c => c.fringed.triangles.Count / 3), m.thatchByCell.Values.Sum(c => c.bare.triangles.Count / 3));
+    }
+
+    static readonly Dictionary<string, SettlementPlan> parts = Parts();
+
+    static Dictionary<string, SettlementPlan> Parts()
+    {
+        var village = TestGroundVillages.Plan(FjordVillage.Key);
+        var made = new Dictionary<string, SettlementPlan>();
+        SettlementPlan Part(string name) => made[name] = new SettlementPlan(FjordTown.Key);
+        foreach (var kind in FjordTownKit.Kinds) Part(kind).buildings.AddRange(Of(kind));
+        var bounds = Part("walls, fences and gates");
+        bounds.bounds.AddRange(plan.bounds.Skip(village.bounds.Count));
+        bounds.gates.AddRange(plan.gates.Skip(village.gates.Count));
+        var things = Part("quay, bridges, boats and things");
+        things.pieces.AddRange(plan.pieces);
+        things.things.AddRange(plan.things.Skip(village.things.Count));
+        return made;
+    }
+
+    [Test]
+    public void TheWholeTownIsUnderItsBarAtEachDistance()
+    {
+        (int whole, int rooms, int turf, int bare) near = default;
+        int plain = 0, far = 0;
+        foreach (var (name, part) in parts)
         {
-            var mesh = plain ? new KitMesh { plain = true, leavesWithin = true } : new KitMesh();
-            foreach (var b in some) mesh.Add(Made(b), Vector3.zero, Quaternion.identity);
-            return mesh;
+            (int whole, int rooms, int turf, int bare) At(KitLevel level) => Counted(KitMesh.LaidAs(level, () => QuarterPieces.Village(part, Ground)));
+            var w = At(QuarterPieces.Near);
+            int p = At(QuarterPieces.Middle).whole, f = At(QuarterPieces.Skyline).whole;
+            TestContext.Out?.WriteLine($"{name}: whole {w.whole}, its rooms {w.rooms}, its turf {w.turf} ({w.bare} past the blades), plain {p}, far {f}");
+            near = (near.whole + w.whole, near.rooms + w.rooms, near.turf + w.turf, near.bare + w.bare);
+            plain += p;
+            far += f;
         }
-        int all = 0, far = 0;
-        foreach (var kind in FjordTownKit.Kinds)
+        TestContext.Out?.WriteLine($"the town: whole {near.whole}, its rooms {near.rooms}, its turf {near.turf} ({near.bare} past the blades), plain {plain}, far {far}");
+        Assert.Less(near.whole, 1450000, "whole");
+        Assert.Less(near.turf, 420000, "turf with its blades, near");
+        Assert.Less(near.bare, 260000, "turf past its blades");
+        Assert.Less(plain, 150000, "plain: D53's bar for a settlement at a distance");
+        Assert.Less(far, 12000, "far");
+    }
+
+    [Test]
+    public void EachBuildingsPlainAndFarShapesKeepItsOutline()
+    {
+        foreach (var b in plan.buildings.Where(b => b.kit != null))
         {
-            var of = Of(kind);
-            var whole = Laid(of, false);
-            int straw = whole.thatch.triangles.Count / 3, plain = Laid(of, true).Triangles;
-            TestContext.Out?.WriteLine($"{kind}: {of.Count}, {whole.Triangles} triangles whole and {straw} of turf, {plain} plain");
-            all += whole.Triangles;
-            far += plain;
+            var r = Made(b);
+            (Vector3 lo, Vector3 hi) Box(KitLevel level)
+            {
+                var m = KitMesh.LaidAs(level, () => { var k = KitMesh.Made(); k.Add(r, Vector3.zero, Quaternion.identity); return k; });
+                var all = m.skins.SelectMany(k => k.vertices).Where(v => v.y > 1.9f).ToList();
+                return (all.Aggregate(Vector3.Min), all.Aggregate(Vector3.Max));
+            }
+            var whole = Box(QuarterPieces.Near);
+            float slack = b.kit == FjordTownKit.Church ? 2.6f : 1.1f;
+            foreach (var (level, name, sides) in new[] { (QuarterPieces.Middle, "plain", 1.2f), (QuarterPieces.Skyline, "far", 2.4f) })
+            {
+                var o = Box(level);
+                Assert.AreEqual(whole.hi.y, o.hi.y, level == QuarterPieces.Middle ? slack : slack + 0.6f, $"{Named(b)}: its {name} shape's height");
+                foreach (var (x, y) in new[] { (whole.lo.x, o.lo.x), (whole.hi.x, o.hi.x), (whole.lo.z, o.lo.z), (whole.hi.z, o.hi.z) }) Assert.AreEqual(x, y, sides, $"{Named(b)}: its {name} shape's side");
+            }
         }
-        TestContext.Out?.WriteLine($"the town's eleven kinds: {all} whole, {far} plain");
-        Assert.Less(far, all);
-        Assert.Less(all, 1450000, "every kind's building whole, the turf's grass apart");
     }
 
     [Test]

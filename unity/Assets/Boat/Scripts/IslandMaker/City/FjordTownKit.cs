@@ -40,6 +40,22 @@ public static class FjordTownKit
         return r;
     }
 
+    public static void FarRoof(KitRecipe r, string roof, Vector3 lo, Vector3 hi, float turnY = 0f)
+    {
+        const float over = 0.3f, thick = 0.16f;
+        string wall = r.block[r.block.Count - 1].look;
+        r.Block(SolidShape.Prism, wall, lo + new Vector3(over, 0f, over), hi - new Vector3(over, over * 0.5f, over), turnY);
+        bool alongX = Mathf.Abs(turnY) > 45f;
+        float half = (alongX ? hi.z - lo.z : hi.x - lo.x) * 0.5f, run = alongX ? hi.x - lo.x : hi.z - lo.z, rise = hi.y - lo.y, a = Mathf.Atan2(rise, half), slope = Mathf.Sqrt(half * half + rise * rise);
+        for (int s = -1; s <= 1; s += 2)
+        {
+            var outward = alongX ? new Vector3(0f, 0f, s) : new Vector3(s, 0f, 0f);
+            var down = outward * Mathf.Cos(a) - Vector3.up * Mathf.Sin(a);
+            var up = outward * Mathf.Sin(a) + Vector3.up * Mathf.Cos(a);
+            r.block.Add(new KitSolid(SolidShape.Box, TimberParts.FarLook(roof), -1, new Vector3((lo.x + hi.x) * 0.5f, hi.y, (lo.z + hi.z) * 0.5f) + down * (slope * 0.5f), new Vector3(run, thick, slope + 0.05f), Quaternion.LookRotation(down, up), KitCost.Of(SolidShape.Box)));
+        }
+    }
+
     public static List<int> Shown(SettlementPlan plan, string kind, int count)
     {
         var all = Enumerable.Range(0, plan.buildings.Count).Where(i => plan.buildings[i].kit == kind).ToList();
@@ -262,7 +278,7 @@ public static class FjordTownKit
         Entered(r, 0f, g, wide, deep, door, entry.wide, DoorHigh, g, FloorTop);
         TimberParts.Hang(r, CityLooks.WornPlank, door, g + t + 0.01f + TimberParts.LeafThick, entry.wide, DoorHigh, FloorTop, g, 1, false);
         r.Block(SolidShape.Box, wall, Vector3.zero, new Vector3(wide, eaves, deep));
-        r.Block(SolidShape.Prism, h.roof, new Vector3(-0.3f, eaves, -0.3f), new Vector3(wide + 0.3f, eaves + h.rise, deep + 0.3f), 90f);
+        FarRoof(r, h.roof, new Vector3(-0.3f, eaves, -0.3f), new Vector3(wide + 0.3f, eaves + h.rise, deep + 0.3f), 90f);
     }
 
     static void House(KitRecipe r, SettlementBuilding h, float down, float ahead)
@@ -336,7 +352,7 @@ public static class FjordTownKit
         Entered(r, 0f, 0f, wide, deep, door, entry.wide, high, 0f, top);
         TimberParts.Hang(r, leaf, door, t + 0.01f + TimberParts.LeafThick, entry.wide, high, top, 0f, 1, false);
         r.Block(SolidShape.Box, wall, Vector3.zero, new Vector3(wide, eaves, deep));
-        r.Block(SolidShape.Prism, h.roof, new Vector3(-0.3f, eaves, -0.3f), new Vector3(wide + 0.3f, eaves + h.rise, deep + 0.3f), gable ? 0f : 90f);
+        FarRoof(r, h.roof, new Vector3(-0.3f, eaves, -0.3f), new Vector3(wide + 0.3f, eaves + h.rise, deep + 0.3f), gable ? 0f : 90f);
     }
 
     public static bool Ark(SettlementBuilding h) => h.kit == TownHouse && h.wide > h.deep && h.eaves > 4f && h.wide > 9.5f && h.household.standing != Standing.Low && (h.household.standing == Standing.High || U(h.seed, 7, 3219) < 0.4f);
@@ -511,9 +527,9 @@ public static class FjordTownKit
         TimberParts.Hang(r, CityLooks.OchreBoard, door, z0 + t + 0.01f + TimberParts.LeafThick, way.wide, way.high, top, z0, 1, true);
         TimberParts.Cased(r, nave[0], way, trim, false);
         r.Block(SolidShape.Box, wall, new Vector3(0f, 0f, z0), new Vector3(wide, eaves, z1));
-        r.Block(SolidShape.Prism, h.roof, new Vector3(-0.3f, eaves, z0 - 0.3f), new Vector3(wide + 0.3f, ridge, z1 + 0.3f));
+        FarRoof(r, h.roof, new Vector3(-0.3f, eaves, z0 - 0.3f), new Vector3(wide + 0.3f, ridge, z1 + 0.3f));
         r.Block(SolidShape.Box, wall, new Vector3(inset, 0f, z1), new Vector3(wide - inset, low, deep));
-        r.Block(SolidShape.Prism, h.roof, new Vector3(inset, low, z1), new Vector3(wide - inset, low + lowRise, deep + 0.3f));
+        FarRoof(r, h.roof, new Vector3(inset, low, z1), new Vector3(wide - inset, low + lowRise, deep + 0.3f));
         r.Block(SolidShape.Box, wall, new Vector3(door - s, 0f, 0f), new Vector3(door + s, to, side));
         r.Block(SolidShape.Pyramid, h.roof, new Vector3(door - s, to, 0f), new Vector3(door + s, tip, side));
     }
@@ -616,7 +632,7 @@ public static class FjordTownKit
         TimberParts.Hang(r, CityLooks.WornPlank, door, z0 + 0.24f + 0.01f + TimberParts.LeafThick, entry.wide, high, top, z0 - 0.17f, 1, false);
         r.Block(SolidShape.Box, logs, new Vector3(x0, 0f, z0), new Vector3(x1, first, z1));
         r.Block(SolidShape.Box, boards, new Vector3(0f, first, 0f), new Vector3(wide, eaves, deep));
-        r.Block(SolidShape.Prism, h.roof, new Vector3(-0.4f, eaves, -0.4f), new Vector3(wide + 0.4f, eaves + h.rise, deep + 0.4f), gable ? 0f : 90f);
+        FarRoof(r, h.roof, new Vector3(-0.4f, eaves, -0.4f), new Vector3(wide + 0.4f, eaves + h.rise, deep + 0.4f), gable ? 0f : 90f);
     }
 
     public static bool BoatIn(SettlementBuilding h) => h.kit == Boathouse && U(h.seed, 6, 3241) < 0.7f;
@@ -670,6 +686,6 @@ public static class FjordTownKit
         r.Room(new Vector3(roomFrom + b, FloorTop, swung + b), new Vector3(roomTo - b, FloorTop + high, deep - stone - b));
         TimberParts.Hang(r, boards == CityLooks.Tarred ? CityLooks.WornPlank : boards, door, setBack + t + 0.01f + TimberParts.LeafThick, gate, high, FloorTop, setBack, 1, true);
         r.Block(SolidShape.Box, CityLooks.Dulled, Vector3.zero, new Vector3(wide, eaves, deep));
-        r.Block(SolidShape.Prism, h.roof, new Vector3(-0.2f, eaves, -0.2f), new Vector3(wide + 0.2f, eaves + h.rise, deep + 0.2f));
+        FarRoof(r, h.roof, new Vector3(-0.2f, eaves, -0.2f), new Vector3(wide + 0.2f, eaves + h.rise, deep + 0.2f));
     }
 }

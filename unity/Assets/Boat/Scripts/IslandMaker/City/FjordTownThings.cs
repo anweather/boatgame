@@ -55,6 +55,7 @@ public static class FjordTownThings
     public static KitRecipe Rowboat(int seed, bool afloat, bool oars = true)
     {
         var r = Recipe("rowing boat", RowboatLong, RowboatWide, seed);
+        r.Fine();
         float keel = afloat ? -0.2f : 0.06f, side = keel + 0.56f;
         string look = U(seed, 1, 3501) < 0.6f ? CityLooks.Tarred : CityLooks.WornPlank, top = U(seed, 2, 3501) < 0.35f ? CityLooks.WhiteBoard : U(seed, 2, 3501) < 0.6f ? CityLooks.RedBoard : CityLooks.WornPlank;
         Hull(r, RowboatLong, RowboatWide, keel, side, 0.42f, 3, 8, look, top, 0.035f);
@@ -74,12 +75,18 @@ public static class FjordTownThings
             }
         if (!afloat)
             foreach (float x in new[] { -1.3f, 1.3f }) r.Box(CityLooks.OldLog, new Vector3(x - 0.09f, -0.12f, -0.6f), new Vector3(x + 0.09f, 0.07f, 0.6f));
+        r.FineTo();
+        r.PlainBox(look, new Vector3(-1.7f, keel, -0.52f), new Vector3(1.7f, side - 0.06f, 0.52f));
+        r.PlainBox(top, new Vector3(-1.75f, side - 0.12f, -0.64f), new Vector3(1.75f, side + 0.05f, 0.64f));
+        foreach (float s in new[] { -1f, 1f }) r.Plain(SolidShape.Box, top, new Vector3(s * 2.15f, side + 0.04f, 0f), new Vector3(1.1f, 0.36f, 0.42f), Quaternion.Euler(0f, 0f, s * 16f));
+        r.PlainBox(CityLooks.Opening, new Vector3(-1.5f, side + 0.03f, -0.5f), new Vector3(1.5f, side + 0.07f, 0.5f));
         return r;
     }
 
     public static KitRecipe CargoBoat(int seed)
     {
         var r = Recipe("cargo boat", CargoLong, CargoWide, seed);
+        r.Fine();
         const float keel = -1.05f, side = 1.35f, deck = 0.95f;
         string look = CityLooks.Tarred, plank = CityLooks.WornPlank, mast = CityLooks.Pole;
         Hull(r, CargoLong, CargoWide, keel, side, 1.35f, 6, 12, look, CityLooks.RedBoard, 0.07f, CargoStern);
@@ -130,6 +137,20 @@ public static class FjordTownThings
         Line(new Vector3(mx, top - 0.9f, 0f), new Vector3(mx, yy + 0.2f, 0.24f), 0.05f);
         r.Add(SolidShape.Box, CityLooks.RedBoard, new Vector3(-CargoLong * 0.485f, 0.55f, 0f), new Vector3(0.75f, 3f, 0.09f), Quaternion.Euler(0f, 0f, -5f));
         KitParts.Beam(r, plank, new Vector3(-CargoLong * 0.49f, 2.1f, 0f), new Vector3(-CargoLong * 0.41f, 2.75f, 0f), 0.11f);
+        r.FineTo();
+        r.PlainBox(look, new Vector3(-CargoLong * 0.49f, -0.4f, -CargoWide * 0.4f), new Vector3(CargoLong * 0.22f, 1.2f, CargoWide * 0.4f));
+        r.PlainBox(look, new Vector3(CargoLong * 0.2f, -0.4f, -CargoWide * 0.27f), new Vector3(CargoLong * 0.38f, 1.4f, CargoWide * 0.27f));
+        r.Plain(SolidShape.Box, look, new Vector3(CargoLong * 0.42f, 1.2f, 0f), new Vector3(2.2f, 1.9f, 0.9f), Quaternion.Euler(0f, 0f, 22f));
+        foreach (float s in new[] { -1f, 1f })
+        {
+            r.PlainBox(CityLooks.RedBoard, new Vector3(-CargoLong * 0.49f, 1.05f, s * CargoWide * 0.45f - 0.12f), new Vector3(CargoLong * 0.22f, 1.5f, s * CargoWide * 0.45f + 0.12f));
+            r.Plain(SolidShape.Box, CityLooks.RedBoard, new Vector3(CargoLong * 0.35f, 1.75f, s * CargoWide * 0.24f), new Vector3(4.4f, 0.45f, 0.16f), Quaternion.Euler(0f, s * 23f, 11f));
+        }
+        r.PlainBox(plank, new Vector3(-CargoLong * 0.45f, deck, -CargoWide * 0.38f), new Vector3(CargoLong * 0.3f, deck + 0.28f, CargoWide * 0.38f));
+        r.PlainBox(CityLooks.RedBoard, new Vector3(x0, deck, -half), new Vector3(x1, high, half));
+        r.Plain(SolidShape.Prism, CityLooks.OldPlank, new Vector3((x0 + x1) * 0.5f, high + 0.24f, 0f), new Vector3(half * 2.3f, 0.5f, x1 - x0 + 0.3f), Yaw(90f));
+        r.PlainBox(mast, new Vector3(mx - 0.14f, deck, -0.14f), new Vector3(mx + 0.14f, top, 0.14f));
+        r.Plain(SolidShape.Box, CityLooks.SailLook, new Vector3(mx, yy - 0.2f, 0.3f), new Vector3(reachY * 1.9f, 0.42f, 0.36f), yard);
         return r;
     }
 
@@ -182,6 +203,7 @@ public static class FjordTownThings
     public static KitRecipe Goods(int seed, int which)
     {
         var r = Recipe(new[] { "fish barrels", "bales of dried fish", "chests", "sacks and barrels" }[which], 1.7f, 1.05f, seed);
+        r.Fine();
         switch (which)
         {
             case 0:
@@ -203,6 +225,8 @@ public static class FjordTownThings
                 for (int k = 0; k < 3; k++) Sack(r, new Vector3(-0.6f + 0.42f * k, 0f, 0.1f * H(seed, k, 3529)), 40f * H(seed, k, 3531), seed + k);
                 break;
         }
+        r.FineTo();
+        r.PlainBox(which == 1 ? CityLooks.Stockfish : which == 3 ? CityLooks.Cloth : CityLooks.WornPlank, new Vector3(-0.72f, 0f, -0.25f), new Vector3(0.72f, which == 1 ? 0.85f : 0.72f, 0.42f));
         return r;
     }
 
@@ -223,6 +247,7 @@ public static class FjordTownThings
     public static KitRecipe Handcart(int seed)
     {
         var r = Recipe("handcart", 2.5f, 1.15f, seed);
+        r.Fine();
         string look = CityLooks.WornPlank;
         foreach (float s in new[] { -1f, 1f })
         {
@@ -236,12 +261,15 @@ public static class FjordTownThings
         KitParts.Beam(r, CityLooks.OldLog, new Vector3(0.75f, 0f, 0f), new Vector3(0.62f, 0.52f, 0f), 0.06f, false);
         if (U(seed, 1, 3533) < 0.6f) for (int k = 0; k < 2; k++) Sack(r, new Vector3(-0.6f + 0.5f * k, 0.62f, 0f), 30f * k, seed + k);
         else Chest(r, new Vector3(-0.3f, 0.64f, 0f), 6f, 0.8f, 0.4f, 0.6f, CityLooks.FreshPlank);
+        r.FineTo();
+        r.PlainBox(CityLooks.WornPlank, new Vector3(-0.95f, 0.3f, -0.4f), new Vector3(0.7f, 0.75f, 0.4f));
         return r;
     }
 
     public static KitRecipe Sledge(int seed)
     {
         var r = Recipe("sledge", 2.4f, 0.9f, seed);
+        r.Fine();
         string look = CityLooks.WornPlank;
         r.Begin(KitPart.Beam, look);
         foreach (float s in new[] { -1f, 1f })
@@ -255,12 +283,15 @@ public static class FjordTownThings
         for (int k = 0; k < 4; k++) r.Box(CityLooks.OldPlank, new Vector3(-1.05f, 0.37f, -0.38f + 0.2f * k), new Vector3(0.75f, 0.4f, -0.22f + 0.2f * k));
         if (U(seed, 1, 3535) < 0.65f)
             for (int k = 0; k < 6; k++) r.Add(SolidShape.Round, k % 2 == 0 ? CityLooks.Log : CityLooks.OldLog, new Vector3(-0.15f + 0.08f * H(seed, k, 3537), k < 4 ? 0.49f : 0.66f, k < 4 ? -0.28f + 0.185f * k : -0.1f + 0.19f * (k - 4)), new Vector3(0.18f, 1.7f, 0.18f), Quaternion.Euler(0f, 0f, 90f));
+        r.FineTo();
+        r.PlainBox(CityLooks.WornPlank, new Vector3(-0.95f, 0.3f, -0.4f), new Vector3(0.7f, 0.75f, 0.4f));
         return r;
     }
 
     public static KitRecipe Boards(int seed)
     {
         var r = Recipe("stacked boards", 4.3f, 1.3f, seed);
+        r.Fine();
         for (int row = 0; row < 7; row++)
         {
             r.Begin(KitPart.Plank, CityLooks.FreshPlank);
@@ -273,12 +304,15 @@ public static class FjordTownThings
                 r.Box(look, new Vector3(-2.05f + shift, y, -0.59f + 0.3f * k), new Vector3(2f + shift, y + 0.05f, -0.31f + 0.3f * k));
             }
         }
+        r.FineTo();
+        r.PlainBox(CityLooks.FreshPlank, new Vector3(-2.05f, 0f, -0.6f), new Vector3(2.05f, 0.92f, 0.6f));
         return r;
     }
 
     public static KitRecipe Logs(int seed)
     {
         var r = Recipe("stacked logs", 4.6f, 1.6f, seed);
+        r.Fine();
         for (int row = 0; row < 4; row++)
             for (int k = 0; k < 5 - row; k++)
             {
@@ -288,6 +322,8 @@ public static class FjordTownThings
             }
         r.Begin(KitPart.Post, CityLooks.Pole);
         foreach (float s in new[] { -1f, 1f }) foreach (float x in new[] { -1.5f, 1.5f }) KitParts.Post(r, CityLooks.Pole, new Vector3(x, -0.3f, s * 0.85f), 0.85f, 0.09f);
+        r.FineTo();
+        r.Plain(SolidShape.Prism, CityLooks.Log, new Vector3(0f, 0.56f, 0f), new Vector3(1.8f, 1.15f, 4.2f), Yaw(90f));
         return r;
     }
 
@@ -295,6 +331,7 @@ public static class FjordTownThings
     {
         const float high = 1.08f, long1 = 0.42f;
         var r = Recipe("woodpile", wide, 0.5f, seed);
+        r.Fine();
         r.Begin(KitPart.Beam, CityLooks.Log);
         foreach (float z in new[] { -0.13f, 0.13f }) r.Box(CityLooks.OldLog, new Vector3(-wide * 0.5f, -0.06f, z - 0.05f), new Vector3(wide * 0.5f, 0.06f, z + 0.05f));
         int row = 0;
@@ -308,12 +345,15 @@ public static class FjordTownThings
             }
         r.Begin(KitPart.Post, CityLooks.Pole);
         foreach (float s in new[] { -1f, 1f }) r.Box(CityLooks.Pole, new Vector3(s * wide * 0.5f - 0.05f, -0.3f, -0.06f), new Vector3(s * wide * 0.5f + 0.05f, high + 0.12f, 0.06f));
+        r.FineTo();
+        r.PlainBox(CityLooks.Log, new Vector3(-wide * 0.5f, 0f, -long1 * 0.5f), new Vector3(wide * 0.5f, high, long1 * 0.5f));
         return r;
     }
 
     public static KitRecipe Bench(int seed)
     {
         var r = Recipe("bench by the door", 1.4f, 0.42f, seed);
+        r.Fine();
         string look = CityLooks.WornPlank;
         r.Begin(KitPart.Plank, look);
         foreach (float z in new[] { -0.09f, 0.1f }) r.Box(look, new Vector3(-0.68f, 0.42f, z - 0.085f), new Vector3(0.68f, 0.47f, z + 0.085f));
@@ -322,6 +362,8 @@ public static class FjordTownThings
             r.Box(look, new Vector3(s * 0.5f - 0.03f, -0.08f, -0.15f), new Vector3(s * 0.5f + 0.03f, 0.42f, 0.17f));
             r.Add(SolidShape.Box, look, new Vector3(s * 0.38f, 0.32f, 0f), new Vector3(0.05f, 0.3f, 0.07f), Quaternion.Euler(0f, 0f, s * 45f));
         }
+        r.FineTo();
+        r.PlainBox(CityLooks.WornPlank, new Vector3(-0.5f, 0f, -0.15f), new Vector3(0.5f, 0.45f, 0.15f));
         return r;
     }
 
@@ -329,6 +371,7 @@ public static class FjordTownThings
     {
         const float high = 2.05f;
         var r = Recipe("washing line", wide, 0.5f, seed);
+        r.Fine();
         float Sag(float x) => high - 0.24f * (1f - 4f * x * x / (wide * wide));
         foreach (float s in new[] { -1f, 1f })
         {
@@ -356,24 +399,32 @@ public static class FjordTownThings
                 foreach (float s in new[] { -1f, 1f }) r.Add(SolidShape.Box, look, new Vector3(mid + s * (w * 0.5f + 0.1f), top - 0.24f, 0f), new Vector3(0.18f, 0.5f, 0.018f), t * Quaternion.Euler(0f, 0f, s * 13f));
             x += w + 0.14f + (u is >= 0.35f and < 0.7f ? 0.3f : 0.05f);
         }
+        r.FineTo();
+        r.PlainBox(CityLooks.Linen, new Vector3(-wide * 0.36f, high - 1f, -0.02f), new Vector3(wide * 0.3f, high - 0.2f, 0.02f));
         return r;
     }
 
     public static KitRecipe ChoppingBlock(int seed)
     {
         var r = Recipe("chopping block", 1.4f, 1.1f, seed);
+        r.Fine();
         r.Begin(KitPart.Tub, CityLooks.Log);
         r.Add(SolidShape.Smooth, CityLooks.Log, new Vector3(0f, 0.24f, 0f), new Vector3(0.5f, 0.52f, 0.5f), Quaternion.identity);
         KitParts.Beam(r, CityLooks.Pole, new Vector3(0.05f, 0.56f, 0.02f), new Vector3(0.52f, 0.98f, 0.1f), 0.045f);
         r.Add(SolidShape.Box, CityLooks.Dulled, new Vector3(0.05f, 0.56f, 0.02f), new Vector3(0.2f, 0.13f, 0.035f), Quaternion.Euler(0f, -10f, -46f));
         for (int k = 0; k < 7; k++) r.Add(SolidShape.Prism, k % 3 == 0 ? CityLooks.FreshPlank : CityLooks.Log, new Vector3(0.62f * H(seed, k, 3565), 0.06f, 0.45f * H(seed, k, 3567)), new Vector3(0.18f, 0.13f, 0.42f), Yaw(180f * U(seed, k, 3569)));
+        r.FineTo();
+        r.PlainBox(CityLooks.WornPlank, new Vector3(-0.5f, 0f, -0.15f), new Vector3(0.5f, 0.45f, 0.15f));
         return r;
     }
 
     public static KitRecipe LeaningWheel(int seed)
     {
         var r = Recipe("cart wheel", 1.2f, 0.45f, seed);
+        r.Fine();
         WheelAt(r, new Vector3(0f, 0.55f, 0.08f), 1.12f, Quaternion.Euler(13f, 0f, 0f));
+        r.FineTo();
+        r.PlainBox(CityLooks.WornPlank, new Vector3(-0.5f, 0f, -0.15f), new Vector3(0.5f, 0.45f, 0.15f));
         return r;
     }
 
@@ -391,6 +442,7 @@ public static class FjordTownThings
     public static KitRecipe FishRack(int seed, float wide)
     {
         var r = Recipe("fish rack", wide, RackHalf * 2f, seed);
+        r.Fine();
         string pole = CityLooks.Pole;
         int frames = Mathf.Max(2, Mathf.RoundToInt(wide / 2.6f)) + 1;
         for (int i = 0; i < frames; i++)
@@ -414,6 +466,10 @@ public static class FjordTownThings
             Rail(2.15f, s * 0.42f, s < 0f ? 3 : 5, true);
             Rail(1.32f, s * 0.77f, s < 0f ? 7 : 9, U(seed, s < 0f ? 7 : 9, 3581) < 0.75f);
         }
+        r.FineTo();
+        foreach (float s in new[] { -1f, 1f })
+            foreach (float x in new[] { -0.5f, 0f, 0.5f }) r.Plain(SolidShape.Box, pole, new Vector3(wide * x, RackHigh * 0.5f, s * RackHalf * 0.5f), new Vector3(0.13f, RackHigh * 1.08f, 0.13f), Quaternion.Euler(-s * 20f, 0f, 0f));
+        foreach (var (y, z) in new[] { (RackHigh, 0f), (2.15f, -0.42f), (2.15f, 0.42f), (1.32f, -0.77f), (1.32f, 0.77f) }) r.PlainBox(CityLooks.Stockfish, new Vector3(-wide * 0.5f, y - 0.58f, z - 0.07f), new Vector3(wide * 0.5f, y + 0.04f, z + 0.07f));
         return r;
     }
 
@@ -421,6 +477,7 @@ public static class FjordTownThings
     {
         const float high = 2.25f;
         var r = Recipe("nets on poles", wide, 0.6f, seed);
+        r.Fine();
         int posts = Mathf.Max(2, Mathf.RoundToInt(wide / 2.4f)) + 1;
         for (int i = 0; i < posts; i++)
         {
@@ -441,12 +498,16 @@ public static class FjordTownThings
             }
             r.Add(SolidShape.Box, CityLooks.Net, new Vector3((back + x) * 0.5f, y + 0.02f, 0f), new Vector3(bay * 0.94f, 0.13f, 0.16f), Quaternion.identity);
         }
+        r.FineTo();
+        r.PlainBox(CityLooks.Net, new Vector3(-wide * 0.49f, high - 1.35f, -0.05f), new Vector3(wide * 0.49f, high + 0.04f, 0.05f));
+        foreach (float s in new[] { -1f, 1f }) r.PlainBox(CityLooks.Pole, new Vector3(s * wide * 0.5f - 0.07f, -0.2f, -0.07f), new Vector3(s * wide * 0.5f + 0.07f, high + 0.1f, 0.07f));
         return r;
     }
 
     public static KitRecipe HayRack(int seed, float wide)
     {
         var r = Recipe("hay rack", wide, 0.9f, seed);
+        r.Fine();
         int posts = Mathf.Max(2, Mathf.RoundToInt(wide / 2.2f)) + 1;
         for (int i = 0; i < posts; i++) KitParts.Post(r, CityLooks.Pole, new Vector3(wide * ((float)i / (posts - 1) - 0.5f), -0.35f, 0f), 2.35f, 0.09f);
         foreach (float s in new[] { -1f, 1f }) KitParts.Beam(r, CityLooks.Pole, new Vector3(s * (wide * 0.5f + 0.95f), -0.1f, 0f), new Vector3(s * wide * 0.5f, 1.6f, 0f), 0.08f);
@@ -462,6 +523,8 @@ public static class FjordTownThings
                 foreach (float s in new[] { -1f, 1f }) r.Add(SolidShape.Box, U(seed, row * 9 + k, 3593) < 0.5f ? CityLooks.Thatch : CityLooks.OldThatch, new Vector3(x + 0.05f * H(seed, row * 9 + k, 3595), y - 0.14f, s * (0.13f + 0.03f * U(seed, row * 9 + k, 3597))), new Vector3(bay * 0.98f, 0.46f + 0.07f * H(seed, row * 9 + k, 3599), 0.17f), Quaternion.Euler(s * -15f, 0f, 2f * H(seed, row * 9 + k, 3601)));
             }
         }
+        r.FineTo();
+        r.Plain(SolidShape.Prism, CityLooks.Thatch, new Vector3(0f, 1.02f, 0f), new Vector3(1f, 1.75f, wide * 0.98f), Yaw(90f));
         return r;
     }
 
@@ -470,6 +533,7 @@ public static class FjordTownThings
     public static KitRecipe Stall(int seed, int sells)
     {
         var r = Recipe("market stall: " + StallGoods[sells], StallWide, StallDeep, seed);
+        r.Fine();
         float hw = StallWide * 0.5f, hd = StallDeep * 0.5f, table = 0.86f, front = 2.05f, back = 2.45f;
         string pole = CityLooks.Pole, plank = CityLooks.WornPlank, awning = new[] { CityLooks.Woad, CityLooks.Linen, CityLooks.Madder, CityLooks.Linen, CityLooks.OchreBoard }[sells], other = sells == 1 ? CityLooks.Madder : sells == 3 ? CityLooks.Woad : CityLooks.Linen;
         foreach (float s in new[] { -1f, 1f })
@@ -527,6 +591,10 @@ public static class FjordTownThings
                 foreach (float x in new[] { -0.7f, 0.1f }) r.Add(SolidShape.Round, CityLooks.Mat, new Vector3(x, 0.2f, hd - 0.4f), new Vector3(0.55f, 0.4f, 0.55f), Quaternion.identity);
                 break;
         }
+        r.FineTo();
+        r.Plain(SolidShape.Box, awning, new Vector3(0f, (front + back) * 0.5f + 0.05f, -0.06f), new Vector3(StallWide + 0.3f, 0.08f, run), Quaternion.Euler(-tilt, 0f, 0f));
+        r.PlainBox(plank, new Vector3(-hw + 0.1f, 0.05f, -hd + 0.05f), new Vector3(hw - 0.1f, table + 0.1f, -hd + 0.95f));
+        foreach (float s in new[] { -1f, 1f }) foreach (float z in new[] { -hd + 0.05f, hd - 0.05f }) r.PlainBox(pole, new Vector3(s * (hw - 0.05f) - 0.05f, 0f, z - 0.05f), new Vector3(s * (hw - 0.05f) + 0.05f, front + 0.1f, z + 0.05f));
         return r;
     }
 }

@@ -1,4 +1,4 @@
-// A whole settlement on its worked test ground as one thing for the bench to picture from an eye in it: its buildings, walls, fences, racks and works by the game's own drawing (QuarterPieces.Village: whole near the eye, plain past it), the ground as the core works it (its heights, looks and palette laid as coloured faces, fine near the eye and coarser out), the fjord's walls past the ground's edge at a coarse step, the grass blades and scattered stones round the eye, and the water as a plane. Stand-ins, no game code: the ground's shading (one colour a face, no ground shader), the stones (boxes), the trees (a trunk and cards of leaves) and the water (a glossy face with a few standing ripples).
+// A whole settlement on its worked test ground as one thing for the bench to picture from an eye in it: its buildings, walls, fences, racks and works by the game's own drawing (QuarterPieces.Village: whole near the eye, plain past it, its far shapes past that), the ground as the core works it (its heights, looks and palette laid as coloured faces, fine near the eye and coarser out), the fjord's walls past the ground's edge at a coarse step, the grass blades and scattered stones round the eye, and the water as a plane. Stand-ins, no game code: the ground's shading (one colour a face, no ground shader), the stones (boxes), the trees (a trunk and cards of leaves) and the water (a glossy face with a few standing ripples).
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -29,7 +29,7 @@ public sealed class Scene
         }
     }
 
-    const float WholeTo = 75f, StonesTo = 90f, BladesTo = 42f;
+    const float StonesTo = 90f, BladesTo = 42f;
     const int Shades = 32;
 
     readonly ITestGround ground;
@@ -39,7 +39,7 @@ public sealed class Scene
 
     public IEnumerable<Plain> Plains => plain.Values;
 
-    public Scene(string key, Vector2 eye, Vector2 at, float reach)
+    public Scene(string key, Vector2 eye, Vector2 at, float reach, float wholeTo = 75f, float plainTo = QuarterPieces.MiddleTo)
     {
         var plan = TestGroundVillages.Plan(key);
         ground = TestGrounds.Use(key);
@@ -56,9 +56,11 @@ public sealed class Scene
             return p;
         }
         float Off(Vector2 p) => Vector2.Distance(p, eye);
-        built.Add(QuarterPieces.Village(Part(p => Off(p) <= WholeTo), ground.Height));
-        var mid = new KitLevel(0f, 0f, QuarterPieces.Furniture, QuarterPieces.Yards, false);
-        built.Add(KitMesh.LaidAs(mid, () => QuarterPieces.Village(Part(p => Off(p) > WholeTo && Off(p) <= reach), ground.Height)));
+        built.Add(QuarterPieces.Village(Part(p => Off(p) <= wholeTo), ground.Height));
+        var mid = new KitLevel(0f, 0f, QuarterPieces.Furniture, QuarterPieces.Yards, true);
+        built.Add(KitMesh.LaidAs(mid, () => QuarterPieces.Village(Part(p => Off(p) > wholeTo && Off(p) <= Mathf.Min(reach, plainTo)), ground.Height)));
+        var far = new KitLevel(0f, 0f, QuarterPieces.Furniture, QuarterPieces.Yards, true, QuarterPieces.SkylineLeast);
+        if (reach > plainTo) built.Add(KitMesh.LaidAs(far, () => QuarterPieces.Village(Part(p => Off(p) > Mathf.Max(wholeTo, plainTo) && Off(p) <= reach), ground.Height)));
         var middle = Vector2.Lerp(eye, at, 0.5f);
         float half = Mathf.Min(reach, 40f + Vector2.Distance(eye, at));
         lo = new Vector3(middle.x - half, -4f, middle.y - half);

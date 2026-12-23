@@ -49,6 +49,7 @@ public static class FjordTownWorks
         var along = (b - a).normalized;
         float length = Vector2.Distance(a, b) + 0.03f, half = wide * 0.5f;
         var r = Recipe("quay", length, wide, seed);
+        r.Fine();
         r.Begin(KitPart.Decking, CityLooks.WornPlank);
         int boards = Mathf.RoundToInt(length / PlankWide);
         for (int k = 0; k < boards; k++)
@@ -76,6 +77,10 @@ public static class FjordTownWorks
         r.Begin(KitPart.Post, log);
         r.Add(SolidShape.Smooth, log, new Vector3(0.2f, (foot + (moors ? 0.85f : -0.05f)) * 0.5f, -half + 0.02f), new Vector3(0.3f, (moors ? 0.85f : -0.05f) - foot, 0.3f), Quaternion.identity);
         if (moors) KitParts.Lashing(r, new Vector3(0.2f, 0.5f, -half + 0.02f), 0.3f);
+        r.FineTo();
+        r.PlainBox(CityLooks.WornPlank, new Vector3(-0.1f, -0.12f, -half), new Vector3(length + 0.1f, 0f, half + 0.4f));
+        r.PlainBox(log, new Vector3(-0.1f, foot, -half + 0.1f), new Vector3(length + 0.1f, -0.12f, -half + 0.5f));
+        if (moors) r.PlainBox(log, new Vector3(0.05f, -0.5f, -half - 0.13f), new Vector3(0.35f, 0.85f, -half + 0.17f));
         return (r, new Vector3(a.x, level, a.y), Turn(along));
     }
 
@@ -87,6 +92,7 @@ public static class FjordTownWorks
         if (w.name == "the holm bridge") from = level;
         float Top(float x) => Mathf.Lerp(0f, to - from, x / length) + arch * Mathf.Sin(Mathf.PI * Mathf.Clamp01(x / length));
         var r = Recipe("timber bridge", length, w.width, 3);
+        r.Fine();
         string log = CityLooks.OldLog;
         int boards = Mathf.RoundToInt(length / PlankWide);
         r.Begin(KitPart.Decking, CityLooks.WornPlank);
@@ -110,10 +116,14 @@ public static class FjordTownWorks
             }
             r.Begin(KitPart.Beam, log);
             r.Box(log, new Vector3(x - 0.15f, y - 0.42f, -half - 0.25f), new Vector3(x + 0.15f, y - 0.2f, half + 0.25f));
+            foreach (float s in new[] { -1f, 1f }) r.PlainBox(log, new Vector3(x - 0.14f, ground, s * half - 0.14f), new Vector3(x + 0.14f, half > 1f ? y + RailHigh : y, s * half + 0.14f));
             if (y - 0.3f - ground > 1.6f && half > 1f)
                 foreach (float s in new[] { -1f, 1f }) KitParts.Beam(r, log, new Vector3(x + 0.12f * s, y - 0.5f, s * (half - 0.1f)), new Vector3(x + 0.12f * s, Mathf.Max(ground + 0.4f, y - 0.5f - 2f * half), -s * half), 0.13f);
             if (i == spans) continue;
             float x1 = Mathf.Clamp(length * (i + 1) / spans, 0.15f, length - 0.15f), y1 = Top(x1);
+            void Span(string look, float up, float z, float high, float wide) => r.Plain(SolidShape.Box, look, new Vector3((x + x1) * 0.5f, (y + y1) * 0.5f + up, z), new Vector3(x1 - x + 0.3f, high, wide), Quaternion.Euler(0f, 0f, Mathf.Atan2(y1 - y, x1 - x) * Mathf.Rad2Deg));
+            Span(CityLooks.WornPlank, -0.12f, 0f, 0.24f, w.width);
+            foreach (float s in new[] { -1f, 1f }) if (half > 1f) Span(CityLooks.WornPlank, RailHigh - 0.05f, s * half, 0.14f, 0.12f);
             foreach (float z in half > 1f ? new[] { -half + 0.2f, 0f, half - 0.2f } : new[] { -half + 0.2f, half - 0.2f })
                 KitParts.Beam(r, log, new Vector3(x, y - 0.15f, z), new Vector3(x1, y1 - 0.15f, z), 0.2f, false);
             if (half <= 1f)
@@ -128,6 +138,7 @@ public static class FjordTownWorks
                 KitParts.Beam(r, CityLooks.WornPlank, new Vector3(x, y + 0.55f, s * half), new Vector3(x1, y1 + 0.55f, s * half), 0.08f, false);
             }
         }
+        r.FineTo();
         return (r, new Vector3(a.x, from, a.y), Turn(along));
     }
 

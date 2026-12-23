@@ -110,9 +110,22 @@ Ours: an upright wheel, which reads as a mill from far off; the farms' own small
 Woodsheds behind the houses, slatted with the wood seen between, or with an open bay of stacked wood; the tar house, tarred; the
 smokehouse, logs with a vent on its ridge. The guide wants the last two downwind at the edge, and the plan has them there.
 
-## What each costs, and what is not done
+## What the town costs, and what is not done
 
-- The five kinds whole are 1.02 million triangles, and the turf's grass 1.95 million more; plain (small parts and turf's grass
-  left off) 0.53 million. D53's bar for a settlement is 150,000, so the town needs its distance levels before it is played.
+Everything the town lays (the village beside it apart), in triangles, before its distance shapes and after
+(`FjordTownKitTests.TheWholeTownIsUnderItsBarAtEachDistance`; `levels.jpg` shows the three from one place):
+
+| Level | Before | After | Of which |
+|---|---|---|---|
+| whole, to 160 m | 1,334,000 | 1,387,000 | houses 1,033,000, walls and fences 158,000, quay, boats and things 196,000 |
+| its rooms, near a door | 304,000 | 303,000 | |
+| turf with its blades, to 70 m | 3,377,000 | 368,000 | a surface, blades along the eaves, the ridge and the verges only |
+| turf past its blades, to 160 m | 1,015,000 | 223,000 | |
+| plain, 160 to 520 m | 821,000 | 126,000 | houses 98,000, walls 20,000, the rest 9,000 |
+| far, past 520 m | 14,000 | 8,100 | walls and roofs in their colours, the church's tower and spire |
+
+- D53's 150,000 is met from 160 m out. It is not met near: the drawer's 40 m cells must do that, and only Unity can count it.
+  D53 also asks 20,000 plain and 2,000 far of a whole city, which the town does not meet.
+- Pickets and rails are too thin to be drawn plain, so past 160 m the fences go and their gateposts stay, as the villages' do.
 - Rooms are empty but for the hearths, the forge, the millstones, the stalls and the stacked wood: no furniture, no beds.
 - The quay, its cranes, the bridges and the well are drawn (`FjordTownWorks`), plain shapes of the same kit.

@@ -294,5 +294,10 @@ sheets in `docs/design/studies/city-from-ground/things/kit/`).
   `QuarterPieces.Village` draws a building with a `kit` from it (`mirrored` left for right) and the rest as before; a
   settlement's other works are `SettlementPlan.pieces`, recipes with their places (`FjordTownWorks`: quay, cranes, bridges, well, mill race; `FjordTownLife` lays `FjordTownThings`: boats, racks, stalls, goods, yard things; a
   piece whose height is `NaN` stands on the worked ground).
+- **A recipe's own plain shapes** (`KitRecipe.Plain`, `PlainBox`; `Fine` to `FineTo` round the solids they stand for): at the plain
+  level `KitMesh` draws them and the solids not so marked, at the far level the recipe's `block` alone. `TimberParts` says them
+  itself (a boarded wall one box and a gable, a window a pane on its casing, a roof two slabs), so a kind made of its parts
+  has them for nothing. A recipe with none is drawn plain as before. `GabledThatch.Laid.Lawn` lays turf as a coarser surface
+  with blades along its edges only.
 - Three board paints among the shared looks: `RedBoard`, `OchreBoard`, `WhiteBoard`; and `GreyLog`, a log weathered silver. Tests: `FjordTownKitTests`; sheets:
   `docs/design/studies/city-from-ground/towns/fjord/kinds.md`.
