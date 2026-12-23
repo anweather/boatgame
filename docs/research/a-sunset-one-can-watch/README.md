@@ -96,10 +96,13 @@ step; no texture. Issues #1528 and #1529 ask for it.
 
 `films/2026-12-22`: `sunset-24s-beside-64s.mp4` and `shower-crossing.mp4`. The sky, the sea and their light are the game's own
 shaders, every new look on, drawn without Unity; the raft is boxes. In the sunset the sun takes 24 and 64 s as in the hand, while the
-waves run at their own pace. In the shower the sky runs 6 times as fast, the waves at their own pace.
+waves run at their own pace. In the shower the sky runs 6 times as fast, the waves at their
+own pace; it is seen from 5 km to the side, from noon to dusk, and reads as a heavy cloud gathering, raining and thinning more than as
+one small shower crossing: others stand behind it.
 
-To draw them again: merge `look/1518-all-looks`, whose sea bench has the film's program (`film.mjs`), apply `film.patch`,
-`node plans.mjs`, then in that bench's folder `node film.mjs <plan.json> <folder> keys` and `... frames`.
+To draw them again: merge `look/1518-all-looks`, whose sea bench has the film's program (`film.mjs`), apply `film.patch` (the
+looks' branch keeps its own cloud map, so the shower's part of it is in there), `node plans.mjs`, then in that bench's folder
+`node film.mjs <plan.json> <folder> keys` and `... frames`.
 
 ## To count again
 
