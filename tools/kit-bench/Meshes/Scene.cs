@@ -1,4 +1,4 @@
-// A whole place on its worked test ground as one thing for the bench to picture from an eye in it: its buildings, walls, fences, racks and works by the game's own drawing (QuarterPieces.Village: whole near the eye, plain past it, its far shapes past that), the ground as the core works it (its heights, fine near the eye and coarser out, under a painting of its looks and palette a ring), the fjord's walls past the ground's edge at a coarse step, its people at an hour (Place.folk) and those a view asks for, the grass blades and scattered stones round the eye, and the water as a plane, lifted by the place's swell. It names no place, but asks by its key whether one stands on the fjord's ground: what is a place's own comes from the list of them (PlaceList). The new village at a moment of its rising (NewVillageScene) is in no list: it brings its own ground, homes, palms and people, has turf of its own, and its ground is laid round what is looked at when the eye is far above. Stand-ins, no game code: the ground's shading (a painting a ring, no ground shader), the stones (boxes), the trees (a trunk and cards of leaves; a palm on its own lean with its fronds, a breadfruit for the home island's forest; a mangrove on its prop roots, in the plant kit's own colours for it), the people (People.cs) and the water (a glossy face with a few standing ripples, how deep it lies under each point and how shut in it is beside it).
+// A whole place on its worked test ground as one thing for the bench to picture from an eye in it: its buildings, walls, fences, racks and works by the game's own drawing (QuarterPieces.Village: whole near the eye, plain past it, its far shapes past that), the ground as the core works it (its heights, fine near the eye and coarser out, under a painting of its looks and palette a ring), the fjord's walls past the ground's edge at a coarse step, its people at an hour (Place.folk) and those a view asks for, the grass blades and scattered stones round the eye, and the water as a plane, lifted by the place's swell. It names no place, but asks by its key whether one stands on the fjord's ground (its walls bare and going on, where another's far cliffs are drawn behind the face laid over them): what is a place's own comes from the list of them (PlaceList). The new village at a moment of its rising (NewVillageScene) is in no list: it brings its own ground, homes, palms and people, has turf of its own, and its ground is laid round what is looked at when the eye is far above. Stand-ins, no game code: the ground's shading (a painting a ring, no ground shader), the stones (boxes), the trees (a trunk and cards of leaves; a palm on its own lean with its fronds, a breadfruit for the home island's forest; a mangrove on its prop roots, in the plant kit's own colours for it), the people (People.cs) and the water (a glossy face with a few standing ripples, how deep it lies under each point and how shut in it is beside it).
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -219,6 +219,8 @@ public sealed class Scene : IScene
 
     public bool Row => ask.rooms.Length > 1;
 
+    bool OnTheFjord => ask.key.StartsWith(FjordTestGround.Key);
+
     public Scene(Ask ask, NewVillageScene newVillage = null)
     {
         this.ask = ask;
@@ -274,7 +276,7 @@ public sealed class Scene : IScene
         foreach (var (recipe, corner, turn) in plan.pieces) Lit(recipe, corner, Quaternion.Euler(0f, turn, 0f), false);
         bool above = newVillage != null && ask.eye.y >= AboveFrom;
         Ground(above ? at : eye, above ? null : (at - eye).normalized, within ? 3 : 5);
-        if (!within && ask.key.StartsWith(FjordTestGround.Key)) Beyond();
+        if (!within && OnTheFjord) Beyond();
         if (!within || ask.water) Water(eye);
         Scattered(eye, within ? 80f : 1500f);
         if (newVillage == null) Blades(eye);
@@ -390,7 +392,7 @@ public sealed class Scene : IScene
             float Drawn(int a, int b)
             {
                 float h = heights[a, b], least = h;
-                if (from < CliffPast || a < 1 || b < 1 || a >= heights.GetLength(0) - 1 || b >= heights.GetLength(1) - 1) return h;
+                if (OnTheFjord || from < CliffPast || a < 1 || b < 1 || a >= heights.GetLength(0) - 1 || b >= heights.GetLength(1) - 1) return h;
                 for (int x = -1; x <= 1; x++)
                     for (int z = -1; z <= 1; z++) least = Mathf.Min(least, heights[a + x, b + z]);
                 return h - least > CliffFrom * step ? least : h;
@@ -432,12 +434,12 @@ public sealed class Scene : IScene
             {
                 Vector3 a = P(i, j), b = P(i + 1, j), c = P(i + 1, j + 1), d = P(i, j + 1);
                 if (Mathf.Max(Mathf.Max(a.y, b.y), Mathf.Max(c.y, d.y)) < ground.Water - 1f) continue;
-                if (a.x > 0f && c.x < ground.Size && a.z > 0f && c.z < ground.Size) continue;
+                if (a.x > 0f && c.x < ground.Size - step && a.z > 0f && c.z < ground.Size - step) continue;
                 var n = Vector3.Cross(c - a, b - a).normalized;
                 if (n.y < 0f) n = -n;
                 float grain = 1f + 0.12f * TestGround.Hash(i, j, 9109);
                 var col = Color.Lerp(palette.rock, Color.Lerp(palette.dry, palette.lush, 0.5f), Mathf.Clamp01((n.y - 0.62f) * 4f));
-                var skin = Shade("wall", "", new Color(col.r * grain, col.g * grain, col.b * grain), 0.05f);
+                var skin = Shade("ground", "Earth", new Color(col.r * grain, col.g * grain, col.b * grain), 0.05f);
                 skin.Face(a, b, c, n, n, n);
                 skin.Face(a, c, d, n, n, n);
             }
