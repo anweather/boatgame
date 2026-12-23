@@ -3,7 +3,7 @@
 Islands: D13, `docs/design/adr/0013-islands-come-from-the-seed-far-apart.md`. The
 village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
 
-## The islands (`Scripts/Sea/`)
+## The islands (`Scripts/LandPlan/`, `Scripts/Land/`)
 
 - **The island maker's islands** (I07): with `-made-islands` or the Debug page's Advanced "Generated islands" row (from the next
   start) `IslandPlan.Near` gives the island maker's islands instead of the plan's squares, all but home, the wreck and
@@ -99,9 +99,9 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   ground's far mesh in its own step (`GroundFarStep`), and the meshes are laid without the index check
   (`RaisedIsland.MakeMesh`: `SetIndexBufferData` with `DontValidateIndices`); the island is `Ready` and its collider
   baked only when its last step is done. The far view raises one finished far shape a frame (`FarShapes.RaisedAFrame`),
-  and the reef grows a patch `Reef.RowsAFrame` (6) rows a frame in a scripted run, the same patch to the bit; in play
-  as many rows as fit in `FrameWork` and in `Reef.SliceSeconds` (2 ms, C158: on the grown home the reef's shape costs
-  more to read and far more of it is in view, and it took 7.8 ms a frame). Each step's cost is named
+  and the reef grows a patch `Reef.RowsAFrame` (6; on the grown home 1, `GrownRowsAFrame`) rows a frame in a scripted run, the same patch to the bit; in play
+  its points are grown on a worker (B487, `../Assets/Boat/Scripts/Life/CLAUDE.md`, "The reef"; before, on the main thread
+  within 2 ms a frame). Each step's cost is named
   `<Step>.Raise`, `.Later` and `.Collide` (`Cost`), so the bench's long frames name it. Before, the generated city's
   hand-over (its whole ground and its surf's maps in one frame, and a collection) was 48 to 54 ms.
 - **The making split across the cores (C158):** `GridRows.Each(rows, row)` works out an island's grid a row at a
@@ -314,7 +314,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   drawn grid), the stream running down over the step, 2 km clear, found by `Near`, the curve of the world over the
   crossing, the cost. **By the curve of the world** (the Earth's radius, as the shaders draw the horizon) both islands
   stand over a raft's horizon from the whole crossing: the peak sinks only 48.6 km off, the home hill 20.9 km.
-- **The tall forest (B150, the plan only; not drawn yet; GLOSSARY: timber tree, resin tree, windfall).**
+- **The tall forest (B150; its drawing at "Drawn" below; GLOSSARY: timber tree, resin tree, windfall).**
   `ForestTrees.Place(plan)` (plain C#, in the core) gives the forest island's trees from its plan (`plan.tall`) and
   its seed, nothing for any other island; cheap enough for the island's worker thread (seed 1: about 170 ms in the
   core for 2,890 trees), so `Islands` can call it beside the palms. Each `Tree`: its `kind` (`Timber`, `Resin`,
@@ -405,13 +405,13 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   culled, its renderers are turned off past the hand-over). `ForestBeacon` (added to the Islands object when it starts,
   not in the scene; it makes its materials from the shaders by name, which reach a build as `Land.shader`'s fallbacks:
   Land, Far Island, Far Cap, Far Rain) draws its cloud cap and rain. **The far air** (`Scripts/Air/Shaders/Air.hlsl`,
-  `_FarAir`, from `Air`, written by `AirInPlay` each frame, `sky-and-light.md` "The air"): the forest island's shapes are thinned by `exp(-d / reach)`, the reach
-  `Air.ClearReach` (30 km) in dry air down to `Air.DampReach` (9 km) in damp air (the humidity where the camera is), times the
+  `_Air`, from `Air`, written by `AirInPlay` each frame through `AirShown`, `sky-and-light.md` "The air"): the forest island's shapes are thinned by `exp(-d / reach)`, the reach
+  `Air.ClearReach` (60 km) in dry air down to `Air.DampReach` (18 km) in damp air (the humidity where the camera is), times the
   weather's own thicker haze over the clear air's (`Air.Extra`: rain, a fog bank), instead of
   the scene's fog, which hides anything past about 2 km; every island's own ground takes the same (`Land.shader`), so
   the hand-over does not change its haze. Each point is sunk by the
-  curve of the world (`d^2 / 2R`) and, past `Reach.DrawnAt` (7 km), drawn nearer and smaller toward the eye so the camera's
-  8 km reach never clips it; it is drawn to `Reach.TallSeenTo` (60 km) at most. **The cloud cap** (`ForestCap`, plain C#, in the core):
+  curve of the world (`d^2 / 2R`) and, past `Reach.DrawnAt` (7 km), drawn nearer and smaller toward the eye (from when the
+  camera saw 8 km; now `Reach.CameraFar`, 525 km); it is drawn to `Reach.TallSeenTo` (60 km) at most. **The cloud cap** (`ForestCap`, plain C#, in the core):
   from the weather over the peak (`Sky.WeatherAt`, forced or held too; `Sky.Cap`, worked out with the region's bake,
   `SkyForestCap.cs`), `amount` = how damp (`DampFrom` 0.4 to `DampFull` 0.8 of humidity) x how much the wind lifts the
   air over the ridge (`StillLift` 0.35 in no wind to 1 at `LiftWind` 7 m/s) x none under a storm's own cloud
@@ -434,12 +434,12 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   the forest island; 4 m here): the ground with each palm's crown (`PalmGroves`) laid over it as high as its top,
   coloured pale sand at the shore, green to dry gold-green inland, grey rock, the palms dark green; only dry land is
   drawn (`DryFrom`, 0.1 m), so a shallow flat does not show as a sand streak. Seed 1: home 5,990 triangles (240 palms),
-  the wreck island 726 (10 palms). The palms, the huts and the dock are URP Lit, matched to the air (B167).
+  the wreck island 726 (10 palms). The palms, the huts and the dock take the same air (F08, `AiredLit.hlsl`).
   `IslandFarTests` (core). Pictures: `node tools/views/sky.mjs <folder> tools/views/far/far-islands-views.txt` (from the raft's eye, 2
   m up: the crossing's middle and further out, looking home and at the forest island, dry, damp and rain; narrow crops
   at the waterline; either side of the hand-over; a small cay from 1.5 to 6 km; either side of the forest island's).
 - **How far things are drawn (B168; GLOSSARY: far shape, hand-over).** One place for the world's distances, `Reach`
-  (plain C#, in the core): the earth's radius, the sea's reach (`SeaReach`, 6 km, the sea mesh), where far shapes are
+  (plain C#, in the core): the earth's radius, the sea's least reach (`SeaReach`, 6 km; its mesh goes on past the horizon, `SeaRings.ReachFor`), where far shapes are
   drawn nearer (`DrawnAt`, 7 km; their bounds from `BoundsShrunkFrom`, 6.5 km), each island's hand-over from itself to
   its far shape (`NearWithin`: `TallNear` 1.2 km from the forest island's middle, `LowNear` 2 km from every other's),
   building and dropping (`BuildWithin` 3.2 km, `DropBeyond` 4.6 km), and the near ground and palms' detail
@@ -539,7 +539,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   `GroundPaletteTests` (core), `RockTests.TheForestIslandHas...`, `RockTests.TheHomeIslandHasAFewRocksOnItsHeadlands`. Pictures:
   `node tools/views/sky.mjs <folder> tools/views/near/forest-ground-views.txt` (the forest island's cove, floor and cliff's foot
   beside the home island's beach, slope and shore). Not built: mist in the valley (B149's item 2), ferns as plants.
-- **The ground's layers (B93; GLOSSARY: ground's layers).** `Look/GroundLayers` (plain C#, in the core) makes each
+- **The ground's layers (B93; GLOSSARY: ground's layers).** `LandPlan/GroundLayers` (plain C#, in the core) makes each
   island's layer map with its ground on its thread, a texel a point of the ground's grid (RGBA8): r lush (where the
   ground lies below its surroundings, blurred over `HollowReach`, 24 m: full at `HollowDeep`, 2.5 m), g dry (ridges
   standing up to `RidgeHigh` above their surroundings, slopes facing the side the weather comes from,
@@ -644,8 +644,8 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   `node tools/views/sky.mjs <folder> tools/views/near/sand-views.txt` (the home beach and the forest cove, at 11:00 and the low sun
   of 7:20).
 - `Look/PalmShape` (the palms, built with the island) and `Land/Flax.Shape`
-  (a flax stand): made from numbers, drawn with Unity's lit shader with back
-  faces culled (`Palm trunk`, `Palm leaf`). A trunk's faces wind outward and
+  (a flax stand): made from numbers, drawn with back faces culled
+  (`Palm trunk` in `Boat/Palm`, `Palm leaf` in the kit's `Boat/Kit`). A trunk's faces wind outward and
   its normals point out from its spine; every leaflet and flax blade is built
   twice, a face each side with its own normal, so each side is lit as itself
   (B85: the trunks were wound inside out, so one saw the inside of the far
@@ -684,7 +684,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   height and turned to lean its way (`shape`, `size`, `turn`); its shade (`PalmGroves.Shade`) follows its own
   numbers. No colliders on palms. `PalmGroveTests` (core); `PalmGroveTests.Table(1)` prints the table by island
   kind (heights, grove sizes, nearest neighbours and Clark and Evans' ratio before and after).
-- Palms sit in the ground (B92, `Look/PalmPlan`, plain C# in the core): not real shadows, only weight. The
+- Palms sit in the ground (B92, `LandPlan/PalmPlan`, plain C# in the core): not real shadows, only weight. The
   trunk's bark (`PalmPaint.Bark`, `Palm bark.png`, a tenth of its height a metre, clamped up the trunk) darkens to
   `FootDark` (0.42) at the foot over `FootRise` (1.6 m). The fronds (`Palm frond`, its own material, white, so the flax
   and its bundles keep `Palm leaf`): **palm leaves with structure (B143, `Look/FrondPlan`, plain C# in the core)**:
@@ -796,8 +796,8 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   Its last `Pad` x 2 m go straight to the top. Its level is the ground smoothed along it, held to its grade
   plus 0.04 (`Approach`, 0.35, near the top). `IslandPlan.Shape` cuts and fills the ground to it: flat for
   `Flat` (3 m) each side, eased over `Eased` (3.5 m), where two legs come near their levels blended; the top is
-  levelled for `Pad` (5.5 m) round the shrine. `Islands` draws its worn earth as a strip on the ground (the
-  land's colour b, `Land.shader`'s `_Worn`), and a worn patch round the shrine; no palms within 4.5 m of it nor
+  levelled for `Pad` (5.5 m) round the shrine. The path kit draws its worn earth (C172, `HillPath.AsWorn`,
+  in `Land.shader`'s `_Worn`; `../Assets/Boat/Scripts/Paths/CLAUDE.md`); no palms within 4.5 m of it nor
   near the top; `IslandRocks` keeps rocks off it (`PathClear`) and the top (`TopClear`) and lays some beside
   it (`BesideEvery`, about 9 m). Seed 1: 217 m for 121 m of straight line, 7 hairpins, steepest 0.53 on the
   ground as drawn. `PathTests` (it winds, steepest 0.75 at most, rocks beside it and none on it);
@@ -819,10 +819,11 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
 - What grows on the sea bed (`Reef`), and the birds and fish round an island:
   `../Assets/Boat/Scripts/Life/CLAUDE.md`. The surf on the shores: `sea-and-waves.md`.
 
-## The home island grown (C151, behind a switch)
+## The home island grown (C151; in every game since C174)
 
 The starting island grown west into a ridge of about 300 m, 1.71 by 1.11 km on seed 1 (the island sizes study, section
-3; the 2026-12-10 ruling), as plain sums in `LandPlan/GrownHome.cs`; the game still makes today's island. With
+3; the 2026-12-10 ruling), as plain sums in `LandPlan/GrownHome.cs`; every run raises it (`HomeGrownInPlay`)
+but one started with `-home-today`; the Editor out of play and the core's tests get today's island unless they ask. With
 `IslandOptions.homeGrown` on, `IslandWorld.Home` hands `IslandPlan.MakeGrownHome(seed)`: today's plan (its village, dock,
 hill path, radius and reef numbers unchanged) whose `Shape` is the grown island's, whose `centre` and `half` cover it and
 whose grid stays at 3 m on today's points (805² on seed 1, about 44 MB of mesh, four collider tiles).

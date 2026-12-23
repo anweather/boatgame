@@ -32,7 +32,11 @@ body holds (the world's `IceBody`, `IceMelt`), nor the far view's islands.
   strip, shelter, dents, normals, brash, surge and mist are worked out by `IceWallMake` (plain, in the core) on a worker
   from a copy of what they read; `IceWallDrawn` hands the finished lists to the meshes when it lands (4 to 6 ms) and
   draws the old wall until then. Only a scripted run waits for the first make, and a new seed for its own.
-- **Tests:** `core/Tests.Ice/` (`IceWallTests`, `IceDriftTests`, `IceBreaksTests`, `IceSolidNearTests`, `IceWallMakeTests`), its own project; no Unity tests yet.
+- **Gathered by hand (W24, plain, not in play yet):** `IceGather`: which piece or face a hand reaches (`Reaches`, `FaceAt`), the
+  blows a block takes by what is held (`Blows`: drift 6, the face 4, a face cracking or fresh from a fall 2 with a point; twice that with a
+  blunt thing; below 0 it cannot) and the block (`FromDrift`, `FromFace`); small brash is lifted whole. `IceTaken` counts the blocks each piece has given;
+  the last one hands back an `IceBreaks.Shatter` for the caller to `IceBreaks.Add` and send as a meteor's (they share its `Most`, 256).
+- **Tests:** `core/Tests.Ice/` (`IceGatherTests`, `IceWallTests`, `IceDriftTests`, `IceBreaksTests`, `IceSolidNearTests`, `IceWallMakeTests`), its own project; no Unity tests yet.
 - **Prove a change:** `picked.mjs --run`; the ice's views (`tools/views/far/ice-wall-views.txt`),
   `tools/measure/meteor/ice-bite.mjs` and `ice-look.mjs`, and two players (`make/net.mjs <folder> 70 local ice`,
   `icelate`, and `260 local icenear` for the ice solid round a friend's boat the host runs); the golden views and the horizon set for anything the far views see.

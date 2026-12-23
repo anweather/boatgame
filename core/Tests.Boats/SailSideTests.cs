@@ -1,4 +1,5 @@
 // The raft's sail does not flip from side to side (B186): the raft under sail at each point of sailing, steered on a course as a helmsman steers or left with the tiller amidships, over a minute or two in a steady wind on a sea; how many times its sail crosses from one side to the other and how often its heading swings through dead downwind.
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -52,19 +53,21 @@ public class SailSideTests
         return (crossings, downwind, seconds);
     }
 
-    [Test, Category("Long")]
+    [Test, Category("Long"), Parallelizable(ParallelScope.Self)]
     public void SteeredOnACourseTheSailNeverCrossesAtAnyPointOfSailing()
     {
-        foreach (float off in new[] { 90f, 150f, 175f, 180f })
-            foreach (float sheet in new[] { 60f, 88f })
-            {
-                var (c, d, s) = Sail(off, 2f, true, sheet);
-                TestContext.Out?.WriteLine($"steered {off:0} deg off the wind, wind level 2, sheet {sheet:0}: the sail crossed {c * 60f / s:0.0} times a minute, the heading through dead downwind {d * 60f / s:0.0}");
-                Assert.AreEqual(0, c, $"{off} deg off, sheet {sheet}");
-            }
+        var courses = (from off in new[] { 90f, 150f, 175f, 180f } from sheet in new[] { 60f, 88f } select (off, sheet)).ToArray();
+        var sailed = SideBySide.Each(courses, x => Sail(x.off, 2f, true, x.sheet));
+        for (int i = 0; i < courses.Length; i++)
+        {
+            var (off, sheet) = courses[i];
+            var (c, d, s) = sailed[i];
+            TestContext.Out?.WriteLine($"steered {off:0} deg off the wind, wind level 2, sheet {sheet:0}: the sail crossed {c * 60f / s:0.0} times a minute, the heading through dead downwind {d * 60f / s:0.0}");
+            Assert.AreEqual(0, c, $"{off} deg off, sheet {sheet}");
+        }
     }
 
-    [Test, Category("Long")]
+    [Test, Category("Long"), Parallelizable(ParallelScope.Self)]
     public void LeftToItselfBeforeTheWindWithTheYardSquareTheSailHoldsItsSide()
     {
         var (c, d, s) = Sail(180f, 2f, false, 88f);

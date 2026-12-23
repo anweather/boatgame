@@ -9,9 +9,8 @@ public class ShipSinkTests
     public void AShipFilledToSinkingStaysWhereSheFilledAndHerPlaceStaysANumber()
     {
         var d = BoatDesign.Ship;
-        foreach (float m3 in new[] { 300f, 400f, -1f })
+        foreach (var s in SideBySide.Each(new[] { 300f, 400f, -1f }, m3 => QuickRun.ShipSinks(d, m3)))
         {
-            var s = QuickRun.ShipSinks(d, m3);
             TestContext.Out?.WriteLine(s.line);
             Assert.That(float.IsFinite(s.farthest) && float.IsFinite(s.deepest), Is.True, "her place stays a number");
             Assert.That(s.farthest, Is.LessThan(40f), "she stays within metres of where she filled");

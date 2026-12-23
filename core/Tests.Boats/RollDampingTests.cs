@@ -1,4 +1,5 @@
 // The water damps a boat's roll (B284): each wet face's motion square to it from the hull turning meets the eddies off it (HullWater.eddy), and the body's own turn damping is near nothing. Going ahead without turning they add nothing; rolling, they push against the roll; and every boat heeled 15 degrees in still water is back within 5 degrees in 15 s, none rolling past 60 lying beam-on in a fresh sea.
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -64,23 +65,21 @@ public class RollDampingTests
         Assert.LessOrEqual(boat.body.angularDamping, 0.005f);
     }
 
-    [Test, Category("Long")]
+    [Test, Category("Long"), Parallelizable(ParallelScope.Self)]
     public void EveryBoatHeeledFifteenDegreesIsBackWithinFiveInFifteenSeconds()
     {
-        for (int b = 0; b < QuickRun.SeaBoats.Length; b++)
+        foreach (var r in SideBySide.Each(Enumerable.Range(0, QuickRun.SeaBoats.Length), b => QuickRun.RollsInStillWater(b)))
         {
-            var r = QuickRun.RollsInStillWater(b);
             TestContext.Out?.WriteLine(r.line);
             Assert.Less(r.backWithin, 15f, r.boat);
         }
     }
 
-    [Test, Category("Long")]
+    [Test, Category("Long"), Parallelizable(ParallelScope.Self)]
     public void NoBoatRollsPastSixtyLyingBeamOnInAFreshSea()
     {
-        for (int b = 0; b < QuickRun.SeaBoats.Length; b++)
+        foreach (var r in SideBySide.Each(Enumerable.Range(0, QuickRun.SeaBoats.Length), b => QuickRun.Lies(b, 0, 90f)))
         {
-            var r = QuickRun.Lies(b, 0, 90f);
             TestContext.Out?.WriteLine(r.line);
             Assert.Less(r.rollMost, 60f, r.boat);
         }

@@ -423,32 +423,26 @@ public class BoatFireTests
         Assert.AreEqual(0, set.CountOf(set.BurntThrough));
     }
 
-    [Test, Category("Long")]
+    [Test, Category("Long"), Parallelizable(ParallelScope.Self)]
     public void AFireAtTheFootOfTheShipsMainMastLeftAloneAndFoughtByTwo()
     {
         Head();
-        foreach (float roll in new[] { 0f, Rolling })
-        {
-            var alone = Burn("the ship", BoatPatches.Ship(), BoatDesign.Ship, MainMastFoot, 0, 0, roll);
-            Line(alone);
-            var fought = Burn("the ship", BoatPatches.Ship(), BoatDesign.Ship, MainMastFoot, 0, 2, roll);
-            Line(fought);
-            var soon = Burn("the ship", BoatPatches.Ship(), BoatDesign.Ship, MainMastFoot, 0, 2, roll, 10f);
-            Line(soon);
-        }
+        var fires = new[] { 0f, Rolling }.SelectMany(roll => new[] { (roll, fighters: 0, from: FightFrom), (roll, fighters: 2, from: FightFrom), (roll, fighters: 2, from: 10f) });
+        foreach (var r in SideBySide.Each(fires, x => Burn("the ship", BoatPatches.Ship(), BoatDesign.Ship, MainMastFoot, 0, x.fighters, x.roll, x.from))) Line(r);
     }
 
-    [Test, Category("Long")]
+    [Test, Category("Long"), Parallelizable(ParallelScope.Self)]
     public void TheRaftAndTheVillageCanoeWithALanternDroppedAmidships()
     {
         Head();
         var raft = BoatDesign.Raft;
         var canoe = BoatDesign.Canoe;
-        foreach (float roll in new[] { 0f, Rolling })
+        var fires = new[] { 0f, Rolling }.SelectMany(roll => new System.Func<Run>[]
         {
-            Line(Burn("the raft", BoatPatches.Raft(), raft, Vector3.zero, 0, 0, roll));
-            Line(Burn("the village canoe (in her bottom)", BoatPatches.VillageCanoe(), canoe, new Vector3(0f, HullPlan.BottomAt(canoe, 0f) + 0.05f, 0f), 0, 0, roll));
-            Line(Burn("the village canoe (on her gunwale)", BoatPatches.VillageCanoe(), canoe, new Vector3(HullPlan.HalfWidth(canoe, 0f), 0f, 0f), 0, 0, roll));
-        }
+            () => Burn("the raft", BoatPatches.Raft(), raft, Vector3.zero, 0, 0, roll),
+            () => Burn("the village canoe (in her bottom)", BoatPatches.VillageCanoe(), canoe, new Vector3(0f, HullPlan.BottomAt(canoe, 0f) + 0.05f, 0f), 0, 0, roll),
+            () => Burn("the village canoe (on her gunwale)", BoatPatches.VillageCanoe(), canoe, new Vector3(HullPlan.HalfWidth(canoe, 0f), 0f, 0f), 0, 0, roll),
+        });
+        foreach (var r in SideBySide.Runs(fires.ToArray())) Line(r);
     }
 }

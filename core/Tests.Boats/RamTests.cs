@@ -70,14 +70,16 @@ public class RamTests
         Assert.AreEqual(before.z, after.z, before.z * 0.05f, "one push, the same both ways");
     }
 
-    static float Fight(BoatDesign d, OpenSea sea, int bailing, float minutes, out bool swamped, out float water)
+    static OpenSea Flat() => new OpenSea(new SeaWaves());
+
+    static (float most, bool swamped, float water) Fight(BoatDesign d, OpenSea sea, int bailing, float minutes)
     {
         var boat = new CoreBoat(d, sea, Vector3.zero);
         boat.LayOnSea();
         boat.bailing = bailing;
         var bilge = boat.step.Bilge;
         float most = 0f;
-        swamped = false;
+        bool swamped = false;
         int steps = (int)(minutes * 60f / CoreBody.PhysicsStep);
         for (int i = 0; i < steps; i++)
         {
@@ -87,8 +89,7 @@ public class RamTests
             if (i * CoreBody.PhysicsStep > 60f) most = Mathf.Max(most, bilge.Fill);
             swamped |= bilge.Swamped;
         }
-        water = bilge.Water;
-        return most;
+        return (most, swamped, bilge.Water);
     }
 
     static OpenSea Fresh()
@@ -104,12 +105,12 @@ public class RamTests
         for (int k = 0; k < 50; k++) b.Fought(12f);
         Assert.LessOrEqual(b.fought + d.leak, Bilge.FoughtShare * b.FullCrewBails + 1e-4f, $"{d.name}: a fight's holes let in at most three quarters of what her crew bails");
         int crew = Mathf.Max(1, d.rowers);
-        float still = Fight(d, Still, crew, minutes, out bool sank, out _);
-        Assert.IsFalse(sank, $"{d.name}, bailed, still water");
-        float sea = Fight(d, Fresh(), crew, minutes, out bool sankInSea, out _);
-        Assert.IsFalse(sankInSea, $"{d.name}, bailed, a fresh sea");
+        var fights = SideBySide.Runs(() => Fight(d, Flat(), crew, minutes), () => Fight(d, Fresh(), crew, minutes), () => Fight(d, Flat(), 0, unbailedMinutes));
+        float still = fights[0].most, sea = fights[1].most, shipped = fights[2].water;
+        bool unbailed = fights[2].swamped;
+        Assert.IsFalse(fights[0].swamped, $"{d.name}, bailed, still water");
+        Assert.IsFalse(fights[1].swamped, $"{d.name}, bailed, a fresh sea");
         Assert.Less(Mathf.Max(still, sea), 0.1f, $"{d.name}: bailed, she never holds a tenth of what she can");
-        Fight(d, Still, 0, unbailedMinutes, out bool unbailed, out float shipped);
         float expected = (b.FoughtMost + d.leak) * 0.001f * (unbailedMinutes * 60f - 1f);
         Assert.IsTrue(unbailed || shipped > 0.8f * expected, $"{d.name}: left unbailed she takes in the holes' water ({shipped:0.00} of {expected:0.00} m3)");
         TestContext.Out?.WriteLine($"{d.name}: fought holes at most {b.FoughtMost:0.0} L/s against her crew's {b.FullCrewBails:0.0}; bailed {minutes} minutes, rammed every 30 s, fullest {still:P0} in still water, {sea:P0} in a fresh sea; unbailed {unbailedMinutes} minutes she {(unbailed ? "swamps" : $"takes in {shipped:0.0} m3 of her {b.Hold:0.0}")}");
@@ -128,9 +129,9 @@ public class RamTests
         }
     }
 
-    [Test, Category("Long")]
+    [Test, Category("Long"), Parallelizable(ParallelScope.Self)]
     public void NoFightAloneSinksACanoeHerFullCrewIsBailing() => Bailed(BoatDesign.Canoe, 10f, 10f);
 
-    [Test, Category("Long")]
+    [Test, Category("Long"), Parallelizable(ParallelScope.Self)]
     public void NoFightAloneSinksTheShipHerFullCrewIsBailing() => Bailed(BoatDesign.Ship, 6f, 2f);
 }

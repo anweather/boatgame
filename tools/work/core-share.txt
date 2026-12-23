@@ -3,9 +3,9 @@
 # here; the numbers may only rise. Written by node tools/work/core-share.mjs --write.
 air 81.1
 boatplan 95.0
-boats 47.7
+boats 47.9
 chart 100.0
-city 6.1
+city 18.4
 citykind 100.0
 citykindfaces 100.0
 far 52.0

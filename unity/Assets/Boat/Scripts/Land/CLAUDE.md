@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.Land` (R20): the islands raised, the village, the start, loose things, flax, the loom, timber, the canoe's yard, sandcastles, soft sand. Not the islands' plan (`../LandPlan/`) or the boats (they meet it through `LandFaces`).
 - **Faces:** `LandFaces` (every boat, each wearing `ILandBoat`, and the dock's bell; filled in `Boats/LandFacesFilled.cs`), `LandCrew`. **Faces' rules (R31):** **Lifecycle (R31):** each play session begins with the faces reset (`Reset`, `SubsystemRegistration`) and the game fills them once its assemblies load (`Fill`, `AfterAssembliesLoaded`), before any scene or `BeforeSceneLoad` code; the Editor fills them as it loads (`InitializeOnLoadMethod`); `Filled` says whether they are. A test that fills them with its own resets them after and fills the game's again (`LandFacesFilled.Fill()`); `Play/Tests/FacesLifecycleTests` holds it. **Unfilled:** the boats throw, naming the filler: a land that saw no boats would lose the raft at the start and the bell's raft, not be empty. **May reference:** `Boat.World`, `Materials`, `LandPlan`, `Paths`, `Air`, `Far`, `Sky`, `Sea`, `Look`, `Patches`, `Save`, `Games`, `BoatPlan`, `Kit` and `KitDrawn` (it draws the wreck's pieces and the carried things itself from the kit's parts, `WreckParts`, `CarriedParts`, `PartsDrawn`: R41; before, it asked the boats through 8 members of `ILandBoats`); Input System, Collections, Mathematics (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** `Shaders/`: `Land.shader`, `CliffRock.shader`, `PatchCells.compute`, `SandPatch.compute` and `.hlsl`, `Footprint`, `Flame`, `FireOptions.hlsl`, `Coals`, `Smoke` (the boats, the city and the meteor use them), `FallsWater`, `FallsMist`. **Tests:** `core/Tests.Land/` (7 files), its Unity tests in `Tests/`, its own test assembly `Boat.Land.Tests` (R26): `CanoeBuildTests`, `HaulTests`, `LooseGripsTests`, `FootprintTests`, `GlassSkipTests`, `IslandEyesTests`, `KitPostTests`, `PathTests`, `PlantShapeTests`, `RockTests`, `SandcastleTests`, `TorchTests`, `WashUpTests`, `FlaxTests`, `SaveTests`, `HomeAheadTests`, `HomeGrownInPlayTests`, `PalmShadowTests`. **Scene part:** `Editor/`: `IslandsPart`, `SandPart`, `BuildingKitPart` (the kit; its looks are the material library's, `MaterialLibraryPart`, M02), `VillagePart`, `CastawayPart`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`.
+- **Shaders:** `Shaders/`: `Land.shader`, `CliffRock.shader`, `PatchCells.compute`, `SandPatch.compute` and `.hlsl`, `Footprint`, `Flame`, `FireOptions.hlsl`, `Coals`, `Smoke` (the boats, the city and the meteor use them), `FallsWater`, `FallsMist`. **Tests:** `core/Tests.Land/` (`CanoeBuildTests`, `HaulTests` and `LooseGripsTests` among them, the Editor's too until #1548), its Unity tests in `Tests/`, its own test assembly `Boat.Land.Tests` (R26): `FootprintTests`, `GlassSkipTests`, `IslandEyesTests`, `KitPostTests`, `PathTests`, `PlantShapeTests`, `RockTests`, `SandcastleTests`, `TorchTests`, `WashUpTests`, `FlaxTests`, `SaveTests`, `HomeAheadTests`, `HomeGrownInPlayTests`, `PalmShadowTests`, `QuayPostByPlaceTests`. **Scene part:** `Editor/`: `IslandsPart`, `SandPart`, `BuildingKitPart` (the kit; its looks are the material library's, `MaterialLibraryPart`, M02), `VillagePart`, `CastawayPart`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`.
 - **Files by job (R45):** `Village` is one class in four files: `Village.cs` (its fields, `Start`, the levels, `Update`), `VillageDock.cs`
   (the dock and what stands by it), `VillageHuts.cs` (the huts, the smokehouse, their rooms and light) and `VillageFires.cs` (the fire,
   sparks, smoke, the torches' glow); `LooseThings` in five: `LooseThings.cs` (keeping: each thing's state, resting, `Tick`, `Burn`),
@@ -46,14 +46,14 @@ and the smoke, through `World/FireLights` (eight slots: the village's fire, its 
 front in three places, the ship) read by `World/Shaders/FireLight.hlsl`, each flickering by its own beat; the kit's
 things, the sails and the players keep Unity's point lights. The one great fire away from the village (the ship's, the
 valley's) lights the sea through `FireLooks.Far`, the sea's last `_FireAt`. The valley's front is a wall of low wide
-flames sized to how many burning cells each emitted flame stands for (`ValleyChemShown.FrontWidth`) with a taller
+flames sized to how many burning cells each emitted flame stands for, with a taller
 tongue at about one cell in five, its smoke a pale sheet (`Smoke.shader` `_Sheet`: soft billows, a wide edge, big
 puffs leaning with the wind, faded within a few metres of the eye) lit warm from below, and over it a few tall soft columns rising and leaning downwind from where the front's lights are (`ValleyChemShown.RaiseColumns`, `Smoke.shader` `_Column`: one stretched particle a column, billowing by noise in the shader, faded from 40 m to 14 m from the eye so none walls off the view; at most 90); a valley flame fills at most 4% of the screen (`FlameScreenMost`), so near ones stay tongues; smoke is lit from below in a redder orange than the flames (a yellow light on grey smoke against a blue night reads olive); its burnt ground black where it still burns or smokes, grey ash in
 soft drifts farther back, singed tufts in clumps and embers glowing in the smoking char. The ship's fire grows with how
 much of her burns (`PatchesShown.Grown`, from 600 burning patches to three times at 5400): bigger, longer flames, more
 smoke, a brighter, wider light. Her flames rise from her deck and rails (`PatchesShown.OnTop`, the patches of no hull
 side, mast or sail), gathered into big sheets leaning downwind; down her sides and up her masts only small tongues where a
-plank burns through (`SideTongues`); her smoke dark, lit orange from below. Her burning planks are dark char glowing in
+plank burns through; her smoke dark, lit orange from below. Her burning planks are dark char glowing in
 cracks only in slow-drifting hot zones where a patch burns fiercely (X33) (`KitPatches.hlsl`), plain char between, not lit whole. Films: `tools/views/near/x32-fire-films.txt`.
 
 Round three (X33). A flame's top is soft and ragged, breaking into wisps as it rises and fades (`Flame.shader`: a finer
@@ -79,7 +79,7 @@ every fire's flame particle is born whole and rooted and only shrinks and fades 
 size over life from whole to nothing, its alpha gone by four fifths of its life; the village's fire and hearths, the
 torches, the ship's patches and the valley's meadow all take it), and a flame fading with age is eaten from its root
 up (`Flame.shader`: the root's fade rises with `fading`), so an old one is its torn tip alone, never a closed teardrop.
-The bonfire's tongues are taller and slower (`Bonfire`) and stand with their roots at the bed (`BonfireRootBelow`, the
+The bonfire's tongues are taller and slower (`Bonfire`) and stand with their roots at the bed (the
 renderer's pivot). Views and the 10 s film at 3 m: `tools/views/near/x34-fire-views.txt`.
 
 The village's smoke (B128, found filming: "from the hilltop a very tall, thick grey column, almost like a waterspout").
@@ -141,7 +141,7 @@ Grass in a burning cell stands as black stubble in silhouette, and grass within 
 (`Grass.shader` `NearFireLights`, `ValleyCellsFireNear`); the three front lights are dimmer and narrower. The smoke rises from the line
 in a few big sheets leaning downwind, pale, lit deep orange only within a few metres over the flames
 (`Smoke.shader` `_LitLow`, `FireLight.hlsl` `FireLightUnder`). By day a flipbook flame is cooler and more torn
-(`FireOptions.hlsl` `DayCools`, `DayTorn`), and the sky no longer dims for a fire once the sun is up (`Sky.FireDims`).
+(`FireOptions.hlsl` `_DayCools`, `DayTorn`), and the sky no longer dims for a fire once the sun is up (`Sky.FireDims`).
 The big fires' heat haze bends the scene behind their upper half out to 70 m (`Flame.shader` `HazeReach`, `HazeBends`).
 Views `tools/views/near/x43-fire-views.txt` (the meadow's eye stood before its front, `front=`); rounds
 `unity/Builds/pictures/X43/`.
@@ -254,8 +254,7 @@ the island on every seed, so the way rounds it 200 m off its widest shore, turni
 `Probe.SteerBy`, and comes in from the cove's mouth, `TallLand.Mouth`, 250 m out along the cove), each leg from
 a whole mast (T22); its film moves the world's clock on to the first clear hour of the next two days
 (by day, no storm or fog, the air clear to 1.5 times the island's distance, `WeatherAhead.At`) and looks from
-the bow, past the mast. The film's frames come out upside down on the Mac (`FrameMeter`'s capture on Metal):
-turn them over (`sips -f vertical`) for pictures;
+the bow, past the mast;
 `node tools/check/sailing.mjs cross` sails it in the core on seeds 1 to 3 (`QuickRun.Cross`, by the same way round,
 `QuickRun.CrossingWay`, in play's wind and sea, `CrossingSea`, T28): the canoe paddled and sailed, paddled, and the
 raft under the woven sail.
@@ -439,7 +438,7 @@ Checks:
   moved and loaded. `StrewnTests` (core and Editor) holds the rules on every
   island of seed 1.
 - `node tools/make/net.mjs <folder> 220 local washup`: the joiner 900 m off the
-  raft, holding two bundles the host laid on its deck (`Net/NetWashUpTest`,
+  raft, holding two bundles the host laid on its deck (`Net/Runs/NetWashUpTest`,
   a third stays aboard); prints its place going from the sea to the beach on
   both machines, the host's hour, and each machine's bundles at the end, held
   against each other.
@@ -494,9 +493,9 @@ A thing is one of:
   held` line) and laid on the ground's collider once it is built (`LayOnGround`, `LOOSE ... laid`). The village's new
   mast the same (`VillageMast.Rests`: `LieAt`). A joiner's pull of flax is found by the stand's island and number
   from the seed's flax plan when the host has not raised that island (`LooseThings.StandAt`). Checked by
-  `make/net.mjs <folder> 150 local land` (`Net/NetLandTest`: a woven sail, resin and the new mast on the village's
+  `make/net.mjs <folder> 150 local land` (`Net/Runs/NetLandTest`: a woven sail, resin and the new mast on the village's
   beach, the host 6 km off and back, saved and loaded; the joiner pulls flax and lets a sail go 4 km from the host)
-  and `-loose-many` in a build (`Net/LooseManyTest`: 200 bundles let go on the beach, then the frame times);
+  and `-loose-many` in a build (`Measure/LooseManyTest`: 200 bundles let go on the beach, then the frame times);
 - used (laid);
 - held (by a client, in a hand or both);
 - aboard a boat (a child of it, its collider off, weighed where it lies:
@@ -612,7 +611,7 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   within a second), a spare lit at the fire and another from it, in steady
   rain (shrinking, out within the set time, not back after), relit at the
   fire, stood in the ground, saved and loaded.
-- `node tools/make/net.mjs <folder> 120 local torch` (`Net/NetTorchTest`).
+- `node tools/make/net.mjs <folder> 120 local torch` (`Net/Runs/NetTorchTest`).
 - `node tools/measure/bench.mjs 2560 1440 "" -bench-views torch-night`: the
   village at night with a lit torch stood in the view.
 
@@ -653,7 +652,7 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   go in the cove's water (floats), tied from the raft, towed 500 m on the autopilot, the raft jumped off
   the village with it, cast off and dragged ashore there (landed), a resin tree gathered bare, saved and
   loaded. `node tools/measure/boats/polar.mjs Raft --tow`: the raft's speed table towing a log (against
-  `node tools/measure/boats/polar.mjs Raft`). `node tools/make/net.mjs <folder> 300 local haul` (`Net/NetHaulTest`): two lift
+  `node tools/measure/boats/polar.mjs Raft`). `node tools/make/net.mjs <folder> 300 local haul` (`Net/Runs/NetHaulTest`): two lift
   a log into the water, the host tows it 500 m, the joiner drags it ashore at the village. `HaulTests`
   (core and Editor).
 
@@ -677,7 +676,7 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
 - `node tools/measure/land/canoe.mjs [--pictures <folder>]` (Play mode): the yard empty, a log taken, both and the hollowing,
   the clock moved on through it, the shaped hull waiting for resin, saved and loaded, five lumps taken, sealing,
   launched afloat, then the player aboard sitting and the canoe sailed a minute on its autopilot.
-  `node tools/make/net.mjs <folder> 110 local canoe` (`Net/NetCanoeTest`): the host brings it all and moves the clock;
+  `node tools/make/net.mjs <folder> 110 local canoe` (`Net/Runs/NetCanoeTest`): the host brings it all and moves the clock;
   both machines' step held against each other. `CanoeBuildTests` (core and Editor).
 
 ### Sandcastles (B99, `Sandcastles`, `SandcastleBook`, `Moulds`)
@@ -736,7 +735,7 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   back: the sea takes the low mound, the high castle stands.
 - `node tools/measure/land/castle-wash.mjs [--above 0.3] [--seconds 100] [--pictures <folder>]` (L19): a castle on
   the wash's edge through about ten waves, the gap from its lowest point down to the sand under it each half second.
-- `node tools/make/net.mjs <folder> 70 local castles` (`Net/NetCastleTest`): the
+- `node tools/make/net.mjs <folder> 70 local castles` (`Net/Runs/NetCastleTest`): the
   joiner scoops, stamps with the wreck's mould and walks into it; the two
   machines' heaps held against each other once a second.
 - `node tools/measure/bench.mjs 2560 1440 "" -bench-views wreck-beach,castles`: the
@@ -823,7 +822,7 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   brings no raft and is one toll, the winner is tolled home three times (`DockBell.Tolls`, `BellTollsRpc`), and a racer
   reaching the bell up to `LaterFor` (60 s) after is tolled once. `POST` and `BELL` lines in the log.
 - `node tools/measure/land/game-post.mjs [--pictures <folder>]` (alone: strike, hold, let go, untie each);
-  `node tools/make/net.mjs <folder> 120 local games` (`Net/NetGamesTest`: a round counted in and called off at the post,
+  `node tools/make/net.mjs <folder> 120 local games` (`Net/Runs/NetGamesTest`: a round counted in and called off at the post,
   then a race from the stake to the bell, filmed from the host's eyes).
 
 ### Resting places (L16, `VillageLayout`, `Play/RestingPlaces`; GLOSSARY: resting place, passing time)

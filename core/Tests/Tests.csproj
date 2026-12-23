@@ -16,67 +16,17 @@
     <Compile Include="$(Game)Sky/Tests/StormPassTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/Tests/GreatStormTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/Tests/WeatherTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)LandPlan/Tests/IslandTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/Tests/BreezeTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/Tests/WeatherKindTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/Tests/CalmTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/Tests/FogTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Air/Tests/AirTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Materials/Tests/SwatchTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)CityKinds/Tests/CityKindsTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Far/Tests/ReachTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Far/Tests/WorldShapeTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)LandPlan/Tests/PathEverySeedTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Life/Tests/BirdTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Life/Tests/FishTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Look/Tests/PalmPlanTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Look/Tests/PalmGroveTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Look/Tests/GroundLayersTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Look/Tests/GrassPlanTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Boats/Tests/SeaAndHullTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Play/Tests/FootingTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Play/Tests/RestTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Play/Tests/HurryTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Life/Tests/CryTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Play/Tests/ViewClearTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)LandPlan/Tests/BeachPlantTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)LandPlan/Tests/InlandPlantTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/Tests/NightSkyTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/Tests/SunByPlaceTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Patches/Tests/PatchCostTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Patches/Tests/PatchPackCostTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Sound/Tests/MuffleTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Sound/Tests/SurfHeardTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Chart/Tests/BoatPaceTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/Tests/WeatherMapBlendTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Sea/Tests/SwellBendTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Sea/Tests/StormSwellTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/Tests/WorldWrapTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/Tests/HomeWindTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)LandPlan/Tests/StrewnTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)LandPlan/Tests/ForestIslandTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)LandPlan/Tests/ForestTreeTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)LandPlan/Tests/FallsShapeTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)LandPlan/Tests/OldShrineTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)IslandMaker/Tests/IslandGrowthTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)LandPlan/Tests/MadeIslandsBackgroundTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)IslandMaker/Tests/MadeIslandStepsCostTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Land/Tests/HaulTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Land/Tests/CanoeBuildTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/Tests/ForestCapTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/Tests/BoltShapeTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Far/Tests/ForestFarTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Far/Tests/IslandFarTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Look/Tests/ForestShapeTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Look/Tests/SwayPlanTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Play/Tests/SailorIntentTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Play/Tests/FreeHandsTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Play/Tests/FlightTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Play/Tests/ThirdPersonTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Boats/Tests/GripsTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Land/Tests/LooseGripsTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Look/Tests/FrondPlanTests.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Look/Tests/GroundPaletteTests.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="../Tests.*/*.cs" Link="Modules/%(RecursiveDir)%(Filename)%(Extension)" />
     <None Include="editor-numbers.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="save-0.0.11-ship-at-pile.json" CopyToOutputDirectory="PreserveNewest" />

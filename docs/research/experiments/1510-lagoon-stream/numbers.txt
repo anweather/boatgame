@@ -1,0 +1,123 @@
+Boats against the stream: the raft makes about 1.1 m/s under sail (the issue's figure), her oars at least 0.77 m/s; the ship rows 1.03 m/s and sails about 4.2 m/s in a fresh wind. Slack is the stream under 0.3 m/s.
+The flow through each opening: speed = sqrt(head / (1/2g + n^2 L / depth^(4/3))), n = 0.035, L the reef's width across; the lagoon's level stepped every 2 s.
+
+home (grown, as played), spring range 0.60 m, as the reef is built:
+  lagoon 79.1 ha; its gap at 76 degrees 23 m wide, 2.20 m deep at most, 41 m2 across at mean sea level
+  the lagoon's own range 0.56 m of the sea's 0.59; its high water 20 s after the sea's; the head across the reef at most 10.3 cm
+  the gap's stream (mean across it): spring flood 1.35 m/s in, spring ebb 1.28 m/s out; neap flood 0.93, neap ebb 0.78; at its deepest 1.33 in and 1.27 out
+  if every drop came through the gap alone: 55.32 m/s at most
+  the stream over the reef's crest (mean): 1.01 m/s in, 0.85 out at most
+  minutes a month the gap's stream beats the raft's sailing (1.1): 19.9; her oars (0.77): 53.7; the ship's oars (1.03): 28.9; the ship's sails: 0.0; of 160
+  slack (under 0.3 m/s): 27 spells a month, 1.3 min each on average (0.1 to 3.1); stronger than the raft's oars: 20 spells, longest 3.8 min
+  waves running in against the strongest ebb (1.28 m/s) at the gap's mouth: 3 s: blocked (stopped at the mouth, breaking); 4 s: 2.16x as high, 4.28x as steep; 6 s: 1.46x as high, 2.08x as steep; 8 s: 1.29x as high, 1.65x as steep; 12 s: 1.17x as high, 1.36x as steep
+
+home (grown, as played), spring range 0.60 m, its crest raised 0.29 m to a reef flat at -0.15 m:
+  lagoon 79.1 ha; its gap at 76 degrees 23 m wide, 2.20 m deep at most, 41 m2 across at mean sea level
+  the lagoon's own range 0.41 m of the sea's 0.59; its high water 62 s after the sea's; the head across the reef at most 23.7 cm
+  the gap's stream (mean across it): spring flood 1.79 m/s in, spring ebb 2.13 m/s out; neap flood 1.57, neap ebb 1.52; at its deepest 1.73 in and 2.02 out
+  if every drop came through the gap alone: 55.32 m/s at most
+  the stream over the reef's crest (mean): 1.17 m/s in, 1.05 out at most
+  minutes a month the gap's stream beats the raft's sailing (1.1): 82.7; her oars (0.77): 120.8; the ship's oars (1.03): 93.3; the ship's sails: 0.0; of 160
+  slack (under 0.3 m/s): 28 spells a month, 0.3 min each on average (0.1 to 0.7); stronger than the raft's oars: 27 spells, longest 5.8 min
+  waves running in against the strongest ebb (2.13 m/s) at the gap's mouth: 3 s: blocked (stopped at the mouth, breaking); 4 s: blocked (stopped at the mouth, breaking); 6 s: 2.79x as high, 6.57x as steep; 8 s: 1.70x as high, 2.78x as steep; 12 s: 1.34x as high, 1.77x as steep
+
+home (grown, as played), spring range 1.00 m, as the reef is built:
+  lagoon 79.1 ha; its gap at 76 degrees 23 m wide, 2.20 m deep at most, 41 m2 across at mean sea level
+  the lagoon's own range 0.84 m of the sea's 0.99; its high water 28 s after the sea's; the head across the reef at most 22.8 cm
+  the gap's stream (mean across it): spring flood 1.97 m/s in, spring ebb 2.07 m/s out; neap flood 1.49, neap ebb 1.26; at its deepest 1.89 in and 1.97 out
+  if every drop came through the gap alone: 92.19 m/s at most
+  the stream over the reef's crest (mean): 1.49 m/s in, 1.22 out at most
+  minutes a month the gap's stream beats the raft's sailing (1.1): 64.9; her oars (0.77): 90.7; the ship's oars (1.03): 71.1; the ship's sails: 0.0; of 160
+  slack (under 0.3 m/s): 27 spells a month, 0.8 min each on average (0.0 to 2.1); stronger than the raft's oars: 26 spells, longest 5.0 min
+  waves running in against the strongest ebb (2.07 m/s) at the gap's mouth: 3 s: blocked (stopped at the mouth, breaking); 4 s: blocked (stopped at the mouth, breaking); 6 s: 2.57x as high, 5.74x as steep; 8 s: 1.66x as high, 2.67x as steep; 12 s: 1.33x as high, 1.74x as steep
+
+home (grown, as played), spring range 1.00 m, its crest raised 0.29 m to a reef flat at -0.15 m:
+  lagoon 79.1 ha; its gap at 76 degrees 23 m wide, 2.20 m deep at most, 41 m2 across at mean sea level
+  the lagoon's own range 0.64 m of the sea's 0.99; its high water 56 s after the sea's; the head across the reef at most 41.9 cm
+  the gap's stream (mean across it): spring flood 2.22 m/s in, spring ebb 3.00 m/s out; neap flood 1.98, neap ebb 2.10; at its deepest 2.12 in and 2.69 out
+  if every drop came through the gap alone: 92.19 m/s at most
+  the stream over the reef's crest (mean): 1.56 m/s in, 1.38 out at most
+  minutes a month the gap's stream beats the raft's sailing (1.1): 112.0; her oars (0.77): 132.0; the ship's oars (1.03): 116.5; the ship's sails: 0.0; of 160
+  slack (under 0.3 m/s): 28 spells a month, 0.2 min each on average (0.0 to 0.5); stronger than the raft's oars: 28 spells, longest 6.3 min
+  waves running in against the strongest ebb (3.00 m/s) at the gap's mouth: 3 s: blocked (stopped at the mouth, breaking); 4 s: blocked (stopped at the mouth, breaking); 6 s: blocked (stopped at the mouth, breaking); 8 s: 3.72x as high, 10.30x as steep; 12 s: 1.61x as high, 2.52x as steep
+
+home (today's shape), spring range 0.60 m, as the reef is built:
+  lagoon 5.8 ha; its gap at 50 degrees 28 m wide, 2.21 m deep at most, 50 m2 across at mean sea level
+  the lagoon's own range 0.59 m of the sea's 0.59; its high water 0 s after the sea's; the head across the reef at most 1.6 cm
+  the gap's stream (mean across it): spring flood 0.51 m/s in, spring ebb 0.49 m/s out; neap flood 0.25, neap ebb 0.25; at its deepest 0.51 in and 0.50 out
+  if every drop came through the gap alone: 3.31 m/s at most
+  the stream over the reef's crest (mean): 0.35 m/s in, 0.32 out at most
+  minutes a month the gap's stream beats the raft's sailing (1.1): 0.0; her oars (0.77): 0.0; the ship's oars (1.03): 0.0; the ship's sails: 0.0; of 160
+  slack (under 0.3 m/s): 15 spells a month, 7.9 min each on average (1.0 to 41.7); stronger than the raft's oars: 0 spells, longest 0.0 min
+  waves running in against the strongest ebb (0.49 m/s) at the gap's mouth: 3 s: 1.30x as high, 1.68x as steep; 4 s: 1.20x as high, 1.44x as steep; 6 s: 1.12x as high, 1.26x as steep; 8 s: 1.09x as high, 1.18x as steep; 12 s: 1.06x as high, 1.12x as steep
+
+home (today's shape), spring range 0.60 m, its crest raised 0.29 m to a reef flat at -0.15 m:
+  lagoon 5.8 ha; its gap at 50 degrees 28 m wide, 2.21 m deep at most, 50 m2 across at mean sea level
+  the lagoon's own range 0.57 m of the sea's 0.59; its high water 12 s after the sea's; the head across the reef at most 8.6 cm
+  the gap's stream (mean across it): spring flood 1.23 m/s in, spring ebb 1.15 m/s out; neap flood 0.69, neap ebb 0.66; at its deepest 1.22 in and 1.15 out
+  if every drop came through the gap alone: 3.31 m/s at most
+  the stream over the reef's crest (mean): 0.68 m/s in, 0.63 out at most
+  minutes a month the gap's stream beats the raft's sailing (1.1): 8.1; her oars (0.77): 36.1; the ship's oars (1.03): 12.5; the ship's sails: 0.0; of 160
+  slack (under 0.3 m/s): 27 spells a month, 2.0 min each on average (0.2 to 4.8); stronger than the raft's oars: 16 spells, longest 2.8 min
+  waves running in against the strongest ebb (1.15 m/s) at the gap's mouth: 3 s: 5.17x as high, 16.49x as steep; 4 s: 1.85x as high, 3.25x as steep; 6 s: 1.38x as high, 1.89x as steep; 8 s: 1.25x as high, 1.56x as steep; 12 s: 1.15x as high, 1.32x as steep
+
+seed atoll 1 (Atoll, 6.9 km off), spring range 0.50 m, as the reef is built:
+  lagoon 11.5 ha; its gap at 66 degrees 25 m wide, 3.06 m deep at most, 63 m2 across at mean sea level
+  the lagoon's own range 0.49 m of the sea's 0.50; its high water 12 s after the sea's; the head across the reef at most 5.4 cm
+  the gap's stream (mean across it): spring flood 0.96 m/s in, spring ebb 0.92 m/s out; neap flood 0.55, neap ebb 0.57; at its deepest 0.97 in and 0.93 out
+  if every drop came through the gap alone: 4.40 m/s at most
+  the stream over the reef's crest (mean): 0.64 m/s in, 0.56 out at most
+  minutes a month the gap's stream beats the raft's sailing (1.1): 0.0; her oars (0.77): 21.5; the ship's oars (1.03): 0.0; the ship's sails: 0.0; of 160
+  slack (under 0.3 m/s): 25 spells a month, 2.4 min each on average (0.3 to 11.0); stronger than the raft's oars: 14 spells, longest 2.2 min
+  waves running in against the strongest ebb (0.92 m/s) at the gap's mouth: 3 s: 2.00x as high, 3.73x as steep; 4 s: 1.52x as high, 2.26x as steep; 6 s: 1.27x as high, 1.61x as steep; 8 s: 1.19x as high, 1.40x as steep; 12 s: 1.11x as high, 1.24x as steep
+
+seed atoll 1 (Atoll, 6.9 km off), spring range 0.50 m, its crest raised 0.32 m to a reef flat at -0.15 m:
+  lagoon 11.5 ha; its gap at 66 degrees 25 m wide, 3.06 m deep at most, 63 m2 across at mean sea level
+  the lagoon's own range 0.42 m of the sea's 0.50; its high water 46 s after the sea's; the head across the reef at most 14.0 cm
+  the gap's stream (mean across it): spring flood 1.56 m/s in, spring ebb 1.58 m/s out; neap flood 1.21, neap ebb 1.10; at its deepest 1.54 in and 1.56 out
+  if every drop came through the gap alone: 4.40 m/s at most
+  the stream over the reef's crest (mean): 0.85 m/s in, 0.67 out at most
+  minutes a month the gap's stream beats the raft's sailing (1.1): 46.1; her oars (0.77): 87.2; the ship's oars (1.03): 55.4; the ship's sails: 0.0; of 160
+  slack (under 0.3 m/s): 27 spells a month, 0.6 min each on average (0.1 to 1.7); stronger than the raft's oars: 24 spells, longest 4.7 min
+  waves running in against the strongest ebb (1.58 m/s) at the gap's mouth: 3 s: blocked (stopped at the mouth, breaking); 4 s: blocked (stopped at the mouth, breaking); 6 s: 1.68x as high, 2.72x as steep; 8 s: 1.40x as high, 1.93x as steep; 12 s: 1.22x as high, 1.48x as steep
+
+seed atoll 2 (Atoll, 12.9 km off), spring range 0.73 m, as the reef is built:
+  lagoon 14.8 ha; its gap at 98 degrees 26 m wide, 3.00 m deep at most, 60 m2 across at mean sea level
+  the lagoon's own range 0.66 m of the sea's 0.72; its high water 26 s after the sea's; the head across the reef at most 14.5 cm
+  the gap's stream (mean across it): spring flood 1.56 m/s in, spring ebb 1.51 m/s out; neap flood 0.98, neap ebb 0.97; at its deepest 1.55 in and 1.51 out
+  if every drop came through the gap alone: 8.53 m/s at most
+  the stream over the reef's crest (mean): 1.02 m/s in, 0.83 out at most
+  minutes a month the gap's stream beats the raft's sailing (1.1): 38.7; her oars (0.77): 74.1; the ship's oars (1.03): 43.4; the ship's sails: 0.0; of 160
+  slack (under 0.3 m/s): 27 spells a month, 1.0 min each on average (0.1 to 2.5); stronger than the raft's oars: 24 spells, longest 4.3 min
+  waves running in against the strongest ebb (1.51 m/s) at the gap's mouth: 3 s: blocked (stopped at the mouth, breaking); 4 s: 3.89x as high, 11.06x as steep; 6 s: 1.62x as high, 2.54x as steep; 8 s: 1.37x as high, 1.86x as steep; 12 s: 1.21x as high, 1.45x as steep
+
+seed atoll 2 (Atoll, 12.9 km off), spring range 0.73 m, its crest raised 0.28 m to a reef flat at -0.15 m:
+  lagoon 14.8 ha; its gap at 98 degrees 26 m wide, 3.00 m deep at most, 60 m2 across at mean sea level
+  the lagoon's own range 0.55 m of the sea's 0.72; its high water 60 s after the sea's; the head across the reef at most 25.6 cm
+  the gap's stream (mean across it): spring flood 1.95 m/s in, spring ebb 2.11 m/s out; neap flood 1.65, neap ebb 1.51; at its deepest 1.91 in and 2.05 out
+  if every drop came through the gap alone: 8.53 m/s at most
+  the stream over the reef's crest (mean): 1.11 m/s in, 0.95 out at most
+  minutes a month the gap's stream beats the raft's sailing (1.1): 83.5; her oars (0.77): 119.8; the ship's oars (1.03): 88.9; the ship's sails: 0.0; of 160
+  slack (under 0.3 m/s): 27 spells a month, 0.3 min each on average (0.1 to 0.9); stronger than the raft's oars: 28 spells, longest 5.5 min
+  waves running in against the strongest ebb (2.11 m/s) at the gap's mouth: 3 s: blocked (stopped at the mouth, breaking); 4 s: blocked (stopped at the mouth, breaking); 6 s: 2.72x as high, 6.31x as steep; 8 s: 1.69x as high, 2.75x as steep; 12 s: 1.33x as high, 1.76x as steep
+
+seed atoll 3 (Atoll, 16.7 km off), spring range 0.57 m, as the reef is built:
+  lagoon 20.5 ha; its gap at 231 degrees 20 m wide, 3.00 m deep at most, 55 m2 across at mean sea level
+  the lagoon's own range 0.52 m of the sea's 0.57; its high water 36 s after the sea's; the head across the reef at most 13.2 cm
+  the gap's stream (mean across it): spring flood 1.52 m/s in, spring ebb 1.46 m/s out; neap flood 1.23, neap ebb 0.93; at its deepest 1.50 in and 1.44 out
+  if every drop came through the gap alone: 10.31 m/s at most
+  the stream over the reef's crest (mean): 1.03 m/s in, 0.87 out at most
+  minutes a month the gap's stream beats the raft's sailing (1.1): 40.0; her oars (0.77): 78.6; the ship's oars (1.03): 47.2; the ship's sails: 0.0; of 160
+  slack (under 0.3 m/s): 28 spells a month, 0.8 min each on average (0.1 to 2.1); stronger than the raft's oars: 23 spells, longest 4.4 min
+  waves running in against the strongest ebb (1.46 m/s) at the gap's mouth: 3 s: blocked (stopped at the mouth, breaking); 4 s: 3.18x as high, 8.10x as steep; 6 s: 1.58x as high, 2.43x as steep; 8 s: 1.35x as high, 1.81x as steep; 12 s: 1.20x as high, 1.43x as steep
+
+seed atoll 3 (Atoll, 16.7 km off), spring range 0.57 m, its crest raised 0.30 m to a reef flat at -0.15 m:
+  lagoon 20.5 ha; its gap at 231 degrees 20 m wide, 3.00 m deep at most, 55 m2 across at mean sea level
+  the lagoon's own range 0.38 m of the sea's 0.57; its high water 80 s after the sea's; the head across the reef at most 23.4 cm
+  the gap's stream (mean across it): spring flood 1.85 m/s in, spring ebb 2.06 m/s out; neap flood 1.57, neap ebb 1.45; at its deepest 1.81 in and 1.99 out
+  if every drop came through the gap alone: 10.31 m/s at most
+  the stream over the reef's crest (mean): 1.07 m/s in, 0.94 out at most
+  minutes a month the gap's stream beats the raft's sailing (1.1): 86.7; her oars (0.77): 125.9; the ship's oars (1.03): 95.9; the ship's sails: 0.0; of 160
+  slack (under 0.3 m/s): 28 spells a month, 0.2 min each on average (0.1 to 0.5); stronger than the raft's oars: 27 spells, longest 5.7 min
+  waves running in against the strongest ebb (2.06 m/s) at the gap's mouth: 3 s: blocked (stopped at the mouth, breaking); 4 s: blocked (stopped at the mouth, breaking); 6 s: 2.51x as high, 5.53x as steep; 8 s: 1.65x as high, 2.63x as steep; 12 s: 1.32x as high, 1.73x as steep
+
