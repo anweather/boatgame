@@ -41,7 +41,7 @@ from there.
 | `check/test-projects.mjs --check\|--write\|--table` | the core's test projects (T104): `core/GameModules.props` fresh (`--write` makes it again), a test file a project (`core/Tests.props`), each project compiling the modules its files use, one the module map does not allow with its `Why`; an integration project (`core/Tests.Integration.<Area>`, T141) any module, each of its test files' rows with its `Why`; `--table` each project's modules beyond the map with the reasons | seconds |
 | `check/picked.mjs [base] [--run] [--long] [--all] [--smoke] [--again <old>] [--as <paths>]` | the core's picked set (T97, T105): the test projects (a project a module, T104) the change since base runs, read from the projects' own module rows, why, and the `dotnet test` line (a solution filter of them in `core/obj/`); `--run` runs it side by side (and the tools' tests when tools or docs changed); a file in no module runs the whole set; a stop (`work/test-modules.txt`, the curator's, none set) sends a project to its smoke tests (`[Category("Smoke")]`, a few quick ones a project); `--smoke` the smoke of every project not picked; `--again <old tip>` after a rebase only the projects both the change and the commits that came in pick; `--as` as if those paths changed; `--long` the long tests that read a changed module (T122, `docs/work/how-we-work.md`, "Which long tests a round runs"), `--all` everything (with `--long` the whole long set); with `--long` a class whose inputs' hash already passed on this machine is skipped and named, `--run` records each class's result, `--fresh` reads no record (T128, the **pass record**, `.cache/long-passed.json`, `lib/longpass.mjs`). Enough for a task's own proof; a batch, the after-batch run, the nightly and a release run the whole set (`docs/work/how-we-work.md`, "Without Unity"). `--check` every file a project compiles selects that project, and the projects' own check; `--stops <run>/*.trx` the stops one could set with the seconds each cuts; `check/picked-replay.mjs <folder> <commits>` takes each commit's code back out, runs the whole set and says whether the picked projects hold every class that failed | seconds to print; the run as its projects (`docs/work/test-projects.md`) |
 | `check/long.mjs [base] [--words a,b] [--as <paths>] [--run\|--check]` | the long tests that name a change (T180, `lib/longnamed.mjs`): the `[Category("Long")]` classes whose file changed or whose text names a changed C# file's name (`Fog.cs`: `FogTests`) or a word given; `--run` runs them a project at a time and says how many ran, recording a pass for the commit (`.cache/long-named.json`, a clean tree only); `--check` exits 1 when one has not passed on this commit. A plain `dotnet test` of a core project ends with a line naming the long tests it left out by class (`core/LongSkipped.cs`), and `picked.mjs --run` with those that name the change | seconds to print; the run as its tests |
-| `check/faults.mjs [--only <text,...>] [--all] [--at <clone>] [--out <file.md>]` | the planted faults (T97, T139): plants each one-line fault of `check/faults.txt` alone (`<file> \| <text> \| <text planted in its place>`, the text there exactly once), runs the test projects a change to its file picks (`check/picked.mjs`'s pick; `--all` the whole plain set) and names the tests that fail on it and passed before it was planted; a ratchet: it exits 1 when a fault is caught by no test, cannot be planted or does not build, so a listed fault never becomes uncaught (a new one is a line in the list, with the test that catches it). Every file is put back, interrupted too; `--at` plants in another clone (a worktree of `origin/develop`: what its own tests caught). **Run with the nightly:** the after-batch run's `core` step runs it after the core's plain set (its `faults.md` in the report folder; a failure is the check `planted faults`, bisected as the others) | about 10 min for the eight |
+| `check/faults.mjs [--only <text,...>] [--all] [--at <clone>] [--out <file.md>]` | the planted faults (T97, T139): plants each one-line fault of `check/faults.txt` alone (`<file> \| <text> \| <text planted in its place>`, the text there exactly once), runs the test projects a change to its file picks (`check/picked.mjs`'s pick; `--all` the whole plain set) and names the tests that fail on it and passed before it was planted; a ratchet: it exits 1 when a fault is caught by no test, cannot be planted or does not build, so a listed fault never becomes uncaught (a new one is a line in the list, with the test that catches it). Every file is put back, interrupted too; `--at` plants in another clone (a worktree of `origin/develop`: what its own tests caught). **Run with the nightly:** its `core` step, each night and after a batch, runs it after the core's plain set (its `faults.md` in the report folder; a failure is the check `planted faults`, bisected as the others) | about 10 min for the eight |
 | `make/chemistry.mjs sync <the 5e clone> <tag>`, `check` | the spell chemistry's piece (D41, `../packages/com.anweather.chemistry-core/README.md`): `sync` takes the 5e game's chemistry core at a tag, read only, and makes the game's rules (`unity/Assets/StreamingAssets/Chemistry`) again from its rules with the game's own; `check` (the lint runs it) fails on any change to the piece no sync made, and on rules that are not the tag's with only the game's own | seconds |
 | `make/valley-isle.mjs sync <the 5e clone> <tag> [--made <folder>]`, `check` | the valley isle's file (I20, `../unity/docs/islands-and-land.md`): `sync` makes it with the 5e game's own tool at the tag (or takes a folder it made, `--made`) and copies it into `unity/Assets/StreamingAssets/ValleyIsle` only when its bytes and SHA-256 are the tag's manifest's, else refuses and copies nothing; `check` (the lint runs it) fails a copy that is not as synced | about 20 s; `check` a second |
 | `make/fire-bake.mjs [torch\|bonfire\|meadow\|ship ...] [--preview] [--no-sheets]` | the baked fire (X37, X41, `../unity/Assets/Boat/Scripts/Look/CLAUDE.md`): builds `core/FireBake` and bakes each fire recipe's seeded flow into its 8x8 flipbook and motion sheets in `unity/Assets/Resources/Fire/` (`Fire <name>.png`, `Fire <name> motion.png`, each `.meta` rewritten, 4096 for the torch's and the bonfire's 512 px frames); `--preview` pictures each by the game's fire ramp (`World/FireHeat`) as the flipbook's shader colours it, clipped onto black, in `unity/Builds/pictures/X37/` and films it (GIF, MP4) when ffmpeg is on the path; `docs/backlog/pictures/X41/measure.py <film folder> <loop s> [cards]` measures a film's colour and change | about 5 minutes |
@@ -61,7 +61,7 @@ from there.
 | `views/views.mjs <views file> <folder> [--editor] [--game <arg>]` | the built game's own pictures of a list of views (below, T52); saved 1280x720, or another size with `--game -views-saved --game 1920x1080` (I24) | about 3 s a view |
 | `check/golden.mjs take`, then `compare` | the look against the approved pictures, taken by the build (below, T43, T52): a view past its limits MOVED (a note), one gone black or blank, far past its limits or moved with most of the take OFF THE RAILS (the only failure, T159) | about 2 min |
 | `check/playthrough.mjs <folder>` | films of the problem areas, from one's own eyes and from beside (below, T42) | about 6 min |
-| `make/nightly.mjs` | all of it, unattended at 03:00 in its own clone, a report a night (below, T42) | about 75 min |
+| `make/nightly.mjs` | all of it, unattended at 03:00 in its own clone, a report a night (below, T42); `--dry-run` settles a made-up night and prints its summary line, on any machine (#1551) | about 3 h, and up to 1.5 h of second runs |
 
 The rest, each in its area's file:
 
@@ -709,12 +709,33 @@ fails with a `FAILED:` line, not a skip (T178, `lib/nightly.mjs`'s `lineFault`; 
 (a builder's work) or skips the night and says so; then resets the clone to the tip, opens its own Editor, builds,
 and runs the guards, the playthrough (`tools/check/playthrough.mjs <folder>`: fifteen stops through the problem areas,
 each filmed from one's own eyes and from beside), the golden views, the quick scripted run twice on its build (B400: any
-line but the slowest frame differing fails the check `tour twice`), two players (`make/net.mjs` plain and hands; three at the dock are the `dock` guard),
-one round of the frame rate, and counts the errors of ours in every log; each step has a deadline, and it closes its
-Editor and every game it started. A report a night in `C:\Users\Andrew\Nightly\<date>\index.html`: what failed
+line but the slowest frame differing fails the check `tour twice`), every class of the Editor's tests, two players (`make/net.mjs` plain and hands; three at the dock are the `dock` guard),
+one round of the frame rate, the core's plain set, the planted faults and the core's long set (#1551), and counts the errors of ours in every log; each step has a deadline, and it closes its
+Editor and every game it started. Then every red check runs once more (below). A report a night in `C:\Users\Andrew\Nightly\<date>\index.html`: what failed
 first, the guards against last night's, each stop's films beside last night's, the golden views that moved, two
 players, the frame rate against last night's, the errors, the commits since. A line a night in
 `C:\Users\Andrew\Nightly\summary.md`. `lib/nightly.mjs` makes the page (`lib/nightly.test.mjs`).
+
+**What a night's answers mean (#1551).** The stages are a list in `lib/nightstages.mjs`: each says its command, its
+deadline, whether it needs the Editor open or closed, and whether it needs a build; `lib/nightrun.mjs` runs them, gives
+each what it needs, and settles the reds. Both work the same for the night and the run after a batch.
+
+- **Three answers:** passed, failed, **did not run**. A stage cut off at its deadline, left waiting for the lock, with no
+  build or no Editor, or refused by its own tool (`refusal` in `lib/nightstages.mjs`) did not run, with why and, from the
+  second night, how many nights running; it is never red and never passed. A guard the set did not reach is the same.
+  A new way for a tool to refuse is a line in `refusals`, with its test.
+- **The seconds of a two-player run** come from `lib/netlengths.mjs`, which `make/net.mjs` reads too, so the nightly cannot ask for a run its tool refuses.
+- **A second run:** each red check runs once more, alone, after everything else (the red guards by name, in one call), into
+  `<night>/again/`; no second run begins past 90 minutes of them. Passed: it failed at random, a line in
+  `C:\Users\Andrew\Nightly\flakes.txt` (date, check, commit, both readings), not red, not a pass. Three lines for one check in 14 days
+  open an issue labelled `idea` and `needs-grooming`, dated two weeks on; if GitHub refuses, it is tried again next night.
+- **Known already:** a check red twice on `develop` is counted that night, then listed as known with the night it began
+  until it passes (`C:\Users\Andrew\Nightly\checks.json`). It is counted again when something new in it fails: another
+  test, golden view, frame-rate view, stop or error than those known.
+- **Another branch's run** (`--after-batch --branch <b>`): what is red twice runs once on `develop`, built there, into
+  `<night>/develop/`. Red there: known. Passed there: the branch's, and the summary counts it. A night on `develop` has no third run, as its second was on that tip.
+- **To try it:** `node tools/make/nightly.mjs --dry-run [<made-up night.json>]` (`lib/fixtures/nightly/made-up.json`) runs the
+  same settling and report on made-up results. `make/nightly.test.mjs` runs the whole script on stand-in tools.
 
 - **After each batch (T64):** the curator, once a batch is pushed, starts `node tools/make/nightly.mjs --after-batch` (from any
   clone; it works in the nightly's own clone, at the tip of `develop`): the slow set (the Editor's tests, every class and its long tests, `check/tests.mjs --all`, T96, so a core class the Editor answers differently is seen; the core's plain set and its long set, T105, the long set by `check/picked.mjs --all --long --run`, so a class that passed in the clone on the same inputs is skipped and named, T128, `--fresh` runs it all; every
@@ -727,14 +748,15 @@ players, the frame rate against last night's, the errors, the commits since. A l
   <base> [--unity] -- <the check>`) in its log, its page ("To bisect") and its line in `summary.md`. When it ends (and before it starts) it shuts its clone's Editor, checked by
   the machine's Unity processes whose `-projectPath` is the clone's (not by a log line), and says `after the run: no
   Unity process of the clone` (the `shut` step; one still open is named and shut by its pid). A step stopped at its
-  deadline while its last lock line was a wait is reported `waited for the graphics lock past its deadline, not run`,
-  not failed, and is not bisected (T69). A run already
+  deadline while its last lock line was a wait did not run (`waited for the graphics lock past its deadline`),
+  and is not bisected (T69). A run already
   in the clone (another after a batch, or the 03:00 night's, which skips the same way: `clone.running`): a line "skipped" and nothing else; a tip already run: skipped unless `--force`. `--branch <b>` runs another
-  branch's tip, `--only build,core,guards,tour,golden,net,bench` and `--guards a,b` a part of it.
-- **The planted faults (T139):** the after-batch run's `core` step also runs `node tools/check/faults.mjs` (the eight
+  branch's tip, `--only build,editor,core,guards,tour,golden,net,bench` and `--guards a,b` a part of it. Since #1551 the 03:00
+  night runs the core's sets, the planted faults and every Editor class itself, so nothing waits on this run being started.
+- **The planted faults (T139):** the `core` step (after a batch, and each night since #1551) also runs `node tools/check/faults.mjs` (the eight
   one-line faults of `check/faults.txt`, each to be caught by a core test; `faults.md` in its folder); a fault caught by
   none fails the check `planted faults`, which is bisected as any other (`lib/nightly.mjs`'s `checksOf`).
-- **The curator, each morning:** read the summary's last line; for each failure open the report, make a task of it
+- **The curator, each morning:** read the summary's last line; a check that did not run two nights running is a task that day (the nightly's own fault or the machine's); for each failure open the report, make a task of it
   (a guard that broke names its task; a stop's film shows what happened) and send the user the failing stops' films.
 
 ## The curator's routines (T163)

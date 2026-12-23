@@ -1,0 +1,16 @@
+// How long a two-player run must last (tools/make/net.mjs): the shortest any may be, the shortest each mode may be and why, and the seconds the nightly gives a mode, read from the same place so the two can never differ (#1551).
+export const ShortestRun = 50;
+export const EverydayRun = 60;
+
+export const ShortestFor = {
+  meet: { seconds: 180, why: 'the raft is laid about 14 s into the game\'s clock, which starts about 35 s into the run; the hour\'s leap is planned everywhere and settles 8 s, then the host flies in, holds 15 s, flies out and holds 15 s more, about 150 s in' },
+  fly: { seconds: 100, why: 'the joiner starts its steps at 16 s of the game\'s clock, which starts about 35 s into the run, and takes 19 s to fly close, rise 25 m, fly on and drop, then is watched in the water (B525: at 50 s its clock reached only 20 s)' },
+  washup: { seconds: 220, why: 'the joiner is put in the sea once it is in, about 35 s into the run, and is lost only after 90 s adrift (WashUp.LostAfter), then the screen goes dark and it comes to ashore (B524: at 140 s it was still swimming)' },
+  handback: { seconds: 200, why: 'the ship is laid about 14 s into the game\'s clock, which starts about 35 s into the run, harmed, fired on and settled for about 16 s, then handed over four times, 15 s each, the joiner quitting 12 s into its second spell and the host swimming back 5 s after, about 150 s in' },
+  harpoonhand: { seconds: 200, why: 'the ship is laid about 14 s into the game\'s clock, which starts about 35 s into the run, and handed over four times, each settling 12 s, the last winding 6 s and the joiner winding the rest, about 160 s in' },
+  citylate: { seconds: 260, why: 'the friend joins 120 s in and lays the city and its indoors, its doors made about 210 s into the world\'s clock, then both compare them for 6 s and more' },
+  hands: { seconds: 160, why: 'the joiner takes seven holds of 8 s from 20 s of the game\'s clock and lets go of the last about 92 s in, and the clock starts about 31 s into the run' },
+  lash: { seconds: 230, why: 'the test begins about 24 s into the game\'s clock, which starts about 35 s into the run; the craft is handed to the joiner and back for 45 s (B518), the host loads 130 s after it begins and both look 25 s after that, about 215 s in' },
+};
+
+export const secondsFor = (mode) => Math.max(EverydayRun, ShortestFor[mode]?.seconds ?? 0);
