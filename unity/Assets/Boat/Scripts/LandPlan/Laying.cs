@@ -122,6 +122,22 @@ public sealed class Laying
         }
     }
 
+    HeightBlocks blocks;
+
+    public List<Cell> CellsBetween(int cells, float size, float atLeast, float atMost)
+    {
+        blocks ??= new HeightBlocks(heights, n);
+        var within = new List<Cell>();
+        foreach (var c in Cells(plan, half, cells, size))
+        {
+            var corner = new Vector2(-half + c.x * size, -half + c.z * size);
+            if (blocks.May(OnTheGrid(corner), OnTheGrid(corner + new Vector2(size, size)), atLeast, atMost)) within.Add(c);
+        }
+        return within;
+    }
+
+    Vector2 OnTheGrid(Vector2 local) => new Vector2((local.x + half) / step + oi, (local.y + half) / step + oj);
+
     public static IEnumerable<Cell> Cells(IslandPlan plan, float reach, int cells, float size)
     {
         if (plan.Grown == null)
@@ -133,13 +149,16 @@ public sealed class Laying
             yield break;
         }
         var anchor = plan.Anchor;
-        bool Kept(int cx, int cz) => plan.Grown.KeptBy(anchor + new Vector2(-reach + (cx + 0.5f) * size, -reach + (cz + 0.5f) * size)) != null;
+        var kept = new bool[cells * cells];
         for (int cz = 0; cz < cells; cz++)
             for (int cx = 0; cx < cells; cx++)
-                if (Kept(cx, cz)) yield return new Cell(cx, cz, cz * cells + cx);
+                kept[cz * cells + cx] = plan.Grown.KeptBy(anchor + new Vector2(-reach + (cx + 0.5f) * size, -reach + (cz + 0.5f) * size)) != null;
         for (int cz = 0; cz < cells; cz++)
             for (int cx = 0; cx < cells; cx++)
-                if (!Kept(cx, cz)) yield return new Cell(cx, cz, cz * cells + cx);
+                if (kept[cz * cells + cx]) yield return new Cell(cx, cz, cz * cells + cx);
+        for (int cz = 0; cz < cells; cz++)
+            for (int cx = 0; cx < cells; cx++)
+                if (!kept[cz * cells + cx]) yield return new Cell(cx, cz, cz * cells + cx);
         var lo = plan.centre - anchor - Vector2.one * plan.half;
         var hi = plan.centre - anchor + Vector2.one * plan.half;
         int x0 = Mathf.FloorToInt((lo.x + reach) / size), x1 = Mathf.CeilToInt((hi.x + reach) / size);

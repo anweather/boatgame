@@ -89,6 +89,7 @@
     <GameModuleFile Include="$(Game)LandPlan/GrownForest.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GrownGroundLook.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GrownHome.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/HeightBlocks.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HillPath.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomeGrownSwitch.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomeLane.cs"                                Module="landplan" />
@@ -102,12 +103,14 @@
     <GameModuleFile Include="$(Game)LandPlan/IsleFileGround.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LandLook.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Laying.cs"                                  Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/LineRuns.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/OldShrine.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PalmGroves.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PalmPlan.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkyOpenness.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/VillageGroundMap.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WeatherSteering.cs"                         Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/WithinReach.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)ValleyChem/CellWarmth.cs"                            Module="valleychem" />
     <GameModuleFile Include="$(Game)ValleyChem/ValleyCellLook.cs"                        Module="valleychem" />
     <GameModuleFile Include="$(Game)ValleyChem/ValleyCells.cs"                           Module="valleychem" />
@@ -369,6 +372,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/IslandShore.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandsKept.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/KeptGraph.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/LineBox.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/MadeIslandsSwitch.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Nature.cs"                               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Natures.cs"                              Module="islandmaker" />

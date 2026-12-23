@@ -119,7 +119,19 @@ public sealed class Way
         return Mathf.Lerp(h, level, w);
     }
 
-    public bool On(Vector2 p) => Near(p) && Nearest(p, out _) <= halfWidth;
+    public bool On(Vector2 p) => Near(p) && Within(p, halfWidth);
+
+    public bool Within(Vector2 p, float reach)
+    {
+        for (int k = 1; k < points.Count; k++)
+        {
+            var a = Flat(points[k - 1]);
+            var ab = Flat(points[k]) - a;
+            float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
+            if (Mathf.Sqrt((a + ab * t - p).sqrMagnitude) <= reach) return true;
+        }
+        return false;
+    }
 }
 
 public sealed class WaySegments

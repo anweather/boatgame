@@ -11,7 +11,7 @@ public static class IslandRocks
 {
     public enum Kind { Outcrop, Boulder, Scree, Stone, Column, Block }
 
-    public const float Cell = 5f, Sunk = 0.12f, FarFrom = 2f, BeachTop = 1.6f, WashedUpClear = 0.25f, FootAbove = 1.2f, Lowest = 0.28f, PathClear = 0.6f, TopClear = 1.6f, BareRoom = 2.5f, BesideEvery = 9f;
+    public const float Cell = 5f, Sunk = 0.12f, FarFrom = 2f, BeachTop = 1.6f, WashedUpClear = 0.25f, FootAbove = 1.2f, Lowest = 0.28f, PathClear = 0.6f, ClearOfStem = 4.5f, TopClear = 1.6f, BareRoom = 2.5f, BesideEvery = 9f;
     public const int Most = 700, MostTall = 2600, MostHeadland = 40, MostInStream = 260;
     public const float CoveOut = 25f, LandingClear = 14f, MouthClear = 8f, PoolClear = 16f, StreamEvery = 1.5f, StreamBed = 0.6f, HeadlandSea = 30f, HeadlandTop = 6f, OutcropSteep = 1.2f, HeadlandShare = 0.7f;
     public const float WaterlineFrom = -4f, WaterlineTo = 4f, AboveTheSea = 0.6f;
@@ -71,7 +71,7 @@ public static class IslandRocks
             float half = laid.half, peak = 0f;
             foreach (float h in heights) peak = Mathf.Max(peak, h);
             float Ground(Vector2 l) => laid.Ground(l);
-            clearOf = laid.FromPlan(clearOf);
+            var stems = WithinReach.Of(laid.FromPlan(clearOf), ClearOfStem);
             int cells = Mathf.FloorToInt(half * 2f / Cell), most = Laying.Most(plan, MostOf(plan));
             var all = new List<Laying.Cell>(Laying.Cells(plan, half, cells, Cell));
             var found = new Candidate?[all.Count];
@@ -84,7 +84,7 @@ public static class IslandRocks
                 var normal = NormalAt(Ground, local);
                 float slope = Mathf.Sqrt(1f / (normal.y * normal.y) - 1f);
                 if (!Choose(plan, local, h, slope, peak, Ground, U(plan, index, 3), out var kind)) return;
-                if (!Clear(plan, local, clearOf)) return;
+                if (!Clear(plan, local, stems)) return;
                 var size = SizeOf(kind, U(plan, index, 4), U(plan, index, 5), U(plan, index, 6));
                 if (!OffThePath(plan, local, size.x)) return;
                 found[k] = new Candidate { local = local, normal = normal, kind = kind, size = size };
@@ -104,11 +104,11 @@ public static class IslandRocks
                 var turn = Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(0f, U(plan, index, 7) * 360f, 0f);
                 if (!Lay(plan.seed * 7919 + index, kind, local, size, turn, Ground, verts, tris, out var rock)) continue;
                 made.rocks.Add(rock);
-                if (kind == Kind.Column) Beside(plan, index, rock, made, clearOf, Ground, verts, tris);
+                if (kind == Kind.Column) Beside(plan, index, rock, made, stems, Ground, verts, tris);
             }
-            if (plan.path != null) BesideThePath(plan, made, clearOf, Ground, verts, tris);
-            if (plan.kind == IslandKind.Tall && plan.tall != null) InTheStream(plan, made, clearOf, Ground, verts, tris);
-            if (plan.villageRound > 0f) OnTheHeadlands(plan, made, clearOf, Ground, verts, tris);
+            if (plan.path != null) BesideThePath(plan, made, stems, Ground, verts, tris);
+            if (plan.kind == IslandKind.Tall && plan.tall != null) InTheStream(plan, made, stems, Ground, verts, tris);
+            if (plan.villageRound > 0f) OnTheHeadlands(plan, made, stems, Ground, verts, tris);
             Weathered(plan, made, Ground, peak, weatherFrom.normalized);
             if (laid.moved)
             {
@@ -153,7 +153,7 @@ public static class IslandRocks
 
     static int MostOf(IslandPlan plan) => plan.kind == IslandKind.Tall ? MostTall : Most;
 
-    static void Beside(IslandPlan plan, int index, Rock first, Made made, List<Vector2> clearOf, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris)
+    static void Beside(IslandPlan plan, int index, Rock first, Made made, WithinReach<Vector2> clearOf, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris)
     {
         int more = 1 + Mathf.FloorToInt(U(plan, index, 9) * 3f);
         float start = U(plan, index, 10) * 360f;
@@ -280,7 +280,7 @@ public static class IslandRocks
             && (world - t.landingWater).magnitude > LandingClear && (world - t.streamMouth).magnitude > MouthClear;
     }
 
-    static void InTheStream(IslandPlan plan, Made made, List<Vector2> clearOf, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris)
+    static void InTheStream(IslandPlan plan, Made made, WithinReach<Vector2> clearOf, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris)
     {
         var t = plan.tall;
         float next = 0f, along = 0f;
@@ -311,7 +311,7 @@ public static class IslandRocks
         }
     }
 
-    static void OnTheHeadlands(IslandPlan plan, Made made, List<Vector2> clearOf, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris)
+    static void OnTheHeadlands(IslandPlan plan, Made made, WithinReach<Vector2> clearOf, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris)
     {
         float half = plan.AnchorHalf;
         int placed = 0, cells = Mathf.FloorToInt(half * 2f / Cell), most = Laying.Most(plan, MostHeadland);
@@ -358,7 +358,7 @@ public static class IslandRocks
 
     public const float LedgeClear = TallLand.LedgeFlat + 3f;
 
-    static bool Clear(IslandPlan plan, Vector2 local, List<Vector2> clearOf)
+    static bool Clear(IslandPlan plan, Vector2 local, WithinReach<Vector2> clearOf)
     {
         var world = plan.Anchor + local;
         if (plan.bare != null)
@@ -377,15 +377,14 @@ public static class IslandRocks
             if (along > 0f && along < toDock && (v - plan.villageWay * along).magnitude < 10f) return false;
         }
         if (plan.path != null && (plan.path.From(world) < HillPath.Worn + PathClear || (world - plan.path.Top).magnitude < HillPath.Pad * TopClear)) return false;
-        if (clearOf != null)
-            foreach (var c in clearOf)
-                if ((c - local).sqrMagnitude < 4.5f * 4.5f) return false;
+        foreach (var c in clearOf.At(local))
+            if ((c - local).sqrMagnitude < ClearOfStem * ClearOfStem) return false;
         return true;
     }
 
     static bool OffThePath(IslandPlan plan, Vector2 local, float wide) => plan.path == null || plan.path.From(plan.Anchor + local) >= HillPath.Worn + PathClear + wide * 0.55f;
 
-    static void BesideThePath(IslandPlan plan, Made made, List<Vector2> clearOf, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris)
+    static void BesideThePath(IslandPlan plan, Made made, WithinReach<Vector2> clearOf, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris)
     {
         var path = plan.path;
         float next = 14f, along = 0f;

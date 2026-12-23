@@ -40,8 +40,8 @@ public sealed class PathStones
                 float across = (Seeded.Unit(path.seed + Salt, k, 1) * 2f - 1f) * wide * 1.15f;
                 float sides = Mathf.Abs(across) / wide;
                 var at = a + ahead * t + side * across;
-                float chance = Mathf.Lerp(0.2f, 0.75f, sides) * share * (0.45f + 1.3f * Group(path.seed, run + t) + 1f * Steep(at - frame, ahead, side, groundAt));
-                if (Seeded.Unit(path.seed + Salt, k, 2) > chance) continue;
+                float often = Mathf.Lerp(0.2f, 0.75f, sides) * share, grouped = 0.45f + 1.3f * Group(path.seed, run + t), roll = Seeded.Unit(path.seed + Salt, k, 2);
+                if (roll > often * (grouped + 1.01f) || roll > often * (grouped + Steep(at - frame, ahead, side, groundAt))) continue;
                 if (path.From(at, out float there) > there * 1.2f) continue;
                 Laid(path, k, at, groundAt, frame);
             }
@@ -78,8 +78,8 @@ public sealed class PathStones
                 float sides = offset.magnitude / reach;
                 var at = path.line[0] + offset;
                 float round = Mathf.Atan2(offset.y, offset.x) * reach;
-                float chance = Mathf.Lerp(0.06f, 0.5f, sides) * share * (0.45f + 1.3f * Group(path.seed, round) + 1f * Steep(at - frame, Vector2.right, Vector2.up, groundAt));
-                if (sides > 1.1f || Seeded.Unit(path.seed + Salt, k, 2) > chance) continue;
+                float often = Mathf.Lerp(0.06f, 0.5f, sides) * share, grouped = 0.45f + 1.3f * Group(path.seed, round), roll = Seeded.Unit(path.seed + Salt, k, 2);
+                if (sides > 1.1f || roll > often * (grouped + 1.01f) || roll > often * (grouped + Steep(at - frame, Vector2.right, Vector2.up, groundAt))) continue;
                 Laid(path, k, at, groundAt, frame);
             }
     }
@@ -158,14 +158,18 @@ public sealed class PathStones
     {
         var normal = Vector3.Cross(b - a, c - a).normalized;
         int first = verts.Count;
-        foreach (var p in new[] { a, b, c })
-        {
-            verts.Add(p);
-            normals.Add(normal);
-            colors.Add(colour);
-        }
+        Corner(a, normal, colour);
+        Corner(b, normal, colour);
+        Corner(c, normal, colour);
         tris.Add(first);
         tris.Add(first + 1);
         tris.Add(first + 2);
+    }
+
+    void Corner(Vector3 at, Vector3 normal, Color colour)
+    {
+        verts.Add(at);
+        normals.Add(normal);
+        colors.Add(colour);
     }
 }
