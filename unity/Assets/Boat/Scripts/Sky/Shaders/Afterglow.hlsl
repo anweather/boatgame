@@ -9,13 +9,13 @@ static const float3 GlowStrip = float3(0.95, 0.13, 0.014), GlowOrange = float3(0
 static const float3 GlowLate = float3(1.1, 0.7, 0.75), GlowPale = float3(0.80, 0.52, 0.34), GlowMauve = float3(0.136, 0.087, 0.122), GlowIndigo = float3(0.014, 0.016, 0.058);
 static const float3 GlowBeltLow = float3(0.095, 0.060, 0.090), GlowBeltHigh = float3(0.050, 0.055, 0.105);
 static const float GlowFromBelow = -0.2, GlowFromBeside = 0.05, GlowSkin = 1.4, GlowSkinAbove = 3.2, GlowFloorHigh = 3200.0, GlowDeep = 0.12, GlowDeepShare = 0.05;
-static const float GlowUnderTill = 0.4, GlowSidesKept = 0.10, GlowTallKept = 0.6, GlowTallAround = 0.35, GlowEdge = 1.6, GlowEdgeThin = 12.0, GlowTallFrom = 2800.0, GlowTallTo = 6000.0, GlowKeptUnderDeck = 0.9, GlowStripShare = 1.0, GlowStripRise = 0.03, GlowMeltsLater = 0.75, GlowMeltsFrom = 35000.0, GlowMeltsTo = 90000.0;
+static const float GlowUnderTill = 0.4, GlowSidesKept = 0.10, GlowTallKept = 0.6, GlowTallAround = 0.35, GlowBurns = 0.7, GlowEdge = 1.6, GlowEdgeThin = 12.0, GlowTallFrom = 2800.0, GlowTallTo = 6000.0, GlowKeptUnderDeck = 0.9, GlowStripShare = 1.0, GlowStripRise = 0.03, GlowMeltsLater = 0.75, GlowMeltsFrom = 35000.0, GlowMeltsTo = 90000.0;
 static const float GlowShadowSoft = 1.1, GlowShadowLow = 1.0, GlowShadowKm = 0.55, GlowTowardLater = 2.2;
 
 float GlowLeaves()
 {
     float left = 1.0 - _Afterglow.x;
-    return left * left * left;
+    return pow(left, 6.0);
 }
 
 float3 GlowComesIn(float3 before, float3 glow)
@@ -51,7 +51,7 @@ float3 GlowOnCloud(float3 d, float3 sun, float3 p, float dist, float od, float l
 {
     float toward = GlowToward(d, sun), seen = above ? saturate((p.y - _CloudBase) / GlowFloorHigh) : saturate(local);
     float tall = smoothstep(GlowTallFrom, GlowTallTo, p.y);
-    float lobe = above ? lerp(0.14, 0.33, toward * toward) * lerp(1.0, 2.4 + GlowEdge * exp(-GlowEdgeThin * od), tall) : max(0.03 + 1.05 * pow(toward, 7.0) * exp(-max(d.y, 0.0) * 3.4), GlowTallAround * tall);
+    float lobe = above ? lerp(0.14, 0.33, toward * toward) * lerp(1.0, 2.4 + GlowEdge * exp(-GlowEdgeThin * od), tall) : max(0.03 + pow(toward, 7.0) * (0.95 * exp(-max(d.y, 0.0) * 4.2) + GlowBurns * exp(-max(d.y, 0.0) * 22.0)), GlowTallAround * tall);
     float lit = exp(-(above ? GlowSkinAbove : GlowSkin) * od) + GlowDeepShare * exp(-GlowDeep * od);
     float faces = above ? smoothstep(0.15, 0.85, seen) : lerp(1.0, lerp(GlowSidesKept, GlowTallKept, tall), smoothstep(0.0, GlowUnderTill, seen));
     float x = lit * lobe * faces * GlowReaches(p.y, dist, toward);
@@ -73,7 +73,7 @@ float3 GlowSky(float3 air, float3 sun)
     float sinks = 1.0 + 0.15 * _Afterglow.y;
     float3 low = lerp(GlowOrange, GlowPale, high) * lerp(1.0, GlowLate, saturate(0.2 * _Afterglow.y)), middle = lerp(GlowGreyBlue, GlowMauve, high);
     float3 lit = lerp(middle, low, exp(-pow(e * sinks / lerp(0.19, 0.13, high), 1.6)));
-    lit += (GlowRose - middle) * (lerp(0.12, 0.35, high) * exp(-pow((e * sinks - lerp(0.24, 0.16, high)) / 0.1, 2.0)));
+    lit += (GlowRose - middle) * (lerp(0.22, 0.35, high) * exp(-pow((e * sinks - lerp(0.24, 0.16, high)) / 0.1, 2.0)));
     lit = lerp(GlowIndigo, lit, exp(-pow(e / lerp(0.85, 0.42, high), 2.0)));
     float3 belt = lerp(GlowIndigo, lerp(GlowBeltHigh, GlowBeltLow, exp(-e / 0.1)), exp(-pow(e / 0.6, 2.0)));
     float3 sky = lerp(belt, lit, near) * exp2(-lerp(0.26, 0.18, high) * _Afterglow.y);
