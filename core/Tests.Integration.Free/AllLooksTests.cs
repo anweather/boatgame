@@ -31,6 +31,59 @@ public class AllLooksTests
         Assert.That(CloudGold.Strength(args), Is.EqualTo(1f));
     }
 
+    static string[] AllOfIt(params string[] more) => AllNew.Given(new[] { "Boat.exe", AllNew.Flag }.Concat(more).ToArray());
+
+    [Test]
+    public void AllNewIsEveryPartAndEveryLookAsIfTyped()
+    {
+        Assert.That(AllNew.Given(None), Is.SameAs(None));
+        Assert.That(AllNew.Said(None), Is.Null);
+        var args = AllOfIt();
+        foreach (var p in AllNew.Parts) Assert.That(args.Count(a => a == p.flag), Is.EqualTo(1), p.flag);
+        Assert.That(Looks(args), Is.All.EqualTo(1f));
+        Assert.That(ShadeKept.Asked(args), Is.EqualTo(0f));
+        Assert.That(AllNew.Said(args), Does.EndWith("off: none"));
+    }
+
+    [Test]
+    public void AllNewLeavesOutWhatNotNames()
+    {
+        var args = AllOfIt(AllNew.Without, "beach", "talk", ShadeKept.Flag.Substring(1), CloudFluff.Flag.Substring(1), AllNew.Without, "nothing-of-ours");
+        Assert.That(args, Does.Not.Contain("-beach").And.Not.Contain("-talk").And.Contain("-people"));
+        Assert.That(CloudFluff.Asked(args), Is.EqualTo(0f));
+        Assert.That(ShadeKept.Asked(args), Is.EqualTo(1f));
+        Assert.That(CloudGold.Strength(args), Is.EqualTo(1f));
+        string said = AllNew.Said(args);
+        Assert.That(said, Does.Contain("off: the beach and the shallows (-beach), the village speaks when a hand is raised (-talk)"));
+        Assert.That(said, Does.Contain("looks left out: -shade-kept, -cloud-fluff").And.EndWith("-not names no part: -nothing-of-ours"));
+    }
+
+    [Test]
+    public void EveryLookCanBeLeftOut()
+    {
+        var args = AllOfIt(new[] { AllNew.Without }.Concat(AllNew.Looks.Select(l => l.flag.Substring(1))).ToArray());
+        Assert.That(Looks(args), Is.EqualTo(Looks(None)));
+        Assert.That(ShadeKept.Asked(args), Is.EqualTo(ShadeKept.Asked(None)));
+    }
+
+    [Test]
+    public void AllNewKeepsWhatWasTypedWithItsNumber()
+    {
+        var args = AllOfIt("-beach", "0.4", "-ship-made", "last-night");
+        Assert.That(CommandLine.Strength(args, "-beach", 0f, 1f), Is.EqualTo(0.4f));
+        Assert.That(args[System.Array.IndexOf(args, "-ship-made") + 1], Is.EqualTo("last-night"));
+        Assert.That(args.Count(a => a == "-beach"), Is.EqualTo(1));
+    }
+
+    [Test]
+    public void EveryPartAndLookIsASwitchOfTheGame()
+    {
+        var known = CommandLine.Switches.Select(s => s.name).ToArray();
+        foreach (var p in AllNew.Parts) Assert.That(known, Does.Contain(p.flag));
+        foreach (var l in AllNew.Looks) Assert.That(known, Does.Contain(l.flag));
+        Assert.That(CommandLine.Switches.Count(s => s.name == AllNew.Flag), Is.EqualTo(1));
+    }
+
     [Test]
     public void TheOneReaderTakesNumbersInAnyCountryAndHoldsThemInTheirBounds()
     {

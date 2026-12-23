@@ -3,7 +3,7 @@ public static class CommandLine
 {
     static string[] given;
 
-    public static string[] Given => given ??= System.Environment.GetCommandLineArgs();
+    public static string[] Given => given ??= AllNew.Given(System.Environment.GetCommandLineArgs());
 
     public static bool Has(string name) => System.Array.IndexOf(Given, name) >= 0;
 
@@ -20,6 +20,7 @@ public static class CommandLine
         new("-aboard", "land", "off"),
         new("-afterglow", "sky", "off: the sky and clouds after sunset as before (a number after it: its share, 1 when none)", "#1518"),
         new("-all-looks", "world", "off: each new look of the sky and the sea by its own switch (on, every one of them at the strength it was judged at, but for one given its own switch and number)"),
+        new("-all-new", "world", "off: each new part by its own switch (on, every one of them and -all-looks, as if each had been typed: AllNew)"),
         new("-beach", "sea", "off: the sand, the shallows and the wash as before (a number after it: the strength from 0 to 1, 1 when none)"),
         new("-bench", "measure", "off"),
         new("-bench-arrive", "measure", "unset: no arrival views"),
@@ -219,6 +220,7 @@ public static class CommandLine
         new("-no-tree-standins", "look", "off"),
         new("-no-village-standins", "land", "off"),
         new("-no-windows", "city", "off"),
+        new("-not", "world", "unset: none left out (the names after it, beach talk: parts and looks -all-new leaves off)"),
         new("-notice-picture", "save", "unset: no picture"),
         new("-passage", "measure", "off"),
         new("-passage-film", "measure", "unset: no film"),
