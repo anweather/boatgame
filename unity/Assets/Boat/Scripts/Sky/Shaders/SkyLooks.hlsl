@@ -11,6 +11,7 @@
 #define LOOK_COMBED
 #define LOOK_GLOW
 #define LOOK_SILVER
+#define LOOK_FOG
 #elif defined(SKY_HEAPS)
 #define LOOK_FLUFF
 #define LOOK_LOW_SUN
@@ -60,6 +61,12 @@ static const float4 _Afterglow = 0.0;
 float _MoonSilver;
 #else
 static const float _MoonSilver = 0.0;
+#endif
+
+#ifdef LOOK_FOG
+float _FogDrifts;
+#else
+static const float _FogDrifts = 0.0;
 #endif
 
 #ifdef SKY_ALL

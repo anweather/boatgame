@@ -102,6 +102,7 @@ public static class Program
         Global("_CloudFluff", Look("cloud-fluff"));
         Global("_CloudSea", Look("cloud-sea"));
         Global("_CirrusCombed", Look("cirrus-combed"));
+        Global("_FogDrifts", Look("fog-drifts"));
         Four("_CloudGold", CloudGold.Shown(Look("cloud-gold"), trueSun.y));
         Four("_CloudRim", CloudRim.Shown(Look("cloud-rim"), trueSun.y));
         Global("_SunsetBlue", untinted, SunsetBlue.Deepened(Look("sunset-blue"), trueSun.y) * Afterglow.DarksLeft(Look("afterglow"), trueSun.y), SunsetBlue.Pivot, SunsetBlue.Least);
@@ -432,7 +433,7 @@ public static class Program
         sb.Append("{\n");
         sb.Append($"  \"made\": {{ \"seed\": {seed}, \"world\": {F(world)}, \"weather\": {F(now)}, \"hour\": {F(hour)}, \"x\": {F(at.x)}, \"z\": {F(at.y)}, \"eye\": {F(eye)} }},\n");
         sb.Append($"  \"here\": {{ \"humidity\": {F(seen.humidity)}, \"overcast\": {F(seen.overcast)}, \"tops\": {F(seen.tops)}, \"storm\": {F(seen.storm)}, \"high\": {F(seen.high)}, \"mid\": {F(seen.mid)}, \"stratus\": {F(seen.stratus)}, \"rainSheet\": {F(seen.rainSheet)}, \"cirrus\": {F(here.cirrus)} }},\n");
-        sb.Append($"  \"keyword\": \"{SkyLooks.Drawn(Look("cloud-fluff"), Look("cloud-gold"), Look("cloud-rim"), Look("cloud-sea"), Look("cirrus-combed") > 0f, Look("afterglow"), Look("moon-silver"))}\",\n");
+        sb.Append($"  \"keyword\": \"{SkyLooks.Drawn(Look("cloud-fluff"), Look("cloud-gold"), Look("cloud-rim"), Look("cloud-sea"), Look("cirrus-combed") > 0f, Look("afterglow"), Look("moon-silver"), Look("fog-drifts"))}\",\n");
         sb.Append("  \"textures\": {\n").Append(string.Join(",\n", textures)).Append("\n  },\n");
         sb.Append("  \"globals\": {\n").Append(string.Join(",\n", globals)).Append("\n  }\n}\n");
         return sb.ToString();

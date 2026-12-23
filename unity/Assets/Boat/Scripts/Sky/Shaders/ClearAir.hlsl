@@ -61,7 +61,7 @@ ClearAir OverHead(float3 p)
 float HighestTop(float2 need, float damp)
 {
 #ifdef LOOK_FLUFF
-    float heap = saturate((damp - need.x) * (1.2 * GatherFat / 0.5));
+    float heap = saturate((HeapsAir(damp) - need.x) * (1.2 * GatherFat / 0.5));
     heap = 1.0 - pow(1.0 - heap, 1.0 + SeaMountainWide * FluffTower);
     return heap < HeapLeast ? -1.0 : need.y * (0.015 + 0.985 * (1.0 - pow(1.0 - heap, CottonDome)));
 #else

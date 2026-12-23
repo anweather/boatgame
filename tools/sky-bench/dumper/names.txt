@@ -38,6 +38,7 @@ global _CloudsFromPass float 1
 global _FarHaze vec4 256
 global _FlashColor vec4 1
 global _FlashPlace vec4 1
+global _FogDrifts float 1
 global _FogLook vec4 1
 global _GreenFlash vec4 1
 global _HazeGrey vec4 1

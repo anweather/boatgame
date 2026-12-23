@@ -99,6 +99,7 @@ Scripts/Sky/CloudRim.cs                      sky
 Scripts/Sky/CloudSea.cs                      sky
 Scripts/Sky/CloudsLight.cs                   sky
 Scripts/Sky/MoonSilver.cs                    sky
+Scripts/Sky/FogDrifts.cs                     sky
 Scripts/Sky/SkyDeep.cs                       sky
 Scripts/Sky/SkyLooks.cs                      sky
 Scripts/Sky/SunsetBlue.cs                    sky
@@ -293,6 +294,9 @@ Scripts/Sky/Shaders/FarHeaps.hlsl            sky
 Scripts/Sky/Shaders/HeapShapes.hlsl          sky
 Scripts/Sky/Shaders/HeapsDensity.hlsl        sky
 Scripts/Sky/Shaders/MoonSilver.hlsl          sky
+Scripts/Sky/Shaders/FogDrifts.hlsl           sky
+Scripts/Sky/Shaders/OpenSkies.hlsl           sky
+Scripts/Sky/Shaders/RainVeils.hlsl           sky
 Scripts/Sky/Shaders/OvercastFloor.hlsl       sky
 Scripts/Sky/Shaders/PlainHeaps.hlsl          sky
 Scripts/Sky/Shaders/SilverCurve.hlsl         sky

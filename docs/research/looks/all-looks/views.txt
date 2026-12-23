@@ -1,0 +1,15 @@
+# The fourteen views of sheet.jpg. A line is a name, the bench that draws it (sea or sky) and what follows `node tools/<bench>-bench/bench.mjs draw --out <file.png> --looks all`; the sea's with --foam held. The eighteen of most-seen.jpg and the ten of an-evening.jpg are the first ones, by name, of ../look-most-seen/views.txt, drawn on the sea bench without its --set numbers.
+noon sea --hour 12 --yaw 81 --pitch 3 --weather humidity=0.5,wind=3
+low_sun sea --hour 17.4 --yaw sun --pitch 2 --weather humidity=0.5,wind=2
+dusk sea --hour 18.1 --yaw sun --pitch 2 --weather humidity=0.5,wind=2
+moon sea --hour 0 --month 0.03 --yaw moon --pitch 6 --weather humidity=0.5,wind=2
+gale sea --hour 12 --yaw 81 --pitch 3 --weather humidity=0.9,overcast=0.8,mid=0.4,wind=4
+moonless sea --hour 0 --month 0.5 --yaw 81 --pitch -8 --weather humidity=0.5,wind=3
+high sea --hour 12 --yaw 81 --pitch -10 --eye 60 --weather humidity=0.5,wind=3
+look_up sky --hour 12 --x 455.7 --z 372.2 --yaw 81 --pitch 40 --fov 70 --weather humidity=0.5,overcast=0.2
+above_noon sky --hour 12 --x 3122.5 --z 794.6 --eye 4000 --yaw sun --pitch -8 --fov 65 --weather humidity=0.9,overcast=0.8
+above_low_sun sky --hour 17.3 --x 3122.5 --z 794.6 --eye 4000 --yaw sun --pitch -4 --fov 65 --weather humidity=0.9,overcast=0.8
+above_dusk sky --hour 18.05 --x 3122.5 --z 794.6 --eye 4000 --yaw sun --pitch -4 --fov 65 --weather humidity=0.9,overcast=0.8
+above_moon sky --hour 0 --month 0.03 --x 3122.5 --z 794.6 --eye 4000 --yaw moon+30 --pitch -4 --fov 65 --weather humidity=0.9,overcast=0.8
+fair_sunset sky --hour 17.6 --x 2469.2 --z 691.1 --yaw sun --pitch 10 --weather humidity=0.6,overcast=0.3
+fair_dusk sky --hour 18.138 --x 2469.2 --z 691.1 --yaw sun --pitch 12 --weather humidity=0.6,overcast=0.3

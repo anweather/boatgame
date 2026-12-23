@@ -7,40 +7,47 @@ using NUnit.Framework;
 public class SkyLooksTests
 {
     [Test]
-    public void NoLookNoKeyword() => Assert.That(SkyLooks.Drawn(0f, 0f, 0f, 0f, false, 0f, 0f), Is.EqualTo(SkyLooks.None));
+    public void NoLookNoKeyword() => Assert.That(SkyLooks.Drawn(0f, 0f, 0f, 0f, false, 0f, 0f, 0f), Is.EqualTo(SkyLooks.None));
 
     [Test]
     public void ALookAloneHasItsOwnVariant()
     {
-        Assert.That(SkyLooks.Drawn(0.5f, 0f, 0f, 0f, false, 0f, 0f), Is.EqualTo(SkyLooks.Fluff));
-        Assert.That(SkyLooks.Drawn(0f, 1f, 0f, 0f, false, 0f, 0f), Is.EqualTo(SkyLooks.LowSun));
-        Assert.That(SkyLooks.Drawn(0f, 0f, 1f, 0f, false, 0f, 0f), Is.EqualTo(SkyLooks.LowSun));
-        Assert.That(SkyLooks.Drawn(0f, 0f, 0f, 1f, false, 0f, 0f), Is.EqualTo(SkyLooks.CloudSeaAlone));
-        Assert.That(SkyLooks.Drawn(0f, 0f, 0f, 0f, true, 0f, 0f), Is.EqualTo(SkyLooks.Combed));
-        Assert.That(SkyLooks.Drawn(0f, 0f, 0f, 0f, false, 1f, 0f), Is.EqualTo(SkyLooks.Glow));
+        Assert.That(SkyLooks.Drawn(0.5f, 0f, 0f, 0f, false, 0f, 0f, 0f), Is.EqualTo(SkyLooks.Fluff));
+        Assert.That(SkyLooks.Drawn(0f, 1f, 0f, 0f, false, 0f, 0f, 0f), Is.EqualTo(SkyLooks.LowSun));
+        Assert.That(SkyLooks.Drawn(0f, 0f, 1f, 0f, false, 0f, 0f, 0f), Is.EqualTo(SkyLooks.LowSun));
+        Assert.That(SkyLooks.Drawn(0f, 0f, 0f, 1f, false, 0f, 0f, 0f), Is.EqualTo(SkyLooks.CloudSeaAlone));
+        Assert.That(SkyLooks.Drawn(0f, 0f, 0f, 0f, true, 0f, 0f, 0f), Is.EqualTo(SkyLooks.Combed));
+        Assert.That(SkyLooks.Drawn(0f, 0f, 0f, 0f, false, 1f, 0f, 0f), Is.EqualTo(SkyLooks.Glow));
     }
 
     [Test]
     public void AMixIsDrawnByAVariantThatHoldsEveryLookInIt()
     {
-        Assert.That(SkyLooks.Drawn(1f, 1f, 1f, 0f, false, 0f, 0f), Is.EqualTo(SkyLooks.Heaps));
-        Assert.That(SkyLooks.Drawn(1f, 1f, 1f, 1f, true, 1f, 0f), Is.EqualTo(SkyLooks.All));
-        Assert.That(SkyLooks.Drawn(1f, 0f, 0f, 1f, false, 0f, 0f), Is.EqualTo(SkyLooks.All));
+        Assert.That(SkyLooks.Drawn(1f, 1f, 1f, 0f, false, 0f, 0f, 0f), Is.EqualTo(SkyLooks.Heaps));
+        Assert.That(SkyLooks.Drawn(1f, 1f, 1f, 1f, true, 1f, 0f, 0f), Is.EqualTo(SkyLooks.All));
+        Assert.That(SkyLooks.Drawn(1f, 0f, 0f, 1f, false, 0f, 0f, 0f), Is.EqualTo(SkyLooks.All));
     }
 
     [Test]
     public void AMoonlitNightIsDrawnByAVariantThatHoldsIt()
     {
-        Assert.That(SkyLooks.Drawn(0f, 0f, 0f, 0f, false, 0f, 1f), Is.EqualTo(SkyLooks.Mixed));
-        Assert.That(SkyLooks.Drawn(1f, 1f, 1f, 0f, false, 0f, 1f), Is.EqualTo(SkyLooks.All));
-        Assert.That(SkyLooks.Drawn(0f, 0f, 0f, 1f, false, 0f, 1f), Is.EqualTo(SkyLooks.Mixed));
+        Assert.That(SkyLooks.Drawn(0f, 0f, 0f, 0f, false, 0f, 1f, 0f), Is.EqualTo(SkyLooks.Mixed));
+        Assert.That(SkyLooks.Drawn(1f, 1f, 1f, 0f, false, 0f, 1f, 0f), Is.EqualTo(SkyLooks.All));
+        Assert.That(SkyLooks.Drawn(0f, 0f, 0f, 1f, false, 0f, 1f, 0f), Is.EqualTo(SkyLooks.Mixed));
+    }
+
+    [Test]
+    public void AFogsDriftsAreDrawnByAVariantThatHoldsThem()
+    {
+        Assert.That(SkyLooks.Drawn(0f, 0f, 0f, 0f, false, 0f, 0f, 1f), Is.EqualTo(SkyLooks.Mixed));
+        Assert.That(SkyLooks.Drawn(1f, 0f, 0f, 0f, false, 0f, 0f, 1f), Is.EqualTo(SkyLooks.All));
     }
 
     [Test]
     public void OnlyWholeHeapsLeaveTheSeaOfCloudsOwnShapesOut()
     {
-        Assert.That(SkyLooks.Drawn(0.5f, 0f, 0f, 1f, false, 0f, 0f), Is.EqualTo(SkyLooks.Mixed));
-        Assert.That(SkyLooks.Drawn(0f, 1f, 1f, 1f, false, 0f, 0f), Is.EqualTo(SkyLooks.Mixed));
+        Assert.That(SkyLooks.Drawn(0.5f, 0f, 0f, 1f, false, 0f, 0f, 0f), Is.EqualTo(SkyLooks.Mixed));
+        Assert.That(SkyLooks.Drawn(0f, 1f, 1f, 1f, false, 0f, 0f, 0f), Is.EqualTo(SkyLooks.Mixed));
     }
 
     [Test]
