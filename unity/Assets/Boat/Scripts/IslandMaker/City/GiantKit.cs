@@ -89,6 +89,26 @@ public static class GiantKit
         r.Block(SolidShape.Dome, Scale, new Vector3(x0 - 0.1f, high - 0.2f, z0 - 0.1f), new Vector3(x0 + w + 0.1f, high + rise, z0 + d + 0.1f));
     }
 
+    const float MastHigh = 13.6f, MastSpread = 2.4f, HoodWide = 3.2f, HoodRise = 1.6f, NestHigh = 1.1f;
+
+    static void WatchMast(KitRecipe r, float x0, float w, float eaves, float mid)
+    {
+        float c = x0 + w * 0.5f, nest = MastHigh - 1.8f;
+        foreach (float x in new[] { x0 + 0.1f, x0 + w - 0.1f })
+            foreach (float z in new[] { -MastSpread, MastSpread })
+                KitParts.Beam(r, Thicket, new Vector3(x, eaves - 0.2f, mid + z), new Vector3(c + (x < c ? -0.7f : 0.7f), MastHigh, mid + (z < 0f ? -0.7f : 0.7f)), 0.16f);
+        KitParts.Lashing(r, new Vector3(c, nest - 0.2f, mid), 0.9f);
+        KitBuildings.Slab(r, KitPart.Decking, Thicket, new Vector3(c - 1.1f, nest, mid - 1.1f), new Vector3(c + 1.1f, nest + 0.12f, mid + 1.1f));
+        KitParts.Panel(r, Weed, new Vector3(c - 1.1f, nest + 0.12f, mid - 1.1f), new Vector3(c + 1.1f, nest + NestHigh, mid - 1f));
+        KitParts.Panel(r, Weed, new Vector3(c - 1.1f, nest + 0.12f, mid + 1f), new Vector3(c + 1.1f, nest + NestHigh, mid + 1.1f));
+        KitParts.Panel(r, Weed, new Vector3(c - 1.1f, nest + 0.12f, mid - 1f), new Vector3(c - 1f, nest + NestHigh, mid + 1f));
+        KitParts.Panel(r, Weed, new Vector3(c + 1f, nest + 0.12f, mid - 1f), new Vector3(c + 1.1f, nest + NestHigh, mid + 1f));
+        r.Begin(KitPart.Pitch, Scale);
+        r.Add(SolidShape.Cone, Scale, new Vector3(c, MastHigh + HoodRise * 0.5f, mid), new Vector3(HoodWide, HoodRise, HoodWide), Quaternion.identity);
+        r.Block(SolidShape.Box, Thicket, new Vector3(c - 1.1f, eaves + 2f, mid - 1.1f), new Vector3(c + 1.1f, MastHigh, mid + 1.1f));
+        r.Block(SolidShape.Cone, Scale, new Vector3(c - HoodWide * 0.5f, MastHigh, mid - HoodWide * 0.5f), new Vector3(c + HoodWide * 0.5f, MastHigh + HoodRise, mid + HoodWide * 0.5f));
+    }
+
     static void BrowHouse(KitRecipe r)
     {
         float w = r.frontage - Inset * 2f, x0 = Inset, z0 = 1.9f, d = r.depth - z0 - Inset, high = 2.8f, c = x0 + w * 0.5f;
@@ -113,6 +133,7 @@ public static class GiantKit
         r.Door(c, 2f, 2.2f, z0, 0f);
         KitParts.ShingleRoof(r, Scale, Weed, new Vector3(x0 - 0.3f, high, z0 - 0.3f), w + 0.6f, d + 0.6f, 3f, true, 1f, 4);
         KitParts.Beam(r, Rope, new Vector3(c, high + 3.15f, z0 - 0.25f), new Vector3(c, high + 3.15f, z0 + d + 0.25f), 0.08f);
+        WatchMast(r, x0, w, high, z0 + d * 0.5f);
         r.Place(KitBuildings.Furniture(Id, "turning drum"), c + 2.6f, 0.9f, 0f);
         r.Place(KitBuildings.Furniture(Id, "lashing frame"), c - 3f, 0.9f, 0f);
         r.Inside = true;

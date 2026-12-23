@@ -15,7 +15,7 @@ only city every world has: `CityThemes.Assign` always gives the giant its own ci
 
 By day: "a low grey hump fringed with roofs that glint like fish scale, a slow spout at dawn, and not where the chart
 says" (the theme's silhouette). The roofs are shed scales of the giant, curved like shells; the walls are woven weed,
-green-grey on a grey hide. No windmill, no slip, no tower: the highest thing is the brow house on the giant's brow, 21 m
+green-grey on a grey hide. No windmill, no slip, no tower: the highest thing is the watch mast of the brow house on the giant's brow, 21 m
 up on seed 1. A pontoon runs out from the lee flank to deep water, the only straight line on the whole back.
 
 By night: pearl lamps, oil burning in barnacle-pearl shells, swinging from lashed crooks in rows along the girths, so the

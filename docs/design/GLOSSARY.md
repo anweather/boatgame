@@ -1029,6 +1029,12 @@ and the sailing word follows once in brackets.
   gates' yards); its **landmarks**, what stands out and orients (the great building first). Each city's `plan.md` names
   its five; a city missing one is not done.
 
+**Second landmark**
+: The building a great city lays for the side of town from which its great building can't be seen (C122): of the city's own
+  kit (the cone's plume watchtower, the salt city's **cistern tower**, the stilt city's **spoke bell**, the caps' cap tower,
+  the cliff's rope lift house; chalk's two windmills, C129). A street is **blind** where neither it, the great building nor
+  any other landmark shows at eye height.
+
 **Quarter's look**, its **gap** and its **dressing**
 : What sets a city's quarter apart at eye height (C125, from C121's eye-height read), held in its plan rules as data
   (`CityQuarterLook`): its houses' **floors**, how far **apart** its homes stand and the **gap** use that fills the room

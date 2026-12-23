@@ -25,7 +25,9 @@ How a player reads, remembers and finds the way round this city (the five ingred
 - **Edges:** not yet.
 - **Districts, and what sets each apart:** not yet.
 - **Nodes:** not yet.
-- **Landmarks:** not yet.
+- **Landmarks:** *the fire temple*, its pillars 15 m over the best ground (C122); the *plume watchtowers*: the fire-keepers' at the
+  rim and up to four more where many streets see no landmark (`CityLandmarks`). Seen from Niras's, Kekil's and Kar's
+  streets: 86, 88 and 80% see one (70, 46 and 38% before). Gap: Kar's outer rim, behind its own hill.
 
 ## Major roads, minor streets and lanes
 
