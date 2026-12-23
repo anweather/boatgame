@@ -17,7 +17,7 @@
 typedef struct
 {
     char name[64], file[256];
-    uint32_t dims, width, height, depth, mips, channels, repeat, nearest, target, deep, layers, stored, half;
+    uint32_t dims, width, height, depth, mips, channels, repeat, nearest, aniso, target, deep, layers, stored, half;
     VkFormat format;
     VkImage image;
     VkDeviceMemory memory;
@@ -260,7 +260,8 @@ static void MakeImage(Image *t)
     VkFilter filter = t->nearest ? VK_FILTER_NEAREST : VK_FILTER_LINEAR;
     VkSamplerCreateInfo sampler = { VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO, .magFilter = filter, .minFilter = filter,
                                     .mipmapMode = t->nearest ? VK_SAMPLER_MIPMAP_MODE_NEAREST : VK_SAMPLER_MIPMAP_MODE_LINEAR,
-                                    .addressModeU = wrap, .addressModeV = wrap, .addressModeW = wrap, .maxLod = (float)t->mips };
+                                    .addressModeU = wrap, .addressModeV = wrap, .addressModeW = wrap, .maxLod = (float)t->mips,
+                                    .anisotropyEnable = t->aniso, .maxAnisotropy = 8.0f };
     CHECK(vkCreateSampler(device, &sampler, NULL, &t->sampler));
 }
 
@@ -460,6 +461,7 @@ static void ReadManifest(void)
             }
             t->repeat = !strcmp(wrap, "repeat");
             t->nearest = !strcmp(filter, "nearest");
+            t->aniso = !strcmp(filter, "aniso");
             MakeImage(t);
         }
         else if (!strcmp(kind, "depth"))
@@ -779,7 +781,6 @@ int main(int argc, char **argv)
         vkUnmapMemory(device, readbackMemories[s]);
     }
     fprintf(stderr, "sky-bench host: %u passes, %u pipelines\n", passCount, pipelineCount);
-    vkDestroyDevice(device, NULL);
-    vkDestroyInstance(instance, NULL);
-    return 0;
+    fflush(NULL);
+    _Exit(0);
 }
