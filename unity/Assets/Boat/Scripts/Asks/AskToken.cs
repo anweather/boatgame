@@ -131,14 +131,17 @@ public sealed class AskToken
 
     void Resin(Vector3 middle)
     {
-        var upright = Quaternion.Euler(-90f, 0f, 0f);
-        Add(KitLook.Log, BuiltParts.Shape.Round, middle + At(0f, 0f, 0.002f), new Vector3(Picture * 0.86f, 0.018f, Picture * 1.12f), upright);
-        Add(KitLook.Opening, BuiltParts.Shape.Box, middle + At(0f, Picture * 0.33f, 0.0105f), new Vector3(Picture * 0.6f, 0.007f, 0.003f), Quaternion.Euler(0f, 0f, 14f));
-        foreach (var (right, top, length, wide) in new[] { (-0.21f, 0.28f, 0.34f, 0.16f), (0.02f, 0.33f, 0.66f, 0.22f), (0.23f, 0.37f, 0.44f, 0.16f) })
+        var across = Quaternion.Euler(0f, 90f, 0f);
+        Add(KitLook.Log, BuiltParts.Shape.Round, middle + At(0f, Picture * 0.4f, 0.004f), new Vector3(0.016f, Picture * 0.24f, Picture * 1.1f), across);
+        Add(KitLook.Log, BuiltParts.Shape.Round, middle + At(-Picture * 0.3f, Picture * 0.18f, 0.003f), new Vector3(Picture * 0.13f, 0.01f, Picture * 0.4f), Quaternion.Euler(-90f, 0f, 0f) * Quaternion.Euler(0f, 24f, 0f));
+        float drop = -Picture * 0.24f, round = Picture * 0.5f;
+        Add(KitLook.Resin, BuiltParts.Shape.Cask, middle + At(Picture * 0.12f, drop, 0.008f), new Vector3(round, round, 0.014f), Quaternion.identity);
+        for (int k = 1; k <= 6; k++)
         {
-            Add(KitLook.Resin, BuiltParts.Shape.Round, middle + At(right * Picture, (top - length * 0.5f) * Picture, 0.012f), new Vector3(wide * Picture * 0.6f, 0.005f, length * Picture), upright);
-            Add(KitLook.Resin, BuiltParts.Shape.Cask, middle + At(right * Picture, (top - length) * Picture, 0.013f), new Vector3(wide * Picture, wide * Picture * 1.4f, 0.007f), Quaternion.identity);
+            float up = k / 6f, wide = round * (0.98f - 0.84f * up);
+            Add(KitLook.Resin, BuiltParts.Shape.Cask, middle + At(Picture * 0.12f, drop + up * Picture * 0.5f, 0.008f - 0.0004f * k), new Vector3(wide, wide, 0.014f), Quaternion.identity);
         }
+        Add(KitLook.Shell, BuiltParts.Shape.Cask, middle + At(Picture * 0.02f, drop + Picture * 0.06f, 0.0155f), new Vector3(Picture * 0.07f, Picture * 0.14f, 0.002f), Quaternion.Euler(0f, 0f, 20f));
     }
 
     void Notches()

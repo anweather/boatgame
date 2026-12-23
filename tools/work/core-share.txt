@@ -20,7 +20,7 @@ landplan 100.0
 life 59.3
 look 92.1
 materials 55.8
-measure 2.9
+measure 1.9
 menu 4.4
 meteor 31.1
 net 9.7
