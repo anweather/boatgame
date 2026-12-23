@@ -1,4 +1,4 @@
-// The kit bench's meshes: a building kind's recipes made by the game's own plain code (KitBuildings, KitBlueprints, SettlementGrounds, KitMesh) and written as raw vertices and triangles with each skin's look, colour, paint and rendering layers, as KitDrawn (Unity's half) hands them to the kit's shader; the paintings made at run time (the plait, the checker, the straw's palette) beside them. Usage: kitmeshes <folder> scene:<key> <eye x,up,z> <at x,up,z> <reach> [<a figure x,z[,up]> ...], a whole settlement from an eye in it (Scene.cs), or kitmeshes <folder> <city | village:<key>> <type> <type|furniture> <seed> <count> <variants a,b,c | ->.
+// The kit bench's meshes: a building kind's recipes made by the game's own plain code (KitBuildings, KitBlueprints, SettlementGrounds, KitMesh) and written as raw vertices and triangles with each skin's look, colour, paint and rendering layers, as KitDrawn (Unity's half) hands them to the kit's shader; the paintings made at run time (the plait, the checker, the straw's palette) beside them. Usage: kitmeshes <folder> scene:<key> <eye x,up,z> <at x,up,z> <reach[,whole to]> [<a figure x,z[,up]> ...], a whole settlement from an eye in it (Scene.cs), or kitmeshes <folder> <city | village:<key>> <type> <type|furniture> <seed> <count> <variants a,b,c | ->.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -53,7 +53,7 @@ public static class Program
             return 1;
         }
         float[] eye = given[0], at = given[1];
-        var scene = new Scene(key, new Vector2(eye[0], eye[2]), new Vector2(at[0], at[2]), given[2][0]);
+        var scene = new Scene(key, new Vector2(eye[0], eye[2]), new Vector2(at[0], at[2]), given[2][0], given[2].Length > 1 ? given[2][1] : Scene.WholeTo);
         Directory.CreateDirectory(folder);
         float[] Stood(float[] p) => new[] { p[0], scene.FloorAt(p[0], p[2]) + p[1], p[2] };
         Write(folder, scene.built.Select((m, i) => new Thing { what = i == 0 ? "near" : i == 1 ? "farther" : "stones", mesh = m, door = "" }).ToList(), scene, new
@@ -98,7 +98,7 @@ public static class Program
         SettlementPlan plan;
         try { plan = TestGroundVillages.Plan(key); }
         catch (KeyNotFoundException) { throw new ArgumentException($"no village {key}: one of {string.Join(", ", TestGroundVillages.Keys)}"); }
-        if (plan.buildings.Any(b => b.kit == kind)) chosen ??= FjordTownKit.Shown(plan, kind, count).ToArray();
+        if (plan.buildings.Any(b => b.kit == kind)) chosen ??= SettlementKits.Shown(plan, kind, count).ToArray();
         chosen ??= Enumerable.Range(0, Math.Min(count, plan.buildings.Count)).ToArray();
         return chosen.Select(i =>
         {
@@ -108,8 +108,8 @@ public static class Program
             alone.buildings.Add(new SettlementBuilding(new Vector2(h.wide * 0.5f, h.deep * 0.5f), new Vector2(0f, -1f), h.wide, h.deep, 0f, h.eaves, h.rise, h.wall, h.roof, h.lean, h.chimney, h.seed, h.household, h.walling, h.kit, h.mirrored));
             if (h.kit != null)
             {
-                var facts = Of(FjordTownKit.Make(alone.buildings[0]));
-                return new Thing { what = $"{h.kit} {i}, {FjordTownKit.Said(h)}", mesh = QuarterPieces.Village(alone, (x, z) => 0f), frontage = h.wide, depth = h.deep, door = facts.door };
+                var facts = Of(SettlementKits.Make(alone.buildings[0]));
+                return new Thing { what = $"{h.kit} {i}, {SettlementKits.Said(h)}", mesh = QuarterPieces.Village(alone, (x, z) => 0f), frontage = h.wide, depth = h.deep, door = facts.door };
             }
             return new Thing { what = $"house {i}: {h.walling} walls, {h.roof.Replace("kit.", "")} roof", mesh = QuarterPieces.Village(alone, (x, z) => 0f), frontage = h.wide, depth = h.deep, door = "" };
         }).ToList();

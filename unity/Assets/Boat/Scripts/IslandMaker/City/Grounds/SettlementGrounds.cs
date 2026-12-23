@@ -114,6 +114,13 @@ public static class SettlementGrounds
         return new TestSettlementGround(g, g.Height, new SiteMarks().Line("river", TestGround.RiverLine).Field("from river", TestGround.FromRiver).Field("river half", (x, z) => TestGround.HalfAt(TestGround.RiverAt(x, z).along)));
     });
 
+    static readonly Lazy<ISettlementGround> boneBay = new(() =>
+    {
+        var g = new BoneLandingGround();
+        return new TestSettlementGround(g, g.Height, SiteMarks.None);
+    });
+
+    public static ISettlementGround BoneBay => boneBay.Value;
     public static ISettlementGround Fjord => fjord.Value;
     public static ISettlementGround Coastal => coastal.Value;
     public static ISettlementGround Field => field.Value;
@@ -148,6 +155,7 @@ public static class TestGroundVillages
     {
         [FjordVillage.Key] = new(() => FjordVillage.Settlement(Fjord)),
         [FjordTown.Key] = new(() => FjordTown.Settlement(Town)),
+        [BoneLanding.Key] = new(BoneLanding.Settlement),
         [CoastalVillage.Key] = new(() => CoastalVillage.Settlement(Coastal)),
         [FieldVillage.Key] = new(() => FieldVillage.Settlement(Field)),
         [ForestVillage.Key] = new(() => ForestVillage.Settlement(ForestPads)),

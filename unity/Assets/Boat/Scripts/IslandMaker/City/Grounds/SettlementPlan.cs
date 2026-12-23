@@ -237,12 +237,12 @@ public sealed class WornLines
 
 public static class VillageGround
 {
-    public static WorkedGround Make(ITestGround ground, Func<SettlementPlan> plan, string key)
+    public static WorkedGround Make(ITestGround ground, Func<SettlementPlan> plan, string key, bool dryStone = true)
     {
         SettlementPlan drawn = null;
         WornLines worn = null;
         SettlementPlan Drawn() => drawn ??= plan();
-        return new WorkedGround(key, new SpoilGround(ground, () => Drawn().heaps), g => Drawn().Worked(), (x, z) => (worn ??= new WornLines(Drawn().ways)).Worn(x, z), (g, h) => QuarterPieces.Village(Drawn(), h, key), null, g => Footings(Drawn()), h => Laid(Drawn(), h), g => Floors(Drawn()), () => Ways(key), () => Drawn().ways);
+        return new WorkedGround(key, new SpoilGround(ground, () => Drawn().heaps), g => Drawn().Worked(), (x, z) => (worn ??= new WornLines(Drawn().ways)).Worn(x, z), (g, h) => QuarterPieces.Village(Drawn(), h, key), null, g => Footings(Drawn()), h => Laid(Drawn(), h), g => Floors(Drawn()), () => Ways(key), () => Drawn().ways, dryStone);
     }
 
     static TestGroundScatter Laid(SettlementPlan v, Func<float, float, float> height)
