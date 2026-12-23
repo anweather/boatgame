@@ -126,7 +126,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public float headAbove = 0.16f;
     [Tooltip("How steady the swimmer's view is: 0 rides every wave as a cork does, 1 follows the sea's slow heave only.")]
     [Range(0f, 1f)] public float swimCalm = 0.5f;
-    [Tooltip("How much the waves' own motion carries a swimmer along (0 none, 1 as the water goes).")]
+    [Tooltip("How much the waves' own motion carries a swimmer along (0 none, 1 as the water goes); a steady current carries them whole.")]
     [Range(0f, 1f)] public float carried = 0.6f;
 
     [Tooltip("How long a breath lasts under water (s).")]
