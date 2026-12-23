@@ -57,7 +57,7 @@ mkdir -p /opt/vksdk && curl -sS https://sdk.lunarg.com/sdk/download/1.4.370.0/li
 ```
 
 `bench.mjs` finds dxc and spirv-cross under `/opt/vksdk/<version>/x86_64/bin`, on the PATH, or by `SKY_BENCH_DXC` and
-`SKY_BENCH_SPIRV_CROSS`. Everything it makes goes into `tools/sky-bench/build/` (not in git).
+`SKY_BENCH_SPIRV_CROSS`. Everything it makes goes into `build/` beside it (not in git).
 
 ## Use
 
@@ -79,7 +79,7 @@ node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/
   than the game puts it. `SKY_BENCH_BUILD` names another build folder, so two runs can go side by side.
 - `compare`: the golden views' own sums (`tools/check/golden.py`, CIE76 by region, the horizon from `--horizon`, a
   share of the picture from the top) of ours beside a kept picture, and the three-up picture `<name>-compare.jpg`.
-- The golden views' place `sea:<out>,<up>`: `dotnet tools/sky-bench/build/skyinputs/skyinputs.dll sea <out>` prints its x,
+- The golden views' place `sea:<out>,<up>`: `dotnet build/skyinputs/skyinputs.dll sea <out>`, run in this folder, prints its x,
   z (`home <off>` the same for a `home:` place) and the village's way's bearing (seed 1, 300 m out: 455.7, 372.2, 81 degrees). That is `IslandPlan.Home`'s dock; the
   build's own (`Village.DockHead`) may differ, which a dump settles.
 

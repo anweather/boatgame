@@ -1209,11 +1209,11 @@ float RaysShown(float3 sun)
 float _MoonSilver;
 static float Silver = 0.0;
 static const float SilverInk = 0.002, SilverWhite = 0.4;
-static const float3 SilverInkDeep = float3(0.05, 0.1, 1.0), SilverInkLight = float3(0.1, 0.215, 1.0);
+static const float3 SilverInkDeep = float3(0.052, 0.125, 1.0), SilverInkLight = float3(0.095, 0.24, 1.0);
 static const float SilverDull = 12.0, SilverInkLightFrom = 0.012;
 static const float SilverDeep = 0.16, SilverHighest = 0.55, SilverLineFalls = 20.0, SilverRound = 0.8, SilverRoundFalls = 9.0, SilverHalo = 1.2, SilverHaloFalls = 30.0;
 static const float SilverBody = 0.15, SilverBase = 0.55, SilverSkin = 1.1, SilverSeeps = 0.42, SilverSeepsLess = 0.4, SilverFormShows = 0.12, SilverThin = 1.9, SilverThick = 0.6, SilverMost = 0.42;
-static const float SilverFacing = 0.85, SilverFringe = 6.0, SilverFringeFocus = 7.0, SilverBurn = 60.0, SilverBurnFocus = 50.0;
+static const float SilverFacing = 0.85, SilverFringe = 6.0, SilverFringeFocus = 7.0, SilverBurn = 55.0, SilverBurnFocus = 32.0;
 
 float3 Silvered(float3 c)
 {
