@@ -225,7 +225,7 @@ public class NetSailor : NetworkBehaviour, IMate
         if (IsOwner)
         {
             var me = Sailor.Mine;
-            if (me != null && me.Robot != null) me.Robot.Dye((int)OwnerClientId);
+            if (me != null) me.BodyIs((int)OwnerClientId);
             if (!IsServer && me != null && me.boat != null)
                 me.Board(me.boat, me.boat.transform.TransformPoint(me.Feet + new Vector3(0.55f * (OwnerClientId % 2 == 0 ? -1f : 1f), 0f, 1.1f + 0.5f * (OwnerClientId / 2))));
             var cast = Castaway.Instance;
@@ -462,7 +462,12 @@ public class NetSailor : NetworkBehaviour, IMate
         if (mouth != null) mouth.position = eyes;
         var things = LooseThings.Instance;
         if (things != null) things.CarryFor(this);
-        Vector3? HeldLoose(int i, Vector3 shoulder, Quaternion bodyTurn) => things != null && !swims && things.HandOn((int)OwnerClientId, i, LooseGrips.From(shoulder, bodyTurn), out var at) ? at : null;
+        Vector3? HeldLoose(int i, Vector3 shoulder, Quaternion bodyTurn) => things != null && !swims && things.HandOn((int)OwnerClientId, i, LooseGrips.From(shoulder, bodyTurn), out var at) ? Gripped(i, shoulder, bodyTurn, at) : null;
+        Vector3 Gripped(int i, Vector3 shoulder, Quaternion bodyTurn, Vector3 at)
+        {
+            if (robot != null) robot.GraspsLoose(i, (int)OwnerClientId, LooseGrips.From(shoulder, bodyTurn), at);
+            return at;
+        }
 
         if (robot != null)
         {
@@ -491,6 +496,7 @@ public class NetSailor : NetworkBehaviour, IMate
                 }
                 int index = (hands.Value >> (i * 8) & 0xFF) - 1;
                 var h = on != null && index >= 0 && index < on.Handles.Count ? on.Handles[index] : null;
+                if (h != null) robot.GraspsHandle(i, h, Quaternion.Euler(0f, bodyYaw, 0f) * Vector3.right);
                 if (h != null && !h.carried) return h.HandAt(robot.Shoulder(i, eyes, Quaternion.Euler(0f, bodyYaw, 0f)), robot.ArmLength(i) * 0.95f);
                 if (h != null && h.HeldBy == null)
                 {
@@ -505,6 +511,7 @@ public class NetSailor : NetworkBehaviour, IMate
             robot.Deck = hangs ? null : on;
             if (ClimbsOn(on, pitch)) return;
             if (on != null) robot.DeckFloor = ShipWalk.Walks(on.design) ? float.NegativeInfinity : Sailor.Floor(on.design);
+            if (hangs) for (int i = 0; i < 2; i++) robot.GraspsRung(i, turned * Vector3.right);
             if (hangs) robot.Pose(eyes, yaw, 0f, 0f, true, pitch, grip + turned * new Vector3(-0.2f, 0.03f, 0f), grip + turned * new Vector3(0.2f, 0.03f, 0f));
             else if (flies) robot.Pose(eyes, yaw, 0f, 0f, true, pitch, null, null, going > 1f ? (shown - before) / Mathf.Max(dt, 1e-4f) : turned * new Vector3(0f, -0.15f, 1f), Rest.Pose.Up, false, true);
             else if (state == 3 && going > 0.5f) robot.Pose(eyes, yaw, going, 0f, true, pitch, null, null, (shown - before) / Mathf.Max(dt, 1e-4f));
@@ -586,6 +593,7 @@ public class NetSailor : NetworkBehaviour, IMate
         Seen = feet;
         if (mouth != null) mouth.position = eyes;
         robot.DeckFloor = on.transform.InverseTransformPoint(feet).y;
+        for (int h = 0; h < 2; h++) robot.GraspsRung(h, body * Vector3.right);
         robot.Pose(eyes, bodyYaw, 0f, Mathf.Max(0f, RobotBody.EyeHeight - (eyes.y - feet.y)), false, pitch, HandsOnRungs[0], HandsOnRungs[1], null, Rest.Pose.Up, false);
         return true;
     }

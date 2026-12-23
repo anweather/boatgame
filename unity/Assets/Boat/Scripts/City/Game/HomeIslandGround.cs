@@ -45,7 +45,7 @@ public sealed class HomeIslandGround : ITestGround
         var site = HomeVillageSite.Of(at.seed, at.middle - Corner, at.toSea, at.level, at.round, at.dockFrom - Corner, at.dockLength, (x, z) => at.height(x + Corner.x, z + Corner.y));
         foreach (var way in at.keptWays) site.keptWays.Add(way.Select(p => p - Corner).ToArray());
         foreach (var p in at.washUp) site.washUp.Add(p - Corner);
-        plan = HomeVillage.Lay(site);
+        plan = HomeVillage.Lay(site, HomeVillageLayout.Made);
         n = Mathf.CeilToInt(Span / Step) + 2;
         coarse = new float[n * n];
         LowWork.For(0, n, j =>

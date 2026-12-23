@@ -72,7 +72,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   | `Helm` | `BoatHelm.cs` | the crew's orders: the helm's sail wanted and the oar place's stroke heard (`WheelOrders`), the cast-off, the course held, a hand's trim, the peg |
   | `Sharing` | `BoatSharing.cs` | the network's face (`Shared`), a jump sent, the peg asked, and what a copy is shown: the mast, the cone, the peg, the order, the lashing |
   | `Look` | `BoatLook.cs` | the hull or the raft's logs and cross beams (their sums `RaftCrossBeams`, plain, in the core), the lid, the deck, the water in her drawn, the rudder drawn |
-  | `Gear` | `BoatGear.cs` | the handles laid with their looks, where a hand holds each (`GripLine`), the spare spar, the anchor, the cone and the painter drawn on their lines |
+  | `Gear` | `BoatGear.cs` | the handles laid with their looks, where a hand holds each (`GripLine`; a raft's oar along the drawn loom, `RaftParts.OarHeld`), the spare spar, the anchor, the cone and the painter drawn on their lines |
 - `Motor`: the test's motor, on the motor canoe only.
 - `Beam`, `BoatLashing.Lash`: boats lashed into one craft with beams;
   `LashedAtStart` for the outrigger canoe (D9). Where a lashed hull and its beams sit is `LashPlan` (plain, in the

@@ -55,10 +55,10 @@ public sealed class HomeVillageLayout
     public readonly HomeHutPlace[] huts;
     public readonly HomeShorePlace[] shore;
     public readonly int kept, boatwright, shed;
-    public readonly bool bay;
+    public readonly bool bay, made;
     public readonly System.Func<HomeVillageSite, System.Collections.Generic.List<HomePiece>> pieces;
 
-    public HomeVillageLayout(HomeHutPlace[] huts, HomeShorePlace[] shore, System.Func<HomeVillageSite, System.Collections.Generic.List<HomePiece>> pieces, int kept = -1, int boatwright = -1, int shed = -1, bool bay = false)
+    public HomeVillageLayout(HomeHutPlace[] huts, HomeShorePlace[] shore, System.Func<HomeVillageSite, System.Collections.Generic.List<HomePiece>> pieces, int kept = -1, int boatwright = -1, int shed = -1, bool bay = false, bool made = false)
     {
         this.huts = huts;
         this.shore = shore;
@@ -67,9 +67,12 @@ public sealed class HomeVillageLayout
         this.boatwright = boatwright;
         this.shed = shed;
         this.bay = bay;
+        this.made = made;
     }
 
     public static readonly HomeVillageLayout Home = new(HomeVillageData.Huts, HomeVillageData.Shore, site => site.Pieces(), HomeVillageData.Kept, HomeVillageData.Boatwright, HomeVillageData.Shed, true);
+
+    public static readonly HomeVillageLayout Made = new(HomeVillageData.MadeHuts, HomeVillageData.Shore, site => site.Pieces(), HomeVillageData.Kept, HomeVillageData.Boatwright, HomeVillageData.Shed, true, made: true);
 }
 
 public static class HomeVillageData
@@ -77,6 +80,19 @@ public static class HomeVillageData
     public const int Kept = 0, Weaver = 1, NetMender = 2, FisherFamily = 3, FisherPair = 4, Boatwright = 5, Shed = 6, Elders = 7, ReefFamily = 8;
 
     public static readonly HomeHutPlace[] Huts =
+    {
+        new("the walk-in hut", HomeForm.Round, HomeWalls.Reed, 0f, 0f, 0f, 0f, 0f, HomeTrade.Grower, 2, 1, 2, "a grower's family and a grandmother"),
+        new("the weaver's hut", HomeForm.Round, HomeWalls.Reed, -7.5f, -14.5f, 6.2f, 6.2f, 0f, HomeTrade.Weaver, 1, 1, 0, "a weaver and her mother"),
+        new("the net-mender's hut", HomeForm.Round, HomeWalls.Reed, -15f, 1.5f, 5.2f, 5.2f, 0f, HomeTrade.NetMender, 0, 1, 0, "an old net-mender alone"),
+        new("the fishers' long house", HomeForm.Long, HomeWalls.Woven, -22f, 4f, 6.6f, 4.2f, 0f, HomeTrade.Fisher, 2, 0, 3, "a fisher's family"),
+        new("the young fishers' house", HomeForm.Long, HomeWalls.Woven, -10f, 14.5f, 6f, 4f, 0f, HomeTrade.Fisher, 2, 0, 0, "two young fishers"),
+        new("the boatwright's house", HomeForm.Long, HomeWalls.Woven, 19.5f, 26.5f, 6.2f, 4.2f, 0f, HomeTrade.Boatwright, 2, 0, 1, "the boatwright's family"),
+        new("the canoe shed", HomeForm.Shed, HomeWalls.Open, 24.5f, 37f, 3.6f, 8.6f, 0f, HomeTrade.Boatwright, 0, 0, 0, "the boatwright's"),
+        new("the old folk's hut", HomeForm.Round, HomeWalls.Reed, 13.5f, -24.5f, 6f, 6f, 0f, HomeTrade.Elders, 0, 2, 0, "an old couple"),
+        new("the reef fishers' hut", HomeForm.Round, HomeWalls.Reed, 15f, 4.5f, 6.4f, 6.4f, 0f, HomeTrade.Fisher, 2, 0, 2, "a family who fish the reef on foot"),
+    };
+
+    public static readonly HomeHutPlace[] MadeHuts =
     {
         new("the walk-in hut", HomeForm.Round, HomeWalls.Reed, 0f, 0f, 0f, 0f, 0f, HomeTrade.Grower, 2, 1, 2, "a grower's family and a grandmother"),
         new("the weaver's hut", HomeForm.Round, HomeWalls.Reed, 7.9f, 14.2f, 6.2f, 6.2f, 0f, HomeTrade.Weaver, 1, 1, 0, "a weaver and her mother"),

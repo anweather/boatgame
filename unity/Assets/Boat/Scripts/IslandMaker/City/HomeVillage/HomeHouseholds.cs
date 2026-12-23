@@ -201,7 +201,7 @@ public static class HomeHouseholds
                 yield return new Want { kind = ThingKind.Paddle, at = lee + h.Across * 0.8f, turn = h.doorTo + 90f, use = YardUse.Leant, onWall = true, why = "his old paddle against the wall" };
                 break;
             case HomeTrade.Fisher:
-                yield return new Want { kind = ThingKind.NetHeap, at = h.index == HomeVillageData.FisherFamily ? site.At(-16.6f, 12.4f) : byDoor + h.Front * 0.6f, turn = h.doorTo + 20f, why = "the net heaped by the steps to dry" };
+                yield return new Want { kind = ThingKind.NetHeap, at = plan.layout.made && h.index == HomeVillageData.FisherFamily ? site.At(-16.6f, 12.4f) : byDoor + h.Front * 0.6f, turn = h.doorTo + 20f, why = "the net heaped by the steps to dry" };
                 for (int f = 0; f < 3; f++)
                     yield return new Want { kind = ThingKind.NetFloat, at = byDoor + h.Front * (0.5f + 0.35f * f) + h.Across * (side * (0.9f + 0.25f * f)), turn = h.doorTo + 40f * f, use = YardUse.Dropped, why = "a float fallen off the net" };
                 yield return new Want { kind = ThingKind.FishTrap, at = under ? h.World(new Vector2(-side * 1.2f, -0.6f)) : h.World(new Vector2(-side * 1.2f, -h.deep * 0.5f - 0.35f)), turn = h.doorTo + 90f, under = under, onWall = !under, why = under ? "a fish trap kept under the floor" : "a fish trap against the wall" };
@@ -340,7 +340,7 @@ public static class HomeHouseholds
                 if (h.form != HomeForm.Shed && Keep(h, t.at) < Mathf.Max(t.half.x, t.half.y)) return false;
             }
             if (t.under && !own.posts.Exists(_ => true)) return false;
-            if (t.kind == ThingKind.Woodpile && t.onWall && own.Round && Vector2.Dot(t.at - own.at, plan.site.Lee) < 0f) return false;
+            if (plan.layout.made && t.kind == ThingKind.Woodpile && t.onWall && own.Round && Vector2.Dot(t.at - own.at, plan.site.Lee) < 0f) return false;
             foreach (var w in plan.ways)
                 if (w.Distance(t.at) < w.wide * 0.5f + WayRoom + Mathf.Max(t.half.x, t.half.y)) return false;
             foreach (var p in plan.pieces)

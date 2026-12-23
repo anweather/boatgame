@@ -52,6 +52,10 @@ public static class HomeVillageLaid
 
     public static bool Ready(IslandPlan island) => island.Finished && island.path != null && island.villageRound > 0f;
 
+    public const string MadeFlag = "-home-village-made";
+
+    public static bool Made = CommandLine.Has(MadeFlag);
+
     public static HomeVillagePlan PlanOf(IslandPlan island)
     {
         if (ReferenceEquals(island, lastIsland)) return lastPlan;
@@ -61,7 +65,7 @@ public static class HomeVillageLaid
             if (!laid.TryGetValue(island, out plan))
             {
                 laying = true;
-                try { plan = HomeVillage.Lay(Site(island)); }
+                try { plan = HomeVillage.Lay(Site(island), Made ? HomeVillageLayout.Made : HomeVillageLayout.Home); }
                 finally { laying = false; }
                 laid.Add(island, plan);
             }

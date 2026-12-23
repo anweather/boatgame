@@ -152,6 +152,9 @@ public partial class Sailor
         {
             robot.Deck = boat;
             robot.DeckFloor = FloorHere(boat.design);
+            for (int i = 0; i < 2; i++)
+                if (Holding[i] != null) robot.GraspsHandle(i, Holding[i], body * Vector3.right);
+                else if (looseAboard[i]) robot.GraspsLoose(i, LooseThings.Me, LooseGrips.From(ShoulderOf(eyes, body, i), body), at[i]);
             robot.Pose(eyes, heading + Body, 0f, RobotBody.EyeHeight - EyesAboard + lowered, false, pitch, HandAboard(0, eyes, heading), HandAboard(1, eyes, heading), null, Pose, OnEdge);
         }
     }
