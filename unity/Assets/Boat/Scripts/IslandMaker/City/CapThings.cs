@@ -315,6 +315,7 @@ public static class CapThings
             case CapWork.Rope:
                 foreach (var (x, y, s) in new[] { (-0.42f, 1.5f, 0.2f), (0.02f, 1.62f, 0.17f), (0.4f, 1.46f, 0.22f) })
                 {
+                    if (c.Windowed(x, 2f * s)) continue;
                     var h = c.OnWall(x, y, 0.09f);
                     c.Stick(c.OnWall(x, y + s * 0.9f, -0.02f), c.OnWall(x, y + s * 0.95f, 0.16f), 0.018f);
                     c.In(h, Quaternion.Euler(90f, 0f, 0f), () => c.Coil(Vector3.zero, s, 0.018f, 5));

@@ -650,13 +650,13 @@ public static partial class CapLandingKit
         {
             var d = new Vector2(p.x - w.at.x, p.z - w.at.z);
             float a = Mathf.Repeat(0.1f - Mathf.Atan2(d.y, d.x), Round);
-            return d.magnitude > 3.02f && a < 0.72f * climbs;
+            return d.magnitude > 3.02f && a < 1.02f * climbs;
         }
         var low = HouseCap(g, h, w.at, 3f, 3.05f, 0.75f, 0.72f, h.seed + 7, Vector2.zero, p => (new Vector2(p.x, p.z) - new Vector2(w.at.x + 0.1f, w.at.z + 0.1f)).magnitude < 2.3f || OverStair(p));
-        Hemmed(g, w, 0.1f - 0.72f * climbs, 0.1f, 3.06f);
+        Hemmed(g, w, 0.1f - 1.02f * climbs, 0.1f, 3.06f);
         low.cut = null;
         Under(g, low, w, 56, 0.09f);
-        const float up = InnUpper, upTop = 5.85f;
+        const float up = InnUpper, upTop = 6.3f;
         var over = new WallForm { at = w.at + new Vector3(0.1f, 0f, 0.1f), across = 2.35f, deep = 2.35f, square = 2.1f, low = up - 0.5f, high = upTop, thick = 0.25f, belly = 0.07f, flare = 0.02f, number = h.seed + 20, sides = 40, rows = 7, look = Flesh, inside = Flesh };
         var high = new List<WallHole> { new() { angle = 0.1f, half = 0.46f, low = up + 0.02f, high = up + 2.02f, frame = Shelf } };
         foreach (float a in new[] { -2.3f, -1.57f, -0.85f, 1.3f, 2.3f }) Eye(high, over, a, up + 1.05f, 0.32f);
@@ -664,7 +664,7 @@ public static partial class CapLandingKit
         foreach (float a in new[] { -2.3f, -1.57f, -0.85f, 1.3f, 2.3f }) DaylitBy(above, over, a, up + 1.05f, 0.32f, Lantern);
         above.doors.Add(CapGrowth.OnWall(over, 0.1f, up + 1f, 0.3f));
         CapGrowth.Wall(g, over, high);
-        Under(g, HouseCap(g, h, over.at, upTop, 2.35f, 1.65f, 2.3f, h.seed + 31, new Vector2(0.07f, -0.06f)), over, 44, 0.09f);
+        Under(g, HouseCap(g, h, over.at, upTop, 2.35f, 1.35f, 2.3f, h.seed + 31, new Vector2(0.07f, -0.06f)), over, 44, 0.09f);
         CapInside.Sleeping(g, r, above, over, up, h.seed + 60);
         var crown = over.at + new Vector3(0.2f, upTop + 1.9f, 0f);
         g.Tube(new[] { crown, crown + new Vector3(0.05f, 0.9f, 0f), crown + new Vector3(0.2f, 1.7f, -0.05f) }, t => 0.42f - 0.12f * t, 12, (_, j) => j % 2 == 0 ? Tuff : CapGrowth.WornTuff);
@@ -674,12 +674,16 @@ public static partial class CapLandingKit
         CapGrowth.Bracket(g, land, 90f, 2.6f, 2.35f, 0.4f, h.seed);
         var room = CapInside.InnRoom(g, r, lit, w, w.at.x, Plane(w), 1.2f, Hinge(h.seed), windows.Select(a => Front + a), h.seed + 50);
         Rooms(r, w, 1.2f, room);
-        Sign(r, g, CapGrowth.OnWall(w, Front + 0.42f, 2.55f, 0f), Front + 0.42f, "cup");
+        Sign(r, g, CapGrowth.OnWall(w, Front - 0.74f, 2.55f, 0f), Front - 0.74f, "cup");
         CapGrowth.MossUp(g, w, Front + 0.36f, 0.05f, 0.6f, 2.1f, h.seed);
         r.Glow(SolidShape.Box, Moss, CapGrowth.OnWall(w, Front + 0.36f, 1.4f, 0.2f), new Vector3(0.2f, 1.5f, 0.1f), Quaternion.identity);
         Lamp(r, g, CapGrowth.OnWall(w, Front - 0.42f, 2.85f, 0.5f), 0.5f, 0.26f);
         Flue(g, r, CapGrowth.OnWall(w, CapInside.InnHearth, 0f, 0.3f) - Vector3.up * down, 7.6f + down);
-        Steps(r, w.at.x, CapGrowth.OnWall(w, Front, 0.1f).z, 1.2f, ground);
+        float step = CapGrowth.OnWall(w, Front, 0.1f).z;
+        Steps(r, w.at.x, step, 1.2f, ground);
+        r.Begin(KitPart.Stair, Tuff);
+        foreach (var (from, to, wide, look) in new[] { (0.5f, 1.12f, 0.98f, Tuff), (1.06f, 1.72f, 1.16f, CapGrowth.WornTuff) })
+            r.Box(look, new Vector3(w.at.x + from, ground(new Vector2(w.at.x + to, step - wide)) - 0.3f, step - wide), new Vector3(w.at.x + to, FloorTop - 0.03f, step + 0.12f));
         FootCrowd(g, h, w, ground, 5, 0.9f);
     }
 

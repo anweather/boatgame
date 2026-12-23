@@ -7,7 +7,7 @@ using UnityEngine;
 
 public sealed class Columns
 {
-    public const float Cell = 0.1f, Knee = 0.34f, Tall = 1.74f, Broad = 0.2f, Step = 0.31f;
+    public const float Cell = 0.1f, Knee = 0.46f, Tall = 1.74f, Broad = 0.2f, Step = 0.31f;
     readonly List<(float lo, float hi)>[] spans;
     readonly float[][] floors;
     public readonly Vector2 lo;
@@ -106,6 +106,17 @@ public sealed class Columns
         return least;
     }
 
+    string By(int x, int z, float y)
+    {
+        for (int r = 0; r < 4; r++)
+            for (int i = -r; i <= r; i++)
+                for (int j = -r; j <= r; j++)
+                    if (x + i >= 0 && z + j >= 0 && x + i < nx && z + j < nz)
+                        foreach (var s in spans[(x + i) * nz + z + j])
+                            if (s.hi > y + Knee && s.lo < y + Tall) return $"by {s.lo:0.00}..{s.hi:0.00} at {lo.x + (x + i + 0.5f) * Cell:0.0},{lo.y + (z + j + 0.5f) * Cell:0.0}";
+        return "";
+    }
+
     public float? Floor(float x, float z, float near, float reach = Step)
     {
         int i = X(x), j = Z(z);
@@ -140,6 +151,7 @@ public sealed class Columns
 
     public List<Vector3> Way(Vector3 from, Vector3 to, out string why)
     {
+        string said;
         why = "";
         var start = (X(from.x), Z(from.z), from.y);
         var goal = new Vector2(to.x, to.z);
@@ -194,7 +206,14 @@ public sealed class Columns
                     }
                 }
         }
-        why = $"stopped at {closest.x:0.0},{closest.y:0.0},{closest.z:0.0}, {nearest:0.0} m short; there {Seen(closest.x, closest.z)}";
+        var last = cost.Keys.OrderBy(k => Math.Abs(k.Item3 / 20f - to.y)).First();
+        var round = new List<string>();
+        for (int dx = -4; dx <= 4; dx += 2)
+            for (int dz = -4; dz <= 4; dz += 2)
+                foreach (float f in last.Item1 + dx < 0 || last.Item2 + dz < 0 || last.Item1 + dx >= nx || last.Item2 + dz >= nz ? Array.Empty<float>() : floors[(last.Item1 + dx) * nz + last.Item2 + dz])
+                    if (Math.Abs(f - last.Item3 / 20f) < 0.7f && !cost.ContainsKey((last.Item1 + dx, last.Item2 + dz, Mathf.RoundToInt(f * 20f)))) round.Add($"({P(last.Item1 + dx, last.Item2 + dz).x:0.0},{f:0.00},{P(last.Item1 + dx, last.Item2 + dz).y:0.0} {Roomy(last.Item1 + dx, last.Item2 + dz, f):0.00} {By(last.Item1 + dx, last.Item2 + dz, f)})");
+        said = $"; nearest its height at ({P(last.Item1, last.Item2).x:0.0},{last.Item3 / 20f:0.00},{P(last.Item1, last.Item2).y:0.0}), not reached beside it, with the room there: {string.Join(" ", round.Take(14))}";
+        why = $"stopped at {closest.x:0.0},{closest.y:0.0},{closest.z:0.0}, {nearest:0.0} m short; there {Seen(closest.x, closest.z)}{said}";
         return null;
     }
 

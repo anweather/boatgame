@@ -314,6 +314,12 @@ public static class Program
             }
             return 0;
         }
+        if (args[0] == "folk")
+        {
+            foreach (CapHour hour in Enum.GetValues<CapHour>())
+                foreach (var f in new CapTown(CapLanding.Plan, plan).Folk(hour, plan).Where(f => Flat(f.at, new Vector3(N(args[1]), 0f, N(args[2]))) < N(args[3]))) Console.WriteLine($"{hour} {f.pose} at {f.at.x:0.00},{f.at.y:0.00},{f.at.z:0.00}, the ground {ground.Height(f.at.x, f.at.z):0.00}");
+            return 0;
+        }
         if (args[0] == "seen")
         {
             var all_ = QuarterPieces.Village(plan, ground.Height);

@@ -137,8 +137,7 @@ public class CapInsideTests
         var said = new List<string>();
         foreach (var s in r.storeys)
         {
-            bool sleeping = name == "the inn" && s.lo.y > 2f;
-            var by = sleeping ? new Walk(r, s.stands[0].at) : walk;
+            var by = walk;
             foreach (var (what, at) in s.stands)
                 if (by.Nearest(at) > 0.4f) said.Add($"{what} at {at}: {by.Why(at)}");
             TestContext.Out?.WriteLine($"{name}: {by.Floor(s.lo.y):0.0} m2 of floor to walk on at {s.lo.y:0.0} m");
