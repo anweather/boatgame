@@ -18,7 +18,7 @@ public static class CapLandingDrawn
 
     public static readonly MadePlace[] Places =
     {
-        new(CapLanding.Key, () => CapLanding.Settlement(Plan), Drawn, new PlaceKit(CapLandingKit.Kinds, CapLandingKit.Make, CapLandingKit.Said, CapLandingKit.Features)) { people = () => Town.homes.Sum(h => h.works.Length + h.children), folk = hour => Town.Folk(hour, TestGroundVillages.Plan(CapLanding.Key)), glows = new PlaceGlow[] { new(CapGrowth.Lantern, 0.5f), new(CapGrowth.Moss, 0.36f, 0.55f) } },
+        new(CapLanding.Key, () => CapLanding.Settlement(Plan), Drawn, new PlaceKit(CapLandingKit.Kinds, CapLandingKit.Make, CapLandingKit.Said, CapLandingKit.Features)) { people = () => Town.homes.Sum(h => h.works.Length + h.children), folk = hour => Town.Folk(hour, TestGroundVillages.Plan(CapLanding.Key)), glows = new PlaceGlow[] { new(CapGrowth.Lantern, 0.5f), new(CapGrowth.Moss, 0.36f, 0.55f), new(CityLooks.Ember, 0.1f, burns: true) } },
     };
 
     public static ITestGround Drawn() => new WorkedGround(CapLanding.Key, new CapLandingGround(Trodden, Greened), _ => Array.Empty<EarthPad>(), null, (_, h) => QuarterPieces.Village(TestGroundVillages.Plan(CapLanding.Key), h, CapLanding.Key), null, null, null, _ => Floors(), null, null);
@@ -36,6 +36,7 @@ public static class CapLandingDrawn
 
     static float Trodden(float x, float z)
     {
+        if (Plan.OffWalls(new Vector2(x, z)) < 0.2f) return 1f;
         float market = Mathf.Clamp01((CapLanding.MarketReach - Vector2.Distance(new Vector2(x, z), CapLanding.MarketAt) + 1.5f * TestGround.Noise(x / 3f, z / 3f, 8221)) / 2f), square = Mathf.Clamp01((9f - Vector2.Distance(new Vector2(x, z), CapLanding.Square) + 1.5f * TestGround.Noise(x / 3f, z / 3f, 8221)) / 2.5f);
         float worn = Mathf.Max(trod.Value.Worn(x, z), 0.85f * Mathf.Max(market, square));
         var here = new Vector2(x, z);
@@ -56,7 +57,7 @@ public static class CapLandingDrawn
             for (int k = 0; k < 16; k++)
             {
                 float a = 2f * Mathf.PI * k / 16f, c = Mathf.Cos(a), s = Mathf.Sin(a);
-                float reach = round > 0f ? round : Mathf.Pow(Mathf.Pow(Mathf.Abs(c) / (b.wide * 0.5f - 1.15f), 2.5f) + Mathf.Pow(Mathf.Abs(s) / (b.deep * 0.5f - 1.15f), 2.5f), -0.4f);
+                float square = b.kit == CapLandingKit.RootHut ? 4.2f : 2.5f, reach = round > 0f ? round : Mathf.Pow(Mathf.Pow(Mathf.Abs(c) / (b.wide * 0.5f - (b.kit == CapLandingKit.RootHut ? 0.2f : 0.75f)), square) + Mathf.Pow(Mathf.Abs(s) / (b.deep * 0.5f - (b.kit == CapLandingKit.RootHut ? 0.3f : 0.8f)), square), -1f / square);
                 line[k] = b.at + b.Across * (c * reach) + b.front * (s * reach);
             }
             yield return (line, b.floor);

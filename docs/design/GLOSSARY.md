@@ -616,6 +616,9 @@ and the sailing word follows once in brackets.
   stem. **Stem Street** climbs from the quay to the **Ring**, the road round the queen cap; the **Crawl** is the narrow lane
   through the root huts. A **stem's yard** is the ground and lane round one stem that its houses face. A stem's **landing** is the
   shelf the bridges come to; the **gallery** is the high one under the queen cap's gills.
+**Ember pot**, the **own thing**, the **count** (the cap landing's rooms)
+: An **ember pot** is a closed tuff pot of coals a home with no flue cooks on. The **own thing** is the one thing in a home that no other
+  home has. The **count** is the ring of small stones round the pool in the queen cap's hall, a stone for each ring of caps ever found.
 
 **Drip well**, **water pipe**, **spawn bed**, **boat slip**, **hill gate**, **lookout** (the cap landing as a town, 58 buildings)
 : A **drip well** is a tuff bowl under a rope of moss hung from a giant cap, which fills it. The **water pipe** is split stems on

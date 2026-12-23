@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The cap landing's plan drawn from above with no Unity and checked in words: `cap-landing <plan png>` lays the hand-shaped ground's hillshade, the brook and pool, every way by its kind, every building with its door, the great caps' reach, the bridges and the stalls, and prints the buildings, the ways with their steepest grade and what stands where it should not.
+// The cap landing's plan drawn from above with no Unity and checked in words: `cap-landing <plan png>` lays the hand-shaped ground's hillshade, the brook and pool, every way by its kind, every building with its door, the great caps' reach, the bridges and the stalls, and prints the buildings, the ways with their steepest grade and what stands where it should not; `cap-landing homes [md]` prints who lives in each home and where one stands before its things, in the building's own frame, and writes the homes' table.
 [PlaceTool("cap-landing")]
 public static class CapLandingTool
 {
@@ -29,8 +29,25 @@ public static class CapLandingTool
         _ => new Color(0.78f, 0.32f, 0.24f),
     };
 
+    static int Homes(string file)
+    {
+        var rows = new List<string> { "# Who lives in each home", "", "Written by `dotnet run --project core/Islands -c Release -- cap-landing homes <this file>` from `CapHousehold.cs`.", "", "| Home | People | Their work, half done | Only theirs | Floors |", "|---|---|---|---|---|" };
+        foreach (var b in CapLandingDrawn.Plan.buildings)
+        {
+            var r = CapLandingKit.Make(b);
+            Console.WriteLine($"{b.household.name}: {b.kit}, {b.wide:0.0} by {b.deep:0.0} m, faces {Mathf.Repeat(Mathf.Atan2(b.front.x, b.front.y) * Mathf.Rad2Deg, 360f):0} degrees, {r.grown.Where(g => g.within).Sum(g => g.triangles.Count / 3)} triangles inside");
+            foreach (var s in r.storeys) Console.WriteLine($"  {s.lo.y:0.0} m: {string.Join("; ", s.stands.Select(t => $"{t.what} {t.at.x:0.0},{t.at.z:0.0}"))}{(s.fire is { } f ? $"; fire {f.x:0.0},{f.y:0.0},{f.z:0.0}" : "")}{string.Concat(s.wanting.Select(w => "; WANTING " + w))}");
+            if (CapHousehold.Of(b.household.name) is not { } who) continue;
+            string children = who.children == 0 ? "" : who.children == 1 ? " and a child" : $" and {who.children} children";
+            rows.Add($"| {b.household.name} | {who.grown}{children} | {CapThings.Work(who.work, false).name} | {who.own} | {r.storeys.Count} |");
+        }
+        if (file != null) System.IO.File.WriteAllText(file, string.Join("\n", rows) + "\n");
+        return 0;
+    }
+
     public static int Run(string[] args)
     {
+        if (args.Length > 1 && args[1] == "homes") return Homes(args.Length > 2 ? args[2] : null);
         var p = CapLandingDrawn.Plan;
         if (args.Length > 1 && args[1] == "heights")
         {

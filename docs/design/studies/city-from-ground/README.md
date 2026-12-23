@@ -56,7 +56,7 @@ A city is laid on a height map, and the ground's shape and stone decide how it i
 ## The cap landing (2026-12-23)
 
 The town in the caps' landing quarter on its own ground, 43 buildings, pictured without Unity by day, in a low sun and at dusk:
-`quarters/cap/README.md`.
+`quarters/cap/README.md`; its rooms, every home furnished for who lives there: `quarters/cap/inside/README.md`.
 
 ## The fjord town (C152, 2026-12-10; its buildings #1028, 2026-12-23)
 

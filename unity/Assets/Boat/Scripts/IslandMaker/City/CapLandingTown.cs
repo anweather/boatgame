@@ -219,7 +219,7 @@ public static class CapLandingTown
         CapGrowth.Bracket(g, foot + Vector3.up * high * 0.55f, 20f, 0.42f, 0.24f, 0.07f, (int)(high * 40f));
     }
 
-    static KitRecipe Well(CapLandingPlan p, CapPlace o, Func<Vector2, float> height)
+    static KitRecipe Well(CapLandingPlan p, CapSpot o, Func<Vector2, float> height)
     {
         int number = 5500 + (int)(o.at.x + o.at.y);
         var r = Recipe("a well", number);
@@ -286,7 +286,7 @@ public static class CapLandingTown
         return r;
     }
 
-    static void Green(CapLandingPlan p, CapPlace green, Action<KitRecipe, Vector2, float> put, Func<Vector2, float> height)
+    static void Green(CapLandingPlan p, CapSpot green, Action<KitRecipe, Vector2, float> put, Func<Vector2, float> height)
     {
         int number = (int)(green.at.x * 3f);
         var things = green.figure switch
@@ -315,7 +315,7 @@ public static class CapLandingTown
             float a = number * 0.7f + 2.39996f * k;
             var out_ = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
             var at = green.at + out_ * (green.reach - 0.2f);
-            if (p.Off(at) < 0.9f || p.OffWalls(at) < 0.8f || stood.Any(s => Vector2.Distance(s.at, at) < s.room + 0.9f)) continue;
+            if (p.Off(at) < 0.9f || p.OffWalls(at) < 1.1f || stood.Any(s => Vector2.Distance(s.at, at) < s.room + 0.9f)) continue;
             stood.Add((at, 3.2f));
             put(CapLandingWorks.Thing(8, number + k, Standing.Middle), at, FishingQuarter.Bearing(-out_));
             seats++;
@@ -461,7 +461,7 @@ public static class CapLandingTown
         g.Leaf(sides, 1, (i, j) => On(i, along - 8, j == 0 ? 0.9f : 0f), CityLooks.Soot);
     }
 
-    static void Beds(CapPlace garden, Action<KitRecipe, Vector2, float> put, Func<Vector2, float> height)
+    static void Beds(CapSpot garden, Action<KitRecipe, Vector2, float> put, Func<Vector2, float> height)
     {
         int number = (int)(garden.at.x * 5f);
         var q = Quaternion.Euler(0f, garden.turn, 0f);
@@ -749,7 +749,7 @@ public static class CapLandingTown
     static void SeatsLaid(CapLandingPlan p, Action<KitRecipe, Vector2, float> put)
     {
         var set = new List<Vector2>();
-        bool Free(Vector2 at, float room, float places = 0.2f) => p.Off(at) > room && p.OffWalls(at) > room && p.OffPlaces(at) > places && p.stalls.All(s => Vector2.Distance(s.at, at) > 1.6f + room) && set.All(s => Vector2.Distance(s, at) > 2.4f) && p.caps.All(c => Vector2.Distance(c.at, at) > c.round * 1.5f + 0.5f);
+        bool Free(Vector2 at, float room, float places = 0.2f) => p.Off(at) > room && p.OffWalls(at) > room + 0.5f && p.OffPlaces(at) > places && p.stalls.All(s => Vector2.Distance(s.at, at) > 1.6f + room) && set.All(s => Vector2.Distance(s, at) > 2.4f) && p.caps.All(c => Vector2.Distance(c.at, at) > c.round * 1.5f + 0.5f);
         int n = 0;
         void Round_(Vector2 middle, float near, float far, int most, bool inward)
         {

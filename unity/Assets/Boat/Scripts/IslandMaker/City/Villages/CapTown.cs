@@ -4,14 +4,14 @@ using System.Linq;
 using UnityEngine;
 
 // How the cap landing works as a town (docs/design/studies/city-from-ground/quarters/cap/town/): who lives in each home and where they work, the ways as one network, what each home walks to fresh water, the children's green, the market, its work and the landing, how many feet each way carries at dawn, noon and dusk, how much of the main street is lit, and from how much of the streets the queen cap is seen. Read off the plan and what stands on it; no seed and no roll.
-public sealed class CapHome
+public sealed class CapWalkedHome
 {
     public readonly SettlementBuilding building;
     public readonly int children;
     public readonly string[] works;
     public readonly Dictionary<CapWalk, float> walks = new();
 
-    public CapHome(SettlementBuilding building, int children, string[] works)
+    public CapWalkedHome(SettlementBuilding building, int children, string[] works)
     {
         this.building = building;
         this.children = children;
@@ -117,27 +117,29 @@ public sealed class CapTown
 {
     public readonly CapLandingPlan plan;
     public readonly CapNet net;
-    public readonly List<CapHome> homes = new();
+    public readonly List<CapWalkedHome> homes = new();
     public readonly Dictionary<PlaceHour, Dictionary<(int a, int b), float>> feet = new();
     public readonly List<Vector2> lights = new(), posts = new();
 
     public const string Home = "home", Hills = "the hills", Hall = "the queen cap hall", InnName = "the inn", WorksName = "the lantern works", Slip = "the boat slip", DyeHouse = "the dye house", Mill = "the spore mill", SmokeHouse = "the eel smokehouse", Stones = "the hill gate", Lookout = "the lookout";
 
-    static readonly (string name, int children, string works)[] People =
+    const int InnChildren = 1;
+
+    static readonly (string name, string works)[] People =
     {
-        ("the harbour keeper's house", 1, "the quay|the lookout>the quay"), ("the rope mender's house", 2, "the boat slip>home|the market"), ("the eel catcher's house", 2, "the quay|the eel smokehouse>home"),
-        ("the net maker's house", 1, "home|the quay"), ("the pilot's house", 1, "the quay|the market"), ("the crab woman's house", 1, "the quay"), ("the flour seller's house", 2, "the market|the market"),
-        ("the miller's house", 2, "the spore mill>home|the spore mill>home"), ("the bridge walker's house", 0, "the bridges>the market|the market"), ("the sieve maker's house", 1, "home"), ("the dyer's house", 2, "the dye house>home|the market"),
-        ("the cloth seller's house", 0, "the market|the market"), ("the old dyer's house", 0, "home"), ("the ring keeper's house", 1, "the hills|the queen cap hall"), ("the snail herd's house", 3, "the hills|the market"),
-        ("the moss scraper's house", 2, "the queen cap hall|home"), ("the store keeper's house", 1, "the market|the market"), ("the counter's house", 1, "the queen cap hall|the market"), ("the weaver's house", 2, "home|the dye house>home"),
-        ("the gatherer's house", 3, "the hills|the hills"), ("the grandmother's house", 0, "home"), ("the young couple's house", 1, "the hills|the lantern works"), ("the harbour master's house", 1, "the quay|the queen cap hall"),
-        ("the night listener's house", 0, "the hill gate>the hills"), ("the lamp feeder's house", 1, "the streets>the market|home"), ("the eel house", 1, "the eel smokehouse>the quay|the market"), ("the lantern seller's house", 0, "the market|the lantern works"),
-        ("the baker's house", 2, "home|the market"), ("the ink maker's house", 1, "home|the market"), ("the queen's gatekeeper's house", 0, "the queen cap hall"), ("the ferryman's hut", 1, "the quay"), ("the digger's hut", 2, "the boat slip>the hills"),
-        ("the widow's hut", 2, "the dye house>the market"), ("the rag picker's hut", 1, "the dye house>the market"), ("the eel smoker's hut", 1, "the eel smokehouse>home"), ("the brothers' hut", 0, "the boat slip>the quay|the boat slip>the quay"),
-        ("the puffball picker's hut", 1, "the hills"), ("the root cutter's hut", 2, "the boat slip>the hills|the dye house>the market"), ("the ferry girl's hut", 0, "the quay"), ("the old digger's hut", 0, "home"), ("the inn", 1, "the inn|the inn"),
-        ("the boat carver's house", 2, "the boat slip|the boat slip"), ("the hull scraper's house", 2, "the boat slip|the dye house"), ("the rope walker's house", 1, "the boat slip|the market"), ("the vat keeper's house", 3, "the dye house|the dye house"),
-        ("the stone keeper's house", 1, "the hill gate|the hills"), ("the spore sower's house", 2, "the hills|the hills"), ("the puffball farmer's house", 2, "the hills|the spore mill"), ("the net dryer's house", 2, "the quay|home"),
-        ("the trap maker's house", 2, "home|the quay"), ("the tide watcher's house", 0, "the lookout|the quay"), ("the lantern maker's house", 2, "the lantern works|the lantern works"), ("the lantern trimmer's house", 1, "the lantern works|the market"),
+        ("the harbour keeper's house", "the quay|the lookout>the quay"), ("the rope mender's house", "the boat slip>home|the market"), ("the eel catcher's house", "the quay"),
+        ("the net maker's house", "home|the quay"), ("the pilot's house", "the quay|the market"), ("the crab woman's house", "the quay"), ("the flour seller's house", "the market|the market"),
+        ("the miller's house", "the spore mill>home|the spore mill>home"), ("the bridge walker's house", "the bridges>the market"), ("the sieve maker's house", "home|the market"), ("the dyer's house", "the dye house>home|the market"),
+        ("the cloth seller's house", "the market|the market"), ("the old dyer's house", "home"), ("the ring keeper's house", "the queen cap hall"), ("the snail herd's house", "the hills|the market"),
+        ("the moss scraper's house", "the queen cap hall|home"), ("the store keeper's house", "the market|the market"), ("the counter's house", "the queen cap hall|the market"), ("the weaver's house", "home|the dye house>home"),
+        ("the gatherer's house", "the hills|the hills"), ("the grandmother's house", "home"), ("the young couple's house", "the hills|the lantern works"), ("the harbour master's house", "the quay|the queen cap hall"),
+        ("the night listener's house", "the hill gate>the hills"), ("the lamp feeder's house", "the streets>the market|home"), ("the eel house", "the eel smokehouse>the quay|the market"), ("the lantern seller's house", "the market|the lantern works"),
+        ("the baker's house", "home|the market"), ("the ink maker's house", "home|the market"), ("the queen's gatekeeper's house", "the queen cap hall|the hill gate"), ("the ferryman's hut", "the quay"), ("the digger's hut", "the boat slip>the hills"),
+        ("the widow's hut", "the dye house>the market"), ("the rag picker's hut", "the dye house>the market"), ("the eel smoker's hut", "the eel smokehouse>home|the eel smokehouse"), ("the brothers' hut", "the boat slip>the quay|the boat slip>the quay"),
+        ("the puffball picker's hut", "the hills"), ("the root cutter's hut", "the boat slip>the hills"), ("the ferry girl's hut", "the quay"), ("the old digger's hut", "home"), ("the inn", "the inn|the inn"),
+        ("the boat carver's house", "the boat slip|the boat slip"), ("the hull scraper's house", "the boat slip|the dye house"), ("the rope walker's house", "the boat slip|the market"), ("the vat keeper's house", "the dye house|the dye house"),
+        ("the stone keeper's house", "the hill gate|the hills"), ("the spore sower's house", "the hills|the hills"), ("the puffball farmer's house", "the hills|the spore mill"), ("the net dryer's house", "the quay|home"),
+        ("the trap maker's house", "home|the quay"), ("the tide watcher's house", "the lookout|the quay"), ("the lantern maker's house", "the lantern works|the lantern works"), ("the lantern trimmer's house", "the lantern works|the market"),
     };
 
     public CapTown(CapLandingPlan plan, SettlementPlan settlement)
@@ -148,7 +150,7 @@ public sealed class CapTown
         {
             var who = Array.Find(People, h => h.name == b.household.name);
             if (who.name == null) continue;
-            homes.Add(new CapHome(b, who.children, who.works.Split('|').Select(w => w.Split('>').First(Has)).ToArray()));
+            homes.Add(new CapWalkedHome(b, CapHousehold.Of(who.name)?.children ?? InnChildren, who.works.Split('|').Select(w => w.Split('>').First(Has)).ToArray()));
         }
         Walks();
         Feet();

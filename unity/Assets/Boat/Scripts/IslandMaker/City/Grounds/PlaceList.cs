@@ -47,6 +47,7 @@ public sealed class MadePlace
     public Func<int> people;
     public Func<PlaceHour, IEnumerable<PlacePerson>> folk;
     public PlaceGlow[] glows = Array.Empty<PlaceGlow>();
+    public Func<SettlementBuilding, float, (Vector3 corner, Quaternion turn)> stands = (h, _) => Upright(h);
     public Func<float, float> swell;
     public Func<Vector2, float> shut;
 
@@ -60,6 +61,8 @@ public sealed class MadePlace
         this.plan = new Lazy<SettlementPlan>(plan);
         this.ground = new Lazy<ITestGround>(ground);
     }
+
+    public static (Vector3 corner, Quaternion turn) Upright(SettlementBuilding h) => (new Vector3(CottageDress.Corner(h).x, h.floor, CottageDress.Corner(h).y), Quaternion.Euler(0f, h.Turn, 0f));
 
     public SettlementPlan Plan => plan.Value;
     public ITestGround Ground => ground.Value;

@@ -65,7 +65,7 @@ public sealed class CapSpan
 
 public enum CapUse { Water, Washing, Green, Work, Garden, Watch, Gate, Seats }
 
-public sealed class CapPlace
+public sealed class CapSpot
 {
     public readonly CapUse use;
     public readonly string name;
@@ -73,7 +73,7 @@ public sealed class CapPlace
     public readonly float reach, turn;
     public readonly int figure;
 
-    public CapPlace(CapUse use, string name, float x, float z, float reach = 1f, float turn = 0f, int figure = 0)
+    public CapSpot(CapUse use, string name, float x, float z, float reach = 1f, float turn = 0f, int figure = 0)
     {
         this.use = use;
         this.name = name;
@@ -105,7 +105,7 @@ public sealed class CapLandingPlan
     public readonly List<SettlementBuilding> buildings = new();
     public readonly List<(Vector2 at, float turn)> stalls = new();
     public readonly List<(Vector2 at, float turn, bool turnedOver, bool long_)> boats = new();
-    public readonly List<CapPlace> places = new();
+    public readonly List<CapSpot> places = new();
     public readonly List<CapQuarter> quarters = new();
     public readonly List<(Vector2 at, float reach)> kept = new();
 
@@ -117,9 +117,9 @@ public sealed class CapLandingPlan
         return best;
     }
 
-    public CapPlace The(string name) => places.Find(o => o.name == name);
+    public CapSpot The(string name) => places.Find(o => o.name == name);
 
-    public IEnumerable<CapPlace> All(CapUse use) => places.Where(o => o.use == use);
+    public IEnumerable<CapSpot> All(CapUse use) => places.Where(o => o.use == use);
 
     public string QuarterOf(Vector2 p) => quarters.OrderBy(q => q.middles.Min(m => Vector2.Distance(m, p))).First().name;
 
@@ -233,13 +233,13 @@ public static class CapLanding
         (332.6f, 254.4f, 186f, 6.5f, 4.5f, true, false, "the queen's gatekeeper's house", CottageTrade.Forester, Standing.High),
         (353.4f, 140.4f, 137f, 6.4f, 2.7f, false, true, "the net dryer's house", CottageTrade.Fisher, Standing.Middle),
         (362.8f, 149.4f, 165f, 7.6f, 2.7f, false, true, "the trap maker's house", CottageTrade.Fisher, Standing.Middle),
-        (346.4f, 133.4f, 118f, 6.2f, 4.2f, true, false, "the tide watcher's house", CottageTrade.Fisher, Standing.Middle),
+        (346.4f, 133.4f, 118f, 6.4f, 4.4f, true, false, "the tide watcher's house", CottageTrade.Fisher, Standing.Middle),
     };
 
     static readonly (float along, float side, string name)[] Huts =
     {
-        (7.4f, 1f, "the ferryman's hut"), (9f, -1f, "the digger's hut"), (12.2f, 1f, "the widow's hut"), (19.2f, 1f, "the rag picker's hut"), (20f, -1f, "the eel smoker's hut"),
-        (25.4f, -1f, "the brothers' hut"), (27.6f, 1f, "the puffball picker's hut"), (34f, 1f, "the root cutter's hut"), (33f, -1f, "the ferry girl's hut"), (39.5f, 1f, "the old digger's hut"),
+        (6.9f, 1f, "the ferryman's hut"), (9f, -1f, "the digger's hut"), (11.3f, 1f, "the widow's hut"), (19.5f, 1f, "the rag picker's hut"), (20f, -1f, "the eel smoker's hut"),
+        (25.4f, -1f, "the brothers' hut"), (27.2f, 1f, "the puffball picker's hut"), (34.4f, 1f, "the root cutter's hut"), (33f, -1f, "the ferry girl's hut"), (39.5f, 1f, "the old digger's hut"),
     };
 
     static readonly (string from, string to)[] Spans =
@@ -326,7 +326,7 @@ public static class CapLanding
 
     static void Places(CapLandingPlan p)
     {
-        void Put(CapUse use, string name, float x, float z, float reach, float turn = 0f, int figure = 0) => p.places.Add(new CapPlace(use, name, x, z, reach, turn, figure));
+        void Put(CapUse use, string name, float x, float z, float reach, float turn = 0f, int figure = 0) => p.places.Add(new CapSpot(use, name, x, z, reach, turn, figure));
         const float well = 1.75f;
         Put(CapUse.Water, "the spring", 280.6f, 343.4f, 2f, 0f, 2);
         Put(CapUse.Water, "the family well", 266.4f, 257.6f, well, 0f, 1);
@@ -417,6 +417,8 @@ public static class CapLanding
         Join("the mill lane", CapWay.Lane, 1.4f, SettlementSums.Curve(new[] { On("the market cap", 136f), V(252.4f, 209f), V(250.6f, 220f), V(253f, 233f), V(259f, 244f), V(264f, 250f) }, 5));
     }
 
+    static float Raised(float eaves) => eaves > 3.4f ? eaves + 0.25f : eaves;
+
     static void Lay(CapLandingPlan p)
     {
         foreach (var h in Houses)
@@ -425,9 +427,9 @@ public static class CapLanding
             var at = c.at + Way(h.angle) * h.off;
             var front = h.faces < -900f ? Way(h.angle + 180f) : Way(h.faces);
             float number = CapGrowth.U((int)(at.x * 9f), (int)(at.y * 9f), 8202);
-            Build(p, CapLandingKit.CapHouse, at, front, h.wide, 6.3f + 0.5f * number, h.eaves, (h.eaves > 3.4f ? 2f : 1.75f) + 0.5f * number, h.balcony, h.flue, CityLooks.CapSkin, h.name, "home", true, h.trade, h.standing);
+            Build(p, CapLandingKit.CapHouse, at, front, h.wide, 6.3f + 0.5f * number, Raised(h.eaves), (h.eaves > 3.4f ? 2f : 1.75f) + 0.5f * number, h.balcony, h.flue, CityLooks.CapSkin, h.name, "home", true, h.trade, h.standing);
         }
-        foreach (var h in StreetHouses) Build(p, CapLandingKit.CapHouse, V(h.x, h.z), Way(h.faces), h.wide, 6.5f, h.eaves, h.eaves > 3.4f ? 2.2f : 1.9f, h.balcony, h.flue, CityLooks.CapSkin, h.name, "home", true, h.trade, h.standing);
+        foreach (var h in StreetHouses) Build(p, CapLandingKit.CapHouse, V(h.x, h.z), Way(h.faces), h.wide, 6.5f, Raised(h.eaves), h.eaves > 3.4f ? 2.2f : 1.9f, h.balcony, h.flue, CityLooks.CapSkin, h.name, "home", true, h.trade, h.standing);
         foreach (var (along, side, name) in Huts)
         {
             var on = At(CrawlLine, along, out var way);

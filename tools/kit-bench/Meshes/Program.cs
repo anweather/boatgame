@@ -1,4 +1,4 @@
-// The kit bench's meshes: a building kind's recipes made by the game's own plain code (KitBuildings, KitBlueprints, SettlementGrounds, KitMesh) and written as raw vertices and triangles with each skin's look, colour, paint and rendering layers, as KitDrawn (Unity's half) hands them to the kit's shader; the paintings made at run time (the plait, the checker, the straw's palette) beside them. Usage: kitmeshes <folder> scene:<key> eye=x,up,z at=x,up,z [reach=metres] [whole=metres] [hour=dawn|noon|dusk] [figure=x,z[,up[,turn[,pose]]] ...], a whole place from an eye in it (Scene.cs), or kitmeshes <folder> <city | village:<key>> <type> <type|furniture> <seed> <count> <variants a,b,c | ->.
+// The kit bench's meshes: a building kind's recipes made by the game's own plain code (KitBuildings, KitBlueprints, SettlementGrounds, KitMesh) and written as raw vertices and triangles with each skin's look, colour, paint and rendering layers, as KitDrawn (Unity's half) hands them to the kit's shader; the paintings made at run time (the plait, the checker, the straw's palette) beside them. Usage: kitmeshes <folder> scene:<key> eye=x,up,z at=x,up,z [reach=metres] [whole=metres] [hour=dawn|noon|dusk] [in=a building's name[+another ...]] [cut=metres] [rock=degrees] [figure=x,z[,up[,turn[,pose]]] ...], a whole place from an eye in it (Scene.cs), or kitmeshes <folder> <city | village:<key>> <type> <type|furniture> <seed> <count> <variants a,b,c | ->.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -79,19 +79,40 @@ public static class Program
         var ask = new Scene.Ask { key = key, eye = Point(set["eye"].First()), at = Point(set["at"].First()) };
         if (set["reach"].FirstOrDefault() is { } reach) ask.reach = Number(reach);
         if (set["whole"].FirstOrDefault() is { } whole) ask.whole = Number(whole);
+        if (set["in"].FirstOrDefault() is { } within) ask.rooms = within.Split('+');
+        if (set["cut"].FirstOrDefault() is { } cut) ask.cut = Number(cut);
+        if (set["rock"].FirstOrDefault() is { } rock) ask.rock = Number(rock);
         if (set["hour"].FirstOrDefault() is { } hour) ask.hour = Enum.Parse<PlaceHour>(hour, true);
         ask.figures.AddRange(set["figure"].Select(Figure));
         var scene = new Scene(ask);
         Directory.CreateDirectory(folder);
         float[] A(Vector3 p) => new[] { p.x, p.y, p.z };
-        float[] Stood(Vector3 p) => new[] { p.x, scene.FloorAt(p.x, p.z) + p.y, p.z };
+        Vector3 eye = scene.Row ? ask.eye : scene.In(ask.eye), at = scene.Row ? ask.at : scene.In(ask.at);
         Write(folder, scene.built.Select((m, i) => new Thing { what = i == 0 ? "near" : i == 1 ? "farther" : "stones", mesh = m, door = "" }).ToList(), scene, new
         {
-            eye = Stood(ask.eye), at = Stood(ask.at), water = scene.WaterLevel, lo = A(scene.lo), hi = A(scene.hi),
+            eye = A(eye), at = A(at), water = scene.WaterLevel, lo = A(scene.lo), hi = A(scene.hi),
             canopies = scene.canopies.Select(c => new[] { c.at.x, c.at.y, c.at.z, c.reach }).ToArray(),
-            lamps = LampsOf(scene.lamps),
+            lamps = LampsOf(scene.lamps), row = scene.Row, cut = !float.IsNaN(ask.cut),
+            rooms = scene.storeys.Select(r => (r.room, r.world, r.turn, far: Vector3.Distance(r.world((r.room.lo + r.room.hi) * 0.5f), eye))).Where(r => scene.Row || r.far < LitTo).OrderBy(r => r.far).Take(Rooms).Select(r => RoomSaid(r.room, r.world, r.turn)).ToArray(),
         });
         return 0;
+    }
+
+    const float LitTo = 40f;
+    const int Rooms = 16, Panes = 4;
+
+    static object RoomSaid(KitStorey l, Func<Vector3, Vector3> world, Quaternion turn)
+    {
+        float[] A(Vector3 p) => new[] { p.x, p.y, p.z };
+        var middle = world(new Vector3((l.lo.x + l.hi.x) * 0.5f, l.lo.y, (l.lo.z + l.hi.z) * 0.5f));
+        var across = turn * Vector3.right;
+        float wide = l.faces ? KitStorey.Out : 0f, high = l.faces ? KitStorey.OutUp : 0f;
+        return new
+        {
+            at = new[] { middle.x, middle.y, middle.z, across.x }, size = new[] { (l.hi.x - l.lo.x) * 0.5f + wide, l.hi.y - l.lo.y + high, (l.hi.z - l.lo.z) * 0.5f + wide, across.z },
+            doors = l.doors.Take(2).Select(d => A(world(d))).ToArray(), fire = l.fire is { } f ? A(world(f)) : null, fireMost = Mathf.Min(99f, l.fireMost), lamp = l.lamp is { } p ? A(world(p)) : null,
+            panes = l.windows.Where(w => w.look == null).OrderByDescending(w => w.size).Take(Panes).Select(w => A(world(w.at)).Append(w.size).ToArray()).ToArray(), skins = LampsOf(l.windows.Where(w => w.look != null).Select(w => (world(w.at), w.size, w.look))), small = LampsOf(l.small.Select(w => (world(w.at), w.size, w.look))),
+        };
     }
 
     static readonly Color Flame = new(1f, 0.6f, 0.25f);

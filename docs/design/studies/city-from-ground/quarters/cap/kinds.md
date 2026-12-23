@@ -31,7 +31,7 @@ colours of cap (red-brown, dark, brown).
 |---|---|
 | a room about a tuff stem, the sleeping room up in a wide cap over it | yes, lit all round |
 | the stem going on up to a small cap of its own | yes |
-| a stair outside to the cap | yes, shelf-fungus steps round the wall to a landing; the upper door is drawn shut |
+| a stair outside to the cap | yes, shelf-fungus steps round the wall to a landing; the upper door stands open on four beds (`inside/`) |
 | a cup on its sign, by the quay | yes, in a ring of glow moss |
 
 ## 4. The lantern works (1; `kinds/lantern-works.jpg`)
