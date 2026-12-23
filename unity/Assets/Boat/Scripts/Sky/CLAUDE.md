@@ -43,7 +43,9 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   and is never squashed flat, and none turns over as it passes overhead. Which cell holds one, how long, how strong, which
   bundle, whether mirrored and how turned all come from the cell's seeded hash; `ClumpNoise` gathers them in loose groups.
   One seen end on fades (`WispEndOn`), and so do those near the line (`WispLow`, the small ones sooner, `SmallLow`). No slant
-  thickens the cover: a body's is at most `BodyMost` 0.64 and only a head's core is solid. Ahead of a front (`_CirrusCover`
+  thickens the cover: a body's is at most `BodyMost` 0.66 and only a head's core is solid. A big one within 21 km (`PartedWithin`) comes apart
+  into three narrower ones, each its own bundle, length, width and turn, whole by 13.5 km (`WispParted`), its body thinned
+  thread by thread; the rest are untouched by it. Ahead of a front (`_CirrusCover`
   over `SheetsShown`) the wisps thin out and the sheets (`Sheet`, on a level plane) fill the sky. At a low sun a second read
   toward the sun and a little under it (`CombedFromUnder`) lights the under side and leaves the top grey. The grid lies back
   against the wind aloft and wraps every 360 km (`CirrusGrid`), which every size in it divides. A view's held `cirrus=` is
