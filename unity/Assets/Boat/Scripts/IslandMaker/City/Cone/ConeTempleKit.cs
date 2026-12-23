@@ -9,7 +9,7 @@ public static class ConeTempleKit
     public const int Climbs = 44, HornCount = 14;
     public const float ClimbFrom = 22f, ClimbTo = 108f;
 
-    static readonly string[] HallTones = { ConePen.Clinker, ConePen.Rust, ConePen.Clinker, CityLooks.Dulled, ConePen.Ash, ConePen.Rust };
+    static readonly string[] HallTones = { ConePen.Clinker, ConePen.Rust, ConePen.Clinker, CityLooks.Dulled, ConePen.Rust, ConePen.Clinker };
 
     static string[] Hues => ConePen.Glasses;
 

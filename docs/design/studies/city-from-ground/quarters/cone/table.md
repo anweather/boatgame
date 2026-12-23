@@ -41,5 +41,5 @@
 | **middle** | 27 m | 62 m | 83 m | 93 m | 137 m |
 | **farthest** | 55 m | 109 m | 119 m | 196 m | 176 m |
 
-The stair from the mole's head to the temple is 270 m; the darkest place on it is 6.8 m from a lamp. On the level streets the darkest is 18.8 m from one. 400 lights stand or hang out of doors.
-The temple's horns are seen from 76% of all the ways; 110 people live in 38 homes.
+The stair from the mole's head to the temple is 270 m; the darkest place on it is 6.8 m from a lamp. On the level streets the darkest is 18.8 m from one. 401 lights stand or hang out of doors.
+The temple's horns are seen from 77% of all the ways; 110 people live in 38 homes.

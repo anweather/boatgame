@@ -145,7 +145,7 @@ public sealed class Scene
     void Ground(Vector2 eye)
     {
         var rings = new (float from, float to, float step, float under)[] { (0f, 11f, 0.12f, 0f), (10.8f, 34f, 0.35f, 0.01f), (33f, 120f, 1f, 0.03f), (118f, 420f, 3f, 0.1f), (416f, 1500f, 8f, 0.4f) };
-        if (plan.key == ConeLanding.Key) rings = new[] { rings[0], rings[1], (33f, 150f, 0.6f, 0.03f), (149f, 760f, 2f, 0.12f), (756f, 1500f, 6f, 0.4f) };
+        if (plan.key == ConeLanding.Key) rings = new[] { rings[0], rings[1], (33f, 150f, 0.6f, 0.03f), (149f, 345f, 1f, 0.06f), (343f, 760f, 2f, 0.12f), (756f, 1500f, 6f, 0.4f) };
         foreach (var (from, to, step, under) in rings)
         {
             int i0 = Mathf.Max(0, Mathf.FloorToInt((eye.x - to) / step)), i1 = Mathf.Min(Mathf.FloorToInt(ground.Size / step) - 1, Mathf.CeilToInt((eye.x + to) / step));

@@ -73,3 +73,8 @@ The user, on the great cities: "we can start over if it's faster". One quarter o
 flats: 41 buildings of six kinds on boardwalks round a water market, out to the tide temple, at high and at low water.
 Its plan, its five, its rounds and what is weak: `quarters/stilt/plan.md`; its kinds against the guide: `quarters/stilt/kinds.md`;
 its pictures, taken without Unity: `quarters/stilt/pictures/`.
+
+## The smoking cone's landing quarter (2026-12-23)
+
+The landing, the one stair and the fire temple of the city on the smoking cone, on its own hand-shaped mountain: 49 buildings of eight kinds with their rooms, walked by a person from the quay
+into every one: `quarters/cone/README.md`, its plan `quarters/cone/plan.md`, its kinds `quarters/cone/kinds.md`, its pictures `quarters/cone/pictures/`.

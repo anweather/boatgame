@@ -4,7 +4,7 @@ using UnityEngine;
 // The cone's working buildings as building kit recipes: the furnace vault (a great vault of clinker backed in the rock, its whole end one open mouth, the furnace glowing in the middle with its chimney up through the roof: the glasshouse, and small, the forge), the kiln house (two bottle kilns and an open shed with the wheels between them), the drying loft (a lava storey in three arches under an open ohia loft with a fern roof), and the spring domes (three pumice domes in a row over the hot pool, pierced with coloured glass).
 public static class ConeWorkKit
 {
-    static readonly string[] Baked = { ConePen.Rust, CityLooks.BreadCrust, ConePen.Rust, ConePen.Warm, ConePen.Rust, CityLooks.Travertine, ConePen.Clinker };
+    static readonly string[] Baked = { ConePen.Rust, ConePen.Rust, CityLooks.BreadCrust, ConePen.Rust, ConePen.Clinker, ConePen.Rust };
 
     static float Smooth(float v) => Mathf.Clamp01(v) * Mathf.Clamp01(v) * (3f - 2f * Mathf.Clamp01(v));
 

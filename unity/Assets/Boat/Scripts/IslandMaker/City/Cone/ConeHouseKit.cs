@@ -205,7 +205,7 @@ public static class ConeHouseKit
 
     static void Roof(ConePen p, ConeHome h, int seed)
     {
-        float w = h.wide, d = h.deep, front = h.front == ConeFront.Balcony ? SetBack(h) : 0f;
+        float w = h.wide, d = h.deep + ConeLandingGround.Behind + 0.1f, front = h.front == ConeFront.Balcony ? SetBack(h) : 0f;
         int nx = Mathf.RoundToInt(w / 1.2f), nz = Mathf.RoundToInt((d - front) / 1.2f);
         p.As(GrownShown.Whole, () =>
         {
@@ -215,12 +215,11 @@ public static class ConeHouseKit
         p.As(GrownShown.Plain, () => p.Poly(ConePen.Sheen, Vector3.up, new Vector3(0f, Top, front), new Vector3(w, Top, front), new Vector3(w, Top, d), new Vector3(0f, Top, d)));
         var tones = h.terrace == 6 ? ConePen.Pumices : ConePen.Lavas;
         Low(p, new Vector3(0f, Top - 0.05f, front), new Vector3(w, Top + 0.55f, front + 0.28f), tones, seed + 1);
-        Low(p, new Vector3(0f, Top - 0.05f, front + 0.28f), new Vector3(0.26f, Top + 0.5f, d - 0.15f), tones, seed + 2);
-        Low(p, new Vector3(w - 0.26f, Top - 0.05f, front + 0.28f), new Vector3(w, Top + 0.5f, d - 0.15f), tones, seed + 3);
-        float cx = w - 1.15f, cz = d - 1.05f;
+        Low(p, new Vector3(0f, Top - 0.05f, front + 0.28f), new Vector3(0.26f, Top + 0.5f, h.deep - 0.15f), tones, seed + 2);
+        Low(p, new Vector3(w - 0.26f, Top - 0.05f, front + 0.28f), new Vector3(w, Top + 0.5f, h.deep - 0.15f), tones, seed + 3);
+        float cx = w - 1.15f, cz = h.deep - 1.05f;
         p.Block(ConePen.Clinker, new Vector3(cx - 0.45f, Top - 0.05f, cz - 0.42f), new Vector3(cx + 0.45f, Top + 1.45f, cz + 0.42f), 0.14f, 0.14f);
         p.Block(ConePen.Lava, new Vector3(cx - 0.4f, Top + 1.45f, cz - 0.36f), new Vector3(cx + 0.4f, Top + 1.6f, cz + 0.36f), 0f, 0f, CityLooks.Soot);
-        if (h.terrace == 6) return;
         p.As(GrownShown.Whole, () => ConeRooms.OnRoof(p, h, seed, front));
     }
 

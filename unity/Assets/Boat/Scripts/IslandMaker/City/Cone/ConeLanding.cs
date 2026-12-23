@@ -117,7 +117,7 @@ public static class ConeLanding
         return p;
     }
 
-    public static ITestGround Drawn() => new ConeDrawnGround(new ConeLandingGround(Worn), () => TestGroundVillages.Plan(Key));
+    public static ITestGround Drawn() => new WorkedGround(Key, new ConeLandingGround(Worn), _ => Array.Empty<EarthPad>(), null, (_, h) => QuarterPieces.Village(TestGroundVillages.Plan(Key), h, Key));
 
     static readonly Lazy<WornLines> trod = new(() => new WornLines(Paths.Where(w => w.kind is ConeWay.Road or ConeWay.Lane).Select(w => (w.line, w.half * 0.8f))));
 
@@ -238,31 +238,6 @@ public static class ConeLanding
     }
 
     public static (float metres, List<int> through) Walk(Vector2 from, Vector2 to) => ConeWalks.Walk(from, to);
-}
-
-public sealed class ConeDrawnGround : ITestGround
-{
-    readonly ConeLandingGround ground;
-    readonly Func<SettlementPlan> plan;
-
-    public ConeDrawnGround(ConeLandingGround ground, Func<SettlementPlan> plan)
-    {
-        this.ground = ground;
-        this.plan = plan;
-    }
-
-    public string Key => ConeLanding.Key;
-    public float Size => ground.Size;
-    public float Water => ground.Water;
-    public float WaterAt(float x, float z) => ground.WaterAt(x, z);
-    public TestPalette Palette => ground.Palette;
-    public float Height(float x, float z) => ground.Height(x, z);
-    public TestLook Look(float x, float z, float height, float slope, float hollow) => ground.Look(x, z, height, slope, hollow);
-    public float Folded(float v) => v;
-    public TestGroundScatter Scatter() => ground.Scatter();
-    public float MeshStep => 0.5f;
-    public KitMesh Built() => QuarterPieces.Village(plan(), Height, Key);
-    public KitMesh Built(KitLevel level) => KitMesh.LaidAs(level, () => QuarterPieces.Village(plan(), Height, Key));
 }
 
 public static class ConeWalks

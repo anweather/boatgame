@@ -586,6 +586,14 @@ and the sailing word follows once in brackets.
   walk** the way up from it, under worn-out sails. The **sail house** is the open house over the loom. **Net Lane** is the narrow way between the net-mender's hut
   and the fishers' long house. The **children's green** is the open ground under the tree.
 
+**The cone's landing quarter** (2026-12-23), its **stair house**, **bubble hut**, **furnace vault**, **kiln house**, **drying loft**, **spring domes**, **plume tower**, **stair gate**, **Look-up**, **Needle Steps** and **lip**
+: The smoking cone's quarter laid fresh on its own mountain (`IslandMaker/City/Cone/`, ground key `cone-landing`; `docs/design/studies/city-from-ground/quarters/cone/`).
+  A **stair house** is a black storey under a pale one, its back the rock, its roof the street of the terrace above. A **bubble hut** is a one-room dome of
+  clinker. A **furnace vault** is a vault open at one end round a furnace (the glasshouse, the forge); the **kiln house** a potters' shed between two kilns; a
+  **drying loft** an open floor under a fern roof over a store; the **spring domes** the bath over the hot spring. The **plume tower** is where the fire-keepers read the
+  smoke. The **stair gate** is the arch at the Stair's foot; the **Look-up** the floor under the great vane where everyone looks at the plume; **Needle Steps** the narrow
+  stair west of the Stair, with rooms built over it; the **lip** the balcony over the crater's lake of fire.
+
 **The starting village's new plan** (C149), its **stone platform**, **stilts**, **steps** and **canoe shed**, and the island people's things: **sleeping mat**, **carved bowl**, **gourd**, **fish trap**, **net-mending frame**, **paddle** (a household's), **coconut grater**, **mortar** and **fish-drying rack**
 : The starting village laid again fresh in plain data (the user, 2026-12-09: "start over"), on the starting island's
   own ground, keeping the island people's look (`IslandMaker/City/HomeVillage/`, `HomeVillage.Lay`): round reed huts and

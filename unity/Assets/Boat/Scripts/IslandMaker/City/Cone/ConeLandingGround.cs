@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class ConeLandingGround : ITestGround
 {
     public const string BareKey = "cone-landing-bare";
-    public const float Span = 900f, Rise = 5.5f, Landing = 2.2f, QuayEdge = 300f, QuayHalf = 27f, LakeLevel = 41f, Rim = 60f, Platform = 64f, PlatformAt = 75f, PlatformReach = 23f, Cut = 66f, Fade = 26f;
+    public const float Behind = 0.45f, Span = 900f, Rise = 5.5f, Landing = 2.2f, QuayEdge = 300f, QuayHalf = 27f, LakeLevel = 41f, Rim = 60f, Platform = 64f, PlatformAt = 75f, PlatformReach = 23f, Cut = 66f, Fade = 26f;
     public const float FlightLow = 151.2f, FlightRun = 23.8f, RestLong = 6f;
     public static readonly Vector2 Middle = new(450f, 600f);
     public static readonly float[] Backs = { 267.5f, 247.5f, 213.5f, 197.5f, 182.5f, 168f, 151.5f };
@@ -111,15 +111,15 @@ public sealed class ConeLandingGround : ITestGround
         float h = Natural(x, z);
         if (r > 330f || r < 40f) return h;
         float off = Vector2.Distance(new Vector2(x, z), At(PlatformAt, 0f));
-        if (r < Backs[^1])
+        if (r < Backs[^1] - Behind)
         {
             float w = Smooth((13f - Mathf.Abs(s)) / 8f);
-            if (r > 90f) h = Mathf.Lerp(h, FlightLevel(r) - 0.12f, w * Smooth((Backs[^1] + 0.4f - r) / 0.5f));
+            if (r > 90f) h = Mathf.Lerp(h, FlightLevel(r) - 0.12f, w * Smooth((Backs[^1] - Behind + 0.05f - r) / 0.3f));
             return r > 50f ? Mathf.Lerp(h, Platform, Smooth((PlatformReach + 7f - off) / 7f) * Smooth((r - 50f) / 3f)) : h;
         }
         float kept = Kept(s);
         if (kept <= 0f) return h;
-        int k = TerraceAt(r);
+        int k = TerraceAt(r + Behind);
         if (k == 3 && s is > -41.3f and < -32.5f && r is > 199.1f and < 203.7f) return Level(3) - 1.3f;
         float ramp = RampAt(r, s);
         if (!float.IsNaN(ramp)) return ramp;
@@ -137,7 +137,7 @@ public sealed class ConeLandingGround : ITestGround
         foreach (var (inner, outer, from, to, low) in Ramps)
         {
             float t = (s - from) / (to - from), past = Mathf.Abs(to - from) * (t - 1f);
-            if (r < inner - 0.3f || r > outer || t < 0f || past > 4.5f) continue;
+            if (r < inner - 0.3f || r > outer - 0.2f || t < 0f || past > 4.5f) continue;
             return Level(low) + Rise * Mathf.Min(1f, t);
         }
         return float.NaN;

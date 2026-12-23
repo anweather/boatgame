@@ -35,7 +35,7 @@ public static class ConeRooms
         if (!inn) p.Moved(V(w > 9f ? w * 0.36f : wall + 1.95f, 0f, d - 0.55f), 0f, () => Work(p, h.trade, seed));
         p.Lantern(V(tx, 2.02f, tz), 0.24f, seed % 3 == 0 ? ConePen.Ruby : ConePen.Amber);
         p.Bar(CityLooks.Rope, V(tx, 2.32f, tz), V(tx, 2.5f, tz), 0.03f);
-        p.Moved(V(w > 9f ? w * 0.36f : wall + 1.55f, 0f, w > 9f ? 1.1f : 1.02f), 180f, () => { if (!shop && !inn) Own(p, h, seed); });
+        p.Moved(V(wall + 0.34f, 0f, 1.32f), -90f, () => { if (!shop && !inn) Own(p, h, seed); });
         float up = ConeHouseKit.Storey, back = ConeHouseKit.SetBack(h);
         int beds = Mathf.Max(1, h.people) + (inn ? 2 : 0), across = Mathf.Max(1, Mathf.FloorToInt((x1 - wall - 1.75f) / 1.28f));
         for (int k = 0; k < beds; k++)
@@ -304,7 +304,7 @@ public static class ConeRooms
         }
         else if (o.Contains("stones") || o.Contains("wall that"))
             for (int k = 0; k < 24; k++) p.Block(ConePen.Pick(new[] { Lava, Rust, Pumice, ConePen.Sulphur, ConePen.Obsidian, CityLooks.Travertine, Clinker, Ash }, seed, k), V(-0.75f + 0.25f * (k % 6), 0.35f * (k / 6), 0.1f), V(-0.52f + 0.25f * (k % 6), 0.33f + 0.35f * (k / 6), 0.36f), 0.01f, 0.02f);
-        else if (o.Contains("lamp"))
+        else if (o.Contains("lamp") && !o.Contains("hanging"))
             for (int k = 0; k < 12; k++) p.Lantern(V(-0.6f + 0.24f * (k % 6), 0.5f + 0.62f * (k / 6), 0.1f), 0.19f, ConePen.Glasses[k % 5]);
         else if (o.Contains("mountain"))
             for (int k = 0; k < 10; k++)
@@ -451,6 +451,7 @@ public static class ConeRooms
                 p.Lantern(V(0f, 1.9f, 0f), 0.3f, x < w * 0.5f ? ConePen.Amber : ConePen.Ruby);
                 p.Bar(CityLooks.Rope, V(0f, 2.3f, 0f), V(0f, 2.5f, 0f), 0.03f);
             });
+        for (int k = 0; k < 4; k++) { p.Lantern(V(w * 0.52f - 2.7f + 1.8f * k, 1.95f, d - 2.1f), 0.24f, ConePen.Glasses[(k + 2) % 5]); p.Bar(CityLooks.Rope, V(w * 0.52f - 2.7f + 1.8f * k, 2.25f, d - 2.1f), V(w * 0.52f - 2.7f + 1.8f * k, 2.5f, d - 2.1f), 0.03f); }
         for (int k = 0; k < 10; k++) p.Solid(SolidShape.Round, ConePen.Pick(new[] { Ohia, Rust, CityLooks.GourdSkin }, seed, k), V(w - ConeHouseKit.Thick - 0.12f, 1.2f + 0.3f * (k % 3), 1.6f + 0.35f * k), V(0.13f, 0.17f, 0.13f));
     }
 
@@ -484,7 +485,7 @@ public static class ConeRooms
                 foreach (float s in new[] { -1f, 1f }) p.Bar(CityLooks.Coral, V(0f, 1f, 0f), V(0.42f * s, 0.5f, -0.05f), 0.08f);
                 for (int k = 0; k < 8; k++) p.Solid(SolidShape.Cone, CityLooks.Coral, V(-0.36f + 0.1f * k, 0.52f + 0.4f * (1f - Mathf.Abs(k - 3.5f) / 3.5f), -0.08f), V(0.05f, 0.12f, 0.05f), 0f, 180f);
             }
-            else if (o.Contains("bell")) p.Turned(V(0f, 0.3f, -0.1f), new[] { new Vector2(0.27f, 0f), new Vector2(0.2f, 0.15f), new Vector2(0.15f, 0.4f), new Vector2(0f, 0.46f) }, 12, CityLooks.SpringWater);
+            else if (o.Contains("bell")) p.Turned(V(0f, 0.3f, -0.1f), new[] { new Vector2(0.27f, 0f), new Vector2(0.2f, 0.15f), new Vector2(0.15f, 0.4f), new Vector2(0f, 0.46f) }, 12, CityLooks.SpringWater); if (o.Contains("bell")) p.Bar(CityLooks.Rope, V(0f, 0.7f, -0.1f), V(0f, 1.6f, -0.3f), 0.04f);
             else if (o.Contains("net")) for (int k = 0; k < 9; k++) p.Ball(V(-0.6f + 0.15f * k, 0.8f - 0.22f * Mathf.Sin(k * 0.39f), -0.05f), 0.13f, ConePen.Blue, 6);
             else if (o.Contains("boat")) p.Block(Pumice, V(-0.3f, 0.1f, -0.12f), V(0.3f, 0.26f, 0.12f), -0.08f, -0.02f);
             else if (o.Contains("boots")) foreach (float s in new[] { -0.3f, -0.12f, 0.12f, 0.3f }) p.Block(CityLooks.Soot, V(s - 0.05f, -1.08f, -0.5f), V(s + 0.05f, -0.8f, -0.3f), 0f, 0.05f);

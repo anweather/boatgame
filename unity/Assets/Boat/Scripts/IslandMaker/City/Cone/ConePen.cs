@@ -207,7 +207,14 @@ public sealed class ConePen
             return Vector3.Lerp(Vector3.Lerp(a, b, u), Vector3.Lerp(d, c, u), v) + Vector3.down * (sag * 4f * (u * (1f - u) + v * (1f - v)) * 0.5f);
         }
         for (int i = 0; i < across; i++)
-            for (int j = 0; j < along; j++) Both(stripe != null && i % 2 == 1 ? stripe : look, P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1));
+            for (int j = 0; j < along; j++)
+            {
+                string l = stripe != null && i % 2 == 1 ? stripe : look;
+                Vector3 p = P(i, j), q = P(i + 1, j), m = P(i + 1, j + 1), o = P(i, j + 1), n = Vector3.Cross(q - p, m - p), lift = Vector3.up * 0.035f;
+                if (n.y < 0f) n = -n;
+                Poly(l, n, p + lift, q + lift, m + lift, o + lift);
+                Poly(l, -n, p - lift, q - lift, m - lift, o - lift);
+            }
     }
 
     public void Wall(ConeWallForm w)
@@ -358,7 +365,7 @@ public sealed class ConePen
         var bare = new List<ConeHole>();
         foreach (var h in w.holes) bare.Add(new ConeHole { at = h.at, sill = h.sill, wide = h.wide, high = h.high, round = false, border = 0f });
         foreach (var (y0, y1, look) in new[] { (0f, low, w.innerLow ?? Sheen), (low, top, w.inner) })
-            foreach (var c in Without(new ConeCell(w.thick, y0, w.length - 2f * w.thick, y1 - y0), bare))
+            foreach (var c in Without(new ConeCell(0.1f, y0, w.length - 0.2f, y1 - y0), bare))
                 Poly(look, -w.face, Back(w, c.xMin, c.yMin), Back(w, c.xMax, c.yMin), Back(w, c.xMax, c.yMax), Back(w, c.xMin, c.yMax));
         foreach (var h in w.holes)
         {
