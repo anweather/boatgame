@@ -20,6 +20,8 @@ node tools/see.mjs
 
 9,839 numbers of the kit's own five runs are .NET's to the bit.
 
+The kit is 69 files and 283 KB: the translator 114 KB of it, the page 32 KB, the Unity side 30 KB. The whole page shared is one file of 52 KB.
+
 ## Two strangers
 
 Each was a fresh agent with the skill, an empty folder and one sentence. Neither was told anything more.
