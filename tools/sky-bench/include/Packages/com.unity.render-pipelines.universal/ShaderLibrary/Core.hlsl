@@ -3,15 +3,24 @@
 #define SKY_BENCH_CORE
 
 #define PI 3.14159265359
+#define UNITY_REVERSED_Z 1
 
 #define TEXTURE2D(name) Texture2D name
+#define TEXTURE2D_ARRAY(name) Texture2DArray name
 #define TEXTURE3D(name) Texture3D name
 #define SAMPLER(name) SamplerState name
+static float BenchReads = 0.0, BenchSteps = 0.0, BenchLooks = 0.0;
+#ifdef BENCH_COUNT
+#define BENCH_READ BenchReads++,
+#else
+#define BENCH_READ
+#endif
 #define SAMPLE_TEXTURE2D(tex, smp, uv) tex.Sample(smp, uv)
-#define SAMPLE_TEXTURE2D_LOD(tex, smp, uv, lod) tex.SampleLevel(smp, uv, lod)
-#define SAMPLE_TEXTURE2D_GRAD(tex, smp, uv, dx, dy) tex.SampleGrad(smp, uv, dx, dy)
+#define SAMPLE_TEXTURE2D_LOD(tex, smp, uv, lod) (BENCH_READ tex.SampleLevel(smp, uv, lod))
+#define SAMPLE_TEXTURE2D_GRAD(tex, smp, uv, dx, dy) (BENCH_READ tex.SampleGrad(smp, uv, dx, dy))
+#define SAMPLE_TEXTURE2D_ARRAY_GRAD(tex, smp, uv, slice, dx, dy) (BENCH_READ tex.SampleGrad(smp, float3(uv, slice), dx, dy))
 #define UNITY_MATRIX_I_VP unity_MatrixInvVP
-#define SAMPLE_TEXTURE3D_LOD(tex, smp, uvw, lod) tex.SampleLevel(smp, uvw, lod)
+#define SAMPLE_TEXTURE3D_LOD(tex, smp, uvw, lod) (BENCH_READ tex.SampleLevel(smp, uvw, lod))
 
 float3 _WorldSpaceCameraPos;
 float4 _Time;

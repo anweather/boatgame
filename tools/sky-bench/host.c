@@ -7,7 +7,7 @@
 #define MOST_IMAGES 128
 #define MOST_PASSES 16384
 #define MOST_STEPS_A_SUBMIT 512
-#define MOST_BINDS 32
+#define MOST_BINDS 48
 #define MOST_OUTPUTS 4
 #define MOST_PIPELINES 32
 #define MOST_MESHES 8
@@ -301,7 +301,7 @@ static void Upload(VkCommandBuffer cmd, Image *t, const char *file, VkBuffer *st
     void *data = ReadAll(file, &size);
     size_t want = 0;
     for (uint32_t mip = 0; mip < t->mips; mip++)
-        want += (size_t)Shrunk(t->width, mip) * Shrunk(t->height, mip) * (t->dims == 3 ? Shrunk(t->depth, mip) : 1) * t->channels * 4;
+        want += (size_t)Shrunk(t->width, mip) * Shrunk(t->height, mip) * (t->dims == 3 ? Shrunk(t->depth, mip) : 1) * t->layers * t->channels * 4;
     if (size != want) Refuse("a texture file is not the size its line says", file);
     MakeBuffer(size, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, staging, stagingMemory);
     Fill(*stagingMemory, data, size);
@@ -310,9 +310,9 @@ static void Upload(VkCommandBuffer cmd, Image *t, const char *file, VkBuffer *st
     for (uint32_t mip = 0; mip < t->mips; mip++)
     {
         uint32_t w = Shrunk(t->width, mip), h = Shrunk(t->height, mip), d = t->dims == 3 ? Shrunk(t->depth, mip) : 1;
-        VkBufferImageCopy copy = { .bufferOffset = offset, .imageSubresource = { VK_IMAGE_ASPECT_COLOR_BIT, mip, 0, 1 }, .imageExtent = { w, h, d } };
+        VkBufferImageCopy copy = { .bufferOffset = offset, .imageSubresource = { VK_IMAGE_ASPECT_COLOR_BIT, mip, 0, t->layers }, .imageExtent = { w, h, d } };
         vkCmdCopyBufferToImage(cmd, *staging, t->image, VK_IMAGE_LAYOUT_GENERAL, 1, &copy);
-        offset += (VkDeviceSize)w * h * d * t->channels * 4;
+        offset += (VkDeviceSize)w * h * d * t->layers * t->channels * 4;
     }
 }
 
@@ -450,6 +450,12 @@ static void ReadManifest(void)
             {
                 if (sscanf(line, "%*s %63s %u %u %u %u %u %u %15s %15s %255s", t->name, &t->dims, &t->width, &t->height, &t->depth, &t->mips, &t->channels, wrap, filter, t->file) != 10)
                     Refuse("bad line", line);
+                if (t->dims == 4)
+                {
+                    t->dims = 2;
+                    t->layers = t->depth;
+                    t->depth = 1;
+                }
             }
             else
             {
@@ -781,6 +787,7 @@ int main(int argc, char **argv)
         vkUnmapMemory(device, readbackMemories[s]);
     }
     fprintf(stderr, "sky-bench host: %u passes, %u pipelines\n", passCount, pipelineCount);
-    fflush(NULL);
-    _Exit(0);
+    vkDestroyDevice(device, NULL);
+    vkDestroyInstance(instance, NULL);
+    return 0;
 }

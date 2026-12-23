@@ -2,8 +2,6 @@
 #ifndef BOAT_AFTERGLOW
 #define BOAT_AFTERGLOW
 
-float4 _Afterglow;
-
 static const float3 GlowPlum = float3(0.020, 0.0028, 0.0115), GlowViolet = float3(0.0095, 0.0062, 0.022), GlowDull = float3(0.036, 0.018, 0.045), GlowSheetTint = float3(0.62, 0.30, 0.45), GlowMeltTint = float3(0.8, 0.40, 0.66), GlowHollow = float3(0.0075, 0.0052, 0.0195), GlowFloor = float3(0.030, 0.0060, 0.020), GlowBreath = float3(0.026, 0.0078, 0.022);
 static const float3 GlowIndigo = float3(0.0144, 0.0152, 0.0467), GlowIndigoSet = float3(0.0382, 0.0409, 0.1070), GlowMauve = float3(0.1095, 0.0762, 0.1441), GlowMauveLit = float3(0.2423, 0.1329, 0.1981), GlowRose = float3(0.2961, 0.1620, 0.2122), GlowPeach = float3(0.5210, 0.2623, 0.2623), GlowBlush = float3(0.6240, 0.3467, 0.3278);
 static const float3 GlowStrip = float3(0.8714, 0.0844, 0.0423), GlowSide = float3(0.3140, 0.1746, 0.2307), GlowSlate = float3(0.0578, 0.0369, 0.0782), GlowBand = float3(0.2664, 0.1274, 0.1878), GlowCoral = float3(0.7454, 0.2623, 0.2159), GlowPink = float3(0.3916, 0.1170, 0.1500);

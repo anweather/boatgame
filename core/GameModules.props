@@ -432,8 +432,10 @@
     <GameModuleFile Include="$(Game)Sky/CirrusGrid.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CirrusWisps.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudGold.cs"                                    Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/CloudNeeds.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudNoise.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudRim.cs"                                     Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/CloudsLight.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Fog.cs"                                          Module="sky" />
     <GameModuleFile Include="$(Game)Sky/FogWallLook.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/ForestCap.cs"                                    Module="sky" />
@@ -447,6 +449,7 @@
     <GameModuleFile Include="$(Game)Sky/SkyDeep.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyFaces.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyFigures.cs"                                   Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/SkyLooks.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/StartingWind.cs"                                 Module="sky" />
     <GameModuleFile Include="$(Game)Sky/StormLine.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Storms.cs"                                       Module="sky" />

@@ -123,7 +123,7 @@ public sealed class WeatherMapBake
             }
     }
 
-    public static void Ceilings(byte[] tops, byte[] storm, byte[] rain, float cloudBase, float cloudTop, float midLayerTop, float[] share, float[] across, float[] into, float least = 0.16f)
+    public static void Ceilings(byte[] tops, byte[] storm, byte[] rain, float cloudBase, float cloudTop, float[] share, float[] across, float[] into, float least = 0.16f)
     {
         const int n = CeilingCells;
         for (int k = 0; k < n * n; k++)
@@ -145,8 +145,73 @@ public sealed class WeatherMapBake
             {
                 float s = 0f;
                 for (int j = Math.Max(0, cj - CeilingReach); j <= Math.Min(n - 1, cj + CeilingReach); j++) s = Mathf.Max(s, across[j * n + ci]);
-                into[cj * n + ci] = Mathf.Max(cloudBase + s * (cloudTop - cloudBase), midLayerTop) + 100f;
+                into[cj * n + ci] = cloudBase + s * (cloudTop - cloudBase) + 100f;
             }
+    }
+
+    public const float CloudCoverage = 0.9f, DampAnywhere = 2f;
+    const int DampReach = 9;
+
+    public static void Damp(uint[] weather, uint[] sheets, bool plain, float[] into)
+    {
+        const int n = CeilingCells, w = Texels;
+        var across = new float[n * w];
+        var wild = new bool[n * w];
+        float dampMean = 0f, overcastMean = 0f;
+        bool wildAnywhere = false;
+        for (int k = 0; k < w * w; k++)
+        {
+            dampMean += (weather[k] & 255u) / 255f;
+            overcastMean += (weather[k] >> 24) / 255f;
+            wildAnywhere |= Wild(weather[k], sheets[k]);
+        }
+        float mean = Mathf.Max(dampMean / (w * w) * CloudCoverage, overcastMean / (w * w) * 1.4f) + 0.01f;
+        for (int j = 0; j < w; j++)
+            for (int ci = 0; ci < n; ci++)
+            {
+                float s = 0f;
+                bool any = false;
+                for (int i = Math.Max(0, ci * TexelsACeiling - StormsReach); i < Math.Min(w, (ci + 1) * TexelsACeiling + StormsReach); i++)
+                {
+                    int k = j * w + i;
+                    any |= Wild(weather[k], sheets[k]);
+                    if (i >= ci * TexelsACeiling - DampReach && i < (ci + 1) * TexelsACeiling + DampReach) s = Mathf.Max(s, Dampness(weather[k]));
+                }
+                across[j * n + ci] = s;
+                wild[j * n + ci] = any;
+            }
+        for (int cj = 0; cj < n; cj++)
+            for (int ci = 0; ci < n; ci++)
+            {
+                float s = 0f;
+                bool any = false;
+                for (int j = Math.Max(0, cj * TexelsACeiling - StormsReach); j < Math.Min(w, (cj + 1) * TexelsACeiling + StormsReach); j++)
+                {
+                    any |= wild[j * n + ci];
+                    if (j >= cj * TexelsACeiling - DampReach && j < (cj + 1) * TexelsACeiling + DampReach) s = Mathf.Max(s, across[j * n + ci]);
+                }
+                bool atEdge = ci < CeilingReach || cj < CeilingReach || ci >= n - CeilingReach || cj >= n - CeilingReach;
+                if (atEdge) (s, any) = (Mathf.Max(s, mean), any || wildAnywhere);
+                into[cj * n + ci] = plain && any ? DampAnywhere : Mathf.Min(s, 1f);
+            }
+    }
+
+    const int StormsReach = CeilingReach * TexelsACeiling;
+
+    static bool Wild(uint weather, uint sheets) => (weather & 0x00FFFF00u) != 0u || (sheets & 0x00FF0000u) != 0u;
+
+    static float Dampness(uint weather) => Mathf.Max((weather & 255u) / 255f * CloudCoverage, (weather >> 24) / 255f * 1.4f);
+
+    public static float Shown(float[] ceilings, float[] plain, float[] damp, float cloudBase, float cloudTop, float midLayerTop, float[] shown)
+    {
+        float highest = 0f;
+        for (int k = 0; k < CeilingCells * CeilingCells; k++)
+        {
+            float low = ceilings[k], roof = Mathf.Max(low, midLayerTop + 100f);
+            (shown[4 * k], shown[4 * k + 1], shown[4 * k + 2], shown[4 * k + 3]) = (roof, plain[k], low, damp[k]);
+            highest = Mathf.Max(highest, roof);
+        }
+        return highest;
     }
 
     static float Rise(float x)

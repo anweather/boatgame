@@ -1,0 +1,69 @@
+// The new looks of the sky as compiled variants (#1647): the one place that says which looks each keyword draws (SkyLooks.cs sets it once, from the same switches). A look a variant leaves out is a constant 0 here, so the compiler drops every line that asks for it; its number is read only where it is drawn. A pass that draws no look names no keyword and compiles once.
+#ifndef BOAT_SKY_LOOKS
+#define BOAT_SKY_LOOKS
+
+#if defined(SKY_ALL) || defined(SKY_MIXED)
+#define LOOK_FLUFF
+#define LOOK_LOW_SUN
+#define LOOK_SEA
+#define LOOK_COMBED
+#define LOOK_GLOW
+#define LOOK_SILVER
+#elif defined(SKY_HEAPS)
+#define LOOK_FLUFF
+#define LOOK_LOW_SUN
+#elif defined(SKY_FLUFF)
+#define LOOK_FLUFF
+#elif defined(SKY_LOW_SUN)
+#define LOOK_LOW_SUN
+#elif defined(SKY_SEA)
+#define LOOK_SEA
+#elif defined(SKY_COMBED)
+#define LOOK_COMBED
+#elif defined(SKY_GLOW)
+#define LOOK_GLOW
+#endif
+
+#ifdef LOOK_FLUFF
+float _CloudFluff;
+#else
+static const float _CloudFluff = 0.0;
+#endif
+
+#ifdef LOOK_LOW_SUN
+float4 _CloudGold, _CloudRim;
+#else
+static const float4 _CloudGold = 0.0, _CloudRim = 0.0;
+#endif
+
+#ifdef LOOK_SEA
+float _CloudSea;
+#else
+static const float _CloudSea = 0.0;
+#endif
+
+#ifdef LOOK_COMBED
+float _CirrusCombed;
+#else
+static const float _CirrusCombed = 0.0;
+#endif
+
+#ifdef LOOK_GLOW
+float4 _Afterglow;
+#else
+static const float4 _Afterglow = 0.0;
+#endif
+
+#ifdef LOOK_SILVER
+float _MoonSilver;
+#else
+static const float _MoonSilver = 0.0;
+#endif
+
+#ifdef SKY_ALL
+static const bool SeaShapesClouds = false;
+#else
+static const bool SeaShapesClouds = true;
+#endif
+
+#endif

@@ -52,6 +52,7 @@ Shader "Hidden/Boat/Cloud Pass"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Trace
+            #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
 
             struct Traced
             {
@@ -114,7 +115,7 @@ Shader "Hidden/Boat/Cloud Pass"
             float _CloudRaysBlend;
             float _CloudHistoryValid;
             float3 _CloudMoved;
-            static const float UntracedShareOfBlend = 0.33;
+            static const float UntracedShareOfBlend = 0.33, HeldWhenSparse = 0.1;
 
             float2 Before(float2 uv, float2 block, float2 size, out bool inside)
             {
@@ -168,9 +169,10 @@ Shader "Hidden/Boat/Cloud Pass"
                     lo = min(lo, n);
                     hi = max(hi, n);
                 }
-                float4 kept = clamp(SAMPLE_TEXTURE2D_LOD(_CloudHistory, sampler_CloudHistory, before, 0), lo, hi);
+                float4 was = SAMPLE_TEXTURE2D_LOD(_CloudHistory, sampler_CloudHistory, before, 0), kept = clamp(was, lo, hi);
+                [branch] if (_CloudSparse.w > 0.0) kept = lerp(was, kept, HeldWhenSparse);
                 float keptRays = SAMPLE_TEXTURE2D_LOD(_CloudRaysHistory, sampler_CloudRaysHistory, before, 0).r;
-                o.clouds = lerp(kept, traced ? now : clamp(rough, lo, hi), traced ? _CloudBlend : _CloudBlend * UntracedShareOfBlend);
+                o.clouds = lerp(kept, traced ? now : clamp(rough, lo, hi), traced ? _CloudBlend : _CloudBlend * (_CloudSparse.w > 0.0 ? _CloudSparse.w : UntracedShareOfBlend));
                 o.rays = traced ? lerp(keptRays, rays, _CloudRaysBlend) : keptRays;
                 return o;
             }
@@ -183,6 +185,7 @@ Shader "Hidden/Boat/Cloud Pass"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Shadow
+            #pragma multi_compile_fragment _ SKY_FLUFF SKY_SEA SKY_HEAPS SKY_ALL SKY_MIXED
 
             float4 _CloudShadowRect;
             float _CloudShadowLeast;
@@ -210,6 +213,7 @@ Shader "Hidden/Boat/Cloud Pass"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Line
+            #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
             #include "SkyOver.hlsl"
 
             float4 _HazeGrey;
@@ -223,11 +227,8 @@ Shader "Hidden/Boat/Cloud Pass"
                 float3 sun = normalize(_SunDirection);
                 SkyAir a = SkyAirAt(d, sun, 0.0);
                 float3 night = SilverSky(d, sun, a.air + (_Night.x > 0.001 ? NightGlowAt(d) : 0.0));
-                float4 c = 0.0;
-                int looks = (int)_HazeLine.z;
-                [loop] for (int k = 0; k < looks; k++)
-                    c += CloudsAndRain(d, sun, float2(i.positionCS.x, k), (k + 0.5) / looks, a.air);
-                c /= looks;
+                float look = floor(i.positionCS.y);
+                float4 c = CloudsAndRain(d, sun, float2(i.positionCS.x, look), (look + 0.5) / _HazeLine.z, a.air);
                 return float4(SkySeen(a, d, sun, night, c, 1.0, (half3)_HazeGrey.rgb, RainCurtainsOnTheLine(d)), 1.0);
             }
             ENDHLSL
@@ -241,6 +242,7 @@ Shader "Hidden/Boat/Cloud Pass"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Over
+            #pragma multi_compile_fragment _ SKY_SEA SKY_ALL SKY_MIXED
 
             TEXTURE2D(_CloudsOver); SAMPLER(sampler_CloudsOver);
 
@@ -299,6 +301,34 @@ Shader "Hidden/Boat/Cloud Pass"
                     all += w;
                 }
                 return float4(sum / all - 0.5, BroadWander(xz));
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "Warp"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Warp
+
+            float4 Warp(Varyings i) : SV_Target
+            {
+                return WarpDrawn(i.uv);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "Push"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Push
+
+            float4 Push(Varyings i) : SV_Target
+            {
+                return PushDrawn(i.uv);
             }
             ENDHLSL
         }
