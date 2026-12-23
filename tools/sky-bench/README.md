@@ -104,3 +104,4 @@ machine with Unity: it has never been run.
 `node --test tools/sky-bench/lib.test.mjs` (with the tools' tests): the passes taken out of their `.shader` files, the
 camera, the globals packed as the compiled block lays them out, the tone curve's numbers, the PNG and the dumper's
 code; none needs dxc, Vulkan or Unity.
+The bench's weather is the one the golden views were taken in: no fair start (`fairMinutes` 0) and a fog a day (`fogDays` 1), which a new world had until 2026-12-23. Take the two lines out of `Inputs/Program.cs` when the golden views are taken again.

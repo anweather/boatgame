@@ -17,7 +17,7 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
 - **Shaders:** `Shaders/`: `Sky.shader`, `SkyCommon.hlsl`, `SkyOver.hlsl`, `StarField.hlsl` (the sea includes it), `SkyTufts.hlsl`, `CloudPass.shader`
   (the clouds' own render pass, `CloudFeature`), `FogWall.shader`, `Bolt.shader`, `SkyAmbient.compute`, `SkyTable.shader`, `ToneCurve.shader`, `StormGrade.shader`
   (a storm's grade, `StormGradeFeature`). **Tests:**
-  `core/Tests.Sky/` (who owns the weather's buffer, the weather here and now, the storms' sight and swell, the afternoon storms, the winds, the clouds' noise), and
+  `core/Tests.Sky/` (the fronts' wind and squalls, the gust fronts, who owns the weather's buffer, the weather here and now, the storms' sight and swell, the afternoon storms, the winds, the clouds' noise), and
   its Unity tests in `Tests/`, its own test assembly `Boat.Sky.Tests` (R26): `ForestCapTests`, `BreezeTests`, `CalmTests`, `FogTests`, `GreatStormTests`, `HomeWindTests`, `NightSkyTests`, `SunByPlaceTests`, `StormTests`, `WeatherKindTests`, `WeatherMapBlendTests`, `WeatherTests`, `WorldWrapTests`, `StormPassTests`, `StormSpreadTests`, `FogLookTests`, `PaceTests`, `FireAtEyeTests`, `GlowAloneTests`, `ToneCurveTests` (`WeatherTables` and `StormPasses` from the tests' kit, `Boat.TestKit`); the long ones by `picked.mjs --long`.
 - **Scene part:** `Editor/SkyPart.cs` (the sun, the sky, lightning, the skybox, the fog) and `Editor/CloudsPart.cs`, in the Editor's
   `Boat.Parts` by `Editor/Boat.Parts.asmref`.
@@ -115,14 +115,24 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   its two uploads with mips (`ShowWeatherMaps`).
 - **The sky's probe** renders a face a frame: all six at once was an 85 ms hitch every 2 s.
 - **A star is never smaller than a pixel or two** (`Sky.shader`): smaller, it flickers as the view turns.
+- **A new world begins fair (`FairStart`, `fairMinutes`):** blue sky with heaped clouds, a steady wind to the village and one storm far off for the first half hour, on every seed; anything that wants the old first hour (a view, a kept number) asks with `-fair-minutes 0 -fog-days 1`. `../../../../docs/weather-and-storms.md`, "The fair start".
 - **The hour (`SunPace`, `World/SlowSun.cs`):** never worked out from the world's seconds by hand; ask the pace (`HourAt`, `DaysAt`, `Sun`). `../../../../docs/game-clock.md`, "The slow sun".
+- **Showers (`Showers`):** rain from single heaps on fair afternoons, laid in `Systems.showers` by `Now`, read by `At` into `rainSheet`, `tops`, `humidity` and `shower`; a plan of weather to come hands `Now` a pace with `showers` 0. `../../../../docs/weather-and-storms.md`, "The showers".
 - **A cell's life (`WeatherCells`):** it builds over the first 40%, is at a storm's peak from 45% to 75% and is gone by
-  the end. The start's tower is the one cell born outside unstable air, in the clearer air ahead of the warm front
+  the end. The start's far storm (or, with `fairMinutes` 0, its tower) is the one cell born outside unstable air, in the clearer air ahead of the warm front
   where no deck hides it, so a new crew has something to read.
 - **A storm is a moving disc (W30):** its rain, cloud base and towers keep to one disc round `Site.at` (`Storms.Radius`
   by size, `Storms.Rain` its sharp edge), its signs along its track (`from` to `to`); a site holds two storms (`Site.other`),
   so whatever reads a site's storms reads both (`Add`, `StormAt`, `Strongest`, the deck's spread). A great storm's deck ends `DeckBeyond` past its disc and its rain at the disc's edge; only a thin anvil (the high veil) reaches farther (`Spreads`, `StormSpreadTests`); the rain seen in the air reads the map within `RainRagged` of where it falls (`SkyCommon.hlsl` `RainWithin`). Near home a storm begins far enough out that its rain never enters the home waters (`HomeClear`). Proved by
   `core/Tests.Sky/StormDiscTests.cs` (the sizes, a place's share of time under rain against the old 4 minutes in 45).
+- **A storm's gust front (#1601, `GustFront`):** its wind runs out `gustFront` (600 m) ahead of its rain, and out under a
+  storm still building. Every storm blowing is a `Blow` in `WeatherCells.Systems.blows` (laid by `Storms.Gather`, not the
+  two a site keeps); `WeatherCells.At` reads them into `Local.blow`, `blowSize`, `blowToward`, and `WeatherHere.Felt` turns
+  and raises the wind from those. `WeatherCells.Wind` and `Moment.wind` stay the weather's own: turn one with
+  `GustFront.Turned`. Its lead is in `Storms.HomeClear`. The storms of `-storm-line` have none.
+- **A front's wind (#1608, `FrontWind`) and its squall's warning (#1612, `FrontSqualls`):** both in `WeatherCells.Wind`;
+  the first is left out of the home waters (`Storms.Calm`), the second left out of `Unbelted`, so the calms and the fogs
+  are planned without it. Detail and numbers: `../../../../docs/weather-and-storms.md`.
 - **A cold front's line of storms (experiment #1293, off by default):** `-storm-line` strings storm discs along each cold
   front's leading edge (`StormLine`: `LeastApart` to `MostApart` apart from the seed, a few left out, sized by the low's
   depth and smaller toward the front's newer end, riding the front), the front's low band thinned in the gaps (its one
@@ -134,6 +144,10 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   read by `Storms.Add`, `StormAt`, `Raising` (its swell) and `Lightning`, over the home waters whatever `homeShare` says. It is begun by the pace:
   `pace = RuiningStorm.Begin(pace, world)` sets `ruinDay` (0 never), so whoever holds the pace (the save, a friend, `WeatherAhead`) has it;
   `ruinSignDays` its signs' length. `StageAt`, `ComesAt(sign)`, `SignAt`, `BirdsHome`; `Saved`/`Restored` with `RuinSaved` (`../World/`), one line of text.
+  Its shape (#1648) is `StormShape` (`../World/`): wall, rise, height in pushes, still eye, the wind back, second height, tail; its lengths are settings
+  (`ruinRise` ... `ruinLull`, `ShapeOf(pace)`). It lies on the disc in rings, so `HereAt(place, now)` gives each place its own hour, wind (`blow`, `way`),
+  `rain`, `open` (sky over the eye) and `roar` (leads every rise of the wind); `WallAt` where the wall stands. Read these to draw or sound it;
+  `l.storm` is 0 in the eye, so ask `Holds`, not the storm, whether it is still here. `core/Tests.Sky/StormShapeTests.cs`.
   Calms and fogs are planned `Without` it, so none moves as it begins; it blows them away. What it leaves: `../IslandMaker/City/HomeVillage/HomeVillageRuin`.
   `core/Tests.Sky/RuiningStormTests.cs`; `../../../../../docs/design/studies/ruining-storm/README.md`.
 - **Kept off a reload:** `Sky`'s byte and pixel arrays are `NonSerialized`, since a reload of the scripts would bring

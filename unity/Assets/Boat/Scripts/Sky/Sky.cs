@@ -1059,13 +1059,13 @@ public partial class Sky : MonoBehaviour, IAirMaker
         {
             overcastMost ??= new byte[cells];
             System.Array.Clear(overcastMost, 0, cells);
-            WeatherMapBake.GatherOvercast(bake.weather, overcastMost);
+            WeatherMapBake.GatherOvercast(bake.drawn, overcastMost);
             if (mapBlend.FromShown) WeatherMapBake.GatherOvercast(mapBlend.FromWeather, overcastMost);
             WeatherMapBake.Plain(tops, storm, rain, overcastMost, ceilingShare, ceilingAcross, plainPx);
         }
         else System.Array.Clear(plainPx, 0, cells);
         dampPx ??= new float[cells];
-        WeatherMapBake.Damp(bake.weather, bake.sheets, CloudFluff.Strength <= 0f, dampPx);
+        WeatherMapBake.Damp(bake.drawn, bake.sheets, CloudFluff.Strength <= 0f, dampPx);
         if (mapBlend.FromShown)
         {
             dampWas ??= new float[cells];
@@ -1128,7 +1128,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         region.SetPixelData(bake.weather, 0);
         region.Apply(false, false);
         mapBlend ??= new WeatherMapBlend(RegionTexels, BakesBlendOver);
-        mapBlend.Begin(bake.weather, bake.sheets,
+        mapBlend.Begin(bake.drawn, bake.sheets,
             Mathf.RoundToInt(bakeX0 / texel), Mathf.RoundToInt(bakeZ0 / texel), GameClock.Time, bakeSmooth);
         ShowWeatherMaps();
         Ceilings();

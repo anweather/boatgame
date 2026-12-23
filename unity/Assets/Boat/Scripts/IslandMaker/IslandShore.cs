@@ -1,4 +1,4 @@
-// A made island's shore read from its outline (I40, after experiment #1207): every loop of the waterline traced off the island's own ground (a twin's second lobe too) and walked with the land on its left; how far each place on it stands out of the chord across its neighbours, past its loop's mean (a point out, a bay in); the outermost shore on each whole bearing from the middle; the bays the beaches take, the biggest first; the cliffs on the most outstanding bearings; and, for the sea floor, how much beach and cliff the nearest shore is, smoothed.
+// A made island's shore read from its outline (I40, after experiment #1207): every loop of the waterline traced off the island's own ground, read finely only near the water (a twin's second lobe too) and walked with the land on its left; how far each place on it stands out of the chord across its neighbours, past its loop's mean (a point out, a bay in); the outermost shore on each whole bearing from the middle; the bays the beaches take, the biggest first; the cliffs on the most outstanding bearings; and, for the sea floor, how much beach and cliff the nearest shore is, smoothed.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -19,8 +19,8 @@ public sealed class ShoreBay
 
 public sealed class IslandShore
 {
-    public const float SmallestRadius = 60f, PointFrom = 0.06f, CliffSoft = 0.08f, LeastHalfArc = 6f, BeachFrom = 0.6f, LongestBay = 1f / 3f;
-    public const int SmallestLoop = 8;
+    public const float SmallestRadius = 60f, PointFrom = 0.06f, CliffSoft = 0.08f, LeastHalfArc = 6f, BeachFrom = 0.6f, LongestBay = 1f / 3f, SteepestShore = 2f;
+    public const int SmallestLoop = 8, BlockCells = 8;
 
     public readonly List<List<Vector2>> loops = new();
     public readonly List<float[]> stands = new();
@@ -431,13 +431,36 @@ public sealed class IslandShore
         return inside > 0;
     }
 
+    static void ReadNearTheShore(Func<Vector2, float> land, Func<int, int, Vector2> at, float[] v, int n, float grid)
+    {
+        var read = new bool[n * n];
+        float Read(int i, int j)
+        {
+            int k = j * n + i;
+            if (read[k]) return v[k];
+            read[k] = true;
+            return v[k] = land(at(i, j));
+        }
+        float far = BlockCells * grid * 1.4143f * SteepestShore;
+        for (int j = 0; j < n - 1; j += BlockCells)
+            for (int i = 0; i < n - 1; i += BlockCells)
+            {
+                int i1 = Mathf.Min(i + BlockCells, n - 1), j1 = Mathf.Min(j + BlockCells, n - 1);
+                float a = Read(i, j), b = Read(i1, j), c = Read(i, j1), d = Read(i1, j1);
+                bool sea = Mathf.Max(Mathf.Max(a, b), Mathf.Max(c, d)) < -far, inland = Mathf.Min(Mathf.Min(a, b), Mathf.Min(c, d)) > far;
+                for (int y = j; y <= j1; y++)
+                    for (int x = i; x <= i1; x++)
+                        if (!sea && !inland) Read(x, y);
+                        else if (!read[y * n + x]) v[y * n + x] = a;
+            }
+    }
+
     static List<List<Vector2>> Trace(Func<Vector2, float> land, float reach, float grid)
     {
         int n = Mathf.CeilToInt(2f * reach / grid) + 1;
         var v = new float[n * n];
         Vector2 At(int i, int j) => new Vector2(-reach + i * grid, -reach + j * grid);
-        for (int j = 0; j < n; j++)
-            for (int i = 0; i < n; i++) v[j * n + i] = land(At(i, j));
+        ReadNearTheShore(land, At, v, n, grid);
         int edges = 2 * n * n;
         var linkA = new int[edges];
         var linkB = new int[edges];

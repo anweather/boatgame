@@ -1,0 +1,17 @@
+fog_by_day 163 20849.050 -11201.94 -9353.93
+fog_by_night 195 16531.033 7140.58 16945.03
+rain_by_day 5 30391.568 4190.74 2439.32
+rain_by_night 163 750.000 528.20 845.06
+low_sun_open_sky_with_heaped_clouds 155 2957.143 -481.96 287.35
+low_sun_broken_overcast 61 8956.251 1169.71 -2726.65
+low_sun_all_grey 94 7126.432 1478.07 -3578.59
+day_blue_overhead 15 7587.338 453.26 3759.44
+day_fair_with_heaped_clouds 200 7591.627 1443.38 -3424.23
+day_a_high_milky_veil 171 14781.859 -14127.57 5998.76
+day_broken_overcast 90 3984.421 198.40 -2937.49
+day_all_grey 78 5194.002 1467.79 -3460.08
+moonlit_night_open 1 18987.932 -487.60 -3882.56
+moonlit_night_broken_overcast 78 20165.396 -1051.59 -753.36
+moonless_night_open 142 15417.676 -4352.18 -3926.17
+moonless_night_broken_overcast 124 3391.074 1027.22 -2407.38
+night_all_grey 151 20227.411 -3459.61 -3221.54

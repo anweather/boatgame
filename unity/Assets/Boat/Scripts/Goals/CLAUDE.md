@@ -114,10 +114,24 @@ into a settlement's chest; the goods spent are used up.
   great city, not built at home): `new Shipyard(city)`; `Lacks(at, journal, coins, goods)` says what is missing
   (at the city, standing 5 there, 6 gold = 600 bronze, 10 timber, 6 resin, 3 woven sails) or null; `Order(at, journal,
   coins, goods, now)` takes it all or nothing from the goods in hand, the coins into the yard's `chest`;
-  `Order(economy, at, journal, payer, kit, now)` is the closed economy's way: what the kit lacks is bought at the city
-  (a woven sail as `clothASail`, 3, sailcloth: 12 flax either way), the coins into the city's chest;
+  `Order(economy, at, journal, payer, kit, now)` is the closed economy's way (#1654): the yard sells what the kit lacks at its worth
+  (`ShipPrice.yardWorthMilli`, 1000; a woven sail as `clothASail`, 3, sailcloth) from its own store, which is for ships only and
+  never runs out, so the city's market and its prices are as they were; all the coins go into the city's chest. `Quote(...)` is
+  what she costs line by line (`YardQuote`, `YardLine`): each good, how many the crew brings (`own`), how many the yard sells,
+  `Saved`, `Total`, `Open`, and `Said()`, the yard's words. Tests: `YardQuoteTests`.
   `Launch(at, now)` at the city once `buildMinutes` (20, one game day) of play have passed; one ship building at a
   time.
+- **What the village sells for the raft** (#1656, `RaftThings`, `RaftFit`): the **cargo rack** (60 bronze; she holds 420 kg, not
+  `CrewPace.raftKg` 150) and the **raft shelter** with its water cask (90 bronze and 6 flax; hops of 14 km, not `AskPace.raftReachKm`
+  8), once each, after `AfterStanding` (2) standing at home. `RaftFit.HoldKg`, `ReachKm`. The boards' own reach and pay stay a bare
+  raft's on purpose: a job past 8 km goes on paying a canoe's rate. `PlayedCrew` buys neither. Tests: `RaftThingsTests`.
+- **The ship in five pieces** (#1655, `ShipPieces.Five`, `ShipPiece`): her keel, ribs, planks, deck and masts, sails and name. A
+  piece's coins, goods and minutes are the `ShipPrice`'s shared by weights (`PieceShare`), so the five always sum to her whole
+  price; the standing wanted is 1 to 5. `yard.Next`, `Quote(e, at, journal, kit, count)`, `Pay(e, at, journal, payer, kit, now,
+  count)` pay the next `count` in order (`Order` pays all that are left). `LayByTheSlip(at, from, good, count)` leaves goods at the
+  yard (`slip`) for pieces not paid yet. The yard builds one after another: `Standing(now)` pieces are up, `Rising(now)` is how far
+  the next has come, `DoneAt(k)`, `ReadyAt`. All of it is `paidAt`, `slip` and `launched`, which is what is saved
+  (`../Asks/AsksSaved.cs`). `state` is read from them. `PlayedCrew` still pays her whole. Tests: `ShipPiecesTests`.
 - **`YardOffers`** (`YardWork`, `YardOffer`; C37, the user's answers of 2026-11-26): what a great city's yard does, by its
   kind (`CityKinds.Yard(kind)`, C103, by its theme): a shipbuilding city (`YardOffers.Builds`: chalk, cone, bone,
   giant, stilt, caps, cliff) orders, mends and refits; the white grid (`Mends`) mends and refits; the hulks (`Breaks`) mend,
@@ -161,6 +175,11 @@ Every number is a field on the `Economy` (or the work, or the boat's `Wear`); 0 
 - **Asks within means** (`askShareMilli`, 200; `InKindGoods`, 3): `Offer(ask)` before the board shows it cuts its coins
   to that share of the giver's spare and pays the rest in the giver's own goods that keep, beyond a week of its need,
   at their worth; it returns what neither could cover (not offered). `Claim` pays it as before.
+- **A fetch pays no more for its goods than the asker's own market charges** (#1658, `marketCapsPay`): `Offer` cuts the goods' part
+  (`FetchAsk.ForGoods`) to that market's price, the way's part left whole. `SellsItself(ask)`: a fetch of what the place's own
+  stall holds is not to be offered; `onTheStall` says what lies there (home's: `HomeStall.Spare`), else all stock but the two a
+  trader leaves. Over 40 seeds the crew's share after a hundred days is 12.1% (12.3% before); one seed's swings from 4 to 16, so
+  the tests hold the middle of nine (`EconomyTests.MiddleShare`), as #1641's branch does. Tests: `FetchPayTests`.
 - **Upkeep** (the owner's question, built as recommended): a built work owes `upkeepMilli` (10) of its coins a day
   (`VillageWorks.Wear` in the day, `KeepUp` into the village's chest) and stands idle past `idleAfterDays` (5) owed
   (`Working`, `Settlement.Has`); a boat's `Wear` owes `hoursADay` (1) shipwright's hour a size a day, paid by `Mend` at
@@ -287,7 +306,9 @@ The owner's ruling (2026-11-25): "Pay on delivery, and more jobs nearby". Each n
   `../IslandMaker/CLAUDE.md`).
 
 `PlayedCrewTests.ThePaceAgainstTheReference` (long) plays seeds 1 to 5 for 150 hours, each rule alone and all together,
-and holds the economy's targets at 150 hours on K29's rules; `HurryingDoesNotMultiplyUpkeep`, and in `GoalsTests` the
+and holds the economy's targets at 150 hours on K29's rules: the middle seed of the five meets each, and no seed is more
+than a fifth beyond one (the curator, 2026-12-23). The crew keeps its float when it pays the works' arrears, as it does
+before every other coin it spends. `HurryingDoesNotMultiplyUpkeep`, and in `GoalsTests` the
 delivery, standing, peopled, nearby and gather tests, are quick.
 
 ## Far villages barter (K24)

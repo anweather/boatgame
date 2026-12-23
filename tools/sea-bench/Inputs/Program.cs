@@ -63,6 +63,8 @@ public static class SeaInputs
 
         var at2 = new Vector2(eye.x, eye.z);
         var pace = PaceSettings.Default;
+        pace[FairStart.Minutes] = 0f;
+        pace[Fog.FogDays] = 1f;
         double weatherNow = pace.Weather(world);
         var steering = WeatherCells.Steering(seed) * 8f;
         var drifted = new Vector2((float)(steering.x * weatherNow), (float)(steering.y * weatherNow));
