@@ -1,0 +1,116 @@
+Every answer (#1685): the set, the picture (bed and width, eye, sea, light), the gap's columns, the column answered. A = told nothing; bed, rip, low = told the signs; m = three moments.
+A bar15-raft-fresh-noon [815, 942] 600  avoid 200 False
+A bar15-raft-light-noon [458, 600] 500 HIT avoid 1015 False
+A bar15-rise-fresh-noon [721, 815] 750 HIT 
+A bar15-rise-light-noon [514, 611] 840  
+A bar15-sand-fresh-noon [708, 916] 785 HIT 
+A bar15-sand-light-noon [109, 337] 315 HIT 
+A rip15-raft-fresh-noon [469, 602] 950  avoid 480 True
+A rip15-rise-fresh-noon [461, 559] 510 HIT 
+A rip15-sand-fresh-noon [109, 337] 1180  
+A rip25-raft-fresh-noon [355, 576] 800  avoid 300 False
+A rip25-raft-light-noon [708, 934] 350  avoid 1090 False
+A rip25-rise-fresh-noon [481, 643] 580 HIT 
+A rip25-rise-light-noon [379, 540] 420 HIT 
+A rip25-sand-fresh-noon [157, 529] 490 HIT 
+A rip25-sand-light-noon [751, 1101] 320  
+A strip15-raft-light-noon [314, 449] 410 HIT avoid 500 False
+A strip15-raft-strong-noon [472, 565] 990  avoid 1220 False
+A strip15-rise-light-noon [669, 764] 718 HIT 
+A strip15-rise-strong-noon [514, 611] 568 HIT 
+A strip15-sand-light-noon [352, 572] 430 HIT 
+A strip15-sand-strong-noon [229, 455] 410 HIT 
+A strip25-raft-fresh-noon [636, 850] 600 HIT avoid 250 False
+A strip25-rise-fresh-noon [429, 591] 462 HIT 
+A strip25-sand-fresh-noon [861, 1227] 1030 HIT 
+bed bar0-raft-fresh-noon no gap none  
+bed bar0-raft-light-noon no gap none  
+rip bar0-raft-light-noon no gap none  
+rip bar0-raft-strong-noon no gap none  
+bed bar0-rise-fresh-noon no gap none  
+bed bar0-rise-light-noon no gap none  
+rip bar0-rise-light-noon no gap none  
+rip bar0-rise-strong-noon no gap none  
+bed bar0-sand-fresh-noon no gap none  
+bed bar0-sand-light-noon no gap none  
+rip bar0-sand-light-noon no gap none  
+rip bar0-sand-strong-noon no gap none  
+bed bar15-raft-fresh-noon [815, 942] 865 HIT 
+bed bar15-raft-light-noon [458, 600] none  
+bed bar15-rise-fresh-noon [721, 815] 750 HIT 
+bed bar15-rise-light-noon [514, 611] 560 HIT 
+bed bar15-sand-fresh-noon [708, 916] 755 HIT 
+bed bar15-sand-light-noon [109, 337] none  
+bed bar25-raft-light-noon [338, 572] none  
+bed bar25-rise-light-noon [637, 795] 690 HIT 
+bed bar25-sand-light-noon [157, 529] none  
+rip rip15-raft-fresh-noon [469, 602] 490 HIT 
+rip rip15-raft-light-noon [826, 960] 1040  
+rip rip15-raft-strong-noon [425, 515] 290  
+rip rip15-rise-fresh-noon [461, 559] 490 HIT 
+rip rip15-rise-light-noon [770, 868] 830 HIT 
+rip rip15-rise-strong-noon [721, 815] 765 HIT 
+rip rip15-sand-fresh-noon [109, 337] 320 HIT 
+rip rip15-sand-light-noon [708, 916] 860 HIT 
+rip rip15-sand-strong-noon [352, 572] 440 HIT 
+rip rip25-raft-fresh-noon [355, 576] 460 HIT 
+rip rip25-raft-light-noon [708, 934] 930 HIT 
+rip rip25-raft-strong-noon [733, 884] 1000  
+rip rip25-rise-fresh-noon [481, 643] 570 HIT 
+rip rip25-rise-light-noon [379, 540] 430 HIT 
+rip rip25-rise-strong-noon [739, 900] 810 HIT 
+rip rip25-sand-fresh-noon [157, 529] 390 HIT 
+rip rip25-sand-light-noon [751, 1101] 940 HIT 
+rip rip25-sand-strong-noon [633, 982] 780 HIT 
+rip rip40-raft-fresh-noon [292, 640] 500 HIT 
+rip rip40-rise-fresh-noon [588, 843] 705 HIT 
+rip rip40-sand-fresh-noon [60, 640] 430 HIT 
+bed strip15-raft-fresh-noon [747, 874] 825 HIT 
+bed strip15-raft-light-noon [314, 449] 875  
+bed strip15-raft-strong-noon [472, 565] 990  
+bed strip15-rise-fresh-noon [409, 507] 440 HIT 
+bed strip15-rise-light-noon [669, 764] 718 HIT 
+bed strip15-rise-strong-noon [514, 611] 565 HIT 
+bed strip15-sand-fresh-noon [822, 1028] 980 HIT 
+bed strip15-sand-light-noon [352, 572] 365 HIT 
+bed strip15-sand-strong-noon [229, 455] 400 HIT 
+bed strip25-raft-fresh-noon [636, 850] 805 HIT 
+bed strip25-rise-fresh-noon [429, 591] 460 HIT 
+bed strip25-sand-fresh-noon [861, 1227] 1040 HIT 
+low bar0-sand-fresh-low no gap none
+low bar15-sand-fresh-low [229, 455] none
+low bar15-sand-light-low [930, 1153] none
+low bar15-sand-strong-low [822, 1028] none
+low bar25-sand-fresh-low [279, 647] 570 HIT
+low bar25-sand-light-low [50, 413] none
+low bar25-sand-strong-low [861, 1227] none
+low bar40-sand-fresh-low [522, 1090] 560 HIT
+low bar40-sand-light-low [-33, 522] none
+low bar0-rise-fresh-low no gap none
+low bar15-rise-fresh-low [669, 764] 710 HIT
+low bar15-rise-light-low [409, 507] 440 HIT
+low bar15-rise-strong-low [770, 868] 830 HIT
+low bar25-rise-fresh-low [689, 847] 730 HIT
+low bar25-rise-light-low [429, 591] 480 HIT
+low bar25-rise-strong-low [379, 540] 420 HIT
+low bar40-rise-fresh-low [640, 896] 710 HIT
+low bar40-rise-light-low [433, 692] 560 HIT
+low bar0-raft-fresh-low no gap 750
+low bar15-raft-fresh-low [398, 532] 750
+low bar15-raft-light-low [680, 817] none
+low bar15-raft-strong-low [715, 804] 680 HIT
+low bar25-raft-fresh-low [290, 504] 750
+low bar25-raft-light-low [410, 644] none
+low bar25-raft-strong-low [637, 787] 680 HIT
+low bar40-raft-fresh-low [709, 1064] 750 HIT
+low bar40-raft-light-low [341, 713] none
+m bar15-sand-light [229, 455] 345 HIT
+m bar25-sand-light [751, 1101] 925 HIT
+m bar15-sand-fresh [822, 1028] 850 HIT
+m bar0-sand-light no gap none
+m bar0-sand-fresh no gap none
+m bar15-raft-light [753, 887] 835 HIT
+m bar25-raft-light [338, 572] 460 HIT
+m bar15-raft-fresh [398, 532] none
+m bar0-raft-light no gap none
+m bar0-raft-fresh no gap none
