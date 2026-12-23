@@ -29,21 +29,35 @@ public class SeaSound : MonoBehaviour
     void OnEnable()
     {
         byEar = NewSounds.Ears;
-        if (byEar && !TryGetComponent(out SeaByEarSound _)) gameObject.AddComponent<SeaByEarSound>();
-        wind = byEar ? null : Voices.Loop("Wind", RecordedSounds.Loop(RecordedParts.Wind, SeaRecipes.WindPlayed), transform, true);
-        wash = byEar ? null : Voices.Loop("Sea", RecordedSounds.Loop(RecordedParts.Sea, SeaRecipes.SeaPlayed), transform, true);
-        hull = byEar ? null : Voices.Loop("Hull", Noise.Loop(SeaRecipes.HullPlayed), transform, true);
+        had = false;
+        if (byEar)
+        {
+            Eared();
+            return;
+        }
+        wind = Voices.Loop("Wind", RecordedSounds.Loop(RecordedParts.Wind, SeaRecipes.WindPlayed), transform, true);
+        wash = Voices.Loop("Sea", RecordedSounds.Loop(RecordedParts.Sea, SeaRecipes.SeaPlayed), transform, true);
+        hull = Voices.Loop("Hull", Noise.Loop(SeaRecipes.HullPlayed), transform, true);
         rain = Voices.Loop("Rain", RecordedSounds.Loop(RecordedParts.RainLight, SeaRecipes.RainPlayed), transform, true);
         rainHeavy = SeaRecipes.TwoRains ? Voices.Loop("Rain", RecordedSounds.Loop(RecordedParts.RainHeavy, SeaRecipes.Rain2), transform, true) : null;
         motor = Voices.Loop("Motor", Noise.Loop(SeaRecipes.Motor), transform, false);
-        creak = byEar ? null : Voices.Loop("Creak", Noise.Loop(SeaRecipes.CreakPlayed), transform, false);
+        creak = Voices.Loop("Creak", Noise.Loop(SeaRecipes.CreakPlayed), transform, false);
         roar = Voices.Loop("Whirlpool", Noise.Loop(SeaRecipes.Whirlpool), transform, true);
-        if (NewSounds.Ears)
-        {
-            rain.bed = rainHeavy.bed = AllRound.Rain;
-        }
         landing = Noise.Once(SeaRecipes.Landing);
-        had = false;
+    }
+
+    void Eared()
+    {
+        if (!TryGetComponent(out SeaByEarSound _)) gameObject.AddComponent<SeaByEarSound>();
+        rain = Voices.Loop("Rain", null, transform, true);
+        rainHeavy = Voices.Loop("Rain", null, transform, true);
+        rain.bed = rainHeavy.bed = AllRound.Rain;
+        motor = Voices.Loop("Motor", null, transform, false);
+        roar = Voices.Loop("Whirlpool", null, transform, true);
+        LoopsHeld.Into(rain, RecordedParts.RainLight, RecordedParts.Folder, 21);
+        LoopsHeld.Into(rainHeavy, RecordedParts.RainHeavy, RecordedParts.Folder, 22);
+        LoopsHeld.Into(motor, SeaRecipes.Motor, 23);
+        LoopsHeld.Into(roar, SeaRecipes.Whirlpool, 24);
     }
 
     void OnDisable()
@@ -140,7 +154,7 @@ public class SeaSound : MonoBehaviour
                 throttle = Mathf.Abs(near.Motor.throttle);
                 racing = near.Motor.InWater ? 0f : 1f;
             }
-            if (near.Afloat.StruckAt > lastStruck)
+            if (!byEar && near.Afloat.StruckAt > lastStruck)
             {
                 lastStruck = near.Afloat.StruckAt;
                 Voices.Play("Landing", landing, null, Mathf.Clamp01(near.Afloat.StruckBy / 4f) * close * volume * 0.8f, 0.55f);

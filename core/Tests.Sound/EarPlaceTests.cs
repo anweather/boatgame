@@ -46,7 +46,7 @@ public class EarPlaceTests
         Assert.That(open.throughWalls, Is.EqualTo(1f));
         var hall = Place(Hall(6f, 6f, Stuff.Stone));
         Assert.That(hall.inside, Is.GreaterThan(0.95f));
-        Assert.That(hall.throughWalls, Is.LessThan(0.2f));
+        Assert.That(hall.throughWalls, Is.InRange(0.28f, 0.4f), "eight to eleven decibels, not a tomb");
         Assert.That(hall.throughWallsHz, Is.LessThan(400f));
     }
 

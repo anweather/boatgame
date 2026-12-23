@@ -95,7 +95,7 @@ public static class TouchMixer
         return l.lasts > 0f ? Mathf.Min(seconds, l.lasts) : seconds;
     }
 
-    public static int Mix(float[] bank, List<TouchLaid> all, float[] into)
+    public static int Mix(HeldSamples bank, List<TouchLaid> all, float[] into)
     {
         System.Array.Clear(into, 0, into.Length);
         int end = 0;
@@ -105,7 +105,7 @@ public static class TouchMixer
         return end;
     }
 
-    static int Lay(float[] bank, in TouchLaid l, float[] into)
+    static int Lay(HeldSamples bank, in TouchLaid l, float[] into)
     {
         if (l.loud <= 1e-4f) return 0;
         Bounds(l, out int from, out int length);

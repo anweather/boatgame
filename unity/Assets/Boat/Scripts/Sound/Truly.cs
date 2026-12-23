@@ -13,9 +13,11 @@ public static class Truly
 
     public static void Heard(string clip, float[] samples, int rate = Noise.Rate) => clips[clip] = Loudness.Of(samples, rate);
 
+    public static void Heard(string clip, float lufs) => clips[clip] = lufs;
+
     public static float ClipLufs(string clip) => clips.TryGetValue(clip, out float held) ? held : UsualClip;
 
-    public static float Volume(string clip, float truly) => Mathf.Clamp01(Noise.Amplitude(Lufs(truly) - ClipLufs(clip) - SoftCeiling.LiftDb - SettingDb));
+    public static float Volume(string clip, float truly) => truly <= 0f ? 0f : Mathf.Clamp01(Noise.Amplitude(Lufs(truly) - ClipLufs(clip) - SoftCeiling.LiftDb - SettingDb));
 
     public static float AtSea(string clip, float truly) => Volume(clip, truly) / SeaVolume;
 
@@ -98,7 +100,7 @@ public static class Truly
 
     static readonly (string group, float db)[] shares =
     {
-        ("Steps", -3f), ("Logs", 6f), ("Oars", 4f), ("Fire", 1f), ("Birds", 12f), ("Landing", 3f), ("Thunder", 12f), ("Wood", -3f), ("Door", 3f), ("Song", 3f), ("Hands", 0f), ("Hulls", 3f), ("Body", 0f), ("Others", 0f),
+        ("Steps", 0f), ("Logs", 9f), ("Oars", 4f), ("Fire", -1f), ("Birds", 12f), ("Landing", 3f), ("Thunder", 12f), ("Wood", -7f), ("Murmur", 1f), ("Door", 3f), ("Song", 3f), ("Hands", 0f), ("Hulls", 3f), ("Body", 0f), ("Others", 0f),
     };
 
     static readonly string[] byTheirOwnClip = { "Wind", "Sea", "Hull", "Rain" };

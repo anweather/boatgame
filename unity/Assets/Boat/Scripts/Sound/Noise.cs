@@ -11,10 +11,10 @@ public static partial class Noise
     {
         loop = Truly.Evened(name, loop);
         Truly.Heard(name, loop);
-        return Endless(name, EndlessRun.Packed(loop), ++endless);
+        return Endless(name, HeldSamples.Of(loop), ++endless);
     }
 
-    public static AudioClip Endless(string name, short[] loop, int seed)
+    public static AudioClip Endless(string name, HeldSamples loop, int seed)
     {
         var run = new EndlessRun(loop, Rate, seed);
         var clip = AudioClip.Create(name, loop.Length, 1, Rate, true, run.Read);

@@ -7,10 +7,10 @@ public static class Stuffs
 {
     public const int Count = 9;
 
-    static readonly float[] swallows = { 1f, 0.62f, 0.5f, 0.17f, 0.1f, 0.45f, 0.55f, 0.7f, 0.03f };
+    static readonly float[] swallows = { 1f, 0.62f, 0.5f, 0.28f, 0.1f, 0.45f, 0.55f, 0.7f, 0.03f };
     static readonly float[] backHz = { 1000f, 1300f, 1800f, 4200f, 7000f, 1500f, 1200f, 1600f, 7000f };
-    static readonly float[] throughDb = { 0f, -12f, -7f, -19f, -38f, -34f, -40f, -4f, -40f };
-    static readonly float[] throughHz = { 16000f, 750f, 2200f, 420f, 180f, 200f, 200f, 4500f, 300f };
+    static readonly float[] throughDb = { 0f, -7f, -4f, -14f, -38f, -34f, -40f, -4f, -40f };
+    static readonly float[] throughHz = { 16000f, 950f, 2200f, 420f, 180f, 200f, 200f, 4500f, 300f };
 
     static readonly (string part, Stuff stuff)[] named =
     {

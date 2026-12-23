@@ -37,6 +37,11 @@ public class DeedSound : MonoBehaviour
 
     void OnEnable()
     {
+        if (NewSounds.Ears)
+        {
+            Eared();
+            return;
+        }
         sand = Three(DeedRecipes.SandPlayed);
         boards = Three(DeedRecipes.BoardsPlayed);
         creak = Three(DeedRecipes.Creak);
@@ -58,9 +63,29 @@ public class DeedSound : MonoBehaviour
         halyard = Voices.Loop("Sail", Noise.Loop(DeedRecipes.Halyard), transform, false, 1.5f, 50f);
         line = Voices.Loop("Anchor", Noise.Loop(DeedRecipes.Line), transform, false, 1.5f, 50f);
         known = false;
-        if (!TouchSounds.Ready) return;
+    }
+
+    void Eared()
+    {
+        under = Voices.Loop("Under", null, transform, false);
+        line = Voices.Loop("Anchor", null, transform, false, 1.5f, 50f);
+        LoopsHeld.Into(under, DeedRecipes.Under, 31);
+        LoopsHeld.Into(line, DeedRecipes.Line, 32);
+        known = false;
+        Listens();
+    }
+
+    void Listens()
+    {
+        if (heard != null || !NewSounds.Ears || !TouchSounds.Ready) return;
         heard = new HandsAndFeetHeard();
         heard.Begin();
+    }
+
+    static void Say(string group, AudioClip clip, SoundRecipe recipe, Vector3? at, float volume, float pitch = 1f, float near = 2f, float far = 120f)
+    {
+        if (NewSounds.Ears) OneShots.Play(group, recipe, at, volume, pitch, near, far);
+        else Voices.Play(group, clip, at, volume, pitch, near, far);
     }
 
     public static bool Creaks(int step) => DeedRecipes.Creaks(step);
@@ -96,6 +121,7 @@ public class DeedSound : MonoBehaviour
         if (cam == null || under == null) return;
         var ear = cam.transform.position;
         float dt = Mathf.Max(GameClock.Step, 1e-4f);
+        Listens();
         Feet(dt);
         heard?.Step(Sailor.Mine, theSea, ear, dt);
         Boats(ear, dt);
@@ -129,12 +155,12 @@ public class DeedSound : MonoBehaviour
         bool fromOwnFeet = !wasAboard && !wasInAir && !s.Diving;
         if (swimming && !wasSwimming)
         {
-            if (!fromOwnFeet) Voices.Play("Water", into, null, WaterLevel);
+            if (!fromOwnFeet) Say("Water", into, DeedRecipes.Into, null, WaterLevel);
             else Slosh(1.2f);
         }
         if (!swimming && wasSwimming)
         {
-            if (aboard) Voices.Play("Water", outOf, null, WaterLevel * 0.7f);
+            if (aboard) Say("Water", outOf, DeedRecipes.OutOf, null, WaterLevel * 0.7f);
             else Slosh(1.2f);
         }
 
@@ -152,11 +178,11 @@ public class DeedSound : MonoBehaviour
             if (swum > SwimStroke)
             {
                 swum = 0f;
-                Voices.Play(ears.Under ? "Under" : "Water", stroke, null, StrokeLevel * (ears.Under ? 0.6f : 1f), 0.9f + 0.1f * (steps++ % 3));
+                Say(ears.Under ? "Under" : "Water", stroke, DeedRecipes.Stroke, null, StrokeLevel * (ears.Under ? 0.6f : 1f), 0.9f + 0.1f * (steps++ % 3));
             }
             walked = 0f;
         }
-        else if (heard == null && !inAir && s.HangingOn == null)
+        else if (!NewSounds.Ears && !inAir && s.HangingOn == null)
         {
             float depth = sea.HeightAt(feet) - feet.y;
             var isles = Islands.Instance;
@@ -192,7 +218,7 @@ public class DeedSound : MonoBehaviour
         }
         if (GameClock.Time < nextBreath) return;
         nextBreath = GameClock.Time + Muffle.BreathAfter(breaths);
-        Voices.Play("Under", bubbles[breaths % 3], null, BubbleLevel, 0.92f + 0.08f * (breaths % 4));
+        Say("Under", bubbles?[breaths % 3], DeedRecipes.Bubbles[breaths % 3], null, BubbleLevel, 0.92f + 0.08f * (breaths % 4));
         breaths++;
     }
 
@@ -202,9 +228,9 @@ public class DeedSound : MonoBehaviour
     {
         if (GameClock.Time - sloshed < WadeAgain) return;
         sloshed = GameClock.Time;
-        if (heard != null)
+        if (NewSounds.Ears)
         {
-            heard.Slosh(louder);
+            heard?.Slosh(louder);
             return;
         }
         Voices.Play("Steps", wade[2][steps++ % 3], null, StepLevel * WadeDeep * louder, 0.85f);
@@ -250,19 +276,19 @@ public class DeedSound : MonoBehaviour
         if (rigged)
         {
             var mast = t.TransformPoint(new Vector3(0f, 1.6f, boat.design.mastForward));
-            flap.source.transform.position = mast;
+            if (flap != null) flap.source.transform.position = mast;
             float air = sail.ApparentWind.magnitude;
             bool luffing = sail.Luffing;
-            Fade(flap, luffing && !NewSounds.Ears ? SailLevel * Mathf.Clamp01(air / 8f) * sail.set : 0f, dt);
-            flap.source.pitch = 0.8f + Mathf.Clamp01(air / 12f) * 0.5f;
+            Fade(flap, luffing ? SailLevel * Mathf.Clamp01(air / 8f) * sail.set : 0f, dt);
+            if (flap != null) flap.source.pitch = 0.8f + Mathf.Clamp01(air / 12f) * 0.5f;
             if (!NewSounds.Ears && wasLuffing && !luffing && sail.set > 0.3f && air > 2f)
                 Voices.Play("Sail", fill, mast, SailLevel * Mathf.Clamp01(air / 7f), 1f, 2f, 80f);
             wasLuffing = luffing;
             float hauled = Mathf.Abs(sail.set - setBefore) / dt;
             setBefore = sail.set;
-            halyard.source.transform.position = t.TransformPoint(new Vector3(0f, 0.8f, boat.design.mastForward));
-            Fade(halyard, hauled > 0.05f && heard == null ? SailLevel * HalyardShare : 0f, dt);
-            halyard.source.pitch = 0.9f + Mathf.Clamp01(hauled) * 0.2f;
+            if (halyard != null) halyard.source.transform.position = t.TransformPoint(new Vector3(0f, 0.8f, boat.design.mastForward));
+            Fade(halyard, hauled > 0.05f ? SailLevel * HalyardShare : 0f, dt);
+            if (halyard != null) halyard.source.pitch = 0.9f + Mathf.Clamp01(hauled) * 0.2f;
         }
         else
         {
@@ -286,9 +312,9 @@ public class DeedSound : MonoBehaviour
                     var at = t.TransformPoint(new Vector3(side == 0 ? -wide : wide, 0f, oars.forward));
                     at.y = theSea.Here ? theSea.Level : at.y;
                     bool caught = now < strokeBefore - 0.5f || strokeBefore == 0f && now > 0f;
-                    if (heard != null)
+                    if (NewSounds.Ears)
                     {
-                        if (caught) heard.Rowed(boat, strokes, oars.period, side, at, effort);
+                        if (caught) heard?.Rowed(boat, strokes, oars.period, side, at, effort);
                         continue;
                     }
                     if (caught && oar != null)
@@ -310,7 +336,7 @@ public class DeedSound : MonoBehaviour
             float level = theSea.HeightAt(anchor.Stone);
             float stone = anchor.Stone.y;
             if (anchor.Out > 0f && outBefore > 0f && stoneBefore > level && stone <= level)
-                Voices.Play("Anchor", plunge, anchor.Stone, AnchorLevel, 1f, 2f, 90f);
+                Say("Anchor", plunge, DeedRecipes.Plunge, anchor.Stone, AnchorLevel, 1f, 2f, 90f);
             float running = Mathf.Abs(anchor.Out - outBefore) / dt;
             line.source.transform.position = t.TransformPoint(anchor.cleat);
             Fade(line, running > 0.3f ? AnchorLevel * 0.6f * Mathf.Clamp01(running / 3f) : 0f, dt);
@@ -347,7 +373,7 @@ public class DeedSound : MonoBehaviour
             {
                 if (wet && !was.wet && was.speed.y < -0.8f)
                 {
-                    Voices.Play("Logs", splash, at, LogLevel * Mathf.Clamp01(-was.speed.y / 4f), 1f, 2f, 80f);
+                    Say("Logs", splash, DeedRecipes.Splash, at, LogLevel * Mathf.Clamp01(-was.speed.y / 4f), 1f, 2f, 80f);
                     said = now;
                 }
                 else if (!wet && lost > 1.2f && was.speed.magnitude > 1.5f)
@@ -355,7 +381,7 @@ public class DeedSound : MonoBehaviour
                     bool onAnother = false;
                     foreach (var y in things.All)
                         if (y != null && y != x && y.Part && (y.transform.position - at).magnitude < 0.8f) onAnother = true;
-                    Voices.Play("Logs", onAnother ? knock : thud, at, LogLevel * Mathf.Clamp01(lost / 4f), 0.9f + 0.1f * (x.Id % 3), 2f, 80f);
+                    Say("Logs", onAnother ? knock : thud, onAnother ? DeedRecipes.KnockPlayed : DeedRecipes.Thud, at, LogLevel * Mathf.Clamp01(lost / 4f), 0.9f + 0.1f * (x.Id % 3), 2f, 80f);
                     said = now;
                 }
             }
@@ -365,6 +391,7 @@ public class DeedSound : MonoBehaviour
 
     static void Fade(Voice v, float to, float dt)
     {
+        if (v == null) return;
         float k = 1f - Mathf.Exp(-dt / 0.12f);
         v.source.volume = Mathf.Lerp(v.source.volume, Mathf.Clamp01(to) * Truly.Share(v.group), k);
     }

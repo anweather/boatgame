@@ -5,7 +5,7 @@ public enum AllRound { None, Wind, Sea, Rain, Life }
 
 public static class EarWants
 {
-    public const float RoomNear = 4f, RoomShut = 1.2f, RoomOpen = 5f, AtSource = 0.35f, EchoSmear = 0.6f, SeaShare = 0.8f;
+    public const float RoomNear = 4f, RoomShut = 0.9f, RoomOpen = 3.5f, AtSource = 0.35f, EchoSmear = 0.6f, SeaShare = 0.8f;
 
     public static Vector2 Turned(Vector3 to, Vector2 ahead)
     {

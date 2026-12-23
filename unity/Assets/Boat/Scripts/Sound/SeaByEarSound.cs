@@ -8,12 +8,11 @@ public class SeaByEarSound : MonoBehaviour
 
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
-    public const float Volume = 0.7f, Often = 1f / 61f, Within = 60f, Leapt = 6f;
+    public const float Volume = SeaByEar.Played, Often = 1f / 61f, Within = 60f, Leapt = 6f;
 
     readonly SeaByEar ears = new();
     readonly BoatFelt felt = new();
     readonly Voice[] voices = new Voice[SeaByEar.LoopCount];
-    SeaBanks banks;
     Boat boat;
     Vector3 boatWas;
     Quaternion turnedWas;
@@ -21,14 +20,24 @@ public class SeaByEarSound : MonoBehaviour
     float since, below, nextLook, lastSlam;
     List<Boat> boats = new();
 
-    void OnEnable() => banks = new SeaBanks();
+    void OnEnable()
+    {
+        SeaBanks.Read();
+        for (int i = 0; i < SeaByEar.LoopCount; i++)
+        {
+            var loop = (EarLoop)i;
+            bool round = SeaTakes.Wide(loop) || loop == EarLoop.Ears;
+            var v = Voices.Loop(SeaByEarGroups.Of(loop), null, transform, loop <= EarLoop.Tops, round ? 0f : SeaTakes.NearOfALoop, round ? 0f : SeaTakes.FarOfALoop);
+            v.bed = loop == EarLoop.Ears ? AllRound.Wind : round ? AllRound.Sea : AllRound.None;
+            voices[i] = v;
+            LoopsHeld.Into(v, SeaTakes.Of(loop), SeaTakes.Folder, 60 + i);
+        }
+    }
 
     void OnDisable()
     {
         foreach (var v in voices) Voices.Forget(v);
         System.Array.Clear(voices, 0, voices.Length);
-        banks?.Forget();
-        banks = null;
         boat = null;
     }
 
@@ -37,8 +46,7 @@ public class SeaByEarSound : MonoBehaviour
         using var cost = Cost.Of("SeaByEarSound.Update");
         var sea = theSea.InScene;
         var cam = Camera.main;
-        if (sea == null || cam == null || banks == null) return;
-        if (!banks.Done) Read();
+        if (sea == null || cam == null) return;
         since += GameClock.Step;
         if (since < Often) return;
         float dt = Mathf.Min(since, 0.1f);
@@ -50,22 +58,8 @@ public class SeaByEarSound : MonoBehaviour
         foreach (var shot in ears.shots.due)
         {
             var plan = SeaTakes.Of(shot.sound);
-            Voices.Play(SeaByEarGroups.Of(shot.sound), banks.Take(shot.sound, shot.count), shot.at, shot.loud * plan.level * Volume, shot.pitch, plan.near, plan.far);
-        }
-    }
-
-    void Read()
-    {
-        banks.Read();
-        for (int i = 0; i < SeaByEar.LoopCount; i++)
-        {
-            var loop = (EarLoop)i;
-            var clip = banks.Loop(loop);
-            if (clip == null || voices[i] != null) continue;
-            bool round = SeaTakes.Wide(loop) || loop == EarLoop.Ears;
-            var v = Voices.Loop(SeaByEarGroups.Of(loop), Voices.Another(clip, 60 + i), transform, loop <= EarLoop.Tops, round ? 0f : SeaTakes.NearOfALoop, round ? 0f : SeaTakes.FarOfALoop);
-            v.bed = loop == EarLoop.Ears ? AllRound.Wind : round ? AllRound.Sea : AllRound.None;
-            voices[i] = v;
+            int take = SeaTakes.TakeOf(shot.sound, shot.count);
+            OneShots.Play(SeaByEarGroups.Of(shot.sound), SeaBanks.Of(shot.sound), plan.Start(take), plan.lengths[take], shot.at, shot.loud * plan.level * Volume, shot.pitch, plan.near, plan.far);
         }
     }
 
@@ -75,7 +69,7 @@ public class SeaByEarSound : MonoBehaviour
         var v = voices[(int)loop];
         if (v == null) return;
         var s = v.source;
-        s.volume = Mathf.Lerp(s.volume, Mathf.Clamp01(heard.loud) * Volume * NewSounds.Unlifted * EarLevels.Of(v.group), 1f - Mathf.Exp(-dt / 0.15f));
+        s.volume = Mathf.Lerp(s.volume, Mathf.Clamp01(heard.loud * Volume * NewSounds.Unlifted * EarLevels.Of(v.group)), 1f - Mathf.Exp(-dt / 0.15f));
         if (v.placed) s.transform.position = heard.at;
         float pitch = s.pitch;
         LoopPitch.Ease(ref pitch, ref v.written, ref v.ownPitch, heard.pitch, dt, Voices.Lift);
@@ -152,11 +146,17 @@ public class SeaByEarSound : MonoBehaviour
             ear = eye, wind = wind, crestVelocity = crest, strength = sea.weather.windStrength, hs = sea.Waves.SignificantHeight,
             over = sea.HeightAt(eye) - sea.level, ahead = sea.HeightAt(eye - crest * OpenSeaHeard.ComingAhead) - sea.level,
             gustAtEar = sea.Gust(SeaByEar.GustAsked(eye, drift, SeaByEar.EarsLead)), gustAtRig = sea.Gust(SeaByEar.GustAsked(eye, drift, SeaByEar.EarsLead + SeaByEar.RigLead)),
-            gustFar = sea.Gust(SeaByEar.FarGustAsked(eye, wind)), below = below > 0.002f ? below : 0f, walled = EarsHeard.Now.inside, lee = EarsHeard.Now.Lee * Sounds.Stirring, still = EarsHeard.Now.Still, ashore = EarsHeard.Now.SeaHeard, flying = Flying(),
+            gustFar = sea.Gust(SeaByEar.FarGustAsked(eye, wind)), below = below > 0.002f ? below : 0f, walled = EarsHeard.Now.inside, lee = EarsHeard.Now.Lee * Sounds.Stirring, still = EarsHeard.Now.Still, ashore = EarsHeard.Now.SeaHeard * Ashore(eye, sea), flying = Flying(),
         };
     }
 
     const float EyeHigh = 1.55f;
+
+    static float Ashore(Vector3 eye, Sea sea)
+    {
+        var isles = Islands.Instance;
+        return SeaRecipes.Ashore(isles != null ? sea.level - isles.HeightAt(new Vector2(eye.x, eye.z)) : 100f);
+    }
 
     static float Flying()
     {

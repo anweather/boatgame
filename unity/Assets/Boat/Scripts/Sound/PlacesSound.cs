@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The sounds that belong to a place, behind -ears: the surf from five points along its breaking line (SurfLine, #1512), the groves and woods as the gust reaches each (Groves, #1514) and the rain on what is near with the drip after (RainOn, #1430); their loops made from the recordings on another thread the first time one is near. On the listener, put there by EarsHeard. Unity's thin side: the sums are in the plain files.
+// The sounds that belong to a place, behind -ears: the surf from five points along its breaking line (SurfLine, #1512), the groves and woods as the gust reaches each (Groves, #1514) and the rain on what is near with the drip after (RainOn, #1430); their loops asked for the first time one is near (LoopsHeld), the rain's let go a minute after the last drip. On the listener, put there by EarsHeard. Unity's thin side: the sums are in the plain files.
 public class PlacesSound : MonoBehaviour
 {
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
-    public const float ChooseEvery = 0.5f;
+    public const float ChooseEvery = 0.5f, LetsGoAfter = 60f;
 
     public float Leafy { get; private set; }
 
@@ -18,8 +18,6 @@ public class PlacesSound : MonoBehaviour
     readonly Groves.Heard[] held = new Groves.Heard[Groves.Most];
     readonly RainOn rainOn = new();
     readonly List<SurfBed> beds = new();
-    readonly Dictionary<string, System.Threading.Tasks.Task<float[]>> making = new();
-    readonly Dictionary<string, AudioClip> clips = new();
     readonly Dictionary<RaisedIsland, Groves> planted = new();
     readonly List<RaisedIsland> gone = new();
     Groves groves;
@@ -27,6 +25,7 @@ public class PlacesSound : MonoBehaviour
     float nextLook, nextChoose, surfFar = -1f;
     readonly float[] landBetween = { 1f, 1f, 1f, 1f, 1f };
     int sheltering;
+    float dry;
 
     void OnDisable()
     {
@@ -38,9 +37,6 @@ public class PlacesSound : MonoBehaviour
             }
         System.Array.Clear(stoodAt, 0, stoodAt.Length);
         System.Array.Clear(held, 0, held.Length);
-        foreach (var clip in clips.Values) if (clip != null) Destroy(clip);
-        clips.Clear();
-        making.Clear();
         planted.Clear();
         surfFar = -1f;
     }
@@ -58,37 +54,9 @@ public class PlacesSound : MonoBehaviour
         Raining(sea);
     }
 
-    AudioClip Made(PartsPlan plan)
+    static void Loop(Voice voice, PartsPlan plan, int seed)
     {
-        if (clips.TryGetValue(plan.name, out var clip)) return clip;
-        if (!making.TryGetValue(plan.name, out var made))
-        {
-            var bank = Resources.Load<AudioClip>(RecordedParts.Folder + RecordedParts.PlacesFolder + plan.name);
-            if (bank == null || bank.channels != 1 || bank.frequency != Noise.Rate || !bank.LoadAudioData())
-            {
-                Debug.LogWarning($"PlacesSound: no mono {Noise.Rate} Hz bank {plan.name}; it is not heard");
-                clips[plan.name] = null;
-                return null;
-            }
-            var data = new float[bank.samples];
-            bank.GetData(data, 0);
-            Resources.UnloadAsset(bank);
-            making[plan.name] = System.Threading.Tasks.Task.Run(() => RecordedParts.PlaceLoop(plan, data, Noise.Rate));
-            return null;
-        }
-        if (!made.IsCompletedSuccessfully) return null;
-        making.Remove(plan.name);
-        return clips[plan.name] = Noise.Clip(plan.name, made.Result);
-    }
-
-    AudioClip Needles()
-    {
-        const string name = "needles";
-        if (clips.TryGetValue(name, out var clip)) return clip;
-        if (!making.TryGetValue(name, out var made)) making[name] = made = System.Threading.Tasks.Task.Run(() => WoodRecipes.Needles.Looped());
-        if (!made.IsCompletedSuccessfully) return null;
-        making.Remove(name);
-        return clips[name] = Noise.Clip(name, made.Result);
+        LoopsHeld.Into(voice, plan, RecordedParts.Folder + RecordedParts.PlacesFolder, seed, bank => RecordedParts.PlaceLoop(plan, bank, Noise.Rate));
     }
 
     void Surfing(Vector3 ear, Sea sea, Islands isles)
@@ -117,7 +85,8 @@ public class PlacesSound : MonoBehaviour
             if (surf[i] == null)
             {
                 if (p.share <= 0f) continue;
-                surf[i] = Voices.Loop("Surf", Voices.Another(RecordedSounds.Loop(RecordedParts.Surf, WorldRecipes.SurfPlayed), 40 + i), null, true, SurfLine.Near, far);
+                surf[i] = Voices.Loop("Surf", null, null, true, SurfLine.Near, far);
+                LoopsHeld.Into(surf[i], RecordedParts.Surf, RecordedParts.Folder, 40 + i);
                 surf[i].fall = _ => 1f;
             }
             if (surfFar != far) Voices.Reaches(surf[i], SurfLine.Near, far);
@@ -190,16 +159,25 @@ public class PlacesSound : MonoBehaviour
             if (stand == null) continue;
             if (stands[i] == null)
             {
-                var clip = stand.kind == Groves.Kind.Needle ? Needles() : Made(RecordedParts.OfGrove(stand.kind));
-                if (clip == null) continue;
-                stands[i] = Voices.Loop("Wood", clip, null, true, Groves.Near, Groves.Within);
+                stands[i] = Voices.Loop("Wood", null, null, true, Groves.Near, Groves.Within);
+                if (stand.kind == Groves.Kind.Needle) LoopsHeld.Into(stands[i], WoodRecipes.Needles, 80 + i);
+                else Loop(stands[i], RecordedParts.OfGrove(stand.kind), 80 + i);
                 stands[i].fall = Groves.Fall;
-                stands[i].source.timeSamples = (int)((long)clip.samples * i / held.Length);
                 var at = stand.at + centre;
                 stands[i].source.transform.position = new Vector3(at.x, Mathf.Max(isles.HeightAt(at), sea.level) + Groves.High, at.y);
             }
             stands[i].source.volume = Mathf.Clamp01(Groves.Level * held[i].worked * Truly.Share("Wood"));
             stands[i].source.pitch = Groves.Pitch(held[i].worked);
+        }
+    }
+
+    void Dry()
+    {
+        for (int k = 0; k < rains.Length; k++)
+        {
+            if (rains[k] == null) continue;
+            Voices.Forget(rains[k]);
+            rains[k] = null;
         }
     }
 
@@ -211,6 +189,12 @@ public class PlacesSound : MonoBehaviour
         if (ears == null) return;
         float falling = sky != null ? Mathf.Max(sky.Here.Rain, sky.Here.rainSheet) : 0f;
         rainOn.Hear(ears.hits, EarsHeard.Now, falling, GameClock.Step);
+        if (falling > 0f || rainOn.Soaked > 0f) dry = 0f;
+        else if ((dry += GameClock.Step) > LetsGoAfter)
+        {
+            Dry();
+            return;
+        }
         for (int k = 0; k < RainOn.Count; k++)
         {
             float loud = Mathf.Clamp01(rainOn.loud[k] * Truly.RainOnThings * EarLevels.Of("Rain"));
@@ -218,12 +202,10 @@ public class PlacesSound : MonoBehaviour
             {
                 if (loud < 0.004f) continue;
                 var on = (RainOn.On)k;
-                var clip = Made(RecordedParts.OfRain(on));
-                if (clip == null) continue;
-                rains[k] = Voices.Loop("Rain", clip, null, true);
+                rains[k] = Voices.Loop("Rain", null, null, true);
+                Loop(rains[k], RecordedParts.OfRain(on), 90 + k);
                 rains[k].onThings = true;
                 rains[k].topHz = RainOn.HzOf(on);
-                rains[k].source.timeSamples = (int)((long)clip.samples * k / RainOn.Count);
             }
             rains[k].from = rainOn.from[k];
             rains[k].source.volume = Mathf.Lerp(rains[k].source.volume, loud, 1f - Mathf.Exp(-GameClock.Step / 0.3f));

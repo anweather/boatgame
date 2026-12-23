@@ -99,6 +99,7 @@ public sealed class HumsHeard : MonoBehaviour, Hums.IAnswer, SungHere.IAnswer
         p.source.minDistance = p.near;
         p.source.maxDistance = p.far;
         p.source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, Voices.Curve(p.near, p.far));
+        if (NewSounds.Ears) Voices.Placed(p.source, p.near, p.far);
         Look(p);
         p.loud = p.wantLoud;
         p.cut = p.wantCut;
@@ -113,7 +114,7 @@ public sealed class HumsHeard : MonoBehaviour, Hums.IAnswer, SungHere.IAnswer
     {
         p.looks = GameClock.Next(Looks);
         var ear = Camera.main;
-        if (ear == null) return;
+        if (ear == null || NewSounds.Ears) return;
         bool behind = Physics.Linecast(ear.transform.position, p.source.transform.position, out var hit, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && (hit.point - ear.transform.position).magnitude > 0.5f && (hit.point - p.source.transform.position).magnitude > 0.45f;
         p.wantLoud = behind ? BehindLoud : 1f;
         p.wantCut = behind ? Behind : Open;

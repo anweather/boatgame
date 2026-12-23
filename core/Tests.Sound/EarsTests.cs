@@ -175,7 +175,7 @@ public class EarsTests
         var clip = Hiss(20f, 0.3f);
         float[] Run()
         {
-            var run = new EndlessRun(EndlessRun.Packed(clip), Noise.Rate, 9);
+            var run = new EndlessRun(HeldSamples.Of(clip), Noise.Rate, 9);
             var all = new List<float>();
             var block = new float[4096];
             for (int i = 0; i < 300; i++)

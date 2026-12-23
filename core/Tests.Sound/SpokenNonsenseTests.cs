@@ -20,7 +20,7 @@ public class SpokenNonsenseTests
                 for (int i = 0; i < period; i++) bank[b * length + k * period + i] = 0.4f * Mathf.Exp(-i / 24f) * Mathf.Cos(2f * Mathf.PI * i * (500f + 90f * b) / Noise.Rate);
             text += $"{b * length} {length} 119.8 0,{length / 2},{length} 0 {string.Join(" ", Enumerable.Repeat(period, count - 1))}\n";
         }
-        return new SpokenBits(text, bank);
+        return new SpokenBits(text, HeldSamples.Of(bank));
     }
 
     static HumLine Line(float pitch, int moment = 1)
@@ -94,7 +94,7 @@ public class SpokenNonsenseTests
     {
         var d = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
         while (!Directory.Exists(Path.Combine(d.FullName, "unity", "Assets"))) d = d.Parent;
-        var bits = new SpokenBits(File.ReadAllText(Path.Combine(d.FullName, "unity", "Assets", "Resources", "LivingSound", "speech_marks.txt")), new float[60 * Noise.Rate]);
+        var bits = new SpokenBits(File.ReadAllText(Path.Combine(d.FullName, "unity", "Assets", "Resources", "LivingSound", "speech_marks.txt")), new HeldSamples(new short[60 * Noise.Rate]));
         Assert.IsTrue(bits.speakers.Exists(s => s.who == "man") && bits.speakers.Exists(s => s.who == "woman"));
         foreach (var s in bits.speakers)
             foreach (var b in s.bits)

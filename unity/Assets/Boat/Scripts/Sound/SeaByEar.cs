@@ -19,6 +19,7 @@ public sealed class SeaByEar
 {
     public static readonly int LoopCount = System.Enum.GetValues(typeof(EarLoop)).Length;
 
+    public const float Played = 0.7f, Loudest = 5f;
     public const float EarsLead = 1.5f, RigLead = 0.4f, TopsOff = 45f, WindOff = 5f;
     public const float ChuckleFrom = 0.25f, HissFrom = 2f, HissFull = 5.5f, ThroughPlanks = 0.28f, DullerThroughPlanks = 0.78f, FramesOnDeck = 0.3f;
 
@@ -62,7 +63,7 @@ public sealed class SeaByEar
 
     void Set(EarLoop loop, float loud, float pitch, Vector3 at)
     {
-        loops[(int)loop] = new EarVoice { loud = Mathf.Clamp01(loud), pitch = pitch, at = at };
+        loops[(int)loop] = new EarVoice { loud = Mathf.Clamp(loud, 0f, Loudest), pitch = pitch, at = at };
     }
 
     void Sea(SeaFelt s, float open)

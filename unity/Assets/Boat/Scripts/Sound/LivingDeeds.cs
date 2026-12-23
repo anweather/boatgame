@@ -98,7 +98,7 @@ public static class LivingDeeds
 
         Thing("bone", "try-works", "bone-try", 6.5f, 0.6f, 3f, 110f, new[] { 7f, 18f }, loose: 0.05f, own: true),
         Thing("bone", "home", "bone-baleen", 47f, 0.34f, 2f, 40f, own: true),
-        Thing("cap", "home", "cap-drip", 19f, 0.34f, 2f, 38f, own: true),
+        Thing("cap", "home", "cap-drip", 47f, 0.09f, 2f, 38f, own: true),
         Thing("cone", "market", "cone-knap", 2.1f, 0.5f, 2f, 85f, new[] { 7f, 11.8f, 14.8f, 18f }, 15f, 10f, 0.5f, own: true),
         Thing("giant", "home", "giant-rope", 41f, 0.42f, 2.2f, 48f, own: true),
         Thing("hulks", "home", "hulks-hull", 33f, 0.46f, 2.6f, 55f, own: true),
@@ -109,7 +109,7 @@ public static class LivingDeeds
         Trade("bone", "comb carver", "bone-rasp", 3f, 15f, 9f, 0.42f, 38f),
         Trade("bone", "baleen weaver", "bone-baleen", 5f, 0f, 0f, 0.36f, 34f, 0.6f),
         Thing("cap", "spore mill", "cap-quern", 5.6f, 0.6f, 2.2f, 120f, Works, loose: 0.02f, own: true),
-        Thing("cap", "well", "cap-drip", 3.7f, 0.5f, 1.6f, 60f, null, loose: 0.7f, own: true),
+        Thing("cap", "well", "cap-drip", 11f, 0.1f, 1.6f, 60f, null, loose: 0.7f, own: true),
         Thing("cap", "bridge", "cap-boards", 13f, 0.42f, 3f, 70f, new[] { 6f, 22f }, own: true),
         Trade("cap", "spore miller", "cap-quern", 5.6f, 0f, 0f, 0.36f, 40f, 0.02f),
         Thing("chalk", "field", "chalk-sheep", 9f, 0.44f, 8f, 260f, new[] { 5.5f, 20f }, own: true),

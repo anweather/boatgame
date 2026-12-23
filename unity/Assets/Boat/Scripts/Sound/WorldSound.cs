@@ -35,14 +35,42 @@ public class WorldSound : MonoBehaviour
 
     void OnEnable()
     {
-        if (!NewSounds.Ears) surf = Voices.Loop("Surf", RecordedSounds.Loop(RecordedParts.Surf, WorldRecipes.SurfPlayed), transform, true, 10f, 450f);
+        if (NewSounds.Ears)
+        {
+            Eared();
+            return;
+        }
+        surf = Voices.Loop("Surf", RecordedSounds.Loop(RecordedParts.Surf, WorldRecipes.SurfPlayed), transform, true, 10f, 450f);
         surfRun = NewSounds.On && !NewSounds.Recorded ? Voices.Loop("Surf", Noise.Loop(WorldRecipes.SurfRun), transform, true, 10f, 450f) : null;
         falls = Voices.Loop("Falls", RecordedSounds.Loop(RecordedParts.Falls, WorldRecipes.FallsPlayed), transform, true, FallsNear, FallsFar);
         falls.fall = d => Voices.Fall(FallsNear, FallsFar, d, FallsSteep);
-        if (falls.source.TryGetComponent<EarPathPlayed>(out var way)) way.steep = FallsSteep;
         falls.source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, Voices.Curve(FallsNear, FallsFar, FallsSteep));
         stream = Voices.Loop("Stream", RecordedSounds.Loop(RecordedParts.Stream, WorldRecipes.StreamPlayed), transform, true, StreamNear, StreamFar);
         cries = System.Array.ConvertAll(WorldRecipes.CriesPlayed, r => Noise.Once(r));
+    }
+
+    void Eared()
+    {
+        falls = Voices.Loop("Falls", null, transform, true, FallsNear, FallsFar);
+        falls.fall = d => Voices.Fall(FallsNear, FallsFar, d, FallsSteep);
+        stream = Voices.Loop("Stream", null, transform, true, StreamNear, StreamFar);
+    }
+
+    bool fallsAsked;
+
+    void FallsComeNear()
+    {
+        if (!NewSounds.Ears || fallsAsked) return;
+        fallsAsked = true;
+        LoopsHeld.Into(falls, RecordedParts.Falls, RecordedParts.Folder, 25);
+        LoopsHeld.Into(stream, RecordedParts.Stream, RecordedParts.Folder, 26);
+    }
+
+    Voice Fire(int i, float size)
+    {
+        var v = Voices.Loop("Fire", null, transform, false, 1.5f * Mathf.Max(size, 0.4f), 70f * Mathf.Max(size, 0.4f));
+        LoopsHeld.Into(v, RecordedParts.Fire, RecordedParts.Folder, i + 1);
+        return v;
     }
 
     void OnDisable()
@@ -97,11 +125,16 @@ public class WorldSound : MonoBehaviour
         {
             int i = fires.Count;
             var (at, size) = village.FireAt(i);
+            if (NewSounds.Ears)
+            {
+                fires.Add(Fire(i, size));
+                continue;
+            }
             bool shared = NewSounds.On || NewSounds.Recorded;
             if (shared && fireShared == null) fireShared = RecordedSounds.Loop(RecordedParts.Fire, WorldRecipes.Fire2);
-            var clip = shared ? NewSounds.Ears ? Voices.Another(fireShared, i + 1) : fireShared : Noise.Loop(WorldRecipes.Fire(i));
+            var clip = shared ? fireShared : Noise.Loop(WorldRecipes.Fire(i));
             var v = Voices.Loop("Fire", clip, transform, false, 1.5f * Mathf.Max(size, 0.4f), 70f * Mathf.Max(size, 0.4f));
-            if (shared && !NewSounds.Ears) v.source.timeSamples = (int)(clip.samples * WorldRecipes.FireStart(i));
+            if (shared) v.source.timeSamples = (int)(clip.samples * WorldRecipes.FireStart(i));
             v.source.transform.position = at;
             fires.Add(v);
         }
@@ -195,6 +228,7 @@ public class WorldSound : MonoBehaviour
             stream.source.volume = Mathf.Lerp(stream.source.volume, 0f, k);
             return;
         }
+        FallsComeNear();
         var t = fallsOf;
         falls.source.transform.position = new Vector3(t.Pool.x, t.poolLevel + 3f, t.Pool.y);
         falls.source.volume = Mathf.Lerp(falls.source.volume, FallsLevel * Truly.Share("Falls"), k);
@@ -211,11 +245,16 @@ public class WorldSound : MonoBehaviour
             if (colony.crowd > 1 && (colony.roost - ear).magnitude is var off && off < least) (crowd, least) = (colony, off);
         if (crowd == null && rookery == null) return;
         using var cost = Cost.Of("WorldSound.Rookery");
-        rookeryMade ??= System.Threading.Tasks.Task.Run(() => HereRecipes.Rookery.Looped());
+        if (NewSounds.Ears && rookery == null)
+        {
+            rookery = Voices.Loop("Birds", null, transform, true, BirdsMurmur.Near, BirdsMurmur.Far);
+            LoopsHeld.Into(rookery, HereRecipes.Rookery, 27);
+        }
+        if (!NewSounds.Ears) rookeryMade ??= System.Threading.Tasks.Task.Run(() => HereRecipes.Rookery.Looped());
         if (rookery == null)
         {
             if (!rookeryMade.IsCompletedSuccessfully) return;
-            rookery = Voices.Loop("Birds", NewSounds.Ears ? Noise.Endless(HereRecipes.Rookery.name, rookeryMade.Result) : Noise.Clip(HereRecipes.Rookery.name, rookeryMade.Result), transform, true, BirdsMurmur.Near, BirdsMurmur.Far);
+            rookery = Voices.Loop("Birds", Noise.Clip(HereRecipes.Rookery.name, rookeryMade.Result), transform, true, BirdsMurmur.Near, BirdsMurmur.Far);
         }
         double clock = GameClock.World;
         float want = 0f;
@@ -328,7 +367,8 @@ public class WorldSound : MonoBehaviour
                 if (at.doing != BirdDoing.Alarmed && (h >> 20) % 3u == beat % 3) continue;
                 int kind = colony.kind.name.Contains("frigate") || colony.kind.hunter ? 2 : colony.kind.name.Contains("booby") ? 1 : 0;
                 float pitch = 0.9f + 0.2f * ((h >> 4) % 100u) / 100f;
-                Voices.Play("Birds", cries[kind], at.at, CryLevel, pitch, 4f, CriesWithin);
+                if (NewSounds.Ears) OneShots.Play("Birds", WorldRecipes.CriesPlayed[kind], at.at, CryLevel, pitch, 4f, CriesWithin);
+                else Voices.Play("Birds", cries[kind], at.at, CryLevel, pitch, 4f, CriesWithin);
             }
         }
     }

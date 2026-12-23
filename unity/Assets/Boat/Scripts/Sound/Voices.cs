@@ -47,7 +47,7 @@ public static class Voices
     static Playing[] playing;
     static (Vector3 at, float near, float far)[] places;
     static readonly Dictionary<Voice, (LoopAsleep sleep, AudioClip clip)> asleep = new();
-    static readonly Dictionary<AudioClip, short[]> endless = new();
+    static readonly Dictionary<AudioClip, HeldSamples> endless = new();
 
     static void MakePool()
     {
@@ -101,6 +101,15 @@ public static class Voices
         return path;
     }
 
+    public static void Placed(AudioSource source, float near, float far)
+    {
+        var path = Path(source, null);
+        path.near = near;
+        path.far = far;
+        source.spatialBlend = 0f;
+        if (EarsHeard.On) EarsHeard.Instance.Begins(path);
+    }
+
     public static void Reaches(Voice voice, float near, float far)
     {
         voice.near = near;
@@ -110,11 +119,21 @@ public static class Voices
         path.far = far;
     }
 
+    public static void Given(Voice voice, AudioClip clip)
+    {
+        voice.source.clip = clip;
+        if (voice.source.TryGetComponent<EarPathPlayed>(out var path)) path.Again();
+        voice.source.Play();
+    }
+
+    const float LetsGoAfter = 120f;
+
     public static void Forget(Voice voice)
     {
         if (voice == null) return;
         Loops.Remove(voice);
         asleep.Remove(voice);
+        LoopsHeld.Leaves(voice);
         if (voice.source == null) return;
         Dropped(voice.source.clip);
         Object.Destroy(voice.source.gameObject);
@@ -215,12 +234,25 @@ public static class Voices
         if (!Ear.HasValue) return;
         foreach (var v in Loops)
         {
-            if (v.source == null || v.source.clip == null) continue;
+            if (v.source == null) continue;
+            if (v.source.clip == null)
+            {
+                if (LoopsHeld.Rests(v) && v.source.volume * Gain(v, Ear.Value) > WhichPlays.Wakes) LoopsHeld.Wakes(v);
+                continue;
+            }
             var clip = v.source.clip;
             if (!asleep.TryGetValue(v, out var held) || held.clip != clip) asleep[v] = held = (new LoopAsleep(), clip);
             var sleep = held.sleep;
             bool slept = sleep.Asleep;
-            if (!sleep.Step(v.source.volume * Gain(v, Ear.Value), v.source.pitch, dt, clip.frequency, clip.samples, slept ? 0 : v.source.timeSamples)) continue;
+            if (!sleep.Step(v.source.volume * Gain(v, Ear.Value), v.source.pitch, dt, clip.frequency, clip.samples, slept ? 0 : v.source.timeSamples))
+            {
+                if (sleep.Asleep && sleep.For > LetsGoAfter && LoopsHeld.LetsGo(v))
+                {
+                    v.source.clip = null;
+                    Dropped(clip);
+                }
+                continue;
+            }
             if (!slept) v.source.Pause();
             else if (!v.source.isPlaying)
             {
@@ -266,7 +298,7 @@ public static class Voices
         return v.loud * (v.fall != null ? v.fall(distance) : Fall(v.near, v.far, distance));
     }
 
-    public static void Endless(AudioClip clip, short[] samples) => endless[clip] = samples;
+    public static void Endless(AudioClip clip, HeldSamples samples) => endless[clip] = samples;
 
     public static AudioClip Another(AudioClip clip, int seed) => Noise.Endless(clip.name, endless[clip], seed);
 
@@ -275,7 +307,7 @@ public static class Voices
         if (clip == null) return null;
         if (!data.TryGetValue(clip, out var d))
         {
-            if (endless.TryGetValue(clip, out var packed)) d = EndlessRun.Unpacked(packed);
+            if (endless.TryGetValue(clip, out var packed)) d = packed.Unpacked();
             else
             {
                 d = new float[clip.samples * clip.channels];

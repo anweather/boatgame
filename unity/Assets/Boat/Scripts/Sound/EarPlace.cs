@@ -77,7 +77,7 @@ public struct EarPlace
 
     public static EarPlace Outdoors => new() { open = 1f, wind = 1f, sea = 1f, throughWalls = 1f, throughWallsHz = Farness.OpenHz };
 
-    public const float WindFrom = 1.5f, WindClear = 24f, LeastWind = 0.12f, Cracks = 0.012f, LeastThrough = 0.15f, Ridge = 1.45f, RidgeAt = 18f;
+    public const float WindFrom = 1.5f, WindClear = 24f, LeastWind = 0.12f, Cracks = 0.012f, LeastThrough = 0.3f, Ridge = 1.45f, RidgeAt = 18f;
 
     public static EarPlace Of(EarHit[] hits, Vector2 windFrom, float leafy, float lee, float height, float sea)
     {

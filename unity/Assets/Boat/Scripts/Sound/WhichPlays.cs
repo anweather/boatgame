@@ -64,6 +64,8 @@ public sealed class LoopAsleep
 
     public int At => (int)at;
 
+    public float For { get; private set; }
+
     public bool Step(float loud, float pitch, float dt, int rate, int length, int heardAt)
     {
         if (!Asleep)
@@ -71,8 +73,10 @@ public sealed class LoopAsleep
             at = heardAt;
             quiet = loud < WhichPlays.Silent ? quiet + dt : 0f;
             Asleep = quiet > WhichPlays.Sleeps;
+            For = 0f;
             return Asleep;
         }
+        For += dt;
         if (length > 0) at = (at + pitch * (double)dt * rate) % length;
         if (loud <= WhichPlays.Wakes) return false;
         Asleep = false;

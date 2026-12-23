@@ -18,11 +18,13 @@ public static class OpenSeaHeard
 
     public static float Loud(int sea, float strength, float hs)
     {
-        float woken = Mathf.Clamp01(0.06f + 0.05f * hs + 0.9f * Mathf.InverseLerp(0.15f, stateAt[0], strength));
+        float woken = Mathf.Clamp01(0.4f + 0.1f * hs + 0.9f * Mathf.InverseLerp(0.15f, stateAt[0], strength));
         return Share(sea, strength) * stateLoud[sea] * woken;
     }
 
-    public static float InTheEars(float air) => 0.95f * Mathf.Pow(Mathf.Clamp01((air - 0.8f) / 30f), 1.35f);
+    public const float BehindTheEars = 7f;
+
+    public static float InTheEars(float air) => Truly.Volume("ears", Truly.Wind(air) - BehindTheEars) / (SeaByEar.Played * NewSounds.Unlifted) * Mathf.InverseLerp(0.4f, 2f, air);
 
     public static float EarsPitch(float air) => 0.86f + 0.0085f * Mathf.Min(air, 40f);
 

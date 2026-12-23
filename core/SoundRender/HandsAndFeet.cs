@@ -10,7 +10,7 @@ public static class HandsAndFeet
     public enum Way { Now, Before, New }
 
     const float Sea = 0.7f;
-    static float[] bank;
+    static HeldSamples bank;
     static readonly Dictionary<string, float[]> beds = new();
     static bool bare;
 
@@ -336,7 +336,7 @@ public static class HandsAndFeet
     {
         bare = alone;
         Directory.CreateDirectory(folder);
-        bank = Track.ReadWav(Path.Combine(banks, "touch.wav"));
+        bank = HeldSamples.Of(Track.ReadWav(Path.Combine(banks, "touch.wav")));
         NewSounds.On = true;
         foreach (var plan in new[] { RecordedParts.Sea, RecordedParts.Surf, RecordedParts.Wind, RecordedParts.Fire }) beds[plan.name] = PartsMixer.Loop(plan, Track.ReadWav(Path.Combine(banks, plan.name + ".wav")), Noise.Rate);
         beds["leaves"] = WoodRecipes.Of(WoodVoices.Voice.Leaves).Looped();

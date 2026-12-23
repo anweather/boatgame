@@ -98,8 +98,36 @@ public sealed class TownSound : MonoBehaviour
         }
         var read = TownSounds.Read(text);
         if (lived) read.sounds.RemoveAll(s => TownOrLiving.BringsItself(s.clip));
+        if (NewSounds.Ears)
+        {
+            Reads(here, read);
+            return;
+        }
         foreach (var s in read.sounds)
             if (s.walks == null && !clips.ContainsKey(s.clip) && !Cut(s.clip, read.clips[s.clip])) return;
+        Laid(here, read);
+    }
+
+    void Reads(TownHeard here, TownSounds read)
+    {
+        var due = new HashSet<string>();
+        foreach (var s in read.sounds) if (s.walks == null) due.Add(s.clip);
+        bool wasLived = lived;
+        foreach (string name in new List<string>(due))
+        {
+            var clip = read.clips[name];
+            BankReader.Ask(Folder + System.IO.Path.GetFileNameWithoutExtension(clip.file), bank =>
+            {
+                if (bank == null || of != here || lived != wasLived) return;
+                if (!clips.ContainsKey(name)) clips[name] = Cut(name, clip, bank.Unpacked(), bank.rate);
+                due.Remove(name);
+                if (due.Count == 0) Laid(here, read);
+            }, true);
+        }
+    }
+
+    void Laid(TownHeard here, TownSounds read)
+    {
         (town, shape) = (read, ShapeOf(here));
         for (int i = 0; i < TownHearing.Most; i++)
         {
@@ -122,7 +150,13 @@ public sealed class TownSound : MonoBehaviour
         }
         var data = new float[whole.samples];
         whole.GetData(data, 0);
-        int rate = whole.frequency;
+        clips[name] = Cut(name, clip, data, whole.frequency);
+        Resources.UnloadAsset(whole);
+        return true;
+    }
+
+    static AudioClip[] Cut(string name, TownSounds.Clip clip, float[] data, int rate)
+    {
         AudioClip Part(double from, double lasts)
         {
             int a = Mathf.Clamp((int)(from * rate), 0, data.Length - 1), n = Mathf.Clamp(Mathf.RoundToInt((float)lasts * rate), 1, data.Length - a);
@@ -132,9 +166,7 @@ public sealed class TownSound : MonoBehaviour
             made.SetData(part, 0);
             return made;
         }
-        clips[name] = clip.Loops ? new[] { Part(clip.loopFrom, clip.loopLong) } : System.Array.ConvertAll(clip.takes, t => Part(t[0], t[1]));
-        Resources.UnloadAsset(whole);
-        return true;
+        return clip.Loops ? new[] { Part(clip.loopFrom, clip.loopLong) } : System.Array.ConvertAll(clip.takes, t => Part(t[0], t[1]));
     }
 
     static double[] D(Vector3 v) => new double[] { v.x, v.y, v.z };

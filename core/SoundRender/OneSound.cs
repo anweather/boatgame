@@ -73,16 +73,16 @@ public sealed class OneSound
     {
         public readonly string root;
         public readonly Voyage.Clips clips;
-        public float[] touch;
+        public HeldSamples touch;
         public LivingClips living;
 
         public Banks(string root, Voyage.Clips clips)
         {
             this.root = root;
             this.clips = clips;
-            touch = Track.ReadWav(Path.Combine(root, "touch.wav"));
+            touch = HeldSamples.Of(Track.ReadWav(Path.Combine(root, "touch.wav")));
             string living = Path.Combine(root, "living");
-            SpokenBits.Here = new SpokenBits(File.ReadAllText(Path.Combine(living, SpokenBits.MarksFile + ".txt")), Wav("living/" + SpokenBits.File));
+            SpokenBits.Here = new SpokenBits(File.ReadAllText(Path.Combine(living, SpokenBits.MarksFile + ".txt")), HeldSamples.Of(Wav("living/" + SpokenBits.File)));
             this.living = new LivingClips(File.ReadAllText(Path.Combine(living, "clips.txt")));
         }
 
@@ -275,7 +275,7 @@ public sealed class OneSound
         }
         var f = new SeaFelt
         {
-            ear = ear, wind = wind, crestVelocity = crest, strength = strength, hs = hs, below = below, walled = place.inside, lee = place.Lee, still = place.Still, ashore = place.SeaHeard, flying = -1f,
+            ear = ear, wind = wind, crestVelocity = crest, strength = strength, hs = hs, below = below, walled = place.inside, lee = place.Lee, still = place.Still, ashore = place.SeaHeard * (boat != null ? 1f : SeaRecipes.Ashore(-scene.ground(new Vector2(ear.x, ear.z)))), flying = -1f,
             over = boat != null ? boat.sea.HeightAt(ear) : 0f, ahead = boat != null ? boat.sea.HeightAt(ear - crest * OpenSeaHeard.ComingAhead) : 0f,
             gustAtEar = Gust(SeaByEar.GustAsked(ear, drift, SeaByEar.EarsLead), t), gustAtRig = Gust(SeaByEar.GustAsked(ear, drift, SeaByEar.EarsLead + SeaByEar.RigLead), t), gustFar = Gust(SeaByEar.FarGustAsked(ear, wind), t),
         };
@@ -295,7 +295,7 @@ public sealed class OneSound
             }
             var v = seaLoops[i];
             v.where = heard.at;
-            v.loud = Mathf.Lerp(v.loud, Mathf.Clamp01(heard.loud) * Volume * NewSounds.Unlifted * EarLevels.Of(v.group), 1f - Mathf.Exp(-Dt / 0.15f));
+            v.loud = Mathf.Lerp(v.loud, Mathf.Clamp01(heard.loud * Volume * NewSounds.Unlifted * EarLevels.Of(v.group)), 1f - Mathf.Exp(-Dt / 0.15f));
             v.pitch = Mathf.Lerp(v.pitch, heard.pitch, 0.1f);
         }
         foreach (var shot in sea.shots.due)

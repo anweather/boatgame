@@ -18,7 +18,7 @@ public static partial class LivingScenes
     {
         (folder, banks) = (into, from);
         Directory.CreateDirectory(folder);
-        SpokenBits.Here = new SpokenBits(File.ReadAllText(Path.Combine(banks, "speech.txt")), Bank("speech"));
+        SpokenBits.Here = new SpokenBits(File.ReadAllText(Path.Combine(banks, "speech.txt")), HeldSamples.Of(Bank("speech")));
         if (File.Exists(Path.Combine(banks, "clips.txt"))) clips = new LivingClips(File.ReadAllText(Path.Combine(banks, "clips.txt")));
         foreach (var w in what)
         {

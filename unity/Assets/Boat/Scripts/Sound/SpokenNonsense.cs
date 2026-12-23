@@ -60,7 +60,7 @@ public static class SpokenNonsense
         return best;
     }
 
-    static void Lay(float[] data, float[] bank, SpokenBits.Bit bit, float[] times, Func<int, float> loud, float throat, Func<float, float> hz)
+    static void Lay(float[] data, HeldSamples bank, SpokenBits.Bit bit, float[] times, Func<int, float> loud, float throat, Func<float, float> hz)
     {
         int count = times.Length - 1;
         float whole = bit.cuts[count] / (float)Noise.Rate, stretch = Mathf.Clamp((times[count] - times[0]) / whole, ShortestStretch, LongestStretch);
@@ -111,7 +111,7 @@ public static class SpokenNonsense
         return k <= 0 ? 0 : k >= marks.Length ? marks.Length - 1 : at - marks[k - 1] < marks[k] - at ? k - 1 : k;
     }
 
-    static void Grain(float[] data, float[] bank, SpokenBits.Bit bit, int middle, float period, double at, float loud, float throat)
+    static void Grain(float[] data, HeldSamples bank, SpokenBits.Bit bit, int middle, float period, double at, float loud, float throat)
     {
         int half = (int)(period / throat), centre = (int)Math.Round(at * Noise.Rate);
         for (int j = -half; j <= half; j++)

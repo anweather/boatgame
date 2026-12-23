@@ -190,6 +190,12 @@ public static class Voyage
             var (group, recipe) = AskedRecipes.Played.First(r => r.recipe.name == name);
             int count = asked.TryGetValue(name, out int n) ? n : 0;
             asked[name] = count + 1;
+            var laid = new List<TouchLaid>();
+            if (NewSounds.Ears && HandStuffs.Asked(name, laid, count))
+            {
+                Touched(group, name, laid, at, loud, bearing, distance, near, far);
+                return;
+            }
             var takes = AskedRecipes.TakesOf(name);
             int take = takes != null ? AskedRecipes.TakeOf(name, count) : 0;
             if (takes != null) recipe = takes[take];

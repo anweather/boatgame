@@ -161,7 +161,7 @@ public class SeaByEarTests
     {
         Assert.AreEqual(4, new[] { 1.2f, 2.6f, 4f, 5.4f }.Select(s => Enumerable.Range(0, OpenSeaHeard.Seas).OrderByDescending(i => OpenSeaHeard.Loud(i, s, 1f)).First()).Distinct().Count());
         float All(float s, float hs) => Mathf.Sqrt(Enumerable.Range(0, OpenSeaHeard.Seas).Sum(i => OpenSeaHeard.Loud(i, s, hs) * OpenSeaHeard.Loud(i, s, hs)));
-        Assert.Less(All(0f, 0.3f), 0.02f);
+        Assert.Less(All(0f, 0.3f), 0.06f);
         for (float s = 0.2f; s < 6f; s += 0.1f)
         {
             Assert.GreaterOrEqual(All(s + 0.1f, 1f), All(s, 1f) - 1e-3f, $"at {s}");

@@ -77,7 +77,7 @@ public class HandsAndFeetTests
             {
                 laid.Clear();
                 StepsHeard.Lay(laid, new Footfall { on = on, speed = 1.4f, count = i, depth = 0.5f });
-                int end = TouchMixer.Mix(bank, laid, into);
+                int end = TouchMixer.Mix(HeldSamples.Of(bank), laid, into);
                 float sum = 0f, most = 0f;
                 for (int k = 0; k < end; k += 5)
                 {

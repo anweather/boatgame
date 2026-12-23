@@ -23,12 +23,12 @@ public sealed class SpokenBits
         public readonly List<Bit> bits = new();
     }
 
-    public readonly float[] bank;
+    public readonly HeldSamples bank;
     public readonly List<Speaker> speakers = new();
 
     public static SpokenBits Here { get; set; }
 
-    public SpokenBits(string text, float[] bank)
+    public SpokenBits(string text, HeldSamples bank)
     {
         this.bank = bank;
         foreach (var raw in text.Split('\n'))

@@ -74,6 +74,7 @@ public sealed class AskedSounds : Sounds.IAnswer
                 return;
             }
         }
+        if (NewSounds.Ears && Eared(name, count, at, volume, pitch, near, far, late)) return;
         if (AskedRecipes.TakesOf(name) != null)
         {
             volume *= AskedRecipes.LoudOf(name, count);
@@ -88,10 +89,45 @@ public sealed class AskedSounds : Sounds.IAnswer
         Voices.Play(GroupOf(name), clip, at, volume, pitch, near, far, HeardHere.Matters(name), late);
     }
 
+    static readonly Dictionary<string, System.Func<float[]>> sums = Sums();
+
+    static Dictionary<string, System.Func<float[]>> Sums()
+    {
+        var all = new Dictionary<string, System.Func<float[]>> { [ThunderSound.Rumble] = ThunderSound.RumbleSamples, [ThunderSound.Crack] = ThunderSound.CrackSamples };
+        foreach (var roll in ThunderSound.Rolls) all[roll] = () => ThunderSound.Samples(roll);
+        foreach (var recipe in WhaleRecipes.All) all[recipe.name] = () => recipe.Once();
+        foreach (var (_, recipe) in AskedRecipes.Played)
+        {
+            all[recipe.name] = () => recipe.Once();
+            var takes = AskedRecipes.TakesOf(recipe.name);
+            if (takes == null) continue;
+            for (int i = 1; i < takes.Length; i++)
+            {
+                var take = takes[i];
+                all[TakeName(recipe.name, i)] = () => take.Once();
+            }
+        }
+        return all;
+    }
+
+    static bool Eared(string name, int count, Vector3? at, float volume, float pitch, float near, float far, float late)
+    {
+        bool many = AskedRecipes.TakesOf(name) != null;
+        string take = many ? TakeName(name, AskedRecipes.TakeOf(name, count)) : name;
+        if (!sums.TryGetValue(take, out var make)) return false;
+        OneShots.Play(GroupOf(name), take, make, at, volume * (many ? AskedRecipes.LoudOf(name, count) : 1f), pitch * (many ? AskedRecipes.PitchOf(name, count) : 1f), near, far, HeardHere.Matters(name), late);
+        return true;
+    }
+
     public void Lifted(float lift) => Voices.Lifted(lift);
 
     public void Ready(string name)
     {
+        if (NewSounds.Ears)
+        {
+            if (sums.TryGetValue(name, out var make)) OneShots.Ahead(name, make);
+            return;
+        }
         if (clips.TryGetValue(name, out var clip) && clip != null) return;
         if (recipes.TryGetValue(name, out var made)) Noise.Ahead(name, made.make);
     }
