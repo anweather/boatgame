@@ -416,6 +416,7 @@
     <Compile Include="$(Game)City/Game/CityIndoors.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeVillageLaid.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Chart/*.cs" Link="Game/Chart/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Asks/*.cs" Link="Game/Asks/%(Filename)%(Extension)" />
     <Compile Include="$(Game)ValleyChem/ValleyCells.cs" Link="Game/ValleyChem/%(Filename)%(Extension)" />
     <Compile Include="$(Game)ValleyChem/ValleyChemistry.cs" Link="Game/ValleyChem/%(Filename)%(Extension)" />
     <Compile Include="$(Game)ValleyChem/ValleyCellLook.cs" Link="Game/ValleyChem/%(Filename)%(Extension)" />

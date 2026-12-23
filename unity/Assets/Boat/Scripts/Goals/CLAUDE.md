@@ -35,6 +35,9 @@ and paid through `Talker`'s `Journal`, purse and town's chest) and the chart rea
   only at the ask's `PaysAt`: the asker's place, or for a carry or a ferry where it is delivered, K29), `Standing(place)`
   (each paid ask's `standingGot`, its standing times `standingTimes` when paid, and `standingThere` for the place a
   delivery reached, `deliveredStanding`).
+- **`AskTerms`** (#1554, the last argument of `AskBoard.For`): only these `kinds`, `mostEach` of a thing (`mostOf` a kind), and
+  `covers`: an ask its giver cannot pay is made again for one fewer, until it can or is not offered. `Economy.paysInKind`
+  false: coins alone. `Journal.GiveUp`, and `PutAway` (a settled ask goes, its standing kept in `standings`).
 - **`Hoard`** (`Purse`, `Strongbox`, `Chest`): all-or-nothing moves; `WashedUp()` takes half a purse and returns what
   was lost (to strew on the beach); `Sunk()` empties a strongbox into the wreck's.
 - **`Coins`**: bronze, silver, gold (1, 10, 100 bronze); every sum is an int of bronze; `Coins.Say(sum)`.
@@ -281,7 +284,7 @@ The user (2026-11-24): far villages barter, with no common measure. `Barter.cs`;
 
 - Nothing here reads the clock, the scene or another module: it is told deeds and times.
 - No randomness: anything that differs comes from `Seeded` with the place, the day and a slot.
-- **What play must call (nothing does yet):** `AskBoard.For` with the game's day (`PaceSettings.Days(world)` floored)
+- **What play must call: `CrewAsks`** (`../Asks/`, #1554), which calls all this for home; nothing does yet. Beneath it, `AskBoard.For` with the game's day (`PaceSettings.Days(world)` floored)
   and an `IAskWorld`; `Journal.Record` with each deed and `Lapse(GameClock.World)` now and then; `Goods.Spoiled` with
   the world's clock when a fish is sold or given; one `Shipyard` for the nearest great city (`HomeLane.Of(seed)` is
   where it is; its place id is the game's), `Order` from the city's yard with the strongbox or purse and the hold.
@@ -290,7 +293,7 @@ The user (2026-11-24): far villages barter, with no common measure. `Barter.cs`;
   (`Economy.Day`), `Stall.Day` (the glut's halving, a hireling's day of wages), a day of provisions. Spoiling is minutes
   of play (`Goods.spoilsAfterMinutes`; a fresh fish `GameDay.FreshFishMinutes`, 90); a stock counted by the day loses
   each day the share a day is of its keeping (`Goods.LeftAfterADay`: a fish two ninths a day).
-- Not saved yet: a save will need the journal's asks and deeds and the hoards (`../Save/CLAUDE.md` for how a field
+- Saved by `AsksSaved` (`../Asks/`), the text not yet in a save: #1560 adds the field (`../Save/CLAUDE.md` for how a field
   is added).
 
 Checks: `dotnet test core --filter "FullyQualifiedName~GoalsTests|FullyQualifiedName~EconomyTests|FullyQualifiedName~LoopPaceTests|FullyQualifiedName~PlayedCrewTests"` (`EconomyTests.AHundredDaysOfFiveSettlementsKeepEveryCoin`

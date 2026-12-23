@@ -36,6 +36,7 @@ public static class Goods
         new GoodKind { id = "whale oil", value = 12, kg = 8f },
         new GoodKind { id = "giant's scale", value = 10, kg = 3f },
         new GoodKind { id = "barnacle pearl", value = 25, kg = 0.02f },
+        new GoodKind { id = "fish", value = 4, kg = 1.3f, spoilsAfterMinutes = FreshFishMinutes, fish = true },
         new GoodKind { id = "parrotfish", value = 3, kg = 2f, spoilsAfterMinutes = FreshFishMinutes, fish = true },
         new GoodKind { id = "reef snapper", value = 4, kg = 3f, spoilsAfterMinutes = FreshFishMinutes, fish = true },
         new GoodKind { id = "tuna", value = 12, kg = 20f, spoilsAfterMinutes = FreshFishMinutes, fish = true },
