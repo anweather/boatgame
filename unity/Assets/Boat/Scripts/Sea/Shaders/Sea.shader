@@ -458,10 +458,10 @@ Shader "Boat/Sea"
                 half3 body = _WaterBright * scattered / (absorbed + scattered) * (1.0 - 0.35 * saturate(gust - 1.0)) * (1.0 - 0.3 * max(squall, ruffle));
                 half3 flash = FlashOnWater(p);
                 half3 color = body * (SampleSH(half3(0, 1, 0)) * sqrt(shade) * lerp(1.0, min(cloud, 1.6), 0.55) + sun * light.direction.y * 0.6 + flash * 0.5);
-                float blue = saturate(_SeaBlue);
+                float blue = saturate(_SeaBlue), blueOpen = blue * smoothstep(BlueShoal, BlueOpen, depth);
                 float into = blue > 0.0 ? BlueInto(-n.xz / max(n.y, 0.2), v, light.direction) : 0.0;
                 half3 blueLight = SampleSH(half3(0, 1, 0)) * sqrt(shade) + sun * light.direction.y * 0.6 + flash * 0.5;
-                [branch] if (blue > 0.0) color = lerp(color, BlueWater(blueLight, light.direction.y, into, saturate((_SeaHs * SeaRough(p.xz) - 1.3) / 1.6)), blue);
+                [branch] if (blue > 0.0) color = lerp(color, BlueWater(blueLight, light.direction.y, into, saturate((_SeaHs * SeaRough(p.xz) - 1.3) / 1.6), max(_StormMurk, over.y * 1.5)), blueOpen);
 
                 float2 screen = GetNormalizedScreenSpaceUV(input.positionCS);
                 float nearWater = NearWaterShare(input.surf.z);
@@ -532,6 +532,7 @@ Shader "Boat/Sea"
                 float mirrorSeen = pow(saturate(fresnel), lerp(1.0, NightMirrorPower, night * sharp));
                 float mirrorShare = min(mirrorSeen, lerp(1.0, mirrorMost, sharp)) * (1.0 - 0.4 * max(squall, ruffle));
                 [branch] if (blue > 0.0) mirrorShare = lerp(mirrorShare, BlueMirror(dot(n, v), sigma, into, v.y, light.direction.y) * (1.0 - 0.4 * max(squall, ruffle)), blue);
+                [branch] if (blue > 0.0) color *= lerp(1.0, BlueUnderDark(sky, SampleSH(half3(0, 1, 0)), light.direction.y), blueOpen);
                 [branch] if (blue > 0.0) sky = lerp(sky, BlueSky(sky, blueLight, light.direction.y), blue);
                 color = lerp(color, sky, mirrorShare);
                 float2 swellSlope = input.swell.xy;
@@ -551,7 +552,7 @@ Shader "Boat/Sea"
                 float lowSun = 1.0 - saturate(light.direction.y / 0.1);
                 half3 glint = lerp(sun, dot(sun, half3(0.3, 0.6, 0.1)) * half3(1.0, 1.0, 1.02), 0.7 * wideness * (1.0 - lowSun));
                 half3 glinted = glint * min(lerp(4.0, 11.0, wideness) * facets * seenBoth * (0.02 + 0.98 * pow(1.0 - lh, 5.0)) * nl, 60.0) * direct;
-                [branch] if (blue > 0.0) color = lerp(color + glinted, BlueGlint(color, glinted * BlueFacets(nh, mss, v.y), dot(n, v), light.direction.y), blue);
+                [branch] if (blue > 0.0) color = lerp(color + glinted, BlueGlint(color, glinted * BlueFacets(nh, mss, v.y), sun, dot(n, v), light.direction.y), blue);
                 else color += glinted;
 
                 for (int f = 0; f < 4; f++)
