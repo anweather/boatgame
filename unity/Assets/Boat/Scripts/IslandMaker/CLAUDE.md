@@ -68,6 +68,12 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   boats and life `City/StiltQuarterWorks`. A plan over water gives its walked boards as `SettlementPlan.decks` (`DeckAt`).
   `SettlementKinds` finds the kit that makes a plan's building, the fjord town's or this one. `StiltQuarterTests`; tool
   `stilt-quarter <plan png> [low]`. The detail: `../../../../docs/building-kit.md`, "The stilt quarter's kinds".
+- **The salt quarter** (2026-12-23): `City/Villages/SaltQuarter` lays the white salt city's landing quarter, 45 buildings round
+  a market and pink pans; its ground `City/Grounds/SaltGround` reads the plan's pans and heights, never the other way; its kinds
+  `City/SaltQuarterKit` and `City/SaltStore`, their rooms `City/SaltRooms` over `City/SaltThings`, all over `City/SaltParts`; what
+  stands between `City/SaltQuarterWorks`; its people's places and poses `City/SaltFolk`. `SaltQuarterTests` walk a body through what is
+  drawn; tool `salt-quarter <folder>` (key map, flow map, table of walks). The detail: `../../../../docs/building-kit.md`,
+  "The salt quarter's kinds".
 - **A site ground and the fjord island** (C168, D56's step 8): `SiteGround` keeps a hand-shaped ground exact inside its
   kept bounds and blends it into an island's own ground over its blend (`Blended`, `Weight`, `ToSite`, `ToIsland`,
   `Outline`); `FjordIsland` is the fjord test ground kept so inside an island fixed from home in the cold band, its own

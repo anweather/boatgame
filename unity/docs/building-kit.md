@@ -309,3 +309,16 @@ sheets in `docs/design/studies/city-from-ground/things/kit/`).
   `StiltQuarterWorks` lays from a datum 10 m down for that.
 - Three looks of the city's own: `stilt.greynipa`, `stilt.oldnipa`, `stilt.greypole`. Tests: `StiltQuarterTests`; sheets:
   `docs/design/studies/city-from-ground/quarters/stilt/kinds.md`.
+
+## The salt quarter's kinds (2026-12-23, plain C# in the core)
+
+- **`SaltParts`** (`IslandMaker/City/`): parts for a city of salt block, which bears weight and never bends. `Wall` (a
+  `SaltWalling`: leaning in, crusted at its foot, odd blocks let in, cut round its arched `Hole`s), `Vault` and `EndWall` on the
+  same hung-chain curve, `Domed`, `Drum`, `WindTower`, `Stairs`, `Ladder`, `Lantern` (its glow a box as wide as deep), `LampPost`,
+  `Awning`, `Matting`, `Washing`, `Heap`, `Jar`, `BlueTile`.
+- **`SaltThings`** and its `SaltRoom`: a room's things set along its walls, keeping its door, stair and ladder clear; what found no
+  place is listed in `KitRecipe.placed` as `left out: ...`, which the tests refuse.
+- **`SaltRooms`**: each household's work and the one thing only it has (`Trades`, `Rakers`), and the furnishing of every kind.
+- **`SaltQuarterKit.Make`**: court house, raker's vault, market arcade, salt works, wind gate, sweet cistern, great salt store (`SaltStore`).
+- The city's twelve new looks are `salt.*` in `CityLooks`, each an entry of the salt biome's made things in `Natures`. Tests:
+  `SaltQuarterTests`; sheets: `docs/design/studies/city-from-ground/quarters/salt/kinds.md`.

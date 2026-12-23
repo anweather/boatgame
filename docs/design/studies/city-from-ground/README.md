@@ -73,3 +73,11 @@ The user, on the great cities: "we can start over if it's faster". One quarter o
 flats: 41 buildings of six kinds on boardwalks round a water market, out to the tide temple, at high and at low water.
 Its plan, its five, its rounds and what is weak: `quarters/stilt/plan.md`; its kinds against the guide: `quarters/stilt/kinds.md`;
 its pictures, taken without Unity: `quarters/stilt/pictures/`.
+
+## The salt city's landing quarter (2026-12-23)
+
+One quarter of the white salt city laid fresh on its own ground: 45 buildings of seven kinds round a market, white walls
+between pink pans that the tide fills, a low walk over the brine to a great stepped store, and a hill of salt. Furnished
+inside, and walked by a test from the quay to every room, roof and bed. What to look at first, what a builder with Unity
+does next and what is the user's to decide: `quarters/salt/README.md`; its plan, maps, rounds and what is weak: `quarters/salt/plan.md`;
+its kinds against the guide: `quarters/salt/kinds.md`; its pictures: `quarters/salt/pictures/`.

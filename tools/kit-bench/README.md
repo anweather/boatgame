@@ -34,6 +34,11 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
 - A scene's weather and hour: `--wet 0.8` darkens and shines the ground after rain; `--mist high,metres` lays mist low; `--sea r,g,b,r,g,b,metres` is the
   sea's colour shallow and deep and how far down it clears; `--hour morning|day|evening` picks the home village's people (`HomeVillageFolk`).
   The home village stands on the real grown island (`HomeIslandGround`), with its own palms.
+- A scene's soft sky light: `--skies 48` cuts the sky into that many lights, each with its own shadows (`skylight.hlsl`), so a room, a court or a
+  narrow lane is as dark as it is; with it `--sky-gain`, `--sky-reach metres`, `--bounce r,g,b` (what the ground throws back) and `--indoors 0.16` (its share
+  where no sky is seen). The game has nothing like it: use it to judge shapes and shade, not how the game will look. The salt quarter's
+  `views.json` sets them. Its people are drawn from `SaltFolk` by `Meshes/SaltFolkDrawn.cs`, and its brine is a still mirror (`salt.brine*`, `salt.sweetwater`).
+- `scenes.mjs --draft` takes the set small and rough; `"whole": 30` on a view is how far that view is drawn whole.
 - `--smooth` with `draw`: more shadow bias, for grown (smooth) skins such as `village:cap-landing "stem cap house"`.
 - `python3 tools/kit-bench/kind_sheet.py <folder> <picture stem> <out.jpg> "<title>"` puts one kind's pictures on one sheet for
   the user: the corner large, the four sides, the four variations with what each is.
