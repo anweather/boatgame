@@ -261,6 +261,9 @@ play). If all pass, push the lot. If something fails, **bisect**: drop half the 
 and so on until the one at fault is found; merge the rest and hand that one back to the curator. A batch
 waits for no new branch once its checks have started. A failure the merger can fix in a line or two (a
 test that fails only in the Editor's runner, a csproj listing) is fixed in its own commit, not bisected.
+**Lay the scene before the checks:** a branch made without Unity that adds a scene part, or gives one a new field, cannot
+bring the scene that holds it. `node tools/make/compile.mjs build`, then commit the scenes with the materials and `.meta`
+files it made, so that what is checked is what is pushed (2026-12-23: the talk and the broken cliffs would have done nothing).
 Core tests print with `TestContext.Out?.WriteLine`, never `TestContext.WriteLine` (it throws in the
 Editor's runner, `tools/check/tests.cs`, but passes in `dotnet test`; `node tools/work/lint.mjs` fails it).
 
