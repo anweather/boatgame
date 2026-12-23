@@ -8,8 +8,8 @@ import { box, capsule, linear, materials, number, painting, readPng, seenFrom, s
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
-const boat = join(root, 'unity/Assets/Boat');
-const build = join(here, 'build');
+export const boat = join(root, 'unity/Assets/Boat');
+export const build = join(here, 'build');
 const kitShaders = join(boat, 'Scripts/Materials/Shaders');
 const ShadowSize = 4096, SceneShadowSize = 8192, Sun = 1, Canopies = 32, Lamps = 72;
 const Glows = { 'cap.lantern': 0.5, 'cap.glowmoss': 0.36, 'kit.oiledlamp': 0.5 };
@@ -20,10 +20,10 @@ const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((
   return Math.max(most, f.isDirectory() ? newest(p) : statSync(p).mtimeMs);
 }, 0);
 
-function compiled(t) {
+export function compiled(t) {
   const out = join(build, 'spv'), stamp = join(out, 'reflects.json');
   const read = [kitShaders, join(boat, 'Scripts/World/Shaders'), join(boat, 'Scripts/Air/Shaders'), join(boat, 'Scripts/Sky/Shaders'), join(here, 'include'), join(here, '../sky-bench/include')];
-  const since = Math.max(...read.map(newest), statSync(join(here, 'occlusion.hlsl')).mtimeMs, statSync(fileURLToPath(import.meta.url)).mtimeMs);
+  const since = Math.max(...read.map(newest), statSync(join(here, 'occlusion.hlsl')).mtimeMs, statSync(join(here, 'sea.hlsl')).mtimeMs, statSync(fileURLToPath(import.meta.url)).mtimeMs);
   if (existsSync(stamp) && statSync(stamp).mtimeMs > since) return JSON.parse(readFileSync(stamp, 'utf8'));
   mkdirSync(out, { recursive: true });
   const includes = [join(here, 'include'), join(here, '../sky-bench/include'), kitShaders, here].flatMap((i) => ['-I', i]);
@@ -46,19 +46,27 @@ function compiled(t) {
   dxc(occlusion, 'vs', 'BenchWhole', 'whole.vert.spv');
   dxc(occlusion, 'vs', 'LitPassVertex', 'facing.vert.spv');
   for (const [name, entry] of [['facing', 'BenchFacing'], ['open', 'Open'], ['smooth', 'Smooth']]) dxc(occlusion, 'ps', entry, `${name}.frag.spv`);
-  for (const name of ['kit', 'tone', 'facing', 'open', 'smooth']) reflects[name] = JSON.parse(run(t.cross, [join(out, `${name}.frag.spv`), '--reflect'], t.env));
+  const sea = join(here, 'sea.hlsl');
+  dxc(sea, 'vs', 'LitPassVertex', 'sea.vert.spv');
+  dxc(sea, 'ps', 'SeaFace', 'sea.frag.spv');
+  for (const name of ['kit', 'sea', 'tone', 'facing', 'open', 'smooth']) reflects[name] = JSON.parse(run(t.cross, [join(out, `${name}.frag.spv`), '--reflect'], t.env));
   reflects.shadow = JSON.parse(run(t.cross, [join(out, 'shadow.vert.spv'), '--reflect'], t.env));
   writeFileSync(stamp, JSON.stringify(reflects));
   return reflects;
 }
 
-function meshesOf(t, o, folder) {
+export function meshesBuilt(t) {
   const dll = join(build, 'kitmeshes/kitmeshes.dll');
   const since = Math.max(newest(join(here, 'Meshes')), newest(join(boat, 'Scripts')), newest(join(root, 'core/World')), newest(join(root, 'core/Islands')));
   if (!existsSync(dll) || statSync(dll).mtimeMs < since) {
     run(t.dotnet, ['build', join(here, 'Meshes'), '-c', 'Release', '-o', join(build, 'kitmeshes')], t.env);
     writeFileSync(dll, readFileSync(dll));
   }
+  return dll;
+}
+
+function meshesOf(t, o, folder) {
+  const dll = meshesBuilt(t);
   if (o.scene) return void run(t.dotnet, [dll, folder, `scene:${o.place}`, o.eye.join(','), o.at.join(','), o.whole ? `${o.reach},${o.whole}` : o.reach, ...o.figures.map((f) => f.join(','))], t.env);
   run(t.dotnet, [dll, folder, o.place, o.kind, o.furniture ? 'furniture' : 'type', o.seed, o.count, o.variants ?? '-'], t.env);
 }
@@ -68,7 +76,7 @@ const Samplers = {
   sampler_LinearClamp: 'clamp linear', sampler_linear_clamp: 'clamp linear', sampler_LinearClampCompare: 'clamp linear compare',
 };
 
-class Pictures extends Sequence {
+export class Pictures extends Sequence {
   constructor(folder) {
     super(folder, join(build, 'spv'));
     this.known = new Set();
@@ -87,7 +95,7 @@ class Pictures extends Sequence {
   }
 }
 
-function lightOf(o) {
+export function lightOf(o) {
   const w = workbench(readFileSync(join(boat, 'Scripts/Kit/Editor/WorkbenchPart.cs'), 'utf8'));
   return { ...w, ...o.light };
 }

@@ -42,6 +42,11 @@ float4 _BenchHaze;
 float4 _BenchHigh;
 float4 _BenchLow;
 float4 _BenchGlow;
+float4 _BenchWater;
+float4 _BenchWaterDeep;
+float4 _BenchClouds;
+float4 _BenchNight;
+float4 _BenchThrough;
 
 struct SurfaceData
 {
@@ -277,11 +282,74 @@ float3 BenchLampLight(float3 at, float3 n, float3 albedo)
     return sum * albedo;
 }
 
+float BenchHash(float2 p)
+{
+    return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);
+}
+
+float BenchNoise(float2 p)
+{
+    float2 i = floor(p), f = frac(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return lerp(lerp(BenchHash(i), BenchHash(i + float2(1, 0)), f.x), lerp(BenchHash(i + float2(0, 1)), BenchHash(i + float2(1, 1)), f.x), f.y);
+}
+
+float BenchFbm(float2 p)
+{
+    float sum = 0.0, share = 0.5;
+    for (int k = 0; k < 5; k++)
+    {
+        sum += share * BenchNoise(p);
+        p = float2(p.x * 1.6 + p.y * 1.2, -p.x * 1.2 + p.y * 1.6) + 7.3;
+        share *= 0.5;
+    }
+    return sum;
+}
+
 half3 BenchSky(float3 way)
 {
     float up = saturate(way.y), sun = saturate(dot(way, _BenchSunWay.xyz));
     half3 sky = lerp(_BenchLow.rgb, _BenchHigh.rgb, pow(up, 0.55));
-    return sky + _BenchGlow.rgb * (0.55 * pow(sun, 6.0) * (1.0 - 0.6 * up) + 0.6 * pow(sun, 60.0));
+    sky += _BenchGlow.rgb * (0.55 * pow(sun, 6.0) * (1.0 - 0.6 * up) + 0.6 * pow(sun, 60.0));
+    if (_BenchNight.x > 0.0)
+    {
+        float2 grid = float2(atan2(way.x, way.z) * 60.0 * max(sqrt(1.0 - up * up), 0.05), asin(up) * 60.0), cell = floor(grid);
+        float star = BenchHash(cell + 3.1), size = BenchHash(cell + 9.7);
+        float2 off = frac(grid) - 0.5 - 0.6 * (float2(BenchHash(cell + 1.3), BenchHash(cell + 5.9)) - 0.5);
+        float band = exp(-pow(dot(way, normalize(float3(0.62, 0.35, -0.7))) * 4.0, 2.0));
+        sky += _BenchNight.x * step(0.83 - 0.16 * band, star) * pow(size, 5.0) * 2.6 * exp(-dot(off, off) * 160.0) * saturate(up * 9.0);
+        sky += _BenchNight.x * band * 0.02 * (0.4 + BenchFbm(way.xz * 7.0 + way.y * 3.0)) * saturate(up * 4.0);
+        sky += _BenchNight.y * (step(0.99985, sun) + 0.12 * pow(sun, 700.0) + 0.05 * pow(sun, 40.0)) * float3(0.95, 0.97, 1.0);
+    }
+    if (_BenchClouds.x > 0.0 && way.y > 0.004)
+    {
+        float2 at = way.xz / (way.y + 0.09) * _BenchClouds.y + _BenchClouds.zw;
+        float thick = BenchFbm(at), toward = BenchFbm(at + _BenchSunWay.xz * 0.22);
+        float cover = smoothstep(1.0 - _BenchClouds.x, 1.25 - _BenchClouds.x, thick + 0.12) * saturate(way.y * 14.0);
+        float lit = saturate(0.62 + 2.2 * (thick - toward));
+        half3 cloud = lerp(_BenchLow.rgb * 0.62 + _BenchHigh.rgb * 0.2, _BenchLow.rgb * 0.75 + _BenchSunLight.rgb * 0.34, lit) + _BenchGlow.rgb * pow(sun, 5.0) * 0.7;
+        sky = lerp(sky, cloud, cover * 0.9);
+    }
+    return sky;
+}
+
+float BenchCaustic(float2 at, float deep)
+{
+    float2 p = at * 2.4 + 0.5 * float2(BenchNoise(at * 1.3), BenchNoise(at * 1.3 + 40.0));
+    float a = abs(BenchNoise(p) - 0.5), b = abs(BenchNoise(p * 1.13 + 17.0) - 0.5);
+    return lerp(1.0, 0.45 + 2.3 * pow(saturate(1.0 - 3.2 * min(a, b)), 7.0), saturate(deep * 4.0));
+}
+
+half3 BenchDeep(float3 way)
+{
+    float up = way.y * 0.5 + 0.5, sun = saturate(dot(way, normalize(_BenchSunWay.xyz + float3(0.0, 0.6, 0.0))));
+    return _BenchWaterDeep.rgb * (0.25 + 1.9 * up * up + 1.3 * pow(sun, 8.0));
+}
+
+half3 BenchThroughWater(half3 color, float far, float3 way)
+{
+    float3 left = exp(-far * float3(0.34, 0.075, 0.06) * _BenchWaterDeep.w);
+    return color * left + BenchDeep(way) * (1.0 - left);
 }
 
 half3 BenchHazed(half3 color, float3 at)
@@ -294,14 +362,23 @@ half3 BenchHazed(half3 color, float3 at)
 
 half4 UniversalFragmentPBR(InputData i, SurfaceData s)
 {
-    if (_BenchEmission.w > 0.5) return half4(BenchSky(-i.viewDirectionWS), 1.0);
+    if (_BenchEmission.w > 0.5) return half4(_BenchWater.z > 0.5 ? BenchDeep(-i.viewDirectionWS) : BenchSky(-i.viewDirectionWS), 1.0);
+    if (_BenchWater.w > 0.5 && i.positionWS.y < _BenchWater.x) discard;
     BRDFData b;
     InitializeBRDFData(s, b);
     AmbientOcclusionFactor ao = CreateAmbientOcclusionFactor(i, s);
     Light sun = GetMainLight(i, half4(1.0, 1.0, 1.0, 1.0), ao);
     half3 color = GlobalIllumination(b, i.bakedGI, ao.indirectAmbientOcclusion * BenchSkyOpen(i.positionWS, i.normalWS), i.normalWS, i.viewDirectionWS) + s.emission;
+    if (_BenchWater.y > 0.5 && i.positionWS.y < _BenchWater.x)
+    {
+        float deep = _BenchWater.x - i.positionWS.y;
+        sun.color *= exp(-deep * float3(0.3, 0.07, 0.055)) * BenchCaustic(i.positionWS.xz - _BenchSunWay.xz / _BenchSunWay.y * i.positionWS.y, deep) * 0.9;
+        color += b.diffuse * _BenchWaterDeep.rgb * (1.6 + 1.2 * saturate(-i.normalWS.y));
+    }
+    if (_BenchThrough.w > 0.0) color += b.diffuse * _BenchThrough.rgb * sun.color * (saturate(-dot(i.normalWS, sun.direction)) * MainLightRealtimeShadow(i.positionWS + sun.direction * 0.12));
     if (IsMatchingLightLayer(sun.layerMask, GetMeshRenderingLayer())) color += LightingPhysicallyBased(b, b, sun, i.normalWS, i.viewDirectionWS, 0.0, false);
     color += BenchLampLight(i.positionWS, i.normalWS, b.diffuse) * ao.indirectAmbientOcclusion;
+    if (_BenchWater.z > 0.5) return half4(BenchThroughWater(color, length(i.positionWS - _WorldSpaceCameraPos), -i.viewDirectionWS), s.alpha);
     return half4(BenchHazed(color, i.positionWS), s.alpha);
 }
 
