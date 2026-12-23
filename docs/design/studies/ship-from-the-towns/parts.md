@@ -4,7 +4,40 @@ The detail behind [the page](../ship-from-the-towns.md). Every count of the crew
 
 ## The towns there are
 
-@CENSUS@
+Counted on seeds 1 to 200 (`evenings-to-the-ship towns 1 200`); the middle world, a tenth to nine tenths in brackets.
+
+| | |
+|---|---|
+| Great cities in a world, of the nine kinds | 5 |
+| The nearest one from home | 18 km (12 to 24) |
+| The second, third, fourth, fifth | 52, 66, 95, 111 km |
+| From a city to the next | 55 km (38 to 75) |
+| The nearest one's kind | chalk 61%, cone 15%, cliff 9%, stilt 8%, bone 4%, caps 4% |
+
+**So four of a world's five cities are past any raft.** A ship that needed the giant's rope and the cone's lamp would need a ship to
+fetch them. In a raft's own water there are only small places, and the city:
+
+| Within 26 km of home and 9 km of the city | A world | In the bare raft's hops of 8 km | With the shelter's 14 km |
+|---|---|---|---|
+| The city | 1 | 1 (0 to 1) | 1 |
+| Small villages | 1 (0 to 4) | 0 (0 to 4) | 1 (0 to 4) |
+| Farms | 3 (0 to 11) | 2 (0 to 11) | 3 (0 to 11) |
+| Hermits | 4 (0 to 13) | 2 (0 to 12) | 3 (0 to 13) |
+
+**What they could make must come from the ground they stand on.** By the city they look to, only 15% of worlds would have two kinds
+within 14 km hops. By their ground, counting farms and hermits:
+
+| Kinds of ground lived on in reach, at least | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| in 8 km hops | 94% | 71% | 53% | 38% | 28% |
+| in 14 km hops | 99% | 94% | 76% | 62% | 46% |
+
+So "four of nine" cannot be a condition: more than a third of worlds have not got four grounds in the raft's reach. **The rule that shuts nobody
+out: the yard makes every piece itself, plain, as it does now.** Villages and cities near home stand mostly on downs (207 of 502), then pines, thorn,
+palms, bird mountain and cone.
+
+The near village of D61 (7.4 km from home, in every world, not in this count) stands on a palm isle: it would make **her rigging**, and
+gives every crew one part in reach of the bare raft.
 
 ## The nine parts
 
