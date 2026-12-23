@@ -204,6 +204,7 @@ public static class SaltStore
             }
         }
         r.Within = false;
+        SaltQuarterKit.Paved(r, c.x - reach, c.z - reach, c.x + reach, c.z + reach, 0f, seed, Block, Pillar, 1.5f);
         Heap(r, c, seed);
         Beam(r, c, seed);
         r.Within = true;

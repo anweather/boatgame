@@ -124,7 +124,7 @@ public static class SaltQuarterWorks
         {
             float x = 250f + 7.6f * k, z = 77.6f - 0.4f * (k % 2);
             var g = New("goods on the quay", x, z);
-            for (int i = 0; i < 6; i++) SaltParts.Barrel(g.r, g.W(x + 0.72f * (i % 3) + (i > 4 ? 0.36f : 0f), Quayside + (i == 5 ? 0.9f : 0f), z + 0.74f * (i / 3 % 2) - (i == 5 ? 0.4f : 0f)), 0.66f, 0.9f, (i + k) % 4 == 0);
+            for (int i = 0; i < 6; i++) SaltParts.Barrel(g.r, g.W(x + 0.72f * (i == 5 ? 0 : i % 3) + (i > 4 ? 0.36f : 0f), Quayside + (i == 5 ? 0.9f : 0f), z + 0.74f * (i / 3 % 2) - (i == 5 ? 0.4f : 0f)), 0.66f, 0.9f, (i + k) % 4 == 0);
             for (int i = 0; i < 5; i++) g.r.Add(SolidShape.Smooth, i % 2 == 0 ? CityLooks.OldPlait : CityLooks.Plait, g.W(x - 0.9f - 0.62f * (i % 2), Quayside + 0.3f + 0.5f * (i / 4), z + 0.62f * (i / 2 % 2)), new Vector3(0.6f, 0.62f, 0.6f), Quaternion.Euler(4f * i, 0f, 3f * i));
             if (k % 2 == 1) SaltParts.Heap(g.r, g.W(x + 3.4f, Quayside, z + 0.4f), 1.05f, 0.95f, Pillar, k, false, 14);
         }
@@ -671,7 +671,7 @@ public static class SaltQuarterWorks
         {
             (236f, 161.4f), (244.2f, 171.8f), (235.8f, 182.8f), (244.2f, 193f), (235.8f, 202.4f), (227.2f, 208.4f), (244.6f, 222f), (244.8f, 211f), (236.4f, 229.6f), (227.6f, 227.8f), (260.6f, 208.6f), (257f, 228f), (235.6f, 244f), (244.4f, 252f), (236f, 262f), (244.4f, 274f), (235.8f, 285f), (244.4f, 296f),
             (258f, 260.6f), (272f, 253.4f), (287f, 260.6f), (302f, 253.4f), (317f, 260.6f), (331f, 251f), (362f, 260f), (376f, 252f), (265.4f, 208.6f), (281f, 208.8f), (297f, 208.8f), (313f, 208.8f), (329f, 208.6f), (259f, 176f), (285f, 171.4f), (297.6f, 176.2f), (313.6f, 189f), (318.4f, 200f),
-            (208f, 208.8f), (218f, 257f), (196f, 256.6f), (170f, 252.4f), (222f, 270.4f), (206f, 273.6f), (201f, 268.8f), (186f, 274f), (213f, 302f), (229f, 302.4f), (252f, 302.4f), (268f, 302f), (204f, 301.4f), (178f, 301.6f), (158f, 301.8f), (277f, 318f), (281.6f, 344f), (277f, 368f), (347.6f, 250.4f), (240f, 312f), (384f, 230f), (384f, 208f), (354f, 201f), (334f, 204.4f), (306f, 178f), (322f, 186f),
+            (208f, 208.8f), (218f, 257f), (196f, 256.6f), (170f, 252.4f), (222f, 270.4f), (206f, 273.6f), (201f, 268.8f), (186f, 274f), (213f, 302f), (229f, 302.4f), (252f, 302.4f), (268f, 302f), (204f, 301.4f), (178f, 301.6f), (158f, 301.8f), (277f, 318f), (281.6f, 344f), (277f, 368f), (347.6f, 250.4f), (240f, 309.4f), (384f, 230f), (384f, 208f), (354f, 203.3f), (334f, 204.4f), (306f, 178f), (322f, 186f),
         }) Post(x, z);
         foreach (var (x, z) in new[] { (268f, 224.4f), (268f, 227.6f), (326.4f, 224.4f), (326.4f, 227.6f), (203f, 207.3f), (150f, 207.3f), (175.6f, 207.3f) })
         {
@@ -844,8 +844,8 @@ public static class SaltQuarterWorks
     {
         Barge(New, "salt barge", 251f, 57.4f, 90f, 17f, false, 2);
         Barge(New, "salt barge", 275f, 57f, 88f, 13f, false, 3);
-        Barge(New, "salt barge under sail", 196f, 22f, 35f, 16f, true, 4);
-        Barge(New, "salt barge under sail", 318f, 34f, -50f, 14f, true, 5);
+        Barge(New, "salt barge under sail", 166f, -6f, 78f, 16f, true, 4);
+        Barge(New, "salt barge under sail", 330f, 30f, -98f, 14f, true, 5);
         Barge(New, "skiff", 229.4f, 92f, 8f, 5.4f, false, 6);
         Barge(New, "skiff", 230f, 100.4f, -14f, 4.8f, false, 7);
         Barge(New, "skiff", 251f, 96f, 170f, 5f, false, 8);
@@ -959,7 +959,7 @@ public static class SaltQuarterWorks
             if (k % 2 == 0) SaltParts.Matting(y.r, y.W(x - 1.7f, 4.5f, 171f), 3.4f, 5.5f, true, k, Bush, 0.2f);
             else SaltParts.Awning(y.r, y.W(x - 1.7f, 4.44f, 171f), y.W(x - 1.7f, 4.52f, 176.6f), y.W(x + 1.7f, 4.52f, 176.6f), y.W(x + 1.7f, 4.44f, 171f), k == 1 ? Pink : Deep, 0.5f, k, k == 1 ? Linen : null);
         }
-        foreach (var (x, z, along) in new[] { (245.7f, 190.6f, false), (258.6f, 176.2f, true), (273.4f, 176.1f, true), (276.4f, 203.5f, true), (301f, 203.5f, true), (234.3f, 170.8f, false), (234.3f, 194.2f, false) })
+        foreach (var (x, z, along) in new[] { (244.5f, 187.1f, false), (258.6f, 176.2f, true), (273.4f, 176.1f, true), (276.4f, 203.5f, true), (301f, 203.5f, true), (234.3f, 170.8f, false), (234.3f, 194.2f, false) })
         {
             var y = New("bench by a wall", x, z);
             y.Box(Block, x - (along ? 0.9f : 0.22f), Land, z - (along ? 0.22f : 0.9f), x + (along ? 0.9f : 0.22f), Land + 0.44f, z + (along ? 0.22f : 0.9f));

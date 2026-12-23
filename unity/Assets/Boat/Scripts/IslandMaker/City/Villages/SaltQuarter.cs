@@ -103,7 +103,7 @@ public static class SaltQuarter
         Way(HillStreet, SaltRank.Main, 3.9f, "the market to the salt hill, down which the salt comes", (240f, 236f, l), (240f, 304f, l));
         Way(Weighers, SaltRank.Main, 3.3f, "the way of the goods, from the hill to the store", (240f, 257f, l), (333f, 257f, l));
         Way(Mirror, SaltRank.Street, 3f, "the market to the store by the water, for those who are not carrying", (261f, 206.4f, l), (330.6f, 206.4f, l));
-        Way(Sky, SaltRank.Thread, 1.25f, "straight over the brine from the market to the store's great door", (263.2f, 226f, l), (265.4f, 226f, l), (268.6f, 226f, Skim), (326.4f, 226f, Skim), (329.6f, 226f, l), (331.4f, 226f, l));
+        Way(Sky, SaltRank.Thread, 1.25f, "straight over the brine from the market to the store's great door", (263.2f, 226f, l), (265.4f, 226f, l), (268.6f, 226f, Skim), (326.4f, 226f, Skim), (329.6f, 226f, l), (330.8f, 226f, l));
         Way(PalmStreet, SaltRank.Street, 2.7f, "the courts' own street, from the White Way to the green", (244f, 173.8f, l), (300f, 173.8f, l));
         Way(Shade, SaltRank.Lane, 1f, "the cool way from the gate to the market, between house backs", (221.6f, 156.5f, l), (221.6f, 182.2f, l), (220.1f, 184.4f, l), (220.1f, 205f, l));
         Way(Dyers, SaltRank.Street, 2.4f, "the market to the west pans", (207f, 206.2f, l), (227f, 206.2f, l));
@@ -115,7 +115,7 @@ public static class SaltQuarter
         Way(Foot, SaltRank.Lane, 1.9f, "round the hill to the land gate and the dunes", (270f, 306.6f, l), (276.4f, 311f, l), (279f, 330f, l), (279f, 389f, l));
         Way(GreenStep, SaltRank.Lane, 2f, "the green to the mirror", (315.6f, 188f, l), (315.6f, 205f, l));
         Way(Loading, SaltRank.Main, 5.6f, "where the store takes the salt in", (333f, 255f, l), (377f, 255f, l));
-        Way(EastRoad, SaltRank.Street, 1.9f, "behind the store, from the loading yard to the dike", (382f, 255f, l), (382f, 204f, l), (333.6f, 202.2f, l));
+        Way(EastRoad, SaltRank.Street, 1.9f, "behind the store, from the loading yard to the dike", (382f, 255f, l), (382f, 202f, l), (333.6f, 202f, l));
         Way(BackThread, SaltRank.Thread, 0.95f, "out to the back pans' gates", (174.2f, 205.7f, Low), (174.2f, 162.1f, Low), (174.2f, 159f, l), (174.2f, 157f, l));
         Way(Outer, SaltRank.Dike, 1.7f, "round the whole quarter: the watch walks it", (229f, 153f, o), (141f, 153f, o), (141f, 383f, o), (270f, 383f, o));
         Way(Outer + ", east", SaltRank.Dike, 1.7f, "round the whole quarter: the watch walks it", (251f, 153f, o), (389f, 153f, o), (389f, 383f, o), (288f, 383f, o));

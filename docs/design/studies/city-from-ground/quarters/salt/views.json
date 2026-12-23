@@ -32,10 +32,10 @@
   },
   "dusk": {
    "sun": "2,275",
-   "sun-strength": 0.22,
-   "sun-colour": "1,0.45,0.32",
-   "behind": "0.80,0.46,0.46",
-   "zenith": "0.10,0.15,0.36",
+   "sun-strength": 0.3,
+   "sun-colour": "1,0.5,0.28",
+   "behind": "0.70,0.47,0.52",
+   "zenith": "0.09,0.14,0.36",
    "haze": 2600,
    "skies": 48,
    "sky-gain": 0.9,
@@ -54,8 +54,8 @@
    "zenith": "0.20,0.42,0.74",
    "haze": 2600,
    "skies": 48,
-   "sky-gain": 1.9,
-   "bounce": "0.62,0.55,0.50",
+   "sky-gain": 3.0,
+   "bounce": "1.0,0.84,0.7",
    "indoors": 0.42,
    "sea": "0.42,0.78,0.76,0.05,0.30,0.42,3.0",
    "sky-reach": 26
@@ -69,20 +69,20 @@
    "haze": 1500,
    "skies": 48,
    "sky-gain": 1.6,
-   "bounce": "0.44,0.33,0.31",
-   "indoors": 0.42,
+   "bounce": "0.56,0.42,0.37",
+   "indoors": 0.46,
    "sea": "0.44,0.66,0.66,0.08,0.24,0.34,3.0",
    "hour": "evening",
    "lamps": 2.5,
-   "lit": 0.45,
+   "lit": 0.7,
    "sky-reach": 26
   },
   "in-dusk": {
    "sun": "2,275",
-   "sun-strength": 0.22,
-   "sun-colour": "1,0.45,0.32",
-   "behind": "0.80,0.46,0.46",
-   "zenith": "0.10,0.15,0.36",
+   "sun-strength": 0.3,
+   "sun-colour": "1,0.5,0.28",
+   "behind": "0.70,0.47,0.52",
+   "zenith": "0.09,0.14,0.36",
    "haze": 2600,
    "skies": 48,
    "sky-gain": 1.3,
@@ -102,12 +102,12 @@
    "zenith": "0.20,0.42,0.74",
    "haze": 2600,
    "skies": 48,
-   "sky-gain": 1.9,
-   "bounce": "0.62,0.55,0.50",
-   "indoors": 0.24,
+   "sky-gain": 2.4,
+   "bounce": "1.0,0.84,0.7",
+   "indoors": 0.5,
    "sea": "0.42,0.78,0.76,0.05,0.30,0.42,3.0",
    "sky-reach": 34,
-   "lit": 0.4,
+   "lit": 1.3,
    "lamps": 2
   }
  },
@@ -116,16 +116,16 @@
    "name": "01-from-the-sea-noon",
    "key": "salt-quarter",
    "eye": [
-    268,
+    180,
     2.6,
-    -118
+    -112
    ],
    "at": [
-    272,
-    13,
+    268,
+    14,
     240
    ],
-   "fov": 32,
+   "fov": 33,
    "light": "noon",
    "reach": 600
   },
@@ -133,16 +133,16 @@
    "name": "01-from-the-sea-low-sun",
    "key": "salt-quarter",
    "eye": [
-    268,
+    180,
     2.6,
-    -118
+    -112
    ],
    "at": [
-    272,
-    13,
+    268,
+    14,
     240
    ],
-   "fov": 32,
+   "fov": 33,
    "light": "low-sun",
    "reach": 600
   },
@@ -150,16 +150,16 @@
    "name": "01-from-the-sea-dusk",
    "key": "salt-quarter",
    "eye": [
-    268,
+    180,
     2.6,
-    -118
+    -112
    ],
    "at": [
-    272,
-    13,
+    268,
+    14,
     240
    ],
-   "fov": 32,
+   "fov": 33,
    "light": "dusk",
    "reach": 600
   },
@@ -779,16 +779,16 @@
    "name": "14-the-works-noon",
    "key": "salt-quarter",
    "eye": [
-    209,
+    184.5,
     1.7,
-    303.4
+    301.6
    ],
    "at": [
-    178,
-    3.6,
-    311
+    167.5,
+    3.2,
+    313
    ],
-   "fov": 64,
+   "fov": 66,
    "light": "noon",
    "reach": 600
   },
@@ -796,16 +796,16 @@
    "name": "14-the-works-low-sun",
    "key": "salt-quarter",
    "eye": [
-    209,
+    184.5,
     1.7,
-    303.4
+    301.6
    ],
    "at": [
-    178,
-    3.6,
-    311
+    167.5,
+    3.2,
+    313
    ],
-   "fov": 64,
+   "fov": 66,
    "light": "low-sun",
    "reach": 600
   },
@@ -813,16 +813,16 @@
    "name": "14-the-works-dusk",
    "key": "salt-quarter",
    "eye": [
-    209,
+    184.5,
     1.7,
-    303.4
+    301.6
    ],
    "at": [
-    178,
-    3.6,
-    311
+    167.5,
+    3.2,
+    313
    ],
-   "fov": 64,
+   "fov": 66,
    "light": "dusk",
    "reach": 600
   },
@@ -1208,16 +1208,16 @@
    "name": "30-down-the-shaft-high-noon",
    "key": "salt-quarter",
    "eye": [
-    352.15,
-    35.43,
-    225.4
+    352.75,
+    35.88,
+    225.6
    ],
    "at": [
-    356.4,
-    4.18,
+    357.2,
+    2.18,
     226.0
    ],
-   "fov": 86,
+   "fov": 92,
    "light": "in-high-noon",
    "reach": 400,
    "whole": 45
@@ -1406,16 +1406,16 @@
    "name": "36-the-dyer-noon",
    "key": "salt-quarter",
    "eye": [
-    224.1,
+    215.4,
     1.78,
-    211.4
+    212.6
    ],
    "at": [
-    221.4,
-    1.08,
-    215.8
+    222.0,
+    2.38,
+    214.6
    ],
-   "fov": 82,
+   "fov": 84,
    "light": "in-noon",
    "reach": 400,
    "whole": 30
@@ -1424,16 +1424,16 @@
    "name": "36-the-dyer-dusk",
    "key": "salt-quarter",
    "eye": [
-    224.1,
+    215.4,
     1.78,
-    211.4
+    212.6
    ],
    "at": [
-    221.4,
-    1.08,
-    215.8
+    222.0,
+    2.38,
+    214.6
    ],
-   "fov": 82,
+   "fov": 84,
    "light": "in-dusk",
    "reach": 400,
    "whole": 30

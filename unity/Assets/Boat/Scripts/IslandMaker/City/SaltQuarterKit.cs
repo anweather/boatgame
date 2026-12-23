@@ -107,7 +107,7 @@ public static class SaltQuarterKit
         r.Within = false;
     }
 
-    static void Paved(KitRecipe r, float x0, float z0, float x1, float z1, float y, int seed, string a, string b, float tile = 0.62f)
+    public static void Paved(KitRecipe r, float x0, float z0, float x1, float z1, float y, int seed, string a, string b, float tile = 0.62f)
     {
         var s = new SaltParts.Shape(r, GrownShown.Whole);
         int nx = Mathf.Max(1, Mathf.RoundToInt((x1 - x0) / tile)), nz = Mathf.Max(1, Mathf.RoundToInt((z1 - z0) / tile));
@@ -276,10 +276,16 @@ public static class SaltQuarterKit
         if (!c.shop)
         {
             r.Door(door, wide, 2.05f, 0f, 0f);
-            r.Threshold(V(door - 0.42f, 0f, 0f), V(door + 0.42f, 2.2f, t + 0.45f), 0f);
+            r.Threshold(V(door - 0.36f, 0f, 0f), V(door + 0.36f, 2.2f, t + 1.42f), 0f);
+            r.Begin(KitPart.Panel, dado);
+            foreach (float x in new[] { t + 0.055f, t + c.passage - 0.055f })
+            {
+                r.Box(dado, V(x - 0.055f, 0f, t + 0.02f), V(x + 0.055f, 0.92f, front));
+                r.Box(Deep, V(x - 0.065f, 0.92f, t + 0.02f), V(x + 0.065f, 0.98f, front));
+            }
             Leaf(r, door, wide, 1.94f, t);
             SaltParts.BlueTile(r, V(door + 0.95f, 1.5f, -0.05f), Vector3.back, 0.3f);
-            r.Room(V(t + 0.3f, 0f, t + 0.42f), V(t + c.passage - 0.3f, 2f, front - 0.1f));
+            r.Room(V(t + 0.3f, 0f, t + 1.42f), V(t + c.passage - 0.3f, 2f, front - 0.1f));
             r.Begin(KitPart.Stair, Old);
             r.Box(Old, V(door - 0.75f, low - 0.1f, -0.42f), V(door + 0.75f, -0.02f, 0.02f));
         }
@@ -338,7 +344,6 @@ public static class SaltQuarterKit
         float jx = c.stairX - 0.42f, jz = c.stairFrom + 2.2f;
         for (int k = 0; k < 2 + seed % 2; k++) SaltParts.Jar(r, V(jx - 0.05f * k, 0f, jz + 0.62f * k), 0.5f - 0.08f * k, 0.72f - 0.14f * k, k == 1 ? Old : Rose, 10, k == 0 ? Blue : null);
         SaltParts.Lantern(r, V(c.t + 0.32f, 2.1f, c.court1 - 0.02f - 0.2f), 0.3f, true);
-        r.Glow(SolidShape.Round, CityLooks.Glow, V((c.t + c.split) * 0.5f, 2.2f, c.back + 1.1f), Vector3.one * 0.18f, Quaternion.identity);
         if (U(seed, 9, 8223) < 0.62f)
         {
             float z0 = c.court0 + 0.05f, z1 = z0 + 1.5f;
