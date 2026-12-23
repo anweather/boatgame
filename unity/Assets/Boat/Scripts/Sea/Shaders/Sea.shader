@@ -47,6 +47,7 @@ Shader "Boat/Sea"
             #include "../../Air/Shaders/CloudShadow.hlsl"
             #include "Underwater.hlsl"
             #include "../../Sky/Shaders/StarField.hlsl"
+            #include "../../Sky/Shaders/MoonSilver.hlsl"
             #include "FoamStreaks.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
             #include "SeaKeptOut.hlsl"
@@ -525,6 +526,7 @@ Shader "Boat/Sea"
                 float mirrorSeen = pow(saturate(fresnel), lerp(1.0, NightMirrorPower, night * sharp));
                 float mirrorShare = min(mirrorSeen, lerp(1.0, mirrorMost, sharp)) * (1.0 - 0.4 * max(squall, ruffle));
                 color = lerp(color, sky, mirrorShare);
+                [branch] if (_MoonSilver > 0.0) color = MoonlitWater(color, WaterKept);
                 float2 swellSlope = input.swell.xy;
                 float swellSteep = max(input.swellSteep, SwellFlattest);
                 float swellDaylight = saturate(light.direction.y * SwellSunUp);
@@ -542,6 +544,7 @@ Shader "Boat/Sea"
                 float lowSun = 1.0 - saturate(light.direction.y / 0.1);
                 half3 glint = lerp(sun, dot(sun, half3(0.3, 0.6, 0.1)) * half3(1.0, 1.0, 1.02), 0.7 * wideness * (1.0 - lowSun));
                 color += glint * min(lerp(4.0, 11.0, wideness) * facets * seenBoth * (0.02 + 0.98 * pow(1.0 - lh, 5.0)) * nl, 60.0) * direct;
+                [branch] if (_MoonSilver > 0.0) color = MoonlitWater(color, 1.0);
 
                 for (int f = 0; f < 4; f++)
                 {
@@ -635,7 +638,9 @@ Shader "Boat/Sea"
                 float pooled = WhirlpoolFoam(p.xz, nearer, pull.xy * 1.6 + tug.xy * 0.35, (pull.z - 0.5) * 0.9 + (tug.z - 0.5) * 0.4, throat);
                 color *= 1.0 - 0.55 * throat;
                 foam = max(foam, pooled);
-                color = lerp(color, _Foam.rgb * (SampleSH(half3(0, 1, 0)) * lerp(1.7 * sqrt(shade), 1.0, night) + sun * 0.5 + flash), foam);
+                half3 foamLit = _Foam.rgb * (SampleSH(half3(0, 1, 0)) * lerp(1.7 * sqrt(shade), 1.0, night) + sun * 0.5 + flash);
+                [branch] if (_MoonSilver > 0.0) foamLit = MoonlitWater(foamLit, 1.0);
+                color = lerp(color, foamLit, foam);
 
                 float iceCold = _IceWall.y > 0.0 ? smoothstep(_IceWall.x - _IceWall.y, _IceWall.x - _IceWall.z, p.z) : 0.0;
                 color = lerp(color, dot(color, half3(0.3, 0.5, 0.2)) * half3(0.8, 0.96, 1.02), iceCold * 0.6);

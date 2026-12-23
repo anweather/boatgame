@@ -73,6 +73,18 @@ Shader "Boat/Sky"
                 return tint * (bright * (0.12 + 0.88 * pow(1.0 - how, 5.0)) * glow);
             }
 
+            static const float WayBright = 0.13, WayWide = 0.035, WayHeart = 0.006, WayDust = 0.8;
+
+            float3 MilkyWay(float3 s, float band)
+            {
+                float2 along = float2(s.x * 1.7 + s.z * 0.6, s.y * 1.3 - s.x * 0.4);
+                float cloudy = Noise2(along * 1.1 + 0.3, 0.37) * 0.6 + Noise2(along * 3.1, 0.71) * 0.4;
+                float off = band + (Noise2(along * 0.9, 0.13) - 0.5) * 0.12;
+                float dust = exp(-off * off / WayHeart) * smoothstep(0.35, 0.7, Noise2(along * 2.3 + 4.0, 0.59));
+                float glow = exp(-band * band / WayWide) * (0.25 + 1.1 * cloudy) * (1.0 - WayDust * dust);
+                return lerp(float3(0.62, 0.72, 1.0), float3(1.0, 0.88, 0.75), saturate(exp(-band * band / 0.008) * cloudy)) * WayBright * glow;
+            }
+
             float3 Stars(float3 d)
             {
                 float3 s = ToStars(d);
@@ -82,6 +94,7 @@ Shader "Boat/Sky"
                 float size = max(StarSmallest, length(fwidth(d)) * 1.2);
                 float3 col = StarSheet(uv, face, StarCellsCoarse, StarShareCoarse, 3.0, size * StarCoarseLarger) + StarSheet(uv, face, StarCellsFine, StarShareFine, 0.7, size);
                 float band = dot(s, normalize(float3(0.45, 0.35, 0.82)));
+                [branch] if (_CloudFluff > 0.0) return col + MilkyWay(s, band) + FigureStars(s, size);
                 col += float3(0.6, 0.7, 1.0) * 0.05 * exp(-band * band / 0.025) * (0.35 + 0.65 * Noise2(s.xz * 7.0 + s.y * 3.0, 0.37));
                 col += FigureStars(s, size);
                 return col;
@@ -148,6 +161,7 @@ Shader "Boat/Sky"
                 [branch] if (_MoonSilver > 0.0 && _CloudsFromPass < 0.5) haze = lerp(haze, (half3)(_HorizonColor * (dot(haze, Lum) / max(dot(_HorizonColor, Lum), 1e-6))), (half)_MoonSilver);
                 if (UnderTheHorizon(d)) return half4(haze, 1.0);
                 float3 sun = normalize(_SunDirection);
+                [branch] if (_FogDrifts * _FogLook.x > 0.0) haze = (half3)(haze * FogLit(d, sun) / FogLit(normalize(float3(d.x, 0.0, d.z)), sun));
                 SkyAir a = SkyAirAt(d, sun, _SunDisc);
                 float4 c;
                 float bands = 1.0;

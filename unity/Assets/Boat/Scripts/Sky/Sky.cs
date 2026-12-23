@@ -130,7 +130,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     static readonly int NightId = Shader.PropertyToID("_Night"), StarXId = Shader.PropertyToID("_StarTurnX"), StarYId = Shader.PropertyToID("_StarTurnY"),
         StarZId = Shader.PropertyToID("_StarTurnZ"), PoleStarId = Shader.PropertyToID("_PoleStar"), NightGlowId = Shader.PropertyToID("_NightGlow"),
         TrueSunId = Shader.PropertyToID("_TrueSun"), MoonDirId = Shader.PropertyToID("_MoonDir"), MoonSmallId = Shader.PropertyToID("_MoonSmall"),
-        MoonLightId = Shader.PropertyToID("_MoonLight"), SunDiscId = Shader.PropertyToID("_SunDisc"), MoonSilverId = Shader.PropertyToID("_MoonSilver");
+        MoonLightId = Shader.PropertyToID("_MoonLight"), SunDiscId = Shader.PropertyToID("_SunDisc"), MoonSilverId = Shader.PropertyToID("_MoonSilver"), FogDriftsId = Shader.PropertyToID("_FogDrifts");
     static readonly int[] PointerIds = { Shader.PropertyToID("_StarPointer0"), Shader.PropertyToID("_StarPointer1"), Shader.PropertyToID("_StarPointer2") };
     static readonly Color MoonTint = new(0.62f, 0.74f, 1f), NightGlow = new(0.010f, 0.014f, 0.026f);
 
@@ -167,6 +167,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         bool moonlit = sunDir.y < -0.17f && byMoon > 0f;
         SetF(SunDiscId, moonlit ? 0f : 1f);
         SetF(MoonSilverId, MoonSilver.Shown(MoonSilverStrength, byMoon, MoonLit));
+        SetF(FogDriftsId, FogDriftsStrength);
         light = moonlit ? (Vector4)(MoonTint * (moonBright * MoonLit * byMoon * baseIntensity)) : (Vector4)(sunBase.linear * baseIntensity);
         return moonlit ? MoonDirection : sunDir;
     }
@@ -215,6 +216,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public static float GoldStrength = CloudGold.Strength(CommandLine.Given);
     public static float RimStrength = CloudRim.Strength(CommandLine.Given);
     public static float MoonSilverStrength = MoonSilver.Strength(CommandLine.Given);
+    public static float FogDriftsStrength = FogDrifts.Strength(CommandLine.Given);
     public static float SunsetBlueStrength = SunsetBlue.Strength(CommandLine.Given);
     public static float AfterglowStrength = Afterglow.Strength(CommandLine.Given);
     [System.NonSerialized] FarHaze far;

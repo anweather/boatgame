@@ -171,8 +171,8 @@ class Sequence {
 const turns = [[0, 0], [1, 1], [1, 0], [0, 1]];
 const hazeWays = 256, hazeOverTheLine = 0.003, hazeLooks = 4, earthRadius = 6371000;
 
-function farHazeRing(t, made, folder, reflects, globals) {
-  const seq = new Sequence(join(build, 'line'));
+function farHazeRing(t, made, folder, reflects, globals, runName) {
+  const seq = new Sequence(join(build, runName + '-line'));
   seq.known = new Set(Object.keys(made.textures));
   for (const [name, tex] of Object.entries(made.textures)) seq.texture(name, { ...tex, path: join(folder, tex.file) });
   const black = { dims: 2, width: 1, height: 1, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', data: new Float32Array(4) };
@@ -237,9 +237,9 @@ export function draw(args) {
     view.yaw = (Math.atan2(fx, fz) * 180) / Math.PI;
     view.pitch = (Math.asin(fy) * 180) / Math.PI;
     view.fov = made.made.fov;
-  } else if (view.yaw === 'sun') {
+  } else if (/^sun/.test(view.yaw)) {
     const [sx, , sz] = made.globals._TrueSun;
-    view.yaw = (Math.atan2(sx, sz) * 180) / Math.PI;
+    view.yaw = (Math.atan2(sx, sz) * 180) / Math.PI + Number(view.yaw.slice(3) || 0);
   } else if (/^moon/.test(view.yaw)) {
     const [mx, , mz] = made.globals._MoonDir;
     view.yaw = (Math.atan2(mx, mz) * 180) / Math.PI + Number(view.yaw.slice(4) || 0);
@@ -261,7 +261,7 @@ export function draw(args) {
       seq.known.add(name);
     }
   if (!fromDump && !args.includes('--flat-haze')) {
-    base._FarHaze = farHazeRing(t, made, folder, reflects, g({}));
+    base._FarHaze = farHazeRing(t, made, folder, reflects, g({}), arg(args, 'run', 'run'));
     base.unity_FogColor = [0, 1, 2, 3].map((c) => base._FarHaze.reduce((sum, v, i) => sum + (i % 4 === c ? v : 0), 0) / hazeWays);
   }
 

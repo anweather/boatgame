@@ -3,6 +3,7 @@
 #define BOAT_SKY_OVER
 
 float4 _FogLook;
+#include "FogDrifts.hlsl"
 float4 _SkyHere;
 static const float GloomDims = 0.55, DryDeckHaze = 0.12, MurkDepth = 0.4, LowestRise = 0.02;
 static const float BreakHazeInFront = 0.6, BreakHazePhase = 0.8;
@@ -29,8 +30,26 @@ float CurtainsShade(float2 far, float rain)
     return lerp(1.0 + CurtainsGapLight, 1.0 - CurtainsDark, rain);
 }
 
+static const float VeilsWide = 15000.0, VeilsNarrow = 6000.0, VeilsStreak = 1500.0, VeilsTopLow = 0.035, VeilsTopHigh = 0.13, VeilsDark = 0.34, VeilsGapLight = 0.07, VeilsStreaked = 0.1;
+
+float VeilsOfRain(float2 far)
+{
+    float2 bent = (float2(Noise2(far / 24000.0, 0.41), Noise2(far / 24000.0, 0.87)) - 0.5) * 6000.0;
+    return smoothstep(0.3, 0.75, Noise2((far + bent) / VeilsWide, 0.53) * 0.7 + Noise2((far + bent) / VeilsNarrow, 0.11) * 0.3);
+}
+
+float SoftCurtains(float3 d)
+{
+    float2 far = CurtainsFar(d);
+    float top = lerp(VeilsTopLow, VeilsTopHigh, Noise2(far / VeilsWide, 0.19));
+    float hangs = 1.0 - smoothstep(top * 0.1, top, d.y);
+    float streaked = (Noise2(far / VeilsStreak, 0.29) - 0.5) * VeilsStreaked * smoothstep(0.0, 0.02, d.y);
+    return lerp(1.0, lerp(1.0 + VeilsGapLight, 1.0 - VeilsDark, VeilsOfRain(far)) + streaked, hangs * saturate(_SkyHere.y));
+}
+
 float RainCurtains(float3 d)
 {
+    [branch] if (_CloudFluff > 0.0) return SoftCurtains(d);
     float2 far = CurtainsFar(d);
     float rain = smoothstep(0.22, 0.68, CurtainsAt(far));
     float top = lerp(CurtainsTopLow, CurtainsTopHigh, Noise2(far / 2500.0, 0.19));
@@ -45,6 +64,7 @@ float RainCurtains(float3 d)
 
 float RainCurtainsOnTheLine(float3 d)
 {
+    [branch] if (_CloudFluff > 0.0) return SoftCurtains(float3(d.x, 0.0, d.z));
     return lerp(1.0, CurtainsShade(CurtainsFar(d), smoothstep(0.22, 0.68, CurtainsAt(CurtainsFar(d)))), saturate(_SkyHere.y));
 }
 

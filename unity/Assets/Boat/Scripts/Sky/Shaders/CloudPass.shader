@@ -227,7 +227,7 @@ Shader "Hidden/Boat/Cloud Pass"
                 [loop] for (int k = 0; k < looks; k++)
                     c += CloudsAndRain(d, sun, float2(i.positionCS.x, k), (k + 0.5) / looks, a.air);
                 c /= looks;
-                return float4(SkySeen(a, d, sun, night, c, 1.0, (half3)_HazeGrey.rgb, RainCurtainsOnTheLine(d)), 1.0);
+                return float4(SkySeen(a, d, sun, night, c, 1.0, (half3)(_HazeGrey.rgb * FogLit(d, sun)), RainCurtainsOnTheLine(d)), 1.0);
             }
             ENDHLSL
         }
@@ -271,7 +271,7 @@ Shader "Hidden/Boat/Cloud Pass"
             float4 Fields(Varyings i) : SV_Target
             {
                 float2 xz = i.uv * FieldsSpan;
-                return float4(FootprintsRound(xz * GatherScale + GatherShift, 24000.0), Swells(xz), 0.0);
+                return float4(FootprintsRound(xz * GatherScale + GatherShift, 24000.0), Swells(xz), FootprintsRound(xz * SplitScale + SplitShift, 24000.0).r);
             }
             ENDHLSL
         }
