@@ -1,0 +1,177 @@
+{
+  "version": 3,
+  "targets": {
+    "net8.0": {
+      "Newtonsoft.Json/13.0.2": {
+        "type": "package",
+        "compile": {
+          "lib/net6.0/Newtonsoft.Json.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net6.0/Newtonsoft.Json.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "Boat.World/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v8.0",
+        "dependencies": {
+          "Chemistry": "1.0.0"
+        },
+        "compile": {
+          "bin/placeholder/Boat.World.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/Boat.World.dll": {}
+        }
+      },
+      "Chem.Land/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v8.0",
+        "dependencies": {
+          "Newtonsoft.Json": "13.0.2"
+        },
+        "compile": {
+          "bin/placeholder/Chem.Land.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/Chem.Land.dll": {}
+        }
+      },
+      "Chemistry/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v8.0",
+        "dependencies": {
+          "Chem.Land": "1.0.0",
+          "Newtonsoft.Json": "13.0.2"
+        },
+        "compile": {
+          "bin/placeholder/Chemistry.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/Chemistry.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Newtonsoft.Json/13.0.2": {
+      "sha512": "R2pZ3B0UjeyHShm9vG+Tu0EBb2lC8b0dFzV9gVn50ofHXh9Smjk6kTn7A/FdAsC8B5cKib1OnGYOXxRBz5XQDg==",
+      "type": "package",
+      "path": "newtonsoft.json/13.0.2",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.md",
+        "README.md",
+        "lib/net20/Newtonsoft.Json.dll",
+        "lib/net20/Newtonsoft.Json.xml",
+        "lib/net35/Newtonsoft.Json.dll",
+        "lib/net35/Newtonsoft.Json.xml",
+        "lib/net40/Newtonsoft.Json.dll",
+        "lib/net40/Newtonsoft.Json.xml",
+        "lib/net45/Newtonsoft.Json.dll",
+        "lib/net45/Newtonsoft.Json.xml",
+        "lib/net6.0/Newtonsoft.Json.dll",
+        "lib/net6.0/Newtonsoft.Json.xml",
+        "lib/netstandard1.0/Newtonsoft.Json.dll",
+        "lib/netstandard1.0/Newtonsoft.Json.xml",
+        "lib/netstandard1.3/Newtonsoft.Json.dll",
+        "lib/netstandard1.3/Newtonsoft.Json.xml",
+        "lib/netstandard2.0/Newtonsoft.Json.dll",
+        "lib/netstandard2.0/Newtonsoft.Json.xml",
+        "newtonsoft.json.13.0.2.nupkg.sha512",
+        "newtonsoft.json.nuspec",
+        "packageIcon.png"
+      ]
+    },
+    "Boat.World/1.0.0": {
+      "type": "project",
+      "path": "../../../../../../../../../tmp/claude-0/-home-user-boatgame/5bd5d1e9-029e-50b7-a0b2-fba5dc58f5be/scratchpad/songsrc/core/World/World.csproj",
+      "msbuildProject": "../../../../../../../../../tmp/claude-0/-home-user-boatgame/5bd5d1e9-029e-50b7-a0b2-fba5dc58f5be/scratchpad/songsrc/core/World/World.csproj"
+    },
+    "Chem.Land/1.0.0": {
+      "type": "project",
+      "path": "../../../../../../../../../tmp/claude-0/-home-user-boatgame/5bd5d1e9-029e-50b7-a0b2-fba5dc58f5be/scratchpad/songsrc/core/ChemLand/ChemLand.csproj",
+      "msbuildProject": "../../../../../../../../../tmp/claude-0/-home-user-boatgame/5bd5d1e9-029e-50b7-a0b2-fba5dc58f5be/scratchpad/songsrc/core/ChemLand/ChemLand.csproj"
+    },
+    "Chemistry/1.0.0": {
+      "type": "project",
+      "path": "../../../../../../../../../tmp/claude-0/-home-user-boatgame/5bd5d1e9-029e-50b7-a0b2-fba5dc58f5be/scratchpad/songsrc/core/Chemistry/Chemistry.csproj",
+      "msbuildProject": "../../../../../../../../../tmp/claude-0/-home-user-boatgame/5bd5d1e9-029e-50b7-a0b2-fba5dc58f5be/scratchpad/songsrc/core/Chemistry/Chemistry.csproj"
+    }
+  },
+  "projectFileDependencyGroups": {
+    "net8.0": [
+      "Boat.World >= 1.0.0"
+    ]
+  },
+  "packageFolders": {
+    "/root/.nuget/packages/": {}
+  },
+  "project": {
+    "version": "1.0.0",
+    "restore": {
+      "projectUniqueName": "/home/user/boatgame/docs/design/paper/P17-page/making/Voices/Voices.csproj",
+      "projectName": "p17voices",
+      "projectPath": "/home/user/boatgame/docs/design/paper/P17-page/making/Voices/Voices.csproj",
+      "packagesPath": "/root/.nuget/packages/",
+      "outputPath": "/home/user/boatgame/docs/design/paper/P17-page/making/Voices/obj/",
+      "projectStyle": "PackageReference",
+      "configFilePaths": [
+        "/root/.nuget/NuGet/NuGet.Config"
+      ],
+      "originalTargetFrameworks": [
+        "net8.0"
+      ],
+      "sources": {
+        "https://api.nuget.org/v3/index.json": {}
+      },
+      "frameworks": {
+        "net8.0": {
+          "targetAlias": "net8.0",
+          "projectReferences": {
+            "/tmp/claude-0/-home-user-boatgame/5bd5d1e9-029e-50b7-a0b2-fba5dc58f5be/scratchpad/songsrc/core/World/World.csproj": {
+              "projectPath": "/tmp/claude-0/-home-user-boatgame/5bd5d1e9-029e-50b7-a0b2-fba5dc58f5be/scratchpad/songsrc/core/World/World.csproj"
+            }
+          }
+        }
+      },
+      "warningProperties": {
+        "warnAsError": [
+          "NU1605"
+        ]
+      },
+      "restoreAuditProperties": {
+        "enableAudit": "true",
+        "auditLevel": "low",
+        "auditMode": "direct"
+      }
+    },
+    "frameworks": {
+      "net8.0": {
+        "targetAlias": "net8.0",
+        "imports": [
+          "net461",
+          "net462",
+          "net47",
+          "net471",
+          "net472",
+          "net48",
+          "net481"
+        ],
+        "assetTargetFallback": true,
+        "warn": true,
+        "frameworkReferences": {
+          "Microsoft.NETCore.App": {
+            "privateAssets": "all"
+          }
+        },
+        "runtimeIdentifierGraphPath": "/root/.dotnet/sdk/8.0.428/PortableRuntimeIdentifierGraph.json"
+      }
+    }
+  }
+}

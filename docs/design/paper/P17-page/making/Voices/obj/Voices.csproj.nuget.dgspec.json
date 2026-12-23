@@ -1,0 +1,264 @@
+{
+  "format": 1,
+  "restore": {
+    "/home/user/boatgame/docs/design/paper/P17-page/making/Voices/Voices.csproj": {}
+  },
+  "projects": {
+    "/home/user/boatgame/docs/design/paper/P17-page/making/Voices/Voices.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "/home/user/boatgame/docs/design/paper/P17-page/making/Voices/Voices.csproj",
+        "projectName": "p17voices",
+        "projectPath": "/home/user/boatgame/docs/design/paper/P17-page/making/Voices/Voices.csproj",
+        "packagesPath": "/root/.nuget/packages/",
+        "outputPath": "/home/user/boatgame/docs/design/paper/P17-page/making/Voices/obj/",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "/root/.nuget/NuGet/NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net8.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net8.0": {
+            "targetAlias": "net8.0",
+            "projectReferences": {
+              "/tmp/claude-0/-home-user-boatgame/5bd5d1e9-029e-50b7-a0b2-fba5dc58f5be/scratchpad/songsrc/core/World/World.csproj": {
+                "projectPath": "/tmp/claude-0/-home-user-boatgame/5bd5d1e9-029e-50b7-a0b2-fba5dc58f5be/scratchpad/songsrc/core/World/World.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        }
+      },
+      "frameworks": {
+        "net8.0": {
+          "targetAlias": "net8.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "/root/.dotnet/sdk/8.0.428/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "/tmp/claude-0/-home-user-boatgame/5bd5d1e9-029e-50b7-a0b2-fba5dc58f5be/scratchpad/songsrc/core/ChemLand/ChemLand.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "/tmp/claude-0/-home-user-boatgame/5bd5d1e9-029e-50b7-a0b2-fba5dc58f5be/scratchpad/songsrc/core/ChemLand/ChemLand.csproj",
+        "projectName": "Chem.Land",
+        "projectPath": "/tmp/claude-0/-home-user-boatgame/5bd5d1e9-029e-50b7-a0b2-fba5dc58f5be/scratchpad/songsrc/core/ChemLand/ChemLand.csproj",
+        "packagesPath": "/root/.nuget/packages/",
+        "outputPath": "/tmp/claude-0/-home-user-boatgame/5bd5d1e9-029e-50b7-a0b2-fba5dc58f5be/scratchpad/songsrc/core/ChemLand/obj/",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "/root/.nuget/NuGet/NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net8.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net8.0": {
+            "targetAlias": "net8.0",
+            "projectReferences": {}
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        }
+      },
+      "frameworks": {
+        "net8.0": {
+          "targetAlias": "net8.0",
+          "dependencies": {
+            "Newtonsoft.Json": {
+              "target": "Package",
+              "version": "[13.0.2, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "/root/.dotnet/sdk/8.0.428/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "/tmp/claude-0/-home-user-boatgame/5bd5d1e9-029e-50b7-a0b2-fba5dc58f5be/scratchpad/songsrc/core/Chemistry/Chemistry.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "/tmp/claude-0/-home-user-boatgame/5bd5d1e9-029e-50b7-a0b2-fba5dc58f5be/scratchpad/songsrc/core/Chemistry/Chemistry.csproj",
+        "projectName": "Chemistry",
+        "projectPath": "/tmp/claude-0/-home-user-boatgame/5bd5d1e9-029e-50b7-a0b2-fba5dc58f5be/scratchpad/songsrc/core/Chemistry/Chemistry.csproj",
+        "packagesPath": "/root/.nuget/packages/",
+        "outputPath": "/tmp/claude-0/-home-user-boatgame/5bd5d1e9-029e-50b7-a0b2-fba5dc58f5be/scratchpad/songsrc/core/Chemistry/obj/",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "/root/.nuget/NuGet/NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net8.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net8.0": {
+            "targetAlias": "net8.0",
+            "projectReferences": {
+              "/tmp/claude-0/-home-user-boatgame/5bd5d1e9-029e-50b7-a0b2-fba5dc58f5be/scratchpad/songsrc/core/ChemLand/ChemLand.csproj": {
+                "projectPath": "/tmp/claude-0/-home-user-boatgame/5bd5d1e9-029e-50b7-a0b2-fba5dc58f5be/scratchpad/songsrc/core/ChemLand/ChemLand.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        }
+      },
+      "frameworks": {
+        "net8.0": {
+          "targetAlias": "net8.0",
+          "dependencies": {
+            "Newtonsoft.Json": {
+              "target": "Package",
+              "version": "[13.0.2, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "/root/.dotnet/sdk/8.0.428/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "/tmp/claude-0/-home-user-boatgame/5bd5d1e9-029e-50b7-a0b2-fba5dc58f5be/scratchpad/songsrc/core/World/World.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "/tmp/claude-0/-home-user-boatgame/5bd5d1e9-029e-50b7-a0b2-fba5dc58f5be/scratchpad/songsrc/core/World/World.csproj",
+        "projectName": "Boat.World",
+        "projectPath": "/tmp/claude-0/-home-user-boatgame/5bd5d1e9-029e-50b7-a0b2-fba5dc58f5be/scratchpad/songsrc/core/World/World.csproj",
+        "packagesPath": "/root/.nuget/packages/",
+        "outputPath": "/tmp/claude-0/-home-user-boatgame/5bd5d1e9-029e-50b7-a0b2-fba5dc58f5be/scratchpad/songsrc/core/World/obj/",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "/root/.nuget/NuGet/NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net8.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net8.0": {
+            "targetAlias": "net8.0",
+            "projectReferences": {
+              "/tmp/claude-0/-home-user-boatgame/5bd5d1e9-029e-50b7-a0b2-fba5dc58f5be/scratchpad/songsrc/core/Chemistry/Chemistry.csproj": {
+                "projectPath": "/tmp/claude-0/-home-user-boatgame/5bd5d1e9-029e-50b7-a0b2-fba5dc58f5be/scratchpad/songsrc/core/Chemistry/Chemistry.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        }
+      },
+      "frameworks": {
+        "net8.0": {
+          "targetAlias": "net8.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "/root/.dotnet/sdk/8.0.428/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    }
+  }
+}

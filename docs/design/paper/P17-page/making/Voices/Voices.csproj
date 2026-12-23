@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>p17voices</AssemblyName>
+    <RootNamespace></RootNamespace>
+    <Nullable>disable</Nullable>
+    <BaseIntermediateOutputPath Condition="'$(Out)' != ''">$(Out)/obj/</BaseIntermediateOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Song)/core/SoundRender/Track.cs" />
+    <ProjectReference Include="$(Song)/core/World/World.csproj" />
+  </ItemGroup>
+</Project>
