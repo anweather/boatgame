@@ -98,7 +98,9 @@ public sealed class BoatLook
             PartsDrawn.Draw(look, "Thwarts", ShipMesh.Build(SmallBoatParts.Thwarts(Design, new[] { -Design.length * 0.24f, Design.length * 0.24f })), boat.trimMaterial);
         }
         boat.Gear.BuildHandles(look);
+        RaftMadeShown.Draw(look, boat);
         boat.Rig.Build(look);
+        RaftMadeShown.Rigged(look, boat);
     }
 
     static Mesh DeckUp(Mesh lid)
@@ -121,7 +123,7 @@ public sealed class BoatLook
     void Logs(Transform look)
     {
         var raft = new RaftParts.Raft(Design.length, Design.beam, Design.depth);
-        PartsDrawn.Draw(look, "Logs", ShipMesh.Build(RaftParts.Hull(raft)), boat.hullMaterial);
+        if (!RaftMadeShown.Dresses(Design)) PartsDrawn.Draw(look, "Logs", ShipMesh.Build(RaftParts.Hull(raft)), boat.hullMaterial);
         crossBeamLog = raft.logs > 1 ? raft.Log : 0f;
     }
 

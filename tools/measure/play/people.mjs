@@ -4,12 +4,12 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import * as editor from '../../lib/editor.mjs';
 
-const usage = `node tools/measure/play/people.mjs <folder> [--player 0|1 | --robot] [--only across-noon,helm,...] [--no-play]
-    a picture a scene; --player 1: as the second player (the other sailor); --robot: the robot instead, to compare; --no-play: the Editor is already in Play mode aboard`;
+const usage = `node tools/measure/play/people.mjs <folder> [--player 0|1 | --person <name> | --robot] [--only across-noon,helm,...] [--no-play]
+    a picture a scene; --player 1: as the second player (another person); --person "Ice cutter": as that one of people.txt; --robot: the robot instead, to compare; --no-play: the Editor is already in Play mode aboard`;
 const args = process.argv.slice(2);
 if (!args.length || args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; };
-const folder = path.resolve(args[0]), player = Number(flag('--player', 0)), only = flag('--only', null)?.split(',');
+const folder = path.resolve(args[0]), player = Number(flag('--player', 0)), named = flag('--person', null), only = flag('--only', null)?.split(',');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const pre = `var s = Sailor.Mine; var inv = System.Globalization.CultureInfo.InvariantCulture; var up = UnityEngine.Vector3.up;
@@ -67,7 +67,7 @@ try {
   }
   await editor.gizmos(false);
   await ev(`var field = typeof(Sailor).GetField("robot", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance); bool person = ${!args.includes('--robot')}; if (s.Robot.AsPerson != person) { var was = s.Robot; PlayerFigures.On = person; field.SetValue(s, RobotBody.Make("My body", true, ${player})); UnityEngine.Object.Destroy(was.gameObject); } return 1;`);
-  console.log(await ev(`s.BodyIs(${player}); var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false; var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false; SkyInScene.Handed.InScene.force = new WeatherCells.Local { humidity = 0.35f }; return (s.Robot.AsPerson ? s.Robot.Figure.ToString() : "the robot") + ", arms " + s.Robot.ArmLength(0).ToString("0.00", inv) + " m";`));
+  console.log(await ev(`${named ? `PlayerFigures.Chosen = "${named}"; ` : ''}s.BodyIs(${player}); var hud = UnityEngine.Object.FindFirstObjectByType<HelmHud>(); if (hud != null) hud.enabled = false; var fm = UnityEngine.Object.FindFirstObjectByType<FrameMeter>(); if (fm != null) fm.show = false; SkyInScene.Handed.InScene.force = new WeatherCells.Local { humidity = 0.35f }; return (s.Robot.AsPerson ? s.Robot.Figure.name : "the robot") + ", arms " + s.Robot.ArmLength(0).ToString("0.00", inv) + " m";`));
   for (const v of scenes) {
     if (only && !only.includes(v.name)) continue;
     await ev(`Settings.ThirdPerson = ${v.own ? 'false' : 'true'}; SkyInScene.Handed.InScene.SetHour(${v.hour}f); return 1;`);

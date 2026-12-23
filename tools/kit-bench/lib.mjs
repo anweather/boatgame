@@ -148,6 +148,15 @@ export function seenFrom({ eye, at, fov, width, height, near = 0.1 }) {
   return { forward, clip, back };
 }
 
+export function seenInWater({ eye, at, fov, width, height }, water) {
+  const { forward, right, up } = basis(eye, at);
+  const ty = Math.tan(rad(fov) / 2), tx = (ty * width) / height;
+  const row = (axis, k) => [axis[0] * k, -axis[1] * k, axis[2] * k, (2 * water * axis[1] - dot(axis, eye)) * k];
+  const downMost = Math.max(...[-1, 1].flatMap((a) => [-1, 1].map((b) => -(forward[1] + right[1] * tx * a + up[1] * ty * b))), 0.05);
+  const far = row(forward, 1), away = 1 / downMost;
+  return columns([row(right, 1 / tx), row(up, -1 / ty), [far[0], far[1] - away, far[2], far[3] + away * water], far]);
+}
+
 export function seenFromSun(way, lo, hi, size) {
   const { forward, right, up } = basis(way, [0, 0, 0]);
   const middle = lo.map((v, i) => (v + hi[i]) / 2), reach = Math.hypot(...hi.map((v, i) => v - lo[i])) / 2;
@@ -221,6 +230,32 @@ export function capsule(foot, high, thick, around = 20, rings = 6) {
       triangles.push(a, b, a + 1, a + 1, b, b + 1);
     }
   return { vertices, triangles };
+}
+
+export function turned(foot, profile, around = 18) {
+  const vertices = [], triangles = [];
+  for (let i = 0; i < profile.length; i++) {
+    const [y, r] = profile[i], [y0, r0] = profile[Math.max(0, i - 1)], [y1, r1] = profile[Math.min(profile.length - 1, i + 1)], lean = [y1 - y0, r0 - r1];
+    for (let j = 0; j <= around; j++) {
+      const a = (2 * Math.PI * j) / around;
+      vertices.push(foot[0] + Math.cos(a) * r, foot[1] + y, foot[2] + Math.sin(a) * r, ...unit([Math.cos(a) * lean[0], lean[1] || 1e-4, Math.sin(a) * lean[0]]), 0, 0);
+    }
+  }
+  for (let i = 0; i + 1 < profile.length; i++)
+    for (let j = 0; j < around; j++) {
+      const a = i * (around + 1) + j, b = a + around + 1;
+      triangles.push(a, b, a + 1, a + 1, b, b + 1);
+    }
+  return { vertices, triangles };
+}
+
+export function person(foot, n) {
+  const robes = [[0.62, 0.55, 0.42], [0.42, 0.2, 0.14], [0.3, 0.34, 0.3]];
+  return [
+    [turned(foot, [[0, 0.17], [0.05, 0.2], [0.7, 0.15], [1.0, 0.145], [1.32, 0.2], [1.42, 0.17], [1.48, 0.07]]), robes[n % 3]],
+    [turned(foot, [[1.46, 0.055], [1.52, 0.06], [1.57, 0.1], [1.66, 0.115], [1.74, 0.09], [1.78, 0.02]]), [0.42, 0.27, 0.19]],
+    [turned(foot, [[1.68, 0.3], [1.7, 0.31], [1.86, 0.03], [1.87, 0.0]]), [0.66, 0.57, 0.36]],
+  ];
 }
 
 const digits = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001001001001', '111101111101111', '111101111001111'];

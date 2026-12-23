@@ -31,6 +31,7 @@ public static class KitDrawn
         m.SetTriangles(k.triangles, 0);
         if (k.look == CityLooks.Missing) m.SetUVs(0, Checked(k));
         else if (Plaited(k.look)) m.SetUVs(0, Metred(k, PlaitMetres));
+        else if (k.Painted) m.SetUVs(0, System.Linq.Enumerable.ToList(System.Linq.Enumerable.Select(System.Linq.Enumerable.Range(0, k.vertices.Count), k.UvOf)));
         m.RecalculateBounds();
         go.AddComponent<MeshFilter>().sharedMesh = m;
         var drawn = go.AddComponent<MeshRenderer>();

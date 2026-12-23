@@ -100,6 +100,11 @@ and the sailing word follows once in brackets.
 : The one place a great city is described (C34, `docs/design/cities/`): a folder a city theme with its region,
   materials, architecture, furniture, plan, people, goods, voice and open questions. Written first; the code follows it.
 
+**Look** (a face's), **move** (a body's)
+: A look is one thing a face can show (a smile, worry, cold: `FaceShape`), any two mixed. A move is one thing a body does, a few seconds long
+  (greeting, hauling, dozing: `PersonMove`), with the look that goes with it. What a body **says by itself** is the look, the move and the
+  gaze the game gives it for what happens to it, with no button (`BodySays`, #149).
+
 **Voice** (a people's)
 : How the people of one city speak (C34, a city's `voice.md` and `voice.json`): the rhythm of their sentences, their
   greetings, yes and no, oaths, sayings, own words, tics and the landmarks they give directions by. Words that belong to
@@ -581,6 +586,13 @@ and the sailing word follows once in brackets.
   and split fish dry on), **cottages** with **lean-tos** (a store under a one-sided roof against a wall) and **privies**,
   walled **hay meadows** with **hay racks** (fences the cut hay is hung on to dry), and better houses on terraces up a
   **zig-zag path** (legs across the slope joined by hairpin turns).
+**The home village as made** (2026-12-23), its **flame tree**, **home light**, **canoe gate**, **sail walk**, **sail house**, **Net Lane**, **children's green** and **look-out**
+: The starting village drawn anew on its own plan (`IslandMaker/City/HomeVillage/`, ground key `home-village`; `docs/design/studies/home-village-made/`).
+  The **flame tree** is the great scarlet-flowered tree over the fire, hung with gourd lamps, one for every crew at sea; the **home light** is the large lamp at
+  its top; the **look-out** a floor in its limbs. The **canoe gate** at the dock's foot is the village's first canoe laid across two carved posts; the **sail
+  walk** the way up from it, under worn-out sails. The **sail house** is the open house over the loom. **Net Lane** is the narrow way between the net-mender's hut
+  and the fishers' long house. The **children's green** is the open ground under the tree.
+
 **The starting village's new plan** (C149), its **stone platform**, **stilts**, **steps** and **canoe shed**, and the island people's things: **sleeping mat**, **carved bowl**, **gourd**, **fish trap**, **net-mending frame**, **paddle** (a household's), **coconut grater**, **mortar** and **fish-drying rack**
 : The starting village laid again fresh in plain data (the user, 2026-12-09: "start over"), on the starting island's
   own ground, keeping the island people's look (`IslandMaker/City/HomeVillage/`, `HomeVillage.Lay`): round reed huts and
@@ -594,6 +606,82 @@ and the sailing word follows once in brackets.
   piece (a steering paddle has a crutch grip), a **coconut grater** (a low seat with a shell grater on its neck), a
   **mortar** with its pestle (or a pounding board), and a **fish-drying rack** (split fish hung on cords between forked
   posts). No box beds, tables, chairs or barrels: they are not these people's.
+**Stilt quarter** (the stilt city's landing quarter laid fresh), its **stilt flats**, **fairway**, **canoe stage**, **market pool**, **temple pool**, **lookout**, **gangplank**, **ferry post**, **pickers' things**, **tide well**, **flood post**, **water door**
+: One quarter of the stilt city on its own hand-shaped ground, beside the old city's plan (`City/Villages/StiltQuarter`, ground
+  keys `stilt-quarter` and `stilt-quarter-low`; `docs/design/studies/city-from-ground/quarters/stilt/`). The **stilt flats** are
+  its ground of grey mud, drawn at **high water** (the game's sea level) and **low water** (1.1 m under it). The **fairway** is the
+  dredged way in from the sea; the **canoe stage** the low sloping jetty a canoe lands at. The **market pool** and **temple pool**
+  are the wider water the market and the temple stand in. The **lookout** is the mark keepers' floor between the temple's two
+  roofs. A **gangplank** joins a raft to its lane whatever the tide. A **ferry post** is a mooring post with a shell bell where a
+  way ends at the water. The **pickers' things** are the mud sledges, rakes and baskets out at low water. Inside (`inside/`): the **tide
+  well** is the round hole in the temple's deck with the water under it, and the **flood post** the black post that stands in it with
+  every great flood's mark; a home's **loft** is its floor under the ridge, its **water door** the back one to the ladder.
+
+**Cap landing** (the town in the caps' landing quarter), its **great caps**, **Stem Street**, the **Ring**, the **Crawl**, **stem's yard**, **landing** and **gallery**
+: The 43-building quarter on a ground of its own (`City/Villages/CapLanding`, ground key `cap-landing`;
+  `docs/design/studies/city-from-ground/quarters/cap/`). A **great cap** is a giant mushroom named in the plan, houses round its
+  stem. **Stem Street** climbs from the quay to the **Ring**, the road round the queen cap; the **Crawl** is the narrow lane
+  through the root huts. A **stem's yard** is the ground and lane round one stem that its houses face. A stem's **landing** is the
+  shelf the bridges come to; the **gallery** is the high one under the queen cap's gills.
+**Ember pot**, the **own thing**, the **count** (the cap landing's rooms)
+: An **ember pot** is a closed tuff pot of coals a home with no flue cooks on. The **own thing** is the one thing in a home that no other
+  home has. The **count** is the ring of small stones round the pool in the queen cap's hall, a stone for each ring of caps ever found.
+
+**Drip well**, **water pipe**, **spawn bed**, **boat slip**, **hill gate**, **lookout** (the cap landing as a town, 58 buildings)
+: A **drip well** is a tuff bowl under a rope of moss hung from a giant cap, which fills it. The **water pipe** is split stems on
+  stalks from the spring to two wells. A **spawn bed** is a garden row where small caps are grown. At the **boat slip** a great cap is
+  carved into a hull. The **hill gate** is the one gap in the row of standing stones. The **lookout** is the shelf on the east gate cap.
+
+**Hulk landing** (the city of lashed hulks' landing quarter), its **Hawser Street**, **Ring**, **Squeeze**, **Pump Lane**, **High Planks**, **brow**, **Forefoot**, **fire float**, **mark sail** and **lookout**
+: The 44-hull quarter on a water of its own (`City/Villages/HulkLanding`, ground key `hulk-landing`;
+  `docs/design/studies/city-from-ground/quarters/hulks/`). **Hawser Street** runs from the quay between the ships' sides to the **Forefoot**,
+  the raft under the flagship's bow, and the **Ring** round her. The **Squeeze** is the narrow lane between two hulls, **Pump Lane** the low
+  one along the half-sunk hulls. The **High Planks** go from deck to deck over the streets. A **brow** is the short plank from a street
+  to a hull's door. The **fire float** carries the tar boiler and the smokehouse and can be cut loose. The **mark sail** is the flagship's patched
+  topsail with the city's mark; her **lookout** is the maintop, up the stair round the mast.
+
+**Scuttlebutt**, **grass ship**, **captains' green**, **net green**, **Windward Walk**, **lifting plank**
+: What the hulk landing has as a town (`City/HulkLandingTown`): a tun of rain under a funnel of sail with its dipper and bench, where water and talk are
+  had; the children's three greens (a hulk filled with earth; a boat full of water for toy boats; nets slung over the water); the walk joining the
+  rows' west ends; the plank to the island that can be raised.
+
+**Giant landing** (the city on the giant's back's landing quarter), its **Pontoon**, **Palm**, **Arm**, **girths**, **ledges**, **Fold**, **Lap**, **Brow Climb** and **Watch**
+: The 39-building quarter on a ground of its own (`City/Villages/GiantLanding`, ground key `giant-landing`;
+  `docs/design/studies/city-from-ground/quarters/giant/`). The **Arm** is the street up the giant's arm from the **Palm**, the open place on its
+  hand; a **girth** here is two great ropes with the street a ladder of poles between; a **ledge** runs along the flank from girth to girth; the
+  **Fold** is the lane down in a wrinkle of the neck; the **Lap** is the families' green; the **Watch** is the walk along the brow over the eye.
+
+**Skin line**, **rain scale**, **rope walk**, **stile**, **Last Knot**, **Shoulder**, **Drum**, **breath stone** (the giant landing as a town)
+: The **skin line** is an endless rope on tall poles down which full water skins slide from the blowhole to the Fold, the Arm and the Palm. A
+  **rain scale** is a shed scale hung hollow side up to catch rain. The **rope walk** is where the great ropes are laid. A **stile** here is two
+  posts a body's width apart, at each end of the Fold. The **Last Knot** is the gate where the Spine Walk ends and the bare back begins. The
+  **Shoulder** and the **Drum** are two squares. The **breath stone** hangs in the hall over a ring of pearls and shows each breath.
+
+**Breath**, **spout** and **stir** (the giant's)
+: A **breath** lifts the back and lets it down, 26 s. The **spout** is water thrown from the blowhole every 14th breath, its sign a breath drawn deeper and
+  held. A **stir** is a jolt, which rings the shell bell in every home; a breath does not.
+
+**Dulse red**
+: The red the riders dye from red weed for their knots, banners and lashings (proposed).
+
+**Rookery landing** (the cliff city's landing quarter), its **shelf**, **Landing Street**, the **Gut**, **Low** and **High Gallery**, the **rib**, **Nest Stair**, **Hath Ledge**, **Count Stair** and **lookout**, **weighing ground**, **rain basin** and **rope green**
+: The 38-building quarter on a cliff of its own (`City/Villages/RookeryLanding`, ground key `rookery-landing`;
+  `docs/design/studies/city-from-ground/quarters/rookery/`). The **shelf** is the flat ground at the cliff's foot; **Landing Street** crosses it from the
+  quay to the egg market; the **Gut** is the narrow lane between the foot houses and the huts. The **rib** is the bare spur the zigzag stair climbs, past the
+  two galleries, to **Hath Ledge** and the hall; the **Nest Stair** is the western way up; the **Count Stair** goes on to the **lookout**, where the dusk flight is
+  counted. A **drawn face** is a cliff's rock drawn over its height map from the same shape.
+
+**Grown skin** and **canopy** (a building kit recipe's)
+: A soft shape no box or post can say (a cap, its gills, a stem, a carved round wall), laid as sheets with smooth normals
+  (`KitGrown`). A **canopy** is how far a broad cap reaches, for the shade under it.
+
+**Stilt town** (the stilt quarter made to work as a town), its **rain house** and **rain cups**, **wash stage**, **Shell Green**, **Duck Pool**, **minders' seat**, **Rain Cross** and **Kettle Cross**, **the watch**, **marks** and **sea marks**, **long house**, **key map**, **flow**
+: The same quarter with what a town needs (`docs/design/studies/city-from-ground/quarters/stilt/town/`). A **rain cup** is a nipa roof
+  turned over to run the rain into a cask; the **rain house** is the great one. The **Shell Green** is a heap of shell above the tide, the
+  **Duck Pool** a staked pen to swim in, both the children's; a **minders' seat** is the roofed bench facing them. The two **crosses** are
+  widened crossings with a name. **The watch** is the hut on tall legs with the bell and the beacon. The **marks** are striped posts where the town
+  ends, the **sea marks** the two at the way in. A **long house** is three households under three gables. A town's **key map** is its plan in flat
+  colours, its **flow** the same with each way as wide as it is walked (`StiltTown`, `tools/measure/city/town_sheets.py`).
 **Fjord town** (the fjord ground's town plan), its **holm**, **wharf**, **store rows** and **passages**, **fire house**, **loft**, **back street**, **potato terraces**, **cotter**, **farm yard**, **picket** and **round-pole fences**, **stile** and **steps through a wall**
 : The town of about 480 people on the fjord ground's delta beside the fishing village (C152, `City/Villages/FjordTown`,
   drawn with the village as ground key `fjord-town`; `docs/design/studies/city-from-ground/towns/fjord/`). The **holm**
@@ -2180,6 +2268,11 @@ and the sailing word follows once in brackets.
   line with the middle tallest, a square sail on each. It is what makes the far islands reachable; the raft stays
   the first boat. For now it is laid off the village dock's head from the menu's Debug page.
 
+**Ship made as a home** (`ShipMade`, `-ship-made`), her **dress**, **keepsake**
+: The ship drawn as the place her crew lives in (#1655, `docs/design/studies/ship-made/`), on the same plan. Her **dress** (`ShipDress`)
+  is which ship she is: new, lived in or on the night before the last voyage; how far built on the slip; her name; whose berth is whose.
+  A **keepsake** is the one thing a great city gives a ship that has called there (`CityKind.keepsake`), hung at its own place aboard.
+
 **Second ship**
 : A second ship commissioned at a great city's yard as the first was (K27, D34), so a crew can sail two boats at
   once; she needs her own hired hands and their wages.
@@ -2653,6 +2746,13 @@ and the sailing word follows once in brackets.
   on mats laid between its log seats, which are left for the players; **the shade** is the roof over the loom, where the
   old sit at noon.
 
+**The village alive**: an **act**, a **beat**, a **post**, a **circle**, the **near**, **baked** and **plain** (#149)
+: What a village's people do at each moment (`VillageLife`), by the clock and the seed alone. An **act** is one thing a body
+  does (drinking on a seat, mending a net). A **beat** is six seconds, shared by a place: in each, no two there do the same act.
+  A **post** is where one of them is for a part of the day, which way they face and the few acts that belong there. A **circle**
+  is those who talk together: one speaks, the others look at them. They are drawn three ways by distance: **near** a whole
+  body, **baked** one cheap body with its act read from numbers, **plain** the **crowd**'s old shapes.
+
 **Village works**
 : The ladder of six things home builds when a crew pays coins and goods into them, each after the one below (K27,
   D6, `VillageWorks`): the **smokehouse** (smoke by the dock; fresh fish smoked into salted fish), the **loom house**
@@ -2827,3 +2927,10 @@ and the sailing word follows once in brackets.
   until the tidy-up is done; till then its switch may not go on by default nor its code lose its switch. The **loop** is a
   round seen as three parts: **build** (compiling), **measure** (pictures and checks) and **learn** (the wait until the next
   round begins, the looking and deciding); `tools/work/rounds.mjs` times each.
+
+**The raft made**, a **step**, a **keepsake**, the **rack**, the **shelter**, **loose** and **lashed**
+: The raft as her crew has made her into a home (#1656, `Scripts/Boats/RaftMade.cs`, behind `-raft-made`). A **step** is one of the eight
+  things she can gain (`RaftSteps`): the mat and first box, the cargo **rack** on her starboard quarter, the **shelter** on her port
+  quarter, the lamp, the fish line, the painted sail, the carved post and the small things. A **keepsake** is one of those small things
+  (`RaftGift`), given by a city or a friend. A thing on her deck is **lashed**, and no sea takes it, or **loose**, and it slides once
+  before a later sea takes it (`RaftSea`).

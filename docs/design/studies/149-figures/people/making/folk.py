@@ -49,12 +49,29 @@ BODY_NUMBERS = {
 }
 _U = 'expression/units/african/'
 LOOKS = {
-    'Blink': {_U + 'eye-#-closure': 1.},
-    'Worry': {_U + 'eyebrows-#-inner-up': 2.2, 'eyebrows/eyebrows-angle-up': .5, _U + 'mouth-depression': .7, _U + 'mouth-depression-retraction': .35, _U + 'eye-#-opened-up': .15, _U + 'mouth-part-later': .2},
-    'Surprise': {_U + 'eyebrows-#-up': 1., _U + 'eyebrows-#-inner-up': 1.2, _U + 'eye-#-opened-up': .9, _U + 'mouth-open': .55, _U + 'mouth-pursing': .3},
-    'Effort': {_U + 'eyebrows-#-down': 1., _U + 'eye-#-slit': 1., _U + 'mouth-retraction': .6, _U + 'mouth-depression-retraction': .5, _U + 'mouth-upward-retraction': .45, _U + 'mouth-part-later': .5, _U + 'nose-#-dilatation': .8, 'cheek/*-cheek-trans-up': .4},
+    'Blink': {_U + 'eye-#-closure': 1.10},
+    'Worry': {_U + 'eyebrows-#-inner-up': 3.4, _U + 'eyebrows-#-down': .35, 'eyebrows/eyebrows-angle-up': 1.4, _U + 'mouth-depression': 1.2, _U + 'mouth-compression': .5, _U + 'eye-#-opened-up': .3, 'mouth/mouth-angles-down': .5},
+    'Surprise': {_U + 'eyebrows-#-up': 1.7, _U + 'eyebrows-#-inner-up': 1.2, _U + 'eyebrows-#-extern-up': .8, _U + 'eye-#-opened-up': 1.3, _U + 'mouth-open': .7, _U + 'mouth-pursing': .45},
+    'Effort': {_U + 'eyebrows-#-down': 1.35, 'eyebrows/eyebrows-angle-down': .45, _U + 'eye-#-slit': .9, _U + 'eye-#-closure': .30, 'cheek/*-cheek-trans-up': 1.1, _U + 'nose-#-elevation': .9, _U + 'nose-compression': .7, _U + 'mouth-depression': .9, _U + 'mouth-retraction': .5, 'mouth/mouth-angles-down': 1.6, 'mouth/mouth-lowerlip-middle-up': .5, _U + 'neck-platysma': 1.},
     'Laugh': {_U + 'mouth-corner-puller': 1.1, _U + 'mouth-upward-retraction': .5, _U + 'mouth-open': .60, _U + 'eye-#-slit': .85, _U + 'eyebrows-#-up': .35, 'cheek/*-cheek-volume-incr': .4, 'cheek/*-cheek-trans-up': .5, 'mouth/mouth-dimples-in': .5},
+    'Sad': {_U + 'eyebrows-#-inner-up': 2.8, 'eyebrows/eyebrows-angle-up': 1.6, _U + 'eye-#-closure': .30, _U + 'mouth-depression': 1.7, 'mouth/mouth-angles-down': 1.4, 'mouth/mouth-lowerlip-middle-up': .5, 'cheek/*-cheek-trans-down': .5},
+    'Afraid': {_U + 'eyebrows-#-up': 1.2, _U + 'eyebrows-#-inner-up': 2.8, 'eyebrows/eyebrows-angle-up': 1.4, _U + 'eye-#-opened-up': 1.7, _U + 'mouth-depression': 1.1, _U + 'mouth-retraction': .7, _U + 'mouth-part-later': .7, _U + 'mouth-open': .30, 'mouth/mouth-angles-down': 1.8, _U + 'neck-platysma': 1.2},
+    'Stern': {_U + 'eyebrows-#-down': 1.25, 'eyebrows/eyebrows-angle-down': .55, _U + 'eye-#-slit': .4, _U + 'mouth-compression': .8, 'mouth/mouth-angles-down': 1.1, _U + 'nose-#-dilatation': .5},
+    'Tired': {_U + 'eye-#-closure': .60, _U + 'eyebrows-#-inner-up': 1.3, 'eyebrows/eyebrows-trans-down': .5, 'eyes/*-eye-bag-incr': 1., 'cheek/*-cheek-trans-down': 1., _U + 'mouth-depression': .7, 'mouth/mouth-angles-down': .9, _U + 'mouth-part-later': .3},
+    'Cold': {_U + 'eyebrows-#-inner-up': 2.0, _U + 'eyebrows-#-down': 1.0, 'eyebrows/eyebrows-angle-up': 1.0, _U + 'eye-#-slit': .85, _U + 'mouth-depression': .9, _U + 'mouth-retraction': .5, _U + 'mouth-part-later': .75, 'mouth/mouth-angles-down': 1.5, 'cheek/*-cheek-volume-decr': .5, _U + 'neck-platysma': .7},
+    'Moved': {_U + 'eyebrows-#-inner-up': 3.0, 'eyebrows/eyebrows-angle-up': 1.0, _U + 'mouth-corner-puller': .55, _U + 'mouth-compression': .8, 'mouth/mouth-lowerlip-middle-up': .4, _U + 'eye-#-slit': .45, 'cheek/*-cheek-trans-up': .4},
+    'Proud': {_U + 'mouth-corner-puller': .55, _U + 'mouth-compression': .7, _U + 'mouth-elevation': .5, _U + 'eye-#-closure': .22, _U + 'eyebrows-#-up': .7, _U + 'eyebrows-#-extern-up': .5, 'mouth/mouth-dimples-in': .5},
+    'Listening': {_U + 'eyebrows-left-up': 1.5, _U + 'eyebrows-left-extern-up': .8, _U + 'eyebrows-right-inner-up': .8, _U + 'eye-#-opened-up': .45, _U + 'mouth-part-later': .15, _U + 'mouth-corner-puller': .18},
+    'BrowUp': {_U + 'eyebrows-#-up': 1.3, _U + 'eyebrows-#-extern-up': .6, _U + 'eyebrows-#-inner-up': .5, _U + 'eye-#-opened-up': .25},
+    'Squint': {_U + 'eye-#-slit': 1., _U + 'eyebrows-#-down': .9, 'cheek/*-cheek-trans-up': .7, _U + 'nose-compression': .3},
+    'SayAh': {_U + 'mouth-open': .95},
+    'SayEe': {_U + 'mouth-retraction': .8, _U + 'mouth-part-later': .7, _U + 'mouth-open': .22, _U + 'mouth-upward-retraction': .2},
+    'SayOh': {_U + 'mouth-open': .75, _U + 'mouth-pursing': .9},
+    'SayOo': {_U + 'mouth-pursing': .5, _U + 'mouth-protusion': 1.2, _U + 'mouth-part-later': .4, 'mouth/mouth-scale-horiz-decr': .6},
+    'SayMm': {_U + 'mouth-compression': 1.1},
 }
+EYES = {'LookLeft': (1, 0), 'LookRight': (-1, 0), 'LookUp': (0, 1), 'LookDown': (0, -1)}
+EYE_TURN = (.55, .42)
 STYLE = {'eyes/*-eye-scale-incr': .75, 'eyes/*-eye-height2-incr': .45, 'expression/units/african/eye-#-opened-up': .65,
          'hands/*-hand-fingers-diameter-incr': .9, 'arms/*-lowerarm-muscle-incr': .5, 'mouth/mouth-angles-up': .35, 'ears/*-ear-scale-incr': .2}
 SOFT = {'neck/neck-scale-horiz-decr': .6, 'neck/neck-scale-depth-decr': .4, 'chin/chin-width-decr': .35, 'head/head-oval': .35, 'mouth/mouth-lowerlip-volume-incr': .25, 'mouth/mouth-upperlip-volume-incr': .25, 'eyebrows/eyebrows-trans-up': .35, 'eyebrows/eyebrows-trans-backward': .3, 'eyes/*-eye-scale-incr': .2}
@@ -138,8 +155,34 @@ SHAPES = ('gentle', 'sex', 'soft', 'age', 'weather', 'face', 'body', 'base', 'mu
 
 
 def look(p, name):
-    V, S = body_of(p, name)
-    return S - V
+    raw = np.zeros_like(mh.V0)
+    if name in EYES:
+        way = EYES[name][1]
+        targets = {_U + 'eye-#-closure': .30} if way < 0 else {_U + 'eye-#-opened-up': .30, _U + 'eyebrows-#-up': .25} if way > 0 else {}
+    else:
+        targets = LOOKS[name]
+    mh.apply(raw, targets)
+    child = p['age'] < 0
+    old = max(0, p['age'] - .45) / .55
+    calm = 1 if name in ('Blink', *EYES) else 1 - p.get('gentle', 0) * .52 * old
+    D = mh.conv(raw)
+    w = mh.W0[:, mh.BN.index('head')][:, None]
+    D = D * (1 + w * (np.array((1.12, 1.12, 1.10) if child else (1.10, 1.10, 1.07)) - 1))
+    return D * tall(p) * calm
+
+
+def tall(p):
+    d = shaped(p)
+    if 'tall' not in d:
+        raw = np.zeros_like(mh.V0)
+        mh.apply(raw, LOOKS['Blink'])
+        V, S = body_of(p, 'Blink')
+        a = np.linalg.norm(S - V, axis=1)
+        w = mh.W0[:, mh.BN.index('head')]
+        i = np.argmax(a * (w > .999))
+        h = np.array((1.12, 1.12, 1.10) if p['age'] < 0 else (1.10, 1.10, 1.07))
+        d['tall'] = a[i] / np.linalg.norm(mh.conv(raw)[i] * h)
+    return d['tall']
 
 
 def shaped(p):

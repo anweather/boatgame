@@ -6,7 +6,7 @@ using UnityEngine;
 
 public class FjordTownLifeTests
 {
-    static readonly FjordTownPlan plan = TestGroundVillages.Town;
+    static readonly FjordTownPlan plan = FjordTownDrawn.Plan;
     static readonly List<FjordTownThing> things = FjordTownLife.Of(plan, new Vector2[0]);
 
     static string Named(FjordTownThing t) => $"{t.recipe.type} at {t.at}";

@@ -301,3 +301,24 @@ sheets in `docs/design/studies/city-from-ground/things/kit/`).
   with blades along its edges only.
 - Three board paints among the shared looks: `RedBoard`, `OchreBoard`, `WhiteBoard`; and `GreyLog`, a log weathered silver. Tests: `FjordTownKitTests`; sheets:
   `docs/design/studies/city-from-ground/towns/fjord/kinds.md`.
+
+## The stilt quarter's kinds (2026-12-23, plain C# in the core)
+
+- **`StiltParts`** (`IslandMaker/City/`): parts over the kit's for a city of poles, mud and nipa. `Stilt` (dark and
+  oyster-crusted under `sea`, the high water's height in the recipe), `Under` (a deck's stilts and beams), `Deck`; `Roof` with
+  `Gabled` (a ridge that sags, its ends leaning out) and `Gable`, `Hat` (a round or square roof from a line of reach and
+  height), all laid in `Leafed`: a slab that stays far off, loose leaves that go; `Daubed` (a limed wall worn to its mud, cut
+  round its `Hole`s), `Framed` (a frame, its bars, its propped shutter and its window's glow); `Canoe`, `Lamp`, `Netted`, `Hung`,
+  `Canopy`, `Pennant`, `Jar`, `Basket`, `CrabPot`, `Heron`.
+- **`StiltQuarterKit.Make(building, below)`**: stilt house, raft hut, stilt store, market shop (a trade by its household's
+  use), water market, tide temple. `y = 0` is the building's floor; the sea at high water is at `-floor`.
+- **A recipe laid in the world's heights** must not put parts within 0.15 m under its `y = 0`: `KitRecipe.Add` lifts them onto it.
+  `StiltQuarterWorks` lays from a datum 10 m down for that.
+- **`StiltTownKit`** (rain house, smokehouse, bark tannery, canoe yard, watch, long house) and `StiltQuarterWorks`' town half
+  (`StiltTownWorks.cs`): a turned thing is made square in a recipe of its own and set down turned (`Turned`, which carries its glows; `KitRecipe.Place`
+  does not). Sheets: `docs/design/studies/city-from-ground/quarters/stilt/town/kinds.md`.
+- Five looks of the city's own: `stilt.leaf`, `stilt.youngleaf` (the gardens), `stilt.greynipa`, `stilt.oldnipa`, `stilt.greypole`. Tests: `StiltQuarterTests`; sheets:
+  `docs/design/studies/city-from-ground/quarters/stilt/kinds.md`.
+- **Its rooms:** `StiltInside` stands `StiltThings` and `StiltTrades` in each (laid once a building and kept), `StiltHeart` makes the
+  temple's middle. Furniture goes in `KitRecipe.inside` (`KitMesh.AddInside`, the settlement's furniture part), a room's light in
+  `KitRecipe.lits` (`KitLit`; a face seen from a lit box is drawn indoors). `StiltInsideTests`; the study: `quarters/stilt/inside/`.

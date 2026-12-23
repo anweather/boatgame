@@ -31,13 +31,13 @@ public class FjordTownKitTests
         Assert.AreEqual(2, Of(FjordTownKit.Mill).Count);
         Assert.Greater(Of(FjordTownKit.Cottage).Count, 8);
         Assert.Greater(Of(FjordTownKit.Shed).Count, 10);
-        Assert.IsEmpty(TestGroundVillages.Town.buildings.Select(b => b.name).Where(n => plan.buildings.Any(b => b.household.name == n && b.kit == null && Vector2.Distance(b.at, TestGroundVillages.Town.buildings.First(t => t.name == n).pad.centre) < 0.1f)), "every building of the town has a recipe of its own");
+        Assert.IsEmpty(FjordTownDrawn.Plan.buildings.Select(b => b.name).Where(n => plan.buildings.Any(b => b.household.name == n && b.kit == null && Vector2.Distance(b.at, FjordTownDrawn.Plan.buildings.First(t => t.name == n).pad.centre) < 0.1f)), "every building of the town has a recipe of its own");
     }
 
     [Test]
     public void EveryBuildingIsEnteredWhereThePlansWayComesToItsDoor([ValueSource(typeof(FjordTownKit), nameof(FjordTownKit.Kinds))] string kind)
     {
-        var town = TestGroundVillages.Town.buildings.ToDictionary(b => b.name);
+        var town = FjordTownDrawn.Plan.buildings.ToDictionary(b => b.name);
         foreach (var b in Of(kind))
         {
             var r = Made(b);
@@ -116,7 +116,7 @@ public class FjordTownKitTests
                 {
                     var w = CottageDress.World(b, farm ? new Vector3(-outBy, 0f, b.deep * 0.5f + side) : new Vector3(b.wide * 0.5f + side, 0f, -outBy));
                     var at = new Vector2(w.x, w.z);
-                    foreach (var o in TestGroundVillages.Town.buildings) Assert.IsFalse(o.name != b.household.name && o.pad.Holds(at, 0.3f), $"{Named(b)}: {o.name} stands on its ramp");
+                    foreach (var o in FjordTownDrawn.Plan.buildings) Assert.IsFalse(o.name != b.household.name && o.pad.Holds(at, 0.3f), $"{Named(b)}: {o.name} stands on its ramp");
                     foreach (var (line, kind) in plan.bounds) Assert.Greater(FjordVillage.ToLine(line, at), 0.1f, $"{Named(b)}: a {kind} crosses its ramp at {at}");
                 }
         }

@@ -27,6 +27,11 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   woven walls, rafters, a ridge bundle and horns, a plank floor and mat, a hearth or a lamp; their rooms and beds handed
   to the land through `VillageHomes`); its ways and the trodden ground at its doors handed to the path kit as worn paths (`HomeVillageGround.Paths`, `IslandPlan.WornPaths`, C172); the study's rounds in
   `docs/design/studies/home-village-new/README.md` and `unity/Builds/pictures/home-village/`.
+- **The starting village as made to be looked at** (2026-12-23, not yet drawn in the game): `City/HomeVillage/HomeVillageMade.Settlement(plan)`
+  turns that plan into one `SettlementPlan` (ground key `home-village`): the houses `HomeVillageKit` over `HomeThatch` and `HomeInsides`,
+  what stands between them `HomeVillageWorks` over `HomeParts`, the tree `HomeFlameTree`, the people by hour `HomeVillageFolk`, the walks
+  `HomeVillageWalks`. Its ground on the bench is the grown island's own, `../City/Game/HomeIslandGround`. `HomeVillageMadeTests`; tool `home-village-map <folder>`.
+  The study, and what a builder with Unity does next: `docs/design/studies/home-village-made/README.md`.
 
 - **The starting village ruined** (S06): `HomeVillageRuin.Of(plan, storm, palms, text)`: each building `Whole`, `Torn`, `Bare` or `Down` with
   when it goes, what is `strewn`, the `palms` felled, and each of the 24 people's hours and places (`HomeSheltered.At(since)`, seconds from the storm's
@@ -54,6 +59,14 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   step 5). Every plan kept value for value (`SettlementPlansKeptTests`: each read back into the old drawing's shape
   gives the digest kept of the old drawing) and every drawn kit, scatter, footing and earthwork the same
   (`SettlementMeshesKeptTests`, long, digests taken on develop's code before the change).
+- **The stilt quarter** (2026-12-23): `City/Villages/StiltQuarter` lays the stilt city's landing quarter, 55 buildings on
+  boardwalks, on the ground it is handed (its marks: `hub`, `temple pool`), beside the old city's `CityLayouts` and `StiltKit`;
+  its ground `City/Grounds/StiltGround`, at two states of the tide by two keys (`stilt-quarter`, `stilt-quarter-low`: what floats
+  lies on the water or the mud, `StiltQuarterPlan.Afloat`); its kinds `City/StiltQuarterKit` over `City/StiltParts`, its boardwalks,
+  boats and life `City/StiltQuarterWorks`. A plan over water gives its walked boards as `SettlementPlan.decks` (`DeckAt`).
+  `SettlementKinds` finds the kit that makes a plan's building, the fjord town's or this one. Its rooms: `City/StiltInside` (where each thing stands), `StiltThings`,
+  `StiltTrades`, `StiltHeart` (the temple's middle); `StiltInsideTests`. `StiltQuarterTests`; tool
+  `stilt-quarter <plan png> [low]`, `stilt-quarter rooms [name]`. The detail: `../../../../docs/building-kit.md`, "The stilt quarter's kinds".
 - **The ways feet wear** (#1616, from the trial #1320): `WornNet.Lay(WayField, doors, WayWalker)` (`City/Villages/WornNet.cs`)
   for any maker. `WayField` is what it is handed: the bounds, the height, how hard a place is to go over (`Closed` or a
   multiple), where the ways lead, the walls and fences none crosses and the retaining walls a flight can climb. It gives
@@ -74,6 +87,21 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   fish store, smokehouse, sheds, boats, racks and gut heap by the landing, lean-tos and privies, the byre, barns, hay racks
   and a gate a meadow, the clutter; what the ground will not take goes in `leftOut` with why. `ISettlementGround.Weather` is the way the prevailing weather comes from. Not in play. `VillageMakerTests`; tool
   `village-laid <folder> [quick]` (the hand-made village and four laid, `docs/design/studies/village-maker/`).
+- **The cap landing's rooms:** `City/CapHomes` (a home's floors laid and drawn, its stair) over `City/CapRoomPlan` (what stands where, each place still
+  reached), `City/CapHousehold` (who lives in each home, by its name in the plan), `City/CapThings` and `City/CapCraft` (the things, and the hand that
+  shapes them), `City/CapInside` (the inn, the lantern works), `City/CapQueenHall`. A new building of the plan needs a line in `CapHousehold.All`. `CapInsideTests` walks every
+  room on its drawn triangles; tool `cap-landing homes [md]` prints each home and what it wants; pictures by the kit bench's `rooms`. Study
+  `docs/design/studies/city-from-ground/quarters/cap/inside/`.
+- **The stilt quarter as a town** (2026-12-23): `City/Villages/StiltTown` reads the quarter's plan as walks: its ways one network (a
+  point every half metre, joined where boards meet at one level: a gap of half a metre is no way), who works where (`Works`), `Used(hour)`,
+  `Table()`, `Lit`, `Seen`; the plan names its `places` (`StiltPlace`: water, greens, works, marks). `StiltTownTests` holds it to
+  `town.md`; tool `stilt-town <folder>`, drawn by `tools/measure/city/town_sheets.py`; study `quarters/stilt/town/`.
+- **The hulk landing** (the city of lashed hulks' landing quarter): `City/Villages/HulkLanding` lays 44 hulls and their streets by
+  hand on `City/Grounds/HulkLandingGround`; the hulls' lines (`HullForm`) `City/HulkShapes`, the six kinds `City/HulkLandingKit`, the rafts, brows, planks,
+  boats and things `City/HulkLandingWorks`. A hull rides as one body (`Stand`); keys `hulk-landing`, `-crest`, `-trough` pose the
+  swell. Not in play. Its rooms: who lives where `City/HulkHousehold`, a floor laid out
+  `HulkRoomPlan`, furniture `HulkThings`, hulls and ladders `HulkInside`, the flagship `HulkHall`; as a town: `HulkLandingTown`, `Villages/HulkTown`.
+  `HulkLandingTests`, `HulkInsideTests`, `HulkTownTests`; tools `hulk-landing <plan png>`, `hulk-landing rooms`, `hulk-town <folder>`; `../../../../../docs/design/studies/city-from-ground/quarters/hulks/`.
 - **The fjord town** (C152, #1028): `City/Villages/FjordTown` lays 111 buildings beside the fjord village on the ground it is
   handed (its marks: `fan stream`), given as one settlement plan with the village in it (key `fjord-town`); its own kinds of
   building `City/FjordTownKit` and `City/FjordTownSteads` over `City/TimberParts`, its boats, racks, stalls and yard things

@@ -16,6 +16,7 @@ class Piece:
         s.tuck = tuck
         s.morphs = {}
         s.g = np.arange(len(s.F))
+        s.part = np.zeros(len(s.F), int)
 
     def cut(s, degrees):
         s.g = group(s.V, s.F, s.C, degrees)
@@ -29,6 +30,7 @@ class Piece:
         p = Piece(s.V[u], m[F], C, None if s.W is None else s.W[u], s.S[u], s.mat, None if s.tuck is None else s.tuck[u])
         p.morphs = {k: v[u] for k, v in s.morphs.items()}
         p.g = np.unique(s.g[keep], return_inverse=True)[1]
+        p.part = s.part[keep]
         return p
 
 
@@ -44,6 +46,7 @@ def join(ps):
         gs.append(p.g + at)
         at += p.g.max() + 1
     q.g = np.concatenate(gs)
+    q.part = np.concatenate([p.part for p in ps])
     if all(p.morphs for p in ps):
         q.morphs = {n: np.concatenate([p.morphs[n] for p in ps]) for n in ps[0].morphs}
     if any(p.tuck is not None for p in ps):

@@ -10,6 +10,7 @@ assembly Boat.Chemistry   -                     chemistry
 assembly Boat.Strike      Scripts/Strike/       strike
 assembly Boat.Games       Scripts/Games/        games
 assembly Boat.Goals       Scripts/Goals/        goals
+assembly Boat.People      Scripts/People/       people
 assembly Boat.Patches     Scripts/Patches/      patches
 assembly Boat.Materials   Scripts/Materials/    materials
 assembly Boat.Save        Scripts/Save/         save
