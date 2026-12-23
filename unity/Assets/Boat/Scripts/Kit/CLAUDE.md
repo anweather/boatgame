@@ -31,7 +31,8 @@ worn and fine tints, `CityLook.Bone`, `WornTint`, `FineTint`, filled by its city
 - **Shaders:** none of its own; `Kit.shader` is the material library's (`../Materials/Shaders/`). **Tests:**
   `core/Tests.Kit/KitShapesTests.cs` (the shapes, a part's cost, plain and bone forms, a shingle roof's facets) and
   `KitLookFormsTests.cs` (each look's bone form and tints, C173), `WreckPartsTests.cs` and `CarriedPartsTests.cs` (R41, from the boats') and `KitRulesTests.cs` (the plain rules: the hash and noise, the variants, a
-  part settled, a piece placed, a recipe restyled, a look's indoor, sheltered and worn shades, the shared looks, a thatch's courses): `dotnet test core/Tests.Kit`; every city's recipes drawn by it in `core/Tests.Islandmaker/KitMeshTests.cs` and
+  part settled, a piece placed, a recipe restyled, a look's indoor, sheltered and worn shades, the shared looks, a thatch's courses), `BuiltPartsDrawnTests.cs` (every built shape drawn whole, facing out, at its size), `DoorLeafTests.cs` and
+  `WalledRoomTests.cs` (a door on its hinge, a room's walls and doorways, on plain made-up plots): `dotnet test core/Tests.Kit`; every city's recipes drawn by it in `core/Tests.Islandmaker/KitMeshTests.cs` and
   `CityBuildingsTests.cs`. **Scene:** `Scenes/Modules/KitWorkbench.unity` (the material library, the building kit, the
   workbench's lit pad, figure and camera, `Editor/WorkbenchPart`); the city's own workbench lays the same part.
 - **Prove a change:** `dotnet test core/Tests.Kit` and `core/Tests.Islandmaker`, `node tools/check/picked.mjs <base>
