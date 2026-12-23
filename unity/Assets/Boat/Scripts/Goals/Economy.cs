@@ -56,8 +56,8 @@ public sealed class Economy
             if (a == null || b == null || a.barters || b.barters) continue;
             Orders(a, b);
             Orders(b, a);
-            t.Sail(a, b, Reserve(b));
-            t.Sail(b, a, Reserve(a));
+            t.Sail(a, b, Reserve(b), day);
+            t.Sail(b, a, Reserve(a), day);
         }
     }
 

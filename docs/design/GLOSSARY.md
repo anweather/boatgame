@@ -2042,8 +2042,9 @@ and the sailing word follows once in brackets.
   What made one puts it (the meteor), anything may read it; a hurried passage eases off before one ahead.
 
 **Sea lane** and **trader**
-: A lane is the way between two great cities (D29); traders sail it on a timetable fixed by the seed, so where each
-  one is is known from the time. In the **closed economy** a trader buys where a good is cheap and sells where it is
+: A lane joins two great cities (D29); traders sail it on a timetable fixed by the seed, so where each
+  one is is known from the time. Its **way** (`SeaLane.way`, #1558) is the line they sail, round every island between;
+  one leaves each city every two game days. In the **closed economy** a trader buys where a good is cheap and sells where it is
   dear, and spends its profit in port (K22).
 
 **Settlement** and **stock**

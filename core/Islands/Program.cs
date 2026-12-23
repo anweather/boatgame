@@ -36,6 +36,7 @@ public static class Program
         if (what == "inns") return InnsTool.Run(args);
         if (what == "villages") return VillagesTool.Run(args);
         if (what == "passage") return PassageTool.Run(args);
+        if (what == "lanes") return LanesTool.Run(args);
         if (what == "nearer") return NearerTool.Run(args);
         if (what == "hinterland") return HinterlandTool.Run(args);
         if (what == "neck") return HinterlandTool.Neck(args);
@@ -292,10 +293,15 @@ public static class Program
             var a = ShipAccess.Best(shape);
             Console.WriteLine($"  city ({c.x},{c.y}): {(a == null ? "no anchorage" : a.quay ? $"a quay, {a.depth:0.0} m" : a.close ? $"a deep landing, no quay, {a.depth:0.0} m" : $"anchors {a.row:0} m off, {a.depth:0.0} m")}");
         }
-        foreach (var l in ws.lanes) Console.WriteLine($"lane ({l.from.x},{l.from.y}) to ({l.to.x},{l.to.y}): {l.km:0} km, {l.traders} trader{(l.traders == 1 ? "" : "s")}, a round trip {ws.Round(l) / 86400f:0.0} game days");
+        foreach (var l in ws.lanes) Console.WriteLine($"lane ({l.from.x},{l.from.y}) to ({l.to.x},{l.to.y}): {l.km:0} km, {l.traders} trader{(l.traders == 1 ? "" : "s")}, one leaves each end every {SeaLane.LeavesEvery / GameDay.Seconds:0} game days, a round trip {l.Round / GameDay.Seconds:0} game days");
     }
 
-    static WorldSites Sites(int seed) => WorldSites.Make(seed, (i, j) => IslandPlan.For(seed, i, j) != null);
+    static WorldSites Sites(int seed)
+    {
+        var ws = WorldSites.Make(seed, (i, j) => IslandPlan.For(seed, i, j) != null);
+        ws.LayWays(IslandWorld.Current.HandMade(seed));
+        return ws;
+    }
 
     static void Cities(int seed, string path)
     {
@@ -738,16 +744,14 @@ public static class Program
         (int x, int y) At(Vector2 p) => ((int)((p.x - World.West) / IslandRecipe.Square * PerSquare), (int)((World.North - p.y) / IslandRecipe.Square * PerSquare));
         foreach (var l in ws.lanes)
         {
-            var a = WorldSites.Middle(l.from);
-            var b = World.Near(WorldSites.Middle(l.to), a);
             for (int t = 0; t <= 400; t++)
             {
-                var (x, y) = At(World.Wrap(Vector2.Lerp(a, b, t / 400f)));
+                var (x, y) = At(World.Wrap(l.way.At(l.way.length * t / 400f, out _)));
                 pic.Set(x, y, 0.55f, 0.65f, 0.8f);
             }
             for (int n = 0; n < l.traders; n++)
             {
-                var (x, y) = At(ws.TraderAt(l, n, 0.0, out _));
+                var (x, y) = At(ws.TraderAt(l, n, 0.0).at);
                 pic.Dot(x, y, 1, 1f, 0.3f, 0.3f);
             }
         }
