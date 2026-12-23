@@ -8,7 +8,7 @@ public static class CirrusWisps
     public const float Head = 0.11f, Middle = 0.25f, Tilt = 0.2f;
 
     const int PlumeSteps = 170, TailSteps = 620, Margin = 20, Strands = 90, Singles = 2200, FallSteps = 420;
-    const float Lean = 0.13f, Ink = 26f, SheetInk = 36f, Thick = 1.7f, SheetThick = 1.0f, BodyMost = 0.66f, CoreThick = 1.0f, FallBend = 0.52f, TailFull = 0.72f, Golden = 0.618034f;
+    const float Lean = 0.13f, Ink = 26f, SheetInk = 36f, Thick = 1.7f, SheetThick = 1.0f, BodyMost = 0.66f, BodyMostBelow = 0.42f, Parted = 0.062f, PartedBack = 0.05f, CoreThick = 1.0f, FallBend = 0.52f, TailFull = 0.72f, Golden = 0.618034f;
 
     readonly struct Kind
     {
@@ -90,19 +90,19 @@ public static class CirrusWisps
         var draws = new Draws(which + 9);
         var ink = new float[Wide * High];
         var gaps = new Grain(5, 2, ref draws);
-        float wave = draws.Between(0f, 6f), sweep = draws.Between(0.20f, 0.28f);
+        float wave = draws.Between(0f, 6f), sweep = draws.Between(0.40f, 0.52f);
         for (int n = 0; n < Strands; n++)
         {
-            float x = draws.Between(0.03f, 0.72f), lit = MathF.Exp(0.7f * draws.Bell()) * 1.3f, down = draws.Between(0.24f, 0.36f), along = sweep * draws.Between(0.8f, 1.25f), wide = draws.Between(0.002f, 0.010f), high = draws.Bell() * 0.02f;
+            float x = draws.Between(0.03f, 0.50f), lit = MathF.Exp(0.7f * draws.Bell()) * 1.3f, down = draws.Between(0.05f, 0.11f), along = sweep * draws.Between(0.7f, 1.15f), wide = draws.Between(0.002f, 0.010f), high = draws.Between(-0.03f, 0.25f);
             for (int k = 22; k > 0; k--) Fall(ink, x + draws.Bell() * wide, high + draws.Bell() * 0.012f, down * draws.Between(0.85f, 1.1f), along * draws.Between(0.93f, 1.07f), lit, wave, gaps, ref draws);
         }
-        for (int n = 0; n < Singles; n++) Fall(ink, draws.Between(0.02f, 0.76f), draws.Bell() * 0.035f, draws.Between(0.12f, 0.36f), sweep * draws.Between(0.6f, 1.3f), MathF.Exp(0.6f * draws.Bell()), wave, gaps, ref draws);
+        for (int n = 0; n < Singles; n++) Fall(ink, draws.Between(0.02f, 0.60f), draws.Between(-0.05f, 0.28f), draws.Between(0.03f, 0.11f), sweep * draws.Between(0.5f, 1.15f), MathF.Exp(0.6f * draws.Bell()), wave, gaps, ref draws);
         for (int i = 0; i < ink.Length; i++) ink[i] /= SheetInk;
         var fine = Blurred(ink, 0.8f);
         var soft = Blurred(ink, 2.6f);
         var wider = Blurred(ink, 12f);
         for (int i = 0; i < ink.Length; i++) ink[i] = SheetThick * (0.42f * fine[i] + 0.5f * soft[i] + 0.6f * wider[i]);
-        return Ragged(ink, 0.0016f, 0.022f, 6, ref draws);
+        return Ragged(ink, 0.0016f, 0.014f, 4, 0f, ref draws);
     }
 
     static float Top(float x, float wave) => 0.095f + 0.028f * MathF.Sin(5f * x + wave) + 0.012f * MathF.Sin(13f * x + 2.3f * wave);
@@ -123,19 +123,36 @@ public static class CirrusWisps
     {
         public readonly float[][] ink;
         readonly float[] sin, cos;
+        public readonly float[] below;
 
         public Seen(int views)
         {
-            (ink, sin, cos) = (new float[views][], new float[views], new float[views]);
-            for (int v = 0; v < views; v++) (ink[v], sin[v], cos[v]) = (new float[Wide * High], MathF.Sin(Angle(v)), MathF.Cos(Angle(v)));
+            (ink, sin, cos, below) = (new float[views][], new float[views], new float[views], new float[views]);
+            for (int v = 0; v < views; v++) (ink[v], sin[v], cos[v], below[v]) = (new float[Wide * High], MathF.Sin(Angle(v)), MathF.Cos(Angle(v)), Eased(2.2f * MathF.Sin(Angle(v)) - 1.12f));
         }
 
         public float Up(int view, float side, float high) => Middle - side * sin[view] + high * cos[view];
 
-        public void Dab(float x, float side, float high, float lit)
+        public void Dab(float x, float side, float high, float lit, Part part)
         {
-            for (int v = 0; v < ink.Length; v++) CirrusWisps.Dab(ink[v], x * Wide, Up(v, side, high) * Wide, lit);
+            for (int v = 0; v < ink.Length; v++) CirrusWisps.Dab(ink[v], (x + part.back * below[v]) * Wide, Up(v, side + part.Side(x) * below[v], high) * Wide, lit);
         }
+    }
+
+    readonly struct Part
+    {
+        readonly float beside, start;
+        public readonly float back;
+
+        public Part(Kind kind, float where)
+        {
+            int parts = kind.strands > 11 ? 3 : 2, which = Math.Min((int)(where * parts), parts - 1);
+            beside = Parted * (parts == 3 ? which - 1f : 1.3f * which - 0.65f);
+            back = PartedBack * ((which * Golden + kind.seed * 0.29f) % 1f * 1.6f - 0.3f);
+            start = Head;
+        }
+
+        public float Side(float x) => beside * (0.55f + 0.9f * MathF.Pow(Math.Clamp(x - start, 0f, 1f), 0.8f));
     }
 
     static float Fallen(float past, float falls) => MathF.Max(past, 0f) * Tilt - falls * MathF.Pow(MathF.Max(past, 0f) / TailFull, FallBend);
@@ -161,17 +178,18 @@ public static class CirrusWisps
         {
             var ink = seen.ink[v];
             var core = cores.ink[v];
+            float most = BodyMost + (BodyMostBelow - BodyMost) * seen.below[v];
             for (int i = 0; i < ink.Length; i++) ink[i] /= Ink;
             var fine = Blurred(ink, 0.7f);
             var soft = Blurred(ink, 2.0f);
             var wide = Blurred(ink, 7f);
             for (int i = 0; i < ink.Length; i++)
             {
-                float body = 0.95f * fine[i] + 0.30f * soft[i] + 0.12f * wide[i], veil = BodyMost * (1f - MathF.Exp(-body * Thick / BodyMost));
+                float body = 0.95f * fine[i] + 0.30f * soft[i] + 0.12f * wide[i], veil = most * (1f - MathF.Exp(-body * Thick / most));
                 ink[i] = -MathF.Log(MathF.Max(1e-4f, (1f - veil) * MathF.Exp(-CoreThick * core[i]))) / Thick;
             }
             var same = frays;
-            seen.ink[v] = Ragged(ink, 0.0028f, 0.011f, 3, ref same);
+            seen.ink[v] = Ragged(ink, 0.0028f - 0.0010f * seen.below[v], 0.011f, 3, 0.45f * seen.below[v], ref same);
         }
         return seen.ink;
     }
@@ -194,7 +212,8 @@ public static class CirrusWisps
     static void Strand(Seen seen, Kind kind, int n, float[] at, float[] beside, float[] weight, Grain gaps, ref Draws draws)
     {
         int k = n < at.Length ? n : Picked(weight, ref draws);
-        float heavy = (n + draws.Unit()) / kind.strands, sinks = kind.falls * (0.35f + 0.85f * heavy), fanned = ((n * Golden + kind.seed * 0.37f) % 1f * 2f - 1f) * kind.broad;
+        float heavy = (n + draws.Unit()) / kind.strands, sinks = kind.falls * (0.35f + 0.85f * heavy), where = (n * Golden + kind.seed * 0.37f) % 1f, fanned = (where * 2f - 1f) * kind.broad;
+        var part = new Part(kind, where);
         float along = kind.tail * (n == 0 ? 1f : draws.Between(0.45f, 1f)), wide = draws.Between(0.0035f, 0.0125f), lit = kind.lit * MathF.Exp(0.6f * draws.Bell()) * weight[k];
         float root = MathF.Max(0.03f, at[k] - 0.006f + 0.014f * MathF.Min(draws.Fading(), 3f)), from = beside[k] + 0.007f * draws.Bell(), high = 0.005f * draws.Bell();
         if (kind.heads == 0) root += 0.30f * draws.Unit() * draws.Unit();
@@ -211,7 +230,7 @@ public static class CirrusWisps
                 float across = kind.Side(x) + from * (1f - 0.5f * t) + fanned * MathF.Pow(s, 1.25f) + off * loose + (Curve(sway, 7, t) * 0.010f + Curve(side, 7, t) * 0.0035f) * t;
                 float falls = (root - Head) * Tilt + high + Fallen(past, sinks) + deep * loose * 0.8f + (Curve(bob, 7, t) * 0.007f + Curve(up, 7, t) * 0.003f) * t;
                 float torn = kind.gaps > 0f ? 1f - 0.85f * kind.gaps * Math.Clamp((gaps.At(MathF.Min(0.99f, x), 0.15f + 0.7f * row) - 0.47f) * 5f, 0f, 1f) : 1f;
-                seen.Dab(x, across, falls, Eased((past - begins) / eased) * MathF.Pow(1f - t, 1.2f) * (1f + 2.2f * MathF.Exp(-past / 0.07f)) * bright * torn);
+                seen.Dab(x, across, falls, Eased((past - begins) / eased) * MathF.Pow(1f - t, 1.2f) * (1f + 2.2f * MathF.Exp(-past / 0.07f)) * bright * torn, part);
             }
         }
     }
@@ -222,6 +241,7 @@ public static class CirrusWisps
         float back = MathF.Min(draws.Fading(), 2.2f), near = MathF.Exp(-0.6f * back) * weight[k], root = MathF.Max(0.03f, at[k] - 0.008f + 0.05f * back + 0.01f * draws.Bell());
         float tall = kind.comb * (0.3f + 0.95f * draws.Unit()) * (0.45f + 0.55f * near), lean = Lean * (0.35f + 1.1f * draws.Unit()), spread = 0.004f + 0.009f * draws.Unit();
         float lit = kind.lit * MathF.Exp(0.6f * draws.Bell()) * (0.3f + 0.9f * near), turned = draws.Between(-0.5f, 1.15f), outward = MathF.Cos(turned), upward = 0.75f * MathF.Sin(turned), from = kind.Side(root) + beside[k];
+        var part = new Part(kind, (outward * 7.3f + root * 31f) % 1f);
         var (bent, up) = (new float[7], new float[7]);
         for (int m = 0; m < 22; m++)
         {
@@ -232,7 +252,7 @@ public static class CirrusWisps
             {
                 float q = i / (PlumeSteps - 1f), narrows = 1f - 0.65f * q, swept = lean * reach * MathF.Pow(q, 1.8f), rises = tall * reach * (1f - MathF.Pow(1f - q, 1.6f));
                 float falls = (root - Head) * Tilt + deep * narrows + upward * rises + Fallen(swept, sinks) + Curve(up, 6, q) * 0.003f * q;
-                seen.Dab(root + off * narrows + swept + Curve(bent, 6, q) * 0.003f * q, from - outward * rises, falls, MathF.Pow(1f - q, 1.25f) * Math.Clamp(0.3f + q / 0.1f, 0f, 1f) * step);
+                seen.Dab(root + off * narrows + swept + Curve(bent, 6, q) * 0.003f * q, from - outward * rises, falls, MathF.Pow(1f - q, 1.25f) * Math.Clamp(0.3f + q / 0.1f, 0f, 1f) * step, part);
             }
         }
     }
@@ -246,23 +266,24 @@ public static class CirrusWisps
                 float x = at[k] - 0.004f + past, side = kind.Side(x) + beside[k] + 0.012f * draws.Bell() * kind.head + (draws.Unit() * 2f - 1f) * kind.broad * MathF.Pow(s, 1.25f);
                 float high = (at[k] - Head) * Tilt + Fallen(past, sinks) + 0.007f * draws.Bell() * kind.head, lit = 0.33f * kind.head * (0.4f + 0.6f * weight[k]) * draws.Between(0.3f, 1.3f) * (1f - past / 0.1f);
                 float slope = Tilt - kind.falls * 0.8f * FallBend / TailFull * MathF.Pow(MathF.Max(s, 0.004f), FallBend - 1f), spin = kind.Side(x + 0.005f) - kind.Side(x - 0.005f);
-                int reach = (int)(size * 8f * Wide) + 1, cx = (int)(x * Wide);
+                int reach = (int)(size * 8f * Wide) + 1;
+                var part = new Part(kind, (n * Golden + 0.13f * k) % 1f);
                 for (int v = 0; v < Sides; v++)
                 {
-                    float y = seen.Up(v, side, high), way = seen.Up(v, spin * 100f, slope) - Middle, whole = MathF.Sqrt(1f + way * way), ca = 1f / whole, sa = way / whole;
-                    int cy = (int)(y * Wide);
+                    float across = x + part.back * seen.below[v], y = seen.Up(v, side + part.Side(x) * seen.below[v], high), way = seen.Up(v, spin * 100f, slope) - Middle, whole = MathF.Sqrt(1f + way * way), ca = 1f / whole, sa = way / whole;
+                    int cx = (int)(across * Wide), cy = (int)(y * Wide);
                     var ink = seen.ink[v];
                     for (int j = Math.Max(0, cy - reach); j < Math.Min(High, cy + reach); j++)
                         for (int i = Math.Max(0, cx - reach); i < Math.Min(Wide, cx + reach); i++)
                         {
-                            float dx = i / (float)Wide - x, dy = j / (float)Wide - y, a = (dx * ca + dy * sa) / (2.6f * size), b = (dy * ca - dx * sa) / size, d = a * a + b * b;
+                            float dx = i / (float)Wide - across, dy = j / (float)Wide - y, a = (dx * ca + dy * sa) / (2.6f * size), b = (dy * ca - dx * sa) / size, d = a * a + b * b;
                             if (d < 9f) ink[j * Wide + i] += lit * MathF.Exp(-d);
                         }
                 }
             }
     }
 
-    static float[] Ragged(float[] ink, float frayed, float bent, int bends, ref Draws draws)
+    static float[] Ragged(float[] ink, float frayed, float bent, int bends, float torn, ref Draws draws)
     {
         float slow = bent * Wide, quick = frayed * Wide;
         var slowX = new Grain(bends, 2, ref draws);
@@ -277,7 +298,7 @@ public static class CirrusWisps
                 float x = i / (float)Wide, y = j / (float)Wide;
                 float fromX = i + (slowX.At(x, y) - 0.5f) * 2f * slow + (quickX.At(x, y) - 0.5f) * 2f * quick;
                 float fromY = j + (slowY.At(x, y) - 0.5f) * 2f * slow + (quickY.At(x, y) - 0.5f) * 2f * quick;
-                float deep = Read(ink, fromX, fromY) * (0.6f + 0.8f * thick.At(x, y));
+                float deep = Read(ink, fromX, fromY) * MathF.Max(0f, 0.6f - torn + (0.8f + 2f * torn) * thick.At(x, y));
                 float edge = Math.Clamp(Math.Min(Math.Min(i, Wide - 1 - i), Math.Min(j, High - 1 - j)) / (float)Margin, 0f, 1f);
                 ragged[j * Wide + i] = (1f - MathF.Exp(-Thick * deep)) * edge;
             }
