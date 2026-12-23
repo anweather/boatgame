@@ -97,4 +97,53 @@ public class KitStairTests
         Assert.AreEqual(0, covered, $"{covered} of {treads} treads under the drawn ground, the worst {worst:0.00} m");
         Assert.Less(worst, 0f, "every tread over the drawn ground");
     }
+
+    [Test]
+    public void AFlightsStepsLieCloseWithNoGapUnderfootAndACheekEitherSide()
+    {
+        var t = Bank(out var ground);
+        var w = TerraceFlights.Lay(t, ground);
+        var stair = KitStair.Of("chalk");
+        foreach (var f in w.flights)
+        {
+            var r = stair.Flight("chalk", f, 1, ground);
+            float Over(float x, float z)
+            {
+                float top = float.NegativeInfinity;
+                foreach (var s in r.near)
+                {
+                    s.Bounds(out var lo, out var hi);
+                    if (s.turn.Equals(Quaternion.identity) && x >= lo.x && x <= hi.x && z >= lo.z && z <= hi.z) top = Mathf.Max(top, hi.y);
+                }
+                return top;
+            }
+            float last = 0f;
+            for (float z = 0f; z <= f.Run; z += 0.05f)
+            {
+                float foot = Over(KitStair.Wide * 0.5f, z);
+                Assert.That(foot, Is.InRange(last - 1e-4f, last + KitStair.Rise + 1e-3f), $"a gap or a double step {z:0.00} m up the flight");
+                Assert.That(foot, Is.EqualTo(z / f.Run * f.Rise).Within(KitStair.Rise * 1.6f), $"off its slope {z:0.00} m up");
+                foreach (float side in new[] { 0.1f, KitStair.Wide - 0.1f }) Assert.That(Over(side, z), Is.GreaterThan(foot + 0.3f), $"no cheek {z:0.00} m up at {side:0.0}");
+                last = foot;
+            }
+        }
+    }
+
+    [Test]
+    public void AFlightEndingOverLowerGroundHasARampDownToItGentleEnoughToWalk()
+    {
+        var flight = new TerraceFlights.Flight { headAt = new Vector2(-5f, 0f), footAt = Vector2.zero, y0 = 10f, steps = 9, foot = true };
+        foreach (float drop in new[] { 0.6f, 1.5f, 3f })
+        {
+            var ramp = KitStair.FootRamp(flight, _ => 10f - drop);
+            Assert.That(ramp.HasValue, $"{drop} m left to jump");
+            var (from, to) = ramp.Value;
+            Assert.That(from.y, Is.EqualTo(-drop).Within(1e-3f), "down to the ground");
+            Assert.That(to.y, Is.EqualTo(0f), "from the foot of the flight");
+            Assert.That((to.y - from.y) / (to.z - from.z), Is.InRange(0f, KitStair.RampSlope + 0.35f), $"a ramp too steep for {drop} m");
+        }
+        Assert.That(KitStair.FootRamp(flight, _ => 10f).HasValue, Is.False, "none where it ends on the ground");
+        flight.foot = false;
+        Assert.That(KitStair.FootRamp(flight, _ => 8f).HasValue, Is.False, "only the last flight has one");
+    }
 }
