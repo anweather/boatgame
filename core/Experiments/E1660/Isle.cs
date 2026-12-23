@@ -64,8 +64,8 @@ public sealed class Isle
             }
         foreach (var site in sites.sites) Round(site.at, site.type.radius + 2f, 6f);
         foreach (var l in IslandCheck.Landings(shape)) Round(l.shore, 25f, 12f);
-        foreach (var t in trees) Round(t.Local, 0.8f, 1.9f);
-        foreach (var t in palms) Round(new Vector2(t.foot.x, t.foot.z), 0.8f, 1.9f);
+        foreach (var t in trees) Round(t.Local, 1.3f, 0.6f);
+        foreach (var t in palms) Round(new Vector2(t.foot.x, t.foot.z), 1.3f, 0.6f);
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
             {

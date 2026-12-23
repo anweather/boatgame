@@ -57,16 +57,22 @@ public sealed class BrokenSkin
         return all;
     }
 
+    readonly List<bool> sides = new();
     float[] ground, heaped;
-    Vector2[] spares;
+    Vector3[] spares;
     bool[] solid;
+    readonly Dictionary<int, int> crossed = new();
+    readonly List<(Vector3 at, Vector3 n, StoneFace face)> crossings = new();
 
     const int S = Cells + 2;
 
-    public static BrokenSkin Made(BrokenCliffs of, float cell, int cx, int cy, int cz)
+    public const float Slack = 0.035f;
+
+    public static BrokenSkin Made(BrokenCliffs of, float cell, int cx, int cy, int cz, bool merged = true)
     {
         var skin = new BrokenSkin(of, cell);
         skin.Make(cx * Cells - 1, cy * Cells - 1, cz * Cells - 1);
+        if (merged) FlatFaces.Merge(skin.at, skin.tris, skin.faces, skin.sides, Slack * (0.5f + 0.5f * cell));
         return skin;
     }
 
@@ -83,7 +89,7 @@ public sealed class BrokenSkin
     {
         ground = new float[S * S];
         heaped = new float[S * S];
-        spares = new Vector2[S * S];
+        spares = new Vector3[S * S];
         solid = new bool[S * S * S];
         bool any = false;
         for (int z = 0; z < S; z++)
@@ -118,10 +124,17 @@ public sealed class BrokenSkin
                             int p = (z0 * S + x0) * S + y0, r = p + (axis == 0 ? S : axis == 1 ? 1 : S * S);
                             if (solid[p] == solid[r]) continue;
                             Vector3 a = new Vector3(ox + x0, oy + y0, oz + z0) * cell, b = a + new Vector3(axis == 0 ? cell : 0f, axis == 1 ? cell : 0f, axis == 2 ? cell : 0f);
-                            Cross(solid[p] ? a : b, solid[p] ? b : a, out hits[count], out slopes[count], out _);
+                            if (!crossed.TryGetValue(p * 3 + axis, out int known))
+                            {
+                                Cross(solid[p] ? a : b, solid[p] ? b : a, out var hit, out var slope, out var made);
+                                crossed[p * 3 + axis] = known = crossings.Count;
+                                crossings.Add((hit, slope, made));
+                            }
+                            (hits[count], slopes[count], _) = crossings[known];
                             count++;
                         }
                     index[me] = at.Count;
+                    sides.Add(x == 0 || y == 0 || z == 0 || x == S - 2 || y == S - 2 || z == S - 2);
                     var corner = new Vector3(ox + x, oy + y, oz + z) * cell;
                     var met = Meet(hits, slopes, count, corner, cell);
                     at.Add(new Vector3(Snap(met.x), Snap(met.y), Snap(met.z)));
@@ -132,21 +145,18 @@ public sealed class BrokenSkin
                 {
                     int me = (z * S + x) * S + y;
                     bool here = solid[me];
-                    if (here != solid[me + S]) Quad(here, index[me - 1 - S * S], index[me - S * S], index[me], index[me - 1], me, me + S, ox, oy, oz);
-                    if (here != solid[me + 1]) Quad(here, index[me - S - S * S], index[me - S], index[me], index[me - S * S], me, me + 1, ox, oy, oz);
-                    if (here != solid[me + S * S]) Quad(here, index[me - S - 1], index[me - 1], index[me], index[me - S], me, me + S * S, ox, oy, oz);
+                    if (here != solid[me + S]) Quad(here, index[me - 1 - S * S], index[me - S * S], index[me], index[me - 1], me * 3);
+                    if (here != solid[me + 1]) Quad(here, index[me - S - S * S], index[me - S], index[me], index[me - S * S], me * 3 + 1);
+                    if (here != solid[me + S * S]) Quad(here, index[me - S - 1], index[me - 1], index[me], index[me - S], me * 3 + 2);
                 }
     }
 
     static float Snap(float v) => Mathf.Floor(v * 256f + 0.5f) / 256f;
 
-    Vector3 Place(int k, int ox, int oy, int oz) => new Vector3(ox + k / S % S, oy + k % S, oz + k / S / S) * cell;
-
-    void Quad(bool here, int a, int b, int c, int d, int from, int to, int ox, int oy, int oz)
+    void Quad(bool here, int a, int b, int c, int d, int edge)
     {
         if (a < 0 || b < 0 || c < 0 || d < 0) return;
-        Vector3 p = Place(from, ox, oy, oz), q = Place(to, ox, oy, oz);
-        Cross(here ? p : q, here ? q : p, out _, out _, out var face);
+        var face = crossings[crossed[edge]].face;
         if (!here) (b, d) = (d, b);
         if ((at[a] - at[c]).sqrMagnitude <= (at[b] - at[d]).sqrMagnitude) (a, b, c, d) = (b, c, d, a);
         Three(b, c, d, face);
@@ -164,15 +174,18 @@ public sealed class BrokenSkin
 
     void Cross(Vector3 rock, Vector3 air, out Vector3 hit, out Vector3 n, out StoneFace face)
     {
-        BrokenCliffs.Place inside = default, outside = default;
-        for (int k = 0; k < 7; k++)
+        float gr = of.Ground(rock.x, rock.z), hr = of.Heap(rock.x, rock.z);
+        bool upright = rock.x == air.x && rock.z == air.z;
+        var sr = of.Spare(rock.x, rock.z);
+        RockSide At(Vector3 p, out BrokenCliffs.Place place) => upright ? of.At(p, gr, hr, sr, seen, out place) : of.At(p, seen, out place);
+        for (int k = 0; k < 6; k++)
         {
             var half = (rock + air) * 0.5f;
-            if (of.At(half, seen, out _) != RockSide.Air) rock = half;
+            if (At(half, out _) != RockSide.Air) rock = half;
             else air = half;
         }
-        of.At(rock, seen, out inside);
-        of.At(air, seen, out outside);
+        At(rock, out var inside);
+        At(air, out var outside);
         hit = (rock + air) * 0.5f;
         face = new StoneFace { side = inside.side };
         if (inside.piece != null)
@@ -209,10 +222,17 @@ public sealed class BrokenSkin
                 if (Vector3.Dot(n, air - rock) < 0f) n = -n;
                 return;
             }
-            n = inside.cell != outside.cell ? (air - rock).normalized : of.WornSlope(inside, inward);
+            n = inside.cell != outside.cell ? Beside(inside, outside, air - rock) : of.WornSlope(inside, inward);
             return;
         }
-        n = inside.leaf == outside.leaf || inside.cell == outside.cell ? of.WornSlope(inside, inward) : (air - rock).normalized;
+        n = inside.leaf == outside.leaf || inside.cell == outside.cell ? of.WornSlope(inside, inward) : Beside(inside, outside, air - rock);
+    }
+
+    static Vector3 Beside(in BrokenCliffs.Place a, in BrokenCliffs.Place b, Vector3 way)
+    {
+        if (a.cx == b.cx && a.cz == b.cz) return way.normalized;
+        var n = new Vector3(b.cx - a.cx, 0f, b.cz - a.cz).normalized;
+        return Vector3.Dot(n, way) > 0f ? n : way.normalized;
     }
 
     static Vector3 Meet(Span<Vector3> hits, Span<Vector3> slopes, int count, Vector3 corner, float step)

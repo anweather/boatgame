@@ -23,6 +23,8 @@ public static class E1660Program
                 Baking.Set(args[1], args[2]);
                 return 0;
             case "look": return Look();
+            case "time": return Timed.Run(args[1], args[2]);
+            case "trial": return Timed.Coarse(args[1]);
             default: throw new ArgumentException(args[0]);
         }
     }
@@ -34,7 +36,7 @@ public static class E1660Program
             var clock = Stopwatch.StartNew();
             var isle = new Isle(int.Parse(one.Split(':')[0]), int.Parse(one.Split(':')[1]));
             string rock = Given("--rock", Isle.RockFor(isle.shape.recipe.biome.id));
-            var set = Baking.Set(args[1], rock);
+            var set = Given("--coarse", "0") == "0" ? Baking.Set(args[1], rock) : Timed.CoarseSet(rock, Number("--coarse", "0"), isle.seed);
             double made = clock.Elapsed.TotalSeconds;
             clock.Restart();
             var broken = new BrokenCliffs(isle.heights, isle.n, isle.step, isle.half, isle.shape.recipe.seed, set, isle.kept, WorldSites.WeatherFrom(isle.seed));
@@ -45,7 +47,7 @@ public static class E1660Program
             foreach (char state in Given("--states", "ab"))
             {
                 clock.Restart();
-                var scene = new Scene(isle, state == 'a' ? null : broken, RockKind.Of(rock)) { grey = Given("--grey", "0") == "1", why = Given("--why", "0") == "1" };
+                var scene = new Scene(isle, state == 'a' ? null : broken, RockKind.Of(rock)) { grey = Given("--grey", "0") == "1", why = Given("--why", "0") == "1", eyes = eyes };
                 scene.Lay(face.foot, Number("--fine", "0.5"), Number("--within", "90"));
                 Console.WriteLine($"  {state}: laid in {clock.Elapsed.TotalSeconds:0.0} s, {scene.triangles} triangles of rock");
                 float bearing = Mathf.Atan2(face.outward.x, face.outward.z) * Mathf.Rad2Deg;

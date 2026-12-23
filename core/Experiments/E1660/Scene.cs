@@ -42,8 +42,8 @@ public sealed class Scene
             marks.Add(GroundMark);
             marks.Add(GroundMark);
         }
-        foreach (var t in isle.trees) Cone(at, tris, marks, t.foot, t.height);
-        foreach (var t in isle.palms) Cone(at, tris, marks, t.foot, t.height);
+        foreach (var t in isle.trees) if (Clear(t.foot)) Cone(at, tris, marks, t.foot, t.height);
+        foreach (var t in isle.palms) if (Clear(t.foot)) Cone(at, tris, marks, t.foot, t.height);
         faces.Clear();
         if (broken != null)
         {
@@ -97,6 +97,19 @@ public sealed class Scene
         rays = new Rays(at, tris, marks);
     }
 
+    public Eye[] eyes = Array.Empty<Eye>();
+
+    bool Clear(Vector3 tree)
+    {
+        foreach (var e in eyes)
+            for (int k = 0; k < 6; k++)
+            {
+                var on = e.at + (e.look - e.at).normalized * (k * 5f);
+                if (Mathf.Abs(on.x - tree.x) < 6f && Mathf.Abs(on.z - tree.z) < 6f) return false;
+            }
+        return true;
+    }
+
     static void Cone(List<Vector3> at, List<int> tris, List<int> marks, Vector3 foot, float tall)
     {
         int from = at.Count;
@@ -131,7 +144,7 @@ public sealed class Scene
     {
         if (why && mark >= SkinFrom)
         {
-            float sp = broken.Spare(at.x, at.z).x;
+            float sp = BrokenCliffs.Holds(broken.Spare(at.x, at.z), at.y);
             var w = faces[mark - SkinFrom];
             broken.At(at - n * 0.15f, new BrokenCliffs.Seen(), out var place);
             bool worn = place.piece != null && place.piece.Leaf(place.leaf).worn;
@@ -222,6 +235,6 @@ public sealed class Scene
 
     public void Draw(Eye eye, bool low, float bearing, string path, int wide)
     {
-        new Picture { eye = eye.at, look = eye.look, lens = eye.lens, wide = wide, high = wide * 9 / 16, each = 2, skies = 2, sea = 0f, sunHigh = low ? 15f : 62f, sunFrom = bearing + (low ? 62f : 40f), paint = Paint }.Draw(rays, path);
+        new Picture { eye = eye.at, look = eye.look, lens = eye.lens, wide = wide, high = wide * 9 / 16, each = 2, skies = 2, sea = 0f, sunHigh = low ? 15f : 62f, sunFrom = bearing + (low ? 38f : 40f), paint = Paint }.Draw(rays, path);
     }
 }

@@ -92,6 +92,7 @@
     <GameModuleFile Include="$(Game)LandPlan/DrawnRocks.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/FallsShape.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/FineGround.cs"                              Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/FlatFaces.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ForestCliffs.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ForestRock.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ForestTrees.cs"                             Module="landplan" />
