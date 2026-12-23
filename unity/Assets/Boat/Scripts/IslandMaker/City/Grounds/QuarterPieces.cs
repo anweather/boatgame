@@ -37,7 +37,14 @@ public static class QuarterPieces
         return mesh;
     }
 
-    public static KitRecipe Kinds(SettlementBuilding h, Func<Vector2, float> below = null) => CapLandingKit.Has(h.kit) ? CapLandingKit.Make(h, below) : FjordTownKit.Make(h, below);
+    public static KitRecipe Kinds(SettlementBuilding h, Func<Vector2, float> below = null) => CapLandingKit.Has(h.kit) ? CapLandingKit.Make(h, below) : HulkLandingKit.Has(h.kit) ? HulkLandingKit.Make(h, below) : FjordTownKit.Make(h, below);
+
+    public static (Vector3 corner, Quaternion turn) Stood(SettlementBuilding h, string key)
+    {
+        if (!HulkLandingKit.Has(h.kit)) return (new Vector3(CottageDress.Corner(h).x, h.floor, CottageDress.Corner(h).y), Quaternion.Euler(0f, h.Turn, 0f));
+        var s = HulkLanding.Stand(h, HulkLanding.SwellOf(key));
+        return (s.corner, s.turn);
+    }
 
     public static KitMesh Village(SettlementPlan v, Func<float, float, float> height, string key = null)
     {
@@ -46,7 +53,11 @@ public static class QuarterPieces
         var seeds = new HashSet<int>(lived.Select(l => l.cottage.seed));
         mesh.Mark(Houses);
         foreach (var h in v.buildings)
-            if (h.kit != null) mesh.Add(Kinds(h, CottageDress.Below(h, height)), new Vector3(CottageDress.Corner(h).x, h.floor, CottageDress.Corner(h).y), Quaternion.Euler(0f, h.Turn, 0f), h.mirrored);
+            if (h.kit != null)
+            {
+                var (corner, turn) = Stood(h, v.key);
+                mesh.Add(Kinds(h, CottageDress.Below(h, height)), corner, turn, h.mirrored);
+            }
             else Dressed(mesh, h, CottageDress.Below(h, height), seeds.Contains(h.seed), v.buildings);
         mesh.Mark(Furniture);
         if (!mesh.plain) foreach (var l in lived) ThingPieces.Inside(mesh, l, v.buildings.First(h => h.seed == l.cottage.seed).eaves);

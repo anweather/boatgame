@@ -11,8 +11,8 @@ const root = resolve(here, '../..');
 const boat = join(root, 'unity/Assets/Boat');
 const build = join(here, 'build');
 const kitShaders = join(boat, 'Scripts/Materials/Shaders');
-const ShadowSize = 4096, Sun = 1, Canopies = 32, Lamps = 40;
-const Glows = { 'cap.lantern': 0.5, 'cap.glowmoss': 0.36 };
+const ShadowSize = 4096, SceneShadowSize = 8192, Sun = 1, Canopies = 32, Lamps = 40;
+const Glows = { 'cap.lantern': 0.5, 'cap.glowmoss': 0.36, 'kit.oiledlamp': 0.5 };
 
 const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((most, f) => {
   if (f.name === 'bin' || f.name === 'obj' || f.name === 'build') return most;
@@ -193,13 +193,14 @@ function drawn(o, folder) {
     _BenchOcclusion: [o.occlusion ? 1 : 0, 0.25, 0, 0], _BenchReach: [0.8, 0.4, 0, 0], ...o.sets,
   };
   const shadows = kit.things.map((thing, i) => {
-    const seen = kit.scene ? seenFromSun(sun, thing.lo, thing.hi, ShadowSize) : seenFromSun(sun, [thing.lo[0] - 1.5, -0.1, thing.lo[2] - 1.5], [thing.hi[0] + 1.5, Math.max(thing.hi[1], 1.8), thing.hi[2] + 1.5], ShadowSize);
+    const seen = kit.scene ? seenFromSun(sun, thing.lo, thing.hi, SceneShadowSize) : seenFromSun(sun, [thing.lo[0] - 1.5, -0.1, thing.lo[2] - 1.5], [thing.hi[0] + 1.5, Math.max(thing.hi[1], 1.8), thing.hi[2] + 1.5], ShadowSize);
     const soft = seen.texel * 2.5, name = `shadow${i}`;
     let made = false;
     const cast = () => {
       if (made) return;
       made = true;
-      seq.lines.push(`depth ${name} ${ShadowSize} ${ShadowSize}`);
+      const across = kit.scene ? SceneShadowSize : ShadowSize;
+      seq.lines.push(`depth ${name} ${across} ${across}`);
       for (const s of [...skins[i], ...staged[i].slice(kit.scene ? 0 : 1)]) seq.step('shadow.vert.spv', 'shadow', { ...reflects.shadow, separate_images: [], separate_samplers: [] }, { globals: { ...steady, unity_MatrixVP: seen.clip, _ShadowBias: kit.scene || o.smooth ? [-1.2 * seen.texel, -0.75 * seen.texel, 0, 0] : [0.1 * soft, -0.3 * soft, 0, 0] }, depth: name, draw: s.draw });
     };
     return { name, map: seen.map, cast };

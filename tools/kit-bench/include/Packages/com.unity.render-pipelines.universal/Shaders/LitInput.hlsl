@@ -220,7 +220,13 @@ AmbientOcclusionFactor CreateAmbientOcclusionFactor(InputData i, SurfaceData s)
 half MainLightRealtimeShadow(float3 positionWS)
 {
     float3 at = mul(_MainLightWorldToShadow[0], float4(positionWS, 1.0)).xyz;
-    return at.z <= 0.0 || at.z >= 1.0 ? 1.0 : SAMPLE_TEXTURE2D_SHADOW(_MainLightShadowmapTexture, sampler_LinearClampCompare, at);
+    if (at.z <= 0.0 || at.z >= 1.0) return 1.0;
+    float across, down;
+    _MainLightShadowmapTexture.GetDimensions(across, down);
+    half lit = 0.0;
+    for (int i = -1; i <= 1; i++)
+        for (int j = -1; j <= 1; j++) lit += SAMPLE_TEXTURE2D_SHADOW(_MainLightShadowmapTexture, sampler_LinearClampCompare, at + float3(float2(i, j) / across, 0.0)) * (2 - abs(i)) * (2 - abs(j));
+    return lit / 16.0;
 }
 
 Light GetMainLight(InputData i, half4 shadowMask, AmbientOcclusionFactor ao)

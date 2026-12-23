@@ -34,6 +34,8 @@ public sealed class Scene
     const int Shades = 32;
 
     readonly ITestGround ground;
+    readonly bool hulks;
+    readonly HulkSwell swell;
     readonly Dictionary<string, Plain> plain = new();
     public readonly List<KitMesh> built = new();
     public Vector3 lo, hi;
@@ -54,6 +56,8 @@ public sealed class Scene
     {
         var plan = TestGroundVillages.Plan(key);
         ground = TestGrounds.Use(key);
+        hulks = HulkLanding.Has(key);
+        swell = hulks ? HulkLanding.SwellOf(key) : HulkSwell.Calm;
         SettlementPlan Part(Func<Vector2, bool> holds)
         {
             var p = new SettlementPlan(key);
@@ -75,7 +79,11 @@ public sealed class Scene
         lo = new Vector3(middle.x - half, -4f, middle.y - half);
         hi = new Vector3(middle.x + half, 45f, middle.y + half);
         foreach (var b in plan.buildings) _ = TestGrounds.LookAt(ground, b.at.x, b.at.y);
-        foreach (var b in plan.buildings.Where(b => b.kit != null)) Lit(QuarterPieces.Kinds(b), new Vector3(CottageDress.Corner(b).x, b.floor, CottageDress.Corner(b).y), Quaternion.Euler(0f, b.Turn, 0f), b.mirrored);
+        foreach (var b in plan.buildings.Where(b => b.kit != null))
+        {
+            var (corner, turn) = QuarterPieces.Stood(b, key);
+            Lit(QuarterPieces.Kinds(b), corner, turn, b.mirrored);
+        }
         foreach (var (recipe, corner, turn) in plan.pieces) Lit(recipe, corner, Quaternion.Euler(0f, turn, 0f), false);
         Ground(eye);
         Water(eye);
@@ -148,16 +156,18 @@ public sealed class Scene
 
     void Water(Vector2 eye)
     {
-        var s = Skin("water", "", new Color(0.17f, 0.25f, 0.28f), 0.9f);
+        var open = Skin("water", "", hulks ? new Color(0.13f, 0.215f, 0.225f) : new Color(0.17f, 0.25f, 0.28f), 0.9f);
+        const int Shuts = 18;
+        var shut = Enumerable.Range(1, Shuts).Select(k => Skin($"shut water {k}", "", Color.Lerp(new Color(0.13f, 0.215f, 0.225f), new Color(0.025f, 0.042f, 0.042f), k / (float)Shuts), 0.9f - 0.6f * k / Shuts)).ToArray();
         foreach (var (from, to, step) in new[] { (0f, 60f, 0.5f), (50f, 1400f, 5f) })
         {
             int n = Mathf.CeilToInt(to / step), ox = Mathf.FloorToInt(eye.x / step), oz = Mathf.FloorToInt(eye.y / step);
-            Vector3 P(int i, int j) => new(i * step, ground.Water - (step > 1f ? 0.03f : 0f), j * step);
+            Vector3 P(int i, int j) => new(i * step, ground.Water + swell.At(j * step) - (step > 1f ? 0.03f : 0f), j * step);
             Vector3 N(int i, int j)
             {
                 float x = i * step, z = j * step, d = Vector2.Distance(eye, new Vector2(x, z)), calm = 0.035f / (1f + d / 60f) * Mathf.Clamp01(1.4f - d / 180f);
                 float a = Mathf.Cos(x * 1.9f + z * 0.7f + 2f * TestGround.Noise(x / 6f, z / 6f, 9201)), b = Mathf.Cos(z * 2.3f - x * 0.6f + 2f * TestGround.Noise(x / 5f, z / 5f, 9203));
-                return new Vector3(a * calm, 1f, b * calm).normalized;
+                return new Vector3(a * calm, 1f, b * calm - (swell.At(z + 0.5f) - swell.At(z - 0.5f))).normalized;
             }
             for (int i = ox - n; i <= ox + n; i++)
                 for (int j = oz - n; j <= oz + n; j++)
@@ -165,6 +175,8 @@ public sealed class Scene
                     float x = (i + 0.5f) * step, z = (j + 0.5f) * step, d = Vector2.Distance(eye, new Vector2(x, z));
                     if (d < from || d > to) continue;
                     if (x > 0f && z > 0f && x < ground.Size && z < ground.Size && step < 1f && ground.Height(x, z) > ground.Water + 0.6f) continue;
+                    int close = hulks ? Mathf.RoundToInt(HulkLanding.Shut(new Vector2(x, z)) * Shuts) : 0;
+                    var s = close > 0 ? shut[close - 1] : open;
                     s.Face(P(i, j), P(i + 1, j), P(i + 1, j + 1), N(i, j), N(i + 1, j), N(i + 1, j + 1));
                     s.Face(P(i, j), P(i + 1, j + 1), P(i, j + 1), N(i, j), N(i + 1, j + 1), N(i, j + 1));
                 }

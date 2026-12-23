@@ -97,9 +97,9 @@ public static class Program
 
     static int[] Shown(SettlementPlan plan, string kind, int count)
     {
-        if (!CapLandingKit.Has(kind)) return FjordTownKit.Shown(plan, kind, count).ToArray();
+        if (!CapLandingKit.Has(kind) && !HulkLandingKit.Has(kind)) return FjordTownKit.Shown(plan, kind, count).ToArray();
         var all = Enumerable.Range(0, plan.buildings.Count).Where(i => plan.buildings[i].kit == kind).ToList();
-        var said = all.ToDictionary(i => i, i => CapLandingKit.Features(plan.buildings[i]));
+        var said = all.ToDictionary(i => i, i => CapLandingKit.Has(kind) ? CapLandingKit.Features(plan.buildings[i]) : HulkLandingKit.Features(plan.buildings[i]));
         var shown = new List<int>();
         while (shown.Count < Math.Min(count, all.Count))
             shown.Add(all.Where(i => !shown.Contains(i)).OrderByDescending(i => shown.Count == 0 ? said[i].Count(f => f.StartsWith("+")) : shown.Min(o => said[i].Where((f, k) => f != said[o][k]).Count())).First());
@@ -122,7 +122,7 @@ public static class Program
             if (h.kit != null)
             {
                 var facts = Of(QuarterPieces.Kinds(alone.buildings[0]));
-                return new Thing { what = $"{h.kit} {i}, {(CapLandingKit.Has(h.kit) ? CapLandingKit.Said(h) : FjordTownKit.Said(h))}", mesh = QuarterPieces.Village(alone, (x, z) => 0f), frontage = h.wide, depth = h.deep, door = facts.door };
+                return new Thing { what = $"{h.kit} {i}, {(CapLandingKit.Has(h.kit) ? CapLandingKit.Said(h) : HulkLandingKit.Has(h.kit) ? HulkLandingKit.Said(h) : FjordTownKit.Said(h))}", mesh = QuarterPieces.Village(alone, (x, z) => 0f), frontage = h.wide, depth = h.deep, door = facts.door };
             }
             return new Thing { what = $"house {i}: {h.walling} walls, {h.roof.Replace("kit.", "")} roof", mesh = QuarterPieces.Village(alone, (x, z) => 0f), frontage = h.wide, depth = h.deep, door = "" };
         }).ToList();
