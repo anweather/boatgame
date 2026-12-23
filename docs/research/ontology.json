@@ -365,13 +365,15 @@
      "name": "The night",
      "what": "How dark the night is, by moon and stars (Sky.NightSky, D15).",
      "level": 2,
-     "why": "A night shown brighter than the real one, as film does; a moonless night may play no differently from a moonlit one, and the moonlight grows straight with the lit share of the disc, so a half moon gives half the full moon's light where the real one gives about a tenth.",
+     "why": "A night shown brighter than the real one, as film does; a moonless night may play no differently from a moonlit one, and the moonlight grows straight with the lit share of the disc, so a half moon gives half the full moon's light where the real one gives about a tenth. The user has since chosen a moonless night as dark as its sky (#1632, to be built); nothing in the sea gives off light in it, where a real warm sea shines wherever it is torn.",
      "evidence": [
       "light-2026-12-16-faucher-night-exterior.md",
       "sky-2026-12-15-forza-horizon-time-lapse-skies.md",
       "#1137",
       "sky-2026-12-17-minutephysics-moon-mistakes.md",
-      "#1347"
+      "#1347",
+      "life-2026-12-22-scripps-living-light.md",
+      "#1651"
      ],
      "checked": "read"
     },
@@ -1374,10 +1376,12 @@
      "name": "Fish schools",
      "what": "Schools and packs placed by the seed and the clock (Shoal).",
      "level": 2,
-     "why": "Where schools are is ahead (fixed, a sign); their shape is set, not grown. Steering by true neighbours was tested and taken.",
+     "why": "Where schools are is ahead (fixed, a sign); their shape is set, not grown. Steering by true neighbours was tested and taken. After dark nothing shows a school to a boat, though the jacks strike at set times all night; in a real sea a school is drawn by the plankton it stirs.",
      "evidence": [
       "life-2026-12-16-abzu-fish-and-kelp.md",
-      "#1157"
+      "#1157",
+      "life-2026-12-22-scripps-living-light.md",
+      "#1653"
      ],
      "checked": "read"
     },
@@ -1426,6 +1430,20 @@
      "evidence": [
       "play-2026-12-21-gdc-design-of-subnautica.md",
       "#1502"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "glowing-plankton",
+     "name": "Glowing plankton",
+     "what": "The sea's own light at night, given off by plankton where the water is torn: a wake, a breaking crest, the surf, an oar, a swimmer, a fish (none yet; docs/design/IDEAS.md and D15 name it).",
+     "level": 0,
+     "why": "None in the game: a torn sea at night is lit only by the sky, no water is richer in it than another, and nothing swims in its own light. Where the sea is torn is already worked out for the foam, which is most of what drawing it needs.",
+     "evidence": [
+      "life-2026-12-22-scripps-living-light.md",
+      "#1651",
+      "#1652",
+      "#1653"
      ],
      "checked": "read"
     }
@@ -1886,11 +1904,13 @@
      "name": "Sharks",
      "what": "A reef shark at some islands, striking bait at fixed times (FishKind.Shark, Shoal).",
      "level": 1,
-     "why": "When it hunts is learnable, but it shows no posture to a swimmer and nothing of it shows from a boat.",
+     "why": "When it hunts is learnable, but it shows no posture to a swimmer and nothing of it shows from a boat. At night even the fin that is planned (#1618) would be a dark thing on a dark sea, where whatever swims in a real one is drawn by the plankton it stirs.",
      "evidence": [
       "life-2026-12-17-shark-bytes-shark-signals.md",
       "#1321",
-      "#1322"
+      "#1322",
+      "life-2026-12-22-scripps-living-light.md",
+      "#1653"
      ],
      "checked": "read"
     },
