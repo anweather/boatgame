@@ -219,6 +219,11 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   streams that run to the sea clear of the city. Beaches there end `BeachesReach` inland and cliffs are `LowCliff` high.
   Drawn and measured by `core/Islands -- sizes` (`survey`, `cost`, `sound`, `ways`, `chart`, `sheet`, `one`);
   `IslandSizesTests`; pictures and numbers in `docs/design/studies/935-mix-of-sizes/`.
+- **A mark to know an island by** (#1274, an experiment, off): `IslandShape.mark` is null and nothing in the game fills it.
+  `IslandMarks.Give` shares the kinds out over a laid world from the recipes (rock, age, seed; none twice within 15 km),
+  `IslandMarks.Lay` finds clear ground for one on a settled island and sets `mark`, which `IslandShape.Height` applies
+  last. The arch's span, the great tree and the wood are `IslandMark.Span`'s triangles, drawn by nothing yet. Proved by
+  `IslandMarksTests`; what it does from the sea: `docs/research/experiments/1274-outlines/`.
 
 - **The ship** (D34): `ShipAccess.All(shape)` and `Best(shape)` (`Anchorage`: where she lies, the landing, the
   depth, the row, `close` for a deep landing, `quay` for a city's); `Deep` (4.5 m), `Swing` (58 m). On a grown island a floating quay

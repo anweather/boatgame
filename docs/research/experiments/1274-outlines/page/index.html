@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Which island is it?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:search" content="A twelve-question picture game for a sailing game: you see an island close by and pick it out of four far outlines on the horizon. At the end it tells you how many you got right from 2.5, 5 and 10 km.">
+<style>
+:root{color-scheme:light dark;--sea:#1d4f73;--ink:#14232e;--paper:#f3f7f9;--line:#c3d2dc;--right:#1f7a4d;--wrong:#a63a2c}
+@media(prefers-color-scheme:dark){:root{--sea:#8cc4e8;--ink:#e6eef3;--paper:#0f1a22;--line:#33495a;--right:#6fd3a0;--wrong:#f0988b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.05rem/1.5 Georgia,"Times New Roman",serif}
+main{max-width:62rem;margin:0 auto;padding:1rem 1rem 3rem}
+h1{font-size:1.6rem;line-height:1.2;margin:.4rem 0 .6rem;text-wrap:balance}
+h2{font-size:1.1rem;margin:1rem 0 .4rem}
+p{max-width:38rem;margin:.4rem 0}
+img{display:block;width:100%;height:auto}
+.near{border:1px solid var(--line)}
+.four{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+@media(max-width:34rem){.four{grid-template-columns:1fr}}
+button{font:inherit;color:inherit;background:none;border:2px solid var(--line);border-radius:4px;padding:.6rem 1rem;cursor:pointer;min-height:44px}
+button:hover:enabled{border-color:var(--sea)}
+button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+.four button{padding:0;overflow:hidden;text-align:left}
+.four span{display:block;padding:.2rem .6rem}
+.right{border-color:var(--right)}.right span{color:var(--right);font-weight:bold}
+.wrong{border-color:var(--wrong)}.wrong span{color:var(--wrong);font-weight:bold}
+.go{background:var(--sea);color:var(--paper);border-color:var(--sea);margin:.8rem .6rem 0 0}
+table{border-collapse:collapse;margin:.8rem 0;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:.35rem 1.4rem .35rem 0;border-bottom:1px solid var(--line)}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<section id="start">
+<h1>Which island is it?</h1>
+<p>You see an island from close by. Then you see four islands far off, as they stand on the horizon from the raft's deck. One of them is the same island from a little further round. Pick it.</p>
+<p>Twelve questions, from 2.5, 5 and 10 km. Play the first round before the second. Nothing you do is kept or sent.</p>
+<button class="go" data-round="0">Round one: the islands as they are</button>
+<button class="go" data-round="1">Round two: the islands with a landmark each</button>
+</section>
+<section id="ask" hidden>
+<h1 id="count"></h1>
+<img class="near" id="near" alt="The island seen from close by" width="960" height="260">
+<h2 id="far"></h2>
+<div class="four" id="four"></div>
+<p id="said" role="status"></p>
+<button class="go" id="next" hidden></button>
+</section>
+<section id="end" hidden>
+<h1 id="total"></h1>
+<table><thead><tr><th>Seen from</th><th>Right</th></tr></thead><tbody id="by"></tbody></table>
+<p>A guess gets one in four.</p>
+<div id="again"></div>
+</section>
+</main>
+<script>
+const rounds = [[{"km":2.5,"near":"0-00-near.png","far":["0-00-a.png","0-00-b.png","0-00-c.png","0-00-d.png"],"is":0},
+{"km":5,"near":"0-01-near.png","far":["0-01-a.png","0-01-b.png","0-01-c.png","0-01-d.png"],"is":0},
+{"km":10,"near":"0-02-near.png","far":["0-02-a.png","0-02-b.png","0-02-c.png","0-02-d.png"],"is":1},
+{"km":2.5,"near":"0-03-near.png","far":["0-03-a.png","0-03-b.png","0-03-c.png","0-03-d.png"],"is":2},
+{"km":5,"near":"0-04-near.png","far":["0-04-a.png","0-04-b.png","0-04-c.png","0-04-d.png"],"is":1},
+{"km":10,"near":"0-05-near.png","far":["0-05-a.png","0-05-b.png","0-05-c.png","0-05-d.png"],"is":0},
+{"km":2.5,"near":"0-06-near.png","far":["0-06-a.png","0-06-b.png","0-06-c.png","0-06-d.png"],"is":3},
+{"km":5,"near":"0-07-near.png","far":["0-07-a.png","0-07-b.png","0-07-c.png","0-07-d.png"],"is":1},
+{"km":10,"near":"0-08-near.png","far":["0-08-a.png","0-08-b.png","0-08-c.png","0-08-d.png"],"is":2},
+{"km":2.5,"near":"0-09-near.png","far":["0-09-a.png","0-09-b.png","0-09-c.png","0-09-d.png"],"is":3},
+{"km":5,"near":"0-10-near.png","far":["0-10-a.png","0-10-b.png","0-10-c.png","0-10-d.png"],"is":3},
+{"km":10,"near":"0-11-near.png","far":["0-11-a.png","0-11-b.png","0-11-c.png","0-11-d.png"],"is":1}],
+[{"km":2.5,"near":"1-00-near.png","far":["1-00-a.png","1-00-b.png","1-00-c.png","1-00-d.png"],"is":0},
+{"km":5,"near":"1-01-near.png","far":["1-01-a.png","1-01-b.png","1-01-c.png","1-01-d.png"],"is":2},
+{"km":10,"near":"1-02-near.png","far":["1-02-a.png","1-02-b.png","1-02-c.png","1-02-d.png"],"is":1},
+{"km":2.5,"near":"1-03-near.png","far":["1-03-a.png","1-03-b.png","1-03-c.png","1-03-d.png"],"is":2},
+{"km":5,"near":"1-04-near.png","far":["1-04-a.png","1-04-b.png","1-04-c.png","1-04-d.png"],"is":0},
+{"km":10,"near":"1-05-near.png","far":["1-05-a.png","1-05-b.png","1-05-c.png","1-05-d.png"],"is":3},
+{"km":2.5,"near":"1-06-near.png","far":["1-06-a.png","1-06-b.png","1-06-c.png","1-06-d.png"],"is":2},
+{"km":5,"near":"1-07-near.png","far":["1-07-a.png","1-07-b.png","1-07-c.png","1-07-d.png"],"is":0},
+{"km":10,"near":"1-08-near.png","far":["1-08-a.png","1-08-b.png","1-08-c.png","1-08-d.png"],"is":2},
+{"km":2.5,"near":"1-09-near.png","far":["1-09-a.png","1-09-b.png","1-09-c.png","1-09-d.png"],"is":2},
+{"km":5,"near":"1-10-near.png","far":["1-10-a.png","1-10-b.png","1-10-c.png","1-10-d.png"],"is":2},
+{"km":10,"near":"1-11-near.png","far":["1-11-a.png","1-11-b.png","1-11-c.png","1-11-d.png"],"is":0}]];
+const $ = id => document.getElementById(id);
+const done = [null, null];
+let round = 0, at = 0, right = [];
+function show(id) { for (const s of ["start", "ask", "end"]) $(s).hidden = s !== id; scrollTo(0, 0); }
+function begin(r) { round = r; at = 0; right = []; ask(); }
+function ask() {
+  const q = rounds[round][at];
+  show("ask");
+  $("count").textContent = `Question ${at + 1} of ${rounds[round].length}`;
+  $("near").src = "pictures/" + q.near;
+  $("far").textContent = `From ${q.km} km, which is it?`;
+  $("said").textContent = "";
+  $("next").hidden = true;
+  $("four").replaceChildren(...q.far.map((name, k) => {
+    const b = document.createElement("button"), i = new Image(480, 110), s = document.createElement("span");
+    i.src = "pictures/" + name;
+    i.alt = `Far island ${k + 1}`;
+    s.textContent = k + 1;
+    b.append(i, s);
+    b.onclick = () => answer(k);
+    return b;
+  }));
+}
+function answer(k) {
+  const q = rounds[round][at], all = [...$("four").children];
+  all.forEach(b => b.disabled = true);
+  all[q.is].classList.add("right");
+  all[q.is].lastChild.textContent = `${q.is + 1}: this is the island`;
+  if (k !== q.is) { all[k].classList.add("wrong"); all[k].lastChild.textContent = `${k + 1}: your pick`; }
+  right.push(k === q.is);
+  $("said").textContent = k === q.is ? "Right." : `No, it was number ${q.is + 1}.`;
+  $("next").textContent = at + 1 < rounds[round].length ? "Next question" : "See how you did";
+  $("next").hidden = false;
+  $("next").focus();
+}
+$("next").onclick = () => { if (++at < rounds[round].length) ask(); else end(); };
+function end() {
+  done[round] = right.slice();
+  show("end");
+  $("total").textContent = `Round ${round ? "two" : "one"}: ${right.filter(Boolean).length} of ${right.length} right`;
+  $("by").replaceChildren(...[2.5, 5, 10].map(km => {
+    const mine = right.filter((_, k) => rounds[round][k].km === km), tr = document.createElement("tr");
+    for (const t of [`${km} km`, `${mine.filter(Boolean).length} of ${mine.length}`]) { const d = document.createElement("td"); d.textContent = t; tr.append(d); }
+    return tr;
+  }));
+  const other = 1 - round, b = document.createElement("button");
+  b.className = "go";
+  b.textContent = done[other] ? `Round ${other ? "two" : "one"} again (${done[other].filter(Boolean).length} of 12 last time)` : `Play round ${other ? "two: with a landmark each" : "one: as they are"}`;
+  b.onclick = () => begin(other);
+  $("again").replaceChildren(b);
+}
+document.querySelectorAll("[data-round]").forEach(b => b.onclick = () => begin(+b.dataset.round));
+</script>
+</body>
+</html>

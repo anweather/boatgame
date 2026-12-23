@@ -49,7 +49,11 @@ public sealed class Outline
         {
             float ya = ys[a], yb = ys[b];
             if (ya < 0f && yb < 0f) return;
-            float xa = xs[a], xb = xs[b];
+            Fill(xs[a], ya, xs[b], yb);
+        }
+        void Fill(float xa, float ya, float xb, float yb)
+        {
+            if (ya < 0f && yb < 0f) return;
             if (ya < 0f || yb < 0f)
             {
                 int only = Mathf.RoundToInt(ya < 0f ? xb : xa) + wide;
@@ -70,6 +74,13 @@ public sealed class Outline
                 int k = j * n + i;
                 if (i + 1 < n) Edge(k, k + 1);
                 if (j + 1 < n) Edge(k, k + n);
+            }
+        for (int t = 0; t < g.overTris.Count; t += 3)
+            for (int e = 0; e < 3; e++)
+            {
+                Vector3 p = g.over[g.overTris[t + e]], q = g.over[g.overTris[t + (e + 1) % 3]];
+                float dp = distance - (p.x * toEye.x + p.z * toEye.y), dq = distance - (q.x * toEye.x + q.z * toEye.y);
+                Fill((p.x * side.x + p.z * side.y) / dp / Pixel, curved ? RowOver(p.y, dp) : p.y / dp / Pixel, (q.x * side.x + q.z * side.y) / dq / Pixel, curved ? RowOver(q.y, dq) : q.y / dq / Pixel);
             }
         return Trim(cols);
     }
@@ -149,5 +160,34 @@ public sealed class Outline
             best = Mathf.Max(best, here);
         }
         return best;
+    }
+
+    public const float StandsOutShare = 0.3f, StandsOutLeast = 1.5f;
+
+    public Outline WhatStandsOut()
+    {
+        int half = Math.Max(1, (int)(Width * StandsOutShare * 0.5f));
+        var low = new float[Width];
+        for (int k = 0; k < Width; k++)
+        {
+            low[k] = k - half < 0 || k + half >= Width ? 0f : float.MaxValue;
+            for (int c = Math.Max(0, k - half); c <= Math.Min(Width - 1, k + half); c++) low[k] = Mathf.Min(low[k], tops[c]);
+        }
+        var left = new float[Width];
+        for (int k = 0; k < Width; k++)
+        {
+            float under = 0f;
+            for (int c = Math.Max(0, k - half); c <= Math.Min(Width - 1, k + half); c++) under = Mathf.Max(under, low[c]);
+            float slope = Mathf.Min(1f, Mathf.Min(k + 1, Width - k) / (float)half);
+            left[k] = Mathf.Max(0f, tops[k] - Mathf.Max(under, top * slope * 0.5f));
+        }
+        return Trim(left);
+    }
+
+    public static float AlikeByWhatStandsOut(Outline a, Outline b)
+    {
+        Outline x = a.WhatStandsOut(), y = b.WhatStandsOut();
+        bool plainA = x.top < StandsOutLeast, plainB = y.top < StandsOutLeast;
+        return 0.5f * Alike(a, b) + 0.5f * (plainA || plainB ? (plainA == plainB ? 1f : 0f) : Alike(x, y));
     }
 }

@@ -9,7 +9,7 @@ using UnityEngine;
 
 public static class Numbers
 {
-    public const float AlikeFrom = 0.78f, CannotSay = 0.05f, ColourAlike = 6f, StandsOutWide = 15f, StandsOutTall = 4f;
+    public const float AlikeFrom = 0.78f, AlikeStanding = 0.8f, CannotSay = 0.05f, ColourAlike = 6f, StandsOutWide = 15f, StandsOutTall = 4f;
     public static readonly float[] Ranges = { 1000f, 1750f, 2500f, 3500f, 5000f, 7000f, 10000f, 14000f, 20000f };
     const int Ways = 8;
 
@@ -121,29 +121,40 @@ public static class Numbers
 
     static void Picked(StringBuilder o, List<Isle> isles)
     {
-        o.AppendLine("A crew that saw an island from 1 km picks it out among four (itself and the three islands of the sample nearest its size, of its own seed), seen from within 20 degrees of the same side and from a quarter round; chance is 25%:").AppendLine();
+        PickedBy(o, isles, "by its whole outline", Outline.Alike);
+        PickedBy(o, isles, "by its whole outline and what stands out of it, half and half", Outline.AlikeByWhatStandsOut);
+    }
+
+    static void PickedBy(StringBuilder o, List<Isle> isles, string by, Func<Outline, Outline, float> alike)
+    {
+        o.AppendLine($"A crew that saw an island from 1 km picks it out {by}, among four (itself and the three islands of the sample nearest its size, of its own seed), seen from within 20 degrees of the same side and from a quarter round; chance is 25%:").AppendLine();
         o.AppendLine("| from | medium or larger, same side | a quarter round | all, same side |").AppendLine("|---|---|---|---|");
         float Size(Isle i) => Mathf.Log(i.placed.recipe.radius * i.placed.recipe.stretch);
         var known = new ConcurrentDictionary<Isle, Outline>();
         Work.Each(isles, i => known[i] = Outline.Of(i.coarse, 5000f, 0f, false));
         var fours = isles.ToDictionary(i => i, i => new[] { i }.Concat(isles.Where(x => x != i && x.world.seed == i.world.seed).OrderBy(x => Mathf.Abs(Size(x) - Size(i))).Take(Four - 1)).ToList());
+        var kinds = new List<string>();
         foreach (float d in Ranges.Where(v => v >= 2500f))
         {
+            var ofKind = new ConcurrentBag<(MarkKind kind, bool round, float right)>();
             var right = new ConcurrentBag<(bool big, bool round, float right)>();
             Work.Each(isles, i =>
             {
                 foreach (float turn in new[] { -20f, 20f, 90f, -90f })
                 {
-                    var scores = fours[i].Select(x => (x, s: Outline.Of(x.At(d), d, turn))).Select(x => x.s.top < 1f ? 0f : Outline.Alike(known[i].Scaled(5000f / d), x.s)).ToList();
+                    var scores = fours[i].Select(x => (x, s: Outline.Of(x.At(d), d, turn))).Select(x => x.s.top < 1f ? 0f : alike(known[i].Scaled(5000f / d), x.s)).ToList();
                     bool seen = Outline.Of(i.At(d), d, turn).top >= 1f;
                     int close = scores.Count(v => v >= scores.Max() - CannotSay);
                     float got = !seen ? 1f / Four : scores[0] >= scores.Max() - CannotSay ? 1f / close : 0f;
+                    if (i.mark != null) ofKind.Add((i.mark.kind, Mathf.Abs(turn) > 45f, got));
                     right.Add((Marked(i), Mathf.Abs(turn) > 45f, got));
                 }
             });
+            if (d == 5000f) foreach (var x in ofKind.GroupBy(x => x.kind).OrderBy(g => g.Key)) kinds.Add($"{x.Key} {Pc(x.Where(y => !y.round).Average(y => y.right))} and {Pc(x.Where(y => y.round).Average(y => y.right))} of {x.Count() / 4}");
             string Of(Func<(bool big, bool round, float right), bool> w) => Pc(right.Where(w).Average(x => x.right));
             o.AppendLine($"| {d / 1000f:0.##} km | {Of(x => x.big && !x.round)} | {Of(x => x.big && x.round)} | {Of(x => !x.round)} |");
         }
+        if (kinds.Count > 0) o.AppendLine().AppendLine("By mark, from 5 km, the same side and a quarter round: " + string.Join("; ", kinds) + ".");
         o.AppendLine();
     }
 
@@ -153,9 +164,9 @@ public static class Numbers
     {
         var o = new StringBuilder();
         o.AppendLine($"Along every sea lane's way and from home to the nearest great city, a look round every {Every / 1000f:0} km, the great cities' islands left out (an island stands out from {StandsOutTall:0} pixels tall and {StandsOutWide:0} wide):").AppendLine();
-        o.AppendLine("| seed | looks | standing out, median | looks with two or more | with two alike in outline | in outline and colour | alike pairs' landforms, the commonest |").AppendLine("|---|---|---|---|---|---|---|");
+        o.AppendLine("| seed | looks | standing out, median | looks with two or more | with two alike in outline | in outline and colour | alike in what stands out too | alike pairs' landforms, the commonest |").AppendLine("|---|---|---|---|---|---|---|---|");
         var noon = Lit.Noon();
-        var all = new List<(int out2, bool shape, bool both)>();
+        var all = new List<(int out2, bool shape, bool both, bool standing)>();
         foreach (var w in worlds)
         {
             var eyes = new List<Vector2>();
@@ -169,7 +180,7 @@ public static class Numbers
             var needed = near.SelectMany(x => x).Distinct().ToList();
             var byKey = new ConcurrentDictionary<int, Isle>();
             Work.Each(needed, p => byKey[p.key] = made(w, p));
-            var looks = new (int out2, bool shape, bool both)[eyes.Count];
+            var looks = new (int out2, bool shape, bool both, bool standing)[eyes.Count];
             var kinds = new ConcurrentBag<string>();
             Work.Each(Enumerable.Range(0, eyes.Count).ToList(), k =>
             {
@@ -182,22 +193,23 @@ public static class Numbers
                     var line = Outline.Of(i.At(d), d, bearing);
                     if (line.top >= StandsOutTall && line.Width >= StandsOutWide) seen.Add((line, Look.Hue(i.At(d), d, bearing, noon), i));
                 }
-                bool shape = false, both = false;
+                bool shape = false, both = false, standing = false;
                 for (int a = 0; a < seen.Count; a++)
                     for (int b = a + 1; b < seen.Count; b++)
                     {
+                        standing |= Outline.AlikeByWhatStandsOut(seen[a].o, seen[b].o) >= AlikeStanding;
                         if (Outline.Alike(seen[a].o, seen[b].o) < AlikeFrom) continue;
                         shape = true;
                         kinds.Add(string.Join(" and ", new[] { Kind(seen[a].i), Kind(seen[b].i) }.OrderBy(x => x)));
                         both |= (seen[a].hue - seen[b].hue).magnitude < ColourAlike;
                     }
-                looks[k] = (seen.Count, shape, both);
+                looks[k] = (seen.Count, shape, both, standing);
             });
             all.AddRange(looks);
             var common = string.Join(", ", kinds.GroupBy(x => x).OrderByDescending(g => g.Count()).Take(3).Select(g => $"{g.Key} {g.Count()}"));
-            o.AppendLine($"| {w.seed} | {looks.Length} | {Median(looks.Select(l => (float)l.out2)):0} | {Pc(looks.Average(l => l.out2 >= 2 ? 1.0 : 0))} | {Pc(looks.Average(l => l.shape ? 1.0 : 0))} | {Pc(looks.Average(l => l.both ? 1.0 : 0))} | {common} |");
+            o.AppendLine($"| {w.seed} | {looks.Length} | {Median(looks.Select(l => (float)l.out2)):0} | {Pc(looks.Average(l => l.out2 >= 2 ? 1.0 : 0))} | {Pc(looks.Average(l => l.shape ? 1.0 : 0))} | {Pc(looks.Average(l => l.both ? 1.0 : 0))} | {Pc(looks.Average(l => l.standing ? 1.0 : 0))} | {common} |");
         }
-        o.AppendLine($"| all | {all.Count} | {Median(all.Select(l => (float)l.out2)):0} | {Pc(all.Average(l => l.out2 >= 2 ? 1.0 : 0))} | {Pc(all.Average(l => l.shape ? 1.0 : 0))} | {Pc(all.Average(l => l.both ? 1.0 : 0))} | |").AppendLine();
+        o.AppendLine($"| all | {all.Count} | {Median(all.Select(l => (float)l.out2)):0} | {Pc(all.Average(l => l.out2 >= 2 ? 1.0 : 0))} | {Pc(all.Average(l => l.shape ? 1.0 : 0))} | {Pc(all.Average(l => l.both ? 1.0 : 0))} | {Pc(all.Average(l => l.standing ? 1.0 : 0))} | |").AppendLine();
         return o.ToString();
     }
 }

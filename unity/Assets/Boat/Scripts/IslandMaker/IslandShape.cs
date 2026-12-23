@@ -20,6 +20,7 @@ public sealed class IslandShape
     public CityKeep keep;
     public SiteGround site;
     public Hinterland hinterland;
+    public IslandMark mark;
 
     public IslandShape(IslandRecipe recipe)
     {
@@ -346,6 +347,12 @@ public sealed class IslandShape
     public const float SiteShore = 0.01f;
 
     float OwnHeight(Vector2 p, out float inland, out bool lake)
+    {
+        float h = WorkedHeight(p, out inland, out lake);
+        return mark == null || lake ? h : mark.Apply(p, h);
+    }
+
+    float WorkedHeight(Vector2 p, out float inland, out bool lake)
     {
         float h = Natural(p, out inland, out lake);
         if (works.Count == 0 && ways.Count == 0 && rivers.Count == 0 && banks.Count == 0 && beds.Count == 0) return h;

@@ -14,23 +14,25 @@ public static class Program
         PlanFacesFilled.Fill();
         string what = args[0], folder = args[1];
         Directory.CreateDirectory(folder);
+        Isle.Kept = Path.Combine(folder, "kept");
+        Isle.TrueFar = Environment.GetEnvironmentVariable("TRUE_FAR") == "1";
         switch (what)
         {
+            case "quiz": Quiz.Write(folder); break;
+            case "sheet": Marks.Sheet(folder, args[2]); break;
+            case "marks": Marks.Tally(int.Parse(args[2]), int.Parse(args[3])); break;
             case "draw": Drawn(folder, int.Parse(args[2]), args.Skip(3).Select(int.Parse).ToList()); break;
             case "numbers":
             {
-                var isles = Sampled(args.Length > 2 ? int.Parse(args[2]) : 60);
-                string said = Numbers.Say(isles, "as they are");
-                File.WriteAllText(Path.Combine(folder, "numbers-before.md"), said);
-                Console.WriteLine(said);
+                bool marked = args[3] == "after";
+                Keep(folder, $"numbers-{args[3]}", Numbers.Say(Sampled(int.Parse(args[2]), marked), marked ? "with a mark each" : "as they are"));
                 break;
             }
             case "ways":
             {
+                bool marked = args[2] == "after";
                 var worlds = Enumerable.Range(1, 5).AsParallel().AsOrdered().Select(World1.Of).ToList();
-                string said = Numbers.OnTheWays(worlds, (w, p) => { var i = w.Isle(p); i.Make(); return i; });
-                File.WriteAllText(Path.Combine(folder, "ways-before.md"), said);
-                Console.WriteLine(said);
+                Keep(folder, $"ways-{args[2]}", Numbers.OnTheWays(worlds, (w, p) => Made(w.Isle(p), marked)));
                 break;
             }
             case "pairs": Pairs(folder, Sampled(60), args.Length > 2 ? int.Parse(args[2]) : 3); break;
@@ -42,10 +44,23 @@ public static class Program
         return 0;
     }
 
-    static List<Isle> Sampled(int each)
+    static void Keep(string folder, string name, string said)
+    {
+        File.WriteAllText(Path.Combine(folder, name + (Isle.TrueFar ? "-true-far" : "") + ".md"), said);
+        Console.WriteLine(said);
+    }
+
+    static Isle Made(Isle i, bool marked)
+    {
+        if (marked) i.MakeMarked();
+        else i.Make();
+        return i;
+    }
+
+    static List<Isle> Sampled(int each, bool marked = false)
     {
         var isles = Enumerable.Range(1, 5).AsParallel().AsOrdered().SelectMany(s => World1.Of(s).Sample(each)).ToList();
-        Work.Each(isles, i => i.Make());
+        Work.Each(isles, i => Made(i, marked));
         return isles;
     }
 
@@ -55,7 +70,7 @@ public static class Program
         {
             var w = line.Split(' ');
             Outline Of(string id) => Outline.Of(isles.First(i => i.id == id).coarse, 5000f, 0f);
-            Console.WriteLine($"{w[0]} {Outline.Alike(Of(w[2]), Of(w[3])):0.00} was {w[1]}");
+            Console.WriteLine($"{w[0]} {Outline.Alike(Of(w[2]), Of(w[3])):0.00} {Outline.AlikeByWhatStandsOut(Of(w[2]), Of(w[3])):0.00}");
         }
     }
 

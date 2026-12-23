@@ -127,17 +127,16 @@ public static class Look
                 for (int f = 0; f < Fine && x + f < W; f++) colour[y * W + x + f] = c;
             }
         }
-        var sx = new float[n * n];
-        var sy = new float[n * n];
-        var sd = new float[n * n];
-        var sc = new Vector3[n * n];
+        var sx = new List<float>(new float[n * n]);
+        var sy = new List<float>(new float[n * n]);
+        var sd = new List<float>(new float[n * n]);
+        var sc = new List<Vector3>(new Vector3[n * n]);
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
             {
                 int k = j * n + i;
                 float X = -g.half + i * g.step, Z = -g.half + j * g.step;
-                float d = distance - (X * toEye.x + Z * toEye.y), across = -(X * toEye.y - Z * toEye.x);
-                across = X * right.x + Z * right.z;
+                float d = distance - (X * toEye.x + Z * toEye.y), across = X * right.x + Z * right.z;
                 sd[k] = Mathf.Max(d, 20f);
                 float height = Mathf.Max(g.h[k], 0f);
                 sx[k] = W * 0.5f + across / sd[k] / px;
@@ -147,9 +146,17 @@ public static class Look
                 var normal = new Vector3(-(g.h[j * n + r] - g.h[j * n + l]) / ((r - l) * g.step), 1f, -(g.h[t * n + i] - g.h[b * n + i]) / ((t - b) * g.step)).normalized;
                 sc[k] = lit.Aired(lit.Shaded(g.c[k], normal, toSun), sd[k], away, dulls);
             }
+        for (int k = 0; k < g.over.Count; k++)
+        {
+            var v = g.over[k];
+            float d = distance - (v.x * toEye.x + v.z * toEye.y);
+            sd.Add(d);
+            sx.Add(W * 0.5f + (v.x * right.x + v.z * right.z) / d / px);
+            sy.Add(horizonY - ((v.y - Outline.Eye - d * d / (2f * Outline.Radius)) / d + Outline.Dip) / px);
+            sc.Add(lit.Aired(lit.Shaded(g.overColour, new Vector3(toEye.x, 0.3f, toEye.y).normalized, toSun), d, away, dulls));
+        }
         void Triangle(int a0, int b0, int c0)
         {
-            if (g.h[a0] <= 0.05f && g.h[b0] <= 0.05f && g.h[c0] <= 0.05f) return;
             float x0 = Mathf.Min(sx[a0], Mathf.Min(sx[b0], sx[c0])), x1 = Mathf.Max(sx[a0], Mathf.Max(sx[b0], sx[c0]));
             float y0 = Mathf.Min(sy[a0], Mathf.Min(sy[b0], sy[c0])), y1 = Mathf.Max(sy[a0], Mathf.Max(sy[b0], sy[c0]));
             float area = (sx[b0] - sx[a0]) * (sy[c0] - sy[a0]) - (sx[c0] - sx[a0]) * (sy[b0] - sy[a0]);
@@ -168,13 +175,18 @@ public static class Look
                     colour[k] = sc[a0] + (sc[b0] - sc[a0]) * u + (sc[c0] - sc[a0]) * v;
                 }
         }
+        void Land(int a0, int b0, int c0)
+        {
+            if (g.h[a0] > 0.05f || g.h[b0] > 0.05f || g.h[c0] > 0.05f) Triangle(a0, b0, c0);
+        }
         for (int j = 0; j + 1 < n; j++)
             for (int i = 0; i + 1 < n; i++)
             {
                 int k = j * n + i;
-                Triangle(k, k + n, k + 1);
-                Triangle(k + 1, k + n, k + n + 1);
+                Land(k, k + n, k + 1);
+                Land(k + 1, k + n, k + n + 1);
             }
+        for (int t = 0; t < g.overTris.Count; t += 3) Triangle(n * n + g.overTris[t], n * n + g.overTris[t + 1], n * n + g.overTris[t + 2]);
         var pic = new Picture(w, h);
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++)

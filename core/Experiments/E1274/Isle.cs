@@ -12,6 +12,9 @@ public sealed class Grid
     public float[] h;
     public Color[] c;
     public int points, triangles;
+    public readonly List<Vector3> over = new();
+    public readonly List<int> overTris = new();
+    public Color overColour;
 
     public static Grid Of(ForestFar.Shape s, float half)
     {
@@ -29,6 +32,8 @@ public sealed class Isle
     public IslandShape shape;
     public Grid coarse, standIn;
     public string id;
+    public IslandMark mark;
+    public IslandSites sites;
 
     public IslandRecipe Recipe => shape.recipe;
 
@@ -40,10 +45,43 @@ public sealed class Isle
         Draw();
     }
 
+    public static string Kept;
+
+    public const string Print = "e1274-a";
+
+    public IslandShape Settled()
+    {
+        var (settled, planned) = IslandsKept.SettledIn(Kept, Print, world.seed, placed.key, placed.recipe, world.sites.GrantOf(placed), world.sites.OrderOf(placed), out _);
+        settled.mark = null;
+        sites = planned;
+        return settled;
+    }
+
+    public void MakeMarked()
+    {
+        shape ??= IslandMaker.Fitted(placed.recipe, out _);
+        if (world.Given.TryGetValue(placed.key, out var kind))
+        {
+            mark = IslandMarks.Lay(Settled(), sites, kind, WorldSites.WeatherFrom(world.seed));
+            shape.mark = mark;
+        }
+        Draw();
+        if (TrueFar) standIn = coarse;
+    }
+
+    public static bool TrueFar;
+
     public void Draw()
     {
         var made = MadeIslands.CoarseOf(placed, shape);
         coarse = Grid.Of(IslandFar.For(new IslandSeen(made), world.seed), made.half);
+        if (mark != null)
+        {
+            mark.Span(coarse.over, coarse.overTris);
+            coarse.overColour = IslandMark.OfTrees(mark.kind) ? IslandFar.PalmsLit : MadeLooks.Toned(shape.recipe.biome.Look(IslandGround.Cliff).colour) * MadeLooks.FarShade;
+            coarse.points += coarse.over.Count;
+            coarse.triangles += coarse.overTris.Count / 3;
+        }
         var outline = MadeIslands.Outline(placed);
         standIn = Grid.Of(IslandFar.For(new IslandSeen(outline), world.seed), outline.half);
     }
@@ -57,6 +95,15 @@ public sealed class World1
     public List<PlacedIsland> placed;
     public WorldSites sites;
     public List<Vector3> handMade;
+    Dictionary<int, MarkKind> given;
+
+    public Dictionary<int, MarkKind> Given
+    {
+        get
+        {
+            lock (placed) return given ??= IslandMarks.Give(seed, placed, sites.cityKeys);
+        }
+    }
 
     public static World1 Of(int seed)
     {

@@ -304,6 +304,11 @@ and the sailing word follows once in brackets.
   its neighbours on the shore; a point stands out, a bay is as far in, the rest is straight. With the recipe's
   beaches in bays the beaches lie in the bays, the biggest first, and the cliffs on the points.
 
+**Mark** (an island's)
+: The one thing on a made island's skyline to know it by from the sea (#1274, `IslandMark`; off, an experiment): a tooth
+  of rock, three fingers, two horns, a table top, a hill broken off to a cliff, a stack, a row of stacks, an arch, a
+  stand of tall trees or one great tree. Not a **site mark**, nor a **landmark** a city's people give directions by.
+
 **Beam**
 : A pole lashed across two hulls to hold them together (D9). Two canoes and
   two beams make a catamaran.
