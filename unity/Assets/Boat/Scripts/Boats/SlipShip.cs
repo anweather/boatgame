@@ -106,7 +106,7 @@ public static class SlipShip
     public static Vector3[] FramePath(float z, float side, float top)
     {
         var path = new Vector3[10];
-        for (int i = 0; i < path.Length; i++) path[i] = ShipMadeHull.Skin(z, Mathf.Lerp(0.02f, top, i / 9f), side, -FrameIn);
+        for (int i = 0; i < path.Length; i++) path[i] = ShipMadeHull.Skin(z, Mathf.Lerp(0.02f, top, i / 9f), side, -FrameIn - 0.14f * Mathf.InverseLerp(6f, 12f, Mathf.Abs(z)));
         return path;
     }
 

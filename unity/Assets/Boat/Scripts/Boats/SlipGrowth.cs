@@ -108,30 +108,44 @@ public static class SlipGrowth
         return far < AlwaysWithin || far < SeenWithin && Vector3.Angle(look, to) < SeenHalf;
     }
 
+    public static ShipStage StageOf(int standing) => (ShipStage)Mathf.Clamp(standing - 1, 0, ShipStory.PiecesInAll - 1);
+
+    public static bool AtWork(float hour) => hour >= SlipFolk.From && hour < SlipFolk.WrightTo - 1f;
+
+    public static bool MayLaunch(ShipStory story, bool whole, float hour) => whole && !story.Launched && AtWork(hour);
+
+    public static ShipDress Dress(ShipStory story, SlipSeen seen) => new()
+    {
+        onSlip = true, played = true, age = ShipAge.New, name = story.Name, keepsakes = Array.Empty<string>(), sailsSet = false, oarsDrawn = false,
+        stage = seen.stage, done = seen.done, more = seen.more, unlaid = seen.unlaid, greyed = seen.greyed,
+    };
+
     public static int DoneAt(float rising) => Mathf.Clamp(Mathf.FloorToInt(rising * Steps), 0, Steps - 1);
 }
 
 public struct SlipSeen
 {
     public ShipStage stage;
-    public int done, more;
-    public bool standing;
+    public int done, more, greyed;
+    public bool standing, unlaid;
     public double unseenSince, lastPlank;
 
-    public bool Look(ShipStage stage, int done, bool anyoneSees, double now, bool building)
+    public bool Look(ShipStage stage, int done, bool anyoneSees, double now, bool building, bool unlaid = false, int greyed = 0)
     {
         if (anyoneSees || !standing) unseenSince = now;
         if (!standing || now - unseenSince >= SlipGrowth.UnseenFor)
         {
-            bool moved = !standing || this.stage != stage || this.done != done || more != 0;
+            bool moved = !standing || this.stage != stage || this.done != done || more != 0 || this.unlaid != unlaid || this.greyed != greyed;
             standing = true;
             this.stage = stage;
             this.done = done;
+            this.unlaid = unlaid;
+            this.greyed = greyed;
             more = 0;
             lastPlank = now;
             return moved;
         }
-        if (!building || !OneAtATime(this.stage) || more >= MostMore || now - lastPlank < SlipGrowth.WatchedEvery) return false;
+        if (!building || this.unlaid || !OneAtATime(this.stage) || more >= MostMore || now - lastPlank < SlipGrowth.WatchedEvery) return false;
         lastPlank = now;
         more++;
         return true;

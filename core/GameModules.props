@@ -244,6 +244,7 @@
     <GameModuleFile Include="$(Game)Goals/Settlement.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/ShipPieces.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Shipyard.cs"                                    Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/SlipDays.cs"                                    Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Stall.cs"                                       Module="goals" />
     <GameModuleFile Include="$(Game)Goals/TradeCargo.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Trader.cs"                                      Module="goals" />
@@ -1149,7 +1150,6 @@
     <GameModuleFile Include="$(Game)City/Game/HomeVillageAlive.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeVillageLaid.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Game/IslandHomesHanded.cs"                       Module="city" />
-    <GameModuleFile Include="$(Game)City/Game/SlipDays.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/SlipWords.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TalkHum.cs"                                 Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TalkShown.cs"                               Module="city" />

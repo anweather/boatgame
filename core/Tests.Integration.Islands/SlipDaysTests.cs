@@ -20,12 +20,12 @@ public class SlipDaysTests
         var story = Paid(100.0, 150.0, 2000.0);
         for (double now = 0.0; now < 3000.0; now += 13.0)
         {
-            var d = new SlipDays(story, now);
+            var d = new SlipDays(story.PaidAt, now);
             if (now >= 100.0) Assert.AreEqual(yard.Standing(now), d.standing, $"{now}");
             Assert.AreEqual(d.standing == 0, d.Unlaid);
-            if (now > 2000.0) Assert.AreEqual(d.building ? SlipGrowth.DoneAt(yard.Rising(now)) : 0, d.done, $"{now}");
-            var loaded = new SlipDays(ShipStory.Parse(story.Text), now);
-            Assert.AreEqual((d.standing, d.done, d.building, d.greyed), (loaded.standing, loaded.done, loaded.building, loaded.greyed), $"{now}: saved in the middle of a stage");
+            if (now > 2000.0) Assert.AreEqual(yard.Rising(now), d.rising, $"{now}");
+            var loaded = new SlipDays(ShipStory.Parse(story.Text).PaidAt, now);
+            Assert.AreEqual((d.standing, d.rising, d.building, d.lastWork), (loaded.standing, loaded.rising, loaded.building, loaded.lastWork), $"{now}: saved in the middle of a stage");
         }
     }
 
@@ -36,28 +36,31 @@ public class SlipDaysTests
         int last = 0;
         for (double now = 1000.0; now < 5e4; now += 500.0)
         {
-            var d = new SlipDays(story, now);
+            var d = new SlipDays(story.PaidAt, now);
             Assert.AreEqual(2, d.standing);
-            Assert.GreaterOrEqual(d.greyed, last);
-            last = d.greyed;
+            int greyed = SlipGrowth.Greyed(now - d.lastWork, d.Whole);
+            Assert.GreaterOrEqual(greyed, last);
+            last = greyed;
         }
         Assert.AreEqual(SlipGrowth.GreySteps, last);
         Assert.IsNotNull(SlipWords.Said(SlipMoment.Sticks, 2));
         Assert.IsNull(SlipWords.Said(SlipMoment.Sticks, 2, 1));
         story.PayAPiece("chalk", 6e4);
-        Assert.AreEqual(0, new SlipDays(story, 6.001e4).greyed, "paid again, she is worked on again");
-        Assert.AreEqual(0, new SlipDays(Paid(1, 2, 3, 4, 5), 9e6).greyed, "whole, she only waits");
+        Assert.IsTrue(new SlipDays(story.PaidAt, 6.001e4).building, "paid again, she is worked on again");
+        Assert.AreEqual(0, SlipGrowth.Greyed(9e6, new SlipDays(Paid(1, 2, 3, 4, 5).PaidAt, 9e6).Whole), "whole, she only waits");
     }
+
+    static bool May(ShipStory story, double now, float hour) => SlipGrowth.MayLaunch(story, new SlipDays(story.PaidAt, now).Whole, hour);
 
     [Test]
     public void SheIsLaunchedWholeByDayAndOnce()
     {
         var story = Paid(1, 2, 3, 4, 5);
-        Assert.IsFalse(new SlipDays(story, 100.0).Ready(story, 12f));
-        Assert.IsFalse(new SlipDays(story, 9000.0).Ready(story, 23f));
-        Assert.IsTrue(new SlipDays(story, 9000.0).Ready(story, 12f));
+        Assert.IsFalse(May(story, 100.0, 12f));
+        Assert.IsFalse(May(story, 9000.0, 23f));
+        Assert.IsTrue(May(story, 9000.0, 12f));
         story.Launch(9000.0, Vector3.one, 90f);
-        Assert.IsFalse(new SlipDays(story, 9100.0).Ready(story, 12f));
+        Assert.IsFalse(May(story, 9100.0, 12f));
     }
 
     [Test]

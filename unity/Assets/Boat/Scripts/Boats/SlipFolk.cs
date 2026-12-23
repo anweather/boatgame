@@ -85,7 +85,7 @@ public static class SlipFolk
 
     public static List<SlipHand> Launching(float t)
     {
-        var all = new List<SlipHand> { new(Wright, new Vector3(-0.9f, SlipYard.G, 14.9f), 175f, t < SlipLaunch.Struck - 1.2f ? SlipDeed.Stand : t < SlipLaunch.Struck + 0.4f ? SlipDeed.Work : SlipDeed.Wave) };
+        var all = new List<SlipHand> { new(Wright, new Vector3(-0.9f, SlipYard.G, 14.9f), 175f, t < SlipLaunch.Loosed - 1.2f ? SlipDeed.Stand : t < SlipLaunch.Loosed + 0.4f ? SlipDeed.Work : SlipDeed.Wave) };
         for (int side = 0; side < 2; side++)
         {
             float u = Mathf.Clamp((t - SlipLaunch.FirstProp + 0.4f) / SlipLaunch.PropEvery, 0f, SlipLaunch.Props / 2 - 1f);
@@ -95,7 +95,7 @@ public static class SlipFolk
             var foot = SlipYard.PropLine(2 * now + side).foot;
             var at = Vector3.Lerp(new Vector3(foot.x + s * 0.15f, SlipYard.G, z - 0.95f), new Vector3(s * 3.4f, SlipYard.G, 14.2f), after);
             bool gone = after >= 1f;
-            all.Add(new SlipHand(Hand, at, gone ? 180f : after > 0f ? 0f : 0f, gone ? t > SlipLaunch.Struck + 6f ? SlipDeed.Wave : SlipDeed.Stand : after > 0f ? SlipDeed.Stand : SlipDeed.Work));
+            all.Add(new SlipHand(Hand, at, gone ? 180f : after > 0f ? 0f : 0f, gone ? t > SlipLaunch.Loosed + 6f ? SlipDeed.Wave : SlipDeed.Stand : after > 0f ? SlipDeed.Stand : SlipDeed.Work));
         }
         return all;
     }

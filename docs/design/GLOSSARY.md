@@ -3098,3 +3098,9 @@ and the sailing word follows once in brackets.
 - **Path marks:** what people have left along a planted island's footpath: a **cairn** beside it now and then and a tall one
   at the view it leads to, a **step log** let in across it where it climbs hard, **laid branches** over a wet place.
 - **Wood voices:** how what grows near you sounds in the wind: leaves hiss, needles sigh, fronds clatter, dry grass whispers.
+- **The ship on the slip** (`-ship-on-the-slip`, #1655, off by default): the crew's ship seen growing in the city's yard. A **day's work** is an
+  eighth of the way from one piece to the next, shown only when nobody has been looking. The **props** are the poles under the turn of her
+  sides, her **cradle** the timbers she goes down on, the **legs** the yard's crane of two spars, the **loft's floor** the black boards with her
+  frames chalked on them in their true size.
+- **Tally:** one of the five split sticks on the wright's bench, a notch for a gold and a nick for a silver; paid, it is cut through.
+- **The launch:** her going down the slip, once. The **last wedge** is what held her; the wright gives it to the crew.

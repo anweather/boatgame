@@ -366,8 +366,9 @@ public class OwnRafts : MonoBehaviour
         save.shipLaid = ship != null && !ship.Stowed;
         save.shipStory = Story != null ? Story.Text : "";
         if (!save.shipLaid) return;
-        save.shipAt = ship.transform.position;
-        save.shipTurn = ship.transform.rotation;
+        bool goingDown = ship.Afloat.Carried != null && Story != null && Story.Launched;
+        save.shipAt = goingDown ? Story.RestsAt : ship.transform.position;
+        save.shipTurn = goingDown ? Quaternion.Euler(0f, Story.RestsTurn, 0f) : ship.transform.rotation;
         save.shipSets.Clear();
         save.shipSheets.Clear();
         for (int m = 0; m < ship.MastCount; m++)

@@ -31,6 +31,8 @@
   goods, fish and yard's offer, read by the game off the seed's islands. With it the city is in the crew's economy and
   `CrewAsks.yard` builds the ship: `Quote(player, count)`, `PayTheYard(player, now, count)`, and `yard.LayByTheSlip`, `Standing`,
   `Rising` for the slip. **Hand in the same city for a load:** a text with a yard in it will not read against none or another.
+- **`SlipPay(asks)`** (#1655): paying the wright by hand: `Lay(player, coins, now)` on the bench, `TakeBack` until the knife begins, `Step(now)` says `Cut` when the
+  tally is through and the piece is paid, `Cutting(now)` for the drawing, `GiveBack()` before a save. Nothing in play calls it yet (it waits for `-trade` and a `ShipCity`).
 - **`AsksSaved`**: `Write`, `Into`, `Parse` (`Read`, `Empty`, `Newer`, `WillNotRead`), version 3. About 1.4 KB.
 - **`AskToken`**: the numbers, `parts` (kit parts) and `discs` (each a part and its `CoinMetal`; draw it in `ColourOf`, the kit
   having no look for metal). It hangs from the origin, its face to +z, about 14 by 22 cm.

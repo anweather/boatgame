@@ -6,7 +6,7 @@ using UnityEngine;
 public sealed class SlipLaunch
 {
     public const int Props = 16;
-    public const float FirstProp = 2.5f, PropEvery = 1.05f, PropFalls = 0.85f, Struck = 13f, Lasts = 75f, Step = 0.01f, Kept = 0.05f;
+    public const float FirstProp = 2.5f, PropEvery = 1.05f, PropFalls = 0.85f, Loosed = 13f, Lasts = 75f, Step = 0.01f, Kept = 0.05f;
     public const float RollersHold = 0.021f, Gravity = 9.81f, WaterDensity = 1025f, WayTo = 17f, RollPeriod = 4.4f;
     const int Lengths = 29, Heights = 60;
 
@@ -91,7 +91,7 @@ public sealed class SlipLaunch
                 var turn = Quaternion.Euler(-tilt * Mathf.Rad2Deg, 0f, roll);
                 poses.Add(new Pose(new Vector3(0f, y, z) - turn * heart, -tilt * Mathf.Rad2Deg, roll, start - z, Mathf.Sqrt(vz * vz + vy * vy)));
             }
-            if (t < Struck) continue;
+            if (t < Loosed) continue;
             float fz = 0f, fy = -mass * Gravity, turnBy = 0f, on = 0f, wet = 0f;
             void Push(float rz, float ry, float pz, float py)
             {

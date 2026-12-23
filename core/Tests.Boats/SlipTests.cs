@@ -207,7 +207,7 @@ public class SlipTests
             Assert.AreEqual(p.at, b.At(t).at);
             Assert.GreaterOrEqual(p.along, last - 0.12f, $"{t}: she comes back up");
             last = p.along;
-            if (t < SlipLaunch.Struck) Assert.Less((p.at - lie.World(Vector3.zero)).magnitude, 0.01f, "she went before the last wedge");
+            if (t < SlipLaunch.Loosed) Assert.Less((p.at - lie.World(Vector3.zero)).magnitude, 0.01f, "she went before the last wedge");
             Assert.Less(Mathf.Abs(p.roll), 9f);
             Assert.Less(Mathf.Abs(p.pitch), 10f);
         }
@@ -228,7 +228,7 @@ public class SlipTests
         {
             var launch = new SlipLaunch(lie);
             var yard = Corners(new SlipLaid(Dress(ShipStage.SailsAndName), lie, true).yard).Where(v => v.y > SlipYard.G + 1f && v.z < 13f).Distinct().ToList();
-            for (float t = SlipLaunch.Struck; t < launch.AfloatAt; t += 0.5f)
+            for (float t = SlipLaunch.Loosed; t < launch.AfloatAt; t += 0.5f)
             {
                 var p = launch.At(t);
                 var back = Quaternion.Inverse(p.Turn);
@@ -250,7 +250,7 @@ public class SlipTests
         {
             Assert.AreEqual(0f, SlipLaunch.Fallen(k, SlipLaunch.KnockedAt(k)));
             Assert.AreEqual(1f, SlipLaunch.Fallen(k, SlipLaunch.KnockedAt(k) + 2f), 1e-4f);
-            Assert.Less(SlipLaunch.KnockedAt(k) + SlipLaunch.PropFalls, SlipLaunch.Struck, "a prop still standing when she goes");
+            Assert.Less(SlipLaunch.KnockedAt(k) + SlipLaunch.PropFalls, SlipLaunch.Loosed, "a prop still standing when she goes");
         }
     }
 
@@ -266,6 +266,11 @@ public class SlipTests
         Assert.IsTrue(seen.Look(ShipStage.Planks, 0, false, 100.0 + SlipGrowth.UnseenFor, true));
         Assert.AreEqual((ShipStage.Planks, 0, 0), (seen.stage, seen.done, seen.more));
         Assert.IsFalse(seen.Look(ShipStage.Planks, 0, true, 900.0, false), "nothing is paid for, and yet a plank");
+        Assert.IsFalse(seen.Look(ShipStage.Planks, 0, true, 5000.0, false, false, 2), "she greys under their eyes");
+        var first = new SlipSeen();
+        first.Look(ShipStage.Keel, 0, true, 0.0, true, true);
+        for (double t = 1.0; t < 600.0; t += 1.0) Assert.IsFalse(first.Look(ShipStage.Keel, 3, true, t, true), "her keel comes from nowhere");
+        Assert.IsTrue(first.unlaid);
         int with = SlipLaid.Triangles(new SlipLaid(new ShipDress { onSlip = true, played = true, stage = ShipStage.Ribs, done = 2, more = 1 }, SlipLie.Bench).ship);
         Assert.Greater(with, SlipLaid.Triangles(new SlipLaid(new ShipDress { onSlip = true, played = true, stage = ShipStage.Ribs, done = 2 }, SlipLie.Bench).ship));
         Assert.IsTrue(SlipGrowth.Sees(Vector3.zero, Vector3.forward, new Vector3(0f, 0f, 200f)));
@@ -287,6 +292,9 @@ public class SlipTests
         Assert.IsTrue(back.TakeTheWedge());
         Assert.IsFalse(back.TakeTheWedge(), "one wedge");
         Assert.IsTrue(ShipStory.Parse(back.Text).Wedge);
+        foreach (var k in ShipMade.Keepsakes) back.CallAt(k.gift);
+        back.Call("ABCDEFGHIJKL");
+        Assert.Less(System.Text.Encoding.UTF8.GetByteCount(back.Text), 400, "more than is sent to the crew (NetBoat, 512 bytes)");
         var old = ShipStory.Parse("1;GREYLAG;bells;0;2;bone");
         Assert.AreEqual((2, "bone", 2, false), (old.Paid, old.Yard, old.PaidAt.Count, old.Launched));
         Assert.IsFalse(new ShipStory().Launch(10.0, Vector3.zero, 0f), "launched with nothing paid");
