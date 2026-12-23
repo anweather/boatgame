@@ -1,12 +1,13 @@
 // The skies seen most, opened (under -cloud-fluff): where the air is commonly damp the gathered heaps stand apart with blue between them in
 // place of a lid (HeapsAir, HeapsSplit), from the damp averaged over 7.5 km round a place (DampRound, OpensHere, GreyRound; RoundIs sets the
 // three), and the open sky, the heaps and their thin edges are brighter at a low sun (OpenHere, LowSunHere, BurningEdge). More damp is still
-// more cloud. Not under an overcast nor from far above the clouds. ClearAir.hlsl asks HeapsAir too, so the march strides over the gaps.
+// more cloud. Not under an overcast, nor in damp air seen from above. ClearAir.hlsl asks HeapsAir too, so the march strides over the gaps.
 #ifndef BOAT_OPEN_SKIES
 #define BOAT_OPEN_SKIES
 
 static float DampRound = 0.0, GreyRound = 0.0, OpensHere = 0.0;
-static const float RoundMip = 3.0, OpensFrom = 0.3, OpensOwn = 0.4, OpensOwnMost = 0.03, OpensGreyFrom = 0.2, OpensGreyGone = 0.35, OpensAbove = 2500.0, OpensLess = 0.29;
+static const float RoundMip = 3.0, OpensFrom = 0.3, OpensOwn = 0.4, OpensOwnMost = 0.03, OpensGreyFrom = 0.2, OpensGreyGone = 0.35, OpensAbove = 2500.0;
+static const float OpensFairTill = 0.57, OpensDampFrom = 0.61, OpensLess = 0.29;
 static const float OpensTill = 0.64, OpensCloses = 2.4, SplitFrom = 0.44, SplitWhole = 0.62, SplitShare = 0.5, SplitLower = 0.5, SplitScale = 0.6;
 static const float FairVeilsReach = 20000.0, FairHighKept = 0.3, FairMidKept = 0.45, FairMidFrom = 0.45, FairMidTo = 0.75;
 static const float SplitShift = 15000.0, OpenGlowFrom = 0.02, OpenGlowTo = 0.2, GreyFrom = 0.4, GreyFull = 0.52;
@@ -15,9 +16,10 @@ static const float EdgeBurns = 1.1, EdgeThin = 1.1, EdgeRound = 2.0, EdgeNear = 
 
 float4 RegionAt(float2 xz, float mip);
 
-float OpensUnder(float overcast)
+float OpensUnder(float overcast, float damp)
 {
-    return (1.0 - smoothstep(OpensGreyFrom, OpensGreyGone, overcast)) * (1.0 - smoothstep(_CloudBase, _CloudBase + OpensAbove, _WorldSpaceCameraPos.y));
+    float above = smoothstep(_CloudBase, _CloudBase + OpensAbove, _WorldSpaceCameraPos.y);
+    return (1.0 - smoothstep(OpensGreyFrom, OpensGreyGone, overcast)) * (1.0 - above * smoothstep(OpensFairTill, OpensDampFrom, damp));
 }
 
 float HeapsAir(float air)
@@ -35,7 +37,7 @@ float HeapsSplit()
 
 float3 RoundOf(float4 round)
 {
-    return float3(round.r, OpensUnder(round.a), smoothstep(GreyFrom, GreyFull, round.a));
+    return float3(round.r, OpensUnder(round.a, round.r), smoothstep(GreyFrom, GreyFull, round.a));
 }
 
 void RoundIs(float3 round)

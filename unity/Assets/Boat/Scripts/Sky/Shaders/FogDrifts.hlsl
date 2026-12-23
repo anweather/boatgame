@@ -7,6 +7,8 @@
 static const float FogNearDrift = 55.0, FogFarDrift = 150.0, FogNearSize = 300.0, FogFarSize = 1200.0, FogWindShare = 0.25;
 static const float FogAway = 0.74, FogSunward = 1.24, FogLobe = 2.5, FogOverhead = 0.2, FogDriftDeep = 0.75, FogByNight = 0.4;
 static const float3 FogWarm = float3(1.04, 1.0, 0.94), FogCool = float3(0.975, 1.0, 1.02);
+static const float FogLowFrom = 0.35, FogLowWhole = 0.05;
+static const float3 FogGold = float3(1.22, 0.97, 0.7), FogRose = float3(1.3, 0.9, 0.93), FogMauve = float3(1.02, 0.96, 1.12);
 
 float FogThicker(float3 d)
 {
@@ -21,6 +23,8 @@ float3 FogLit(float3 d, float3 sun)
     float toward = pow(saturate(0.5 + 0.5 * dot(d, sun)), FogLobe), up = saturate(d.y);
     float bright = lerp(FogAway, FogSunward, toward) * (1.0 + FogOverhead * up) * (1.0 - FogDriftDeep * FogThicker(d));
     float3 lit = bright * lerp(FogCool, FogWarm, toward);
+    float low = _SunDisc * smoothstep(FogLowFrom, FogLowWhole, sun.y);
+    lit *= lerp(1.0, lerp(lerp(1.0, FogGold, toward), lerp(FogMauve, FogRose, toward), _Afterglow.x), low);
     return lerp(1.0, lit, _FogDrifts * _FogLook.x * lerp(FogByNight, 1.0, 1.0 - _Night.x));
 }
 
