@@ -80,6 +80,7 @@ public class AllLooksTests
     public void EveryPartAndLookIsASwitchOfTheGame()
     {
         var known = CommandLine.Switches.Select(s => s.name).Concat(WeatherKinds.Settings.Select(s => s.Flag)).ToArray();
+        Assert.That(PaceSettings.FromFlags(AllOfIt(), "-", PaceSettings.Default, out _).Sun.On, Is.True);
         foreach (var p in AllNew.Parts) Assert.That(known, Does.Contain(p.flag));
         Assert.That(CommandLine.Switches.Count(s => s.name == AllNew.Flag), Is.EqualTo(1));
     }
