@@ -26,7 +26,7 @@ public class CloudFeature : ScriptableRendererFeature
     [Tooltip("Trace only one pixel in four of the clouds' picture each frame (each is traced anew every fourth frame, and kept from the history between): a quarter of the tracing. Off: every pixel every frame.")]
     public bool quarter = true;
     public static bool FullDetail;
-    public static bool Still;
+    public static bool Still, SkipLine, SkipTrace;
     const int TracesInEditor = 32;
     const float MovedTooFar = 2000f;
     const int LinePass = 3, OverPassIndex = 4;
@@ -152,9 +152,9 @@ public class CloudFeature : ScriptableRendererFeature
             if (w != width || h != height) valid = false;
             width = w;
             height = h;
-            HazeLine(renderGraph);
+            if (!SkipLine) HazeLine(renderGraph);
 
-            if (Still && valid)
+            if ((Still || SkipTrace) && valid)
             {
                 Hold(renderGraph);
                 return;

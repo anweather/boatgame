@@ -887,6 +887,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     public float SunThroughHere => shadowHere;
 
+    public static bool SkipShadow;
+
     void CloudShadows(Vector2 at)
     {
         if (shadowMaterial == null)
@@ -910,7 +912,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
             var corner = new Vector2(Mathf.Floor((at.x - shadowSpan * 0.5f) / texel) * texel, Mathf.Floor((at.y - shadowSpan * 0.5f) / texel) * texel);
             var rect = new Vector4(corner.x - World.By.x, corner.y - World.By.y, 1f / shadowSpan, shadowTexels);
             shadowMaterial.SetVector(CloudShadowsShown.RectId, rect);
-            Graphics.Blit(null, shadows, shadowMaterial, 2);
+            if (!SkipShadow) Graphics.Blit(null, shadows, shadowMaterial, 2);
             CloudShadowsShown.Picture(shadows, rect);
             if (!readingShadow && SystemInfo.supportsAsyncGPUReadback)
             {

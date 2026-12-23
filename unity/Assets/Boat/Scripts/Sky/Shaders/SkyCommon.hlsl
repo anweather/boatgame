@@ -39,6 +39,7 @@ TEXTURE2D(_AtmoTransmittance); SAMPLER(sampler_AtmoTransmittance);
 TEXTURE2D(_AtmoMulti); SAMPLER(sampler_AtmoMulti);
 float _SkyExposure;
 float _CloudStepScale;
+float _MeasureLight, _MeasureRain, _MeasureRays, _MeasureMarch, _MeasureDense;
 
 float4 _CloudLand4[4];
 float4 _CloudRegionRect;
@@ -46,15 +47,25 @@ float2 _CloudWindDir;
 float4 _CloudWind;
 float4 _CloudBy;
 float4 _RainFall;
-float _CloudBase, _CloudTop, _CloudCoverage, _CloudDensity, _CloudLight, _CirrusCover, _CirrusCombed, _CloudFluff, _CloudSea;
+float _CloudBase, _CloudTop, _CloudCoverage, _CloudDensity, _CloudLight, _CirrusCover;
+#if defined(BARE) || defined(BARE_FLUFF)
+#ifdef BARE
+static const float _CirrusCombed = 0.0, _CloudFluff = 0.0, _CloudSea = 0.0;
+#else
+static const float _CirrusCombed = 0.0, _CloudFluff = 1.0, _CloudSea = 0.0;
+#endif
+static const float4 _CloudGold = 0.0, _CloudRim = 0.0, _SunsetBlue = 0.0;
+#else
+float _CirrusCombed, _CloudFluff, _CloudSea;
+float4 _CloudGold;
+float4 _CloudRim;
+float4 _SunsetBlue;
+#endif
 
 bool SeaOfCloudSeen()
 {
     return _CloudSea > 0.0 && _WorldSpaceCameraPos.y > _CloudBase;
 }
-float4 _CloudGold;
-float4 _CloudRim;
-float4 _SunsetBlue;
 TEXTURE2D(_CloudCeilings); SAMPLER(sampler_CloudCeilings);
 float _SeaLevel;
 float3 _SunDirection, _SunColor;
@@ -912,6 +923,7 @@ float HeapsDensity(float3 p, float dist, out float local, out float storm)
 {
     local = 0.0;
     storm = 0.0;
+    if (_MeasureDense > 0.0) return 0.0;
     float gather = saturate(_CloudFluff);
     float seaForm = saturate(_CloudSea) * (1.0 - gather);
     float layer = (p.y - _CloudBase) / (_CloudTop - _CloudBase);
@@ -1334,7 +1346,7 @@ float LightReaching(float3 p, float3 sun, int samples, bool far, bool farHeap, f
     float depth = 0.0, step = samples >= 6 ? 60.0 : 60.0 * 3.61 * 1.9, t = 0.0, weight = 1.0;
     float modelled = max(saturate(_CloudSea), saturate(_CloudFluff));
     float reachKept = modelled > 0.0 ? lerp(1.0, SeaReachKept, modelled * (1.0 - smoothstep(0.08, 0.35, sun.y))) : 1.0;
-    [loop] for (int j = 0; j < 6; j++)
+    [loop] for (int j = 0; j < (_MeasureLight > 0.0 ? 1 : 6); j++)
     {
         if (j >= samples) break;
         t += step;
@@ -1485,7 +1497,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     CastKnown = _CloudFluff > 0.0;
     CastShareNow = 0.0;
     CastWholeNow = 0.0;
-    [loop] for (int i = 0; i < 220; i++)
+    [loop] for (int i = 0; i < (_MeasureMarch > 0.0 ? (int)_MeasureMarch - 1 : 220); i++)
     {
         if (!inFarBand && t > FarBandFrom && end > FarBandFrom)
         {
@@ -1690,6 +1702,7 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
 
 float4 Rain(float3 d, float jitter, float3 air)
 {
+    if (_MeasureRain > 0.0) return float4(0.0, 0.0, 0.0, 1.0);
     return RainWithin(d, jitter, d.y > 0.001 ? min((_CloudBase - _WorldSpaceCameraPos.y) / d.y, 50000.0) : 50000.0, 24, air);
 }
 
@@ -1998,7 +2011,7 @@ float Brightness(float3 c) { return dot(c, float3(0.2126, 0.7152, 0.0722)); }
 float RaysShade(float3 d, float3 sun, float jitter, float3 air)
 {
     float shown = RaysShown(sun);
-    if (shown <= 0.0 || d.y <= 0.0) return 1.0;
+    if (_MeasureRays > 0.0 || shown <= 0.0 || d.y <= 0.0) return 1.0;
     shown *= 1.0 - DeckTowardSun(sun);
     if (shown <= 0.0) return 1.0;
     float depth = RaysDepth * lerp(RaysDeepestAtHorizon, 1.0, smoothstep(0.0, 0.12, sun.y));

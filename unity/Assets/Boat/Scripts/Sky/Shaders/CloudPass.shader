@@ -52,6 +52,7 @@ Shader "Hidden/Boat/Cloud Pass"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Trace
+            #pragma multi_compile_fragment _ BARE BARE_FLUFF
 
             struct Traced
             {
