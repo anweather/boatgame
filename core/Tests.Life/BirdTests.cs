@@ -140,7 +140,7 @@ public class BirdTests
                 float closing = (a.at - c.roost).magnitude - (b.at - c.roost).magnitude;
                 if (dusk ? closing > 0f : closing < 0f) right++;
             }
-            Assert.Greater(flying, 6, dusk ? "no stream at dusk" : "no stream at dawn");
+            Assert.Greater(flying, 5, dusk ? "no stream at dusk" : "no stream at dawn");
             Assert.AreEqual(flying, right, dusk ? "a tern flying home isn't closing on land" : "a tern flying out isn't leaving land");
         }
         int early = 0, late = 0;

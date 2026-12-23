@@ -44,7 +44,7 @@ public partial class PauseMenu
                 chart = CrewChart.SaveText(),
                 islandsSeed = Islands.Instance != null ? Islands.Instance.seed : 0,
                 cityLaid = CitiesInWorld.Instance != null && CitiesInWorld.Instance.LaidHere,
-                homeGrown = IslandWorld.Current.Options.homeGrown,
+                homeGrown = true,
                 ice = IceBreaks.Text(),
                 chance = ChancesInPlay.Saved,
                 freakWaves = ChancesInPlay.Freaks.Saved(),

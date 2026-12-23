@@ -23,7 +23,7 @@ public class IslandSurveyTests
         for (int n = 3; n < s.Count; n++)
         {
             StringAssert.StartsWith($"crossing{n - 2}-", s[n].name);
-            Assert.AreEqual(n == 3 ? s[0].centre : s[n - 1].centre, s[n].from);
+            Assert.AreEqual(n == 3 ? World.HomeCentre : s[n - 1].centre, s[n].from);
         }
     }
 

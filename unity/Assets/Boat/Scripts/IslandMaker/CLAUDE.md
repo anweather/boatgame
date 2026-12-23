@@ -151,10 +151,6 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   (ground key `near-village`): the homes by `HomeVillageKit.House` in another `HomeStyle`, `NearVillageWorks` and `NearIsleFinds` on `VillageLayer`
   (home's works stand on it too), `NearTern`, `NearVillageFolk`, and what a body meets (`NearSolids`). Drawn in play behind `-near-isle`.
   `Grounds/TownLight` lays any settlement light by distance (`Kit/KitThin`), `Grounds/TownSeen` says what of it an eye is drawn.
-- **A cliff's relief** (C171): `CliffRelief` (`CliffRock`, `FaceBlock`, `FallenBlock`, `Cleft`) is a cliff face's depth in and
-  out of the height map's face from the place on it and the seed, at three sizes, its broken top and the fallen blocks at
-  its foot. Plain, not in play; `../../../../docs/islands-and-land.md`, "A cliff's relief"; `CliffReliefTests`; tool
-  `cliff-relief <folder> [seed]`; study `../../../../../docs/design/studies/cliff-relief/`.
 - **`Biome`** and **`Biomes.All`**: 22 biomes. A new biome is a new entry: warmth, wetness, strangeness (0 to 1),
   the reef's and cliffs' shares, peak and radius ranges, the landforms it takes, a `GroundLook` (name and colour)
   for beach, low, mid, high, cliff and lake (only beach and low are needed), and lists of growth, roams, hunts, fish,

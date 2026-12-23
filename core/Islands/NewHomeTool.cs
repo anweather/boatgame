@@ -13,7 +13,6 @@ public static class NewHomeTool
     public static int Run(string[] args)
     {
         int from = args.Length > 1 ? int.Parse(args[1], CultureInfo.InvariantCulture) : 1, to = args.Length > 2 ? int.Parse(args[2], CultureInfo.InvariantCulture) : from;
-        IslandWorld.Current.GrowHome(true);
         Table(from, to);
         if (args.Length > 3) Sheet(from, args[3]);
         return 0;

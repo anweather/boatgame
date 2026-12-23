@@ -5,7 +5,7 @@ using UnityEngine;
 
 public class GrownWaterTests
 {
-    static IslandPlan Grown(int seed) => IslandPlan.MakeGrownHome(seed);
+    static IslandPlan Grown(int seed) => IslandPlan.MakeHome(seed);
 
     [TestCase(1), TestCase(13)]
     public void EveryStreamIsWaterInItsBed(int seed)
@@ -57,7 +57,7 @@ public class GrownWaterTests
     [Test]
     public void TodaysHomeHasNoneAndTheForestsFallsAreAsTheyWere()
     {
-        var forest = IslandPlan.MakeForest(1, IslandPlan.MakeHome(1));
+        var forest = IslandPlan.MakeForest(1, IslandPlan.MakeKeptHome(1));
         var f = FallsShape.Of(forest, forest.Height);
         Assert.AreEqual(forest.tall.poolLevel, f.poolLevel);
         Assert.AreEqual(1 + FallsShape.PoolRings * FallsShape.PoolRound, f.pool.at.Count);

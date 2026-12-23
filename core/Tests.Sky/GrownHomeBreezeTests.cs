@@ -9,7 +9,7 @@ public class GrownHomeBreezeTests
     {
         foreach (int seed in new[] { 1, 6 })
         {
-            var p = new IslandSeen(IslandPlan.MakeGrownHome(seed));
+            var p = new IslandSeen(IslandPlan.MakeHome(seed));
             var e = p.Extent;
             for (int k = 0; k < 16; k++)
             {
@@ -25,7 +25,7 @@ public class GrownHomeBreezeTests
             }
             Assert.Less(LandAndSeaBreeze.FromShore(p, p.GrownHighestAt), -300f, $"seed {seed}: the summit deep inland");
             Assert.That(LandAndSeaBreeze.FromShore(p, p.DockHead), Is.InRange(-200f, 200f), $"seed {seed}: the dock by the shore");
-            var today = new IslandSeen(IslandPlan.MakeHome(seed));
+            var today = new IslandSeen(IslandPlan.MakeKeptHome(seed));
             Assert.AreEqual(today.radius, LandAndSeaBreeze.ShoreRadius(today), 0f, "today's home as it was");
             Assert.AreEqual((today.DockHead - today.centre).magnitude - today.radius, LandAndSeaBreeze.FromShore(today, today.DockHead), 1e-3f, "today's home a disc");
         }
@@ -36,7 +36,7 @@ public class GrownHomeBreezeTests
     {
         foreach (int seed in new[] { 1, 6 })
         {
-            var p = new IslandSeen(IslandPlan.MakeGrownHome(seed));
+            var p = new IslandSeen(IslandPlan.MakeHome(seed));
             var at = Vector2.zero;
             {
                 var land = Vector2.zero;

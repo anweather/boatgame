@@ -14,7 +14,7 @@ public class GrownForestTests
         lock (made)
         {
             if (made.TryGetValue(seed, out var d)) return d;
-            var plan = IslandPlan.MakeGrownHome(seed);
+            var plan = IslandPlan.MakeHome(seed);
             var heights = BeachPlants.Heights(plan, out int n, out float step);
             var trees = GrownForest.Place(plan, heights, n, step);
             d = (plan, trees);

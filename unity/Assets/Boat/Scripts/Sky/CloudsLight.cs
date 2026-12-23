@@ -1,6 +1,6 @@
 using System;
 
-// The clouds made light for a weak graphics card (#1647): on at the menu's low detail or with -clouds-light. Each frame traces one pixel in sixteen of the clouds' half-size picture, not one in four, and gathers it over sixteen frames; the march's steps are longer (StepScale) and a ray may look at the clouds only so many times (StepsMost). CloudFeature sets it; CloudPass.shader and SkyCommon.hlsl Clouds read it.
+// The clouds made light for a weak graphics card (#1647): on at the menu's low detail, on a machine whose graphics card is weak (CloudsChoice) or with -clouds-light. Each frame traces one pixel in sixteen of the clouds' half-size picture, not one in four, and gathers it over sixteen frames; the march's steps are longer (StepScale) and a ray may look at the clouds only so many times (StepsMost). CloudFeature sets it; CloudPass.shader and SkyCommon.hlsl Clouds read it.
 public static class CloudsLight
 {
     public const string Flag = "-clouds-light";
@@ -12,9 +12,16 @@ public static class CloudsLight
 
     public static bool Asked = CommandLine.Has(Flag);
 
-    public static bool LowDetail;
+    public static bool Chosen, FullByCard;
 
-    public static bool On => Asked || LowDetail;
+    public static bool On => Asked || Chosen;
+
+    public static void Choose(int detail, bool detailGiven, bool keptLight, string vendor, string card, int megabytes)
+    {
+        bool byCard = detail == 1 && !detailGiven;
+        Chosen = detail == 0 || byCard && (keptLight || CloudsChoice.LightOn(vendor, card, megabytes));
+        FullByCard = byCard && !Chosen;
+    }
 
     public static (int x, int y) Turn(int frame)
     {

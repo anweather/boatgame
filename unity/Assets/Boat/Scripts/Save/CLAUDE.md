@@ -57,7 +57,7 @@ puts the world back from it.
   held one). `SaveGameTests.TheCrewsChartIsAFieldOfTheSaveAndAnOlderSavesIsANewChart`. The menu saves it from
   `CrewChart.SaveText` and loads it by `CrewChart.Load` (H11).
 - **The home shape it was made on (C160, version 25):** `homeGrown`, whether the home island was the grown one
-  (`IslandOptions.homeGrown`); an older save's is false, today's island (`HomeShapeKept` says whether the save noted it).
+  (true in every save made now); an older save's is false, the smaller island (`HomeShapeKept` says whether the save noted it).
   `Lifted(onto)` moves every place the save holds of a body in the world (not the places on a boat's own deck: a mate
   or a loose thing aboard, `LooseSaved.Aboard`) through `onto` and counts those moved; a loose thing moved is marked
   moved, so it is dropped, not held still. The menu hands it `HomeLift.Onto` (`../LandPlan/HomeLift.cs`) when the save

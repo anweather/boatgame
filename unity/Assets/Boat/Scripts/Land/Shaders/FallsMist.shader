@@ -1,4 +1,4 @@
-// The forest island's waterfall's spray and mist (B151, WaterfallStep): soft, clumped puffs that rise from where the fall strikes its pool, grow and thin out, each on its own turn of the world's clock (so a still shows them as a film would), lit like smoke by the sky and the sun and brighter with the sun behind them; a veil of them drifts back into the hollow behind the fall; and where a puff stands between 40 and 42.5 degrees from the point straight away from the sun, the colours of a rainbow, red outside, strongest in a low bright sun at the eye's back.
+// The forest island's waterfall's spray and mist (B151, WaterfallStep): soft, clumped puffs that rise from where the fall strikes its pool, grow and thin out, each on its own turn of the world's clock (so a still shows them as a film would), lit like smoke by the sky (by night by the haze, #1689) and the sun and brighter with the sun behind them; a veil of them drifts back into the hollow behind the fall; and where a puff stands between 40 and 42.5 degrees from the point straight away from the sun, the colours of a rainbow, red outside, strongest in a low bright sun at the eye's back.
 Shader "Boat/Falls Mist"
 {
     Properties
@@ -21,10 +21,11 @@ Shader "Boat/Falls Mist"
             #include "../../Air/Shaders/Air.hlsl"
 
             struct Attributes { float4 positionOS : POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; float4 more : TEXCOORD1; };
-            struct Varyings { float4 positionCS : SV_POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; float3 world : TEXCOORD1; float seed : TEXCOORD2; };
+            struct Varyings { float4 positionCS : SV_POSITION; float4 color : COLOR; float2 uv : TEXCOORD0; float3 world : TEXCOORD1; float seed : TEXCOORD2; half3 above : TEXCOORD3; };
 
             float _FallsClock;
             float4 _SunDirection;
+            float4 _Night;
 
             float Hash(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
 
@@ -47,6 +48,7 @@ Shader "Boat/Falls Mist"
                 o.world = centre + (right * v.uv.x + up * v.uv.y) * grown;
                 o.positionCS = TransformWorldToHClip(WorldBent(o.world));
                 o.color = v.color;
+                o.above = SkyLightBy(SampleSH(half3(0, 1, 0)) * 1.1, 1.0, o.world, _Night.x);
                 o.color.a *= sin(age * PI) * saturate(age * 6.0);
                 o.uv = v.uv;
                 o.seed = phase + floor(_FallsClock / life + phase) * 0.137;
@@ -70,7 +72,7 @@ Shader "Boat/Falls Mist"
                 float far = length(i.world - _WorldSpaceCameraPos);
                 float3 view = (i.world - _WorldSpaceCameraPos) / max(far, 1e-3);
                 float3 sun = normalize(_SunDirection.xyz);
-                half3 lit = half3(0.9, 0.93, 0.95) * (SampleSH(half3(0, 1, 0)) * 1.1 + _MainLightColor.rgb * 0.5);
+                half3 lit = half3(0.9, 0.93, 0.95) * (i.above + _MainLightColor.rgb * 0.5);
                 float fromAway = degrees(acos(clamp(dot(view, -sun), -1.0, 1.0)));
                 float t = saturate((fromAway - 40.0) / 2.5);
                 float band = smoothstep(39.4, 40.4, fromAway) * (1.0 - smoothstep(42.2, 43.2, fromAway));

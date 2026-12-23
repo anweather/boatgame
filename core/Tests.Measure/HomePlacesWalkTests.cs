@@ -50,7 +50,7 @@ public class HomePlacesWalkTests
     [TestCaseSource(nameof(Seeds)), Category("Long")]
     public void EachIsAWalkOfTwoToTwelveMinutesFromTheDock(int seed)
     {
-        var plan = IslandPlan.MakeGrownHome(seed, true);
+        var plan = IslandPlan.MakeHome(seed, true);
         var w = WalkerReach.Quickest(l => plan.Height(plan.centre + l), plan.half, plan.dockFrom - plan.centre, LandSpeed);
         var told = new List<string>();
         foreach (var p in plan.Places.all)

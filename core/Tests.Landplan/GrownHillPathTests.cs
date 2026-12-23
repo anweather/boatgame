@@ -14,7 +14,7 @@ public class GrownHillPathTests
     {
         lock (made)
         {
-            if (!made.TryGetValue(seed, out var pair)) made[seed] = pair = (IslandPlan.MakeHome(seed), IslandPlan.MakeGrownHome(seed));
+            if (!made.TryGetValue(seed, out var pair)) made[seed] = pair = (IslandPlan.MakeKeptHome(seed), IslandPlan.MakeHome(seed));
             return pair;
         }
     }
@@ -22,15 +22,10 @@ public class GrownHillPathTests
     static Vector2 Flat(Vector3 p) => new Vector2(p.x, p.z);
 
     [Test]
-    public void WithTheSwitchOffThePathIsTodays()
+    public void TheKeptGroundIsGradedByTheSmallIslandsOwnPath()
     {
-        var home = new IslandWorld().Home(Seed);
-        var today = IslandPlan.MakeHome(Seed);
-        Assert.IsNull(home.Grown);
-        Assert.AreEqual(today.path.points.Count, home.path.points.Count);
-        for (int i = 0; i < today.path.points.Count; i++) Assert.AreEqual(today.path.points[i], home.path.points[i]);
-        var grown = Pair(Seed).grown;
-        Assert.AreEqual(today.path.points.Count, grown.Grown.old.path.points.Count, "the kept ground is graded by today's path");
+        var (today, grown) = Pair(Seed);
+        Assert.AreEqual(today.path.points, grown.Grown.old.path.points);
     }
 
     [Test]

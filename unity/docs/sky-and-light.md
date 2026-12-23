@@ -256,6 +256,8 @@ shaders in each one's `Shaders/`. The day and the night: D15,
     seeping through it are dimmed to `LowSunBody` (0.35), the light
     straight from the sun not: bodies greyer, the edges toward the sun
     bright. Noon draws as before.
+  - By night a see-through thing takes the haze's light, not the sky's light the ground is given (`SkyLightBy` in `Air.hlsl`, asked at the corners, #1689): the smoke, a peak's cap and
+    its rain (the night handed by `ForestBeacon` in `_FarCap.w`, `_FarRain.z`), the waterfall's mist; `Spray.shader` has its own. The ice's mist and spray are lit as the wall behind them.
   - `Flame.shader` (a fire's specks) and `Smoke.shader` (its smoke, lit by
     the sky as it is).
 - The storm's sky and lightning: `weather-and-storms.md`.

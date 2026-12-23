@@ -786,7 +786,7 @@ and the sailing word follows once in brackets.
 
 **Cliff relief**, **bed**, **joint**, **cleft**, **ledge**, **flow top** and **fallen block** (C171)
 : A cliff's **relief** is how far its face lies in and out of the height map's face, a few metres either way, cut into
-  the rock rather than painted on it (`CliffRelief`). Sediment lies in level **beds** a metre or two thick; upright
+  the rock rather than painted on it. Sediment lies in level **beds** a metre or two thick; upright
   **joints** (cracks) break a run of beds into blocks, and granite's sheet joints curve across its face. A **cleft** is
   a deep upright slot cut a few metres back into the face, in shade; a **ledge** is a hard bed standing out of it, its
   top lit. Basalt stands in columns, each flow of them ending at a **flow top**, a set-back band of broken rock. A
@@ -2258,7 +2258,8 @@ and the sailing word follows once in brackets.
 **Resting place**
 : A place the village lays that a player can sit or lie on (L16, `RestingPlaces`): the four logs round the
   fire (two sitters on each), the bench by the shelter (three), the three sleeping mats in each hut (a bed: one
-  lying), the dock's edges and its head's end (one each, legs over the edge), and a boat's thwarts (one each).
+  lying), the dock's edges and its head's end (one each, legs over the edge), the flat stones by the fire and on the
+  beach (one each), and a boat's thwarts (one each).
   Each says where it is, which way one faces on it, sitting or lying, and how many it takes; the same for the
   same seed. An empty hand on one in reach settles you on its nearest free spot (no new button, D7); moving the
   feet stands you up, as any **rest** does.

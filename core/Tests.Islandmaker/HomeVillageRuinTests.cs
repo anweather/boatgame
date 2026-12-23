@@ -7,7 +7,7 @@ using UnityEngine;
 public class HomeVillageRuinTests
 {
     static readonly int[] Seeds = { 1, 2, 3, 4, 5 };
-    static readonly IslandWorld Grown = new(new IslandOptions(homeGrown: true));
+    static readonly IslandWorld Grown = new();
 
     static HomeVillagePlan Plan(int seed, out IslandPlan island)
     {
