@@ -168,10 +168,10 @@ public sealed class Walker
         waited += Dt;
         if (waited <= l.waits) return;
         float whole = Length(l.way);
-        var target = HomeVillageRuin.Along(l.way, Mathf.Min(1f, (along + 2f) / Mathf.Max(0.01f, whole)));
+        var target = HomeVillage.Along(l.way, Mathf.Min(1f, (along + 2f) / Mathf.Max(0.01f, whole)));
         float step = (stance == WindStance.Upright ? l.speed : Mathf.Min(l.speed, Walks)) * pace * Dt;
         var toward = target - at;
-        float off = (HomeVillageRuin.Along(l.way, along / Mathf.Max(0.01f, whole)) - at).magnitude;
+        float off = (HomeVillage.Along(l.way, along / Mathf.Max(0.01f, whole)) - at).magnitude;
         at += toward.magnitude > 1e-3f ? toward.normalized * Mathf.Min(step, toward.magnitude) : Vector2.zero;
         if (off < 4f) along += step;
         if (along < whole || (l.way[^1] - at).magnitude > 2.5f) return;

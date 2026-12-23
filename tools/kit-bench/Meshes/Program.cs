@@ -10,6 +10,7 @@ using UnityEngine;
 public static class Program
 {
     const string VillagePrefix = "village:", ScenePrefix = "scene:";
+    const float AboveFrom = 14f;
     const float PlaitMetres = 0.6f;
     const uint OnDefault = 1u, UnlitByLamps = 1u << 1, IndoorNear = 1u << 8, IndoorFar = 1u << 9, IndoorFarthest = 1u << 10, Washed = 1u << 11, Sheltered = 1u << 12;
 
@@ -47,13 +48,15 @@ public static class Program
 
     static int Scened(string folder, string key, float[][] given)
     {
-        if (!TestGroundVillages.Keys.Contains(key))
+        if (!key.StartsWith(NewVillageScene.Prefix) && !TestGroundVillages.Keys.Contains(key))
         {
             Console.Error.WriteLine($"no settlement {key}: one of {string.Join(", ", TestGroundVillages.Keys)}");
             return 1;
         }
         float[] eye = given[0], at = given[1];
-        var scene = new Scene(key, new Vector2(eye[0], eye[2]), new Vector2(at[0], at[2]), given[2][0], given[2][1], given[2][2]);
+        Vector2 from = new(eye[0], eye[2]), to = new(at[0], at[2]);
+        var island = key.StartsWith(NewVillageScene.Prefix) ? NewVillageScene.Of(key) : null;
+        var scene = island != null ? new Scene(island, island.Near(), island.Palms(), island.People(), from, to, given[2][0], eye[1] > AboveFrom) : new Scene(key, from, to, given[2][0], given[2][1], given[2][2]);
         Directory.CreateDirectory(folder);
         float[] Stood(float[] p) => new[] { p[0], scene.FloorAt(p[0], p[2]) + p[1], p[2] };
         Write(folder, scene.built.Select((m, i) => new Thing { what = i == 0 ? "near" : i == 1 ? "farther" : "stones", mesh = m, door = "" }).ToList(), scene, new

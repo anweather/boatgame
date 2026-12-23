@@ -56,11 +56,11 @@ public sealed class HomeSheltered
     public Vector2 At(float since)
     {
         if (since <= leaves) return door;
-        if (since < arrives) return HomeVillageRuin.Along(up, (since - leaves) / (arrives - leaves));
+        if (since < arrives) return HomeVillage.Along(up, (since - leaves) / (arrives - leaves));
         if (since <= comesDown) return refuge;
         if (since >= back) return beach;
         float u = (since - comesDown) / (back - comesDown), down = 0.9f;
-        return u < down ? HomeVillageRuin.Along(up, 1f - u / down) : Vector2.Lerp(door, beach, (u - down) / (1f - down));
+        return u < down ? HomeVillage.Along(up, 1f - u / down) : Vector2.Lerp(door, beach, (u - down) / (1f - down));
     }
 }
 
@@ -243,7 +243,7 @@ public sealed class HomeVillageRuin
         {
             var h = order[k];
             var up = Up(h.DoorOut);
-            float walk = Length(up) / (Slow(h) > 0 ? SlowWalk : GrownWalk);
+            float walk = HomeVillage.Length(up) / (Slow(h) > 0 ? SlowWalk : GrownWalk);
             for (int n = 0; n < h.household.People; n++)
             {
                 int i = people.Count;
@@ -269,25 +269,6 @@ public sealed class HomeVillageRuin
         if ((line[0] - door).sqrMagnitude > (line[line.Count - 1] - door).sqrMagnitude) line.Reverse();
         line[0] = door;
         return line.ToArray();
-    }
-
-    static float Length(Vector2[] line)
-    {
-        float sum = 0f;
-        for (int k = 1; k < line.Length; k++) sum += (line[k] - line[k - 1]).magnitude;
-        return sum;
-    }
-
-    public static Vector2 Along(Vector2[] line, float share)
-    {
-        float left = Length(line) * Mathf.Clamp01(share);
-        for (int k = 1; k < line.Length; k++)
-        {
-            float d = (line[k] - line[k - 1]).magnitude;
-            if (left <= d && d > 0f) return Vector2.Lerp(line[k - 1], line[k], left / d);
-            left -= d;
-        }
-        return line[line.Length - 1];
     }
 
     float Steep(Vector2 p) => new Vector2(Ground(p + Vector2.right * 2f) - Ground(p - Vector2.right * 2f), Ground(p + Vector2.up * 2f) - Ground(p - Vector2.up * 2f)).magnitude / 4f;

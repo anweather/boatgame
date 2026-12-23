@@ -73,6 +73,102 @@ public sealed class Scene
         Blades(eye);
     }
 
+    public Scene(ITestGround ground, KitMesh near, IEnumerable<GrownPalm> palms, IEnumerable<(Vector3 foot, float high, bool sitting, float turn, int seed)> people, Vector2 eye, Vector2 at, float reach, bool fromAbove)
+    {
+        this.ground = ground;
+        built.Add(near);
+        foreach (var p in palms) Palm(p);
+        foreach (var p in people) Person(p.foot, p.high, p.sitting, p.turn, p.seed);
+        var middle = Vector2.Lerp(eye, at, Mathf.Clamp01(1f - reach * 0.5f / Mathf.Max(1f, Vector2.Distance(eye, at))));
+        float half = Mathf.Min(reach, 40f + Vector2.Distance(eye, at));
+        lo = new Vector3(middle.x - half, -4f, middle.y - half);
+        hi = new Vector3(middle.x + half, 45f, middle.y + half);
+        Ground(fromAbove ? at : eye, fromAbove);
+        Water(eye);
+        if (!fromAbove) Turf(eye);
+    }
+
+    void Person(Vector3 foot, float high, bool sitting, float turn, int seed)
+    {
+        var skin = Skin($"skin {seed % 3}", "", new Color(0.42f, 0.27f, 0.17f) * (0.85f + 0.15f * (seed % 3)), 0.25f);
+        var cloths = new[] { new Color(0.72f, 0.62f, 0.44f), new Color(0.55f, 0.25f, 0.16f), new Color(0.82f, 0.78f, 0.66f), new Color(0.3f, 0.36f, 0.4f) };
+        var cloth = Skin($"cloth {seed % 4}", "", cloths[seed % 4], 0.05f);
+        var hair = Skin("hair", "", new Color(0.1f, 0.08f, 0.07f), 0.2f);
+        float s = high / 1.72f;
+        var ahead = Quaternion.Euler(0f, turn, 0f) * Vector3.forward;
+        var across = Quaternion.Euler(0f, turn, 0f) * Vector3.right;
+        void Round(Plain p, Vector3 at, float wide, float tall) => Ball(p, foot + at * s, new Vector3(wide, tall, wide) * s, 10);
+        float hip = sitting ? 0.18f : 0.86f;
+        if (sitting) foreach (int k in new[] { -1, 1 }) Round(skin, ahead * 0.32f + across * (0.13f * k) + Vector3.up * 0.22f, 0.13f, 0.2f);
+        else foreach (int k in new[] { -1, 1 }) Round(skin, across * (0.09f * k) + Vector3.up * 0.42f, 0.075f, 0.44f);
+        Round(cloth, Vector3.up * (hip - (sitting ? 0f : 0.08f)), 0.18f, sitting ? 0.2f : 0.34f);
+        Round(cloth, Vector3.up * (hip + 0.34f), 0.17f, 0.32f);
+        foreach (int k in new[] { -1, 1 }) Round(skin, across * (0.23f * k) + ahead * 0.08f + Vector3.up * (hip + 0.3f), 0.055f, 0.28f);
+        Round(skin, Vector3.up * (hip + 0.75f), 0.1f, 0.13f);
+        Round(hair, Vector3.up * (hip + 0.79f) - ahead * 0.02f, 0.112f, 0.115f);
+    }
+
+    void Palm(GrownPalm p)
+    {
+        var way = Quaternion.Euler(0f, p.leanTurn, 0f) * Vector3.forward;
+        Vector3 top = p.foot + Vector3.up * p.height + way * p.lean, bend = p.foot + Vector3.up * (p.height * 0.5f) + way * (p.lean * 0.3f);
+        int seed = Mathf.RoundToInt(p.foot.x * 13f + p.foot.z * 7f);
+        float U(int k, int n) => 0.5f + 0.5f * TestGround.Hash(seed, k * 9 + n, 9611);
+        var bark = Shade("palm bark", "", new Color(0.5f, 0.43f, 0.34f) * (0.85f + 0.3f * U(0, 8)), 0.05f);
+        void Stem(Vector3 a, Vector3 b, float wideA, float wideB)
+        {
+            for (int k = 0; k < 6; k++)
+            {
+                Vector3 D(int i) => new(Mathf.Cos(i * 1.0472f), 0f, Mathf.Sin(i * 1.0472f));
+                Vector3 u = D(k), v = D(k + 1);
+                bark.Face(a + u * wideA, a + v * wideA, b + v * wideB, u, v, v);
+                bark.Face(a + u * wideA, b + v * wideB, b + u * wideB, u, v, u);
+            }
+        }
+        Stem(p.foot, bend, 0.17f, 0.13f);
+        Stem(bend, top, 0.13f, 0.1f);
+        for (int k = 0; k < 15; k++)
+        {
+            float a = k * 137.5f + 20f * U(k, 1), up = k < 6 ? 38f + 22f * U(k, 2) : 2f + 26f * U(k, 2), lng = 1.5f + 0.5f * U(k, 3), tone = 0.8f + 0.45f * U(k, 4);
+            var leaf = Shade("leaf", "", new Color(0.25f * tone, 0.36f * tone, 0.12f * tone), 0.12f, true);
+            var last = top;
+            float wide = 0.12f;
+            for (int j = 0; j < 3; j++)
+            {
+                var turn = Quaternion.Euler(-(up - j * 34f), a, 0f);
+                var next = last + turn * new Vector3(0f, 0f, lng);
+                float then = j == 0 ? 0.5f : j == 1 ? 0.4f : 0.04f;
+                Vector3 across = Quaternion.Euler(0f, a, 0f) * Vector3.right, sag = Vector3.down * 0.35f, n = (turn * Vector3.up + Vector3.up * 0.3f).normalized;
+                foreach (int s in new[] { -1, 1 })
+                {
+                    Vector3 l0 = last + across * (s * wide) + sag * wide, l1 = next + across * (s * then) + sag * then;
+                    leaf.Face(last, next, l1, n, n, n);
+                    leaf.Face(last, l1, l0, n, n, n);
+                }
+                last = next;
+                wide = then;
+            }
+        }
+    }
+
+    void Turf(Vector2 eye)
+    {
+        const float every = 0.17f, to = 30f;
+        int n = Mathf.CeilToInt(to / every), ox = Mathf.FloorToInt(eye.x / every), oz = Mathf.FloorToInt(eye.y / every);
+        for (int i = ox - n; i <= ox + n; i++)
+            for (int j = oz - n; j <= oz + n; j++)
+            {
+                float u = 0.5f + 0.5f * TestGround.Hash(i, j, 9501), v = 0.5f + 0.5f * TestGround.Hash(i, j, 9502), x = (i + u) * every, z = (j + v) * every, d = Vector2.Distance(eye, new Vector2(x, z));
+                if (d > to || u * 0.8f > 1.1f - d / to || x < 0f || z < 0f || x > ground.Size || z > ground.Size) continue;
+                var look = TestGrounds.LookAt(ground, x, z);
+                if (look.Grass < 0.55f + 0.4f * v) continue;
+                float a = 6.283f * v, high = 0.1f + 0.16f * u, wide = 0.012f + d * 0.0009f;
+                Vector3 side = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * wide, foot = new Vector3(x, ground.Height(x, z) - 0.01f, z), tip = foot + new Vector3(-side.z, 0f, side.x) * (4f * u) + Vector3.up * high;
+                var c = Color.Lerp(ground.Palette.dry, ground.Palette.lush, u) * (1.05f + 0.3f * v);
+                Shade("blade", "", c, 0.1f, true).Face(foot - side, foot + side, tip, Vector3.up, Vector3.up, Vector3.up);
+            }
+    }
+
     Plain Skin(string look, string paint, Color colour, float smoothness, bool twoSided = false)
     {
         if (!plain.TryGetValue(look, out var p)) plain[look] = p = new Plain { look = look, paint = paint, colour = colour, smoothness = smoothness, twoSided = twoSided };
@@ -86,9 +182,9 @@ public sealed class Scene
         return Skin($"{what} {r} {g} {b}", paint, new Color(r / (Shades * 2f), g / (Shades * 2f), b / (Shades * 2f)), smoothness, twoSided);
     }
 
-    void Ground(Vector2 eye)
+    void Ground(Vector2 eye, bool fromAbove = false)
     {
-        var rings = new (float from, float to, float step, float under)[] { (0f, 11f, 0.12f, 0f), (10.8f, 34f, 0.35f, 0.01f), (33f, 120f, 1f, 0.03f), (118f, 1200f, 4f, 0.15f), (1190f, 2300f, 15f, 0.6f) };
+        var rings = fromAbove ? new (float from, float to, float step, float under)[] { (0f, 40f, 0.22f, 0f), (39.5f, 100f, 0.5f, 0.02f), (99f, 260f, 1.5f, 0.05f), (257f, 1200f, 5f, 0.15f) } : new (float from, float to, float step, float under)[] { (0f, 11f, 0.12f, 0f), (10.8f, 34f, 0.35f, 0.01f), (33f, 120f, 1f, 0.03f), (118f, 1200f, 4f, 0.15f), (1190f, 2300f, 15f, 0.6f) };
         foreach (var (from, to, step, under) in rings)
         {
             int i0 = Mathf.Max(0, Mathf.FloorToInt((eye.x - to) / step)), i1 = Mathf.Min(Mathf.FloorToInt(ground.Size / step) - 1, Mathf.CeilToInt((eye.x + to) / step));

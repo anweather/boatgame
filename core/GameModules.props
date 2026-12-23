@@ -305,6 +305,10 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/KitRoomPlan.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitStair.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitWorkshop.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/NewVillage/NewCamp.cs"              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/NewVillage/NewVillage.cs"           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/NewVillage/SpotFinder.cs"           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/NewVillage/VillageRising.cs"        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryKit.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/SaltKit.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ShipBerth.cs"                       Module="islandmaker" />

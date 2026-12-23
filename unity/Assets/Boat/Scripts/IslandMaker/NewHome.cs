@@ -87,6 +87,8 @@ public sealed class NewHome
         return Of(worldSeed, placed, WorldSites.Make(worldSeed, placed));
     }
 
+    public static NewHome On(IslandShape shape, IslandSites sites, int worldSeed) => new NewHomeSearch(worldSeed, null, null, 0f).On(shape, sites);
+
     public static NewHome Of(int worldSeed, List<PlacedIsland> placed, WorldSites world, float worldRadius = NewHomeRules.SeenOver) => new NewHomeSearch(worldSeed, placed, world, worldRadius).Best();
 }
 
@@ -131,6 +133,12 @@ public sealed class NewHomeSearch
     }
 
     public NewHome Best() => Best(1).Count > 0 ? best[0] : null;
+
+    public NewHome On(IslandShape shape, IslandSites sites)
+    {
+        var c = new Candidate();
+        return Landed(c, shape, sites) && c.home.ground.room ? c.home : null;
+    }
 
     readonly List<NewHome> best = new();
 
@@ -330,6 +338,7 @@ public sealed class NewHomeSearch
 
     static bool Dry(IslandShape shape, Vector2 p, float h)
     {
+        if (shape.LakeOn(p) != null) return false;
         foreach (var r in shape.rivers)
             if (r.InWater(p, h)) return false;
         return true;

@@ -75,6 +75,7 @@ public static class Program
         if (what == "village-ways") return VillageWaysTool.Run(args);
         if (what == "village-laid") return VillageLaidTool.Run(args);
         if (what == "new-home") return NewHomeTool.Run(args);
+        if (what == "new-village") return NewVillageTool.Run(args);
         if (what == "home-ruin") return HomeRuinTool.Run(args);
         if (what == "flora") return FloraTool.Run(args);
         if (what == "home-island") return HomeIslandTool.Run(args);
