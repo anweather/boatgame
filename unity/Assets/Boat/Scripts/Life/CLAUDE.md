@@ -44,6 +44,10 @@ from its needs and is fixed by the seed, the hour and the clock.
   across the cores; `Treetops` by what grows there: palms, the grown home's forest, a made island's canopy), and a bird
   rises faster than it goes out. `core/Tests.Life/RoostCircleTests.cs` holds the ground on 20 seeds and the crowns on 2
   (the other 18 long).
+- **The hawk circles where it can come down on the roost (#1589):** round its island's middle, or, where the roost it
+  hunts lies more than 100 m from there (the grown home, 427 m), over that roost, half as wide, and by the highest
+  ground under its circle, not the island's peak (`Colony.PatrolBy`). `core/Tests.Life/HawkOverTheRoostTests.cs` flies its
+  body as `Birds` does: on 20 seeds it comes within 10 m of the grown home's roost at every stoop (407 m off before).
 - Their cries: `../Sound/CLAUDE.md`.
 
 Check:

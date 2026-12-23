@@ -85,6 +85,8 @@ public sealed class Colony
             c.count = kind.fewest + Mathf.FloorToInt(Seeded.Unit(c.seed, 0, 0) * (kind.most - kind.fewest + 0.99f));
             if (island.kind == IslandKind.Cay || island.kind == IslandKind.Islet) c.count = Mathf.Max(kind.fewest, c.count * 2 / 3);
             if (island.kind == IslandKind.Tall) c.count *= CliffColony;
+            c.patrolRound = island.centre;
+            c.patrolOver = island.Extent.peak * 0.9f;
             if (c.FindRoost()) into.Add(c);
         }
         Colony hunter = null, quarry = null;
@@ -97,6 +99,7 @@ public sealed class Colony
         if (hunter != null && quarry != null)
         {
             hunter.quarry = quarry;
+            hunter.PatrolBy(quarry.roost);
             foreach (var c in into)
                 if (c.island == island && !c.kind.hunter)
                 {
@@ -186,7 +189,7 @@ public sealed class Colony
 
     public float StreamHours => Mathf.Max((kind.hunter ? Climb / kind.speed * 2.5f : FlightSeconds) / Hour, 0.15f);
 
-    float Climb => new Vector2(roost.x - island.centre.x, roost.z - island.centre.y).magnitude + kind.wheel * 1.3f + Mathf.Abs(island.Extent.peak * 0.9f + kind.high - roost.y);
+    float Climb => (new Vector2(roost.x, roost.z) - patrolRound).magnitude + kind.wheel * PatrolMost * patrolWide + Mathf.Abs(patrolOver + kind.high - roost.y);
 
     public Vector2 Ground(double clock)
     {
@@ -381,11 +384,32 @@ public sealed class Colony
         return p;
     }
 
+    const float PatrolLeast = 0.7f, PatrolMost = 1.3f, PatrolFromRoost = 100f, PatrolClose = 0.5f;
+    const int PatrolBearings = 48, PatrolRings = 3;
+
+    Vector2 patrolRound;
+    float patrolOver, patrolWide = 1f;
+
+    void PatrolBy(Vector3 hunted)
+    {
+        var below = new Vector2(hunted.x, hunted.z);
+        if ((island.centre - below).magnitude <= PatrolFromRoost) return;
+        patrolRound = below;
+        patrolWide = PatrolClose;
+        var heights = new float[PatrolBearings * PatrolRings];
+        GridRows.Each(heights.Length, k =>
+        {
+            float bearing = k / PatrolRings * Mathf.PI * 2f / PatrolBearings, round = kind.wheel * patrolWide * Mathf.Lerp(PatrolLeast, PatrolMost, k % PatrolRings / (PatrolRings - 1f));
+            heights[k] = island.Height(patrolRound + new Vector2(Mathf.Cos(bearing), Mathf.Sin(bearing)) * round);
+        });
+        patrolOver = Mathf.Min(patrolOver, Mathf.Max(heights));
+    }
+
     Vector3 Patrol(int bird, double clock)
     {
-        float around = kind.wheel * (0.7f + 0.6f * U(bird, 7)), over = island.Extent.peak * 0.9f + Cruise(bird);
+        float around = kind.wheel * (0.7f + 0.6f * U(bird, 7)) * patrolWide, over = patrolOver + Cruise(bird);
         float circling = (float)(clock * (kind.speed * 0.6f / around) % (Mathf.PI * 2.0)) + U(bird, 8) * Mathf.PI * 2f;
-        return new Vector3(island.centre.x + Mathf.Cos(circling) * around, over, island.centre.y + Mathf.Sin(circling) * around);
+        return new Vector3(patrolRound.x + Mathf.Cos(circling) * around, over, patrolRound.y + Mathf.Sin(circling) * around);
     }
 
     BirdAt Out(int bird, float hour, double seconds, double clock, Vector2? prey, Vector2 ground, Vector3 spot)
