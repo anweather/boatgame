@@ -151,6 +151,8 @@ public static class RaftParts
 
     public static Vector3 SteerPivot(Raft r) => new Vector3(0f, 0.05f, -r.length * 0.5f + 0.05f);
 
+    public static Vector3 TillerHeld(Raft r) => SteerPivot(r) + Vector3.forward * (Grips.AlongTheTiller * Grips.HandleSize(r.length));
+
     public static List<BuiltParts.Part> SteerRest(Raft r)
     {
         var pivot = SteerPivot(r);

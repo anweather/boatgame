@@ -606,6 +606,14 @@ public sealed class BoatRig
         }
     }
 
+    internal Renderer ClothOf(int mast)
+    {
+        var cloth = mast == 0 ? sailVisual : mast - 1 < otherRigs.Count && otherRigs[mast - 1].boom != null ? otherRigs[mast - 1].boom.Find("Sail") : null;
+        return cloth != null ? cloth.GetComponent<Renderer>() : null;
+    }
+
+    internal Quaternion PennantTurn => pennant != null ? pennant.localRotation : Quaternion.identity;
+
     void ClothLook(Renderer cloth, int mast)
     {
         if (cloth == null) return;

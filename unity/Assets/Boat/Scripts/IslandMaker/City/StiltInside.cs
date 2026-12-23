@@ -252,7 +252,7 @@ public sealed class StiltRoom
 public static class StiltInside
 {
     const string Mangrove = StiltParts.Mangrove, Black = StiltParts.Black, Mud = StiltParts.Mud, Shell = StiltParts.Shell, Tannin = StiltParts.Tannin, Wax = StiltParts.Wax, Grey = StiltParts.GreyPole, Pale = StiltParts.Pale;
-    public const float LoftUp = 0.1f, StairRun = 0.16f, StairWide = 0.72f, Joist = 0.14f, Window = 0.85f, WindowOut = 0.15f, DoorOut = 0.3f, PlatformUp = 0.34f;
+    public const float LoftUp = 0.1f, StairRun = 0.16f, StairWide = 0.86f, StairClear = 0.45f, Joist = 0.14f, Window = 0.85f, WindowOut = 0.15f, DoorOut = 0.3f, PlatformUp = 0.34f;
     static readonly int[] AnyWall = { StiltRoom.Front, StiltRoom.Right, StiltRoom.Back, StiltRoom.Left };
 
     static float U(int seed, int k, int salt) => StiltParts.U(seed, k, salt);
@@ -268,6 +268,42 @@ public static class StiltInside
         public List<KitStorey> storeys;
         public List<KitSolid> glows;
         public List<string> left;
+        public List<KitMark> marks;
+        public List<GrownSkin> grown;
+        public List<KitSolid> within;
+        public List<(string, int, int)> placedInside;
+        public bool hungFirst;
+    }
+
+    static List<GrownSkin> GrownSince(KitRecipe r, Dictionary<GrownSkin, (int vertices, int triangles)> before)
+    {
+        var added = new List<GrownSkin>();
+        foreach (var g in r.grown)
+        {
+            var (v, t) = before.TryGetValue(g, out var was) ? was : (0, 0);
+            if (g.triangles.Count == t && g.vertices.Count == v) continue;
+            var part = new GrownSkin(g.look, g.shown, g.within);
+            part.vertices.AddRange(g.vertices.Skip(v));
+            part.normals.AddRange(g.normals.Skip(v));
+            part.uvs.AddRange(g.uvs.Skip(v));
+            part.triangles.AddRange(g.triangles.Skip(t).Select(i => i - v));
+            added.Add(part);
+        }
+        return added;
+    }
+
+    static void GrowAgain(KitRecipe r, List<GrownSkin> added)
+    {
+        foreach (var part in added)
+        {
+            var g = r.grown.Find(o => o.look == part.look && o.shown == part.shown && o.within == part.within);
+            if (g == null) r.grown.Add(g = new GrownSkin(part.look, part.shown, part.within));
+            int v = g.vertices.Count;
+            g.vertices.AddRange(part.vertices);
+            g.normals.AddRange(part.normals);
+            for (int i = 0; i < part.uvs.Count; i++) GrownSkin.Lay(g.uvs, v + i, part.uvs[i]);
+            g.triangles.AddRange(part.triangles.Select(i => i + v));
+        }
     }
 
     static readonly ConcurrentDictionary<string, Kept> kept = new();
@@ -282,9 +318,10 @@ public static class StiltInside
 
     public static void Furnish(KitRecipe r, SettlementBuilding h, Func<List<string>> lay)
     {
-        int parts = r.parts.Count, rests = r.rests.Count, placed = r.placed.Count, at = r.placedAt.Count, glows = r.glows.Count;
+        int parts = r.parts.Count, rests = r.rests.Count, placed = r.placed.Count, at = r.placedAt.Count, glows = r.glows.Count, marks = r.marks.Count, within = r.within.Count, placedInside = r.placedInside.Count;
         if (kept.TryGetValue(KeyOf(h), out var k))
         {
+            if (k.hungFirst) _ = r.Leaves;
             foreach (var s in k.solids) r.inside.Add(s.Moved(Quaternion.identity, Vector3.zero, s.part < 0 ? -1 : s.part + parts));
             r.parts.AddRange(k.parts);
             r.partLooks.AddRange(k.looks);
@@ -293,8 +330,13 @@ public static class StiltInside
             r.placedAt.AddRange(k.placedAt);
             r.storeys.AddRange(k.storeys);
             r.glows.AddRange(k.glows);
+            r.marks.AddRange(k.marks);
+            foreach (var s in k.within) r.within.Add(s.Moved(Quaternion.identity, Vector3.zero, s.part < 0 ? -1 : s.part + parts));
+            r.placedInside.AddRange(k.placedInside);
+            GrowAgain(r, k.grown);
             return;
         }
+        var skins = r.grown.ToDictionary(g => g, g => (g.vertices.Count, g.triangles.Count));
         var left = lay();
         kept[KeyOf(h)] = new Kept
         {
@@ -306,6 +348,11 @@ public static class StiltInside
             placedAt = r.placedAt.Skip(at).ToList(),
             storeys = r.storeys.ToList(),
             glows = r.glows.Skip(glows).ToList(),
+            marks = r.marks.Skip(marks).ToList(),
+            within = r.within.Skip(within).Select(s => s.Moved(Quaternion.identity, Vector3.zero, s.part < 0 ? -1 : s.part - parts)).ToList(),
+            placedInside = r.placedInside.Skip(placedInside).ToList(),
+            grown = GrownSince(r, skins),
+            hungFirst = r.AllHung,
             left = left,
         };
     }
@@ -420,7 +467,7 @@ public static class StiltInside
         room.Door(StiltRoom.Back, back, 0.9f, 0.5f);
         foreach (var (wall, hole) in windows) room.Window(wall, hole.Middle, hole.wide + 0.1f, hole.y, hole.high);
         var lit = new KitStorey { lo = new Vector3(x0, 0f, z0), hi = new Vector3(x1, f.High(1f, 0f) + 0.3f, z1), faces = true, doors = { new Vector3(door, 1f, z0 - t - DoorOut), new Vector3(back, 1f, z1 + t + DoorOut) } };
-        foreach (var (wall, hole) in windows.OrderByDescending(w => w.hole.wide * w.hole.high).Take(4))
+        foreach (var (wall, hole) in windows.Where(w => w.hole.y > 0.3f).OrderByDescending(w => w.hole.wide * w.hole.high).Take(4))
         {
             float m = hole.Middle, y = hole.y + hole.high * 0.5f;
             lit.Open(wall switch { StiltRoom.Front => (new Vector3(m, y, z0 - WindowOut), Window), StiltRoom.Left => (new Vector3(x0 - WindowOut, y, m), Window), _ => (new Vector3(x1 + WindowOut, y, m), Window) });
@@ -439,7 +486,7 @@ public static class StiltInside
                         if (alongZ && low || l1 - l0 - length < 1.95f) continue;
                         float edge = low ? l0 + length : l1 - length, s0 = low ? edge : edge - StairWide, s1 = low ? edge + StairWide : edge, sign = near ? 1f : -1f;
                         float topAt = mid + sign * 0.05f, start = topAt - sign * run, end = topAt + sign * 0.66f;
-                        if (near ? start < a0 + 0.12f : start > a1 - 0.12f) (start, topAt, end) = near ? (a0 + 0.12f, a0 + 0.12f + run, a0 + 0.78f + run) : (a1 - 0.12f, a1 - 0.12f - run, a1 - 0.78f - run);
+                        if (near ? start < a0 + StairClear : start > a1 - StairClear) (start, topAt, end) = near ? (a0 + StairClear, a0 + StairClear + run, a0 + StairClear + 0.66f + run) : (a1 - StairClear, a1 - StairClear - run, a1 - StairClear - 0.66f - run);
                         float a = Mathf.Min(start - sign * 0.5f, topAt), b = Mathf.Max(start - sign * 0.5f, topAt), bad = 0f;
                         void Clash(float lo, float hi, float from, float to, bool wallLow)
                         {
@@ -469,9 +516,10 @@ public static class StiltInside
             Vector2 Q(float a, float l) => alongZ ? new Vector2(a, l) : new Vector2(l, a);
             void Rect(float a, float b, float c, float d, Action<Vector2, Vector2> lay) => lay(Vector2.Min(Q(a, c), Q(b, d)), Vector2.Max(Q(a, c), Q(b, d)));
             float past = Mathf.Lerp(o.start, o.top, 0.8f);
-            Rect(o.start - sign * 0.3f, past, s0, s1, (lo, hi) => room.Block(lo, hi, 0f, 2.3f));
+            Rect(o.start - sign * 0.44f, past, s0, s1, (lo, hi) => room.Block(lo, hi, 0f, 2.3f));
             Rect(o.start, o.end, s0, s1, (lo, hi) => room.Block(lo, hi, 2.05f, up + 1.95f));
-            Rect(o.start - sign * 0.02f, o.start + sign * 0.42f, o.low ? s1 : s0 - 0.5f, o.low ? s1 + 0.5f : s0, (lo, hi) => { room.Keep(lo, hi); room.Must(lo, hi); });
+            Rect(o.start - sign * 0.42f, o.start + sign * 0.1f, o.low ? s1 : s0 - 0.5f, o.low ? s1 + 0.5f : s0, (lo, hi) => room.Keep(lo, hi));
+            Rect(o.start - sign * 0.36f, o.start - sign * 0.06f, o.low ? s1 + 0.1f : s0 - 0.4f, o.low ? s1 + 0.4f : s0 - 0.1f, (lo, hi) => room.Must(lo, hi));
             Rect(a0, a1, Mathf.Min(far, o.edge), Mathf.Max(far, o.edge), (lo, hi) => room.Block(lo, hi, up - Joist - 0.08f, up + 2f));
             float intoLoft = o.low ? -1f : 1f, stands = (o.low ? s1 : s0) + 0.05f * intoLoft, holds = o.edge + 0.08f * intoLoft;
             foreach (var (a, l) in new[] { (o.end - 0.04f * sign, stands), (a0 + 0.08f, holds), (a1 - 0.08f, holds) }) Rect(a - 0.07f, a + 0.07f, l - 0.07f, l + 0.07f, (lo, hi) => room.Block(lo, hi, 0f, 2.3f));
@@ -498,7 +546,7 @@ public static class StiltInside
                     over.Set(box, w.x, w.y, 0f);
                 }
             }
-            var attic = new KitStorey { lo = new Vector3(alongZ ? x0 : g0, up + 0.38f, alongZ ? g0 : z0), hi = new Vector3(alongZ ? x1 : g1, lit.hi.y, alongZ ? g1 : z1), faces = true };
+            var attic = new KitStorey { underfoot = 0.38f, lo = new Vector3(alongZ ? x0 : g0, up + 0.38f, alongZ ? g0 : z0), hi = new Vector3(alongZ ? x1 : g1, lit.hi.y, alongZ ? g1 : z1), faces = true };
             attic.Open(alongZ ? (new Vector3(mid, top + 1.3f, z1 + WindowOut), 1.5f) : (new Vector3(o.low ? x0 - WindowOut : x1 + WindowOut, top + 1.3f, mid), 1.5f));
             var open = Q((o.near ? a0 : a1) * 0.4f + mid * 0.6f, o.edge);
             attic.Open((new Vector3(open.x, up + 0.5f, open.y), 1.3f));
@@ -822,7 +870,7 @@ public static class StiltInside
         room.Door(StiltRoom.Front, (da + db) * 0.5f, db - da, deep);
         foreach (var (wall, hole) in windows) room.Window(wall, hole.Middle, hole.wide + 0.1f, hole.y, hole.high);
         var lit = new KitStorey { lo = new Vector3(x0, 0f, z0), hi = new Vector3(x1, top + 1.2f, z1), faces = true, doors = { new Vector3(door, 1f, z0 - t - DoorOut) } };
-        foreach (var (wall, hole) in windows.OrderByDescending(w => w.hole.wide * w.hole.high).Take(4))
+        foreach (var (wall, hole) in windows.Where(w => w.hole.y > 0.3f).OrderByDescending(w => w.hole.wide * w.hole.high).Take(4))
         {
             float m = hole.Middle, y = hole.y + hole.high * 0.5f;
             lit.Open(wall switch { StiltRoom.Front => (new Vector3(m, y, z0 - WindowOut), Window), StiltRoom.Back => (new Vector3(m, y, z1 + WindowOut), Window), StiltRoom.Left => (new Vector3(x0 - WindowOut, y, m), Window), _ => (new Vector3(x1 + WindowOut, y, m), Window) });
@@ -905,7 +953,7 @@ public static class StiltInside
         for (int k = 1; k < beams; k++)
         {
             float z = Mathf.Lerp(z0, z1, (float)k / beams);
-            bool cut = z > hole - 0.1f && z < to + 0.1f;
+            bool cut = z > hole - 0.35f && z < to + 0.1f;
             StiltParts.Bar(r, Mangrove, new Vector3(cut ? rail : x0, low - 0.09f, z), new Vector3(x1, low - 0.09f, z), 0.17f);
         }
         float m0 = (x0 + x1) * 0.5f;
@@ -939,7 +987,7 @@ public static class StiltInside
         loft.Keep(new Vector2(m0 - 0.95f, z0 - 0.35f), new Vector2(m0 + 0.95f, z0 + 1.2f));
         loft.Keep(new Vector2(m0 - 0.75f, z0), new Vector2(m0 + 0.75f, z1 + 0.2f));
         loft.Must(new Vector2(m0 - 0.3f, z0 + 0.1f), new Vector2(m0 + 0.3f, z0 + 0.6f));
-        var attic = new KitStorey { lo = new Vector3(x0 - jut, up + 0.38f, z0 - 0.35f), hi = new Vector3(x1 + jut, f.High(1f, 0f) + 0.3f, z1 + 0.2f), faces = true, doors = { new Vector3(m0, up + 1.1f, z0 - 0.35f - DoorOut), new Vector3(m0, up + 1f, z1 + 0.2f + DoorOut) } };
+        var attic = new KitStorey { underfoot = 0.38f, lo = new Vector3(x0 - jut, up + 0.38f, z0 - 0.35f), hi = new Vector3(x1 + jut, f.High(1f, 0f) + 0.3f, z1 + 0.2f), faces = true, doors = { new Vector3(m0, up + 1.1f, z0 - 0.35f - DoorOut), new Vector3(m0, up + 1f, z1 + 0.2f + DoorOut) } };
         attic.Open((new Vector3(m0, up + 1.1f, z0 - 0.35f - WindowOut), 3f));
         Panes(attic, upper.Where(w => w.wall is StiltRoom.Left or StiltRoom.Right).Take(3).ToList(), jut);
         r.storeys.Insert(r.storeys.Count - 1, attic);

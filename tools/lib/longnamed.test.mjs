@@ -10,8 +10,8 @@ const files = {
     <BoatTest Include="$(Game)Sky/Tests/FogLookTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/MastTests.cs" Project="boats" />
   </Project>`,
-  'unity/Assets/Boat/Scripts/Sky/Tests/FogTests.cs': '[Category("Long")]\npublic class FogTests { void A() { Fog.At(); } class Craft { } }',
-  'unity/Assets/Boat/Scripts/Sky/Tests/CalmTests.cs': '[Category("Long")]\npublic class CalmTests { void A() { Calm.At(); Foggy(); } }',
+  'unity/Assets/Boat/Scripts/Sky/Tests/FogTests.cs': '[Category("Long")]\npublic class FogTests { [Test] public void A() { Fog.At(); } class Craft { } }',
+  'unity/Assets/Boat/Scripts/Sky/Tests/CalmTests.cs': '[Category("Long")]\npublic class CalmTests { [Test] public void A() { Calm.At(); Foggy(); } }',
   'unity/Assets/Boat/Scripts/Sky/Tests/FogLookTests.cs': 'public class FogLookTests { void A() { Fog.At(); } }',
   'core/Tests.Boats/MastTests.cs': 'public class MastTests { [Test, Category("Long")] public void Snaps() { BoatRig.Mast(); } }',
 };

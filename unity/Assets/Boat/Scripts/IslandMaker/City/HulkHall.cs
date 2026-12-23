@@ -177,7 +177,7 @@ public static class HulkHall
 
     static void Stair(Grown g, float xc)
     {
-        int n = Mathf.RoundToInt(-Floor / 0.2f);
+        int n = Mathf.RoundToInt(-Floor / 0.185f);
         float x = StairX(xc);
         Vector3 At(float t, float side) => V(x + side, Mathf.Lerp(Floor, 0f, t), Mathf.Lerp(StairFoot, StairHead, t));
         for (int k = 1; k < n; k++) RigShapes.Slab(g, k % 4 == 1 ? OldPlank : Plank, At(k / (float)n, 0f) - Vector3.up * 0.03f, V(StairWide - 0.08f, 0.06f, (StairHead - StairFoot) / n + 0.06f), Quaternion.identity);

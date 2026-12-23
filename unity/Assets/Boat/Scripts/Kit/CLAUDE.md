@@ -9,9 +9,10 @@ worn and fine tints, `CityLook.Bone`, `WornTint`, `FineTint`, filled by its city
 
 - **Is:** `Boat.Kit` (this folder, plain, built in the core): `KitRecipe` (a recipe: its parts, rooms, openings, doors,
   rests and the ship's room), `KitParts` (the parts as plan shapes: posts, beams, gables, roofs, arches), `KitSolid` (one
-  shape in one look, `SolidShape`, and its triangles, `KitCost`), `KitGrown` (`Grown`: soft bodies laid as smooth sheets, tubes and leaves or as flat facets (`Facet`), a `GrownSkin` a look, drawn whole, plain or always, which `KitMesh` lays; `KitCanopy`: a broad cap's reach over what it shades), `KitStorey` (in `KitRecipe`, `storeys`: one floor of a building from within: the box, doors, hearth, lamp, windows and small lights it is lit by, its wall's inner line, its clear floor and where one must be able to stand; nothing in Unity reads it yet), `KitShell` (a recipe's walled rooms), `RigShapes` (a ship's gear as grown skins: spars, ropes, shrouds, furled sails, awnings, lanterns, nets, coils, casks; the hulk quarter and the made ship rig with it), `KitLeaf` (a
+  shape in one look, `SolidShape`, and its triangles, `KitCost`), `KitGrown` (`Grown`: soft bodies laid as smooth sheets, tubes and leaves or as flat facets (`Facet`), a `GrownSkin` a look, drawn whole, plain or always, which `KitMesh` lays; `KitCanopy`: a broad cap's reach over what it shades), `KitStorey` (in `KitRecipe`, `storeys`: one floor of a building from within: the box, doors, hearth, lamp, windows and small lights it is lit by, its wall's inner line, its clear floor and where one must be able to stand; the kit bench lights a room by it, `KitMesh.LitFor` marks its indoor faces, and nothing in Unity lights by it yet), `KitShell` (a recipe's walled rooms), `RigShapes` (a ship's gear as grown skins: spars, ropes, shrouds, furled sails, awnings, lanterns, nets, coils, casks; the hulk quarter and the made ship rig with it), `KitLeaf` (a
   door's leaf on its hinge), `KitMesh` (a recipe as mesh data: a skin a look, whole, plain and block, mirrored, the
   thatch's own), `GabledThatch` (a gabled roof's straw), `CityLooks` (every look's id, paint and swatch layer),
+  `KitThin` (any recipe made light for a distance: `KitRows`, `KitHidden`, `KitCollapse`, `KitShapes`; `KitHome` its rooms and when they are drawn; the doc's "Thinned"),
   `KitNoise` (its hash and smooth noise; the test grounds' `TestGround.Hash` and `Noise` ask it). The built parts (R41,
   moved down from the boats so the land draws its own things): `BuiltParts` (a part's kind, look, shape, place, size and
   turn, a shape's triangle cost, a rope's turns round a log or a beam), `PartsMesh` (built parts as triangles a look at a
@@ -46,4 +47,5 @@ worn and fine tints, `CityLook.Bone`, `WornTint`, `FineTint`, filled by its city
   leaves nothing wet, which is the same for every part the wreck and the carried things have (R41 hashed every mesh before
   and after). The kit draws a look by its id; a new look goes into `CityLooks` with its paint and layer. Nothing here
   may name a city, an island or a settlement (the lint's module map and its city-id rule).
+- **Before drawing a barrel, a basket or a net:** `SmallThings` has it; hand it the town's stuff.
 - **Doc:** `../../../../docs/building-kit.md`, "The great cities' buildings and furniture as recipes".

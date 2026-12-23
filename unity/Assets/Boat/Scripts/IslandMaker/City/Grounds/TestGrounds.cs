@@ -116,6 +116,8 @@ public static class TestGrounds
         return Current;
     }
 
+    public static void Stand(ITestGround ground) => Current = ground;
+
     public static float Slope(ITestGround g, float x, float z)
     {
         const float h = 1f;

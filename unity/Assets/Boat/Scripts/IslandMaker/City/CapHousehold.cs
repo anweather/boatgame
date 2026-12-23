@@ -29,7 +29,7 @@ public sealed class CapHousehold
     public static readonly CapHousehold[] All =
     {
         new("the harbour keeper's house", 2, 2, CapWork.Charts, "a ship's bell", Blue, Pale),
-        new("the rope mender's house", 2, 1, CapWork.Rope, "a rope ladder to nowhere", Straw, Red),
+        new("the rope mender's house", 2, 1, CapWork.Rope, "a rope ladder rolled up", Straw, Red),
         new("the eel catcher's house", 1, 1, CapWork.EelTraps, "a stuffed eel", Purple, Straw),
         new("the net maker's house", 2, 1, CapWork.Net, "glass floats", Blue, Straw),
         new("the pilot's house", 2, 1, CapWork.Charts, "a carved boat", Pale, Blue),

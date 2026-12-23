@@ -1,0 +1,202 @@
+// The talks of a whole place (#1567, TalkRound): which of three standing close a raised hand is meant for, one hand one person and one person one hand, a talk open while the hand is up and ended once the line is out when it is lowered, a lowered hand held out still asking the way, nobody answering while they run from the rain and a talk broken off by it, a sleeper only stirring, a child and somebody laden soon done, one voice calling out at a time, and the few numbers sent making the same words on another machine.
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+
+public class TalkRoundTests
+{
+    static readonly TalkSettings S = TalkSettings.InPlay;
+
+    Folk folk;
+    TalkRound round;
+    TalkStand[] stands;
+    double now;
+
+    [SetUp]
+    public void Stood()
+    {
+        folk = new Folk(TalkTests.Little("home"));
+        round = new TalkRound(folk);
+        stands = folk.people.Select((p, i) => new TalkStand { at = new Vector2(500f + 40f * i, 500f), mood = TalkMood.Free, part = -1 }).ToArray();
+        now = 100.0;
+    }
+
+    static Hearer Me(int id = 0, bool up = true, bool out_ = false, float x = 0f, float y = 0f, float toward = 0f) => new() { id = id, at = new Vector2(x, y), facing = new Vector2(Mathf.Sin(toward * Mathf.Deg2Rad), Mathf.Cos(toward * Mathf.Deg2Rad)), waving = up, handOut = out_ };
+
+    void Stand(int who, float x, float y, TalkMood mood = TalkMood.Free) => stands[who] = new TalkStand { at = new Vector2(x, y), mood = mood, part = -1 };
+
+    List<TalkSent> Run(double seconds, params Hearer[] who)
+    {
+        var all = new List<TalkSent>();
+        for (double until = now + seconds; now < until; now += 0.2) all.AddRange(round.Step(now, stands, who));
+        return all;
+    }
+
+    static int Opened(IEnumerable<TalkSent> all) => all.Where(s => s.kind == TalkSent.Opens).Select(s => s.person).DefaultIfEmpty(-1).First();
+
+    [Test]
+    public void OfThreeStandingCloseTheOneLookedAtIsMeant()
+    {
+        Stand(3, -0.9f, 3f);
+        Stand(4, 0f, 3.2f);
+        Stand(5, 0.9f, 3f);
+        Assert.AreEqual(4, round.Meant(Me(), stands));
+        Assert.AreEqual(3, round.Meant(Me(toward: -17f), stands));
+        Assert.AreEqual(5, round.Meant(Me(toward: 17f), stands));
+        Assert.AreEqual(-1, round.Meant(Me(toward: 180f), stands));
+        Stand(3, 60f, 0f);
+        Stand(5, 70f, 0f);
+        Stand(4, 0f, 5.3f);
+        Assert.AreEqual(-1, round.Meant(Me(toward: 0f, x: 0f, y: -1f), stands), "past five metres nobody is meant");
+        Stand(3, -0.9f, 3f);
+        Stand(4, 0f, 3.2f);
+        Stand(5, 0.9f, 3f);
+        var sent = Run(1.0, Me(toward: 17f));
+        Assert.AreEqual(5, Opened(sent));
+        Assert.AreEqual(1, sent.Count(s => s.kind == TalkSent.Opens));
+    }
+
+    [Test]
+    public void TheTalkIsOpenWhileTheHandIsUpAndEndsAfterTheLineWhenItIsLowered()
+    {
+        Stand(4, 0f, 3f);
+        var up = Run(12.0, Me());
+        Assert.AreEqual(TalkKind.Greeting, (TalkKind)up.First(s => s.IsLine).kind);
+        Assert.IsFalse(up.Any(s => s.kind == TalkSent.Ends), "the hand is up");
+        Assert.GreaterOrEqual(up.Count(s => s.IsLine), 2);
+        var down = Run(8.0, Me(up: false));
+        Assert.AreEqual(1, down.Count(s => s.kind == TalkSent.Ends));
+        Assert.IsTrue(down.Any(s => s.kind == (int)TalkKind.LeaveTaking));
+        Assert.IsEmpty(Run(20.0, Me(up: false)).Where(s => s.IsLine && s.kind != (int)TalkKind.Nod), "and that is all");
+    }
+
+    [Test]
+    public void NoLineBeginsBeforeTheOneBeforeItIsOut()
+    {
+        Stand(4, 0f, 3f);
+        round.sign = TalkSign.WindRising;
+        var lines = Run(25.0, Me()).Where(s => s.IsLine).ToList();
+        Assert.GreaterOrEqual(lines.Count, 3);
+        for (int i = 1; i < lines.Count; i++)
+            Assert.GreaterOrEqual(lines[i].at, lines[i - 1].at + Murmur.Seconds(Murmur.Said(lines[i - 1].Said(folk, stands[4].at, S))) - 0.01);
+    }
+
+    [Test]
+    public void AQuickWaveIsGreetedBeforeItIsLeft()
+    {
+        Stand(4, 0f, 3f);
+        var sent = Run(0.4, Me());
+        sent.AddRange(Run(8.0, Me(up: false)));
+        CollectionAssert.AreEqual(new[] { TalkSent.Opens, (int)TalkKind.Greeting, (int)TalkKind.LeaveTaking, TalkSent.Ends }, sent.Select(s => s.kind));
+    }
+
+    [Test]
+    public void AHandLoweredToPointAsksTheWayAndTheTalkGoesOn()
+    {
+        Stand(4, 0f, 3f);
+        Run(3.0, Me());
+        var sent = Run(3.0, Me(up: false, out_: true));
+        Assert.IsTrue(sent.Any(s => s.kind is (int)TalkKind.Way or (int)TalkKind.WayFar or (int)TalkKind.Unknown));
+        Assert.IsFalse(sent.Any(s => s.kind == TalkSent.Ends));
+        var line = sent.First(s => s.kind is (int)TalkKind.Way or (int)TalkKind.WayFar or (int)TalkKind.Unknown);
+        Assert.IsNotEmpty(line.Said(folk, stands[4].at, S).words);
+    }
+
+    [Test]
+    public void AHandHeldOutTowardAnIslandAsksTheWayOverTheSea()
+    {
+        folk.town.neighbours.Clear();
+        folk.town.neighbours.Add(new TalkNeighbour { place = 9, name = "Vamote", offset = Quaternion.Euler(0f, 0f, 0f) * new Vector3(0f, 7000f, 0f) });
+        folk.town.spots.RemoveAll(s => Vector2.Angle(Vector2.up, s.at - new Vector2(0f, 0f)) < 40f);
+        Stand(4, 0f, 3f);
+        Run(3.0, Me());
+        var far = Run(2.0, Me(up: false, out_: true)).First(s => s.kind == (int)TalkKind.WayFar);
+        Assert.AreEqual(0, far.about);
+        StringAssert.Contains("Vamote", far.Said(folk, stands[4].at, S).words);
+    }
+
+    [Test]
+    public void NobodyAnswersWhileRunningFromTheRainAndATalkIsBrokenOffByIt()
+    {
+        Stand(4, 0f, 3f, TalkMood.Hurrying);
+        Assert.IsEmpty(Run(5.0, Me()));
+        Stand(4, 0f, 3f);
+        Assert.AreEqual(4, Opened(Run(1.0, Me(up: false)).Concat(Run(2.0, Me()))));
+        Stand(4, 0f, 3f, TalkMood.Hurrying);
+        var sent = Run(5.0, Me());
+        CollectionAssert.AreEqual(new[] { TalkSent.Ends }, sent.Select(s => s.kind), "no word of leave: they are off");
+    }
+
+    [Test]
+    public void ASleeperStirsAndSaysNothingAndSomebodyAwakeIsMeantBeforeThem()
+    {
+        Stand(4, 0f, 2f, TalkMood.Asleep);
+        CollectionAssert.AreEqual(new[] { TalkSent.Stirs }, Run(6.0, Me()).Select(s => s.kind));
+        Run(0.4, Me(up: false));
+        Stand(5, 0.8f, 4f);
+        Assert.AreEqual(5, Opened(Run(1.0, Me())));
+    }
+
+    [TestCase(TalkMood.Child, 2)]
+    [TestCase(TalkMood.Laden, 3)]
+    public void AChildAndSomebodyLadenAreSoonDoneThoughTheHandIsUp(TalkMood mood, int lines)
+    {
+        Stand(4, 0f, 3f, mood);
+        var sent = Run(30.0, Me());
+        Assert.AreEqual(1, sent.Count(s => s.kind == TalkSent.Ends));
+        Assert.LessOrEqual(sent.TakeWhile(s => s.kind != TalkSent.Ends).Count(s => s.IsLine), lines + 1);
+    }
+
+    [Test]
+    public void OnePersonIsNotTakenFromSomebodyElsesTalk()
+    {
+        Stand(4, 0f, 3f);
+        Stand(5, 1.2f, 3.4f);
+        Run(1.0, Me());
+        var second = Me(1, x: 0.4f);
+        var sent = Run(1.0, Me(), second);
+        Assert.AreEqual(5, Opened(sent.Where(s => s.to == 1)));
+        Assert.AreEqual(0, round.talkers[4].talkingTo);
+        Assert.AreEqual(1, round.talkers[5].talkingTo);
+    }
+
+    [Test]
+    public void ADangerIsCalledOutByOneVoiceNotByAll()
+    {
+        for (int i = 3; i < 12; i++) Stand(i, -4f + i, 6f);
+        round.sign = TalkSign.WindRising;
+        var calls = Run(60.0, Me(up: false)).Where(s => s.kind == (int)TalkKind.Weather).ToList();
+        Assert.AreEqual(1, calls.Count);
+        Assert.AreEqual(TalkSign.WindRising, (TalkSign)calls[0].about);
+        Assert.IsNotEmpty(calls[0].Said(folk, Vector2.zero, S).words);
+    }
+
+    [Test]
+    public void WhatIsSentMakesTheSameWordsAndMurmurOnAnotherMachine()
+    {
+        Stand(4, 0f, 3f);
+        round.sign = TalkSign.Fog;
+        var there = new Folk(TalkTests.Little("home"));
+        var lines = Run(20.0, Me()).Where(s => s.IsLine).ToList();
+        Assert.GreaterOrEqual(lines.Count, 3);
+        foreach (var s in lines)
+        {
+            TalkLine a = s.Said(folk, stands[4].at, S), b = s.Said(there, stands[4].at, S);
+            Assert.AreEqual(a.ToString(), b.ToString());
+            CollectionAssert.AreEqual(Murmur.Said(a).Select(x => (x.at, x.pitch)), Murmur.Said(b).Select(x => (x.at, x.pitch)));
+        }
+    }
+
+    [Test]
+    public void ALeanedLineTakesAsLongAsItsRhythmSaysAndSoundsEveryWord()
+    {
+        var line = new TalkLine { who = folk.people[4], moment = 3, words = "The wind is getting up by noon. Twelve jars, then home?" };
+        List<MurmurBeat> of = Murmur.Of(line), said = Murmur.Said(line);
+        Assert.AreEqual(Murmur.Seconds(of), Murmur.Seconds(said), 1e-3f);
+        CollectionAssert.AreEqual(Enumerable.Range(0, 11), said.Select(b => b.word).Distinct());
+        Assert.AreEqual(2, said.Count(b => b.ends));
+        Assert.Greater(said.Where(b => b.ends).Min(b => b.seconds), said.Where(b => b.small).Max(b => b.seconds) * 1.5f);
+        foreach (var word in new[] { "sea", "harbour", "quayside", "thirty-two", "--", "people" }) Assert.AreEqual(Murmur.Syllables(word), Murmur.Sounds(word).Count, word);
+    }
+}

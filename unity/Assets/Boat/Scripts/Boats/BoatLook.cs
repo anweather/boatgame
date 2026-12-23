@@ -129,7 +129,9 @@ public sealed class BoatLook
 
     public Vector3 OffCrossBeams(Vector3 world, float round, Vector3 ahead) => Here.TransformPoint(AwayFromCrossBeams(Here.InverseTransformPoint(world), round, Here.InverseTransformPoint(world + ahead).z));
 
-    public Vector3 AwayFromCrossBeams(Vector3 local, float room, float toward = float.NaN) => RaftCrossBeams.Away(local, room, toward, crossBeamLog, Design.beam, Design.length);
+    public Vector3 AwayFromCrossBeams(Vector3 local, float room, float toward = float.NaN) => AwayFromCrossBeams(local, room, room, toward);
+
+    public Vector3 AwayFromCrossBeams(Vector3 local, float roomAft, float roomForward, float toward) => RaftCrossBeams.Away(local, roomAft, roomForward, toward, crossBeamLog, Design.beam, Design.length);
 
     public float CrossBeamTopOver(Vector3 world, float round = 0f)
     {

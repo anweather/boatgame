@@ -139,7 +139,7 @@ and what only the ear can settle: `../../../../../docs/research/sound/T181.md`. 
     lie between the ears and the breaking water (`Sounds.LandBetween`, `CityScene.LandBetween`: ground over the sea by
     `LandOver` 0.5 m, read every `ShelterStep` 4 m along the line), and the surf halves each `Sounds.ShelterHalves`
     (10 m) of land past `ShelterFrom` (15 m) (`Sounds.Shelter`, looked at with the breaking water every 0.5 s);
-    elsewhere nothing shelters it. `node tools/measure/sound/city-surf.mjs [--before]` (Mawas: the quay, 100 m in, the
+    the town in the caps the same (`CapTownGround.LandBetween`), and there a step sounds of earth or boards by the town's own ground (`TownWalk.GroundOr`); elsewhere nothing shelters it. `node tools/measure/sound/city-surf.mjs [--before]` (Mawas: the quay, 100 m in, the
     market, the wall, and the starting beach);
   - birds' cries from colonies within 260 m (`Colony.At`, each bird at moments
     from the seed and the clock, none roosting or sheltering); the colonies are
@@ -241,3 +241,16 @@ On the listener (put there by `SeaSound` with the dulling under water).
 - ten seconds of the beach, wading knee deep and the storm as wav files, for
   a person to listen to, each with its level and spectrum
   (`SoundCheck.BandsOfWav`).
+
+**The murmur of people talking (#1567):** `HumMade` (plain, `core/Tests.Sound/HumMadeTests`) hums a line (`World/Hums`: its notes, its mouth) from numbers:
+folds that open and shut with jitter, five throat resonances sliding from vowel to vowel, a nose, half-shut lips, breath. The pitch leans on one word a
+sentence, sinks through it and drops at its end, or climbs for a question. About 10 ms a line, on a worker. `HumsHeard` plays it from the speaker's mouth,
+1.2 to 14 m, dulled behind something solid; a next line cuts the last. Held by number to four real readers (pitch spread, pitch movement, share voiced, noise,
+bands); no ear has judged it but the user's. `soundrender murmurs <folder>` writes the ten manners and three of home.
+
+## Wind in the woods (#202)
+
+On an island planted with `-island-plants`, `WorldSound.Wood` plays `WoodVoices`' four voices from `WoodRecipes`' loops
+(24 s each, made on another thread the first time a crew comes near such an island; about 8 MB as floats), each as loud as
+what grows within 40 m and the wind there make it, from where most of it stands. Nobody has judged them by ear.
+`node tools/sound/sound.mjs render` writes them (`wood-*.wav`); `core/Tests.Sound/WoodRecipesTests`.

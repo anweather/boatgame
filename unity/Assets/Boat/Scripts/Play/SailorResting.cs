@@ -60,7 +60,12 @@ public partial class Sailor
         foreach (var c in Crews.Shared)
             if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) othersFeet.Add(c.Feet);
         var eye = view.transform;
-        if (!RestingPlaces.Meets(VillagePlaces, eye.position, eye.forward, othersFeet, out var seat)) return false;
+        var places = VillagePlaces;
+        if (!RestingPlaces.Meets(places, eye.position, eye.forward, othersFeet, out var seat))
+        {
+            places = TownPlaces(at);
+            if (places.Count == 0 || !RestingPlaces.Meets(places, eye.position, eye.forward, othersFeet, out seat)) return false;
+        }
         LooseAt = seat.at;
         pointedPlace = true;
         if (!closed) return false;
@@ -69,10 +74,10 @@ public partial class Sailor
         yaw = seat.facing;
         Pose = seat.pose;
         OnEdge = seat.edge;
-        RestingAt = seat.place;
+        RestingAt = places == VillagePlaces ? seat.place : -1;
         if (Pose == Rest.Pose.Lying) pitch = Mathf.Min(pitch, Rest.LieLooks);
         transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "REST took the {0} at ({1:0.00}, {2:0.00}, {3:0.00}), {4}", VillagePlaces[seat.place].kind, at.x, at.y, at.z, Pose));
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "REST took the {0} at ({1:0.00}, {2:0.00}, {3:0.00}), {4}", places[seat.place].kind, at.x, at.y, at.z, Pose));
         return true;
     }
 

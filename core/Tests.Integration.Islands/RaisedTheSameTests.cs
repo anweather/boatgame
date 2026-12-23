@@ -1,4 +1,4 @@
-// Everything an island's making gives, over seeds 1 to 20, held to a digest each taken on code without the faster making (develop's at 9f81fbde, then the play stack's at d9bc4f16; the isles' and the cities' again when the plans took new fields, each island that moved named in that commit): the home island, a made island and a great city, each planned, its ground's tiles worked out and raised by every raising step's made half (its grid, rocks, palms, plants, stones and looks), every number to the last bit. A digest moves only where a change means to move an island, and is retaken in that change's own commit.
+// Everything an island's making gives, over seeds 1 to 20, held to a digest each taken on code without the faster making (develop's at 9f81fbde, then the play stack's at d9bc4f16; the isles' and the cities' again when the plans took new fields, each island that moved named in that commit): the home island, a made island and a great city, each planned, its ground's tiles worked out and raised by every raising step's made half (its grid, rocks, palms, plants, stones and looks), every number to the last bit. A digest moves only where a change means to move an island, and is retaken in that change's own commit; a field added to a plan since and left empty is not told (AddedSince).
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -183,6 +183,10 @@ public class RaisedTheSameTests
         readonly byte[] four = new byte[4];
         readonly HashSet<object> seen = new(ReferenceEqualityComparer.Instance);
 
+        static readonly (Type of, string field)[] AddedSince = { (typeof(Biome), nameof(Biome.palmsBelow)) };
+
+        static bool AddedAndEmpty(FieldInfo f, object o) => AddedSince.Contains((f.DeclaringType, f.Name)) && f.GetValue(o) is (null or false or 0f or ICollection { Count: 0 });
+
         void Int(int v)
         {
             BitConverter.TryWriteBytes(four, v);
@@ -227,7 +231,8 @@ public class RaisedTheSameTests
             if (!pair && type.Namespace != null && type.Namespace.StartsWith("System")) return;
             if (!fields.TryGetValue(type, out var ours))
                 fields[type] = ours = type.GetFields(BindingFlags.Public | BindingFlags.Instance | (pair ? BindingFlags.NonPublic : 0)).Where(f => !f.FieldType.IsInterface).ToArray();
-            foreach (var f in ours) Object(f.GetValue(o));
+            foreach (var f in ours)
+                if (!AddedAndEmpty(f, o)) Object(f.GetValue(o));
         }
 
         public string Said() => Convert.ToHexString(hash.GetHashAndReset()).Substring(0, 16).ToLowerInvariant();

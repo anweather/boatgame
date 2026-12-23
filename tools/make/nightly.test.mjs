@@ -69,6 +69,18 @@ test('two nights running: three answers in the summary, the flake kept, the red 
   assert.equal(existsSync(path.join(home, 'graphics.lock')), false);
 }));
 
+test('the lock is let go before the first stage with no Unity in it, and the log and the report say when', () => standIn(({ home, write, commit, run }) => {
+  write({ 'check/faults.mjs': logged("console.log('lock ' + fs.existsSync(process.env.BOAT_GRAPHICS_LOCK) + ' ' + !!process.env.BOAT_GRAPHICS_LOCK_TOKEN); fs.appendFileSync(process.env.STAND_IN_LOG, 'faults under the lock: ' + fs.existsSync(process.env.BOAT_GRAPHICS_LOCK) + '\\n');"), 'check/picked.mjs': logged(''), 'check/guards.mjs': guards(true).replace('const out =', "if (!a.includes('--list')) fs.appendFileSync(process.env.STAND_IN_LOG, 'guards under the lock: ' + fs.existsSync(process.env.BOAT_GRAPHICS_LOCK) + '\\n');\nconst out =") });
+  commit('stand-ins that look at the lock');
+  const r = run('--night', '2026-12-23', '--only', 'guards,core');
+  assert.ok(r.ran.includes('guards under the lock: true'), r.ran.join('\n'));
+  assert.ok(r.ran.includes('faults under the lock: false'), r.ran.join('\n'));
+  const at = (what) => r.said.indexOf(what);
+  assert.ok(at('graphics lock: taken') >= 0 && at('graphics lock: taken') < at('graphics lock: freed') && at('graphics lock: freed') < at('the core plain set: dotnet'), r.said);
+  assert.match(readFileSync(path.join(home, '2026-12-23', 'nightly.log'), 'utf8'), /graphics lock: freed at/);
+  assert.match(readFileSync(path.join(home, '2026-12-23', 'index.html'), 'utf8'), /The graphics lock: held \d\d:\d\d to \d\d:\d\d/);
+}));
+
 test("after a batch on another branch: its red is run on develop, where it passes, and the clone comes back to the branch", () => standIn(({ clone, git, write, commit, run }) => {
   git(clone, 'checkout', '-q', '-b', 'feature/T1-x');
   write({ 'check/guards.mjs': guards(false) });

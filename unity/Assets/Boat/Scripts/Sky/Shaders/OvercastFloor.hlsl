@@ -137,7 +137,7 @@ float FloorShaded(FloorForm form)
 float3 FloorLight(FloorForm form, float3 sun)
 {
     float facing = form.facing, puff = form.puff, relief = form.relief, high = form.high;
-    float noon = smoothstep(0.15, 0.4, sun.y);
+    float noon = smoothstep(0.15, 0.4, LightStands(sun));
     float faces = facing + max(FloorNoonSun - sun.y, 0.0) * 0.92;
     float lit = saturate(smoothstep(0.2, 0.8, high) * smoothstep(0.4, 0.95, faces) * 0.95 + relief * 0.5 + puff * 0.35);
     float crown = smoothstep(0.55, 0.85, high + puff * 0.4) * smoothstep(0.8, 0.97, faces + relief * 0.25) * saturate(0.55 + puff * 1.6 + relief * 2.4);

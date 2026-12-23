@@ -218,20 +218,42 @@ Shader "Hidden/Boat/Cloud Pass"
 
             float4 _CloudShadowRect;
             float _CloudShadowLeast;
+            static const float ShadowNone = 0.06, ShadowWhole = 0.16, DiscTall = 0.0285, DiscWide = 0.036, DiscFeltBelow = 0.5, DiscFeltNone = 0.9, GoldenTurn = 2.399963;
+            static const int DiscParts = 256;
 
-            float4 Shadow(Varyings i) : SV_Target
+            float ThroughToward(float3 p, float3 sun, float within)
             {
-                float3 sun = normalize(_SunDirection);
-                if (sun.y < 0.06) return 1.0;
-                float3 p = float3(_CloudShadowRect.x + i.uv.x / _CloudShadowRect.z, 2.0, _CloudShadowRect.y + i.uv.y / _CloudShadowRect.z);
                 float depth = 0.0, height = _CloudBase + 80.0, step = 260.0;
                 [loop] for (int j = 0; j < 7; j++)
                 {
-                    depth += DensityAlone(p + sun * ((height - p.y) / sun.y), true) * step / sun.y;
+                    depth += DensityAlone(p + sun * ((height + step * within - p.y) / sun.y), true) * step / sun.y;
                     height += step;
                     step *= 1.55;
                 }
                 return max(exp(-depth * _CloudDensity * 0.45), _CloudShadowLeast);
+            }
+
+            float4 Shadow(Varyings i) : SV_Target
+            {
+                float3 sun = normalize(_SunDirection);
+                if (sun.y < ShadowNone) return 1.0;
+                float3 p = float3(_CloudShadowRect.x + i.uv.x / _CloudShadowRect.z, 2.0, _CloudShadowRect.y + i.uv.y / _CloudShadowRect.z);
+                bool steady = _DuskSteady >= 0.5, atTheEye = all(abs(i.uv - 0.5) * _CloudShadowRect.w < 1.0);
+                float disc = steady && atTheEye ? 1.0 - smoothstep(DiscFeltBelow, DiscFeltNone, sun.y) : 0.0;
+                float3 aside = normalize(cross(float3(0.0, 1.0, 0.0), sun));
+                int parts = disc > 0.0 ? DiscParts : 0;
+                float through = 1.0, sum = 0.0;
+                [loop] for (int k = 0; k <= parts; k++)
+                {
+                    float part = k - 1.0, out_ = sqrt(max(part + 0.5, 0.0) / DiscParts), turn = part * GoldenTurn;
+                    float3 toward = k > 0 ? normalize(sun + aside * (out_ * cos(turn) * DiscWide) + float3(0.0, out_ * sin(turn) * DiscTall, 0.0)) : sun;
+                    float here = ThroughToward(p, toward, k > 0 ? frac(part * 0.754877 + 0.5) : 0.0);
+                    if (k > 0) sum += here;
+                    else through = here;
+                }
+                if (!steady) return through;
+                through = lerp(through, sum / DiscParts, disc);
+                return lerp(1.0, through, smoothstep(ShadowNone, ShadowWhole, sun.y));
             }
             ENDHLSL
         }

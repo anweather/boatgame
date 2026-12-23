@@ -27,6 +27,13 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   woven walls, rafters, a ridge bundle and horns, a plank floor and mat, a hearth or a lamp; their rooms and beds handed
   to the land through `VillageHomes`); its ways and the trodden ground at its doors handed to the path kit as worn paths (`HomeVillageGround.Paths`, `IslandPlan.WornPaths`, C172); the study's rounds in
   `docs/design/studies/home-village-new/README.md` and `unity/Builds/pictures/home-village/`.
+- **The chalk city's harbour quarter** (2026-12-23, not yet drawn in the game): `City/ChalkQuarter/`, `ChalkQuarter.Settlement(state)` (ground keys
+  `chalk-quarter`, `-1`, `-3`, `-4`, `-5`, the ship's states): ground, plan, kinds, rooms, works, ship, people, walks. `ChalkQuarterTests`,
+  `ChalkWalkTests` (a body walks what is drawn); tool `chalk-quarter <folder>`; `docs/design/studies/city-from-ground/quarters/chalk/`.
+- **The homes of the ordinary islands** (behind `-island-homes`, not yet drawn in the game): `City/IslandHomes/`. `IslandHomes.On(island)` says
+  what the plan puts there, `HomesMaker.Lay` lays it by rule in its people's hand (`CountryBone`, `CountryChalk`, `CountryHulks`), `HomesFolk`
+  is its people by the hour, `HomesReason` why to stop. `IslandHomesTests`; tools `island-homes`, `homes-laid`, `home-cost`. The study, and
+  what a builder with Unity does next: `docs/design/studies/island-homes/README.md`.
 - **The starting village as made to be looked at** (2026-12-23, not yet drawn in the game): `City/HomeVillage/HomeVillageMade.Settlement(plan)`
   turns that plan into one `SettlementPlan` (ground key `home-village`): the houses `HomeVillageKit` over `HomeThatch` and `HomeInsides`,
   what stands between them `HomeVillageWorks` over `HomeParts`, the tree `HomeFlameTree`, the people by hour `HomeVillageFolk`, the walks
@@ -90,7 +97,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 - **The cap landing's rooms:** `City/CapHomes` (a home's floors laid and drawn, its stair) over `City/CapRoomPlan` (what stands where, each place still
   reached), `City/CapHousehold` (who lives in each home, by its name in the plan), `City/CapThings` and `City/CapCraft` (the things, and the hand that
   shapes them), `City/CapInside` (the inn, the lantern works), `City/CapQueenHall`. A new building of the plan needs a line in `CapHousehold.All`. `CapInsideTests` walks every
-  room on its drawn triangles; tool `cap-landing homes [md]` prints each home and what it wants; pictures by the kit bench's `rooms`. Study
+  room on its drawn triangles; tool `cap-landing homes [md]` prints each home and what it wants; pictures by the kit bench's `scene --in` (`tools/kit-bench/README.md`). Study
   `docs/design/studies/city-from-ground/quarters/cap/inside/`.
 - **The stilt quarter as a town** (2026-12-23): `City/Villages/StiltTown` reads the quarter's plan as walks: its ways one network (a
   point every half metre, joined where boards meet at one level: a gap of half a metre is no way), who works where (`Works`), `Used(hour)`,
@@ -102,6 +109,16 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   swell. Not in play. Its rooms: who lives where `City/HulkHousehold`, a floor laid out
   `HulkRoomPlan`, furniture `HulkThings`, hulls and ladders `HulkInside`, the flagship `HulkHall`; as a town: `HulkLandingTown`, `Villages/HulkTown`.
   `HulkLandingTests`, `HulkInsideTests`, `HulkTownTests`; tools `hulk-landing <plan png>`, `hulk-landing rooms`, `hulk-town <folder>`; `../../../../../docs/design/studies/city-from-ground/quarters/hulks/`.
+- **The salt quarter** (2026-12-23): `City/Villages/SaltQuarter` lays the white salt city's landing quarter, 45 buildings round
+  a market and pink pans; its ground `City/Grounds/SaltGround` reads the plan's pans and heights, never the other way; its kinds
+  `City/SaltQuarterKit` and `City/SaltStore`, their rooms `City/SaltRooms` over `City/SaltThings`, all over `City/SaltParts`; what
+  stands between `City/SaltQuarterWorks`; its people `City/SaltFolk`; its rooms' light `City/SaltLight`. `SaltQuarterTests` walk a body through what is
+  drawn; tool `salt-quarter <folder>` (key map, flow map, table of walks). The detail: `../../../../docs/building-kit.md`,
+  "The salt quarter's kinds".
+- **The bone city's landing quarter**: `City/Quarters/BoneLanding` (key `bone-landing`) on `Grounds/BoneLandingGround`, 61 buildings
+  (`BoneHouses`, `BoneGreat` the hall and the skull, `BoneLandingKit` the rest; rooms `BoneHomes`; shapes `BoneSkin`), its ways
+  `BoneLandingWays`, all that is no building `BoneTownWorks`, its people `BoneFolk`, how it works as a town `BoneTownSums`; it uses none of the old
+  bone city's recipes but the door leaf and the play things. `BoneLandingTests`, `BoneTownTests`, `TownsWalkedTests` (a body walks all of it on what is drawn); `../../../../docs/building-kit.md`, "The bone city's landing quarter".
 - **The fjord town** (C152, #1028): `City/Villages/FjordTown` lays 111 buildings beside the fjord village on the ground it is
   handed (its marks: `fan stream`), given as one settlement plan with the village in it (key `fjord-town`); its own kinds of
   building `City/FjordTownKit` and `City/FjordTownSteads` over `City/TimberParts`, its boats, racks, stalls and yard things
@@ -226,6 +243,10 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   fields and lets nobody settle on its island; `IslandsKept.SettledIn(..., land)` and `MadeIslands.KeepFree(seed, key, land)` hand it on.
   Nobody names it: `Untold` (`../Goals/`) for boards and tales, `TalkTowns.Neighbours(..., untold)` for people.
   `NewHomeTests`; tool `new-home <from seed> <to seed> [folder]`; `../../../../../docs/design/studies/new-home/README.md`.
+- **The Evening Door** (#1625, D64): `EveningDoor/`: `EveningDoorIsle` (the island the story ends on, its ground handed in from its file),
+  `DoorArch` (its arch as data and shells), `../LandPlan/DoorRock` (#1660: the ring's broken rock read from the kept file, its finenesses, curtains and stones;
+  nothing in the game calls it yet), `DoorWind`. `../../../../docs/islands-and-land.md`, "The Evening Door"; `NewHome.Of` is the
+  fallback. `WorldSites.Quiet(p)`: no city, great site, settler or lane within `EveningDoorPlace.Quiet`.
 - **The new village** (S09, D8): `City/NewVillage/`. `NewVillage.Lay(ground, paidWorks)` lays `HomeVillageData`'s households on any
   `ISettlementGround` with the marks `NearVillage.Fire` and `NearVillage.Landing` (and `SpotFinder.Taken`, how far a place is from what
   is taken; `NewVillage.Ground(NewHome)` fills all three): `village` (a `HomeVillagePlan` from a layout found by `SpotFinder`, laid again up to 60
@@ -1550,7 +1571,10 @@ The source is installed in play (I07) and its grounds, colours, ways, fields and
 raising steps (I01): the other sites and the anchorage; the cave mouth needs one hook
 in the ground step to leave its cut cells out.
 
-What grows, in play (I09's Unity half): a raising step that asks `IslandGrowth.For` on the island's worker (with the
+**What grows, in play, has a first answer (#202, `-island-plants`, off): not from `IslandGrowth`'s trees but by rules a kind,
+`PlantRules`, laid on the raised grid; `IslandGrowth` gives it only its trail and landings. `IslandGroundCovers` here holds the
+ground's patches and `IslandPlantsSwitch` the switch; `../../../../docs/islands-and-land.md`, "Ordinary islands planted".** The
+kinds with no rules yet still wait for this (I09's Unity half): a raising step that asks `IslandGrowth.For` on the island's worker (with the
 plan's `MadeGround`) and hands each tile's `trees` to `ForestStand` (drawn by `ForestShapes.Of(kind)`, scaled by height
 as the forest island's), its `palms` to `PalmsStep` (made `PalmGroves.Palm`s there: `Drawn` for the shape, size and turn,
 `PalmPlan.CrownReach` for the crown, in place of `PalmGroves.Place` for a made island), its `grass` to `GrassPlan.Near`'s

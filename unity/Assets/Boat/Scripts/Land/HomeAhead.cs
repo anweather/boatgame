@@ -15,7 +15,8 @@ public static class HomeAhead
     static void BeforeTheScene()
     {
         HomeGrownInPlay.Begin();
-        Begin(Islands.FirstSeed);
+        if (StartPlace.Away) LowWork.Run(() => IslandPlan.Home(Islands.FirstSeed));
+        else Begin(Islands.FirstSeed);
     }
 
     public static Task Begin(int worldSeed)

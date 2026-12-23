@@ -47,6 +47,20 @@ public sealed class SeaCurrentWaters
         now = sets[n];
     }
 
+    public void AddFlow(Vector3[] places, int n, Vector3[] velocity)
+    {
+        if (now == null || n <= 0) return;
+        float reach = 0f;
+        for (int i = 1; i < n; i++) reach = Mathf.Max(reach, Mathf.Max(Mathf.Abs(places[i].x - places[0].x), Mathf.Abs(places[i].z - places[0].z)));
+        bool streamNear = now.StreamWithin(World.Of(new Vector2(places[0].x, places[0].z)), reach);
+        if (!streamNear && now.channels.Count == 0) return;
+        for (int i = 0; i < n; i++)
+        {
+            var f = now.At(World.Of(new Vector2(places[i].x, places[i].z)), streamNear);
+            velocity[i] += new Vector3(f.x, 0f, f.y);
+        }
+    }
+
     public Vector3 Flow(Vector3 at)
     {
         if (now == null) return Vector3.zero;

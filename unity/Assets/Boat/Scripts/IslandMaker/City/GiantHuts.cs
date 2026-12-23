@@ -12,6 +12,8 @@ public static class GiantHuts
 
     static float U(int seed, int k) => CapGrowth.U(seed, k, 9601);
 
+    static bool Indoors(GiantShape s, Vector3 p) => p.z > s.z0 && p.z < s.z1 && Mathf.Abs(p.x - s.cx) < s.half(p.z);
+
     static void Walls(Grown g, GiantShape s, Func<float, Vector2> round, int across, int up)
     {
         GiantGrowth.Woven(g, (u, v) =>
@@ -45,8 +47,11 @@ public static class GiantHuts
             return V(s.cx + x, Over(x, z) - under + 0.05f * Mathf.Sin(7f * a + 3f * v), z - notch * 2f);
         }
         g.Sheet(16, 18, (i, j) => On(i, j, 0f), (i, j) => j is 0 or 17 || i is 0 or 15 ? CityLooks.ScaleEdge : (j + Mathf.Abs(i - 8) / 3) % 4 == 0 ? CityLooks.OldScale : (j + i) % 7 == 2 ? GiantGrowth.WornScale : GiantGrowth.Scale);
-        g.within = true;
-        g.Sheet(16, 18, (i, j) => On(i, j, 0.07f), (_, j) => j % 5 == 0 ? CityLooks.OldWeed : CityLooks.ScaleInner, false, true);
+        foreach (bool inside in new[] { false, true })
+        {
+            g.within = inside;
+            g.Sheet(16, 18, (i, j) => On(i, j, 0.07f), (_, j) => j % 5 == 0 ? CityLooks.OldWeed : CityLooks.ScaleInner, false, true, (i, j) => Indoors(s, (On(i, j, 0f) + On(i + 1, j + 1, 0f)) * 0.5f) != inside);
+        }
         g.within = false;
         foreach (float x in new[] { -half - 0.11f, half + 0.11f })
             foreach (float z in new[] { 0.35f, h.deep * 0.5f, h.deep - 0.2f })
@@ -84,8 +89,13 @@ public static class GiantHuts
         GiantGrowth.Pole(g, V(s.cx, ridge, -0.3f), V(s.cx, ridge, h.deep + 0.3f), 0.065f, 2);
         foreach (float side in new[] { -1f, 1f })
         {
-            g.within = true;
-            foreach (bool turned in new[] { false, true }) g.Sheet(1, 6, (i, j) => V(s.cx + side * (half + 0.3f) * j / 6f, ridge - 0.07f - fall * (half + 0.3f) * j / 6f, Mathf.Lerp(0f, h.deep, i)), (_, j) => j % 2 == 0 ? CityLooks.DriedWeed : CityLooks.OldWeed, false, turned);
+            float[] along = { 0f, s.z0, s.z1, h.deep };
+            float Off(int j) => j < 7 ? half * j / 6f : half + 0.3f;
+            foreach (bool inside in new[] { false, true })
+            {
+                g.within = inside;
+                foreach (bool turned in new[] { false, true }) g.Sheet(3, 7, (i, j) => V(s.cx + side * Off(j), ridge - 0.07f - fall * Off(j), along[i]), (_, j) => j % 2 == 0 ? CityLooks.DriedWeed : CityLooks.OldWeed, false, turned, (i, j) => (i == 1 && j < 6) != inside);
+            }
             g.within = false;
             g.Sheet(1, 6, (i, j) => V(s.cx + side * (half + 0.3f) * j / 6f, ridge - 0.02f - fall * (half + 0.3f) * j / 6f, Mathf.Lerp(0f, h.deep, i)), (_, _) => WornWeed, false, side < 0f);
             for (int row = 6; row >= 0; row--)
@@ -127,16 +137,20 @@ public static class GiantHuts
             CapGrowth.Rope(g, k % 3 == 0 ? Head(k / 3, 3.75f, 0.2f) : Vector3.Lerp(Head(k / 3, 3.75f, 0.2f), Head(k / 3 + 1, 3.75f, 0.2f), k % 3 / 3f), rim + V(Mathf.Cos(a) * 0.05f, 0.1f, Mathf.Sin(a) * 0.05f), 0f, 0.045f, 1, CityLooks.GreatRope);
             if (Mathf.Sin(a) > -0.75f) CapGrowth.Rope(g, rim, V(s.cx + Mathf.Cos(a) * reach * 1.01f, -0.2f, mid + Mathf.Sin(a) * reach * 1.01f), 0f, 0.05f, 1, CityLooks.GreatRope);
         }
-        foreach (bool under in new[] { false, true })
+        float Ring(int j) => j == 0 ? reach + 0.32f : reach * (1f - (j - 1f) / 7f);
+        Vector3 Roofed(int i, int j, float under)
         {
-            g.within = under;
-            g.Sheet(24, 8, (i, j) =>
-            {
-                float v = j / 8f, off = (reach + 0.32f) * (1f - v), a = Round * i / 24f;
-                return V(s.cx + Mathf.Cos(a) * off, 2.14f + 1.35f * Mathf.Pow(v, 0.8f) - (under ? 0.05f : 0f) - (j == 0 ? 0.1f * U(h.seed, i) : 0f), mid + Mathf.Sin(a) * off);
-            }, (i, j) => (i + j) % 2 == 0 ? CityLooks.OldWeed : j % 3 == 0 ? CityLooks.DriedWeed : WornWeed, true, under);
-            g.within = false;
+            float off = Ring(j), a = Round * i / 24f;
+            return V(s.cx + Mathf.Cos(a) * off, 2.14f + 1.35f * Mathf.Pow(1f - off / (reach + 0.32f), 0.8f) - under - (j == 0 ? 0.1f * U(h.seed, i) : 0f), mid + Mathf.Sin(a) * off);
         }
+        string Weave(int i, int j) => (i + j) % 2 == 0 ? CityLooks.OldWeed : j % 3 == 0 ? CityLooks.DriedWeed : WornWeed;
+        g.Sheet(24, 8, (i, j) => Roofed(i, j, 0f), Weave, true);
+        foreach (bool inside in new[] { false, true })
+        {
+            g.within = inside;
+            g.Sheet(24, 8, (i, j) => Roofed(i, j, 0.05f), Weave, true, true, (_, j) => j > 0 != inside);
+        }
+        g.within = false;
         float corner = Mathf.Asin(Mathf.Clamp((front - mid) / reach, -1f, 1f));
         foreach (float y in new[] { -0.16f, 0.75f, 1.5f }) g.Tube(Enumerable.Range(0, 25).Select(k => Mathf.PI - corner - k / 24f * (Mathf.PI - 2f * corner)).Select(a => V(s.cx + Mathf.Cos(a) * reach * 1.035f, y, mid + Mathf.Sin(a) * reach * 1.035f)).ToArray(), _ => y < 0f ? 0.07f : 0.035f, 6, (_, _) => y < 0f ? WornThicket : Thicket);
         Walls(g, s, u =>

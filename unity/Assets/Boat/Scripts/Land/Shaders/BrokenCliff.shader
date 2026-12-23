@@ -1,0 +1,269 @@
+// An island's cliffs in broken rock (#1660, BrokenCliffsStep): the Evening Door's painting of broken rock (BrokenRock.hlsl) in this island's own
+// colours, each corner carrying how lately it broke, its tone, its bed and how open it lies; lit by the sun with shadows, the sky, the clouds' shade
+// and the fires near it, wet at the sea's edge, under the sea and through the air as the island's ground is. Both sides of a face are drawn: a
+// pinhole at a seam shows the dark inside of the rock. While a chunk changes its fineness (RockFade) the old skin and the new each keep their own share
+// of the screen's dots (_RockBand). A loose stone laid many at a draw is painted by its place in the island (_RockPlace, w 1).
+Shader "Boat/Broken Cliff"
+{
+    Properties
+    {
+        _RockOld ("Old stone, as light", Vector) = (0.215, 0.18, 0.14, 1)
+        _RockDark ("Weather's dark runs, as light", Vector) = (0.07, 0.061, 0.052, 1)
+        _RockFresh ("A fresh break, as light", Vector) = (0.4, 0.352, 0.285, 1)
+        _RockSoft ("A soft bed, as light", Vector) = (0.235, 0.125, 0.075, 1)
+        _RockTurf ("Turf on the ledges, as light", Vector) = (0.09, 0.115, 0.035, 1)
+        [HideInInspector] _RockBand ("", Vector) = (0, 1, 0, 0)
+        [HideInInspector] _RockPlace ("", Vector) = (0, 0, 0, 0)
+    }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" "Queue" = "Geometry" "RenderPipeline" = "UniversalPipeline" }
+        Cull Off
+
+        HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+        #include "../../Air/Shaders/CloudShadow.hlsl"
+        #include "../../World/Shaders/LowSun.hlsl"
+        #include "../../Sea/Shaders/Underwater.hlsl"
+        #include "../../Air/Shaders/Air.hlsl"
+        #include "../../World/Shaders/FireLight.hlsl"
+        #include "../../Look/Shaders/StandIn.hlsl"
+        #include "BrokenRock.hlsl"
+
+        CBUFFER_START(UnityPerMaterial)
+        float4 _RockOld, _RockDark, _RockFresh, _RockSoft, _RockTurf, _RockBand, _RockPlace;
+        CBUFFER_END
+
+        float _SeaLevel, _SeaUnder;
+
+        static const float InsideDark = 0.25, OpenLeast = 0.16, OpenMost = 1.05, UpSky = 0.3, LevelSky = 0.78, FromBelow = 0.14;
+
+        float3 WayOf(float4 way)
+        {
+            return normalize(way.xyz * 2.0 - 1.0);
+        }
+
+        float3 PlaceOf(float3 positionOS, float3 positionWS)
+        {
+            return _RockPlace.w > 0.5 ? positionWS - _RockPlace.xyz : positionOS;
+        }
+
+        BrokenStone StoneHere()
+        {
+            BrokenStone s;
+            s.old = _RockOld.rgb;
+            s.dark = _RockDark.rgb;
+            s.pale = _RockFresh.rgb;
+            s.rust = _RockSoft.rgb;
+            s.turfDeep = _RockTurf.rgb * 0.75;
+            s.turfPale = _RockTurf.rgb * 1.3;
+            return s;
+        }
+        ENDHLSL
+
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode" = "UniversalForward" }
+
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma target 4.5
+            #pragma multi_compile_instancing
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
+            #include "../../World/Shaders/GroundShade.hlsl"
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                half4 look : COLOR;
+                float4 way : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 positionWS : TEXCOORD0;
+                float3 normalWS : TEXCOORD1;
+                float3 local : TEXCOORD2;
+                nointerpolation half3 kind : TEXCOORD3;
+                half open : TEXCOORD4;
+            };
+
+            Varyings Vert(Attributes input)
+            {
+                UNITY_SETUP_INSTANCE_ID(input);
+                Varyings o;
+                o.positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                o.normalWS = TransformObjectToWorldNormal(WayOf(input.way));
+                o.local = PlaceOf(input.positionOS.xyz, o.positionWS);
+                o.positionCS = TransformWorldToHClip(WorldBent(o.positionWS));
+                o.kind = input.look.rgb;
+                o.open = input.look.a;
+                return o;
+            }
+
+            half4 Frag(Varyings input, bool front : SV_IsFrontFace) : SV_Target
+            {
+                StandInClip(input.positionCS.xy, _RockBand.xy);
+                float3 p = input.positionWS;
+                float3 n = normalize(input.normalWS);
+                float inside = front ? 1.0 : InsideDark;
+                float footprint = max(length(ddx(input.local)), length(ddy(input.local)));
+                float lies = input.open * input.open;
+                float bed = input.kind.b;
+                float4 look = float4(input.kind.r, input.kind.g, bed > 0.375 && bed < 0.75 ? 1.0 : 0.0, bed > 0.75 ? 1.0 : bed > 0.125 && bed < 0.375 ? 0.5 : 0.0);
+                float3 at = float3(input.local.x, p.y - _SeaLevel, input.local.z);
+                BrokenRock rock = BrokenRockOf(StoneHere(), at, n, look, lies, footprint);
+                float3 bent = normalize(n - (rock.bump - n * dot(rock.bump, n)));
+                Light light = GetMainLight(TransformWorldToShadowCoord(p));
+                float sunHere = CloudShadow(p.xz) * light.shadowAttenuation;
+                float open = saturate(LevelSky + UpSky * n.y) * lerp(OpenLeast, OpenMost, lies);
+                float facing = (saturate(dot(bent, light.direction)) + LowSunGrazing(bent, light.direction)) * saturate(dot(n, light.direction) * 6.0 + 0.3);
+                float under = saturate(0.3 - n.y * 0.7) * saturate(light.direction.y) * lerp(0.4, 1.0, lies);
+                half3 fromBelow = light.color * (FromBelow * under * CloudShadow(p.xz));
+                half3 lit = light.color * (facing * sunHere) + SampleSH(bent) * (open * GroundShadeAt(input.positionCS)) + fromBelow;
+                lit += FireLightShadowedOn(p, bent, 0.25, _EffectTime, GetNormalizedScreenSpaceUV(input.positionCS));
+                float3 view = normalize(_WorldSpaceCameraPos - p);
+                float glance = 0.03 + 0.3 * pow(1.0 - saturate(dot(bent, view)), 5.0);
+                float gleam = pow(saturate(dot(bent, normalize(light.direction + view))), 40.0) * sunHere * 0.35;
+                half3 glint = light.color * gleam + SampleSH(reflect(-view, bent)) * (glance * open);
+                half3 colour = (rock.colour * lit + glint * rock.wet) * inside;
+                if (_SeaUnder > 0.5)
+                {
+                    float3 toward = normalize(p - _WorldSpaceCameraPos);
+                    return half4(lerp(UnderWater(toward, _EffectTime), colour, AirSeen(length(p - _WorldSpaceCameraPos))), 1.0);
+                }
+                return half4(Aired(DulledFar(colour, p, 0.0), p), 1.0);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode" = "ShadowCaster" }
+            ZWrite On
+            ColorMask 0
+
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma multi_compile_instancing
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+            #pragma fragment Frag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+
+            float3 _LightDirection;
+            float3 _LightPosition;
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float4 way : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            float4 Vert(Attributes input, out float3 positionWS : TEXCOORD0) : SV_POSITION
+            {
+                UNITY_SETUP_INSTANCE_ID(input);
+                positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                float3 normalWS = TransformObjectToWorldNormal(WayOf(input.way));
+                #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
+                float3 toLight = normalize(_LightPosition - positionWS);
+                #else
+                float3 toLight = _LightDirection;
+                #endif
+                float4 positionCS = ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, toLight)));
+                return positionCS;
+            }
+
+            half4 Frag(float4 positionCS : SV_POSITION, float3 positionWS : TEXCOORD0) : SV_Target
+            {
+                StandInClip(positionCS.xy, _RockBand.xy);
+                LowSunThin(positionWS, _LightDirection, LowSunThinned(positionWS));
+                return 0;
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            ZWrite On
+            ColorMask R
+
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile_instancing
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            float4 Vert(Attributes input) : SV_POSITION
+            {
+                UNITY_SETUP_INSTANCE_ID(input);
+                return TransformWorldToHClip(WorldBent(TransformObjectToWorld(input.positionOS.xyz)));
+            }
+
+            half4 Frag(float4 positionCS : SV_POSITION) : SV_Target
+            {
+                StandInClip(positionCS.xy, _RockBand.xy);
+                return 0;
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode" = "DepthNormals" }
+            ZWrite On
+
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile_instancing
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float4 way : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 normalWS : TEXCOORD0;
+            };
+
+            Varyings Vert(Attributes input)
+            {
+                UNITY_SETUP_INSTANCE_ID(input);
+                Varyings o;
+                o.positionCS = TransformWorldToHClip(WorldBent(TransformObjectToWorld(input.positionOS.xyz)));
+                o.normalWS = TransformObjectToWorldNormal(WayOf(input.way));
+                return o;
+            }
+
+            half4 Frag(Varyings input) : SV_Target
+            {
+                StandInClip(input.positionCS.xy, _RockBand.xy);
+                return half4(normalize(input.normalWS), 0.0);
+            }
+            ENDHLSL
+        }
+    }
+}

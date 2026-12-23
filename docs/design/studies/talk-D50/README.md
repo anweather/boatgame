@@ -86,8 +86,9 @@ A few lines from the walk (the chalk city's first person; the giant's first and 
   fainter with distance. The lettering rises with the beats.
 - **Over the network:** the host steps the talkers and sends a `TalkSaid` as the person (town, index), the kind, the
   moment, the player spoken to and, for the way, the place; the joiners make the words and the murmur themselves.
-- **The weather's sign:** from the weather here and now, as `TalkTowns.Sign` reads it (a storm within 25 km or overhead,
-  fog, wind rising by 0.6 of a level in ten minutes, rain, a calm).
+- **The weather's sign:** from the weather here and now, as `TalkTowns.Sign` reads it (a storm overhead, fog, the wind
+  rising by 0.6 of a level or a storm overhead in ten minutes, rain, a calm). It was a storm within 25 km until
+  2026-12-23: one stands somewhere within 25 km for over half of all daylight, so the village kept indoors in sunshine.
 - **The board, the journal and the pay:** the board is where the people's tokens hang (`AskGivers.Board`: every ask with
   its giver, `Ask.by`); a token taken off the board or from the giver's hand is `Journal.Take`; the giver offers their
   ask face to face (their `Talker.ask`); done and given back to the giver, `Talker` pays from the town's chest
@@ -160,3 +161,24 @@ Inferred, not checked: how the lines read aloud or in the air, how the murmur so
 whether a 5 m wave and a 90 s reason feel right in play, whether a
 crowd of talkers in a market is too much, the frames' fit to each people (they are proposed, like the rest of each
 city's voice), and the costs in Unity.
+
+## In play since (#1567, 2026-12-23)
+
+Built for the home village behind `-talk`, from the list above: the hand, the hearing, the words in the air, the murmur, two players, the weather's
+sign and the names of islands on the chart. Not yet: asks and tokens (#1560's half in play), a city's people, barter. One thing differs from the
+answer of 2026-11-26: the talk lasts **while the hand is up** and ends when it is lowered, in place of a second wave (`TalkSettings.handHolds`).
+Where it is: `unity/Assets/Boat/Scripts/City/Game/CLAUDE.md`. Voices and pictures: branch `films/voices`.
+
+### What a builder with Unity looks at and hears, in order
+
+1. **Compile, and build the scene** (`node tools/make/compile.mjs build`): `Village people` must hold `Talk letters` on `Boat/WordsInAir`; without it nobody talks.
+2. **Play with `-people` alone:** nothing may differ from before.
+3. **`-people -talk`, alone, by day:** raise an empty hand to somebody standing within 5 m. They turn, greet, say a line or two. Lower it: a farewell.
+   *Letters black, or squares:* the font's picture is not reaching the shader. *Letters mirrored or upside down:* `WordsLaid.Stand`.
+4. **Stop somebody walking,** and somebody with a basket. Do the feet slide, does anybody jump, do they end where they were going?
+5. **The voice:** from their mouth, and in step with it? Walk to 14 m, go behind a hut. Is it too loud beside the fire and the surf (`HumsHeard.Volume`)?
+6. **The words** at 2 and 5 m, at noon, at dusk, against the sky, in rain; then with three talking near.
+7. **Hold a hand out** toward the dock, then toward an island: is its name on the chart after?
+8. **Rain** (or wait for it): nobody running home answers. This is the first time the village knows the weather, so watch that they do go in and come out.
+9. **Two players 4 m apart:** both see the same person turn; the second hears and reads nothing; one joining in the middle of a talk sees them standing.
+10. **The cost:** `VillagePeople.Update` with 24 near, talking and not; the sums are small but were never timed in the game.

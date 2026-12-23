@@ -87,4 +87,13 @@ public class UnityMathTests
         Assert.AreEqual(expected.z, moved.z, 1e-5f);
         Assert.AreEqual(p + place, Matrix4x4.TRS(place, Quaternion.identity, new Vector3(1f, 1f, 1f)).MultiplyPoint3x4(p));
     }
+
+    [Test]
+    public void SlerpTurnsEvenlyAndMixesTheLengths()
+    {
+        var half = Vector3.Slerp(Vector3.right, Vector3.up * 3f, 0.5f);
+        Assert.That(half.magnitude, Is.EqualTo(2f).Within(1e-4f));
+        Assert.That(half.x, Is.EqualTo(half.y).Within(1e-4f));
+        Assert.That((Vector3.Slerp(Vector3.forward, Vector3.forward, 0.3f) - Vector3.forward).magnitude, Is.LessThan(1e-5f));
+    }
 }

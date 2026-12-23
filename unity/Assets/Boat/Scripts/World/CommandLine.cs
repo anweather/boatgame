@@ -3,7 +3,7 @@ public static class CommandLine
 {
     static string[] given;
 
-    public static string[] Given => given ??= System.Environment.GetCommandLineArgs();
+    public static string[] Given => given ??= AllNew.Given(System.Environment.GetCommandLineArgs());
 
     public static bool Has(string name) => System.Array.IndexOf(Given, name) >= 0;
 
@@ -20,6 +20,9 @@ public static class CommandLine
         new("-aboard", "land", "off"),
         new("-afterglow", "sky", "off: the sky and clouds after sunset as before (a number after it: its share, 1 when none)", "#1518"),
         new("-all-looks", "world", "off: each new look of the sky and the sea by its own switch (on, every one of them at the strength it was judged at, but for one given its own switch and number)"),
+        new("-all-new", "world", "off: each new part by its own switch (on, every one of them and -all-looks, as if each had been typed: AllNew)"),
+        new("-beach", "sea", "off: the sand, the shallows and the wash as before (a number after it: the strength from 0 to 1, 1 when none)"),
+        new("-beach-fire", "land", "off: no fire can be made on a beach", "#1662"),
         new("-bench", "measure", "off"),
         new("-bench-arrive", "measure", "unset: no arrival views"),
         new("-bench-city", "measure", "off"),
@@ -42,7 +45,11 @@ public static class CommandLine
         new("-bench-views", "measure", "unset: every view"),
         new("-bench-weigh", "measure", "off"),
         new("-bolt-forked", "sky", "off: a bolt one channel wandering sideways, no branches", "#1533"),
+        new("-broken-cliffs", "landplan", "off: every cliff as the height map has it"),
         new("-calm-in", "sky", "unset: the weather's own"),
+        new("-cap-town", "city", "off"),
+        new("-cap-town-start", "city", "off: a new game begins wrecked on the small island"),
+        new("-cap-town-try", "measure", "unset: no scripted player"),
         new("-cast-aboard", "measure", "off"),
         new("-chance-bag", "world", "off: each sign of a chance moment at its own odds, whatever came before", "#1341"),
         new("-cirrus-combed", "sky", "off: the cirrus as a sheet", "#1491"),
@@ -73,7 +80,9 @@ public static class CommandLine
         new("-cloud-sea", "sky", "off: no cloud drawn below the horizon, even from above the clouds (a number after it: the strength, 1 when none)", "#1490"),
         new("-clouds-light", "sky", "off but at the menu's low detail: the clouds traced in full", "#1647"),
         new("-day-minutes", "sky", "unset: pace.json, else PaceSettings.Default"),
+        new("-deck-voice", "boats", "off: a voice gone at 26 m everywhere", "#1663"),
         new("-detail", "world", "unset: the saved detail"),
+        new("-evening-door-rock", "landplan", "off: the Evening Door stands in no world"),
         new("-evening-light", "world", "off: the land's light late in the day as before (a number after it: the strength, 1 when none)", "#1644"),
         new("-fish-flick", "life", "off", "#1156"),
         new("-raft-made", "boats", "off: the raft as she leaves the wreck"),
@@ -89,6 +98,9 @@ public static class CommandLine
         new("-home-village-made", "city", "off: the starting village as laid and drawn before (C149)"),
         new("-host-local", "net", "off"),
         new("-host-online", "net", "off"),
+        new("-hurry-ashore", "player", "off: a passage hurries only with every player aboard", "#1662"),
+        new("-island-homes", "islandmaker", "off: nothing drawn at the farmsteads, hamlets and small villages of the ordinary islands"),
+        new("-island-plants", "islandmaker", "off: every ordinary island raised with home's shore plants, as before"),
         new("-join-address", "net", "unset: no join"),
         new("-join-code", "net", "unset: no join"),
         new("-loose-many", "measure", "off"),
@@ -216,6 +228,7 @@ public static class CommandLine
         new("-no-tree-standins", "look", "off"),
         new("-no-village-standins", "land", "off"),
         new("-no-windows", "city", "off"),
+        new("-not", "world", "unset: none left out (the names after it, beach talk: parts and looks -all-new leaves off)"),
         new("-notice-picture", "save", "unset: no picture"),
         new("-passage", "measure", "off"),
         new("-passage-film", "measure", "unset: no film"),
@@ -244,7 +257,7 @@ public static class CommandLine
         new("-settings-window", "world", "unset: the saved window"),
         new("-shade-kept", "sky", "off, as 1: the sky's light on shaded ground as bright as before the haze under the horizon was dimmed (a number from 0 to 1 after it: less of that, 0 the shade as dark as a clear sky makes it)", "#1644"),
         new("-ship-check", "measure", "unset: no check"),
-        new("-ship-made", "boats", "off: the ship drawn from her parts list"),
+        new("-ship-made", "boats", "off: the ship drawn from her parts list (lived-in or last-night after it: how far her story has gone before a save says so; new when neither)"),
         new("-sky-deep", "sky", "off: the clear sky deepened upward at strength 1 (a number after it: another strength)", "#1519"),
         new("-sky-flat", "sky", "off: the clear sky deepened upward", "#1519"),
         new("-sky-openness", "land", "off: the ground and its grass take the whole sky's light wherever they are", "#1536"),
@@ -258,6 +271,7 @@ public static class CommandLine
         new("-storm-line-only", "sky", "off", "#1293"),
         new("-storm-village", "player", "unset: no storm brought (a lead of 600 s when given)"),
         new("-sunset-blue", "sky", "off: the low sun's sky and darks as before (a number after it: the strength, 1 when none)", "#1549"),
+        new("-talk", "city", "off: the home village's people say nothing (it needs -people too; #1567)"),
         new("-torch-rain-out", "land", "60 s (Torches.RainOutDefault)"),
         new("-tour", "measure", "off"),
         new("-tour-from", "measure", "unset: 0"),
@@ -271,6 +285,10 @@ public static class CommandLine
         new("-tour-swim", "measure", "off"),
         new("-tour-times", "measure", "unset: 1"),
         new("-tour-wrap", "measure", "off"),
+        new("-town", "city", "unset: no town of the list stands on the sea (its place in the list, PlaceList)"),
+        new("-town-hands", "city", "off: a town's doors stand open, its ladders are not climbed and nothing in it can be sat on, struck or taken"),
+        new("-town-start", "city", "off: a new game begins wrecked on the small island"),
+        new("-town-try", "measure", "unset: no scripted player"),
         new("-under-teal", "sea", "off: the water under the surface as before (a number after it: the strength, 1 when none)", "#1493"),
         new("-update-line", "save", "unset: no update line"),
         new("-views", "measure", "off"),

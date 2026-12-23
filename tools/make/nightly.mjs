@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The nightly run (T42): unattended on the PC, in its own clone of origin/develop (C:\Users\Andrew\Nightly\boatgame, never a builder's), only when there were changes since the last night (commits touching more than docs/; --force runs it anyway): the clone reset to the tip, its own Editor opened, a build, then the guards, the playthrough of the problem areas filmed, the golden views, the quick scripted run twice (failing if the two differ, B400), every class of the Editor's tests, two players (three at the dock are a guard), the frame rate, the core's plain and long sets, the planted faults and the errors in every game's log, each step with a deadline, then every red check once more alone (#1551); a report folder a night (C:\Users\Andrew\Nightly\<date>\index.html: what failed, what did not run and what failed at random first, each stop's film beside last night's, the views that moved, the numbers against last night's, the commits since) and a line in summary.md. Takes the graphics lock (waiting at most an hour for a builder's work, else the night is skipped and says so) and leaves nothing running.
+// The nightly run (T42): unattended on the PC, in its own clone of origin/develop (C:\Users\Andrew\Nightly\boatgame, never a builder's), only when there were changes since the last night (commits touching more than docs/; --force runs it anyway): the clone reset to the tip, its own Editor opened, a build, then the guards, the playthrough of the problem areas filmed, the golden views, the quick scripted run twice (failing if the two differ, B400), every class of the Editor's tests, two players (three at the dock are a guard), the frame rate, the core's plain and long sets, the planted faults and the errors in every game's log, each step with a deadline, then every red check once more alone (#1551); a report folder a night (C:\Users\Andrew\Nightly\<date>\index.html: what failed, what did not run and what failed at random first, each stop's film beside last night's, the views that moved, the numbers against last night's, the commits since) and a line in summary.md. Takes the graphics lock (waiting at most an hour for a builder's work, else the night is skipped and says so) for its stages with Unity in them and lets it go before the hours without (#1669), and leaves nothing running.
 import { execFileSync, spawn } from 'node:child_process';
 import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { holder, stale, lockFile } from '../lib/lock.mjs';
 import { report, summaryLine, nightData, nightOf, gitChanges, benchRows, checksOf, bisectPlan, bisectHtml, listedGuards, editorsOf, lineFault, desktopHolder, desktopLockFile } from '../lib/nightly.mjs';
 import { stageList, stepNames, whyNotRun } from '../lib/nightstages.mjs';
-import { editorKeeper, flakesDue, openFlakeIssues, readFlakes, runNight, settle } from '../lib/nightrun.mjs';
+import { editorKeeper, flakesDue, lockKeeper, openFlakeIssues, readFlakes, runNight, settle } from '../lib/nightrun.mjs';
 import { madeUpNight } from '../lib/madeupnight.mjs';
 import { linesFile, loadLines } from '../lib/benchlines.mjs';
 import { developBranch } from '../lib/branches.mjs';
@@ -283,14 +283,14 @@ async function insideNight() {
     go: () => { git('fetch', '--quiet', 'origin', developBranch); git('checkout', '--quiet', '--force', '--detach', `origin/${developBranch}`); say(`red twice: the same checks once on ${developBranch} at ${git('rev-parse', '--short', 'HEAD')}`); },
     back: () => { try { git('checkout', '--quiet', '--force', branch); } catch (e) { say(`the clone could not go back to ${branch}: ${e.message.split('\n')[0]}`); } },
   };
-  if (!afterBatch) await take('nightly.mjs');
+  const lock = afterBatch ? null : lockKeeper({ take: (mostMinutes) => take('nightly.mjs', { mostMinutes, say }), release });
   let ran, shut;
   try {
-    ran = await runNight({ out, list, wanted, step, editor, hasBuild: () => existsSync(gameFile()), judge, develop });
+    ran = await runNight({ out, list, wanted, step, editor, lock, hasBuild: () => existsSync(gameFile()), judge, develop });
     if (ran.developFault) say(`the checks could not be run on ${developBranch}: ${ran.developFault}`);
   } finally {
     shut = { code: stopAll() ? 0 : 1, minutes: 0 };
-    if (!afterBatch) release();
+    lock?.free();
   }
   const steps = { ...(opened ? { open: opened } : {}), ...ran.steps, shut };
   const first = judge(out, steps);
@@ -301,7 +301,7 @@ async function insideNight() {
   for (const l of issues.said) say(l);
   const minutes = minutesNow();
   const commits = last.commit ? git('log', '--format=%h %s', `${last.commit}..${tip}`) : git('log', '-10', '--format=%h %s');
-  const r = report({ out, before, first, verdicts: settled.verdicts, flakeIssues: issues.said, night: `${night}${afterBatch ? ' (after a batch)' : ''}`, minutes, commits, branch });
+  const r = report({ out, before, first, verdicts: settled.verdicts, flakeIssues: issues.said, night: `${night}${afterBatch ? ' (after a batch)' : ''}`, minutes, commits, branch, lock: lock?.spans ?? null });
   const allPasses = readJson(passesFile, {});
   const plan = bisectPlan(checksOf(r.night), allPasses[branch] ?? {}, tip);
   const count = (base) => { if (!base) return 'all'; try { return `${git('rev-list', '--count', `${base}..${tip}`)} (${base.slice(0, 7)}..${tip.slice(0, 7)})`; } catch { return `${base.slice(0, 7)}..${tip.slice(0, 7)}`; } };

@@ -18,6 +18,12 @@ public sealed partial class PlantsStep : RaisingStep
 
     public override void Make(RaisedIsland island)
     {
+        Lay(island);
+        BrokenCliffsStep.Seat(island, island.Of<Made>());
+    }
+
+    static void Lay(RaisedIsland island)
+    {
         var plan = island.plan;
         var g = island.Of<Made>();
         if (plan.tall != null)
@@ -27,6 +33,14 @@ public sealed partial class PlantsStep : RaisingStep
             return;
         }
         var palms = island.Of<PalmsStep.Made>().palms;
+        if (IslandPlantsStep.Plants(plan))
+        {
+            g.fallen = FallenPalms.Place(plan, palms, island.heights, island.n, island.step);
+            g.beach = BeachPlants.Build(plan, island.heights, island.n, island.step, island.standing).FindAll(p => BeachPlants.IsWrack(p.kind) || plan.palms > 0f);
+            g.inland = new List<InlandPlants.Piece>();
+            PlantStand.Prepare();
+            return;
+        }
         g.fallen = FallenPalms.Place(plan, palms, island.heights, island.n, island.step);
         var stems = new List<Vector2>(island.standing);
         foreach (var f in g.fallen) stems.Add(f.Middle);

@@ -3,6 +3,8 @@
 #define BOAT_KIT_PATCHES_INCLUDED
 
 #include "../../World/Shaders/KitIndoors.hlsl"
+#include "../../World/Shaders/CanopyLight.hlsl"
+#include "../../World/Shaders/EffectClock.hlsl"
 #include "KitSunShadow.hlsl"
 #include "../../Air/Shaders/AiredLit.hlsl"
 
@@ -13,6 +15,7 @@ float4x4 _PatchWorldToBox;
 float _PatchOn;
 float _PatchFlicker;
 float4 _PatchCells;
+float4 _KitGlow;
 
 
 static const half3 KitScorched = half3(0.22, 0.13, 0.07);
@@ -145,6 +148,13 @@ void ApplyKitPatches(float3 positionWS, float3 normalWS, inout SurfaceData surfa
     surface.smoothness *= 1.0 - hole;
 }
 
+half KitEmberBreath(float3 positionWS)
+{
+    float t = _EffectTime;
+    float at = dot(positionWS, float3(2.1, 1.3, 1.7));
+    return 13.0 * (0.82 + 0.1 * sin(t * EffectRate(5.3) + at) + 0.08 * sin(t * EffectRate(11.9) + 1.7 * at));
+}
+
 void KitPassFragment(
     Varyings input
     , out half4 outColor : SV_Target0
@@ -191,7 +201,11 @@ void KitPassFragment(
 
     half indoorSky;
     half3 indoorLit;
-    if (KitIndoors(inputData.positionWS, inputData.normalWS, indoorSky, indoorLit)) surfaceData.occlusion *= indoorSky;
+    bool indoors = KitIndoors(inputData.positionWS, inputData.normalWS, indoorSky, indoorLit);
+    surfaceData.occlusion *= indoors ? indoorSky : CanopyOpen(inputData.positionWS, inputData.normalWS);
+    indoorLit += CanopyLamps(inputData.positionWS, inputData.normalWS, indoors ? CanopyRoomOf(inputData.positionWS) : 0.0);
+    if (_KitGlow.y > 0.0) indoorLit = 0.0;
+    surfaceData.emission += surfaceData.albedo * (_KitGlow.x * _CanopyBurns.x + _KitGlow.y * KitEmberBreath(inputData.positionWS));
 
     half4 color = UniversalFragmentPBR(inputData, surfaceData);
     color.rgb += KitSunShadowMend(inputData, surfaceData);

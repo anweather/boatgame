@@ -51,7 +51,7 @@ public sealed partial class StiltQuarterWorks
         all.AddRange(Gangplanks());
         all.AddRange(Flats());
         all.AddRange(Town());
-        return all.Where(l => l.recipe.near.Count > 0).Select(l => l.Placed).ToList();
+        return all.Where(l => l.recipe.near.Count + l.recipe.grown.Count > 0).Select(l => l.Placed).ToList();
     }
 
     bool Covered(StiltWay w, Vector2 p, float past)
@@ -242,7 +242,7 @@ public sealed partial class StiltQuarterWorks
         if (!bell) return;
         StiltParts.Bar(r, Mangrove, laid.In(p, top - 0.12f), laid.In(p + new Vector2(0.55f, 0f), top + 0.1f), 0.07f);
         StiltParts.Bar(r, CityLooks.Rope, laid.In(p + new Vector2(0.5f, 0f), top + 0.08f), laid.In(p + new Vector2(0.5f, 0f), top - 0.2f), 0.025f);
-        r.Add(SolidShape.Cone, Shell, laid.In(p + new Vector2(0.5f, 0f), top - 0.34f), new Vector3(0.3f, 0.34f, 0.3f), Quaternion.identity);
+        r.Handled(HandWords.ShellBell, () => r.Add(SolidShape.Cone, Shell, laid.In(p + new Vector2(0.5f, 0f), top - 0.34f), new Vector3(0.3f, 0.34f, 0.3f), Quaternion.identity));
     }
 
     static void Cargo(Laid laid, Vector2 at, float level, int seed)
@@ -417,7 +417,7 @@ public sealed partial class StiltQuarterWorks
             var at = b.at - b.front * (b.deep * 0.5f + off) + b.Across * (0.8f * (U(n, 1, 5351) - 0.5f));
             if (InABuilding(at, 0.35f) || OnAWay(at, 0.6f) || U(n, 2, 5351) < 0.12f) continue;
             var laid = Canoe(at, along + 10f * (U(n, 3, 5351) - 0.5f), 4.6f + 1.2f * U(n, 4, 5351), 500 + n);
-            var tie = b.at - b.front * (b.deep * 0.5f - 0.1f) + b.Across * (b.wide * 0.32f);
+            var tie = b.at - b.front * (b.deep * 0.5f - 0.1f) + b.Across * (b.wide * 0.08f);
             var bow = at + b.Across * 2.1f;
             StiltParts.Line(laid.recipe, laid.In(tie, b.floor - 0.1f), laid.In(bow, plan.Afloat(at, 0.16f) + 0.75f), 0.25f, 0.03f, 4);
             yield return laid;
@@ -593,7 +593,7 @@ public sealed partial class StiltQuarterWorks
             else if (use.Contains("candle") || use.Contains("hive") || use.Contains("lamp"))
                 for (int k = 0; k < 3; k++) StiltParts.Jar(r, P(0.48f * k, 0.12f * (k % 2)), 0.4f, 0.55f, k == 1 ? CityLooks.OldPlank : Wax, Black, n + k);
             else if (use.Contains("canoe") || use.Contains("driver") || use.Contains("cutter") || use.Contains("carver"))
-                for (int k = 0; k < 4; k++) StiltParts.Bar(r, k % 2 == 0 ? Mangrove : Black, P(-0.1f + 0.14f * k, -0.1f), P(0.05f + 0.1f * k, 0.55f) + Vector3.up * (1.9f + 0.2f * U(n, k, 5393)), 0.09f);
+                for (int k = 0; k < 4; k++) StiltParts.Bar(r, k % 2 == 0 ? Mangrove : Black, P(-0.05f + 0.06f * (k % 2), 0.12f * k) + Vector3.up * (0.05f + 0.09f * (k % 2)), P(1.05f + 0.25f * U(n, k, 5393), 0.12f * k) + Vector3.up * (0.05f + 0.09f * (k % 2)), 0.09f);
             else
             {
                 StiltParts.Basket(r, P(0f, 0f), 0.62f, 0.44f, new[] { CityLooks.Madder, Shell, Tannin }[n % 3], n);

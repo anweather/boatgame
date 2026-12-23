@@ -69,3 +69,6 @@ water and industry ... gates, walls, watch towers when they make sense". A line 
 3. **A table:** each home's walk to water, the green, the market, its work, the landing: the median and the worst. How much of the main street is lit at night. From how much of
    all the streets a landmark is seen.
 4. Pictures at eye height of a green, the well, the main works, the edge or its gate, and the main street at night.
+5. **A person walks all of it:** a body 1.62 m tall set down on the first way walks the whole town as drawn, every door open: into every home and up every stair, ladder, ramp and bridge
+   (`dotnet run --project core/Islands -c Release -- walked <key> [folder]`, a town in under a minute, a picture a fault). A place is not done until that says 0 wrong and
+   `TownsWalkedTests` has a test for it, "a person walks all of it".

@@ -179,7 +179,7 @@ public static class StiltQuarter
         House(LampRing, R(-57f), 1, "stilt driver", "the stilt driver's", 5.2f, 8.2f, false, false, Standing.Middle, 5);
         House(LampRing, R(-51.4f), 1, "net maker", "the net maker's", 6.8f, 7.4f, false, true, Standing.Middle, 5);
         House(LampRing, R(-43f), 1, "mark keeper", "the old mark keeper's", 5.6f, 8.8f, true, false, Standing.High, 4, true);
-        House(LampRing, R(-37.2f), 1, "candle maker", "the candle maker's", 5f, 7.4f, false, false, Standing.High, 5);
+        House(LampRing, R(-37.2f), 1, "candle maker", "the candle maker's", 5.2f, 7.8f, false, false, Standing.High, 5);
         House(LampRing, R(-29.6f), 1, "canoe builder", "the canoe builder's", 7.4f, 8f, false, true, Standing.High, 5);
         House(LampRing, R(1.5f), 1, "ferry keeper", "the ferry keeper's", 5.8f, 8.8f, true, false, Standing.Middle, 5);
         House(LampRing, R(7f), 1, "pot hauler", "the pot hauler's", 4.8f, 7.4f, false, false, Standing.Middle, 5, true);
@@ -201,7 +201,7 @@ public static class StiltQuarter
         Lane(lane, 12.8f, -1, "fisher", "the eldest sister's", 5f, 7f, false, false, Standing.Middle, 5);
         Lane(lane, 21f, -1, "fisher", "the second sister's", 5.2f, 8.1f, true, false, Standing.Middle, 5, true);
         Lane(lane, 5.2f, 1, "canoe mender", "the canoe mender's", 4.8f, 6.4f, false, false, Standing.Middle, 5);
-        Lane(lane, 14.9f, 1, "fisher", "the youngest sister's", 6.8f, 6.6f, false, true, Standing.Middle, 5);
+        Lane(lane, 14.9f, 1, "fisher", "the youngest sister's", 6.8f, 7f, false, true, Standing.Middle, 5);
         Lane(lane, 21.9f, 1, "widow", "the widow's", 4.6f, 7.8f, true, false, Standing.Low, 3);
         Lane(lane, 29f, 1, "bark cutter", "the bark cutter's", 5.4f, 6.8f, false, false, Standing.Middle, 5, true);
         Lane(p.Way(NetLane), 14f, -1, "netter", "the netter's", 5.3f, 7.5f, false, false, Standing.Middle, 5);
@@ -215,7 +215,7 @@ public static class StiltQuarter
         Hut(33f, -1, "the last raft", 5, true, 4.3f, 4.8f, 2.4f);
 
         var shell = p.Way(ShellWalk);
-        House(ShellWalk, new(169.4f, 171.6f), -1, "pilot", "the pilot's", 6f, 8.6f, true, false, Standing.High, 4);
+        House(ShellWalk, new(169.4f, 171.6f), -1, "pilot", "the pilot's", 5.6f, 8.6f, true, false, Standing.High, 4);
         House(ShellWalk, new(168.6f, 162.2f), -1, "letter carver", "the letter carver's", 7.2f, 7.4f, false, true, Standing.High, 4);
         House(ShellWalk, new(169.4f, 153.8f), -1, "watch keeper", "the watch keeper's", 5.2f, 7.8f, false, false, Standing.High, 4, true);
         Works(shell, new(182.4f, 144.8f), -1, StiltTownKit.Watch, "watch", "the watch", 5.4f, 5.6f, 8.6f, 4.6f, 0, Standing.High);

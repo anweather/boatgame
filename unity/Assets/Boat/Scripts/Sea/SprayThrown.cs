@@ -5,6 +5,7 @@ public interface ISprayedSea
 {
     float Gust(Vector3 at);
     float UndrawnHeight(Vector3 at);
+    float UndrawnMost(Vector3 eye, float within);
     void SampleMany(Vector3[] places, int n, float[] height, Vector3[] velocity);
     void BreakingMany(Vector3[] at, int n, float[] into);
 }

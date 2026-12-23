@@ -149,6 +149,10 @@ public sealed class CapLandingPlan
 
 public static class CapLanding
 {
+    public static CapLandingPlan Plan => CapLandingDrawn.Plan;
+
+    public static float HeightAt(float x, float z) => Plan.Height(new Vector2(x, z));
+
     public const string Key = "cap-landing", Queen = "the queen cap", QuayName = "the quay", StreetName = "Stem Street", RingName = "the Ring", CrawlName = "the Crawl", MarketName = "the market", HillPathName = "the hill path", LandingJetty = "the eel landing jetty";
     public const string KnollMark = "the knoll", PoolMark = "the pool", InlandMark = "inland";
     public const float LaneRound = 4.4f, LaneHalf = 1.1f, DeckHigh = 1.45f, RingReach = 35f, MarketReach = 10.5f;
@@ -473,7 +477,7 @@ public static class CapLanding
         var s = StemOf(c);
         float t = Mathf.Clamp01((up - s.foot.y) / (s.top.y - s.foot.y));
         float most = 0f;
-        for (int k = 0; k < 12; k++) most = Mathf.Max(most, CapGrowth.RoundAt(new StemForm { foot = s.foot, top = s.top, round = s.round, waist = s.waist, number = s.number }, t, k * 0.5236f));
+        for (int k = 0; k < 48; k++) most = Mathf.Max(most, CapGrowth.RoundAt(s, t, k * 0.1309f));
         return (CapGrowth.Along(s, t), most);
     }
 

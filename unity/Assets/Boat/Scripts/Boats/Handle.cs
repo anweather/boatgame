@@ -62,7 +62,7 @@ public class Handle : MonoBehaviour
         {
             if (Boat == null || carried) return Vector3.zero;
             var (a, b, _) = Boat.Gear.GripLine(this);
-            return (b - a).normalized;
+            return Grips.Runs(a, b, Boat.transform.up);
         }
     }
 

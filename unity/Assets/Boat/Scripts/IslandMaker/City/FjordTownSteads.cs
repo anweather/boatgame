@@ -117,7 +117,7 @@ public static class FjordTownSteads
         TimberParts.Window(r, proud, h, frame, 2, 2);
     }
 
-    public static void CottageOf(KitRecipe r, SettlementBuilding h, float down)
+    public static void CottageOf(KitRecipe r, SettlementBuilding h, float down, Func<Vector2, float> ground)
     {
         var form = FormOf(h);
         int seed = h.seed;
@@ -185,7 +185,12 @@ public static class FjordTownSteads
             float along = gable ? deep - z0 : x1 - x0, at = along * (left ? 0.62f : 0.38f);
             TimberParts.Chimney(r, gable ? (x0 + x1) * 0.5f : x0 + at, gable ? z0 + at : (z0 + deep) * 0.5f, eaves + rise * 0.6f, eaves + rise + 0.7f, seed, 0.7f, 0.6f);
         }
-        FjordTownKit.Steps(r, door, 0.95f, face - 0.05f, top, 0.05f);
+        FjordTownKit.Steps(r, door, 0.95f, face - 0.05f, top, 0.05f, ground);
+        if (logged)
+        {
+            r.Begin(KitPart.Plank, CityLooks.WornPlank);
+            r.Box(CityLooks.WornPlank, new Vector3(door - 0.47f, top - 0.08f, z0 - 0.18f), new Vector3(door + 0.47f, top, z0 + Thick + 0.02f));
+        }
         FjordTownKit.Floored(r, x0 + Thick, z0 + Thick, x1 - Thick, deep - Thick, top);
         FjordTownKit.Ceiled(r, x0 + Thick, z0 + Thick, x1 - Thick, deep - Thick, eaves - 0.06f, false);
         FjordTownKit.Entered(r, x0, z0, x1, deep, door, 0.95f, high, z0, top, logged ? 0.1f : 0f);
@@ -248,10 +253,10 @@ public static class FjordTownSteads
         }
     }
 
-    public static void BarnOf(KitRecipe r, SettlementBuilding h, float down)
+    public static void BarnOf(KitRecipe r, SettlementBuilding h, float down, Func<Vector2, float> ground)
     {
         if (Ramped(h)) FarmBarn(r, h, down);
-        else LowBarn(r, h, down);
+        else LowBarn(r, h, down, ground);
     }
 
     static void Vents(List<TimberHole> into, float length, float y, int count, float wide = 0.16f, float high = 0.5f)
@@ -318,39 +323,39 @@ public static class FjordTownSteads
         FjordTownKit.FarRoof(r, h.roof, new Vector3(-0.3f, eaves, -0.3f), new Vector3(wide + 0.3f, eaves + h.rise, deep + 0.3f), 90f);
     }
 
-    static void Ramp(KitRecipe r, TimberFace f, float middle, float wide, float high, float length, float down, int seed)
+    static void Ramp(KitRecipe r, TimberFace f, float middle, float wide, float high, float length, float down, int seed, float foot = 0f)
     {
         r.Fine();
         int n = Mathf.RoundToInt(length / 0.62f);
         float half = wide * 0.5f, flat = 0.7f;
-        float High(float outBy) => high * Mathf.Clamp01((length - outBy) / (length - flat));
+        float High(float outBy) => foot + (high - foot) * Mathf.Clamp01((length - outBy) / (length - flat));
         for (int i = 0; i < n; i++)
         {
             float a = length * i / n, b = length * (i + 1) / n, top = High((a + b) * 0.5f) - 0.1f;
-            if (top < 0.06f) continue;
+            if (top < foot + 0.06f) continue;
             r.Begin(KitPart.Wall, CityLooks.Damp);
             f.Box(r, CityLooks.Damp, middle - half + 0.12f, middle + half - 0.12f, -down, top - 0.02f, -b, -a);
             foreach (float s in new[] { -1f, 1f })
             {
-                int rows = Mathf.Max(1, Mathf.RoundToInt(top / 0.3f));
+                int rows = Mathf.Max(1, Mathf.RoundToInt((top - foot) / 0.3f));
                 for (int k = 0; k < rows; k++)
                 {
-                    float y0 = k == 0 ? -down : top * k / rows, y1 = top * (k + 1) / rows, x = middle + s * (half - 0.13f + 0.05f * U(seed, i * 9 + k, 3411));
+                    float y0 = k == 0 ? Mathf.Min(foot, 0f) - down : foot + (top - foot) * k / rows, y1 = foot + (top - foot) * (k + 1) / rows, x = middle + s * (half - 0.13f + 0.05f * U(seed, i * 9 + k, 3411));
                     f.Box(r, U(seed, i * 9 + k + 4, 3411) < 0.5f ? CityLooks.Dulled : CityLooks.Rubble, x - 0.17f, x + 0.17f, y0, y1 - 0.01f, -b + 0.01f, -a - 0.01f, 0f, 2f * (U(seed, i * 9 + k + 2, 3411) - 0.5f));
                 }
             }
         }
-        float run = length - flat, tilt = Mathf.Atan2(high, run) * Mathf.Rad2Deg, slope = Mathf.Sqrt(run * run + high * high);
+        float run = length - flat, rise = high - foot, midway = (high + foot) * 0.5f, tilt = Mathf.Atan2(rise, run) * Mathf.Rad2Deg, slope = Mathf.Sqrt(run * run + rise * rise);
         r.Begin(KitPart.Floor, CityLooks.EarthFloor);
-        f.Box(r, CityLooks.EarthFloor, middle - half + 0.3f, middle + half - 0.3f, high * 0.5f - 0.12f, high * 0.5f + 0.02f, -flat - run * 0.5f - slope * 0.5f, -flat - run * 0.5f + slope * 0.5f, -tilt);
-        foreach (float s in new[] { -1f, 1f }) f.Box(r, CityLooks.Turf, middle + s * (half - 0.2f) - 0.24f, middle + s * (half - 0.2f) + 0.24f, high * 0.5f - 0.1f, high * 0.5f + 0.06f, -flat - run * 0.5f - slope * 0.46f, -flat - run * 0.5f + slope * 0.5f, -tilt);
+        f.Box(r, CityLooks.EarthFloor, middle - half + 0.3f, middle + half - 0.3f, midway - 0.12f, midway + 0.02f, -flat - run * 0.5f - slope * 0.5f, -flat - run * 0.5f + slope * 0.5f, -tilt);
+        foreach (float s in new[] { -1f, 1f }) f.Box(r, CityLooks.Turf, middle + s * (half - 0.2f) - 0.24f, middle + s * (half - 0.2f) + 0.24f, midway - 0.1f, midway + 0.06f, -flat - run * 0.5f - slope * 0.46f, -flat - run * 0.5f + slope * 0.5f, -tilt);
         r.Begin(KitPart.Decking, CityLooks.WornPlank);
         for (int k = 0; k < 5; k++) f.Box(r, CityLooks.WornPlank, middle - half + 0.05f, middle + half - 0.05f, high - 0.08f, high + 0.02f, -(k + 1) * 0.19f, -k * 0.19f - 0.012f);
         r.FineTo();
-        for (int k = 0; k < 4; k++) f.PlainBox(r, k == 0 ? CityLooks.WornPlank : CityLooks.EarthFloor, middle - half, middle + half, 0f, High(length * (k + 0.3f) / 4f), -length * (k + 1) / 4f, -length * k / 4f);
+        for (int k = 0; k < 4; k++) f.PlainBox(r, k == 0 ? CityLooks.WornPlank : CityLooks.EarthFloor, middle - half, middle + half, foot < 0f ? foot - down : 0f, High(length * (k + 0.3f) / 4f), -length * (k + 1) / 4f, -length * k / 4f);
     }
 
-    static void LowBarn(KitRecipe r, SettlementBuilding h, float down)
+    static void LowBarn(KitRecipe r, SettlementBuilding h, float down, Func<Vector2, float> ground)
     {
         float wide = h.wide, deep = h.deep, eaves = h.eaves, door = wide * 0.5f, lift = 0.5f, top = lift + FloorTop, gate = 2.3f, high = 2.35f;
         int seed = h.seed;
@@ -384,7 +389,13 @@ public static class FjordTownSteads
         TimberParts.Corners(r, faces, trim, lift, eaves);
         TimberParts.Cased(r, faces[0], entry, trim, false);
         TimberParts.Roof(r, h.roof, trim == CityLooks.WhiteBoard ? trim : CityLooks.OldPlank, 0f, 0f, wide, deep, eaves, h.rise, false, seed);
-        Ramp(r, faces[0], door, gate + 0.5f, top - 0.02f, LowRampLong, down, seed);
+        float foot = 0f, length = LowRampLong;
+        for (int k = 0; k < 4; k++)
+        {
+            foot = Mathf.Min(0f, ground(new Vector2(door, -length)));
+            length = LowRampLong + Mathf.Min(0.2f, -foot * 3f);
+        }
+        Ramp(r, faces[0], door, gate + 0.5f, top - 0.02f, length, down, seed, foot);
         FjordTownKit.Floored(r, Thick, Thick, wide - Thick, deep - Thick, top);
         r.Within = true;
         r.Begin(KitPart.Beam, CityLooks.OldLog);
@@ -535,13 +546,13 @@ public static class FjordTownSteads
         r.Within = false;
     }
 
-    public static void MillOf(KitRecipe r, SettlementBuilding h, float down)
+    public static void MillOf(KitRecipe r, SettlementBuilding h, float down, Func<Vector2, float> ground)
     {
         if (h.wide > 9f) SawMill(r, h, down);
-        else GrainMill(r, h, down);
+        else GrainMill(r, h, down, ground);
     }
 
-    static void GrainMill(KitRecipe r, SettlementBuilding h, float down)
+    static void GrainMill(KitRecipe r, SettlementBuilding h, float down, Func<Vector2, float> ground)
     {
         float wide = h.wide, deep = h.deep, eaves = h.eaves, door = wide * 0.5f, lift = 0.3f, top = lift + FloorTop, base1 = 1.05f, high = 1.98f;
         int seed = h.seed;
@@ -559,7 +570,7 @@ public static class FjordTownSteads
         foreach (int k in new[] { 1, 3 }) LogWindow(r, faces[k], new TimberHole(deep * 0.5f, 1.4f, 0.6f, 0.65f), CityLooks.OldLimewash);
         TimberParts.Roof(r, h.roof, CityLooks.OldPlank, 0f, 0f, wide, deep, eaves, h.rise, false, seed);
         Wheel(r, wide * 0.5f, deep, WheelAxle, WheelAcross, down, seed);
-        FjordTownKit.Steps(r, door, 1f, -0.05f, top, 0.1f);
+        FjordTownKit.Steps(r, door, 1f, -0.05f, top, 0.1f, ground);
         FjordTownKit.Floored(r, StoneThick, StoneThick, wide - StoneThick, deep - StoneThick, top);
         r.Within = true;
         r.Begin(KitPart.Tub, CityLooks.Rubble);
@@ -669,7 +680,7 @@ public static class FjordTownSteads
         r.PlainBox(CityLooks.Log, new Vector3(x0, y0, z), new Vector3(x1, y1, z + longest));
     }
 
-    public static void ShedOf(KitRecipe r, SettlementBuilding h, float down)
+    public static void ShedOf(KitRecipe r, SettlementBuilding h, float down, Func<Vector2, float> ground)
     {
         var form = ShedOf(h);
         float wide = h.wide, deep = h.deep, eaves = h.eaves, door = wide * 0.5f, gate = 0.95f, high = Mathf.Min(1.98f, eaves - 0.16f);
@@ -749,7 +760,8 @@ public static class FjordTownSteads
         }
         if (form == ShedForm.Tar) TimberParts.Chimney(r, wide * 0.5f, deep * 0.72f, eaves + h.rise * 0.3f, eaves + h.rise + 0.75f, seed, 0.75f, 0.75f);
         r.Begin(KitPart.Footing, CityLooks.Slate);
-        r.Box(CityLooks.Slate, new Vector3(door - 0.6f, -down, face - 0.5f), new Vector3(door + 0.6f, FloorTop, face - 0.01f));
+        r.Box(CityLooks.Slate, new Vector3(door - 0.6f, -down, face - 0.5f), new Vector3(door + 0.6f, FloorTop, logged ? Thick + 0.02f : face - 0.01f));
+        if (FloorTop - ground(new Vector2(door, face - 0.65f)) > 0.24f) FjordTownKit.Steps(r, door, 0.8f, face - 0.48f, FloorTop - 0.14f, 0.1f, ground);
         FjordTownKit.Floored(r, x0 + Thick, Thick, x1 - Thick, deep - Thick, FloorTop, form == ShedForm.Smoke ? CityLooks.Smoked : CityLooks.EarthFloor);
         float into = logged ? 0.1f : 0f, inside = form == ShedForm.Slatted ? 0.62f : 0f;
         FjordTownKit.Entered(r, x0 + inside, 0f, x1 - inside, deep, door, gate, high, 0f, FloorTop, into);

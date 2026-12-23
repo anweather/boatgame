@@ -57,6 +57,7 @@ public sealed class IslandPlan
                 }
                 paths.Add(moved);
             }
+        if (planted != null) paths.AddRange(planted.Worn(centre));
         return paths;
     }
     public TallLand tall;
@@ -73,6 +74,7 @@ public sealed class IslandPlan
     Vector2 noiseAt;
     IslandPlan of;
     public IMadeGround made;
+    public PlantedIsland planted { get; set; }
     public System.Func<Vector2, bool> bare;
     public static System.Func<IslandPlan, Vector2, float, float> VillageWorks;
     public static System.Func<IslandPlan, VillageGroundMap> VillageGroundOf;
@@ -120,6 +122,14 @@ public sealed class IslandPlan
     }
 
     public int Detail => outline ? 0 : coarse ? 1 : 2;
+
+    System.Func<Vector2, float> brokenTop;
+
+    public bool Broken => System.Threading.Volatile.Read(ref (of ?? this).brokenTop) != null;
+
+    public void Break(System.Func<Vector2, float> topAt) => System.Threading.Volatile.Write(ref (of ?? this).brokenTop, topAt);
+
+    public float Standing(Vector2 xz) => System.Threading.Volatile.Read(ref (of ?? this).brokenTop)?.Invoke(xz - centre) ?? Height(xz);
     public static Vector2 Focus
     {
         get => IslandWorld.Current.Focus;
@@ -361,7 +371,86 @@ public sealed class IslandPlan
 
     public static bool CrowdsNearIsle(IslandPlan p) => (p.centre - NearIsleCentre).magnitude - p.half - NearIsleReach < NearIsleClear;
 
+    public static IslandPlan MakeEveningDoor(int worldSeed, IMadeGround ground)
+    {
+        var p = new IslandPlan
+        {
+            kind = IslandKind.High,
+            seed = worldSeed * 67 + 41,
+            centre = EveningDoorPlace.Centre,
+            radius = EveningDoorPlace.LandReach,
+            hills = 1,
+            peak = ground.Peak,
+            reefAt = 0f,
+            breaks = 0,
+            palms = 0f,
+            rocks = 0,
+            made = ground,
+        };
+        p.Finish();
+        p.half = EveningDoorPlace.Half;
+        return p;
+    }
+
+    public static bool CrowdsEveningDoor(IslandPlan p) => EveningDoorPlace.Crowded(p.centre, p.half);
+
+    public static IslandPlan EveningDoor(int worldSeed) => IslandWorld.Current.EveningDoor(worldSeed);
+
     public static IslandPlan NearIsle(int worldSeed) => IslandWorld.Current.NearIsle(worldSeed);
+
+    public const float CapsIsleHalf = 300f, CapsIsleClear = 250f, CapsIsleRound = 205f, CapsIsleStep = 1.034f;
+
+    public static readonly Vector2 CapsIsleCentre = new Vector2(-3500f, -3500f);
+
+    public static IslandPlan MakeCapsIsle(int worldSeed, IMadeGround ground)
+    {
+        var p = new IslandPlan
+        {
+            kind = IslandKind.Islet,
+            seed = worldSeed * 61 + 37,
+            centre = CapsIsleCentre,
+            radius = CapsIsleRound,
+            hills = 1,
+            peak = ground.Peak,
+            reefAt = 0f,
+            breaks = 0,
+            palms = 0f,
+            rocks = 0,
+            made = ground,
+            bare = _ => true,
+        };
+        p.Finish();
+        p.half = CapsIsleHalf;
+        p.GridStep = CapsIsleStep;
+        return p;
+    }
+
+    public static bool CrowdsCapsIsle(IslandPlan p) => (p.centre - CapsIsleCentre).magnitude - p.half - CapsIsleHalf < CapsIsleClear;
+
+    public static IslandPlan CapsIsle(int worldSeed) => IslandWorld.Current.CapsIsle(worldSeed);
+
+    public static IslandPlan MakeTownIsle(TownSpot spot, int worldSeed, IMadeGround ground)
+    {
+        var p = new IslandPlan
+        {
+            kind = IslandKind.Islet,
+            seed = worldSeed * 61 + 37,
+            centre = spot.centre,
+            radius = spot.Half * TownSpot.RoundShare,
+            hills = 1,
+            peak = ground.Peak,
+            reefAt = 0f,
+            breaks = 0,
+            palms = 0f,
+            rocks = 0,
+            made = ground,
+            bare = _ => true,
+        };
+        p.Finish();
+        p.half = spot.Half;
+        p.GridStep = spot.Step;
+        return p;
+    }
 
     public const float ValleyShoreStep = 1f, ValleyOff = 300f, ValleyApproachNear = 40f, ValleyApproachDepth = 1.6f, ValleyApproachMost = 60f;
 

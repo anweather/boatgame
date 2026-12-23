@@ -17,6 +17,8 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     readonly NetworkVariable<bool> pegged = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<bool> battened = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<int> orders = new(-1, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+    Unity.Collections.FixedString128Bytes storyShown;
+    readonly NetworkVariable<Unity.Collections.FixedString128Bytes> story = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<Vector4> anchor = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<Vector4> cone = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
     readonly NetworkVariable<Vector3> rig2 = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner), rig3 = new(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
@@ -238,17 +240,15 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
             var h = new Vector4(b.Oars.port, b.Oars.starboard, b.Bilge.Water, b.Motor.throttle);
             if ((h - hull.Value).sqrMagnitude > 1e-5f) hull.Value = h;
             if (mastBroken.Value != b.Rig.MastBroken) mastBroken.Value = b.Rig.MastBroken;
-            byte split = SplitMasts.Of(b.Step?.Sails);
-            if (splitMasts.Value != split) splitMasts.Value = split;
-            byte strained = StrainSign.Sent(b.Rig.MastStrain);
-            if (mastStrain.Value != strained) mastStrain.Value = strained;
+            if (splitMasts.Value != SplitMasts.Of(b.Step?.Sails)) splitMasts.Value = SplitMasts.Of(b.Step?.Sails);
+            if (mastStrain.Value != StrainSign.Sent(b.Rig.MastStrain)) mastStrain.Value = StrainSign.Sent(b.Rig.MastStrain);
             if (cloth.Value != (int)b.Rig.Cloth) cloth.Value = (int)b.Rig.Cloth;
             if (stowed.Value != b.Stowed) stowed.Value = b.Stowed;
             if (spare.Value != b.Gear.HasSpare) spare.Value = b.Gear.HasSpare;
             if (pegged.Value != b.Helm.Pegged) pegged.Value = b.Helm.Pegged;
             if (battened.Value != b.Bilge.Battened) battened.Value = b.Bilge.Battened;
-            int ordered = b.Helm.SailOrdered;
-            if (orders.Value != ordered) orders.Value = ordered;
+            if (orders.Value != b.Helm.SailOrdered) orders.Value = b.Helm.SailOrdered;
+            if (b.Sharing.StoryToSend(out string hers)) story.Value = hers;
             var a = new Vector4(b.Anchor.Stone.x, b.Anchor.Stone.y, b.Anchor.Stone.z, b.Anchor.OnBed ? b.Anchor.Out : -b.Anchor.Out);
             if (b.Anchor.Out <= 0f) a = Vector4.zero;
             if ((a - anchor.Value).sqrMagnitude > 1e-4f) anchor.Value = a;
@@ -312,8 +312,8 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         b.Sharing.ShowPeg(pegged.Value);
         b.Sharing.ShowBatten(battened.Value);
         b.Sharing.ShowOrder(orders.Value);
+        if (story.Value.Length > 0 && !story.Value.Equals(storyShown)) b.Sharing.ShowStory((storyShown = story.Value).ToString());
         if (b.Harpoon.Fitted) b.Harpoon.ShowShared(harpoon.Value, harpoonAim.Value);
-
         b.Anchor.Show(anchor.Value, Mathf.Abs(anchor.Value.w), anchor.Value.w > 0f);
         b.Sharing.ShowCone(cone.Value, Mathf.Abs(cone.Value.w), cone.Value.w > 0f);
         if (mastBroken.Value != b.Rig.MastBroken) b.Sharing.ShowMast(mastBroken.Value);

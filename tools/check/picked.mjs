@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { readMap } from '../work/rules/modules.mjs';
 import { readTestMap, survey } from '../lib/picked.mjs';
 import { longClasses, hashed, dotnetVersion, readRecord, writeRecord, pending, readTrxFolder, settle, slowest, timesOf, withTrx, recordFile } from '../lib/longpass.mjs';
-import { check as checkProjects, checkSelects, layout, pickProjects, pickLong, longWhere, intersect, short, classesOf, restProject, isModuleProject } from '../lib/testprojects.mjs';
+import { check as checkProjects, checkSelects, layout, pickProjects, intersect, short, classesOf, restProject, isModuleProject } from '../lib/testprojects.mjs';
+import { pickLong, longWhere } from '../lib/longreads.mjs';
 import { developTip } from '../lib/branches.mjs';
 import { longTests, namedBy } from '../lib/longnamed.mjs';
 
@@ -22,10 +23,11 @@ const usage = `node tools/check/picked.mjs [base] [--to <rev>] [--as <path,...>]
   --run            run it (the projects side by side, then the smoke of any past a stop; nothing when none is picked);
                    the tools' tests too when tools/ or docs changed
   --long           the long ones in place of the plain ones (T122): of the picked projects, only the long test classes
-                   that read a changed file (the files their types reach, followed through the files those name); a
-                   change to how the tests are built, all of a picked project's; everything, the whole long set
+                   that read a changed file (tools/lib/longreads.mjs: the files their types reach, a file at a time, and
+                   what runs before them); a change to how the tests are built, all of a picked project's; everything,
+                   the whole long set; with --run a class picked that runs no test fails the round
   --all            everything, whatever changed (with --long the whole long set, as the nightly runs it)
-                   with --long (T128): a long class whose inputs' hash (its files, the modules they reach, its project and
+                   with --long (T128): a long class whose inputs' hash (the files it reads, its project and
                    how the tests are built) already passed on this machine (${recordFile}) is skipped and named;
                    --run records each class's result there
   --fresh          with --long: the record not read, every picked long class run (--all --long --fresh: everything)
@@ -139,8 +141,7 @@ function main() {
   let runs = long ? longLines(lr, all) : lines(r, all, { smoke: extra });
   let ran = null;
   if (long) {
-    const fileOf = ctx.s.classes;
-    const candidates = lr.everything ? longClasses(ctx, L) : [...longClasses(ctx, L, lr.whole), ...lr.classes.map((x) => ({ ...x, file: fileOf.get(x.c) }))].filter((x) => x.file);
+    const candidates = lr.everything ? longClasses(ctx, L) : [...longClasses(ctx, L, lr.whole), ...lr.classes];
     const fresh = args.includes('--fresh');
     const { run, skipped } = pending(hashed(candidates, ctx, L, asked.now, dotnetVersion()), readRecord(root), fresh);
     ran = run;
@@ -158,11 +159,13 @@ function main() {
   const dotnet = process.env.DOTNET ?? 'dotnet';
   const trx = path.join(root, '.cache', 'long-runs', new Date().toISOString().replace(/[:.]/g, '-'));
   for (const l of runs) failed |= spawnSync(dotnet, ran ? withTrx(l, trx) : l, { cwd: root, stdio: 'inherit' }).status !== 0;
-  if (ran && runs.length && !to) {
+  if (ran && runs.length) {
     const record = readRecord(root);
     const said = settle(record, ran, readTrxFolder(trx), !failed);
-    writeRecord(root, record);
-    console.log(`long: recorded in ${recordFile}: ${said.passed.length} passed${said.failed.length ? `, ${said.failed.length} failed (${said.failed.join(', ')})` : ''}${said.unknown.length ? `, ${said.unknown.length} not seen in the results (${said.unknown.join(', ')})` : ''}`);
+    if (said.empty.length) failed = 1;
+    if (!to) writeRecord(root, record);
+    console.log(`long: ${to ? 'not recorded (--to)' : `recorded in ${recordFile}`}: ${said.passed.length} passed${said.failed.length ? `, ${said.failed.length} failed (${said.failed.join(', ')})` : ''}${said.unknown.length ? `, ${said.unknown.length} not seen in the results (${said.unknown.join(', ')})` : ''}`);
+    if (said.empty.length) console.log(`long: FAILED: ${said.empty.length} picked by a name that ran no test (${said.empty.join(', ')}): the class holds no long test, or its tests carry another name`);
   }
   if (!runs.length) failed |= spawnSync(dotnet, ['build', 'core', '-nologo', '-v', 'q'], { cwd: root, stdio: 'inherit' }).status !== 0;
   if (tools) failed |= spawnSync(process.execPath, ['--test', 'tools/**/*.test.mjs'], { cwd: root, stdio: 'inherit' }).status !== 0;

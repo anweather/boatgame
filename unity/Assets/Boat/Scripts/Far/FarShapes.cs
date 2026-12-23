@@ -378,6 +378,8 @@ public class FarShapes : MonoBehaviour
 
     public const int RaisedAFrame = 1;
 
+    static bool MayRaise() => !Application.isPlaying || FrameShare.Now.Begin("FarShapes.Raise", GameClock.Frame, GameClock.WorkerSeconds);
+
     void Make(int seed)
     {
         using var cost = Cost.Of("FarShapes.Make");
@@ -385,7 +387,7 @@ public class FarShapes : MonoBehaviour
         foreach (var f in far.Values)
         {
             if (f.making == null) continue;
-            if (!f.making.IsCompleted && Application.isPlaying || Application.isPlaying && raised >= RaisedAFrame && !f.making.IsFaulted)
+            if (!f.making.IsCompleted && Application.isPlaying || Application.isPlaying && raised >= RaisedAFrame && !f.making.IsFaulted || !MayRaise())
             {
                 busy++;
                 continue;
@@ -393,12 +395,13 @@ public class FarShapes : MonoBehaviour
             raised++;
             if (f.making.IsFaulted) Debug.LogException(f.making.Exception);
             else Raise(f, f.making.Result);
+            FrameShare.Now.End(GameClock.WorkerSeconds);
             f.making = null;
         }
         foreach (var f in far.Values)
         {
             if (f.next == null) continue;
-            if (!f.next.IsCompleted && Application.isPlaying || Application.isPlaying && raised >= RaisedAFrame && !f.next.IsFaulted)
+            if (!f.next.IsCompleted && Application.isPlaying || Application.isPlaying && raised >= RaisedAFrame && !f.next.IsFaulted || !MayRaise())
             {
                 busy++;
                 continue;
@@ -411,6 +414,7 @@ public class FarShapes : MonoBehaviour
                 Raise(f, f.next.Result);
                 f.plan = f.nextPlan;
             }
+            FrameShare.Now.End(GameClock.WorkerSeconds);
             f.next = null;
             f.nextPlan = default;
         }

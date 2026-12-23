@@ -26,6 +26,10 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
   then `--still` frames in which it only spreads (1000 fits the kept pictures). For a quick look at colour and shine: `--foam held`, or fewer seconds.
 - `--breeze 1` is the first trip's steady breeze; `--wind-to` the way the wind blows; `--drifted <seconds>` how long the small
   ripples have drifted.
+- `--land <folder>` draws an island in the same picture (`land.hlsl`), solid under and over the water: the folder is what
+  `core/Experiments/E1625`'s `e1625 land` writes (one mesh, its colours and covers, the sea's bed by the game's `ShoreField`,
+  and where the eye stands, which wins over `--x`, `--z`, `--eye`, `--yaw` and `--pitch`). `--fine 2` draws the sea and the land twice as
+  fine each way and halves the picture.
 - `--looks all` draws every new look of the sky and the sea, or those named with commas: `cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow,moon-silver,fog-drifts` and `sea-blue,foam-torn,sea-glow`; the sea mirrors the sky so drawn.
 - `SEA_BENCH_SHADERS` names another checkout's `Sea/Shaders` and `SEA_BENCH_BUILD` another build folder, to set two versions beside each other. `--yaw sun+150` and `moon-90` turn from the sun's or the moon's bearing.
 - The foam laid is kept in `build/foam/` by what laid it, so a change to `Sea.shader` alone draws again in 5 s.
@@ -34,7 +38,18 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
 - `--boat x,z,heading,speed` lays a raft (boxes, a stand-in) on the sea and her wake by `Wake.shader`'s own Step over the
   `--wake-steps` (480) before; `--aboard 1` puts the eye on her, x and z then the eye's place across and along her; `--oar 1` rows her.
 - `--bed home` lays the home island's ground, reef and surf (`ShoreField`, `SeaWaves`' surf); no palms, no village.
+- `--spray 1` lays the spray off the crests: the game's own `SprayFlecks` thrown through the 3 s before, its specks moved as Unity's particle systems
+  move them (`Inputs/SprayLaid.cs`) and drawn by `Spray.shader`; torn when the foam is (`-foam-torn`), `--spray 2` the round specks whatever the foam. No boat's spray, rain or `SprayClouds`.
+- `--shade-kept <0 to 1>` is `-shade-kept`: 0 with `--looks all`, as `-all-looks` sets it, else 1. The films and `steady.mjs` do not know it yet.
 - `--glow 1 --thick 1` is `-sea-glow` and how thick the plankton are; `--torn 1` is `-foam-torn`.
+- `--beach home|coral|black` draws a beach of the game's own islands (the home island's, the wreck's cay, the forest island's cove) as the game makes them in the core:
+  the ground, rocks and soft sand by `Land.shader` as it stands, the prints by `Footprint.shader`, 90 s of waves through `WetSand.compute`, palms,
+  beach plants and a raft in plain colours, two shadow maps, the sea seen through to it all. The eye stands by the beach: `--inland` metres from the
+  still water's line, `--along` it, `--up` over the ground or sea, `--face` degrees from inland. `--set _BeachLook=1` is `-beach`; `--dry` leaves the
+  sea out; `--fine 2` draws twice as fine and halves. `beach-views.mjs <folder>` draws `beach-views.txt`'s views before and after in each light;
+  `reads.mjs <a.spv>` counts a compiled shader's texture reads and sums. Not drawn: the shell grass, the reef's coral meshes, the forest's trees.
+- Pixel shaders are compiled with `-fvk-use-dx-position-w`: Vulkan gives them 1/w where Direct3D gives w, and the sea took a metre of shallow
+  water for several before (the open sea, with nothing behind it, looked the same).
 - Beside the PNG a `.json` says the view, the weather, the light, the foam's shares (as `tools/measure/sea/foam.cs` counts
   them), the seconds, and every number the sea reads that nothing set.
 - The sky behind and its reflection are kept in `build/behind/` by what made them, so trying the sea alone skips them.
@@ -62,6 +77,17 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
   `SkyFog.cs` (scripts of Unity's that cannot build here). The tests hold their numbers to the game's; a changed sum must be
   changed in both.
 - `../sky-bench/Inputs/HeldWeather.cs`: a held sky's patches use Perlin's noise in place of Unity's.
-- One sample a pixel in place of 4x MSAA; 32-bit targets in place of 16, but for the foam's.
+- `land.hlsl`: the ground, stone, plants and falling water of a `--land`, not the game's `Land.shader`; two shadow maps round the
+  eye and over the island; no shadow of the land on the sea.
+- One sample a pixel (four with `--fine 2`) in place of 4x MSAA; 32-bit targets in place of 16, but for the foam's.
 
-The tests: `node --test tools/sea-bench/lib.test.mjs` (with the tools' tests; no GPU, compiler or Unity).
+## How steady a dusk is (`steady.mjs`, #1518)
+
+`node tools/sea-bench/steady.mjs <folder> <sky> dusk|dawn [--looks all] [--pictures] [--from 17.5 --to 18.5 --every 0.05]` holds one of the skies of `skies.json` (as the seed
+gives them) still, moves only the hour, and finds the quickest any of the picture's ten bands changes in half a second of the even sun (0.01 hours; the slow sun takes three times as long).
+With no `--looks` it holds the evening of the slow sun alone (`slow-sun`, a name every bench takes: a dusk's mends come with it or with any look); `--looks ''` is every switch off, the evening as it always was, which jumps.
+Dusk runs from noon to 20:30 and dawn from 3:30 to noon, so together they hold the ten minutes before each. It halves the hours until nothing over the limit can hide between two of them.
+A run is 2 to 5 minutes, three or four at once on 4 cores with `LP_NUM_THREADS=1`. The game also eases the shade at the eye over 0.4 s, which is not in it. `skyinputs.dll evenings <seeds> <x> <z>`
+lists the skies a seed gives at its first dusks and dawns, to choose others. `film.mjs` draws a film from a plan (`docs/research/a-sunset-one-can-watch/plans.mjs`); both draw through `moments.mjs`.
+
+The tests: `node --test tools/sea-bench/lib.test.mjs tools/sea-bench/steadiness.test.mjs` (with the tools' tests; no GPU, compiler or Unity).

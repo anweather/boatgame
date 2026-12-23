@@ -7,6 +7,7 @@ public sealed partial class GroundLookStep : RaisingStep
         public GroundPalette palette;
         public Texture2D layers, shade, village, path, kinds;
         public Vector4 layersRect, shadeRect, villageRect, pathRect, grownLook;
+        public float greenAnywhere, taller = 1f;
     }
 
     static readonly int PalmShadeId = Shader.PropertyToID("_PalmShade"), PalmShadeRectId = Shader.PropertyToID("_PalmShadeRect");
@@ -14,7 +15,7 @@ public sealed partial class GroundLookStep : RaisingStep
     static readonly int PathNearId = Shader.PropertyToID("_PathNear"), PathNearRectId = Shader.PropertyToID("_PathNearRect"), PathKindsId = Shader.PropertyToID("_PathKinds"), PathFarLookId = Shader.PropertyToID("_PathFarLook");
     static readonly int LayersId = Shader.PropertyToID("_GroundLayers"), LayersRectId = Shader.PropertyToID("_GroundLayersRect"), GrownLookId = Shader.PropertyToID("_GrownLook");
     static readonly int SandId = Shader.PropertyToID("_Sand"), GrassId = Shader.PropertyToID("_Grass"), LushId = Shader.PropertyToID("_Lush"), DryId = Shader.PropertyToID("_Dry");
-    static readonly int EarthId = Shader.PropertyToID("_Earth"), RockId = Shader.PropertyToID("_Rock"), WornId = Shader.PropertyToID("_Worn"), WetId = Shader.PropertyToID("_Wet"), ColumnsId = Shader.PropertyToID("_Columns"), GrassLookId = Shader.PropertyToID("_GrassLook"), MadeLookId = Shader.PropertyToID("_MadeLook");
+    static readonly int EarthId = Shader.PropertyToID("_Earth"), RockId = Shader.PropertyToID("_Rock"), WornId = Shader.PropertyToID("_Worn"), WetId = Shader.PropertyToID("_Wet"), ColumnsId = Shader.PropertyToID("_Columns"), WaysWornId = Shader.PropertyToID("_WaysWorn"), GrassLookId = Shader.PropertyToID("_GrassLook"), MadeLookId = Shader.PropertyToID("_MadeLook");
 
     public override void Raise(RaisedIsland island)
     {
@@ -23,6 +24,10 @@ public sealed partial class GroundLookStep : RaisingStep
         var shading = island.Shading;
         g.palette = plan.made != null ? GroundPalette.Of(plan.made) : GroundPalette.OwnColours(plan.kind) ? GroundPalette.For(plan.kind) : null;
         if (g.palette != null) Colour(shading, g.palette, true);
+        if (BeachLook.Shown > 0f) shading.SetColor(SandId, BeachSands.For(plan));
+        g.greenAnywhere = IslandPlantsStep.Plants(plan) ? 1f : 0f;
+        shading.SetFloat(WaysWornId, g.greenAnywhere);
+        if (g.greenAnywhere > 0f) g.taller = PlantRules.GrassTall(plan.planted.biome);
         var layers = island.layers;
         g.layers = RaisedIsland.Map("Ground's layers", layers.width, layers.height, TextureFormat.RGBA32);
         g.layers.SetPixelData(layers.rgba, 0);
@@ -103,7 +108,11 @@ public sealed partial class GroundLookStep : RaisingStep
         if (g.shade != null) block.SetTexture(PalmShadeId, g.shade);
         block.SetVector(PalmShadeRectId, g.shadeRect);
         if (g.path != null) PathShade(block, g);
-        if (g.palette != null) Colour(block, g.palette, false);
+        if (g.palette != null)
+        {
+            Colour(block, g.palette, false);
+            block.SetVector(GrassLookId, new Vector4(g.palette.grassTall * g.taller, g.palette.grassCover, g.greenAnywhere, 0f));
+        }
     }
 
     public override void Drop(RaisedIsland island)

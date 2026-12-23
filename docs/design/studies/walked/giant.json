@@ -1,0 +1,38 @@
+{
+ "size": "1600x900",
+ "key": "giant-landing",
+ "lights": {
+  "noon": {
+   "sun": "58,170",
+   "lit": 0.3,
+   "indoors": "0.9,0.8,1,0.7",
+   "sun-in": true
+  }
+ },
+ "views": [
+  {
+   "name": "giant-hut-ladder",
+   "light": "noon",
+   "eye": [250.4, 1.7, 229.6],
+   "at": [254.2, 3.4, 231.8],
+   "fov": 72,
+   "reach": 300
+  },
+  {
+   "name": "giant-back-of-a-room",
+   "in": "the breath-counter's house",
+   "light": "noon",
+   "eye": [2.7, 1.6, 1.75],
+   "at": [2.7, 1.05, 4.6],
+   "fov": 82
+  },
+  {
+   "name": "giant-family-ladder",
+   "in": "the big family's house",
+   "light": "noon",
+   "eye": [2.7, 1.6, 1.75],
+   "at": [2.7, 1.35, 4.6],
+   "fov": 82
+  }
+ ]
+}

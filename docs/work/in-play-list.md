@@ -1,0 +1,75 @@
+# Everything new, in one round: what to look at (branch stack/1223-in-play)
+
+One builder with Unity, about two hours. Nothing here has been seen in Unity by the people who made it, unless it says so.
+The parts that are on and off are said in one line of the log at the start: `NEW PARTS on: ...; off: ...`.
+
+## Before the round
+
+```sh
+node tools/make/compile.mjs build      # the scene is laid again: the village's letters, the cliff's and the words' materials
+node tools/make/build.mjs
+Boat.exe -all-new -aboard -start-hour 9
+```
+
+- Leave a part out: `-all-new -not beach`, several: `-not beach talk`. A look too: `-not cloud-gold`. One part alone: its own switch, as before.
+- With nothing switched on the game is develop's. If anything differs then, that is a fault of the joining: say so first.
+- Two players: both must start with the same switches. The planted trees, the rock and the islands are solid.
+- Find a fault's part by leaving parts out one at a time (the last column names them).
+
+## The round, in the order a crew would sail it
+
+| Place and hour | Do | Look for | Part |
+|---|---|---|---|
+| The log, first minute | read it | `NEW PARTS on`; `EVENING DOOR handed in`, its seconds, BEFORE `ISLANDS made`; one `ISLAND RAISED` for home and not two; no error | the joining |
+| Off home, 9:00 | look round, then toward the sun and away from it | clouds with their real light away from a low sun, no cream patches with brown holes; blue water near you, not brown; torn streaks of spray, no pale discs | `-all-looks` |
+| The raft, 9:00 | walk her, look at the sail and the rack | her dressing is there at once and the start was not held up by it | `-raft-made` |
+| Home's beach beside the dock, 12:00 | jump in to the knees, walk up it, look down | the bottom coming up turquoise, nets of light, the wash's lace, the weed line, your footprints near and past 12 m; frames a second looking down | `-beach` |
+| The beach where it meets the cliff, 12:00 and 17:00 | home's south face, `ground:-978,-381` | gold sand against chalk: do the two colours belong together; does the wet sand stop at the stones; no sand hanging where the rock took the ground | `-beach` with `-broken-cliffs` |
+| Home's south face from the sea, 12:00 | come in from 1 km to its foot, then walk the foot | stones, leaning trees (too many?), no gap of sky, no pop as the rock gets finer; you are not caught, lifted or dropped | `-broken-cliffs` |
+| The roost, 17:30 to 20:00 | wait by it | birds come in and sit on ledges, one to a place, none in the air or in the hill | the terns with `-broken-cliffs` |
+| The village, 12:00 | walk every way from the dock to each door | houses whole, no broken rock across a way, people at their work | `-home-village-made`, `-people` |
+| The village, 17:30 to 21:00 | raise an empty hand to somebody within 5 m, lower it; then to somebody walking | they turn, hum and say a line, the words stand by the head and are not mirrored or black; they walk on; at dusk they go home at their own pace; lamps | `-talk`, `-people`, `-slow-sun` |
+| The same evening, looking west | stand still ten minutes | a slow sunset with no jump and no stripe; the far clouds paler than the near | `-slow-sun`, `-all-looks` |
+| An ordinary island: the jungle, `ground:30237,-5659` | land, follow the footpath to its view | plants of its own, cairns and cut steps, the wood heard in the wind; at its cliffs no tree in the air and none inside a stone | `-island-plants` with `-broken-cliffs` |
+| Alongside the ship at her pier, noon | Debug page, "A ship by the dock"; go aboard, down, aft; then full sail | the goose on the sail; no sea through a door; the anchor at the windlass; the stone leaves the bow | `-ship-made` |
+| The ship, 18:12 and 22:00 | from astern, then in each room | four windows and three lanterns; rooms neither black nor glaring. Her 6 lights, the village's 6 and the raft's 1 burn at once here: does any go out | `-ship-made`, the lamps |
+| A great city's quay, any hour | Debug page, sail in; lie still within 150 m | the city's gift hangs aboard, once; save, load, still there | `-ship-made`, the save |
+| The Evening Door, 15:36 | from `xyz:39000,6,0` sail to the bay; middle at 42000, 300 | the arch open from the horizon; no other island near; under the arch the ship floats | `-evening-door-rock` |
+| The Evening Door, 17:46 | walk the way up from the camp to `ground:42331,276` | the sun in the arch, ground meeting rock, no fall through | `-evening-door-rock`, `-slow-sun` |
+
+Pictures without walking: `node tools/views/views.mjs <list> <folder> --game -all-new`, the lists in `tools/views/near/`:
+`ship-made-views.txt`, `e1660-broken-cliffs-views.txt`, `e1660-door-rock-views.txt`, and `tools/sea-bench/beach-views.txt` for the beach's places.
+
+A town by itself: `-all-new -town stilt-quarter -town-start`. Up a ladder out of the water, a door from both sides, a stool, a hammock, a cup taken and
+put back (`-town-hands`). A town is asked for by name; without `-town` this part shows nothing.
+
+## What it costs
+
+Read the cost lines with the debug panel open, at each place, with `-all-new` and without.
+
+| Line | Where | Hold it under |
+|---|---|---|
+| `BrokenCliffsStep.EveryFrame`, `.Stones`, `.Collide` | along home's foot; into the Door's bay | 2 ms |
+| `ShipMadeShown.Step`, `ShipAtCities.Lay` | aboard; at 60 m; a keepsake given | 2 ms |
+| `FarShapes.Make`, `Islands.Update` | the sail from home to the jungle | 2 ms, but for one island raised |
+| `VillagePeople.Update` | the village's middle at noon, and with a talk open | as `-people` alone |
+| `IslandPlantsStep.Stand`, `.Trunks` | coming in to the green downs, 69,000 things | one long frame at most |
+| the start, from the click to the first frame | with and without `-all-new` | say both |
+
+The rock, the ship, her slip, the islands raised and the far islands share ONE budget of 2 ms a frame (`FrameShare`), and nobody waits more than a few
+frames. One piece of work can still be longer than that by itself. If islands come in too slowly, `FrameShare.BudgetMs` is the number.
+
+## Two players
+
+`node tools/make/net.mjs <folder> 400 local ship`, then by hand, both with `-all-new`:
+
+1. Four metres apart in the village: the same person turns to the one who raised a hand; the other hears a hum and reads nothing.
+2. The joiner sees the same ship: her name, her keepsakes, her sail; and the same trees and stones underfoot at the jungle's cliffs.
+3. Two boats an hour apart, each with the chart: two lines, a picture at each end.
+4. Save with two, load with two. The save is version 36: an older Boat refuses it.
+
+## In the branch, but nothing to look at yet
+
+- The ordinary islands' farmsteads, hamlets and villages (`-island-homes`): laid and tested, drawn by nothing in the game.
+- The beach fire, the voice along a deck, the passage hurried from ashore (`-beach-fire`, `-deck-voice`, `-hurry-ashore`): rules only.
+- These four are not in `-all-new`, so its line in the log does not claim them.

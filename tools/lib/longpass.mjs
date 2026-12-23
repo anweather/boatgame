@@ -1,56 +1,21 @@
-// The long tests' pass record (T128): a hash a long test class of everything it reads (its own file, the test and core files it names followed through them, every file of the modules those reach by tools/work/modules.txt, its project and how the tests are built) and whether it passed; a class whose hash already passed on this machine is not run again. Kept in .cache/long-passed.json, never committed.
+// The long tests' pass record (T128): a hash a long test class of everything it reads (longreads.mjs: the files a change to which would pick it, its project and how the tests are built) and whether it passed; a class whose hash already passed on this machine is not run again. Kept in .cache/long-passed.json, never committed.
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { longFiles, longReads, restProject } from './testprojects.mjs';
+import { restProject } from './testprojects.mjs';
+import { longList, readsOf } from './longreads.mjs';
 
 export const recordFile = '.cache/long-passed.json';
 export const builtBy = ['core/Tests.props', 'core/GameModules.props', 'core/Directory.Build.props', 'core/Directory.Build.targets', 'core/TestParallel.cs', 'core/LongSkipped.cs', 'core/Tests/long.runsettings', 'core/Tests/default.runsettings'];
 
 export function longClasses(ctx, L, projects = null) {
   const want = projects && new Set(projects);
-  const out = [];
-  for (const file of longFiles(ctx.s)) {
-    const p = L.listed.get(file) ?? restProject;
-    if (want && !want.has(p)) continue;
-    for (const c of ctx.s.units.get(file).classes) out.push({ c, p, file });
-  }
-  return out.sort((a, b) => a.c.localeCompare(b.c));
+  return longList(ctx.s).map(({ c, file }) => ({ c, p: L.listed.get(file) ?? restProject, file })).filter((x) => !want || want.has(x.p));
 }
 
-const dataIndex = new WeakMap();
-
-function dataFiles(ctx) {
-  if (!dataIndex.has(ctx)) {
-    const byName = new Map();
-    for (const f of ctx.tracked ?? []) {
-      if (f.endsWith('.cs') || f.endsWith('.meta')) continue;
-      const n = f.split('/').pop();
-      if (n.length >= 5) byName.set(n, [...(byName.get(n) ?? []), f]);
-    }
-    dataIndex.set(ctx, byName);
-  }
-  return dataIndex.get(ctx);
-}
-
-export function namedData(text, ctx) {
-  const byName = dataFiles(ctx), out = new Set();
-  for (const m of text.matchAll(/"([^"\n]{5,200})"/g)) for (const f of byName.get(m[1].split(/[\\/]/).pop()) ?? []) out.add(f);
-  return out;
-}
-
-export function inputsOf(file, p, ctx, L) {
-  const { s } = ctx;
-  const reads = longReads(file, ctx);
-  const files = new Set(reads.files);
-  const todo = [...files];
-  while (todo.length) for (const f of s.fileEdges.get(todo.pop()) ?? []) if (!files.has(f)) { files.add(f); todo.push(f); }
-  for (const g of L.committed) if (reads.modules.has(g.module)) files.add(g.file);
-  for (const f of [...files]) { const u = s.units.get(f); if (u) for (const d of namedData(u.text, ctx)) files.add(d); }
-  files.add(p);
-  for (const b of builtBy) files.add(b);
-  return [...files].sort();
+export function inputsOf(x, ctx, L) {
+  return [...new Set([...readsOf(x, ctx, L), x.p, ...builtBy])].sort();
 }
 
 export function hasher(read, also = '') {
@@ -74,7 +39,7 @@ export function hashed(classes, ctx, L, read, also) {
   const hash = hasher(read, also);
   const byFile = new Map();
   return classes.map((x) => {
-    if (!byFile.has(x.file)) byFile.set(x.file, hash(inputsOf(x.file, x.p, ctx, L)));
+    if (!byFile.has(x.file)) byFile.set(x.file, hash(inputsOf(x, ctx, L)));
     return { ...x, hash: byFile.get(x.file) };
   });
 }
@@ -155,12 +120,12 @@ export function readTrxFolder(dir) {
 }
 
 export function settle(record, ran, results, ranClean, now = new Date().toISOString()) {
-  const said = { passed: [], failed: [], unknown: [] };
+  const said = { passed: [], failed: [], unknown: [], empty: [] };
   for (const x of ran) {
     const r = results.get(x.c);
     if (r?.failed) { delete record.classes[x.c]; said.failed.push(x.c); }
-    else if (r || ranClean) { record.classes[x.c] = { hash: x.hash, at: now, project: x.p, tests: r ? r.passed + r.skipped : 0 }; said.passed.push(x.c); }
-    else { delete record.classes[x.c]; said.unknown.push(x.c); }
+    else if (r) { record.classes[x.c] = { hash: x.hash, at: now, project: x.p, tests: r.passed + r.skipped }; said.passed.push(x.c); }
+    else { delete record.classes[x.c]; said[ranClean ? 'empty' : 'unknown'].push(x.c); }
   }
   return said;
 }

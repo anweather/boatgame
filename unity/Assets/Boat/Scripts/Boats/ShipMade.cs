@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The ship made as a home (task #1655's ship, brief 93): the same ship as ShipPlan's, drawn again as a place a crew lives in, beside the plain look (ShipParts, ShipLook) and shown in its place by the flag -ship-made. A dress (ShipDress) says which ship it is: her age (new from the yard, lived in after her voyages, the night before the last voyage), how far she is built on the slip, her name, whose berth is whose, the keepsakes she carries from the cities she has called at (each kind of city names its own, CityKind.keepsake), whether her sails are set and how her yards are braced. From a dress it hands out building kit recipes in the hull's frame, one for each thing that moves by itself (the hull and all that stands on it, what lies in her rooms, the wheel, each mast's yards and sails). Nothing here moves a deck, a door, a handle, a rail or a number she sails by: every place is asked of ShipPlan and ShipParts, and ShipMadeTests hold it.
+// The ship made as a home (task #1655's ship, brief 93): the same ship as ShipPlan's, drawn again as a place a crew lives in, beside the plain look (ShipParts, ShipLook) and shown in its place by the flag -ship-made. A dress (ShipDress) says which ship it is: her age (new from the yard, lived in after her voyages, the night before the last voyage), how far she is built on the slip, her name, whose berth is whose, the keepsakes she carries from the cities she has called at (each kind of city names its own, CityKind.keepsake), whether her sails are set and how her yards are braced. From a dress it hands out building kit recipes in the hull's frame, one for each thing that moves or goes by itself (the hull and all that stands on it, what lies in her rooms, the wheel, the stays by the masts that hold them, each mast, its pennant, yards and sails); played, she leaves out what the game itself puts aboard (the peg, the chart on its lectern, the charm board, her anchor). Nothing here moves a deck, a door, a handle, a rail or a number she sails by: every place is asked of ShipPlan and ShipParts, and ShipMadeTests hold it.
 public enum ShipAge { New, LivedIn, LastNight }
 
 public enum ShipStage { Keel, Ribs, Planks, DeckAndMasts, SailsAndName }
@@ -43,7 +43,7 @@ public sealed class ShipDress
     public string name = "GREYLAG";
     public CrewBerth[] berths = ShipMade.Berths;
     public string[] keepsakes = Array.ConvertAll(ShipMade.Keepsakes, k => k.gift);
-    public bool sailsSet = true, oarsDrawn = true, oarsOut, hammocksSlung;
+    public bool sailsSet = true, oarsDrawn = true, oarsOut, hammocksSlung, played;
     public float braced;
 
     public bool Has(string gift) => age != ShipAge.New && Array.IndexOf(keepsakes, gift) >= 0;
@@ -59,6 +59,8 @@ public sealed class ShipPiece
     public readonly KitRecipe recipe;
     public readonly int mast;
     public readonly bool turns, sail;
+    public bool flies;
+    public int[] heldBy = Array.Empty<int>();
 
     public ShipPiece(string name, KitRecipe recipe, int mast = -1, bool turns = false, bool sail = false)
     {
@@ -80,8 +82,11 @@ public sealed class ShipPiece
 
 public static class ShipMade
 {
-    public const string Flag = "-ship-made", WheelPiece = "wheel";
+    public const string Flag = "-ship-made", WheelPiece = "wheel", RoomsPiece = "rooms", HullPiece = "hull";
     public const int OutsideMost = 60000, InsideMost = 40000, SlungHammocks = 8, Souls = 24;
+    public const float RackInboard = 0.1f;
+
+    public static Vector3 OarRacked(int i) => ShipOars.ShippedAt(i) + Vector3.left * (Mathf.Sign(ShipOars.Ports[i].x) * RackInboard);
 
     public static readonly CrewBerth[] Berths =
     {
@@ -122,20 +127,29 @@ public static class ShipMade
         if (d.Built(ShipStage.DeckAndMasts))
         {
             ShipMadeDecks.Lay(hull, d);
-            ShipMadeRig.Stays(hull);
+            ShipMadeRig.Pole(hull);
         }
         ShipMadeRooms.Doorways(hull.r);
-        all.Add(new ShipPiece("hull", hull.r));
+        all.Add(new ShipPiece(HullPiece, hull.r));
         if (!d.Built(ShipStage.DeckAndMasts)) return all;
         var rooms = new ShipWright("the ship's rooms") { Within = true };
         ShipMadeRooms.Lay(rooms, d);
         ShipMadeRooms.Doorways(rooms.r);
-        all.Add(new ShipPiece("rooms", rooms.r));
+        all.Add(new ShipPiece(RoomsPiece, rooms.r));
         var wheel = new ShipWright("the ship's wheel");
         ShipMadeDecks.Wheel(wheel);
         all.Add(new ShipPiece(WheelPiece, wheel.r));
+        foreach (var (name, heldBy, lay) in ShipMadeRig.Stays())
+        {
+            var stay = new ShipWright(name);
+            lay(stay);
+            all.Add(new ShipPiece(name, stay.r) { heldBy = heldBy });
+        }
         foreach (var m in ShipPlan.Masts)
         {
+            var pennant = new ShipWright($"the {m.name}'s pennant");
+            ShipMadeRig.Pennant(pennant, m);
+            all.Add(new ShipPiece($"pennant {m.index}", pennant.r, m.index) { flies = true });
             var mast = new ShipWright($"the {m.name}");
             ShipMadeRig.Standing(mast, d, m);
             all.Add(new ShipPiece($"mast {m.index}", mast.r, m.index));

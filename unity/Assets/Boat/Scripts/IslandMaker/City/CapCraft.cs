@@ -88,8 +88,11 @@ public sealed class CapCraft
 
     public void Bowl(Vector3 at, float reach, float high, string look, string holds = null)
     {
-        Turned(at, look, 12, (reach * 0.45f, 0f), (reach * 0.85f, high * 0.45f), (reach, high), (reach * 0.88f, high), (reach * 0.7f, high * 0.45f), (0.001f, high * 0.2f));
-        if (holds != null) Turned(at, holds, 10, (reach * 0.86f, high * 0.72f), (reach * 0.5f, high * 0.86f), (0.001f, high * 0.92f));
+        g.Handled(reach < HandWords.CupMost ? HandWords.Cup : null, () =>
+        {
+            Turned(at, look, 12, (reach * 0.45f, 0f), (reach * 0.85f, high * 0.45f), (reach, high), (reach * 0.88f, high), (reach * 0.7f, high * 0.45f), (0.001f, high * 0.2f));
+            if (holds != null) Turned(at, holds, 10, (reach * 0.86f, high * 0.72f), (reach * 0.5f, high * 0.86f), (0.001f, high * 0.92f));
+        });
     }
 
     public void Jar(Vector3 at, float reach, float high, string look, string lid = null)
@@ -127,21 +130,24 @@ public sealed class CapCraft
 
     public void Basket(Vector3 at, float reach, float high, string holds = null, float heap = 0.5f)
     {
-        const int courses = 5;
-        g.Sheet(14, courses, (i, j) =>
+        g.Handled(reach < HandWords.CarriedMost * 0.5f ? HandWords.Basket : null, () =>
         {
-            float a = Round * i / 14f, v = j / (float)courses, s = reach * (0.78f + 0.22f * v + 0.025f * ((i + j) % 2));
-            return at + new Vector3(Mathf.Cos(a) * s, v * high, Mathf.Sin(a) * s);
-        }, (i, j) => (i / 2 + j) % 2 == 0 ? CityLooks.Plait : CityLooks.OldPlait, true);
-        Turned(at, CityLooks.OldPlait, 14, (reach * 0.97f, high * 0.98f), (reach * 1.05f, high * 1.03f), (reach * 0.93f, high * 1.04f), (reach * 0.88f, high * 0.7f), (0.001f, high * 0.5f));
-        if (holds == null) return;
-        for (int k = 0; k < 9; k++)
-        {
-            float a = 2.4f * k, d = reach * 0.62f * Mathf.Sqrt(k / 9f);
-            var p = at + new Vector3(Mathf.Cos(a) * d, high * (0.86f + heap * 0.4f * (1f - k / 9f)), Mathf.Sin(a) * d);
-            if (holds == Flesh) CapGrowth.Little(g, p, 0.09f + 0.05f * U(), 0.05f + 0.03f * U(), number + k, null, false);
-            else CapGrowth.Puffball(g, p, reach * Between(0.24f, 0.36f), number + k, holds);
-        }
+            const int courses = 5;
+            g.Sheet(14, courses, (i, j) =>
+            {
+                float a = Round * i / 14f, v = j / (float)courses, s = reach * (0.78f + 0.22f * v + 0.025f * ((i + j) % 2));
+                return at + new Vector3(Mathf.Cos(a) * s, v * high, Mathf.Sin(a) * s);
+            }, (i, j) => (i / 2 + j) % 2 == 0 ? CityLooks.Plait : CityLooks.OldPlait, true);
+            Turned(at, CityLooks.OldPlait, 14, (reach * 0.97f, high * 0.98f), (reach * 1.05f, high * 1.03f), (reach * 0.93f, high * 1.04f), (reach * 0.88f, high * 0.7f), (0.001f, high * 0.5f));
+            if (holds == null) return;
+            for (int k = 0; k < 9; k++)
+            {
+                float a = 2.4f * k, d = reach * 0.62f * Mathf.Sqrt(k / 9f);
+                var p = at + new Vector3(Mathf.Cos(a) * d, high * (0.86f + heap * 0.4f * (1f - k / 9f)), Mathf.Sin(a) * d);
+                if (holds == Flesh) CapGrowth.Little(g, p, 0.09f + 0.05f * U(), 0.05f + 0.03f * U(), number + k, null, false);
+                else CapGrowth.Puffball(g, p, reach * Between(0.24f, 0.36f), number + k, holds);
+            }
+        });
     }
 
     public void Sack(Vector3 at, float size, string look = Puff, bool open = false)
@@ -253,7 +259,7 @@ public sealed class CapCraft
         }, (_, j) => j is 1 or 3 ? band : look, true));
     }
 
-    public void Loaf(Vector3 at, float size) => CapGrowth.Boulder(g, at + Vector3.up * size * 0.3f, new Vector3(size, size * 0.62f, size * 0.7f), 180f * U(), number + n++, WornPuff);
+    public void Loaf(Vector3 at, float size) => g.Handled(HandWords.Bread, () => SmallThings.Loaf(g, at, new Vector3(size * 1.9f, size * 0.95f, size * 1.35f), WornPuff, 180f * U(), Puff));
 
     public void Eel(Vector3 a, Vector3 b, float round, string look = CityLooks.Smoked)
     {
@@ -316,7 +322,7 @@ public sealed class CapCraft
         Lie(new Vector3(0f, high * 1.25f, 0f), 90f, sleeps, piece);
     });
 
-    bool Windowed(float x, float wide)
+    public bool Windowed(float x, float wide)
     {
         var p = World(new Vector3(x, 0f, 0f));
         var m = room.Middle;
@@ -357,9 +363,9 @@ public sealed class CapCraft
         if (Windowed(x, wide)) return false;
         foreach (float y in heights)
         {
-            g.Sheet(10, 1, (i, j) => OnWall(x + (i / 10f - 0.5f) * wide, y, j == 0 ? -0.03f : 0.2f * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 10f, 0.06f, 0.94f)), 0.35f)), (_, _) => Shelf);
-            g.Sheet(10, 1, (i, j) => OnWall(x + (i / 10f - 0.5f) * wide, y - 0.045f * (1 - j) - 0.02f, j == 0 ? -0.03f : 0.2f * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 10f, 0.06f, 0.94f)), 0.35f)), (_, _) => CityLooks.CapGill, false, true);
-            g.Leaf(10, 1, (i, j) => OnWall(x + (i / 10f - 0.5f) * wide, y - 0.02f * j, 0.2f * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 10f, 0.06f, 0.94f)), 0.35f)), Puff);
+            g.Sheet(10, 1, (i, j) => OnWall(x + (i / 10f - 0.5f) * wide, y, j == 0 ? -0.03f : 0.2f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 10f, 0.06f, 0.94f))), 0.35f)), (_, _) => Shelf);
+            g.Sheet(10, 1, (i, j) => OnWall(x + (i / 10f - 0.5f) * wide, y - 0.045f * (1 - j) - 0.02f, j == 0 ? -0.03f : 0.2f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 10f, 0.06f, 0.94f))), 0.35f)), (_, _) => CityLooks.CapGill, false, true);
+            g.Leaf(10, 1, (i, j) => OnWall(x + (i / 10f - 0.5f) * wide, y - 0.02f * j, 0.2f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 10f, 0.06f, 0.94f))), 0.35f)), Puff);
         }
         return true;
     }

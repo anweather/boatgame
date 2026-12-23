@@ -19,6 +19,7 @@ public class VillagePeoplePart : ScenePart
         people.crowd = All("Crowd");
         people.whole = All("Whole");
         people.crowdLook = Shader.Find("Boat/Crowd Person");
+        people.talkLetters = SceneKit.Mat("Talk letters", Shader.Find("Boat/WordsInAir"), Color.white);
     }
 
     static TextAsset Text(string file) => AssetDatabase.LoadAssetAtPath<TextAsset>(People + "/" + file);

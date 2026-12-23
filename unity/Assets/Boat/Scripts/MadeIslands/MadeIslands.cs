@@ -56,9 +56,15 @@ public sealed class MadeGround : IMadeGround
         return paths;
     }
 
-    public Color Look(MadeLook look) => shape.recipe.biome.Look(GroundOf(look)).colour;
+    public Color? trodden;
 
-    public Color Look(MadeLook look, Vector2 local) => shape.hinterland != null && shape.hinterland.Looks(shape, GroundOf(look), local, out var c) ? c : Look(look);
+    public Color Look(MadeLook look) => look == MadeLook.Road && trodden.HasValue ? trodden.Value : shape.recipe.biome.Look(GroundOf(look)).colour;
+
+    public System.Func<MadeLook, Vector2, Color, Color> covers;
+
+    public Color Look(MadeLook look, Vector2 local) => covers == null ? Worked(look, local) : covers(look, local, Worked(look, local));
+
+    Color Worked(MadeLook look, Vector2 local) => shape.hinterland != null && shape.hinterland.Looks(shape, GroundOf(look), local, out var c) ? c : Look(look);
 
     public Color LookAt(Vector2 local) => shape.recipe.biome.Look(shape.GroundAt(local)).colour;
 
@@ -541,7 +547,7 @@ public sealed class MadeIslands : IIslandSource
                 if (!w.bySquare.TryGetValue(at, out var list)) w.bySquare[at] = list = new List<PlacedIsland>();
                 list.Add(p);
             }
-            w.sites = WorldSites.Make(worldSeed, placed);
+            w.sites = WorldSites.Make(worldSeed, placed, eveningDoor: world.Options.eveningDoor);
             w.sites.LayWays(handMade);
             worlds[worldSeed] = w;
             return w;
@@ -648,6 +654,15 @@ public sealed class MadeIslands : IIslandSource
     {
         var w = Of(worldSeed);
         lock (w) return w.plans.TryGetValue(key, out var s) ? s : null;
+    }
+
+    public IslandSites SitesOn(int worldSeed, IMadeGround ground)
+    {
+        var w = Of(worldSeed);
+        lock (w)
+            foreach (var (key, plan) in w.made)
+                if (plan.made == ground) return w.plans.TryGetValue(key, out var s) ? s : null;
+        return null;
     }
 
     public CityPlan CityPlanOf(int worldSeed, int key, out IslandShape shape)
@@ -857,9 +872,9 @@ public sealed class MadeIslands : IIslandSource
         return true;
     }
 
-    KeptLand KeptLandOf(int worldSeed, int key)
+    KeptLand KeptLandOf(int worldSeed, PlacedIsland p)
     {
-        lock (keptLand) return keptLand.TryGetValue((worldSeed, key), out var land) ? land : null;
+        lock (keptLand) return keptLand.TryGetValue((worldSeed, p.key), out var land) ? land : world.Options.eveningDoor ? WorldSites.NobodyLivesOn(p) : null;
     }
 
     (IslandShape shape, IslandSites sites) Settle(Laid w, PlacedIsland p, out bool wasKept)
@@ -870,7 +885,7 @@ public sealed class MadeIslands : IIslandSource
                 wasKept = false;
                 return had;
             }
-        return IslandsKept.SettledIn(IslandsKept.Folder, IslandsKept.Fingerprint, w.seed, p.key, p.recipe, w.sites.GrantOf(p), w.sites.OrderOf(p), out wasKept, KeptLandOf(w.seed, p.key));
+        return IslandsKept.SettledIn(IslandsKept.Folder, IslandsKept.Fingerprint, w.seed, p.key, p.recipe, w.sites.GrantOf(p), w.sites.OrderOf(p), out wasKept, KeptLandOf(w.seed, p));
     }
 
     IslandPlan Make(Laid w, PlacedIsland p)
@@ -909,6 +924,7 @@ public sealed class MadeIslands : IIslandSource
         var ground = new MadeGround(shape, plan.half, step);
         if (background) ground.Warm();
         plan.made = ground;
+        IslandPlantsHanded.Fill(plan, shape, sites, w.seed, ground);
         lock (took) parts[(w.seed, p.key)] = (t1 - t0, t2 - t1, t3 - t2, Clock() - t3);
         lock (w)
         {

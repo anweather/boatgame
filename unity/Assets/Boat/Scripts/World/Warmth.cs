@@ -43,7 +43,7 @@ public static class Warmth
 
     public static double DaysEast(float x) => System.Math.Round(HoursEast(x) * 3600.0) / (HoursADay * 3600.0);
 
-    public static float LocalHour(float homeHour, float x) => Mathf.Repeat(homeHour + HoursEast(x), HoursADay);
+    public static float LocalHour(float homeHour, float x) => SlowSun.Now.LocalHour(homeHour, HoursEast(x));
 
     public static float Latitude(float y)
     {

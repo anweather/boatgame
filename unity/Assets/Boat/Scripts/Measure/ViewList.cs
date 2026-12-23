@@ -99,6 +99,13 @@ public static class ViewList
         return f;
     }
 
+    static float WindLevel(string s, string what)
+    {
+        float level = Number(s, what);
+        if (level < 0f || level > SeaWeather.MaxStrength) throw new System.FormatException(string.Format(Inv, "{0}: wind={1} is no level: 0 to {2}, where 2 is {3} m/s and 4 a gale of {4} m/s", what, s, SeaWeather.MaxStrength, SeaWeather.Speeds[2], SeaWeather.Speeds[4]));
+        return level;
+    }
+
     public static List<ViewSpec> Parse(string text)
     {
         var views = new List<ViewSpec>();
@@ -172,7 +179,7 @@ public static class ViewList
                     break;
                 }
                 case "fog": v.fog = Number(value, v.name); break;
-                case "wind": v.wind = Number(value, v.name); break;
+                case "wind": v.wind = WindLevel(value, v.name); break;
                 case "windto": v.windTo = Number(value, v.name); break;
                 case "world": v.worldKm = value == "flat" ? 0f : Number(value, v.name); break;
                 case "loose": v.loose = Number(value, v.name); break;

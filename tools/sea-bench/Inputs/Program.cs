@@ -25,11 +25,26 @@ public static class SeaInputs
 
     public static int Main(string[] args)
     {
+        if (args.Length < 2 || args[0] != "many") return One(args);
+        foreach (var line in File.ReadLines(args[1]))
+        {
+            if (line.Trim().Length == 0) continue;
+            textures.Clear();
+            globals.Clear();
+            given.Clear();
+            One(line.Split('\t'));
+        }
+        return 0;
+    }
+
+    static int One(string[] args)
+    {
         if (args.Length < 1)
         {
             Console.Error.WriteLine("usage: seainputs <folder> sky=<folder> [name=value ...]");
             return 2;
         }
+        if (args[0] == "beach") return BeachLand.Make(args[1], args[2], int.Parse(args[3], CultureInfo.InvariantCulture));
         folder = args[0];
         for (int i = 1; i < args.Length; i++)
         {
@@ -93,6 +108,7 @@ public static class SeaInputs
         waves.Advance(world, ox, oz);
 
         Waves(waves, seed, weather, ox);
+        if (Number("surf", 0f) > 0f) Surfs(waves);
         if (given.GetValueOrDefault("bed", "") == "home") Bed(seed, waves);
         eye.y += Boat(waves, at2, ox, oz, (int)Number("wake-steps", 480f));
         Global("_SeaGlow", SeaGlow.Shown(Number("glow", 0f), Number("thick", 1f)));
@@ -107,6 +123,8 @@ public static class SeaInputs
         Whirls(seed, ox, oz, world);
         SmallWavesGlobals(seed, world, weather, ox, oz);
         string foam = Foam(waves, eye, world, weather, glass, ox, oz);
+        string washed = Washed(waves, world, ox, oz);
+        string spray = Sprayed(seed, waves, eye, yaw, world, weather, ox, oz);
         Material();
         LightAndAir(sky, held.Everywhere != null, here, hour, at2, seed, weatherNow, pace, held, first);
         Global("_EffectTime", EffectClock.Wrapped(world));
@@ -117,10 +135,21 @@ public static class SeaInputs
         var sb = new StringBuilder("{\n");
         sb.Append($"  \"weather\": {{ \"wind\": {F(weather.windStrength)}, \"speed\": {F(weather.WindSpeed)}, \"toward\": {F(Mathf.Repeat(Mathf.Atan2(weather.windToward.x, weather.windToward.y) * Mathf.Rad2Deg, 360f))}, \"gusts\": {F(weather.gusts)}, \"swell\": {F(weather.swellHeight)}, \"swellLength\": {F(weather.swellLength)}, \"storm\": {F(here.storm)}, \"overcast\": {F(here.Seen.overcast)}, \"significant\": {F(waves.SignificantHeight)}, \"drawn\": {waves.drawn}, \"stormSwells\": {storms.count}, \"glass\": {F(glass)}, \"calm\": {(calmOn ? "true" : "false")} }},\n");
         sb.Append($"  \"foam\": {foam},\n");
+        sb.Append($"  \"washed\": {washed},\n");
+        sb.Append($"  \"spray\": [{spray}],\n");
         sb.Append("  \"textures\": {\n").Append(string.Join(",\n", textures)).Append("\n  },\n");
         sb.Append("  \"globals\": {\n").Append(string.Join(",\n", globals)).Append("\n  }\n}\n");
         File.WriteAllText(Path.Combine(folder, "sea.json"), sb.ToString());
         return 0;
+    }
+
+    static void Surfs(SeaWaves w)
+    {
+        T Of<T>(string field) => (T)typeof(SeaWaves).GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(w);
+        var toward = Of<Vector2>("meanToward");
+        Global("_SeaSurf", Of<float>("surfPeriodA"), Of<float>("surfPeriodB"), Of<float>("surfBlend"), w.drawn > 0 ? 1f : 0f);
+        Global("_SeaSurfPhase", (float)Of<double>("surfPhaseA"), (float)Of<double>("surfPhaseB"), toward.x, toward.y);
+        Global("_SeaSurfWash", (float)Of<double>("surfWashA"), (float)Of<double>("surfWashB"), 0f, 0f);
     }
 
     static void Waves(SeaWaves w, int seed, SeaWeather weather, double ox)
@@ -280,12 +309,39 @@ public static class SeaInputs
         Global("_BenchLand", (float)triangles.Count);
         Global("_SeaBedRect", x0, z0, 1f / side, 1f);
         Global("_SeaBedShown", 1f);
-        double Of(string name) => Convert.ToDouble(typeof(SeaWaves).GetField(name, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(waves));
-        var toward = (Vector2)typeof(SeaWaves).GetField("meanToward", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(waves);
-        Global("_SeaSurf", (float)Of("surfPeriodA"), (float)Of("surfPeriodB"), (float)Of("surfBlend"), 1f);
-        Global("_SeaSurfPhase", (float)Of("surfPhaseA"), (float)Of("surfPhaseB"), toward.x, toward.y);
-        Global("_SeaSurfWash", (float)Of("surfWashA"), (float)Of("surfWashB"), 0f, 0f);
+        foreach (var (name, v) in Surfs(waves)) Global(name, v);
         Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "seainputs: home {0:0},{1:0}, its reef {2:0} m out, half {3:0} m", plan.centre.x, plan.centre.y, plan.reefAt, plan.half));
+    }
+
+    static (string name, float[] v)[] Surfs(SeaWaves waves)
+    {
+        float Of(string name) => (float)Convert.ToDouble(typeof(SeaWaves).GetField(name, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(waves));
+        var toward = (Vector2)typeof(SeaWaves).GetField("meanToward", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(waves);
+        return new[]
+        {
+            ("_SeaSurf", new[] { Of("surfPeriodA"), Of("surfPeriodB"), Of("surfBlend"), 1f }),
+            ("_SeaSurfPhase", new[] { Of("surfPhaseA"), Of("surfPhaseB"), toward.x, toward.y }),
+            ("_SeaSurfWash", new[] { Of("surfWashA"), Of("surfWashB"), 0f, 0f }),
+        };
+    }
+
+    static string Washed(SeaWaves waves, double world, double ox, double oz)
+    {
+        if (!given.ContainsKey("beach")) return "null";
+        const float step = 0.25f;
+        int steps = Mathf.RoundToInt(Number("wet-seconds", 90f) / step);
+        Vector4[] a = new Vector4[SeaWaves.MaxDrawn], b = new Vector4[SeaWaves.MaxDrawn], seam = new Vector4[SeaWaves.MaxDrawn];
+        foreach (var (name, v) in Surfs(waves)) Global(name, v);
+        var moments = new List<string>();
+        for (int n = 1; n <= steps; n++)
+        {
+            waves.Advance(world - (steps - n) * (double)step, ox, oz);
+            SeaPublished.Waves(waves, a, b, seam);
+            moments.Add($"    {{ \"_SeaWaveSetB\": {List(Flat(b))}, \"_SeaWaveSeam\": {List(Flat(seam))}, {string.Join(", ", Array.ConvertAll(Surfs(waves), s => $"\"{s.name}\": {List(s.v)}"))} }}");
+        }
+        var afloat = Array.ConvertAll(given["afloat"].Split(','), v => float.Parse(v, CultureInfo.InvariantCulture));
+        Global("_BenchAfloatHigh", waves.Sample(new Vector2((float)(afloat[0] - ox), (float)(afloat[1] - oz))).height);
+        return $"{{ \"step\": {F(step)}, \"moments\": [\n{string.Join(",\n", moments)}\n  ] }}";
     }
 
     static float[] Textures(int seed)
@@ -512,6 +568,28 @@ public static class SeaInputs
         return $"{{ \"torn\": {(torn > 0f ? "true" : "false")}, \"steps\": {steps}, \"step\": {F(dt)}, \"side\": {FoamSide}, \"played\": {(played ? "true" : "false")}, \"moments\": [\n{string.Join(",\n", moments)}\n  ] }}";
     }
 
+    static string Sprayed(int seed, SeaWaves waves, Vector3 eye, float yaw, double world, SeaWeather weather, double ox, double oz)
+    {
+        if (Number("spray", 0f) <= 0f) return "";
+        var gusts = new WindGusts();
+        gusts.Set(seed, world);
+        bool torn = Number("torn", 0f) > 0f && Number("spray", 0f) < 2f;
+        var laid = new SprayLaid(waves, ox, oz, at => gusts.At(at, weather.gusts), torn);
+        laid.Run(new SprayFlecks { tornNear = torn }, eye, weather.Wind, weather.windStrength, world, SprayLaid.Longest);
+        float pitch = Number("pitch", 0f) * Mathf.Deg2Rad;
+        var ahead = new Vector3(Mathf.Sin(yaw) * Mathf.Cos(pitch), Mathf.Sin(pitch), Mathf.Cos(yaw) * Mathf.Cos(pitch));
+        var said = new List<string>();
+        foreach (var (name, corners, triangles) in laid.Laid(eye, ahead))
+        {
+            Raw($"{name}-vertices.bin", corners);
+            var bytes = new byte[triangles.Length * 4];
+            Buffer.BlockCopy(triangles, 0, bytes, 0, bytes.Length);
+            File.WriteAllBytes(Path.Combine(folder, $"{name}-triangles.bin"), bytes);
+            said.Add($"{{ \"name\": \"{name}\", \"count\": {triangles.Length} }}");
+        }
+        return string.Join(", ", said);
+    }
+
     static void Material()
     {
         foreach (var line in File.ReadAllLines(given["material"]))
@@ -558,8 +636,9 @@ public static class SeaInputs
         Global("_StormGrade", grade);
         Global("_RaysFaded", 1f - air.RaysCaught);
 
+        bool duskSteady = sky.GetProperty("_DuskSteady")[0].GetSingle() > 0.5f;
         var shine = SunBase.linear;
-        var t = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, sun.y);
+        var t = SunsDisc.Through(sun, duskSteady);
         var warm = Sky.SunWarmth(sun.y);
         var key = sky.GetProperty("_SunDirection");
         bool moonlit = sky.GetProperty("_SunDisc")[0].GetSingle() < 0.5f;
@@ -567,7 +646,7 @@ public static class SeaInputs
         {
             var moon = sky.GetProperty("_SunColor");
             sun = new Vector3(key[0].GetSingle(), key[1].GetSingle(), key[2].GetSingle());
-            t = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, sun.y);
+            t = SunsDisc.Through(sun, duskSteady);
             warm = Sky.SunWarmth(sun.y);
             throughFog = Mathf.Exp(-depth / Mathf.Max(sun.y, WeatherHereNow.SunLowest));
             shine = new Color(moon[0].GetSingle(), moon[1].GetSingle(), moon[2].GetSingle()) * (1f / (SunIntensity * adapt));
@@ -575,7 +654,8 @@ public static class SeaInputs
         var lin = shine;
         float strength = SunIntensity * adapt * Mathf.Lerp(1f, 0.3f, seen.Dark) * Mathf.Lerp(1f, 0.7f, seen.overcast) * veiled * Mathf.Lerp(1f, 0.4f, seen.stratus) * throughFog;
         Global("_BenchSunLight", lin.r * t.x * warm.x * strength, lin.g * t.y * warm.y * strength, lin.b * t.z * warm.z * strength, 1f);
-        Global("_MainLightPosition", sun.x, sun.y, sun.z, 0f);
+        var shines = SunsDisc.Way(sun, duskSteady);
+        Global("_MainLightPosition", shines.x, shines.y, shines.z, 0f);
         float dry = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 0.75f, seen.humidity));
         float veil = (1f - seen.overcast) * (1f - seen.mid) * (1f - seen.rainSheet) * (1f - seen.stratus) * (1f - 0.5f * seen.high);
         float soon = Mathf.Asin(Mathf.Clamp(Sky.SunDirection(hour + 1f / 60f, Warmth.Latitude(at.y)).y, -1f, 1f));

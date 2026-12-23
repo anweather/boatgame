@@ -5,6 +5,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
+[NonParallelizable]
 public class HomeVillageAliveTests
 {
     const int Day = 3;
@@ -36,6 +37,46 @@ public class HomeVillageAliveTests
     }
 
     static float At(float hour) => hour * alive.secondsAnHour;
+
+    [Test]
+    public void UnderTheSlowSunTheyWalkHomeAtDuskAsFastAsUnderTheEvenOne()
+    {
+        float Pace(HomeVillageAlive v)
+        {
+            var paces = v.life.people.SelectMany(p => p.stays).Where(s => s.Walks && s.Metres > 5f && s.from > v.SecondsAt(17.2f) && s.from < v.SecondsAt(20.5f)).Select(s => s.Pace).OrderBy(x => x).ToList();
+            Assert.Greater(paces.Count, 10);
+            Assert.That(paces[0], Is.GreaterThan(0.9f), "nobody crawls");
+            Assert.That(paces[^1], Is.LessThan(2.6f), "nobody flies");
+            return paces[paces.Count / 2];
+        }
+        float even = Pace(alive), slow;
+        SlowSun.Use(new SlowSun(SlowSun.Asked));
+        try
+        {
+            slow = Pace(HomeVillageAlive.Of(IslandPlan.Home(1), rows, frames, Day));
+        }
+        finally
+        {
+            SlowSun.Use(SlowSun.None);
+        }
+        TestContext.Out.WriteLine($"the middle walk at dusk: {even:0.00} m a second under the even sun, {slow:0.00} under the slow one");
+        Assert.AreEqual(even, slow, 0.12f);
+    }
+
+    [Test]
+    public void TheHourReadOffTheirClockIsTheSkysUnderAnySun([Values(1f, 3f)] float times)
+    {
+        SlowSun.Use(times > 1f ? new SlowSun(times) : SlowSun.None);
+        try
+        {
+            foreach (float hour in new[] { 5.5f, 9f, 12f, 17.3f, 18.4f, 19.2f, 20f }) Assert.AreEqual(hour, alive.HourAt(alive.SecondsAt(hour)), 0.01f, $"at {hour}");
+            if (times > 1f) Assert.Greater(Mathf.Abs(alive.SecondsAt(18.4f) / alive.secondsAnHour - 18.4f), 0.3f, "at dusk their clock is not the sky's hour");
+        }
+        finally
+        {
+            SlowSun.Use(SlowSun.None);
+        }
+    }
 
     [Test]
     public void EverybodyIsOneOfTheFortyOfTheirOwnAgeAndNobodyIsTwoOfThem()

@@ -5,7 +5,7 @@ public static class LowGrip
 {
     public const float AllBelow = 0.55f, NoneAbove = 0.9f, Takes = 0.45f;
     public const float OverTheHeel = 0.17f, KneeHigh = 0.065f, KneesApart = 0.11f, FootAhead = 0.36f, FootAside = 0.14f, LeastLean = 4f, MostLean = 38f, TuckedToes = 70f, LaidFeet = 100f;
-    public const float ArmUsed = 0.93f, MostLower = 0.2f, HeadKeepsUp = 0.9f;
+    public const float ArmUsed = 0.93f, MostLower = 0.2f, HeadKeepsUp = 0.9f, Toes = 0.17f;
 
     public readonly struct Build
     {
@@ -92,6 +92,8 @@ public static class LowGrip
         lean = Mathf.Lerp(a.lean, b.lean, share),
         headUp = Mathf.Lerp(a.headUp, b.headUp, share),
     };
+
+    public static float RoomFromABeam(in Build b, float eyesHigh, float stands, float share, float faces) => Mathf.Lerp(stands, Mathf.Clamp(OneKnee(b, eyesHigh, 0).rightAnkle.z + Toes, 0f, stands), share * Mathf.Clamp01(faces));
 
     static Vector3 Lifted(Vector3 a, Vector3 b, float share)
     {

@@ -52,16 +52,7 @@ public sealed partial class StiltQuarterWorks
 
     float LevelBy(string way, Vector2 p) => plan.Way(way).At(Along(plan.Way(way), p)).level;
 
-    static void Bench(KitRecipe r, Vector3 at, float turn, float wide, bool back = false)
-    {
-        var by = Quaternion.Euler(0f, turn, 0f);
-        r.Begin(KitPart.Plank, Pale);
-        r.Add(SolidShape.Box, Pale, at + Vector3.up * 0.44f, new Vector3(wide, 0.08f, 0.4f), by);
-        foreach (float s in new[] { -0.36f, 0.36f }) r.Add(SolidShape.Box, Mangrove, at + by * new Vector3(s * wide, 0.2f, 0f), new Vector3(0.14f, 0.4f, 0.34f), by);
-        if (!back) return;
-        r.Add(SolidShape.Box, Grey, at + by * new Vector3(0f, 0.8f, 0.24f), new Vector3(wide, 0.16f, 0.05f), by);
-        foreach (float s in new[] { -0.42f, 0.42f }) StiltParts.Bar(r, Grey, at + by * new Vector3(s * wide, 0f, 0.18f), at + by * new Vector3(s * wide, 0.92f, 0.28f), 0.07f);
-    }
+    static void Bench(KitRecipe r, Vector3 at, float turn, float wide, bool back = false) => SmallThings.Bench(r, at, turn, wide, Pale, Mangrove, back ? Grey : null);
 
     IEnumerable<Laid> RainCups()
     {
@@ -503,11 +494,14 @@ public sealed partial class StiltQuarterWorks
             var way = (p - StiltQuarter.At(new(240f, 150f), 0f, 40f)).normalized;
             var side = new Vector2(-way.y, way.x);
             StiltParts.Bar(r, Mangrove, laid.In(p - side * 0.75f, top - 0.25f), laid.In(p + side * 0.75f, top - 0.2f), 0.1f);
-            foreach (float s in new[] { -0.6f, -0.2f, 0.3f, 0.65f })
+            r.Handled(HandWords.Rattle, () =>
             {
-                StiltParts.Bar(r, CityLooks.Rope, laid.In(p + side * s, top - 0.24f), laid.In(p + side * s, top - 0.62f), 0.02f);
-                r.Add(SolidShape.Cone, Shell, laid.In(p + side * s, top - 0.7f), new Vector3(0.15f, 0.24f, 0.15f), Quaternion.identity);
-            }
+                foreach (float s in new[] { -0.6f, -0.2f, 0.3f, 0.65f })
+                {
+                    StiltParts.Bar(r, CityLooks.Rope, laid.In(p + side * s, top - 0.24f), laid.In(p + side * s, top - 0.62f), 0.02f);
+                    r.Add(SolidShape.Cone, Shell, laid.In(p + side * s, top - 0.7f), new Vector3(0.15f, 0.24f, 0.15f), Quaternion.identity);
+                }
+            });
             if (n % 3 == 0) StiltParts.Heron(r, laid.In(p, top + 0.02f), 0.85f, Bearing(side), CityLooks.Dulled);
             else r.Add(SolidShape.Cone, Shell, laid.In(p, top + 0.18f), new Vector3(0.34f, 0.4f, 0.34f), Quaternion.identity);
             yield return laid;

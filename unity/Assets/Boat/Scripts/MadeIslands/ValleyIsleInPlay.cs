@@ -11,10 +11,17 @@ public static class ValleyIsleInPlay
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Begin()
     {
+        string folder = Folder;
+        if (StartPlace.Away) LowWork.Run(() => HandIn(folder));
+        else HandIn(folder);
+    }
+
+    static void HandIn(string folder)
+    {
         double began = GameClock.WorkerSeconds;
         try
         {
-            var dress = ValleyIsleDress.HandIn(IslandWorld.Current, Folder);
+            var dress = ValleyIsleDress.HandIn(IslandWorld.Current, folder);
             Seconds = (float)(GameClock.WorkerSeconds - began);
             Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "VALLEY ISLE handed in: read and dressed ({0}, {1} places) in {2:0.00} s", dress.biome.id, dress.places.Count, Seconds));
         }

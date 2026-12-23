@@ -24,6 +24,15 @@ public class MenuWordsTests
     }
 
     [Test, Category("Smoke")]
+    public void TheLogSaysWhereACrewMateWasSaved()
+    {
+        Assert.AreEqual(", ashore", MenuWords.WhereSaved(false, true, 0));
+        Assert.AreEqual(", aboard the ship", MenuWords.WhereSaved(true, true, 0));
+        Assert.AreEqual(", aboard own raft 2", MenuWords.WhereSaved(true, false, 1));
+        Assert.AreEqual(", aboard", MenuWords.WhereSaved(true, false, -1));
+    }
+
+    [Test, Category("Smoke")]
     public void TheKeysPageTeachesLookingThrowingAndTheMenuOnEachDeviceAndWhereANoteIsKept()
     {
         foreach (bool pad in new[] { false, true })

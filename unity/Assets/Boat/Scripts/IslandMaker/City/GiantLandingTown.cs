@@ -195,6 +195,7 @@ public static class GiantLandingTown
         GiantGrowth.Pole(g, V(-1f, y + 1.68f, 0f), V(1f, y + 1.68f, 0f), 0.05f, seed);
         foreach (float x in new[] { -0.48f, 0.48f }) CapGrowth.Rope(g, V(x, y + 1.66f, 0f), V(x, y + 0.46f, 0f), 0f, 0.035f, 1);
         for (int k = 0; k < 3; k++) GiantGrowth.Pole(g, V(-0.6f, y + 0.44f, -0.12f + 0.12f * k), V(0.6f, y + 0.44f, -0.12f + 0.12f * k), 0.055f, k);
+        r.Rest(V(0f, y + 0.49f, 0f), 180f, RestPose.Seat, 2);
         return r;
     }
 
@@ -309,7 +310,7 @@ public static class GiantLandingTown
         Vector3 Hull(float u, float v, float inset)
         {
             float a = Mathf.PI * u, full = Mathf.Pow(Mathf.Max(0f, 1f - Mathf.Pow(Mathf.Abs(v), 2.4f)), 0.62f);
-            return V(-Mathf.Cos(a) * (across * full - inset), y + deep * (1f - Mathf.Pow(Mathf.Sin(a), 0.62f) * Mathf.Lerp(0.35f, 1f, full)) + 0.42f * Mathf.Pow(Mathf.Abs(v), 2.6f) + inset * Mathf.Sin(a), v * along);
+            return V(-Mathf.Cos(a) * (across * full - inset), y + deep * (1f - Mathf.Pow(Mathf.Max(0f, Mathf.Sin(a)), 0.62f) * Mathf.Lerp(0.35f, 1f, full)) + 0.42f * Mathf.Pow(Mathf.Abs(v), 2.6f) + inset * Mathf.Sin(a), v * along);
         }
         g.Sheet(12, 14, (i, j) => Hull(i / 12f, -1f + j / 7f, 0f), (i, j) => j % 4 == 0 ? CityLooks.OldScale : Scale, false, true, (i, j) => i > 6 && j is 8 or 9 && i < 10);
         g.Sheet(12, 14, (i, j) => Hull(i / 12f, -1f + j / 7f, 0.05f), (_, _) => CityLooks.ScaleInner, false, false, (i, j) => i > 6 && j is 8 or 9 && i < 10);
@@ -351,6 +352,7 @@ public static class GiantLandingTown
         {
             foreach (float x in new[] { -1f, 1f }) CapGrowth.Rope(g, V(x, y + 2.05f, 0f), V(x, y + 0.42f, z), 0f, 0.028f, 1);
             foreach (float o in new[] { -0.09f, 0.05f }) GiantGrowth.Pole(g, V(-1.15f, y + 0.4f, z + o), V(1.15f, y + 0.4f, z + o), 0.06f, seed);
+            r.Rest(V(0f, y + 0.46f, z), z < 0f ? 0f : 180f, RestPose.Seat, 2);
         }
         Whole(g, () => { for (int k = 0; k < 4; k++) g.Tube(new[] { V(-0.6f + 0.4f * k, y + 0.75f, 0.1f * (k % 2)), V(-0.6f + 0.4f * k, y + 0.88f, 0.1f * (k % 2)) }, t => 0.045f + 0.02f * t, 8, (_, _) => Pearl); });
         GiantGrowth.Lamp(r, g, V(0f, y + 2.05f, 0f), 0.35f, 0.2f);

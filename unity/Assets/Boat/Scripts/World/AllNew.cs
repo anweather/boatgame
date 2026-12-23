@@ -1,0 +1,75 @@
+using System;
+using System.Collections.Generic;
+
+// Everything new in one game (-all-new): the parts written behind switches of their own, each switch added to the command line as if it had been typed, so that every part reads it as it always did; -not and a part's name leaves that one out (-all-new -not beach talk), also one of the looks -all-looks turns on (AllLooks), and a switch typed with its own number keeps it. Without -all-new the command line is what was typed.
+public static class AllNew
+{
+    public const string Flag = "-all-new", Without = "-not";
+
+    public static readonly NewPart[] Parts =
+    {
+        new("all-looks", "the new looks of the sky and the sea"),
+        new("slow-sun", "the slow sun at dusk and dawn"),
+        new("beach", "the beach and the shallows"),
+        new("raft-made", "the raft made a home"),
+        new("ship-made", "the crew's ship as a home"),
+        new("home-village-made", "the home village as made"),
+        new("people", "the people"),
+        new("talk", "the village speaks when a hand is raised"),
+        new("made-islands", "the made islands"),
+        new("broken-cliffs", "the islands' cliffs in broken rock"),
+        new("evening-door-rock", "the Evening Door in broken rock"),
+        new("island-plants", "the ordinary islands planted as places of their own"),
+        new("town-hands", "what hands can do in a town (a town is asked for with -town)"),
+    };
+
+    static bool Typed(string[] args, string flag) => Array.IndexOf(args, flag) >= 0;
+
+    static string FlagOf(string name) => name.StartsWith("-") ? name : "-" + name;
+
+    public static List<string> LeftOut(string[] args)
+    {
+        var names = new List<string>();
+        for (int i = 0; i < args.Length; i++)
+            if (args[i] == Without)
+                for (int k = i + 1; k < args.Length && args[k].Length > 0 && args[k][0] != '-'; k++) names.Add(FlagOf(args[k]));
+        return names;
+    }
+
+    public static string[] Given(string[] typed)
+    {
+        if (!Typed(typed, Flag)) return typed;
+        var left = LeftOut(typed);
+        var all = new List<string>(typed);
+        foreach (var p in Parts)
+            if (!Typed(typed, p.flag) && !left.Contains(p.flag)) all.Add(p.flag);
+        return all.ToArray();
+    }
+
+    public static string Said(string[] given)
+    {
+        var on = new List<string>();
+        var off = new List<string>();
+        foreach (var p in Parts) (Typed(given, p.flag) ? on : off).Add($"{p.what} ({p.flag})");
+        if (on.Count == 0) return null;
+        string said = $"NEW PARTS on: {string.Join(", ", on)}; off: {(off.Count > 0 ? string.Join(", ", off) : "none")}";
+        if (!Typed(given, Flag)) return said;
+        var others = LeftOut(given).FindAll(n => Array.FindIndex(Parts, p => p.flag == n) < 0);
+        var unknown = others.FindAll(n => Array.FindIndex(CommandLine.Switches, w => w.name == n) < 0);
+        var looks = others.FindAll(n => !unknown.Contains(n));
+        if (looks.Count > 0) said += $"; looks left out: {string.Join(", ", looks)}";
+        if (unknown.Count > 0) said += $"; {Without} names no part: {string.Join(", ", unknown)}";
+        return said;
+    }
+}
+
+public readonly struct NewPart
+{
+    public readonly string flag, what;
+
+    public NewPart(string name, string what)
+    {
+        flag = "-" + name;
+        this.what = what;
+    }
+}

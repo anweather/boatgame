@@ -3938,6 +3938,7 @@ MonoBehaviour:
   - {fileID: 4900000, guid: b13fcc7cc03d378c2845429dad00c3e9, type: 3}
   - {fileID: 4900000, guid: c514278c89da69a52889e83a3fe6c1ee, type: 3}
   crowdLook: {fileID: 4800000, guid: 39f6eff04a765d4eda603067f0cd3269, type: 3}
+  talkLetters: {fileID: 2100000, guid: 380c281caa83d4e409affe9727f2d58d, type: 2}
   shownWhole: 0
   shownBaked: 0
   shownPlain: 0
@@ -4101,6 +4102,7 @@ MonoBehaviour:
   palmLeaf: {fileID: 2100000, guid: 8bb78f35f1c29ab4abe68cf638dfc3e9, type: 2}
   palmFrond: {fileID: 2100000, guid: 1b74c18a6117a3a4aabe87c363c66b5f, type: 2}
   seed: 1
+  brokenCliff: {fileID: 2100000, guid: b3101a9eabc4844498c0ec4ec649482b, type: 2}
   cliffRock: {fileID: 2100000, guid: 05ef51c1fde709443925e2959c83ebe2, type: 2}
   fallsWater: {fileID: 2100000, guid: 7a7d69f30ebd04b468673fd97a03b451, type: 2}
   fallsMist: {fileID: 2100000, guid: 6d72963b1bcc045268761860fe907ee6, type: 2}

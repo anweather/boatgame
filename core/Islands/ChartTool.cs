@@ -1,4 +1,4 @@
-// The chart tool (H10, H12): `chart <seed> <voyage> [folder] [made|squares]` sails a scripted voyage on a world and draws the crew's chart as it stands: at the start on the wreck cay, after the first crossing to the village (landed at the dock, walked up to the village, where a person names the three islands nearest), after ten islands landed on and climbed, and with the whole chart unlocked; it prints each sheet's span, its step and redraws, the knotted cord's reading in days, the least island size, the names written, the saved chart's size, what keeping the chart costs while sailing and the deeds the chart tells home's asks (ChartDeeds).
+// The chart tool (H10, H12): `chart <seed> <voyage> [folder] [made|squares]` sails a scripted voyage on a world and draws the crew's chart as it stands: at the start on the wreck cay, after the first crossing to the village (landed at the dock, walked up to the village, where a person names the three islands nearest), after ten islands landed on and climbed, and with the whole chart unlocked; it prints each sheet's span, its step and redraws, the knotted cord's reading in days, the least island size, the names written, the saved chart's size, what keeping the chart costs while sailing and the deeds the chart tells home's asks (ChartDeeds). `chart <seed> fleet` instead sails three boats for an hour and four for an evening and draws each one's own line (#1665), the canoe's navigator holding the chart.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -31,6 +31,7 @@ public static class ChartTool
         if (made) MadeIslands.Use();
         else MadeIslands.Stop();
         Directory.CreateDirectory(folder);
+        if (voyage == "fleet") return Fleet(seed, folder);
         var v = Begin(seed, made);
         var stages = voyage == "all" ? new[] { "start", "crossing", "ten", "whole" } : new[] { voyage };
         var wanted = new HashSet<string>(stages);
@@ -70,6 +71,40 @@ public static class ChartTool
             }
         }
         return v;
+    }
+
+    static int Fleet(int seed, string folder)
+    {
+        var home = IslandPlan.Home(seed);
+        var pace = AskPace.Default;
+        (string name, AskBoat kind, float leaves, float turns)[] boats = { ("Raft", AskBoat.Raft, 215f, 20f), ("Village canoe", AskBoat.Canoe, 265f, -45f), ("Ship", AskBoat.Ship, 235f, 40f), ("Own raft 1", AskBoat.Raft, 285f, 25f) };
+        Console.WriteLine("| sail | boats | points | saved, the lines alone | saved in all | drawn |");
+        Console.WriteLine("|---|---|---|---|---|---|");
+        foreach (var (stage, hours, count) in new[] { ("hour", 1f, 3), ("evening", 4f, 4) })
+        {
+            var chart = new Chart(seed);
+            chart.Visited(new ChartPlace { key = 1, x = Mathf.RoundToInt(home.village.x), y = Mathf.RoundToInt(home.village.y) });
+            var at = new Vector2[count];
+            for (int b = 0; b < count; b++) at[b] = home.DockHead;
+            for (int t = 0; t < hours * 3600f; t++)
+                for (int b = 0; b < count; b++)
+                {
+                    float way = (boats[b].leaves + boats[b].turns * Mathf.Sin(t / 700f)) * Mathf.Deg2Rad;
+                    at[b] += new Vector2(Mathf.Sin(way), Mathf.Cos(way)) * pace.MetresASecond(boats[b].kind);
+                    chart.Sailed(at[b], boats[b].name, boats[b].kind);
+                    if (t % 60 == 0) chart.Look(at[b], chart.settings.deckEye, 60000f);
+                }
+            chart.span.Settle();
+            string saved = ChartSaved.Write(chart);
+            int lines = saved.Split('\n').Where(l => l.StartsWith("boat ")).Sum(l => l.Length);
+            var picture = ChartDrawing.Draw(chart, "Village canoe");
+            var file = Path.Combine(folder, $"tracks-{seed}-{stage}.png");
+            var png = new Picture(picture.width, picture.height);
+            Array.Copy(picture.rgb, png.rgb, picture.rgb.Length);
+            png.Save(file);
+            Console.WriteLine($"| {hours:0} h | {count} | {string.Join(", ", chart.tracks.Select(k => k.Points))} | {lines / 1024f:0.0} KB | {saved.Length / 1024f:0.0} KB | {file} |");
+        }
+        return 0;
     }
 
     static float Ground(Voyage v, Vector2 p)

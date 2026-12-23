@@ -41,6 +41,7 @@ public sealed class TalkLine
     public long moment;
     public TalkRoute route;
     public SpokenAsk ask;
+    public int about = -1;
 
     public int Sentences => TalkWords.Sentences(words);
 

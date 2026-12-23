@@ -29,6 +29,10 @@ public static class ShipClimb
         return n.x * Of(i).side < 0f ? -n : n;
     }
 
+    public const float RopeWide = 0.5f;
+
+    public static ClimbLine Line(int i) => new(Foot(i), Foot(i) + Along(i) * Top(i), Facing(i), RopeWide, StepOffAtFoot(i), ToTheNest(i) ? StepOffAtHead(i) : FeetAt(i, Top(i)));
+
     public static bool ToTheNest(int i) => Of(i).mast == ShipPlan.MainMast;
 
     public const float UnderTheHead = 0.25f;

@@ -1,0 +1,105 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+
+// Islands raised with every new part of the land on at once (-all-new): the home village as made keeps its houses and ways clear of the broken rock, and an island planted as a place of its own has its trees and plants on the rock's new top, never in the air or inside a stone.
+[NonParallelizable, Property("Alone", "turns the broken cliffs, the made village and the islands' own plants on for every island made while it runs, and puts its own islands' world in place")]
+public class EverythingNewTests
+{
+    IslandWorld before;
+    System.Action asWere;
+
+    [SetUp]
+    public void On()
+    {
+        var (works, ground, areas, fine, reach, stands) = (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf, IslandPlan.VillageWorksDrawnFine, IslandPlan.VillageReachOf, IslandPlan.VillageStandsOn);
+        var (made, plants) = (HomeVillageLaid.Made, IslandPlantsSwitch.On);
+        asWere = () =>
+        {
+            (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf, IslandPlan.VillageWorksDrawnFine, IslandPlan.VillageReachOf, IslandPlan.VillageStandsOn) = (works, ground, areas, fine, reach, stands);
+            (HomeVillageLaid.Made, IslandPlantsSwitch.On) = (made, plants);
+        };
+        before = IslandWorld.Use(new IslandWorld(new IslandOptions(homeGrown: true)));
+        HomeVillageLaid.Made = true;
+        HomeVillageLaid.Fill();
+        IslandPlantsSwitch.On = true;
+        CliffsAnswered.Fill();
+        BrokenCliffsStep.Folder = Folder();
+        BrokenCliffsStep.On = true;
+    }
+
+    [TearDown]
+    public void AsItWas()
+    {
+        BrokenCliffsStep.On = false;
+        BrokenCliffsStep.Folder = null;
+        CliffsHanded.AnsweredBy(null);
+        MadeIslands.Stop();
+        IslandWorld.Use(before);
+        asWere();
+    }
+
+    static string Folder()
+    {
+        for (var d = new DirectoryInfo(TestContext.CurrentContext.TestDirectory); d != null; d = d.Parent)
+        {
+            var at = Path.Combine(d.FullName, "unity", "Assets", "StreamingAssets", WallSets.FolderName);
+            if (Directory.Exists(at)) return at;
+        }
+        throw new DirectoryNotFoundException(WallSets.FolderName);
+    }
+
+    static RaisedIsland Raised(IslandPlan plan)
+    {
+        var island = new RaisedIsland(plan, 1);
+        foreach (var step in RaisingStep.ByMake) step.Make(island);
+        return island;
+    }
+
+    static BrokenCliffs Cliffs(RaisedIsland island) => ((IslandCliffs)island.Of<BrokenCliffsStep.Made>().rock).cliffs;
+
+    [Test]
+    public void TheVillageAsMadeStandsClearOfTheBrokenRock()
+    {
+        var home = Raised(IslandPlan.Home(1));
+        var cliffs = Cliffs(home);
+        var plan = HomeVillageLaid.PlanOf(home.plan);
+        Assert.IsTrue(plan.layout.made);
+        Assert.Greater(cliffs.holes, 1000);
+        foreach (var h in plan.huts)
+            for (int k = 0; k < 16; k++)
+            {
+                var at = h.at + 0.5f * Mathf.Max(h.wide, h.deep) * (k == 0 ? Vector2.zero : new Vector2(Mathf.Cos(k * 0.42f), Mathf.Sin(k * 0.42f))) - home.plan.centre;
+                Assert.IsFalse(cliffs.Changed(at.x, at.y), $"{h.name} on broken ground");
+            }
+        foreach (var w in plan.ways)
+            foreach (var p in w.line) Assert.IsFalse(cliffs.Changed(p.x - home.plan.centre.x, p.y - home.plan.centre.y), $"{w.name} on broken ground at {p}");
+    }
+
+    [Test]
+    public void APlantedIslandsPlantsStandOnTheBrokenRock()
+    {
+        const int jungle = 537591792;
+        var source = MadeIslands.Use(IslandWorld.Current);
+        source.Only = jungle;
+        var placed = IslandLayout.All(1, IslandWorld.Current.HandMade(1)).First(q => q.key == jungle);
+        var found = new List<IslandPlan>();
+        source.In(1, placed.i, placed.j, found);
+        var island = Raised(found[0]);
+        var cliffs = Cliffs(island);
+        var pieces = island.Of<IslandPlantsStep.Made>().planting.pieces;
+        int trees = 0, moved = 0;
+        foreach (var p in pieces)
+        {
+            if (p.stem > 0f) trees++;
+            if (!cliffs.Changed(p.at.x, p.at.z)) continue;
+            moved++;
+            Assert.LessOrEqual(p.stem, 0f, $"a {p.kind} stands on broken ground at {p.at}");
+            Assert.Less(p.at.y - cliffs.TopAt(p.at.x, p.at.z), 1.2f, $"a {p.kind} hangs at {p.at}");
+        }
+        TestContext.Out.WriteLine($"{pieces.Count} pieces, {trees} with a stem, {moved} on broken ground");
+        Assert.Greater(trees, 500);
+    }
+}

@@ -106,7 +106,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     public void ShiftHour(float by)
     {
-        if (dayByClock) HourShift += by;
+        if (dayByClock) HourShift += Pace.Settings.ShiftBy(by, GameClock.World, Shift, placeHere.x);
         else hour = Mathf.Repeat(hour + by, 24f);
     }
 
@@ -119,7 +119,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         }
         float from = Pending ? shiftTo : Shift;
         hourShift = Shift;
-        shiftTo = from + by;
+        shiftTo = from + Pace.Settings.ShiftBy(by, GameClock.World + (at - GameClock.Now), from, placeHere.x);
         shiftAt = at;
     }
 
@@ -130,7 +130,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     static readonly int NightId = Shader.PropertyToID("_Night"), StarXId = Shader.PropertyToID("_StarTurnX"), StarYId = Shader.PropertyToID("_StarTurnY"),
         StarZId = Shader.PropertyToID("_StarTurnZ"), PoleStarId = Shader.PropertyToID("_PoleStar"), NightGlowId = Shader.PropertyToID("_NightGlow"),
         TrueSunId = Shader.PropertyToID("_TrueSun"), MoonDirId = Shader.PropertyToID("_MoonDir"), MoonSmallId = Shader.PropertyToID("_MoonSmall"),
-        MoonLightId = Shader.PropertyToID("_MoonLight"), SunDiscId = Shader.PropertyToID("_SunDisc"), MoonSilverId = Shader.PropertyToID("_MoonSilver"), FogDriftsId = Shader.PropertyToID("_FogDrifts");
+        MoonLightId = Shader.PropertyToID("_MoonLight"), SunDiscId = Shader.PropertyToID("_SunDisc"), MoonSilverId = Shader.PropertyToID("_MoonSilver"), FogDriftsId = Shader.PropertyToID("_FogDrifts"), DuskSteadyId = Shader.PropertyToID("_DuskSteady");
     static readonly int[] PointerIds = { Shader.PropertyToID("_StarPointer0"), Shader.PropertyToID("_StarPointer1"), Shader.PropertyToID("_StarPointer2") };
     static readonly Color MoonTint = new(0.62f, 0.74f, 1f), NightGlow = new(0.010f, 0.014f, 0.026f);
 
@@ -163,12 +163,13 @@ public partial class Sky : MonoBehaviour, IAirMaker
         SetV(MoonSmallId, new Vector4(small.x, small.y, small.z, r * 0.27f * (Mathf.Sin(round) < 0f ? -1f : 1f)));
         SetV(MoonLightId, (Vector4)(new Color(1f, 0.98f, 0.92f) * Mathf.Lerp(0.3f, 1.1f, Night)));
 
-        float byMoon = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.17f, -0.27f, sunDir.y)) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.03f, 0.1f, MoonDirection.y));
-        bool moonlit = sunDir.y < -0.17f && byMoon > 0f;
+        float byMoon = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(MoonTakesOver, -0.27f, sunDir.y)) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.03f, 0.1f, MoonDirection.y));
+        bool moonlit = sunDir.y < MoonTakesOver && byMoon > 0f;
         SetF(SunDiscId, moonlit ? 0f : 1f);
+        SetF(DuskSteadyId, DuskSteady ? 1f : 0f);
         SetF(MoonSilverId, MoonSilver.Shown(MoonSilverStrength, byMoon, MoonLit));
         SetF(FogDriftsId, FogDriftsStrength);
-        light = moonlit ? (Vector4)(MoonTint * (moonBright * MoonLit * byMoon * baseIntensity)) : (Vector4)(sunBase.linear * baseIntensity);
+        light = moonlit ? (Vector4)(MoonTint * (moonBright * MoonLit * byMoon * baseIntensity)) : (Vector4)(sunBase.linear * (baseIntensity * SunKept(sunDir.y, MoonDirection.y, DuskSteady)));
         return moonlit ? MoonDirection : sunDir;
     }
 
@@ -258,9 +259,12 @@ public partial class Sky : MonoBehaviour, IAirMaker
         AmbientTopId = Shader.PropertyToID("_AmbientTop"), AmbientBottomId = Shader.PropertyToID("_AmbientBottom"),
         TransmittanceId = Shader.PropertyToID("_AtmoTransmittance"), MultiId = Shader.PropertyToID("_AtmoMulti");
 
+    public static System.Action<Sky> Waking;
+
     void OnEnable()
     {
         Instance = this;
+        if (Application.isPlaying) Waking?.Invoke(this);
         AirInPlay.Maker = this;
         if (material == null) return;
         if (shape == null) shape = Noise3D("Cloud shape", CloudNoise.ShapeSize, CloudNoise.Shape);
@@ -448,9 +452,9 @@ public partial class Sky : MonoBehaviour, IAirMaker
         keptColor = sun.color;
         keptIntensity = sun.intensity;
         var h = Here.Seen;
-        var t = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, playedWay.y);
+        var t = SunsDisc.Through(playedWay, DuskSteady);
         var above = playedLight / Mathf.Max(playedBase, 1e-4f);
-        sun.transform.rotation = Quaternion.LookRotation(-playedWay);
+        sun.transform.rotation = Quaternion.LookRotation(-SunsDisc.Way(playedWay, DuskSteady));
         var warm = SunWarmth(playedWay.y);
         sun.color = (new Color(above.x * t.x * warm.x, above.y * t.y * warm.y, above.z * t.z * warm.z) * shadowWanted).gamma;
         sun.intensity = keptIntensity * adapt * Mathf.Lerp(1f, 0.3f, h.Dark) * Mathf.Lerp(1f, 0.7f, h.overcast) * Veiled(h) * Mathf.Lerp(1f, 0.4f, h.stratus) * SunThroughFog;
@@ -574,7 +578,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         CirrusCombed.Set();
         Shader.SetGlobalFloat(CloudFluffId, CloudFluff.Strength);
         Shader.SetGlobalFloat(CloudSeaId, CloudSea.Strength);
-        LooksDrawn(SkyLooks.Drawn(CloudFluff.Strength, GoldStrength, RimStrength, CloudSea.Strength, CirrusCombed.On, AfterglowStrength, MoonSilverStrength, FogDriftsStrength));
+        LooksDrawn(LooksAsked);
         CloudsBaked();
         if (Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour))
         {
@@ -617,8 +621,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
         FarHazeNow(fogColor);
         if (Application.isPlaying && sun != null)
         {
-            sun.transform.rotation = Quaternion.LookRotation(-dir);
-            var t = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, dir.y);
+            sun.transform.rotation = Quaternion.LookRotation(-SunsDisc.Way(dir, DuskSteady));
+            var t = SunsDisc.Through(dir, DuskSteady);
             var above = lightNow / Mathf.Max(baseIntensity, 1e-4f);
             CloudShadows(at);
             var warm = SunWarmth(dir.y);
@@ -637,6 +641,10 @@ public partial class Sky : MonoBehaviour, IAirMaker
             }
         }
     }
+
+    static string LooksAsked => SkyLooks.Drawn(CloudFluff.Strength, GoldStrength, RimStrength, CloudSea.Strength, CirrusCombed.On, AfterglowStrength, MoonSilverStrength, FogDriftsStrength);
+
+    static bool DuskSteady => SunsDisc.Steady(Pace.Settings.Sun.On, LooksAsked, SunsetBlueStrength);
 
     [System.NonSerialized] string looksDrawn;
 
@@ -796,7 +804,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public SeaWeather PastAt(SeaWeather seaNow, double time) =>
         WeatherHere.Past(seaNow, time, seed, placeHere, drift, force, held, pastSystems ??= new WeatherCells.Systems(), Pace.Settings, FirstBreezeNow);
 
-    public float HourAt(double world) => dayByClock && Application.isPlaying ? Pace.Settings.HourAt(world, Shift) : Mathf.Repeat(hour - Warmth.HoursEast(placeHere.x), Warmth.HoursADay);
+    public float HourAt(double world) => dayByClock && Application.isPlaying ? Pace.Settings.HourAt(world, Shift) : SlowSun.Now.LocalHour(hour, -Warmth.HoursEast(placeHere.x));
 
     public float HourAt(double world, Vector2 place) => Warmth.LocalHour(HourAt(world), World.Of(place).x);
 

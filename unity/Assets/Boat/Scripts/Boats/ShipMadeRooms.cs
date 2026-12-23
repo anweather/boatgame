@@ -339,6 +339,7 @@ public static class ShipMadeRooms
         ShipMadeThings.Lamp(w, new Vector3(half - 0.2f, top + 0.33f, z + 0.12f), 0f, 0.09f);
         ShipMadeThings.Stool(w, new Vector3(0.12f, Main, 11.42f));
         for (int k = 0; k < 4; k++) w.Spar(k % 2 == 0 ? CityLooks.Linen : CityLooks.OldSail, new Vector3(-half + 0.1f + 0.05f * k, top + 0.06f + 0.05f * (k % 2), z - 0.2f), new Vector3(-half + 0.12f + 0.05f * k, top + 0.06f + 0.05f * (k % 2), z + 0.3f), 0.05f, 0.05f, 6);
+        if (d.played) return;
         float shelf = Main + 1.36f;
         float across = ShipParts.InsideFace(12.35f, shelf) - 0.08f;
         w.Box(Beam, new Vector3(0f, shelf, ShipPlan.CabinEnd - 0.1f), new Vector3(across * 2f, 0.035f, 0.18f));
@@ -446,7 +447,7 @@ public static class ShipMadeRooms
         {
             float s = Mathf.Sign(p.x);
             int k = Mathf.RoundToInt((p.z - ShipPlan.PortsFrom) / ShipPlan.PortSpacing);
-            float x = s * (ShipParts.InsideFace(p.z, Low + 0.2f) - 0.42f);
+            float x = s * (ShipParts.InsideFace(p.z, Low + 0.2f) - 0.42f - ShipMade.RackInboard - 0.06f);
             if (k % 2 == 0 && !(s > 0f && k == 0) && (d.Worn || k % 4 == 0)) ShipMadeThings.Chest(w, new Vector3(x, Low, p.z - 0.42f), 90f, new[] { Oak, Dark, CityLooks.RedBoard, Grey, Pale, CityLooks.OchreBoard }[(n + (s > 0f ? 2 : 0)) % 6], 0.7f, 0.42f, 0.42f);
             n++;
         }
@@ -507,7 +508,7 @@ public static class ShipMadeRooms
     {
         for (int i = 0; i < ShipOars.Count; i++)
         {
-            Vector3 at = d.oarsOut ? ShipOars.Ports[i] : ShipOars.ShippedAt(i);
+            Vector3 at = d.oarsOut ? ShipOars.Ports[i] : ShipMade.OarRacked(i);
             var turn = d.oarsOut ? ShipOars.Pose(i, 0.25f, 1f, true) : ShipOars.ShippedPose(i);
             Vector3 P(float along) => at + turn * Vector3.forward * along;
             bool was = w.Within;

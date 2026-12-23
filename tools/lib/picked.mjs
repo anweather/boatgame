@@ -4,6 +4,8 @@ import { boat, moduleOf, typesIn, membersIn, strictUse, withoutEnumBodies } from
 
 const testAttribute = /[\[,]\s*(?:NUnit\.Framework\.)?(?:Test|TestCase|TestCaseSource|Theory|TestFixture|TestFixtureSource)\s*[\](,]/;
 
+const longMark = /^(?:Set)?Category(?:\(\s*|\s*=\s*)"Long"/;
+
 export function readTestMap(text, modules, projects) {
   const none = new Set(), paths = [], problems = [], stops = new Map();
   const kinds = new Set(['nothing', 'everything', 'own']);
@@ -52,8 +54,8 @@ export function compiled(csprojPath, text, tracked, game = boat + 'Scripts/') {
   const dir = csprojPath.split('/').slice(0, -1).join('/');
   const out = new Set();
   for (const own of tracked) if (own.startsWith(dir + '/') && own.endsWith('.cs') && !/\/(bin|obj)\//.test(own.slice(dir.length))) out.add(own);
-  for (const m of text.matchAll(/<Compile\s+Include="([^"]+)"/g)) {
-    const at = m[1].replace(/\\/g, '/').replace('$(Game)', '/' + game);
+  for (const one of [...text.matchAll(/<Compile\s+Include="([^"]+)"/g)].flatMap((m) => m[1].split(';')).filter(Boolean)) {
+    const at = one.replace(/\\/g, '/').replace('$(Game)', '/' + game);
     const full = normal(at.startsWith('/') ? at : dir + '/' + at);
     const re = pathPattern(full);
     for (const f of tracked) if (re.test(f)) out.add(f);
@@ -66,7 +68,7 @@ export function projectRefs(csprojPath, text) {
   return [...text.matchAll(/<ProjectReference\s+Include="([^"]+)"/g)].map((m) => normal(dir + '/' + m[1].replace(/\\/g, '/')));
 }
 
-function topLevel(code) {
+export function topLevel(code) {
   const found = [];
   let depth = 0;
   const re = /[{}]|\b(?:class|struct|interface|enum|record)\s+([A-Za-z_]\w*)/g;
@@ -89,6 +91,39 @@ export function testClassesIn(text) {
   }
   return names;
 }
+
+export function testClasses(text) {
+  const code = blanked(text);
+  const out = [];
+  let last = 0;
+  for (const t of topLevel(code)) {
+    const long = (from, to) => [...code.slice(from, to).matchAll(/\b(?:Set)?Category\b/g)].some((m) => longMark.test(text.slice(from + m.index, to)));
+    const base = (code.slice(t.at, t.start).match(/:\s*([A-Za-z_]\w*)/) ?? [])[1] ?? null;
+    out.push({ name: t.name, base, abstract: /\babstract\b/.test(code.slice(last, t.at)), tests: testAttribute.test(code.slice(last, t.end)), longClass: long(last, t.at), longTest: long(t.start, t.end) });
+    last = t.end;
+  }
+  return out;
+}
+
+export function inherited(files) {
+  const parts = new Map();
+  for (const [file, text] of files) for (const c of testClasses(text)) parts.set(c.name, [...(parts.get(c.name) ?? []), { ...c, file }]);
+  const lineage = (name, seen = new Set()) => {
+    if (!parts.has(name) || seen.has(name)) return [];
+    seen.add(name);
+    return [...parts.get(name), ...parts.get(name).flatMap((c) => (c.base ? lineage(c.base, seen) : []))];
+  };
+  const out = [];
+  for (const [c, own] of parts) {
+    const all = lineage(c);
+    if (own.some((x) => x.abstract) || !all.some((x) => x.tests)) continue;
+    const file = (own.find((x) => x.longClass || x.longTest) ?? own.find((x) => x.tests) ?? own[0]).file;
+    out.push({ c, file, long: all.some((x) => x.longClass || x.longTest) });
+  }
+  return out;
+}
+
+export const longClassesOf = (files) => inherited(files).filter((x) => x.long).map(({ c, file }) => ({ c, file })).sort((a, b) => a.c.localeCompare(b.c));
 
 export function typesDefined(text) {
   const code = blanked(text);
@@ -138,13 +173,18 @@ export function survey({ tracked, read, map }) {
   const testRefs = closure([testProject], new Map(projects.map((p) => [p, projectRefs(p, read(p))])));
   const inTests = new Set([...testRefs].flatMap((p) => byProject.get(p) ?? []));
   const testFiles = new Set(byProject.get(testProject) ?? []);
+  const helpers = new Map(projects.filter((p) => /<TestModule>/.test(read(p))).flatMap((p) => byProject.get(p)).filter((f) => f.endsWith('.cs') && !inTests.has(f)).map((f) => [f, { file: f, text: read(f), unit: f, game: false, isTest: false, classes: [], defines: typesDefined(read(f)) }]));
   const units = new Map();
   for (const f of inTests) {
     if (/\/UnityMath\//.test(f) || isPiece(f)) continue;
     const text = read(f);
     const isTest = testFiles.has(f);
     const game = f.startsWith(boat) && !isTest;
-    units.set(f, { file: f, text, unit: game ? moduleOf(f, map) : f, game, classes: isTest ? testClassesIn(text) : [], defines: typesDefined(text) });
+    units.set(f, { file: f, text, unit: game ? moduleOf(f, map) : f, game, isTest, classes: isTest ? testClassesIn(text) : [], defines: typesDefined(text) });
+  }
+  for (const { c, file } of inherited([...units.values()].filter((u) => u.isTest).map((u) => [u.file, u.text]))) {
+    const u = units.get(file);
+    if (!u.classes.includes(c)) u.classes.push(c);
   }
   const where = new Map();
   for (const u of units.values()) for (const n of u.defines) {
@@ -185,7 +225,7 @@ export function survey({ tracked, read, map }) {
   }
   const classes = new Map();
   for (const u of units.values()) for (const c of u.classes) classes.set(c, u.file);
-  return { units, edges, fileEdges, classes, testProject };
+  return { units, helpers, edges, fileEdges, classes, testProject };
 }
 
 export const isCode = (f) => /\.(cs|shader|hlsl|compute|cginc)$/.test(f);

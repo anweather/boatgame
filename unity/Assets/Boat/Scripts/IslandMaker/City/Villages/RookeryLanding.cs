@@ -300,7 +300,7 @@ public static class RookeryLanding
         Along(p, "Hath Ledge", RookWay.Gallery, CliffLedge.HallLedge, to - 2f, RookeryCliff.AlongAt(368f), 1.3f);
         Along(p, "the hall's terrace", RookWay.Street, CliffLedge.HallLedge, RookeryCliff.AlongAt(367f), RookeryCliff.AlongAt(416f), 2.6f);
         Along(p, CountName, RookWay.Stair, CliffLedge.CountStair, RookeryCliff.AlongAt(338.5f), RookeryCliff.AlongAt(375f), 1f);
-        float turn = RookeryCliff.AlongAt(374.5f);
+        float turn = RookeryCliff.AlongAt(RookeryCliff.CountFoot + 0.4f);
         Way(p, "the Count Stair's foot", RookWay.Stair, 0.95f, RookeryCliff.On(CliffLedge.CountStair, turn, 1f), RookeryCliff.On(CliffLedge.HallLedge, turn, 6f));
     }
 
