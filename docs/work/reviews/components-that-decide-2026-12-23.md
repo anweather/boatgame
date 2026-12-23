@@ -32,7 +32,7 @@ All 9 lines of the last 400, all 3 of the 800, and every sixth of the 49.
 | f87757b83 | `IceCalvings` | 11 choices: when it cracks, falls, rings | right |
 | 9b662f164 | `WorldSound` | how far a waterfall is heard | right |
 | 7f4a4f3c5 | `CityIndoorsShown` | when a door counts as open, where one pushes it | right |
-| 6a7ddbcaf | `SailorHands` | how near a mast the eyes may come | right |
+| 6a7ddbcaf | `SailorHands` | how near a mast or a beam one may stand | right |
 | 4c5ae0ece | `Footprints` | a print's length, width and fading | wrong |
 | 806180b54 | `WashUp` | when one is lost, and washed up | right |
 | 37b097042 | `Sailor` | how fast one runs, swims and jumps | right |
