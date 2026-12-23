@@ -238,20 +238,20 @@ Shader "Hidden/Boat/Cloud Pass"
                 float3 sun = normalize(_SunDirection);
                 if (sun.y < ShadowNone) return 1.0;
                 float3 p = float3(_CloudShadowRect.x + i.uv.x / _CloudShadowRect.z, 2.0, _CloudShadowRect.y + i.uv.y / _CloudShadowRect.z);
-                float through = ThroughToward(p, sun, 0.0);
                 bool atTheEye = all(abs(i.uv - 0.5) * _CloudShadowRect.w < 1.0);
                 float disc = atTheEye ? 1.0 - smoothstep(DiscFeltBelow, DiscFeltNone, sun.y) : 0.0;
-                [branch] if (disc > 0.0)
+                float3 aside = normalize(cross(float3(0.0, 1.0, 0.0), sun));
+                int parts = disc > 0.0 ? DiscParts : 0;
+                float through = 1.0, sum = 0.0;
+                [loop] for (int k = 0; k <= parts; k++)
                 {
-                    float3 aside = normalize(cross(float3(0.0, 1.0, 0.0), sun));
-                    float sum = 0.0;
-                    [loop] for (int k = 0; k < DiscParts; k++)
-                    {
-                        float out_ = sqrt((k + 0.5) / DiscParts), turn = k * GoldenTurn;
-                        sum += ThroughToward(p, normalize(sun + aside * (out_ * cos(turn) * DiscWide) + float3(0.0, out_ * sin(turn) * DiscTall, 0.0)), frac(k * 0.754877 + 0.5));
-                    }
-                    through = lerp(through, sum / DiscParts, disc);
+                    float part = k - 1.0, out_ = sqrt(max(part + 0.5, 0.0) / DiscParts), turn = part * GoldenTurn;
+                    float3 toward = k > 0 ? normalize(sun + aside * (out_ * cos(turn) * DiscWide) + float3(0.0, out_ * sin(turn) * DiscTall, 0.0)) : sun;
+                    float here = ThroughToward(p, toward, k > 0 ? frac(part * 0.754877 + 0.5) : 0.0);
+                    if (k > 0) sum += here;
+                    else through = here;
                 }
+                through = lerp(through, sum / DiscParts, disc);
                 return lerp(1.0, through, smoothstep(ShadowNone, ShadowWhole, sun.y));
             }
             ENDHLSL
