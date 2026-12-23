@@ -1,4 +1,4 @@
-// A whole settlement on its worked test ground as one thing for the bench to picture from an eye in it: its buildings, walls, fences, racks and works by the game's own drawing (QuarterPieces.Village: whole near the eye, plain past it), the ground as the core works it (its heights, looks and palette laid as coloured faces, fine near the eye and coarser out), the grass blades and scattered stones round the eye, and the water as a plane. Stand-ins, no game code: the ground's shading (one colour a face, no ground shader), the stones (boxes), the trees (a trunk and cards of leaves) and the water (a glossy face with a few standing ripples).
+// A whole settlement on its worked test ground as one thing for the bench to picture from an eye in it: its buildings, walls, fences, racks and works by the game's own drawing (QuarterPieces.Village: whole near the eye, plain past it), the ground as the core works it (its heights, fine near the eye and coarser out, under a painting of its looks and palette a ring), the grass blades and scattered stones round the eye, and the water as a plane. Stand-ins, no game code: the ground's shading (a painting a ring, no ground shader), the stones (boxes), the trees (a trunk and cards of leaves) and the water (a glossy face with a few standing ripples).
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +14,7 @@ public sealed class Scene
         public bool twoSided;
         public readonly List<Vector3> vertices = new(), normals = new();
         public readonly List<int> triangles = new();
+        public GroundPainting painted;
 
         public void Face(Vector3 a, Vector3 b, Vector3 c, Vector3 na, Vector3 nb, Vector3 nc)
         {
@@ -27,6 +28,17 @@ public sealed class Scene
             normals.Add(turned ? nb : nc);
             for (int i = 0; i < 3; i++) triangles.Add(at + i);
         }
+    }
+
+    public sealed class GroundPainting
+    {
+        public string name;
+        public Vector2 from;
+        public float across;
+        public int size;
+        public Color[] pixels;
+
+        public Vector2 At(Vector3 p) => new((p.x - from.x) / across, (p.z - from.y) / across);
     }
 
     public const float WholeAtLeast = 75f;
@@ -77,7 +89,7 @@ public sealed class Scene
         foreach (var b in plan.buildings) _ = TestGrounds.LookAt(ground, b.at.x, b.at.y);
         foreach (var b in plan.buildings.Where(b => b.kit != null)) Lit(QuarterPieces.Kinds(b), new Vector3(CottageDress.Corner(b).x, b.floor, CottageDress.Corner(b).y), Quaternion.Euler(0f, b.Turn, 0f), b.mirrored);
         foreach (var (recipe, corner, turn) in plan.pieces) Lit(recipe, corner, Quaternion.Euler(0f, turn, 0f), false);
-        Ground(eye);
+        Ground(eye, (at - eye).normalized);
         Water(eye);
         Scattered(eye);
         Blades(eye);
@@ -96,38 +108,49 @@ public sealed class Scene
         return Skin($"{what} {r} {g} {b}", paint, new Color(r / (Shades * 2f), g / (Shades * 2f), b / (Shades * 2f)), smoothness, twoSided);
     }
 
-    void Ground(Vector2 eye)
+    GroundPainting Painting(string name, Vector2 eye, Vector2 way, float from, float to, int size)
     {
-        var rings = new (float from, float to, float step, float under)[] { (0f, 11f, 0.12f, 0f), (10.8f, 34f, 0.35f, 0.01f), (33f, 120f, 1f, 0.03f), (118f, 1200f, 3f, 0.1f) };
-        foreach (var (from, to, step, under) in rings)
+        float x0 = Mathf.Max(0f, eye.x - to), z0 = Mathf.Max(0f, eye.y - to), across = Mathf.Max(Mathf.Min(ground.Size, eye.x + to) - x0, Mathf.Min(ground.Size, eye.y + to) - z0), step = across / size;
+        var p = new GroundPainting { name = name, from = new Vector2(x0, z0), across = across, size = size, pixels = new Color[size * size] };
+        var bed = ground.Palette.bed;
+        System.Threading.Tasks.Parallel.For(0, size, j =>
         {
+            for (int i = 0; i < size; i++)
+            {
+                float x = x0 + (i + 0.5f) * step, z = z0 + (j + 0.5f) * step;
+                var off = new Vector2(x, z) - eye;
+                float d = off.magnitude;
+                p.pixels[j * size + i] = bed;
+                if (d < from - 3f * step || d > to + 3f * step || d > 6f && Vector2.Dot(off, way) < 0.1f * d || ground.Height(x, z) < ground.Water - 1.5f) continue;
+                var c = ground.Palette.Of(TestGrounds.LookAt(ground, x, z));
+                float grain = 1f + 0.07f * TestGround.Noise(x / 3f, z / 3f, 9101) + 0.07f * TestGround.Noise(x / 0.35f, z / 0.35f, 9102) + 0.05f * TestGround.Noise(x / 0.09f, z / 0.09f, 9104);
+                p.pixels[j * size + i] = new Color(c.r * grain, c.g * grain, c.b * grain);
+            }
+        });
+        return p;
+    }
+
+    void Ground(Vector2 eye, Vector2 way)
+    {
+        var rings = new (float from, float to, float step, float under, int size)[] { (0f, 11f, 0.12f, 0f, 1024), (10.8f, 34f, 0.35f, 0.01f, 1536), (33f, 120f, 1f, 0.03f, 1536), (118f, 1200f, 3f, 0.1f, 1536) };
+        _ = ground.Height(eye.x, eye.y);
+        _ = TestGrounds.LookAt(ground, eye.x, eye.y);
+        for (int ring = 0; ring < rings.Length; ring++)
+        {
+            var (from, to, step, under, size) = rings[ring];
             int i0 = Mathf.Max(0, Mathf.FloorToInt((eye.x - to) / step)), i1 = Mathf.Min(Mathf.FloorToInt(ground.Size / step) - 1, Mathf.CeilToInt((eye.x + to) / step));
             int j0 = Mathf.Max(0, Mathf.FloorToInt((eye.y - to) / step)), j1 = Mathf.Min(Mathf.FloorToInt(ground.Size / step) - 1, Mathf.CeilToInt((eye.y + to) / step));
             if (i1 < i0 || j1 < j0) continue;
             var heights = new float[i1 - i0 + 4, j1 - j0 + 4];
-            _ = ground.Height(eye.x, eye.y);
             System.Threading.Tasks.Parallel.For(0, heights.GetLength(0), i =>
             {
                 for (int j = 0; j < heights.GetLength(1); j++) heights[i, j] = ground.Height(Mathf.Clamp((i0 + i - 1) * step, 0f, ground.Size), Mathf.Clamp((j0 + j - 1) * step, 0f, ground.Size));
             });
-            var colours = new Color[i1 - i0 + 1, j1 - j0 + 1];
             bool Laid(int i, int j)
             {
                 float d = Vector2.Distance(eye, new Vector2((i + 0.5f) * step, (j + 0.5f) * step));
                 return d >= from && d <= to && Mathf.Max(heights[i - i0 + 1, j - j0 + 1], heights[i - i0 + 2, j - j0 + 2]) > ground.Water - 1.5f;
             }
-            System.Threading.Tasks.Parallel.For(i0, i1 + 1, i =>
-            {
-                for (int j = j0; j <= j1; j++)
-                {
-                    if (!Laid(i, j)) continue;
-                    float x = (i + 0.5f) * step, z = (j + 0.5f) * step;
-                    float jog = Mathf.Min(0.45f, step * 1.5f);
-                    var c = ground.Palette.Of(TestGrounds.LookAt(ground, x + jog * TestGround.Hash(i, j, 9105), z + jog * TestGround.Hash(i, j, 9107)));
-                    float grain = 1f + 0.1f * TestGround.Noise(x / 3f, z / 3f, 9101) + 0.08f * TestGround.Noise(x / 0.35f, z / 0.35f, 9102) + 0.05f * TestGround.Hash(i, j, 9103);
-                    colours[i - i0, j - j0] = new Color(c.r * grain, c.g * grain, c.b * grain);
-                }
-            });
             Vector3 P(int i, int j) => new(i * step, heights[i - i0 + 1, j - j0 + 1] - under, j * step);
             Vector3 N(int i, int j)
             {
@@ -135,11 +158,12 @@ public sealed class Scene
                 float dx = heights[Mathf.Min(a + 1, heights.GetLength(0) - 1), b] - heights[a - 1, b], dz = heights[a, Mathf.Min(b + 1, heights.GetLength(1) - 1)] - heights[a, b - 1];
                 return new Vector3(-dx, 2f * step, -dz).normalized;
             }
+            var s = Skin($"ground {ring}", "Earth", Color.white, 0.05f);
+            s.painted = Painting($"ground{ring}", eye, way, from, to, size);
             for (int i = i0; i <= i1; i++)
                 for (int j = j0; j <= j1; j++)
                 {
                     if (!Laid(i, j)) continue;
-                    var s = Shade("ground", "Earth", colours[i - i0, j - j0], 0.05f);
                     s.Face(P(i, j), P(i + 1, j), P(i + 1, j + 1), N(i, j), N(i + 1, j), N(i + 1, j + 1));
                     s.Face(P(i, j), P(i + 1, j + 1), P(i, j + 1), N(i, j), N(i + 1, j + 1), N(i, j + 1));
                 }

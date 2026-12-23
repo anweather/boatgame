@@ -37,7 +37,7 @@ public static class QuarterPieces
         return mesh;
     }
 
-    public static KitRecipe Kinds(SettlementBuilding h, Func<Vector2, float> below = null) => CapLandingKit.Has(h.kit) ? CapLandingKit.Make(h, below) : FjordTownKit.Make(h, below);
+    public static KitRecipe Kinds(SettlementBuilding h, Func<Vector2, float> below = null) => CapLandingKit.Has(h.kit) ? CapLandingKit.Make(h, below) : GiantLandingKit.Has(h.kit) ? GiantLandingKit.Make(h, below) : FjordTownKit.Make(h, below);
 
     public static KitMesh Village(SettlementPlan v, Func<float, float, float> height, string key = null)
     {

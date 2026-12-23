@@ -97,9 +97,9 @@ public static class Program
 
     static int[] Shown(SettlementPlan plan, string kind, int count)
     {
-        if (!CapLandingKit.Has(kind)) return FjordTownKit.Shown(plan, kind, count).ToArray();
+        if (!CapLandingKit.Has(kind) && !GiantLandingKit.Has(kind)) return FjordTownKit.Shown(plan, kind, count).ToArray();
         var all = Enumerable.Range(0, plan.buildings.Count).Where(i => plan.buildings[i].kit == kind).ToList();
-        var said = all.ToDictionary(i => i, i => CapLandingKit.Features(plan.buildings[i]));
+        var said = all.ToDictionary(i => i, i => GiantLandingKit.Has(kind) ? GiantLandingKit.Features(plan.buildings[i]) : CapLandingKit.Features(plan.buildings[i]));
         var shown = new List<int>();
         while (shown.Count < Math.Min(count, all.Count))
             shown.Add(all.Where(i => !shown.Contains(i)).OrderByDescending(i => shown.Count == 0 ? said[i].Count(f => f.StartsWith("+")) : shown.Min(o => said[i].Where((f, k) => f != said[o][k]).Count())).First());
@@ -118,11 +118,11 @@ public static class Program
             if (i < 0 || i >= plan.buildings.Count) throw new ArgumentException($"{key} has houses 0 to {plan.buildings.Count - 1}");
             var h = plan.buildings[i];
             var alone = new SettlementPlan(key);
-            alone.buildings.Add(new SettlementBuilding(new Vector2(h.wide * 0.5f, h.deep * 0.5f), new Vector2(0f, -1f), h.wide, h.deep, 0f, h.eaves, h.rise, h.wall, h.roof, h.lean, h.chimney, h.seed, h.household, h.walling, h.kit, h.mirrored));
+            alone.buildings.Add(new SettlementBuilding(new Vector2(h.wide * 0.5f, h.deep * 0.5f), new Vector2(0f, -1f), h.wide, h.deep, GiantLandingKit.Has(h.kit) ? GiantLanding.FloorOver(h.kit) : 0f, h.eaves, h.rise, h.wall, h.roof, h.lean, h.chimney, h.seed, h.household, h.walling, h.kit, h.mirrored));
             if (h.kit != null)
             {
                 var facts = Of(QuarterPieces.Kinds(alone.buildings[0]));
-                return new Thing { what = $"{h.kit} {i}, {(CapLandingKit.Has(h.kit) ? CapLandingKit.Said(h) : FjordTownKit.Said(h))}", mesh = QuarterPieces.Village(alone, (x, z) => 0f), frontage = h.wide, depth = h.deep, door = facts.door };
+                return new Thing { what = $"{h.kit} {i}, {(CapLandingKit.Has(h.kit) ? CapLandingKit.Said(h) : GiantLandingKit.Has(h.kit) ? GiantLandingKit.Said(h) : FjordTownKit.Said(h))}", mesh = QuarterPieces.Village(alone, (x, z) => 0f), frontage = h.wide, depth = h.deep, door = facts.door };
             }
             return new Thing { what = $"house {i}: {h.walling} walls, {h.roof.Replace("kit.", "")} roof", mesh = QuarterPieces.Village(alone, (x, z) => 0f), frontage = h.wide, depth = h.deep, door = "" };
         }).ToList();
@@ -193,9 +193,9 @@ public static class Program
             foreach (var p in scene.Plains)
             {
                 for (int i = 0; i < p.vertices.Count; i++)
-                    foreach (float f in new[] { p.vertices[i].x, p.vertices[i].y, p.vertices[i].z, p.normals[i].x, p.normals[i].y, p.normals[i].z, 0f, 0f }) vertices.Write(f);
+                    foreach (float f in new[] { p.vertices[i].x, p.vertices[i].y, p.vertices[i].z, p.normals[i].x, p.normals[i].y, p.normals[i].z, p.painted?.At(p.vertices[i]).x ?? 0f, p.painted?.At(p.vertices[i]).y ?? 0f }) vertices.Write(f);
                 foreach (int i in p.triangles) triangles.Write(i + vertexAt);
-                skins.Add(new { p.look, painting = p.paint == "" ? "none" : "", p.paint, colour = new[] { p.colour.r, p.colour.g, p.colour.b }, layers = OnDefault, first = indexAt, count = p.triangles.Count, smoothness = p.smoothness, twoSided = p.twoSided });
+                skins.Add(new { p.look, painting = p.painted != null ? p.painted.name : p.paint == "" ? "none" : "", p.paint, colour = new[] { p.colour.r, p.colour.g, p.colour.b }, layers = OnDefault, first = indexAt, count = p.triangles.Count, smoothness = p.smoothness, twoSided = p.twoSided });
                 vertexAt += p.vertices.Count;
                 indexAt += p.triangles.Count;
             }
@@ -213,6 +213,8 @@ public static class Program
         Painted("plait", Paint.Plait());
         Painted("checker", Paint.Checker());
         Pixels("straw", GabledThatch.StrawColumns, GabledThatch.StrawRows, Enumerable.Range(0, GabledThatch.StrawColumns * GabledThatch.StrawRows).Select(i => Straw.Colour(i % GabledThatch.StrawColumns, i / GabledThatch.StrawColumns)).ToArray());
+        if (scene != null)
+            foreach (var p in scene.Plains.Where(p => p.painted != null)) Pixels(p.painted.name, p.painted.size, p.painted.size, p.painted.pixels);
         var missingLook = Swatches.Missing;
         var facts = new
         {

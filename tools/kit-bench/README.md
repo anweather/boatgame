@@ -49,7 +49,7 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
 
 ## What stands in
 
-- In a scene, what the game draws by its own shaders: the ground is one colour a face from the core's looks and palette, its
+- In a scene, what the game draws by its own shaders: the ground is a painting a ring (2 cm a dot near the eye, 40 cm far off) of the core's looks and palette, its
   stones are boxes, its trees a trunk and cards of leaves, the water a glossy face that mirrors nothing, the far air clear;
   there is no haze unless asked for. The caps' shade and the lamps' light are the bench's own sums: the game has neither yet. Judge the buildings, the street's shape and what stands where; never the ground, the trees or the water.
 - `include/`: the parts of URP the passes call (its BRDF, main light, shadow bias), written small from URP's own sums. A
