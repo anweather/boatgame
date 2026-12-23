@@ -67,3 +67,13 @@ it is, shows it and says what is not proved.
 - **Acts** of the crossing are `People/ActsAboard`, `HandsAboard`, kept out of `PersonActs.All` so a village bakes none of them; this one bakes only `AboardCost.Acts()`.
 - **Tests:** `CarryPlanTests`, `CarryingTests`, `ShipWithEverybodyTests` (its sailing long), `core/Tests.Integration.Islands`. **Pictures and films without
   Unity:** a ship's key with the word `aboard` and a moment (`tools/kit-bench/Meshes/AboardScene.cs`); `node docs/design/studies/everybody-aboard/film.mjs <folder> [name]`.
+
+## The new home rising (behind `-new-home` with `-evening-door-rock`, off; #1631)
+
+- **What is kept:** `RisingDeeds` alone (who landed when, the timber brought), one line of text, by the deciding machine (`NewHomeInPlay`): told by
+  `Shared.Send.NewHomeText`, saved as `newHome`. All else each machine works out from it and the clock (`VillageRising`).
+- **Who lands the people:** whoever carries them calls `NewHomeKept.Land(second, households)`. Until then the Debug page's rows or `-new-home-day 14` (`-new-home-bare`: no timber).
+- **What stands:** `NewHomeStands` (a list, a key a thing), a home at its step `RisingHome`, solids `NewHomeSolids`, made on a worker `NewHomeMade`, drawn
+  `NewHomeShown`; on the island's drawn ground with no earth moved: `MadeIslands/NewHomeLaid`.
+- **Who lives there:** `NewHomeAlive` (a day from the deeds and the clock), `NewHomePeople`. `NewHomeKept.Where` is where the village is now, for what follows home.
+- **Prove a change:** `core/Tests.Integration.Islands/NewHomeRisesTests`; seen by `new-village:door:<day>@<hour>` on the kit bench; `docs/design/studies/new-home-rises/`.

@@ -47,5 +47,8 @@ public sealed class CrewChartFeed
 
     public static bool InVillage(IslandPlan plan, bool villageHere, Vector2 at) => villageHere && plan.villageRound > 0f && (at - plan.village).magnitude < plan.villageRound;
 
+    public const int NewHomeKey = 2;
+    public const float NewHomeRound = 60f;
+
     public static Vector2Int VillageAt(IslandPlan plan) => new(Mathf.RoundToInt(plan.village.x), Mathf.RoundToInt(plan.village.y));
 }

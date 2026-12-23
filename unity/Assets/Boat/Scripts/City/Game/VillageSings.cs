@@ -21,6 +21,7 @@ public sealed class VillageSings
 
     int AtTheFire()
     {
+        if (NewHomeInPlay.HasLeft(HomeVillageData.Kept)) return 0;
         int n = 0;
         for (int i = 0; i < alive.life.people.Count; i++)
             if (shown.AtTheFire(i, now)) n++;
