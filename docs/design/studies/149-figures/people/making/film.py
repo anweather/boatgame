@@ -28,30 +28,46 @@ def gif(name, frames, fps=FPS):
     pack(name, fps)
 
 
+def palette(ims, count):
+    X = np.concatenate([np.asarray(im)[::2, ::2].reshape(-1, 3) for im in ims[::max(1, len(ims) // 16)]])
+    bins, where_, n = np.unique(X // 8 @ np.array([1024, 32, 1]), return_inverse=True, return_counts=True)
+    C = np.stack([np.bincount(where_.ravel(), X[:, k]) / n for k in range(3)], 1)
+    keep = n > 3
+    C, w = C[keep], n[keep] ** .42 * (1 + 1.6 * np.ptp(C[keep], axis=1) / 255)
+    P = [C[w.argmax()]]
+    far = ((C - P[0]) ** 2).sum(1)
+    for _ in range(count - 1):
+        P.append(C[(far * w).argmax()])
+        far = np.minimum(far, ((C - P[-1]) ** 2).sum(1))
+    P = np.array(P)
+    for _ in range(12):
+        own = ((C[:, None] - P[None]) ** 2).sum(2).argmin(1)
+        t = np.bincount(own, w, count)
+        P = np.where(t[:, None] > 0, np.stack([np.bincount(own, w * C[:, k], count) for k in range(3)], 1) / np.maximum(t, 1e-9)[:, None], P)
+    return np.round(P).astype(int)
+
+
 def pack(name, fps=FPS):
     to = os.path.join(folk.OUT, 'film-' + name)
-    ims = [Image.open(os.path.join(to, f)).convert('RGB') for f in sorted(os.listdir(to))]
+    whole = [Image.open(os.path.join(to, f)).convert('RGB') for f in sorted(os.listdir(to))]
     os.makedirs(FILMS, exist_ok=True)
     path = os.path.join(FILMS, name + '.gif')
-    few = ims[::max(1, len(ims) // 12)]
-    w, h = ims[0].size
-    all_ = Image.new('RGB', (w, h * len(few)))
-    for i, im in enumerate(few):
-        all_.paste(im, (0, i * h))
-    for colours, slack in ((200, 7), (160, 10), (128, 14), (112, 18), (96, 23), (80, 28)):
-        pal = all_.quantize(colours, dither=Image.Dither.NONE)
-        table = np.array(pal.getpalette()[:colours * 3]).reshape(-1, 3).astype(int)
+    for size, colours, slack in ((1, 200, 5), (1, 160, 8), (1, 128, 10), (.92, 128, 10), (.85, 128, 11), (.78, 128, 11), (.78, 112, 14), (.72, 112, 12)):
+        ims = whole if size == 1 else [im.resize((round(im.size[0] * size), round(im.size[1] * size)), Image.LANCZOS) for im in whole]
+        table = palette(ims, colours)
+        cube = np.stack(np.meshgrid(*[np.arange(32) * 8 + 4] * 3, indexing='ij'), -1).reshape(-1, 3)
+        nearest = np.concatenate([((c[:, None] - table[None]) ** 2).sum(2).argmin(1) for c in np.array_split(cube, 64)]).astype(np.uint8)
         shown, frames = None, []
         for im in ims:
-            near = np.asarray(im.quantize(palette=pal, dither=Image.Dither.NONE)).copy()
+            X = np.asarray(im).astype(int)
+            now = nearest[X // 8 @ np.array([1024, 32, 1])]
+            out = now
             if shown is not None:
-                keep = np.abs(np.asarray(im).astype(int) - table[shown]).max(2) <= slack
-                now = np.where(keep, shown, near)
-                put_ = np.where(now == shown, colours, now).astype(np.uint8)
-            else:
-                now = put_ = near
+                was = np.abs(X - table[shown]).max(2)
+                now = np.where(was <= np.maximum(slack, np.abs(X - table[now]).max(2)), shown, now)
+                out = np.where(now == shown, colours, now).astype(np.uint8)
             shown = now
-            f = Image.fromarray(put_.astype(np.uint8), 'P')
+            f = Image.fromarray(out, 'P')
             f.putpalette(table.astype(np.uint8).ravel().tolist() + [0, 0, 0])
             frames.append(f)
         frames[0].save(path, save_all=True, append_images=frames[1:], duration=round(1000 / fps), loop=0, transparency=colours, disposal=1, optimize=False)
@@ -108,7 +124,7 @@ def talking():
             sc.piece(p)
         A_.draw(sc)
         B_.draw(sc)
-        out.append(sc.shot((.0, -3.0, 1.88), (.0, 0, 1.655), (600, 380), fov=20.5, time=t * .8, centre=(0, 0, 1.2), radius=2.4, skies=28, floorz=.05 * sin(t * 1.2)))
+        out.append(sc.shot((.0, -3.0, 1.88), (.0, 0, 1.655), (600, 380), fov=20.5, time=int(t * 2) * .22, centre=(0, 0, 1.2), radius=2.4, skies=28))
     gif('friends-talking', out)
 
 
@@ -346,8 +362,8 @@ def helping():
 
 def wave_film():
     Z = .34
-    A_ = Actor('smith', [(0, 'Haul'), (3.55, 'Brace', dict(fade=.35)), (6.6, 'Winded', dict(fade=.6)), (8.1, 'Stand', dict(fade=.6)), (10.0, 'Cheer', dict(fade=.3))], (-.75, -.1, Z), -.30, seed=3)
-    B_ = Actor('pilot', [(0, 'Stand'), (1.7, 'LookThere', dict(fade=.2)), (3.3, 'Brace', {'fade': .35, 'from': 1.}), (6.6, 'Walk', dict(fade=.5)), (7.9, 'HandOnShoulder', dict(fade=.4)), (10.3, 'Clap', dict(fade=.4))], walk=lambda t: (np.array([.65 - .76 * part(t, 6.8, 7.75), -.0 - .18 * part(t, 6.8, 7.75), Z]), -.45 - 1.05 * part(t, 6.7, 7.4)), seed=6, voice_=voice(14, [(1.9, 2.5), (2.7, 3.3), (8.0, 8.8)], 13))
+    A_ = Actor('smith', [(0, 'Haul'), (3.55, 'Brace', dict(fade=.35)), (6.6, 'Winded', dict(fade=.6)), (8.1, 'Stand', dict(fade=.6)), (9.6, 'Cheer', dict(fade=.3))], (-.75, -.1, Z), -.30, seed=3)
+    B_ = Actor('pilot', [(0, 'Stand'), (1.7, 'LookThere', dict(fade=.2)), (3.3, 'Brace', {'fade': .35, 'from': 1.}), (6.6, 'Walk', dict(fade=.5)), (7.9, 'HandOnShoulder', dict(fade=.4)), (9.9, 'Clap', dict(fade=.4))], walk=lambda t: (np.array([.65 - .76 * part(t, 6.8, 7.75), -.0 - .18 * part(t, 6.8, 7.75), Z]), -.45 - 1.05 * part(t, 6.7, 7.4)), seed=6, voice_=voice(14, [(1.9, 2.5), (2.7, 3.3), (8.0, 8.8)], 13))
     up = np.array([-7., -4., 2.9])
     A_.aim = lambda t: tuple(up) if 2.4 < t < 6.6 else (tuple(B_.eye()) if t > 8.4 else None)
     B_.aim = lambda t: None if 1.7 < t < 3.2 else (tuple(up) if t < 6.4 else tuple(A_.eye()))
@@ -359,7 +375,7 @@ def wave_film():
         a.step(1e-6)
         a.aim = w
     out = []
-    for i in range(int(12.2 * FPS)):
+    for i in range(int(11.4 * FPS)):
         t = i / FPS
         for _ in range(3 if i else 0):
             A_.step(1 / FPS / 3)
@@ -371,8 +387,8 @@ def wave_film():
         B_.draw(sc)
         crest = -11 + (t - 2.2) * 4.1
         swell = lambda x: 2.3 * np.exp(-((x - crest) / 1.9) ** 2)
-        Q3 = rot((1, 0, 0), .014 * sin(t * .9)) @ rot((0, 1, 0), .02 * sin(t * 1.3) - .55 * np.arctan((swell(.6) - swell(-.6)) / 1.2))
-        lift = np.array([0, 0, 1.0 * swell(0) + .04 * sin(t * 1.1)])
+        Q3 = rot((0, 1, 0), -.55 * np.arctan((swell(.6) - swell(-.6)) / 1.2))
+        lift = np.array([0, 0, 1.0 * swell(0)])
         for j in range(len(sc.p)):
             sc.p[j] = sc.p[j] @ Q3.T + lift
             sc.n[j] = sc.n[j] @ Q3.T
@@ -385,7 +401,7 @@ def wave_film():
             top = np.clip((V[F][:, :, 2].mean(1) - 1.75) / .5, 0, 1)[:, None]
             sc.piece(Piece(V, F, np.array([.33, .42, .47]) * (1 - top) + np.array([.78, .83, .85]) * top))
         ride_ = 1.0 * swell(0)
-        out.append(sc.shot((.55, -5.0, 1.95 + ride_ * .75), (-.12, 0, 1.25 + ride_ * .85), (500, 344), fov=25, time=t * 1.2, centre=(0, 0, 1.4 + ride_), radius=3.4, skies=30))
+        out.append(sc.shot((.55, -5.0, 1.95 + ride_ * .75), (-.12, 0, 1.25 + ride_ * .85), (500, 344), fov=25, time=int(t * 6) / 6 * 1.2, centre=(0, 0, 1.4 + ride_), radius=3.4, skies=30))
     gif('a-great-wave', out)
 
 
@@ -465,8 +481,7 @@ def land():
         sc.piece(rod((.77, .20, Z), (.77, .20, Z + .30), .17, WOOD, 9))
         A_.draw(sc)
         B_.draw(sc)
-        rocked(sc, 0, t, 1.2)
-        out.append(sc.shot((1.9, -5.0, 1.75), (.05, 0, 1.42), (560, 384), fov=27, time=t, centre=(0, 0, 1.6), radius=3.4))
+        out.append(sc.shot((1.9, -5.0, 1.75), (.05, 0, 1.42), (560, 384), fov=27, time=int(t * 6) / 6, centre=(0, 0, 1.6), radius=3.4))
     gif('first-sight-of-land', out)
 
 

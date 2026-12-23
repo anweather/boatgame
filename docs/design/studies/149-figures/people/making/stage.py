@@ -190,7 +190,6 @@ def held(name, b, rig, t):
         elif what == 'broom':
             e = c - Z * 1.16 * k
             out.append(rod(c + Z * .12 * k, e, .015, PALE, 6))
-            v, g = lock(np.array([e + Z * .10 * k, e - Z * .05 * k, e - Z * .16 * k]), np.array([.03, .10, .14]) * k, np.array([.03, .035, .03]) * k, np.tile(nrm(np.cross(Z, [0, 0, 1.])) @ np.eye(3), (3, 1)), sides=6, prof=lambda _: np.ones(3)) if False else (None, None)
             for i in range(7):
                 s_ = nrm(np.cross(Z, [0, -1, 0]) + 1e-9)
                 out.append(rod(e + Z * .06 * k, e - Z * .22 * k + s_ * (i - 3) * .030 * k, .016 * k, STRAW_ * (.9 + .03 * i), 4))
