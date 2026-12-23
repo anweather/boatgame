@@ -107,4 +107,14 @@ public class MaterialRulesTests
         Assert.AreEqual(c.a, wet.a, "wet keeps its alpha");
         Assert.Less(wet.r, c.r, "wet is darker");
     }
+
+    [Test]
+    public void APersonsPiecesShineAndAreDyedByWhatTheyAre()
+    {
+        Assert.That(PersonPart.Over(PersonPart.Dye, 1), Is.EqualTo(KitPalette.Dye(1)));
+        Assert.That(PersonPart.Over(PersonPart.Dye, 0), Is.Not.EqualTo(KitPalette.Dye(1)), "each player's own dye");
+        Assert.That(PersonPart.Over(PersonPart.Cloth, 1), Is.EqualTo(Color.white), "undyed cloth keeps the figure's own colours");
+        Assert.That(PersonPart.Gloss(PersonPart.Eye), Is.GreaterThan(PersonPart.Gloss(PersonPart.Plain)));
+        Assert.That(PersonPart.BothSides(PersonPart.Cloth) && PersonPart.BothSides(PersonPart.Dye) && !PersonPart.BothSides(PersonPart.Plain), "only cloth is a sheet seen from both sides");
+    }
 }

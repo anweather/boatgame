@@ -7,7 +7,7 @@ import * as editor from '../../lib/editor.mjs';
 import { take } from '../../lib/lock.mjs';
 
 const usage = `node tools/measure/play/hands.mjs [--film <folder>] [--seconds 4] [--only tiller,oar+oar,...,canoe,ship] [--hold] [--times 4 [--as-before]] [--fps 15] [--trace]
-    a line for each hold, then "hands: as meant" (every hand, measured at the wrist, within 0.08 m of its grip: a hand's length) or "hands: NOT as meant"`;
+    a line for each hold, then "hands: as meant" (every hand, measured at the wrist, or in the palm of one of the people, within 0.08 m of its grip: a hand's length) or "hands: NOT as meant"`;
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
 const flag = (name, d) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : d; };
@@ -28,7 +28,7 @@ const push = (h, sign) => h[0] === 'Tiller' ? `${sign}f, 0f` : `0f, ${sign * (wo
 const span = (xs) => xs.length ? Math.max(...xs) - Math.min(...xs) : NaN;
 
 const pre = `var s = Sailor.Mine; var inv = System.Globalization.CultureInfo.InvariantCulture; var b = s.boat;
-UnityEngine.Vector3 Wrist(int i) => s.Robot != null ? s.Robot.HandAt(i) : s.GetComponentInChildren<Arms>(true).Hand(i).position;
+UnityEngine.Vector3 Wrist(int i) => s.Robot != null ? s.Robot.GripAt(i) : s.GetComponentInChildren<Arms>(true).Hand(i).position;
 string Aim(int i) { if (s.Robot == null) return ""; var bf = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; var t = typeof(RobotBody); var aims = (UnityEngine.Vector3?[])t.GetField("hands", bf).GetValue(s.Robot); var up = ((UnityEngine.Transform[])t.GetField("upperArm", bf).GetValue(s.Robot))[i]; var low = ((UnityEngine.Transform[])t.GetField("lowerArm", bf).GetValue(s.Robot))[i]; var hd = ((UnityEngine.Transform[])t.GetField("hand", bf).GetValue(s.Robot))[i]; if (!aims[i].HasValue) return ", no aim"; var aim = aims[i].Value; var h = s.Holding[i]; var (la, lb, _) = h.Boat.Gear.GripLine(h); return string.Format(inv, ", its aim {0:0.000} m off the line, {1:0.000} m from the shoulder, the arm {2:0.000} m long, the wrist {3:0.000} m from the aim, the line's nearest {4:0.000} m from the shoulder, the line {5:0.000} m long", (Grips.Nearest(la, lb, aim) - aim).magnitude, (aim - up.position).magnitude, (low.position - up.position).magnitude + (hd.position - low.position).magnitude, (hd.position - aim).magnitude, (Grips.Nearest(la, lb, up.position) - up.position).magnitude, (lb - la).magnitude) + string.Format(inv, ", lean {0:0.000}, lowered {1:0.000}", typeof(Sailor).GetField("lean", bf).GetValue(s), typeof(Sailor).GetField("lowered", bf).GetValue(s)); }
 float GapOf(int i) { var h = s.Holding[i]; if (h == null || b == null) return -1f; var w = Wrist(i); var rope = h.grip == Grip.Sheet && h.side <= 0 && h.Boat != null ? h.Boat.Rig.GetType().GetMethod("SheetNearest") : null; if (rope != null) return (((UnityEngine.Vector3)rope.Invoke(h.Boat.Rig, new object[] { w })) - w).magnitude; var (la, lb, _) = h.Boat != null ? h.Boat.Gear.GripLine(h) : (h.transform.position, h.transform.position, 0f); return (Grips.Nearest(la, lb, w) - w).magnitude; }
 string Gap(int i) { var h = s.Holding[i]; if (h == null || b == null) return "-"; var w = Wrist(i); var (la, lb, _) = h.Boat != null ? h.Boat.Gear.GripLine(h) : (h.transform.position, h.transform.position, 0f); var local = b.transform.InverseTransformPoint(w); return string.Format(inv, "{0:0.000},{1:0.000},{2:0.000},{3:0.000}", GapOf(i), local.x, local.y, local.z); }`;

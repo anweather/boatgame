@@ -1,9 +1,9 @@
 using UnityEngine;
 
-// A trailed fishing line's plain parts (out of TrailedLines, R47): each boat's line placed by its name's hash, its coil on the stern rail, how often the water under its float is looked at and the line told again, the float bobbing while a bite waits, pulled under by a fish on the hook or riding high, and the BITE lines for the log; TrailedLines keeps the coil, the float and the line drawn.
+// A trailed fishing line's plain parts (out of TrailedLines, R47): each boat's line placed by its name's hash, its coil lying on what the boat has at her stern (a raft's logs, a canoe's aft thwart, a deck), how often the water under its float is looked at and the line told again, the float bobbing while a bite waits, pulled under by a fish on the hook or riding high, and the BITE lines for the log; TrailedLines keeps the coil, the float and the line drawn.
 public static class TrailedLinePlan
 {
-    public const float Trails = 14f, Reach = 1.2f, CoilUp = 0.12f, CoilAside = 0.35f, CoilIn = 0.35f, FloatSize = 0.25f, BobHz = 2.4f, BobDeep = 0.16f, LooksEvery = 5f, LineWide = 0.012f, ToldAgainEvery = 5f;
+    public const float Trails = 14f, Reach = 1.2f, CoilHalf = 0.04f, CoilRound = 0.11f, AftThwart = 0.24f, CoilAside = 0.35f, CoilIn = 0.35f, FloatSize = 0.25f, BobHz = 2.4f, BobDeep = 0.16f, LooksEvery = 5f, LineWide = 0.012f, ToldAgainEvery = 5f;
 
     public static long PlaceOf(string key)
     {
@@ -16,7 +16,17 @@ public static class TrailedLinePlan
         return (long)(h >> 1);
     }
 
-    public static Vector3 CoilAt(BoatDesign design) => new(CoilAside, MastLightning.DeckOf(design) + CoilUp, -design.length * 0.5f + CoilIn);
+    public static Vector3 CoilAt(BoatDesign design)
+    {
+        float stern = -design.length * 0.5f + CoilIn;
+        if (design.carved)
+        {
+            float z = -design.length * AftThwart;
+            return new Vector3(HullPlan.HalfWidth(design, z) * 0.5f, HullPlan.TopAt(design, z) - 0.01f + CoilHalf, z);
+        }
+        float on = design.awash ? new RaftParts.Raft(design.length, design.beam, design.depth).Top(CoilAside, CoilRound) : MastLightning.DeckOf(design);
+        return new Vector3(CoilAside, on + CoilHalf, stern);
+    }
 
     public static bool LooksAgain(double now, double lookedAt) => now - lookedAt >= LooksEvery || now < lookedAt;
 
