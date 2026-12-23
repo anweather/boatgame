@@ -17,7 +17,7 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
 - **Shaders:** `Shaders/`: `Sky.shader`, `SkyCommon.hlsl`, `SkyOver.hlsl`, `StarField.hlsl` (the sea includes it), `CloudPass.shader`
   (the clouds' own render pass, `CloudFeature`), `FogWall.shader`, `Bolt.shader`, `SkyAmbient.compute`, `SkyTable.shader`, `ToneCurve.shader`, `StormGrade.shader`
   (a storm's grade, `StormGradeFeature`). **Tests:**
-  `core/Tests.Sky/` (who owns the weather's buffer, the weather here and now, the storms' sight and swell, the afternoon storms, the winds, the clouds' noise), and
+  `core/Tests.Sky/` (the fronts' wind and squalls, the gust fronts, who owns the weather's buffer, the weather here and now, the storms' sight and swell, the afternoon storms, the winds, the clouds' noise), and
   its Unity tests in `Tests/`, its own test assembly `Boat.Sky.Tests` (R26): `ForestCapTests`, `BreezeTests`, `CalmTests`, `FogTests`, `GreatStormTests`, `HomeWindTests`, `NightSkyTests`, `SunByPlaceTests`, `StormTests`, `WeatherKindTests`, `WeatherMapBlendTests`, `WeatherTests`, `WorldWrapTests`, `StormPassTests`, `StormSpreadTests`, `FogLookTests`, `PaceTests`, `FireAtEyeTests`, `GlowAloneTests`, `ToneCurveTests` (`WeatherTables` and `StormPasses` from the tests' kit, `Boat.TestKit`); the long ones by `picked.mjs --long`.
 - **Scene part:** `Editor/SkyPart.cs` (the sun, the sky, lightning, the skybox, the fog) and `Editor/CloudsPart.cs`, in the Editor's
   `Boat.Parts` by `Editor/Boat.Parts.asmref`.
@@ -72,6 +72,14 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   by size, `Storms.Rain` its sharp edge), its signs along its track (`from` to `to`); a site holds two storms (`Site.other`),
   so whatever reads a site's storms reads both (`Add`, `StormAt`, `Strongest`, the deck's spread). A great storm's deck ends `DeckBeyond` past its disc and its rain at the disc's edge; only a thin anvil (the high veil) reaches farther (`Spreads`, `StormSpreadTests`); the rain seen in the air reads the map within `RainRagged` of where it falls (`SkyCommon.hlsl` `RainWithin`). Near home a storm begins far enough out that its rain never enters the home waters (`HomeClear`). Proved by
   `core/Tests.Sky/StormDiscTests.cs` (the sizes, a place's share of time under rain against the old 4 minutes in 45).
+- **A storm's gust front (#1601, `GustFront`):** its wind runs out `gustFront` (600 m) ahead of its rain, and out under a
+  storm still building. Every storm blowing is a `Blow` in `WeatherCells.Systems.blows` (laid by `Storms.Gather`, not the
+  two a site keeps); `WeatherCells.At` reads them into `Local.blow`, `blowSize`, `blowToward`, and `WeatherHere.Felt` turns
+  and raises the wind from those. `WeatherCells.Wind` and `Moment.wind` stay the weather's own: turn one with
+  `GustFront.Turned`. Its lead is in `Storms.HomeClear`. The storms of `-storm-line` have none.
+- **A front's wind (#1608, `FrontWind`) and its squall's warning (#1612, `FrontSqualls`):** both in `WeatherCells.Wind`;
+  the first is left out of the home waters (`Storms.Calm`), the second left out of `Unbelted`, so the calms and the fogs
+  are planned without it. Detail and numbers: `../../../../docs/weather-and-storms.md`.
 - **A cold front's line of storms (experiment #1293, off by default):** `-storm-line` strings storm discs along each cold
   front's leading edge (`StormLine`: `LeastApart` to `MostApart` apart from the seed, a few left out, sized by the low's
   depth and smaller toward the front's newer end, riding the front), the front's low band thinned in the gaps (its one
