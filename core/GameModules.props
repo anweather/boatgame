@@ -36,6 +36,7 @@
     <GameModuleFile Include="$(Game)World/FrameShare.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/FreakWaves.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/GameDay.cs"                                     Module="world" />
+    <GameModuleFile Include="$(Game)World/HeardFrom.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/HeldGlow.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/Hums.cs"                                        Module="world" />
     <GameModuleFile Include="$(Game)World/HurryStretch.cs"                                Module="world" />

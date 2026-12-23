@@ -49,6 +49,7 @@
     <Compile Include="$(Game)World/AllNew.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/SameWorld.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/FrameShare.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/HeardFrom.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/NewSounds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/Hums.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/PlacesTold.cs" Link="Game/%(Filename)%(Extension)" />
