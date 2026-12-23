@@ -61,7 +61,7 @@ public sealed class PackRush
         Since += dt;
         sinceLooked += dt;
         bool hunting = pack.Hunting(world, storm, out long hunt) && hunt != done;
-        bool barred = sailor.torch || sailor.aboard || sailor.depth > s.deepWater || !hunting;
+        bool barred = sailor.torch || sailor.aboard || sailor.depth > s.deepWater || !hunting || pack.Camp(sailor.at);
         switch (Doing)
         {
             case PackDoing.Hunting:

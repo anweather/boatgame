@@ -91,10 +91,43 @@ Hide Feathered(float3 rest, float3 n, float4 mark, half3 base, float away, float
     return h;
 }
 
+Hide Laid(float3 rest, float3 n, float4 mark, half3 base, float away, float shiver)
+{
+    Hide h;
+    h.colour = base;
+    h.open = 1.0;
+    h.thin = 0.0;
+    h.height = 0.0;
+    float near = saturate(1.6 - away / 22.0);
+    if (mark.w < 5.5)
+    {
+        float r = length(rest.xz);
+        h.height = shiver * 0.0045 * sin(r * 46.0 - _EffectTime * 21.0) * near + 0.0006 * near * HideNoise(float3(rest.xz * 9.0, _EffectTime * 0.7));
+        h.gloss = 3.0;
+        h.tight = 420.0;
+        return h;
+    }
+    if (mark.w < 6.5)
+    {
+        float lumps = HideNoise(rest * 16.0) * 0.6 + HideNoise(rest * 41.0) * 0.4;
+        h.colour = base * (0.7 + 0.6 * lumps);
+        h.height = lumps * 0.02 * near;
+        h.gloss = 0.35;
+        h.tight = 38.0;
+        return h;
+    }
+    h.colour = base * (0.8 + 0.4 * HideNoise(rest * 3.0));
+    h.gloss = 0.08;
+    h.tight = 20.0;
+    h.thin = 1.0;
+    return h;
+}
+
 Hide HideAt(float3 rest, float3 n, float4 mark, half3 base, float away, float metre)
 {
     Hide h;
     if (mark.w < 0.5) return Skinned(rest, n, mark, base, away, metre);
+    if (mark.w > 4.5) return Laid(rest, n, mark, base, away, metre);
     if (mark.w > 2.5 && mark.w < 3.5) return Feathered(rest, n, mark, base, away, metre);
     h.colour = base;
     h.height = 0.0;

@@ -52,6 +52,7 @@ public enum IslandPlant
     Husks,
     Raincup,
     ButtressTree,
+    BrowsedTree,
     TreeFern,
     Orchid,
     CloudHarp,

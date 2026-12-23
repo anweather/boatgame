@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class HerdWays
 {
     public const int MostStands = 6;
-    public const float StreetHalf = 4.8f, ClearRound = 11f, BrowseReach = 17.4f, DrinkReach = 20.5f, TailReach = 15f, Longer = 1.35f, Corner = 2f;
+    public const float StreetHalf = 4.8f, ClearRound = 11f, BrowseReach = 22f, DrinkReach = 20.5f, TailReach = 15f, Longer = 1.35f, Corner = 2f;
     const int Easing = 40;
 
     public sealed class Place

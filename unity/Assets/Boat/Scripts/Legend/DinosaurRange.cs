@@ -9,7 +9,8 @@ public sealed class DinosaurRange
 
     public readonly int worldSeed, key;
     public readonly Vector2 centre;
-    public readonly LegendGround wide, narrow;
+    public readonly LegendGround wide;
+    public LegendGround narrow;
     public readonly LegendSettings settings;
     public readonly PaceSettings pace;
     public readonly float hourShift;

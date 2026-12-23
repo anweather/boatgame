@@ -15,6 +15,8 @@ public static class Scene
     {
         var clock = System.Diagnostics.Stopwatch.StartNew();
         IslandPlantsSwitch.On = plants;
+        DinosaurSwitch.On = plants;
+        WildWoods.Settles = DinosaurIsle.Settle;
         var source = MadeIslands.Use();
         source.Only = placed.key;
         var into = new List<IslandPlan>();
@@ -127,14 +129,16 @@ public static class Scene
         var eyes = new Eyes(plan, growth, island, stands);
         var seen = new List<string>();
         var animals = view.animals != null ? new Animals(plan, island, seed, view, eyes) : null;
-        var beasts = view.beasts != null ? new Beasts(view, eyes, folder) : null;
+        var beasts = view.beasts != null ? new Beasts(view, eyes, folder, island) : null;
         foreach (var name in asked)
         for (int frame = 0; frame < view.film; frame++)
         {
             var (eye, at) = animals != null ? animals.Eye(name, frame) : eyes.Of(name);
             string id = "eye" + seen.Count;
             beasts?.Pose(Nth(view.beasts, seen.Count / view.film), eye, at, frame);
-            if (beasts != null) (eye, at) = beasts.Eye(eye, at, Nth(view.look, seen.Count / view.film));
+            string look = Nth(view.look, seen.Count / view.film);
+            if (beasts != null) (eye, at) = view.beasts.StartsWith("life") ? beasts.Lives(view.beasts, look, frame, (eye, at)) : beasts.Eye(eye, at, look);
+            if (beasts != null && frame % 10 == 0) System.Console.WriteLine($"{name} {look} {frame}: {beasts.said}");
             var forward = (at - eye).normalized;
             float half = Mathf.Atan(Mathf.Tan(view.fov * 0.5f * Mathf.Deg2Rad) * Mathf.Sqrt(1f + view.aspect * view.aspect));
             float cos = Mathf.Cos(half);

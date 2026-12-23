@@ -38,6 +38,8 @@ public sealed class RaptorPack
         lairSpots = range.Spots(range.narrow, lair, Count, 4f, 3.5f, 41);
     }
 
+    public bool Camp(Vector2 at) => !range.OffTheLandings(at, s.campRound);
+
     float U(int a, int k) => Seeded.Unit(range.Mix(200 + a), range.key, k);
 
     Vector2 Lair()

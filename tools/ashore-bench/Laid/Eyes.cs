@@ -92,6 +92,17 @@ public sealed class Eyes
 
     public float Steep(Vector2 p) => new Vector2(Ground(p + new Vector2(2f, 0f)) - Ground(p - new Vector2(2f, 0f)), Ground(p + new Vector2(0f, 2f)) - Ground(p - new Vector2(0f, 2f))).magnitude / 4f;
 
+    public Vector2 Freed(Vector2 p)
+    {
+        for (float r = 0f; r < 20f; r += 0.8f)
+            for (int k = 0; k < (r > 0f ? 16 : 1); k++)
+            {
+                var q = p + new Vector2(Mathf.Cos(k * Mathf.PI / 8f), Mathf.Sin(k * Mathf.PI / 8f)) * r;
+                if (Free(q, 1f)) return q;
+            }
+        return p;
+    }
+
     Vector2 Clear(Vector2 p, Vector2 way)
     {
         for (float r = 0f; r < 30f; r += 1f)

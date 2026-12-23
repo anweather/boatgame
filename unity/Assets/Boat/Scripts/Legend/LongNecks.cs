@@ -30,6 +30,7 @@ public sealed class LongNecks
         public readonly List<int> stands = new(), beds = new();
         public HerdWays ways;
         public readonly Dictionary<long, DayRounds[]> days = new();
+        public readonly Dictionary<long, DayRounds> young = new();
     }
 
     readonly DinosaurRange range;
@@ -297,6 +298,79 @@ public sealed class LongNecks
         return now;
     }
 
+    public const float CalfAside = 3.3f, CalfAhead = 0.6f, TrotsEvery = 14f, TrotsFor = 5f, TrotGains = 2.9f, FallsIn = 15f;
+
+    public bool HasCalf(int herd) => herds[herd].count > 2 || herd == 0;
+
+    float Side(int herd) => U(herd, 0, 8) < 0.5f ? -1f : 1f;
+
+    static Vector2 Right(Vector2 way) => new(way.y, -way.x);
+
+    DayRounds YoungOf(int herd, long day)
+    {
+        var h = herds[herd];
+        var mother = RoundsOf(herd, 0, day);
+        lock (h.days)
+        {
+            if (h.young.TryGetValue(day, out var known)) return known;
+            if (h.young.Count > 12) h.young.Clear();
+            var made = new DayRounds(s.longNeckPace, TurnOver * 0.4f);
+            float side = Side(herd) * CalfAside;
+            foreach (var leg in mother.legs)
+            {
+                var t = leg.trail;
+                Vector2 Beside(Vector2 at)
+                {
+                    var facing = Facing(h.ways, at);
+                    return Right(facing) * side + facing * CalfAhead;
+                }
+                Vector2 from = Beside(t.At(0f)), to = Beside(t.At(t.length));
+                var line = new List<Vector2>();
+                int parts = Mathf.Max(1, Mathf.CeilToInt(t.length / 1.5f));
+                for (int k = 0; k <= parts; k++)
+                {
+                    float gone = t.length * k / parts;
+                    var off = Right(t.Heading(gone, TurnOver)) * side;
+                    off = Vector2.Lerp(from, off, Mathf.SmoothStep(0f, 1f, gone / FallsIn));
+                    line.Add(t.At(gone) + Vector2.Lerp(to, off, Mathf.SmoothStep(0f, 1f, (t.length - gone) / FallsIn)));
+                }
+                made.legs.Add(new DayRounds.Leg { trail = new Trail(line), leaves = leg.leaves, arrives = leg.arrives });
+            }
+            return h.young[day] = made;
+        }
+    }
+
+    static float Trots(double world, float own)
+    {
+        float into = (float)((world / TrotsEvery + own) % 1.0) * TrotsEvery;
+        return into < TrotsFor ? Mathf.Lerp(-1f, 1f, into / TrotsFor) : Mathf.Lerp(1f, -1f, (into - TrotsFor) / (TrotsEvery - TrotsFor));
+    }
+
+    public LongNeckAt Calf(int herd, double world, float storm = 0f)
+    {
+        var mother = At(herd, 0, world, storm);
+        double days = range.DaysAt(world);
+        long day = (long)System.Math.Floor(days);
+        double second = (days - day) * range.pace.DaySeconds;
+        var r = YoungOf(herd, day);
+        int stay = 0;
+        while (stay < r.legs.Count && second >= r.legs[stay].arrives) stay++;
+        var on = stay < r.legs.Count ? RoundsOf(herd, 0, day).legs[stay].trail.At(0f) : mother.at;
+        var m = r.At(second, Facing(herds[herd].ways, on));
+        var now = mother;
+        now.at = m.at;
+        now.heading = m.heading;
+        now.trail = m.trail;
+        now.neck = mother.doing == LongNeckDoing.Browsing ? 0.36f + 0.3f * Trots(world * 0.37, 0.3f) : mother.neck;
+        if (!m.walking) return now;
+        var leg = r.legs[stay];
+        float part = (float)((second - leg.leaves) / (leg.arrives - leg.leaves)), length = leg.trail.length, swing = Mathf.Min(1f, Mathf.Min(part, 1f - part) * length / 14f);
+        now.gone = Mathf.Clamp(part * length + TrotGains * swing * Trots(world, U(herd, 1, 8)), 0f, length);
+        now.at = leg.trail.At(now.gone);
+        now.heading = leg.trail.Heading(now.gone, r.turnOver);
+        return now;
+    }
+
     static Vector2 Facing(HerdWays ways, Vector2 at)
     {
         float best = float.MaxValue;
@@ -352,6 +426,7 @@ public sealed class LongNecks
     {
         public Vector2 at, heading;
         public double made;
+        public bool hind;
     }
 
     public List<Print> Prints(double world, double within)
@@ -368,7 +443,7 @@ public sealed class LongNecks
                                 double made = range.WorldAt(day) + leg.leaves + gone / s.longNeckPace;
                                 if (made > world || made < world - within) continue;
                                 var foot = Gait.LongNeck.At(f, gone + 0.01f, leg.trail, TurnOver);
-                                prints.Add(new Print { at = foot.at, heading = foot.heading, made = made });
+                                prints.Add(new Print { at = foot.at, heading = foot.heading, made = made, hind = f < 2 });
                             }
         return prints;
     }

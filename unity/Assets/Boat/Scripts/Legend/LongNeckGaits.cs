@@ -1,15 +1,8 @@
 using System.Linq;
 using UnityEngine;
 
-// The young long-neck's own two gaits (K44): it walks as its mother does with a shorter leg, and trots, its feet falling corner to corner, to keep up. Aside is how far from its mother's own line it goes, so its feet stay put on hers.
+// The young long-neck's own gait (K44): its feet fall corner to corner, so the same steps are an amble when it dawdles and a trot when it runs to keep up.
 public static class LongNeckGaits
 {
-    public static readonly Gait Calf = Of(Gait.LongNeck.phase, 1.9f, 0.62f, 0.32f, 0f);
-
-    public static Gait Walk(float aside) => Of(Gait.LongNeck.phase, 1.9f, 0.62f, 0.32f, aside);
-
-    public static Gait Trot(float aside) => Of(new[] { 0f, 0.5f, 0.5f, 0f }, 2.9f, 0.42f, 0.42f, aside);
-
-    static Gait Of(float[] phase, float stride, float down, float lift, float aside) =>
-        new() { stride = stride, down = down, lift = lift, phase = phase, hip = Gait.LongNeck.hip.Select(h => new Vector2(h.x * LongNeckBody.CalfSize + aside, h.y * LongNeckBody.CalfSize)).ToArray() };
+    public static readonly Gait Calf = new() { stride = 2.35f, down = 0.54f, lift = 0.36f, phase = new[] { 0f, 0.5f, 0.46f, 0.96f }, hip = Gait.LongNeck.hip.Select(h => h * LongNeckBody.CalfSize).ToArray() };
 }

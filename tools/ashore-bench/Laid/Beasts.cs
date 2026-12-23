@@ -14,9 +14,19 @@ public sealed class Beasts
     readonly string folder;
     readonly Dictionary<string, (BeastMesh mesh, List<Matrix4x4> rows)> drawn = new();
     readonly HashSet<string> written = new();
+    readonly DinosaurShow show;
+    readonly PackWatch watch = new();
+    PackRush rush;
+    double stepped;
+    public string said = "";
 
-    public Beasts(View view, Eyes eyes, string folder)
+    public Beasts(View view, Eyes eyes, string folder, RaisedIsland island)
     {
+        if (island.Of<IslandPlantsStep.Made>().wild is DinosaurIsle isle)
+        {
+            show = new DinosaurShow(isle);
+            Console.WriteLine($"dinosaurs: herds {string.Join(" + ", Enumerable.Range(0, isle.herds.Herds).Select(h => $"{isle.herds.Count(h)} on {isle.herds.Ways(h).places.Count - 1} stands{(isle.herds.AtAStream(h) ? " at a stream" : "")}"))}; lair {isle.pack.lair}; camp {show.signs.camp}");
+        }
         this.view = view;
         this.eyes = eyes;
         this.folder = folder;
@@ -40,11 +50,10 @@ public sealed class Beasts
         d.rows.AddRange(rows);
     }
 
-    static readonly Trail Straight = new(Enumerable.Range(0, 200).Select(k => new Vector2(0f, k * 2f)).ToList());
-
     public void Pose(string what, Vector3 eye, Vector3 at, int frame)
     {
         drawn.Clear();
+        if (what.StartsWith("life")) return;
         var words = what.Split(':');
         float off = float.Parse(words[1], CultureInfo.InvariantCulture), turned = words.Length > 2 ? float.Parse(words[2], CultureInfo.InvariantCulture) * Mathf.Deg2Rad : Mathf.PI * 0.5f;
         string kind = words[0], level = words.Length > 3 ? words[3] : "Near";
@@ -114,6 +123,86 @@ public sealed class Beasts
         return (eye, new Vector3(stood.x, eyes.Ground(new Vector2(stood.x, stood.z)) + v[2], stood.z) + ahead * v[0] + side * v[1]);
     }
 
+    static double Clock(View view, DinosaurIsle isle, int frame) => isle.range.WorldAt(view.day + view.hour / 24.0) + frame / view.rate;
+
+    public (Vector3, Vector3) Lives(string what, string look, int frame, (Vector3, Vector3) given)
+    {
+        var isle = show.Isle;
+        double world = Clock(view, isle, frame);
+        var words = look.Split(':');
+        float N(int k, float or = 0f) => words.Length > k ? float.Parse(words[k], CultureInfo.InvariantCulture) : or;
+        Vector3 eye, at;
+        Vector3 On(Vector2 p, float up) => new(p.x, Mathf.Max(isle.height(p), 0f) + up, p.y);
+        if (words[0] == "beast")
+        {
+            int h = (int)N(1), m = (int)N(2);
+            float off = N(3), turn = N(4) * Mathf.Deg2Rad, up = N(5), eyeUp = N(6, Eyes.Up), follows = N(7);
+            var a = isle.herds.At(h, Mathf.Max(m, 0), Clock(view, isle, follows > 0f ? frame : (int)(view.film * N(8, 0.5f))));
+            if (m < 0) a = isle.herds.Calf(h, Clock(view, isle, follows > 0f ? frame : view.film / 2));
+            var way = new Vector2(a.heading.x * Mathf.Cos(turn) + a.heading.y * Mathf.Sin(turn), a.heading.y * Mathf.Cos(turn) - a.heading.x * Mathf.Sin(turn));
+            var now = m < 0 ? isle.herds.Calf(h, world) : isle.herds.At(h, m, world);
+            eye = On(eyes.Freed(a.at + way * off), eyeUp);
+            at = On(now.at + now.heading * (m < 0 ? 0f : N(9)), up);
+        }
+        else if (words[0] == "pack")
+        {
+            var a = show.Lone((int)N(1), Clock(view, isle, view.film / 2));
+            float turn = N(3) * Mathf.Deg2Rad;
+            eye = On(a.at + new Vector2(Mathf.Sin(turn), Mathf.Cos(turn)) * N(2), N(5, Eyes.Up));
+            at = On(show.Lone((int)N(1), world).at, N(4));
+        }
+        else if (words[0] is "nest" or "camp" or "print" or "dung")
+        {
+            var spot = words[0] == "nest" ? show.signs.nest : words[0] == "camp" ? show.signs.camp.Value : words[0] == "dung" ? Flat(show.signs.dung[(int)N(1)].at) : Flat(show.signs.Prints(world)[(int)N(1)].at);
+            float turn = N(3) * Mathf.Deg2Rad;
+            eye = On(spot + new Vector2(Mathf.Sin(turn), Mathf.Cos(turn)) * N(2), N(5, Eyes.Up));
+            at = On(spot, N(4));
+        }
+        else if (words[0] == "rush")
+        {
+            var leg = isle.pack.RoundsOf(0, view.day).legs[3].trail;
+            var stand = isle.range.narrow.At(isle.range.narrow.NearestOpen(leg.At(leg.length) + new Vector2(N(1, 14f), N(2, 8f)), 40f));
+            rush ??= new PackRush(isle.pack, isle.range.narrow, LegendSettings.Default);
+            if (stepped == 0.0) stepped = isle.range.WorldAt(view.day + 17.05 / 24.0);
+            double until = stepped;
+            void Step()
+            {
+                rush.Step(stepped, 0.05f, 0f, new SailorNear { at = stand }, out int clicked);
+                if (rush.Doing != PackDoing.Hunting) watch.Told(PackTold.Of(rush, stepped, clicked, 0));
+                stepped += 0.05;
+            }
+            if (frame == 0)
+                for (int k = 0; k < 6000 && !(rush.Doing.ToString() == words[3] && rush.Since >= N(4)); k++) Step();
+            else for (double to = stepped + 1.0 / view.rate; stepped < to - 1e-6;) Step();
+            world = stepped;
+            eye = On(stand, Eyes.Up);
+            var near = Enumerable.Range(0, 3).Select(k => rush.at[k]).OrderBy(p => (p - stand).magnitude).First();
+            aimed = frame == 0 ? near : Vector2.Lerp(aimed, near, 0.25f);
+            at = On(aimed, 0.9f);
+            watch.prey = eye;
+        }
+        else (eye, at) = given;
+        var forward = (at - eye).normalized;
+        float tall = Mathf.Tan(view.fov * 0.5f * Mathf.Deg2Rad), cos = 1f / Mathf.Sqrt(1f + tall * tall * (1f + view.aspect * view.aspect));
+        var seen = show.Frame(world, 0f, eye, forward, cos, rush != null ? watch : null, what.Contains("alarm") ? eye + Vector3.up * (1f - eye.y) : null);
+        said = $"{seen.bodies} bodies, {seen.triangles} triangles, {seen.draws} draws, shake {seen.shake:0.00}, hour {(isle.range.DaysAt(world) % 1.0) * 24.0:0.00} {rush?.Doing}";
+        for (int k = 0; k < show.drawn.Length; k++)
+        {
+            if (show.drawn[k].count == 0) continue;
+            var l = (BeastLook)k;
+            drawn[l.ToString()] = (BeastLooks.Shape(l), show.drawn[k].rows.Take(show.drawn[k].count * BeastLooks.Rows(l)).ToList());
+            rowsOf[l.ToString()] = BeastLooks.Rows(l);
+        }
+        drawn["Laid"] = (show.signs.laid, new List<Matrix4x4> { new() { m00 = 1f, m01 = 1f, m02 = 1f, m03 = seen.shake }, Matrix4x4.identity });
+        rowsOf["Laid"] = 2;
+        return (eye, at);
+    }
+
+    Vector2 aimed;
+    readonly Dictionary<string, int> rowsOf = new();
+
+    static Vector2 Flat(Vector3 v) => new(v.x, v.z);
+
     public string Write(string id)
     {
         var said = new List<string>();
@@ -121,7 +210,7 @@ public sealed class Beasts
         {
             if (written.Add(name)) Shape(name, d.mesh);
             Bytes.Write(Path.Combine(folder, $"{id}-{name}.places"), d.rows);
-            said.Add($"{{\"shape\":\"{name}\",\"count\":{d.rows.Count / Rows},\"tris\":{d.mesh.tris.Count}}}");
+            said.Add($"{{\"shape\":\"{name}\",\"rows\":{rowsOf.GetValueOrDefault(name, Rows)},\"count\":{d.rows.Count / rowsOf.GetValueOrDefault(name, Rows)},\"tris\":{d.mesh.tris.Count}}}");
         }
         return "[" + string.Join(",", said) + "]";
     }
