@@ -185,7 +185,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   `sailed`; the game asks `MadeIslands.TradersNear(seed, ...)`. What she carries is `../Goals/`'s `TradeCargo.Of(seed,
   economy or null, p.from, p.to, p.SailedOnDay, p.GoodsFrom)`. Seeds 1 to 20: no way over 1.25 times its line;
   at the city nearest home, when no lane's ships lie within 2 km of the way from home, one lane comes round the island
-  to lie there (`CallOnHomesSide`; D63's islands hid every ship on 5 of 20 seeds);
+  to lie there (`CallOnHomesSide`; D63's islands hid every ship on 4 of 20 seeds);
   `SeaLanesTests`, `core/Tests.Measure/LaneMeetingsTests` (how often a raft meets one), drawn by `lanes <folder> [seed]`.
 - **Settling an island with its grant:**
   `IslandMaker.Settle(shape, grant)` plans the sites and shapes the ground for them (`Shape`). The nearest city to home
