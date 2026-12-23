@@ -63,6 +63,7 @@ public static class Program
         if (what == "things-yard") return ThingsYardTool.Run(args);
         if (what == "home-village") return HomeVillageTool.Run(args);
         if (what == "flora") return FloraTool.Run(args);
+        if (what == "sizes") return SizesTool.Run(args);
         if (what == "home-island") return HomeIslandTool.Run(args);
         if (what == "citytable")
         {

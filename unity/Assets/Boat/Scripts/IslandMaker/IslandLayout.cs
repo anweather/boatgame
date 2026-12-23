@@ -7,6 +7,7 @@ public enum Seascape
     Open,
     Scattered,
     Archipelago,
+    BigLands,
 }
 
 public sealed class PlacedIsland
@@ -15,11 +16,12 @@ public sealed class PlacedIsland
     public Vector2 centre;
     public Seascape sea;
     public IslandRecipe recipe, asPlaced;
+    public bool resized;
 }
 
 public static class IslandLayout
 {
-    public const float OpenShare = 0.55f, ArchipelagoShare = 0.1f, OpenHolds = 0.05f, ScatteredHolds = 0.4f, PatternKm = 80f, Wander = 1000f, Apart = 250f;
+    public const float OpenShare = 0.55f, ArchipelagoShare = 0.03f, BigLandsShare = 0.07f, OpenHolds = 0.05f, ScatteredHolds = 0.4f, PatternKm = 80f, Wander = 1000f, Apart = 250f;
     public const int FewestInCluster = 3, MostInCluster = 7;
 
     static readonly Dictionary<int, Dictionary<Vector2Int, Seascape>> seas = new();
@@ -56,7 +58,7 @@ public static class IslandLayout
             {
                 float rank = n / (float)all.Count;
                 var at = all[n].at;
-                made[at] = Mathf.Abs(at.x) <= 1 && Mathf.Abs(at.y) <= 1 ? Seascape.Scattered : rank < OpenShare ? Seascape.Open : rank >= 1f - ArchipelagoShare ? Seascape.Archipelago : Seascape.Scattered;
+                made[at] = Mathf.Abs(at.x) <= 1 && Mathf.Abs(at.y) <= 1 ? Seascape.Scattered : rank < OpenShare ? Seascape.Open : rank >= 1f - ArchipelagoShare ? Seascape.Archipelago : rank >= 1f - ArchipelagoShare - BigLandsShare ? Seascape.BigLands : Seascape.Scattered;
             }
             seas[worldSeed] = made;
             return made;
@@ -69,10 +71,10 @@ public static class IslandLayout
         int west = -World.SquaresAround / 2, south = -World.SquaresNorthSouth / 2;
         for (int j = south; j < south + World.SquaresNorthSouth; j++)
             for (int i = west; i < west + World.SquaresAround; i++) In(worldSeed, i, j, avoid, placed);
-        return placed;
+        return IslandSizes.Given(worldSeed, placed, avoid);
     }
 
-    public static void In(int worldSeed, int i, int j, IList<Vector3> avoid, List<PlacedIsland> into)
+    static void In(int worldSeed, int i, int j, IList<Vector3> avoid, List<PlacedIsland> into)
     {
         if (i == 0 && j == 0) return;
         var sea = SeaOf(worldSeed, i, j);
@@ -91,7 +93,7 @@ public static class IslandLayout
             var off = at - middle;
             return Mathf.Abs(off.x) <= edge && Mathf.Abs(off.y) <= edge;
         }
-        if (sea != Seascape.Archipelago)
+        if (sea != Seascape.Archipelago && sea != Seascape.BigLands)
         {
             if (U(0) >= (sea == Seascape.Open ? OpenHolds : ScatteredHolds)) return;
             var r = IslandRecipe.Roll(worldSeed, i, j);

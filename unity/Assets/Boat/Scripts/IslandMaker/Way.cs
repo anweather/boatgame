@@ -194,14 +194,14 @@ public static class WayFinder
 {
     static float GradeOf(WayKind kind) => Way.GradeOf(kind);
 
-    public const int MostCells = 170;
+    public const int MostCells = 170, MostCellsOnBig = 400;
     public const float MostCut = 3f, MostFill = 2.5f, TrackCut = 0.3f, Wander = 0.6f, MeanderScale = 40f, TurnCost = 30f;
     public const float Lowest = 0.2f, SteepCost = 900f, ClimbCost = 6f;
 
     static readonly int[] Dx = { 1, -1, 0, 0, 1, 1, -1, -1, 2, 2, -2, -2, 1, 1, -1, -1 };
     static readonly int[] Dy = { 0, 0, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 2, -2, 2, -2 };
 
-    public static Way Find(System.Func<Vector2, float> height, Vector2 from, Vector2 to, WayKind kind, float leastStep = 4f)
+    public static Way Find(System.Func<Vector2, float> height, Vector2 from, Vector2 to, WayKind kind, float leastStep = 4f, int mostCells = MostCells)
     {
         int seed = (int)(from.x * 13f) ^ (int)(to.y * 7f);
         float span = (to - from).magnitude;
@@ -209,11 +209,12 @@ public static class WayFinder
         float margin = Mathf.Max(Mathf.Max(60f, span * 0.45f), Mathf.Min(climb * 0.35f, 400f));
         var lo = Vector2.Min(from, to) - new Vector2(margin, margin);
         var hi = Vector2.Max(from, to) + new Vector2(margin, margin);
-        float step = Mathf.Max(leastStep, Mathf.Max(hi.x - lo.x, hi.y - lo.y) / MostCells);
+        float step = Mathf.Max(leastStep, Mathf.Max(hi.x - lo.x, hi.y - lo.y) / mostCells);
         int nx = Mathf.CeilToInt((hi.x - lo.x) / step) + 1, ny = Mathf.CeilToInt((hi.y - lo.y) / step) + 1;
         var h = new float[nx * ny];
         for (int j = 0; j < ny; j++)
-            for (int i = 0; i < nx; i++) h[j * nx + i] = height(lo + new Vector2(i * step, j * step));
+            for (int i = 0; i < nx; i++) h[j * nx + i] = float.NaN;
+        float H(int c) => float.IsNaN(h[c]) ? h[c] = height(lo + new Vector2(c % nx * step, c / nx * step)) : h[c];
         int Cell(Vector2 p) => Mathf.Clamp(Mathf.RoundToInt((p.y - lo.y) / step), 0, ny - 1) * nx + Mathf.Clamp(Mathf.RoundToInt((p.x - lo.x) / step), 0, nx - 1);
         int start = Cell(from), goal = Cell(to);
         float limit = GradeOf(kind);
@@ -239,9 +240,9 @@ public static class WayFinder
                 int x = cx + Dx[k], y = cy + Dy[k];
                 if (x < 0 || y < 0 || x >= nx || y >= ny) continue;
                 int o = y * nx + x;
-                if (h[o] < Lowest && o != goal) continue;
+                if (H(o) < Lowest && o != goal) continue;
                 float len = Mathf.Sqrt(Dx[k] * Dx[k] + Dy[k] * Dy[k]) * step;
-                float g = Mathf.Abs(h[o] - h[c]) / len;
+                float g = Mathf.Abs(H(o) - H(c)) / len;
                 float over = Mathf.Max(0f, g - limit);
                 float turn = 0f;
                 if (came[c] >= 0)

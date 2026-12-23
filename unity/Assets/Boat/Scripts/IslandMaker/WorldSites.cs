@@ -68,58 +68,10 @@ public sealed class WorldSites
 
     public static WorldSites Make(int worldSeed, List<PlacedIsland> placed, float cityWithinKm = HomeCityWithinKm)
     {
-        CityIslands.AsPlaced(placed);
-        var w = new WorldSites(worldSeed);
-        foreach (var p in placed) w.centres[p.key] = p.centre;
+        var w = Chosen(worldSeed, placed, cityWithinKm);
+        var home = World.HomeCentre;
         var order = new List<(PlacedIsland p, float key)>();
         foreach (var p in placed) order.Add((p, Seeded.Unit(worldSeed, p.key, 61)));
-        var marks = new List<Vector2>();
-        for (int k = 0; k < Cities; k++) marks.Add(Mark(worldSeed, k));
-        int giantMark = -1;
-        float giantKm = float.MaxValue;
-        PlacedIsland giant = null;
-        foreach (var p in placed)
-        {
-            if (p.recipe.biome.id != GiantBiome || SiteRules.SizeOf(p.recipe.EstimatedLand) < SiteSize.Small) continue;
-            for (int k = 0; k < marks.Count; k++)
-            {
-                float km = World.Distance(marks[k], p.centre) - Mathf.Sqrt(p.recipe.EstimatedLand) * GiantRoomIsWorth;
-                if (km < giantKm)
-                {
-                    giantKm = km;
-                    giantMark = k;
-                    giant = p;
-                }
-            }
-        }
-        if (giant != null)
-        {
-            w.Grant(giant, SiteGrant.City);
-            w.giantKey = giant.key;
-        }
-        for (int k = 0; k < Cities; k++)
-        {
-            if (k == giantMark) continue;
-            PlacedIsland best = null;
-            float bestKm = float.MaxValue;
-            foreach (var p in placed)
-            {
-                var size = SiteRules.SizeOf(p.recipe.EstimatedLand);
-                if (size < SiteSize.Medium) continue;
-                bool crowded = false;
-                foreach (var c in w.cityKeys) crowded |= World.Distance(w.centres[c], p.centre) < CitiesApartKm * 1000f;
-                if (crowded) continue;
-                float km = World.Distance(marks[k], p.centre) + (size == SiteSize.Large ? 0f : LargeIsWorth);
-                if (km < bestKm)
-                {
-                    bestKm = km;
-                    best = p;
-                }
-            }
-            if (best != null) w.Grant(best, SiteGrant.City);
-        }
-        var home = World.HomeCentre;
-        w.CityNearHome(placed, home, giant?.key, cityWithinKm);
         var themed = new List<(int, IslandRecipe, float)>();
         foreach (var p in placed)
             if (w.cityKeys.Contains(p.key)) themed.Add((p.key, p.recipe, World.Distance(p.centre, home)));
@@ -154,6 +106,62 @@ public sealed class WorldSites
         CityIslands.Grow(w, placed);
         return w;
     }
+
+    static WorldSites Chosen(int worldSeed, List<PlacedIsland> placed, float cityWithinKm)
+    {
+        CityIslands.AsPlaced(placed);
+        var w = new WorldSites(worldSeed);
+        foreach (var p in placed) w.centres[p.key] = p.centre;
+        var marks = new List<Vector2>();
+        for (int k = 0; k < Cities; k++) marks.Add(Mark(worldSeed, k));
+        int giantMark = -1;
+        float giantKm = float.MaxValue;
+        PlacedIsland giant = null;
+        foreach (var p in placed)
+        {
+            if (p.resized || p.recipe.biome.id != GiantBiome || SiteRules.SizeOf(p.recipe.EstimatedLand) < SiteSize.Small) continue;
+            for (int k = 0; k < marks.Count; k++)
+            {
+                float km = World.Distance(marks[k], p.centre) - Mathf.Sqrt(p.recipe.EstimatedLand) * GiantRoomIsWorth;
+                if (km < giantKm)
+                {
+                    giantKm = km;
+                    giantMark = k;
+                    giant = p;
+                }
+            }
+        }
+        if (giant != null)
+        {
+            w.Grant(giant, SiteGrant.City);
+            w.giantKey = giant.key;
+        }
+        for (int k = 0; k < Cities; k++)
+        {
+            if (k == giantMark) continue;
+            PlacedIsland best = null;
+            float bestKm = float.MaxValue;
+            foreach (var p in placed)
+            {
+                var size = SiteRules.SizeOf(p.recipe.EstimatedLand);
+                if (p.resized || size < SiteSize.Medium) continue;
+                bool crowded = false;
+                foreach (var c in w.cityKeys) crowded |= World.Distance(w.centres[c], p.centre) < CitiesApartKm * 1000f;
+                if (crowded) continue;
+                float km = World.Distance(marks[k], p.centre) + (size >= SiteSize.Large ? 0f : LargeIsWorth);
+                if (km < bestKm)
+                {
+                    bestKm = km;
+                    best = p;
+                }
+            }
+            if (best != null) w.Grant(best, SiteGrant.City);
+        }
+        w.CityNearHome(placed, World.HomeCentre, giant?.key, cityWithinKm);
+        return w;
+    }
+
+    public static List<int> CitiesOf(int worldSeed, List<PlacedIsland> placed) => Chosen(worldSeed, placed, HomeCityWithinKm).cityKeys;
 
     public static Vector2 Mark(int worldSeed, int k)
     {
@@ -194,11 +202,11 @@ public sealed class WorldSites
             if (p.key == cityKeys[move]) old = p;
             var size = SiteRules.SizeOf(p.recipe.EstimatedLand);
             float fromHome = World.Distance(p.centre, home);
-            if (size < SiteSize.Medium || fromHome > within) continue;
+            if (p.resized || size < SiteSize.Medium || fromHome > within) continue;
             bool crowded = false;
             for (int c = 0; c < cityKeys.Count; c++) crowded |= c != move && World.Distance(centres[cityKeys[c]], p.centre) < CitiesApartKm * 1000f;
             if (crowded) continue;
-            float km = World.Distance(centres[cityKeys[move]], p.centre) + (size == SiteSize.Large ? 0f : LargeIsWorth) + (fromHome < HomeCityBeyondKm * 1000f ? 2f * LargeIsWorth : 0f);
+            float km = World.Distance(centres[cityKeys[move]], p.centre) + (size >= SiteSize.Large ? 0f : LargeIsWorth) + (fromHome < HomeCityBeyondKm * 1000f ? 2f * LargeIsWorth : 0f);
             if (km < bestKm)
             {
                 bestKm = km;

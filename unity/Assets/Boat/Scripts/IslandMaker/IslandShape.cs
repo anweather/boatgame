@@ -16,6 +16,7 @@ public sealed class IslandShape
     readonly List<Vector3> spires = new();
     readonly IslandShape grown;
     readonly Vector2 grownAt, away;
+    IslandValleys valleys;
     public CityKeep keep;
     public Hinterland hinterland;
 
@@ -132,10 +133,27 @@ public sealed class IslandShape
             case Landform.Crescent:
                 size = R * 0.38f;
                 return Mathf.Min(Ring(q, R, 0f), (q - bayAt).magnitude - bayRadius);
+            case Landform.Valleys:
+                return Ring(q, R, 0f) - BayDeep * (0.5f + 0.5f * Noise(p / BayAcross)) - CoveDeep * (0.5f + 0.5f * Noise(p / CoveAcross + new Vector2(19f, 71f)));
             default:
                 return Ring(q, R, 0f);
         }
     }
+
+    public const float BayDeep = 190f, BayAcross = 520f, CoveDeep = 60f, CoveAcross = 170f, ValleyGrain = 3f;
+
+    public IslandValleys Valleys
+    {
+        get
+        {
+            if (recipe.form != Landform.Valleys) return null;
+            lock (works) return valleys ??= new IslandValleys(recipe, p => Inland(p, out _));
+        }
+    }
+
+    public IslandShape GrownShape => grown;
+
+    public Vector2 GrownAt => grownAt;
 
     public float BeachAt(Vector2 p) => GrownWins(p) ? grown.BeachAt(p - grownAt) : OwnBeachAt(p);
 
@@ -249,6 +267,9 @@ public sealed class IslandShape
                 float knolls = 0.5f + 0.5f * Noise(q / (recipe.radius * 0.12f) + new Vector2(3f, 88f));
                 h = peak * Edge(0f, 0.22f, u) * (0.25f + 0.55f * swell * swell + 0.2f * knolls);
                 break;
+            case Landform.Valleys:
+                h = (valleys ?? Valleys).Height(p);
+                return LandFloor + h + ValleyGrain * Fbm(p / 45f) * Edge(2f, 25f, h);
             case Landform.Twins:
                 h = peak * Edge(0f, 1f, u) * (q.x < 0f ? 1f : 0.7f);
                 break;
@@ -296,6 +317,8 @@ public sealed class IslandShape
         if (h >= LandFloor) lake = false;
         return h;
     }
+
+    public bool IsLand(Vector2 p) => Inland(p, out _) > 0f || (grown != null && grown.Inland(p - grownAt, out _) > 0f && Kept(p) < 0.03f);
 
     public float Natural(Vector2 p) => Natural(p, out _, out _);
 

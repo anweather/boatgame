@@ -290,7 +290,7 @@ public static class Views
 
     public static bool AcrossTheSea(float eye, float top, float metres, float worldRadius) => metres <= Mathf.Sqrt(2f * worldRadius * Mathf.Max(eye, 0f)) + Mathf.Sqrt(2f * worldRadius * Mathf.Max(top, 0f));
 
-    static int WantOf(SiteSize size) => size == SiteSize.Tiny ? 1 : size == SiteSize.Small ? 2 : size == SiteSize.Medium ? 3 : 4;
+    static int WantOf(SiteSize size) => size == SiteSize.Tiny ? 1 : size == SiteSize.Small ? 2 : size == SiteSize.Medium ? 3 : size == SiteSize.Large ? 4 : size == SiteSize.Broad ? 6 : 8;
 
     static void Add(IslandViews views, Sight s, Vantage v = null)
     {
