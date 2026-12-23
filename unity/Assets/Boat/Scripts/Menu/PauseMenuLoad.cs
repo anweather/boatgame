@@ -63,6 +63,7 @@ public partial class PauseMenu
             var keep = BoatOf(l.keep);
             var join = BoatOf(l.join);
             if (keep == null || join == null || keep.remote) continue;
+            if (join.TryGetComponent(out LashedAtStart outrigger) && outrigger.to == keep) join.transform.position = keep.transform.TransformPoint(LashPlan.OutriggerAt(keep.design));
             if (!BoatLashing.Restore(keep, join, l.beams)) Debug.Log($"SAVE the {join.name} could not be lashed back to the {keep.name}");
         }
     }

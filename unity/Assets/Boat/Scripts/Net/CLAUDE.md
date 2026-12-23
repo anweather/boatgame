@@ -286,7 +286,8 @@ stops only this clone's build, by its path, never another clone's.
   ship at her pier and the first own raft with the woven sail, her mast broken and her anchor down; a loose thing aboard
   the canoe and one aboard the ship; save, move the canoe 200 m, put the own raft back as she began, jump to the open
   sea, load (`Net/Runs/NetSaveBoatsTest`, which adds itself on `-net-test-save-boats`). Prints each before and after and
-  the canoe's metres from where she was saved.
+  the canoe's metres from where she was saved. The two copies' boats are compared too: it found that every load lashed the
+  canoe's outrigger 4 m off on her other side, since a load lets every lashing go and the float's place is in no save.
 - `skips` (130, B336): the host takes each of the Debug page's places in turn, 12 s apart, and says how far the joiner
   is from it after each and the boat each is aboard (`Net/Runs/NetSkipsTest`, which adds itself on `-net-test-skips`); the
   forest island and the crossing take the crew aboard the canoe with the host: a crew member's machine follows a jump onto the boat the host is aboard (`Castaway.Follow`, `FollowTheHost`: it waits up to `FollowWaits`, 1.5 s, for the host's deck to come over), not always onto the raft.
