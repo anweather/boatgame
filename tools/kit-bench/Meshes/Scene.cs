@@ -54,7 +54,7 @@ public sealed class Scene
         foreach (var g in r.glows) lamps.Add((W(g.at), Mathf.Max(g.size.x, g.size.z), g.look));
     }
 
-    public Scene(string key, Vector2 eye, Vector2 at, float reach, float wholeTo = WholeAtLeast, bool home = false)
+    public Scene(string key, Vector2 eye, Vector2 at, float reach, float wholeTo = WholeAtLeast, bool home = false, float light = 0f)
     {
         this.home = home;
         var plan = TestGroundVillages.Plan(key);
@@ -72,9 +72,18 @@ public sealed class Scene
             return p;
         }
         float Off(Vector2 p) => Vector2.Distance(p, eye);
-        built.Add(QuarterPieces.Village(Part(p => Off(p) <= wholeTo), ground.Height));
+        if (light > 0f)
+        {
+            var town = new TownLight(plan, ground.Height);
+            var stood = new Vector3(eye.x, FloorAt(eye.x, eye.y) + light, eye.y);
+            built.Add(town.Seen(stood));
+            built.Add(new KitMesh());
+            var sight = town.InSight(stood, new Vector3(at.x - eye.x, 0f, at.y - eye.y));
+            Console.WriteLine($"light: {sight.triangles} triangles in sight, {sight.around} all round, {sight.draws} draws");
+        }
+        else built.Add(QuarterPieces.Village(Part(p => Off(p) <= wholeTo), ground.Height));
         var mid = new KitLevel(0f, 0f, QuarterPieces.Furniture, QuarterPieces.Yards, false);
-        built.Add(KitMesh.LaidAs(mid, () => QuarterPieces.Village(Part(p => Off(p) > wholeTo && Off(p) <= reach), ground.Height)));
+        if (light <= 0f) built.Add(KitMesh.LaidAs(mid, () => QuarterPieces.Village(Part(p => Off(p) > wholeTo && Off(p) <= reach), ground.Height)));
         var middle = Vector2.Lerp(eye, at, 0.5f);
         float half = Mathf.Min(reach, 40f + Vector2.Distance(eye, at));
         lo = new Vector3(middle.x - half, -4f, middle.y - half);
