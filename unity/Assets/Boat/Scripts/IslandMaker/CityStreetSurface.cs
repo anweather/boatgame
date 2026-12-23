@@ -328,29 +328,34 @@ public sealed class CityStreetSurface
                 if (near && worst > Touch) gaps.Add(new Gap { street = s, at = p, metres = worst });
             }
         }
+        var drawn = lines.ConvertAll(l => l.ToArray());
         for (int i = 0; i < streets.Count; i++)
             for (int j = i + 1; j < streets.Count; j++)
-                foreach (var (at, degrees) in Crossings(lines[i], lines[j]))
+                foreach (var (at, degrees) in Crossings(drawn[i], drawn[j]))
                     if (!InMarket(at)) meetings.Add(new Meeting { street = streets[i], other = streets[j], at = at, degrees = degrees, squared = OnSquare(at) });
     }
 
-    public static IEnumerable<(Vector2 at, float degrees)> Crossings(List<Vector2> a, List<Vector2> b)
+    public static IEnumerable<(Vector2 at, float degrees)> Crossings(List<Vector2> of, List<Vector2> with) => Crossings(of.ToArray(), with.ToArray());
+
+    static List<(Vector2 at, float degrees)> Crossings(Vector2[] a, Vector2[] b)
     {
         var found = new List<(Vector2, float)>();
-        for (int i = 1; i < a.Count; i++)
+        for (int i = 1; i < a.Length; i++)
         {
             var p = a[i - 1];
             var r = a[i] - p;
-            for (int j = 1; j < b.Count; j++)
+            for (int j = 1; j < b.Length; j++)
             {
                 var q = b[j - 1];
                 var s = b[j] - q;
                 float den = Cross(r, s);
                 if (Mathf.Abs(den) < 1e-6f) continue;
-                float t = Cross(q - p, s) / den, u = Cross(q - p, r) / den;
-                bool endA = (i == 1 && t < 0.02f) || (i == a.Count - 1 && t > 0.98f);
-                bool endB = (j == 1 && u < 0.02f) || (j == b.Count - 1 && u > 0.98f);
-                if (t < 0f || t > 1f || u < 0f || u > 1f || endA || endB) continue;
+                float t = Cross(q - p, s) / den;
+                if (t < 0f || t > 1f) continue;
+                float u = Cross(q - p, r) / den;
+                bool endA = (i == 1 && t < 0.02f) || (i == a.Length - 1 && t > 0.98f);
+                bool endB = (j == 1 && u < 0.02f) || (j == b.Length - 1 && u > 0.98f);
+                if (u < 0f || u > 1f || endA || endB) continue;
                 var at = p + r * t;
                 bool again = false;
                 foreach (var (o, _) in found)
