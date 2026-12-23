@@ -661,7 +661,6 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CitySkylineTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityWindowsTests.cs" Project="islandmaker" Why="it uses CityPlanTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityYardTests.cs" Project="islandmaker" />
-    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CliffReliefTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/KitMeshTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitShapesTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/KitLookFormsTests.cs" Project="kit" />

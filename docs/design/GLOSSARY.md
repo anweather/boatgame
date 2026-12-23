@@ -754,7 +754,7 @@ and the sailing word follows once in brackets.
 
 **Cliff relief**, **bed**, **joint**, **cleft**, **ledge**, **flow top** and **fallen block** (C171)
 : A cliff's **relief** is how far its face lies in and out of the height map's face, a few metres either way, cut into
-  the rock rather than painted on it (`CliffRelief`). Sediment lies in level **beds** a metre or two thick; upright
+  the rock rather than painted on it. Sediment lies in level **beds** a metre or two thick; upright
   **joints** (cracks) break a run of beds into blocks, and granite's sheet joints curve across its face. A **cleft** is
   a deep upright slot cut a few metres back into the face, in shade; a **ledge** is a hard bed standing out of it, its
   top lit. Basalt stands in columns, each flow of them ending at a **flow top**, a set-back band of broken rock. A

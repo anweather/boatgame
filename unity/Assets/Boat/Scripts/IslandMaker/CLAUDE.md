@@ -136,10 +136,6 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   `Settlement`, its one settlement plan). The huts' own shapes (round, on stilts, their posts and steps) are in the
   `HomeVillagePlan`; a `SettlementBuilding` has no round form, so a hut there is its square. `../../../../docs/islands-and-land.md`,
   "The near isle"; `NearIsleTests`, `NearVillageTests`; tools `near-isle`, `near-isle-place`.
-- **A cliff's relief** (C171): `CliffRelief` (`CliffRock`, `FaceBlock`, `FallenBlock`, `Cleft`) is a cliff face's depth in and
-  out of the height map's face from the place on it and the seed, at three sizes, its broken top and the fallen blocks at
-  its foot. Plain, not in play; `../../../../docs/islands-and-land.md`, "A cliff's relief"; `CliffReliefTests`; tool
-  `cliff-relief <folder> [seed]`; study `../../../../../docs/design/studies/cliff-relief/`.
 - **`Biome`** and **`Biomes.All`**: 22 biomes. A new biome is a new entry: warmth, wetness, strangeness (0 to 1),
   the reef's and cliffs' shares, peak and radius ranges, the landforms it takes, a `GroundLook` (name and colour)
   for beach, low, mid, high, cliff and lake (only beach and low are needed), and lists of growth, roams, hunts, fish,
