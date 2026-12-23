@@ -1,21 +1,15 @@
 // The long tests that name a change (T180): the core's long test classes ([Category("Long")], read from core/Tests.props' rows) whose file is a changed file or whose text names a changed C# file's subject (its file name, as a whole word) or a word asked for; and the record of which of them passed on which commit (.cache/long-named.json, never committed), so a branch can be told which it has not run.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { longClassesOf } from './picked.mjs';
 import { readTests, projectPath, testsProps } from './testprojects.mjs';
 
 export const namedRecordFile = '.cache/long-named.json';
-const longMark = /Category\(\s*"Long"\s*\)/;
 
 export function longTests(read) {
-  const out = [];
-  for (const t of readTests(read(testsProps) ?? '')) {
-    const text = read(t.file);
-    if (text == null || !longMark.test(text)) continue;
-    const own = t.file.split('/').pop().replace(/\.cs$/, '');
-    const classes = [...text.matchAll(/\bclass\s+(\w+)/g)].map((m) => m[1]).filter((c) => c === own || c.endsWith('Tests'));
-    if (classes.length) out.push({ file: t.file, project: projectPath(t.project), classes, text });
-  }
-  return out;
+  const rows = new Map(readTests(read(testsProps) ?? '').map((t) => [t.file, { file: t.file, project: projectPath(t.project), classes: [], text: read(t.file) }]).filter(([, t]) => t.text != null));
+  for (const { c, file } of longClassesOf([...rows].map(([f, t]) => [f, t.text]))) rows.get(file).classes.push(c);
+  return [...rows.values()].filter((t) => t.classes.length);
 }
 
 export function subjectsOf(changed) {
