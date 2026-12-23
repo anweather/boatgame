@@ -219,4 +219,22 @@ public class WeatherAsFeltTests
         Assert.AreEqual(ForestCap.StreamLongest, In(1f, 200f).length, 1e-2f);
         Assert.AreEqual(1f, In(1f, 5f).downwind.x, 1e-4f);
     }
+
+    [Test]
+    public void AGustRunsDownwindWithTheCloudsAtElevenMetresASecond()
+    {
+        var now = new WindGusts();
+        var later = new WindGusts();
+        now.Set(1, 500.0);
+        later.Set(1, 520.0);
+        var way = WeatherCells.Steering(1).normalized * 220f;
+        float most = 0f;
+        for (int i = 0; i < 40; i++)
+        {
+            var at = new Vector3(i * 37f, 0f, i * -23f);
+            Assert.AreEqual(now.At(at, 0.15f), later.At(at + new Vector3(way.x, 0f, way.y), 0.15f), 2e-3f, "twenty seconds on, 220 metres down the wind");
+            most = Mathf.Max(most, Mathf.Abs(now.At(at, 0.15f) - later.At(at, 0.15f)));
+        }
+        Assert.Greater(most, 0.05f, "and changed where it was");
+    }
 }
