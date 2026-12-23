@@ -1,4 +1,4 @@
-// The forest island's cloud cap (B148, ForestBeacon, ForestCap): soft white heaps lying over the peak and streaming off downwind, thinner toward their rims and in ragged holes that drift with the wind, lit by the sun on their sunward side and by the sky, and thinned by the air (Air.hlsl) as the island is.
+// The forest island's cloud cap (B148, ForestBeacon, ForestCap): soft white heaps lying over the peak and streaming off downwind, thinning evenly to nothing at their rims so no heap shows an edge over another (#1689), and in ragged holes that drift with the wind, lit by the sun on their sunward side and by the sky, by night (_FarCap.w, how deep it is) no brighter than the haze behind them, and thinned by the air (Air.hlsl) as the island is.
 Shader "Boat/Far Cap"
 {
     Properties
@@ -24,7 +24,8 @@ Shader "Boat/Far Cap"
             #include "../../Air/Shaders/Air.hlsl"
 
             float4 _FarCap;
-            static const float CapNear = 700.0;
+            static const float CapNear = 700.0, RimWide = 0.85;
+            static const half NightCap = 0.7;
 
             float NearOf(float given) { return given > 0.0 ? given : CapNear; }
 
@@ -40,6 +41,7 @@ Shader "Boat/Far Cap"
                 float3 normalWS : TEXCOORD0;
                 float3 trueWS : TEXCOORD1;
                 float3 local : TEXCOORD2;
+                half3 above : TEXCOORD3;
             };
 
             float Hash(float3 p)
@@ -65,6 +67,7 @@ Shader "Boat/Far Cap"
                 o.local = input.positionOS.xyz;
                 o.positionCS = TransformWorldToHClip(EarthBent(w));
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                o.above = SkyLightBy(SampleSH(half3(0, 1, 0)) * 1.3, NightCap, w, _FarCap.w);
                 return o;
             }
 
@@ -75,10 +78,10 @@ Shader "Boat/Far Cap"
                 float facing = saturate(dot(n, toEye));
                 float3 q = input.trueWS / 60.0 + float3(_FarCap.y, 0.0, 0.0);
                 float puffs = Noise(q) * 0.6 + Noise(q * 2.3 + 7.1) * 0.3 + Noise(q * 5.1 + 3.3) * 0.1;
-                float body = smoothstep(0.0, 0.2, facing) * smoothstep(0.6, 0.85, puffs * 1.3 + facing * 0.45);
+                float body = smoothstep(0.0, RimWide, facing * facing) * smoothstep(0.6, 0.85, puffs * 1.3 + facing * 0.45);
                 float underside = smoothstep(-0.9, 0.2, input.local.y);
                 Light light = GetMainLight();
-                half3 lit = (light.color * (0.4 + 0.6 * saturate(dot(n, light.direction) * 0.5 + 0.5)) + SampleSH(float3(0.0, 1.0, 0.0)) * 1.3) * lerp(0.6, 1.0, underside);
+                half3 lit = (light.color * (0.4 + 0.6 * saturate(dot(n, light.direction) * 0.5 + 0.5)) + input.above) * lerp(0.6, 1.0, underside);
                 float dist = length(input.trueWS - _WorldSpaceCameraPos);
                 half3 color = AiredToward(lit * 0.9, input.trueWS);
                 return half4(color, saturate(body * 1.4 * _FarCap.x * (0.4 + 0.6 * AirSeen(dist)) * smoothstep(NearOf(_FarCap.z), NearOf(_FarCap.z) * 2.5, dist)));
