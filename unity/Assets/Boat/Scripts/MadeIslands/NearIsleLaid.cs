@@ -113,6 +113,8 @@ public sealed class NearIsleLaid : IMadeGround, ILaidLand
         return kept;
     }
 
+    public bool Reefed => true;
+
     public VillageGroundMap Trodden => trodden.Value;
 
     public bool Bare(Vector2 local) => bare.Value.Kept(local);
