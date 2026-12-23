@@ -31,7 +31,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   `chalk-quarter`, `-1`, `-3`, `-4`, `-5`, the ship's states): ground, plan, kinds, rooms, works, ship, people, walks. `ChalkQuarterTests`,
   `ChalkWalkTests` (a body walks what is drawn); tool `chalk-quarter <folder>`; `docs/design/studies/city-from-ground/quarters/chalk/`.
 - **The homes of the ordinary islands** (behind `-island-homes`, in play: `unity/docs/islands-and-land.md`, "The ordinary islands' homes in play"): `City/IslandHomes/`. `IslandHomes.On(island)` says
-  what the plan puts there, `HomesMaker.Lay` lays it by rule in its people's hand (`CountryBone`, `CountryChalk`, `CountryHulks`), `HomesFolk`
+  what the plan puts there, `HomesMaker.Lay` lays it by rule in its people's hand (`CountryBone`, `CountryChalk`, `CountryHulks`; over the yard of `CountryHand`: `CountryGiant`, `CountryCone`, `CountryCliff`, `CountryCaps`, `CountryGrid`, `CountryStilt`, each wrapping its city's kit by `KitRecipe.Shifted`), `HomesFolk`
   is its people by the hour, `HomesWalks` the way one walks, `HomesBrow` the mark a farmstead behind its hill shows the sea, `HomesReason` why to
   stop. Any place's solids for a body are `City/Grounds/PlaceSolids`, all it gives the game `City/Grounds/SmallPlace`. `IslandHomesTests`,
   `HomesLandTests`; tools `island-homes`, `homes-laid`, `home-cost`, `homes-counted <world> <island ...>` (what they cost). The study, and
@@ -1605,9 +1605,9 @@ raising steps (I01): the other sites and the anchorage; the cave mouth needs one
 in the ground step to leave its cut cells out.
 
 **What grows, in play, has a first answer (#202, `-island-plants`, off): not from `IslandGrowth`'s trees but by rules a kind,
-`PlantRules`, laid on the raised grid; `IslandGrowth` gives it only its trail and landings. `IslandGroundCovers` here holds the
-ground's patches and `IslandPlantsSwitch` the switch; `../../../../docs/islands-and-land.md`, "Ordinary islands planted".** The
-kinds with no rules yet still wait for this (I09's Unity half): a raising step that asks `IslandGrowth.For` on the island's worker (with the
+`PlantRules`, laid on the raised grid; `IslandGrowth` gives it only its trail and landings. `IslandGroundCovers` here (and `IslandGroundCoversStrange`) holds the
+ground's patches and `IslandPlantsSwitch` the switch; `../../../../docs/islands-and-land.md`, "Ordinary islands planted".** All
+twenty-two kinds have rules; the great cities' islands still wait for this (I09's Unity half): a raising step that asks `IslandGrowth.For` on the island's worker (with the
 plan's `MadeGround`) and hands each tile's `trees` to `ForestStand` (drawn by `ForestShapes.Of(kind)`, scaled by height
 as the forest island's), its `palms` to `PalmsStep` (made `PalmGroves.Palm`s there: `Drawn` for the shape, size and turn,
 `PalmPlan.CrownReach` for the crown, in place of `PalmGroves.Place` for a made island), its `grass` to `GrassPlan.Near`'s

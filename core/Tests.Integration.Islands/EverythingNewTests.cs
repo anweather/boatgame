@@ -23,7 +23,7 @@ public class EverythingNewTests
             (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf, IslandPlan.VillageWorksDrawnFine, IslandPlan.VillageReachOf, IslandPlan.VillageStandsOn) = (works, ground, areas, fine, reach, stands);
             (HomeVillageLaid.Made, IslandPlantsSwitch.On, HomesLand.On, TroddenLook.Shown) = (made, plants, homes, trodden);
         };
-        before = IslandWorld.Use(new IslandWorld(new IslandOptions(homeGrown: true)));
+        before = IslandWorld.Use(new IslandWorld(new IslandOptions(homeGrown: true, homePlanted: true)));
         HomeVillageLaid.Made = true;
         HomeVillageLaid.Fill();
         IslandPlantsSwitch.On = true;
@@ -82,6 +82,43 @@ public class EverythingNewTests
     }
 
     [Test]
+    public void HomesPlantedHillKeepsItsGreatTreesAndItsSeatOnWholeGround()
+    {
+        var home = Raised(IslandPlan.Home(1));
+        var cliffs = Cliffs(home);
+        var planting = home.Of<IslandPlantsStep.Made>().planting;
+        TestContext.Out.WriteLine($"home planted: {planting.pieces.Count} pieces, {cliffs.holes} holes, {planting.pieces.Count(p => cliffs.Changed(p.at.x, p.at.z))} on broken ground");
+        foreach (var kind in new[] { IslandPlant.TallBreadfruit, IslandPlant.UncutTree, IslandPlant.SeatStone, IslandPlant.PickingPole })
+            Assert.AreEqual(1, planting.pieces.Count(p => p.kind == kind), $"{kind}");
+        foreach (var p in planting.pieces)
+            if (cliffs.Changed(p.at.x, p.at.z))
+            {
+                Assert.LessOrEqual(p.stem, 0f, $"a {p.kind} stands on broken ground at {p.at}");
+                Assert.Less(p.at.y - cliffs.TopAt(p.at.x, p.at.z), 1.2f, $"a {p.kind} hangs at {p.at}");
+            }
+    }
+
+    [Test]
+    public void ACoconutLiesUnderAPalmThatStillStandsAndTheCaysAreOnDryLand()
+    {
+        var home = Raised(IslandPlan.Home(1));
+        var palms = home.Of<PalmsStep.Made>().palms;
+        var nuts = Coconuts.Lying(home.plan, 1);
+        Assert.Greater(nuts.Count, 40);
+        foreach (var nut in nuts)
+        {
+            var at = new Vector2(nut.x, nut.z) - home.plan.centre;
+            Assert.IsTrue(palms.Any(p => (p.Foot - at).magnitude <= Coconuts.Farthest + 0.01f), $"a coconut under no palm at {at}");
+        }
+        IslandWorld.Current.MakeTheCay(true);
+        var cay = IslandPlan.Wreck(1);
+        var own = Coconuts.OfTheCay(cay);
+        Assert.AreEqual(Coconuts.OnTheCay, own.Count);
+        foreach (var nut in own) Assert.Greater(nut.y, 0.3f, $"a coconut of the cay in the sea at {nut}");
+        TestContext.Out.WriteLine($"{nuts.Count} coconuts at home, {own.Count} on the cay");
+    }
+
+    [Test]
     public void APlantedIslandsPlantsStandOnTheBrokenRock()
     {
         const int jungle = 537591792;
@@ -132,7 +169,30 @@ public class EverythingNewTests
         Assert.IsNotNull(plan.VillageGround.trodden, "the ground tells nothing");
         LightUnderfoot(island, homes.places[0].home.name);
         AnimalsKeepOut(island, homes);
+        if (pieces != null) Assert.IsEmpty(pieces.Where(p => p.kind is IslandPlant.Hearth or IslandPlant.WindWall or IslandPlant.Seat && homes.Bare(p.Local)).Select(p => $"a {p.kind} in a yard at {p.at}"));
         if (pieces != null) Assert.IsEmpty(pieces.Where(p => p.stem > 0f && homes.Bare(p.Local)).Select(p => $"a {p.kind} at {p.at}"));
+    }
+
+    [TestCase(5, 536543184)]
+    [TestCase(4, 536674384)]
+    public void AStrangeIslandStandsWithEverythingNew(int world, int key)
+    {
+        IslandHomesHanded.Fill();
+        HomesLand.On = true;
+        var source = MadeIslands.Use(IslandWorld.Current);
+        source.Only = key;
+        var placed = IslandLayout.All(world, IslandWorld.Current.HandMade(world)).First(q => q.key == key);
+        var found = new List<IslandPlan>();
+        source.In(world, placed.i, placed.j, found);
+        var plan = found[0];
+        var island = new RaisedIsland(plan, world);
+        foreach (var step in RaisingStep.ByMake) step.Make(island);
+        var g = island.Of<IslandPlantsStep.Made>();
+        var rock = island.Of<BrokenCliffsStep.Made>().rock;
+        var life = new AshoreLife(new AshoreGround(plan.planted, plan.made, island.heights, island.n, island.step, plan.half, plan.radius, g.tall, g.solid, rock), 50f, p => 4f * p.high, null, null);
+        TestContext.Out.WriteLine($"{plan.planted.biome}: {g.planting.pieces.Count} pieces, {(rock as IslandCliffs)?.cliffs.holes ?? 0} holes, {life.herds.Count} kinds of animal");
+        foreach (var p in g.planting.pieces)
+            if (p.stem > 0f) Assert.IsFalse(rock != null && rock.Changed(p.at.x, p.at.z), $"a {p.kind} stands on broken ground at {p.at}");
     }
 
     static void AnimalsKeepOut(RaisedIsland island, HomesLand homes)

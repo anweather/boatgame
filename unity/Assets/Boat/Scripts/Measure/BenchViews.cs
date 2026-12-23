@@ -192,6 +192,14 @@ public static class BenchViews
         new() { name = "cast-berg",     clock = 2400, hour = 15.5f, at = new Vector3(0f, 4f, 0f), yaw = 150f, pitch = 8f, cast = "iceberg", weather = Fair },
         new() { name = "ice-wall",      clock = 4200, hour = 15.5f, at = new Vector3(0f, 3f, 55200f), yaw = 0f, pitch = 8f, named = true, weather = Fair },
         new() { name = "ice-close",     clock = 4200, hour = 15.5f, at = new Vector3(0f, 3f, 55880f), yaw = 0f, pitch = 24f, named = true, weather = Fair },
+        new() { name = "beach-walk",    clock = 2400, hour = 12f,   at = new Vector3(155.8f, 3f, 290.3f), yaw = 358f, pitch = -10f, named = true, weather = Fair },
+        new() { name = "beach-down",    clock = 2400, hour = 12f,   at = new Vector3(156.6f, 2.6f, 300.2f), yaw = 60f, pitch = -45f, named = true, weather = Fair },
+        new() { name = "gathering-dusk", clock = 2400, hour = 18.3f, at = new Vector3(110f, 5.3f, 318.5f), yaw = 237f, pitch = -4f, named = true, weather = Fair },
+        new() { name = "gathering-noon", clock = 2400, hour = 12f,  at = new Vector3(110f, 5.3f, 318.5f), yaw = 237f, pitch = -4f, named = true, weather = Fair },
+        new() { name = "cliff-foot",    clock = 2400, hour = 12f,   at = new Vector3(-978f, 4f, -430f), yaw = 0f, pitch = 22f, named = true, weather = Fair },
+        new() { name = "cliff-raft",    clock = 2400, hour = 12f,   at = new Vector3(-978f, 3f, -635f), yaw = 0f, pitch = 8f, named = true, weather = Fair },
+        new() { name = "door-bay",      clock = 2400, hour = 15.6f, at = new Vector3(41310f, 6f, 240f), yaw = 79f, pitch = 13f, named = true, weather = Fair },
+        new() { name = "door-arch",     clock = 2400, hour = 15.6f, at = new Vector3(41655f, 6f, 290f), yaw = 90f, pitch = 30f, named = true, weather = Fair },
         new() { name = "under-way",     clock = 2400, hour = 15.5f, aboard = true, underWay = true, ownSky = true, weather = Fair },
     };
 

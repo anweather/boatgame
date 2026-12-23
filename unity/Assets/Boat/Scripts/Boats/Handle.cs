@@ -52,6 +52,7 @@ public class Handle : MonoBehaviour
     public Vector3 HandAt(Vector3 shoulder, float reach = Grips.Reach, bool atRest = false, bool ropeToTheHand = false)
     {
         if (Boat == null) return transform.position;
+        if (grip == Grip.Tiller && Boat.design.wheel) return Boat.Gear.WheelHeld(shoulder);
         var (a, b, worked) = Boat.Gear.GripLine(this, atRest);
         return Grips.Hand(Grips.Of(grip), a, b, shoulder, worked, reach, ropeToTheHand);
     }

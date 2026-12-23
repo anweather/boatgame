@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// An ordinary island's own plants (#202, -island-plants), the half the core holds: laid by its kind's rules round its rocks and palms once those stand (IslandPlanting), the ground shaded under its trees, and the pieces put in squares for the drawing; raising and drawing them is IslandPlantsStep.cs. An island nobody handed a planting (IslandPlan.planted) has none, and PlantsStep plants it as before.
+// An ordinary island's own plants (#202, -island-plants), the half the core holds: laid by its kind's rules round its rocks and palms once those stand (IslandPlanting), the ground shaded under its trees, and the pieces put in squares for the drawing; raising and drawing them is IslandPlantsStep.cs. The grown home island planted as six places (-home-planted, HomePlanted) is laid the same way, its ground coloured by place. An island nobody handed a planting (IslandPlan.planted) has none, and PlantsStep plants it as before.
 public sealed partial class IslandPlantsStep : RaisingStep
 {
     public sealed partial class Made
@@ -20,7 +20,9 @@ public sealed partial class IslandPlantsStep : RaisingStep
     public override int RaiseOrder => 75;
     public override int DrawRound => 1;
 
-    public static bool Plants(IslandPlan plan) => plan.planted != null && plan.made != null && PlantRules.Of(plan.planted.biome) != null;
+    public static bool Plants(IslandPlan plan) => plan.planted != null && (plan.made != null || plan.planted.home != null) && PlantRules.Of(plan.planted.biome) != null;
+
+    public static bool Home(IslandPlan plan) => plan.planted?.home != null;
 
     public override void Make(RaisedIsland island)
     {
@@ -32,7 +34,7 @@ public sealed partial class IslandPlantsStep : RaisingStep
         if (rocks != null)
             foreach (var r in rocks.rocks) solid.Add(new Vector3(r.at.x, r.at.z, Mathf.Max(r.size.x, r.size.z) * RockRoom));
         var palms = island.Of<PalmsStep.Made>().palms;
-        foreach (var p in palms) solid.Add(new Vector3(p.at.x, p.at.z, 0.6f));
+        foreach (var p in palms) solid.Add(new Vector3(p.at.x, p.at.z, HomePlanted.PalmRoom));
         g.planting = IslandPlanting.Lay(plan.planted, plan.made, island.heights, island.n, island.step, plan.half, solid);
         BrokenCliffsStep.Seat(island, g.planting);
         foreach (var p in g.planting.pieces)
@@ -42,6 +44,7 @@ public sealed partial class IslandPlantsStep : RaisingStep
         var shade = PalmGroves.Shade(palms);
         shade.AddRange(g.planting.shade);
         if (shade.Count > 0) island.shade = PalmPlan.Map(shade);
+        if (Home(plan)) plan.planted.home.Coloured(island.layers, g.planting.Height);
         g.wood = WoodVoices.From(g.planting.pieces);
         g.laid = IslandPlantStand.Lay(g.planting.pieces);
         IslandPlantStand.Prepare(g.planting.pieces);

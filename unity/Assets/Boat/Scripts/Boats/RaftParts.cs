@@ -39,6 +39,14 @@ public static class RaftParts
 
         public float Stern(int i) => LogMiddle(i) - LogLong(i) * 0.5f;
 
+        public float Bow(int i) => LogMiddle(i) + LogLong(i) * 0.5f;
+
+        public (float aft, float fore) EndsAt(float x)
+        {
+            int i = Mathf.Clamp(Mathf.FloorToInt((x + beam * 0.5f) / Log), 0, logs - 1);
+            return (Stern(i), Bow(i));
+        }
+
         public float BeamThick => logs > 1 ? Log * 0.5f : 0f;
 
         public float BeamY => Log * 0.12f;

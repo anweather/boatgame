@@ -29,7 +29,6 @@ public interface ISharedWorld
     void PostState(int post, string state);
     void BellTolls(int tolls);
     void ChartText(string text);
-    void AsksText(string text, int worldSeed);
     void Patches(byte[] message);
     void PatchesAsk();
     void PatchDeed(int deed, Vector3 local, float reach);
@@ -51,6 +50,8 @@ public interface ISharedWorld
     void DoorSwung(Vector2 city, int doorway, bool open, int under);
     void Charm(int kind, Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat);
     void Talk(int person, int to, int kind, int about, bool read, double at);
+    void AsksText(string text);
+    void TradeDeed(string deed);
 }
 
 public interface ISharedDoors
@@ -91,7 +92,6 @@ public sealed class Alone : ISharedWorld
     public void PostState(int post, string state) { }
     public void BellTolls(int tolls) { }
     public void ChartText(string text) { }
-    public void AsksText(string text, int worldSeed) { }
     public void Patches(byte[] message) { }
     public void PatchesAsk() { }
     public void PatchDeed(int deed, Vector3 local, float reach) { }
@@ -113,6 +113,8 @@ public sealed class Alone : ISharedWorld
     public void DoorSwung(Vector2 city, int doorway, bool open, int under) { }
     public void Charm(int kind, Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat) { }
     public void Talk(int person, int to, int kind, int about, bool read, double at) { }
+    public void AsksText(string text) { }
+    public void TradeDeed(string deed) { }
 }
 
 public static class Shared
@@ -163,6 +165,8 @@ public static class Shared
     }
 
     public static System.Action<(int person, int to, int kind, int about, bool read), double> TalkSaid;
+    public static System.Action<string> AsksTold;
+    public static System.Action<int, string> TradeAsked;
     public static System.Func<long> IslandsHere;
     public static System.Action<long> IslandsFollow;
     public static System.Action<double, Vector2[], System.Action> LeapTogether;

@@ -13,7 +13,7 @@ public sealed class CountryBone : HomesHand
     public override PersonDress Dress => PersonDress.Coat;
     public override string[] Cloths { get; } = { CityLooks.BoneHide, CityLooks.DarkHide, CityLooks.PaleHide, CityLooks.BoneHide, CityLooks.OldOchre, CityLooks.DarkHide };
     public override PlaceGlow[] Glows { get; } = { new(CityLooks.GutPane, 0.13f, 0.35f, ball: 0f, body: 0.4f), new(CityLooks.OilFlame, 0.34f), new(CityLooks.Ember, 0.15f), new(CityLooks.Glow, 0f, 0f), new(CityLooks.HomeFlameHigh, 0.94f, 0.5f, burns: true) };
-    public override PlaceKit Kit { get; } = new(CountryBoneKit.Kinds, CountryBoneKit.Make, CountryBoneKit.Said, CountryBoneKit.Features);
+    public override PlaceKit Kit { get; } = Kept(CountryBoneKit.Kinds, CountryBoneKit.Make);
 
     static readonly Dictionary<string, BoneHome> trades = new()
     {
@@ -85,6 +85,8 @@ public sealed class CountryBone : HomesHand
     }
 
     public override SettlementBuilding Building(HomesHouse h, int seed, string biome) => new(h.at, h.front, h.lot.wide, h.lot.deep, h.floor, h.lot.high, 0f, CountryBoneKit.Wall(biome), CityLooks.BoneTurf, false, false, seed, new SettlementHousehold(h.lot.form, h.lot.called, h.lot.part == HomesPart.Home, CottageTrade.Fisher, h.lot.standing, h.lot.People), VillageWalling.Plank, h.lot.kit);
+
+    public override bool Marked => true;
 
     public override void Mark(KitRecipe r, int seed)
     {
@@ -263,6 +265,8 @@ public sealed class CountryBone : HomesHand
             else foreach (bool back in new[] { false, true }) new Grown(r).Sheet(2, 3, (u, v) => at + new Vector3((u / 2f - 0.5f) * 0.44f, -0.3f * v * (1f + 0.3f * (i % 2)), 0.05f * Mathf.Sin(u * 2f + v + i)), (_, _) => i == 1 ? BoneSkin.Ochre : i == 3 ? CityLooks.Woad : i == 2 ? BoneSkin.Hide : CityLooks.Linen, false, back);
         }
     }
+
+    public override HomesOdd Brow => Odd.First(o => o.name == "the tally rib");
 
     public override IReadOnlyList<HomesOdd> Odd { get; } = new HomesOdd[]
     {

@@ -215,7 +215,7 @@ public sealed class IslandPlan
         }
     }
 
-    public static IslandPlan MakeGrownHome(int worldSeed, bool places = false)
+    public static IslandPlan MakeGrownHome(int worldSeed, bool places = false, bool planted = false)
     {
         var p = MakeHome(worldSeed);
         p.Finished = false;
@@ -227,6 +227,7 @@ public sealed class IslandPlan
         p.GridStep = GrownHome.Step;
         p.path = HillPath.FoundAgain(p, p.path, g.old) ?? p.path;
         if (places) p.Places = HomePlaces.Of(g);
+        if (planted) p.planted = HomePlanted.For(p);
         p.Finished = true;
         return p;
     }

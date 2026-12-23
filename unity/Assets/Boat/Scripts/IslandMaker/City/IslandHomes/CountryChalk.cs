@@ -18,7 +18,7 @@ public sealed class CountryChalk : HomesHand
     public override PersonDress Dress => PersonDress.Coat;
     public override string[] Cloths { get; } = { CityLooks.Linen, CityLooks.BoneHide, CityLooks.Woad, CityLooks.OldOchre, CityLooks.Linen, CityLooks.DarkHide };
     public override PlaceGlow[] Glows { get; } = Array.Empty<PlaceGlow>();
-    public override PlaceKit Kit { get; } = new(Kinds, Make, b => $"{b.household.name}: {b.household.use}", b => new[] { b.household.use, b.wall });
+    public override PlaceKit Kit { get; } = Kept(Kinds, Make);
 
     static float U(int seed, int k, int salt) => HomesHands.U(seed, k, salt);
 
@@ -246,6 +246,8 @@ public sealed class CountryChalk : HomesHand
         for (int i = 0; i < 3; i++) r.Add(SolidShape.Dome, i == 1 ? Straw : Wool, new Vector3(0.1f * KitNoise.Hash(seed, i, 10005), 0.98f, -0.65f + 0.6f * i), new Vector3(1.05f, 0.62f, 0.75f), Quaternion.identity);
     }
 
+    public override HomesOdd Brow => Odd.First(o => o.name == "the little mill");
+
     public override IReadOnlyList<HomesOdd> Odd { get; } = new HomesOdd[]
     {
         new() { name = "the little mill", told = "a post mill no bigger than a cart, set up by a child who is now the oldest there: it grinds pepper, and tells the wind to every boat", place = HomesPlace.Height, high = 8.5f, reach = 2.1f, make = (r, seed) =>
@@ -300,6 +302,8 @@ public sealed class CountryChalk : HomesHand
             for (int i = 0; i < 4; i++) { r.Add(SolidShape.Dome, i % 2 == 0 ? Straw : OldStraw, new Vector3(-1.48f + 0.985f * i, 0.9f, -0.06f), new Vector3(0.56f, 0.62f, 0.5f), Quaternion.identity); r.Add(SolidShape.Box, CityLooks.Opening, new Vector3(-1.48f + 0.985f * i, 0.68f, -0.31f), new Vector3(0.14f, 0.07f, 0.03f), Quaternion.identity); }
         } },
     };
+
+    public override bool Marked => true;
 
     public override void Mark(KitRecipe r, int seed)
     {

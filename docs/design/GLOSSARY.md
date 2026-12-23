@@ -159,6 +159,17 @@ and the sailing word follows once in brackets.
   **token's notch** down its edge for each one asked, filled for each given, the pay as gold, silver and bronze discs, and
   for an ask with a deadline a cord beside it, burning up from its foot, as long as the time left.
 
+**Giving mat**
+: The woven mat before the ask board (#1560): what a taken ask wants, let go on it, is given: a notch fills on its token, and it is the
+  village's from then on, lying there till the day turns. Anything else just lies there.
+
+**Trading mat** and the **stall's answer**
+: The mat before a stall (#1564): a thing let go on it is answered within a second by coins laid beside it, for all of that kind lying there.
+  A hand closed on the coins sells it; the thing taken back takes the coins away.
+
+**The gull's tax**
+: The one fish a day a gull takes at home's stall (#1564), circling in plain sight first; a fish somebody stands by is left alone.
+
 **Sign** (the weather's, as said)
 : The weather a person sees and says (D50, `TalkSign`): fair, wind rising, storm, fog, calm, rain. Wind rising, storm
   and fog are dangers, and a person calls them out unasked: a warning sign in words.
@@ -3115,15 +3126,32 @@ and the sailing word follows once in brackets.
   ribs grown into a bowl, with eggs in it; the **lampbell** (pine fells), an arch of pale bells in the deepest shade; the
   **raincup** (palm isle), a leaf like a dish with rain in it; the **cloud harp** (cloud jungle), a bow strung with wet
   threads on the side the clouds come from; and the **tide lily** (mangrove maze), whose cups all open at one height, just
-  over the highest water.
+  over the highest water. On the strange kinds the unseen thing keeps a rule too: the **crusted thorn** (salt pans), white
+  flags of salt pointing to where the weather comes from; the **frost fern** (ice), growing only round a breathing hole; the
+  **lightning tree** (glass dunes), only on rises, where lightning comes down; the **ring flower** (ash garden), red where the
+  ground is hottest and violet where it is cold; the **iron beard** (lodestone red), sand in spikes that lean to the stone at
+  the top; **air kelp** (whalefall), standing only where a whale lies; the **breathing hole** (sleeping giant), with bare
+  skin round it; the **sea fan** (risen reef), standing flat to the weather; the **bitten cap** (mushroom wood), safe because
+  snails eat it, and the **whole cap**, which is not; the glowing moss that keeps to the footpath (lantern moss); the
+  **silver culm** (singing bamboo), only on the weather side; and crystals that deepen toward the island's heart (geode).
+- **Hearth:** an old ring of stones, a seat and a **wind wall** on a planted island, always in the lee near a landing: a place
+  for a night ashore.
+- **Great thing:** the one thing of its kind at a strange island's view, set so a climber comes up facing it.
 - **Animals ashore:** the twelve that move on a planted island (#246, `-animals-ashore`, off by default): crab, gull, goat, goose,
   rabbit, puffin, fruit bat, frog, firefly, lark, deer and seal. Each tells a crew something (its **sign**), has one way to
   safety it flees by, and lives in a **company** (a herd, a warren, a tree of bats) at one place by the hour.
 - **Hush:** all at once nothing sings: a hunter is moving near. Built, and made by nothing until the hunters come.
 - **Roped goat:** the one goat of a herd with a rope's end round its neck, which a hand can take and lead.
+- **Home planted:** the home island's hill and woods as **six places** (#202, `-home-planted`, off by default): the shore, the
+  **grove** (breadfruit behind the huts), the **gardens** (two beds, forty-two rows of taro), the **old wood** (where the stream
+  comes down), the hill's **weather side** and **lee**, and the top. The **tall breadfruit** is the one Kas climbs, the tallest tree
+  on the island; the **uncut tree** is the one in the old wood nobody has felled; the **seat** is the stone at the top worn smooth;
+  a **sight** is a line nothing may grow into, from the top or a bend of the hill path to the one thing it shows.
 - **Path marks:** what people have left along a planted island's footpath: a **cairn** beside it now and then and a tall one
   at the view it leads to, a **step log** let in across it where it climbs hard, **laid branches** over a wet place.
 - **Wood voices:** how what grows near you sounds in the wind: leaves hiss, needles sigh, fronds clatter, dry grass whispers.
+- **Light through the leaves**, **sun's spots**: a leaf between you and the sun glows yellower than its face (`-leaf-light`, #1122); under a tree the sun lies in small
+  spots that sway with it.
 - **The cay made**, the **rag**, the **clover knot**, the **lying palm**: the starting island made as a place (`CayPlan`,
   behind `-cay-made`, off). The **rag** is what is left of the wreck's sail, half an orange sun on it, seen from all over the
   cay and half way home. The **lying palm** fell and grew up again; the days somebody spent here are cut in it. The **clover knot**

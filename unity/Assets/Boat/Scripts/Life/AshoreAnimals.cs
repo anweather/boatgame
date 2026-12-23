@@ -122,7 +122,7 @@ public class AshoreAnimals : MonoBehaviour
             {
                 var plan = island.plan;
                 var g = island.Of<IslandPlantsStep.Made>();
-                if (island.owner == null || plan.planted == null || g.tall == null || island.heights == null) continue;
+                if (island.owner == null || plan.planted == null || plan.made == null || g.tall == null || island.heights == null) continue;
                 float away = (new Vector2(eye.x, eye.z) - plan.centre).magnitude - plan.radius;
                 long key = KeyOf(plan);
                 if (away > ForgetPast) continue;

@@ -44,6 +44,7 @@ Shader "Boat/Land"
         _Wet ("How wet the ground is", Float) = 0
         _Litter ("Leaf litter under a canopy", Color) = (0.4, 0.32, 0.22, 1)
         _LitterShare ("How much of the floor under a canopy is litter", Float) = 0
+        _LitterUnder ("Litter only where a crown shades it", Float) = 0
         _GrownLook ("The grown island: grass up steeper, no sand high up, the noise round today's middle", Vector) = (0, 0, 0, 0)
         _Columns ("Basalt columns in the cliffs", Float) = 0
         _WaysWorn ("Ways rutted, grassy between, sand blown over", Float) = 0
@@ -77,6 +78,7 @@ Shader "Boat/Land"
         #include "../../World/Shaders/FireLight.hlsl"
         #include "../../World/Shaders/CanopyLight.hlsl"
         #include "../../World/Shaders/LowSun.hlsl"
+        #include "../../World/Shaders/LeafLight.hlsl"
 
         float _SeaLevel, _SeaUnder;
         TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
@@ -134,7 +136,7 @@ Shader "Boat/Land"
         CBUFFER_START(UnityPerMaterial)
         half4 _Sand, _Grass, _Lush, _Dry, _Earth, _Rock, _Reef, _Worn, _Litter, _Lichen, _LichenPale, _LichenBright;
         float4 _PalmShadeRect, _GroundLayersRect, _VillageGroundRect, _PathNearRect, _PathFarLook, _TroddenRect;
-        float _Wet, _Columns, _MadeLook, _LitterShare, _PathStonesHere, _WaysWorn;
+        float _Wet, _Columns, _MadeLook, _LitterShare, _PathStonesHere, _WaysWorn, _LitterUnder;
         float4 _GrownLook;
         CBUFFER_END
 
@@ -327,6 +329,8 @@ Shader "Boat/Land"
                 return o;
             }
 
+            static const float MeadowLets = 0.5;
+
             half4 Frag(Varyings input) : SV_Target
             {
                 #ifdef LOD_FADE_CROSSFADE
@@ -389,7 +393,7 @@ Shader "Boat/Land"
                 float highUp = _GrownLook.y * smoothstep(4.0, 9.0, p.y);
                 color = lerp(color, _Earth.rgb * (0.8 + 0.3 * rough), highUp);
                 color = lerp(color, turf, green);
-                float litter = _LitterShare * (1.0 - layer.dry);
+                float litter = _LitterShare * (1.0 - layer.dry) * lerp(1.0, smoothstep(0.06, 0.3, palmShade.g + (Noise(q * 0.8) - 0.5) * 0.12), _LitterUnder);
                 half3 leaves = _Litter.rgb * (0.8 + 0.4 * rough) * lerp(half3(0.85, 0.9, 1.0), half3(1.1, 1.0, 0.85), Noise(q * 1.7));
                 color = lerp(color, leaves, litter * green);
                 float bare = GroundBare(input.color.g, upright + steeper, rough, p.y);
@@ -502,6 +506,16 @@ Shader "Boat/Land"
                 n = normalize(lerp(n + float3(troddenSlope.x, 0.0, troddenSlope.y), float3(0.0, 1.0, 0.0), troddenPool));
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 float sunHere = CloudShadow(p.xz);
+                half3 meadow = half3(0.0, 0.0, 0.0);
+                [branch] if (LeafLit() && LeafSeen(-input.fromEye, light.direction))
+                {
+                    float away = length(input.fromEye);
+                    float3 toEye = -input.fromEye / max(away, 1e-3);
+                    float grassy = max(green, saturate(input.made.a - 1.0)) * (1.0 - bare) * (1.0 - worn) * (1.0 - water) * (1.0 - layer.earth) * (1.0 - litter);
+                    half meadowLets = MeadowLets * grassy * smoothstep(_GrassSway.z, _GrassSway.w, away);
+                    half3 meadowSun = light.color * (light.shadowAttenuation * sunHere);
+                    meadow = LeafThrough(color, meadowSun, SampleSH(-toEye), toEye, toEye, light.direction, meadowLets, 1.0);
+                }
                 float deep = _SeaLevel - p.y;
                 bool under = _SeaUnder > 0.5, clearWater = false;
                 [branch] if (under)
@@ -549,7 +563,7 @@ Shader "Boat/Land"
                     float3 toward = normalize(p - _WorldSpaceCameraPos);
                     return half4(lerp(UnderWater(toward, _EffectTime), color * lit, AirSeen(length(p - _WorldSpaceCameraPos))), 1.0);
                 }
-                return half4(Aired(DulledFar(color * lit + glint * max(sheen, cellSheen) + cellGlow, p, _MadeLook), p), 1.0);
+                return half4(Aired(DulledFar(color * lit + meadow + glint * max(sheen, cellSheen) + cellGlow, p, _MadeLook), p), 1.0);
             }
             ENDHLSL
         }

@@ -2,11 +2,16 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The home village's people talking in the sailing world (#1567, behind -talk; TalkRound, TalkShown, WordsShown): the machine that decides asks a few times a second who a raised hand is meant for and what they say, and sends only that; every machine shows it from there: who stops and turns, the murmur from their mouth, and the words for its own player alone. An open talk is told again every few seconds, so whoever joins late sees it too. That machine keeps the book of what was said (SpokenBook, in the save through WordsKept) and tells it what the village can see of the crew (CrewWatched): that they were gone two days, that the raft came home with no mast, that the ship is afloat; the rest of what they could speak of the game does not say yet. No asks yet: their half in play is not made (#1560); Talker.ask is where they go.
+// The home village's people talking in the sailing world (#1567, behind -talk; TalkRound, TalkShown, WordsShown): the machine that decides asks a few times a second who a raised hand is meant for and what they say, and sends only that; every machine shows it from there: who stops and turns, the murmur from their mouth, and the words for its own player alone. An open talk is told again every few seconds, so whoever joins late sees it too. That machine keeps the book of what was said (SpokenBook, in the save through WordsKept) and tells it what the village can see of the crew (CrewWatched): that they were gone two days, that the raft came home with no mast, that the ship is afloat; the rest of what they could speak of the game does not say yet. Somebody may speak up to a player unasked (SpeaksUp: the stall's keeper at what is laid before him), which is as if that player had raised a hand to them, and whoever knows more of the crew adds it (Also: the trade says a fish was sold). No asks yet in words: the board has them (#1560); Talker.ask is where they go.
 public sealed class VillageTalk
 {
     public const string Flag = "-talk";
-    public const float StepsEvery = 0.2f, SignEvery = 10f, TellsEvery = 3f, Reaches = 110f, Moored = 300f;
+    public const float StepsEvery = 0.2f, SignEvery = 10f, TellsEvery = 3f, Reaches = 110f, Moored = 300f, CallsFor = 0.7f;
+
+    public static System.Func<CrewSeen, CrewSeen> Also;
+    static readonly Dictionary<int, (int person, double until)> calls = new();
+
+    public static void SpeaksUp(int person, int to) => calls[to] = (person, GameClock.World + CallsFor);
 
     public readonly TalkShown shown;
     readonly HomeVillageAlive alive;
@@ -136,13 +141,14 @@ public sealed class VillageTalk
     {
         var raft = CityBoats.Raft;
         bool anyHome = hearers.Count > 0, raftHome = raft != null && Home(raft.transform.position), whole = raft != null && !raft.Rig.NeedsAMast;
-        return new CrewSeen
+        var seen = new CrewSeen
         {
             anyHome = anyHome,
             hasABoat = true,
             hasASail = anyHome ? whole || !raftHome : whole && !raftHome,
             shipAfloat = CityBoats.Ship is { Stowed: false },
         };
+        return Also != null ? Also(seen) : seen;
     }
 
     bool Home(Vector3 at) => (new Vector2(at.x, at.z) - alive.plan.site.middle).magnitude <= Moored;
@@ -172,6 +178,7 @@ public sealed class VillageTalk
         bool near = false;
         for (int i = 0; i < stands.Length && !near; i++) near = shown.Talks(i) && shown.TalksTo(i) == id;
         if (!near && (at - alive.plan.site.middle).magnitude > Reaches) return;
-        hearers.Add(new Hearer { id = id, at = at, facing = new Vector2(looks.x, looks.z).normalized, waving = raised, handOut = heldOut });
+        int called = calls.TryGetValue(id, out var call) && GameClock.World < call.until ? call.person : -1;
+        hearers.Add(new Hearer { id = id, at = at, facing = new Vector2(looks.x, looks.z).normalized, waving = raised || called >= 0, called = called, handOut = heldOut });
     }
 }

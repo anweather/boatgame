@@ -58,6 +58,10 @@ islands' plan) or what they do (life, the land): only how they are drawn. The pl
   meadow 3, ship 4), so a sheet plays at 64 / `LoopSeconds` frames a second. Tests `core/Tests.Look/FireBakeTests.cs`.
 - **Doc:** `../../../../docs/islands-and-land.md`.
 - **An ordinary island's plants** (#202): `IslandPlantShapes` (a file a group of kinds) from `PlantBrush`'s strokes, each at
-  three levels; colours in the material library's `IslandPlantPalette`. `ReachOf` is the box a plant is culled by:
+  three levels; colours in the material library's `IslandPlantPalette` and, for
+  the strange kinds, the beaches and the banks, `StrangePalette`. `PlantBrush.Gloss` makes what is drawn after it glint (glass, ice, crystal). `ReachOf` is the box a plant is culled by:
   `core/Tests.Look/IslandPlantShapesTests` holds every shape inside it. `ForestTree.shader`'s `_LitAlike` (0 but for these) lights
   a leaf's two sides alike; `Grass.shader`'s `_GrassLook.z` lets grass keep a patch's own colour.
+- **How a plant lets light through (#1122):** `LeafGrowth`: a new kind gets its line there (`lets`, `wax`; the default is a tree's leaf). Its crown is measured from the vertices the wind moves by themselves (`sway.y`
+  over 0), so a shape's wood must keep `sway.y` 0. Tree-sized crowns (`LeafStands`, by the size as it stands, for home's shapes are a metre wide and scaled) let some sun by their own lumps and have gaps in their
+  shadow (`LeafGap`), so the sun lies in spots under them and the spots sway with the tree. `core/Tests.Land/LeafGrowthTests`.

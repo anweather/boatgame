@@ -22,7 +22,7 @@ public class ShipAtCities : MonoBehaviour
         {
             var city = Here;
             var yard = CrewBook.Here.Yard;
-            if (!Shared.Keeper || yard == null || city == null || city.Plan.slip == null || city.theme != CrewBookInPlay.YardTheme) return;
+            if (!Shared.Keeper || yard == null || city == null || city.Plan.slip == null || city.theme != CrewBook.Here.YardTheme) return;
             if (yard.Next is { } piece) add($"Pay for {piece.name} at {city.Plan.name}'s yard", () => CrewBook.Here.PayAPieceByHand(GameClock.World));
             else add($"{city.Plan.name}'s slip empty again", yard.EmptiedByHand);
         });
@@ -113,7 +113,7 @@ public class ShipAtCities : MonoBehaviour
     {
         var bed = city.Plan.slip;
         int paid = CrewBook.Here.PiecesPaid;
-        bool here = paid > 0 && city.theme == CrewBookInPlay.YardTheme && bed != null && !bed.afloat;
+        bool here = paid > 0 && city.theme == CrewBook.Here.YardTheme && bed != null && !bed.afloat;
         string wants = here ? ShipStory.StageOf(paid) + " " + story.Name : "";
         if (wants == laid && city == at) return;
         Clear();

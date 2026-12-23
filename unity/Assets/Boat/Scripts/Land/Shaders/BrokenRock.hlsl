@@ -41,6 +41,11 @@ float RockGrain(float3 p, float footprint)
     return 0.5 * RockNoise(p / 0.9) * RockSeen(0.9, footprint) + 0.3 * RockNoise(p / 0.31 + 7.0) * RockSeen(0.31, footprint) + 0.2 * RockNoise(p / 0.09 + 3.0) * RockSeen(0.09, footprint);
 }
 
+float RockFine(float3 p, float footprint)
+{
+    return 0.55 * RockNoise(p / 0.027 + 11.0) * RockSeen(0.027, footprint) + 0.45 * RockNoise(p / 0.009 + 5.0) * RockSeen(0.009, footprint);
+}
+
 float2 RockStones(float2 q)
 {
     float2 base = floor(q);
@@ -108,7 +113,9 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
     float dirty = saturate(0.3 + 1.05 * runs + 0.5 * broad) * saturate(1.15 - abs(n.y)) * (heap ? 0.0 : 1.0);
     c = lerp(c, dark, 0.8 * dirty * (1.0 - fresh));
     c = lerp(c, pale * (0.88 + 0.24 * tone), fresh * (soft > 0.5 ? 0.35 : 0.8));
-    c *= 1.0 + 0.42 * grain;
+    float close = RockSeen(0.09, footprint), fine = 0.0;
+    [branch] if (footprint < 0.027) fine = RockFine(p, footprint);
+    c *= 1.0 + 0.42 * grain + 0.3 * fine;
 
     float above = p.y;
     float lichen = smoothstep(0.32, 0.6, RockNoise(p / 1.3 + 40.0) * 0.6 + 0.5 * RockNoise(p / 7.0 + 11.0) + 0.25 * grain) * (1.0 - fresh) * smoothstep(5.0, 11.0, above);
@@ -137,7 +144,9 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
 
     float e = max(0.05, footprint * 0.7);
     float3 rise = float3(RockGrain(p + float3(e, 0, 0), footprint), RockGrain(p + float3(0, e, 0), footprint), RockGrain(p + float3(0, 0, e), footprint)) - grain;
-    r.bump = rise / e * (heap ? 0.35 : 0.13);
+    r.bump = rise / e * ((heap ? 0.35 : 0.13) * lerp(1.0, 0.3, close));
+    [branch] if (footprint < 0.027)
+        r.bump += (float3(RockFine(p + float3(0.007, 0, 0), footprint), RockFine(p + float3(0, 0.007, 0), footprint), RockFine(p + float3(0, 0, 0.007), footprint)) - fine) * 0.5;
     return r;
 }
 

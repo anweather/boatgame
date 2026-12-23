@@ -88,12 +88,7 @@ public class ShipInPlayTests
     }
 
     [Test]
-    public void AnOlderStorysPiecesAreFoundForTheCrewsBook()
-    {
-        Assert.AreEqual((3, "bone"), ShipStory.PaidBefore("1;GREYLAG;bells,knot;0;3;bone"));
-        Assert.AreEqual("LivedIn GREYLAG [bells,knot]", Shape(ShipStory.Parse("1;GREYLAG;bells,knot;0;3;bone")));
-        foreach (string none in new[] { null, "", "1;GREYLAG;bells,knot;0;0;", "2;GREYLAG;bells;0", "nonsense" }) Assert.AreEqual(0, ShipStory.PaidBefore(none).pieces, none);
-    }
+    public void AnOlderStoryIsReadButForItsCountOfPieces() => Assert.AreEqual("LivedIn GREYLAG [bells,knot]", Shape(ShipStory.Parse("1;GREYLAG;bells,knot;0;3;bone")));
 
     [Test]
     public void SheLiesOnTheSlipBowUpItWithHerKeelBlocksOnTheGround()

@@ -5,7 +5,7 @@ using UnityEngine;
 // The made cay's own shores (CayPlan, -cay-made): on the weather side a bank of broken coral, stones and staghorn, whitest on the crest and dark at the water; at its left end the slabs of beach rock that split and tilt to the sea; in the open sand toward the spit the terns' nests, each a scrape with an egg or two; under the palms at the camp a few coconuts, the only drink there is. And what the sea took out of the ship (Strewn), sorted as the sea sorts it: iron and stone low by the wreck, casks and chests where the wash leaves off, cloth, rope, cork and shoes high on the line of weed, thinning out along the beach.
 public static class CayShore
 {
-    public const int Rubble = 540, Nests = 26, Coconuts = 6;
+    public const int Rubble = 540, Nests = 26;
 
     public static List<Vector2> NestPlaces(CayPlan cay, int seed)
     {
@@ -50,10 +50,10 @@ public static class CayShore
             for (int e = 0; e < eggs; e++) c.Lump(CityLooks.EggShell, c.On(p.x + 0.05f * e, p.y + 0.03f * e, 0.02f), new Vector3(0.045f, 0.045f, 0.062f), 70f * e, 6, 4);
             for (int e = 0; e < 5; e++) c.Lump(CityLooks.Coral, c.On(p.x + 0.17f * Mathf.Sin(e * 1.26f), p.y + 0.17f * Mathf.Cos(e * 1.26f), 0.01f), Vector3.one * 0.045f, 40f * e, 5, 2);
         }
-        for (int k = 0; k < Coconuts; k++)
+        for (int k = 0; k < Coconuts.OnTheCay && !Coconuts.Gathered; k++)
         {
-            float s = -2.6f + c.Vary(-3.6f, 2.6f), a = 19.5f + c.Vary(-3.5f, 2.2f);
-            c.Lump(k % 3 == 0 ? CityLooks.LeafLight : CityLooks.GourdSkin, c.On(s, a, 0.08f), new Vector3(0.21f, 0.2f, 0.25f), c.U() * 360f, 8, 5);
+            var (at, turn) = Coconuts.CaysOwn(k, seed);
+            c.Lump(k % 3 == 0 ? CityLooks.LeafLight : CityLooks.GourdSkin, c.On(at.x, at.y, 0.08f), new Vector3(0.21f, 0.2f, 0.25f), turn, 8, 5);
         }
         return c;
     }

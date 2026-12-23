@@ -25,7 +25,7 @@ public static class IslandFar
         foreach (var p in palms)
         {
             var c = p.Crown;
-            tops.Add(new ForestFar.Top { tip = new Vector3(c.x, p.at.y + p.height, c.y), crown = Mathf.Max(LowestCrown, p.crown), dip = CrownDip });
+            tops.Add(new ForestFar.Top { tip = new Vector3(c.x, p.at.y + p.height, c.y), crown = Mathf.Max(LowestCrown, p.crown), dip = p.dip > 0f ? p.dip : CrownDip, leaf = p.leaf });
         }
         return tops;
     }

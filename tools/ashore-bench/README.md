@@ -15,11 +15,18 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
 ```
 
 - `--eyes`: `landing` (the shore of the landing, looking in), `in<metres>` (so far along the trail from the landing to
-  the island's best view), `back` (from there toward the landing), `wood` (where most stands), `top`, `far` (the far side's shore),
+  the island's best view), `back` (from there toward the landing), `wood` (where most stands), `top`, `far` (the far side's shore), `weather` and `lee`
+  (the shore to the weather and away from it, looking in), `crown` (from the view toward the island's one great thing),
   `sea` (from a boat), `road` (on a road, looking along it), `by-<Kind>` or `by<metres>-<Kind>` (before the thickest stand of a plant, e.g. `by-Vane`), or `x:z:up>x:z:up` (metres from the island's middle, up from the ground). An eye steps clear of rocks and bushes.
 - `dotnet tools/ashore-bench/build/laid/ashorelaid.dll counts 1:536936480 ...`: a line today and a line planted: what stands
   there, then the plants' triangles near (30 m), middle (300 m), far and all, in the dearest of twelve ways looked, the most of
   the first five eyes. `... home <seed>`: the same at six places on the home island as raised today.
+- `draw <seed> home <folder>`: the home island with its village (`Laid/HomeScene.cs`); `--plants` is `-home-planted`. Its eyes: `sea<metres>` (over 2.4 km
+  the far shape is drawn), `path<metres>`, `bend1` to `bend5`, `last`, `top`, `topgap`, `rest` (behind the seat), `grove`, `gardens`, `gardens2`, `wood`,
+  `woodway`, `onward`, `stream`, `lee`, `weather`, `shore`, `farside`, `farsea`, `dock`, `behind`. At most about nine eyes at a time. `home <seed> [--plants]`: its
+  counts at six places; `home-map <seed> <file.ppm>`: where everything is.
+- `--leaf 1`: with `-leaf-light`; `--beside` draws each eye without and with it (`_was`, `_now`). `--looks a,b` as the sky bench's, and `shade-kept` and `evening-light` for the land. `--month 0.03` holds the moon.
+- `--laid <folder>` keeps the island laid between runs, so a round on a shader alone takes seconds; empty it when the C# changes.
 - `--plants`: the island with `-island-plants` on. Without it, as the game raises it today.
 - `--animals life` (#246): the island's animals too, stepped by the clock with the eye for its crew; add `fish`, `hush`, `coming` (weather),
   `egg`, `lead` or `crabheld` to the word (`lifefish`, `lead`) for what the hand and the sky do. The eye `see<metres>-<Kind>[-<which>]` stands so far from a
@@ -44,7 +51,7 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
 ## What stands in
 
 - The sea is a plain stand-in (`around.hlsl`): judge nothing of it.
-- The palms are drawn by the trees' shader in their own bark's and fronds' colours, without `PalmStand.shader`'s gloss.
-- The sky's light is three colours (above, level, below), not the nine numbers a colour Unity gathers from its sky; no shade in corners (SSAO).
+- The palms are drawn by the trees' shader in their own bark's and fronds' colours, without `PalmStand.shader`'s gloss; their crown for `--leaf` is measured, where the game's is each palm's own.
+- The sky's light is the game's nine numbers a colour, worked out from the bench's own sky; no shade in corners (SSAO).
 - One 4096 shadow map round the eye in place of four cascades, ended at 50 m as the game's; no cloud shadows; each pixel drawn 2 x 2 in place of 4x MSAA.
 - The levels change at a thing's own distance, not a square's, and do not cross-fade. The far shape past the raised island is not drawn.

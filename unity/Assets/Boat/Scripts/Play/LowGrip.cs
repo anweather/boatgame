@@ -5,7 +5,7 @@ public static class LowGrip
 {
     public const float AllBelow = 0.55f, NoneAbove = 0.9f, Takes = 0.45f;
     public const float OverTheHeel = 0.17f, KneeHigh = 0.065f, KneesApart = 0.11f, FootAhead = 0.36f, FootAside = 0.14f, LeastLean = 4f, MostLean = 38f, TuckedToes = 70f, LaidFeet = 100f;
-    public const float ArmUsed = 0.93f, MostLower = 0.2f, HeadKeepsUp = 0.9f, Toes = 0.17f;
+    public const float ArmUsed = 0.93f, MostLower = 0.2f, HeadKeepsUp = 0.9f, Toes = 0.17f, FootDrawnIn = 0.1f;
 
     public readonly struct Build
     {
@@ -70,6 +70,13 @@ public static class LowGrip
         s.KneelsOn(down, b, TuckedToes);
         s.StepsOut(1 - down, b);
         return s;
+    }
+
+    public static Stance OnDeck(in Build b, float eyesHigh, int down, float deckAhead)
+    {
+        var one = OneKnee(b, eyesHigh, down);
+        float past = one.Ankle(1 - down).z + Toes - deckAhead;
+        return past <= 0f ? one : Between(one, Rower(b, eyesHigh, 0f), Mathf.SmoothStep(0f, 1f, past / FootDrawnIn));
     }
 
     public static Stance Rower(in Build b, float eyesHigh, float swayed)

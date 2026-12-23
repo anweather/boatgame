@@ -211,6 +211,7 @@ public static class Program
         Global("_SkyHere", gloom, Mathf.Clamp01(Mathf.Max(seen.Dark, seen.rainSheet) / 0.3f), seen.overcast, 0f);
         LandClouds(at, hour, here.storm, pace, weather.Everywhere != null);
         Global("_SunDirection", sun.x, sun.y, sun.z);
+        OnTheLand(sun, trueSun.y, sunLight, seen);
 
         File.WriteAllText(Path.Combine(folder, "inputs.json"), Json(seed, world, now, hour, at, eye, here));
         Console.WriteLine($"skyinputs: seed {seed}, world {world} s, weather {now:0} s, hour {hour}, at {at.x},{at.y}: humidity {seen.humidity:0.00}, overcast {seen.overcast:0.00}, tops {seen.tops:0.00}, storm {seen.storm:0.00}, cirrus {here.cirrus:0.00}");
@@ -359,6 +360,22 @@ public static class Program
         }
         Global("_FarHaze", ring);
         Global("_Adapt", adapt);
+        adapted = adapt;
+    }
+
+    static float adapted = 1f;
+
+    static void OnTheLand(Vector3 way, float sunUp, Vector3 above, WeatherCells.Local seen)
+    {
+        EveningLight.Strength = Look("evening-light");
+        float veiled = Mathf.Lerp(1f, 0.85f, seen.high) * Mathf.Lerp(1f, 0.35f, seen.mid) * Mathf.Lerp(1f, 0.5f, seen.rainSheet) * Mathf.Lerp(1f, 0.3f, seen.Dark) * Mathf.Lerp(1f, 0.7f, seen.overcast) * Mathf.Lerp(1f, 0.4f, seen.stratus);
+        var on = EveningLight.Colour(Scale(Scale(above, Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, way.y)), Sky.SunWarmth(way.y)), sunUp) * (adapted * veiled * EveningLight.Sun(sunUp));
+        Global("_LandSun", on.x, on.y, on.z);
+        Global("_LowSun", EveningLight.SunThrough(sunUp), EveningLight.ThroughFrom, EveningLight.ThroughWhole, EveningLight.BladesCatch(sunUp));
+        var tint = EveningLight.ShadeTint(sunUp);
+        Global("_LandShade", tint.x, tint.y, tint.z, EveningLight.ShadeMore * EveningLight.Share(sunUp));
+        Global("_LandShadeKept", 1f - Look("shade-kept"));
+        EveningLight.Strength = 0f;
     }
 
     static float Luminance(Vector3 c) => 0.2126f * c.x + 0.7152f * c.y + 0.0722f * c.z;

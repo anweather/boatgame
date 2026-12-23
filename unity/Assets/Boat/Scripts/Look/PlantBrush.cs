@@ -2,13 +2,16 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The strokes an ordinary island's plants are made of (#202, IslandPlantShapes): stems as tapering tubes, leaves as kites and folded blades, heads and petals as small fans, crowns of leaves over a dark lump, stones as broken lumps; each stroke's corners coloured in linear light with how the wind moves them (how far along its leaf, its phase, how long it is).
-public sealed class PlantBrush
+public sealed partial class PlantBrush
 {
     public readonly ForestShapes.Shape shape = new();
     readonly List<Vector2> flex = new();
     readonly List<float> phase = new();
+    readonly List<float> gloss = new();
     readonly int seed;
     int turn;
+
+    public float Gloss { get; set; }
 
     public PlantBrush(int seed) => this.seed = seed;
 
@@ -31,6 +34,7 @@ public sealed class PlantBrush
         shape.colors.Add(c);
         flex.Add(new Vector2(along, length));
         phase.Add(beat);
+        gloss.Add(Gloss);
         return shape.verts.Count - 1;
     }
 
@@ -200,6 +204,7 @@ public sealed class PlantBrush
         shape.colors.RemoveRange(verts, shape.colors.Count - verts);
         flex.RemoveRange(verts, flex.Count - verts);
         phase.RemoveRange(verts, phase.Count - verts);
+        gloss.RemoveRange(verts, gloss.Count - verts);
     }
 
     public void Leaves(Vector3 middle, Vector3 size, int count, float length, float wide, Color deep, Color lit, float inside = 0.25f, float upward = 0.35f)
@@ -227,7 +232,7 @@ public sealed class PlantBrush
         for (int i = 0; i < shape.colors.Count; i++)
         {
             var c = shape.colors[i];
-            c.a = 0f;
+            c.a = gloss[i];
             shape.colors[i] = c;
         }
         return shape;

@@ -42,7 +42,6 @@ public partial class PauseMenu
                 raftThere = raft != null && !raft.Stowed,
                 castaway = cast != null ? cast.Save() : null,
                 chart = CrewChart.SaveText(),
-                asks = CrewBookInPlay.SaveText(),
                 islandsSeed = Islands.Instance != null ? Islands.Instance.seed : 0,
                 cityLaid = CitiesInWorld.Instance != null && CitiesInWorld.Instance.LaidHere,
                 homeGrown = IslandWorld.Current.Options.homeGrown,
@@ -51,6 +50,7 @@ public partial class PauseMenu
                 freakWaves = ChancesInPlay.Freaks.Saved(),
                 rogues = FreakWaves.Running(),
                 spoken = WordsKept.Saved,
+                asks = AsksKept.Saved,
                 chafedLines = ChafedSheets.Lines.Saved(),
             };
             if (raft != null)

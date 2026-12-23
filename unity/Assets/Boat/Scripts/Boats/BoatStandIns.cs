@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 public class BoatStandIns : MonoBehaviour
 {
     public const string Named = "Stand-ins", OffFlag = "-no-boat-standins";
-    public const float LookEvery = 0.25f, CountEvery = 1f, SmallestPart = 0.5f, YawStep = 4f, SetStep = 0.1f, FarFrom = 0.97f, Below = 0.999f;
+    public const float LookEvery = 0.25f, CountEvery = 1f, SmallestPart = 0.5f, YawStep = 4f, SetStep = 0.1f, FarFrom = 0.97f, Below = 0.999f, MadeShipWholeTo = 450f;
     public const int PaletteSize = 64, MeanSide = 16;
 
     public static bool Off = CommandLine.Has(OffFlag);
@@ -302,7 +302,7 @@ public class BoatStandIns : MonoBehaviour
         if (Mathf.Abs(fov - keptFov) < 0.5f && Mathf.Abs(bias - keptBias) < 0.01f) return;
         keptFov = fov;
         keptBias = bias;
-        float wholeTo = BoatLevels.Share(size, BoatLevels.WholeTo, fov, bias);
+        float wholeTo = BoatLevels.Share(size, boat.design.wheel && ShipMade.On ? MadeShipWholeTo : BoatLevels.WholeTo, fov, bias);
         float plainTo = Mathf.Min(BoatLevels.Share(size, BoatLevels.PlainTo, fov, bias), wholeTo * Below);
         float blockTo = Mathf.Min(BoatLevels.Share(size, BoatLevels.BlockTo, fov, bias), plainTo * Below);
         group.SetLODs(new[]

@@ -30,6 +30,13 @@ public static class GreatTreeShape
         }
     }
 
+    public static ForestShapes.Shape NoTallerThan(ForestShapes.Shape s, float high)
+    {
+        for (int k = 0; k < s.verts.Count; k++)
+            if (s.verts[k].y > CrownFrom) s.verts[k] = new Vector3(s.verts[k].x, CrownFrom + (s.verts[k].y - CrownFrom) * (high - CrownFrom) / (High - CrownFrom), s.verts[k].z);
+        return s;
+    }
+
     static float U(int salt, int i) => Seeded.Short(1555 + salt, i);
 
     static Vector2 Way(float degrees) => new(Mathf.Sin(degrees * Mathf.Deg2Rad), Mathf.Cos(degrees * Mathf.Deg2Rad));

@@ -23,6 +23,7 @@ public static class Program
 
     public static int Main(string[] args)
     {
+        HomesHand.OneLight = true;
         if (args.Length > 1 && args[1].StartsWith(ScenePrefix)) return Scened(args[0], args[1].Substring(ScenePrefix.Length), args.Skip(2).ToArray());
         if (args.Length == 3 && args[1] == "raft") return RaftScene.Made(args[0], args[2]);
         if (args.Length != 7)
@@ -84,20 +85,6 @@ public static class Program
         return 0;
     }
 
-    static int NewVillage(string folder, string key, Vector3 eye, Vector3 at, float reach)
-    {
-        var island = NewVillageScene.Of(key);
-        var scene = new Scene(island, island.Near(), island.Palms(), island.People(), new Vector2(eye.x, eye.z), new Vector2(at.x, at.z), reach, eye.y > AboveFrom);
-        float[] A(Vector3 p) => new[] { p.x, p.y, p.z };
-        float[] Stood(Vector3 p) => new[] { p.x, scene.FloorAt(p.x, p.z) + p.y, p.z };
-        Directory.CreateDirectory(folder);
-        Write(folder, scene.built.Select((m, i) => new Thing { what = i == 0 ? "near" : "stones", mesh = m, door = "" }).ToList(), scene, new
-        {
-            eye = Stood(eye), at = Stood(at), water = scene.WaterLevel, lo = A(scene.lo), hi = A(scene.hi), canopies = Array.Empty<float[]>(), smokes = Array.Empty<float[]>(), rooms = Array.Empty<object>(), lamps = LampsOf(scene.lamps), row = false, cut = false,
-        });
-        return 0;
-    }
-
     static int Scened(string folder, string key, string[] said)
     {
         var set = said.Where(v => v.Contains('=')).Select(v => v.Split('=', 2)).ToLookup(v => v[0], v => v[1]);
@@ -121,6 +108,7 @@ public static class Program
         ask.hovers = set["hovers"].Any();
         ask.thin = set["thin"].Any();
         ask.trodden = set["trodden"].Any();
+        ask.trade = set["trade"].FirstOrDefault();
         ask.figures.AddRange(set["figure"].Select(Figure));
         var scene = new Scene(ask, newVillage);
         Directory.CreateDirectory(folder);
@@ -269,7 +257,7 @@ public static class Program
                     foreach (float f in new[] { v[i].x, v[i].y, v[i].z, n[i].x, n[i].y, n[i].z, at.x, at.y }) vertices.Write(f);
                 }
                 foreach (int i in tri) triangles.Write(i + vertexAt);
-                skins.Add(new { look, painting, paint, colour = new[] { colour.r, colour.g, colour.b }, layers, first = indexAt, count = tri.Count });
+                skins.Add(new { look, painting, paint, colour = new[] { colour.r, colour.g, colour.b }, layers, lets = KitLeaves.Lets(look), first = indexAt, count = tri.Count });
                 vertexAt += v.Count;
                 indexAt += tri.Count;
             }

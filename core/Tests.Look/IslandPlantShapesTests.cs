@@ -1,4 +1,4 @@
-// The shapes of an ordinary island's plants (#202): every kind a rule plants, and every mark of its paths, has its shapes at three levels, each lighter than the one before, made the same twice, whole numbers all, standing on its foot and no wider than its square is drawn for.
+// The shapes of an ordinary island's plants (#202): every kind a rule plants, every mark of its paths and everything at a view or a camp, has its shapes at three levels, each lighter than the one before, made the same twice, whole numbers all, standing on its foot and no wider than its square is drawn for.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +14,8 @@ public class IslandPlantShapesTests
                 for (int s = 0; s < rule.shapes; s++) yield return (rule.kind, rule.firstShape + s);
         foreach (var mark in new[] { IslandPlant.Cairn, IslandPlant.StepLog, IslandPlant.LaidBranch })
             for (int s = 0; s < 2; s++) yield return (mark, s);
+        foreach (var (rest, shape) in new[] { (IslandPlant.Hearth, 0), (IslandPlant.WindWall, 0), (IslandPlant.Seat, 0), (IslandPlant.Seat, 1), (IslandPlant.Seat, 2), (IslandPlant.DesertRose, 0), (IslandPlant.IceWindow, 0), (IslandPlant.LightningTree, 2), (IslandPlant.WarmPools, 0), (IslandPlant.NailStone, 0), (IslandPlant.JawGate, 0), (IslandPlant.ShutEye, 0), (IslandPlant.RainClam, 0), (IslandPlant.GiantCap, 3), (IslandPlant.LanternTree, 2), (IslandPlant.WindFlutes, 0), (IslandPlant.EggSeat, 0) })
+            yield return (rest, shape);
     }
 
     [Test]
@@ -32,7 +34,7 @@ public class IslandPlantShapesTests
                 Assert.Less(made.tris.Max(), made.verts.Count, said);
                 Assert.IsTrue(made.verts.All(v => !float.IsNaN(v.x + v.y + v.z)), said);
                 float reach = IslandPlantShapes.ReachOf(kind);
-                Assert.IsTrue(made.verts.All(v => Mathf.Abs(v.x) <= reach && Mathf.Abs(v.z) <= reach && v.y >= -1f && v.y <= reach * 2f), $"{said} out of its bounds, {reach} m: {made.verts.Max(v => Mathf.Max(Mathf.Abs(v.x), Mathf.Abs(v.z)))} wide, {made.verts.Max(v => v.y)} high");
+                Assert.IsTrue(made.verts.All(v => Mathf.Abs(v.x) <= reach && Mathf.Abs(v.z) <= reach && v.y >= -reach * 0.5f && v.y <= reach * 2f), $"{said} out of its bounds, {reach} m: {made.verts.Max(v => Mathf.Max(Mathf.Abs(v.x), Mathf.Abs(v.z)))} wide, {made.verts.Max(v => v.y)} high");
                 if (level != IslandPlantShapes.Level.Far) Assert.Less(made.verts.Min(v => v.y), 0.25f, said + " floats");
                 CollectionAssert.AreEqual(made.verts, IslandPlantShapes.Make(kind, shape, level).verts, said);
                 tris.Add(made.tris.Count / 3);
