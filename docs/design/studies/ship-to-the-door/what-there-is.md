@@ -23,9 +23,9 @@ and the new home are built as places and weather, and nothing in the game begins
 
 ## Three things worth knowing
 
-- **The coins stop meaning anything.** Once the ship is paid for only the village's works cost money. A crew holds about 1,900 bronze in the tenth evening, three
+- **The coins stop meaning anything.** Once the ship is paid for only the village's works cost money. A crew holds about 1,600 bronze in the tenth evening, nearly three
   ships' worth in coins, and still the boards pay in coins.
-- **The Door is in sight early.** From the masthead on a clear day its top is over the sea's edge from about 40 km. About three crews in four that nobody
-  told anything have it in sight at some time, most of them in the first evenings, and hardly any land there. That is no fault, and it is worth using: a grey shape they have sailed past is a better ending than one they have never seen.
+- **The Door is in sight early.** From the masthead on a clear day its top is over the sea's edge from about 40 km. Eight crews in ten that nobody
+  told anything have it in sight at some time, half of those by their second evening, and one in ten lands there, in the 14th. That is no fault, and it is worth using: a grey shape they have sailed past is a better ending than one they have never seen.
 - **Whole song, whole game gone.** The song's sounds are made so that a city plays the whole tune. If its people also sang all the words, the crew would know the way in the first
   city, before it had the ship. Played so, the game is over three evenings after the launch and the crew has seen one city of five.

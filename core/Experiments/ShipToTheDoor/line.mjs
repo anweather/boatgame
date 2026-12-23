@@ -29,7 +29,7 @@ const strips = [
 const text = (x0, y, s, size = 14, more = '') => `<text x="${x0}" y="${y}" font-size="${size}" ${more}>${s}</text>`;
 const svg = [`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${top + 3 * (high + gap) + 40}" font-family="system-ui, -apple-system, Segoe UI, sans-serif" fill="#0b0b0b"><rect width="100%" height="100%" fill="#fcfcfb"/>`];
 svg.push(text(28, 40, 'The whole game, evening by evening', 24, 'font-weight="600"'));
-svg.push(text(28, 66, `The middle of the crews played in code. After: the ${same.length} crews of ${ended.length} whose second half took ${long} evenings, the middle number.`, 14, 'fill="#52514e"'));
+svg.push(text(28, 66, `The average of the crews played in code. After: the ${same.length} crews of ${ended.length} whose second half took ${long} evenings, the middle number.`, 14, 'fill="#52514e"'));
 strips.forEach((s, i) => {
   const y0 = top + i * (high + gap), y = (v) => y0 + high - (high * Math.min(v, s.most)) / s.most;
   svg.push(text(28, y0 + 16, s.name, 16, 'font-weight="600"'));

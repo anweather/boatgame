@@ -14,8 +14,8 @@ A, the other B. About 40 minutes a play. Not somebody who has read the story's e
 - `print/P17-chart.svg` (A4 landscape), one a play, lying open between you.
 - The cards below, cut out; the host keeps them.
 - A ship token, a pencil, about 20 coins, and the record sheet.
-- The tune. Any slow tune of four lines the host can hum will do; the game's own is in `docs/research/sound/song-and-storm/` once
-  that branch is in.
+- The tune. Any slow tune of four lines the host can hum will do; the game's own is
+  with the old song's sounds (#1628).
 
 No dice, no shuffled cards (D2): what every place holds is fixed before play.
 

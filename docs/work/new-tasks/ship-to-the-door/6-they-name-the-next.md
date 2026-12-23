@@ -4,7 +4,7 @@ add <id> "Whoever sings a line says where the next one is: a city, a bearing by 
 
 ## Goal
 
-Today nothing in the world says that there is a second city, let alone five. The crews that were told of one saw it in the ship's first evening; the crews that were not took ten evenings or never did.
+Today nothing in the world says that there is a second city, let alone five. The crews that were told of one saw it in the ship's first evening; more than half of the crews that were not never saw one in 28 evenings.
 
 ## Build
 
