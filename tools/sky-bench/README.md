@@ -62,6 +62,9 @@ node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/
 - `--weather humidity=0.5,overcast=0.6`: the weather held by hand, as a view gives it (`Sky.ForcedAt`). Its patches come from
   `Inputs/Perlin.cs`, Perlin's noise standing in for Unity's, never set beside Unity's own numbers: a patch may lie elsewhere
   than the game puts it. `SKY_BENCH_BUILD` names another build folder, so two runs can go side by side.
+- With `_CloudSea` set and the eye over the clouds' base, the kept clouds are laid over the picture under the horizon too (`over.hlsl`, standing in for
+  `CloudPass.shader`'s Over pass, with no depth). `--mask` writes `<out>.mask.png`, how much of each pixel the clouds hide. `--compiled` takes the
+  shaders as last compiled and `--run <name>` a run folder of its own, so several can draw at once.
 - `compare`: the golden views' own sums (`tools/check/golden.py`, CIE76 by region, the horizon from `--horizon`, a
   share of the picture from the top) of ours beside a kept picture, and the three-up picture `<name>-compare.jpg`.
 - The golden views' place `sea:<out>,<up>`: `dotnet tools/sky-bench/build/skyinputs/skyinputs.dll sea <out>` prints its x,
