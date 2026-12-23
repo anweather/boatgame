@@ -20,13 +20,14 @@ public sealed class BrokenSkin
     public int asked;
 
     readonly BrokenCliffs of;
-    readonly BrokenCliffs.Seen seen = new();
+    readonly BrokenCliffs.Seen seen;
     readonly float cell;
 
     BrokenSkin(BrokenCliffs of, float cell)
     {
         this.of = of;
         this.cell = cell;
+        seen = new BrokenCliffs.Seen(cell >= 2f);
     }
 
     public static float Size(float cell) => Cells * cell;
@@ -86,8 +87,11 @@ public sealed class BrokenSkin
         return of.At(gx * one, gy * one, gz * one, ground[column], heaped[column], spares[column], seen, out _) != RockSide.Air;
     }
 
+    int originX, originZ;
+
     void Make(int ox, int oy, int oz)
     {
+        (originX, originZ) = (ox, oz);
         ground = new float[S * S];
         heaped = new float[S * S];
         spares = new KeptHere[S * S];
@@ -207,16 +211,18 @@ public sealed class BrokenSkin
 
     void Cross(Vector3 rock, Vector3 air, out Vector3 hit, out Vector3 n, out StoneFace face)
     {
-        float gr = of.Ground(rock.x, rock.z), hr = of.Heap(rock.x, rock.z);
         bool upright = rock.x == air.x && rock.z == air.z;
-        var sr = of.Spare(rock.x, rock.z);
+        int column = (Mathf.RoundToInt(rock.z / cell) - originZ) * S + Mathf.RoundToInt(rock.x / cell) - originX;
+        float gr = ground[column], hr = heaped[column];
+        var sr = spares[column];
         RockSide At(Vector3 p, out BrokenCliffs.Place place) => upright ? of.At(p, gr, hr, sr, seen, out place) : of.At(p, seen, out place);
-        for (int k = 0; k < 6; k++)
+        for (int k = 0; k < 5; k++)
         {
             var half = (rock + air) * 0.5f;
             if (At(half, out _) != RockSide.Air) rock = half;
             else air = half;
         }
+        var way = (air - rock).normalized;
         At(rock, out var inside);
         At(air, out var outside);
         hit = (rock + air) * 0.5f;
@@ -227,38 +233,55 @@ public sealed class BrokenSkin
             face.soft = l.soft;
             face.tone = (byte)(l.tone >> 2);
         }
-        if (outside.piece == null)
-        {
-            n = of.DrawnSlope(hit.x, hit.z, inside.side == RockSide.Heap);
-            return;
-        }
-        ref readonly var gone = ref outside.piece.Leaf(outside.leaf);
-        int x = Mathf.RoundToInt(hit.x * BrokenCliffs.Unit), y = Mathf.RoundToInt(hit.y * BrokenCliffs.Unit), z = Mathf.RoundToInt(hit.z * BrokenCliffs.Unit);
         if (inside.side == RockSide.Heap)
         {
-            n = of.DrawnSlope(hit.x, hit.z, true);
+            n = of.HeapSlope(hit.x, hit.z, way, out var stone, out bool old);
+            face.tone = stone.tone;
+            face.young = (byte)(old ? 0 : 1 + (stone.stone & 3));
+            return;
+        }
+        if (outside.piece == null)
+        {
+            n = of.DrawnSlope(hit.x, hit.z);
             return;
         }
         if (inside.piece == null)
         {
-            n = (air - rock).normalized;
+            n = Vector3.zero;
             return;
         }
-        var inward = of.Inward(x, y, z, seen);
+        ref readonly var gone = ref outside.piece.Leaf(outside.leaf);
         if (gone.gone)
         {
             face.scar = true;
             face.young = gone.young;
-            if (inside.cell == outside.cell && inside.piece.Between(inside.s, inside.y, inside.deep, outside.s, outside.y, outside.deep, out var cut))
-            {
-                n = of.InWorld(inside, cut, inward).normalized;
-                if (Vector3.Dot(n, air - rock) < 0f) n = -n;
-                return;
-            }
-            n = inside.cell != outside.cell ? Beside(inside, outside, air - rock) : of.WornSlope(inside, inward);
+        }
+        if (outside.piece.cut == WallCut.Shells)
+        {
+            n = Vector3.zero;
             return;
         }
-        n = inside.leaf == outside.leaf || inside.cell == outside.cell ? of.WornSlope(inside, inward) : Beside(inside, outside, air - rock);
+        if (inside.drum.high > 0 && outside.drum.high > 0)
+        {
+            face.tone = inside.drum.Tone;
+            if (inside.drum.OneColumn(outside.drum)) n = way;
+            else n = new Vector3(outside.drum.x - inside.drum.x, 0f, outside.drum.z - inside.drum.z).normalized;
+            return;
+        }
+        if (inside.cell != outside.cell)
+        {
+            n = Beside(inside, outside, air - rock);
+            return;
+        }
+        int x = Mathf.RoundToInt(hit.x * BrokenCliffs.Unit), y = Mathf.RoundToInt(hit.y * BrokenCliffs.Unit), z = Mathf.RoundToInt(hit.z * BrokenCliffs.Unit);
+        var inward = of.Inward(x, y, z, seen);
+        if (inside.leaf != outside.leaf && !BrokenCliffs.WornAway(outside, inside) && inside.piece.Between(inside.s, inside.y, inside.deep, outside.s, outside.y, outside.deep, out var cut))
+        {
+            n = of.InWorld(inside, cut, inward).normalized;
+            if (Vector3.Dot(n, air - rock) < 0f) n = -n;
+            return;
+        }
+        n = of.WornSlope(inside, inward);
     }
 
     static Vector3 Beside(in BrokenCliffs.Place a, in BrokenCliffs.Place b, Vector3 way)

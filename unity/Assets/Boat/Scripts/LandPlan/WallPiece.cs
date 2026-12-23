@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
+public enum WallCut { Blocks, Columns, Shells }
+
 public struct WallLeaf
 {
     public bool gone, soft, worn;
@@ -24,6 +26,7 @@ public sealed class WallPiece
     int[] under;
     readonly WallLeaf[] leaves;
     public const int Hollows = 33, HollowEvery = 2, HollowUnit = 32;
+    public WallCut cut;
     public byte[] hollows = new byte[Hollows * Hollows];
 
     public int Cuts => d.Length;
@@ -78,7 +81,7 @@ public sealed class WallPiece
         return false;
     }
 
-    public static WallPiece Of(RockTree tree, RockFalls falls, Func<int, WallLeaf> kept, Func<int, byte> young, Func<int, bool> air)
+    public static WallPiece Of(RockTree tree, Func<int, bool> gone, Func<int, WallLeaf> kept, Func<int, byte> young, Func<int, bool> air)
     {
         var cuts = new List<(short x, short y, short z, int d)>();
         var links = new List<(int under, int over)>();
@@ -95,7 +98,7 @@ public sealed class WallPiece
             for (int l = from; l < to; l++)
             {
                 if (air(l)) continue;
-                var now = falls.gone[l] ? new WallLeaf { gone = true, young = young(l) } : kept(l);
+                var now = gone(l) ? new WallLeaf { gone = true, young = young(l) } : kept(l);
                 if (!any)
                 {
                     one = now;

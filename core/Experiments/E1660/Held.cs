@@ -13,10 +13,18 @@ public static class Held
         return 0;
     }
 
-    public static int Whose(string which)
+    public static int Whose(string which, string from)
     {
         var isle = new BrokenCliffsIsle(which);
         foreach (var g in isle.kept.GroupBy(k => (k.whole, k.fades)).OrderByDescending(g => g.Count())) Console.WriteLine($"{g.Count()} rounds of {g.Key.whole:0.0}+{g.Key.fades:0.0}, from {g.Min(k => k.y):0} to {g.Max(k => k.y):0} m up");
+        if (from != null)
+        {
+            var of = new BrokenCliffs(isle.heights, isle.n, isle.step, isle.half, isle.RockSeed, WallSets.Of(from, isle.Rock), isle.kept);
+            var foot = Scene.Face(isle, of).foot;
+            foreach (var g in isle.kept.Where(k => Mathf.Abs(k.x - foot.x) < 30f && Mathf.Abs(k.z - foot.z) < 30f).GroupBy(k => (k.whole, k.fades))) Console.WriteLine($"by the foot: {g.Count()} rounds of {g.Key}, {g.Min(k => k.y):0.0} to {g.Max(k => k.y):0.0} m up");
+            for (float z = -28f; z <= 28f; z += 4f) Console.WriteLine(string.Join(" ", Enumerable.Range(-7, 15).Select(i => $"{of.Drawn(foot.x + i * 4f, foot.z + z),6:0.0}/{of.Heap(foot.x + i * 4f, foot.z + z),-6:0.0}")));
+        }
+        if (isle.shape == null) return 0;
         foreach (var w in isle.shape.ways) Console.WriteLine($"way {w.kind} {w.Length:0} m, half {w.halfWidth}");
         foreach (var w in isle.sites.sites) Console.WriteLine($"site {w.type.name} round {w.type.radius} at {w.at} {w.height:0} mouths {w.mouths.Count}");
         return 0;
@@ -31,7 +39,7 @@ public static class Held
         float worst = 0f;
         foreach (var k in isle.kept)
         {
-            if (!of.InHole(k.x, k.z)) continue;
+            if (!of.InHole(k.x, k.z) || (k.fades < 1f && of.Fell(k.x, k.z))) continue;
             inHole++;
             float d = Mathf.Abs(of.Top(k.x, k.z, seen) - of.Drawn(k.x, k.z));
             worst = Mathf.Max(worst, d);
@@ -73,7 +81,7 @@ public static class Held
             }
         }
         drops.Sort();
-        Console.WriteLine($"{isle.name}: {inHole} kept places on broken ground, {off} moved over 0.3 m, the worst {worst:0.00} m; outline moved {drops.Average():0.00} m on average, {drops[drops.Count * 95 / 100]:0.0} m at 95%, {drops[^1]:0.0} m at most");
+        Console.WriteLine($"{isle.name}: {inHole} kept places on broken ground, {off} moved over 0.3 m, the worst {worst:0.00} m; {of.TreesFell} trees of {isle.trees.Count + isle.palms.Count} went down with the rim; outline moved {drops.Average():0.00} m on average, {drops[drops.Count * 95 / 100]:0.0} m at 95%, {drops[^1]:0.0} m at most");
         var face = Scene.Face(isle, of);
         Hanging(of, face.foot);
         Caught(of, face.foot);

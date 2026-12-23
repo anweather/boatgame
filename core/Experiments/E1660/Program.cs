@@ -1,4 +1,4 @@
-// Broken rock on every island's cliffs (#1660): `e1660 census`; `e1660 bake <folder> <rock>`; `e1660 held <walls> <seed:key,...>`; `e1660 whose <seed:key>`; `e1660 look <walls> <out> <seed:key,...> [--eyes 0123] [--light noon,low] [--states ab] [--wide 900] [--fine 0.5] [--rock basalt] [--grey 1]`.
+// Broken rock on every island's cliffs (#1660): `e1660 census`; `e1660 bake <folder> <rock>`; `e1660 held <walls> <seed:key,...>`; `e1660 whose <seed:key> [walls]`; `e1660 look <walls> <out> <seed:key,...> [--eyes 0123] [--light noon,low] [--states ab] [--wide 900] [--fine 0.5] [--rock basalt] [--grey 1]`.
 using System;
 using System.Globalization;
 using System.IO;
@@ -23,7 +23,7 @@ public static class E1660Program
                 return 0;
             case "look": return Look();
             case "held": return Held.Run(args[1], args[2]);
-            case "whose": return Held.Whose(args[1]);
+            case "whose": return Held.Whose(args[1], args.Length > 2 ? args[2] : null);
             default: throw new ArgumentException(args[0]);
         }
     }

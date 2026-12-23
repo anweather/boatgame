@@ -4,7 +4,7 @@ using UnityEngine;
 
 public static class WallMaking
 {
-    public const float Soft = 2.6f, Flat = 0.85f, Shares = 0.3f;
+    public const float Soft = 2.6f, Flat = 0.85f, Shares = 0.3f, ThinBed = 1.2f;
     public const int Winters = 40;
 
     static float Shape(float s, float y, int seed)
@@ -32,7 +32,14 @@ public static class WallMaking
         took = 0f;
         foreach (var f in falls.falls) took += f.volume;
         blocks = tree.leaves.Count;
-        byte Young(int l) => (byte)Mathf.RoundToInt(4f * Mathf.Clamp01((falls.wentAt[l] - Winters * 0.72f) / (Winters * 0.28f)));
+        int Over(int l)
+        {
+            int bed = tree.Bed(l);
+            if (tree.uncut[l] || !tree.Soft(bed) || bed + 1 >= tree.bedAt.Count || tree.bedAt[bed + 1] - tree.bedAt[bed] >= ThinBed) return l;
+            tree.Block(l).Volume(out var middle);
+            return tree.LeafAt(middle + tree.bedUp * (0.6f * ThinBed + 0.5f * (tree.bedAt[bed + 1] - tree.bedAt[bed])));
+        }
+        byte Young(int l) => (byte)Mathf.RoundToInt(4f * Mathf.Clamp01((falls.wentAt[Over(l)] - Winters * 0.72f) / (Winters * 0.28f)));
         bool Air(int l)
         {
             tree.Block(l).Volume(out var c);
@@ -44,6 +51,7 @@ public static class WallMaking
             int bed = tree.Bed(l);
             var leaf = new WallLeaf { soft = tree.Soft(bed), tone = (byte)(Seeded.Unit(seed, 16605, bed) * 31.9f) };
             tree.Block(l).Bounds(out var a, out var b);
+            l = Over(l);
             if (tree.uncut[l] || Old((a + b) * 0.5f) < -(b - a).magnitude * 0.5f - 5f) return leaf;
             worn.Flat(l, out var flat, out float back, out float held);
             leaf.worn = true;
@@ -57,7 +65,7 @@ public static class WallMaking
             leaf.back = (byte)Mathf.RoundToInt(Mathf.Clamp(back * 60f, 0f, 255f));
             return leaf;
         }
-        var piece = WallPiece.Of(tree, falls, Kept, Young, Air);
+        var piece = WallPiece.Of(tree, l => falls.gone[Over(l)], Kept, Young, Air);
         for (int j = 0; j < WallPiece.Hollows; j++)
             for (int i = 0; i < WallPiece.Hollows; i++) piece.hollows[j * WallPiece.Hollows + i] = (byte)Mathf.RoundToInt(Mathf.Clamp(Shape(i * WallPiece.HollowEvery - half, j * WallPiece.HollowEvery, seed) * WallPiece.HollowUnit, 0f, 255f));
         return piece;

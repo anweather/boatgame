@@ -42,8 +42,8 @@ public sealed class Scene
             marks.Add(GroundMark);
             marks.Add(GroundMark);
         }
-        foreach (var t in isle.trees) if (Clear(t.foot)) Cone(at, tris, marks, t.foot, t.height);
-        foreach (var t in isle.palms) if (Clear(t.foot)) Cone(at, tris, marks, t.foot, t.height);
+        foreach (var t in isle.trees) if (Clear(t.foot)) Tree(at, tris, marks, t.foot, t.height);
+        foreach (var t in isle.palms) if (Clear(t.foot)) Tree(at, tris, marks, t.foot, t.height);
         faces.Clear();
         if (broken != null)
         {
@@ -110,6 +110,23 @@ public sealed class Scene
         return true;
     }
 
+    readonly BrokenCliffs.Seen seen = new();
+
+    void Tree(List<Vector3> at, List<int> tris, List<int> marks, Vector3 foot, float tall)
+    {
+        int from = at.Count;
+        Cone(at, tris, marks, foot, tall);
+        if (broken == null) return;
+        if (CliffTrees.Now(broken, foot, seen, out var now, out var up) == TreeNow.Stands) return;
+        var side = Vector3.Cross(up, Vector3.forward).normalized;
+        var ahead = Vector3.Cross(side, up);
+        for (int k = from; k < at.Count; k++)
+        {
+            var p = at[k] - foot;
+            at[k] = now + side * p.x + up * p.y + ahead * p.z;
+        }
+    }
+
     static void Cone(List<Vector3> at, List<int> tris, List<int> marks, Vector3 foot, float tall)
     {
         int from = at.Count;
@@ -148,7 +165,7 @@ public sealed class Scene
             var w = faces[mark - SkinFrom];
             broken.At(at - n * 0.15f, new BrokenCliffs.Seen(), out var place);
             bool worn = place.piece != null && place.piece.Leaf(place.leaf).worn;
-            return w.side == RockSide.Ground ? new Glow(0.1f, 0.5f, 0.1f) : w.side == RockSide.Heap ? new Glow(0.5f, 0.4f, 0.1f) : sp > 0.05f ? new Glow(0.6f, 0.1f, 0.1f) : w.scar ? new Glow(0.5f, 0.5f, 0.5f) : worn ? new Glow(0.1f, 0.3f, 0.6f) : new Glow(0.5f, 0.1f, 0.5f);
+            return w.side == RockSide.Ground ? broken.Heap(at.x, at.z) > broken.Drawn(at.x, at.z) - 0.6f ? new Glow(0.1f, 0.1f, 0.5f) : sp > 0.5f ? new Glow(0.8f, 0.1f, 0.05f) : new Glow(0.1f, 0.5f, 0.1f) : w.side == RockSide.Heap ? new Glow(0.5f, 0.4f, 0.1f) : sp > 0.05f ? new Glow(0.6f, 0.1f, 0.1f) : w.scar ? new Glow(0.5f, 0.5f, 0.5f) : worn ? new Glow(0.1f, 0.3f, 0.6f) : new Glow(0.5f, 0.1f, 0.5f);
         }
         if (grey) return new Glow(0.3f, 0.3f, 0.3f);
         float grain = far < 160f ? 0.5f * N((at.x + at.y) / 0.22f, (at.z - at.y) / 0.22f, 71) + 0.7f * N((at.x + at.y) / 0.9f, (at.z + at.y * 0.4f) / 0.8f, 72) : 0f, broad = N((at.x + 0.6f * at.z) / 14f, (at.y + 0.5f * at.z) / 11f, 73);
@@ -157,8 +174,8 @@ public sealed class Scene
             var c = Linear(tint);
             float bright = Mathf.Max(0.05f, (c.r + c.g + c.b) / 3f);
             Glow of = c * Mathf.Clamp(0.95f, 0.08f / bright, 0.45f / bright);
-            of = of * (0.8f + 0.75f * Seeded.Unit(isle.seed, 16660, mark) + 0.2f * grain);
-            return at.y < 1.1f + 0.5f * broad ? of * 0.45f : Mix(of, Linear(isle.biome.Look(IslandGround.Mid).colour) * 0.5f, Mathf.Clamp01((n.y - 0.8f) * 4f) * Mathf.Clamp01(broad + 0.2f));
+            of = of * (0.55f + 0.9f * Seeded.Unit(isle.seed, 16660, mark) + 0.2f * grain);
+            return at.y < CliffTide.WetTo ? Tide(of, at, n, broad, of * 0.6f) : Mix(of, Linear(isle.biome.Look(IslandGround.Mid).colour) * 0.5f, Mathf.Clamp01((n.y - 0.8f) * 4f) * Mathf.Clamp01(broad + 0.2f));
         }
         if (mark == TreeMark) return Linear(isle.biome.Look(IslandGround.Low).colour) * (0.45f + 0.1f * broad);
         var cliff = Linear(tint);
@@ -173,12 +190,12 @@ public sealed class Scene
         var f = faces[mark - SkinFrom];
         float light = Mathf.Max(0.05f, (cliff.r + cliff.g + cliff.b) / 3f), was = (kind.old.r + kind.old.g + kind.old.b) / 3f;
         var toned = cliff * Mathf.Clamp(0.9f, 0.07f / light, 0.42f / light);
-        Glow old = toned, stain = toned * 0.42f, fresh = Mix(toned * 1.75f, new Glow(1f, 0.96f, 0.88f) * (light * 1.9f), 0.35f), softly = new Glow(toned.r * 1.12f, toned.g * 0.86f, toned.b * 0.7f);
+        Glow old = Mix(toned * 1.3f, new Glow(1f, 0.98f, 0.93f) * (light * 1.6f), 0.3f), stain = toned * 0.5f, fresh = toned * 0.5f, softly = new Glow(toned.r * 1.12f, toned.g * 0.86f, toned.b * 0.7f);
         if (f.side == RockSide.Heap)
         {
-            var fill = Mix(old, fresh, 0.35f) * (0.85f + 0.35f * grain);
-            float green = Mathf.Clamp01((at.y - 3.2f) / 2f + broad + 0.5f * grain) * Mathf.Clamp01((n.y - 0.6f) * 6f) * 0.7f;
-            return Mix(at.y < 1f ? Mix(fill, stain, 0.6f) : fill, Linear(isle.biome.Look(IslandGround.Mid).colour) * 0.5f, green);
+            var fill = Mix(old, fresh, f.young / 8f) * (0.6f + 0.09f * f.tone + 0.2f * grain);
+            float green = f.young > 0 ? 0f : Mathf.Clamp01((at.y - 2.2f) / 2f + broad + 0.5f * grain) * Mathf.Clamp01((n.y - 0.55f) * 4f) * (f.tone > 5 ? 0.15f : 0.85f);
+            return Mix(Tide(fill, at, n, broad, stain), Linear(isle.biome.Look(IslandGround.Mid).colour) * 0.5f, green);
         }
         float run = N((at.x + at.z) / 2.1f, at.y / 34f, 74) + 0.6f * N((at.x + at.z) / 0.7f, at.y / 15f, 75);
         float young = f.scar ? f.young / 4f : 0f;
@@ -187,7 +204,13 @@ public sealed class Scene
         rock = Mix(rock, fresh * (0.9f + 0.18f * grain + 0.07f * broad), young * 0.8f);
         float grass = Mathf.Clamp01((n.y - 0.66f + 0.13f * broad + 0.1f * grain) * 6f) * Mathf.Clamp01((at.y - 4f) / 5f) * (1f - 0.9f * young);
         rock = Mix(rock, Linear(isle.biome.Look(IslandGround.High).colour) * (0.55f + 0.2f * grain), grass * 0.85f);
-        return at.y < 1.3f + 0.7f * broad ? Mix(rock, stain * 0.8f, 0.8f) : rock;
+        return Tide(rock, at, n, broad, stain);
+    }
+
+    static Glow Tide(Glow rock, Vector3 at, Vector3 n, float broad, Glow stain)
+    {
+        float wet = CliffTide.Wet(at), weed = CliffTide.Weed(at, n);
+        return Mix(Mix(rock, stain * 0.55f, wet * 0.85f), new Glow(0.03f, 0.036f, 0.01f), weed);
     }
 
     public static (Vector3 foot, Vector3 face, Vector3 outward, float tall) Face(BrokenCliffsIsle isle, BrokenCliffs broken)

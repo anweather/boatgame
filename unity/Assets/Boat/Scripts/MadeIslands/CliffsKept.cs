@@ -4,12 +4,14 @@ using UnityEngine;
 
 public static class CliffsKept
 {
-    public const float WayBeside = 1.5f, WayFades = 4f, SiteBeside = 2f, SiteFades = 6f, SiteMiddle = 6f, GentlestKept = 0.9f, LandingRound = 25f, TreeRound = 1.3f, TreeFades = 0.6f;
+    public const float WayBeside = 1.5f, WayFades = 2.2f, SiteBeside = 2f, SiteFades = 6f, SiteMiddle = 6f, GentlestKept = 0.9f, LandingRound = 25f, TreeRound = 1.3f, TreeFades = 0.6f;
 
     public static string RockOf(string biome) => biome switch
     {
         "downs" => "chalk",
         "thorn" => "sandstone",
+        "organ" => WallSets.Columns,
+        "pines" => "granite",
         _ => "basalt",
     };
 
@@ -50,14 +52,42 @@ public static class CliffsKept
         }
         foreach (var t in trees) Round(t.Local, TreeRound, TreeFades);
         foreach (var p in palms) Round(p.Foot, TreeRound, TreeFades);
+        var wet = new bool[n * n];
+        for (int k = 0; k < wet.Length; k++) wet[k] = MadeGround.GroundOf(ground.GroundAt(new Vector2(k % n * step - half, k / n * step - half))) is IslandGround.River or IslandGround.Lake;
+        LetPuddlesGo(wet, n, Mathf.CeilToInt(PuddleMost / (step * step)));
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
             {
                 var at = new Vector2(i * step - half, j * step - half);
                 var g = MadeGround.GroundOf(ground.GroundAt(at));
-                if (g == IslandGround.Road || g == IslandGround.River || g == IslandGround.Lake || g == IslandGround.Field || (built != null && built(at) && Gentle(at))) Round(at, step * 0.75f, WayFades);
+                if (g == IslandGround.Road || wet[j * n + i] || g == IslandGround.Field || (built != null && built(at) && Gentle(at))) Round(at, step * 0.75f, WayFades);
             }
         return kept;
+    }
+
+    public const float PuddleMost = 130f;
+
+    static void LetPuddlesGo(bool[] wet, int n, int fewest)
+    {
+        var seen = new bool[wet.Length];
+        var line = new List<int>();
+        for (int from = 0; from < wet.Length; from++)
+        {
+            if (!wet[from] || seen[from]) continue;
+            line.Clear();
+            line.Add(from);
+            seen[from] = true;
+            for (int at = 0; at < line.Count; at++)
+                for (int c = 0; c < 9; c++)
+                {
+                    int i = line[at] % n + c % 3 - 1, j = line[at] / n + c / 3 - 1, o = j * n + i;
+                    if (i < 0 || j < 0 || i >= n || j >= n || !wet[o] || seen[o]) continue;
+                    seen[o] = true;
+                    line.Add(o);
+                }
+            if (line.Count >= fewest) continue;
+            foreach (int k in line) wet[k] = false;
+        }
     }
 
     public static List<KeptRound> OfHome(IslandPlan plan, IEnumerable<ForestTrees.Tree> trees, float[] heights, int n, float step)
