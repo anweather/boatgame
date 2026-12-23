@@ -49,6 +49,7 @@ global _PrevViewTan vec2 1
 global _PrevViewUp vec3 1
 global _RainFall vec4 1
 global _RaysFaded float 1
+global _ScaledScreenParams vec4 1
 global _ScreenParams vec4 1
 global _SeaLevel float 1
 global _SkyDeep vec4 1
@@ -67,6 +68,7 @@ global _SunColor vec3 1
 global _SunDim float 1
 global _SunDirection vec3 1
 global _SunDisc float 1
+global _SunsetBlue vec4 1
 global _Time vec4 1
 global _ToneKnee float 1
 global _ToneWhiteSpread float 1
@@ -74,10 +76,13 @@ global _TrueSun vec3 1
 global _WorldShape vec4 1
 global _WorldSpaceCameraPos vec3 1
 global unity_FogColor vec4 1
+global unity_MatrixInvVP mat4 1
 global unity_MatrixVP mat4 1
 texture _AtmoMulti 2d
 texture _AtmoTransmittance 2d
 texture _BlitTexture 2d
+texture _CirrusFalls 2d
+texture _CirrusWisps 2d
 texture _CloudCeilings 2d
 texture _CloudDetail 3d
 texture _CloudFoot 2d

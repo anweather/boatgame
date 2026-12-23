@@ -13,6 +13,7 @@ What is the game's own, included or read and never copied:
 | the clouds | `Sky/Shaders/CloudPass.shader`'s Trace and Resolve, at half size, a quarter of the pixels a frame in `CloudFeature`'s turn, kept over 48 frames (`--frames`), then laid in by the skybox (`_CloudsFromPass` 1) |
 | the tone curve | `Sky/Shaders/ToneCurve.shader`, its knee and spread read from `Sky/ToneCurve.cs` |
 | the noise volumes and footprints | `CloudNoise` (core), mips made by halving as Unity's `Apply(true)` does |
+| the combed cirrus's drawings (`--set _CirrusCombed=1`) | `CirrusWisps`, `CirrusFalls` (core), read with 8 times anisotropy as `CirrusCombed` asks |
 | the air's two tables | `Atmosphere` (core), rounded to half floats as `AtmosphereTables` keeps them |
 | the weather map, its sheets and ceilings | `WeatherCells.Now` and `At`, `WeatherMapBake` (core) for the seed at the eye, `Sky.MapSize` round it |
 | the sun's way, the sky's light on the clouds, the deepening, the drift, the cirrus's grid, the islands' clouds | `Sky.SunDirection`, `Atmosphere.Sky`, `SkyDeep`, `CirrusGrid`, `WeatherCells.Steering`, `IslandsSeen`, `Sky.LandCloudsNearest` (core) |
