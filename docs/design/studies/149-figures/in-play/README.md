@@ -30,6 +30,20 @@ Taken on the Mac, 2026-12-22, in the game's own light; `tools/measure/play/peopl
 The eye you look from stays at 1.62 m for everyone. The woman's body is drawn at her own height, so a friend sees her shorter.
 Swimming, lying and diving hang from each one's own eyes.
 
+## What they cost
+
+120 bodies of each at once on an M2 Pro, taken alone, the sky taken away so that the rest shows:
+
+| Milliseconds each | Robot | Person |
+|---|---|---|
+| The card, near | 0.005 | under 0.01 |
+| The card, 60 m off | 0.03 | 0.02 |
+| The processor, near | 0.07 | 0.17 |
+| The processor, 60 m off | 0.07 | 0.10 |
+
+Nothing for a crew. For a village of 41 near at once it would be 7 ms: a person near is seven pieces (body, eyes, hair, dyed and
+undyed cloth, the hat and its band), each drawn again for every shadow. Joining them to two or three comes before more people.
+
 ## What is weak
 
 - **At the raft's tiller and with the sheet they stoop very low.** So does the robot: the grips are at shin height and nobody
@@ -43,3 +57,6 @@ Swimming, lying and diving hang from each one's own eyes.
 
 A rower on the raft held air: the hand's place on an oar was the old oar's, 0.2 m past the end of the drawn one. Mended for
 everyone, robot or not, in a commit of its own ("The raft's oars end in the rower's hands").
+
+The brown drum in the air behind the raft, seen in the first pictures, was the fishing line's coil, hung where a boat with sides would
+have her rail. It lies on the logs now, a coil of rope ("The fishing line's coil lies on the boat").
