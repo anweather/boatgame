@@ -27,7 +27,7 @@ point below.
   `Iceberg.DangerReach` half its length, until `GoneSeconds`) and a charm's rogue wave while it runs (`Meteors`, at its
   focus, `WaveGroup.DangerReach`, until `EndSeconds`) are put on `SeaDangers`, so a hurried passage eases off before
   them (`core/Tests.Player/HurryCastDangersTests`). A storm's rogues are not put: the storm itself stops the hurry.
-- **Shaders:** `Shaders/IceSpray.shader` (W06: the calving's spray and powder, dense lit puffs; `IceCalvings.spray`, set by its part, so a build keeps it). **Tests:** its Unity tests in `Tests/`, `Boat.Meteor.Tests`: `CharmShelfPlaceTests`; its core
+- **Shaders:** `Shaders/IceSpray.shader` (W06: the calving's spray and powder, dense lit puffs; `IceCalvings.spray`, set by its part, so a build keeps it). **Tests:** none in Unity (#1548: `CharmShelfPlaceTests` moved to the core); its core
   tests in `core/Tests/`, run by the chemistry project (below, "Checks"). **Scene parts:** `Editor/IceCalvingsPart` (W05), `Editor/StormRoguesPart` (B163); `Editor/MeteorDev.cs`
   (a development menu item) compiles into `Boat.Parts` by its `.asmref`.
 - **Prove a change:** `node tools/work/lint.mjs`, `node tools/make/compile.mjs`, `node tools/check/picked.mjs --run`,
@@ -63,7 +63,7 @@ point below.
 - **Plain C# too:** `CharmCasting` (X28), the gather's stages, the tap and the throw, the hand's icon
   (`core/Tests/CharmCastingTests.cs`); `CharmShelfPlan`, the charm shelf's kinds, size, slots, places and how long a charm let go lasts
   (`core/Tests/CharmShelfTests.cs`, in `core/Tests.Chemistry` with the module's other plain code); where the shelves
-  stand against the real ship and home island: `Tests/CharmShelfPlaceTests.cs` (Unity only).
+  stand against the real ship and home island: `core/Tests/CharmShelfPlaceTests.cs` (in the Editor until #1548).
 - **Plain C# out of the MonoBehaviours (R47; `core/Tests/MeteorInPlayTests.cs`, in `core/Tests.Chemistry`):** the
   MonoBehaviour keeps only its Unity work and calls these. `IcebergFacets` (an iceberg's facets and hulls as points, its
   levels by distance; from `IcebergShape`, which makes the meshes and paints), `IcebergFloat` (where a berg rides and tilts,

@@ -2,9 +2,6 @@
 # of the assembly names a type the referenced one defines. The lint fails one not listed; a listed one gone from the code is a note, and its row
 # comes out. The list may only shrink. Written by the lint's --references-known.
 Boat.Land Boat.Air
-Boat.LandPlan.Tests Boat.TestKit
-Boat.Life.Tests Boat.TestKit
-Boat.Look.Tests Boat.World
 Boat.Menu Boat.Chart
 Boat.Menu Boat.CityScene
 Boat.Menu Boat.IslandMaker
