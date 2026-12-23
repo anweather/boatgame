@@ -19,6 +19,17 @@ Boat.exe -all-new -aboard -start-hour 9
 - Two players: both must start with the same switches. The planted trees, the rock and the islands are solid.
 - Find a fault's part by leaving parts out one at a time (the last column names them).
 
+## First, what the last joins changed
+
+Nobody has seen these in Unity; the rest of the round comes after them.
+
+1. A player's build, not the Editor: the console's line `looks: none, all or mixed`, how long the sky's shaders took, then the game's log with no switch, with `-all-new`, with `-all-new -not cloud-fluff` and with `-slow-sun` alone. No pink, no missing sky.
+2. With no switch: the frame's time at noon and at sunset beside develop's. It should be no dearer.
+3. A low sun, `-all-looks`: the rays between the clouds, as the sun goes down through 20 to 6 degrees and as one turns. They are a pass of their own now.
+4. The lee behind home's hill, then a squall and the great storm in it (`-wind-shadow`).
+5. A keel paid for on the Debug page at the city the log names, with `-trade` on; the friend sees it; save, load.
+6. The white grid's hamlet (world 8) and the cliff's farmstead (world 4): new places since the islands grew.
+
 ## The round, in the order a crew would sail it
 
 | Place and hour | Do | Look for | Part |
