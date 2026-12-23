@@ -104,7 +104,7 @@ public static class SaltFolk
         yield return O(310.8f, l + 0.24f, 169f, 0f, Pose.Play, "hops the squares", tall: 1.15f);
         yield return O(319f, l + 0.12f, 178.6f, 210f, Pose.Play, "on the swing side", tall: 1.05f);
         yield return O(322.4f, l + 0.12f, 170f, -80f, Pose.Stand, "watches the children");
-        yield return O(303.4f, l, 174.6f, 0f, Pose.Bend, "at the trough");
+        yield return O(305.4f, l, 176.6f, -90f, Pose.Bend, "at the trough");
         yield return O(180f, l, 304.8f, -90f, Pose.Carry, "fuel for the fire");
         yield return O(170.2f, l, 306.6f, 0f, Pose.Bend, "feeds the boiling fire");
         yield return O(341f, l, 253.4f, 120f, Pose.Carry, "into the store");
@@ -112,6 +112,10 @@ public static class SaltFolk
         yield return O(279f, l, 368f, 0f, Pose.Walk, "out to the dunes");
         yield return O(189f, SaltGround.DikeTop, 153f, 90f, Pose.Walk, "the watch");
         yield return O(389f, SaltGround.DikeTop, 236f, 0f, Pose.Walk, "the watch");
+        yield return O(297.35f, l - 0.12f, 189.85f, 0f, Pose.Sit, "an elder on the cushions");
+        yield return O(299.1f, l, 191.3f, 180f, Pose.Bend, "grinds at the mortars");
+        yield return O(296.7f, l, 191.9f, 20f, Pose.Play, "a child on the rug", tall: 1.0f);
+        yield return O(181.6f, l, 310.6f, -90f, Pose.Rake, "turns the drying salt");
         var store = p.Named("the great salt store");
         Vector3 S(Vector3 v) => CottageDress.World(store, v);
         var c = SaltStore.Middle;

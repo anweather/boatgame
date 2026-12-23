@@ -53,7 +53,7 @@ public sealed class Scene
     {
         Vector3 W(Vector3 p) => corner + turn * (mirrored ? new Vector3(r.frontage - p.x, p.y, p.z) : p);
         foreach (var c in r.canopies) canopies.Add((W(c.at), c.reach));
-        foreach (var g in r.glows) lamps.Add((W(g.at), Mathf.Max(g.size.x, g.size.z) * (r.city == SaltParts.Id && g.shape == SolidShape.Box ? 0.35f : 1f), g.look));
+        foreach (var g in r.glows) lamps.Add((W(g.at), Mathf.Max(g.size.x, g.size.z) * (r.city == SaltParts.Id && g.shape == SolidShape.Box && !Square(g) ? 0.35f : 1f), g.look));
     }
 
     public Scene(string key, Vector2 eye, Vector2 at, float reach, float wholeTo = WholeAtLeast, FolkHour hour = FolkHour.Day)
@@ -109,6 +109,8 @@ public sealed class Scene
         }
     }
 
+    static bool Square(KitSolid g) => Mathf.Abs(g.size.x - g.size.z) < 0.001f;
+
     void Glows(Vector2 eye, float reach)
     {
         var lamps = Skin("lamp glow", "", new Color(1f, 0.66f, 0.27f), 0f, true);
@@ -123,6 +125,14 @@ public sealed class Scene
                 at = corner + turn * at;
                 if (Vector2.Distance(eye, new Vector2(at.x, at.z)) > reach) continue;
                 if (g.shape != SolidShape.Box) Ball(lamps, at, g.size * 0.62f, 8);
+                else if (Square(g))
+                    for (int k = 0; k < 4; k++)
+                    {
+                        var by = turn * Quaternion.Euler(0f, 90f * k, 0f);
+                        Vector3 n = by * Vector3.forward, up = Vector3.up * (g.size.y * 0.5f), side = by * Vector3.right * (g.size.x * 0.5f), mid = at + n * (g.size.z * 0.5f);
+                        lamps.Face(mid - side - up, mid + side - up, mid + side + up, n, n, n);
+                        lamps.Face(mid - side - up, mid + side + up, mid - side + up, n, n, n);
+                    }
                 else
                 {
                     Vector3 up = Vector3.up * (g.size.y * 0.5f), side = turn * (g.size.x > g.size.z ? Vector3.right * (g.size.x * 0.5f) : Vector3.forward * (g.size.z * 0.5f)), n = Vector3.Cross(side, up).normalized;

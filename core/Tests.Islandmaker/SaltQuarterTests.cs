@@ -192,7 +192,7 @@ public class SaltQuarterTests
             for (float s = 0.5f; s < w.Length; s += 1f)
             {
                 var (at, _, level) = w.At(s);
-                if (w.name == SaltQuarter.Market && Vector2.Distance(at, SaltGround.Dome) < 6f) continue;
+                if (w.name == SaltQuarter.MarketPlace && Vector2.Distance(at, SaltGround.Dome) < 6f) continue;
                 if (!body.Come(new Vector3(at.x, level + 0.03f, at.y), Mathf.Max(0.35f, w.half * 0.6f))) found.Add($"{w.name} at {at.x:0.0}, {at.y:0.0}");
             }
         TestContext.Out?.WriteLine($"{body.Walked:0} m2 of floor are come to from the quay");

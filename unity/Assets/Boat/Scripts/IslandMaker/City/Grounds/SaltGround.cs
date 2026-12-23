@@ -5,20 +5,12 @@ using UnityEngine;
 // The white salt city's landing quarter's test ground (docs/design/studies/city-from-ground/quarters/salt/): a low white island 480 m square with no seed, its top a metre and a half over the sea, dead level, rising inland to gypsum dunes; round the city a dike a little higher; inside it the low squares dug to just under the sea's level, so that the tide itself fills the pans through the gates in the dike and the brine lies level with the sea. White salt sand, crust cracked in many-sided plates, trodden grey where feet go, saltbush in the greens; every unevenness is a fixed hash of the place.
 public sealed class SaltGround : ITestGround
 {
-    public const float Side = 480f, Land = 1.5f, DikeTop = 2.2f, PanFloor = -0.16f, Lip = 0.8f;
+    public const float Side = 480f, Land = SaltQuarter.Land, DikeTop = SaltQuarter.DikeTop, PanFloor = -0.16f, Lip = 0.8f;
     public const float West = 141f, East = 389f, South = 153f, North = 383f, DikeHalf = 2.4f;
-    public static readonly Vector2 Hill = new(240f, 338f), Dome = new(252.5f, 221f);
+    public static readonly Vector2 Hill = new(240f, 338f);
+    public static Vector2 Dome => SaltQuarter.Dome;
 
-    public static readonly (string name, float x0, float z0, float x1, float z1, int pink)[] Pans =
-    {
-        ("the first pan", 147f, 159f, 173f, 203.4f, 1), ("the back pan", 175.4f, 159f, 205.6f, 203.4f, 2),
-        ("the old pan", 147f, 208f, 173f, 251f, 3), ("the shop pan", 175.4f, 208f, 211.4f, 251f, 2),
-        ("the west pan", 147f, 257.6f, 178f, 296f, 2), ("the rakers' pan", 181f, 284.4f, 234.4f, 299f, 1),
-        ("the south mirror", 266f, 210f, 329f, 224.6f, 2), ("the north mirror", 266f, 227.4f, 329f, 251.6f, 3),
-        ("the cone pan", 247f, 263f, 300f, 299f, 0), ("the flock's pan", 336f, 159f, 383f, 200f, 3),
-        ("the wide pan", 303f, 283f, 383f, 330f, 1), ("the far pan", 285f, 334f, 383f, 377f, 2),
-        ("the smoke pan", 147f, 343f, 205f, 377f, 3),
-    };
+    public static (string name, float x0, float z0, float x1, float z1, int pink)[] Pans => SaltQuarter.Pans;
 
     static readonly (float x0, float z0, float x1, float z1)[] Threads = { (266f, 224.4f, 329f, 227.6f), (172.8f, 159f, 175.6f, 203.4f), (172.8f, 208f, 175.6f, 251f), (147f, 203.2f, 205.6f, 208.2f) };
 

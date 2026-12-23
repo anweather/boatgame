@@ -276,7 +276,7 @@ public static class SaltQuarterWorks
                 continue;
             }
             if (w.name is SaltQuarter.Quay or SaltQuarter.Causeway || w.rank == SaltRank.Dike || w.name == SaltQuarter.Foot) continue;
-            if (w.name == SaltQuarter.Market)
+            if (w.name == SaltQuarter.MarketPlace)
             {
                 for (int k = 0; k < 4; k++)
                 {
@@ -405,7 +405,7 @@ public static class SaltQuarterWorks
             float Over(float t) => Under(t) + 0.62f + 0.75f * Mathf.Pow(Mathf.Abs(2f * t - 1f), 4f);
             for (int i = 0; i < n; i++)
             {
-                float a = i / (float)n, b = (i + 1f) / n, xa = Mathf.Lerp(x0, x1, a), xb = Mathf.Lerp(x0, x1, b), wide = half + 0.05f * (i % 2);
+                float a = i / (float)n, b = (i + 1f) / n, xa = Mathf.Lerp(x0, x1, a), xb = Mathf.Lerp(x0, x1, b), wide = half;
                 string look = i % 6 == 2 ? Old : i % 2 == 0 ? Block : Pillar;
                 foreach (float e in new[] { -1f, 1f }) s.Quad(look, y.W(xa, Under(a), z + e * wide), y.W(xb, Under(b), z + e * wide), y.W(xb, Over(b), z + e * wide), y.W(xa, Over(a), z + e * wide), Vector3.forward * e);
                 s.Quad(Pillar, y.W(xa, Under(a), z - wide), y.W(xb, Under(b), z - wide), y.W(xb, Under(b), z + wide), y.W(xa, Under(a), z + wide), Vector3.down);
@@ -908,7 +908,14 @@ public static class SaltQuarterWorks
                     break;
             }
         }
-        foreach (var (x, z, turn) in new[] { (357f, 250.6f, 85f), (366f, 253f, -95f), (289f, 254.6f, 90f) }) Sled(New, x, z, turn);
+        for (int k = 0; k < 6; k++)
+        {
+            float x = 179.6f + (k > 3 ? -21f + 3.6f * (k - 4) : 0f), z = k > 3 ? 306.8f : 308.6f + 2.4f * k;
+            var y = New("salt drying on mats", x, z);
+            y.Box(k % 2 == 0 ? Frond : Bush, x - 1.5f, Land, z - 0.95f, x + 1.5f, Land + 0.05f, z + 0.95f);
+            for (int i = 0; i < 3; i++) SaltParts.Heap(y.r, y.W(x - 0.9f + 0.9f * i, Land + 0.03f, z + 0.12f * (i - 1)), 0.52f, 0.2f, k == 2 ? Rose : Pillar, k * 7 + i, false, 9);
+        }
+        foreach (var (x, z, turn) in new[] { (357f, 250.6f, 85f), (366f, 253f, -95f), (289f, 254.6f, 90f), (175.4f, 307f, 70f) }) Sled(New, x, z, turn);
         for (int k = 0; k < 5; k++)
         {
             float x = 336.6f + 1.2f * k + (k > 2 ? 24f : 0f), z = k > 2 ? 259.6f : 251.4f;

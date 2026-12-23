@@ -137,6 +137,12 @@ public class CityBuildingsTests
             foreach (var t in c.types) used.UnionWith(KitBuildings.Make(c, t, 1).Looks);
             foreach (var f in c.furniture) used.UnionWith(KitBuildings.Furniture(c.id, f.name).Looks);
             if (c.id == StiltQuarterKit.Id) foreach (var b in TestGroundVillages.Plan(StiltQuarter.Key).buildings) used.UnionWith(SettlementKinds.Make(b).Looks);
+            if (c.id == SaltParts.Id)
+            {
+                var salt = TestGroundVillages.Plan(SaltQuarter.Key);
+                foreach (var r in salt.buildings.Select(b => SettlementKinds.Make(b))) used.UnionWith(r.Looks.Concat(r.grown.Select(g => g.look)));
+                foreach (var (recipe, _, _) in salt.pieces) used.UnionWith(recipe.Looks.Concat(recipe.grown.Select(g => g.look)));
+            }
             foreach (var l in CityLooks.For(c.id)) Assert.IsTrue(used.Contains(l.id), $"{l.id} is never used");
         }
     }

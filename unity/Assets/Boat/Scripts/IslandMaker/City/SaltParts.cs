@@ -436,11 +436,11 @@ public static class SaltParts
         float h = size * 0.5f;
         foreach (float x in new[] { -1f, 1f })
             foreach (float z in new[] { -1f, 1f }) r.Box(GreyPalm, at + new Vector3(x * h * 0.62f - 0.015f, -h, z * h * 0.62f - 0.015f), at + new Vector3(x * h * 0.62f + 0.015f, h, z * h * 0.62f + 0.015f));
-        r.Box(Gypsum, at - new Vector3(h * 0.6f, h * 0.9f, h * 0.6f), at + new Vector3(h * 0.6f, h * 0.9f, h * 0.6f));
+        r.Box(Gypsum, at - new Vector3(h * 0.5f, h * 0.9f, h * 0.5f), at + new Vector3(h * 0.5f, h * 0.9f, h * 0.5f));
         r.Add(SolidShape.Pyramid, Palm, at + Vector3.up * (h + size * 0.16f), new Vector3(size * 0.95f, size * 0.34f, size * 0.95f), Quaternion.identity);
         r.Box(Palm, at + new Vector3(-h * 0.72f, -h - 0.04f, -h * 0.72f), at + new Vector3(h * 0.72f, -h, h * 0.72f));
         if (hung) Bar(r, CityLooks.Rope, at + Vector3.up * (h + size * 0.3f), at + Vector3.up * (h + size * 0.3f + 0.35f), 0.02f);
-        r.Glow(SolidShape.Round, CityLooks.Glow, at, Vector3.one * (size * 0.72f), Quaternion.identity);
+        r.Glow(SolidShape.Box, CityLooks.Glow, at, new Vector3(h * 1.2f, h * 1.7f, h * 1.2f), Quaternion.identity);
     }
 
     public static void LampPost(KitRecipe r, Vector3 foot, int seed)

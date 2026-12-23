@@ -87,23 +87,36 @@ public sealed class SaltQuarterPlan
 public static class SaltQuarter
 {
     public const string Key = "salt-quarter";
-    public const float Land = SaltGround.Land, Quayside = 1.6f, Low = 0.42f, Skim = 0.32f;
-    public const string Quay = "the Quay Head", Causeway = "the Causeway", GatePass = "the Sea Gate", White = "the White Way", Market = "the Market", HillStreet = "Hill Street", Weighers = "Weighers' Way", Mirror = "Mirror Walk", Sky = "the Sky Walk", PalmStreet = "Palm Street", Shade = "Shade Lane", Dyers = "Dyers' Street", Mid = "the Long Thread", Salters = "Salters' Dike", Row = "Rakers' Row", Smoke = "Smoke Dike", Yard = "the Salt Yard", Foot = "Hill Foot Way", GreenStep = "Green Step", Loading = "the Loading Yard", Outer = "the Outer Dike", EastRoad = "East Dike Road", BackThread = "the Back Thread";
+    public const float Land = 1.5f, DikeTop = 2.2f, Quayside = 1.6f, Low = 0.42f, Skim = 0.32f;
+    public static readonly Vector2 Dome = new(252.5f, 221f);
+
+    public static readonly (string name, float x0, float z0, float x1, float z1, int pink)[] Pans =
+    {
+        ("the first pan", 147f, 159f, 173f, 203.4f, 1), ("the back pan", 175.4f, 159f, 205.6f, 203.4f, 2),
+        ("the old pan", 147f, 208f, 173f, 251f, 3), ("the shop pan", 175.4f, 208f, 211.4f, 251f, 2),
+        ("the west pan", 147f, 257.6f, 178f, 296f, 2), ("the rakers' pan", 181f, 284.4f, 234.4f, 299f, 1),
+        ("the south mirror", 266f, 210f, 329f, 224.6f, 2), ("the north mirror", 266f, 227.4f, 329f, 251.6f, 3),
+        ("the cone pan", 247f, 263f, 300f, 299f, 0), ("the flock's pan", 336f, 159f, 383f, 200f, 3),
+        ("the wide pan", 303f, 283f, 383f, 330f, 1), ("the far pan", 285f, 334f, 383f, 377f, 2),
+        ("the smoke pan", 147f, 343f, 205f, 377f, 3),
+    };
+
+    public const string Quay = "the Quay Head", Causeway = "the Causeway", GatePass = "the Sea Gate", White = "the White Way", MarketPlace = "the Market", HillStreet = "Hill Street", Weighers = "Weighers' Way", Mirror = "Mirror Walk", SkyWalk = "the Sky Walk", PalmStreet = "Palm Street", Shade = "Shade Lane", Dyers = "Dyers' Street", Mid = "the Long Thread", Salters = "Salters' Dike", Row = "Rakers' Row", Smoke = "Smoke Dike", Yard = "the Salt Yard", Foot = "Hill Foot Way", GreenStep = "Green Step", Loading = "the Loading Yard", Outer = "the Outer Dike", EastRoad = "East Dike Road", BackThread = "the Back Thread";
 
     public static SaltQuarterPlan Make(ISettlementGround ground)
     {
         var p = new SaltQuarterPlan();
-        float l = Land, q = Quayside, o = SaltGround.DikeTop;
+        float l = Land, q = Quayside, o = DikeTop;
         void Way(string name, SaltRank rank, float half, string why, params (float, float, float)[] line) => p.ways.Add(new SaltWay(name, rank, half, why, line));
         Way(Quay, SaltRank.Main, 9.4f, "where deep water is: boats come no nearer", (206f, 72f, q), (274f, 72f, q));
         Way(Causeway, SaltRank.Main, 4.4f, "from the quay to the gate over the shallows", (240f, 81f, q), (240f, 149f, l));
         Way(GatePass, SaltRank.Main, 2.6f, "the one way in from the sea", (240f, 148f, l), (240f, 160f, l));
         Way(White, SaltRank.Main, 4.6f, "the gate to the market", (240f, 159f, l), (240f, 205f, l));
-        Way(Market, SaltRank.Main, 17f, "where every main way meets", (241.6f, 220.6f, l), (246.4f, 220.6f, l));
+        Way(MarketPlace, SaltRank.Main, 17f, "where every main way meets", (241.6f, 220.6f, l), (246.4f, 220.6f, l));
         Way(HillStreet, SaltRank.Main, 3.9f, "the market to the salt hill, down which the salt comes", (240f, 236f, l), (240f, 304f, l));
         Way(Weighers, SaltRank.Main, 3.3f, "the way of the goods, from the hill to the store", (240f, 257f, l), (333f, 257f, l));
         Way(Mirror, SaltRank.Street, 3f, "the market to the store by the water, for those who are not carrying", (252f, 206.4f, l), (330.6f, 206.4f, l));
-        Way(Sky, SaltRank.Thread, 1.25f, "straight over the brine from the market to the store's great door", (263.2f, 226f, l), (265.4f, 226f, l), (268.6f, 226f, Skim), (326.4f, 226f, Skim), (329.6f, 226f, l), (330.8f, 226f, l));
+        Way(SkyWalk, SaltRank.Thread, 1.25f, "straight over the brine from the market to the store's great door", (263.2f, 226f, l), (265.4f, 226f, l), (268.6f, 226f, Skim), (326.4f, 226f, Skim), (329.6f, 226f, l), (330.8f, 226f, l));
         Way(PalmStreet, SaltRank.Street, 2.7f, "the courts' own street, from the White Way to the green", (244f, 173.8f, l), (300f, 173.8f, l));
         Way(Shade, SaltRank.Lane, 1f, "the cool way from the gate to the market, between house backs", (238f, 157.6f, l), (221.6f, 157.6f, l), (221.6f, 182.2f, l), (220.1f, 184.4f, l), (220.1f, 205f, l));
         Way(Dyers, SaltRank.Street, 2.4f, "the market to the west pans", (207f, 206.2f, l), (231f, 206.2f, l));
@@ -151,7 +164,7 @@ public static class SaltQuarter
         Court(Mirror, 282.6f, 203f, n, 12.2f, 13.6f, "barge captain", "the barge captain's", Standing.High, true, 11.8f, true);
         Court(Mirror, 294.8f, 203f, n, 11.6f, 13.6f, "crystal grower", "the crystal master's", Standing.High, false, 10.8f);
         Court(Mirror, 306.8f, 203f, n, 11.8f, 13.6f, "chief weigher", "the old weigher's", Standing.High, true, 12.6f, true);
-        void Market_(float x, float z, Vector2 front, float wide, float deep, string use, string name, bool tall, float tower, bool mirrored = false) => Put(SaltQuarterKit.Shop, Market, new(x, z), front, wide, deep, use, name, Standing.Middle, use == SaltQuarterKit.Inn ? 4 : -1, tall ? 6f : 3.3f, tower * 1.15f, mirrored);
+        void Market_(float x, float z, Vector2 front, float wide, float deep, string use, string name, bool tall, float tower, bool mirrored = false) => Put(SaltQuarterKit.Shop, MarketPlace, new(x, z), front, wide, deep, use, name, Standing.Middle, use == SaltQuarterKit.Inn ? 4 : -1, tall ? 6f : 3.3f, tower * 1.15f, mirrored);
         Market_(253.4f, 203f, n, 16.4f, 14.4f, SaltQuarterKit.Inn, "the inn", true, 12f);
         Market_(225f, 214f, e, 9.6f, 12.8f, SaltQuarterKit.Dyer, "the dyer's", false, 8.8f);
         Market_(225f, 223.8f, e, 9.6f, 12.8f, SaltQuarterKit.Salter, "the salter's", true, 11.6f, true);
@@ -167,8 +180,8 @@ public static class SaltQuarter
         Put(SaltQuarterKit.Works, Loading, new(347f, 261.4f), s, 11.4f, 16.4f, SaltQuarterKit.Barn, "the salt barn", Standing.Middle, 0, 7f, 1f);
         Put(SaltQuarterKit.Gate, GatePass, new(240f, 149.8f), s, 17f, 8f, SaltQuarterKit.SeaGate, "the sea gate", Standing.High, 1, 10.6f, 19.6f, floor: l + 0.16f);
         Put(SaltQuarterKit.Gate, Foot, new(279f, 380.4f), s, 9f, 5.4f, SaltQuarterKit.LandGate, "the land gate", Standing.Middle, 0, 6f, 10.6f);
-        Put(SaltQuarterKit.Cistern, Market, new(SaltGround.Dome.x, SaltGround.Dome.y - 5.6f), s, 11.2f, 11.2f, "cistern", "the sweet cistern", Standing.High, 0, 3.1f, 6f);
-        Put(SaltQuarterKit.Store, Sky, new(331f, 226f), w, SaltStore.Wide, SaltStore.Deep, "store", "the great salt store", Standing.High, 0, SaltStore.One, 30f);
+        Put(SaltQuarterKit.Cistern, MarketPlace, new(Dome.x, Dome.y - 5.6f), s, 11.2f, 11.2f, "cistern", "the sweet cistern", Standing.High, 0, 3.1f, 6f);
+        Put(SaltQuarterKit.Store, SkyWalk, new(331f, 226f), w, SaltStore.Wide, SaltStore.Deep, "store", "the great salt store", Standing.High, 0, SaltStore.One, 30f);
 
         foreach (var (b, _, _) in p.buildings)
         {
@@ -185,7 +198,7 @@ public static class SaltQuarter
         void PalmAt(float x, float z, float high, int k) => p.trees.Add(new TestTree(new Vector3(x, ground.Height(x, z) - 0.05f, z), high, 2.6f, 0.26f, 0.5f + 0.9f * SaltParts.U(k, 1, 8651), 360f * SaltParts.U(k, 2, 8651), SaltParts.U(k, 3, 8651), TestTreeKind.Broadleaf, TestSpecies.Palm, 5f));
         foreach (var (x, z, high) in new[] { (301.6f, 161f, 10f), (307f, 166.6f, 12.4f), (313.4f, 160.6f, 9f), (327.6f, 163.4f, 11.6f), (329f, 174f, 9.6f), (324f, 184f, 13f), (302.4f, 183.6f, 11f), (308.4f, 180f, 8.6f), (263.6f, 237f, 8.6f), (227.6f, 209f, 9.4f), (247f, 209.4f, 8f), (185.6f, 279f, 8f), (199.6f, 262f, 9.4f), (333.6f, 251.4f, 0f), (296f, 301.6f, 8.4f), (299.6f, 269.8f, 0f), (246.6f, 252.6f, 7.6f), (160f, 299.6f, 7.4f), (380f, 270f, 9.4f), (367f, 274f, 11f), (323f, 272f, 10f), (312f, 268f, 8f), (318f, 278f, 11.4f), (232f, 400f, 9f), (300f, 404f, 11f), (306f, 398f, 8f), (262f, 410f, 10f) })
             if (high > 0f) PalmAt(x, z, high, (int)(x * 3f + z));
-        p.waters.Add(("the sweet cistern", SaltGround.Dome));
+        p.waters.Add(("the sweet cistern", Dome));
         p.waters.Add(("the lane well", new Vector2(220.2f, 183.3f)));
         p.waters.Add(("the green's trough", new Vector2(303.8f, 176.4f)));
         p.waters.Add(("the rakers' well", new Vector2(204.6f, 266.6f)));
@@ -226,7 +239,7 @@ public static class SaltQuarter
                 var o = Box(plan.buildings[j].building);
                 if (a.x0 < o.x1 - 0.02f && o.x0 < a.x1 - 0.02f && a.z0 < o.z1 - 0.02f && o.z0 < a.z1 - 0.02f) found.Add($"{b.household.name} stands in {plan.buildings[j].building.household.name}");
             }
-            foreach (var pan in SaltGround.Pans)
+            foreach (var pan in Pans)
                 if (a.x0 < pan.x1 && pan.x0 < a.x1 && a.z0 < pan.z1 && pan.z0 < a.z1) found.Add($"{b.household.name} stands in {pan.name}");
             if (b.kit is SaltQuarterKit.Gate or SaltQuarterKit.Cistern) continue;
             if (b.household.use == SaltQuarterKit.Salting) continue;
@@ -235,7 +248,7 @@ public static class SaltQuarter
                 float into = 0f;
                 for (float u = 0f; u <= 1f; u += 0.05f)
                     for (float t = 0f; t <= 1f; t += 0.05f) into = Mathf.Max(into, w.half - w.Beside(new Vector2(Mathf.Lerp(a.x0, a.x1, u), Mathf.Lerp(a.z0, a.z1, t))));
-                if (into > 0.3f && !(w.name == Market && b.kit == SaltQuarterKit.Shop)) found.Add($"{b.household.name} stands {into:0.0} m into {w.name}");
+                if (into > 0.3f && !(w.name == MarketPlace && b.kit == SaltQuarterKit.Shop)) found.Add($"{b.household.name} stands {into:0.0} m into {w.name}");
             }
         }
         return found;
