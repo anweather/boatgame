@@ -68,11 +68,22 @@ node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/
   shaders as last compiled and `--run <name>` a run folder of its own, so several can draw at once.
 - `--looks cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow`: the looks turned on by the game's own plain code (`CloudGold.Shown` and the
   like, for the sun of the picture), with the ceilings the fluff asks for, in place of a `--set` for each.
+- `--month 0.03` (0 a full moon to 1 the next) sets the night's sky as `Sky.NightSky` does: the moon and its light, the small moon, the stars and the night's glow; without it none is set, by night too.
+- `--count` draws no picture: one frame's trace, and for each of its rays the steps of the march, how many of them looked at the cloud's density, and the texture reads (`countedMarch` and `countedTrace` in `lib.mjs` put the counters into a copy of the shader), as JSON: mean, 99th percentile and worst.
+- `--define NAME` compiles with a keyword on. `draw` takes the looks' own (`SkyLooks.Drawn`) from the inputs; a look given by `--set`, or a dump, is drawn by `SKY_MIXED`, which leaves none out.
+- `SKY_BENCH_SHADERS` names another checkout's `Sky/Shaders`, `SKY_BENCH_INPUTS` a folder of inputs several builds share.
 - `compare`: the golden views' own sums (`tools/check/golden.py`, CIE76 by region, the horizon from `--horizon`, a
   share of the picture from the top) of ours beside a kept picture, and the three-up picture `<name>-compare.jpg`.
 - The golden views' place `sea:<out>,<up>`: `dotnet tools/sky-bench/build/skyinputs/skyinputs.dll sea <out>` prints its x,
   z (`home <off>` the same for a `home:` place) and the village's way's bearing (seed 1, 300 m out: 455.7, 372.2, 81 degrees). That is `IslandPlan.Home`'s dock; the
   build's own (`Village.DockHead`) may differ, which a dump settles.
+
+## The clouds' cost (`light.mjs`, #1647)
+
+`node tools/sky-bench/light.mjs take <folder> [--shaders <another version's Sky/Shaders>] [--only a,b] [--no-pictures]` draws ten views at 1280x720 (all looks on at noon,
+sunset, dusk, overcast, from above and in a storm; every look off at noon, sunset, night and in a storm) and counts each one's steps and reads; `against <before> <after> [sheet.jpg]`
+prints both side by side, how far each picture moved of 255, and lays before, after and the difference eight times over on a sheet. About 4 minutes for all ten on 4 cores, 1 with
+`--no-pictures`. It counts work, not time: a software driver's milliseconds say nothing of a graphics card's.
 
 ## A dump from a running game (`dumper/`)
 

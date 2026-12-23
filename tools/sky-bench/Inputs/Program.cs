@@ -6,7 +6,7 @@ using System.Reflection;
 using System.Text;
 using UnityEngine;
 
-// The sky bench's inputs from the game's own plain code (#1547): the clouds' noise volumes and footprints (CloudNoise), the air's two tables (Atmosphere), the weather map round the eye baked from the seed's weather (WeatherCells, WeatherMapBake) and the globals that plain sums give (the islands' own clouds, the sun's way, the sky's light on the clouds, the deepening, the cirrus's grid, the drift), written as raw floats and inputs.json for tools/sky-bench/bench.mjs. Usage: skyinputs <folder> [seed] [world seconds] [hour] [x] [z] [eye height] [held weather, humidity=0.5,overcast=0.6 as a view gives it] [looks turned on, cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow]; skyinputs sea|home <metres out> [seed] prints the golden views' place that far out from the dock's head along the village's way, and that way's bearing.
+// The sky bench's inputs from the game's own plain code (#1547): the clouds' noise volumes and footprints (CloudNoise), the air's two tables (Atmosphere), the weather map round the eye baked from the seed's weather (WeatherCells, WeatherMapBake) and the globals that plain sums give (the islands' own clouds, the sun's way, the sky's light on the clouds, the deepening, the cirrus's grid, the drift), written as raw floats and inputs.json for tools/sky-bench/bench.mjs. Usage: skyinputs <folder> [seed] [world seconds] [hour] [x] [z] [eye height] [held weather, humidity=0.5,overcast=0.6 as a view gives it] [looks turned on, cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow] [the month held, 0 a full moon to 1 the next: the night's moon and stars, none without it]; skyinputs sea|home <metres out> [seed] prints the golden views' place that far out from the dock's head along the village's way, and that way's bearing.
 public static class Program
 {
     const float SunIntensity = 1.25f, Exposure = 14f, Drift = 1f, StepScale = 0.35f;
@@ -42,6 +42,7 @@ public static class Program
         float eye = args.Length > 6 ? Number(args[6]) : 1.7f;
         held = args.Length > 7 && args[7] != "" ? Held(args[7]) : null;
         looks = new HashSet<string>((args.Length > 8 ? args[8] : "").Split(',', StringSplitOptions.RemoveEmptyEntries));
+        float month = args.Length > 9 && args[9] != "" ? Number(args[9]) : float.NaN;
         Directory.CreateDirectory(folder);
         PlanFacesFilled.Fill();
         IslandPlan.FocusSeed = seed;
@@ -64,7 +65,10 @@ public static class Program
         var sun = Sky.SunDirection(hour, Warmth.Latitude(at.y));
         var lin = SunBase.linear * SunIntensity;
         var sunLight = new Vector3(lin.r, lin.g, lin.b);
-        Light(sun, sunLight);
+        var glow = Vector3.zero;
+        bool nightAsked = !float.IsNaN(month);
+        if (nightAsked) sun = NightSky(sun, hour, Warmth.Latitude(at.y), pace.Days(world, 0f), month, seed, out sunLight, out glow);
+        Light(sun, sunLight, glow);
 
         float mapSize = WeatherCells.MapSize;
         var moved = new Vector2((float)(toward.x * Drift * now % mapSize), (float)(toward.y * Drift * now % mapSize));
@@ -99,14 +103,62 @@ public static class Program
         float gloom = Mathf.Max(Mathf.Max(seen.Dark, seen.overcast * 0.6f), Mathf.Max(seen.rainSheet * 0.8f, seen.stratus * 0.7f));
         Global("_SkyHere", gloom, Mathf.Clamp01(Mathf.Max(seen.Dark, seen.rainSheet) / 0.3f), 0f, 0f);
         LandClouds(at, hour, here.storm, pace);
-        Global("_TrueSun", sun.x, sun.y, sun.z);
         Global("_SunDirection", sun.x, sun.y, sun.z);
-        Global("_SunDisc", 1f);
+        if (!nightAsked)
+        {
+            Global("_TrueSun", sun.x, sun.y, sun.z);
+            Global("_SunDisc", 1f);
+        }
 
         File.WriteAllText(Path.Combine(folder, "inputs.json"), Json(seed, world, now, hour, at, eye, here));
         Console.WriteLine($"skyinputs: seed {seed}, world {world} s, weather {now:0} s, hour {hour}, at {at.x},{at.y}: humidity {seen.humidity:0.00}, overcast {seen.overcast:0.00}, tops {seen.tops:0.00}, storm {seen.storm:0.00}, cirrus {here.cirrus:0.00}");
         return 0;
     }
+
+    const float MonthDays = 8f, SmallMoonDays = 2.6f, MoonBright = 0.02f, MoonRadius = 1.1f;
+    static readonly Color MoonTint = new(0.62f, 0.74f, 1f), NightGlow = new(0.010f, 0.014f, 0.026f);
+
+    static Vector3 NightSky(Vector3 sun, float hour, float latitude, double days, float monthHeld, int seed, out Vector3 light, out Vector3 glow)
+    {
+        float month = float.IsNaN(monthHeld) ? (float)(days / MonthDays % 1.0) : monthHeld;
+        var moon = Sky.SunDirection(hour - 12f - month * 24f, latitude + 14f * Mathf.Sin(month * 2f * Mathf.PI * 1.07f + 1f));
+        float lit = 0.5f * (1f - Vector3.Dot(moon, sun));
+        float night = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.04f, -0.2f, sun.y));
+
+        float round = (float)(days / SmallMoonDays % 1.0) * 2f * Mathf.PI, r = MoonRadius * Mathf.Deg2Rad;
+        var side = Vector3.Cross(moon, Vector3.up).normalized;
+        var up = Vector3.Cross(side, moon);
+        var small = (moon + (side * Mathf.Cos(round) + up * (0.35f * Mathf.Sin(round))) * (r * 4.2f)).normalized;
+
+        var fromStars = Quaternion.Inverse(Quaternion.AngleAxis(-NightStars.Turned(hour), NightStars.Pole(NightStars.HomeLatitude)) * Quaternion.Inverse(NightStars.Tipped(latitude)));
+        Global("_StarTurnX", Three(fromStars * Vector3.right));
+        Global("_StarTurnY", Three(fromStars * Vector3.up));
+        Global("_StarTurnZ", Three(fromStars * new Vector3(0f, 0f, 1f)));
+        var figure = NightStars.Plan(seed);
+        Global("_PoleStar", Star(figure.pole));
+        for (int i = 0; i < 3; i++) Global($"_StarPointer{i}", i < figure.pointers.Length ? Star(figure.pointers[i]) : new float[4]);
+        Global("_Night", night, 1f - 0.5f * lit * Mathf.Clamp01(moon.y * 4f), seed, 0f);
+        var over = NightGlow * (1f + 2f * lit * Mathf.Clamp01(moon.y * 3f));
+        Global("_NightGlow", over.r, over.g, over.b);
+        Global("_TrueSun", sun.x, sun.y, sun.z);
+        Global("_MoonDir", moon.x, moon.y, moon.z, r);
+        Global("_MoonSmall", small.x, small.y, small.z, r * 0.27f * (Mathf.Sin(round) < 0f ? -1f : 1f));
+        var shine = new Color(1f, 0.98f, 0.92f) * Mathf.Lerp(0.3f, 1.1f, night);
+        Global("_MoonLight", shine.r, shine.g, shine.b);
+        glow = new Vector3(over.r, over.g, over.b) * night;
+
+        float byMoon = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.17f, -0.27f, sun.y)) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.03f, 0.1f, moon.y));
+        bool moonlit = sun.y < -0.17f && byMoon > 0f;
+        Global("_SunDisc", moonlit ? 0f : 1f);
+        var c = moonlit ? MoonTint * (MoonBright * lit * byMoon * SunIntensity) : SunBase.linear * SunIntensity;
+        light = new Vector3(c.r, c.g, c.b);
+        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "skyinputs: month {0:0.000}, the moon {1:0.0} degrees up on bearing {2:0.0}, {3:0.00} lit; the light {4}", month, NightStars.Altitude(moon), NightStars.Bearing(moon), lit, moonlit ? "the moon's" : "the sun's"));
+        return moonlit ? moon : sun;
+    }
+
+    static float[] Three(Vector3 v) => new[] { v.x, v.y, v.z };
+
+    static float[] Star(NightStars.Star s) => new[] { s.place.x, s.place.y, s.place.z, s.peak };
 
     const float LandCloudTops = 0.75f, LandCloudReach = 1400f, LandCloudsMargin = 1000f;
 
@@ -161,7 +213,7 @@ public static class Program
 
     static float Number(string s) => float.Parse(s, CultureInfo.InvariantCulture);
 
-    static void Light(Vector3 sun, Vector3 sunLight)
+    static void Light(Vector3 sun, Vector3 sunLight, Vector3 glow)
     {
         Vector3 horizonSum = Vector3.zero, topSum = Vector3.zero;
         for (int i = 0; i < 8; i++)
@@ -180,8 +232,8 @@ public static class Program
         float noonHorizon = Luminance(Atmosphere.Sky(new Vector3(1f, 0.035f, 0f).normalized, Sky.SunDirection(12f, Sky.DefaultLatitude)));
         float adapt = Mathf.Clamp(Mathf.Sqrt(noonHorizon / Mathf.Max(Luminance(horizonMean), 1e-6f)), 1f, 8f);
         var s = sunLight * adapt;
-        var horizonLight = Scale(horizonMean * Exposure, s);
-        var top = Scale(topSum / 24f * (Exposure * adapt) * 1.6f, SunsetBlue.Tint(s, SunsetBlue.Untinted(Look("sunset-blue"), sun.y)));
+        var horizonLight = Scale(horizonMean * Exposure, s) + glow;
+        var top = Scale(topSum / 24f * (Exposure * adapt) * 1.6f, SunsetBlue.Tint(s, SunsetBlue.Untinted(Look("sunset-blue"), sun.y))) + glow * 0.8f;
         var sea = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, sun.y) * Mathf.Max(sun.y, 0f) * 0.06f;
         var bottom = top * 0.4f + Scale(sea, s);
         Global("_SunColor", s.x, s.y, s.z);

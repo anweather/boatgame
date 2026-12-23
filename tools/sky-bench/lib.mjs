@@ -11,6 +11,22 @@ export function passProgram(shaderText, index = 0) {
   return { text: body.replace(/^\s*#pragma\b.*$/gm, ''), vertex: pragmas.vertex, fragment: pragmas.fragment };
 }
 
+function swapped(text, from, to, what) {
+  if (!from.test(text)) throw new Error(`the count no longer finds ${what} in the shader`);
+  return text.replace(from, to);
+}
+
+export function countedMarch(skyCommon) {
+  const march = swapped(skyCommon, /(\[loop\] for \(int i = 0; i < [^;]+; i\+\+\)\s*\{)(?=\s*if \(!inFarBand)/, '$1 BenchSteps++;', "the clouds' march");
+  return swapped(march, /float dens = Density\(p, t, local, storm\);/, 'BenchLooks++; $&', "the march's look at the cloud");
+}
+
+export function countedTrace(pass) {
+  const none = swapped(pass, /o\.clouds = float4\(0\.0, 0\.0, 0\.0, 1\.0\);/, 'o.clouds = -1.0;', 'the untraced ray');
+  const clouds = swapped(none, /float4 clouds = Clouds\([^;]+;/, 'float benchBefore = BenchReads; $& float benchClouds = BenchReads - benchBefore;', 'the call of the march');
+  return swapped(clouds, /return o;(?=\s*\}\s*$)/, 'o.clouds = float4(BenchSteps, BenchLooks, benchClouds, BenchReads); return o;', "the trace's end");
+}
+
 const rad = (d) => (d * Math.PI) / 180;
 
 export function camera({ yaw, pitch, fov, width, height }) {
