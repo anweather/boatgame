@@ -3,9 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
-import { camera, cameraPush, capOnScreen, horizonRow, linearToRgb, looksOf, partsName, passProgram, png, seaKeyword, seaLooks, skyLooks, skyParts, srgb, toHalf, toneNumbers, uniformBlock } from './lib.mjs';
+import { camera, cameraPush, capOnScreen, countedMarch, countedTrace, horizonRow, linearToRgb, looksOf, partsName, passProgram, png, seaKeyword, seaLooks, skyLooks, skyParts, srgb, toHalf, toneNumbers, uniformBlock } from './lib.mjs';
 import { variantsOf } from './cost.mjs';
-import { halved } from './halves.mjs';
+import { halved, within } from './halves.mjs';
 import { dumpCode } from './dumper/dump.mjs';
 import { wayMoved } from './bench.mjs';
 
@@ -26,6 +26,14 @@ test('a pass of the cloud pass gets the shader\'s shared HLSLINCLUDE before its 
   assert.equal(resolve.fragment, 'Resolve');
   for (const p of [trace, resolve]) assert.ok(p.text.indexOf('#include "SkyCommon.hlsl"') < p.text.indexOf(p.fragment === 'Trace' ? 'Traced Trace(' : 'Resolved Resolve('));
   assert.throws(() => passProgram(text, 99), /HLSL programs/);
+});
+
+test('the counters find the march, its look at the cloud and the trace in the shaders as they are, and the half-width try its light', () => {
+  const text = readFileSync(new URL('SkyCommon.hlsl', shaders), 'utf8'), march = countedMarch(text);
+  assert.match(march, /if \(!raying\) BenchSteps\+\+;/);
+  assert.match(march, /if \(onRay\) BenchLooks\+\+; \[branch\] if \(!above\) met = Density\(/);
+  assert.match(countedTrace(passProgram(readFileSync(new URL('CloudPass.shader', shaders), 'utf8'), 0).text), /float benchClouds = BenchReads - benchBefore;/);
+  assert.notEqual(within(text, '            float od = floorHere', '            castSeen = max(castSeen, cast);'), text);
 });
 
 test('the camera looks along its yaw from north and its pitch up, right and up square to it', () => {

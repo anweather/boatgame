@@ -86,6 +86,8 @@ export const widths = (stage) => (process.env.SKY_BENCH_HALF === '1' ? ['-enable
 
 export const drawnWide = (text) => (process.env.SKY_BENCH_HALF === '1' ? text.replace(/\bhalf4(?= \w+\([^)]*\) : SV_Target)/g, 'float4') : text);
 
+export const asUnityReads = ['-HV', '2018'];
+
 export function compile(t, into = build, { defines = [], count = false, reuse = false, more = [] } = {}) {
   mkdirSync(into, { recursive: true });
   const kept = join(into, 'reflects.json');
@@ -96,10 +98,9 @@ export function compile(t, into = build, { defines = [], count = false, reuse = 
     mkdirSync(counting, { recursive: true });
     writeFileSync(join(counting, 'SkyCommon.hlsl'), countedMarch(readFileSync(join(shaders, 'SkyCommon.hlsl'), 'utf8')));
   }
-  const older = (name) => (name === 'cap' || process.env.SKY_BENCH_HALF === '1' ? ['-HV', '2018'] : []);
   const given = [...defines.flatMap((d) => ['-D', `${d}=1`]), ...(count ? ['-D', 'BENCH_COUNT=1', '-I', counting] : [])];
   const dxc = (src, stage, entry, out, more = []) =>
-    run(t.dxc, [...more, '-spirv', '-fspv-entrypoint-name=main', ...widths(stage), '-E', entry, ...given, '-I', include, '-I', shaders, src, '-Fo', out], t.env);
+    run(t.dxc, [...more, ...asUnityReads, '-spirv', '-fspv-entrypoint-name=main', ...widths(stage), '-E', entry, ...given, '-I', include, '-I', shaders, src, '-Fo', out], t.env);
   const reflects = {};
   for (const [name, file, index, parts = []] of [...programs, ...more]) {
     if (index >= readFileSync(join(shaders, file), 'utf8').split('HLSLPROGRAM').length - 1) continue;
@@ -107,9 +108,9 @@ export function compile(t, into = build, { defines = [], count = false, reuse = 
     const src = join(into, `${name}-pass.hlsl`);
     writeFileSync(src, count && name.startsWith('trace') ? countedTrace(p.text) : drawnWide(p.text));
     const own = parts.flatMap((d) => ['-D', `${d}=1`]);
-    dxc(src, 'ps', p.fragment, join(into, `${name}.frag.spv`), [...older(name), ...own]);
+    dxc(src, 'ps', p.fragment, join(into, `${name}.frag.spv`), own);
     if (name === 'cap') writeFileSync(src, capOnScreen(p.text));
-    if (file !== 'Sky.shader' && name !== 'table') dxc(src, 'vs', p.vertex, join(into, `${name}.vert.spv`), older(name));
+    if (file !== 'Sky.shader' && name !== 'table') dxc(src, 'vs', p.vertex, join(into, `${name}.vert.spv`));
     reflects[name] = JSON.parse(run(t.cross, [join(into, `${name}.frag.spv`), '--reflect'], t.env));
   }
   dxc(join(here, 'camera.hlsl'), 'vs', 'BenchVert', join(into, 'camera.vert.spv'));

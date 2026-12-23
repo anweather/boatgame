@@ -41,12 +41,11 @@ float3 FarHeapWay(float3 d, float3 sun, float mu, out float reach, out float acr
     return normalize(aside * round + float3(0.0, FarHeapUp + 1.0 - round, 0.0));
 }
 
-float3 FarHeapLight(float3 p, float3 sun, float mu, float lit)
+float3 FarHeapLight(float3 c, float mu, float lit)
 {
     float across = smoothstep(0.7, 0.2, mu), bySun = smoothstep(0.93, 0.985, mu);
     float3 fringe = lerp(lerp(FringeFar, FringeRound, smoothstep(0.75, 0.87, mu)), FringeBySun, smoothstep(0.93, 0.98, mu));
     float3 shade = lerp(BodyRound, BodyBySun, smoothstep(0.85, 0.99, mu));
-    float3 c = SunAt(p.y, sun);
     float most = max(c.r, max(c.g, c.b));
     float3 dark = lerp(shade, BodyAcross, across);
     float3 middle = lerp(min(fringe, lerp(FringeDeep, FringeGlow, bySun)), LitAcross * float3(0.36, 0.31, 0.33), across);
