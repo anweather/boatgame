@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { camera, passProgram, uniformBlock } from '../sky-bench/lib.mjs';
-import { Far, Near, ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, faces, foamShares, halves, lightToward, meanColour, shadowOver, shadowRect, skyLight, smallWaveStages } from './lib.mjs';
+import { eyeGlobals, faces, Far, foamShares, halves, lightToward, meanColour, Near, ProbeLevels, ProbeSide, shadowOver, shadowRect, ShadowTexels, shrunk, skyLight, smallWaveStages } from './lib.mjs';
 import { looks, options } from './bench.mjs';
 
 const scripts = new URL('../../unity/Assets/Boat/Scripts/', import.meta.url);
@@ -127,4 +127,10 @@ test('the foam is counted as tools/measure/sea/foam.cs counts it', () => {
 test('the foam is read back from the half floats the game keeps it in', () => {
   assert.deepEqual([...halves(Buffer.from([0x00, 0x3c, 0x00, 0x38, 0x00, 0xc0, 0x00, 0x00, 0x00, 0x3e]))], [1, 0.5, -2, 0, 1.5]);
   assert.match(read('Sea/SeaFoam.cs'), /RenderTextureFormat\.RGHalf/);
+});
+
+test('a picture drawn twice as fine is halved by the mean of each four', () => {
+  const fine = new Float32Array([0, 4, 8, 1, 2, 4, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4, 4, 0, 1, 6, 4, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1]);
+  assert.deepEqual([...shrunk(fine, 4, 2, 2)], [3, 4, 2, 1, 1, 1, 1, 1]);
+  assert.equal(shrunk(fine, 4, 2, 1), fine);
 });

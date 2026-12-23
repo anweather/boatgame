@@ -21,7 +21,7 @@ in play is changed.
 | landing to camp | half a minute | under a minute | half a minute |
 | fresh water | a fall of 111 m, 211 m from the camp; its stream a minute off | a fall of 125 m, 204 m from the camp; its stream a minute off | a fall of 15 m, 220 m from the camp; its stream a minute off |
 | level ground for the village, for as much again | 100%, 100% | 100%, 100% | 99%, 99% |
-| the high place | on top of the arch, 167 m, 14 minutes | beside the fall's lip, 141 m, 7 minutes by a ledge up the wall | the sail's peak, 333 m, 14 minutes |
+| the high place | on top of the arch, 167 m, 14 minutes | beside the fall's lip, 141 m, 6 minutes by a ledge up the wall | the sail's peak, 333 m, 14 minutes |
 | steepest 8 m of any way | 0.61 | 0.54 | 0.61 |
 
 Level ground is the share of 55 m round gentler than 0.3 and dry, as `NewHomeRules` counts it (it asks 70%). Minutes are at
@@ -64,7 +64,7 @@ village, a storm, canoes leaving, a star, an island beyond (the shrine on the fo
 
 1. **Shapes from above, then from 2 km.** All three read at once. The coasts were smooth as plates (now headlands and
    stacks), the Sisters' fall was 65 m and hardly seen (now 125), the Sail was a plain triangle (now a steep leading edge).
-2. **Walked.** The Sisters' high place was half an hour round the back of the island (now a ledge cut up the wall, 7
+2. **Walked.** The Sisters' high place was half an hour round the back of the island (now a ledge cut up the wall, 6
    minutes); the Sail's way went at 0.80 and the Door's at 2.01 (both graded, 0.61). The high places had no view
    (now levelled, the trees off their seaward side, the Door's on the arch itself).
 3. **From the ground.** The Door's fall slid down a slope (now a niche it drops clear in, 111 m); the arch's edge was
@@ -74,9 +74,12 @@ village, a storm, canoes leaving, a star, an island beyond (the shrine on the fo
 ## What it takes to put one in every world
 
 1. **A place, the same in every world**, as the valley isle has (D55): its circle added to `IslandWorld.HandMade`, so the
-   other islands keep clear. `e1625 place <island> <seeds>` looked over seeds 1 to PLACESEEDS: DOORPLACE. The Sail: 52 km
-   at 280 degrees, 1.1 km clear, warmth 0.67 (seeds 1 to 6). The Sisters want to be come at from the south, and north of home is cold and in
-   sight of it (26 km at 352 degrees: warmth 0.43), so they would lie east or west and the last leg turn north.
+   other islands keep clear. `e1625 place <island> <seeds>` looks for where none has to move. The Door:
+   east of home, 38.5 km at 85 degrees, clear by 183 m in each of seeds 1 to 20, warmth 0.75; but its top would just show
+   from home there, so a few kilometres farther out (from about 41 km it does not), a neighbour giving way in some worlds. The Sail:
+   52 km at 280 degrees, 1.1 km clear, warmth 0.67 (seeds 1 to 6). The Sisters are to be come at from the south, and
+   north of home it is cold and in sight (26 km at 352 degrees: warmth 0.43), so they would lie east or west of home and
+   the last leg turn north.
 2. **Its ground in the game:** the class moved into the island maker, or its file read by `IsleFileGround`, as the valley
    isle is; its dress (trees, sand, stone) by the maker's own.
 3. **The Door only: its arch.** One mesh over the cut with its own collider, its far stand-in, and the sea's bed under it;

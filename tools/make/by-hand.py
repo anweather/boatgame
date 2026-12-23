@@ -17,8 +17,9 @@ VIEWS = [
     ('beach', "On the beach, at a person's height"),
     ('camp', "On the camp's ground"),
     ('air', 'From the air, at noon'),
-    ('high', 'From the high place, back over the sea they crossed, evening'),
+    ('high', 'From the high place, over the sea, in the evening'),
 ]
+LEFT = {('landing', 'sail'), ('ship', 'sail'), ('camp', 'sisters'), ('landing', 'door')}
 MARKS = [('landing', 'landing', (214, 60, 46)), ('camp', 'camp', (238, 146, 40)), ('village', 'village', (255, 255, 255)), ('growing', 'room to grow', (150, 226, 236)), ('high', 'high place', (226, 120, 214)), ('ship', 'ship', (250, 220, 80))]
 
 
@@ -47,7 +48,8 @@ def map_of(key):
     for f in d['falls']:
         x, y = at(f['foot'])
         draw.line([at(f['lip']), (x, y)], fill=(255, 255, 255), width=8)
-        words(draw, (x + 26, y - 52), f"fall, {f['drop']:.0f} m", 24, (255, 255, 255), halo=dark)
+        label = f"fall, {f['drop']:.0f} m"
+        words(draw, (x - 26 - draw.textlength(label, font=font(24)) if key == 'sisters' else x + 26, y - 52), label, 24, (255, 255, 255), halo=dark)
     for name, label, colour in MARKS:
         x, y = at(d[name])
         if name in ('village', 'growing'):
@@ -55,7 +57,7 @@ def map_of(key):
             draw.ellipse((x - r, y - r, x + r, y + r), outline=colour, width=4)
         draw.ellipse((x - 8, y - 8, x + 8, y + 8), fill=colour, outline=dark, width=2)
         label = f"{label}, {d['heights']['high']:.0f} m" if name == 'high' else label
-        aside = -20 - draw.textlength(label, font=font(24)) if name in ('landing', 'ship') and key == 'sail' or name == 'camp' and key == 'sisters' else 16
+        aside = -20 - draw.textlength(label, font=font(24)) if (name, key) in LEFT else 16
         words(draw, (x + aside, y - 14), label, 24, (255, 255, 255), halo=dark)
     up = next(w for w in d['ways'] if 'high place' in w['name'])
     bar = 200 / d['cell']

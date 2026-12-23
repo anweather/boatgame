@@ -1,0 +1,9 @@
+{
+  "name": "The Evening Door",
+  "cells": [1200, 1200],
+  "cellMetres": 2,
+  "heightUnit": 0.0625,
+  "highest": 4784,
+  "lowest": -640,
+  "looks": ["Beach", "Low", "Mid", "High", "Cliff", "Road", "Lake", "River", "Field", "Sea"]
+}
