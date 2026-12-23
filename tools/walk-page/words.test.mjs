@@ -5,7 +5,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { Apart, Moments, Rare, Song, sungWords, wordsAt } from './page/moments.js';
-import { Steps, capitalAt, lastsFor, layouts } from './page/words.js';
+import { WordsLaid$ } from './page/rules.js';
+import { Steps, capitalAt, lastsFor, lineOf } from './page/words.js';
 import { lights } from './talks.mjs';
 
 const read = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8')), made = existsSync(new URL('out/index.html', import.meta.url));
@@ -38,11 +39,12 @@ test('every letter is 7 to 1 against anything from black to white, more with a s
 });
 
 test('a line stays a third of a second a word and a second more, and no word is lost however it is broken', () => {
-  const words = 'Take the burnt one. The burnt ones are for friends.'.split(' ').map((text, i) => ({ text, at: i * 0.3 }));
-  assert.ok(Math.abs(lastsFor(words, 2.9) - (2.9 + words.length / 3 + 1)) < 1e-9);
-  for (const l of layouts(words, words.map((w) => w.text.length * 0.5), 0.3, 9)) {
-    assert.deepEqual(l.rows.flatMap((r) => r.words.map((w) => w.i)), words.map((_, i) => i));
-    assert.ok(l.wide <= 9);
+  const text = 'Take the burnt one. The burnt ones are for friends.', words = text.split(' ').map((w) => ({ text: w, wide: w.length * 0.5 })), all = WordsLaid$.Several_Line_Single(lineOf(words, 0.3), 9);
+  assert.ok(Math.abs(lastsFor(text, 2.9) - (2.9 + words.length / 3 + 1)) < 1e-6);
+  assert.ok(all.length > 2);
+  for (const l of all) {
+    assert.deepEqual(l.parts.map((p) => p.word), words.map((_, i) => i));
+    assert.ok(l.parts.every((p) => p.to <= l.rows[p.row] + 1e-6) && l.wide <= 9);
   }
 });
 

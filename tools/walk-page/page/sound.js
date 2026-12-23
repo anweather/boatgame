@@ -7,20 +7,20 @@ export const fall = (near, far, d, steep = 1) => TownHearing$.Fall(near, far, d,
 const asked = new WeakMap(), once = (of, made) => asked.get(of) ?? (asked.set(of, made(of)), asked.get(of));
 
 const townOf = (town) => once(town, () => {
-  const t = Object.assign(TownSounds$.make(), { seed: town.seed });
-  for (const [name, { takes = null, loop }] of Object.entries(town.clips)) t.clips.set(name, Object.assign(TownSounds_Clip$.make(), takes ? { takes } : { loopFrom: loop[0], loopLong: loop[1] }));
-  for (const s of town.sounds) t.sounds.push(Object.assign(TownSounds_Sound$.make(), s, { wind: !!s.wind, stirred: !!s.stirred }));
+  const t = Object.assign(TownSounds$.fresh(), { seed: town.seed });
+  for (const [name, { takes = null, loop }] of Object.entries(town.clips)) t.clips.set(name, Object.assign(TownSounds_Clip$.fresh(), takes ? { takes } : { loopFrom: loop[0], loopLong: loop[1] }));
+  for (const s of town.sounds) t.sounds.push(Object.assign(TownSounds_Sound$.fresh(), s, { wind: !!s.wind, stirred: !!s.stirred }));
   return t;
 });
 
 const shapeIn = (shape) => once(shape, () => {
-  const s = TownShape$.make();
+  const s = TownShape$.fresh();
   for (const r of shape.rooms) s.rooms.push(TownShape_Room$.make(r.at, r.size, ...r.turn, r.doors));
   s.canopies.push(...shape.canopies);
   return s;
 });
 
-const nowIs = ({ clock = 0, hour, wet = 0, stirred = 0, gone = null, jumps = 0 }) => Object.assign(TownNow$.make(), { clock, hour, wet, stirred, evening: gone, jumps });
+const nowIs = ({ clock = 0, hour, wet = 0, stirred = 0, gone = null, jumps = 0 }) => Object.assign(TownNow$.fresh(), { clock, hour, wet, stirred, evening: gone, jumps });
 
 export const within = (r, p) => TownShape_Room$.make(r.at, r.size, ...r.turn, r.doors).Holds(p);
 export const strokesOf = (town, i, spot, from, to, now) => TownHearing$.Strokes(townOf(town), i, spot, from, to, nowIs(now));

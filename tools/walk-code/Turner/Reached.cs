@@ -27,10 +27,10 @@ public sealed class Reached
 
     public void Ask(INamedTypeSymbol type, string[] only)
     {
-        foreach (string name in only) if (type.GetMembers(name).Length == 0) throw new Exception($"{type.Name} has no {name}");
+        foreach (string name in only) if (!name.StartsWith("new") && type.GetMembers(name).Length == 0) throw new Exception($"{type.Name} has no {name}");
         foreach (var m in type.GetMembers())
         {
-            if (only.Length > 0 && !only.Contains(m.Name) && m is not IFieldSymbol { IsConst: true } and not IMethodSymbol { MethodKind: MethodKind.Constructor }) continue;
+            if (only.Length > 0 && !only.Contains(m.Name) && !(m is IMethodSymbol { MethodKind: MethodKind.Constructor } c && only.Contains("new" + c.Parameters.Length))) continue;
             if (m.DeclaredAccessibility != Accessibility.Public || m.IsImplicitlyDeclared) continue;
             if (m is IMethodSymbol { MethodKind: MethodKind.Ordinary or MethodKind.Constructor } or IPropertySymbol or IFieldSymbol) Add(m);
         }
