@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { taskOf, costOf, ite, readHistory, taskCosts, weeklyCosts, costTables, weeklySpeed, speedTable, weekOf } from './costs.mjs';
-import { measure, trailers, appendTrailers, whyNotHad, commandsIn, checkCommands, worksIn } from './commit-cost.mjs';
+import { measure, trailers, appendTrailers, whyNotHad, commandsIn, checkCommands, worksIn, linesOf } from './commit-cost.mjs';
 import { hookText } from './install.mjs';
 import { retiredBranches } from '../lib/branches.mjs';
 
@@ -170,4 +170,14 @@ test('a check or a merge is a command run, not one named in a heredoc or a messa
   assert.deepEqual(kinds('node ..\\tools\\check\\tour.mjs quick'), ['tour']);
   assert.deepEqual(kinds("git commit -q -F - <<'EOF'\nT1: ran dotnet test and node tools/work/lint.mjs\nEOF\ngit log -1"), []);
   assert.deepEqual(kinds("python3 - <<'EOF'\ns = 'node --test'\nEOF"), []);
+});
+
+test('a log is read a line at a time, however long it grows and wherever a read ends', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'costs-lines-'));
+  const file = path.join(dir, 'log.jsonl'), lines = ['{"a":"one"}', '', '{"b":"a sail, un voilé, 帆"}', 'x'.repeat(100), '{"c":"the last, with no end of line"}'];
+  fs.writeFileSync(file, lines.join('\n'));
+  for (const bytes of [1, 7, 64, 1 << 16]) assert.deepEqual([...linesOf(file, bytes)], lines, `${bytes} bytes a read`);
+  fs.writeFileSync(file, '');
+  assert.deepEqual([...linesOf(file)], []);
+  fs.rmSync(dir, { recursive: true });
 });

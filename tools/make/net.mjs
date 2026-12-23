@@ -13,7 +13,7 @@ moment of the shared clock, whether each sees both players, the host's rudder an
 The reports, the logs and a few pictures from each are left in the folder. The save folder and the build's
 settings are copied aside first and put back after. --three: a second joiner too (client2.txt, client2.log,
 client2film), set beside the host as the first is. --raft-log: each copy also writes the raft's place at every network
-tick (host-raft.txt, client-raft.txt; B386). --args: print the mode's switches for the host and the joiner as JSON and
+tick (host-raft.txt, client-raft.txt; B386). --game <switch>: a switch given to every copy of the game (again for each), e.g. --game -people. --args: print the mode's switches for the host and the joiner as JSON and
 start nothing. Any printed line saying FAIL fails the run (exit 1).`;
 
 const three = process.argv.includes('--three');
@@ -21,7 +21,8 @@ const argsOnly = process.argv.includes('--args');
 const raftLog = process.argv.includes('--raft-log');
 const forgetAt = process.argv.indexOf('--forget');
 const forget = forgetAt >= 0 ? process.argv[forgetAt + 1] : null;
-const [folder, secondsArg, howArg, mode] = process.argv.slice(2).filter((a, i, all) => a !== '--three' && a !== '--raft-log' && a !== '--args' && a !== '--forget' && all[i - 1] !== '--forget');
+const game = process.argv.filter((a, i, all) => all[i - 1] === '--game');
+const [folder, secondsArg, howArg, mode] = process.argv.slice(2).filter((a, i, all) => a !== '--three' && a !== '--raft-log' && a !== '--args' && a !== '--forget' && all[i - 1] !== '--forget' && a !== '--game' && all[i - 1] !== '--game');
 if (!folder || folder === '--help' || folder === '-h') { console.log(usage); process.exit(folder ? 0 : 1); }
 const run = Number(secondsArg ?? 60);
 const refusal = tooShort(mode, run);
@@ -162,7 +163,7 @@ if (!existsSync(here.game)) { console.log('no build: node tools/make/build.mjs f
 
 const at = (n) => path.join(out, n);
 const raftAt = (who) => (raftLog ? ['-net-raft-log', at(`${who}-raft.txt`)] : []);
-const common = [...(flags.aboard ? ['-aboard'] : []), '-screen-width', '1280', '-screen-height', '720', '-screen-fullscreen', '0'];
+const common = [...game, ...(flags.aboard ? ['-aboard'] : []), '-screen-width', '1280', '-screen-height', '720', '-screen-fullscreen', '0'];
 const read = (n) => (existsSync(at(n)) ? readFileSync(at(n), 'utf8') : '');
 const joinerSaves = flags.joinerSave ? freshFolder(path.join(toolSaves, 'net-joiner-own')) : null;
 if (joinerSaves) writeFileSync(path.join(joinerSaves, 'save.json'), flags.joinerSave);

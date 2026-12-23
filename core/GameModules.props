@@ -16,6 +16,7 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Vector2Int.cs"         Module="world" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Vector3.cs"            Module="world" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Vector4.cs"            Module="world" />
+    <GameModuleFile Include="$(Game)World/AllLooks.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/BoatPace.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/ChafeSaved.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/ChanceBag.cs"                                  Module="world" />
@@ -26,6 +27,7 @@
     <GameModuleFile Include="$(Game)World/CommandLine.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/Cost.cs"                                       Module="world" />
     <GameModuleFile Include="$(Game)World/EffectClock.cs"                                Module="world" />
+    <GameModuleFile Include="$(Game)World/EveningLight.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)World/FireHeat.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/FreakWaves.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/GameDay.cs"                                    Module="world" />
@@ -139,6 +141,7 @@
     <GameModuleFile Include="$(Game)Materials/FloraKind.cs"                              Module="materials" />
     <GameModuleFile Include="$(Game)Materials/FloraPalette.cs"                           Module="materials" />
     <GameModuleFile Include="$(Game)Materials/KitPalette.cs"                             Module="materials" />
+    <GameModuleFile Include="$(Game)Materials/PersonPart.cs"                             Module="materials" />
     <GameModuleFile Include="$(Game)Materials/PlankStrips.cs"                            Module="materials" />
     <GameModuleFile Include="$(Game)Materials/Substance.cs"                              Module="materials" />
     <GameModuleFile Include="$(Game)Materials/SubstanceKind.cs"                          Module="materials" />
@@ -515,29 +518,39 @@
     <GameModuleFile Include="$(Game)Far/Reach.cs"                                        Module="far" />
     <GameModuleFile Include="$(Game)Far/SphereWorld.cs"                                  Module="far" />
     <GameModuleFile Include="$(Game)Far/WorldShapes.cs"                                  Module="far" />
+    <GameModuleFile Include="$(Game)Sky/Afterglow.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/AfternoonStorms.cs"                              Module="sky" />
     <GameModuleFile Include="$(Game)Sky/BoltShape.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Calm.cs"                                         Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CirrusGrid.cs"                                   Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/CirrusWisps.cs"                                  Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/CloudFluff.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudGold.cs"                                    Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/CloudNeeds.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudNoise.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudRim.cs"                                     Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/CloudSea.cs"                                     Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/CloudsLight.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Fog.cs"                                          Module="sky" />
     <GameModuleFile Include="$(Game)Sky/FogWallLook.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/ForestCap.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/GlowLook.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/LandAndSeaBreeze.cs"                             Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/MoonSilver.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/NightStars.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PaceSettings.cs"                                 Module="sky" />
     <GameModuleFile Include="$(Game)Sky/RuiningStorm.cs"                                 Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SeaWeather.cs"                                   Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/ShadeKept.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyDeep.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyFaces.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyFigures.cs"                                   Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/SkyLooks.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/StarCompass.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/StartingWind.cs"                                 Module="sky" />
     <GameModuleFile Include="$(Game)Sky/StormLine.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Storms.cs"                                       Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/SunsetBlue.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Swells.cs"                                       Module="sky" />
     <GameModuleFile Include="$(Game)Sky/ThunderSound.cs"                                 Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherAhead.cs"                                 Module="sky" />
@@ -556,12 +569,15 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/CrossingSea.cs"            Module="sea" />
     <GameModuleFile Include="$(Game)Sea/Breakers.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/FarWaves.cs"                                     Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/FoamTorn.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/OpenSea.cs"                                      Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/SeaBlue.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaCliffs.cs"                                    Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaCurrentWaters.cs"                             Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaCurrents.cs"                                  Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaDangers.cs"                                   Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaDrift.cs"                                     Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/SeaGlow.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaHeightSources.cs"                             Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaMemory.cs"                                    Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SeaOfWeatherAhead.cs"                            Module="sea" />
@@ -577,6 +593,7 @@
     <GameModuleFile Include="$(Game)Sea/SurfPeriods.cs"                                  Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SurfShown.cs"                                    Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SwellBend.cs"                                    Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/UnderTeal.cs"                                    Module="sea" />
     <GameModuleFile Include="$(Game)Sea/WakeWaves.cs"                                    Module="sea" />
     <GameModuleFile Include="$(Game)Sea/WaterlinePlan.cs"                                Module="sea" />
     <GameModuleFile Include="$(Game)Sea/WaveBank.cs"                                     Module="sea" />
@@ -793,10 +810,12 @@
     <GameModuleFile Include="$(Game)Play/ChafedSheetsShown.cs"                           Module="player" />
     <GameModuleFile Include="$(Game)Play/ChartSheetPlan.cs"                              Module="player" />
     <GameModuleFile Include="$(Game)Play/CrewChartFeed.cs"                               Module="player" />
+    <GameModuleFile Include="$(Game)Play/FingerSums.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/Flight.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/Footing.cs"                                     Module="player" />
     <GameModuleFile Include="$(Game)Play/FramePhases.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/FreeHands.cs"                                   Module="player" />
+    <GameModuleFile Include="$(Game)Play/Grasp.cs"                                       Module="player" />
     <GameModuleFile Include="$(Game)Play/HelmKeys.cs"                                    Module="player" />
     <GameModuleFile Include="$(Game)Play/HelmSums.cs"                                    Module="player" />
     <GameModuleFile Include="$(Game)Play/HelpUp.cs"                                      Module="player" />
@@ -806,6 +825,7 @@
     <GameModuleFile Include="$(Game)Play/HurryWatch.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/KnockedDown.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/PassingTime.cs"                                 Module="player" />
+    <GameModuleFile Include="$(Game)Play/PlayerFigures.cs"                               Module="player" />
     <GameModuleFile Include="$(Game)Play/PsoLibrary.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/Rest.cs"                                        Module="player" />
     <GameModuleFile Include="$(Game)Play/RestingPlaces.cs"                               Module="player" />

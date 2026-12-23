@@ -1,12 +1,12 @@
 using UnityEngine;
 
-// The light of the rooms near the view as the building kit's shader reads it (C66, Shaders/KitIndoors.hlsl): how dark the sky's light is on a face drawn indoors by its shade (near, far, farthest from a doorway, and the deepest of a lit room) and how far the doorway's daylight, a hearth's and a lamp's light reach and the hearth's faint glow to the room's back (Reaches, set by the city's look with its first material); and up to Rooms rooms, each a box, its doorways, its hearth and its lamp with how bright each burns (Lit, set by the city's rooms a few times a second), or none (None); a renderer carrying Roomed in its rendering layers is lit as indoors only where its faces lie inside one of those rooms (the starting village's homes, C149: a room a box, or round where its size's z is below zero).
+// The light of the rooms near the view as the building kit's shader reads it (C66, Shaders/KitIndoors.hlsl): how dark the sky's light is on a face drawn indoors by its shade (near, far, farthest from a doorway, and the deepest of a lit room) and how far the doorway's daylight, a hearth's and a lamp's light reach and the hearth's faint glow to the room's back (Reaches, set by the city's look with its first material); and up to Rooms rooms, each a box, its doorways, its hearth and its lamp with how bright each burns (Lit, set by the city's rooms a few times a second), or none (None); how many times the open shade outside has been darkened (Lifted, from the sky, #1644), so a room is lifted by as much and stays as bright as it was; a renderer carrying Roomed in its rendering layers is lit as indoors only where its faces lie inside one of those rooms (the starting village's homes, C149: a room a box, or round where its size's z is below zero).
 public static class IndoorLight
 {
     public const int Rooms = 16;
     public const uint Roomed = 1u << 13;
 
-    static readonly int ShadesId = Shader.PropertyToID("_KitIndoorShades"), ReachId = Shader.PropertyToID("_KitIndoorReach"), GlowId = Shader.PropertyToID("_KitHearthGlow");
+    static readonly int ShadesId = Shader.PropertyToID("_KitIndoorShades"), ReachId = Shader.PropertyToID("_KitIndoorReach"), GlowId = Shader.PropertyToID("_KitHearthGlow"), LiftedId = Shader.PropertyToID("_KitRoomsLifted");
     static readonly int AtId = Shader.PropertyToID("_KitRoomAt"), SizeId = Shader.PropertyToID("_KitRoomSize"), DoorId = Shader.PropertyToID("_KitRoomDoor"), DoorTwoId = Shader.PropertyToID("_KitRoomDoorTwo"), FireId = Shader.PropertyToID("_KitRoomFire"), LampId = Shader.PropertyToID("_KitRoomLamp"), CountId = Shader.PropertyToID("_KitRooms");
 
     public static void Reaches(Vector4 shades, Vector4 reach, Vector4 glow)
@@ -26,6 +26,8 @@ public static class IndoorLight
         Shader.SetGlobalVectorArray(LampId, lamp);
         Shader.SetGlobalFloat(CountId, count);
     }
+
+    public static void Lifted(float by) => Shader.SetGlobalFloat(LiftedId, by);
 
     public static void None() => Shader.SetGlobalFloat(CountId, 0f);
 }
