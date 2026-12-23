@@ -171,6 +171,13 @@ way they were told of, in open water, a whale only where a whale's road is cross
 Four points fewer than the rules alone gave (82%): a smell and a taste in the water no longer count as something met. What is still dull is mostly a long sail.
 The whale is counted; without `-whales` there are five things, which I did not play.
 
+## 7. The slowest crews
+
+The two rules made the slowest tenth of crews wait 27.5 hours for their ship, not 13.5. Mended by a third, `-trade` with `-somebody-knows`: the village lays a cloth with
+coins on its board, and whoever it gave to the wright trusts. The slowest tenth now have her after 12.2 hours, the middle crew after 7.6 as before, and 82% of
+evenings are worth playing. Four crews of 120, all in world 2, still wait longer than 15 hours. Why they were slow, and what was tried and left:
+[design/studies/1655-the-village-gives](../../design/studies/1655-the-village-gives/README.md).
+
 ## Running it
 
 ```sh

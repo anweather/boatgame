@@ -50,7 +50,7 @@ public static class Program
         Game("both, and every five jobs raise the village's next work", r => { r.tales = r.halfWay = true; r.jobsAWork = 5; }),
         Game("both, and the greedy crews heed it too", r => r.tales = r.halfWay = r.greedyHeeds = true),
         Both("what they bring counts", Brings),
-        Both("that, and half the worth of pay left behind is cut on a tally", r => { Brings(r); r.tallyMilli = 500; }),
+        Both("what they were paid in and left behind counts, a quarter of its worth at the yard", r => r.tallyMilli = 250),
         Both("the village gives", r => r.gift = true),
         Both("the wright trusts them", r => r.trust = true),
         Both("the village gives, and the wright trusts them", r => r.gift = r.trust = true),

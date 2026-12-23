@@ -1,4 +1,4 @@
-// The slowest crews' way to the ship (#1655), tried in three ways on the crews of the second evening: what they bring counts (bringsWorth coins off at the yard for each shore they were told of and each thing half way; tallyMilli, the thousandths of its worth that a job's pay in goods is good for at the yard, cut on a stick, when nobody there can buy it or the raft cannot carry it, up to tallyMost coins at a time), the village gives (Goals' VillageGift: a cloth on the home board, told of wherever somebody lives), and the wright trusts them (Shipyard's BeginOnTheirWord). A crew that has taken the cloth or owes the wright goes to the yard as soon as it holds what the next piece, or the debt, costs; no other crew does.
+// The slowest crews' way to the ship (#1655), tried in three ways on the crews of the second evening: what they bring counts (bringsWorth coins off at the yard for each shore they were told of and each thing half way; tallyMilli, the thousandths of its worth that a job's pay in goods is good for at the yard, cut on a stick, when nobody there can buy it or the raft cannot carry it, up to tallyMost coins at a time), the village gives (Goals' VillageGift: a cloth on the home board, told of wherever somebody lives), and the wright trusts them (Shipyard's BeginOnTheirWord: whoever the village gave to, or played alone, whoever left her slip empty as long as the village would wait). A crew that has taken the cloth or owes the wright goes to the yard as soon as it holds what the next piece, or the debt, costs; no other crew does.
 using System;
 
 public sealed partial class EveningCrew
@@ -48,7 +48,7 @@ public sealed partial class EveningCrew
 
     partial void OnTheirWord()
     {
-        yard.vouched = gift.Vouches;
+        yard.vouched = way.gift ? gift.Vouches : now >= (yard.paidAt.Count > 0 ? yard.DoneAt(yard.paidAt.Count - 1) + way.giftNext * GameDay.Seconds : way.giftFirst * GameDay.Seconds);
         if (!way.trust || !yard.Trusts(City)) return;
         var piece = yard.Next;
         int owes = yard.BeginOnTheirWord(economy, City, journal, kit, now);
