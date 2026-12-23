@@ -23,9 +23,11 @@ public sealed class LowWork : TaskScheduler
         if (loop.failed != null) throw new System.AggregateException(loop.failed);
     }
 
+    const int Handfuls = 2048, MostInAHandful = 256;
+
     sealed class Loop
     {
-        readonly int from, count;
+        readonly int from, count, handful;
         readonly System.Action<int> body;
         int next, done;
         public System.Exception failed;
@@ -35,6 +37,7 @@ public sealed class LowWork : TaskScheduler
         {
             this.from = from;
             count = to - from;
+            handful = System.Math.Clamp(count / Handfuls, 1, MostInAHandful);
             this.body = body;
         }
 
@@ -42,11 +45,15 @@ public sealed class LowWork : TaskScheduler
         {
             while (true)
             {
-                int i = Interlocked.Increment(ref next) - 1;
+                int i = Interlocked.Add(ref next, handful) - handful;
                 if (i >= count) return;
-                try { body(from + i); }
-                catch (System.Exception e) { Interlocked.CompareExchange(ref failed, e, null); }
-                finally { if (Interlocked.Increment(ref done) == count) Finished.Set(); }
+                int till = System.Math.Min(i + handful, count);
+                for (int k = i; k < till; k++)
+                {
+                    try { body(from + k); }
+                    catch (System.Exception e) { Interlocked.CompareExchange(ref failed, e, null); }
+                }
+                if (Interlocked.Add(ref done, till - i) == count) Finished.Set();
             }
         }
     }
