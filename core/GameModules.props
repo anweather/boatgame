@@ -236,6 +236,8 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/CapInside.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapKit.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapLandingKit.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/CapLandingTown.cs"                  Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/CapLandingTrades.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapLandingWorks.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapQueenHall.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapRoomPlan.cs"                     Module="islandmaker" />
@@ -328,6 +330,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/YardSizes.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/TimberParts.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CapLanding.cs"             Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CapTown.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CoastalVillage.cs"         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CoastalVillageData.cs"     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/FieldVillage.cs"           Module="islandmaker" />

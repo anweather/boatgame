@@ -54,7 +54,7 @@ public static class Program
             return 1;
         }
         float[] eye = given[0], at = given[1];
-        var scene = new Scene(key, new Vector2(eye[0], eye[2]), new Vector2(at[0], at[2]), given[2][0], given[2].Length > 1 ? given[2][1] : Scene.WholeAtLeast);
+        var scene = new Scene(key, new Vector2(eye[0], eye[2]), new Vector2(at[0], at[2]), given[2][0], given[2].Length > 1 ? given[2][1] : Scene.WholeAtLeast, given[2].Length > 2 ? (int)given[2][2] : 0);
         Directory.CreateDirectory(folder);
         float[] Stood(float[] p) => new[] { p[0], scene.FloorAt(p[0], p[2]) + p[1], p[2] };
         Write(folder, scene.built.Select((m, i) => new Thing { what = i == 0 ? "near" : i == 1 ? "farther" : "stones", mesh = m, door = "" }).ToList(), scene, new
@@ -136,7 +136,7 @@ public static class Program
             return 0;
         }
         var b = homes[0];
-        var scene = new Scene(key, b.at, b.at + b.front, 48f, 16f, true);
+        var scene = new Scene(key, b.at, b.at + b.front, 48f, 16f, 0, true);
         var at = new Vector3(CottageDress.Corner(b).x, b.floor, CottageDress.Corner(b).y);
         var turn = Quaternion.Euler(0f, b.Turn, 0f);
         Write(folder, scene.built.Select((m, i) => new Thing { what = i == 0 ? "near" : i == 1 ? "farther" : "stones", mesh = m, door = "" }).ToList(), scene, new

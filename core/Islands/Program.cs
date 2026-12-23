@@ -11,6 +11,7 @@ public static class Program
         string what = args.Length > 0 ? args[0] : "census";
         if (what == "planexport") return PlanExport.Run(args);
         if (what == "buildings") return BuildingSheet.Run(args);
+        if (what == "walked") return TownWalkTool.Run(args);
         if (what == "kind") return KindPicture.Run(args);
         if (what == "rooms") return RoomsTool.Run(args);
         if (what == "furniture") return FurnitureAudit.Run(args);
@@ -55,6 +56,7 @@ public static class Program
         if (what == "forest-rock") return ForestRockTool.Run(args);
         if (what == "fjord-town") return FjordTownTool.Run(args);
         if (what == "cap-landing") return CapLandingTool.Run(args);
+        if (what == "cap-town") return CapTownTool.Run(args);
         if (what == "village-coastal") return CoastalVillageTool.Run(args);
         if (what == "village-field") return FieldVillageTool.Run(args);
         if (what == "village-forest") return ForestVillageTool.Run(args);

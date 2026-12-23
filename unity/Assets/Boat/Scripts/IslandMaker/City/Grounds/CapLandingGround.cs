@@ -107,9 +107,13 @@ public sealed class CapLandingGround : ITestGround
         return off < 7f && inland > 2f ? Mathf.Lerp(h, h - 0.75f, Smooth((3.2f - off) / 2.4f)) : h;
     }
 
-    readonly Func<float, float, float> worn;
+    readonly Func<float, float, float> worn, green;
 
-    public CapLandingGround(Func<float, float, float> worn = null) => this.worn = worn;
+    public CapLandingGround(Func<float, float, float> worn = null, Func<float, float, float> green = null)
+    {
+        this.worn = worn;
+        this.green = green;
+    }
 
     public string Key => BareKey;
     public float Size => Span;
@@ -136,7 +140,11 @@ public sealed class CapLandingGround : ITestGround
         float litter = (left - hill) * Mathf.Clamp01(1.15f - 1.1f * damp);
         float wear = worn == null ? 0f : Mathf.Clamp01(worn(x, z) * (1f + 0.3f * TestGround.Noise(x / 0.8f, z / 0.8f, 8113))), kept = 1f - wear;
         float dust = wear * sand * 0.45f;
-        return new TestLook(0f, litter * kept, 0f, wear * (left + rock) + dust, Mathf.Clamp01(0.12f + 0.3f * damp) * (1f - 0.6f * wear), hill > 0.3f ? 1f : 0.1f, rock * kept, 0f, sand - dust);
+        float mossed = green == null ? 0f : Mathf.Clamp01(green(x, z)) * (1f - rock - sand);
+        wear *= 1f - 0.55f * mossed;
+        kept = 1f - wear;
+        dust *= 1f - 0.55f * mossed;
+        return new TestLook(0f, litter * kept * (1f - mossed), 0f, wear * (left + rock) + dust, Mathf.Lerp(Mathf.Clamp01(0.12f + 0.3f * damp) * (1f - 0.6f * wear), 1f, 0.8f * mossed), hill > 0.3f ? 1f : 0.1f, rock * kept, 0f, sand - dust);
     }
 
     public TestGroundScatter Scatter()

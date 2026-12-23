@@ -602,6 +602,11 @@ and the sailing word follows once in brackets.
 : An **ember pot** is a closed tuff pot of coals a home with no flue cooks on. The **own thing** is the one thing in a home that no other
   home has. The **count** is the ring of small stones round the pool in the queen cap's hall, a stone for each ring of caps ever found.
 
+**Drip well**, **water pipe**, **spawn bed**, **boat slip**, **hill gate**, **lookout** (the cap landing as a town, 58 buildings)
+: A **drip well** is a tuff bowl under a rope of moss hung from a giant cap, which fills it. The **water pipe** is split stems on
+  stalks from the spring to two wells. A **spawn bed** is a garden row where small caps are grown. At the **boat slip** a great cap is
+  carved into a hull. The **hill gate** is the one gap in the row of standing stones. The **lookout** is the shelf on the east gate cap.
+
 **Grown skin** and **canopy** (a building kit recipe's)
 : A soft shape no box or post can say (a cap, its gills, a stem, a carved round wall), laid as sheets with smooth normals
   (`KitGrown`). A **canopy** is how far a broad cap reaches, for the shade under it.

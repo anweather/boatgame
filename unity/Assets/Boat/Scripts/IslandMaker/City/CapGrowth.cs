@@ -219,7 +219,7 @@ public static class CapGrowth
         for (int k = 0; k < 6; k++) Boulder(g, at + Way(2.4f * k) * (reach * 0.8f * Mathf.Sqrt(k / 6f)), new Vector3(0.45f * reach, 0.2f * reach, 0.4f * reach), 50f * k, k, Moss);
     }
 
-    public static void MossOn(Grown g, StemForm s, float reach, int runs, float least = 0f, bool broad = false)
+    public static void MossOn(Grown g, StemForm s, float reach, int runs, float least = 0f, bool broad = false, Func<Vector3, bool> bare = null)
     {
         float high = s.top.y - s.foot.y;
         for (int k = 0; k < runs; k++)
@@ -230,6 +230,7 @@ public static class CapGrowth
             {
                 float v = b / (float)beads, size = (broad ? 2.6f : 1f) * Mathf.Lerp(0.29f, 0.1f, v) * (0.55f + 0.9f * U(s.number, k * 50 + b, 7034)), up = least * high + 0.12f + tall * v;
                 float at = a + (0.62f * (1f - v) + 0.14f) * (U(s.number, k * 50 + b, 7035) - 0.5f);
+                if (bare != null && bare(OnStem(s, Mathf.Clamp01(up / high), at))) continue;
                 Cushion(g, (x, y, proud) => OnStem(s, Mathf.Clamp01((up + y) / high), at - x / RoundAt(s, up / high, at), proud), size, size * 1.35f, 0.05f + 0.16f * size, s.number + k * 50 + b);
             }
         }

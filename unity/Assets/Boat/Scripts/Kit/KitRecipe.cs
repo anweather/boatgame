@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A building or a piece of furniture as a building kit recipe (C31, D18): the parts it is made of, each as plain shapes with their looks, in a plot's frame (x along the street from the plot's left corner, z back from the street, y up from the ground); the whole thing near, a block with its roof's shape and wall's colour for the middle distance, and for an open building its inside (floor, inner walls, what stands in it); its door leaves (C62, KitLeaf: each settled on its jamb the first time they are asked for), its rooms (C59: the floor a person stands on inside, walled or open, each reached from a door by its threshold), what is drawn of them only near (within: the floor, the hanging) and, for a kind no one enters, why (shut); its doors on the street side, where one sits or lies, its window parts where its light shows at night (F53, windows: CityWindows) and its glows (F55, glows: a lived-in house's light through its kelp sides, a hut's smoke hole), the light each of its rooms is lit by (KitStorey, storeys: its box, its doorways, its hearth, its lamp, its windows and its small lights, as World/IndoorLight wants them; where a person must be able to stand in it, the floor left clear, the line its wall's inside runs on, and what it should hold and does not, wanting), and the house's seeded variety. Unity's kit draws what it lists; the recipe knows nothing of Unity.
+// A building or a piece of furniture as a building kit recipe (C31, D18): the parts it is made of, each as plain shapes with their looks, in a plot's frame (x along the street from the plot's left corner, z back from the street, y up from the ground); the whole thing near, a block with its roof's shape and wall's colour for the middle distance, and for an open building its inside (floor, inner walls, what stands in it); its door leaves (C62, KitLeaf: each settled on its jamb the first time they are asked for), its rooms (C59: the floor a person stands on inside, walled or open, each reached from a door by its threshold), what is drawn of them only near (within: the floor, the hanging) and, for a kind no one enters, why (shut); its doors on the street side, where one sits or lies, its window parts where its light shows at night (F53, windows: CityWindows) and its glows (F55, glows: a lived-in house's light through its kelp sides, a hut's smoke hole), the light each of its rooms is lit by (KitStorey, storeys: its box, its doorways, its hearth, its lamp, its windows and its small lights, as World/IndoorLight wants them; where a person must be able to stand in it, the floor left clear, the line its wall's inside runs on, and what it should hold and does not, wanting), the stairs grown or carved in it that no part says (KitClimb, climbs: each tread's middle from the foot up, for the body that walks the town, core/Islands/TownWalk.cs), and the house's seeded variety. Unity's kit draws what it lists; the recipe knows nothing of Unity.
 public readonly struct KitDoor
 {
     public readonly Vector3 at;
@@ -58,6 +58,18 @@ public sealed class KitStorey
     public readonly List<string> wanting = new();
     public readonly List<KitRoom> clear = new();
     public readonly List<Vector2> outline = new();
+}
+
+public sealed class KitClimb
+{
+    public readonly string what;
+    public readonly List<Vector3> treads = new();
+
+    public KitClimb(string what, IEnumerable<Vector3> treads)
+    {
+        this.what = what;
+        this.treads.AddRange(treads);
+    }
 }
 
 public enum RestPose { Seat, Floor, Edge, Astride, Slung, Lean, Lying }
@@ -165,6 +177,7 @@ public sealed class KitRecipe
     public readonly List<GrownSkin> grown = new();
     public readonly List<KitCanopy> canopies = new();
     public readonly List<KitStorey> storeys = new();
+    public readonly List<KitClimb> climbs = new();
     public readonly List<KitRoom> rooms = new(), thresholds = new();
     readonly List<KitLeaf> leaves = new();
     readonly List<KitLeaf.Choice> choices = new();
@@ -330,6 +343,7 @@ public sealed class KitRecipe
         foreach (var g in grown) r.grown.Add(g.Looked(look(g.look)));
         r.canopies.AddRange(canopies);
         r.storeys.AddRange(storeys);
+        r.climbs.AddRange(climbs);
         return r;
     }
 

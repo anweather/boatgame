@@ -1,0 +1,68 @@
+{
+ "walks": [
+  {
+   "walk": "Water",
+   "median": 35.80463,
+   "worst": 94.96957,
+   "whose": "the queen's gatekeeper's house",
+   "over": 0,
+   "count": 53
+  },
+  {
+   "walk": "Green",
+   "median": 60.891396,
+   "worst": 124.89816,
+   "whose": "the stone keeper's house",
+   "over": 7,
+   "count": 53
+  },
+  {
+   "walk": "Market",
+   "median": 81.590836,
+   "worst": 218.04773,
+   "whose": "the stone keeper's house",
+   "over": 17,
+   "count": 53
+  },
+  {
+   "walk": "Work",
+   "median": 84.235504,
+   "worst": 275.85767,
+   "whose": "the puffball picker's hut",
+   "over": 16,
+   "count": 49
+  },
+  {
+   "walk": "Landing",
+   "median": 112.03578,
+   "worst": 274.86887,
+   "whose": "the stone keeper's house",
+   "over": 33,
+   "count": 53
+  }
+ ],
+ "loops": 0.81909627,
+ "queenSeen": 0.83239174,
+ "gap": 8,
+ "lit": 1,
+ "lanesLit": 1,
+ "atHome": 12,
+ "grown": 92,
+ "children": 66,
+ "homes": 53,
+ "work": {
+  "the quay": 11,
+  "the lookout": 2,
+  "the boat slip": 9,
+  "the market": 20,
+  "the eel smokehouse": 3,
+  "home": 12,
+  "the spore mill": 3,
+  "the dye house": 8,
+  "the hills": 10,
+  "the queen cap hall": 5,
+  "the lantern works": 5,
+  "the hill gate": 2,
+  "the inn": 2
+ }
+}

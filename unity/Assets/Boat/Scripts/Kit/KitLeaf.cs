@@ -191,6 +191,54 @@ public sealed class KitLeaf
         return clear;
     }
 
+    public const float Bites = 5f, FrameTo = 10f, HalfOpen = 90f;
+    public static readonly float[] Heights = { 0.12f, 0.35f, 0.7f, 1.1f, 1.45f, 1.8f };
+
+    public static List<Vector3> GrownNear(KitRecipe r, Vector3 lo, Vector3 hi)
+    {
+        var near = new List<Vector3>();
+        foreach (var g in r.grown)
+        {
+            if (g.shown == GrownShown.Plain) continue;
+            for (int i = 0; i < g.triangles.Count; i += 3)
+            {
+                Vector3 a = g.vertices[g.triangles[i]], b = g.vertices[g.triangles[i + 1]], c = g.vertices[g.triangles[i + 2]], p = Vector3.Min(a, Vector3.Min(b, c)), q = Vector3.Max(a, Vector3.Max(b, c));
+                if (p.x > hi.x || q.x < lo.x || p.y > hi.y || q.y < lo.y || p.z > hi.z || q.z < lo.z) continue;
+                near.Add(a);
+                near.Add(b);
+                near.Add(c);
+            }
+        }
+        return near;
+    }
+
+    public float GrownClearTo(List<Vector3> near)
+    {
+        if (near.Count == 0) return Most;
+        for (float a = FrameTo; a <= Most + 1e-3f; a += Step)
+            foreach (float y in Heights)
+                if (y < high && Crossed(near, Place(new Vector3(Along, y, -thick * 0.5f), a), Place(new Vector3(wide, y, -thick * 0.5f), a))) return a - Bites;
+        return Most;
+    }
+
+    static bool Crossed(List<Vector3> near, Vector3 from, Vector3 to)
+    {
+        var way = to - from;
+        for (int i = 0; i < near.Count; i += 3)
+        {
+            Vector3 a = near[i], e = near[i + 1] - a, f = near[i + 2] - a, h = Vector3.Cross(way, f);
+            float d = Vector3.Dot(e, h);
+            if (Mathf.Abs(d) < 1e-9f) continue;
+            var s = from - a;
+            float u = Vector3.Dot(s, h) / d;
+            if (u < 0f || u > 1f) continue;
+            var q = Vector3.Cross(s, e);
+            float v = Vector3.Dot(way, q) / d, t = Vector3.Dot(f, q) / d;
+            if (v >= 0f && u + v <= 1f && t >= 0f && t <= 1f) return true;
+        }
+        return false;
+    }
+
     public sealed class Choice
     {
         public readonly List<KitLeaf[]> ways = new();
@@ -210,6 +258,7 @@ public sealed class KitLeaf
                     hi = Vector3.Max(hi, b);
                 }
             var near = Near(r, lo, hi);
+            var grown = GrownNear(r, lo, hi);
             foreach (var way in ways)
             {
                 float least = float.MaxValue;
@@ -217,6 +266,7 @@ public sealed class KitLeaf
                 {
                     l.opens = l.store ? 0f : l.ClearTo(near);
                     if (!l.store && !l.RestsClear(r)) l.opens = -1f;
+                    if (!l.store && l.opens > 0f) l.opens = Mathf.Min(l.opens, l.GrownClearTo(grown));
                     least = Mathf.Min(least, l.store ? Most : l.opens);
                     if (least <= bestOpens) break;
                 }
