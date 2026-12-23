@@ -10,6 +10,7 @@
 // The mat of lying grass under the blades (F63) only where the ground is a lawn (dense cover, green ground, not dry or earthy: lawn); on sand, dry ground and thin cover the gaps between blades are the ground.
 // At a worn path (the path kit, C172) each blade decided whole at its root: whether it grows by the verge, how tall its tuft is and how thin it is (thinner toward the edge, so a short blade at the edge never fills its cell to a square), and, within 8 m of the eye (GrassFourCellsWithin), looked for in the four cells nearest, so a blade leaning or seen low past its own cell is drawn whole and no tuft is cut square where the verge stops; farther off, where a cell is a pixel or less, in its own cell only (B421: four everywhere cost fog-night about a tenth of its frame).
 // Its yellowed stems few, pale and gathered in clumps (a slow noise over the lawn), never spread evenly as specks.
+// Its sky light cut by how much of the sky each place sees where its island's map is set (experiment #1536, SkyOpen.hlsl, -sky-openness).
 Shader "Boat/Grass"
 {
     Properties
@@ -58,6 +59,7 @@ Shader "Boat/Grass"
             #include "../../World/Shaders/ValleyCells.hlsl"
             #include "../../World/Shaders/FireLight.hlsl"
             #include "../../World/Shaders/GroundShade.hlsl"
+            #include "../../World/Shaders/SkyOpen.hlsl"
             static const float NearFireLights = 1.8;
 
             TEXTURE2D(_PalmShade);
@@ -126,6 +128,7 @@ Shader "Boat/Grass"
                 o.turf = GrassBent(turf, wind.bend * h) * (1.0 - palmShade.r);
                 Light light = GetMainLight();
                 o.ambient = SampleSH(half3(0, 1, 0)) * (1.0 - palmShade.g);
+                SkyOpened(o.ambient, q);
                 float green = GroundGreen(input.positionOS.y, lerp(1.0, n.y, bank), rough, GroundNoise(asToday * 0.06)) - 0.25;
                 o.grow = float4(cover * fade * smoothstep(0.1, 0.45, clump + 0.25 * cover) * saturate((clump - 1.0 + _GrassLook.y) * 4.0 + step(1.0, _GrassLook.y)), h, saturate(dot(normalize(n + half3(0, 1.5, 0)), light.direction)) * CloudShadow(ground.xz), green);
                 o.normalWS = n;

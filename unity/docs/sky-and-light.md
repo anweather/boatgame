@@ -268,6 +268,14 @@ shaders in each one's `Shaders/`. The day and the night: D15,
   middle (night, dusk with a bolt, day; unlit beside each), and under a great storm's heart a flash 2.5 km
   off (night, day, looking up, a bolt, looking away; unlit). A view's weather holds a flash with
   `flash=<km>@<bearing>` (`bolt=` strikes the sea; `flash=off` holds none), `Lightning.Held`.
+- **A forked bolt (experiment #1533, off by default):** `-bolt-forked` (`BoltShape`, plain, in the core,
+  `Sky/Tests/BoltShapeTests.cs`). A strike's bolt, the storm's and a charm's, is drawn as a main channel of 40 points
+  bent in long legs and kinked short (`Bend`, `Kink`), with three to six side branches. The branches leave it in its
+  upper two thirds, reach down and aside, stop in the air, are shorter lower down, and are a third to a half as bright
+  and as wide. `Lightning` draws them in six more lines beside the bolt's (same material). The branches are lit in
+  the first stroke only; a held flash keeps them lit. Off, the bolt is the one line of 18 points wandering sideways,
+  as before. Views `tools/views/sky/e1533-forked-bolt-views.txt`, with `--game -bolt-forked`;
+  `docs/research/experiments/1533-forked-bolt/`.
 - **A cloud's density (`SkyCommon.hlsl`, `Density`),** after Guerrilla's Nubis (2017, 2022): a cloud is an envelope
   that noise only carves the outside of.
   - Where clouds stand is a flat field, the footprints: round cells a few kilometres across (3 km, in groups), cut by
