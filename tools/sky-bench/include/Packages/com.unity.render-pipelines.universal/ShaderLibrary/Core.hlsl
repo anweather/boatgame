@@ -12,7 +12,7 @@
 #define SAMPLE_TEXTURE2D_GRAD(tex, smp, uv, dx, dy) tex.SampleGrad(smp, uv, dx, dy)
 #define UNITY_MATRIX_I_VP unity_MatrixInvVP
 #define UNITY_MATRIX_I_V unity_MatrixInvV
-#define UNITY_MATRIX_P glstate_matrix_projection
+#define UNITY_MATRIX_P unity_MatrixP
 #define SAMPLE_TEXTURE3D_LOD(tex, smp, uvw, lod) tex.SampleLevel(smp, uvw, lod)
 
 float3 _WorldSpaceCameraPos;
@@ -23,7 +23,7 @@ float4 _ScaledScreenParams;
 float4x4 unity_MatrixVP;
 float4x4 unity_MatrixInvVP;
 float4x4 unity_MatrixInvV;
-float4x4 glstate_matrix_projection;
+float4x4 unity_MatrixP;
 
 float4 GetFullScreenTriangleVertexPosition(uint vertexID)
 {

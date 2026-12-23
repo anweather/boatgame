@@ -73,6 +73,7 @@ Shader "Hidden/Boat/Cloud Pass"
             Traced Trace(Varyings i)
             {
                 Traced o;
+                Silver = _MoonSilver;
                 float2 block = floor(i.uv * TracedSize());
                 float2 whole = block * _CloudSparse.z + _CloudSparse.xy;
                 float3 d = ViewDirection((whole + 0.5) * _CloudTexel.xy);
@@ -216,11 +217,12 @@ Shader "Hidden/Boat/Cloud Pass"
 
             float4 Line(Varyings i) : SV_Target
             {
+                Silver = _MoonSilver;
                 float way = floor(i.uv.x * _HazeLine.x) * (2.0 * PI / _HazeLine.x);
                 float3 d = JustOverTheLine(way, _HazeLine.y);
                 float3 sun = normalize(_SunDirection);
                 SkyAir a = SkyAirAt(d, sun, 0.0);
-                float3 night = a.air + (_Night.x > 0.001 ? NightGlowAt(d) : 0.0);
+                float3 night = SilverSky(d, sun, a.air + (_Night.x > 0.001 ? NightGlowAt(d) : 0.0));
                 float4 c = 0.0;
                 int looks = (int)_HazeLine.z;
                 [loop] for (int k = 0; k < looks; k++)
