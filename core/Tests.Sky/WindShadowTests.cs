@@ -151,7 +151,7 @@ public class WindShadowTests
     {
         foreach (int seed in new[] { 1, 6 })
         {
-            var home = IslandPlan.MakeGrownHome(seed);
+            var home = IslandPlan.MakeHome(seed);
             var wreck = IslandPlan.MakeWreck(seed, home);
             Assert.IsTrue(WindShadow.Of(new IslandSeen(home), out var hill));
             Assert.IsFalse(WindShadow.Of(new IslandSeen(wreck), out _), "a cay casts none");

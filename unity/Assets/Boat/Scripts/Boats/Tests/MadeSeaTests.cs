@@ -22,6 +22,7 @@ public class MadeSeaTests
         public (float height, Vector3 velocity) Sample(Vector3 at) => (level, Vector3.zero);
         public Vector3 WindAt(Vector3 at) => weather.Wind;
         public float Gust(Vector3 at) => 1f;
+        public Vector3 SteadyFlow(Vector3 at) => Vector3.zero;
         public void SampleMany(Vector3[] places, int n, float[] height, Vector3[] velocity)
         {
             asked++;

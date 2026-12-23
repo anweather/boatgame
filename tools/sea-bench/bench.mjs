@@ -7,6 +7,7 @@ import { Sequence, bearing, cloudsLaidOver, compile as compileSky, hazeLine, inp
 import { camera, cameraPush, horizonRow, linearToRgb, looksOf, passProgram, png, seaKeyword, toneNumbers } from '../sky-bench/lib.mjs';
 import { seenFromSun } from '../kit-bench/lib.mjs';
 import { beachIn, beachMade, compileBeach, keptIn, standing } from './beach.mjs';
+import { puffsOver } from './puffs.mjs';
 import { FaceSide, ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, faces, foamShares, halves, lightToward, meanColour, shadowOver, shadowRect, shrunk, skyLight, smallWaveStages, sprayFades } from './lib.mjs';
 
 export const material_ = () => material, seaDll = join(dirname(fileURLToPath(import.meta.url)), 'build/seainputs/seainputs.dll');
@@ -310,6 +311,7 @@ export function draw(v) {
     const land = v.land && landOf(seq, v, sea.globals._MainLightPosition.slice(0, 3), sea.globals._WorldSpaceCameraPos, cam.forward);
     const shore = beach && beachIn(seq, beach, { sun: sea.globals._MainLightPosition, eye: sea.globals._WorldSpaceCameraPos, forward: cam.forward, afloat: sea.globals._BenchAfloatHigh?.[0] ?? 0, look: v.sets._BeachLook?.[0] > 0 });
     const g = { ...sky.globals, ...sea.globals, ...behind.globals, ...land?.globals, ...shore?.globals, _MainLightColor: sun, ...lookOf(cam, sea.globals._WorldSpaceCameraPos, wide, high), ...eyeGlobals(cam, sea.globals._WorldSpaceCameraPos, wide, high), ...toneNumbers(readFileSync(join(scripts, 'Sky/ToneCurve.cs'), 'utf8')), ...v.sets };
+    for (const n of Object.keys(g)) if (/^unity_SH/.test(n)) g[n] = g[n].map((x) => x * v.ambient);
 
     if (shore && v.sets._BeachLook?.[0] > 0) g._Sand = shore.globals._BenchSandAfter;
     seq.lines.push('storage ping 256 256 3 1 4 clamp nearest', 'storage pong 256 256 3 1 4 clamp nearest');
@@ -402,6 +404,7 @@ export function draw(v) {
       seq.lines.push(`mesh ${name} ${name}-vertices.bin ${name}-triangles.bin`);
       seq.step(`${kind}.vert.spv`, kind, reflects[kind], { globals: { ...g, _NearFade: fade[name], unity_ObjectToWorld: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] }, outputs: ['lit'], depth: 'deep', draw: { mesh: name, count }, mix: true });
     }
+    if (sea.puffs.length) puffsOver({ run, t, here, scripts, spv, seq, sea, globals: g, into: 'lit', depth: 'deep' });
     const unset = [...seq.unset].sort(), missing = [...seq.missing].filter((m) => !before.has(m)).sort();
     const graded = g._StormGrade[0] >= 1 / 255;
     if (graded) seq.step('grade.vert.spv', 'grade', reflects.grade, { globals: g, outputs: ['graded'], images: { _BlitTexture: 'lit' } });
@@ -459,7 +462,7 @@ export function options(args) {
   const sets = {};
   for (let s = value('set'); s; s = value('set')) sets[s.split('=')[0]] = s.split('=')[1].split(',').map(Number);
   const more = {};
-  for (const n of ['breeze', 'wind-to', 'foam-seconds', 'foam-step', 'torn', 'drifted', 'detail', 'glow', 'thick', 'boat', 'aboard', 'oar', 'bed', 'grown', 'lee', 'wake-steps', 'spray']) {
+  for (const n of ['breeze', 'wind-to', 'foam-seconds', 'foam-step', 'torn', 'drifted', 'detail', 'glow', 'thick', 'boat', 'aboard', 'oar', 'bed', 'lee', 'wake-steps', 'spray', 'puffs']) {
     const x = value(n);
     if (x !== undefined) more[n] = x;
   }
@@ -467,7 +470,7 @@ export function options(args) {
   if (!(width > 0 && height > 0)) throw new Error('--size is <width>x<height>');
   const v = { width, height, keep, dry, sets, more };
   for (const [n, otherwise] of Object.entries({ seed: '1', world: '2400', x: '455.7', z: '372.2', eye: '1.7', hour: '12', weather: '', month: '', looks: '', yaw: '81', foam: 'played' })) v[n] = value(n) ?? look[n] ?? otherwise;
-  for (const [n, otherwise] of Object.entries({ pitch: 0, fov: 60, frames: 48, still: 0, fine: 1 })) v[n] = Number(value(n) ?? look[n] ?? otherwise);
+  for (const [n, otherwise] of Object.entries({ pitch: 0, fov: 60, frames: 48, still: 0, fine: 1, ambient: 1 })) v[n] = Number(value(n) ?? look[n] ?? otherwise);
   v.beach = value('beach');
   v.stage = value('stage');
   if (v.beach) {
@@ -491,7 +494,7 @@ export function options(args) {
 const usage = `usage, from the repository's root:
   node tools/sea-bench/bench.mjs draw --out <file.png> [--look noon|low|overcast|gale] [--hour 12] [--weather wind=4 | humidity=0.8,overcast=0.8]
        [--looks all|cloud-fluff,sea-blue] [--yaw 81|sun|moon|moon+90] [--month 0.5] [--pitch 0] [--fov 60] [--eye 1.7] [--x 455.7] [--z 372.2] [--seed 1] [--world 2400] [--size 1280x720] [--wind-to 60]
-       [--foam played|held] [--foam-seconds 20] [--foam-step 0.1] [--still 0] [--breeze 1] [--shade-kept 0] [--spray 1 (2: as without -foam-torn)] [--set _Name=a,b,c ...] [--keep]
+       [--foam played|held] [--foam-seconds 20] [--foam-step 0.1] [--still 0] [--breeze 1] [--shade-kept 0] [--spray 1 (2: as without -foam-torn)] [--puffs smoke|cap|both] [--ambient 1] [--set _Name=a,b,c ...] [--keep]
        [--fine 2] [--land <folder made by e1625 land>, which says the eye]
   node tools/sea-bench/bench.mjs compare <ours.png> <golden.jpg> <out.jpg> [--from <share from the top>] [--without left,top,right,bottom ...]`;
 

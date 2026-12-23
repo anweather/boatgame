@@ -54,7 +54,7 @@ public class InlandPlantTests
     public void TheyAreTheSameEveryRun()
     {
         var a = All(1)[0];
-        var b = Make(IslandPlan.MakeHome(1), 1);
+        var b = Make(IslandPlan.MakeKeptHome(1), 1);
         Assert.AreEqual(a.pieces.Count, b.pieces.Count);
         for (int k = 0; k < b.pieces.Count; k++)
         {

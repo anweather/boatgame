@@ -15,7 +15,7 @@ public class NearIslePlaceTests
 
     static (float clear, string by, float lane, string moved) Look(int seed)
     {
-        var world = new IslandWorld(new IslandOptions(homeGrown: true));
+        var world = new IslandWorld();
         var at = IslandPlan.NearIsleCentre;
         float nearest = float.MaxValue;
         string by = "", moved = "";

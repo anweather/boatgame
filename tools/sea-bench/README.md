@@ -37,10 +37,13 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
   kept out of the probe by how little moon there is, so a moonless sea is as dark as its sky (#1632).
 - `--boat x,z,heading,speed` lays a raft (boxes, a stand-in) on the sea and her wake by `Wake.shader`'s own Step over the
   `--wake-steps` (480) before; `--aboard 1` puts the eye on her, x and z then the eye's place across and along her; `--oar 1` rows her.
-- `--bed home` lays the home island's ground, reef and surf (`ShoreField`, `SeaWaves`' surf); no palms, no village. `--grown 1` makes it the grown home, as play has it.
+- `--bed home` lays the home island's ground, reef and surf (`ShoreField`, `SeaWaves`' surf); no palms, no village.
 - `--lee 1` is `-wind-shadow` (`WindShadow`), the hills found round the eye. The bench compiles the lee in always and asks it by its number (`SEA_LEE`).
 - `--spray 1` lays the spray off the crests: the game's own `SprayFlecks` thrown through the 3 s before, its specks moved as Unity's particle systems
   move them (`Inputs/SprayLaid.cs`) and drawn by `Spray.shader`; torn when the foam is (`-foam-torn`), `--spray 2` the round specks whatever the foam. No boat's spray, rain or `SprayClouds`.
+- `--puffs smoke|cap|both` lays the village fire's smoke (its particle system said again in `Inputs/PuffsLaid.cs`, its noise a slow sway) and the home island's cloud cap
+  (`ForestCap`'s own heaps) over the picture by `Smoke.shader` and `FarCap.shader` as they stand; no island stands under them and nothing solid hides them. `SEA_BENCH_PUFFS` names
+  another checkout's `Scripts`, for a before and after. `--ambient 3.4` makes the sky's light on things as strong at a moonless midnight as the game's was measured (0.056, #1632).
 - `--shade-kept <0 to 1>` is `-shade-kept`: 0 with `--looks all`, as `-all-looks` sets it, else 1. The films and `steady.mjs` do not know it yet.
 - `--glow 1 --thick 1` is `-sea-glow` and how thick the plankton are; `--torn 1` is `-foam-torn`.
 - `--beach home|coral|black` draws a beach of the game's own islands (the home island's, the wreck's cay, the forest island's cove) as the game makes them in the core:

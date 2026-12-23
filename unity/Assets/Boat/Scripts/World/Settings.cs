@@ -16,6 +16,7 @@ public static class Settings
     public static bool FullScreen = true;
     public static int Width, Height;
     public static int Detail = DetailDefault;
+    public static bool DetailGiven, CloudsKeptLight;
     public static float Fov = FovDefault;
     public static bool ThirdPerson;
     public static bool PlayersHurtPlayers;
@@ -54,6 +55,7 @@ public static class Settings
         Height = Mathf.Clamp(GameFolder.GetInt(Key + "height", 0), 0, 16384);
         if (Width < 320 || Height < 200) Width = Height = 0;
         Detail = Mathf.Clamp(GameFolder.GetInt(Key + "detail", DetailDefault), 0, 2);
+        CloudsKeptLight = GameFolder.GetInt(Key + "cloudsLight", 0) != 0;
         Fov = Mathf.Clamp(GameFolder.GetFloat(Key + "fov", FovDefault), 60f, 100f);
         ThirdPerson = GameFolder.GetInt(Key + "third", 0) != 0;
         PlayersHurtPlayers = GameFolder.GetInt(Key + "hurt", 0) != 0;
@@ -69,7 +71,10 @@ public static class Settings
             Debug.Log($"SETTINGS kept: a window {sw}x{sh}");
         }
         int i = System.Array.IndexOf(args, "-detail");
-        if (i >= 0 && i + 1 < args.Length && int.TryParse(args[i + 1], out int d)) Detail = Mathf.Clamp(d, 0, 2);
+        DetailGiven = false;
+        if (i < 0 || i + 1 >= args.Length || !int.TryParse(args[i + 1], out int d)) return;
+        DetailGiven = true;
+        Detail = Mathf.Clamp(d, 0, 2);
     }
 
     public static void Save()
@@ -83,6 +88,7 @@ public static class Settings
         GameFolder.SetInt(Key + "width", Width);
         GameFolder.SetInt(Key + "height", Height);
         GameFolder.SetInt(Key + "detail", Detail);
+        GameFolder.SetInt(Key + "cloudsLight", CloudsKeptLight ? 1 : 0);
         GameFolder.SetFloat(Key + "fov", Fov);
         GameFolder.SetInt(Key + "third", ThirdPerson ? 1 : 0);
         GameFolder.SetInt(Key + "hurt", PlayersHurtPlayers ? 1 : 0);
@@ -93,7 +99,7 @@ public static class Settings
     public static void Reset()
     {
         Sound = SoundDefault; Voices = VoicesDefault; Mouse = MouseDefault; Pad = PadDefault; InvertY = false;
-        FullScreen = true; Width = Height = 0; Detail = DetailDefault; Fov = FovDefault; ThirdPerson = false; Smoothing = true;
+        FullScreen = true; Width = Height = 0; Detail = DetailDefault; CloudsKeptLight = false; Fov = FovDefault; ThirdPerson = false; Smoothing = true;
     }
 
     public static int PlayerNumber
@@ -110,6 +116,6 @@ public static class Settings
         }
     }
 
-    public static readonly string[] Keys = { "sound", "voices", "mouse", "pad", "invert", "fullscreen", "width", "height", "detail", "fov", "third", "smooth", "player" };
+    public static readonly string[] Keys = { "sound", "voices", "mouse", "pad", "invert", "fullscreen", "width", "height", "detail", "cloudsLight", "fov", "third", "smooth", "player" };
     public static string KeyOf(string name) => Key + name;
 }

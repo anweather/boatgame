@@ -70,6 +70,19 @@ public static class HomeVillageDrawn
             }
             return rooms;
         }
+
+        public IReadOnlyList<SeatStone> Stones(int seed)
+        {
+            var island = IslandPlan.Home(seed);
+            return island.villageRound <= 0f ? null : HomeVillageStones.Of(HomeVillageLaid.PlanOf(island));
+        }
+    }
+
+    static void Stones(KitMesh solid, HomeVillagePlan plan)
+    {
+        var r = Recipe("stones to sit on", 638);
+        foreach (var s in HomeVillageStones.Of(plan)) HomeVillageStones.Make(r, s);
+        solid.Add(r, Vector3.zero, Quaternion.identity);
     }
 
     public const float LampIn = 0.45f, JambWide = 0.1f, JambDeep = 0.22f, JambProud = 0.06f;
@@ -97,6 +110,7 @@ public static class HomeVillageDrawn
         bool again = HomeVillageMadeShown.On;
         var pads = again ? new KitMesh() : solid;
         Pads(pads, again ? pads : built, homes, plan);
+        Stones(pads, plan);
         foreach (var h in plan.huts) Threshold(homes, plan, h);
         foreach (var s in plan.shore) Shore(things, plan, s);
         Solids(homes, plan);

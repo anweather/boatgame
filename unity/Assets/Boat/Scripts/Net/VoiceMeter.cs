@@ -1,9 +1,10 @@
 using UnityEngine;
 
-// Sits on a voice's tap (NetVoice) or on the sound check's stand-in voice: who it is, whether they are speaking, whether through the horn, how loud the voice is arriving (for checks), and the voice made NetVoice.LoudDb louder as it plays, so at arm's length it is heard over a storm.
+// Sits on a voice's tap (NetVoice) or on the sound check's stand-in voice: who it is, whether they are speaking, whether through the horn, how far it carries, how loud the voice is arriving (for checks), and the voice made NetVoice.LoudDb louder as it plays, so at arm's length it is heard over a storm.
 public class VoiceMeter : MonoBehaviour
 {
     public bool Speaking, horn;
+    public float reach;
     public string Who;
 
     float sum, nextTake;

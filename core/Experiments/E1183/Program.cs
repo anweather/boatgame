@@ -13,7 +13,6 @@ public static class Program
     {
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture = Inv;
         PlanFacesFilled.Fill();
-        IslandWorld.Current.GrowHome(true);
         var seeds = (args.Length > 1 ? args[1] : "1").Split(',').Select(int.Parse).ToArray();
         switch (args[0])
         {

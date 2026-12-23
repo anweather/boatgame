@@ -4,8 +4,10 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { refusal, stageList, stagesFor, stepNames, whyNotRun } from './nightstages.mjs';
+import { faultsMinutes, plainMinutes, refusal, stageList, stagesFor, stepNames, whyNotRun } from './nightstages.mjs';
 import { secondsFor, ShortestFor } from './netlengths.mjs';
+import { readFileSync } from 'node:fs';
+import { parseFaults } from '../check/faults.mjs';
 
 const net = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'make', 'net.mjs');
 const lists = [['a night', stageList({ out: 'out' })], ['after a batch', stageList({ out: 'out', afterBatch: true })]];
@@ -38,6 +40,17 @@ for (const [name, list] of lists) {
     assert.deepEqual(by.core.args, ['--all', '--long', '--run']);
     assert.equal(by.faults.script, 'check/faults.mjs');
     assert.ok(by.editor.args.includes('--all'));
+  });
+
+  test(`${name}: the planted faults have time for the plain set once before and once a fault, end themselves before they would be killed, and come after every other core set`, () => {
+    const faults = parseFaults(readFileSync(path.join(path.dirname(net), '..', 'check', 'faults.txt'), 'utf8')).length;
+    const by = Object.fromEntries(list.map((s) => [s.key, s]));
+    const own = Number(by.faults.args[by.faults.args.indexOf('--minutes') + 1]);
+    assert.equal(by.corePlain.minutes, plainMinutes);
+    assert.equal(own, faultsMinutes(faults));
+    assert.equal(own, (faults + 1) * plainMinutes);
+    assert.ok(by.faults.minutes > own);
+    assert.equal(list.filter((s) => s.step === 'core').at(-1).key, 'faults');
   });
 
   test(`${name}: every stage has a deadline, a log and a name of its own`, () => {
@@ -83,8 +96,14 @@ test('a check that ran and failed is never "did not run", nor is one that passed
 });
 
 test('a stage cut off at its deadline did not run, and says whether it was waiting for the lock', () => {
-  assert.equal(whyNotRun({ code: 1, text: 'PASS body\n(stopped after 120 min)' }), 'stopped at its deadline of 120 min, before it ended');
+  assert.equal(whyNotRun({ code: 1, text: 'PASS body\n(stopped after 120 min)' }), 'cut short at its deadline of 120 min, before it ended');
   assert.equal(whyNotRun({ code: 1, text: 'graphics lock: waiting for C:/x (views.mjs, pid 4) since 10:00:00\n(stopped after 8 min)' }), 'waited for the graphics lock past its deadline');
+});
+
+test('planted faults cut short say so and how far they got, never that a fault was missed', () => {
+  const text = 'A: 1 -> 2 (World, 300 s): caught by T.One [1 of 8]\nB: 1 -> 2 (World, 300 s): caught by T.Two [2 of 8]\n';
+  assert.equal(whyNotRun({ code: 1, text: `${text}(stopped after 270 min)` }), 'cut short at its deadline of 270 min, before it ended, 2 of 8 done');
+  assert.equal(whyNotRun({ code: 1, text: `${text}C: 1 -> 2 (World, 300 s): caught by NONE [3 of 8]` }), null);
 });
 
 test('only the red checks run again: the red guards by name, the golden views taken and compared, and a build first on another commit', () => {

@@ -17,7 +17,7 @@ public static class FloraTool
         string folder = args.Length > 1 ? args[1] : "flora";
         Directory.CreateDirectory(folder);
         Catalog(Path.Combine(folder, "catalog.png"));
-        var plan = IslandPlan.MakeHome(WorldSeed);
+        var plan = IslandPlan.MakeKeptHome(WorldSeed);
         var section = FloraSection.Of(plan);
         Transect(plan, section, Path.Combine(folder, "transect.png"));
         Swatches(Path.Combine(folder, "palette.png"));

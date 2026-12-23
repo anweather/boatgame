@@ -61,7 +61,6 @@ public static class Program
         if (what == "near-isle") return NearIsleTool.Run(args);
         if (what == "near-isle-place") return NearIslePlaceTool.Run(args);
         if (what == "fjord-island") return FjordIslandTool.Run(args);
-        if (what == "cliff-relief") return CliffReliefTool.Run(args);
         if (what == "forest-cliffs") return ForestCliffsTool.Run(args);
         if (what == "forest-rock") return ForestRockTool.Run(args);
         if (what == "cave") return CaveTool.Run(args);

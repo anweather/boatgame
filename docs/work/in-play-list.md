@@ -127,8 +127,10 @@ frames. One piece of work can still be longer than that by itself. If islands co
 2. The joiner sees the same ship: her name, her keepsakes, her sail; and the same trees and stones underfoot at the jungle's cliffs.
 3. Two boats an hour apart, each with the chart: two lines, a picture at each end.
 4. The voice: the one talked to hears the surf go softer, the other does not.
-5. Save with two, load with two. The save is version 38 (36 keeps what the villagers have said, 37 the ship's story, 38 the asks, the coins, what is earned and the ship's pieces paid for): an older Boat refuses it. Pay for a piece on the host's Debug page first: the other sees it on the slip within some seconds.
+5. Save with two, load with two. The save is version 39 (36 keeps what the villagers have said, 37 is kept for the hands a player has learnt, 38 the ship's story, 39 the asks, the coins, what is earned and the ship's pieces paid for): an older Boat refuses it. Pay for a piece on the host's Debug page first: the other sees it on the slip within some seconds.
 6. One takes a slip, the other lays the nuts, either is paid; both close a hand on the stall at once, ten times: ten sales. A purse is one player's.
+7. In an online session (voices need it), both with `-deck-voice` typed too: one at the ship's wheel, one in her bow. A call is heard on a
+   still and a fair day and lost in a great storm; from the cabin it is as it was.
 
 ## Coins (`-trade`, in `-all-new`; with it the raft begins bare and earns its steps)
 
@@ -136,7 +138,7 @@ The board, the stall and the first coin: the list step by step is in `docs/desig
 
 ## In the branch, but nothing to look at yet
 
-- The beach fire, the voice along a deck, the passage hurried from ashore (`-beach-fire`, `-deck-voice`, `-hurry-ashore`): rules only.
+- The beach fire, the passage hurried from ashore (`-beach-fire`, `-hurry-ashore`): rules only.
 - The clothes of the nine cities' people (78 outfits): in the files, worn by nobody yet. The near isle's twelve have lines written, and no talk yet.
-- The three switches above are not in `-all-new`, so its line in the log does not claim them.
+- The two switches above and `-deck-voice` are not in `-all-new`, so its line in the log does not claim them.
 - `-song` is in `-all-new` and heard nowhere yet (above).

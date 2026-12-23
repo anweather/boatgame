@@ -20,7 +20,7 @@ public class EveningDoorPlaceTests
 
     static (float island, float city, float lane, float longer, int quiet) Look(int seed)
     {
-        var world = new IslandWorld(new IslandOptions(homeGrown: true));
+        var world = new IslandWorld(new IslandOptions());
         var handMade = world.HandMade(seed);
         var placed = IslandLayout.All(seed, handMade);
         var sites = WorldSites.Make(seed, placed);

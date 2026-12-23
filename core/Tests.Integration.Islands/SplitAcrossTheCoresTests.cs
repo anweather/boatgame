@@ -19,7 +19,7 @@ public class SplitAcrossTheCoresTests
 
     static Placed Place(bool grown)
     {
-        var plan = grown ? IslandPlan.MakeGrownHome(1) : IslandPlan.MakeHome(1);
+        var plan = grown ? IslandPlan.MakeHome(1) : IslandPlan.MakeKeptHome(1);
         var options = new IslandOptions();
         var placed = new Placed { palms = PalmGroves.Place(plan, 1) };
         var h = BeachPlants.Heights(plan, out int n, out float step);

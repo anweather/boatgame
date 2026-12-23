@@ -9,8 +9,8 @@ public class GrownGroundLookTests
     [Test]
     public void TodaysHomeAndTheForestHaveNone()
     {
-        Assert.AreEqual(Vector4.zero, GrownGroundLook.Of(IslandPlan.MakeHome(Seed)));
-        Assert.AreEqual(Vector4.zero, GrownGroundLook.Of(IslandPlan.MakeForest(Seed, IslandPlan.MakeHome(Seed))));
+        Assert.AreEqual(Vector4.zero, GrownGroundLook.Of(IslandPlan.MakeKeptHome(Seed)));
+        Assert.AreEqual(Vector4.zero, GrownGroundLook.Of(IslandPlan.MakeForest(Seed, IslandPlan.MakeKeptHome(Seed))));
     }
 
     [Test]
@@ -29,7 +29,7 @@ public class GrownGroundLookTests
     [Test]
     public void TheGrownIslandsLookHasItsAnchorShift()
     {
-        var grown = new IslandWorld(new IslandOptions(homeGrown: true)).Home(Seed);
+        var grown = new IslandWorld().Home(Seed);
         var look = GrownGroundLook.Of(grown);
         Assert.AreEqual(GrownGroundLook.GrassSteeper, look.x);
         Assert.AreEqual(1f, look.y);
@@ -40,7 +40,7 @@ public class GrownGroundLookTests
     [Test]
     public void OnTheGrownIslandASteepSlopeHighUpIsNeverBeachSand()
     {
-        var grown = new IslandWorld(new IslandOptions(homeGrown: true)).Home(Seed);
+        var grown = new IslandWorld().Home(Seed);
         var at = new Vector2(-511f, 305f) - grown.centre;
         float mostToday = 0f;
         for (float up = 0.3f; up <= 1f; up += 0.025f)
@@ -54,7 +54,7 @@ public class GrownGroundLookTests
     [Test]
     public void OnTheGrownIslandTheBeachIsStillSand()
     {
-        var grown = new IslandWorld(new IslandOptions(homeGrown: true)).Home(Seed);
+        var grown = new IslandWorld().Home(Seed);
         var beach = grown.DockHead - grown.villageWay * 30f - grown.centre;
         Assert.Greater(LandLook.SandOn(grown, beach, 1f, 0.98f), 0.5f);
     }
@@ -62,7 +62,7 @@ public class GrownGroundLookTests
     [Test]
     public void OnTheGrownIslandTheShoreKeepsTodaysSandAmongTheGrass()
     {
-        var grown = new IslandWorld(new IslandOptions(homeGrown: true)).Home(Seed);
+        var grown = new IslandWorld().Home(Seed);
         var look = GrownGroundLook.Of(grown);
         var shift = new Vector2(look.z, look.w);
         var dock = grown.DockHead - grown.centre;
@@ -78,7 +78,7 @@ public class GrownGroundLookTests
     [Test]
     public void TheGrassGrowsSteeperOnlyUpTheRidge()
     {
-        var look = GrownGroundLook.Of(new IslandWorld(new IslandOptions(homeGrown: true)).Home(Seed));
+        var look = GrownGroundLook.Of(new IslandWorld().Home(Seed));
         Assert.AreEqual(0f, GrownGroundLook.SteeperAt(look, GrownGroundLook.RidgeFrom));
         Assert.AreEqual(GrownGroundLook.GrassSteeper, GrownGroundLook.SteeperAt(look, GrownGroundLook.RidgeFull), 1e-6f);
         Assert.AreEqual(GrownGroundLook.GrassSteeper, GrownGroundLook.SteeperAt(look, 104f), 1e-6f);

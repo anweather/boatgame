@@ -29,7 +29,6 @@ public static class NewVillageTool
 
     public static int Run(string[] args)
     {
-        IslandWorld.Current.GrowHome(true);
         string what = args.Length > 1 ? args[1] : "table";
         int N(int k, int or) => args.Length > k ? int.Parse(args[k], c) : or;
         if (what == "trial") return Table(Enumerable.Range(0, N(2, 24)).ToArray(), Made);
