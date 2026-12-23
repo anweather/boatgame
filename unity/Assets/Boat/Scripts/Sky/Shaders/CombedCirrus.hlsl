@@ -1,5 +1,6 @@
 // The combed cirrus (#1491, -cirrus-combed; CirrusCombed.cs, its drawings CirrusWisps.cs): mares' tails of three sizes in loose groups, each a
-// drawn bundle standing in the sky seen from its own side, and the sheets ahead of a front; none stands under some fourteen degrees, where its bundle seen from the side was a tick or a comma; what light they take (CombedLight).
+// drawn bundle standing in the sky seen from its own side, and the sheets ahead of a front; none stands under some fourteen degrees, where its bundle seen from the side was
+// a tick or a comma; what light they take (CombedLight).
 #ifndef BOAT_COMBED_CIRRUS
 #define BOAT_COMBED_CIRRUS
 

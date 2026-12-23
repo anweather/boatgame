@@ -1,11 +1,15 @@
-// The sea as it lies under an eye on a cliff (SeaFromHigh.cs, compiled in by SEA_FROM_HIGH alone, with -sea-blue and the eye well over a deck): the waves FarWaves.cs picks, each cut into groups of its own and its crests bent, so no crest runs from edge to edge and no two lie evenly apart; a second train across them; the wind's gusts lying dark on the water in long patches; and all of it gone into the haze and the glitter by five kilometres. What the mesh carries of a wave is taken out of the slope as much as it was laid in, so near the foot too the light falls on the broken sea.
+// The sea as it lies under an eye on a cliff (SeaFromHigh.cs, compiled in by SEA_FROM_HIGH alone, with -sea-blue and the eye well over a deck): the waves FarWaves.cs picks,
+// each cut into groups of its own and its crests bent, so no crest runs from edge to edge and no two lie evenly apart; a second train across them; the wind's gusts lying
+// dark on the water in long patches; and all of it gone into the haze and the glitter by five kilometres. What the mesh carries of a wave is taken out of the slope as much
+// as it was laid in, so near the foot too the light falls on the broken sea.
 #ifndef BOAT_SEA_FROM_HIGH_INCLUDED
 #define BOAT_SEA_FROM_HIGH_INCLUDED
 
 #if defined(SEA_FROM_HIGH)
 float4 _SeaFromHigh;
 static const float HighLong = 50.0, HighBentWide = 1.7, HighBent = 1.7, HighGroupAlong = 1.3, HighGroupAcross = 1.7, HighLeast = 0.0, HighMost = 1.7;
-static const float HighGoneFrom = 900.0, HighGoneBy = 4500.0, HighChop = 0.15, HighChopNear = 0.35, HighChopFrom = 40.0, HighChopWhole = 300.0, HighGustDark = 0.14, HighVeins = 0.35, HighSwellShown = 0.4;
+static const float HighGoneFrom = 900.0, HighGoneBy = 4500.0, HighChop = 0.15, HighChopNear = 0.35, HighChopFrom = 40.0, HighChopWhole = 300.0, HighGustDark = 0.14, HighVeins = 0.35,
+    HighSwellShown = 0.4;
 
 float2 HighBend(float2 at, float wide, float seed)
 {

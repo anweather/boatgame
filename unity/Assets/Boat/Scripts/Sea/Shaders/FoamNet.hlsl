@@ -1,4 +1,7 @@
-// Foam right before the eye (-foam-torn, -beach), as a wader sees it: a net of fine threads round bubbles of every size, from a few centimetres to an arm's length, closing to cream where it is thick and thinning to a few broken threads at its rim. It takes how thick the foam lies (0 to 1) and gives how white the pixel is; the cells' walls are read twice from the lace's picture (SeaTextures.LacePixels: 0 on a wall, 1 in a cell's middle), pulled about by the ripples over them so the net slides and tears with the water. Past a hand's breadth a pixel it is not drawn (FoamNetClose) and the foam is the patterns' of FoamTorn.hlsl alone.
+// Foam right before the eye (-foam-torn, -beach), as a wader sees it: a net of fine threads round bubbles of every size, from a few centimetres to an arm's length, closing
+// to cream where it is thick and thinning to a few broken threads at its rim. It takes how thick the foam lies (0 to 1) and gives how white the pixel is; the cells' walls
+// are read twice from the lace's picture (SeaTextures.LacePixels: 0 on a wall, 1 in a cell's middle), pulled about by the ripples over them so the net slides and tears with
+// the water. Past a hand's breadth a pixel it is not drawn (FoamNetClose) and the foam is the patterns' of FoamTorn.hlsl alone.
 #ifndef BOAT_FOAM_NET_INCLUDED
 #define BOAT_FOAM_NET_INCLUDED
 
@@ -52,7 +55,8 @@ FoamNet FoamNetAhead(float2 still, float2 dx, float2 dy)
     float2 broad = float2(GustNoise(still * 0.31 + 11.0), GustNoise(still * 0.31 + 71.0)), small = float2(GustNoise(still * 1.3 + 17.0), GustNoise(still * 1.3 + 37.0));
     float2 bent = still + 2.2 * broad + 0.4 * small, turned = float2(bent.x * 0.6 - bent.y * 0.8, bent.x * 0.8 + bent.y * 0.6);
     o.uneven = 0.35 * broad.x + 0.55 * small.x + 0.55 * small.y + 0.3;
-    float2 wide = SAMPLE_TEXTURE2D_GRAD(_SeaLace, sampler_SeaDetail, turned / NetMidWide, float2(dx.x * 0.6 - dx.y * 0.8, dx.x * 0.8 + dx.y * 0.6) / NetMidWide, float2(dy.x * 0.6 - dy.y * 0.8, dy.x * 0.8 + dy.y * 0.6) / NetMidWide).rg;
+    float2 wide = SAMPLE_TEXTURE2D_GRAD(_SeaLace, sampler_SeaDetail, turned / NetMidWide, float2(dx.x * 0.6 - dx.y * 0.8, dx.x * 0.8 + dx.y * 0.6) / NetMidWide,
+        float2(dy.x * 0.6 - dy.y * 0.8, dy.x * 0.8 + dy.y * 0.6) / NetMidWide).rg;
     float2 fine = SAMPLE_TEXTURE2D_GRAD(_SeaLace, sampler_SeaDetail, bent / NetMidFine, dx / NetMidFine, dy / NetMidFine).rg;
     o.walls = float4(wide, fine);
     o.blur = sqrt(pixel * across) * 3.2 * float4(9.0 / NetMidWide, 29.0 / NetMidWide, 9.0 / NetMidFine, 29.0 / NetMidFine) + NetMidSoft;

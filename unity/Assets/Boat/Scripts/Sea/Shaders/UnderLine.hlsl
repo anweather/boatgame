@@ -1,4 +1,6 @@
-// The sheet at the line with -under-clear (UnderwaterClear.cs, drawn by Waterline.shader while the water cuts the view and while drops run after): below the line what is under water a little larger and nearer, read again from the screen's picture of what is solid; the line itself, a bright thread over a dark one, where the water climbs the glass; and on the air's side the film that runs off and the drops that run down, each showing the view upside down.
+// The sheet at the line with -under-clear (UnderwaterClear.cs, drawn by Waterline.shader while the water cuts the view and while drops run after): below the line what is
+// under water a little larger and nearer, read again from the screen's picture of what is solid; the line itself, a bright thread over a dark one, where the water climbs
+// the glass; and on the air's side the film that runs off and the drops that run down, each showing the view upside down.
 #ifndef BOAT_UNDER_LINE
 #define BOAT_UNDER_LINE
 

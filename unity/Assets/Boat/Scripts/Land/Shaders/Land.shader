@@ -539,11 +539,13 @@ Shader "Boat/Land"
                 float3 view = normalize(_WorldSpaceCameraPos - p);
                 float sheen = max(max(shine * max(sandy, beachStill), water * 1.2), max(_Wet * bare * 0.45 + damp * 0.12, puddle * 1.4));
                 sheen = max(sheen, troddenShine);
-                half3 glint = light.color * (pow(saturate(dot(n, normalize(light.direction + view))), 90.0) * light.shadowAttenuation * sunHere * 0.6) + SampleSH(reflect(-view, n)) * (0.04 + 0.5 * pow(1.0 - saturate(dot(n, view)), 5.0));
+                half3 glint = light.color * (pow(saturate(dot(n, normalize(light.direction + view))), 90.0) * light.shadowAttenuation * sunHere * 0.6) + SampleSH(reflect(-view,
+                    n)) * (0.04 + 0.5 * pow(1.0 - saturate(dot(n, view)), 5.0));
                 [branch] if (beachStill > 0.0) glint = lerp(glint, BeachMirror(n, view, light.direction, light.color * (light.shadowAttenuation * sunHere)), beachStill);
                 if (under)
                 {
-                    [branch] if (clearWater) return half4(UnderSeen(UnderLitThing(lerp(color, dot(color, half3(0.3, 0.59, 0.11)) * half3(1.12, 1.08, 1.0), 0.55 * sandy), p, n, light.shadowAttenuation, max(beachStep.x, beachStep.y)), p), 1.0);
+                    [branch] if (clearWater) return half4(UnderSeen(UnderLitThing(lerp(color, dot(color, half3(0.3, 0.59, 0.11)) * half3(1.12, 1.08, 1.0), 0.55 * sandy), p, n,
+                        light.shadowAttenuation, max(beachStep.x, beachStep.y)), p), 1.0);
                     float3 toward = normalize(p - _WorldSpaceCameraPos);
                     return half4(lerp(UnderWater(toward, _EffectTime), color * lit, AirSeen(length(p - _WorldSpaceCameraPos))), 1.0);
                 }

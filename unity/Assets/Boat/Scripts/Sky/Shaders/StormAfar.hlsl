@@ -1,4 +1,9 @@
-// A storm seen from some 20 to 70 km off (-cloud-fluff, StormsAfar.cs): drawn as one shape standing on the sea and not marched, for out there the weather map's texel is a tenth of a tower and a step of the march a third of one, so it stood as a box and then not at all. A tower of a few columns run together, its skin heads upon heads (three reads of the clouds' fine noise, and their slope lit by the sun), broken at its edge; over it the ice, laid as the level sheet it is and so seen from beneath, streaked along the wind up there and thin at its rim; a dark flat floor, also seen from beneath, and rain leaning from it; blue grey in the shade and paler the farther off. From 34 to 20 km it fills out to the marched storm's own shape, so that the march can grow before it (22 to 17 km) and it can go behind (17 to 15). HeapsDensity.hlsl lets the marched storm go over the same distances, storm by storm (StormMarched), and what cloud is marched before it hides it.
+// A storm seen from some 20 to 70 km off (-cloud-fluff, StormsAfar.cs): drawn as one shape standing on the sea and not marched, for out there the weather map's texel is a
+// tenth of a tower and a step of the march a third of one, so it stood as a box and then not at all. A tower of a few columns run together, its skin heads upon heads (three
+// reads of the clouds' fine noise, and their slope lit by the sun), broken at its edge; over it the ice, laid as the level sheet it is and so seen from beneath, streaked
+// along the wind up there and thin at its rim; a dark flat floor, also seen from beneath, and rain leaning from it; blue grey in the shade and paler the farther off. From
+// 34 to 20 km it fills out to the marched storm's own shape, so that the march can grow before it (22 to 17 km) and it can go behind (17 to 15). HeapsDensity.hlsl lets the
+// marched storm go over the same distances, storm by storm (StormMarched), and what cloud is marched before it hides it.
 #ifndef BOAT_STORM_AFAR
 #define BOAT_STORM_AFAR
 
@@ -7,7 +12,8 @@ float4 _StormAfar[3];
 float4 _StormAfarWay;
 
 static const float AfarFrom = 15000.0, AfarWhole = 17000.0, AfarMarchGoes = 17000.0, AfarMarchGone = 22000.0, AfarFullFrom = 34000.0, AfarFullWhole = 20000.0, AfarGoes = 62000.0, AfarGone = 76000.0;
-static const float AfarHeads = 11000.0, AfarHeadsFine = 2900.0, AfarHeadsFinest = 800.0, AfarHeadsHigh = 2300.0, AfarHeadsFineHigh = 420.0, AfarHeadsFinestHigh = 85.0, AfarTexels = 32.0, AfarRound = 0.46, AfarOut = 0.85, AfarBends = 0.24, AfarJoins = 0.24;
+static const float AfarHeads = 11000.0, AfarHeadsFine = 2900.0, AfarHeadsFinest = 800.0, AfarHeadsHigh = 2300.0, AfarHeadsFineHigh = 420.0, AfarHeadsFinestHigh = 85.0,
+    AfarTexels = 32.0, AfarRound = 0.46, AfarOut = 0.85, AfarBends = 0.24, AfarJoins = 0.24;
 static const float AfarWaist = 0.24, AfarFlares = 0.22, AfarLeans = 2500.0;
 static const float AfarIceReach = 2.35, AfarIceBack = 0.75, AfarIceWide = 1.3, AfarIceWider = 0.3, AfarIceMost = 0.96, AfarIceHighest = 2.6;
 static const float AfarSunGain = 1.7, AfarSunPale = 0.85, AfarSkyGain = 1.2, AfarCrease = 0.6, AfarGlowDims = 0.34, AfarBaseDark = 0.2, AfarBaseTo = 0.2;
@@ -79,7 +85,8 @@ AfarTower AfarTowerAt(float2 at, float radius, float top, float runs, float slic
     AfarTower o;
     o.deep = -1e6;
     o.out_ = float3(0.0, 0.0, 1.0);
-    o = AfarColumn(o, at, leans * rise, radius * (lerp(0.84, 1.06, full) - lerp(AfarWaist, 0.42, full) * smoothstep(0.0, 0.7, rise) + AfarFlares * smoothstep(0.68, 0.98, rise)), top, tall * 0.2, joins);
+    o = AfarColumn(o, at, leans * rise, radius * (lerp(0.84, 1.06, full) - lerp(AfarWaist, 0.42, full) * smoothstep(0.0, 0.7, rise) + AfarFlares * smoothstep(0.68, 0.98, rise)), top,
+        tall * 0.2, joins);
     o = AfarColumn(o, at, side * radius * 0.5 + leans * 0.2, radius * lerp(0.52, 0.6, full), _CloudBase + tall * lerp(0.5 + 0.2 * many, 0.8, full), tall * 0.36, joins);
     o = AfarColumn(o, at, -side * radius * 0.6 + leans * 0.1, radius * lerp(0.42, 0.5, full), _CloudBase + tall * lerp(0.36 - 0.14 * many, 0.55, full), tall * 0.26, joins);
     return AfarColumn(o, at, side * radius * 0.9, radius * 0.26, _CloudBase + tall * 0.2, tall * 0.13, joins);
@@ -161,16 +168,19 @@ float3 StormsAfar(float3 d, float3 sun, float3 sky, float3 behind)
             float3 heads = AfarHeadsAt(at, 0.0, 0.0, slice, pixel);
             float bends = 0.5 * (AfarLoose(float3(at / 16000.0, slice + 0.7)) + AfarLoose(float3(at.yx / 21000.0, slice + 0.35))) - 0.4;
             AfarTower tower = AfarTowerAt(at + radius * AfarBends * float2(0.3 * (heads.x - 0.6) + 1.2 * bends, 0.3 * (heads.y - 0.6) - bends), radius, top, runs, slice, full);
-            float iced = smoothstep(0.72, 0.97, rise), soft = pixel * 0.9 + 70.0 + 420.0 * iced * iced, cloud = smoothstep(-soft, soft, tower.deep + AfarOut * dot(heads - 0.62, tall * AfarFringe)) * AfarBaseAt(at, _CloudBase + 0.25 * tips, slice, pixel);
+            float iced = smoothstep(0.72, 0.97, rise), soft = pixel * 0.9 + 70.0 + 420.0 * iced * iced, cloud = smoothstep(-soft, soft, tower.deep + AfarOut * dot(heads - 0.62,
+                tall * AfarFringe)) * AfarBaseAt(at, _CloudBase + 0.25 * tips, slice, pixel);
             inTower = cloud * (1.0 - 0.85 * iced);
             [branch] if (cloud > 0.004)
             {
                 float3 aside = (AfarHeadsAt(at, steps, 0.0, slice, pixel) - heads) / steps, above = (AfarHeadsAt(at, 0.0, steps, slice, pixel) - heads) / steps;
                 float3 body = normalize(tower.out_), n = normalize(body - AfarRound * (1.0 - 0.6 * iced) * float3(dot(aside, tall), dot(above, tall), 0.0));
-                float broad = dot(body, toSun), lit = smoothstep(-0.55, 1.0, dot(n, toSun)) * smoothstep(-0.4, 0.3, broad + 0.6 * (heads.x - 0.6)) * lerp(0.5, 1.0, smoothstep(0.35, 0.8, 0.65 * heads.x + 0.35 * heads.y));
+                float broad = dot(body, toSun), lit = smoothstep(-0.55, 1.0, dot(n, toSun)) * smoothstep(-0.4, 0.3, broad + 0.6 * (heads.x - 0.6)) * lerp(0.5, 1.0, smoothstep(0.35,
+                    0.8, 0.65 * heads.x + 0.35 * heads.y));
                 float open = lerp(1.0 - AfarCrease, 1.0, saturate(0.5 * heads.x + 0.4 * heads.y + 0.25 * heads.z)), foot = smoothstep(-0.03, AfarBaseTo, rise + 0.22 * (heads.x - 0.6));
                 float rim = pow(saturate(-toSun.z), 3.0) * (1.0 - smoothstep(0.0, 500.0, tower.deep + dot(heads - 0.62, tall)));
-                l = sunlight * (lit * open * lerp(AfarBaseDark, 1.0, foot) + 0.5 * rim) + ambient * (lerp(open, 1.15 * open * open, 0.6) * (0.75 + 0.5 * n.y + 0.25 * dot(n.xy, body.xy)) * lerp(AfarBaseDark, 1.0, foot));
+                l = sunlight * (lit * open * lerp(AfarBaseDark, 1.0, foot) + 0.5 * rim) + ambient * (lerp(open, 1.15 * open * open, 0.6) * (0.75 + 0.5 * n.y + 0.25 * dot(n.xy,
+                    body.xy)) * lerp(AfarBaseDark, 1.0, foot));
                 [branch] if (_FlashColor.r > 0.0) l += _FlashColor.rgb * FlashGain * exp(-length(_FlashPlace.xz - _StormAfar[k].xy) / radius) * exp(-abs(high - 4000.0) / 3000.0) * 0.5;
                 sky = lerp(sky, lerp(AfarHeldLight(l, d, sun), far, air), cloud * shown);
             }

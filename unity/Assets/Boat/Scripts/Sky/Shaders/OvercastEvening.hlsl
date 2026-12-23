@@ -1,8 +1,12 @@
-// The end of a grey day (-cloud-fluff): under an overcast with the sun low the deck is one whole deck, slate and a little violet, its rolls just told, faintly rose from below toward where the sun goes down, and under its far edge the one long bar of light along the line is left as it is. Where the marched sheet was thin or torn the last sun burned through it as orange blots in a deck gone nearly black. SkyOver.hlsl asks it of every pixel over the line; a fair evening and the night are not touched. By day the bar of light under a grey deck is a cool grey and not brown (GreyDayOnTheLine), for the haze as for the sky.
+// The end of a grey day (-cloud-fluff): under an overcast with the sun low the deck is one whole deck, slate and a little violet, its rolls just told, faintly rose from
+// below toward where the sun goes down, and under its far edge the one long bar of light along the line is left as it is. Where the marched sheet was thin or torn the last
+// sun burned through it as orange blots in a deck gone nearly black. SkyOver.hlsl asks it of every pixel over the line; a fair evening and the night are not touched. By day
+// the bar of light under a grey deck is a cool grey and not brown (GreyDayOnTheLine), for the haze as for the sky.
 #ifndef BOAT_OVERCAST_EVENING
 #define BOAT_OVERCAST_EVENING
 
-static const float EveningFrom = 0.36, EveningWhole = 0.14, EveningGone = -0.16, EveningLeaves = -0.07, EveningGreyFrom = 0.25, EveningGreyWhole = 0.5, EveningThereFrom = 0.12, EveningThereWhole = 0.36;
+static const float EveningFrom = 0.36, EveningWhole = 0.14, EveningGone = -0.16, EveningLeaves = -0.07, EveningGreyFrom = 0.25, EveningGreyWhole = 0.5, EveningThereFrom = 0.12,
+    EveningThereWhole = 0.36;
 static const float EveningBarTill = 0.012, EveningDeckFrom = 0.055, EveningDeckFar = 22000.0, EveningLit = 0.17, EveningGaps = 0.05, EveningOverhead = 0.75;
 static const float EveningRoseFrom = 0.13, EveningRoseWhole = 0.02, EveningRoseLeaves = -0.03, EveningRoseGone = -0.1, EveningRoseLit = 0.4, EveningRoseFalls = 4.5;
 static const float3 EveningSlate = float3(0.9, 0.93, 1.14), EveningRose = float3(1.0, 0.4, 0.42);
@@ -28,7 +32,8 @@ static const float3 GreyLine = float3(0.87, 0.98, 1.18);
 float3 GreyDayOnTheLine(float3 seen, float3 d, float3 sun)
 {
     if (_CloudFluff <= 0.0) return seen;
-    float grey = saturate(_CloudFluff) * smoothstep(GreyDayFrom, GreyDayWhole, sun.y) * smoothstep(EveningGreyFrom, EveningGreyWhole, _SkyHere.z) * (1.0 - smoothstep(GreyLineWhole, GreyLineGone, d.y));
+    float grey = saturate(_CloudFluff) * smoothstep(GreyDayFrom, GreyDayWhole, sun.y) * smoothstep(EveningGreyFrom, EveningGreyWhole, _SkyHere.z) * (1.0 - smoothstep(GreyLineWhole,
+        GreyLineGone, d.y));
     return lerp(seen, dot(seen, Luminance709) * GreyLine, GreyLineMost * grey * smoothstep(GreyBrownFrom, GreyBrownWhole, seen.r / max(seen.b, 1e-4)));
 }
 

@@ -85,7 +85,8 @@ Shader "Boat/Reef"
                 return color * (1.0 + 0.16 * broad * saturate(1.5 - pixel * 12.0) + 0.24 * fine);
             }
 
-            static const float SkinSeenFrom = 9.0, SkinSeenGone = 3.0, SkinDeep = 0.011, HolesMany = 0.3, FoldedSkin = 6.5, SkinBlurs = 30.0, BakedShade = 3.0, UndersideFrom = 0.05, UndersideWhole = -0.6;
+            static const float SkinSeenFrom = 9.0, SkinSeenGone = 3.0, SkinDeep = 0.011, HolesMany = 0.3, FoldedSkin = 6.5, SkinBlurs = 30.0, BakedShade = 3.0, UndersideFrom = 0.05,
+                UndersideWhole = -0.6;
 
             #if defined(AIR_LOOKS)
             float Knobs(float3 p)
@@ -129,7 +130,8 @@ Shader "Boat/Reef"
                     under = UnderHere(p);
                     #if defined(AIR_LOOKS)
                     float3 dx = ddx(p), dy = ddy(p);
-                    float pixel = length(dx) + length(dy), skin = _ReefAsInLife * (1.0 - input.sways.x) * smoothstep(SkinSeenFrom, SkinSeenGone, length(p - _WorldSpaceCameraPos)) * saturate(1.6 - pixel * SkinBlurs);
+                    float pixel = length(dx) + length(dy), skin = _ReefAsInLife * (1.0 - input.sways.x) * smoothstep(SkinSeenFrom, SkinSeenGone,
+                        length(p - _WorldSpaceCameraPos)) * saturate(1.6 - pixel * SkinBlurs);
                     [branch] if (under)
                     {
                         [branch] if (skin > 0.0)
@@ -160,7 +162,8 @@ Shader "Boat/Reef"
                     float gathered = clamp(1.0 + squeeze * 0.4 * saturate(deep / 0.7) * exp(-deep / 6.0), 0.75, 1.6);
                     sunHere *= gathered * gathered * 1.2;
                 }
-                half3 lit = light.color * ((saturate(dot(n, light.direction)) * lerp(0.55, 0.85, _ReefAsInLife) + lerp(0.3, 0.05, _ReefAsInLife)) * sunHere) + SampleSH(n) * lerp(1.1, 0.9, _ReefAsInLife);
+                half3 lit = light.color * ((saturate(dot(n, light.direction)) * lerp(0.55, 0.85, _ReefAsInLife) + lerp(0.3, 0.05, _ReefAsInLife)) * sunHere) + SampleSH(n) * lerp(1.1,
+                    0.9, _ReefAsInLife);
                 lit *= lerp(0.16, 1.0, smoothstep(-0.7, 0.25, n.y));
                 half3 color = input.color.rgb * lit;
                 if (under)

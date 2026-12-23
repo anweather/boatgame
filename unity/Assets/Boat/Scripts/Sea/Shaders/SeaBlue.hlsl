@@ -14,7 +14,8 @@ static const half3 BlueLum = half3(0.2126, 0.7152, 0.0722);
 static const half3 BlueDeep = half3(0.0125, 0.074, 0.172), BlueDull = half3(0.0155, 0.059, 0.14), BlueDullStirred = half3(0.0135, 0.059, 0.112);
 static const float BlueNoonLight = 1.4, BlueEased = 0.2, BlueGainMost = 2.0, BlueNightKept = 0.32, BlueStormKept = 0.55;
 static const float BlueSunLow = 0.03, BlueSunHigh = 0.3;
-static const half3 BlueDusk = half3(0.0050, 0.0054, 0.0092), BlueBacks = half3(0.0, 0.0065, 0.0075), BlueAway = half3(0.0, 0.0055, 0.0125), BlueBehindLit = half3(0.003, 0.026, 0.031), BlueRose = half3(1.34, 0.91, 0.98);
+static const half3 BlueDusk = half3(0.0050, 0.0054, 0.0092), BlueBacks = half3(0.0, 0.0065, 0.0075), BlueAway = half3(0.0, 0.0055, 0.0125), BlueBehindLit = half3(0.003, 0.026, 0.031),
+    BlueRose = half3(1.34, 0.91, 0.98);
 static const float BlueMirrorNear = 0.45, BlueMirrorFrom = 0.08, BlueMirrorFull = 0.6, BlueMirrorMost = 0.6, BlueGrazingFull = 0.04, BlueGrazingNone = 0.3, BlueSoft = 0.22;
 static const half3 BlueOverSand = half3(1.0, 1.3, 1.05), BlueThin = half3(0.11, 0.43, 0.62);
 static const float BlueThinFrom = 0.3, BlueThinFull = 1.2, BlueThinSteepFrom = 0.07, BlueThinSteepFull = 0.24;
@@ -66,7 +67,8 @@ half3 BlueWater(half3 light, float sunY, float into, float stirred, float gloom,
         * (1.0 - saturate(gloom))) * (1.0 + into * BlueIntoTurn);
     float seen = 1.0 + into * (into > 0.0 ? BlueIntoLit : BlueIntoDark);
     float glow = saturate(_Afterglow.x);
-    half3 low = BlueDusk * (1.0 + 0.5 * into) + BlueAway * ((1.0 - sunward) * (1.0 - glow)) + BlueBehindLit * ((1.0 + 0.6 * into) * BlueBehind * (1.0 - glow)) + BlueBacks * saturate(into) * lerp(1.0, BlueDuskBacks, glow);
+    half3 low = BlueDusk * (1.0 + 0.5 * into) + BlueAway * ((1.0 - sunward) * (1.0 - glow)) + BlueBehindLit * ((1.0 + 0.6 * into) * BlueBehind * (1.0 - glow)) + BlueBacks *
+        saturate(into) * lerp(1.0, BlueDuskBacks, glow);
     return lerp(BlueSeen(low), water * white * gain * seen * BlueDim(gloom), BlueSunUp(sunY));
 }
 
@@ -77,7 +79,8 @@ float BlueMirror(float facing, float sigma, float into, float up, float sunY, fl
     float grazing = 1.0 - smoothstep(BlueGrazingFull, BlueGrazingNone, up);
     float day = min(share, BlueMirrorMost) * lerp(lerp(BlueMirrorNear, BlueGrazingMore, grazing), lerp(1.0, BlueGrazingMore, grazing),
         smoothstep(BlueMirrorFrom, BlueMirrorFull, share)) * (1.0 - 0.5 * max(into, 0.0));
-    float low = share * lerp(lerp(lerp(lerp(BlueLowMirrors, BlueBehindMirrors, BlueBehind), BlueLowSunward, sunward), BlueDuskMirrors, saturate(_Afterglow.x)), 1.0, smoothstep(BlueLowFrom, BlueLowFull, share))
+    float low = share * lerp(lerp(lerp(lerp(BlueLowMirrors, BlueBehindMirrors, BlueBehind), BlueLowSunward, sunward), BlueDuskMirrors, saturate(_Afterglow.x)), 1.0,
+        smoothstep(BlueLowFrom, BlueLowFull, share))
         + BlueLowGrazing * grazing * BlueBehind * (1.0 - saturate(_Afterglow.x)) * (1.0 - saturate(_Night.x));
     return lerp(low, day, BlueSunUp(sunY));
 }
