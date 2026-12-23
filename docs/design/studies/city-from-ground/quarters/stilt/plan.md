@@ -76,7 +76,8 @@ The first four are held by tests (`StiltQuarterTests`); the rest by how the code
 
 ## Rounds
 
-Every picture was looked at full size, and the worst things in it mended.
+Rounds 1 to 7 each took the views being mended, looked at full size; the whole set of 26 was taken in round 8, looked over side by side,
+and the lane, the dusk and the raft lane taken once more after it.
 
 1. **First stand.** The outline and the reflections held. Wrong: thatch patched like camouflage, every pole the same red, wall
    wear in stair-steps, jars like robots, a bare market.
