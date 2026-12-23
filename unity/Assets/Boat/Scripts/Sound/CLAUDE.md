@@ -73,6 +73,11 @@ the switch the loops' pitches bend a quarter as far (`RecordedParts.Pitch`), the
 and what only the ear can settle: `../../../../../docs/research/sound/T181.md`. Cost: the banks 4.8 MB in the build;
 362 s of loops as floats (32 MB) once made. `core/Tests.Sound/PartsMixerTests`.
 
+**Everything at once, `-ears` (brief 221; a part of `-all-new`):** brings `-sound-2` and `-sound-3` with it, and every kind of sound a
+level of its own (`EarLevels`, by the voice's group; 1 for all without the switch), written by the bench. Stand in ten places and listen
+with no Unity: `node tools/sound/hear.mjs [place]`; ask a machine what it hears: `node tools/sound/sound.mjs listen <wav>`, `critic <folder>`
+(`../../../../../docs/research/sound/ears.md`, with where it may be believed). `core/Tests.Sound/EarLevelsTests`.
+
 **The old song and the great storm, `-song` (#1628, #1648; off by default, the user's ear decides):** the tune is data
 (`OldSong`: a note's pitch, length and syllable; `Timed` lays it in seconds), sung by `SungVoice` (a pitch that slides and
 drifts, harmonics weighed by the mouth's shape, breath; a `Singer` a voice), played by `SongPlayers` (the shell, five

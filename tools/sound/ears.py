@@ -132,7 +132,7 @@ class Ears:
         self.loaded = {}
         import torch
         self.torch = torch
-        torch.set_num_threads(max(1, (os.cpu_count() or 2)))
+        torch.set_num_threads(int(os.environ.get('EARS_THREADS') or os.cpu_count() or 2))
 
     def folder(self, model):
         from huggingface_hub import snapshot_download
@@ -202,6 +202,15 @@ class Ears:
         v = unit(v.numpy())
         np.save(to, v)
         return v
+
+    def kept(self, name, w, ear):
+        to = os.path.join(KEPT, '%s-%s.npz' % (name, hashlib.sha1(np.round(w * 32767).astype(np.int16).tobytes()).hexdigest()[:20]))
+        if os.path.exists(to):
+            return dict(np.load(to))
+        h = ear(w)
+        os.makedirs(KEPT, exist_ok=True)
+        np.savez(to, **h)
+        return h
 
     def hear(self, x, which=('clap', 'cnn', 'ast')):
         x = level(x[: int(MOST * RATE)])

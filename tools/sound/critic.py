@@ -8,7 +8,7 @@ import picture
 
 RATE = picture.RATE
 THIRDS = 1000.0 * 2.0 ** (np.arange(-14, 11) / 3.0)
-HUM_DB, HUM_SHARE, CLICK, HOLE_DB, REPEATS, EVEN_DB = 12.0, 0.8, 14.0, 8.0, 0.25, 0.35
+HUM_DB, HUM_SHARE, CLICK, HOLE_DB, REPEATS, EVEN_DB, SILENT_SHARE = 12.0, 0.8, 14.0, 8.0, 0.25, 0.35, 0.15
 
 
 def weighed(x):
@@ -94,6 +94,11 @@ def seconds_that_jump(x):
     return out
 
 
+def goes_on(x):
+    e = picture.db(picture.envelope(x, 0.05))
+    return bool(len(x) > 4 * RATE and np.mean(e < np.percentile(e, 95) - 30) < SILENT_SHARE)
+
+
 def set_measures(clips):
     rows = [thirds(x) for x in clips]
     swings = [v for v in (swing(x) for x in clips) if v is not None]
@@ -112,6 +117,8 @@ def stretches(at):
 
 def finds(x, real=None, steady=True):
     said, weight = [], 0.0
+    bed = goes_on(x)
+    steady = steady and bed
     loud = loudness(x)
     peak = float(np.max(np.abs(x))) if len(x) else 0.0
     if loud < -70:
@@ -126,7 +133,7 @@ def finds(x, real=None, steady=True):
     if c and len(c) <= 12:
         said.append('a click at %s s' % ', '.join(str(t) for t in c[:4]))
         weight += 1.5
-    back, lag = fingerprint.comes_back(x) if len(x) > 6 * RATE else (0.0, 0.0)
+    back, lag = fingerprint.comes_back(x) if bed and len(x) > 6 * RATE else (0.0, 0.0)
     if back > REPEATS:
         said.append('the same stretch comes back every %.1f s (%.0f%% alike): longer loop, or more takes' % (lag, 100 * back))
         weight += 2

@@ -75,6 +75,7 @@ if (isMain) {
         process.stdout.write(d);
         if (d.toString().includes('the bench: ') && !args.includes('--no-open')) opened(`http://localhost:${port}/${place}`);
       });
+      for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => server.kill());
       server.on('close', (code) => (process.exitCode = code ?? 0));
     }
   }

@@ -17,6 +17,8 @@ SPACES = ['clap', 'cnn', 'ast']
 NATURE = ['lapping', 'surf', 'rain', 'roof-rain', 'stream', 'falls', 'wind', 'leaves', 'fire', 'night']
 NEAREST = 3
 TRUSTED = 0.8
+WRONGED = 0.25
+VERSIONS = ('now', 'second', 'recorded', 'ears')
 PROBES = os.path.join(ears.MODELS, 'probes.npz')
 PROVED_SECONDS = 20.0
 BAD_EACH = 4
@@ -204,6 +206,13 @@ def prove():
     out['alive']['a_fault_never_met'] = never_met(real, bad)
     out['alive']['made_kinds'] = 'twin: the same spectrum, no life; bubbled: rising chirps laid on; looped: 4 s going round'
     np.savez(PROBES, **probes, **{'any/%s' % k: v for k, v in probe_without(real, bad, []).items()})
+    texts = s['words']['place'] + s['words']['wrong']
+    words, middle = usual(E, texts, real)
+    out['real_called_wrong_in_words'] = {n: round(float(np.mean([texts[int(np.argmax(words @ ears.one(real[(n, c)]['clap']) - middle))] in s['words']['wrong'] for c in sets[n]])), 2) for n in sets if n != 'tap'}
+    said = list(s['places'])
+    words, middle = usual(E, list(s['places'].values()), real)
+    ranks = [rank_of(E, h, words, middle, said.index(s['place_of_set'][n])) for (n, _), h in real.items() if n in s['place_of_set']]
+    out['places'] = {'first': round(float(np.mean([r == 1 for r in ranks])), 2), 'in_the_first_three': round(float(np.mean([r <= 3 for r in ranks])), 2), 'of': len(ranks), 'places': len(said)}
     out['generations'] = generations(E, s, out)
     with open(PROOF, 'w', encoding='utf-8') as f:
         json.dump(out, f, indent=1)
@@ -213,7 +222,23 @@ def prove():
 CRACKLES = ('fire', 'boards', 'thunder', 'market', 'night')
 
 
+def usual(E, texts, real):
+    words = E.words(texts)
+    return words, np.stack([ears.one(h['clap']) for h in real.values()]).dot(words.T).mean(0)
+
+
+def rank_of(E, h, words, middle, own):
+    return list(np.argsort(-(words @ ears.one(h['clap']) - middle))).index(own) + 1
+
+
+def place_of(name, s):
+    parts = os.path.splitext(name)[0].split('-')
+    return parts[0] if parts[0] in s['places'] and len(parts) > 1 and parts[1] in VERSIONS else None
+
+
 def set_of(name, s):
+    if place_of(name, s):
+        return None
     hits = [k for k in s['ours'] if name.startswith(k)]
     return s['ours'][max(hits, key=len)] if hits else None
 
@@ -227,9 +252,10 @@ class Listener:
         w = self.s['words']
         self.place, self.wrong = w['place'], w['wrong']
         self.at = {space: {} for space in SPACES}
+        self.hold = {}
         for n, clips in self.sets.items():
             for c in clips:
-                h = heard(self.E, ears.real(c, self.s))
+                h = self.hold[(n, c)] = heard(self.E, ears.real(c, self.s))
                 for space in SPACES:
                     self.at[space][(n, c)] = ears.one(h[space])
         self.probes = probes() if os.path.exists(PROBES) else {}
@@ -255,18 +281,19 @@ class Listener:
         return {'nearest': nearest[:3], 'own': None if own is None else round(own, 2)}
 
     def words(self, h, asked=()):
-        texts = self.place + self.wrong + list(asked)
-        v = self.E.words(texts) @ ears.one(h['clap'])
+        texts = list(dict.fromkeys(self.place + self.wrong + list(asked)))
+        words, middle = usual(self.E, texts, self.hold)
+        v = words @ ears.one(h['clap']) - middle
         order = np.argsort(-v)
         return [(texts[i], round(float(v[i]), 2)) for i in order], set(self.wrong)
 
     def odd_seconds(self, x48):
-        n, hop = 2 * ears.RATE, ears.RATE
+        n = hop = 2 * ears.RATE
         starts = list(range(0, min(len(x48), int(40 * ears.RATE)) - n + 1, hop))
         if len(starts) < 6:
             return []
         w = np.stack([ears.level(x48[i: i + n]) for i in starts])
-        h = self.E.ear_cnn(w)
+        h = self.E.kept('odd', w, self.E.ear_cnn)
         middle = ears.unit(np.median(h['cnn'], axis=0))
         off = 1 - h['cnn'] @ middle
         usual, wide = np.median(off), 1.48 * np.median(np.abs(off - np.median(off))) + 0.02
@@ -275,10 +302,10 @@ class Listener:
         for i in np.argsort(-off):
             if off[i] < usual + 4 * wide or len(out) == 3:
                 break
-            if any(abs(i - j) < 3 for j, _ in out):
+            if any(abs(2 * int(i) - j) < 4 for j, _ in out):
                 continue
             new = np.argmax(h['cnn_tags'][i] - base)
-            out.append((int(i), '%s (%.2f)' % (self.classes[new], h['cnn_tags'][i][new])))
+            out.append((2 * int(i), '%s (%.2f)' % (self.classes[new], h['cnn_tags'][i][new])))
         return sorted(out)
 
     def listen(self, path, names=None, seconds=True, asked=()):
@@ -287,14 +314,14 @@ class Listener:
         h = self.E.hear(x48[: int(PROVED_SECONDS * ears.RATE)])
         names = names or set_of(os.path.basename(path), self.s)
         words, wrong = self.words(h, asked)
-        steady = not (names and set(names) & set(CRACKLES))
+        steady = critic.goes_on(x) and not (names and set(names) & set(CRACKLES))
         real = self.measures(names) if names else None
         found = critic.finds(x, real, steady)
         out = {'clip': os.path.basename(path), 'hears': self.tags(h), 'words': words[:5], 'asked': [w for w in words if w[0] in asked],
                'near': self.near(h, names), 'alive': self.life(h, names), **found}
-        if words[0][0] in wrong:
+        if words[0][0] in wrong and self.words_sure(names):
             out['finds'].append('by words it is nearest "%s"' % words[0][0])
-            out['weight'] += 1.5
+            out['weight'] += 1.5 if names else 0.7
         if names and self.proof:
             if out['near']['own'] > 1:
                 out['finds'].append('it lies outside its real recordings (%.2f of their reach)' % out['near']['own'])
@@ -311,8 +338,43 @@ class Listener:
             for t, what in out['odd'] if steady else []:
                 out['finds'].append('at %d s something else is heard: %s' % (t, what))
                 out['weight'] += 0.5
+        self.as_a_place(h, os.path.basename(path), out)
+        self.drowned(path, out)
         out['weight'] = round(out['weight'], 1)
         return out
+
+    def as_a_place(self, h, name, out):
+        said = self.s['places']
+        own = place_of(name, self.s)
+        if not own:
+            return
+        words, middle = usual(self.E, list(said.values()), self.hold)
+        v = words @ ears.one(h['clap']) - middle
+        order = [list(said)[i] for i in np.argsort(-v)]
+        out['place'] = {'rank': order.index(own) + 1, 'of': len(order), 'near': round(float(v[list(said).index(own)]), 2), 'first': order[0]}
+        if out['place']['rank'] > 3:
+            out['finds'].insert(0, 'not known for where it is ("%s" comes %d of %d); it is more like "%s"' % (said[own], out['place']['rank'], len(order), said[order[0]]))
+            out['weight'] += 0.4 * out['place']['rank']
+
+    def words_sure(self, names):
+        rows = (self.proof or {}).get('real_called_wrong_in_words', {})
+        return all(rows.get(n, 0.0) <= WRONGED for n in names or [])
+
+    def drowned(self, path, out):
+        list_ = os.path.join(os.path.dirname(path), 'levels.json')
+        name = os.path.splitext(os.path.basename(path))[0]
+        leads = self.s['leads'].get(name.split('-')[0])
+        if not leads or not os.path.exists(list_):
+            return
+        with open(list_, encoding='utf-8') as f:
+            levels = json.load(f).get(name, {})
+        if leads not in levels:
+            return
+        loudest = max(levels, key=levels.get)
+        over = levels[loudest] - levels[leads]
+        if loudest != leads and over > 3:
+            out['finds'].append('the %s here lies %.0f dB under the %s' % (leads.lower(), over, loudest.lower()))
+            out['weight'] += over / 5
 
     def life(self, h, names):
         if not self.probes:
@@ -360,7 +422,7 @@ def clips_of(paths):
 
 
 def flags(args):
-    paths, named = [], {'--as': None, '--ask': [], '--out': None, '--title': None}
+    paths, named = [], {'--as': None, '--ask': [], '--out': None, '--title': None, '--shard': None, '--rows': None}
     i = 0
     while i < len(args):
         if args[i] == '--ask':
@@ -386,13 +448,25 @@ def main(argv):
     elif argv[0] in ('listen', 'critic'):
         paths, named = flags(argv[1:])
         names = named['--as'].split(',') if named['--as'] else None
-        L = Listener()
+        clips = clips_of(paths)
         rows = []
-        for p in clips_of(paths):
-            rows.append(L.listen(p, names, asked=named['--ask']))
-            if argv[0] == 'listen':
-                print(told(rows[-1]), flush=True)
-        if argv[0] == 'critic':
+        if named['--shard']:
+            mine, of = map(int, named['--shard'].split('/'))
+            clips = clips[mine::of]
+        if argv[0] == 'critic' and named['--rows'] and not named['--shard']:
+            for f in sorted(os.listdir(named['--rows'])):
+                with open(os.path.join(named['--rows'], f), encoding='utf-8') as held:
+                    rows += json.load(held)
+        else:
+            L = Listener()
+            for p in clips:
+                rows.append(L.listen(p, names, asked=named['--ask']))
+                if argv[0] == 'listen':
+                    print(told(rows[-1]), flush=True)
+        if named['--shard']:
+            with open(os.path.join(named['--rows'], named['--shard'].replace('/', '-') + '.json'), 'w', encoding='utf-8') as f:
+                json.dump(rows, f)
+        elif argv[0] == 'critic':
             text = table(rows, named['--title'] or 'What the machine hears')
             if named['--out']:
                 with open(named['--out'] + '.md', 'w', encoding='utf-8') as f:

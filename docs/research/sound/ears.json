@@ -390,5 +390,36 @@
   "thunder": [
    "thunder"
   ]
+ },
+ "places": {
+  "oar": "sailing a small wooden boat on the open sea in a breeze",
+  "anchor": "a boat at anchor on a calm sea at night, water lapping at the hull",
+  "beach": "gentle waves on a sandy beach at dawn with sea birds",
+  "fire": "sitting by a crackling campfire near the sea in the evening",
+  "wood": "wind gusting through the leaves of a forest",
+  "market": "a busy open air market with many people talking",
+  "lane": "a quiet village lane at night with crickets",
+  "roof": "inside a small hut while rain falls on the roof",
+  "gale": "on the deck of a sailing ship in a strong gale",
+  "storm": "a violent storm at sea with thunder and heavy rain",
+  "below": "inside the hull of an old wooden ship at night, timbers creaking",
+  "arch": "waves echoing inside a large sea cave"
+ },
+ "leads": {
+  "fire": "Fire",
+  "roof": "Rain",
+  "wood": "Wood",
+  "market": "Town",
+  "lane": "Town",
+  "beach": "Surf"
+ },
+ "place_of_set": {
+  "fire": "fire",
+  "leaves": "wood",
+  "market": "market",
+  "night": "lane",
+  "roof-rain": "roof",
+  "surf": "beach",
+  "lapping": "anchor"
  }
 }

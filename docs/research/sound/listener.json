@@ -418,6 +418,27 @@
   },
   "made_kinds": "twin: the same spectrum, no life; bubbled: rising chirps laid on; looped: 4 s going round"
  },
+ "real_called_wrong_in_words": {
+  "lapping": 0.0,
+  "surf": 0.09,
+  "rain": 0.09,
+  "roof-rain": 0.0,
+  "stream": 0.09,
+  "falls": 0.55,
+  "wind": 0.64,
+  "leaves": 0.1,
+  "fire": 0.0,
+  "market": 0.25,
+  "night": 0.12,
+  "boards": 0.0,
+  "thunder": 0.14
+ },
+ "places": {
+  "first": 0.67,
+  "in_the_first_three": 0.89,
+  "of": 63,
+  "places": 12
+ },
  "generations": {
   "sea-calm": {
    "bubbly": {
