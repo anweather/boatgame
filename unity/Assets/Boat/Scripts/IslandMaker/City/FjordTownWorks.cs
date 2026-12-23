@@ -150,6 +150,36 @@ public static class FjordTownWorks
         return (r, new Vector3(at.x, level, at.y), Turn(along) + turned);
     }
 
+    public const float FlightSteep = 0.72f, FlightTread = 0.27f;
+
+    public static IEnumerable<(KitRecipe recipe, Vector3 corner, float turn)> Flight(FjordTownWay w, System.Func<float, float, float> height)
+    {
+        var at = new List<Vector2>();
+        for (int i = 1; i < w.line.Length; i++)
+        {
+            float length = Vector2.Distance(w.line[i - 1], w.line[i]);
+            int n = Mathf.Max(1, Mathf.RoundToInt(length / FlightTread));
+            for (int k = 0; k < n; k++) at.Add(Vector2.Lerp(w.line[i - 1], w.line[i], (k + 0.5f) / n));
+        }
+        var top = new float[at.Count];
+        for (int k = 0; k < at.Count; k++) top[k] = height(at[k].x, at[k].y);
+        for (int k = 1; k < at.Count; k++) top[k] = Mathf.Max(top[k], top[k - 1] - FlightSteep * FlightTread);
+        for (int k = at.Count - 2; k >= 0; k--) top[k] = Mathf.Max(top[k], top[k + 1] - FlightSteep * FlightTread);
+        for (int k = 0; k < at.Count; k++)
+        {
+            float ground = height(at[k].x, at[k].y);
+            float lowest = ground;
+            for (int i = Mathf.Max(0, k - 2); i <= Mathf.Min(at.Count - 1, k + 2); i++) lowest = Mathf.Min(lowest, height(at[i].x, at[i].y));
+            if (top[k] - lowest < 0.24f && top[k] - ground < 0.04f) continue;
+            var along = (at[Mathf.Min(k + 1, at.Count - 1)] - at[Mathf.Max(0, k - 1)]).normalized;
+            var r = Recipe("a stone step", FlightTread, w.width, k);
+            r.Begin(KitPart.Stair, CityLooks.Dulled);
+            float half = w.width * 0.5f + 0.06f * U(k, 3351);
+            r.Box(U(k, 3353) < 0.5f ? CityLooks.Dulled : CityLooks.Rubble, new Vector3(-FlightTread * 0.62f, lowest - top[k] - 0.45f, -half), new Vector3(FlightTread * 0.62f, 0.02f, half));
+            yield return (r, new Vector3(at[k].x, top[k], at[k].y), Turn(along));
+        }
+    }
+
     static KitRecipe Well(float wide, int seed)
     {
         var r = Recipe("market well", wide, wide, seed);

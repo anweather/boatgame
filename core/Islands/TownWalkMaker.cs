@@ -16,6 +16,8 @@ public static class TownWalkMaker
         return r.rooms.GroupBy(q => Mathf.RoundToInt(q.lo.y * 5f)).OrderBy(g => g.Key).Select(g => (g.Select(q => q.lo).Aggregate(Vector3.Min), g.Select(q => q.hi).Aggregate(Vector3.Max))).ToList();
     }
 
+    public const bool PanesOut = false;
+
     public static IEnumerable<(Vector3 at, float round, Vector3 from)> Windows(KitRecipe r)
     {
         foreach (var s in r.storeys)

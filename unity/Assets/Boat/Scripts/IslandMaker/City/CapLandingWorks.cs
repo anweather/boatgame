@@ -59,7 +59,7 @@ public static class CapLandingWorks
         if (p.All(CapUse.Watch).Any(o => o.at == c.at)) ways = ways.Append(CapLandingTown.LookoutTurn * Mathf.Deg2Rad).ToArray();
         float ends = c.stair && ways.Length > 0 ? Mathf.Repeat(ways[0] + 1.1f, Round) : 99f;
         var treads = c.stair ? CapLandingKit.Treads(y => CapLanding.StemAt(c, y), 0f, c.landing, ends, 1f) : new List<Vector3>();
-        bool Climbed(Vector3 q) => treads.Any(t => q.y - t.y > -0.4f && q.y - t.y < 2.1f && new Vector2(q.x - t.x, q.z - t.z).magnitude < 1.3f);
+        bool Climbed(Vector3 q) => treads.Any(t => q.y - t.y > -0.4f && q.y - t.y < 2.1f && new Vector2(q.x - t.x, q.z - t.z).magnitude < 1.6f);
         g.shown = GrownShown.Whole;
         CapGrowth.Stem(g, s);
         CapGrowth.MossOn(g, s, 3.4f, 11, 0f, false, Climbed);
@@ -89,7 +89,7 @@ public static class CapLandingWorks
         {
             float a = Round * (k + 0.5f * U(c.Number, k, 8305)) / 7f;
             var at = CapGrowth.OnStem(s, 0.02f, a, 0.55f);
-            CapGrowth.Crowd(g, at, 1f, 1.7f * U(c.Number, k, 8306) + 0.35f, 6 + (int)(9f * U(c.Number, k, 8307)), c.Number + k, (x, z) => Ground(x, z) - 0.04f, 0.1f, q => clear(c.at + new Vector2(q.x, q.z), 0.12f + 0.25f * (q.y > 9f ? 1f : 0f)));
+            CapGrowth.Crowd(g, at, 1f, 1.7f * U(c.Number, k, 8306) + 0.35f, 6 + (int)(9f * U(c.Number, k, 8307)), c.Number + k, (x, z) => Ground(x, z) - 0.04f, 0.1f, q => !Climbed(q) && clear(c.at + new Vector2(q.x, q.z), 0.12f + 0.25f * (q.y > 9f ? 1f : 0f)));
         }
         g.shown = GrownShown.Always;
         if (c.landing <= 0f) return r;
@@ -668,7 +668,7 @@ public static class CapLandingWorks
     {
         int n = 0;
         var taken = new List<Vector2>();
-        bool Free(Vector2 at, float room) => p.Off(at) > room && p.OffWalls(at) > room * 0.95f && p.OffPlaces(at) > room * 0.6f && taken.All(o => Vector2.Distance(o, at) > room + 0.75f) && p.stalls.All(s => Vector2.Distance(s.at, at) > room + 1.3f);
+        bool Free(Vector2 at, float room) => p.Off(at) > room && p.OffWalls(at) > room * 1.3f && p.OffPlaces(at) > room * 0.6f && taken.All(o => Vector2.Distance(o, at) > room + 0.75f) && p.stalls.All(s => Vector2.Distance(s.at, at) > room + 1.3f);
         foreach (var b in p.buildings)
         {
             if (b.kit == CapLandingKit.QueenHall) continue;
@@ -831,7 +831,7 @@ public static class CapLandingWorks
                 int n = i * 71 + j;
                 var at = new Vector2(150f + 4.6f * (i + 0.9f * U(n, 1, 8431)), 120f + 4.6f * (j + 0.9f * U(n, 2, 8431)));
                 float wood = 0.5f + 0.9f * KitNoise.Noise(at.x / 19f, at.y / 19f, 8432), town = Mathf.Clamp01(p.Off(at) / 14f), h = height(at);
-                if (h < 1.7f || U(n, 3, 8431) > 0.1f + 0.62f * wood * (0.72f + 0.28f * town) || !clear(at, 0.55f) || p.OffWalls(at) < 1.7f || Vector2.Distance(at, CapLandingGround.Pool) < 16f || p.caps.Any(c => Vector2.Distance(c.at, at) < c.round * 1.9f + 0.6f) || p.stalls.Any(s => Vector2.Distance(s.at, at) < 2f)) continue;
+                if (h < 1.7f || U(n, 3, 8431) > 0.1f + 0.62f * wood * (0.72f + 0.28f * town) || !clear(at, 0.55f) || p.OffWalls(at) < 2.4f || Vector2.Distance(at, CapLandingGround.Pool) < 16f || p.caps.Any(c => Vector2.Distance(c.at, at) < c.round * 1.9f + 0.6f) || p.stalls.Any(s => Vector2.Distance(s.at, at) < 2f)) continue;
                 float roll = U(n, 4, 8431), off = Mathf.Min(p.Off(at), p.OffWalls(at));
                 var r = Recipe("undergrowth", n);
                 var g = new Grown(r);

@@ -283,6 +283,8 @@ public sealed class TownWalk
         return at.y <= water - Wades ? "under water" : "under the ground";
     }
 
+    public bool waded;
+
     static bool Took(Tile t, int c, int span) => span == Bare ? t.groundReached[c] : t.reached[span];
 
     readonly Queue<(int x, int z, int span)> open = new();
@@ -293,6 +295,7 @@ public sealed class TownWalk
         if (Took(t, c, span) || !Stands(t, cx, cz, span)) return false;
         if (span == Bare) t.groundReached[c] = true;
         else t.reached[span] = true;
+        if (span == Bare && t.ground[c] < water - Wades * 0.7f) waded = true;
         open.Enqueue((cx, cz, span));
         return true;
     }

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // The fjord town on the fjord ground's delta (C152), beside the fjord village and grown out of it over a bridge: the wharf's gabled store rows on the holm between the river and the delta's old channel, the market at the holm's head, the street north with its church, rectory and school, fishermen's cottages and boathouses on the west shore, potato terraces stepped up the west scree cone with a cotter's switchback above, three farm yards and their walled meadows on the east bank, and the fall's mill on the fan; every building's pad chosen from the ground, every row and lot measured off the ground's own edges, every choice fixed data or a fixed hash of the place.
@@ -338,6 +339,8 @@ public static class FjordTown
                 var house = plan.buildings[built].pad;
                 float behind = Mathf.Abs(Vector2.Dot(house.Along * house.size.x * 0.5f, outward)) + Mathf.Abs(Vector2.Dot(house.Across * house.size.y * 0.5f, outward));
                 int kind = use == FjordTownUse.Rectory ? 2 : style == LotStyle.Back ? 1 : Pick(mid, 844, 3);
+                float left = Mathf.Min(deepA, deepB) - set - (house.centre - mid).magnitude - behind;
+                if (kind == 0 && left - 5.2f - 1.2f < 2.6f) kind = 1;
                 var shed = kind == 0 ? (FjordTownUse.Loft, 4.6f + 1f * Unit(mid, 846), 4.6f + 0.6f * Unit(mid, 847), 4.0f + 0.9f * Unit(mid, 848), FjordTownRoof.Board) : kind == 1 ? (FjordTownUse.Woodshed, 4.5f, 3.2f, 2.3f, FjordTownRoof.Turf) : (FjordTownUse.Barn, 10f, 7f, 3.6f, FjordTownRoof.Turf);
                 float room = Mathf.Min(deepA, deepB) - set - (house.centre - mid).magnitude - behind;
                 if (room > shed.Item3 + 2.5f)
@@ -565,7 +568,7 @@ public static class FjordTown
             string name = $"the {new[] { "lower", "upper", "head" }[k]} meadow";
             plan.plots.Add(new FjordTownPlot(name, farms[k], FjordTownPlotKind.Field, Quad(g, between[k], upto[k], 2.2f, -1f), All(4, FjordTownBoundKind.DryStoneWall)));
             var o = V(TrackX(g, (between[k] + upto[k]) * 0.5f), (between[k] + upto[k]) * 0.5f);
-            plan.ways.Add(new FjordTownWay($"{name}'s gate path", FjordTownWayKind.Path, 1.6f, o + V(1.5f, 0f), o + V(8f, 0f)));
+            plan.ways.Add(new FjordTownWay($"{name}'s gate path", FjordTownWayKind.Path, 1.6f, o + V(-1f, 0f), o + V(8f, 0f)));
             plan.works.Add(new FjordTownWork($"{name}'s hay rack", FjordTownWorkKind.HayRack, o + V(20f, -6f), o + V(38f, -4f), 0.5f, 1.8f));
         }
     }
@@ -806,8 +809,59 @@ public static class FjordTown
             else if (w.kind is FjordTownWorkKind.Slipway or FjordTownWorkKind.Landing) v.ways.Add((new[] { w.from, w.to }, w.width * 0.5f));
         }
         v.pieces.AddRange(FjordTownWorks.Of(plan));
+        var worked = new GroundWorks(plan.ground.Height, (_, _) => GroundWorks.Stands(false), v.Worked());
+        foreach (var w in plan.ways)
+            if (w.kind == FjordTownWayKind.Steps) v.pieces.AddRange(FjordTownWorks.Flight(w, worked.Height));
         foreach (var b in plan.buildings) AtTheDoor(v, b);
-        return v.Gated();
+        foreach (var b in plan.buildings)
+            if (b.Home || b.use is FjordTownUse.Church or FjordTownUse.School) v.ways.Add((new[] { b.door - (b.door - b.pad.centre).normalized * 0.2f, b.door + Outward(b) * DoorstepLong }, DoorstepHalf));
+        var paths = plan.buildings.Where(b => b.use == FjordTownUse.Loft).Select(b => ToAWay(plan, b)).Where(p => p != null).ToList();
+        foreach (var path in paths) v.ways.Add((path, 0.5f));
+        v.Gated();
+        v.gates.RemoveAll(o => paths.Exists(p => FjordVillage.ToLine(p, o.at) < 0.3f) || plan.buildings.Exists(b => Vector2.Distance(o.at, b.door) < DoorstepLong));
+        return v;
+    }
+
+    const float DoorstepLong = 2.2f, DoorstepHalf = 0.9f;
+
+    static Vector2[] ToAWay(FjordTownPlan plan, FjordTownBuilding b)
+    {
+        var step = b.door + Outward(b) * DoorstepLong;
+        Vector2[] best = null;
+        foreach (var w in plan.ways)
+        {
+            if (w.kind is FjordTownWayKind.Bridge or FjordTownWayKind.Quay) continue;
+            for (int i = 1; i < w.line.Length; i++)
+                for (float t = 0f; t <= 1f; t += 0.1f)
+                {
+                    var to = Vector2.Lerp(w.line[i - 1], w.line[i], t);
+                    if (best != null && Vector2.Distance(step, to) >= Vector2.Distance(best[1], best[2]) || Vector2.Distance(step, to) > 40f) continue;
+                    if (!plan.buildings.Exists(o => Built(o, step, to))) best = new[] { b.door, step, to };
+                }
+        }
+        var side = new Vector2(-Outward(b).y, Outward(b).x);
+        for (float far = 9f; best == null && far > 4f; far -= 1f)
+            foreach (float s in new[] { 1f, -1f })
+                if (best == null && !plan.buildings.Exists(o => Built(o, step, step + side * (s * far)))) best = new[] { b.door, step, step + side * (s * far) };
+        return best;
+    }
+
+    static bool Built(FjordTownBuilding b, Vector2 from, Vector2 to)
+    {
+        int n = Mathf.CeilToInt(Vector2.Distance(from, to) / 0.4f);
+        for (int k = 0; k <= n; k++)
+        {
+            var p = Vector2.Lerp(from, to, k / (float)Mathf.Max(1, n)) - b.pad.centre;
+            if (Mathf.Abs(Vector2.Dot(p, b.pad.Along)) < b.pad.size.x * 0.5f + 0.4f && Mathf.Abs(Vector2.Dot(p, b.pad.Across)) < b.pad.size.y * 0.5f + 0.4f) return true;
+        }
+        return false;
+    }
+
+    static Vector2 Outward(FjordTownBuilding b)
+    {
+        var way = b.door - b.pad.centre;
+        float along = Vector2.Dot(way, b.pad.Along) / b.pad.size.x, across = Vector2.Dot(way, b.pad.Across) / b.pad.size.y;
+        return Mathf.Abs(along) > Mathf.Abs(across) ? b.pad.Along * Mathf.Sign(along) : b.pad.Across * Mathf.Sign(across);
     }
 
     static void AtTheDoor(SettlementPlan v, FjordTownBuilding b)

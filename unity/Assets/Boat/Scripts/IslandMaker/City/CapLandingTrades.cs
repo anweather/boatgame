@@ -104,7 +104,7 @@ public static partial class CapLandingKit
         CapGrowth.Stones(r, w, 0f, 0.55f, 0.1f, h.seed + 3, a => Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, Front * Mathf.Rad2Deg)) < 21f);
         Floored(g, w, FloorTop, Lilac);
         CapGrowth.Plate(g, new Vector3(w.at.x, high + 0.24f, w.at.z - 0.1f), w.across + 0.6f, w.deep + 0.55f, 0.36f, 3f, Quaternion.Euler(4f, 0f, 1f), h.seed);
-        var t0 = new Vector3(w.at.x + 0.3f, 0f, 7.35f);
+        var t0 = new Vector3(w.at.x + 0.3f, 0f, 7.75f);
         var tower = new WallForm { at = t0, across = 1.35f, deep = 1.3f, square = 2.3f, low = 0f, high = 6.6f, thick = 0f, flare = 0.22f, bend = 1.4f, number = h.seed + 9, sides = 28, rows = 12, look = CapGrowth.WornTuff, footLook = Tuff };
         CapGrowth.Wall(g, tower, new List<WallHole>());
         for (int row = 0; row < 7; row++) CapGrowth.Stones(r, tower, row == 0 ? -down : 0.9f * row, 0.9f * row + 0.28f, 0.1f - 0.035f * row, h.seed + 20 + row, a => row > 0 && U(h.seed + row, (int)(a * 4f), 7221) < 0.4f);
@@ -148,14 +148,18 @@ public static partial class CapLandingKit
 
     static void Entered(KitRecipe r, WallForm w, float wide, float back, float side = 0f, string leaf = null, float high = LeafHigh)
     {
-        float x = w.at.x, face = CapGrowth.OnWall(w, Front, 0.3f).z, plane = face + w.thick + 0.02f + TimberParts.LeafThick;
+        float x = w.at.x, face = CapGrowth.OnWall(w, Front, 0.3f).z, plane = Plane(w);
         float half = wide * 0.5f, inner = 0.72f * (w.across - w.thick) - KitRecipe.Body - 0.05f - side, front = plane + (wide < 2f ? KitRecipe.Body + 0.62f * wide : KitRecipe.Body + 0.06f);
         r.Door(x, wide, high, face, FloorTop);
         r.Threshold(new Vector3(x - half + 0.08f, FloorTop, face), new Vector3(x + half - 0.08f, FloorTop + high - 0.06f, front), face);
         r.Room(new Vector3(x - inner, FloorTop, front), new Vector3(x + inner, FloorTop + high, back));
         var lit = LitBy(r, w, FloorTop - 0.02f, w.high);
         DoorLight(lit, w, FloorTop);
-        for (int k = 0; k < 40; k++) lit.outline.Add(Flat(CapGrowth.OnWall(w, Round * k / 40f, 0.3f, -w.thick)));
+        for (int k = 0; k < 40; k++)
+        {
+            var ring = new[] { 0.3f, 1f, 1.75f }.Select(y => Flat(CapGrowth.OnWall(w, Round * k / 40f, y, -w.thick - 0.12f)));
+            lit.outline.Add(ring.OrderBy(q => Vector2.Distance(q, Flat(w.at))).First());
+        }
         lit.stands.Add(("inside the door", new Vector3(x, FloorTop, front + 0.1f)));
         lit.stands.Add(("the middle of the floor", new Vector3(x, FloorTop, back - 0.1f)));
         r.Within = true;
