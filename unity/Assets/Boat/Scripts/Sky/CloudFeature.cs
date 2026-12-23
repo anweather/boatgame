@@ -366,12 +366,12 @@ public class CloudFeature : ScriptableRendererFeature
             public bool rays;
         }
 
-        void Hold(RenderGraph renderGraph, bool rays)
+        void Hold(RenderGraph renderGraph, bool raysSeen)
         {
             var clouds = renderGraph.ImportTexture(history[1 - write]);
             var rays = renderGraph.ImportTexture(raysHistory[1 - write]);
             using var builder = renderGraph.AddUnsafePass<HeldData>("Clouds: held still", out var data);
-            data.rays = rays;
+            data.rays = raysSeen;
             builder.UseTexture(clouds, AccessFlags.Read);
             builder.UseTexture(rays, AccessFlags.Read);
             builder.AllowGlobalStateModification(true);
