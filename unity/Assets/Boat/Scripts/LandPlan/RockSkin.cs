@@ -78,22 +78,53 @@ public sealed class RockSkin
                     active.Add((k * ny + j) * nx + i);
                 }
         });
-        var ids = active.ToArray();
+        const int S = B + 1;
+        bool[] Asked(int id)
+        {
+            int i = id % nx, j = id / nx % ny, k = id / nx / ny;
+            var s = new bool[S * S * S];
+            var o = lo + new Vector3(i * wide, j * wide, k * wide);
+            for (int z = 0; z < S; z++)
+                for (int y = 0; y < S; y++)
+                    for (int x = 0; x < S; x++) s[(z * S + y) * S + x] = Solid(o + new Vector3(x * step, y * step, z * step));
+            return s;
+        }
+        var asked = new Dictionary<int, bool[]>();
+        var fresh = active.ToArray();
+        while (fresh.Length > 0)
+        {
+            var found = new bool[fresh.Length][];
+            Parallel.For(0, fresh.Length, a => found[a] = Asked(fresh[a]));
+            for (int a = 0; a < fresh.Length; a++) asked[fresh[a]] = found[a];
+            var next = new HashSet<int>();
+            for (int a = 0; a < fresh.Length; a++)
+                for (int side = 0; side < 6; side++)
+                {
+                    if (!Broken(found[a], side, S)) continue;
+                    int i = fresh[a] % nx, j = fresh[a] / nx % ny, k = fresh[a] / nx / ny, way = (side & 1) == 0 ? -1 : 1;
+                    if (side < 2) i += way;
+                    else if (side < 4) j += way;
+                    else k += way;
+                    int id = (k * ny + j) * nx + i;
+                    if (i >= 0 && j >= 0 && k >= 0 && i < nx && j < ny && k < nz && !asked.ContainsKey(id)) next.Add(id);
+                }
+            fresh = new int[next.Count];
+            next.CopyTo(fresh);
+        }
+        var ids = new int[asked.Count];
+        asked.Keys.CopyTo(ids, 0);
         Array.Sort(ids);
         var where = new Dictionary<int, int>();
         for (int i = 0; i < ids.Length; i++) where[ids[i]] = i;
-        const int S = B + 1;
         var solid = new bool[ids.Length][];
         var points = new Vector3[ids.Length][];
+        for (int a = 0; a < ids.Length; a++) solid[a] = asked[ids[a]];
         Parallel.For(0, ids.Length, a =>
         {
             int id = ids[a], i = id % nx, j = id / nx % ny, k = id / nx / ny;
-            var s = solid[a] = new bool[S * S * S];
+            var s = solid[a];
             var o = lo + new Vector3(i * wide, j * wide, k * wide);
             Vector3 P(int x, int y, int z) => o + new Vector3(x * step, y * step, z * step);
-            for (int z = 0; z < S; z++)
-                for (int y = 0; y < S; y++)
-                    for (int x = 0; x < S; x++) s[(z * S + y) * S + x] = Solid(P(x, y, z));
             var v = points[a] = new Vector3[B * B * B];
             Span<Vector3> hits = stackalloc Vector3[12], slopes = stackalloc Vector3[12];
             for (int z = 0; z < B; z++)
@@ -152,6 +183,16 @@ public sealed class RockSkin
                     }
         }
         return this;
+    }
+
+    static bool Broken(bool[] s, int side, int S)
+    {
+        int at = (side & 1) == 0 ? 0 : S - 1;
+        bool first = s[side < 2 ? at : side < 4 ? at * S : at * S * S];
+        for (int u = 0; u < S; u++)
+            for (int v = 0; v < S; v++)
+                if (s[side < 2 ? (u * S + v) * S + at : side < 4 ? (u * S + at) * S + v : (at * S + u) * S + v] != first) return true;
+        return false;
     }
 
     void Quad(bool turned, int a, int b, int c, int d)

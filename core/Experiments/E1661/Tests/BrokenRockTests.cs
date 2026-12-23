@@ -77,6 +77,25 @@ public class BrokenRockTests
         Assert.That(flat / (float)scars, Is.GreaterThan(0.9f));
     }
 
+    [Test]
+    public void TheSkinHasNoHoles()
+    {
+        var (tree, falls) = Made("basalt");
+        var skin = new RockSkin(tree, falls.gone, Curtain).Made(lo - Vector3.one * 2f, hi + Vector3.one * 2f, 0.4f);
+        var sides = new Dictionary<(int, int), int>();
+        for (int t = 0; t < skin.tris.Count; t += 3)
+            for (int k = 0; k < 3; k++)
+            {
+                int a = skin.tris[t + k], b = skin.tris[t + (k + 1) % 3];
+                sides[(Mathf.Min(a, b), Mathf.Max(a, b))] = sides.TryGetValue((Mathf.Min(a, b), Mathf.Max(a, b)), out int n) ? n + 1 : 1;
+            }
+        foreach (var ((a, _), n) in sides)
+        {
+            var p = skin.at[a];
+            if (n == 1 && p.x > lo.x && p.x < hi.x && p.y > lo.y && p.y < hi.y && p.z > lo.z && p.z < hi.z) Assert.Fail($"an open side at {p.x:0.0} {p.y:0.0} {p.z:0.0}");
+        }
+    }
+
     static (RockSettling settled, RockBreaking broken, RockFalls falls) Settled()
     {
         var (tree, falls) = Made("basalt");

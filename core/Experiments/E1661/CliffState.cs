@@ -231,5 +231,5 @@ public sealed class CliffState
         return at.y < 1.3f + 0.7f * broad ? Mix(rock, stain * 0.8f, 0.8f) : rock;
     }
 
-    static Glow Grass(float s, Vector3 at, float broad, float grain) => new Glow(0.085f + 0.02f * broad, 0.115f + 0.015f * broad, 0.035f) * (0.85f + 0.3f * grain + 0.2f * N(at.x / 1.9f, at.z / 1.9f, 78));
+    static Glow Grass(float s, Vector3 at, float broad, float grain) => new Glow(0.062f + 0.015f * broad, 0.074f + 0.01f * broad, 0.028f) * (0.85f + 0.3f * grain + 0.2f * N(at.x / 1.9f, at.z / 1.9f, 78));
 }
