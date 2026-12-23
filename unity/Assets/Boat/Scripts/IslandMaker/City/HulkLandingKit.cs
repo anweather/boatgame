@@ -1386,7 +1386,7 @@ public static class HulkLandingKit
         foreach (float x in new[] { -1f, 1f })
         {
             RigShapes.Bunting(g, new Vector3(xc + 0.5f * x, 6.6f, 21.6f), new Vector3(xc + 5.6f * x, 3f, 11f), 0.7f, 5 + (int)x);
-            RigShapes.Bunting(g, new Vector3(xc + 0.5f * x, 7.2f, 22.4f), new Vector3(xc + 5f * x, Quarter + 1f, CabinAt), 0.8f, 15 + (int)x);
+            RigShapes.Bunting(g, new Vector3(xc + 0.5f * x, 9.4f, 22.4f), new Vector3(xc + 5f * x, Quarter + 1f, CabinAt), 0.8f, 15 + (int)x);
         }
         r.canopies.Add(new KitCanopy(new Vector3(xc, 4f, 27.5f), 4f));
     }
@@ -1462,6 +1462,7 @@ public static class HulkLandingKit
         var head = foot + new Vector3(0f, 36f, 0.5f);
         g.Tube(new[] { foot - Vector3.up * 0.2f, foot + Vector3.up * 6f, foot + Vector3.up * TopHigh, foot + Vector3.up * (TopHigh + 0.4f), foot + Vector3.up * 22f, head }, t => t < 0.45f ? 0.56f : t < 0.65f ? 0.42f : 0.36f - 0.25f * (t - 0.65f) / 0.35f, 12, (_, j) => j % 2 == 0 ? OldTar : OldPlank);
         for (int k = 0; k < 6; k++) RigShapes.Fender(g, foot + Vector3.up * (1.6f + 2.1f * k), Vector3.up, 0.56f, 0.09f, k);
+        var top = foot + Vector3.up * TopHigh;
         int steps = Mathf.RoundToInt(TopHigh / 0.21f);
         float turns = 2.6f, end = -0.5f * Mathf.PI;
         Vector3 At(float t, float reach, float up = 0f)
@@ -1476,18 +1477,22 @@ public static class HulkLandingKit
             RigShapes.Slab(g, k % 5 == 2 ? Fresh : k % 3 == 0 ? OldPlank : Plank, At(t, 1.15f), new Vector3(1.3f, 0.07f, 0.4f), Quaternion.Euler(0f, -a * Mathf.Rad2Deg, 0f));
             if (k % 3 == 0) RigShapes.Spar(g, At(t, StairReach), At(t, StairReach, 0.98f), 0.06f, 0.05f, OldPlank, 5);
         }
+        r.climbs.Add(new KitClimb("the stair round the mast", Enumerable.Range(0, steps).Select(k => At((k + 0.5f) / steps, 1.15f, 0.035f)).Append(top + new Vector3(Mathf.Cos(end + 0.45f), 0f, Mathf.Sin(end + 0.45f)) * 1.25f)));
         g.shown = GrownShown.Always;
         g.Tube(Enumerable.Range(0, 49).Select(i => At(i / 48f, StairReach, 0.95f)).ToArray(), _ => 0.03f, 5, (_, _) => Rope, null, false);
         g.Tube(Enumerable.Range(0, 49).Select(i => At(i / 48f, StairReach, -0.08f)).ToArray(), _ => 0.07f, 5, (_, _) => OldTar, null, false);
-        var top = foot + Vector3.up * TopHigh;
         const float reach = 2.7f;
-        bool Way(float a) => Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, end * Mathf.Rad2Deg - 24f)) < 27f;
+        const float opened = 140f;
+        bool Way(float a) => Mathf.Repeat(end * Mathf.Rad2Deg - a * Mathf.Rad2Deg, 360f) < opened;
         g.Sheet(26, 5, (i, j) =>
         {
             float a = RigShapes.Round * i / 26f, q = j switch { 0 => 0.4f, 1 => 0.55f, 2 => reach, 3 => reach, 4 => 1.95f, _ => 0.4f };
             return top + new Vector3(Mathf.Cos(a) * q, j switch { 0 => -1.3f, 1 => -0.16f, 2 => -0.16f, _ => 0f }, Mathf.Sin(a) * q);
         }, (i, j) => j == 2 ? Red : j < 2 ? OldTar : i % 3 == 0 ? OldPlank : Plank, true, false, (i, j) => j is 1 or 4 && Way(RigShapes.Round * (i + 0.5f) / 26f));
         g.Tube(Enumerable.Range(0, 27).Select(i => top + new Vector3(Mathf.Cos(RigShapes.Round * i / 26f) * (reach - 0.08f), 1.02f, Mathf.Sin(RigShapes.Round * i / 26f) * (reach - 0.08f))).ToArray(), _ => 0.05f, 6, (_, _) => Plank, null, false);
+        Vector3 Lip(float back, float up) => top + new Vector3(Mathf.Cos(end - back * Mathf.Deg2Rad) * 1.99f, up, Mathf.Sin(end - back * Mathf.Deg2Rad) * 1.99f);
+        g.Tube(Enumerable.Range(0, 13).Select(i => Lip(12f + (opened - 12f) * i / 12f, 0.95f)).Append(top + new Vector3(Mathf.Cos(end - opened * Mathf.Deg2Rad) * 0.5f, 0.95f, Mathf.Sin(end - opened * Mathf.Deg2Rad) * 0.5f)).ToArray(), _ => 0.03f, 5, (_, _) => Rope, null, false);
+        for (int i = 0; i < 5; i++) RigShapes.Spar(g, Lip(12f + (opened - 12f) * i / 4f, 0f), Lip(12f + (opened - 12f) * i / 4f, 1f), 0.06f, 0.05f, OldPlank, 5);
         for (int i = 0; i < 20; i++)
         {
             float a = RigShapes.Round * i / 20f;
