@@ -1,6 +1,8 @@
 // The new looks of the sky as compiled variants (#1647): the one place that says which looks each keyword draws (SkyLooks.cs sets it
 // once, from the same switches). A look a variant leaves out is a constant 0 here, so the compiler drops every line that asks for it; its
-// number is read only where it is drawn. A pass that draws no look names no keyword and compiles once.
+// number is read only where it is drawn. A pass that draws no look names no keyword and compiles once. The steady dusk (#1518, SunsDisc.cs)
+// comes with every look and is a constant too: asked at each sample of the march by a number, it cost 4 ms a frame at 1080p with nothing on.
+// The slow sun or the blue sunset alone draw with the mix (SkyLooks.For).
 #ifndef BOAT_SKY_LOOKS
 #define BOAT_SKY_LOOKS
 
@@ -67,6 +69,12 @@ static const float _MoonSilver = 0.0;
 float _FogDrifts;
 #else
 static const float _FogDrifts = 0.0;
+#endif
+
+#if defined(SKY_ALL) || defined(SKY_MIXED) || defined(SKY_HEAPS) || defined(SKY_FLUFF) || defined(SKY_LOW_SUN) || defined(SKY_SEA) || defined(SKY_COMBED) || defined(SKY_GLOW)
+static const float _DuskSteady = 1.0;
+#else
+static const float _DuskSteady = 0.0;
 #endif
 
 #ifdef SKY_ALL
