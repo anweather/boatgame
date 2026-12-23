@@ -1,4 +1,6 @@
 // The sky bench's plain parts (#1547): a shader pass's program taken out of its .shader file (its shared HLSLINCLUDE first, as Unity does), the camera's basis from a yaw, pitch and field of view, the globals packed into the uniform block as the compiled shader lays it out, the tone curve's numbers read from the game's own file, and a linear picture written as an sRGB PNG.
+import { mkdirSync, existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { deflateSync, crc32 } from 'node:zlib';
 
 export function passProgram(shaderText, index = 0) {
@@ -147,4 +149,66 @@ export function linearToRgb(floats, width, height) {
   for (let i = 0; i < width * height; i++)
     for (let c = 0; c < 3; c++) rgb[i * 3 + c] = Math.round(srgb(floats[i * 4 + c]) * 255);
   return rgb;
+}
+
+const alive = (pid) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return e.code === 'EPERM';
+  }
+};
+
+const held = [];
+
+export function oneAtATime(lock, work, patience = 600000) {
+  if (held.includes(lock)) return work();
+  mkdirSync(dirname(lock), { recursive: true });
+  const until = Date.now() + patience;
+  for (;;) {
+    try {
+      writeFileSync(lock, String(process.pid), { flag: 'wx' });
+      break;
+    } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+    }
+    let holder = 0;
+    try {
+      holder = Number(readFileSync(lock, 'utf8'));
+    } catch {
+      continue;
+    }
+    if (holder && !alive(holder)) rmSync(lock, { force: true });
+    else if (Date.now() > until) throw new Error(`waited ${patience / 1000} s for ${lock}, held by ${holder}`);
+    else Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+  }
+  held.push(lock);
+  try {
+    return work();
+  } finally {
+    held.splice(held.indexOf(lock), 1);
+    rmSync(lock, { force: true });
+  }
+}
+
+export function madeWhole(folder, sign, make) {
+  if (existsSync(`${folder}/${sign}`)) return folder;
+  const making = `${folder}.making-${process.pid}`;
+  rmSync(making, { recursive: true, force: true });
+  mkdirSync(making, { recursive: true });
+  try {
+    make(making);
+    try {
+      renameSync(making, folder);
+    } catch {
+      if (!existsSync(`${folder}/${sign}`)) {
+        rmSync(folder, { recursive: true, force: true });
+        renameSync(making, folder);
+      }
+    }
+  } finally {
+    rmSync(making, { recursive: true, force: true });
+  }
+  return folder;
 }
