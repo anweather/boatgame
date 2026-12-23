@@ -1,4 +1,4 @@
-// A bake of the weather map round the view (B488): the regional weather and its sheets, a texel each of WeatherCells.At on the bake's own copy of the weather's systems, the storms the sea reads, and the tops, storms and rain of each of the clouds' ceiling cells, so it can be worked out on a worker and come out the same as on the frame's thread.
+// A bake of the weather map round the view (B488): the regional weather and its sheets, a texel each of WeatherCells.At on the bake's own copy of the weather's systems, the storms the sea reads, the same map as the sky draws it (a shower with a dark base and its rain under it, in place of a front's wide sheet), and the tops, storms and rain of each of the clouds' ceiling cells, so it can be worked out on a worker and come out the same as on the frame's thread.
 using System;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -8,7 +8,7 @@ public sealed class WeatherMapBake
     public const int Texels = 128, CeilingCells = 32, CeilingReach = 3, TexelsACeiling = Texels / CeilingCells;
     public const float TowersBroad = 1.6f;
 
-    public readonly uint[] weather = new uint[Texels * Texels], sheets = new uint[Texels * Texels];
+    public readonly uint[] weather = new uint[Texels * Texels], drawn = new uint[Texels * Texels], sheets = new uint[Texels * Texels];
     public readonly byte[] storms = new byte[Texels * Texels];
     public readonly byte[] tops = new byte[CeilingCells * CeilingCells], storm = new byte[CeilingCells * CeilingCells], rain = new byte[CeilingCells * CeilingCells];
     public readonly WeatherCells.Systems systems = new();
@@ -52,6 +52,7 @@ public sealed class WeatherMapBake
                 var xz = new Vector2(x0 + (i + 0.5f) * texel, z0 + (j + 0.5f) * texel);
                 var l = (forced is { } f ? forcedAt(f, xz, seed) : WeatherCells.At(seed, xz, drift, systems)).Seen;
                 weather[j * Texels + i] = Weather(l);
+                drawn[j * Texels + i] = Drawn(l);
                 sheets[j * Texels + i] = Sheets(l);
             }
     }
@@ -62,12 +63,14 @@ public sealed class WeatherMapBake
         Array.Clear(tops, 0, tops.Length);
         Array.Clear(storm, 0, storm.Length);
         Array.Clear(rain, 0, rain.Length);
-        Gather(weather, sheets, tops, storm, rain);
+        Gather(drawn, sheets, tops, storm, rain);
     }
 
     public static uint Weather(WeatherCells.Local seen) => Packed(B(seen.humidity), B(seen.tops), B(seen.Dark), B(seen.overcast));
 
-    public static uint Sheets(WeatherCells.Local seen) => Packed(B(seen.high), B(seen.mid), B(seen.rainSheet), B(seen.stratus));
+    public static uint Drawn(WeatherCells.Local seen) => Packed(B(seen.humidity), B(seen.tops), B(Mathf.Max(seen.Dark, Showers.Darkness * seen.shower)), B(seen.overcast));
+
+    public static uint Sheets(WeatherCells.Local seen) => Packed(B(seen.high), B(seen.mid), B(seen.rainSheet - Showers.Heavy * seen.shower), B(seen.stratus));
 
     public static byte B(float v) => (byte)(Mathf.Clamp01(v) * 255f);
 

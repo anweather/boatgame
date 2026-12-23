@@ -4,13 +4,13 @@ using UnityEngine;
 // The showers of a fair afternoon (GLOSSARY; the brief of 2026-12-23, a sunset one can watch, and showers): over the open sea some of the heaped clouds grow tall and dark in the afternoon and rain for two to five minutes on a patch 1.8 to 3 km wide, which drifts downwind with its cloud, so a crew sees it come over the water as a grey veil under one cloud and can sail round it. Its sign is the cloud itself, tall for Grows seconds before its first drop. Each site of a lattice (showerKm apart) has at most one an afternoon: the seed says on which afternoons any come (DryDays have none), at which sites (showers), where, at what hour of the sky's own, how wide and how long. It stands only where the sky has heaped clouds (Heaped: not in dry clear air, not under a deck, a front's rain or a storm), none is born over an island, and none begins in a world's first QuietMinutes. The fogs and the calms are planned without them. A pure function of the seed, the clock, the place and the pace (D2).
 public static class Showers
 {
-    public static readonly WeatherSetting Share = new("showers", 0.9f, 0f, 1f, "the share of the sea's places with a shower on a showery afternoon (0 takes them away)", "showers {0:0.##}", 0.05f);
+    public static readonly WeatherSetting Share = new("showers", 0.8f, 0f, 1f, "the share of the sea's places with a shower on a showery afternoon (0 takes them away)", "showers {0:0.##}", 0.05f);
     public static readonly WeatherSetting Apart = new("showerKm", 3.5f, 2f, 20f, "how far apart the places are that may have one, in km", "{0:0.#} km apart", 1f);
 
     public const float FromHour = 12.5f, ToHour = 17.5f, DryDays = 0.2f, QuietMinutes = 30f;
     public const float LeastSeconds = 120f, MostSeconds = 300f, LeastRadius = 900f, MostRadius = 1500f;
     public const float Grows = 120f, Begins = 60f, Ends = 60f, Shrinks = 90f, Drift = 8f, Edge = 500f;
-    public const float Heavy = 0.8f, Tall = 0.55f, Damp = 0.62f, SeenWithin = 30000f, OffLand = 500f, LooksForLand = 7000f;
+    public const float Heavy = 1f, Darkness = 1f, Tall = 0.55f, Damp = 0.62f, SeenWithin = 30000f, OffLand = 500f, LooksForLand = 7000f;
     const float DryFrom = 0.3f, DryTo = 0.38f, DeckFrom = 0.8f, DeckTo = 0.9f, GreyFrom = 0.35f, GreyTo = 0.55f;
     const long DayKey = 1L << 14;
     const int SaltDay = 30, SaltComes = 31, SaltEast = 32, SaltNorth = 33, SaltHour = 34, SaltWide = 35, SaltLasts = 36;

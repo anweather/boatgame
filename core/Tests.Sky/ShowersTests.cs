@@ -1,4 +1,4 @@
-// The showers of a fair afternoon (Showers): none in a world's first half hour; each two to five minutes on a patch 1 to 3 km wide, its heap grown tall a minute or more before its first drop, drifting with the clouds; in the afternoon by the sky's own hour, slowed or not; none born over an island, none where the sky has no heaped clouds; dry beside one and wet under it; the same for everyone; and with none asked for, the weather, the fogs and the calms are as they were.
+// The showers of a fair afternoon (Showers): none in a world's first half hour; each two to five minutes on a patch 1 to 3 km wide, its heap grown tall a minute or more before its first drop, drifting with the clouds; in the afternoon by the sky's own hour, slowed or not; none born over an island, none where the sky has no heaped clouds; dry beside one and wet under it; the same for everyone; and with none asked for, the weather, the fogs and the calms are as they were; the sky draws its rain where it falls, and the sea's waves know no storm.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -160,5 +160,17 @@ public sealed class ShowersTests
                 Assert.That(Fog.Plan(1, i, 0, g, site, pace).start, Is.EqualTo(Fog.Plan(1, i, 0, g, site, dry).start));
                 Assert.That(Calm.Plan(1, i, 0, g, site, pace, 0f).start, Is.EqualTo(Calm.Plan(1, i, 0, g, site, dry, 0f).start));
             }
+    }
+
+    [Test]
+    public void TheSkysMapDrawsItsRainWhereItFallsAndTheSeasMapKnowsNoStorm()
+    {
+        var under = new WeatherCells.Local { humidity = 0.62f, tops = 0.5f, rainSheet = Showers.Heavy, shower = 1f }.Seen;
+        Assert.That((WeatherMapBake.Drawn(under) >> 16) & 255u, Is.EqualTo(255u), "a dark base with its rain under it");
+        Assert.That((WeatherMapBake.Sheets(under) >> 16) & 255u, Is.EqualTo(0u), "no front's wide grey sheet");
+        Assert.That((WeatherMapBake.Weather(under) >> 16) & 255u, Is.EqualTo(0u), "no storm's sea");
+        var front = new WeatherCells.Local { humidity = 0.8f, mid = 1f, rainSheet = 0.7f }.Seen;
+        Assert.That(WeatherMapBake.Drawn(front), Is.EqualTo(WeatherMapBake.Weather(front)), "with none about the two maps are one");
+        Assert.That((WeatherMapBake.Sheets(front) >> 16) & 255u, Is.EqualTo((uint)WeatherMapBake.B(0.7f)));
     }
 }

@@ -329,7 +329,7 @@ public static class Program
         bake.Begin(seed, x0, z0, texel, drift, systems);
         bake.Rows(0, n, everywhere, HeldWeather.InPatches);
         bake.Gathered();
-        Packed("_CloudRegion", bake.weather, n);
+        Packed("_CloudRegion", bake.drawn, n);
         Packed("_CloudRegion2", bake.sheets, n);
         const int cells = WeatherMapBake.CeilingCells * WeatherMapBake.CeilingCells;
         float[] share = new float[cells], across = new float[cells], into = new float[cells];
