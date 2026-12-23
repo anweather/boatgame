@@ -65,7 +65,7 @@ function spotOf(eye, look, who) {
     const x = eye[0] + (side * Math.cos(a) - back * Math.sin(a)) * 0.85, z = eye[2] + (-side * Math.sin(a) - back * Math.cos(a)) * 0.85;
     body.set(x, eye[1] ?? undefined, z);
     const y = body.at[1], held = body.held(x, y, z);
-    if (!out.length || (Math.abs(y - out[0][1]) < 0.35 && held.deep < 0.01)) out.push([x, y, z]);
+    if (!out.length || (Math.abs(y - out[0][1]) < 0.35 && Math.abs(body.floor(x, z, y + 0.6) - y) < 0.05 && held.deep < 0.01)) out.push([x, y, z]);
   }
   return out[who % out.length];
 }
