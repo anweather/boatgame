@@ -74,6 +74,7 @@
     <GameModuleFile Include="$(Game)Paths/PathStones.cs"                                  Module="paths" />
     <GameModuleFile Include="$(Game)Paths/PathVerge.cs"                                   Module="paths" />
     <GameModuleFile Include="$(Game)Paths/Trodden/TroddenBits.cs"                         Module="paths" />
+    <GameModuleFile Include="$(Game)Paths/Trodden/TroddenLook.cs"                         Module="paths" />
     <GameModuleFile Include="$(Game)Paths/Trodden/TroddenMap.cs"                          Module="paths" />
     <GameModuleFile Include="$(Game)Paths/Trodden/TroddenShapes.cs"                       Module="paths" />
     <GameModuleFile Include="$(Game)Paths/Trodden/TroddenSite.cs"                         Module="paths" />
@@ -856,6 +857,7 @@
     <GameModuleFile Include="$(Game)Land/Raising/RaisingStepMade.cs"                      Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/RocksStepMade.cs"                        Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/SkyOpenStepMade.cs"                      Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/TroddenBitsStepMade.cs"                  Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/WaterfallStepMade.cs"                    Module="land" />
     <GameModuleFile Include="$(Game)Land/SandHands.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/SandPatchPlan.cs"                                Module="land" />

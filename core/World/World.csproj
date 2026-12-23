@@ -360,6 +360,7 @@
     <Compile Include="$(Game)Land/Raising/GroundStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/CliffRockStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/RocksStepMade.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Raising/TroddenBitsStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/PathStonesStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/WaterfallStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/OldShrineStepMade.cs" Link="Game/%(Filename)%(Extension)" />

@@ -12,6 +12,7 @@ public static class BeachLand
     const float Reach = 700f;
 
     static string folder;
+    static bool village;
     static readonly List<string> textures = new(), globals = new();
 
     static string F(float v) => float.IsFinite(v) ? v.ToString("R", CultureInfo.InvariantCulture) : "0";
@@ -69,10 +70,10 @@ public static class BeachLand
 
     static IslandPlan Plan(string place, int seed) => place switch
     {
-        "home" => IslandPlan.Home(seed),
+        "home" or "village" => IslandPlan.Home(seed),
         "coral" => IslandPlan.Wreck(seed),
         "black" => IslandPlan.Forest(seed),
-        _ => throw new ArgumentException($"no beach {place}: home, coral or black"),
+        _ => throw new ArgumentException($"no beach {place}: home, village, coral or black"),
     };
 
     public static int Make(string into, string place, int seed)
@@ -80,6 +81,13 @@ public static class BeachLand
         folder = into;
         Directory.CreateDirectory(folder);
         PlanFacesFilled.Fill();
+        village = place == "village";
+        if (village)
+        {
+            TroddenLook.Shown = true;
+            IslandWorld.Current.GrowHome(true);
+            HomeVillageLaid.Fill();
+        }
         IslandPlan.FocusSeed = seed;
         var plan = Plan(place, seed);
         var island = new RaisedIsland(plan, seed);
@@ -108,6 +116,7 @@ public static class BeachLand
 
     static (Vector2 shore, Vector2 inland) Frame(string place, IslandPlan plan, RaisedIsland island, Func<Vector2, float> high)
     {
+        if (place == "village") return (plan.village - plan.centre, -plan.villageWay.normalized);
         var rocks = island.Of<RocksStep.Made>().rocks;
         var best = (score: float.MaxValue, shore: Vector2.zero, inland: Vector2.up);
         float middle = Mathf.Atan2(plan.villageWay.x, plan.villageWay.y);
@@ -358,6 +367,22 @@ public static class BeachLand
         Global("_Columns", p.columns);
         Global("_LitterShare", p.litterShare);
         Global("_PathFarLook", 45f, 90f, 0.16f, 0.12f);
-        Global("_PathNearRect", 0f, 0f, 0f, 0f);
+        if (!village) Global("_PathNearRect", 0f, 0f, 0f, 0f);
+        else Village(plan);
+    }
+
+    static void Village(IslandPlan plan)
+    {
+        var g = plan.VillageGround;
+        float[] F4(byte[] b) => Array.ConvertAll(b, v => v / 255f);
+        Texture("_VillageGround", g.width, g.height, 4, F4(g.rgba));
+        Global("_VillageGroundRect", g.Rect.x, g.Rect.y, g.Rect.z, g.Rect.w);
+        var near = PathNear.Of(plan.WornPaths(), plan.centre);
+        Texture("_PathNear", near.wide, near.deep, 4, F4(near.cells));
+        Global("_PathNearRect", near.Rect.x, near.Rect.y, near.Rect.z, near.Rect.w);
+        Texture("_PathKinds", PathNear.Kinds, PathEarthLook.Rows, 4, F4(PathEarthLook.Bytes()));
+        var t = g.trodden;
+        Texture("_TroddenMap", t.wide, t.deep, 4, F4(t.rgba));
+        Global("_TroddenRect", t.Rect.x, t.Rect.y, t.Rect.z, t.Rect.w);
     }
 }

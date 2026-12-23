@@ -5,12 +5,13 @@ public sealed partial class GroundLookStep : RaisingStep
     public sealed partial class Made
     {
         public GroundPalette palette;
-        public Texture2D layers, shade, village, path, kinds;
+        public Texture2D layers, shade, village, path, kinds, trodden;
         public Vector4 layersRect, shadeRect, villageRect, pathRect, grownLook;
     }
 
     static readonly int PalmShadeId = Shader.PropertyToID("_PalmShade"), PalmShadeRectId = Shader.PropertyToID("_PalmShadeRect");
     static readonly int VillageId = Shader.PropertyToID("_VillageGround"), VillageRectId = Shader.PropertyToID("_VillageGroundRect");
+    static readonly int TroddenId = Shader.PropertyToID("_TroddenMap"), TroddenRectId = Shader.PropertyToID("_TroddenRect");
     static readonly int PathNearId = Shader.PropertyToID("_PathNear"), PathNearRectId = Shader.PropertyToID("_PathNearRect"), PathKindsId = Shader.PropertyToID("_PathKinds"), PathFarLookId = Shader.PropertyToID("_PathFarLook");
     static readonly int LayersId = Shader.PropertyToID("_GroundLayers"), LayersRectId = Shader.PropertyToID("_GroundLayersRect"), GrownLookId = Shader.PropertyToID("_GrownLook");
     static readonly int SandId = Shader.PropertyToID("_Sand"), GrassId = Shader.PropertyToID("_Grass"), LushId = Shader.PropertyToID("_Lush"), DryId = Shader.PropertyToID("_Dry");
@@ -54,6 +55,14 @@ public sealed partial class GroundLookStep : RaisingStep
             g.villageRect = village.Rect;
             shading.SetTexture(VillageId, g.village);
             shading.SetVector(VillageRectId, g.villageRect);
+            if (village.trodden is { } trodden)
+            {
+                g.trodden = RaisedIsland.Map("Trodden ground", trodden.wide, trodden.deep, TextureFormat.RGBA32);
+                g.trodden.SetPixelData(trodden.rgba, 0);
+                g.trodden.Apply(false, true);
+                shading.SetTexture(TroddenId, g.trodden);
+                shading.SetVector(TroddenRectId, trodden.Rect);
+            }
         }
         var pathNear = g.pathNear;
         if (pathNear != null)
@@ -114,6 +123,7 @@ public sealed partial class GroundLookStep : RaisingStep
         RaisedIsland.Destroy(g.village);
         RaisedIsland.Destroy(g.path);
         RaisedIsland.Destroy(g.kinds);
+        RaisedIsland.Destroy(g.trodden);
         RaisedIsland.Destroy(g.layers);
     }
 

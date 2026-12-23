@@ -3,11 +3,7 @@
 #define BOAT_TRODDEN_GROUND
 
 TEXTURE2D(_TroddenMap);
-float4 _TroddenRect;
 float4 _TroddenWet;
-half4 _TroddenEarth;
-half4 _TroddenSand;
-half4 _TroddenStone;
 
 struct TroddenHere
 {
@@ -85,14 +81,14 @@ float TroddenCracks(float2 q, float pixel)
     return (1.0 - smoothstep(0.01, 0.05 + pixel * 12.0, second - first)) * TroddenSeen(0.05, pixel);
 }
 
-half4 TroddenMapAt(float2 q)
+half4 TroddenMapAt(float2 q, float4 rect)
 {
-    float2 uv = (q - _TroddenRect.xy) * _TroddenRect.zw;
+    float2 uv = (q - rect.xy) * rect.zw;
     half4 map = SAMPLE_TEXTURE2D_LOD(_TroddenMap, sampler_LinearClamp, uv, 0);
     return all(uv > 0.0) && all(uv < 1.0) ? map : half4(0.0, 0.5, 0.0, 0.0);
 }
 
-TroddenHere TroddenAt(float2 q, half4 map, half3 under, float pixel, float flat)
+TroddenHere TroddenAt(float2 q, half4 map, half3 under, half3 bare, half3 sand, half3 rock, float pixel, float flat)
 {
     TroddenHere here;
     float3 broad = TroddenNoise(q * 0.42 + 3.0), middle = TroddenNoise(q * 1.7 + 41.0), clump = TroddenNoise(q * 6.1 + 17.0), grit = TroddenNoise(q * 23.0 + 5.0), fine = TroddenNoise(q * 71.0 + 9.0);
@@ -102,16 +98,16 @@ TroddenHere TroddenAt(float2 q, half4 map, half3 under, float pixel, float flat)
     float dark = saturate((0.5 - map.g) * 2.0), pale = saturate((map.g - 0.5) * 2.0), litter = map.b;
     float soak = _TroddenWet.x, pools = _TroddenWet.y, dried = _TroddenWet.z;
 
-    half3 loose = _TroddenEarth.rgb * (0.88 + 0.3 * middle.x) * lerp(half3(1.0, 1.0, 1.0), half3(1.06, 0.97, 0.88), broad.x);
-    half3 smoothed = _TroddenEarth.rgb * half3(0.74, 0.71, 0.68) * (0.86 + 0.22 * broad.x + 0.1 * middle.x);
+    half3 loose = bare * (0.88 + 0.3 * middle.x) * lerp(half3(1.0, 1.0, 1.0), half3(1.06, 0.97, 0.88), broad.x);
+    half3 smoothed = bare * half3(0.74, 0.71, 0.68) * (0.86 + 0.22 * broad.x + 0.1 * middle.x);
     half3 earth = lerp(loose, smoothed, packed);
     float blown = smoothstep(0.5, 0.78, middle.x * 0.6 + broad.x * 0.4 + 0.2 * (clump.x - 0.5)) * (1.0 - 0.85 * packed);
-    earth = lerp(earth, _TroddenSand.rgb * (0.86 + 0.1 * grit.x), blown * 0.6);
+    earth = lerp(earth, sand * (0.86 + 0.1 * grit.x), blown * 0.6);
     earth *= 1.0 + (clump.x - 0.5) * lerp(0.34, 0.13, packed) * seenClump + (grit.x - 0.5) * lerp(0.6, 0.28, packed) * seenGrit + (fine.x - 0.5) * lerp(0.62, 0.36, packed) * seenFine;
 
     float ashy = smoothstep(0.35, 0.8, pale) * packed * (1.0 - litter);
-    half3 sooty = half3(0.045, 0.04, 0.036) * (0.8 + 0.5 * grit.x), ash = half3(0.46, 0.44, 0.41) * (0.8 + 0.35 * clump.x), drift = lerp(_TroddenSand.rgb * 1.02, ash, ashy);
-    float seep = saturate(dark * 1.25 + (clump.x - 0.5) * 0.5 * dark + (middle.x - 0.5) * 0.4 * dark), dusted = saturate(pale * 1.25 + (clump.x - 0.5) * 0.7 * pale + (grit.x - 0.5) * 0.5 * pale);
+    half3 sooty = half3(0.045, 0.04, 0.036) * (0.8 + 0.5 * grit.x), ash = half3(0.36, 0.34, 0.315) * (0.62 + 0.45 * clump.x + 0.2 * middle.x), drift = lerp(sand * 1.02, ash, ashy);
+    float seep = saturate(dark * 1.25 + (clump.x - 0.5) * 0.5 * dark + (middle.x - 0.5) * 0.4 * dark), dusted = saturate(pale * 1.05 + (middle.x - 0.5) * 0.9 * pale + (clump.x - 0.5) * 0.9 * pale + (grit.x - 0.5) * 0.6 * pale);
     float soot = smoothstep(0.62, 0.95, seep);
     earth = lerp(earth, earth * half3(0.5, 0.45, 0.4), seep * 0.9);
     earth = lerp(earth, sooty, soot);
@@ -120,8 +116,8 @@ TroddenHere TroddenAt(float2 q, half4 map, half3 under, float pixel, float flat)
     float2 slope = clump.yz * 0.05 * lerp(1.0, 0.45, packed) * seenClump + grit.yz * 0.1 * lerp(1.0, 0.4, packed) * seenGrit + middle.yz * 0.02;
     float tint, tintSmall;
     float edge = saturate(1.0 - abs(map.r - 0.42) * 2.6) * step(0.02, map.r);
-    float4 stones = TroddenPebbles(q, 0.23, 0.0, 0.1 * few + 0.13 * edge + 0.025 * packed + 0.05 * step(0.02, map.r), pixel, tint);
-    float4 crumbs = TroddenPebbles(q, 0.062, 31.0, 0.42 * few + 0.4 * edge + 0.09 * packed + 0.15 * litter + 0.14 * step(0.02, map.r), pixel, tintSmall);
+    float4 stones = TroddenPebbles(q, 0.23, 0.0, 0.1 * few + 0.13 * edge + 0.025 * packed + 0.02 * step(0.02, map.r), pixel, tint);
+    float4 crumbs = TroddenPebbles(q, 0.062, 31.0, 0.42 * few + 0.4 * edge + 0.09 * packed + 0.15 * litter + 0.05 * step(0.02, map.r), pixel, tintSmall);
     float cracks = smoothstep(0.2, 0.36, map.a + (clump.x - 0.5) * 0.12) * (1.0 - smoothstep(0.62, 0.7, map.a)) * smoothstep(0.4, 0.62, middle.x + 0.12) * packed * (1.0 - saturate(soak * 2.0)) * (1.0 - soot);
     [branch] if (cracks > 0.02) earth *= 1.0 - 0.5 * cracks * smoothstep(0.38, 0.6, clump.x) * TroddenCracks(q + (float2(middle.x, broad.x) - 0.5) * 0.3 + clump.yz * 0.006, pixel);
 
@@ -138,7 +134,8 @@ TroddenHere TroddenAt(float2 q, half4 map, half3 under, float pixel, float flat)
         color *= 1.0 - 0.25 * strewn;
         color = lerp(color, husk, saturate(max(strand * 0.95, mean)));
     }
-    half3 stone = _TroddenStone.rgb * lerp(half3(0.42, 0.41, 0.4), half3(0.95, 0.92, 0.86), tint) * (0.86 + 0.28 * grit.x), crumb = lerp(_TroddenEarth.rgb * 0.8, _TroddenStone.rgb, tintSmall * tintSmall) * (0.8 + 0.4 * tintSmall);
+    half3 stone = rock * lerp(half3(0.42, 0.41, 0.4), half3(0.95, 0.92, 0.86), tint) * (0.86 + 0.28 * grit.x), crumb = lerp(lerp(under, bare, over) * 0.78, rock, 0.55 * tintSmall * tintSmall) * (0.86 + 0.3 * tintSmall);
+    stone = lerp(stone, lerp(under, bare, over), 0.34);
     color *= 1.0 - 0.38 * stones.y * (1.0 - stones.x);
     color *= 1.0 - 0.28 * crumbs.y * (1.0 - crumbs.x);
     color = lerp(color, crumb, crumbs.x * 0.85);
@@ -151,9 +148,9 @@ TroddenHere TroddenAt(float2 q, half4 map, half3 under, float pixel, float flat)
     float dryBy = dried * saturate(0.35 + 0.9 * packed - 0.8 * map.a + (middle.x - 0.5) * 0.7);
     float wet = saturate(soak * 1.35 - dryBy * 1.3), lip = smoothstep(standing - 0.16, standing, level) * saturate(pools * 3.0 + everDamp);
     wet = max(wet, max(everDamp * 0.9, lip * 0.8));
+    wet *= smoothstep(0.0, 0.3, max(map.r, map.a) + (clump.x - 0.5) * 0.1);
     color *= lerp(1.0, lerp(0.42, 0.62, stones.x), wet);
-    float around = max(over, saturate(map.a * 4.0));
-    color = lerp(color, _TroddenEarth.rgb * half3(0.34, 0.31, 0.28), pool * 0.85);
+    color = lerp(color, bare * half3(0.34, 0.31, 0.28), pool * 0.85);
     here.color = color;
     here.slope = slope * (1.0 - pool) * (1.0 - 0.3 * wet);
     here.over = max(over, max(stones.x, pool));

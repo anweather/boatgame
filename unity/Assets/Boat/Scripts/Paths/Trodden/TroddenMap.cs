@@ -158,9 +158,9 @@ public sealed class TroddenMap
                     break;
                 case TroddenWork.Well:
                     Tread(1.4f, 3.1f);
-                    float mud = Fall(d, 0.35f, 1.35f), run = Fall(Mathf.Abs(l.x + 0.3f * Noise(p, 1.4f, 33)), 0.08f, 0.32f) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.4f, l.y)) * Fall(l.y - m.half.y, 2.6f, 4.2f);
+                    float mud = Fall(d, 0.6f, 2.1f), run = Fall(Mathf.Abs(l.x + 0.3f * Noise(p, 1.4f, 33)), 0.08f, 0.32f) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 0.4f, l.y)) * Fall(l.y - m.half.y, 3f, 4.8f);
                     float wet = Mathf.Max(mud * (0.72f + 0.35f * ragged), run);
-                    Toned(0.95f * wet, -0.5f);
+                    Toned(0.95f * wet, -0.62f);
                     Hollow(0.95f * wet);
                     break;
                 case TroddenWork.Fire:
@@ -169,6 +169,7 @@ public sealed class TroddenMap
                     Toned(Fall(d, 0.7f, 2.3f) * Mathf.Clamp01(1.6f * Noise(p, 0.8f, 38)), 0.7f);
                     Toned(Fall((l - new Vector2(m.half.x + 1f, 0.9f)).magnitude + 0.4f * ragged, 0.3f, 1.2f), 0.9f);
                     Toned(Fall(d + 0.35f * fine, 0.35f, 1.25f), -0.98f);
+                    hollow[c] *= 1f - Fall(d, 0.6f, 1.6f);
                     Litter(0.5f * Fall(d, 0.6f, 2.2f));
                     break;
                 case TroddenWork.Drips:
@@ -252,7 +253,7 @@ public sealed class TroddenMap
                     break;
                 case TroddenWork.Bench:
                     Tread(0.45f, 1.3f);
-                    Hollow(0.52f * Fall(Mathf.Abs(Mathf.Abs(l.x) - m.half.x - 0.42f), 0.08f, 0.26f) * Fall(Mathf.Abs(l.y) - m.half.y, -0.2f, 0.1f));
+                    Hollow(0.52f * Fall(Mathf.Abs(Mathf.Abs(l.x) - m.half.x - 0.42f - 0.12f * ragged), 0.06f, 0.3f) * Fall(Mathf.Abs(l.y) - m.half.y, -0.3f, 0.1f) * Mathf.Clamp01(0.5f + 1.3f * Noise(p, 0.7f, 42)));
                     break;
                 case TroddenWork.Swing:
                     Tread(0.3f, 1.4f);

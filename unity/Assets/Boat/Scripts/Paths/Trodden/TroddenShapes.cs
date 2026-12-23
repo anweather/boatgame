@@ -14,7 +14,7 @@ public sealed class TroddenTile
 public static class TroddenShapes
 {
     public const int Heaviest = 20;
-    public const float TileWide = 8f, SeenTo = 26f;
+    public const float TileWide = 8f, SeenTo = 18f, Pebble = 0.085f;
 
     public static List<TroddenTile> Tiles(TroddenBits bits, Func<Vector2, float> groundAt)
     {
@@ -115,15 +115,16 @@ public static class TroddenShapes
                 Flat(P(0f, 0.2f, -0.5f), P(0.5f, 1.2f, 0f), P(0f, 0.6f, 0.5f));
                 Flat(P(0f, 0.2f, -0.5f), P(0f, 0.6f, 0.5f), P(-0.5f, 1.4f, 0f));
                 break;
-            case TroddenShape.Stone:
-                Domed(6, 0.62f, 0.75f);
-                break;
+            case TroddenShape.Stone when Mathf.Max(b.size.x, b.size.z) < Pebble:
             case TroddenShape.Lump:
                 for (int k = 0; k < 4; k++)
                 {
                     float a = 1.5708f * k + U(2), c = a + 1.5708f;
                     Out(P(Mathf.Cos(a) * 0.5f, 0f, Mathf.Sin(a) * 0.5f), P(Mathf.Cos(c) * 0.5f, 0f, Mathf.Sin(c) * 0.5f), P(0.1f, 1f, 0f), P(0f, 0f, 0f));
                 }
+                break;
+            case TroddenShape.Stone:
+                Domed(5, 0.62f, 0.75f);
                 break;
             case TroddenShape.Float:
                 Domed(5, 0.8f, 0.8f);
@@ -149,9 +150,9 @@ public static class TroddenShapes
                 }
                 break;
             case TroddenShape.Tuft:
-                for (int k = 0; k < 9; k++)
+                for (int k = 0; k < 7; k++)
                 {
-                    float a = 0.7f * k + 6f * U(3), out_ = 0.12f + 0.4f * U(4 + k), high = 0.55f + 0.6f * U(12 + k);
+                    float a = 0.9f * k + 6f * U(3), out_ = 0.12f + 0.4f * U(4 + k), high = 0.55f + 0.6f * U(12 + k);
                     Vector3 way = new(Mathf.Cos(a), 0f, Mathf.Sin(a)), side = new(-way.z, 0f, way.x);
                     Vector3 root = way * 0.08f, tip = way * (out_ * 1.5f) + Vector3.up * high;
                     Vector3 At(Vector3 v) => P(v.x, v.y, v.z);

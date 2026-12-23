@@ -53,6 +53,7 @@ export function compiled(t) {
   const sea = join(here, 'sea.hlsl');
   dxc(sea, 'vs', 'LitPassVertex', 'sea.vert.spv');
   dxc(sea, 'ps', 'SeaFace', 'sea.frag.spv');
+  dxc(join(here, 'ground.hlsl'), 'vs', 'LitPassVertex', 'ground.vert.spv');
   dxc(join(here, 'ground.hlsl'), 'ps', 'GroundFace', 'ground.frag.spv');
   for (const [name, entry] of [['placed', 'BenchPlaced'], ['skyadded', 'SkyAdded']]) dxc(join(here, 'skylight.hlsl'), 'ps', entry, `${name}.frag.spv`);
   for (const name of ['placed', 'skyadded', 'kit', 'ground', 'sea', 'tone', 'facing', 'open', 'smooth', 'sky', 'water', 'bloom']) reflects[name] = JSON.parse(run(t.cross, [join(out, `${name}.frag.spv`), '--reflect'], t.env));
@@ -248,7 +249,7 @@ function drawn(o, folder) {
   const trodden = kit.scene?.trodden;
   if (trodden) texture('trodden', { width: trodden.width, height: trodden.height, mips: 1, data: Float32Array.from(readFileSync(join(folder, 'trodden.rgba')), (v) => v / 255) }, 'clamp', 'linear');
   const ground = {
-    _BenchGround: [trodden ? 1 : 0, kit.scene?.water ?? 0, kit.scene?.gleams ? 1 : 0, 0], _TroddenRect: trodden?.rect ?? [0, 0, 1, 1], _TroddenWet: [o.wet, o.wet, o.wet ? 0.35 : 0, 0],
+    _BenchGround: [trodden ? 1 : 0, kit.scene?.water ?? 0, kit.scene?.gleams ? 1 : 0, 0], _TroddenRect: trodden?.rect ?? [0, 0, 1, 1], _TroddenWet: [o.wet, o.wet, o.wet ? 0.35 : 0, trodden ? 1 : 0],
     ...Object.fromEntries(['earth', 'sand', 'stone'].map((n) => [`_Trodden${n[0].toUpperCase()}${n.slice(1)}`, [...(trodden?.[n] ?? [0, 0, 0]).map(linear), 1]])),
   };
   const shone = o.scene ? shineOf(kit.scene, kit.glows, o, light, sun) : {};
@@ -329,7 +330,7 @@ function drawn(o, folder) {
       seq.step('whole.vert.spv', 'smooth', reflects.smooth, { globals: eye, outputs: [`smooth${size}`], images: { _BenchFacings: `facing${size}`, _BenchOpen: `open${size}` } });
     }
     const behind = [...light.behind.map(linear), 1], water = { _BenchFlip: [1, o.asked?.in ? 1 : 0, o.lamps ? 1 : 0, o.ripple ?? 0], _BenchShallow: o.sea ? [...o.sea.slice(0, 3).map(linear), o.sea[6]] : [0.12, 0.105, 0.075, 1.3], _BenchDeepest: o.sea ? [...o.sea.slice(3, 6).map(linear), 0] : [0.045, 0.065, 0.05, 0] };
-    const lit = (into, depth, things, globals, open, sky = skyOver) => things.forEach((s, k) => seq.step('kit.vert.spv', s.ground ? 'ground' : 'kit', s.ground ? reflects.ground : reflects.kit, {
+    const lit = (into, depth, things, globals, open, sky = skyOver) => things.forEach((s, k) => seq.step(s.ground ? 'ground.vert.spv' : 'kit.vert.spv', s.ground ? 'ground' : 'kit', s.ground ? reflects.ground : reflects.kit, {
       globals: { ...globals, ...s.globals }, outputs: [into], depth, draw: kit.scene && into !== `lit${size}` ? { ...s.draw, cull: false } : s.draw, wipe: k ? [] : [...(kit.scene ? [] : [[into, behind]]), [depth, [0, 0, 0, 0]]],
       images: { _BaseMap: s.base, _MainLightShadowmapTexture: shadows[i].name, _ScreenSpaceOcclusionTexture: open, _BenchSkyLight: sky, _TroddenMap: trodden ? 'trodden' : 'white' },
     }));

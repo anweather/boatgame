@@ -262,6 +262,7 @@ public static class CommandLine
         new("-sunset-blue", "sky", "off: the low sun's sky and darks as before (a number after it: the strength, 1 when none)", "#1549"),
         new("-torch-rain-out", "land", "60 s (Torches.RainOutDefault)"),
         new("-tour", "measure", "off"),
+        new("-trodden-ground", "paths", "off: a village's ground as before"),
         new("-tour-from", "measure", "unset: 0"),
         new("-tour-lower-sail", "measure", "unset: the sail kept up"),
         new("-tour-post", "measure", "unset: the tour's own post"),

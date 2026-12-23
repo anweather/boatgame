@@ -60,6 +60,7 @@ public static class HomeVillageTrodden
         foreach (var w in plan.ways)
             if (w.line is { Length: > 1 }) s.ways.Add(new TroddenWay(w.line, w.wide * 0.5f, Mathf.Clamp01(0.6f + 0.4f * w.worn), w.kind is HomeWayKind.Shed or HomeWayKind.Yard));
         s.ways.Add(new TroddenWay(new[] { plan.site.middle - plan.site.toSea * 1.5f, plan.site.middle + plan.site.toSea * 1.5f }, 4.4f, 0.95f));
+        foreach (var c in plan.clearings) s.ways.Add(new TroddenWay(new[] { c.at, c.at + plan.site.Side * 0.3f }, Mathf.Max(c.round, TroddenMap.Yard + 0.1f)));
         if (!plan.layout.made) return s;
         var tree = plan.site.At(HomeVillageWorks.Tree.x, HomeVillageWorks.Tree.y);
         s.Mark(TroddenWork.Petals, tree, Vector2.up, PetalReach, PetalReach);

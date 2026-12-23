@@ -104,8 +104,20 @@ public static class HomeVillageLaid
         var g = new VillageGroundMap { corner = map.corner - island.centre, texel = map.texel, width = map.width, height = map.height, rgba = map.rgba };
         g.bare = VillageGroundMap.Trodden(g.corner, g.texel, g.width, g.height, g.rgba);
         foreach (WornPath path in map.paths) g.paths.Add(path);
+        if (TroddenLook.Shown) Tread(g, plan, island.centre);
         foreach (var t in HomeVillageGround.Tucked(plan)) g.plants.Add((t.at - island.centre, t.size, t.turn, (int)t.kind));
         return g;
+    }
+
+    public static void Tread(VillageGroundMap g, HomeVillagePlan plan, Vector2 centre)
+    {
+        var site = HomeVillageTrodden.Of(plan).Moved(-centre);
+        g.trodden = TroddenMap.Of(site);
+        g.loose = groundAt =>
+        {
+            var closed = HomeVillageTrodden.Closed(plan, p => groundAt(p - centre), 0f);
+            return TroddenBits.Of(site, g.trodden, new TroddenColours(), local => closed(local + centre));
+        };
     }
 
     static float Worked(IslandPlan island, Vector2 xz, float h)

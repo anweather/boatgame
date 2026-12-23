@@ -134,7 +134,7 @@ public sealed class TroddenBits
                 Strew(m, 5, 0.2f, 1.3f, p => Add(TroddenShape.Log, p, new Vector3(0.09f, 0.08f, 0.38f), Toned(Wood, 0.8f)));
                 break;
             case TroddenWork.Straw:
-                Strands(m, 130, 2.6f, Straw, 0.24f);
+                Strands(m, 90, 2.4f, Straw, 0.24f);
                 break;
             case TroddenWork.Strewn:
                 for (float y = -m.half.y; y < m.half.y; y += 0.16f)
@@ -144,7 +144,7 @@ public sealed class TroddenBits
                 }
                 break;
             case TroddenWork.Peat:
-                Strew(m, 40, 0f, 1.3f, p => Add(TroddenShape.Lump, p, new Vector3(0.06f, 0.035f, 0.05f), Peat));
+                Strew(m, 26, 0f, 1.3f, p => Add(TroddenShape.Lump, p, new Vector3(0.06f, 0.035f, 0.05f), Peat));
                 break;
             case TroddenWork.Fish:
                 Strew(m, 60, 0f, 1.5f, p => Add(TroddenShape.Petal, p, new Vector3(0.028f, 0.004f, 0.028f), Shell));
@@ -213,7 +213,7 @@ public sealed class TroddenBits
         float lng = (w.to - w.from).magnitude;
         if (lng < 0.2f) return;
         var ahead = (w.to - w.from) / lng;
-        float every = w.house ? 0.13f : 0.3f;
+        float every = w.house ? 0.17f : 0.42f;
         for (float s = 0.05f; s < lng; s += every)
         {
             count++;
@@ -235,7 +235,7 @@ public sealed class TroddenBits
 
     void Seams()
     {
-        const float every = 0.42f;
+        const float every = 0.5f;
         int n = Mathf.FloorToInt(map.wide * map.texel / every), m = Mathf.FloorToInt(map.deep * map.texel / every);
         for (int j = 0; j < m; j++)
             for (int i = 0; i < n; i++)
