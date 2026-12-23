@@ -363,6 +363,7 @@
     <Compile Include="$(Game)Look/BirdKind.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/BirdDoing.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Colony.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/ColonyHush.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Shoal.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/ReefShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/ReefGrowing.cs" Link="Game/%(Filename)%(Extension)" />
@@ -420,6 +421,7 @@
     <Compile Include="$(Game)IslandMaker/City/Villages/*.cs" Link="Game/IslandMaker/City/Villages/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/City/Things/*.cs" Link="Game/IslandMaker/City/Things/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/City/HomeVillage/*.cs" Link="Game/IslandMaker/City/HomeVillage/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Legend/*.cs" Link="Game/Legend/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Goals/*.cs" Link="Game/Goals/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Patches/*.cs" Link="Game/Patches/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Games/*.cs" Link="Game/Games/%(Filename)%(Extension)" />

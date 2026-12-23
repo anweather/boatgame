@@ -320,6 +320,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/VillagePlainPartsTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/BirdFlightTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/ColonySharedSumsTests.cs" Project="life" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/ColonyHushTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/HandLineDropTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/FishSignsOrderTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/CaughtFishSaltTests.cs" Project="life" />

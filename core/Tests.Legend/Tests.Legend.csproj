@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>legend</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <BoatModule Include="legend;world;sky;islandmaker" />
+    <BoatModule Include="air;far" Why="the sky's own sums stand on the air's and the far view's" />
+    <BoatModule Include="landplan" Why="the island maker's islands are laid clear of the plan's own, and the calm lane's ends come from it (PlanFacesFilled, R40)" />
+    <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />
+    <BoatModule Include="materials" Why="islandmaker's CityLooks.cs uses SubstanceKind.cs" />
+    <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
+    <BoatModule Include="kit" Why="islandmaker builds with the building kit, a module of its own since C164" />
+    <BoatModule Include="planfaces" Why="the islands' plan handed to the far view's and the sky's faces as the game loads (PlanFacesFilled.cs, R40)" />
+  </ItemGroup>
+</Project>

@@ -14,9 +14,10 @@ public struct ColonyNow
     public Vector2 ground;
     public Vector2? prey;
     public float alarm;
+    public ColonyHush? hush;
 }
 
-public sealed class Colony
+public sealed partial class Colony
 {
     public static float Hour => Pace.HourSeconds;
 
@@ -202,14 +203,15 @@ public sealed class Colony
         far = kind.pirate ? Mathf.Lerp(nearest, Mathf.Min(nearest + kind.range * 0.12f, furthest), u) : Mathf.Lerp(Mathf.Min(Mathf.Max(nearest, kind.range * 0.4f), furthest), furthest, u);
     }
 
-    public ColonyNow Now(float hour, double clock, float storm, Vector2? prey = null) =>
-        new() { ground = Fishing(clock, prey), prey = prey, alarm = hunter != null ? hunter.Alarm(hour, clock, storm) : 0f };
+    public ColonyNow Now(float hour, double clock, float storm, Vector2? prey = null, ColonyHush? hush = null) =>
+        new() { ground = Fishing(clock, prey), prey = prey, alarm = hunter != null ? hunter.Alarm(hour, clock, storm) : 0f, hush = hush };
 
     public BirdAt At(int bird, float hour, double clock, float storm, Vector2? prey = null) => At(bird, hour, clock, storm, Now(hour, clock, storm, prey));
 
     public BirdAt At(int bird, float hour, double clock, float storm, in ColonyNow shared)
     {
         var now = Round(bird, hour, clock, storm, shared.prey, shared.ground);
+        if (shared.hush is { } hush && now.doing != BirdDoing.Sheltering && Hushed(bird, hour, clock, storm, shared.prey, now, hush, out var still)) return still;
         if (hunter == null || now.doing == BirdDoing.Sheltering) return now;
         float alarm = shared.alarm;
         alarm *= Mathf.SmoothStep(0f, 1f, (260f - new Vector2(now.at.x - roost.x, now.at.z - roost.z).magnitude) / 220f);

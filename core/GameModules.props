@@ -394,6 +394,12 @@
     <GameModuleFile Include="$(Game)MadeIslands/NearestCity.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/PlannedSettlementGround.cs"              Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/ValleyIsleDress.cs"                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)Legend/LegendGround.cs"                              Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/LegendSettings.cs"                            Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/RocIsland.cs"                                 Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/RocOutline.cs"                                Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/RocPassing.cs"                                Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/Trail.cs"                                     Module="legend" />
     <GameModuleFile Include="$(Game)CityKinds/CityKinds.cs"                              Module="citykind" />
     <GameModuleFile Include="$(Game)Chart/Chart.cs"                                      Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartDrawing.cs"                               Module="chart" />
@@ -606,6 +612,7 @@
     <GameModuleFile Include="$(Game)Life/BirdDoing.cs"                                   Module="life" />
     <GameModuleFile Include="$(Game)Life/CaughtFish.cs"                                  Module="life" />
     <GameModuleFile Include="$(Game)Life/Colony.cs"                                      Module="life" />
+    <GameModuleFile Include="$(Game)Life/ColonyHush.cs"                                  Module="life" />
     <GameModuleFile Include="$(Game)Life/FishFight.cs"                                   Module="life" />
     <GameModuleFile Include="$(Game)Life/FishSigns.cs"                                   Module="life" />
     <GameModuleFile Include="$(Game)Life/FishingGrounds.cs"                              Module="life" />
