@@ -48,6 +48,7 @@ public sealed class MadePlace
     public Func<PlaceHour, IEnumerable<PlacePerson>> folk;
     public PlaceGlow[] glows = Array.Empty<PlaceGlow>();
     public Func<SettlementBuilding, float, (Vector3 corner, Quaternion turn)> stands = (h, _) => Upright(h);
+    public Func<IEnumerable<(string name, Vector2[] line, float half)>> ways;
     public Func<float, float> swell;
     public Func<Vector2, float> shut;
     public Func<float, IReadOnlyList<Vector3>, PlaceMoment> alive;
@@ -64,6 +65,8 @@ public sealed class MadePlace
     }
 
     public static (Vector3 corner, Quaternion turn) Upright(SettlementBuilding h) => (new Vector3(CottageDress.Corner(h).x, h.floor, CottageDress.Corner(h).y), Quaternion.Euler(0f, h.Turn, 0f));
+
+    public IEnumerable<(string name, Vector2[] line, float half)> Ways => ways != null ? ways() : Plan.ways.Select((w, i) => ($"way {i}", w.line, w.half));
 
     public SettlementPlan Plan => plan.Value;
     public ITestGround Ground => ground.Value;

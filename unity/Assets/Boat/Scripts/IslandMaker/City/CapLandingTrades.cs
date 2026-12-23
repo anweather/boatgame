@@ -117,7 +117,7 @@ public static partial class CapLandingKit
         CapGrowth.Stones(r, w, 0f, 0.55f, 0.1f, h.seed + 3, a => Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, Front * Mathf.Rad2Deg)) < 21f);
         Floored(g, w, FloorTop, Lilac);
         CapGrowth.Plate(g, new Vector3(w.at.x, high + 0.24f, w.at.z - 0.1f), w.across + 0.6f, w.deep + 0.55f, 0.36f, 3f, Quaternion.Euler(4f, 0f, 1f), h.seed);
-        var t0 = new Vector3(w.at.x + 0.3f, 0f, 7.35f);
+        var t0 = new Vector3(w.at.x + 0.3f, 0f, 7.75f);
         var tower = new WallForm { at = t0, across = 1.35f, deep = 1.3f, square = 2.3f, low = 0f, high = 6.6f, thick = 0f, flare = 0.22f, bend = 1.4f, number = h.seed + 9, sides = 28, rows = 12, look = CapGrowth.WornTuff, footLook = Tuff };
         CapGrowth.Wall(g, tower, new List<WallHole>());
         for (int row = 0; row < 7; row++) CapGrowth.Stones(r, tower, row == 0 ? -down : 0.9f * row, 0.9f * row + 0.28f, 0.1f - 0.035f * row, h.seed + 20 + row, a => row > 0 && U(h.seed + row, (int)(a * 4f), 7221) < 0.4f);
@@ -136,6 +136,7 @@ public static partial class CapLandingKit
             for (int k = 0; k < 17; k++)
             {
                 float z = 1.75f + 0.24f * k, long_ = 0.5f + 0.2f * U(h.seed, k, 7222);
+                if (Mathf.Abs(z - w.at.z) < 0.45f) continue;
                 g.Leaf(2, 3, (i, j) => new Vector3(xr + 0.05f * Mathf.Sin(2f * j + k), y - 0.03f - long_ * j / 3f, z + 0.075f * (i - 1f)), k % 3 == 0 ? CityLooks.CapFoot : CityLooks.CapRim);
             }
         }
@@ -163,7 +164,7 @@ public static partial class CapLandingKit
 
     static void Entered(KitRecipe r, WallForm w, float wide, float back, float side = 0f, string leaf = null, float high = LeafHigh)
     {
-        float x = w.at.x, face = CapGrowth.OnWall(w, Front, 0.3f).z, plane = face + w.thick + 0.02f + TimberParts.LeafThick;
+        float x = w.at.x, face = CapGrowth.OnWall(w, Front, 0.3f).z, plane = Plane(w);
         float half = wide * 0.5f, inner = 0.72f * (w.across - w.thick) - KitRecipe.Body - 0.05f - side, front = plane + (wide < 2f ? KitRecipe.Body + 0.62f * wide : KitRecipe.Body + 0.06f);
         r.Door(x, wide, high, face, FloorTop);
         r.Threshold(new Vector3(x - half + 0.08f, FloorTop, face), new Vector3(x + half - 0.08f, FloorTop + high - 0.06f, front), face);

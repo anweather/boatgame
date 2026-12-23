@@ -57,8 +57,9 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   (`SettlementMeshesKeptTests`, long, digests taken on develop's code before the change).
 - **The fjord town** (C152, #1028): `City/Villages/FjordTown` lays 111 buildings beside the fjord village on the ground it is
   handed (its marks: `fan stream`), given as one settlement plan with the village in it (key `fjord-town`); its own kinds of
-  building `City/FjordTownKit` over `City/TimberParts`, its quay, cranes, bridges and well `City/FjordTownWorks`; drawn on
-  `ClearedGround` (the fjord ground to 900 m, its trees off the ways and walls). `FjordTownTests`, `FjordTownKitTests`; tool
+  building `City/FjordTownKit` and `City/FjordTownSteads` over `City/TimberParts`, its boats, racks, stalls and yard things
+  `City/FjordTownThings` laid by the rules of `City/FjordTownLife`, its quay, cranes, bridges and well `City/FjordTownWorks`; drawn on
+  `ClearedGround` (the fjord ground to 900 m, its trees off the ways and walls). `FjordTownTests`, `FjordTownKitTests`, `FjordTownLifeTests`; tool
   `fjord-town <plan png> [section png]`; pictures without Unity by the kit bench's `scene`. The detail:
   `../../../../docs/building-kit.md`, "A northern timber town's kinds".
 - **The stilt quarter** (2026-12-23): `City/Villages/StiltQuarter` lays the stilt city's landing quarter, 55 buildings on

@@ -267,6 +267,9 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/CityWindows.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ConeKit.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/FjordTownKit.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/FjordTownLife.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/FjordTownSteads.cs"                 Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/FjordTownThings.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/FjordTownWorks.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantAlive.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantBreath.cs"                     Module="islandmaker" />

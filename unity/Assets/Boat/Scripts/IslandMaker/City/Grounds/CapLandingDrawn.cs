@@ -18,7 +18,7 @@ public static class CapLandingDrawn
 
     public static readonly MadePlace[] Places =
     {
-        new(CapLanding.Key, () => CapLanding.Settlement(Plan), Drawn, new PlaceKit(CapLandingKit.Kinds, CapLandingKit.Make, CapLandingKit.Said, CapLandingKit.Features)) { people = () => Town.homes.Sum(h => h.works.Length + h.children), folk = hour => Town.Folk(hour, TestGroundVillages.Plan(CapLanding.Key)), glows = new PlaceGlow[] { new(CapGrowth.Lantern, 0.5f), new(CapGrowth.Moss, 0.36f, 0.55f), new(CityLooks.Ember, 0.1f, burns: true) } },
+        new(CapLanding.Key, () => CapLanding.Settlement(Plan), Drawn, new PlaceKit(CapLandingKit.Kinds, CapLandingKit.Make, CapLandingKit.Said, CapLandingKit.Features)) { people = () => Town.homes.Sum(h => h.works.Length + h.children), ways = () => Plan.ways.Select(w => (w.name, w.line, w.half)), folk = hour => Town.Folk(hour, TestGroundVillages.Plan(CapLanding.Key)), glows = new PlaceGlow[] { new(CapGrowth.Lantern, 0.5f), new(CapGrowth.Moss, 0.36f, 0.55f), new(CityLooks.Ember, 0.1f, burns: true) } },
     };
 
     public static ITestGround Drawn() => new WorkedGround(CapLanding.Key, new CapLandingGround(Trodden, Greened), _ => Array.Empty<EarthPad>(), null, (_, h) => QuarterPieces.Village(TestGroundVillages.Plan(CapLanding.Key), h, CapLanding.Key), null, null, null, _ => Floors(), null, null);

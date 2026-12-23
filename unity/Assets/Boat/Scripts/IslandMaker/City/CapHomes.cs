@@ -25,6 +25,13 @@ public readonly struct CapStair
 
     public float Top => Angle(Steps + 0.35f);
 
+    public bool Covers(float angle, float low, float high, float half)
+    {
+        for (int k = 1; k < Steps; k++)
+            if (Rise * k > low - 0.05f && Rise * k - 0.37f < high + 0.05f && Mathf.Abs(Mathf.DeltaAngle(angle * Mathf.Rad2Deg, Angle(k) * Mathf.Rad2Deg)) * Mathf.Deg2Rad < half + 0.6f * pitch) return true;
+        return false;
+    }
+
     public bool Holed(float angle, float slack = 0f)
     {
         float t = Mathf.DeltaAngle(from * Mathf.Rad2Deg, angle * Mathf.Rad2Deg) * Mathf.Deg2Rad * way / pitch;
@@ -91,7 +98,7 @@ public static class CapHomes
         return new Vector3(p.x, y, p.y);
     }
 
-    public static void Stair(Grown g, CapRoom low, CapRoom high, CapStair s, int seed)
+    public static KitClimb Stair(Grown g, CapRoom low, CapRoom high, CapStair s, int seed)
     {
         bool was = g.within;
         g.within = true;
@@ -127,6 +134,7 @@ public static class CapHomes
         for (int k = 1; k < posts.Count; k++)
             foreach (float y in new[] { 0.45f, 0.8f }) CapGrowth.Rope(g, posts[k - 1] + Vector3.up * y, posts[k] + Vector3.up * y, 0.03f, 0.018f, 4);
         g.within = was;
+        return new KitClimb("the stair in the wall", Enumerable.Range(1, CapStair.Steps - 1).Select(k => At(low, s.Angle(k), CapStair.Wide * 0.5f, low.floor + s.Rise * k)));
     }
 
     public static void Decked(Grown g, CapRoom room, CapStair? stair, string look, string other, float thick)
@@ -289,6 +297,8 @@ public static class CapHomes
         return clear.Count > 0 && clear[0].hi.x - clear[0].lo.x >= 0.65f && clear[0].hi.z - start.y >= 0.75f;
     }
 
+    public static CapStair StairOf(WallForm w, int hinge, float upper) => new(Rel(46f * hinge), hinge, Mathf.Min(w.across, w.deep) - w.thick, upper - CapLandingKit.FloorTop);
+
     static CapRoom Lower(CapHome home, CapHousehold who, WallForm w, float x, float plane, float wide, int hinge, float upper, bool flue, bool annex, IReadOnlyList<(float angle, float y, float half)> windows, int seed, int order, bool poor, float ceiling, Vector2 start)
     {
         var room = new CapRoom(w, CapLandingKit.FloorTop, start);
@@ -298,7 +308,7 @@ public static class CapHomes
         bool tall = upper > 0f;
         if (tall)
         {
-            home.stair = new CapStair(Rel(46f * hinge), hinge, Mathf.Min(w.across, w.deep) - w.thick, upper - room.floor);
+            home.stair = StairOf(w, hinge, upper);
             Climb(room, new CapRoom(w, upper, start), home.stair.Value);
         }
         var ways = Ways[order % Ways.Length];
@@ -309,7 +319,7 @@ public static class CapHomes
             for (int left = who.grown; left > 0; left -= 2) room.Lay(left > 1 ? CapThings.Double(who.cover, poor) : CapThings.Single(left == 1 && who.grown > 1 ? who.second : who.cover, poor), Way(0));
         if (!tall)
             for (int k = 0; k < who.children; k++) room.LayOne(Way(6), true, true, CapThings.Child(k == 0 ? who.second : who.cover, poor), CapThings.Child(k == 0 ? who.second : who.cover, true));
-        if (flue) room.Lay(CapThings.Stove(), Way(1), true, true, a => Away(a, Front, 60f) && (!annex || Away(a, 0f, 50f)));
+        if (flue) room.Lay(CapThings.Stove(), Way(1), true, true, a => Away(a, Front, 60f) && (upper <= 0f || Away(a, Front + 1.15f, 17f) && Away(a, Front - 1.2f, 17f) && Away(a, Mathf.PI * 0.5f, 17f)) && (!annex || Away(a, 0f, 50f)));
         else if (!smokes) room.Lay(CapThings.EmberPot(poor), Way(1));
         room.LayOne(Way(3), true, true, CapThings.Work(who.work, poor), CapThings.Work(who.work, poor, true));
         int table = (int)(3f * CapGrowth.U(seed, 4, 8331));
