@@ -604,6 +604,10 @@ and the sailing word follows once in brackets.
   their own island's stuff. A people's **hand** (`HomesHand`) is what its houses, beds, wares and odd things are; the rules that
   lay them are one for all. The **odd thing** is the one a place is remembered by (a tally rib, a promise stone, a crow's nest). Its
   **reason** (`HomesReason`) is why to stop: what it sells, lacks and knows, and one thing to find.
+**A town in the rain** (#1110), its **stuffs**, **rain's roof**, **wet ground** and **wet mirror**
+: What rain does to a town, behind `-towns-in-the-rain` (`docs/design/studies/towns-in-the-rain/`). A **stuff** is what a look is to the rain (thatch, raw wood, stone, mushroom skin): how
+  porous, how smooth when wet (`WetStuff`). The **rain's roof** is the town's depth seen from the rain's side: what lies open to it. The **wet ground** is where water stands and
+  runs (`WetGround`). The **wet mirror** is the step that lays the picture upside down in puddles and wet ways.
 
 **The home village as made** (2026-12-23), its **flame tree**, **home light**, **canoe gate**, **sail walk**, **sail house**, **Net Lane**, **children's green** and **look-out**
 : The starting village drawn anew on its own plan (`IslandMaker/City/HomeVillage/`, ground key `home-village`; `docs/design/studies/home-village-made/`).

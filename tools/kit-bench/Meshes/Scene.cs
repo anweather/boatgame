@@ -65,6 +65,8 @@ public sealed class Scene : IScene
         public string[] rooms = Array.Empty<string>();
         public float cut = float.NaN, rock, time = float.NaN;
         public bool water = true, hovers, thin;
+        public float rain = -1f;
+        public Vector3 fall = Vector3.down;
         public readonly List<PlacePerson> figures = new();
     }
 
@@ -310,10 +312,129 @@ public sealed class Scene : IScene
         if (newVillage == null) Blades(eye);
         else NewIsland(newVillage, eye, above);
         Glows(eye, reach);
-        if (!float.IsNaN(ask.hour)) Inhabited(from, eye, reach);
+        bool rains = ask.rain >= 0f && !within;
+        if (rains) Wet(middle);
+        if (rains && ask.rain > 0f) Drips(from);
+        if (!float.IsNaN(ask.hour)) Inhabited(from, eye, reach, rains && ask.rain > 0.3f);
         if (folk == null && ask.seconds.Length > 1) throw new ArgumentException($"nobody in {ask.key} lives by the clock: --film has nothing to move");
         People(ask.figures.Select(f => new PlacePerson(In(f.at), f.turn + (within ? made[0].h.Turn : 0f), f.pose, f.number, f.tall)));
         if (lives) Live();
+    }
+
+    public WetGround wet;
+    const float WetCell = 0.2f, DripsTo = 30f;
+    const int WetSize = 640;
+
+    public bool Sandy => ask.key.StartsWith("home-village") || ask.key.StartsWith("stilt");
+
+    void Wet(Vector2 middle) => wet = WetGround.Of((x, z) => ground.Height(Mathf.Clamp(x, 0f, ground.Size), Mathf.Clamp(z, 0f, ground.Size)), middle, WetCell, WetSize, ground.Water);
+
+    public static WetStuff StuffOf(string look, bool sandy) => look.Split(' ')[0] switch
+    {
+        "ground" or "wet" => sandy ? WetStuff.Sand : WetStuff.Earth,
+        "person" => look.StartsWith("person cloth") || look is "person linen" or "person sack" ? WetStuff.Cloth : look is "person straw" or "person basket" ? WetStuff.Reed : WetStuff.Skin,
+        "leaf" or "frond" or "rib" or "blade" or "canopy" or "mangrove" or "coconut" => WetStuff.Leaf,
+        "bark" or "palm" => WetStuff.RawWood,
+        _ => WetStuff.Dry,
+    };
+
+    bool Under(Vector3 at, float most, out (Vector3 at, float reach) cap)
+    {
+        cap = default;
+        foreach (var c in canopies)
+        {
+            float rise = c.at.y - at.y;
+            if (rise < 1.5f || rise > most) continue;
+            var over = at - ask.fall * (rise / -ask.fall.y);
+            if (new Vector2(over.x - c.at.x, over.z - c.at.z).magnitude > c.reach * 0.9f) continue;
+            cap = c;
+            return true;
+        }
+        return false;
+    }
+
+    IEnumerable<PlacePerson> InTheRain(IEnumerable<PlacePerson> dry)
+    {
+        const float Room = 0.45f;
+        (int, int) Cell(float x, float z) => (Mathf.FloorToInt(x / Room), Mathf.FloorToInt(z / Room));
+        var stands = new HashSet<(int, int)>();
+        foreach (var v in built[0].skins.SelectMany(k => k.vertices))
+            if (!stands.Contains(Cell(v.x, v.z)) && v.y - FloorAt(v.x, v.z) is > 0.3f and < 1.7f) stands.Add(Cell(v.x, v.z));
+        var taken = new List<Vector2>();
+        foreach (var p in dry)
+        {
+            var at = p.at;
+            if (Under(at, 60f, out _) || p.pose is PlacePose.Swim or PlacePose.Swing)
+            {
+                yield return p;
+                continue;
+            }
+            if (PlacePerson.Seated(p.pose) || p.pose is PlacePose.Floor) continue;
+            float luck = 0.5f + 0.5f * TestGround.Hash(p.number, Mathf.RoundToInt(at.x * 3f), 9701);
+            if (luck > 0.84f)
+            {
+                yield return new PlacePerson(at, p.turn, PlacePose.Sack, p.number, p.tall, p.cloth, p.old);
+                continue;
+            }
+            if (luck > 0.7f) continue;
+            var near = canopies.Where(c => c.at.y - at.y is > 1.8f and < 7f && c.reach > 1.2f).OrderBy(c => new Vector2(c.at.x - at.x, c.at.z - at.z).sqrMagnitude).Take(4).ToList();
+            bool stood = false;
+            foreach (var c in near)
+            {
+                for (int k = 0; k < 9 && !stood; k++)
+                {
+                    float a = 0.7f * k + 6.28f * luck, off = c.reach * (0.5f + 0.06f * (k % 4));
+                    var spot = new Vector2(c.at.x + Mathf.Cos(a) * off, c.at.z + Mathf.Sin(a) * off);
+                    var foot = new Vector3(spot.x, FloorAt(spot.x, spot.y), spot.y);
+                    if (Mathf.Abs(foot.y - at.y) > 0.6f || !Under(foot, 8f, out _) || taken.Any(t => Vector2.Distance(t, spot) < 0.62f) || plan.buildings.Any(b => Vector2.Distance(b.at, spot) < 0.5f * Mathf.Min(b.wide, b.deep) + 0.3f)) continue;
+                    if (stands.Contains(Cell(spot.x, spot.y))) continue;
+                    taken.Add(spot);
+                    stood = true;
+                    yield return new PlacePerson(foot, 90f - a / Mathf.Deg2Rad + 75f * TestGround.Hash(p.number, k, 9703), PlacePose.Stand, p.number, p.tall, p.cloth, p.old);
+                }
+                if (stood) break;
+            }
+        }
+    }
+
+    void Drips(Vector3 eye)
+    {
+        const int Ways = 72;
+        var s = Skin("rim drip", "", Color.white, 0f, true);
+        int seed = 0;
+        foreach (var c in canopies.Where(c => new Vector2(c.at.x - eye.x, c.at.z - eye.z).magnitude < DripsTo + c.reach))
+        {
+            var rim = new Vector3[Ways];
+            var far = new float[Ways];
+            foreach (var skin in built[0].skins.Where(k => KitWetLooks.Of(k.look) == WetStuff.CapSkin || KitWetLooks.Of(k.look) == WetStuff.Thatch || k.look.StartsWith("cap.")))
+                foreach (var v in skin.vertices)
+                {
+                    float x = v.x - c.at.x, z = v.z - c.at.z, d = Mathf.Sqrt(x * x + z * z);
+                    if (d < c.reach * 0.6f || d > c.reach * 1.35f || Mathf.Abs(v.y - c.at.y) > 0.5f * c.reach + 1.5f) continue;
+                    int k = Mathf.Clamp((int)((MathF.Atan2(z, x) / 6.2832f + 0.5f) * Ways), 0, Ways - 1);
+                    if (d <= far[k]) continue;
+                    far[k] = d;
+                    rim[k] = v;
+                }
+            for (int k = 0; k < Ways; k++)
+            {
+                if (far[k] <= 0f || TestGround.Hash(k, seed, 9711) > 0.5f) continue;
+                Vector3 top = rim[k] + Vector3.down * 0.03f, foot = new(top.x, FloorAt(top.x, top.z), top.z);
+                float d = Vector3.Distance(eye, foot);
+                if (d > DripsTo || d < 1f || Under(top + Vector3.down * 0.4f, 60f, out var over) && over.at.y < top.y + 6f) continue;
+                var side = Vector3.Cross(Vector3.up, foot - eye).normalized * Mathf.Max(0.004f, 0.0006f * d);
+                seed++;
+                float tall = top.y - foot.y;
+                int from = s.vertices.Count;
+                s.Face(top - side, top + side, foot + side, Vector3.up, Vector3.up, Vector3.up);
+                s.Face(top - side, foot + side, foot - side, Vector3.up, Vector3.up, Vector3.up);
+                for (int i = from; i < s.vertices.Count; i++)
+                {
+                    var v = s.vertices[i];
+                    s.own.Add(new Vector2(seed + (Vector3.Dot(v - foot, side) > 0f ? 0.98f : 0.02f), top.y - v.y));
+                }
+            }
+        }
     }
 
     void Thin(Vector3 eye, Vector3 at)
@@ -325,12 +446,12 @@ public sealed class Scene : IScene
         Console.WriteLine($"thin: {sight.triangles} triangles in sight, {sight.around} all round, {sight.draws} draws, its lines drawn in to {town.DrawnIn(eye):0.00}");
     }
 
-    void Inhabited(Vector3 from, Vector2 eye, float reach)
+    void Inhabited(Vector3 from, Vector2 eye, float reach, bool rains)
     {
         folk = FolkLaid.Of(ask.key, ask.hour, ask.seconds, from);
         if (folk != null || place.folk == null) return;
         var hour = ask.hour < NoonFrom ? PlaceHour.Dawn : ask.hour < NoonTo ? PlaceHour.Noon : PlaceHour.Dusk;
-        People(place.folk(hour).Where(p => Vector2.Distance(new Vector2(p.at.x, p.at.z), eye) is > 2.2f and var far && far < reach));
+        People((rains ? InTheRain(place.folk(hour)) : place.folk(hour)).Where(p => Vector2.Distance(new Vector2(p.at.x, p.at.z), eye) is > 2.2f and var far && far < reach));
     }
 
     void NewIsland(NewVillageScene village, Vector2 eye, bool above)

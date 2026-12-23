@@ -221,6 +221,8 @@
     <GameModuleFile Include="$(Game)Materials/Swatch.cs"                                  Module="materials" />
     <GameModuleFile Include="$(Game)Materials/Swatches.cs"                                Module="materials" />
     <GameModuleFile Include="$(Game)Materials/TintRatio.cs"                               Module="materials" />
+    <GameModuleFile Include="$(Game)Materials/WetStuff.cs"                                Module="materials" />
+    <GameModuleFile Include="$(Game)Materials/WetWeather.cs"                              Module="materials" />
     <GameModuleFile Include="$(Game)Goals/Archetypes.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Ask.cs"                                         Module="goals" />
     <GameModuleFile Include="$(Game)Goals/AskBoard.cs"                                    Module="goals" />
@@ -356,10 +358,13 @@
     <GameModuleFile Include="$(Game)Kit/KitShell.cs"                                      Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitSolid.cs"                                      Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitThin.cs"                                       Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/KitWetLooks.cs"                                   Module="kit" />
     <GameModuleFile Include="$(Game)Kit/PartsMesh.cs"                                     Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/RainyTowns.cs"                                    Module="kit" />
     <GameModuleFile Include="$(Game)Kit/RigShapes.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/SmallThings.cs"                                   Module="kit" />
     <GameModuleFile Include="$(Game)Kit/StreetPaint.cs"                                   Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/WetGround.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/WreckParts.cs"                                    Module="kit" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/IslandsKeptInTheCore.cs"    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Biome.cs"                                 Module="islandmaker" />

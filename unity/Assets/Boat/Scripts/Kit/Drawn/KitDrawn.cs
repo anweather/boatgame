@@ -239,6 +239,7 @@ public static class KitDrawn
         var mat = painting != null
             ? MaterialFaces.Materials.Averaging(paint, painting, KitMesh.ColourOf(KitMesh.Outdoors(look)), MeanSide, from.name + " (" + look + ")")
             : MaterialFaces.Materials.Averaging(paint, KitMesh.ColourOf(KitMesh.Outdoors(look)), MeanSide, from.name + " (" + look + ")");
+        if (RainyTowns.On && mat != null) TownRain.Stuff(mat, KitWetLooks.Of(look));
         materials[look] = mat;
         return mat;
     }

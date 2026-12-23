@@ -24,6 +24,7 @@ worn and fine tints, `CityLook.Bone`, `WornTint`, `FineTint`, filled by its city
   the look's material from `MaterialFaces`).
   A recipe may give its own plain shapes (`Plain`, `Fine` to `FineTo`): `../../../../docs/building-kit.md`, "A northern timber
   town's kinds".
+- **In the rain** (#1110, off): `RainyTowns` (the switch), `KitWetLooks` (each look's stuff; a city's own look says it with `Wets`), `WetGround` (puddles and runnels from the heights).
 - **Is not:** a city's recipes (`../IslandMaker/City/`, `KitBuildings` and each city's kit), the settlements' plans
   (`../IslandMaker/City/Grounds/`, `Villages/`), where a look comes from in its biome (`CityLookSources`, the island
   maker's), the ship's berth (`ShipBerth`), the land's older kit (`../Land/BuildingKit`).

@@ -4,7 +4,7 @@ using UnityEngine;
 // The people of a place at an hour of its day, as any place says them (Place.folk) and the kit bench draws them (PersonBody): where each stands or sits (the ground or the floor under the feet; the seat's top for one who sits; the water's face for one who swims), which way, how tall, at what, in what colour of cloth, and a number that picks what is not said.
 public enum PlaceHour { Dawn, Noon, Dusk }
 
-public enum PlacePose { Stand, Walk, Carry, Sit, Floor, Squat, Work, Reach, Wave, Play, Pole, Give, Run, Swing, Swim, Mend }
+public enum PlacePose { Stand, Walk, Carry, Sit, Floor, Squat, Work, Reach, Wave, Play, Pole, Give, Run, Swing, Swim, Mend, Sack }
 
 public enum PersonDress { Light, Tunic, Robe, Coat }
 

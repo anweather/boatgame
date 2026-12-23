@@ -65,67 +65,6 @@ public sealed class FolkLaid
         return laid;
     }
 
-    sealed class WalkedFrame
-    {
-        public float[] at { get; set; }
-        public float[] eye { get; set; }
-        public float[] look { get; set; }
-    }
-
-    sealed class WalkedFilm
-    {
-        public float start { get; set; }
-        public float rate { get; set; }
-        public float seconds { get; set; }
-        public WalkedFrame[] frames { get; set; }
-    }
-
-    public readonly List<(Vector3 eye, Vector3 at)> eyes = new();
-
-    public static FolkLaid Caps(string walk, bool making, bool dark, float[] seconds)
-    {
-        var film = System.Text.Json.JsonSerializer.Deserialize<WalkedFilm>(File.ReadAllText(walk));
-        var ground = WayGround.Read(File.ReadAllBytes(Path.Combine(Root, "..", "..", "Resources", "Ways", CapLanding.Key + ".bytes")));
-        var life = CapTownAlive.Of(CapHour.Dusk, Rows.All, Frames, 900f, ground);
-        var laid = new FolkLaid();
-        foreach (float _ in seconds) laid.frames.Add(new Scene.Plain { look = Painting, paint = "", painting = Painting, colour = Color.white, smoothness = 0.16f, twoSided = true });
-        var folk = new LiveWay(life);
-        var way = new PeopleMakeWay(9, folk.Count, ground);
-        var acting = new PersonActing(Moves());
-        var bodies = life.people.Select(p => new LiveBody(p, acting, life.seed) { makesWay = true }).ToArray();
-        var clock = new Vector3[folk.Count];
-        var players = new WayPlayer[1];
-        int next = 0;
-        Vector3 V(float[] v) => new(v[0], v[1], v[2]);
-        for (int f = 1; next < seconds.Length; f++)
-        {
-            float s = f / film.rate, t = film.start + s;
-            var now = film.frames[Math.Min(f, film.frames.Length - 1)];
-            var was = film.frames[Math.Min(f - 1, film.frames.Length - 1)];
-            var at = V(now.at);
-            var going = (at - V(was.at)) * film.rate;
-            for (int i = 0; i < clock.Length; i++) clock[i] = life.Where(life.people[i], t).at;
-            players[0] = new WayPlayer { at = at, going = new Vector2(going.x, going.z) };
-            way.Step(folk, clock, t, 1f / film.rate, players, making ? 1 : 0, dark);
-            if (s < seconds[next] - WarmUp) continue;
-            bool drawn = s >= seconds[next] - 0.5f / film.rate;
-            if (drawn) laid.eyes.Add((V(now.eye), V(now.look)));
-            var looks = V(now.look) - V(now.eye);
-            for (int i = 0; i < bodies.Length; i++)
-            {
-                var aside = making ? way.Of(i) : default;
-                float far = ((aside.on ? aside.at : clock[i]) - at).magnitude;
-                if (far > 70f || far > 5f && Vector3.Dot(clock[i] - at, looks) < 0f) continue;
-                int child = aside.sign == WaySign.ChildHand ? way.ChildOf(i) : -1;
-                Vector3? crown = child < 0 ? null : way.Of(child).at + Vector3.up * life.people[child].frame.height;
-                bool seen = bodies[i].Step(life, t, 1f / film.rate, null, aside, crown);
-                if (seen && drawn) laid.Drawn(laid.frames[next], bodies[i], far < NearTo, Seeded.Unit(5, i, 3) < 0.3f && !LiveWay.Child(life.people[i]), aside);
-            }
-            if (drawn) next++;
-        }
-        return laid;
-    }
-
     public void Lay(VillageLife life, float start, float[] seconds, Vector3 eye, Func<int, bool> hat)
     {
         var acting = new PersonActing(Moves());
@@ -150,7 +89,7 @@ public sealed class FolkLaid
         }
     }
 
-    void Drawn(Scene.Plain to, LiveBody body, bool whole, bool hat, WayAside aside = default)
+    void Drawn(Scene.Plain to, LiveBody body, bool whole, bool hat)
     {
         var n = body.Now;
         var shape = Shape(body.who.row.model, whole);
@@ -179,11 +118,6 @@ public sealed class FolkLaid
             var s = t == PersonThing.Net ? PersonThings.NetOver(pose) : PersonThings.Of(t);
             if (t == PersonThing.Net) (at, by) = (Vector3.zero, Quaternion.identity);
             Put(to, s, n.at + turn * at, turn * by, t == PersonThing.Net ? 1f : pose.frame.share);
-        }
-        if (aside.sign == WaySign.Lamp && WayBody.Sign(aside) > 0.3f && !n.walks | n.act.thing == PersonThing.None)
-        {
-            var (at, by) = PersonThings.At(PersonThing.Lamp, pose, n.act, false);
-            Put(to, PersonThings.Of(PersonThing.Lamp), n.at + turn * at, turn * by, pose.frame.share);
         }
         if (n.stay.post is { stool: true } post) Put(to, PersonThings.StoolOf(post.seat), post.at, turn, 1f);
     }
