@@ -254,3 +254,8 @@ On an island planted with `-island-plants`, `WorldSound.Wood` plays `WoodVoices`
 (24 s each, made on another thread the first time a crew comes near such an island; about 8 MB as floats), each as loud as
 what grows within 40 m and the wind there make it, from where most of it stands. Nobody has judged them by ear.
 `node tools/sound/sound.mjs render` writes them (`wood-*.wav`); `core/Tests.Sound/WoodRecipesTests`.
+
+## The whale (#1502)
+
+`WhaleRecipes`: the blow, the breath drawn, the tail's water, the old one's song and the same song as a raft's logs give it back. Asked for by name; names, loudness and
+how late a sound comes are `World/WhaleHeard`. Nobody has judged them by ear. `soundrender` writes them (`whale-*.wav`), the blow at four distances.

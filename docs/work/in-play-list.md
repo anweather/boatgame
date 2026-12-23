@@ -6,7 +6,7 @@ The parts that are on and off are said in one line of the log at the start: `NEW
 ## Before the round
 
 ```sh
-node tools/make/compile.mjs build      # the scene is laid again: the village's letters, the cliff's, the words' and the animals' (`Ashore.mat`) materials; the new part is "Animals ashore"
+node tools/make/compile.mjs build      # the scene is laid again: the village's letters, the cliff's, the words' and the animals' (`Ashore.mat`) materials; the new parts are "Animals ashore" and "Whales"
 node tools/make/build.mjs
 Boat.exe -all-new -aboard -start-hour 9
 ```
@@ -37,6 +37,7 @@ Boat.exe -all-new -aboard -start-hour 9
 | The village, 17:30 to 21:00 | raise an empty hand to somebody within 5 m, lower it; then to somebody walking | they turn, hum and say a line of their own (Sugon says no; Moralik is wrong about the weather; nothing twice in an evening), the voice clear over the surf at 2.5 m and the surf a little softer while they talk to you, the words stand by the head and are not mirrored or black; they walk on; at dusk they go home at their own pace; lamps | `-talk`, `-people`, `-slow-sun` |
 | Famer the net-mender, by day, on his stool | look | an old man, at the stool's height, his hands on the net | `-people` |
 | The same evening, looking west | stand still ten minutes | a slow sunset with no jump and no stripe; the far clouds paler than the near | `-slow-sun`, `-all-looks` |
+| Half way from home to the near isle, by day, on the raft | sail straight; look round every half minute; when a tuft stands up off the sea, hold your course | a spout far off, then nearer; a back beside you, an eye that turns to look; she goes under and the raft lifts a hand's breadth; the tail; smooth water after. No hole or line in the sea round her; two players see the same whale | `-whales` |
 | The near isle, 7.4 km from home at 335 degrees, noon | sail in by the marks: the fish kept under the wooden tern; the gap at -3009, 6753, heading 335 | the isle's shape from 12 km; any jump at 2 km; the fish readable at 800 m; a calm lagoon; Maru walks down to meet you; tie to a landing post, walk into every home | `-near-isle` |
 | Its fire, 19:00 to 21:00 | stand by it | all twelve round it, lamps, one flame and not two; they come home by the slow sun's hours as home's people do. They do not talk: a raised hand gets nothing here | `-near-isle`, `-slow-sun` |
 | An ordinary island: the jungle, `ground:30237,-5659` | land, follow the footpath to its view | plants of its own, cairns and cut steps, the wood heard in the wind; at its cliffs no tree in the air and none inside a stone | `-island-plants` with `-broken-cliffs` |
@@ -79,6 +80,7 @@ Read the cost lines with the debug panel open, at each place, with `-all-new` an
 | `SmallPlaceShown.Update`, `HomesInWorld.Update` | coming in to Ras, then its middle at dusk | 2 ms, but for one piece of up to 10,000 points |
 | frames a second looking down | the middle of Sus in world 4, the most laid underfoot of the places tried: 18,008 triangles in sight (home 11,432, the near isle 9,360) | as without `-trodden-ground`, less a tenth |
 | `IslandPlantsStep.Stand`, `.Trunks` | coming in to the green downs, 69,000 things | one long frame at most |
+| the whale's lines (`Whales`), and frames a second with her under the raft | half way across | 0.5 ms; as without her |
 | `AshoreAnimals.Put`, `.Ask`, `.Update` | the thorn scrub, all its animals in sight | 1 ms |
 | the start, from the click to the first frame | with and without `-all-new`, and `-all-new -not broken-cliffs` | say all three |
 

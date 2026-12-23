@@ -2949,6 +2949,11 @@ and the sailing word follows once in brackets.
   sail), which they carry out on her halyards and sheets where it is seen, rowing her in a calm or a foul wind; let go,
   her crew hold her course.
 
+**Whales' road**, **round** and **turning aside**
+: Where the great whales swim (#1502, `-whales`): roads fixed by the seed through the deep water between the islands, each place on them
+  passed at the same hours every day. A round is 190 s of a whale's breathing: four breaths and a deep dive with the tail lifted. She turns
+  aside when a boat will be near her road: comes beside it, looks, goes under it and back to her road.
+
 **Wheel deck** (quarterdeck)
 : The ship's raised deck at the back, up the stairs from the main deck, with the wheel (D21).
 

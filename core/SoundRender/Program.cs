@@ -223,8 +223,17 @@ public static class Program
         Save(file, "steps", setting + $" at {WalkSpeed} m/s", track);
     }
 
+    static void Whale()
+    {
+        foreach (var recipe in WhaleRecipes.All) Save(Slug(recipe.name), "whale", $"'{recipe.name}' played once", new Track(recipe.seconds + 0.4f).Once(recipe.Once(), 0.2, 1f));
+        var blow = WhaleRecipes.Blow.Once();
+        foreach (float metres in new[] { 8f, 50f, 500f, 2000f })
+            Save($"whale-blow-{metres:0}m", "whale", $"the breath seen at 0.2 s and heard {metres:0} m off, as late and as loud as the game plays it", new Track(10f).Once(blow, 0.2 + WhaleHeard.Late(metres), WhaleHeard.BlowLoud * WhaleHeard.Fall(metres, WhaleHeard.BlowNear, WhaleHeard.BlowFar)));
+    }
+
     static void Asked()
     {
+        Whale();
         foreach (var (group, recipe) in AskedRecipes.Played)
         {
             var clip = recipe.Once();

@@ -58,6 +58,8 @@
     <Compile Include="$(Game)World/HeldGlow.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/ChancesInPlay.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/FreakWaves.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/GreatBacks.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/WhaleHeard.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/ChafeSaved.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WeatherCells.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/Storms.cs" Link="Game/%(Filename)%(Extension)" />
@@ -591,6 +593,18 @@
     <Compile Include="$(Game)Life/FishFight.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/HandLine.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/CaughtFish.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Whales/WhaleDrops.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Whales/WhaleFollowers.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Whales/WhaleGroup.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Whales/WhalePose.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Whales/WhaleRoads.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Whales/WhaleRound.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Whales/WhaleSaid.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Whales/WhaleShape.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Whales/WhaleVisit.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Whales/WhaleWater.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Whales/WhaleWave.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/Whales/WhalesSwitch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Boats/Berth.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SwellBend.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/StormSwell.cs" Link="Game/%(Filename)%(Extension)" />
@@ -606,6 +620,7 @@
     <Compile Include="$(Game)Sound/SeaRecipes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/DeedRecipes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/WoodRecipes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/WhaleRecipes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/WorldRecipes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/AskedRecipes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/ThunderSound.cs" Link="Game/%(Filename)%(Extension)" />
