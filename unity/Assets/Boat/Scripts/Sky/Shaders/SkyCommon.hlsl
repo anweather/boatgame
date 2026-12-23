@@ -975,6 +975,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     float breaks = SunBreaksThrough(sun);
     float3 underGlow = breaks > 0.0 ? SunAt(0.0, sun) * BreakUnderGlow * breaks * lerp(1.0, phase, 0.5) : 0.0;
     float3 lightFrom = sun;
+    float lightLeast = _CloudFluff > 0.0 ? LightLeastSoft : LightLeast;
     [branch] if (_Afterglow.x > 0.0) lightFrom = GlowWay(sun, SeaOfCloudSeen());
     float transmit = 1.0;
     float3 light = 0.0;
@@ -1056,7 +1057,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
         empty = 0;
         float tr = exp(-dens * _CloudDensity * ds);
         float share = transmit * (1.0 - tr);
-        [branch] if (lit && share < LightLeast)
+        [branch] if (lit && share < lightLeast)
         {
             light += share * lightLast;
             rimSeen += share * rimLast;

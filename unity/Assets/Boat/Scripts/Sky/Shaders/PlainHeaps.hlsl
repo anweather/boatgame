@@ -3,7 +3,7 @@
 #ifndef BOAT_PLAIN_HEAPS
 #define BOAT_PLAIN_HEAPS
 
-static const float LandCloudReaches = 4500.0, FarOffTheMap = 50000.0, LightLeast = 0.004, CastShareEvery = 1500.0;
+static const float LandCloudReaches = 4500.0, FarOffTheMap = 50000.0, LightLeast = 0.004, LightLeastSoft = 0.008, CastShareEvery = 1500.0;
 static bool PlainHere = false, PlainOwnAir = false, PlainLumpy = true, CastKnown = false;
 static float CastShareNow = 0.0, CastWholeNow = 0.0;
 static float2 PlainAir = 0.0;

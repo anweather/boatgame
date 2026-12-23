@@ -56,14 +56,18 @@ float HeapsDensity(float3 p, float dist, out float local, out float storm)
     float boost = 1.0 + 1.5 * storm;
 
     float air = saturate(max(rg.r * _CloudCoverage, over * 1.4));
-    float type = saturate(0.75 + (KindAt(q.xz) - 0.5) * 0.5 - smoothstep(0.5, 0.8, air) * 0.9 - rainSheet * 2.0);
+    bool alone = gather >= 1.0 && rainSheet <= 0.0 && over <= FairSheetFrom, cored = rg.b > 0.03;
+    float kind = 0.5;
+    [branch] if (!alone) kind = KindAt(q.xz);
+    float type = saturate(0.75 + (kind - 0.5) * 0.5 - smoothstep(0.5, 0.8, air) * 0.9 - rainSheet * 2.0);
     float2 seaBend = 0.0;
     [branch] if (seaForm > 0.0)
     {
         float seaTwist = layer * SeaBendTurns + warp.x * 6.0;
         seaBend = (SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / SeaBendSize + 0.23, 0).r - 0.5) * float2(cos(seaTwist), sin(seaTwist)) * SeaBend * seaForm;
     }
-    float2 cells = Footprints(q.xz + warp * 3000.0 + seaBend, 24000.0);
+    float2 cells = 0.0;
+    [branch] if (!alone || cored) cells = Footprints(q.xz + warp * 3000.0 + seaBend, 24000.0);
     float2 heapCells = cells;
     float2 wobble = 0.0;
     float split = 0.0, swelled = 0.0;
@@ -78,15 +82,20 @@ float HeapsDensity(float3 p, float dist, out float local, out float storm)
     }
     float foot = saturate((heapCells.r - (1.0 - lerp(air, HeapsAir(air) * GatherFat, gather) * (0.8 + 0.4 * heapCells.g))) / 0.5);
     float sheetAir = gather > 0.0 ? HeapsAir(air) : air;
-    float2 push = PushAt(q.xz);
-    float small = Footprints(q.xz * 4.0 + warp * 1500.0 + push * 2400.0, 24000.0).r;
+    float2 push = 0.0;
+    float small = 0.0;
+    [branch] if (!alone)
+    {
+        push = PushAt(q.xz);
+        small = Footprints(q.xz * 4.0 + warp * 1500.0 + push * 2400.0, 24000.0).r;
+    }
     float sheet = saturate((small * 0.85 + cells.r * 0.15 - (1.0 - sheetAir * (1.2 + 0.3 * cells.g))) / 0.35);
     float heap = foot;
     type = lerp(type, 1.0, gather * (1.0 - smoothstep(FairSheetFrom, FairSheetGone, over)) * (1.0 - saturate(rainSheet / FairRainGone)));
     type = saturate(type + GatherHeaped * gather * smoothstep(0.3, 0.6, type));
     foot = lerp(sheet, foot, type);
     float heads = 0.0;
-    [branch] if (!FairHere) heads = Footprints(q.xz * 0.4 + 5000.0, 24000.0).r;
+    [branch] if (!FairHere && (!alone || max(max(towers, wide.b), rg.b) > 0.0)) heads = Footprints(q.xz * 0.4 + 5000.0, 24000.0).r;
     float mass = saturate(towers * 2.0) * (0.6 + 0.4 * heads);
     float core = saturate((rg.b - 0.03) / 0.75) * smoothstep(0.2, 0.6, rg.a);
     storm = max(storm, StormBaseShade * core);
@@ -146,6 +155,7 @@ float HeapsDensity(float3 p, float dist, out float local, out float storm)
         local = 0.25;
         return max(ScudAt(q, (layer - bottom) / lift, scud, dist), sheets) * boost;
     }
+    [branch] if (alone) push = PushAt(q.xz);
     float thick = top - bottom;
     bottom += lift;
     local = (layer - bottom) / (top - bottom);
