@@ -106,6 +106,7 @@ public static class TestGrounds
         [FieldVillage.Key] = VillageGround.Make(new FieldGround(), () => TestGroundVillages.Plan(FieldVillage.Key), FieldVillage.Key),
         [ForestVillage.Key] = VillageGround.Make(new ForestGround(), () => TestGroundVillages.Plan(ForestVillage.Key), ForestVillage.Key),
         [TundraVillage.Key] = VillageGround.Make(new TundraTestGround(), () => TestGroundVillages.Plan(TundraVillage.Key), TundraVillage.Key),
+        [FjordTown.Key] = VillageGround.Make(new FjordTestGround(), () => TestGroundVillages.Plan(FjordTown.Key), FjordTown.Key),
     };
 
     public static ITestGround Current { get; private set; } = all[Valley];
