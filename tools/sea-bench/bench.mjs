@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, linkSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Sequence, bearing, cloudsLaidOver, compile as compileSky, hazeLine, inputs as skyInputs, lookOf, meanOfLooks, run, skyBegun, skyPasses, skyReady, tools } from '../sky-bench/bench.mjs';
+import { Sequence, bearing, cloudsLaidOver, compile as compileSky, hazeLine, inputs as skyInputs, lookOf, meanOfLooks, run, skyBegun, skyPasses, skyReady, tools, widths, drawnWide } from '../sky-bench/bench.mjs';
 import { camera, cameraPush, horizonRow, linearToRgb, looksOf, passProgram, png, seaKeyword, toneNumbers } from '../sky-bench/lib.mjs';
 import { seenFromSun } from '../kit-bench/lib.mjs';
 import { beachIn, beachMade, compileBeach, keptIn, standing } from './beach.mjs';
@@ -83,7 +83,7 @@ export function compiled(t, keyword) {
   return reflects;
 }
 
-const seaDxc = (t, out, src, stage, entry, name, more = []) => run(t.dxc, [...more, '-spirv', ...(stage === 'ps' ? ['-fvk-use-dx-position-w'] : []), '-HV', '2018', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', '-T', `${stage}_6_0`, '-E', entry, '-I', join(here, 'include'), '-I', seaShaders, src, '-Fo', join(out, name)], t.env);
+const seaDxc = (t, out, src, stage, entry, name, more = []) => run(t.dxc, [...more, '-spirv', ...(stage === 'ps' ? ['-fvk-use-dx-position-w'] : []), '-HV', '2018', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', ...widths(stage), '-E', entry, '-I', join(here, 'include'), '-I', seaShaders, src, '-Fo', join(out, name)], t.env);
 
 export const seaKeywordOf = (g) => process.env.SEA_BENCH_KEYWORD ?? seaKeyword(g._SeaBlue?.[0] ?? 0, g._FoamTorn?.[0] ?? 0, g._SeaGlow?.[0] ?? 0, g._MoonSilver?.[0] ?? 0, g._BeachLook?.[0] ?? 0, g._DuskSteady?.[0] ?? 0);
 
@@ -92,7 +92,7 @@ export function seaProgram(t, out, keyword, shore = false) {
   if (existsSync(kept) && statSync(kept).mtimeMs >= statSync(join(out, 'reflects.json')).mtimeMs) return { name, vert: `${name}.vert.spv`, reflect: JSON.parse(readFileSync(kept, 'utf8')) };
   const pass = passProgram(readFileSync(join(seaShaders, 'Sea.shader'), 'utf8'), 0), src = join(out, 'sea-pass.hlsl');
   const given = [...(shore ? ['-D', 'char=charColour', '-D', 'BENCH_SHADOWS'] : []), ...(keyword ? ['-D', `${keyword}=1`] : [])];
-  writeFileSync(src, pass.text);
+  writeFileSync(src, drawnWide(pass.text));
   seaDxc(t, out, src, 'vs', pass.vertex, `${name}.vert.spv`, given);
   seaDxc(t, out, src, 'ps', pass.fragment, `${name}.frag.spv`, given);
   const reflect = JSON.parse(run(t.cross, [join(out, `${name}.frag.spv`), '--reflect'], t.env));

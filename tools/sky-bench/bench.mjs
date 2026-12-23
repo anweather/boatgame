@@ -82,6 +82,10 @@ const programs = [
 let partsRule;
 export const partsIn = (globals) => (process.env.SKY_BENCH_PARTS === 'all' ? { rays: true, flash: true } : (partsRule ??= skyParts(readFileSync(join(here, '../../unity/Assets/Boat/Scripts/Sky/SkyParts.cs'), 'utf8')))(globals));
 
+export const widths = (stage) => (process.env.SKY_BENCH_HALF === '1' ? ['-enable-16bit-types', '-Vd', '-T', `${stage}_6_2`] : ['-T', `${stage}_6_0`]);
+
+export const drawnWide = (text) => (process.env.SKY_BENCH_HALF === '1' ? text.replace(/\bhalf4(?= \w+\([^)]*\) : SV_Target)/g, 'float4') : text);
+
 export function compile(t, into = build, { defines = [], count = false, reuse = false, more = [] } = {}) {
   mkdirSync(into, { recursive: true });
   const kept = join(into, 'reflects.json');
@@ -92,16 +96,16 @@ export function compile(t, into = build, { defines = [], count = false, reuse = 
     mkdirSync(counting, { recursive: true });
     writeFileSync(join(counting, 'SkyCommon.hlsl'), countedMarch(readFileSync(join(shaders, 'SkyCommon.hlsl'), 'utf8')));
   }
-  const older = (name) => (name === 'cap' ? ['-HV', '2018'] : []);
+  const older = (name) => (name === 'cap' || process.env.SKY_BENCH_HALF === '1' ? ['-HV', '2018'] : []);
   const given = [...defines.flatMap((d) => ['-D', `${d}=1`]), ...(count ? ['-D', 'BENCH_COUNT=1', '-I', counting] : [])];
   const dxc = (src, stage, entry, out, more = []) =>
-    run(t.dxc, [...more, '-spirv', '-fspv-entrypoint-name=main', '-T', `${stage}_6_0`, '-E', entry, ...given, '-I', include, '-I', shaders, src, '-Fo', out], t.env);
+    run(t.dxc, [...more, '-spirv', '-fspv-entrypoint-name=main', ...widths(stage), '-E', entry, ...given, '-I', include, '-I', shaders, src, '-Fo', out], t.env);
   const reflects = {};
   for (const [name, file, index, parts = []] of [...programs, ...more]) {
     if (index >= readFileSync(join(shaders, file), 'utf8').split('HLSLPROGRAM').length - 1) continue;
     const p = passProgram(readFileSync(join(shaders, file), 'utf8'), index);
     const src = join(into, `${name}-pass.hlsl`);
-    writeFileSync(src, count && name.startsWith('trace') ? countedTrace(p.text) : p.text);
+    writeFileSync(src, count && name.startsWith('trace') ? countedTrace(p.text) : drawnWide(p.text));
     const own = parts.flatMap((d) => ['-D', `${d}=1`]);
     dxc(src, 'ps', p.fragment, join(into, `${name}.frag.spv`), [...older(name), ...own]);
     if (name === 'cap') writeFileSync(src, capOnScreen(p.text));
