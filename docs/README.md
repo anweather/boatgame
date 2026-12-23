@@ -47,7 +47,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `work/ROADMAP.md` | The milestones and the questions still open |
 | `work/RULINGS.md` | The curator's rulings and the user's answers that belong to no task |
 | `work/kickoff.md` | The first unattended run's prompt (2026-11-15), kept as it was |
-| `work/reviews/` | Reviews of the whole: the architecture in December 2026 (are the modules still apart, `architecture-2026-12.md`) |
+| `work/reviews/` | Reviews of the whole: the architecture in December 2026 (are the modules still apart, `architecture-2026-12.md`); the rule against components that decide, tried on 2,400 commits (`components-that-decide-2026-12-23.md`) |
 
 ## `play/`: what playing found
 
