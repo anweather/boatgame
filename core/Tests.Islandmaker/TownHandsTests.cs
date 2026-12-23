@@ -12,7 +12,7 @@ public class TownHandsTests
         ["cap-landing"] = (0, 57, 200, 4, 900), ["cone-landing"] = (0, 0, 150, 10, 340), ["giant-landing"] = (4, 40, 175, 40, 450), ["hulk-landing"] = (33, 42, 230, 7, 210), ["chalk-quarter"] = (1, 46, 300, 7, 580), ["fjord-town"] = (0, 126, 10, 0, 900),
     };
 
-    static readonly Dictionary<string, int> NotClimbed = new() { ["giant-landing"] = 1 }, NotOpened = new() { ["hulk-landing"] = 3 };
+    static readonly Dictionary<string, int> NotClimbed = new() { ["giant-landing"] = 1 }, NotOpened = new();
 
     static IEnumerable<string> Quick => new[] { "stilt-quarter", "rookery-landing", "mountain-village" };
 
