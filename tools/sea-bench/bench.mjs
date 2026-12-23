@@ -164,7 +164,7 @@ function seaInputs(t, v, folder, skyFolder) {
 
 const compiledHash = (spv, files) => files.reduce((h, f) => h.update(readFileSync(join(spv, f))), createHash('sha1')).digest('hex');
 
-const skyPrograms = ['sky', 'sky-rays', 'skymarch', 'table', 'trace', 'trace-rays', 'trace-flash', 'trace-rays-flash', 'resolve', 'resolve-rays', 'line', 'line-flash', 'shadow', 'over', 'fields', 'wander', 'warp', 'push'];
+const skyPrograms = ['sky', 'sky-rays', 'skymarch', 'table', 'trace', 'trace-flash', 'rays', 'resolve', 'resolve-rays', 'line', 'line-flash', 'shadow', 'over', 'fields', 'wander', 'warp', 'push'];
 
 function setsOfTheSky(reflects, sets) {
   const read = new Set(skyPrograms.filter((p) => reflects[p]).flatMap((p) => (reflects[p].ubos ?? []).flatMap((u) => reflects[p].types[u.type].members.map((m) => m.name))));

@@ -10,6 +10,7 @@
 //     the clouds near move across the view), clamped to the new frame's neighbourhood so moving clouds
 //     don't smear. The grain averages out; the skybox (Sky.shader) looks the result up by direction.
 //     The rays at sunrise and sunset go to a second picture, blurred and kept over more frames.
+//   9 Rays: after the trace, while a low sun's rays can show, their shade into the red of the trace's second target alone;
 //   4 Over: with the sea of cloud asked for (#1490) and the eye over the clouds' base, the kept clouds below
 //     the horizon laid over the sea, at the depth where each look enters the clouds, so what stands nearer hides them.
 Shader "Hidden/Boat/Cloud Pass"
@@ -44,6 +45,25 @@ Shader "Hidden/Boat/Cloud Pass"
         float4 _CloudSparse;
 
         float2 TracedSize() { return ceil(_CloudTexel.zw / _CloudSparse.z); }
+
+        static const float JitterStep = 0.618034;
+
+        float Scattered(float2 at)
+        {
+            uint s = (uint)at.x + (uint)at.y * 65536u;
+            s = s * 747796405u + 2891336453u;
+            uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;
+            return ((w >> 22u) ^ w) * (1.0 / 4294967296.0);
+        }
+
+        float3 TracedRay(float2 uv, out float2 whole, out float jitter)
+        {
+            float2 block = floor(uv * TracedSize());
+            whole = block * _CloudSparse.z + _CloudSparse.xy;
+            jitter = frac(Scattered(block) + _CloudFrame * JitterStep);
+            SkyPixelSpread = 2.0 * _CloudViewTan.y * _CloudTexel.y;
+            return ViewDirection((whole + 0.5) * _CloudTexel.xy);
+        }
         ENDHLSL
 
         Pass
@@ -53,7 +73,6 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma vertex Vert
             #pragma fragment Trace
             #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
-            #pragma multi_compile_fragment _ SKY_RAYS
             #pragma multi_compile_fragment _ SKY_FLASH
 
             struct Traced
@@ -63,42 +82,29 @@ Shader "Hidden/Boat/Cloud Pass"
             };
 
             static const float CloudsUnderTheHorizon = 0.02;
-            static const float JitterStep = 0.618034;
-
-            float Scattered(float2 at)
-            {
-                uint s = (uint)at.x + (uint)at.y * 65536u;
-                s = s * 747796405u + 2891336453u;
-                uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;
-                return ((w >> 22u) ^ w) * (1.0 / 4294967296.0);
-            }
 
             Traced Trace(Varyings i)
             {
                 Traced o;
                 Silver = _MoonSilver;
-                float2 block = floor(i.uv * TracedSize());
-                float2 whole = block * _CloudSparse.z + _CloudSparse.xy;
-                float3 d = ViewDirection((whole + 0.5) * _CloudTexel.xy);
+                float2 whole;
+                float jitter;
+                float3 d = TracedRay(i.uv, whole, jitter);
                 o.clouds = float4(0.0, 0.0, 0.0, 1.0);
                 o.rays = float2(1.0, CloudSeenNowhere * 0.001);
                 bool below = UnderTheHorizon(d + float3(0.0, CloudsUnderTheHorizon, 0.0));
                 if (below && !SeaOfCloudSeen()) return o;
                 float3 sun = normalize(_SunDirection);
-                SkyPixelSpread = 2.0 * _CloudViewTan.y * _CloudTexel.y;
-                float jitter = frac(Scattered(block) + _CloudFrame * JitterStep);
                 DeckOnRay over;
-                float3 air = UnderDeck(d, Atmosphere(d, sun), sun, RaysSeen(d, sun), over);
-                SunRays rays = RaysBegun(d, sun, jitter, over.shut);
-                float4 clouds = Clouds(d, sun, whole + 0.5, jitter, air, over.deck, over.breaks, rays);
+                float3 air = UnderDeck(d, Atmosphere(d, sun), sun, false, over);
+                float4 clouds = Clouds(d, sun, whole + 0.5, jitter, air, over.deck, over.breaks);
                 [branch] if (!below)
                 {
                     float4 rain = Rain(d, jitter, air);
                     clouds = float4(rain.rgb + rain.a * clouds.rgb, rain.a * clouds.a);
                 }
                 o.clouds = clouds;
-                float seen = CloudSeenAt * 0.001;
-                o.rays = float2(RaysShade(rays, d, sun, air), seen);
+                o.rays = float2(1.0, CloudSeenAt * 0.001);
                 return o;
             }
             ENDHLSL
@@ -220,7 +226,7 @@ Shader "Hidden/Boat/Cloud Pass"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Shadow
-            #pragma multi_compile_fragment _ SKY_FLUFF SKY_SEA SKY_HEAPS SKY_ALL SKY_MIXED
+            #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
 
             float4 _CloudShadowRect;
             float _CloudShadowLeast;
@@ -387,6 +393,39 @@ Shader "Hidden/Boat/Cloud Pass"
             float4 Push(Varyings i) : SV_Target
             {
                 return PushDrawn(i.uv);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "Rays"
+            ColorMask 0 0
+            ColorMask R 1
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Rays
+            #pragma multi_compile_fragment _ SKY_FLUFF SKY_LOW_SUN SKY_SEA SKY_COMBED SKY_GLOW SKY_HEAPS SKY_ALL SKY_MIXED
+
+            struct Rayed
+            {
+                float4 clouds : SV_Target0;
+                float2 rays : SV_Target1;
+            };
+
+            Rayed Rays(Varyings i)
+            {
+                Rayed o;
+                o.clouds = 0.0;
+                o.rays = 1.0;
+                float2 whole;
+                float jitter;
+                float3 d = TracedRay(i.uv, whole, jitter), sun = normalize(_SunDirection);
+                if (!RaysSeen(d, sun)) return o;
+                DeckOnRay over;
+                float3 air = UnderDeck(d, Atmosphere(d, sun), sun, true, over);
+                o.rays = RaysShade(d, sun, jitter, air, over.shut);
+                return o;
             }
             ENDHLSL
         }

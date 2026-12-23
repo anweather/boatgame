@@ -53,8 +53,8 @@ async function programs(from, looks, sea) {
   const drawnBy = seaBench.seaProgram(t, out, sea);
   const of = {};
   for (const [when, parts] of Object.entries(times)) {
-    const trace = partsName('trace', parts), skybox = partsName('sky', { rays: parts.rays });
-    of[when] = { "the clouds' trace": measured(t, out, `${trace}.frag.spv`, 'trace.vert.spv', 2), "the player's skybox": measured(t, out, `${skybox}.frag.spv`, 'camera.vert.spv', 1),
+    const trace = partsName('trace', { flash: parts.flash }), skybox = partsName('sky', { rays: parts.rays });
+    of[when] = { "the clouds' trace": measured(t, out, `${trace}.frag.spv`, 'trace.vert.spv', 2), ...(parts.rays ? { "the rays' own pass": measured(t, out, 'rays.frag.spv', 'rays.vert.spv', 2) } : {}), "the player's skybox": measured(t, out, `${skybox}.frag.spv`, 'camera.vert.spv', 1),
       "the reflection's skybox": measured(t, out, 'skymarch.frag.spv', 'camera.vert.spv', 1), 'the sea': measured(t, out, `${drawnBy.name}.frag.spv`, drawnBy.vert, 1, true) };
   }
   return of;
@@ -81,7 +81,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       const [before, now] = taken[i];
       for (const when of Object.keys(times))
         for (const part of Object.keys(now[when])) {
-          const cell = (k) => `${before ? `${before[when][part][k]} to ` : ''}${now[when][part][k]}`;
+          const cell = (k) => `${before ? `${before[when][part]?.[k] ?? 0} to ` : ''}${now[when][part][k]}`;
           console.log(`| ${name} | ${when} | ${part} | ${cell('instructions')} | ${cell('reads')} | ${cell('registers')} | ${cell('spills')} | ${cell('cycles')} |`);
         }
     }

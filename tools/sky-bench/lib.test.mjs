@@ -30,7 +30,7 @@ test('a pass of the cloud pass gets the shader\'s shared HLSLINCLUDE before its 
 
 test('the counters find the march, its look at the cloud and the trace in the shaders as they are, and the half-width try its light', () => {
   const text = readFileSync(new URL('SkyCommon.hlsl', shaders), 'utf8'), march = countedMarch(text);
-  assert.match(march, /if \(!raying\) BenchSteps\+\+;/);
+  assert.match(march, /i\+\+\)\s*\{ BenchSteps\+\+;/);
   assert.match(march, /if \(onRay\) BenchLooks\+\+; \[branch\] if \(!above\) met = Density\(/);
   assert.match(countedTrace(passProgram(readFileSync(new URL('CloudPass.shader', shaders), 'utf8'), 0).text), /float benchClouds = BenchReads - benchBefore;/);
   assert.notEqual(within(text, '            float od = floorHere', '            castSeen = max(castSeen, cast);'), text);

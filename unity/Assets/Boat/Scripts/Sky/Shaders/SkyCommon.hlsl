@@ -812,7 +812,7 @@ float Density(float3 p, float dist, out float local, out float storm)
 {
     CastHere = 0.0;
     float whole = CastWholeNow, cast = CastShareNow;
-    [branch] if (_CloudFluff > 0.0 && !CastKnown && !SheetAlone) cast = CastShare(p.xz, whole);
+    [branch] if (_CloudFluff > 0.0 && !CastKnown) cast = CastShare(p.xz, whole);
     CastOver = cast;
     float heaps = 0.0;
     local = 0.0;
@@ -927,10 +927,12 @@ float LightLeft(TowardLight a)
     return a.farHeap ? lerp(a.lit, a.least, FarHeapFoldsDark * (1.0 - a.across)) : a.depth * _CloudDensity;
 }
 
-float DensityAlone(float3 p, bool lumpy)
+float DensityAlone(float3 p, bool lumpy, bool sheet = false)
 {
     float l, s;
-    bool above = AboveEveryCloud(p);
+    bool above = false;
+    SheetAlone = sheet;
+    [branch] if (!sheet) above = AboveEveryCloud(p);
     PlainLumpy = lumpy;
     PlainOwnAir = true;
     float dens = 0.0;
@@ -938,6 +940,7 @@ float DensityAlone(float3 p, bool lumpy)
     PlainLumpy = true;
     PlainOwnAir = false;
     PlainHere = false;
+    SheetAlone = false;
     return dens;
 }
 
@@ -1001,16 +1004,14 @@ float HeapSunlit(float od, float body, float kept, float gilded)
     return max(exp(-od), lerp(0.65, FluffFloor, saturate(_CloudFluff)) * exp(-0.22 * od) * body * kept * gilded);
 }
 
-#include "RaySteps.hlsl"
-
-float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, float deckSeen, float breaks, inout SunRays rays)
+float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, float deckSeen, float breaks)
 {
     CloudSeenAt = CloudSeenNowhere;
+    if (UnderTheHorizon(d) && !SeaOfCloudSeen()) return float4(0, 0, 0, 1);
     float3 camera = _WorldSpaceCameraPos;
     float3 o = float3(0.0, Earth + camera.y, 0.0);
     float start, end;
-    bool along = CloudLayerAlong(o, d, start, end) && (!UnderTheHorizon(d) || SeaOfCloudSeen()), marching = along;
-    if (!along && rays.steps == 0) return float4(0, 0, 0, 1);
+    if (!CloudLayerAlong(o, d, start, end)) return float4(0, 0, 0, 1);
     float scale = 1.0 / max(_CloudStepScale, 0.1);
     float ds = clamp(25.0 + start * 0.006, 25.0, 400.0) * scale;
     float farFrom = max(start, FarBandFrom);
@@ -1040,110 +1041,81 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     CastWholeNow = 0.0;
     float stop = min(end, RoofLeft(o, d));
     float looked = 0.0, scaleFresh = scale, looksMost = _CloudStepsMost * (SeaOfCloudSeen() ? LooksFromAbove : 1.0);
-    float3 p = 0.0;
-    float stride = 0.0;
-    bool plain = false;
-    int ray = 0;
-    [loop] for (int i = 0; marching || ray < rays.steps; i++)
+    [loop] for (int i = 0; i < 220; i++)
     {
-        bool raying = !marching || i >= 220;
-        [branch] if (!raying)
+        if (!inFarBand && t > FarBandFrom && end > FarBandFrom)
         {
-            if (!inFarBand && t > FarBandFrom && end > FarBandFrom)
-            {
-                inFarBand = true;
-                t = farFrom + farStride * jitter;
-            }
-            if (t > stop || transmit < MarchEnds) raying = true;
-            [branch] if (_CloudStepsMost > 0.0 && !raying)
-            {
-                if (looked >= looksMost)
-                {
-                    bool within = empty == 0 && weight > 0.0;
-                    light *= within ? 1.0 / max(1.0 - transmit, 1e-4) : 1.0;
-                    rimSeen *= within ? 1.0 / max(1.0 - transmit, 1e-4) : 1.0;
-                    transmit = within ? 0.0 : transmit;
-                    raying = true;
-                }
-                else scale = scaleFresh * (1.0 + TiredSteps * pow(max(looked / looksMost * 2.0 - 1.0, 0.0), 2.0));
-            }
+            inFarBand = true;
+            t = farFrom + farStride * jitter;
         }
-        [branch] if (raying)
+        if (t > stop || transmit < MarchEnds) break;
+        [branch] if (_CloudStepsMost > 0.0)
         {
-            marching = false;
-            CastKnown = false;
-            if (ray >= rays.steps) break;
-            ray++;
-            if (!RayStep(rays, d, sun, jitter, ray - 1, p)) continue;
+            if (looked >= looksMost)
+            {
+                bool within = empty == 0 && weight > 0.0;
+                light *= within ? 1.0 / max(1.0 - transmit, 1e-4) : 1.0;
+                rimSeen *= within ? 1.0 / max(1.0 - transmit, 1e-4) : 1.0;
+                transmit = within ? 0.0 : transmit;
+                break;
+            }
+            scale = scaleFresh * (1.0 + TiredSteps * pow(max(looked / looksMost * 2.0 - 1.0, 0.0), 2.0));
         }
-        else
+        ds = inFarBand ? farStride : StepAt(t, scale);
+        float stride = StrideAt(ds, inFarBand, empty, jitter, i);
+        float3 p = AlongRay(o, d, camera, t);
+        ClearAir air = OverHead(p);
+        bool plain = PlainHere;
+        [branch] if (CastKnown && t > castTill)
         {
-            ds = inFarBand ? farStride : StepAt(t, scale);
-            stride = StrideAt(ds, inFarBand, empty, jitter, i);
-            p = AlongRay(o, d, camera, t);
-            ClearAir air = OverHead(p);
-            plain = PlainHere;
-            [branch] if (CastKnown && t > castTill)
-            {
-                CastShareNow = CastShare(p.xz, CastWholeNow);
-                roundFrom = float3(DampRound, OpensHere, GreyRound);
-                roundTo = RoundOf(RegionAt(p.xz + d.xz * CastShareEvery, RoundMip));
-                castTill = t + CastShareEvery;
-            }
-            [branch] if (CastKnown) RoundIs(lerp(roundFrom, roundTo, saturate(1.0 - (castTill - t) / CastShareEvery)));
-            [branch] if (air.room <= 0.0) air = BetweenHeaps(p, air);
-            [branch] if (air.room > 0.0)
-            {
-                [loop] while (true)
-                {
-                    t += stride;
-                    empty++;
-                    if (i >= 219 || t > stop || (!inFarBand && t > FarBandFrom && end > FarBandFrom)) break;
-                    ds = inFarBand ? farStride : StepAt(t, scale);
-                    stride = StrideAt(ds, inFarBand, empty, jitter, i + 1);
-                    if (!StillClear(AlongRay(o, d, camera, t), air) || (CastKnown && air.asked && t > castTill)) break;
-                    i++;
-                }
-                continue;
-            }
-            looked++;
+            CastShareNow = CastShare(p.xz, CastWholeNow);
+            roundFrom = float3(DampRound, OpensHere, GreyRound);
+            roundTo = RoundOf(RegionAt(p.xz + d.xz * CastShareEvery, RoundMip));
+            castTill = t + CastShareEvery;
         }
+        [branch] if (CastKnown) RoundIs(lerp(roundFrom, roundTo, saturate(1.0 - (castTill - t) / CastShareEvery)));
+        [branch] if (air.room <= 0.0) air = BetweenHeaps(p, air);
+        [branch] if (air.room > 0.0)
+        {
+            [loop] while (true)
+            {
+                t += stride;
+                empty++;
+                if (i >= 219 || t > stop || (!inFarBand && t > FarBandFrom && end > FarBandFrom)) break;
+                ds = inFarBand ? farStride : StepAt(t, scale);
+                stride = StrideAt(ds, inFarBand, empty, jitter, i + 1);
+                if (!StillClear(AlongRay(o, d, camera, t), air) || (CastKnown && air.asked && t > castTill)) break;
+                i++;
+            }
+            continue;
+        }
+        looked++;
         float local = 0.0, storm = 0.0, dens = 0.0, tr = 1.0, share = 0.0, cast = 0.0, castWay = 0.0, floorHere = 0.0, flashDepth = 0.0, flashAway = 0.0;
         float3 castSpot = 0.0, toFlash = 0.0;
         bool farHeap = false, shown = false;
         int flashes = 0;
         TowardLight toward = (TowardLight)0;
-        [loop] for (int asked = 0; asked <= (raying ? RayCrossings - 1 : toward.samples + flashes); asked++)
+        [loop] for (int asked = 0; asked <= toward.samples + flashes; asked++)
         {
-            bool onRay = asked == 0 && !raying, lighting = asked <= toward.samples && !raying, asPlain = false, above = false;
+            bool onRay = asked == 0, lighting = asked <= toward.samples, above = false;
             float3 at = p;
-            float through = 1.0;
-            [branch] if (raying)
-            {
-                at = RayCrosses(p, sun, asked, through, SheetAlone);
-                if (through <= 0.0) continue;
-                PlainLumpy = false;
-                PlainOwnAir = true;
-            }
-            else if (!onRay)
+            [branch] if (!onRay)
             {
                 if (lighting) at = LightSample(toward, p, d, lightFrom, asked - 1);
                 else at = p + toFlash * ((asked - toward.samples - 0.5) / 3.0);
-                asPlain = lighting && toward.plain;
-                PlainOwnAir = asPlain && toward.ownAir;
+                [branch] if (lighting && toward.plain)
+                {
+                    PlainHere = true;
+                    PlainAir = toward.damp;
+                }
+                else above = AboveEveryCloud(at);
+                PlainOwnAir = lighting && toward.plain ? toward.ownAir : false;
             }
-            [branch] if (asPlain)
-            {
-                PlainHere = true;
-                PlainAir = toward.damp;
-            }
-            else if (!onRay && !SheetAlone) above = AboveEveryCloud(at);
             float l = 0.0, s = 0.0, met = 0.0;
             [branch] if (!above) met = Density(at, onRay ? t : -1.0, l, s);
             [branch] if (!onRay)
             {
-                if (raying) rays.depth += met * through;
-                else if (lighting) LightMet(toward, met, asked - 1);
+                if (lighting) LightMet(toward, met, asked - 1);
                 else flashDepth += met;
                 continue;
             }
@@ -1188,7 +1160,6 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
             flashAway = length(toFlash);
             flashes = _FlashColor.r > 0.0 && flashAway <= FlashFarthest ? 3 : 0;
         }
-        [branch] if (raying) RayMet(rays, ray - 1);
         [branch] if (!shown) continue;
         {
             float od = floorHere >= 1.0 ? 0.0 : LightLeft(toward);
@@ -1323,10 +1294,6 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     }
     CastKnown = false;
     PlainHere = false;
-    PlainLumpy = true;
-    PlainOwnAir = false;
-    SheetAlone = false;
-    if (!along) return float4(0, 0, 0, 1);
     float far = weight > 0.0 ? weighted / weight : start;
     CloudSeenAt = far;
     float height = weight > 0.0 ? high / weight : _CloudBase;
@@ -1397,6 +1364,7 @@ float4 Rain(float3 d, float jitter, float3 air)
     return RainWithin(d, jitter, d.y > 0.001 ? min((_CloudBase - _WorldSpaceCameraPos.y) / d.y, 50000.0) : 50000.0, 24, air);
 }
 
+static const float CirrusHeight = 11500.0;
 static const float CirrusGridPeriod = 360000.0;
 #include "CombedCirrus.hlsl"
 
@@ -1475,8 +1443,7 @@ float3 Veils(float3 d, float3 sun, float3 sky)
 
 float4 CloudsAndRain(float3 d, float3 sun, float2 pixel, float jitter, float3 air, float deckSeen, float breaks)
 {
-    SunRays none = (SunRays)0;
-    float4 c = Clouds(d, sun, pixel, jitter, air, deckSeen, breaks, none);
+    float4 c = Clouds(d, sun, pixel, jitter, air, deckSeen, breaks);
     float4 rain = Rain(d, jitter, air);
     return float4(rain.rgb + rain.a * c.rgb, rain.a * c.a);
 }

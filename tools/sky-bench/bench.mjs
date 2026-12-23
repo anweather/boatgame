@@ -65,9 +65,8 @@ const programs = [
   ['table', 'SkyTable.shader', 0],
   ['tone', 'ToneCurve.shader', 0],
   ['trace', 'CloudPass.shader', 0],
-  ['trace-rays', 'CloudPass.shader', 0, ['SKY_RAYS']],
   ['trace-flash', 'CloudPass.shader', 0, ['SKY_FLASH']],
-  ['trace-rays-flash', 'CloudPass.shader', 0, ['SKY_RAYS', 'SKY_FLASH']],
+  ['rays', 'CloudPass.shader', 9],
   ['resolve', 'CloudPass.shader', 1],
   ['resolve-rays', 'CloudPass.shader', 1, ['SKY_RAYS']],
   ['line', 'CloudPass.shader', 3],
@@ -324,7 +323,7 @@ export function skyPasses(seq, reflects, { base, sets, cam, width, height, frame
   const g = (more) => ({ ...base, ...viewGlobals, ...more, ...sets });
   const how = light ?? { sparse: 2, turns, scale: 1, most: 0, blend: cloudBlend, raysBlend: Math.min(1, raysBlend * quarterRays), untraced: 0 };
   skyReady(seq, reflects, g({}));
-  const parts = partsIn(g({})), trace = partsName('trace', parts), resolved = partsName('resolve', { rays: parts.rays });
+  const parts = partsIn(g({})), trace = partsName('trace', { flash: parts.flash }), resolved = partsName('resolve', { rays: parts.rays });
   let clouds = {};
   if (!direct) {
     const w = Math.max(16, Math.round(width * cloudScale)), h = Math.max(16, Math.round(height * cloudScale));
@@ -342,6 +341,10 @@ export function skyPasses(seq, reflects, { base, sets, cam, width, height, frame
       const seen = now ? { ...lookOf(now.cam, now.eye, width, height), _WorldSpaceCameraPos: now.eye, ...seenBefore(before, now.eye) } : { _CloudMoved: [0, 0, 0] };
       const frame = { ...seen, _CloudFrame: f % 1024, _CloudSparse: [turn[0], turn[1], how.sparse, how.untraced], _CloudTexel: texel, _CloudStepScale: how.scale, _CloudStepsMost: how.most };
       seq.pass(trace, reflects[trace], { vert: 'trace.vert.spv', globals: g(frame), outputs: ['traced', 'raysTraced'], images: {} });
+      if (parts.rays && reflects.rays) {
+        seq.pass('rays', reflects.rays, { vert: 'rays.vert.spv', globals: g(frame), outputs: ['traced', 'raysTraced'], images: {} });
+        seq.lines.push('mask 0 0', 'mask 1 1');
+      }
       if (count) return { g, clouds };
       seq.pass(resolved, reflects[resolved], {
         vert: 'resolve.vert.spv',
