@@ -24,7 +24,7 @@ public sealed class DinosaurShow
     readonly LongNeckActs[][] acts;
     readonly LongNeckActs[] young;
     readonly RaptorActs[] pack = new RaptorActs[RaptorPack.Count];
-    readonly LongNeckActs.Ground ground;
+    readonly LongNeckActs.GroundUnderfoot ground;
     readonly Matrix4x4 same = Matrix4x4.identity;
     List<DinosaurSigns.Sign> prints = new();
     double readAt = double.MinValue;

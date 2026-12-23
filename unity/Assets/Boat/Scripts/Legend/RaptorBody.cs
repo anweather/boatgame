@@ -138,7 +138,7 @@ public static class RaptorBody
 
     static readonly Color Russet = new(0.15f, 0.062f, 0.022f), Umber = new(0.052f, 0.03f, 0.017f), Cream = new(0.5f, 0.37f, 0.22f), Slate = new(0.05f, 0.075f, 0.09f), Shank = new(0.24f, 0.17f, 0.06f), Horn = new(0.02f, 0.018f, 0.016f), Gold = new(0.62f, 0.26f, 0.015f), Flush = new(0.36f, 0.05f, 0.02f), White = new(0.62f, 0.56f, 0.45f);
 
-    static BeastMesh.Paint Painted(BeastBones b) => (Vector3 at, Vector3 normal, out Color colour, out Vector4 mark) =>
+    static BeastMesh.HidePainter Painted(BeastBones b) => (Vector3 at, Vector3 normal, out Color colour, out Vector4 mark) =>
     {
         var h = b.rest[Head].Own(at);
         bool neck = at.y > 1.2f && at.z > 0.55f, leg = at.y < 0.86f && at.z < 0.45f, arm = !leg && Mathf.Abs(at.x) > 0.165f && at.y < 1f && at.z > 0.3f;
@@ -214,13 +214,13 @@ public static class RaptorBody
         }
     }
 
-    static Color Under(BeastMesh.Paint paint, Vector3 at, Vector3 normal)
+    static Color Under(BeastMesh.HidePainter paint, Vector3 at, Vector3 normal)
     {
         paint(at, normal, out var colour, out var mark);
         return mark.x > 0f ? Color.Lerp(colour, Umber * 0.4f, 0.8f) : colour * 1.15f;
     }
 
-    static void Feathers(BeastMesh m, BeastBones b, int every, BeastMesh.Paint paint)
+    static void Feathers(BeastMesh m, BeastBones b, int every, BeastMesh.HidePainter paint)
     {
         float U(int k, int salt) => Seeded.Unit(Coat, k, salt);
         float wider = every == 1 ? 1f : every * 0.8f;
