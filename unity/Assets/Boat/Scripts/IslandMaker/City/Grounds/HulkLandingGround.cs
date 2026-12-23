@@ -18,7 +18,7 @@ public sealed class HulkLandingGround : ITestGround
         (new(196f, 566f), 15f, 80f), (new(392f, 556f), 9f, 62f), (new(120f, 500f), 8f, 56f), (new(500f, 470f), 8f, 52f), (new(40f, 300f), 8f, 40f), (new(566f, 280f), 9f, 42f),
     };
 
-    static readonly Vector2[] line = SettlementSums.Curve(Shore, 8), Bank = { new(352f, 190f), new(356f, 236f), new(352f, 290f), new(360f, 336f), new(392f, 380f) };
+    static readonly Vector2[] line = SettlementSums.Curve(Shore, 8), Bank = { new(352f, 190f), new(356f, 236f), new(350f, 290f), new(351f, 340f), new(370f, 386f) };
 
     static float Smooth(float v)
     {
@@ -74,6 +74,8 @@ public sealed class HulkLandingGround : ITestGround
         foreach (var (at, high, reach) in Hills) up += share * high * Mathf.Exp(-(at - new Vector2(x, z)).sqrMagnitude / (reach * reach));
         return up + (0.5f * TestGround.Noise(x / 24f, z / 24f, 8402) + 0.12f * broken) * Smooth((inland - 6f) / 20f);
     }
+
+    public static ITestGround Drawn(string key) => new WorkedGround(key, new HulkLandingGround(), _ => System.Array.Empty<EarthPad>(), null, (_, h) => QuarterPieces.Village(TestGroundVillages.Plan(key), h, key));
 
     public string Key => BareKey;
     public float Size => Span;

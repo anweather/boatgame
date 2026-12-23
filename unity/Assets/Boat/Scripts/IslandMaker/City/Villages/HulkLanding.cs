@@ -119,7 +119,7 @@ public static class HulkLanding
 {
     public const string Key = "hulk-landing", Crest = "hulk-landing-crest", Trough = "hulk-landing-trough";
     public const string QuayName = "the quay", FingerName = "the finger", StreetName = "Hawser Street", RingName = "the Ring", RowName = "Figurehead Row", SternRow = "Sternlight Row", LowName = "Pump Lane", SqueezeName = "the Squeeze", Flag = "the flagship";
-    public const float QuayUp = 1.15f, StreetUp = 1.3f, LowUp = 0.55f, Swept = 262f;
+    public const float QuayUp = 1.15f, StreetUp = 1.3f, LowUp = 0.72f, Swept = 262f;
     public static readonly Vector2 FlagAt = new(300f, 318f);
     static readonly HulkSwell onCrest = new(0.62f, 62f, Swept), inTrough = new(0.62f, 62f, Swept + 31f);
     static readonly Lazy<HulkLandingPlan> plan = new(Make);
@@ -180,8 +180,8 @@ public static class HulkLanding
 
     static readonly (float x, float z, float faces, float long_, string name)[] Sunk =
     {
-        (333.8f, 209.4f, 118f, 14.5f, "the ferry boys' half hull"), (334.2f, 225.5f, 132f, 14f, "the widow's half hull"), (337f, 241.5f, 112f, 14.5f, "the eel woman's half hull"), (336.8f, 256.6f, 138f, 13.5f, "the twins' half hull"),
-        (335.0f, 283.6f, 122f, 14f, "the rag sorter's half hull"), (337.2f, 299.4f, 140f, 14.5f, "the old pumper's half hull"), (322f, 351f, 62f, 13.5f, "the oakum pickers' half hull"), (335.8f, 341.4f, 128f, 14f, "the crab man's half hull"),
+        (333.8f, 209.4f, 118f, 14.5f, "the ferry boys' half hull"), (334.2f, 225.5f, 132f, 14f, "the widow's half hull"), (337f, 241.5f, 112f, 14.5f, "the eel woman's half hull"), (337.5f, 256.6f, 138f, 13.5f, "the twins' half hull"),
+        (335.8f, 283.6f, 122f, 14f, "the rag sorter's half hull"), (337.2f, 299.4f, 140f, 14.5f, "the old pumper's half hull"), (336.6f, 192.6f, 122f, 13.5f, "the oakum pickers' half hull"), (335.8f, 341.4f, 128f, 14f, "the crab man's half hull"),
     };
 
     static Vector2 Faces(char c) => c switch { 'n' => V(0f, 1f), 's' => V(0f, -1f), 'e' => V(1f, 0f), _ => V(-1f, 0f) };
@@ -229,10 +229,11 @@ public static class HulkLanding
         W("the hatch joint", HulkWayKind.Lane, 1.1f, 0.6f, StreetUp - 0.1f, V(314.8f, 313.9f), V(328.4f, 313.9f));
         W("the walk planks", HulkWayKind.Lane, 1.3f, 0.8f, StreetUp, V(300f, 356.2f), V(300f, 358.6f));
         W(LowName, HulkWayKind.Low, 1.15f, 0.7f, LowUp, V(325.2f, 212f), V(326.8f, 222f), V(325f, 235f), V(327.6f, 247f), V(329.6f, 259f), V(327.4f, 270f), V(330.4f, 282.4f), V(327.2f, 294f), V(329.6f, 305f), V(328.6f, 318f), V(330.6f, 332f), V(327.4f, 343.4f));
-        W("the pickers' planks", HulkWayKind.Low, 0.8f, 0.5f, LowUp + 0.1f, V(327.4f, 343.4f), V(326f, 345.6f), V(312.4f, 347.4f));
+        W("the pickers' planks", HulkWayKind.Low, 0.8f, 0.5f, LowUp + 0.05f, V(326.5f, 207.6f), V(329.4f, 198.4f));
+        W("the north planks", HulkWayKind.Low, 0.8f, 0.5f, LowUp + 0.1f, V(327.4f, 343.4f), V(326f, 345.6f), V(312.4f, 347.4f));
         W("the fire plank", HulkWayKind.Fire, 0.55f, 0.4f, LowUp + 0.2f, V(328f, 271.2f), V(349.4f, 271.2f));
         W("the fire float", HulkWayKind.Fire, 1.8f, 0.9f, LowUp + 0.35f, V(350.4f, 271.2f), V(364f, 271.2f));
-        W("the island causeway", HulkWayKind.Lane, 0.8f, 0.5f, LowUp + 0.4f, V(312f, 354.4f), V(318f, 372f), V(322f, 400f), V(326f, 432f), V(327f, 452f));
+        W("the island causeway", HulkWayKind.Lane, 0.8f, 0.5f, LowUp + 0.4f, V(309.6f, 354.6f), V(318f, 372f), V(322f, 400f), V(326f, 432f), V(327f, 452f));
     }
 
     public static float OffPlot(SettlementBuilding b, Vector2 p)
@@ -305,8 +306,8 @@ public static class HulkLanding
             var b = p.Hull(hull);
             var h = HulkLandingKit.FormOf(b);
             Vector2 P(float s) => Flatten(b, h.On(s, 0f, 0f));
-            float up = HulkLandingKit.DeckOf(b);
-            p.ways.Add(new HulkWay($"{hull}'s deck", HulkWayKind.Deck, 2.6f, 0.6f, b.floor + up, P(from), P(to)));
+            var at = Enumerable.Range(0, 5).Select(i => Mathf.Lerp(from, to, i / 4f)).ToArray();
+            p.ways.Add(new HulkWay($"{hull}'s deck", HulkWayKind.Deck, hull == Flag ? 5.4f : 3.1f, 0.6f, at.Select(P).ToArray(), at.Select(s => b.floor + h.stem.y + HulkLandingKit.LevelAt(b, h, s)).ToArray()));
         }
         Deck(Flag, 12f, 33f);
         foreach (string n in p.spans.SelectMany(s => new[] { s.from, s.to }).Where(g => g.hull != Flag).Select(g => g.hull).Distinct())
@@ -439,6 +440,4 @@ public static class HulkLanding
         v.pieces.AddRange(HulkLandingWorks.Pieces(p, SwellOf(key)));
         return v;
     }
-
-    public static ITestGround Drawn(string key) => new WorkedGround(key, new HulkLandingGround(), _ => Array.Empty<EarthPad>(), null, (_, h) => QuarterPieces.Village(TestGroundVillages.Plan(key), h, key));
 }

@@ -11,7 +11,7 @@ const root = resolve(here, '../..');
 const boat = join(root, 'unity/Assets/Boat');
 const build = join(here, 'build');
 const kitShaders = join(boat, 'Scripts/Materials/Shaders');
-const ShadowSize = 4096, SceneShadowSize = 8192, Sun = 1, Canopies = 32, Lamps = 40;
+const ShadowSize = 4096, SceneShadowSize = 8192, Sun = 1, Canopies = 32, Lamps = 72;
 const Glows = { 'cap.lantern': 0.5, 'cap.glowmoss': 0.36, 'kit.oiledlamp': 0.5 };
 
 const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((most, f) => {

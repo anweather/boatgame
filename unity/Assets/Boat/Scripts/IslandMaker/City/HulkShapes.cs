@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // What the hulk quarter is shaped of (docs/design/studies/city-from-ground/quarters/hulks/): a ship's hull as a smooth surface planked strake by strake (each strake lapped over the one under it, its planks of different ages and patches, cut round doors, gunports and gates), her deck, transom, wales, rails and stem; masts with their tops, yards, furled sails, shrouds and ratlines; sails spread as awnings, sagging and patched; ropes, fenders of old rope, lanterns of oiled sailcloth. All grown skins (Grown), drawn whole near and in a few broad faces far off.
@@ -70,7 +71,7 @@ public static class HulkShapes
 {
     public const string Tar = CityLooks.HullTar, OldTar = CityLooks.HullOldTar, Bleached = CityLooks.HullBleached, Brown = CityLooks.HullBrown, Weed = CityLooks.HullWeed, Red = CityLooks.OldRed, Lamp = CityLooks.OiledLamp;
     public const string Sail = CityLooks.SailLook, OldSail = CityLooks.OldSail, TanSail = CityLooks.TanSail, Fresh = CityLooks.FreshPlank, Plank = CityLooks.WornPlank, OldPlank = CityLooks.OldPlank, Rope = CityLooks.Rope, Iron = CityLooks.Soot, Gilt = CityLooks.Gilding;
-    public const float Round = 2f * Mathf.PI, Bulwark = 0.92f, Lap = 0.022f;
+    public const float Round = 2f * Mathf.PI, Bulwark = 0.92f, Lap = 0.005f;
 
     public static float U(int number, int k, int salt) => 0.5f + 0.5f * KitNoise.Hash(number, k, salt);
 
@@ -321,15 +322,17 @@ public static class HulkShapes
         r.Glow(SolidShape.Dome, Lamp, at, Vector3.one * size * 2.4f, Quaternion.identity);
     }
 
-    public static void Spread(Grown g, int across, int along, Func<int, int, Vector3> at, string look, Vector3 toward)
+    public static void Spread(Grown g, int across, int along, Func<int, int, Vector3> at, string look, Vector3 toward) => Spread(g, across, along, at, (_, _) => look, toward);
+
+    public static void Spread(Grown g, int across, int along, Func<int, int, Vector3> at, Func<int, int, string> look, Vector3 toward)
     {
         var way = Vector3.Cross(at(0, along) - at(across, 0), at(across, along) - at(0, 0));
-        g.Sheet(across, along, at, (_, _) => look, false, Vector3.Dot(way, toward) < 0f);
+        g.Sheet(across, along, at, look, false, Vector3.Dot(way, toward) < 0f);
     }
 
     public static void Awning(Grown g, Vector3 a, Vector3 b, Vector3 c, Vector3 d, float sag, int number, string look, int patches = 4, float hem = 0.12f)
     {
-        const int across = 10, along = 10;
+        const int across = 14, along = 12;
         Vector3 At(float u, float v)
         {
             float edge = Mathf.Min(Mathf.Min(u, 1f - u), Mathf.Min(v, 1f - v)), scallop = hem * Mathf.Abs(Mathf.Sin(Mathf.PI * 3f * (u + v))) * Mathf.Clamp01(1f - edge * 9f);
@@ -337,14 +340,20 @@ public static class HulkShapes
         }
         var was = g.shown;
         g.shown = was == GrownShown.Always ? GrownShown.Whole : was;
-        Spread(g, across, along, (i, j) => At(i / (float)across, j / (float)along), look, Vector3.up);
-        for (int k = 0; k < patches; k++)
+        string[] others = { TanSail, OldSail, Sail, CityLooks.Linen };
+        string Pieced(int i, int j)
         {
-            float u = 0.08f + 0.6f * U(number, k, 9521), v = 0.08f + 0.6f * U(number, k, 9522), w = 0.14f + 0.18f * U(number, k, 9523), q = 0.12f + 0.16f * U(number, k, 9524), turn = 0.1f * (U(number, k, 9525) - 0.5f);
-            string other = new[] { TanSail, OldSail, Sail, CityLooks.Linen }[(int)(3.99f * U(number, k, 9526))];
-            if (other == look) other = look == OldSail ? Sail : OldSail;
-            foreach (float s in new[] { -1f, 1f }) Spread(g, 4, 4, (i, j) => At(u + w * i / 4f + turn * j / 4f, v + q * j / 4f - turn * i / 4f) + Vector3.up * (0.035f * s), other, Vector3.up);
+            string laid = look;
+            for (int k = 0; k < patches; k++)
+            {
+                int u = (int)((across - 2) * U(number, k, 9521)), v = (int)((along - 2) * U(number, k, 9522)), w = 2 + (int)(2.9f * U(number, k, 9523)), q = 2 + (int)(1.9f * U(number, k, 9524));
+                if (i < u || i >= u + w || j < v || j >= v + q) continue;
+                string other = others[(int)(3.99f * U(number, k, 9526))];
+                laid = other == look ? look == OldSail ? Sail : OldSail : other;
+            }
+            return laid;
         }
+        Spread(g, across, along, (i, j) => At(i / (float)across, j / (float)along), Pieced, Vector3.up);
         if (was == GrownShown.Always)
         {
             g.shown = GrownShown.Plain;
@@ -404,6 +413,8 @@ public static class HulkShapes
     public static void Slab(Grown g, string look, Vector3 centre, Vector3 size, Quaternion turn)
     {
         var s = g.Of(look);
+        centre = g.at + g.turn * centre;
+        turn = g.turn * turn;
         Vector3 P(float x, float y, float z) => centre + turn * new Vector3(x * size.x, y * size.y, z * size.z);
         foreach (float d in new[] { -0.5f, 0.5f })
         {
@@ -438,6 +449,37 @@ public static class HulkShapes
             }
         }
         Line(g, a, b, 0f, 0.035f, 1);
+    }
+
+    public static void NetHeap(Grown g, Vector3 at, float wide, float deep, float high, int number, string dark)
+    {
+        Vector3 P(float a, float t)
+        {
+            float lump = 1f + 0.09f * Mathf.Sin(3f * a + number) + 0.05f * Mathf.Sin(5f * a + 2f * number + 4f * t);
+            return at + new Vector3(Mathf.Cos(a) * wide * t * lump, high * (1f - t * t) * (0.8f + 0.25f * Mathf.Sin(2f * a + number + 5f * t)), Mathf.Sin(a) * deep * t * lump);
+        }
+        g.Sheet(16, 5, (i, j) => P(Round * i / 16f, 1f - j / 5f), (_, _) => dark, true);
+        for (int k = 0; k < 12; k++)
+        {
+            float a0 = Round * U(number, k, 9551), turn = 1.2f + 1.6f * U(number, k, 9552);
+            g.Tube(Enumerable.Range(0, 9).Select(i => P(a0 + turn * i / 8f, 0.25f + 0.7f * Mathf.Abs(Mathf.Sin(Mathf.PI * i / 8f + k))) + Vector3.up * 0.015f).ToArray(), _ => 0.013f, 3, (_, _) => k % 3 == 0 ? Rope : CityLooks.OldRope, null, false);
+        }
+        for (int k = 0; k < 6; k++) Fender(g, P(Round * U(number, k, 9553), 0.45f + 0.5f * U(number, k, 9554)) + Vector3.up * 0.04f, Vector3.right, 0.035f, 0.032f, k);
+    }
+
+    public static void Bunting(Grown g, Vector3 a, Vector3 b, float sag, int number)
+    {
+        Line(g, a, b, sag, 0.022f, 10);
+        g.shown = GrownShown.Whole;
+        int n = Mathf.RoundToInt(Vector3.Distance(a, b) / 0.5f);
+        string[] looks = { CityLooks.Linen, TanSail, CityLooks.Woad, OldSail, CityLooks.Linen, Sail };
+        for (int k = 1; k < n; k++)
+        {
+            Vector3 On(float t) => Vector3.Lerp(a, b, t) - Vector3.up * (4f * sag * t * (1f - t));
+            Vector3 p = On((k - 0.3f) / n), q = On((k + 0.3f) / n), low = (p + q) * 0.5f - Vector3.up * (0.34f + 0.12f * U(number, k, 9555)) + new Vector3(0.05f, 0f, 0.05f) * (k % 2 * 2 - 1);
+            Flat(g.Of(looks[(int)(5.99f * U(number, k, 9556))]), p, q, low, p, Vector3.back + Vector3.left * 0.4f);
+        }
+        g.shown = GrownShown.Always;
     }
 
     public static void Cask(Grown g, Vector3 foot, float high, float round, bool lying, float turn, string look, string filled = null)

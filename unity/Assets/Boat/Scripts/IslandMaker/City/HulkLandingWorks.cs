@@ -224,7 +224,7 @@ public static class HulkLandingWorks
                     float z = Mathf.Lerp(z0 + 1.5f, z1 - 1.5f, c / 3f) + 1.2f * (U(n, c, 9831) - 0.5f);
                     Vector3 l = On(a, ha, sa, z, 99f, 1, -0.1f), q = On(b, hb, sb, z, 99f, -1, -0.1f);
                     var r = Recipe("a lashing", n + c);
-                    var g = new Grown(r);
+                    var g = new Grown(r) { shown = GrownShown.Whole };
                     for (int t = 0; t < 4; t++) HulkShapes.Line(g, new Vector3(0f, 0.02f * t, 0.09f * t), q - l + new Vector3(0f, 0.02f * (3 - t), 0.09f * (3 - t) - 0.1f), 0.03f, 0.075f, 2, t == 1 ? CityLooks.OldRope : Rope);
                     var mid = (q - l) * 0.5f + new Vector3(0f, 0.03f, 0.1f);
                     for (int t = 0; t < 4; t++) HulkShapes.Fender(g, mid + (q - l).normalized * (0.09f * (t - 1.5f)), (q - l).normalized, 0.13f, 0.035f, t);
@@ -232,7 +232,7 @@ public static class HulkLandingWorks
                     put(r, l, 0f);
                     Vector3 f0 = On(a, ha, sa, z + 1.3f, 2.4f, 1, 0f), f1 = On(b, hb, sb, z + 1.3f, 2.4f, -1, 0f);
                     var f = Recipe("a fender", n + c);
-                    var w = new Grown(f);
+                    var w = new Grown(f) { shown = GrownShown.Whole };
                     HulkShapes.Fender(w, Vector3.zero, Vector3.right, 0.36f, Mathf.Clamp((f1 - f0).magnitude * 0.42f, 0.12f, 0.26f), c, new Vector3(-0.2f, 2.3f, 0f));
                     put(f, (f0 + f1) * 0.5f, 0f);
                 }
@@ -243,7 +243,7 @@ public static class HulkLandingWorks
             var s = HulkLanding.Stand(b, swell);
             var d = HulkLandingKit.DoorAt(b);
             var r = Recipe("a fender", b.seed);
-            var g = new Grown(r);
+            var g = new Grown(r) { shown = GrownShown.Whole };
             var zero = s.World(h.Skin(b.wide * 0.5f, 1f, -1f));
             foreach (float at in new[] { b.wide * 0.2f, b.wide * 0.36f, b.wide * 0.66f, b.wide * 0.82f })
             {
@@ -310,7 +310,6 @@ public static class HulkLandingWorks
         Lights("the lamp trimmer's hull", 22.6f, "the chandler's hull", 22.2f, 0.4f, 3);
         Sail("the lasher's hull", 2.4f, 7.4f, "the salvage seller's hull", 3f, 8.6f, 0.6f, HulkShapes.TanSail);
         Lights("the lasher's hull", 14f, "the salvage seller's hull", 13.6f, 0.45f, 3);
-        Lights("the lasher's hull", 22.6f, "the salvage seller's hull", 22.4f, 0.4f, 3);
         Wash("the lamp trimmer's hull", 11f, "the chandler's hull", 10.6f, 5);
         Wash("the sail patcher's hull", 7f, "the oar maker's hull", 6.4f, 3, 0.1f);
         Sail("the sail patcher's hull", 10f, 14.4f, "the oar maker's hull", 9.6f, 13.6f, 0.3f, HulkShapes.OldSail, 0.05f);
@@ -333,6 +332,10 @@ public static class HulkLandingWorks
         float length = kind == 2 ? 6.4f : 4.6f;
         var h = new HullForm { length = length, beam = kind == 2 ? 1.9f : 1.5f, side = 0.58f, draw = 0.25f, bowRise = 0.45f, sternRise = 0.22f, flare = 0.3f, tumble = 0f, tuck = 0.45f, sternWide = 0.7f, rake = 0.45f, bluff = 0.45f, stem = new Vector3(0f, 0f, length * 0.5f), fore = Vector3.forward, abeam = Vector3.right, number = number };
         string tone = number % 4 == 0 ? Brown : number % 4 == 1 ? Tar : number % 4 == 2 ? OldTar : HulkShapes.Bleached;
+        g.shown = GrownShown.Plain;
+        HulkShapes.Strakes(g, h, 0f, length, _ => -0.25f, h.Rail, 1, (_, _) => tone, null, 1.6f, false);
+        HulkShapes.Deck(g, h, 0.25f, length, _ => 0.3f, 0.8f, (_, _) => OldPlank, 0.05f, 2f);
+        g.shown = GrownShown.Whole;
         HulkShapes.Strakes(g, h, 0f, length, _ => -0.25f, h.Rail, 5, (j, k) => U(number + j, k, 9851) < 0.12f ? Fresh : j == 4 ? OldPlank : tone, null, 0.6f);
         HulkShapes.Strakes(g, h, 0f, length, _ => -0.2f, h.Rail, 2, (_, _) => OldPlank, null, 0.6f, false, 0.05f);
         HulkShapes.Transom(g, h, -0.2f, h.Rail(length), 3, _ => tone);
@@ -371,6 +374,7 @@ public static class HulkLandingWorks
         var tip = Vector3.up * 3.15f + into * 0.75f;
         HulkShapes.Spar(g, Vector3.up * 2.5f, tip, 0.09f, 0.06f, OldPlank, 5);
         HulkShapes.Lantern(r, g, tip, 0.14f, 0.19f);
+        g.shown = GrownShown.Whole;
         for (int k = 0; k < 3; k++) HulkShapes.Fender(g, Vector3.up * (0.5f + 0.07f * k), Vector3.up, 0.09f, 0.03f, k);
         put(r, new Vector3(at.x, Level(w, along) + swell.At(at.y), at.y), 0f);
     }
@@ -413,7 +417,7 @@ public static class HulkLandingWorks
     static KitRecipe Thing(string where, int n, float room)
     {
         var r = Recipe("a street thing", n);
-        var g = new Grown(r);
+        var g = new Grown(r) { shown = GrownShown.Whole };
         int pick = (int)(7.99f * U(n, 2, 9871));
         float turn = 40f * (U(n, 3, 9871) - 0.5f), size = Mathf.Min(1f, 0.55f + room * 0.5f);
         if (pick == 7 && U(n, 4, 9871) < 0.45f) pick = 8;
@@ -447,8 +451,7 @@ public static class HulkLandingWorks
                 for (int k = 0; k < 4; k++) HulkLandingKit.Crock(g, new Vector3((-0.45f + 0.3f * k) * size, 0f, 0.06f * (k % 2)), 0.3f + 0.12f * U(n, k, 9872), k % 2 == 0 ? CityLooks.Cob : Brown);
                 break;
             case 8:
-                g.Tube(new[] { new Vector3(-0.85f, 0.04f, 0f), new Vector3(-0.3f, 0.16f, 0.05f), new Vector3(0.3f, 0.2f, -0.04f), new Vector3(0.9f, 0.04f, 0f) }, t => 0.05f + (0.24f + 0.1f * U(n, 5, 9871)) * Mathf.Sin(Mathf.PI * t), 9, (i, j) => (i + j + n) % 2 == 0 ? CityLooks.Net : OldTar, (a, t) => 1f + 0.18f * Mathf.Sin(3f * a + 7f * t));
-                for (int k = 0; k < 5; k++) HulkShapes.Fender(g, new Vector3(-0.6f + 0.3f * k, 0.32f + 0.08f * (k % 2), 0.1f * (k % 2)), Vector3.right, 0.04f, 0.035f, k);
+                HulkShapes.NetHeap(g, Vector3.zero, 0.85f, Mathf.Min(0.42f, room + 0.1f), 0.42f, n, n % 3 == 0 ? Brown : CityLooks.Net);
                 break;
             default:
                 HulkLandingKit.FishRack(g, new Vector3(-0.95f, 0f, 0f), new Vector3(0.95f, 0f, 0f), 1.75f, n);
@@ -470,7 +473,7 @@ public static class HulkLandingWorks
         HulkShapes.Slab(g, OldPlank, at + Vector3.up * 0.6f * size, new Vector3(0.94f * size, 0.04f, 0.72f * size), q);
     }
 
-    static void Pot(Grown g, Vector3 at, float size, float turn)
+    public static void Pot(Grown g, Vector3 at, float size, float turn)
     {
         var q = Quaternion.Euler(0f, turn, 0f);
         for (int k = 0; k < 4; k++)
@@ -488,9 +491,10 @@ public static class HulkLandingWorks
     static void Wreck(HulkSwell swell, Action<KitRecipe, Vector3, float> put)
     {
         var r = Recipe("the wreck being broken", 77);
-        var g = new Grown(r) { turn = Quaternion.Euler(1.2f, 0f, -5f) };
+        var g = new Grown(r);
+        var tilt = Quaternion.Euler(1.2f, 0f, -5f);
         const float length = 27f;
-        var h = new HullForm { length = length, beam = 7.6f, side = 5.4f, bowRise = 1.8f, sternRise = 1.4f, stem = new Vector3(0f, 0f, -length * 0.5f), fore = Vector3.back, abeam = Vector3.right, number = 77, rake = 1.8f };
+        var h = new HullForm { length = length, beam = 7.6f, side = 5.4f, bowRise = 1.8f, sternRise = 1.4f, stem = tilt * new Vector3(0f, 0f, -length * 0.5f), fore = tilt * Vector3.back, up = tilt * Vector3.up, abeam = tilt * Vector3.right, number = 77, rake = 1.8f };
         HulkShapes.Strakes(g, h, 0f, length, _ => -0.6f, s => 0.7f + 1.7f * U(77, (int)(s / 2.6f), 9891), 5, (j, k) => j == 0 ? Weed : U(j, k, 9892) < 0.3f ? OldPlank : k % 3 == 0 ? OldTar : Tar);
         for (float s = 1.2f; s < length; s += 1.05f)
             foreach (float hand in new[] { -1f, 1f })
@@ -506,7 +510,6 @@ public static class HulkLandingWorks
             HulkShapes.Beam(g, OldPlank, h.On(s, 3f, -w), h.On(s, 3f, w), 0.26f, 0.26f);
         }
         HulkShapes.Deck(g, h, 6f, 18f, _ => 3.14f, 0.34f, (k, i) => (k + i) % 5 == 0 ? null : k % 3 == 0 ? OldPlank : Plank, 2.1f);
-        g.turn = Quaternion.identity;
         Vector3 apex = new(-0.6f, 15.5f, 3.4f);
         foreach (float s in new[] { -1f, 1f }) HulkShapes.Spar(g, new Vector3(4.6f * s, 0.6f, 5.6f), apex + new Vector3(0.35f * s, 0.6f, 0f), 0.44f, 0.26f, OldTar, 8);
         HulkShapes.Line(g, apex, new Vector3(0f, 5.6f, -length * 0.5f), 0.3f, 0.08f, 5);
