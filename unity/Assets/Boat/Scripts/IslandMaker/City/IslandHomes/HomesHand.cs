@@ -36,6 +36,8 @@ public abstract class HomesHand
     public abstract PlaceGlow[] Glows { get; }
     public abstract PersonDress Dress { get; }
     public abstract string[] Cloths { get; }
+    public abstract (string name, string shown)[] Goods { get; }
+    public abstract string[] Finds { get; }
     public abstract IReadOnlyList<HomesOdd> Odd { get; }
     public abstract List<HomesLot> Lots(HomesKind kind, int homes, int seed);
     public abstract SettlementBuilding Building(HomesHouse h, int seed, string biome);

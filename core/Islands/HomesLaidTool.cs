@@ -75,19 +75,21 @@ public static class HomesLaidTool
             string[] all = { "noon", "low", "dusk" };
             View("1-from-the-sea", laid.landing + sea * 300f, 3f, heart, 6f, kind == HomesKind.Farmstead ? 22f : 26f, all, 620);
             View("2-coming-in", laid.landing + sea * 42f + along * 5f, 1.7f, heart, 2.2f, 58f, new[] { "noon", "low" }, 420);
-            View("3-landing", laid.landing + sea * 0.6f + along * 1.6f, 1.65f, Vector2.Lerp(laid.landing, heart, 0.8f), 1.7f, 66f, all, 360);
+            float aside = Vector2.Dot((heart - laid.landing).normalized, along);
+            View("3-landing", laid.landing + sea * 0.6f + along * (Mathf.Abs(aside) > 0.5f ? -3f * Mathf.Sign(aside) : 1.6f), 1.65f, Vector2.Lerp(laid.landing, heart, 0.8f), 1.7f, 66f, all, 360);
             var main = laid.houses[0];
             var from = Best(laid, middle, 8f, 14f);
             View("4-middle", from, 1.65f, middle + (middle - from).normalized * 4f, 1.7f, 66f, all, 340);
             var off = Clear(laid, laid.oddAt + (laid.oddAt - middle is var d && d.magnitude > 1f ? new Vector2(-d.y, d.x).normalized : along) * 6.5f + (middle - laid.oddAt).normalized * 3f);
             View("5-odd", off, 1.65f, laid.oddAt, 1.7f, 60f, new[] { "low" }, 340);
-            var goal = laid.byTheShore ? laid.landing : Vector2.Lerp(middle, laid.oddAt, 0.3f);
-            var back = Best(laid, middle, 13f, 32f, laid.byTheShore ? goal : null);
+            bool near = laid.byTheShore && Vector2.Distance(middle, laid.landing) < 60f;
+            var goal = near ? laid.landing : Vector2.Lerp(middle, laid.oddAt, 0.3f);
+            var back = Best(laid, middle, 13f, 32f, near ? goal : null);
             View("6-looking-back", back, 1.9f, goal, 1.2f, 64f, new[] { "noon", "low" }, 420);
             View("7-a-kilometre-off", laid.landing + sea * 1000f, 4f, heart, 12f, 16f, new[] { "dusk" }, 1400);
-            float mid = main.lot.wide * 0.5f, deep = main.lot.deep;
+            float mid = main.lot.wide * 0.5f, deep = main.lot.deep - (main.lot.kit == CountryHulks.HullHouse ? CountryHulks.Bow : 0f);
             views.Add($"  {{ \"name\": \"{key}-8-inside-door\", \"key\": \"{key}\", \"in\": \"{main.lot.called}\", \"eye\": [{N(mid - laid.hand.DoorOff(main) * 0.5f)}, 1.6, 1.75], \"at\": [{N(mid)}, 1.05, {N(deep * 0.75f)}], \"fov\": 78, \"light\": \"in\", \"reach\": 60 }}");
-            views.Add($"  {{ \"name\": \"{key}-8-inside-back\", \"key\": \"{key}\", \"in\": \"{main.lot.called}\", \"eye\": [{N(mid + 0.5f)}, 1.55, {N(deep - 1.1f)}], \"at\": [{N(mid - 0.2f)}, 1.1, 1.2], \"fov\": 78, \"light\": \"in\", \"reach\": 60 }}");
+            views.Add($"  {{ \"name\": \"{key}-8-inside-back\", \"key\": \"{key}\", \"in\": \"{main.lot.called}\", \"eye\": [{N(mid + 0.5f)}, 1.55, {N(Mathf.Min(deep - 1.1f, deep * 0.72f))}], \"at\": [{N(mid - 0.2f)}, 1.1, 1.2], \"fov\": 78, \"light\": \"in\", \"reach\": 60 }}");
         }
         string old = System.IO.File.ReadAllText(path);
         int cut = old.IndexOf("\"views\": [", StringComparison.Ordinal);
@@ -109,6 +111,10 @@ public static class HomesLaidTool
                 var way = (to - p).normalized;
                 bool Clear(Vector2 q) => Enumerable.Range(1, 24).All(k => laid.houses.All(h => h.Outside(Vector2.Lerp(p, q, k / 25f)) > 0.3f));
                 float score = Clear(to) ? 3f : 0f;
+                bool Ahead(Vector2 q, float reach) => Vector2.Distance(q, p) < reach && Vector2.Dot((q - p).normalized, way) > 0.6f;
+                score -= 1.6f * laid.spots.Count(s => Ahead(s.at, s.reach + 3.2f));
+                foreach (float turn in new[] { -26f, 0f, 26f })
+                    if (laid.houses.Any(h => h.Outside(p + IslandShape.Compass(HomesLaying.Heading(way) + turn) * 5f) < 0.6f)) score -= 2.5f;
                 if (toward != null) score += 0.05f * (laid.level(p) - laid.level(middle)) * 4f + (Vector2.Dot(way, laid.seaward) - 1f) * 2f;
                 foreach (var h in laid.houses)
                 {

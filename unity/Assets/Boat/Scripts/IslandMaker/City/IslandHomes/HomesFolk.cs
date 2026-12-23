@@ -116,7 +116,7 @@ public static class HomesFolk
                 if (sail && !met)
                 {
                     met = true;
-                    p.Stand(p.By(shoreEnd - laid.seaward * 2.2f, 0f, 3), laid.landing + laid.seaward * 60f, PersonPose.Wave, 0);
+                    p.Stand(p.By(shoreEnd + (lane - shoreEnd).normalized * 2.4f, 0f, 3), laid.landing + laid.seaward * 60f, PersonPose.Wave, 0);
                     continue;
                 }
                 if (hour >= 17f && HomesHands.U(h.seed, k, 9963) < 0.72f && laid.home.kind != HomesKind.Farmstead)

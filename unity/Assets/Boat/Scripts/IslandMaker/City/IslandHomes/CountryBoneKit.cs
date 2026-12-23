@@ -16,17 +16,12 @@ public static class CountryBoneKit
 
     static readonly HomeStuff bone = new() { rib = CityLooks.BoneIvory, young = CityLooks.BoneHoney, old = CityLooks.BoneGrey, thatch = CityLooks.KelpThatch, dark = CityLooks.DarkKelp, turf = CityLooks.BoneTurf };
 
-    static readonly Dictionary<string, HomeStuff> stuffs = new()
-    {
-        ["whalefall"] = bone,
-        ["pines"] = new() { rib = CityLooks.Drift, young = CityLooks.Log, old = CityLooks.GreyLog, thatch = CityLooks.OldThatch, dark = CityLooks.HomeDark, turf = CityLooks.FarTurf },
-        ["downs"] = new() { rib = CityLooks.Drift, young = CityLooks.Log, old = CityLooks.GreyLog, thatch = CityLooks.HomeThatch, dark = CityLooks.OldThatch, turf = CityLooks.BoneTurf },
-        ["cone"] = new() { rib = CityLooks.Drift, young = CityLooks.GreyLog, old = CityLooks.OldLog, thatch = CityLooks.OldThatch, dark = CityLooks.HomeDark, turf = CityLooks.FarTurf },
-    };
+    static readonly HomeStuff pine = new() { rib = CityLooks.Drift, young = CityLooks.Log, old = CityLooks.GreyLog, thatch = CityLooks.OldThatch, dark = CityLooks.HomeDark, turf = CityLooks.FarTurf };
+    static readonly HomeStuff oak = new() { rib = CityLooks.Drift, young = CityLooks.Log, old = CityLooks.GreyLog, thatch = CityLooks.HomeThatch, dark = CityLooks.OldThatch, turf = CityLooks.BoneTurf };
 
     static readonly HomeStuff drift = new() { rib = CityLooks.Drift, young = CityLooks.Log, old = CityLooks.GreyLog, thatch = CityLooks.OldThatch, dark = CityLooks.HomeDark, turf = CityLooks.BoneTurf };
 
-    public static HomeStuff StuffOf(string biome) => stuffs.TryGetValue(biome, out var s) ? s : drift;
+    public static HomeStuff StuffOf(string biome) => biome switch { "whalefall" => bone, "pines" => pine, "downs" => oak, _ => drift };
 
     static HomeStuff Read(string wall) => StuffOf(wall.StartsWith("country ") ? wall.Substring(8) : "");
 

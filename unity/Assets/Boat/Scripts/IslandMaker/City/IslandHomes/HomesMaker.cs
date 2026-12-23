@@ -116,7 +116,7 @@ public sealed class HomesLaid
 
 public sealed class HomesMaker
 {
-    public const float Rise = 0.95f, RiseLeast = 0.45f, Steep = 0.24f, FallMost = 1.5f, SteepLeast = 0.38f, ShoreRise = 0.6f, FallLeast = 2.3f, Between = 1.7f, StepOut = 1.5f, ShoreWithin = 125f, BedFall = 1.2f;
+    public const float Rise = 0.95f, RiseLeast = 0.45f, Steep = 0.24f, FallMost = 1.5f, SteepLeast = 0.38f, ShoreRise = 0.6f, FallLeast = 2.3f, Between = 1.7f, StepOut = 1.5f, ShoreWithin = 125f, BedFall = 1.2f, ClimbMost = 7f, ClimbVillage = 13f, HighFree = 6f, HighCost = 0.09f;
     public const int HomesLeast = 4;
     const int RemakesMost = 14;
 
@@ -274,7 +274,7 @@ public sealed class HomesMaker
                         if (good[i + a + n, j + b + n]) held++;
                     }
                 var down = SettlementSums.Downhill(g, p.x, p.y);
-                float score = 3.2f * held / all - Vector2.Distance(p, at) / 70f - (laid.byTheShore ? Mathf.Max(0f, Vector2.Distance(p, laid.landing) - 30f) / 60f : 0f) - 2f * Vector2.Dot(down, g.Weather) - 2.4f * down.magnitude;
+                float score = 3.2f * held / all - Vector2.Distance(p, at) / 70f - (laid.byTheShore ? Mathf.Max(0f, Vector2.Distance(p, laid.landing) - 30f) / 60f : 0f) - 2f * Vector2.Dot(down, g.Weather) - 2.4f * down.magnitude - (laid.byTheShore ? HighCost * Mathf.Max(0f, g.Height(p.x, p.y) - HighFree) : 0f);
                 if (score <= top) continue;
                 top = score;
                 laid.middle = p;
@@ -449,6 +449,7 @@ public sealed class HomesMaker
             foreach (var r in roads)
                 for (int k = 1; k < r.Length; k++)
                     if (WornNet.Segment(p, r[k - 1], r[k]) < 1.5f) return false;
+        if (h.lot.form != HomesLot.BoatHouse && Mathf.Abs(lo - g.Height(laid.middle.x, laid.middle.y)) > (home.kind == HomesKind.Farmstead ? ClimbMost : ClimbVillage)) return false;
         float before = g.Height((door + h.front).x, (door + h.front).y);
         h.floor = Mathf.Clamp(before + 0.1f, hi - 0.75f, Mathf.Max(lo + 0.95f, hi - 0.75f));
         return true;

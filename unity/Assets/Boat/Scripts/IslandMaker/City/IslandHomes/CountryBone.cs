@@ -8,6 +8,8 @@ public sealed class CountryBone : HomesHand
 {
     public override string People => "bone";
     public override string Country => "the bone people";
+    public override (string name, string shown)[] Goods { get; } = new[] { ("smoked eel", "fish"), ("baleen combs", "combs"), ("goose-fat candles", "lamps"), ("rye loaves", "loaves"), ("skin buckets", "casks"), ("eel-skin rope", "ropes"), ("hand drums", "drums") };
+    public override string[] Finds { get; } = new[] { "a whale's ear bone behind the last house, painted with a red ring: hold it to your ear in the wind", "a whale's ear bone set where nobody walks, for one who did not come home", "a whale's ear bone with a chart of the near islands scratched on it" };
     public override PersonDress Dress => PersonDress.Coat;
     public override string[] Cloths { get; } = { CityLooks.BoneHide, CityLooks.DarkHide, CityLooks.PaleHide, CityLooks.BoneHide, CityLooks.OldOchre, CityLooks.DarkHide };
     public override PlaceGlow[] Glows { get; } = { new(CityLooks.GutPane, 0.13f, 0.35f, ball: 0f, body: 0.4f), new(CityLooks.OilFlame, 0.34f), new(CityLooks.Ember, 0.15f), new(CityLooks.Glow, 0f, 0f), new(CityLooks.HomeFlameHigh, 0.94f, 0.5f, burns: true) };
@@ -27,7 +29,7 @@ public sealed class CountryBone : HomesHand
         ["herb wife"] = H("herbs", "herbs", "chest", CityLooks.PaleHide, CityLooks.OldOchre, 2),
         ["drum maker"] = H("drums", "drum", "chest", CityLooks.BoneHide, CityLooks.Ochre, 1),
         ["rope twister"] = H("ropes", "ropes", "casks", CityLooks.DarkHide, CityLooks.OldOchre, 3),
-        ["lamp keeper"] = H("lamps", "lamps", "beds", CityLooks.PaleHide, CityLooks.Ochre, 0, true),
+        ["lamp keeper"] = H("casks", "gut", "beds", CityLooks.PaleHide, CityLooks.Ochre, 0, true),
         ["old whaler"] = H("casks", "harpoon", "bed", CityLooks.DarkHide, CityLooks.DarkHide, 2),
     };
 

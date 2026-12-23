@@ -12,20 +12,6 @@ public sealed class HomesReason
 
     public string Told => $"sells {good.name}; lacks {lacks}; knows: {knows}; to find: {find}";
 
-    static readonly Dictionary<string, (string name, string shown)[]> goods = new()
-    {
-        ["bone"] = new[] { ("smoked eel", "fish"), ("baleen combs", "combs"), ("goose-fat candles", "lamps"), ("rye loaves", "loaves"), ("skin buckets", "casks"), ("eel-skin rope", "ropes"), ("hand drums", "drums") },
-        ["chalk"] = new[] { ("cheese", "loaves"), ("spun wool", "cloth"), ("cider", "casks"), ("sheepskins", "cloth"), ("tallow candles", "lamps"), ("flint knives", "teeth") },
-        ["hulks"] = new[] { ("caulking tar", "casks"), ("old nails", "teeth"), ("patched sailcloth", "cloth"), ("dried cod", "fish"), ("mended blocks", "combs"), ("rope", "ropes") },
-    };
-
-    static readonly Dictionary<string, string[]> finds = new()
-    {
-        ["bone"] = new[] { "a whale's ear bone behind the last house, painted with a red ring: hold it to your ear in the wind", "a whale's ear bone set where nobody walks, for one who did not come home", "a whale's ear bone with a chart of the near islands scratched on it" },
-        ["chalk"] = new[] { "a flint with a hole through it, hung where the wind takes it", "a small white horse cut in the turf behind the last house", "a sheep's bell with another island's mark" },
-        ["hulks"] = new[] { "a ship's name board, face down for a step", "a figurehead's hand nailed over a door, a ring on it", "a bottle walled in by the hearth stack, with a bearing in it" },
-    };
-
     static readonly string[] wanted = { "salt", "timber", "flax", "resin", "grain", "coconut", "wool" };
     static readonly (string good, string says)[] parts = { ("timber", "the ship's timber is felled"), ("resin", "the resin for the ship's seams is boiled"), ("flax", "flax for the ship's sails is grown"), ("wool", "the wool sails are woven") };
     static readonly string[] points = { "north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west" };
@@ -42,9 +28,9 @@ public sealed class HomesReason
         return $"{Mathf.Max(1, Mathf.RoundToInt(km))} km {Toward(from, to)}";
     }
 
-    public static HomesReason Of(HomesLaid laid) => Of(laid.home, laid.hand.People);
+    public static HomesReason Of(HomesLaid laid) => Of(laid.home, laid.hand);
 
-    public static HomesReason Of(IslandHome home, string people)
+    public static HomesReason Of(IslandHome home, HomesHand hand)
     {
         int seed = home.Seed;
         var biome = home.island.recipe.biome;
@@ -53,7 +39,7 @@ public sealed class HomesReason
         var near = placed.Where(p => p.key != home.island.key).OrderBy(p => World.Distance(p.centre, at)).ToList();
         string Name(PlacedIsland p) => sites.NameOf(p.key);
         T Pick<T>(IReadOnlyList<T> of, int k) => of[HomesHands.Pick(seed, k, 9951, of.Count)];
-        var r = new HomesReason { good = Pick(goods[people], 1), find = Pick(finds[people], 2) };
+        var r = new HomesReason { good = Pick(hand.Goods, 1), find = Pick(hand.Finds, 2) };
         r.lacks = Pick(wanted.Where(w => !biome.goods.Contains(w)).ToArray(), 3);
         r.kind = (HomesKnows)HomesHands.Pick(seed, 4, 9951, 3);
         var hunted = near.Take(14).FirstOrDefault(p => p.recipe.biome.hunts.Length > 0);

@@ -13,6 +13,8 @@ public sealed class CountryChalk : HomesHand
 
     public override string People => "chalk";
     public override string Country => "the chalk people";
+    public override (string name, string shown)[] Goods { get; } = new[] { ("cheese", "loaves"), ("spun wool", "cloth"), ("cider", "casks"), ("sheepskins", "cloth"), ("tallow candles", "lamps"), ("flint knives", "teeth") };
+    public override string[] Finds { get; } = new[] { "a flint with a hole through it, hung where the wind takes it", "a small white horse cut in the turf behind the last house", "a sheep's bell with another island's mark" };
     public override PersonDress Dress => PersonDress.Coat;
     public override string[] Cloths { get; } = { CityLooks.Linen, CityLooks.BoneHide, CityLooks.Woad, CityLooks.OldOchre, CityLooks.Linen, CityLooks.DarkHide };
     public override PlaceGlow[] Glows { get; } = Array.Empty<PlaceGlow>();

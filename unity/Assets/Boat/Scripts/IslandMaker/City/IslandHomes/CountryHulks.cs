@@ -14,6 +14,8 @@ public sealed class CountryHulks : HomesHand
 
     public override string People => "hulks";
     public override string Country => "the people of the lashed ships";
+    public override (string name, string shown)[] Goods { get; } = new[] { ("caulking tar", "casks"), ("old nails", "teeth"), ("patched sailcloth", "cloth"), ("dried cod", "fish"), ("mended blocks", "combs"), ("rope", "ropes") };
+    public override string[] Finds { get; } = new[] { "a ship's name board, face down for a step", "a figurehead's hand nailed over a door, a ring on it", "a bottle walled in by the hearth stack, with a bearing in it" };
     public override PersonDress Dress => PersonDress.Light;
     public override string[] Cloths { get; } = { CityLooks.OldSail, CityLooks.TanSail, CityLooks.Cloth, CityLooks.Madder, CityLooks.OldSail, CityLooks.DarkHide };
     public override PlaceGlow[] Glows { get; } = { new(CityLooks.OiledLamp, 0.5f), new(CityLooks.GutPane, 0.13f, 0.35f, ball: 0f, body: 0.4f), new(CityLooks.OilFlame, 0.34f), new(CityLooks.Ember, 0.15f), new(CityLooks.Glow, 0f, 0f), new(CityLooks.HomeFlameHigh, 0.94f, 0.5f, burns: true) };
@@ -29,7 +31,7 @@ public sealed class CountryHulks : HomesHand
         ["sail patcher"] = H("sail", "needles", "chest", CityLooks.TanSail, CityLooks.Madder, true),
         ["crab catcher"] = H("crab pots", "nets", "beds", CityLooks.Cloth, CityLooks.Woad),
         ["cod splitter"] = H("fish", "fish", "table", CityLooks.OldSail, CityLooks.TanSail),
-        ["lamp trimmer"] = H("lamps", "lamps", "beds", CityLooks.TanSail, CityLooks.Madder, true),
+        ["lamp trimmer"] = H("casks", "gut", "beds", CityLooks.TanSail, CityLooks.Madder, true),
         ["log keeper"] = H("chart", "chart", "chest", CityLooks.OldSail, CityLooks.Woad, true),
         ["boat patcher"] = H("boat", "adzes", "beds", CityLooks.Cloth, CityLooks.Madder),
         ["oar cutter"] = H("ribs", "paddles", "table", CityLooks.OldSail, CityLooks.Woad),
