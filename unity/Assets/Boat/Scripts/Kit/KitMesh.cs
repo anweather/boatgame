@@ -12,6 +12,7 @@ public sealed class KitMesh
         public readonly List<Vector3> vertices = new(), normals = new();
         public readonly List<Vector2> uvs = new();
         public readonly List<int> triangles = new();
+        public readonly List<(int from, int to)> soft = new();
 
         public Skin(string look, string part = null, Vector2Int cell = default)
         {
@@ -31,8 +32,8 @@ public sealed class KitMesh
     public readonly List<Vector3> hearths = new();
     readonly Dictionary<string, Skin> byLook = new();
     public int recipes, solids;
-    public bool plainBones, leavesWithin, leavesApart, plain;
-    public const float PlainLeast = 0.4f, PlainThin = 0.12f;
+    public bool plainBones, leavesWithin, leavesApart, plain, grownWhole;
+    public const float PlainLeast = 0.4f, PlainThin = 0.12f, RoundUnderfoot = 0.89f;
     public KitLeaf.Drawn leaves = KitLeaf.Drawn.Open;
     public readonly GabledThatch thatch = new();
     public readonly Dictionary<string, (int outdoors, int indoors, int thatch)> parts = new();
@@ -107,7 +108,8 @@ public sealed class KitMesh
         m.finePart = laying.finePart;
         m.apartPart = laying.apartPart;
         m.plain = laying.plain;
-        m.leavesWithin = laying.plain;
+        m.grownWhole = laying.grownWhole;
+        m.leavesWithin = laying.plain && !laying.within;
         m.least = laying.least;
         return m;
     }
@@ -169,12 +171,13 @@ public sealed class KitMesh
     {
         if (plain && r.nearOnly) return;
         recipes++;
+        underLids = r.canopies.Count > 0;
         rooms = leavesWithin ? null : r.rooms.FindAll(x => x.walled);
         if (rooms != null && rooms.Count == 0) rooms = null;
         storeys = leavesWithin ? null : r.storeys.FindAll(x => x.faces);
         if (storeys != null && storeys.Count == 0) storeys = null;
         doorsAt = rooms == null && storeys == null ? null : DoorsOf(r);
-        if (plain && r.plain.Count > 0)
+        if (plain && leavesWithin && r.plain.Count > 0)
         {
             PlainAs(r, corner, turn, mirrored ? r.frontage : float.NaN);
             rooms = null;
@@ -183,7 +186,7 @@ public sealed class KitMesh
         }
         foreach (var s in r.near) Add(s, corner, turn, mirrored ? r.frontage : float.NaN);
         foreach (var g in r.grown)
-            if (!g.within && g.Drawn(plain)) Grow(g, corner, turn, mirrored ? r.frontage : float.NaN);
+            if (!g.within && g.Drawn(plain && !grownWhole)) Grow(g, corner, turn, mirrored ? r.frontage : float.NaN);
         if (!plain) foreach (var t in r.thatches) Thatched(t, corner, turn, mirrored ? r.frontage : float.NaN);
         rooms = null;
         storeys = null;
@@ -191,7 +194,7 @@ public sealed class KitMesh
         doorsAt = DoorsOf(r);
         foreach (var s in r.within) Add(s.Looked(IndoorLook(s.look, FromADoor(doorsAt, s.at))), corner, turn, mirrored ? r.frontage : float.NaN);
         foreach (var g in r.grown)
-            if (g.within && g.Drawn(plain)) Grow(g, corner, turn, mirrored ? r.frontage : float.NaN);
+            if (g.within && g.Drawn(plain && !grownWhole)) Grow(g, corner, turn, mirrored ? r.frontage : float.NaN);
         doorsAt = null;
         if (leavesApart) return;
         foreach (var l in r.Leaves)
@@ -217,10 +220,12 @@ public sealed class KitMesh
     {
         bool mirrored = !float.IsNaN(mirrorFrontage);
         var laid = new Dictionary<string, int[]>();
+        var began = underLids && g.shown == GrownShown.Whole ? new Dictionary<Skin, int>() : null;
         for (int i = 0; i < g.triangles.Count; i += 3)
         {
             string look = g.within ? IndoorLook(g.look, FromADoor(doorsAt, MiddleOf(g, i))) : g.look;
             var k = Of(look);
+            if (began != null && !began.ContainsKey(k)) began[k] = k.triangles.Count;
             if (!laid.TryGetValue(look, out var at)) laid[look] = at = new int[g.vertices.Count];
             for (int c = 0; c < 3; c++)
             {
@@ -242,7 +247,11 @@ public sealed class KitMesh
                 k.triangles.Add(at[v] - 1);
             }
         }
+        if (began == null) return;
+        foreach (var (k, from) in began) k.soft.Add((from, k.triangles.Count));
     }
+
+    bool underLids;
 
     void PlainAs(KitRecipe r, Vector3 corner, Quaternion turn, float mirrorFrontage)
     {
@@ -319,6 +328,7 @@ public sealed class KitMesh
     public void Add(KitSolid s, Vector3 corner, Quaternion turn, float mirrorFrontage = float.NaN, bool given = false)
     {
         if (plain && !given && Small(s, least)) return;
+        if (plain && !given && !leavesWithin && (s.shape is SolidShape.Round or SolidShape.Smooth)) s = new KitSolid(s.shape, s.look, s.part, s.at, new Vector3(s.size.x * RoundUnderfoot, s.size.y, s.size.z * RoundUnderfoot), s.turn, s.tris, s.course, s.bone);
         if (!inRecipe || perSolid) Place(corner + turn * s.at);
         solids++;
         var k = Of(s.look);
@@ -778,10 +788,12 @@ public sealed class KitLevel
 {
     public readonly float cells, fineCells, least;
     public readonly string finePart, apartPart;
-    public readonly bool plain;
+    public readonly bool plain, within, grownWhole;
 
-    public KitLevel(float cells, float fineCells, string finePart, string apartPart, bool plain, float least = KitMesh.PlainLeast)
+    public KitLevel(float cells, float fineCells, string finePart, string apartPart, bool plain, float least = KitMesh.PlainLeast, bool within = false, bool grownWhole = false)
     {
+        this.within = within;
+        this.grownWhole = grownWhole;
         this.apartPart = apartPart;
         this.cells = cells;
         this.fineCells = fineCells;

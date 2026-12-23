@@ -43,6 +43,7 @@ public static class HomeInsides
             if (along.y > 0f) along = -along;
             Vector3 head = new(along.x, 0f, along.y), side = new(-along.y, 0f, along.x), mid = new(at.x, 0.05f, at.y);
             int own = h.index * 5 + n;
+            g.Rest(mid, Mathf.Atan2(head.x, head.z) * Mathf.Rad2Deg, RestPose.Lying, 1, "sleeping mat");
             string cloth = cloths[(own * 2 + n) % cloths.Length];
             bool thrown = U(own, 8401) < 0.3f;
             g.Leaf(6, 4, (i, j) =>

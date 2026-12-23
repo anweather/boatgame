@@ -712,7 +712,7 @@ public static class CapLandingTown
         r.Glow(SolidShape.Dome, Lantern, new Vector3(1.4f, 1.9f, 4.85f), Vector3.one * 2f, Quaternion.identity);
         foreach (float x in new[] { 0.05f, 0.55f }) g.Tube(new[] { new Vector3(x, 0f, 2.85f), new Vector3(x, 0.95f, 2.85f) }, _ => 0.04f, 6, (_, _) => Shelf);
         g.turn = Quaternion.Euler(0f, 155f, 0f);
-        Shell(g, new Vector3(-0.25f, 0.9f, -2.8f), 0.36f, 5903);
+        g.Handled(HandWords.Horn, () => Shell(g, new Vector3(-0.25f, 0.9f, -2.8f), 0.36f, 5903));
         g.turn = Quaternion.identity;
         g.at = new Vector3(-0.9f, 0f, 1.9f);
         CapGrowth.Puffball(g, new Vector3(0f, 0.18f, 0f), 0.32f, 6);
@@ -739,9 +739,14 @@ public static class CapLandingTown
         var g = new Grown(r);
         g.Tube(new[] { new Vector3(0f, -0.1f, 0f), new Vector3(0f, 0.7f, 0f) }, t => 0.24f - 0.1f * t, 10, (_, _) => Flesh);
         CapGrowth.Plate(g, new Vector3(0f, 0.76f, 0f), 0.74f, 0.7f, 0.14f, 2f, Quaternion.identity, number);
-        for (int k = 0; k < 4; k++) CapGrowth.Puffball(g, Way(1.57f * k + 0.5f) * 1.12f + Vector3.up * 0.16f, 0.29f, number + k, k == 1 ? CityLooks.CapRim : Puff);
+        for (int k = 0; k < 4; k++)
+        {
+            var seat = Way(1.57f * k + 0.5f);
+            CapGrowth.Puffball(g, seat * 1.12f + Vector3.up * 0.16f, 0.29f, number + k, k == 1 ? CityLooks.CapRim : Puff);
+            r.Rest(seat * 1.12f + Vector3.up * 0.42f, Mathf.Atan2(-seat.x, -seat.z) * Mathf.Rad2Deg, RestPose.Seat);
+        }
         CapGrowth.Little(g, new Vector3(0.05f, 0.76f, 0.1f), 0.38f, 0.17f, number, Lantern);
-        foreach (float a in new[] { 0.6f, 2.2f, 3.9f }) g.Tube(new[] { Way(a) * 0.45f + Vector3.up * 0.78f, Way(a) * 0.45f + Vector3.up * 0.93f }, t => 0.05f + 0.025f * t, 8, (_, _) => Tuff);
+        foreach (float a in new[] { 0.6f, 2.2f, 3.9f }) g.Handled(HandWords.Cup, () => g.Tube(new[] { Way(a) * 0.45f + Vector3.up * 0.78f, Way(a) * 0.45f + Vector3.up * 0.93f }, t => 0.05f + 0.025f * t, 8, (_, _) => Tuff));
         r.Glow(SolidShape.Dome, Lantern, new Vector3(0.05f, 1.35f, 0.1f), Vector3.one * 0.6f, Quaternion.identity);
         return r;
     }

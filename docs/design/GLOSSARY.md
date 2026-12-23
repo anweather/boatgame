@@ -2999,6 +2999,18 @@ and the sailing word follows once in brackets.
   quarter, the lamp, the fish line, the painted sail, the carved post and the small things. A **keepsake** is one of those small things
   (`RaftGift`), given by a city or a friend. A thing on her deck is **lashed**, and no sea takes it, or **loose**, and it slides once
   before a later sea takes it (`RaftSea`).
+
+**Kept town**, its **isle**, and its eight **eyes**
+: A **kept town** is a place of the list written whole in one file before the game runs (`town-keep`, `-town <place>`): its ground, its shapes, its
+  lamps, its people by the hour, what feet meet, and where a player begins. Its **isle** is the island made for it, the ground it was drawn on let down to
+  the sea at its rim (`TownSpots` says where it lies). Its **eyes** are the eight places in it where what it costs to draw is measured.
+
+**A town's hands**, a leaf that **falls to**, a **keepsake** that sounds, and what is **owed** (`-town-hands`)
+: A **town's hands** (`TownHands`) are what a hand or a foot can do in it, as data: its ladders, door leaves, seats and beds, what sounds and what
+  can be taken. A leaf **falls to** when it shuts by itself with nobody by (a home's, the inn's); the others stay as they are put. What sounds and
+  means nothing to the town is a **keepsake** (a child's drum, a dead ship's bell); the watch's bell, a square's drum and the storm's gong are not.
+  A thing taken off a table and walked away with is **owed**: the town remembers, and asks for it first the next time one takes something there.
+
 **The Bourne**, **mould loft**, **sheer legs**, **scourer** and **the white horse** (of the chalk city)
 : In the chalk city's harbour quarter (`docs/design/studies/city-from-ground/quarters/chalk/`): **the Bourne** is the spring's stream in its
   stone channel beside the main street; the **mould loft** the shipyard's long upper room, on whose white floor a ship's ribs are

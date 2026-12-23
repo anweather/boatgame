@@ -180,13 +180,16 @@ public static class HomeParts
 
     public static void Basket(KitRecipe r, Vector3 foot, float wide, float high, string with, int seed)
     {
-        SmallThings.Basket(new Grown(r) { shown = GrownShown.Whole, within = r.Within }, foot, wide, high, CityLooks.Pandanus, CityLooks.DarkWood, with, CityLooks.Plait);
-        if (with == null) return;
-        for (int k = 0; k < 7; k++)
+        r.Handled(wide < HandWords.CarriedMost ? HandWords.Basket : null, () =>
         {
-            var o = Way(51f * k) * (k == 0 ? 0f : wide * 0.27f);
-            r.Add(SolidShape.Dome, with, foot + o + Vector3.up * (high + (k == 0 ? wide * 0.22f : wide * 0.08f)), new Vector3(wide * 0.42f, wide * 0.36f, wide * 0.42f), Quaternion.Euler(12f * (k - 3), 50f * k, 0f));
-        }
+            SmallThings.Basket(new Grown(r) { shown = GrownShown.Whole, within = r.Within }, foot, wide, high, CityLooks.Pandanus, CityLooks.DarkWood, with, CityLooks.Plait);
+            if (with == null) return;
+            for (int k = 0; k < 7; k++)
+            {
+                var o = Way(51f * k) * (k == 0 ? 0f : wide * 0.27f);
+                r.Add(SolidShape.Dome, with, foot + o + Vector3.up * (high + (k == 0 ? wide * 0.22f : wide * 0.08f)), new Vector3(wide * 0.42f, wide * 0.36f, wide * 0.42f), Quaternion.Euler(12f * (k - 3), 50f * k, 0f));
+            }
+        });
     }
 
     public static void Coconuts(KitRecipe r, Vector3 foot, int count, int seed)
@@ -194,7 +197,7 @@ public static class HomeParts
         for (int k = 0; k < count; k++)
         {
             float a = 360f * U(seed, k, 7811), ring = k < count * 0.6f ? 0.42f * Mathf.Sqrt(U(seed, k, 7813)) : 0.18f * U(seed, k, 7813);
-            r.Add(SolidShape.Round, U(seed, k, 7815) < 0.3f ? CityLooks.LeafLight : CityLooks.TreeBark, foot + Way(a) * ring + Vector3.up * (k < count * 0.6f ? 0.11f : 0.29f), new Vector3(0.24f, 0.22f, 0.27f), Quaternion.Euler(0f, a, 0f));
+            r.Handled(HandWords.Coconut, () => r.Add(SolidShape.Round, U(seed, k, 7815) < 0.3f ? CityLooks.LeafLight : CityLooks.TreeBark, foot + Way(a) * ring + Vector3.up * (k < count * 0.6f ? 0.11f : 0.29f), new Vector3(0.24f, 0.22f, 0.27f), Quaternion.Euler(0f, a, 0f)));
         }
     }
 
@@ -315,6 +318,7 @@ public static class HomeParts
     {
         var by = Quaternion.Euler(0f, turn, 0f);
         r.Begin(KitPart.Plank, CityLooks.Drift);
+        r.Rest(at + Vector3.up * thick, turn + 90f, RestPose.Seat, 2);
         r.Add(SolidShape.Smooth, CityLooks.Drift, at + Vector3.up * (thick * 0.5f), new Vector3(thick, half * 2f, thick), by * Quaternion.Euler(90f, 0f, 0f));
         foreach (float e in new[] { -1f, 1f })
         {

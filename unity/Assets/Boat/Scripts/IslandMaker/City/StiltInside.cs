@@ -268,6 +268,7 @@ public static class StiltInside
         public List<KitStorey> storeys;
         public List<KitSolid> glows;
         public List<string> left;
+        public List<KitMark> marks;
     }
 
     static readonly ConcurrentDictionary<string, Kept> kept = new();
@@ -282,7 +283,7 @@ public static class StiltInside
 
     public static void Furnish(KitRecipe r, SettlementBuilding h, Func<List<string>> lay)
     {
-        int parts = r.parts.Count, rests = r.rests.Count, placed = r.placed.Count, at = r.placedAt.Count, glows = r.glows.Count;
+        int parts = r.parts.Count, rests = r.rests.Count, placed = r.placed.Count, at = r.placedAt.Count, glows = r.glows.Count, marks = r.marks.Count;
         if (kept.TryGetValue(KeyOf(h), out var k))
         {
             foreach (var s in k.solids) r.inside.Add(s.Moved(Quaternion.identity, Vector3.zero, s.part < 0 ? -1 : s.part + parts));
@@ -293,6 +294,7 @@ public static class StiltInside
             r.placedAt.AddRange(k.placedAt);
             r.storeys.AddRange(k.storeys);
             r.glows.AddRange(k.glows);
+            r.marks.AddRange(k.marks);
             return;
         }
         var left = lay();
@@ -306,6 +308,7 @@ public static class StiltInside
             placedAt = r.placedAt.Skip(at).ToList(),
             storeys = r.storeys.ToList(),
             glows = r.glows.Skip(glows).ToList(),
+            marks = r.marks.Skip(marks).ToList(),
             left = left,
         };
     }

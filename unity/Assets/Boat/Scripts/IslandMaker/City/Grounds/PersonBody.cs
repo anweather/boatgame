@@ -1,10 +1,10 @@
-// The one person the kit bench draws, in every place but where its real people live by the clock (FolkLaid.cs), aboard the raft and from a view's --figure: a stand-in for the game's rigged figure and no game code, its limbs laid from its hips to two hands and two feet by a two-bone reach, in skin, a dyed cloth and a straw hat. Posed gives the joints of each pose (PlacePose) in the person's own frame, at a height of 1.72 m; Body lays them. To judge how many there are, where, how big and at what, never how they look.
+// The one person of a place (PlacePerson) as plain skins, drawn by the kit bench in every place and aboard the raft, and in play by the towns kept in files (TownFolkMade), who also walk with it (Strides): a stand-in for the game's rigged figure, its limbs laid from its hips to two hands and two feet by a two-bone reach, in skin, a dyed cloth and a straw hat. Posed gives the joints of each pose (PlacePose) in the person's own frame, at a height of 1.72 m; PersonBody lays them. To judge how many there are, where, how big and at what, never how they look.
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public sealed class Skins
+public sealed class PersonSkins
 {
     public sealed class Skin
     {
@@ -92,7 +92,7 @@ public sealed class Skins
     }
 }
 
-public sealed class Body
+public sealed class PersonBody
 {
     public Vector3 hips, handLeft, handRight, footLeft, footRight;
     public float yaw, lean, headYaw, headPitch, size = 1f, young = 1f;
@@ -104,7 +104,7 @@ public sealed class Body
     public const float Tall = 1.72f, Thigh = 0.44f, Shin = 0.43f, Trunk = 0.5f, Upper = 0.29f, Fore = 0.27f;
 
     static readonly Color[] Browns = { new(0.6f, 0.4f, 0.28f), new(0.42f, 0.27f, 0.19f), new(0.72f, 0.51f, 0.38f), new(0.36f, 0.23f, 0.16f) };
-    static readonly Color Dark = new(0.09f, 0.07f, 0.06f), Grey = new(0.6f, 0.58f, 0.55f), Straw = new(0.72f, 0.6f, 0.36f), White = new(0.85f, 0.83f, 0.8f), Linen = new(0.74f, 0.69f, 0.58f), Leather = new(0.22f, 0.16f, 0.12f), Fur = new(0.5f, 0.42f, 0.34f);
+    static readonly Color Dark = new(0.09f, 0.07f, 0.06f), Grey = new(0.6f, 0.58f, 0.55f), Hat = new(0.72f, 0.6f, 0.36f), White = new(0.85f, 0.83f, 0.8f), Linen = new(0.74f, 0.69f, 0.58f), Leather = new(0.22f, 0.16f, 0.12f), Fur = new(0.5f, 0.42f, 0.34f);
     public static readonly Color[] Cloths = { new(0.66f, 0.58f, 0.44f), new(0.42f, 0.2f, 0.14f), new(0.33f, 0.37f, 0.32f), new(0.47f, 0.25f, 0.53f), new(0.55f, 0.24f, 0.2f), new(0.72f, 0.66f, 0.55f), new(0.32f, 0.42f, 0.5f), new(0.46f, 0.38f, 0.24f), new(0.78f, 0.56f, 0.24f) };
 
     static int Pick(int n, int salt, int of) => (int)((uint)(n * 7919 + salt * 104729) % (uint)of);
@@ -120,7 +120,7 @@ public sealed class Body
         return from + way * along + side.normalized * off;
     }
 
-    void Limb(Skins s, string look, Color c, Vector3 a, Vector3 b, Vector3 e, float r0, float r1, float r2)
+    void Limb(PersonSkins s, string look, Color c, Vector3 a, Vector3 b, Vector3 e, float r0, float r1, float r2)
     {
         var line = new List<Vector3>();
         var round = new List<float>();
@@ -135,9 +135,9 @@ public sealed class Body
 
     public Vector3 Crown => hips + Quaternion.Euler(lean, yaw, 0f) * Vector3.up * ((Trunk + 0.015f) * size) + Vector3.up * ((0.15f + 0.1f * young) * size);
 
-    public Skins Build(Skins into = null)
+    public PersonSkins Build(PersonSkins into = null)
     {
-        var s = into ?? new Skins();
+        var s = into ?? new PersonSkins();
         int brown = Pick(number, 1, 4), dye = Pick(number, 2, Cloths.Length), low = Pick(number, 3, Cloths.Length);
         Color skin = Browns[brown], dyed = cloth ?? Cloths[dye], wrapped = wrap ?? (cloth.HasValue ? cloth.Value : Cloths[low]), hair = old ? Grey : Dark;
         string flesh = $"person skin {brown}", top = $"person cloth {dyed.r:0.00} {dyed.g:0.00} {dyed.b:0.00}", under = $"person cloth {wrapped.r:0.00} {wrapped.g:0.00} {wrapped.b:0.00}", hairs = old ? "person grey hair" : "person hair";
@@ -205,11 +205,11 @@ public sealed class Body
             s.Ball(under, wrapped, middle + head * new Vector3(0f, 0.038f, -0.026f) * big, head, new Vector3(0.1f, 0.113f, 0.103f) * big);
             s.Turned(under, wrapped, neck, trunk, new[] { (0.09f, 0.09f), (0.02f, 0.12f), (-0.09f, 0.2f), (-0.16f, 0.21f) }, new Vector3(1.05f, 1f, 0.8f) * size, 14);
         }
-        if (hat) s.Turned("person straw", Straw, middle + head * new Vector3(0f, 0.072f, -0.005f) * big, head * Quaternion.Euler(-4f, 0f, 0f), new[] { (0.108f, 0.004f), (0.09f, 0.055f), (0.04f, 0.136f), (-0.012f, 0.2f), (0f, 0.202f), (0.045f, 0.14f), (0.095f, 0.06f), (0.115f, 0.004f) }, Vector3.one * big, 16);
+        if (hat) s.Turned("person straw", Hat, middle + head * new Vector3(0f, 0.072f, -0.005f) * big, head * Quaternion.Euler(-4f, 0f, 0f), new[] { (0.108f, 0.004f), (0.09f, 0.055f), (0.04f, 0.136f), (-0.012f, 0.2f), (0f, 0.202f), (0.045f, 0.14f), (0.095f, 0.06f), (0.115f, 0.004f) }, Vector3.one * big, 16);
         return s;
     }
 
-    void Fingers(Skins s, string flesh, Color skin, Vector3 palm, Vector3 way)
+    void Fingers(PersonSkins s, string flesh, Color skin, Vector3 palm, Vector3 way)
     {
         var across = Vector3.Cross(way, Vector3.up).normalized;
         for (int f = 0; f < 4; f++)
@@ -219,12 +219,12 @@ public sealed class Body
         }
     }
 
-    public static Body Posed(PlacePerson p, PersonDress dress = PersonDress.Light)
+    public static PersonBody Posed(PlacePerson p, float step = float.NaN, PersonDress dress = PersonDress.Light)
     {
         float s = p.tall / Tall, big = p.Young ? 1.24f : 1f;
         var by = Quaternion.Euler(0f, p.turn, 0f);
         Vector3 W(float x, float y, float z) => p.at + by * new Vector3(x, y, z) * s;
-        var b = new Body { yaw = p.turn, size = s, young = big, number = p.number, old = p.old, cloth = p.cloth, dress = dress, seated = PlacePerson.Seated(p.pose) || p.pose is PlacePose.Floor or PlacePose.Squat, hat = dress != PersonDress.Coat && !p.old && !p.Young && Pick(p.number, 4, 5) < 2, headYaw = Pick(p.number, 5, 41) - 20, headPitch = 4f, skirt = !p.Young && p.pose is (PlacePose.Stand or PlacePose.Carry or PlacePose.Reach or PlacePose.Give or PlacePose.Wave) && Pick(p.number, 7, 5) < 2 };
+        var b = new PersonBody { yaw = p.turn, size = s, young = big, number = p.number, old = p.old, cloth = p.cloth, dress = dress, seated = PlacePerson.Seated(p.pose) || p.pose is PlacePose.Floor or PlacePose.Squat, hat = dress != PersonDress.Coat && !p.old && !p.Young && Pick(p.number, 4, 5) < 2, headYaw = Pick(p.number, 5, 41) - 20, headPitch = 4f, skirt = !p.Young && p.pose is (PlacePose.Stand or PlacePose.Carry or PlacePose.Reach or PlacePose.Give or PlacePose.Wave) && Pick(p.number, 7, 5) < 2 };
         void Legs(float hip, float x, float left, float right, float lift = 0f)
         {
             b.hips = W(0f, hip, 0f);
@@ -320,12 +320,27 @@ public sealed class Body
                 b.hat = false;
                 break;
         }
+        if (!float.IsNaN(step)) Strides(b, W, p.pose, step);
         return b;
     }
 
-    public static Skins Drawn(PlacePerson p, Skins into, PersonDress dress = PersonDress.Light)
+    public static float Stride(PlacePose pose, float tall) => tall / Tall * pose switch { PlacePose.Walk => 0.3f, PlacePose.Carry => 0.22f, PlacePose.Pole => 0.24f, PlacePose.Run => 0.42f, _ => 0f };
+
+    static void Strides(PersonBody b, Func<float, float, float, Vector3> at, PlacePose pose, float step)
     {
-        var b = Posed(p, dress);
+        float far = Stride(pose, Tall), side = pose == PlacePose.Carry || pose == PlacePose.Pole ? 0.085f : 0.09f;
+        Vector3 Foot(float x, float s) => at(x, Mathf.Max(0f, Mathf.Cos(s)) * 0.11f, far * Mathf.Sin(s));
+        b.footLeft = Foot(-side, step);
+        b.footRight = Foot(side, step + Mathf.PI);
+        b.hips = at(0f, 0.905f + 0.02f * Mathf.Cos(2f * step), 0f);
+        if (pose != PlacePose.Walk) return;
+        b.handLeft = at(-0.24f, 0.87f, 0.03f - 0.2f * Mathf.Sin(step));
+        b.handRight = at(0.24f, 0.87f, 0.03f + 0.2f * Mathf.Sin(step));
+    }
+
+    public static PersonSkins Drawn(PlacePerson p, PersonSkins into, float step = float.NaN, PersonDress dress = PersonDress.Light)
+    {
+        var b = Posed(p, step, dress);
         b.Build(into);
         float s = b.size;
         var by = Quaternion.Euler(0f, p.turn, 0f);
@@ -337,10 +352,10 @@ public sealed class Body
         }
         if (p.pose != PlacePose.Pole) return into;
         Vector3 W(float x, float y, float z) => p.at + by * new Vector3(x, y, z) * s;
-        into.Tube("person straw", Straw, new[] { W(-0.13f, 1.43f, -0.85f), W(-0.13f, 1.46f, 0f), W(-0.13f, 1.43f, 0.85f) }, _ => 0.02f * s, 7);
+        into.Tube("person straw", Hat, new[] { W(-0.13f, 1.43f, -0.85f), W(-0.13f, 1.46f, 0f), W(-0.13f, 1.43f, 0.85f) }, _ => 0.02f * s, 7);
         foreach (float e in new[] { -0.8f, 0.8f })
         {
-            into.Tube("person straw", Straw, new[] { W(-0.13f, 1.43f, e), W(-0.13f, 0.86f, e) }, _ => 0.008f * s, 5);
+            into.Tube("person straw", Hat, new[] { W(-0.13f, 1.43f, e), W(-0.13f, 0.86f, e) }, _ => 0.008f * s, 5);
             into.Turned("person basket", new Color(0.72f, 0.58f, 0.34f), W(-0.13f, 0f, e), by, new[] { (0.5f, 0.02f), (0.5f, 0.13f), (0.78f, 0.2f), (0.8f, 0.17f), (0.88f, 0f) }, Vector3.one * s, 12);
         }
         return into;

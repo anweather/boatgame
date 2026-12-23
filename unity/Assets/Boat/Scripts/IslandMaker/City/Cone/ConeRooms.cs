@@ -87,10 +87,10 @@ public static class ConeRooms
             for (int k = 0; k < Mathf.Min(people, 5); k++)
             {
                 float x = (k - (Mathf.Min(people, 5) - 1) * 0.5f) * (half * 1.6f / Mathf.Max(1, Mathf.Min(people, 5) - 1 + 1)), z = k % 2 == 0 ? -0.2f : 0.2f;
-                p.Solid(SolidShape.Dome, ConePen.Pick(Pots, seed, k), V(x, 0.985f, z), V(0.21f, 0.09f, 0.21f), 0f, 180f);
+                p.r.Handled(HandWords.Cup, () => p.Solid(SolidShape.Dome, ConePen.Pick(Pots, seed, k), V(x, 0.985f, z), V(0.21f, 0.09f, 0.21f), 0f, 180f));
                 p.Bottle(V(x + 0.16f, 0.95f, z), 0.07f, 0.13f, ConePen.Glasses[(seed + k) % 5], 6);
             }
-            p.Solid(SolidShape.Dome, CityLooks.BreadCrust, V(0f, 0.99f, 0f), V(0.34f, 0.17f, 0.26f), 30f);
+            p.r.Handled(HandWords.Bread, () => p.Solid(SolidShape.Dome, CityLooks.BreadCrust, V(0f, 0.99f, 0f), V(0.34f, 0.17f, 0.26f), 30f));
             p.Bottle(V(half - 0.2f, 0.95f, 0.02f), 0.13f, 0.34f, ConePen.Pick(ConePen.Glasses, seed, 21));
         });
     }
@@ -105,6 +105,7 @@ public static class ConeRooms
     {
         p.Block(ConePen.Sheen, V(-wide * 0.5f, 0f, -0.24f), V(wide * 0.5f, 0.43f, 0.28f), 0.02f, 0.02f, Ash);
         Box(p, Cloths[(seed + 1) % 5], -wide * 0.2f, 0.43f, 0f, wide * 0.45f, 0.06f, 0.42f);
+        p.r.Rest(p.at + p.turn * V(-wide * 0.2f, 0.49f, -0.05f), KitRest.Bearing(p.turn, 180f), RestPose.Seat);
         Box(p, Cloths[(seed + 3) % 5], wide * 0.28f, 0.45f, 0.14f, 0.36f, 0.3f, 0.12f, 0f, 14f);
     }
 
@@ -295,7 +296,7 @@ public static class ConeRooms
         else if (o.Contains("horn"))
         {
             Rail(p, 1.7f, 1.95f);
-            for (int k = 0; k < 7; k++) p.Solid(SolidShape.Cone, k % 2 == 0 ? CityLooks.Coral : CityLooks.OldCoral, V(-0.7f + 0.23f * k, 1.7f - 0.04f * k, 0f), V(0.09f + 0.03f * k, 0.25f + 0.07f * k, 0.09f + 0.03f * k), 0f, 180f);
+            for (int k = 0; k < 7; k++) p.r.Handled(HandWords.Horn, () => p.Solid(SolidShape.Cone, k % 2 == 0 ? CityLooks.Coral : CityLooks.OldCoral, V(-0.7f + 0.23f * k, 1.7f - 0.04f * k, 0f), V(0.09f + 0.03f * k, 0.25f + 0.07f * k, 0.09f + 0.03f * k), 0f, 180f));
         }
         else if (o.Contains("vane"))
         {
@@ -330,7 +331,7 @@ public static class ConeRooms
         else if (o.Contains("bottles")) Shelf(p, 1.6f, seed + 50);
         else if (o.Contains("window made"))
             for (int k = 0; k < 20; k++) p.Both(ConePen.Pick(ConePen.Glasses, seed, k), V(-0.6f + 0.24f * (k % 5), 0.9f + 0.28f * (k / 5), 0.32f), V(-0.38f + 0.24f * (k % 5), 0.92f + 0.28f * (k / 5), 0.32f), V(-0.4f + 0.24f * (k % 5), 1.16f + 0.28f * (k / 5), 0.32f), V(-0.61f + 0.24f * (k % 5), 1.13f + 0.28f * (k / 5), 0.32f));
-        else if (o.Contains("drum")) p.Turned(V(0f, 0.7f, 0f), new[] { new Vector2(0.2f, 0f), new Vector2(0.3f, 0.2f), new Vector2(0.24f, 0.4f), new Vector2(0f, 0.41f) }, 12, Clinker);
+        else if (o.Contains("drum")) p.r.Handled(HandWords.Drum, () => p.Turned(V(0f, 0.7f, 0f), new[] { new Vector2(0.2f, 0f), new Vector2(0.3f, 0.2f), new Vector2(0.24f, 0.4f), new Vector2(0f, 0.41f) }, 12, Clinker));
         else if (o.Contains("lamp that")) p.Lantern(V(0f, 0.7f, 0f), 0.42f, ConePen.Blue);
         else for (int k = 0; k < 4; k++) p.Jar(V(-0.2f + 0.14f * k, 0.7f, 0.05f * (k % 2)), 0.15f, 0.14f + 0.05f * k, Pots[k % 4], 8);
     }
@@ -389,7 +390,7 @@ public static class ConeRooms
             var at = V(Mathf.Lerp(from, to, (k + 0.5f) / n), y, z + 0.09f * (k % 2 == 0 ? 1f : -1f));
             switch (trade)
             {
-                case ConeTrade.Baker: p.Solid(SolidShape.Dome, CityLooks.BreadCrust, at + V(0f, 0.08f, 0f), V(0.24f, 0.16f, 0.2f), 40f * k); break;
+                case ConeTrade.Baker: p.r.Handled(HandWords.Bread, () => p.Solid(SolidShape.Dome, CityLooks.BreadCrust, at + V(0f, 0.08f, 0f), V(0.24f, 0.16f, 0.2f), 40f * k)); break;
                 case ConeTrade.Knapper: p.Solid(SolidShape.Prism, ConePen.Obsidian, at + V(0f, 0.03f, 0f), V(0.07f, 0.32f, 0.03f), 20f * k, 82f); break;
                 case ConeTrade.SulphurSeller: p.Solid(SolidShape.Cone, ConePen.Sulphur, at + V(0f, 0.12f, 0f), V(0.22f, 0.24f + 0.1f * U(seed, k, 8861), 0.22f), 40f * k); break;
                 default: p.Bottle(at, 0.13f + 0.05f * U(seed, k, 8863), 0.24f + 0.26f * U(seed, k, 8865), ConePen.Glasses[(k + seed) % 5]); break;
@@ -485,7 +486,7 @@ public static class ConeRooms
                 foreach (float s in new[] { -1f, 1f }) p.Bar(CityLooks.Coral, V(0f, 1f, 0f), V(0.42f * s, 0.5f, -0.05f), 0.08f);
                 for (int k = 0; k < 8; k++) p.Solid(SolidShape.Cone, CityLooks.Coral, V(-0.36f + 0.1f * k, 0.52f + 0.4f * (1f - Mathf.Abs(k - 3.5f) / 3.5f), -0.08f), V(0.05f, 0.12f, 0.05f), 0f, 180f);
             }
-            else if (o.Contains("bell")) p.Turned(V(0f, 0.3f, -0.1f), new[] { new Vector2(0.27f, 0f), new Vector2(0.2f, 0.15f), new Vector2(0.15f, 0.4f), new Vector2(0f, 0.46f) }, 12, CityLooks.SpringWater); if (o.Contains("bell")) p.Bar(CityLooks.Rope, V(0f, 0.7f, -0.1f), V(0f, 1.6f, -0.3f), 0.04f);
+            else if (o.Contains("bell")) p.r.Handled(HandWords.Bell, () => p.Turned(V(0f, 0.3f, -0.1f), new[] { new Vector2(0.27f, 0f), new Vector2(0.2f, 0.15f), new Vector2(0.15f, 0.4f), new Vector2(0f, 0.46f) }, 12, CityLooks.SpringWater)); if (o.Contains("bell")) p.Bar(CityLooks.Rope, V(0f, 0.7f, -0.1f), V(0f, 1.6f, -0.3f), 0.04f);
             else if (o.Contains("net")) for (int k = 0; k < 9; k++) p.Ball(V(-0.6f + 0.15f * k, 0.8f - 0.22f * Mathf.Sin(k * 0.39f), -0.05f), 0.13f, ConePen.Blue, 6);
             else if (o.Contains("boat")) p.Block(Pumice, V(-0.3f, 0.1f, -0.12f), V(0.3f, 0.26f, 0.12f), -0.08f, -0.02f);
             else if (o.Contains("boots")) foreach (float s in new[] { -0.3f, -0.12f, 0.12f, 0.3f }) p.Block(CityLooks.Soot, V(s - 0.05f, -1.08f, -0.5f), V(s + 0.05f, -0.8f, -0.3f), 0f, 0.05f);

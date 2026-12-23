@@ -149,6 +149,10 @@ public sealed class CapLandingPlan
 
 public static class CapLanding
 {
+    public static CapLandingPlan Plan => CapLandingDrawn.Plan;
+
+    public static float HeightAt(float x, float z) => Plan.Height(new Vector2(x, z));
+
     public const string Key = "cap-landing", Queen = "the queen cap", QuayName = "the quay", StreetName = "Stem Street", RingName = "the Ring", CrawlName = "the Crawl", MarketName = "the market", HillPathName = "the hill path", LandingJetty = "the eel landing jetty";
     public const string KnollMark = "the knoll", PoolMark = "the pool", InlandMark = "inland";
     public const float LaneRound = 4.4f, LaneHalf = 1.1f, DeckHigh = 1.45f, RingReach = 35f, MarketReach = 10.5f;

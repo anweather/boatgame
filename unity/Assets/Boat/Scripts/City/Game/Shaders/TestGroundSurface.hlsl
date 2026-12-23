@@ -3,13 +3,17 @@
 #define BOAT_TEST_GROUND_SURFACE_INCLUDED
 
 #include "../../../Air/Shaders/AiredLit.hlsl"
+#include "../../../World/Shaders/CanopyLight.hlsl"
 
 float _Grain;
 float _Glow;
 float _TestGroundGranite;
 float _TestGroundLitter;
+float _TestGroundTrodden;
 float _Leafy;
 float _Bark;
+float4 _TestGroundPlace;
+float _TestGroundWet;
 float4 _TestGroundFold;
 float4 _TestGroundFarArea;
 TEXTURE2D(_TestGroundFar);
@@ -131,7 +135,7 @@ void TGRipple(float2 p, float footprint, half sand, half wet, inout float3 norma
 void TGLeaves(float3 positionWS, float3 normalWS, inout half3 albedo)
 {
     float footprint = max(length(fwidth(positionWS)), 1e-4);
-    float3 viewDir = normalize(GetWorldSpaceViewDir(positionWS));
+    float3 viewDir = normalize(GetWorldSpaceViewDir(positionWS + _TestGroundPlace.xyz));
     float3 facet = normalize(cross(ddy(positionWS), ddx(positionWS)));
     float edge = 1.0 - saturate(abs(dot(facet, viewDir)));
     float fine = TGSeen(0.12, footprint), sprays = TGSeen(0.5, footprint);
@@ -188,6 +192,8 @@ void TGGrain(float3 positionWS, inout float3 normalWS, inout half3 albedo, half 
         bare *= 1.0 - 0.35 * smoothstep(0.75, 0.9, TGNoise(r / 0.6 + 8.8)) * TGSeen(0.6, footprint) * _TestGroundLitter;
     }
     bare = lerp(bare, albedo * (1.0 + 0.25 * broad + 0.12 * middle + 0.2 * fine), shore.x * (1.0 - grass));
+    float grit = TGOctave(p, 0.014, footprint, 2.2);
+    bare = lerp(bare, albedo * (1.0 + 0.55 * broad + 0.4 * middle + 0.08 * fine + 0.12 * blade + 0.16 * grit), _TestGroundTrodden);
 
     albedo = lerp(albedo, lerp(bare, grassy, grass), _Grain);
 
@@ -205,7 +211,7 @@ void TGGrain(float3 positionWS, inout float3 normalWS, inout half3 albedo, half 
     float e = 0.03;
     float hx = TGNoise((p + float2(e, 0)) / 0.12) - TGNoise((p - float2(e, 0)) / 0.12);
     float hz = TGNoise((p + float2(0, e)) / 0.12) - TGNoise((p - float2(0, e)) / 0.12);
-    float bump = 0.35 * _Grain * TGSeen(0.12, footprint);
+    float bump = 0.35 * _Grain * TGSeen(0.12, footprint) * (1.0 - 0.85 * _TestGroundTrodden * (1.0 - grass));
     normalWS = normalize(normalWS + float3(-hx, 0, -hz) * bump);
 }
 
@@ -253,18 +259,20 @@ void TestGroundPassFragment(
     SurfaceData surfaceData;
     InitializeStandardLitSurfaceData(input.uv, surfaceData);
     half grass = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a;
+    float3 at = input.positionWS - _TestGroundPlace.xyz;
     if (_TestGroundFold.x > 0.0)
     {
-        half4 picture = TGPicture(input.positionWS.xz);
+        half4 picture = TGPicture(at.xz);
         surfaceData.albedo = picture.rgb * _BaseColor.rgb;
         grass = picture.a;
     }
     surfaceData.alpha = 1.0;
     float3 normalWS = input.normalWS;
-    if (_Leafy > 0.0) TGLeaves(input.positionWS, normalWS, surfaceData.albedo);
-    if (_Bark > 0.0) TGBark(input.positionWS, surfaceData.albedo);
-    TGGrain(input.positionWS, normalWS, surfaceData.albedo, grass);
-    surfaceData.smoothness = lerp(surfaceData.smoothness, 0.8, TGShore(input.positionWS.xz).y);
+    if (_Leafy > 0.0) TGLeaves(at, normalWS, surfaceData.albedo);
+    if (_Bark > 0.0) TGBark(at, surfaceData.albedo);
+    TGGrain(at, normalWS, surfaceData.albedo, grass);
+    surfaceData.smoothness = lerp(surfaceData.smoothness, 0.8, TGShore(at.xz).y);
+    surfaceData.albedo *= 1.0 - 0.25 * _TestGroundWet * (1.0 - smoothstep(0.1, 0.7, at.y));
     input.normalWS = normalWS;
 
 #ifdef LOD_FADE_CROSSFADE
@@ -281,7 +289,9 @@ void TestGroundPassFragment(
 
     InitializeBakedGIData(input, inputData);
 
+    surfaceData.occlusion *= CanopyOpen(inputData.positionWS, inputData.normalWS);
     half4 color = UniversalFragmentPBR(inputData, surfaceData);
+    color.rgb += surfaceData.albedo * CanopyLamps(inputData.positionWS, inputData.normalWS, 0.0);
     color.rgb += TGGlow(inputData, surfaceData.albedo, grass);
     color.rgb = AiredOrSceneFog(color.rgb, inputData.positionWS, inputData.fogCoord);
     color.a = 1.0;

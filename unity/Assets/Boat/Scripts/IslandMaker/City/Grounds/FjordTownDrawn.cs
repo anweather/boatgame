@@ -11,6 +11,6 @@ public static class FjordTownDrawn
 
     public static readonly MadePlace[] Places =
     {
-        new(FjordTown.Key, () => FjordTown.Settlement(Plan), () => VillageGround.Make(new ClearedGround(new FjordTestGround(), FjordTown.GroundSize, () => TestGroundVillages.Plan(FjordTown.Key)), () => TestGroundVillages.Plan(FjordTown.Key), FjordTown.Key), Kit) { people = () => Plan.People },
+        new(FjordTown.Key, () => FjordTown.Settlement(Plan), () => VillageGround.Make(new ClearedGround(new FjordTestGround(), FjordTown.GroundSize, () => TestGroundVillages.Plan(FjordTown.Key)), () => TestGroundVillages.Plan(FjordTown.Key), FjordTown.Key), Kit) { people = () => Plan.People, doorLamps = 0.18f },
     };
 }

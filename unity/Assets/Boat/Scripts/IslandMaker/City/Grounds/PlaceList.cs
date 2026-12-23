@@ -105,6 +105,11 @@ public sealed class MadePlace
     public Func<float, float> swell;
     public Func<Vector2, float> shut;
     public Func<float, IReadOnlyList<Vector3>, PlaceMoment> alive;
+    public Func<string, bool> meets = _ => true;
+    public float tall = float.PositiveInfinity, doorLamps;
+    public Action<PlacePerson, PersonSkins, float> body;
+    public Vector2? quay;
+    public bool wholeUnderfoot;
 
     readonly Lazy<SettlementPlan> plan;
     readonly Lazy<ITestGround> ground;
@@ -115,6 +120,7 @@ public sealed class MadePlace
         this.kit = kit;
         this.plan = new Lazy<SettlementPlan>(plan);
         this.ground = new Lazy<ITestGround>(ground);
+        body = (p, into, step) => PersonBody.Drawn(p, into, step, dress);
     }
 
     public static (Vector3 corner, Quaternion turn) Upright(SettlementBuilding h) => (new Vector3(CottageDress.Corner(h).x, h.floor, CottageDress.Corner(h).y), Quaternion.Euler(0f, h.Turn, 0f));
@@ -129,7 +135,7 @@ public sealed class MadePlace
 
 public static class PlaceList
 {
-    static MadePlace Village(string key, Func<SettlementPlan> plan, Func<ITestGround> bare) => new(key, plan, () => VillageGround.Make(bare(), () => TestGroundVillages.Plan(key), key));
+    static MadePlace Village(string key, Func<SettlementPlan> plan, Func<ITestGround> bare) => new(key, plan, () => VillageGround.Make(bare(), () => TestGroundVillages.Plan(key), key)) { doorLamps = 0.16f };
 
     public static readonly MadePlace[] All = new[]
     {

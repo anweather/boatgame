@@ -445,12 +445,15 @@ public static class RookeryLandingKit
 
     public static void Fish(Grown g, Vector3 at, float size, float turn, int seed, bool hung = false)
     {
-        var q = hung ? Quaternion.Euler(90f, 0f, 0f) : Quaternion.Euler(0f, turn, 0f);
-        Vector3 P(float x, float y, float z) => at + q * new Vector3(x, y, z) * size;
-        g.Tube(new[] { P(0f, 0f, 0.5f), P(0f, 0f, 0.3f), P(0f, 0f, 0f), P(0f, 0f, -0.38f) }, t => size * (t < 0.5f ? 0.12f : 0.05f + 0.1f * (1f - t)), 6, (i, _) => i < 3 ? CityLooks.Slate : RookeryParts.Feather);
-        Vector3 a = P(0f, 0f, -0.34f), b = P(0f, 0.12f, -0.54f), c = P(0f, -0.12f, -0.54f);
-        g.Facet(a, b, c, CityLooks.Slate);
-        g.Facet(a, c, b, CityLooks.Slate);
+        g.Handled(HandWords.Caught, () =>
+        {
+            var q = hung ? Quaternion.Euler(90f, 0f, 0f) : Quaternion.Euler(0f, turn, 0f);
+            Vector3 P(float x, float y, float z) => at + q * new Vector3(x, y, z) * size;
+            g.Tube(new[] { P(0f, 0f, 0.5f), P(0f, 0f, 0.3f), P(0f, 0f, 0f), P(0f, 0f, -0.38f) }, t => size * (t < 0.5f ? 0.12f : 0.05f + 0.1f * (1f - t)), 6, (i, _) => i < 3 ? CityLooks.Slate : RookeryParts.Feather);
+            Vector3 a = P(0f, 0f, -0.34f), b = P(0f, 0.12f, -0.54f), c = P(0f, -0.12f, -0.54f);
+            g.Facet(a, b, c, CityLooks.Slate);
+            g.Facet(a, c, b, CityLooks.Slate);
+        });
     }
 
     static void Sign(KitRecipe r, Grown g, Vector3 at, string trade, int seed)

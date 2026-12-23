@@ -370,8 +370,11 @@ public static class RookeryRooms
                 r.Add(SolidShape.Box, Black, new Vector3(0.65f, 0.7f, 0.42f), new Vector3(1.3f, 0.1f, 0.8f), Quaternion.Euler(0f, 1.5f, 0.8f));
                 Box(Deep, 0.42f, 0.88f, 0f, 0.65f, 0.3f, 0.72f);
                 g.Tube(new[] { new Vector3(0.35f, 0.75f, 0.35f), new Vector3(0.35f, 0.83f, 0.35f) }, t => 0.11f + 0.05f * t, 9, (_, _) => Scrub);
-                for (int k = 0; k < 3; k++) RookeryParts.EggAt(g, new Vector3(0.3f + 0.07f * k, 0.85f, 0.33f + 0.05f * (k % 2)), 0.05f);
-                g.Tube(new[] { new Vector3(0.95f, 0.75f, 0.45f), new Vector3(0.95f, 0.86f, 0.45f), new Vector3(0.95f, 0.98f, 0.45f) }, t => 0.08f - 0.04f * t, 8, (_, _) => seed % 2 == 0 ? Black : Yolk);
+                for (int k = 0; k < 3; k++) g.Handled(HandWords.Egg, () => RookeryParts.EggAt(g, new Vector3(0.3f + 0.07f * k, 0.85f, 0.33f + 0.05f * (k % 2)), 0.05f));
+                g.Handled(HandWords.Cup, () =>
+                {
+                    g.Tube(new[] { new Vector3(0.95f, 0.75f, 0.45f), new Vector3(0.95f, 0.86f, 0.45f), new Vector3(0.95f, 0.98f, 0.45f) }, t => 0.08f - 0.04f * t, 8, (_, _) => seed % 2 == 0 ? Black : Yolk);
+                });
                 RookeryLandingKit.Fish(g, new Vector3(0.65f, 0.78f, 0.22f), 0.34f, 80f, seed);
                 return r;
             case "seat":
@@ -408,7 +411,7 @@ public static class RookeryRooms
                         float x = Mathf.Lerp(0.2f, 0.95f, (k + 0.5f) / (what == "eggs" ? 7f : 4f));
                         if (what == "eggs")
                         {
-                            RookeryParts.EggAt(g, new Vector3(x, y + 0.05f, 0.14f), 0.065f, U(seed, k + (int)(y * 20f), 9411) < 0.2f ? Streak : RookeryParts.Egg);
+                            g.Handled(HandWords.Egg, () => RookeryParts.EggAt(g, new Vector3(x, y + 0.05f, 0.14f), 0.065f, U(seed, k + (int)(y * 20f), 9411) < 0.2f ? Streak : RookeryParts.Egg));
                             RookeryParts.EggAt(g, new Vector3(x + 0.04f, y + 0.05f, 0.27f), 0.065f);
                         }
                         else if (what == "jars") g.Tube(new[] { new Vector3(x, y, 0.2f), new Vector3(x, y + 0.12f, 0.2f), new Vector3(x, y + 0.22f, 0.2f), new Vector3(x, y + 0.29f, 0.2f) }, t => t < 0.6f ? 0.08f : 0.045f, 8, (_, j) => j > 2 ? Yolk : (k + seed) % 2 == 0 ? Black : CityLooks.Cob);
@@ -487,7 +490,10 @@ public static class RookeryRooms
             case "horn":
                 Start(0.9f, 0.5f);
                 Box(Black, 0.1f, 0.8f, 0f, 0.6f, 0.1f, 0.5f);
-                g.Tube(new[] { new Vector3(0.15f, 0.7f, 0.3f), new Vector3(0.45f, 0.68f, 0.3f), new Vector3(0.75f, 0.8f, 0.3f), new Vector3(0.85f, 0.95f, 0.3f) }, t => 0.025f + 0.09f * t * t, 9, (_, j) => j > 2 ? Yolk : White);
+                g.Handled(HandWords.Horn, () =>
+                {
+                    g.Tube(new[] { new Vector3(0.15f, 0.7f, 0.3f), new Vector3(0.45f, 0.68f, 0.3f), new Vector3(0.75f, 0.8f, 0.3f), new Vector3(0.85f, 0.95f, 0.3f) }, t => 0.025f + 0.09f * t * t, 9, (_, j) => j > 2 ? Yolk : White);
+                });
                 return r;
             case "chart":
                 Start(1.5f, 0.8f);

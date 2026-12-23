@@ -494,11 +494,14 @@ public sealed partial class StiltQuarterWorks
             var way = (p - StiltQuarter.At(new(240f, 150f), 0f, 40f)).normalized;
             var side = new Vector2(-way.y, way.x);
             StiltParts.Bar(r, Mangrove, laid.In(p - side * 0.75f, top - 0.25f), laid.In(p + side * 0.75f, top - 0.2f), 0.1f);
-            foreach (float s in new[] { -0.6f, -0.2f, 0.3f, 0.65f })
+            r.Handled(HandWords.Rattle, () =>
             {
-                StiltParts.Bar(r, CityLooks.Rope, laid.In(p + side * s, top - 0.24f), laid.In(p + side * s, top - 0.62f), 0.02f);
-                r.Add(SolidShape.Cone, Shell, laid.In(p + side * s, top - 0.7f), new Vector3(0.15f, 0.24f, 0.15f), Quaternion.identity);
-            }
+                foreach (float s in new[] { -0.6f, -0.2f, 0.3f, 0.65f })
+                {
+                    StiltParts.Bar(r, CityLooks.Rope, laid.In(p + side * s, top - 0.24f), laid.In(p + side * s, top - 0.62f), 0.02f);
+                    r.Add(SolidShape.Cone, Shell, laid.In(p + side * s, top - 0.7f), new Vector3(0.15f, 0.24f, 0.15f), Quaternion.identity);
+                }
+            });
             if (n % 3 == 0) StiltParts.Heron(r, laid.In(p, top + 0.02f), 0.85f, Bearing(side), CityLooks.Dulled);
             else r.Add(SolidShape.Cone, Shell, laid.In(p, top + 0.18f), new Vector3(0.34f, 0.4f, 0.34f), Quaternion.identity);
             yield return laid;

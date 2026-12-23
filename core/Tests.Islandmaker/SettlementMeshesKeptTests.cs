@@ -55,6 +55,8 @@ public static class MeshDigest
 
     static bool AddedSinceAndUnused(FieldInfo f, object held) =>
         held == null && (f.FieldType == typeof(List<KitStorey>) || f.Name == nameof(KitMesh.gathered)) ||
+        held is false && (f.Name is nameof(KitMesh.grownWhole) or "underLids") ||
+        held is System.Collections.ICollection { Count: 0 } && f.Name == nameof(KitMesh.Skin.soft) ||
         held is List<Vector2> { Count: 0 } && f.Name == "uvs" && (f.DeclaringType == typeof(KitMesh.Skin) || f.DeclaringType == typeof(GrownSkin));
 
     static void Walk(object o, IncrementalHash h, Dictionary<object, int> seen, int depth)

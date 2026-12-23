@@ -113,13 +113,13 @@ public sealed class WorkedGround : ITestGround
 
     void Floors()
     {
-        floors = new List<(Vector2[] line, float floor, float turning)>();
+        var all = new List<(Vector2[] line, float floor, float turning)>();
         var cells = new Dictionary<long, List<int>>();
         foreach (var (line, floor) in floored(ground))
         {
             if (line.Length < 3) continue;
-            int k = floors.Count;
-            floors.Add((line, floor, Turning(line)));
+            int k = all.Count;
+            all.Add((line, floor, Turning(line)));
             var lo = line.Aggregate(Vector2.Min);
             var hi = line.Aggregate(Vector2.Max);
             for (int i = Mathf.FloorToInt(lo.x / FloorCell); i <= Mathf.FloorToInt(hi.x / FloorCell); i++)
@@ -130,7 +130,8 @@ public sealed class WorkedGround : ITestGround
                     list.Add(k);
                 }
         }
-        floorCells = cells;
+        floors = all;
+        System.Threading.Volatile.Write(ref floorCells, cells);
     }
 
     bool RockAt(float x, float z) => ground.Granite || TestGrounds.LookAt(ground, x, z).rock > 0.5f;

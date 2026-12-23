@@ -234,6 +234,10 @@ Small things every town wants: `Kit/SmallThings` (`Barrel`, `Coil`, `Basket`, `J
 into the caller's skin. A town that needs another shape of one adds a number there, not a second recipe. They begin no part of the recipe themselves, so what is laid after them belongs to the
 part begun last: a stair's part must be closed (`Begin`) before the crates, or their boxes are read as its treads. `SmallThingsTests`.
 
+A recipe says what a hand or a foot can use where it draws it: `r.Ladder(foot, head, wide)`, `r.Rest(at, facing, pose, takes)`, and
+`r.Handled(HandWords.Cup, () => ...)`, which measures whatever is drawn while it runs; `Grown` has the same three in its own frame. A new
+kit's ladder, bench, bell or loaf needs that one line and is then climbed, sat on, struck or taken in every town (`TownHandsMade`).
+
 What Unity's half draws: since C64 a door leaf as its own body on its hinge, swung by a hand and by `CityDoors`, and each walled room furnished, near only (`City/Game/CityIndoorsShown`, `KitMesh.leavesApart`). A recipe is drawn as one mesh a look (`KitDrawn.Draw`),
 each city look's material its kit look's painting under its entry's colour (`KitDrawn.Material`), the plain and block
 levels in one paletted draw (`KitDrawn.Paletted`, F47). Not built: a hulk parented to its hull's body, a span hinged.

@@ -411,7 +411,7 @@ public static class StiltTownKit
         r.Glow(SolidShape.Round, CityLooks.Glow, new Vector3(mid - 1.4f, eaves - 0.98f, cz + half + 1.55f), new Vector3(0.5f, 0.6f, 0.5f), Quaternion.identity);
         var bell = new Vector3(mid - 1.3f, up + 1.75f, cz - 1.2f);
         StiltParts.Bar(r, CityLooks.Rope, bell + Vector3.up * 0.5f, bell, 0.04f);
-        r.Add(SolidShape.Cone, Shell, bell - Vector3.up * 0.28f, new Vector3(0.62f, 0.62f, 0.62f), Quaternion.identity);
+        r.Handled(HandWords.ShellBell, () => r.Add(SolidShape.Cone, Shell, bell - Vector3.up * 0.28f, new Vector3(0.62f, 0.62f, 0.62f), Quaternion.identity));
         StiltParts.Bar(r, Mangrove, bell - Vector3.up * 0.3f, bell - Vector3.up * 0.78f, 0.07f);
         r.Begin(KitPart.Plank, Pale);
         StiltParts.Slat(r, Pale, new Vector3(mid - 1.6f, up + 0.46f, cz + 1.65f), new Vector3(mid + 0.4f, up + 0.46f, cz + 1.65f), 0.4f, 0.07f, Vector3.up);

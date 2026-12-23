@@ -282,6 +282,15 @@ public class TestGroundScattered : MonoBehaviour
         return c;
     }
 
+    public static Texture2D Straw()
+    {
+        var t = new Texture2D(GabledThatch.StrawColumns, GabledThatch.StrawRows, TextureFormat.RGBA32, false) { name = "Straw", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+        for (int j = 0; j < t.height; j++)
+            for (int i = 0; i < t.width; i++) t.SetPixel(i, j, StrawColour(i, j));
+        t.Apply(false);
+        return t;
+    }
+
     static Color StrawColour(int i, int j)
     {
         if (j >= GabledThatch.TurfRow) return TurfColour(i, j);

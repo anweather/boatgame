@@ -57,8 +57,8 @@ public static class CapLandingWorks
             return Mathf.Atan2(e.z - c.at.y - mid.z, e.x - c.at.x - mid.x);
         }).ToArray();
         if (p.All(CapUse.Watch).Any(o => o.at == c.at)) ways = ways.Append(CapLandingTown.LookoutTurn * Mathf.Deg2Rad).ToArray();
-        float ends = c.stair && ways.Length > 0 ? Mathf.Repeat(ways[0] + 1.1f, Round) : 99f;
-        var treads = c.stair ? CapLandingKit.Treads(y => CapLanding.StemAt(c, y), 0f, c.landing, ends, 1f) : new List<Vector3>();
+        float head = CapStemStair.Head(ways);
+        var treads = c.stair ? CapStemStair.Treads(c, head, Ground) : new List<Vector3>();
         bool Climbed(Vector3 q) => treads.Any(t => q.y - t.y > -0.4f && q.y - t.y < 2.1f && new Vector2(q.x - t.x, q.z - t.z).magnitude < 1.6f);
         g.shown = GrownShown.Whole;
         CapGrowth.Stem(g, s);
@@ -93,8 +93,8 @@ public static class CapLandingWorks
         }
         g.shown = GrownShown.Always;
         if (c.landing <= 0f) return r;
-        CapLandingKit.Landing(g, r, mid, round, CapLanding.LandingWide, c.Number, ways, c.stair ? CapLandingKit.Opening(y => CapLanding.StemAt(c, y), 0f, c.landing, ends, 1f) : null);
-        if (c.stair) CapLandingKit.Spiral(g, r, y => CapLanding.StemAt(c, y), 0f, c.landing, ends, 1f);
+        CapLandingKit.Landing(g, r, mid, round, CapLanding.LandingWide, c.Number, ways, c.stair ? CapStemStair.WellOf(head) : null);
+        if (c.stair) CapStemStair.Lay(g, r, c, head, treads);
         return r;
     }
 
@@ -198,10 +198,7 @@ public static class CapLandingWorks
         }
         Deck(-half, half, 4.4f, end);
         Deck(-7f, 7f, 0f, 4.4f);
-        float down = height(CapLanding.QuayHead + new Vector2(0f, end + 1f));
-        r.Begin(KitPart.Stair, Tuff);
-        for (int k = 0; top - 0.18f * k > height(CapLanding.QuayHead + new Vector2(0f, end + 0.36f * (k + 1))) + 0.2f && k < 12; k++)
-            r.Box(k % 2 == 0 ? Tuff : CapGrowth.WornTuff, new Vector3(-half + 0.08f * U(k, 5, 8322), down - 0.95f, end + 0.36f * k - 0.04f), new Vector3(half - 0.08f * U(k, 6, 8322), top - 0.18f * (k + 1), end + 0.36f * (k + 1)));
+        QuayRamp(r, g, height, end, top);
         void Pile(float x, float z, bool tall)
         {
             float bed = height(CapLanding.QuayHead + new Vector2(x, z)) - 0.6f, up = tall ? top + 0.95f : top - 0.12f;
@@ -225,6 +222,21 @@ public static class CapLandingWorks
         r.Begin(KitPart.Post, Tuff);
         for (int s = 0; s < 6; s++) r.Box(Tuff, new Vector3(6.98f, top - 0.32f - 0.3f * s, 2.8f), new Vector3(7.3f, top - 0.2f - 0.3f * s, 3.7f));
         return r;
+    }
+
+    const float RampLong = 4.2f, RampPlank = 0.42f, RampHalf = 1.6f;
+
+    static void QuayRamp(KitRecipe r, Grown g, Func<Vector2, float> height, float from, float top)
+    {
+        float foot = height(CapLanding.QuayHead + new Vector2(0f, from + RampLong)) + 0.05f;
+        float Up(float along) => Mathf.Lerp(top, foot, along / RampLong);
+        int planks = Mathf.RoundToInt(RampLong / RampPlank);
+        for (int k = 0; k < planks; k++)
+        {
+            float up = Up((k + 0.5f) * RampPlank), wide = RampHalf + 0.1f * U(k, 3, 8324);
+            r.Box(U(k, 1, 8324) < 0.45f ? CapGrowth.WornShelf : Shelf, new Vector3(-wide, up - 0.09f, from + k * RampPlank - 0.03f), new Vector3(wide, up, from + (k + 1) * RampPlank + 0.012f));
+        }
+        foreach (float x in new[] { 0.12f - RampHalf, RampHalf - 0.12f }) g.Tube(new[] { new Vector3(x, top - 0.2f, from - 0.3f), new Vector3(x, Up(RampLong) - 0.2f, from + RampLong) }, _ => 0.1f, 6, (_, _) => CityLooks.CapFoot);
     }
 
     public static void Post(KitRecipe r, Grown g, Vector3 at, float high)
@@ -661,7 +673,7 @@ public static class CapLandingWorks
                 if (U(b.seed, n, 8401) > 0.78f) continue;
                 var at = b.at + b.Across * x + b.front * (face + z);
                 int what = (int)(U(b.seed, n, 8402) * 8f);
-                float room = what switch { 0 or 5 => 0.75f, 1 => 0.6f, _ => 0.36f };
+                float room = what switch { 0 or 5 => 0.75f, 1 => 0.6f, _ => 0.52f };
                 if (!Free(at, room)) continue;
                 taken.Add(at);
                 put(Thing(what, b.seed + n, b.household.standing), at, b.Turn + 24f * (U(b.seed, n, 8403) - 0.5f));

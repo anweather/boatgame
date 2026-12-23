@@ -588,12 +588,15 @@ public static class GiantLandingWorks
 
     public static void Fish(Grown g, Vector3 hook, float size, int number)
     {
-        CapGrowth.Rope(g, hook, hook - Vector3.up * 0.12f, 0f, 0.015f, 1);
-        g.Sheet(8, 6, (i, j) =>
+        g.Handled(HandWords.Caught, () =>
         {
-            float a = Round * i / 8f, v = j / 6f, fat = v < 0.8f ? Mathf.Sin(Mathf.PI * (0.1f + 0.98f * v)) : 0.35f + 1.4f * (v - 0.8f);
-            return hook + new Vector3(Mathf.Cos(a) * 0.05f * Mathf.Min(1f, fat), -0.1f - size * v, Mathf.Sin(a) * size * 0.15f * Mathf.Max(0.12f, fat));
-        }, (_, j) => j == 5 ? CityLooks.Slate : number % 3 == 0 ? CityLooks.Slate : CityLooks.Stockfish, true, true);
+            CapGrowth.Rope(g, hook, hook - Vector3.up * 0.12f, 0f, 0.015f, 1);
+            g.Sheet(8, 6, (i, j) =>
+            {
+                float a = Round * i / 8f, v = j / 6f, fat = v < 0.8f ? Mathf.Sin(Mathf.PI * (0.1f + 0.98f * v)) : 0.35f + 1.4f * (v - 0.8f);
+                return hook + new Vector3(Mathf.Cos(a) * 0.05f * Mathf.Min(1f, fat), -0.1f - size * v, Mathf.Sin(a) * size * 0.15f * Mathf.Max(0.12f, fat));
+            }, (_, j) => j == 5 ? CityLooks.Slate : number % 3 == 0 ? CityLooks.Slate : CityLooks.Stockfish, true, true);
+        });
     }
 
     static KitRecipe Crook(int number, float lean)

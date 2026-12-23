@@ -112,7 +112,16 @@ public static class CapHomes
             g.Sheet(4, 3, (i, j) => At(low, A(i), Mathf.Lerp(-0.05f, In(i), j / 3f), y - 0.07f - 0.3f * Mathf.Pow(1f - j / 3f, 1.8f)), (_, _) => CityLooks.CapGill);
             foreach (int side in new[] { 0, 4 }) g.Sheet(3, 1, (i, j) => At(low, A(side), Mathf.Lerp(-0.05f, In(side), i / 3f), j == 0 ? y : y - 0.07f - 0.3f * Mathf.Pow(1f - i / 3f, 1.8f)), (_, _) => CapGrowth.WornShelf);
         }
-        g.Tube(Enumerable.Range(0, 12).Select(k => At(low, s.Angle(k), 0.05f, low.floor + s.Rise * k + 0.88f + 0.03f * (k % 2))).ToList(), _ => 0.013f, 5, (_, _) => CityLooks.Rope);
+        Vector3 Hand(float k, float into = 0.06f) => At(low, s.Angle(k), into, low.floor + s.Rise * k + 0.88f + 0.03f * (Mathf.RoundToInt(k) % 2));
+        var hand = Enumerable.Range(1, 10).Select(k => Hand(k)).ToList();
+        hand.Insert(0, Hand(0.4f, -0.04f));
+        hand.Add(Hand(10.6f, -0.04f));
+        g.Tube(hand, _ => 0.017f, 5, (_, _) => CityLooks.Rope);
+        foreach (int k in new[] { 1, 4, 7, 10 })
+        {
+            g.Tube(new[] { Hand(k, -0.05f) - Vector3.up * 0.03f, Hand(k, 0.075f) }, _ => 0.022f, 6, (_, _) => CapGrowth.Shelf);
+            CapGrowth.Puffball(g, Hand(k, 0.085f), 0.032f, 3, CityLooks.CapSkin);
+        }
         var held = new List<Vector3>();
         for (int k = 1; k <= 5; k += 2)
         {
@@ -269,6 +278,8 @@ public static class CapHomes
 
     static bool Away(float a, float from, float degrees) => Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, from * Mathf.Rad2Deg)) > degrees;
 
+    public static int Climbs(int hinge, bool annex) => annex ? -1 : hinge;
+
     public static CapHome Plan(CapHousehold who, WallForm w, float x, float plane, float wide, int hinge, float upper, bool flue, bool annex, IReadOnlyList<(float angle, float y, float half)> windows, int seed, bool poor, bool balcony, float ceiling)
     {
         var home = new CapHome();
@@ -297,7 +308,11 @@ public static class CapHomes
         return clear.Count > 0 && clear[0].hi.x - clear[0].lo.x >= 0.65f && clear[0].hi.z - start.y >= 0.75f;
     }
 
-    public static CapStair StairOf(WallForm w, int hinge, float upper) => new(Rel(46f * hinge), hinge, Mathf.Min(w.across, w.deep) - w.thick, upper - CapLandingKit.FloorTop);
+    public static CapStair StairOf(WallForm w, int hinge, bool annex, float upper)
+    {
+        int climbs = Climbs(hinge, annex);
+        return new CapStair(Rel((climbs == hinge ? 46f : 60f) * climbs), climbs, Mathf.Min(w.across, w.deep) - w.thick, upper - CapLandingKit.FloorTop);
+    }
 
     static CapRoom Lower(CapHome home, CapHousehold who, WallForm w, float x, float plane, float wide, int hinge, float upper, bool flue, bool annex, IReadOnlyList<(float angle, float y, float half)> windows, int seed, int order, bool poor, float ceiling, Vector2 start)
     {
@@ -308,7 +323,7 @@ public static class CapHomes
         bool tall = upper > 0f;
         if (tall)
         {
-            home.stair = StairOf(w, hinge, upper);
+            home.stair = StairOf(w, hinge, annex, upper);
             Climb(room, new CapRoom(w, upper, start), home.stair.Value);
         }
         var ways = Ways[order % Ways.Length];
@@ -317,8 +332,10 @@ public static class CapHomes
         bool smokes = who.work == CapWork.Smoking;
         if (!tall)
             for (int left = who.grown; left > 0; left -= 2) room.Lay(left > 1 ? CapThings.Double(who.cover, poor) : CapThings.Single(left == 1 && who.grown > 1 ? who.second : who.cover, poor), Way(0));
+        int young = tall ? 0 : who.children;
+        if (young > 1 && room.Lay(CapThings.Shared(who.second), Way(6), true, false)) young -= 2;
         if (!tall)
-            for (int k = 0; k < who.children; k++) room.LayOne(Way(6), true, true, CapThings.Child(k == 0 ? who.second : who.cover, poor), CapThings.Child(k == 0 ? who.second : who.cover, true));
+            for (int k = 0; k < young; k++) room.LayOne(Way(6), true, true, CapThings.Child(k == 0 ? who.second : who.cover, poor), CapThings.Child(k == 0 ? who.second : who.cover, true));
         if (flue) room.Lay(CapThings.Stove(), Way(1), true, true, a => Away(a, Front, 60f) && (upper <= 0f || Away(a, Front + 1.15f, 17f) && Away(a, Front - 1.2f, 17f) && Away(a, Mathf.PI * 0.5f, 17f)) && (!annex || Away(a, 0f, 50f)));
         else if (!smokes) room.Lay(CapThings.EmberPot(poor), Way(1));
         room.LayOne(Way(3), true, true, CapThings.Work(who.work, poor), CapThings.Work(who.work, poor, true));

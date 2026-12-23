@@ -13,7 +13,7 @@ public static class GiantLandingYards
 
     static KitRecipe Recipe(string what, int seed) => new(GiantLandingKit.Id, what, BuildingRole.Street, true, 0f, 0f, seed);
 
-    public static void Coil(Grown g, Vector3 at, float reach, string look = null) => SmallThings.Coil(g, at, reach, 4, 0.09f, look ?? CityLooks.GreatRope);
+    public static void Coil(Grown g, Vector3 at, float reach, string look = null) => g.Handled(reach < HandWords.CoilMost ? HandWords.Rope : null, () => SmallThings.Coil(g, at, reach, 4, 0.09f, look ?? CityLooks.GreatRope));
 
     public static void Stack(Grown g, Vector3 at, int count, int number, float size = 0.8f)
     {
@@ -39,12 +39,15 @@ public static class GiantLandingYards
 
     public static void Basket(Grown g, Vector3 at, float reach, int number, string holds)
     {
-        SmallThings.Basket(g, at, reach * 2f, reach * 1.05f, CityLooks.DriedWeed, Thicket, holds, CityLooks.OldWeed);
-        for (int k = 0; k < 7; k++)
+        g.Handled(reach < HandWords.CarriedMost * 0.5f ? HandWords.Basket : null, () =>
         {
-            float a = 2.4f * k, off = reach * 0.8f * Mathf.Sqrt(k / 7f);
-            CapGrowth.Puffball(g, at + new Vector3(Mathf.Cos(a) * off, reach * (1f + 0.16f * (1f - k / 7f)), Mathf.Sin(a) * off), reach * (0.2f + 0.08f * U(number, k, 9011)), number + k, holds);
-        }
+            SmallThings.Basket(g, at, reach * 2f, reach * 1.05f, CityLooks.DriedWeed, Thicket, holds, CityLooks.OldWeed);
+            for (int k = 0; k < 7; k++)
+            {
+                float a = 2.4f * k, off = reach * 0.8f * Mathf.Sqrt(k / 7f);
+                CapGrowth.Puffball(g, at + new Vector3(Mathf.Cos(a) * off, reach * (1f + 0.16f * (1f - k / 7f)), Mathf.Sin(a) * off), reach * (0.2f + 0.08f * U(number, k, 9011)), number + k, holds);
+            }
+        });
     }
 
     public static Func<float, float, float> Ground(Func<Vector2, float> height, Vector2 at, float turn)
@@ -191,6 +194,7 @@ public static class GiantLandingYards
             float t = i / 12f, v = j / 4f - 0.5f, wide = 0.75f * Mathf.Sin(Mathf.PI * (0.1f + 0.8f * t));
             return new Vector3(-1.45f + 2.9f * t, 1.5f - 0.85f * Mathf.Sin(Mathf.PI * t) + 0.5f * v * v, wide * v);
         }, seed % 2 == 0 ? CityLooks.Bleached : CityLooks.DriedWeed);
+        r.Rest(new Vector3(0f, 0.68f, 0f), 90f, RestPose.Lying);
         return r;
     }
 

@@ -157,10 +157,10 @@ public static class ChalkThings
         ChalkParts.Bar(r, Ash, new Vector3(wide * 0.16f, 0.35f, deep * 0.5f), new Vector3(wide * 0.84f, 0.35f, deep * 0.5f), 0.06f, SolidShape.Box);
         if (on != "supper") return;
         int bowls = Mathf.Max(1, Mathf.RoundToInt(wide / 0.55f));
-        for (int k = 0; k < bowls; k++) Round(r, k % 2 == 0 ? White : Clay, wide * (k + 0.5f) / bowls, 0.77f, deep * (k % 2 == 0 ? 0.24f : 0.76f), 0.2f, 0.06f);
+        for (int k = 0; k < bowls; k++) r.Handled(HandWords.Cup, () => Round(r, k % 2 == 0 ? White : Clay, wide * (k + 0.5f) / bowls, 0.77f, deep * (k % 2 == 0 ? 0.24f : 0.76f), 0.2f, 0.06f));
         Round(r, Clay, wide * 0.42f, 0.77f, deep * 0.5f, 0.15f, 0.24f);
-        Dome(r, CityLooks.OchreBoard, wide * 0.64f, 0.77f, deep * 0.5f, 0.28f, 0.13f);
-        Round(r, White, wide * 0.24f, 0.77f, deep * 0.52f, 0.06f, 0.14f);
+        r.Handled(HandWords.Bread, () => Dome(r, CityLooks.OchreBoard, wide * 0.64f, 0.77f, deep * 0.5f, 0.28f, 0.13f));
+        r.Handled(HandWords.Cup, () => Round(r, White, wide * 0.24f, 0.77f, deep * 0.52f, 0.06f, 0.14f));
     });
 
     public static KitRecipe Stool(int seed) => Piece("stool", 0.42f, 0.36f, seed, r =>
@@ -280,7 +280,7 @@ public static class ChalkThings
         {
             float y = 0.24f + 0.44f * j;
             Box(r, Oak, 0.12f, y, 0f, wide - 0.12f, y + 0.05f, 0.45f);
-            for (int k = 0; k < n; k++) if (U(seed, j * 9 + k, 8716) < 0.88f) Round(r, U(seed, j * 9 + k, 8717) < 0.5f ? CityLooks.OchreBoard : Gold, 0.3f + (wide - 0.6f) * k / Mathf.Max(1f, n - 1f), y + 0.05f, 0.23f, 0.31f, 0.13f + 0.08f * U(seed, k, 8718));
+            for (int k = 0; k < n; k++) if (U(seed, j * 9 + k, 8716) < 0.88f) r.Handled(HandWords.Cheese, () => Round(r, U(seed, j * 9 + k, 8717) < 0.5f ? CityLooks.OchreBoard : Gold, 0.3f + (wide - 0.6f) * k / Mathf.Max(1f, n - 1f), y + 0.05f, 0.23f, 0.31f, 0.13f + 0.08f * U(seed, k, 8718)));
         }
     });
 
@@ -439,15 +439,15 @@ public static class ChalkThings
                 case "tools": Laid(r, k % 2 == 0 ? Ash : Oak, new Vector3(x, 1.05f + 0.2f * u, 0.19f), new Vector3(x, 1.62f, 0.2f), 0.035f); Box(r, Iron, x - 0.06f, 0.95f + 0.2f * u, 0.16f, x + 0.06f, 1.08f + 0.2f * u, 0.22f); break;
                 case "herbs": r.Add(SolidShape.Cone, k % 3 == 0 ? Pale : k % 3 == 1 ? ChalkParts.Greens : ChalkParts.Hedge, new Vector3(x, 1.42f, 0.18f), new Vector3(0.16f, 0.4f, 0.16f), Quaternion.identity); break;
                 case "nets": ChalkParts.Slat(r, CityLooks.Net, new Vector3(x, 1.6f, 0.18f), new Vector3(x + 0.05f, 0.6f + 0.3f * u, 0.14f), 0.2f, 0.05f, Vector3.back); break;
-                case "ropes": Round(r, Rope, x, 1.18f, 0.17f, 0.17f, 0.42f); break;
+                case "ropes": r.Handled(HandWords.Rope, () => Round(r, Rope, x, 1.18f, 0.17f, 0.17f, 0.42f)); break;
                 case "thread": for (int j = 0; j < 5; j++) Laid(r, new[] { Blue, Pale, Wool, Gold, Linen, Pale }[(k + j * 2) % 6], new Vector3(x - 0.06f, 0.75f + 0.2f * j, 0.2f), new Vector3(x + 0.06f, 0.75f + 0.2f * j, 0.2f), 0.13f); break;
-                case "lamps": Round(r, White, x, 1.3f, 0.17f, 0.13f, 0.05f); Round(r, Iron, x, 1.35f, 0.17f, 0.11f, 0.2f); break;
+                case "lamps": r.Handled(HandWords.Lamp, () => { Round(r, White, x, 1.3f, 0.17f, 0.13f, 0.05f); Round(r, Iron, x, 1.35f, 0.17f, 0.11f, 0.2f); }); break;
                 case "coats": ChalkParts.Slat(r, new[] { Blue, Grey, Pale, Wool }[k % 4], new Vector3(x, 1.6f, 0.17f), new Vector3(x, 0.7f + 0.25f * u, 0.15f), 0.19f, 0.09f, Vector3.back); break;
                 case "crooks": if (k % 2 == 0) { Laid(r, Ash, new Vector3(x, 0.02f, 0.14f), new Vector3(x, 1.8f, 0.22f), 0.035f); r.Add(SolidShape.Round, Grey, new Vector3(x + 0.07f, 1.8f, 0.22f), new Vector3(0.17f, 0.04f, 0.17f), Quaternion.Euler(90f, 0f, 0f)); } break;
                 case "shears": Laid(r, Iron, new Vector3(x - 0.04f, 1.2f, 0.19f), new Vector3(x, 1.55f, 0.19f), 0.03f); Laid(r, Iron, new Vector3(x + 0.04f, 1.2f, 0.19f), new Vector3(x, 1.55f, 0.19f), 0.03f); break;
                 case "hams": r.Add(SolidShape.Cone, CityLooks.Smoked, new Vector3(x, 1.36f, 0.18f), new Vector3(0.18f, 0.42f, 0.18f), Quaternion.identity); break;
                 case "pipes": Laid(r, k % 2 == 0 ? Ash : Dark, new Vector3(x, 1.0f + 0.07f * k, 0.19f), new Vector3(x, 1.6f, 0.19f), 0.04f); break;
-                case "bells": r.Add(SolidShape.Cone, Gold, new Vector3(x, 1.4f, 0.17f), new Vector3(0.12f + 0.05f * u, 0.18f + 0.06f * u, 0.12f + 0.05f * u), Quaternion.identity); break;
+                case "bells": r.Handled(HandWords.Bell, () => r.Add(SolidShape.Cone, Gold, new Vector3(x, 1.4f, 0.17f), new Vector3(0.12f + 0.05f * u, 0.18f + 0.06f * u, 0.12f + 0.05f * u), Quaternion.identity)); break;
                 default: Box(r, Iron, x - 0.04f, 1.1f, 0.17f, x + 0.04f, 1.6f, 0.21f); break;
             }
         }
@@ -530,8 +530,8 @@ public static class ChalkThings
             float x = Mathf.Lerp(x0, x1, (k + 0.5f) / n), u = U(seed, k, 8741);
             switch (trade)
             {
-                case "baker": Dome(r, k % 3 == 1 ? CityLooks.OchreBoard : CityLooks.Smoked, x, y, z, 0.34f, 0.17f); if (k % 2 == 0) Dome(r, CityLooks.OchreBoard, x + 0.12f, y, z - 0.18f, 0.22f, 0.12f); break;
-                case "cheesemonger": Round(r, k % 2 == 0 ? Gold : CityLooks.OchreBoard, x, y, z, 0.33f, 0.15f); if (k % 2 == 0) Round(r, Gold, x, y + 0.15f, z, 0.3f, 0.12f); break;
+                case "baker": r.Handled(HandWords.Bread, () => Dome(r, k % 3 == 1 ? CityLooks.OchreBoard : CityLooks.Smoked, x, y, z, 0.34f, 0.17f)); if (k % 2 == 0) r.Handled(HandWords.Bread, () => Dome(r, CityLooks.OchreBoard, x + 0.12f, y, z - 0.18f, 0.22f, 0.12f)); break;
+                case "cheesemonger": r.Handled(HandWords.Cheese, () => Round(r, k % 2 == 0 ? Gold : CityLooks.OchreBoard, x, y, z, 0.33f, 0.15f)); if (k % 2 == 0) r.Handled(HandWords.Cheese, () => Round(r, Gold, x, y + 0.15f, z, 0.3f, 0.12f)); break;
                 case "candle maker": for (int j = 0; j < 4; j++) Round(r, j == 2 ? Pale : Wool, x - 0.14f + 0.09f * j, y, z + 0.05f * (j % 2), 0.055f, 0.18f + 0.1f * U(seed, k * 4 + j, 8742)); break;
                 case "tailor": case "glover": Box(r, new[] { Blue, Pale, Wool, Gold }[k % 4], x - 0.17f, y, z - 0.16f, x + 0.17f, y + 0.08f + 0.1f * u, z + 0.16f); break;
                 case "cider maker": Round(r, k % 2 == 0 ? Clay : White, x, y, z, 0.18f, 0.28f); if (k % 3 == 0) ChalkParts.Basket(r, new Vector3(x + 0.2f, y, z - 0.08f), 0.26f, 0.16f, Gold); break;

@@ -1,4 +1,4 @@
-// The islands' world (R30): the context that owns what the islands' plan once kept in statics. It holds the source of islands and whether it stands alone, the focus (where the eye is and on which seed), the counters of changes and of islands being made, the generation options (rocks and plants hidden), the inland plants' stands raised in play, the valley isle's ground when it is handed in (I22) the near isle's (#1571) and the Evening Door's (#1625), and the kept home, wreck, forest, valley, near and Evening Door islands of each seed, at most SeedsKept seeds, the oldest let go first and all of them by Forget. IslandPlan's statics read and write the current world (IslandWorld.Current); a test or a tool may make its own world and ask it alone, or Use one in place of the current. A world's kept islands are its own: MakeHome, MakeWreck, MakeForest, MakeValley, MakeNearIsle and MakeEveningDoor hand a caller fresh ones to change. The places of the valley isle, the near isle and the Evening Door are kept clear whether or not their ground is handed in, so the other islands are the same either way.
+// The islands' world (R30): the context that owns what the islands' plan once kept in statics. It holds the source of islands and whether it stands alone, the focus (where the eye is and on which seed), the counters of changes and of islands being made, the generation options (rocks and plants hidden), the inland plants' stands raised in play, the valley isle's ground when it is handed in (I22), the near isle's (#1571), the Evening Door's (#1625), the caps' isle's (-cap-town) and the isle of whichever town is asked for (StandTown, -town), and the kept home, wreck, forest, valley, near, Evening Door, caps' and town's islands of each seed, at most SeedsKept seeds, the oldest let go first and all of them by Forget. IslandPlan's statics read and write the current world (IslandWorld.Current); a test or a tool may make its own world and ask it alone, or Use one in place of the current. A world's kept islands are its own: MakeHome, MakeWreck, MakeForest, MakeValley, MakeNearIsle, MakeEveningDoor and MakeCapsIsle hand a caller fresh ones to change. The places of the valley isle, the near isle and the Evening Door are kept clear whether or not their ground is handed in, so the other islands are the same either way.
 using System.Collections.Generic;
 using System.Threading;
 using UnityEngine;
@@ -43,7 +43,7 @@ public sealed class IslandWorld
 
     sealed class KeptSeed
     {
-        public IslandPlan home, wreck, forest, valley, nearIsle, door;
+        public IslandPlan home, wreck, forest, valley, nearIsle, door, capsIsle, townIsle;
     }
 
     readonly object keptLock = new();
@@ -52,7 +52,7 @@ public sealed class IslandWorld
     readonly List<InlandPlants.Stand> stands = new();
     int focusSeed = AnySeed, changes, making, sources;
     IIslandSource source;
-    IMadeGround valleyGround, nearIsleGround, doorGround;
+    IMadeGround valleyGround, nearIsleGround, doorGround, capsIsleGround;
 
     public IslandWorld(IslandOptions options = default) => Options = options;
 
@@ -99,6 +99,12 @@ public sealed class IslandWorld
     {
         get => Volatile.Read(ref doorGround);
         set => Volatile.Write(ref doorGround, value);
+    }
+
+    public IMadeGround CapsIsleGround
+    {
+        get => Volatile.Read(ref capsIsleGround);
+        set => Volatile.Write(ref capsIsleGround, value);
     }
 
     public Vector2 Focus { get; set; }
@@ -216,6 +222,40 @@ public sealed class IslandWorld
         }
     }
 
+    sealed class TownStood
+    {
+        public TownSpot spot;
+        public IMadeGround ground;
+    }
+
+    TownStood town;
+
+    public void StandTown(TownSpot spot, IMadeGround ground) => Volatile.Write(ref town, ground == null ? null : new TownStood { spot = spot, ground = ground });
+
+    public IslandPlan TownIsle(int worldSeed)
+    {
+        var stood = Volatile.Read(ref town);
+        if (stood == null) return null;
+        lock (keptLock)
+        {
+            var k = KeptFor(worldSeed);
+            if (k.townIsle?.made != stood.ground) k.townIsle = IslandPlan.MakeTownIsle(stood.spot, worldSeed, stood.ground);
+            return k.townIsle;
+        }
+    }
+
+    public IslandPlan CapsIsle(int worldSeed)
+    {
+        var ground = CapsIsleGround;
+        if (ground == null) return null;
+        lock (keptLock)
+        {
+            var k = KeptFor(worldSeed);
+            if (k.capsIsle?.made != ground) k.capsIsle = IslandPlan.MakeCapsIsle(worldSeed, ground);
+            return k.capsIsle;
+        }
+    }
+
     public List<Vector3> HandMade(int worldSeed)
     {
         var avoid = new List<Vector3>();
@@ -223,6 +263,8 @@ public sealed class IslandWorld
         avoid.Add(new Vector3(IslandPlan.ValleyCentre.x, IslandPlan.ValleyCentre.y, IslandPlan.ValleyReach));
         avoid.Add(new Vector3(IslandPlan.NearIsleCentre.x, IslandPlan.NearIsleCentre.y, IslandPlan.NearIsleReach));
         if (Options.eveningDoor) avoid.AddRange(EveningDoorPlace.Kept);
+        if (CapsIsleGround != null) avoid.Add(new Vector3(IslandPlan.CapsIsleCentre.x, IslandPlan.CapsIsleCentre.y, IslandPlan.CapsIsleHalf));
+        if (Volatile.Read(ref town) is { } stood) avoid.Add(new Vector3(stood.spot.centre.x, stood.spot.centre.y, stood.spot.Half));
         return avoid;
     }
 
@@ -302,6 +344,17 @@ public sealed class IslandWorld
         if (nearIsle != null) AddNear(nearIsle, xz, range, into);
         var door = EveningDoor(worldSeed);
         if (door != null) AddNear(door, xz, range, into);
+        var townIsle = TownIsle(worldSeed);
+        if (townIsle != null)
+        {
+            var spot = Volatile.Read(ref town).spot;
+            into.RemoveAll(spot.Crowded);
+            AddNear(townIsle, xz, range, into);
+        }
+        var capsIsle = CapsIsle(worldSeed);
+        if (capsIsle == null) return;
+        into.RemoveAll(IslandPlan.CrowdsCapsIsle);
+        AddNear(capsIsle, xz, range, into);
     }
 
     static void AddNear(IslandPlan p, Vector2 xz, float range, List<IslandPlan> into)

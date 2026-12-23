@@ -483,7 +483,7 @@ public sealed class ConePen
     public void Float(Vector3 hook, float drop, float size, string glass, bool lit = false)
     {
         Solid(SolidShape.Box, CityLooks.Rope, hook + Vector3.down * (drop * 0.5f), new Vector3(0.02f, drop, 0.02f));
-        Ball(hook + Vector3.down * (drop + size * 0.5f), size, glass);
+        r.Handled(lit ? null : HandWords.Float, () => Ball(hook + Vector3.down * (drop + size * 0.5f), size, glass));
         if (lit) Lit(hook + Vector3.down * (drop + size * 0.5f), size * 1.3f, glass == Amber ? CityLooks.Glow : glass);
     }
 

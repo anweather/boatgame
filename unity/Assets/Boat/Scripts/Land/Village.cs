@@ -78,7 +78,21 @@ public partial class Village : MonoBehaviour
         Shader.SetGlobalVectorArray(FireAtId, new Vector4[4]);
     }
 
+    public const float BuiltWithin = 4600f;
+
     void Start()
+    {
+        if (StartPlace.Away) StartCoroutine(BuiltOnComing());
+        else Built();
+    }
+
+    System.Collections.IEnumerator BuiltOnComing()
+    {
+        while (StartPlace.Eye != null || Camera.main == null || (IslandPlan.Home(seed).village - World.Of(new Vector2(Camera.main.transform.position.x, Camera.main.transform.position.z))).magnitude > BuiltWithin) yield return GameClock.WaitReal(1f);
+        Built();
+    }
+
+    void Built()
     {
         var plan = IslandPlan.Home(seed);
         if (plan.villageRound <= 0f) return;
