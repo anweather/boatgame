@@ -45,8 +45,25 @@ public sealed partial class Writer
         return "null";
     }
 
-    static bool Fresh(IOperation o) => o switch
+    readonly Dictionary<IMethodSymbol, bool> hands = new(SymbolEqualityComparer.Default);
+
+    bool HandsNew(IMethodSymbol m)
     {
+        if (m == null) return false;
+        if (hands.TryGetValue(m, out bool known)) return known;
+        hands[m] = false;
+        if (m.ReturnsByRefReadonly || !reached.bodies.TryGetValue(m, out var body) || body.DescendantsAndSelf().Any(o => o is IAnonymousFunctionOperation or ILocalFunctionOperation)) return false;
+        var back = body.DescendantsAndSelf().OfType<IReturnOperation>().Where(r => r.ReturnedValue != null).ToArray();
+        return hands[m] = back.Length > 0 && back.All(r => r.ReturnedValue is ILocalReferenceOperation { Local.IsRef: false } || Fresh(r.ReturnedValue));
+    }
+
+    bool Fresh(IOperation o) => o switch
+    {
+        IInvocationOperation i when !i.Type.IsTupleType => HandsNew(i.TargetMethod),
+        IBinaryOperation b => HandsNew(b.OperatorMethod),
+        IUnaryOperation u => HandsNew(u.OperatorMethod),
+        IPropertyReferenceOperation p when Reached.Ours(p.Property) && !Reached.Auto(p.Property) && !p.Type.IsTupleType => HandsNew(p.Property.GetMethod),
+        IConditionalOperation c => c.WhenFalse != null && Fresh(c.WhenTrue) && Fresh(c.WhenFalse),
         IObjectCreationOperation or IDefaultValueOperation or ITupleOperation => true,
         IConversionOperation { OperatorMethod: null } c => Fresh(c.Operand),
         _ => o.ConstantValue.HasValue,
@@ -55,9 +72,11 @@ public sealed partial class Writer
     string Value(IOperation v, ISymbol to)
     {
         string said = Expression(v);
+        if (v.Type != null && Flat(v.Type) != null) return Apart(v) || Fresh(v) ? said : $"{said}.$copy()";
         if (v.Type == null || Plain(v.Type) || Fresh(v)) return said;
         bool kept = to != null && reached.changed.Contains(to is IFieldSymbol { CorrespondingTupleField: { } f } ? f : to);
-        return kept || reached.IsChanged(v) ? $"$copy({said})" : said;
+        if (!kept && !reached.IsChanged(v)) return said;
+        return v.Type.IsTupleType ? $"{said}.slice()" : v.Type is INamedTypeSymbol { IsGenericType: false } && Reached.Ours(v.Type) ? $"{said}.$copy()" : $"$copy({said})";
     }
 
     string Bare(IOperation o) => o switch
@@ -76,6 +95,7 @@ public sealed partial class Writer
     string Expression(IOperation o)
     {
         if (o.ConstantValue.HasValue) return Constant(o.ConstantValue.Value, o.Type, o.Syntax);
+        if ((Reassigned(o) ?? TakenApart(o)) is { } apart) return apart;
         switch (o)
         {
             case ILocalReferenceOperation l: return Local(l.Local.Name) + (l.Local.IsRef && !Lent(l.Type) ? ".v" : "");
@@ -204,9 +224,20 @@ public sealed partial class Writer
 
     string Compound(ICompoundAssignmentOperation a)
     {
+        if (a.Target is IArrayElementReferenceOperation { Indices.Length: 1 } row && Simple(row.ArrayReference) && !Simple(row.Indices[0]) && row.Indices[0].Type.SpecialType == SpecialType.System_Int32 && a.OperatorMethod == null && Plain(a.Type) && !a.InConversion.IsNumeric && !a.OutConversion.IsNumeric && a.Type.SpecialType != SpecialType.System_String)
+        {
+            string at = Temp(), held = Expression(row.ArrayReference);
+            return $"({at} = {Expression(row.Indices[0])}, $put({held}, {at}, {Sum(a.OperatorKind, a.Type, $"$at({held}, {at})", Expression(a.Value), a.Target, a.Value, a.IsChecked, a)}))";
+        }
         if (!Twice(a.Target)) return "null";
         if (a.Type.SpecialType == SpecialType.System_String) return Assign(a.Target, $"({Text(a.Target)} + {Text(a.Value)})");
         string was = Expression(a.Target), by = Expression(a.Value), now;
+        if (a.OperatorMethod is { } sum && Small(sum) && Flat(a.Type) != null)
+        {
+            var first = new List<string>();
+            var parts = Written(sum, null, new[] { a.Target, a.Value }, first).parts;
+            return Assign(a.Target, Joined(first, Whole(a.Type, parts)));
+        }
         if (a.OperatorMethod is { } own && Reached.Ours(own)) now = $"{MethodName(own)}({was}, {by})";
         else
         {
@@ -267,6 +298,7 @@ public sealed partial class Writer
             case IDeclarationPatternOperation d:
                 {
                     var from = d.InputType is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } n ? n.TypeArguments[0] : d.InputType;
+                    if (!d.MatchesNull && d.MatchedType.TypeKind == TypeKind.Interface && Reached.Ours(d.MatchedType)) return $"({Keeps(v, d.MatchedType)} && {(d.DeclaredSymbol == null ? "true" : $"(({Local(d.DeclaredSymbol.Name)} = {v}), true)")})";
                     if (!d.MatchesNull && !Same(from, d.MatchedType)) return Say(p, "a question of what type something is");
                     string set = d.DeclaredSymbol == null ? "true" : $"(({Local(d.DeclaredSymbol.Name)} = {(Plain(d.DeclaredSymbol is ILocalSymbol l ? l.Type : from) || !reached.changed.Contains(d.DeclaredSymbol) ? v : $"$copy({v})")}), true)";
                     return d.MatchesNull ? set : $"({v} != null && {set})";
@@ -303,6 +335,7 @@ public sealed partial class Writer
         var k = o.Type == null ? SpecialType.System_String : o.Type.SpecialType;
         if (k == SpecialType.System_String) return o.ConstantValue.HasValue ? Expression(o) : $"({Expression(o)} ?? '')";
         if (k == SpecialType.System_Char) return $"$char({Expression(o)})";
+        if (k == SpecialType.System_Single) return $"$said({Expression(o)})";
         return Long(k) || k is SpecialType.System_Int32 or SpecialType.System_UInt32 or SpecialType.System_Byte ? $"String({Expression(o)})" : Say(o, $"a {o.Type.ToDisplayString()} written as words");
     }
 }

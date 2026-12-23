@@ -41,6 +41,7 @@ public sealed class Reached
     {
         if (!Ours(s)) return;
         if (s is IMethodSymbol { MethodKind: MethodKind.LocalFunction or MethodKind.AnonymousFunction or MethodKind.DelegateInvoke }) return;
+        if (s is IMethodSymbol own && (Writer.NeverSaid(own) || Writer.ByHeart(own))) return;
         if (seen.Add(s)) left.Enqueue(s);
     }
 
@@ -221,6 +222,8 @@ public sealed class Reached
 
     public bool ChangesItself(IMethodSymbol m) => changing.Contains(m);
 
+    public bool IsChangedPart(IParameterSymbol p) => changed.Contains(p) && p.Type.IsValueType && p.Type.SpecialType == SpecialType.None;
+
     public bool IsChanged(IOperation at) => at switch
     {
         ILocalReferenceOperation l => changed.Contains(l.Local),
@@ -229,6 +232,7 @@ public sealed class Reached
         IArrayElementReferenceOperation e => changed.Contains(all.CreateArrayTypeSymbol(e.Type)),
         IInstanceReferenceOperation i => changed.Contains(i.Type),
         IInvocationOperation { TargetMethod.ReturnsByRefReadonly: true } => true,
+        IPropertyReferenceOperation { Property.IsIndexer: true, Instance: { } span } when Writer.IsSpan(span.Type) => true,
         IConversionOperation c => IsChanged(c.Operand),
         _ => false,
     };

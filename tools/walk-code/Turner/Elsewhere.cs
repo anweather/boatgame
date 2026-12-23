@@ -6,6 +6,27 @@ public sealed partial class Writer
 {
     static readonly HashSet<string> sums = new("Sqrt Sin Cos Tan Asin Acos Atan Atan2 Exp Log10 Pow Abs Floor Min Max Sign".Split(' '));
 
+    static readonly Dictionary<string, string> heart = new()
+    {
+        ["SureTrig.Sin(float)"] = "$sin", ["SureTrig.Cos(float)"] = "$cos", ["SureTrig.SinCos(float)"] = "$sinCos",
+    };
+
+    static readonly Dictionary<string, string> parts = new() { ["SeaWaves.SampleSideBySide"] = "$sampleSideBySide" };
+
+    static readonly Dictionary<string, (string by, string more)> quick = new() { ["SeaWaves.Sample"] = ("$sampleOne", "Vector3"), ["OpenSea.BreakingMany"] = ("$breakingMany", "Breakers_FoldAt_Single") };
+
+    public static bool ByHeart(IMethodSymbol m) => heart.ContainsKey(m.ToDisplayString());
+
+    public static bool NeverSaid(IMethodSymbol m) => m.IsPartialDefinition && m.PartialImplementationPart == null;
+
+    public static bool IsSpan(ITypeSymbol t) => t?.OriginalDefinition.ToDisplayString() == "System.ReadOnlySpan<T>";
+
+    string Keeps(string v, ITypeSymbol promise)
+    {
+        var all = InOrder(reached.types.Where(t => t.TypeKind == TypeKind.Class && t.AllInterfaces.Contains(promise, SymbolEqualityComparer.Default))).Select(t => $"{v} instanceof {TypeName(t)}").ToArray();
+        return all.Length == 0 ? "false" : $"({string.Join(" || ", all)})";
+    }
+
     string Given(IInvocationOperation i, IMethodSymbol m, List<string> after)
     {
         var all = new List<string>();
@@ -52,6 +73,9 @@ public sealed partial class Writer
         var after = new List<string>();
         if (m.MethodKind == MethodKind.DelegateInvoke) return After($"{Expression(i.Instance)}({Given(i, m, after)})", after, m.ReturnType);
         if (m.MethodKind == MethodKind.LocalFunction) return After($"{Local(m.Name)}({Given(i, m, after)})", after, m.ReturnType);
+        if (parts.TryGetValue(m.ToDisplayString().Split('(')[0], out var part)) return $"{part}({Expression(i.Instance)}, {string.Join(", ", i.Arguments.Select(a => a.Parameter.RefKind == RefKind.Ref ? Loan(a.Value) : Expression(a.Value)))})";
+        if (NeverSaid(m)) return "null";
+        if (heart.TryGetValue(m.ToDisplayString(), out var known)) return $"{known}({Expression(i.Arguments[0].Value)})";
         if (!Reached.Ours(m)) return Known(i, m);
         string given = Given(i, m, after);
         if (m.IsStatic) return After($"{MethodName(m)}({given})", after, m.ReturnType);
@@ -70,6 +94,7 @@ public sealed partial class Writer
         else if (type is "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Generic.HashSet<T>" && given.Length == 0 && KeyFine((INamedTypeSymbol)c.Type)) made0 = "new $Table()";
         else if (type is "System.Collections.Generic.Dictionary<TKey, TValue>" or "System.Collections.Generic.HashSet<T>" && given.Length == 0 && ((INamedTypeSymbol)c.Type).TypeArguments[0] is INamedTypeSymbol { IsTupleType: true } pair && pair.TupleElements.All(e => e.Type.SpecialType is SpecialType.System_Int32 or SpecialType.System_String)) made0 = "new $Table(JSON.stringify)";
         else if (type == "System.Collections.Generic.SortedDictionary<TKey, TValue>" && c.Arguments.Length == 1 && c.Arguments[0].Value is var by && Ordinal(by) && ((INamedTypeSymbol)c.Type).TypeArguments[0].SpecialType == SpecialType.System_String) made0 = "new $Sorted()";
+        else if (IsSpan(c.Type) && given.Length is 1 or 3 && c.Arguments[0].Value.Type is IArrayTypeSymbol) made0 = $"$span({string.Join(", ", given)})";
         else if (type == "string" && c.Arguments.Length == 1 && c.Arguments[0].Value.Type is IArrayTypeSymbol) made0 = $"$text({given[0]})";
         else return Say(c, $"new {c.Constructor?.ToDisplayString() ?? type}");
         if (c.Initializer == null) return made0;
@@ -100,6 +125,7 @@ public sealed partial class Writer
         "System.Collections.Generic.HashSet<T>" => "HashSet",
         "System.Collections.Generic.KeyValuePair<TKey, TValue>" => "Pair",
         "System.Collections.Generic.Dictionary<TKey, TValue>.ValueCollection" or "System.Collections.Generic.Dictionary<TKey, TValue>.KeyCollection" => "Collection",
+        "System.ReadOnlySpan<T>" => "Span",
         var s => s,
     };
 
@@ -119,6 +145,8 @@ public sealed partial class Writer
         if (p.Property.ContainingType.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T) return p.Property.Name == "Value" ? $"$val({at})" : $"({at} != null)";
         return (Whose(p.Instance.Type), p.Property.Name) switch
         {
+            ("Span", "Length") => $"{at}.length",
+            ("Span", "this[]") => $"$seen({at}, {by})",
             ("List", "Count") or ("Array", "Length") or ("string", "Length") => $"{at}.length",
             ("List", "this[]") => $"$at({at}, {by})",
             ("string", "this[]") => $"$code({at}, {by})",
@@ -158,6 +186,8 @@ public sealed partial class Writer
         if (whose == "System.Array" || whose == "System.Linq.Enumerable") return OfMany(i, m, whose == "System.Array");
         if (whose == "string" && m.IsStatic && name == "IsNullOrEmpty") return $"!{Expression(i.Arguments[0].Value)}";
         if (whose == "char" && name == "IsLetter" && i.Arguments.Length == 1) return $"$letter({Expression(i.Arguments[0].Value)})";
+        if (m.ToDisplayString() == "System.Environment.GetCommandLineArgs()") return "['page']";
+        if (whose is "float" or "double" && name is "IsInfinity") return $"(Math.abs({Expression(i.Arguments[0].Value)}) === Infinity)";
         if (whose is "float" or "double" && name is "IsNaN") return $"Number.isNaN({Expression(i.Arguments[0].Value)})";
         if (i.Instance == null) return Say(i, m.ToDisplayString());
         string at = Expression(i.Instance);
@@ -173,7 +203,7 @@ public sealed partial class Writer
         return (whose, name, kinds) switch
         {
             ("List", "Add", _) => $"{at}.push({by[0]})",
-            ("List", "AddRange", _) when Whose(i.Arguments[0].Value is IConversionOperation c ? c.Operand.Type : i.Arguments[0].Value.Type) is "List" or "Array" => $"$addAll({at}, {by[0]})",
+            ("List", "AddRange", _) when Whose(i.Arguments[0].Value is IConversionOperation c ? c.Operand.Type : i.Arguments[0].Value.Type) is "List" or "Array" => $"$addAll({at}, {by[0]}{(plain ? "" : ".map($copy)")})",
             ("List", "Find", _) => $"$find({at}, {by[0]}, () => {Default(((INamedTypeSymbol)i.Instance.Type).TypeArguments[0], i.Syntax)})",
             ("List", "Sort", "other") when m.Parameters[0].Type.Name == "Comparison" => $"$sorts({at}, {by[0]})",
             ("List", "RemoveRange", _) => $"$cut({at}, {by[0]}, {by[1]})",
@@ -181,6 +211,7 @@ public sealed partial class Writer
             ("string", "Trim", _) => $"$trim({at}, {(by.Length == 0 ? "null" : by[0])})",
             ("List", "Clear", _) => $"({at}.length = 0)",
             ("List", "RemoveAt", _) => $"$removeAt({at}, {by[0]})",
+            ("List", "Remove", _) when plain => $"$remove({at}, {by[0]})",
             ("List", "Insert", _) => $"{at}.splice({by[0]}, 0, {by[1]})",
             ("long" or "int", "ToString", "") => $"String({at})",
             ("List", "Exists", _) => $"{at}.some((v) => {by[0]}(v))",
@@ -233,6 +264,7 @@ public sealed partial class Writer
                 case ("Resize", 2):
                     of = ((IArrayTypeSymbol)given[0].Type).ElementType;
                     return Twice(given[0]) ? Assign(given[0], $"$sized({Expression(given[0])}, {Said(1)}, {None()}, {(Plain(of) ? "false" : "true")})") : "null";
+                case ("Sort", 2) when Kind(of) is SpecialType.System_Single or SpecialType.System_Double or SpecialType.System_Int32 && m.Parameters[1].Type is IArrayTypeSymbol: return $"$sorts({Said(0)}, $less, {Said(1)})";
                 case ("Sort", 4) when Kind(of) is SpecialType.System_Single or SpecialType.System_Double or SpecialType.System_Int32 && m.Parameters[1].Type is IArrayTypeSymbol: return $"$sorts({Said(0)}, $less, {Said(1)}, {Said(2)}, {Said(3)})";
             }
         else
