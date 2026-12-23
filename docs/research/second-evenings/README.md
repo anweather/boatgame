@@ -9,7 +9,7 @@ ship is ordered, it is 72% and 66%, because the crews who play for coins alone d
 
 - Three dull evenings in full: [dull-evenings.md](dull-evenings.md). Three evenings told, after and before: [three-evenings.md](three-evenings.md).
 - Every count, and the rule that was dropped: [counts.md](counts.md).
-- The rules: `Tales` (`Scripts/Talk/`) and `HalfWay` (`Scripts/Goals/`), with tests. **Neither is in play yet.**
+- The rules: `Tales` (`Scripts/Talk/`) and `HalfWay` (`Scripts/Goals/`), with tests. **Both are in the game, `-somebody-knows`: section 6.**
 
 ## 1. Why they were dull
 
@@ -154,6 +154,22 @@ village's next work raised by every five jobs: no gain. I did not try an ask for
 - With 45 minutes in the hour's place, "both" gives 57%; with 75, 91%. "As it is" gives 26% and 79%.
 - After the ship the crews have only 90 km of sea and none of the story: no song, no far city's singer, no Evening Door.
 - Fog is left out, as in the studies before.
+
+## 6. In the game: the same crews, played by what the game does
+
+The crews now meet only what is there: a sign that is drawn, at its hours and from its distance (no smell, no light at noon), and one of the six only on a
+way they were told of, in open water, a whale only where a whale's road is crossed. The islands are the story's new sizes, so "as it is" was played again.
+
+| 20 worlds, 120 crews | As it is | Told | **Both** | Both, coins-only crews go too |
+|---|---|---|---|---|
+| all evenings from the second: old test | 79% | 84% | **84%** | 87% |
+| the same: stricter test | 59% | 72% | **78%** | 80% |
+| before the ship only: stricter test | 32% | 54% | **60%** | 69% |
+| the second evening alone: stricter test | 57% | 79% | **80%** | 88% |
+| hours to the ship, the middle crew | 6.8 | 7.6 | **7.6** | 8.1 |
+
+Four points fewer than the rules alone gave (82%): a smell and a taste in the water no longer count as something met. What is still dull is mostly a long sail.
+The whale is counted; without `-whales` there are five things, which I did not play.
 
 ## Running it
 
