@@ -35,7 +35,7 @@ public static class CirrusWisps
         new(8, 3, sag: 0.15f, comb: 0.11f, body: 0.7f),
     };
 
-    struct Draws
+    internal struct Draws
     {
         ulong state;
 
@@ -228,7 +228,7 @@ public static class CirrusWisps
         return ragged;
     }
 
-    sealed class Grain
+    internal sealed class Grain
     {
         readonly int cells, octaves;
         readonly float[][] lattices;
@@ -265,7 +265,7 @@ public static class CirrusWisps
         }
     }
 
-    static float Curve(float[] knots, int count, float t)
+    internal static float Curve(float[] knots, int count, float t)
     {
         float x = t * (count - 3);
         int i = Math.Min((int)x, count - 4);
@@ -273,27 +273,27 @@ public static class CirrusWisps
         return (knots[i] * g * g * g + knots[i + 1] * (3f * f * f * f - 6f * f * f + 4f) + knots[i + 2] * (-3f * f * f * f + 3f * f * f + 3f * f + 1f) + knots[i + 3] * f * f * f) / 6f;
     }
 
-    static void Dab(float[] ink, float x, float y, float lit)
+    internal static void Dab(float[] ink, float x, float y, float lit, int wide = Wide, int high = High)
     {
-        if (x < 0f || y < 0f || x >= Wide - 1 || y >= High - 1) return;
-        int i = (int)x, j = (int)y, k = j * Wide + i;
+        if (x < 0f || y < 0f || x >= wide - 1 || y >= high - 1) return;
+        int i = (int)x, j = (int)y, k = j * wide + i;
         float f = x - i, g = y - j;
         ink[k] += lit * (1f - f) * (1f - g);
         ink[k + 1] += lit * f * (1f - g);
-        ink[k + Wide] += lit * (1f - f) * g;
-        ink[k + Wide + 1] += lit * f * g;
+        ink[k + wide] += lit * (1f - f) * g;
+        ink[k + wide + 1] += lit * f * g;
     }
 
-    static float Read(float[] ink, float x, float y)
+    internal static float Read(float[] ink, float x, float y, int wide = Wide, int high = High)
     {
-        x = Math.Clamp(x, 0f, Wide - 1.01f);
-        y = Math.Clamp(y, 0f, High - 1.01f);
-        int i = (int)x, j = (int)y, k = j * Wide + i;
+        x = Math.Clamp(x, 0f, wide - 1.01f);
+        y = Math.Clamp(y, 0f, high - 1.01f);
+        int i = (int)x, j = (int)y, k = j * wide + i;
         float f = x - i, g = y - j;
-        return (ink[k] * (1f - f) + ink[k + 1] * f) * (1f - g) + (ink[k + Wide] * (1f - f) + ink[k + Wide + 1] * f) * g;
+        return (ink[k] * (1f - f) + ink[k + 1] * f) * (1f - g) + (ink[k + wide] * (1f - f) + ink[k + wide + 1] * f) * g;
     }
 
-    static float[] Blurred(float[] ink, float size)
+    internal static float[] Blurred(float[] ink, float size, int wide = Wide, int high = High)
     {
         int n = (int)MathF.Ceiling(size * 3f);
         var share = new float[2 * n + 1];
@@ -301,19 +301,19 @@ public static class CirrusWisps
         for (int i = -n; i <= n; i++) all += share[i + n] = MathF.Exp(-0.5f * i * i / (size * size));
         var across = new float[ink.Length];
         var both = new float[ink.Length];
-        for (int j = 0; j < High; j++)
-            for (int i = 0; i < Wide; i++)
+        for (int j = 0; j < high; j++)
+            for (int i = 0; i < wide; i++)
             {
                 float sum = 0f;
-                for (int o = Math.Max(-n, -i); o <= Math.Min(n, Wide - 1 - i); o++) sum += share[o + n] * ink[j * Wide + i + o];
-                across[j * Wide + i] = sum / all;
+                for (int o = Math.Max(-n, -i); o <= Math.Min(n, wide - 1 - i); o++) sum += share[o + n] * ink[j * wide + i + o];
+                across[j * wide + i] = sum / all;
             }
-        for (int j = 0; j < High; j++)
-            for (int o = Math.Max(-n, -j); o <= Math.Min(n, High - 1 - j); o++)
+        for (int j = 0; j < high; j++)
+            for (int o = Math.Max(-n, -j); o <= Math.Min(n, high - 1 - j); o++)
             {
                 float s = share[o + n] / all;
-                int to = j * Wide, from = (j + o) * Wide;
-                for (int i = 0; i < Wide; i++) both[to + i] += s * across[from + i];
+                int to = j * wide, from = (j + o) * wide;
+                for (int i = 0; i < wide; i++) both[to + i] += s * across[from + i];
             }
         return both;
     }

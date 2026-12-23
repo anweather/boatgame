@@ -48,6 +48,8 @@ public static class Program
         Volume("_CloudShape", CloudNoise.ShapeSize, CloudNoise.Shape);
         Volume("_CloudDetail", CloudNoise.DetailSize, CloudNoise.Detail);
         Footprints();
+        Wisps("_CirrusWisps", CirrusWisps.Texture(), CirrusWisps.Columns * CirrusWisps.Wide, CirrusWisps.Rows * CirrusWisps.High, 1);
+        Wisps("_CirrusFalls", CirrusFalls.Texture(), CirrusFalls.Columns * CirrusFalls.Wide, CirrusFalls.Rows * CirrusFalls.High, CirrusFalls.Channels);
         AirTables();
 
         var pace = PaceSettings.Default;
@@ -230,6 +232,30 @@ public static class Program
             px[i * 2 + 1] = g[i] / 255f;
         }
         Texture("_CloudFoot", 2, n, n, 1, 1, 2, "repeat", "linear", px);
+    }
+
+    static void Wisps(string name, byte[] bytes, int wide, int high, int channels)
+    {
+        var level = new float[bytes.Length];
+        for (int i = 0; i < bytes.Length; i++) level[i] = bytes[i] / 255f;
+        var all = new List<float>(level);
+        int w = wide, h = high, mips = 1;
+        while (w > 1 || h > 1)
+        {
+            int nw = Math.Max(1, w / 2), nh = Math.Max(1, h / 2);
+            var next = new float[nw * nh * channels];
+            for (int y = 0; y < nh; y++)
+                for (int x = 0; x < nw; x++)
+                    for (int c = 0; c < channels; c++)
+                    {
+                        int x0 = Math.Min(2 * x, w - 1), x1 = Math.Min(2 * x + 1, w - 1), y0 = Math.Min(2 * y, h - 1), y1 = Math.Min(2 * y + 1, h - 1);
+                        next[(y * nw + x) * channels + c] = (level[(y0 * w + x0) * channels + c] + level[(y0 * w + x1) * channels + c] + level[(y1 * w + x0) * channels + c] + level[(y1 * w + x1) * channels + c]) / 4f;
+                    }
+            all.AddRange(next);
+            (level, w, h) = (next, nw, nh);
+            mips++;
+        }
+        Texture(name, 2, wide, high, 1, mips, channels, "clamp", "aniso", all.ToArray());
     }
 
     static void AirTables()

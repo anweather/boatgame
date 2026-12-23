@@ -205,6 +205,9 @@ export function draw(args) {
     _CloudViewRight: cam.right, _CloudViewUp: cam.up, _CloudViewForward: cam.forward, _CloudViewTan: [cam.tanRight, cam.tanUp],
     _PrevViewRight: cam.right, _PrevViewUp: cam.up, _PrevViewForward: cam.forward, _PrevViewTan: [cam.tanRight, cam.tanUp],
   };
+  const eye = base._WorldSpaceCameraPos, tr = cam.tanRight, tu = cam.tanUp;
+  viewGlobals._ScaledScreenParams = [width, height, 1 + 1 / width, 1 + 1 / height];
+  viewGlobals.unity_MatrixInvVP = [...cam.right.map((v) => v * tr), 0, ...cam.up.map((v) => v * tu), 0, 0, 0, 0, 0, ...cam.forward.map((v, i) => v + eye[i]), 1];
   const g = (more) => ({ ...base, ...viewGlobals, ...more, ...sets });
 
   if (!made.textures._SkyTable) {

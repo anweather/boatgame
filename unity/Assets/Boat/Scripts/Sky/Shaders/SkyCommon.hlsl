@@ -1527,6 +1527,75 @@ float Wisp(float2 p, float2 cell, WispKind kind, WispSeen seen, inout float sunl
     return here;
 }
 
+static const float FallTop = 0.14, FallDrawn = 0.83, FallTall = 2300.0, FallHalfWide = 1000.0;
+static const float3 FallCells = float3(18000.0, 12000.0, 6000.0), FallShown = float3(0.9, 0.65, 0.35), FallLeast = float3(1.15, 0.7, 0.4), FallMost = float3(1.7, 1.1, 0.65);
+static const float2 FallLong = float2(4200.0, 7200.0);
+static const float FallTurned = 0.4, FallFans = 0.24, FallGroupLeast = 0.45, FallHalfHeadSoft = 0.06;
+static const float2 FallTiles = float2(4.0, 3.0), FallStrength = float2(0.75, 1.0);
+static const float2 FallOverhead = float2(0.52, 0.70);
+
+TEXTURE2D(_CirrusFalls); SAMPLER(sampler_CirrusFalls);
+
+float Falling(float2 cell, float size, int kind, float2 here, float3 d, float2 along, float thick, float blur, inout float sunlit)
+{
+    float2 key = CellKey(cell, size, size);
+    float salt = 3.71 + 4.11 * kind;
+    if (WispHash(key + float2(salt, 0.41)) >= FallShown[kind] * (1.0 - 0.5 * thick)) return 0.0;
+    float h1 = WispHash(key + float2(0.53 + salt, 0.19)), h2 = WispHash(key + float2(0.29 + salt, 0.83)), h3 = WispHash(key + float2(0.67 + salt, 0.57));
+    float2 head = (cell + float2(h1, h2)) * size;
+    if (ClumpNoise(head / GroupSize + GroupFrom, CirrusGridPeriod / GroupSize) < FallGroupLeast) return 0.0;
+    float2 off = head - here;
+    float away = max(length(off), 1.0);
+    float k = away / (abs(CirrusHeight - _WorldSpaceCameraPos.y) * (1.0 + WispRaised));
+    float up = (sqrt(1.0 + k * k * (1.0 - WispRaised * WispRaised)) - k * k * WispRaised) / (1.0 + k * k);
+    float low = 1.0 - smoothstep(FallOverhead.x, FallOverhead.y, up + 0.08 * (h3 - 0.5));
+    if (low <= 0.0) return 0.0;
+    float2 ahead = off / away, beside = float2(ahead.y, -ahead.x);
+    float level = sqrt(max(1.0 - up * up, 0.0));
+    float toward = dot(d.xz, ahead) * level + d.y * up;
+    if (toward <= 0.5) return 0.0;
+    float dist = abs(CirrusHeight - _WorldSpaceCameraPos.y) * (1.0 + WispRaised) / (up + WispRaised) / toward;
+    float2 at = float2(dot(d.xz, beside), d.y * level - dot(d.xz, ahead) * up) * dist;
+    float scale = lerp(FallLeast[kind], FallMost[kind], h3);
+    float tall = FallTall * scale * lerp(0.8, 1.2, frac(h1 * 57.3)), longs = lerp(FallLong.x, FallLong.y, frac(h2 * 91.7)) * scale;
+    float q = -at.y / tall;
+    if (q <= -FallTop || q >= FallDrawn + 0.03) return 0.0;
+    float f = dot(along, beside), g = dot(along, ahead), fallen = max(q, 0.0), eased = fallen * fallen / (fallen + FallHalfHeadSoft);
+    float bow = longs * (f * fallen * fallen - FallTurned * g * eased);
+    float slope = longs * (2.0 * f * fallen - FallTurned * g);
+    float halfWide = FallHalfWide * scale + longs * FallFans * fallen * (0.4 + fallen);
+    float across = (at.x - bow) / halfWide;
+    if (abs(across) >= 1.0) return 0.0;
+    float mirrored = frac(h1 * 173.9) < 0.5 ? -1.0 : 1.0, shape = floor(frac(h2 * 311.3 + h1) * FallTiles.x * FallTiles.y * 0.9999);
+    float2 tile = float2(fmod(shape, FallTiles.x), floor(shape / FallTiles.x));
+    float2 uv = (tile + float2(0.5 + 0.5 * across * mirrored, q * FallDrawn + FallTop)) / FallTiles;
+    float pixel = dist * SkyPixelSpread * blur, dq = -pixel / tall;
+    float2 stepBeside = float2(0.5 * mirrored * pixel / halfWide, 0.0);
+    float2 stepUp = float2(-0.5 * mirrored * (slope + across * longs * FallFans * (0.4 + 2.0 * fallen)) * dq / halfWide, dq * FallDrawn);
+    float2 flip = float2(1.0, -1.0) / FallTiles;
+    float2 ice = SAMPLE_TEXTURE2D_GRAD(_CirrusFalls, sampler_CirrusFalls, float2(uv.x, 1.0 - uv.y), stepBeside * flip, stepUp * flip).rg;
+    float one = ice.r * low * lerp(FallStrength.x, FallStrength.y, frac(h3 * 211.7));
+    float over = 0.5 + 0.5 * across * slope / (abs(slope) + halfWide);
+    sunlit += one * (1.0 - CombedLowSun * saturate(0.9 * ice.g + 0.35 * over));
+    return one;
+}
+
+float FallingAll(float2 here, float2 flat, float over, float3 d, float2 along, float thick, float blur, inout float sunlit, inout float all)
+{
+    float clear = 1.0;
+    float2 ahead = flat / max(length(flat), 1e-4), beside = float2(ahead.y, -ahead.x);
+    [loop] for (int n = 0; n < 12; n++)
+    {
+        int kind = n / 4;
+        float size = FallCells[kind];
+        float2 middle = here + flat * over - (beside * dot(along, beside) * 0.35 + ahead * 0.2) * size;
+        float one = Falling(floor(middle / size - 0.5) + float2(n % 2, n / 2 % 2), size, kind, here, float3(flat.x, d.y, flat.y), float2(1.0, 0.0), thick, blur, sunlit);
+        clear *= 1.0 - one;
+        all += one;
+    }
+    return clear;
+}
+
 float CombedCirrus(float2 eye, float3 d, bool fine)
 {
     if (d.y < 0.03) return 0.0;
@@ -1534,7 +1603,7 @@ float CombedCirrus(float2 eye, float3 d, bool fine)
     float thick = saturate((_CirrusCover - 0.3) / 0.55), front = smoothstep(SheetsShown.x, SheetsShown.y, thick);
     float over = abs(CirrusHeight - _WorldSpaceCameraPos.y) * (1.0 + WispRaised) / (d.y + WispRaised);
     float2 flat = float2(dot(d.xz, along), dot(d.xz, side));
-    float2 p = float2(dot(eye, along), dot(eye, side)) + _CirrusGrid.xy + flat * over;
+    float2 here = float2(dot(eye, along), dot(eye, side)) + _CirrusGrid.xy, p = here + flat * over;
     float2 flowPeriod = float2(CirrusGridPeriod / FlowAlong, CirrusGridPeriod / FlowAlong);
     p.y += (ClumpNoise(p / FlowAlong + 0.5, flowPeriod) - 0.5) * 2.0 * FlowReach;
     WispSeen seen;
@@ -1547,14 +1616,17 @@ float CombedCirrus(float2 eye, float3 d, bool fine)
     CombedLowSun = 1.0 - smoothstep(0.02, 0.3, _SunDirection.y);
     float2 sunFlat = float2(dot(_SunDirection.xz, along), dot(_SunDirection.xz, side));
     CombedToSun = sunFlat / max(length(sunFlat), 1e-4);
-    float clear = 1.0, sunlit = 0.0, all = 0.0;
+    float clear = 1.0, sunlit = 0.0, all = 0.0, level = smoothstep(FallOverhead.x, FallOverhead.y, d.y);
+    [branch] if (d.y < FallOverhead.y + 0.12) clear = FallingAll(here, flat, over, d, float2(1.0, 0.0), thick, seen.blur, sunlit, all);
     int count = front > 0.0 ? 21 : 12;
-    [loop] for (int n = 0; n < count; n++)
+    [loop] for (int n = level > 0.0 ? 0 : 12; n < count; n++)
     {
         WispKind kind = WispsOf(n, thick, front);
         int m = n < 12 ? n % 6 : n - 12;
         float2 next = n < 12 ? float2(m % 2 - 1, m / 2 - 1) : float2(m % 3 - 2, m / 3 - 1);
-        float one = Wisp(p, floor(p / kind.cell) + next, kind, seen, sunlit);
+        float lit = 0.0, share = n < 12 ? level : 1.0;
+        float one = Wisp(p, floor(p / kind.cell) + next, kind, seen, lit) * share;
+        sunlit += lit * share;
         clear *= 1.0 - one;
         all += one;
     }
@@ -1575,7 +1647,7 @@ float CirrusCover(float3 d, bool fine = true)
 {
     if (d.y < 0.01 || _CirrusCover <= 0.0) return 0.0;
     float t = (CirrusHeight - _WorldSpaceCameraPos.y) / d.y;
-    if (_CirrusCombed > 0.0) return CombedCirrus(_WorldSpaceCameraPos.xz, d, fine) * smoothstep(0.03, 0.25, d.y);
+    if (_CirrusCombed > 0.0) return CombedCirrus(_WorldSpaceCameraPos.xz, d, fine) * smoothstep(0.03, 0.14, d.y);
     float2 xz = _WorldSpaceCameraPos.xz + d.xz * t + _CloudWind.xz * 2.0 + _CloudBy.xz;
     float3 q = float3(xz.x / 30000.0, 0.37, xz.y / 10000.0);
     float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q, SheetLod(CirrusHeight, d, 10000.0 / 64.0)).r * 0.7
