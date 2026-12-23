@@ -143,7 +143,7 @@ public sealed class DoorBody : IRockBody
             return (byte)(64 | Mathf.Clamp((int)(columns.Tone(drum) * 8f), 0, 7) << 2 | (n.y > 0.6f && at.y > 8f && broken > 0.45f ? 2 : 0));
         }
         int leaf = tree.LeafAt(into), air = tree.LeafAt(at + n * 0.2f);
-        int fresh = !gone[air] || leaf == air ? 0 : went[air] > 38 ? 3 : went[air] > 34 ? 2 : went[air] > 24 ? 1 : 0;
+        int fresh = !gone[air] || leaf == air ? 0 : went[air] > 243 ? 3 : went[air] > 229 ? 2 : went[air] > 200 ? 1 : 0;
         bool soft = !tree.uncut[leaf] && tree.Soft(tree.Bed(leaf));
         float tone = tree.uncut[leaf] ? 0.45f : 0.5f * Seeded.Unit(tree.seed, 16692, tree.Bed(leaf)) + 0.5f * Seeded.Unit(tree.seed, 16693, (int)(tree.paths[leaf] & 0xffffff));
         return (byte)((soft ? 32 : 0) | Mathf.Clamp((int)(tone * 8f), 0, 7) << 2 | fresh);

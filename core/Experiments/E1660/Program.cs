@@ -19,6 +19,7 @@ public static class E1660Program
         if (args[0] == "weigh")
         {
             Weighed(DoorRock.Read(args[1]));
+            Hanging(DoorRock.Read(args[1]));
             WalkedUp(DoorRock.Read(args[1]));
             return 0;
         }
@@ -100,6 +101,44 @@ public static class E1660Program
             var stones = rock.stones.GroupBy(s => (s.at - e.at).magnitude is var off && !DoorRock.Shows(s, e.at) ? 2 : off < 80f ? 0 : 1).ToDictionary(g => g.Key, g => g.Sum(s => rock.shapeFaces[s.shape].Length / 3));
             Say($"{e.name,8}: finest within {DoorRock.ShownTo[0]} m {near}, the rest {rest}, of both before the eye about {seen}, curtains {hems}, cubes {drawn}, stones near {stones.GetValueOrDefault(0)} and farther {stones.GetValueOrDefault(1)}");
         }
+    }
+
+    static void Hanging(DoorRock rock)
+    {
+        var index = new Dictionary<(int, int, int), int>();
+        var up = new List<int>();
+        var at = new List<Vector3>();
+        var faces = new List<(int a, int b, int c)>();
+        int Top(int k)
+        {
+            while (up[k] != k) k = up[k] = up[up[k]];
+            return k;
+        }
+        foreach (var c in rock.cubes)
+        {
+            var s = c.levels[0];
+            var own = Array.ConvertAll(s.at, p =>
+            {
+                var key = (Mathf.RoundToInt(p.x * 128f), Mathf.RoundToInt(p.y * 128f), Mathf.RoundToInt(p.z * 128f));
+                if (!index.TryGetValue(key, out int k))
+                {
+                    index[key] = k = up.Count;
+                    up.Add(k);
+                    at.Add(p);
+                }
+                return k;
+            });
+            for (int t = 0; t < s.tris.Length; t += 3)
+            {
+                faces.Add((own[s.tris[t]], own[s.tris[t + 1]], own[s.tris[t + 2]]));
+                up[Top(own[s.tris[t]])] = Top(own[s.tris[t + 1]]);
+                up[Top(own[s.tris[t + 2]])] = Top(own[s.tris[t + 1]]);
+            }
+        }
+        var volumes = faces.GroupBy(f => Top(f.a)).ToDictionary(g => g.Key, g => g.Sum(f => Vector3.Dot(at[f.a] - at[g.Key], Vector3.Cross(at[f.b] - at[g.Key], at[f.c] - at[g.Key]))) / 6f);
+        var bodies = Enumerable.Range(0, at.Count).GroupBy(Top).Select(g => (volume: volumes.GetValueOrDefault(g.Key), faces: faces.Count(f => Top(f.a) == g.Key), lo: g.Select(k => at[k]).Aggregate(Vector3.Min), hi: g.Select(k => at[k]).Aggregate(Vector3.Max))).ToList();
+        var loose = bodies.Where(b => b.lo.y > 3f && (b.hi - b.lo).magnitude > 1.5f).OrderByDescending(b => (b.hi - b.lo).magnitude).ToList();
+        Say($"{bodies.Count} bodies of stone; {loose.Count} longer than 1.5 m touch nothing: {string.Join("; ", loose.Take(12).Select(b => $"{(b.hi - b.lo).magnitude:0} m, {b.volume:0.0} m3, {b.faces} faces at {(b.lo + b.hi) * 0.5f}"))}");
     }
 
     static void WalkedUp(DoorRock rock)

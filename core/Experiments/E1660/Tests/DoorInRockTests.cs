@@ -137,6 +137,25 @@ public class DoorInRockTests
     }
 
     [Test]
+    public void AStoneThatTouchesNothingIsTakenOut()
+    {
+        var (at, tris) = Sheet(6, 1f, (_, _) => 20f);
+        var points = at.ToList();
+        var faces = tris.ToList();
+        var piece = RockPiece.Of(ConvexRock.Box(new Vector3(1f, 30f, 1f), new Vector3(3f, 32f, 3f)), 0, 0);
+        int first = points.Count;
+        points.AddRange(piece.corners.Select(c => c + piece.at));
+        for (int f = 0; f < piece.rings.Length; f++)
+        {
+            var r = piece.rings[f];
+            bool out3 = Vector3.Dot(Vector3.Cross(piece.corners[r[1]] - piece.corners[r[0]], piece.corners[r[2]] - piece.corners[r[0]]), piece.normals[f]) > 0f;
+            foreach (int k in out3 ? new[] { 0, 1, 2, 0, 2, 3 } : new[] { 0, 2, 1, 0, 3, 2 }) faces.Add(first + r[k]);
+        }
+        Assert.That(DoorLight.Footed(points, faces, out int hanging, out int shut), Is.EqualTo(tris));
+        Assert.That((hanging, shut), Is.EqualTo((1, 0)));
+    }
+
+    [Test]
     public void WhatIsKeptReadsBack()
     {
         var (at, tris) = Sheet(60, 1f, (x, z) => 20f + 3f * Shaping.Noise(x / 9f, z / 9f, 5));

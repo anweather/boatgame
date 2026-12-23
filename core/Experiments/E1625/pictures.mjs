@@ -1,4 +1,4 @@
-// The by-hand islands' pictures (#1625): `node core/Experiments/E1625/pictures.mjs <folder> [--draft] [--only sail:beach,door] [--at-once 3] [--rock <folder of rock.bin>[,<level>]]` draws each island's seven views (the Evening Door's in the broken rock e1660 make keeps, #1660, when told where), and the steps of coming home to the Evening Door (coming) through the sea bench (tools/sea-bench, its machine set up as its README says) and its map; tools/make/by-hand.py letters them and lays the sheets. A view is where the eye stands (east, up from the ground or the sea, north), what it looks at (its height from the sea), the lens and the hour; once the sun is down the game takes its disc out of the sky, which the bench must be told (set).
+// The by-hand islands' pictures (#1625): `node core/Experiments/E1625/pictures.mjs <folder> [--draft] [--only sail:beach,door] [--at-once 3] [--rock <folder of rock.bin>[,<level>]]` draws each island's seven views (the Evening Door's in the broken rock e1660 make keeps, #1660, when told where), and the steps of coming home to the Evening Door (coming), one eye where the rock's fineness changes (levels) through the sea bench (tools/sea-bench, its machine set up as its README says) and its map; tools/make/by-hand.py letters them and lays the sheets. A view is where the eye stands (east, up from the ground or the sea, north), what it looks at (its height from the sea), the lens and the hour; once the sun is down the game takes its disc out of the sky, which the bench must be told (set).
 import { execFile } from 'node:child_process';
 import { mkdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -57,9 +57,15 @@ export const views = {
     top: { eye: [-287, 1.7, -141], at: [-320, 168, -20], fov: 70, hour: 15, with: '' },
     smoke: { eye: [-700, 6.1, -10], at: [0, 95, -10], fov: 40, hour: 9.5, with: 'afloat day:24 ship:90,0.9,3.22,9.4' },
   },
+  levels: {
+    near: { eye: [-462, 6.1, 66], at: [-372, 40, 66], fov: 60, hour: 15.6, with: 'afloat' },
+    middle: { eye: [-552, 6.1, 66], at: [-372, 70, 66], fov: 60, hour: 15.6, with: 'afloat' },
+    far: { eye: [-812, 6.1, 66], at: [-372, 90, 40], fov: 60, hour: 15.6, with: 'afloat' },
+    farthest: { eye: [-2390, 6.1, 66], at: [-372, 100, 0], fov: 60, hour: 15.6, with: 'afloat' },
+  },
 };
 
-const lands = { coming: 'door' };
+const lands = { coming: 'door', levels: 'door' };
 
 const env = { ...process.env, PATH: `/opt/dotnet:${process.env.PATH}` }, most = { cwd: root, env, maxBuffer: 1 << 26 };
 

@@ -93,9 +93,9 @@ BrokenRock BrokenRockAt(float3 p, float3 n, float4 look, float lies, float footp
     if (heap)
     {
         float2 big = RockStones(p.xz / 1.7 + 0.35 * patch), small = RockStones(p.xz / 0.6 + 9.0);
-        float seenBig = RockSeen(1.7, footprint), seenSmall = RockSeen(0.6, footprint);
-        c = lerp(old, pale, 0.12 + 0.3 * big.y * seenBig) * (0.72 + 0.25 * patch) * lerp(1.0, 0.35 + 0.75 * smoothstep(0.02, 0.35, big.x), seenBig);
-        c *= lerp(1.0, (0.7 + 0.5 * small.y) * (0.5 + 0.6 * smoothstep(0.0, 0.3, small.x)), 0.6 * seenSmall);
+        float lying = saturate(n.y * 2.2 - 0.9), seenBig = RockSeen(1.7, footprint) * lying, seenSmall = RockSeen(0.6, footprint) * lying;
+        c = lerp(old, pale, 0.12 + 0.3 * big.y * seenBig) * (0.72 + 0.25 * patch) * lerp(1.0, 0.68 + 0.36 * smoothstep(0.0, 0.5, big.x), seenBig);
+        c *= lerp(1.0, (0.7 + 0.5 * small.y) * (0.7 + 0.36 * smoothstep(0.0, 0.35, small.x)), 0.7 * seenSmall);
     }
 
     float runs = RockNoise(float3(p.x / 2.3, p.y / 46.0, p.z / 2.3)) + 0.6 * RockNoise(float3(p.x / 0.8, p.y / 19.0, p.z / 0.8) + 8.0) * RockSeen(0.8, footprint);
@@ -124,9 +124,9 @@ BrokenRock BrokenRockAt(float3 p, float3 n, float4 look, float lies, float footp
 
     float band = 1.9 + 0.7 * patch + 0.5 * RockNoise(p / 1.1);
     r.wet = 1.0 - smoothstep(band - 0.5, band + 0.35, above);
-    c = lerp(c, half3(0.032, 0.031, 0.028) * (1.0 + 0.6 * grain), 0.88 * r.wet);
+    c = lerp(c, half3(0.013, 0.013, 0.012) * (1.0 + 0.6 * grain), 0.95 * r.wet);
     float weed = 1.0 - smoothstep(0.1, 0.8, above + 0.4 * patch);
-    c = lerp(c, half3(0.045, 0.05, 0.018), 0.8 * weed);
+    c = lerp(c, half3(0.02, 0.026, 0.008), 0.8 * weed);
     r.colour = c;
 
     float e = max(0.05, footprint * 0.7);

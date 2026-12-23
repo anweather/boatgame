@@ -52,7 +52,8 @@ public sealed class DoorHeaps
                 }
                 if (most > -90f) most += Mathf.Min(1.1f, 0.12f * most + 0.5f) * Shaping.Rough(p, 8f, 3, 1695);
                 float now = big.now[j * DoorBig.Side + i];
-                level[j * DoorBig.Side + i] = DoorBig.Fan(new Vector3(p.x, now, p.y)) && now > DoorBig.FanTop.y - 100f && (p - new Vector2(DoorBig.FanTop.x, DoorBig.FanTop.z)).magnitude < 150f && now > big.was[j * DoorBig.Side + i] - 60f && now >= DoorBig.FanAt(p) - 0.5f ? Mathf.Max(most, now + 0.35f) : most;
+float fan = DoorBig.FanAt(p);
+                level[j * DoorBig.Side + i] = fan > -40f && Mathf.Abs(now - fan) < 0.5f ? Mathf.Max(most, now + 0.35f) : most;
             }
         });
     }

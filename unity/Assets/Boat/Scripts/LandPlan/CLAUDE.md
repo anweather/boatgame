@@ -22,7 +22,7 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   (seeds 1 to 20, 1 to 60 long).
 - **Rock that breaks** (#1661, tried and not yet in play: nothing in the game calls it): `RockKind` (a rock by its numbers), `RockTree`
   (beds and cracks as a tree of cuts, each leaf a convex block), `WornRock`, `RockFalls`, `RockBreaking`, `RockSettling`, `RockSkin`
-  (the drawn skin, scars flat), `ConvexRock`, `RockClearance`, `RockNoise`; `docs/research/experiments/1661-cliffs-that-break/`.
+  (the drawn skin, scars flat, over any `IRockBody`), `RockColumns` (#1660: standing, fanned or rayed basalt columns in drums), `ConvexRock`, `RockClearance`, `RockNoise`; `docs/research/experiments/1661-cliffs-that-break/`.
 - `IslandPlan`, `IslandSource` (the island maker's islands handed in, `IIslandSource`), `HillPath`, `IslandRocks`,
   `ForestTrees`, `BeachPlants`, `InlandPlants`: the islands and what grows and lies on them
   (`../../../../docs/islands-and-land.md`).

@@ -180,8 +180,6 @@ public sealed class DoorBig
         return made;
     }
 
-    public static bool Fan(Vector3 p) => p.y < FanTop.y - FanSteep * (new Vector2(p.x, p.z) - new Vector2(FanTop.x, FanTop.z)).magnitude + 3f;
-
     public static float FanAt(Vector2 p)
     {
         var top = new Vector2(FanTop.x, FanTop.z);

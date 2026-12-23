@@ -97,8 +97,6 @@ public sealed class DoorBake
             if (falls.rock[l] > 0f && tree.Block(l).Corners()[0] is var c && Mine(c) && !Spared(c)) whole += falls.rock[l];
         if (whole < 50f) return;
         falls.Winters(1, Winters, w => 0.024f * w, 0.27f, whole);
-        for (int l = 0; l < falls.gone.Length; l++)
-            if (falls.gone[l] && falls.wentAt[l] > 0) gone[tree.paths[l]] = (byte)falls.wentAt[l];
         int recent = falls.falls.Count;
         for (float sum = 0f; recent > 0 && sum < 0.015f * whole; recent--) sum += falls.falls[recent - 1].volume;
         var was = new bool[tree.leaves.Count];
@@ -109,10 +107,16 @@ public sealed class DoorBake
             fell.Add((one.middle, one.volume));
             if (f >= recent) broken.Fall(one);
             var n = tree.nodes[one.node];
-            for (int l = n.from; l < n.to; l++) was[l] = true;
+            byte order = (byte)(1 + 254L * f / falls.falls.Count);
+            for (int l = n.from; l < n.to; l++)
+                if (!was[l] && falls.gone[l] && falls.wentAt[l] > 0)
+                {
+                    was[l] = true;
+                    gone[tree.paths[l]] = order;
+                }
         }
         int key = 0;
-        foreach (var p in broken.pieces) loose.Add(new LooseStone { at = p.at, volume = p.volume, winter = p.winter, key = ((i + 6) * 12 + j + 6) * 200000 + key++ });
+        foreach (var p in broken.pieces) loose.Add(new LooseStone { at = p.at, volume = p.volume, winter = Winters, key = ((i + 6) * 12 + j + 6) * 200000 + key++ });
     }
 
     public void Falls(string kept, ICollection<(int i, int j)> tiles, Action<string> say)

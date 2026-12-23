@@ -63,7 +63,9 @@ public sealed class DoorLight
                 faces.Add(c);
             }
         }
-        (at, tris) = LightSkin.Split(points.ToArray(), faces.ToArray(), DoorRock.Cube, DoorRock.Under);
+        var held = Footed(points, faces, out int hanging, out int shut);
+        say($"{hanging} bodies that hung in the air and {shut} hollows shut in the stone taken out, {(faces.Count - held.Length) / 3} faces");
+        (at, tris) = LightSkin.Split(points.ToArray(), held, DoorRock.Cube, DoorRock.Under);
         say($"squares closed up and joined: {pieces.Sum(p => (long)p.look.Length)} faces to {tris.Length / 3}");
         foreach (var p in pieces)
             for (int t = 0; t < p.look.Length; t++)
@@ -82,12 +84,77 @@ public sealed class DoorLight
             skin.Crumbs(k == 0 ? 0.8f : DoorRock.Errors[k] * 3f);
             skin.Down(DoorRock.Errors[k], k == DoorRock.Levels ? FarFaces : 0);
             if (k == DoorRock.Levels) skin.Down(2f * DoorRock.Errors[k], FarFaces);
-            var (some, own) = skin.Now();
+            var (some, own) = Rounded(skin.Now());
             if (k == 0) lit = new Rays(some.ToList(), own.ToList(), new List<int>(new int[own.Length / 3]));
             levels.Add((some, own, Looked(some, own, k)));
             opens.Add(Open(some, own, DoorRock.Errors[k]));
             say($"to {DoorRock.Errors[k]} m: {own.Length / 3} faces");
         }
+    }
+
+    static (Vector3[] at, int[] tris) Rounded((Vector3[] at, int[] tris) s)
+    {
+        var index = new Dictionary<(int, int, int), int>();
+        var some = new List<Vector3>();
+        var to = Array.ConvertAll(s.at, p =>
+        {
+            var key = (Mathf.RoundToInt(p.x / DoorRock.Unit), Mathf.RoundToInt(p.y / DoorRock.Unit), Mathf.RoundToInt(p.z / DoorRock.Unit));
+            if (!index.TryGetValue(key, out int k))
+            {
+                index[key] = k = some.Count;
+                some.Add(new Vector3(key.Item1, key.Item2, key.Item3) * DoorRock.Unit);
+            }
+            return k;
+        });
+        var own = new List<int>();
+        for (int t = 0; t < s.tris.Length; t += 3)
+        {
+            int a = to[s.tris[t]], b = to[s.tris[t + 1]], c = to[s.tris[t + 2]];
+            if (a != b && b != c && c != a) own.AddRange(new[] { a, b, c });
+        }
+        return (some.ToArray(), Footed(some, own, out _, out _));
+    }
+
+    public static int[] Footed(IReadOnlyList<Vector3> at, IReadOnlyList<int> tris, out int hanging, out int shut)
+    {
+        var up = Enumerable.Range(0, at.Count).ToArray();
+        int Top(int k)
+        {
+            while (up[k] != k) k = up[k] = up[up[k]];
+            return k;
+        }
+        var once = new HashSet<(int, int)>();
+        for (int c = 0; c < tris.Count; c++)
+        {
+            int a = tris[c], b = tris[c - c % 3 + (c + 1) % 3];
+            if (!once.Remove((b, a))) once.Add((a, b));
+            up[Top(a)] = Top(b);
+        }
+        var stands = new HashSet<int>();
+        var open = once.GroupBy(e => Top(e.Item1)).ToDictionary(g => g.Key, g => g.Count());
+        var edges = new Dictionary<int, int>();
+        foreach (int c in tris) edges[Top(c)] = edges.GetValueOrDefault(Top(c)) + 1;
+        foreach (var (body, some) in open)
+            if (some * 25 > edges[body]) stands.Add(body);
+        for (int k = 0; k < at.Count; k++)
+            if (at[k].y < 2f) stands.Add(Top(k));
+        var bodies = new Dictionary<int, double>();
+        var kept = new List<int>(tris.Count);
+        for (int t = 0; t < tris.Count; t += 3)
+        {
+            int body = Top(tris[t]);
+            if (stands.Contains(body))
+            {
+                for (int k = 0; k < 3; k++) kept.Add(tris[t + k]);
+                continue;
+            }
+            var from = at[body];
+            bodies.TryGetValue(body, out double volume);
+            bodies[body] = volume + Vector3.Dot(at[tris[t]] - from, Vector3.Cross(at[tris[t + 1]] - from, at[tris[t + 2]] - from));
+        }
+        hanging = bodies.Values.Count(v => v > 0);
+        shut = bodies.Count - hanging;
+        return kept.ToArray();
     }
 
     Rays lit;
