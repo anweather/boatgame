@@ -9,7 +9,7 @@ public sealed class NearIsleFinds : VillageLayer
     public static readonly Vector2 Middle = new(0f, -134.26f);
     public const float RaftBearing = 279f, ShellsBearing = 296f, ClamBearing = 186f, HammockBearing = 93f;
     public const float GapHalf = 21f, GapAt = 143f;
-    public static readonly Vector2 ReefRaft = new(-31f, 146.5f);
+    public static readonly Vector2 ReefRaft = new(-31f, 141f);
 
     NearIsleFinds(HomeVillagePlan plan) : base(plan) { }
 

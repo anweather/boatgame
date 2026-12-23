@@ -24,6 +24,7 @@
   {"name": "forest-village", "title": "The forest village", "light": "low", "key": "forest-village", "eye": [206, 1.7, 164], "at": [205, 2, 138], "fov": 64, "figures": [[203, 162]], "sun": "22,320"},
   {"name": "mountain-village", "title": "The mountain village", "light": "low", "key": "mountain-village", "eye": [300, 1.7, 555], "at": [360, 4, 560], "fov": 64, "figures": [[305, 556]]},
   {"name": "tundra-village", "title": "The tundra village", "light": "low", "key": "tundra-village", "eye": [215, 1.7, 182], "at": [195, 2, 212], "fov": 64, "figures": [[212, 186]], "sun": "14,150"},
+  {"name": "near-village", "title": "The near isle's village", "light": "low", "key": "near-village", "eye": [346.8, 1.6, 533], "at": [351.5, 4.6, 492], "fov": 68, "reach": 420, "sun": "15,72"},
   {"name": "ship", "title": "The crew's ship", "light": "low", "key": "ship-raft-crew", "eye": [16.5, -0.95, 20.5], "at": [1.2, 3.6, 4.4], "fov": 62, "sun": "15,110", "bias": 3, "ripple": 1, "sea": "0.1,0.2,0.215,0.1,0.2,0.215,1", "hour": false}
  ]
 }

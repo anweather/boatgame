@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What stands between the near village's houses, as recipes in the village's own frame (VillageLayer): the red fish over the beach; the way up edged with white shells; the web, a shade net knotted between six posts over the fire; the stall that sells salt, flax and rope under the coconut that says what it buys, and the ask board beside it; the well; the salt pans, twenty-six beds of clay going from sky blue to white as one walks away from the sea, with their dip, their raked cones and the white heaps under little roofs; the flax, in flower in its plot, half of the far field stooked; the rope walk, sixty metres under its own palms from the wheel to the sledge; the children's climbing web; and what lies in each yard.
+// What stands between the near village's houses, as recipes in the village's own frame (VillageLayer): the red fish over the beach; the way up edged with white shells; the web, a shade net knotted between six posts over the fire; the stall that sells salt, flax and rope under the coconut that says what it buys, and the ask board beside it; the well; the salt pans, twenty-nine beds of clay going from sky blue to white as one walks away from the sea, with their dip, their raked cones and the white heaps under little roofs; the flax, in flower in its plot, half of the far field stooked; the rope walk, sixty metres under its own palms from the wheel to the sledge; the children's climbing web; and what lies in each yard.
 public sealed class NearVillageWorks : VillageLayer
 {
     public static readonly Vector2 Dip = new(-39f, 22f);
@@ -441,7 +441,7 @@ public sealed class NearVillageWorks : VillageLayer
             HomeParts.Bar(r, CityLooks.Drift, G(u - 1.4f, -27.4f, 1.8f), G(u + 1.4f, -27.4f, 1.8f), 0.1f);
             for (int k = 0; k < 6; k++) NearInsides.Hank(r, G(u - 0.95f + 0.38f * k, -27.4f, 1.78f), 0.95f + 0.2f * R(k, 9121), 0.23f, k % 2 == 0 ? CityLooks.Linen : CityLooks.WhiteFeather, 130 + k);
         }
-        foreach (float u in new[] { -34f, -18f, -3f }) LampPost(r, G(u, -28.1f), 2.3f, new Vector3(0.2f, 0f, -1f), 140 + (int)u);
+        foreach (float u in new[] { -34f, -18f, -3f, 9.6f }) LampPost(r, G(u, -28.1f), 2.3f, new Vector3(0.2f, 0f, -1f), 140 + (int)u);
     }
 
     void Green()

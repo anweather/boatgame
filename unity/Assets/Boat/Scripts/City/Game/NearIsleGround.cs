@@ -11,7 +11,7 @@ public sealed class NearIsleGround : ITestGround
     public static readonly Vector2 Fire = new(350f, 484f);
 
     static readonly TestPalette colours = new(new Color(0.24f, 0.4f, 0.14f), new Color(0.44f, 0.5f, 0.2f), new Color(0.62f, 0.58f, 0.36f), new Color(0.74f, 0.63f, 0.46f), new Color(0.2f, 0.34f, 0.12f), new Color(0.8f, 0.77f, 0.7f), new Color(0.72f, 0.78f, 0.66f),
-        new Color(0.4f, 0.37f, 0.31f), new Color(0.9f, 0.91f, 0.92f), new Color(0.86f, 0.79f, 0.62f));
+        new Color(0.4f, 0.37f, 0.31f), new Color(0.9f, 0.91f, 0.92f), new Color(0.81f, 0.74f, 0.58f));
 
     readonly NearIsle isle = NearIsle.Isle;
     readonly HomeVillagePlan plan;
@@ -163,7 +163,7 @@ public sealed class NearIsleGround : ITestGround
         if (In(-46f, -20f, -26f, 30f) || In(26f, -23f, 58f, 4f) || In(-43f, -35f, 23f, -24f) || In(6.5f, 18f, 16.5f, 25f) || In(-7f, 5f, 8f, 46f) || In(-22f, -66f, 24f, -36f) || (at - NearVillageMade.Green).magnitude < 5f || (at - NearVillageMade.Well).magnitude < 4f) return false;
         if ((at - NearVillageMade.Summit).magnitude < 17f) return false;
         foreach (float bearing in new[] { NearIsleFinds.RaftBearing, NearIsleFinds.ShellsBearing, NearIsleFinds.ClamBearing, NearIsleFinds.HammockBearing })
-            if ((at - NearIsleFinds.Ashore(plan, bearing, 1.2f)).magnitude < 7f) return false;
+            if ((at - NearIsleFinds.Ashore(plan, bearing, 1.2f)).magnitude < 9.5f) return false;
         return true;
     }
 

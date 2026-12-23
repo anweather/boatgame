@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// The near village's sign to steer by, made by people who know rafts: on the isle's top a white tern 36 m high with its wings raised, spars lashed three lengths long and feathers of the village's own rope netted full of bleached flax, white to show on a dark sky and red-tipped to show on a bright one, a lamp at its breast and one at each wrist and wing tip; and over the beach a red fish on two crossed spars with a lamp under it. Seen from the sea the one stands over the other only from the line through the gap in the reef, by day and by its lights: bring the fish under the tern, and the way in is dead ahead. A tern flies home to land at evening; every raft's crew steers by one.
+// The near village's sign to steer by, made by people who know rafts: on the isle's top a white tern 36 m high with its wings raised, spars lashed three lengths long and feathers of the village's own rope netted full of bleached flax, white to show on a dark sky and red along its leading edges and feather tips to show on a bright one, a lamp at its breast and one at each wrist and wing tip; and over the beach a red fish on two crossed spars with a lamp under it. Seen from the sea the one stands over the other only from the line through the gap in the reef, by day and by its lights: bring the fish under the tern, and the way in is dead ahead. A tern flies home to land at evening; every raft's crew steers by one.
 public static class NearTern
 {
     public const float Body = 13.6f, High = 36f, FishAt = 36.5f, FishUp = 8.9f;
@@ -62,6 +62,12 @@ public static class NearTern
                 float t = i / 8f, angle = Mathf.Lerp(-38f, 74f, Mathf.Pow(t, 0.9f)) * Mathf.Deg2Rad;
                 return Arm(t, own) + new Vector3(Mathf.Cos(angle) * own, Mathf.Sin(angle), 0f) * (j / 3f * Mathf.Lerp(4.2f, 6.2f, Mathf.Sin(Mathf.PI * t))) + Vector3.back * 0.12f;
             }, CityLooks.WhiteFeather);
+            g.Leaf(8, 1, (i, j) =>
+            {
+                float t = i / 8f;
+                var along = (Arm(Mathf.Min(1f, t + 0.06f), own) - Arm(Mathf.Max(0f, t - 0.06f), own)).normalized;
+                return Arm(t, own) + new Vector3(-along.y * own, along.x * own, 0f) * ((j - 0.3f) * Mathf.Lerp(1.7f, 2.4f, t)) + Vector3.forward * 0.42f;
+            }, CityLooks.FlameDeep);
             for (int k = 0; k < Feathers; k++)
             {
                 float t = (k + 0.4f) / Feathers, angle = Mathf.Lerp(-38f, 74f, Mathf.Pow(t, 0.9f)) * Mathf.Deg2Rad, length = Mathf.Lerp(6.2f, 9.6f, Mathf.Sin(Mathf.PI * (0.15f + 0.62f * t))) * (k == Feathers - 1 ? 0.8f : 1f);

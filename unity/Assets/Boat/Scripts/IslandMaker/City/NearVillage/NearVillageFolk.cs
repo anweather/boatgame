@@ -92,8 +92,8 @@ public static class NearVillageFolk
         new(Keo, -3.4f, 41.2f, 0.0f, 15f, PersonPose.Wave, "up to the ankles, wanting to take the rope"),
         new(Ruma, -10.6f, WalkV - 0.7f, 0f, 90f, PersonPose.Work, "walking backward down the rope walk, paying out flax"),
         new(Isako, 20.6f, -31f, 0.42f, 270f, PersonPose.Sit, "turning the wheel"),
-        new(Sina, 25.5f, 145.5f, 0f, 20f, PersonPose.Wave, "knee deep on the reef by the gap", true),
-        new(Fetu, -27.6f, 147f, 0f, 200f, PersonPose.Work, "bent over a pool of the reef by the reef raft", true),
+        new(Sina, 25.6f, 142.5f, 0f, 20f, PersonPose.Wave, "knee deep on the reef by the gap", true),
+        new(Fetu, -27.4f, 142f, 0f, 200f, PersonPose.Work, "bent over a pool of the reef by the reef raft", true),
         new(Maru, 0.7f, 33.4f, 0f, 0f, PersonPose.Walk, "coming down under the fish to meet whoever it is"),
     };
 
