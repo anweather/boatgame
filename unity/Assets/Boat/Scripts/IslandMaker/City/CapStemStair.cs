@@ -7,7 +7,7 @@ using UnityEngine;
 public static class CapStemStair
 {
     const float Round = 2f * Mathf.PI;
-    public const float WellOut = 0.6f, WellRail = 0.12f, WellLong = 1.55f, WellPast = 0.06f, OffTheBridge = 0.55f, Wide = 0.86f, Thick = 0.26f, Hand = 0.92f;
+    public const float WellOut = 0.6f, WellRail = 0.12f, WellLong = 1.55f, WellPast = 0.06f, OffTheBridge = 0.55f, Wide = 0.86f, Thick = 0.26f, Hand = 0.92f, Widens = 0.28f;
 
     public readonly struct CapStemStep
     {
@@ -46,11 +46,12 @@ public static class CapStemStair
     public static List<CapStemStep> Steps(CapTree c, float head)
     {
         var steps = new List<CapStemStep>();
-        float turn = head;
+        float turn = head, last = float.MaxValue;
         for (int k = Mathf.RoundToInt(c.landing / CapLandingKit.StepRise); k > 0; k--)
         {
             float up = k * CapLandingKit.StepRise;
             var (at, round) = StemAt(c, up, turn);
+            last = round = Mathf.Min(round, last + Widens);
             steps.Add(new CapStemStep(up, turn, round, at));
             turn -= CapLandingKit.StepRun / (round + 0.6f);
         }

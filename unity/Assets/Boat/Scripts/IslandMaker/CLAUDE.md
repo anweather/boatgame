@@ -61,6 +61,10 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   shapes them), `City/CapInside` (the inn, the lantern works), `City/CapQueenHall`. A new building of the plan needs a line in `CapHousehold.All`. `CapInsideTests` walks every
   room on its drawn triangles; tool `cap-landing homes [md]` prints each home and what it wants; pictures by the kit bench's `rooms`. Study
   `docs/design/studies/city-from-ground/quarters/cap/inside/`.
+- **The hulk landing** (the city of lashed hulks' landing quarter): `City/Villages/HulkLanding` lays 39 hulls and their streets by
+  hand on `City/Grounds/HulkLandingGround`; the hulls' lines (`HullForm`) `City/HulkShapes`, the six kinds `City/HulkLandingKit`, the rafts, brows, planks,
+  boats and things `City/HulkLandingWorks`. A hull rides as one body (`Stand`); keys `hulk-landing`, `-crest`, `-trough` pose the
+  swell. Not in play. `HulkLandingTests`; tool `hulk-landing <plan png>`; `../../../../../docs/design/studies/city-from-ground/quarters/hulks/`.
 - **A site ground and the fjord island** (C168, D56's step 8): `SiteGround` keeps a hand-shaped ground exact inside its
   kept bounds and blends it into an island's own ground over its blend (`Blended`, `Weight`, `ToSite`, `ToIsland`,
   `Outline`); `FjordIsland` is the fjord test ground kept so inside an island fixed from home in the cold band, its own

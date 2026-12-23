@@ -198,6 +198,24 @@ public sealed class CapTownInWorld : MonoBehaviour
         Arriving = false;
     }
 
+    const float Under = 1.2f, OnIt = 0.3f, Land = 0.6f, LooksEvery = 0.25f;
+    Vector3 lastStood;
+    float nextFooting;
+
+    void Footing()
+    {
+        nextFooting = GameClock.Next(LooksEvery);
+        var s = LandCrew.Mine;
+        if (s == null || s.Aboard || !InTown(s.transform.position)) return;
+        var at = s.transform.position - Corner;
+        float ground = CapTownGround.The.HeightAt(at.x, at.z);
+        if (at.y > ground - OnIt) lastStood = at;
+        if (ground < Land || at.y > ground - Under) return;
+        var back = (lastStood - at).sqrMagnitude < 900f && lastStood != Vector3.zero ? lastStood : new Vector3(at.x, ground, at.z);
+        s.Strand(Corner + back + Vector3.up * 0.1f, s.Yaw);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CAP TOWN put back on the ground from under it at {0:0.0} {1:0.0} {2:0.0}", at.x, at.y, at.z));
+    }
+
     static bool Raised()
     {
         if (Islands.Instance == null) return false;
@@ -232,6 +250,7 @@ public sealed class CapTownInWorld : MonoBehaviour
         laid.Cooked();
         laid.Round(at);
         if (GameClock.Reached(nextLit)) Light(at);
+        if (Laid && GameClock.Reached(nextFooting)) Footing();
         KitLevels.FollowTheView();
     }
 

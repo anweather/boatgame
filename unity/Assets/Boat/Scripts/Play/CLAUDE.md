@@ -35,7 +35,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   the frame to (`SailorWays.cs`: a `WayOfBeing` says by its `Order` and `Takes` whether this frame is its, and by
   `Places` whether it places the eyes and the body; the ways are found by reflection, so a new one is a new file):
   `SailorFlying.cs` (0), `SailorDiving.cs` the dive (10), `SailorHanging.cs` hanging on to a boat's side and hauling
-  aboard (20), `SailorFeet.cs` on its own feet (30: the ground and the water under it, then `SailorWalking.cs` walking,
+  aboard (20), `SailorTown.cs` in a town (`TownWalk`, the rules plain in `TownStride`: `City/Scene/CLAUDE.md`), `SailorFeet.cs` on its own feet (30: the ground and the water under it, then `SailorWalking.cs` walking,
   wading and jumping or `SailorSwimming.cs` swimming, by the water's depth, each with its pose of the arms and legs),
   `SailorAboard.cs` aboard and at a hold (40). `SailorResting.cs` crouching, sitting and lying, which a way settles
   into; `SailorView.cs` the view apart from moving: kept out of the hulls, the head's lean, first and third person;

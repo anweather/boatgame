@@ -10,7 +10,7 @@ using UnityEngine;
 public static class CapTownKept
 {
     public const int Format = 6;
-    public const float Fine = 0.001f, Coarse = 0.002f;
+    public const float Fine = 0.001f, Across = 65000f;
     const string Says = "boat cap town";
 
     public static void Write(CapTownMade town, string file)
@@ -306,7 +306,8 @@ public static class CapTownKept
         Vector3 lo = corners.Count > 0 ? corners[0] : Vector3.zero, hi = lo;
         foreach (var p in corners) (lo, hi) = (Vector3.Min(lo, p), Vector3.Max(hi, p));
         var span = hi - lo;
-        float apart = Mathf.Max(span.x, Mathf.Max(span.y, span.z)) < Fine * 65000f ? Fine : Coarse;
+        float apart = Fine, widest = Mathf.Max(span.x, Mathf.Max(span.y, span.z));
+        while (widest >= apart * Across) apart *= 2f;
         int Lattice(float v) => Mathf.RoundToInt(v / apart);
         var (x0, y0, z0) = (Lattice(lo.x), Lattice(lo.y), Lattice(lo.z));
         w.Write(apart);

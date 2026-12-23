@@ -271,11 +271,8 @@ public partial class Islands : MonoBehaviour
     public static void Eyes(List<Vector2> into)
     {
         into.Clear();
-        if (Application.isPlaying && StartPlace.Eye is { } start)
-        {
-            into.Add(start);
-            return;
-        }
+        if (Application.isPlaying && StartPlace.Eye is { } start) into.Add(start);
+        if (into.Count > 0) return;
         var main = Camera.main;
         if (Application.isPlaying || main != null) into.Add(main != null ? new Vector2(main.transform.position.x, main.transform.position.z) : Vector2.zero);
 #if UNITY_EDITOR

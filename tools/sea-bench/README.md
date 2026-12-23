@@ -1,0 +1,67 @@
+# The sea bench: the sea's pictures without Unity
+
+The game's own sea, `Sea.shader` with its includes, `SmallWaves.compute` and `SeaFoam.compute` as they stand, compiled by
+dxc to SPIR-V and run on a software Vulkan driver (Mesa's lavapipe) through the sky bench's host (`../sky-bench/host.c`),
+over the sky the sky bench draws and mirroring it. What it can and cannot judge, held against Unity:
+`docs/research/sea-bench/README.md`.
+
+## Use
+
+Set up the machine as `tools/sky-bench/README.md` says (lavapipe, the Vulkan headers, dxc, spirv-cross, .NET 8), then:
+
+```sh
+node tools/sea-bench/bench.mjs draw --look noon --out sea.png
+node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.jpg --from 0.45
+```
+
+- `--look noon|low|overcast|gale` gives an hour and a weather; `--hour`, `--weather`, `--yaw <degrees>|sun`, `--pitch`,
+  `--fov`, `--eye <m up>`, `--x`, `--z`, `--seed`, `--world <seconds>`, `--size` say them one by one and win over the look.
+- `--weather` is written as the golden views' file writes it: `wind=4`, `humidity=0.8,overcast=0.8,mid=0.6`,
+  `humidity=0.3,storm=6.4@35:0.8`. With `wind=` the sea is `SeaWeather.OfWind`'s; without it the seed's own weather and the
+  waves' memory of it drive the sea. Nothing written is the seed's own sky.
+- `--set _Name=a,b,c` sets any number the sea's or the sky's shaders read, after everything else: how a look is tried.
+  A change to a shader or to the plain code under it is picked up by itself.
+- `--foam played` (the default) lays the foam through the `--foam-seconds` (20) before the moment, a step each
+  `--foam-step` (0.1 s), the waves running. `--foam held` lays it as the golden views do: 90 steps on a sea standing still,
+  then `--still` frames in which it only spreads (1000 fits the kept pictures). For a quick look at colour and shine: `--foam held`, or fewer seconds.
+- `--breeze 1` is the first trip's steady breeze; `--wind-to` the way the wind blows; `--drifted <seconds>` how long the small
+  ripples have drifted.
+- `--looks all` draws every new look of the sky and the sea, or those named with commas: `cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow,moon-silver` and `sea-blue,foam-torn,sea-glow`; the sea mirrors the sky so drawn.
+- `SEA_BENCH_SHADERS` names another checkout's `Sea/Shaders` and `SEA_BENCH_BUILD` another build folder, to set two versions beside each other. `--yaw sun+150` and `moon-90` turn from the sun's or the moon's bearing.
+- The foam laid is kept in `build/foam/` by what laid it, so a change to `Sea.shader` alone draws again in 5 s.
+- **At night:** `--hour 0 --month 0.5` (0 a full moon, 0.5 none); `--yaw moon`. The moon is the light then, and the sky's stars are
+  kept out of the probe by how little moon there is, so a moonless sea is as dark as its sky (#1632).
+- `--boat x,z,heading,speed` lays a raft (boxes, a stand-in) on the sea and her wake by `Wake.shader`'s own Step over the
+  `--wake-steps` (480) before; `--aboard 1` puts the eye on her, x and z then the eye's place across and along her; `--oar 1` rows her.
+- `--bed home` lays the home island's ground, reef and surf (`ShoreField`, `SeaWaves`' surf); no palms, no village.
+- `--glow 1 --thick 1` is `-sea-glow` and how thick the plankton are; `--torn 1` is `-foam-torn`.
+- Beside the PNG a `.json` says the view, the weather, the light, the foam's shares (as `tools/measure/sea/foam.cs` counts
+  them), the seconds, and every number the sea reads that nothing set.
+- The sky behind and its reflection are kept in `build/behind/` by what made them, so trying the sea alone skips them.
+- `compare` sets the sea part of a picture beside a kept one by the golden views' sums (`tools/check/golden.py`): from the
+  row `--from` down, without the boxes `--without left,top,right,bottom` (an island, a person).
+
+## What is the game's own, read as it stands
+
+| Part | From |
+|---|---|
+| the sea's pass | `Sea.shader` with `SeaWaves`, `SeaNear`, `SeaFar`, `SeaRingWaves`, `SeaWhirlpools`, `FoamStreaks`, `Underwater`, `CloudShadow`, `Air`, `StarField` |
+| the small waves, the foam | `SmallWaves.compute` and `SeaFoam.compute`, every stage |
+| the sea's own numbers | `Materials/Sea.mat` |
+| the waves, their memory of the wind, the swell and its bend round the islands, the storms' swell | `SeaWaves`, `WeatherHere.Past`, `Swells`, `SwellBend`, `StormSwell`, packed by `SeaPublished` |
+| the mesh, the ripples' and the lace's textures, the drift, the far waves, the gusts, the folds, the whirlpools, the breeze's ruffled water | `SeaRings`, `SeaTextures`, `SeaDrift`, `FarWaves`, `WindGusts`, `Breakers`, `WhirlpoolWaters`, `LandAndSeaBreeze` |
+| the sky behind, the far haze, the clouds' shadows, the storm's grade, the tone curve | the sky's own shaders, through the sky bench |
+
+## What stands in
+
+- `include/`: the parts of URP the pass calls, written small: the matrices, the sun with no shadow cast on the water, the
+  sky's light, the reflection probe.
+- `behind.hlsl`: the probe. The sky's shader draws the six ways round the eye at the probe's own 128 a side; each roughness is
+  gathered through a GGX lobe. Unity's own gathering is not published.
+- `Inputs/Program.cs` says again the few sums that sit in `Sea.cs`, `SeaFoam.cs`, `SmallWaves.cs`, `CalmWater.cs`, `Sky.cs` and
+  `SkyFog.cs` (scripts of Unity's that cannot build here). The tests hold their numbers to the game's; a changed sum must be
+  changed in both.
+- `../sky-bench/Inputs/HeldWeather.cs`: a held sky's patches use Perlin's noise in place of Unity's.
+- One sample a pixel in place of 4x MSAA; 32-bit targets in place of 16, but for the foam's.
+
+The tests: `node --test tools/sea-bench/lib.test.mjs` (with the tools' tests; no GPU, compiler or Unity).

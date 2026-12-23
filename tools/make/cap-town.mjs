@@ -35,6 +35,7 @@ WHAT TO PRESS
   Shift                   run
   Space                   jump
   C                       sit down, stand up
+  look at the raft and close a hand (a mouse button) to climb aboard her
   Esc                     the menu (Settings: the screen, the sound, how wide you see)
   9 and 0                 half an hour back, half an hour on
   Alt+F4                  leave
@@ -48,6 +49,7 @@ WHERE TO GO
   gone in at; some homes have a stair inside, and a balcony.
   From the market, left to the great stem with the stair winding round it. Climb it, take the
   bridge toward the sea, and the next one on: the lookout is at its end, over the harbour.
+  At the end of the quay, on the left as you look to sea, your raft is made fast: jump down to her.
   Swimming: step off the quay, and swim against its edge to climb out again.
 
 WHAT IS NOT FINISHED

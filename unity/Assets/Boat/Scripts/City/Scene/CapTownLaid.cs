@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 // The town in the caps laid in the played world from its plain shapes (CapTownMade), a little each frame, the nearest first: its ground in pieces in the test ground's own look, each cell of its shapes by distance (whole; the rooms' insides only near; the plain shapes in one paletted draw; its skyline), what glows told so in every level, everything a body meets a collider cooked off the main thread, and its people by the hour. It stands with its own metres' corner at this transform.
 public sealed class CapTownLaid : MonoBehaviour
 {
-    public const float NearTo = 110f, RoomsTo = 62f, GroundNearTo = 90f, GroundFarTo = 2600f;
+    public const float NearTo = 110f, RoomsTo = 62f, GroundNearTo = 90f, GroundFarTo = 2600f, Trodden = 0.72f;
     public const string GroundLook = "CapTown/Town ground";
     static readonly int GlowId = Shader.PropertyToID("_KitGlow"), LookId = Shader.PropertyToID("_BaseMap"), PlaceId = Shader.PropertyToID("_TestGroundPlace"), TroddenId = Shader.PropertyToID("_TestGroundTrodden"), WetId = Shader.PropertyToID("_TestGroundWet");
 
@@ -30,7 +30,7 @@ public sealed class CapTownLaid : MonoBehaviour
     {
         eye = transform.InverseTransformPoint(eye);
         Shader.SetGlobalVector(PlaceId, transform.position);
-        Shader.SetGlobalFloat(TroddenId, 1f);
+        Shader.SetGlobalFloat(TroddenId, Trodden);
         Shader.SetGlobalFloat(WetId, 1f);
         CapTownShown.Show(town.light, transform.position);
         Look();

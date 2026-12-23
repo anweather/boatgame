@@ -196,6 +196,7 @@ public static class CapLandingWorks
         }
         Deck(-half, half, 4.4f, end);
         Deck(-7f, 7f, 0f, 4.4f);
+        QuayRamp(r, g, height, end, top);
         void Pile(float x, float z, bool tall)
         {
             float bed = height(CapLanding.QuayHead + new Vector2(x, z)) - 0.6f, up = tall ? top + 0.95f : top - 0.12f;
@@ -218,6 +219,21 @@ public static class CapLandingWorks
         Coil(g, new Vector3(1.7f, top, 9f), 0.36f);
         for (int s = 0; s < 6; s++) r.Box(Tuff, new Vector3(6.98f, top - 0.32f - 0.3f * s, 2.8f), new Vector3(7.3f, top - 0.2f - 0.3f * s, 3.7f));
         return r;
+    }
+
+    const float RampLong = 4.2f, RampPlank = 0.42f, RampHalf = 1.6f;
+
+    static void QuayRamp(KitRecipe r, Grown g, Func<Vector2, float> height, float from, float top)
+    {
+        float foot = height(CapLanding.QuayHead + new Vector2(0f, from + RampLong)) + 0.05f;
+        float Up(float along) => Mathf.Lerp(top, foot, along / RampLong);
+        int planks = Mathf.RoundToInt(RampLong / RampPlank);
+        for (int k = 0; k < planks; k++)
+        {
+            float up = Up((k + 0.5f) * RampPlank), wide = RampHalf + 0.1f * U(k, 3, 8324);
+            r.Box(U(k, 1, 8324) < 0.45f ? CapGrowth.WornShelf : Shelf, new Vector3(-wide, up - 0.09f, from + k * RampPlank - 0.03f), new Vector3(wide, up, from + (k + 1) * RampPlank + 0.012f));
+        }
+        foreach (float x in new[] { 0.12f - RampHalf, RampHalf - 0.12f }) g.Tube(new[] { new Vector3(x, top - 0.2f, from - 0.3f), new Vector3(x, Up(RampLong) - 0.2f, from + RampLong) }, _ => 0.1f, 6, (_, _) => CityLooks.CapFoot);
     }
 
     public static void Post(KitRecipe r, Grown g, Vector3 at, float high)

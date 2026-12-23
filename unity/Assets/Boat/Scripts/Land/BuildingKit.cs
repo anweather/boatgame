@@ -11,7 +11,7 @@ public class BuildingKit : MonoBehaviour
 
     readonly HashSet<Transform> parts = new();
     static Mesh roundRoof, squareRoof, longRoof, roundRoofPlain, squareRoofPlain, longRoofPlain;
-    static readonly int TreesId = Shader.PropertyToID("_Trees");
+    static readonly int TreesId = Shader.PropertyToID("_Trees"), PorousId = Shader.PropertyToID("_Porous");
     const int RoofKinds = KitRoofs.Kinds;
     readonly KitRoofs kept = new();
     readonly GraphicsBuffer[] roofBuffers = new GraphicsBuffer[RoofKinds * 2];
@@ -41,7 +41,11 @@ public class BuildingKit : MonoBehaviour
         using var cost = Cost.Of("BuildingKit.LateUpdate");
         var cam = Camera.main;
         if (cam == null || Roofs == 0) return;
-        if (straw == null && Shader.Find(Islands.ForestTreeShader) is { } shader) straw = new Material(shader) { name = "Thatch, frayed", hideFlags = HideFlags.DontSave };
+        if (straw == null && Shader.Find(Islands.ForestTreeShader) is { } shader)
+        {
+            straw = new Material(shader) { name = "Thatch, frayed", hideFlags = HideFlags.DontSave };
+            straw.SetFloat(PorousId, 0f);
+        }
         if (straw == null) return;
         if (!kept.banded && (roofBounds.ClosestPoint(cam.transform.position) - cam.transform.position).magnitude > RoofsDrawnTo) return;
         roundRoof ??= RoofMesh(ThatchShape.Build(20, 1), "Thatch, round");

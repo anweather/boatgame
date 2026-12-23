@@ -98,6 +98,7 @@ public sealed class BoatLook
             PartsDrawn.Draw(look, "Thwarts", ShipMesh.Build(SmallBoatParts.Thwarts(Design, new[] { -Design.length * 0.24f, Design.length * 0.24f })), boat.trimMaterial);
         }
         boat.Gear.BuildHandles(look);
+        RaftMadeShown.Draw(look, Design);
         boat.Rig.Build(look);
     }
 

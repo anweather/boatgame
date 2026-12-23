@@ -173,16 +173,19 @@ public sealed class KitRecipe
     {
         get
         {
-            foreach (var c in choices)
+            lock (choices)
             {
-                foreach (var l in c.Settle(this))
+                foreach (var c in choices)
                 {
-                    l.doorway = doorways;
-                    leaves.Add(l);
+                    foreach (var l in c.Settle(this))
+                    {
+                        l.doorway = doorways;
+                        leaves.Add(l);
+                    }
+                    doorways++;
                 }
-                doorways++;
+                choices.Clear();
             }
-            choices.Clear();
             return leaves;
         }
     }
