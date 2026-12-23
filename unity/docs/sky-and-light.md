@@ -70,7 +70,7 @@ shaders in each one's `Shaders/`. The day and the night: D15,
   its `stars` (place, peak and width as the pointers', and a `Hue`, whose colour is `Tint`), on the same sphere as every
   star. One of them rises first in the east and sets last in the west, seven more rise in the east, six more set in the
   west and two skim the south, by the hour, for home's latitude; at home, over 200 seeds, a group is 3 to 20 degrees up in
-  the east for at least 85% of the dark, in the west 78%, in the south (and the north, the pole star) all of it, and no
+  the east for at least 84% of the dark, in the west 76%, in the south (and the north, the pole star) all of it, and no
   stretch of horizon wider than 44.2 degrees goes without one rising or setting in the dark. The far north and south are
   not covered. `NightStars.All` does not hold them. The sheet: `dotnet run -c Release --project core/Experiments/E1126 --
   <folder> compass`; seeds 1 to 3 in `docs/research/experiments/1126-stars-to-steer-by/`.

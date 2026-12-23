@@ -155,8 +155,8 @@ public class StarCompassTests
         {
             var groups = StarCompass.Groups(seed);
             var bright = NightStars.Scatter(seed).Where(s => s.Shine >= StarCompass.BrightShine).ToList();
-            float nearest = groups.Min(g => bright.Min(s => NightStars.Apart(s.place, g.place)));
-            Say($"seed {seed}: the nearest bright star to a group's middle {nearest:F2} degrees off");
+            var (nearest, way, name) = groups.Select(g => (bright.Min(s => NightStars.Apart(s.place, g.place)), g.way, g.Name)).Min();
+            Say($"seed {seed}: the nearest bright star to a group's middle {nearest:F2} degrees off ({name}, {way})");
             Assert.GreaterOrEqual(nearest, NearestBright, $"seed {seed}");
             float pole = NightStars.Plan(seed).pole.Shine;
             for (int i = 0; i < groups.Length; i++)

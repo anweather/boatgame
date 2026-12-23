@@ -34,9 +34,9 @@ public static class StarCompass
 
     public const int Count = 16, Rising = 7, Setting = 6, Skimming = 2;
     public const float DarkSun = -0.12f, LowFrom = 3f, LowTo = 20f, LowMiddle = 11.5f;
-    public const float BothWaysBearing = 125f, NorthmostBearing = 43f, NorthNext = 56f, SouthLast = 112f, SkimBearing = 160f;
+    public const float BothWaysBearing = 125.5f, NorthmostBearing = 43f, NorthNext = 56f, SouthLast = 112f, SkimBearing = 159.3f;
     public const float LastFromDawn = 0.67f, SkimFromMidnight = 2.77f;
-    public const float HourNudge = 0.1f, HourNudgeMost = 0.4f, HeldHourNudgeMost = 0.15f, BearingNudge = 2.5f, BearingNudgeMost = 4.5f, EdgeNudge = 0.8f;
+    public const float HourNudge = 0.1f, HourNudgeMost = 0.25f, HeldHourNudgeMost = 0.15f, BearingNudge = 2.5f, BearingNudgeMost = 4.5f, EdgeNudge = 0.8f, HeldNudgeMost = 1.5f, BothNudgeMost = 2f, NorthNudgeMost = 1.2f;
     public const float PairApart = 1.1f, RowStep = 1.3f, ClusterFrom = 0.6f, ClusterTo = 0.95f;
     public const float LonePeak = 3.3f, PairPeak = 2.8f, RowPeak = 2.6f, ClusterPeak = 1.8f, ChiefPeak = 2.8f;
     public const float ClearOfBright = 4f, BrightShine = 2f, GroupsApart = 6f;
@@ -123,7 +123,7 @@ public static class StarCompass
     static List<Berth> Berths(int seed)
     {
         float both = HoursFromHighest(BothWaysBearing, LowMiddle), last = HalfNight - LastFromDawn;
-        var berths = new List<Berth> { new Berth { way = Way.EastAndWest, bearing = BothWaysBearing, hour = 0f, nudge = EdgeNudge, nudgeMost = EdgeNudge, hourNudgeMost = HeldHourNudgeMost } };
+        var berths = new List<Berth> { new Berth { way = Way.EastAndWest, bearing = BothWaysBearing, hour = 0f, nudge = EdgeNudge, nudgeMost = BothNudgeMost, hourNudgeMost = HeldHourNudgeMost } };
         var east = Order(seed, Rising, 0);
         for (int i = 0; i < Rising; i++)
             berths.Add(Side(Way.East, east[i], Rising, Mathf.Lerp(-both, last, (i + 1f) / Rising)));
@@ -131,7 +131,7 @@ public static class StarCompass
         for (int i = 0; i < Setting; i++)
             berths.Add(Side(Way.West, west[i], Setting, Mathf.Lerp(both, -last, (i + 1f) / Setting)));
         for (int i = 0; i < Skimming; i++)
-            berths.Add(new Berth { way = Way.South, bearing = SkimBearing, hour = i == 0 ? -SkimFromMidnight : SkimFromMidnight, nudge = EdgeNudge, nudgeMost = EdgeNudge, hourNudgeMost = HeldHourNudgeMost });
+            berths.Add(new Berth { way = Way.South, bearing = SkimBearing, hour = i == 0 ? -SkimFromMidnight : SkimFromMidnight, nudge = EdgeNudge, nudgeMost = HeldNudgeMost, hourNudgeMost = HeldHourNudgeMost });
         return berths;
     }
 
@@ -140,7 +140,7 @@ public static class StarCompass
         bool northmost = along == 0;
         float bearing = northmost ? NorthmostBearing : Mathf.Lerp(NorthNext, SouthLast, (along - 1f) / (count - 2f));
         float toHighest = HoursFromHighest(bearing, LowMiddle);
-        return new Berth { way = way, bearing = bearing, hour = way == Way.East ? lowHour + toHighest : lowHour - toHighest, nudge = northmost ? EdgeNudge : BearingNudge, nudgeMost = northmost ? EdgeNudge : BearingNudgeMost, hourNudgeMost = HourNudgeMost };
+        return new Berth { way = way, bearing = bearing, hour = way == Way.East ? lowHour + toHighest : lowHour - toHighest, nudge = northmost ? EdgeNudge : BearingNudge, nudgeMost = northmost ? NorthNudgeMost : BearingNudgeMost, hourNudgeMost = HourNudgeMost };
     }
 
     public static Group[] Groups(int seed)
