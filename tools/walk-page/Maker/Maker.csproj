@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>walkmaker</AssemblyName>
+    <RootNamespace></RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RollForward>Major</RollForward>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <Optimize>true</Optimize>
+    <NoWarn>$(NoWarn);CS1591;CS0649;CS0414;CS0436</NoWarn>
+    <ServerGarbageCollector>true</ServerGarbageCollector>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../kit-bench/Meshes/People.cs" Link="Bench/People.cs" />
+    <Compile Include="../../kit-bench/Meshes/Scene.cs" Link="Bench/Scene.cs" />
+    <ProjectReference Include="../../../core/World/World.csproj" />
+    <ProjectReference Include="../../../core/Islands/Islands.csproj" />
+  </ItemGroup>
+</Project>
