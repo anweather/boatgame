@@ -10,9 +10,9 @@
 #define MOST_BINDS 48
 #define MOST_OUTPUTS 4
 #define MOST_PIPELINES 64
-#define MOST_MESHES 512
+#define MOST_MESHES 2048
 #define MOST_ATTRIBUTES 8
-#define MOST_BUFFERS 1024
+#define MOST_BUFFERS 8192
 #define MOST_SAMPLERS 16
 
 typedef struct

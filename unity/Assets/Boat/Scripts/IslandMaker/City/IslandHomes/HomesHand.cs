@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// A people's hand on the ordinary islands (HomesHand): what the maker of a farmstead, a hamlet or a small village asks of the people who live there: which houses and works they raise and how large (HomesLot), who lives in each, where a house's door is, what they keep as the one odd thing of a place, how what stands between the houses is made, and what they wear. A country people is its city's cousin: the city's own stuff and shapes, smaller, older and mended. HomesHands is the list of them.
+// A people's hand on the ordinary islands (HomesHand): what the maker of a farmstead, a hamlet or a small village asks of the people who live there: which houses and works they raise and how large (HomesLot), who lives in each, where a house's door is, whether the game's feet can live there yet (InPlay: not the stilt people's, whose high floors have no deck a body can stand on), what the first three raise on the brow of a hill that hides them from the sea (Mark), what they keep as the one odd thing of a place, how what stands between the houses is made, what they wear, and the one thing that stands on the brow of the hill over an inland farmstead, to be seen from a boat (Brow). After dark a place shows one lamp, the landing's (Dark takes the rest, where only a picture is made: OneLight; the game keeps the doors' lamps and lights them near). A country people is its city's cousin: the city's own stuff and shapes, smaller, older and mended. HomesHands is the list of them.
 public enum HomesPart { Home, Barn, Store, Work }
 
 public sealed class HomesLot
@@ -42,13 +42,32 @@ public abstract class HomesHand
     public abstract List<HomesLot> Lots(HomesKind kind, int homes, int seed);
     public abstract SettlementBuilding Building(HomesHouse h, int seed, string biome);
     public abstract void Lay(HomesLaying l);
+    public virtual bool InPlay => true;
+    public virtual bool Marked => false;
+    public virtual void Mark(KitRecipe r, int seed) { }
     public virtual float DoorOff(HomesHouse h) => 0f;
+    public virtual HomesOdd Brow => null;
+    public virtual bool Squared => false;
+
+    public const string SeaLamp = "the landing's lamp";
+
+    public static bool OneLight;
+
+    public static int Dark(KitRecipe r) => !OneLight ? 0 : r.glows.RemoveAll(g => g.shape != SolidShape.Box && g.look != CityLooks.SmokeHole && !g.look.StartsWith("kit.homeflame"));
+
+    protected static PlaceKit Kept(string[] kinds, Func<SettlementBuilding, Func<Vector2, float>, KitRecipe> make) => new(kinds, (h, below) =>
+    {
+        var r = make(h, below);
+        lock (r.glows) Dark(r);
+        return r;
+    }, b => $"{b.household.name}: {b.household.use}", b => new[] { b.household.use, b.wall });
+
     public virtual KitRecipe Piece(string type, int seed) => new(People, type, BuildingRole.Street, false, 1f, 1f, seed);
 }
 
 public static class HomesHands
 {
-    public static readonly HomesHand[] All = { new CountryBone(), new CountryChalk(), new CountryHulks() };
+    public static readonly HomesHand[] All = { new CountryBone(), new CountryChalk(), new CountryHulks(), new CountryGiant(), new CountryCone(), new CountryCliff(), new CountryCaps(), new CountryGrid(), new CountryStilt() };
 
     public static HomesHand Of(string people) => Array.Find(All, h => h.People == people);
 

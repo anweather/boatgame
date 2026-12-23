@@ -1,0 +1,44 @@
+hello: Hand up. Good.
+hello: New boots.
+hello: You. Hat.
+hello: Louder!
+day: Counting. Lost it.
+day: White hat. Not paint.
+day dry: Dry rock. Climb.
+day fisher: Big cod. Laughed at me.
+day weaver: Down in my nose. Still.
+day gatherer: Eggs! Mind.
+day gatherer: Four left, one for her. Her's the gull.
+day gatherer: Guano. Stand there, further.
+day grower: Turf up, turf slid. Turf up.
+day boatwright: Lift sticks. Kick it, there.
+day cook: Egg soup, egg bread. Egg.
+evening: Birds in. Can hear myself.
+evening: Quiet. Hate it.
+evening gatherer: One puffin short. Waiting up.
+night: Shh. First time today.
+rain: Slick. Go on your bottom.
+wind: Hats!
+storm: In, in! You too.
+fog: Shout, wait, shout, wait. That's me home.
+after: All there. Counted twice.
+after: New shelf. Old one's in the sea.
+calm: No wind. Everyone's shouting anyway.
+any: Harbour watcher asleep. Usually.
+any: Blind net mender. Best knots.
+any: Four brothers. All called Hak.
+any: Seven sisters. One mirror.
+any: Ferryman. Hates water.
+any: Egg counter. Dreams in dozens.
+often: Test the rail.
+often: Shout once.
+often: One egg in five.
+old: Forty years. Both legs.
+old: Climbed it all. Don't now.
+old: Wife's deaf, lovely woman. SHE'S DEAF.
+old storm: My brother went up on a day like this, and I still set out his cup.
+child: No! Mine.
+child: No. Gull.
+child: No. My egg.
+child: No. You climb it.
+child night: No, birds asleep. Me not.

@@ -214,9 +214,9 @@ public partial class RobotBody
         if (oars > 0) sway /= oars;
         var ahead = posedFacing * Vector3.forward;
         float swung = Vector3.Dot(sway, ahead), eyesHigh = posedEyes.y - floor;
-        var s = oars > 0 ? LowGrip.Rower(build, eyesHigh, swung) : LowGrip.OneKnee(build, eyesHigh, side);
         var from = posedEyes - ahead * swung;
         from.y = floor;
+        var s = oars > 0 ? LowGrip.Rower(build, eyesHigh, swung) : LowGrip.OnDeck(build, eyesHigh, side, DeckAhead(from, side));
         var was = (upperLeg[0].position + upperLeg[1].position) * 0.5f;
         Vector3 left = foot[0].position, right = foot[1].position;
         hips.position += (from + posedFacing * s.hips - was) * down;

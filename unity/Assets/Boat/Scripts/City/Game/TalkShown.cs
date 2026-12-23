@@ -291,15 +291,20 @@ public sealed class TalkShown
         n.actTime = Mathf.Lerp(now, nearest, open) * cycle;
     }
 
+    public static float StillRead(Spoken s, float t, bool goesOn)
+    {
+        float ends = s.from + Mathf.Max(s.seconds + Lingers, s.line.words.Length * ReadsAChar + Lingers);
+        if (goesOn) ends = Mathf.Max(ends, s.from + s.seconds + 2.5f);
+        return Mathf.Clamp01((ends - t) / WordsLaid.Fades);
+    }
+
     public IEnumerable<(Spoken said, float shown)> Words(int me, float t)
     {
         foreach (var o in all)
         {
             if (o.before is { read: true } b && b.to == me && o.said != null && t - o.said.from < WordsLaid.Fades) yield return (b, 1f - (t - o.said.from) / WordsLaid.Fades);
             if (o.said is not { read: true } s || s.to != me) continue;
-            float ends = s.from + Mathf.Max(s.seconds + Lingers, s.line.words.Length * ReadsAChar + Lingers);
-            if (o.to >= 0) ends = Mathf.Max(ends, s.from + s.seconds + 2.5f);
-            float shown = Mathf.Clamp01((ends - t) / WordsLaid.Fades);
+            float shown = StillRead(s, t, o.to >= 0);
             if (shown > 0f && t >= s.from) yield return (s, shown);
         }
     }

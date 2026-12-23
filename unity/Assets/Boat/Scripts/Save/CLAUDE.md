@@ -84,15 +84,16 @@ puts the world back from it.
 - **The ice aboard (W24, version 34):** `iceAboard`, an `IceSaved` for each bay of a boat with ice, straw, sawdust or a cover in it, by her
   name, and `iceTaken`, the drifting pieces blocks were cut from (`IceTakenSaved`); an older save has none (`IceAboardKept`). The menu does not
   fill them yet. `SaveGameTests.TheIceAboardIsKeptAndAnOlderSaveHasNone`.
-- **The crew's ship's story (#1655, version 36):** `shipStory`, `ShipStory.Text` (her name, keepsakes and last night), written
+- **The asks, the coins and what is earned (#1560, version 38):** `asks`, `AsksSaved`'s text with a version of its own (4: the ship's pieces paid for, `yard.paidAt`, beside the rest), through `World/AsksKept` as the spoken lines go; a game without `-trade` hands it on untouched; an older save's is empty, a new start. With it `LooseSaved.gotAt`, when a thing was got, by which a fish spoils.
+- **The crew's ship's story (#1655, version 37):** `shipStory`, `ShipStory.Text` (her name, keepsakes and last night), written
   whether or not she is laid; an older save's is a new ship. `ShipStory` reads its own text, so a new field there needs no new version here.
-- **What the crew has paid for (#1655, #1656, version 38):** `asks`, `CrewBook.Text` (the crew's asks, `AsksSaved`: the yard's `paidAt`, the raft's rack and
-  shelter, purses and the rest), written whether its switches are on or not: with them off a loaded text is given back unread. An older save's is empty,
-  but for the ship's pieces a story of version 36 counted (`ShipStory.PaidBefore`). 37 is develop's: the hands a player has learnt.
 - **The freak wave coming (#1582, version 35):** `freakWaves[].sign`, the sign a boat's waiting wave was foretold by (without
   it the book settled the moment "Passed" at the first step after a load), and `rogues`, the rogue waves running in the
   water (`Meteors.Running`'s text, as a friend who joins hears it; through `FreakWaves.Running` and `RaiseAgain`, since
   the menu may not name the meteors); an older save's are none, its waiting wave passes. `FreakWaveSavedTests`.
+- **What the villagers have said (#1567, version 36):** `spoken`, the text of the village's `SpokenBook` (its own version, 1; `../Talk/`): which lines
+  were said and when, on how many days each person was talked to, what the crew has done as they know it. Written and read through
+  `World/WordsKept`, since the menu may not name the talk; an older save's is empty (`SpokenKept`). `OwnWordsTests.TheBookIsKeptByTheSaveAsText`.
 - `LooseSaved` (`Save/LooseSaved.cs`) and `FlaxPull` (`Save/FlaxPull.cs`) are in the core too.
 - **An assembly of its own, `Boat.Save` (R17):** on `Boat.World` only. `LooseSaved`, `FlaxPull` (from `Land/`) and
   `OldSaves` (from `Play/`) moved in. `FlaxPull` carries no Netcode marker: the network keeps its list as

@@ -38,6 +38,7 @@ assembly Boat.CityLook    Scripts/City/Look/    +Boat.World +Boat.IslandMaker
 assembly Boat.CityFaces   Scripts/City/Faces/   +Boat.World +Boat.IslandMaker
 assembly Boat.CityScene   Scripts/City/Scene/   +Boat.World +Boat.IslandMaker +Boat.CityLook +Boat.CityFaces
 assembly Boat.City        Scripts/City/Game/    city +Boat.CityLook +Boat.CityFaces +Boat.CityScene +Boat.MadeIslands
+assembly Boat.Trade      Scripts/Asks/Drawn/   trade
 assembly Boat.Meteor      Scripts/Meteor/       meteor
 assembly Boat.Player      Scripts/Play/         player planfaces
 assembly Boat.Sound       Scripts/Sound/        sound

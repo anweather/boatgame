@@ -5,6 +5,7 @@ using UnityEngine;
 public static class KitDrawn
 {
     static readonly Dictionary<string, Material> materials = new();
+    static readonly int LeafLetsId = Shader.PropertyToID("_ClearCoatMask");
 
     public static Transform Draw(Transform parent, string name, KitMesh mesh, bool solid)
     {
@@ -57,6 +58,20 @@ public static class KitDrawn
             if (Paint(l) is { } m && m.HasProperty("_BaseMap")) StandInLooks.Warm(m.GetTexture("_BaseMap"), MeanSide);
         if (plait == null) plait = global::Paint.Plait();
         StandInLooks.Warm(plait, MeanSide);
+        foreach (string look in KitPaintings.Looks) StandInLooks.Warm(Painting(look), MeanSide);
+    }
+
+    static readonly Dictionary<string, Texture2D> paintings = new();
+
+    static Texture2D Painting(string look)
+    {
+        if (KitPaintings.Of(look) is not { } p) return null;
+        if (paintings.TryGetValue(p.name, out var known) && known != null) return known;
+        var made = new Texture2D(p.width, p.height, TextureFormat.RGB24, true) { name = p.name, wrapMode = TextureWrapMode.Repeat, anisoLevel = 8 };
+        made.SetPixels(p.Pixels());
+        made.Apply(true);
+        made.Compress(true);
+        return paintings[p.name] = made;
     }
 
     public static bool Plaited(string look) => KitMesh.Outdoors(look) is CityLooks.Plait or CityLooks.OldPlait;
@@ -158,7 +173,10 @@ public static class KitDrawn
     public static MeshRenderer Paletted(Transform parent, string name, KitMesh mesh)
     {
         int count = 0, indices = 0;
+        var plain = mesh.skins.FindAll(k => KitPaintings.Of(k.look) == null);
         foreach (var k in mesh.skins)
+            if (KitPaintings.Of(k.look) != null) Skin(parent, name, k, false);
+        foreach (var k in plain)
         {
             count += k.vertices.Count;
             indices += k.triangles.Count;
@@ -169,7 +187,7 @@ public static class KitDrawn
         var normals = new List<Vector3>(count);
         var uvs = new List<Vector2>(count);
         var triangles = new List<int>(indices);
-        foreach (var k in mesh.skins)
+        foreach (var k in plain)
         {
             int at = vertices.Count;
             var uv = new Vector2(PaletteU(k.look), 0.5f);
@@ -218,9 +236,11 @@ public static class KitDrawn
         if (from == null) return null;
         if (materials.Count == 0) Indoors();
         if (Plaited(look) && plait == null) plait = global::Paint.Plait();
-        var mat = Plaited(look)
-            ? MaterialFaces.Materials.Averaging(paint, plait, KitMesh.ColourOf(KitMesh.Outdoors(look)), MeanSide, from.name + " (" + look + ")")
+        var painting = Plaited(look) ? plait : Painting(look);
+        var mat = painting != null
+            ? MaterialFaces.Materials.Averaging(paint, painting, KitMesh.ColourOf(KitMesh.Outdoors(look)), MeanSide, from.name + " (" + look + ")")
             : MaterialFaces.Materials.Averaging(paint, KitMesh.ColourOf(KitMesh.Outdoors(look)), MeanSide, from.name + " (" + look + ")");
+        if (mat != null && KitLeaves.Lets(look) is > 0f and var lets) mat.SetFloat(LeafLetsId, lets);
         materials[look] = mat;
         return mat;
     }

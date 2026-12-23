@@ -94,6 +94,26 @@ public sealed class DoorCliffsTests
     }
 
     [Test]
+    public void TheGroundThatMayShowBetweenTheRockIsKnown()
+    {
+        var (door, heights, _, n, step) = laid.Value;
+        int among = 0, bare = 0, plain = 0;
+        for (int j = 1; j < n - 1; j++)
+            for (int i = 1; i < n - 1; i++)
+            {
+                int k = j * n + i;
+                if (door.AmongRock(k)) among++;
+                else plain++;
+                if (!door.Hole(i, j)) continue;
+                foreach (int o in new[] { k, k + 1, k + n, k + n + 1 }) if (!door.AmongRock(o)) bare++;
+            }
+        TestContext.Out.WriteLine($"{among} corners of the ground lie among the rock, {plain} do not");
+        Assert.That(bare, Is.Zero, "a corner of a square left out lies under the rock");
+        Assert.That(plain, Is.GreaterThan(n * n / 3));
+        Assert.That(among, Is.LessThan(n * n / 2));
+    }
+
+    [Test]
     public void TheGroundBesideTheRockGoesUnderIt()
     {
         var (door, heights, was, n, step) = laid.Value;

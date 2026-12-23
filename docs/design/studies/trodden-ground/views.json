@@ -1,0 +1,458 @@
+{
+ "size": "1920x1080",
+ "lights": {
+  "noon": {
+   "sun": "52,195",
+   "sun-strength": 1.7,
+   "low": "0.74,0.84,0.90",
+   "haze": "5200,60",
+   "shade": 0.5,
+   "sea": "0.36,0.56,0.58,0.05,0.16,0.24,3",
+   "lit": 0.4,
+   "high": "0.24,0.46,0.74",
+   "indoors": "0.9,0,1,0.7",
+   "hour": "noon"
+  },
+  "low": {
+   "sun": "11,248",
+   "sun-strength": 2.1,
+   "sun-colour": "1,0.72,0.42",
+   "low": "0.95,0.78,0.60",
+   "haze": "3800,60",
+   "sky": "0.50,0.57,0.74",
+   "side": "0.55,0.53,0.56",
+   "ground": "0.33,0.29,0.24",
+   "shade": 0.5,
+   "sea": "0.30,0.46,0.50,0.05,0.14,0.22,3",
+   "lit": 1.1,
+   "high": "0.32,0.44,0.66",
+   "indoors": "1.2,1,0.7,0.8",
+   "hour": "noon"
+  },
+  "wet": {
+   "sun": "24,140",
+   "sun-strength": 1.1,
+   "sun-colour": "1,0.93,0.82",
+   "low": "0.80,0.84,0.86",
+   "high": "0.5,0.62,0.74",
+   "haze": 1400,
+   "sky": "0.66,0.72,0.78",
+   "side": "0.6,0.64,0.66",
+   "ground": "0.36,0.36,0.32",
+   "shade": 0.5,
+   "lit": 0.5,
+   "hour": "noon",
+   "wet": 0.8
+  },
+  "home-noon": {
+   "sun": "60,150",
+   "sun-strength": 1.75,
+   "low": "0.70,0.82,0.90",
+   "high": "0.20,0.44,0.75",
+   "haze": 3200,
+   "shade": 0.5,
+   "sea": "0.30,0.78,0.72,0.03,0.24,0.36,3.4",
+   "lit": 0.25
+  },
+  "home-low": {
+   "sun": "13,128",
+   "sun-strength": 2.0,
+   "sun-colour": "1,0.74,0.44",
+   "low": "0.96,0.78,0.56",
+   "high": "0.34,0.48,0.70",
+   "haze": 1800,
+   "sky": "0.52,0.58,0.72",
+   "side": "0.62,0.55,0.5",
+   "ground": "0.34,0.28,0.2",
+   "shade": 0.5,
+   "sea": "0.30,0.78,0.72,0.03,0.24,0.36,3.4",
+   "lit": 0.5
+  },
+  "cap-noon": {
+   "sun": "52,205",
+   "sun-colour": "1,0.96,0.88",
+   "sun-strength": "1.75",
+   "high": "0.34,0.52,0.78",
+   "low": "0.72,0.82,0.88",
+   "glow": "0.12,0.1,0.06",
+   "haze": "900,60",
+   "lit": "0.25",
+   "hour": "noon"
+  },
+  "cap-low": {
+   "sun": "13,236",
+   "sun-colour": "1,0.72,0.46",
+   "sun-strength": "1.9",
+   "high": "0.32,0.42,0.62",
+   "low": "0.95,0.72,0.55",
+   "glow": "0.9,0.5,0.25",
+   "haze": "700,40",
+   "lit": "0.6",
+   "hour": "noon"
+  }
+ },
+ "views": [
+  {
+   "name": "1-home-square-noon",
+   "key": "home-village",
+   "eye": [
+    1294.02,
+    1.7,
+    866.54
+   ],
+   "at": [
+    1282.09,
+    -0.42,
+    867.79
+   ],
+   "fov": 62,
+   "light": "home-noon",
+   "reach": 300
+  },
+  {
+   "name": "1-home-square-low",
+   "key": "home-village",
+   "eye": [
+    1294.02,
+    1.7,
+    866.54
+   ],
+   "at": [
+    1282.09,
+    -0.42,
+    867.79
+   ],
+   "fov": 62,
+   "light": "home-low",
+   "reach": 300
+  },
+  {
+   "name": "1-home-square-wet",
+   "key": "home-village",
+   "eye": [
+    1294.02,
+    1.7,
+    866.54
+   ],
+   "at": [
+    1282.09,
+    -0.42,
+    867.79
+   ],
+   "fov": 62,
+   "light": "wet",
+   "reach": 300
+  },
+  {
+   "name": "2-first-landfall-noon",
+   "key": "bone-farmstead",
+   "eye": [
+    787.47,
+    1.7,
+    745.26
+   ],
+   "at": [
+    799.29,
+    -0.42,
+    747.34
+   ],
+   "fov": 62,
+   "light": "noon",
+   "reach": 300
+  },
+  {
+   "name": "2-first-landfall-low",
+   "key": "bone-farmstead",
+   "eye": [
+    787.47,
+    1.7,
+    745.26
+   ],
+   "at": [
+    799.29,
+    -0.42,
+    747.34
+   ],
+   "fov": 62,
+   "light": "low",
+   "reach": 300,
+   "sun": "12,250"
+  },
+  {
+   "name": "2-first-landfall-wet",
+   "key": "bone-farmstead",
+   "eye": [
+    787.47,
+    1.7,
+    745.26
+   ],
+   "at": [
+    799.29,
+    -0.42,
+    747.34
+   ],
+   "fov": 62,
+   "light": "wet",
+   "reach": 300
+  },
+  {
+   "name": "3-bone-village-noon",
+   "key": "bone-village",
+   "eye": [
+    420.04,
+    1.7,
+    584.46
+   ],
+   "at": [
+    414.04,
+    -0.42,
+    574.07
+   ],
+   "fov": 62,
+   "light": "noon",
+   "reach": 300
+  },
+  {
+   "name": "3-bone-village-low",
+   "key": "bone-village",
+   "eye": [
+    420.04,
+    1.7,
+    584.46
+   ],
+   "at": [
+    414.04,
+    -0.42,
+    574.07
+   ],
+   "fov": 62,
+   "light": "low",
+   "reach": 300,
+   "sun": "12,250"
+  },
+  {
+   "name": "3-bone-village-wet",
+   "key": "bone-village",
+   "eye": [
+    420.04,
+    1.7,
+    584.46
+   ],
+   "at": [
+    414.04,
+    -0.42,
+    574.07
+   ],
+   "fov": 62,
+   "light": "wet",
+   "reach": 300
+  },
+  {
+   "name": "4-lashed-ships-village-noon",
+   "key": "hulks-village",
+   "eye": [
+    951.58,
+    1.7,
+    660.32
+   ],
+   "at": [
+    963.4,
+    -0.42,
+    662.41
+   ],
+   "fov": 62,
+   "light": "noon",
+   "reach": 300
+  },
+  {
+   "name": "4-lashed-ships-village-low",
+   "key": "hulks-village",
+   "eye": [
+    951.58,
+    1.7,
+    660.32
+   ],
+   "at": [
+    963.4,
+    -0.42,
+    662.41
+   ],
+   "fov": 62,
+   "light": "low",
+   "reach": 300,
+   "sun": "12,110"
+  },
+  {
+   "name": "4-lashed-ships-village-wet",
+   "key": "hulks-village",
+   "eye": [
+    951.58,
+    1.7,
+    660.32
+   ],
+   "at": [
+    963.4,
+    -0.42,
+    662.41
+   ],
+   "fov": 62,
+   "light": "wet",
+   "reach": 300
+  },
+  {
+   "name": "5-caps-street-noon",
+   "key": "cap-landing",
+   "eye": [
+    300.6,
+    1.7,
+    133.5
+   ],
+   "at": [
+    300.93,
+    -0.42,
+    145.5
+   ],
+   "fov": 62,
+   "light": "cap-noon",
+   "reach": 300
+  },
+  {
+   "name": "5-caps-street-low",
+   "key": "cap-landing",
+   "eye": [
+    300.6,
+    1.7,
+    133.5
+   ],
+   "at": [
+    300.93,
+    -0.42,
+    145.5
+   ],
+   "fov": 62,
+   "light": "cap-low",
+   "reach": 300
+  },
+  {
+   "name": "5-caps-street-wet",
+   "key": "cap-landing",
+   "eye": [
+    300.6,
+    1.7,
+    133.5
+   ],
+   "at": [
+    300.93,
+    -0.42,
+    145.5
+   ],
+   "fov": 62,
+   "light": "wet",
+   "reach": 300
+  },
+  {
+   "name": "6-chalk-farmyard-noon",
+   "key": "chalk-farmstead",
+   "eye": [
+    407,
+    1.7,
+    459.6
+   ],
+   "at": [
+    414.02,
+    -0.42,
+    449.87
+   ],
+   "fov": 62,
+   "light": "noon",
+   "reach": 300
+  },
+  {
+   "name": "6-chalk-farmyard-low",
+   "key": "chalk-farmstead",
+   "eye": [
+    407,
+    1.7,
+    459.6
+   ],
+   "at": [
+    414.02,
+    -0.42,
+    449.87
+   ],
+   "fov": 62,
+   "light": "low",
+   "reach": 300,
+   "sun": "12,250"
+  },
+  {
+   "name": "6-chalk-farmyard-wet",
+   "key": "chalk-farmstead",
+   "eye": [
+    407,
+    1.7,
+    459.6
+   ],
+   "at": [
+    414.02,
+    -0.42,
+    449.87
+   ],
+   "fov": 62,
+   "light": "wet",
+   "reach": 300
+  },
+  {
+   "name": "7-lashed-ships-landing-noon",
+   "key": "hulks-hamlet",
+   "eye": [
+    1645.71,
+    1.65,
+    1421.63
+   ],
+   "at": [
+    1598.05,
+    1.7,
+    1353.96
+   ],
+   "fov": 66,
+   "light": "noon",
+   "reach": 300
+  },
+  {
+   "name": "7-lashed-ships-landing-low",
+   "key": "hulks-hamlet",
+   "eye": [
+    1645.71,
+    1.65,
+    1421.63
+   ],
+   "at": [
+    1598.05,
+    1.7,
+    1353.96
+   ],
+   "fov": 66,
+   "light": "low",
+   "reach": 300,
+   "sun": "12,110"
+  },
+  {
+   "name": "7-lashed-ships-landing-wet",
+   "key": "hulks-hamlet",
+   "eye": [
+    1645.71,
+    1.65,
+    1421.63
+   ],
+   "at": [
+    1598.05,
+    1.7,
+    1353.96
+   ],
+   "fov": 66,
+   "light": "wet",
+   "reach": 300
+  }
+ ]
+}

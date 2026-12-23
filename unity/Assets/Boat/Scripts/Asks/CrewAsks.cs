@@ -1,7 +1,22 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
-// Home's asks in play (#1554, D25), one a crew, kept by the host: home's closed economy, the crew's journal, the crew's own coins (CrewHoards), the stall (HomeStall), the city's yard where the ship is built (ShipCity, when the game hands it in; Quote and PayTheYard are a player at the yard), what the raft has from the village (RaftFit) and the day's board. Advance steps the economy each game day, lets asks lapse and lays the day's board within what home can pay beside all it has promised; Take, GiveUp, Tell and Collect are the hand on a token, the thing on the mat and the coins from home's chest into the purse of whoever collects. A thing given is counted once, to the ask soonest due, and goes into home's chest (a chart shown at the board stays the crew's); for a thing gathered or caught the giving is the whole ask, so it may be laid two at a time and in any order. A day that has turned puts the settled asks away, their standing kept, so what is saved does not grow.
+// Home's asks in play (#1554, D25), one a crew, kept by the host: home's closed economy, the crew's journal, the crew's own coins (CrewHoards), the stall (HomeStall), the city's yard where the ship is built (ShipCity, when the game hands it in; Quote and PayTheYard are a player at the yard) and the day's board. Advance steps the economy each game day, lets asks lapse and lays the day's board within what home can pay beside all it has promised; Take, GiveUp, Tell and Collect are the hand on a token, the thing on the mat and the coins from home's chest into the purse of whoever collects. A thing given is counted once, to the ask soonest due, and goes into home's chest (a chart shown at the board stays the crew's); for a thing gathered or caught the giving is the whole ask, so it may be laid two at a time and in any order. A day that has turned puts the settled asks away, their standing kept, so what is saved does not grow. A thing given at the mat (Give) is the village's from then on and lies there, for the eye alone, until the day turns.
+public readonly struct GivenThing
+{
+    public readonly string good;
+    public readonly Vector3 at;
+    public readonly float yaw;
+
+    public GivenThing(string good, Vector3 at, float yaw)
+    {
+        this.good = good;
+        this.at = at;
+        this.yaw = yaw;
+    }
+}
+
 public sealed class CrewAsks
 {
     public const int ReserveMilli = 250, MostEach = 8, MostFish = 4;
@@ -16,10 +31,13 @@ public sealed class CrewAsks
     public readonly CrewHoards hoards;
     public readonly HomeStall stall;
     public readonly Shipyard yard;
-    public readonly RaftFit raft = new();
+    public readonly SortedDictionary<int, IStall> stalls = new();
     public readonly List<Ask> board = new();
     public readonly Dictionary<string, string> takers = new(StringComparer.Ordinal);
-    public int day = -1;
+    public int day = -1, jobs, gullDay = -1;
+    public bool givesTheRaft;
+    public readonly RaftEarned raft = new();
+    public readonly List<GivenThing> given = new();
 
     readonly AskTerms terms;
     int promised;
@@ -31,7 +49,7 @@ public sealed class CrewAsks
         this.pace = pace ?? AskPace.Default;
         economy = new Economy(worldSeed) { reserveMilli = ReserveMilli, paysInKind = false };
         hoards = new CrewHoards(economy);
-        stall = new HomeStall(this);
+        stalls[HomeSea.Home] = stall = new HomeStall(this);
         economy.Add(Settlement.Home(worldSeed, HomeSea.Home, sea.GoodsOf(HomeSea.Home), sea.FishOf(HomeSea.Home)));
         if (city != null)
         {
@@ -41,6 +59,14 @@ public sealed class CrewAsks
         economy.onTheStall = (s, good) => s == Home ? stall.Spare(good) : s.Stock(good) - Trader.LeavesStock;
         terms = new AskTerms { kinds = Kinds, mostEach = MostEach, covers = Covers };
         terms.mostOf["catch"] = MostFish;
+    }
+
+    public NearCounter OpenNear()
+    {
+        if (stalls.TryGetValue(NearStall.Place, out var open)) return (NearCounter)open;
+        var near = new NearCounter(this);
+        stalls[NearStall.Place] = near;
+        return near;
     }
 
     public Settlement Home => economy.At(HomeSea.Home);
@@ -67,6 +93,7 @@ public sealed class CrewAsks
                 stall.Day();
             }
         day = today;
+        given.Clear();
         PutAwaySettled();
         LayBoard();
         return true;
@@ -183,7 +210,21 @@ public sealed class CrewAsks
 
     static int OldestFirst(Ask a, Ask b) => a.offered != b.offered ? a.offered.CompareTo(b.offered) : string.CompareOrdinal(a.id, b.id);
 
-    public int Collect(Ask ask, string player) => ask == null || ask.state != AskState.Done ? -1 : economy.Claim(journal, ask, HomeSea.Home, Purse(player));
+    public int Collect(Ask ask, string player)
+    {
+        int paid = ask == null || ask.state != AskState.Done ? -1 : economy.Claim(journal, ask, HomeSea.Home, Purse(player));
+        if (paid >= 0) jobs++;
+        return paid;
+    }
+
+    public bool Give(string good, double gotAt, double now, Vector3 at, float yaw)
+    {
+        if (Goods.Spoiled(good, gotAt, now) || Tell(new Deed(DeedKind.Gave, good, HomeSea.Home, 1, now)) != 1) return false;
+        given.Add(new GivenThing(good, at, yaw));
+        return true;
+    }
+
+    public bool Wants(string good, double now) => journal.asks.Exists(a => a.state == AskState.Taken && now <= a.until && a.steps.Exists(s => s.what == good && s.done < s.need));
 
     public YardQuote Quote(string player, int count = 1) => yard?.Quote(economy, yard.city, journal, Purse(player), count);
 

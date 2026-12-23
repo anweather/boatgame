@@ -31,6 +31,8 @@ the plan's code (`CityThemes.cs`, the `city` and `regions` tools): the white gri
 The two bizarre cities are the giant's back (a city on a living thing that must not be cut) and the lashed hulks (a
 city that floats and works with the sea).
 
+**Who lives in each, and what they wear** (proposed, #149): `docs/design/studies/149-nine-peoples/README.md`, the pictures, and its `wardrobes.md`, every outfit and why.
+
 ## How a world's five cities get their themes
 
 A world has five great cities (D29). `CityThemes.Assign` gives them five of the nine, no theme twice:

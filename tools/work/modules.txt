@@ -26,6 +26,7 @@
 #   talk     people speaking (D50): who speaks, how talk starts and ends with no button, what they say in their city's voice, asks said aloud, the way; their households, trades and days, and the asks their needs make (K31)
 #   chart    the crew's chart (H10): what the crew has found and how well, its span redrawn smaller as the known world grows, drawn on bark cloth
 #   asks     home's asks in play (#1554): the sea as its asks see it, the crew's journal, purses, chest and strongbox, the day's board, home's stall, what a token and a sum of coins show, the deeds the chart tells, their text
+#   trade    the asks, the coins and the stalls in play (#1560, #1564): the hands on a board, a mat and a heap of coins, what is drawn of them, the host's one book and the gull; above the city, whose home village and near isle it stands in
 #   city     a great city in play (C38): its ground, streets and quay drawn from its plan, and its own scene
 #   islandmaker the island maker (D26): biomes, recipes, an island's shape from its recipe, the landing check; the islands it makes handed to the islands' plan (K02)
 #   citykindfaces the city kind's words (the study docs/design/studies/city-kind/): the record naming a great city's seven parts by
@@ -102,9 +103,10 @@ module boats    uses world landplan save sky air far sea ice look land patches b
 module ship     uses world landplan save sky air far sea look land boats patches boatplan kit
 module meteor   uses world landplan save sky air far sea ice look land boats patches strike boatplan materials
 module city     uses world landplan paths save sky air far sea look land islandmaker boats talk goals asks people boatplan citykindfaces citykind materials kit
+module trade    uses world landplan goals asks sky land islandmaker boats talk city materials kit
 module player   uses world people landplan save sky air far sea ice look land life boats ship patches chart boatplan materials planfaces
 module sound    uses world landplan sky air far sea land life boats ship player patches boatplan
-module net      uses world landplan save sky air far sea ice look land life boats ship player people sound patches chart asks meteor boatplan menu
+module net      uses world landplan save sky air far sea ice look land life boats ship player people sound patches chart meteor boatplan menu
 module menu     uses world landplan save sky air far sea ice look land life boats ship player sound patches chart city boatplan
 module measure  uses *
 module editor   uses *
@@ -153,6 +155,7 @@ assembly Boat.CityLook    Scripts/City/Look/    +Boat.World +Boat.IslandMaker +B
 assembly Boat.CityFaces   Scripts/City/Faces/   +Boat.World +Boat.IslandMaker
 assembly Boat.CityScene   Scripts/City/Scene/   +Boat.World +Boat.Materials +Boat.IslandMaker +Boat.CityLook +Boat.CityFaces +Boat.CityKindFaces +Boat.Kit +Boat.KitDrawn
 assembly Boat.City        Scripts/City/Game/    city +Boat.CityLook +Boat.CityFaces +Boat.CityScene +Boat.MadeIslands +Boat.KitDrawn
+assembly Boat.Trade      Scripts/Asks/Drawn/   trade +Boat.KitDrawn
 assembly Boat.Meteor      Scripts/Meteor/       meteor +Unity.InputSystem +Unity.RenderPipelines.Core.Runtime
 assembly Boat.Player      Scripts/Play/         player planfaces +Unity.InputSystem +Unity.RenderPipelines.Core.Runtime
 assembly Boat.Sound       Scripts/Sound/        sound +Boat.Look +Unity.Mathematics
@@ -238,6 +241,7 @@ Scripts/Goals/                     goals
 Scripts/People/                    people
 Scripts/Chart/                     chart
 Scripts/Asks/                      asks
+Scripts/Asks/Drawn/                trade
 Scripts/Patches/                   patches
 Scripts/Materials/                 materials
 Scripts/Games/                     games

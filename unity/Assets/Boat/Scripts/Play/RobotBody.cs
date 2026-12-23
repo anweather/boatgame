@@ -433,6 +433,13 @@ public partial class RobotBody : MonoBehaviour
         if (p.y < DeckFloor) transform.position = Deck.transform.TransformPoint(new Vector3(p.x, DeckFloor, p.z));
     }
 
+    float DeckAhead(Vector3 from, int down)
+    {
+        if (Deck == null) return float.PositiveInfinity;
+        var foot = DeckUnder.InverseTransformPoint(from + posedFacing * Vector3.right * (down == 0 ? LowGrip.FootAside : -LowGrip.FootAside));
+        return AboardSums.DeckAhead(foot, DeckUnder.InverseTransformDirection(posedFacing * Vector3.forward), Deck.design.beam * 0.5f, Deck.Look.EndsAt(foot.x));
+    }
+
     public const float FootOverSole = 0.11f, HeadRound = 0.12f, ChestRound = 0.14f, ShoulderRound = 0.08f, ElbowRound = 0.05f, ShinRound = 0.06f;
 
     Vector3 OverBeams(Vector3 at)

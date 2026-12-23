@@ -2,15 +2,16 @@
 
 ## As a module (R25)
 
-- **Is:** `Boat.Asks`: the one class play calls for home's ask board, its text and what a token shows, as plain C#. Not the rules
-  themselves (`../Goals/`), not the board, the mat and the hands in Unity (#1560, `Drawn/`), not who gives an ask (`../Talk/`).
+- **Is:** `Boat.Asks`: the one class play calls for home's ask board, its text, what a token shows, and where and how everything of a
+  trade lies and looks, as plain C#. Not the rules themselves (`../Goals/`), not the hands in Unity (#1560, `Drawn/`, a module of its
+  own, `trade`), not who gives an ask (`../Talk/`).
 - **Faces:** none filled by the game; the land hands in where flax grows (`AskPlaces.Of`'s function). **May reference:**
   `Boat.World`, `Boat.LandPlan` (where the islands are), `Boat.Goals`, `Boat.Chart` (what is sighted), `Boat.Kit` (the
   token's parts), `Boat.Materials` (`KitLook`, the parts' looks).
-- **Shaders:** none. **Tests:** `core/Tests.Asks/` (8 files). **Scene part:** none.
+- **Shaders:** none. **Tests:** `core/Tests.Asks/` (10 files). **Scene part:** none.
 - **Prove a change:** `dotnet test core/Tests.Asks core/Tests.Goals`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`;
   `dotnet run --project core/Islands -c Release -- home-board <folder> [seed] [days]` for the boards as a table and the tokens
-  on a sheet, close up and as seen at 3 m.
+  on a sheet, close up and as seen at 3 m; `... first-hour <folder>` for the first hour played by a crew of two, a line a deed.
 - Doc: this file; the rules in `../Goals/CLAUDE.md`; the sheet in `docs/design/studies/home-board-1554/`.
 
 ## Its face
@@ -24,19 +25,15 @@
   `Take(ask, player, now)`, `GiveUp(ask)`, `Tell(deed)` (how many of the thing it took: the rest just lies there),
   `Collect(ask, player)` (the coins paid, -1 if it pays nothing), `Purse(player)`, `TakerOf`, `Find(id)`, `Tokens(now)`, `Coins`
   (every coin there is, the same at every step). A player is the save's own id for them, a string (`CrewPlace.id`).
-- **What is sold for the raft** (#1656): `ForSale()` lists the cargo rack and the shelter once the crew has done two jobs at home. The
-  shelter's offer has `flax` 6: that many bundles must lie on the mat, and `Buy(offer, player, out used)` names the ones it took. What
-  she has is `CrewAsks.raft` (`RaftFit`), saved.
 - **`ShipCity`** (#1655, the last argument of `CrewAsks` and of `AsksSaved.Parse`): the great city nearest home, its place's number,
   goods, fish and yard's offer, read by the game off the seed's islands. With it the city is in the crew's economy and
   `CrewAsks.yard` builds the ship: `Quote(player, count)`, `PayTheYard(player, now, count)`, and `yard.LayByTheSlip`, `Standing`,
   `Rising` for the slip. **Hand in the same city for a load:** a text with a yard in it will not read against none or another.
-- **`CrewBook.Here`**: the crew's one book in play, this module's `CrewAsks` opened for the world being sailed (`City/Game/CrewBookInPlay`: the yard is the
-  nearest great city's whose yard builds ships), saved (`SaveGame.asks`) and told to friends. **What draws a thing paid for asks here** (`PiecesPaid`,
-  `Yard`, `Has(RaftThings.Rack)`), and keeps no count of its own; whoever brings the board, the stall or the yard into play uses
-  `CrewBook.Here.Asks` and makes no second `CrewAsks`. `PayAPieceByHand` and `GiveByHand` are the Debug page's: no coin moves. Nobody calls `Advance`
-  in play yet, so no day passes in it.
-- **`AsksSaved`**: `Write`, `Into`, `Parse` (`Read`, `Empty`, `Newer`, `WillNotRead`), version 3. About 1.4 KB.
+- **`CrewBook.Here`**: the crew's one `CrewAsks` in play, whoever keeps it: `Drawn/TradeInPlay` with `-trade`, `City/Game/CrewBookInPlay` when only the ship is made
+  (`-ship-made`). **What draws or sells a thing the crew has paid for asks here** and keeps no count of its own; nobody makes a second `CrewAsks`. `Yard` is the
+  nearest great city's whose yard builds ships (`City`, found on a worker); `PayAPieceByHand` is the Debug page's: no coin moves.
+- **`AsksSaved`**: `Write`, `Into`, `Parse` (`Read`, `Empty`, `Newer`, `WillNotRead`), version 4 (3 and the yard: jobs, trades, what lies given, the raft's steps, the gull's day, the near stall). About 1.4 KB. `Into`'s third word adds
+  what lies on the mats, for a friend only.
 - **`AskToken`**: the numbers, `parts` (kit parts) and `discs` (each a part and its `CoinMetal`; draw it in `ColourOf`, the kit
   having no look for metal). It hangs from the origin, its face to +z, about 14 by 22 cm.
 
@@ -49,7 +46,15 @@
 - **`HomeStall`** (`CrewAsks.stall`, #1562): `ForSale()`, `Buy(offer, player)`; `Lay(thing, good, gotAt)`, `TakeBack(thing)`,
   `Answers(now)`, `Sell(answer, player, now)` (the numbers of the things sold, none when refused). Hand back the offer the hand
   saw: it is refused if another hand has traded in that kind since or the coins have moved. What lies on the mat is not saved
-  here: lay the loose things again after a load.
+  here: lay the loose things again after a load. With `CrewAsks.givesTheRaft` it sells the raft's rack and shelter after two jobs.
+- **`NearStall(economy)`** (#1571): the near village's stall by `Settlement.Near` (place `AskPlaces.Near`, 5, there once its isle is in the sea):
+  `Settle(economy, seed)` puts the village in the crew's economy; `ForSale`, `Buy`, `Answer(good, count)`, `Sell`. In play it is `NearCounter`
+  (`CrewAsks.OpenNear`), an `IStall`.
+- **`IStall`**, one way for every stall: `Place`, `Mat` (`StallMat`), `ForSale`, `Buy`, `Answers`, `Sell`. A new place's stall is a class with these.
+- **`TradeRound.Do(asks, deed, player, now)`**: what a hand closed on (`TradeDeed`: a token, a thing for sale, an answer, fallen coins), done or not at all.
+- **`TradePlaces`, `TradeFrame`, `TradeMat`**: where everything lies, in the board's or the stall's own frame. **`TradeThings`**: the same as kit recipes,
+  drawn alike by the game and the picture bench (`--trade`).
+- **`RaftEarned`**: which of the raft's eight steps are bought, given and by whom, or the crew's own (`Ways`); **`GullTax`**: the gull's day.
 - **`ChartDeeds(chart)`** (#228), one beside the crew's chart, made anew whenever the chart is (a load): `Landed(at)` where the
   chart's own `Landed` is called, `Look(now)` after each feed gives the deeds for `CrewAsks.Tell`, `ChartShown(place, now, out
   gave)` and `ChartPutAway()` for the chart held up at a board. `ShoreDrawn(island)` is what of a shore is drawn already.
@@ -81,3 +86,6 @@
   every fetch off the board. The stall's task (#1564) hands in what the stall has for sale.
 - **Home runs out of spare coins** in 14 to 16 game days if a crew does all it can without a voyage, 7 to 10 if it does every
   ask, spending nothing (seeds 1 to 5): the stall (#1564) brings them back. `ReserveMilli` (250) is for until then.
+- **A purse is one player's**: until a handful can be passed over (#1563), a crew that splits its tokens between two hands saves up twice as long.
+- **`KitRecipe.Add` lifts what lies just under 0** (`Settles`); a mat's ground falls below its frame's foot, so `TradeThings` lays by `Solid`.
+- **The near village's coins join the crew's when its stall first stands** (`OpenNear`), so `CrewAsks.Coins` jumps once, then never.

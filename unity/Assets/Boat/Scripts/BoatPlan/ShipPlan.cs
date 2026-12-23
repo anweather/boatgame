@@ -236,6 +236,13 @@ public static class ShipPlan
         float a = WheelHeldAt * Mathf.Deg2Rad;
         return WheelHub + new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * (WheelDiameter * 0.5f);
     }
+
+    public static Vector3 WheelGripBy(Vector3 shoulder)
+    {
+        var at = WheelGrip(0f);
+        return shoulder.x < 0f ? new Vector3(-at.x, at.y, at.z) : at;
+    }
+
     public static Vector3 HelmEye => Helm + Vector3.up * Eye;
 
     public static readonly Vector3 BowspritHeel = new Vector3(0f, ForeDeck + 0.3f, 12.2f);

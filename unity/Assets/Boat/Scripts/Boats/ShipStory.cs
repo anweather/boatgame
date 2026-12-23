@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-// What has become of the crew's own ship (ShipMade), kept in the save and shared with everyone aboard: her name, the keepsakes of the cities she has called at, and whether it is the night before the last voyage. What is paid for of her is not here but in the crew's book (CrewBook); a line of the first version, which counted it too, is still read, and PaidBefore says what it counted. From it comes her dress (ShipDress): new until she has called at a city, lived in from then on, with that city's keepsake at its place. As text it is one short line (Text, Parse); a line it cannot read is a new ship's.
+// What has become of the crew's own ship (ShipMade), kept in the save and shared with everyone aboard: her name, the keepsakes of the cities she has called at, and whether it is the night before the last voyage. What is paid for of her is not here but in the crew's book (CrewBook); a line of the first version, which counted it too, is still read, but for the count. From it comes her dress (ShipDress): new until she has called at a city, lived in from then on, with that city's keepsake at its place. As text it is one short line (Text, Parse); a line it cannot read is a new ship's.
 public sealed class ShipStory
 {
     public const string FirstName = "GREYLAG";
@@ -84,12 +84,6 @@ public sealed class ShipStory
     }
 
     static bool Before(string[] parts) => parts.Length >= 6 && parts[0] == "1";
-
-    public static (int pieces, string yard) PaidBefore(string text)
-    {
-        var parts = (text ?? "").Split(';');
-        return Before(parts) && int.TryParse(parts[4], out int paid) && paid > 0 && parts[5].Length > 0 ? (paid, parts[5]) : default;
-    }
 
     public const string LivedIn = "lived-in", TheLastNight = "last-night";
 

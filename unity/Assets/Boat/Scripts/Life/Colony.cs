@@ -51,6 +51,16 @@ public sealed partial class Colony
 
     static readonly Dictionary<(int, float, float), List<Colony>> known = new();
 
+    public static List<Vector2> RoostsOf(IslandPlan island)
+    {
+        var colonies = new List<Colony>();
+        Of(island, colonies);
+        var roosts = new List<Vector2>();
+        foreach (var c in colonies)
+            if (c.kind.trees) roosts.Add(new Vector2(c.roost.x, c.roost.z));
+        return roosts;
+    }
+
     public static string Holding()
     {
         var detail = new int[3];

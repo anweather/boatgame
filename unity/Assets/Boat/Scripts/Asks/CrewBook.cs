@@ -1,64 +1,38 @@
-using System;
-
-// The crew's one book of what they have paid for (#1655, #1656), as play holds it: the crew's asks themselves (CrewAsks), whose yard counts the ship's pieces (Shipyard.paidAt) and whose raft has what the stall sold (RaftFit). Everything that draws the ship on her slip, the raft's rack or her shelter asks it here; the stall, the yard and the Debug page write it; the save and the crew's friends get it as the asks' own text (AsksSaved). Open hands it a world; until then, and for a text this world cannot read, the text is held as it came and given back unchanged.
+// The crew's one book of what they have, owe and have paid for, as play holds it: whoever keeps the crew's asks (CrewAsks; TradeInPlay with -trade, CrewBookInPlay when only the ship is made) puts them here, and whatever draws or sells a thing paid for asks here and keeps no count of its own: the ship's pieces are the yard's paidAt and nothing else (#1655). City is the nearest great city whose yard builds ships, found once for a world and handed to the asks as they are begun or read; until it is found (Knows) nobody opens them, for a text with a yard in it is read only against its own city.
 public sealed class CrewBook
 {
     public static readonly CrewBook Here = new();
 
-    IAskWorld sea;
-    ShipCity city;
-    string held = "";
+    int? foundFor;
 
-    public CrewAsks Asks { get; private set; }
-    public int WorldSeed { get; private set; }
+    public CrewAsks Asks { get; set; }
+    public ShipCity City { get; private set; }
+    public string YardTheme { get; private set; } = "";
 
-    public bool IsOpen => Asks != null;
+    public bool Knows(int worldSeed) => foundFor == worldSeed;
+
+    public void Found(int worldSeed, ShipCity city, string theme)
+    {
+        foundFor = worldSeed;
+        City = city;
+        YardTheme = city != null ? theme : "";
+    }
+
+    public void Forget()
+    {
+        foundFor = null;
+        Asks = null;
+        City = null;
+        YardTheme = "";
+    }
 
     public Shipyard Yard => Asks?.yard;
 
     public int PiecesPaid => Yard != null ? Yard.paidAt.Count : 0;
 
-    public bool Has(RaftThing thing) => Asks != null && Asks.raft.Has(thing);
+    public CrewAsks Begun(int worldSeed, IAskWorld sea) => Asks = new CrewAsks(worldSeed, sea, null, City);
 
-    public string Text => Asks == null || held.Length > 0 && NothingPaid ? held : AsksSaved.Write(Asks);
-
-    bool NothingPaid => PiecesPaid == 0 && (Yard == null || Yard.launched == 0) && !Array.Exists(RaftThings.All, Has);
-
-    public AsksSaved.Read Open(int worldSeed, Func<IslandPlan, bool> flaxGrows, ShipCity city) => Open(worldSeed, new HomeSea(AskPlaces.Of(worldSeed, flaxGrows)), city);
-
-    public AsksSaved.Read Open(int worldSeed, IAskWorld sea, ShipCity city)
-    {
-        WorldSeed = worldSeed;
-        this.sea = sea;
-        this.city = city;
-        return Read(held);
-    }
-
-    public void Close()
-    {
-        Asks = null;
-        sea = null;
-        city = null;
-        held = "";
-    }
-
-    public AsksSaved.Read Take(string text, int worldSeed)
-    {
-        if (sea != null && worldSeed != WorldSeed) Close();
-        if (sea != null) return Read(text);
-        held = text ?? "";
-        return AsksSaved.Read.Empty;
-    }
-
-    AsksSaved.Read Read(string text)
-    {
-        var read = AsksSaved.Parse(text, WorldSeed, sea, out var asks, null, city);
-        Asks = asks;
-        held = read is AsksSaved.Read.Read or AsksSaved.Read.Empty ? "" : text;
-        return read;
-    }
+    public AsksSaved.Read Read(string text, int worldSeed, IAskWorld sea, out CrewAsks asks) => AsksSaved.Parse(text, worldSeed, sea, out asks, null, City);
 
     public bool PayAPieceByHand(double now) => Yard != null && Yard.PaidByHand(now);
-
-    public bool GiveByHand(RaftThing thing) => Asks != null && Asks.raft.Add(thing);
 }

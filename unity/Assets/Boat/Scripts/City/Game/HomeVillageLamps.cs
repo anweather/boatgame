@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The home village's lamps lit from dusk to dawn (-home-village-made): a round glow on every one, all of them one draw, and a light of Unity's own at the few nearest the eye, each fading out as the next lamp comes as near, so none of them jumps as one walks by.
+// The home village's lamps lit from dusk to dawn (-home-village-made): a round glow on every one, all of them one draw, and a light of Unity's own at the few nearest the eye, each fading out as the next lamp comes as near, so none of them jumps as one walks by. Another place hangs its own the same way (SmallPlaceShown), lit by its own hour (lit) and, but for its landing's, only for an eye within so many metres of one (within).
 public sealed class HomeVillageLamps : MonoBehaviour
 {
     public const int Lights = 6;
@@ -13,6 +13,9 @@ public sealed class HomeVillageLamps : MonoBehaviour
     readonly int[] nearest = new int[Lights + 1];
     readonly float[] away = new float[Lights + 1];
     ParticleSystemRenderer glow;
+
+    public float within = float.PositiveInfinity;
+    public System.Func<bool> lit;
 
     public int Count => lamps.Count;
 
@@ -67,11 +70,12 @@ public sealed class HomeVillageLamps : MonoBehaviour
     void LateUpdate()
     {
         using var cost = Cost.Of("HomeVillageLamps.LateUpdate");
-        bool lit = Village.Instance != null && Village.Instance.Lit;
-        if (lit) Glow();
-        if (glow != null) glow.enabled = lit;
+        bool burns = lit != null ? lit() : Village.Instance != null && Village.Instance.Lit;
         var cam = Camera.main;
-        int near = lit && cam != null ? Nearest(cam.transform.position) : 0;
+        int near = burns && cam != null ? Nearest(cam.transform.position) : 0;
+        if (near > 0 && away[0] > within) (near, burns) = (0, false);
+        if (burns) Glow();
+        if (glow != null) glow.enabled = burns;
         for (int i = 0; i < Lights; i++)
         {
             float share = i < near ? 1f - away[i] / Mathf.Min(Drawn, near > Lights ? away[Lights] : Drawn) : 0f;
