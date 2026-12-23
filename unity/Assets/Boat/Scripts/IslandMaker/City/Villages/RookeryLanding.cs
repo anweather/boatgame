@@ -70,6 +70,8 @@ public sealed class RookPlan
 
     public float Off(Vector3 p) => ways.Min(w => w.Off(p));
 
+    public string Nearest(Vector3 p) => ways.OrderBy(w => w.Off(p)).First().name;
+
     public float OffWalls(Vector3 p)
     {
         float best = float.MaxValue;
@@ -81,10 +83,12 @@ public sealed class RookPlan
 
 public static class RookeryLanding
 {
-    public const string Key = "rookery-landing", QuayName = "the quay", GutName = "the Gut", WeighName = "the weighing ground", MarketName = "the egg market", StreetName = "Landing Street", LowName = "the Low Gallery", HighName = "the High Gallery", CountName = "the Count Stair";
-    public const float QuayX = 284f, QuayFrom = 262f, QuayTo = 303f, QuayDeck = 2.05f, WeighReach = 5.2f, MarketDeck = 3.95f, MarketFrom = 243.5f, MarketTo = 290.5f, MarketOut = 8.2f, Deep = 5.4f;
+    public const string Key = "rookery-landing", QuayName = "the quay", GutName = "the Gut", WeighName = "the weighing ground", MarketName = "the egg market", StreetName = "Landing Street", LowName = "the Low Gallery", HighName = "the High Gallery", CountName = "the Count Stair", NestName = "the Nest Stair";
+    public const float QuayX = 284f, QuayFrom = 262f, QuayTo = 303f, QuayDeck = 2.05f, WeighReach = 5.2f, MarketDeck = 3.95f, MarketFrom = 243.5f, MarketTo = 290.5f, MarketOut = 8.2f, Deep = 6.6f;
 
-    public static readonly Vector2 Weigh = new(296.5f, 318f);
+    public static readonly Vector2 Weigh = new(296.5f, 318f), Basin = new(237.8f, 334.4f), Green = new(224.4f, 326.4f), Evening = new(333.4f, 325.4f), Slip = new(243f, 304.6f);
+    public static readonly (CliffLedge ledge, float x)[] Cisterns = { (CliffLedge.LowGallery, 224.4f), (CliffLedge.LowGallery, 277.8f), (CliffLedge.LowGallery, 342.4f), (CliffLedge.HighGallery, 343.6f), (CliffLedge.HighGallery, 234.6f), (CliffLedge.HighGallery, 251.2f) };
+    public static readonly (CliffLedge ledge, float x) HighGreen = (CliffLedge.HighGallery, 220.4f);
 
     static readonly Lazy<RookPlan> plan = new(Make);
 
@@ -126,7 +130,7 @@ public static class RookeryLanding
 
     static readonly Home[] Homes =
     {
-        new(null, 206.2f, 5.6f, One, false, true, "the old gutter's house", CottageTrade.Fisher, Standing.Low), new(null, 213.6f, 6.2f, Two, true, false, "the salter's house", CottageTrade.Fisher), new(null, 222.4f, 5.2f, One, false, false, "the bait girl's house", CottageTrade.Fisher, Standing.Low), new(null, 231.4f, 6.4f, Two, false, true, "the net mender's house", CottageTrade.Fisher),
+        new(null, 206.2f, 5.6f, One, false, true, "the old gutter's house", CottageTrade.Fisher, Standing.Low), new(null, 213.6f, 6.2f, 5.2f, true, false, "the salter's house", CottageTrade.Fisher), new(null, 222.4f, 5.2f, One, false, false, "the bait girl's house", CottageTrade.Fisher, Standing.Low), new(null, 231.4f, 6.4f, 5.2f, false, true, "the net mender's house", CottageTrade.Fisher),
         new(null, 248.4f, 6.4f, 3.1f, false, false, "the fishmonger", CottageTrade.Fisher, Standing.Middle, RookeryLandingKit.LedgeShop, "fishmonger"), new(null, 258.6f, 6.8f, 3.35f, false, false, "the egg seller", CottageTrade.Alewife, Standing.Middle, RookeryLandingKit.LedgeShop, "egg seller"),
         new(null, 271.4f, 6.4f, 3.2f, false, false, "the feather seller", CottageTrade.Labourer, Standing.Middle, RookeryLandingKit.LedgeShop, "feather seller"), new(null, 283.4f, 6f, 3f, false, false, "the guano trader", CottageTrade.Quarrier, Standing.Middle, RookeryLandingKit.LedgeShop, "guano trader"),
         new(null, 343.2f, 10.4f, 5.8f, true, true, "the inn", CottageTrade.Alewife, Standing.High, RookeryLandingKit.Inn, "inn"),
@@ -197,7 +201,7 @@ public static class RookeryLanding
     static void Lay(RookPlan p, Home h)
     {
         bool hall = h.kit == RookeryLandingKit.GannetHall, lift = h.kit == RookeryLandingKit.LiftHouse;
-        float s = RookeryCliff.AlongAt(h.x), y = h.ledge is { } k ? RookeryCliff.Level(k, s) : FootHigh(h.x), deep = hall ? 15f : h.kit == RookeryLandingKit.Inn ? 6.4f : Deep;
+        float s = RookeryCliff.AlongAt(h.x), y = h.ledge is { } k ? RookeryCliff.Level(k, s) : FootHigh(h.x), deep = hall ? 17f : h.kit == RookeryLandingKit.Inn ? 7.6f : Deep;
         var into = Across(s, y, h.ledge, h.wide * 0.42f);
         Vector2 rock = Vector2.zero;
         foreach (float t in new[] { -0.4f, 0f, 0.4f }) rock += Flat(Rock(h.ledge, s + t * h.wide, y)) / 3f;
@@ -205,7 +209,8 @@ public static class RookeryLanding
         float drop = !lift ? 1f : h.ledge == CliffLedge.HighGallery ? y - RookeryCliff.Level(Low, s) : y - (h.ledge == Low ? MarketDeck : 3.1f);
         int seed = Mathf.RoundToInt(h.x * 11f) + Mathf.RoundToInt(y * 97f);
         p.buildings.Add(new SettlementBuilding(at, -into, h.wide, deep, y + 0.1f, h.eaves, drop, RookeryParts.White, RookeryParts.Turf, h.lean, h.chimney, seed, new SettlementHousehold(h.use, h.name, h.use is "home" or "inn", h.trade, h.standing), VillageWalling.Rubble, h.kit, U(seed, 9001) < 0.5f));
-        p.rooms.Add(new RookeryFace.Room(s - h.wide * 0.5f, s + h.wide * 0.5f, y, y + h.eaves + 0.45f));
+        float reach = h.wide * 0.5f / (Vector2.Distance(Flat(Rock(h.ledge, s - 2f, y)), Flat(Rock(h.ledge, s + 2f, y))) / 4f);
+        p.rooms.Add(new RookeryFace.Room(s - reach, s + reach, y, y + h.eaves + 0.45f));
     }
 
     static void Hut(RookPlan p, Vector2 at, Vector2 front, float wide, float deep, string name)
@@ -232,7 +237,7 @@ public static class RookeryLanding
         {
             float s = Mathf.Lerp(s0, s1, i / (float)n), wide = RookeryCliff.Wide(ledge, s), taken = 0f;
             foreach (var r in p.rooms)
-                if (Mathf.Abs(r.low - RookeryCliff.Level(ledge, s)) < 1.2f) taken = Mathf.Max(taken, (RookeryParts.Rock + (r.high - r.low > 9f ? 2.1f : 0.35f)) * Mathf.Clamp01(1f - Mathf.Max(0f, Mathf.Max(r.from - s, s - r.to) - 0.9f) / 2.2f));
+                if (Mathf.Abs(r.low - RookeryCliff.Level(ledge, s)) < 1.2f && (r.high - r.low < 9f || ledge == CliffLedge.HallLedge)) taken = Mathf.Max(taken, (RookeryParts.Rock + (r.high - r.low > 9f ? 4.4f : 0.55f)) * Mathf.Clamp01(1f - Mathf.Max(0f, Mathf.Max(r.from - s, s - r.to) - 1.5f) / 2f));
             float half = Mathf.Min(most, (wide - 0.35f - taken) * 0.5f);
             line.Add(RookeryCliff.On(ledge, s, taken + 0.05f + half));
             halves.Add(half);
@@ -259,10 +264,11 @@ public static class RookeryLanding
         Way(p, MarketName, RookWay.Deck, 1.5f, steps.ToArray());
         Way(p, "the market steps", RookWay.Path, 1.6f, OnGround(Beside(273f, MarketOut + 2.2f, 3f)), Beside(273f, MarketOut - 0.3f, MarketDeck), Beside(273f, 3.6f, MarketDeck));
         var gut = new List<Vector3>();
-        for (float x = MarketFrom + 1f; x >= 199.5f; x -= 2.2f) gut.Add(OnGround(Beside(x, x > 240f ? 2.8f : 2.55f, FootHigh(x))));
+        for (float x = MarketFrom - 2.6f; x >= 199.5f; x -= 2.2f) gut.Add(OnGround(Beside(x, x > 240f ? 2.8f : 2.55f, FootHigh(x))));
         Way(p, GutName, RookWay.Lane, 0.72f, gut.ToArray());
-        Way(p, "the beach path", RookWay.Path, 0.95f, Ground(V(gut[^1].x, gut[^1].z), V(199.5f, 326f), V(203f, 317f), V(212f, 308.8f), V(224f, 307.8f), V(240f, 309.6f), V(262f, 312f), V(283f, 316f)));
-        Way(p, "the well path", RookWay.Path, 0.8f, Ground(V(240.6f, gut[2].z - 0.6f), V(243f, 334f), V(244f, 322f), V(241f, 309.8f)));
+        Way(p, "the market's west steps", RookWay.Path, 0.9f, Beside(MarketFrom + 1f, 3.6f, MarketDeck), OnGround(Beside(MarketFrom - 1.6f, 3f, 3.1f)), gut[0]);
+        Way(p, "the beach path", RookWay.Path, 1.2f, Ground(V(gut[^1].x, gut[^1].z), V(199.5f, 326f), V(203f, 317f), V(212f, 308.8f), V(224f, 307.8f), V(240f, 309.6f), V(262f, 312f), V(283f, 316f)));
+        Way(p, "the well path", RookWay.Path, 1.15f, Ground(V(gut[0].x + 0.6f, gut[0].z - 1f), V(243f, 334f), V(244f, 322f), V(241f, 309.8f)));
         Vector3 stair = RookeryCliff.On(CliffLedge.FirstFlight, from + 1.2f, 1.35f);
         Way(p, "Stairfoot", RookWay.Street, 1.9f, Ground(V(283f, 318.5f), V(292f, 324.5f), V(299f, 328.6f), V(stair.x - 2f, stair.z - 1.2f), V(stair.x, stair.z)));
         Way(p, "the market's east steps", RookWay.Path, 1.1f, Beside(MarketTo - 1.6f, 3.6f, MarketDeck), OnGround(Beside(293.5f, 4.4f, 3.2f)), G(298f, 330f));
@@ -271,19 +277,25 @@ public static class RookeryLanding
         string[] names = { "the First Flight", "", "the Second Flight", "", "the Third Flight", "the Fourth Flight", "the Fifth Flight" };
         for (int k = 0; k <= (int)CliffLedge.FifthFlight; k++)
             if (names[k] != "") Along(p, names[k], RookWay.Stair, (CliffLedge)k, from + 0.6f, to - 0.6f, 1.1f);
+        float nest0 = RookeryCliff.AlongAt(187.4f), nest1 = RookeryCliff.AlongAt(200.6f), nest2 = RookeryCliff.AlongAt(203.2f);
+        Along(p, NestName, RookWay.Stair, CliffLedge.FirstFlight, nest0, nest1, 1.1f);
+        Along(p, "the upper Nest Stair", RookWay.Stair, CliffLedge.SecondFlight, nest0, nest2, 1.1f);
+        Way(p, "the Nest Stair's foot", RookWay.Lane, 1f, OnGround(RookeryCliff.On(CliffLedge.FirstFlight, nest1, 1.3f)), G(gut[^1].x, gut[^1].z));
         void Turn(string name, CliffLedge a, CliffLedge b, float s) => Way(p, name, RookWay.Stair, 1f, RookeryCliff.On(a, s, 1.3f), RookeryCliff.On(b, s, 1.3f));
         Turn("the Low Turn", CliffLedge.FirstFlight, CliffLedge.SecondFlight, to - 1.2f);
         Turn("the High Turn", CliffLedge.SecondFlight, CliffLedge.ThirdFlight, from + 1.2f);
         Turn("the Third Turn", CliffLedge.ThirdFlight, CliffLedge.FourthFlight, to - 1.2f);
         Turn("the Fourth Turn", CliffLedge.FourthFlight, CliffLedge.FifthFlight, from + 1.2f);
+        Turn("the Nest Turn", CliffLedge.FirstFlight, CliffLedge.SecondFlight, nest0 + 0.6f);
+        Turn("the Grandmother's Turn", CliffLedge.SecondFlight, CliffLedge.HighGallery, nest2 - 0.3f);
         Turn("the Hall Turn", CliffLedge.FifthFlight, CliffLedge.HallLedge, to - 1.2f);
-        Along(p, LowName, RookWay.Gallery, Low, RookeryCliff.AlongAt(196.5f), RookeryCliff.AlongAt(352f), 1.45f);
-        Along(p, HighName, RookWay.Gallery, High, RookeryCliff.AlongAt(206f), RookeryCliff.AlongAt(353.5f), 1.35f);
+        Along(p, LowName, RookWay.Gallery, Low, RookeryCliff.AlongAt(187f), RookeryCliff.AlongAt(352f), 1.45f);
+        Along(p, HighName, RookWay.Gallery, High, RookeryCliff.AlongAt(202.6f), RookeryCliff.AlongAt(353.5f), 1.35f);
         Along(p, "Hath Ledge", RookWay.Gallery, CliffLedge.HallLedge, to - 2f, RookeryCliff.AlongAt(368f), 1.3f);
         Along(p, "the hall's terrace", RookWay.Street, CliffLedge.HallLedge, RookeryCliff.AlongAt(367f), RookeryCliff.AlongAt(416f), 2.6f);
         Along(p, CountName, RookWay.Stair, CliffLedge.CountStair, RookeryCliff.AlongAt(338.5f), RookeryCliff.AlongAt(375f), 1f);
         float turn = RookeryCliff.AlongAt(374.5f);
-        Way(p, "the Count Stair's foot", RookWay.Stair, 0.95f, RookeryCliff.On(CliffLedge.CountStair, turn, 1f), RookeryCliff.On(CliffLedge.HallLedge, turn, 2.5f));
+        Way(p, "the Count Stair's foot", RookWay.Stair, 0.95f, RookeryCliff.On(CliffLedge.CountStair, turn, 1f), RookeryCliff.On(CliffLedge.HallLedge, turn, 6f));
     }
 
     static void Doors(RookPlan p)
@@ -314,7 +326,7 @@ public static class RookeryLanding
 
     static void Stalls(RookPlan p)
     {
-        foreach (float x in new[] { 246.5f, 251.8f, 256.4f, 262.6f, 267f, 279.4f, 284.4f })
+        foreach (float x in new[] { 246.6f, 251.2f, 255.4f, 260.8f, 265f, 278.6f, 282.6f, 287.2f })
         {
             float s = RookeryCliff.AlongAt(x);
             var at = Beside(x, MarketOut - 1.75f, MarketDeck);
@@ -355,7 +367,7 @@ public static class RookeryLanding
             for (int k = i + 1; k < p.buildings.Count; k++)
             {
                 SettlementBuilding a = p.buildings[i], b = p.buildings[k];
-                if (a.floor > b.floor + b.eaves + 0.5f || b.floor > a.floor + a.eaves + 0.5f) continue;
+                if (a.floor > b.floor + b.eaves + 0.25f || b.floor > a.floor + a.eaves + 0.25f) continue;
                 if (Edge(b).Any(q => OffPlot(a, q) < 0f)) said.Add($"{a.household.name} and {b.household.name} overlap");
             }
         foreach (var w in p.ways)
@@ -390,7 +402,8 @@ public static class RookeryLanding
     {
         foreach (var b in Plan.buildings)
         {
-            float x = b.wide * 0.5f - 0.4f, z0 = b.kit == RookeryLandingKit.NestHut ? 0.75f : 0.65f, z1 = b.deep - (b.kit == RookeryLandingKit.NestHut ? 0.75f : 0f);
+            bool hut = b.kit == RookeryLandingKit.NestHut;
+            float x = b.wide * 0.5f - (hut ? 0.4f : 0.05f), z0 = hut ? 0.75f : 0.65f, z1 = b.deep + (hut ? -0.75f : 0.6f);
             Vector2 P(float a, float z) => b.at + b.Across * a + b.front * (b.deep * 0.5f - z);
             yield return (new[] { P(-x, z0), P(x, z0), P(x, z1), P(-x, z1) }, b.floor);
         }

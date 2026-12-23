@@ -136,7 +136,7 @@ public static class RookeryParts
         Skin(g, f, low, 0.045f, GrownShown.Whole, Bare, false);
         Skin(g, f, low, 0f, GrownShown.Plain, White, false);
         g.within = true;
-        Skin(g, f, 0f, f.thick + 0.02f, GrownShown.Always, CityLooks.Lining, true);
+        Skin(g, f, 0f, f.thick + 0.09f, GrownShown.Always, CityLooks.Lining, true);
         g.within = false;
     }
 
@@ -144,7 +144,7 @@ public static class RookeryParts
     {
         var xs = new List<float> { f.from, f.to };
         var ys = new List<float> { low, f.high };
-        for (int k = 1; k < 12; k++) xs.Add(Mathf.Lerp(f.from, f.to, k / 12f));
+        for (int k = 1; k < 26; k++) xs.Add(Mathf.Lerp(f.from, f.to, k / 26f));
         foreach (var h in f.holes)
         {
             xs.Add(h.at - h.wide * 0.5f);
@@ -183,7 +183,7 @@ public static class RookeryParts
             var p = f.At(x, y);
             var q = f.At(to, y);
             var way = q - p;
-            float jog = 0.09f * (U(seed, n, 8822) - 0.5f), thick = high * (0.85f + 0.3f * U(seed, n, 8823)), deep = jut + f.thick + 0.1f;
+            float jog = 0.09f * (U(seed, n, 8822) - 0.5f), thick = high * (0.85f + 0.3f * U(seed, n, 8823)), deep = jut + f.thick * 0.85f;
             var turn = Quaternion.LookRotation(new Vector3(-way.z, 0f, way.x).normalized, Vector3.up);
             r.Add(SolidShape.Box, look, (p + q) * 0.5f + turn * new Vector3(0f, thick * 0.5f, deep * 0.5f - jut - jog), new Vector3(way.magnitude + 0.05f, thick, deep), turn * Quaternion.Euler(-3f, 0f, 1.5f * (U(seed, n, 8824) - 0.5f)));
             x = to;
@@ -217,11 +217,11 @@ public static class RookeryParts
             }
         var was = g.shown;
         g.shown = GrownShown.Whole;
-        for (int i = 0; i < across * 4; i++)
+        for (int i = 0; i < across * 7; i++)
         {
-            float t = (i + 0.5f * U(seed, i, 8835)) / 4f;
+            float t = (i + 0.5f * U(seed, i, 8835)) / 7f;
             var p = Vector3.Lerp(P((int)t, 0), P(Mathf.Min(across, (int)t + 1), 0), t - (int)t);
-            float wide = 0.07f + 0.06f * U(seed, i, 8836), length = hang * (0.35f + 0.85f * U(seed, i, 8837));
+            float wide = 0.045f + 0.045f * U(seed, i, 8836), length = hang * (0.3f + 0.75f * U(seed, i, 8837));
             Tuft(g, p + new Vector3(0f, 0.06f, -0.01f), new Vector3(0.1f * (U(seed, i, 8838) - 0.5f), -length, -0.04f), wide, U(seed, i, 8839) < 0.62f ? Straw : Turf);
         }
         for (int i = 0; i < across; i++)
@@ -289,7 +289,7 @@ public static class RookeryParts
                 if (h.high - next < 0.2f) next = h.high;
                 float x = h.at + s * (h.wide * 0.5f + wide * 0.5f - 0.01f);
                 var side = f.Side(x, y);
-                r.Add(SolidShape.Box, Black, f.At(x, h.low + (y + next) * 0.5f, 0.05f) + new Vector3(-side.z, 0f, side.x) * 0.2f, new Vector3(wide, next - y - 0.014f, 0.42f), Quaternion.LookRotation(new Vector3(-side.z, 0f, side.x), Vector3.up));
+                r.Add(SolidShape.Box, Black, f.At(x, h.low + (y + next) * 0.5f, 0.05f) + new Vector3(-side.z, 0f, side.x) * 0.1f, new Vector3(wide, next - y - 0.014f, 0.28f), Quaternion.LookRotation(new Vector3(-side.z, 0f, side.x), Vector3.up));
                 y = next;
             }
         }
@@ -308,7 +308,7 @@ public static class RookeryParts
             }
         g.Tube(new[] { top - Vector3.up * 0.02f, top + Vector3.up * 0.1f * size, top + Vector3.up * 0.15f * size }, t => (0.09f + 0.13f * t) * size, 9, (_, _) => Black);
         g.Tube(new[] { top + Vector3.up * 0.14f * size, top + Vector3.up * 0.24f * size, top + new Vector3(0.02f, 0.4f, 0f) * size }, t => 0.075f * (1f - 0.9f * t) * size, 6, (_, _) => Flame);
-        r.Glow(SolidShape.Dome, Flame, top + Vector3.up * 0.32f * size, Vector3.one * 0.55f * size, Quaternion.identity);
+        r.Glow(SolidShape.Dome, Flame, g.at + g.turn * top + Vector3.up * 0.32f * size, Vector3.one * 0.55f * size, Quaternion.identity);
     }
 
     public static void Basket(Grown g, Vector3 at, float size, int seed, string full = Egg)
@@ -379,7 +379,7 @@ public static class RookeryParts
         }
     }
 
-    public static void Sack(Grown g, Vector3 at, float size, int seed, string look = CityLooks.OldPlait, float lie = 0f)
+    public static void Sack(Grown g, Vector3 at, float size, int seed, string look = CityLooks.Cloth, float lie = 0f)
     {
         var way = Quaternion.Euler(lie, 57f * seed, 0f) * Vector3.up;
         g.Tube(new[] { at, at + way * size * 0.5f, at + way * size * 1.05f, at + way * size * 1.2f, at + way * size * 1.36f }, t => size * (t < 0.6f ? 0.42f + 0.1f * Mathf.Sin(4f * t) : t < 0.8f ? 0.17f : 0.24f), 8, (_, _) => look, (a, t) => 1f + 0.06f * Mathf.Sin(2f * a + seed + 4f * t));

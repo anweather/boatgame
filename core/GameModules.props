@@ -236,11 +236,13 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryBirds.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryFace.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryParts.cs"                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/RookeryRooms.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryLandingKit.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryLandingWorks.cs"               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/RookeryCliff.cs"              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/RookeryLandingGround.cs"      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/RookeryLanding.cs"           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Villages/RookeryWalks.cs"           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkKit.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CityLookSources.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CityNight.cs"                       Module="islandmaker" />

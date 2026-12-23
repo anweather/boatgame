@@ -8,6 +8,8 @@ public static class RookeryFace
     const string White = "rookery.guano", Streak = CityLooks.CliffStreak, Bare = CityLooks.CliffBare, Deep = CityLooks.CliffDeep, Black = "rookery.basalt", Turf = CityLooks.CliffTurf, Straw = "rookery.tussock";
     public const float Bed = 1.42f, Stretch = 18f;
 
+    public const float Rim = 0.33f;
+
     public readonly struct Room
     {
         public readonly float from, to, low, high;
@@ -20,7 +22,7 @@ public static class RookeryFace
             this.high = high;
         }
 
-        public bool Open(float s, float y) => s > from + 0.55f && s < to - 0.55f && y > low - 0.6f && y < high - 0.35f;
+        public bool Open(float s, float y) => s > from + Rim && s < to - Rim && y > low - 0.6f && y < high - 0.35f;
 
         public float Near(float s, float y) => Mathf.Max(Mathf.Max(from - s, s - to), Mathf.Max(low - 0.8f - y, y - high - 0.4f));
     }
@@ -45,6 +47,7 @@ public static class RookeryFace
         }
         float x = RookeryCliff.Foot(s).x;
         most = Mathf.Max(most, 0.92f * Smooth((s - RookeryCliff.FlightFrom + 2.5f) / 2f) * Smooth((RookeryCliff.FlightTo + 2.5f - s) / 2f) * Smooth((49f - y) / 2f) * Smooth((y - 2f) / 2f));
+        most = Mathf.Max(most, 0.9f * Smooth((x - 184f) / 2f) * Smooth((204f - x) / 2f) * Smooth((21f - y) / 2f) * Smooth((y - 1.5f) / 2f));
         most = Mathf.Max(most, Smooth((x - 197f) / 5f) * Smooth((294f - x) / 5f) * Smooth((8.5f - y) / 2f));
         return Mathf.Max(most, Smooth((x - 377f) / 4f) * Smooth((412f - x) / 4f) * Smooth((y - 44f) / 1.5f) * Smooth((63f - y) / 2f));
     }
@@ -204,10 +207,21 @@ public static class RookeryFace
     static void Sheet(Grown g, float s0, float s1, float step, bool fine, List<Room> rooms)
     {
         int n = Mathf.Max(1, Mathf.RoundToInt((s1 - s0) / step));
-        List<Row> last = null;
+        var cuts = new List<float>();
+        foreach (var room in rooms)
+            foreach (float e in new[] { room.from + Rim, room.to - Rim })
+                if (e > s0 + 0.02f && e < s1 - 0.02f) cuts.Add(e);
+        var at_ = new List<float>(cuts);
         for (int i = 0; i <= n; i++)
         {
-            float s = Mathf.Lerp(s0, s1, i / (float)n), before = Mathf.Lerp(s0, s1, (i - 0.5f) / n);
+            float s = Mathf.Lerp(s0, s1, i / (float)n);
+            if (i == 0 || i == n || !cuts.Exists(c => Mathf.Abs(c - s) < step * 0.35f)) at_.Add(s);
+        }
+        at_.Sort();
+        List<Row> last = null;
+        for (int i = 0; i < at_.Count; i++)
+        {
+            float s = at_[i], before = i == 0 ? s : (s + at_[i - 1]) * 0.5f;
             var rows = Column(s, fine, rooms);
             if (last != null)
                 for (int j = 1; j < rows.Count; j++)

@@ -68,27 +68,38 @@ public static class RookeryLandingKit
 
     static FrontForm Front(SettlementBuilding h, float bow, float inset = 0.2f) => new() { from = inset, to = h.wide - inset, high = h.eaves, bow = bow, seed = h.seed };
 
-    static void Cave(KitRecipe r, float x0, float x1, float z0, float z1, float high, bool walled = true)
+    static void Rooms(KitRecipe r, Grown g, SettlementBuilding h, FrontForm f, float x0, float x1, float back, bool tall, float high)
     {
-        r.Within = true;
-        r.Begin(KitPart.Floor, RookeryParts.Burrow);
-        r.Box(RookeryParts.Burrow, new Vector3(x0 - 0.3f, -0.08f, z0), new Vector3(x1 + 0.3f, FloorTop, z1 + 0.1f));
-        r.Begin(KitPart.Wall, RookeryParts.Bare);
-        r.Box(RookeryParts.Bare, new Vector3(x0 - 0.35f, high, z0), new Vector3(x1 + 0.35f, high + 0.1f, z1 + 0.2f));
-        r.Box(RookeryParts.Bare, new Vector3(x0 - 0.35f, 0f, z1), new Vector3(x1 + 0.35f, high, z1 + 0.12f));
-        r.Box(RookeryParts.Bare, new Vector3(x0 - 0.35f, 0f, z0), new Vector3(x0 - 0.2f, high, z1));
-        r.Box(RookeryParts.Bare, new Vector3(x1 + 0.2f, 0f, z0), new Vector3(x1 + 0.35f, high, z1));
-        r.Within = false;
+        float middle = h.wide * 0.5f, z0 = f.Z(middle, 0f) + f.thick + 0.05f;
+        bool lived = RookeryRooms.Households.TryGetValue(h.household.name, out var own) || RookeryRooms.Households.TryGetValue(h.household.use, out own);
+        if (!lived) own = ("bed hearth", "", "birds");
+        var low = new RoomForm { x0 = x0, x1 = x1, z0 = z0, z1 = back, y = 0f, high = tall ? (Storey - 0.05f) / 0.62f : high, stair = tall, stairLeft = U(h.seed, 12, 8901) < 0.5f, open = tall };
+        RookeryRooms.Cut(r, g, low, h.seed);
+        RookeryRooms.Floored(r, low, RookeryParts.Burrow, 0.1f);
+        RookeryRooms.Mat(r, low, h.household.standing, h.seed);
+        RookeryRooms.Furnish(r, g, low, own.down, own.hooks, h.seed);
+        r.Glow(SolidShape.Dome, RookeryParts.Flame, new Vector3(middle, 1.9f, (z0 + back) * 0.5f), Vector3.one * 0.35f, Quaternion.identity);
+        if (!tall) return;
+        var up = new RoomForm { x0 = x0, x1 = x1, z0 = z0 + 0.12f, z1 = back, y = Storey, high = f.high - Storey - 0.05f };
+        RookeryRooms.Cut(r, g, up, h.seed + 5);
+        float a = low.stairLeft ? x0 - 0.2f : x1 - RookeryRooms.StairWide - 0.02f, b = low.stairLeft ? x0 + RookeryRooms.StairWide + 0.02f : x1 + 0.2f;
+        RookeryRooms.Floored(r, up, CityLooks.WornPlank, 0.13f, a, b, back - RookeryRooms.StairRun, back);
+        RookeryRooms.Stair(r, g, low, Storey, h.seed);
+        RookeryRooms.Joists(g, low, Storey - 0.13f, h.seed);
+        up.stair = true;
+        up.stairLeft = low.stairLeft;
+        RookeryRooms.Furnish(r, g, up, own.up, "lamp", h.seed + 9);
+        r.Glow(SolidShape.Dome, RookeryParts.Flame, new Vector3(middle, Storey + 1.7f, (z0 + back) * 0.5f), Vector3.one * 0.35f, Quaternion.identity);
     }
 
     static void Entered(KitRecipe r, FrontForm f, FrontHole door, float inner0, float inner1, float back, string leaf, bool pair = false)
     {
-        float face = f.Z(door.at, 1f), plane = face + f.thick + 0.09f + TimberParts.LeafThick, front = plane + (leaf == null ? 0.1f : KitRecipe.Body + (pair ? 0.5f : 1f) * door.wide * 0.62f), half = door.wide * 0.5f;
+        float face = f.Z(door.at, 1f), plane = face + f.thick + 0.16f + TimberParts.LeafThick, front = plane + (leaf == null ? 0.1f : KitRecipe.Body + (pair ? 0.5f : 1f) * door.wide * 0.62f), half = door.wide * 0.5f;
         r.Door(door.at, door.wide, Mathf.Min(door.high, 3.4f), face, FloorTop);
         r.Threshold(new Vector3(door.at - half + 0.08f, FloorTop, face), new Vector3(door.at + half - 0.08f, FloorTop + 1.98f, front), face);
         r.Room(new Vector3(inner0, FloorTop, front), new Vector3(inner1, FloorTop + 1.98f, back));
         r.Begin(KitPart.Footing, Black);
-        r.Box(Black, new Vector3(door.at - half - 0.12f, -0.1f, face - 0.3f), new Vector3(door.at + half + 0.12f, FloorTop - 0.005f, face + f.thick + 0.1f));
+        r.Box(Black, new Vector3(door.at - half - 0.12f, -0.2f, face - 0.3f), new Vector3(door.at + half + 0.12f, FloorTop - 0.005f, face + f.thick + 0.1f));
         if (leaf != null) TimberParts.Hang(r, leaf, door.at, plane, door.wide - 0.03f, Mathf.Min(LeafHigh, door.high - 0.05f), FloorTop, face, 1, pair);
     }
 
@@ -127,24 +138,6 @@ public static class RookeryLandingKit
         }
     }
 
-    static void Furnished(KitRecipe r, Grown g, float x0, float x1, float back, int seed, bool wide)
-    {
-        r.Within = true;
-        g.within = true;
-        float bed = Mathf.Min(1.9f, (x1 - x0) * 0.5f);
-        r.Begin(KitPart.Plank, Black);
-        r.Box(Black, new Vector3(x0 - 0.2f, 0.4f, back + 0.08f), new Vector3(x0 + bed, 0.54f, back + 1f));
-        r.Box(RookeryParts.Feather, new Vector3(x0 - 0.1f, 0.54f, back + 0.12f), new Vector3(x0 + bed - 0.15f, 0.72f, back + 0.98f));
-        r.Box(seed % 3 == 0 ? Yolk : RookeryParts.Streak, new Vector3(x0 + 0.35f, 0.55f, back + 0.1f), new Vector3(x0 + 0.75f, 0.74f, back + 1f));
-        r.Box(Black, new Vector3(x1 - 0.9f, 0.68f, back + 0.12f), new Vector3(x1 + 0.2f, 0.78f, back + 0.9f));
-        r.Box(Black, new Vector3(x1 - 0.55f, 0f, back + 0.3f), new Vector3(x1 - 0.25f, 0.68f, back + 0.65f));
-        RookeryParts.Basket(g, new Vector3(x1 - 0.35f, 0.78f, back + 0.5f), 0.32f, seed);
-        RookeryParts.OilBowl(r, g, new Vector3((x0 + x1) * 0.5f + 0.35f, 0f, back + 0.5f), 1.05f);
-        if (wide) RookeryParts.Sack(g, new Vector3(x1 - 1.3f, 0f, back + 0.45f), 0.6f, seed);
-        r.Within = false;
-        g.within = false;
-    }
-
     static void House(KitRecipe r, Grown g, SettlementBuilding h, Func<Vector2, float> ground)
     {
         bool tall = Tall(h);
@@ -179,11 +172,9 @@ public static class RookeryLandingKit
         if (h.chimney) Flue(g, new Vector3(f.from + 0.16f * h.wide, f.high + 0.3f, f.rock + 0.15f), 1.25f, h.seed);
         if (Mathf.Abs(U(h.seed, 9, 8901)) < 0.6f) RookeryParts.OilBowl(r, g, f.At(middle + 0.95f, 1.75f, 0.2f), 0.12f, 0.8f);
         DoorSteps(r, f, door, ground);
-        float back = h.deep - 0.25f, z0 = f.Z(f.from + 0.7f, 0f) + 0.2f, x0 = 0.95f, x1 = h.wide - 0.95f;
-        Cave(r, x0, x1, f.Z(middle, 0f) + f.thick, back, tall ? Storey - 0.12f : 2.6f);
-        Entered(r, f, door, x0 + 0.35f, x1 - 0.35f, back - 1.45f, LeafOf(h));
-        Furnished(r, g, x0, x1, back - 1.1f, h.seed, h.wide > 6.2f);
-        if (z0 < 0f) r.Shut("never");
+        float back = h.deep - 0.25f, x0 = 0.55f, x1 = h.wide - 0.55f;
+        Rooms(r, g, h, f, x0, x1, back, tall, 2.75f);
+        Entered(r, f, door, x0 + 1.3f, x1 - 1.3f, back - 1.35f, LeafOf(h));
     }
 
     static void Balcony(KitRecipe r, Grown g, FrontForm f, float x0, float x1, float y, float out_, int seed)
@@ -243,10 +234,10 @@ public static class RookeryLandingKit
         }
         var was = g.shown;
         g.shown = GrownShown.Whole;
-        for (int i = 0; i < n * 4; i++)
+        for (int i = 0; i < n * 7; i++)
         {
-            var p = Vector3.Lerp(P(i / 4, 0, 0f), P(i / 4 + 1, 0, 0f), (i % 4) / 4f);
-            RookeryParts.Tuft(g, p, new Vector3(0.08f * (U(seed, i, 8935) - 0.5f), -0.25f - 0.25f * U(seed, i, 8936), -0.05f), 0.06f, i % 3 == 0 ? CityLooks.Thatch : Straw);
+            var p = Vector3.Lerp(P(i / 7, 0, 0f), P(i / 7 + 1, 0, 0f), (i % 7) / 7f);
+            RookeryParts.Tuft(g, p, new Vector3(0.1f * (U(seed, i, 8935) - 0.5f), -0.16f - 0.24f * U(seed, i, 8936), -0.05f), 0.04f, i % 3 == 0 ? CityLooks.Thatch : Straw);
         }
         g.shown = was;
     }
@@ -342,9 +333,9 @@ public static class RookeryLandingKit
         }
         r.Within = true;
         r.Begin(KitPart.Floor, RookeryParts.Burrow);
-        r.Box(RookeryParts.Burrow, new Vector3(0.8f, -0.1f, face + thick), new Vector3(h.wide - 0.8f, FloorTop, h.deep - 0.75f));
+        r.Box(RookeryParts.Burrow, new Vector3(0.8f, -0.2f, face + thick), new Vector3(h.wide - 0.8f, FloorTop, h.deep - 0.75f));
         r.Within = false;
-        float plane = face + thick + 0.05f + TimberParts.LeafThick, start = plane + KitRecipe.Body + 0.62f, back = h.deep - 1.85f;
+        float plane = face + thick + 0.17f + TimberParts.LeafThick, start = plane + KitRecipe.Body + 0.62f, back = h.deep - 1.85f;
         r.Door(h.wide * 0.5f, 1f, DoorHigh, face, FloorTop);
         r.Threshold(new Vector3(h.wide * 0.5f - 0.44f, FloorTop, face), new Vector3(h.wide * 0.5f + 0.44f, FloorTop + 1.96f, start), face);
         r.Room(new Vector3(1.25f, FloorTop, start), new Vector3(h.wide - 1.25f, FloorTop + 1.96f, back));
@@ -431,17 +422,9 @@ public static class RookeryLandingKit
         Sign(r, g, new Vector3(x0 + 0.95f, 2.42f, z - 0.12f), trade, h.seed);
         RookeryParts.OilBowl(r, g, f.At(middle - 1.15f, 1.7f, 0.2f), 0.12f, 0.9f);
         DoorSteps(r, f, door, ground);
-        float back = h.deep - 0.25f, i0 = 0.85f, i1 = h.wide - 0.85f;
-        Cave(r, i0, i1, f.Z(middle, 0f) + f.thick, back, 2.7f);
-        Entered(r, f, door, i0 + 0.35f, i1 - 0.35f, back - 1.3f, LeafOf(h), true);
-        r.Within = true;
-        g.within = true;
-        r.Begin(KitPart.Plank, Black);
-        foreach (float y in new[] { 0.7f, 1.35f, 1.95f }) r.Box(Black, new Vector3(i0, y, back - 0.55f), new Vector3(i1, y + 0.09f, back));
-        for (int k = 0; k < 7; k++) RookeryParts.Basket(g, new Vector3(Mathf.Lerp(i0 + 0.4f, i1 - 0.4f, k / 6f), k % 2 == 0 ? 0.79f : 1.44f, back - 0.3f), 0.36f, h.seed + k, trade == "egg seller" ? RookeryParts.Egg : trade == "feather seller" ? RookeryParts.Feather : null);
-        RookeryParts.OilBowl(r, g, new Vector3(middle, 0f, back - 0.75f), 1.1f);
-        g.within = false;
-        r.Within = false;
+        float back = h.deep - 0.25f;
+        Rooms(r, g, h, f, 0.6f, h.wide - 0.6f, back, false, 2.85f);
+        Entered(r, f, door, 1.9f, h.wide - 1.9f, back - 1.35f, LeafOf(h), true);
     }
 
     static void Goods(KitRecipe r, Grown g, FrontForm f, string trade, FrontHole counter, int seed)
@@ -516,10 +499,10 @@ public static class RookeryLandingKit
         Sign(r, g, new Vector3(middle - 1.7f, Storey - 0.25f, f.Z(middle, 2f) - 1.25f), "inn", h.seed);
         foreach (float s in new[] { -1f, 1f }) RookeryParts.OilBowl(r, g, f.At(middle + s * 1.15f, 1.85f, 0.22f), 0.12f, 1f);
         DoorSteps(r, f, door, ground);
-        float back = h.deep - 0.25f, x0 = 0.95f, x1 = h.wide - 0.95f;
-        Cave(r, x0, x1, f.Z(middle, 0f) + f.thick, back, Storey - 0.14f);
-        Entered(r, f, door, x0 + 0.35f, x1 - 0.35f, back - 1.5f, LeafOf(h), true);
-        Furnished(r, g, x0, x1, back - 1.1f, h.seed, true);
+        float back = h.deep - 0.25f;
+        Rooms(r, g, h, f, 0.7f, h.wide - 0.7f, back, true, 2.8f);
+        RookeryRooms.InnTables(r, new RoomForm { x0 = 0.7f, x1 = h.wide - 0.7f, z0 = 0.8f, z1 = back }, h.seed);
+        Entered(r, f, door, middle - 1.3f, middle + 1.3f, back - 1.35f, LeafOf(h), true);
     }
 
     static void Lift(KitRecipe r, Grown g, SettlementBuilding h, Func<Vector2, float> ground)
@@ -533,15 +516,9 @@ public static class RookeryLandingKit
         RookeryParts.Jambs(r, f, door, 0.4f);
         RookeryParts.Brow(r, g, f, 0.5f, 0.6f, h.seed + 11);
         DoorSteps(r, f, door, ground);
-        float back = h.deep - 0.25f, x0 = 0.8f, x1 = h.wide - 0.8f;
-        Cave(r, x0, x1, f.Z(middle, 0f) + f.thick, back, 2.6f);
-        Entered(r, f, door, x0 + 0.35f, x1 - 0.35f, back - 1.35f, LeafOf(h), true);
-        r.Within = true;
-        g.within = true;
-        RookeryParts.OilBowl(r, g, new Vector3(x1 - 0.2f, 0f, back - 0.4f), 1.1f);
-        g.Tube(new[] { new Vector3(x0 + 0.1f, 0.85f, back - 0.6f), new Vector3(x1 - 0.7f, 0.85f, back - 0.6f) }, _ => 0.24f, 9, (_, j) => j % 2 == 0 ? CityLooks.Rope : Scrub);
-        r.Within = false;
-        g.within = false;
+        float back = h.deep - 0.25f;
+        Rooms(r, g, h, f, 0.5f, h.wide - 0.5f, back, false, 2.65f);
+        Entered(r, f, door, 1.6f, h.wide - 1.6f, back - 1.35f, LeafOf(h), true);
         float top = LiftHigh, edge = out_ + 2.1f, tip = out_;
         var head = new Vector3(middle, top, tip);
         foreach (float s in new[] { -1f, 1f })
@@ -632,10 +609,13 @@ public static class RookeryLandingKit
         Perch(g, f, f.high + 1.4f, 0.2f, h.seed + 3, 0.55f);
         foreach (float x in new[] { -6.75f, -2.25f, 2.25f, 6.75f }) RookeryParts.OilBowl(r, g, new Vector3(middle + x, 0f, f.Z(middle + x, 0f) - 1.15f), 1.35f, 1.9f);
         float back = h.deep - 0.4f, x0 = 2f, x1 = h.wide - 2f, face = f.Z(middle, 1f), start = face + f.thick + 0.45f;
-        Cave(r, x0, x1, face + f.thick, back, 6f);
+        var nave = new RoomForm { x0 = x0, x1 = x1, z0 = face + f.thick - 0.02f, z1 = back, y = 0f, high = 7.6f };
+        RookeryRooms.Cut(r, g, nave, h.seed);
+        RookeryRooms.Floored(r, nave, RookeryParts.Deep, 0.1f);
+        RookeryRooms.Nave(r, g, nave, h.seed);
         r.Door(middle, wide, 3.4f, face, FloorTop);
         for (int k = -1; k <= 1; k++) r.Threshold(new Vector3(middle + each * k - wide * 0.5f + 0.1f, FloorTop, f.Z(middle + each * k, 1f)), new Vector3(middle + each * k + wide * 0.5f - 0.1f, FloorTop + 3.3f, start), f.Z(middle + each * k, 1f));
-        r.Room(new Vector3(x0 + 1.9f, FloorTop, start), new Vector3(x1 - 1.9f, FloorTop + 3.3f, back - 2.6f));
+        r.Room(new Vector3(middle - 3.2f, FloorTop, start), new Vector3(middle + 3.2f, FloorTop + 3.3f, back - 2.6f));
         r.Within = true;
         g.within = true;
         r.Begin(KitPart.Plank, Black);
