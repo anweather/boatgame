@@ -1044,6 +1044,7 @@
     <GameModuleFile Include="$(Game)Boats/BoatFire.cs"                                    Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatFittings.cs"                                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatKeepings.cs"                                Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/BoatKnocks.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatLevels.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatPatches.cs"                                 Module="boats" />
     <GameModuleFile Include="$(Game)Boats/BoatSane.cs"                                    Module="boats" />

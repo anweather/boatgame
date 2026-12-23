@@ -37,10 +37,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     Boat boat;
     public static BoatKeepings.Pieces ForgetOnTakeOver;
 
-    float struckSent = -100f, slamSentAt = -100f;
-    ushort strikes, slams, heardStrikes, heardSlams;
-    float struckBy, slamBy;
-    public const float SlamSentOver = 0.8f, SlamSentEvery = 0.35f;
+    readonly BoatKnocks knocks = new();
     readonly float[] sentSheet = { float.NaN, float.NaN, float.NaN }, sentSet = { float.NaN, float.NaN, float.NaN };
 
     public Boat Boat => boat != null ? boat : boat = GetComponent<Boat>();
@@ -117,11 +114,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     void Kept(Boat b)
     {
         if (b.remote) return;
-        var now = b.Keepings;
-        now.strikes = strikes;
-        now.slams = slams;
-        now.struckBy = struckBy;
-        now.slam = slamBy;
+        var now = knocks.Into(b.Keepings);
         var was = keepings.Value;
         bool moment = !was.written || !now.SameButMotion(was.kept);
         if (!moment && (GameClock.Time - motionKeptAt < MotionKeptEvery || now.Equals(was.kept))) return;
@@ -216,18 +209,7 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
         if (IsOwner)
         {
             Kept(b);
-            if (b.Afloat.StruckAt > struckSent)
-            {
-                struckSent = b.Afloat.StruckAt;
-                strikes++;
-                struckBy = b.Afloat.StruckBy;
-            }
-            if (b.Afloat.Slam > SlamSentOver && GameClock.Time - slamSentAt > SlamSentEvery)
-            {
-                slamSentAt = GameClock.Time;
-                slams++;
-                slamBy = b.Afloat.Slam;
-            }
+            knocks.Ran(b.Afloat.StruckAt, b.Afloat.StruckBy, b.Afloat.Slam, GameClock.Time);
             var r = new Vector4(b.Sail.sheet, b.Sail.set, b.Sail.Boom, b.Rudder.angle);
             if ((r - rig.Value).sqrMagnitude > 1e-4f) rig.Value = r;
             for (int k = 1; k < Mathf.Min(3, b.MastCount); k++)
@@ -436,20 +418,12 @@ public class NetBoat : NetworkBehaviour, ISharedBoat
     void Hear()
     {
         var k = keepings.Value.kept;
-        if (k.strikes != heardStrikes) Boat.Afloat.HeardStruck(k.struckBy);
-        if (k.slams != heardSlams) Boat.Afloat.HeardSlam(k.slam);
-        heardStrikes = k.strikes;
-        heardSlams = k.slams;
+        var (struck, slammed) = knocks.Heard(k);
+        if (struck) Boat.Afloat.HeardStruck(k.struckBy);
+        if (slammed) Boat.Afloat.HeardSlam(k.slam);
     }
 
-    void HeardAll()
-    {
-        var k = keepings.Value.kept;
-        strikes = heardStrikes = k.strikes;
-        slams = heardSlams = k.slams;
-        struckBy = k.struckBy;
-        slamBy = k.slam;
-    }
+    void HeardAll() => knocks.Begin(keepings.Value.kept, Boat.Afloat.StruckAt, GameClock.Time);
 
     public void TellIcebergStruck(Vector3 at, float closing) => IcebergStruckRpc(at, closing);
 
