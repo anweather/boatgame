@@ -1244,11 +1244,14 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     haze = max(haze, floorKept * FloorMelts * smoothstep(FloorMeltsFrom, FloorMeltsTo, far));
     float farShare = FarHeapShare(far);
     haze = lerp(haze, lerp(haze * FarHeapHazeKept, 1.0, smoothstep(FarHeapMeltsFrom, FarHeapMelted, far)), farShare);
+    float airOnly = saturate((FarHeapAir(far) * AgainstALowSun() - haze) / max(1.0 - haze, 1e-3));
+    float3 airBefore = behind * min(1.0, FarHeapMeltHeld / max(max(behind.r, max(behind.g, behind.b)), 1e-4));
     behind *= lerp(1.0, min(1.0, FarHeapMeltHeld * lerp(1.0, FarHeapDiscHeld, smoothstep(FarHeapDiscFrom, FarHeapDiscTo, mu)) / max(max(behind.r, max(behind.g, behind.b)), 1e-4)), farShare);
     [branch] if (_Afterglow.x > 0.0) behind = GlowMelts(behind, haze);
     float3 own = light / max(1.0 - transmit, 1e-4);
     light = lerp(light, FarCloudMeltsInto(d, behind * lerp(1.0, CastStrip, castSeen), own) * (1.0 - transmit), haze);
     [branch] if (rim > 0.0) light += rimSeen * haze * RimThroughHaze * (1.0 - farShare);
+    [branch] if (airOnly > 0.0) light = lerp(light, airBefore * (1.0 - transmit), airOnly);
     [branch] if (Silver > 0.0) light = Silvered(light / max(1.0 - transmit, 1e-4)) * (1.0 - transmit);
     [branch] if (max(_CloudSea, _CloudFluff) > 0.0) transmit = saturate((transmit - MarchEnds) / (1.0 - MarchEnds));
     return float4(light, transmit);

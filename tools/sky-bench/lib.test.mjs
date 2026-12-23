@@ -111,3 +111,17 @@ test("the peak's cap is put on the whole screen by its own shader's text, and a 
   assert.doesNotMatch(cap, /positionOS/);
   assert.throws(() => capOnScreen('nothing of it'), /no longer finds the cap's box/);
 });
+
+test('against a low sun the air takes more of a cloud than of an island as far off, and more the farther', () => {
+  const heaps = readFileSync(new URL('../../unity/Assets/Boat/Scripts/Sky/Shaders/FarHeaps.hlsl', import.meta.url), 'utf8');
+  const number = (name) => Number(new RegExp(`${name} = ([\\d.]+)`).exec(heaps)[1]);
+  const smooth = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
+  assert.match(heaps, /1\.0 - AirSeen\(t \* FarHeapAirMore\)\) \* smoothstep\(FarHeapAirFrom, FarHeapAirWhole, t\)/);
+  for (const reach of [60000, 18000]) {
+    const seen = (d) => Math.exp(-d / reach), cloud = (d) => (1 - seen(d * number('FarHeapAirMore'))) * smooth(number('FarHeapAirFrom'), number('FarHeapAirWhole'), d);
+    for (let d = 1000; d < 90000; d += 1000) {
+      assert.ok(cloud(d + 1000) >= cloud(d), `${d} m`);
+      if (d >= number('FarHeapAirWhole')) assert.ok(cloud(d) >= 1 - seen(d), `${d} m`);
+    }
+  }
+});
