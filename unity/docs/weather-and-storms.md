@@ -57,7 +57,7 @@ This file says where things are and how to set and check them.
 - **A cold front's squall and its warning** (#1612, `FrontSqualls`, the kind `front-squalls`): the wind gets up at 8.2
   and 6.9 km ahead of the line, by `frontGetsUp` levels in all, never past `HarmsNoMast` (3.3: the core's raft under
   full sail lost no mast in six runs there, one in six at 3.4, five at 3.8), nor past 2.9 in a fog. From level 1.9
-  up it has little room to rise, so it backs by 55 degrees too, from 6.2 km. A calm stills it. Measured by
+  up it has little room to rise, so it backs by 55 degrees too, from 6 km. A calm stills it. Measured by
   `core/Experiments/E1612` (#1285's crew, 550 cold fronts).
 - **The weather here and now** (R04, `WeatherHereNow`, `Sky.Now`): the sky makes it and reaches into no one. Each
   half second, when it has worked out the weather here, it raises `Sky.Felt`; each frame, after the first trip's gust

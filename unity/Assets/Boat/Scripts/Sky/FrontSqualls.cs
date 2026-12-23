@@ -6,7 +6,7 @@ public static class FrontSqualls
     public static readonly WeatherSetting GetsUp = new("frontGetsUp", 1.6f, 0f, 3f, "how many wind levels the wind gets up by in the minutes before a cold front's squall, its warning in the dark and in fog (0 takes the warning away)", "front warns {0:0.#}", 0.2f);
 
     public const float SquallSpeed = 9f, SquallFromKm = 2.5f, SquallFullKm = 0.8f, SquallToKm = -0.3f, SquallGoneKm = -2f, SquallIsHere = 0.3f;
-    public const float FirstStepKm = 8.2f, SecondStepKm = 6.9f, BacksKm = 6.2f, StepTakesKm = 0.7f, SignWholeKm = 1.6f, SignGoneKm = 0f;
+    public const float FirstStepKm = 8.2f, SecondStepKm = 6.9f, BacksKm = 6f, StepTakesKm = 0.7f, SignWholeKm = 1.6f, SignGoneKm = 0f;
     public const float HarmsNoMast = 3.3f, MostInFog = 2.9f, BacksBy = 55f, BacksFrom = 1.9f, BacksWhole = 2.2f, FeltAsAStep = 0.4f, FeltAsATurn = 45f, SquallTakesOver = 90f;
     public const float CrossesAt = WeatherCells.SystemSpeed * 0.8191520f;
     const float WeakestFront = 0.05f, WholeFront = 0.15f;
