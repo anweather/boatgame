@@ -82,6 +82,16 @@
     <GameModuleFile Include="$(Game)LandPlan/CliffFace.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffFrame.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffMesh.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/ConvexRock.cs"                              Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RockKind.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RockTree.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RockFalls.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RockSkin.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RockBreaking.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RockSettling.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RockClearance.cs"                           Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/WornRock.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RockNoise.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/DrawnGround.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/DrawnRocks.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/FallsShape.cs"                              Module="landplan" />

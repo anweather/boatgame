@@ -19,13 +19,13 @@ public sealed class RockPiece
 
     public static RockPiece Of(ConvexRock body, int leaf, int winter)
     {
-        var p = new RockPiece { volume = body.Volume(out p0), leaf = leaf, winter = winter };
+        var p = new RockPiece { volume = body.Volume(out var middle), leaf = leaf, winter = winter };
         var corners = body.Corners();
-        p.at = p0;
+        p.at = middle;
         p.corners = new Vector3[corners.Count];
         for (int i = 0; i < corners.Count; i++)
         {
-            p.corners[i] = corners[i] - p0;
+            p.corners[i] = corners[i] - middle;
             p.round = Mathf.Max(p.round, p.corners[i].magnitude);
         }
         p.rings = new int[body.rings.Count][];
@@ -49,8 +49,6 @@ public sealed class RockPiece
         }
         return p;
     }
-
-    [ThreadStatic] static Vector3 p0;
 
     public void Stand()
     {
@@ -81,13 +79,13 @@ public sealed class RockPiece
     }
 }
 
-public sealed class Settling
+public sealed class RockSettling
 {
     const float Step = 1f / 60f, Fall = 9.81f, Cell = 4f, Bounce = 0.12f, Slack = 0.012f;
     const int Longest = 2400;
 
     readonly RockSkin ground;
-    readonly Clearance clear;
+    readonly RockClearance clear;
     readonly float rubs, sea;
     readonly Dictionary<(int, int, int), List<RockPiece>> near = new(), before;
     readonly List<RockPiece> close = new();
@@ -97,7 +95,7 @@ public sealed class Settling
     public float lost;
     public long steps;
 
-    public Settling(RockSkin ground, Clearance clear, float rubs, float sea, Settling first = null)
+    public RockSettling(RockSkin ground, RockClearance clear, float rubs, float sea, RockSettling first = null)
     {
         before = first?.near;
         this.ground = ground;
@@ -153,7 +151,7 @@ public sealed class Settling
             if ((o.at - at).sqrMagnitude < (o.round + reach) * (o.round + reach) && !close.Contains(o)) close.Add(o);
     }
 
-    public Settling Joined(IEnumerable<Settling> others)
+    public RockSettling Joined(IEnumerable<RockSettling> others)
     {
         foreach (var o in others)
         {

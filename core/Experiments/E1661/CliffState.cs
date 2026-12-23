@@ -1,7 +1,6 @@
 // One face in one state (#1661): A as now; B worn, nothing fallen; C one bad winter; D the same run on for centuries, its older falls long since a grown over heap. Makes the rock, lets it fall, breaks and settles what fell, and gathers what a picture draws: the skin, the pieces, and what each hit of a ray is made of.
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 using UnityEngine;
 
@@ -15,14 +14,13 @@ public sealed class CliffState
     public readonly char state;
     public readonly RockTree tree;
     public readonly RockFalls falls;
-    public readonly WornFace face;
+    public readonly WornRock face;
     public readonly RockSkin skin;
-    public readonly Settling settled;
-    public readonly Breaking broken;
+    public readonly RockSettling settled;
+    public readonly RockBreaking broken;
     public readonly Rays rays;
     public readonly int winters;
     public readonly float whole, took, fine, let;
-    public readonly List<(string what, double seconds)> clock = new();
     readonly float[] lies;
     readonly float[] floors;
 
@@ -33,17 +31,10 @@ public sealed class CliffState
         this.place = place;
         this.kind = kind;
         this.state = state;
-        var watch = Stopwatch.StartNew();
-        double last = 0;
-        void Took(string what)
-        {
-            clock.Add((what, watch.Elapsed.TotalSeconds - last));
-            last = watch.Elapsed.TotalSeconds;
-            Console.Error.Write($"{what} {clock[^1].seconds:0.0} ");
-        }
+        void Took(string what) => Console.Error.WriteLine($"done {what}");
         tree = new RockTree(kind, seed, place.lo, place.hi, place.turn, place.Old, place.Within);
         Took("rock cut");
-        face = new WornFace(tree, place.Old, state == 'A' ? 0f : state == 'D' ? 2.6f : 1.7f, state == 'A' ? 0f : state == 'D' ? 0.85f : 0.45f);
+        face = new WornRock(tree, place.Old, state == 'A' ? 0f : state == 'D' ? 2.6f : 1.7f, state == 'A' ? 0f : state == 'D' ? 0.85f : 0.45f);
         Took("worn");
         if (state is 'C' or 'D')
         {
@@ -57,7 +48,7 @@ public sealed class CliffState
             Took("fallen");
             int recent = Recent(), index = 0;
             var was = new bool[tree.leaves.Count];
-            broken = new Breaking(tree, place.Old, was, place.foot);
+            broken = new RockBreaking(tree, place.Old, was, place.foot);
             int bins = Mathf.CeilToInt(place.Long) + 40;
             lies = new float[bins];
             foreach (var f in falls.falls)
@@ -84,10 +75,8 @@ public sealed class CliffState
         skin = new RockSkin(state == 'A' ? null : tree, falls?.gone, face.Off);
         if (state is 'C' or 'D')
         {
-            Console.Error.Write($"[{broken.pieces.Count} pieces] ");
             if (!drops) broken.pieces.Clear();
             settled = Settled(seed);
-            Console.Error.Write($"[{broken.pieces.Count} pieces, {settled.steps} steps, {settled.restless} restless] ");
             Took("settled");
         }
         var lo = new Vector3(Mathf.Min(place.from.x, place.to.x), 0f, Mathf.Min(place.from.y, place.to.y));
@@ -115,30 +104,28 @@ public sealed class CliffState
         Took("boxed for rays");
     }
 
-    Settling Settled(int seed)
+    RockSettling Settled(int seed)
     {
         const float Strip = 23f;
         var strips = broken.pieces.GroupBy(p => Mathf.FloorToInt(place.Along(p.at) / Strip)).OrderBy(g => g.Key).ToList();
-        var clear = new Clearance(place.lo, place.hi, skin.Solid);
-        Console.Error.Write("clear ");
-        Settling all = new(skin, clear, kind.rubs, 0f);
+        var clear = new RockClearance(place.lo, place.hi, skin.Solid);
+        RockSettling all = new(skin, clear, kind.rubs, 0f);
         for (int turn = 0; turn < 2; turn++)
         {
             var now = strips.Where(g => (g.Key & 1) == turn).ToList();
-            var made = new Settling[now.Count];
+            var made = new RockSettling[now.Count];
             System.Threading.Tasks.Parallel.For(0, now.Count, i =>
             {
-                made[i] = new Settling(skin, clear, kind.rubs, 0f, all);
-                foreach (var p in Settling.OutsideFirst(now[i], new Vector3(place.outward.x, 0f, place.outward.y))) Let(made[i], p, seed);
+                made[i] = new RockSettling(skin, clear, kind.rubs, 0f, all);
+                foreach (var p in RockSettling.OutsideFirst(now[i], new Vector3(place.outward.x, 0f, place.outward.y))) Let(made[i], p, seed);
             });
             foreach (var m in made) m.lying.RemoveAll(p => p.at.x < place.lo.x + 3f || p.at.x > place.hi.x - 3f || p.at.z < place.lo.z + 3f || p.at.z > place.hi.z - 3f);
             all.Joined(made);
-            Console.Error.Write($"half {all.steps} ");
         }
         return all;
     }
 
-    void Let(Settling into, RockPiece p, int seed)
+    void Let(RockSettling into, RockPiece p, int seed)
     {
         float U(int k) => Seeded.Unit(seed, 16681 + k, p.leaf, Mathf.RoundToInt(p.volume * 1000f));
         var side = new Vector3(place.outward.y, 0f, -place.outward.x) * (2.4f * (U(1) - 0.5f));

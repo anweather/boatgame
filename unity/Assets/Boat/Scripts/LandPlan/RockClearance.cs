@@ -3,7 +3,7 @@ using System;
 using System.Threading.Tasks;
 using UnityEngine;
 
-public sealed class Clearance
+public sealed class RockClearance
 {
     const float Slack = 1.8f;
 
@@ -11,7 +11,7 @@ public sealed class Clearance
     readonly int nx, ny, nz;
     readonly float[] far;
 
-    public Clearance(Vector3 lo, Vector3 hi, Func<Vector3, bool> solid)
+    public RockClearance(Vector3 lo, Vector3 hi, Func<Vector3, bool> solid)
     {
         this.lo = lo;
         nx = Mathf.CeilToInt(hi.x - lo.x) + 1;

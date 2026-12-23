@@ -2,7 +2,7 @@
 using System;
 using UnityEngine;
 
-public sealed class WornFace
+public sealed class WornRock
 {
     public float soft, flat;
     public Func<Vector3, float> heap;
@@ -11,7 +11,7 @@ public sealed class WornFace
     readonly Vector4[] flats;
     readonly float[] back;
 
-    public WornFace(RockTree tree, Func<Vector3, float> old, float soft, float flat)
+    public WornRock(RockTree tree, Func<Vector3, float> old, float soft, float flat)
     {
         this.tree = tree;
         this.old = old;
@@ -25,7 +25,7 @@ public sealed class WornFace
             int slab = Slab(tree, l);
             var body = tree.bodies[slab];
             body.Volume(out var c);
-            float runs = Mathf.Clamp01(0.35f + 1.9f * Shaping.Noise((c.x + 0.7f * c.z) / 23f, tree.Bed(l) * 3.7f, 16632));
+            float runs = Mathf.Clamp01(0.35f + 1.9f * RockNoise.At((c.x + 0.7f * c.z) / 23f, tree.Bed(l) * 3.7f, 16632));
             back[l] = runs * soft * 1.4f * Mathf.Max(0f, tree.kind.hard * 0.93f - tree.Hardness(tree.Bed(l))) * (0.5f + 1.1f * Seeded.Unit(tree.seed, 16630, tree.Bed(l)));
             const float e = 0.5f;
             var n0 = new Vector3(old(c + Vector3.right * e) - old(c - Vector3.right * e), old(c + Vector3.up * e) - old(c - Vector3.up * e), old(c + Vector3.forward * e) - old(c - Vector3.forward * e)).normalized;

@@ -77,14 +77,14 @@ public class BrokenRockTests
         Assert.That(flat / (float)scars, Is.GreaterThan(0.9f));
     }
 
-    static (Settling settled, Breaking broken, RockFalls falls) Settled()
+    static (RockSettling settled, RockBreaking broken, RockFalls falls) Settled()
     {
         var (tree, falls) = Made("basalt");
         var skin = new RockSkin(tree, falls.gone, Curtain);
-        var broken = new Breaking(tree, Curtain, new bool[tree.leaves.Count], 0.5f);
+        var broken = new RockBreaking(tree, Curtain, new bool[tree.leaves.Count], 0.5f);
         foreach (var f in falls.falls.OrderByDescending(f => f.volume).Take(6)) broken.Fall(f);
-        var settled = new Settling(skin, new Clearance(lo, hi, skin.Solid), 0.68f, -99f);
-        foreach (var p in Settling.OutsideFirst(broken.pieces, Vector3.back).Take(150)) settled.Drop(p, new Vector3(0f, 0f, -2f), Vector3.right, Vector3.back, 999f);
+        var settled = new RockSettling(skin, new RockClearance(lo, hi, skin.Solid), 0.68f, -99f);
+        foreach (var p in RockSettling.OutsideFirst(broken.pieces, Vector3.back).Take(150)) settled.Drop(p, new Vector3(0f, 0f, -2f), Vector3.right, Vector3.back, 999f);
         return (settled, broken, falls);
     }
 

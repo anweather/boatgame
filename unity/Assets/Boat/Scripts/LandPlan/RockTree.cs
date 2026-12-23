@@ -5,7 +5,7 @@ using UnityEngine;
 
 public struct RockNode
 {
-    public Cut cut;
+    public RockCut cut;
     public int under, over, up, from, to, bed;
     public bool master;
 }
@@ -93,7 +93,7 @@ public sealed class RockTree
         if (a == null || b == null || a == body || b == body)
         {
             body.Volume(out var heavy);
-            cut = Cut.Through(cut.n, heavy);
+            cut = RockCut.Through(cut.n, heavy);
             (a, b) = (body.Under(cut), body.Under(cut.Turned));
         }
         if (a == null || b == null || a == body || b == body) return Leaf(me, bedFrom, bedTo);
@@ -128,7 +128,7 @@ public sealed class RockTree
         while (to - from > 1 && bedAt[to - 1] + slip >= hi - 0.01f) to--;
     }
 
-    bool Choose(ConvexRock body, ulong path, int bedFrom, int bedTo, float slip, out Cut cut, out bool master)
+    bool Choose(ConvexRock body, ulong path, int bedFrom, int bedTo, float slip, out RockCut cut, out bool master)
     {
         cut = default;
         body.Reach(bedUp, out float lo, out float hi);
@@ -152,7 +152,7 @@ public sealed class RockTree
         {
             var tilt = new Vector3(N(path, 21) - 0.5f, 0f, N(path, 22) - 0.5f) * (kind.stray * 0.045f);
             body.Bounds(out var b0, out var b1);
-            cut = Cut.Through((bedUp + tilt).normalized, (b0 + b1) * 0.5f + bedUp * (thick * 0.5f * (N(path, 23) - 0.5f)));
+            cut = RockCut.Through((bedUp + tilt).normalized, (b0 + b1) * 0.5f + bedUp * (thick * 0.5f * (N(path, 23) - 0.5f)));
             return true;
         }
         float enough = 1.15f + kind.uneven * 1.9f * N(path, 11) * N(path, 12);
@@ -166,17 +166,17 @@ public sealed class RockTree
             body.Bounds(out var l, out var h);
             centre = (l + h) * 0.5f;
             var way = Way(set, 0f, 0f);
-            cut = Cut.Through(n, centre + way * (at - Vector3.Dot(way, centre)));
+            cut = RockCut.Through(n, centre + way * (at - Vector3.Dot(way, centre)));
             return true;
         }
         if (one) return false;
         return Bedded(path, bedFrom, bedTo, slip, out cut);
     }
 
-    bool Bedded(ulong path, int bedFrom, int bedTo, float slip, out Cut cut)
+    bool Bedded(ulong path, int bedFrom, int bedTo, float slip, out RockCut cut)
     {
         int middle = Mathf.Clamp(Mathf.RoundToInt(Mathf.Lerp(bedFrom, bedTo, 0.3f + 0.4f * N(path, 19))), bedFrom + 1, bedTo - 1);
-        cut = new Cut(bedUp, bedAt[middle] + slip);
+        cut = new RockCut(bedUp, bedAt[middle] + slip);
         return true;
     }
 
@@ -187,7 +187,7 @@ public sealed class RockTree
         return nodes[k].from;
     }
 
-    public Cut Between(Vector3 p, Vector3 q)
+    public RockCut Between(Vector3 p, Vector3 q)
     {
         int k = 0;
         while (nodes[k].under >= 0)

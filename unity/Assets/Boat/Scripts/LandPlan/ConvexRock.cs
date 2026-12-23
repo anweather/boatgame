@@ -2,20 +2,20 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public readonly struct Cut
+public readonly struct RockCut
 {
     public readonly Vector3 n;
     public readonly float d;
 
-    public Cut(Vector3 n, float d)
+    public RockCut(Vector3 n, float d)
     {
         this.n = n;
         this.d = d;
     }
 
-    public static Cut Through(Vector3 n, Vector3 p) => new(n, Vector3.Dot(n, p));
+    public static RockCut Through(Vector3 n, Vector3 p) => new(n, Vector3.Dot(n, p));
     public float Over(Vector3 p) => n.x * p.x + n.y * p.y + n.z * p.z - d;
-    public Cut Turned => new(-n, -d);
+    public RockCut Turned => new(-n, -d);
 }
 
 public sealed class ConvexRock
@@ -23,7 +23,7 @@ public sealed class ConvexRock
     const float Near = 1e-4f;
 
     public readonly List<Vector3[]> rings = new();
-    public readonly List<Cut> cuts = new();
+    public readonly List<RockCut> cuts = new();
 
     public static ConvexRock Box(Vector3 lo, Vector3 hi)
     {
@@ -32,7 +32,7 @@ public sealed class ConvexRock
         void Face(Vector3 n, int a, int c, int d, int e)
         {
             b.rings.Add(new[] { C(a), C(c), C(d), C(e) });
-            b.cuts.Add(Cut.Through(n, C(a)));
+            b.cuts.Add(RockCut.Through(n, C(a)));
         }
         Face(Vector3.left, 0, 4, 6, 2);
         Face(Vector3.right, 1, 3, 7, 5);
@@ -56,7 +56,7 @@ public sealed class ConvexRock
             }
     }
 
-    public ConvexRock Under(Cut c)
+    public ConvexRock Under(RockCut c)
     {
         Reach(c.n, out float lo, out float hi);
         if (hi <= c.d + Near) return this;

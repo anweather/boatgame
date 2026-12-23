@@ -4,13 +4,13 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-public readonly struct Lean
+public readonly struct RockLean
 {
     public readonly int on;
     public readonly float area, deep;
     public readonly Vector3 n;
 
-    public Lean(int on, float area, float deep, Vector3 n)
+    public RockLean(int on, float area, float deep, Vector3 n)
     {
         this.on = on;
         this.area = area;
@@ -19,7 +19,7 @@ public readonly struct Lean
     }
 }
 
-public struct Fallen
+public struct RockFall
 {
     public int node, winter;
     public float volume;
@@ -33,9 +33,9 @@ public sealed class RockFalls
     public readonly RockTree tree;
     public readonly bool[] gone;
     public readonly int[] wentAt;
-    public readonly List<Fallen> falls = new();
+    public readonly List<RockFall> falls = new();
     public readonly float[] rock;
-    readonly Lean[][] leans;
+    readonly RockLean[][] leans;
     readonly Func<Vector3, float> old;
     readonly Func<Vector3, bool> spared;
     readonly float[] weak;
@@ -55,10 +55,10 @@ public sealed class RockFalls
         rock = new float[n];
         weak = new float[n];
         middles = new Vector3[n];
-        leans = new Lean[n][];
+        leans = new RockLean[n][];
         Parallel.For(0, n, l =>
         {
-            leans[l] = Array.Empty<Lean>();
+            leans[l] = Array.Empty<RockLean>();
             var body = tree.Block(l);
             float volume = body.Volume(out var middle);
             body.Bounds(out var lo, out var hi);
@@ -67,7 +67,7 @@ public sealed class RockFalls
             if (f > round * 1.2f || f < -(RockTree.Deep + round) || round > 26f) return;
             rock[l] = volume * Inside(body, middle);
             rock[l] = Mathf.Max(rock[l], 0.002f * volume);
-            float below = lip(middle) - middle.y, stretch = Shaping.Rough(new Vector2(middle.x + 0.6f * middle.z, middle.y * 0.8f), 34f, 3, tree.seed * 7 + 5);
+            float below = lip(middle) - middle.y, stretch = RockNoise.Rough(middle.x + 0.6f * middle.z, middle.y * 0.8f, 34f, 3, tree.seed * 7 + 5);
             weak[l] = Mathf.Exp(-2.1f * stretch) * (0.45f + 0.55f * Mathf.Clamp01((below - 1f) / 9f)) * (0.55f + 0.45f * Mathf.Clamp01((middle.y - foot) / 9f)) * tree.kind.holds * (0.35f + 0.65f * tree.Hardness(tree.Bed(l)));
             leans[l] = Sides(l, body);
         });
@@ -92,9 +92,9 @@ public sealed class RockFalls
         return within / (float)all;
     }
 
-    Lean[] Sides(int leaf, ConvexRock body)
+    RockLean[] Sides(int leaf, ConvexRock body)
     {
-        var some = new List<Lean>();
+        var some = new List<RockLean>();
         for (int f = 0; f < body.rings.Count; f++)
         {
             var r = body.rings[f];
@@ -112,7 +112,7 @@ public sealed class RockFalls
                         var p = a + (b - a) * s + (c - a) * t;
                         float deep = -old(p);
                         if (deep <= 0f) continue;
-                        some.Add(new Lean(tree.LeafAt(p + n * 0.02f), each, deep, n));
+                        some.Add(new RockLean(tree.LeafAt(p + n * 0.02f), each, deep, n));
                     }
             }
         }
@@ -125,11 +125,8 @@ public sealed class RockFalls
         public Vector3 middle;
     }
 
-    public int asks;
-
     Asked Ask(int node, float worn)
     {
-        asks++;
         if (summed[node] > Most || summed[node] < Fewest) return default;
         var n = tree.nodes[node];
         float volume = 0f, held = 0f, ways = 0f, stopped = 0f, plan = 0f, bearing = 0f, tipped = 0f;
@@ -184,11 +181,14 @@ public sealed class RockFalls
             float age = worn(w);
             var first = new Asked[tree.nodes.Count];
             Parallel.For(0, first.Length, k => first[k] = Ask(k, age));
-            var line = new PriorityQueue<int, float>();
+            var line = new SortedSet<(float, int)>();
             for (int k = 0; k < first.Length; k++)
-                if (first[k].load > 1f) line.Enqueue(k, -first[k].load);
-            while (line.TryDequeue(out int node, out float was) && took < share * whole)
+                if (first[k].load > 1f) line.Add((-first[k].load, k));
+            while (line.Count > 0 && took < share * whole)
             {
+                var next = line.Min;
+                line.Remove(next);
+                var (was, node) = next;
                 var now = Ask(node, age);
                 float shake = -was > now.load + 1e-4f ? Shaken : 1f;
                 if (now.load * shake <= 1f) continue;
@@ -203,12 +203,11 @@ public sealed class RockFalls
                         for (int k = tree.leaves[s.on]; k > 0 && summed[k] <= Most && asked.Add(k); k = tree.nodes[k].up)
                         {
                             var then = Ask(k, age);
-                            if (then.load * Shaken > 1f) line.Enqueue(k, -then.load * Shaken);
+                            if (then.load * Shaken > 1f) line.Add((-then.load * Shaken, k));
                         }
                     }
             }
             Loose(w);
-            Console.Error.Write($"[{w}: {falls.Count} {took:0} asked {asks}] ");
         }
     }
 
@@ -221,7 +220,7 @@ public sealed class RockFalls
                 gone[l] = true;
                 wentAt[l] = winter;
             }
-        falls.Add(new Fallen { node = node, winter = winter, volume = a.volume, middle = a.middle });
+        falls.Add(new RockFall { node = node, winter = winter, volume = a.volume, middle = a.middle });
     }
 
     public int Loose(int winter)

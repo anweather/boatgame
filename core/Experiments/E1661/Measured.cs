@@ -56,11 +56,13 @@ public static class Measured
         {
             var rows = new List<(float x, float y)>();
             var at = c.place.from + way * s;
-            for (float o = -70f; o < 90f; o += 0.5f)
+            for (float o = 90f; o > -70f; o -= 0.5f)
             {
                 float y = Top(c, at + c.place.outward * o, 45f, out int mark);
+                if (rows.Count > 6 && y > rows[^1].y + 5f) break;
                 if (mark >= CliffState.FirstPiece) rows.Add((o, y));
             }
+            rows.Reverse();
             if (rows.Count < 12) continue;
             float top = rows.Max(r => r.y), foot = rows.Min(r => r.y);
             if (top - foot < 7f) continue;
@@ -122,7 +124,7 @@ public static class Measured
 
     public static (float up, float heapTop, float share) Walk(CliffState c)
     {
-        const float Cell = 0.5f, Step = 0.45f, Jump = 1.1f;
+        const float Cell = 0.5f, Step = 0.75f;
         var way = (c.place.to - c.place.from).normalized;
         int wide = Mathf.FloorToInt((c.place.Long - 20f) / Cell), deep = 280;
         var high = new float[wide * deep];
@@ -154,7 +156,7 @@ public static class Measured
                 int a = i + (w == 0 ? 1 : w == 1 ? -1 : 0), b = j + (w == 2 ? 1 : w == 3 ? -1 : 0);
                 if (a < 0 || b < 0 || a >= wide || b >= deep) continue;
                 int o = a * deep + b;
-                if (been[o] || high[o] < -1.2f || high[o] > high[k] + Jump || high[o] < high[k] - 2.5f) continue;
+                if (been[o] || high[o] < -1.2f || high[o] > high[k] + Step || high[o] < high[k] - 2.5f) continue;
                 been[o] = true;
                 line.Enqueue(o);
             }

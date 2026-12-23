@@ -38,5 +38,7 @@ public sealed class RockKind
         old = new Color(0.23f, 0.21f, 0.19f), fresh = new Color(0.42f, 0.36f, 0.31f), stain = new Color(0.09f, 0.085f, 0.08f), softColour = new Color(0.23f, 0.21f, 0.19f),
     };
 
-    public static RockKind Of(string name) => name == "chalk" ? Chalk : name == "granite" ? Granite : Basalt;
+    public static readonly RockKind[] All = { Basalt, Chalk, Granite };
+
+    public static RockKind Of(string name) => System.Array.Find(All, k => k.name == name) ?? throw new System.ArgumentException($"no rock {name}");
 }

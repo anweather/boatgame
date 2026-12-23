@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class Breaking
+public sealed class RockBreaking
 {
     public const float Least = 0.22f, Greatest = 220f;
 
@@ -15,7 +15,7 @@ public sealed class Breaking
     public float fine;
     int fallen;
 
-    public Breaking(RockTree tree, Func<Vector3, float> old, bool[] was, float foot)
+    public RockBreaking(RockTree tree, Func<Vector3, float> old, bool[] was, float foot)
     {
         this.tree = tree;
         this.old = old;
@@ -25,7 +25,7 @@ public sealed class Breaking
 
     float U(int a, int b, int c) => Seeded.Unit(tree.seed, 16650 + c, a, b);
 
-    public void Fall(Fallen f)
+    public void Fall(RockFall f)
     {
         int from = pieces.Count;
         Down(f.node, f.winter);
@@ -72,7 +72,7 @@ public sealed class Breaking
             if (Mathf.Abs(f) > 9f) return f > 0f ? null : body;
             const float e = 0.7f;
             var n = new Vector3(old(c + Vector3.right * e) - old(c - Vector3.right * e), old(c + Vector3.up * e) - old(c - Vector3.up * e), old(c + Vector3.forward * e) - old(c - Vector3.forward * e)).normalized;
-            body = body.Under(Cut.Through(n, c - n * f));
+            body = body.Under(RockCut.Through(n, c - n * f));
             if (body == null) return null;
         }
         return body;
@@ -93,7 +93,7 @@ public sealed class Breaking
             {
                 var way = new Vector3(U(a, path * 8 + k, 5) - 0.5f, U(a, path * 8 + k, 6) - 0.5f, U(a, path * 8 + k, 7) - 0.5f).normalized;
                 body.Reach(way, out float lo, out float hi);
-                var cut = body.Under(new Cut(way, Mathf.Lerp(hi, lo, 0.03f + 0.12f * U(a, path * 8 + k, 8))));
+                var cut = body.Under(new RockCut(way, Mathf.Lerp(hi, lo, 0.03f + 0.12f * U(a, path * 8 + k, 8))));
                 if (cut != null) body = cut;
             }
             float left = body.Volume(out _);
@@ -112,7 +112,7 @@ public sealed class Breaking
             best = way;
         }
         body.Reach(best, out float l, out float h);
-        var c = new Cut(best, Mathf.Lerp(l, h, 0.28f + 0.44f * U(a, path, 3)));
+        var c = new RockCut(best, Mathf.Lerp(l, h, 0.28f + 0.44f * U(a, path, 3)));
         ConvexRock under = body.Under(c), over = body.Under(c.Turned);
         if (under != null) Break(under, a, path * 2, leaf, winter);
         if (over != null) Break(over, a, path * 2 + 1, leaf, winter);
