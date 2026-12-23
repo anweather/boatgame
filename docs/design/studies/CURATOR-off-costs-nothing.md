@@ -7,3 +7,5 @@ The mend is bugfix/1518-dusk-costs-nothing-off (7d6569ffc; SkyLooks.hlsl and .cs
 THE RULE FROM IT: off means NOT COMPILED IN. A number asked inside a march, or at every pixel of land, houses, grass or sea, is paid for by everybody, even with a true branch. What is seldom there (a passing shadow, a whale, a town's caps) is a keyword of its own where it is dear, or is drawn by something that is only there when it is.
 
 Take 7d6569ffc BEFORE the faster clouds (chore/clouds-compile-fast): both restructure the same march, and in what you make of them the steady dusk must stay compiled in or out. Take this file out in your last commit.
+
+THE SAVE'S NUMBER (12:12): version 37 is taken, by the hands a player has learnt (batch/pc-2026-12-23a-friends, on its way into develop). What this stack keeps of its own (what villagers have said, and anything after it) is numbered after it: 38 and on, each with its own reading of the older ones. "The first villager raises a hand" (bugfix/a-strangers-first-minutes) stays with this stack, for it speaks the villagers' own words; the rest of that branch goes in by the PC: merge develop when the batch is in, not that branch.
