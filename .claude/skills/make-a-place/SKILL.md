@@ -49,6 +49,11 @@ more changed that nobody can take apart from the rest: the model that builds is 
     and way is walked to from the quay, no way runs into water or off a cliff, every room is entered. They found real faults (a bridge
     through a market cap, crab pots in five rooms).
 
+## Where people live, it must also work as a town
+
+Read `town.md` beside this file and hold the plan to it: streets and flow, quarters, markets and squares, children's greens, water, work, light, its edge. The first two
+places were given none of it; their streets and quarters came out right, and they had no green for children and no thought for water.
+
 ## What makes a place good
 
 - Its outline from the sea could be no other place.
