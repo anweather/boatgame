@@ -25,7 +25,7 @@ static const float BlueSkyGain = 1.75, BlueSkyFalls = 0.35, BlueWarmed = 0.7, Bl
 static const float BlueLowMirrors = 0.6, BlueLowSunward = 0.06, BlueLowFrom = 0.2, BlueLowFull = 0.5, BlueGrazingMore = 1.55;
 static const float BlueDarkFrom = 0.55, BlueDarkTaken = 0.5, BlueShoalKept = 0.8, BlueShoal = 2.0, BlueOpen = 14.0;
 static const float BlueSkyTinted = 0.88, BlueDuskMirrors = 0.9, BlueDuskBacks = 0.6;
-static const half3 BlueGold = half3(1.3, 0.83, 0.36), BlueCopper = half3(0.36, 0.13, 0.045), BlueMoonDim = half3(0.02, 0.032, 0.07), BlueMoon = half3(0.29, 0.36, 0.55);
+static const half3 BlueGold = half3(1.3, 0.83, 0.36), BlueCopper = half3(0.34, 0.18, 0.075), BlueMoonDim = half3(0.02, 0.032, 0.07), BlueMoon = half3(0.29, 0.36, 0.55);
 static const half3 BlueSparkle = half3(0.3, 0.5, 0.58);
 static const float BlueGlintHalf = 1.8, BlueGlintHalfHigh = 3.0, BlueMoonHalf = 0.35, BlueMoonGain = 22.0, BlueMoonLow = 0.4;
 static const float BlueMoonHigh = 0.15, BlueMoonWide = 1.15, BlueMoonLine = 0.45, BlueGlintSeen = 0.05, BlueGlintWider = 3.0, BlueGlintWide = 1.9, BlueGlintLevel = 4.0;
