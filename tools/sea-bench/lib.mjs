@@ -98,3 +98,10 @@ export function foamShares(texels) {
   }
   return { thick: thick / n, thin: thin / n, mean: sum / n };
 }
+
+export function halves(bytes) {
+  return Float32Array.from({ length: bytes.length / 2 }, (_, i) => {
+    const h = bytes.readUInt16LE(i * 2), power = (h >> 10) & 31, rest = h & 1023;
+    return (h & 0x8000 ? -1 : 1) * (power ? 2 ** (power - 15) * (1 + rest / 1024) : 2 ** -24 * rest);
+  });
+}

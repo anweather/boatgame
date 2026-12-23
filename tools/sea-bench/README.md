@@ -23,7 +23,7 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
   A change to a shader or to the plain code under it is picked up by itself.
 - `--foam played` (the default) lays the foam through the `--foam-seconds` (20) before the moment, a step each
   `--foam-step` (0.1 s), the waves running. `--foam held` lays it as the golden views do: 90 steps on a sea standing still,
-  then `--still` frames in which it only spreads. For a quick look at colour and shine: `--foam held`, or fewer seconds.
+  then `--still` frames in which it only spreads (1000 fits the kept pictures). For a quick look at colour and shine: `--foam held`, or fewer seconds.
 - `--breeze 1` is the first trip's steady breeze; `--wind-to` the way the wind blows; `--drifted <seconds>` how long the small
   ripples have drifted.
 - Beside the PNG a `.json` says the view, the weather, the light, the foam's shares (as `tools/measure/sea/foam.cs` counts
@@ -40,7 +40,7 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
 | the small waves, the foam | `SmallWaves.compute` and `SeaFoam.compute`, every stage |
 | the sea's own numbers | `Materials/Sea.mat` |
 | the waves, their memory of the wind, the swell and its bend round the islands, the storms' swell | `SeaWaves`, `WeatherHere.Past`, `Swells`, `SwellBend`, `StormSwell`, packed by `SeaPublished` |
-| the mesh, the ripples' and the lace's textures, the drift, the far waves, the gusts, the folds, the whirlpools | `SeaRings`, `SeaTextures`, `SeaDrift`, `FarWaves`, `WindGusts`, `Breakers`, `WhirlpoolWaters` |
+| the mesh, the ripples' and the lace's textures, the drift, the far waves, the gusts, the folds, the whirlpools, the breeze's ruffled water | `SeaRings`, `SeaTextures`, `SeaDrift`, `FarWaves`, `WindGusts`, `Breakers`, `WhirlpoolWaters`, `LandAndSeaBreeze` |
 | the sky behind, the far haze, the clouds' shadows, the storm's grade, the tone curve | the sky's own shaders, through the sky bench |
 
 ## What stands in
@@ -53,6 +53,6 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
   `SkyFog.cs` (scripts of Unity's that cannot build here). The tests hold their numbers to the game's; a changed sum must be
   changed in both.
 - `../sky-bench/Inputs/HeldWeather.cs`: a held sky's patches use Perlin's noise in place of Unity's.
-- One sample a pixel in place of 4x MSAA; 32-bit targets in place of 16.
+- One sample a pixel in place of 4x MSAA; 32-bit targets in place of 16, but for the foam's.
 
 The tests: `node --test tools/sea-bench/lib.test.mjs` (with the tools' tests; no GPU, compiler or Unity).

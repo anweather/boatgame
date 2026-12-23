@@ -17,7 +17,7 @@
 typedef struct
 {
     char name[64], file[256];
-    uint32_t dims, width, height, depth, mips, channels, repeat, nearest, target, deep, layers, stored;
+    uint32_t dims, width, height, depth, mips, channels, repeat, nearest, target, deep, layers, stored, half;
     VkFormat format;
     VkImage image;
     VkDeviceMemory memory;
@@ -237,7 +237,7 @@ static uint32_t Shrunk(uint32_t n, uint32_t mip)
 
 static void MakeImage(Image *t)
 {
-    t->format = t->deep ? VK_FORMAT_D32_SFLOAT : FormatOf(t->channels);
+    t->format = t->deep ? VK_FORMAT_D32_SFLOAT : t->half ? VK_FORMAT_R16G16_SFLOAT : FormatOf(t->channels);
     VkImageUsageFlags usage = VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
     if (!t->layers) t->layers = 1;
     if (t->stored) usage |= VK_IMAGE_USAGE_STORAGE_BIT;
@@ -494,8 +494,10 @@ static void ReadManifest(void)
             if (imageCount == MOST_IMAGES) Refuse("too many images", line);
             Image *t = &images[imageCount++];
             memset(t, 0, sizeof *t);
-            char wrap[16], filter[16];
-            if (sscanf(line, "%*s %63s %u %u %u %u %u %15s %15s", t->name, &t->width, &t->height, &t->layers, &t->mips, &t->channels, wrap, filter) != 8) Refuse("bad line", line);
+            char wrap[16], filter[16], kept[16] = "whole";
+            if (sscanf(line, "%*s %63s %u %u %u %u %u %15s %15s %15s", t->name, &t->width, &t->height, &t->layers, &t->mips, &t->channels, wrap, filter, kept) < 8) Refuse("bad line", line);
+            t->half = !strcmp(kept, "half");
+            if (t->half && t->channels != 2) Refuse("only two channels are kept in half floats", line);
             t->dims = 2;
             t->depth = t->stored = 1;
             t->repeat = !strcmp(wrap, "repeat");
@@ -632,6 +634,7 @@ int main(int argc, char **argv)
     VkPhysicalDeviceFeatures can, wanted = { 0 };
     vkGetPhysicalDeviceFeatures(physical, &can);
     wanted.samplerAnisotropy = can.samplerAnisotropy;
+    wanted.shaderStorageImageWriteWithoutFormat = can.shaderStorageImageWriteWithoutFormat;
     VkDeviceCreateInfo deviceInfo = { VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO, .queueCreateInfoCount = 1, .pQueueCreateInfos = &queueInfo, .pEnabledFeatures = &wanted };
     CHECK(vkCreateDevice(physical, &deviceInfo, NULL, &device));
     vkGetDeviceQueue(device, 0, 0, &queue);
@@ -756,7 +759,7 @@ int main(int argc, char **argv)
     for (uint32_t s = 0; s < saveCount; s++)
     {
         Image *t = &images[Named(saves[s][0])];
-        MakeBuffer((VkDeviceSize)t->width * t->height * t->channels * 4, VK_BUFFER_USAGE_TRANSFER_DST_BIT, &readbacks[s], &readbackMemories[s]);
+        MakeBuffer((VkDeviceSize)t->width * t->height * t->channels * (t->half ? 2 : 4), VK_BUFFER_USAGE_TRANSFER_DST_BIT, &readbacks[s], &readbackMemories[s]);
         VkBufferImageCopy copy = { .imageSubresource = { VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1 }, .imageExtent = { t->width, t->height, 1 } };
         vkCmdCopyImageToBuffer(cmd, t->image, VK_IMAGE_LAYOUT_GENERAL, readbacks[s], 1, &copy);
     }
@@ -765,7 +768,7 @@ int main(int argc, char **argv)
     for (uint32_t s = 0; s < saveCount; s++)
     {
         Image *t = &images[Named(saves[s][0])];
-        size_t size = (size_t)t->width * t->height * t->channels * 4;
+        size_t size = (size_t)t->width * t->height * t->channels * (t->half ? 2 : 4);
         void *mapped;
         CHECK(vkMapMemory(device, readbackMemories[s], 0, size, 0, &mapped));
         char path[1100];
