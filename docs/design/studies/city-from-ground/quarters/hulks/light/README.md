@@ -75,3 +75,6 @@ The "before" for feet is `feature/every-town-kept`'s own count. The five ship pa
 
 - Pictures: `node tools/kit-bench/scenes.mjs docs/design/studies/city-from-ground/quarters/hulks/light/views.json <folder> --thin`.
 - Counts: `dotnet run --project core/Islands -c Release -- towns-light hulk-landing [sight | levels | feet]`. Tests: `HulkSkinTests`, `TownLightTests`.
+
+Proof (2026-12-23, no Unity): the island maker's plain set 1,399 passed, 2 skipped; every town's budget 64 of 64; Kit 59, Boats 416, Ship 17, Citykind 17; the
+bench's 12; lint --full "no errors". Not run: the long sets, and nothing has been compiled or drawn by Unity.
