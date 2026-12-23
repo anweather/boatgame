@@ -1880,6 +1880,21 @@ and the sailing word follows once in brackets.
   host's pace is everyone's, a save keeps it, and `pace.json` beside the save
   sets it.
 
+**Worn ways**, a **stretch** and a **mouth**
+: The net of worn paths feet wear in a settlement (#1616, `WornNet`): from every door by the easiest slope to where the
+  ways lead (a road, a landing), the farthest door first, a later way joining an earlier one it meets, so a few busy ways
+  have paths off them. A **stretch** is the piece between two joinings; the doors it carries set its width and how bare it
+  is. A **mouth** is where a way comes out on the road. The walker who lays them minds a slope by one number, the grade
+  that doubles a step's cost (`WayWalker.easy`: 1 in 8 in the fishing quarter).
+
+**Laid village**, its **landing**, **heart** and **cover**
+: A village laid by rules on ground no hand placed it on (#1595, `VillageMaker`, `LaidVillage`), against a **hand-made**
+  one (`FjordVillage`). Its **landing** is where its boats come in, by the river's mouth where it can be. Its **heart** is
+  the place near the landing with the most ground to build on; the homes stand close round it, none farther than about
+  30 m from the rest. Its **cover** is what stands on the ground near it that nobody can reach: cliff, bare scree, bog,
+  trees, so a player reads that there is no way there. The **prevailing weather** is part of the ground its maker is
+  handed (`ISettlementGround.Weather`, the way it comes from).
+
 **Path kit**, a **worn path** and a **trodden area**
 : The one module every worn path in the game is made with (C172, `Boat.Paths`; the user, 2026-12-10: "a path kit we can
   use on any path"). A **worn path** is handed to it as its middle line, its width along it, how worn it is, the ground

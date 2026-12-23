@@ -157,6 +157,24 @@ public class NearVillageTests
     }
 
     [Test]
+    public void NoWayToADoorIsSteeperThanAVillageLaidByRulesAllows()
+    {
+        float doors = 0f, works = 0f;
+        foreach (int seed in Seeds.Take(20))
+        {
+            var plan = Plan(seed);
+            foreach (var w in plan.ways)
+            {
+                float steepest = WornNet.Steepest(w.line, (x, z) => plan.Ground(new Vector2(x, z)));
+                if (w.kind == HomeWayKind.Work) works = Mathf.Max(works, steepest);
+                else doors = Mathf.Max(doors, steepest);
+                if (w.kind != HomeWayKind.Work) Assert.LessOrEqual(steepest, FjordVillage.PathSteepest, $"seed {seed}: {w.name}");
+            }
+        }
+        TestContext.Out?.WriteLine($"the steepest metre: {doors:0.00} on the ways to the homes, the landing and the shore, {works:0.00} on those to the working places");
+    }
+
+    [Test]
     public void ItsSettlementPlanHoldsItsHomesTheirTradesAndTheirWays()
     {
         var plan = Plan(1);

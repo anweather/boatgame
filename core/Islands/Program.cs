@@ -70,6 +70,8 @@ public static class Program
         if (what == "people" && args.Length > 1 && args[1] == "home") return HomePeopleTool.Run(args.Length > 2 ? int.Parse(args[2]) : 1, args.Length > 3 ? args[3] : "docs/design/studies/home-people");
         if (what == "home-village") return HomeVillageTool.Run(args);
         if (what == "home-board") return HomeBoardTool.Run(args);
+        if (what == "village-ways") return VillageWaysTool.Run(args);
+        if (what == "village-laid") return VillageLaidTool.Run(args);
         if (what == "flora") return FloraTool.Run(args);
         if (what == "home-island") return HomeIslandTool.Run(args);
         if (what == "home-places") return HomePlacesTool.Run(args);

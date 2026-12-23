@@ -26,3 +26,11 @@ After the one drawer (#1032) and its distance levels (#1033), in the shape of #1
 7. A boat's way in is straight up the bearing of home's side, 155 degrees from the isle's middle, through the reef's gap.
 8. Trade: `Settlement.Near(seed, place)` in the economy; `Settlement.Make` would give it the biome's coconuts.
 9. Check: compile, the EditMode tests, `IslandSeedsTests`, the quick scripted run's hash, two players, the frame at landing.
+
+## What it shares with a village laid by rules (#1595, #1616)
+
+Both are laid on a ground handed to them (`ISettlementGround`, its prevailing weather with it) and come out as one kind of
+plan (`SettlementPlan`), with the same gates and the same check that no way goes through a wall. The near village's ways are
+still the starting village's own, not `WornNet`'s; they are now held to the same steepness, measured the same way
+(`WornNet.Steepest`, at most 1 in 3): every way to a home, the landing and the shore is under it, and the way to the salt pans
+is not (1 in 2.5 at its steepest metre).
