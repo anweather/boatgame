@@ -155,9 +155,12 @@ public sealed class Eyes
             }
             case "wood": return Wood();
             case "top": return Standing(trail.view, trail.landing);
+            case "crown": return Crown();
             case "far":
+            case "weather":
+            case "lee":
             {
-                var away = -trail.landing.normalized;
+                var away = name == "far" || plan.planted == null ? -trail.landing.normalized : plan.planted.weatherFrom * (name == "lee" ? -1f : 1f);
                 for (int turned = 0; turned < 12; turned++)
                 {
                     float a = (turned % 2 == 0 ? 1f : -1f) * (turned + 1) / 2 * 12f * Mathf.Deg2Rad;
@@ -186,6 +189,23 @@ public sealed class Eyes
             }
         }
         throw new ArgumentException("no eye named " + name);
+    }
+
+    static readonly string[] crowns = { "DesertRose", "IceWindow", "LightningTree 2", "WarmPools", "NailStone", "JawGate", "ShutEye", "RainClam", "GiantCap 3", "LanternTree 2", "WindFlutes", "EggSeat", "Cairn 1" };
+
+    (Vector3, Vector3) Crown()
+    {
+        var view = growth.trail.view;
+        foreach (string crown in crowns)
+            foreach (var s in stands.Where(s => s.name.StartsWith(crown, StringComparison.Ordinal)))
+                foreach (var m in s.places)
+                {
+                    var at = new Vector2(m.m03, m.m23);
+                    if ((at - view).magnitude > 40f) continue;
+                    var eye = Clear(at + (view - at).normalized * Mathf.Min((view - at).magnitude + 2f, 11f), (at - view).normalized);
+                    return (new Vector3(eye.x, Ground(eye) + Up, eye.y), new Vector3(at.x, Ground(at) + 1.4f, at.y));
+                }
+        return Of("top");
     }
 
     (Vector3, Vector3) By(string kind, float off)

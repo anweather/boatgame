@@ -1,4 +1,4 @@
-// An ordinary island planted (#202, -island-plants), on the island maker's own islands raised by the game's raising steps: the same island every time and however many cores lay it; nothing on a way, a landing, a site or a bare cliff; nothing told to an island with the switch off or to a great city's; its kind's own plants really there; and what its plants cost to draw from along its trail never over what home's do today. Three kinds in the plain set, all ten long.
+// An ordinary island planted (#202, -island-plants), on the island maker's own islands raised by the game's raising steps: the same island every time and however many cores lay it; nothing on a way, a landing, a site or a bare cliff; nothing told to an island with the switch off or to a great city's; its kind's own plants really there; and what its plants cost to draw from along its trail never over what home's do today. what holds on the steep banks only there and no steeper than it can hold; the beaches strewn thicker to the weather than in the lee; the hearth in the lee with room round it; and what each strange kind's rule says of where its own thing stands. Three kinds in the plain set with two strange ones, all twenty-two long.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,12 +11,19 @@ public class IslandPlantsTests
     static readonly (string biome, int seed, int key, IslandPlant own)[] quick =
     {
         ("downs", 1, 536936480, IslandPlant.Vane), ("pines", 1, 537067584, IslandPlant.Lampbell), ("jungle", 1, 536936432, IslandPlant.CloudHarp),
+        ("salt", 5, 536412048, IslandPlant.CrustedThorn), ("geode", 5, 536281168, IslandPlant.GeodeEgg),
     };
 
     static readonly (string biome, int seed, int key, IslandPlant own)[] rest =
     {
         ("thorn", 4, 537067536, IslandPlant.JarTree), ("birdmount", 5, 537067536, IslandPlant.Cradle), ("palms", 3, 537067504, IslandPlant.Raincup), ("mangrove", 2, 536936432, IslandPlant.TideLily),
         ("organ", 4, 537591808, IslandPlant.ColumnStumps), ("cone", 5, 536543296, IslandPlant.FireLily), ("moor", 5, 536936544, IslandPlant.Heather),
+    };
+
+    static readonly (string biome, int seed, int key, IslandPlant own)[] strange =
+    {
+        ("glass", 3, 535756720, IslandPlant.LightningTree), ("ashgarden", 5, 536543184, IslandPlant.SulphurVent), ("giant", 2, 535756720, IslandPlant.BreathingHole), ("whalefall", 4, 536674384, IslandPlant.WhaleRibs), ("fungus", 2, 537591744, IslandPlant.GiantCap),
+        ("rust", 3, 536018944, IslandPlant.IronBeard), ("dryreef", 3, 536018912, IslandPlant.SeaFan), ("glowmoss", 2, 537329760, IslandPlant.LanternTree), ("bamboo", 1, 537591776, IslandPlant.BambooStand), ("ice", 5, 536281184, IslandPlant.FrostFern),
     };
 
     const float HomeNear = 58000f, HomeMiddle = 1540000f, HomeFar = 2230000f;
@@ -87,7 +94,7 @@ public class IslandPlantsTests
             var look = island.plan.made.GroundAt(p.Local);
             Assert.AreNotEqual(MadeLook.Road, look, said);
             if (biome != "mangrove") Assert.IsFalse(MadeLooks.Water(look) || MadeLooks.Water(island.plan.made.UnderAt(p.Local, out _)), said + " in water");
-            if (look == MadeLook.Cliff) Assert.Less(Slope(island, p.Local), IslandPlanting.GreenBank + 0.01f, said + " on a bare cliff");
+            if (look == MadeLook.Cliff) Assert.Less(Slope(island, p.Local), (PlantBanks.Is(p.kind) ? PlantBanks.Holds : IslandPlanting.GreenBank) + 0.01f, said + " on a bare cliff");
         }
     }
 
@@ -156,6 +163,115 @@ public class IslandPlantsTests
             Clear(biome, seed, key, own);
             Costs(biome, seed, key);
         }
+    }
+
+    static void Long((string biome, int seed, int key, IslandPlant own)[] kinds, int from)
+    {
+        for (int k = from; k < kinds.Length; k += 2)
+        {
+            var (biome, seed, key, own) = kinds[k];
+            Same(seed, key);
+            Clear(biome, seed, key, own);
+            Costs(biome, seed, key);
+        }
+    }
+
+    [Test, Category("Long")]
+    public void TheStrangeKindsToo() => Long(strange, 0);
+
+    [Test, Category("Long")]
+    public void AndTheOtherStrangeKinds() => Long(strange, 1);
+
+    static PlantPlace At(RaisedIsland island, PlantedPiece p) => island.Of<IslandPlantsStep.Made>().planting.At(p.Local);
+
+    [Test]
+    public void TheHearthLiesInTheLeeWithRoomRoundIt()
+    {
+        var island = Raised(quick[4].seed, quick[4].key, true);
+        var pieces = PiecesOf(island);
+        var hearth = pieces.Single(p => p.kind == IslandPlant.Hearth);
+        Assert.Less(At(island, hearth).exposed, 0.3f);
+        var wall = pieces.Single(p => p.kind == IslandPlant.WindWall);
+        float back = (wall.turn + 180f) * Mathf.Deg2Rad;
+        Assert.Greater(Vector2.Dot(new Vector2(Mathf.Sin(back), Mathf.Cos(back)), island.plan.planted.weatherFrom), 0.99f, "the wall's curve stands to the weather");
+        foreach (var p in pieces)
+            if (p.kind is not (IslandPlant.Hearth or IslandPlant.WindWall or IslandPlant.Seat)) Assert.Greater((p.Local - hearth.Local).magnitude, IslandRests.HearthRoom - 0.01f, $"a {p.kind} in the camp");
+        Assert.AreEqual(2, pieces.Count(p => p.kind == IslandPlant.Seat), "one by the hearth, one at the view");
+        var crown = pieces.Single(p => p.kind == IslandPlant.EggSeat);
+        Assert.Less((crown.Local - island.plan.planted.view.Value).magnitude, 14f);
+    }
+
+    [Test]
+    public void ABeachLiesThickerToTheWeather()
+    {
+        var island = Raised(quick[3].seed, quick[3].key, true);
+        var planting = island.Of<IslandPlantsStep.Made>().planting;
+        float toIt = 0f, inLee = 0f, toItLies = 0f, inLeeLies = 0f;
+        float half = island.plan.half;
+        for (float y = -half; y < half; y += 6f)
+            for (float x = -half; x < half; x += 6f)
+            {
+                var at = planting.At(new Vector2(x, y));
+                if (!at.Beach) continue;
+                if (at.weather > 0.6f) toIt++;
+                if (at.weather < 0.2f) inLee++;
+            }
+        foreach (var p in planting.pieces)
+        {
+            if (p.kind is not (IslandPlant.Strewn or IslandPlant.StrewnMore or IslandPlant.StormLeft)) continue;
+            float weather = planting.At(p.Local).weather;
+            if (weather > 0.6f) toItLies++;
+            if (weather < 0.2f) inLeeLies++;
+        }
+        Assert.Greater(toIt, 20f);
+        Assert.Greater(inLee, 20f);
+        Assert.Greater(toItLies / toIt, 1.7f * inLeeLies / inLee);
+    }
+
+    [Test]
+    public void TheCrystalsDeepenTowardTheHeart()
+    {
+        var pieces = PiecesOf(Raised(quick[4].seed, quick[4].key, true)).Where(p => p.kind == IslandPlant.Amethyst).ToList();
+        float Off(int depth) => pieces.Where(p => p.shape / 2 == depth).Average(p => p.Local.magnitude);
+        Assert.Less(Off(2), Off(1));
+        Assert.Less(Off(1), Off(0));
+    }
+
+    [Test, Category("Long")]
+    public void EachStrangeThingKeepsItsRule()
+    {
+        RaisedIsland On(string biome) => Raised(strange.First(s => s.biome == biome).seed, strange.First(s => s.biome == biome).key, true);
+        void All(RaisedIsland island, IslandPlant kind, Func<PlantedPiece, bool> holds, string rule)
+        {
+            var own = PiecesOf(island).Where(p => p.kind == kind).ToList();
+            Assert.Greater(own.Count, 5, rule);
+            Assert.AreEqual(own.Count, own.Count(holds), rule);
+        }
+        var glass = On("glass");
+        All(glass, IslandPlant.LightningTree, p => p.shape == 2 || At(glass, p).hollow < 0f || At(glass, p).high > 0.35f, "no lightning tree in a hollow");
+        All(glass, IslandPlant.GlassPipes, p => At(glass, p).hollow > -0.05f, "no pipes on a rise");
+        var ash = On("ashgarden");
+        float Warm(PlantedPiece p) => At(ash, p).Drift(PlantRules.HeatSalt, PlantRules.HeatWide);
+        All(ash, IslandPlant.SulphurVent, p => Warm(p) > 0.66f, "a vent only where it is hottest");
+        All(ash, IslandPlant.RingFlower, p => p.shape != 4 || Warm(p) < 0.44f, "violet only where it is cold");
+        All(ash, IslandPlant.RingFlower, p => p.shape != 0 || Warm(p) > 0.58f, "red only where it is hot");
+        var giant = On("giant");
+        var holes = PiecesOf(giant).Where(p => p.kind == IslandPlant.BreathingHole).ToList();
+        All(giant, IslandPlant.GiantHair, p => holes.All(h => (h.Local - p.Local).magnitude > 2.4f), "no hair round a breath");
+        var bamboo = On("bamboo");
+        All(bamboo, IslandPlant.BambooStand, p => p.shape < 2 || At(bamboo, p).exposed > 0.3f || At(bamboo, p).weather > 0.45f, "the silver culms only to the weather");
+        var fungus = On("fungus");
+        var whole = PiecesOf(fungus).Where(p => p.kind == IslandPlant.SmallCaps && p.shape > 1).Select(p => p.Local).ToList();
+        Assert.Greater(whole.Count, 5);
+        All(fungus, IslandPlant.SmallCaps, p => p.shape > 1 || At(fungus, p).Drift(9, 20f) > 0.5f, "bitten caps and whole ones in no patch together");
+        var glow = On("glowmoss");
+        All(glow, IslandPlant.GlowMoss, p => At(glow, p).way < 2.7f, "the moss glows only by the way");
+        var rust = On("rust");
+        All(rust, IslandPlant.IronBeard, p =>
+        {
+            var to = rust.plan.planted.view.Value - p.Local;
+            return Mathf.Abs(Mathf.Repeat(p.turn - Mathf.Atan2(to.x, to.y) * Mathf.Rad2Deg + 180f, 360f) - 180f) < 9f;
+        }, "every beard leans to the stone");
     }
 
     [Test]
