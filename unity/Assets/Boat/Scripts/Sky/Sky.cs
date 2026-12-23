@@ -204,7 +204,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     [System.NonSerialized] bool bakeAway;
     [System.NonSerialized] bool landWhenDone;
     static System.Func<WeatherCells.Local, Vector2, int, WeatherCells.Local> forcedAt;
-    float sunIntensity = -1f, sunFelt = -1f;
+    float sunIntensity = -1f, sunFelt = -1f, landRaised = 1f;
     Color sunBase = Color.white;
     bool sunBaseKept;
     float nextAir = -1f, airHour = float.NaN;
@@ -574,7 +574,11 @@ public partial class Sky : MonoBehaviour, IAirMaker
         if (GameClock.Reached(nextAir) || Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour)) Air(dir, lightNow);
         var eye = Camera.main;
         FireDim = Application.isPlaying && eye != null ? FireDims(FireLights.AtEye(eye.transform.position), SunDirection(HourHere, Latitude).y) : 1f;
-        ambient?.Dimmed(FireDim);
+        float shadeLost = ambient != null ? ambient.ShadeLost : 1f;
+        landRaised = ShadeKept.Raised(shadeLost, dir.y);
+        float shadeRaised = ShadeKept.ShadeRaised(shadeLost, dir.y);
+        ambient?.Dimmed(FireDim * shadeRaised);
+        IndoorLight.Lifted(shadeLost / shadeRaised);
         var sunLight = lightNow * (adapt * FireDim);
         SetF(SunDimId, hereLook.y);
         BreezeWater(at);
@@ -739,7 +743,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         {
             if (sunIntensity < 0f) sunIntensity = sun.intensity;
             sunFelt = sunIntensity * adapt * Mathf.Lerp(1f, 0.3f, h.Dark) * Mathf.Lerp(1f, 0.7f, h.overcast)
-                * Veiled(h) * Mathf.Lerp(1f, 0.4f, h.stratus);
+                * Veiled(h) * Mathf.Lerp(1f, 0.4f, h.stratus) * landRaised;
         }
         now.world = GameClock.World;
         now.drivesSea = driveSea;

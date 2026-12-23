@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The ambient light from the sky's reflection probe (Sky.cs): its cube projected into spherical harmonics on the graphics card and read back a few frames later, so the main thread never waits for the sky to be drawn again (DynamicGI.UpdateEnvironment did, 100 ms every 5 s). The haze under the horizon counts at Below of its light and the whole is brought back to the brightness it had (Kept), so open shade is lit mostly by the sky above: blue at noon, gold at dawn and dusk, and a room no darker; dimmed as the eye takes a fire's light (Dimmed, Sky.FireDim, X42).
+// The ambient light from the sky's reflection probe (Sky.cs): its cube projected into spherical harmonics on the graphics card and read back a few frames later, so the main thread never waits for the sky to be drawn again (DynamicGI.UpdateEnvironment did, 100 ms every 5 s). The haze under the horizon counts at Below of its light and the whole is brought back to the brightness it had (Kept), so open shade is lit mostly by the sky above: blue at noon, gold at dawn and dusk, and a room no darker (how much of it, ShadeKept, #1644); dimmed as the eye takes a fire's light (Dimmed, Sky.FireDim, X42).
 public sealed class SkyAmbient : System.IDisposable
 {
     const int Side = 64;
@@ -23,6 +23,8 @@ public sealed class SkyAmbient : System.IDisposable
 
     public bool Busy => asked;
 
+    public float ShadeLost { get; private set; } = 1f;
+
     public void From(Texture cube)
     {
         if (asked || cube == null || sums == null) return;
@@ -40,7 +42,8 @@ public sealed class SkyAmbient : System.IDisposable
         asked = false;
         if (r.hasError || sums == null) return;
         var v = r.GetData<Vector4>();
-        float norm = 4f * Mathf.PI / Mathf.Max(v[9].x, 1e-6f) * Kept(v[0], v[10]);
+        float kept = Kept(v[0], v[10]), norm = 4f * Mathf.PI / Mathf.Max(v[9].x, 1e-6f) * ShadeKept.Of(kept);
+        ShadeLost = ShadeKept.Lost(kept);
         var sh = new SphericalHarmonicsL2();
         for (int k = 0; k < 9; k++)
         {
