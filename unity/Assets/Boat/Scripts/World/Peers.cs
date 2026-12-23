@@ -5,6 +5,7 @@ public interface IPeers
     bool Hosting { get; }
     int Count { get; }
     void TakeBoatsBack();
+    void LetBoatsGo();
 }
 
 public interface IPlayTogether
@@ -26,6 +27,7 @@ public static class Peers
         public bool Hosting => false;
         public int Count => 1;
         public void TakeBoatsBack() { }
+        public void LetBoatsGo() { }
     }
 
     static readonly IPeers noOne = new NoOne();

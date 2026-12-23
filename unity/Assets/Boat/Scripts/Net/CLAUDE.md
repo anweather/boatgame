@@ -74,7 +74,7 @@ GameObjects, one player hosting.
   stall and step back by 0.08 to 0.14 m a frame for about 0.75 s. The sea is one sum of the seed and the shared clock on
   every machine, so two masters' seas differ only by what each takes for the sea's strength near its own eye (about 8 cm
   under her as they met in the `meet` run); nothing of it is eased. A load takes every boat back to the host
-  (`IPeers.TakeBoatsBack`).
+  (`IPeers.TakeBoatsBack`) and keeps them its own until it is done (`LetBoatsGo`; `DomainSteps`, #1573).
 - `NetBoat`: the machine that runs a boat (her owner) feels the water for her; the others get a moved copy and its
   sail, rudder, oars and water; also its spare and its cloth. Asks go to the owner (`SendTo.Owner`): a mooring, a
   jump, the spare, a broken mast, a meteor's blow. What the land keeps (a raft's booking, her post, the canoe's save)
