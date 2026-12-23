@@ -32,6 +32,13 @@ public static class CapLandingTool
     public static int Run(string[] args)
     {
         var p = CapLandingDrawn.Plan;
+        if (args.Length > 1 && args[1] == "heights")
+        {
+            Console.WriteLine("z\\x  " + string.Join(" ", Enumerable.Range(14, 30).Select(i => $"{i * 10,4}")));
+            for (int j = 41; j >= 8; j--) Console.WriteLine($"{j * 10,4}  " + string.Join(" ", Enumerable.Range(14, 30).Select(i => $"{CapLandingGround.HeightAt(i * 10f, j * 10f),4:0.0}")));
+            foreach (var c in p.wild) Console.WriteLine($"wild cap at {c.at.x:0},{c.at.y:0}, reach {c.reach:0}, {c.high:0} m high");
+            return 0;
+        }
         foreach (var b in p.buildings) Console.WriteLine($"{b.household.name}: {b.kit}, {b.wide:0.0} by {b.deep:0.0} m at {b.at.x:0.0},{b.at.y:0.0}, floor {b.floor:0.0}");
         foreach (var w in p.ways.Where(w => w.kind != CapWay.Door)) Console.WriteLine($"{w.name}: {w.kind}, {w.half * 2f:0.0} m wide, {CapLanding.LengthOf(w.line):0} m, steepest 1 in {1f / Mathf.Max(0.001f, CapLanding.Steepest(p, w.line, out var at)):0.0} at {at}");
         for (float s = 0f; s < CapLanding.LengthOf(CapLanding.CrawlLine); s += 4f) Console.WriteLine($"the Crawl at {s:0} m: {CapLanding.At(CapLanding.CrawlLine, s, out _)}");

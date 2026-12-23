@@ -19,7 +19,7 @@ public static class CapLandingWorks
         var all = new List<(KitRecipe, Vector3, float)>();
         Vector3 On(Vector2 at) => new(at.x, height(at), at.y);
         void Put(KitRecipe r, Vector2 at, float turn = 0f) => all.Add((r, On(at), turn));
-        bool Clear(Vector2 at, float room) => p.Off(at) > room && p.OffWalls(at) > room;
+        bool Clear(Vector2 at, float room) => p.Off(at) > room && p.OffWalls(at) > room && p.OffPlaces(at) > 0.6f * room;
         foreach (var c in p.caps) Put(Giant(c, p, height, Clear), c.at);
         foreach (var c in p.wild) Put(WildCap(c, height), c.at);
         foreach (var s in p.spans) all.Add((Bridge(s), s.a, 0f));
@@ -38,6 +38,7 @@ public static class CapLandingWorks
         Kerb(p, Put, Clear);
         Overhead(p, all, height);
         Yards(p, all, Put, Clear, height);
+        CapLandingTown.Lay(p, all, height);
         Undergrowth(p, Put, Clear, height);
         return all;
     }
@@ -88,6 +89,7 @@ public static class CapLandingWorks
             var e = b.from == c.name ? b.a : b.b;
             return Mathf.Atan2(e.z - c.at.y - mid.z, e.x - c.at.x - mid.x);
         }).ToArray();
+        if (p.All(CapUse.Watch).Any(o => o.at == c.at)) ways = ways.Append(CapLandingTown.LookoutTurn * Mathf.Deg2Rad).ToArray();
         float ends = c.stair ? Mathf.Repeat(ways[0] + 1.1f, Round) : 99f;
         CapLandingKit.Landing(g, r, mid, round, CapLanding.LandingWide, c.Number, ways, 0.95f, c.stair ? ends + 0.18f : ways[0]);
         if (c.stair) CapLandingKit.Spiral(g, r, y => CapLanding.StemAt(c, y), 0f, c.landing, ends, 1f);
@@ -218,7 +220,7 @@ public static class CapLandingWorks
         return r;
     }
 
-    static void Post(KitRecipe r, Grown g, Vector3 at, float high)
+    public static void Post(KitRecipe r, Grown g, Vector3 at, float high)
     {
         g.Tube(new[] { at - Vector3.up * 0.3f, at + Vector3.up * high * 0.5f + new Vector3(0.05f, 0f, 0.02f), at + Vector3.up * high }, t => 0.1f - 0.04f * t, 8, (_, j) => j < 2 ? CityLooks.CapFoot : Flesh);
         var cage = at + Vector3.up * (high - 0.42f);
@@ -235,7 +237,7 @@ public static class CapLandingWorks
         r.Glow(SolidShape.Dome, Moss, cage, Vector3.one * 0.9f, Quaternion.identity);
     }
 
-    static void Crate(KitRecipe r, Grown g, Vector3 at, float turn, int number)
+    public static void Crate(KitRecipe r, Grown g, Vector3 at, float turn, int number)
     {
         r.Begin(KitPart.Plank, Shelf);
         var q = Quaternion.Euler(0f, turn, 0f);
@@ -249,7 +251,7 @@ public static class CapLandingWorks
         for (int k = 0; k < 5; k++) CapGrowth.Little(g, at + q * new Vector3(-0.24f + 0.12f * k, 0.4f, 0.1f * (k % 2 == 0 ? 1f : -1f)), 0.24f, 0.13f, number * 7 + k, number % 2 == 0 ? Lantern : null, false);
     }
 
-    static void Sack(Grown g, Vector3 at, float size, int number, string look)
+    public static void Sack(Grown g, Vector3 at, float size, int number, string look)
     {
         g.Sheet(12, 7, (i, j) =>
         {
@@ -259,7 +261,7 @@ public static class CapLandingWorks
         g.Tube(new[] { at + Vector3.up * size * 1.76f, at + Vector3.up * size * 1.84f }, _ => size * 0.36f, 8, (_, _) => CityLooks.Rope);
     }
 
-    static void Trap(Grown g, Vector3 at, float turn, int number)
+    public static void Trap(Grown g, Vector3 at, float turn, int number)
     {
         var q = Quaternion.Euler(0f, turn, 0f);
         for (int k = 0; k < 9; k++)
@@ -275,7 +277,7 @@ public static class CapLandingWorks
         }
     }
 
-    static void Coil(Grown g, Vector3 at, float reach)
+    public static void Coil(Grown g, Vector3 at, float reach)
     {
         var path = Enumerable.Range(0, 44).Select(i => at + new Vector3(Mathf.Cos(i * 0.6f) * reach * (1f - 0.1f * (i % 7) / 7f), 0.04f + 0.0065f * i, Mathf.Sin(i * 0.6f) * reach * (1f - 0.1f * (i % 5) / 5f))).ToArray();
         g.Tube(path, _ => 0.032f, 5, (_, _) => CityLooks.Rope);
@@ -416,7 +418,7 @@ public static class CapLandingWorks
         var set = new List<Vector2>();
         foreach (var w in p.ways)
         {
-            float every = w.kind switch { CapWay.Street => 13f, CapWay.Ring => 17f, CapWay.Lane => 15f, _ => 0f };
+            float every = w.kind switch { CapWay.Street => 11.5f, CapWay.Ring => 17f, CapWay.Lane => 17f, _ => 0f };
             if (every <= 0f) continue;
             float length = CapLanding.LengthOf(w.line);
             for (float s = every * 0.4f; s < length; s += every, n++)
@@ -424,13 +426,33 @@ public static class CapLandingWorks
                 {
                     var on = CapLanding.At(w.line, s, out var way);
                     var at = on + new Vector2(way.y, -way.x) * (side * (w.half + LampOff));
-                    if (p.Off(at) < LampOff * 0.8f || p.OffWalls(at) < 0.4f || set.Any(o => Vector2.Distance(o, at) < 7f) || p.stalls.Any(o => Vector2.Distance(o.at, at) < 2f)) continue;
-                    var r = Recipe("a moss lamp", 700 + n);
-                    Post(r, new Grown(r), Vector3.zero, 2.3f + 0.3f * U(n, 1, 8361));
-                    put(r, at, 360f * U(n, 2, 8361));
-                    set.Add(at);
+                    if (p.Off(at) < LampOff * 0.8f || p.OffWalls(at) < 0.4f || p.OffPlaces(at) < 0.3f || set.Any(o => Vector2.Distance(o, at) < 6f) || p.stalls.Any(o => Vector2.Distance(o.at, at) < 2f)) continue;
+                    Stand(at, on, w.kind == CapWay.Street);
                     break;
                 }
+        }
+        void Stand(Vector2 at, Vector2 on, bool main)
+        {
+            set.Add(at);
+            if (main)
+            {
+                put(CapLandingTown.StreetLantern(set.Count, (on - at).normalized), at, 0f);
+                return;
+            }
+            var r = Recipe("a moss lamp", 700 + set.Count);
+            Post(r, new Grown(r), Vector3.zero, 2.3f + 0.3f * U(set.Count, 1, 8361));
+            put(r, at, 360f * U(set.Count, 2, 8361));
+        }
+        foreach (var at in CapLanding.Crossings(p))
+        {
+            if (set.Any(o => Vector2.Distance(o, at) < 5.5f)) continue;
+            foreach (int k in Enumerable.Range(0, 60))
+            {
+                var q = at + new Vector2(Mathf.Cos(2.39996f * k), Mathf.Sin(2.39996f * k)) * (1.4f + 0.055f * k);
+                if (p.Off(q) < LampOff * 0.8f || p.OffWalls(q) < 0.4f || p.OffPlaces(q) < 0.3f || p.stalls.Any(o => Vector2.Distance(o.at, q) < 2f)) continue;
+                Stand(q, at, false);
+                break;
+            }
         }
     }
 
@@ -456,6 +478,16 @@ public static class CapLandingWorks
             return new Vector3(q.x, up[i] - up[0], q.y);
         }, (_, _) => CityLooks.MilkPool, false, true);
         all.Add((brook, new Vector3(from.x, up[0], from.y), 0f));
+        int stained = Array.FindIndex(line, q => q.y < CapLanding.DyeYard.y);
+        var stain = Recipe("the dye in the brook", 7);
+        new Grown(stain).Sheet(line.Length - 1 - stained, 2, (i, j) =>
+        {
+            int k = i + stained;
+            var way = (line[Mathf.Min(line.Length - 1, k + 1)] - line[Mathf.Max(0, k - 1)]).normalized;
+            var q = line[k] + new Vector2(way.y, -way.x) * ((0.25f + 0.08f * Mathf.Min(i, 12) + 0.18f * U(k, j, 8376)) * (j - 1f) + 0.25f * Mathf.Sin(0.9f * i)) - from;
+            return new Vector3(q.x, up[k] - up[0] + 0.02f, q.y);
+        }, (_, _) => Dye, false, true);
+        all.Add((stain, new Vector3(from.x, up[0], from.y), 0f));
         foreach (var w in p.ways.Where(w => w.kind is CapWay.Lane or CapWay.Crawl))
             for (int i = 1; i < w.line.Length; i++)
                 for (int k = 1; k < line.Length; k++)
@@ -599,7 +631,7 @@ public static class CapLandingWorks
     {
         int n = 0;
         var taken = new List<Vector2>();
-        bool Free(Vector2 at, float room) => p.Off(at) > room && p.OffWalls(at) > room * 0.7f && taken.All(o => Vector2.Distance(o, at) > room + 0.75f) && p.stalls.All(s => Vector2.Distance(s.at, at) > room + 1.3f);
+        bool Free(Vector2 at, float room) => p.Off(at) > room && p.OffWalls(at) > room * 0.7f && p.OffPlaces(at) > room * 0.6f && taken.All(o => Vector2.Distance(o, at) > room + 0.75f) && p.stalls.All(s => Vector2.Distance(s.at, at) > room + 1.3f);
         foreach (var b in p.buildings)
         {
             if (b.kit == CapLandingKit.QueenHall) continue;
@@ -623,7 +655,7 @@ public static class CapLandingWorks
                 n++;
                 var back = new Vector2(Mathf.Cos(turn * Mathf.Deg2Rad), Mathf.Sin(turn * Mathf.Deg2Rad));
                 var q = at + back * z + new Vector2(-back.y, back.x) * x;
-                if (U(n, 1, 8404) > 0.75f || p.Off(q) < 0.4f || p.OffWalls(q) < 0.45f || taken.Any(o => Vector2.Distance(o, q) < 1.1f)) continue;
+                if (U(n, 1, 8404) > 0.75f || p.Off(q) < 0.4f || p.OffWalls(q) < 0.45f || p.OffPlaces(q) < 0.3f || taken.Any(o => Vector2.Distance(o, q) < 1.1f)) continue;
                 taken.Add(q);
                 put(Thing(what, n, Standing.High), q, 60f * U(n, 2, 8404));
             }
@@ -632,7 +664,7 @@ public static class CapLandingWorks
         {
             float a = angle * Mathf.Deg2Rad;
             var at = c.at + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (c.round + 2.75f);
-            if (p.Off(at) < 0.05f || p.OffWalls(at) < 0.5f) continue;
+            if (p.Off(at) < 0.05f || p.OffWalls(at) < 0.5f || p.OffPlaces(at) < 0.4f) continue;
             put(Thing(what, (int)angle, Standing.Middle), at, 90f - angle);
         }
         Garland(all, height, new Vector2(253.9f, 272.6f), 5.4f, new Vector2(247.2f, 272f), 3.6f, 4);
@@ -682,7 +714,7 @@ public static class CapLandingWorks
         all.Add((r, new Vector3(a.x, foot, a.y), 0f));
     }
 
-    static KitRecipe Thing(int what, int seed, Standing standing)
+    public static KitRecipe Thing(int what, int seed, Standing standing)
     {
         var r = Recipe("a yard thing", seed);
         var g = new Grown(r) { shown = GrownShown.Whole };
@@ -733,9 +765,9 @@ public static class CapLandingWorks
                 Sack(g, new Vector3(0.58f, 0f, 0.12f), 0.31f, seed + 1, standing == Standing.High ? Dye : Puff);
                 break;
             case 8:
-                r.Begin(KitPart.Footing, Tuff);
-                r.Add(SolidShape.Box, Tuff, new Vector3(0f, 0.12f, -0.1f), new Vector3(0.9f, 0.7f, 0.4f), Quaternion.identity);
-                CapGrowth.Bracket(g, new Vector3(0f, 0.5f, -0.25f), 0f, 1.9f, 0.62f, 0.14f, seed);
+                foreach (float x in new[] { -0.58f, 0.58f })
+                    for (int k = 0; k < 2; k++) CapGrowth.Boulder(g, new Vector3(x, 0.06f + 0.24f * k, 0.02f), new Vector3(0.27f - 0.03f * k, 0.2f, 0.25f), 40f * k + 30f * x, seed + k, k == 0 ? CapGrowth.WornTuff : Tuff);
+                CapGrowth.Plate(g, new Vector3(0f, 0.5f, 0.02f), 0.98f, 0.31f, 0.13f, 2.4f, Quaternion.identity, seed);
                 break;
             default:
                 g.Tube(new[] { new Vector3(0f, -0.1f, 0f), new Vector3(0f, 0.42f, 0f) }, t => 0.42f + 0.06f * t, 14, (_, _) => Tuff);
@@ -746,7 +778,7 @@ public static class CapLandingWorks
         return r;
     }
 
-    static void Jar(KitRecipe r, Grown g, Vector3 at, float size, bool full)
+    public static void Jar(KitRecipe r, Grown g, Vector3 at, float size, bool full)
     {
         g.Tube(new[] { at - Vector3.up * 0.03f, at + Vector3.up * size * 0.9f, at + Vector3.up * size * 1.7f, at + Vector3.up * size * 2f }, t => size * (0.62f + 0.38f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t * 0.95f))), 10, (_, _) => full ? CapGrowth.WornTuff : Tuff);
         if (!full) return;

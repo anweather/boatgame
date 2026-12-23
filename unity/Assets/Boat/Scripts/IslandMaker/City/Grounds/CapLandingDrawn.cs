@@ -12,19 +12,39 @@ public static class CapLandingDrawn
     public static ISettlementGround Ground => ground.Value;
     public static CapLandingPlan Plan => plan.Value;
 
+    static readonly Lazy<CapTown> town = new(() => new CapTown(Plan, TestGroundVillages.Plan(CapLanding.Key)));
+
+    public static CapTown Town => town.Value;
+
     public static readonly Place[] Places =
     {
-        new(CapLanding.Key, () => CapLanding.Settlement(Plan), Drawn, new PlaceKit(CapLandingKit.Kinds, CapLandingKit.Make, CapLandingKit.Said, CapLandingKit.Features)) { glows = new PlaceGlow[] { new(CapGrowth.Lantern, 0.5f), new(CapGrowth.Moss, 0.36f, 0.55f) } },
+        new(CapLanding.Key, () => CapLanding.Settlement(Plan), Drawn, new PlaceKit(CapLandingKit.Kinds, CapLandingKit.Make, CapLandingKit.Said, CapLandingKit.Features)) { people = () => Town.homes.Sum(h => h.works.Length + h.children), folk = hour => Town.Folk(hour, TestGroundVillages.Plan(CapLanding.Key)), glows = new PlaceGlow[] { new(CapGrowth.Lantern, 0.5f), new(CapGrowth.Moss, 0.36f, 0.55f) } },
     };
 
-    public static ITestGround Drawn() => new WorkedGround(CapLanding.Key, new CapLandingGround(Trodden), _ => Array.Empty<EarthPad>(), null, (_, h) => QuarterPieces.Village(TestGroundVillages.Plan(CapLanding.Key), h, CapLanding.Key), null, null, null, _ => Floors(), null, null);
+    public static ITestGround Drawn() => new WorkedGround(CapLanding.Key, new CapLandingGround(Trodden, Greened), _ => Array.Empty<EarthPad>(), null, (_, h) => QuarterPieces.Village(TestGroundVillages.Plan(CapLanding.Key), h, CapLanding.Key), null, null, null, _ => Floors(), null, null);
 
     static readonly Lazy<WornLines> trod = new(() => new WornLines(Plan.ways.Where(w => w.kind != CapWay.Quay).Select(w => (w.line, w.half * (w.kind is CapWay.Street or CapWay.Ring ? 0.8f : 0.9f)))));
+
+    static float Greened(float x, float z)
+    {
+        float best = 0f;
+        var at = new Vector2(x, z);
+        foreach (var g in Plan.places)
+            if (g.use == CapUse.Green) best = Mathf.Max(best, Mathf.Clamp01((g.reach + 0.6f - Vector2.Distance(g.at, at) + 0.9f * TestGround.Noise(x / 2.4f, z / 2.4f, 8223)) / 0.9f));
+        return best;
+    }
 
     static float Trodden(float x, float z)
     {
         float market = Mathf.Clamp01((CapLanding.MarketReach - Vector2.Distance(new Vector2(x, z), CapLanding.MarketAt) + 1.5f * TestGround.Noise(x / 3f, z / 3f, 8221)) / 2f), square = Mathf.Clamp01((9f - Vector2.Distance(new Vector2(x, z), CapLanding.Square) + 1.5f * TestGround.Noise(x / 3f, z / 3f, 8221)) / 2.5f);
-        return Mathf.Max(trod.Value.Worn(x, z), 0.85f * Mathf.Max(market, square));
+        float worn = Mathf.Max(trod.Value.Worn(x, z), 0.85f * Mathf.Max(market, square));
+        var here = new Vector2(x, z);
+        foreach (var o in Plan.places)
+        {
+            float wide = o.use switch { CapUse.Water => o.reach + 1.5f, CapUse.Washing => 2.4f, CapUse.Work => o.reach + 1f, CapUse.Gate => 6f, _ => 0f };
+            if (wide > 0f) worn = Mathf.Max(worn, 0.9f * Mathf.Clamp01((wide - Vector2.Distance(here, o.at) + 0.9f * TestGround.Noise(x / 2f, z / 2f, 8224)) / 1.4f));
+        }
+        return Mathf.Max(worn, 0.9f * Mathf.Clamp01((6.4f - Vector2.Distance(here, CapLanding.DyeYard) + 0.9f * TestGround.Noise(x / 2f, z / 2f, 8224)) / 1.6f));
     }
 
     static IEnumerable<(Vector2[] line, float floor)> Floors()

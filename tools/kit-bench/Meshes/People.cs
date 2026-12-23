@@ -148,6 +148,7 @@ public sealed class Body
             s.Turned(top, dyed, hips, trunk, new[] { (-0.1f, 0.1f), (-0.06f, 0.15f), (0.05f, 0.158f), (0.15f, 0.14f), (0.3f, 0.165f), (0.42f, 0.175f), (0.48f, 0.13f), (0.52f, 0.066f) }, squash, 14);
             s.Turned("person linen", Linen, hips, trunk, new[] { (0f, 0.166f), (0.04f, 0.168f), (0.09f, 0.158f) }, squash, 14);
         }
+        s.Ball(under, wrapped, hips + up * (-0.035f * size), trunk, new Vector3(0.178f, 0.115f, 0.125f) * size, 14);
         if (skirt) s.Turned(under, wrapped, hips, Quaternion.Euler(0f, yaw, 0f), new[] { (0.1f, 0.15f), (0f, 0.17f), (-0.3f, 0.2f), (-0.66f, 0.245f), (-0.665f, 0.23f), (-0.3f, 0.18f) }, new Vector3(1.05f, 1f, 0.9f) * size, 16);
         foreach (int side in new[] { -1, 1 })
         {

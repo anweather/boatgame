@@ -615,6 +615,11 @@ and the sailing word follows once in brackets.
   through the root huts. A **stem's yard** is the ground and lane round one stem that its houses face. A stem's **landing** is the
   shelf the bridges come to; the **gallery** is the high one under the queen cap's gills.
 
+**Drip well**, **water pipe**, **spawn bed**, **boat slip**, **hill gate**, **lookout** (the cap landing as a town, 58 buildings)
+: A **drip well** is a tuff bowl under a rope of moss hung from a giant cap, which fills it. The **water pipe** is split stems on
+  stalks from the spring to two wells. A **spawn bed** is a garden row where small caps are grown. At the **boat slip** a great cap is
+  carved into a hull. The **hill gate** is the one gap in the row of standing stones. The **lookout** is the shelf on the east gate cap.
+
 **Grown skin** and **canopy** (a building kit recipe's)
 : A soft shape no box or post can say (a cap, its gills, a stem, a carved round wall), laid as sheets with smooth normals
   (`KitGrown`). A **canopy** is how far a broad cap reaches, for the shade under it.
