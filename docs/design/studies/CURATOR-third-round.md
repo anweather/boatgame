@@ -38,3 +38,5 @@ Watch one thing in any case: light through leaves and wet walls both used one hi
 And two decisions: -whales goes on the list that -all-new turns on. The somebody-knows branch (feature/second-evenings-in-play, b69cea09b) and the ship on the slip stand on stack/1223-story-on-play, not on this one: leave them; they are joined there, after the PC has taken that one.
 
 READY (13:55): feature/1563-coins-and-a-hand (bc9c32ce6): purses, coins in an open palm, a job from somebody's hand. It needs no scene and no material. After the words.
+
+DEVELOP IS AT 25c6bcac2 (14:00): the Mac's second round is in, 14 pieces, all of what this stack held at b586b2c74 among them, with the sky's cost and the near shadows mended. Merge develop into this branch NOW, before the next part, so that what the Mac takes next is only the third round. #1691: four island homes the trodden ground does not know yet (three landings, a second fire) are marked as known there: if it is small, mend it on the way.
