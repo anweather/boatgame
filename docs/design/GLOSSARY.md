@@ -129,6 +129,10 @@ and the sailing word follows once in brackets.
   rise, how loud, the stress) and the speaker's own pitch. Heard by everyone within hearing; the words are read only by
   the player spoken to.
 
+**Slow sun**
+: The sun lingering near the horizon (`SlowSun`, `-slow-sun`): a third of its pace within 7.5 degrees of the line, at dawn
+  and dusk, noon and night a little quicker, the day still 20 minutes. Everything that lives by the hour lives by it.
+
 **Stroll**
 : The pace a settlement's people walk at (K32): two thirds of the player's, 2.13 m/s, 107 m a game hour. A person's
   day is kept under about three game hours of it; one too far from their work does it at their own **door** (the net

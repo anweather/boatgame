@@ -68,6 +68,7 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
 
 `node tools/sea-bench/steady.mjs <folder> <sky> dusk|dawn [--looks all] [--pictures] [--from 17.5 --to 18.5 --every 0.05]` holds one of the skies of `skies.json` (as the seed
 gives them) still, moves only the hour, and finds the quickest any of the picture's ten bands changes in half a second of the even sun (0.01 hours; the slow sun takes three times as long).
+With no `--looks` it holds the evening of the slow sun alone (`slow-sun`, a name every bench takes: a dusk's mends come with it or with any look); `--looks ''` is every switch off, the evening as it always was, which jumps.
 Dusk runs from noon to 20:30 and dawn from 3:30 to noon, so together they hold the ten minutes before each. It halves the hours until nothing over the limit can hide between two of them.
 A run is 2 to 5 minutes, three or four at once on 4 cores with `LP_NUM_THREADS=1`. The game also eases the shade at the eye over 0.4 s, which is not in it. `skyinputs.dll evenings <seeds> <x> <z>`
 lists the skies a seed gives at its first dusks and dawns, to choose others. `film.mjs` draws a film from a plan (`docs/research/a-sunset-one-can-watch/plans.mjs`); both draw through `moments.mjs`.
