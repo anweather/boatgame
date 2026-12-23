@@ -7,6 +7,42 @@
 **How:** the study's own program, 1,200 first evenings of three hours on 200 seeds, before and after; the day's lengths on
 40 of those seeds (240 evenings each). The crews are the program's guesses. No picture was drawn and Unity was not opened.
 
+## A hundred days, before and after (all of it together, 2026-12-23)
+
+33.3 hours of the world's clock, seeds 1 to 5, before (develop) and after (this branch). Hours, in brackets the longest spell in minutes.
+A minute has one name, the first that holds: stormy (a storm's rain or its wind), in fog, wet (rain on you), showery (dry, a shower raining within 8 km),
+grey, fair. The seeds one by one: `hundred-days-before.md`, `hundred-days-after.md`.
+
+| Where | | stormy | in fog | wet | showery | grey | fair |
+|---|---|---|---|---|---|---|---|
+| the village | before | 0.0 (0) | 5.0 (11) | 0.7 (9) | 0.0 (0) | 4.4 (50) | 23.2 (75) |
+| the village | after | 0.0 (0) | 2.0 (11) | 1.3 (9) | 6.9 (9) | 4.1 (50) | 19.1 (59) |
+| 12 km off | before | 0.0 (1) | 16.8 (102) | 0.7 (9) | 0.0 (0) | 4.3 (41) | 11.6 (50) |
+| 12 km off | after | 0.1 (3) | 7.9 (44) | 1.2 (9) | 5.2 (9) | 4.2 (52) | 14.7 (40) |
+| 40 km off | before | 2.0 (14) | 6.0 (13) | 0.7 (9) | 0.0 (0) | 11.1 (60) | 13.7 (66) |
+| 40 km off | after | 2.8 (17) | 3.0 (12) | 1.3 (9) | 5.7 (8) | 8.8 (48) | 11.7 (53) |
+| everywhere | before | 0.7 (14) | 9.3 (102) | 0.7 (9) | 0.0 (0) | 6.6 (60) | 16.2 (75) |
+| everywhere | after | 1.0 (17) | 4.3 (44) | 1.3 (9) | 6.0 (9) | 5.7 (52) | 15.2 (59) |
+
+- "12 km off" is north of home, where fogs lie longer the nearer the ice (`Fog.Deep`): half the time in fog before, a quarter now.
+- **Fog in the first 600 minutes:** standing at those three places 165.7 minutes before and 80.9 now; along the voyages of 30 played crews 95 and 46; of the
+  180 minutes they play, 25 and 11. Every count halves, so where this week's count says 73, the old rule would give about 150.
+
+**The first three evenings of a new world** (12 worlds, 12 km off home; an evening is 420 minutes of the clock, as the hurried passages make it):
+
+| | | stormy | in fog | wet | showery | grey | fair | worlds with a storm |
+|---|---|---|---|---|---|---|---|---|
+| the first half hour | before | 0.0% | 0.0% | 16.7% | 0.0% | 54.2% | 29.2% | 0 |
+| the first half hour | after | 0.0% | 0.0% | 0.0% | 0.0% | 0.0% | 100.0% | 0 |
+| the first evening | before | 0.0% | 50.4% | 2.3% | 0.0% | 15.6% | 31.7% | 2 |
+| the first evening | after | 0.5% | 26.1% | 2.7% | 14.0% | 12.0% | 44.8% | 4 |
+| the second | before | 0.1% | 51.4% | 1.2% | 0.0% | 12.6% | 34.6% | 2 |
+| the second | after | 0.6% | 24.3% | 2.7% | 14.8% | 13.7% | 44.0% | 3 |
+| the third | before | 0.1% | 51.5% | 2.0% | 0.0% | 11.3% | 35.0% | 2 |
+| the third | after | 0.6% | 23.2% | 4.3% | 16.0% | 13.4% | 42.6% | 4 |
+
+To count again: `dotnet run --project core/Experiments/WeatherDays -c Release -- 100 5` (`evenings 12`; settings by name, `fogDays=1`).
+
 ## An evening's sky
 
 | Share of a first evening | The study | This branch before | Now |

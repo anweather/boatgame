@@ -53,7 +53,7 @@ public class GreatStormWinsTests
                     Assert.That(Vector2.Angle(felt.windToward, s.ruin.way), Is.LessThan(0.1f));
                 }
             }
-        TestContext.WriteLine($"{whole} moments under it; without it {fronts} had a front's squall, {showers} a shower, {gusts} gusts or a gust front");
+        TestContext.Out?.WriteLine($"{whole} moments under it; without it {fronts} had a front's squall, {showers} a shower, {gusts} gusts or a gust front");
         Assert.That(whole, Is.GreaterThan(500));
         Assert.That(gusts, Is.GreaterThan(5), "there was something to win over");
         Assert.That(showers, Is.GreaterThan(0));
