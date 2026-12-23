@@ -97,3 +97,24 @@ The branch of #1640 to #1643 changes the boards too (a storm stops the hurry; no
 
 As the [README](README.md) says, with the rules by number: 20 to 23 are the game's, one mend added at a time, 24 to 33 the trials.
 `dotnet $R kept .cache/ways 1 200 0,20,21,22,23`
+
+## With everything else in (the story's stack, 2026-12-23)
+
+The same crews with the first evenings' mends, the new weather, the Evening Door and the big islands beside these rules, 204 crews on
+seeds 1 to 34. The first column is these rules alone, on seeds 1 to 17.
+
+| | These rules alone | All together, 6 gold | 8 gold | 10 gold |
+|---|---|---|---|---|
+| hours to the ship, the middle crew | 9.8 | **6.3** | 6.9 | 7.4 |
+| a tenth to nine tenths | 5.9 to 18.7 | 4.2 to 11.6 | 4.5 to 12.4 | 4.5 to 12.7 |
+| ordered in 5 to 9 hours | 40% | 65% | 67% | 64% |
+| ordered before 5 hours | 4% | 20% | 14% | 11% |
+| evenings from the second on worth playing | 62% | 52% | 53% | 56% |
+| km sailed to the ship | 185 | 84 | 88 | 95 |
+
+- **What moved it** (seeds 1 to 17, one merge after another): the first evenings' mends, 9.8 to 6.4; the Evening Door, nothing; the
+  weather, 6.7; the big islands, 6.0. Boards that hold only what a crew can do halve its sailing.
+- **The fair pay for a fetch does nothing now:** 6.0 hours with it and without it (rules 23 and 22). A place asks only for what it
+  lacks (#1642), and what it lacks is dear there.
+- **The big islands** take the evenings worth playing from 60% to 52%, on seeds 1 to 34: there are fewer islands to find.
+- Rules 34 to 36 are the ship at 8, 10 and 12 gold.
