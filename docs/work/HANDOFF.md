@@ -64,8 +64,9 @@
   `TalkTowns.Home`; the day's sheet: `docs/design/studies/home-people/`); #1566 draws them, #1567 lets them talk.
 - **Built in the core, raised by nothing yet:** a second village on a small palm isle 7.4 km from home, the first other
   village a crew will reach (#1571, D61, `NearIsle`, `NearVillage`); it comes before the fjord village.
-- **Also in the core and drawn by nothing yet** (`stack/1222-play`, 2026-12-23): home's asks as wooden tokens (#1554,
-  `Scripts/Asks/`); five places to find on the home island, their switch off (#1555, `HomePlaces`); a cave by the falls (#211,
+- **Also in the core and drawn by nothing yet** (`stack/1222-play-b`, 2026-12-23): home's asks as wooden tokens (#1554,
+  `Scripts/Asks/`), with the crew's coins in purses, chest and strongbox, home's stall and what the chart newly shows told as
+  deeds (#1561, #1562, #228, `CrewHoards`, `HomeStall`, `ChartDeeds`); five places to find on the home island, their switch off (#1555, `HomePlaces`); a cave by the falls (#211,
   `HomeCave`); the valley isle's five places (#1557, `ValleyIslePlaces`); the trade ships' ways and timetable (#1558,
   `SeaWays`); sixteen star groups (#1598, `StarCompass`); fish that school as one body (#1603, `Schooling`); a boat's real
   wake (#1605, `WakeWaves`); a fjord village laid by rules (#1595, `VillageMaker`). Hill lakes on the made islands (#1593) wait
