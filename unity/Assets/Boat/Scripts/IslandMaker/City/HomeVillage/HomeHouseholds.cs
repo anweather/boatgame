@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What each household of the starting village owns and where it lies (C149, furniture-brief.md, in the island people's own things): inside, a sleeping mat for each sleeper laid out from the wall toward the hearth (in the walk-in hut on the very places play rests on today), the gourd and the carved bowl by the hearth, the grater and the mortar where food is made, baskets against the wall, the trade's things by the door and a child's toy on a mat; outside, the trade's work where it was last done (a fisher's net heap, floats, traps and paddles, the net-mender's frame and stool in the shade by his door, the weaver's mat half plaited on the ground, the boatwright's chips, block and paddles being carved), a woodpile against the wall away from the sea wind, a gourd and a broom by the door, and toys strayed toward the clearing and the water where children live and none where none do. Each thing slides out a ring at a time from where it is wanted until it keeps off every hut, door, way, game piece, canoe and thing, inside its hut's wall and off its hearth and door's way, or on ground no steeper than the yard plan's; under a stilt house only what is kept there. Every turn and nudge is Seeded.
+// What each household of the starting village owns and where it lies (C149, furniture-brief.md, in the island people's own things): inside, a sleeping mat for each sleeper laid out from the wall toward the hearth (in the walk-in hut on the very places play rests on today), the gourd and the carved bowl by the hearth, the grater and the mortar where food is made, baskets against the wall, the trade's things by the door and a child's toy on a mat; outside, the trade's work where it was last done (a fisher's net heap, floats, traps and paddles, the net-mender's frame and stool in the shade by his door, the weaver's mat half plaited on the ground, the boatwright's chips, block and paddles being carved), a woodpile against the wall in the lee of the steady wind (HomeVillageSite.Lee), a gourd and a broom by the door, and toys strayed toward the clearing and the water where children live and none where none do. Each thing slides out a ring at a time from where it is wanted until it keeps off every hut, door, way, game piece, canoe and thing, inside its hut's wall and off its hearth and door's way, or on ground no steeper than the yard plan's; under a stilt house only what is kept there. Every turn and nudge is Seeded.
 public static class HomeHouseholds
 {
     public const int Salt = 14970, Rings = 18, Tries = 8;
@@ -171,12 +171,14 @@ public static class HomeHouseholds
         var byDoor = door + h.Across * (side * 1.3f) + h.Front * 0.2f;
         float leeTurn = Mathf.Atan2(-site.toSea.x, -site.toSea.y) * Mathf.Rad2Deg + (U(plan, h.index, 22) - 0.5f) * 90f;
         var lee = h.at + HomeVillageSite.Compass(leeTurn) * (h.Round ? h.Radius + 0.45f : Mathf.Min(h.wide, h.deep) * 0.5f + 0.45f);
+        float woodTurn = Mathf.Atan2(site.Lee.x, site.Lee.y) * Mathf.Rad2Deg + (U(plan, h.index, 22) - 0.5f) * 90f;
+        var woodAt = h.at + HomeVillageSite.Compass(woodTurn) * (h.Round ? h.Radius + 0.45f : Mathf.Min(h.wide, h.deep) * 0.5f + 0.45f);
         var seaSide = h.at + (site.toSea - h.Across * (side * 0.8f)).normalized * (Mathf.Max(h.wide, h.deep) * 0.5f + 1.4f);
         var toFire = (site.middle - h.at).normalized;
         bool under = h.raise == HomeRaise.Stilts;
         if (U(plan, h.index, 23) < 0.75f) yield return new Want { kind = ThingKind.Gourd, at = door - h.Across * (side * (0.8f + 0.6f * U(plan, h.index, 24))), turn = h.doorTo + 20f, why = "a gourd of water by the door" };
         if (U(plan, h.index, 25) < 0.55f) yield return new Want { kind = ThingKind.Broom, at = door - h.Across * (side * 1.4f) - h.Front * 0.2f, turn = h.doorTo, use = YardUse.Leant, onWall = true, why = "a broom of palm ribs by the door" };
-        if (!under) yield return new Want { kind = ThingKind.Woodpile, at = lee, turn = leeTurn + 90f, onWall = true, why = "firewood against the wall away from the sea wind" };
+        if (!under) yield return new Want { kind = ThingKind.Woodpile, at = woodAt, turn = woodTurn + 90f, onWall = true, why = "firewood against the wall in the lee of the steady wind" };
         switch (hh.trade)
         {
             case HomeTrade.Grower:

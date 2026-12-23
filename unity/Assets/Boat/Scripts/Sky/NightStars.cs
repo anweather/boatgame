@@ -133,7 +133,7 @@ public static class NightStars
         return new Vector3(Frac((p.x + p.y) * p.z), Frac((p.x + p.x) * p.y), Frac((p.y + p.x) * p.x));
     }
 
-    static Vector3 Away(Vector3 from, float round, float degrees)
+    public static Vector3 Away(Vector3 from, float round, float degrees)
     {
         var east = Vector3.Cross(Vector3.up, from);
         east = east.sqrMagnitude > 1e-6f ? east.normalized : Vector3.right;

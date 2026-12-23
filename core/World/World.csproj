@@ -221,6 +221,7 @@
     <Compile Include="$(Game)Sky/WeatherHereNow.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/CloudNoise.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/NightStars.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/StarCompass.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SurfPeriods.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SurfShown.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)BoatPlan/IBody.cs" Link="Game/%(Filename)%(Extension)" />

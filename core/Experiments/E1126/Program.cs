@@ -32,6 +32,7 @@ public static class Program
     {
         string outDir = args.Length > 0 ? args[0] : "out";
         Directory.CreateDirectory(outDir);
+        if (args.Length > 1 && args[1] == "compass") return CompassSheet.Draw(outDir, Seeds);
         var (darkFrom, darkTo) = DarkHours(Warmth.HomeLatitude);
         Console.WriteLine($"dark (the stars at half strength or more) at home: {darkFrom:F2} h to {darkTo:F2} h, {Hours(darkFrom, darkTo):F2} h");
         foreach (int seed in Seeds)
