@@ -383,7 +383,7 @@ public static class RookeryLandingWorks
                 var way = new Vector3(b.x - a.x, 0f, b.z - a.z).normalized;
                 var turn = Quaternion.LookRotation(new Vector3(-way.z, 0f, way.x), Vector3.up);
                 for (int row = 0; row < 4; row++)
-                    r.Add(SolidShape.Box, row < 3 ? U(n * 4 + row, (int)k, 9172) < 0.18f ? RookeryParts.Streak : White : n % 3 == 0 ? Black : White, (a + b) * 0.5f - c + Vector3.up * (-0.55f + 0.42f * row), new Vector3(way.magnitude * each * (row == 3 ? 1.0f : 1.04f), 0.41f, 0.32f + (row == 3 ? 0.08f : 0f)), turn * Quaternion.Euler(0f, 0f, slope));
+                    r.Add(SolidShape.Box, row < 3 ? U(n * 4 + row, (int)k, 9172) < 0.18f ? RookeryParts.Streak : White : n % 3 == 0 ? Black : White, (a + b) * 0.5f - c + Vector3.up * (-0.55f + 0.42f * row), new Vector3(new Vector2(b.x - a.x, b.z - a.z).magnitude * (row == 3 ? 1.0f : 1.04f), 0.41f, 0.32f + (row == 3 ? 0.08f : 0f)), turn * Quaternion.Euler(0f, 0f, slope));
                 if (n % 6 == 3) RookeryParts.OilBowl(r, g, (a + b) * 0.5f + Vector3.up * 0.95f, 0.1f, 0.95f);
                 else if (U(n, (int)k, 9173) < 0.3f) RookeryBirds.Standing(g, (a + b) * 0.5f + Vector3.up * 0.92f, 180f + 120f * (U(n, 3, 9174) - 0.5f), 0.82f, n);
             }

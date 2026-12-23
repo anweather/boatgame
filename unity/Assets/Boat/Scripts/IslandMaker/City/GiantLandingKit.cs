@@ -108,7 +108,7 @@ public static class GiantLandingKit
             float low = ground(new Vector2(x + side * wide * 0.42f, z + 0.05f));
             g.Tube(new[] { new Vector3(x + side * wide * 0.42f, -0.14f, 0f), new Vector3(x + side * wide * 0.42f, -0.14f, -out_), new Vector3(x + side * wide * 0.42f, Mathf.Min(low, y) - 0.02f, z + 0.05f) }, _ => 0.055f, 6, (_, _) => WornThicket);
             GiantGrowth.Pad(g, new Vector3(x + side * wide * 0.42f, low, z + 0.05f), 0.2f, 7 + (int)side);
-            if (ladder) CapGrowth.Rope(g, new Vector3(x + side * wide * 0.56f, 0.85f, 0f), new Vector3(x + side * wide * 0.56f, Mathf.Min(low, y) + 0.95f, z - 0.1f), 0.05f, 0.03f, 8, CityLooks.GreatRope);
+            if (ladder || treads.Count > RopedFrom) CapGrowth.Rope(g, new Vector3(x + side * wide * 0.56f, 0.85f, 0f), new Vector3(x + side * wide * 0.56f, Mathf.Min(low, y) + 0.95f, z - 0.1f), 0.05f, 0.03f, 8, CityLooks.GreatRope);
         }
         treads.Reverse();
         if (treads.Count > 2) r.climbs.Add(new KitClimb(ladder ? "its ladder of poles" : "its steps", treads));
@@ -236,6 +236,7 @@ public static class GiantLandingKit
     }
 
     const float StepsReach = 3.4f;
+    const int RopedFrom = 8;
 
     static float StepAt(SettlementBuilding h, Func<Vector2, float> ground) => ground(new Vector2(h.wide - 0.75f, -0.5f)) >= ground(new Vector2(0.75f, -0.5f)) ? h.wide - 0.75f : 0.75f;
 
