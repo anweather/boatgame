@@ -207,7 +207,7 @@ public static class HulkLanding
         (333.2f, 214.2f, 118f, 13.5f, "the ferry boys' half hull"), (334f, 221.9f, 122f, 13.5f, "the widow's half hull"), (334.3f, 231f, 121f, 14f, "the mussel woman's half hull"), (334.8f, 239.2f, 122f, 13.5f, "the eel woman's half hull"),
         (335.8f, 247.4f, 121f, 14.5f, "the ferryman's half hull"), (336.8f, 255.2f, 124f, 13.5f, "the twins' half hull"),
         (336.4f, 281.2f, 122f, 14f, "the rag sorter's half hull"), (337f, 289.3f, 122f, 13f, "the pump mender's half hull"), (337.2f, 298f, 121f, 14f, "the old pumper's half hull"), (337.2f, 306.6f, 122f, 13f, "the bilge boys' half hull"),
-        (337.4f, 344.4f, 126f, 14f, "the crab man's half hull"), (336.4f, 335.6f, 122f, 13f, "the driftwood man's half hull"), (339.2f, 193.6f, 96f, 13.5f, "the oakum pickers' half hull"), (355.4f, 280.2f, 270f, 12.5f, "the fire watcher's half hull"),
+        (337.4f, 344.4f, 126f, 14f, "the crab man's half hull"), (336.6f, 337.2f, 135f, 13f, "the driftwood man's half hull"), (339.2f, 193.6f, 96f, 13.5f, "the oakum pickers' half hull"), (355.4f, 280.2f, 270f, 12.5f, "the fire watcher's half hull"),
     };
 
     static Vector2 Faces(char c) => c switch { 'n' => V(0f, 1f), 's' => V(0f, -1f), 'e' => V(1f, 0f), _ => V(-1f, 0f) };

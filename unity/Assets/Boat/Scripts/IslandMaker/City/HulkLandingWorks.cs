@@ -69,7 +69,7 @@ public static class HulkLandingWorks
         }
     }
 
-    const float Meets = 0.12f, Reaches = 1.3f, Rise = 0.2f, Tread = 0.34f;
+    const float Meets = 0.04f, Reaches = 1.3f, Rise = 0.2f, Tread = 0.34f;
 
     const float Inside = 0.45f;
 
@@ -261,7 +261,8 @@ public static class HulkLandingWorks
             put(Planked(name, n++, foot, head, w.half, true, true, out var a1), a1, 0f);
             var r = Recipe(name, n++);
             var g = new Grown(r);
-            RigShapes.Slab(g, OldPlank, new Vector3(-0.3f * east, -0.08f, 0.4f), new Vector3(2.9f, 0.14f, 2.4f), Quaternion.identity);
+            float inner = gate.x - head.x - 0.1f * east, outer = 1.15f * east;
+            RigShapes.Slab(g, OldPlank, new Vector3((inner + outer) * 0.5f, -0.08f, 0.4f), new Vector3(Mathf.Abs(outer - inner), 0.14f, 2.4f), Quaternion.identity);
             foreach (float z in new[] { -0.6f, 1.4f })
             {
                 RigShapes.Spar(g, new Vector3(east, -0.1f, z), new Vector3(east, 2.1f, z), 0.13f, 0.1f, Red, 7);
@@ -294,7 +295,8 @@ public static class HulkLandingWorks
                 Vector3 On(SettlementBuilding o, HullForm h, HulkStand s, float z, float up, int east, float proud)
                 {
                     float from = o.at.y - h.length * 0.5f + (o.kit == HulkLandingKit.HighStern ? -0.45f : 0f), at = Mathf.Clamp(z - from, 1f, h.length - 0.5f);
-                    return s.World(h.Skin(at, up > 90f ? h.Rail(at) + 0.12f : up, HulkLanding.HandOf(o, h, east), proud));
+                    bool castle = o.kit == HulkLandingKit.HighStern && at > h.length * 0.62f;
+                    return s.World(h.Skin(at, up > 90f ? h.Rail(at) + 0.12f : up, HulkLanding.HandOf(o, h, east), up > 90f && castle ? 0.16f : proud));
                 }
                 int n = i * 40 + k;
                 for (int c = 0; c < 4; c++)
