@@ -368,6 +368,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/IceAboardTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/ShipFloodTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/ShipMeshTests.cs" Project="boats" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/ShipMadeTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/StoresAboardTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/BoatLevelsTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/ShipOarsTests.cs" Project="boats" />

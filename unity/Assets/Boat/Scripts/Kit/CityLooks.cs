@@ -81,9 +81,9 @@ public static class CityLooks
     public const string RedBoard = "kit.redboard", OchreBoard = "kit.ochreboard", WhiteBoard = "kit.whiteboard";
     public const string CapSkin = "kit.capskin", CapCrown = "kit.capcrown", CapRim = "kit.caprim", CapGill = "kit.capgill", CapFoot = "kit.capfoot", MilkPool = "kit.milkpool", CapBrown = "kit.capbrown";
     public const string HullTar = "kit.hulltar", HullOldTar = "kit.hulloldtar", HullBleached = "kit.hullbleached", HullBrown = "kit.hullbrown", HullWeed = "kit.hullweed", OldRed = "kit.oldred", Gilding = "kit.gilding", OiledLamp = "kit.oiledlamp", OldSail = "kit.oldsail", TanSail = "kit.tansail", OldRope = "kit.oldrope", TroddenPlank = "kit.troddenplank";
-    public const string ShipTar = "kit.shiptar", ShipOak = "kit.shipoak", ShipOakDark = "kit.shipoakdark", ShipOakPale = "kit.shipoakpale", ShipGrey = "kit.shipgrey", ShipGreyDark = "kit.shipgreydark", ShipCream = "kit.shipcream", BillOrange = "kit.billorange", ShipBeam = "kit.shipbeam", ShipBoard = "kit.shipboard", ShipTrodden = "kit.shiptrodden", ShipCanvas = "kit.shipcanvas", ShipCanvasOld = "kit.shipcanvasold", SunMark = "kit.sunmark", Moss = "kit.moss", Herb = "kit.herb", SaltLamp = "kit.saltlamp", FireGlass = "kit.fireglass", GrownLamp = "kit.grownlamp", BlackGlass = "kit.blackglass", WarmPane = "kit.warmpane", Copper = "kit.copper", FireLight = "kit.firelight", Russet = "kit.russet";
+    public const string ShipTar = "kit.shiptar", ShipOak = "kit.shipoak", ShipOakDark = "kit.shipoakdark", ShipOakPale = "kit.shipoakpale", ShipGrey = "kit.shipgrey", ShipGreyDark = "kit.shipgreydark", ShipCream = "kit.shipcream", BillOrange = "kit.billorange", ShipBeam = "kit.shipbeam", ShipBoard = "kit.shipboard", ShipTrodden = "kit.shiptrodden", ShipCanvas = "kit.shipcanvas", ShipCanvasOld = "kit.shipcanvasold", SunMark = "kit.sunmark", Moss = "kit.moss", Herb = "kit.herb", SaltLamp = "kit.saltlamp", FireGlass = "kit.fireglass", GrownLamp = "kit.grownlamp", BlackGlass = "kit.blackglass", WarmPane = "kit.warmpane", Copper = "kit.copper", FireLight = "kit.firelight", Russet = "kit.russet", OldBone = "kit.oldbone", ScalePearl = "kit.scalepearl", ScaleGrey = "kit.scalegrey", BarkCord = "kit.barkcord", HoneyWax = "kit.honeywax", EggShell = "kit.eggshell", WhiteFeather = "kit.whitefeather";
     public const string Missing = "kit.missing";
-    public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Plait, OldPlait, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining, OldPlank, Soot, Linen, Madder, Woad, Smoked, Stockfish, RedBoard, OchreBoard, WhiteBoard, CapSkin, CapCrown, CapRim, CapGill, CapFoot, MilkPool, CapBrown, HullTar, HullOldTar, HullBleached, HullBrown, HullWeed, OldRed, Gilding, OiledLamp, OldSail, TanSail, OldRope, TroddenPlank, ShipTar, ShipOak, ShipOakDark, ShipOakPale, ShipGrey, ShipGreyDark, ShipCream, BillOrange, ShipBeam, ShipBoard, ShipTrodden, ShipCanvas, ShipCanvasOld, SunMark, Moss, Herb, SaltLamp, FireGlass, GrownLamp, BlackGlass, WarmPane, Copper, FireLight, Russet };
+    public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Plait, OldPlait, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining, OldPlank, Soot, Linen, Madder, Woad, Smoked, Stockfish, RedBoard, OchreBoard, WhiteBoard, CapSkin, CapCrown, CapRim, CapGill, CapFoot, MilkPool, CapBrown, HullTar, HullOldTar, HullBleached, HullBrown, HullWeed, OldRed, Gilding, OiledLamp, OldSail, TanSail, OldRope, TroddenPlank, ShipTar, ShipOak, ShipOakDark, ShipOakPale, ShipGrey, ShipGreyDark, ShipCream, BillOrange, ShipBeam, ShipBoard, ShipTrodden, ShipCanvas, ShipCanvasOld, SunMark, Moss, Herb, SaltLamp, FireGlass, GrownLamp, BlackGlass, WarmPane, Copper, FireLight, Russet, OldBone, ScalePearl, ScaleGrey, BarkCord, HoneyWax, EggShell, WhiteFeather };
 
     static readonly Dictionary<string, (KitLook paint, TintRatio layer)> shared = new()
     {
@@ -167,6 +167,13 @@ public static class CityLooks
         { GrownLamp, (KitLook.Shell, T(0.95, 0.85, 0.42)) },
         { BlackGlass, (KitLook.Shell, T(0.09, 0.095, 0.11)) },
         { WarmPane, (KitLook.Shell, T(1.0, 0.8, 0.48)) },
+        { OldBone, (KitLook.Shell, T(0.9, 0.93, 0.92)) },
+        { ScalePearl, (KitLook.Shell, T(0.98, 1.01, 1.06)) },
+        { ScaleGrey, (KitLook.Shell, T(0.62, 0.72, 0.76)) },
+        { BarkCord, (KitLook.Cloth, T(0.48, 0.28, 0.19)) },
+        { HoneyWax, (KitLook.Resin, T(1.12, 1.44, 3.1)) },
+        { EggShell, (KitLook.Shell, T(0.88, 0.95, 0.92)) },
+        { WhiteFeather, (KitLook.Cloth, T(1.02, 1.09, 1.25)) },
         { Russet, (KitLook.Cloth, T(0.68, 0.33, 0.24)) },
         { FireLight, (KitLook.Shell, T(1.02, 0.66, 0.36)) },
         { Copper, (KitLook.Stone, T(1.5, 1.02, 0.58)) },

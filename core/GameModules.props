@@ -212,6 +212,7 @@
     <GameModuleFile Include="$(Game)Kit/KitShell.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitSolid.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/PartsMesh.cs"                                    Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/RigShapes.cs"                                    Module="kit" />
     <GameModuleFile Include="$(Game)Kit/WreckParts.cs"                                   Module="kit" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/IslandsKeptInTheCore.cs"   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Biome.cs"                                Module="islandmaker" />
@@ -664,10 +665,18 @@
     <GameModuleFile Include="$(Game)Boats/SailTrim.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/SeaAnchor.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipLineHands.cs"                              Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/ShipMade.cs"                                   Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/ShipMadeDecks.cs"                              Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/ShipMadeHull.cs"                               Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/ShipMadeRig.cs"                                Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/ShipMadeRooms.cs"                              Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/ShipMadeSlip.cs"                               Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/ShipMadeThings.cs"                             Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipMesh.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipOars.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipParts.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipWalk.cs"                                   Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/ShipWright.cs"                                 Module="boats" />
     <GameModuleFile Include="$(Game)Boats/SmallBoatParts.cs"                             Module="boats" />
     <GameModuleFile Include="$(Game)Boats/SplitMasts.cs"                                 Module="boats" />
     <GameModuleFile Include="$(Game)Boats/StoresAboard.cs"                               Module="boats" />

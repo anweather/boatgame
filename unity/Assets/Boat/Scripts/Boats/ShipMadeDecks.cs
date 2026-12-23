@@ -62,7 +62,7 @@ public static class ShipMadeDecks
         for (int lane = -lanes; lane < lanes; lane++)
         {
             float x0 = lane * pitch + 0.006f, x1 = (lane + 1) * pitch - 0.006f, inner = Mathf.Min(Mathf.Abs(x0), Mathf.Abs(x1));
-            float joint = 1.1f, start = Mathf.Floor(from / joint) * joint;
+            float joint = f.deck == ShipPlan.Deck.Main ? 1.5f : 1.2f, start = Mathf.Floor(from / joint) * joint;
             float butt = 4.4f * ShipWright.U(lane + 40, 51);
             for (float a = start; a < to; a += joint)
             {
@@ -198,7 +198,7 @@ public static class ShipMadeDecks
                     float z = Mathf.Lerp(from + 0.06f, to - 0.06f, k / (float)posts);
                     bool end = k == 0 || k == posts;
                     if (end) w.Box(Cream, At(z, ShipParts.PostHigh * 0.5f + 0.08f), new Vector3(0.12f, ShipParts.PostHigh + 0.1f, 0.12f));
-                    else w.Turned(k % 4 == 2 ? Grey : Cream, At(z, 0.05f), ShipParts.PostHigh - 0.08f, 0.075f, 5);
+                    else w.Turned(k % 4 == 2 ? Grey : Cream, At(z, 0.05f), ShipParts.PostHigh - 0.08f, 0.08f, 4);
                 }
             }
         foreach (float side in new[] { -1f, 1f })
@@ -237,7 +237,7 @@ public static class ShipMadeDecks
         {
             var foot = Vector3.Lerp(a, b, k / (float)n);
             if (k == 0 || k == n) w.Timber(Cream, foot, foot + Vector3.up * (high + 0.1f), 0.11f, 0.11f, Vector3.forward);
-            else w.Turned(k % 4 == 2 ? Grey : Cream, foot, high - 0.04f, 0.075f, 5);
+            else w.Turned(k % 4 == 2 ? Grey : Cream, foot, high - 0.04f, 0.08f, 4);
         }
     }
 
@@ -281,7 +281,7 @@ public static class ShipMadeDecks
             for (int i = 1; i < 4; i++)
             {
                 var foot = Vector3.Lerp(s.foot + Vector3.up * s.Rise, s.head, i / 4f) + off;
-                w.Turned(Cream, foot, ShipPlan.Rail - 0.02f, 0.07f, 5);
+                w.Turned(Cream, foot, ShipPlan.Rail - 0.02f, 0.075f, 4);
             }
         }
     }
@@ -307,6 +307,7 @@ public static class ShipMadeDecks
                     void Part(float a, float b, float lo, float hi)
                     {
                         if (b - a < 0.01f || hi - lo < 0.02f) return;
+                        if (!outer && hi == ceiling) hi += 0.17f;
                         int key = 6000 + k + (z > 0f ? 60 : 0);
                         string look = outer ? k % 7 == 3 ? Dark : Oak : k % 5 == 1 ? Pale : Oak;
                         w.Quad(look, new Vector3(a, lo, face), new Vector3(a, hi, face), new Vector3(b, hi, face), new Vector3(b, lo, face), ShipWright.Uv(look, key, lo, 0f), ShipWright.Uv(look, key, hi, 0f), ShipWright.Uv(look, key, hi, 1f), ShipWright.Uv(look, key, lo, 1f), Vector3.forward * (outer ? way : -way));
@@ -352,7 +353,7 @@ public static class ShipMadeDecks
                 for (int k = 0; k < 4; k++)
                 {
                     float x = Mathf.Lerp(-r, r, (k + 0.5f) / 4f);
-                    w.Spar(Beam, new Vector3(x, y - 0.17f, m.z + z), new Vector3(x, y + 0.17f, m.z + z), 0.035f, 0.05f, 5);
+                    w.Rope(new Vector3(x, y - 0.17f, m.z + z), new Vector3(x, y + 0.17f, m.z + z), 0f, 0.045f, 1, Beam);
                     if (k % 2 == 0 || d.Worn) Hank(w, new Vector3(x, y - 0.02f, m.z + z * 1.2f), 0.34f + 0.1f * ShipWright.U(k + m.index * 5, 61));
                     w.Rope(new Vector3(x, y, m.z + z), new Vector3(x * 0.3f, m.yards[0].high - 0.4f, m.z + z * 0.55f), 0f, 0.02f, 1, null, 3);
                 }
@@ -379,9 +380,9 @@ public static class ShipMadeDecks
         Vector3 hub = ShipPlan.Wheel - Vector3.forward * 0.05f;
         float r = ShipPlan.WheelDiameter * 0.5f;
         var rim = new List<Vector3>();
-        for (int k = 0; k <= 32; k++)
+        for (int k = 0; k <= 24; k++)
         {
-            float a = 2f * Mathf.PI * k / 32f;
+            float a = 2f * Mathf.PI * k / 24f;
             rim.Add(hub + new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f) * r);
         }
         w.Bent(Beam, rim, _ => 0.07f, _ => 0.075f, Vector3.forward, false);
@@ -472,7 +473,7 @@ public static class ShipMadeDecks
         float y = ShipPlan.ForeDeck;
         w.Box(Oak, new Vector3(-0.95f, y + 0.3f, 10.6f), new Vector3(0.5f, 0.6f, 0.35f));
         w.Spar(Beam, new Vector3(-1.4f, y + 0.55f, 10.6f), new Vector3(-0.5f, y + 0.55f, 10.6f), 0.24f, 0.24f, 8);
-        w.Coil(new Vector3(0.95f, y, 10.7f), 0.36f, 5);
+        w.Coil(new Vector3(1.38f, y, 11f), 0.32f, 5);
         w.Coil(new Vector3(1.05f, y, 9.6f), 0.28f, 3);
         foreach (float s in new[] { -1f, 1f })
         {

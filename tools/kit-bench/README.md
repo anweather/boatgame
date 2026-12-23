@@ -28,6 +28,10 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
   sky's light left under a broad cap (`KitRecipe.canopies`); `--haze metres,from`; `--high`, `--low` and `--glow` colour the sky from the
   zenith to the horizon and round the sun; `--whole 75` is how far things are drawn whole; `--fine 1` a quick draft.
 - `scene hulk-landing-crest` and `scene hulk-landing-trough` are `hulk-landing` with the swell lifting and dropping hulls, rafts and water.
+- `node tools/kit-bench/ship.mjs <folder> [parts of names] [--jobs 2] [--fine 1]` takes the ship made as a home (`ShipMade`) from every view its study
+  keeps; `list` names them. Its scenes are `scene ship[-new|-last][-furled][-raft][-pier][-way][-slip-<piece>] ...` with eyes in the ship's own frame
+  (`Meshes/ShipScene.cs`). There the sea mirrors what stands over it and the sun shines through the sails (`BenchWater` and the thin cloth in `LitInput.hlsl`);
+  `--bias 3` is more shadow bias for thin cloth. The people are the game's own (`PeopleShapes`), sat down by the bench.
 - `--smooth` with `draw`: more shadow bias, for grown (smooth) skins such as `village:cap-landing "stem cap house"`.
 - `python3 tools/kit-bench/kind_sheet.py <folder> <picture stem> <out.jpg> "<title>"` puts one kind's pictures on one sheet for
   the user: the corner large, the four sides, the four variations with what each is.

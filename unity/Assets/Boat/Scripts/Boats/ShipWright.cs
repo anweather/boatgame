@@ -11,7 +11,7 @@ public sealed class ShipWright
 
     public ShipWright(string type)
     {
-        r = new KitRecipe("ship", type, BuildingRole.Street, true, ShipPlan.Breadth, ShipPlan.Length, 1);
+        r = KitRecipe.Made("ship", type, ShipPlan.Breadth, ShipPlan.Length);
         g = new Grown(r);
     }
 
@@ -139,7 +139,7 @@ public sealed class ShipWright
 
     public void Spar(string look, Vector3 a, Vector3 b, float thickA, float thickB, int sides = 8, bool capped = true) => Spar(look, new[] { a, b }, t => 0.5f * Mathf.Lerp(thickA, thickB, t), sides, capped);
 
-    public void Turned(string look, Vector3 foot, float high, float thick, int sides = 6) => Spar(look, new[] { foot, foot + Vector3.up * high * 0.3f, foot + Vector3.up * high * 0.55f, foot + Vector3.up * high }, t => thick * 0.5f * (t is > 0.2f and < 0.5f ? 1.35f : t > 0.5f && t < 0.9f ? 0.75f : 1f), sides, false);
+    public void Turned(string look, Vector3 foot, float high, float thick, int sides = 4) => Spar(look, new[] { foot, foot + Vector3.up * high * 0.36f, foot + Vector3.up * high }, t => thick * 0.5f * (t is > 0.2f and < 0.8f ? 1.45f : 0.85f), sides, false);
 
     public void Rope(Vector3 a, Vector3 b, float sag, float thick, int parts = 1, string look = null, int sides = 4) => RigShapes.Line(g, a, b, sag, thick, parts, look, sides);
 
@@ -152,7 +152,7 @@ public sealed class ShipWright
         {
             float a = 2f * Mathf.PI * (i + 0.5f * (number % 2)) / parts, out_ = round + (j == 1 ? thick * 1.2f : 0f);
             return at + (u * Mathf.Cos(a) + v * Mathf.Sin(a)) * out_ + axis * (thick * (j - 1f));
-        }, (i, _) => look ?? (i % 2 == 0 ? CityLooks.Rope : CityLooks.OldRope), true);
+        }, (i, _) => look ?? (i % 2 == 0 ? CityLooks.Rope : CityLooks.OldRope), true, true);
     }
 
     public void Lantern(Vector3 hook, float drop, float size, string frame = null)
@@ -216,17 +216,13 @@ public sealed class ShipWright
 
     public void Coil(Vector3 at, float round, int turns, float thick = 0.07f)
     {
-        const int sides = 14;
-        for (int k = 0; k < turns; k++)
+        float high = thick * (0.8f * turns + 0.2f), inner = round - thick * 1.1f;
+        g.Sheet(12, turns + 2, (i, j) =>
         {
-            float y = thick * (0.5f + 0.8f * k), q = round * (0.95f + 0.07f * (k % 2));
-            int row = k;
-            g.Sheet(sides, 3, (i, j) =>
-            {
-                float a = 2f * Mathf.PI * i / sides, b = Mathf.PI * (0.05f + 0.9f * j / 3f);
-                return at + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (q + thick * 0.55f * Mathf.Cos(b)) + Vector3.up * (y + thick * 0.55f * Mathf.Sin(b) - thick * 0.2f);
-            }, (i, _) => (i + row) % 5 == 0 ? CityLooks.OldRope : CityLooks.Rope, true);
-        }
+            float a = 2f * Mathf.PI * i / 12f;
+            var (q, y) = j <= turns ? (round + (j % 2 == 0 ? 0f : thick * 0.35f), high * j / turns) : (inner, j == turns + 1 ? high : 0f);
+            return at + new Vector3(Mathf.Cos(a) * q, y, Mathf.Sin(a) * q);
+        }, (i, j) => (i + j) % 4 == 0 || j > turns ? CityLooks.OldRope : CityLooks.Rope, true);
     }
 
     public void Cask(Vector3 foot, float high, float round, bool lying, float turn, string look, string filled = null)
@@ -234,7 +230,7 @@ public sealed class ShipWright
         var up = lying ? Quaternion.Euler(0f, turn, 0f) * Vector3.right : Vector3.up;
         var from = lying ? foot + Vector3.up * round - up * high * 0.5f : foot;
         Spar(look, new[] { from, from + up * high * 0.3f, from + up * high * 0.7f, from + up * high }, t => round * (t is > 0.1f and < 0.9f ? 1f : 0.84f), 11);
-        foreach (float t in new[] { 0.14f, 0.36f, 0.64f, 0.86f }) g.Tube(new[] { from + up * high * (t - 0.022f), from + up * high * (t + 0.022f) }, _ => round * (t is > 0.3f and < 0.7f ? 1.015f : 0.95f), 11, (_, _) => CityLooks.Soot, null, false);
+        foreach (float t in new[] { 0.14f, 0.5f, 0.86f }) g.Tube(new[] { from + up * high * (t - 0.022f), from + up * high * (t + 0.022f) }, _ => round * (t is > 0.3f and < 0.7f ? 1.02f : 0.95f), 11, (_, _) => CityLooks.Soot, null, false);
         if (filled != null) g.Tube(new[] { from + up * high, from + up * (high + 0.02f) }, _ => round * 0.72f, 10, (_, _) => filled);
     }
 

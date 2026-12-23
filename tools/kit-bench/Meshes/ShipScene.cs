@@ -301,18 +301,18 @@ public sealed class ShipScene : IScene
                 break;
             case "deckhands":
                 Person(new Vector3(-1.35f, main, -0.2f), 165f, PeopleShapes.Frame.Carry, 0.2f);
-                Person(new Vector3(-2.55f, main + 0.02f, -1.75f), 90f, PeopleShapes.Frame.SitBench);
+                Person(new Vector3(-2.88f, main, -2.75f), 90f, PeopleShapes.Frame.SitBench);
                 Person(new Vector3(1.5f, main, -3.3f), 80f, PeopleShapes.Frame.SitGround);
                 Person(new Vector3(0.2f, main, 7.3f), 175f, PeopleShapes.Frame.Stand);
                 break;
             case "pier":
-                Person(new Vector3(-5.2f, ShipPlan.Waterline + 2f, 4.4f), 60f, PeopleShapes.Frame.Carry, 0.1f);
-                Person(new Vector3(-2.2f, main, 2.6f), -90f, PeopleShapes.Frame.Stand);
+                Person(new Vector3(-5.7f, ShipPlan.Waterline + 2f, 0.6f), 40f, PeopleShapes.Frame.Carry, 0.1f);
+                Person(new Vector3(-1.5f, main, 0.9f), -60f, PeopleShapes.Frame.Stand);
                 break;
             case "below":
                 Person(new Vector3(1.05f, low, -7.3f), 110f, PeopleShapes.Frame.Work, 0.2f);
                 Person(new Vector3(-1.45f, low, 2.5f), -90f, PeopleShapes.Frame.SitGround);
-                Person(new Vector3(0f, low + 0.04f, 4.85f), 180f, PeopleShapes.Frame.SitBench);
+                Person(new Vector3(-0.35f, low + 0.04f, 4.85f), 180f, PeopleShapes.Frame.SitBench);
                 Person(new Vector3(-2.05f, low + 0.02f, -1.05f), 90f, PeopleShapes.Frame.SitBench);
                 Person(new Vector3(2.0f, low + 0.02f, 3.4f), -90f, PeopleShapes.Frame.SitBench);
                 Person(new Vector3(1.2f, low, 1.8f), 20f, PeopleShapes.Frame.Carry, 0.3f);
@@ -326,7 +326,7 @@ public sealed class ShipScene : IScene
                 Person(new Vector3(-0.82f, main, -12.0f), 90f, PeopleShapes.Frame.SitBench);
                 break;
             case "guests":
-                foreach (var (x, y, z, f, how) in new[] { (0.95f, main, 2.75f, 215f, PeopleShapes.Frame.SitGround), (-0.9f, main, 2.9f, 140f, PeopleShapes.Frame.SitGround), (-1.0f, main, 1.6f, 60f, PeopleShapes.Frame.SitGround), (0.35f, main, 3.35f, 185f, PeopleShapes.Frame.SitGround), (1.45f, main, 2.2f, 265f, PeopleShapes.Frame.SitGround), (-1.4f, main, 5.2f, 200f, PeopleShapes.Frame.Stand), (1.5f, main, 4.6f, 230f, PeopleShapes.Frame.Stand), (-0.5f, main, 6.9f, 180f, PeopleShapes.Frame.Stand), (1.6f, main, -2.2f, 90f, PeopleShapes.Frame.Stand), (-1.3f, main, -3.4f, 20f, PeopleShapes.Frame.Carry), (0f, wheel, -8.95f, 0f, PeopleShapes.Frame.Stand), (0.9f, fore, 8.8f, 180f, PeopleShapes.Frame.Stand) })
+                foreach (var (x, y, z, f, how) in new[] { (0.95f, main, 2.75f, 215f, PeopleShapes.Frame.SitGround), (-0.9f, main, 2.9f, 140f, PeopleShapes.Frame.SitGround), (-1.0f, main, 1.6f, 60f, PeopleShapes.Frame.SitGround), (0.35f, main, 3.35f, 185f, PeopleShapes.Frame.SitGround), (1.45f, main, 2.2f, 265f, PeopleShapes.Frame.SitGround), (-1.4f, main, 5.2f, 200f, PeopleShapes.Frame.Stand), (1.5f, main, 4.6f, 230f, PeopleShapes.Frame.Stand), (-1.7f, main, 3.7f, 150f, PeopleShapes.Frame.Stand), (-1.5f, main, -2.4f, 90f, PeopleShapes.Frame.Stand), (-1.3f, main, -3.4f, 20f, PeopleShapes.Frame.Carry), (0f, wheel, -8.95f, 0f, PeopleShapes.Frame.Stand), (0.9f, fore, 8.8f, 180f, PeopleShapes.Frame.Stand) })
                     Person(new Vector3(x, y, z), f, how, 0.2f, people % 4 == 1 ? 1.15f : 1.68f, people % 5 == 3);
                 break;
             case "guestsbelow":

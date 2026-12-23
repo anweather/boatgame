@@ -43,7 +43,7 @@ public static class ShipMadeRooms
         SternRoom(w, d);
         LowerDeck(w, d);
         Hold(w);
-        foreach (var k in ShipMade.Keepsakes) if (d.Has(k.city) && ShipMadeThings.Indoors(k.city)) ShipMadeThings.Keepsake(w, k.city);
+        foreach (var k in ShipMade.Keepsakes) if (d.Has(k.gift) && ShipMadeThings.Indoors(k.gift)) ShipMadeThings.Keepsake(w, k.gift);
         if (d.age == ShipAge.LastNight) LastNight(w);
     }
 
@@ -450,7 +450,7 @@ public static class ShipMadeRooms
             if (k % 2 == 0 && !(s > 0f && k == 0) && (d.Worn || k % 4 == 0)) ShipMadeThings.Chest(w, new Vector3(x, Low, p.z - 0.42f), 90f, new[] { Oak, Dark, CityLooks.RedBoard, Grey, Pale, CityLooks.OchreBoard }[(n + (s > 0f ? 2 : 0)) % 6], 0.7f, 0.42f, 0.42f);
             n++;
         }
-        Oars(w, d);
+        if (d.oarsDrawn) Oars(w, d);
         Hammocks(w, d);
         var mz = ShipPlan.Masts[2];
         w.Box(Trodden, new Vector3(0f, Low + 0.74f, -6.32f), new Vector3(0.72f, 0.05f, 1.1f));
@@ -574,6 +574,8 @@ public static class ShipMadeRooms
         }
         foreach (float s in new[] { -1f, 1f }) w.Flat(Dark, new Vector3(s * 0.62f, Low, g.zMin), new Vector3(s * 0.62f, Low, g.zMax), new Vector3(s * 0.62f, Low - 0.2f, g.zMax), new Vector3(s * 0.62f, Low - 0.2f, g.zMin), Vector3.left * s);
         w.Flat(CityLooks.HullBrown, new Vector3(-1.8f, under, g.zMin - 1.6f), new Vector3(1.8f, under, g.zMin - 1.6f), new Vector3(1.8f, under, g.zMax + 1.6f), new Vector3(-1.8f, under, g.zMax + 1.6f), Vector3.up);
+        foreach (float x in new[] { -1.8f, 1.8f }) w.Flat(Tar, new Vector3(x, under, g.zMin - 1.6f), new Vector3(x, under, g.zMax + 1.6f), new Vector3(x, Low - 0.06f, g.zMax + 1.6f), new Vector3(x, Low - 0.06f, g.zMin - 1.6f), Vector3.left * x, 5);
+        foreach (float z in new[] { g.zMin - 1.6f, g.zMax + 1.6f }) w.Flat(Tar, new Vector3(-1.8f, under, z), new Vector3(1.8f, under, z), new Vector3(1.8f, Low - 0.06f, z), new Vector3(-1.8f, Low - 0.06f, z), Vector3.forward * (g.MiddleZ - z), 6);
         for (int k = 0; k < 30; k++)
         {
             float x = 1.5f * (2f * ShipWright.U(k, 15) - 1f), z = Mathf.Lerp(g.zMin - 1.2f, g.zMax + 1.2f, ShipWright.U(k, 16));
@@ -581,7 +583,7 @@ public static class ShipMadeRooms
         }
         w.Cask(new Vector3(0.45f, under + 0.12f, g.MiddleZ + 0.25f), 0.85f, 0.32f, true, 75f, Dark);
         w.Cask(new Vector3(-0.35f, under + 0.12f, g.MiddleZ + 0.4f), 0.85f, 0.32f, true, 82f, Oak);
-        ShipMadeThings.Lamp(w, new Vector3(-0.75f, Low - 0.12f, g.zMin + 0.4f), 0.3f, 0.12f);
+        ShipMadeThings.Lamp(w, new Vector3(-0.75f, Low - 0.12f, g.zMin + 0.4f), 0.2f, 0.17f);
     }
 
     static void LastNight(ShipWright w)

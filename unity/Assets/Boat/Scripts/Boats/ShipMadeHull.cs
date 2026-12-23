@@ -239,7 +239,7 @@ public static class ShipMadeHull
         foreach (float side in new[] { -1f, 1f })
             for (int k = 0; k < Strakes; k++)
             {
-                float step = k < 5 ? 2f : 1.15f;
+                float step = k < 5 ? 2.8f : 1.15f;
                 var at = Stations(ShipPlan.Stern, EndZ, step, h => Meets(k, h));
                 foreach (float z in new[] { 12.9f, 13.3f }) at.Add(z);
                 at.Sort();
@@ -279,7 +279,7 @@ public static class ShipMadeHull
                         Vector3 na = Out(z0, Mathf.Lerp(g0, g1, f0), side), nb = Out(Mathf.Min(EndZ, z1), Mathf.Lerp(g0, g1, f0), side), nc = Out(Mathf.Min(EndZ, z1), Mathf.Lerp(g0, g1, f1), side), ne = Out(z0, Mathf.Lerp(g0, g1, f1), side);
                         var tilt = Vector3.up * 0.06f;
                         w.Quad(look, a, b, c, e, ShipWright.Uv(look, key, z0, f0), ShipWright.Uv(look, key, z1, f0), ShipWright.Uv(look, key, z1, f1), ShipWright.Uv(look, key, z0, f1), (na + nc) * 0.5f, (na + tilt).normalized, (nb + tilt).normalized, (nc + tilt).normalized, (ne + tilt).normalized);
-                        if (f0 <= 0f && k > WaterStrake) w.Quad(look, a, b, P(true, f0, -0.01f), P(false, f0, -0.01f), Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, Vector3.down);
+                        if (f0 <= 0f && k > WaterStrake) w.Quad(look, a, b, P(true, f0, -0.07f), P(false, f0, -0.07f), Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, Vector3.down);
                         if (d.stage < ShipStage.DeckAndMasts && k > 6) w.Quad(look, P(false, f0, -0.06f), P(true, f0, -0.06f), P(true, f1, -0.06f), P(false, f1, -0.06f), ShipWright.Uv(look, key, z0, f0), ShipWright.Uv(look, key, z1, f0), ShipWright.Uv(look, key, z1, f1), ShipWright.Uv(look, key, z0, f1), -na);
                     }
                     if (cut1 > cut0)
@@ -349,7 +349,7 @@ public static class ShipMadeHull
                             var out_ = Vector3.right * side;
                             Vector3 na = new Vector3(side, 0.05f, -(ShipParts.Half(a + 0.2f) - ShipParts.Half(a - 0.2f)) / 0.4f).normalized, nb = new Vector3(side, 0.05f, -(ShipParts.Half(b + 0.2f) - ShipParts.Half(b - 0.2f)) / 0.4f).normalized;
                             w.Quad(look, P(a, q0, l0), P(b, q0, l0), P(b, q1, l1), P(a, q1, l1), ShipWright.Uv(look, key, a, 0f), ShipWright.Uv(look, key, b, 0f), ShipWright.Uv(look, key, b, 1f), ShipWright.Uv(look, key, a, 1f), out_, na, nb, nb, na);
-                            if (q0 <= f0) w.Quad(look, P(a, q0, l0), P(b, q0, l0), P(b, q0, -0.01f), P(a, q0, -0.01f), Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, Vector3.down);
+                            if (q0 <= f0) w.Quad(look, P(a, q0, l0), P(b, q0, l0), P(b, q0, -0.06f), P(a, q0, -0.06f), Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, Vector3.down);
                         }
                         float lo = 2f, hi = -1f;
                         foreach (var h in Holes)
@@ -417,11 +417,12 @@ public static class ShipMadeHull
                     w.Spar(CityLooks.Copper, ring, _ => 0.05f, 5, false);
                     continue;
                 }
-                foreach (float dz in new[] { -hz - 0.035f, hz + 0.035f }) w.Timber(Tar, P(dz, -hy - 0.05f, 0.03f), P(dz, hy + 0.05f, 0.03f), 0.07f, 0.06f, Vector3.right);
-                w.Timber(Tar, P(-hz - 0.07f, -hy - 0.04f, 0.04f), P(hz + 0.07f, -hy - 0.04f, 0.04f), 0.09f, 0.06f, Vector3.up);
+                foreach (float dz in new[] { -hz - 0.035f, hz + 0.035f }) w.Timber(Tar, P(dz, -hy - 0.05f, 0.03f), P(dz, hy + 0.05f, 0.03f), 0.07f, 0.06f, Vector3.right, false);
+                w.Timber(Tar, P(-hz - 0.07f, -hy - 0.04f, 0.04f), P(hz + 0.07f, -hy - 0.04f, 0.04f), 0.09f, 0.06f, Vector3.up, false);
                 Vector3 hinge = P(0f, hy + 0.05f, 0.05f), way = new Vector3(side * 0.93f, 0.37f, 0f).normalized, along = (P(hz, 0f, 0f) - P(-hz, 0f, 0f)).normalized;
                 w.Box(ShipWright.U(Mathf.RoundToInt(h.z * 10f), 8) < 0.2f && d.Worn ? Pale : Cream, hinge + way * 0.17f, new Vector3(0.33f, 0.035f, 0.32f), Quaternion.LookRotation(along, Vector3.Cross(along, way)));
-                w.Box(Orange, hinge + way * 0.17f - Vector3.Cross(along, way).normalized * Mathf.Sign(Vector3.Cross(along, way).y) * 0.022f, new Vector3(0.28f, 0.012f, 0.27f), Quaternion.LookRotation(along, Vector3.Cross(along, way)));
+Vector3 below = Vector3.Cross(along, way).normalized * -Mathf.Sign(Vector3.Cross(along, way).y) * 0.02f, across = along * 0.13f;
+                w.Flat(Orange, hinge + way * 0.03f - across + below, hinge + way * 0.03f + across + below, hinge + way * 0.31f + across + below, hinge + way * 0.31f - across + below, Vector3.down);
                 if (Mathf.RoundToInt((h.z - ShipPlan.PortsFrom) / ShipPlan.PortSpacing) % 2 == 0) w.Rope(hinge + way * 0.3f, P(0f, hy + 0.42f, 0.03f), 0f, 0.018f);
             }
     }
@@ -544,7 +545,7 @@ public static class ShipMadeHull
         var g = w.g;
         var path = new[] { new Vector3(0f, -0.35f, 13.35f), new Vector3(0f, 0.3f, 13.75f), new Vector3(0f, 0.92f, 14.3f), new Vector3(0f, 1.42f, 15.0f), new Vector3(0f, 1.78f, 15.75f), new Vector3(0f, 2.02f, 16.5f), new Vector3(0f, 2.12f, 17.0f), new Vector3(0f, 2.1f, 17.3f) };
         float[] fat = { 0.3f, 0.62f, 0.5f, 0.34f, 0.24f, 0.2f, 0.235f, 0.15f };
-        w.Spar(Grey, Smooth(path, 21), t => Curve(fat, t), 12, true, (i, j) => j > 17 ? GreyDark : j < 8 ? (i + j) % 2 == 0 ? Cream : CityLooks.ShipOakPale : (i + j) % 4 == 0 ? GreyDark : Grey);
+        w.Spar(Grey, Smooth(path, 21), t => Curve(fat, t), 12, true, (i, j) => j > 17 ? GreyDark : j < 8 ? CityLooks.HullBleached : j % 3 == 0 ? GreyDark : Grey);
         var bill = new[] { new Vector3(0f, 2.1f, 17.2f), new Vector3(0f, 2.06f, 17.45f), new Vector3(0f, 1.98f, 17.72f) };
         w.Spar(Orange, bill, t => Mathf.Lerp(0.135f, 0.045f, t), 8);
         foreach (float side in new[] { -1f, 1f })

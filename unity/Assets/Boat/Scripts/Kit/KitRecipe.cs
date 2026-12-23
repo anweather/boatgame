@@ -215,6 +215,8 @@ public sealed class KitRecipe
         into = near;
     }
 
+    public static KitRecipe Made(string of, string type, float wide, float deep) => new(of, type, BuildingRole.Street, true, wide, deep, 1);
+
     public BoneForm Bones = BoneForm.Fitted;
 
     public bool Inside

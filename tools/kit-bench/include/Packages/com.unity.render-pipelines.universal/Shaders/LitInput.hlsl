@@ -340,7 +340,7 @@ half4 UniversalFragmentPBR(InputData i, SurfaceData s)
     if (_BenchEmission.w > 0.05)
     {
         half through = MainLightRealtimeShadow(i.positionWS + _BenchSunWay.xyz * 0.9), facing = dot(i.normalWS, _BenchSunWay.xyz);
-        half3 cloth = b.diffuse * sun.color * through * (saturate(facing) + 0.62 * saturate(-facing)) * lerp(half3(1.0, 1.0, 1.0), half3(1.12, 0.98, 0.8), saturate(-facing * 3.0));
+        half3 cloth = 0.86 * b.diffuse * sun.color * through * (saturate(facing) + 0.5 * saturate(-facing)) * lerp(half3(1.0, 1.0, 1.0), half3(1.12, 0.98, 0.8), saturate(-facing * 3.0));
         cloth += b.diffuse * i.bakedGI * ao.indirectAmbientOcclusion * 1.05 + s.emission + BenchLampLight(i.positionWS, i.normalWS, b.diffuse) + 0.5 * BenchLampLight(i.positionWS, -i.normalWS, b.diffuse);
         return half4(BenchHazed(cloth, i.positionWS), 1.0);
     }
