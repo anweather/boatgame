@@ -11,9 +11,9 @@ public class OldSavesOnTheGrownHomeTests
     static IslandWorld grown;
     static IslandPlan today;
 
-    static IslandWorld Grown => grown ??= new IslandWorld(new IslandOptions(homeGrown: true));
+    static IslandWorld Grown => grown ??= new IslandWorld();
 
-    static IslandPlan Today => today ??= IslandPlan.MakeHome(Seed);
+    static IslandPlan Today => today ??= IslandPlan.MakeKeptHome(Seed);
 
     static float Ground(IslandPlan plan, Vector2 xz) => HomeLift.GroundOf(plan, xz);
 
@@ -165,14 +165,7 @@ public class OldSavesOnTheGrownHomeTests
     [Test]
     public void OnTheShapeItWasMadeOnNothingMoves()
     {
-        Assert.IsNull(HomeLift.For(Seed, false, new IslandWorld()), "made today, loaded today");
         Assert.IsNull(HomeLift.For(Seed, true, Grown), "made grown, loaded grown");
-        var off = new IslandWorld();
-        var back = HomeLift.For(Seed, true, off);
-        Assert.IsNotNull(back, "made grown, loaded today");
-        var ridge = Grown.Home(Seed).Extent.centre;
-        var onRidge = new Vector3(ridge.x, Ground(Grown.Home(Seed), ridge), ridge.y);
-        Assert.AreEqual(onRidge, back.Onto(onRidge), "a body on the ridge, above today's sea, is not put under it: it falls as it would");
     }
 
     [Test]

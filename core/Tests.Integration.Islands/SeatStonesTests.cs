@@ -13,7 +13,7 @@ public class SeatStonesTests
     {
         if (!kept.TryGetValue((seed, made), out var k))
         {
-            var island = new IslandWorld(new IslandOptions(homeGrown: true)).Home(seed);
+            var island = new IslandWorld().Home(seed);
             kept[(seed, made)] = k = (island, HomeVillage.Lay(HomeVillageLaid.Site(island), made ? HomeVillageLayout.Made : HomeVillageLayout.Home));
         }
         return k;
@@ -93,7 +93,7 @@ public class SeatStonesTests
         {
             HomeVillageLaid.Made = made;
             HomeVillageLaid.Fill();
-            var plan = IslandPlan.MakeGrownHome(seed);
+            var plan = IslandPlan.MakeHome(seed);
             var stones = HomeVillageStones.Of(HomeVillageLaid.PlanOf(plan));
             Assert.IsNotEmpty(stones);
             var heights = BeachPlants.Heights(plan, out int n, out float step);

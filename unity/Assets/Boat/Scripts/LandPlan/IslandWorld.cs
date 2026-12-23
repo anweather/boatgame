@@ -1,33 +1,30 @@
-// The islands' world (R30): the context that owns what the islands' plan once kept in statics. It holds the source of islands and whether it stands alone, the focus (where the eye is and on which seed), the counters of changes and of islands being made, the generation options (rocks and plants hidden), the inland plants' stands raised in play, the valley isle's ground when it is handed in (I22), the near isle's (#1571), the Evening Door's (#1625), the caps' isle's (-cap-town) and the isle of whichever town is asked for (StandTown, -town), and the kept home, wreck, forest, valley, near, Evening Door, caps' and town's islands of each seed, at most SeedsKept seeds, the oldest let go first and all of them by Forget. IslandPlan's statics read and write the current world (IslandWorld.Current); a test or a tool may make its own world and ask it alone, or Use one in place of the current. A world's kept islands are its own: MakeHome, MakeWreck, MakeForest, MakeValley, MakeNearIsle, MakeEveningDoor and MakeCapsIsle hand a caller fresh ones to change. The places of the valley isle, the near isle and the Evening Door are kept clear whether or not their ground is handed in, so the other islands are the same either way.
+// The islands' world (R30): the context that owns what the islands' plan once kept in statics. It holds the source of islands and whether it stands alone, the focus (where the eye is and on which seed), the counters of changes and of islands being made, the generation options (rocks and plants hidden), the inland plants' stands raised in play, the valley isle's ground when it is handed in (I22), the near isle's (#1571), the Evening Door's (#1625), the caps' isle's (-cap-town) and the isle of whichever town is asked for (StandTown, -town), and the kept home, wreck, forest, valley, near, Evening Door, caps' and town's islands of each seed, at most SeedsKept seeds, the oldest let go first and all of them by Forget. IslandPlan's statics read and write the current world (IslandWorld.Current); a test or a tool may make its own world and ask it alone, or Use one in place of the current. A world's kept islands are its own: MakeKeptHome, MakeWreck, MakeForest, MakeValley, MakeNearIsle, MakeEveningDoor and MakeCapsIsle hand a caller fresh ones to change. The places of the valley isle, the near isle and the Evening Door are kept clear whether or not their ground is handed in, so the other islands are the same either way.
 using System.Collections.Generic;
 using System.Threading;
 using UnityEngine;
 
 public readonly struct IslandOptions
 {
-    public readonly bool rocksHidden, beachPlantsHidden, inlandPlantsHidden, homeGrown, homePlaces, eveningDoor;
+    public readonly bool rocksHidden, beachPlantsHidden, inlandPlantsHidden, homePlaces, eveningDoor;
 
-    public IslandOptions(bool rocksHidden = false, bool beachPlantsHidden = false, bool inlandPlantsHidden = false, bool homeGrown = false, bool homePlaces = false, bool eveningDoor = false)
+    public IslandOptions(bool rocksHidden = false, bool beachPlantsHidden = false, bool inlandPlantsHidden = false, bool homePlaces = false, bool eveningDoor = false)
     {
         this.rocksHidden = rocksHidden;
         this.beachPlantsHidden = beachPlantsHidden;
         this.inlandPlantsHidden = inlandPlantsHidden;
-        this.homeGrown = homeGrown;
         this.homePlaces = homePlaces;
         this.eveningDoor = eveningDoor;
     }
 
-    public IslandOptions WithRocksHidden(bool hidden) => new IslandOptions(hidden, beachPlantsHidden, inlandPlantsHidden, homeGrown, homePlaces, eveningDoor);
+    public IslandOptions WithRocksHidden(bool hidden) => new IslandOptions(hidden, beachPlantsHidden, inlandPlantsHidden, homePlaces, eveningDoor);
 
-    public IslandOptions WithBeachPlantsHidden(bool hidden) => new IslandOptions(rocksHidden, hidden, inlandPlantsHidden, homeGrown, homePlaces, eveningDoor);
+    public IslandOptions WithBeachPlantsHidden(bool hidden) => new IslandOptions(rocksHidden, hidden, inlandPlantsHidden, homePlaces, eveningDoor);
 
-    public IslandOptions WithInlandPlantsHidden(bool hidden) => new IslandOptions(rocksHidden, beachPlantsHidden, hidden, homeGrown, homePlaces, eveningDoor);
+    public IslandOptions WithInlandPlantsHidden(bool hidden) => new IslandOptions(rocksHidden, beachPlantsHidden, hidden, homePlaces, eveningDoor);
 
-    public IslandOptions WithHomeGrown(bool grown) => new IslandOptions(rocksHidden, beachPlantsHidden, inlandPlantsHidden, grown, homePlaces, eveningDoor);
+    public IslandOptions WithHomePlaces(bool places) => new IslandOptions(rocksHidden, beachPlantsHidden, inlandPlantsHidden, places, eveningDoor);
 
-    public IslandOptions WithHomePlaces(bool places) => new IslandOptions(rocksHidden, beachPlantsHidden, inlandPlantsHidden, homeGrown, places, eveningDoor);
-
-    public IslandOptions WithEveningDoor(bool stands) => new IslandOptions(rocksHidden, beachPlantsHidden, inlandPlantsHidden, homeGrown, homePlaces, stands);
+    public IslandOptions WithEveningDoor(bool stands) => new IslandOptions(rocksHidden, beachPlantsHidden, inlandPlantsHidden, homePlaces, stands);
 }
 
 public sealed class IslandWorld
@@ -57,18 +54,6 @@ public sealed class IslandWorld
     public IslandWorld(IslandOptions options = default) => Options = options;
 
     public IslandOptions Options { get; set; }
-
-    public bool GrowHome(bool grown)
-    {
-        lock (keptLock)
-        {
-            if (Options.homeGrown == grown) return false;
-            Options = Options.WithHomeGrown(grown);
-            kept.Clear();
-            keptOrder.Clear();
-            return true;
-        }
-    }
 
     public IIslandSource Source
     {
@@ -162,7 +147,7 @@ public sealed class IslandWorld
         lock (keptLock)
         {
             var k = KeptFor(worldSeed);
-            return k.home ??= Options.homeGrown ? IslandPlan.MakeGrownHome(worldSeed, Options.homePlaces) : IslandPlan.MakeHome(worldSeed);
+            return k.home ??= IslandPlan.MakeHome(worldSeed, Options.homePlaces);
         }
     }
 

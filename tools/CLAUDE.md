@@ -417,7 +417,7 @@ shows what changed.
   the `from` and `times` runs too); and so does line 9 saying "the mast held" (the first trip's gust did not break it, B398).
 - `check/tour.mjs quick times <x>`: the whole game x times as fast a frame
   (`Builds/tour-times.txt`).
-- `BOAT_GAME_ARGS` adds its words to every copy of the build a tool starts (`lib/machine.mjs` `startGame`): `BOAT_GAME_ARGS=-home-today node tools/check/guards.mjs arrive` runs a build guard on today's smaller home island for a before and after (C174).
+- `BOAT_GAME_ARGS` adds its words to every copy of the build a tool starts (`lib/machine.mjs` `startGame`): `BOAT_GAME_ARGS=-home-village-made node tools/check/guards.mjs arrive` runs a build guard on the village as made, for a before and after.
 - `TOUR_ARGS` passes more to the game. `TILT` lines in `Builds/tour.log` say
   when and how each new worst tilt came.
 - Run it after a change to the raft, the sea, the islands or the player. It is

@@ -21,7 +21,7 @@ public class EverythingNewTests
             (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf, IslandPlan.VillageWorksDrawnFine, IslandPlan.VillageReachOf, IslandPlan.VillageStandsOn) = (works, ground, areas, fine, reach, stands);
             (HomeVillageLaid.Made, IslandPlantsSwitch.On) = (made, plants);
         };
-        before = IslandWorld.Use(new IslandWorld(new IslandOptions(homeGrown: true)));
+        before = IslandWorld.Use(new IslandWorld());
         HomeVillageLaid.Made = true;
         HomeVillageLaid.Fill();
         IslandPlantsSwitch.On = true;

@@ -32,10 +32,10 @@ public static class HomeIslandTool
         int seed = args.Length > 2 ? int.Parse(args[2]) : 1;
         Directory.CreateDirectory(folder);
         var timer = Stopwatch.StartNew();
-        var today = IslandPlan.MakeHome(seed);
+        var today = IslandPlan.MakeKeptHome(seed);
         double todayMs = timer.Elapsed.TotalMilliseconds;
         timer.Restart();
-        var plan = IslandPlan.MakeGrownHome(seed);
+        var plan = IslandPlan.MakeHome(seed);
         double planMs = timer.Elapsed.TotalMilliseconds;
         var grown = plan.Grown;
         int n = plan.GridPoints(out float step);

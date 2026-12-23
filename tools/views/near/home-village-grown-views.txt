@@ -1,4 +1,4 @@
-# The starting village on the grown home island (C149), noon and golden hour, the views of its for-user sheet: node tools/views/views.mjs tools/views/near/home-village-grown-views.txt <folder> --game -home-grown
+# The starting village on the grown home island (C149), noon and golden hour, the views of its for-user sheet: node tools/views/views.mjs tools/views/near/home-village-grown-views.txt <folder>
 # name               hour  place                    yaw      pitch fov weather with near
 sea-noon             12    sea:120,1.7              in       2     60  -       -    -
 sea-gold             17.5  sea:120,1.7              in       2     60  -       -    -

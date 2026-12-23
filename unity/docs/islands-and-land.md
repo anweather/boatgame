@@ -819,7 +819,7 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   shells, 120 bushes and 54 flowering, 4 screwpines, 76 ferns in the hollows and 718 under the palms, 32 thickets,
   20 fallen palms (5 rotting). `GroveFloorTests` (core).
 - `HillPath` (B81; GLOSSARY: hill path): the home island's path from the village to its top, in its plan
-  (`IslandPlan.path`, found once when the plan is made, `IslandPlan.MakeHome`). It leaves the clearing between
+  (`IslandPlan.path`, found once when the plan is made, `IslandPlan.MakeKeptHome`). It leaves the clearing between
   two huts and walks toward the top at a slant (`Swing`, 50 degrees off the straight line), turning back each
   leg (20 to 38 m, longer on steep ground, `LegsApart`) and never climbing the natural ground faster than its
   grade (0.15, else 0.12, 0.18, 0.1, 0.21: the first that winds at least 1.5 times the straight line and is
@@ -855,9 +855,9 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
 ## The home island grown (C151; in every game since C174)
 
 The starting island grown west into a ridge of about 300 m, 1.71 by 1.11 km on seed 1 (the island sizes study, section
-3; the 2026-12-10 ruling), as plain sums in `LandPlan/GrownHome.cs`; every run raises it (`HomeGrownInPlay`)
-but one started with `-home-today`; the Editor out of play and the core's tests get today's island unless they ask. With
-`IslandOptions.homeGrown` on, `IslandWorld.Home` hands `IslandPlan.MakeGrownHome(seed)`: today's plan (its village, dock,
+3; the 2026-12-10 ruling), as plain sums in `LandPlan/GrownHome.cs`; it is the only home there is, in play, in the Editor and in the
+core's tests (#1023; `IslandPlan.MakeKeptHome` is the small island it was grown from, for its kept ground and old saves). With
+no switch, `IslandWorld.Home` hands `IslandPlan.MakeHome(seed)`: today's plan (its village, dock,
 hill path, radius and reef numbers unchanged) whose `Shape` is the grown island's, whose `centre` and `half` cover it and
 whose grid stays at 3 m on today's points (805² on seed 1, about 44 MB of mesh, four collider tiles).
 

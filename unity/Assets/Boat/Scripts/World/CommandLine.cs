@@ -93,8 +93,6 @@ public static class CommandLine
         new("-gc-slice", "player", "1 ms (Collector.SliceMs)"),
         new("-glow-held", "world", "off: a glow on the mast in each lit spell of the clock, each its own sign", "#1343"),
         new("-gust-spares-lowered", "land", "1: on"),
-        new("-home-grown", "landplan", "on: every run raises the grown home"),
-        new("-home-today", "landplan", "off: the grown home"),
         new("-home-village-made", "city", "off: the starting village as laid and drawn before (C149)"),
         new("-host-local", "net", "off"),
         new("-host-online", "net", "off"),

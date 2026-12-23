@@ -135,7 +135,6 @@
     <GameModuleFile Include="$(Game)LandPlan/HeightBlocks.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HillPath.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomeCave.cs"                                 Module="landplan" />
-    <GameModuleFile Include="$(Game)LandPlan/HomeGrownSwitch.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomeLane.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomeLift.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HomePlaces.cs"                               Module="landplan" />

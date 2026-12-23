@@ -45,7 +45,6 @@ public static class Program
         using var file = new StreamWriter(Path.Combine(folder, "measure.txt")) { NewLine = "\n" };
         void Say(string s) { Console.WriteLine(s); file.WriteLine(s); }
 
-        IslandWorld.Current.GrowHome(true);
         var all = Places(places);
         var ways = all.Select(p => (p.on.shore[p.at] - p.lostAt).magnitude).ToArray();
         Say($"{all.Count} partings, ten worlds, seeds 1 to 10. From where they went under to the beach they wake on, metres: middle {Of(ways, 0.5f):0}, nine in ten within {Of(ways, 0.9f):0}, furthest {ways.Max():0}");

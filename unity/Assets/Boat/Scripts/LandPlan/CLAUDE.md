@@ -56,7 +56,7 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   `For`, `Near` ...), `InlandPlants.Keep`/`Drop`/`DenseAt` and the builds without options (`BeachPlants.Build`,
   `InlandPlants.Build`, `IslandRocks.Build`) read `IslandWorld.Current`; `IslandWorld.Use(world)` puts another in its
   place and hands back the one before. A world's kept islands are its own, shared by all who ask it: change none;
-  `IslandPlan.MakeHome`, `MakeWreck(seed, home)`, `MakeForest(seed, home)` and `OfSquare` hand a caller a fresh one to
+  `IslandPlan.MakeKeptHome`, `MakeWreck(seed, home)`, `MakeForest(seed, home)` and `OfSquare` hand a caller a fresh one to
   change. `MadeIslands.Use(world)` installs the made islands in a world (the current by default) and reads its focus and
   counts; `MadeIslands.Stop(world)`. Two worlds side by side give the same islands apart (`core/Tests.Landplan/IslandWorldTests`),
   and `IslandSeedsTests` holds seeds 1 to 20 to a kept fingerprint each (the plan's islands, home's and the wreck cay's
@@ -86,10 +86,11 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   falls, three winding valleys, their streams and deltas, the reef, the lagoon and the island flora study's zones by
   height, wetness and slope (`GrownZone`, `Zone`, `Wetness`); today's ground kept bit for bit only on the kept pieces
   (`kept`, `KeptPiece`, `KeptWeight`: the village's ground and beach, the dock, the reef's gap and its sides, the first
-  crossing, the wreck cay and the lanes and places the game's own runs use). Behind a switch:
-  `IslandOptions.homeGrown` (`WithHomeGrown`) makes `IslandWorld.Home` hand `IslandPlan.MakeGrownHome`, whose `Grown`
+  crossing, the wreck cay and the lanes and places the game's own runs use). It is the
+  only home there is (#1023): `IslandWorld.Home` hands `IslandPlan.MakeHome`, whose `Grown`
   answers `Shape`, whose `centre` and `half` are the grown island's and whose `GridStep` (3 m) keeps the drawn grid on
-  today's points; off in a new `IslandOptions` and in the Editor, on in every game run (`HomeGrownSwitch`, C174) but one started with `-home-today`. **One shape for every seed** (C154): the ridge's numbers, its heading (`Eastward`),
+  the kept ground's points. `IslandPlan.MakeKeptHome` makes the small island it was grown from, only for that kept ground (`Grown.old`: its shape,
+  path and palms) and for lifting saves made before C174 (`HomeLift`). **One shape for every seed** (C154): the ridge's numbers, its heading (`Eastward`),
   the face it turns to the dock (`FacedFrom`), its noise, its weather side and its streams are seed 1's (`Shaped`; the
   streams laid once on seed 1 and handed to every other seed, each bed sunk under that seed's own ground), so a seed
   moves only its kept ground and the reef's breaks; a kept lane that runs into today's island on a seed is not kept

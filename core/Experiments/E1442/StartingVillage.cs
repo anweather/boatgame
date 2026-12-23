@@ -14,7 +14,6 @@ public sealed class StartingVillage
 
     public StartingVillage()
     {
-        IslandWorld.Current.GrowHome(true);
         HomeVillageLaid.Fill();
         island = IslandPlan.Home(1);
         plan = HomeVillageLaid.PlanOf(island);

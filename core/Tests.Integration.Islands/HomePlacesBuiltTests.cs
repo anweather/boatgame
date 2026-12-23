@@ -9,7 +9,7 @@ public class HomePlacesBuiltTests
 {
     static readonly Lazy<(IslandPlan plan, float[] heights, int n, float step, Dictionary<HomePlaceKind, HomePlaceBuilt> built)> Home = new(() =>
     {
-        var plan = IslandPlan.MakeGrownHome(1, true);
+        var plan = IslandPlan.MakeHome(1, true);
         var heights = BeachPlants.Heights(plan, out int n, out float step);
         float Drawn(Vector2 xz) => BeachPlants.GroundAt(heights, n, step, plan.half, xz - plan.centre);
         return (plan, heights, n, step, HomePlaces.Kinds.ToDictionary(k => k, k => HomePlaceRecipes.Of(plan, k, Drawn)));
@@ -90,7 +90,7 @@ public class HomePlacesBuiltTests
         var plan = Home.Value.plan;
         float skyline = HomePlaces.SkylineToTheNorth(plan.Height, b.place.World(plan) - new Vector2(0f, HomePlaces.StoneFoot));
         var trees = GrownForest.Place(plan, Home.Value.heights, Home.Value.n, Home.Value.step);
-        int without = GrownForest.Place(IslandPlan.MakeGrownHome(1), Home.Value.heights, Home.Value.n, Home.Value.step).Count(t => plan.Places.InTheStarsWay(t.foot, t.height));
+        int without = GrownForest.Place(IslandPlan.MakeHome(1), Home.Value.heights, Home.Value.n, Home.Value.step).Count(t => plan.Places.InTheStarsWay(t.foot, t.height));
         TestContext.Out?.WriteLine($"STAR over a skyline {skyline:0.0} degrees up; {without} trees taken out of its way");
         Assert.That(skyline, Is.LessThan(HomePlaces.StarHigh - HomePlaces.StarClear));
         Assert.That(trees.Any(t => plan.Places.InTheStarsWay(t.foot, t.height)), Is.False);
@@ -177,7 +177,7 @@ public class HomePlacesBuiltTests
 
     static (RaisedIsland island, List<ForestTrees.Tree> trees) Dressed(int seed, bool places)
     {
-        var island = new RaisedIsland(IslandPlan.MakeGrownHome(seed, places), seed);
+        var island = new RaisedIsland(IslandPlan.MakeHome(seed, places), seed);
         List<ForestTrees.Tree> trees = null;
         foreach (var s in RaisingStep.ByMake)
         {
