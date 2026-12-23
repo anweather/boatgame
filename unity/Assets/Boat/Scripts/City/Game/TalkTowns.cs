@@ -37,9 +37,9 @@ public static partial class TalkTowns
         _ => TalkZone.Garden,
     };
 
-    public static TalkTown From(int seed, int place, CityPlan plan)
+    public static TalkTown From(int seed, int place, CityPlan plan, Vector2? islandAt = null)
     {
-        var t = new TalkTown { seed = seed, place = place, centre = plan.centre, name = plan.name, voice = plan.theme.id, people = plan.people, kind = SettlementKind.City };
+        var t = new TalkTown { seed = seed, place = place, centre = islandAt is { } island ? plan.Laid(island) : World.HomeCentre, name = plan.name, voice = plan.theme.id, people = plan.people, kind = SettlementKind.City };
         t.spots.Add(new TalkSpot { kind = TalkSpotKind.Market, zone = TalkZone.Market, name = "the market", at = plan.market });
         t.spots.Add(new TalkSpot { kind = TalkSpotKind.Quay, zone = TalkZone.Waterfront, name = "the quay", at = plan.quay });
         foreach (var l in plan.quayLandings) t.spots.Add(new TalkSpot { kind = TalkSpotKind.Quay, zone = TalkZone.Waterfront, name = "the landing", at = l });

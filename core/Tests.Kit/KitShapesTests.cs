@@ -1,4 +1,4 @@
-// The building kit's own shapes (C164, out of KitMeshTests): every face of every shape faces out, a shape costs the kit's own triangles but the thatch, a bone asked plain is its box and laid along an axis runs along it, a shape asked plain is squared and a small or thin part left out, a shingle roof's facets meet at every bend and the ridge.
+// The building kit's own shapes (C164, out of KitMeshTests): every face of every shape faces out, a shape costs the kit's own triangles but the thatch, a bone asked plain is its box and laid along an axis runs along it, a shape asked plain is squared and a small or thin part left out, a shingle roof's facets meet at every bend and the ridge, a shape reaches as far as it is drawn, and a wall is whole but for its door and windows.
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -100,5 +100,54 @@ public class KitShapesTests
             var end = top.at + top.turn * new Vector3(side == 2 ? 0.5f : -0.5f, 0f, 0f) * top.size.x;
             Assert.That(side == 2 ? end.x : 6f - end.x, Is.GreaterThanOrEqualTo(3f - 1e-3f), $"facet {side} short of the ridge");
         }
+    }
+
+    [Test]
+    public void AShapeReachesAsFarAsItIsDrawnWhicheverWayItIsTurned()
+    {
+        foreach (var shape in Shapes.Where(x => x != SolidShape.Thatch && x != SolidShape.RoundThatch))
+            foreach (var turn in new[] { Quaternion.identity, Quaternion.Euler(0f, 30f, 0f), Quaternion.Euler(25f, 70f, 0f) })
+            {
+                var solid = new KitSolid(shape, CityLooks.Stone, 0, new Vector3(5f, 2f, -3f), new Vector3(2f, 3f, 4f), turn, 0);
+                solid.Bounds(out var lo, out var hi);
+                var m = new KitMesh();
+                m.Add(solid, Vector3.zero, Quaternion.identity);
+                var v = m.skins.Single().vertices;
+                void Reaches(float asked, float drawn, string side) => Assert.That(asked, Is.EqualTo(drawn).Within(0.35f), $"{shape} turned {turn}: {side}");
+                Reaches(lo.x, v.Min(p => p.x), "its left");
+                Reaches(hi.x, v.Max(p => p.x), "its right");
+                Reaches(lo.y, v.Min(p => p.y), "its foot");
+                Reaches(hi.y, v.Max(p => p.y), "its top");
+                Reaches(lo.z, v.Min(p => p.z), "its front");
+                Reaches(hi.z, v.Max(p => p.z), "its back");
+            }
+    }
+
+    static readonly KitOpening Door = new(3f, 1f, 2f), Window = new(1.2f, 0.8f, 1f, 0.9f), Loft = new(1.4f, 0.4f, 0.4f, 2.3f);
+
+    static bool InAnOpening(float along, float up) =>
+        new[] { Door, Window, Loft }.Any(o => along > o.at && along < o.at + o.wide && up > o.sill && up < o.sill + o.high);
+
+    [Test]
+    public void AWallIsWholeButForItsDoorAndWindows()
+    {
+        foreach (bool alongX in new[] { true, false })
+            foreach (string corner in new[] { null, CityLooks.Stone })
+                foreach (float plinth in new[] { 0f, 0.5f })
+                {
+                    var r = new KitRecipe("chalk", "wall", BuildingRole.House, false, 8f, 8f, 1);
+                    var foot = new Vector3(1f, 0f, 1f);
+                    KitParts.Wall(r, CityLooks.WornPlank, corner, CityLooks.Stone, foot, alongX, 6f, 3f, 0.2f, plinth, Door, Window, Loft);
+                    var stone = r.near.Where(s => s.look != CityLooks.Opening).ToList();
+                    for (float along = 0.05f; along < 6f; along += 0.1f)
+                        for (float up = 0.05f; up < 3f; up += 0.1f)
+                        {
+                            var at = foot + (alongX ? new Vector3(along, up, 0.1f) : new Vector3(0.1f, up, along));
+                            bool wall = stone.Any(s => KitLeaf.Holds(s, at));
+                            if (InAnOpening(along, up) && up > plinth) Assert.IsFalse(wall, $"a window or door walled up {along:0.00} m along, {up:0.00} m up (plinth {plinth}, along x {alongX})");
+                            else if (!InAnOpening(along, up)) Assert.IsTrue(wall, $"a hole in the wall {along:0.00} m along, {up:0.00} m up (plinth {plinth}, along x {alongX})");
+                        }
+                    Assert.AreEqual(3, r.near.Count(s => s.look == CityLooks.Opening), "each opening filled once");
+                }
     }
 }

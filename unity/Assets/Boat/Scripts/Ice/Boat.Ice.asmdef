@@ -1,7 +1,7 @@
 {
     "name": "Boat.Ice",
     "rootNamespace": "",
-    "references": ["Boat.World", "Boat.LandPlan", "Boat.Far", "Boat.Analyzers"],
+    "references": ["Boat.World", "Boat.Far", "Boat.Analyzers"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

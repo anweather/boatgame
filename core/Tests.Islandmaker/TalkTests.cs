@@ -340,6 +340,15 @@ public class TalkTests
     }
 
     [Test]
+    public void ATownMadeFromACitysPlanStandsWhereItsIslandDoes()
+    {
+        var plan = new CityPlan { theme = CityThemes.All.First(t => t.id == "bone"), name = "Mawas", centre = new Vector2(-65f, -46f) };
+        var island = new Vector2(101146f, 24585f);
+        Assert.AreEqual(plan.Laid(island), TalkTowns.From(13, 1, plan, island).centre, "its hour is read there (#1587)");
+        Assert.AreEqual(World.HomeCentre, TalkTowns.From(13, 1, plan).centre, "no place given: home's sky");
+    }
+
+    [Test]
     public void ADeadlineInATownSixHoursEastIsSaidByThatTownsOwnSky()
     {
         var t = Little("chalk");

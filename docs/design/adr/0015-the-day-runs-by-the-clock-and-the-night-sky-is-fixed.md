@@ -1,6 +1,8 @@
 # D15. The day runs by the clock, and the night sky is fixed by the seed (2026-11-15)
 
-**Status:** Proposed (a first pass is built; see "As built")
+**Status:** Accepted (in force; built, see "As built"). **A day is 20 minutes**, not the 48 below (the user, 2026-11-17,
+B50; `GameDay.Minutes`). Amended by D57 (the local hour and the sun's height by place) and D60 (how dark a moonless
+night is)
 
 - **Decision:** the time of day comes from the shared clock (D3): **a day is
   48 minutes** (the user, 2026-11-14; "maybe we go shorter on all, but

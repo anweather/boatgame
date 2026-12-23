@@ -157,6 +157,13 @@ public static class IceDrift
 
     public static float Shown(float clearance) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(Clear, Clear + ClearFade, clearance));
 
+    public static void LandNear(int seed, Vector2 at, float range, List<IslandSeen> islands, List<Vector3> into)
+    {
+        into.Clear();
+        IslandsSeen.NearInWorld(seed, at, range, islands);
+        foreach (var island in islands) into.Add(new Vector3(island.centre.x, island.centre.y, island.half));
+    }
+
     public static void Near(int seed, Vector2 at, double world, float most, IReadOnlyList<Vector3> land, List<Piece> into, IceBreaks.Seen seen = null)
     {
         into.Clear();

@@ -1427,8 +1427,10 @@ and the sailing word follows once in brackets.
   where it lies and how it breaks; some stone is sharp.
 
 **Hunter**, **prey** and **myth**
-: An island's animals by what they do (D37, D27): a hunter eats prey and always has a sign that warns of it; a
-  creature of myth (a griffin, a unicorn, a pack of raptors) comes only to strange islands.
+: An island's animals by what they do (D37, D27): a hunter eats prey and always has a sign that warns of it. A creature
+  of myth (of legend) is met in three ways only, each of them rare (the user, 2026-12-22): a giant bird's shadow
+  passing over, the one island of dinosaurs in a world, a unicorn's glowing tracks by night; and the sleeping giant
+  carries a city. The others (a griffin, a phoenix) stay stories people tell, never met.
 
 **Sight**, **vantage**, **approach** and **tell**
 : A sight is a thing worth seeing; a vantage, the place it is seen from; the approach, how it is reached (a trail, a
@@ -1811,6 +1813,11 @@ and the sailing word follows once in brackets.
 : The moon goes round in a month of 8 days and shows its phase. It has a
   small moon of its own that goes round it in 2.6 days (D15).
 
+**Moonless night**
+: A night, or the part of one, with no moon up (D60): as dark as its sky. The beach is nearly black, the deck and the
+  sail are outlines against the stars, and ashore a hand needs a **torch**. Which nights are moonless is fixed by the
+  moon's month, so a crew can plan round them.
+
 **Mooring rope** (painter)
 : The rope coiled at a boat's bow. Carried to a dock post and let go while
   looking at it, it ties the boat up there; picked up again, it unties it
@@ -1828,6 +1835,13 @@ and the sailing word follows once in brackets.
   A person's needs (K31, `Needs`): **hungry** (the town's food short), **short** (a good their work uses under half a
   week's need), **owed** (coins a neighbour owes them), **worried** (their city's creature's sign). A need changes their
   day, and one the town cannot meet becomes an ask on the board, given by the person who has it.
+
+**New home**, the **ruining storm** and the **carrying**
+: Where the old **song** leads, and how the village comes to live there (D8; the user, 2026-12-22: "A new home for
+  everyone"). The **new home** is the island the verses point to, one in a world, fixed by the seed. The **ruining
+  storm** is the great storm that ruins the home village: it comes once, shows its signs long before, and is the only
+  storm let into the **home waters**. The **carrying** is taking the village's people, and what they save, to the new
+  home in the ship.
 
 **New mast**
 : A pole with a sail rolled round it, standing in the sand at the land end of
@@ -1919,6 +1933,12 @@ and the sailing word follows once in brackets.
   twice as flammable, a tarred hull. A patch burnt through harms its boat no sooner than a set time after it first smoked
   (X16): a hole in her hull under the sea, a sail's pull gone, a mast burnt through falls; a deck burnt through opens
   onto the deck below or her hold, never the sea (X20).
+
+**People's figure** (D59)
+: The one free ready-made person, with a face and real hands, that the players and the villagers of every age are made
+  from: sized for their age and dressed as islanders, a player in the player's own colour. It takes the place of the
+  robot the players wear today. Not the **crowd**'s figures, which are plain shapes made from numbers.
+
 **Piece**
 : A part of the game another game can take, or one this game took from another, standing on no boat-game code (the
   user, 2026-11-29): its own tests, read only when taken, synced from its home by a tag. The spell chemistry's core is
@@ -2199,7 +2219,7 @@ and the sailing word follows once in brackets.
 **Song** and **verse**
 : A song tells the way to a place no one has seen in generations. Each
   **verse** is found on an island and describes warning signs and landmarks,
-  and several verses together point the way (D8).
+  and several verses together point the way (D8). What waits there is the **new home**.
 
 **Sheer**
 : The line of the top of a hull's side seen from the side (B268, `ShipParts.Sheer`): the ship's sweeps up from her
@@ -2722,7 +2742,7 @@ and the sailing word follows once in brackets.
 : A timber tree lying fallen on the forest island's logs' slope above the cove (B150, `ForestTrees`; 3 to 5 from the seed): the logs carried home for the canoe (B152).
 
 **World's radius**
-: How round the world is drawn (B175, `WorldShapes`, the pace's `worldRadiusKm`): the one dial that says how fast the sea falls away from the eye and so how far off an island sinks under the horizon. 600 km for a new game (B181; the earth's is 6,371 km, which a save from before keeps); smaller hides low islands sooner; 0 draws the world flat. Only the drawing bends: the sea the boats sail on stays flat.
+: How round the world is drawn (B175, `WorldShapes`, the pace's `worldRadiusKm`): the one dial that says how fast the sea falls away from the eye and so how far off an island sinks under the horizon. 2,000 km for a new game (since F01, kept by the user on 2026-11-24; the earth's is 6,371 km, which a save from before keeps); smaller hides low islands sooner; 0 draws the world flat. Only the drawing bends: the sea the boats sail on stays flat.
 
 **Woven sail**
 : The sail the village's loom makes from twelve bundles of flax (B10): half

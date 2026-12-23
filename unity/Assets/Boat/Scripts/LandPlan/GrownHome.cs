@@ -28,6 +28,11 @@ public sealed class GrownStream
     public readonly List<float> down = new();
     public bool weatherSide;
     public Vector2 low, high, mouth, outward;
+    LineRuns waterRuns, axisRuns;
+
+    public LineRuns WaterRuns => LineRuns.Kept(ref waterRuns, at);
+
+    public LineRuns AxisRuns => LineRuns.Kept(ref axisRuns, axis);
 
     public GrownStream Copy()
     {
@@ -111,6 +116,8 @@ public sealed class GrownHome
     readonly float[] oldReef = new float[OldReefBearings];
     readonly float[] breaks;
     readonly float crestTop;
+    float peakWobble;
+    Vector2 peakTop, westTop, westShoulder, dockFromPeak;
     float highest = float.NaN;
     Vector2 highestAt;
 
@@ -142,6 +149,7 @@ public sealed class GrownHome
         noiseAt = new Vector2(Seeded.Plan(Shaped, 1508) * 4000f, Seeded.Plan(Shaped, 1509) * 4000f);
         crestSide = Seeded.Plan(Shaped, 1512) < 0.5f ? 1 : -1;
         for (int i = 0; i < buttresses.Length; i++) buttresses[i] = -0.6f + i * 0.55f + (Seeded.Plan(Shaped, 1513 + i) - 0.5f) * 0.2f;
+        HoldTheTops();
         crestTop = CrestRaw(peakAt);
         FindOldReef();
         LayKept();
@@ -162,6 +170,7 @@ public sealed class GrownHome
         }
         Turn(turn, out along, out across);
         startSide = Local(Vector2.zero).y >= 0f ? 1 : -1;
+        HoldTheTops();
         weatherSign = Vector2.Dot(weatherFrom, across) >= 0f ? 1 : -1;
         var middle = origin + along * (eastEnd + length * 0.5f);
         centre = origin + new Vector2(Mathf.Round((middle.x - origin.x) / Step) * Step, Mathf.Round((middle.y - origin.y) / Step) * Step);
@@ -186,6 +195,16 @@ public sealed class GrownHome
     static readonly System.Lazy<GrownHome> ShapedHome = new(() => new GrownHome(IslandPlan.MakeHome(Shaped)));
 
     public static GrownHome OnTheShapedSeed => ShapedHome.Value;
+
+    void HoldTheTops()
+    {
+        peakWobble = Fbm(new Vector2(peakAt / 130f, 3.7f) + noiseAt * 0.001f, 3);
+        peakTop = new Vector2(peakAt, Spine(peakAt));
+        westTop = new Vector2(knobAt, Spine(knobAt));
+        dockFromPeak = Local(facedFrom) - peakTop;
+        var toDock = (Local(facedFrom) - westTop).normalized;
+        westShoulder = westTop + new Vector2(-toDock.y, toDock.x) * WestBroken;
+    }
 
     void Turn(float degrees, out Vector2 way, out Vector2 side)
     {
@@ -383,9 +402,11 @@ public sealed class GrownHome
     {
         get
         {
+            float held = System.Threading.Volatile.Read(ref todaysPeak);
+            if (!float.IsNaN(held)) return held;
             lock (oldReef)
             {
-                if (float.IsNaN(todaysPeak)) todaysPeak = InlandPlants.Peak(BeachPlants.Heights(old, out _, out _));
+                if (float.IsNaN(todaysPeak)) System.Threading.Volatile.Write(ref todaysPeak, InlandPlants.Peak(BeachPlants.Heights(old, out _, out _)));
                 return todaysPeak;
             }
         }
@@ -395,19 +416,25 @@ public sealed class GrownHome
 
     public float KeptWeight(Vector2 xz) => Smooth01(KeptOutside(xz) / Blend);
 
-    public float KeptOutside(Vector2 xz)
-    {
-        float least = float.MaxValue;
-        foreach (var piece in kept) least = Mathf.Min(least, piece.Outside(xz));
-        return least;
-    }
+    public float KeptOutside(Vector2 xz) => KeptOutside(xz, out _);
 
     public float WaterClear(Vector2 xz)
     {
-        float least = float.MaxValue;
-        foreach (var piece in kept)
-            if (piece.water) least = Mathf.Min(least, piece.Outside(xz));
-        return least - Blend - ShoreClear;
+        KeptOutside(xz, out float waterClear);
+        return waterClear;
+    }
+
+    float KeptOutside(Vector2 xz, out float waterClear)
+    {
+        float least = float.MaxValue, leastWater = float.MaxValue;
+        for (int i = 0; i < kept.Count; i++)
+        {
+            float outside = kept[i].Outside(xz);
+            least = Mathf.Min(least, outside);
+            if (kept[i].water) leastWater = Mathf.Min(leastWater, outside);
+        }
+        waterClear = leastWater - Blend - ShoreClear;
+        return least;
     }
 
     public float PointAshore(Vector2 xz)
@@ -435,9 +462,9 @@ public sealed class GrownHome
 
     public float Shape(Vector2 xz, out float coral, out float rock, out float ashore, bool tunnels = true, HillPath path = null)
     {
-        float w = KeptWeight(xz);
+        float w = Smooth01(KeptOutside(xz, out float waterClear) / Blend);
         if (w <= 0f) return old.Shape(xz, out coral, out rock, out ashore, tunnels);
-        float h = Grown(xz, out coral, out rock, out ashore, tunnels, true);
+        float h = Grown(xz, waterClear, out coral, out rock, out ashore, tunnels, true);
         if (w < 1f)
         {
             float oh = oldBare.Shape(xz, out float oc, out float or, out float oa, tunnels);
@@ -513,11 +540,12 @@ public sealed class GrownHome
         return Mathf.Lerp(ReefOutEast, far, Smooth01((s - 50f) / 450f));
     }
 
-    public float NewReefDistance(Vector2 xz)
+    public float NewReefDistance(Vector2 xz) => NewReefDistance(xz, Warped(xz), WaterClear(xz));
+
+    float NewReefDistance(Vector2 xz, Vector2 st, float waterClear)
     {
-        var st = Warped(xz);
         float reach = ReefOutAt(st.x, xz);
-        return SMax(Outline(st, reach, ReefOutEast, reach), -WaterClear(xz), ClearRound);
+        return SMax(Outline(st, reach, ReefOutEast, reach), -waterClear, ClearRound);
     }
 
     public float OldReefDistance(Vector2 xz)
@@ -536,7 +564,7 @@ public sealed class GrownHome
         float main = peak * Mathf.Exp(-Sq((s - peakAt) / (s <= peakAt ? EastFall : WestFall)));
         float spur = peak * SpurShare * Mathf.Exp(-Sq((s - spurAt) / SpurFall));
         float joined = Mathf.Pow(Mathf.Pow(foot, CrestJoin) + Mathf.Pow(main, CrestJoin) + Mathf.Pow(spur, CrestJoin), 1f / CrestJoin);
-        float wobble = 1f + CrestWobble * 2f * (Fbm(new Vector2(s / 130f, 3.7f) + noiseAt * 0.001f, 3) - Fbm(new Vector2(peakAt / 130f, 3.7f) + noiseAt * 0.001f, 3)) * Smooth01(Mathf.Abs(s - peakAt) / 60f);
+        float wobble = 1f + CrestWobble * 2f * (Fbm(new Vector2(s / 130f, 3.7f) + noiseAt * 0.001f, 3) - peakWobble) * Smooth01(Mathf.Abs(s - peakAt) / 60f);
         return joined * wobble;
     }
 
@@ -546,17 +574,9 @@ public sealed class GrownHome
 
     public float CrestHeight(float s) => CrestRaw(s) * peak / Mathf.Max(1f, crestTop);
 
-    public Vector2 WestTopAt => new Vector2(knobAt, Spine(knobAt));
+    public Vector2 WestTopAt => westTop;
 
-    public Vector2 WestShoulderAt
-    {
-        get
-        {
-            var top = WestTopAt;
-            var toDock = (Local(facedFrom) - top).normalized;
-            return top + new Vector2(-toDock.y, toDock.x) * WestBroken;
-        }
-    }
+    public Vector2 WestShoulderAt => westShoulder;
 
     float WestRaw(Vector2 st) => SMax(Dome(st, WestTopAt, peak * KnobShare), Dome(st, WestShoulderAt, peak * KnobShare * WestBrokenShare), WestSoft);
 
@@ -607,12 +627,12 @@ public sealed class GrownHome
     {
         float r = off.magnitude;
         if (r < 1f) return 0f;
-        float most = 0f;
+        float most = 0f, bearing = Mathf.Atan2(off.y, off.x) * Mathf.Rad2Deg;
         for (int i = 0; i < WestSpurCount; i++)
         {
             float at = (i + Seeded.Plan(Shaped, 1540 + i) * 0.6f) * 360f / WestSpurCount;
             float bend = Fbm(new Vector2(u * 2.2f, i * 7.3f) + noiseAt * 0.002f, 2) * 40f;
-            float aside = Mathf.Abs(Mathf.DeltaAngle(Mathf.Atan2(off.y, off.x) * Mathf.Rad2Deg, at + bend)) * Mathf.Deg2Rad * r;
+            float aside = Mathf.Abs(Mathf.DeltaAngle(bearing, at + bend)) * Mathf.Deg2Rad * r;
             most = Mathf.Max(most, Mathf.Exp(-Sq(aside / (ButtressWide + ButtressSpread * r))));
         }
         float amp = WestSpurHigh * Smooth01((u - 0.08f) / 0.25f) * (1f - Smooth01((u - 0.55f) / 0.4f)) * Mathf.Clamp01(high / 50f);
@@ -628,12 +648,10 @@ public sealed class GrownHome
 
     public float Buttress(Vector2 st, float high)
     {
-        var top = new Vector2(peakAt, Spine(peakAt));
-        var v = st - top;
+        var v = st - peakTop;
         float r = v.magnitude;
         if (r < 1f || r > ButtressTo * 1.6f) return 0f;
-        var toDock = Local(facedFrom) - top;
-        float phi = Vector2.SignedAngle(toDock, v) * Mathf.Deg2Rad;
+        float phi = Vector2.SignedAngle(dockFromPeak, v) * Mathf.Deg2Rad;
         float most = 0f;
         foreach (float at in buttresses)
         {
@@ -646,12 +664,14 @@ public sealed class GrownHome
         return amp * (most - ButtressGully);
     }
 
-    public float Grown(Vector2 xz, out float coral, out float rock, out float ashore, bool tunnels, bool valleys)
+    public float Grown(Vector2 xz, out float coral, out float rock, out float ashore, bool tunnels, bool valleys) => Grown(xz, WaterClear(xz), out coral, out rock, out ashore, tunnels, valleys);
+
+    float Grown(Vector2 xz, float waterClear, out float coral, out float rock, out float ashore, bool tunnels, bool valleys)
     {
         var np = xz + noiseAt;
         float n = IslandPlan.Noise(np * 0.03f) * 0.6f + IslandPlan.Noise(np * 0.11f) * 0.25f;
         var st = Warped(xz);
-        float dNew = NewReefDistance(xz), dOld = OldReefDistance(xz);
+        float dNew = NewReefDistance(xz, st, waterClear), dOld = OldReefDistance(xz);
         float dReef = SMin(dNew, dOld, JoinRound);
         float floorIn = -Lagoon * (0.75f + 0.9f * (IslandPlan.Noise(np * 0.02f + new Vector2(7f, 7f)) + 0.5f)) - n * 0.6f;
         float reefAcross = ReefWidth * (0.55f + 0.95f * (IslandPlan.Noise(np * 0.006f + new Vector2(23f, 71f)) + 0.5f));
@@ -671,7 +691,7 @@ public sealed class GrownHome
         bool nearOld = (xz - origin).sqrMagnitude < OldReach * OldReach;
         float oh = 0f, oc = 0f, or = 0f, oa = -1000f;
         if (nearOld) oh = oldBare.Shape(xz, out oc, out or, out oa, tunnels);
-        aNew = SMin(SMax(aNew, PointAshore(xz), OldJoin), WaterClear(xz), ClearRound);
+        aNew = SMin(SMax(aNew, PointAshore(xz), OldJoin), waterClear, ClearRound);
         ashore = nearOld ? SMax(aNew, oa, OldSeam) : aNew;
         if (ashore < -16f && dReef < -reefAcross)
         {
@@ -734,18 +754,22 @@ public sealed class GrownHome
 
     public float Carved(Vector2 xz, float h)
     {
-        foreach (var stream in streams)
+        System.Span<float> offs = stackalloc float[streams.Count];
+        System.Span<float> beds = stackalloc float[streams.Count];
+        for (int i = 0; i < streams.Count; i++)
         {
+            var stream = streams[i];
             if (!Inside(stream, xz)) continue;
             float valley = Valley(stream, xz, out float floorBed);
-            Nearest(stream, xz, out float bed);
+            offs[i] = Nearest(stream, xz, out float bed);
+            beds[i] = bed;
             h = Mathf.Max(SMin(h, valley, Shoulder + ShoulderShare * Mathf.Clamp(h - floorBed, 0f, ShoulderMost)), Mathf.Min(h, bed));
         }
         h = Deltas(xz, h);
-        foreach (var stream in streams)
+        for (int i = 0; i < streams.Count; i++)
         {
-            if (!Inside(stream, xz)) continue;
-            float d = Nearest(stream, xz, out float bed);
+            if (!Inside(streams[i], xz)) continue;
+            float d = offs[i], bed = beds[i];
             if (d < StreamHalf) h = Mathf.Min(h, bed - StreamCut * (1f - Sq(d / StreamHalf)));
         }
         return h;
@@ -755,22 +779,31 @@ public sealed class GrownHome
 
     static float Valley(GrownStream stream, Vector2 xz, out float floorBed)
     {
-        int n = stream.axis.Count;
+        var runs = stream.AxisRuns;
+        System.Span<float> away = stackalloc float[runs.Count];
         float least = float.MaxValue;
-        for (int i = 1; i < n; i++) least = Mathf.Min(least, ToSegment(xz, stream.axis[i - 1], stream.axis[i]));
-        float weights = 0f, bed = 0f, floor = 0f, sides = 0f;
-        for (int i = 1; i < n; i++)
+        for (int run = runs.Away(xz, away), looked = 0; looked < runs.Count; looked++, run = (run + 1) % runs.Count)
         {
-            var a = stream.axis[i - 1];
-            var ab = stream.axis[i] - a;
-            float k = Mathf.Clamp01(Vector2.Dot(xz - a, ab) / Mathf.Max(1e-4f, ab.sqrMagnitude));
-            float d = (xz - (a + ab * k)).magnitude;
-            if (d > least + ValleySoft * 6f) continue;
-            float w = Mathf.Exp(-(d - least) / ValleySoft);
-            weights += w;
-            bed += w * Mathf.Lerp(stream.bed[i - 1], stream.bed[i], k);
-            floor += w * Mathf.Lerp(stream.floor[i - 1], stream.floor[i], k);
-            sides += w * Mathf.Lerp(stream.side[i - 1], stream.side[i], k);
+            if (away[run] > least) continue;
+            for (int i = runs.From(run), to = runs.To(run); i < to; i++) least = Mathf.Min(least, ToSegment(xz, stream.axis[i - 1], stream.axis[i]));
+        }
+        float weights = 0f, bed = 0f, floor = 0f, sides = 0f;
+        for (int run = 0; run < runs.Count; run++)
+        {
+            if (away[run] > least + ValleySoft * 6f) continue;
+            for (int i = runs.From(run), to = runs.To(run); i < to; i++)
+            {
+                var a = stream.axis[i - 1];
+                var ab = stream.axis[i] - a;
+                float k = Mathf.Clamp01(Vector2.Dot(xz - a, ab) / Mathf.Max(1e-4f, ab.sqrMagnitude));
+                float d = (xz - (a + ab * k)).magnitude;
+                if (d > least + ValleySoft * 6f) continue;
+                float w = Mathf.Exp(-(d - least) / ValleySoft);
+                weights += w;
+                bed += w * Mathf.Lerp(stream.bed[i - 1], stream.bed[i], k);
+                floor += w * Mathf.Lerp(stream.floor[i - 1], stream.floor[i], k);
+                sides += w * Mathf.Lerp(stream.side[i - 1], stream.side[i], k);
+            }
         }
         bed /= weights;
         floorBed = bed;
@@ -790,21 +823,31 @@ public sealed class GrownHome
         floorHalf = FloorTop;
         sides = SideTop;
         down = 0f;
-        for (int i = 1; i < stream.at.Count; i++)
+        var runs = stream.WaterRuns;
+        if (runs.Count == 0) return Mathf.Sqrt(best);
+        System.Span<float> away = stackalloc float[runs.Count];
+        int nearest = runs.Away(xz, away), at = 0;
+        float within = float.MaxValue, along = 0f;
+        for (int i = runs.From(nearest), to = runs.To(nearest); i < to; i++) within = Mathf.Min(within, ToSegment(xz, stream.at[i - 1], stream.at[i]));
+        for (int run = 0; run < runs.Count; run++)
         {
-            var a = stream.at[i - 1];
-            var ab = stream.at[i] - a;
-            float k = Mathf.Clamp01(Vector2.Dot(xz - a, ab) / Mathf.Max(1e-4f, ab.sqrMagnitude));
-            float d = (xz - (a + ab * k)).sqrMagnitude;
-            if (d < best)
+            if (away[run] > within) continue;
+            for (int i = runs.From(run), to = runs.To(run); i < to; i++)
             {
+                var a = stream.at[i - 1];
+                var ab = stream.at[i] - a;
+                float k = Mathf.Clamp01(Vector2.Dot(xz - a, ab) / Mathf.Max(1e-4f, ab.sqrMagnitude));
+                float d = (xz - (a + ab * k)).sqrMagnitude;
+                if (d >= best) continue;
                 best = d;
-                bed = Mathf.Lerp(stream.bed[i - 1], stream.bed[i], k);
-                floorHalf = Mathf.Lerp(stream.floor[i - 1], stream.floor[i], k);
-                sides = Mathf.Lerp(stream.side[i - 1], stream.side[i], k);
-                down = Mathf.Lerp(stream.down[i - 1], stream.down[i], k);
+                at = i;
+                along = k;
             }
         }
+        bed = Mathf.Lerp(stream.bed[at - 1], stream.bed[at], along);
+        floorHalf = Mathf.Lerp(stream.floor[at - 1], stream.floor[at], along);
+        sides = Mathf.Lerp(stream.side[at - 1], stream.side[at], along);
+        down = Mathf.Lerp(stream.down[at - 1], stream.down[at], along);
         return Mathf.Sqrt(best);
     }
 
@@ -1039,10 +1082,11 @@ public sealed class GrownHome
 
     public float Wetness(Vector2 xz) => Wetness(xz, out _);
 
-    public float Wetness(Vector2 xz, out float slope)
+    public float Wetness(Vector2 xz, out float slope) => Wetness(xz, Height(xz), out slope);
+
+    float Wetness(Vector2 xz, float h, out float slope)
     {
         const float e = 6f;
-        float h = Height(xz);
         float gx = (Height(xz + new Vector2(e, 0f)) - Height(xz - new Vector2(e, 0f))) / (2f * e);
         float gz = (Height(xz + new Vector2(0f, e)) - Height(xz - new Vector2(0f, e))) / (2f * e);
         var downhill = -new Vector2(gx, gz);
@@ -1054,9 +1098,11 @@ public sealed class GrownHome
         float wet = 0.42f + 0.22f * facing + 0.15f * shade * ridge + 0.35f * Mathf.Clamp01((h - 90f) / (CapBase - 90f));
         float toStream = StreamDistance(xz);
         if (toStream < 50f) wet += 0.3f * (1f - toStream / 50f);
-        if (KeptWeight(xz) > 0f)
+        float weight = Smooth01(KeptOutside(xz, out float waterClear) / Blend);
+        if (weight > 0f)
         {
-            float hollow = Grown(xz, out _, out _, out _, true, false) - Grown(xz, out _, out _, out _, true, true);
+            float uncarved = Grown(xz, waterClear, out _, out _, out _, true, false);
+            float hollow = uncarved - (weight >= 1f ? h : Carved(xz, uncarved));
             wet += 0.2f * Mathf.Clamp01(hollow / 12f);
         }
         wet -= 0.16f * Mathf.Clamp01((slope - 0.35f) / 0.4f);
@@ -1073,7 +1119,7 @@ public sealed class GrownHome
         float jit = Fbm(np * 0.012f + new Vector2(13f, 37f), 3);
         float fine = IslandPlan.Noise(np * 0.06f + new Vector2(3f, 91f));
         if (h <= StrandTo + jit * 1.5f && ashore < StrandReach + jit * 12f) return GrownZone.Strand;
-        float wet = Wetness(xz, out float slope);
+        float wet = Wetness(xz, h, out float slope);
         if (h >= TopFrom + jit * 18f + fine * 4f) return GrownZone.Top;
         float cap = CapBase - (wet - 0.7f) * 50f + jit * 22f + fine * 5f;
         if (h >= cap) return GrownZone.CloudForest;

@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.IslandMaker` (T111): islands from recipes and biomes, and the great cities' plans (`City/`), knowing nothing of the game. Its game-facing files are `../MadeIslands/` (`Boat.MadeIslands`).
 - **Faces:** none: the game takes its islands through `../MadeIslands/`. **May reference:** `Boat.World`, `Boat.Paths` (the worn paths it hands), `Boat.Materials` (M04: each city look is the material library's, in its kind or under its city's layer, `CityLooks`), `Boat.CityKindFaces`, `Boat.Kit` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none (the city's are in `../City/Game/Shaders/`). **Tests:** `core/Tests.Islandmaker/` (`MadeIslandStepsCostTests`, `IslandGrowthTests` and `MadeIslandsAsChartedTests` among them, the Editor's until #1548); none in Unity. **Scene part:** none.
+- **Shaders:** none (the city's are in `../City/Game/Shaders/`). **Tests:** `core/Tests.Islandmaker/` (quick ones on plain made-up ground for what the long ones hold on whole islands: `WaysOnPlainGroundTests`, `CityEarthTests`, `WorldClimateTests`, `CityStreetRulesTests`; `MadeIslandStepsCostTests`, `IslandGrowthTests` and `MadeIslandsAsChartedTests` among them, the Editor's until #1548); none in Unity. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; `dotnet run --project core/Islands -c Release -- <census|sheet|city ...>` (`../../../../../tools/CLAUDE.md`). The rest of this file is its detail and its gotchas.
 
 Plain C# built in the core (`core/World/World.csproj` takes every file here), and in Unity its own assembly,
@@ -126,6 +126,15 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   run begins at a landable ray past an unlandable one unless the run before bridges it, so a lone landable ray just past
   a lone unlandable one the run before could not bridge is a landing of its own (it was dropped). Both moved islands:
   about 2% of placed islands are now their first roll, and seeds 4, 9 and 17 were retaken (`IslandSeedsTests`).
+  `Landings(shape)` keeps the last shape's answer a thread until its works, rivers or ways change (`LandingsHeld`), and
+  is not kept once streets are laid (`IslandShape.StreetsLaid`); `Fit` counts the land by the heights alone, `Faults`
+  still by a draft.
+- **What a height reads** (chore/faster-raising): `IslandShape.OwnNatural` asks the beach and the cliffs only where their
+  share of the height is over 0, and the sea floor's slope only where the gentlest (`GentlestSlope`) has not reached
+  `recipe.deep`; `BeachIsRead` says where the ground's kinds and sand read the beach at all. A change to `LandAt`, `Sand`
+  or the sea's slope moves these bounds with it. `OnACliff(p)` is `GroundAt(p) == Cliff` for less; `LineBox` and
+  `CrossingRuns` leave out streets that surely lie too far off or do not cross. Held by
+  `core/Tests.Integration.Islands/RaisedTheSameTests` (long).
 - **`IslandMaker`**: `For(seed, i, j)`, `Fitted(recipe)` (shape, check, next seed up to `Tries`, then cliffs and reef
   taken away and four beaches), `Sheet(seed, n)` (one of each biome in turn).
 - **Sites** (D28): `SiteTypes.All` (`SiteType`: tier, kind, the ground it needs as `SiteNeed`, footprint radius,
@@ -838,7 +847,9 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   terrace's face), and where taking it out would leave a building other than a home fronting no street, the street ends at
   that corner instead (`LeavesAFrontless`, `EndsAtTheCorner`; C107: Tonos's burial ground so lost Nes Street's end, 15 m
   off); the `level` tool counts both on the bone cities (the island's own paths apart): ends doubling back 47
-  to 9, turning back by a gate 1 to 0. **No road goes out of one gate and back in by another (C98):** where the wall's
+  to 9, turning back by a gate 1 to 0. A lane by a gate that comes back to where it began and serves no building or other
+  street is taken off (`LoopsByAGate`, `ServesNothing`: seed 25's Rith Lane, #832); every walled city is held to it by
+  `CityWallTests.NoStreetTurnsBackByAGate` (`docs/design/studies/C90/`). **No road goes out of one gate and back in by another (C98):** where the wall's
   line cuts across a street's corner (one street's bend, or two streets meeting end to end) so that it leaves by one gate
   and comes back within `CityJoins.OutsideMost` (60 m) by another (Mawas's Nene and Rahok Streets: a V outside the wall,
   the run carried on to the shore across their corner), the corner is cut by a straight piece inside the wall

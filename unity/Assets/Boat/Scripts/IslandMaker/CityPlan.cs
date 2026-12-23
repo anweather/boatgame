@@ -502,7 +502,7 @@ public sealed class CityWork
         }
         if (bh - bl > (p.type.water ? CityPlans.WaterfrontRise : CityPlans.BuildingMostRise) && !slip) return false;
         foreach (var q in p.Points(CityPlans.Cell * 2f, true))
-            if (shape.GroundAt(q) == IslandGround.Cliff) return false;
+            if (shape.OnACliff(q)) return false;
         p.floor = bh;
         return true;
     }

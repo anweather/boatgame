@@ -86,7 +86,7 @@ module far      uses world air
 module sky      uses world air far
 module sea      uses world sky air far
 module planfaces uses world landplan air far sky
-module ice      uses world landplan sky air far sea
+module ice      uses world sky air far sea
 module look     uses world landplan paths sky air far sea materials
 module boatplan uses world landplan sky air far
 module land     uses world landplan paths save sky air far sea look patches games boatplan citykindfaces materials kit

@@ -1163,7 +1163,7 @@ public static class CityWalls
             for (float t = 0f; t <= len; t += 1f)
             {
                 var p = Vector2.Lerp(a, b, len > 0f ? t / len : 0f);
-                if (Wet(shape, p, sea) || shape.GroundAt(p) == IslandGround.River || shape.GroundAt(p) == IslandGround.Cliff || NearTheWaterfront(plan, p)) return false;
+                if (Wet(shape, p, sea) || shape.GroundAt(p) is IslandGround.River or IslandGround.Cliff || NearTheWaterfront(plan, p)) return false;
                 foreach (var q in plan.plots)
                     if ((q.at - p).sqrMagnitude < 900f && FromPlot(q, p) < room) return false;
                 foreach (var q in plan.open)
@@ -1479,7 +1479,7 @@ public static class CityWalls
 
     internal static bool SafeFoot(IslandShape shape, CityPlan plan, Vector2 at, float half, Dictionary<long, List<Built>> hash, float sea)
     {
-        if (Wet(shape, at, sea) || shape.GroundAt(at) == IslandGround.Cliff || (hash != null && TooNear(hash, at))) return false;
+        if (Wet(shape, at, sea) || shape.OnACliff(at) || (hash != null && TooNear(hash, at))) return false;
         for (int k = 0; k < 16; k++)
         {
             var p = at + IslandShape.Compass(k * 22.5f) * (half + CliffBack);
@@ -2079,7 +2079,7 @@ public static class CityWalls
             for (float t = Step; t <= FollowMost; t += Step)
             {
                 var p = p0 + dir * t;
-                if (shape.GroundAt(p) == IslandGround.Cliff)
+                if (shape.OnACliff(p))
                 {
                     off[i] = t - Step;
                     follows[i] = WallFollows.Cliff;
