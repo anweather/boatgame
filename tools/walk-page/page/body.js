@@ -1,5 +1,5 @@
 // The body that walks: a person 0.3 m wide and 1.7 m tall against the triangles that are drawn and the ground under them. It steps up what is no higher than a knee, stops at the edge of a drop taller than itself unless it jumps, is held off by anything between knee and crown, falls where nothing holds it, swims, climbs out on to a low edge, and is set back on the last ground it stood on if it ever drops out of the world. No drawing here, so that its tests can walk it.
-import { BodyState$, ClimbLine$, LadderWalk$, OneBody$, OwnSwim$, OwnWalk$, OwnWalk_Seen$, SailorSums$, TownStride$, Vector2$ } from './rules.js';
+import { BodyState$, ClimbLine$, LadderWalk$, OneBody$, OwnDive$, OwnSwim$, OwnWalk$, OwnWalk_Seen$, SailorSums$, TownStride$, Vector2$ } from './rules.js';
 import { Unit } from './town.js';
 import { at3 } from './words.js';
 
@@ -336,16 +336,37 @@ export class Body {
     const { own, stride } = this, n = this.numbers, [x0, , z0] = this.at;
     stride.numbers = n;
     this.going = [dx, dz];
+    if (own.diving) return this.dived(dt, n);
     if (this.swims) return this.swum(dt, dx, dz, leaps, n);
     own.at = at3(this.at);
     const jumps = OwnWalk$.Leaps(n, own, this.stands, leaps, 0, dt);
     if (jumps) this.stands = false;
+    if (jumps && this.dives(dx, dz, n)) return;
     stride.Steps(own.at, at3([dx, 0, dz]), this.up, !this.stands && !jumps, jumps, n.jumpSpeed, dt);
     this.at = [stride.At.x, stride.At.y, stride.At.z];
     this.up = stride.Rise;
     this.stands = !stride.InAir;
     if (own.leapt && this.up > 0 && (dx || dz) && n.hoistsUp > 0 && Math.hypot(this.at[0] - x0, this.at[2] - z0) < Math.hypot(dx, dz) * 0.5) this.climbs(dx, dz, own.jumpedFrom.y + n.hoistsUp);
     this.deep(n, dt);
+    this.lasts();
+  }
+
+  dives(dx, dz, n) {
+    const far = Math.hypot(dx, dz), [x, y, z] = this.at;
+    if (!OwnDive$.OffLand(n, this.looks, far > 1e-6) || !OwnDive$.DeepEnough((d) => this.water - this.floor(x + (dx / far) * d, z + (dz / far) * d, y + 0.1))) return false;
+    this.own.pitch = this.looks;
+    OwnDive$.Begins(n, this.own, at3([0, 0, 0]), at3([dx, 0, dz]));
+    return true;
+  }
+
+  dived(dt, n) {
+    const { own } = this;
+    own.at = at3(this.at);
+    this.wetNow = OwnDive$.Falls(n, own, this.water, dt);
+    OwnDive$.Glides(n, own, this.water, this.floor(own.at.x, own.at.z, own.at.y + Eye - 0.05), dt);
+    this.at = [own.at.x, own.at.y, own.at.z];
+    this.looks = own.pitch;
+    Object.assign(this, { stands: !own.diving && !own.swimming, swims: !own.diving && own.swimming, up: 0 });
     this.lasts();
   }
 
@@ -379,6 +400,7 @@ export class Body {
   }
 
   back(to = this.home) {
+    this.own.diving = false;
     this.at = [...to];
     this.stride.Settled();
     this.own.pace = at3([0, 0, 0]);

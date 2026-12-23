@@ -371,4 +371,60 @@ public class OwnBodyAsItWasTests
         }
         Assert.That(Math.Min(swam, Math.Min(under, changed * 10)), Is.GreaterThan(100), $"swam {swam} steps, {under} of them under, changed {changed} times");
     }
+
+    [Test]
+    public void Diving_is_as_it_was()
+    {
+        var n = OneBody.Numbers(false);
+        int landed = 0, swam = 0, steps = 0;
+        for (int seed = 0; seed < 60; seed++)
+        {
+            var dice = new Dice(seed + 300);
+            float bed = dice.One(3) ? dice.In(0.2f, 1f) : dice.In(-9f, -1.6f), pitch = dice.In(-20f, 40f), under = 0f;
+            Vector3 at = new(0f, dice.In(1.2f, 5f), 0f), push = new(dice.In(-3f, 3f), dice.In(-1f, 1f), dice.In(-3f, 3f)), way = new(dice.In(-1f, 1f), 0f, 0.5f);
+            var speed = new Vector3(push.x, 0f, push.z) + way.normalized * 3.6f + Vector3.up * 3.1f;
+            bool wet = false;
+            var s = new BodyState { at = at, pitch = pitch };
+            OwnDive.Begins(n, s, push, way);
+            for (int i = 0; i < Steps; i++, steps++)
+            {
+                float dt = dice.In(0.004f, 0.05f), water = 0.2f * Mathf.Sin(i * 0.1f);
+                if (!wet)
+                {
+                    speed += Vector3.down * (9.81f * dt);
+                    if (at.y + 1.6f <= water) wet = true;
+                }
+                else speed *= Mathf.Exp(-dt * 2.6f);
+                at += speed * dt;
+                var was = OwnDive.Now.Goes;
+                if (!wet && bed > water && at.y <= bed)
+                {
+                    at.y = bed;
+                    was = OwnDive.Now.Lands;
+                }
+                else
+                {
+                    if (at.y < bed + 0.2f - 1.6f + 0.9f)
+                    {
+                        at.y = bed + 1.1f - 1.6f;
+                        speed.y = Mathf.Max(speed.y, 0f);
+                    }
+                    float going = Mathf.Atan2(-speed.y, new Vector2(speed.x, speed.z).magnitude) * Mathf.Rad2Deg;
+                    pitch = Mathf.MoveTowards(pitch, Mathf.Clamp(going, -30f, 80f), 160f * dt);
+                    under = Mathf.Max(0f, water + 0.16f - (at.y + 1.6f));
+                    if (wet && speed.magnitude < 0.9f) was = OwnDive.Now.Swims;
+                }
+                OwnDive.Falls(n, s, water, dt);
+                Assert.That(OwnDive.Glides(n, s, water, bed, dt), Is.EqualTo(was), $"dive {seed}, step {i}");
+                Same(s.at, at, $"at, step {i}");
+                Same(s.pitch, pitch, $"the look, step {i}");
+                Same(s.under, under, $"under, step {i}");
+                Same(s.diveSpeed, speed, $"the speed, step {i}");
+                if (was == OwnDive.Now.Lands) landed++;
+                if (was == OwnDive.Now.Swims) swam++;
+                if (was != OwnDive.Now.Goes) break;
+            }
+        }
+        Assert.That(Math.Min(Math.Min(landed, swam), steps / 100), Is.GreaterThan(5), $"{landed} landed, {swam} swam, {steps} steps");
+    }
 }

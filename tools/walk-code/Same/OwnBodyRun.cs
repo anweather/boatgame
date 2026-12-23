@@ -69,6 +69,24 @@ public static class OwnBodyRun
         }
     }
 
+    static void Dives(List<float> all, BodyNumbers n)
+    {
+        for (int k = 0; k < 8; k++)
+        {
+            var s = new BodyState { at = new Vector3(0f, 1f + k * 0.5f, 0f), pitch = k * 6f };
+            all.Add(OwnDive.DeepEnough(d => 1f + k * 0.2f * d) ? 1f : 0f);
+            OwnDive.Begins(n, s, new Vector3(k * 0.4f, 0.2f, -0.3f), new Vector3(0.2f, 0f, 1f));
+            for (int i = 0; i < 400 && s.diving; i++)
+            {
+                all.Add(OwnDive.Falls(n, s, 0.1f, 1f / 60f) ? 1f : 0f);
+                all.Add((float)OwnDive.Glides(n, s, 0.1f, k == 3 ? 0.6f : -4f, 1f / 60f));
+                Lay(all, s);
+                all.Add(s.pitch);
+                all.Add(s.under);
+            }
+        }
+    }
+
     static void Climbs(List<float> all, bool felt)
     {
         var line = new ClimbLine(new Vector3(3f, 1f, 2f), new Vector3(3.2f, 5.4f, 2.5f), new Vector3(0.3f, 0f, 1f), 0.5f, new Vector3(3f, 1f, 1.4f), new Vector3(3.2f, 5.4f, 3f));
@@ -95,6 +113,7 @@ public static class OwnBodyRun
         {
             Walks(all, n);
             Swims(all, n);
+            Dives(all, n);
         }
     }
 }

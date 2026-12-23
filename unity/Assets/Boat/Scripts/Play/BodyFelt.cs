@@ -25,6 +25,10 @@ public sealed class BodyFelt
     public float swimHardTimesAsFast = 1.35f;
     public float headAboveWater = 0.16f;
     public float haulsOutAfter = 0.25f;
+    public float diveOut = 3.6f;
+    public float diveUp = 3.1f;
+    public float waterStops = 2.6f;
+    public float divesLookingDown = 15f;
     public float headBobs = 0.02f;
     public float headBobsRound = 0f;
 }

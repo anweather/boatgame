@@ -33,6 +33,11 @@ public sealed class BodyNumbers
     public float waterCarries = 0.6f;
     public float breathLasts = 30f;
     public float divesDeepest = 25f;
+    public float diveOut = 3.6f;
+    public float diveUp = 3.1f;
+    public float waterStops = 2.6f;
+    public float divesLookingDown = 0f;
+    public float jumpsOffPace = 2.6f;
     public float haulsOutHigh = 1.9f;
     public float haulsOutAfter = 0.25f;
     public float eyesHigh = 1.6f;

@@ -292,11 +292,12 @@ function moved(dt) {
   const was = [...body.at], high = state.high;
   const goes = body.strides(dt, [vx, vz], runs, state.pitch), [gx, gz] = life && body.stands ? slides.bent(body, state.low, goes, dt, life.all) : goes;
   body.step(dt, gx * dt, gz * dt, jumped);
+  if (body.own.diving) state.pitch = (-body.looks * Math.PI) / 180;
   const up = body.at[1] - was[1], far = Math.hypot(body.at[0] - was[0], body.at[2] - was[2]);
   if (up > 0.5 && up < 3 && far < 1.2) state.climb = { from: [was[0], high, was[2]], u: 0 };
   state.air = body.stands || body.swims ? 0 : state.air + dt;
   state.steep = (state.steep ?? 0) * Math.exp(-dt * 6) + (up > 0 && far < up * 0.8 && body.stands ? dt * 6 : 0);
-  if (!state.climb) state.high += (body.shown - state.high) * (Math.abs(body.shown - state.high) > 3 ? 1 : 1 - Math.exp(-dt * (body.swims ? 13 : 60)));
+  if (!state.climb) state.high += (body.shown - state.high) * (Math.abs(body.shown - state.high) > 3 ? 1 : 1 - Math.exp(-dt * (body.swims ? 30 : 60)));
 }
 
 function rising(dt) {

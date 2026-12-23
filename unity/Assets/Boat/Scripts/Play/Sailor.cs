@@ -159,21 +159,17 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public float climbRaft = 2.5f, climbHull = 5f;
     [Tooltip("Seconds a crew mate must pull to have a swimmer aboard.")]
     public float pullFor = 0.7f;
-    [Tooltip("A dive off a boat: how fast out and how fast up it starts (m/s).")]
-    public float diveOut = 3.6f, diveUp = 3.1f;
-    [Tooltip("A jump off a boat's edge toward a dock, the shore or another boat: how fast out it goes (m/s), and how far ahead such a place is looked for (m).")]
-    public float jumpOut = 2.6f, jumpReach = 3.5f;
+    [Tooltip("A jump off a boat's edge toward a dock, the shore or another boat: how far ahead such a place is looked for (m).")]
+    public float jumpReach = 3.5f;
 
     public Boat HangingOn { get; private set; }
     public Vector3 HangAt { get; private set; }
     public float Climb { get; private set; }
-    public bool Diving { get; private set; }
-    public Vector3 DiveWay => diveSpeed.sqrMagnitude > 1e-4f ? diveSpeed.normalized : Vector3.down;
+    public bool Diving { get => own.diving; private set => own.diving = value; }
+    public Vector3 DiveWay => own.diveSpeed.sqrMagnitude > 1e-4f ? own.diveSpeed.normalized : Vector3.down;
     public IMate CouldHelp { get; private set; }
     public IMate Pulling { get; private set; }
 
-    Vector3 diveSpeed;
-    bool diveWet;
     float pulled;
     public float PullShare => SailorDeeds.PullShare(pulled, pullFor);
 
@@ -203,7 +199,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     static float restFov => Settings.Fov;
     Vector3 feet;
     ref float yaw => ref own.yaw;
-    float pitch;
+    ref float pitch => ref own.pitch;
     Arms arms;
     RobotBody robot;
     public RobotBody Robot => robot;

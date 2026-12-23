@@ -13,12 +13,10 @@ public partial class Sailor
         out_.y = 0f;
         Leave(way);
         if (!dive) return;
-        Diving = true;
-        diveWet = false;
-        diveSpeed = SailorSums.DiveSpeed(push, out_, diveOut, diveUp);
+        OwnDive.Begins(Numbers, own, push, out_);
     }
 
-    public const float DiveDeep = 1.5f, DiveFrom = 1f, DiveTo = 3f, HopOut = 1.4f;
+    public const float DiveDeep = OwnDive.Deep, HopOut = 1.4f;
 
     public bool DeepEnoughToDive(Vector3 from, Vector3 way)
     {
@@ -26,12 +24,7 @@ public partial class Sailor
         if (!sea.Here) return true;
         way.y = 0f;
         way.Normalize();
-        for (float d = DiveFrom; d <= DiveTo + 0.01f; d += 0.5f)
-        {
-            var p = from + way * d;
-            if (sea.HeightAt(p) - Ground(p) < DiveDeep) return false;
-        }
-        return true;
+        return OwnDive.DeepEnough(d => sea.HeightAt(from + way * d) - Ground(from + way * d));
     }
 
     Vector3 Bottom(Vector3 from, Vector3 way)
@@ -96,7 +89,7 @@ public partial class Sailor
         Swimming = false;
         InAir = true;
         rise = Numbers.jumpSpeed;
-        fly = SailorSums.JumpHeld(JumpFor(at, to, push), push, jumpOut * 1.6f);
+        fly = SailorSums.JumpHeld(JumpFor(at, to, push), push, Numbers.jumpsOffPace * 1.6f);
         JumpedFrom = at;
         JumpTop = at.y;
     }
@@ -154,7 +147,7 @@ public partial class Sailor
         bool dived = Under > 0.05f;
         bool walled = (dived || !Swimming && !InAir) && step.sqrMagnitude > 1e-8f && Walled(at + Vector3.up * (dived ? standHeight : standHeight - lowered), step, dived ? DivedRound : AfootRound);
         nextGround = OwnWalk.Goes(Numbers, own, step, next, ground, nextGround, walled, move, dt);
-        if (!Swimming) return WalkStep(dt, water, depth, nextGround);
+        if (!Swimming) return WalkStep(dt, water, depth, nextGround, step);
         SwimStep(move, dt, water, depth, flow, step);
         return false;
     }

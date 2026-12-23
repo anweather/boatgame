@@ -2,10 +2,11 @@ using UnityEngine;
 
 public partial class Sailor
 {
-    bool WalkStep(float dt, float water, float depth, float nextGround)
+    bool WalkStep(float dt, float water, float depth, float nextGround, Vector3 step)
     {
         if (OwnWalk.Falls(Numbers, own, nextGround, jumped, depth, dt))
         {
+            if (DivesOffLand(step)) return false;
             var facing = fly.sqrMagnitude > 0.01f ? fly : Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
             if (Ahead(JumpedFrom, facing, null, false, out var to, out var deck) == Beyond.Boat)
                 fly = JumpFor(JumpedFrom, to, deck.Root.Body.GetPointVelocity(to));

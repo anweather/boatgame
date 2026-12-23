@@ -28,6 +28,10 @@ public static class OneBody
         n.swimHardTimesAsFast = f.swimHardTimesAsFast;
         n.headAboveWater = f.headAboveWater;
         n.haulsOutAfter = f.haulsOutAfter;
+        n.diveOut = f.diveOut;
+        n.diveUp = f.diveUp;
+        n.waterStops = f.waterStops;
+        n.divesLookingDown = f.divesLookingDown;
         n.headBobs = f.headBobs;
         n.headBobsRound = f.headBobsRound;
         return n;
