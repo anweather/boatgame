@@ -4,7 +4,8 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { load } from '../../../tools/check/picked.mjs';
-import { layout, pickProjects, pickLong } from '../../../tools/lib/testprojects.mjs';
+import { layout, pickProjects } from '../../../tools/lib/testprojects.mjs';
+import { pickLong } from '../../../tools/lib/longreads.mjs';
 import { inputsOf } from '../../../tools/lib/longpass.mjs';
 import { longTests, namedBy } from '../../../tools/lib/longnamed.mjs';
 import { developTip } from '../../../tools/lib/branches.mjs';
@@ -48,7 +49,7 @@ const byRun = new Map(runs.map((r) => [r.class, r]));
 const rows = [];
 for (const r of runs) {
   const ran = new Set(r.files.filter(isCode));
-  const passRecord = new Set(inputsOf(r.file, r.project, ctx, L));
+  const passRecord = new Set(inputsOf({ file: r.file, p: r.project }, ctx, L));
   const misses = [], wholeOnly = [], recordMisses = [], namedMisses = [];
   for (const f of ran) {
     if (f === r.file || !ctx.s.units.has(f) && !existsSync(path.join(root, f))) continue;
