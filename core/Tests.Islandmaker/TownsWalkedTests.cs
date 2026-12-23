@@ -1,16 +1,30 @@
-// A person walks all of it (core/Islands/TownWalked.cs): a body 0.30 m wide and 1.62 m tall sent over each town as it is drawn, its homes, stairs, ladders, bridges, ways, doors and windows; a place is not done until its line here passes.
+// A person walks all of it (core/Islands/TownWalked.cs): a body 0.30 m wide and 1.62 m tall sent over each town as it is drawn, its homes, stairs, ladders, bridges, ways, doors and windows; a place is not done until its line here passes. And a person's first quarter of an hour in a town (tools/kit-bench/walks/) followed step by step.
+using System.IO;
 using System.Linq;
 using NUnit.Framework;
 
 public class TownsWalkedTests
 {
-    static void Walked(string key, int homes, params string[] knownElsewhere)
+    static TownWalked Walked(string key, int homes, params string[] knownElsewhere)
     {
         var town = new TownWalked(key);
         TestContext.Out?.WriteLine(TownWalkTool.Table(town));
         var faults = town.faults.Where(f => !knownElsewhere.Contains(f.who)).Select(f => f.ToString()).ToList();
         Assert.IsEmpty(faults, $"dotnet run --project core/Islands -c Release -- walked {key} <folder> draws each\n{string.Join("\n", faults)}");
         Assert.AreEqual(homes, town.counted["home"].walked);
+        return town;
+    }
+
+    static void Followed(TownWalked town, string file)
+    {
+        var walk = TownRoute.Read(Path.Combine(IslandsKeptInTheCore.Root(), "tools", "kit-bench", "walks", file));
+        Assert.AreEqual(town.key, walk.key);
+        var route = new TownRoute(town, walk);
+        TestContext.Out?.WriteLine($"{walk.name}: {route.Metres:0} m, {route.Minutes:0.0} minutes");
+        Assert.IsEmpty(route.faults, $"dotnet run --project core/Islands -c Release -- route tools/kit-bench/walks/{file} prints each leg");
+        Assert.That(route.Minutes, Is.InRange(12f, 24f), "a person's first quarter of an hour, with its stops");
+        var highest = route.legs.OrderByDescending(l => l.at.y).First();
+        Assert.That(highest.at.y, Is.GreaterThan(town.start.y + 12f), "it goes to a high place");
     }
 
     [Test]
@@ -21,6 +35,15 @@ public class TownsWalkedTests
 
     [Test]
     public void APersonWalksAllOfTheStiltCity() => Walked(StiltQuarter.Key, 55);
+
+    [Test]
+    public void APersonWalksAllOfTheLashedShipsAndTheirRoute() => Followed(Walked(HulkLanding.Key, 44), "ships.json");
+
+    [Test]
+    public void APersonWalksAllOfTheSleepingGiantAndItsRoute() => Followed(Walked(GiantLanding.Key, 39), "giant.json");
+
+    [Test]
+    public void APersonWalksAllOfTheBirdCliffsAndTheirRoute() => Followed(Walked(RookeryLanding.Key, 38), "cliffs.json");
 
     [Test]
     public void ABodyIsStoppedByALowBeamAndAStepTooHighAndClimbsAStair()

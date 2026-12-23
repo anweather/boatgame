@@ -22,7 +22,7 @@ public static class TownWalkMaker
 
     const float PaneRound = 0.3f, LightsRound = 1f;
 
-    public static bool StraightSided(string key) => HulkLanding.Has(key);
+    public static bool StraightSided(string key) => HulkLanding.Has(key) || Stilts(key);
 
     public static bool PanesOut(string key) => Stilts(key);
 
@@ -36,5 +36,14 @@ public static class TownWalkMaker
     {
         if (plan.key == CapLanding.Key) return CapLandingDrawn.Plan.ways.Select(w => (w.name, w.line, w.half));
         return plan.ways.Select((w, i) => ($"way {i}", w.line, w.half));
+    }
+
+    public static IEnumerable<(string name, Vector3[] line, float half)> Heights(string key, SettlementPlan plan, Func<float, float, float> ground)
+    {
+        if (key == HulkLanding.Key) return HulkLanding.Plan.ways.Select(w => (w.name, w.line.Select((p, i) => new Vector3(p.x, w.up[Mathf.Min(i, w.up.Length - 1)], p.y)).ToArray(), w.half));
+        if (key == RookeryLanding.Key) return RookeryLanding.Plan.ways.Select(w => (w.name, w.line, w.halves.Min()));
+        if (key == GiantLanding.Key) return GiantLandingGround.Plan.ways.Where(w => w.kind != GiantWay.Door).Select(w => (w.name, w.line.Select(p => new Vector3(p.x, ground(p.x, p.y), p.y)).ToArray(), w.half));
+        if (HulkLanding.Has(key)) return Array.Empty<(string, Vector3[], float)>();
+        return Ways(plan).Select(w => (w.name, w.line.Select(p => new Vector3(p.x, ground(p.x, p.y), p.y)).ToArray(), w.half));
     }
 }

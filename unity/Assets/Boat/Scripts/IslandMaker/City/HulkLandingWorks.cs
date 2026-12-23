@@ -213,6 +213,8 @@ public static class HulkLandingWorks
         return r;
     }
 
+    const float EasyBrow = 0.42f;
+
     public static (Vector3 door, Vector3 street) BrowEnds(HulkLandingPlan p, HulkWay w, HulkSwell swell)
     {
         var b = p.buildings.Find(o => w.name == $"{o.household.name}'s brow");
@@ -226,10 +228,16 @@ public static class HulkLandingWorks
                 reach = Mathf.Min(length, s + 0.35f);
                 break;
             }
-        var end = at + way * reach;
-        var deck = p.DeckUnder(end);
-        HulkLanding.Nearest(deck.line, end, out float along);
-        return (door, new Vector3(end.x, Level(deck, along) + swell.At(end.y) + 0.02f, end.y));
+        Vector3 Lands(float run)
+        {
+            var end = at + way * run;
+            var deck = p.DeckUnder(end);
+            HulkLanding.Nearest(deck.line, end, out float along);
+            return new Vector3(end.x, Level(deck, along) + swell.At(end.y) + 0.02f, end.y);
+        }
+        var street = Lands(reach);
+        while (reach < length && Mathf.Abs(door.y - street.y) > EasyBrow * reach) street = Lands(reach = Mathf.Min(length, reach + 0.1f));
+        return (door, street);
     }
 
     static void Brow(HulkLandingPlan p, HulkWay w, HulkSwell swell, Action<KitRecipe, Vector3, float> put)

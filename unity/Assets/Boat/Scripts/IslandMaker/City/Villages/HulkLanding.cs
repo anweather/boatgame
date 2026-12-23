@@ -97,6 +97,9 @@ public readonly struct HulkGate
         this.s = s;
         this.hand = hand;
     }
+
+    public bool Astern => hand == 0;
+    public float Along(HullForm h) => Astern ? h.length - 0.55f : s;
 }
 
 public sealed class HulkLandingPlan
@@ -356,7 +359,7 @@ public static class HulkLanding
         Span("the rope seller's hull", 10.4f, -1, "the knot judge's stern", 9.6f, 1);
         Span("the knot judge's stern", 9.6f, -1, "the wreck broker's stern", 9.6f, 1);
         Span("the wreck broker's stern", 9.8f, -1, "the old captain's stern", 9.4f, 1);
-        Span("the rope seller's hull", 3f, -1, "the cooper's hull", 22.6f, -1);
+        Span("the rope seller's hull", 3f, -1, "the cooper's hull", -1.3f, 0);
         Span("the cooper's hull", 10.4f, 1, "the net mother's stern", 10.4f, -1);
         Span("the net mother's stern", 10.4f, 1, "the lasher's hull", 10.4f, -1);
         Span("the lasher's hull", 10.6f, 1, "the salvage seller's hull", 10.6f, -1, 0.75f);
@@ -377,7 +380,7 @@ public static class HulkLanding
         Deck(Flag, 12f, 33f);
         foreach (string n in p.spans.SelectMany(s => new[] { s.from, s.to }).Where(g => g.hull != Flag).Select(g => g.hull).Distinct())
         {
-            var at = p.spans.SelectMany(s => new[] { s.from, s.to }).Where(g => g.hull == n).Select(g => g.s).ToList();
+            var at = p.spans.SelectMany(s => new[] { s.from, s.to }).Where(g => g.hull == n).Select(g => g.Along(HulkLandingKit.FormOf(p.Hull(n)))).ToList();
             Deck(n, at.Min() - 0.8f, at.Max() + 0.8f);
         }
         foreach (var (from, to, half) in p.spans)
@@ -403,8 +406,8 @@ public static class HulkLanding
     {
         var b = p.Hull(g.hull);
         var h = HulkLandingKit.FormOf(b);
-        float y = HulkLandingKit.LevelAt(b, h, g.s);
-        var local = h.Skin(g.s, y, HandOf(b, h, g.hand), -0.25f);
+        float y = HulkLandingKit.LevelAt(b, h, g.Along(h));
+        var local = g.Astern ? h.On(g.Along(h), y, g.s * HandOf(b, h, 1)) : h.Skin(g.s, y, HandOf(b, h, g.hand), -0.25f);
         return Stand(b, swell).World(local);
     }
 
@@ -414,7 +417,7 @@ public static class HulkLanding
         var p = Plan;
         foreach (var (from, to, half) in p.spans)
             foreach (var g in new[] { from, to })
-                if (g.hull == b.household.name) holes.Add(new HullHole(HandOf(b, h, g.hand), g.s, half + 0.12f, HulkLandingKit.LevelAt(b, h, g.s) + 0.02f, 99f));
+                if (g.hull == b.household.name) holes.Add(new HullHole(g.Astern ? 0f : HandOf(b, h, g.hand), g.Astern ? g.s * HandOf(b, h, 1) : g.s, half + 0.12f, HulkLandingKit.LevelAt(b, h, g.Along(h)) + 0.02f, 99f));
         if (b.household.name == Flag)
             foreach (var (_, s, east) in Gangways) holes.Add(new HullHole(HandOf(b, h, east), s, 1.1f, HulkLandingKit.DeckOf(b) - h.stem.y + 0.02f, 99f));
         return holes;

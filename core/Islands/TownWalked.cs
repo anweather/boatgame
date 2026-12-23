@@ -285,6 +285,7 @@ public sealed class TownWalked
         foreach (var h in plan.buildings.Where(h => h.kit == null)) Cottage(h);
         foreach (var c in Climbs) Climbed(c);
         foreach (var (name, line, half) in TownWalkMaker.Ways(plan)) Way(name, line, half);
+        foreach (var (name, line, half) in TownWalkMaker.Heights(key, plan, ground.Height)) Through(name, line, half);
         Parallel.For(0, sources.Count, i =>
         {
             found[i] = new List<WalkFault>();
@@ -479,6 +480,33 @@ public sealed class TownWalked
         }
         Close(line[^1]);
         Count("way", wrong);
+    }
+
+    void Through(string name, Vector3[] line, float half)
+    {
+        var ladders = climbs.Where(c => c.ByHand).Select(c => (c.Foot, c.Head)).ToList();
+        float up = TownWalk.Step + 0.3f, within = Mathf.Max(0.5f, half);
+        bool Come(Vector3 a, Vector3 b, float length) => walk.Way(a, b, ladders, within, up, 2.2f * length + 5f) != null;
+        var at = new List<Vector3> { line[0] };
+        float whole = 0f;
+        for (int k = 1; k < line.Length; k++)
+        {
+            float length = Vector3.Distance(line[k - 1], line[k]);
+            whole += length;
+            int n = Mathf.Max(1, Mathf.CeilToInt(length / 1.5f));
+            for (int i = 1; i <= n; i++) at.Add(Vector3.Lerp(line[k - 1], line[k], i / (float)n));
+        }
+        at.RemoveAll(p => walk.Way(p, p, ladders, within, up, 0f) == null);
+        if (at.Count < 2) return;
+        bool cut = false;
+        if (!Come(at[0], at[^1], whole))
+            for (int k = 1; k < at.Count && !cut; k++)
+            {
+                if (Come(at[k - 1], at[k], Vector3.Distance(at[k - 1], at[k]))) continue;
+                cut = true;
+                faults.Add(new WalkFault("through", name, $"no going on along it, from {at[k - 1].x:0.0}, {at[k - 1].y:0.0}, {at[k - 1].z:0.0} to {at[k].x:0.0}, {at[k].y:0.0}, {at[k].z:0.0}", Vector3.Lerp(at[k - 1], at[k], 0.5f) + Vector3.up * 0.8f, 4f));
+            }
+        Count("through", cut);
     }
 
     public sealed class Rays

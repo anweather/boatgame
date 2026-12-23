@@ -375,7 +375,7 @@ public sealed class TownWalk
         return new Vector3((c.x + 0.5f) * Cell, c.span == Bare ? t.ground[Within(c.x, c.z)] : t.hi[c.span], (c.z + 0.5f) * Cell);
     }
 
-    public List<Vector3> Way(Vector3 from, Vector3 to, IReadOnlyList<(Vector3 foot, Vector3 head)> ladders, float within = 0.6f, float up = 0.4f)
+    public List<Vector3> Way(Vector3 from, Vector3 to, IReadOnlyList<(Vector3 foot, Vector3 head)> ladders, float within = 0.6f, float up = 0.4f, float most = float.MaxValue)
     {
         if (Near(from, within, up) is not { } a || Near(to, within, up) is not { } b) return null;
         var links = new Dictionary<(int, int, int), List<(int, int, int)>>();
@@ -401,7 +401,7 @@ public sealed class TownWalk
             var here = Of(c);
             void Go((int x, int z, int span) n, float more)
             {
-                if (cost.TryGetValue(n, out float had) && had <= so + more) return;
+                if (so + more > most || cost.TryGetValue(n, out float had) && had <= so + more) return;
                 cost[n] = so + more;
                 came[n] = c;
                 var p = Of(n);

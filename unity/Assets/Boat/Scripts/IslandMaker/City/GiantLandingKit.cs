@@ -489,7 +489,7 @@ public static class GiantLandingKit
         }
         float lipTop = Low(-Mathf.PI * 0.5f, 4.6f) + 0.47f;
         r.Threshold(new Vector3(mid.x - 0.5f, lipTop, 0f), new Vector3(mid.x + 0.5f, lipTop + 1.95f, 0.85f), 0f);
-        r.Room(new Vector3(mid.x - 0.45f, lipTop, 0.75f), new Vector3(mid.x + 0.45f, lipTop + 1.95f, 1.3f), false);
+        r.Room(new Vector3(mid.x - 0.45f, lipTop, 0.68f), new Vector3(mid.x + 0.45f, lipTop + 1.95f, 1.3f), false);
         r.Door(mid.x, 1.1f, 2.1f, 0f, lipTop);
     }
 

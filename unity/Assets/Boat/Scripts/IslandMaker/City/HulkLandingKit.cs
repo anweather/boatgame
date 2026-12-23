@@ -470,7 +470,7 @@ public static class HulkLandingKit
         int n = 0;
         foreach (var (s, hand) in ports) Port(r, g, h, s, low + 1.02f, hand, 0.31f, 0.58f, U(b.seed, n, 9602) < 0.3f ? Plank : OldTar, U(b.seed, n++, 9603) < 0.8f && !Shut(b, h, low0, Opening(s, hand)), hand < 0f);
         Hung(g, h, b, holes);
-        PlainStern(g, h, b.wall, h.Rail(b.wide), gates.Where(k => k.at > b.wide - 0.1f).ToList());
+        PlainStern(g, h, b.wall, h.Rail(b.wide), gates.Where(k => k.hand == 0f).ToList());
         var lit0 = HulkInside.Storey(r, low0);
         var lit1 = HulkInside.Storey(r, up0, 0.1f);
         lit1.hi.y += 0.45f;
