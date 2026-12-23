@@ -48,6 +48,7 @@ public class Reef : MonoBehaviour
     Patch growingPatch;
     bool growingGrown;
 
+    const string AsInLifeKeyword = "REEF_IN_LIFE";
     static readonly int AsInLifeId = Shader.PropertyToID("_ReefAsInLife");
     static readonly Color ReefRock = ReefGrowing.AsInLife ? ReefShape.FootInLife(false) : new(0.46f, 0.33f, 0.22f);
 
@@ -55,6 +56,7 @@ public class Reef : MonoBehaviour
     {
         if (shader == null) { enabled = false; return; }
         material = new Material(shader) { hideFlags = HideFlags.DontSave };
+        if (ReefGrowing.AsInLife) material.EnableKeyword(AsInLifeKeyword);
         Shader.SetGlobalFloat(AsInLifeId, ReefGrowing.AsInLife ? 1f : 0f);
     }
 

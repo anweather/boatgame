@@ -18,6 +18,7 @@ Shader "Boat/Reef"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_fragment _ REEF_IN_LIFE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
@@ -86,6 +87,7 @@ Shader "Boat/Reef"
 
             static const float SkinSeenFrom = 9.0, SkinSeenGone = 3.0, SkinDeep = 0.011, HolesMany = 0.3, FoldedSkin = 6.5, SkinBlurs = 30.0, BakedShade = 3.0, UndersideFrom = 0.05, UndersideWhole = -0.6;
 
+            #if defined(REEF_IN_LIFE)
             float Knobs(float3 p)
             {
                 float3 corner = floor(p - 0.5);
@@ -114,6 +116,7 @@ Shader "Boat/Reef"
                 if (kind > FoldedSkin) return 0.7 * Folds(p * 88.0);
                 return kind > 0.01 ? 0.35 * Knobs(p * 31.0) : Knobs(p * 13.0);
             }
+            #endif
 
             half4 Frag(Varyings input, bool front : SV_IsFrontFace) : SV_Target
             {
@@ -124,6 +127,7 @@ Shader "Boat/Reef"
                 [branch] if (under && _UnderClear.x > 0.0)
                 {
                     under = UnderHere(p);
+                    #if defined(REEF_IN_LIFE)
                     float3 dx = ddx(p), dy = ddy(p);
                     float pixel = length(dx) + length(dy), skin = _ReefAsInLife * (1.0 - input.sways.x) * smoothstep(SkinSeenFrom, SkinSeenGone, length(p - _WorldSpaceCameraPos)) * saturate(1.6 - pixel * SkinBlurs);
                     [branch] if (under)
@@ -143,6 +147,9 @@ Shader "Boat/Reef"
                         [branch] if (_ReefAsInLife > 0.0) lit += UnderOffTheSand(input.color.rgb, p, saturate(0.5 - 0.5 * n.y));
                         return half4(UnderSeen(lit, p), 1.0);
                     }
+                    #else
+                    [branch] if (under) return half4(UnderSeen(UnderLitThing(input.color.rgb, p, n, lerp(0.35, 1.0, smoothstep(-0.7, 0.25, n.y)), fwidth(p.x) + fwidth(p.z)), p), 1.0);
+                    #endif
                 }
                 Light light = GetMainLight();
                 float sunHere = CloudShadow(p.xz);
