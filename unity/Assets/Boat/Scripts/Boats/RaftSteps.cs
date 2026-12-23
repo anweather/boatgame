@@ -43,7 +43,7 @@ public static class RaftSteps
 
     static RaftRoom R(float x0, float y0, float z0, float x1, float y1, float z1) => new(new Vector3(x0, y0, z0), new Vector3(x1, y1, z1));
 
-    public static readonly RaftRoom Box = R(0.5f, 0f, 0.4f, 0.88f, 0.32f, 0.98f), Cask = R(-0.9f, 0f, 0.4f, -0.52f, 0.38f, 1f), Mat = R(-0.34f, -0.02f, -1.14f, 0.36f, 0.02f, 1.12f);
+    public static readonly RaftRoom Box = R(0.49f, 0f, 0.42f, 0.85f, 0.32f, 1f), Cask = R(-0.9f, 0f, 0.4f, -0.52f, 0.38f, 1f), Mat = R(-0.34f, -0.02f, -1.14f, 0.36f, 0.02f, 1.12f);
 
     public static readonly RaftStepPlan[] All =
     {
@@ -63,7 +63,7 @@ public static class RaftSteps
             use = "She carries 420 kg and not 150: seven logs and not two.",
             lashed = "Its six feet to the two starboard logs, its shelf a hand and a half over the deck, so a sea runs under it.",
             leavesFree = "The starboard sheet, which runs under the shelf; the oar ahead of it; the helm's sight, for no cargo stands as high as an eye.",
-            rooms = new[] { R(SideIn - 0.03f, 0f, SideAft, SideOut + 0.05f, CargoHigh, SideFore) },
+            rooms = new[] { R(SideIn - 0.03f, -0.2f, SideAft, SideOut + 0.05f, CargoHigh, SideFore) },
         },
         new()
         {
@@ -72,7 +72,7 @@ public static class RaftSteps
             use = "Water for hops of 14 km and not 8, and rain kept off who sits in it.",
             lashed = "Its six posts to the two port logs, across from the rack; the cask to the second and third logs, forward of the port oar.",
             leavesFree = "The way down her middle; the peg, reached under its open side; the other sheet, which runs under its floor; the helm's sight to port, under its eaves.",
-            rooms = new[] { R(-SideOut - 0.05f, 0f, SideAft, -SideIn + 0.03f, EavesHigh, SideFore), R(-HutOut - 0.06f, EavesHigh - 0.14f, HutAft - 0.06f, -HutIn + 0.05f, CrownHigh + 0.14f, HutFore + 0.05f), Cask },
+            rooms = new[] { R(-SideOut - 0.05f, -0.2f, SideAft, -SideIn + 0.03f, EavesHigh, SideFore), R(-HutOut - 0.06f, EavesHigh - 0.14f, HutAft - 0.06f, -HutIn + 0.05f, CrownHigh + 0.14f, HutFore + 0.05f), Cask },
         },
         new()
         {
@@ -108,7 +108,7 @@ public static class RaftSteps
             use = "Honestly none. It is the anchor's own post, made worth looking at.",
             lashed = "It takes the place of the anchor's post, between her two middle logs; the anchor's line is still made fast at its waist.",
             leavesFree = "The anchor's line; the foot of the sail, which passes over and behind it.",
-            rooms = new[] { R(-0.14f, 0f, PostZ - 0.14f, 0.14f, PostHigh, PostZ + 0.2f) },
+            rooms = new[] { R(-0.14f, 0f, PostZ - 0.14f, 0.14f, PostHigh, PostZ + 0.36f) },
         },
         new()
         {

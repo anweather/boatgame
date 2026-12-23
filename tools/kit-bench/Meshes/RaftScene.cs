@@ -126,7 +126,7 @@ public static class RaftScene
             for (int i = 0; i < p.vertices.Count; i++)
                 foreach (float v in new[] { p.vertices[i].x, p.vertices[i].y, p.vertices[i].z, p.normals[i].x, p.normals[i].y, p.normals[i].z, p.uvs[i].x, p.uvs[i].y }) vertices.Write(v);
             foreach (int i in p.triangles) indices.Write(i + vertexAt);
-            var said = new { look, paint, painting = painted ? KitMesh.Outdoors(look) is CityLooks.Plait or CityLooks.OldPlait or CityLooks.WornMat ? "plait" : "" : "none", colour = new[] { c.r, c.g, c.b }, first = indexAt, count = p.triangles.Count, smoothness = smooth, twoSided = both };
+            var said = new { look, paint, painting = painted ? KitMesh.Outdoors(look) is CityLooks.Plait or CityLooks.OldPlait or CityLooks.WornMat or CityLooks.DeckMat ? "plait" : "" : "none", colour = new[] { c.r, c.g, c.b }, first = indexAt, count = p.triangles.Count, smoothness = smooth, twoSided = both };
             vertexAt += p.vertices.Count;
             indexAt += p.triangles.Count;
             return said;
@@ -134,8 +134,8 @@ public static class RaftScene
         var skins = new List<object>();
         foreach (var (look, p) in things.skins)
         {
-            if (look is CityLooks.Plait or CityLooks.OldPlait or CityLooks.WornMat) for (int i = 0; i < p.uvs.Count; i++) p.uvs[i] /= 0.34f;
-            skins.Add(Put(look, p, KitMesh.PaintOf(look), KitMesh.ColourOf(look), true, look is CityLooks.WetLog ? 0.62f : look is CityLooks.SeaWeed ? 0.5f : look is CityLooks.BlackGlass ? 0.93f : -1f, false));
+            if (look is CityLooks.Plait or CityLooks.OldPlait or CityLooks.WornMat or CityLooks.DeckMat) for (int i = 0; i < p.uvs.Count; i++) p.uvs[i] /= 0.34f;
+            skins.Add(Put(look, p, KitMesh.PaintOf(look), KitMesh.ColourOf(look), true, look is CityLooks.WetLog ? 0.62f : look is CityLooks.SeaWeed ? 0.5f : look is CityLooks.BlackGlass ? 0.93f : -1f, RaftSkins.SeenFromBothSides.Contains(look)));
         }
         foreach (var (look, p) in others.skins)
         {
@@ -160,7 +160,7 @@ public static class RaftScene
 
     static readonly Dictionary<string, Color> Extra = new()
     {
-        { "fish silver", new Color(0.55f, 0.62f, 0.66f) }, { "fish back", new Color(0.1f, 0.24f, 0.3f) }, { "fish gold", new Color(0.66f, 0.55f, 0.14f) }, { "fish stripe", new Color(0.08f, 0.1f, 0.14f) },
+        { "fish silver", new Color(0.45f, 0.5f, 0.52f) }, { "fish back", new Color(0.1f, 0.24f, 0.3f) }, { "fish gold", new Color(0.5f, 0.46f, 0.26f) }, { "fish stripe", new Color(0.08f, 0.1f, 0.14f) },
         { "rain", new Color(0.62f, 0.68f, 0.72f) }, { "spray", new Color(0.88f, 0.93f, 0.95f) }, { "isle", new Color(0.16f, 0.24f, 0.13f) }, { "isle rock", new Color(0.3f, 0.27f, 0.22f) }, { "isle sand", new Color(0.62f, 0.55f, 0.4f) },
     };
 
@@ -232,18 +232,19 @@ public static class RaftScene
     static void One(RaftSkins s, Vector3 at, float yaw, float size, bool big, int key)
     {
         var turn = Quaternion.Euler(4f * (U(key, 11) - 0.5f), yaw, 0f);
-        const int around = 8;
-        var line = new (float z, float high, float wide)[] { (0.5f, 0.012f, 0.01f), (0.42f, 0.07f, 0.045f), (0.25f, big ? 0.1f : 0.15f, 0.065f), (0f, big ? 0.105f : 0.16f, 0.065f), (-0.25f, 0.065f, 0.035f), (-0.4f, 0.024f, 0.012f) };
+        const int around = 16;
+        var line = new (float z, float high, float wide)[] { (0.5f, 0.01f, 0.01f), (0.47f, 0.045f, 0.03f), (0.41f, big ? 0.082f : 0.085f, 0.05f), (0.3f, big ? 0.1f : 0.14f, 0.064f), (0.12f, big ? 0.1f : 0.165f, 0.068f), (-0.08f, big ? 0.085f : 0.14f, 0.058f), (-0.25f, 0.06f, 0.036f), (-0.38f, 0.026f, 0.014f), (-0.43f, 0.03f, 0.008f) };
         float Bend(float z) => 0.05f * Mathf.Sin(z * 5f + key * 1.7f) * (0.5f - z);
         Vector3 On(int k, float a) => at + turn * (new Vector3(Mathf.Cos(a) * line[k].wide + Bend(line[k].z), Mathf.Sin(a) * line[k].high, line[k].z) * size);
+        Vector3 Way(float a) => turn * new Vector3(Mathf.Cos(a), Mathf.Sin(a) * 0.55f, 0f).normalized;
         for (int k = 0; k + 1 < line.Length; k++)
             for (int j = 0; j < around; j++)
             {
                 float a0 = 2f * Mathf.PI * j / around, a1 = 2f * Mathf.PI * (j + 1) / around, m = (a0 + a1) * 0.5f;
-                string look = Mathf.Sin(m) > 0.5f ? "fish back" : !big && k % 2 == 1 ? "fish stripe" : big ? "fish gold" : "fish silver";
-                var normal = turn * new Vector3(Mathf.Cos(m), Mathf.Sin(m), 0f);
-                s.Triangle(look, On(k, a0), On(k, a1), On(k + 1, a1), normal);
-                s.Triangle(look, On(k, a0), On(k + 1, a1), On(k + 1, a0), normal);
+                string look = Mathf.Sin(m) > 0.35f ? "fish back" : !big && k % 3 == 1 ? "fish stripe" : big ? "fish gold" : "fish silver";
+                var p = s.Of(look);
+                int q0 = RaftSkins.Vertex(p, On(k, a0), Way(a0), Vector2.zero), q1 = RaftSkins.Vertex(p, On(k, a1), Way(a1), Vector2.zero), q2 = RaftSkins.Vertex(p, On(k + 1, a1), Way(a1), Vector2.zero), q3 = RaftSkins.Vertex(p, On(k + 1, a0), Way(a0), Vector2.zero);
+                p.triangles.AddRange(new[] { q0, q1, q2, q0, q2, q3 });
             }
         Vector3 L(float y, float z) => at + turn * (new Vector3(Bend(z), y, z) * size);
         var side = turn * Vector3.right;
@@ -260,18 +261,20 @@ public static class RaftScene
         var fall = new Vector3(0.22f, -1f, -0.1f).normalized;
         for (int i = 0; i < rain; i++)
         {
-            float far = 1.7f + 13f * Mathf.Pow(U(i, 20), 0.7f);
+            float far = 2.6f + 13f * Mathf.Pow(U(i, 20), 0.7f);
             var p = eye + look * far + right * ((U(i, 21) - 0.5f) * far * 2.6f) + Vector3.up * ((U(i, 22) - 0.45f) * far * 1.6f);
             var own = Quaternion.Inverse(turn) * (p - world(Vector3.zero));
             if (own.x > -1.5f && own.x < -0.5f && own.z > -2.05f && own.z < -0.2f && own.y < 1.65f || p.y < Height(p.x, p.z)) continue;
-            var side = Vector3.Cross(fall, (p - eye).normalized).normalized * (0.0011f + 0.00032f * far);
-            s.Triangle("rain", p - side, p + side, p + fall * (0.16f + 0.16f * U(i, 23)), -look);
+            var side = Vector3.Cross(fall, (p - eye).normalized).normalized * (0.0007f + 0.00026f * far);
+            var end = p + fall * (0.2f + 0.2f * U(i, 23));
+            s.Triangle("rain", p - side, p + side, end + side, -look);
+            s.Triangle("rain", p - side, end + side, end - side, -look);
         }
         for (int i = 0; i < rain / 18; i++)
         {
             float z = Mathf.Lerp(RaftSteps.HutAft, RaftSteps.HutFore, U(i, 24)), y = Mathf.Lerp(0.05f, RaftSteps.EavesHigh - 0.05f, U(i, 25));
             var p = world(new Vector3(i % 2 == 0 ? -RaftSteps.HutIn + 0.03f : -RaftSteps.HutOut - 0.03f, y, z));
-            s.Triangle("rain", p - right * 0.004f, p + right * 0.004f, p + Vector3.up * 0.06f, -look);
+            s.Triangle("rain", p - right * 0.0014f, p + right * 0.0014f, p + Vector3.up * 0.03f, -look);
         }
         int spray = (int)F("spray", 0f);
         if (spray == 0) return;
@@ -300,14 +303,14 @@ public static class RaftScene
         {
             float r = Mathf.Sqrt(u * u + v * v), top = MathF.Exp(-((u - 0.18f) * (u - 0.18f) + v * v) * 9f) + 0.55f * MathF.Exp(-((u + 0.35f) * (u + 0.35f) + v * v) * 14f);
             float rough = 0.035f * Mathf.Sin(u * 13f + v * 7f + 2f * Mathf.Sin(v * 5f)) + 0.018f * Mathf.Sin(u * 29f - v * 23f) + 0.012f * Mathf.Sin(u * 61f + v * 47f);
-            return size * (0.34f * top * (1f + rough * 2.2f) + 0.012f * (1f + rough * 6f)) * Mathf.Clamp01((0.95f - r) * 5f);
+            return size * (0.34f * top * (1f + rough * 2.2f) + 0.012f * (1f + rough * 6f)) * Mathf.Clamp01((0.95f - r) * 5f) - (r > 0.8f ? 40f : 0f);
         }
         for (int i = 0; i < n; i++)
             for (int j = 0; j < n; j++)
             {
                 Vector3 P(int x, int z) { float u = 2f * x / n - 1f, v = 2f * z / n - 1f; return middle + new Vector3(u * size, H(u, v), v * size); }
                 Vector3 p0 = P(i, j), p1 = P(i + 1, j), p2 = P(i + 1, j + 1), p3 = P(i, j + 1);
-                if (Mathf.Max(p0.y, p2.y) < -2.9f) continue;
+                if (Mathf.Max(p0.y, p2.y) < 0.5f) continue;
                 var normal = Vector3.Cross(p3 - p0, p1 - p0).normalized;
                 float y = (p0.y + p2.y) * 0.5f;
                 string look = y < 3f ? "isle sand" : normal.y < 0.72f ? "isle rock" : "isle";

@@ -69,7 +69,7 @@ public sealed class Figure
     (Vector3 neck, Quaternion trunk) Neck()
     {
         var trunk = Quaternion.Euler(lean, yaw, 0f);
-        return (hips + trunk * Vector3.up * (Trunk + 0.06f), trunk);
+        return (hips + trunk * Vector3.up * (Trunk + 0.015f), trunk);
     }
 
     public RaftSkins Build()
@@ -80,25 +80,27 @@ public sealed class Figure
         Vector3 fore = trunk * Vector3.forward, up = trunk * Vector3.up, right = trunk * Vector3.right;
         var body = new RaftSkins();
         body.Round("figure linen", Vector3.zero, Quaternion.identity, new[] { (-0.1f, 0.1f), (-0.06f, 0.15f), (0.05f, 0.158f), (0.15f, 0.14f), (0.3f, 0.165f), (0.42f, 0.175f), (0.48f, 0.13f), (0.52f, 0.066f) }, 16);
-        body.Round(cloth, Vector3.zero, Quaternion.identity, new[] { (-0.115f, 0.1f), (-0.085f, 0.168f), (0.02f, 0.17f), (0.085f, 0.155f) }, 16, false);
+        body.Round(cloth, Vector3.zero, Quaternion.identity, new[] { (0.0f, 0.166f), (0.04f, 0.168f), (0.09f, 0.158f) }, 16, false);
         body.Round(cloth, Vector3.zero, Quaternion.identity, new[] { (0.33f, 0.176f), (0.37f, 0.181f), (0.4f, 0.183f) }, 16, false);
         foreach (var p in body.skins.Values)
             for (int i = 0; i < p.vertices.Count; i++) p.vertices[i] = Vector3.Scale(p.vertices[i], new Vector3(1.1f, 1f, 0.72f));
-        s.Take(body.Turned(trunk, hips));
+        if (!own) s.Take(body.Turned(trunk, hips));
         foreach (int side in new[] { -1, 1 })
         {
             var hip = hips + right * (side * 0.095f) + up * -0.03f;
             var foot = (side < 0 ? footLeft : footRight) + Vector3.up * 0.07f;
             var knee = Joint(hip, ref foot, Thigh, Shin, fore + Vector3.up * 0.7f + right * (side * 0.35f));
-            Limb(s, "figure skin", hip, knee, foot, 0.082f, 0.056f, 0.04f);
+            Limb(s, "figure skin", hip, knee, foot, 0.084f, 0.06f, 0.044f);
             s.Along("figure linen", new[] { hip, Vector3.Lerp(hip, knee, 0.35f), Vector3.Lerp(hip, knee, 0.72f) }, i => 0.102f - 0.011f * i, 10);
             var toe = foot + (Vector3.Scale(fore, new Vector3(1f, 0f, 1f)).normalized + right * (side * 0.25f)).normalized * 0.13f + Vector3.down * 0.045f;
             s.Along("figure skin", new[] { foot + Vector3.down * 0.045f - fore * 0.05f, foot + Vector3.down * 0.03f, toe }, i => i == 2 ? 0.026f : 0.036f, 8);
-            var shoulder = hips + trunk * new Vector3(side * 0.185f, 0.44f, 0f);
+            var shoulder = hips + trunk * new Vector3(side * 0.172f, 0.425f, 0f);
             var hand = side < 0 ? handLeft : handRight;
             var elbow = Joint(shoulder, ref hand, Upper, Fore, Vector3.down * 0.8f + right * (side * 0.55f) - fore * 0.5f);
-            Limb(s, "figure skin", shoulder, elbow, hand, 0.052f, 0.04f, 0.029f);
-            s.Along(cloth, new[] { Vector3.Lerp(shoulder, elbow, 0.3f), Vector3.Lerp(shoulder, elbow, 0.48f) }, _ => 0.06f, 10, false);
+            Limb(s, "figure skin", shoulder, elbow, hand, 0.05f, 0.041f, 0.03f);
+            if (!own) Ball(s, "figure linen", shoulder, trunk, new Vector3(0.066f, 0.066f, 0.064f), 12);
+            if (!own) s.Along("figure linen", new[] { shoulder, Vector3.Lerp(shoulder, elbow, 0.42f) }, i => 0.062f - 0.002f * i, 12, false);
+            if (!own) s.Along(cloth, new[] { Vector3.Lerp(shoulder, elbow, 0.36f), Vector3.Lerp(shoulder, elbow, 0.48f) }, _ => 0.064f, 10, false);
             var palm = hand + (hand - elbow).normalized * 0.05f;
             Ball(s, "figure skin", palm, Quaternion.LookRotation((hand - elbow).normalized), new Vector3(0.037f, 0.027f, 0.06f), 10);
             for (int f = 0; f < 4; f++)
@@ -118,12 +120,12 @@ public sealed class Figure
         s.Along("figure skin", new[] { middle + head * new Vector3(0f, 0.02f, 0.09f), middle + head * new Vector3(0f, -0.02f, 0.112f) }, _ => 0.012f, 6);
         foreach (int side in new[] { -1, 1 })
         {
-            Ball(s, "figure white", middle + head * new Vector3(side * 0.031f, 0.012f, 0.082f), head, new Vector3(0.014f, 0.009f, 0.008f), 8);
-            Ball(s, "figure hair", middle + head * new Vector3(side * 0.031f, 0.012f, 0.089f), head, new Vector3(0.007f, 0.008f, 0.004f), 8);
+            Ball(s, "figure white", middle + head * new Vector3(side * 0.031f, 0.012f, 0.082f), head, new Vector3(0.012f, 0.0065f, 0.008f), 8);
+            Ball(s, "figure hair", middle + head * new Vector3(side * 0.031f, 0.012f, 0.089f), head, new Vector3(0.0062f, 0.0065f, 0.004f), 8);
             Ball(s, "figure skin", middle + head * new Vector3(side * 0.08f, -0.005f, 0f), head, new Vector3(0.012f, 0.026f, 0.017f), 8);
         }
-        if (hat) s.Round("figure hat", middle + head * new Vector3(0f, 0.075f, -0.005f), head * Quaternion.Euler(-4f, 0f, 0f), new[] { (-0.012f, 0.24f), (0f, 0.242f), (0.045f, 0.15f), (0.095f, 0.06f), (0.115f, 0.008f) }, 18, false);
-        if (hat) s.Round("figure hat", middle + head * new Vector3(0f, 0.069f, -0.005f), head * Quaternion.Euler(-4f, 0f, 0f), new[] { (0.108f, 0.006f), (0.09f, 0.055f), (0.04f, 0.146f), (-0.012f, 0.24f) }, 18, false);
+        if (hat) s.Round("figure hat", middle + head * new Vector3(0f, 0.075f, -0.005f), head * Quaternion.Euler(-4f, 0f, 0f), new[] { (-0.012f, 0.2f), (0f, 0.202f), (0.045f, 0.14f), (0.095f, 0.06f), (0.115f, 0.008f) }, 18, false);
+        if (hat) s.Round("figure hat", middle + head * new Vector3(0f, 0.069f, -0.005f), head * Quaternion.Euler(-4f, 0f, 0f), new[] { (0.108f, 0.006f), (0.09f, 0.055f), (0.04f, 0.136f), (-0.012f, 0.2f) }, 18, false);
         return s;
     }
 }

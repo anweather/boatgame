@@ -28,7 +28,7 @@ public static class RaftKeeps
 
     public const float MastWidth = 0.08f, SailFoot = 0.4f, YardRound = 0.06f, OarSweep = 22f, OarLift = 0.2f, HelmEye = 1f, HandRoom = 0.07f;
     public static readonly float Tall = Mathf.Sqrt(BoatDesign.Raft.sailArea), Wide = BoatDesign.Raft.sailArea / Mathf.Sqrt(BoatDesign.Raft.sailArea);
-    public static readonly float[] Booms = { -127f, -110f, -90f, -75f, -53f, 53f, 75f, 90f, 110f, 127f };
+    public static readonly float[] Booms = { -88f, -80f, -70f, -60f, -53f, 53f, 60f, 70f, 80f, 88f };
 
     public static BoatDesign Design => BoatDesign.Raft;
 
@@ -57,8 +57,8 @@ public static class RaftKeeps
     public static Vector3[] Sail(float boom, float fill, bool aback = false)
     {
         var points = new Vector3[SailShape.Points];
-        float clear = MastWidth * 0.5f + YardRound + SailShape.ClothGap;
-        SailShape.Shape(points, true, fill, 0f, 0f, 0f, new SailShape.Hang().Even(Wide, Tall, SailFoot, clear, 0f, SailShape.ClothGap * 0.5f + YardRound * 0.5f), aback, 0f);
+        float way = boom < 0f ? -1f : 1f, clear = way * (MastWidth * 0.5f + YardRound + SailShape.ClothGap);
+        SailShape.Shape(points, true, (aback ? -way : way) * fill, 0f, 0f, 0f, new SailShape.Hang().Even(Wide, Tall, SailFoot, clear, 0f, SailShape.ClothGap * 0.5f + YardRound * 0.5f), aback, 0f);
         var turn = SailTurn(boom);
         for (int i = 0; i < points.Length; i++) points[i] = turn * points[i] + new Vector3(0f, 0f, Design.mastForward);
         return points;

@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The raft's dressing as drawn skins (#1656, behind -raft-made): a piece of mesh for each kit look by its id, and the few shapes the building kit's parts have not got, each given its own number of sides so she stays light: a rope or a rod along a line, part of a rope's turn, a sheet seen from both sides, a leaf, a turned shape; and a skin cut in two at a height, for the wet of her logs.
+// The raft's dressing as drawn skins (#1656, behind -raft-made): a piece of mesh for each kit look by its id (the thin ones to be drawn from both sides, SeenFromBothSides), and the few shapes the building kit's parts have not got, each given its own number of sides so she stays light: a rope or a rod along a line, part of a rope's turn, a sheet, a leaf, a turned shape; and a skin cut in two at a height, for the wet of her logs.
 public sealed class RaftSkins
 {
+    public static readonly HashSet<string> SeenFromBothSides = new() { CityLooks.SailLook, CityLooks.MarkRed, CityLooks.MarkBlack, CityLooks.PalmLeaf, CityLooks.DryLeaf, CityLooks.OldThatch, CityLooks.Stockfish, CityLooks.TanSail, CityLooks.SeaWeed, CityLooks.WornMat, CityLooks.DeckMat, CityLooks.Plait, CityLooks.OldPlait, CityLooks.Cloth, CityLooks.Woad, CityLooks.WhiteBoard, CityLooks.OldBone, CityLooks.OldRed, CityLooks.OldLog, CityLooks.CapRim, CityLooks.Bronze };
+
     public readonly SortedDictionary<string, PartsMesh.Piece> skins = new(StringComparer.Ordinal);
 
     public int Triangles
@@ -90,13 +92,12 @@ public sealed class RaftSkins
         return p.vertices.Count - 1;
     }
 
-    public void Triangle(string look, Vector3 a, Vector3 b, Vector3 c, Vector3 normal, bool both = false)
+    public void Triangle(string look, Vector3 a, Vector3 b, Vector3 c, Vector3 normal)
     {
         var p = Of(look);
         Vector2 Uv(Vector3 v) => new(v.x + v.z, v.y);
         int i = Vertex(p, a, normal, Uv(a)), j = Vertex(p, b, normal, Uv(b)), k = Vertex(p, c, normal, Uv(c));
         Face(p, i, j, k);
-        if (both) Triangle(look, a, b, c, -normal);
     }
 
     static Vector3 Across(Vector3 along)
@@ -171,41 +172,55 @@ public sealed class RaftSkins
     {
         var right = Across(along.normalized);
         var up = Vector3.Cross(along.normalized, right);
-        for (int k = 0; k < turns; k++) Turn(look, at + along.normalized * ((k - (turns - 1) * 0.5f) * thick * 1.05f), right, up, wide, wide, thick, 7, 3);
+        for (int k = 0; k < turns; k++) Turn(look, at + along.normalized * ((k - (turns - 1) * 0.5f) * thick * 1.05f), right, up, wide, wide, thick, 6, 3);
     }
 
-    public void Sheet(string look, Func<float, float, Vector3> at, int across, int up, float wide, float high, bool both = true)
+    public void Sheet(string look, Func<float, float, Vector3> at, int across, int up, float wide, float high)
     {
         var p = Of(look);
+        int first = p.vertices.Count;
         var points = new Vector3[across + 1, up + 1];
         for (int i = 0; i <= across; i++)
             for (int j = 0; j <= up; j++) points[i, j] = at(i / (float)across, j / (float)up);
-        for (int side = 0; side < (both ? 2 : 1); side++)
+        for (int i = 0; i <= across; i++)
+            for (int j = 0; j <= up; j++)
+            {
+                var u = points[Mathf.Min(i + 1, across), j] - points[Mathf.Max(i - 1, 0), j];
+                var v = points[i, Mathf.Min(j + 1, up)] - points[i, Mathf.Max(j - 1, 0)];
+                Vertex(p, points[i, j], Vector3.Cross(v, u).normalized, new Vector2(i / (float)across * wide, j / (float)up * high));
+            }
+        for (int i = 0; i < across; i++)
+            for (int j = 0; j < up; j++)
+            {
+                int a = first + i * (up + 1) + j, b = a + up + 1;
+                Face(p, a, b, b + 1);
+                Face(p, a, b + 1, a + 1);
+            }
+    }
+
+    public void Ribbon(string look, IReadOnlyList<Vector3> line, Vector3 side, float wide)
+    {
+        var p = Of(look);
+        int first = p.vertices.Count, n = line.Count;
+        for (int i = 0; i < n; i++)
         {
-            int first = p.vertices.Count;
-            for (int i = 0; i <= across; i++)
-                for (int j = 0; j <= up; j++)
-                {
-                    var u = points[Mathf.Min(i + 1, across), j] - points[Mathf.Max(i - 1, 0), j];
-                    var v = points[i, Mathf.Min(j + 1, up)] - points[i, Mathf.Max(j - 1, 0)];
-                    var n = Vector3.Cross(v, u).normalized;
-                    Vertex(p, points[i, j], side == 0 ? n : -n, new Vector2(i / (float)across * wide, j / (float)up * high));
-                }
-            for (int i = 0; i < across; i++)
-                for (int j = 0; j < up; j++)
-                {
-                    int a = first + i * (up + 1) + j, b = a + up + 1;
-                    Face(p, a, b, b + 1);
-                    Face(p, a, b + 1, a + 1);
-                }
+            float t = i / (n - 1f), w = wide * 0.5f * Mathf.Sin(Mathf.PI * (0.12f + 0.84f * t));
+            var along = (line[Mathf.Min(i + 1, n - 1)] - line[Mathf.Max(i - 1, 0)]).normalized;
+            var normal = Vector3.Cross(along, side).normalized;
+            Vertex(p, line[i] - side * w, normal, new Vector2(0f, t));
+            Vertex(p, line[i] + side * w, normal, new Vector2(wide, t));
+            if (i == 0) continue;
+            int a = first + (i - 1) * 2;
+            Face(p, a, a + 1, a + 3);
+            Face(p, a, a + 3, a + 2);
         }
     }
 
     public void Leaf(string look, Vector3 root, Vector3 tip, Vector3 side, float wide, Vector3 normal, float widest = 0.35f)
     {
         var middle = Vector3.Lerp(root, tip, widest) + normal * (wide * 0.12f);
-        Triangle(look, root, middle - side * (wide * 0.5f), tip, (normal - side * 0.35f).normalized, true);
-        Triangle(look, root, middle + side * (wide * 0.5f), tip, (normal + side * 0.35f).normalized, true);
+        Triangle(look, root, middle - side * (wide * 0.5f), tip, (normal - side * 0.35f).normalized);
+        Triangle(look, root, middle + side * (wide * 0.5f), tip, (normal + side * 0.35f).normalized);
     }
 
     public void Round(string look, Vector3 at, Quaternion turn, (float up, float round)[] profile, int sides, bool ends = true)

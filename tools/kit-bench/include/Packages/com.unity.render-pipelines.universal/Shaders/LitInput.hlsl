@@ -306,18 +306,18 @@ float BenchFbm(float2 p)
     return sum;
 }
 
-half3 BenchSky(float3 way)
+half3 BenchSkyStarred(float3 way, float stars)
 {
     float up = saturate(way.y), sun = saturate(dot(way, _BenchSunWay.xyz));
     half3 sky = lerp(_BenchLow.rgb, _BenchHigh.rgb, pow(up, 0.55));
     sky += _BenchGlow.rgb * (0.55 * pow(sun, 6.0) * (1.0 - 0.6 * up) + 0.6 * pow(sun, 60.0));
     if (_BenchNight.x > 0.0)
     {
-        float2 grid = float2(atan2(way.x, way.z) * 60.0 * max(sqrt(1.0 - up * up), 0.05), asin(up) * 60.0), cell = floor(grid);
+        float2 grid = float2(atan2(way.x, way.z) * 95.0 * max(sqrt(1.0 - up * up), 0.05), asin(up) * 95.0), cell = floor(grid);
         float star = BenchHash(cell + 3.1), size = BenchHash(cell + 9.7);
         float2 off = frac(grid) - 0.5 - 0.6 * (float2(BenchHash(cell + 1.3), BenchHash(cell + 5.9)) - 0.5);
         float band = exp(-pow(dot(way, normalize(float3(0.62, 0.35, -0.7))) * 4.0, 2.0));
-        sky += _BenchNight.x * step(0.83 - 0.16 * band, star) * pow(size, 5.0) * 2.6 * exp(-dot(off, off) * 160.0) * saturate(up * 9.0);
+        sky += _BenchNight.x * step(0.86 - 0.22 * band, star) * pow(size, 5.0) * 2.6 * exp(-dot(off, off) * 210.0) * stars * saturate(up * 9.0);
         sky += _BenchNight.x * band * 0.02 * (0.4 + BenchFbm(way.xz * 7.0 + way.y * 3.0)) * saturate(up * 4.0);
         sky += _BenchNight.y * (step(0.99985, sun) + 0.12 * pow(sun, 700.0) + 0.05 * pow(sun, 40.0)) * float3(0.95, 0.97, 1.0);
     }
@@ -331,6 +331,11 @@ half3 BenchSky(float3 way)
         sky = lerp(sky, cloud, cover * 0.9);
     }
     return sky;
+}
+
+half3 BenchSky(float3 way)
+{
+    return BenchSkyStarred(way, 1.0);
 }
 
 float BenchCaustic(float2 at, float deep)
@@ -360,10 +365,34 @@ half3 BenchHazed(half3 color, float3 at)
     return far > 0.0 ? lerp(color, BenchSky(level), far) : color;
 }
 
+half3 BenchShafts(float3 at, float2 pixel)
+{
+    float3 from = _WorldSpaceCameraPos, to = at - from;
+    float far = min(length(to), 11.0), jog = frac(52.9829189 * frac(dot(floor(pixel), float2(0.06711056, 0.00583715))));
+    float3 way = to / max(length(to), 1e-3);
+    float sum = 0.0;
+    for (int k = 0; k < 16; k++)
+    {
+        float along = (k + jog) / 16.0 * far;
+        float3 p = from + way * along;
+        float deep = _BenchWater.x - p.y;
+        if (deep <= 0.0) break;
+        float2 top = p.xz + _BenchSunWay.xz / _BenchSunWay.y * deep;
+        float beam = pow(saturate(BenchFbm(top * 1.5) * 1.55 - 0.28), 3.0);
+        sum += beam * MainLightRealtimeShadow(p) * exp(-0.16 * along - 0.12 * deep);
+    }
+    return _BenchSunLight.rgb * float3(0.05, 0.27, 0.3) * (sum * far / 16.0) * 0.34;
+}
+
 half4 UniversalFragmentPBR(InputData i, SurfaceData s)
 {
-    if (_BenchEmission.w > 0.5) return half4(_BenchWater.z > 0.5 ? BenchDeep(-i.viewDirectionWS) : BenchSky(-i.viewDirectionWS), 1.0);
+    if (_BenchEmission.w > 0.5) return half4(_BenchWater.z > 0.5 ? BenchDeep(-i.viewDirectionWS) + BenchShafts(i.positionWS, i.positionCS.xy) : BenchSky(-i.viewDirectionWS), 1.0);
     if (_BenchWater.w > 0.5 && i.positionWS.y < _BenchWater.x) discard;
+    if (_BenchThrough.w > 0.0 && dot(i.normalWS, i.viewDirectionWS) < 0.0)
+    {
+        i.normalWS = -i.normalWS;
+        i.bakedGI = SampleSH(i.normalWS);
+    }
     BRDFData b;
     InitializeBRDFData(s, b);
     AmbientOcclusionFactor ao = CreateAmbientOcclusionFactor(i, s);
@@ -373,12 +402,12 @@ half4 UniversalFragmentPBR(InputData i, SurfaceData s)
     {
         float deep = _BenchWater.x - i.positionWS.y;
         sun.color *= exp(-deep * float3(0.3, 0.07, 0.055)) * BenchCaustic(i.positionWS.xz - _BenchSunWay.xz / _BenchSunWay.y * i.positionWS.y, deep) * 0.9;
-        color += b.diffuse * _BenchWaterDeep.rgb * (1.6 + 1.2 * saturate(-i.normalWS.y));
+        color += b.diffuse * _BenchWaterDeep.rgb * (_BenchWater.z > 0.5 ? 4.2 : 1.6) * (1.0 + 0.5 * saturate(-i.normalWS.y));
     }
     if (_BenchThrough.w > 0.0) color += b.diffuse * _BenchThrough.rgb * sun.color * (saturate(-dot(i.normalWS, sun.direction)) * MainLightRealtimeShadow(i.positionWS + sun.direction * 0.12));
     if (IsMatchingLightLayer(sun.layerMask, GetMeshRenderingLayer())) color += LightingPhysicallyBased(b, b, sun, i.normalWS, i.viewDirectionWS, 0.0, false);
     color += BenchLampLight(i.positionWS, i.normalWS, b.diffuse) * ao.indirectAmbientOcclusion;
-    if (_BenchWater.z > 0.5) return half4(BenchThroughWater(color, length(i.positionWS - _WorldSpaceCameraPos), -i.viewDirectionWS), s.alpha);
+    if (_BenchWater.z > 0.5) return half4(BenchThroughWater(color, length(i.positionWS - _WorldSpaceCameraPos), -i.viewDirectionWS) + BenchShafts(i.positionWS, i.positionCS.xy), s.alpha);
     return half4(BenchHazed(color, i.positionWS), s.alpha);
 }
 

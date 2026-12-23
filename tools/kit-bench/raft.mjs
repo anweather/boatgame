@@ -12,9 +12,9 @@ const ShadowSize = 4096;
 export const lights = {
   noon: { sun: [58, 205], strength: 1.75, colour: [1, 0.95, 0.86], high: [0.2, 0.42, 0.74], low: [0.68, 0.8, 0.88], glow: [0.5, 0.45, 0.35], sky: [0.5, 0.62, 0.78], side: [0.52, 0.58, 0.62], ground: [0.16, 0.24, 0.28], deep: [0.012, 0.085, 0.115], clouds: [0.42, 0.55, 3, 8], haze: [2600, 200] },
   low: { sun: [11, 250], strength: 1.9, colour: [1, 0.7, 0.43], high: [0.27, 0.38, 0.62], low: [0.95, 0.72, 0.53], glow: [0.95, 0.5, 0.24], sky: [0.4, 0.46, 0.62], side: [0.55, 0.47, 0.44], ground: [0.13, 0.17, 0.2], deep: [0.012, 0.055, 0.075], clouds: [0.45, 0.5, 9, 2], haze: [1900, 150] },
-  rain: { sun: [48, 200], strength: 0.22, colour: [0.85, 0.9, 1], high: [0.36, 0.4, 0.44], low: [0.55, 0.59, 0.61], glow: [0, 0, 0], sky: [0.5, 0.54, 0.58], side: [0.42, 0.46, 0.49], ground: [0.16, 0.2, 0.22], deep: [0.018, 0.05, 0.058], clouds: [0.75, 0.4, 5, 1], haze: [70, 6] },
-  storm: { sun: [30, 220], strength: 0.7, colour: [0.9, 0.93, 0.95], high: [0.27, 0.32, 0.37], low: [0.52, 0.57, 0.58], glow: [0.12, 0.12, 0.1], sky: [0.42, 0.47, 0.52], side: [0.38, 0.43, 0.46], ground: [0.12, 0.17, 0.19], deep: [0.02, 0.075, 0.08], clouds: [0.75, 0.45, 2, 6], haze: [260, 20] },
-  dusk: { sun: [3.5, 262], strength: 0.75, colour: [1, 0.55, 0.36], high: [0.15, 0.2, 0.38], low: [0.78, 0.47, 0.36], glow: [0.8, 0.35, 0.17], sky: [0.25, 0.28, 0.42], side: [0.33, 0.28, 0.32], ground: [0.08, 0.1, 0.13], deep: [0.008, 0.026, 0.04], clouds: [0.4, 0.5, 4, 4], haze: [1500, 150], lit: 1 },
+  rain: { sun: [48, 200], strength: 0.22, colour: [0.85, 0.9, 1], high: [0.36, 0.4, 0.44], low: [0.55, 0.59, 0.61], glow: [0, 0, 0], sky: [0.6, 0.64, 0.68], side: [0.52, 0.56, 0.59], ground: [0.16, 0.2, 0.22], deep: [0.018, 0.05, 0.058], clouds: [0.75, 0.4, 5, 1], haze: [70, 6] },
+  storm: { sun: [30, 220], strength: 0.32, colour: [0.9, 0.93, 0.95], high: [0.27, 0.32, 0.37], low: [0.52, 0.57, 0.58], glow: [0.12, 0.12, 0.1], sky: [0.54, 0.59, 0.64], side: [0.47, 0.52, 0.55], ground: [0.12, 0.17, 0.19], deep: [0.02, 0.075, 0.08], clouds: [0.75, 0.45, 2, 6], haze: [260, 20] },
+  dusk: { sun: [3.5, 262], strength: 0.75, colour: [1, 0.55, 0.36], high: [0.1, 0.19, 0.42], low: [0.66, 0.53, 0.5], glow: [0.72, 0.33, 0.12], sky: [0.25, 0.28, 0.42], side: [0.33, 0.28, 0.32], ground: [0.08, 0.1, 0.13], deep: [0.008, 0.026, 0.04], clouds: [0.4, 0.5, 4, 4], haze: [1500, 150], lit: 1 },
   night: { sun: [34, 150], strength: 0.16, colour: [0.62, 0.74, 1], high: [0.055, 0.075, 0.13], low: [0.12, 0.15, 0.21], glow: [0.05, 0.06, 0.08], sky: [0.11, 0.14, 0.22], side: [0.1, 0.12, 0.17], ground: [0.04, 0.05, 0.07], deep: [0.0015, 0.005, 0.009], clouds: [0.25, 0.5, 1, 1], haze: [2500, 200], night: [1, 1.4], lit: 1.25 },
 };
 
@@ -46,10 +46,10 @@ export function picture(name, view, out, fine = 2) {
     };
     const lit = made.lamp && !view.lampOut ? light.lit ?? 0 : 0;
     const skins = made.skins.map((skin) => {
-      const p = paintingOf(skin), own = p ? under(skin.colour, p.mean) : skin.colour.map(linear), glow = skin.look === 'kit.lampglass' ? 2.6 * lit : skin.look === 'kit.caprim' ? 0.35 * lit : skin.look === 'rain' ? 0.3 : skin.look === 'spray' ? 0.12 : 0;
+      const p = paintingOf(skin), own = p ? under(skin.colour, p.mean) : skin.colour.map(linear), glow = skin.look === 'kit.lampglass' ? 0.85 * lit : skin.look === 'kit.caprim' ? 0.35 * lit : skin.look === 'rain' ? 0.3 : skin.look === 'spray' ? 0.12 : 0;
       return {
-        look: skin.look, draw: { mesh: 'kit', first: skin.first, count: skin.count, cull: false }, base: p?.name ?? 'white',
-        globals: { _BaseColor: [...own, 1], _Smoothness: skin.smoothness >= 0 ? skin.smoothness : (laid[skin.paint] ?? laid.Stone).smoothness, _BenchLayer: 1, _BenchThrough: through[skin.look] ?? [0, 0, 0, 0], _BenchEmission: [...own.map((c, i) => c * glow * (skin.look === 'kit.lampglass' ? [1, 0.72, 0.36][i] : 1)), 0] },
+        look: skin.look, draw: { mesh: 'kit', first: skin.first, count: skin.count, cull: false }, twoSided: skin.twoSided, base: p?.name ?? 'white',
+        globals: { _BaseColor: [...own, 1], _Smoothness: skin.smoothness >= 0 ? skin.smoothness : (laid[skin.paint] ?? laid.Stone).smoothness, _BenchLayer: 1, _BenchThrough: through[skin.look] ?? [0, 0, 0, skin.twoSided ? 0.01 : 0], _BenchEmission: [...own.map((c, i) => c * glow * (skin.look === 'kit.lampglass' ? [1, 0.6, 0.22][i] : 1)), 0] },
       };
     });
     const solid = skins.filter((s) => s.look !== 'rain');
@@ -89,7 +89,7 @@ export function picture(name, view, out, fine = 2) {
       const mirrored = eyed({ eye: flip(made.eye), at: flip(made.at), fov }, { _BenchWater: [0, 1, 0, 1], _BenchOcclusion: [0, 0, 0, 0] });
       const turned = [...mirrored.unity_MatrixVP];
       for (let c = 0; c < 4; c++) turned[c * 4 + 1] = -turned[c * 4 + 1];
-      all(solid, { ...mirrored, unity_MatrixVP: turned }, 'mirror', 'mirrorDeep', [0, 0, 0, 0]);
+      all(solid.filter((k) => !k.look.startsWith('isle')), { ...mirrored, unity_MatrixVP: turned }, 'mirror', 'mirrorDeep', [0, 0, 0, 0]);
       all(solid, eye, 'below', 'deep', [0, 0, 0, 0]);
     }
     all(solid, eye, 'lit', 'deep', [0, 0, 0, 1]);

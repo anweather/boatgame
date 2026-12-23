@@ -656,7 +656,12 @@
     <GameModuleFile Include="$(Game)Boats/PartRoles.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/PegPlan.cs"                                    Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftCrossBeams.cs"                             Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftKeeps.cs"                                  Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftMade.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftParts.cs"                                  Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftSea.cs"                                    Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftSkins.cs"                                  Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftSteps.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Ramming.cs"                                    Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RollWatch.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Sail.cs"                                       Module="boats" />

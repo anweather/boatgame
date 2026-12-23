@@ -53,7 +53,7 @@ float4 SeaFace(Varyings input) : SV_Target
         float3 down = -n;
         float facing = saturate(dot(down, toEye)), s2 = 1.33 * 1.33 * (1.0 - facing * facing);
         float3 deep = BenchDeep(reflect(-toEye, down));
-        float3 color = deep * 0.8;
+        float3 color = deep * 1.25;
         if (s2 < 1.0)
         {
             float past = sqrt(1.0 - s2), pass = 1.0 - pow(1.0 - past, 4.0);
@@ -63,14 +63,14 @@ float4 SeaFace(Varyings input) : SV_Target
         }
         float lace = smoothstep(0.62, 0.8, input.uv.x + BenchFbm(at.xz * 3.0) * 0.5);
         color = lerp(color, float3(0.7, 0.85, 0.85) * _BenchSunLight.g * 0.3, lace * 0.5);
-        return float4(BenchThroughWater(color, far, -toEye), 1.0);
+        return float4(BenchThroughWater(color, far, -toEye) + BenchShafts(at, input.positionCS.xy), 1.0);
     }
     float facing = saturate(dot(n, toEye));
     float mirror = 0.02 + 0.98 * pow(1.0 - max(facing, 0.03), 5.0);
     mirror = lerp(mirror, min(mirror, 0.62), saturate(far / 60.0));
     float3 back = reflect(-toEye, n);
     back.y = abs(back.y) + 0.02 + 0.12 * saturate(far / 150.0);
-    float3 sky = BenchSky(normalize(back));
+    float3 sky = BenchSkyStarred(normalize(back), 0.12);
     float4 seen = SAMPLE_TEXTURE2D_LOD(_BenchMirror, sampler_PointClamp, screen + float2(n.x, -n.z) * 0.16 / max(1.0, far * 0.16), 0);
     sky = lerp(sky, seen.rgb, seen.a * saturate(1.2 - at.y * 0.0));
 
@@ -101,10 +101,11 @@ float4 SeaFace(Varyings input) : SV_Target
 
     float touch = straight > here ? saturate(1.0 - (straight - here) * ratio * 7.0) : 0.0;
     float lace = BenchFbm(at.xz * 5.5 + 3.0), bubbles = BenchFbm(at.xz * 23.0);
-    float foam = smoothstep(0.62, 0.95, input.uv.x + lace * 0.75 * saturate(input.uv.x * 3.0)) * (0.55 + 0.6 * bubbles);
-    foam = max(foam, smoothstep(0.55, 0.9, touch * 0.55 + lace * 0.7) * 0.55 * _BenchSea.w);
-    float3 white = float3(0.86, 0.9, 0.91) * (SampleSH(n) + _BenchSunLight.rgb * shade * saturate(0.35 + 0.65 * dot(n, _BenchSunWay.xyz)));
+    float foam = smoothstep(0.68, 1.12, input.uv.x * 0.9 + lace * 0.85 * saturate(input.uv.x * 3.0)) * (0.35 + 0.95 * bubbles);
+    foam = max(foam, smoothstep(0.55, 0.9, touch * 0.55 + lace * 0.7) * 0.3 * _BenchSea.w);
+    float3 white = float3(0.7, 0.75, 0.76) * (SampleSH(n) + _BenchSunLight.rgb * shade * saturate(0.35 + 0.65 * dot(n, _BenchSunWay.xyz)));
     white += BenchLampLight(at, n, float3(0.8, 0.8, 0.8));
     color = lerp(color, white, saturate(foam) * 0.92);
+    if (straight > here) color = lerp(SAMPLE_TEXTURE2D_LOD(_BenchScene, sampler_PointClamp, screen, 0).rgb, color, saturate((straight - here) * ratio * 26.0));
     return float4(BenchHazed(color, at), 1.0);
 }
