@@ -4,7 +4,7 @@ using UnityEngine;
 // What an eye sees of the island of dinosaurs at a moment (K44): every long-neck and calf, the pack, the boughs they pull, the prints and the dung near it, each at the shape its distance wants, written as rows of bones into kept lists the drawing hands the shader whole. A worker's, once a frame; nothing it makes is thrown away. What is heard at that moment (Heard) and how hard the ground shakes under a place come out of the same sums.
 public sealed class DinosaurShow
 {
-    public const float NearTo = 34f, MiddleTo = 150f, BodyRound = 21f, RaptorNearTo = 16f, RaptorMiddleTo = 48f, RaptorSeenTo = 420f, PrintsTo = 75f, DungTo = 60f, BoughNearTo = 45f, BoughTo = 260f, ReadsPrintsEvery = 20f, RaptorSize = 0.93f, HideScale = 9f, CoatScale = 75f;
+    public const float NearTo = 34f, MiddleTo = 150f, BodyRound = 21f, RaptorNearTo = 16f, RaptorMiddleTo = 48f, RaptorSeenTo = 420f, PrintsTo = 75f, DungTo = 60f, BoughNearTo = 45f, BoughTo = 260f, ReadsPrintsEvery = 20f, RaptorSize = 0.93f, HideScale = 11f, CoatScale = 75f;
 
     public sealed class Drawn
     {

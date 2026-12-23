@@ -21,7 +21,28 @@ public sealed class Gait
         public float sinceDown;
     }
 
+    public const float Starts = 0.6f, Same = 0.03f;
+
     public Foot At(int foot, float gone, Trail trail, float turnOver)
+    {
+        var now = Going(foot, gone, trail, turnOver);
+        float over = Mathf.Min(Starts * stride, trail.length * 0.5f), left = trail.length - gone;
+        if (over <= 0f || gone >= over && left >= over) return now;
+        bool first = gone < over;
+        float t = Mathf.Clamp01((first ? gone : left) / over);
+        var stands = Put(foot, first ? 0f : trail.length, trail, turnOver, out var way);
+        float off = (Going(foot, first ? 0f : trail.length, trail, turnOver).at - stands).magnitude;
+        if (off < Same) return now;
+        float eased = Mathf.SmoothStep(0f, 1f, t);
+        var lands = Going(foot, first ? over : trail.length - over, trail, turnOver);
+        now.at = Vector2.Lerp(stands, lands.at, eased);
+        now.heading = (way * (1f - eased) + lands.heading * eased).normalized;
+        now.up = Mathf.Max(lands.up * eased, lift * 0.7f * Mathf.Sin(Mathf.PI * t) * Mathf.Clamp01(off / stride * 3f));
+        now.down = false;
+        return now;
+    }
+
+    Foot Going(int foot, float gone, Trail trail, float turnOver)
     {
         float u = gone / stride - phase[foot];
         int k = Mathf.FloorToInt(u);

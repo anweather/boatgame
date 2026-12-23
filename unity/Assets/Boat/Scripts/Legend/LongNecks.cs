@@ -188,7 +188,7 @@ public sealed class LongNecks
         {
             var to = new Trail[n];
             for (int m = 0; m < n; m++) to[m] = bed ? trails[m, m] ??= Between(ways, from[m], spots[m]) : trails[m, order[m]] ??= Between(ways, from[m], spots[order[m]]);
-            for (int spread = 0; spread < 2 && widest < KeepsApart; spread++)
+            for (int spread = 0; spread < 4 && widest < KeepsApart; spread++)
             {
                 var leaves = new double[n];
                 for (int m = 0; m < n; m++) leaves[m] = System.Math.Max(made[m].legs.Count > 0 ? made[m].legs[made[m].legs.Count - 1].arrives : 0.0, Leaves(k, set, (bed ? order[m] : m) * (1f + 0.7f * spread), to[m]));
@@ -361,7 +361,7 @@ public sealed class LongNecks
         now.at = m.at;
         now.heading = m.heading;
         now.trail = m.trail;
-        if (mother.doing == LongNeckDoing.Browsing && mother.lying <= 0f) now.neck = Mathf.Lerp(mother.neck, 0.36f + 0.3f * Trots(world * 0.37, 0.3f), Mathf.SmoothStep(0f, 1f, Mathf.Min(mother.since, mother.until) / PoseSeconds));
+        if (mother.doing == LongNeckDoing.Browsing) now.neck = Mathf.Lerp(mother.neck, 0.36f + 0.3f * Trots(world * 0.37, 0.3f), Mathf.SmoothStep(0f, 1f, Mathf.Min(mother.since, mother.until) / PoseSeconds) * (1f - Mathf.SmoothStep(0f, 1f, mother.lying * 1.5f)));
         if (!m.walking) return now;
         var leg = r.legs[stay];
         float part = (float)((second - leg.leaves) / (leg.arrives - leg.leaves)), length = leg.trail.length, swing = Mathf.Min(1f, Mathf.Min(part, 1f - part) * length / 14f);

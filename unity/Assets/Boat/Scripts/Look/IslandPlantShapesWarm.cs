@@ -196,8 +196,26 @@ public static partial class IslandPlantShapes
         return b.Done(0.22f);
     }
 
+    static ForestShapes.Shape Snag(int shape, Level level)
+    {
+        var b = new PlantBrush(24700 + shape * 71);
+        float high = shape == 3 ? 15f : 11f;
+        var trunk = new[] { V(0f, -0.3f, 0f), V(0f, 2f, 0f), V(0.2f, high * 0.5f, 0.1f), V(0.45f, high * 0.94f, 0.2f), V(0.7f, high, 0.1f) };
+        b.Tube(trunk, new[] { 1.0f, 0.74f, 0.55f, 0.4f, 0.08f }, By(level, 9, 6, 4), GiantBarkLow, RubbedBark, 0.16f);
+        for (int k = 0; k < By(level, 9, 7, 5); k++)
+        {
+            float a = k * 2.39996f + shape, up = Mathf.Lerp(high * 0.35f, high * 0.9f, k / 8f), l = b.U(0.9f, 3.4f);
+            var from = V(0.2f * up / high, up, 0.1f);
+            var on = from + V(Mathf.Sin(a) * l, l * b.U(0.2f, 0.9f), Mathf.Cos(a) * l);
+            b.Stem(from, on, 0.13f, RubbedBark);
+            if (level != Level.Far) b.Stem(on, on + V(b.U(-0.5f, 0.5f), b.U(-0.9f, 0.2f), b.U(-0.5f, 0.5f)), 0.06f, TornBark);
+        }
+        return b.Done(0.1f);
+    }
+
     static ForestShapes.Shape BrowsedTree(int shape, Level level)
     {
+        if (shape > 2) return Snag(shape, level);
         var b = new PlantBrush(24100 + shape * 71);
         float high = shape == 0 ? 29f : shape == 1 ? 27f : 31f, line = high * 0.76f, bend = shape - 1f;
         var trunk = new[] { V(0f, -0.3f, 0f), V(0f, 2f, 0f), V(0.25f * bend, high * 0.25f, 0.15f), V(0.5f * bend, high * 0.5f, 0.2f), V(0.35f * bend, high * 0.74f, 0f), V(0.3f * bend, high * 0.9f, 0f) };

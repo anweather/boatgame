@@ -4,7 +4,7 @@ using UnityEngine;
 // A raptor's body from numbers (K44): a bird that cannot fly, 3.3 m from its nose to the last feather of its tail, a grown man's chest high: a deep narrow breast, a neck that folds back on itself, a long bare snout with a hooked end, an eye that looks out to the side, arms folded like wings with their long feathers on them, a stiff tail that opens in a fan, drumsticks in feather down to a scaled shank, and one toe held off the ground with a hook on it.
 public static class RaptorBody
 {
-    public const int Pelvis = 0, Chest = 1, Neck = 2, NeckBones = 5, Head = 7, Jaw = 8, Lids = 9, Tail = 10, TailBones = 7, Legs = 17, Arms = 25, Count = 31;
+    public const int Pelvis = 0, Chest = 1, Neck = 2, NeckBones = 5, Head = 7, Jaw = 8, Lids = 9, Tail = 10, TailBones = 7, Legs = 17, Wings = 25, Count = 31;
     public const float Hip = 1.02f, NeckBone = 0.145f, TailBone = 0.235f, ToeTall = 0.05f, LiesDown = 0.74f;
     public const int Coat = 8231;
 
@@ -64,7 +64,7 @@ public static class RaptorBody
         for (int arm = 0; arm < 2; arm++)
         {
             Vector3 shoulder = ShoulderOf(arm), elbow = ElbowOf(arm), wrist = WristOf(arm);
-            int a = Arms + arm * 3;
+            int a = Wings + arm * 3;
             b.rest[a] = BeastBones.Bone.Of(shoulder, elbow - shoulder, Vector3.up);
             b.rest[a + 1] = BeastBones.Bone.Of(elbow, wrist - elbow, Vector3.up);
             b.rest[a + 2] = BeastBones.Bone.Of(wrist, new Vector3(Side(arm) * 0.1f, -0.55f, 0.8f), Vector3.up);
@@ -104,7 +104,7 @@ public static class RaptorBody
         for (int arm = 0; arm < 2; arm++)
         {
             Vector3 shoulder = ShoulderOf(arm), elbow = ElbowOf(arm), wrist = WristOf(arm);
-            int a = Arms + arm * 3;
+            int a = Wings + arm * 3;
             f.Cone(shoulder, 0.07f, elbow, 0.046f, a, 0.05f, Chest, a + 1);
             f.Cone(elbow, 0.044f, wrist, 0.027f, a + 1, 0.02f, a, a + 2);
             for (int k = 0; k < 3; k++)
@@ -205,11 +205,11 @@ public static class RaptorBody
         }
         for (int arm = 0; arm < 2; arm++)
         {
-            var hand = b.rest[Arms + arm * 3 + 2];
+            var hand = b.rest[Wings + arm * 3 + 2];
             for (int k = 0; k < 3; k++)
             {
                 var tip = new Vector3((k - 1f) * 0.028f, 0.01f, k == 0 ? 0.075f : 0.12f);
-                m.Claw(hand.Put(tip), hand.Put(tip + new Vector3(0f, -0.035f, 0.032f)), hand.Way(new Vector3(0f, 0.006f, 0.014f)), 0.0095f, sides, Horn, mark, Arms + arm * 3 + 2);
+                m.Claw(hand.Put(tip), hand.Put(tip + new Vector3(0f, -0.035f, 0.032f)), hand.Way(new Vector3(0f, 0.006f, 0.014f)), 0.0095f, sides, Horn, mark, Wings + arm * 3 + 2);
             }
         }
     }
@@ -232,8 +232,8 @@ public static class RaptorBody
             for (int k = 0; k < 15; k += every)
             {
                 float t = k / 14f;
-                var root = t < 0.75f ? Vector3.Lerp(elbow, wrist, t / 0.75f) : wrist + b.rest[Arms + arm * 3 + 2].z * ((t - 0.75f) * 0.32f);
-                int bone = t < 0.75f ? Arms + arm * 3 + 1 : Arms + arm * 3 + 2;
+                var root = t < 0.75f ? Vector3.Lerp(elbow, wrist, t / 0.75f) : wrist + b.rest[Wings + arm * 3 + 2].z * ((t - 0.75f) * 0.32f);
+                int bone = t < 0.75f ? Wings + arm * 3 + 1 : Wings + arm * 3 + 2;
                 var way = new Vector3(side * (0.1f + 0.1f * t), -0.42f - 0.5f * t, -1f + 0.45f * t).normalized;
                 float length = Mathf.Lerp(0.27f, 0.4f, Mathf.Sin(t * 2.4f)) * (0.94f + 0.12f * U(k, 1));
                 var mark = vane;

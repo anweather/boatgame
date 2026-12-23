@@ -40,7 +40,7 @@ public sealed class RaptorPose
         for (int arm = 0; arm < 2; arm++)
         {
             float side = RaptorBody.Side(arm);
-            int a = RaptorBody.Arms + arm * 3;
+            int a = RaptorBody.Wings + arm * 3;
             b.Carry(a, RaptorBody.Chest, BeastBones.Turn(0.75f * wings, side * -1.1f * wings));
             b.Carry(a + 1, a, BeastBones.Turn(0.3f * wings, side * 0.75f * wings));
             b.Carry(a + 2, a + 1, BeastBones.Turn(0.35f * wings, side * 0.3f * wings));

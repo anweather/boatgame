@@ -14,7 +14,7 @@ const scripts = join(root, 'unity/Assets/Boat/Scripts');
 const build = join(here, 'build');
 const Fine = 2, ShadowSize = 4096, ShadowFrom = 42, ShadowTo = 50, FaceSize = 1280;
 const Beast = { _BonesEach: 41, _BarColour: [0.3, 0.29, 0.27, 1], _FleckColour: [1.75, 1.65, 1.35, 1] };
-const shaderFolders = ['Look', 'Land', 'Air', 'World', 'Paths', 'Sea', 'Sky', 'Legend'].map((m) => join(scripts, m, 'Shaders'));
+const shaderFolders = ['Look', 'Land', 'Air', 'World', 'Paths', 'Sea', 'Sky', 'Legend/Drawn'].map((m) => join(scripts, m, 'Shaders'));
 
 const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((most, f) => {
   if (['bin', 'obj', 'build'].includes(f.name)) return most;
@@ -30,8 +30,8 @@ const passes = [
   ['grass', 'Look/Shaders/Grass.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
   ['ashore', 'Look/Shaders/Ashore.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
   ['ashoreshadow', 'Look/Shaders/Ashore.shader', 1, []],
-  ['beast', 'Legend/Shaders/Beast.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
-  ['beastshadow', 'Legend/Shaders/Beast.shader', 1, []],
+  ['beast', 'Legend/Drawn/Shaders/Beast.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
+  ['beastshadow', 'Legend/Drawn/Shaders/Beast.shader', 1, []],
   ['tone', 'Sky/Shaders/ToneCurve.shader', 0, []],
 ];
 

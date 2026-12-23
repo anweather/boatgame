@@ -144,6 +144,15 @@ public sealed class Beasts
             eye = On(eyes.Freed(a.at + way * off), eyeUp);
             at = On(now.at + now.heading * (m < 0 ? 0f : N(9)), up);
         }
+        else if (words[0] == "dawn")
+        {
+            var a = isle.herds.At((int)N(1), (int)N(2), world);
+            var best = isle.FromTheSea(isle.herds.Ways((int)N(1)).places.OrderBy(q => (q.at - a.at).magnitude).First().at);
+            float t = view.film > 1 ? frame / (view.film - 1f) : 0f, off = Mathf.Lerp(N(3), N(4), t);
+            var p = a.at + best * off + new Vector2(best.y, -best.x) * N(6);
+            eye = new Vector3(p.x, N(5, 3.4f) + 0.25f * Mathf.Sin(frame / view.rate * 1.1f), p.y);
+            at = new Vector3(a.at.x, isle.height(a.at) + N(7, 14f), a.at.y);
+        }
         else if (words[0] == "pack")
         {
             var a = show.Lone((int)N(1), Clock(view, isle, view.film / 2));

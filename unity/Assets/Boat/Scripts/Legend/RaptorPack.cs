@@ -20,17 +20,19 @@ public struct RaptorAt
 public sealed class RaptorPack
 {
     public const int Count = 3;
-    public const float TurnOver = 1.2f, RiseSeconds = 4f, WaitSeconds = 14f, NoHuntStorm = 0.45f, LairFrom = 45f, LairTo = 120f;
+    public const float TurnOver = 1.2f, RiseSeconds = 4f, WaitSeconds = 14f, NoHuntStorm = 0.45f, LairOffAWay = 9f, LairFrom = 45f, LairTo = 120f;
 
     readonly DinosaurRange range;
     readonly LegendSettings s;
     readonly LongNecks herds;
+    readonly System.Func<Vector2, float> onAWay;
     readonly Dictionary<long, DayRounds[]> days = new();
     readonly List<int> lairSpots;
     public readonly Vector2 lair;
 
-    public RaptorPack(DinosaurRange range, LongNecks herds)
+    public RaptorPack(DinosaurRange range, LongNecks herds, System.Func<Vector2, float> onAWay = null)
     {
+        this.onAWay = onAWay;
         this.range = range;
         this.herds = herds;
         s = range.settings;
@@ -54,6 +56,7 @@ public sealed class RaptorPack
             if (c >= ground.Cells || !ground.Open(c) || ground.GroundOf(c) == IslandGround.High) continue;
             var p = ground.At(c);
             if (!range.OffTheLandings(p, s.packOffTheLanding * 1.5f)) continue;
+            if (onAWay != null && k < 3000 && (onAWay(p) < LairOffAWay || ground.SlopeAt(p, 2f) > 0.25f)) continue;
             float near = float.MaxValue;
             foreach (var q in paths) near = Mathf.Min(near, (q - p).magnitude);
             float off = near < LairFrom ? LairFrom - near : near > LairTo ? near - LairTo : 0f;

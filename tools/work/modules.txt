@@ -83,7 +83,7 @@ module citykindfaces uses world
 module kit      uses world materials citykindfaces
 module islandmaker uses world landplan paths citykindfaces materials kit
 module legend   uses world landplan sky islandmaker
-module dinosaurs uses world landplan sky islandmaker legend land
+module dinosaurs uses world landplan sky air islandmaker legend land
 module citykind uses world citykindfaces islandmaker talk goals
 module chart    uses world landplan goals
 module asks     uses world landplan goals chart kit materials

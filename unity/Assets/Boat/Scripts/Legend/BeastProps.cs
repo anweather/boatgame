@@ -7,7 +7,7 @@ public static class BeastProps
     public const int DungBones = 9, BoughBones = 5;
     public const float BoughLong = 6f;
 
-    static readonly Color Wet = new(0.05f, 0.036f, 0.022f), Damp = new(0.085f, 0.06f, 0.036f), Pool = new(0.02f, 0.026f, 0.024f), Dropped = new(0.075f, 0.06f, 0.025f), Shell = new(0.01f, 0.014f, 0.022f), Bone = new(0.62f, 0.56f, 0.44f), Char = new(0.012f, 0.011f, 0.011f), Stone = new(0.2f, 0.19f, 0.17f), Fern = new(0.07f, 0.1f, 0.03f), Dead = new(0.17f, 0.11f, 0.05f), Lit = new(0.09f, 0.19f, 0.035f), Deep = new(0.03f, 0.075f, 0.02f), Bark = new(0.1f, 0.075f, 0.052f);
+    static readonly Color Wet = new(0.05f, 0.036f, 0.022f), Damp = new(0.085f, 0.06f, 0.036f), Dried = new(0.24f, 0.16f, 0.08f), Pool = new(0.02f, 0.026f, 0.024f), Dropped = new(0.075f, 0.06f, 0.025f), Beetle = new(0.01f, 0.014f, 0.022f), Clean = new(0.62f, 0.56f, 0.44f), Char = new(0.012f, 0.011f, 0.011f), Pebble = new(0.2f, 0.19f, 0.17f), Fern = new(0.07f, 0.1f, 0.03f), Dead = new(0.17f, 0.11f, 0.05f), Lit = new(0.09f, 0.19f, 0.035f), Deep = new(0.03f, 0.075f, 0.02f), Twig = new(0.1f, 0.075f, 0.052f);
 
     static float U(int k, int salt) => Seeded.Unit(4409, k, salt);
 
@@ -53,8 +53,8 @@ public static class BeastProps
             return hind ? 0.56f * (1f + 0.12f * Mathf.Cos(a) + toes) : 0.5f * (1f - 0.42f * back * back);
         }
         int around = 30;
-        Disc(m, Rim, new[] { 0f, 0.55f, 0.88f, 1f, 1.14f, 1.4f, 1.75f }, new[] { 0.012f, 0.012f, 0.025f, 0.09f, 0.125f, 0.06f, -0.06f }, around, Wet, Damp, Mud, 0, Vector3.zero);
-        Disc(m, Rim, new[] { 0.02f, 0.5f, 0.965f }, new[] { 0.045f, 0.045f, 0.045f }, around, Pool, Pool, Water, 0, Vector3.zero);
+        Disc(m, Rim, new[] { 0f, 0.6f, 0.9f, 1f, 1.1f, 1.3f, 1.62f, 2.05f }, new[] { 0.008f, 0.008f, 0.014f, 0.042f, 0.066f, 0.05f, 0.022f, -0.05f }, around, Wet, Dried, Mud, 0, Vector3.zero);
+        Disc(m, Rim, new[] { 0.02f, 0.5f, 0.965f }, new[] { 0.026f, 0.026f, 0.026f }, around, Pool, Pool, Water, 0, Vector3.zero);
         return m;
     }
 
@@ -77,8 +77,8 @@ public static class BeastProps
         var shell = new Vector4(-1f, -1f, 0f, BeastPaint.Eye + 1f);
         for (int b = 1; b < DungBones; b++)
         {
-            m.Ball(new Vector3(0f, 0.022f, 0f), 0.03f, Vector3.up, 1.7f, 3, 7, Shell, shell, b);
-            m.Ball(new Vector3(0f, 0.02f, 0.03f), 0.016f, Vector3.forward, 1.8f, 2, 6, Shell, shell, b);
+            m.Ball(new Vector3(0f, 0.022f, 0f), 0.03f, Vector3.up, 1.7f, 3, 7, Beetle, shell, b);
+            m.Ball(new Vector3(0f, 0.02f, 0.03f), 0.016f, Vector3.forward, 1.8f, 2, 6, Beetle, shell, b);
             if (b < 4) m.Ball(new Vector3(0f, 0.055f, 0.1f), 0.055f, Vector3.up, 3f, 4, 8, Dropped, new Vector4(-1f, -1f, 0f, Mud), b);
         }
         return m;
@@ -96,7 +96,7 @@ public static class BeastProps
                 {
                     float a = s * Mathf.PI * 0.4f, thick = 0.13f * (1f - (k + r) / (BoughBones + 1f));
                     var n = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f);
-                    Corner(m, n * thick + Vector3.forward * (each * (k + r)), n, Bark, BeastPaint.Horn, k + r < BoughBones ? k + r : k);
+                    Corner(m, n * thick + Vector3.forward * (each * (k + r)), n, Twig, BeastPaint.Horn, k + r < BoughBones ? k + r : k);
                 }
             for (int s = 0; s < 5; s++) m.tris.AddRange(new[] { first + s, first + s + 5, first + (s + 1) % 5, first + (s + 1) % 5, first + s + 5, first + (s + 1) % 5 + 5 });
         }
@@ -143,24 +143,24 @@ public static class BeastProps
 
     public static void Nest(BeastMesh m, System.Func<Vector2, Vector3> on, Vector2 at)
     {
-        Draped(m, on, at, 1.5f, 14, 22, Damp * 0.8f, Mud, r => r < 0.75f ? 0.03f : r < 0.9f ? 0.2f : 0.02f);
+        Draped(m, on, at, 1.5f, 14, 22, Damp * 0.8f, Mud, r => r < 0.6f ? 0.03f : r < 0.92f ? 0.3f : 0.04f);
         var vane = new Vector4(-1f, -1f, 0f, Leaf);
         for (int k = 0; k < 110; k++)
         {
             float a = k * 2.39996f, r = 1.02f + 0.5f * U(k, 21);
             var way = new Vector2(Mathf.Sin(a + 1.2f), Mathf.Cos(a + 1.2f));
-            var root = on(at + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * r) + Vector3.up * (0.05f + 0.16f * U(k, 22));
+            var root = on(at + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * r) + Vector3.up * (0.1f + 0.26f * U(k, 22));
             m.Feather(root, root + new Vector3(way.x, 0.12f * (U(k, 23) - 0.3f), way.y) * (0.6f + 0.4f * U(k, 24)), Vector3.up, 0.07f, Color.Lerp(Fern, Dead, U(k, 25)), Dead, vane, 0, 0);
         }
         var up = Vector3.up * 0.09f;
         Vector3 P(float x, float z) => on(at + new Vector2(x, z)) + up;
-        Rod(m, P(-0.55f, 0.1f), P(0.35f, 0.42f), 0.035f, 0.075f, Bone);
-        Rod(m, P(-0.2f, -0.5f), P(0.5f, -0.28f), 0.026f, 0.055f, Bone * 0.92f);
-        Rod(m, P(0.45f, 0.1f) + Vector3.up * 0.03f, P(-0.1f, -0.12f), 0.022f, 0.05f, Bone);
+        Rod(m, P(-0.72f, -0.1f), P(0.42f, 0.4f) + up, 0.045f, 0.1f, Clean);
+        Rod(m, P(0.3f, -0.72f), P(0.1f, 0.62f) + up * 2.2f, 0.036f, 0.08f, Clean * 0.92f);
+        Rod(m, P(-0.5f, -0.55f), P(0.62f, -0.3f) + up * 0.6f, 0.03f, 0.068f, Clean);
         for (int k = 0; k < 5; k++)
         {
             var root = P(U(k, 31) - 0.5f, U(k, 32) * 1.6f - 0.8f);
-            m.Feather(root, root + new Vector3(U(k, 33) - 0.5f, 0.02f, U(k, 34) - 0.5f).normalized * 0.3f, Vector3.up, 0.026f, new Color(0.052f, 0.03f, 0.017f), k == 0 ? Bone : new Color(0.15f, 0.062f, 0.022f), new Vector4(0.4f, 0f, 0f, BeastPaint.Vane), 0, 0);
+            m.Feather(root, root + new Vector3(U(k, 33) - 0.5f, 0.02f, U(k, 34) - 0.5f).normalized * 0.3f, Vector3.up, 0.026f, new Color(0.052f, 0.03f, 0.017f), k == 0 ? Clean : new Color(0.15f, 0.062f, 0.022f), new Vector4(0.4f, 0f, 0f, BeastPaint.Vane), 0, 0);
         }
     }
 
@@ -170,7 +170,7 @@ public static class BeastProps
         {
             float a = k * Mathf.PI * 2f / 11f;
             var p = on(at + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * (0.62f + 0.06f * U(k, 41)));
-            m.Ball(p + Vector3.up * 0.03f, 0.13f + 0.05f * U(k, 42), Vector3.up, 2f, 4, 7, Stone * (0.7f + 0.5f * U(k, 43)), new Vector4(-1f, -1f, 0f, BeastPaint.Horn), 0);
+            m.Ball(p + Vector3.up * 0.03f, 0.13f + 0.05f * U(k, 42), Vector3.up, 2f, 4, 7, Pebble * (0.7f + 0.5f * U(k, 43)), new Vector4(-1f, -1f, 0f, BeastPaint.Horn), 0);
         }
         Draped(m, on, at, 0.55f, 4, 12, Char, Mud, _ => 0.03f);
         for (int k = 0; k < 4; k++)
@@ -184,7 +184,7 @@ public static class BeastProps
             var foot = on(at + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * 3.1f);
             var lean = new Vector3(U(k, 44) - 0.5f, 5f, U(k, 45) - 0.5f).normalized;
             float tall = k == 4 ? 0.35f : 1.25f + 0.3f * U(k, 46);
-            Rod(m, foot - Vector3.up * 0.1f, foot + lean * tall, 0.028f, 0.03f, Bark);
+            Rod(m, foot - Vector3.up * 0.1f, foot + lean * tall, 0.028f, 0.03f, Twig);
             if (k != 4) Rod(m, foot + lean * (tall - 0.04f), foot + lean * (tall + 0.24f), 0.055f, 0.045f, Char);
         }
     }

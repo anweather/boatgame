@@ -55,15 +55,16 @@ Hide Skinned(float3 rest, float3 n, float4 mark, half3 base, float away, float m
     float ragged = (rough - 0.5) * 0.35 * mid;
     float bar = smoothstep(-0.09, 0.09, mark.x + ragged), fleck = smoothstep(-0.03, 0.045, mark.y + ragged * 0.3);
     float2 cells = near > 0.0 ? HideCells(rest * metre * float3(1.0, 1.15, 0.85)) : float2(0.3, 0.6);
-    float plate = smoothstep(0.02, 0.3, cells.y - cells.x);
+    float2 small = near > 0.3 ? HideCells(rest * metre * 3.1) : float2(0.3, 0.6);
+    float plate = smoothstep(0.02, 0.3, cells.y - cells.x), grain = smoothstep(0.0, 0.35, small.y - small.x);
     float lines = rest.y * metre * 0.62 + (rough - 0.5) * 2.2 + rest.z * metre * 0.14;
     float crease = pow(abs(sin(lines * 1.7)), 0.45) * lerp(1.0, pow(abs(sin(lines * 0.61 + 1.3)), 0.3), 0.6);
     float deep = mark.z * mid;
     h.colour = base * (0.8 + 0.42 * broad) * lerp(1.0, 0.86 + 0.28 * rough, mid);
     h.colour *= lerp(half3(1, 1, 1), _BarColour.rgb, bar * 0.9);
     h.colour *= lerp(half3(1, 1, 1), _FleckColour.rgb, fleck * (1.0 - bar) * 0.75);
-    h.colour *= lerp(1.0, 0.62 + 0.38 * plate, near * 0.8) * lerp(1.0, 0.6 + 0.4 * crease, deep);
-    h.height = (plate * 0.055 * near / metre + crease * 0.2 * deep / metre + rough * 0.12 * mid / metre);
+    h.colour *= lerp(1.0, (0.72 + 0.28 * plate) * (0.78 + 0.22 * grain), near * 0.85) * lerp(1.0, 0.6 + 0.4 * crease, deep);
+    h.height = ((plate * 0.04 + grain * 0.022) * near / metre + crease * 0.2 * deep / metre + rough * 0.12 * mid / metre);
     h.open = lerp(1.0, 0.55 + 0.45 * crease, deep * 0.8);
     h.gloss = 0.045 * (0.4 + 0.6 * plate);
     h.tight = 14.0;
@@ -111,8 +112,8 @@ Hide Laid(float3 rest, float3 n, float4 mark, half3 base, float away, float shiv
     {
         float lumps = HideNoise(rest * 16.0) * 0.6 + HideNoise(rest * 41.0) * 0.4;
         h.colour = base * (0.7 + 0.6 * lumps);
-        h.height = lumps * 0.02 * near;
-        h.gloss = 0.35;
+        h.height = lumps * 0.012 * near;
+        h.gloss = 0.05 + 0.3 * saturate(1.0 - base.r * 9.0);
         h.tight = 38.0;
         return h;
     }

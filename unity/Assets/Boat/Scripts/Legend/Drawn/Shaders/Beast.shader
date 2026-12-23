@@ -18,8 +18,8 @@ Shader "Boat/Beast"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-        #include "../../Air/Shaders/CloudShadow.hlsl"
-        #include "../../Air/Shaders/Air.hlsl"
+        #include "../../../Air/Shaders/CloudShadow.hlsl"
+        #include "../../../Air/Shaders/Air.hlsl"
 
         StructuredBuffer<float4x4> _Bones;
         float _BonesEach;
@@ -44,7 +44,7 @@ Shader "Boat/Beast"
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
-            #include "../../World/Shaders/FireLight.hlsl"
+            #include "../../../World/Shaders/FireLight.hlsl"
             #include "BeastHide.hlsl"
 
             struct Attributes

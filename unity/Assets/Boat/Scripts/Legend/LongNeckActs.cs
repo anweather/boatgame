@@ -3,7 +3,7 @@ using UnityEngine;
 // What a long-neck's body does with where it is and what it is about (K44): the weight of a step goes into the hip that takes it and comes out along the neck half a second later and along the tail after that; it breathes, slowly, and blinks; standing it steps round with one foot at a time; browsing it reaches, takes a bough in its mouth, pulls, lets go and chews; drinking it sets its forefeet apart; it kneels in front first and then lets its hips down. All of it is a plain sum of the world's clock and the animal's own number, so every machine sees the same bite.
 public sealed class LongNeckActs
 {
-    public const float AnswerAfter = 0.5f, BiteEvery = 27f, ReachFor = 5f, PullFor = 3.4f, StepEvery = 3.4f, StepTakes = 1.1f, SplayAside = 1.75f, SplayDrop = 1.75f, Alarmed = 0.6f;
+    public const float AnswerAfter = 0.5f, BiteEvery = 27f, ReachFor = 5f, PullFor = 3.4f, StepEvery = 3.4f, StepTakes = 1.1f, SplayAside = 1.75f, SplayDrop = 1.75f, Settled = 64f;
 
     public readonly LongNeckPose pose;
     public readonly bool calf;
@@ -60,16 +60,16 @@ public sealed class LongNeckActs
         p.lids = Mathf.Max(into < 0.5f ? Mathf.Sin(into / 0.5f * Mathf.PI) : 0f, 0.92f * S(0.7f, 1f, a.lying));
         Reach(a, world, pace, gait, own, walking, drinks, turn, heading, alarm);
         p.Pose();
-        if (drinks > 0.9f && a.lying <= 0f) ToTheWater(ground, S(0.9f, 1f, drinks));
+        if (drinks > 0.6f && a.lying <= 0f) ToTheWater(Mathf.Clamp(ground(a.at + heading(world - a.since + DayRounds.TurnSeconds + 0.1) * (HerdWays.DrinkReach * size)), here - 3f * size, here + 2f * size), S(0.6f, 1f, drinks));
     }
 
-    void ToTheWater(Ground ground, float share)
+    void ToTheWater(float water, float share)
     {
-        for (int pass = 0; pass < 2; pass++)
+        for (int pass = 0; pass < 3; pass++)
         {
             var mouth = pose.Mouth;
-            float over = mouth.y - ground(new Vector2(mouth.x, mouth.z)) - 0.3f * pose.size, bend = Mathf.Clamp(-over * share / (LongNeckBody.NeckBone(calf) * LongNeckBody.NeckBones * 0.95f * pose.size), -0.35f, 0.35f);
-            for (int k = 0; k < 5; k++) pose.neckPitch[k] += bend * 1.25f;
+            float over = mouth.y - water - 0.3f * pose.size, bend = Mathf.Clamp(-over * share / (LongNeckBody.NeckBone(calf) * LongNeckBody.NeckBones * 0.95f * pose.size), -0.35f, 0.35f);
+            for (int k = 0; k < LongNeckBody.NeckBones; k++) pose.neckPitch[k] += bend * 1.1f;
             pose.Pose();
         }
     }
@@ -126,7 +126,7 @@ public sealed class LongNeckActs
     Vector2 Stepped(in LongNeckAt a, double world, int foot, System.Func<double, Vector2> heading, out float lifted)
     {
         lifted = 0f;
-        float after = Mathf.Min(a.since, 64f), left = Mathf.Min(a.until, 1e6f), early = foot * 0.31f % 1f * StepEvery;
+        float after = a.since < Settled ? a.since : Mathf.Ceil((Mathf.Min(a.until, Settled) + Settled) / StepEvery) * StepEvery - Mathf.Min(a.until, Settled), left = Mathf.Min(a.until, 1e6f), early = foot * 0.31f % 1f * StepEvery;
         double from = world - after, till = world + left;
         float slot = (after - early) / StepEvery;
         int k = Mathf.FloorToInt(slot);
@@ -205,7 +205,7 @@ public sealed class LongNeckActs
             jaw *= 1f - alert;
         }
         p.neck = neck;
-        float bends = walking > 0f ? Bend(world, 2.6, turn, heading) : 0f, trails = Bend(world, -2.4, turn, heading), foreEvery = walking * 0.019f, idle = 1f - 0.6f * a.lying;
+        float bends = walking > 0f ? walking * Bend(world, 2.6, turn, heading) : 0f, trails = Bend(world, -2.4, turn, heading), foreEvery = walking * 0.019f, idle = 1f - 0.6f * a.lying;
         for (int k = 0; k < LongNeckBody.NeckBones; k++)
         {
             float t = k / (LongNeckBody.NeckBones - 1f), later = AnswerAfter + 0.55f * t;
