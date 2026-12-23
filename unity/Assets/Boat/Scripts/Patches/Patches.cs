@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A thing's patches (D38, X11): small squares of one material each, laid in skins (a deck, a side of the hull, a mast, a sail, a roof), each patch with its neighbours in its skin and links to the patches of other skins it touches. Every number is data (X19): Rules (the file's, PatchRules) and the dials on the thing and on each skin (PatchDials: how readily it catches, how fast it spreads, how fast it dries; a curse, a tarred hull, a blessing) are worked into whole numbers a step for each skin whenever one changes, so a change acts from the next step and the past stays as it was. Each step (StepSeconds) wets and dries a step at a time, passes heat from every burning patch to its neighbours at its material's rate (twice as much upward, half as much downward), cools every patch a little, lights a patch whose heat reaches its catch (a damp patch is held there smoking while the heat drives the damp off, a soaked one never catches), burns it for its time and leaves it burnt through; a patch broken (Break: burst by lightning through wet wood, stoved in) is open at once, takes no heat and never burns, and harms as one burnt through does. No roll anywhere: whole-number sums in a fixed order, so the same start gives the same fire on any machine and any thread (Hash). Knows nothing of boats or huts: BoatPatches and BuildingPatches cut them, in the shapes PatchShapes gives; ShapeHash is a cut's own hash. Plain C#, built in the core.
+// A thing's patches (D38, X11): small squares of one material each, laid in skins (a deck, a side of the hull, a mast, a sail, a roof), each patch with its neighbours in its skin and links to the patches of other skins it touches. Every number is data (X19): Rules (the file's, PatchRules) and the dials on the thing and on each skin (PatchDials: how readily it catches, how fast it spreads, how fast it dries; a curse, a tarred hull, a blessing) are worked into whole numbers a step for each skin whenever one changes, so a change acts from the next step and the past stays as it was. Each step (StepSeconds) wets and dries a step at a time, passes heat from every burning patch to its neighbours at its material's rate (twice as much upward, half as much downward), cools every patch a little, lights a patch whose heat reaches its catch (a damp patch is held there smoking while the heat drives the damp off, a soaked one never catches), burns it for its time and leaves it burnt through; a patch broken (Break: burst by lightning through wet wood, stoved in) is open at once, takes no heat and never burns, and harms as one burnt through does. A step walks only the patches awake (#1674): hot, wet, burning or just touched, in their order, so a cold dry one costs nothing; whoever follows the set (Follow, PatchChanges) is told which patches' looks changed. No roll anywhere: whole-number sums in a fixed order, so the same start gives the same fire on any machine and any thread (Hash). Knows nothing of boats or huts: BoatPatches and BuildingPatches cut them, in the shapes PatchShapes gives; ShapeHash is a cut's own hash. Plain C#, built in the core.
 public sealed class Patches
 {
     public const int JitterOne = 32, ShareOne = 16;
@@ -60,6 +60,8 @@ public sealed class Patches
     PatchDials dials = PatchDials.One;
     int coolShift, lastDryingMs = -1;
     bool finished;
+    ulong[] awake = new ulong[0];
+    readonly List<PatchChanges> followers = new();
 
     public int Count => skinOf.Count;
     public int Links => linkTo.Length;
@@ -68,6 +70,7 @@ public sealed class Patches
     public double Seconds { get; private set; }
     public int Settles { get; private set; }
     public int BurningCount { get; private set; }
+    public int Breaks { get; private set; }
     public float StepSeconds => rules[PatchRule.StepSeconds];
 
     public PatchRules Rules
@@ -216,6 +219,7 @@ public sealed class Patches
         scorched = new bool[n];
         broken = new bool[n];
         tuned = new Tuned[skins.Count + 1];
+        awake = new ulong[(n + 63) / 64];
         burningNow.Clear();
         finished = true;
         weighedBy = null;
@@ -261,6 +265,27 @@ public sealed class Patches
             };
         }
         lastDryingMs = -1;
+        for (int i = 0; i < Count; i++) Touch(i);
+    }
+
+    public PatchChanges Follow()
+    {
+        var changes = new PatchChanges(Count);
+        followers.Add(changes);
+        return changes;
+    }
+
+    void Wake(int i) => awake[i >> 6] |= 1UL << i;
+
+    void Show(int i)
+    {
+        for (int f = 0; f < followers.Count; f++) followers[f].Mark(i);
+    }
+
+    void Touch(int i)
+    {
+        Wake(i);
+        Show(i);
     }
 
     public static int DryingPerStep(float drying, float stepSeconds = 0.25f) => Mathf.Max(0, Mathf.RoundToInt(drying * stepSeconds * 1000f));
@@ -271,7 +296,6 @@ public sealed class Patches
 
     public void Step(int dryingMs)
     {
-        int n = Count;
         if (dryingMs != lastDryingMs)
         {
             for (int s = 0; s < tuned.Length; s++) tuned[s].dryStep = Mathf.Max(0, Mathf.RoundToInt(dryingMs * tuned[s].dries));
@@ -283,46 +307,68 @@ public sealed class Patches
             for (int k = linkStart[p]; k < linkStart[p + 1]; k++)
             {
                 int q = linkTo[k];
-                if (!burning[q] && !burnt[q] && !broken[q]) inflow[q] += give * linkWeight[k] / PatchMaterial.WeightOne;
+                if (burning[q] || burnt[q] || broken[q]) continue;
+                inflow[q] += give * linkWeight[k] / PatchMaterial.WeightOne;
+                Wake(q);
             }
         }
         burningNow.Clear();
-        for (int i = 0; i < n; i++)
+        for (int word = 0; word < awake.Length; word++)
         {
-            ref readonly Tuned m = ref tuned[sk[i]];
-            int h = heat[i] + inflow[i];
-            inflow[i] = 0;
-            h -= h >> coolShift;
-            var w = (Wetness)wet[i];
-            if (w == Wetness.Soaked && pitch[i] == 0) h = Mathf.Min(h, m.soakedCap);
-            heat[i] = h;
-            if (burning[i])
+            ulong left = awake[word];
+            for (int i = word << 6; left != 0; i++, left >>= 1)
             {
-                if (++burnStep[i] >= m.burnSteps)
-                {
-                    burning[i] = false;
-                    burnt[i] = true;
-                }
-                else burningNow.Add(i);
-                continue;
-            }
-            if (burnt[i] || broken[i]) continue;
-            if (h >= m.scorchAt) scorched[i] = true;
-            if (h >= CatchOf(i, w))
-            {
-                if (w == Wetness.Damp && pitch[i] == 0 && (dryMs[i] += m.heatDriesMs) < m.dampDryMs) continue;
-                Catch(i);
-                continue;
-            }
-            if (w != Wetness.Dry && m.dryStep > 0 && (dryMs[i] += m.dryStep) >= (w == Wetness.Damp ? m.dampDryMs : m.soakedDryMs))
-            {
-                wet[i] = (byte)(w - 1);
-                dryMs[i] = 0;
+                if ((left & 1) == 0) continue;
+                if (!StepOne(i)) awake[word] &= ~(1UL << i);
             }
         }
         BurningCount = burningNow.Count;
         Steps++;
         Seconds += StepSeconds;
+    }
+
+    bool StepOne(int i)
+    {
+        ref readonly Tuned m = ref tuned[sk[i]];
+        int was = heat[i], h = was + inflow[i];
+        inflow[i] = 0;
+        h -= h >> coolShift;
+        var w = (Wetness)wet[i];
+        if (w == Wetness.Soaked && pitch[i] == 0) h = Mathf.Min(h, m.soakedCap);
+        heat[i] = h;
+        bool cools = h >> coolShift != 0;
+        if (h != was || burning[i]) Show(i);
+        if (burning[i])
+        {
+            if (++burnStep[i] < m.burnSteps)
+            {
+                burningNow.Add(i);
+                return true;
+            }
+            burning[i] = false;
+            burnt[i] = true;
+            return cools;
+        }
+        if (burnt[i] || broken[i]) return cools;
+        if (h >= m.scorchAt && !scorched[i])
+        {
+            scorched[i] = true;
+            Show(i);
+        }
+        if (h >= CatchOf(i, w))
+        {
+            if (w == Wetness.Damp && pitch[i] == 0 && (dryMs[i] += m.heatDriesMs) < m.dampDryMs) return true;
+            Catch(i);
+            return true;
+        }
+        if (w == Wetness.Dry) return cools;
+        if (m.dryStep > 0 && (dryMs[i] += m.dryStep) >= (w == Wetness.Damp ? m.dampDryMs : m.soakedDryMs))
+        {
+            wet[i] = (byte)(w - 1);
+            dryMs[i] = 0;
+            Show(i);
+        }
+        return true;
     }
 
     int CatchOf(int i, Wetness w) => w == Wetness.Soaked && pitch[i] == 0 ? int.MaxValue : tuned[sk[i]].catchAt * catchShare[i] / JitterOne;
@@ -335,6 +381,7 @@ public sealed class Patches
         dryMs[i] = 0;
         heat[i] = Mathf.Max(heat[i], tuned[sk[i]].catchAt);
         burningNow.Add(i);
+        Touch(i);
     }
 
     public bool Light(int i)
@@ -345,7 +392,11 @@ public sealed class Patches
         return true;
     }
 
-    public void Heat(int i, float amount) => heat[i] += Mathf.RoundToInt(amount * PatchMaterial.HeatScale);
+    public void Heat(int i, float amount)
+    {
+        heat[i] += Mathf.RoundToInt(amount * PatchMaterial.HeatScale);
+        Touch(i);
+    }
 
     public bool Break(int i)
     {
@@ -357,6 +408,8 @@ public sealed class Patches
             BurningCount = burningNow.Count;
         }
         broken[i] = true;
+        Breaks++;
+        Touch(i);
         return true;
     }
 
@@ -373,6 +426,7 @@ public sealed class Patches
         {
             wet[i] = (byte)to;
             dryMs[i] = 0;
+            Touch(i);
         }
     }
 
@@ -381,6 +435,7 @@ public sealed class Patches
         if (burnt[i]) return;
         pitch[i] = (byte)Mathf.Clamp(Mathf.RoundToInt(rules[PatchRule.PitchDouses]), 1, 255);
         sk[i] = skins.Count;
+        Touch(i);
     }
 
     public bool Pitched(int i) => pitch[i] > 0;
@@ -404,6 +459,7 @@ public sealed class Patches
         dryMs[i] = 0;
         heat[i] = 0;
         BurningCount = burningNow.Count;
+        Touch(i);
     }
 
     public Wetness WetnessOf(int i) => (Wetness)wet[i];
@@ -451,9 +507,11 @@ public sealed class Patches
         pitch[i] = s.pitch;
         burnStep[i] = s.burnStep;
         dryMs[i] = s.dryMs;
+        if (broken[i] != s.broken) Breaks++;
         broken[i] = s.broken;
         inflow[i] = 0;
         sk[i] = s.pitch > 0 ? skins.Count : skinOf[i];
+        Touch(i);
     }
 
     public void Settle(long steps, double seconds)

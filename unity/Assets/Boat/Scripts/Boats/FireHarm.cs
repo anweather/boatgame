@@ -11,6 +11,8 @@ public sealed class FireHarm
     readonly int[][] sailPatches;
     readonly Patches.Skin[] masts;
     readonly float[] smokedAt;
+    readonly PatchChanges changes;
+    readonly List<int> changed = new();
     readonly bool[] down;
     readonly double[] fellAt;
 
@@ -28,6 +30,7 @@ public sealed class FireHarm
         this.sails = sails ?? new Sail[0];
         smokedAt = new float[set.Count];
         System.Array.Fill(smokedAt, -1f);
+        changes = set.Follow();
         int count = Mathf.Max(1, Mathf.Max(this.sails.Length, mastCount));
         var bySail = new List<int>[count];
         for (int m = 0; m < count; m++) bySail[m] = new List<int>();
@@ -50,7 +53,7 @@ public sealed class FireHarm
     public void Watch()
     {
         float now = Seconds;
-        for (int i = 0; i < smokedAt.Length; i++)
+        foreach (int i in changes.Take(changed))
         {
             if (smokedAt[i] >= 0f || !set.Smokes(i) && !set.Caught(i)) continue;
             smokedAt[i] = now;

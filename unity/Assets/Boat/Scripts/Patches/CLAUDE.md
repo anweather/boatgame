@@ -26,6 +26,10 @@ The study behind it: `docs/design/studies/5e-effects-engine.md`; the user's answ
 - **`Rules`** and the **dials**: see "Every number is data" below.
 - **`Step(drying)`**: one step of `StepSeconds` (0.25 s). `Drying(sun, wind)` is 1 in full sun and a fresh breeze, 0.15
   at night in a calm; 0 while it rains (the caller's).
+  It walks only the patches awake (#1674): warm, wet, burning or touched since the last step, in their order, so the sums
+  are the same (`core/Tests.Integration.Patches/PatchesAwakeTests.cs`). **Every new way to change a patch ends in `Touch(i)`**,
+  or the step and the drawing never see it. `Follow()` gives a `PatchChanges`: `Take` lists the patches whose look changed since
+  the last `Take` (the ship's drawing, `FireHarm.Watch`); a drying clock alone is not told. `Breaks` counts changes of broken.
 - **What a caller does:** `Light(i)` (a dry patch only), `Heat(i, amount)` (a flame held: a damp patch dries off under
   it, a soaked one only steams), `Wet(i, to)` (raises a step; soaking a burning patch puts it out), `Douse(i)` (water on
   it: soaked and out).

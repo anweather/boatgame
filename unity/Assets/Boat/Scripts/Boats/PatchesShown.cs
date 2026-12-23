@@ -54,7 +54,9 @@ public class PatchesShown : MonoBehaviour
     SeaOverHoles seaOver;
     Vector3[] seaFlow;
     bool[] isHull, nearBreak;
-    int breaksSeen = -1;
+    int breaksSeen = -1, breaksDrawn = -1;
+    PatchChanges looks;
+    readonly List<int> looked = new();
     ParticleSystem spurt;
     GameObject pieces;
     Material splinterWood;
@@ -170,6 +172,7 @@ public class PatchesShown : MonoBehaviour
     void Make()
     {
         Set = BoatPatches.Ship();
+        looks = Set.Follow();
         Weather = new PatchWeather(Set);
         Soak = new BoatSoak(Weather, Set, true);
         Fire = new PatchFire(Weather);
@@ -416,8 +419,13 @@ public class PatchesShown : MonoBehaviour
     {
         using var cost = Cost.Of("PatchesShown.Write");
         int count = 0;
-        NearBreaks();
-        for (int i = 0; i < Set.Count; i++)
+        if (Set.Breaks != breaksDrawn)
+        {
+            breaksDrawn = Set.Breaks;
+            NearBreaks();
+            looks.MarkAll();
+        }
+        foreach (int i in looks.Take(looked))
         {
             var c32 = Of(i);
             uint v = (uint)(c32.r | (c32.g << 8) | (c32.b << 16) | (c32.a << 24));

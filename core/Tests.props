@@ -507,6 +507,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Patches/VillageKeptTests.cs" Project="integration.patches" Why="the village's burnt huts and dock (land) kept in a save and sent to a joiner by name (X30), the smokehouse laid clear of the huts" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Patches/PatchFireTests.cs" Project="integration.patches" Why="fire on the ship's patches (boats, boatplan) under the sky's weather and the sea's spray (sky, sea)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Patches/PatchPackTests.cs" Project="integration.patches" Why="the ship's, the raft's and a hut's patches (boats, land) packed into the save (save) and struck by the mast's lightning" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Patches/PatchesAwakeTests.cs" Project="integration.patches" Why="the patches' own step (patches) proved on the ship's cut (boats)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Patches/PatchRulesTests.cs" Project="integration.patches" Why="the patches' rules proved on the ship's and the dugout's real patches (boats, boatplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Patches/PatchWeatherTests.cs" Project="integration.patches" Why="rain, spray and sun on the boats' patches (boats) from the sky's weather and the sea (sky, sea)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Patches/PatchesTests.cs" Project="patches" />
