@@ -22,6 +22,12 @@ export function assembliesOf(files, read) {
   return all;
 }
 
+export function likestOf(a, all, known) {
+  const packages = (x) => (x?.references ?? []).filter((r) => !all.has(r)), wants = packages(a);
+  const missing = (n) => { const has = new Set(packages(all.get(n))); return wants.filter((r) => !has.has(r)).length; };
+  return [...known].filter((n) => all.has(n) && all.get(n).editorOnly === a.editorOnly).sort((x, y) => missing(x) - missing(y) || packages(all.get(x)).length - packages(all.get(y)).length)[0];
+}
+
 export const needsOf = (a, all) => a.references.filter((r) => all.get(r)?.sources.length);
 
 export function wantedOf(all, { tests = false, only = null, built = false } = {}) {
