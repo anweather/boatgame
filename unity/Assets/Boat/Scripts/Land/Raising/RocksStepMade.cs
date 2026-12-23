@@ -28,7 +28,7 @@ public sealed partial class RocksStep : RaisingStep
         if (g.rocks.verts != null && g.rocks.tris != null) g.cut = CutOf(g.rocks);
     }
 
-    static List<Cut> CutOf(IslandRocks.Made rocks)
+    public static List<Cut> CutOf(IslandRocks.Made rocks)
     {
         var cut = new List<Cut>();
         foreach (var piece in DrawnRocks.Cut(rocks.verts, rocks.tris)) cut.Add(Piece(piece, rocks));

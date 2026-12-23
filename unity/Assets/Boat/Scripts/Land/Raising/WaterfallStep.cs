@@ -8,7 +8,7 @@ public sealed partial class WaterfallStep : RaisingStep
         public Mesh sheet, pool, stream, mist;
     }
 
-    static readonly int ClockId = Shader.PropertyToID("_FallsClock"), FootId = Shader.PropertyToID("_FallsFoot"), KindId = Shader.PropertyToID("_Kind");
+    static readonly int ClockId = Shader.PropertyToID("_FallsClock"), FootId = Shader.PropertyToID("_FallsFoot"), KindId = Shader.PropertyToID("_Kind"), WritesId = Shader.PropertyToID("_Writes");
 
     Material sheet, pool, stream, mist;
 
@@ -19,6 +19,7 @@ public sealed partial class WaterfallStep : RaisingStep
             sheet = Kind(islands.fallsWater, 0f);
             pool = Kind(islands.fallsWater, 1f);
             stream = Kind(islands.fallsWater, 2f);
+            if (SteppedStreams.On) stream.SetFloat(WritesId, 1f);
         }
         if (islands.fallsMist != null && mist == null) mist = new Material(islands.fallsMist) { hideFlags = HideFlags.DontSave };
     }

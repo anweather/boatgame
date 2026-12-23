@@ -65,6 +65,12 @@ the land. It references only `Boat.World` (and `Boat.Analyzers`); the core compi
   `Clear` (0.5 m) above the ground now where that ground rose more than `Rose` (5 cm) above the ground it was made on
   and the place is under it, and never moves a place on the kept ground (`OnKeptGround`, `GrownHome.KeptBy`). Read by
   the menu's load (`../Play/CLAUDE.md`, save version 25); tests `core/Tests.Integration.Save/OldSavesOnTheGrownHomeTests.cs`.
+- `SteppedStream`, `SteppedStreams` (experiment #1151, off by default; `-stepped-streams`): an island's streams with
+  their fall gathered into drops and nearly level runs from the seed, each point with its level, width, depth, speed and
+  white. Read by the ground's fine skin (`../Land/Raising/GroundStepMade.cs`: the areas and the ground cut there), the
+  stream's ribbon (`WaterfallStepMade.cs`) and `SteppedStreamsStep` (stones at the lips, what stands there set down
+  again). Off, each hands back what it was handed. Tests `core/Tests.Landplan/SteppedStreamsTests.cs`,
+  `core/Tests.Land/SteppedStreamsStepTests.cs`; the answer: `docs/research/experiments/1151-stepped-streams/README.md`.
 - `Laying` (C155, the glossary's dressing's anchor): every grid and ray that lays what stands on an island (`PalmGroves`,
   `IslandRocks` with its headland boulders and the stones by the path, `BeachPlants` and its wash-up spots,
   `InlandPlants`, the look's `ShoreFlora`, `GardenFlora` and `FallenPalms`, the life's reef patches, the land's

@@ -72,8 +72,8 @@ public sealed partial class GroundStep : RaisingStep
             for (int i = 0; i < n; i++) island.normals[j * n + i] = GrassPlan.GroundNormal(island.heights, n, step, i, j);
         });
         var g = island.Of<Made>();
-        var areas = laying?.Result;
-        g.skin = areas != null && areas.Count > 0 ? FineGround.Of(areas, island.heights, island.colors, n, step, plan.half, plan.centre, plan.DrawnFine) : null;
+        var areas = SteppedStreams.Areas(plan, laying?.Result);
+        g.skin = areas != null && areas.Count > 0 ? FineGround.Of(areas, island.heights, island.colors, n, step, plan.half, plan.centre, SteppedStreams.Ground(plan)) : null;
         if (g.skin != null && !g.skin.Any) g.skin = null;
         island.fine = g.skin;
         System.Func<int, int, bool> fineHole = g.skin == null ? null : g.skin.Holds;

@@ -617,6 +617,12 @@ and the sailing word follows once in brackets.
   behind the fall** is the hollow worn into soft beds under a fall's hard cap, deep enough to walk behind the water
   (`ForestCliffs`, `docs/design/studies/cliffs.md`).
 
+**Stepped stream**, its **drops**, their **lip** and **foot**, and its **runs** (experiment #1151)
+: A stream whose bed falls in steps (`SteppedStream`, behind `-stepped-streams`): its fall gathered into short **drops**
+  (0.5 to 1.5 m), the water nearly level on the **run** between two of them, where it lies wide, deep, slow and calm. A
+  drop's **lip** is the edge the water leaves by, set with stones, its **foot** where it lands, white. Not the falls
+  (one fall of 20 m or more into its own pool), nor a fish's **run** on the line.
+
 **The sea's reach**, **embankment**, **boardwalk** and **mooring**
 : How high the sea runs up a great city's shore (C41, `CityShore`): the game has no tide, so it is the surf's highest
   run-up, 1.2 m (0.4 of a 4 m sea), less only inside a reef away from the channel the city dredged through it. No street,

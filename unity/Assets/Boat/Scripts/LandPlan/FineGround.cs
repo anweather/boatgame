@@ -60,17 +60,14 @@ public sealed class FineGround
         var g = new FineGround(n, step, half);
         if (areas == null || areas.Count == 0) return g;
         float corner = step * 0.70711f;
-        for (int j = 0; j < n - 1; j++)
-            for (int i = 0; i < n - 1; i++)
-            {
-                var mid = centre + new Vector2(-half + (i + 0.5f) * step, -half + (j + 0.5f) * step);
-                foreach (var a in areas)
-                    if (a.Outside(mid) - corner <= Margin)
-                    {
-                        g.cells.Add(j * n + i);
-                        break;
-                    }
-            }
+        foreach (var a in areas)
+        {
+            var from = a.centre - centre + new Vector2(half, half);
+            float reach = new Vector2(a.wide, a.deep).magnitude * 0.5f + corner + Margin + step;
+            for (int j = Mathf.Max(0, Mathf.FloorToInt((from.y - reach) / step)); j < Mathf.Min(n - 1, (from.y + reach) / step); j++)
+                for (int i = Mathf.Max(0, Mathf.FloorToInt((from.x - reach) / step)); i < Mathf.Min(n - 1, (from.x + reach) / step); i++)
+                    if (a.Outside(centre + new Vector2(-half + (i + 0.5f) * step, -half + (j + 0.5f) * step)) - corner <= Margin) g.cells.Add(j * n + i);
+        }
         g.Make(heights, coarse, centre, truth);
         g.Grassless(areas, centre);
         return g;
@@ -157,6 +154,34 @@ public sealed class FineGround
             foreach (var a in areas) on = Mathf.Max(on, Mathf.Clamp01(-a.Outside(world) / Step));
             grassless[m] = Mathf.Max(earth[m] * (1f - LipGrass * Lip(m)), on);
         }
+    }
+
+    public FineGround Near(Vector2 local, float within)
+    {
+        var g = new FineGround(n, step, half);
+        var at = new int[verts.Length];
+        var kept = new List<int>();
+        var t = new List<int>();
+        for (int m = 0; m < tris.Length; m += 3)
+        {
+            var v = verts[tris[m]];
+            if ((new Vector2(v.x, v.z) - local).sqrMagnitude > within * within) continue;
+            for (int c = m; c < m + 3; c++)
+            {
+                if (at[tris[c]] == 0)
+                {
+                    kept.Add(tris[c]);
+                    at[tris[c]] = kept.Count;
+                }
+                t.Add(at[tris[c]] - 1);
+            }
+        }
+        g.verts = kept.ConvertAll(o => verts[o]).ToArray();
+        g.normals = kept.ConvertAll(o => normals[o]).ToArray();
+        g.colors = kept.ConvertAll(o => colors[o]).ToArray();
+        g.grassless = kept.ConvertAll(o => grassless[o]).ToArray();
+        g.tris = t.ToArray();
+        return g;
     }
 
     public float Lip(int m)

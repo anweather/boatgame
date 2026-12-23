@@ -1,0 +1,12 @@
+# Experiment #1151: the forest island's stream below its falls and home's first and third streams, today and with their beds in steps (-stepped-streams), from the same eyes, and two films, since the water's speed shows only moving. Off, then on:
+# node tools/views/views.mjs tools/views/near/e1151-stepped-streams-views.txt unity/Builds/pictures/E1151/off
+# node tools/views/views.mjs tools/views/near/e1151-stepped-streams-views.txt unity/Builds/pictures/E1151/on --game -stepped-streams
+# name hour place yaw pitch fov weather with near
+home-third-up 12 ground:-1305.7,261.8,1.7 170 -4 60 humidity=0.25 - -
+home-first-up 12 ground:-316.9,203.4,1.7 297 -6 60 humidity=0.25 - -
+forest-up 12 stream:126,1.7,3,-8 island -4 60 humidity=0.25 - -
+forest-beach 12 stream:149,1.7,-3,-8 island 0 60 humidity=0.25 - -
+forest-down 12 stream:138,1.7,-3,8 island -18 60 humidity=0.25 - -
+forest-lip 12 stream:124.7,1.7,2.6,-4.5 island -18 60 humidity=0.25 - -
+home-film 12 ground:-1305.7,261.8,1.7 170 -4 60 humidity=0.25,film=6 - -
+forest-film 12 stream:126,1.7,3,-8 island -4 60 humidity=0.25,film=6 - -

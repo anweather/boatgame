@@ -1,15 +1,16 @@
-// The forest island's falling and running water (B151, WaterfallStep): _Kind 0 the falling sheet, thin and broken into ropes that run down it on the world's clock with the world seen between them, a veil of spray between, lit through when the sun is behind it and thicker on the eye from far off; 1 the pool, dark water that mirrors the sky at a low angle, churned white where the fall strikes it, lace of foam carried out from there over a rippled, glinting surface; 2 the stream, the same water running down its bed, streaked white where it runs steep; lit by the sky and the sun as they are now, and hazed with distance.
+// The forest island's falling and running water (B151, WaterfallStep): _Kind 0 the falling sheet, thin and broken into ropes that run down it on the world's clock with the world seen between them, a veil of spray between, lit through when the sun is behind it and thicker on the eye from far off; 1 the pool, dark water that mirrors the sky at a low angle, churned white where the fall strikes it, lace of foam carried out from there over a rippled, glinting surface; 2 the stream, the same water running down its bed, streaked white where it runs steep (Stepped, experiment #1151, -stepped-streams: where its bed falls in steps, its streaks and small ripples carried at the water's own speed there, glassy on a level run and white on a drop, its depth written so a drop is not seen through the run before it); lit by the sky and the sun as they are now, and hazed with distance.
 Shader "Boat/Falls Water"
 {
     Properties
     {
         [HideInInspector] _Kind ("", Float) = 0
+        [HideInInspector] _Writes ("", Float) = 0
     }
     SubShader
     {
         Tags { "Queue" = "Transparent" "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" }
         Blend SrcAlpha OneMinusSrcAlpha
-        ZWrite Off
+        ZWrite [_Writes]
         Cull Off
 
         Pass
@@ -70,6 +71,18 @@ Shader "Boat/Falls Water"
                 return albedo * (sky * 1.1 + _MainLightColor.rgb * (0.35 + 0.4 * saturate(abs(dot(n, sun)))));
             }
 
+            float Stepped(Varyings i, float clock, float spread, inout float3 n)
+            {
+                clip(i.color.a - 0.02);
+                float across = i.uv.x, white = i.more.x, run = i.more.y - clock * 1.6;
+                float streaks = Noise(float2(across * 2.5, run * 0.5)) * Noise(float2(across * 5.0 + 7.0, run * 1.3));
+                float2 q = float2(across * 2.2, run * 1.1);
+                float h = Noise(q), rough = (0.16 + 0.5 * white) * saturate(1.5 - spread * 2.0);
+                float2 slope = float2(h - Noise(q + float2(0.3, 0.0)), h - Noise(q + float2(0.0, 0.3))) * rough;
+                n = normalize(normalize(i.normal) + float3(slope.x, 0.0, slope.y));
+                return saturate(streaks * (0.25 + 2.5 * white) - 0.1 + 0.45 * white * white);
+            }
+
             half4 Frag(Varyings i) : SV_Target
             {
                 float clock = _FallsClock;
@@ -122,10 +135,15 @@ Shader "Boat/Falls Water"
                 }
                 else
                 {
-                    float run = i.uv.y - clock * 1.6;
-                    float across = i.uv.x;
-                    float streaks = Noise(float2(across * 2.5, run * 0.5)) * Noise(float2(across * 5.0 + 7.0, run * 1.3));
-                    foam = saturate(streaks * (0.35 + 2.4 * i.more.x) - 0.1 + 0.45 * i.more.x * i.more.x);
+                    float spread = length(fwidth(i.uv));
+                    if (i.more.w > 0.5) foam = Stepped(i, clock, spread, n);
+                    else
+                    {
+                        float run = i.uv.y - clock * 1.6;
+                        float across = i.uv.x;
+                        float streaks = Noise(float2(across * 2.5, run * 0.5)) * Noise(float2(across * 5.0 + 7.0, run * 1.3));
+                        foam = saturate(streaks * (0.35 + 2.4 * i.more.x) - 0.1 + 0.45 * i.more.x * i.more.x);
+                    }
                 }
                 float3 bounced = reflect(view, n);
                 float fresnel = 0.03 + 0.97 * pow(1.0 - saturate(dot(-view, n)), 5.0);

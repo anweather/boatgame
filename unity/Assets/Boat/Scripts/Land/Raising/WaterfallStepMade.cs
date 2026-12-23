@@ -20,6 +20,7 @@ public sealed partial class WaterfallStep : RaisingStep
     {
         if (island.plan.tall != null) island.Of<Made>().shape = FallsShape.Of(island.plan, (xz) => Drawn(island, xz));
         else if (island.plan.Grown != null) island.Of<Made>().shape = FallsShape.OfGrown(island.plan, (xz) => Drawn(island, xz));
+        if (SteppedStreams.On && island.Of<Made>().shape is { } shape) SteppedStreams.Ribbon(shape, island.plan, (xz) => SteppedStreams.Drawn(island.fine, xz - island.plan.centre, Drawn(island, xz)));
     }
 
     public static float Drawn(RaisedIsland island, Vector2 xz)

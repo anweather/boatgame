@@ -138,7 +138,7 @@ public static class GrassPlan
                     tris.Add(ta); tris.Add(tc); tris.Add(tb);
                     tris.Add(tb); tris.Add(tc); tris.Add(td);
                 }
-            if (fine != null) Fine(fine, local, reach + step);
+            if (fine != null) Fine(SteppedStreams.On ? fine.Near(local, reach + step) : fine, local, reach + step);
         }
 
         void Fine(FineGround fine, Vector2 local, float within)

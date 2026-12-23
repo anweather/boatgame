@@ -230,6 +230,7 @@ public static class CommandLine
         new("-sound-3", "sound", "off: the recipes made from numbers (T181)", "T181"),
         new("-start-hour", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-started-new", "menu", "off"),
+        new("-stepped-streams", "landplan", "off: each stream's bed at an even grade, its water one width and one speed", "#1151"),
         new("-storm-deed", "player", "off"),
         new("-storm-in", "sky", "unset: the weather's own"),
         new("-storm-line", "sky", "off", "#1293"),
