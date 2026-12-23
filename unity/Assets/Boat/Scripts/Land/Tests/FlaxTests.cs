@@ -24,8 +24,8 @@ public class FlaxTests
         var home = IslandPlan.Home(1);
         var isle = Flax.FirstIsland(1);
         Assert.AreEqual(IslandKind.High, isle.kind);
-        Assert.Less(isle.centre.x, home.centre.x - 5000f, "to the west");
-        Assert.AreEqual(5900f, (isle.centre - home.centre).magnitude, 300f, "about 5.9 km off");
+        Assert.Less(isle.centre.x, World.HomeCentre.x - 5000f, "to the west");
+        Assert.AreEqual(5900f, (isle.centre - World.HomeCentre).magnitude, 300f, "about 5.9 km off the village");
         Assert.AreEqual(0, Flax.Stands(home).Count, "none on the home island");
         Assert.AreEqual(0, Flax.Stands(IslandPlan.Wreck(1)).Count, "none on the starting island");
         foreach (var at in Flax.Stands(isle))
