@@ -188,6 +188,7 @@ public partial class PauseMenu
                 o.PutBack(at.aboard ? on : null, at.aboard ? at.feet : at.standing, at.yaw);
             }
         }
+        CrewChart.GiveTheOldTrack();
         loading = false;
     }
 }

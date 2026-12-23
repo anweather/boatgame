@@ -169,7 +169,7 @@ public class ChartKeptAndSeenTests
         Assert.AreEqual(AskBoat.Ship, back.slowest);
         Assert.AreEqual(chart.crewX, back.crewX);
         Assert.AreEqual(chart.DaySail, back.span.daySail);
-        Assert.AreEqual(ChartSaved.Read.Newer, ChartSaved.Parse("chart 3\n", Seed, null, out _), "one version past ours");
+        Assert.AreEqual(ChartSaved.Read.Newer, ChartSaved.Parse("chart 4\n", Seed, null, out _), "one version past ours");
     }
 
     [Test]

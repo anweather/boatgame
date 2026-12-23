@@ -200,4 +200,16 @@ public class PlayerWatchTests
         Assert.That(StormArrivalLog.Goes(log.Arrived, 250.0, 60.0), Is.True);
         Assert.That(StormArrivalLog.Goes(log.Arrived, 260.0, 60.0), Is.False);
     }
+
+    [Test]
+    public void TheCrewWasLastOnTheBoatTheyStandOnElseTheOneNearestTheTracksEnd()
+    {
+        var afloat = new[] { ("Raft", new Vector2(0f, 0f)), ("Ship", new Vector2(900f, 0f)) };
+        Assert.AreEqual("Raft", CrewChartFeed.LastOn("Raft", new Vector2(800f, 0f), afloat));
+        Assert.AreEqual("Ship", CrewChartFeed.LastOn(null, new Vector2(800f, 0f), afloat));
+        Assert.IsNull(CrewChartFeed.LastOn(null, Vector2.zero, System.Array.Empty<(string, Vector2)>()));
+        Assert.IsTrue(CrewChartFeed.Holds(true, true), "my own sheet shows my own way");
+        Assert.IsFalse(CrewChartFeed.Holds(false, true), "a mate's sheet shows theirs");
+        Assert.IsTrue(CrewChartFeed.Holds(false, false), "a sheet on its lectern shows its reader's");
+    }
 }

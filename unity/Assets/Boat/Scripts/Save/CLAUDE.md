@@ -52,7 +52,7 @@ puts the world back from it.
   word gives the same digits as none. **That word is not fixed:** it is whatever lies in memory past the table, and it changes from one Editor run to the next. After a restart of the PC (2026-11-20) 342 of 39,907 numbers were written otherwise by Unity than by the core (14 beyond the last digit), and Unity's own text read back to a different double for 143 of them (at most 2 steps of the last bit): JsonUtility itself does not keep a double whole. The Editor's Mono `"R"` does not always read back to the same double:
   pass a number's bits, not its text, when comparing.
 - **The chart's own section (H10, H12, version 23):** `SaveGame.chart` holds the crew's chart as one text written by
-  `ChartSaved` (`../Chart/ChartSaved.cs`) with its own `ChartSaved.Version` (2), parsed and brought up there; an older
+  `ChartSaved` (`../Chart/ChartSaved.cs`) with its own `ChartSaved.Version` (3; a track a boat since #1665), parsed and brought up there; an older
   save's field is empty, which `ChartSaved.Parse` reads as `Empty`, a new chart (`ChartKept` says whether the save
   held one). `SaveGameTests.TheCrewsChartIsAFieldOfTheSaveAndAnOlderSavesIsANewChart`. The menu saves it from
   `CrewChart.SaveText` and loads it by `CrewChart.Load` (H11).

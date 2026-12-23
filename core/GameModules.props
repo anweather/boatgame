@@ -443,6 +443,7 @@
     <GameModuleFile Include="$(Game)Chart/ChartSaved.cs"                                 Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartSettings.cs"                              Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartSpan.cs"                                  Module="chart" />
+    <GameModuleFile Include="$(Game)Chart/ChartTrack.cs"                                 Module="chart" />
     <GameModuleFile Include="$(Game)Asks/AskPlaces.cs"                                   Module="asks" />
     <GameModuleFile Include="$(Game)Asks/AskToken.cs"                                    Module="asks" />
     <GameModuleFile Include="$(Game)Asks/AsksSaved.cs"                                   Module="asks" />
