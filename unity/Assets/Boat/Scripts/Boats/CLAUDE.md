@@ -1326,3 +1326,10 @@ A scene of just the boats, to tweak and film them without the whole game: `Scene
   a coil, Pail a pail, Peg and Mouthpiece a peg, Horn a horn, Cleat a cleat, Line a hank, Cloth a pennant. Other
   rounds are a tapered worked pole, other parts a bevelled block. Each fitting is a closed shape facing outward
   (`BoatFittingsTests`).
+
+## Ice aboard (W24, D57)
+
+`IceAboard` (plain, in the core; no boat in play has one yet) is a boat's ice, an `IceStack` a bay of her `Stowage`: `Step(weather, seconds, bilge)`
+melts it, pouring what drains inboard into her bilge weight for weight (`ToTheBilge`; `OffTheDeck` ran off), `Weigh(weight)` loads each stack on her
+`BoatWeight` where it lies, `Save` and `Load` keep it by her name. To put it in play: `BoatAfloat`'s weighing calls `Weigh`, whoever runs
+her steps it, and a resting ship must be stirred while her ice melts, as her step and bilge are skipped. `core/Tests.Boats/IceAboardTests.cs`.

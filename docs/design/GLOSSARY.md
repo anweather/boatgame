@@ -1605,7 +1605,8 @@ and the sailing word follows once in brackets.
 : What ice is wrapped in to slow its melt: a cover, below deck, straw, sawdust.
 
 **Stowage** (D57)
-: A boat's room for cargo. Not the **hold**, which is how much water she takes before she is full.
+: A boat's room for cargo. Not the **hold**, which is how much water she takes before she is full. A **bay** is one place
+  in it (the ship's lower deck, a canoe's bottom); the blocks laid in a bay make one **stack**, which melts as one body.
 
 **Warmth** (the world's, D57)
 : The air's temperature at a place and hour: by latitude, the local hour, sun or cloud and height; the sea's lags it.

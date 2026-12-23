@@ -71,6 +71,15 @@ crew's hoards, and is only moved: `Economy.Coins(crew's hoards)` is the same at 
 - `Journal.Claim(ask, at, into, giversChest)` is the closed claim; the old `Claim(ask, at, into)` and `Stall` still
   make coins from nothing and are for the game to retire once it uses the economy.
 
+## Ice sold by the warmth (W24, D57)
+
+`IceTrade`: ice is a good in units of 20 kg (`Goods`, worth 2). A settlement pays for it by `iceHeatMilli`, which the game sets once from where it lies
+(`IceTrade.HeatMilli(place)`: 0 where the day's mean is 15 degrees or less, 1000 at home, 2000 on the sand coast; unset it buys none).
+`IceTrade.Sell(economy, place, stack, into)` weighs a stack and sells what the chest can spare for, the rest staying aboard; the glut is the
+market's own (`IceTrade.UsedMilli` a person a day). In the core's world 2 t fetch 663 bronze at a city as warm as home, 1,327 on the coast. Straw and
+sawdust are goods too (worth 1), but no island gives them yet. A barter village does not take ice. `Provisions.Eat(mouths, iceKg)` keeps the food on ice longer
+(`IceKeeps`). `core/Tests.Goals/IceTradeTests.cs`.
+
 ## Things to spend on (K27)
 
 The owner's ruling (2026-11-25): "Give the crew things to spend on", the world staying closed. Every coin spent goes

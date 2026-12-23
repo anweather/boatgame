@@ -38,4 +38,35 @@ public class CaughtFishSaltTests
         Assert.AreEqual(0.99f, salt, "no salt spent when there is too little");
         Assert.AreEqual(Freshness.Fresh, tooLittle.At(0.0));
     }
+
+    [Test]
+    public void OnIceItAgesAtAQuarterOfThePace()
+    {
+        var f = Snapper();
+        for (int m = 0; m < 300; m++) f.Chill(m * M, (m + 1) * M);
+        Assert.AreEqual(Freshness.GoingOff, f.At(300 * M), "five hours on ice is an hour and a quarter off it");
+        Assert.AreEqual(Freshness.Fresh, Iced(150).At(150 * M));
+        Assert.AreEqual(Freshness.GoingOff, Iced(359).At(359 * M));
+        Assert.AreEqual(Freshness.Spoiled, Iced(360).At(360 * M));
+    }
+
+    static CaughtFish Iced(double minutes)
+    {
+        var f = Snapper();
+        f.Chill(0.0, minutes * M);
+        return f;
+    }
+
+    [Test]
+    public void TheSameTimeOnIceCountsOnceAndIceBringsNoFishBack()
+    {
+        var twice = Snapper();
+        twice.Chill(0.0, 60 * M);
+        twice.Chill(0.0, 60 * M);
+        Assert.AreEqual(Freshness.Spoiled, twice.At((60 + 75) * M));
+        Assert.AreEqual(Freshness.GoingOff, twice.At((60 + 74) * M));
+        var late = Snapper();
+        late.Chill(95 * M, 400 * M);
+        Assert.AreEqual(Freshness.Spoiled, late.At(400 * M));
+    }
 }

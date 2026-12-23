@@ -201,6 +201,11 @@ public class SaveGameTests
         if (version >= 29) n.Add("shipHoled", ShipHoled);
         if (version >= 30) n.Add("canoeTiedTo", CanoeTiedTo).Add("canoeTieLength", CanoeTieLength).Add("canoeWater", CanoeWater).Add("canoeAnchorOut", CanoeAnchorOut).Add("canoeAnchorStone", V3(CanoeAnchorStone)).Add("canoeAnchorOnBed", true);
         if (version >= 32) n.Add("chafedLines", new object[] { new Node().Add("boat", "Ship").Add("mast", 1).Add("chafe", ChafeWorn).Add("parted", true).Add("knots", 2) });
+        if (version >= 34)
+        {
+            n.Add("iceAboard", new object[] { new Node().Add("boat", "Ship").Add("bay", "lower deck").Add("size", V3(IceSize)).Add("worn", IceWorn).Add("rounded", IceRounded).Add("wrap", 1).Add("wraps", 9).Add("covered", true) });
+            n.Add("iceTaken", new object[] { new Node().Add("piece", IcePiece).Add("blocks", 2) });
+        }
         return Text(n);
     }
 
@@ -344,6 +349,11 @@ public class SaveGameTests
             e.canoeAnchorOnBed = true;
         }
         if (version >= 32) e.chafedLines = new List<ChafeSaved> { new ChafeSaved { boat = "Ship", mast = 1, chafe = ChafeWorn, parted = true, knots = 2 } };
+        if (version >= 34)
+        {
+            e.iceAboard = new List<IceSaved> { new IceSaved { boat = "Ship", bay = "lower deck", size = IceSize, worn = IceWorn, rounded = IceRounded, wrap = 1, wraps = 9, covered = true } };
+            e.iceTaken = new List<IceTakenSaved> { new IceTakenSaved { piece = IcePiece, blocks = 2 } };
+        }
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
@@ -447,6 +457,27 @@ public class SaveGameTests
         Assert.AreEqual(CanoeAnchorOut, again.canoeAnchorOut);
         Assert.AreEqual(CanoeAnchorStone, again.canoeAnchorStone);
         Assert.IsTrue(again.canoeAnchorOnBed);
+    }
+
+    static readonly Vector3 IceSize = new Vector3(2f, 1f, 2f);
+    const double IceWorn = 0.125;
+    const float IceRounded = 0.25f;
+    const long IcePiece = (1L << 40) | (77L << 20) | 5L;
+
+    [Test]
+    public void TheIceAboardIsKeptAndAnOlderSaveHasNone()
+    {
+        var older = SaveGame.Parse(OldSave(33), Json, out _);
+        Assert.IsFalse(older.IceAboardKept);
+        Assert.IsEmpty(older.iceAboard);
+        Assert.IsEmpty(older.iceTaken);
+        var again = SaveGame.Parse(Json.Write(SaveGame.Parse(OldSave(SaveGame.Version), Json, out _)), Json, out _);
+        Assert.IsTrue(again.IceAboardKept);
+        Assert.AreEqual(IceSize, again.iceAboard[0].size);
+        Assert.AreEqual(IceWorn, again.iceAboard[0].worn);
+        Assert.AreEqual(9, again.iceAboard[0].wraps);
+        Assert.AreEqual(IcePiece, again.iceTaken[0].piece);
+        Assert.AreEqual(2, again.iceTaken[0].blocks);
     }
 
     const float ChafeWorn = 0.75f;
