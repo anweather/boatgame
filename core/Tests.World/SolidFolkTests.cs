@@ -64,6 +64,15 @@ public class SolidFolkTests
     }
 
     [Test]
+    public void AHeadIsLeftOutOnlyWhileTheEyeIsInIt()
+    {
+        Assert.IsTrue(SolidFolk.InTheHead(Vector3.zero, Vector3.right * 0.34f, false));
+        Assert.IsFalse(SolidFolk.InTheHead(Vector3.zero, Vector3.right * 0.37f, false));
+        Assert.IsTrue(SolidFolk.InTheHead(Vector3.zero, Vector3.right * 0.37f, true), "it does not flicker at the edge");
+        Assert.IsFalse(SolidFolk.InTheHead(Vector3.zero, Vector3.right * 0.4f, true));
+    }
+
+    [Test]
     public void AFaceFarBelowTheEyeAsksForLess()
     {
         Assert.Greater(SolidFolk.FaceKept(0f, 0f), SolidFolk.FaceKept(-0.5f, 0f));

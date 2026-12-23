@@ -6,6 +6,9 @@ public static class SolidFolk
 {
     public const float Round = 0.46f, HighApart = 1.4f, Near = 5f, Arm = 0.75f, Nose = 0.12f, Spare = 0.04f, Closest = 0.56f, SlidesLeast = 0.8f;
     public const float GivesUp = 0.16f, TakesBack = 1.2f, Patience = 0.1f, SlowShare = 0.3f;
+    public const float EyeIn = 0.35f, EyeOut = 0.39f, HeadMiddle = 0.04f;
+
+    public static bool InTheHead(Vector3 head, Vector3 eye, bool was) => (head - eye).sqrMagnitude < (was ? EyeOut * EyeOut : EyeIn * EyeIn);
 
     sealed class Whose
     {

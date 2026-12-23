@@ -16,7 +16,7 @@ using UnityEngine.Playables;
 // where they are missing a plain body of limbs is drawn instead (Arms).
 // Another player's body cross-fades to a plain figure (the city's people's far shape: its body and legs in the player's
 // own dye, as the belt and bands are, so a player is told apart from afar, its head in the skin; Andrew, 2026-12-01) at
-// SmallLevels.BodyWholeTo and out at BodyPlainTo (F51, SmallStandIns).
+// SmallLevels.BodyWholeTo and out at BodyPlainTo (F51, SmallStandIns). Its head is left out while this machine's eye is in it (D50).
 public partial class RobotBody : MonoBehaviour
 {
     readonly Vector3[] stoodAt = new Vector3[2];
@@ -362,11 +362,24 @@ public partial class RobotBody : MonoBehaviour
 
     public const float LieHead = 0.29f, ShinDown = 0.4f, ThighOut = 0.42f;
 
+    bool eyeInside;
+
+    void KeepOutOfTheEye()
+    {
+        var eye = Camera.main;
+        if (ownHead != null || head == null || eye == null) return;
+        bool inside = SolidFolk.InTheHead(head.position + Vector3.up * SolidFolk.HeadMiddle, eye.transform.position, eyeInside);
+        if (inside == eyeInside) return;
+        eyeInside = inside;
+        head.localScale = Vector3.one * (inside ? 0.001f : 1f);
+    }
+
     void LateUpdate()
     {
         using var cost = Cost.Of("RobotBody.LateUpdate");
         if (laid || hips == null) return;
         laid = true;
+        KeepOutOfTheEye();
         HeadLeanedBy = Vector3.zero;
         if (swims && chest != null)
         {
