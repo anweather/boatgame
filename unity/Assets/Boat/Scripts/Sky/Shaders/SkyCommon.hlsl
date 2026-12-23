@@ -1102,16 +1102,137 @@ float HeapsDensity(float3 p, float dist, out float local, out float storm)
     return max(shaped * 2.0 * lerp(0.6, 1.0, saturate(type + tall + rainSheet)) * body * lerp(1.0, GatherDense, gather * type * (1.0 - deck)), sheets) * boost;
 }
 
+TEXTURE2D(_CloudFields);
+TEXTURE2D(_CloudWander);
+static const float FieldsSpan = 120000.0, WanderSpan = 24000.0, LandCloudReaches = 4500.0, FarOffTheMap = 50000.0, LightLeast = 0.004, CastShareEvery = 1500.0;
+static bool PlainHere = false, PlainOwnAir = false, PlainLumpy = true, CastKnown = false;
+static float CastShareNow = 0.0, CastWholeNow = 0.0;
+static float2 PlainAir = 0.0;
+
+bool LandCloudNear(float2 xz)
+{
+    float close = 0.0;
+    [unroll] for (int isle = 0; isle < 4; isle++)
+    {
+        float2 off = xz - _CloudLand4[isle].xy;
+        float reach = _CloudLand4[isle].w > 0.0 ? rsqrt(max(_CloudLand4[isle].z, 1e-12)) + LandCloudReaches : 0.0;
+        close = max(close, reach * reach - dot(off, off));
+    }
+    return close > 0.0;
+}
+
+float3 PlainPlace(float3 p, out float layer, out float2 lean)
+{
+    layer = (p.y - _CloudBase) / (_CloudTop - _CloudBase);
+    lean = _CloudWindDir * layer * 2500.0;
+    return float3(p.x + _CloudWind.x + _CloudBy.x - lean.x, p.y - _CloudWind.y * 0.3, p.z + _CloudWind.z + _CloudBy.z - lean.y);
+}
+
+float PlainHeap(float layer, float3 q, float4 wander, float2 damp, out float top, out float mountain)
+{
+    float air = saturate(max(damp.x * _CloudCoverage, damp.y * 1.4));
+    float twist = layer * GatherWobbleTurns + wander.y * 6.0;
+    float2 wobble = (SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / GatherWobbleSize + 0.47, GatherWobbleLod).r - 0.5) * float2(cos(twist), sin(twist)) * GatherWobble;
+    float3 field = SAMPLE_TEXTURE2D_LOD(_CloudFields, sampler_CloudFoot, (q.xz + wander.zw * 3000.0 + wobble) / FieldsSpan, 0).rgb;
+    float heap = saturate((field.r - (1.0 - air * (0.8 + 0.4 * field.g) * GatherFat)) / 0.5);
+    mountain = field.b;
+    heap = 1.0 - pow(1.0 - heap, 1.0 + SeaMountainWide * saturate(mountain) * FluffTower);
+    top = min(GatherTall * (0.6 + 0.4 * field.g) * (0.015 + 0.985 * (1.0 - pow(1.0 - heap, CottonDome))) * (1.0 + max(mountain, -0.3) * FluffTower), 0.95);
+    return heap * smoothstep(0.05, 0.24, heap);
+}
+
+float PlainEnvelope(float layer, float2 qxz, float rim, float top, float mountain, bool light, out float local)
+{
+    local = layer / top;
+    float side = saturate(rim * 1.3);
+    side = lerp(side, saturate((side - FluffTowerTaper * local * local) / (1.0 - FluffTowerTaper * 0.5)), saturate(mountain) * FluffTower);
+    float base = 1.0;
+    [branch] if (layer < CottonBaseVaries + CottonBaseSoft) base = saturate((layer - CottonBaseVaries * (light && !PlainLumpy ? 0.5 : Noise2(qxz / 3000.0, 0.29))) / CottonBaseSoft);
+    return side * (1.0 - local * local * local) * base;
+}
+
+float PlainHeaps(float3 p, float dist, out float local, out float storm)
+{
+    local = 0.0;
+    storm = 0.0;
+    CastHere = 0.0;
+    float layer;
+    float2 lean;
+    float3 q = PlainPlace(p, layer, lean);
+    if (layer < 0.0 || layer > 1.0) return 0.0;
+    local = 1.0;
+    float4 wander = SAMPLE_TEXTURE2D_LOD(_CloudWander, sampler_CloudFoot, q.xz / WanderSpan, 0);
+    PlainAir = Region(p.xz - lean + wander.xy * 9000.0).ra;
+    storm = PlainAir.y * 0.5;
+    float boost = 1.0 + 1.5 * storm, sheets = 0.0;
+    [branch] if (p.y >= 5000.0 && p.y <= 5350.0)
+        sheets = MidLayer(p, q, MarchLod(p, dist, MidLayerTexel)) * saturate(1.0 - Region2(p.xz - lean + wander.xy * 7000.0 + (float2(Noise2(q.xz / 6000.0, 0.37), Noise2(q.xz / 6000.0, 0.91)) - 0.5) * 3000.0).g * 1.6) * boost;
+    float top, mountain;
+    float rim = PlainHeap(layer, q, wander, PlainAir, top, mountain);
+    if (rim < 0.02 || layer >= top) return sheets;
+    float envelope = PlainEnvelope(layer, q.xz, rim, top, mountain, false, local);
+    if (envelope < 0.03) return sheets;
+    float whole = smoothstep(0.0, CottonWhole, envelope);
+    float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 4000.0, 0).r * 0.5 + SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 1500.0 + 0.31, 0).r * 0.5;
+    float v = (envelope - CottonFrom) * CottonSteep + (n - 0.5) * CottonLumps * whole;
+    float detail = 1.0 - smoothstep(25000.0, 50000.0, dist), wispy = 0.5;
+    if (detail > 0.0 && v > -FluffEats * 0.5)
+    {
+        float3 dq = q + float3(0, _CloudWind.y, 0);
+        [branch] if (v > -0.15 && v < 1.0 / CottonWispsWithin)
+        {
+            float dn = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, dq / 600.0, max(log2((25.0 + dist * 0.006) * 32.0 / 600.0) - FluffErodeSharp, 0.0)).r;
+            float fine = 1.0 - smoothstep(3000.0, 12000.0, dist);
+            if (fine > 0.0)
+                dn = lerp(dn, dn * 0.65 + SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, dq / 150.0 + 0.37, max(log2((25.0 + dist * 0.006) * 32.0 / 150.0) - FluffErodeSharp, 0.0)).r * 0.35, fine);
+            wispy = lerp(0.5, dn, detail);
+        }
+        v -= Fluff(dq, v, 1.0, dist) * lerp(1.0, FluffCrown, saturate(local * 2.0 - 0.6)) * CottonBillows * whole;
+    }
+    float toe = pow(saturate(v * CottonEdge), CottonToe);
+    return max(toe * (1.0 - saturate(CottonWisps * (1.0 - wispy) * saturate(1.0 - v * CottonWispsWithin))) * 2.0 * boost, sheets);
+}
+
+float PlainLight(float3 p, float2 damp)
+{
+    float layer;
+    float2 lean;
+    float3 q = PlainPlace(p, layer, lean);
+    if (layer < 0.0 || layer > 1.0) return 0.0;
+    float4 wander = SAMPLE_TEXTURE2D_LOD(_CloudWander, sampler_CloudFoot, q.xz / WanderSpan, 0);
+    [branch] if (PlainOwnAir) damp = SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, (p.xz - lean + wander.xy * 9000.0 - _CloudRegionRect.xy) * _CloudRegionRect.z, 0).ra;
+    float top, mountain, local;
+    float rim = PlainHeap(layer, q, wander, damp, top, mountain);
+    if (rim < 0.02 || layer >= top) return 0.0;
+    float envelope = PlainEnvelope(layer, q.xz, rim, top, mountain, true, local);
+    if (envelope < 0.03) return 0.0;
+    float v = (envelope - CottonFrom) * CottonSteep;
+    [branch] if (PlainLumpy)
+    {
+        float whole = smoothstep(0.0, CottonWhole, envelope);
+        float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 4000.0, 0).r * 0.5 + SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 1500.0 + 0.31, 0).r * 0.5;
+        v += (n - 0.5) * CottonLumps * CottonLightLumps * whole;
+        v -= Fluff(q + float3(0, _CloudWind.y, 0), v, 1.0, -1.0) * lerp(1.0, FluffCrown, saturate(local * 2.0 - 0.6)) * CottonBillows * CottonLightLumps * whole;
+    }
+    return pow(saturate(v * CottonEdge), CottonToe) * CottonLightDense * 2.0 * (1.0 + 0.75 * damp.y);
+}
+
 float Density(float3 p, float dist, out float local, out float storm)
 {
     CastHere = 0.0;
-    float whole = 0.0, cast = 0.0;
-    [branch] if (_CloudFluff > 0.0) cast = CastShare(p.xz, whole);
+    float whole = CastWholeNow, cast = CastShareNow;
+    [branch] if (_CloudFluff > 0.0 && !CastKnown) cast = CastShare(p.xz, whole);
     CastOver = cast;
     float heaps = 0.0;
     local = 0.0;
     storm = 0.0;
-    [branch] if (cast < 1.0) heaps = max(HeapsDensity(p, dist, local, storm) - CastClears * smoothstep(0.4, 1.0, cast), 0.0);
+    [branch] if (cast < 1.0)
+    {
+        [branch] if (PlainHere && dist >= 0.0) heaps = PlainHeaps(p, dist, local, storm);
+        else if (PlainHere) heaps = PlainLight(p, PlainAir);
+        else heaps = HeapsDensity(p, dist, local, storm);
+        heaps = max(heaps - CastClears * smoothstep(0.4, 1.0, cast), 0.0);
+    }
     [branch] if (cast > 0.0 && p.y > _CloudBase)
     {
         float2 lean = _CloudWindDir * (p.y - _CloudBase) / (_CloudTop - _CloudBase) * 2500.0;
@@ -1141,25 +1262,52 @@ float LandTops(float3 p)
 
 bool AboveEveryCloud(float3 p)
 {
-    float roof = SAMPLE_TEXTURE2D_LOD(_CloudCeilings, sampler_CloudCeilings, (p.xz - _CloudRegionRect.xy) * _CloudRegionRect.z, 0).r;
-    return _CloudRegionRect.w > 0.5 && p.y > roof && p.y > LandTops(p);
+    float2 roof = SAMPLE_TEXTURE2D_LOD(_CloudCeilings, sampler_CloudCeilings, (p.xz - _CloudRegionRect.xy) * _CloudRegionRect.z, 0).rg;
+    PlainHere = roof.g > 0.5 && _CloudRegionRect.w > 0.5 && !LandCloudNear(p.xz);
+    return _CloudRegionRect.w > 0.5 && p.y > roof.r && p.y > LandTops(p);
 }
 
-float TowardSun(float3 p, float3 sun, int samples)
+float TowardSun(float3 p, float3 sun, int samples, bool far = false)
 {
+    bool plain = PlainHere;
+    float2 damp = PlainAir;
     float depth = 0.0, step = samples >= 6 ? 60.0 : 60.0 * 3.61 * 1.9, t = 0.0, weight = 1.0;
     float modelled = max(saturate(_CloudSea), saturate(_CloudFluff));
     float reachKept = modelled > 0.0 ? lerp(1.0, SeaReachKept, modelled * (1.0 - smoothstep(0.08, 0.35, sun.y))) : 1.0;
-    for (int j = 0; j < 6; j++)
+    [loop] for (int j = 0; j < 6; j++)
     {
         if (j >= samples) break;
         t += step;
         float l, s;
-        if (!AboveEveryCloud(p + sun * t)) depth += Density(p + sun * t, -1.0, l, s) * step * weight;
+        bool above = false;
+        [branch] if (plain)
+        {
+            PlainHere = true;
+            PlainOwnAir = !far;
+            PlainAir = damp;
+        }
+        else above = AboveEveryCloud(p + sun * t);
+        [branch] if (!above) depth += Density(p + sun * t, -1.0, l, s) * step * weight;
         step *= 1.9;
         weight *= reachKept;
     }
+    PlainHere = plain;
+    PlainLumpy = true;
+    PlainOwnAir = false;
     return depth * _CloudDensity;
+}
+
+float DensityAlone(float3 p, bool lumpy)
+{
+    float l, s;
+    PlainHere = _CloudRegionRect.w > 0.5 && SAMPLE_TEXTURE2D_LOD(_CloudCeilings, sampler_CloudCeilings, (p.xz - _CloudRegionRect.xy) * _CloudRegionRect.z, 0).g > 0.5 && !LandCloudNear(p.xz);
+    PlainLumpy = lumpy;
+    PlainOwnAir = true;
+    float dens = Density(p, -1.0, l, s);
+    PlainLumpy = true;
+    PlainOwnAir = false;
+    PlainHere = false;
+    return dens;
 }
 
 float3 FlashInCloud(float3 p)
@@ -1170,7 +1318,7 @@ float3 FlashInCloud(float3 p)
     float away = length(toward);
     if (away > FlashFarthest) return 0.0;
     float depth = 0.0;
-    [unroll] for (int j = 0; j < 3; j++)
+    [loop] for (int j = 0; j < 3; j++)
     {
         float3 q = p + toward * ((j + 0.5) / 3.0);
         float l, s;
@@ -1265,8 +1413,13 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     float weighted = 0.0, weight = 0.0, high = 0.0;
     float3 rimSeen = 0.0;
     int empty = EmptyBeforeStriding;
-    float castSeen = 0.0;
-    for (int i = 0; i < 220; i++)
+    float castSeen = 0.0, castTill = -1.0;
+    float3 lightLast = 0.0, rimLast = 0.0;
+    bool lit = false;
+    CastKnown = _CloudFluff > 0.0;
+    CastShareNow = 0.0;
+    CastWholeNow = 0.0;
+    [loop] for (int i = 0; i < 220; i++)
     {
         if (!inFarBand && t > FarBandFrom && end > FarBandFrom)
         {
@@ -1284,6 +1437,12 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             empty++;
             continue;
         }
+        bool plain = PlainHere;
+        [branch] if (CastKnown && t > castTill)
+        {
+            CastShareNow = CastShare(p.xz, CastWholeNow);
+            castTill = t + CastShareEvery;
+        }
         float local, storm;
         float dens = Density(p, t, local, storm);
         bool beside = dens > 0.001 || local < 1.0;
@@ -1300,9 +1459,22 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             continue;
         }
         empty = 0;
+        float tr = exp(-dens * _CloudDensity * ds);
+        float share = transmit * (1.0 - tr);
+        [branch] if (lit && share < LightLeast)
+        {
+            light += share * lightLast;
+            rimSeen += share * rimLast;
+            weighted += share * t;
+            high += share * p.y;
+            weight += share;
+            transmit *= tr;
+            t += ds;
+            continue;
+        }
         float cast = SeaOfCloudSeen() ? 0.0 : CastHere * smoothstep(0.15, 0.4, sun.y), castWay = CastWay;
         {
-            float od = TowardSun(p, sun, inFarBand ? FarBandSunSamples : t < 20000.0 ? 6 : 3);
+            float od = TowardSun(p, sun, inFarBand ? FarBandSunSamples : t < 20000.0 ? 6 : 3, t > FarOffTheMap);
             float castOd = od;
             od *= 1.0 + FluffShade * saturate(_CloudFluff) * (1.0 - storm) * smoothstep(0.3, 1.5, od);
             [branch] if (_CloudFluff > 0.0) od = lerp(od, min(od, FluffNoonDeepest), saturate(_CloudFluff) * smoothstep(0.3, 0.7, sun.y) * (1.0 - storm));
@@ -1333,7 +1505,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             }
             float3 sunHere = SunAt(p.y, sun);
             float gold = _CloudGold.x * (1.0 - smoothstep(GoldStormFrom, GoldStormGone, storm));
-            [branch] if (gold > 0.0) gold *= 1.0 - smoothstep(GoldStormyFrom, GoldStormyGone, RegionWide(p.xz).b);
+            [branch] if (gold > 0.0 && !plain) gold *= 1.0 - smoothstep(GoldStormyFrom, GoldStormyGone, RegionWide(p.xz).b);
             [branch] if (gold > 0.0)
             {
                 sunHere = Golden(sunHere, gold);
@@ -1376,17 +1548,20 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
                 l = lerp(l, dot(sunHere, Luminance709) * _CloudLight * exp(-castOd * CastThrough) * max(phase, 0.8) * CastBurn * lerp(CastBurnLeast, 1.0, castWay) / max(_SunDim, 0.5) * lerp(1.0, CastBurnFar, smoothstep(CastBurnFrom, CastBurnTo, t)) + shade, cast);
             }
             castSeen = max(castSeen, cast);
-            float sigma = dens * _CloudDensity;
-            float tr = exp(-sigma * ds);
-            light += transmit * l * (1.0 - tr);
-            [branch] if (rim > 0.0) rimSeen += transmit * (1.0 - tr) * sunHere * _CloudLight * rimHere;
-            weighted += transmit * (1.0 - tr) * t;
-            high += transmit * (1.0 - tr) * p.y;
-            weight += transmit * (1.0 - tr);
+            lit = _CloudFluff > 0.0;
+            lightLast = l;
+            rimLast = rim > 0.0 ? sunHere * _CloudLight * rimHere : 0.0;
+            light += share * l;
+            rimSeen += share * rimLast;
+            weighted += share * t;
+            high += share * p.y;
+            weight += share;
             transmit *= tr;
         }
         t += ds;
     }
+    CastKnown = false;
+    PlainHere = false;
     float far = weight > 0.0 ? weighted / weight : start;
     CloudSeenAt = far;
     float height = weight > 0.0 ? high / weight : _CloudBase;
@@ -1628,8 +1803,12 @@ float3 Cirrus(float3 d, float3 sun, float3 sky)
     return lerp(sky, lit, cover);
 }
 
-float CloudCrossedTowardSun(float3 from, float3 sun, float height, float thick, bool midLayer)
+static const float3 CrossedAt = float3(300.0, 1000.0, 3000.0), CrossedThick = float3(600.0, 800.0, 2000.0);
+static const float MidCrossedAt = 5175.0, MidCrossedThick = 350.0;
+
+float CrossedTowardSun(float3 from, float3 sun, float height, float thick, out float2 xz)
 {
+    xz = 0.0;
     float r = length(from);
     float above = r - (Earth + height);
     float b = dot(from, sun);
@@ -1639,19 +1818,21 @@ float CloudCrossedTowardSun(float3 from, float3 sun, float height, float thick, 
     float s = above > 0.0 ? -b - sqrt(disc) : -b + sqrt(disc);
     if (s <= 0.0 || s > 400000.0) return 0.0;
     float3 at = from + sun * s;
-    float slope = abs(dot(normalize(at), sun));
-    float2 xz = _WorldSpaceCameraPos.xz + at.xz;
-    float l, storm;
-    float dens = midLayer ? MidLayerAt(xz) : Density(float3(xz.x, height, xz.y), -1.0, l, storm);
-    return dens * min(thick / max(slope, 0.01), 20000.0);
+    xz = _WorldSpaceCameraPos.xz + at.xz;
+    return min(thick / max(abs(dot(normalize(at), sun)), 0.01), 20000.0);
 }
 
 float SunPastClouds(float3 from, float3 sun)
 {
-    float depth = CloudCrossedTowardSun(from, sun, _CloudBase + 300.0, 600.0, false)
-                + CloudCrossedTowardSun(from, sun, _CloudBase + 1000.0, 800.0, false)
-                + CloudCrossedTowardSun(from, sun, 5175.0, 350.0, true)
-                + CloudCrossedTowardSun(from, sun, _CloudBase + 3000.0, 2000.0, false);
+    float2 xz;
+    float through = CrossedTowardSun(from, sun, MidCrossedAt, MidCrossedThick, xz);
+    float depth = through > 0.0 ? MidLayerAt(xz) * through : 0.0;
+    [loop] for (int k = 0; k < 3; k++)
+    {
+        float height = _CloudBase + dot(CrossedAt, float3(k == 0, k == 1, k == 2));
+        through = CrossedTowardSun(from, sun, height, dot(CrossedThick, float3(k == 0, k == 1, k == 2)), xz);
+        [branch] if (through > 0.0) depth += DensityAlone(float3(xz.x, height, xz.y), false) * through;
+    }
     return exp(-depth * _CloudDensity);
 }
 
@@ -1706,7 +1887,7 @@ float AirSunlitShare(float3 d, float3 sun, float jitter)
     }
     float top = lerp(reach, clamp(Exit(o, d, Earth + ShadowedBelow), from, reach), smoothstep(0.0, 0.03, sun.y));
     const int steps = 24, above = 4;
-    for (int i = 0; i < steps + above; i++)
+    [loop] for (int i = 0; i < steps + above; i++)
     {
         bool shaded = i < steps;
         float a = shaded ? from : top, b = shaded ? top : reach, n = shaded ? steps : above;
