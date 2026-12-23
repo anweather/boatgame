@@ -46,6 +46,19 @@ for (const [name, list] of lists) {
   });
 }
 
+const withoutUnity = ['corePlain', 'faults', 'core', 'golden'];
+
+for (const [name, list] of lists) test(`${name}: every stage says whether Unity or the game is in it, and only the core's sets and the pictures' comparing have neither`, () => {
+  for (const s of list) assert.equal(s.unity, !withoutUnity.includes(s.key), s.key);
+});
+
+test("a night's stages with Unity in them all come before the first without, so the graphics lock is let go once, for good", () => {
+  const night = lists[0][1], first = night.findIndex((s) => !s.unity);
+  assert.ok(first > 0);
+  assert.ok(night.slice(first).every((s) => !s.unity));
+  assert.equal(night[first - 1].key, 'bench');
+});
+
 test('the shortest run of each mode is what the nightly would give it, and never under the everyday run', () => {
   for (const [mode, { seconds }] of Object.entries(ShortestFor)) assert.ok(secondsFor(mode) >= seconds, mode);
   assert.equal(secondsFor('plain'), 60);

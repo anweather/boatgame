@@ -725,6 +725,12 @@ players, the frame rate against last night's, the errors, the commits since. A l
 deadline, whether it needs the Editor open or closed, and whether it needs a build; `lib/nightrun.mjs` runs them, gives
 each what it needs, and settles the reds. Both work the same for the night and the run after a batch.
 
+- **The graphics lock is held only for the stages with Unity in them (#1669):** each stage says `unity: true` or `false`
+  (false: the core's plain and long sets, the planted faults, the golden views' comparing), and the night runs all with
+  Unity first, the frame rate last of them, then lets the lock go (its Editor closed before) for the hours of plain
+  `dotnet`, so a builder can take pictures. A second run takes it again only for a stage with Unity in it, waiting in
+  the queue for at most an hour in all; past that the stage did not run. The report's second line and
+  `nightly.log` say from when to when it was held (`lock` in `night.json`). After a batch each tool takes the lock for itself, as before.
 - **Three answers:** passed, failed, **did not run**. A stage cut off at its deadline, left waiting for the lock, with no
   build or no Editor, or refused by its own tool (`refusal` in `lib/nightstages.mjs`) did not run, with why and, from the
   second night, how many nights running; it is never red and never passed. A guard the set did not reach is the same.
