@@ -9,7 +9,7 @@ const args = process.argv.slice(2), value = (name, usual) => (args.includes(`--$
 const rough = flag('rough'), goOn = flag('go-on'), places = value('places', resolve(here, '../../..')), workers = Number(value('workers', 4)), size = value('size', '1280x720'), share = value('share'), chosen = value('frames');
 process.env.PATH = `/opt/dotnet:${process.env.PATH}`;
 
-const [name] = args, shot = await import(join(here, 'shots', `${name}.mjs`)), count = Math.round(shot.seconds * 24), out = join(build, rough ? `${name}-rough` : name), tree = join(places, 'door'), land = join(build, 'door-land');
+const [name] = args, shot = await import(join(here, 'shots', `${name}.mjs`)), count = Math.round(shot.seconds * 24), out = join(build, rough ? `${name}-rough` : name), tree = join(places, shot.tree ?? 'door'), land = join(build, 'door-land');
 const frames = Array.from({ length: count }, (_, i) => i).filter((i) => (chosen ? chosen.split(',').includes(String(i)) : !rough || i % 24 === 0 || i === count - 1));
 
 if (share !== undefined) {
@@ -32,7 +32,7 @@ if (share !== undefined) {
   mkdirSync(land, { recursive: true });
   const asked = JSON.stringify(shot.land), kept = join(land, 'made');
   if (!existsSync(kept) || readFileSync(kept, 'utf8') !== asked) {
-    const r = spawnSync('dotnet', ['core/Experiments/E1625/bin/Release/net8.0/e1625.dll', 'land', 'door', land, ...shot.land.map(String)], { cwd: tree, encoding: 'utf8' });
+    const r = spawnSync('dotnet', ['core/Experiments/E1625/bin/Release/net8.0/e1625.dll', 'land', 'door', land, ...shot.land.map((w) => String(w).replace('<places>', places))], { cwd: tree, encoding: 'utf8' });
     if (r.status) throw new Error(r.stderr);
     writeFileSync(kept, asked);
   }
@@ -43,8 +43,8 @@ if (share !== undefined) {
     let said = '';
     p.stderr.on('data', (d) => (said += d));
     p.on('close', (c) => {
-      if (c) console.log(`voyage: a worker stopped: ${said.slice(0, 1500)}`);
-      done(c ? i : undefined);
+      if (c !== 0) console.log(`voyage: a worker stopped: ${said.slice(0, 1500)}`);
+      done(c === 0 ? undefined : i);
     });
   });
   const stopped = (await Promise.all(Array.from({ length: workers }, (_, i) => run(i)))).filter((i) => i !== undefined);

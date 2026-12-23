@@ -3,7 +3,7 @@
  "key": "giant-landing",
  "light": [
   "docs/design/studies/city-from-ground/quarters/giant/views.json",
-  "noon"
+  "dawn"
  ],
  "seconds": 5.4,
  "keys": [
@@ -50,7 +50,11 @@
  "more": {
   "reach": 300,
   "whole": 60,
-  "time": 674.6
+  "time": 674.6,
+  "sun": "13,215",
+  "sun-colour": "1,0.74,0.46",
+  "sun-strength": 2.3,
+  "hour": "noon"
  },
  "moves": [
   {

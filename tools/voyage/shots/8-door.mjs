@@ -1,7 +1,7 @@
 // The Evening Door: far off through the arch the sun comes down and the ship rides against it; the eye draws back over the beach and the roofs until the whole village is there round its fire, and the light goes.
 import { pathOf } from '../path.mjs';
 
-export const seconds = 17.5, land = [300, 9, -10, -300, 50, -8, 'day:24 ship'];
+export const seconds = 17.5, tree = 'rock', land = [300, 9, -10, -300, 50, -8, 'day:24 ship rock:<places>/rock-made,0'];
 const way = pathOf([
   { t: 0, eye: [196, 5.5, 9], at: [-300, 44, -9], fov: 26 },
   { t: 0.35, eye: [226, 8.5, 9], at: [-300, 40, -9], fov: 34 },

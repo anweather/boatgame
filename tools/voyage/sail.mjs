@@ -29,7 +29,7 @@ if (share !== undefined) {
       const p = spawn('node', [fileURLToPath(import.meta.url), name, '--places', places, '--workers', String(workers), '--size', size.join('x'), '--share', String(i), ...(rough ? ['--rough'] : [])], { stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, LP_NUM_THREADS: String(Math.max(1, Math.floor(4 / workers))) } });
       let said = '';
       p.stderr.on('data', (d) => (said += d));
-      p.on('close', (c) => (c ? fail(new Error(said)) : done()));
+      p.on('close', (c) => (c === 0 ? done() : fail(new Error(said || 'a worker was stopped'))));
     }, i && !existsSync(join(places, 'raft/tools/kit-bench/build/kitmeshes/kitmeshes.dll')) ? 60000 : i * 700);
   })));
   console.log(`voyage: ${name}: ${readdirSync(out).length} pictures in ${out}, ${((Date.now() - began) / 1000 / frames.length).toFixed(2)} s a frame`);

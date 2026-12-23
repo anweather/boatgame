@@ -166,23 +166,6 @@
    ]
   },
   {
-   "name": "5-caps",
-   "seconds": 3.6,
-   "still": "places/docs/design/studies/city-from-ground/quarters/cap/town/gate-outside-low.jpg",
-   "move": [
-    [
-     0.5,
-     0.5,
-     1
-    ],
-    [
-     0.48,
-     0.6,
-     0.7
-    ]
-   ]
-  },
-  {
    "name": "5-hulls",
    "seconds": 3.6,
    "still": "places/docs/design/studies/city-from-ground/quarters/hulks/squeeze-low.jpg",
@@ -232,6 +215,23 @@
     [
      0.55,
      0.55,
+     0.7
+    ]
+   ]
+  },
+  {
+   "name": "5-caps",
+   "seconds": 3.6,
+   "still": "places/docs/design/studies/city-from-ground/quarters/cap/town/gate-outside-low.jpg",
+   "move": [
+    [
+     0.5,
+     0.5,
+     1
+    ],
+    [
+     0.48,
+     0.6,
      0.7
     ]
    ]

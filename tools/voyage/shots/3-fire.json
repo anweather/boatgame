@@ -1,8 +1,8 @@
 {
- "tree": "alive",
+ "tree": "before",
  "key": "home-village",
  "light": [
-  "docs/design/studies/149-villages-alive/views.json",
+  "docs/design/studies/1153-before-the-storm/views.json",
   "dusk"
  ],
  "seconds": 8.6,
@@ -40,12 +40,5 @@
  },
  "film": 12,
  "again": true,
- "clock": 2.0,
- "flicker": 6,
- "moves": [
-  {
-   "kind": "flame",
-   "look": "homeflame"
-  }
- ]
+ "clock": 2.0
 }

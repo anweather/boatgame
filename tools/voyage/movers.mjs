@@ -157,14 +157,6 @@ export function movers(shot, kit, folder) {
           moved[k + 2] = vertices[k + 2] + (m.wind ?? [1, 0])[1] * s;
           moved[k + 1] = vertices[k + 1] + 0.25 * Math.abs(s) * down;
         }
-      if (m.kind === 'flame')
-        for (const v of g) {
-          const k = v * Floats, up = (vertices[k + 1] - lo[1]) / Math.max(0.05, hi[1] - lo[1]), a = clock * 7.3 + seed * 20;
-          const way = Math.atan2(vertices[k + 2] - mid[2], vertices[k] - mid[0]), lick = Math.sin(a * 1.3 + way * 2 - up * 4) * 0.6 + Math.sin(a * 2.7 + way * 3 - up * 7) * 0.4, tall = hi[1] - lo[1];
-          moved[k] = vertices[k] + up * up * tall * 0.16 * (Math.sin(a - up * 5) + 0.6 * Math.sin(a * 2.1 + way - up * 6));
-          moved[k + 2] = vertices[k + 2] + up * up * tall * 0.16 * (Math.cos(a * 0.9 - up * 5) + 0.6 * Math.sin(a * 1.9 + 2 + way - up * 6));
-          moved[k + 1] = vertices[k + 1] + up * tall * 0.24 * lick;
-        }
       if (m.kind === 'fly') {
         const side = seed > 0.5 ? 1 : -1, r = 16 + 40 * ((seed * 7) % 1), v = 8 + 4 * ((seed * 13) % 1), turn = (side * v * (clock - (m.mid ?? 0))) / r, c = Math.cos(turn), s = Math.sin(turn), centre = [mid[0] + side * on[1] * r, mid[2] - side * on[0] * r];
         const beats = Math.sin(clock * (15 + 6 * seed) + seed * 40) * Math.max(0, Math.sin(clock * 1.3 + seed * 31) - 0.1), up = 0.8 * Math.sin(clock * 0.8 + seed * 17);

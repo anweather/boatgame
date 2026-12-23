@@ -22,7 +22,7 @@ export async function reeled(folder, still, frames, { workers = 4, again = false
     const p = spawn(reel, [folder, still, i, Math.min(workers, frames), ...(again ? ['again'] : [])].map(String), { env, stdio: ['ignore', 'ignore', 'pipe'] });
     let said = '';
     p.stderr.on('data', (d) => (said += d));
-    p.on('close', (c) => (!c ? done() : last ? fail(new Error(`a reel stopped: ${said}`)) : done(i)));
+    p.on('close', (c) => (c === 0 ? done() : last ? fail(new Error(`a reel stopped: ${said}`)) : done(i)));
   });
   const stopped = (await Promise.all(Array.from({ length: Math.min(workers, frames) }, (_, i) => run(i)))).filter((i) => i !== undefined);
   for (const i of stopped) await run(i, true);
@@ -58,6 +58,8 @@ export async function shoot(name, { places, rough, workers, size = '1280x720', o
   rmSync(said);
   console.log(`voyage: ${name} made ready in ${((Date.now() - began) / 1000).toFixed(0)} s: ${s.frames} frames`);
   const seconds = await reeled(s.folder, s.still, s.frames, { workers: rough ? workers : 4, again: shot.again });
+  const drawn = readdirSync(join(s.folder, 'frames')).filter((f) => f.endsWith('.rgb')).length;
+  if (drawn !== s.frames) throw new Error(`${name}: ${drawn} of ${s.frames} frames were drawn`);
   const p = spawnSync('python3', [join(here, 'keep.py'), join(s.folder, 'frames'), kept, String(s.width), String(s.height), ...(rough && piece === pieces.at(-1) ? ['sheet'] : [])], { encoding: 'utf8' });
   if (p.status) throw new Error(p.stderr);
   rmSync(s.folder, { recursive: true });

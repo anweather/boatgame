@@ -12,7 +12,7 @@ The film itself is on the branch `films/voyage` (`voyage.mp4`), never merged. He
 | `shots/*.mjs` | a shot at sea, or the Door: how everything stands at a second |
 | `shoot.mjs` | draws a `.json` shot: `record.mjs` keeps the place and every frame's numbers, `reel.c` draws the frames with the place kept in memory |
 | `sail.mjs`, `door.mjs` | draw a sea shot by the raft's bench, and the last shot by the sea bench |
-| `movers.mjs` | what moves in a town: cloth, birds, flames, the giant's lid |
+| `movers.mjs` | what moves in a town: cloth, birds, the giant's lid |
 | `prepare.mjs` | lays the clock into a checkout's bench: running water, rising smoke, the storm's wall (`storm.hlsl`). The checkout is then not to be committed |
 
 ## Draw it again
@@ -22,11 +22,12 @@ The machine as `tools/sky-bench/README.md` says, with ffmpeg and Python (numpy, 
 | Folder | Branch | Draws |
 |---|---|---|
 | `raft` | `feature/raft-made` | 1, 2, the storm |
-| `alive` | `feature/149-villages-alive` | home, the fire |
+| `alive` | `feature/149-villages-alive` | home from the water |
+| `before` | `feature/1153-before-the-storm` | the fire, with the game's own flames |
 | `places` | `stack/1223-places` | birds, caps, hulls, stilts, the ship |
 | `giant` | `stack/1223-places` again | the eye: its gaze is held still, so its code is changed |
 | `chalk`, `salt`, `bone`, `cone` | `feature/quarter-chalk`, `-salt`, `-bone-b`, `-cone` | their cities |
-| `door` | `feature/1625-evening-door` | the last shot; build `core/Experiments/E1625` in it first |
+| `rock` | `feature/1660-the-door-in-rock` | the last shot; first build `core/Experiments/E1660` and `E1625` in it, and make the rock (10 minutes) into the folder `rock-made` beside it: `node core/Experiments/E1660/run.mjs make <a folder for its steps> sheaf 1 <folder>/rock-made` |
 | `song` | `feature/1628-song-and-storm-heard` | the song and the storm |
 
 Then the game's other sounds, from `song`: `dotnet run --project core/SoundRender -c Release -- <folder>/sounds -sound-2`.
@@ -42,8 +43,8 @@ python3 tools/voyage/cut.py voyage.mp4 --places <folder>
 
 - `--rough` is a small picture each half second on one sheet (`build/<shot>-rough/sheet.jpg`): look at it before drawing the shot.
 - When a place changes, move its worktree to the new commit, run `prepare.mjs` on it, draw its shot, cut again. Only that shot is drawn.
-- `BENCH_PEOPLE` must name `<folder>/alive/unity/Assets/Boat/People/Whole` for the fire.
-- A frame is 2 to 6 s on four cores; the Door 10 to 20. Two big places at once run a machine of 16 GB out of memory.
+- `BENCH_PEOPLE` must name `<folder>/before/unity/Assets/Boat/People/Whole` for the fire.
+- A frame is 2 to 6 s on four cores; the Door 10 to 20. Two big places at once run a machine of 16 GB out of memory; a drawer stopped so is run once more, and a shot with frames missing says so.
 - `python3 tools/voyage/pops.py` names every frame that jumps from the one before; only the lightning and the wave's strike should.
 - `python3 tools/voyage/sheets.py out.jpg 5-cone 5-salt --every 12` lays drawn shots on one picture.
 
