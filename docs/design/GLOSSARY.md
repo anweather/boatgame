@@ -2903,3 +2903,8 @@ and the sailing word follows once in brackets.
   quarter, the lamp, the fish line, the painted sail, the carved post and the small things. A **keepsake** is one of those small things
   (`RaftGift`), given by a city or a friend. A thing on her deck is **lashed**, and no sea takes it, or **loose**, and it slides once
   before a later sea takes it (`RaftSea`).
+**The Bourne**, **mould loft**, **sheer legs**, **scourer** and **the white horse** (of the chalk city)
+: In the chalk city's harbour quarter (`docs/design/studies/city-from-ground/quarters/chalk/`): **the Bourne** is the spring's stream in its
+  stone channel beside the main street; the **mould loft** the shipyard's long upper room, on whose white floor a ship's ribs are
+  drawn at full size; the **sheer legs** the two great spars lashed at the head that lift her timbers; **the white horse** the
+  figure cut through the turf to the chalk on the hill, which sailors steer by, and a **scourer** one of those who keep it white.

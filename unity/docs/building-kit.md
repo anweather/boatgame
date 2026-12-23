@@ -326,4 +326,4 @@ sheets in `docs/design/studies/city-from-ground/things/kit/`).
   `docs/design/studies/city-from-ground/quarters/stilt/kinds.md`.
 - **Its rooms:** `StiltInside` stands `StiltThings` and `StiltTrades` in each (laid once a building and kept), `StiltHeart` makes the
   temple's middle. Furniture goes in `KitRecipe.inside` (`KitMesh.AddInside`, the settlement's furniture part), a room's light in
-  `KitRecipe.lits` (`KitLit`; a face seen from a lit box is drawn indoors). `StiltInsideTests`; the study: `quarters/stilt/inside/`.
+  `KitRecipe.storeys` (`KitStorey`; a face seen from a lit box is drawn indoors). `StiltInsideTests`; the study: `quarters/stilt/inside/`.

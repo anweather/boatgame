@@ -94,3 +94,9 @@ its pictures, taken without Unity: `quarters/stilt/pictures/`. Its rooms, who li
 
 The landing, the one stair and the fire temple of the city on the smoking cone, on its own hand-shaped mountain: 49 buildings of eight kinds with their rooms, walked by a person from the quay
 into every one: `quarters/cone/README.md`, its plan `quarters/cone/plan.md`, its kinds `quarters/cone/kinds.md`, its pictures `quarters/cone/pictures/`.
+its pictures, taken without Unity: `quarters/stilt/pictures/`.
+
+## The chalk city's harbour quarter (2026-12-23)
+
+The harbour, the shipyard with the ship on her slip in five states, the main street, the wool market and the great hall under a white
+horse: 47 buildings, every home furnished, all of it walked by a test on what is drawn: `quarters/chalk/README.md`.

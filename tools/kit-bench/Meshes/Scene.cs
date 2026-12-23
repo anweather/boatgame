@@ -67,7 +67,7 @@ public sealed class Scene : IScene
     }
 
     const float StonesTo = 90f, BladesTo = 42f;
-    const float CliffFrom = 3f, CliffPast = 33f;
+    const float CliffFrom = 3f, CliffPast = 33f, SteepAs = 1.3f;
     const int Shades = 32;
 
     readonly MadePlace place;
@@ -86,6 +86,7 @@ public sealed class Scene : IScene
 
     public float WaterLevel => ground.Water;
     public PlaceColumn? Column => place.column;
+    public bool Ship => place.ship != null;
 
     public readonly List<(KitStorey room, Func<Vector3, Vector3> world, Quaternion turn, int building)> storeys = new();
     readonly List<(KitRecipe recipe, SettlementBuilding h, Vector3 corner, Quaternion turn)> made = new();
@@ -129,6 +130,18 @@ public sealed class Scene : IScene
                 s.Face(waist - over, top, waist + over, Vector3.up, Vector3.up, Vector3.up);
             }
         }
+    }
+
+    void Shipped(PlaceShip ship)
+    {
+        var dress = new ShipDress { age = ShipAge.New, stage = (ShipStage)(ship.stage - 1), sailsSet = ship.stage > (int)ShipStage.SailsAndName, braced = 0f };
+        var mesh = new KitMesh();
+        foreach (var p in ShipMade.Pieces(dress))
+        {
+            mesh.Add(p.recipe, ship.at, ship.turn);
+            foreach (var g in p.recipe.glows) lamps.Add((ship.at + ship.turn * g.at, Mathf.Max(g.size.x, g.size.z), g.look, 1f));
+        }
+        built.Add(mesh);
     }
 
     PlaceMoment moment;
@@ -271,6 +284,7 @@ public sealed class Scene : IScene
         foreach (var b in plan.buildings) _ = TestGrounds.LookAt(ground, b.at.x, b.at.y);
         foreach (var (r, h, corner, turn) in made) Lit(r, corner, turn, h.mirrored);
         foreach (var (recipe, corner, turn) in plan.pieces) Lit(recipe, corner, Quaternion.Euler(0f, turn, 0f), false);
+        if (place.ship is { } ship) Shipped(ship);
         Ground(eye, (at - eye).normalized, within ? 3 : 5);
         if (!within || ask.water) Water(eye);
         Scattered(eye, within ? 80f : 1500f);
@@ -385,10 +399,16 @@ public sealed class Scene : IScene
             float Drawn(int a, int b)
             {
                 float h = heights[a, b], least = h;
-                if (from < CliffPast || a < 1 || b < 1 || a >= heights.GetLength(0) - 1 || b >= heights.GetLength(1) - 1) return h;
+                if (place.sheer || from < CliffPast || a < 1 || b < 1 || a >= heights.GetLength(0) - 1 || b >= heights.GetLength(1) - 1) return h;
                 for (int x = -1; x <= 1; x++)
                     for (int z = -1; z <= 1; z++) least = Mathf.Min(least, heights[a + x, b + z]);
                 return h - least > CliffFrom * step ? least : h;
+            }
+            bool Steep(int i, int j)
+            {
+                if (step < 1f) return false;
+                float p = heights[i - i0 + 1, j - j0 + 1], q = heights[i - i0 + 2, j - j0 + 1], u = heights[i - i0 + 2, j - j0 + 2], v = heights[i - i0 + 1, j - j0 + 2];
+                return Mathf.Max(Mathf.Max(p, q), Mathf.Max(u, v)) - Mathf.Min(Mathf.Min(p, q), Mathf.Min(u, v)) > SteepAs * step;
             }
             Vector3 P(int i, int j) => new(i * step, Drawn(i - i0 + 1, j - j0 + 1) - under, j * step);
             Vector3 N(int i, int j)
@@ -404,11 +424,18 @@ public sealed class Scene : IScene
                 {
                     if (!Laid(i, j)) continue;
                     bool gleams = ground.Palette.wet.g <= ground.Palette.wet.r && Mathf.Max(Mathf.Max(heights[i - i0 + 1, j - j0 + 1], heights[i - i0 + 2, j - j0 + 1]), Mathf.Max(heights[i - i0 + 1, j - j0 + 2], heights[i - i0 + 2, j - j0 + 2])) < ground.Water + 0.32f + 0.2f * TestGround.Noise(i * step / 2.5f, j * step / 2.5f, 9111);
-                    var s = gleams ? gleaming : dry;
+                    var s = gleams ? gleaming : Steep(i, j) ? Cliff(i, j, step) : dry;
                     s.Face(P(i, j), P(i + 1, j), P(i + 1, j + 1), N(i, j), N(i + 1, j), N(i + 1, j + 1));
                     s.Face(P(i, j), P(i + 1, j + 1), P(i, j + 1), N(i, j), N(i + 1, j + 1), N(i, j + 1));
                 }
         }
+    }
+
+    Plain Cliff(int i, int j, float step)
+    {
+        var c = ground.Palette.Of(TestGrounds.LookAt(ground, (i + 0.5f) * step, (j + 0.5f) * step));
+        float grain = 1f + 0.1f * TestGround.Noise(i * step / 3f, j * step / 3f, 9101) + 0.05f * TestGround.Hash(i, j, 9103);
+        return Shade("cliff", "Earth", new Color(c.r * grain, c.g * grain, c.b * grain), 0.05f);
     }
 
     void Water(Vector2 eye)
