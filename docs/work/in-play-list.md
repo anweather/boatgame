@@ -67,9 +67,11 @@ frames. One piece of work can still be longer than that by itself. If islands co
 2. The joiner sees the same ship: her name, her keepsakes, her sail; and the same trees and stones underfoot at the jungle's cliffs.
 3. Two boats an hour apart, each with the chart: two lines, a picture at each end.
 4. Save with two, load with two. The save is version 36: an older Boat refuses it.
+5. In an online session (voices need it), both with `-deck-voice` typed too: one at the ship's wheel, one in her bow. A call is heard on a
+   still and a fair day and lost in a great storm; from the cabin it is as it was.
 
 ## In the branch, but nothing to look at yet
 
 - The ordinary islands' farmsteads, hamlets and villages (`-island-homes`): laid and tested, drawn by nothing in the game.
-- The beach fire, the voice along a deck, the passage hurried from ashore (`-beach-fire`, `-deck-voice`, `-hurry-ashore`): rules only.
-- These four are not in `-all-new`, so its line in the log does not claim them.
+- The beach fire, the passage hurried from ashore (`-beach-fire`, `-hurry-ashore`): rules only.
+- These three are not in `-all-new`, so its line in the log does not claim them.
