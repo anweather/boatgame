@@ -347,8 +347,8 @@
      0.75
     ]
    ],
-   "fadeout": 3.5,
-   "blackend": 0.8,
+   "fadeout": 2.0,
+   "blackend": 0.5,
    "dissolve": 0.8
   }
  ],

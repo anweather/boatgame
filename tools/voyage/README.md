@@ -38,7 +38,7 @@ node tools/voyage/shoot.mjs 5-cone --places <folder> --rough
 node tools/voyage/shoot.mjs 5-cone --places <folder>
 node tools/voyage/sail.mjs 4-wall --places <folder>
 node tools/voyage/door.mjs 8-door --places <folder>
-python3 tools/voyage/cut.py voyage.mp4 --places <folder>
+python3 tools/voyage/cut.py voyage.mp4 --places <folder> --most 38
 ```
 
 - `--rough` is a small picture each half second on one sheet (`build/<shot>-rough/sheet.jpg`): look at it before drawing the shot.

@@ -1,4 +1,4 @@
-# The voyage's cutter: lays the film named by cut.json (shots in order, each a drawn folder of frames, a clip, or a still under a slow move; then the sounds, each a part of a clip at its second) into one film. Usage: python3 tools/voyage/cut.py <out.mp4> [--places folder of worktrees] [--shots folder of drawn shots] [--size 1280x720] [--from s] [--to s] [--only-sound] [--crf 18]; tools/voyage/README.md says how each shot is drawn.
+# The voyage's cutter: lays the film named by cut.json (shots in order, each a drawn folder of frames, a clip, or a still under a slow move; then the sounds, each a part of a clip at its second) into one film. Usage: python3 tools/voyage/cut.py <out.mp4> [--places folder of worktrees] [--shots folder of drawn shots] [--size 1280x720] [--from s] [--to s] [--only-sound] [--crf 18] [--most 38 (megabytes, the bits shared out in two passes)]; tools/voyage/README.md says how each shot is drawn.
 import argparse
 import json
 import subprocess
@@ -172,6 +172,7 @@ def main():
     p.add_argument('--from', dest='first', type=float, default=0)
     p.add_argument('--to', type=float)
     p.add_argument('--crf', default='18')
+    p.add_argument('--most', type=float)
     p.add_argument('--only-sound', action='store_true')
     a = p.parse_args()
     film = json.loads(Path(a.list).read_text())
@@ -196,6 +197,9 @@ def main():
     if a.only_sound:
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', sound, '-af', even, '-ar', str(RATE), a.out], check=True)
         return
+    wanted = a.out
+    if a.most:
+        a.out, a.crf = str(roots['shots'] / 'master.mp4'), '12'
     first, last = round(a.first * fps), round((a.to or seconds) * fps)
     enc = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{size[0]}x{size[1]}', '-r', str(fps), '-i', '-', '-ss', str(first / fps), '-t', str((last - first) / fps), '-i', sound,
                             '-af', even, '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'slow', '-crf', a.crf, '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
@@ -206,6 +210,12 @@ def main():
     enc.stdin.close()
     if enc.wait():
         raise SystemExit('ffmpeg failed')
+    if a.most:
+        rate = int(a.most * 8e6 / ((last - first) / fps) - 200e3)
+        for k in (1, 2):
+            subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', a.out, '-c:v', 'libx264', '-preset', 'slow', '-b:v', str(rate), '-pass', str(k), '-passlogfile', roots['shots'] / 'passes', '-pix_fmt', 'yuv420p',
+                            '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', *(['-an', '-f', 'null', '-'] if k == 1 else ['-c:a', 'copy', '-movflags', '+faststart', wanted])], check=True)
+        a.out = wanted
     print(f'{a.out}: {Path(a.out).stat().st_size / 1e6:.1f} MB')
 
 
