@@ -531,7 +531,7 @@ Shader "Boat/Sea"
                 float mirrorMost = lerp(GlassMirrorMost, NightMirrorMost, night);
                 float mirrorSeen = pow(saturate(fresnel), lerp(1.0, NightMirrorPower, night * sharp));
                 float mirrorShare = min(mirrorSeen, lerp(1.0, mirrorMost, sharp)) * (1.0 - 0.4 * max(squall, ruffle));
-                [branch] if (blue > 0.0) mirrorShare = lerp(mirrorShare, BlueMirror(dot(n, v), sigma, into, v.y, light.direction.y) * (1.0 - 0.4 * max(squall, ruffle)), blue);
+                [branch] if (blue > 0.0) mirrorShare = lerp(mirrorShare, BlueMirror(dot(n, v), sigma, into, saturate(dot(normalize(input.normalWS), v)), light.direction.y) * (1.0 - 0.4 * max(squall, ruffle)), blue);
                 [branch] if (blue > 0.0) color *= lerp(1.0, BlueUnderDark(sky, SampleSH(half3(0, 1, 0)), light.direction.y), blueOpen);
                 [branch] if (blue > 0.0) sky = lerp(sky, BlueSky(sky, blueLight, light.direction.y), blue);
                 color = lerp(color, sky, mirrorShare);
