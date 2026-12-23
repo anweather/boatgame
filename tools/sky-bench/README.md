@@ -90,6 +90,11 @@ sunset, dusk, overcast, from above and in a storm; every look off at noon, sunse
 prints both side by side, how far each picture moved of 255, and lays before, after and the difference eight times over on a sheet. About 4 minutes for all ten on 4 cores, 1 with
 `--no-pictures`. It counts work, not time: a software driver's milliseconds say nothing of a graphics card's.
 
+## Does it flicker as one turns (`flicker.mjs`, #1518)
+
+`node tools/sky-bench/flicker.mjs <film.png> [--patch 8] [--to 0.68]` after `draw --film 90 --turns 6 --frames 122 --out <film.png>`: each frame laid on the one before and after by the
+camera's turning, and how far each patch stands off the mean of the two, by degrees from the sun. 2 is just seen. The answer for a low sun's far clouds: `docs/research/looks/along-the-line/README.md`.
+
 ## A dump from a running game (`dumper/`)
 
 `node tools/sky-bench/dumper/dump.mjs <folder>`, with the Editor in Play mode and the main camera at the view wanted,

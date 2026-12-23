@@ -7,9 +7,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { inflateSync } from 'node:zlib';
-import { camera, cameraPush, capOnScreen, horizonRow, linearToRgb, looksOf, madeWhole, oneAtATime, passProgram, png, seaLooks, skyLooks, srgb, toneNumbers, uniformBlock } from './lib.mjs';
+import { camera, cameraPush, capOnScreen, horizonRow, linearToRgb, looksOf, madeWhole, oneAtATime, passProgram, png, pngRead, seaLooks, skyLooks, srgb, toneNumbers, uniformBlock } from './lib.mjs';
 import { dumpCode } from './dumper/dump.mjs';
 import { wayMoved } from './bench.mjs';
+import { byAway } from './flicker.mjs';
 
 const shaders = new URL('../../unity/Assets/Boat/Scripts/Sky/Shaders/', import.meta.url);
 
@@ -168,4 +169,25 @@ test('a build that several ask for is made by one at a time, and a lock whose ho
   assert.equal(oneAtATime(lock, () => oneAtATime(lock, () => 7)), 7);
   assert.equal(madeWhole(into, 'log', () => assert.fail('it was there')), into);
   rmSync(into, { recursive: true });
+});
+
+const turningFilm = (flare) => {
+  const width = 64, height = 32, cameraOf = (n) => camera({ yaw: 60 + n * 0.5, pitch: 0, fov: 30, width, height });
+  const frames = Array.from({ length: 5 }, (_, n) => {
+    const cam = cameraOf(n), rgb = Buffer.alloc(width * height * 3);
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; x++) {
+        const side = (((x + 0.5) / width) * 2 - 1) * cam.tanRight, yaw = (Math.atan2(cam.forward[0] + side * cam.right[0], cam.forward[2] + side * cam.right[2]) * 180) / Math.PI;
+        rgb.fill(120 + 50 * Math.sin(yaw / 4) + (n === 2 ? flare : 0), (y * width + x) * 3, (y * width + x) * 3 + 3);
+      }
+    return pngRead(png(width, height, rgb));
+  });
+  return byAway(frames, cameraOf, [0, 0, 1]);
+};
+
+test('a still sky seen turning does not flicker, one frame brighter does, and where it looks is told from the sun', () => {
+  const still = turningFilm(0), flared = turningFilm(20);
+  assert.ok(Math.max(...still.map((b) => b.worst)) < 0.5, JSON.stringify(still));
+  assert.ok(Math.min(...flared.map((b) => b.worst)) > 4, JSON.stringify(flared));
+  assert.deepEqual(still.map((b) => b.away), [40, 50, 60, 70, 80]);
 });
