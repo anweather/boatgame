@@ -183,6 +183,25 @@ public class PeopleTests
     }
 
     [Test]
+    public void AHungryTownAsksForTheFoodItIsShortOf([Values(1, 2, 3, 4, 5)] int seed, [Values("grain", "coconut", "mackerel")] string lacking)
+    {
+        var f = Little("chalk", seed);
+        var s = new Settlement(f.town.place, SettlementKind.Village, f.town.people, new[] { "grain", "coconut", "flax" }, new[] { "mackerel" });
+        foreach (var food in new[] { "grain", "coconut", "mackerel" })
+        {
+            s.chest.Take(food, s.chest.Has(food));
+            if (food != lacking) s.chest.Add(food, 5);
+        }
+        var hungry = f.Asks(3, DaySky.Fair(), s).Where(a => a.need.kind == NeedKind.Hungry).ToList();
+        Assert.IsNotEmpty(hungry, "a town with ten things to eat goes hungry");
+        foreach (var a in hungry)
+        {
+            Assert.AreEqual(lacking, a.need.good, a.who.name);
+            Assert.AreEqual(lacking, a.ask.steps[0].what, a.ask.words);
+        }
+    }
+
+    [Test]
     public void AnAsksReasonIsARealUnmetNeed()
     {
         var f = Little("chalk");
