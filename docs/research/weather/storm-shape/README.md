@@ -75,3 +75,14 @@ whole from 5 minutes (3 km). Each place has its own hour: the far shore gets eve
 
 `dotnet run --project core/Experiments/PeopleInTheWind -c Release -- <folder>`, then `node core/Experiments/PeopleInTheWind/draw.mjs <folder> <out.png>`
 and `draw-side.mjs` the same way. The village: `dotnet run --project core/Islands -c Release -- home-ruin <folder> [seed]`.
+
+## For whoever builds it with Unity
+
+- **Ask** `RuiningStorm.HereAt(place, systems.ruin)` for a place's hour: `blow` and `way`, `rain`, `open`, `roar`; `WallAt` for the wall.
+- **Draw:** the wall (a rain curtain from cloud to sea, white water at its foot), the hole in the cloud over the eye with its ring, level rain
+  that thickens in a push, palms swept and then falling both ways, each home in three states with some leaning (`HomeRuined.At`, `racked`), the late
+  one in the stripped hut and an arm under theirs.
+- **Sound:** a low note that leads each wall by about a minute and each push by about 25 seconds, the shut-door silence of the eye with drips and
+  one voice, the roar starting behind the hill, rain outlasting the wind.
+- **Look at in play:** the eye's cloud hole on the baked weather map, whose cells may be coarse for a hole 1.8 km wide, and the sea in the eye,
+  which should heave with no wind on it.
