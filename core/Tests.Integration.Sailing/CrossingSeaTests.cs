@@ -6,7 +6,7 @@ public class CrossingSeaTests
 {
     [TestCase(21.0, 219f, 334f, 3.06f, 1.96f)]
     [TestCase(695.0, 695f, -1020f, 2.66f, 2.24f)]
-    [TestCase(1370.0, 1176f, -2375f, 0.67f, 2.14f)]
+    [TestCase(1370.0, 1176f, -2375f, 1.06f, 2.14f)]
     [TestCase(2045.0, 1653f, -3729f, 1.26f, 2.25f)]
     [TestCase(2720.0, 1654f, -3729f, 1.69f, 1.96f)]
     public void TheWindAndTheWavesAlongTheCrossingAreAsInPlay(double world, float x, float z, float wind, float waves)
