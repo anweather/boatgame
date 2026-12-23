@@ -1256,6 +1256,11 @@ and the sailing word follows once in brackets.
   stacked just above it, cut into scattered blades) leaning and swaying with the
   same wind. From the game's clock, so every player sees the same.
 
+**Grass's water**
+: How wet the valley isle's fine dead grass is, in percent (#1621, `GrassWater`): dew at dawn, fog and rain wet it, a dry
+  afternoon dries it, each about an hour behind the air. Above the clear day's mean the whole isle's grass catches less
+  readily, below it more; so the hour and the weather decide how fast a grass fire runs. Never a chance.
+
 **Likeness** (of shape)
 : How alike two kit recipes are with their looks taken away (C33, `KitLikeness`), 1 the same shape and 0 nothing
   alike: where their solids stand in their own bounds, their proportions and size, the kit parts and plain shapes
@@ -2386,6 +2391,11 @@ and the sailing word follows once in brackets.
   sailcloth, flax, salted fish) to the settlement within 40 km that can spare most coins for them, and sell them there.
   Home keeps three quarters of what they fetch; the crew is paid the quarter. What the market cannot pay for goes back
   to home's chest.
+
+**Uphill share**
+: What a cell of grass or brush above a burning one is owed each tick, more the steeper it rises and the more readily it
+  catches (#1621, `UphillFire`); when it adds up to a whole, the cell is lit. It makes the valley isle's fire race up a
+  hill, so below a fire is the safer place to stand. Counted, never a chance.
 
 **Upkeep** (of the works) and **standing idle**
 : Each built village work owes its keepers a hundredth of what it cost each day (K28), paid into the village's
