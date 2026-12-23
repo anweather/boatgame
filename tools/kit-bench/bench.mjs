@@ -51,17 +51,14 @@ function compiled(t) {
   return reflects;
 }
 
-function meshesOf(t, o) {
+function meshesOf(t, o, folder) {
   const dll = join(build, 'kitmeshes/kitmeshes.dll');
   const since = Math.max(newest(join(here, 'Meshes')), newest(join(boat, 'Scripts')), newest(join(root, 'core/World')), newest(join(root, 'core/Islands')));
   if (!existsSync(dll) || statSync(dll).mtimeMs < since) {
     run(t.dotnet, ['build', join(here, 'Meshes'), '-c', 'Release', '-o', join(build, 'kitmeshes')], t.env);
     writeFileSync(dll, readFileSync(dll));
   }
-  const folder = join(build, `run-${process.pid}`);
-  mkdirSync(folder, { recursive: true });
   run(t.dotnet, [dll, folder, o.place, o.kind, o.furniture ? 'furniture' : 'type', o.seed, o.count, o.variants ?? '-'], t.env);
-  return folder;
 }
 
 const Samplers = {
@@ -93,19 +90,30 @@ function lightOf(o) {
   return { ...w, ...o.light };
 }
 
-function stageOf(thing) {
+function stageOf(thing, sunk) {
   const [w, d] = [thing.hi[0] - thing.lo[0], thing.hi[2] - thing.lo[2]], out = Math.max(60, 4 * Math.max(w, d));
-  return { pad: box([thing.lo[0] - out, -0.2, thing.lo[2] - out], [thing.hi[0] + out, 0, thing.hi[2] + out]), figure: capsule([thing.hi[0] + 0.7, 0, thing.lo[2] - 0.4], 1.8, 0.45) };
+  return { pad: box([thing.lo[0] - out, -0.2, thing.lo[2] - out], [thing.hi[0] + out, sunk, thing.hi[2] + out]), figure: capsule([thing.hi[0] + 0.7, sunk, thing.lo[2] - 0.4], 1.8, 0.45) };
 }
 
 export function draw(o) {
+  const folder = join(build, `run-${process.pid}`);
+  mkdirSync(folder, { recursive: true });
+  try {
+    return drawn(o, folder);
+  } finally {
+    if (o.keep) console.log(`kit-bench: the run is kept in ${folder}`);
+    else rmSync(folder, { recursive: true });
+  }
+}
+
+function drawn(o, folder) {
   const began = Date.now(), clock = {};
   const lap = (name, since) => (clock[name] = (Date.now() - since) / 1000);
   const t = tools();
   const reflects = compiled(t);
   let since = Date.now();
   lap('compile', began);
-  const folder = meshesOf(t, o);
+  meshesOf(t, o, folder);
   const kit = JSON.parse(readFileSync(join(folder, 'kit.json'), 'utf8'));
   lap('meshes', since);
   since = Date.now();
@@ -136,7 +144,7 @@ export function draw(o) {
   for (const p of Object.values(paintings)) texture(p.name, p, 'repeat', p.name === 'straw' ? 'nearest' : 'linear');
   const stages = { vertices: [], triangles: [] };
   const staged = kit.things.map((thing) => {
-    const { pad, figure } = stageOf(thing);
+    const { pad, figure } = stageOf(thing, o.sunk);
     return [[pad, light.pad], [figure, light.figure]].slice(0, o.figure ? 2 : 1).map(([m, colour]) => {
       const at = stages.vertices.length / 8, first = stages.triangles.length;
       for (const v of m.vertices) stages.vertices.push(v);
@@ -205,7 +213,7 @@ export function draw(o) {
     views.push({ name, view });
   }
   let sheet = null;
-  if (o.sheet) {
+  if (o.sheet && kit.things.length > 1) {
     const n = kit.things.length, across = Math.ceil(Math.sqrt(n)), down = Math.ceil(n / across), gap = 4;
     const cell = { fov, width: Math.floor((width - gap * (across - 1)) / across), height: Math.floor((height - gap * (down - 1)) / down) };
     const stood = kit.things.map((thing) => stand('corner', ...framed(thing), cell)), away = Math.max(...stood.map((v) => v.away));
@@ -245,17 +253,17 @@ export function draw(o) {
   const report = { place: o.place, kind: o.kind, pictures, seconds: clock, light, views, unset: [...seq.unset].sort(),
     things: kit.things.map((thing) => ({ what: thing.what, plot: [thing.frontage, thing.depth], built: thing.hi.map((v, i) => Number((v - thing.lo[i]).toFixed(2))), door: thing.door, triangles: thing.triangles, looks: thing.skins.map((s) => s.look) })) };
   writeFileSync(`${stem}.json`, JSON.stringify(report, null, 1) + '\n');
-  if (o.keep) console.log(`kit-bench: the run is kept in ${folder}`);
-  else rmSync(folder, { recursive: true });
   return report;
 }
 
 const usage = `usage, from the repository's root:
   node tools/kit-bench/bench.mjs draw <city | village:<key>> "<type>" <folder>
-       [--furniture] [--count 4] [--variants a,b,c] [--seed 13] [--which 1]
+       [--furniture] [--count 4] [--variants a,b,c] [--seed 13] [--which 1] [--sunk metres]
        [--views street,right,back,left,corner] [--no-sheet] [--no-figure] [--no-occlusion] [--size 1280x720] [--fov 40]
        [--eye x,y,z --at x,y,z] [--sun high,from] [--sun-strength 1.6] [--sun-colour r,g,b] [--sky r,g,b] [--side r,g,b]
-       [--ground r,g,b] [--behind r,g,b] [--set _Name=a,b,c] [--keep]`;
+       [--ground r,g,b] [--behind r,g,b] [--set _Name=a,b,c] [--keep]
+  node tools/kit-bench/bench.mjs beside <ours.png> <kept picture> <out.png> [--part left,top,right,bottom] [--kept-part left,top,right,bottom]
+       (the parts as shares of each picture, 0 to 1)`;
 
 export function options(args) {
   const rest = [...args], flag = (name) => {
@@ -288,11 +296,10 @@ export function options(args) {
   for (let s = value('set'); s; s = value('set')) sets[s.split('=')[0]] = s.split('=')[1].split(',').map(Number);
   const o = {
     furniture: flag('furniture'), sheet: !flag('no-sheet'), figure: !flag('no-figure'), occlusion: !flag('no-occlusion'), keep: flag('keep'),
-    count: numbers('count', 1)?.[0] ?? 4, variants: value('variants'), seed: numbers('seed', 1)?.[0] ?? 13, which: (numbers('which', 1)?.[0] ?? 1) - 1,
+    count: numbers('count', 1)?.[0] ?? 4, variants: value('variants'), seed: numbers('seed', 1)?.[0] ?? 13, sunk: numbers('sunk', 1)?.[0] ?? 0, which: (numbers('which', 1)?.[0] ?? 1) - 1,
     views: value('views')?.split(',') ?? (eye ? ['given'] : [...sides, 'corner']), size: value('size')?.split('x').map(Number) ?? [1280, 720], fov: numbers('fov', 1)?.[0], eye, at, light, sets,
   };
   if (o.size.length !== 2 || o.size.some((n) => !(n > 0))) throw new Error('--size is <width>x<height>');
-  if (o.furniture) o.sheet = false;
   const unknown = rest.find((r) => r.startsWith('--'));
   if (unknown || rest.length !== 3) throw new Error(unknown ? `no option ${unknown}\n${usage}` : usage);
   [o.place, o.kind, o.out] = rest;
@@ -300,9 +307,27 @@ export function options(args) {
   return o;
 }
 
+export function beside(args) {
+  const [ours, kept, out] = args;
+  if (!ours || !kept || !out) throw new Error(usage);
+  const part = (name) => {
+    const i = args.indexOf(`--${name}`);
+    const v = i < 0 ? [0, 0, 1, 1] : (args[i + 1] ?? '').split(',').map(Number);
+    if (v.length !== 4 || v.some((n) => !(n >= 0 && n <= 1)) || v[0] >= v[2] || v[1] >= v[3]) throw new Error(`--${name} needs four shares from 0 to 1: left,top,right,bottom`);
+    return v;
+  };
+  mkdirSync(dirname(resolve(out)), { recursive: true });
+  return JSON.parse(run('python3', [join(here, 'beside.py'), ours, kept, out, JSON.stringify(part('part')), JSON.stringify(part('kept-part'))], process.env));
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [what, ...args] = process.argv.slice(2);
   try {
+    if (what === 'beside') {
+      const r = beside(args);
+      console.log(`kit-bench: ${r.picture}: the kept picture, ours, and ours half laid over it`);
+      process.exit(0);
+    }
     if (what !== 'draw') throw new Error(usage);
     const r = draw(options(args)), s = r.seconds;
     r.things.forEach((v, i) => console.log(`kit-bench: ${i + 1}: ${v.what}; built ${v.built[0]} by ${v.built[2]} m, ${v.built[1]} m high; door ${v.door || 'none said'}; ${v.triangles} triangles`));

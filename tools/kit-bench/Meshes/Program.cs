@@ -49,7 +49,7 @@ public static class Program
         var city = KitBuildings.City(cityName) ?? throw new ArgumentException($"no city {cityName}: one of {string.Join(", ", KitBuildings.All.Select(c => c.id))}, or village:<key>");
         if (furniture)
         {
-            var pieces = KindPicture.One(city, kind);
+            var pieces = city.id == "bone" && BoneWall.Part(kind) != null ? Enumerable.Range(seed, count).Select(n => BoneWall.Make(kind, 0f, n)).ToList() : KindPicture.One(city, kind);
             if (pieces.Count == 0) throw new ArgumentException($"no piece {kind} in {city.id}: one of {string.Join(", ", city.furniture.Select(f => f.name))}");
             return pieces.Select(Of).ToList();
         }
