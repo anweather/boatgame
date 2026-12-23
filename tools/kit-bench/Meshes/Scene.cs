@@ -51,8 +51,8 @@ public sealed class Scene
         public float reach = 400f, whole = 75f;
         public PlaceHour? hour;
         public string[] rooms = Array.Empty<string>();
-        public float cut = float.NaN, rock;
-        public bool water = true;
+        public float cut = float.NaN, rock, time = float.NaN;
+        public bool water = true, hovers;
         public readonly List<PlacePerson> figures = new();
     }
 
@@ -118,6 +118,35 @@ public sealed class Scene
                 s.Face(waist - over, top, waist + over, Vector3.up, Vector3.up, Vector3.up);
             }
         }
+    }
+
+    PlaceMoment moment;
+
+    void Live()
+    {
+        moment = place.alive(ask.time, lamps.Select(l => l.at).ToList());
+        var still = plain.Values.Where(p => p.look != "water").ToList();
+        foreach (var m in built)
+            foreach (var k in m.skins)
+                for (int i = 0; i < k.vertices.Count; i++) k.vertices[i] = moment.moved(k.vertices[i], k.look);
+        foreach (var p in still)
+            for (int i = 0; i < p.vertices.Count; i++) p.vertices[i] += Vector3.up * moment.lift(p.vertices[i].x, p.vertices[i].z);
+        for (int k = 0; k < lamps.Count; k++)
+        {
+            var (at, size, look, much) = lamps[k];
+            var sway = moment.sways(k);
+            lamps[k] = (at + new Vector3(sway.x, moment.lift(at.x, at.z), sway.y), size, look, much);
+        }
+        int salt = 0;
+        foreach (var (at, size, mist) in moment.spray)
+            if (mist) Leaves(Skin("thrown mist", "", new Color(0.9f, 0.95f, 0.98f), 0.2f, true), at, Vector3.one * size * 1.9f, 26, 0.035f + 0.05f * size, 97 * ++salt);
+            else Ball(Skin("thrown water", "", new Color(0.88f, 0.94f, 0.97f), 0.3f), at, new Vector3(size, size * 3f, size), 6);
+    }
+
+    public Vector3 Seen(Vector3 p)
+    {
+        var at = In(p);
+        return moment == null || ask.hovers ? at : at + Vector3.up * moment.lift(at.x, at.z);
     }
 
     static void CutOff(KitMesh m, float high)
@@ -204,6 +233,9 @@ public sealed class Scene
         float reach = within ? Mathf.Min(ask.reach, 60f) : ask.reach, wholeTo = within ? Mathf.Min(ask.whole, 26f) : ask.whole;
         float Off(Vector2 p) => Vector2.Distance(p, eye);
         foreach (var h in plan.buildings.Where(b => b.kit != null && Off(b.at) <= Mathf.Max(reach, 120f) && (!within || b.household.name != ask.rooms[0]))) Make(h);
+        bool lives = place.alive != null && !float.IsNaN(ask.time);
+        var then = lives ? place.alive(ask.time, Array.Empty<Vector3>()) : null;
+        var pieces = plan.pieces.Select(p => (recipe: then?.piece(p.recipe) ?? p.recipe, p.corner, p.turn)).ToList();
         SettlementPlan Part(Func<Vector2, bool> holds, bool kits)
         {
             var p = new SettlementPlan(ask.key);
@@ -213,7 +245,7 @@ public sealed class Scene
             p.racks.AddRange(plan.racks.Where(r => holds(r.from)));
             p.boats.AddRange(plan.boats.Where(b => holds(b.at)));
             p.things.AddRange(plan.things.Where(t => holds(t.at)));
-            p.pieces.AddRange(plan.pieces.Where(t => holds(new Vector2(t.corner.x, t.corner.z))));
+            p.pieces.AddRange(pieces.Where(t => holds(new Vector2(t.corner.x, t.corner.z))));
             return p;
         }
         var near = QuarterPieces.Village(Part(p => Off(p) <= wholeTo, false), ground.Height);
@@ -235,6 +267,7 @@ public sealed class Scene
         Glows(eye, reach);
         if (ask.hour is { } hour && place.folk != null) People(place.folk(hour).Where(p => Vector2.Distance(new Vector2(p.at.x, p.at.z), eye) is > 2.2f and var far && far < reach));
         People(ask.figures.Select(f => new PlacePerson(In(f.at), f.turn + (within ? made[0].h.Turn : 0f), f.pose, f.number, f.tall)));
+        if (lives) Live();
     }
 
     void People(IEnumerable<PlacePerson> people)
@@ -340,11 +373,11 @@ public sealed class Scene
             }
             float Drawn(int a, int b)
             {
-                float h = heights[a, b], least = h;
+                float h = heights[a, b], least = h, most = h;
                 if (from < CliffPast || a < 1 || b < 1 || a >= heights.GetLength(0) - 1 || b >= heights.GetLength(1) - 1) return h;
                 for (int x = -1; x <= 1; x++)
-                    for (int z = -1; z <= 1; z++) least = Mathf.Min(least, heights[a + x, b + z]);
-                return h - least > CliffFrom * step ? least : h;
+                    for (int z = -1; z <= 1; z++) (least, most) = (Mathf.Min(least, heights[a + x, b + z]), Mathf.Max(most, heights[a + x, b + z]));
+                return h - least > CliffFrom * step && most - h < step ? least : h;
             }
             Vector3 P(int i, int j) => new(i * step, Drawn(i - i0 + 1, j - j0 + 1) - under, j * step);
             Vector3 N(int i, int j)
@@ -359,7 +392,7 @@ public sealed class Scene
                 for (int j = j0; j <= j1; j++)
                 {
                     if (!Laid(i, j)) continue;
-                    bool gleams = ground.Palette.wet.g <= ground.Palette.wet.r && heights[i - i0 + 1, j - j0 + 1] < ground.Water + 0.32f + 0.2f * TestGround.Noise(i * step / 2.5f, j * step / 2.5f, 9111);
+                    bool gleams = ground.Palette.wet.g <= ground.Palette.wet.r && Mathf.Max(Mathf.Max(heights[i - i0 + 1, j - j0 + 1], heights[i - i0 + 2, j - j0 + 1]), Mathf.Max(heights[i - i0 + 1, j - j0 + 2], heights[i - i0 + 2, j - j0 + 2])) < ground.Water + 0.32f + 0.2f * TestGround.Noise(i * step / 2.5f, j * step / 2.5f, 9111);
                     var s = gleams ? gleaming : dry;
                     s.Face(P(i, j), P(i + 1, j), P(i + 1, j + 1), N(i, j), N(i + 1, j), N(i + 1, j + 1));
                     s.Face(P(i, j), P(i + 1, j + 1), P(i, j + 1), N(i, j), N(i + 1, j + 1), N(i, j + 1));

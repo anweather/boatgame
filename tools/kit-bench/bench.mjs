@@ -355,7 +355,7 @@ const usage = `usage, from the repository's root:
        [--high r,g,b --low r,g,b --glow r,g,b (the sky overhead, at its edge, round the sun)] [--clouds share,size,x,z] [--stars much,moon] [--haze metres[,from]] [--mist high,metres (lying low)]
        [--lit 1 (its lamps' light, and what glows)] [--lamps brightness (the flames themselves, with a bloom)] [--shade 0.22 (the least of the sky under a cap)]
        [--in "a building's name" (eye, at and figures in its own frame: x along its front, up from its floor, z back; several, joined by +, stand side by side cut open)] [--cut metres (nothing higher over each floor)]
-       [--indoors fire,lamp,windows,small (how bright each burns in a room: by day 0.9,0,1,0.7; at night 2.4,3.6,0,1)] [--sun-in (the sun on indoor faces, which the game keeps off them)] [--rock degrees (what floats)] [--smoke 1 (how thick its hearths smoke, 0 for none)] [--wind x,z (which way and how hard the smoke is drawn)]
+       [--indoors fire,lamp,windows,small (how bright each burns in a room: by day 0.9,0,1,0.7; at night 2.4,3.6,0,1)] [--sun-in (the sun on indoor faces, which the game keeps off them)] [--rock degrees (what floats)] [--time seconds (the place at that moment of its own clock, where it moves by itself)] [--hovers (the eye does not ride what moves)] [--smoke 1 (how thick its hearths smoke, 0 for none)] [--wind x,z (which way and how hard the smoke is drawn)]
        [--wet 0.8 (after rain)] [--sea r,g,b,r,g,b,metres (shallow, deep, how far down it clears)] [--size] [--fov] [--sun] and the rest of the light
   node tools/kit-bench/bench.mjs beside <ours.png> <kept picture> <out.png> [--part left,top,right,bottom] [--kept-part left,top,right,bottom]
        (the parts as shares of each picture, 0 to 1)`;
@@ -381,11 +381,14 @@ export function sceneOptions(args) {
   if (hour && !hours.includes(hour)) throw new Error(`--hour is one of ${hours.join(', ')}\n${usage}`);
   if (!(reach > 0) || !(lamps >= 0) || !(wet >= 0) || rest.length < 3) throw new Error(usage);
   if (hour) asked.hour = hour;
-  const within = taken('in'), cut = numbers('cut', null, 1), rock = numbers('rock', null, 1), indoors = numbers('indoors', [0.9, 0, 1, 0.7], 4), smoke = numbers('smoke', [1], 1), wind = numbers('wind', [1, 0.25], 2), sunIn = rest.indexOf('--sun-in');
+  const within = taken('in'), cut = numbers('cut', null, 1), rock = numbers('rock', null, 1), indoors = numbers('indoors', [0.9, 0, 1, 0.7], 4), smoke = numbers('smoke', [1], 1), wind = numbers('wind', [1, 0.25], 2), time = numbers('time', null, 1), sunIn = rest.indexOf('--sun-in');
   if (sunIn >= 0) rest.splice(sunIn, 1);
   if (within) asked.in = within;
   if (cut) asked.cut = cut[0];
   if (rock) asked.rock = rock[0];
+  if (time) asked.time = time[0];
+  const hovers = rest.indexOf('--hovers');
+  if (hovers >= 0) asked.hovers = rest.splice(hovers, 1).length;
   asked.whole = whole;
   const o = options(rest);
   if (!o.eye) throw new Error('a scene needs --eye x,up,z and --at x,up,z (up from the ground or the water)');

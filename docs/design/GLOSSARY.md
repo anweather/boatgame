@@ -640,6 +640,25 @@ and the sailing word follows once in brackets.
   had; the children's three greens (a hulk filled with earth; a boat full of water for toy boats; nets slung over the water); the walk joining the
   rows' west ends; the plank to the island that can be raised.
 
+**Giant landing** (the city on the giant's back's landing quarter), its **Pontoon**, **Palm**, **Arm**, **girths**, **ledges**, **Fold**, **Lap**, **Brow Climb** and **Watch**
+: The 39-building quarter on a ground of its own (`City/Villages/GiantLanding`, ground key `giant-landing`;
+  `docs/design/studies/city-from-ground/quarters/giant/`). The **Arm** is the street up the giant's arm from the **Palm**, the open place on its
+  hand; a **girth** here is two great ropes with the street a ladder of poles between; a **ledge** runs along the flank from girth to girth; the
+  **Fold** is the lane down in a wrinkle of the neck; the **Lap** is the families' green; the **Watch** is the walk along the brow over the eye.
+
+**Skin line**, **rain scale**, **rope walk**, **stile**, **Last Knot**, **Shoulder**, **Drum**, **breath stone** (the giant landing as a town)
+: The **skin line** is an endless rope on tall poles down which full water skins slide from the blowhole to the Fold, the Arm and the Palm. A
+  **rain scale** is a shed scale hung hollow side up to catch rain. The **rope walk** is where the great ropes are laid. A **stile** here is two
+  posts a body's width apart, at each end of the Fold. The **Last Knot** is the gate where the Spine Walk ends and the bare back begins. The
+  **Shoulder** and the **Drum** are two squares. The **breath stone** hangs in the hall over a ring of pearls and shows each breath.
+
+**Breath**, **spout** and **stir** (the giant's)
+: A **breath** lifts the back and lets it down, 26 s. The **spout** is water thrown from the blowhole every 14th breath, its sign a breath drawn deeper and
+  held. A **stir** is a jolt, which rings the shell bell in every home; a breath does not.
+
+**Dulse red**
+: The red the riders dye from red weed for their knots, banners and lashings (proposed).
+
 **Grown skin** and **canopy** (a building kit recipe's)
 : A soft shape no box or post can say (a cap, its gills, a stem, a carved round wall), laid as sheets with smooth normals
   (`KitGrown`). A **canopy** is how far a broad cap reaches, for the shade under it.

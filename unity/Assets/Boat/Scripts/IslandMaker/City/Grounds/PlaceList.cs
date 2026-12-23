@@ -50,6 +50,7 @@ public sealed class MadePlace
     public Func<SettlementBuilding, float, (Vector3 corner, Quaternion turn)> stands = (h, _) => Upright(h);
     public Func<float, float> swell;
     public Func<Vector2, float> shut;
+    public Func<float, IReadOnlyList<Vector3>, PlaceMoment> alive;
 
     readonly Lazy<SettlementPlan> plan;
     readonly Lazy<ITestGround> ground;
@@ -86,6 +87,7 @@ public static class PlaceList
         CapLandingDrawn.Places,
         HomeVillageMade.Places,
         HulkLandingGround.Places,
+        GiantLandingGround.Places,
     }.SelectMany(p => p).ToArray();
 
     static readonly Dictionary<string, MadePlace> byKey = All.ToDictionary(p => p.key);

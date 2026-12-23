@@ -1,4 +1,4 @@
-// The kit bench's meshes: a building kind's recipes made by the game's own plain code (KitBuildings, KitBlueprints, SettlementGrounds, KitMesh) and written as raw vertices and triangles with each skin's look, colour, paint and rendering layers, as KitDrawn (Unity's half) hands them to the kit's shader; the paintings made at run time (the plait, the checker, the straw's palette) beside them. Usage: kitmeshes <folder> scene:<key> eye=x,up,z at=x,up,z [reach=metres] [whole=metres] [hour=dawn|noon|dusk] [in=a building's name[+another ...]] [cut=metres] [rock=degrees] [figure=x,z[,up[,turn[,pose]]] ...], a whole place from an eye in it (Scene.cs), or kitmeshes <folder> <city | village:<key>> <type> <type|furniture> <seed> <count> <variants a,b,c | ->.
+// The kit bench's meshes: a building kind's recipes made by the game's own plain code (KitBuildings, KitBlueprints, SettlementGrounds, KitMesh) and written as raw vertices and triangles with each skin's look, colour, paint and rendering layers, as KitDrawn (Unity's half) hands them to the kit's shader; the paintings made at run time (the plait, the checker, the straw's palette) beside them. Usage: kitmeshes <folder> scene:<key> eye=x,up,z at=x,up,z [reach=metres] [whole=metres] [hour=dawn|noon|dusk] [in=a building's name[+another ...]] [cut=metres] [rock=degrees] [time=seconds] [hovers=1] [figure=x,z[,up[,turn[,pose]]] ...], a whole place from an eye in it (Scene.cs), or kitmeshes <folder> <city | village:<key>> <type> <type|furniture> <seed> <count> <variants a,b,c | ->.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -83,11 +83,13 @@ public static class Program
         if (set["cut"].FirstOrDefault() is { } cut) ask.cut = Number(cut);
         if (set["rock"].FirstOrDefault() is { } rock) ask.rock = Number(rock);
         if (set["hour"].FirstOrDefault() is { } hour) ask.hour = Enum.Parse<PlaceHour>(hour, true);
+        if (set["time"].FirstOrDefault() is { } time) ask.time = Number(time);
+        ask.hovers = set["hovers"].Any();
         ask.figures.AddRange(set["figure"].Select(Figure));
         var scene = new Scene(ask);
         Directory.CreateDirectory(folder);
         float[] A(Vector3 p) => new[] { p.x, p.y, p.z };
-        Vector3 eye = scene.Row ? ask.eye : scene.In(ask.eye), at = scene.Row ? ask.at : scene.In(ask.at);
+        Vector3 eye = scene.Row ? ask.eye : scene.Seen(ask.eye), at = scene.Row ? ask.at : scene.Seen(ask.at);
         Write(folder, scene.built.Select((m, i) => new Thing { what = i == 0 ? "near" : i == 1 ? "farther" : "stones", mesh = m, door = "" }).ToList(), scene, new
         {
             eye = A(eye), at = A(at), water = scene.WaterLevel, lo = A(scene.lo), hi = A(scene.hi),

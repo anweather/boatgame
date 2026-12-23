@@ -441,7 +441,7 @@ half4 UniversalFragmentPBR(InputData i, SurfaceData s)
     }
     if (_BenchThrough.w > 0.0) color += b.diffuse * _BenchThrough.rgb * sun.color * (saturate(-dot(i.normalWS, sun.direction)) * MainLightRealtimeShadow(i.positionWS + sun.direction * 0.12));
     if (IsMatchingLightLayer(sun.layerMask, GetMeshRenderingLayer())) color += LightingPhysicallyBased(b, b, sun, i.normalWS, i.viewDirectionWS, 0.0, false);
-    color += BenchLampLight(i.positionWS, i.normalWS, b.diffuse) * ao.indirectAmbientOcclusion;
+    color += BenchLampLight(i.positionWS, i.normalWS, b.diffuse) * ao.directAmbientOcclusion;
     if (_BenchWater.z > 0.5) return half4(BenchThroughWater(color, length(i.positionWS - _WorldSpaceCameraPos), -i.viewDirectionWS) + BenchShafts(i.positionWS, i.positionCS.xy), s.alpha);
     return half4(BenchHazed(color, i.positionWS), s.alpha);
 }

@@ -1,0 +1,53 @@
+{
+ "walks": [
+  {
+   "walk": "Water",
+   "median": 108.02017,
+   "worst": 191.13466,
+   "whose": "the inn",
+   "over": 19,
+   "count": 36
+  },
+  {
+   "walk": "Green",
+   "median": 58.538055,
+   "worst": 136.68272,
+   "whose": "the inn",
+   "over": 1,
+   "count": 36
+  },
+  {
+   "walk": "Market",
+   "median": 108.02017,
+   "worst": 191.13466,
+   "whose": "the inn",
+   "over": 19,
+   "count": 36
+  },
+  {
+   "walk": "Work",
+   "median": 131.69965,
+   "worst": 265.65512,
+   "whose": "the net mender's house",
+   "over": 18,
+   "count": 30
+  },
+  {
+   "walk": "Landing",
+   "median": 138.91374,
+   "worst": 217.59009,
+   "whose": "the last house",
+   "over": 31,
+   "count": 36
+  }
+ ],
+ "loops": 0.7585715,
+ "browSeen": 0.845614,
+ "gap": 9.5,
+ "lit": 0.98396796,
+ "lanesLit": 0.99703705,
+ "atHome": 19,
+ "grown": 66,
+ "children": 38,
+ "homes": 36
+}
