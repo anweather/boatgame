@@ -61,7 +61,7 @@ public sealed class NearIsleInWorld : MonoBehaviour
 
     static float LitAt(float hour) => Mathf.Clamp01(Mathf.Max((hour - VillageLights.DaylightTo) / LampsComeOn, (VillageLights.DaylightFrom - hour) / LampsComeOn));
 
-    float Lit()
+    float LampsLit()
     {
         var sky = SkyInScene.Handed;
         return sky.Here ? LitAt(sky.HourAt(GameClock.World, IslandPlan.NearIsleCentre)) : 0f;
@@ -167,7 +167,7 @@ public sealed class NearIsleInWorld : MonoBehaviour
         shape.SetTriangles(made.triangles, 0);
         if (lights == null && Shader.Find("Boat/Far Lights") is { } look) lights = new Material(look) { name = "Near village's lights, far", hideFlags = HideFlags.DontSave };
         var lamps = Lamps();
-        beside = FarShapes.Beside(centre, shape, lamps, lights, NearIsleMade.From, NearIsleMade.FadesOver, made.highest, Lit);
+        beside = FarShapes.Beside(centre, shape, lamps, lights, NearIsleMade.From, NearIsleMade.FadesOver, made.highest, LampsLit);
         besideAt = centre;
         if (beside) return;
         Destroy(shape);

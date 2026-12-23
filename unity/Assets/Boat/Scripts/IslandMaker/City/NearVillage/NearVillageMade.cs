@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The near village as it is made to be looked at (docs/design/studies/near-village-made/), one settlement plan (D56) on the plan NearVillage lays (its five homes, twelve people, stall, board, pans and plot where D61 has them): the homes by the home village's own recipes in this village's dress (NearVillageKit), the hammock house a crew sleeps in, what stands between them and over the isle (NearVillageWorks, NearIsleFinds, NearTern), and the ways it needs beside the plan's own. Plan is the plan being drawn, handed in with its ground by whoever knows the isle's growth (City/Game's NearIsleGround). Everything is in the village's own frame: the fire at the middle, u across, v to the sea.
+// The near village as it is made to be looked at (#1571, D61; its study is on feature/near-village-made), one settlement plan (D56) on the plan NearVillage lays (its five homes, twelve people, stall, board, pans and plot where D61 has them): the homes by the home village's own recipes in this village's dress (NearVillageKit), the hammock house a crew sleeps in, what stands between them and over the isle (NearVillageWorks, NearIsleFinds, NearTern), and the ways it needs beside the plan's own. Plan is the plan being drawn, handed in with its ground by whoever knows the isle's growth (City/Game's NearIsleGround). Everything is in the village's own frame: the fire at the middle, u across, v to the sea.
 public static class NearVillageMade
 {
     public const string Key = NearVillage.Key, Flag = "-near-village-made", HillWay = "the hill path to the tern";
