@@ -87,6 +87,12 @@ public static class FallenPalms
                         foreach (var f in fl) if ((f - at).sqrMagnitude < FernClear * FernClear) return false;
             return true;
         }
+        var fallen = new (Vector2 a, Vector2 b)[logs.Count];
+        for (int i = 0; i < fallen.Length; i++)
+        {
+            var l = logs[i];
+            fallen[i] = (l.Middle - l.Way * (l.length * 0.5f), l.Middle + l.Way * (l.length * 0.5f));
+        }
         var tried = new List<InlandPlants.Piece>[palms.Count];
         var triedAt = new List<Vector2>[palms.Count];
         GridRows.Each(palms.Count, i =>
@@ -106,7 +112,7 @@ public static class FallenPalms
                 if (Mathf.Abs(Ground(at + new Vector2(0.8f, 0f)) - Ground(at - new Vector2(0.8f, 0f))) > 0.8f || Mathf.Abs(Ground(at + new Vector2(0f, 0.8f)) - Ground(at - new Vector2(0f, 0.8f))) > 0.8f) continue;
                 if (!ClearOfPalms(at)) continue;
                 bool clear = true;
-                foreach (var l in logs) if (ForestTrees.FromLine(at, l.Middle - l.Way * (l.length * 0.5f), l.Middle + l.Way * (l.length * 0.5f)) < FernClear) { clear = false; break; }
+                foreach (var (from, to) in fallen) if (ForestTrees.FromLine(at, from, to) < FernClear) { clear = false; break; }
                 if (!clear) continue;
                 float wide = Mathf.Lerp(0.8f, 1.6f, U(plan, salt, 13));
                 these.Add(new InlandPlants.Piece { kind = InlandPlants.Kind.Fern, at = laid.ToPlan(new Vector3(at.x, h, at.y)), size = new Vector3(wide, Mathf.Lerp(0.5f, 1.1f, U(plan, salt, 14)), wide), turn = U(plan, salt, 15) * 360f, dense = InlandPlants.DenseOf(InlandPlants.Kind.Fern) });

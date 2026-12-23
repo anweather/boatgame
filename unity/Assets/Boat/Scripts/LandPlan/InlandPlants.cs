@@ -172,7 +172,7 @@ public static class InlandPlants
 
     public static bool IsOpen(IslandPlan plan, float h, float peak, GroundLayers.Layers l) => OnTheHilltop(plan, h, peak) || l.dry > OpenDry || l.worn > OpenWorn;
 
-    public static bool IsOpen(IslandPlan plan, Vector2 world, float h, float peak, GroundLayers.Layers l) => OnTheHilltop(plan, world, h, peak) || l.dry > OpenDry || l.worn > OpenWorn;
+    public static bool IsOpen(IslandPlan plan, Vector2 world, float h, float peak, GroundLayers.Layers l) => IsOpen(plan, h, peak, l) || OnTheHilltop(plan, world, h, peak);
 
     static bool Choose(Laying laid, Vector2 local, float h, float upright, float peak, GroundLayers.Map layers, WithinReach<PalmPlan.Standing> crowns, float roll, out Kind kind)
     {
@@ -241,19 +241,20 @@ public static class InlandPlants
     static bool Fits(IslandPlan plan, Vector2 anchor, Piece p, System.Func<Vector2, float> ground, float peak)
     {
         float low = float.MaxValue, high = float.MinValue;
-        bool todaysTop = false;
         foreach (var q in Footprint(p))
         {
             float g = ground(q);
             low = Mathf.Min(low, g);
             high = Mathf.Max(high, g);
-            todaysTop |= plan.Grown != null && plan.Grown.OnTodaysHilltop(anchor + q, TopOpen);
         }
-        if (todaysTop) return false;
         if (low <= Ground) return false;
         if (high > BeachPlants.WashUpAt - BeachPlants.WashedUpBelow && low < BeachPlants.WashUpAt + BeachPlants.WashedUpClear) return false;
         if (OnTheHilltop(plan, high, peak)) return false;
-        return high - low <= Mathf.Max(p.size.x, p.size.z) * 0.6f;
+        if (high - low > Mathf.Max(p.size.x, p.size.z) * 0.6f) return false;
+        if (plan.Grown != null)
+            foreach (var q in Footprint(p))
+                if (plan.Grown.OnTodaysHilltop(anchor + q, TopOpen)) return false;
+        return true;
     }
 
     public static bool Clear(IslandPlan plan, Piece p) => Clear(plan, plan.centre, p);
