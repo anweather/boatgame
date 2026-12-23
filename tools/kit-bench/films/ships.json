@@ -1,0 +1,1452 @@
+{
+ "name": "ships",
+ "key": "hulk-landing",
+ "fov": 64,
+ "reach": 260,
+ "whole": 260,
+ "wind": [
+  1,
+  0.25
+ ],
+ "lights": {
+  "low": {
+   "sunHigh": 13,
+   "sunFrom": 250,
+   "sunColour": [
+    1,
+    0.72,
+    0.46
+   ],
+   "sunStrength": 1.95,
+   "high": [
+    0.32,
+    0.42,
+    0.62
+   ],
+   "low": [
+    0.95,
+    0.72,
+    0.55
+   ],
+   "glow": [
+    0.9,
+    0.5,
+    0.25
+   ],
+   "haze": [
+    1000,
+    60
+   ],
+   "lit": 0.35,
+   "lamps": 0.4,
+   "smoke": 0.6,
+   "clouds": [
+    0.42,
+    0.5,
+    0,
+    0
+   ],
+   "indoors": [
+    1.4,
+    1.8,
+    0.08,
+    0.085
+   ],
+   "kindled": 0.2
+  },
+  "late": {
+   "sunHigh": 9,
+   "sunFrom": 250,
+   "sunColour": [
+    1,
+    0.72,
+    0.46
+   ],
+   "sunStrength": 1.95,
+   "high": [
+    0.32,
+    0.42,
+    0.62
+   ],
+   "low": [
+    0.95,
+    0.72,
+    0.55
+   ],
+   "glow": [
+    0.9,
+    0.5,
+    0.25
+   ],
+   "haze": [
+    1000,
+    60
+   ],
+   "lit": 0.8,
+   "lamps": 0.9,
+   "smoke": 0.6,
+   "clouds": [
+    0.42,
+    0.5,
+    0,
+    0
+   ],
+   "indoors": [
+    1.4,
+    1.8,
+    0.08,
+    0.085
+   ],
+   "kindled": 0.2
+  },
+  "unlit": {
+   "sunHigh": 5,
+   "sunFrom": 262,
+   "sunColour": [
+    1,
+    0.55,
+    0.4
+   ],
+   "sunStrength": 0.4,
+   "sky": [
+    0.3,
+    0.34,
+    0.5
+   ],
+   "side": [
+    0.27,
+    0.27,
+    0.4
+   ],
+   "ground": [
+    0.14,
+    0.13,
+    0.17
+   ],
+   "high": [
+    0.1,
+    0.13,
+    0.3
+   ],
+   "low": [
+    0.62,
+    0.4,
+    0.42
+   ],
+   "glow": [
+    0.5,
+    0.24,
+    0.12
+   ],
+   "haze": [
+    800,
+    40
+   ],
+   "lit": 1.9,
+   "lamps": 2.2,
+   "smoke": 0.5,
+   "clouds": [
+    0.4,
+    0.5,
+    0,
+    0
+   ],
+   "indoors": [
+    2,
+    3,
+    0.05,
+    0.1
+   ],
+   "kindled": 0.36
+  },
+  "dusk": {
+   "sunHigh": 5,
+   "sunFrom": 262,
+   "sunColour": [
+    1,
+    0.55,
+    0.4
+   ],
+   "sunStrength": 0.32,
+   "sky": [
+    0.3,
+    0.34,
+    0.5
+   ],
+   "side": [
+    0.27,
+    0.27,
+    0.4
+   ],
+   "ground": [
+    0.14,
+    0.13,
+    0.17
+   ],
+   "high": [
+    0.1,
+    0.13,
+    0.3
+   ],
+   "low": [
+    0.62,
+    0.4,
+    0.42
+   ],
+   "glow": [
+    0.5,
+    0.24,
+    0.12
+   ],
+   "haze": [
+    800,
+    40
+   ],
+   "lit": 1.9,
+   "lamps": 2.2,
+   "smoke": 0.5,
+   "clouds": [
+    0.4,
+    0.5,
+    0,
+    0
+   ],
+   "indoors": [
+    2,
+    3,
+    0.05,
+    0.1
+   ]
+  },
+  "night": {
+   "sunHigh": 5,
+   "sunFrom": 262,
+   "sunColour": [
+    0.6,
+    0.6,
+    0.9
+   ],
+   "sunStrength": 0.06,
+   "sky": [
+    0.12,
+    0.16,
+    0.28
+   ],
+   "side": [
+    0.1,
+    0.13,
+    0.22
+   ],
+   "ground": [
+    0.06,
+    0.07,
+    0.1
+   ],
+   "high": [
+    0.025,
+    0.035,
+    0.1
+   ],
+   "low": [
+    0.13,
+    0.14,
+    0.26
+   ],
+   "glow": [
+    0.08,
+    0.05,
+    0.06
+   ],
+   "haze": [
+    900,
+    60
+   ],
+   "lit": 2.3,
+   "lamps": 2.6,
+   "stars": [
+    1,
+    0
+   ],
+   "smoke": 0.4,
+   "clouds": [
+    0.3,
+    0.5,
+    0,
+    0
+   ],
+   "indoors": [
+    2.4,
+    3.6,
+    0,
+    0.1
+   ]
+  },
+  "within": {
+   "sunHigh": 30,
+   "sunFrom": 120,
+   "sunColour": [
+    0.6,
+    0.6,
+    0.9
+   ],
+   "sunStrength": 0.05,
+   "sky": [
+    0.1,
+    0.13,
+    0.22
+   ],
+   "side": [
+    0.08,
+    0.1,
+    0.17
+   ],
+   "ground": [
+    0.05,
+    0.06,
+    0.08
+   ],
+   "high": [
+    0.025,
+    0.035,
+    0.1
+   ],
+   "low": [
+    0.13,
+    0.14,
+    0.26
+   ],
+   "glow": [
+    0.08,
+    0.05,
+    0.06
+   ],
+   "haze": [
+    900,
+    60
+   ],
+   "lit": 1,
+   "lamps": 2.6,
+   "stars": [
+    1,
+    0
+   ],
+   "smoke": 0.4,
+   "clouds": [
+    0.3,
+    0.5,
+    0,
+    0
+   ],
+   "indoors": [
+    2.4,
+    3.6,
+    0,
+    0.1
+   ]
+  },
+  "bow": {
+   "sunHigh": 5,
+   "sunFrom": 262,
+   "sunColour": [
+    1,
+    0.55,
+    0.4
+   ],
+   "sunStrength": 0.32,
+   "sky": [
+    0.3,
+    0.34,
+    0.5
+   ],
+   "side": [
+    0.27,
+    0.27,
+    0.4
+   ],
+   "ground": [
+    0.14,
+    0.13,
+    0.17
+   ],
+   "high": [
+    0.1,
+    0.13,
+    0.3
+   ],
+   "low": [
+    0.62,
+    0.4,
+    0.42
+   ],
+   "glow": [
+    0.5,
+    0.24,
+    0.12
+   ],
+   "haze": [
+    800,
+    40
+   ],
+   "lit": 1.9,
+   "lamps": 2.2,
+   "smoke": 0.5,
+   "clouds": [
+    0.4,
+    0.5,
+    0,
+    0
+   ],
+   "indoors": [
+    2,
+    3,
+    0.05,
+    0.1
+   ],
+   "kindled": 0.2
+  },
+  "bow2": {
+   "sunHigh": 5,
+   "sunFrom": 262,
+   "sunColour": [
+    1,
+    0.55,
+    0.4
+   ],
+   "sunStrength": 0.32,
+   "sky": [
+    0.3,
+    0.34,
+    0.5
+   ],
+   "side": [
+    0.27,
+    0.27,
+    0.4
+   ],
+   "ground": [
+    0.14,
+    0.13,
+    0.17
+   ],
+   "high": [
+    0.1,
+    0.13,
+    0.3
+   ],
+   "low": [
+    0.62,
+    0.4,
+    0.42
+   ],
+   "glow": [
+    0.5,
+    0.24,
+    0.12
+   ],
+   "haze": [
+    800,
+    40
+   ],
+   "lit": 1.9,
+   "lamps": 2.2,
+   "smoke": 0.5,
+   "clouds": [
+    0.4,
+    0.5,
+    0,
+    0
+   ],
+   "indoors": [
+    2,
+    3,
+    0.05,
+    0.1
+   ],
+   "kindled": 0.36
+  },
+  "deck": {
+   "sunHigh": 5,
+   "sunFrom": 262,
+   "sunColour": [
+    1,
+    0.55,
+    0.4
+   ],
+   "sunStrength": 0.32,
+   "sky": [
+    0.3,
+    0.34,
+    0.5
+   ],
+   "side": [
+    0.27,
+    0.27,
+    0.4
+   ],
+   "ground": [
+    0.14,
+    0.13,
+    0.17
+   ],
+   "high": [
+    0.1,
+    0.13,
+    0.3
+   ],
+   "low": [
+    0.62,
+    0.4,
+    0.42
+   ],
+   "glow": [
+    0.5,
+    0.24,
+    0.12
+   ],
+   "haze": [
+    800,
+    40
+   ],
+   "lit": 1.3,
+   "lamps": 0.8,
+   "smoke": 0.5,
+   "clouds": [
+    0.4,
+    0.5,
+    0,
+    0
+   ],
+   "indoors": [
+    2,
+    3,
+    0.05,
+    0.1
+   ],
+   "kindled": 0.36
+  }
+ },
+ "takes": [
+  {
+   "name": "arrive",
+   "free": true,
+   "mirror": true,
+   "stature": 1.5,
+   "pace": 2.4,
+   "rolling": false,
+   "lights": [
+    [
+     0,
+     "low"
+    ]
+   ],
+   "birds": [
+    {
+     "count": 26,
+     "home": {
+      "at": [
+       300,
+       265
+      ],
+      "up": 24,
+      "level": true
+     },
+     "round": 60,
+     "high": 22,
+     "size": 1.3
+    }
+   ],
+   "places": [
+    {
+     "at": [
+      286.2,
+      160
+     ],
+     "up": 0.1,
+     "level": true
+    },
+    {
+     "at": [
+      286.6,
+      172
+     ],
+     "up": 0.1,
+     "level": true
+    },
+    {
+     "at": [
+      287.4,
+      181.5
+     ],
+     "up": 0.1,
+     "level": true
+    }
+   ],
+   "looks": [
+    {
+     "from": 0,
+     "to": {
+      "at": [
+       300,
+       310
+      ],
+      "up": 15,
+      "level": true
+     }
+    },
+    {
+     "from": 1,
+     "to": {
+      "at": [
+       291,
+       206
+      ],
+      "up": 2.6,
+      "level": true
+     }
+    }
+   ],
+   "folk": [
+    {
+     "at": [
+      289.6,
+      188.5
+     ],
+     "up": 1.15,
+     "level": true,
+     "turn": 190,
+     "pose": "wave",
+     "number": 31
+    },
+    {
+     "at": [
+      291,
+      194
+     ],
+     "up": 1.15,
+     "level": true,
+     "turn": 170,
+     "number": 12
+    }
+   ]
+  },
+  {
+   "name": "hawser",
+   "mirror": true,
+   "lights": [
+    [
+     0,
+     "late"
+    ]
+   ],
+   "birds": [
+    {
+     "count": 26,
+     "home": {
+      "at": [
+       300,
+       265
+      ],
+      "up": 24,
+      "level": true
+     },
+     "round": 60,
+     "high": 22,
+     "size": 1.3
+    }
+   ],
+   "places": [
+    {
+     "at": [
+      290.4,
+      209
+     ],
+     "up": 1.25,
+     "level": true
+    },
+    {
+     "at": [
+      290,
+      216
+     ],
+     "up": 1.3,
+     "level": true
+    },
+    {
+     "at": [
+      290.1,
+      232
+     ],
+     "up": 1.3,
+     "level": true
+    },
+    {
+     "at": [
+      290.2,
+      246
+     ],
+     "up": 1.35,
+     "level": true
+    }
+   ],
+   "looks": [
+    {
+     "from": 0,
+     "to": null
+    },
+    {
+     "from": 1.6,
+     "to": {
+      "at": [
+       291.4,
+       250
+      ],
+      "up": 4.3,
+      "level": true
+     }
+    },
+    {
+     "from": 2.4,
+     "to": {
+      "at": [
+       290.5,
+       251
+      ],
+      "up": 2.4,
+      "level": true
+     }
+    }
+   ],
+   "walkers": [
+    {
+     "places": [
+      {
+       "at": [
+        291,
+        247
+       ],
+       "up": 1.35,
+       "level": true
+      },
+      {
+       "at": [
+        290.9,
+        230
+       ],
+       "up": 1.3,
+       "level": true
+      },
+      {
+       "at": [
+        291,
+        214
+       ],
+       "up": 1.3,
+       "level": true
+      },
+      {
+       "at": [
+        300,
+        210.6
+       ],
+       "up": 1.25,
+       "level": true
+      }
+     ],
+     "start": -2,
+     "pose": "carry",
+     "number": 21
+    },
+    {
+     "places": [
+      {
+       "at": [
+        289.3,
+        243
+       ],
+       "up": 1.35,
+       "level": true
+      },
+      {
+       "at": [
+        289.2,
+        222
+       ],
+       "up": 1.3,
+       "level": true
+      },
+      {
+       "at": [
+        288,
+        210.6
+       ],
+       "up": 1.25,
+       "level": true
+      }
+     ],
+     "start": -7,
+     "number": 8
+    },
+    {
+     "places": [
+      {
+       "at": [
+        289.2,
+        217
+       ],
+       "up": 1.3,
+       "level": true
+      },
+      {
+       "at": [
+        289.3,
+        238
+       ],
+       "up": 1.3,
+       "level": true
+      },
+      {
+       "at": [
+        286,
+        250.5
+       ],
+       "up": 1.35,
+       "level": true
+      }
+     ],
+     "start": -4,
+     "number": 44
+    },
+    {
+     "places": [
+      {
+       "at": [
+        300,
+        251.5
+       ],
+       "up": 1.35,
+       "level": true
+      },
+      {
+       "at": [
+        283,
+        251.5
+       ],
+       "up": 1.35,
+       "level": true
+      }
+     ],
+     "start": 8,
+     "number": 66
+    },
+    {
+     "places": [
+      {
+       "at": [
+        283,
+        253
+       ],
+       "up": 1.35,
+       "level": true
+      },
+      {
+       "at": [
+        300,
+        252.6
+       ],
+       "up": 1.35,
+       "level": true
+      }
+     ],
+     "start": 12,
+     "number": 73,
+     "pose": "carry"
+    }
+   ],
+   "folk": [
+    {
+     "at": [
+      289.1,
+      250.6
+     ],
+     "up": 1.35,
+     "level": true,
+     "turn": 90,
+     "number": 17
+    },
+    {
+     "at": [
+      291.8,
+      251
+     ],
+     "up": 1.35,
+     "level": true,
+     "turn": 270,
+     "number": 23
+    }
+   ]
+  },
+  {
+   "name": "bow",
+   "mirror": true,
+   "lights": [
+    [
+     0,
+     "bow"
+    ],
+    [
+     0.3,
+     "bow"
+    ],
+    [
+     1,
+     "bow2"
+    ]
+   ],
+   "birds": [
+    {
+     "count": 26,
+     "home": {
+      "at": [
+       300,
+       265
+      ],
+      "up": 24,
+      "level": true
+     },
+     "round": 60,
+     "high": 22,
+     "size": 1.3
+    }
+   ],
+   "places": [
+    {
+     "at": [
+      300,
+      263
+     ],
+     "up": 1.35,
+     "level": true
+    },
+    {
+     "at": [
+      300,
+      281.5
+     ],
+     "up": 1.4,
+     "level": true
+    }
+   ],
+   "looks": [
+    {
+     "from": 0,
+     "to": null
+    },
+    {
+     "from": 0.12,
+     "to": {
+      "at": [
+       300,
+       292
+      ],
+      "up": 8.5,
+      "level": true
+     }
+    }
+   ],
+   "walkers": [
+    {
+     "places": [
+      {
+       "at": [
+        301.2,
+        283
+       ],
+       "up": 1.4,
+       "level": true
+      },
+      {
+       "at": [
+        301,
+        266
+       ],
+       "up": 1.35,
+       "level": true
+      },
+      {
+       "at": [
+        297,
+        252
+       ],
+       "up": 1.35,
+       "level": true
+      }
+     ],
+     "start": -1,
+     "number": 57,
+     "pose": "carry"
+    },
+    {
+     "places": [
+      {
+       "at": [
+        298.7,
+        259
+       ],
+       "up": 1.35,
+       "level": true
+      },
+      {
+       "at": [
+        298.8,
+        280
+       ],
+       "up": 1.4,
+       "level": true
+      }
+     ],
+     "start": -4,
+     "number": 62
+    }
+   ],
+   "folk": [
+    {
+     "at": [
+      303.5,
+      284.5
+     ],
+     "up": 1.4,
+     "level": true,
+     "turn": 230,
+     "number": 71
+    },
+    {
+     "at": [
+      304.2,
+      283.6
+     ],
+     "up": 1.4,
+     "level": true,
+     "turn": 300,
+     "number": 72
+    }
+   ]
+  },
+  {
+   "name": "aboard",
+   "lights": [
+    [
+     0,
+     "deck"
+    ]
+   ],
+   "birds": [
+    {
+     "count": 26,
+     "home": {
+      "at": [
+       300,
+       265
+      ],
+      "up": 24,
+      "level": true
+     },
+     "round": 60,
+     "high": 22,
+     "size": 1.3
+    }
+   ],
+   "places": [
+    {
+     "at": [
+      302.9,
+      307.6
+     ],
+     "up": 5.65,
+     "level": true
+    },
+    {
+     "at": [
+      302.9,
+      313
+     ],
+     "up": 5.65,
+     "level": true
+    },
+    {
+     "at": [
+      301.6,
+      318.2
+     ],
+     "up": 5.65,
+     "level": true,
+     "stay": 1
+    }
+   ],
+   "looks": [
+    {
+     "from": 0,
+     "to": {
+      "at": [
+       299.6,
+       316
+      ],
+      "up": 10,
+      "level": true
+     }
+    },
+    {
+     "from": 0.7,
+     "to": {
+      "at": [
+       300.4,
+       328
+      ],
+      "up": 7.4,
+      "level": true
+     }
+    }
+   ],
+   "walkers": [
+    {
+     "places": [
+      {
+       "at": [
+        300.6,
+        327
+       ],
+       "up": 5.65,
+       "level": true
+      },
+      {
+       "at": [
+        301,
+        319
+       ],
+       "up": 5.65,
+       "level": true
+      },
+      {
+       "at": [
+        303.6,
+        310
+       ],
+       "up": 5.65,
+       "level": true
+      },
+      {
+       "at": [
+        302,
+        305.5
+       ],
+       "up": 5.65,
+       "level": true
+      }
+     ],
+     "start": -1,
+     "number": 103
+    },
+    {
+     "places": [
+      {
+       "at": [
+        299,
+        307.5
+       ],
+       "up": 5.65,
+       "level": true
+      },
+      {
+       "at": [
+        299.2,
+        318
+       ],
+       "up": 5.65,
+       "level": true
+      },
+      {
+       "at": [
+        301.2,
+        327
+       ],
+       "up": 5.65,
+       "level": true
+      }
+     ],
+     "start": -1,
+     "number": 108,
+     "pose": "carry"
+    }
+   ],
+   "folk": [
+    {
+     "at": [
+      297.2,
+      311.6
+     ],
+     "up": 5.65,
+     "level": true,
+     "turn": 80,
+     "number": 81,
+     "pose": "give"
+    },
+    {
+     "at": [
+      297.4,
+      317
+     ],
+     "up": 5.65,
+     "level": true,
+     "turn": 60,
+     "number": 84
+    },
+    {
+     "at": [
+      304.6,
+      317.5
+     ],
+     "up": 5.65,
+     "level": true,
+     "turn": 250,
+     "number": 85
+    },
+    {
+     "at": [
+      299.6,
+      325.6
+     ],
+     "up": 5.65,
+     "level": true,
+     "turn": 150,
+     "number": 90
+    },
+    {
+     "at": [
+      298.6,
+      325
+     ],
+     "up": 5.65,
+     "level": true,
+     "turn": 70,
+     "number": 94
+    },
+    {
+     "at": [
+      304.8,
+      311.8
+     ],
+     "up": 5.65,
+     "level": true,
+     "turn": 270,
+     "number": 99,
+     "pose": "work"
+    }
+   ]
+  },
+  {
+   "name": "hold",
+   "pad": 40,
+   "lights": [
+    [
+     0,
+     "within"
+    ]
+   ],
+   "places": [
+    {
+     "at": [
+      11.2,
+      30.5
+     ],
+     "up": -2.3,
+     "home": "the flagship"
+    },
+    {
+     "at": [
+      8.7,
+      28
+     ],
+     "up": -4.45,
+     "home": "the flagship"
+    },
+    {
+     "at": [
+      8.9,
+      20.5
+     ],
+     "up": -4.45,
+     "home": "the flagship",
+     "stay": 2
+    }
+   ],
+   "looks": [
+    {
+     "from": 0,
+     "to": {
+      "at": [
+       5.4,
+       16
+      ],
+      "up": -3.2,
+      "home": "the flagship"
+     }
+    },
+    {
+     "from": 1.3,
+     "to": {
+      "at": [
+       6.5,
+       15.5
+      ],
+      "up": -3.6,
+      "home": "the flagship"
+     }
+    }
+   ],
+   "within": true,
+   "folk": [
+    {
+     "at": [
+      5,
+      22.6
+     ],
+     "up": -4.45,
+     "home": "the flagship",
+     "turn": 60,
+     "number": 112
+    },
+    {
+     "at": [
+      4.3,
+      22
+     ],
+     "up": -4.45,
+     "home": "the flagship",
+     "turn": 100,
+     "number": 117
+    },
+    {
+     "at": [
+      4.9,
+      13.6
+     ],
+     "up": -4.45,
+     "home": "the flagship",
+     "turn": 40,
+     "number": 131
+    },
+    {
+     "at": [
+      8.3,
+      13.2
+     ],
+     "up": -4.45,
+     "home": "the flagship",
+     "turn": 320,
+     "number": 137,
+     "old": true
+    }
+   ],
+   "walkers": [
+    {
+     "places": [
+      {
+       "at": [
+        9.6,
+        14.5
+       ],
+       "up": -4.45,
+       "home": "the flagship"
+      },
+      {
+       "at": [
+        9.9,
+        30
+       ],
+       "up": -4.45,
+       "home": "the flagship"
+      }
+     ],
+     "start": 1,
+     "number": 121
+    }
+   ]
+  },
+  {
+   "name": "lookout",
+   "lights": [
+    [
+     0,
+     "unlit"
+    ],
+    [
+     0.44,
+     "unlit"
+    ],
+    [
+     0.93,
+     "night"
+    ]
+   ],
+   "birds": [
+    {
+     "count": 26,
+     "home": {
+      "at": [
+       300,
+       265
+      ],
+      "up": 24,
+      "level": true
+     },
+     "round": 60,
+     "high": 22,
+     "size": 1.3
+    }
+   ],
+   "mirror": true,
+   "places": [
+    {
+     "at": [
+      7.4,
+      22.4
+     ],
+     "up": 9.2,
+     "home": "the flagship"
+    },
+    {
+     "at": [
+      7.4,
+      20.4
+     ],
+     "up": 13,
+     "home": "the flagship",
+     "stay": 11.5
+    }
+   ],
+   "looks": [
+    {
+     "from": 0,
+     "to": {
+      "at": [
+       240,
+       322
+      ],
+      "up": 15,
+      "level": true
+     }
+    },
+    {
+     "from": 1,
+     "to": {
+      "at": [
+       290,
+       230
+      ],
+      "up": 1.5,
+      "level": true
+     }
+    }
+   ]
+  }
+ ]
+}

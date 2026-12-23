@@ -12,7 +12,7 @@ export const boat = join(root, 'unity/Assets/Boat');
 export const build = join(here, 'build');
 const kitShaders = join(boat, 'Scripts/Materials/Shaders');
 const ShadowSize = 4096, SceneShadowSize = 8192, Sun = 1, IndoorLayer = 2, Canopies = 40, Lamps = 160, Smokes = 24, Rooms = 16, Panes = 4;
-const glowOf = (glows, look) => glows[Object.keys(glows).filter((k) => look.startsWith(k)).sort((a, b) => b.length - a.length)[0]];
+export const glowOf = (glows, look) => glows[Object.keys(glows).filter((k) => look.startsWith(k)).sort((a, b) => b.length - a.length)[0]];
 
 export const through = { 'kit.sail': [0.62, 0.54, 0.4, 0.12], 'kit.markred': [0.45, 0.2, 0.14, 0.12], 'kit.markblack': [0.1, 0.09, 0.08, 0.12], 'kit.palmleaf': [0.35, 0.4, 0.15, 0.12], 'kit.dryleaf': [0.35, 0.28, 0.14, 0.12], 'kit.stockfish': [0.4, 0.28, 0.16, 0.12], 'kit.cloth': [0.5, 0.45, 0.35, 0.12], 'kit.seaweed': [0.4, 0.5, 0.15, 0.12], 'kit.shipcanvas': [0.5, 0.44, 0.35, 0.9], 'kit.shipcanvasold': [0.5, 0.44, 0.35, 0.9], 'kit.sunmark': [0.5, 0.26, 0.12, 0.9], 'kit.tansail': [0.5, 0.4, 0.28, 0.9], 'kit.oldsail': [0.55, 0.5, 0.4, 0.9] };
 
@@ -49,12 +49,12 @@ export function compiled(t) {
   dxc(occlusion, 'vs', 'LitPassVertex', 'facing.vert.spv');
   for (const [name, entry] of [['facing', 'BenchFacing'], ['open', 'Open'], ['smooth', 'Smooth']]) dxc(occlusion, 'ps', entry, `${name}.frag.spv`);
   const water = join(here, 'water.hlsl');
-  for (const [name, entry] of [['sky', 'BenchSky'], ['water', 'BenchWater'], ['bloom', 'BenchBloom']]) dxc(water, 'ps', entry, `${name}.frag.spv`);
+  for (const [name, entry] of [['sky', 'BenchSky'], ['water', 'BenchWater'], ['bloom', 'BenchBloom'], ['bright', 'FilmBright'], ['soft', 'FilmSoft'], ['whole', 'FilmWhole']]) dxc(water, 'ps', entry, `${name}.frag.spv`);
   const sea = join(here, 'sea.hlsl');
   dxc(sea, 'vs', 'LitPassVertex', 'sea.vert.spv');
   dxc(sea, 'ps', 'SeaFace', 'sea.frag.spv');
   for (const [name, entry] of [['placed', 'BenchPlaced'], ['skyadded', 'SkyAdded']]) dxc(join(here, 'skylight.hlsl'), 'ps', entry, `${name}.frag.spv`);
-  for (const name of ['placed', 'skyadded', 'kit', 'sea', 'tone', 'facing', 'open', 'smooth', 'sky', 'water', 'bloom']) reflects[name] = JSON.parse(run(t.cross, [join(out, `${name}.frag.spv`), '--reflect'], t.env));
+  for (const name of ['placed', 'skyadded', 'kit', 'sea', 'tone', 'facing', 'open', 'smooth', 'sky', 'water', 'bloom', 'bright', 'soft', 'whole']) reflects[name] = JSON.parse(run(t.cross, [join(out, `${name}.frag.spv`), '--reflect'], t.env));
   reflects.shadow = JSON.parse(run(t.cross, [join(out, 'shadow.vert.spv'), '--reflect'], t.env));
   writeFileSync(stamp, JSON.stringify(reflects));
   return reflects;
@@ -159,7 +159,7 @@ export function roomsOf(rooms, o, shades, kitDrawnCs, cut) {
   };
 }
 
-function smallLights(rooms, o, light) {
+export function smallLights(rooms, o, light) {
   const day = light.side.map((c, i) => linear(c) + 0.35 * linear(light.sky[i]) + 0.05 * linear(light.sunColour[i]) * light.sunStrength);
   return rooms.slice(0, Rooms).flatMap((r, i) => [
     ...r.skins.map((w) => ({ at: w.at, reach: 3 + 3 * w.size, room: i + 1, colour: w.colour.map((c, k) => (0.7 * linear(c) + 0.12) * day[k] * o.indoors[2] * 24 * w.size) })),

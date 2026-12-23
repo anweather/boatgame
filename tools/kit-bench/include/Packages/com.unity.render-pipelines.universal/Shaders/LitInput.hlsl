@@ -52,6 +52,11 @@ float4 _BenchClouds;
 float4 _BenchNight;
 float4 _BenchThrough;
 float _BenchSnow;
+float4 _BenchMoves;
+float4 _BenchGlows;
+float _BenchGlowKind;
+TEXTURE2D(_BenchMovedMap);
+float4x4 _BenchMovedShadow;
 TEXTURE2D(_BenchSkyLight);
 float4 _BenchSkyLit;
 float4 _BenchBounce;
@@ -108,6 +113,22 @@ struct BRDFData
     half roughness2MinusOne;
 };
 
+float3 BenchSwayed(float3 p, float3 n)
+{
+    float loose = length(n) - 1.0;
+    if (_BenchMoves.x <= 0.0 || loose < 0.004) return p;
+    float t = _BenchMoves.y, at = p.x * 0.9 + p.z * 1.3, gust = 0.6 + 0.4 * sin(t * 0.55 + p.x * 0.06 + p.z * 0.04);
+    float push = loose * (0.13 * gust + 0.1 * sin(t * 2.7 + at * 1.7 - loose * 2.5) + 0.045 * sin(t * 5.3 + at * 3.1 - loose * 5.0));
+    return p + float3(_BenchMoves.z * push, -0.35 * abs(push) * loose, _BenchMoves.w * push);
+}
+
+float BenchKindled(float3 p)
+{
+    if (_BenchMoves.x <= 0.0) return 1.0;
+    float when = lerp(0.1, 0.6 + 0.37 * sin(p.x * 0.17 + 1.7 * sin(p.z * 0.1)), smoothstep(9.0, 10.5, p.y));
+    return smoothstep(when - 0.03, when + 0.03, _BenchGlows.w * 1.1 - 0.03);
+}
+
 float3 TransformObjectToWorld(float3 p)
 {
     return p;
@@ -151,6 +172,7 @@ void InitializeStandardLitSurfaceData(float2 uv, out SurfaceData s)
     s.smoothness = _Smoothness;
     s.normalTS = half3(0.0, 0.0, 1.0);
     s.emission = painted.rgb * _BenchEmission.rgb;
+    if (_BenchMoves.x > 0.0) s.emission *= _BenchGlowKind < 0.5 ? _BenchGlows.x : _BenchGlowKind < 1.5 ? _BenchGlows.y : _BenchGlows.z;
     s.occlusion = 1.0;
     s.alpha = 1.0;
 }
@@ -230,6 +252,17 @@ AmbientOcclusionFactor CreateAmbientOcclusionFactor(InputData i, SurfaceData s)
     return ao;
 }
 
+half BenchMovedShade(float3 positionWS)
+{
+    if (_BenchMoves.x <= 0.0) return 1.0;
+    float3 at = mul(_BenchMovedShadow, float4(positionWS, 1.0)).xyz;
+    if (any(at <= 0.0) || any(at >= 1.0)) return 1.0;
+    half lit = 0.0;
+    for (int i = -1; i <= 1; i++)
+        for (int j = -1; j <= 1; j++) lit += SAMPLE_TEXTURE2D_SHADOW(_BenchMovedMap, sampler_LinearClampCompare, at + float3(float2(i, j) / 2048.0, 0.0));
+    return lit / 9.0;
+}
+
 half MainLightRealtimeShadow(float3 positionWS)
 {
     float3 at = mul(_MainLightWorldToShadow[0], float4(positionWS, 1.0)).xyz;
@@ -239,7 +272,7 @@ half MainLightRealtimeShadow(float3 positionWS)
     half lit = 0.0;
     for (int i = -1; i <= 1; i++)
         for (int j = -1; j <= 1; j++) lit += SAMPLE_TEXTURE2D_SHADOW(_MainLightShadowmapTexture, sampler_LinearClampCompare, at + float3(float2(i, j) / across, 0.0)) * (2 - abs(i)) * (2 - abs(j));
-    return lit / 16.0;
+    return lit / 16.0 * BenchMovedShade(positionWS);
 }
 
 Light GetMainLight(InputData i, half4 shadowMask, AmbientOcclusionFactor ao)
@@ -395,7 +428,7 @@ half3 BenchHazed(half3 color, float3 at)
         far = 1.0 - (1.0 - far) * exp(-mean * max(away - 4.0, 0.0) / _BenchHaze.w);
     }
     float3 level = normalize(float3(to.x, abs(to.y) * 0.25 + 0.001, to.z));
-    return far > 0.0 ? lerp(color, BenchAir(level), far) : color;
+    return far > 0.0 ? lerp(color, BenchAirStarred(level, 0.0), far) : color;
 }
 
 half3 BenchShafts(float3 at, float2 pixel)
@@ -419,6 +452,7 @@ half3 BenchShafts(float3 at, float2 pixel)
 
 half4 UniversalFragmentPBR(InputData i, SurfaceData s)
 {
+    if (_BenchGlowKind < 1.5) s.emission *= BenchKindled(i.positionWS);
     if (_BenchEmission.w > 0.5) return half4(_BenchWater.z > 0.5 ? BenchDeep(-i.viewDirectionWS) + BenchShafts(i.positionWS, i.positionCS.xy) : BenchAir(-i.viewDirectionWS), 1.0);
     if (_BenchWater.w > 0.5 && i.positionWS.y < _BenchWater.x) discard;
     if (_BenchThrough.w > 0.0 && dot(i.normalWS, i.viewDirectionWS) < 0.0)

@@ -24,6 +24,12 @@ public static class Program
     public static int Main(string[] args)
     {
         if (args.Length > 1 && args[1].StartsWith(ScenePrefix)) return Scened(args[0], args[1].Substring(ScenePrefix.Length), args.Skip(2).ToArray());
+        if (args.Length == 3 && args[1] is ("film" or "route" or "body" or "moving"))
+        {
+            var ask = JsonDocument.Parse(File.ReadAllText(args[2])).RootElement;
+            if (ask.TryGetProperty("key", out var key)) _ = Handed(key.GetString());
+            return args[1] switch { "film" => Film.Made(args[0], args[2]), "route" => WalkBody.Routed(args[0], args[2]), "body" => WalkBody.Checked(args[0], args[2]), _ => Moving.Made(args[0], args[2]) };
+        }
         if (args.Length == 3 && args[1] == "raft") return RaftScene.Made(args[0], args[2]);
         if (args.Length != 7)
         {
@@ -120,7 +126,7 @@ public static class Program
     const float LitTo = 40f;
     const int Rooms = 16, Panes = 4;
 
-    static object RoomSaid(KitStorey l, Func<Vector3, Vector3> world, Quaternion turn)
+    public static object RoomSaid(KitStorey l, Func<Vector3, Vector3> world, Quaternion turn)
     {
         float[] A(Vector3 p) => new[] { p.x, p.y, p.z };
         var middle = world(new Vector3((l.lo.x + l.hi.x) * 0.5f, l.lo.y, (l.lo.z + l.hi.z) * 0.5f));
@@ -136,7 +142,7 @@ public static class Program
 
     static readonly Color Flame = new(1f, 0.6f, 0.25f);
 
-    static object[] LampsOf(IEnumerable<(Vector3 at, float size, string look, float much)> lamps) => lamps.Select(l =>
+    public static object[] LampsOf(IEnumerable<(Vector3 at, float size, string look, float much)> lamps) => lamps.Select(l =>
     {
         var c = l.look == CityLooks.Glow || l.look.StartsWith(Scene.OwnFlame) ? Flame : KitMesh.ColourOf(l.look);
         return (object)new { at = new[] { l.at.x, l.at.y, l.at.z }, l.size, l.look, l.much, colour = new[] { c.r, c.g, c.b } };
@@ -195,7 +201,7 @@ public static class Program
         }).ToList();
     }
 
-    static uint LayersOf(string look)
+    public static uint LayersOf(string look)
     {
         if (look.EndsWith(KitMesh.Indoors))
         {
@@ -206,17 +212,51 @@ public static class Program
         return look == CityLooks.Lining || KitMesh.IsSheltered(look) ? OnDefault | Sheltered : OnDefault;
     }
 
-    static Vector2 Metred(Vector3 p, Vector3 n)
+    public static Vector2 Metred(Vector3 p, Vector3 n)
     {
         var along = new Vector3(-n.z, 0f, n.x);
         return Mathf.Abs(n.y) > 0.7f || along.sqrMagnitude < 1e-6f ? new Vector2(p.x, p.z) / PlaitMetres : new Vector2(Vector3.Dot(p, along.normalized), p.y) / PlaitMetres;
     }
 
-    static Vector2 Checked(Vector3 p, Vector3 n)
+    public static Vector2 Checked(Vector3 p, Vector3 n)
     {
         float x = Mathf.Abs(n.x), y = Mathf.Abs(n.y), z = Mathf.Abs(n.z), period = Swatches.MissingCheck * 2f;
         return (y >= x && y >= z ? new Vector2(p.x, p.z) : x >= z ? new Vector2(p.z, p.y) : new Vector2(p.x, p.y)) / period;
     }
+
+    public static Dictionary<string, object> Paintings(string folder, IEnumerable<Scene.Plain> plains)
+    {
+        var paintings = new Dictionary<string, object>();
+        void Painted(string name, Texture2D p) => Pixels(name, p.width, p.height, p.pixels);
+        void Pixels(string name, int width, int height, Color[] pixels)
+        {
+            using var file = new BinaryWriter(File.Create(Path.Combine(folder, name + ".rgb")));
+            foreach (var c in pixels)
+                foreach (float f in new[] { c.r, c.g, c.b }) file.Write((byte)Mathf.RoundToInt(Mathf.Clamp01(f) * 255f));
+            paintings[name] = new { file = name + ".rgb", width, height };
+        }
+        Painted("plait", Paint.Plait());
+        Painted("checker", Paint.Checker());
+        Pixels("straw", GabledThatch.StrawColumns, GabledThatch.StrawRows, Enumerable.Range(0, GabledThatch.StrawColumns * GabledThatch.StrawRows).Select(i => Straw.Colour(i % GabledThatch.StrawColumns, i / GabledThatch.StrawColumns)).ToArray());
+        if (plains != null)
+            foreach (var p in plains.Where(p => p.painted != null).Select(p => p.painted).Distinct()) Pixels(p.name, p.size, p.size, p.pixels);
+        return paintings;
+    }
+
+    public static void Palette(string folder, Dictionary<string, object> said, string name, IReadOnlyList<Color> colours)
+    {
+        using var file = new BinaryWriter(File.Create(Path.Combine(folder, name + ".rgb")));
+        for (int i = 0; i < 64 * 64; i++)
+        {
+            var c = i < colours.Count ? colours[i] : Color.white;
+            foreach (float f in new[] { c.r, c.g, c.b }) file.Write((byte)Mathf.RoundToInt(Mathf.Clamp01(f) * 255f));
+        }
+        said[name] = new { file = name + ".rgb", width = 64, height = 64 };
+    }
+
+    public static object Stills() => PlaceList.All.SelectMany(p => p.still).GroupBy(w => w.look).ToDictionary(g => g.Key, g => new { colour = new[] { g.First().colour.r, g.First().colour.g, g.First().colour.b }, g.First().deep });
+
+    public static object Glows(PlaceGlow[] glows) => (glows ?? Array.Empty<PlaceGlow>()).Concat(PlaceList.All.SelectMany(p => p.glows)).GroupBy(g => g.look).ToDictionary(g => g.Key, g => new { g.First().share, g.First().lights, g.First().body, g.First().burns });
 
     static void Write(string folder, List<Thing> things, IScene scene = null, object seen = null, PlaceGlow[] glows = null)
     {
@@ -268,20 +308,7 @@ public static class Program
             }
             said.Add(new { what = "ground", frontage = 0f, depth = 0f, door = "", lo = new float[3], hi = new float[3], triangles = scene.Plains.Sum(p => p.triangles.Count / 3), skins });
         }
-        var paintings = new Dictionary<string, object>();
-        void Painted(string name, Texture2D p) => Pixels(name, p.width, p.height, p.pixels);
-        void Pixels(string name, int width, int height, Color[] pixels)
-        {
-            using var file = new BinaryWriter(File.Create(Path.Combine(folder, name + ".rgb")));
-            foreach (var c in pixels)
-                foreach (float f in new[] { c.r, c.g, c.b }) file.Write((byte)Mathf.RoundToInt(Mathf.Clamp01(f) * 255f));
-            paintings[name] = new { file = name + ".rgb", width, height };
-        }
-        Painted("plait", Paint.Plait());
-        Painted("checker", Paint.Checker());
-        Pixels("straw", GabledThatch.StrawColumns, GabledThatch.StrawRows, Enumerable.Range(0, GabledThatch.StrawColumns * GabledThatch.StrawRows).Select(i => Straw.Colour(i % GabledThatch.StrawColumns, i / GabledThatch.StrawColumns)).ToArray());
-        if (scene != null)
-            foreach (var p in scene.Plains.Where(p => p.painted != null).Select(p => p.painted).Distinct()) Pixels(p.name, p.size, p.size, p.pixels);
+        var paintings = Paintings(folder, scene?.Plains);
         var missingLook = Swatches.Missing;
         var facts = new
         {
@@ -293,8 +320,8 @@ public static class Program
             paintings,
             things = said,
             scene = seen,
-            stills = PlaceList.All.SelectMany(p => p.still).GroupBy(w => w.look).ToDictionary(g => g.Key, g => new { colour = new[] { g.First().colour.r, g.First().colour.g, g.First().colour.b }, g.First().deep }),
-            glows = (glows ?? Array.Empty<PlaceGlow>()).Concat(PlaceList.All.SelectMany(p => p.glows)).GroupBy(g => g.look).ToDictionary(g => g.Key, g => new { g.First().share, g.First().lights, g.First().body, g.First().burns }),
+            stills = Stills(),
+            glows = Glows(glows),
         };
         File.WriteAllText(Path.Combine(folder, "kit.json"), JsonSerializer.Serialize(facts));
     }

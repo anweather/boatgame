@@ -1,4 +1,4 @@
-// The kit bench's stand-ins for what lies round a settlement, no game code: its sky (BenchSky, the one air of LitInput.hlsl, BenchAir), its water, still or lifted by a swell, that mirrors the scene drawn upside down under it (BenchWater: the more the flatter it is seen, shaken by a few small ripples, brown where it is shallow, dark where hulls and decks shut the sky out), a soft bloom about lit lamps, and the smoke of its hearths: soft puffs along a path the wind bends, torn by noise, hidden by what stands before them (both BenchBloom, the last step over the picture), and a mountain's one great column of smoke, marched through in the picture and in the water's mirror, lit by the sun and from under by its fire (BenchColumned). They are there to show a place's reflections and depth, not how the game's sea and air look. The open sea's is sea.hlsl.
+// The kit bench's stand-ins for what lies round a settlement, no game code: its sky (BenchSky, the one air of LitInput.hlsl, BenchAir), its water, still or lifted by a swell, that mirrors the scene drawn upside down under it (BenchWater: the more the flatter it is seen, shaken by a few small ripples, brown where it is shallow, dark where hulls and decks shut the sky out), a soft bloom about lit lamps, and the smoke of its hearths: soft puffs along a path the wind bends, torn by noise, hidden by what stands before them (both BenchBloom, the last step over the picture; a film's three steps for the same are FilmBright, FilmSoft and FilmWhole, a few taps on smaller pictures), and a mountain's one great column of smoke, marched through in the picture and in the water's mirror, lit by the sun and from under by its fire (BenchColumned). They are there to show a place's reflections and depth, not how the game's sea and air look. The open sea's is sea.hlsl.
 #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
 
@@ -16,6 +16,9 @@ float4 _BenchSmokes[BENCH_SMOKES];
 float4 _BenchWind;
 float4 _BenchColumn;
 float4 _BenchColumnForm;
+
+TEXTURE2D(_BenchBrights);
+TEXTURE2D(_BenchSoft);
 
 struct Whole
 {
@@ -96,7 +99,7 @@ float2 BenchRipple(float2 p, float far)
     for (int k = 0; k < 7; k++)
     {
         float2 way = float2(cos(turn), sin(turn));
-        float at = dot(p, way) * 6.2832 / long_ + 1.7 * sin(dot(p, float2(-way.y, way.x)) * 6.2832 / (long_ * 2.3) + k * 1.9) + k * 2.4;
+        float at = dot(p, way) * 6.2832 / long_ + 1.7 * sin(dot(p, float2(-way.y, way.x)) * 6.2832 / (long_ * 2.3) + k * 1.9) + k * 2.4 - _BenchMoves.y * sqrt(61.6 / long_);
         slope += way * cos(at) * high * saturate(long_ * 90.0 / max(far, 1.0));
         turn += 2.17;
         long_ *= 0.64;
@@ -162,7 +165,7 @@ float BenchSmokeOver(float3 ray, float away)
             float d2 = dot(off, off) / (round * round);
             if (d2 > 4.5) continue;
             float before = saturate((away - s) / round * 0.5 + 0.5);
-            float3 seen = (_WorldSpaceCameraPos + ray * s - foot) / (0.35 + round * 0.55);
+            float3 seen = (_WorldSpaceCameraPos + ray * s - foot) / (0.35 + round * 0.55) - _BenchMoves.y * float3(_BenchWind.x * 0.5, 0.55, _BenchWind.y * 0.5);
             float torn = BenchSmokeNoise(seen * 1.3 + k * 7.0) * 0.6 + BenchSmokeNoise(seen * 3.1 + k) * 0.4;
             thick += before * exp(-1.7 * d2) * smoothstep(0.22, 0.72, torn) * size * 0.5 / (0.25 + round) * pow(1.0 - t, 0.9) * 1.6;
         }
@@ -219,4 +222,50 @@ float4 BenchBloom(Whole input) : SV_Target
         c += max(there - 1.0, 0.0) * (0.024 * exp(-reach * 75.0));
     }
     return float4(BenchSnowing(BenchSmoked(c, uv), uv, _BenchFlip.y > 0.0), 1.0);
+}
+
+float4 FilmBright(Whole input) : SV_Target
+{
+    float3 sum = 0.0;
+    int2 at = int2(input.positionCS.xy) * 4;
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++) sum += max(min(_BenchLit.Load(int3(min(at + int2(i, j), int2(_ScreenParams.xy) - 1), 0)).rgb, 12.0) - 1.0, 0.0);
+    return float4(sum / 16.0, 1.0);
+}
+
+float4 FilmSoft(Whole input) : SV_Target
+{
+    float2 uv = input.positionCS.xy / (_ScreenParams.xy * 0.25);
+    float3 sum = 0.0;
+    float turn = frac(52.9829189 * frac(dot(floor(input.positionCS.xy), float2(0.06711056, 0.00583715))));
+    for (int i = 1; i <= 90; i++)
+    {
+        float reach = pow((i - turn) / 90.0, 1.2) * 0.045, a = i * 2.39996 + turn * 6.2831853;
+        float2 to = uv + float2(cos(a) * _ScreenParams.y / _ScreenParams.x, sin(a)) * reach;
+        sum += SAMPLE_TEXTURE2D_LOD(_BenchBrights, sampler_PointClamp, saturate(to), 0).rgb * (0.024 * 220.0 / 90.0 * exp(-reach * 75.0));
+    }
+    float deep = SAMPLE_TEXTURE2D_LOD(_BenchFacings, sampler_PointClamp, uv, 0).w;
+    float3 ray = BenchRay(uv);
+    float smoke = _BenchWind.w > 0.0 ? BenchSmokeOver(ray, deep <= 0.0 ? 1e5 : deep / max(dot(ray, _BenchForward.xyz), 0.05)) : 0.0;
+    return float4(sum, smoke);
+}
+
+float4 FilmWhole(Whole input) : SV_Target
+{
+    float2 uv = input.positionCS.xy / (_ScreenParams.xy * 0.5);
+    int2 at = int2(input.positionCS.xy) * 2;
+    float3 c = 0.0;
+    for (int i = 0; i < 2; i++)
+        for (int j = 0; j < 2; j++)
+        {
+            float3 one = _BenchLit.Load(int3(at + int2(i, j), 0)).rgb;
+            c += min(one, 8.0) * 0.25;
+        }
+    float2 half_ = _ScreenParams.xy * 0.25, q = uv * half_ - 0.5, f = frac(q);
+    int2 base = int2(floor(q));
+    float4 soft = 0.0;
+    for (int x = 0; x < 2; x++)
+        for (int y = 0; y < 2; y++) soft += _BenchSoft.Load(int3(clamp(base + int2(x, y), int2(0, 0), int2(half_) - 1), 0)) * ((x ? f.x : 1.0 - f.x) * (y ? f.y : 1.0 - f.y));
+    float3 ray = BenchRay(uv), grey = BenchAir(normalize(float3(ray.x, 0.12, ray.z))) * 0.62 + _BenchSunLight.rgb * (0.1 + 0.16 * pow(saturate(dot(ray, _BenchSunWay.xyz)), 3.0));
+    return float4(lerp(c + soft.rgb, grey, saturate(soft.a)), 1.0);
 }

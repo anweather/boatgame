@@ -1,0 +1,919 @@
+{
+ "name": "cliffs",
+ "key": "rookery-landing",
+ "fov": 66,
+ "reach": 400,
+ "whole": 400,
+ "without": [
+  "birds on the air"
+ ],
+ "wind": [
+  0.6,
+  0.8
+ ],
+ "lights": {
+  "low": {
+   "sunHigh": 11,
+   "sunFrom": 242,
+   "sunColour": [
+    1,
+    0.7,
+    0.44
+   ],
+   "sunStrength": 1.95,
+   "high": [
+    0.33,
+    0.43,
+    0.64
+   ],
+   "low": [
+    0.96,
+    0.74,
+    0.57
+   ],
+   "glow": [
+    0.9,
+    0.5,
+    0.25
+   ],
+   "haze": [
+    2000,
+    80
+   ],
+   "lit": 0.8,
+   "lamps": 0.9,
+   "clouds": [
+    0.42,
+    0.4,
+    1,
+    2
+   ],
+   "smoke": 0.6,
+   "indoors": [
+    1.6,
+    1.8,
+    0.8,
+    0.7
+   ]
+  },
+  "late": {
+   "sunHigh": 7,
+   "sunFrom": 242,
+   "sunColour": [
+    1,
+    0.58,
+    0.36
+   ],
+   "sunStrength": 1.3,
+   "high": [
+    0.24,
+    0.32,
+    0.55
+   ],
+   "low": [
+    0.92,
+    0.6,
+    0.5
+   ],
+   "glow": [
+    0.9,
+    0.5,
+    0.25
+   ],
+   "haze": [
+    2000,
+    80
+   ],
+   "lit": 1.1,
+   "lamps": 1.3,
+   "clouds": [
+    0.42,
+    0.4,
+    1,
+    2
+   ],
+   "smoke": 0.6,
+   "indoors": [
+    2,
+    2.4,
+    0.5,
+    0.8
+   ]
+  },
+  "dusk": {
+   "sunHigh": 4,
+   "sunFrom": 255,
+   "sunColour": [
+    1,
+    0.5,
+    0.34
+   ],
+   "sunStrength": 0.34,
+   "sky": [
+    0.25,
+    0.27,
+    0.42
+   ],
+   "side": [
+    0.2,
+    0.21,
+    0.33
+   ],
+   "ground": [
+    0.1,
+    0.1,
+    0.14
+   ],
+   "high": [
+    0.1,
+    0.13,
+    0.27
+   ],
+   "low": [
+    0.55,
+    0.36,
+    0.38
+   ],
+   "glow": [
+    0.5,
+    0.2,
+    0.1
+   ],
+   "haze": [
+    1800,
+    80
+   ],
+   "lit": 1.6,
+   "lamps": 2,
+   "clouds": [
+    0.4,
+    0.4,
+    1,
+    2
+   ],
+   "smoke": 0.5,
+   "stars": [
+    0.3,
+    0
+   ],
+   "indoors": [
+    2.6,
+    3.4,
+    0.05,
+    1
+   ]
+  }
+ },
+ "takes": [
+  {
+   "name": "quay",
+   "mirror": true,
+   "pad": 90,
+   "lights": [
+    [
+     0,
+     "low"
+    ]
+   ],
+   "birds": [
+    {
+     "count": 1700,
+     "home": {
+      "at": [
+       290,
+       346
+      ],
+      "up": 34,
+      "level": true
+     },
+     "from": {
+      "at": [
+       300,
+       -90
+      ],
+      "up": 42,
+      "level": true
+     },
+     "round": 170,
+     "high": 52,
+     "size": 1.75
+    },
+    {
+     "count": 1100,
+     "home": {
+      "at": [
+       300,
+       268
+      ],
+      "up": 40,
+      "level": true
+     },
+     "round": 95,
+     "high": 56,
+     "size": 1.75
+    },
+    {
+     "count": 1200,
+     "home": {
+      "at": [
+       400,
+       275
+      ],
+      "up": 45,
+      "level": true
+     },
+     "round": 130,
+     "high": 60,
+     "size": 1.75
+    }
+   ],
+   "places": [
+    {
+     "at": [
+      284,
+      283
+     ],
+     "up": 2.1,
+     "level": true
+    },
+    {
+     "at": [
+      284,
+      304
+     ],
+     "up": 2.1,
+     "level": true
+    }
+   ],
+   "looks": [
+    {
+     "from": 0,
+     "to": {
+      "at": [
+       300,
+       346
+      ],
+      "up": 26,
+      "level": true
+     }
+    },
+    {
+     "from": 0.45,
+     "to": {
+      "at": [
+       326,
+       338
+      ],
+      "up": 42,
+      "level": true
+     }
+    },
+    {
+     "from": 0.8,
+     "to": {
+      "at": [
+       285,
+       330
+      ],
+      "up": 9,
+      "level": true
+     }
+    }
+   ],
+   "walkers": [
+    {
+     "places": [
+      {
+       "at": [
+        285,
+        309
+       ],
+       "up": 2.15,
+       "level": true
+      },
+      {
+       "at": [
+        285,
+        270
+       ],
+       "up": 2.1,
+       "level": true
+      }
+     ],
+     "start": -2,
+     "number": 5,
+     "pose": "carry"
+    },
+    {
+     "places": [
+      {
+       "at": [
+        283,
+        288
+       ],
+       "up": 2.1,
+       "level": true
+      },
+      {
+       "at": [
+        283.2,
+        306
+       ],
+       "up": 2.1,
+       "level": true
+      },
+      {
+       "at": [
+        280,
+        328
+       ],
+       "up": 2.5,
+       "level": true
+      }
+     ],
+     "start": -3,
+     "number": 29
+    }
+   ]
+  },
+  {
+   "name": "street",
+   "lights": [
+    [
+     0,
+     "low"
+    ]
+   ],
+   "birds": [
+    {
+     "count": 1700,
+     "home": {
+      "at": [
+       290,
+       346
+      ],
+      "up": 34,
+      "level": true
+     },
+     "from": {
+      "at": [
+       300,
+       -90
+      ],
+      "up": 42,
+      "level": true
+     },
+     "round": 170,
+     "high": 52,
+     "size": 1.75
+    },
+    {
+     "count": 1100,
+     "home": {
+      "at": [
+       300,
+       268
+      ],
+      "up": 40,
+      "level": true
+     },
+     "round": 95,
+     "high": 56,
+     "size": 1.75
+    },
+    {
+     "count": 1200,
+     "home": {
+      "at": [
+       400,
+       275
+      ],
+      "up": 45,
+      "level": true
+     },
+     "round": 130,
+     "high": 60,
+     "size": 1.75
+    }
+   ],
+   "places": [
+    {
+     "at": [
+      284.6,
+      312
+     ],
+     "up": 2.15,
+     "level": true
+    },
+    {
+     "at": [
+      280,
+      326
+     ],
+     "up": 2.6,
+     "level": true
+    }
+   ],
+   "looks": [
+    {
+     "from": 0,
+     "to": {
+      "at": [
+       272,
+       350
+      ],
+      "up": 7,
+      "level": true
+     }
+    }
+   ],
+   "walkers": [
+    {
+     "places": [
+      {
+       "at": [
+        272,
+        342
+       ],
+       "up": 3.5,
+       "level": true
+      },
+      {
+       "at": [
+        281,
+        324
+       ],
+       "up": 2.5,
+       "level": true
+      },
+      {
+       "at": [
+        285.6,
+        308
+       ],
+       "up": 2.15,
+       "level": true
+      }
+     ],
+     "start": -1,
+     "number": 12
+    },
+    {
+     "places": [
+      {
+       "at": [
+        283.4,
+        315
+       ],
+       "up": 2.2,
+       "level": true
+      },
+      {
+       "at": [
+        270.6,
+        343
+       ],
+       "up": 3.6,
+       "level": true
+      }
+     ],
+     "start": -3,
+     "number": 44,
+     "pose": "carry"
+    }
+   ],
+   "folk": [
+    {
+     "at": [
+      289,
+      322
+     ],
+     "up": 2.6,
+     "level": true,
+     "turn": 250,
+     "number": 61
+    },
+    {
+     "at": [
+      289.8,
+      321
+     ],
+     "up": 2.6,
+     "level": true,
+     "turn": 300,
+     "number": 62
+    }
+   ]
+  },
+  {
+   "name": "gut",
+   "lights": [
+    [
+     0,
+     "late"
+    ]
+   ],
+   "birds": [
+    {
+     "count": 1700,
+     "home": {
+      "at": [
+       290,
+       346
+      ],
+      "up": 34,
+      "level": true
+     },
+     "from": {
+      "at": [
+       300,
+       -90
+      ],
+      "up": 42,
+      "level": true
+     },
+     "round": 170,
+     "high": 52,
+     "size": 1.75
+    },
+    {
+     "count": 1100,
+     "home": {
+      "at": [
+       300,
+       268
+      ],
+      "up": 40,
+      "level": true
+     },
+     "round": 95,
+     "high": 56,
+     "size": 1.75
+    },
+    {
+     "count": 1200,
+     "home": {
+      "at": [
+       400,
+       275
+      ],
+      "up": 45,
+      "level": true
+     },
+     "round": 130,
+     "high": 60,
+     "size": 1.75
+    }
+   ],
+   "places": [
+    {
+     "at": [
+      238.5,
+      352.8
+     ],
+     "up": 3.2,
+     "level": true
+    },
+    {
+     "at": [
+      226,
+      350.4
+     ],
+     "up": 3.05,
+     "level": true
+    },
+    {
+     "at": [
+      213,
+      345.6
+     ],
+     "up": 3,
+     "level": true
+    }
+   ],
+   "looks": [
+    {
+     "from": 0,
+     "to": null
+    }
+   ],
+   "walkers": [
+    {
+     "places": [
+      {
+       "at": [
+        230,
+        351.2
+       ],
+       "up": 3.1,
+       "level": true
+      },
+      {
+       "at": [
+        205,
+        341.5
+       ],
+       "up": 2.9,
+       "level": true
+      }
+     ],
+     "start": -3,
+     "number": 36
+    }
+   ]
+  },
+  {
+   "name": "upper",
+   "pad": 30,
+   "lights": [
+    [
+     0,
+     "late"
+    ]
+   ],
+   "birds": [
+    {
+     "count": 1700,
+     "home": {
+      "at": [
+       290,
+       346
+      ],
+      "up": 34,
+      "level": true
+     },
+     "from": {
+      "at": [
+       300,
+       -90
+      ],
+      "up": 42,
+      "level": true
+     },
+     "round": 170,
+     "high": 52,
+     "size": 1.75
+    },
+    {
+     "count": 1100,
+     "home": {
+      "at": [
+       300,
+       268
+      ],
+      "up": 40,
+      "level": true
+     },
+     "round": 95,
+     "high": 56,
+     "size": 1.75
+    },
+    {
+     "count": 1200,
+     "home": {
+      "at": [
+       400,
+       275
+      ],
+      "up": 45,
+      "level": true
+     },
+     "round": 130,
+     "high": 60,
+     "size": 1.75
+    }
+   ],
+   "places": [
+    {
+     "at": [
+      3,
+      2.6
+     ],
+     "up": 0,
+     "home": "the grandmother's house"
+    },
+    {
+     "at": [
+      3.4,
+      3
+     ],
+     "up": 2.75,
+     "home": "the grandmother's house",
+     "stay": 5
+    }
+   ],
+   "looks": [
+    {
+     "from": 0,
+     "to": null
+    },
+    {
+     "from": 1,
+     "to": {
+      "at": [
+       4.6,
+       -1
+      ],
+      "up": 3.7,
+      "home": "the grandmother's house"
+     }
+    }
+   ]
+  },
+  {
+   "name": "lookout",
+   "lights": [
+    [
+     0,
+     "late"
+    ],
+    [
+     1,
+     "dusk"
+    ]
+   ],
+   "pad": 100,
+   "birds": [
+    {
+     "count": 1700,
+     "home": {
+      "at": [
+       290,
+       346
+      ],
+      "up": 34,
+      "level": true
+     },
+     "from": {
+      "at": [
+       300,
+       -90
+      ],
+      "up": 42,
+      "level": true
+     },
+     "round": 170,
+     "high": 52,
+     "size": 1.75
+    },
+    {
+     "count": 1100,
+     "home": {
+      "at": [
+       300,
+       268
+      ],
+      "up": 40,
+      "level": true
+     },
+     "round": 95,
+     "high": 56,
+     "size": 1.75
+    },
+    {
+     "count": 1200,
+     "home": {
+      "at": [
+       400,
+       275
+      ],
+      "up": 45,
+      "level": true
+     },
+     "round": 130,
+     "high": 60,
+     "size": 1.75
+    }
+   ],
+   "places": [
+    {
+     "at": [
+      355.2,
+      342.6
+     ],
+     "up": 58.5,
+     "level": true
+    },
+    {
+     "at": [
+      349.6,
+      348.2
+     ],
+     "up": 58.55,
+     "level": true,
+     "stay": 9
+    }
+   ],
+   "looks": [
+    {
+     "from": 0,
+     "to": null
+    },
+    {
+     "from": 1,
+     "to": {
+      "at": [
+       290,
+       300
+      ],
+      "up": 8,
+      "level": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "inn",
+   "lights": [
+    [
+     0,
+     "dusk"
+    ]
+   ],
+   "birds": [
+    {
+     "count": 1700,
+     "home": {
+      "at": [
+       290,
+       346
+      ],
+      "up": 34,
+      "level": true
+     },
+     "from": {
+      "at": [
+       300,
+       -90
+      ],
+      "up": 42,
+      "level": true
+     },
+     "round": 170,
+     "high": 52,
+     "size": 1.75
+    },
+    {
+     "count": 1100,
+     "home": {
+      "at": [
+       300,
+       268
+      ],
+      "up": 40,
+      "level": true
+     },
+     "round": 95,
+     "high": 56,
+     "size": 1.75
+    },
+    {
+     "count": 1200,
+     "home": {
+      "at": [
+       400,
+       275
+      ],
+      "up": 45,
+      "level": true
+     },
+     "round": 130,
+     "high": 60,
+     "size": 1.75
+    }
+   ],
+   "places": [
+    {
+     "at": [
+      329,
+      314.4
+     ],
+     "up": 2.4,
+     "level": true
+    },
+    {
+     "at": [
+      335.5,
+      316.2
+     ],
+     "up": 2.4,
+     "level": true,
+     "stay": 2
+    }
+   ],
+   "looks": [
+    {
+     "from": 0,
+     "to": {
+      "at": [
+       343,
+       322
+      ],
+      "up": 5,
+      "level": true
+     }
+    }
+   ]
+  }
+ ]
+}
