@@ -206,7 +206,9 @@ public static class StiltParts
         return age < 0.45f ? (patch < 0.3f + age ? GreyNipa : Nipa) : patch < age - 0.12f ? OldNipa : GreyNipa;
     }
 
-    public static void Gabled(KitRecipe r, Roof f, int seed, float age = 0.4f, bool horns = true, float course = 0.46f, float strip = 1.5f)
+    public const float Trimmed = 0.15f;
+
+    public static void Gabled(KitRecipe r, Roof f, int seed, float age = 0.4f, bool horns = true, float course = 0.46f, float strip = 1.5f, Func<Vector3, bool> trimmed = null)
     {
         r.Begin(KitPart.ShingleRoof, Nipa);
         float slope = Vector3.Distance(f.At(1, 0f, 0.5f), f.At(1, 1f, 0.5f)), run = f.l1 - f.l0 + f.before + f.after;
@@ -228,6 +230,7 @@ public static class StiltParts
             {
                 float t0 = (float)i / teeth, t1 = (i + 1f) / teeth, drop = 0.08f + 0.2f * U(seed * 3 + side, i, 5137);
                 var a = f.At(side, 0.01f, (t0 + t1) * 0.5f);
+                if (trimmed != null && trimmed(a)) drop *= Trimmed;
                 var out_ = (f.At(side, 0f, 0.5f) - f.At(side, 0.1f, 0.5f)).normalized;
                 Slat(r, U(seed, i, 5138) < 0.5f ? OldNipa : GreyNipa, a, a + out_ * (drop * 0.5f) + Vector3.down * drop, 0.1f + 0.07f * U(seed, i, 5139), 0.025f, out_);
             }

@@ -344,6 +344,25 @@ public sealed class KitRecipe
         if (hi.x >= lo.x) marks.Add(new KitMark(what, (lo + hi) * 0.5f, hi - lo, Quaternion.identity));
     }
 
+    public bool Extent(out Vector3 lo, out Vector3 hi)
+    {
+        lo = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+        hi = -lo;
+        foreach (var s in near)
+        {
+            s.Bounds(out var a, out var b);
+            lo = Vector3.Min(lo, a);
+            hi = Vector3.Max(hi, b);
+        }
+        foreach (var g in grown)
+            foreach (var v in g.vertices)
+            {
+                lo = Vector3.Min(lo, v);
+                hi = Vector3.Max(hi, v);
+            }
+        return hi.x >= lo.x;
+    }
+
     public void Ladder(Vector3 foot, Vector3 head, float wide) => ladders.Add((foot, head, wide));
 
     public const float Settles = 0.15f;

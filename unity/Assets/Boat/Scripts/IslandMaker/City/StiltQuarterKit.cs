@@ -91,6 +91,8 @@ public static class StiltQuarterKit
 
     static KitRecipe Piece(string name) => KitBuildings.Furniture(Id, name);
 
+    const float OverTheDoor = 0.62f, WalkedUnder = 1.8f, SkirtDrop = 0.42f;
+
     static void HouseOf(KitRecipe r, SettlementBuilding h, Func<Vector2, float> below, float sea)
     {
         bool tall = Tall(h), side = SideOn(h), inn = h.household.use == Inn, rich = h.household.standing == Standing.High, poor = h.household.standing == Standing.Low;
@@ -146,7 +148,7 @@ public static class StiltQuarterKit
         foreach (float x in new[] { x0, x1 }) StiltParts.Bar(r, Mangrove, new Vector3(x, top, z0 + 0.15f), new Vector3(x, top, d - 0.3f), 0.18f);
         foreach (float z in new[] { zf, zb }) StiltParts.Bar(r, Mangrove, new Vector3(x0 - 0.45f, top + 0.02f, z), new Vector3(x1 + 0.45f, top + 0.02f, z), 0.16f);
 
-        float age = rich ? 0.22f : poor ? 0.75f : 0.32f + 0.35f * U(seed, 2, 6121), low = top - (side ? 0.3f : 0f);
+        float age = rich ? 0.22f : poor ? 0.75f : 0.32f + 0.35f * U(seed, 2, 6121), low = side ? Mathf.Max(top - 0.3f, WalkedUnder + SkirtDrop) : top;
         int posts = inn ? 6 : side || w > 5.6f ? 4 : 3;
         for (int k = 0; k < posts; k++)
         {
@@ -162,12 +164,12 @@ public static class StiltQuarterKit
         if (side)
         {
             f = new StiltParts.Roof(false, zf - 0.1f, zb + 0.1f, x0, x1, top, h.rise, 0.55f, 0.75f, 0.75f, inn ? 0.3f : 0.22f, 0.65f, 0.65f);
-            StiltParts.Gabled(r, f, seed, age);
+            StiltParts.Gabled(r, f, seed, age, trimmed: p => p.z < zf && Mathf.Abs(p.x - door) < OverTheDoor);
             StiltParts.Gable(r, f, x0, top, seed, true);
             StiltParts.Gable(r, f, x1, top, seed + 1, true);
             r.Begin(KitPart.Beam, Mangrove);
             StiltParts.Bar(r, Mangrove, new Vector3(0f, low - 0.25f, z0 + 0.16f), new Vector3(w, low - 0.25f, z0 + 0.16f), 0.13f);
-            Skirt(r, -0.35f, w + 0.35f, z0 - 0.35f, zf - 0.05f, low - 0.42f, top + 0.28f, seed + 7, age);
+            Skirt(r, -0.35f, w + 0.35f, z0 - 0.35f, zf - 0.05f, low - SkirtDrop, top + 0.28f, seed + 7, age, door);
         }
         else
         {
@@ -215,7 +217,7 @@ public static class StiltQuarterKit
         if (inn) SignOf(r, new Vector3(door + 1.9f, low - 0.35f, z0 - 0.1f), "cup", seed);
     }
 
-    static void Skirt(KitRecipe r, float x0, float x1, float z0, float z1, float low, float high, int seed, float age)
+    static void Skirt(KitRecipe r, float x0, float x1, float z0, float z1, float low, float high, int seed, float age, float door = float.NaN)
     {
         r.Begin(KitPart.ShingleRoof, Nipa);
         int n = Mathf.Max(2, Mathf.RoundToInt((x1 - x0) / 0.8f)), rows = Mathf.Max(2, Mathf.RoundToInt(new Vector2(z1 - z0, high - low).magnitude / 0.46f)), k = 0;
@@ -229,6 +231,7 @@ public static class StiltQuarterKit
         for (int i = 0; i < teeth; i++)
         {
             float x = Mathf.Lerp(x0, x1, (i + 0.5f) / teeth), drop = 0.1f + 0.2f * U(seed, i, 6135);
+            if (Mathf.Abs(x - door) < OverTheDoor) drop *= StiltParts.Trimmed;
             StiltParts.Slat(r, U(seed, i, 6137) < 0.5f ? StiltParts.OldNipa : StiltParts.GreyNipa, new Vector3(x, low + 0.03f, z0), new Vector3(x, low - drop, z0 - 0.06f), 0.13f, 0.025f, Vector3.back);
         }
     }
