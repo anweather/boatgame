@@ -1,4 +1,4 @@
-# Makes each people's lettering from the open fonts named in faces.json: one bold weight, only the letters anybody says, renamed as the licence asks; for the page as page/letters-<people>.json (the font in base64, its licence with it) and, given --game, as <folder>/<people>.ttf. Usage: python3 tools/words/letters.py <a clone of github.com/google/fonts> [--game unity/Assets/Boat/Resources/Lettering]. Needs fonttools and brotli.
+# Makes each people's lettering from the open fonts named in faces.json: one bold weight, only the letters anybody says, renamed as the licence asks; for the page as page/letters-<people>.json (the font in base64, its licence with it) or, given --game, for the game as <folder>/<people>.ttf, whose ten peoples have no fjord town. Usage: python3 tools/words/letters.py <a clone of github.com/google/fonts> [--game unity/Assets/Resources/Lettering]. Needs fonttools and brotli.
 import base64, io, json, os, subprocess, sys
 from fontTools import subset
 from fontTools.ttLib import TTFont
@@ -14,7 +14,7 @@ def shown(clone, path):
 
 
 def made(clone, people, face):
-    font = TTFont(io.BytesIO(shown(clone, face['file'])))
+    font = TTFont(io.BytesIO(shown(clone, face['file'])), recalcTimestamp=False)
     if 'fvar' in font:
         font = instancer.instantiateVariableFont(font, {'wght': face['weight']})
     options = subset.Options(drop_tables=['Silt', 'Silf', 'Glat', 'Gloc', 'Feat', 'Sill', 'FFTM', 'DSIG'], layout_features=['kern', 'lnum'], hinting=False, name_IDs=[0, 1, 2, 3, 4, 5, 6, 13, 14], notdef_outline=True)
@@ -36,31 +36,29 @@ def main():
     with open(os.path.join(here, 'faces.json')) as f:
         faces = json.load(f)
     credits = ['# Whose letters these are', '', 'Each is under the SIL Open Font License 1.1, whose text stands beside it. Each was cut down to one weight and the letters', 'anybody says, and renamed, by `tools/words/letters.py`; the fonts themselves are at github.com/google/fonts.', '', '| People | Made from | By |', '|---|---|---|']
-    folder = os.path.join(here, 'licences')
+    folder = game or os.path.join(here, 'licences')
     os.makedirs(folder, exist_ok=True)
-    if game:
-        os.makedirs(game, exist_ok=True)
     for people, face in faces.items():
+        if game and people == 'fjord':
+            continue
         name, font = made(clone, people, face)
         licence = '\n'.join(l.rstrip() for l in shown(clone, os.path.dirname(face['file']) + '/OFL.txt').decode('utf8').splitlines()) + '\n'
         by = licence.split('\n')[0]
         credits.append(f"| {people} | {face['font']} | {by} |")
         high, em = font['glyf'][font.getBestCmap()[ord('H')]].yMax, font['head'].unitsPerEm
-        for at in [folder] + ([game] if game else []):
-            with open(os.path.join(at, f'{people}-OFL.txt'), 'w', newline='\n') as f:
-                f.write(licence)
+        with open(os.path.join(folder, f'{people}-OFL.txt'), 'w', newline='\n') as f:
+            f.write(licence)
         if game:
-            font.flavor = None
             font.save(os.path.join(game, f'{people}.ttf'))
+            continue
         font.flavor = 'woff2'
         out = io.BytesIO()
         font.save(out)
         with open(os.path.join(page, f'letters-{people}.json'), 'w', newline='\n') as f:
             json.dump({'name': name, 'high': round(high / em, 4), 'licence': licence, 'font': base64.b64encode(out.getvalue()).decode()}, f)
         print(f'letters: {people}: {face["font"]}, {len(out.getvalue())} bytes, a capital {high / em:.3f} of the size')
-    for at in [here] + ([game] if game else []):
-        with open(os.path.join(at, 'CREDITS.md'), 'w', newline='\n') as f:
-            f.write('\n'.join(credits) + '\n')
+    with open(os.path.join(game or here, 'CREDITS.md'), 'w', newline='\n') as f:
+        f.write('\n'.join(credits) + '\n')
 
 
 main()

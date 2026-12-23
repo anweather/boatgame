@@ -54,7 +54,8 @@ async function told(mine) {
       l.lasts = l.t + 60;
       w.state.share = 1;
       for (let i = 0; i < 3; i++) await turn();
-      const seen = await new Promise((done) => {
+      if (!t.words.face) return { text: t.data.lines[id], hides: 0, before: true };
+    const seen = await new Promise((done) => {
       const draw = t.words.draw;
       t.words.draw = function (...a) {
         const g = w.drawn.gl, [W, H] = [w.drawn.canvas.width, w.drawn.canvas.height], bare = new Uint8Array(W * H * 4), after = new Uint8Array(W * H * 4);
