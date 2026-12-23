@@ -7,6 +7,7 @@ public sealed class SprayFlecks
 
     public float crestsFrom = 2.4f, reach = 90f, tearsFrom = 3.6f, tearsAll = 1f, mistFrom = 12f, mistAll = 25f;
     public int crestsLooked = 90;
+    const float Rounding = 0.001f;
 
     public SprayScatter scatter = new(2463534242u);
     float tornShare, rainOwed, sheetOwed;
@@ -43,12 +44,14 @@ public sealed class SprayFlecks
             lookAt[i] = new Vector3(eye.x + Mathf.Cos(a) * r, 0f, eye.z + Mathf.Sin(a) * r);
         }
         if (looks > 0) sea.SampleMany(lookAt, looks, lookHeight, lookFlow);
+        float least = hs * (0.5f - 0.2f * tearing), most = looks > 0 ? sea.UndrawnMost(eye, reach) + Rounding : 0f;
         for (int i = 0; i < looks; i++)
         {
             var at = lookAt[i];
+            if (lookHeight[i] + most - level < least) continue;
             float h = lookHeight[i] - sea.UndrawnHeight(at);
             var water = lookFlow[i];
-            if (h - level < hs * (0.5f - 0.2f * tearing)) continue;
+            if (h - level < least) continue;
             at.y = h + 0.1f;
             float far = new Vector2(at.x - eye.x, at.z - eye.z).magnitude;
             if (Next() < Mathf.InverseLerp(mistFrom, mistAll, far))

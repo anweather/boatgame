@@ -153,6 +153,8 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
     as a pixel outgrows them. Past 60 m (25 m from a deck) and past the square, small caps from the world's cells, each living 6 s, more
     with the wind. Laid (thin or more) at winds 2 to 6: 1.2, 3.3, 9.8, 19.8, 17.2%; plain, on the same bench: 1.2, 2.7, 9.6, 18.4, 16.6%.
     Rounds: `docs/research/looks/look-foam-torn/`.
+  - A spot is dropped first by the most those waves could add (`Sea.UndrawnMost`, #1674) and they are summed only where it
+    might still pass: at a tenth or so of the spots, every speck the same (`core/Tests.Sea/SprayThrownTests.cs`).
 - `Wake`: ripples and foam round the view from hulls, oar blades, the sailor
   and `Wake.Splash`, and a white track behind a fast hull; for looks only
   (`Wake.shader`: the ripples' step, and bodies and splashes drawn from above).

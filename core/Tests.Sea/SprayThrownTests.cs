@@ -10,6 +10,7 @@ public class SprayThrownTests
         public float height, breaking;
         public float Gust(Vector3 at) => 1f;
         public float UndrawnHeight(Vector3 at) => 0f;
+        public float UndrawnMost(Vector3 eye, float within) => 0f;
 
         public void SampleMany(Vector3[] places, int n, float[] h, Vector3[] velocity)
         {
@@ -24,8 +25,8 @@ public class SprayThrownTests
 
     sealed class Drawn : ISprayDrawn
     {
-        public readonly List<(int system, Vector3 at, float rotation)> specks = new();
-        public void Emit(int system, Vector3 at, Vector3 velocity, float life, float size, float alpha, float rotation) => specks.Add((system, at, rotation));
+        public readonly List<(int system, Vector3 at, Vector3 velocity, float life, float size, float alpha, float rotation)> specks = new();
+        public void Emit(int system, Vector3 at, Vector3 velocity, float life, float size, float alpha, float rotation) => specks.Add((system, at, velocity, life, size, alpha, rotation));
         public int Of(int system) => specks.FindAll(s => s.system == system).Count;
     }
 
@@ -56,6 +57,58 @@ public class SprayThrownTests
         Assert.That(gale.Of(SprayFlecks.Torn), Is.GreaterThan(0), "a gale tears its spray");
         Assert.That(gale.Of(SprayFlecks.Drift), Is.GreaterThan(0), "and blows spindrift");
         Assert.That(gale.Of(SprayFlecks.Mist), Is.GreaterThan(0), "and a mist far off");
+    }
+
+    sealed class RoughSea : ISprayedSea
+    {
+        readonly SeaWaves waves = new();
+        readonly OpenSea open;
+        readonly bool boundKnown;
+        public int summed;
+
+        public RoughSea(float strength, bool boundKnown)
+        {
+            this.boundKnown = boundKnown;
+            waves.Build(1, SeaWaves.WithFarSwell(new SeaWeather { windStrength = strength, windToward = new Vector2(0.6f, 0.8f) }, 1, 0.0, 1f));
+            open = new OpenSea(waves);
+        }
+
+        public float Hs => waves.SignificantHeight;
+        public void At(double time) => waves.Advance(time, 0.0, 0.0);
+        static float SpacingOut(float r) => SeaRings.Spacing(r, 0.5f, 48f, 1.07f, 3f);
+        public float Gust(Vector3 at) => 1f;
+
+        public float UndrawnHeight(Vector3 at)
+        {
+            summed++;
+            return SeaPublished.Undrawn(waves, SpacingOut(Mathf.Max(Mathf.Abs(at.x), Mathf.Abs(at.z))), at.x, at.z);
+        }
+
+        public float UndrawnMost(Vector3 eye, float within) =>
+            boundKnown ? SeaPublished.UndrawnMost(waves, SpacingOut(Mathf.Max(Mathf.Abs(eye.x), Mathf.Abs(eye.z)) + within)) : float.PositiveInfinity;
+
+        public void SampleMany(Vector3[] places, int n, float[] h, Vector3[] velocity) => open.SampleMany(places, n, h, velocity);
+        public void BreakingMany(Vector3[] at, int n, float[] into) { }
+    }
+
+    [TestCase(4.6f), TestCase(5.2f), TestCase(6f)]
+    public void EverySpeckIsAsItWasThoughFewSpotsSumTheSmallWaves(float strength)
+    {
+        RoughSea all = new(strength, false), few = new(strength, true);
+        SprayFlecks was = new(), now = new();
+        Drawn before = new(), after = new();
+        var eye = new Vector3(4f, 3f, -7f);
+        for (int frame = 0; frame < 300; frame++)
+        {
+            all.At(frame / 60.0);
+            few.At(frame / 60.0);
+            was.Crests(all, before, 0f, eye, new Vector3(18f, 0f, 9f), strength, all.Hs, 1f / 60f);
+            now.Crests(few, after, 0f, eye, new Vector3(18f, 0f, 9f), strength, few.Hs, 1f / 60f);
+        }
+        TestContext.Out?.WriteLine($"strength {strength}: {before.specks.Count} specks, the same; the small waves summed at {few.summed} spots of {all.summed}");
+        Assert.That(before.specks, Is.Not.Empty);
+        Assert.That(after.specks, Is.EqualTo(before.specks));
+        Assert.That(few.summed, Is.LessThan(all.summed));
     }
 
     [Test]
