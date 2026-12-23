@@ -4,7 +4,7 @@
 
 float4 _FogLook;
 float4 _SkyHere;
-static const float GloomDims = 0.55, DryDeckHaze = 0.12, MurkDepth = 0.4, LowestRise = 0.02;
+static const float GloomDims = 0.55, DryDeckHaze = 0.12, MurkDepth = 0.4, LowestRise = 0.02, HighSeenThrough = 0.6;
 static const float BreakHazeInFront = 0.6, BreakHazePhase = 0.8;
 
 static const float CurtainsAway = 15000.0, CurtainsWide = 4200.0, CurtainsNarrow = 1800.0, CurtainsWarp = 1.6, CurtainsDark = 0.42, CurtainsGapLight = 0.15;
@@ -68,7 +68,9 @@ SkyAir SkyAirAt(float3 d, float3 sun, float disc)
 
 half3 SkySeen(SkyAir a, float3 d, float3 sun, float3 night, float4 clouds, float bands, half3 haze, float curtains = 1.0)
 {
-    float3 sky = lerp(Veils(d, sun, Cirrus(d, sun, night)) * lerp(1.0, GloomDims, _SkyHere.x * a.shut), DeckGrey(a.atmos), a.deck * a.shut);
+    float3 high = Cirrus(d, sun, night);
+    [branch] if (_CirrusCombed > 0.0) high = lerp(night, high, smoothstep(0.0, HighSeenThrough, clouds.a));
+    float3 sky = lerp(Veils(d, sun, high) * lerp(1.0, GloomDims, _SkyHere.x * a.shut), DeckGrey(a.atmos), a.deck * a.shut);
     sky = lerp(sky, haze, smoothstep(0.0, MurkShieldFull, _StormMurk));
     float near = a.near * a.shut * lerp(DryDeckHaze, 1.0, _SkyHere.y);
     float3 seen = HazeUnderDeck(clouds.rgb + sky * clouds.a, d, a.atmos, near);

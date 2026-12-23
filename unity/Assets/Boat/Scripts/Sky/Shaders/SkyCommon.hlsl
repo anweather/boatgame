@@ -1497,9 +1497,9 @@ float WispTexel(float2 place, float shape, float2 x, float2 y)
 static const float FallTop = 0.14, FallDrawn = 0.83, FallTall = 2100.0, FallHalfWide = 1250.0;
 static const float3 FallCells = float3(18000.0, 12000.0, 6000.0), FallShown = float3(1.0, 0.7, 0.14), FallLeast = float3(1.3, 0.8, 0.45), FallMost = float3(1.9, 1.3, 0.75);
 static const float2 FallLong = float2(4200.0, 7200.0);
-static const float FallTurned = 0.4, FallFans = 0.46, FallFansEndOn = 0.3, FallShade = 0.9, FallGroupLeast = 0.42, FallHalfHeadSoft = 0.06;
+static const float FallTurned = 0.65, FallFans = 0.46, FallFansEndOn = 0.3, FallShade = 0.9, FallGroupLeast = 0.42, FallHalfHeadSoft = 0.06;
 static const float2 FallTiles = float2(4.0, 3.0), FallStrength = float2(0.8, 1.05);
-static const float2 FallOverhead = float2(0.66, 0.82), LevelWhole = float2(0.52, 0.60);
+static const float2 FallOverhead = float2(0.66, 0.82), LevelWhole = float2(0.57, 0.64);
 static const float FallReachesUp = 0.12, LevelReachesDown = 0.42, LevelReach = 0.7;
 
 TEXTURE2D(_CirrusFalls); SAMPLER(sampler_CirrusFalls);
@@ -1598,7 +1598,7 @@ float FallingAll(float2 here, float2 flat, float over, float3 d, float2 along, f
     {
         int kind = n / 4;
         float size = FallCells[kind];
-        float2 middle = here + flat * over - (beside * dot(along, beside) * 0.35 + ahead * 0.2) * size;
+        float2 middle = here + flat * over - (beside * (dot(along, beside) * 0.35 - dot(along, ahead) * 0.17) + ahead * 0.2) * size;
         float one = Falling(floor(middle / size - 0.5) + float2(n % 2, n / 2 % 2), size, kind, here, float3(flat.x, d.y, flat.y), float2(1.0, 0.0), thick, blur, sunlit);
         clear *= 1.0 - one;
         all += one;
