@@ -26,6 +26,10 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
   then `--still` frames in which it only spreads (1000 fits the kept pictures). For a quick look at colour and shine: `--foam held`, or fewer seconds.
 - `--breeze 1` is the first trip's steady breeze; `--wind-to` the way the wind blows; `--drifted <seconds>` how long the small
   ripples have drifted.
+- `--land <folder>` draws an island in the same picture (`land.hlsl`), solid under and over the water: the folder is what
+  `core/Experiments/E1625`'s `e1625 land` writes (one mesh, its colours and covers, the sea's bed by the game's `ShoreField`,
+  and where the eye stands, which wins over `--x`, `--z`, `--eye`, `--yaw` and `--pitch`). `--fine 2` draws the sea and the land twice as
+  fine each way and halves the picture.
 - Beside the PNG a `.json` says the view, the weather, the light, the foam's shares (as `tools/measure/sea/foam.cs` counts
   them), the seconds, and every number the sea reads that nothing set.
 - The sky behind and its reflection are kept in `build/behind/` by what made them, so trying the sea alone skips them.
@@ -53,6 +57,8 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
   `SkyFog.cs` (scripts of Unity's that cannot build here). The tests hold their numbers to the game's; a changed sum must be
   changed in both.
 - `../sky-bench/Inputs/HeldWeather.cs`: a held sky's patches use Perlin's noise in place of Unity's.
-- One sample a pixel in place of 4x MSAA; 32-bit targets in place of 16, but for the foam's.
+- `land.hlsl`: the ground, stone, plants and falling water of a `--land`, not the game's `Land.shader`; two shadow maps round the
+  eye and over the island; no shadow of the land on the sea.
+- One sample a pixel (four with `--fine 2`) in place of 4x MSAA; 32-bit targets in place of 16, but for the foam's.
 
 The tests: `node --test tools/sea-bench/lib.test.mjs` (with the tools' tests; no GPU, compiler or Unity).

@@ -93,6 +93,7 @@ public static class SeaInputs
         waves.Advance(world, ox, oz);
 
         Waves(waves, seed, weather, ox);
+        if (Number("surf", 0f) > 0f) Surfs(waves);
         Mesh(eye);
         var detailKept = Textures(seed);
         Global("_SeaDetailKept", detailKept);
@@ -117,6 +118,15 @@ public static class SeaInputs
         sb.Append("  \"globals\": {\n").Append(string.Join(",\n", globals)).Append("\n  }\n}\n");
         File.WriteAllText(Path.Combine(folder, "sea.json"), sb.ToString());
         return 0;
+    }
+
+    static void Surfs(SeaWaves w)
+    {
+        T Of<T>(string field) => (T)typeof(SeaWaves).GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(w);
+        var toward = Of<Vector2>("meanToward");
+        Global("_SeaSurf", Of<float>("surfPeriodA"), Of<float>("surfPeriodB"), Of<float>("surfBlend"), w.drawn > 0 ? 1f : 0f);
+        Global("_SeaSurfPhase", (float)Of<double>("surfPhaseA"), (float)Of<double>("surfPhaseB"), toward.x, toward.y);
+        Global("_SeaSurfWash", (float)Of<double>("surfWashA"), (float)Of<double>("surfWashB"), 0f, 0f);
     }
 
     static void Waves(SeaWaves w, int seed, SeaWeather weather, double ox)
