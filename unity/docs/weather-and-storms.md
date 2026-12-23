@@ -192,8 +192,9 @@ higher one, so no other setting moves).
   begins there as the storm takes to drift the lead: 100 s for a light storm, 150 for a great one.
 - `core/Experiments/E1601` times #1142's storms: the wind comes first by 100, 108 and 140 s (light, middling, great)
   where they come across, by 104, 132 and 160 where they grow overhead, a minute or more before every one of 177. A
-  storm's wind blows 10.3% of the time over the open sea (7.4 before), never in the village's waters.
-  `core/Tests.Sky/GustFrontTests.cs`.
+  storm's wind blows 10.3% of the time over the open sea (7.4 before), never in the village's waters. In a
+  great storm with the sail left up the raft loses her mast in 9 runs of 9 and the ship hers in 5; with the sails down
+  within 10 s neither ever does. `core/Tests.Sky/GustFrontTests.cs`.
 
 ## The land and sea breezes (`LandAndSeaBreeze`, B61)
 
