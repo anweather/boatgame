@@ -6,7 +6,7 @@ using UnityEngine;
 public struct ShellForm
 {
     public Vector3 at;
-    public float half, eaves, rise, front, back, lip, droop, close;
+    public float half, eaves, rise, front, back, lip, droop, close, wall;
     public int number, bands, rows, across;
     public bool crest, patched, under;
 
@@ -211,8 +211,11 @@ public static class GiantGrowth
         inner.under = true;
         g.shown = GrownShown.Whole;
         g.Sheet(18, 14, (i, j) => OnShell(inner, -1f + i / 9f, j / 14f), (i, j) => (i + j) % 2 == 0 ? WornWeed : CityLooks.HideDark);
-        g.within = true;
-        g.Sheet(18, 14, (i, j) => OnShell(inner, -1f + i / 9f, j / 14f) - Vector3.up * 0.05f, (_, j) => j % 4 == 1 ? CityLooks.DriedWeed : CityLooks.Bleached, false, true);
+        foreach (bool indoors in new[] { false, true })
+        {
+            g.within = indoors;
+            g.Sheet(18, 14, (i, j) => OnShell(inner, -1f + i / 9f, j / 14f) - Vector3.up * 0.05f, (_, j) => j % 4 == 1 ? CityLooks.DriedWeed : CityLooks.Bleached, false, true, (_, j) => Mathf.Lerp(f.front, f.back, (j + 0.8f) / 14f) > f.wall != indoors);
+        }
         g.within = false;
         for (int j = 0; j < f.rows; j++)
         {

@@ -179,7 +179,7 @@ public static class GiantLandingKit
         var g = new Grown(r) { thrifty = true };
         int form = Form(h);
         float inset = form == 3 ? 0.55f : 0f, half = h.wide * 0.5f - 0.12f - inset * 0.5f, cx = h.wide * 0.5f + (form == 3 ? -inset * 0.5f : 0f);
-        var f = new ShellForm { at = new Vector3(cx, 0f, 0f), half = half, eaves = h.eaves + 0.15f * U(h.seed, 1, 8811), rise = h.rise + 0.35f * U(h.seed, 2, 8811), front = 0.75f, back = h.deep - 0.05f, lip = 0.75f + 0.45f * U(h.seed, 3, 8811), droop = 0.42f + 0.16f * U(h.seed, 4, 8811), close = 0.88f, number = Mathf.Abs(h.seed) % 1000, bands = (form & 1) == 1 ? 2 : 1, rows = 11, across = 11, crest = (form & 2) == 2, patched = h.household.standing == Standing.Middle };
+        var f = new ShellForm { at = new Vector3(cx, 0f, 0f), half = half, eaves = h.eaves + 0.15f * U(h.seed, 1, 8811), rise = h.rise + 0.35f * U(h.seed, 2, 8811), front = 0.75f, wall = WallAt, back = h.deep - 0.05f, lip = 0.75f + 0.45f * U(h.seed, 3, 8811), droop = 0.42f + 0.16f * U(h.seed, 4, 8811), close = 0.88f, number = Mathf.Abs(h.seed) % 1000, bands = (form & 1) == 1 ? 2 : 1, rows = 11, across = 11, crest = (form & 2) == 2, patched = h.household.standing == Standing.Middle };
         Raft(r, g, h, ground, cx - half + 0.22f, cx + half - 0.22f, 0f, h.deep - 0.9f);
         GiantGrowth.Shell(g, f);
         var shape = Shape(f, WallAt, h.deep - 0.75f, 0.36f);
@@ -322,7 +322,7 @@ public static class GiantLandingKit
     {
         var g = new Grown(r) { thrifty = true };
         float cx = h.wide * 0.5f, half = cx - 0.15f, porch = 2.6f;
-        var f = new ShellForm { at = new Vector3(cx, 0f, 0f), half = half, eaves = h.eaves, rise = h.rise, front = porch - 0.6f, back = h.deep - 0.05f, lip = 1.2f, droop = 0.4f, close = 0.86f, number = 77, bands = 3, rows = 15, across = 13, crest = true };
+        var f = new ShellForm { at = new Vector3(cx, 0f, 0f), half = half, eaves = h.eaves, rise = h.rise, front = porch - 0.6f, wall = porch, back = h.deep - 0.05f, lip = 1.2f, droop = 0.4f, close = 0.86f, number = 77, bands = 3, rows = 15, across = 13, crest = true };
         Raft(r, g, h, ground, 0.3f, h.wide - 0.3f, 0f, h.deep - 0.9f);
         GiantGrowth.Shell(g, f);
         var shape = Shape(f, porch, h.deep - 0.8f, 0.38f);
@@ -479,7 +479,7 @@ public static class GiantLandingKit
     {
         var g = new Grown(r) { thrifty = true };
         float cx = h.wide * 0.5f, half = cx - 0.55f, wall = 3f, back = h.deep - 1f;
-        var f = new ShellForm { at = new Vector3(cx, 0f, 0f), half = half, eaves = h.eaves, rise = h.rise, front = 1.2f, back = h.deep - 0.1f, lip = 1.9f, droop = 0.3f, close = 0.8f, number = 41, bands = 7, rows = 35, across = 17, crest = true };
+        var f = new ShellForm { at = new Vector3(cx, 0f, 0f), half = half, eaves = h.eaves, rise = h.rise, front = 1.2f, wall = wall, back = h.deep - 0.1f, lip = 1.9f, droop = 0.3f, close = 0.8f, number = 41, bands = 7, rows = 35, across = 17, crest = true };
         GiantGrowth.Shell(g, f);
         Walls(r, g, f, wall, back, 0.5f, 2.6f, 2.75f, false);
         Hoop(g, f, 0.006f, 0.15f, 2.7f, 3);

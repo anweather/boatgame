@@ -27,7 +27,7 @@ public static class GiantRooms
         room.doors.Add(V(s.cx, 1.1f, s.z0));
         r.storeys.Add(room);
         float smoke = Mathf.Lerp(s.z0, s.z1, 0.42f), top = s.roof(0f, smoke);
-        room.windows.Add((V(s.cx, top - 0.55f, smoke), 0.5f, CityLooks.Linen));
+        room.windows.Add((V(s.cx, top - 0.55f, smoke), 0.42f, CityLooks.Linen));
         return room;
     }
 

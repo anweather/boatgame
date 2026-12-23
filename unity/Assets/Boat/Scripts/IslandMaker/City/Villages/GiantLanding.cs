@@ -200,7 +200,7 @@ public static class GiantLanding
         Add("the Lap", GiantWay.Ledge, 1.3f, V(297.5f, 256f), V(300.5f, 256f));
         Add(LowLedge, GiantWay.Ledge, 1f, Curve(V(272.5f, 216f), V(281f, 224f), V(288f, 231f), V(299f, 232.5f), V(310f, 232f), V(321f, 231.5f), V(332f, 231f)));
         Add(ScaleLedge, GiantWay.Ledge, 1.25f, Curve(V(310f, 243.4f), V(317f, 243f), V(325f, 243.2f), V(332f, 243f)));
-        Add("the Rope Path", GiantWay.Ledge, 1f, V(281.5f, 299f), V(281.5f, 314.5f));
+        Add("the Rope Path", GiantWay.Ledge, 1f, V(281.5f, 299f), V(281.5f, 314f), V(259.5f, 314f), V(259.5f, 299f));
         Add("the Slide Path", GiantWay.Ledge, 0.9f, Curve(V(266.4f, 253.5f), V(262f, 256f), V(258f, 257.6f), V(256.4f, 260.4f), V(257.6f, 264.4f), V(260.6f, 266.4f)));
         Add("the Goat Path", GiantWay.Ledge, 0.9f, Curve(V(366f, 301f), V(376f, 300f), V(388f, 302f), V(397f, 300f)));
         Add("the Arm's Step", GiantWay.Hand, 0.9f, V(277f, 190.4f), V(270f, 191.6f));
@@ -374,7 +374,7 @@ public static class GiantLanding
         (GiantUse.Washing, "the low washing scale", 326f, 227.6f, 2f), (GiantUse.Washing, "the nape washing scale", 229.6f, 277f, 2f),
         (GiantUse.Green, "the Lap", 299f, 256f, 6f), (GiantUse.Green, "the Slide", 255f, 252f, 6f), (GiantUse.Green, "the Wrist green", 295.6f, 162f, 6f), (GiantUse.Green, "the Far green", 343f, 264.4f, 6f),
         (GiantUse.Square, "the Palm", 286f, 144f, 6.5f), (GiantUse.Square, "the Shoulder", 266f, 262f, 6f), (GiantUse.Square, "the forecourt", 153.5f, 266f, 6f), (GiantUse.Square, "the Drum", 310f, 300f, 5f),
-        (GiantUse.Work, "the rope walk", 260f, 317f, 2f), (GiantUse.Work, "the scale yard", 321f, 243f, 5f), (GiantUse.Work, "the boat yard", 302f, 125f, 4f), (GiantUse.Work, "the fish landing", 277.6f, 136.4f, 4f),
+        (GiantUse.Work, "the rope walk", 280f, 317.4f, 2f), (GiantUse.Work, "the scale yard", 321f, 243f, 5f), (GiantUse.Work, "the boat yard", 302f, 125f, 4f), (GiantUse.Work, "the fish landing", 277.6f, 136.4f, 4f),
         (GiantUse.Garden, "the middle weed beds", 321.4f, 288f, 3f), (GiantUse.Garden, "the shoulder weed beds", 255f, 283.4f, 3f), (GiantUse.Garden, "the far weed beds", 344f, 294f, 3f), (GiantUse.Garden, "the ledge weed beds", 321f, 263.4f, 3f),
         (GiantUse.Watch, "the Watch", 118f, 257f, 2f), (GiantUse.Watch, "the back's watch", 371f, 305.6f, 2f), (GiantUse.Gate, "the Last Knot", 363f, 301f, 3f),
     };

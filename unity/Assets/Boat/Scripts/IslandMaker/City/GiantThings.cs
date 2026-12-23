@@ -15,7 +15,7 @@ public sealed class GiantThings
     public readonly GiantHousehold who;
     public readonly Func<Vector3, float> roof;
     public int number;
-    public float shine = 0.42f;
+    public float shine = 1.15f;
 
     public GiantThings(KitRecipe r, Grown g, KitStorey room, GiantHousehold who, Func<Vector3, float> roof, int number)
     {

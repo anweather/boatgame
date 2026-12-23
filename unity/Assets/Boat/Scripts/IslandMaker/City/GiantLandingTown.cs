@@ -454,7 +454,7 @@ public static class GiantLandingTown
             }
         if (p.pipe.Length > 0) SkinLine(p.pipe, height, put);
         Vector2 Of(string name) => p.places.Find(o => o.name == name).at;
-        At(Of("the rope walk"), 90f, 1f, (_, low) => RopeWalk(low));
+        At(Of("the rope walk") - new Vector2(20f, 0f), 90f, 1f, (_, low) => RopeWalk(low));
         At(Of("the scale yard") + new Vector2(0f, 3.4f), 5f, 2.4f, ScaleBench);
         At(Of("the scale yard") + new Vector2(5f, -4.6f), 184f, 2.4f, ScaleBench);
         At(Of("the boat yard"), 8f, 3f, BoatYard);

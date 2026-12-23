@@ -1,0 +1,53 @@
+{
+ "walks": [
+  {
+   "walk": "Water",
+   "median": 21.519028,
+   "worst": 57.288914,
+   "whose": "the pearl seller's house",
+   "over": 0,
+   "count": 36
+  },
+  {
+   "walk": "Green",
+   "median": 41.999416,
+   "worst": 83.36173,
+   "whose": "the water carrier's hut",
+   "over": 0,
+   "count": 36
+  },
+  {
+   "walk": "Market",
+   "median": 108.132256,
+   "worst": 191.13316,
+   "whose": "the inn",
+   "over": 19,
+   "count": 36
+  },
+  {
+   "walk": "Work",
+   "median": 97.118195,
+   "worst": 187.66302,
+   "whose": "the ferry boy's hut",
+   "over": 16,
+   "count": 34
+  },
+  {
+   "walk": "Landing",
+   "median": 137.44621,
+   "worst": 217.58871,
+   "whose": "the last house",
+   "over": 31,
+   "count": 36
+  }
+ ],
+ "loops": 0.7191639,
+ "browSeen": 0.85,
+ "gap": 9.5,
+ "lit": 0.9962406,
+ "lanesLit": 0.99832076,
+ "atHome": 9,
+ "grown": 66,
+ "children": 38,
+ "homes": 36
+}
