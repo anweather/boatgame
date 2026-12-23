@@ -96,7 +96,7 @@ public static class HomeVillageTool
         _ => new Color(0.95f, 0.95f, 0.95f),
     };
 
-    sealed class Sheet
+    public sealed class Sheet
     {
         public readonly Picture pic;
         public readonly HomeVillageSite site;
@@ -187,7 +187,7 @@ public static class HomeVillageTool
         }
     }
 
-    static void Ground(Sheet s, HomeVillagePlan plan, bool bare)
+    public static void Ground(Sheet s, HomeVillagePlan plan, bool bare)
     {
         for (int y = 0; y < s.h; y++)
             for (int x = 0; x < s.w; x++)
@@ -208,7 +208,7 @@ public static class HomeVillageTool
             }
     }
 
-    static void Draw(Sheet s, HomeVillagePlan plan, bool labels, int only = -1)
+    public static void Draw(Sheet s, HomeVillagePlan plan, bool labels, int only = -1)
     {
         foreach (var path in plan.site.keptWays)
             for (int i = 1; i < path.Length; i++) s.Line(path[i - 1], path[i], 1.2f, new Color(0.85f, 0.8f, 0.6f), 0.7f, 0.8f);

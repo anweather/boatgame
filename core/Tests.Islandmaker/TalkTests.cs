@@ -661,8 +661,8 @@ public class TalkTests
         string root = Root();
         Assert.IsNotNull(root, "the repository's docs/design/cities not found above the tests");
         var folders = Directory.GetDirectories(Path.Combine(root, "docs", "design", "cities")).Select(Path.GetFileName).Where(f => !f.StartsWith("_")).OrderBy(f => f).ToList();
-        CollectionAssert.AreEquivalent(folders, CityVoices.All.Select(v => v.id));
-        foreach (var v in CityVoices.All)
+        CollectionAssert.AreEquivalent(folders, CityVoices.All.Concat(CityVoices.Villages).Select(v => v.id));
+        foreach (var v in CityVoices.All.Concat(CityVoices.Villages))
         {
             using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "docs", "design", "cities", v.id, "voice.json")));
             var j = doc.RootElement;
@@ -681,6 +681,7 @@ public class TalkTests
             CollectionAssert.AreEqual(List(t.GetProperty("wayFar")), v.wayFar, v.id);
             CollectionAssert.AreEqual(List(t.GetProperty("never")), v.never, v.id);
             foreach (var w in t.GetProperty("weather").EnumerateObject()) CollectionAssert.AreEqual(List(w.Value), v.weather[w.Name], v.id);
+            if (CityVoices.Villages.Contains(v)) continue;
             var theme = CityThemes.Find(v.plan);
             Assert.IsNotNull(theme, $"{v.id}'s plan id {v.plan} is no theme");
             Assert.AreEqual(theme.name, v.name, v.id);

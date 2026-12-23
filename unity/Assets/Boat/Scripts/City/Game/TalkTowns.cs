@@ -151,7 +151,14 @@ public static partial class TalkTowns
                 float h = shape.Height(g.Point(i, j), out _, out bool lake);
                 g.dry[j * g.across + i] = h >= 0f && !lake;
             }
+        StreetsDry(t, g);
+    }
+
+    static void StreetsDry(TalkTown t, TownGround g, System.Predicate<TalkStreet> which = null)
+    {
         foreach (var st in t.streets)
+        {
+            if (which != null && !which(st)) continue;
             for (int k = 0; k < st.points.Count; k++)
             {
                 var a = st.points[System.Math.Max(0, k - 1)];
@@ -165,6 +172,7 @@ public static partial class TalkTowns
                     for (int i = i0; i <= i1; i++)
                         if (TalkStreet.Segment(g.Point(i, j), a, b) <= r) g.dry[j * g.across + i] = true;
             }
+        }
     }
 
     public static List<Vector2> EdgeEnds(TalkTown t, Vector2 centre, float radius)
