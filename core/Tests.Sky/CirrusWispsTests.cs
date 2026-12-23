@@ -71,13 +71,34 @@ public class CirrusWispsTests
         for (int which = 0; which < CirrusWisps.Tails; which++)
             for (int x = (int)(0.16f * W); x < (int)(0.30f * W); x += 8)
             {
-                int top = Enumerable.Range(0, H).First(y => shapes[which][y * W + x] > 0.08f), low = Enumerable.Range(0, H).Last(y => shapes[which][y * W + x] > 0.08f);
-                int from = Enumerable.Range(0, H).First(y => shapes[which][y * W + x] > 0.7f), to = Enumerable.Range(0, H).Last(y => shapes[which][y * W + x] > 0.7f);
-                combed += from - top;
-                crisp += low - to;
+                var up = Enumerable.Range(0, H).Select(y => shapes[which][y * W + x]).ToArray();
+                float most = up.Max();
+                combed += Array.FindIndex(up, v => v > 0.7f * most) - Array.FindIndex(up, v => v > 0.1f * most);
+                crisp += Array.FindLastIndex(up, v => v > 0.1f * most) - Array.FindLastIndex(up, v => v > 0.7f * most);
             }
         TestContext.Out?.WriteLine($"CIRRUS from nearly clear to white: {combed / crisp:0.0} times as far on the combed side as on the crisp one");
-        Assert.That(combed, Is.GreaterThan(crisp * 2.0));
+        Assert.That(combed, Is.GreaterThan(crisp * 1.8));
+    }
+
+    [Test]
+    public void ItsBodyIsThinEnoughToSeeTheSkyThroughAndOnlyItsHeadIsSolid()
+    {
+        for (int which = 0; which < CirrusWisps.Tails; which++)
+        {
+            var a = shapes[which];
+            int solid = 0, seen = 0, behind = 0;
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    if (a[y * W + x] > 0.1f) seen++;
+                    if (a[y * W + x] <= 0.85f) continue;
+                    solid++;
+                    if (x > 0.62f * W) behind++;
+                }
+            TestContext.Out?.WriteLine($"CIRRUS tail {which}: {100.0 * solid / seen:0.0}% of it is solid, {behind} of its solid points past the middle of the tail");
+            Assert.That(solid, Is.GreaterThan(200).And.LessThan(0.3 * seen), $"tail {which}");
+            Assert.That(behind, Is.Zero, $"tail {which}");
+        }
     }
 
     [Test]

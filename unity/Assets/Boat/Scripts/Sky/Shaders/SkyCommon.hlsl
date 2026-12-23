@@ -1296,11 +1296,11 @@ float4 Rain(float3 d, float jitter, float3 air)
 static const float CirrusHeight = 11500.0;
 static const float CirrusGridPeriod = 360000.0;
 static const float2 WispCell = float2(24000.0, 12000.0), SmallCell = float2(12000.0, 6000.0), SheetCell = float2(30000.0, 20000.0);
-static const float2 WispLong = float2(13000.0, 24000.0), SmallLong = float2(6500.0, 13000.0), SheetLong = float2(40000.0, 54000.0);
+static const float2 WispLong = float2(13000.0, 24000.0), SmallLong = float2(5000.0, 12500.0), SheetLong = float2(40000.0, 54000.0);
 static const float WispHead = 0.11, WispMiddle = 0.25, WispSide = 1.0, WispTurn = 0.17, SheetTurn = 0.05;
-static const float WispRaised = 0.38, WispFall = 0.10, SheetFall = 0.03, WispFallBend = 1.4, WispLeanMost = 1.8;
-static const float2 WispsShown = float2(0.7, 0.45), SmallShown = float2(0.42, 0.25), SheetsShown = float2(0.35, 0.9);
-static const float2 WispStrength = float2(0.6, 1.0), SheetStrength = float2(0.7, 1.0);
+static const float WispRaised = 0.38, WispFall = 0.10, SheetFall = 0.03, WispFallBend = 1.4, WispLeanMost = 1.8, WispBend = 0.09;
+static const float2 WispsShown = float2(0.7, 0.45), SmallShown = float2(0.68, 0.25), SheetsShown = float2(0.35, 0.9);
+static const float2 WispStrength = float2(0.6, 1.0), SmallStrength = float2(0.3, 0.85), SheetStrength = float2(0.7, 1.0);
 static const float2 GroupSize = float2(45000.0, 24000.0), GroupFrom = float2(5.0, 4.0);
 static const float GroupLeast = 0.43, FlowAlong = 120000.0, FlowReach = 16000.0;
 static const float CombedWhite = 1.45, CombedShade = 1.0, CombedDeep = 3.0, CombedSunward = 0.03, CombedLingers = 0.6, CombedEvening = 0.62;
@@ -1346,7 +1346,7 @@ struct WispSeen
 struct WispKind
 {
     float2 cell, along, from, strength;
-    float shown, group, salt, turn, fall, first, shapes;
+    float shown, group, salt, turn, fall, bend, first, shapes;
 };
 
 WispKind WispsOf(int n, float thick, float front)
@@ -1355,12 +1355,13 @@ WispKind WispsOf(int n, float thick, float front)
     k.cell = n < 6 ? WispCell : n < 12 ? SmallCell : SheetCell;
     k.along = n < 6 ? WispLong : n < 12 ? SmallLong : SheetLong;
     k.from = n < 12 ? float2(0.12, 0.73) : float2(0.25, 0.6);
-    k.strength = n < 12 ? WispStrength : SheetStrength * front;
+    k.strength = n < 6 ? WispStrength : n < 12 ? SmallStrength : SheetStrength * front;
     k.shown = n < 6 ? lerp(WispsShown.x, WispsShown.y, thick) : n < 12 ? lerp(SmallShown.x, SmallShown.y, thick) : 1.0;
     k.group = n < 12 ? GroupLeast : 0.0;
     k.salt = n < 6 ? 1.37 : n < 12 ? 7.41 : 9.7;
     k.turn = n < 12 ? WispTurn : SheetTurn;
     k.fall = n < 12 ? WispFall : SheetFall;
+    k.bend = n < 12 ? WispBend : 0.0;
     k.first = n < 12 ? 0.0 : WispTails;
     k.shapes = n < 12 ? WispTails : WispSheets;
     return k;
@@ -1390,6 +1391,8 @@ float Wisp(float2 p, float2 cell, WispKind kind, WispSeen seen, inout float sunl
     float fall = kind.fall * pow(saturate(at.x), WispFallBend);
     fall = kind.fall * pow(saturate(at.x - lean.x * fall), WispFallBend);
     float2 place = at - lean * fall + float2(WispHead, WispMiddle);
+    float past = saturate(place.x - WispHead);
+    place.y -= kind.bend * frac(h1 * 311.7 + 0.41) * past * past;
     if (place.x <= 0.0 || place.x >= 1.0 || place.y <= 0.0 || place.y >= 0.5) return 0.0;
     float2 x = float2(dot(seen.away, axis), dot(seen.away, across)) * seen.pixelAway / longs * seen.blur;
     float2 y = float2(dot(seen.beside, axis), dot(seen.beside, across)) * seen.pixelBeside / longs * seen.blur;

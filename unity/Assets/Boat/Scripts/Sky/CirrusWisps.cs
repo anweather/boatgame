@@ -7,8 +7,8 @@ public static class CirrusWisps
     public const int Wide = 1024, High = 512, Columns = 2, Rows = 6, Tails = 8, Sheets = 4, Count = Tails + Sheets;
     public const float Head = 0.11f;
 
-    const int Plumes = 64, Threads = 30, PlumeSteps = 90, TailSteps = 240, Margin = 24, Strands = 90, Singles = 2200, FallSteps = 260;
-    const float Lean = 0.13f, TurnLine = 0.235f, Ink = 26f, Thick = 1.7f, TailLit = 0.8f, TailEnds = 0.955f, SheetThick = 1.0f;
+    const int Plumes = 64, Threads = 30, PlumeSteps = 220, TailSteps = 700, Margin = 24, Strands = 90, Singles = 2200, FallSteps = 420;
+    const float Lean = 0.13f, TurnLine = 0.235f, Ink = 26f, Thick = 1.7f, TailLit = 0.8f, TailEnds = 0.955f, SheetThick = 1.0f, BodyMost = 0.72f, CoreThick = 1.0f, Fringe = 0.011f;
 
     readonly struct Shape
     {
@@ -20,35 +20,35 @@ public static class CirrusWisps
             (this.seed, this.tufts, this.sag, this.tail, this.comb, this.broad, this.plume, this.body) = (seed, tufts, sag, tail, comb, broad, plume, body);
         }
 
-        public float Turn(float x) => TurnLine + sag * (1f - MathF.Exp(-1.7f * Math.Clamp(x - Head, -0.1f, 2f))) + 0.006f * MathF.Sin(7f * x + seed * 1.7f);
+        public float Turn(float x) => TurnLine + sag * (1f - MathF.Exp(-2.4f * Math.Clamp(x - Head, -0.1f, 2f))) + 0.006f * MathF.Sin(7f * x + seed * 1.7f);
     }
 
     static readonly Shape[] Shapes =
     {
-        new(1, 1, sag: 0.16f),
-        new(2, 1, sag: 0.10f, tail: 0.75f, comb: 0.10f),
-        new(3, 2),
-        new(4, 3, sag: 0.14f),
-        new(5, 2, sag: 0.18f, comb: 0.16f),
-        new(6, 1, comb: 0.09f, broad: 0.07f),
-        new(7, 1, sag: 0.20f, comb: 0.17f, plume: 3.4f, body: 0.7f),
-        new(8, 3, sag: 0.10f, comb: 0.11f, body: 0.7f),
+        new(1, 1, sag: 0.22f),
+        new(2, 1, sag: 0.15f, tail: 0.75f, comb: 0.10f),
+        new(3, 2, sag: 0.17f),
+        new(4, 3, sag: 0.19f),
+        new(5, 2, sag: 0.22f, comb: 0.16f),
+        new(6, 1, sag: 0.18f, comb: 0.09f, broad: 0.07f),
+        new(7, 1, sag: 0.24f, comb: 0.17f, plume: 3.4f, body: 0.7f),
+        new(8, 3, sag: 0.15f, comb: 0.11f, body: 0.7f),
     };
 
     struct Draws
     {
         ulong state;
 
-        public Draws(int seed) => state = (ulong)seed * 0x9E3779B97F4A7C15UL + 0x632BE59BD9B4E019UL;
+        public Draws(int seed) => state = Mixed((ulong)seed * 0xD1B54A32D192ED03UL + 0x632BE59BD9B4E019UL);
 
-        public float Unit()
+        static ulong Mixed(ulong z)
         {
-            state += 0x9E3779B97F4A7C15UL;
-            ulong z = state;
             z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL;
             z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;
-            return ((z ^ (z >> 31)) >> 40) * (1f / (1 << 24));
+            return z ^ (z >> 31);
         }
+
+        public float Unit() => (Mixed(state += 0x9E3779B97F4A7C15UL) >> 40) * (1f / (1 << 24));
 
         public float Between(float a, float b) => a + (b - a) * Unit();
         public float Fading() => -MathF.Log(1f - Unit());
@@ -120,11 +120,16 @@ public static class CirrusWisps
         var ink = new float[Wide * High];
         Comb(ink, shape, at, weight, ref draws);
         for (int i = 0; i < ink.Length; i++) ink[i] /= Ink;
-        var fine = Blurred(ink, 0.8f);
-        var soft = Blurred(ink, 2.6f);
+        var fine = Blurred(ink, 0.7f);
+        var soft = Blurred(ink, 2.4f);
         var wide = Blurred(ink, 9f);
-        for (int i = 0; i < ink.Length; i++) ink[i] = 0.42f * fine[i] + 0.55f * soft[i] + 0.5f * wide[i];
-        Tufts(ink, shape, at, weight, ref draws);
+        var core = new float[ink.Length];
+        Tufts(core, shape, at, weight, ref draws);
+        for (int i = 0; i < ink.Length; i++)
+        {
+            float body = 0.62f * fine[i] + 0.42f * soft[i] + 0.3f * wide[i], veil = BodyMost * (1f - MathF.Exp(-body * Thick / BodyMost));
+            ink[i] = -MathF.Log(MathF.Max(1e-4f, (1f - veil) * MathF.Exp(-CoreThick * core[i]))) / Thick;
+        }
         return Ragged(ink, 0.0055f, ref draws);
     }
 
@@ -169,14 +174,14 @@ public static class CirrusWisps
                     Dab(ink, x * Wide, (rootTurn - tall * reach * rise[i]) * Wide, thins[i] * step);
                 }
                 float along = MathF.Min(shape.tail * (0.1f + 1.05f * MathF.Pow(draws.Unit(), 1.35f)), TailEnds - root), far = draws.Unit();
-                float side = shape.broad * (MathF.Pow(far, 1.25f) - 0.1f) * (0.55f + 0.6f * near);
-                float strand = (draws.Unit() < 0.12f ? 3.2f : 0.8f) * TailLit * lit * (0.62f + 0.5f * (1f - far)) * along * Wide / TailSteps;
+                float side = shape.broad * (MathF.Pow(far, 1.25f) - 0.1f) * (0.55f + 0.6f * near), stray = draws.Unit() < 0.5f ? Fringe * MathF.Min(draws.Fading(), 2.2f) * (0.35f + 0.65f * near) : 0f;
+                float strand = (draws.Unit() < 0.14f ? 4f : 0.75f) * TailLit * lit * (0.62f + 0.5f * (1f - far)) * along * Wide / TailSteps;
                 for (int b = 0; b < 7; b++) bent[b] = draws.Bell();
                 for (int i = 0; i < TailSteps; i++)
                 {
                     float t = i / (TailSteps - 1f), x = root + off * (1f - t) + along * t;
-                    float fan = 0.45f + 2.3f * MathF.Pow(MathF.Min(t * along, 0.62f), 1.1f);
-                    Dab(ink, x * Wide, (shape.Turn(x) - side * fan + Curve(bent, 7, t) * 0.0035f * MathF.Sqrt(t)) * Wide, fades[i] * strand);
+                    float fan = 0.45f + 2.3f * MathF.Pow(MathF.Min(t * along, 0.62f), 1.1f), falls = stray * t * (1f - t) * 4f;
+                    Dab(ink, x * Wide, (shape.Turn(x) - side * fan + falls + Curve(bent, 7, t) * 0.0035f * MathF.Sqrt(t)) * Wide, fades[i] * strand);
                 }
             }
         }
@@ -187,7 +192,7 @@ public static class CirrusWisps
         for (int k = 0; k < at.Length; k++)
             for (int n = (int)(26f * weight[k]) + 6; n > 0; n--)
             {
-                float back = 0.045f * draws.Fading(), size = draws.Between(0.008f, 0.024f) * (0.7f + 0.5f * weight[k]) * MathF.Exp(-5f * back);
+                float back = 0.045f * draws.Fading(), size = draws.Between(0.007f, 0.020f) * (0.7f + 0.5f * weight[k]) * MathF.Exp(-5f * back);
                 float x = at[k] - 0.004f + back, y = shape.Turn(x) - 0.85f * size - MathF.Abs(draws.Bell()) * 0.022f * MathF.Exp(-7f * back);
                 float slope = (shape.Turn(x + 0.01f) - shape.Turn(x - 0.01f)) / 0.02f, lit = 0.3f * shape.body * weight[k] * MathF.Exp(-4f * back);
                 int reach = (int)(size * 5f * Wide) + 1, cx = (int)(x * Wide), cy = (int)(y * Wide);
