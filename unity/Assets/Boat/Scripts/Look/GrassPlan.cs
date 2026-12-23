@@ -70,6 +70,7 @@ public static class GrassPlan
             float top = (world - plan.path.Top).magnitude - HillPath.Pad * TopOut;
             clear = Mathf.Min(clear, Mathf.SmoothStep(0f, 1f, top / 2f));
         }
+        if (plan.Places != null) clear = Mathf.Min(clear, plan.Places.Grown(world - plan.centre, PathFade));
         return clear;
     }
 

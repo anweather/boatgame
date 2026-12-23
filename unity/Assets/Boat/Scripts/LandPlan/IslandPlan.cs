@@ -61,6 +61,7 @@ public sealed class IslandPlan
     }
     public TallLand tall;
     public GrownHome Grown { get; private set; }
+    public HomePlaces Places { get; private set; }
     public float GridStep { get; private set; }
     public IslandExtent Extent => Grown != null ? Grown.ExtentAt(centre) : new IslandExtent(centre, radius, stretch, turn, rough, reefAt, peak);
     public Vector2 AnchorShift { get; private set; }
@@ -200,7 +201,7 @@ public sealed class IslandPlan
         }
     }
 
-    public static IslandPlan MakeGrownHome(int worldSeed)
+    public static IslandPlan MakeGrownHome(int worldSeed, bool places = false)
     {
         var p = MakeHome(worldSeed);
         p.Finished = false;
@@ -211,6 +212,7 @@ public sealed class IslandPlan
         p.AnchorShift = g.origin - g.centre;
         p.GridStep = GrownHome.Step;
         p.path = HillPath.FoundAgain(p, p.path, g.old) ?? p.path;
+        if (places) p.Places = HomePlaces.Of(g);
         p.Finished = true;
         return p;
     }
@@ -330,6 +332,35 @@ public sealed class IslandPlan
     public static bool CrowdsValley(IslandPlan p) => (p.centre - ValleyCentre).magnitude - p.half - ValleyReach < ValleyClear;
 
     public static IslandPlan Valley(int worldSeed) => IslandWorld.Current.Valley(worldSeed);
+
+    public const float NearIsleAway = 7400f, NearIsleBearing = 335f, NearIsleHalf = 330f, NearIsleReach = 330f, NearIsleClear = 250f;
+
+    public static readonly Vector2 NearIsleCentre = World.HomeCentre + Compass(NearIsleBearing) * NearIsleAway;
+
+    public static IslandPlan MakeNearIsle(int worldSeed, IMadeGround ground)
+    {
+        var p = new IslandPlan
+        {
+            kind = IslandKind.High,
+            seed = worldSeed * 61 + 37,
+            centre = NearIsleCentre,
+            radius = NearIsleHalf * 0.5f,
+            hills = 1,
+            peak = ground.Peak,
+            reefAt = 0f,
+            breaks = 0,
+            palms = 0f,
+            rocks = 0,
+            made = ground,
+        };
+        p.Finish();
+        p.half = NearIsleHalf;
+        return p;
+    }
+
+    public static bool CrowdsNearIsle(IslandPlan p) => (p.centre - NearIsleCentre).magnitude - p.half - NearIsleReach < NearIsleClear;
+
+    public static IslandPlan NearIsle(int worldSeed) => IslandWorld.Current.NearIsle(worldSeed);
 
     public const float ValleyShoreStep = 1f, ValleyOff = 300f, ValleyApproachNear = 40f, ValleyApproachDepth = 1.6f, ValleyApproachMost = 60f;
 
@@ -706,7 +737,8 @@ public sealed class IslandPlan
                 float share = Mathf.Lerp(0.5f, 1f, Seeded.Plan(seed, 320 + i)) * (1f - 0.5f * Mathf.Abs(place));
                 float wide = radius * Mathf.Lerp(0.28f, 0.44f, Seeded.Plan(seed, 330 + i)) * (hills == 1 ? 1.5f : 1f);
                 float k = (xz - top).magnitude / wide;
-                high = Mathf.Max(high, peak * share * Mathf.Exp(-k * k)) + 0.35f * Mathf.Min(high, peak * share * Mathf.Exp(-k * k));
+                float hill = peak * share * Mathf.Exp(-k * k);
+                high = Mathf.Max(high, hill) + 0.35f * Mathf.Min(high, hill);
             }
             float furrow = Mathf.Abs(Noise(np * 0.028f + new Vector2(31f, 77f))) * 2f;
             high = Mathf.Max(0f, high * (1f - 0.45f * furrow) + (Noise(np * 0.06f + new Vector2(5f, 9f)) * 6f + Noise(np * 0.15f) * 2f) * Mathf.Clamp01(high / 8f + 0.25f));

@@ -197,9 +197,7 @@ public sealed class ValleyCellLook
         return damp;
     }
 
-    static bool Burns(string terrain) => ValleyCells.IsGrass(terrain) || terrain == "brush";
-
-    public static bool BurntAway(string now, string made) => now != made && Burns(made) && !(ValleyCells.IsGrass(now) && ValleyCells.IsGrass(made));
+    public static bool BurntAway(string now, string made) => now != made && ValleyCells.Burns(made) && !(ValleyCells.IsGrass(now) && ValleyCells.IsGrass(made));
 
     public (int x, int y) CellOf(int k, int i) => ((k % side << Chunks.Shift) + (i & Chunks.Mask), (k / side << Chunks.Shift) + (i >> Chunks.Shift));
 

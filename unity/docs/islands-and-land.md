@@ -206,6 +206,10 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   `docs/design/studies/valley-isle/`) one site or sight its ground suits (`places`). `Ground` is the dressed ground to
   hand in as `IslandWorld.ValleyGround`. Nothing changes a height. The plan's picture: `dotnet run --project core/Islands
   -c Release -- valley <png> [pixels]`. `core/Tests.Landplan/ValleyIsleDressTests`.
+  **Its five places built (#1557, not in play yet, #1570):** `ValleyIslePlaces.Of(dress)`; the drawn ground is a 4 m grid,
+  so nothing is dug but the mine's cut, one cell wide and roofed with turf at the hill's height, and the keep's strongroom
+  is under a hall raised a floor. Pictures: `dotnet run --project core/Islands -c Release -- valley-places <folder>
+  [pixels]`; `docs/design/studies/valley-isle/places.png`; `core/Tests.Landplan/ValleyIslePlacesTests`.
   **In play (I24):** `ValleyIsleInPlay` (`Scripts/MadeIslands/`, before the scene loads, in every world, the island
   maker's islands on or off) reads the file from StreamingAssets, dresses it and hands it in
   (`ValleyIsleDress.HandIn(IslandWorld.Current, folder)`), logging `VALLEY ISLE handed in ... in <s> s`. Its landing in
@@ -272,6 +276,21 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   1.1 s on 4 threads). Pictures: `dotnet run --project core/Islands -c Release -- fjord-island <folder> [seed]`, kept in
   `docs/design/studies/settlements-in-the-world/fjord-island/`. Tests `FjordIslandTests`, `SiteGroundTests`. Not in
   `IslandWorld`, not raised: the steps into play are in that folder's README.
+- **The near isle (#1571, D61; GLOSSARY: near isle; the core only, raised by nothing yet).** Its place is
+  `IslandPlan.NearIsleCentre`, 7,400 m at 335 degrees from `World.HomeCentre`, (-3,127, 7,007), kept clear whether its ground
+  is handed in or not (`IslandWorld.HandMade`, `IslandPlan.CrowdsNearIsle`; `NearIsleReach` 330 m, `NearIsleClear` 250 m).
+  `NearIsleHanded.HandIn(world)` (`Scripts/MadeIslands/`) hands in its ground, a `MadeGround` on the plan's own grid; then
+  `IslandWorld.NearIsle(seed)` is its plan and `Near` hands it out, as the valley isle's (I22). Its shape is
+  `NearIsle.Isle.shape` (`Scripts/IslandMaker/NearIsle.cs`): an `IslandShape` from a fixed recipe, whose `site` is the
+  village's ground. **`IslandShape.site`** is any island's site ground: `Height` gives the site's own height inside its
+  kept bounds and blends over its blend, and the ground's look follows the height there; null, an island is as it was.
+  **`IslandRecipe.reefFlat`** is the share of a reef's width that is a level top (0, a ridge, for every rolled island: a
+  boat's landing check can step over one between its samples, so such a reef closes nothing); the near isle's is 0.6,
+  so its one landing is the gap (42 m wide at a raft's draft). The village: `NearIsle.Isle.Village(seed)`, in the site's
+  frame (the fire at the origin, the sea up the page); `NearIsle.Isle.site.ToIsland` takes a place to the isle's frame, and
+  the plan's `centre` more to the world's. Tests `NearIsleTests`, `NearVillageTests`, `NearIslePlaceTests`,
+  `NearVillageTradeTests`; tools `near-isle <folder> [seed]` (its pictures and the sheet) and `near-isle-place [seeds] [reach]`
+  (the search for its place); pictures and the steps into play: `docs/design/studies/settlements-in-the-world/near-isle/`.
 - **The forest island (B147; GLOSSARY: forest island).** `IslandPlan.Forest(seed)`, one plan a seed, kept (as
   `Wreck`): kind `IslandKind.Tall`, its ground made by `TallLand` (the same file), which `Shape` hands it to; no flax
   (`Flax.Grows` wants `High`), no palms, no reef, no land or sea breeze yet (`LandAndSeaBreeze.Share` gives a new kind
@@ -866,6 +885,10 @@ whose grid stays at 3 m on today's points (805² on seed 1, about 44 MB of mesh,
   The storm shrine and the calm stone stand `HillPath.ShrineAside` (3.6 m) east and west of the top (`StormShrine`,
   `CalmStone`). Tests `core/Tests.Landplan/GrownHillPathTests.cs` (seeds 1 and 13, and 1 to 20 long).
 
+**Its five places** (#1555, off until #1565 raises them): a lookout cairn on the summit, a notched stone on the west peak, a
+spring at the head of the hanging valley, a great old tree by the falls' stream and an old camp above the far western beach
+(`LandPlan/HomePlaces.cs`, `Land/HomePlaceRecipes.cs`, `Look/GreatTreeShape.cs`; `docs/design/studies/home-places/`).
+
 Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.md` and `swap.md`; tests
 `core/Tests.Landplan/GrownHomeTests.cs`.
 
@@ -1003,7 +1026,9 @@ Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.
 (`IslandMaker/City/HomeVillage/`), keeps every piece below at its place and replaces the six round huts with nine homes,
 their households, pads, ways, shore and things; play lays it (`City/Game/HomeVillageLaid`, `HomeVillageDrawn`, filled
 into the land's face `VillageHomes`): its round huts are the huts walked into below, the long houses, the canoe shed and
-the rest drawn round them (`../Assets/Boat/Scripts/Land/CLAUDE.md`, "Resting places"). Left unfilled, `Village` lays the
+the rest drawn round them (`../Assets/Boat/Scripts/Land/CLAUDE.md`, "Resting places"). Each hut's firewood is stacked in
+the lee of its belt's steady wind (#1607, `HomeVillageSite.windBlows`, filled in `HomeVillageLaid.Site` from `WindBelts`;
+`HomeWoodpileTests`), not away from the sea. Left unfilled, `Village` lays the
 six old huts (`HutPlan.Of`). Its pictures and moves: `docs/design/studies/home-village-new/README.md`.
 
 `Village` builds the home village as it looks:

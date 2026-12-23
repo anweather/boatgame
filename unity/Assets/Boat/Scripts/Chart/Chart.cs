@@ -267,6 +267,8 @@ public sealed class Chart
 
     public static long KeyOf(Vector2 centre) => ((long)Mathf.RoundToInt(World.Wrap(centre.x) / 10f) << 32) ^ (uint)Mathf.RoundToInt(centre.y / 10f);
 
+    public static Vector2 CentreOf(long key) => new Vector2((int)(key >> 32) * 10f, (int)(uint)key * 10f);
+
     ChartedIsland Island(IslandPlan plan, Vector2 near)
     {
         long key = KeyOf(plan.centre);

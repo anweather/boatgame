@@ -8,6 +8,7 @@ public static class BeachPlants
 
     public const float Cell = 1.5f, WashUpAt = 1f, WashedUpBelow = 0.05f, WashUpSpotClear = 0.6f, SeaForSure = 3f, WashedUpClear = 0.25f, WrackBand = 0.08f, AboveWrack = 0.4f, UprightFrom = 0.62f;
     public const float VineGreenLow = 0.3f, VineGreenHigh = 0.85f, OnSand = 0.5f, GrassGreenAtMost = 0.2f, ClearOfStem = 1.5f;
+    public const float LowestGrown = 0.5f, HighestGrown = 6f;
     public const int Most = 6000;
 
     public struct Piece
@@ -88,9 +89,10 @@ public static class BeachPlants
         float Ground(Vector2 l) => laid.Ground(l);
         clearOf = laid.FromPlan(clearOf);
         var near = new Dictionary<long, List<int>>();
-        var spots = WashUpSpots(plan, Ground);
+        var spots = WithinReach.Of(WashUpSpots(plan, Ground), WashUpSpotClear);
+        var stems = WithinReach.Of(clearOf, ClearOfStem);
         int cells = Mathf.FloorToInt(half * 2f / Cell), most = Laying.Most(plan, Most);
-        var all = new List<Laying.Cell>(Laying.Cells(plan, half, cells, Cell));
+        var all = laid.CellsBetween(cells, Cell, LowestGrown, HighestGrown);
         var found = new Piece[all.Count];
         var stands = new bool[all.Count];
         GridRows.Each(all.Count, k =>
@@ -98,14 +100,14 @@ public static class BeachPlants
             int cx = all[k].x, cz = all[k].z, index = all[k].index;
             var local = new Vector2(-half + (cx + 0.5f + (U(plan, index, 1) - 0.5f) * 0.9f) * Cell, -half + (cz + 0.5f + (U(plan, index, 2) - 0.5f) * 0.9f) * Cell);
             float h = Ground(local);
-            if (h < 0.5f || h > 6f) return;
+            if (h < LowestGrown || h > HighestGrown) return;
             var normal = laid.Normal(local);
             if (normal.y < UprightFrom) return;
             if (!Choose(laid, local, h, normal, U(plan, index, 3), out var kind)) return;
             var downhill = new Vector2(normal.x, normal.z);
             var piece = Make(plan, index, kind, local, h, downhill);
             if (!Fits(piece, Ground, laid.Normal)) return;
-            if (!Clear(plan, laid.anchor, piece, clearOf)) return;
+            if (!Clear(plan, laid.anchor, piece, stems)) return;
             if (!ClearOfSpots(piece, spots)) return;
             found[k] = piece;
             stands[k] = true;
@@ -239,17 +241,17 @@ public static class BeachPlants
         return spots;
     }
 
-    static bool ClearOfSpots(Piece p, List<Vector2> spots)
+    static bool ClearOfSpots(Piece p, WithinReach<Vector2> spots)
     {
         foreach (var q in Footprint(p))
-            foreach (var s in spots)
+            foreach (var s in spots.At(q))
                 if ((s - q).sqrMagnitude < WashUpSpotClear * WashUpSpotClear) return false;
         return true;
     }
 
-    public static bool Clear(IslandPlan plan, Piece p, List<Vector2> clearOf) => Clear(plan, plan.centre, p, clearOf);
+    public static bool Clear(IslandPlan plan, Piece p, List<Vector2> clearOf) => Clear(plan, plan.centre, p, WithinReach.Of(clearOf, ClearOfStem));
 
-    static bool Clear(IslandPlan plan, Vector2 origin, Piece p, List<Vector2> clearOf)
+    static bool Clear(IslandPlan plan, Vector2 origin, Piece p, WithinReach<Vector2> stems)
     {
         foreach (var q in Footprint(p))
         {
@@ -264,9 +266,8 @@ public static class BeachPlants
                 if (along > 0f && along < toDock && (v - plan.villageWay * along).magnitude < 10f) return false;
             }
             if (plan.path != null && (plan.path.From(world) < HillPath.Worn + 0.6f || (world - plan.path.Top).magnitude < HillPath.Pad * 1.6f)) return false;
-            if (clearOf != null)
-                foreach (var c in clearOf)
-                    if ((c - q).sqrMagnitude < ClearOfStem * ClearOfStem) return false;
+            foreach (var c in stems.At(q))
+                if ((c - q).sqrMagnitude < ClearOfStem * ClearOfStem) return false;
         }
         return true;
     }

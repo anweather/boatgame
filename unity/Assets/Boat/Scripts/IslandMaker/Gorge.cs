@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Rivers, gorges, falls and the rope bridge over them (D35). A river runs from the island's high ground to the sea down the way water would (every cell drained to the sea by a priority flood, so it never sticks in a hollow), its bed cut a metre or so into the ground with gentle banks, never more than 4 m deep. A gorge is a river that falls: at its falls the bed drops three times as far as the ground falls between the lip and the bridge downstream, and below the falls the river runs in a gorge with walls five to one, so that from the bridge the falls' lip stands about 20 m above you and the pool twice as far below, the gorge between them laid straight (as a retreating falls cuts one) so the falls are in sight. The bridge spans the gorge rim to rim and leaves the ground under it alone.
+// Rivers, gorges, falls and the rope bridge over them (D35). A river runs from the island's high ground to the sea down the way water would (`Flood`: every cell drained to the sea, so it never sticks in a hollow; through a hill lake it runs in and leaves over the lake's lip, and a lake the river misses has a stream of its own, to the sea or into the water it meets, #1593), its bed cut a metre or so into the ground with gentle banks, never more than 4 m deep. A gorge is a river that falls: at its falls the bed drops three times as far as the ground falls between the lip and the bridge downstream, and below the falls the river runs in a gorge with walls five to one, so that from the bridge the falls' lip stands about 20 m above you and the pool twice as far below, the gorge between them laid straight (as a retreating falls cuts one) so the falls are in sight. The bridge spans the gorge rim to rim and leaves the ground under it alone.
 public sealed class RiverPoint
 {
     public Vector2 at;
@@ -20,82 +20,131 @@ public sealed class GorgePlan
 
 public static class Gorge
 {
-    public const float Cell = 8f, StreamCut = 1.2f, StreamDeepest = 4f, StreamHalf = 2.5f, StreamBank = 0.6f, GorgeHalf = 5f, GorgeWall = 5f, BedFall = 0.03f;
+    public const float StreamCut = 1.2f, StreamDeepest = 4f, StreamHalf = 2.5f, StreamBank = 0.6f, GorgeHalf = 5f, GorgeWall = 5f, BedFall = 0.03f;
     public const float BridgeFrom = 90f, BridgeTo = 170f, LeastAbove = 8f, FallTimes = 3f, LeastPool = 2f, RimOff = 4f, WalkLength = 140f, AimAbove = 20f, StraightCos = 0.9f;
 
-    public static GorgePlan River(IslandShape shape, bool gorge)
+    public static GorgePlan River(IslandShape shape, bool gorge) => River(shape, gorge, new Flood(shape.recipe.Reach, p => shape.Height(p)), new HashSet<HillLake>());
+
+    public static GorgePlan River(IslandShape shape, bool gorge, Flood flood, HashSet<HillLake> emptied)
     {
-        float reach = shape.recipe.Reach;
-        int n = Mathf.Clamp(Mathf.CeilToInt(2f * reach / Cell), 32, 360);
-        float step = 2f * reach / (n - 1);
-        var h = new float[n * n];
-        for (int j = 0; j < n; j++)
-            for (int i = 0; i < n; i++) h[j * n + i] = shape.Height(new Vector2(-reach + i * step, -reach + j * step));
-        var flow = new int[n * n];
-        var done = new bool[n * n];
-        var open = new SortedSet<(float h, int c)>();
-        for (int c = 0; c < n * n; c++)
-        {
-            flow[c] = -1;
-            int x = c % n, y = c / n;
-            if (h[c] <= 0f || x == 0 || y == 0 || x == n - 1 || y == n - 1)
-            {
-                done[c] = true;
-                open.Add((h[c], c));
-            }
-        }
-        while (open.Count > 0)
-        {
-            var low = open.Min;
-            open.Remove(low);
-            int x = low.c % n, y = low.c / n;
-            for (int dy = -1; dy <= 1; dy++)
-                for (int dx = -1; dx <= 1; dx++)
-                {
-                    int ox = x + dx, oy = y + dy;
-                    if ((dx == 0 && dy == 0) || ox < 0 || oy < 0 || ox >= n || oy >= n) continue;
-                    int o = oy * n + ox;
-                    if (done[o]) continue;
-                    done[o] = true;
-                    flow[o] = low.c;
-                    open.Add((Mathf.Max(h[o], low.h), o));
-                }
-        }
         int source = -1;
         float best = float.MinValue;
-        for (int c = 0; c < n * n; c++)
-            if (h[c] > best && h[c] > 0f)
+        for (int c = 0; c < flood.ground.Length; c++)
+            if (flood.ground[c] > best && flood.ground[c] > 0f)
             {
-                best = h[c];
+                best = flood.ground[c];
                 source = c;
             }
         var plan = new GorgePlan();
         if (source < 0 || best < 12f) return plan;
-        var path = new List<Vector2>();
-        for (int c = source; c >= 0; c = flow[c])
-        {
-            path.Add(new Vector2(-reach + c % n * step, -reach + c / n * step));
-            if (h[c] <= 0f) break;
-        }
-        if (path.Count < 6) return plan;
-        path = Smooth(path);
-        foreach (var p in path) plan.river.Add(new RiverPoint { at = p, ground = Mathf.Max(shape.Height(p), 0f), halfWidth = StreamHalf, wall = StreamBank });
-        float lowest = float.MaxValue;
-        foreach (var r in plan.river)
-        {
-            lowest = Mathf.Min(lowest, r.ground - StreamCut);
-            r.bed = Mathf.Max(lowest, 0f);
-        }
-        if (gorge) Fall(plan, shape);
+        var course = new Course();
+        Run(shape, flood, source, course, emptied);
+        if (course.path.Count < 6) return plan;
+        Bed(shape, plan, course);
+        if (gorge) Fall(plan, shape, course.lastLip + 1);
         return plan;
     }
 
-    static List<Vector2> Smooth(List<Vector2> path)
+    public static GorgePlan Stream(IslandShape shape, HillLake lake, Flood flood, HashSet<HillLake> emptied)
     {
-        var s = new List<Vector2>(path);
+        var course = new Course();
+        emptied.Add(lake);
+        course.Over(lake, lake.lip);
+        RiverPoint into = null;
+        for (int c = flood.LowestRound(course.Last); c >= 0; c = flood.flow[c])
+        {
+            var p = flood.At(c);
+            into = Joining(shape, p);
+            if (into != null) break;
+            course.Add(p);
+            var next = shape.LakeOn(p);
+            if (next != null && next != lake)
+            {
+                course.floors[course.floors.Count - 1] = next.surface;
+                break;
+            }
+            if (flood.ground[c] <= 0f) break;
+        }
+        if (into != null) course.Add(into.at);
+        var plan = new GorgePlan();
+        Bed(shape, plan, course);
+        if (into != null) plan.river[plan.river.Count - 1].bed = Mathf.Min(plan.river[plan.river.Count - 1].bed, into.bed);
+        return plan;
+    }
+
+    static RiverPoint Joining(IslandShape shape, Vector2 p)
+    {
+        RiverPoint near = null;
+        foreach (var r in shape.rivers)
+            foreach (var q in r.plan.river)
+                if ((q.at - p).sqrMagnitude < Flood.Cell * Flood.Cell && (near == null || (q.at - p).sqrMagnitude < (near.at - p).sqrMagnitude)) near = q;
+        return near;
+    }
+
+    sealed class Course
+    {
+        public List<Vector2> path = new();
+        public readonly List<float> floors = new();
+        public readonly HashSet<int> kept = new();
+        public int lastLip = -1;
+
+        public Vector2 Last => path[path.Count - 1];
+
+        public void Add(Vector2 p)
+        {
+            path.Add(p);
+            floors.Add(0f);
+        }
+
+        public void Over(HillLake lake, Vector2 from)
+        {
+            var way = lake.Course(from, out int over);
+            for (int k = 0; k < way.Count; k++)
+            {
+                if (k <= over) kept.Add(path.Count);
+                if (k == over) lastLip = path.Count;
+                path.Add(way[k]);
+                floors.Add(k <= over ? lake.surface : 0f);
+            }
+        }
+    }
+
+    static void Run(IslandShape shape, Flood flood, int from, Course course, HashSet<HillLake> emptied)
+    {
+        for (int c = from; c >= 0; c = flood.flow[c])
+        {
+            var p = flood.At(c);
+            var lake = shape.LakeOn(p);
+            if (lake != null && emptied.Add(lake))
+            {
+                course.Over(lake, p);
+                c = flood.LowestRound(course.Last);
+                p = flood.At(c);
+            }
+            course.Add(p);
+            if (flood.ground[c] <= 0f) break;
+        }
+    }
+
+    static void Bed(IslandShape shape, GorgePlan plan, Course course)
+    {
+        Smooth(course);
+        foreach (var p in course.path) plan.river.Add(new RiverPoint { at = p, ground = Mathf.Max(shape.Height(p), 0f), halfWidth = StreamHalf, wall = StreamBank });
+        for (int k = course.floors.Count - 2; k >= 0; k--) course.floors[k] = Mathf.Max(course.floors[k], course.floors[k + 1]);
+        float lowest = float.MaxValue;
+        for (int k = 0; k < plan.river.Count; k++)
+        {
+            lowest = Mathf.Max(Mathf.Min(lowest, plan.river[k].ground - StreamCut), course.floors[k]);
+            plan.river[k].bed = Mathf.Max(lowest, 0f);
+        }
+    }
+
+    static void Smooth(Course course)
+    {
+        var s = course.path;
         for (int pass = 0; pass < 3; pass++)
-            for (int k = 1; k < s.Count - 1; k++) s[k] = (s[k - 1] + s[k] * 2f + s[k + 1]) * 0.25f;
-        return s;
+            for (int k = 1; k < s.Count - 1; k++)
+                if (!course.kept.Contains(k)) s[k] = (s[k - 1] + s[k] * 2f + s[k + 1]) * 0.25f;
     }
 
     static bool Straight(GorgePlan plan, int f, int b)
@@ -106,6 +155,14 @@ public static class Gorge
         return true;
     }
 
+    static bool OverALake(IslandShape shape, Vector2 from, Vector2 to)
+    {
+        if (shape.Water == null || shape.Water.lakes.Count == 0) return false;
+        for (float t = 0f; t <= 1f; t += 0.05f)
+            if (shape.Water.Within(Vector2.Lerp(from, to, t), GorgeHalf + HillLake.Bank)) return true;
+        return false;
+    }
+
     static float Along(GorgePlan plan, int a, int b)
     {
         float d = 0f;
@@ -113,12 +170,12 @@ public static class Gorge
         return d;
     }
 
-    static void Fall(GorgePlan plan, IslandShape shape)
+    static void Fall(GorgePlan plan, IslandShape shape, int first)
     {
         var r = plan.river;
         int bestF = -1, bestB = -1;
         float bestA = 0f, bestMiss = float.MaxValue;
-        for (int f = 1; f < r.Count - 2; f++)
+        for (int f = Mathf.Max(1, first); f < r.Count - 2; f++)
             for (int b = f + 1; b < r.Count - 1; b++)
             {
                 float d = Along(plan, f, b);
@@ -128,7 +185,7 @@ public static class Gorge
                 float pool = r[f].bed - FallTimes * above - BedFall * d;
                 if (above < LeastAbove || pool < LeastPool || !Straight(plan, f, b)) continue;
                 float miss = Mathf.Abs(above - AimAbove);
-                if (bestF < 0 || miss < bestMiss)
+                if ((bestF < 0 || miss < bestMiss) && !OverALake(shape, r[f].at, r[b].at))
                 {
                     bestMiss = miss;
                     bestA = above;

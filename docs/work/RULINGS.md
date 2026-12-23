@@ -541,6 +541,27 @@ Shown that today's world (seed 1) has no bone city and that the chalk city, Rik,
 - **The streets have a surface worth looking at.** "Some more texture to the road ... more interesting than just a white and grey slab ... since it's the bone city maybe the road is made of pieces of bone in a cobblestone effect." Each city's streets are paved in its own stuff (C51 for bone).
 - **Plants in the city.** "Some sort of flora in the city itself, maybe people have in front of their house a plant or something, doesn't need to be huge ... not every house has plants ... some variety who has what plants ... or if they have plants at all." The island's own plants, by the seed a house (C51).
 
+## The user's five answers (the evening of 2026-12-22)
+
+Five design questions that were still open, each answered by picking one of the options shown: the option's own words in
+quotes, then what it means.
+
+- **The players' figure** (the roadmap's Q6; #149, #99): "Free figure, our clothes": a ready-made free person with a face
+  and real hands, dressed as an islander in the player's own colour; villagers of every age come from the same one. The
+  user picks from two or three dressed candidates before anything is built. D59.
+- **A second village** (#1571): "Yes, on its own island": near enough for the first raft, about ten minutes with time sped
+  up, to sell coconuts and fish and carry parcels to. It comes before the fjord village as the first other village
+  reached. D56, amended.
+- **What waits where the old song leads** (#126, #105, the verses left out of #1568): "A new home for everyone": a great
+  storm ruins the village and the crew carries its people there in the big ship. D8, accepted with this end; its pieces
+  are #1624 to #1631, a paper play first.
+- **A night with no moon** (#1539, the third column of its sheet; #1137, #1537): "As dark as its sky": the beach nearly
+  black, outlines against the stars on deck, a torch needed ashore. D60; to be built by #1632.
+- **Creatures of legend** (#243): "A few, rarely seen": a giant bird's shadow, one island of dinosaurs, a unicorn's
+  glowing tracks; the rest stay stories people tell. The sleeping giant stays, since a chosen city stands on it. Real
+  animals (bears, jaguars, crocodiles) were not ruled out: they do not wait on this (#246). D37, amended; to be built by
+  #1633 to #1635.
+
 ## Releases
 
 - 2026-11-24: `v0.0.11-alpha` published at the user's word on 9c67f93a, and `main` moved to it; its slow set: guards 15

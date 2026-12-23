@@ -11,6 +11,7 @@ public sealed class Economy
     public readonly List<Hoard> lying = new();
     public readonly Ledger ledger = new();
     readonly HashSet<int> cutOff = new();
+    public bool paysInKind = true;
     public int richMilli = RichMilli;
     public int day, weaversLeaveDays = WeaversLeaveDays, reserveMilli = ReserveMilli, askShareMilli = AskShareMilli;
 
@@ -56,8 +57,8 @@ public sealed class Economy
             if (a == null || b == null || a.barters || b.barters) continue;
             Orders(a, b);
             Orders(b, a);
-            t.Sail(a, b, Reserve(b));
-            t.Sail(b, a, Reserve(a));
+            t.Sail(a, b, Reserve(b), day);
+            t.Sail(b, a, Reserve(a), day);
         }
     }
 
@@ -103,7 +104,7 @@ public sealed class Economy
         int rest = ask.reward.coins - most;
         ask.reward.coins = most;
         var given = new Dictionary<string, int>();
-        for (int n = 0; n < InKindGoods && rest > 0; n++)
+        for (int n = 0; paysInKind && n < InKindGoods && rest > 0; n++)
         {
             string good = InKind(s, given);
             if (good == null) break;
@@ -150,7 +151,7 @@ public sealed class Economy
         VillageWorks.Smoke(s);
         int spareFlax = System.Math.Max(0, c.Has("flax") - (int)(((long)Market.NeedADayMilli(s, "flax") * weaversLeaveDays + Market.Milli - 1) / Market.Milli));
         int cloth = System.Math.Min(s.Of(Job.Weaver) * (s.Has(VillageWork.LoomHouse) ? VillageWorks.LoomTimes : 1), spareFlax / FlaxForACloth);
-        if (cloth > 0)
+        if (cloth > 0 && s.weaves)
         {
             c.Take("flax", cloth * FlaxForACloth);
             c.Add("sailcloth", cloth);
@@ -191,7 +192,15 @@ public sealed class Economy
         s.lastHungryDay = day;
     }
 
-    public int Sell(Hoard from, int place, string good, int count)
+    public int PaysFor(int place, string good, int count)
+    {
+        var s = At(place);
+        return s == null || s.barters || count <= 0 ? 0 : Barter.WorthOf(s, good, count);
+    }
+
+    public int Sell(Hoard from, int place, string good, int count) => Sell(from, from, place, good, count);
+
+    public int Sell(Hoard from, Hoard into, int place, string good, int count)
     {
         var s = At(place);
         if (s == null || s.barters) return 0;
@@ -201,7 +210,7 @@ public sealed class Economy
             int price = Market.Pays(s, good);
             if (price <= 0 || Spare(s) < price) break;
             from.MoveGood(s.chest, good, 1);
-            s.chest.MoveCoins(from, price);
+            s.chest.MoveCoins(into, price);
             paid += price;
         }
         return paid;

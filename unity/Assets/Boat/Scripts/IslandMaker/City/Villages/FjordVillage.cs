@@ -257,7 +257,7 @@ public static class FjordVillage
         plan.works.Add(new FjordWork("the bank meadow's hay rack", FjordWorkKind.HayRack, V(430f, 622f), V(431f, 638f), 0.5f, 1.5f));
     }
 
-    static void House(FjordVillagePlan plan, string name, Vector2 at, float wide, float deep, float turn, float eaves, FjordRoof roof, float pitch, int floors, int age, FjordState state, float faces, Vector2 store, Vector2 garden, FjordRoof storeRoof)
+    public static void House(FjordVillagePlan plan, string name, Vector2 at, float wide, float deep, float turn, float eaves, FjordRoof roof, float pitch, int floors, int age, FjordState state, float faces, Vector2 store, Vector2 garden, FjordRoof storeRoof)
     {
         Add(plan, name, FjordUse.House, at, wide, deep, turn, Rule.Level, eaves, roof, pitch, floors, age, state, faces);
         var built = plan.buildings[plan.buildings.Count - 1];
@@ -370,7 +370,7 @@ public static class FjordVillage
         }
     }
 
-    static void Put(FjordVillagePlan plan, FjordClutterKind kind, float x, float z, string by)
+    public static void Put(FjordVillagePlan plan, FjordClutterKind kind, float x, float z, string by)
     {
         var at = V(x, z);
         plan.clutter.Add(new FjordClutter(kind, at, 180f * SettlementSums.Hash(Mathf.RoundToInt(x * 4f), Mathf.RoundToInt(z * 4f), 707), by));
@@ -391,7 +391,7 @@ public static class FjordVillage
         return true;
     }
 
-    static void Household(FjordVillagePlan plan, FjordBuilding b)
+    public static void Household(FjordVillagePlan plan, FjordBuilding b)
     {
         var things = b.use == FjordUse.House ? HouseThings : CottageThings;
         int key = Mathf.RoundToInt(b.pad.centre.x * 7f + b.pad.centre.y * 13f);
@@ -469,9 +469,9 @@ public static class FjordVillage
 
     public static SettlementPlan Settlement(ISettlementGround ground) => Settlement(Make(ground));
 
-    public static SettlementPlan Settlement(FjordVillagePlan plan)
+    public static SettlementPlan Settlement(FjordVillagePlan plan, string key = Key)
     {
-        var v = new SettlementPlan(Key);
+        var v = new SettlementPlan(key);
         foreach (var pad in plan.Pads) v.pads.Add(new EarthPad(pad.centre, pad.size.x, pad.size.y, -pad.turn, pad.floor, 0.6f));
         int n = 0;
         foreach (var b in plan.buildings)

@@ -60,6 +60,7 @@ public class ChafedSheets : MonoBehaviour
         double now = GameClock.World;
         var book = ChancesInPlay.Of(Seed, now);
         bool keeper = Shared.Keeper;
+        Lines.Keeps(keeper);
         float dt = ChafedSheetsShown.Step(now, steppedAt);
         steppedAt = now;
         if (keeper)
@@ -172,14 +173,15 @@ public class ChafedSheets : MonoBehaviour
     public static void Shown(ChafeSaved s)
     {
         if (Shared.Keeper) return;
+        Lines.Keeps(false);
         Lines.Shown(s);
     }
 
     public static void Load(List<ChafeSaved> saved)
     {
-        Lines.Load(saved);
+        var tell = Lines.Load(saved);
         Debug.Log($"CHAFE loaded: {Lines.Saved().Count} worn sheets");
-        foreach (var s in Lines.Saved()) Here.Told(s.boat, s.mast);
+        foreach (var s in tell) Here.Told(s.boat, s.mast);
     }
 
     void LateUpdate()

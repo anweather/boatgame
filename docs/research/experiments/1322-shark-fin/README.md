@@ -17,6 +17,8 @@ from the reef, for ever.
 
 The trial (`FinTrial.cs`) puts its home 25 m outside its island's nearest bait school, about as the jacks have theirs.
 
+The home has moved in the game since (#1617, `SharkPlace`), so the program's census no longer finds 0 of 67.
+
 ## What was built
 
 `core/Experiments/E1322/` (`dotnet run -c Release --project core/Experiments/E1322 -- <folder>`): the shark's

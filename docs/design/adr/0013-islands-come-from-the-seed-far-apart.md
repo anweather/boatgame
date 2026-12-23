@@ -1,6 +1,8 @@
 # D13. Islands come from the seed, far apart (2026-11-14)
 
-**Status:** Proposed (the generator is built; see "As built"). Its four kinds are set aside by D26 (proposed)
+**Status:** Superseded by D26 (what an island is: a recipe and a biome, not one of four kinds) and D33 (where the islands
+lie: seascapes, not one to a square). Its world's size and wrap ("As built", W02) stand, and the game lays these squares
+until the made islands are turned on (D56)
 
 - **Decision:** the world's seed fixes which islands there are, where, and
   the shape of each (D2): the same sea every time, to be learned and

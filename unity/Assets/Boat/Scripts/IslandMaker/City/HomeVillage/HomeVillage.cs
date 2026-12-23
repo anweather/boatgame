@@ -10,14 +10,16 @@ public static class HomeVillage
     public const float CanoeEndHigh = 1.3f, CanoeMiddleMost = 3.2f, WayRoom = 0.45f, WayStep = 0.6f, JoinGain = 0.5f, JoinAlong = 0.45f, Meander = 0.7f, Ragged = 0.3f, DoorSwing = 36f, WaterEdge = 0.3f, WashUpClear = 1.1f;
     public const int Salt = 14960, WayPasses = 80;
 
-    public static HomeVillagePlan Lay(HomeVillageSite site)
+    public static HomeVillagePlan Lay(HomeVillageSite site) => Lay(site, HomeVillageLayout.Home);
+
+    public static HomeVillagePlan Lay(HomeVillageSite site, HomeVillageLayout layout)
     {
-        var plan = new HomeVillagePlan { site = site, hearth = site.middle };
-        plan.pieces.AddRange(site.Pieces());
-        for (int i = 0; i < HomeVillageData.Huts.Length; i++) plan.huts.Add(Hut(site, HomeVillageData.Huts[i], i));
+        var plan = new HomeVillagePlan { site = site, layout = layout, hearth = site.middle };
+        plan.pieces.AddRange(layout.pieces(site));
+        for (int i = 0; i < layout.huts.Length; i++) plan.huts.Add(Hut(site, layout.huts[i], i, layout.kept));
         Pads(plan);
         foreach (var h in plan.huts) Raised(plan, h);
-        foreach (var s in HomeVillageData.Shore) plan.shore.Add(Shore(plan, s));
+        foreach (var s in layout.shore) plan.shore.Add(Shore(plan, s));
         Ways(plan);
         Clearings(plan);
         HomeHouseholds.Furnish(plan);
@@ -26,13 +28,13 @@ public static class HomeVillage
 
     static float U(HomeVillageSite site, int i, int k) => Seeded.Unit(site.seed, i, Salt + k);
 
-    static HomeHut Hut(HomeVillageSite site, HomeHutPlace p, int i)
+    static HomeHut Hut(HomeVillageSite site, HomeHutPlace p, int i, int kept)
     {
         var h = new HomeHut { index = i, name = p.name, form = p.form, walls = p.walls };
         h.household = new HomeHousehold { trade = p.trade, grown = p.grown, old = p.old, children = p.children, who = p.who };
         h.age = U(site, i, 1);
         h.mended = U(site, i, 2) < 0.2f;
-        if (i == HomeVillageData.Kept)
+        if (i == kept)
         {
             var old = site.OldHut(HomeVillageSite.WalkInHut);
             h.kept = true;
@@ -176,9 +178,9 @@ public static class HomeVillage
         var site = plan.site;
         var s = new HomeShore { kind = p.kind, name = p.name, hut = p.hut, at = site.At(p.u, p.v), lng = p.lng, upturned = p.upturned };
         s.wide = p.kind switch { HomeShoreKind.Canoe => 2.2f, HomeShoreKind.NetRack => 0.6f, _ => 1.2f };
-        if (p.hut >= 0 && plan.huts[p.hut].form == HomeForm.Shed || p.hut == HomeVillageData.Boatwright && p.kind == HomeShoreKind.Canoe)
+        if (p.hut >= 0 && plan.huts[p.hut].form == HomeForm.Shed || p.hut >= 0 && p.hut == plan.layout.boatwright && p.kind == HomeShoreKind.Canoe)
         {
-            var shed = plan.huts[HomeVillageData.Shed];
+            var shed = plan.huts[plan.layout.shed];
             s.at = shed.at;
             s.turn = shed.doorTo;
             s.ground = plan.Ground(s.at);
@@ -223,27 +225,36 @@ public static class HomeVillage
         var fire = site.middle;
         var along = new List<float[]>();
         var landing = plan.Piece(HomePieceKind.Landing).at;
-        Rooted(plan, along, HomeWayKind.Landing, "the way to the landing and the dock", -1, 1.4f, landing);
+        Rooted(plan, along, HomeWayKind.Landing, plan.Has(HomePieceKind.Dock) ? "the way to the landing and the dock" : "the way to the landing", -1, 1.4f, landing);
         var bay = Vector2.zero;
         int canoes = 0;
         foreach (var s in plan.shore)
-            if (s.kind == HomeShoreKind.Canoe && s.hut != HomeVillageData.Boatwright) { bay += s.at - s.Along * (s.lng * 0.5f + 1f); canoes++; }
+            if (s.kind == HomeShoreKind.Canoe && (s.hut < 0 || s.hut != plan.layout.boatwright)) { bay += s.at - s.Along * (s.lng * 0.5f + 1f); canoes++; }
         bay /= Mathf.Max(1, canoes);
-        Rooted(plan, along, HomeWayKind.Bay, "the way down to the canoes in the bay", -1, 1.1f, bay);
-        var yard = plan.Piece(HomePieceKind.CanoeYard);
-        Rooted(plan, along, HomeWayKind.Yard, "the way to the canoe yard", -1, 1f, yard.at + (fire - yard.at).normalized * (HomeVillageSite.YardRadius - 0.5f));
+        if (plan.layout.bay) Rooted(plan, along, HomeWayKind.Bay, "the way down to the canoes in the bay", -1, 1.1f, bay);
+        if (plan.Has(HomePieceKind.CanoeYard))
+        {
+            var yard = plan.Piece(HomePieceKind.CanoeYard);
+            Rooted(plan, along, HomeWayKind.Yard, "the way to the canoe yard", -1, 1f, yard.at + (fire - yard.at).normalized * (HomeVillageSite.YardRadius - 0.5f));
+        }
+        foreach (var work in plan.pieces)
+            if (WorkPlace(work.kind)) Rooted(plan, along, HomeWayKind.Work, $"the way to {work.name}", -1, WorkWay, BeforeIt(work, fire));
         var doors = new List<HomeHut>(plan.huts.FindAll(h => h.form != HomeForm.Shed));
         doors.Sort((a, b) => (a.DoorOut - fire).sqrMagnitude.CompareTo((b.DoorOut - fire).sqrMagnitude));
         foreach (var h in doors) Rooted(plan, along, HomeWayKind.Door, $"the way from {h.name}", h.index, 0.8f, h.DoorOut);
-        var water = bay;
+        var ashore = plan.layout.bay ? bay : landing;
+        var water = ashore;
         for (int k = 0; k < 80 && plan.Ground(water) > WaterEdge; k++) water += Downhill(plan, water) * 0.25f;
-        Lead(plan, HomeWayKind.Shore, "the way on down to the water's edge", -1, 1f, bay, water);
-        var wright = plan.huts[HomeVillageData.Boatwright];
-        var shed = plan.huts[HomeVillageData.Shed];
-        Lead(plan, HomeWayKind.Shed, "from the boatwright's door to the canoe shed", wright.index, 0.8f, wright.DoorOut, shed.at - shed.Front * (shed.deep * 0.5f + 0.6f));
+        if (plan.layout.bay || (water - ashore).magnitude > WayStep) Lead(plan, HomeWayKind.Shore, "the way on down to the water's edge", -1, 1f, ashore, water);
+        if (plan.layout.boatwright >= 0 && plan.layout.shed >= 0)
+        {
+            var wright = plan.huts[plan.layout.boatwright];
+            var shed = plan.huts[plan.layout.shed];
+            Lead(plan, HomeWayKind.Shed, "from the boatwright's door to the canoe shed", wright.index, 0.8f, wright.DoorOut, shed.at - shed.Front * (shed.deep * 0.5f + 0.6f));
+        }
         foreach (var s in plan.shore)
         {
-            if (s.kind != HomeShoreKind.Canoe || s.hut < 0 || s.hut == HomeVillageData.Boatwright) continue;
+            if (s.kind != HomeShoreKind.Canoe || s.hut < 0 || s.hut == plan.layout.boatwright) continue;
             var h = plan.huts[s.hut];
             Lead(plan, HomeWayKind.Shore, $"from {h.name} to {s.name}", h.index, 0.7f, h.DoorOut, s.at - s.Along * (s.lng * 0.5f + 0.8f));
         }
@@ -254,6 +265,18 @@ public static class HomeVillage
                 if (o != w && (o.joins == plan.ways.IndexOf(w) || Shares(w, o))) using_++;
             w.worn = Mathf.Clamp01(0.4f + 0.15f * using_ + (w.kind == HomeWayKind.Landing ? 0.3f : 0f));
         }
+    }
+
+    public const float WorkWay = 0.9f;
+
+    public static bool WorkPlace(HomePieceKind kind) => kind is HomePieceKind.AskBoard or HomePieceKind.Stall or HomePieceKind.SaltPans or HomePieceKind.FlaxPlot;
+
+    public static Vector2 BeforeIt(HomePiece piece, Vector2 from)
+    {
+        var way = (from - piece.at).normalized;
+        var at = piece.at;
+        while (piece.Outside(at) < piece.keep + WorkWay * 0.5f + 0.1f) at += way * 0.05f;
+        return at;
     }
 
     static void Rooted(HomeVillagePlan plan, List<float[]> along, HomeWayKind kind, string name, int hut, float wide, Vector2 end)
@@ -350,8 +373,8 @@ public static class HomeVillage
     {
         var site = plan.site;
         plan.clearings.Add(new HomeClearing { what = "the trodden ground round the fire, its seats, the posts, the gong and the bench", at = site.middle, round = FireClear, margin = FireFringe });
-        plan.clearings.Add(new HomeClearing { what = "under and round the shelter and its loom", at = plan.Piece(HomePieceKind.Shelter).at, round = ShelterClear, margin = 1.2f });
-        plan.clearings.Add(new HomeClearing { what = "the torch rack's foot", at = plan.Piece(HomePieceKind.TorchRack).at, round = 1.4f, margin = 0.8f });
+        if (plan.Has(HomePieceKind.Shelter)) plan.clearings.Add(new HomeClearing { what = "under and round the shelter and its loom", at = plan.Piece(HomePieceKind.Shelter).at, round = ShelterClear, margin = 1.2f });
+        if (plan.Has(HomePieceKind.TorchRack)) plan.clearings.Add(new HomeClearing { what = "the torch rack's foot", at = plan.Piece(HomePieceKind.TorchRack).at, round = 1.4f, margin = 0.8f });
         foreach (var h in plan.huts)
             plan.clearings.Add(new HomeClearing { what = $"{h.name}'s footprint, its eaves' drip and its door", hut = h.index, at = h.at, margin = Fringe + (h.form == HomeForm.Shed ? 0.6f : 0f) });
         foreach (var p in plan.pads)

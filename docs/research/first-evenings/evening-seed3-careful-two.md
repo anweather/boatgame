@@ -1,0 +1,68 @@
+# Seed 3: a careful crew, two players
+
+- **0:00** (day 1, 07:00) The two of you wake wrecked on a low cay. Smoke stands over the water: a village.
+- **0:08** (day 1, 16:36) The raft is built from what washed up: logs, a mast, a strip of sail.
+- **0:14** (day 1, 23:47) Off the dock a dark band comes down the wind; the gust takes the mast and you row the last of it.
+- **0:22** (day 2, 09:24) New land from the hill over the village: 10 islands, the nearest an island 5.1 km north.
+- **0:25** (day 2, 13:00) The village's board: a passenger to an island 24.5 km north-west (too far for this boat); drawing all the shore of an island 5.1 km north; bringing 9 pearl; 2 fresh reef snapper for a feast; bringing 3 grain; bringing 5 resin.
+- **0:25** (day 2, 13:00) Took it on: bringing 9 pearl, for 3 silver, 7 bronze and 23 salted fish and 51 flax.
+- **0:25** (day 2, 13:00) Took it on: 2 fresh reef snapper for a feast, for 1 silver, 6 bronze.
+- **0:25** (day 2, 13:42) Fished off the shore until there were 2 reef snapper.
+- **0:26** (day 2, 14:54) Paid for 2 fresh reef snapper for a feast: 1 silver, 6 bronze. The purse holds 1 silver, 6 bronze.
+- **0:41** (day 5, 11:25) The raft came in at a new shore after 13 minutes (0.9 hours by the sun's clock).
+- **0:41** (day 5, 11:25) First time ashore at Pos: palm isle, a blowhole; nobody lives here.
+- **0:50** (day 5, 22:13) Gathered 9 pearl on Pos.
+- **1:09** (day 9, 18:20) The raft came in at the village after 17 minutes (1.2 hours by the sun's clock).
+- **1:10** (day 9, 19:32) Paid for bringing 9 pearl: 3 silver, 7 bronze and goods worth 1 gold, 5 silver. The purse holds 5 silver, 3 bronze.
+- **1:13** (day 9, 23:08) Sold goods you were paid in for 1 gold, 2 silver, 9 bronze.
+- **1:13** (day 9, 23:08) The village's board: bringing 8 coconut; a parcel to an island 5.6 km west; a passenger to an island 24.5 km north-west (too far for this boat); 5 fresh parrotfish for a feast; bringing 5 flax; gathering 7 salted fish off their own shore.
+- **1:13** (day 9, 23:08) Took it on: 5 fresh parrotfish for a feast, for no coins and 10 coconut and 1 salted fish and 1 flax.
+- **1:13** (day 9, 23:08) Took it on: bringing 8 coconut, for no coins and 10 coconut and 1 salted fish and 1 flax.
+- **1:16** (day 10, 06:47) Fished off the shore until there were 5 parrotfish.
+- **1:16** (day 10, 06:47) Bought 8 coconut for 8 bronze.
+- **1:18** (day 10, 09:11) Paid for 5 fresh parrotfish for a feast: no coins and goods worth 2 silver, 2 bronze. The purse holds 1 gold, 6 silver, 6 bronze.
+- **1:18** (day 10, 09:11) Paid for bringing 8 coconut: no coins and goods worth 2 silver, 2 bronze. The purse holds 1 gold, 6 silver, 6 bronze.
+- **1:18** (day 10, 09:11) The coins for a canoe are in hand but the village has no timber or resin to spare; the two of you set out for the forest island.
+- **1:35** (day 13, 13:17) The raft came in at a new shore after 15 minutes (1.0 hours by the sun's clock).
+- **1:35** (day 13, 13:17) First time ashore at the forest island: pine fells; nobody lives here.
+- **1:35** (day 13, 13:17) Left 2 flax and 10 coconut on the beach to make room.
+- **1:39** (day 13, 18:05) Felled 2 timber for the canoe.
+- **1:39** (day 13, 18:05) Left 7 coconut on the beach to make room.
+- **1:44** (day 14, 00:05) Tapped 5 resin for the canoe.
+- **1:44** (day 14, 00:05) With timber and resin for the canoe aboard, the two of you set out for home.
+- **2:01** (day 17, 08:45) The raft came in at the village after 16 minutes (1.1 hours by the sun's clock).
+- **2:04** (day 17, 12:21) Sold goods you were paid in for 1 silver, 5 bronze.
+- **2:04** (day 17, 12:21) The village built the two of you a canoe, for 3 silver.
+- **2:04** (day 17, 12:21) The village's board: 5 fresh reef snapper for a feast; 9 jars of water to an island 17.3 km south-east; bringing 7 resin; gathering 5 flax off their own shore; bringing 9 timber (too heavy for this boat); gathering 7 coconut off their own shore.
+- **2:04** (day 17, 12:21) Took it on: 5 fresh reef snapper for a feast, for 6 bronze and 1 salted fish.
+- **2:04** (day 17, 12:21) Took it on: gathering 5 flax off their own shore, for 6 bronze and 1 salted fish.
+- **2:06** (day 17, 14:08) Fished off the shore until there were 5 reef snapper.
+- **2:11** (day 17, 20:08) Gathered 5 flax.
+- **2:13** (day 17, 22:32) Paid for 5 fresh reef snapper for a feast: 6 bronze and goods worth 9 bronze. The purse holds 1 gold, 4 silver, 9 bronze.
+- **2:13** (day 17, 22:32) Paid for gathering 5 flax off their own shore: 6 bronze and goods worth 9 bronze. The purse holds 1 gold, 5 silver, 5 bronze.
+- **2:15** (day 18, 07:00) Nothing worth doing. Sat by the fire until the next day's board.
+- **2:18** (day 18, 10:35) Sold goods you were paid in for 1 silver, 7 bronze.
+- **2:18** (day 18, 10:35) The village's board: drawing all the shore of an island 13.9 km north-east; 7 fresh reef snapper for a feast; driving off the wolf on an island 13.9 km north-east (nothing in the game does this yet); bringing 9 pearl; a parcel to an island 5.6 km west; gathering 7 flax off their own shore.
+- **2:18** (day 18, 10:35) Took it on: 7 fresh reef snapper for a feast, for 2 bronze and 1 flax.
+- **2:18** (day 18, 10:35) Took it on: a parcel to an island 5.6 km west, for 2 bronze and 1 flax.
+- **2:20** (day 18, 13:05) Fished off the shore until there were 7 reef snapper.
+- **2:21** (day 18, 14:17) The parcel is stowed.
+- **2:22** (day 18, 15:29) Paid for 7 fresh reef snapper for a feast: 2 bronze and goods worth 3 bronze. The purse holds 1 gold, 7 silver, 4 bronze.
+- **2:36** (day 21, 05:17) The canoe came in at a new shore after 12 minutes (0.8 hours by the sun's clock).
+- **2:36** (day 21, 05:17) First time ashore at Mol: green downs, a great tower.
+- **2:37** (day 21, 06:29) Paid for a parcel to here: 2 bronze and goods worth 3 bronze. The purse holds 1 gold, 7 silver, 6 bronze.
+- **2:40** (day 21, 10:05) Sold goods you were paid in for 3 bronze.
+- **2:40** (day 21, 10:05) Mol's board: a passenger to an island 20.7 km north-west; a parcel to an island 20.7 km north-west; drawing half the shore of an island 17.4 km north-east; a parcel to the village; gathering 7 cheese off their own shore; 2 fresh mackerel for a feast.
+- **2:40** (day 21, 10:05) Took it on: gathering 7 cheese off their own shore, for 4 bronze and 10 wool.
+- **2:40** (day 21, 10:05) Took it on: 2 fresh mackerel for a feast, for 4 bronze and 3 wool.
+- **2:47** (day 21, 18:29) Gathered 7 cheese.
+- **2:47** (day 21, 19:12) Fished off the shore until there were 2 mackerel.
+- **2:49** (day 21, 21:36) Paid for gathering 7 cheese off their own shore: 4 bronze and goods worth 4 silver. The purse holds 1 gold, 6 silver, 1 bronze.
+- **2:49** (day 21, 21:36) Paid for 2 fresh mackerel for a feast: 4 bronze and goods worth 1 silver, 2 bronze. The purse holds 1 gold, 6 silver, 5 bronze.
+- **2:51** (day 22, 07:00) Nothing worth doing. Sat by the fire until the next day's board.
+- **2:54** (day 22, 10:35) Sold goods you were paid in for 1 silver, 3 bronze.
+- **2:54** (day 22, 10:35) Mol's board: a passenger to an island 20.7 km north-west; drawing half the shore of an island 7.0 km north-east; 2 fresh bass for a feast; gathering 6 cheese off their own shore; gathering 8 wool off their own shore; gathering 6 cider off their own shore.
+- **2:54** (day 22, 10:35) Took it on: 2 fresh bass for a feast, for 4 bronze and 3 wool.
+- **2:54** (day 22, 10:35) Took it on: gathering 8 wool off their own shore, for 4 bronze and 11 wool.
+- **2:55** (day 22, 11:18) Fished off the shore until there were 2 bass.
+- **3:03** (day 22, 20:54) Gathered 8 wool.

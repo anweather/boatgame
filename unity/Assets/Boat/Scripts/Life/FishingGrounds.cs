@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Where the fish taken on a line are (G03, D2): the sea in squares of Cell, each square's middle fixed by the seed, holding at most one shoal of a kind its water lists (IFishingWater: the bed's depth and the names of the fish there, the biome's), chosen by the seed among the kinds that suit its depth and, for reef fish, a drop-off; a shoal feeds at its kind's hours, shifted each day by the seed, and swims at its kind's depth for the hour. All fixed, only hidden. Plain C#, built in the core.
+// Where the fish taken on a line are (G03, D2): the sea in squares of Cell, each square's middle fixed by the seed, holding at most one shoal of a kind its water lists (IFishingWater: the bed's depth, the names of the fish there, the biome's, and how many times as likely a shoal is there, the open sea's gathering by its currents, FishGathering), chosen by the seed among the kinds that suit its depth and, for reef fish, a drop-off; a shoal feeds at its kind's hours, shifted each day by the seed, and swims at its kind's depth for the hour. All fixed, only hidden. Plain C#, built in the core.
 public interface IFishingWater
 {
     float Bed(Vector2 xz);
     IReadOnlyList<string> Fish(Vector2 xz);
+    float Gathering(Vector2 xz);
 }
 
 public enum WaterShade { Pale, Green, Blue, Deep }
@@ -107,6 +108,7 @@ public sealed class FishingGrounds
         if (!kindsOf.TryGetValue(names, out var kinds)) kindsOf[names] = kinds = LineFishKind.OnALine(names);
         if (kinds.Count == 0) return null;
         bool edge = EdgeNear(at, out var edgeAt);
+        float times = water.Gathering(at);
         int first = (int)(Seeded.Unit(seed, id, 3) * kinds.Count);
         for (int n = 0; n < kinds.Count; n++)
         {
@@ -114,7 +116,7 @@ public sealed class FishingGrounds
             var where = kind.ways.edge ? edgeAt : at;
             float d = kind.ways.edge ? Depth(edgeAt) : depth;
             if (!kind.Suits(d, edge)) continue;
-            if (Seeded.Unit(seed, id, 10 + System.Array.IndexOf(LineFishKind.All, kind)) >= kind.ways.share) continue;
+            if (Seeded.Unit(seed, id, 10 + System.Array.IndexOf(LineFishKind.All, kind)) >= kind.ways.share * times) continue;
             return new LineShoal { id = id, seed = seed, kind = kind, at = where, radius = kind.ways.radius, bed = d };
         }
         return null;
@@ -178,11 +180,20 @@ public sealed class PlanWater : IFishingWater
         return bed;
     }
 
-    public IReadOnlyList<string> Fish(Vector2 xz)
+    public bool InIslandWaters(Vector2 xz)
     {
         Look(xz);
-        foreach (var p in islands)
-            if ((p.centre - xz).magnitude < p.half + IslandWaters) return near;
-        return open;
+        return Inside(islands, xz);
     }
+
+    public static bool Inside(List<IslandPlan> islands, Vector2 xz)
+    {
+        foreach (var p in islands)
+            if ((p.centre - xz).magnitude < p.half + IslandWaters) return true;
+        return false;
+    }
+
+    public IReadOnlyList<string> Fish(Vector2 xz) => InIslandWaters(xz) ? near : open;
+
+    public float Gathering(Vector2 xz) => InIslandWaters(xz) ? 1f : FishGathering.At(worldSeed, World.Of(xz));
 }

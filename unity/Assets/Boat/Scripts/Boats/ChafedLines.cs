@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The crew's sheets chafing in play (B512, D23): one LineChafe for each sail's sheet of each crewed boat, by her name and the mast it works, its place in the chance book from both (PlaceOf), its strength its own sail's share of her area in a fresh breeze (StrengthOf). The keeper steps each sheet with its pull; a chafed line waiting whose boat is no longer stepped is eased, so its moment passes (as FreakWaves does for a boat left); a renewed line's waiting moment is eased too, so a whole line never parts. Each step says what changed (Told: frayed, straining, parted, held), and a knot or a new line at the village (RenewsAt: tied up within RenewWithin of its hearth) says so as well. The lines are kept and shared as ChafeSaved records (Saved, SavedOf, Load, Shown). Plain C#, built in the core.
+// The crew's sheets chafing in play (B512, D23): one LineChafe for each sail's sheet of each crewed boat, by her name and the mast it works, its place in the chance book from both (PlaceOf), its strength its own sail's share of her area in a fresh breeze (StrengthOf). The keeper steps each sheet with its pull; a chafed line waiting whose boat is no longer stepped is eased, so its moment passes (as FreakWaves does for a boat left); a renewed line's waiting moment is eased too, so a whole line never parts. Each step says what changed (Told: frayed, straining, parted, held), and a knot or a new line at the village (RenewsAt: tied up within RenewWithin of its hearth) says so as well. The lines are kept and shared as ChafeSaved records (Saved, SavedOf, Load, Shown); a load hands back what the others must be told, the sheets it made whole too, and one who joins a keeper's game leaves their own lines behind (Keeps, #1576). Plain C#, built in the core.
 public sealed class ChafedLines
 {
     public const float RenewWithin = 90f;
@@ -24,6 +24,7 @@ public sealed class ChafedLines
 
     readonly Dictionary<(string boat, int mast), LineChafe> lines = new();
     readonly List<Told> told = new();
+    bool follows;
 
     public int Count => lines.Count;
 
@@ -113,11 +114,22 @@ public sealed class ChafedLines
         return all;
     }
 
-    public void Load(List<ChafeSaved> saved)
+    public List<ChafeSaved> Load(List<ChafeSaved> saved)
     {
+        var worn = Saved();
         lines.Clear();
-        if (saved == null) return;
-        foreach (var s in saved) Shown(s);
+        if (saved != null)
+            foreach (var s in saved) Shown(s);
+        var tell = Saved();
+        foreach (var w in worn)
+            if (Find(w.boat, w.mast) is not { Worn: true }) tell.Add(SavedOf(w.boat, w.mast));
+        return tell;
+    }
+
+    public void Keeps(bool keeper)
+    {
+        if (!keeper && !follows) lines.Clear();
+        follows = !keeper;
     }
 
     public void Shown(ChafeSaved s)

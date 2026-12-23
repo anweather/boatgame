@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The people of a settlement (D50, K31): as many as the goals module counts there, each with a name in the world's syllables, a job by the settlement's shares (Settlement.JobsOf), an age by it (children, the grown, the old), a household in one of the town's homes (a shop's keeper in the home nearest the shop), a trade from their city's own (its compendium's days block, each with where it works) and a workplace that fits it, the nearest to home (a place its job's zone fits when the trade's own is farther than PeopleSettings.tradeFarMetres); the working grown of a household share a job, and the jobs (the town's shares kept) go to the households that live nearest their work, the job with the fewest places first, so that the fishers live by the quay and the shepherds by the fields; a shop's keeper is the person its sign names. All from the seed, the place and the person's number: the same seed gives the same people. Their days are Folk's. K35: in a city the big works by the water (the quay and its landings, the yard, the works by the water) take crews of crewFrom to crewTo by the seed and any other workplace at most mostAtAWorkplace; the nearest seats within reach are found by moving a chain of people; at most homeShareMost of the working work at home, each at their job's home craft. K39: the yard first takes the working people of the homes the plan lays by it (TalkHome.byYard, its boatwrights first), and they stay; last, while some big works has a lower share of its crew than another could spare one to and still have more, the one with the lowest share takes the nearest who fits it within the walk (Even), from a workplace of two or more or from their door.
+// The people of a settlement (D50, K31): as many as the goals module counts there, each with a name in the world's syllables, a job by the settlement's shares (Settlement.JobsOf), an age by it (children, the grown, the old), a household in one of the town's homes (a shop's keeper in the home nearest the shop), a trade from their city's own (its compendium's days block, each with where it works) and a workplace that fits it, the nearest to home (a place its job's zone fits when the trade's own is farther than PeopleSettings.tradeFarMetres); the working grown of a household share a job, and the jobs (the town's shares kept) go to the households that live nearest their work, the job with the fewest places first, so that the fishers live by the quay and the shepherds by the fields; a shop's keeper is the person its sign names. All from the seed, the place and the person's number: the same seed gives the same people. Their days are Folk's. K35: in a city the big works by the water (the quay and its landings, the yard, the works by the water) take crews of crewFrom to crewTo by the seed and any other workplace at most mostAtAWorkplace; the nearest seats within reach are found by moving a chain of people; at most homeShareMost of the working work at home, each at their job's home craft. K39: the yard first takes the working people of the homes the plan lays by it (TalkHome.byYard, its boatwrights first), and they stay; last, while some big works has a lower share of its crew than another could spare one to and still have more, the one with the lowest share takes the nearest who fits it within the walk (Even), from a workplace of two or more or from their door. #1556: where every home hands over its household (TalkHome.household) the people are those, as they are: each one's age, job and trade, the trade's workplace by the voice, no share of jobs dealt over them; a trade done "home" is worked at their own door.
 public sealed class Person
 {
     public const int Salt = 5011;
@@ -58,6 +58,7 @@ public static class Townsfolk
 {
     public static List<Person> Of(TalkTown town, PeopleSettings ps = null, StreetGraph graph = null)
     {
+        if (HandedOver(town)) return Handed(town, ps ?? town.habits ?? PeopleSettings.Default, graph);
         var all = new List<Person>();
         int n = System.Math.Max(1, town.people);
         var book = new NameBook();
@@ -118,6 +119,50 @@ public static class Townsfolk
         Spread(town, all, ps, ways);
         Lodgers(town, all, ps, book, taken);
         return all;
+    }
+
+    public const string AtHome = "home";
+
+    public static bool HandedOver(TalkTown town) => town.homes.Count > 0 && town.homes.TrueForAll(h => h.household != null);
+
+    static List<Person> Handed(TalkTown town, PeopleSettings ps, StreetGraph graph)
+    {
+        var all = new List<Person>();
+        var book = new NameBook();
+        var taken = new HashSet<string> { town.name };
+        foreach (var sp in town.spots) taken.Add(FirstWord(sp.name));
+        foreach (var nb in town.neighbours) taken.Add(nb.name);
+        var ways = new TownWays(graph ?? new StreetGraph(town, TalkSettings.Default));
+        for (int h = 0; h < town.homes.Count; h++)
+            foreach (var m in town.homes[h].household)
+            {
+                int k = all.Count, salt = 0;
+                string name;
+                do name = book.Take(unchecked(town.seed * 1000003 + town.place * 7919 + k), Person.Salt + salt++);
+                while (!taken.Add(name));
+                var p = new Person { town = town, index = k, name = name, age = m.age, job = m.job, trade = m.trade, household = h, home = town.homes[h] };
+                if (m.age != AgeBand.Child) Employ(town, p, ps, ways);
+                all.Add(p);
+            }
+        return all;
+    }
+
+    static void Employ(TalkTown town, Person p, PeopleSettings ps, TownWays ways)
+    {
+        string[] where = WhereWorked(town.CityVoice, p.job, p.trade);
+        p.atDoor = System.Array.IndexOf(where, AtHome) >= 0;
+        p.work = WhereOf(town, where, p.home.at, ways) ?? NearestTo(town, p.home.at, s => ps.Fits(p.job, s.zone), ways) ?? NearestTo(town, p.home.at, _ => true, ways);
+    }
+
+    static string[] WhereWorked(CityVoice v, Job job, string trade)
+    {
+        if (v?.trades != null && v.trades.TryGetValue(job.ToString(), out var entries))
+            foreach (var entry in entries)
+            {
+                var (word, where) = Entry(entry);
+                if (word == trade) return where;
+            }
+        return new string[0];
     }
 
     public static int LodgersAt(TalkTown town, PeopleSettings ps)

@@ -1,0 +1,106 @@
+THE KERNEL'S STEPS CHECKED on today's wake (every wave at 1 m/s, today's damping) at 4 m/s, texel 0.25 m, against #1172's exact answer for it:
+  the four neighbours: 5.8% off; arms 18.4 degrees, exact 18.3
+  a 13 texel cross, exact for all but the shortest waves: 1.9% off; arms 18.4 degrees, exact 18.3
+
+HOW LONG A WAVE LIVES, from the exact answer (texel 0.25 m): the arms (degrees) and what is left 6 s after the boat stops.
+  10 s, 4 m/s: arms 24.2, left 54%
+  10 s, 7 m/s: arms 23.4, left 56%
+  12 s, 4 m/s: arms 24.2, left 60%
+  12 s, 7 m/s: arms 23.5, left 62%
+  15 s, 4 m/s: arms 24.5, left 67%
+  15 s, 7 m/s: arms 23.6, left 69%
+  20 s, 4 m/s: arms 24.5, left 75%
+  20 s, 7 m/s: arms 23.8, left 77%
+
+THE KERNEL'S OWN SPEEDS (m/s): what a 13 by 13 kernel gives the wave that must keep up with the boat. In deep water that wave runs at the boat's speed.
+kernel                     texel (m)  1.4 m wave 10.2 m wave 31.4 m wave   the kernel's sum s over every wave
+Tessendorf's                   0.125        1.29        5.72       17.07   s dt^2 0.0097 (stable under 4), least s -0.480 (under 0 a wave grows by itself)
+nearest                        0.125        1.62        2.94        2.97   s dt^2 0.1250 (stable under 4), least s -0.000 (under 0 a wave grows by itself)
+nearest                        0.250        1.44        3.91        4.06   s dt^2 0.0636 (stable under 4), least s -0.000 (under 0 a wave grows by itself)
+nearest                        0.500        1.55        4.71        5.42   s dt^2 0.0311 (stable under 4), least s -0.000 (under 0 a wave grows by itself)
+Tessendorf's                   0.500        0.11        3.72        8.92   s dt^2 0.0024 (stable under 4), least s -0.120 (under 0 a wave grows by itself)
+nearest                        1.000         NaN        4.10        6.85   s dt^2 0.0150 (stable under 4), least s 0.000 (under 0 a wave grows by itself)
+
+BOTH WAYS AGAINST THE EXACT ANSWER: the boat 90 m along the square, waves living 20 s, no fade at the edge.
+  arms: #1172's measure (degrees); across: the length of the waves across the track, 8 to 40 m behind, the heights summed over 40 m to each side so the arms' slanting crests cancel (m; water's own is 2 pi v^2 / g);
+  off: the difference from the exact heights, 8 to 40 m behind and 25 m to each side, as a share of the exact wake there; after 6 s: the heights left 6 s after the boat stops, 40 m behind to 15 m ahead, as a share of those as she stopped, and how far off the exact they are.
+m/s   way                               arms    across       off   after 6 s  off then
+1.5   water's own                       19.5       1.4
+1.5   exact (#1172)                     none         -      0.0%         53%      0.0%
+1.5   transform, texel 0.250 m          none         -      1.4%         53%     20.1%
+1.5   kernel nearest, 0.250 m           none         -    459.1%         49%    187.1%
+4.0   water's own                       19.5      10.2
+4.0   exact (#1172)                     24.6      10.5      0.0%         75%      0.0%
+4.0   transform, texel 0.125 m          24.6      10.5      2.5%         75%      2.7%
+4.0   transform, texel 0.250 m          24.5      10.5      2.5%         75%      2.7%
+4.0   transform, texel 0.500 m          24.3      10.5      2.5%         75%      2.7%
+4.0   kernel Tessendorf's, 0.125 m      11.5       7.0    120.2%         75%    116.2%
+4.0   kernel nearest, 0.125 m           52.6      98.3    159.8%         61%    146.6%
+4.0   kernel nearest, 0.250 m           none         -    125.9%         44%    139.6%
+4.0   kernel nearest, 0.500 m           34.2       9.6    126.4%         69%    132.2%
+4.0   kernel Tessendorf's, 0.500 m      15.8      11.5    176.9%        158%    304.2%
+4.0   kernel nearest, 1.000 m           41.2      11.0     72.0%         70%    102.4%
+7.0   water's own                       19.5      31.4
+7.0   exact (#1172)                     23.9      33.4      0.0%         77%      0.0%
+7.0   transform, texel 0.125 m          23.9      33.4      0.4%         77%      1.0%
+7.0   transform, texel 0.250 m          23.8      33.4      0.4%         77%      1.0%
+7.0   transform, texel 0.500 m          23.6      33.4      0.7%         77%      1.3%
+7.0   kernel Tessendorf's, 0.125 m       7.4      12.7    121.1%         75%    127.4%
+7.0   kernel nearest, 0.125 m           30.9     243.5    140.1%         71%    126.0%
+7.0   kernel nearest, 0.250 m           40.6     134.0    131.3%         57%    125.6%
+7.0   kernel nearest, 0.500 m           46.2      84.8     91.1%         59%    122.3%
+7.0   kernel Tessendorf's, 0.500 m      11.8      23.9    123.1%         93%    163.0%
+7.0   kernel nearest, 1.000 m           38.7      39.6     67.3%         64%    100.3%
+
+HOW STEEP, beside today's wake: slopes 8 to 40 m behind, 25 m to each side (the sea's shader draws the wake's slope only), by the trial's hull as a body one thick, both at today's push of 0.035 m.
+  1.5 m/s: today rms 0.0016, real rms 0.0001 (heights rms 0.000 m); as steep as today at a push of 0.4054 m
+  4.0 m/s: today rms 0.0268, real rms 0.0695 (heights rms 0.068 m); as steep as today at a push of 0.0135 m
+  7.0 m/s: today rms 0.0383, real rms 0.0832 (heights rms 0.071 m); as steep as today at a push of 0.0161 m
+
+THE EDGE: the square follows the boat at 7 m/s for 25 s (her wake reaches the edge, 64 m behind, in 9 s), beside the exact wake on a square four times as wide.
+  off: the difference from the wake with no edge, as a share of it, within 40 m of the boat, 6 m or more from the hull; at the edge: the heights in the row of texels at the edge behind her, as a share of the wake with no edge there; in the band's middle, the same; ahead: the heights over the last 20 m before the edge ahead of her, as a share of the wake's 8 to 40 m behind, and what the wake with no edge has there; slope ahead: the same two for the slope, which is all the sea's shader draws.
+                                                   off   at the edge   band's middle       ahead     no edge    arms    across   slope ahead   no edge
+the exact wake with no edge                                                                                     23.3      31.9
+no fade                                           8.8%         90.1%           99.6%       9.41%       0.43%    23.4      31.7         5.55%     0.02%
+fade 8 m                                          3.0%         17.9%           98.9%       1.72%       0.43%    23.4      31.6         0.46%     0.02%
+fade 12 m                                         3.0%          7.4%           89.4%       1.24%       0.43%    23.4      31.5         0.22%     0.02%
+fade 16 m                                         3.1%          3.3%           64.4%       1.16%       0.43%    23.4      31.5         0.13%     0.02%
+fade 24 m                                         3.1%          1.1%           21.6%       1.03%       0.43%    23.4      31.6         0.06%     0.02%
+fade 16 m, waves living 10 s                      2.7%          3.6%           65.3%       1.20%       0.46%    23.2      31.9         0.11%     0.02%
+fade 16 m, a step three times as long             7.8%          2.7%           61.6%       1.11%       0.43%    23.4      31.5         0.13%     0.02%
+fade 16 m, kept in half precision                 3.1%          3.3%           64.4%       1.16%       0.43%    23.3      31.5         0.13%     0.02%
+
+10 MINUTES at 60 steps a second, the square following a boat that turns, slows, stops and runs on, up to 7 m/s; 512 texels, fade 16 m, waves living 20 s: the highest and the rms height in the square at each minute's end (the trial's push), and its highest in the row of texels round the edge; last, a fingerprint of every height and swing.
+ in whole precision:
+  minute  1: most 0.1586  rms 0.002621  edge 0.0000734  bcaedf86b1f12cd6
+  minute  2: most 0.1298  rms 0.003125  edge 0.0000546  8d71fb0779f669ff
+  minute  3: most 0.1743  rms 0.003358  edge 0.0000414  63232f352ba7aa37
+  minute  4: most 0.1582  rms 0.002992  edge 0.0004303  526c103b30835758
+  minute  5: most 0.1744  rms 0.002880  edge 0.0002991  14bd38f20ebdd3cc
+  minute  6: most 0.1548  rms 0.003498  edge 0.0001244  64f5edd5c85885cb
+  minute  7: most 0.1717  rms 0.002996  edge 0.0004915  0c9aafdf4be6a6b3
+  minute  8: most 0.1677  rms 0.003397  edge 0.0005301  1c243bcfaae95bc9
+  minute  9: most 0.1352  rms 0.003438  edge 0.0004807  7f31febb3dbdc9af
+  minute 10: most 0.1311  rms 0.003998  edge 0.0000631  66258c74ffba34e0
+ in half precision:
+  minute  1: most 0.1586  rms 0.002621  edge 0.0000733  40ae1d0ac02e8325
+  minute  2: most 0.1299  rms 0.003125  edge 0.0000549  74bf49459b982325
+  minute  3: most 0.1743  rms 0.003358  edge 0.0000414  9c17d6a72656c325
+  minute  4: most 0.1582  rms 0.002992  edge 0.0004284  ce45e83f86f34325
+  minute  5: most 0.1743  rms 0.002880  edge 0.0002980  6525314081248325
+  minute  6: most 0.1543  rms 0.003497  edge 0.0001251  48892ee9df7c6325
+  minute  7: most 0.1714  rms 0.002996  edge 0.0004921  533ae4e804734325
+  minute  8: most 0.1678  rms 0.003397  edge 0.0005307  c9e8c9fe43492325
+  minute  9: most 0.1353  rms 0.003438  edge 0.0004811  b2b00b990ed98325
+  minute 10: most 0.1311  rms 0.003998  edge 0.0000632  7b9035e4a3c88325
+
+3 MINUTES at 60 steps a second, the square following a boat that turns, slows, stops and runs on, up to 7 m/s; 512 texels, fade 16 m, waves living 20 s: the highest and the rms height in the square at each minute's end (the trial's push), and its highest in the row of texels round the edge; last, a fingerprint of every height and swing.
+ in whole precision:
+  minute  1: most 0.1586  rms 0.002621  edge 0.0000734  bcaedf86b1f12cd6
+  minute  2: most 0.1298  rms 0.003125  edge 0.0000546  8d71fb0779f669ff
+  minute  3: most 0.1743  rms 0.003358  edge 0.0000414  63232f352ba7aa37
+ in half precision:
+  minute  1: most 0.1586  rms 0.002621  edge 0.0000733  40ae1d0ac02e8325
+  minute  2: most 0.1299  rms 0.003125  edge 0.0000549  74bf49459b982325
+  minute  3: most 0.1743  rms 0.003358  edge 0.0000414  9c17d6a72656c325
+

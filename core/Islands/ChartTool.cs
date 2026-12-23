@@ -1,4 +1,4 @@
-// The chart tool (H10, H12): `chart <seed> <voyage> [folder] [made|squares]` sails a scripted voyage on a world and draws the crew's chart as it stands: at the start on the wreck cay, after the first crossing to the village (landed at the dock, walked up to the village, where a person names the three islands nearest), after ten islands landed on and climbed, and with the whole chart unlocked; it prints each sheet's span, its step and redraws, the knotted cord's reading in days, the least island size, the names written, the saved chart's size and what keeping the chart costs while sailing.
+// The chart tool (H10, H12): `chart <seed> <voyage> [folder] [made|squares]` sails a scripted voyage on a world and draws the crew's chart as it stands: at the start on the wreck cay, after the first crossing to the village (landed at the dock, walked up to the village, where a person names the three islands nearest), after ten islands landed on and climbed, and with the whole chart unlocked; it prints each sheet's span, its step and redraws, the knotted cord's reading in days, the least island size, the names written, the saved chart's size, what keeping the chart costs while sailing and the deeds the chart tells home's asks (ChartDeeds).
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -22,6 +22,8 @@ public static class ChartTool
         public long looks, marks;
         public double lookMs, markMs;
         public int hops;
+        public ChartDeeds deeds;
+        public readonly SortedDictionary<int, int> sighted = new(), shore = new(), reached = new();
     }
 
     public static int Main(int seed, string voyage, string folder, bool made)
@@ -55,6 +57,7 @@ public static class ChartTool
     public static Voyage Begin(int seed, bool made)
     {
         var v = new Voyage { seed = seed, chart = new Chart(seed) };
+        v.deeds = new ChartDeeds(v.chart);
         var home = IslandPlan.Home(seed);
         v.places.Add(new ChartPlace { key = 1, x = Mathf.RoundToInt(home.village.x), y = Mathf.RoundToInt(home.village.y) });
         if (made)
@@ -126,7 +129,7 @@ public static class ChartTool
     {
         var home = IslandPlan.Home(v.seed);
         Sail(v, home.DockHead, false);
-        v.chart.Landed(home.DockHead);
+        Land(v, home.DockHead);
         v.chart.Visited(v.places[0]);
         Stroll(v, home, home.DockHead, home.village);
         var found = new List<IslandPlan>();
@@ -136,6 +139,31 @@ public static class ChartTool
         v.landed.Add(Chart.KeyOf(home.centre));
         v.landed.Add(Chart.KeyOf(IslandPlan.Wreck(v.seed).centre));
         v.chart.span.Settle();
+    }
+
+    static void Tell(Voyage v)
+    {
+        foreach (var d in v.deeds.Look(0.0))
+        {
+            var into = d.kind == DeedKind.Sighted ? v.sighted : d.kind == DeedKind.Charted ? v.shore : v.reached;
+            into[d.where] = into.GetValueOrDefault(d.where) + d.count;
+        }
+    }
+
+    static void Land(Voyage v, Vector2 at)
+    {
+        v.chart.Landed(at);
+        v.deeds.Landed(at);
+        Tell(v);
+    }
+
+    static string Deeds(Voyage v)
+    {
+        Tell(v);
+        bool right = v.sighted.Count == v.chart.islands.Count && v.sighted.Values.All(n => n == 1) && v.shore.Values.All(n => n <= ChartDeeds.WholeShore)
+            && v.chart.islands.Values.All(i => v.shore.GetValueOrDefault(v.deeds.PlaceOf(i.key)) == ChartDeeds.ShoreDrawn(i));
+        var part = v.shore.Where(s => s.Value < ChartDeeds.WholeShore).Select(s => $"{s.Key} {s.Value}");
+        return $"{v.sighted.Count} sighted, each once; the whole shore of {v.shore.Values.Count(n => n == ChartDeeds.WholeShore)}, part of {string.Join(", ", part.DefaultIfEmpty("none"))}; {v.reached.Values.Sum()} landings at {string.Join(", ", v.reached.Keys)}{(right ? "" : "; WRONG beside the chart")}";
     }
 
     static void Stroll(Voyage v, IslandPlan plan, Vector2 from, Vector2 to)
@@ -180,6 +208,7 @@ public static class ChartTool
             }
             v.at = p;
             v.chart.Advance(SailStep / 2f);
+            Tell(v);
         }
         v.at = to;
         return false;
@@ -232,7 +261,7 @@ public static class ChartTool
             }
             IslandPlan.Near(v.seed, v.at, 1f, found);
             var under = found.OrderByDescending(p => p.Height(v.at)).First();
-            v.chart.Landed(v.at);
+            Land(v, v.at);
             v.landed.Add(Chart.KeyOf(under.centre));
             v.landed.Add(Chart.KeyOf(next.centre));
             Climb(v, under);
@@ -257,6 +286,7 @@ public static class ChartTool
         string cord = $"{picture.cordKnots} days' sail ({picture.cordMetres / 1000f:0.0} km), a knot each {picture.knotMetres / 1000f:0.00} km, {picture.knotMetres / picture.metresAPixel:0} px";
         int named = c.islands.Values.Count(i => i.named);
         Console.WriteLine($"| {stage} | {picture.spanWidth / 1000f:0.00} km | {(c.span.joined ? "joined" : c.span.step.ToString())} | {c.span.redraws} | {picture.spanWidth / World.Around:0.000} | {cord} | {counts[1]}, {counts[2]}, {counts[3]}, {counts[4]}; {named} named | {c.sea.Count} | {saved.Length / 1024f:0.0} KB | {cost} |");
+        if (!c.whole) Console.WriteLine($"  the deeds so far: {Deeds(v)}");
         c.Known(out var box);
         Console.WriteLine($"  known: {(box.xMax - box.xMin) / 1000f:0.0} x {(box.yMax - box.yMin) / 1000f:0.0} km; the span {picture.spanWidth / 1000f:0.0} x {picture.spanWidth / c.settings.aspect / 1000f:0.0} km");
         Console.WriteLine($"  the sheet {picture.width} x {picture.height} px, {picture.metresAPixel:0.0} m a pixel; the least island {picture.leastIslandPixels:0.0} px ({picture.leastIslandPixels * picture.metresAPixel:0} m)");
