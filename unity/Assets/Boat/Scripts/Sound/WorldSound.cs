@@ -9,6 +9,7 @@ public class WorldSound : MonoBehaviour
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
     public const float FireLevel = WorldRecipes.FireLevel, BankedShare = WorldRecipes.BankedShare, SurfLevel = WorldRecipes.SurfLevel, CryLevel = WorldRecipes.CryLevel, CriesWithin = WorldRecipes.CriesWithin, ColoniesWithin = WorldRecipes.ColoniesWithin;
+    const int CrowdCallers = 26;
     public const float FallsLevel = WorldRecipes.FallsLevel, FallsNear = WorldRecipes.FallsNear, FallsFar = WorldRecipes.FallsFar, FallsSteep = WorldRecipes.FallsSteep, StreamLevel = WorldRecipes.StreamLevel, StreamNear = WorldRecipes.StreamNear, StreamFar = WorldRecipes.StreamFar;
 
     readonly List<Voice> fires = new();
@@ -109,7 +110,7 @@ public class WorldSound : MonoBehaviour
             }
             var (at, size) = village.FireAt(i);
             fires[i].source.transform.position = at;
-            fires[i].source.volume = FireLevel * size * (i >= village.Hearths || village.Lit ? 1f : BankedShare);
+            fires[i].source.volume = FireLevel * size * (i >= village.Hearths || village.Lit ? 1f : BankedShare) * (i == 0 ? Mathf.Lerp(1f, Village.LidHush, Village.Lid) : 1f);
         }
     }
 
@@ -279,7 +280,7 @@ public class WorldSound : MonoBehaviour
         foreach (var colony in colonies)
         {
             float storm = theSky.Here ? theSky.StormAt(new Vector2(colony.roost.x, colony.roost.z)) : 0f;
-            int n = Mathf.Min(colony.count, 10);
+            int n = Mathf.Min(colony.count, colony.crowd > 1 ? CrowdCallers : 10), first = colony.crowd > 1 ? colony.count - n : 0;
             for (int i = 0; i < n; i++)
             {
                 uint h = Hash((uint)colony.seed, (uint)i);
@@ -291,8 +292,8 @@ public class WorldSound : MonoBehaviour
                 if (seen && was == beat) continue;
                 cried[key] = beat;
                 if (!seen) continue;
-                var at = colony.At(i, hour, clock, storm);
-                if (at.doing == BirdDoing.Roosting || at.doing == BirdDoing.Sheltering) continue;
+                var at = colony.At(first + i, hour, clock, storm, colony.Now(hour, clock, storm, null, Hushes.Over(colony.island, clock)));
+                if (at.doing == BirdDoing.Roosting || at.doing == BirdDoing.Sheltering || at.doing == BirdDoing.Silent || at.doing == BirdDoing.Flat) continue;
                 if ((at.at - ear).magnitude > CriesWithin) continue;
                 if (at.doing != BirdDoing.Alarmed && (h >> 20) % 3u == beat % 3) continue;
                 int kind = colony.kind.name.Contains("frigate") || colony.kind.hunter ? 2 : colony.kind.name.Contains("booby") ? 1 : 0;

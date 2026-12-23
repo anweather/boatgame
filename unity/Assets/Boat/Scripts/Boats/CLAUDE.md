@@ -311,6 +311,8 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   storm over the village with the raft tied (or laid untied) at the dock:
   its greatest tilt and roll, the bow's distance from the post, whether it
   capsized or the line let go, and whether the player stayed aboard.
+- **Its passengers' weight (#1627):** `Boat.Passengers`, a weight and a place each, weighed as the crew's are but never counted as crew
+  (nobody's hands; a moored ship goes on resting): the village's people and their things (`../City/Game/AboardInPlay.cs`).
 - **Its crew's weight (B27):** 75 kg each, weighed where they stand, their
   middle 0.55 m over the deck as they kneel, 0.36 sitting and 0.14 lying (`ICrew.Place`, `ICrew.High`,
   B120), a place off the deck taken as on its nearest edge (`BoatWeight.OnDeck`, B180); the hull's own
@@ -1070,7 +1072,7 @@ holds her plan's sum, her triangles (60,000 outside, 40,000 inside, whatever she
 **In play** (compiled against Unity's own assemblies, not yet seen in Unity; `core/Tests.Boats/ShipInPlayTests.cs`):
 
 - **Her story** (`ShipStory`, `ShipLook.Story`): her name, the keepsakes of the cities she has called at, the last night, the pieces paid
-  for and at whose yard. New until her first call, lived in after it. One line of text, saved (`SaveGame.shipStory`, version 37) and shared
+  for and at whose yard. New until her first call, lived in after it. One line of text, saved (`SaveGame.shipStory`, version 36) and shared
   (`NetBoat`'s `story`, through `BoatSharing`); any change draws her again. The Debug page has rows for the next keepsake,
   the last night and new; `-ship-made lived-in` or `-ship-made last-night` starts her there, for the tools.
 - **Laid and drawn:** `ShipLaid` (a worker) parts her pieces by what they move with and her insides by room; `ShipMadeShown` makes the meshes 8

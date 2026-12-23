@@ -39,6 +39,14 @@ public static class WeatherHere
         return winds[winds.Length - 1];
     }
 
+    public static float SizeBlowing(float strength)
+    {
+        if (strength <= StormWinds[0]) return 0f;
+        for (int i = 1; i < StormWinds.Length; i++)
+            if (strength <= StormWinds[i]) return Mathf.Lerp(StormSizes[i - 1], StormSizes[i], (strength - StormWinds[i - 1]) / (StormWinds[i] - StormWinds[i - 1]));
+        return 1f;
+    }
+
     public static SeaWeather Felt(SeaWeather w, Vector2 wind, WeatherCells.Local h, float calm, int seed, double weather, PaceSettings pace)
     {
         w = Swells.WithFar(w, seed, weather, pace[Storms.SwellStrength]);

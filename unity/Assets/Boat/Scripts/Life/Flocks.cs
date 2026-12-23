@@ -127,7 +127,7 @@ public sealed class Flocks
         var colony = f.colony;
         var kind = colony.kind;
         Vector2? prey = f.robs != null ? f.robs.Ground(clock) : null;
-        var shared = colony.Now(hour, clock, f.storm, prey);
+        var shared = colony.Now(hour, clock, f.storm, prey, Hushes.Over(colony.island, clock));
         float within = drawWithin * drawWithin, turned = 1f - Mathf.Exp(-dt * 6f);
         for (int i = 0; i < colony.count; i++)
         {

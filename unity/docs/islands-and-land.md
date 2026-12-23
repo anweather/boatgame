@@ -272,6 +272,8 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   sign. `HandIn(world, isle)` hands its ground to the plan; do not call it before the arch is drawn, or the way in is a gap.
   Tests: `EveningDoorTests`, `EveningDoorPlaceTests`, `EveningDoorSeenTests` (the ship, the sun, the wind); tool `evening-door
   place|chart`; study `docs/design/studies/evening-door/`.
+  **The new home on it** (#1631, `-new-home`, off): `City/Game/CLAUDE.md`, "The new home rising"; its trees keep off what stands or will by `KeptLand.clear`, its
+  trodden ground is coloured as the island is raised (`NewHomeLaid.Worn`), so ways worn since show when one comes back.
   **Its broken rock** (#1660, `-evening-door-rock`, off; `MadeIslands/EveningDoorInPlay` hands the island and rock in as the game loads): `DoorRock` (`LandPlan/`) reads `rock.bin`, made by
   `core/Experiments/E1660Door` in about 8.5 minutes and kept in git (`StreamingAssets/EveningDoor/`): 48 m cubes of skin at four finenesses, the whole ring once for the far view, the
   feet's skin, the stones, and the ground's heights where the rock changes them (`Ground(p, out height, out rocky)`; where all four
@@ -319,6 +321,9 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   stall's rules are `Asks/HomesStall`, called by nothing yet, as home's. **The near isle can stand on it:** give `SmallPlace` its settlement
   plan and ground and hand that to `SmallPlaceShown`; its `ILaidLand`, its people and its raft stay its own. `HomesLandTests`,
   `HomesAliveTests`, `HomesStallTests`; counts `islands homes-counted`; pictures `tools/views/near/island-homes-views.txt`.
+- **A village in all weathers (`-village-weather`, off; compiled, not yet seen).** Home, the near isle and the ordinary islands' homes by the same lines:
+  nobody walks through anybody, a shower is lived hour by hour, somebody watches in fog. Home alone has the hour before a storm, its sounds and its
+  taken-in mats drawn; the near isle has the lid on its fire; both and the ordinary homes have wet ground. `City/Game/CLAUDE.md` says what is where.
 - **The forest island (B147; GLOSSARY: forest island).** `IslandPlan.Forest(seed)`, one plan a seed, kept (as
   `Wreck`): kind `IslandKind.Tall`, its ground made by `TallLand` (the same file), which `Shape` hands it to; no flax
   (`Flax.Grows` wants `High`), no palms, no reef, no land or sea breeze yet (`LandAndSeaBreeze.Share` gives a new kind
@@ -1219,7 +1224,7 @@ as they were. Every copy of the game in a crew must start alike: the trunks are 
   `core/Tests.Integration.Islands/IslandPlantsTests` holds the island's own plants under home's in every way looked all along the
   footpath. Inside a palm isle's thickest grove the game's own palms, as they are today, take it to 122k near.
 - **Pictures without Unity:** `tools/ashore-bench/`; kept in `docs/design/studies/ashore/`.
-- **What moves on them:** `../Assets/Boat/Scripts/Life/CLAUDE.md`, "The animals ashore" (`-animals-ashore`, off).
+- **What moves on them:** `../Assets/Boat/Scripts/Life/CLAUDE.md`, "The animals ashore" (`-animals-ashore`, off); on the island of dinosaurs, `../Assets/Boat/Scripts/Legend/CLAUDE.md` (`-dinosaurs`, off).
 - **Still painted ground:** faces steeper than 2.3, the clearing kept round a landing, the ground kept for a settlement that is not yet built, and the cities'
   islands.
 

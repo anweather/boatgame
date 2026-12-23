@@ -65,7 +65,7 @@ public static class PlaceSolids
 
     static readonly HashSet<string> soft = new()
     {
-        CityLooks.Rope, CityLooks.Linen, CityLooks.Cloth, CityLooks.SailLook, CityLooks.Net, CityLooks.Mat, CityLooks.HomeStraw, CityLooks.HomeThatch, CityLooks.HomeGrey, CityLooks.HomeDark, CityLooks.Glow, CityLooks.SmokeHole, CityLooks.HomeFlameLow, CityLooks.HomeFlameHigh, CityLooks.Leaf, CityLooks.LeafLight, CityLooks.LeafDeep,
+        CityLooks.Rope, CityLooks.Linen, CityLooks.Cloth, CityLooks.SailLook, CityLooks.Net, CityLooks.Mat, CityLooks.HomeStraw, CityLooks.HomeThatch, CityLooks.HomeGrey, CityLooks.HomeDark, CityLooks.Glow, CityLooks.SmokeHole, CityLooks.HomeFlameLow, CityLooks.HomeFlameHigh, CityLooks.Leaf, CityLooks.LeafLight, CityLooks.LeafDeep, CityLooks.CrownTop, CityLooks.CrownUnder,
         CityLooks.WhiteFeather, CityLooks.BoneHide, CityLooks.DarkHide, CityLooks.PaleHide, CityLooks.Fur, CityLooks.KelpThatch, CityLooks.DarkKelp, CityLooks.OilFlame, CityLooks.Ember, CityLooks.ShipCanvas, CityLooks.ShipCanvasOld, CityLooks.Herb, CityLooks.Moss,
     };
 

@@ -11,6 +11,9 @@ public class LifePart : ScenePart
         new GameObject("Birds").AddComponent<Birds>().material = Instanced("Bird", "Boat/Bird");
         new GameObject("Reef").AddComponent<Reef>().shader = Shader.Find("Boat/Reef");
         new GameObject("Animals ashore").AddComponent<AshoreAnimals>().material = Mat("Ashore", Shader.Find("Boat/Ashore"), Color.white);
+        var whales = new GameObject("Whales").AddComponent<Whales>();
+        whales.whale = Shader.Find("Boat/Whale");
+        whales.spout = Shader.Find("Boat/WhaleSpout");
         new GameObject("Fish").AddComponent<Fish>().material = Instanced("Fish", "Boat/Fish");
     }
 

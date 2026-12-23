@@ -43,6 +43,9 @@
 #   legend   the three creatures of legend that are met (K43 to K45, D37): the giant bird's shadow, the one island's dinosaurs and the
 #            unicorn's tracks, as plain sums of the seed, the clock and the weather over the island maker's ground: where each is, when,
 #            and the sign it gives
+#   dinosaurs the island of dinosaurs in play (K44, #1634): what the legends' sums say drawn on the raised island, their sounds
+#            asked for, and the pack's hunt run by the machine that masters the place
+#   legendshown the creatures of legend in play (#1633, #1635): the shadow, the hush, the marks and the trodden grass shown from the legend's sums on the islands as raised
 #   save     the saved game as plain values and its stores, the loose things' and the flax's records in it
 #   air      the air's sums (R15): the air between the eye and what it sees, the far haze's ring, the atmosphere's tables, the
 #            clouds' shadows as the shaders read them, and the one writer of each into the drawing; using only world
@@ -84,7 +87,9 @@ module talk     uses world goals
 module citykindfaces uses world
 module kit      uses world materials citykindfaces
 module islandmaker uses world landplan paths citykindfaces materials kit
-module legend   uses world landplan sky islandmaker
+module legend   uses world landplan sky air islandmaker
+module dinosaurs uses world landplan sky air islandmaker legend land
+module legendshown uses world landplan sky air islandmaker legend land life look
 module citykind uses world citykindfaces islandmaker talk goals
 module chart    uses world landplan goals
 module asks     uses world landplan goals chart kit materials
@@ -102,9 +107,9 @@ module life     uses world landplan sky air far sea look land patches boatplan
 module boats    uses world landplan save sky air far sea ice look land patches boatplan materials kit
 module ship     uses world landplan save sky air far sea look land boats patches boatplan kit
 module meteor   uses world landplan save sky air far sea ice look land boats patches strike boatplan materials
-module city     uses world landplan paths save sky air far sea look land islandmaker boats talk goals people boatplan citykindfaces citykind materials kit
+module city     uses world landplan paths save sky air far sea look land islandmaker boats talk goals people boatplan citykindfaces citykind materials kit patches
 module trade    uses world landplan goals asks sky land islandmaker boats talk city materials kit
-module player   uses world people landplan save sky air far sea ice look land life boats ship patches chart boatplan materials planfaces
+module player   uses world people landplan dinosaurs save sky air far sea ice look land life boats ship patches chart boatplan materials planfaces
 module sound    uses world landplan sky air far sea land life boats ship player patches boatplan
 module net      uses world landplan save sky air far sea ice look land life boats ship player people sound patches chart meteor boatplan menu
 module menu     uses world landplan save sky air far sea ice look land life boats ship player sound patches chart city boatplan
@@ -148,8 +153,10 @@ assembly Boat.Legend      Scripts/Legend/       legend
 assembly Boat.Look        Scripts/Look/         look
 assembly Boat.BoatPlan    Scripts/BoatPlan/     boatplan
 assembly Boat.Land        Scripts/Land/         land +Boat.KitDrawn +Unity.InputSystem +Unity.Collections +Unity.Mathematics
+assembly Boat.LegendDrawn Scripts/Legend/Drawn/ dinosaurs +Boat.MadeIslands
 assembly Boat.Life        Scripts/Life/         life
-assembly Boat.Parts       Editor/Parts/         +Boat.World +Boat.Materials +Boat.LandPlan +Boat.Air +Boat.Far +Boat.Sky +Boat.Sea +Boat.Ice +Boat.Look +Boat.Patches +Boat.Save +Boat.Games +Boat.BoatPlan +Boat.Land +Boat.Life +Boat.Boats +Boat.IslandMaker +Boat.MadeIslands +Boat.CityFaces +Boat.CityScene +Boat.City +Boat.Player +Boat.Sound +Boat.Meteor +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime
+assembly Boat.LegendShown Scripts/Legend/Shown/ legendshown +Boat.MadeIslands +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime
+assembly Boat.Parts       Editor/Parts/         +Boat.World +Boat.Materials +Boat.LandPlan +Boat.Air +Boat.Far +Boat.Sky +Boat.Sea +Boat.Ice +Boat.Look +Boat.Patches +Boat.Save +Boat.Games +Boat.BoatPlan +Boat.Land +Boat.Life +Boat.LegendDrawn +Boat.LegendShown +Boat.Boats +Boat.IslandMaker +Boat.MadeIslands +Boat.CityFaces +Boat.CityScene +Boat.City +Boat.Player +Boat.Sound +Boat.Meteor +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime
 assembly Boat.Boats       Scripts/Boats/        boats ship +Boat.KitDrawn
 assembly Boat.CityLook    Scripts/City/Look/    +Boat.World +Boat.IslandMaker +Boat.CityKindFaces +Boat.Kit +Boat.KitDrawn
 assembly Boat.CityFaces   Scripts/City/Faces/   +Boat.World +Boat.IslandMaker
@@ -193,6 +200,9 @@ place Scripts/Sea/Editor/   Boat.Parts
 place Scripts/Sky/Editor/   Boat.Parts
 place Scripts/Land/Editor/  Boat.Parts
 place Scripts/Life/Editor/  Boat.Parts
+place Scripts/Legend/Drawn/Editor/ Boat.Parts
+place Scripts/Legend/Editor/ Boat.Parts
+place Scripts/Legend/Shown/ Boat.LegendShown
 place Scripts/Boats/Editor/ Boat.Parts
 place Scripts/City/Editor/  Boat.Parts
 place Scripts/Play/Editor/  Boat.Parts
@@ -253,6 +263,9 @@ Scripts/CityKinds/                 citykind
 Scripts/CityKinds/Faces/           citykindfaces
 Scripts/Kit/                       kit
 Scripts/Legend/                    legend
+Scripts/Legend/Drawn/              dinosaurs
+Scripts/Legend/Drawn/Editor/       editor
+Scripts/Legend/Shown/              legendshown
 Scripts/Paths/                     paths
 Scripts/LandPlan/                  landplan
 Scripts/ValleyChem/                valleychem

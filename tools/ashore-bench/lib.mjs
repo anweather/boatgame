@@ -45,7 +45,7 @@ export function options(args) {
   for (let s = value('set'); s; s = value('set')) sets[s.split('=')[0]] = s.split('=')[1].split(',').map(Number);
   const o = {
     eyes: value('eyes', 'landing,in100,wood,top,far').split(','), size: value('size', '960x540').split('x').map(Number), fov: Number(value('fov', 60)), hour: value('hour', '10'), weather: value('weather', 'humidity=0.45'),
-    wind: Number(value('wind', 5)), clock: Number(value('clock', 30)), name: value('name'), looks: value('looks', ''), leaf: Number(value('leaf', 0)), plants: flag('plants'), animals: value('animals'), film: value('film'), crew: value('crew'), beside: flag('beside'), laid: value('laid'), month: value('month'), keep: flag('keep'), sets,
+    wind: Number(value('wind', 5)), clock: Number(value('clock', 30)), name: value('name'), looks: value('looks', ''), leaf: Number(value('leaf', 0)), plants: flag('plants'), animals: value('animals'), beasts: value('beasts'), day: Number(value('day', 4)), rate: Number(value('rate', 10)), look: value('look'), shade: Number(value('shade', 50)), film: value('film'), crew: value('crew'), beside: flag('beside'), laid: value('laid'), month: value('month'), keep: flag('keep'), sets,
   };
   if (o.size.length !== 2 || o.size.some((v) => !(v > 0))) throw new Error('--size is <width>x<height>');
   if (!(o.fov > 0 && o.fov < 170)) throw new Error('--fov is in degrees');
@@ -54,4 +54,16 @@ export function options(args) {
   if (rest.length !== 3 || !(Number(rest[0]) > 0) || !(Number(rest[1]) > 0 || rest[1] === 'home')) throw new Error('draw needs a seed, an island\'s key and a folder');
   [o.seed, o.key, o.out] = [Number(rest[0]), rest[1] === 'home' ? 'home' : Number(rest[1]), resolve(rest[2])];
   return o;
+}
+
+export function filmOptions(args) {
+  const rest = [...args], given = {};
+  for (const [name, plain] of [['from', '0'], ['frames', '1'], ['rate', '8'], ['name', 'film'], ['fine', '1'], ['passing', '0']]) {
+    const i = rest.indexOf(`--${name}`);
+    given[name] = i < 0 ? plain : rest.splice(i, 2)[1];
+  }
+  const shot = rest.splice(2, 1)[0];
+  if (!shot || shot.startsWith('--')) throw new Error('film needs a seed, an island\'s key, a shot and a folder');
+  const o = { ...options(rest.includes('--size') ? rest : [...rest, '--size', '640x360']), shot, plants: true };
+  return { ...o, name: given.name, from: Number(given.from), frames: Number(given.frames), rate: Number(given.rate), passing: Number(given.passing), fine: Number(given.fine) };
 }

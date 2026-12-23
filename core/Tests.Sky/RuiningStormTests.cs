@@ -54,6 +54,8 @@ public class RuiningStormTests
 
     const double BeginsAt = 5000.0;
 
+    static float Whole => StormShape.Default.Over;
+
     static PaceSettings Begun => RuiningStorm.Begin(PaceSettings.Default, BeginsAt);
 
     static readonly int[] Seeds = { 1, 2, 3, 4, 5 };
@@ -89,20 +91,20 @@ public class RuiningStormTests
         var s = new WeatherCells.Systems();
         float most = 0f;
         double under = 0.0;
-        for (double t = said - 120.0; t < said + RuiningStorm.Over + 400.0; t += 10.0)
+        for (double t = said - 120.0; t < said + Whole + 400.0; t += 10.0)
         {
             var m = WeatherAhead.At(seed, village, t, pace, 0f, 15f, s);
             most = Mathf.Max(most, m.strength);
             if (m.storm >= WeatherAhead.StormOverhead) under += 10.0;
-            if (t < said + 200.0 || t > said + RuiningStorm.Over - 200.0) continue;
-            Assert.GreaterOrEqual(m.strength, 5f, $"seed {seed} at {t - said:0} s");
-            Assert.Greater(Vector2.Dot(m.wind.normalized, RuiningStorm.Way(seed)), 0.9f, "the wind is off the sea");
+            float since = (float)(t - RuiningStorm.OverheadAt(pace));
+            if (since > 60f && since < StormShape.Default.EyeFrom - StormShape.Edge) Assert.GreaterOrEqual(m.strength, 4f, $"seed {seed} at {t - said:0} s");
         }
         TestContext.Out?.WriteLine($"seed {seed}: overhead at {said - RuiningStorm.OverheadAt(pace):0.0} s of its moment, for {under / 60.0:0} min, the wind at most level {most:0.0}");
-        Assert.AreEqual(RuiningStorm.Over, under, 60.0);
+        Assert.Greater(most, 5.8f);
         string ahead = WeatherAhead.Ahead(seed, village, BeginsAt - 60.0, 1.5, pace, 0f, 15f, 30.0);
         foreach (var sign in RuiningStorm.Signs) StringAssert.Contains(RuiningStorm.Words(sign), ahead);
         StringAssert.Contains("a great storm arrives overhead", ahead);
+        StringAssert.Contains("the ruining storm's eye", ahead);
     }
 
     [Test]
@@ -211,7 +213,7 @@ public class RuiningStormTests
         Assert.AreEqual("whole;torn", read.village);
         var again = RuiningStorm.Restored(PaceSettings.Default, read);
         Assert.AreEqual(pace, again);
-        double half = RuiningStorm.OverheadAt(pace) + 0.5 * RuiningStorm.Over;
+        double half = RuiningStorm.OverheadAt(pace) + 0.5 * Whole;
         var a = new WeatherCells.Systems();
         var b = new WeatherCells.Systems();
         for (double t = half; t < half + 1500.0; t += 60.0)

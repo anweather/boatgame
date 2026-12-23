@@ -5,7 +5,7 @@ using UnityEngine;
 [System.Serializable]
 public class SaveGame
 {
-    public const int Version = 38;
+    public const int Version = 42;
     public const string Newer = "This save is from a newer Boat. Start Boat again to update.";
     public const string WillNotRead = "Your save could not be read";
     public const string NothingSaved = "Nothing saved yet.";
@@ -98,6 +98,9 @@ public class SaveGame
     public string spoken = "";
     public string shipStory = "";
     public string asks = "";
+    public string song = "";
+    public string newHome = "";
+    public string carried = "";
 
     [System.Serializable]
     public class Beginning
@@ -179,20 +182,24 @@ public class SaveGame
     public bool ChafeKept => version >= 32;
     public bool IceAboardKept => version >= 34;
     public bool RoguesKept => version >= 35;
-    public bool SpokenKept => version >= 36;
-    public bool ShipStoryKept => version >= 37;
+    public bool SpokenKept => version >= 38;
+    public bool ShipStoryKept => version >= 36;
 
-    public int Lifted(System.Func<Vector3, Vector3> onto)
+    public int Lifted(System.Func<Vector3, Vector3> onto) => Lifted(onto, onto);
+
+    public int Lifted(System.Func<Vector3, Vector3> onto, System.Func<Vector3, Vector3> afloat)
     {
         int moved = 0;
-        Vector3 Lift(Vector3 at)
+        Vector3 By(System.Func<Vector3, Vector3> way, Vector3 at)
         {
-            var to = onto(at);
+            var to = way(at);
             if (to != at) moved++;
             return to;
         }
-        if (raftThere) raftAt = Lift(raftAt);
-        if (anchorOut > 0f) anchorStone = Lift(anchorStone);
+        Vector3 Lift(Vector3 at) => By(onto, at);
+        Vector3 Boat(Vector3 at) => By(afloat, at);
+        if (raftThere) raftAt = Boat(raftAt);
+        if (anchorOut > 0f) anchorStone = Boat(anchorStone);
         standing = Lift(standing);
         if (castaway?.partAt != null)
             for (int i = 0; i < castaway.partAt.Length; i++) castaway.partAt[i] = Lift(castaway.partAt[i]);
@@ -208,14 +215,14 @@ public class SaveGame
         }
         foreach (var r in ownRafts)
         {
-            r.at = Lift(r.at);
-            if (r.anchorOut > 0f) r.anchorStone = Lift(r.anchorStone);
+            r.at = Boat(r.at);
+            if (r.anchorOut > 0f) r.anchorStone = Boat(r.anchorStone);
         }
-        if (shipLaid) shipAt = Lift(shipAt);
-        if (shipConeOut > 0f) shipCone = Lift(shipCone);
-        if (shipAnchorOut > 0f) shipAnchorStone = Lift(shipAnchorStone);
-        if (canoeLaid) canoeAt = Lift(canoeAt);
-        if (canoeLaid && canoeAnchorOut > 0f) canoeAnchorStone = Lift(canoeAnchorStone);
+        if (shipLaid) shipAt = Boat(shipAt);
+        if (shipConeOut > 0f) shipCone = Boat(shipCone);
+        if (shipAnchorOut > 0f) shipAnchorStone = Boat(shipAnchorStone);
+        if (canoeLaid) canoeAt = Boat(canoeAt);
+        if (canoeLaid && canoeAnchorOut > 0f) canoeAnchorStone = Boat(canoeAnchorStone);
         return moved;
     }
 
@@ -252,6 +259,9 @@ public class SaveGame
         spoken ??= "";
         shipStory ??= "";
         asks ??= "";
+        song ??= "";
+        newHome ??= "";
+        carried ??= "";
         foreach (var c in crew) c.boat ??= "";
         foreach (var l in loose) l.boat ??= "";
         if (version < 7) loomSince = world;
@@ -259,6 +269,8 @@ public class SaveGame
         if (version < 8) weather.AddRange(PaceRecord.NamedIn(PaceRecord.Inside(json, "pace")));
         return this;
     }
+
+    public static string WithNoSong(string json) => System.Text.RegularExpressions.Regex.Replace(json, ",\\s*\"(song|newHome|carried)\":\\s*\"\"", "");
 
     public static string BackupOf(string name)
     {
@@ -272,8 +284,10 @@ public class SaveGame
         store.Put(tmp, format.Write(save));
         if (store.Has(name))
         {
-            if (Parse(store.Text(name), format, out string problem) != null)
+            if (Parse(store.Text(name), format, out string problem) is { } before)
             {
+                string kept = KeptFrom(name, before);
+                if (before.version < Version && !store.Has(kept)) store.Copy(name, kept);
                 string bak = BackupOf(name);
                 if (store.Has(bak) && Parse(store.Text(bak), format, out string bakProblem) == null) store.Move(bak, Aside(store, bak, bakProblem));
                 store.Copy(name, bak);
@@ -282,6 +296,14 @@ public class SaveGame
             else store.Move(name, Aside(store, name, problem));
         }
         store.Move(tmp, name);
+    }
+
+    public static string KeptFrom(string name, SaveGame older)
+    {
+        string by = string.IsNullOrEmpty(older.game) ? "v" + older.version : older.game;
+        foreach (char c in "\\/:*?\"<>|") by = by.Replace(c, '-');
+        int dot = name.LastIndexOf('.');
+        return dot > 0 ? name.Substring(0, dot) + ".from-" + by + name.Substring(dot) : name + ".from-" + by;
     }
 
     public static string AsideOf(string name, string problem, int n = 1)

@@ -39,6 +39,7 @@ public sealed partial class TroddenBitsStep : RaisingStep
 
     public override void EveryFrame(Islands islands)
     {
+        LooksCompiled.Trodden(TroddenLook.Shown);
         if (TroddenLook.Shown) Shader.SetGlobalVector(WetId, new Vector4(TroddenLook.Wet.x, TroddenLook.Wet.y, TroddenLook.Wet.z, 1f));
     }
 

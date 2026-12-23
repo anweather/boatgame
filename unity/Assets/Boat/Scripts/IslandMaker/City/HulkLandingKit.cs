@@ -641,6 +641,8 @@ public static class HulkLandingKit
         HulkShapes.Ribbon(g, h, from, to, s => level(s) + high - 0.09f, 0.09f, 0f, look, null, 1.2f, 0.12f);
         g.shown = GrownShown.Whole;
         foreach (float hand in new[] { -1f, 1f })
+            for (float s = from; s < to - 0.1f; s += 1.2f) g.Rail(h.Skin(s, level(s), hand, -0.06f), h.Skin(Mathf.Min(to, s + 1.2f), level(Mathf.Min(to, s + 1.2f)), hand, -0.06f), high);
+        foreach (float hand in new[] { -1f, 1f })
             for (float s = from + 0.1f; s < to; s += 0.36f) RigShapes.Spar(g, h.Skin(s, level(s), hand, -0.06f), h.Skin(s, level(s) + high, hand, -0.06f), 0.07f, 0.07f, look, 5);
         g.shown = GrownShown.Always;
     }
@@ -1322,6 +1324,7 @@ public static class HulkLandingKit
         {
             RigShapes.Beam(g, OldTar, foot + side * s * wide, head + side * s * wide, 0.07f, 0.24f);
             if (!rail) continue;
+            g.Rail(foot + side * s * wide, head + side * s * wide);
             foreach (float t in new[] { 0.02f, 0.5f, 0.98f }) RigShapes.Spar(g, Vector3.Lerp(foot, head, t) + side * s * wide, Vector3.Lerp(foot, head, t) + side * s * wide + Vector3.up * 1f, 0.07f, 0.06f, OldPlank, 5);
             RigShapes.Line(g, foot + side * s * wide + Vector3.up * 0.95f, head + side * s * wide + Vector3.up * 0.95f, 0.06f, 0.05f, 4);
         }

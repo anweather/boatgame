@@ -1,0 +1,85 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using UnityEngine;
+
+// The ground under a place for the walk page: its heights and its colours on two grids, half a metre apart round the town and two metres apart out to the ground's edge, each number said as how far it lies from what its neighbours make likely.
+public sealed class Land
+{
+    const float Fine = 0.5f, Coarse = 2f, HighStep = 0.01f;
+    const int Shades = 63;
+
+    sealed class Grid
+    {
+        public string name;
+        public float x, z, step;
+        public int wide, deep;
+        public byte[] heights, colours;
+    }
+
+    readonly List<Grid> grids = new();
+    readonly ITestGround ground;
+
+    public Land(MadePlace place, SettlementPlan plan, ITestGround ground, float beyond)
+    {
+        this.ground = ground;
+        var at = plan.buildings.Select(b => b.at).ToList();
+        float x0 = at.Min(p => p.x) - beyond, x1 = at.Max(p => p.x) + beyond, z0 = at.Min(p => p.y) - beyond, z1 = at.Max(p => p.y) + beyond;
+        float Down(float v) => Mathf.Clamp(Mathf.Floor(v / Coarse) * Coarse, 0f, ground.Size);
+        grids.Add(Made("fine", Down(x0), Down(z0), Down(x1 + Coarse), Down(z1 + Coarse), Fine));
+        grids.Add(Made("coarse", 0f, 0f, ground.Size, ground.Size, Coarse));
+    }
+
+    Grid Made(string name, float x0, float z0, float x1, float z1, float step)
+    {
+        var g = new Grid { name = name, x = x0, z = z0, step = step, wide = Mathf.RoundToInt((x1 - x0) / step) + 1, deep = Mathf.RoundToInt((z1 - z0) / step) + 1 };
+        var high = new int[g.wide * g.deep];
+        var shade = new int[4][];
+        for (int c = 0; c < 4; c++) shade[c] = new int[high.Length];
+        _ = ground.Height(x0, z0);
+        _ = TestGrounds.LookAt(ground, x0, z0);
+        var bed = ground.Palette.bed;
+        Parallel.For(0, g.deep, j =>
+        {
+            for (int i = 0; i < g.wide; i++)
+            {
+                float x = Mathf.Min(x0 + i * step, ground.Size - 0.01f), z = Mathf.Min(z0 + j * step, ground.Size - 0.01f), h = ground.Height(x, z);
+                high[j * g.wide + i] = Mathf.RoundToInt(h / HighStep);
+                var look = h < ground.Water - 1.5f ? default : TestGrounds.LookAt(ground, x, z);
+                var c = h < ground.Water - 1.5f ? bed : ground.Palette.Of(look);
+                float grass = h < ground.Water + 0.05f ? 0f : look.Grass * (0.4f + 0.6f * look.lush);
+                int k = j * g.wide + i;
+                shade[0][k] = Of(c.r);
+                shade[1][k] = Of(c.g);
+                shade[2][k] = Of(c.b);
+                shade[3][k] = Mathf.RoundToInt(Mathf.Clamp01(grass) * 15f);
+            }
+        });
+        g.heights = Told(high, g.wide, true);
+        g.colours = shade.SelectMany(s => Told(s, g.wide, false)).ToArray();
+        return g;
+    }
+
+    static int Of(float c) => Mathf.RoundToInt(Mathf.Clamp01(c) * Shades);
+
+    static byte[] Told(int[] v, int wide, bool two)
+    {
+        var low = new byte[v.Length];
+        var high = new byte[two ? v.Length : 0];
+        for (int k = 0; k < v.Length; k++)
+        {
+            int left = k % wide > 0 ? v[k - 1] : k >= wide ? v[k - wide] : 0, up = k >= wide ? v[k - wide] : left, corner = k % wide > 0 && k >= wide ? v[k - wide - 1] : left;
+            int d = v[k] - (two ? left + up - corner : left);
+            uint z = (uint)((d << 1) ^ (d >> 31));
+            low[k] = (byte)z;
+            if (two) high[k] = (byte)(z >> 8);
+        }
+        return low.Concat(high).ToArray();
+    }
+
+    public object[] Said => grids.Select(g => (object)new { g.name, g.x, g.z, g.step, g.wide, g.deep, high = HighStep, shades = Shades }).ToArray();
+
+    public IEnumerable<(string, byte[])> Parts() => grids.SelectMany(g => new[] { ($"{g.name}-heights", g.heights), ($"{g.name}-colours", g.colours) });
+}

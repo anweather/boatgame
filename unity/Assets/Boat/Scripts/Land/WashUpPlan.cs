@@ -52,7 +52,7 @@ public static class WashUpPlan
     public static List<Shore> OrHome(int seed, List<Shore> found, out bool home)
     {
         home = found.Count == 0;
-        return home ? Shores(seed, IslandPlan.Home(seed).DockHead) : found;
+        return home ? Shores(seed, NewHomeKept.Where is { } moved ? moved.landing : IslandPlan.Home(seed).DockHead) : found;
     }
 
     public static List<Shore> Shores(int seed, Vector2 from, int bearings = 360, float reach = ShoreReach)

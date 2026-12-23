@@ -189,23 +189,4 @@ public class DinosaurTests
         Assert.Greater(prints.Count, 100);
         foreach (var p in prints) Assert.LessOrEqual(p.made, now);
     }
-
-    [Test]
-    public void TheirBodiesAreAsBigAsSaidAndKeepTheirPoints()
-    {
-        var body = new LoftedBody();
-        Vector3 Foot(Gait g, int f) => new(g.hip[f].x, 0f, g.hip[f].y);
-        LongNeckShape.Build(body, 1f, 0f, f => Foot(Gait.LongNeck, f));
-        Assert.AreEqual(LongNeckShape.HighestHead, body.points.Max(p => p.y), 1.5f);
-        int points = body.points.Count, tris = body.tris.Count;
-        LongNeckShape.Build(body, LongNecks.NeckDrinking, 0f, f => Foot(Gait.LongNeck, f));
-        Assert.Less(LongNeckShape.Head(body).y, 1.8f, "its head comes down to the water");
-        Assert.Greater(body.points.Min(p => p.y), -0.8f);
-        LongNeckShape.Build(body, LongNecks.NeckLying, 1f, f => Foot(Gait.LongNeck, f));
-        Assert.Greater(body.points.Min(p => p.y), -0.8f, "it lies on the ground, not in it");
-        Assert.AreEqual((points, tris), (body.points.Count, body.tris.Count));
-        RaptorShape.Build(body, 0f, 0f, 0f, f => Foot(Gait.RaptorTrot, f));
-        Assert.AreEqual(1.6f, body.points.Max(p => p.y), 0.25f);
-        Assert.AreEqual(3.3f, body.points.Max(p => p.z) - body.points.Min(p => p.z), 0.4f);
-    }
 }

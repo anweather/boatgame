@@ -1,0 +1,690 @@
+{
+ "size": "1280x720",
+ "lights": {
+  "noon": {
+   "sun": "52,215",
+   "sun-strength": 1.75,
+   "sun-colour": "1,0.95,0.86",
+   "high": "0.3,0.5,0.76",
+   "low": "0.72,0.82,0.88",
+   "glow": "0.35,0.3,0.2",
+   "haze": "1500,150",
+   "bias": 3,
+   "ripple": 1,
+   "sea": "0.1,0.2,0.215,0.1,0.2,0.215,1"
+  },
+  "low": {
+   "sun": "13,250",
+   "sun-colour": "1,0.7,0.43",
+   "sun-strength": 2,
+   "high": "0.31,0.42,0.63",
+   "low": "0.95,0.74,0.56",
+   "glow": "0.95,0.52,0.25",
+   "haze": "1100,120",
+   "lit": 0.6,
+   "bias": 3,
+   "ripple": 1,
+   "sea": "0.1,0.2,0.215,0.1,0.2,0.215,1"
+  },
+  "dusk": {
+   "sun": "4,290",
+   "sun-colour": "1,0.58,0.4",
+   "sun-strength": 0.35,
+   "sky": "0.27,0.33,0.44",
+   "side": "0.25,0.27,0.33",
+   "ground": "0.12,0.12,0.15",
+   "high": "0.12,0.22,0.38",
+   "low": "0.6,0.48,0.44",
+   "glow": "0.7,0.34,0.16",
+   "haze": "1100,150",
+   "lit": 2.4,
+   "bias": 3,
+   "ripple": 1,
+   "sea": "0.1,0.2,0.215,0.1,0.2,0.215,1"
+  },
+  "night": {
+   "sun": "34,140",
+   "sun-colour": "0.5,0.62,0.9",
+   "sun-strength": 0.22,
+   "sky": "0.12,0.15,0.25",
+   "side": "0.1,0.12,0.19",
+   "ground": "0.05,0.055,0.08",
+   "high": "0.03,0.045,0.1",
+   "low": "0.09,0.12,0.2",
+   "glow": "0.05,0.06,0.1",
+   "haze": "1100,150",
+   "lit": 2.4,
+   "bias": 3,
+   "ripple": 1,
+   "sea": "0.1,0.2,0.215,0.1,0.2,0.215,1"
+  }
+ },
+ "views": [
+  {
+   "name": "beach-gets-up",
+   "key": "ship-pier-played-last-furled-aboard-boarding",
+   "eye": [
+    -3.2,
+    1.2,
+    -27.5
+   ],
+   "at": [
+    -11,
+    -1.6,
+    -33.5
+   ],
+   "fov": 52,
+   "light": "low",
+   "hour": 9,
+   "time": 1.6,
+   "title": "The beach: a hand is raised and the first household gets up"
+  },
+  {
+   "name": "beach-walks",
+   "key": "ship-pier-played-last-furled-aboard-boarding",
+   "eye": [
+    -1.6,
+    0.6,
+    -24
+   ],
+   "at": [
+    -6.5,
+    -1.2,
+    -31
+   ],
+   "fov": 52,
+   "light": "low",
+   "hour": 9,
+   "time": 16,
+   "title": "Down to the pier, the old one on an arm"
+  },
+  {
+   "name": "gangway",
+   "key": "ship-pier-played-last-furled-aboard-boarding",
+   "eye": [
+    -8.6,
+    0.9,
+    7.4
+   ],
+   "at": [
+    -4.3,
+    -0.6,
+    1.2
+   ],
+   "fov": 55,
+   "light": "low",
+   "hour": 9,
+   "time": 46,
+   "title": "Up the gangway, the fire first"
+  },
+  {
+   "name": "deck-noon",
+   "key": "ship-way-played-last-aboard-deck",
+   "eye": [
+    3.0,
+    1.6,
+    6.2
+   ],
+   "at": [
+    -0.8,
+    -0.5,
+    1.8
+   ],
+   "fov": 66,
+   "light": "noon",
+   "hour": 11.98,
+   "time": 0,
+   "title": "Noon on deck: the bowl goes round"
+  },
+  {
+   "name": "deck-noon-high",
+   "key": "ship-way-played-last-aboard-deck",
+   "eye": [
+    0.4,
+    6.4,
+    -6.5
+   ],
+   "at": [
+    0,
+    -0.6,
+    3.4
+   ],
+   "fov": 62,
+   "light": "noon",
+   "hour": 12,
+   "time": 3,
+   "title": "The deck from the mizzen, noon"
+  },
+  {
+   "name": "points",
+   "key": "ship-way-played-last-aboard-deck",
+   "eye": [
+    -0.2,
+    3.1,
+    8.7
+   ],
+   "at": [
+    1.6,
+    2.3,
+    10.6
+   ],
+   "fov": 62,
+   "light": "noon",
+   "hour": 10,
+   "time": 8,
+   "title": "Somebody points before you see it"
+  },
+  {
+   "name": "dusk-song",
+   "key": "ship-way-played-last-aboard-evening",
+   "eye": [
+    -2.0,
+    1.0,
+    6.0
+   ],
+   "at": [
+    0.4,
+    -0.1,
+    3.4
+   ],
+   "fov": 58,
+   "light": "dusk",
+   "hour": 19.2,
+   "time": 14,
+   "title": "The second evening: she sings, others hum"
+  },
+  {
+   "name": "heap-night",
+   "key": "ship-way-played-last-aboard-night",
+   "eye": [
+    2.9,
+    1.9,
+    5.9
+   ],
+   "at": [
+    0,
+    -0.6,
+    3.8
+   ],
+   "fov": 56,
+   "light": "night",
+   "hour": 23,
+   "time": 0,
+   "title": "Asleep in a heap, the fire held"
+  },
+  {
+   "name": "below-night",
+   "key": "ship-way-played-last-aboard-under",
+   "eye": [
+    0.0,
+    -1.15,
+    1.4
+   ],
+   "at": [
+    0.4,
+    -2.1,
+    4.6
+   ],
+   "fov": 70,
+   "light": "night",
+   "hour": 23,
+   "time": 0,
+   "title": "Below by the lamp in heavy weather"
+  },
+  {
+   "name": "fresh-sea",
+   "key": "ship-way-played-last-aboard-fresh",
+   "eye": [
+    -1.2,
+    1.3,
+    6.3
+   ],
+   "at": [
+    0.4,
+    -0.4,
+    1.0
+   ],
+   "fov": 66,
+   "light": "low",
+   "hour": 10,
+   "time": 5.3,
+   "title": "A fresh sea: they hold on"
+  },
+  {
+   "name": "landing-side",
+   "key": "ship-played-last-furled-aboard-landing",
+   "eye": [
+    11,
+    -1.2,
+    -7.5
+   ],
+   "at": [
+    3.6,
+    -2.4,
+    2.2
+   ],
+   "fov": 52,
+   "light": "low",
+   "hour": 16,
+   "time": 14,
+   "title": "Over the side, the fire held high"
+  },
+  {
+   "name": "landing-shore",
+   "key": "ship-played-last-furled-aboard-landing",
+   "eye": [
+    43,
+    -0.6,
+    -9.5
+   ],
+   "at": [
+    29,
+    -3.0,
+    0.5
+   ],
+   "fov": 50,
+   "light": "low",
+   "hour": 16,
+   "time": 62,
+   "title": "Through the shallows, the old one on a back"
+  },
+  {
+   "name": "landing-sand",
+   "key": "ship-played-last-furled-aboard-landing",
+   "eye": [
+    47.5,
+    0.4,
+    -13
+   ],
+   "at": [
+    41,
+    -2.0,
+    -6
+   ],
+   "fov": 52,
+   "light": "low",
+   "hour": 16,
+   "time": 100,
+   "title": "Ashore: she sits down in the sand"
+  },
+  {
+   "name": "close-arm",
+   "key": "ship-pier-played-last-furled-aboard-boarding",
+   "eye": [
+    -8.6,
+    0.1,
+    -22
+   ],
+   "at": [
+    -5.6,
+    -0.2,
+    -24.6
+   ],
+   "fov": 40,
+   "light": "low",
+   "hour": 9,
+   "time": 24,
+   "title": "Two at a time down the pier"
+  },
+  {
+   "name": "close-pot-pair",
+   "key": "ship-pier-played-last-furled-aboard-boarding",
+   "eye": [
+    -8.8,
+    0.2,
+    -24.5
+   ],
+   "at": [
+    -5.6,
+    -0.3,
+    -22
+   ],
+   "fov": 40,
+   "light": "low",
+   "hour": 9,
+   "time": 30,
+   "title": "Their backs, going up the pier"
+  },
+  {
+   "name": "close-fire-gangway",
+   "key": "ship-pier-played-last-furled-aboard-boarding",
+   "eye": [
+    -6.6,
+    0.3,
+    5.0
+   ],
+   "at": [
+    -4.2,
+    0.1,
+    2.4
+   ],
+   "fov": 40,
+   "light": "low",
+   "hour": 9,
+   "time": 46.5,
+   "title": "The fire up the plank"
+  },
+  {
+   "name": "close-ring",
+   "key": "ship-way-played-last-aboard-deck",
+   "eye": [
+    -2.2,
+    0.9,
+    2.2
+   ],
+   "at": [
+    -0.1,
+    -0.2,
+    3.9
+   ],
+   "fov": 50,
+   "light": "noon",
+   "hour": 11.99,
+   "time": 6,
+   "title": "The ring at noon"
+  },
+  {
+   "name": "close-point",
+   "key": "ship-way-played-last-aboard-deck",
+   "eye": [
+    -0.6,
+    2.9,
+    11.5
+   ],
+   "at": [
+    1.5,
+    2.5,
+    10.1
+   ],
+   "fov": 40,
+   "light": "noon",
+   "hour": 10,
+   "time": 8,
+   "title": "The arm goes out"
+  },
+  {
+   "name": "close-hold",
+   "key": "ship-way-played-last-aboard-fresh",
+   "eye": [
+    -2.3,
+    0.9,
+    2.0
+   ],
+   "at": [
+    0,
+    -0.2,
+    3.9
+   ],
+   "fov": 50,
+   "light": "low",
+   "hour": 10,
+   "time": 5.3,
+   "title": "Holding on"
+  },
+  {
+   "name": "close-heap",
+   "key": "ship-way-played-last-aboard-night",
+   "eye": [
+    0.6,
+    1.7,
+    6.0
+   ],
+   "at": [
+    0.2,
+    -0.5,
+    4.0
+   ],
+   "fov": 50,
+   "light": "noon",
+   "hour": 23,
+   "time": 0,
+   "title": "The heap, by a noon light to see it by"
+  },
+  {
+   "name": "close-back",
+   "key": "ship-played-last-furled-aboard-landing",
+   "eye": [
+    29.5,
+    -1.4,
+    -4.6
+   ],
+   "at": [
+    30.6,
+    -2.4,
+    -1.0
+   ],
+   "fov": 45,
+   "light": "low",
+   "hour": 16,
+   "time": 62,
+   "title": "The old one on a back"
+  },
+  {
+   "name": "close-down",
+   "key": "ship-played-last-furled-aboard-landing",
+   "eye": [
+    8,
+    -0.4,
+    -1.5
+   ],
+   "at": [
+    4.0,
+    -1.6,
+    2.5
+   ],
+   "fov": 45,
+   "light": "low",
+   "hour": 16,
+   "time": 14,
+   "title": "Down her side with somebody on the back"
+  },
+  {
+   "name": "close-line",
+   "key": "ship-played-last-furled-aboard-landing",
+   "eye": [
+    14,
+    -1.6,
+    -3.5
+   ],
+   "at": [
+    10.2,
+    -2.9,
+    1.8
+   ],
+   "fov": 45,
+   "light": "low",
+   "hour": 16,
+   "time": 34,
+   "title": "Along the line"
+  },
+  {
+   "name": "close-sand",
+   "key": "ship-played-last-furled-aboard-landing",
+   "eye": [
+    46.5,
+    -0.6,
+    -9.6
+   ],
+   "at": [
+    42.5,
+    -1.6,
+    -6.8
+   ],
+   "fov": 45,
+   "light": "low",
+   "hour": 16,
+   "time": 100,
+   "title": "In the sand"
+  }
+ ],
+ "films": [
+  {
+   "name": "1-the-beach",
+   "key": "ship-pier-played-last-furled-aboard-boarding",
+   "eye": [
+    -3.4,
+    0.9,
+    -28.4
+   ],
+   "at": [
+    -9.2,
+    -1.5,
+    -33.2
+   ],
+   "fov": 56,
+   "light": "low",
+   "hour": 9,
+   "seconds": 16,
+   "rate": 10,
+   "title": "A hand is raised on the beach and the first household gets up",
+   "from": 0
+  },
+  {
+   "name": "2-the-gangway",
+   "key": "ship-pier-played-last-furled-aboard-boarding",
+   "eye": [
+    -8.6,
+    0.7,
+    6.4
+   ],
+   "at": [
+    -4.0,
+    -0.2,
+    1.6
+   ],
+   "fov": 58,
+   "light": "low",
+   "hour": 9,
+   "seconds": 16,
+   "rate": 10,
+   "title": "Up the gangway: the fire first, two households one behind the other",
+   "from": 42
+  },
+  {
+   "name": "3-noon",
+   "key": "ship-way-played-last-aboard-deck",
+   "eye": [
+    2.1,
+    0.95,
+    2.6
+   ],
+   "at": [
+    -0.35,
+    -0.25,
+    4.0
+   ],
+   "fov": 50,
+   "light": "noon",
+   "hour": 11.88,
+   "seconds": 18,
+   "rate": 10,
+   "title": "Noon: the bowl is handed round",
+   "from": 0
+  },
+  {
+   "name": "4-dusk",
+   "key": "ship-way-played-last-aboard-evening",
+   "eye": [
+    -1.75,
+    0.8,
+    4.5
+   ],
+   "at": [
+    0.75,
+    -0.1,
+    3.95
+   ],
+   "fov": 42,
+   "light": "dusk",
+   "hour": 19.0,
+   "seconds": 14,
+   "rate": 10,
+   "title": "Dusk of the second evening: she sings the line she has, others hum",
+   "from": 16
+  },
+  {
+   "name": "5-fresh-sea",
+   "key": "ship-way-played-last-aboard-fresh",
+   "eye": [
+    -1.7,
+    1.1,
+    5.7
+   ],
+   "at": [
+    0.5,
+    -0.3,
+    1.6
+   ],
+   "fov": 66,
+   "light": "noon",
+   "hour": 10,
+   "seconds": 10,
+   "rate": 8,
+   "title": "A fresh sea: they hold on, a beat behind her",
+   "from": 0
+  },
+  {
+   "name": "6-below",
+   "key": "ship-way-played-last-aboard-under",
+   "eye": [
+    0.0,
+    -1.2,
+    1.5
+   ],
+   "at": [
+    0.35,
+    -2.1,
+    4.6
+   ],
+   "fov": 70,
+   "light": "night",
+   "hour": 23,
+   "seconds": 8,
+   "rate": 10,
+   "title": "Below at night in heavy weather",
+   "from": 0
+  },
+  {
+   "name": "7-the-landing",
+   "key": "ship-played-last-furled-aboard-landing",
+   "eye": [
+    48.5,
+    0.3,
+    -14.5
+   ],
+   "at": [
+    39.6,
+    -2.0,
+    -6.6
+   ],
+   "fov": 34,
+   "light": "low",
+   "hour": 16,
+   "seconds": 20,
+   "rate": 10,
+   "title": "Through the shallows: the fire first, the old one on a back; she sits down in the sand",
+   "from": 72
+  },
+  {
+   "name": "8-points",
+   "key": "ship-way-played-last-aboard-deck",
+   "eye": [
+    -0.6,
+    2.95,
+    11.6
+   ],
+   "at": [
+    1.45,
+    2.35,
+    10.1
+   ],
+   "fov": 50,
+   "light": "noon",
+   "hour": 10,
+   "seconds": 9,
+   "rate": 10,
+   "title": "Somebody at the rail points before the player sees it",
+   "from": 1
+  }
+ ]
+}

@@ -338,7 +338,7 @@ public partial class LooseThings
         return Mathf.Abs(local.z) < b.design.length * 0.42f && Mathf.Abs(local.x) < half;
     }
 
-    static Vector3 Inside(BoatDesign d, Vector3 local)
+    public static Vector3 Inside(BoatDesign d, Vector3 local)
     {
         local.z = Mathf.Clamp(local.z, -d.length * 0.4f, d.length * 0.4f);
         float half = HullShape.HalfWidth(d, local.z) * (d.awash ? 0.85f : 0.55f);

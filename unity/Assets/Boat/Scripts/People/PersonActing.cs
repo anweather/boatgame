@@ -3,7 +3,7 @@ using UnityEngine;
 // One of the acts (PersonActs) laid on a person's body at a second of it: the body put down as the act rests (a seat's height is the seat's, whoever sits on it, and the feet reach the ground), the move over it or the hands at their own work, each hand shut on what it holds, and the pose between two acts, feet kept on the ground, as somebody sits down or gets up. The same sums make a near body's pose each frame and the crowd's baked frames.
 public sealed class PersonActing
 {
-    public const float Eases = 0.35f, SeatPad = 0.095f, FloorPad = 0.1f, SquatHigh = 0.3f, KneelHigh = 0.29f, Bends = 0.9f, SeatHigh = 0.42f, ToeDeep = 0.05f;
+    public const float Eases = 0.35f, SeatPad = 0.095f, FloorPad = 0.1f, SquatHigh = 0.3f, LyingHigh = 0.115f, LyingRoll = 1.35f, KneelHigh = 0.29f, Bends = 0.9f, SeatHigh = 0.42f, ToeDeep = 0.05f;
 
     readonly PersonMoves moves;
     readonly PersonMove stand, hark;
@@ -50,6 +50,7 @@ public sealed class PersonActing
         else if (a.posture == Posture.Stand && a.hands == HandJob.None) hark.At(0f, now);
         else now.Take(still);
         p.FromWhole(now.whole, now.hips * p.frame.hip).Stoop();
+        if (a.posture == Posture.Lying) return Asleep(p, a.hands != HandJob.None, t);
         if (own)
         {
             if (a.movesSeat >= 0f) Reseat(p, seat - a.movesSeat * k);
@@ -63,6 +64,29 @@ public sealed class PersonActing
         if (a.hands != HandJob.None && (m == null || own)) PersonHands.Lay(p, a, t);
         if (own && a.movesSeat < 0f) Grounded(p);
         return p;
+    }
+
+    PersonPose Asleep(PersonPose p, bool side, float t)
+    {
+        float k = p.frame.share, breath = 0.02f * Mathf.Sin(t * 0.785f);
+        p.Turn(PersonBones.Chest, PersonTurns.About(Vector3.right, breath + (side ? 0.22f : 0f)));
+        p.Turn(PersonBones.Head, PersonTurns.About(Vector3.right, side ? 0.25f : 0.12f));
+        p.Solve();
+        for (int s = 0; s < 2 && side; s++)
+        {
+            var hip = p.at[PersonBones.Thigh(s)];
+            float bent = s == 0 ? 0.34f : 0.22f;
+            p.Leg(s, new Vector3(hip.x, hip.y - (0.62f - 0.25f * bent) * k, hip.z + (bent - 0.12f) * k), new Vector3(0f, 0.1f, 1f));
+            var shoulder = p.at[PersonBones.UpperArm(s)];
+            p.Arm(s, new Vector3(Side(s) * 0.05f * k, shoulder.y - 0.12f * k, shoulder.z + 0.27f * k), new Vector3(Side(s) * 0.3f, -1f, 0.2f));
+        }
+        var down = PersonTurns.About(Vector3.right, -Mathf.PI * 0.5f);
+        if (side) down = PersonTurns.About(Vector3.forward, LyingRoll) * down;
+        for (int b = 0; b < PersonBones.Count; b++) wholes[b] = down * p.whole[b];
+        p.FromWhole(wholes, p.hips);
+        var middle = p.at[PersonBones.Hips];
+        p.hips += new Vector3(-middle.x, (side ? 0.235f : LyingHigh) * k - middle.y, -middle.z);
+        return p.Solve();
     }
 
     void Reach(PersonPose p, PersonMove m, float t, bool nearOnly)
@@ -199,6 +223,16 @@ public sealed class PersonActing
                 HipsTo(p, KneelHigh * k, -0.12f * k);
                 Lean(p, 0.18f + lean + breath, head - 0.1f);
                 for (int s = 0; s < 2; s++) p.Leg(s, new Vector3(Side(s) * 0.1f * k, 0.075f * k, -0.24f * k), new Vector3(Side(s) * 0.12f, -0.35f, 1f), PersonTurns.About(Vector3.right, 2.72f));
+                break;
+            case Posture.Curled:
+                HipsTo(p, 0f, 0f);
+                Lean(p, 0.55f + 0.6f * breath, head + 0.25f);
+                for (int s = 0; s < 2; s++) p.Leg(s, new Vector3(Side(s) * 0.085f * k, (s == 0 ? -0.36f : -0.3f) * k, (s == 0 ? 0.1f : 0.02f) * k), new Vector3(0f, 0.35f, 1f), PersonTurns.About(Vector3.right, 0.9f));
+                break;
+            case Posture.Back:
+                HipsTo(p, 0f, 0f);
+                Lean(p, 0.2f + breath, head - 0.05f);
+                for (int s = 0; s < 2; s++) p.Leg(s, new Vector3(Side(s) * 0.27f * k, -0.4f * k, 0.24f * k), new Vector3(Side(s) * 0.6f, 0.4f, 1f), PersonTurns.About(Vector3.right, 0.5f));
                 break;
         }
     }

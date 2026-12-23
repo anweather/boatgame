@@ -132,7 +132,7 @@ public struct WeatherHereNow
         n.ownWind = WeatherCells.Wind(a.seed, a.at, s, out float still, out float calm);
         n.calm = calm;
         n.still = still;
-        n.wind = LandAndSeaBreeze.Blow(n.ownWind, n.sky.storm, n.breeze, still);
+        n.wind = LandAndSeaBreeze.Blow(n.ownWind, RuiningStorm.Hushes(n.sky.storm, a.at, s.ruin), n.breeze, still);
         if (a.drivesSea)
         {
             n.own = WeatherHere.Felt(a.seaBefore, n.wind, n.sky, still, a.seed, a.weather, pace);

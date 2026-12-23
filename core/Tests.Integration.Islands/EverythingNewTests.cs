@@ -99,6 +99,22 @@ public class EverythingNewTests
     }
 
     [Test]
+    public void WhoComesHomeWithTheSongStandsInNoTreeOfTheHomePlanted([Values(1, 5)] int seed)
+    {
+        var home = Raised(IslandPlan.Home(seed));
+        var people = Path.Combine(Folder(), "..", "..", "Boat", "People");
+        string Read(string name) => File.ReadAllText(Path.Combine(people, name));
+        var alive = HomeVillageAlive.Of(home.plan, new PeopleRows(Read("people.txt"), Read("parts.txt")), PersonFrame.Read(Read("bodies.txt")), 3);
+        var stems = home.Of<IslandPlantsStep.Made>().planting.pieces.Where(p => p.stem > 0f).Select(p => (p.Local, p.stem, what: p.kind.ToString())).ToList();
+        stems.AddRange(home.Of<PalmsStep.Made>().palms.Select(p => (p.Foot, 0.25f, "palm")));
+        foreach (var kinds in new[] { new[] { "stilt", "hulks", "cone", "giant" }, new[] { "cliff", "grid", "chalk", "caps" }, new[] { "bone" } })
+            foreach (var g in HomeGuests.Places(alive, kinds))
+                foreach (var (at, round) in new[] { (g.fire, 0.3f), (g.work, 0.35f), (g.thing, 0.5f) })
+                    foreach (var (foot, stem, what) in stems)
+                        Assert.Greater((home.plan.centre + foot - at).magnitude, stem + round, $"world {seed}: {g.kind} and a {what} at {foot}");
+    }
+
+    [Test]
     public void ACoconutLiesUnderAPalmThatStillStandsAndTheCaysAreOnDryLand()
     {
         var home = Raised(IslandPlan.Home(1));
@@ -193,6 +209,83 @@ public class EverythingNewTests
         TestContext.Out.WriteLine($"{plan.planted.biome}: {g.planting.pieces.Count} pieces, {(rock as IslandCliffs)?.cliffs.holes ?? 0} holes, {life.herds.Count} kinds of animal");
         foreach (var p in g.planting.pieces)
             if (p.stem > 0f) Assert.IsFalse(rock != null && rock.Changed(p.at.x, p.at.z), $"a {p.kind} stands on broken ground at {p.at}");
+    }
+
+    [TestCase(1)]
+    [TestCase(18)]
+    public void TheHerdsOfTheIslandOfDinosaursWalkOnWholeGround(int world)
+    {
+        var (on, settles) = (DinosaurSwitch.On, WildWoods.Settles);
+        try
+        {
+            DinosaurSwitch.On = true;
+            WildWoods.Settles = DinosaurIsle.Settle;
+            var source = MadeIslands.Use(IslandWorld.Current);
+            var placed = IslandLayout.All(world, IslandWorld.Current.HandMade(world));
+            var there = placed.First(q => q.key == WorldSites.Make(world, placed).dinosaurKey);
+            source.Only = there.key;
+            var found = new List<IslandPlan>();
+            source.In(world, there.i, there.j, found);
+            var island = Raised(found[0]);
+            var g = island.Of<IslandPlantsStep.Made>();
+            var isle = (DinosaurIsle)g.wild;
+            var cliffs = Cliffs(island);
+            var broken = new List<string>();
+            void On(string what, Vector2 at)
+            {
+                if (cliffs.Changed(at.x, at.y)) broken.Add($"{what} at {at:0}");
+            }
+            foreach (var s in found[0].planted.streets)
+                foreach (var p in s.line) On("a street", p);
+            for (int h = 0; h < isle.herds.Herds; h++)
+                foreach (var spot in isle.herds.Ways(h).places.SelectMany(p => p.spots)) On("a stand", spot.at);
+            On("the nest", isle.nest);
+            if (isle.camp is { } camp) On("the camp", camp);
+            foreach (var p in g.planting.pieces)
+                if (p.stem > 0f) On($"a {p.kind}", p.Local);
+            TestContext.Out.WriteLine($"world {world}: {found[0].planted.streets.Count} streets, {cliffs.holes} holes, {g.planting.pieces.Count} pieces; on broken ground {broken.Count}: {string.Join(", ", broken.Take(12))}");
+            Assert.IsEmpty(broken);
+        }
+        finally
+        {
+            (DinosaurSwitch.On, WildWoods.Settles) = (on, settles);
+        }
+    }
+
+    [TestCase(1, 538116084)]
+    [TestCase(1, 538116176)]
+    public void WhatALegendLeavesLiesOnTheBrokenRock(int world, int key)
+    {
+        var source = MadeIslands.Use(IslandWorld.Current);
+        MadeIslands.Planted = LegendIsle.KeepTheLedge;
+        try
+        {
+            source.Only = key;
+            var placed = IslandLayout.All(world, IslandWorld.Current.HandMade(world));
+            var there = placed.First(q => q.key == key);
+            var found = new List<IslandPlan>();
+            source.In(world, there.i, there.j, found);
+            var island = Raised(found[0]);
+            var cliffs = Cliffs(island);
+            var isle = LegendIsle.Of(world, there, ((MadeGround)found[0].made).shape, source.SitesOf(world, key), island, PaceSettings.Default, 0f, LegendSettings.Default);
+            var drawn = LegendIsle.Drawn(island);
+            if (isle.signs != null)
+            {
+                var streak = GroundMarks.Of(isle.signs, drawn);
+                float off = streak.verts.Max(v => Mathf.Abs(v.y - cliffs.TopAt(v.x, v.z)));
+                TestContext.Out.WriteLine($"the streak: {streak.verts.Count} points, {streak.verts.Count(v => cliffs.Changed(v.x, v.z))} on broken rock, at most {off:0.00} m off it; the ledge {(cliffs.Changed(isle.signs.ledge.x, isle.signs.ledge.y) ? "broken" : "whole")}");
+                Assert.IsNotEmpty(streak.verts);
+            }
+            if (isle.unicorn == null) return;
+            var tracks = Enumerable.Range(1, 9).Select(k => isle.unicorn.On(k)).Where(t => t != null).ToList();
+            Assert.IsNotEmpty(tracks);
+            foreach (var t in tracks) Assert.IsEmpty(t.prints.Where(q => cliffs.Changed(q.at.x, q.at.y)).Select(q => $"a hoofprint at {q.at}"));
+            TestContext.Out.WriteLine($"{tracks.Sum(t => t.prints.Count)} hoofprints in {tracks.Count} nights, none on broken rock");
+        }
+        finally
+        {
+            MadeIslands.Planted = null;
+        }
     }
 
     static void AnimalsKeepOut(RaisedIsland island, HomesLand homes)
