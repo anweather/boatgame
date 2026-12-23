@@ -2895,3 +2895,8 @@ and the sailing word follows once in brackets.
   quarter, the lamp, the fish line, the painted sail, the carved post and the small things. A **keepsake** is one of those small things
   (`RaftGift`), given by a city or a friend. A thing on her deck is **lashed**, and no sea takes it, or **loose**, and it slides once
   before a later sea takes it (`RaftSea`).
+
+**Kept town**, its **isle**, and its eight **eyes**
+: A **kept town** is a place of the list written whole in one file before the game runs (`town-keep`, `-town <place>`): its ground, its shapes, its
+  lamps, its people by the hour, what feet meet, and where a player begins. Its **isle** is the island made for it, the ground it was drawn on let down to
+  the sea at its rim (`TownSpots` says where it lies). Its **eyes** are the eight places in it where what it costs to draw is measured.

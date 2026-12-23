@@ -8,7 +8,7 @@ public class TownSpotsTests
 {
     static IEnumerable<(string name, Vector2 centre, float half)> Fixed(int seed)
     {
-        foreach (var (name, p) in new[] { ("home", IslandPlan.Home(seed)), ("the wreck", IslandWorld.Current.Wreck(seed)), ("the forest", IslandPlan.MakeForest(seed)) }) yield return (name, p.centre, p.half);
+        foreach (var (name, p) in new[] { ("home", IslandPlan.Home(seed)), ("the wreck", IslandWorld.Current.Wreck(seed)), ("the forest", IslandPlan.MakeForest(seed, IslandPlan.Home(seed))) }) yield return (name, p.centre, p.half);
         yield return ("the valley isle", IslandPlan.ValleyCentre, IslandPlan.ValleyReach);
         yield return ("the near isle", IslandPlan.NearIsleCentre, IslandPlan.NearIsleReach);
         yield return ("the caps' isle", IslandPlan.CapsIsleCentre, IslandPlan.CapsIsleHalf);

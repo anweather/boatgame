@@ -30,3 +30,17 @@ Sealed: only `Scripts/City/` and the Editor may name it (the lint).
 - **Light:** `CapTownHours` by the hour; `-cap-town-start` opens the game on the quay on a fair evening held (`StartPlace`).
 - **Prove a change:** `CapTownPlayedTests`, `TownStrideTests`; `node tools/measure/city/cap-town-try.mjs <try file> <folder>` walks a script in
   the build (go, keys, jump, wander, shot, fps) and says where the player stuck; `node tools/make/cap-town.mjs play <folder>` makes the folder to double-click.
+
+## Any town of the list in play (-town <place>)
+
+- **A kept town** is a place of the list (`PlaceList`) written whole in one file by the core's `town-keep <place> <file>` (`core/Islands/TownKeepTool.cs`;
+  `town-keep all <folder> [place ...]` prints the table of what each costs and what cannot be walked, `beside-whole` which faults are the packing's).
+  `node tools/make/town.mjs file <place>` puts it beside the build (`Towns/<place>.town`), `play <place> <folder>` makes a folder to double-click.
+  The files are never committed; a changed layout: raise `TownKept.Format`.
+- **Its parts:** `TownLand` (the ground, half a metre near the town, coarse over the isle; it is the town's `ITestGround` in play), `TownLamps`, `TownMade` (the
+  cells of shapes and what feet meet), `TownFolkMade` over `PersonBody`, `TownKept` over `TownPacked` (the file), `TownLaid` (Unity's half), `Game/TownInWorld`
+  (the switch, the isle, the hours, the quay). Where its isle lies: `LandPlan/TownSpots.cs`.
+- **What a place says for itself** is in its line of the list (`MadePlace`): `glows`, `doorLamps`, `meets` (which looks stop a body), `wholeUnderfoot` (its plain
+  shapes have no decks), `tall`, `quay` (near where the raft should lie), `body` (who draws its people), `folk`.
+- **A new place** needs its line in `PlaceList` and one in `TownSpots`; `TownSpotsTests` and `TownKeptTests` then hold it.
+- **Prove a change:** those two (the long set makes and walks every place), then in a build `-town <place> -town-start -town-try <folder>`: eight eyes, frame times, pictures.
