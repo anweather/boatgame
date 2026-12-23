@@ -29,6 +29,15 @@ public class HomesAliveTests
         return new HomesAlive(laid, Vector2.zero, rows, frames, Hour, ways);
     }
 
+    static PersonActing Acting()
+    {
+        var at = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
+        while (!Directory.Exists(Path.Combine(at.FullName, "unity", "Assets"))) at = at.Parent;
+        var moves = new PersonMoves();
+        foreach (var f in Directory.GetFiles(Path.Combine(at.FullName, "unity", "Assets", "Boat", "People", "Moves"), "*.bytes")) moves.Add(Path.GetFileNameWithoutExtension(f), File.ReadAllBytes(f));
+        return new PersonActing(moves);
+    }
+
     static int Seen(HomesAlive a, float hour) => a.life.people.Count(p => a.life.Now(p, hour * Hour).seen);
 
     [Test]
@@ -145,5 +154,46 @@ public class HomesAliveTests
         Assert.IsFalse(said.Any(char.IsDigit), said);
         Assert.IsNotEmpty(Murmur.Of(line));
         TestContext.Out?.WriteLine(said);
+    }
+
+    [Test]
+    public void AShoreIsShownWithTheArmAlongTheWayAndTheEyesOverIt([NUnit.Framework.Range(0, 330, 66)] int bearing)
+    {
+        var a = Alive(1);
+        var acting = Acting();
+        float t = 10.5f * Hour;
+        a.Boat(t, 460f);
+        a.Boat(t + 1f, 299f);
+        float there = t + 1f;
+        while (!a.IsDown(a.Teller, there)) there += 1f;
+        there += 2f;
+        a.Boat(there, 20f);
+        var from = a.TellerNow(there).at;
+        var way = new Vector2(Mathf.Sin(bearing * Mathf.Deg2Rad), Mathf.Cos(bearing * Mathf.Deg2Rad));
+        var one = a.life.people[a.Teller];
+        a.shore = new Vector2(from.x, from.z) + way * 7000f;
+        a.armOff = ShowsTheWay.ArmOff(acting, one.frame);
+        Assert.IsNotNull(a.Hears(there, from + Vector3.right * 2f));
+        var pose = new PersonPose(one.frame);
+        float nearest = 180f, furthest = 0f;
+        for (float s = there + LiveVillage.SaysFirst; s < there + HomesAlive.TellsFor; s += 0.1f)
+        {
+            var n = a.TellerNow(s);
+            if (n.act.name != "pointing the way, standing" || n.share < 1f) continue;
+            Assert.Less(Vector2.Angle(new Vector2(n.looks.Value.x - n.at.x, n.looks.Value.z - n.at.z), way), 1f);
+            acting.Lay(pose, n.act, n.actTime, n.seat);
+            for (int side = 0; side < 2; side++)
+            {
+                var reach = Quaternion.Euler(0f, n.turn, 0f) * (pose.at[PersonBones.Hand(side)] - pose.at[PersonBones.Head]);
+                float far = new Vector2(reach.x, reach.z).magnitude;
+                if (far <= furthest) continue;
+                furthest = far;
+                nearest = Vector2.Angle(new Vector2(reach.x, reach.z), way);
+            }
+        }
+        TestContext.Out?.WriteLine($"the arm {nearest:0} degrees off the shore, {furthest:0.00} m out");
+        Assert.Greater(furthest, 0.4f);
+        Assert.Less(nearest, 12f);
+        Assert.IsTrue(a.Asked(there + HomesAlive.AskedEvery + 1f, from + Vector3.right * 2f), "a raised hand is told again");
     }
 }

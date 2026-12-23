@@ -199,4 +199,57 @@ public class TalkRoundTests
         Assert.Greater(said.Where(b => b.ends).Min(b => b.seconds), said.Where(b => b.small).Max(b => b.seconds) * 1.5f);
         foreach (var word in new[] { "sea", "harbour", "quayside", "thirty-two", "--", "people" }) Assert.AreEqual(Murmur.Syllables(word), Murmur.Sounds(word).Count, word);
     }
+
+    static readonly ShoreTold Told = new() { number = 7, from = 1, to = 2, at = Vector2.zero, toward = new Vector2(-4000f, 1450f), biome = "palms", sign = "a still cloud" };
+
+    [Test, NonParallelizable]
+    public void ARaisedHandIsToldTheShoreThisPlaceKnowsAndAnotherMachineHasTheSameWords()
+    {
+        KnownHere.From = _ => Told;
+        KnownHere.Numbered = n => n == 7 ? Told : null;
+        try
+        {
+            Stand(4, 0f, 3f);
+            var sent = Run(40.0, Me());
+            var shore = sent.Single(s => s.kind == (int)TalkKind.Shore);
+            Assert.AreEqual(4, shore.person);
+            var there = shore.Said(new Folk(TalkTests.Little("home")), Vector2.zero, S);
+            Assert.AreEqual("Two hands right of where the sun goes down. You will see a cloud that does not move.", there.words);
+            Run(8.0, Me(up: false));
+            Assert.IsEmpty(Run(30.0, Me()).Where(s => s.kind == (int)TalkKind.Shore), "not the same shore twice from one mouth");
+        }
+        finally
+        {
+            KnownHere.Reset();
+        }
+    }
+
+    [Test, NonParallelizable]
+    public void ByTheFireOneTellsAnotherOnceAnEveningAndOnlyWhenSomebodyIsThereToOverhear()
+    {
+        int overheard = -1;
+        KnownHere.From = _ => Told;
+        KnownHere.Overheard = () => overheard;
+        KnownHere.Overhears = e => overheard = e;
+        try
+        {
+            now = S.TimeOf(3, 19f);
+            var grown = folk.people.Where(p => p.age != AgeBand.Child).Select(p => p.index).Take(2).ToArray();
+            stands[grown[0]] = new TalkStand { at = new Vector2(0f, 4f), mood = TalkMood.Free, part = -1, byFire = true };
+            stands[grown[1]] = new TalkStand { at = new Vector2(1.5f, 4.5f), mood = TalkMood.Free, part = -1, byFire = true };
+            Assert.IsEmpty(Run(20.0, Me(up: false, y: -60f)).Where(s => s.IsLine), "nobody by");
+            var sent = Run(25.0, Me(up: false, toward: 180f));
+            var says = sent.Single(s => s.kind == (int)TalkKind.Shore);
+            var back = sent.Single(s => s.kind == (int)TalkKind.Echo);
+            Assert.AreEqual((says.person, KnownHere.Neighbour + back.person), (back.to - KnownHere.Neighbour, says.to));
+            Assert.Greater(back.at, says.at + 2.0);
+            Assert.IsEmpty(Run(60.0, Me(up: false, toward: 180f)).Where(s => s.kind == (int)TalkKind.Shore), "once an evening");
+            now = S.TimeOf(4, 12f);
+            Assert.IsEmpty(Run(20.0, Me(up: false, toward: 180f)).Where(s => s.kind == (int)TalkKind.Shore), "not at noon");
+        }
+        finally
+        {
+            KnownHere.Reset();
+        }
+    }
 }

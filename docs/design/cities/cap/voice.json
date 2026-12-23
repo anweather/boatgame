@@ -120,6 +120,9 @@
       "{place} is somewhere {bearing}{past}. {time}, or near it.",
       "If you went {bearing}{past}, you'd come to {place}. {time}, roughly."
     ],
+    "shore": "If you kept {w}, you'd come on {S}, by and by.",
+    "shoreWaits": "The dark's no help, that way. If you kept {w}, by day, you'd come on {S}.",
+    "shoreEcho": "Somebody ought to have gone by now, you'd think.",
     "unknown": [
       "That one comes and goes. Ask at the Ring."
     ],

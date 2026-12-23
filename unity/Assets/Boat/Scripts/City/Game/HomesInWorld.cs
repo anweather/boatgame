@@ -11,7 +11,7 @@ public sealed class HomesInWorld : MonoBehaviour
     public static HomesInWorld Instance { get; private set; }
 
     public static readonly List<Vector2> Afloat = new();
-    public static readonly List<Vector3> Ears = new();
+    public static readonly List<Vector3> Ears = new(), Asking = new();
 
     sealed class Isle
     {
@@ -41,6 +41,7 @@ public sealed class HomesInWorld : MonoBehaviour
     {
         Afloat.Clear();
         Ears.Clear();
+        Asking.Clear();
         if (!HomesLand.On) return;
         var go = new GameObject("Homes of the ordinary islands");
         DontDestroyOnLoad(go);
@@ -106,14 +107,28 @@ public sealed class HomesInWorld : MonoBehaviour
         nextBoats = GameClock.Next(BoatsEvery);
         Afloat.Clear();
         Ears.Clear();
+        Asking.Clear();
         bool anyone = false;
         foreach (var isle in isles.Values) anyone |= isle.people.Count > 0;
         if (!anyone) return;
         foreach (var b in FindObjectsByType<Boat>(FindObjectsSortMode.None))
             if (!b.Stowed) Afloat.Add(new Vector2(b.transform.position.x, b.transform.position.z));
-        if (Camera.main != null) Ears.Add(Camera.main.transform.position);
+        Heard(Ears, Asking);
+    }
+
+    public static void Heard(List<Vector3> ears, List<Vector3> asking)
+    {
+        if (Camera.main != null)
+        {
+            ears.Add(Camera.main.transform.position);
+            if (Crews.Here is { HandRaised: true }) asking.Add(ears[^1]);
+        }
         foreach (var c in Crews.Shared)
-            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) Ears.Add(c.Eyes);
+        {
+            if (!Crews.Alive(c) || !c.IsSpawned || c.IsOwner) continue;
+            ears.Add(c.Eyes);
+            if (c.HandRaised) asking.Add(c.Eyes);
+        }
     }
 
     void Look(Islands raised, Vector2 eye)

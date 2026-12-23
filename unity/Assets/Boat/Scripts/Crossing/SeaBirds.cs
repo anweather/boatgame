@@ -1,0 +1,84 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The birds a crossing meets, as plain sums of the shore or the place, the seed and the clock, the same on every machine: Home, those flying to a shore, in small loose lines that come in from every side, so that wherever a boat lies there is a line passing it within sight now and then and all of them go the same way; and Working, gulls wheeling over a shoal, one after another dropping to the water.
+public static class SeaBirds
+{
+    public const float Out = 14000f, Speed = 13f, Line = 7f, LineEvery = 78f, Cell = 420f, SeenTo = 1500f, WorkingRound = 24f, FallsEvery = 9f, FallsFor = 2.6f;
+    public const float Span = 1.1f;
+    public const int InALine = 9, Workers = 30;
+
+    public readonly struct One
+    {
+        public readonly Vector3 at, going;
+        public readonly float beats;
+
+        public One(Vector3 at, Vector3 going, float beats)
+        {
+            this.at = at;
+            this.going = going;
+            this.beats = beats;
+        }
+    }
+
+    public static void Home(long shore, Vector2 eye, float half, double world, List<One> into)
+    {
+        float far = eye.magnitude;
+        if (far > Out || far < half) return;
+        int seed = (int)(shore ^ shore >> 32), ways = Mathf.Max(24, Mathf.RoundToInt(2f * Mathf.PI * far / Cell));
+        int rings = 1;
+        while (rings * 2 * 24 <= ways) rings *= 2;
+        ways = rings * 24;
+        float bearing = Mathf.Atan2(eye.x, eye.y), wide = 2f * Mathf.PI / ways;
+        int middle = Mathf.FloorToInt(bearing / wide);
+        for (int w = middle - 2; w <= middle + 2; w++)
+        {
+            int way = ((w % ways) + ways) % ways;
+            float every = LineEvery * (0.8f + 0.5f * Seeded.Unit(seed, way, ways, 1));
+            double on = (world + Seeded.Unit(seed, way, ways, 2) * every) / every;
+            long last = (long)System.Math.Floor(on - (Out - far - SeenTo) / Speed / every), first = (long)System.Math.Floor(on - (Out - far + SeenTo) / Speed / every);
+            for (long n = first; n <= last; n++)
+            {
+                int number = (int)(((n % 100003) + 100003) % 100003);
+                float gone = (float)((on - n) * every) * Speed, r = Out - gone;
+                if (r < half * 0.8f || r > Out) continue;
+                float a = (w + 0.5f + 0.7f * (Seeded.Unit(seed, way, number, 3) - 0.5f)) * wide;
+                Vector2 out_ = new(Mathf.Sin(a), Mathf.Cos(a)), side = new(out_.y, -out_.x);
+                int birds = 3 + (int)(Seeded.Unit(seed, way, number, 4) * (InALine - 2));
+                float high = Mathf.Lerp(3.5f, 15f, Seeded.Unit(seed, way, number, 5));
+                for (int b = 0; b < birds; b++)
+                {
+                    float sways = Seeded.Unit(seed, number, b, 6), t = (float)((world * 0.11 + sways * 9.0) % 1.0) * Mathf.PI * 2f;
+                    var at = out_ * (r + b * Line * (0.7f + 0.6f * sways)) + side * (b * 1.6f * (number % 2 == 0 ? 1f : -1f) + 1.4f * Mathf.Sin(t));
+                    into.Add(new One(new Vector3(at.x, high + 0.7f * Mathf.Sin(t * 2f) + sways, at.y), new Vector3(-out_.x * Speed, 0.5f * Mathf.Cos(t * 2f), -out_.y * Speed), sways));
+                }
+            }
+        }
+    }
+
+    public static bool Falling(int seed, int bird, double world, out float into)
+    {
+        double turn = world / FallsEvery + Seeded.Unit(seed, bird, 41);
+        into = (float)((turn - System.Math.Floor(turn)) * FallsEvery);
+        return into < FallsFor && Seeded.Unit(seed, bird, (int)((long)System.Math.Floor(turn) % 100003), 42) < 0.45f;
+    }
+
+    public static One Working(int seed, int bird, double world)
+    {
+        float a = Seeded.Unit(seed, bird, 43), b = Seeded.Unit(seed, bird, 44), way = b < 0.72f ? 1f : -1f, wide = WorkingRound * (0.25f + 0.85f * a), round = 8f + 9f * b;
+        float turn = (float)(world / round % 1.0) * Mathf.PI * 2f * way + a * 40f, high = 5f + 13f * b + 1.6f * Mathf.Sin(turn * 2f + a * 9f);
+        var at = new Vector3(Mathf.Sin(turn) * wide, high, Mathf.Cos(turn) * wide * 0.8f);
+        var going = new Vector3(Mathf.Cos(turn) * wide * way, 0f, -Mathf.Sin(turn) * wide * 0.8f * way) * (Mathf.PI * 2f / round);
+        if (!Falling(seed, bird, world, out float t)) return new One(at, going, 0.35f + 0.5f * a);
+        float u = t / FallsFor, down = Mathf.Sin(Mathf.PI * Mathf.Pow(u, 0.8f));
+        return new One(new Vector3(at.x, Mathf.Lerp(high, 0.15f, down), at.z), going * (1f - 0.7f * down) + Vector3.up * (-high * Mathf.Cos(Mathf.PI * u) * 1.1f), u < 0.5f ? 0.1f : 1f);
+    }
+
+    public static (Vector3 at, Vector3 going, float seen) Fish(int seed, int fish, double world)
+    {
+        float a = Seeded.Unit(seed, fish, 51), b = Seeded.Unit(seed, fish, 52), round = 7f + 6f * a, wide = 3f + 13f * b;
+        float turn = (float)(world / round % 1.0) * Mathf.PI * 2f + a * 30f, leap = Mathf.Max(0f, Mathf.Sin(turn * 3f + b * 20f) - 0.86f) * 5.5f;
+        var at = new Vector3(Mathf.Sin(turn) * wide, -0.35f - 0.9f * a + leap * 1.4f, Mathf.Cos(turn) * wide);
+        return (at, new Vector3(Mathf.Cos(turn), leap > 0f ? 0.7f * Mathf.Cos(turn * 3f + b * 20f) : 0f, -Mathf.Sin(turn)), leap);
+    }
+}

@@ -1,4 +1,4 @@
-// The rules tried on the second evening and those after it, in the crews' own play (EveningCrew's fourth part): what somebody tells at each peopled place (Tales) hung first on its board as an ask, what is met half way to a shore never seen (HalfWay), and what the counts need: each trip, and what lay in reach unwalked at each evening's end.
+// The rules of the second evening and those after it as the game has them, in the crews' own play (EveningCrew's fourth part): what somebody tells where the crew lands (Tales), with the sign that shore shows at the hour (ShoreSigns); on a way so told, that sign seen in its hours, a moment the first time a crew meets its kind, and one of the six small things half way (HalfWay, KnownShores: laid in open water, each once, a whale only where a whale's road is crossed); and what the counts need: each trip, and what lay in reach unwalked at each evening's end.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -6,10 +6,12 @@ using UnityEngine;
 
 public sealed partial class EveningCrew
 {
-    readonly HashSet<string> walkedKinds = new() { "palms" }, metHalfWay = new(), metFolk = new();
+    readonly HashSet<string> walkedKinds = new() { "palms" }, metHalfWay = new(), signsMet = new(), metFolk = new();
     readonly HashSet<(int, int)> heard = new();
     int bound = -1, boundFrom = -1;
     double boundAt, boundKm, boundWay;
+    readonly Dictionary<int, (int to, ShoreSign sign)> tales = new();
+    static readonly Dictionary<int, WhaleRoads> whaleRoads = new();
 
     bool Stormy(Isle i) => Storms.Seas(i.centre, Storms.SeasMiddle(e.seed, PaceSettings.Default), PaceSettings.Default) > 0f;
 
@@ -26,9 +28,19 @@ public sealed partial class EveningCrew
 
     List<TalePlace> PlacesFrom(int from) => world.isles.Where(i => i.key != from && i.key != City && !i.HandMade).Select(i => new TalePlace
     {
-        place = i.key, stormy = Stormy(i), sign = HalfWay.SignOf(i.Biome.signs, metHalfWay), metresAway = i.centre - sea.Of(from).centre, walked = sea.visited.Contains(i.key),
+        place = i.key, stormy = Stormy(i), biome = i.biome, signs = i.Biome.signs, lived = i.people != null, metresAway = i.centre - sea.Of(from).centre, walked = sea.visited.Contains(i.key),
         kmByBoat = sea.visited.Contains(i.key) ? 0f : KmByBoat(from, i.key),
     }).ToList();
+
+    float OpenWater(Vector2 at) => world.isles.Min(i => (i.centre - at).magnitude - i.land);
+
+    bool CrossesAWhalesRoad(Vector2 a, Vector2 b)
+    {
+        WhaleRoads roads;
+        lock (whaleRoads)
+            if (!whaleRoads.TryGetValue(e.seed, out roads)) whaleRoads[e.seed] = roads = new WhaleRoads(e.seed, GameDay.Seconds);
+        lock (roads) return HalfWay.CrossesARoad(roads.Nearest, a, b, out _);
+    }
 
     partial void Cares(ref float forCoins, ref int forNew)
     {
@@ -58,10 +70,12 @@ public sealed partial class EveningCrew
         if (temper.name == "greedy" && !shipPaid && !way.greedyHeeds) return -1;
         if (way.tales)
         {
-            var tale = Tales.Next(PlacesFrom(at), boat, boat == AskBoat.Ship ? 60f : 25f, TalkSettings.Default);
+            var tale = Tales.Next(PlacesFrom(at), boat, boat == AskBoat.Ship ? 60f : 25f, Hour, TalkSettings.Default);
             if (tale == null) return -1;
-            if (sea.sighted.Add(tale.of.place) | heard.Add((at, tale.of.place))) Say($"{(economy.At(at) == null ? "The seat at the view looks out to a shore not walked" : "Somebody knows")}: \"{tale.words}\"");
-            return way.everyOther && tale.of.place % 2 != 0 ? -1 : tale.of.place;
+            int to = (int)tale.of.place;
+            tales[at] = (to, tale.sign);
+            if (sea.sighted.Add(to) | heard.Add((at, to))) Say($"{(economy.At(at) == null ? "The seat at the view looks out to a shore not walked" : $"Somebody knows: \"{tale.Words(world.At(at)?.folk)}\"")}");
+            return way.everyOther && to % 2 != 0 ? -1 : to;
         }
         if (!way.curious) return -1;
         return world.isles.Where(i => i.key != at && i.key != City && !sea.visited.Contains(i.key) && sea.sighted.Contains(i.key)).Select(i => (i.key, m: WayMinutes(at, i.key))).Where(x => !double.IsInfinity(x.m)).OrderBy(x => x.m).ThenBy(x => x.key).Select(x => x.key).DefaultIfEmpty(-1).First();
@@ -85,17 +99,36 @@ public sealed partial class EveningCrew
         boundAt = played;
         boundKm = e.km;
         boundWay = sea.WayKm(at, to, Reach);
+        ThingOnTheWay();
     }
 
     partial void AtSea()
     {
-        if (!way.halfWay || bound < 0 || sea.visited.Contains(bound) || e.km - boundKm < boundWay / 2f) return;
-        var thing = HalfWay.Meets(e.seed, boundFrom, bound, (float)boundWay, sea.Of(bound).Biome.signs, metHalfWay);
-        bound = -1;
-        if (thing == null) return;
+        if (!way.halfWay || bound < 0 || sea.visited.Contains(bound)) return;
+        bool toldOf = tales.TryGetValue(boundFrom, out var tale) && tale.to == bound;
+        double left = boundWay - (e.km - boundKm);
+        if (toldOf && left <= tale.sign.km && left >= ShoreSigns.Close && tale.sign.Shows(Hour) && tale.sign.look != ShoreLook.Land && signsMet.Add(tale.sign.sign))
+        {
+            New("half way", tale.sign.sign);
+            Say($"There it is: {tale.sign.seen}.");
+        }
+        if (thingAt < 0 || e.km - boundKm < thingAt) return;
+        thingAt = -1;
         metHalfWay.Add(thing);
         New("half way", thing);
         Say($"Half way: {thing}.");
+    }
+
+    double thingAt = -1;
+    string thing;
+
+    void ThingOnTheWay()
+    {
+        thingAt = -1;
+        if (!way.halfWay || !tales.TryGetValue(boundFrom, out var tale) || tale.to != bound) return;
+        Vector2 a = sea.Of(boundFrom).centre, b = sea.Of(bound).centre;
+        thing = HalfWay.Meets(e.seed, boundFrom, bound, (b - a).magnitude / 1000f, CrossesAWhalesRoad(a, b), metHalfWay);
+        if (thing != null && (HalfWay.Where(e.seed, boundFrom, bound, a, b, OpenWater, out _) || thing == HalfWay.Whale)) thingAt = boundWay / 2f;
     }
 
     partial void AtLast(int to) => told_?.trips.Add((boundAt, played, to));

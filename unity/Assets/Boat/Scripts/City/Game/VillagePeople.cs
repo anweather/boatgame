@@ -84,6 +84,8 @@ public class VillagePeople : MonoBehaviour
 
     protected virtual void Before(LiveVillage village, float t) { }
 
+    protected float ArmOff(int person) => made == null ? 0f : ShowsTheWay.ArmOff(made.acting, made.alive.life.people[person].frame);
+
     protected virtual bool Shares => false;
 
     protected virtual Vector2 Middle => Vector2.zero;

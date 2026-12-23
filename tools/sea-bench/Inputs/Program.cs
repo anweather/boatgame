@@ -125,6 +125,7 @@ public static class SeaInputs
         else lifted = null;
         eye.y += Boat(waves, at2, ox, oz, (int)Number("wake-steps", 480f));
         if (whales != null) Whales(whales);
+        if (given.ContainsKey("crossing")) new CrossingLaid(seed, eye, weather.Wind, world, Number("hour", 12f), Number("crossing-pixels", 540f), Number("fov", 60f), Swell, (name, otherwise) => given.GetValueOrDefault(name, otherwise)).Write(folder);
         Global("_SeaGlow", SeaGlow.Shown(Number("glow", 0f), Number("thick", 1f)));
         Global("_WakeStep3", Mathf.Exp(-WakeStep / 1.2f), SeaGlow.WakeLeft(WakeStep), 1f, 0f);
         Mesh(eye);

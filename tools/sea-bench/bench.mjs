@@ -34,7 +34,7 @@ export function compiled(t, keyword) {
   const out = spvOf(keyword), stamp = join(out, 'reflects.json'), skyStamp = join(out, 'sky-reflects.json');
   const sinceOf = (folders) => Math.max(...folders.map((f) => newest(f, shaderFile)));
   const skySince = sinceOf([skyShaders, join(scripts, 'Air/Shaders'), join(scripts, 'World/Shaders'), here, join(here, '../sky-bench')]);
-  const landSince = sinceOf(['Land', 'Look', 'Paths', 'Life'].map((m) => join(scripts, m, 'Shaders')));
+  const landSince = sinceOf(['Land', 'Look', 'Paths', 'Life', 'Crossing'].map((m) => join(scripts, m, 'Shaders')));
   const fresh = (file, since) => existsSync(file) && statSync(file).mtimeMs > since;
   if (fresh(stamp, Math.max(skySince, landSince, sinceOf([seaShaders])))) return JSON.parse(readFileSync(stamp, 'utf8'));
   mkdirSync(out, { recursive: true });
@@ -66,8 +66,12 @@ export function compiled(t, keyword) {
     dxc(near, 'ps', entry, `${name}.frag.spv`);
     reflects[name] = reflect(`${name}.frag.spv`);
   }
-  for (const [name, file] of [['whale', 'Whale.shader'], ['spout', 'WhaleSpout.shader']]) {
-    const from = join(scripts, 'Life/Shaders'), made = passProgram(readFileSync(join(from, file), 'utf8'), 0);
+  const met = join(here, 'crossing.hlsl');
+  dxc(met, 'vs', 'MetVert', 'met.vert.spv');
+  dxc(met, 'ps', 'MetFrag', 'met.frag.spv');
+  reflects.met = reflect('met.frag.spv');
+  for (const [name, file, module] of [['whale', 'Whale.shader', 'Life'], ['spout', 'WhaleSpout.shader', 'Life'], ['sign', 'ShoreSign.shader', 'Crossing']]) {
+    const from = join(scripts, module, 'Shaders'), made = passProgram(readFileSync(join(from, file), 'utf8'), 0);
     writeFileSync(join(out, `${name}-pass.hlsl`), made.text);
     dxc(join(out, `${name}-pass.hlsl`), 'vs', made.vertex, `${name}.vert.spv`, ['-I', from]);
     dxc(join(out, `${name}-pass.hlsl`), 'ps', made.fragment, `${name}.frag.spv`, ['-I', from]);

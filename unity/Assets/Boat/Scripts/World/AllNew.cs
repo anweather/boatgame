@@ -25,6 +25,7 @@ public static class AllNew
         new("song", "the old song and the great storm's sounds, which nothing in play asks for yet"),
         new("island-homes", "the farmsteads, hamlets and small villages of the ordinary islands lived in"),
         new("town-nights", "each great city's own night from the sea"),
+        new("somebody-knows", "somebody always knows a shore not walked, and something lies half way"),
         new("town-hands", "what hands can do in a town (a town is asked for with -town)"),
     };
 
