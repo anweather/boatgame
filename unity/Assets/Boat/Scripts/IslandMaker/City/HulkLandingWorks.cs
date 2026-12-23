@@ -31,6 +31,7 @@ public static class HulkLandingWorks
         Things(p, swell, Put);
         Wreck(swell, Put);
         Moorings(p, swell, Put);
+        HulkLandingTown.Pieces(p, swell, Put);
         return all;
     }
 
@@ -174,32 +175,37 @@ public static class HulkLandingWorks
 
     static void Gangway(HulkLandingPlan p, HulkSwell swell, Action<KitRecipe, Vector3, float> put)
     {
-        var w = p.Way("the gangway");
-        Vector3 P(int i) => new(w.line[i].x, w.up[i] + swell.At(w.line[i].y), w.line[i].y);
-        var stand = HulkLanding.Stand(p.Hull(HulkLanding.Flag), swell);
-        var h = HulkLandingKit.FormOf(p.Hull(HulkLanding.Flag));
-        var gate = stand.World(h.Skin(18.4f, 5.6f, 1f, -0.2f));
-        Vector3 foot = P(1), head = new(foot.x, gate.y - 0.02f, gate.z);
-        put(Planked("the gangway", 11, P(0), foot, 1f, false, false, out var a0), a0, 0f);
-        put(Planked("the gangway", 12, foot, head, w.half, true, true, out var a1), a1, 0f);
-        var r = Recipe("the gangway", 13);
-        var g = new Grown(r);
-        HulkShapes.Slab(g, OldPlank, new Vector3(-0.3f, -0.08f, 0.4f), new Vector3(2.9f, 0.14f, 2.4f), Quaternion.identity);
-        foreach (float z in new[] { -0.6f, 1.4f })
+        var flag = p.Hull(HulkLanding.Flag);
+        var stand = HulkLanding.Stand(flag, swell);
+        var h = HulkLandingKit.FormOf(flag);
+        int n = 11;
+        foreach (var (name, s, east) in HulkLanding.Gangways)
         {
-            HulkShapes.Spar(g, new Vector3(1f, -0.1f, z), new Vector3(1f, 2.1f, z), 0.13f, 0.1f, Red, 7);
-            HulkShapes.Beam(g, OldTar, new Vector3(1f, -0.1f, z), new Vector3(-1.9f, -2f, z), 0.16f, 0.16f);
+            var w = p.Way(name);
+            Vector3 P(int i) => new(w.line[i].x, w.up[i] + swell.At(w.line[i].y), w.line[i].y);
+            var gate = stand.World(h.Skin(s, 5.6f, HulkLanding.HandOf(flag, h, east), -0.2f));
+            Vector3 foot = P(1), head = new(foot.x, gate.y - 0.02f, gate.z);
+            put(Planked(name, n++, P(0), foot, 1f, false, false, out var a0), a0, 0f);
+            put(Planked(name, n++, foot, head, w.half, true, true, out var a1), a1, 0f);
+            var r = Recipe(name, n++);
+            var g = new Grown(r);
+            HulkShapes.Slab(g, OldPlank, new Vector3(-0.3f * east, -0.08f, 0.4f), new Vector3(2.9f, 0.14f, 2.4f), Quaternion.identity);
+            foreach (float z in new[] { -0.6f, 1.4f })
+            {
+                HulkShapes.Spar(g, new Vector3(east, -0.1f, z), new Vector3(east, 2.1f, z), 0.13f, 0.1f, Red, 7);
+                HulkShapes.Beam(g, OldTar, new Vector3(east, -0.1f, z), new Vector3(-1.9f * east, -2f, z), 0.16f, 0.16f);
+            }
+            HulkShapes.Line(g, new Vector3(east, 1.05f, -0.6f), new Vector3(east, 1.05f, 1.4f), 0.08f, 0.05f);
+            put(r, head, 0f);
+            var f = Recipe(name, n++);
+            var q = new Grown(f);
+            foreach (float x in new[] { -1.25f, 1.25f })
+            {
+                HulkShapes.Spar(q, new Vector3(x, -1.2f, 0f), new Vector3(x, 2.7f, 0f), 0.2f, 0.15f, Red, 8);
+                HulkShapes.Lantern(f, q, new Vector3(x, 3.4f, 0f), 0f, 0.27f);
+            }
+            put(f, foot - Vector3.forward * 0.3f, 0f);
         }
-        HulkShapes.Line(g, new Vector3(1f, 1.05f, -0.6f), new Vector3(1f, 1.05f, 1.4f), 0.08f, 0.05f);
-        put(r, head, 0f);
-        var f = Recipe("the gangway", 14);
-        var q = new Grown(f);
-        foreach (float x in new[] { -1.25f, 1.25f })
-        {
-            HulkShapes.Spar(q, new Vector3(x, -1.2f, 0f), new Vector3(x, 2.7f, 0f), 0.2f, 0.15f, Red, 8);
-            HulkShapes.Lantern(f, q, new Vector3(x, 3.4f, 0f), 0f, 0.27f);
-        }
-        put(f, foot - Vector3.forward * 0.3f, 0f);
     }
 
     static void Strain(HulkLandingPlan p, HulkSwell swell, Action<KitRecipe, Vector3, float> put)
@@ -322,7 +328,7 @@ public static class HulkLandingWorks
         Lights("the rope seller's hull", 6f, HulkLanding.Flag, 13f, 0.9f, 5, 0.9f);
         Lights("the rope seller's hull", 19.6f, HulkLanding.Flag, 30f, 0.9f, 5, 0.9f);
         Lights(HulkLanding.Flag, 25f, "the lantern maker's hull", 20f, 0.9f, 5, 0.9f);
-        Lights(HulkLanding.Flag, 33f, "the hatch keeper's hull", 8f, 0.9f, 5, 0.9f);
+        Lights(HulkLanding.Flag, 33f, "the caulker's hull", 8f, 0.9f, 5, 0.9f);
     }
 
     static KitRecipe Boat(int number, int kind)
@@ -382,7 +388,7 @@ public static class HulkLandingWorks
     static void Lamps(HulkLandingPlan p, HulkSwell swell, Action<KitRecipe, Vector3, float> put)
     {
         int n = 0;
-        foreach (var (name, first, each, red) in new[] { (HulkLanding.QuayName, 5f, 12f, false), (HulkLanding.FingerName, 1.2f, 9f, true), (HulkLanding.StreetName, 2f, 9.6f, true), (HulkLanding.RowName, 5f, 11f, false), ("the upper street", 4f, 9.6f, true), (HulkLanding.SternRow, 6f, 11f, false), (HulkLanding.RingName, 4f, 10.5f, true), ("High Stern Row", 5f, 12f, false), (HulkLanding.LowName, 9f, 17f, false), ("the fire float", 3f, 20f, false), ("the island causeway", 12f, 22f, false) })
+        foreach (var (name, first, each, red) in new[] { (HulkLanding.QuayName, 5f, 12f, false), (HulkLanding.FingerName, 1.2f, 9f, true), (HulkLanding.StreetName, 2f, 9.6f, true), (HulkLanding.RowName, 5f, 11f, false), ("the upper street", 4f, 9.6f, true), (HulkLanding.SternRow, 6f, 11f, false), (HulkLanding.RingName, 4f, 10.5f, true), ("High Stern Row", 5f, 12f, false), (HulkLanding.LowName, 9f, 15f, false), (HulkLanding.ScuttleName, 2.5f, 9f, true), ("the Windward Walk", 6f, 15f, false), ("the captains' green", 2f, 11.5f, false), ("the north walk", 5f, 14f, false), ("the breakers' way", 7f, 12f, false), (HulkLanding.BreakersName, 3f, 13f, false), ("the net green", 5f, 20f, false), ("the washing raft", 0.7f, 20f, false), ("the fire float", 3f, 20f, false), ("the island causeway", 12f, 22f, false) })
         {
             var w = p.Way(name);
             float length = HulkLanding.LengthOf(w.line);
@@ -393,7 +399,7 @@ public static class HulkLandingWorks
     static void Things(HulkLandingPlan p, HulkSwell swell, Action<KitRecipe, Vector3, float> put)
     {
         int n = 0;
-        foreach (var w in p.ways.Where(w => w.Afloat && w.half - w.clear > 0.4f && w.name != "the Forefoot" && w.name != "the island causeway"))
+        foreach (var w in p.ways.Where(w => w.Afloat && w.half - w.clear > 0.4f && w.name is not ("the Forefoot" or "the island causeway" or HulkLanding.ScuttleName or "the captains' green" or "the net green" or "the washing raft" or "the watch raft" or HulkLanding.BreakersName)))
         {
             float length = HulkLanding.LengthOf(w.line), room = (w.half - w.clear) * 0.5f;
             for (float s = 1.4f; s < length - 1f; s += 1.35f)
@@ -406,7 +412,7 @@ public static class HulkLandingWorks
                     var out_ = new Vector2(way.y, -way.x) * side;
                     var at = on + out_ * (w.half - Mathf.Min(0.42f, room));
                     if (p.OffClear(at) < Mathf.Min(0.36f, room * 0.9f) || p.buildings.Any(b => b.kit != HulkLandingKit.Flagship && Vector2.Distance(HulkLanding.DoorOf(b), at) < 1.7f)) continue;
-                    if (p.ways.Any(o => o.Afloat && o != w && SettlementSums.Nearest(o.line, at, out _) < o.half + 0.2f)) continue;
+                    if (p.ways.Any(o => o.Afloat && o != w && SettlementSums.Nearest(o.line, at, out _) < o.half + 0.65f)) continue;
                     string kind = w.kind switch { HulkWayKind.Quay => "quay", HulkWayKind.Low => "low", HulkWayKind.Fire => "fire", HulkWayKind.Ring => "ring", _ => "street" };
                     var r = Thing(kind, n, room);
                     put(r, new Vector3(at.x, Level(w, s) + swell.At(at.y), at.y), Mathf.Atan2(-out_.x, -out_.y) * Mathf.Rad2Deg);
@@ -518,14 +524,14 @@ public static class HulkLandingWorks
         HulkShapes.Beam(g, OldPlank, new Vector3(-3f, 7.2f, 3f), new Vector3(1.9f, 7.5f, 3.8f), 0.34f, 0.34f);
         foreach (float x in new[] { -1.5f, 0.5f }) HulkShapes.Line(g, new Vector3(-0.6f, 7.9f, 3.4f), new Vector3(x, 7.4f, 3.4f), 0f, 0.05f, 1);
         for (int k = 0; k < 6; k++) HulkShapes.Fender(g, apex + Vector3.up * (0.1f + 0.08f * k), Vector3.up, 0.32f, 0.05f, k);
-        put(r, new Vector3(246.6f, swell.At(229f) * 0.8f, 229f), 0f);
+        put(r, new Vector3(352.6f, swell.At(213f) * 0.3f, 213f), 0f);
         var f = Recipe("the breakers' plank", 78);
         var q = new Grown(f);
         HulkShapes.Slab(q, OldPlank, new Vector3(0f, -0.05f, 0f), new Vector3(5.2f, 0.12f, 4f), Quaternion.identity);
         foreach (float x in new[] { -2.2f, 0f, 2.2f }) HulkShapes.Spar(q, new Vector3(x, -0.7f, -2f), new Vector3(x, -0.7f, 2f), 0.7f, 0.7f, OldTar, 8);
         for (int k = 0; k < 9; k++) HulkShapes.Slab(q, k % 4 == 1 ? Tar : k % 3 == 0 ? OldTar : OldPlank, new Vector3(-1.2f + 0.33f * (k % 3), 0.08f + 0.13f * (k / 3), 0.2f), new Vector3(0.3f, 0.1f, 3.3f), Quaternion.Euler(0f, 6f * (U(k, 1, 9896) - 0.5f), 0f));
         HulkLandingKit.Anchor(q, new Vector3(1.7f, 0f, -1.1f), Quaternion.Euler(0f, 30f, 0f), 1.9f);
-        put(f, new Vector3(251.6f, 1f + swell.At(210f), 211f), 0f);
+        put(f, new Vector3(341.6f, 0.85f + swell.At(210f), 206.6f), 0f);
     }
 
     static void Moorings(HulkLandingPlan p, HulkSwell swell, Action<KitRecipe, Vector3, float> put)

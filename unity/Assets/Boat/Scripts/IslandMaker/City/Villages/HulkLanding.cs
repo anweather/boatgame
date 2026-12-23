@@ -85,6 +85,7 @@ public sealed class HulkLandingPlan
     public readonly List<SettlementBuilding> buildings = new();
     public readonly List<(HulkGate from, HulkGate to, float half)> spans = new();
     public readonly List<(Vector2 at, float turn, int kind)> boats = new();
+    public readonly List<HulkPlace> places = new();
 
     public SettlementBuilding Hull(string name) => buildings.Find(b => b.household.name == name);
 
@@ -120,6 +121,8 @@ public static class HulkLanding
     public const string Key = "hulk-landing", Crest = "hulk-landing-crest", Trough = "hulk-landing-trough";
     public const string QuayName = "the quay", FingerName = "the finger", StreetName = "Hawser Street", RingName = "the Ring", RowName = "Figurehead Row", SternRow = "Sternlight Row", LowName = "Pump Lane", SqueezeName = "the Squeeze", Flag = "the flagship";
     public const float QuayUp = 1.15f, StreetUp = 1.3f, LowUp = 0.72f, Swept = 262f;
+    public static readonly (string name, float s, int east)[] Gangways = { ("the gangway", 18.4f, 1), ("the west gangway", 20.8f, -1) };
+    public const string ScuttleName = "the Scuttlebutt", GrassName = "the grass ship", BreakersName = "the breakers' float";
     public static readonly Vector2 FlagAt = new(300f, 318f);
     static readonly HulkSwell onCrest = new(0.62f, 62f, Swept), inTrough = new(0.62f, 62f, Swept + 31f);
     static readonly Lazy<HulkLandingPlan> plan = new(Make);
@@ -151,7 +154,6 @@ public static class HulkLanding
         (HulkLandingKit.Broadside, 296.25f, 231.75f, 22.5f, 7f, 'w', HulkShapes.Bleached, 4.5f, true, true, "the chandler's hull", "shop", CottageTrade.Labourer, Standing.Middle),
         (HulkLandingKit.HighStern, 303.75f, 229.55f, 26.5f, 7.2f, 'n', HulkShapes.Tar, 22f, true, false, "the ferrywoman's stern", "home", CottageTrade.Fisher, Standing.Middle),
         (HulkLandingKit.HighStern, 311.35f, 232.4f, 21f, 7.2f, 'n', HulkShapes.Brown, 6f, false, true, "the figure carver's stern", "home", CottageTrade.Woodman, Standing.Middle),
-        (HulkLandingKit.Broadside, 318.8f, 230.35f, 23.5f, 6.8f, 'e', HulkShapes.Tar, 17f, true, true, "the pump mender's hull", "home", CottageTrade.Labourer, Standing.Middle),
 
         (HulkLandingKit.Broadside, 293.75f, 267.25f, 22.5f, 7f, 'e', HulkShapes.Brown, 22f, true, true, "the lasher's hull", "home", CottageTrade.Labourer, Standing.Middle),
         (HulkLandingKit.HighStern, 286.25f, 266.25f, 24.5f, 7.2f, 'n', HulkShapes.Tar, 4f, false, true, "the net mother's stern", "home", CottageTrade.Fisher, Standing.Middle),
@@ -160,15 +162,15 @@ public static class HulkLanding
         (HulkLandingKit.HighStern, 262.45f, 265.9f, 25f, 7f, 'n', HulkShapes.Brown, 26f, true, true, "the pilot's stern", "home", CottageTrade.Fisher, Standing.High),
         (HulkLandingKit.Broadside, 306.25f, 266.25f, 24.5f, 7f, 'w', HulkShapes.Tar, 5.5f, true, true, "the salvage seller's hull", "shop", CottageTrade.Labourer, Standing.Middle),
         (HulkLandingKit.HighStern, 313.75f, 267.35f, 21.5f, 7.2f, 'n', HulkShapes.Tar, 21f, true, true, "the block maker's stern", "home", CottageTrade.Woodman, Standing.Middle),
-        (HulkLandingKit.Broadside, 321f, 265.5f, 23f, 6.6f, 'e', HulkShapes.Brown, 0f, true, true, "the head pumper's hull", "home", CottageTrade.Labourer, Standing.Middle),
+        (HulkLandingKit.Broadside, 321f, 265.5f, 23f, 6.6f, 'e', HulkShapes.Brown, 0f, true, true, "the rope walker's hull", "home", CottageTrade.Labourer, Standing.Middle),
 
         (HulkLandingKit.Broadside, 281.35f, 300f, 24f, 7f, 'e', HulkShapes.Tar, 21f, true, true, "the rope seller's hull", "shop", CottageTrade.Labourer, Standing.Middle),
         (HulkLandingKit.HighStern, 273.75f, 301f, 24f, 7.4f, 'n', HulkShapes.Bleached, 24f, true, true, "the knot judge's stern", "home", CottageTrade.Labourer, Standing.High),
         (HulkLandingKit.HighStern, 265.95f, 301f, 24f, 7.4f, 'n', HulkShapes.Tar, 18f, true, true, "the wreck broker's stern", "home", CottageTrade.Labourer, Standing.High),
         (HulkLandingKit.HighStern, 258.15f, 301.4f, 23f, 7.2f, 'n', HulkShapes.Brown, 23f, false, true, "the old captain's stern", "home", CottageTrade.Fisher, Standing.High),
-        (HulkLandingKit.Broadside, 281.35f, 331.5f, 24f, 7f, 'e', HulkShapes.Brown, 5f, true, true, "the fish hull", "shop", CottageTrade.Fisher, Standing.Middle),
+        (HulkLandingKit.Broadside, 281.35f, 331.5f, 24f, 7f, 'e', HulkShapes.Brown, 5f, true, true, "the cook's hull", "shop", CottageTrade.Fisher, Standing.Middle),
         (HulkLandingKit.Broadside, 318.55f, 299.4f, 23f, 6.8f, 'w', HulkShapes.Bleached, 19f, true, true, "the lantern maker's hull", "home", CottageTrade.Labourer, Standing.Middle),
-        (HulkLandingKit.Broadside, 318.55f, 328.5f, 23f, 6.8f, 'w', HulkShapes.Tar, 22f, true, false, "the hatch keeper's hull", "home", CottageTrade.Labourer, Standing.Middle),
+        (HulkLandingKit.Broadside, 318.55f, 328.5f, 23f, 6.8f, 'w', HulkShapes.Tar, 22f, true, false, "the caulker's hull", "home", CottageTrade.Labourer, Standing.Middle),
 
         (HulkLandingKit.Loft, 266f, 325.4f, 7.4f, 15f, 's', HulkShapes.Tar, 0f, false, false, "the sail loft", "works", CottageTrade.Woodman, Standing.Middle),
         (HulkLandingKit.Loft, 339.6f, 321f, 7.4f, 15f, 'w', HulkShapes.OldTar, 0f, false, false, "the net loft", "works", CottageTrade.Fisher, Standing.Middle),
@@ -180,8 +182,10 @@ public static class HulkLanding
 
     static readonly (float x, float z, float faces, float long_, string name)[] Sunk =
     {
-        (333.8f, 209.4f, 118f, 14.5f, "the ferry boys' half hull"), (334.2f, 225.5f, 132f, 14f, "the widow's half hull"), (337f, 241.5f, 112f, 14.5f, "the eel woman's half hull"), (337.5f, 256.6f, 138f, 13.5f, "the twins' half hull"),
-        (335.8f, 283.6f, 122f, 14f, "the rag sorter's half hull"), (337.2f, 299.4f, 140f, 14.5f, "the old pumper's half hull"), (336.6f, 192.6f, 122f, 13.5f, "the oakum pickers' half hull"), (335.8f, 341.4f, 128f, 14f, "the crab man's half hull"),
+        (333.2f, 214.2f, 118f, 13.5f, "the ferry boys' half hull"), (334f, 221.9f, 122f, 13.5f, "the widow's half hull"), (333.8f, 231f, 121f, 14f, "the mussel woman's half hull"), (334.8f, 239.2f, 122f, 13.5f, "the eel woman's half hull"),
+        (335.8f, 247.4f, 121f, 14.5f, "the ferryman's half hull"), (336.8f, 255.2f, 124f, 13.5f, "the twins' half hull"),
+        (336.4f, 281.2f, 122f, 14f, "the rag sorter's half hull"), (337f, 289.3f, 122f, 13f, "the pump mender's half hull"), (337.2f, 298f, 121f, 14f, "the old pumper's half hull"), (337.2f, 306.6f, 122f, 13f, "the bilge boys' half hull"),
+        (337.4f, 344.4f, 126f, 14f, "the crab man's half hull"), (336.4f, 335.6f, 122f, 13f, "the driftwood man's half hull"), (339.2f, 193.6f, 96f, 13.5f, "the oakum pickers' half hull"), (355.4f, 280.2f, 270f, 12.5f, "the fire watcher's half hull"),
     };
 
     static Vector2 Faces(char c) => c switch { 'n' => V(0f, 1f), 's' => V(0f, -1f), 'e' => V(1f, 0f), _ => V(-1f, 0f) };
@@ -226,14 +230,43 @@ public static class HulkLanding
         W("the Forefoot", HulkWayKind.Ring, 2.4f, 1.6f, StreetUp + 0.08f, V(293f, 284.4f), V(307f, 284.4f));
         W(RingName, HulkWayKind.Ring, 1.85f, 1.1f, StreetUp + 0.1f, V(287f, 284f), V(287f, 349f), V(292f, 354.4f), V(308f, 354.4f), V(313f, 349f), V(313f, 284f));
         W("High Stern Row", HulkWayKind.Row, 1.5f, 0.9f, StreetUp + 0.1f, V(254f, 316f), V(285.2f, 316f));
+        W(ScuttleName, HulkWayKind.Row, 1.75f, 1f, StreetUp + 0.02f, V(282.4f, 251.7f), V(297f, 251.7f));
+        W("the Windward Walk", HulkWayKind.Row, 1.25f, 0.8f, StreetUp + 0.02f, V(254.1f, 214.2f), V(254.1f, 246.4f), V(256.2f, 255f), V(256.2f, 281.4f), V(252.2f, 288f), V(252.2f, 316f), V(256f, 321f), V(256f, 333.4f));
+        W("the captains' green", HulkWayKind.Row, 4.1f, 0.7f, StreetUp + 0.05f, V(256.8f, 339.4f), V(272.4f, 339.4f));
+        W("the north walk", HulkWayKind.Lane, 1.1f, 0.7f, StreetUp + 0.08f, V(273f, 341.6f), V(276f, 345.8f), V(283f, 346.8f), V(287.4f, 350f));
+        W("the washing raft", HulkWayKind.Low, 2.3f, 1.1f, LowUp - 0.08f, V(331.2f, 314.4f), V(332.6f, 314.4f));
+        W("the net green", HulkWayKind.Low, 1f, 0.6f, LowUp + 0.02f, V(330.6f, 264.8f), V(343f, 264.8f));
+        W("the watch raft", HulkWayKind.Quay, 2.4f, 1.1f, QuayUp - 0.05f, V(251f, 204.2f), V(251f, 207.2f));
+        W("the grass ship's step", HulkWayKind.Lane, 0.9f, 0.6f, StreetUp, V(318.9f, 245.4f), V(318.9f, 243.4f));
+        W("the grass ship's plank", HulkWayKind.Lane, 0.8f, 0.5f, LowUp + 0.35f, V(325.4f, 229f), V(323f, 229f));
+        W(GrassName, HulkWayKind.Deck, 2.7f, 1f, StreetUp + 0.22f, V(318.9f, 242.8f), V(318.9f, 225f));
         W("the hatch joint", HulkWayKind.Lane, 1.1f, 0.6f, StreetUp - 0.1f, V(314.8f, 313.9f), V(328.4f, 313.9f));
-        W("the walk planks", HulkWayKind.Lane, 1.3f, 0.8f, StreetUp, V(300f, 356.2f), V(300f, 358.6f));
-        W(LowName, HulkWayKind.Low, 1.15f, 0.7f, LowUp, V(325.2f, 212f), V(326.8f, 222f), V(325f, 235f), V(327.6f, 247f), V(329.6f, 259f), V(327.4f, 270f), V(330.4f, 282.4f), V(327.2f, 294f), V(329.6f, 305f), V(328.6f, 318f), V(330.6f, 332f), V(327.4f, 343.4f));
-        W("the pickers' planks", HulkWayKind.Low, 0.8f, 0.5f, LowUp + 0.05f, V(326.5f, 207.6f), V(329.4f, 198.4f));
+        W(LowName, HulkWayKind.Low, 1.15f, 0.7f, LowUp, V(325.2f, 213.4f), V(326.8f, 222f), V(325f, 235f), V(327.6f, 247f), V(329.6f, 259f), V(327.4f, 270f), V(330.4f, 282.4f), V(327.2f, 294f), V(329.6f, 305f), V(328.6f, 318f), V(330.6f, 332f), V(327.4f, 343.4f));
+        W("the breakers' way", HulkWayKind.Lane, 1.2f, 0.8f, LowUp + 0.2f, V(326.2f, 208.4f), V(330.4f, 202.6f), V(344.6f, 202.6f));
+        W(BreakersName, HulkWayKind.Fire, 2.1f, 1.2f, LowUp + 0.3f, V(346.4f, 201f), V(346.4f, 223f));
         W("the north planks", HulkWayKind.Low, 0.8f, 0.5f, LowUp + 0.1f, V(327.4f, 343.4f), V(326f, 345.6f), V(312.4f, 347.4f));
-        W("the fire plank", HulkWayKind.Fire, 0.55f, 0.4f, LowUp + 0.2f, V(328f, 271.2f), V(349.4f, 271.2f));
+        W("the fire plank", HulkWayKind.Fire, 0.85f, 0.55f, LowUp + 0.2f, V(328f, 271.2f), V(349.4f, 271.2f));
         W("the fire float", HulkWayKind.Fire, 1.8f, 0.9f, LowUp + 0.35f, V(350.4f, 271.2f), V(364f, 271.2f));
         W("the island causeway", HulkWayKind.Lane, 0.8f, 0.5f, LowUp + 0.4f, V(309.6f, 354.6f), V(318f, 372f), V(322f, 400f), V(326f, 432f), V(327f, 452f));
+        void P(string name, HulkUse use, float x, float z, float reach = 3f) => p.places.Add(new HulkPlace(name, use, V(x, z), reach));
+        P("the Scuttlebutt", HulkUse.Water, 289.6f, 252f);
+        P("the quay butt", HulkUse.Water, 311.6f, 212.8f);
+        P("the captains' butt", HulkUse.Water, 256.4f, 319.6f);
+        P("the Ring butt", HulkUse.Water, 308.4f, 355f);
+        P("the low butt", HulkUse.Water, 327.6f, 270.4f);
+        P("the washing butt", HulkUse.Water, 331.4f, 314.6f);
+        P("the washing raft", HulkUse.Wash, 333.6f, 314.6f);
+        P("the grass ship", HulkUse.Green, 318.9f, 232f, 11f);
+        P("the captains' green", HulkUse.Green, 264.6f, 339.4f, 8f);
+        P("the net green", HulkUse.Green, 338f, 264.8f, 5f);
+        P("the deck gardens", HulkUse.Garden, 252.2f, 302f, 12f);
+        P(BreakersName, HulkUse.Works, 346.4f, 212f, 11f);
+        P("the watch", HulkUse.Watch, 251f, 204.2f);
+        P("the lifting plank", HulkUse.Gate, 314.4f, 364.4f);
+        P("the Crossing", HulkUse.Square, 290.4f, 249.4f, 8f);
+        P("the market", HulkUse.Square, 300f, 316f, 10f);
+        P("the inn's tables", HulkUse.Square, 277f, 210.6f, 7f);
+
     }
 
     public static float OffPlot(SettlementBuilding b, Vector2 p)
@@ -301,6 +334,7 @@ public static class HulkLanding
         var flag = p.Hull(Flag);
         float deck = flag.floor;
         p.ways.Add(new HulkWay("the gangway", HulkWayKind.Gangway, 1.05f, 0.9f, new[] { V(311.6f, 296.6f), V(308.7f, 296.6f), V(308.7f, 311.6f), V(306.4f, 312.6f) }, new[] { StreetUp + 0.1f, StreetUp + 0.3f, deck - 0.05f, deck }));
+        p.ways.Add(new HulkWay("the west gangway", HulkWayKind.Gangway, 1.05f, 0.9f, new[] { V(288.4f, 299f), V(291.3f, 299f), V(291.3f, 314f), V(293.6f, 315f) }, new[] { StreetUp + 0.1f, StreetUp + 0.3f, deck - 0.05f, deck }));
         void Deck(string hull, float from, float to)
         {
             var b = p.Hull(hull);
@@ -350,7 +384,8 @@ public static class HulkLanding
         foreach (var (from, to, half) in p.spans)
             foreach (var g in new[] { from, to })
                 if (g.hull == b.household.name) holes.Add(new HullHole(HandOf(b, h, g.hand), g.s, half + 0.12f, HulkLandingKit.LevelAt(b, h, g.s) + 0.02f, 99f));
-        if (b.household.name == Flag) holes.Add(new HullHole(HandOf(b, h, 1), 18.4f, 1.1f, HulkLandingKit.DeckOf(b) - h.stem.y + 0.02f, 99f));
+        if (b.household.name == Flag)
+            foreach (var (_, s, east) in Gangways) holes.Add(new HullHole(HandOf(b, h, east), s, 1.1f, HulkLandingKit.DeckOf(b) - h.stem.y + 0.02f, 99f));
         return holes;
     }
 
@@ -377,7 +412,7 @@ public static class HulkLanding
         foreach (var (x, z, turn, kind) in new[]
         {
             (287.2f, 187f, 3f, 0), (287f, 193.6f, -4f, 1), (287.4f, 200.4f, 6f, 0), (293.7f, 189.4f, 184f, 1), (293.9f, 197.4f, 176f, 2), (316f, 204.6f, 82f, 0), (322.4f, 204f, 96f, 1), (262f, 204.4f, 268f, 0), (267.4f, 203.8f, 84f, 2),
-            (309.6f, 252.2f, 88f, 0), (283f, 252.6f, 266f, 1), (262f, 337f, 20f, 1), (272f, 340f, -14f, 0), (292.6f, 251.9f, 92f, 1), (356f, 275.4f, 80f, 0), (266f, 286f, 92f, 1), (322f, 286.2f, 86f, 0),
+            (309.6f, 252.2f, 88f, 0), (309f, 361.4f, 60f, 2), (264f, 349f, 86f, 1), (346.6f, 274.8f, 80f, 0), (336f, 206.2f, 84f, 1), (266f, 286f, 92f, 1), (322f, 286.2f, 86f, 0),
         }) p.boats.Add((V(x, z), turn, kind));
     }
 

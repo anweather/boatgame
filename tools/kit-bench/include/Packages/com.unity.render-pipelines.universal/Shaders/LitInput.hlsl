@@ -34,9 +34,12 @@ float4 _BenchOcclusion;
 float _BenchLayer;
 #define BENCH_CANOPIES 32
 #define BENCH_LAMPS 72
+#define BENCH_ROOMS 8
 float4 _BenchCanopies[BENCH_CANOPIES];
 float4 _BenchLamps[BENCH_LAMPS];
 float4 _BenchLampColours[BENCH_LAMPS];
+float4 _BenchRoomAt[BENCH_ROOMS];
+float4 _BenchRoomSize[BENCH_ROOMS];
 float4 _BenchCounts;
 float4 _BenchHaze;
 float4 _BenchHigh;
@@ -263,21 +266,36 @@ float BenchSkyOpen(float3 at, float3 n)
     return lerp(1.0, lerp(_BenchCounts.z, 1.0, open) * lerp(1.0, 0.4, saturate(-n.y)), saturate(_BenchCounts.x));
 }
 
+float BenchRoomOf(float3 at)
+{
+    if (((uint)_BenchLayer & 1792u) == 0u) return 0.0;
+    for (int k = 0; k < (int)_BenchCounts.w; k++)
+    {
+        float3 d = at - _BenchRoomAt[k].xyz;
+        if (abs(d.x * _BenchRoomAt[k].w + d.z * _BenchRoomSize[k].w) > _BenchRoomSize[k].x || abs(d.z * _BenchRoomAt[k].w - d.x * _BenchRoomSize[k].w) > _BenchRoomSize[k].z || d.y < -0.4 || d.y > _BenchRoomSize[k].y) continue;
+        return k + 1.0;
+    }
+    return -1.0;
+}
+
 float3 BenchLampLight(float3 at, float3 n, float3 albedo)
 {
     float3 sum = 0.0;
+    float room = BenchRoomOf(at);
     for (int k = 0; k < (int)_BenchCounts.y; k++)
     {
+        if (abs(_BenchLampColours[k].w - room) > 0.5) continue;
         float3 to = _BenchLamps[k].xyz - at;
         float d2 = dot(to, to), reach = _BenchLamps[k].w, edge = saturate(1.0 - d2 * d2 / (reach * reach * reach * reach));
         if (edge <= 0.0) continue;
-        float facing = saturate(dot(n, to / sqrt(max(d2, 1e-4))) * 0.75 + 0.25);
+        float bounced = room > 0.5 ? 0.42 : 0.25, facing = saturate(dot(n, to / sqrt(max(d2, 1e-4))) * (1.0 - bounced) + bounced);
+        if (room > 0.5) facing = max(facing, 0.24);
         sum += _BenchLampColours[k].rgb * (facing * edge * edge / (d2 + 0.35));
     }
     return sum * albedo;
 }
 
-half3 BenchSky(float3 way)
+half3 BenchAir(float3 way)
 {
     float up = saturate(way.y), sun = saturate(dot(way, _BenchSunWay.xyz));
     half3 sky = lerp(_BenchLow.rgb, _BenchHigh.rgb, pow(up, 0.55));
@@ -287,14 +305,19 @@ half3 BenchSky(float3 way)
 half3 BenchHazed(half3 color, float3 at)
 {
     float3 to = at - _WorldSpaceCameraPos;
-    float far = _BenchHaze.x > 0.0 ? 1.0 - exp(-max(length(to) - _BenchHaze.y, 0.0) / _BenchHaze.x) : 0.0;
+    float away = length(to), far = _BenchHaze.x > 0.0 ? 1.0 - exp(-max(away - _BenchHaze.y, 0.0) / _BenchHaze.x) : 0.0;
+    if (_BenchHaze.z > 0.0)
+    {
+        float a = exp(-max(_WorldSpaceCameraPos.y, 0.0) / _BenchHaze.z), b = exp(-max(at.y, 0.0) / _BenchHaze.z), rise = at.y - _WorldSpaceCameraPos.y;
+        float mean = abs(rise) > 0.05 ? abs((a - b) * _BenchHaze.z / rise) : a;
+        far = 1.0 - (1.0 - far) * exp(-mean * max(away - 4.0, 0.0) / _BenchHaze.w);
+    }
     float3 level = normalize(float3(to.x, abs(to.y) * 0.25 + 0.001, to.z));
-    return far > 0.0 ? lerp(color, BenchSky(level), far) : color;
+    return far > 0.0 ? lerp(color, BenchAir(level), far) : color;
 }
 
 half4 UniversalFragmentPBR(InputData i, SurfaceData s)
 {
-    if (_BenchEmission.w > 0.5) return half4(BenchSky(-i.viewDirectionWS), 1.0);
     BRDFData b;
     InitializeBRDFData(s, b);
     AmbientOcclusionFactor ao = CreateAmbientOcclusionFactor(i, s);

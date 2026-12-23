@@ -1,4 +1,4 @@
-// A whole settlement on its worked test ground as one thing for the bench to picture from an eye in it: its buildings, walls, fences, racks and works by the game's own drawing (QuarterPieces.Village: whole near the eye, plain past it), the ground as the core works it (its heights, looks and palette laid as coloured faces, fine near the eye and coarser out), the grass blades and scattered stones round the eye, and the water as a plane. Stand-ins, no game code: the ground's shading (one colour a face, no ground shader), the stones (boxes), the trees (a trunk and cards of leaves) and the water (a glossy face with a few standing ripples).
+// A whole settlement on its worked test ground as one thing for the bench to picture from an eye in it: its buildings, walls, fences, racks and works by the game's own drawing (QuarterPieces.Village: whole near the eye, plain past it), the ground as the core works it (its heights, looks and palette laid as coloured faces, fine near the eye and coarser out), the grass blades and scattered stones round the eye, and the water as a plane. Stand-ins, no game code: the ground's shading (one colour a face, no ground shader), the stones (boxes), the trees (a trunk and cards of leaves) and the water (a glossy face with a few standing ripples, how deep it lies under each point beside it).
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +14,7 @@ public sealed class Scene
         public bool twoSided;
         public readonly List<Vector3> vertices = new(), normals = new();
         public readonly List<int> triangles = new();
+        public readonly List<float> deeps = new(), shuts = new();
 
         public void Face(Vector3 a, Vector3 b, Vector3 c, Vector3 na, Vector3 nb, Vector3 nc)
         {
@@ -36,6 +37,7 @@ public sealed class Scene
     readonly ITestGround ground;
     readonly bool hulks;
     readonly HulkSwell swell;
+    readonly SettlementPlan plan;
     readonly Dictionary<string, Plain> plain = new();
     public readonly List<KitMesh> built = new();
     public Vector3 lo, hi;
@@ -43,18 +45,29 @@ public sealed class Scene
     public readonly List<(Vector3 at, float reach)> canopies = new();
     public readonly List<(Vector3 at, float size, string look)> lamps = new();
 
+    public readonly List<(Vector3 at, float size)> smokes = new();
+    public readonly List<(KitStorey room, Vector3 corner, Quaternion turn, float mirrored)> rooms = new();
+    readonly bool home;
+    readonly string key;
+
     public IEnumerable<Plain> Plains => plain.Values;
+
+    public float WaterLevel => ground.Water;
 
     void Lit(KitRecipe r, Vector3 corner, Quaternion turn, bool mirrored)
     {
+        foreach (var l in r.storeys) rooms.Add((l, corner, turn, mirrored ? r.frontage : float.NaN));
         Vector3 W(Vector3 p) => corner + turn * (mirrored ? new Vector3(r.frontage - p.x, p.y, p.z) : p);
         foreach (var c in r.canopies) canopies.Add((W(c.at), c.reach));
-        foreach (var g in r.glows) lamps.Add((W(g.at), Mathf.Max(g.size.x, g.size.z), g.look));
+        foreach (var g in r.glows.Where(g => g.look == CityLooks.SmokeHole)) smokes.Add((W(g.at), g.size.x));
+        foreach (var g in r.glows.Where(g => g.look != CityLooks.SmokeHole)) lamps.Add((W(g.at), Mathf.Max(g.size.x, g.size.z), g.look));
     }
 
-    public Scene(string key, Vector2 eye, Vector2 at, float reach, float wholeTo = WholeAtLeast)
+    public Scene(string key, Vector2 eye, Vector2 at, float reach, float wholeTo = WholeAtLeast, bool home = false)
     {
-        var plan = TestGroundVillages.Plan(key);
+        this.home = home;
+        this.key = key;
+        plan = TestGroundVillages.Plan(key);
         ground = TestGrounds.Use(key);
         hulks = HulkLanding.Has(key);
         swell = hulks ? HulkLanding.SwellOf(key) : HulkSwell.Calm;
@@ -89,6 +102,36 @@ public sealed class Scene
         Water(eye);
         Scattered(eye);
         Blades(eye);
+        Glows(eye, reach);
+    }
+
+    void Glows(Vector2 eye, float reach)
+    {
+        var lamps = Skin("lamp glow", "", new Color(1f, 0.8f, 0.52f), 0f, true);
+        var panes = Skin("window glow", "", new Color(1f, 0.76f, 0.44f), 0f, true);
+        void Lit(KitRecipe r, Vector3 corner, Quaternion turn, float mirror)
+        {
+            foreach (var g in r.glows.Where(g => g.look != CityLooks.SmokeHole))
+            {
+                var at = g.at;
+                if (!float.IsNaN(mirror)) at.x = mirror - at.x;
+                at = corner + turn * at;
+                if (Vector2.Distance(eye, new Vector2(at.x, at.z)) > reach) continue;
+                if (g.shape != SolidShape.Box) Ball(lamps, at, g.size * 0.62f, 8);
+                else
+                {
+                    Vector3 up = Vector3.up * (g.size.y * 0.5f), side = turn * (g.size.x > g.size.z ? Vector3.right * (g.size.x * 0.5f) : Vector3.forward * (g.size.z * 0.5f)), n = Vector3.Cross(side, up).normalized;
+                    panes.Face(at - side - up, at + side - up, at + side + up, n, n, n);
+                    panes.Face(at - side - up, at + side + up, at - side + up, n, n, n);
+                }
+            }
+        }
+        foreach (var (recipe, corner, turn) in plan.pieces) Lit(recipe, corner, Quaternion.Euler(0f, turn, 0f), float.NaN);
+        foreach (var h in plan.buildings.Where(b => b.kit != null))
+        {
+            var (corner, turn) = QuarterPieces.Stood(h, key);
+            Lit(QuarterPieces.Kinds(h), corner, turn, h.mirrored ? h.wide : float.NaN);
+        }
     }
 
     Plain Skin(string look, string paint, Color colour, float smoothness, bool twoSided = false)
@@ -106,7 +149,7 @@ public sealed class Scene
 
     void Ground(Vector2 eye)
     {
-        var rings = new (float from, float to, float step, float under)[] { (0f, 11f, 0.12f, 0f), (10.8f, 34f, 0.35f, 0.01f), (33f, 120f, 1f, 0.03f), (118f, 1200f, 3f, 0.1f) };
+        var rings = new (float from, float to, float step, float under)[] { (0f, 11f, 0.12f, 0f), (10.8f, 34f, 0.35f, 0.01f), (33f, 120f, 1f, 0.03f), (118f, 420f, 3f, 0.1f), (416f, 1500f, 8f, 0.4f) }.Take(home ? 3 : 5);
         foreach (var (from, to, step, under) in rings)
         {
             int i0 = Mathf.Max(0, Mathf.FloorToInt((eye.x - to) / step)), i1 = Mathf.Min(Mathf.FloorToInt(ground.Size / step) - 1, Mathf.CeilToInt((eye.x + to) / step));
@@ -130,9 +173,10 @@ public sealed class Scene
                 {
                     if (!Laid(i, j)) continue;
                     float x = (i + 0.5f) * step, z = (j + 0.5f) * step;
-                    float jog = Mathf.Min(0.45f, step * 1.5f);
+                    bool flats = ground.Palette.wet.g <= ground.Palette.wet.r && ground.Height(x, z) < ground.Water + 0.7f;
+                    float jog = flats ? 0f : Mathf.Min(0.45f, step * 1.5f);
                     var c = ground.Palette.Of(TestGrounds.LookAt(ground, x + jog * TestGround.Hash(i, j, 9105), z + jog * TestGround.Hash(i, j, 9107)));
-                    float grain = 1f + 0.1f * TestGround.Noise(x / 3f, z / 3f, 9101) + 0.08f * TestGround.Noise(x / 0.35f, z / 0.35f, 9102) + 0.05f * TestGround.Hash(i, j, 9103);
+                    float grain = 1f + 0.1f * TestGround.Noise(x / 3f, z / 3f, 9101) + 0.08f * TestGround.Noise(x / 0.35f, z / 0.35f, 9102) + (flats ? 0.012f : 0.05f) * TestGround.Hash(i, j, 9103);
                     colours[i - i0, j - j0] = new Color(c.r * grain, c.g * grain, c.b * grain);
                 }
             });
@@ -147,7 +191,8 @@ public sealed class Scene
                 for (int j = j0; j <= j1; j++)
                 {
                     if (!Laid(i, j)) continue;
-                    var s = Shade("ground", "Earth", colours[i - i0, j - j0], 0.05f);
+                    bool gleams = ground.Palette.wet.g <= ground.Palette.wet.r && heights[i - i0 + 1, j - j0 + 1] < ground.Water + 0.32f + 0.2f * TestGround.Noise(i * step / 2.5f, j * step / 2.5f, 9111);
+                    var s = Shade(gleams ? "wet ground" : "ground", "Earth", colours[i - i0, j - j0], gleams ? 0.62f : 0.05f);
                     s.Face(P(i, j), P(i + 1, j), P(i + 1, j + 1), N(i, j), N(i + 1, j), N(i + 1, j + 1));
                     s.Face(P(i, j), P(i + 1, j + 1), P(i, j + 1), N(i, j), N(i + 1, j + 1), N(i, j + 1));
                 }
@@ -157,15 +202,13 @@ public sealed class Scene
     void Water(Vector2 eye)
     {
         var open = Skin("water", "", hulks ? new Color(0.13f, 0.215f, 0.225f) : new Color(0.17f, 0.25f, 0.28f), 0.9f);
-        const int Shuts = 18;
-        var shut = Enumerable.Range(1, Shuts).Select(k => Skin($"shut water {k}", "", Color.Lerp(new Color(0.13f, 0.215f, 0.225f), new Color(0.025f, 0.042f, 0.042f), k / (float)Shuts), 0.9f - 0.6f * k / Shuts)).ToArray();
-        foreach (var (from, to, step) in new[] { (0f, 60f, 0.5f), (50f, 1400f, 5f) })
+        foreach (var (from, to, step) in new[] { (0f, 66f, 0.5f), (57f, 1400f, 5f) }.Take(home ? 1 : 2))
         {
             int n = Mathf.CeilToInt(to / step), ox = Mathf.FloorToInt(eye.x / step), oz = Mathf.FloorToInt(eye.y / step);
             Vector3 P(int i, int j) => new(i * step, ground.Water + swell.At(j * step) - (step > 1f ? 0.03f : 0f), j * step);
             Vector3 N(int i, int j)
             {
-                float x = i * step, z = j * step, d = Vector2.Distance(eye, new Vector2(x, z)), calm = 0.035f / (1f + d / 60f) * Mathf.Clamp01(1.4f - d / 180f);
+                float x = i * step, z = j * step, d = Vector2.Distance(eye, new Vector2(x, z)), calm = 0.024f / (1f + d / 60f) * Mathf.Clamp01(1.4f - d / 180f);
                 float a = Mathf.Cos(x * 1.9f + z * 0.7f + 2f * TestGround.Noise(x / 6f, z / 6f, 9201)), b = Mathf.Cos(z * 2.3f - x * 0.6f + 2f * TestGround.Noise(x / 5f, z / 5f, 9203));
                 return new Vector3(a * calm, 1f, b * calm - (swell.At(z + 0.5f) - swell.At(z - 0.5f))).normalized;
             }
@@ -175,13 +218,15 @@ public sealed class Scene
                     float x = (i + 0.5f) * step, z = (j + 0.5f) * step, d = Vector2.Distance(eye, new Vector2(x, z));
                     if (d < from || d > to) continue;
                     if (x > 0f && z > 0f && x < ground.Size && z < ground.Size && step < 1f && ground.Height(x, z) > ground.Water + 0.6f) continue;
-                    int close = hulks ? Mathf.RoundToInt(HulkLanding.Shut(new Vector2(x, z)) * Shuts) : 0;
-                    var s = close > 0 ? shut[close - 1] : open;
+                    var s = open;
                     s.Face(P(i, j), P(i + 1, j), P(i + 1, j + 1), N(i, j), N(i + 1, j), N(i + 1, j + 1));
                     s.Face(P(i, j), P(i + 1, j + 1), P(i, j + 1), N(i, j), N(i + 1, j + 1), N(i, j + 1));
+                    for (int k = s.deeps.Count; k < s.vertices.Count; k++) { s.deeps.Add(Deep(s.vertices[k].x, s.vertices[k].z)); s.shuts.Add(hulks ? HulkLanding.Shut(new Vector2(s.vertices[k].x, s.vertices[k].z)) : 0f); }
                 }
         }
     }
+
+    float Deep(float x, float z) => x < 0f || z < 0f || x > ground.Size || z > ground.Size ? 9f : ground.Water - ground.Height(x, z);
 
     void Scattered(Vector2 eye)
     {
@@ -204,7 +249,7 @@ public sealed class Scene
         foreach (var t in scatter.trees)
         {
             float far = Vector2.Distance(eye, new Vector2(t.foot.x, t.foot.z));
-            if (far > 700f || t.kind is TestTreeKind.Log or TestTreeKind.Mat) continue;
+            if (far > (home ? 80f : 700f) || t.kind is TestTreeKind.Log or TestTreeKind.Mat) continue;
             Tree(t, far);
         }
     }
@@ -238,6 +283,22 @@ public sealed class Scene
             Vector3 u = turn * Vector3.right * leaf, v = turn * Vector3.forward * (leaf * 0.7f), n = (way + Vector3.up * 0.4f).normalized;
             s.Face(p - u, p + v, p + u, n, n, n);
             s.Face(p - u, p + u, p - v, n, n, n);
+        }
+    }
+
+    static float Of(float lo, float hi, int k, TestTree t, int salt) => Mathf.Lerp(lo, hi, 0.5f + 0.5f * TestGround.Hash(k, Mathf.RoundToInt(t.foot.x * 11f + t.foot.z * 5f), salt));
+
+    public static void Tapered(Plain s, Vector3 a, Vector3 b, float ra, float rb, int sides)
+    {
+        var y = (b - a).normalized;
+        var x = Vector3.Cross(y, Mathf.Abs(y.y) > 0.9f ? Vector3.right : Vector3.up).normalized;
+        var z = Vector3.Cross(x, y);
+        for (int i = 0; i < sides; i++)
+        {
+            float p = 6.2832f * i / sides, q = 6.2832f * (i + 1f) / sides;
+            Vector3 np = x * Mathf.Cos(p) + z * Mathf.Sin(p), nq = x * Mathf.Cos(q) + z * Mathf.Sin(q);
+            s.Face(a + np * ra, b + np * rb, b + nq * rb, np, np, nq);
+            s.Face(a + np * ra, b + nq * rb, a + nq * ra, np, nq, nq);
         }
     }
 

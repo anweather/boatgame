@@ -1,0 +1,35 @@
+{
+ "size": "1600x900",
+ "lights": {
+  "noon": {"sun": "58,170", "sun-strength": 1.75, "high": "0.2,0.42,0.72", "low": "0.7,0.8,0.88", "glow": "0.1,0.1,0.08", "haze": "1500,60", "lit": 0.25, "whole": 80},
+  "low": {"sun": "13,250", "sun-colour": "1,0.72,0.46", "sun-strength": 1.95, "high": "0.32,0.42,0.62", "low": "0.95,0.72,0.55", "glow": "0.9,0.5,0.25", "haze": "1000,60", "lit": 0.6, "lamps": 1.3, "whole": 80},
+  "dusk": {"sun": "5,262", "sun-colour": "1,0.55,0.4", "sun-strength": 0.32, "sky": "0.3,0.34,0.5", "side": "0.27,0.27,0.4", "ground": "0.14,0.13,0.17", "high": "0.1,0.13,0.3", "low": "0.62,0.4,0.42", "glow": "0.5,0.24,0.12", "haze": "800,40", "lit": 1.15, "lamps": 7, "whole": 80},
+  "night": {"sun": "32,150", "sun-colour": "0.6,0.72,1", "sun-strength": 0.09, "sky": "0.12,0.16,0.28", "side": "0.1,0.13,0.22", "ground": "0.06,0.07,0.1", "high": "0.02,0.03,0.08", "low": "0.09,0.12,0.22", "glow": "0.02,0.02,0.04", "haze": "900,60", "lit": 1.3, "lamps": 9, "whole": 80}
+ },
+ "views": [
+  {"name": "from-the-sea-low", "key": "hulk-landing", "eye": [292, 3, -110], "at": [302, 17, 290], "fov": 21, "light": "low", "figures": [], "reach": 600},
+  {"name": "from-the-sea-night", "key": "hulk-landing", "eye": [292, 3, -110], "at": [302, 17, 290], "fov": 21, "light": "night", "figures": [], "reach": 600},
+  {"name": "landing-low", "key": "hulk-landing", "eye": [290.4, 2.75, 184.6], "at": [290.6, 6.4, 214], "fov": 68, "light": "low", "figures": [[289.6, 192, 1.05], [291.4, 198, 1.05], [287, 209, 1.15], [295, 210, 1.15], [272.2, 208.9, 1.15], [274, 209, 1.15]], "reach": 300},
+  {"name": "landing-dusk", "key": "hulk-landing", "eye": [286, 2.8, 204.6], "at": [262, 4, 209], "fov": 70, "light": "dusk", "figures": [[270, 208.9, 1.15], [274.2, 208.8, 1.15], [273, 209.6, 1.15], [281, 209.2, 1.15], [279, 210.4, 1.15]], "reach": 300},
+  {"name": "scuttlebutt-low", "key": "hulk-landing", "eye": [293.2, 2.95, 246.2], "at": [288.6, 3.1, 256], "fov": 72, "light": "low", "figures": [[290.6, 252.7, 1.32], [289, 251.9, 1.32], [286.4, 251.8, 1.32], [284, 248, 1.3]], "reach": 300},
+  {"name": "scuttlebutt-night", "key": "hulk-landing", "eye": [298.6, 2.95, 247.4], "at": [286, 2.9, 252.4], "fov": 72, "light": "night", "figures": [[290.6, 252.7, 1.32], [289, 251.9, 1.32], [286.4, 251.8, 1.32]], "reach": 300},
+  {"name": "hawser-street-low", "key": "hulk-landing", "eye": [290.1, 2.95, 219], "at": [291.4, 4.3, 250], "fov": 66, "light": "low", "figures": [[289.4, 229, 1.3], [291.2, 236, 1.3]], "reach": 300},
+  {"name": "hawser-street-night", "key": "hulk-landing", "eye": [290.1, 2.95, 219], "at": [291.4, 4.3, 250], "fov": 66, "light": "night", "figures": [[289.4, 229, 1.3], [291.2, 236, 1.3]], "reach": 300},
+  {"name": "grass-ship-noon", "key": "hulk-landing", "eye": [319, 3.3, 241.8], "at": [318.5, 3, 228], "fov": 74, "light": "noon", "figures": [[317.6, 227.2, 1.6], [320.4, 232, 1.6], [319.4, 236, 1.6], [321, 221.5, 1.6]], "reach": 300},
+  {"name": "captains-green-low", "key": "hulk-landing", "eye": [274.6, 3, 336.6], "at": [259, 2.5, 342], "fov": 72, "light": "low", "figures": [[262.4, 338.6, 1.35], [260.6, 338.7, 1.35], [257, 340.8, 1.35]], "reach": 300},
+  {"name": "net-green-noon", "key": "hulk-landing", "eye": [331.2, 2.4, 264.4], "at": [341, 1.3, 265.4], "fov": 76, "light": "noon", "figures": [[334.4, 264.8, 0.72], [338, 267.6, 0.4], [341.4, 261.8, 0.3]], "reach": 300},
+  {"name": "pump-lane-low", "key": "hulk-landing", "eye": [326.3, 2.35, 215.5], "at": [326.6, 2.6, 240], "fov": 70, "light": "low", "figures": [[326.5, 224, 0.72], [325.6, 233, 0.72]], "reach": 300},
+  {"name": "pump-lane-dusk", "key": "hulk-landing", "eye": [328.4, 2.35, 297], "at": [329, 2.5, 322], "fov": 70, "light": "dusk", "figures": [[329, 306, 0.72], [331.6, 315, 0.66]], "reach": 300},
+  {"name": "washing-noon", "key": "hulk-landing", "eye": [328.6, 2.4, 308.6], "at": [332.4, 1.9, 317], "fov": 72, "light": "noon", "figures": [[330.6, 313.8, 0.64], [332.8, 313.9, 0.64]], "reach": 300},
+  {"name": "works-low", "key": "hulk-landing", "eye": [329.6, 2.7, 203.4], "at": [352, 5.5, 210], "fov": 70, "light": "low", "figures": [[338, 202.6, 0.92], [345.2, 206, 1.02], [347.4, 212, 1.02]], "reach": 300},
+  {"name": "smoky-hulls-low", "key": "hulk-landing", "eye": [331, 2.5, 271.2], "at": [358, 6.5, 268], "fov": 62, "light": "low", "figures": [[343, 271.2, 0.92]], "reach": 300},
+  {"name": "watch-low", "key": "hulk-landing", "eye": [262, 2.9, 208.4], "at": [250, 7, 204.6], "fov": 72, "light": "low", "figures": [[255, 209, 1.15]], "reach": 300},
+  {"name": "lifting-plank-low", "key": "hulk-landing", "eye": [308.4, 3.1, 356], "at": [316, 3, 370], "fov": 70, "light": "low", "figures": [[312, 360.4, 1.12]], "reach": 300},
+  {"name": "windward-walk-low", "key": "hulk-landing", "eye": [252.4, 3, 287.8], "at": [252.2, 3.2, 312], "fov": 70, "light": "low", "figures": [[252, 299, 1.32]], "reach": 300},
+  {"name": "market-dusk", "key": "hulk-landing", "eye": [300, 7.6, 307.4], "at": [300, 8.4, 330], "fov": 72, "light": "dusk", "figures": [[299, 311, 5.6], [301.6, 314, 5.6], [298.6, 325, 5.6], [301, 327, 5.6]], "reach": 300},
+  {"name": "from-the-lookout-low", "key": "hulk-landing", "eye": [301.4, 20.4, 313.4], "at": [298, 2, 262], "fov": 72, "light": "low", "figures": [], "reach": 300},
+  {"name": "flagship-low", "key": "hulk-landing", "eye": [300.4, 3, 253.5], "at": [300.2, 7.5, 290], "fov": 62, "light": "low", "figures": [[299.6, 264, 1.3]], "reach": 300},
+  {"name": "hawser-street-crest-low", "key": "hulk-landing-crest", "eye": [290.1, 3.55, 219], "at": [291.4, 4.9, 250], "fov": 66, "light": "low", "figures": [[289.4, 229, 1.9]], "reach": 300},
+  {"name": "hawser-street-trough-low", "key": "hulk-landing-trough", "eye": [290.1, 2.35, 219], "at": [291.4, 3.7, 250], "fov": 66, "light": "low", "figures": [[289.4, 229, 0.7]], "reach": 300}
+ ]
+}
