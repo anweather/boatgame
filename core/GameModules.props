@@ -61,6 +61,7 @@
     <GameModuleFile Include="$(Game)World/PlayerHarm.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/RuinSaved.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/SaveFolder.cs"                                  Module="world" />
+    <GameModuleFile Include="$(Game)World/SeatStone.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/Seeded.cs"                                      Module="world" />
     <GameModuleFile Include="$(Game)World/SharedRoles.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/SlowSun.cs"                                     Module="world" />
@@ -492,6 +493,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeVillagePlan.cs"      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeVillageRuin.cs"      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeVillageSite.cs"      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeVillageStones.cs"    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeVillageWalks.cs"     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeVillageWorks.cs"     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkCraft.cs"                        Module="islandmaker" />

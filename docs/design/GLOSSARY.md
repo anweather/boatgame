@@ -2222,7 +2222,8 @@ and the sailing word follows once in brackets.
 **Resting place**
 : A place the village lays that a player can sit or lie on (L16, `RestingPlaces`): the four logs round the
   fire (two sitters on each), the bench by the shelter (three), the three sleeping mats in each hut (a bed: one
-  lying), the dock's edges and its head's end (one each, legs over the edge), and a boat's thwarts (one each).
+  lying), the dock's edges and its head's end (one each, legs over the edge), the flat stones by the fire and on the
+  beach (one each), and a boat's thwarts (one each).
   Each says where it is, which way one faces on it, sitting or lying, and how many it takes; the same for the
   same seed. An empty hand on one in reach settles you on its nearest free spot (no new button, D7); moving the
   feet stands you up, as any **rest** does.

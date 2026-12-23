@@ -845,6 +845,11 @@ Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
   (`facing`), sitting or lying (`pose`), on an edge (`Edge`, the legs over it), how many it takes (`takes`).
   `Village` lays the logs, the bench, the mats and the bell by `VillageLayout`'s numbers (land), and `RestingPlaces`
   (player: it knows the rest poses and the boats) reads its places from the same, so the two never part.
+- **The flat stones to sit on (#638):** `HomeVillageStones.Of(plan)` (the island maker's, plain) lays three `SeatStone`s outside
+  the trodden ring round the fire, facing it, and three on the beach by the dock, facing the sea, last of all and on whichever
+  village is laid (`-home-village-made` or not): dry, their flat tops 0.4 m up, clear of every way, house, thing, boat and,
+  in the made village, all that stands. `IVillageHomes.Stones` hands them to `RestingPlaces` (`Kind.Stone`, one each);
+  `HomeVillageDrawn` draws them solid with the footings. `core/Tests.Integration.Islands/SeatStonesTests.cs`.
 - **How far the village's fire lights** is its homes' to say (`IVillageHomes.Bonfire`): `BonfireLight.TightPool`, 8 m, as it was; `WholeGathering`, 18 m
   and five times as bright, where the made village stands (`-home-village-made`), whose sail house also stands over the loom in place of the old
   shelter (`CoversTheLoom`).

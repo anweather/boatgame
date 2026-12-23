@@ -552,6 +552,7 @@
     <Compile Include="$(Game)World/BoatPace.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/CityNames.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/Cost.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/SeatStone.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/LooseSaved.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/FlaxPull.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/SaveGame.cs" Link="Game/%(Filename)%(Extension)" />
