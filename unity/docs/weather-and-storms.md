@@ -391,6 +391,7 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   under rain that long and a place beside its track sees it pass. Its signs lie along its whole track
   (`Storms.Signs`: within `SignsBeyond`, 3 km, of the disc's path), so their bearing is the warning. A site keeps two
   storms at once (`Site.other`, the second by `Disc.Rank`), so when the next one takes over nothing jumps.
+  Each disc keeps its own flash and key, and the lightning and a mast's charge read both of a site's (`Storms.Flashing`, #1584).
   `stormDays` stays 2.25 and the discs' sizes are set so that over the open sea a place is under rain about as much
   of the time as before the discs (8.8% against 8.9%, 4 minutes in 45; `StormDiscTests` holds it within a tenth),
   though it meets about two storms in three periods where it met one a period, each longer. The home waters stay free
