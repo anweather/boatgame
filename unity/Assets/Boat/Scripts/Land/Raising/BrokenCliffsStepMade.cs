@@ -2,18 +2,17 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// An island's cliffs in broken rock (#1660, -broken-cliffs), the half the core holds: the rock laid as the ground is worked out, so the grid leaves out its hole; the 4 m skin and its dark core, the 2 m skin and what is solid far off made on a worker with the island; what grows and lies on broken ground set on its new top or left out; which chunks come and go as the eye moves is CliffStream; raising, drawing and the solids in Unity are BrokenCliffsStep.cs.
+// An island's cliffs in broken rock (#1660, -broken-cliffs), the half the core holds: the rock laid as the ground is worked out, so the grid leaves out its hole; the 4 m skin and its dark core, the 2 m skin and what is solid far off made on a worker with the island; what grows and lies on broken ground set on its new top or left out; which chunks come and go as the eye moves is CliffStream; raising, drawing and the solids in Unity are BrokenCliffsStep.cs. The Evening Door's ring (-evening-door-rock, only where the Door is handed in with its rock) goes the same way as another IBrokenRock: its cubes as chunks, its own skin for the feet, its loose stones laid many at a draw.
 public sealed partial class BrokenCliffsStep : RaisingStep
 {
     public sealed partial class Made
     {
-        public BrokenCliffs cliffs;
-        public CliffOpen open;
+        public IBrokenRock rock;
         public CliffStream stream;
         public CliffLook look;
-        public Handed[] coarse, middle;
+        public Handed[] kept;
         public CliffPacked[] cores;
-        public CliffSolid[] feet;
+        public (CliffKey key, CliffSolid solid)[] feet;
         public List<ForestTrees.Tree> trees;
         public System.Func<int, int, bool> bare;
         public readonly Dictionary<CliffKey, Making> making = new();
@@ -47,14 +46,29 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     public static bool On = BrokenCliffsSwitch.On(CommandLine.Given);
     public static string Folder;
 
-    public const float FlatEnough = 0.45f, Rough = 0.4f;
-
     public override int MakeOrder => 1;
     public override int RaiseOrder => 4;
 
+    public static void Under(RaisedIsland island)
+    {
+        if (DoorRockHanded.Of(island.plan) is not { } door) return;
+        var g = island.Of<Made>();
+        g.look = CliffLook.Door;
+        g.rock = new DoorCliffs(door, island.heights, island.n, island.step, island.plan.half);
+        for (int k = 0; k < island.heights.Length; k++) island.verts[k].y = island.heights[k];
+    }
+
     public static System.Func<int, int, bool> Hole(RaisedIsland island)
     {
-        if (!On || Folder == null) return null;
+        var g = island.Of<Made>();
+        if (g.rock == null && On && Folder != null) g.rock = Cliffs(island, g);
+        if (g.rock is not { } rock) return null;
+        island.plan.Break((Vector2 at) => rock.StandsAt(at.x, at.y));
+        return rock.Hole;
+    }
+
+    static IBrokenRock Cliffs(RaisedIsland island, Made g)
+    {
         var plan = island.plan;
         List<Vector2> standing = new(), palms = new();
         var trees = plan.Grown != null ? GrownForest.Place(plan, island.heights, island.n, island.step) : null;
@@ -65,14 +79,10 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         if (asked == null) return null;
         var cliffs = new BrokenCliffs(island.heights, island.n, island.step, plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept);
         if (!cliffs.Any) return null;
-        var g = island.Of<Made>();
-        g.cliffs = cliffs;
         g.look = new CliffLook(asked.cliff, asked.turf);
         if (trees != null) TreesNow(cliffs, trees);
         g.trees = trees;
-        plan.Break((Vector2 at) => cliffs.TopAt(at.x, at.y));
-        int q = island.n - 1;
-        return (i, j) => cliffs.hole[j * q + i];
+        return new IslandCliffs(cliffs);
     }
 
     public static void TreesNow(BrokenCliffs cliffs, List<ForestTrees.Tree> trees)
@@ -92,109 +102,90 @@ public sealed partial class BrokenCliffsStep : RaisingStep
 
     public const float FellNoLowerThan = 0.2f;
 
-    public static List<ForestTrees.Tree> TreesOf(RaisedIsland island) => On ? island.Of<Made>().trees : null;
+    public static List<ForestTrees.Tree> TreesOf(RaisedIsland island) => island.Of<Made>().trees;
 
     public static System.Func<Vector2, bool> Changed(RaisedIsland island)
     {
-        if (!On || island.Of<Made>().cliffs is not { } cliffs) return null;
-        return at => cliffs.Changed(at.x, at.y);
+        if (island.Of<Made>().rock is not { } rock) return null;
+        return at => rock.Changed(at.x, at.y);
     }
 
     public static System.Func<int, int, bool> NoGrass(RaisedIsland island)
     {
-        if (!On || island.Of<Made>().cliffs is not { } cliffs) return null;
+        if (island.Of<Made>().rock is not { } rock) return null;
         int q = island.n - 1;
+        float step = island.step, half = island.plan.half;
         var bare = new bool[q * q];
         LowWork.For(0, q, j =>
         {
             for (int i = 0; i < q; i++)
             {
-                if (!cliffs.hole[j * q + i]) continue;
+                if (!rock.Hole(i, j)) continue;
                 bool any = false;
-                for (int c = 0; c < 9 && !any; c++) any = cliffs.Changed((i + 0.5f * (c % 3)) * cliffs.step - cliffs.half, (j + 0.5f * (c / 3)) * cliffs.step - cliffs.half);
+                for (int c = 0; c < 9 && !any; c++) any = rock.Changed((i + 0.5f * (c % 3)) * step - half, (j + 0.5f * (c / 3)) * step - half);
                 bare[j * q + i] = any;
             }
         });
         return (i, j) => bare[j * q + i];
     }
 
-    public static bool Seated(BrokenCliffs cliffs, ref Vector3 at)
-    {
-        if (!cliffs.InHole(at.x, at.z)) return true;
-        float up = cliffs.TopAt(at.x, at.z), by = up - cliffs.Drawn(at.x, at.z);
-        if (Mathf.Abs(by) < BrokenCliffs.ChangedBy) return true;
-        for (int k = 0; k < 4; k++)
-            if (Mathf.Abs(cliffs.TopAt(at.x + (k == 0 ? FlatEnough : k == 1 ? -FlatEnough : 0f), at.z + (k == 2 ? FlatEnough : k == 3 ? -FlatEnough : 0f)) - up) > Rough) return false;
-        at.y += by;
-        return true;
-    }
-
     public static void Seat(RaisedIsland island, PlantsStep.Made plants)
     {
-        if (!On || island.Of<Made>().cliffs is not { } cliffs) return;
-        Seat(plants.beach, cliffs, p => p.at, (p, at) => { p.at = at; return p; });
-        Seat(plants.inland, cliffs, p => p.at, (p, at) => { p.at = at; return p; });
-        Seat(plants.flora, cliffs, p => p.at, (p, at) => { p.at = at; return p; });
+        if (island.Of<Made>().rock is not { } rock) return;
+        Seat(plants.beach, rock, p => p.at, (p, at) => { p.at = at; return p; });
+        Seat(plants.inland, rock, p => p.at, (p, at) => { p.at = at; return p; });
+        Seat(plants.flora, rock, p => p.at, (p, at) => { p.at = at; return p; });
+        if (rock is DoorCliffs) island.Of<PalmsStep.Made>().palms?.RemoveAll(p => rock.Changed(p.at.x, p.at.z));
         plants.fallen?.RemoveAll(f =>
         {
             for (int k = -2; k <= 2; k++)
             {
                 var at = f.Middle + f.Way * (f.length * 0.25f * k);
-                if (cliffs.Changed(at.x, at.y)) return true;
+                if (rock.Changed(at.x, at.y)) return true;
             }
             return false;
         });
     }
 
-    static void Seat<T>(List<T> things, BrokenCliffs cliffs, System.Func<T, Vector3> of, System.Func<T, Vector3, T> to)
+    static void Seat<T>(List<T> things, IBrokenRock rock, System.Func<T, Vector3> of, System.Func<T, Vector3, T> to)
     {
         if (things == null) return;
         int kept = 0;
         for (int k = 0; k < things.Count; k++)
         {
             var at = of(things[k]);
-            if (Seated(cliffs, ref at)) things[kept++] = to(things[k], at);
+            if (rock.Seated(ref at)) things[kept++] = to(things[k], at);
         }
         things.RemoveRange(kept, things.Count - kept);
     }
 
     public override void Make(RaisedIsland island)
     {
-        if (!On) return;
         var g = island.Of<Made>();
-        if (g.cliffs == null) return;
-        g.open = new CliffOpen(g.cliffs);
-        g.stream = new CliffStream(g.cliffs);
-        var coarse = g.stream.Coarsest;
-        var feet = g.stream.Feet;
-        g.coarse = new Handed[coarse.Count];
-        g.cores = new CliffPacked[coarse.Count];
-        g.middle = new Handed[feet.Count];
-        g.feet = new CliffSolid[feet.Count];
-        LowWork.For(0, coarse.Count + feet.Count, k =>
+        if (g.rock is not { } rock) return;
+        g.stream = new CliffStream(rock.Chunks);
+        var keys = new List<CliffKey>();
+        for (int level = rock.Chunks.KeptTo; level >= 0; level--) keys.AddRange(rock.Chunks.At(level));
+        g.kept = new Handed[keys.Count];
+        g.cores = new CliffPacked[keys.Count];
+        LowWork.For(0, keys.Count, k =>
         {
-            if (k < feet.Count)
-            {
-                g.middle[k] = Work(island.plan, g.cliffs, g.open, feet[k]);
-                g.feet[k] = g.middle[k].solid;
-            }
-            else
-            {
-                g.coarse[k - feet.Count] = Work(island.plan, g.cliffs, g.open, coarse[k - feet.Count]);
-                g.cores[k - feet.Count] = new CliffPacked(CliffPiece.Core(g.cliffs, coarse[k - feet.Count]));
-            }
+            g.kept[k] = Work(island.plan, rock, keys[k]);
+            if (keys[k].level == CliffKey.Coarsest && rock.Core(keys[k]) is { } core) g.cores[k] = new CliffPacked(core);
         });
+        var feet = new List<(CliffKey, CliffSolid)>(rock.Standing());
+        if (rock.Chunks.Solids)
+            foreach (var p in g.kept)
+                if (p.key.level == CliffKey.Feet) feet.Add((p.key, p.solid));
+        g.feet = feet.ToArray();
         g.bare = NoGrass(island);
-        foreach (var p in g.coarse) g.stream.Standing(p.key);
-        foreach (var p in g.middle) g.stream.Standing(p.key);
+        foreach (var p in g.kept) g.stream.Standing(p.key);
     }
 
-    public static Handed Work(IslandPlan plan, BrokenCliffs cliffs, CliffOpen open, CliffKey key)
+    public static Handed Work(IslandPlan plan, IBrokenRock rock, CliffKey key)
     {
-        var skin = CliffPiece.Skin(cliffs, key, out int raw);
-        var piece = CliffPiece.Made(cliffs, open, key, skin, raw);
-        var handed = new Handed { key = key, rock = new CliffPacked(piece.rock), lo = piece.lo, hi = piece.hi };
-        if (key.level is CliffKey.Feet or CliffKey.Near) handed.solid = CliffSolid.Of(cliffs, key, skin.at, skin.tris);
+        var piece = rock.Piece(key, out var solid);
+        var handed = new Handed { key = key, rock = new CliffPacked(piece.rock), solid = solid, lo = piece.lo, hi = piece.hi };
         if (!piece.ground.Empty) Turf(plan, piece.ground, handed);
         return handed;
     }
@@ -223,5 +214,5 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         }
     }
 
-    public override bool Busy(RaisedIsland island) => On && island.Of<Made>().stream is { Busy: true };
+    public override bool Busy(RaisedIsland island) => island.Of<Made>().stream is { Busy: true };
 }

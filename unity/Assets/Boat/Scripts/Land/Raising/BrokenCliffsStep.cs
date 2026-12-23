@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// An island's cliffs in broken rock (#1660) in Unity: the 4 m and 2 m skins and what is solid far off raised with the island a slice a frame, then one piece of work a frame as the eye moves (CliffStream): a chunk copied to the graphics card, its solid baked on a worker and taken up, the drawn or the solid chunks changed over, a chunk given back; whoever a new solid would leave inside rock is lifted onto it. The rock is drawn by Boat/Broken Cliff in the island's own colours, the ground left on its tops by the island's ground material.
+// An island's cliffs in broken rock (#1660) in Unity: the 4 m and 2 m skins and what is solid far off raised with the island a slice a frame, then one piece of work a frame as the eye moves (CliffStream): a chunk copied to the graphics card, its solid baked on a worker and taken up, the drawn or the solid chunks changed over, a chunk given back; whoever a new solid would leave inside rock is lifted onto it. A change of fineness is half a second of dots (RockFade). The Evening Door's ring goes the same way, its loose stones laid a shape a draw. The rock is drawn by Boat/Broken Cliff in the island's own colours, the ground left on its tops by the island's ground material.
 public sealed partial class BrokenCliffsStep : RaisingStep
 {
     internal sealed class Shown
@@ -24,17 +24,23 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         internal readonly Dictionary<CliffKey, MeshRenderer> dark = new();
         internal readonly List<Mesh> darkMeshes = new();
         internal readonly List<CliffKey> on = new(), off = new();
-        internal MaterialPropertyBlock rockBlock, turfBlock;
+        internal readonly List<(CliffKey key, Vector2 band)> bands = new();
+        internal readonly List<CliffKey> faded = new();
+        internal Material rockLook, stoneLook;
+        internal MaterialPropertyBlock turfBlock, bandBlock;
         internal bool drawnNear = true;
+        internal Mesh[] stones;
+        internal List<Matrix4x4>[] stonesSeen;
+        internal Vector3 stonesFrom = Vector3.one * float.MaxValue;
     }
 
     public const double SliceMs = 1.2;
     public const int StonesAFrame = 10;
-    public const float LooksFrom = 700f, FreedWithin = 3f;
+    public const float LooksFrom = 900f, FreedWithin = 3f;
 
     const MeshUpdateFlags Quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontRecalculateBounds;
 
-    static readonly int OldId = Shader.PropertyToID("_RockOld"), DarkId = Shader.PropertyToID("_RockDark"), FreshId = Shader.PropertyToID("_RockFresh"), SoftId = Shader.PropertyToID("_RockSoft"), TurfId = Shader.PropertyToID("_RockTurf"), PlaceId = Shader.PropertyToID("_RockPlace");
+    static readonly int OldId = Shader.PropertyToID("_RockOld"), DarkId = Shader.PropertyToID("_RockDark"), FreshId = Shader.PropertyToID("_RockFresh"), SoftId = Shader.PropertyToID("_RockSoft"), TurfId = Shader.PropertyToID("_RockTurf"), PlaceId = Shader.PropertyToID("_RockPlace"), BandId = Shader.PropertyToID("_RockBand");
 
     static readonly VertexAttributeDescriptor[] Layout =
     {
@@ -53,8 +59,8 @@ public sealed partial class BrokenCliffsStep : RaisingStep
 
     public override void Begin(Islands islands)
     {
-        if (!On) return;
-        if (islands.brokenCliff == null && Shader.Find(Islands.BrokenCliffShader) is { } shader) islands.brokenCliff = new Material(shader) { name = Islands.BrokenCliffShader, hideFlags = HideFlags.DontSave };
+        if (!On && !DoorRockSwitch.On(CommandLine.Given)) return;
+        if (islands.brokenCliff == null && Shader.Find(Islands.BrokenCliffShader) is { } shader) islands.brokenCliff = new Material(shader) { name = Islands.BrokenCliffShader, hideFlags = HideFlags.DontSave, enableInstancing = true };
     }
 
     static Mesh MeshOf(string name, CliffPacked from, Vector3 lo, Vector3 hi)
@@ -100,8 +106,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         if (!from.rock.Empty)
         {
             shown.rockMesh = MeshOf("Broken cliff", from.rock, from.lo, from.hi);
-            shown.rock = RaisedIsland.Part(g.root.transform, "Cliff " + from.key, shown.rockMesh, island.owner.brokenCliff);
-            shown.rock.SetPropertyBlock(g.rockBlock);
+            shown.rock = RaisedIsland.Part(g.root.transform, "Cliff " + from.key, shown.rockMesh, g.rockLook);
             shown.rock.enabled = false;
             shown.rock.forceRenderingOff = !island.shown;
         }
@@ -122,33 +127,39 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         if (shown.turf != null) shown.turf.enabled = on;
     }
 
+    static Material LookOf(Material from, CliffLook look)
+    {
+        var made = new Material(from) { hideFlags = HideFlags.DontSave };
+        made.SetVector(OldId, look.old);
+        made.SetVector(DarkId, look.dark);
+        made.SetVector(FreshId, look.fresh);
+        made.SetVector(SoftId, look.soft);
+        made.SetVector(TurfId, look.turf);
+        return made;
+    }
+
     static double Spent(double from) => (GameClock.WorkerSeconds - from) * 1000.0;
 
     public override IEnumerable RaiseInParts(RaisedIsland island)
     {
         var g = island.Of<Made>();
-        if (g.stream == null || g.coarse == null) yield break;
+        if (g.stream == null || g.kept == null) yield break;
         g.root = new GameObject("Broken cliffs") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
         g.root.transform.SetParent(island.root.transform, false);
-        g.rockBlock = new MaterialPropertyBlock();
-        g.rockBlock.SetVector(OldId, g.look.old);
-        g.rockBlock.SetVector(DarkId, g.look.dark);
-        g.rockBlock.SetVector(FreshId, g.look.fresh);
-        g.rockBlock.SetVector(SoftId, g.look.soft);
-        g.rockBlock.SetVector(TurfId, g.look.turf);
+        g.rockLook = LookOf(island.owner.brokenCliff, g.look);
+        g.bandBlock = new MaterialPropertyBlock();
         double from = GameClock.WorkerSeconds;
-        for (int k = 0; k < g.coarse.Length; k++)
+        for (int k = 0; k < g.kept.Length; k++)
         {
-            var piece = g.coarse[k];
+            var piece = g.kept[k];
             var shown = DrawnAs(island, g, piece);
-            Draws(shown, true);
+            Draws(shown, piece.key.level == CliffKey.Coarsest);
             g.shown[piece.key] = shown;
             if (!g.cores[k].Empty)
             {
                 var mesh = MeshOf("Broken cliff, inside", g.cores[k], piece.lo, piece.hi);
                 g.darkMeshes.Add(mesh);
-                var dark = RaisedIsland.Part(g.root.transform, "Cliff inside " + piece.key, mesh, island.owner.brokenCliff);
-                dark.SetPropertyBlock(g.rockBlock);
+                var dark = RaisedIsland.Part(g.root.transform, "Cliff inside " + piece.key, mesh, g.rockLook);
                 dark.shadowCastingMode = ShadowCastingMode.Off;
                 dark.enabled = false;
                 g.dark[piece.key] = dark;
@@ -157,18 +168,27 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             yield return null;
             from = GameClock.WorkerSeconds;
         }
-        for (int k = 0; k < g.middle.Length; k++)
+        foreach (var (key, solid) in g.feet)
         {
-            var shown = DrawnAs(island, g, g.middle[k]);
-            g.shown[g.middle[k].key] = shown;
-            if (!g.feet[k].Empty) shown.solidMesh = SolidOf(g.feet[k]);
+            if (!solid.Empty) g.shown[key].solidMesh = SolidOf(solid);
             if (Spent(from) < SliceMs) continue;
             yield return null;
             from = GameClock.WorkerSeconds;
         }
-        g.coarse = g.middle = null;
+        g.kept = null;
         g.cores = null;
         g.feet = null;
+        if (g.rock.Stones is not { } stones) yield break;
+        g.stones = new Mesh[stones.Kinds];
+        g.stonesSeen = new List<Matrix4x4>[stones.Kinds];
+        for (int k = 0; k < g.stones.Length; k++)
+        {
+            g.stones[k] = MeshOf("Fallen stone", new CliffPacked(stones.Drawn(k)), -Vector3.one, Vector3.one);
+            g.stonesSeen[k] = new List<Matrix4x4>();
+        }
+        g.stoneLook = LookOf(island.owner.brokenCliff, g.look);
+        var place = island.root.transform.position;
+        g.stoneLook.SetVector(PlaceId, new Vector4(place.x, place.y, place.z, 1f));
     }
 
     public override IEnumerable Later(RaisedIsland island)
@@ -200,6 +220,26 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             from = GameClock.WorkerSeconds;
         }
     }
+
+    public override void Draw(RaisedIsland island, Camera eye)
+    {
+        var g = island.Of<Made>();
+        if (g.stones == null || !island.shown || eye == null) return;
+        using var cost = Cost.Of("BrokenCliffsStep.Stones");
+        var place = island.root.transform.position;
+        var from = eye.transform.position - place;
+        if ((from - g.stonesFrom).sqrMagnitude > LooseStones.MovedBy * LooseStones.MovedBy)
+        {
+            g.stonesFrom = from;
+            g.rock.Stones.Seen(from, place, g.stonesSeen);
+        }
+        var parameters = new RenderParams(g.stoneLook) { shadowCastingMode = ShadowCastingMode.On, receiveShadows = true, worldBounds = new Bounds(eye.transform.position, Vector3.one * (4f * DoorRock.StonesShown)) };
+        for (int k = 0; k < g.stones.Length; k++)
+            for (int first = 0; first < g.stonesSeen[k].Count; first += StonesADraw)
+                Graphics.RenderMeshInstanced(parameters, g.stones[k], 0, g.stonesSeen[k], Mathf.Min(StonesADraw, g.stonesSeen[k].Count - first), first);
+    }
+
+    public const int StonesADraw = 500;
 
     static void Harden(RaisedIsland island, Made g, Shown shown, bool stands)
     {
@@ -256,7 +296,6 @@ public sealed partial class BrokenCliffsStep : RaisingStep
 
     public override void EveryFrame(Islands islands)
     {
-        if (!On) return;
         using var cost = Cost.Of("BrokenCliffsStep.EveryFrame");
         var eye = Camera.main;
         if (eye == null) return;
@@ -269,9 +308,10 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             if (g.stream == null || g.root == null) continue;
             ShowWithTheIsland(island, g);
             Taken(g);
+            Fades(g);
             var from = eye.transform.position - island.root.transform.position;
             float away = Mathf.Max(Mathf.Abs(from.x), Mathf.Abs(from.z)) - island.plan.half;
-            if (away > LooksFrom && g.stream.Held == g.stream.Coarsest.Count + g.stream.Feet.Count) continue;
+            if (away > LooksFrom && g.stream.Held == g.stream.chunks.KeptCount) continue;
             if (away >= least) continue;
             least = away;
             nearest = island;
@@ -316,17 +356,19 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         while (g.stream.Asks(out var key))
         {
             var asked = key;
-            var (plan, cliffs, open) = (island.plan, g.cliffs, g.open);
-            g.making[key] = new Making { work = LowWork.Run(() => Work(plan, cliffs, open, asked)) };
+            var (plan, rock) = (island.plan, g.rock);
+            g.making[key] = new Making { work = LowWork.Run(() => Work(plan, rock, asked)) };
         }
         var job = g.stream.Next();
         if (job.work == CliffWork.Nothing) return;
         if (!Does(island, g, job)) return;
-        g.stream.Did(job, g.on, g.off);
+        g.stream.Did(job, g.on, g.off, GameClock.RealFrameTime);
         if (job.work == CliffWork.Show)
         {
-            foreach (var key in g.off) Draw(g, key, false);
             foreach (var key in g.on) Draw(g, key, true);
+            foreach (var key in g.off)
+                if (g.dark.TryGetValue(key, out var dark)) dark.enabled = true;
+            Fades(g);
         }
         if (job.work != CliffWork.Stand) return;
         foreach (var key in g.on) Stand(g, key, true);
@@ -337,7 +379,25 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     static void Draw(Made g, CliffKey key, bool on)
     {
         if (g.shown.TryGetValue(key, out var shown)) Draws(shown, on);
-        if (g.dark.TryGetValue(key, out var dark)) dark.enabled = !on;
+    }
+
+    static void Fades(Made g)
+    {
+        var fade = g.stream.fade;
+        if (fade.Count == 0) return;
+        fade.Step(GameClock.RealFrameTime, g.bands, g.faded);
+        foreach (var (key, band) in g.bands)
+        {
+            if (!g.shown.TryGetValue(key, out var shown) || shown.rock == null) continue;
+            g.bandBlock.SetVector(BandId, new Vector4(band.x, band.y, 0f, 0f));
+            shown.rock.SetPropertyBlock(band == RockFade.Whole ? null : g.bandBlock);
+            if (band == RockFade.Whole && g.dark.TryGetValue(key, out var dark)) dark.enabled = false;
+        }
+        foreach (var key in g.faded)
+        {
+            Draw(g, key, false);
+            if (g.shown.TryGetValue(key, out var shown) && shown.rock != null) shown.rock.SetPropertyBlock(null);
+        }
     }
 
     static void Stand(Made g, CliffKey key, bool on)
@@ -435,21 +495,26 @@ public sealed partial class BrokenCliffsStep : RaisingStep
 
     public static float? TopUnder(RaisedIsland island, Vector3 at)
     {
-        if (!On || island.root == null || island.Of<Made>().cliffs is not { } cliffs) return null;
+        if (island.root == null || island.Of<Made>().rock is not { } rock) return null;
         var local = at - island.root.transform.position;
-        return cliffs.InHole(local.x, local.z) ? cliffs.TopAt(local.x, local.z, local.y) : null;
+        return rock.InHole(local.x, local.z) ? rock.TopAt(local.x, local.z, local.y) : null;
     }
 
     public override void Drop(RaisedIsland island)
     {
         var g = island.Of<Made>();
-        if (g.cliffs != null) island.plan.Break(null);
+        if (g.rock != null) island.plan.Break(null);
         foreach (var shown in g.shown.Values) Meshes(shown);
         foreach (var mesh in g.darkMeshes) RaisedIsland.Destroy(mesh);
         g.shown.Clear();
         g.dark.Clear();
         g.darkMeshes.Clear();
         g.making.Clear();
+        if (g.stones != null)
+            foreach (var mesh in g.stones) RaisedIsland.Destroy(mesh);
+        RaisedIsland.Destroy(g.rockLook);
+        RaisedIsland.Destroy(g.stoneLook);
+        g.stones = null;
         g.stream = null;
         g.root = null;
     }

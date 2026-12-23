@@ -75,6 +75,7 @@ public static class CommandLine
         new("-clouds-light", "sky", "off but at the menu's low detail: the clouds traced in full", "#1647"),
         new("-day-minutes", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-detail", "world", "unset: the saved detail"),
+        new("-evening-door-rock", "landplan", "off: the Evening Door stands in no world"),
         new("-evening-light", "world", "off: the land's light late in the day as before (a number after it: the strength, 1 when none)", "#1644"),
         new("-fish-flick", "life", "off", "#1156"),
         new("-fog-drifts", "sky", "off: the inside of a fog one flat grey, as before (a number after it: the strength from 0 to 1, 1 when none)", "#1518"),

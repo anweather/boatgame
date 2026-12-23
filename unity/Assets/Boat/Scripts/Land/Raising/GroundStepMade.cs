@@ -67,6 +67,7 @@ public sealed partial class GroundStep : RaisingStep
         }
         if (made == null) GridRows.Each(n, Row);
         else for (int j = 0; j < n; j++) Row(j);
+        BrokenCliffsStep.Under(island);
         GridRows.Each(n, j =>
         {
             for (int i = 0; i < n; i++) island.normals[j * n + i] = GrassPlan.GroundNormal(island.heights, n, step, i, j);

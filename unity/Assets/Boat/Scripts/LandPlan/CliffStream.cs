@@ -1,4 +1,4 @@
-// Which chunks of an island's broken cliffs are drawn and which are stood on, from where the eye is (#1660), as plain sums. The 4 m skin (drawn) and the 2 m skin (drawn and solid) are made with the island and kept; 1 m and 0.5 m are asked for near the eye, made on a worker, raised a step a frame and given back when the eye has gone. Every place is drawn by one chunk and solid in one chunk at any moment: a chunk gives way only once all the finer ones it holds stand, and comes back before they go. Next says the one piece of work the main thread does this frame (hand a chunk to the graphics card, hand its solid to the physics to be baked on a worker, take the baked solid up, change which are drawn or solid, give one back), so what a frame costs is counted here, not hoped for.
+// Which chunks of an island's broken cliffs are drawn and which are stood on, from where the eye is (#1660), as plain sums. The 4 m skin (drawn) and the 2 m skin (drawn and solid) are made with the island and kept; 1 m and 0.5 m are asked for near the eye, made on a worker, raised a step a frame and given back when the eye has gone. Every place is drawn by one chunk and solid in one chunk at any moment: a chunk gives way only once all the finer ones it holds stand, and comes back before they go. Next says the one piece of work the main thread does this frame (hand a chunk to the graphics card, hand its solid to the physics to be baked on a worker, take the baked solid up, change which are drawn or solid, give one back; a change of what is drawn is handed to RockFade when it is told the time), so what a frame costs is counted here, not hoped for.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -18,8 +18,6 @@ public readonly struct CliffJob
 
 public sealed class CliffStream
 {
-    public static readonly float[] DrawnWithin = { float.MaxValue, 420f, 130f, 34f };
-    public static readonly float[] DrawnTill = { float.MaxValue, 470f, 155f, 44f };
     public const float SolidWithin = 40f, SolidTill = 58f, AskAhead = 8f;
     public const int MostMaking = 3, MostWaiting = 6, MostGone = 24;
 
@@ -30,43 +28,37 @@ public sealed class CliffStream
     }
 
     readonly Dictionary<CliffKey, Chunk> all = new();
-    readonly HashSet<CliffKey>[] listed;
-    readonly List<CliffKey> coarsest = new(), feet = new();
     readonly List<(float away, CliffKey key)> toMake = new();
     readonly List<CliffJob> jobs = new();
     readonly HashSet<CliffKey> parted = new();
     readonly List<CliffKey> gone = new();
     int making;
 
-    public CliffStream(BrokenCliffs of)
+    public readonly RockChunks chunks;
+    public readonly RockFade fade;
+
+    public CliffStream(RockChunks chunks)
     {
-        listed = new HashSet<CliffKey>[CliffKey.Levels];
-        for (int level = 0; level < CliffKey.Levels; level++)
-        {
-            listed[level] = new HashSet<CliffKey>();
-            foreach (var (x, y, z) in BrokenSkin.Chunks(of, CliffKey.CellOf(level))) listed[level].Add(new CliffKey(level, x, y, z));
-        }
-        coarsest.AddRange(listed[CliffKey.Coarsest]);
-        feet.AddRange(listed[CliffKey.Feet]);
-        coarsest.Sort(Order);
-        feet.Sort(Order);
+        this.chunks = chunks;
+        fade = new RockFade(chunks);
     }
 
-    static int Order(CliffKey a, CliffKey b) => (a.x, a.y, a.z).CompareTo((b.x, b.y, b.z));
+    public CliffStream(BrokenCliffs of) : this(new CliffChunks(of)) { }
 
-    public IReadOnlyList<CliffKey> Coarsest => coarsest;
+    public IReadOnlyList<CliffKey> Coarsest => chunks.At(CliffKey.Coarsest);
 
-    public IReadOnlyList<CliffKey> Feet => feet;
+    public IReadOnlyList<CliffKey> Feet => chunks.At(CliffKey.Feet);
 
-    public bool Listed(CliffKey key) => listed[key.level].Contains(key);
+    public bool Listed(CliffKey key) => chunks.Listed(key);
 
-    public static bool Kept(int level) => level <= CliffKey.Feet;
+    public bool Kept(int level) => chunks.Kept(level);
 
     Chunk Of(CliffKey key) => all.TryGetValue(key, out var c) ? c : null;
 
     public void Standing(CliffKey key)
     {
-        all[key] = new Chunk { made = true, drawn = true, hard = key.level == CliffKey.Feet, shown = key.level == CliffKey.Coarsest, stood = key.level == CliffKey.Feet };
+        bool feet = chunks.Solids && key.level == CliffKey.Feet;
+        all[key] = new Chunk { made = true, drawn = true, hard = feet, shown = key.level == CliffKey.Coarsest, stood = feet };
     }
 
     public bool Shown(CliffKey key) => Of(key) is { shown: true };
@@ -85,8 +77,8 @@ public sealed class CliffStream
 
     bool Splits(CliffKey key, float away, bool split)
     {
-        int finer = key.level + 1;
-        return finer < CliffKey.Levels && Within(away, DrawnWithin[finer], DrawnTill[finer], split);
+        var under = chunks.Under(key);
+        return under.Length > 0 && Within(away, chunks.Within(under[0]), chunks.Till(under[0]), split);
     }
 
     public void Look(Vector3 eye)
@@ -95,55 +87,43 @@ public sealed class CliffStream
         toMake.Clear();
         Looked = 0;
         foreach (var c in all.Values) c.wanted = false;
-        foreach (var key in coarsest)
+        foreach (var key in Coarsest)
         {
             Drawn(key, eye);
-            if (key.Away(eye) >= SolidTill) continue;
-            for (int k = 0; k < 8; k++)
-                if (Listed(key.Finer(k))) Solid(key.Finer(k), eye);
+            if (!chunks.Solids || chunks.Away(key, eye) >= SolidTill) continue;
+            foreach (var under in chunks.Under(key)) Solid(under, eye);
         }
         foreach (var key in parted)
-            if (key.Coarser.Away(eye) >= SolidTill) Solid(key, eye);
+            if (chunks.Away(chunks.Over(key), eye) >= SolidTill) Solid(key, eye);
         gone.Clear();
         foreach (var (key, c) in all)
-            if (!Kept(key.level) && !c.wanted && !c.shown && !c.stood && c.made && c.laid == c.baked) gone.Add(key);
+            if (!Kept(key.level) && !c.wanted && !c.shown && !c.stood && c.made && c.laid == c.baked && !fade.Holds(key)) gone.Add(key);
         foreach (var key in gone) jobs.Add(new CliffJob(CliffWork.LetGo, key));
         toMake.Sort((a, b) => a.away.CompareTo(b.away));
     }
 
     public int Looked { get; private set; }
 
-    bool Holds(CliffKey key) => Listed(First(key));
-
-    CliffKey First(CliffKey key)
-    {
-        for (int k = 0; k < 7; k++)
-            if (Listed(key.Finer(k))) return key.Finer(k);
-        return key.Finer(7);
-    }
-
     void Drawn(CliffKey key, Vector3 eye)
     {
         Looked++;
         var mine = Of(key);
-        float away = key.Away(eye);
+        float away = chunks.Away(key, eye);
         if (mine is { shown: true })
         {
-            if (!Splits(key, away, false) || !Holds(key)) return;
+            if (!Splits(key, away, false)) return;
             bool all = true;
-            for (int k = 0; k < 8; k++)
-                if (Listed(key.Finer(k))) all &= Ready(key.Finer(k), eye);
-            if (all) jobs.Add(new CliffJob(CliffWork.Show, First(key)));
+            foreach (var under in chunks.Under(key)) all &= Ready(under, eye);
+            if (all && !fade.Touches(key)) jobs.Add(new CliffJob(CliffWork.Show, chunks.Under(key)[0]));
             return;
         }
         if (Splits(key, away, true))
         {
             if (mine != null) mine.wanted = true;
-            for (int k = 0; k < 8; k++)
-                if (Listed(key.Finer(k))) Drawn(key.Finer(k), eye);
+            foreach (var under in chunks.Under(key)) Drawn(under, eye);
             return;
         }
-        if (Ready(key, eye)) jobs.Add(new CliffJob(CliffWork.Show, key));
+        if (Ready(key, eye) && !fade.Touches(key)) jobs.Add(new CliffJob(CliffWork.Show, key));
     }
 
     bool Ready(CliffKey key, Vector3 eye)
@@ -157,7 +137,7 @@ public sealed class CliffStream
     bool Want(CliffKey key, Vector3 eye)
     {
         var c = Of(key);
-        float away = key.Away(eye);
+        float away = chunks.Away(key, eye);
         if (c == null)
         {
             if (!toMake.Contains((away, key))) toMake.Add((away, key));
@@ -172,17 +152,15 @@ public sealed class CliffStream
     {
         Looked++;
         var mine = Of(key);
-        mine.away = key.Away(eye);
+        mine.away = chunks.Away(key, eye);
         if (!Within(mine.away, SolidWithin, SolidTill, !mine.stood))
         {
             if (!mine.stood) jobs.Add(new CliffJob(CliffWork.Stand, key));
             return;
         }
         bool every = true;
-        for (int k = 0; k < 8; k++)
+        foreach (var finer in chunks.Under(key))
         {
-            var finer = key.Finer(k);
-            if (!Listed(finer)) continue;
             if (!Want(finer, eye))
             {
                 every = false;
@@ -194,7 +172,7 @@ public sealed class CliffStream
             else if (c.baked) jobs.Add(new CliffJob(CliffWork.Harden, finer));
             every = false;
         }
-        if (every && mine.stood && Holds(key)) jobs.Add(new CliffJob(CliffWork.Stand, First(key)));
+        if (every && mine.stood && chunks.Under(key).Length > 0) jobs.Add(new CliffJob(CliffWork.Stand, chunks.Under(key)[0]));
     }
 
     public bool Asks(out CliffKey key)
@@ -232,7 +210,7 @@ public sealed class CliffStream
         CliffJob best = default;
         float nearest = float.MaxValue;
         bool crowded = gone.Count > MostGone;
-        Busy = jobs.Count > 0 || toMake.Count > 0 || making > 0;
+        Busy = jobs.Count > 0 || toMake.Count > 0 || making > 0 || fade.Count > 0;
         foreach (var job in jobs)
         {
             if (crowded && job.work != CliffWork.LetGo) continue;
@@ -245,7 +223,7 @@ public sealed class CliffStream
         return best;
     }
 
-    public void Did(CliffJob job, List<CliffKey> on, List<CliffKey> off)
+    public void Did(CliffJob job, List<CliffKey> on, List<CliffKey> off, double? now = null)
     {
         on.Clear();
         off.Clear();
@@ -256,21 +234,22 @@ public sealed class CliffStream
             case CliffWork.Lay: c.laid = true; break;
             case CliffWork.Harden: c.hard = true; break;
             case CliffWork.LetGo: all.Remove(job.key); break;
-            case CliffWork.Show: Shows(job.key, on, off); break;
+            case CliffWork.Show:
+                Shows(job.key, on, off);
+                if (now is { } at) fade.Begin(off.Count > 0 && off[0].level < job.key.level ? off[0] : job.key, on, off, at);
+                break;
             case CliffWork.Stand: Stands(job.key, on, off); break;
         }
     }
 
     void Shows(CliffKey key, List<CliffKey> on, List<CliffKey> off)
     {
-        if (key.level > CliffKey.Coarsest && Of(key.Coarser) is { shown: true } over)
+        if (key.level > CliffKey.Coarsest && Of(chunks.Over(key)) is { shown: true } over)
         {
             over.shown = false;
-            off.Add(key.Coarser);
-            for (int k = 0; k < 8; k++)
+            off.Add(chunks.Over(key));
+            foreach (var beside in chunks.Under(chunks.Over(key)))
             {
-                var beside = key.Coarser.Finer(k);
-                if (!Listed(beside)) continue;
                 Of(beside).shown = true;
                 on.Add(beside);
             }
@@ -283,11 +262,8 @@ public sealed class CliffStream
 
     void Hides(CliffKey key, List<CliffKey> off)
     {
-        if (key.level + 1 >= CliffKey.Levels) return;
-        for (int k = 0; k < 8; k++)
+        foreach (var finer in chunks.Under(key))
         {
-            var finer = key.Finer(k);
-            if (!Listed(finer)) continue;
             if (Of(finer) is { shown: true } c)
             {
                 c.shown = false;
@@ -300,15 +276,14 @@ public sealed class CliffStream
     void Stands(CliffKey key, List<CliffKey> on, List<CliffKey> off)
     {
         bool finer = key.level == CliffKey.Near;
-        var over = finer ? key.Coarser : key;
+        var over = finer ? chunks.Over(key) : key;
         Of(over).stood = !finer;
         if (finer) parted.Add(over);
         else parted.Remove(over);
         (finer ? off : on).Add(over);
-        for (int k = 0; k < 8; k++)
+        foreach (var o in chunks.Under(over))
         {
-            var o = over.Finer(k);
-            if (!Listed(o) || Of(o) is not { } c || c.stood == finer) continue;
+            if (Of(o) is not { } c || c.stood == finer) continue;
             c.stood = finer;
             (finer ? on : off).Add(o);
         }

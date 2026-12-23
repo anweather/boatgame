@@ -23,6 +23,13 @@ public static class E1660Program
             WalkedUp(DoorRock.Read(args[1]));
             return 0;
         }
+        if (args[0] == "pops")
+        {
+            var rock = DoorRock.Read(args[1]);
+            int n = new IslandPlan { half = EveningDoorPlace.Half }.GridPoints(out float cell);
+            Pops.Run(new DoorCliffs(rock, new float[n * n], n, cell, EveningDoorPlace.Half), new[] { new[] { 430f, 800f, 1520f }, new[] { 170f, 300f, 570f }, new[] { 80f, 90f, 120f } });
+            return 0;
+        }
         Directory.CreateDirectory(args[1]);
         var field = new DoorField(new DoorBig(), Path.Combine(args[1], "field.bin"));
         Say("the ring's big shapes and distances");

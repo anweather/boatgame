@@ -17,6 +17,10 @@ public readonly struct CliffLook
         this.turf = Whole(g * 0.6f);
     }
 
+    CliffLook(Vector3 old, Vector3 dark, Vector3 fresh, Vector3 soft, Vector3 turf) => (this.old, this.dark, this.fresh, this.soft, this.turf) = (Whole(old), Whole(dark), Whole(fresh), Whole(soft), Whole(turf));
+
+    public static readonly CliffLook Door = new(new Vector3(0.215f, 0.18f, 0.14f), new Vector3(0.07f, 0.061f, 0.052f), new Vector3(0.4f, 0.352f, 0.285f), new Vector3(0.235f, 0.125f, 0.075f), new Vector3(0.097f, 0.122f, 0.037f));
+
     static Vector4 Whole(Vector3 v) => new(v.x, v.y, v.z, 1f);
 
     static Vector3 Light(Color c) => new(Mathf.Pow(c.r, 2.2f), Mathf.Pow(c.g, 2.2f), Mathf.Pow(c.b, 2.2f));

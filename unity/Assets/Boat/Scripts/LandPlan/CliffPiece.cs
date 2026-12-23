@@ -194,7 +194,7 @@ public sealed class CliffPiece
         return laid;
     }
 
-    static Color32 Packed(Vector3 way) => new((byte)Mathf.RoundToInt(way.x * 127.5f + 127.5f), (byte)Mathf.RoundToInt(way.y * 127.5f + 127.5f), (byte)Mathf.RoundToInt(way.z * 127.5f + 127.5f), 255);
+    public static Color32 Packed(Vector3 way) => new((byte)Mathf.RoundToInt(way.x * 127.5f + 127.5f), (byte)Mathf.RoundToInt(way.y * 127.5f + 127.5f), (byte)Mathf.RoundToInt(way.z * 127.5f + 127.5f), 255);
 
     static readonly (float past, float deep)[] Hung = { (1.9f, 1.1f), (1.4f, 1.6f), (0.8f, 1.9f), (0.3f, 2f), (0f, 1f), (0f, 0.5f) };
 

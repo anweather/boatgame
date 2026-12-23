@@ -55,14 +55,18 @@ public class BrokenCliffsRaisedTests
         return found[0];
     }
 
+    static BrokenCliffs Cliffs(BrokenCliffsStep.Made g) => ((IslandCliffs)g.rock).cliffs;
+
+    static IEnumerable<BrokenCliffsStep.Handed> At(BrokenCliffsStep.Made g, int level) => g.kept.Where(p => p.key.level == level);
+
     static RaisedIsland Raised(string which)
     {
         if (raised.TryGetValue(which, out var had)) return had;
         var island = new RaisedIsland(which == "home" ? IslandPlan.Home(1) : Plan(int.Parse(which)), 1);
         foreach (var step in RaisingStep.ByMake) step.Make(island);
         var g = island.Of<BrokenCliffsStep.Made>();
-        long bytes = g.coarse.Sum(p => (long)p.Bytes) + g.middle.Sum(p => (long)p.Bytes) + g.cores.Sum(c => (long)c.Bytes), solids = g.feet.Sum(f => 12L * f.at.Length + 2L * f.tris.Length);
-        TestContext.Out.WriteLine($"{which}: {g.cliffs.holes} squares of ground left out, {g.coarse.Length} chunks at 4 m, {g.middle.Length} at 2 m, {bytes / 1e6:0.0} MB drawn and {solids / 1e6:0.0} MB solid kept");
+        long bytes = g.kept.Sum(p => (long)p.Bytes) + g.cores.Sum(c => (long)c.Bytes), solids = g.feet.Sum(f => 12L * f.solid.at.Length + 2L * f.solid.tris.Length);
+        TestContext.Out.WriteLine($"{which}: {Cliffs(g).holes} squares of ground left out, {g.kept.Count(p => p.key.level == 0)} chunks at 4 m, {g.kept.Count(p => p.key.level == 1)} at 2 m, {bytes / 1e6:0.0} MB drawn and {solids / 1e6:0.0} MB solid kept");
         return raised[which] = island;
     }
 
@@ -74,7 +78,7 @@ public class BrokenCliffsRaisedTests
     {
         var island = Raised(which);
         var ground = island.Of<GroundStep.Made>();
-        var cliffs = island.Of<BrokenCliffsStep.Made>().cliffs;
+        var cliffs = Cliffs(island.Of<BrokenCliffsStep.Made>());
         Assert.IsTrue(island.plan.Broken);
         Assert.Greater(cliffs.holes, 1000);
         float shut = island.step * 0.02f;
@@ -115,16 +119,16 @@ public class BrokenCliffsRaisedTests
             for (; far < 2f * half && !rock; far += 0.5f)
             {
                 var p = at + way * far;
-                rock = Mathf.Abs(p.x) < half && Mathf.Abs(p.z) < half && p.y < g.cliffs.Ground(p.x, p.z) && g.cliffs.At(p, seen, out _) != RockSide.Air;
+                rock = Mathf.Abs(p.x) < half && Mathf.Abs(p.z) < half && p.y < Cliffs(g).Ground(p.x, p.z) && Cliffs(g).At(p, seen, out _) != RockSide.Air;
             }
             var hit = at + way * (far - 0.5f);
-            if (!rock || !g.cliffs.InHole(hit.x, hit.z)) continue;
+            if (!rock || !Cliffs(g).InHole(hit.x, hit.z)) continue;
             met++;
             for (int level = 0; level < CliffKey.Levels; level++)
             {
                 float size = BrokenSkin.Size(CliffKey.CellOf(level));
                 var key = new CliffKey(level, Mathf.FloorToInt(hit.x / size), Mathf.FloorToInt(hit.y / size), Mathf.FloorToInt(hit.z / size));
-                Assert.IsTrue(g.stream.Listed(key), $"rock at {hit} under ground {g.cliffs.Ground(hit.x, hit.z):0} m up lies in no {key.Cell} m chunk");
+                Assert.IsTrue(g.stream.Listed(key), $"rock at {hit} under ground {Cliffs(g).Ground(hit.x, hit.z):0} m up lies in no {key.Cell} m chunk");
             }
         }
         TestContext.Out.WriteLine($"{which}: {met} faces met from the sea");
@@ -136,7 +140,7 @@ public class BrokenCliffsRaisedTests
     public void WhatGrowsAndLiesOnBrokenGroundIsOnItsTop(string which)
     {
         var island = Raised(which);
-        var cliffs = island.Of<BrokenCliffsStep.Made>().cliffs;
+        var cliffs = Cliffs(island.Of<BrokenCliffsStep.Made>());
         var plants = island.Of<PlantsStep.Made>();
         var at = plants.beach.Select(p => p.at).Concat(plants.inland.Select(p => p.at)).Concat(plants.flora.Select(p => p.at)).ToList();
         int moved = 0;
@@ -147,16 +151,24 @@ public class BrokenCliffsRaisedTests
             Assert.Less(Mathf.Abs(p.y - cliffs.TopAt(p.x, p.z)), 1.2f, $"a plant at {p}, the rock's top {cliffs.TopAt(p.x, p.z)}");
         }
         foreach (var r in island.Of<RocksStep.Made>().rocks.rocks) Assert.IsFalse(cliffs.Changed(r.at.x, r.at.z), $"an old rock at {r.at} on broken ground");
-        int trees = 0;
+        int trees = 0, fell = 0, leans = 0;
         float off = 0f;
         foreach (var t in island.Of<BrokenCliffsStep.Made>().trees ?? new List<ForestTrees.Tree>())
         {
+            var way = (t.tip - t.foot).normalized;
+            if (way.y < 0.8f && t.kind != ForestTrees.Kind.Windfall)
+            {
+                fell++;
+                Assert.Less(Mathf.Abs(t.foot.y - Mathf.Max(BrokenCliffsStep.FellNoLowerThan, cliffs.TopAt(t.Local.x, t.Local.y) + 0.3f)), 0.05f, $"a fallen tree at {t.foot} lies on the stones");
+                continue;
+            }
             if (!cliffs.InHole(t.Local.x, t.Local.y)) continue;
             trees++;
+            if (way.y < 0.999f) leans++;
             off = Mathf.Max(off, Mathf.Abs(cliffs.TopAt(t.Local.x, t.Local.y) - cliffs.Drawn(t.Local.x, t.Local.y)));
         }
         foreach (var p in island.Of<PalmsStep.Made>().palms) Assert.IsFalse(cliffs.Changed(p.Foot.x, p.Foot.y) && Mathf.Abs(cliffs.TopAt(p.Foot.x, p.Foot.y) - cliffs.Drawn(p.Foot.x, p.Foot.y)) > 0.3f, "a palm's ground was cut away");
-        TestContext.Out.WriteLine($"{which}: {at.Count} plants, {moved} of them on broken ground; {trees} trees by the cliffs, their ground moved {off:0.00} m at most");
+        TestContext.Out.WriteLine($"{which}: {at.Count} plants, {moved} of them on broken ground; {trees} trees by the cliffs, {leans} leaning, {fell} fallen, their ground moved {off:0.00} m at most");
         Assert.Less(off, 0.31f);
     }
 
@@ -164,7 +176,7 @@ public class BrokenCliffsRaisedTests
     public void TheBirdsSitOnTheNewLedges()
     {
         var island = Raised(Jungle);
-        var cliffs = island.Of<BrokenCliffsStep.Made>().cliffs;
+        var cliffs = Cliffs(island.Of<BrokenCliffsStep.Made>());
         var colonies = new List<Colony>();
         Colony.Of(island.plan, colonies);
         int sitting = 0, ledges = 0;
@@ -238,13 +250,13 @@ public class BrokenCliffsRaisedTests
         ForestFar.Shape Far() => ForestFar.Lay(seen, IslandFar.StepFor(seen), new List<ForestFar.Top>(), (p, local, up, top, rock, ashore, level) => default, IslandFar.DryFrom);
         var far = Far();
         var near = new List<(Vector3, Vector3)>(Edges(ground.farVerts, ground.farTris));
-        foreach (var c in g.coarse)
+        foreach (var c in At(g, 0))
         {
             near.AddRange(Edges(c.rock.corners.Select(x => x.at).ToArray(), c.rock.tris.Select(t => (int)t).ToArray()));
             if (c.Turfed) near.AddRange(Edges((c.turf?.Select(x => x.position) ?? c.madeTurf.Select(x => x.position)).ToArray(), c.turfTris.Select(t => (int)t).ToArray()));
         }
         var middling = new List<(Vector3, Vector3)>(Edges(ground.farVerts, ground.farTris));
-        foreach (var c in g.middle)
+        foreach (var c in At(g, 1))
         {
             middling.AddRange(Edges(c.rock.corners.Select(x => x.at).ToArray(), c.rock.tris.Select(t => (int)t).ToArray()));
             if (c.Turfed) middling.AddRange(Edges((c.turf?.Select(x => x.position) ?? c.madeTurf.Select(x => x.position)).ToArray(), c.turfTris.Select(t => (int)t).ToArray()));
@@ -276,7 +288,7 @@ public class BrokenCliffsRaisedTests
     {
         var island = Raised(which);
         var g = island.Of<BrokenCliffsStep.Made>();
-        var stream = new CliffStream(g.cliffs);
+        var stream = new CliffStream(g.rock.Chunks);
         foreach (var key in stream.Coarsest) stream.Standing(key);
         foreach (var key in stream.Feet) stream.Standing(key);
         var middle = stream.Feet.OrderByDescending(k => k.y).First().Middle;
@@ -289,7 +301,7 @@ public class BrokenCliffsRaisedTests
         for (int f = 0; f < frames; f++)
         {
             var eye = middle + new Vector3(Mathf.Sin(f * 0.0009f) * 120f, 0f, f * 0.07f - 120f);
-            eye.y = Mathf.Max(0f, g.cliffs.TopAt(eye.x, eye.z)) + 1.7f;
+            eye.y = Mathf.Max(0f, Cliffs(g).TopAt(eye.x, eye.z)) + 1.7f;
             stream.Look(eye);
             while (stream.Asks(out var key)) making.Enqueue((f + 6, key));
             var job = stream.Next();
@@ -307,12 +319,12 @@ public class BrokenCliffsRaisedTests
         }
         var some = bytes.Keys.Where((_, k) => k % 6 == 0).ToList();
         var made = new BrokenCliffsStep.Handed[some.Count];
-        LowWork.For(0, some.Count, k => made[k] = BrokenCliffsStep.Work(island.plan, g.cliffs, g.open, some[k]));
+        LowWork.For(0, some.Count, k => made[k] = BrokenCliffsStep.Work(island.plan, g.rock, some[k]));
         most = made.Max(m => (long)m.Bytes);
         double each = made.Average(m => (double)m.Bytes);
-        TestContext.Out.WriteLine($"a minute's walk, {frames * 0.07f:0} m: {bytes.Count} chunks made, {frames - idle} of {frames} frames with a piece of work, {held} chunks held at most ({held * each / 1e6:0.0} MB); a chunk {each / 1024:0} KB, the most {most / 1024} KB; the most made with the island {g.coarse.Concat(g.middle).Max(p => p.Bytes) / 1024} KB");
+        TestContext.Out.WriteLine($"a minute's walk, {frames * 0.07f:0} m: {bytes.Count} chunks made, {frames - idle} of {frames} frames with a piece of work, {held} chunks held at most ({held * each / 1e6:0.0} MB); a chunk {each / 1024:0} KB, the most {most / 1024} KB; the most made with the island {g.kept.Max(p => p.Bytes) / 1024} KB");
         Assert.Less(most, MostBytesAFrame);
-        Assert.Less(g.coarse.Concat(g.middle).Max(p => p.Bytes), 2 * MostBytesAFrame);
+        Assert.Less(g.kept.Max(p => p.Bytes), 2 * MostBytesAFrame);
         Assert.Greater(idle, frames / 4);
     }
 
@@ -327,7 +339,7 @@ public class BrokenCliffsRaisedTests
             var plan = IslandPlan.Wreck(1);
             var island = new RaisedIsland(plan, 1);
             foreach (var step in RaisingStep.ByMake) step.Make(island);
-            Assert.IsNull(island.Of<BrokenCliffsStep.Made>().cliffs);
+            Assert.IsNull(island.Of<BrokenCliffsStep.Made>().rock);
             Assert.IsFalse(plan.Broken);
         }
         finally { BrokenCliffsStep.On = true; }

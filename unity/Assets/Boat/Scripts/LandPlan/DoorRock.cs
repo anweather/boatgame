@@ -43,7 +43,7 @@ public sealed class DoorRock
     public const string FileName = "rock.bin";
     public const int Levels = 4, Magic = 0x44524F4B;
     public const float Cube = 48f, Under = 24f, Unit = 1f / 128f, Crease = 0.86f, CurtainDeep = 2.4f, CurtainPast = 0.35f, StonesShown = 190f, ColumnsFiner = 1.9f;
-    public static readonly float[] ShownTo = { 80f, 170f, 430f, 2000f };
+    public static readonly float[] ShownTo = { 90f, 300f, 800f, 2000f };
     public static readonly float[] Errors = { 0.05f, 0.3f, 1f, 2.4f, 4.6f };
 
     public readonly List<DoorRockCube> cubes = new();
@@ -63,8 +63,12 @@ public sealed class DoorRock
     public static int LevelAt(DoorRockCube c, Vector3 eye)
     {
         float off = Off(c, eye);
-        return Mathf.Min(LevelAt(off < ShownTo[0] || !c.columns ? off : Mathf.Max(ShownTo[0], off / ColumnsFiner)), Levels - 1);
+        for (int k = 0; k < Levels - 1; k++)
+            if (off < FinerWithin(c.columns, k)) return k;
+        return Levels - 1;
     }
+
+    public static float FinerWithin(bool columns, int level) => columns && level > 0 ? ShownTo[level] * ColumnsFiner : ShownTo[level];
 
     public static int LevelAt(float off)
     {

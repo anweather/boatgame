@@ -1,4 +1,4 @@
-// Broken rock on every island's cliffs (#1660): `e1660 census`; `e1660 bake <folder> <rock>`; `e1660 held <walls> <seed:key,...>`; `e1660 coast <walls> <rock> [depths.pgm]`; `e1660 whose <seed:key> [walls]`; `e1660 look <walls> <out> <seed:key,...> [--eyes 0123] [--light noon,low] [--states ab] [--wide 900] [--fine 0.5] [--rock basalt] [--grey 1]`.
+// Broken rock on every island's cliffs (#1660): `e1660 census`; `e1660 pops <walls> <seed:key>` (what is seen to change with the fineness); `e1660 bake <folder> <rock>`; `e1660 held <walls> <seed:key,...>`; `e1660 coast <walls> <rock> [depths.pgm]`; `e1660 whose <seed:key> [walls]`; `e1660 look <walls> <out> <seed:key,...> [--eyes 0123] [--light noon,low] [--states ab] [--wide 900] [--fine 0.5] [--rock basalt] [--grey 1]`.
 using System;
 using System.Globalization;
 using System.IO;
@@ -24,6 +24,10 @@ public static class E1660Program
             case "look": return Look();
             case "held": return Held.Run(args[1], args[2]);
             case "coast": return Coast.Run(args[1], args[2], args.Length > 3 ? args[3] : null);
+            case "pops":
+                var isle = new BrokenCliffsIsle(args[2]);
+                Pops.Run(new IslandCliffs(new BrokenCliffs(isle.heights, isle.n, isle.step, isle.half, isle.RockSeed, WallSets.Of(args[1], isle.Rock), isle.kept)), new[] { new[] { 420f, 600f, 900f }, new[] { 130f, 180f, 260f }, new[] { 34f, 45f, 60f } });
+                return 0;
             case "whose": return Held.Whose(args[1], args.Length > 2 ? args[2] : null);
             default: throw new ArgumentException(args[0]);
         }

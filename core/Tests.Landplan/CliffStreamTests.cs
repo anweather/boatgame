@@ -87,10 +87,10 @@ public sealed class CliffStreamTests
         var eye = At(0.7f, 58f, 3f);
         Assert.That(CliffHeadland.Settle(s, eye), Is.GreaterThan(0));
         foreach (var key in finest)
-            if (key.Away(eye) < CliffStream.DrawnWithin[CliffKey.Finest]) Assert.That(s.Shown(key), $"{key} is not drawn fine");
+            if (key.Away(eye) < CliffChunks.DrawnWithin[CliffKey.Finest]) Assert.That(s.Shown(key), $"{key} is not drawn fine");
         foreach (var key in near)
             if (key.Away(eye) < CliffStream.SolidWithin) Assert.That(s.Stood(key), $"{key} is not solid");
-        foreach (var key in s.Holding.Where(k => k.level == CliffKey.Finest)) Assert.That(key.Coarser.Away(eye), Is.LessThan(CliffStream.DrawnTill[CliffKey.Finest]));
+        foreach (var key in s.Holding.Where(k => k.level == CliffKey.Finest)) Assert.That(key.Coarser.Away(eye), Is.LessThan(CliffChunks.DrawnTill[CliffKey.Finest]));
     }
 
     [Test]

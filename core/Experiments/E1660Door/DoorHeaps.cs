@@ -1,4 +1,4 @@
-// The slopes of old broken stone along the ring's foot (#1660): every fall of the centuries runs down the outside of the rock to where the ground is gentle or the sea is, and a share of it stays there; what lies in one place stands in a cone at the slope such stone keeps, so the heaps are highest under the gullies and run together along the wall.
+// The slopes of old broken stone along the ring's foot (#1660): every fall of the centuries runs down the outside of the rock to where the ground is gentle or the sea is, and a share of it stays there; what lies in one place stands in a cone at the slope such stone keeps, so the heaps are highest under the gullies and run together along the wall; the slope is stones all through, the islands' own (LandPlan/HeapStone), larger.
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -61,6 +61,10 @@ float fan = DoorBig.FanAt(p);
     public float Level(Vector3 p)
     {
         float l = DoorBig.Of(level, p.x, p.z);
-        return l < -8f || Mathf.Abs(l - p.y) > 3f ? l : l + 0.55f * Shaping.Rough(new Vector2(p.x, p.z), 3.4f, 2, 1696);
+        return l < -8f || Mathf.Abs(l - p.y) > 4f ? l : l + Larger * StoneAt(p).up;
     }
+
+    const float Larger = 1.8f;
+
+    public static HeapStone StoneAt(Vector3 p) => HeapStone.At(p.x / Larger, p.z / Larger, 0.5f);
 }

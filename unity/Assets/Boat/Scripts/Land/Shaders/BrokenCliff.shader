@@ -1,7 +1,8 @@
 // An island's cliffs in broken rock (#1660, BrokenCliffsStep): the Evening Door's painting of broken rock (BrokenRock.hlsl) in this island's own
 // colours, each corner carrying how lately it broke, its tone, its bed and how open it lies; lit by the sun with shadows, the sky, the clouds' shade
 // and the fires near it, wet at the sea's edge, under the sea and through the air as the island's ground is. Both sides of a face are drawn: a
-// pinhole at a seam shows the dark inside of the rock.
+// pinhole at a seam shows the dark inside of the rock. While a chunk changes its fineness (RockFade) the old skin and the new each keep their own share
+// of the screen's dots (_RockBand). A loose stone laid many at a draw is painted by its place in the island (_RockPlace, w 1).
 Shader "Boat/Broken Cliff"
 {
     Properties
@@ -11,6 +12,8 @@ Shader "Boat/Broken Cliff"
         _RockFresh ("A fresh break, as light", Vector) = (0.4, 0.352, 0.285, 1)
         _RockSoft ("A soft bed, as light", Vector) = (0.235, 0.125, 0.075, 1)
         _RockTurf ("Turf on the ledges, as light", Vector) = (0.09, 0.115, 0.035, 1)
+        [HideInInspector] _RockBand ("", Vector) = (0, 1, 0, 0)
+        [HideInInspector] _RockPlace ("", Vector) = (0, 0, 0, 0)
     }
     SubShader
     {
@@ -25,10 +28,11 @@ Shader "Boat/Broken Cliff"
         #include "../../Sea/Shaders/Underwater.hlsl"
         #include "../../Air/Shaders/Air.hlsl"
         #include "../../World/Shaders/FireLight.hlsl"
+        #include "../../Look/Shaders/StandIn.hlsl"
         #include "BrokenRock.hlsl"
 
         CBUFFER_START(UnityPerMaterial)
-        float4 _RockOld, _RockDark, _RockFresh, _RockSoft, _RockTurf;
+        float4 _RockOld, _RockDark, _RockFresh, _RockSoft, _RockTurf, _RockBand, _RockPlace;
         CBUFFER_END
 
         float _SeaLevel, _SeaUnder;
@@ -38,6 +42,11 @@ Shader "Boat/Broken Cliff"
         float3 WayOf(float4 way)
         {
             return normalize(way.xyz * 2.0 - 1.0);
+        }
+
+        float3 PlaceOf(float3 positionOS, float3 positionWS)
+        {
+            return _RockPlace.w > 0.5 ? positionWS - _RockPlace.xyz : positionOS;
         }
 
         BrokenStone StoneHere()
@@ -62,6 +71,7 @@ Shader "Boat/Broken Cliff"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma target 4.5
+            #pragma multi_compile_instancing
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
@@ -74,6 +84,7 @@ Shader "Boat/Broken Cliff"
                 float4 positionOS : POSITION;
                 half4 look : COLOR;
                 float4 way : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
             struct Varyings
@@ -88,10 +99,11 @@ Shader "Boat/Broken Cliff"
 
             Varyings Vert(Attributes input)
             {
+                UNITY_SETUP_INSTANCE_ID(input);
                 Varyings o;
                 o.positionWS = TransformObjectToWorld(input.positionOS.xyz);
                 o.normalWS = TransformObjectToWorldNormal(WayOf(input.way));
-                o.local = input.positionOS.xyz;
+                o.local = PlaceOf(input.positionOS.xyz, o.positionWS);
                 o.positionCS = TransformWorldToHClip(WorldBent(o.positionWS));
                 o.kind = input.look.rgb;
                 o.open = input.look.a;
@@ -100,6 +112,7 @@ Shader "Boat/Broken Cliff"
 
             half4 Frag(Varyings input, bool front : SV_IsFrontFace) : SV_Target
             {
+                StandInClip(input.positionCS.xy, _RockBand.xy);
                 float3 p = input.positionWS;
                 float3 n = normalize(input.normalWS);
                 float inside = front ? 1.0 : InsideDark;
@@ -142,6 +155,7 @@ Shader "Boat/Broken Cliff"
 
             HLSLPROGRAM
             #pragma vertex Vert
+            #pragma multi_compile_instancing
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
@@ -149,10 +163,18 @@ Shader "Boat/Broken Cliff"
             float3 _LightDirection;
             float3 _LightPosition;
 
-            float4 Vert(float4 positionOS : POSITION, float4 way : TEXCOORD0, out float3 positionWS : TEXCOORD0) : SV_POSITION
+            struct Attributes
             {
-                positionWS = TransformObjectToWorld(positionOS.xyz);
-                float3 normalWS = TransformObjectToWorldNormal(WayOf(way));
+                float4 positionOS : POSITION;
+                float4 way : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            float4 Vert(Attributes input, out float3 positionWS : TEXCOORD0) : SV_POSITION
+            {
+                UNITY_SETUP_INSTANCE_ID(input);
+                positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                float3 normalWS = TransformObjectToWorldNormal(WayOf(input.way));
                 #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
                 float3 toLight = normalize(_LightPosition - positionWS);
                 #else
@@ -164,6 +186,7 @@ Shader "Boat/Broken Cliff"
 
             half4 Frag(float4 positionCS : SV_POSITION, float3 positionWS : TEXCOORD0) : SV_Target
             {
+                StandInClip(positionCS.xy, _RockBand.xy);
                 LowSunThin(positionWS, _LightDirection, LowSunThinned(positionWS));
                 return 0;
             }
@@ -180,14 +203,23 @@ Shader "Boat/Broken Cliff"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_instancing
 
-            float4 Vert(float4 positionOS : POSITION) : SV_POSITION
+            struct Attributes
             {
-                return TransformWorldToHClip(WorldBent(TransformObjectToWorld(positionOS.xyz)));
+                float4 positionOS : POSITION;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            float4 Vert(Attributes input) : SV_POSITION
+            {
+                UNITY_SETUP_INSTANCE_ID(input);
+                return TransformWorldToHClip(WorldBent(TransformObjectToWorld(input.positionOS.xyz)));
             }
 
             half4 Frag(float4 positionCS : SV_POSITION) : SV_Target
             {
+                StandInClip(positionCS.xy, _RockBand.xy);
                 return 0;
             }
             ENDHLSL
@@ -202,6 +234,14 @@ Shader "Boat/Broken Cliff"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_instancing
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float4 way : TEXCOORD0;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
 
             struct Varyings
             {
@@ -209,16 +249,18 @@ Shader "Boat/Broken Cliff"
                 float3 normalWS : TEXCOORD0;
             };
 
-            Varyings Vert(float4 positionOS : POSITION, float4 way : TEXCOORD0)
+            Varyings Vert(Attributes input)
             {
+                UNITY_SETUP_INSTANCE_ID(input);
                 Varyings o;
-                o.positionCS = TransformWorldToHClip(WorldBent(TransformObjectToWorld(positionOS.xyz)));
-                o.normalWS = TransformObjectToWorldNormal(WayOf(way));
+                o.positionCS = TransformWorldToHClip(WorldBent(TransformObjectToWorld(input.positionOS.xyz)));
+                o.normalWS = TransformObjectToWorldNormal(WayOf(input.way));
                 return o;
             }
 
             half4 Frag(Varyings input) : SV_Target
             {
+                StandInClip(input.positionCS.xy, _RockBand.xy);
                 return half4(normalize(input.normalWS), 0.0);
             }
             ENDHLSL
