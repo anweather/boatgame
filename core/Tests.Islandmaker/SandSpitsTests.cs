@@ -14,14 +14,14 @@ public class SandSpitsTests
     static List<(TrialIsland island, IslandShape off, IslandShape on)> some;
 
     static List<(TrialIsland island, IslandShape off, IslandShape on)> Some() => some ??= Enumerable.Range(1, Seeds)
-        .SelectMany(seed => IslandTrialsAsked.Some(seed, EachSeed, true)).AsParallel().AsOrdered()
+        .SelectMany(seed => IslandTrialsAsked.Some(seed, EachSeed, true, false)).AsParallel().AsOrdered()
         .Select(i => (i, IslandMaker.Fitted(i.off, out _), IslandMaker.Fitted(i.on, out _))).ToList();
 
     [Test]
     public void OnNoCityIsAskedAndTheSameSeedLaysTheSameSand()
     {
-        var first = IslandTrialsAsked.Of(1, true);
-        var again = IslandTrialsAsked.Of(1, true);
+        var first = IslandTrialsAsked.Of(1, true, false);
+        var again = IslandTrialsAsked.Of(1, true, false);
         Assert.IsFalse(first.Any(i => i.grant == SiteGrant.City || i.on.Grown));
         CollectionAssert.AreEqual(first.Select(i => (i.placed.key, i.on.SandWind)), again.Select(i => (i.placed.key, i.on.SandWind)));
         foreach (var (a, b) in first.Zip(again).Take(8))

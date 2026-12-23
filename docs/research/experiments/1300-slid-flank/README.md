@@ -113,3 +113,44 @@ If it reads, the task would be:
 - `IslandSeedsTests` kept with the flag off.
 
 The valleys would want #1117's ridge network or real headwalls, not V notches.
+
+## The game half
+
+Built on 2026-12-22 behind the switch `-slid-flank` (off by default), with made islands (`-made-islands`).
+
+**The files:**
+- `unity/Assets/Boat/Scripts/IslandMaker/SlidFlank.cs`: the slide as the trial had it, every number from the island's
+  seed, and the rule for which islands: a dome or a ridge of the cone, jungle, palms or pines, its peak 60 m or more.
+  That is 30 of seed 1's 547 islands.
+- `unity/Assets/Boat/Scripts/IslandMaker/IslandTrials.cs`: marks those islands' recipes as slid, never a city's, and
+  keeps the slide only where the island still passes its checks, keeps a landing off the scar, and keeps its reef's gap.
+- `IslandShape.Natural` cuts its ground by it; `BeachAt`, `CliffAt` and `ReefAt` follow the scar (its valleys' mouths are
+  beach, its foot is rock, and the reef in front of it is gone with the flank).
+- `core/Tests.Islandmaker/SlidFlankTests.cs`.
+
+**Numbers**, 8 islands from each of seeds 1 to 20, 160 in all:
+- 139 are slid; 21 are left as they were by the rule above.
+- Landings 636 before and 794 after, 371 of them off the scar, at least one on every slid island. Landings on the slid
+  side do go, as the trial's did, and the valleys' beaches come instead.
+- On the first eight of seed 1 the wall is 56 to 200 m high and 22 to 40% of the land is gone. Behind the wall the ground
+  is the island's own to the bit.
+- 40 of the 160 settled whole, those not slid left out: every one passes its checks, none loses its ways, no way is
+  over its grade; 262 ways before, 256 after.
+- **Time:** reading an island's ground costs nothing that can be measured. Fitting and settling takes about 17% longer
+  (856 ms to 1,002 ms in the tests' slow build), nearly all of it the second making and checking.
+
+**20 km cannot be answered by this.** The game makes a made island's ground only within 12 km (`MadeIslands.MakeWithin`).
+Farther off it draws a stand-in from the island's radius and peak alone, slid or not. So the views stop at 10 km. If
+the wall reads there, the real task must also give the stand-in its slide. Between 5 and 12 km the ground is read at 160
+points a side, 5 to 14 m apart on islands this size, so a wall is a few points wide.
+
+**How to see it:** `tools/views/far/e1300-slid-flank-views.txt`, eight views of three islands of seed 1, its two commands
+at its top. `e1300-jungle-deck2km` should show it best: a wall 173 m high facing the noon sun.
+`e1300-jungle-wheel5km` and `e1300-jungle-wheel10km` ask the question left.
+
+**Owed before the switch may go on by default:** the user's word on the pictures; the island made and checked once and
+not twice; the slide in the stand-in drawn past 12 km; better valleys than straight V notches.
+`tools/work/prototypes.txt` names the experiments' own task (#1101) for it as a stand-in, since no tidy-up issue is filed
+yet.
+
+**Verdict: pending the Mac's pictures.**

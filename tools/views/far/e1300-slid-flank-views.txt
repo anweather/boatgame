@@ -1,0 +1,12 @@
+# #1300: three high made islands of seed 1 the slide's rule picks, from the deck (3 m up) and a ship's wheel (6.7 m up) 2, 5 and 10 km off, looking at the slid side, in a clear sky: the cloud jungle's dome (its wall 173 m high, facing south-south-east), the pine fells' ridge (113 m, facing south; -edge from the east, across the slide) and a pine fells' dome (73 m, facing west, in the evening sun). Nothing past 12 km: there a made island is drawn as its outline alone, slide or none.
+# off: node tools/views/views.mjs tools/views/far/e1300-slid-flank-views.txt <folder>/off --game -made-islands
+# on:  node tools/views/views.mjs tools/views/far/e1300-slid-flank-views.txt <folder>/on --game -made-islands --game -slid-flank
+# name  hour  place  yaw  pitch  fov  weather  with  near
+e1300-jungle-deck2km  12  xyz:30480,3,-1553  335  1  25  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1300-jungle-wheel5km  12  xyz:31748,6.7,-4272  335  0.5  12  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1300-jungle-wheel5km-wide  12  xyz:31748,6.7,-4272  335  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1300-jungle-wheel10km  12  xyz:33861,6.7,-8803  335  0.3  6  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1300-ridge-wheel5km  12  xyz:11710,6.7,31299  359  0.5  12  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1300-ridge-wheel5km-edge  12  xyz:16622,6.7,36385  269  0.5  12  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1300-fells-deck2km-evening  17  xyz:9089,3,41987  92  1  25  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1300-fells-wheel5km-evening  17  xyz:6091,6.7,42091  92  0.5  12  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -

@@ -1,4 +1,4 @@
-// The trial of a made island's ground (experiment #1208): with it off nothing is asked and every island of seed 1 is the ground it was, bit for bit; and, for each trial's own tests, a world laid out afresh with a trial on, each island beside its recipe with it off; and what an island's landings and ways come to.
+// The trials of a made island's ground (experiments #1208 and #1300): with both off nothing is asked and every island of seed 1 is the ground it was, bit for bit; and, for each trial's own tests, a world laid out afresh with a trial on, each island beside its recipe with it off; and what an island's landings and ways come to.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,17 +15,17 @@ public sealed class TrialIsland
 
 public static class IslandTrialsAsked
 {
-    public static List<TrialIsland> Of(int seed, bool spits)
+    public static List<TrialIsland> Of(int seed, bool spits, bool slides)
     {
         var placed = IslandLayout.All(seed, IslandWorld.Current.HandMade(seed));
         var sites = WorldSites.Make(seed, placed);
         var was = placed.ToDictionary(p => p.key, p => p.recipe);
-        IslandTrials.Ask(seed, placed, sites, spits);
+        IslandTrials.Ask(seed, placed, sites, spits, slides);
         return placed.Where(p => IslandTrials.Asked(p.recipe)).Select(p => new TrialIsland { seed = seed, placed = p, off = was[p.key], on = p.recipe, grant = sites.GrantOf(p) }).ToList();
     }
 
-    public static IEnumerable<TrialIsland> Some(int seed, int count, bool spits) =>
-        Of(seed, spits).OrderBy(i => Seeded.Unit(seed, i.placed.key, 1208)).Take(count);
+    public static IEnumerable<TrialIsland> Some(int seed, int count, bool spits, bool slides) =>
+        Of(seed, spits, slides).OrderBy(i => Seeded.Unit(seed, i.placed.key, 1208)).Take(count);
 
     public static ulong Digest(IslandShape shape)
     {
@@ -81,7 +81,7 @@ public class IslandTrialsTests
     [Test]
     public void OffEveryIslandOfSeedOneIsAsItWasToTheBit()
     {
-        Assert.IsFalse(SandSpits.On, "the trial is off unless asked for");
+        Assert.IsFalse(SandSpits.On || SlidFlank.On, "both trials are off unless asked for");
         var placed = IslandLayout.All(1, IslandWorld.Current.HandMade(1));
         var sites = WorldSites.Make(1, placed);
         IslandTrials.Ask(1, placed, sites);

@@ -16,6 +16,7 @@ public sealed class IslandShape
     readonly List<Vector3> spires = new();
     readonly IslandShape grown;
     readonly Vector2 grownAt, away;
+    public readonly SlidFlank slide;
     public readonly SandSpits sand;
     public CityKeep keep;
     public Hinterland hinterland;
@@ -65,6 +66,7 @@ public sealed class IslandShape
                 spires.Add(new Vector3(Mathf.Cos(a) * d, Mathf.Sin(a) * d, Mathf.Lerp(0.45f, 1f, P(123 + k * 3))));
             }
         }
+        if (recipe.slid) slide = new SlidFlank(this);
         if (recipe.SandWind != Vector2.zero) sand = new SandSpits(this);
     }
 
@@ -143,6 +145,7 @@ public sealed class IslandShape
     {
         if (GrownWins(p)) return grown.BeachAt(p - grownAt);
         float beach = OwnBeachAt(p);
+        if (slide != null) beach = slide.Beach(p, beach);
         return sand != null ? sand.Beach(p, beach) : beach;
     }
 
@@ -196,7 +199,7 @@ public sealed class IslandShape
         return sum / weights;
     }
 
-    public float CliffAt(Vector2 p, float beach) => GrownWins(p) ? grown.CliffAt(p - grownAt, beach) : OwnCliffAt(p, beach);
+    public float CliffAt(Vector2 p, float beach) => GrownWins(p) ? grown.CliffAt(p - grownAt, beach) : slide != null ? slide.Cliff(p, OwnCliffAt(p, beach), beach) : OwnCliffAt(p, beach);
 
     float OwnCliffAt(Vector2 p, float beach)
     {
@@ -266,7 +269,7 @@ public sealed class IslandShape
         return h + peak * 0.1f * Fbm(q / 40f) * u;
     }
 
-    public float ReefAt(Vector2 p, float inland) => GrownWins(p) ? 0f : OwnReefAt(p, inland);
+    public float ReefAt(Vector2 p, float inland) => GrownWins(p) || (slide != null && slide.Gone(p)) ? 0f : OwnReefAt(p, inland);
 
     float OwnReefAt(Vector2 p, float inland)
     {
@@ -309,6 +312,7 @@ public sealed class IslandShape
     public float Natural(Vector2 p, out float inland, out bool lake)
     {
         float own = OwnNatural(p, out inland, out lake);
+        if (slide != null) own = slide.Cut(p, own, ref inland, ref lake);
         if (sand != null) own = sand.Over(p, own, ref inland, ref lake);
         if (grown == null) return own;
         float h = GrownNatural(p, out float grownInland, out bool grownLake);
