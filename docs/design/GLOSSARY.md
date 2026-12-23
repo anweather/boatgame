@@ -1595,6 +1595,11 @@ and the sailing word follows once in brackets.
 : Ice gathered at the ice wall or cut at a calving face, stowed and packed, and sailed south to sell where it is hot,
   racing its melt. The ice hauler is the crew who makes the run.
 
+**Island of dinosaurs**
+: The one island in a world where dinosaurs live (K44): a cloud jungle far out, chosen by the seed, with nobody living on
+  it. The long-necks go between its **stands** of trees and their water, a stream's bank or a **wallow** in the low
+  ground; the pack goes round from its **lair** at dusk and at dawn, and its **rush** comes only after clicks and a silence.
+
 **Local hour** (D57)
 : The hour where you are: home's hour plus an hour for every 10 km east. Night sweeps round the wrapping world.
 
@@ -1817,6 +1822,10 @@ and the sailing word follows once in brackets.
 : The village canoe's oar (B155): held in a hand over the side, it drives the canoe as an oar does a raft (W/S;
   one in each hand, A/D turn). No new button (D7): the hand that holds it paddles. Paddled, the canoe makes the
   crossing to the forest island against the wind of the first hours, where the raft cannot.
+
+**Passing** (the giant bird's), and the **hush**
+: The giant bird's shadow coming in from the sea, over an island's top and out again (K43). The hush is its sign: the
+  island's birds fall silent, then lie flat where they are until it has gone.
 
 **Passing time** (while resting)
 : When every player in the game is resting (sitting or lying, ashore or aboard a boat made fast; L16,

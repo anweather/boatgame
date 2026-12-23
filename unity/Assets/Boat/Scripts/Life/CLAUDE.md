@@ -39,6 +39,10 @@ from its needs and is fixed by the seed, the hour and the clock.
   out once a flock a frame (`Colony.Now`) and handed to `At`, every bird where it was (`core/Tests.Life/ColonySharedSumsTests.cs`
   holds the sums of before); a flying bird keeps apart from at most five of its colony (`Colony.Neighbour`), not all of
   it; and a bird not drawn is worked out only every 8th frame, staggered by bird (`Birds.UnseenEvery`).
+- **A colony hushed (K43):** `Colony.Now(..., hush)` with a `ColonyHush` (three moments on the world's clock: silent, flat,
+  rises) has every bird that was within reach of its place come down (`BirdDoing.Silent`), lie there (`Flat`) and rise again;
+  one far out over the fish goes on. It beats the hunter's alarm, a storm's shelter beats it. Nothing in play hands one in
+  yet; when it does, `WorldSound` must let no `Silent` or `Flat` bird cry.
 - Their cries: `../Sound/CLAUDE.md`.
 
 Check:

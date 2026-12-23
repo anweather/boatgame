@@ -6,7 +6,7 @@
   <ItemGroup>
     <BoatModule Include="legend;world;sky;islandmaker" />
     <BoatModule Include="air;far" Why="the sky's own sums stand on the air's and the far view's" />
-    <BoatModule Include="landplan" Why="the island maker's islands are laid clear of the plan's own, and the calm lane's ends come from it (PlanFacesFilled, R40)" />
+    <BoatModule Include="landplan" />
     <BoatModule Include="citykindfaces" Why="islandmaker names the city kind's words, BuildingRole and the kit's face (C103)" />
     <BoatModule Include="materials" Why="islandmaker's CityLooks.cs uses SubstanceKind.cs" />
     <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />

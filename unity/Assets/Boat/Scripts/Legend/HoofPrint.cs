@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// One print of the unicorn's (K45): where it lies round the island's middle, the way it points, and the moment on the world's clock it is made, from which it glows and fades. A step leaves two, the fore hoof's and just behind it the hind's. Its shape is a cloven hoof's, two halves round at the toe with a cleft between, so a print shows which way it went even at one glow.
+// One print of the unicorn's (K45): where it lies round the island's middle, the way it points, and the moment on the world's clock it is made, from which it glows and fades. A step leaves two, the fore hoof's and just behind it the hind's. Its shape is a cloven hoof's, two halves drawn in to a point at the toe with a cleft between, so a print shows which way it went even at one glow.
 public struct HoofPrint
 {
     public Vector2 at, forward;
@@ -22,7 +22,7 @@ public struct HoofPrint
     {
         float across = Mathf.Abs(off.x);
         if (across < Cleft * 0.5f * Mathf.Lerp(0.4f, 1.6f, Mathf.InverseLerp(-Long * 0.5f, Long * 0.5f, off.y))) return false;
-        float y = off.y / (Long * 0.5f), half = Wide * 0.5f * (y > 0f ? Mathf.Sqrt(Mathf.Max(0f, 1f - y * y * y)) : 1f - 0.22f * y * y);
+        float y = off.y / (Long * 0.5f), half = Wide * 0.5f * Mathf.Min(1f, Mathf.Sqrt(Mathf.Max(0f, (1f - y) * 0.8f))) * (y < -0.7f ? 0.85f : 1f);
         return y >= -1f && y <= 1f && across <= half;
     }
 }

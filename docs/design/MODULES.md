@@ -94,6 +94,7 @@ Since R24 nothing of ours is left in `Assembly-CSharp` or `Assembly-CSharp-Edito
 | `Boat.Life` | `Scripts/Life/` | birds, fish, the reef | World, LandPlan, Sky, Sea, Look, Land, Patches | R20 (`Fish` finds the swimmer by the crew's face, `Crews.Here`) |
 | `Boat.Boats` | `Scripts/Boats/` | the boats in play: `Boat`, the hull, sail, oars, rudder, anchor, bilge, lashing, the own rafts, the ship's parts, walk, climb and look; its scene parts in `Editor/` (`Boat.Parts`) | World, Materials, LandPlan, Save, Sky, Air, Far, Sea, Look, Land, Patches, BoatPlan, Kit, KitDrawn | R21 (its shaders to `Shaders/`, its and the ship's core tests to `core/Tests.Boats/`, `core/Tests.Ship/`) |
 | `Boat.MadeIslands` | `Scripts/MadeIslands/` | the island maker's islands handed to the plan, their growth, the nearest great city (handed to `HomeLane` by `HomeLaneFilled` as the game loads, R35) | World, LandPlan, Paths, IslandMaker | R18 |
+| `Boat.Legend` | `Scripts/Legend/` | the three creatures of legend that are met: the giant bird's shadow, the one island's dinosaurs, the unicorn's tracks, as plain sums | World, Sky, IslandMaker | K43 to K45 (new) |
 | `Boat.CityLook` | `Scripts/City/Look/` | the city's look | World, CityKindFaces, IslandMaker, Kit, KitDrawn | T111; Materials M03; the kit C164 |
 | `Boat.CityFaces` | `Scripts/City/Faces/` | the city's faces on the game | World, IslandMaker | T114 |
 | `Boat.CityScene` | `Scripts/City/Scene/` | the city's own scene | World, Materials, CityKindFaces, IslandMaker, CityLook, CityFaces, Kit, KitDrawn | T114; Materials M03 |

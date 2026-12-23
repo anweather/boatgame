@@ -5,9 +5,9 @@ using UnityEngine;
 public sealed class UnicornIsland
 {
     public const int Salt = 1635;
-    public const float Cell = 3f, Steepest = 0.65f, TreesFrom = 45f, TreesTo = 170f, DrawClear = 1.5f;
+    public const float Cell = 3f, Steepest = 0.65f, TreesFrom = 45f, TreesTo = 170f, DrawClear = 1.5f, OnItsOwnWay = 7f, MostAgain = 0.12f;
     static readonly float[] ClimbWithin = { 260f, 160f, 90f };
-    const int Near = 8;
+    const int Near = 8, CornerPasses = 3;
 
     public readonly int worldSeed, key;
     public readonly Vector2 centre;
@@ -159,10 +159,27 @@ public sealed class UnicornIsland
         }
         var line = new List<Vector2>();
         foreach (var part in new[] { down, beside, up, away })
-            for (int i = line.Count == 0 ? 0 : 1; i < part.Count; i++) line.Add(part[i]);
-        var trail = new Trail(ground.Eased(line));
+        {
+            var eased = ground.Eased(part);
+            for (int i = line.Count == 0 ? 0 : 1; i < eased.Count; i++) line.Add(eased[i]);
+        }
+        var trail = new Trail(ground.Smoothed(line, CornerPasses));
         if (trail.length < settings.shortestTrack || trail.length > settings.longestTrack) return null;
+        if (Again(trail) > MostAgain) return null;
         return new HoofTrack { trail = trail, drinksAt = Length(down), leavesWaterAt = Length(down) + besideLong, climbsTo = ground.HeightOf(high), passesTheDraw = draws || PassesTheDraw(trail) };
+    }
+
+    static float Again(Trail trail)
+    {
+        int again = 0, all = 0;
+        for (float s = 0f; s < trail.length; s += 4f, all++)
+            for (float back = 0f; back < s - OnItsOwnWay * 3f; back += 4f)
+                if ((trail.At(s) - trail.At(back)).sqrMagnitude < OnItsOwnWay * OnItsOwnWay)
+                {
+                    again++;
+                    break;
+                }
+        return again / (float)Mathf.Max(all, 1);
     }
 
     IEnumerable<int> HighNear(Vector2 at, float within)

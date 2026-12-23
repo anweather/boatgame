@@ -117,6 +117,10 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   lies within `HomeCityWithinKm` (24, the canoe's reach) of it (K29): when none does, the one nearest home moves to the
   island within reach nearest where it stood, one `HomeCityBeyondKm` (12) or more from home first; `Make(seed, placed,
   float.PositiveInfinity)` is the world before (`WorldSitesTests.TheNearestCityLiesWithinTheCanoesReachOfHome`).
+- **The island of dinosaurs** (K44): `DinosaurIsland.Choose` (called last in `WorldSites.Make`) gives one island a world the
+  grant `SiteGrant.Wild` and `WorldSites.dinosaurKey`: a large jungle, strange 0.5 or more, 6 ha of gentle wooded ground in
+  one piece, an anchorage; else the large strange island whose climate suits the jungle best is made one (its land kept, its
+  recipe before in `asPlaced`). `Wild` plans no site with people (`SiteType.peopled`). What lives there is `../Legend/`'s.
 - **`Earthwork`** (`Level` with terraces, `Crag`, `Harbour`, `Channel`): `IslandShape.works`, applied in `Height` after
   `Natural` (the island's own ground); a city street's `Embankment` (C41) is kept in `IslandShape.banks` (`Banks`, over a
   grid of 16 m cells) and applied after the rivers and before the ways.
@@ -299,8 +303,9 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 - **Life** (D37): `Natures.Of(biomeId)` is a biome's `Nature`: its `Plant`s (a `PlantLayer`, a `PlantHabit`, heights, the
   grounds they grow on, the plants they grow `with`, what they give), its `Stone` (`StoneKind`, `StoneShape`,
   `StonePlace`, colour, sharp) and its `Animal`s (a `LifeRole`, a `BodySize`, when `ActiveAt`, ways, what it `eats`, its `tell`,
-  `strangeFrom` for myths). `IslandNature.For(recipe, size)` is an island's own share: by its size (`Nature.RoomFor`)
-  and seed, hunters only with their prey. A new plant, stone or animal is an entry in `Natures.cs`.
+  `strangeFrom` for myths, and `met`: five of the 17 creatures of myth are met, each by a rule of its own, twelve only told
+  of). `IslandNature.For(recipe, size)` is an island's own share: by its size (`Nature.RoomFor`)
+  and seed, hunters only with their prey, and of the myths only the sleeping giant (K43). A new plant, stone or animal is an entry in `Natures.cs`.
 
 - **What grows and what is laid (I09):** `IslandGrowth.For(shape, sites, worldSeed, weatherFrom, ground)` (`Growth.cs`; the
   game is to pass `GroundLayers.WeatherFrom(worldSeed)` and the plan's own `MadeGround`, so it reads the drawn ground; without
@@ -1385,7 +1390,7 @@ building type is raised from its kit recipe (`BuildingType.kit` in `KitBuildings
   found by luck alone; at most one island in ten has no vantage showing something out of reach; the bridge looks down
   on a cave (`ViewsTests`).
 - Every biome has ground cover (and a canopy and understory where it is wooded), partners that grow in it, stone on
-  its beach and inland, birds and prey; every hunter has prey and a sign; myths only on strange islands; an islet has no
+  its beach and inland, birds and prey; every hunter has prey and a sign; of the myths no island's share but the giant; an islet has no
   large land animals; the same island has the same life (`NatureTests`).
 - Every biome's growth is drawn as a kind the game draws; the forest stands about its canopy and lower to the weather;
   no plant on a cliff, way, river, lake or field but a hedge, none on a beach but a shore plant; every island's trail is

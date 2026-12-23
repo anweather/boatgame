@@ -32,9 +32,9 @@ public static class Natures
     static Animal A(string name, LifeRole role, BodySize body, ActiveAt active, string ways, string tell = "", string gives = "", params string[] eats) =>
         new Animal { name = name, role = role, body = body, active = active, ways = ways, tell = tell, gives = gives, eats = eats };
 
-    public const string Roc = "roc", RaptorPack = "raptor pack", LongNeck = "long-necked grazer", Unicorn = "unicorn", Giant = "the giant";
+    public const string Roc = "roc", Raptors = "raptor pack", LongNeck = "long-necked grazer", Unicorn = "unicorn", Giant = "the giant";
 
-    static readonly string[] Met = { Roc, RaptorPack, LongNeck, Unicorn, Giant };
+    static readonly string[] Met = { Roc, Raptors, LongNeck, Unicorn, Giant };
 
     static Animal Myth(Animal a, float from)
     {
@@ -164,7 +164,7 @@ public static class Natures
                 A("harpy eagle", Pr, Me, Dy, "plucks monkeys from the canopy", "a shadow and the troop scattering", "", "howler monkey"),
                 A("caiman", Pr, Me, Nt, "waits in the river's slack water", "two eyes at the waterline, red in a torch", "", "capybara"),
                 A("river snapper", Fi, Sm, Dy, "holds in the pools under the falls", "", "fish"),
-                Myth(A(RaptorPack, My, Me, Dk, "hunts in threes through the ferns", "clicking calls answering each other, then silence", "", "tapir", "capybara"), 0.5f),
+                Myth(A(Raptors, My, Me, Dk, "hunts in threes through the ferns", "clicking calls answering each other, then silence", "", "tapir", "capybara"), 0.5f),
                 Myth(A(LongNeck, My, Hu, Dy, "browses the treetops; the ground shakes as it walks", "trees bent and stripped twenty metres up"), 0.5f),
             });
 

@@ -20,16 +20,16 @@ public struct LongNeckAt
 
 public sealed class LongNecks
 {
-    public const float Tons = 80f, FootAcross = 1.1f, TurnOver = 9f, PoseSeconds = 12f, RiseSeconds = 16f, FeltFor = 0.45f, TreadsWithin = 0.8f, HuddleStorm = 0.45f, KeepsApart = 12f, HerdsApart = 75f;
+    public const float Tons = 80f, FootAcross = 1.1f, TurnOver = 9f, PoseSeconds = 12f, RiseSeconds = 16f, FeltFor = 0.45f, TreadsWithin = 0.8f, HuddleStorm = 0.45f, KeepsApart = 12f, HerdsApart = 75f, WatersApart = 95f;
     const int SpotTries = 4;
-    public const float NeckWalking = 0.45f, NeckLying = 0.18f, NeckDrinking = -0.62f, NeckBrowsing = 0.9f;
+    public const float NeckWalking = 0.42f, NeckLying = 0.18f, NeckDrinking = -0.5f, NeckBrowsing = 0.9f;
 
     sealed class Herd
     {
         public int water, count;
         public bool stream;
         public readonly List<int> stands = new(), beds = new();
-        public readonly Dictionary<long, Rounds[]> days = new();
+        public readonly Dictionary<long, DayRounds[]> days = new();
     }
 
     readonly DinosaurRange range;
@@ -49,13 +49,14 @@ public sealed class LongNecks
         this.range = range;
         s = range.settings;
         int want = s.herdsLeast + Mathf.Min(s.herdsMost - s.herdsLeast, (int)(U(0, 0, 0) * (s.herdsMost - s.herdsLeast + 1)));
-        Settle(range.waters, want, true);
-        if (herds.Count < s.herdsLeast) Settle(range.Wallows(), s.herdsLeast, false);
+        Settle(range.waters, want, true, WatersApart);
+        if (herds.Count < s.herdsLeast) Settle(range.Wallows(), s.herdsLeast, false, WatersApart);
+        if (herds.Count < s.herdsLeast) Settle(range.Wallows(), s.herdsLeast, false, 25f);
     }
 
-    void Settle(List<int> waters, int want, bool stream)
+    void Settle(List<int> waters, int want, bool stream, float least)
     {
-        for (float apart = 260f; herds.Count < want && apart > 30f; apart *= 0.7f)
+        for (float apart = 260f; herds.Count < want && apart > least; apart *= 0.8f)
             for (int k = 0; k < 40 && herds.Count < want && waters.Count > 0; k++)
             {
                 int water = waters[Mathf.Min(waters.Count - 1, (int)(U(herds.Count, k, 1) * waters.Count))];
@@ -128,15 +129,15 @@ public sealed class LongNecks
         return way != null && new Trail(way).length <= LegMost * 0.9f;
     }
 
-    public Rounds RoundsOf(int herd, int member, long day)
+    public DayRounds RoundsOf(int herd, int member, long day)
     {
         var h = herds[herd];
         lock (h.days)
         {
             if (h.days.TryGetValue(day, out var known)) return known[member];
             if (h.days.Count > 12) h.days.Clear();
-            var made = new Rounds[h.count];
-            for (int m = 0; m < h.count; m++) made[m] = new Rounds(s.longNeckPace, TurnOver);
+            var made = new DayRounds[h.count];
+            for (int m = 0; m < h.count; m++) made[m] = new DayRounds(s.longNeckPace, TurnOver);
             var stands = StandsOf(herd, day);
             var from = SpotsAt(stands[0], h.count, 0);
             float set = 0.4f * U(herd, (int)day, 6);
@@ -146,7 +147,7 @@ public sealed class LongNecks
         }
     }
 
-    List<int> InFile(int herd, long day, Rounds[] made, List<int> from, int k, int place, float set)
+    List<int> InFile(int herd, long day, DayRounds[] made, List<int> from, int k, int place, float set)
     {
         int n = made.Length;
         bool bed = k == 3;

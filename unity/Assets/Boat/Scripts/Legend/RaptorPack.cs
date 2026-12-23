@@ -25,7 +25,7 @@ public sealed class RaptorPack
     readonly DinosaurRange range;
     readonly LegendSettings s;
     readonly LongNecks herds;
-    readonly Dictionary<long, Rounds[]> days = new();
+    readonly Dictionary<long, DayRounds[]> days = new();
     readonly List<int> lairSpots;
     public readonly Vector2 lair;
 
@@ -89,21 +89,21 @@ public sealed class RaptorPack
         return false;
     }
 
-    public Rounds RoundsOf(int member, long day)
+    public DayRounds RoundsOf(int member, long day)
     {
         lock (days)
         {
             if (days.TryGetValue(day, out var known)) return known[member];
             if (days.Count > 12) days.Clear();
-            var made = new Rounds[Count];
-            for (int m = 0; m < Count; m++) made[m] = new Rounds(s.packPace, TurnOver);
+            var made = new DayRounds[Count];
+            for (int m = 0; m < Count; m++) made[m] = new DayRounds(s.packPace, TurnOver);
             for (int hunt = 0; hunt < 2; hunt++) Hunt(made, day, hunt);
             days[day] = made;
             return made[member];
         }
     }
 
-    void Hunt(Rounds[] made, long day, int hunt)
+    void Hunt(DayRounds[] made, long day, int hunt)
     {
         var (from, to) = Hours(s, hunt);
         double hour = range.HourSeconds, begins = from * hour, spare = (to - from) * hour - 2.0 * WaitSeconds - Count * s.packApartSeconds - RiseSeconds;

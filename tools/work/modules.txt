@@ -79,7 +79,7 @@ module talk     uses world goals
 module citykindfaces uses world
 module kit      uses world materials citykindfaces
 module islandmaker uses world landplan paths citykindfaces materials kit
-module legend   uses world sky islandmaker
+module legend   uses world landplan sky islandmaker
 module citykind uses world citykindfaces islandmaker talk goals
 module chart    uses world landplan goals
 module save     uses world

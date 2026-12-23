@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The one island of dinosaurs in a world (K44; the user, 2026-12-22: "a few, rarely seen"), chosen from the seed as the great cities are: a cloud jungle large enough for a huge animal, strange enough to be far out, where the ship can anchor and a long-neck has gentle ground enough to walk, a stream runs if any has one, and no great site stands if there is a choice. A world with no such jungle has one made: of its large, strange islands the one whose warmth and wetness suit the jungle best becomes a jungle, its ground kept. Nobody lives there: its grant, Wild, plans no site with people in it.
+// The one island of dinosaurs in a world (K44; the user, 2026-12-22: "a few, rarely seen"), chosen from the seed as the great cities are: a cloud jungle large enough for a huge animal, strange enough to be far out, where the ship can anchor and a long-neck has gentle ground enough in one piece, with trees on it, to walk, a stream runs if any has one, and no great site stands if there is a choice. A world with no such jungle has one made: of its large, strange islands the one whose warmth and wetness suit the jungle best becomes a jungle, its ground kept. Nobody lives there: its grant, Wild, plans no site with people in it.
 public static class DinosaurIsland
 {
     public const string Jungle = "jungle";
     public const float StrangeFrom = 0.5f, WettedTo = 0.9f;
-    public const float GentleSlope = 0.42f, GentleLand = 120000f, GentleStep = 12f, GentleFrom = 2f;
+    public const float GentleSlope = 0.42f, GentleLand = 60000f, GentleStep = 12f, GentleFrom = 2f, WoodedBelow = 0.7f;
     public const int Salt = 1634;
 
     public static PlacedIsland Choose(WorldSites w, List<PlacedIsland> placed)
@@ -49,7 +49,8 @@ public static class DinosaurIsland
     public static float Gentle(IslandShape shape)
     {
         float reach = shape.recipe.LandReach;
-        int n = Mathf.CeilToInt(2f * reach / GentleStep) + 1, land = 0;
+        int n = Mathf.CeilToInt(2f * reach / GentleStep) + 1, most = 0;
+        var open = new bool[n * n];
         var h = new float[n * n];
         for (int c = 0; c < h.Length; c++) h[c] = shape.Natural(new Vector2(-reach + c % n * GentleStep, -reach + c / n * GentleStep));
         for (int y = 1; y < n - 1; y++)
@@ -57,9 +58,29 @@ public static class DinosaurIsland
             {
                 int c = y * n + x;
                 float gx = (h[c + 1] - h[c - 1]) / (2f * GentleStep), gy = (h[c + n] - h[c - n]) / (2f * GentleStep);
-                if (h[c] >= GentleFrom && gx * gx + gy * gy <= GentleSlope * GentleSlope) land++;
+                open[c] = h[c] >= GentleFrom && gx * gx + gy * gy <= GentleSlope * GentleSlope;
             }
-        return land * GentleStep * GentleStep;
+        var waiting = new Stack<int>();
+        for (int from = 0; from < open.Length; from++)
+        {
+            if (!open[from]) continue;
+            int land = 0;
+            open[from] = false;
+            waiting.Push(from);
+            while (waiting.Count > 0)
+            {
+                int c = waiting.Pop();
+                if (h[c] < WoodedBelow * shape.recipe.peak) land++;
+                foreach (int o in new[] { c + 1, c - 1, c + n, c - n })
+                {
+                    if (!open[o]) continue;
+                    open[o] = false;
+                    waiting.Push(o);
+                }
+            }
+            most = Mathf.Max(most, land);
+        }
+        return most * GentleStep * GentleStep;
     }
 
     static IslandRecipe AsJungle(this IslandRecipe r, Biome jungle)

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // One animal's day as places it stays and trails between them (K44): when it leaves each, how fast it goes, so where it is at any second of the day, how far it has gone along the trail it is on, and which way it faces. Seconds are from the day's beginning.
-public sealed class Rounds
+public sealed class DayRounds
 {
     public const float TurnSeconds = 16f;
 
@@ -25,7 +25,7 @@ public sealed class Rounds
     public readonly List<Leg> legs = new();
     public readonly float speed, turnOver;
 
-    public Rounds(float speed, float turnOver)
+    public DayRounds(float speed, float turnOver)
     {
         this.speed = speed;
         this.turnOver = turnOver;

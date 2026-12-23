@@ -2,10 +2,12 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// An island's ground as an animal walks it (K44, K45): a grid of its heights over the land, each cell open or shut to feet of a kind (the sea, a tarn, a stream, a slope too steep and a solid thing, a rock or a trunk, shut it), its fresh water's banks, the cheapest route between two places over open cells only, and that route eased into a line that still keeps to them. The ground is handed in (a height and a ground at a place round the island's middle), so play hands the ground it draws.
+// An island's ground as an animal walks it (K44, K45): a grid of its heights over the land, each cell open or shut to feet of a kind (the sea, a tarn, a stream, a slope too steep and a solid thing, a rock or a trunk, shut it), the one piece of open land with the most wooded ground, which is the only one walked, its fresh water's banks, the cheapest route between two places over open cells only, and that route eased into a line that still keeps to them. The ground is handed in (a height and a ground at a place round the island's middle), so play hands the ground it draws.
 public sealed class LegendGround
 {
-    public const float LowestFoot = 0.5f, BankPast = 2.3f, ClimbCost = 5f;
+    public const float LowestFoot = 0.5f, BankPast = 2.3f, ClimbCost = 5f, OnALine = 0.03f;
+
+    const int PullsOver = 14;
 
     public readonly float cell, half, steepest;
     public readonly int n;
@@ -156,7 +158,7 @@ public sealed class LegendGround
             while (waiting.Count > 0)
             {
                 int a = waiting.Pop();
-                count++;
+                if (grounds[a] != IslandGround.High) count++;
                 foreach (int o in new[] { a + 1, a - 1, a + n, a - n })
                     if (o >= 0 && o < open.Length && open[o] && land[o] == 0)
                     {
@@ -164,7 +166,7 @@ public sealed class LegendGround
                         waiting.Push(o);
                     }
             }
-            if (count > most)
+            if (count > most || best == 0)
             {
                 most = count;
                 best = next;
@@ -204,8 +206,8 @@ public sealed class LegendGround
         int x = Mathf.FloorToInt(fx), y = Mathf.FloorToInt(fy);
         if (x < 0 || y < 0 || x >= n - 1 || y >= n - 1) return false;
         float u = fx - x, v = fy - y;
-        const float on = 0.02f;
-        return (u > 1f - on || v > 1f - on || Open(y * n + x)) && (u < on || v > 1f - on || Open(y * n + x + 1)) && (u > 1f - on || v < on || Open((y + 1) * n + x)) && (u < on || v < on || Open((y + 1) * n + x + 1));
+        int open = (Open(y * n + x) ? 1 : 0) + (Open(y * n + x + 1) ? 1 : 0) + (Open((y + 1) * n + x) ? 1 : 0) + (Open((y + 1) * n + x + 1) ? 1 : 0);
+        return Open((v < 0.5f ? y : y + 1) * n + (u < 0.5f ? x : x + 1)) && (open >= 3 || u < OnALine || v < OnALine || u > 1f - OnALine || v > 1f - OnALine);
     }
 
     static readonly int[] Dx = { 1, -1, 0, 0, 1, 1, -1, -1 }, Dy = { 0, 0, 1, -1, 1, -1, 1, -1 };
@@ -248,7 +250,9 @@ public sealed class LegendGround
         return line;
     }
 
-    public List<Vector2> Eased(List<Vector2> line, int passes = 24)
+    public List<Vector2> Eased(List<Vector2> line, int passes = 24) => Smoothed(Every(Pulled(line), cell), passes);
+
+    public List<Vector2> Smoothed(List<Vector2> line, int passes)
     {
         var p = new List<Vector2>(line);
         for (int pass = 0; pass < passes; pass++)
@@ -257,6 +261,32 @@ public sealed class LegendGround
                 var to = (p[k - 1] + p[k] * 2f + p[k + 1]) * 0.25f;
                 if (ClearLine(p[k - 1], to) && ClearLine(to, p[k + 1])) p[k] = to;
             }
+        return p;
+    }
+
+    List<Vector2> Pulled(List<Vector2> line)
+    {
+        var p = new List<Vector2> { line[0] };
+        int at = 0;
+        while (at < line.Count - 1)
+        {
+            int next = at + 1;
+            for (int k = Mathf.Min(line.Count - 1, at + PullsOver); k > next; k--)
+                if (ClearLine(line[at], line[k])) next = k;
+            p.Add(line[next]);
+            at = next;
+        }
+        return p;
+    }
+
+    static List<Vector2> Every(List<Vector2> line, float step)
+    {
+        var p = new List<Vector2> { line[0] };
+        for (int k = 1; k < line.Count; k++)
+        {
+            int parts = Mathf.Max(1, Mathf.RoundToInt((line[k] - line[k - 1]).magnitude / step));
+            for (int i = 1; i <= parts; i++) p.Add(i == parts ? line[k] : Vector2.Lerp(line[k - 1], line[k], i / (float)parts));
+        }
         return p;
     }
 }

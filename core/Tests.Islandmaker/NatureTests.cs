@@ -113,7 +113,7 @@ public class NatureTests
     {
         var myths = Biomes.All.SelectMany(b => Natures.Of(b.id).animals).Where(a => a.role == LifeRole.Myth).ToList();
         Assert.AreEqual(17, myths.Count);
-        CollectionAssert.AreEquivalent(new[] { Natures.Roc, Natures.RaptorPack, Natures.LongNeck, Natures.Unicorn, Natures.Giant }, myths.Where(a => a.met).Select(a => a.name));
+        CollectionAssert.AreEquivalent(new[] { Natures.Roc, Natures.Raptors, Natures.LongNeck, Natures.Unicorn, Natures.Giant }, myths.Where(a => a.met).Select(a => a.name));
         Assert.IsFalse(Biomes.All.SelectMany(b => Natures.Of(b.id).animals).Any(a => a.met && a.role != LifeRole.Myth), "met is said of a creature of myth alone");
     }
 

@@ -102,9 +102,9 @@ public sealed class PackRush
                 }
                 return null;
             default:
-                Toward(k => pack.At(k, world).at, s.packPace * 1.5f, dt, 0.3f);
+                Toward(k => pack.At(k, world).at, s.packPace * 1.5f, dt, 0.05f, true);
                 bool back = true;
-                for (int k = 0; k < at.Length; k++) back &= (at[k] - pack.At(k, world).at).magnitude < 1.5f;
+                for (int k = 0; k < at.Length; k++) back &= (at[k] - pack.At(k, world).at).magnitude < 0.3f;
                 if (back) Become(PackDoing.Hunting);
                 return null;
         }
@@ -142,7 +142,7 @@ public sealed class PackRush
         }, Creep, dt, 2f);
     }
 
-    void Toward(System.Func<int, Vector2> to, float speed, float dt, float near)
+    void Toward(System.Func<int, Vector2> to, float speed, float dt, float near, bool allTheWay = false)
     {
         bool look = sinceLooked >= LooksAgain;
         if (look) sinceLooked = 0f;
@@ -155,6 +155,7 @@ public sealed class PackRush
                 if (way != null && way.Count > 1)
                 {
                     way[0] = at[k];
+                    if (allTheWay) way.Add(goal);
                     ways[k] = new Trail(way);
                     gone[k] = 0f;
                 }

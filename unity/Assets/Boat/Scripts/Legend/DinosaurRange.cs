@@ -38,12 +38,18 @@ public sealed class DinosaurRange
             if (wide.GroundOf(c) != IslandGround.High && wide.HeightOf(c) > 4f) order.Add((Seeded.Unit(Mix(1), key, c), c));
         }
         order.Sort((a, b) => a.u != b.u ? a.u.CompareTo(b.u) : a.c.CompareTo(b.c));
+        Stand(order, settings.packOffTheLanding, OpenShare);
+        if (stands.Count < FewestStands) Stand(order, settings.packOffTheLanding * 0.6f, 0.5f);
+    }
+
+    void Stand(List<(float u, int c)> order, float offTheLandings, float share)
+    {
         for (float apart = settings.standApart; stands.Count < FewestStands && apart > 24f; apart *= 0.75f)
             foreach (var (_, c) in order)
             {
                 if (stands.Count >= MostStands) break;
                 var p = wide.At(c);
-                if (OffTheLandings(p, settings.packOffTheLanding) && Apart(p, apart) && OpenAbout(c)) stands.Add(c);
+                if (OffTheLandings(p, offTheLandings) && Apart(p, apart) && OpenAbout(c, share)) stands.Add(c);
             }
     }
 
@@ -89,7 +95,7 @@ public sealed class DinosaurRange
         return true;
     }
 
-    bool OpenAbout(int c)
+    bool OpenAbout(int c, float share)
     {
         int r = Mathf.CeilToInt(OpenRound / wide.cell), open = 0, all = 0;
         for (int y = -r; y <= r; y++)
@@ -100,7 +106,7 @@ public sealed class DinosaurRange
                 all++;
                 if (wide.Open(cy * wide.n + cx)) open++;
             }
-        return open >= OpenShare * all;
+        return open >= share * all;
     }
 
     public bool SeenFromTheSea(int stand)
