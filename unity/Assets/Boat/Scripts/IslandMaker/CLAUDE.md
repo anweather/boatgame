@@ -136,6 +136,10 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   `Settlement`, its one settlement plan). The huts' own shapes (round, on stilts, their posts and steps) are in the
   `HomeVillagePlan`; a `SettlementBuilding` has no round form, so a hut there is its square. `../../../../docs/islands-and-land.md`,
   "The near isle"; `NearIsleTests`, `NearVillageTests`; tools `near-isle`, `near-isle-place`.
+- **The near village as made to be looked at** (2026-12-23): `City/NearVillage/NearVillageMade.Settlement(plan)` on `NearVillage`'s own plan
+  (ground key `near-village`): the homes by `HomeVillageKit.House` in another `HomeStyle`, `NearVillageWorks` and `NearIsleFinds` on `VillageLayer`
+  (home's works stand on it too), `NearTern`, `NearVillageFolk`, and what a body meets (`NearSolids`). Drawn in play behind `-near-isle`.
+  `Grounds/TownLight` lays any settlement light by distance (`Kit/KitThin`), `Grounds/TownSeen` says what of it an eye is drawn.
 - **A cliff's relief** (C171): `CliffRelief` (`CliffRock`, `FaceBlock`, `FallenBlock`, `Cleft`) is a cliff face's depth in and
   out of the height map's face from the place on it and the seed, at three sizes, its broken top and the fallen blocks at
   its foot. Plain, not in play; `../../../../docs/islands-and-land.md`, "A cliff's relief"; `CliffReliefTests`; tool

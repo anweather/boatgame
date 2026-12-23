@@ -41,6 +41,7 @@ public static class PalmGroves
 
     public static bool InTheWay(IslandPlan plan, Vector2 xz)
     {
+        if (plan.laid != null && plan.laid.Bare(xz - plan.centre)) return true;
         if (plan.villageRound > 0f)
         {
             var v = xz - plan.village;
@@ -97,6 +98,7 @@ public static class PalmGroves
 
     public static List<Palm> Place(IslandPlan plan, int worldSeed)
     {
+        if (plan.laid != null) return new List<Palm>(plan.laid.Palms(worldSeed));
         var at = new List<Vector2>();
         var palms = Lay(plan, worldSeed, at);
         if (plan.Grown == null) return palms;
@@ -296,6 +298,13 @@ public static class PalmGroves
     }
 
     public static float LeanShare(int worldSeed, int shape) => PalmPlan.Lean(PalmPlan.Seed(worldSeed, shape), 1f);
+
+    public static Palm Barren(Vector3 at, float height, float lean, float leanTurn, float coastal, int number, int worldSeed)
+    {
+        var palm = new Palm { at = at, height = height, lean = lean, leanTurn = Mathf.Repeat(leanTurn, 360f), coastal = coastal, crown = Mathf.Max(PalmPlan.CrownReach(height), 2f), number = number };
+        Drawn(ref palm, worldSeed);
+        return palm;
+    }
 
     static void Drawn(ref Palm p, int worldSeed)
     {

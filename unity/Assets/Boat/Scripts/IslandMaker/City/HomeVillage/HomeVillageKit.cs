@@ -3,6 +3,15 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The home village's houses as building kit recipes, each made from its hut in the starting village's plan (HomeHut) and the ground under it: the round house (posts and woven mats under a tall bell of thatch, on a ring of coral stones), the long house (its corners round, its roof an upturned hull, on stilts over the slope to the bay or on coral stones), the canoe shed (the same hull roof on open posts), and the sail house over the loom by the fire (the widest roof, all open). Each has its door, its rooms, its hearth or lamp, what hangs in its roof, and one carved thing on its ridge by its trade.
+public sealed class HomeStyle
+{
+    public Func<HomeTrade, string> band, curtain;
+    public Func<HomeHut, float> age;
+    public bool lined;
+    public Action<KitRecipe, HomeRoof> roofed;
+    public Action<KitRecipe, HomeVillagePlan, HomeHut, HomeRim> inside;
+}
+
 public static class HomeVillageKit
 {
     public const string Round = "round house", Long = "long house", Shed = "canoe shed", Sails = "sail house";
@@ -36,12 +45,27 @@ public static class HomeVillageKit
         {
             var h = plan.huts[b.seed];
             if (h.form == HomeForm.Shed) ShedOf(c, plan, h, under);
-            else HouseOf(c, plan, h, under);
+            else HouseOf(c, plan, h, under, Style);
         }
         return Turned(c, b.wide, b.deep);
     }
 
-    static KitRecipe Turned(KitRecipe c, float wide, float deep)
+    public static KitRecipe House(SettlementBuilding b, HomeVillagePlan plan, HomeStyle style, Func<Vector2, float> below = null)
+    {
+        var c = new KitRecipe("plain", b.kit, BuildingRole.House, false, 0f, 0f, b.seed) { floor = 0f };
+        HouseOf(c, plan, plan.huts[b.seed], p => below?.Invoke(new Vector2(b.wide * 0.5f - p.x, b.deep * 0.5f - p.y)) ?? 0f, style);
+        return Turned(c, b.wide, b.deep);
+    }
+
+    static readonly HomeStyle Style = new()
+    {
+        band = BandOf,
+        curtain = t => t is HomeTrade.Weaver or HomeTrade.Grower ? CityLooks.Saffron : CityLooks.Indigo,
+        age = h => 0.18f + 0.5f * h.age,
+        inside = HomeInsides.Lay,
+    };
+
+    public static KitRecipe Turned(KitRecipe c, float wide, float deep)
     {
         var r = new KitRecipe(c.city, c.type, c.role, c.open, wide, deep, c.seed) { floor = 0f, sign = c.sign };
         Vector3 At(Vector3 p) => new(wide * 0.5f - p.x, p.y, deep * 0.5f - p.z);
@@ -58,22 +82,25 @@ public static class HomeVillageKit
         return r;
     }
 
-    static HomeRoof RoofOver(HomeRim walls, float wallTop, float over, float share, float arch, float brow, float age, int seed)
+    public static HomeRoof RoofOver(HomeRim walls, float wallTop, float over, float share, float arch, float brow, float age, int seed, bool lined = false)
     {
         var rim = new HomeRim(walls.lx + walls.r + over, walls.lz + walls.r + over, walls.r + over);
         float half = walls.lz + walls.r + over, rise = share * half;
         float drop = HomeRoof.DropOver((half - over + 0.05f) / half, rise);
-        return new HomeRoof(rim, wallTop + 0.06f - drop, rise, arch, brow, 1.5f, age, seed);
+        var roof = new HomeRoof(rim, wallTop + 0.06f - drop, rise, arch, brow, 1.5f, age, seed);
+        if (lined) roof.walled = roof.VAt((half - over - 0.12f) / half);
+        return roof;
     }
 
-    static void HouseOf(KitRecipe r, HomeVillagePlan plan, HomeHut h, Func<Vector2, float> under)
+    static void HouseOf(KitRecipe r, HomeVillagePlan plan, HomeHut h, Func<Vector2, float> under, HomeStyle style)
     {
         int seed = h.index * 7 + 3;
         var trade = h.household.trade;
         float w = h.wide * 0.5f, d = h.deep * 0.5f, top = h.Round ? 2.3f : 2.22f;
         var rim = new HomeRim(w, d, h.Round ? w : Mathf.Min(Corner, d));
-        var roof = RoofOver(rim, top, Overhang, h.Round ? 0.9f : 0.92f, h.Round ? 0f : 0.62f, h.raise == HomeRaise.Stilts ? 0.1f : 0.3f, 0.18f + 0.5f * h.age, seed);
+        var roof = RoofOver(rim, top, Overhang, h.Round ? 0.9f : 0.92f, h.Round ? 0f : 0.62f, h.raise == HomeRaise.Stilts ? 0.1f : 0.3f, style.age(h), seed, style.lined);
         roof.Lay(r);
+        style.roofed?.Invoke(r, roof);
         bool elders = trade == HomeTrade.Elders;
         HomeBay Bay(int k, int n)
         {
@@ -82,12 +109,12 @@ public static class HomeVillageKit
             if (off < 0.42f) return roll < 0.16f ? HomeBay.Propped : HomeBay.Shut;
             return roll < 0.34f ? HomeBay.Rolled : roll < 0.62f ? HomeBay.Propped : HomeBay.Shut;
         }
-        HomeWall.Lay(r, rim, 0f, top, DoorWide, DoorHigh, Bay, BandOf(trade), seed);
-        Curtain(r, rim, trade == HomeTrade.Weaver || trade == HomeTrade.Grower ? CityLooks.Saffron : CityLooks.Indigo, seed);
+        HomeWall.Lay(r, rim, 0f, top, DoorWide, DoorHigh, Bay, style.band(trade), seed);
+        Curtain(r, rim, style.curtain(trade), seed);
         if (h.raise == HomeRaise.Stilts) Stilts(r, plan, h, rim, under, seed);
         else Stones(r, h, rim, under, seed);
         Within(r, h, rim, roof, seed);
-        HomeInsides.Lay(r, plan, h, rim);
+        style.inside(r, plan, h, rim);
         Finial(r, roof, trade, seed);
         Entry(r, h, rim);
         r.Block(SolidShape.Box, CityLooks.Plait, new Vector3(-w * 0.95f, 0f, -d * 0.95f), new Vector3(w * 0.95f, top, d * 0.95f));
@@ -208,7 +235,7 @@ public static class HomeVillageKit
         }
     }
 
-    static void Finial(KitRecipe r, HomeRoof roof, HomeTrade trade, int seed)
+    public static void Finial(KitRecipe r, HomeRoof roof, HomeTrade trade, int seed)
     {
         if (roof.rim.lx < 0.3f) return;
         float x = roof.rim.lx * 0.82f + 0.2f, y = roof.eaves + roof.rise + 0.35f;

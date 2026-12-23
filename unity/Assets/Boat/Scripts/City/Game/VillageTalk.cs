@@ -103,8 +103,8 @@ public sealed class VillageTalk
             round.sign = reading.Result;
             reading = null;
         }
-        bool wet = round.sign is TalkSign.Rain or TalkSign.Storm || alive.WetAt(t / alive.secondsAnHour);
-        float hour = t / alive.secondsAnHour;
+        float hour = alive.HourAt(t);
+        bool wet = round.sign is TalkSign.Rain or TalkSign.Storm || alive.WetAt(hour);
         for (int i = 0; i < stands.Length; i++)
         {
             var n = shown.Now(i, t, null);

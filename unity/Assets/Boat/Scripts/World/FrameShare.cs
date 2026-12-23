@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// One budget a frame on the main thread for everything that is brought in as the crew sails (islands raised, the broken rock's chunks, the crew's ship, the far islands): each asks for its turn before a piece of work and hands it back after, and once the frame's milliseconds are spent the rest wait. Nobody is starved: one that has waited MostWaits frames is owed the next frame, first and alone until it has had its turn. Only shared once a new part joins it (Join: the broken cliffs, the ship made as a home); before that every turn is given at once, as the game always did.
+// One budget a frame on the main thread for everything that is brought in as the crew sails (islands raised, the broken rock's chunks, the crew's ship, the near isle's village, the far islands): each asks for its turn before a piece of work and hands it back after, and once the frame's milliseconds are spent the rest wait. Nobody is starved: one that has waited MostWaits frames is owed the next frame, first and alone until it has had its turn. Only shared once a new part joins it (Join: the broken cliffs, the ship made as a home, the near isle); before that every turn is given at once, as the game always did.
 public sealed class FrameShare
 {
     public const double BudgetMs = 2.0;

@@ -75,6 +75,7 @@ public sealed class IslandPlan
     IslandPlan of;
     public IMadeGround made;
     public PlantedIsland planted { get; set; }
+    public ILaidLand laid;
     public System.Func<Vector2, bool> bare;
     public static System.Func<IslandPlan, Vector2, float, float> VillageWorks;
     public static System.Func<IslandPlan, VillageGroundMap> VillageGroundOf;
@@ -93,6 +94,7 @@ public sealed class IslandPlan
     {
         get
         {
+            if (laid != null) return laid.Trodden;
             if (villageRound <= 0f || VillageGroundOf == null) return null;
             lock (villageGroundGate)
             {
@@ -366,6 +368,8 @@ public sealed class IslandPlan
         };
         p.Finish();
         p.half = NearIsleHalf;
+        p.laid = ground as ILaidLand;
+        if (p.laid != null) p.bare = p.laid.Bare;
         return p;
     }
 

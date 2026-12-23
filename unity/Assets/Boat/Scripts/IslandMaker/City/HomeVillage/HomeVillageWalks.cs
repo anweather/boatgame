@@ -92,6 +92,17 @@ public static class HomeVillageWalks
 
     public static float Walk(HomeVillagePlan plan, Vector2 a, Vector2 b) => Of(plan).Way(a, b).far;
 
+    public static List<Vector2> Line(HomeVillagePlan plan, Vector2 a, Vector2 b)
+    {
+        var n = Of(plan);
+        var way = n.Way(a, b).line;
+        var line = new List<Vector2> { b };
+        foreach (int i in way) line.Add(n.at[i]);
+        line.Add(a);
+        line.Reverse();
+        return line;
+    }
+
     public static List<(string what, Vector2 at, float most)> Places(HomeVillagePlan plan) => new()
     {
         ("the spring", plan.site.At(HomeVillageWorks.SpringAt.x, HomeVillageWorks.SpringAt.y), 80f),

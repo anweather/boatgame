@@ -2,23 +2,19 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The home village alive for a day (#149): the talk's own twenty-four with their days and reasons (TalkTowns.Home, Folk, CityCrowd), each one of the forty people by name (HomeCast), their stays put at their own places (HomePosts) and the ways between them walked, handed to VillageLife, which says what each is doing at any second. The noon at home is spent out of doors, before the house or by the fire; rain and a storm send everybody in, as their days already say.
-public sealed class HomeVillageAlive
+public sealed class HomeVillageAlive : LiveVillage
 {
     public const float NoonFrom = 10.5f, NoonTo = 15.5f, StrollShare = 0.41f, Ambles = 1.15f, Steps = 0.35f, RainSeen = 9f, Hurries = 1.9f, Worth = 15f, Lifted = 0.03f, FloorReach = 0.35f;
 
     public readonly HomeVillagePlan plan;
     public readonly CityCrowd crowd;
-    public readonly VillageLife life;
     public readonly int day;
-    public readonly float secondsAnHour;
 
     public Folk Folk => crowd.folk;
 
     DaySky sky;
 
     public bool WetAt(float hour) => sky != null && sky.At(hour) is TalkSign.Rain or TalkSign.Storm;
-
-    public float SecondsAt(float skyHour) => WalkedTime.Clock(skyHour) * secondsAnHour;
 
     HomeVillageAlive(HomeVillagePlan plan, CityCrowd crowd, VillageLife life, int day)
     {
@@ -27,6 +23,8 @@ public sealed class HomeVillageAlive
         this.life = life;
         this.day = day;
         secondsAnHour = (float)(crowd.folk.settings.daySeconds / 24.0);
+        middle = plan.site.middle;
+        hats = System.Array.ConvertAll(HomeCast.All, h => h.hat);
     }
 
     public static HomeVillageAlive Of(IslandPlan island, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky = null, System.Func<Vector2, string> nameOf = null)
