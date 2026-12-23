@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A long-neck's body from numbers (K44): 37 m from its nose to the end of its tail, its shoulders higher than its hips, a chest as deep as a house's storey on four pillars of legs, a neck that rises out of the chest rather than being set on it, a small blunt head with a high brow. Made at rest, walking height, with its bones; a calf is the same animal younger: a third as long, its head and feet too big for it, its neck short. The drawing's three distances are three makings of it.
+// A long-neck's body from numbers (K44): 40 m from its nose to the end of its tail, its shoulders higher than its hips, a chest as deep as a house's storey on four pillars of legs, a neck that rises out of the chest rather than being set on it, a small blunt head with a high brow. Made at rest, walking height, with its bones; a calf is the same animal younger: a third as long, its head and feet too big for it, its neck short. The drawing's three distances are three makings of it.
 public static class LongNeckBody
 {
     public const int Pelvis = 0, Belly = 1, Chest = 2, Neck = 3, NeckBones = 12, Head = 15, Jaw = 16, Lids = 17, Tail = 18, TailBones = 10, Legs = 28, Count = 40;
@@ -24,7 +24,7 @@ public static class LongNeckBody
 
     public static float TailRound(int k) => tailThick[k];
 
-    static float TailBone(bool calf) => 1.72f * (calf ? 0.78f : 1f);
+    public static float TailBone(bool calf) => 1.42f * (calf ? 0.78f : 1f);
 
     public static Vector3 HipOf(int leg) => new((leg % 2 == 0 ? -1f : 1f) * (leg < 2 ? 1.3f : 1.45f), leg < 2 ? 7f : 7.3f, leg < 2 ? -4f : 4.4f);
 

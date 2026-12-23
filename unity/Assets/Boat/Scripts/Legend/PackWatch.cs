@@ -68,7 +68,7 @@ public struct PackTold
 
 public sealed class PackWatch
 {
-    public const float Behind = 0.3f, Every = 0.2f, Ahead = 8f, Walks = 0.3f;
+    public const float Behind = 0.45f, Every = 0.2f, Ahead = 8f, Walks = 0.3f;
 
     readonly List<PackTold> told = new();
     readonly List<Vector2>[] walked = { new(), new(), new() };

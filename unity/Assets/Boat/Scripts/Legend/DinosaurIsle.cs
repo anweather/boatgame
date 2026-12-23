@@ -4,8 +4,9 @@ using UnityEngine;
 // The island of dinosaurs as it stands in play (K44): settled on a worker while the island is made, from its shape and its rocks: the herds' streets and what must be left clear along them, then, the wood once planted, what the herds have done to it (every giant tree about a stand stripped to where they can reach, a tree set before each place they browse from, some leaning and some pushed over beside the streets), and the pack's own ground between the trunks. It is the wood's own animal (IWildWood).
 public sealed class DinosaurIsle : IWildWood
 {
-    public const float StrippedRound = 62f, TailHalf = 4.2f, NeckHalf = 4f, LairRound = 5f, PackCell = 2.5f, PackGirth = 0.9f, LeansWithin = 9.5f, WallowRound = 8f, StreetWorn = 2.3f, Wear = 0.92f;
-    public const int Leaning = 7, Felled = 6;
+    public const float StrippedRound = 62f, TailHalf = 4.2f, NeckHalf = 4f, LairRound = 5f, PackCell = 2.5f, PackGirth = 1.35f, LeansWithin = 9.5f, WallowRound = 8f, StreetWorn = 2.3f, Wear = 0.92f;
+    public const float WoodRound = 56f, WoodApart = 7.2f;
+    public const int Leaning = 7, Felled = 6, WoodTries = 64;
 
     public static PaceSettings Pace = PaceSettings.Default;
     public static float HourShift;
@@ -91,6 +92,7 @@ public sealed class DinosaurIsle : IWildWood
         }
         beside.Sort((a, b) => U(a, 3).CompareTo(U(b, 3)));
         for (int k = 0; k < Mathf.Min(beside.Count, Leaning + Felled); k++) pieces[beside[k]] = Pushed(pieces[beside[k]], k < Felled, beside[k]);
+        foreach (var s in stands) Wooded(pieces, s, before);
         int nth = 0;
         foreach (var (_, tree) in before)
         {
@@ -106,14 +108,46 @@ public sealed class DinosaurIsle : IWildWood
         pack = new RaptorPack(range, herds);
     }
 
+    void Wooded(List<PlantedPiece> pieces, Vector2 stand, List<(Vector2 from, Vector2 tree)> before)
+    {
+        var near = new List<Vector2>();
+        foreach (var p in pieces)
+            if (p.stem > 0.3f && (p.Local - stand).magnitude < WoodRound + WoodApart) near.Add(p.Local);
+        int salt = Mathf.RoundToInt(stand.x) * 131 + Mathf.RoundToInt(stand.y);
+        for (int k = 0; k < WoodTries; k++)
+        {
+            float a = k * 2.39996f, r = 13f + (WoodRound - 13f) * Mathf.Sqrt((k + U(salt + k, 11)) / WoodTries);
+            var at = stand + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r + new Vector2(U(salt + k, 12) - 0.5f, U(salt + k, 13) - 0.5f) * 5f;
+            float h = height(at);
+            if (h < 1.6f || range.wide.SlopeAt(at, 3f) > 0.62f || range.wide.fresh(at) || range.wide.InASolid(at, 1.6f) || !range.OffTheLandings(at, 45f) || herds.OffTheStreets(at) < HerdWays.StreetHalf + 1.5f) continue;
+            float size = Mathf.Lerp(0.74f, 1.02f, U(salt + k, 14));
+            var piece = new PlantedPiece { kind = IslandPlant.BrowsedTree, shape = (byte)(U(salt + k, 15) * 2.99f), at = new Vector3(at.x, h - 0.25f, at.y), size = size, high = size, turn = U(salt + k, 16) * 360f, stem = 0.85f * size, up = Vector3.up };
+            bool clear = !InAWay(piece, before) && !UnderATail(at);
+            foreach (var n in near) clear &= (n - at).magnitude > WoodApart;
+            if (!clear) continue;
+            near.Add(at);
+            pieces.Add(piece);
+        }
+    }
+
+    bool UnderATail(Vector2 at)
+    {
+        for (int h = 0; h < herds.Herds; h++)
+            foreach (var place in herds.Ways(h).places)
+                foreach (var spot in place.spots)
+                    if (HerdWays.Off(new List<Vector2> { spot.at - spot.facing * HerdWays.TailReach, spot.at + spot.facing * 9f }, at) < TailHalf + 1.4f) return true;
+        return false;
+    }
+
     static bool InAWay(PlantedPiece p, List<(Vector2 from, Vector2 tree)> before)
     {
-        float wide = p.kind == IslandPlant.ButtressTree ? NeckHalf : NeckHalf * 0.6f;
+        bool giant = p.kind != IslandPlant.TreeFern;
+        float wide = giant ? NeckHalf : NeckHalf * 0.6f;
         foreach (var (from, tree) in before)
         {
             var ab = tree - from;
             float t = Vector2.Dot(p.Local - from, ab) / ab.sqrMagnitude, off = (from + ab * Mathf.Clamp01(t) - p.Local).magnitude;
-            if (off < wide || p.kind == IslandPlant.ButtressTree && (tree - p.Local).magnitude < 5.5f) return true;
+            if (off < wide || giant && (tree - p.Local).magnitude < 5.5f) return true;
         }
         return false;
     }

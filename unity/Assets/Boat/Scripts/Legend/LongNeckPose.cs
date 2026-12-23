@@ -80,7 +80,7 @@ public sealed class LongNeckPose
             var way = b.rest[bone].z;
             turned += tailYaw[k];
             float up = Mathf.Asin(Mathf.Clamp(way.y, -1f, 1f)) * (1f - 0.55f * folded) + tailPitch[k] - pitch * (1f - k / 10f);
-            float cu = Mathf.Cos(up), length = 1.72f * (calf ? 0.78f : 1f);
+            float cu = Mathf.Cos(up), length = LongNeckBody.TailBone(calf);
             var to = new Vector3(-Mathf.Sin(turned) * cu, Mathf.Sin(up), -Mathf.Cos(turned) * cu);
             float floor = 0.12f + LongNeckBody.TailRound(k + 1);
             if ((on + to * length).y < floor) to = new Vector3(to.x, Mathf.Clamp((floor - on.y) / length, -0.9f, 0.9f), to.z).normalized;

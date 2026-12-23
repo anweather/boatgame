@@ -68,7 +68,7 @@ public sealed class LongNeckActs
         for (int pass = 0; pass < 2; pass++)
         {
             var mouth = pose.Mouth;
-            float over = mouth.y - ground(new Vector2(mouth.x, mouth.z)), bend = Mathf.Clamp(-over * share / (LongNeckBody.NeckBone(calf) * LongNeckBody.NeckBones * 0.95f * pose.size), -0.35f, 0.35f);
+            float over = mouth.y - ground(new Vector2(mouth.x, mouth.z)) - 0.3f * pose.size, bend = Mathf.Clamp(-over * share / (LongNeckBody.NeckBone(calf) * LongNeckBody.NeckBones * 0.95f * pose.size), -0.35f, 0.35f);
             for (int k = 0; k < 5; k++) pose.neckPitch[k] += bend * 1.25f;
             pose.Pose();
         }
@@ -151,11 +151,11 @@ public sealed class LongNeckActs
         float into = (float)(bites - bite) * BiteEvery;
         if (browses > 0f)
         {
-            float To(long k) => (Seeded.Unit((int)(own * 9973f), unchecked((int)k), 3) - 0.5f) * 0.9f;
+            float To(long k) => (Seeded.Unit((int)(own * 9973f), unchecked((int)k), 3) - 0.5f) * 0.8f;
             float High(long k) => (Seeded.Unit((int)(own * 9973f), unchecked((int)k), 4) - 0.5f) * 0.12f;
-            float reach = S(0f, ReachFor, into), pulls = into - ReachFor, let = ReachFor + PullFor, rests = S(let, let + 4f, into);
+            float reach = S(0f, ReachFor, into), pulls = into - ReachFor, let = ReachFor + PullFor, rests = S(let, let + 4f, into), low = rests * (1f - S(BiteEvery - 5f, BiteEvery - 0.1f, into));
             look = Mathf.Lerp(To(bite - 1) * 0.35f, To(bite), reach) - To(bite) * 0.65f * rests;
-            neck += (High(bite) + 0.05f) * reach - (0.12f + High(bite)) * rests;
+            neck += (High(bite) + 0.05f) * (reach - rests) - 0.1f * low;
             boughTurn = To(bite);
             if (pulls > -0.8f && pulls < PullFor)
             {
@@ -172,7 +172,14 @@ public sealed class LongNeckActs
             float chews = S(let + 0.4f, let + 1.6f, into) * (1f - S(BiteEvery - 5f, BiteEvery - 3.5f, into));
             jaw = Mathf.Max(jaw, chews * (0.22f + 0.22f * Mathf.Sin(into * 5.2f)));
             roll += chews * 0.03f * Mathf.Sin(into * 5.2f + 1.2f);
-            head -= 0.1f * rests;
+            head -= 0.1f * low;
+            neck = Mathf.Lerp(a.neck, neck, browses);
+            head = Mathf.Lerp(-0.12f, head, browses);
+            look *= browses;
+            roll *= browses;
+            jaw *= browses;
+            jerk *= browses;
+            grip *= browses;
         }
         if (drinks > 0.6f)
         {

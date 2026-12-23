@@ -298,7 +298,7 @@ public sealed class LongNecks
         return now;
     }
 
-    public const float CalfAside = 3.3f, CalfAhead = 0.6f, TrotsEvery = 14f, TrotsFor = 5f, TrotGains = 2.9f, FallsIn = 15f;
+    public const float CalfAside = 3.3f, CalfAhead = 0.6f, TrotsEvery = 14f, TrotsFor = 5f, TrotGains = 1.9f, FallsIn = 15f;
 
     public bool HasCalf(int herd) => herds[herd].count > 2 || herd == 0;
 
@@ -361,7 +361,7 @@ public sealed class LongNecks
         now.at = m.at;
         now.heading = m.heading;
         now.trail = m.trail;
-        now.neck = mother.doing == LongNeckDoing.Browsing ? 0.36f + 0.3f * Trots(world * 0.37, 0.3f) : mother.neck;
+        if (mother.doing == LongNeckDoing.Browsing && mother.lying <= 0f) now.neck = Mathf.Lerp(mother.neck, 0.36f + 0.3f * Trots(world * 0.37, 0.3f), Mathf.SmoothStep(0f, 1f, Mathf.Min(mother.since, mother.until) / PoseSeconds));
         if (!m.walking) return now;
         var leg = r.legs[stay];
         float part = (float)((second - leg.leaves) / (leg.arrives - leg.leaves)), length = leg.trail.length, swing = Mathf.Min(1f, Mathf.Min(part, 1f - part) * length / 14f);
