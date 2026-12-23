@@ -1,0 +1,18 @@
+{
+ "class": "E1497NoTest",
+ "project": "core/Tests.Integration.Sailing/Tests.Integration.Sailing.csproj",
+ "file": null,
+ "seconds": 3,
+ "exit": 0,
+ "results": null,
+ "files": {
+  "core/Tests.Integration.Sailing/SeaCurrentDriftTests.cs": 1,
+  "core/UnityMath/RuntimeInitialize.cs": 3,
+  "unity/Assets/Boat/Scripts/Far/IslandsSeen.cs": 2,
+  "unity/Assets/Boat/Scripts/Land/VillageHomes.cs": 1,
+  "unity/Assets/Boat/Scripts/Play/PlanFacesFilled.cs": 1,
+  "unity/Assets/Boat/Scripts/Sea/SeaDangers.cs": 2,
+  "unity/Assets/Boat/Scripts/Sky/SkyFaces.cs": 3,
+  "unity/Assets/Boat/Scripts/World/Cost.cs": 2
+ }
+}
