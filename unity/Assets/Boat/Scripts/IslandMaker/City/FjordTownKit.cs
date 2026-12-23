@@ -569,6 +569,8 @@ public static class FjordTownKit
         r.Block(SolidShape.Prism, h.roof, new Vector3(-0.4f, eaves, -0.4f), new Vector3(wide + 0.4f, eaves + h.rise, deep + 0.4f), gable ? 0f : 90f);
     }
 
+    public static bool BoatIn(SettlementBuilding h) => h.kit == Boathouse && U(h.seed, 6, 3241) < 0.7f;
+
     static void BoathouseOf(KitRecipe r, SettlementBuilding h, float down)
     {
         float wide = h.wide, deep = h.deep, door = wide * 0.5f, stone = 0.55f, t = TimberParts.Thick, eaves = h.eaves, setBack = 0.35f;
@@ -606,7 +608,16 @@ public static class FjordTownKit
         r.Threshold(new Vector3(door - gate * 0.5f + 0.06f, FloorTop, setBack), new Vector3(door + gate * 0.5f - 0.06f, FloorTop + high - 0.12f, setBack + t + 0.15f), setBack);
         float swung = setBack + t + gate * 0.5f + 0.15f, clear = gate * 0.5f - KitRecipe.Body - 0.12f;
         r.Room(new Vector3(door - clear, FloorTop, setBack + t + 0.1f), new Vector3(door + clear, FloorTop + high, swung + b + 0.02f));
-        r.Room(new Vector3(stone + b, FloorTop, swung + b), new Vector3(wide - stone - b, FloorTop + high, deep - stone - b));
+        float roomFrom = stone, roomTo = wide - stone;
+        if (BoatIn(h))
+        {
+            bool left = FjordTownSteads.AtTheLeft(h);
+            float beam = FjordTownThings.RowboatWide, x = left ? stone + 0.1f + beam * 0.5f : wide - stone - 0.1f - beam * 0.5f, long1 = FjordTownThings.RowboatLong;
+            foreach (var s in FjordTownThings.Rowboat(seed, false).near) r.within.Add(s.Moved(Quaternion.Euler(0f, 90f, 0f), new Vector3(x, FloorTop, Mathf.Min(deep - stone - 0.2f - long1 * 0.5f, swung + 0.85f + long1 * 0.5f)), -1));
+            if (left) roomFrom = x + beam * 0.5f;
+            else roomTo = x - beam * 0.5f;
+        }
+        r.Room(new Vector3(roomFrom + b, FloorTop, swung + b), new Vector3(roomTo - b, FloorTop + high, deep - stone - b));
         TimberParts.Hang(r, boards == CityLooks.Tarred ? CityLooks.WornPlank : boards, door, setBack + t + 0.01f + TimberParts.LeafThick, gate, high, FloorTop, setBack, 1, true);
         r.Block(SolidShape.Box, CityLooks.Dulled, Vector3.zero, new Vector3(wide, eaves, deep));
         r.Block(SolidShape.Prism, h.roof, new Vector3(-0.2f, eaves, -0.2f), new Vector3(wide + 0.2f, eaves + h.rise, deep + 0.2f));

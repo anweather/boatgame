@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // The fjord town on the fjord ground's delta (C152), beside the fjord village and grown out of it over a bridge: the wharf's gabled store rows on the holm between the river and the delta's old channel, the market at the holm's head, the street north with its church, rectory and school, fishermen's cottages and boathouses on the west shore, potato terraces stepped up the west scree cone with a cotter's switchback above, three farm yards and their walled meadows on the east bank, and the fall's mill on the fan; every building's pad chosen from the ground, every row and lot measured off the ground's own edges, every choice fixed data or a fixed hash of the place.
@@ -558,7 +559,7 @@ public static class FjordTown
             Add(plan, $"{farm}'s byre", FjordTownUse.Byre, FjordTownQuarter.Farms, o + V(30.5f, 8f), 5f, 9f, 0f, FjordVillage.Rule.OnGround, 2.4f, FjordTownRoof.Turf, 32f, FjordTownPaint.Bare, 1, 180f, $"{farm}'s farmer", "farmer", 0);
             Add(plan, $"{farm}'s cotter's cottage", FjordTownUse.Cottage, FjordTownQuarter.Farms, o + V(7.4f, -8f), 6f, 4.5f, 0f, FjordVillage.Rule.OnGround, 2.2f, FjordTownRoof.Turf, 30f, FjordTownPaint.Bare, 1, 90f, $"{farm}'s cotter", "cotter and farmhand", 1);
             plan.ways.Add(new FjordTownWay($"{farm}'s field gate path", FjordTownWayKind.Path, 1.6f, o + V(0f, 0.5f), o + V(26f, 0.5f), o + V(40f, 0.5f)));
-            plan.works.Add(new FjordTownWork($"{farm}'s hay rack", FjordTownWorkKind.HayRack, o + V(41f, -10f), o + V(41f, 10f), 0.5f, 1.8f));
+            plan.works.Add(new FjordTownWork($"{farm}'s hay rack", FjordTownWorkKind.HayRack, o + V(42f, -10f), o + V(42f, 10f), 0.5f, 1.8f));
         }
         float[] between = { 762f, 814f, 866f };
         float[] upto = { 786f, 838f, 878f };
@@ -568,7 +569,7 @@ public static class FjordTown
             plan.plots.Add(new FjordTownPlot(name, farms[k], FjordTownPlotKind.Field, Quad(g, between[k], upto[k], 2.2f, -1f), All(4, FjordTownBoundKind.DryStoneWall)));
             var o = V(TrackX(g, (between[k] + upto[k]) * 0.5f), (between[k] + upto[k]) * 0.5f);
             plan.ways.Add(new FjordTownWay($"{name}'s gate path", FjordTownWayKind.Path, 1.6f, o + V(1.5f, 0f), o + V(8f, 0f)));
-            plan.works.Add(new FjordTownWork($"{name}'s hay rack", FjordTownWorkKind.HayRack, o + V(20f, -6f), o + V(38f, -4f), 0.5f, 1.8f));
+            plan.works.Add(new FjordTownWork($"{name}'s hay rack", FjordTownWorkKind.HayRack, o + V(20f, -2f), o + V(38f, 0f), 0.5f, 1.8f));
         }
     }
 
@@ -804,11 +805,12 @@ public static class FjordTown
             if (w.kind is not FjordTownWayKind.Bridge and not FjordTownWayKind.Quay) v.ways.Add((w.line, w.width * 0.5f));
         foreach (var w in plan.works)
         {
-            if (w.kind is FjordTownWorkKind.FishRack or FjordTownWorkKind.NetRack or FjordTownWorkKind.HayRack) v.racks.Add((w.from, w.to));
-            else if (w.kind is FjordTownWorkKind.Slipway or FjordTownWorkKind.Landing) v.ways.Add((new[] { w.from, w.to }, w.width * 0.5f));
+            if (w.kind is FjordTownWorkKind.Slipway or FjordTownWorkKind.Landing) v.ways.Add((new[] { w.from, w.to }, w.width * 0.5f));
         }
         v.pieces.AddRange(FjordTownWorks.Of(plan));
+        int before = v.things.Count;
         foreach (var b in plan.buildings) AtTheDoor(v, b);
+        foreach (var t in FjordTownLife.Of(plan, v.things.Skip(before).Select(k => k.at))) v.pieces.Add((t.recipe, new Vector3(t.at.x, t.up, t.at.y), t.turn));
         return v.Gated();
     }
 
@@ -817,16 +819,6 @@ public static class FjordTown
         var outward = (b.door - b.pad.centre).normalized;
         var side = new Vector2(-outward.y, outward.x);
         void Put(QuarterThing kind, Vector2 at, int salt) => v.things.Add((kind, at, 360f * Unit(at, salt)));
-        if (b.use == FjordTownUse.WharfStore)
-        {
-            float quay = b.pad.centre.x + b.pad.size.x * 0.5f;
-            for (int k = 0; k < 4; k++)
-            {
-                var at = V(quay + 0.7f, b.pad.centre.y - 2.4f + k * 0.85f);
-                if (Unit(at, 872) < 0.6f && Mathf.Abs(at.y - b.pad.centre.y) > 1.1f) Put(Unit(at, 873) < 0.6f ? QuarterThing.Barrel : QuarterThing.Crate, at, 874);
-            }
-            return;
-        }
         if (!b.Home || b.use == FjordTownUse.WharfHouse) return;
         float half = Mathf.Abs(Vector2.Dot(b.pad.Along * b.pad.size.x * 0.5f, side)) + Mathf.Abs(Vector2.Dot(b.pad.Across * b.pad.size.y * 0.5f, side));
         var corner = b.door + side * ((Unit(b.door, 875) < 0.5f ? -1f : 1f) * (half - 0.6f)) + outward * 0.55f;

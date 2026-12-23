@@ -56,6 +56,8 @@ public static class FjordTownWorks
             float x = length * k / boards, past = 0.08f * U(seed * 40 + k, 3301);
             r.Box(U(seed * 40 + k, 3303) < 0.3f ? CityLooks.OldPlank : CityLooks.WornPlank, new Vector3(x, -0.07f, -half - past), new Vector3(x + length / boards - 0.012f, 0.012f * U(seed * 40 + k, 3305), half + 0.4f));
         }
+        for (int k = 1; k <= 3; k++)
+            foreach (float x in new[] { -PlankWide * k, length + PlankWide * (k - 1) }) r.Box(CityLooks.WornPlank, new Vector3(x, -0.07f - 0.012f * k, -half), new Vector3(x + PlankWide - 0.012f, -0.012f * k, half + 0.3f));
         string log = CityLooks.OldLog;
         r.Begin(KitPart.Beam, log);
         foreach (float z in new[] { -half + 0.18f, 0f, half - 0.1f }) r.Box(log, new Vector3(0f, -0.33f, z - 0.13f), new Vector3(length, -0.07f, z + 0.13f));
@@ -129,6 +131,12 @@ public static class FjordTownWorks
         return (r, new Vector3(a.x, from, a.y), Turn(along));
     }
 
+    public static Vector2 CraneFoot(FjordTownWork w)
+    {
+        var along = (w.to - w.from).normalized;
+        return w.to - along * 2.1f + new Vector2(-along.y, along.x) * 2.6f;
+    }
+
     static (KitRecipe, Vector3, float) Crane(FjordTownWork w, float level, int seed)
     {
         var r = Recipe("quay crane", 0.6f, 0.6f, seed);
@@ -147,7 +155,7 @@ public static class FjordTownWorks
         KitParts.Beam(r, CityLooks.Rope, new Vector3(reach - 0.1f, high + 0.3f, 0f), new Vector3(reach - 0.1f, 1.5f, 0f), 0.045f);
         KitParts.Beam(r, CityLooks.Tarred, new Vector3(reach - 0.1f, 1.55f, 0f), new Vector3(reach - 0.1f, 1.28f, 0f), 0.1f);
         var along = (w.to - w.from).normalized;
-        var at = w.to - along * 2.1f + new Vector2(-along.y, along.x) * 2.6f;
+        var at = CraneFoot(w);
         return (r, new Vector3(at.x, level, at.y), Turn(along) + turned);
     }
 
