@@ -93,4 +93,4 @@ The lee's edge breaks a mast as the open sea does (6 of 6), and 16 heights out i
 3. Smoke, pennant, palms, grass and the wind's sound all falling and rising together at the lee's edge.
 4. The far water's edge where the waves drop, and a great storm behind the forest island.
 5. Two players a kilometre apart, one in the lee: each has their own wind.
-6. The switch owes a tidy-up: no issue is made for it yet, so its line in `tools/work/prototypes.txt` names #1183 itself.
+6. The switch owes a tidy-up: none is made for it yet, so its line in `tools/work/prototypes.txt` names #1550 until the curator makes one.
