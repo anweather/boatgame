@@ -7,3 +7,7 @@ It reaches you by stack/1223-in-play once its maker has it; if you are ready for
 
 READY for you since your brief: feature/1655-the-village-gives (f41bdac72): its last message says what to join by hand (the wright's trust: the ship on the slip's pay calls CrewAsks.BeginOnTheirWord and SettleWithTheWright; loose thing 18; save numbers). feature/99-the-village-has-animals (752ece835, the first maker's report): take that commit, a second look at the bodies goes on after it and comes later by itself.
 If stack/1223-story-on-play has not reported by 17:00, merge develop yourself and go on without it. Take this file out in your last commit.
+
+READY (15:55): **feature/1631-they-land (5de42d333)**: judged and kept, every bit of it. It holds the crossing and the new home's rising; after it feature/1631-the-new-home-lives. The storm need call nothing: AboardInPlay begins the crossing by itself when the ruin is past.
+A ruling it asked for: **bare means bare.** While her sails are over the sleepers the ship has none, and whoever takes a halyard finds a bare yard; she has her oars and the crew their raft. A hand on one of the sails at the camp takes it back: two carry it out and bend it on, and whoever lay under it goes under palm leaves. When the homes are roofed they bring back what is left, as it is now. Never on her and over the camp both.
+Look at one thing on the way: in the-fire-goes-first.jpg an old man's skin is blue white and his beard blue, among brown people in a warm evening. If that is his row in the people's book, it is a fault in the row.
