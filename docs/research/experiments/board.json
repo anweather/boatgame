@@ -159,10 +159,10 @@
   "question": "which tone curve at the end of the frame keeps a low sun orange and a bright sky and sea their own hue, where now every colour channel is cut off at 1.0?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "taken",
+  "verdict": "Our own curve: the only one that keeps the sky and the sea their own hue",
+  "result": "The sunset stays orange with a cream disc, not a clipped blot; a fire's core goes to cream. It is the game's own now; -tonemap none gives the old frame.",
+  "path": "docs/research/experiments/1113-tone-curve/README.md",
   "tags": [
    "tone-curve"
   ]
@@ -173,10 +173,10 @@
   "question": "would sunlight thrown back off the ground and the sea, added to the light in shade, make the shade under eaves, under a hull and in a sail's lee read right?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "dropped",
+  "verdict": "Dropped: the bounce barely shows",
+  "result": "2% brighter under the eaves at noon, nothing in the afternoon: the village stands on grass and the sea gives back almost nothing. Only white sand would show it, and no hut or boat stands on it.",
+  "path": "docs/research/experiments/1114-sun-bounce/README.md",
   "tags": [
    "shade-and-bounce"
   ]
@@ -439,10 +439,10 @@
   "question": "is the light in shade right against the sun through the day? A grey ball on the dock, its sunlit side against its shaded side, from dawn to dusk, measured against a real sky's",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "needs-unity",
+  "verdict": "No, the shade is far too bright beside the sun, all day: take the fix, its amount by eye",
+  "result": "Ground in the sun is 2.8 times the shade at noon where measured skies give 7 to 13. The user is asked how dark shade may be.",
+  "path": "docs/research/experiments/1136-shade-against-sun/README.md",
   "tags": [
    "shade-and-bounce"
   ]
@@ -481,10 +481,10 @@
   "question": "should the heaped clouds' base sit lower in damp trade air (about 600 m) and higher in dry, where now every cloud's base is at 1500 m everywhere?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "answered",
+  "verdict": "Take a lower base, one number everywhere; don't tie it to the damp",
+  "result": "A cloud base 10 km off stands 8.4 degrees up from the deck, a real one 3 to 4. At 600 m ours would stand at 3.3. The air is damp most of the time, so tying it to the damp changes nothing.",
+  "path": "docs/research/experiments/1141-cloud-base/README.md",
   "tags": [
    "cloud-base"
   ]
@@ -495,10 +495,10 @@
   "question": "would a storm's wind running out ahead of its rain (a dark ruffled line coming across the water, the wind turning to blow out from the storm and rising to its gale a minute or two before the rain) give a crew the moment to drop sail?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "answered",
+  "verdict": "Take it, the front about 600 m ahead of the rain, not 1 to 2 km",
+  "result": "Today the storm's wind rises just as the rain starts. With the front a crew sees the line 2 to 3 minutes before its wind and the wind comes 2 minutes before the rain, for the half of storms that cross the water.",
+  "path": "docs/research/experiments/1142-gust-front/README.md",
   "tags": [
    "storms"
   ]
@@ -523,10 +523,10 @@
   "question": "would a low dark shelf cloud along a storm's leading edge, seen from 5 to 10 km, tell a crew which way it is coming before its line reaches the water?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "needs-unity",
+  "verdict": "The shape works, for 5 km and nearer",
+  "result": "Told nothing, a reader never picks out a storm coming straight at the boat today; with the shelf 4 to 6 of 6. At 10 km it promises a wind that almost never comes.",
+  "path": "docs/research/experiments/1144-shelf-cloud/README.md",
   "tags": [
    "shelf-cloud",
    "storm-signs"
@@ -636,10 +636,10 @@
   "question": "would a hand-made village laid again on a second island, turned, mirrored and each building re-dressed from that island's seed, be taken for a different village by a player who has seen the first?",
   "where": "players",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "needs-unity",
+  "verdict": "Not with re-dressing alone",
+  "result": "The village repainted is plainly the first one. With its cove changed and its houses slid the landing is another place; the headland still tells. Put that pair before a player.",
+  "path": "docs/research/experiments/1154-village-laid-twice/README.md",
   "tags": [
    "village-variety"
   ]
@@ -650,10 +650,10 @@
   "question": "would a fish whose tail beats hard while it speeds up and rests while it coasts, and whose body bends into a tight turn, read as a living fish, where now every fish wags steadily by its speed and turns as a stiff stick?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "needs-unity",
+  "verdict": "The numbers say it works; the user's eye on the films",
+  "result": "Lurking jacks coast, every fish beats hard when it races. At 6 to 15 m a still does not show it; the film does. It costs nothing a fish.",
+  "path": "docs/research/experiments/1156-fish-flick/README.md",
   "tags": [
    "fish-motion"
   ]
@@ -720,10 +720,10 @@
   "question": "would a stuff with two uses for the boat (flax woven into the bigger sail, or twisted into rope that makes a lashing's beam stronger) give a crew a choice they argue over, where now each stuff gathered makes one thing?",
   "where": "players",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "dropped",
+  "verdict": "Don't, as the game stands",
+  "result": "Nothing on a raft or a dugout ever strains past half its strength in the strongest wind, so rope that stops it snapping is bookkeeping.",
+  "path": "docs/research/experiments/1167-flax-sail-or-rope/README.md",
   "tags": [
    "material-choices"
   ]
@@ -818,10 +818,10 @@
   "question": "would tell-tales (wool yarns on the sail's luff, streaming when it is set right and lifting when it is hauled in too far or eased too much) let a player find the best trim by eye, where now only a luffing shiver and the speed tell?",
   "where": "players",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "dropped",
+  "verdict": "Don't, for now: no player holds a sheet",
+  "result": "The yarns tell the best trim exactly on a close reach, but the helm trims every sail by itself. Worth having the day a hand holds the sheet.",
+  "path": "docs/research/experiments/1175-tell-tales/README.md",
   "tags": [
    "reading-the-sail"
   ]
@@ -860,10 +860,10 @@
   "question": "would a slower dusk and dawn (the same 20-minute day, its hours spent unevenly) make twilight a moment a crew notices and uses, the sea's line and the steering stars both out for a few minutes, where now it passes in about 20 seconds?",
   "where": "players",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "needs-unity",
+  "verdict": "Yes, but slower at a different hour: a quarter speed from sunset to 9 degrees down",
+  "result": "62 seconds with the pole star and the sea's line both plain, against 16 today. The slow sun near the horizon is being built (#1518, slow sun).",
+  "path": "docs/research/experiments/1178-slow-dusk/README.md",
   "tags": [
    "twilight"
   ]
@@ -874,10 +874,10 @@
   "question": "would gusts placed by the heaped clouds overhead (more wind under and just ahead of each cloud, less in the clear gaps) let a crew read the next gust by the cloud coming up from windward?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "dropped",
+  "verdict": "Don't, as written: our clouds don't come from windward",
+  "result": "The wind can follow the clouds, but they drift a median 48 degrees off the wind felt, so a crew could not read it.",
+  "path": "docs/research/experiments/1181-cloud-gusts/README.md",
   "tags": [
    "wind"
   ]
@@ -1002,10 +1002,10 @@
   "question": "would the starting village's houses set to the steady wind (long side across it, doors, woodpiles and the canoe shed in its lee) let a crew read the steady wind from a village, where now every door is turned to the fire and the lee is taken as away from the sea?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "dropped",
+  "verdict": "Don't: take the woodpile in the lee alone",
+  "result": "From the water the ridges say the same in both belts and the only door in sight is wrong. The village's gathering round its fire reads better.",
+  "path": "docs/research/experiments/1247-houses-to-the-wind/README.md",
   "tags": [
    "houses-fit-place"
   ]
@@ -1142,10 +1142,10 @@
   "question": "would a weather glass a crew can find and hold (its level the pressure where they are) let them call a front's passage at night or in fog, where now only the sky tells them?",
   "where": "players",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "needs-unity",
+  "verdict": "The glass beats the crew's own signs for a warm front only; needs a play",
+  "result": "15 minutes ahead of a warm front, in fog the only sign; of a cold front it tells 29%, of a storm never.",
+  "path": "docs/research/experiments/1285-weather-glass/README.md",
   "tags": [
    "pressure-glass"
   ]
@@ -1170,10 +1170,10 @@
   "question": "would a broken mast that goes over the side and hangs by its lines (dragging her head round, knocking the hull) give the crew a first job, haul it aboard as the stump or let it go, where now it leans to lee and weighs nothing?",
   "where": "players",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "needs-unity",
+  "verdict": "Worth it on the raft; needs two players",
+  "result": "Her head swings 70 to 140 degrees in ten seconds, she loses half her speed or more, and the way out is a hand on the line. Nobody can ignore it.",
+  "path": "docs/research/experiments/1287-mast-over-the-side/README.md",
   "tags": [
    "masts-and-damage"
   ]
@@ -1184,10 +1184,10 @@
   "question": "does the ring our high veil draws round the sun and moon read as a halo, the front's warning the weather line names, and would a red inner edge and a darker sky inside it make it one?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "answered",
+  "verdict": "Take it, lit by the veil overhead",
+  "result": "Under a veil that covers the sky the ring reads as a halo already; the red edge and the darker inside make it truer. In the seed's own weather it is hardly ever there: that comes first.",
+  "path": "docs/research/experiments/1289-veil-halo/README.md",
   "tags": [
    "halos"
   ]
@@ -1198,10 +1198,10 @@
   "question": "would sun dogs either side of a low sun (and, rarer, the upside-down rainbow over it) give a crew a bright sign of a front at dawn and dusk, where now a low sun shows only a faint white ring?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "needs-unity",
+  "verdict": "Sun dogs are worth sending on; not the arc",
+  "result": "Plainly brighter than the ring at a low sun, and an honest sign only if the veil overhead lights them.",
+  "path": "docs/research/experiments/1290-sun-dogs/README.md",
   "tags": [
    "halos"
   ]
@@ -1297,10 +1297,10 @@
   "question": "would a high made island with one flank gone (a smooth shield slope on one side, a long wall hundreds of metres high on the other where the land slid into the sea) be picked out from 10 to 20 km by its outline, where now every made island is the same shape on every side?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "needs-unity",
+  "verdict": "A plain new kind of coast up close; no help from afar",
+  "result": "A wall 65 to 186 m high along a third of the shore, V-shaped valleys and pocket beaches under it. Its outline is a fifth further from any other's, but changes with the bearing.",
+  "path": "docs/research/experiments/1300-slid-flank/README.md",
   "tags": [
    "island-sides"
   ]
@@ -1311,10 +1311,10 @@
   "question": "would a made island's ground read as real if its age and its weather side shaped it (a young island an unbroken dark shield with no streams; an old one cut into deep valleys on its wet windward side, its dry lee a smooth slope), where now its high ground is the same on every side and at any age?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "answered",
+  "verdict": "Take it, as a weight on the valleys",
+  "result": "A young island is an unbroken dark shield; an old one's weather side is cut to the sea with red soil on its walls, its lee smooth.",
+  "path": "docs/research/experiments/1301-worn-weather-side/README.md",
   "tags": [
    "island-sides"
   ]
@@ -1339,10 +1339,10 @@
   "question": "should an island's springs rise where its rock says water comes out (where the ground cuts down to the top of a tight bed under a porous one, the same line as the cliffs' wet seeps), where now the forest island's stream rises at a fixed share of its valley and a made island's spring sits on any inland spot?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "answered",
+  "verdict": "Take it for the made islands; not for the forest island",
+  "result": "The spring at the head of a drainage line lies in a hollow and is on a crest on one island in ten, today on five in ten.",
+  "path": "docs/research/experiments/1316-springs-by-the-rock/README.md",
   "tags": [
    "springs-and-seeps"
   ]
@@ -1353,10 +1353,10 @@
   "question": "would the fishing quarter's houses graded by where they stand (two storeys, stone, chimneys and a hung trade sign on the road by the landing; low board houses up the hill lanes) let a player read the main street and the quarter's heart, where now every house draws its walls, chimney and size from the same chances whatever its row?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "needs-unity",
+  "verdict": "The plain half says it is worth it",
+  "result": "The front by the landing becomes the biggest and tallest thing seen from the water, where today it is the hill rows. It costs nothing in the plan.",
+  "path": "docs/research/experiments/1319-graded-houses/README.md",
   "tags": [
    "houses-fit-place"
   ]
@@ -1367,10 +1367,10 @@
   "question": "would the fishing quarter's lanes laid as the ways feet wear (from each door by the easiest grade down to the road, joining where they run close, wider where more doors use them) read as a place that grew, where now lanes are set every 30 to 40 m straight up the hill and a hill-row door has only a short stub that need not reach one?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "answered",
+  "verdict": "Take the worn ways; not the ways first",
+  "result": "Every hill door is reached, 2 of 52 today; a branching of lanes and paths, 7 s of plan time once.",
+  "path": "docs/research/experiments/1320-worn-lanes/README.md",
   "tags": [
    "lanes-and-paths"
   ]
@@ -1381,10 +1381,10 @@
   "question": "would a shark that answers a swimmer with a display before it ever comes at them (a slow look-pass, then the pectoral fins dropped, the back hunched and the head swinging in a stiff swim, then a fast close pass) read as a warning a player can learn and swim away from, where now the shark ignores a swimmer and only cruises or bursts at the bait on its clock?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "needs-unity",
+  "verdict": "The pose shows; two rules must change first",
+  "result": "Nobody could swim clear in time, so a player who read it right would be passed anyway; and no swimmer meets today's shark at all.",
+  "path": "docs/research/experiments/1321-shark-warns/README.md",
   "tags": [
    "sharks"
   ]
@@ -1395,10 +1395,10 @@
   "question": "would a shark that comes up with its fin and tail tip cutting the surface (when its bait is shallow and on the run in to a strike), and whose strike throws a splash and a tail slap, let a crew see from the deck that a shark is there before anyone swims, where now it stays about 6 m down and nothing of it shows from a boat?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "answered",
+  "verdict": "Take it, but the shark must be moved first",
+  "result": "The fin is in sight 87% of the time out to 100 m from the ship. No shark in the game ever strikes, so raising it on its strikes would show nothing.",
+  "path": "docs/research/experiments/1322-shark-fin/README.md",
   "tags": [
    "sharks"
   ]
@@ -1423,10 +1423,10 @@
   "question": "would floating weed and drift lying thick in the slack between two wind belts (as the Sargasso's weed lies in the calms) show a crew from the deck that they are sailing into the calm band before the wind dies?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "needs-unity",
+  "verdict": "As specks that grow more common, never as a band",
+  "result": "At a few metres across the weed covers 0.08% of the sea: no band shows from afar.",
+  "path": "docs/research/experiments/1324-slack-weed/README.md",
   "tags": [
    "the-slack"
   ]
@@ -1479,10 +1479,10 @@
   "question": "would a storm's swell whose sets tell its distance (a ragged mix of periods near the storm, long clean sets with long lulls far off) let a crew judge from the swell alone how far off a storm is, where now its sets are the same at any distance?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "dropped",
+  "verdict": "Don't: the sets hardly change with distance",
+  "result": "2.2 waves a set and 36 s lulls 5 km from the storm, 2.3 and 42 s at 50 km. Today's beat sets the rhythm anyway.",
+  "path": "docs/research/experiments/1328-swell-tells-distance/README.md",
   "tags": [
    "swell"
   ]
@@ -1564,10 +1564,10 @@
   "question": "do footsteps and knocks made as short scuffs sound like feet on a deck and on sand?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "needs-unity",
+  "verdict": "Needs the ear",
+  "result": "As near the real steps as anything so far, the sand clearly nearer. Listen at docs/research/experiments/sounds-listen.",
+  "path": "docs/research/experiments/1338-footstep-scuffs/README.md",
   "tags": [
    "deed-sounds"
   ]
@@ -1578,10 +1578,10 @@
   "question": "does thunder that builds and rolls in lumps, longer the farther the strike, sound real?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "needs-unity",
+  "verdict": "Needs the ear, then Unity",
+  "result": "Nearest yet to two real thunders, longer the farther; its swing is smaller than the real one's.",
+  "path": "docs/research/experiments/1339-thunder-roll/README.md",
   "tags": [
    "world-sounds"
   ]
@@ -1592,10 +1592,10 @@
   "question": "do oars with a short sharp catch, drips and a knock in the pin, a little different each stroke, sound like rowing?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "needs-unity",
+  "verdict": "Needs the ear; not clearly better by the numbers",
+  "result": "Nearer the real bands, with the gloop and the swirl; its strokes are no more varied.",
+  "path": "docs/research/experiments/1340-oar-strokes/README.md",
   "tags": [
    "deed-sounds"
   ]
@@ -1621,10 +1621,10 @@
   "question": "would a lightning strike's harm grow with the mast's charge and the sail it carries (scorched, cracked, split), so taking sail in pays off even when struck, where now any strike splits the tallest mast?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "needs-unity",
+  "verdict": "The numbers half works",
+  "result": "A strike's harm by the mast's charge and the sail it carries: 3 in 4 split the main mast today, furled none do.",
+  "path": "docs/research/experiments/1342-graded-strike/README.md",
   "tags": [
    "chance-moments",
    "masts-and-damage"
@@ -1651,10 +1651,10 @@
   "question": "is our moon seen when the real one is, a pale half moon in the afternoon sky and a thin crescent low in the west after sunset with earthshine on its dark part, or does its dim day light leave it only a night thing?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "answered",
+  "verdict": "The day moon stands; the thin crescent at dusk takes a small fix",
+  "result": "The half moon at 15:00 stands plain over the sky. The crescent's dark part at dusk is one step over the sky, which nobody sees.",
+  "path": "docs/research/experiments/1347-day-moon/README.md",
   "tags": [
    "moon",
    "night"
