@@ -10,6 +10,7 @@
   (villages and towns from parts, laid on ground that varies, by rules, fixed by numbers), and the maker himself
   explains it across three games: Brick Block, Bad North (islands with villages on them) and Townscaper. A channel no
   note has read. Merrell's talk and the Spider-Man talk are kept for later `building` runs.
+- **Tags:** houses, ground-works, village-layout
 
 ## What it teaches
 

@@ -1,0 +1,104 @@
+check: on a plain beach sloping 1 in 20, a 6 s sea 30 degrees off the beach's normal turns to 14.7 degrees where it breaks; Snell's sin over speed holds along 272 rays to 0.02% at worst (from 30 degrees at sea)
+60 islands from worlds 1, 2, 3, 4, 5: every landform and size each world rolls, 60 m and over, no grown land, no reef (a reef's shelter is the game's already, and the rays stop on it)
+swell from 8 ways, 10 s and 6 s; open sea 1.5 m high, so the rays stop at 2.54 m deep (1.69 x the height, Surf's own breaking depth); rays 2 m apart at sea, the island's ground on a 241 x 241 grid over its reach
+  10 s: 156 m long in deep water, 137 m at the sea floor's 30 m, 49 m where it breaks; shoaling there 1.28 x (the same all round the shore: it does not move surf from bay to point)
+  6 s: 56 m long in deep water, 56 m at the sea floor's 30 m, 29 m where it breaks; shoaling there 1.04 x (the same all round the shore: it does not move surf from bay to point)
+tracing one swell way and period on one island: 72 ms on average, 690 ms at most (all 16 for an island 1.2 s; one thread)
+
+Point against bay: the mean height factor on the points (stand > 0.06) over that in the bays, on the shore today's Lee calls open to that swell (Lee >= 0.9), an island and swell with 3+ shore samples of each:
+  10 s (480 island-swells):
+    today (Lee):   median 1.00, quartiles 1.00 to 1.00
+    traced:        median 1.18, quartiles 1.03 to 1.38; over 1.5: 18%
+    traced on the points 0.90, in the bays 0.74, the open shore as a whole 0.82 (medians of the means; 1 is the open sea's height before shoaling)
+    the whole shore, every way the swell comes: today 1.01, traced 1.21
+    how the traced height leans with the stand (slope of factor on stand, open shore): median 0.34 per unit stand
+    where the two disagree most on each island-swell: traced over today by most 63% on a point, 16% in a bay; traced under today by most 34% on a point, 48% in a bay (the shore: 38% points, 37% bays)
+  6 s (480 island-swells):
+    today (Lee):   median 1.00, quartiles 1.00 to 1.00
+    traced:        median 1.15, quartiles 1.03 to 1.30; over 1.5: 13%
+    traced on the points 0.89, in the bays 0.77, the open shore as a whole 0.83 (medians of the means; 1 is the open sea's height before shoaling)
+    the whole shore, every way the swell comes: today 1.01, traced 1.19
+    how the traced height leans with the stand (slope of factor on stand, open shore): median 0.27 per unit stand
+    where the two disagree most on each island-swell: traced over today by most 62% on a point, 21% in a bay; traced under today by most 26% on a point, 54% in a bay (the shore: 38% points, 37% bays)
+
+By island (10 s): point/bay ratio traced against today, the mean over the swell ways that have both on the open shore:
+  world 1 (16, -1) Shelf Large 501 m: traced 1.21, today 1.00 (8 ways); rays landed 14839, 0 off the breaking line read (another loop of it)
+  world 1 (-12, -7) Spires Small 111 m: traced 1.10, today 1.00 (8 ways); rays landed 4889, 0 off the breaking line read (another loop of it)
+  world 1 (-17, -6) Ridge Medium 249 m: traced 1.20, today 1.00 (8 ways); rays landed 6657, 0 off the breaking line read (another loop of it)
+  world 1 (17, 1) Spires Large 473 m: traced 1.09, today 1.00 (8 ways); rays landed 12857, 0 off the breaking line read (another loop of it)
+  world 1 (10, 1) Mesa Medium 171 m: traced 1.38, today 1.00 (8 ways); rays landed 5599, 0 off the breaking line read (another loop of it)
+  world 1 (7, 1) Dome Small 104 m: traced 1.06, today 1.00 (8 ways); rays landed 4881, 0 off the breaking line read (another loop of it)
+  world 1 (18, 0) Crescent Small 87 m: traced 1.16, today 1.00 (8 ways); rays landed 4181, 0 off the breaking line read (another loop of it)
+  world 1 (10, -4) Shelf Medium 167 m: traced 1.30, today 1.00 (8 ways); rays landed 5732, 0 off the breaking line read (another loop of it)
+  world 1 (4, 2) Dome Medium 259 m: traced 1.36, today 1.00 (8 ways); rays landed 8023, 0 off the breaking line read (another loop of it)
+  world 1 (16, 1) Caldera Small 84 m: traced 1.16, today 1.00 (8 ways); rays landed 3775, 0 off the breaking line read (another loop of it)
+  world 1 (7, -1) Ridge Large 469 m: traced 1.35, today 1.00 (8 ways); rays landed 13038, 0 off the breaking line read (another loop of it)
+  world 1 (-18, 2) Crescent Medium 214 m: traced 12.43, today 1.01 (8 ways); rays landed 6030, 291 off the breaking line read (another loop of it)
+  world 2 (-10, -8) Dome Medium 175 m: traced 1.06, today 0.99 (8 ways); rays landed 4819, 0 off the breaking line read (another loop of it)
+  world 2 (4, -3) Caldera Medium 272 m: traced 1.52, today 1.00 (8 ways); rays landed 9541, 0 off the breaking line read (another loop of it)
+  world 2 (11, -8) Shelf Large 442 m: traced 1.19, today 1.00 (8 ways); rays landed 14170, 0 off the breaking line read (another loop of it)
+  world 2 (7, 0) Dome Small 71 m: traced 1.43, today 1.00 (8 ways); rays landed 2660, 0 off the breaking line read (another loop of it)
+  world 2 (15, 9) Spires Small 67 m: traced 1.05, today 1.00 (8 ways); rays landed 2921, 0 off the breaking line read (another loop of it)
+  world 2 (19, 9) Dome Large 454 m: traced 1.17, today 1.00 (8 ways); rays landed 14098, 0 off the breaking line read (another loop of it)
+  world 2 (-19, 9) Twins Medium 140 m: traced 5.73, today 1.00 (8 ways); rays landed 2477, 2452 off the breaking line read (another loop of it)
+  world 2 (1, -10) Ridge Medium 171 m: traced 1.42, today 1.00 (8 ways); rays landed 4620, 0 off the breaking line read (another loop of it)
+  world 2 (4, -9) Twins Small 90 m: traced 2.27, today 1.01 (8 ways); rays landed 2079, 1393 off the breaking line read (another loop of it)
+  world 2 (1, -9) Shelf Small 107 m: traced 1.13, today 1.00 (8 ways); rays landed 5040, 0 off the breaking line read (another loop of it)
+  world 2 (8, -5) Rolling Small 95 m: traced 1.20, today 1.00 (8 ways); rays landed 3525, 0 off the breaking line read (another loop of it)
+  world 2 (0, -1) Crescent Medium 168 m: traced 1.64, today 1.00 (8 ways); rays landed 5404, 0 off the breaking line read (another loop of it)
+  world 3 (19, -1) Twins Small 120 m: traced 0.89, today 1.00 (8 ways); rays landed 2322, 1972 off the breaking line read (another loop of it)
+  world 3 (18, -9) Crescent Small 72 m: traced 1.82, today 1.00 (8 ways); rays landed 3852, 0 off the breaking line read (another loop of it)
+  world 3 (-15, -7) Dome Islet 68 m: traced 0.99, today 1.00 (8 ways); rays landed 2538, 0 off the breaking line read (another loop of it)
+  world 3 (-16, -8) Dome Small 84 m: traced 1.17, today 1.00 (8 ways); rays landed 4307, 0 off the breaking line read (another loop of it)
+  world 3 (6, 7) Dome Huge 674 m: traced 1.25, today 1.00 (8 ways); rays landed 15658, 0 off the breaking line read (another loop of it)
+  world 3 (-18, 3) Shelf Small 116 m: traced 1.17, today 1.00 (8 ways); rays landed 4865, 0 off the breaking line read (another loop of it)
+  world 3 (-18, -1) Twins Large 321 m: traced 1.27, today 1.00 (8 ways); rays landed 4332, 3639 off the breaking line read (another loop of it)
+  world 3 (19, 2) Twins Medium 190 m: traced 3.89, today 1.00 (8 ways); rays landed 2986, 2507 off the breaking line read (another loop of it)
+  world 3 (7, -7) Crescent Medium 230 m: traced 8.18, today 1.01 (8 ways); rays landed 7511, 0 off the breaking line read (another loop of it)
+  world 3 (10, 1) Dome Large 420 m: traced 1.27, today 1.00 (8 ways); rays landed 11054, 0 off the breaking line read (another loop of it)
+  world 3 (-17, 1) Caldera Medium 152 m: traced 1.22, today 1.00 (8 ways); rays landed 5584, 0 off the breaking line read (another loop of it)
+  world 3 (17, -10) Shelf Medium 204 m: traced 1.19, today 1.00 (8 ways); rays landed 6558, 0 off the breaking line read (another loop of it)
+  world 4 (7, -1) Rolling Huge 942 m: traced 1.25, today 1.00 (8 ways); rays landed 20996, 0 off the breaking line read (another loop of it)
+  world 4 (15, 0) Shelf Medium 275 m: traced 1.15, today 1.00 (8 ways); rays landed 8875, 0 off the breaking line read (another loop of it)
+  world 4 (17, 1) Shelf Small 70 m: traced 0.94, today 1.00 (8 ways); rays landed 3552, 0 off the breaking line read (another loop of it)
+  world 4 (18, 3) Crescent Medium 212 m: traced 1.70, today 1.00 (8 ways); rays landed 6508, 0 off the breaking line read (another loop of it)
+  world 4 (-20, -2) Spires Small 71 m: traced 1.08, today 1.00 (8 ways); rays landed 3241, 0 off the breaking line read (another loop of it)
+  world 4 (11, -1) Dome Medium 195 m: traced 1.15, today 1.00 (8 ways); rays landed 4699, 0 off the breaking line read (another loop of it)
+  world 4 (-17, -6) Twins Medium 144 m: traced 6.37, today 1.01 (8 ways); rays landed 2310, 2012 off the breaking line read (another loop of it)
+  world 4 (-15, -7) Ridge Medium 199 m: traced 1.26, today 1.00 (8 ways); rays landed 7162, 0 off the breaking line read (another loop of it)
+  world 4 (13, 3) Caldera Small 70 m: traced 1.08, today 1.00 (8 ways); rays landed 2382, 0 off the breaking line read (another loop of it)
+  world 4 (-20, 6) Dome Small 100 m: traced 1.27, today 1.00 (8 ways); rays landed 4764, 0 off the breaking line read (another loop of it)
+  world 4 (-18, -1) Caldera Medium 241 m: traced 1.38, today 1.00 (8 ways); rays landed 8914, 0 off the breaking line read (another loop of it)
+  world 4 (5, -5) Spires Large 387 m: traced 1.15, today 1.00 (8 ways); rays landed 8753, 0 off the breaking line read (another loop of it)
+  world 5 (-5, 1) Rolling Islet 70 m: traced 1.08, today 1.00 (8 ways); rays landed 4161, 0 off the breaking line read (another loop of it)
+  world 5 (-5, -8) Dome Islet 60 m: traced 1.70, today 1.00 (8 ways); rays landed 3486, 0 off the breaking line read (another loop of it)
+  world 5 (13, -6) Crescent Small 88 m: traced 2.55, today 1.00 (8 ways); rays landed 4189, 0 off the breaking line read (another loop of it)
+  world 5 (-2, -9) Mesa Medium 264 m: traced 1.13, today 1.00 (8 ways); rays landed 8304, 0 off the breaking line read (another loop of it)
+  world 5 (-11, -10) Twins Small 90 m: traced 1.25, today 1.01 (8 ways); rays landed 3735, 0 off the breaking line read (another loop of it)
+  world 5 (-14, -4) Caldera Medium 283 m: traced 1.44, today 1.00 (8 ways); rays landed 6775, 0 off the breaking line read (another loop of it)
+  world 5 (-13, -9) Caldera Small 79 m: traced 1.03, today 1.00 (8 ways); rays landed 4145, 0 off the breaking line read (another loop of it)
+  world 5 (14, -7) Crescent Medium 159 m: traced 1.26, today 1.00 (8 ways); rays landed 5265, 0 off the breaking line read (another loop of it)
+  world 5 (-4, -6) Ridge Medium 277 m: traced 1.32, today 1.00 (8 ways); rays landed 6336, 0 off the breaking line read (another loop of it)
+  world 5 (-3, -8) Mesa Islet 60 m: traced 0.98, today 1.00 (8 ways); rays landed 2901, 0 off the breaking line read (another loop of it)
+  world 5 (-9, 2) Ridge Small 100 m: traced 1.44, today 1.00 (8 ways); rays landed 3289, 0 off the breaking line read (another loop of it)
+  world 5 (-7, 2) Rolling Small 75 m: traced 1.29, today 1.00 (8 ways); rays landed 4004, 0 off the breaking line read (another loop of it)
+
+Round the shore, the pictures' islands, swell toward 90 degrees (from the west), every 30 degrees of bearing from the middle: kind, today, traced 10 s, traced 6 s
+  world 2 (-10, -8), Smoking cone (cone), Medium Dome, 175 m x1.1, peak 83 m, 1 beach, cliffs 0.54, reef None
+      0B 0.62 0.92 0.90 |  30P 0.35 0.67 0.25 |  60- 0.35 0.33 0.25 |  90- 0.35 0.23 0.00 | 120- 0.35 0.00 0.00 | 150- 0.35 0.23 0.34
+    180- 0.38 0.28 0.55 | 210- 0.58 0.42 0.44 | 240- 1.00 0.23 0.23 | 270- 1.00 0.72 0.73 | 300- 0.94 0.97 0.74 | 330- 1.00 0.40 0.76
+  world 1 (18, 0), Glass dunes (glass), Small Crescent, 87 m x1.4, peak 14 m, 1 beach, cliffs 0.00, reef None
+      0- 0.35 0.81 0.65 |  30P 0.35 0.67 0.55 |  60- 0.35 0.72 0.51 |  90- 0.35 0.94 0.36 | 120B 0.35 0.57 0.45 | 150P 0.66 0.63 0.58
+    180B 0.46 0.72 0.76 | 210B 0.39 0.72 0.76 | 240P 1.00 0.95 0.91 | 270P 1.00 1.20 1.12 | 300- 1.00 0.65 0.79 | 330B 1.00 1.12 0.93
+  world 2 (-19, 9), Lantern moss (glowmoss), Medium Twins, 140 m x2.0, peak 16 m, 3 beaches, cliffs 0.25, reef None
+      0P 1.00 0.24 0.24 |  30P 1.00 0.24 0.24 |  60- 0.35 0.72 0.48 |  90- 0.35 0.43 0.38 | 120- 0.35 0.53 0.49 | 150P 1.00 0.60 0.59
+    180P 1.00 0.60 0.59 | 210P 1.00 0.60 0.59 | 240P 1.00 0.60 0.59 | 270P 1.00 0.60 0.59 | 300P 1.00 0.24 0.24 | 330P 1.00 0.24 0.24
+  world 3 (18, -9), Glass dunes (glass), Small Crescent, 72 m x1.6, peak 16 m, 3 beaches, cliffs 0.28, reef None
+      0- 0.35 0.68 0.57 |  30B 0.35 1.07 0.76 |  60P 0.35 0.62 0.64 |  90P 0.35 0.00 0.25 | 120P 0.35 0.00 0.00 | 150P 0.38 0.71 0.74
+    180P 1.00 0.98 0.79 | 210B 1.00 1.04 0.97 | 240B 0.50 0.00 0.00 | 270B 1.00 0.00 0.00 | 300B 1.00 0.00 0.00 | 330P 1.00 0.00 0.00
+  world 3 (7, -7), Salt pans (salt), Medium Crescent, 230 m x1.4, peak 5 m, 1 beach, cliffs 0.14, reef None
+      0P 0.42 0.60 0.66 |  30B 0.35 0.25 0.35 |  60P 0.35 0.26 0.34 |  90P 0.35 0.25 0.36 | 120B 0.35 0.00 0.00 | 150B 0.35 0.00 0.00
+    180B 0.62 0.85 0.81 | 210- 1.00 1.08 1.00 | 240P 1.00 1.05 1.00 | 270B 1.00 0.90 0.97 | 300- 1.00 1.10 1.02 | 330P 0.95 0.92 0.90
+  world 2 (11, -8), Salt pans (salt), Large Shelf, 442 m x1.8, peak 12 m, 1 beach, cliffs 0.00, reef None
+      0B 0.35 0.22 0.00 |  30B 0.35 0.00 0.00 |  60- 0.35 0.00 0.00 |  90B 0.35 0.00 0.00 | 120P 0.35 0.00 0.00 | 150B 0.38 0.39 0.23
+    180P 0.47 0.68 0.76 | 210- 1.00 0.87 0.93 | 240B 1.00 0.82 0.90 | 270P 1.00 1.20 1.07 | 300- 1.00 0.93 0.98 | 330P 0.93 1.39 1.25

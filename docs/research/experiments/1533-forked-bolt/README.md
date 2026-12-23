@@ -4,6 +4,14 @@
 branches that stop in the air, as every photograph of a strike shows) read as real lightning from the deck, where now
 a bolt is one smooth line of 18 points wandering sideways?
 
+**Verdict, round 2: it reads as a fork from the deck; kept behind `-bolt-forked`.**
+
+- The branches are now 0.6 to 0.9 of the main channel's brightness (were 0.33 to 0.5) and 25 to 50% of the bolt's height long (were 16 to 34%).
+- At 1 km two or three branches read at a glance, as in a photograph. At 3 km the fork is plain. At 8 km one branch shows clearly under the cloud.
+- `sheet-round2.jpg` shows today's bolt, round 1 and round 2 side by side; `close-1km-round2.jpg` is the 1 km strike at full size.
+
+Round 1, kept for the record:
+
 **Verdict: the main channel reads better; the branches are too short and faint to read as a fork except close.** The
 sheet is `sheet.jpg` (today's bolt on the left, `-bolt-forked` on the right; Mac, 2026-12-22). `close-1km.jpg` is the
 1 km strike at full size.
@@ -38,9 +46,9 @@ It is behind `-bolt-forked`, off by default. Off, the bolt is drawn by the same 
   - **The main channel**, 40 points from head to foot. It bends in six long legs (each knot up to 8% of the bolt's
     height aside, `Bend`) and kinks short at every point (up to 1.8%, `Kink`). Head and foot stay where they were.
   - **Three to six side branches**, 10 points each. Each leaves the main channel in its upper two thirds (between
-    6% and 62% of the way down), heads down and aside, and stops in the air well above the sea. A branch reaches 16%
-    to 34% of the bolt's height, less the lower it starts (`ShorterLower`). It is a third to a half as bright as the
-    main channel (`DimmestBranch`, `BrightestBranch`).
+    6% and 62% of the way down), heads down and aside, and stops in the air well above the sea. A branch reaches 25%
+    to 50% of the bolt's height, less the lower it starts (`ShorterLower`). It is 0.6 to 0.9 as bright as the
+    main channel (`DimmestBranch`, `BrightestBranch`; round 1 had 16 to 34% and a third to a half).
 - `Lightning.cs`: with the switch on, the storm's strike and a lightning charm's called bolt are both drawn this way.
   The main channel goes into the existing bolt line, and the branches into six more lines made beside it the same way,
   with the same material. A branch's width and light are its brightness times the main channel's, and it narrows and

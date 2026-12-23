@@ -12,6 +12,7 @@
   in UE5" (nlbJwMoj1Dg, 32k, 43:40; exposure and real light levels, close to #1136's question), Zenteon's "Global
   Illumination for Poor People" (dmdyqzelBIY, 124k; a ReShade GI devlog), GDC's "Marvel's Spider-Man: Procedural
   Lighting Tools" (HnguuY9IRro, 20k).
+- **Tags:** ambient-occlusion, sun-shadows, indoor-light
 
 ## What it teaches
 
