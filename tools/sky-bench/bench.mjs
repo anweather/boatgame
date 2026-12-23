@@ -63,6 +63,7 @@ const programs = [
   ['tone', 'ToneCurve.shader', 0],
   ['trace', 'CloudPass.shader', 0],
   ['resolve', 'CloudPass.shader', 1],
+  ['line', 'CloudPass.shader', 3],
 ];
 
 function compile(t) {
@@ -152,6 +153,48 @@ class Sequence {
 }
 
 const turns = [[0, 0], [1, 1], [1, 0], [0, 1]];
+const hazeWays = 256, hazeOverTheLine = 0.003, hazeLooks = 4, earthRadius = 6371000;
+
+function farHazeRing(t, made, folder, reflects, globals) {
+  const seq = new Sequence(join(build, 'line'));
+  seq.known = new Set(Object.keys(made.textures));
+  for (const [name, tex] of Object.entries(made.textures)) seq.texture(name, { ...tex, path: join(folder, tex.file) });
+  const black = { dims: 2, width: 1, height: 1, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', data: new Float32Array(4) };
+  seq.texture('black', black);
+  seq.texture('black3d', { ...black, dims: 3 });
+  if (!seq.known.has('_SkyTable')) {
+    const [w, h] = globals._SkyTableSize ?? [192, 108];
+    seq.target('_SkyTable', w, h);
+    seq.pass('table', reflects.table, { vert: 'camera.vert.spv', globals, push: cameraPush(camera({ yaw: 0, pitch: 0, fov: 60, width: w, height: h })), outputs: ['_SkyTable'], images: {} });
+    seq.known.add('_SkyTable');
+  }
+  seq.target('ring', hazeWays, 1);
+  seq.pass('line', reflects.line, {
+    vert: 'line.vert.spv', globals: { ...globals, _CloudStepScale: 1, _HazeLine: [hazeWays, hazeOverTheLine, hazeLooks, 0], _HazeGrey: globals._HorizonColor },
+    outputs: ['ring'], images: {},
+  });
+  seq.lines.push('save ring ring.f32');
+  seq.run(t);
+  return [...seq.read('ring.f32')];
+}
+
+function cloudsLaidOver(sky, clouds, cam, eyeHeight, width, height, w, h) {
+  const dip = Math.sqrt((2 * eyeHeight) / earthRadius);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const nx = ((2 * (x + 0.5)) / width - 1) * cam.tanRight, ny = (1 - (2 * (y + 0.5)) / height) * cam.tanUp;
+      const d = [0, 1, 2].map((i) => cam.forward[i] + nx * cam.right[i] + ny * cam.up[i]);
+      if (d[1] / Math.hypot(...d) >= -dip) continue;
+      const u = Math.min(Math.max(((x + 0.5) / width) * w - 0.5, 0), w - 1.001), v = Math.min(Math.max((1 - (y + 0.5) / height) * h - 0.5, 0), h - 1.001);
+      const i = Math.floor(u), j = Math.floor(v), f = u - i, k = v - j;
+      const c = [0, 1, 2, 3].map((n) => {
+        const at = (a, b) => clouds[(b * w + a) * 4 + n];
+        return (at(i, j) * (1 - f) + at(i + 1, j) * f) * (1 - k) + (at(i, j + 1) * (1 - f) + at(i + 1, j + 1) * f) * k;
+      });
+      for (let n = 0; n < 3; n++) sky[(y * width + x) * 4 + n] = c[n] + sky[(y * width + x) * 4 + n] * c[3];
+    }
+}
+
 const cloudScale = 0.5, cloudBlend = 0.15, raysBlend = 0.03, quarterRays = 2.5;
 
 function parseSets(list) {
@@ -214,6 +257,10 @@ export function draw(args) {
   viewGlobals.unity_MatrixInvV = [...cam.right, 0, ...cam.up, 0, ...cam.forward.map((v) => -v), 0, ...eye, 1];
   viewGlobals.unity_MatrixP = [1 / tr, 0, 0, 0, 0, 1 / tu, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0];
   const g = (more) => ({ ...base, ...viewGlobals, ...more, ...sets });
+  if (!fromDump && !args.includes('--flat-haze')) {
+    base._FarHaze = farHazeRing(t, made, folder, reflects, g({}));
+    base.unity_FogColor = [0, 1, 2, 3].map((c) => base._FarHaze.reduce((sum, v, i) => sum + (i % 4 === c ? v : 0), 0) / hazeWays);
+  }
 
   if (!made.textures._SkyTable) {
     const [tw, th] = base._SkyTableSize ?? [192, 108];
@@ -255,6 +302,15 @@ export function draw(args) {
     vert: 'camera.vert.spv', globals: g(direct ? { _CloudsFromPass: 0, _CloudStepScale: 0.35 } : { _CloudsFromPass: 1, _CloudStepScale: 1 }),
     push: cameraPush(cam), outputs: ['sky'], images: clouds,
   });
+  const cloudsUnder = !direct && (sets._CloudSea?.[0] ?? 0) > 0 && eye[1] > base._CloudBase;
+  if (cloudsUnder) {
+    seq.lines.push('save sky sky.f32', `save ${clouds._CloudsTex} clouds.f32`);
+    seq.run(t);
+    const drawn = seq.read('sky.f32').slice();
+    cloudsLaidOver(drawn, seq.read('clouds.f32'), cam, eye[1], width, height, Math.round(width * cloudScale), Math.round(height * cloudScale));
+    seq.lines = [];
+    seq.texture('sky', { ...black, width, height, data: drawn });
+  }
   seq.target('toned', width, height);
   seq.pass('tone', reflects.tone, { vert: 'tone.vert.spv', globals: g({}), outputs: ['toned'], images: { _BlitTexture: 'sky' } });
   seq.lines.push('save toned toned.f32');

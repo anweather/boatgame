@@ -29,6 +29,9 @@ What stands in, and why:
 - The resolve's history starts empty and the camera holds still, as a golden view's take does after its 90 frames.
 - Render targets are 32-bit floats where the game's are 16.
 - No sea, island, boat or glow is drawn: below the horizon is the haze only, and the sun's glow (bloom) is not added.
+  That haze is the game's own ring, drawn first by the cloud pass's Line pass, its mean the fog's colour (`--flat-haze`: one
+  colour, the horizon's, as the bench did before). With `--set _CloudSea=1` and the eye over the clouds' base, the clouds
+  under the horizon are laid over the haze as the Over pass does (by `bench.mjs`; the sea itself is still not there).
 
 What only a running game knows is set by hand from the view (`--hour`, `--x`, `--z`, `--eye`, `--seed`, `--world`)
 or left at zero, and `draw` names every global left at zero. For a fair day those are right at zero but for
