@@ -1,0 +1,82 @@
+{
+ "tree": "giant",
+ "key": "giant-landing",
+ "light": [
+  "docs/design/studies/city-from-ground/quarters/giant/views.json",
+  "noon"
+ ],
+ "seconds": 5.4,
+ "keys": [
+  {
+   "eye": [
+    136,
+    2.6,
+    163
+   ],
+   "at": [
+    119,
+    -1.5,
+    234
+   ],
+   "fov": 54
+  },
+  {
+   "eye": [
+    103,
+    2.6,
+    172
+   ],
+   "at": [
+    110,
+    0.5,
+    234
+   ],
+   "fov": 54
+  }
+ ],
+ "stand": {
+  "eye": [
+   118,
+   2.4,
+   166
+  ],
+  "at": [
+   113,
+   -1,
+   233
+  ],
+  "fov": 62
+ },
+ "more": {
+  "reach": 300,
+  "whole": 60,
+  "time": 674.6
+ },
+ "moves": [
+  {
+   "kind": "morph",
+   "near": [
+    112,
+    234.5,
+    24
+   ],
+   "times": [
+    675.35,
+    676.4,
+    677.4,
+    678.5,
+    679.7,
+    681,
+    682.6
+   ],
+   "asked": [
+    "scene:giant-landing",
+    "eye=118,2.4,166",
+    "at=113,-1,233",
+    "reach=300",
+    "whole=60",
+    "hour=noon"
+   ]
+  }
+ ]
+}

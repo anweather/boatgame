@@ -1,0 +1,54 @@
+{
+ "tree": "places",
+ "key": "stilt-quarter",
+ "light": [
+  "docs/design/studies/city-from-ground/quarters/stilt/town/views.json",
+  "dusk"
+ ],
+ "seconds": 3.6,
+ "keys": [
+  {
+   "eye": [
+    254,
+    0.5,
+    168.6
+   ],
+   "at": [
+    200,
+    3,
+    181.6
+   ],
+   "fov": 66
+  },
+  {
+   "eye": [
+    227,
+    0.5,
+    173.6
+   ],
+   "at": [
+    190,
+    3,
+    185.6
+   ],
+   "fov": 66
+  }
+ ],
+ "more": {
+  "reach": 260
+ },
+ "lamps": [
+  [
+   0,
+   0.12
+  ],
+  [
+   0.35,
+   0.2
+  ],
+  [
+   1,
+   1
+  ]
+ ]
+}

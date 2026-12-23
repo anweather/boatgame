@@ -1,0 +1,52 @@
+{
+ "tree": "places",
+ "key": "hulk-landing",
+ "light": [
+  "docs/design/studies/city-from-ground/quarters/hulks/town/views.json",
+  "low"
+ ],
+ "seconds": 3.6,
+ "keys": [
+  {
+   "eye": [
+    271.9,
+    2.9,
+    215
+   ],
+   "at": [
+    271.9,
+    4.2,
+    246
+   ],
+   "fov": 66
+  },
+  {
+   "eye": [
+    271.9,
+    2.9,
+    229
+   ],
+   "at": [
+    271.9,
+    4.6,
+    260
+   ],
+   "fov": 66
+  }
+ ],
+ "more": {
+  "reach": 300
+ },
+ "moves": [
+  {
+   "kind": "sway",
+   "look": "sail|linen|cloth|madder|woad",
+   "near": [
+    272,
+    232,
+    40
+   ],
+   "much": 0.14
+  }
+ ]
+}

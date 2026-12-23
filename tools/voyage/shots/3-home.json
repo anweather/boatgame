@@ -1,0 +1,40 @@
+{
+ "tree": "alive",
+ "key": "home-village",
+ "light": [
+  "docs/design/studies/149-villages-alive/views.json",
+  "low-sun"
+ ],
+ "seconds": 6.0,
+ "keys": [
+  {
+   "eye": [
+    1372,
+    1.7,
+    869.5
+   ],
+   "at": [
+    1310,
+    6.5,
+    871.3
+   ],
+   "fov": 52
+  },
+  {
+   "eye": [
+    1350,
+    1.9,
+    869.8
+   ],
+   "at": [
+    1305,
+    7.5,
+    871.4
+   ],
+   "fov": 52
+  }
+ ],
+ "more": {
+  "reach": 470
+ }
+}

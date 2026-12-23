@@ -1,0 +1,40 @@
+{
+ "tree": "cone",
+ "key": "cone-landing",
+ "light": [
+  "docs/design/studies/city-from-ground/quarters/cone/views.json",
+  "dusk"
+ ],
+ "seconds": 3.6,
+ "keys": [
+  {
+   "eye": [
+    451.5,
+    2.7,
+    473.2
+   ],
+   "at": [
+    450.4,
+    13,
+    520
+   ],
+   "fov": 62
+  },
+  {
+   "eye": [
+    450.8,
+    9.2,
+    489
+   ],
+   "at": [
+    450,
+    20,
+    532
+   ],
+   "fov": 62
+  }
+ ],
+ "more": {
+  "reach": 400
+ }
+}

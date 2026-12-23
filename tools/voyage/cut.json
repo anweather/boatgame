@@ -1,0 +1,762 @@
+{
+ "fps": 24,
+ "shots": [
+  {
+   "name": "1-asleep",
+   "seconds": 8.6,
+   "still": "raft/docs/design/studies/raft-made/evening-40m.jpg",
+   "move": [
+    [
+     0.5,
+     0.5,
+     1
+    ],
+    [
+     0.5,
+     0.52,
+     0.86
+    ]
+   ],
+   "black": 1.2,
+   "fadein": 3.2
+  },
+  {
+   "name": "2-land",
+   "seconds": 5.4,
+   "still": "raft/docs/design/studies/raft-made/helm-low.jpg",
+   "move": [
+    [
+     0.5,
+     0.5,
+     0.96
+    ],
+    [
+     0.54,
+     0.48,
+     0.88
+    ]
+   ]
+  },
+  {
+   "name": "3-home",
+   "seconds": 6.0,
+   "still": "alive/docs/design/studies/home-village-made/pictures/2-coming-in-low-sun.jpg",
+   "move": [
+    [
+     0.52,
+     0.5,
+     1
+    ],
+    [
+     0.52,
+     0.55,
+     0.82
+    ]
+   ]
+  },
+  {
+   "name": "3-fire",
+   "seconds": 8.6,
+   "dissolve": 0.6,
+   "still": "alive/docs/design/studies/149-villages-alive/fire-dusk.jpg"
+  },
+  {
+   "name": "4-wall",
+   "seconds": 4.4,
+   "still": "sky/docs/research/sea-bench/look-gale.jpg",
+   "move": [
+    [
+     0.5,
+     0.5,
+     1
+    ],
+    [
+     0.5,
+     0.5,
+     0.9
+    ]
+   ]
+  },
+  {
+   "name": "4-wave",
+   "seconds": 2.2,
+   "still": "raft/docs/design/studies/raft-made/wave-over.jpg",
+   "move": [
+    [
+     0.5,
+     0.5,
+     1
+    ],
+    [
+     0.5,
+     0.55,
+     0.8
+    ]
+   ]
+  },
+  {
+   "name": "4-eye",
+   "seconds": 5.2,
+   "still": "raft/docs/design/studies/raft-made/whole-noon.jpg",
+   "move": [
+    [
+     0.5,
+     0.5,
+     0.85
+    ],
+    [
+     0.5,
+     0.5,
+     1
+    ]
+   ]
+  },
+  {
+   "name": "5-giant",
+   "seconds": 5.4,
+   "still": "places/docs/design/studies/city-from-ground/quarters/giant/from-the-sea-noon.jpg",
+   "move": [
+    [
+     0.2,
+     0.6,
+     0.4
+    ],
+    [
+     0.3,
+     0.6,
+     0.45
+    ]
+   ]
+  },
+  {
+   "name": "5-birds",
+   "seconds": 3.6,
+   "still": "places/docs/design/studies/city-from-ground/quarters/rookery/up-the-cliff-noon.jpg",
+   "move": [
+    [
+     0.5,
+     0.65,
+     0.7
+    ],
+    [
+     0.55,
+     0.35,
+     0.6
+    ]
+   ]
+  },
+  {
+   "name": "5-chalk",
+   "seconds": 3.6,
+   "still": "chalk/docs/design/studies/city-from-ground/quarters/chalk/pictures/04-fleece-street-noon.jpg",
+   "move": [
+    [
+     0.5,
+     0.5,
+     1
+    ],
+    [
+     0.48,
+     0.48,
+     0.75
+    ]
+   ]
+  },
+  {
+   "name": "5-caps",
+   "seconds": 3.6,
+   "still": "places/docs/design/studies/city-from-ground/quarters/cap/town/gate-outside-low.jpg",
+   "move": [
+    [
+     0.5,
+     0.5,
+     1
+    ],
+    [
+     0.48,
+     0.6,
+     0.7
+    ]
+   ]
+  },
+  {
+   "name": "5-hulls",
+   "seconds": 3.6,
+   "still": "places/docs/design/studies/city-from-ground/quarters/hulks/squeeze-low.jpg",
+   "move": [
+    [
+     0.5,
+     0.5,
+     1
+    ],
+    [
+     0.5,
+     0.55,
+     0.7
+    ]
+   ]
+  },
+  {
+   "name": "5-salt",
+   "seconds": 3.6,
+   "still": "salt/docs/design/studies/city-from-ground/quarters/salt/pictures/07-sky-walk-low-sun.jpg",
+   "move": [
+    [
+     0.5,
+     0.5,
+     1
+    ],
+    [
+     0.5,
+     0.52,
+     0.78
+    ]
+   ]
+  },
+  {
+   "name": "5-bone",
+   "seconds": 3.6,
+   "still": "bone/docs/design/studies/city-from-ground/quarters/bone/pictures/02-sea-gate-low.jpg",
+   "move": [
+    [
+     0.5,
+     0.5,
+     1
+    ],
+    [
+     0.55,
+     0.55,
+     0.7
+    ]
+   ]
+  },
+  {
+   "name": "5-stilts",
+   "seconds": 3.6,
+   "still": "places/docs/design/studies/city-from-ground/quarters/stilt/town/pictures/8b-lamps-on-the-channel.jpg",
+   "move": [
+    [
+     0.45,
+     0.5,
+     1
+    ],
+    [
+     0.6,
+     0.5,
+     0.85
+    ]
+   ]
+  },
+  {
+   "name": "5-cone",
+   "seconds": 3.6,
+   "still": "cone/docs/design/studies/city-from-ground/quarters/cone/pictures/6-temple-dusk.jpg",
+   "move": [
+    [
+     0.5,
+     0.55,
+     1
+    ],
+    [
+     0.5,
+     0.4,
+     0.8
+    ]
+   ]
+  },
+  {
+   "name": "6-ribs",
+   "seconds": 3.4,
+   "still": "ship/docs/design/studies/ship-made/slip-2-ribs.jpg",
+   "move": [
+    [
+     0.5,
+     0.5,
+     1
+    ],
+    [
+     0.45,
+     0.5,
+     0.88
+    ]
+   ]
+  },
+  {
+   "name": "6-whole",
+   "seconds": 4.4,
+   "still": "ship/docs/design/studies/ship-made/raft-low.jpg",
+   "move": [
+    [
+     0.5,
+     0.55,
+     0.85
+    ],
+    [
+     0.5,
+     0.5,
+     1
+    ]
+   ],
+   "dissolve": 0.6
+  },
+  {
+   "name": "7-night",
+   "seconds": 5.4,
+   "still": "ship/docs/design/studies/ship-made/stern-dusk.jpg",
+   "move": [
+    [
+     0.5,
+     0.5,
+     1
+    ],
+    [
+     0.5,
+     0.55,
+     0.82
+    ]
+   ]
+  },
+  {
+   "name": "8-door",
+   "seconds": 17.5,
+   "still": "door/docs/design/studies/evening-door/coming-home.jpg",
+   "part": [
+    0,
+    7900,
+    1600,
+    8800
+   ],
+   "move": [
+    [
+     0.5,
+     0.5,
+     1
+    ],
+    [
+     0.5,
+     0.5,
+     0.75
+    ]
+   ],
+   "fadeout": 3.5,
+   "blackend": 0.8,
+   "dissolve": 0.8
+  }
+ ],
+ "sounds": [
+  {
+   "clip": "sounds/surf-calm.wav",
+   "at": [
+    "1-asleep",
+    0
+   ],
+   "from": 0,
+   "to": 14.2,
+   "gain": -21,
+   "in": 1.2,
+   "out": 1.0,
+   "under": 1500
+  },
+  {
+   "clip": "sounds/sea-calm.wav",
+   "at": [
+    "1-asleep",
+    0
+   ],
+   "from": 2,
+   "to": 16,
+   "gain": -19,
+   "in": 1.0,
+   "out": 1.0
+  },
+  {
+   "clip": "song/docs/research/sound/song-and-storm/song-1-hummed-at-home.wav",
+   "at": [
+    "1-asleep",
+    0.72
+   ],
+   "from": 1.0,
+   "to": 28.28,
+   "gain": -5,
+   "in": 0.1,
+   "out": 0.04
+  },
+  {
+   "clip": "sounds/logs.wav",
+   "at": [
+    "1-asleep",
+    4.6
+   ],
+   "from": 0,
+   "to": 1.6,
+   "gain": -26,
+   "in": 0.05,
+   "out": 0.5
+  },
+  {
+   "clip": "sounds/cry-tern.wav",
+   "at": [
+    "2-land",
+    0.9
+   ],
+   "from": 0,
+   "to": 3.6,
+   "gain": -27,
+   "in": 0.05,
+   "out": 1
+  },
+  {
+   "clip": "sounds/hull-slow.wav",
+   "at": [
+    "2-land",
+    0
+   ],
+   "from": 0,
+   "to": 5.4,
+   "gain": -24,
+   "in": 0.3,
+   "out": 0.4
+  },
+  {
+   "clip": "sounds/surf-calm.wav",
+   "at": [
+    "3-home",
+    0
+   ],
+   "from": 9,
+   "to": 16,
+   "gain": -17,
+   "in": 0.6,
+   "out": 0.8,
+   "under": 2500
+  },
+  {
+   "clip": "sounds/fire.wav",
+   "at": [
+    "3-fire",
+    0.1
+   ],
+   "from": 0,
+   "to": 8.5,
+   "gain": -15,
+   "in": 0.7,
+   "out": 0.05
+  },
+  {
+   "clip": "song/docs/research/sound/song-and-storm/storm-1-on-the-beach-part-1.wav",
+   "at": [
+    "4-wall",
+    -0.12
+   ],
+   "from": 36.4,
+   "to": 43.12,
+   "gain": 6,
+   "in": 0.04,
+   "out": 0.03
+  },
+  {
+   "clip": "sounds/mix-storm.wav",
+   "at": [
+    "4-wall",
+    -0.08
+   ],
+   "from": 4,
+   "to": 10.7,
+   "gain": -7,
+   "in": 0.05,
+   "out": 0.03
+  },
+  {
+   "clip": "sounds/thunder-crack.wav",
+   "at": [
+    "4-wall",
+    0.95
+   ],
+   "from": 0,
+   "to": 5.7,
+   "gain": -5,
+   "in": 0.005,
+   "out": 0.05
+  },
+  {
+   "clip": "sounds/thunder-crack.wav",
+   "at": [
+    "4-wall",
+    2.72
+   ],
+   "from": 0,
+   "to": 3.9,
+   "gain": -3,
+   "in": 0.005,
+   "out": 0.05,
+   "speed": 0.9
+  },
+  {
+   "clip": "sounds/surf-swell.wav",
+   "at": [
+    "4-wave",
+    0.1
+   ],
+   "from": 0.4,
+   "to": 2.5,
+   "gain": -1,
+   "in": 0.25,
+   "out": 0.03
+  },
+  {
+   "clip": "sounds/sea-calm.wav",
+   "at": [
+    "4-eye",
+    0
+   ],
+   "from": 0,
+   "to": 6.5,
+   "gain": -10,
+   "in": 0.05,
+   "out": 1.2
+  },
+  {
+   "clip": "sounds/logs.wav",
+   "at": [
+    "4-eye",
+    1.2
+   ],
+   "from": 0,
+   "to": 1.6,
+   "gain": -22,
+   "in": 0.05,
+   "out": 0.5
+  },
+  {
+   "clip": "song/docs/research/sound/song-and-storm/song-8-crew-at-the-oars.wav",
+   "at": [
+    "5-giant",
+    -3.6
+   ],
+   "from": 0,
+   "to": 3.6,
+   "gain": 11,
+   "in": 0.02,
+   "out": 0.04
+  },
+  {
+   "clip": "song/docs/research/sound/song-and-storm/song-8-crew-at-the-oars.wav",
+   "at": [
+    "5-giant",
+    0
+   ],
+   "from": 0,
+   "to": 34.12,
+   "gain": 5,
+   "in": 0.02,
+   "out": 0.05
+  },
+  {
+   "clip": "sounds/sea-calm.wav",
+   "at": [
+    "5-giant",
+    0
+   ],
+   "from": 8,
+   "to": 42.1,
+   "gain": -20,
+   "in": 1,
+   "out": 0.5
+  },
+  {
+   "clip": "sounds/mast-creak.wav",
+   "at": [
+    "5-giant",
+    0.4
+   ],
+   "from": 0,
+   "to": 3.0,
+   "gain": -14,
+   "in": 0.2,
+   "out": 0.8,
+   "speed": 0.6
+  },
+  {
+   "clip": "sounds/cry-tern.wav",
+   "at": [
+    "5-birds",
+    0
+   ],
+   "from": 0,
+   "to": 3.6,
+   "gain": -15,
+   "in": 0.05,
+   "out": 0.2
+  },
+  {
+   "clip": "sounds/cry-booby.wav",
+   "at": [
+    "5-birds",
+    0.5
+   ],
+   "from": 0,
+   "to": 3.1,
+   "gain": -20,
+   "in": 0.05,
+   "out": 0.3
+  },
+  {
+   "clip": "sounds/sail-flap.wav",
+   "at": [
+    "5-chalk",
+    0
+   ],
+   "from": 0,
+   "to": 3.6,
+   "gain": -22,
+   "in": 0.2,
+   "out": 0.3
+  },
+  {
+   "clip": "sounds/mast-creak.wav",
+   "at": [
+    "5-hulls",
+    0
+   ],
+   "from": 2,
+   "to": 5.6,
+   "gain": -13,
+   "in": 0.2,
+   "out": 0.3
+  },
+  {
+   "clip": "sounds/sea-calm.wav",
+   "at": [
+    "5-salt",
+    0
+   ],
+   "from": 20,
+   "to": 23.6,
+   "gain": -14,
+   "in": 0.3,
+   "out": 0.4
+  },
+  {
+   "clip": "sounds/hull-slow.wav",
+   "at": [
+    "5-bone",
+    0
+   ],
+   "from": 10,
+   "to": 13.6,
+   "gain": -18,
+   "in": 0.3,
+   "out": 0.3
+  },
+  {
+   "clip": "sounds/hull-slow.wav",
+   "at": [
+    "5-stilts",
+    0
+   ],
+   "from": 20,
+   "to": 23.6,
+   "gain": -16,
+   "in": 0.3,
+   "out": 0.3
+  },
+  {
+   "clip": "sounds/fire.wav",
+   "at": [
+    "5-cone",
+    0
+   ],
+   "from": 3,
+   "to": 5.6,
+   "gain": -12,
+   "in": 0.3,
+   "out": 0.1,
+   "speed": 0.72
+  },
+  {
+   "clip": "sounds/surf-calm.wav",
+   "at": [
+    "6-ribs",
+    -0.1
+   ],
+   "from": 9,
+   "to": 17,
+   "gain": -22,
+   "in": 0.3,
+   "out": 1,
+   "under": 1600
+  },
+  {
+   "clip": "sounds/knocks-pole-strike.wav",
+   "at": [
+    "6-ribs",
+    0.25
+   ],
+   "from": 0,
+   "to": 2.7,
+   "gain": -12,
+   "in": 0.01,
+   "out": 0.4
+  },
+  {
+   "clip": "song/docs/research/sound/song-and-storm/song-2-shell-from-the-shrine.wav",
+   "at": [
+    "6-ribs",
+    2.6
+   ],
+   "from": 2.0,
+   "to": 7.4,
+   "gain": -9,
+   "in": 0.02,
+   "out": 0.8
+  },
+  {
+   "clip": "sounds/sea-calm.wav",
+   "at": [
+    "6-whole",
+    0
+   ],
+   "from": 30,
+   "to": 35,
+   "gain": -16,
+   "in": 0.5,
+   "out": 0.8
+  },
+  {
+   "clip": "sounds/hull-slow.wav",
+   "at": [
+    "7-night",
+    0
+   ],
+   "from": 30,
+   "to": 35.6,
+   "gain": -22,
+   "in": 0.5,
+   "out": 0.8
+  },
+  {
+   "clip": "song/docs/research/sound/song-and-storm/song-9-village-under-the-arch.wav",
+   "at": [
+    "7-night",
+    0
+   ],
+   "from": 66.8,
+   "to": 91.2,
+   "gain": 5,
+   "in": 1.0,
+   "out": 2.2
+  },
+  {
+   "clip": "sounds/fire.wav",
+   "at": [
+    "8-door",
+    8
+   ],
+   "from": 0,
+   "to": 8,
+   "gain": -27,
+   "in": 3,
+   "out": 3
+  }
+ ]
+}

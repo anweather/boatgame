@@ -1,0 +1,87 @@
+{
+ "tree": "places",
+ "key": "rookery-landing",
+ "light": [
+  "docs/design/studies/city-from-ground/quarters/rookery/views.json",
+  "noon"
+ ],
+ "seconds": 3.6,
+ "keys": [
+  {
+   "eye": [
+    326,
+    5,
+    262
+   ],
+   "at": [
+    366,
+    20,
+    325
+   ],
+   "fov": 66
+  },
+  {
+   "eye": [
+    338,
+    58,
+    270
+   ],
+   "at": [
+    372,
+    62,
+    325
+   ],
+   "fov": 66
+  }
+ ],
+ "stand": {
+  "eye": [
+   338,
+   2.2,
+   243
+  ],
+  "at": [
+   362,
+   -14.67,
+   320
+  ],
+  "fov": 62
+ },
+ "standworld": [
+  [
+   338,
+   2.2,
+   243
+  ],
+  [
+   362,
+   42,
+   320
+  ]
+ ],
+ "more": {
+  "reach": 620
+ },
+ "moves": [
+  {
+   "kind": "fly",
+   "look": "^rookery.feather$|^kit.yolk$",
+   "mid": 1.8,
+   "box": [
+    [
+     250,
+     470
+    ],
+    [
+     4,
+     200
+    ],
+    [
+     200,
+     318
+    ]
+   ],
+   "escort": 16
+  }
+ ]
+}

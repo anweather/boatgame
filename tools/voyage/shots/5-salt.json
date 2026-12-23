@@ -1,0 +1,40 @@
+{
+ "tree": "salt",
+ "key": "salt-quarter",
+ "light": [
+  "docs/design/studies/city-from-ground/quarters/salt/views.json",
+  "low-sun"
+ ],
+ "seconds": 3.6,
+ "keys": [
+  {
+   "eye": [
+    264.5,
+    0.95,
+    231.5
+   ],
+   "at": [
+    331,
+    12,
+    226
+   ],
+   "fov": 56
+  },
+  {
+   "eye": [
+    292,
+    0.95,
+    231.5
+   ],
+   "at": [
+    331,
+    15,
+    226
+   ],
+   "fov": 56
+  }
+ ],
+ "more": {
+  "reach": 600
+ }
+}

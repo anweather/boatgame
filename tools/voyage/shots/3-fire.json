@@ -1,0 +1,51 @@
+{
+ "tree": "alive",
+ "key": "home-village",
+ "light": [
+  "docs/design/studies/149-villages-alive/views.json",
+  "dusk"
+ ],
+ "seconds": 8.6,
+ "keys": [
+  {
+   "eye": [
+    1283.4,
+    1.62,
+    871.3
+   ],
+   "at": [
+    1287.0,
+    1.15,
+    865.9
+   ],
+   "fov": 56
+  },
+  {
+   "eye": [
+    1284.35,
+    1.42,
+    870.0
+   ],
+   "at": [
+    1286.9,
+    1.0,
+    865.9
+   ],
+   "fov": 56
+  }
+ ],
+ "more": {
+  "reach": 260,
+  "hour": 18.62
+ },
+ "film": 12,
+ "again": true,
+ "clock": 2.0,
+ "flicker": 6,
+ "moves": [
+  {
+   "kind": "flame",
+   "look": "homeflame"
+  }
+ ]
+}

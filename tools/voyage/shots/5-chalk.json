@@ -1,0 +1,52 @@
+{
+ "tree": "chalk",
+ "key": "chalk-quarter",
+ "light": [
+  "docs/design/studies/city-from-ground/quarters/chalk/views.json",
+  "noon"
+ ],
+ "seconds": 3.6,
+ "keys": [
+  {
+   "eye": [
+    296.5,
+    2.1,
+    236.2
+   ],
+   "at": [
+    288,
+    4.6,
+    262
+   ],
+   "fov": 62
+  },
+  {
+   "eye": [
+    292.3,
+    2.3,
+    246.5
+   ],
+   "at": [
+    285.5,
+    5.4,
+    270
+   ],
+   "fov": 62
+  }
+ ],
+ "more": {
+  "reach": 260
+ },
+ "moves": [
+  {
+   "kind": "sway",
+   "look": "woad|saffron|linen|cloth|yolk|madder|dye",
+   "near": [
+    290,
+    250,
+    45
+   ],
+   "much": 0.16
+  }
+ ]
+}

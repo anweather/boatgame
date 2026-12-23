@@ -1,0 +1,41 @@
+{
+ "tree": "places",
+ "key": "cap-landing",
+ "light": [
+  "docs/design/studies/city-from-ground/quarters/cap/town/views.json",
+  "low"
+ ],
+ "seconds": 3.6,
+ "keys": [
+  {
+   "eye": [
+    291.0,
+    1.4,
+    366
+   ],
+   "at": [
+    293.0,
+    5.5,
+    345
+   ],
+   "fov": 66
+  },
+  {
+   "eye": [
+    292.7,
+    1.5,
+    353
+   ],
+   "at": [
+    293,
+    5.5,
+    320
+   ],
+   "fov": 66
+  }
+ ],
+ "more": {
+  "reach": 420,
+  "whole": 110
+ }
+}
