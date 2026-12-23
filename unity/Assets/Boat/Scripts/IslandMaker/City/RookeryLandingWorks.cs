@@ -325,6 +325,15 @@ public static class RookeryLandingWorks
         return r;
     }
 
+    const float LandingLevel = 0.3f, FlightLeast = 2f;
+
+    static bool TurnsAt(CliffLedge k, float s)
+    {
+        if (k is <= CliffLedge.FirstFlight or > CliffLedge.FifthFlight) return false;
+        var below = Enumerable.Range(0, (int)k).Select(i => (CliffLedge)i).LastOrDefault(o => RookeryCliff.Wide(o, s) > FlightLeast);
+        return RookeryCliff.Wide(below, s) > FlightLeast && Mathf.Abs(RookeryCliff.Level(k, s) - RookeryCliff.Level(below, s)) < LandingLevel;
+    }
+
     static void Stairs(List<(KitRecipe, Vector3, float)> all)
     {
         float from = RookeryCliff.FlightFrom, to = RookeryCliff.FlightTo;
@@ -356,6 +365,7 @@ public static class RookeryLandingWorks
             for (float s = s0 + (count ? 0f : 0.1f); s < walled - each * 0.4f; s += each, n++)
             {
                 float mid = s + each * 0.5f, y = RookeryCliff.Level(k, mid);
+                if (TurnsAt(k, mid)) continue;
                 Vector3 a = RookeryCliff.On(k, s, wide + 0.16f), b = RookeryCliff.On(k, s + each, wide + 0.16f);
                 float slope = Mathf.Atan2(b.y - a.y, new Vector2(b.x - a.x, b.z - a.z).magnitude) * Mathf.Rad2Deg;
                 var way = new Vector3(b.x - a.x, 0f, b.z - a.z).normalized;

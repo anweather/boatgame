@@ -252,14 +252,14 @@ public static class StiltParts
 
     static void Quad(GrownSkin s, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 n, Vector2 ua, Vector2 ub, Vector2 uc, Vector2 ud) => s.Painted(new[,] { { a, d }, { b, c } }, new[,] { { n, n }, { n, n } }, new[,] { { ua, ud }, { ub, uc } });
 
-    public static void Fringe(KitRecipe r, int teeth, Func<float, Vector3> along, Func<float, Vector3> out_, float least, float most, int age, int seed)
+    public static void Fringe(KitRecipe r, int teeth, Func<float, Vector3> along, Func<float, Vector3> out_, float least, float most, int age, int seed, Func<Vector3, bool> trimmed = null)
     {
         var skin = new Grown(r) { shown = GrownShown.Whole }.Of(CityLooks.StiltLeaf);
         float u = U(seed, 3, 5137), length = 0f;
         for (int i = 0; i < teeth; i++) length += (along((i + 1f) / teeth) - along((float)i / teeth)).magnitude;
         for (int i = 0; i < teeth; i++)
         {
-            float t0 = (float)i / teeth, t1 = (i + 1f) / teeth, mid = t0 + (0.25f + 0.5f * U(seed, i, 5138)) / teeth, drop = Between(least, most, U(seed, i, 5139)), w = length / teeth / TidePaint.LeafRun;
+            float t0 = (float)i / teeth, t1 = (i + 1f) / teeth, mid = t0 + (0.25f + 0.5f * U(seed, i, 5138)) / teeth, drop = Between(least, most, U(seed, i, 5139)) * (trimmed != null && trimmed(along(mid)) ? Trimmed : 1f), w = length / teeth / TidePaint.LeafRun;
             Vector3 a = along(t0) + out_(t0) * 0.02f, b = along(t1) + out_(t1) * 0.02f, tip = along(mid) + out_(mid) * (drop * 0.45f) + Vector3.down * drop, blunt = (b - a) * (0.16f + 0.2f * U(seed, i, 5140)), n = (out_(mid) + Vector3.up * 0.5f).normalized;
             float high = TidePaint.LeafUp(age, i % 3, 0.75f), low = TidePaint.LeafUp(age, i % 3, 0.35f), at = u + w * i;
             foreach (float side in new[] { 1f, -1f })
@@ -283,7 +283,9 @@ public static class StiltParts
         return age < 0.45f ? (patch < 0.3f + age ? GreyNipa : Nipa) : patch < age - 0.12f ? OldNipa : GreyNipa;
     }
 
-    public static void Gabled(KitRecipe r, Roof f, int seed, float age = 0.4f, bool horns = true, float course = 0.46f, float strip = 1.5f)
+    public const float Trimmed = 0.15f;
+
+    public static void Gabled(KitRecipe r, Roof f, int seed, float age = 0.4f, bool horns = true, float course = 0.46f, float strip = 1.5f, Func<Vector3, bool> trimmed = null)
     {
         r.Begin(KitPart.ShingleRoof, Nipa);
         float slope = Vector3.Distance(f.At(1, 0f, 0.5f), f.At(1, 1f, 0.5f)), run = f.l1 - f.l0 + f.before + f.after;
@@ -304,7 +306,7 @@ public static class StiltParts
         {
             int hand = side;
             var out_ = (f.At(side, 0f, 0.5f) - f.At(side, 0.1f, 0.5f)).normalized;
-            Fringe(r, Mathf.RoundToInt(run / 0.13f), t => f.At(hand, 0.01f, t), _ => out_, 0.07f, 0.24f, age < 0.45f ? 1 : 2, seed * 3 + side);
+            Fringe(r, Mathf.RoundToInt(run / 0.13f), t => f.At(hand, 0.01f, t), _ => out_, 0.07f, 0.24f, age < 0.45f ? 1 : 2, seed * 3 + side, trimmed);
         }
         int caps = Mathf.Max(3, Mathf.RoundToInt(run / 1.24f));
         for (int side = -1; side <= 1; side += 2)

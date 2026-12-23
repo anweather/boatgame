@@ -468,7 +468,7 @@ public static class GiantLandingTown
         At(new Vector2(301f, 304.4f), 180f, 1.1f, (k, _) => GiantLandingYards.Drummed(k));
         At(new Vector2(272.6f, 262.6f), 270f, 1f, (k, _) => GiantLandingYards.Drummed(k));
         var fold = p.Way(GiantLanding.FoldName).line;
-        foreach (float along in new[] { 4.2f, CapLanding.LengthOf(fold) - 7f })
+        foreach (float along in new[] { 4.2f, CapLanding.LengthOf(fold) - 10f })
         {
             var at = CapLanding.At(fold, along, out var way);
             At(at, Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg, 0.6f, Stile);
