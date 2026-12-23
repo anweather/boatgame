@@ -102,6 +102,18 @@ public sealed class KitRaster
         }
     }
 
+    public void Draw(ForestShapes.Shape shape, Vector3 at, Quaternion turn, Vector3 size, int id)
+    {
+        Vector3 P(int i) => at + turn * Vector3.Scale(shape.verts[i], size);
+        for (int t = 0; t + 2 < shape.tris.Count; t += 3)
+        {
+            int a = shape.tris[t], b = shape.tris[t + 1], c = shape.tris[t + 2];
+            Vector3 pa = P(a), pb = P(b), pc = P(c);
+            var colour = Color.Lerp(Color.Lerp(shape.colors[a], shape.colors[b], 0.5f), shape.colors[c], 1f / 3f);
+            Triangle(pa, pb, pc, Vector3.Cross(pb - pa, pc - pa), colour, id);
+        }
+    }
+
     public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color srgb, int id)
     {
         var n = Vector3.Cross(b - a, c - a).normalized;
@@ -123,16 +135,22 @@ public sealed class KitRaster
 
     const float Near = 0.05f;
 
-    void Triangle(Vector3 a, Vector3 b, Vector3 c, Vector3 normal, Color linear, int id)
+    void Triangle(Vector3 a, Vector3 b, Vector3 c, Vector3 normal, Color linear, int id, bool clipped = false)
     {
         var va = View(a);
         var vb = View(b);
         var vc = View(c);
-        if (va.z < Near && vb.z < Near && vc.z < Near) return;
-        if (va.z < Near || vb.z < Near || vc.z < Near)
+        if (!clipped && va.z < Near && vb.z < Near && vc.z < Near) return;
+        if (clipped)
+        {
+            va.z = Mathf.Max(va.z, Near);
+            vb.z = Mathf.Max(vb.z, Near);
+            vc.z = Mathf.Max(vc.z, Near);
+        }
+        else if (va.z < Near || vb.z < Near || vc.z < Near)
         {
             var kept = Clipped(new[] { a, b, c }, new[] { va.z, vb.z, vc.z });
-            for (int i = 1; i + 1 < kept.Count; i++) Triangle(kept[0], kept[i], kept[i + 1], normal, linear, id);
+            for (int i = 1; i + 1 < kept.Count; i++) Triangle(kept[0], kept[i], kept[i + 1], normal, linear, id, true);
             return;
         }
         var n = normal.sqrMagnitude > 1e-8f ? normal.normalized : Vector3.Cross(b - a, c - a).normalized;
@@ -186,6 +204,15 @@ public sealed class KitRaster
 
     Vector2 Screen(Vector3 v) => new Vector2(w * 0.5f + v.x / v.z * focal, h * 0.5f - v.y / v.z * focal);
 
+    public bool On(Vector3 p, out int x, out int y)
+    {
+        var v = View(p);
+        var s = Screen(v);
+        x = (int)(s.x / fine);
+        y = (int)(s.y / fine);
+        return v.z > Near && x >= 0 && y >= 0 && x < width && y < height;
+    }
+
     public static Color Shade(Color linear, Vector3 n)
     {
         float sun = Mathf.Max(0f, Vector3.Dot(n, ToSun));
@@ -221,6 +248,8 @@ public sealed class KitRaster
         return false;
     }
 
+    public bool lined = true;
+
     public Picture Picture()
     {
         var pic = new Picture(width, height);
@@ -232,7 +261,7 @@ public sealed class KitRaster
     {
         var lines = new bool[w * h];
         for (int y = 0; y < h; y++)
-            for (int x = 0; x < w; x++) lines[y * w + x] = Outline(x, y);
+            for (int x = 0; x < w; x++) lines[y * w + x] = lined && Outline(x, y);
         for (int y = 0; y < height; y++)
             for (int x = 0; x < width; x++)
             {

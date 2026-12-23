@@ -61,6 +61,7 @@ public sealed class IslandPlan
     }
     public TallLand tall;
     public GrownHome Grown { get; private set; }
+    public HomePlaces Places { get; private set; }
     public float GridStep { get; private set; }
     public IslandExtent Extent => Grown != null ? Grown.ExtentAt(centre) : new IslandExtent(centre, radius, stretch, turn, rough, reefAt, peak);
     public Vector2 AnchorShift { get; private set; }
@@ -200,7 +201,7 @@ public sealed class IslandPlan
         }
     }
 
-    public static IslandPlan MakeGrownHome(int worldSeed)
+    public static IslandPlan MakeGrownHome(int worldSeed, bool places = false)
     {
         var p = MakeHome(worldSeed);
         p.Finished = false;
@@ -211,6 +212,7 @@ public sealed class IslandPlan
         p.AnchorShift = g.origin - g.centre;
         p.GridStep = GrownHome.Step;
         p.path = HillPath.FoundAgain(p, p.path, g.old) ?? p.path;
+        if (places) p.Places = HomePlaces.Of(g);
         p.Finished = true;
         return p;
     }

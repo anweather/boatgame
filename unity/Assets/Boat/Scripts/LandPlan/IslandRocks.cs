@@ -120,6 +120,7 @@ public static class IslandRocks
                     made.rocks[k] = r;
                 }
             }
+            if (plan.Places != null) (verts, tris) = OffThePlaces(plan, made, verts);
         }
         made.verts = verts.ToArray();
         made.tris = tris.ToArray();
@@ -149,6 +150,35 @@ public static class IslandRocks
         }
         for (int k = 0; k < far; k++) made.farTris[k] = k;
         return made;
+    }
+
+    static (List<Vector3> verts, List<int> tris) OffThePlaces(IslandPlan plan, Made made, List<Vector3> verts)
+    {
+        var rocks = new List<Rock>();
+        var lichen = new List<float>();
+        var bright = new List<float>();
+        var kept = new List<Vector3>(verts.Count);
+        var tris = new List<int>(verts.Count);
+        for (int k = 0; k < made.rocks.Count; k++)
+        {
+            var r = made.rocks[k];
+            if (plan.Places.Clears(new Vector2(r.at.x, r.at.z), Mathf.Max(r.size.x, r.size.z) * 0.5f)) continue;
+            int first = kept.Count;
+            for (int v = 0; v < r.count; v++)
+            {
+                tris.Add(kept.Count);
+                kept.Add(verts[r.first + v]);
+            }
+            r.first = first;
+            rocks.Add(r);
+            lichen.Add(made.lichen[k]);
+            bright.Add(made.bright[k]);
+        }
+        made.rocks.Clear();
+        made.rocks.AddRange(rocks);
+        made.lichen = lichen.ToArray();
+        made.bright = bright.ToArray();
+        return (kept, tris);
     }
 
     static int MostOf(IslandPlan plan) => plan.kind == IslandKind.Tall ? MostTall : Most;
