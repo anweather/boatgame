@@ -258,6 +258,7 @@ public static class CommandLine
         new("-storm-line-only", "sky", "off", "#1293"),
         new("-storm-village", "player", "unset: no storm brought (a lead of 600 s when given)"),
         new("-sunset-blue", "sky", "off: the low sun's sky and darks as before (a number after it: the strength, 1 when none)", "#1549"),
+        new("-talk", "city", "off: the home village's people say nothing (it needs -people too; #1567)"),
         new("-torch-rain-out", "land", "60 s (Torches.RainOutDefault)"),
         new("-tour", "measure", "off"),
         new("-tour-from", "measure", "unset: 0"),

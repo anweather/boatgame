@@ -123,7 +123,7 @@ public sealed class VillageLife
         return comma < 0 ? a.name : a.name.Substring(0, comma);
     }
 
-    static PersonAct ActFor(string name, Posture posture)
+    public static PersonAct ActFor(string name, Posture posture)
     {
         if (PersonActs.Has(name)) return PersonActs.Of(name);
         string with = name + ", " + PersonActs.Word(posture);

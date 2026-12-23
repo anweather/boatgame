@@ -129,6 +129,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void SwitchSound(int kind) => SwitchSoundRpc(kind);
     public void Deed(int deed, float hour, Vector2 place) => DeedRpc(deed, hour, place);
     public void Door(Vector2 city, int doorway, bool open, int under) => DoorRpc(city, doorway, open, under);
+    public void Talk(int person, int to, int kind, int about, bool read, double at) => TalkRpc(TalkPacked.Pack(person, to, kind, about, read), at);
     public void DoorSwung(Vector2 city, int doorway, bool open, int under) => DoorSwungRpc(city, doorway, open, under);
 
     public void Charm(int kind, Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat)
@@ -142,6 +143,9 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     [Rpc(SendTo.Everyone)]
     public void CharmRpc(int kind, Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat) => Meteors.Heard((CharmKind)kind, from, aim, tick, landedOn, boat);
+
+    [Rpc(SendTo.NotServer)]
+    public void TalkRpc(ulong told, double at) => Shared.TalkSaid?.Invoke(TalkPacked.Open(told), at);
 
     [Rpc(SendTo.Server)]
     public void DoorRpc(Vector2 city, int doorway, bool open, int under) => Shared.DoorAsked(city, doorway, open, under);

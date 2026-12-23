@@ -21,6 +21,7 @@ public class VillagePeoplePart : ScenePart
         people.crowdLook = Shader.Find("Boat/Crowd Person");
         people.wholeLook = SceneKit.Mat("Villager", Shader.Find("Universal Render Pipeline/Lit"), Color.white);
         people.wholeLook.SetFloat("_Smoothness", 0.16f);
+        people.talkLetters = SceneKit.Mat("Talk letters", Shader.Find("Boat/WordsInAir"), Color.white);
     }
 
     static TextAsset Text(string file) => AssetDatabase.LoadAssetAtPath<TextAsset>(People + "/" + file);

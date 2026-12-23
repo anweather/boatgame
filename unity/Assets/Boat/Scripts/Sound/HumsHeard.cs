@@ -1,0 +1,103 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using UnityEngine;
+
+// The murmurs of people talking as the ears have them (#1567, HumMade): each line made on a worker, then played from the speaker's mouth wherever it goes, full at arm's length and gone at fourteen metres, dulled and quieter when something solid stands between; a person's next line cuts off their last, softly.
+public sealed class HumsHeard : MonoBehaviour, Hums.IAnswer
+{
+    public const float Near = 1.2f, Far = 14f, Volume = 0.8f, Eases = 0.08f, Looks = 0.25f, Open = 9000f, Behind = 750f, BehindLoud = 0.5f;
+
+    sealed class Playing
+    {
+        public int who;
+        public System.Func<Vector3> mouth;
+        public Task<float[]> making;
+        public AudioSource source;
+        public AudioLowPassFilter dull;
+        public float since, asked, loud = 1f, cut = Open, wantLoud = 1f, wantCut = Open, looks;
+        public bool ends;
+    }
+
+    static HumsHeard instance;
+    readonly List<Playing> all = new();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Answer()
+    {
+        if (instance != null) return;
+        var go = new GameObject("Murmurs") { hideFlags = HideFlags.DontSave };
+        instance = go.AddComponent<HumsHeard>();
+        Hums.AnsweredBy(instance);
+    }
+
+    public void Said(HumLine line, System.Func<Vector3> mouth, float since)
+    {
+        foreach (var p in all)
+            if (p.who == line.mouth.seed) p.ends = true;
+        all.Add(new Playing { who = line.mouth.seed, mouth = mouth, since = since, asked = GameClock.Time, making = Task.Run(() => HumMade.Of(line)) });
+    }
+
+    void Update()
+    {
+        using var cost = Cost.Of("HumsHeard.Update");
+        for (int i = all.Count - 1; i >= 0; i--)
+            if (!Step(all[i])) all.RemoveAt(i);
+    }
+
+    bool Step(Playing p)
+    {
+        if (p.source == null)
+        {
+            if (p.ends || p.making.IsFaulted) return false;
+            return !p.making.IsCompleted || Begin(p);
+        }
+        p.loud = Mathf.MoveTowards(p.loud, p.ends ? 0f : p.wantLoud, GameClock.Step / Eases * 0.5f);
+        p.cut = Mathf.Lerp(p.cut, p.wantCut, 1f - Mathf.Exp(-GameClock.Step / Eases));
+        p.source.transform.position = p.mouth();
+        p.source.volume = Volume * p.loud;
+        p.dull.cutoffFrequency = p.cut;
+        if (GameClock.Reached(p.looks)) Look(p);
+        if (p.source.isPlaying && !(p.ends && p.loud <= 0f)) return true;
+        Destroy(p.source.clip);
+        Destroy(p.source.gameObject);
+        return false;
+    }
+
+    bool Begin(Playing p)
+    {
+        var data = p.making.Result;
+        float late = p.since + GameClock.Time - p.asked;
+        if (data.Length == 0 || late * Noise.Rate >= data.Length - 1) return false;
+        var go = new GameObject("Murmur") { hideFlags = HideFlags.DontSave };
+        go.transform.SetParent(transform, false);
+        go.transform.position = p.mouth();
+        p.source = go.AddComponent<AudioSource>();
+        p.dull = go.AddComponent<AudioLowPassFilter>();
+        p.source.clip = Noise.Clip("Murmur", data);
+        p.source.spatialBlend = 1f;
+        p.source.dopplerLevel = 0f;
+        p.source.spread = 20f;
+        p.source.rolloffMode = AudioRolloffMode.Custom;
+        p.source.minDistance = Near;
+        p.source.maxDistance = Far;
+        p.source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, Voices.Curve(Near, Far));
+        Look(p);
+        p.loud = p.wantLoud;
+        p.cut = p.wantCut;
+        p.dull.cutoffFrequency = p.cut;
+        p.source.volume = Volume * p.loud;
+        if (late > 0.05f) p.source.time = late;
+        p.source.Play();
+        return true;
+    }
+
+    static void Look(Playing p)
+    {
+        p.looks = GameClock.Next(Looks);
+        var ear = Camera.main;
+        if (ear == null) return;
+        bool behind = Physics.Linecast(ear.transform.position, p.source.transform.position, out var hit, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && (hit.point - ear.transform.position).magnitude > 0.5f && (hit.point - p.source.transform.position).magnitude > 0.45f;
+        p.wantLoud = behind ? BehindLoud : 1f;
+        p.wantCut = behind ? Behind : Open;
+    }
+}

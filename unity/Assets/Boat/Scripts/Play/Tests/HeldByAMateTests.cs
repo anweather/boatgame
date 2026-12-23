@@ -21,6 +21,8 @@ public class HeldByAMateTests
         public bool InWater => false;
         public Vector3 Eyes => Vector3.up * 1.6f;
         public float LookYaw => 0f;
+        public bool HandRaised => false;
+        public bool HandHeldOut => false;
         public Transform Deck => null;
         public void AskOwnRaft(Vector3 feet, Vector2 facing) { }
         public void SharePrint(Vector3 at, Vector3 forward, bool left) { }

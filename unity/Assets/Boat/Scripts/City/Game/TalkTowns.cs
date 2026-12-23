@@ -213,6 +213,20 @@ public static partial class TalkTowns
         return best;
     }
 
+    public const float IslandsTold = 20000f;
+    public const int IslandsKnown = 8;
+
+    public static void Sea(TalkTown t, int seed, System.Func<Vector2, string> nameOf)
+    {
+        if (nameOf == null) return;
+        var near = new List<IslandPlan>();
+        IslandPlan.Near(seed, t.centre, IslandsTold, near);
+        var told = new List<(int key, string name, Vector2 centre, bool peopled)>();
+        for (int k = 0; k < near.Count; k++)
+            if (World.Distance(near[k].centre, t.centre) > near[k].radius + 200f && nameOf(near[k].centre) is { Length: > 0 } name) told.Add((k + 1, name, near[k].centre, false));
+        Neighbours(t, t.centre, told, IslandsKnown);
+    }
+
     public static void Neighbours(TalkTown t, Vector2 centre, IEnumerable<(int key, string name, Vector2 centre, bool peopled)> others, int most, int untold = Untold.None)
     {
         var all = new List<TalkNeighbour>();
