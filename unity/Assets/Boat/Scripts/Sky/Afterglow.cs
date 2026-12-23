@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The afterglow (off by default; -afterglow <s> turns it on, s its share, 1 when no number follows): from the sun on the sea's line to 5 degrees under it the clouds are dark plum with undersides lit crimson to coral near the sun's place, and the sky pale orange low down and grey-blue higher (Afterglow.hlsl, which reads _Afterglow). None of it with the sun NoneAbove degrees up or more, whole by WholeBelow, handed back to the night between HeldTill and GoneBelow; while it is shown it takes over the picture's darks from -sunset-blue (DarksLeft), so the two never darken twice.
+// The afterglow (off by default; -afterglow <s> turns it on, s its share, 1 when no number follows): from the sun on the sea's line to 5 degrees under it the clouds are dark plum with undersides lit crimson to coral near the sun's place, and the sky indigo over mauve over dusty rose, a thin red strip on the line (Afterglow.hlsl, which reads _Afterglow). None of it with the sun NoneAbove degrees up or more, whole by WholeBelow, handed back to the night between HeldTill and GoneBelow; while it is shown it takes over the picture's darks from -sunset-blue (DarksLeft), so the two never darken twice.
 public static class Afterglow
 {
     public const string Flag = "-afterglow";
