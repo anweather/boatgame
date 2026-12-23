@@ -197,7 +197,7 @@ public sealed class HomeVillageWorks : VillageLayer
         else if (covered) Lidded(r, new Vector3(0f, level, 0f));
         foreach (float s in new[] { -1f, 1f }) HomeParts.Bar(r, CityLooks.TreeBark, new Vector3(s * 1.05f, level - 0.1f, 0.1f), new Vector3(s * 0.95f, level + 1.35f, 0f), 0.08f);
         HomeParts.Bar(r, CityLooks.TreeBark, new Vector3(-1.15f, level + 1.32f, 0f), new Vector3(1.15f, level + 1.32f, 0f), 0.07f);
-        for (int k = 0; k < 5; k++) if (Out(HomeStorm.FishRacks, k, 5)) StiltParts.Fish(r, new Vector3(-0.64f + 0.32f * k, level + 1.3f, 0f), k % 3 == 1 ? 0.5f : 0.4f, 6f * (k % 3) - 6f, k % 2 == 0 ? CityLooks.Stockfish : CityLooks.Smoked);
+        for (int k = 0; k < 5; k++) if (Out(HomeStorm.FishRacks, k, 5)) HomeParts.Fish(r, new Vector3(-0.64f + 0.32f * k, level + 1.3f, 0f), k % 3 == 1 ? 0.5f : 0.4f, 6f * (k % 3) - 6f, k % 2 == 0 ? CityLooks.Stockfish : CityLooks.Smoked);
         int seat = 0;
         foreach (var p in plan.pieces)
         {

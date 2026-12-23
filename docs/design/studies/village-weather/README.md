@@ -8,7 +8,7 @@ the kit bench by the game's own shapes, people, wetness and ground; no Unity has
 |---|---|
 | `1-dry.jpg` | The square at half past two, dry. Two children by the fire; the rest are at their work or resting |
 | `2-first-drops.jpg` | The first drops, twelve seconds before it rains in earnest |
-| `9-faces-up.jpg` | The same moment nearer the fire: a face turned up; behind the flames somebody squats to cover the fire |
+| `9-faces-up.jpg` | The same moment nearer the fire: a face turned up |
 | `3-rain.jpg` | Rain: the lid on the fire, the mats in, five under the great roof, one child who never went in |
 | `8-under-the-roof.jpg` | The same shower from under that roof |
 | `4-after.jpg` | Three quarters of a minute after it, a low sun: puddles where people walk, the fire open, the children out |

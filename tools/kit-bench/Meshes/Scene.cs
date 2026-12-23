@@ -328,7 +328,7 @@ public sealed class Scene : IScene
     void ReadyFor(HomeStorm storm)
     {
         var moving = new KitMesh();
-        foreach (var (recipe, corner, turn) in HomeVillageWorks.Moving(HomeVillageMade.Plan, storm))
+        foreach (var (recipe, corner, turn) in FolkLaid.Moving(storm))
         {
             var by = Quaternion.Euler(0f, turn, 0f);
             moving.Add(recipe, corner, by);
@@ -341,7 +341,7 @@ public sealed class Scene : IScene
     const float WetCell = 0.2f, DripsTo = 30f;
     const int WetSize = 640;
 
-    public bool Sandy => ask.key.StartsWith("home-village") || ask.key.StartsWith("stilt");
+    public bool Sandy => FolkLaid.OnSand(ask.key);
 
     void Wet(Vector2 middle) => wet = WetGround.Of((x, z) => ground.Height(Mathf.Clamp(x, 0f, ground.Size), Mathf.Clamp(z, 0f, ground.Size)), middle, WetCell, WetSize, ground.Water);
 

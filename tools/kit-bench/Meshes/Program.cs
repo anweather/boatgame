@@ -141,14 +141,10 @@ public static class Program
         if (set["storm"].FirstOrDefault() is { } storm)
         {
             var f = storm.Split(',').Select(Number).ToArray();
-            ask.storm = HomeVillageMade.Storm = new HomeStorm(f[0], f.Length > 1 ? f[1] : 600f);
+            ask.storm = FolkLaid.Storms(f[0], f.Length > 1 ? f[1] : 600f);
         }
         if (set["weather"].FirstOrDefault() is { } weather)
-        {
-            ask.lived = FolkLaid.Living(HomeVillageMade.Plan, ask.hour, ask.storm, weather);
-            float t = ask.hour * ask.lived.secondsAnHour;
-            if (!ask.storm.Any) HomeVillageMade.Storm = HomeStorm.Shower(id => ask.lived.weather.Put(id, t));
-        }
+            ask.lived = FolkLaid.Lived(ask.hour, ask.storm, weather);
         ask.hovers = set["hovers"].Any();
         ask.thin = set["thin"].Any();
         ask.trodden = set["trodden"].Any();

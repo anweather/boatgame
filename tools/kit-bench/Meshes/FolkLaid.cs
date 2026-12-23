@@ -73,6 +73,20 @@ public sealed class FolkLaid
 
     public const float ShowerLasts = 140f;
 
+    public static bool OnSand(string key) => key.StartsWith(HomeVillageMade.Key) || key.StartsWith("stilt");
+
+    public static List<(KitRecipe recipe, Vector3 corner, float turn)> Moving(HomeStorm storm) => HomeVillageWorks.Moving(HomeVillageMade.Plan, storm);
+
+    public static HomeStorm Storms(float since, float lasts) => HomeVillageMade.Storm = new HomeStorm(since, lasts);
+
+    public static HomeVillageAlive Lived(float hour, HomeStorm storm, string weather)
+    {
+        var lived = Living(HomeVillageMade.Plan, hour, storm, weather);
+        float t = hour * lived.secondsAnHour;
+        if (!storm.Any) HomeVillageMade.Storm = HomeStorm.Shower(id => lived.weather.Put(id, t));
+        return lived;
+    }
+
     static FolkLaid Home(HomeVillageAlive alive, float hour, float[] seconds, Vector3 eye)
     {
         var laid = new FolkLaid();

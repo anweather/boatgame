@@ -9,7 +9,7 @@ import { folder as valleyIsle } from '../make/valley-isle.mjs';
 const vendored = (f) => (f.startsWith(piece + '/') && !ownFiles.includes(f.slice(piece.length + 1))) || f.startsWith(valleyIsle + '/');
 
 export const made = ['docs/golden', 'docs/telemetry'];
-export const elsewhere = ['docs/MULTIPLAYER.md', 'docs/RELEASING.md'];
+export const elsewhere = ['docs/research/sound/song-and-storm/song-5-cap-town.wav', 'docs/MULTIPLAYER.md', 'docs/RELEASING.md'];
 export const gone = ['docs/backlog'];
 const history = /^(docs\/design\/studies\/|docs\/design\/reports\/|docs\/design\/research_notes\/|docs\/play\/|docs\/work\/kickoff\.md$|tools\/.*\/fixtures\/)/;
 const readable = /\.(mjs|js|cs|md|txt|py|sh|json|shader|hlsl)$/i;
