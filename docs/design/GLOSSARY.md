@@ -956,6 +956,11 @@ and the sailing word follows once in brackets.
   board. A hand: the tallies a player holds, their faces seen only by that player (the host tells each player
   only their own); the others see backs.
 
+**Dear thing** and **worn** (on paper, P16)
+: In the paper play of the village carried to a new home (#1624): a dear thing is what one household would not leave
+  behind (the loom, the old canoe), marked with a heart; a worn household has been through the great storm, on the hill
+  above the ruined village or on the ship's open deck. Nobody dies of it: it slows the raising of the new homes.
+
 **Deed**
 : One plain fact the game reports for the goals module (D25): got, gave, reached, sighted, charted, caught, raised,
   hunted, escaped, weathered or sounded; with who, what, where, how many and when. Asks count deeds; nothing else
