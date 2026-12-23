@@ -72,7 +72,7 @@ public sealed class VillageCrowd : System.IDisposable
             b.look.SetTexture("_BaseMap", b.colours);
             b.look.SetTexture("_CrowdBones", b.frames);
             b.look.SetVector("_CrowdNeck", b.bake.frame.joints[PersonBones.Neck]);
-            b.look.SetFloat("_Smoothness", 0.16f);
+            b.look.SetFloat("_Smoothness", PersonPart.VillagersGloss);
         }
         thingLook = new Material(things) { name = "What villagers hold", enableInstancing = true };
         thingLook.SetTexture("_BaseMap", thingColours = Squares(PersonThings.Colours));
@@ -81,6 +81,7 @@ public sealed class VillageCrowd : System.IDisposable
         plainCloth = new Material(things) { name = "Villager far cloth", enableInstancing = true };
         plainSkin.SetTexture("_BaseMap", skinColour = Squares(new Color32[] { Swatches.Of(Substance.Skin).colour }));
         plainCloth.SetTexture("_BaseMap", clothColour = Squares(new Color32[] { Swatches.Of(Substance.Cloth).colour }));
+        foreach (var m in new[] { thingLook, plainSkin, plainCloth }) m.SetFloat("_Smoothness", PersonPart.VillagersGloss);
     }
 
     static Mesh Meshed(CrowdMesh c, int squares)

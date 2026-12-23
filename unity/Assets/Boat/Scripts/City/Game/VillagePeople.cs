@@ -11,9 +11,8 @@ public class VillagePeople : MonoBehaviour
     public TextAsset rows, parts, bodies;
     [Tooltip("People/Moves, People/Crowd (the far figures) and People/Whole (the near ones), each named as its file.")]
     public TextAsset[] moves = new TextAsset[0], crowd = new TextAsset[0], whole = new TextAsset[0];
-    [Tooltip("Boat/Crowd Person, for the baked crowd, and the game's lit material for whole bodies and what hands hold.")]
+    [Tooltip("Boat/Crowd Person, for the baked crowd.")]
     public Shader crowdLook;
-    public Material wholeLook;
 
     public static System.Func<int, DaySky> Weather;
 
@@ -39,6 +38,10 @@ public class VillagePeople : MonoBehaviour
                 if (!s.Walks && s.post.stool && !all.Exists(o => (o.at - s.post.at).sqrMagnitude < 0.01f)) all.Add(s.post);
         return all;
     }
+
+    Material unpainted;
+
+    Material WholeLook => unpainted != null ? unpainted : unpainted = PeopleLooks.Unpainted(KitDrawn.Paint(KitLook.Cloth));
 
     Made made;
     Task<Made> making;
@@ -66,6 +69,7 @@ public class VillagePeople : MonoBehaviour
         drawn?.Dispose();
         foreach (var b in bodiesNear.Values) b.Dispose();
         bodiesNear.Clear();
+        if (unpainted != null) Destroy(unpainted);
     }
 
     static (string name, byte[] data)[] Read(TextAsset[] all) => System.Array.ConvertAll(all, a => (a.name, a.bytes));
@@ -120,7 +124,7 @@ public class VillagePeople : MonoBehaviour
             made.stools = Stools(made.alive.life);
             making = null;
             centre = made.alive.plan.site.middle;
-            drawn ??= new VillageCrowd(crowdLook, wholeLook, made.far, made.bakes, made.rows, made.alive.life.people);
+            drawn ??= new VillageCrowd(crowdLook, WholeLook, made.far, made.bakes, made.rows, made.alive.life.people);
             foreach (var b in bodiesNear.Values) b.Dispose();
             bodiesNear.Clear();
         }
@@ -157,7 +161,7 @@ public class VillagePeople : MonoBehaviour
             {
                 shownWhole++;
                 wasWhole.Add(people[i].index);
-                if (body == null) bodiesNear[i] = body = new VillagerShown(transform, people[i], made.near[people[i].row.model], made.rows, made.acting, wholeLook, seed);
+                if (body == null) bodiesNear[i] = body = new VillagerShown(transform, people[i], made.near[people[i].row.model], made.rows, made.acting, WholeLook, seed);
                 body.Step(made.alive.life, t, GameClock.Step, eye, hat);
                 drawn.Shadow(i, now[i], hat);
                 drawn.Things(body.Now, body.Pose);
