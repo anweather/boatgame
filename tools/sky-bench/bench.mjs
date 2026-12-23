@@ -8,7 +8,7 @@ import { passProgram, camera, cameraPush, uniformBlock, toneNumbers, linearToRgb
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
 const shaders = join(root, 'unity/Assets/Boat/Scripts/Sky/Shaders');
-const build = join(here, 'build');
+const build = process.env.SKY_BENCH_BUILD ?? join(here, 'build');
 
 function arg(args, name, fallback) {
   const i = args.indexOf(`--${name}`);
@@ -63,6 +63,7 @@ const programs = [
   ['tone', 'ToneCurve.shader', 0],
   ['trace', 'CloudPass.shader', 0],
   ['resolve', 'CloudPass.shader', 1],
+  ['line', 'CloudPass.shader', 3],
 ];
 
 export function compile(t, build = join(here, 'build'), more = []) {
@@ -96,12 +97,12 @@ const newest = (folder) => Math.max(...readdirSync(folder).filter((f) => /\.(cs|
 
 export function inputs(t, view) {
   const held = view.weather ? `-${view.weather.replace(/[^a-z0-9.]+/gi, '_')}` : '';
-  const key = `seed${view.seed}-w${view.world}-h${view.hour}-x${view.x}-z${view.z}-e${view.eye}${held}${view.looks ? `-${view.looks}` : ''}`;
+  const key = `seed${view.seed}-w${view.world}-h${view.hour}-x${view.x}-z${view.z}-e${view.eye}${held}${view.looks ? `-${view.looks}` : ''}${view.month ? `-m${view.month}` : ''}`;
   const folder = join(build, 'inputs', key);
   if (!existsSync(join(folder, 'inputs.json'))) {
     const dll = join(build, 'skyinputs', 'skyinputs.dll');
     if (!existsSync(dll) || statSync(dll).mtimeMs < newest(join(here, 'Inputs'))) run(t.dotnet, ['build', join(here, 'Inputs'), '-c', 'Release', '-o', join(build, 'skyinputs')], t.env);
-    run(t.dotnet, [dll, folder, view.seed, view.world, view.hour, view.x, view.z, view.eye, view.weather ?? '', view.looks ?? ''], t.env);
+    run(t.dotnet, [dll, folder, view.seed, view.world, view.hour, view.x, view.z, view.eye, view.weather ?? '', view.looks ?? '', view.month ?? ''], t.env);
   }
   return folder;
 }
@@ -163,6 +164,48 @@ export class Sequence {
 }
 
 const turns = [[0, 0], [1, 1], [1, 0], [0, 1]];
+const hazeWays = 256, hazeOverTheLine = 0.003, hazeLooks = 4, earthRadius = 6371000;
+
+function farHazeRing(t, made, folder, reflects, globals) {
+  const seq = new Sequence(join(build, 'line'));
+  seq.known = new Set(Object.keys(made.textures));
+  for (const [name, tex] of Object.entries(made.textures)) seq.texture(name, { ...tex, path: join(folder, tex.file) });
+  const black = { dims: 2, width: 1, height: 1, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', data: new Float32Array(4) };
+  seq.texture('black', black);
+  seq.texture('black3d', { ...black, dims: 3 });
+  if (!seq.known.has('_SkyTable')) {
+    const [w, h] = globals._SkyTableSize ?? [192, 108];
+    seq.target('_SkyTable', w, h);
+    seq.pass('table', reflects.table, { vert: 'camera.vert.spv', globals, push: cameraPush(camera({ yaw: 0, pitch: 0, fov: 60, width: w, height: h })), outputs: ['_SkyTable'], images: {} });
+    seq.known.add('_SkyTable');
+  }
+  seq.target('ring', hazeWays, 1);
+  seq.pass('line', reflects.line, {
+    vert: 'line.vert.spv', globals: { ...globals, _CloudStepScale: 1, _HazeLine: [hazeWays, hazeOverTheLine, hazeLooks, 0], _HazeGrey: globals._HorizonColor },
+    outputs: ['ring'], images: {},
+  });
+  seq.lines.push('save ring ring.f32');
+  seq.run(t);
+  return [...seq.read('ring.f32')];
+}
+
+function cloudsLaidOver(sky, clouds, cam, eyeHeight, width, height, w, h) {
+  const dip = Math.sqrt((2 * eyeHeight) / earthRadius);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const nx = ((2 * (x + 0.5)) / width - 1) * cam.tanRight, ny = (1 - (2 * (y + 0.5)) / height) * cam.tanUp;
+      const d = [0, 1, 2].map((i) => cam.forward[i] + nx * cam.right[i] + ny * cam.up[i]);
+      if (d[1] / Math.hypot(...d) >= -dip) continue;
+      const u = Math.min(Math.max(((x + 0.5) / width) * w - 0.5, 0), w - 1.001), v = Math.min(Math.max((1 - (y + 0.5) / height) * h - 0.5, 0), h - 1.001);
+      const i = Math.floor(u), j = Math.floor(v), f = u - i, k = v - j;
+      const c = [0, 1, 2, 3].map((n) => {
+        const at = (a, b) => clouds[(b * w + a) * 4 + n];
+        return (at(i, j) * (1 - f) + at(i + 1, j) * f) * (1 - k) + (at(i, j + 1) * (1 - f) + at(i + 1, j + 1) * f) * k;
+      });
+      for (let n = 0; n < 3; n++) sky[(y * width + x) * 4 + n] = c[n] + sky[(y * width + x) * 4 + n] * c[3];
+    }
+}
+
 const cloudScale = 0.5, cloudBlend = 0.15, raysBlend = 0.03, quarterRays = 2.5;
 
 function parseSets(list) {
@@ -174,14 +217,20 @@ function parseSets(list) {
   return out;
 }
 
-export function skyPasses(seq, reflects, { base, sets, textures, cam, width, height, frames, direct }) {
+export function skyPasses(seq, reflects, { base, sets, textures, cam, width, height, frames, direct, haze }) {
   const viewGlobals = {
     _CloudViewRight: cam.right, _CloudViewUp: cam.up, _CloudViewForward: cam.forward, _CloudViewTan: [cam.tanRight, cam.tanUp],
     _PrevViewRight: cam.right, _PrevViewUp: cam.up, _PrevViewForward: cam.forward, _PrevViewTan: [cam.tanRight, cam.tanUp],
     unity_MatrixInvV: [...cam.right, 0, ...cam.up.map((v) => -v), 0, ...cam.forward.map((v) => -v), 0, 0, 0, 0, 1],
     glstate_matrix_projection: [1 / cam.tanRight, 0, 0, 0, 0, 1 / cam.tanUp, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0],
   };
+  const eye = base._WorldSpaceCameraPos, tr = cam.tanRight, tu = cam.tanUp;
+  viewGlobals._ScaledScreenParams = [width, height, 1 + 1 / width, 1 + 1 / height];
+  viewGlobals.unity_MatrixInvVP = [...cam.right.map((v) => v * tr), 0, ...cam.up.map((v) => v * tu), 0, 0, 0, 0, 0, ...cam.forward.map((v, i) => v + eye[i]), 1];
+  viewGlobals.unity_MatrixInvV = [...cam.right, 0, ...cam.up, 0, ...cam.forward.map((v) => -v), 0, ...eye, 1];
+  viewGlobals.unity_MatrixP = [1 / tr, 0, 0, 0, 0, 1 / tu, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0];
   const g = (more) => ({ ...base, ...viewGlobals, ...more, ...sets });
+  if (haze) haze(g({}));
 
   if (!textures._SkyTable) {
     const [tw, th] = base._SkyTableSize ?? [192, 108];
@@ -232,7 +281,7 @@ export function draw(args) {
   const view = {
     seed: arg(args, 'seed', '1'), world: arg(args, 'world', '2400'), hour: arg(args, 'hour', '12'),
     x: arg(args, 'x', '0'), z: arg(args, 'z', '0'), eye: arg(args, 'eye', '1.7'),
-    weather: arg(args, 'weather', ''), looks: arg(args, 'looks', ''), yaw: arg(args, 'yaw', '0'), pitch: Number(arg(args, 'pitch', '10')), fov: Number(arg(args, 'fov', '60')),
+    weather: arg(args, 'weather', ''), month: arg(args, 'month', ''), looks: arg(args, 'looks', ''), yaw: arg(args, 'yaw', '0'), pitch: Number(arg(args, 'pitch', '10')), fov: Number(arg(args, 'fov', '60')),
   };
   const frames = Number(arg(args, 'frames', '48'));
   const direct = args.includes('--direct');
@@ -261,10 +310,26 @@ export function draw(args) {
   } else if (view.yaw === 'sun') {
     const [sx, , sz] = made.globals._TrueSun;
     view.yaw = (Math.atan2(sx, sz) * 180) / Math.PI;
+  } else if (/^moon/.test(view.yaw)) {
+    const [mx, , mz] = made.globals._MoonDir;
+    view.yaw = (Math.atan2(mx, mz) * 180) / Math.PI + Number(view.yaw.slice(4) || 0);
   } else view.yaw = Number(view.yaw);
   report.camera = fromDump ? 'the dump\'s' : 'given';
   const cam = camera({ yaw: view.yaw, pitch: view.pitch, fov: view.fov, width, height });
-  const g = skyPasses(seq, reflects, { base, sets, textures: made.textures, cam, width, height, frames, direct });
+  const haze = fromDump || args.includes('--flat-haze') ? null : (globals) => {
+    base._FarHaze = farHazeRing(t, made, folder, reflects, globals);
+    base.unity_FogColor = [0, 1, 2, 3].map((c) => base._FarHaze.reduce((sum, v, i) => sum + (i % 4 === c ? v : 0), 0) / hazeWays);
+  };
+  const g = skyPasses(seq, reflects, { base, sets, textures: made.textures, cam, width, height, frames, direct, haze });
+  const over = base._WorldSpaceCameraPos[1];
+  if (!direct && (sets._CloudSea?.[0] ?? 0) > 0 && over > base._CloudBase) {
+    seq.lines.push('save sky sky.f32', `save kept${(frames - 1) % 2} clouds.f32`);
+    seq.run(t);
+    const drawn = seq.read('sky.f32').slice();
+    cloudsLaidOver(drawn, seq.read('clouds.f32'), cam, over, width, height, Math.round(width * cloudScale), Math.round(height * cloudScale));
+    seq.lines = [];
+    seq.texture('sky', { ...black, width, height, data: drawn });
+  }
   seq.target('toned', width, height);
   seq.pass('tone', reflects.tone, { vert: 'tone.vert.spv', globals: g({}), outputs: ['toned'], images: { _BlitTexture: 'sky' } });
   seq.lines.push('save toned toned.f32');
@@ -312,9 +377,9 @@ export function compare(args) {
 }
 
 const usage = `usage:
-  node tools/sky-bench/bench.mjs draw --out <file.png> [--hour 12] [--yaw 0|sun] [--pitch 10] [--fov 60] [--size 1280x720]
+  node tools/sky-bench/bench.mjs draw --out <file.png> [--hour 12] [--yaw 0|sun|moon|moon+90] [--pitch 10] [--fov 60] [--size 1280x720]
        [--seed 1] [--world 2400] [--x 0] [--z 0] [--eye 1.7] [--set _Name=a,b,c ...] [--inputs <a dump's folder>]
-       [--frames 48] [--direct] [--weather humidity=0.8,overcast=0.8 | --weather humidity=0.3,storm=6.4@35:0.8]
+       [--frames 48] [--direct] [--month 0.1] [--weather humidity=0.8,overcast=0.8 | --weather humidity=0.3,storm=6.4@35:0.8]
   node tools/sky-bench/bench.mjs names   (the globals and textures the passes read, for the dumper)
   node tools/sky-bench/bench.mjs compare <ours.png> <golden.jpg> <out folder> [--name <view>] [--horizon <share from the top>]`;
 
