@@ -21,6 +21,7 @@ public static class AllNew
         new("evening-door-rock", "the Evening Door in broken rock"),
         new("near-isle", "the near isle, its village and its twelve people"),
         new("island-plants", "the ordinary islands planted as places of their own"),
+        new("town-nights", "each great city's own night from the sea"),
         new("town-hands", "what hands can do in a town (a town is asked for with -town)"),
     };
 

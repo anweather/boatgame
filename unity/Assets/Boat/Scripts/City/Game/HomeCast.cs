@@ -36,7 +36,7 @@ public static class HomeCast
         new(HomeVillageData.Kept, "Child 4", Indigo, Linen, Red, false, Nel, Kas),
         new(HomeVillageData.Weaver, "ten Weaver", Gold, Linen, Indigo),
         new(HomeVillageData.Weaver, "Lore keeper", Linen, Rust, Gold),
-        new(HomeVillageData.NetMender, "Net mender", Leaf, Indigo, Red),
+        new(HomeVillageData.NetMender, "Cooper", Leaf, Indigo, Red),
         new(HomeVillageData.FisherFamily, "ten Fisher", Indigo, Linen, Red, true),
         new(HomeVillageData.FisherFamily, "Sailmaker", Red, Mat, Indigo),
         new(HomeVillageData.FisherFamily, "Child 3", Gold, Indigo, Red, false, Sano, Moralik),
