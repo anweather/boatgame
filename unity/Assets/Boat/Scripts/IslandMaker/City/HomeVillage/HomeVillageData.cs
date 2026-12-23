@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The starting village's huts and shore as chosen by hand on the starting island's ground (C149), in the village's own frame: u across (toward the canoe yard's side), v toward the sea, from the fire; the walk-in hut is the game's own and keeps its place; the fishers' long houses stand on stilts on the slope down to the bay, the boatwright's by the canoe yard with the canoe shed below it, the weaver's by the loom's shelter, the old folk's on the rise behind on a cut stone platform. A layout (HomeVillageLayout) is a village's huts, shore and pieces as one, so the same maker lays the starting village and the near village (NearVillage).
+// The starting village's huts and shore as chosen by hand on the starting island's ground (C149), in the village's own frame: u across (toward the canoe yard's side), v toward the sea, from the fire; the walk-in hut is the game's own and keeps its place; the fishers' long houses stand on stilts on the slope down to the bay, the boatwright's by the canoe yard with the canoe shed below it, the weaver's by the loom's shelter, the old folk's on the rise behind on a cut stone platform. A layout (HomeVillageLayout) is a village's huts, shore and pieces as one, so the same maker lays the starting village, the near village (NearVillage) and the new village (NewVillage), whose layout is found on the ground it is handed: a trail then says how a way goes over ground too steep for a straight one, every woven house stands on stilts and no way crosses another home's pad.
 public readonly struct HomeHutPlace
 {
     public readonly string name;
@@ -55,10 +55,12 @@ public sealed class HomeVillageLayout
     public readonly HomeHutPlace[] huts;
     public readonly HomeShorePlace[] shore;
     public readonly int kept, boatwright, shed;
-    public readonly bool bay;
+    public readonly bool bay, handed;
+    public readonly System.Func<Vector2, Vector2, Vector2[]> trail;
+    public readonly System.Func<HomePieceKind, bool> ledTo;
     public readonly System.Func<HomeVillageSite, System.Collections.Generic.List<HomePiece>> pieces;
 
-    public HomeVillageLayout(HomeHutPlace[] huts, HomeShorePlace[] shore, System.Func<HomeVillageSite, System.Collections.Generic.List<HomePiece>> pieces, int kept = -1, int boatwright = -1, int shed = -1, bool bay = false)
+    public HomeVillageLayout(HomeHutPlace[] huts, HomeShorePlace[] shore, System.Func<HomeVillageSite, System.Collections.Generic.List<HomePiece>> pieces, int kept = -1, int boatwright = -1, int shed = -1, bool bay = false, System.Func<HomePieceKind, bool> ledTo = null, System.Func<Vector2, Vector2, Vector2[]> trail = null)
     {
         this.huts = huts;
         this.shore = shore;
@@ -67,6 +69,9 @@ public sealed class HomeVillageLayout
         this.boatwright = boatwright;
         this.shed = shed;
         this.bay = bay;
+        this.trail = trail;
+        handed = trail != null;
+        this.ledTo = ledTo ?? HomeVillage.WorkPlace;
     }
 
     public static readonly HomeVillageLayout Home = new(HomeVillageData.Huts, HomeVillageData.Shore, site => site.Pieces(), HomeVillageData.Kept, HomeVillageData.Boatwright, HomeVillageData.Shed, true);
