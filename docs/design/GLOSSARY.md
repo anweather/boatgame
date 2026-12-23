@@ -594,6 +594,20 @@ and the sailing word follows once in brackets.
   piece (a steering paddle has a crutch grip), a **coconut grater** (a low seat with a shell grater on its neck), a
   **mortar** with its pestle (or a pounding board), and a **fish-drying rack** (split fish hung on cords between forked
   posts). No box beds, tables, chairs or barrels: they are not these people's.
+**Fjord town** (the fjord ground's town plan), its **holm**, **wharf**, **store rows** and **passages**, **fire house**, **loft**, **back street**, **potato terraces**, **cotter**, **farm yard**, **picket** and **round-pole fences**, **stile** and **steps through a wall**
+: The town of about 480 people on the fjord ground's delta beside the fishing village (C152, `City/Villages/FjordTown`,
+  drawn with the village as ground key `fjord-town`; `docs/design/studies/city-from-ground/towns/fjord/`). The **holm**
+  is the strip of higher ground between the river and its silted old channel (the **swale**); the **wharf** is the timber
+  quay along the river's bank on it; a **store row** (Bergen's *gård*) is a pair of tall stores standing gable to the
+  quay with a **passage** between them running inland, the row's merchant's house and its hands' lodging behind; a
+  **fire house** is the row's kitchen kept apart from the stores. A **loft** is a household's store on posts behind its
+  house. The **back street** runs behind the street's west lots with the poorer cottages. **Potato terraces** are
+  narrow treads stepped up the scree on dry-stone retaining walls; a **cotter** is a smallholder living on another's
+  land, here up the scree on a cut ledge. A **farm yard** (*tun*) holds a farmhouse, loft, barn, byre and cotter's
+  cottage. A **picket fence** is of upright pales; a **round-pole fence** (*skigard*) of split poles laid slanting
+  between pairs of uprights; a **stile** is a way over a field wall for a person, not a beast; **steps through a wall**
+  are flags built into a retaining wall. A way crosses a wall or fence only at a gap, gate, stile or steps
+  (RULINGS 2026-12-10).
 **Sheet joints**, **water streaks**, the **water's mark** and a **wind-cut mat** (a biome test ground's)
 : How a bare rock face is drawn on a test ground (C143's overnight rounds, `TestGroundSurface.hlsl`, `TestGrounds.FaceShade`).
   Granite (the fjord's and the mountain's walls, `ITestGround.Granite`) splits in **sheet joints**, cracks curving along
@@ -942,6 +956,11 @@ and the sailing word follows once in brackets.
   board. A hand: the tallies a player holds, their faces seen only by that player (the host tells each player
   only their own); the others see backs.
 
+**Dear thing** and **worn** (on paper, P16)
+: In the paper play of the village carried to a new home (#1624): a dear thing is what one household would not leave
+  behind (the loom, the old canoe), marked with a heart; a worn household has been through the great storm, on the hill
+  above the ruined village or on the ship's open deck. Nobody dies of it: it slows the raising of the new homes.
+
 **Deed**
 : One plain fact the game reports for the goals module (D25): got, gave, reached, sighted, charted, caught, raised,
   hunted, escaped, weathered or sounded; with who, what, where, how many and when. Asks count deeds; nothing else
@@ -1028,6 +1047,12 @@ and the sailing word follows once in brackets.
   quarters, each known at a glance; its **nodes**, where paths meet and the player chooses (the market, the squares, the
   gates' yards); its **landmarks**, what stands out and orients (the great building first). Each city's `plan.md` names
   its five; a city missing one is not done.
+
+**Second landmark**
+: The building a great city lays for the side of town from which its great building can't be seen (C122): of the city's own
+  kit (the cone's plume watchtower, the salt city's **cistern tower**, the stilt city's **spoke bell**, the caps' cap tower,
+  the cliff's rope lift house; chalk's two windmills, C129). A street is **blind** where neither it, the great building nor
+  any other landmark shows at eye height.
 
 **Quarter's look**, its **gap** and its **dressing**
 : What sets a city's quarter apart at eye height (C125, from C121's eye-height read), held in its plan rules as data
@@ -1640,6 +1665,11 @@ and the sailing word follows once in brackets.
 : Ice gathered at the ice wall or cut at a calving face, stowed and packed, and sailed south to sell where it is hot,
   racing its melt. The ice hauler is the crew who makes the run.
 
+**Island of dinosaurs**
+: The one island in a world where dinosaurs live (K44): a cloud jungle far out, chosen by the seed, with nobody living on
+  it. The long-necks go between its **stands** of trees and their water, a stream's bank or a **wallow** in the low
+  ground; the pack goes round from its **lair** at dusk and at dawn, and its **rush** comes only after clicks and a silence.
+
 **Local hour** (D57)
 : The hour where you are: home's hour plus an hour for every 10 km east. Night sweeps round the wrapping world.
 
@@ -1874,6 +1904,10 @@ and the sailing word follows once in brackets.
 : The village canoe's oar (B155): held in a hand over the side, it drives the canoe as an oar does a raft (W/S;
   one in each hand, A/D turn). No new button (D7): the hand that holds it paddles. Paddled, the canoe makes the
   crossing to the forest island against the wind of the first hours, where the raft cannot.
+
+**Passing** (the giant bird's), and the **hush**
+: The giant bird's shadow coming in from the sea, over an island's top and out again (K43). The hush is its sign: the
+  island's birds fall silent, then lie flat where they are until it has gone.
 
 **Passing time** (while resting)
 : When every player in the game is resting (sitting or lying, ashore or aboard a boat made fast; L16,
@@ -2202,6 +2236,13 @@ and the sailing word follows once in brackets.
   summit with a flat stone laid toward each island in sight; a standing stone on the west peak with the pole star in its slot;
   a stone basin where the falls' stream rises; a banyan with a room among its roots by that stream; and a fallen frame, a
   cold hearth and a post of days above the far western beach. Not the hill path's shrine or its calm stone.
+
+**New village**, its **camp**, its **sails**, and what **rises**
+: The **new village** (S09, D8; `NewVillage`) is the one the island people raise on their new home: the same eight households,
+  a hearth, a landing, the board, the stall and the loom's shelter. The **camp** is their first days by the landing: one fire
+  and round it the camp's **sails**, each a sail over two spars with mats under it, and what was saved stacked beside. A thing
+  of the village **rises** (`VillageRising`) one at a time through its stages (timber, ground, posts, frame, roof, whole), a
+  plain sum of the clock, the hands ashore and the timber brought. Not the **old camp**, a place on the home island.
 
 **Site built** (`SitePlace`)
 : A major site made as a building to walk into (#1557): its recipe whole, plain and block, the solid boxes a body

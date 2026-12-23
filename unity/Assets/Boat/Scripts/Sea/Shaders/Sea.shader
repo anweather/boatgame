@@ -66,6 +66,8 @@ Shader "Boat/Sea"
 
             float4 _FireAt[4];
             float4 _FogLook;
+            float _FogDrifts;
+            static const float FogWaterShown = 0.35, FogTakesBlue = 0.75, FogWaterNear = 6.0, FogWaterFar = 28.0;
             half4 _FireColor;
 
             TEXTURE2D(_SeaDetail);
@@ -468,7 +470,7 @@ Shader "Boat/Sea"
                 half3 body = _WaterBright * scattered / (absorbed + scattered) * (1.0 - 0.35 * saturate(gust - 1.0)) * (1.0 - 0.3 * max(squall, ruffle));
                 half3 flash = FlashOnWater(p);
                 half3 color = body * (SampleSH(half3(0, 1, 0)) * sqrt(shade) * lerp(1.0, min(cloud, 1.6), 0.55) + sun * light.direction.y * 0.6 + flash * 0.5);
-                float blue = saturate(_SeaBlue), blueOpen = blue * smoothstep(BlueShoal, BlueOpen, depth);
+                float blue = saturate(_SeaBlue) * (1.0 - FogTakesBlue * saturate(_FogDrifts * _FogLook.x)), blueOpen = blue * smoothstep(BlueShoal, BlueOpen, depth);
                 float into = blue > 0.0 ? BlueInto(-n.xz / max(n.y, 0.2), v, light.direction) : 0.0;
                 half3 blueLight = SampleSH(half3(0, 1, 0)) * sqrt(shade) + sun * light.direction.y * 0.6 + flash * 0.5;
                 [branch] if (blue > 0.0) color = lerp(color, BlueWater(blueLight, light.direction.y, into, saturate((_SeaHs * SeaRough(p.xz) - 1.3) / 1.6), max(_StormMurk, over.y * 1.5)), blueOpen);
@@ -545,6 +547,7 @@ Shader "Boat/Sea"
                     light.direction.y) * (1.0 - 0.4 * max(squall, ruffle)), blue);
                 [branch] if (blue > 0.0) color *= lerp(1.0, BlueUnderDark(sky, SampleSH(half3(0, 1, 0)), light.direction.y), blueOpen);
                 [branch] if (blue > 0.0) sky = lerp(sky, BlueSky(sky, blueLight, light.direction.y), blue);
+                sky *= 1.0 - FogWaterShown * _FogDrifts * _FogLook.x * (1.0 - smoothstep(FogWaterNear, FogWaterFar, input.surf.z));
                 color = lerp(color, sky, mirrorShare);
                 float2 swellSlope = input.swell.xy;
                 float swellSteep = max(input.swellSteep, SwellFlattest);

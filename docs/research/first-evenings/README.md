@@ -9,6 +9,31 @@ clock, on the seed's own islands, people, city and weather.
 - One evening, minute by minute: [evening-seed3-careful-two.md](evening-seed3-careful-two.md).
 - Every count, by kind of crew: [counts.md](counts.md).
 
+## Mended since (#1640 to #1643, 2026-12-23)
+
+Everything below this section is the game as it was on 2026-12-22. Four of its faults are mended, and the same 1,200
+evenings were played again after each, every mend on top of the one before:
+
+| | before | a storm stops the hurry (#1640) | only asks a crew can do (#1641) | not what its stall sells (#1642) |
+|---|---|---|---|---|
+| storms that did not stop the hurry | 274 of 274 | 75 of 244 | 41 of 158 | 36 of 161 |
+| the player's minutes from first sign to rain, the middle storm | 4.0 | 14.0 | 14.0 | 13.8 |
+| asks that could not be done when offered | 18% | 18% | 4% | 4% |
+| fetches the asker's own stall could meet | 30% | 30% | 33% | none |
+| earned, bronze and goods at their worth | 331 | 329 | 394 | 373 |
+| spent on goods for asks, an evening | 12.0 | 11.8 | 11.8 | 1.8 |
+| coins held at the end | 174 | 174 | 191 | 192 |
+| the canoe: evenings (middle minute of those) | 81% (113) | 80% (113) | 84% (115) | 83% (114) |
+| the first big buy, the middle of all evenings (minute) | 125 | 125 | 123 | 123 |
+| one ask three times or more | 49% | 48% | 59% | 59% |
+| an hour or more with the coins for the next thing, not to be bought | 80% | 80% | 94% | 93% |
+
+- The hunts' beasts (#1643) change no evening: hunts are off the boards until there is a way to hunt.
+- The canoe's middle minute counts only the evenings it came in, so it rises as slower crews reach it too; the first big
+  buy counts every evening, one without a canoe last.
+- **Worse than before:** the same ask again (49% to 59%), and coins with nothing to spend them on (80% to 93%). Both were
+  expected: there are fewer kinds of ask, and crews reach a canoe's price sooner while the village still has no timber.
+
 ## A typical first evening
 
 1. The raft is built, you cross to the village, and read its first board after about 25 minutes.
@@ -167,5 +192,6 @@ for k in 1 2 3 4; do dotnet $R keep .cache/evenings $k 200 4 & done; wait
 dotnet $R kept .cache/evenings 1 200
 ```
 
-`worlds` lays each seed's islands once (about 40 minutes on 4 cores). `keep` plays all 15 sets of rules (about 20 minutes).
+`worlds` lays each seed's islands once (about 40 minutes on 4 cores). `keep` plays every set of rules still untried in the game (10; about an
+hour on 4 cores), or with a 1 at its end only the game as it is (about 7 minutes).
 A stopped run goes on where it was.

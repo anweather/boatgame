@@ -27,7 +27,8 @@ How a player reads, remembers and finds the way round this city (the five ingred
 - **Edges:** not yet.
 - **Districts, and what sets each apart:** not yet.
 - **Nodes:** not yet.
-- **Landmarks:** not yet.
+- **Landmarks:** *the flagship*, seen from 67 to 79% of the ways of Magoth, Motar and Topath; the *breaking yard*, the *drowned
+  bell* and the *tar boiler*: 85 to 90% see one (measured, C122; nothing changed).
 
 ## Houses for its people
 

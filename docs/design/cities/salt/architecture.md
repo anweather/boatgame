@@ -73,6 +73,7 @@ default to its plan's plot; the kit adds three of its own (the dike market, the 
 | fish landing | 6 x 12 | 5.2 x 11.8, 3.0 high | palm staging on posts from the beach into the shallows: a gutting board and a brine trough on its planks, mullet hung on a rack, a saltbush shade, mooring posts at the water end |
 | dike gatehouse | 6 x 4 | 5.6 x 3.4, 5.6 high | a low arch over a great dike's crossing, a flat roof with a parapet |
 | windcatcher | 3 x 3 | 2.8 x 2.8, 10.3 high | a tall square tower slatted at the top, catching the wind down into a cistern |
+| cistern tower | 6 x 8 | 5.2 x 6.4, 17.9 high | a quarter's own great windcatcher (C122, proposed): a salt-block tower slatted at its head, two bands of the brine's pink round it, over a cistern the pan-workers draw from; laid where many streets see no landmark |
 
 No two of the kit's types are alike in shape past 0.72 (`KitLikeness`; the likeliest, the dyer and the glassblower).
 

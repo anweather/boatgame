@@ -101,6 +101,8 @@ public static class RookeryKit
         r.Block(SolidShape.Dome, Tussock, new Vector3(x0 - 0.1f, high, z0 - 0.1f), new Vector3(x0 + w + 0.1f, high + 1f, z0 + d + 0.1f));
     }
 
+    const float StepHigh = 3.4f, StepDeep = 2.4f;
+
     static void GannetHall(KitRecipe r)
     {
         float w = r.frontage - 1f, x0 = 0.5f, z0 = 2.4f, d = r.depth - z0 - 0.4f, high = 7f;
@@ -126,6 +128,15 @@ public static class RookeryKit
         r.Place(KitBuildings.Furniture(Id, "oil bowl"), x0 + 1.2f, z0 + d - 1f, 0f);
         r.Place(KitBuildings.Furniture(Id, "oil bowl"), x0 + w - 1.2f, z0 + d - 1f, 0f);
         r.Inside = false;
+        float under = high + 1.5f;
+        for (int k = 1; k <= 2; k++)
+        {
+            float half = w * (0.5f - 0.15f * k), to = under + StepHigh, mid = x0 + w * 0.5f;
+            KitBuildings.Slab(r, KitPart.Wall, Guano, new Vector3(mid - half, under, z0), new Vector3(mid + half, to - 0.25f, z0 + StepDeep));
+            KitBuildings.Slab(r, KitPart.Wall, Basalt, new Vector3(mid - half - 0.3f, to - 0.25f, z0 - 0.3f), new Vector3(mid + half + 0.3f, to, z0 + StepDeep + 0.3f));
+            r.Block(SolidShape.Box, Guano, new Vector3(mid - half, under, z0), new Vector3(mid + half, to, z0 + StepDeep));
+            under = to;
+        }
         r.Block(SolidShape.Box, Guano, new Vector3(x0, 0f, z0), new Vector3(x0 + w, high + 1.5f, z0 + d));
         r.Block(SolidShape.Box, Scrub, new Vector3(x0, 3.4f, 0.3f), new Vector3(x0 + w, 4.6f, z0));
     }
@@ -195,13 +206,16 @@ public static class RookeryKit
 
     static void RopeLiftHouse(KitRecipe r)
     {
-        float c = r.frontage * 0.5f, high = 7f, back = r.depth, mid = r.depth * 0.45f, face = 3.4f;
+        float c = r.frontage * 0.5f, high = 12f, back = r.depth, mid = r.depth * 0.45f, face = 3.4f;
         KitBuildings.Slab(r, KitPart.Wall, Guano, new Vector3(0f, 0f, back - 0.3f), new Vector3(r.frontage, face, back));
         KitBuildings.Slab(r, KitPart.Wall, Guano, new Vector3(0.2f, 0f, back - 1.5f), new Vector3(0.6f, 2.2f, back - 1.1f));
         KitBuildings.Slab(r, KitPart.Wall, Guano, new Vector3(r.frontage - 0.6f, 0f, back - 1.5f), new Vector3(r.frontage - 0.2f, 2.2f, back - 1.1f));
         KitBuildings.Slab(r, KitPart.FlatRoof, Basalt, new Vector3(0.2f, 2.2f, back - 1.5f), new Vector3(r.frontage - 0.2f, 2.45f, back - 0.3f));
         foreach (var f in new[] { new Vector3(0.3f, 0f, mid), new Vector3(r.frontage - 0.3f, 0f, mid), new Vector3(c, face, back - 0.15f) })
-            KitParts.Beam(r, Scrub, f, new Vector3(c, high, mid), 0.14f);
+            KitParts.Beam(r, Scrub, f, new Vector3(c, high, mid), 0.2f);
+        KitBuildings.Slab(r, KitPart.FlatRoof, Basalt, new Vector3(c - 0.9f, high - 1.3f, mid - 0.9f), new Vector3(c + 0.9f, high - 1.1f, mid + 0.9f));
+        r.Begin(KitPart.Pitch, Tussock);
+        r.Add(SolidShape.Dome, Tussock, new Vector3(c, high + 0.4f, mid), new Vector3(2.4f, 1.2f, 2.4f), Quaternion.identity);
         KitParts.Lashing(r, new Vector3(c, high - 0.1f, mid), 0.3f);
         KitParts.Beam(r, CityLooks.Rope, new Vector3(c, high - 0.2f, mid), new Vector3(c, 1.4f, mid), 0.03f);
         r.Begin(KitPart.Tub, Scrub);
@@ -210,6 +224,7 @@ public static class RookeryKit
         KitBuildings.Slab(r, KitPart.Footing, Basalt, new Vector3(0.1f, 0f, 0.1f), new Vector3(r.frontage - 0.1f, 0.12f, back - 1.5f));
         r.Door(c, 1.6f, 2.4f, 0.4f);
         r.Block(SolidShape.Pyramid, Scrub, new Vector3(0.3f, 0f, mid - 0.6f), new Vector3(r.frontage - 0.3f, high, back - 0.3f));
+        r.Block(SolidShape.Cone, Tussock, new Vector3(c - 1.2f, high - 0.2f, mid - 1.2f), new Vector3(c + 1.2f, high + 1f, mid + 1.2f));
         r.Block(SolidShape.Box, Guano, new Vector3(0f, 0f, back - 1.5f), new Vector3(r.frontage, face, back));
     }
 

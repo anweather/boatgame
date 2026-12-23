@@ -229,7 +229,7 @@ Shader "Hidden/Boat/Cloud Pass"
                 float3 night = SilverSky(d, sun, a.air + (_Night.x > 0.001 ? NightGlowAt(d) : 0.0));
                 float look = floor(i.positionCS.y);
                 float4 c = CloudsAndRain(d, sun, float2(i.positionCS.x, look), (look + 0.5) / _HazeLine.z, a.air);
-                return float4(SkySeen(a, d, sun, night, c, 1.0, (half3)_HazeGrey.rgb, RainCurtainsOnTheLine(d)), 1.0);
+                return float4(SkySeen(a, d, sun, night, c, 1.0, (half3)(_HazeGrey.rgb * FogLit(d, sun)), RainCurtainsOnTheLine(d)), 1.0);
             }
             ENDHLSL
         }
@@ -274,7 +274,7 @@ Shader "Hidden/Boat/Cloud Pass"
             float4 Fields(Varyings i) : SV_Target
             {
                 float2 xz = i.uv * FieldsSpan;
-                return float4(FootprintsRound(xz * GatherScale + GatherShift, 24000.0), Swells(xz), 0.0);
+                return float4(FootprintsRound(xz * GatherScale + GatherShift, 24000.0), Swells(xz), FootprintsRound(xz * SplitScale + SplitShift, 24000.0).r);
             }
             ENDHLSL
         }

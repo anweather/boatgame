@@ -26,7 +26,9 @@ How a player reads, remembers and finds the way round this city (the five ingred
 - **Edges:** not yet.
 - **Districts, and what sets each apart:** not yet.
 - **Nodes:** not yet.
-- **Landmarks:** not yet.
+- **Landmarks:** *the rib hall*, 19 m, seen from 71 to 92% of the streets of Rik, Perinen and Mawas, and the *spine slip* and
+  *try-works* by the water: 88, 89 and 97% see one (measured, C122; nothing changed). Gap: one gate of three in Rik and
+  in Mawas sees none.
 
 ## Its people and its houses
 

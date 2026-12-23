@@ -92,6 +92,7 @@ public static class CottageDress
     {
         foreach (var h in houses)
         {
+            if (h.kit != null) continue;
             var below = Below(h, height);
             if (h.walling is VillageWalling.Rubble or VillageWalling.RubbleAndLog) Faces(s, h, below, h.walling == VillageWalling.RubbleAndLog ? Mathf.Min(h.eaves, LogFrom) : h.eaves);
             else Faces(s, h, below, Boards(h.walling) ? PlinthUnderBoards : PlinthUnderWash);

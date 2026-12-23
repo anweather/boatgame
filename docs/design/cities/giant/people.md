@@ -23,8 +23,8 @@ pens, the scale-curers at the racks, the well-keepers of the blowhole. Only here
 ## What they care about and what they fear
 
 They care about the giant's sleep above all. A lashing that bites, a fire on bare hide, a stake driven in, a loud quarrel
-on the brow: each is a wrong to the giant and a danger to everyone. They fear its waking, which the field guide names as
-the hunter: "the giant itself, if woken". They do not fear the hour: the hour is the giant turning in its sleep, and they
+on the brow: each is a wrong to the giant and a danger to everyone. They fear its waking above any
+beast. They do not fear the hour: the hour is the giant turning in its sleep, and they
 know its signs. They fear strangers who do not know them.
 
 ## What they are proud of
