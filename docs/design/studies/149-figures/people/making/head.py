@@ -234,7 +234,7 @@ def brows(p, d, colour):
     old = max(0, p['age'] - .45) / .55
     for c, r in d['fr']['eyes']:
         sg = np.sign(c[0])
-        pts = [(c[0] + sg * r * x, c[2] + r * y) for x, y in ((-1.12, 1.36), (-.35, 1.60), (.65, 1.76 - .12 * old), (1.48, 1.44 - .30 * old))]
+        pts = [(c[0] + sg * r * x, c[2] + r * y) for x, y in ((-1.12, 1.36 + .22 * p.get('gentle', 0)), (-.35, 1.60 + .07 * p.get('gentle', 0)), (.65, 1.76 - .12 * old), (1.48, 1.44 - .30 * old))]
         out.append(ribbon(d, pts, np.array([.75, 1, .85, .25]) * thick, np.array([.004, .0055, .0045, .002]) * (1.25 if old else 1), colour))
     return join(out)
 

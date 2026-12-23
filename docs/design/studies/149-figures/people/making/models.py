@@ -1,5 +1,6 @@
 import json, struct, sys
 from pose import *
+import crowd as K
 
 UNITY = {'Root': 'Root', 'pelvis': 'Hips', 'spine_01': 'Spine', 'spine_02': 'Chest', 'spine_03': 'UpperChest', 'neck_01': 'Neck', 'head': 'Head'}
 for q, side in (('l', 'Left'), ('r', 'Right')):
@@ -86,8 +87,18 @@ def primitive(out, q, colours, targets, material):
     return p
 
 
+def named():
+    people, own = dict(folk.P), K.crowd()
+    for i, p in enumerate(own):
+        key = p['trade'].lower() if p['age'] > 0 else f"child {sum(q['age'] < 0 for q in own[:i + 1])}"
+        people[key] = p
+        people[key + ' in own clothes'] = dict(p, dress=K.abroad(p, i))
+    return people
+
+
 def write(name, path):
-    near, far = person(name, morphs=True), person(name, far=True)
+    who = named()[name]
+    near, far = person(name, p=who, morphs=True), person(name, p=who, far=True)
     p, d = near['p'], near['d']
     J = d['J']
     out = File()
@@ -118,7 +129,7 @@ def write(name, path):
             dict(name='Cloth', doubleSided=True, pbrMetallicRoughness=dict(metallicFactor=0, roughnessFactor=.85)),
             dict(name='Eye', pbrMetallicRoughness=dict(metallicFactor=0, roughnessFactor=.25))]
     meshes, tops = [], []
-    numbers = list(folk.FACE_NUMBERS)
+    numbers = list(folk.LOOKS) + list(folk.FACE_NUMBERS)
 
     def mesh(title, qs, names):
         prims = []
@@ -131,31 +142,34 @@ def write(name, path):
         e = dict(name=title, primitives=prims)
         if names:
             e['weights'] = [0.] * len(names)
-            e['extras'] = dict(targetNames=[n if n in ('Smile', 'UnderHat') else n.capitalize() for n in names])
+            e['extras'] = dict(targetNames=[n if n in ('Smile', 'UnderHat', 'Seated', *folk.LOOKS) else n.capitalize() for n in names])
         meshes.append(e)
         nodes.append(dict(name=title, mesh=len(meshes) - 1, skin=0))
         tops.append(len(nodes) - 1)
 
     P_ = near['parts']
-    head = [(P_['skin'], 0)] + [(P_[a], 3 if a == 'eyes' else 0) for a in ('teeth', 'brows', 'lines', 'beard', 'eyes') if a in P_]
+    head = [(P_['skin'], 0)] + [(P_[a], 3 if a == 'eyes' else 0) for a in ('teeth', 'brows', 'lines', 'marks', 'beard', 'eyes') if a in P_]
     mesh('Body', head, ['Smile'] + numbers)
-    mesh('Hair', [(P_['hair'], 0)], ['UnderHat'] + numbers)
-    if 'tail0' in P_:
-        mesh('Braid', [(P_['tail0'], 0)], [])
-    for a, title in (('shirt', 'Shirt'), ('lower', 'Shorts' if p['wear'] == 'shorts' else 'Wrap'), ('sash', 'Sash')):
-        mesh(title, [(P_[a], 1 if P_[a].dye else 2)], [])
+    if 'hair' in P_:
+        mesh('Hair', [(P_['hair'], 0)], ['UnderHat'] + numbers)
+    tails = [P_[a] for a in P_ if a.startswith('tail')]
+    if tails:
+        mesh('Braid', [(join(tails), 0)], [])
+    for a, title in (('shirt', p.get('top', 'shirt').capitalize()), ('lower', 'Skirt' if p.get('top') == 'robe' else p['wear'].capitalize()), ('over', 'Sheepskin'), ('feet', p.get('feet', '').capitalize()), ('sash', 'Sash')):
+        if a in P_:
+            mesh(title, [(P_[a], 1 if P_[a].dye else 2)], ['Seated'] if 'Seated' in P_[a].morphs else [])
     for a, tag in ((P_['hat'], ''), ):
         band = (np.abs(a.C - crew).max(1) < 1e-6)
-        mesh('Hat', [(a.only(~band), 0), (a.only(band), 1)], numbers)
+        mesh(p.get('on', 'hat').capitalize(), [(a.only(~band), 0)] + ([(a.only(band), 1)] if band.any() else []), numbers)
     F_ = far['parts']
     band = np.abs(F_['hat'].C - crew).max(1) < 1e-6
     plain = [F_[a] for a in ('skin', 'hair', 'beard', 'eyes') if a in F_]
     for q in plain:
         q.S, q.morphs = np.zeros_like(q.V), {}
-    dyed = [q for a, q in F_.items() if q.dye] + [F_['hat'].only(band)]
-    cloth = [q for a, q in F_.items() if a in ('shirt', 'lower') and not q.dye]
+    dyed = [q for a, q in F_.items() if q.dye] + ([F_['hat'].only(band)] if band.any() else [])
+    cloth = [q for a, q in F_.items() if a in ('shirt', 'lower', 'over', 'feet') and not q.dye]
     mesh('Far', [(join(plain + [F_['hat'].only(~band)]), 0), (join(dyed), 1)] + ([(join(cloth), 2)] if cloth else []), [])
-    facts = dict(person=folk.NAMES[name], height=p['height'], trianglesNear=count(near), trianglesFar=count(far), numbers=p['face'], base='MakeHuman core assets, CC0')
+    facts = dict(person=p.get('trade') or folk.NAMES[name], height=p['height'], trianglesNear=count(near), trianglesFar=count(far), numbers=p['face'], base='MakeHuman core assets, CC0')
     doc = dict(asset=dict(version='2.0', generator='boat game people, making/models.py', copyright='CC0: shaped on MakeHuman core assets'), scene=0, scenes=[dict(nodes=[0] + tops)], nodes=nodes, meshes=meshes,
                skins=[skin], materials=mats, accessors=out.accessors, bufferViews=out.views, buffers=[dict(byteLength=len(out.blob))], extras=facts)
     text = json.dumps(doc, separators=(',', ':')).encode()

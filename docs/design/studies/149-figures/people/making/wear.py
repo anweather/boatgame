@@ -874,7 +874,7 @@ def head_moves(d, a, q, moves):
     if a == 'eyes':
         gs = [mh.GV[f'helper-{s}-eye'] for s in 'lr']
         left = (q.V[:, 0] > 0)[:, None]
-        back = lambda n: np.array([0, d['fr']['eyes'][0][1] * .16, 0]) * (n == 'Blink')
+        back = lambda n: np.array([0, d['fr']['eyes'][0][1] * .30, 0]) * (n == 'Blink')
         return {n: np.where(left, D[gs[0]].mean(0), D[gs[1]].mean(0)) + back(n) for n, D in moves.items()}
     at = [full(d).bary(v) for v in q.V]
     at = (np.array([i for i, _ in at]), np.array([w for _, w in at]))

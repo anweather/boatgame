@@ -3,7 +3,9 @@
 The user chose "Combination between G and D" on 2026-12-22, from [eight figures](../second/all-eight.jpg): the sturdy sailor and
 the faceted one. These are the sturdy sailor's people cut from flat planes, like the game's rocks and huts.
 
-**Look first at [the family](family.jpg), then [the faces](faces.jpg).**
+**Look first at [the crowd](crowd.jpg), then [every face](crowd-faces.jpg).** The first family of ten came before them; the user asked
+for more variety of people, from the far north to the far south. How that is done is under [The crowd](#the-crowd) below. The rest of this page is
+the first ten, whose style, bodies and making are unchanged. The hat (a shorter brim, tipped back) and the seated shorts have changed since their sheets and models were made.
 
 | Sheet | What it shows |
 |---|---|
@@ -15,6 +17,73 @@ the faceted one. These are the sturdy sailor's people cut from flat planes, like
 | [beside-the-hut.jpg](beside-the-hut.jpg) | The pair beside the game's own hut and rocks |
 | [eight-numbers.jpg](eight-numbers.jpg) | What each face number does, and ten strangers made from numbers alone |
 | [near-and-far.jpg](near-and-far.jpg) | The near figure and the far one |
+
+## The crowd
+
+| Sheet | What it shows |
+|---|---|
+| [crowd.jpg](crowd.jpg) | All thirty at one scale, far north at the left, far south at the right, in the clothes of home |
+| [crowd-where-they-live.jpg](crowd-where-they-live.jpg) | The same line, dressed for where they live |
+| [crowd-faces.jpg](crowd-faces.jpg) | Every face at rest |
+| [households.jpg](households.jpg) | Three households, and how the children take after both parents |
+| [home-village.jpg](home-village.jpg) | The home village's 24, from a seed |
+| [looks.jpg](looks.jpg) | Rest, smile, laugh, eyes shut, worry, surprise and strain on four faces |
+| [on-the-raft.jpg](on-the-raft.jpg) | Five of them at noon, in a low sun and beside the hut |
+| [places.jpg](places.jpg) | Five places, from one that leans one way to a great port |
+
+Twelve women and twelve men, five of them old, and six children. Skin: ten fair, ten in the middle, ten dark.
+
+### The numbers that hold it
+
+Beside the eight face numbers there were (jaw, length, full, nose, nostrils, bridge, brow, lips):
+
+- **Eight more for the face**, from -1 to 1: `root` (how high the nose starts between the eyes), `tip`, `cheek` (cheekbones), `set` (eyes close or apart), `open`, `tilt`, `fold`
+  (the fold of the lid), `ears`.
+- **Three shares, `base`**, that add up to 1: how much of each of MakeHuman's three head shapes is in the person. It is a starting shape only; the sixteen numbers do the rest.
+- **Skin: two.** `tone` from 1 (very pale) to 10 (very dark), ten steps after the Monk Skin Tone scale, a little warmer than its swatches so they stand in sunlight; `warm` from cool to warm.
+- **Eyes: one colour of seven. Hair: `curl`** from 0 (straight) to 4 (coiled), one colour of fourteen, one way of nineteen, one of six beards or none.
+- **The body: four**, beside height, muscle and fat: `shoulders`, `chest`, `waist`, `hips`. The women's shirts now sit closer, so the builds show.
+- **Marks, if any:** freckles, a tan line, a scar, lines of weather.
+
+All are in [`making/crowd.py`](making/crowd.py), a person a line.
+
+### Kin
+
+`child_of` takes each number from between the parents', at a different point for each number and each child, and adds a little of its own. Hair and eyes lean to the darker parent's. Two parents
+from two far places give children between them, and brothers and sisters differ. A grandparent is drawn first and the parent is moved half way towards them.
+
+### A place, by one setting
+
+`born(lat, mixture, ...)` draws a person from two facts of the place: how far north it lies (1 at the ice wall, 0 at the sand coast) and **`mixture`, from 0 to 1**. The people of twelve
+stretches of coast are held as numbers. Low mixture draws mostly from the coasts at that latitude; high mixture reaches over the whole world and gives more people of mixed family.
+Even at 0 about one in eight comes from anywhere, so no place is all alike. The home village is 0.85, a great port 1, a far village about 0.05.
+
+`village(seed)` gives the home village's 24 by the households and ages in `HomeVillageData` (11 grown, 5 old, 8 children). It is seed 30, chosen from sixty for an even spread; another seed is another village.
+
+### Clothes by climate
+
+In the same cut and colours, with the sash and the crew's colour on all. **North:** a wool jersey, long trousers or a long wrap, boots, a knitted cap or a hood, a sheepskin where it is coldest.
+**South:** a long loose robe, a cloth tied over the head and neck, sandals. **Between:** the clothes of home, with longer sleeves to the north. `abroad` in `crowd.py` picks them by latitude alone.
+
+### The counts
+
+Over all thirty in both sets of clothes and the 24 of the village: near 7,470 triangles at most, far 1,971 at most, dressed and with a hat. A person who would go over gets fewer locks of hair (`MOST` in `making/wear.py`).
+
+### The models
+
+Six of the thirty are in `models/`, each 1.4 to 1.9 MB: [`ice-cutter-in-own-clothes`](models/ice-cutter-in-own-clothes.glb), [`sled-maker`](models/sled-maker.glb), [`boatwright`](models/boatwright.glb),
+[`healer`](models/healer.glb), [`grower-in-own-clothes`](models/grower-in-own-clothes.glb), [`child-3`](models/child-3.glb). They have what the ten have, and also: the eight new face numbers; the looks `Blink`, `Worry`, `Surprise`,
+`Effort` and `Laugh` beside `Smile`; and `Seated` on the shorts, which lays the cloth on the thigh. `python3 making/models.py "<trade>"` writes any other, and `"<trade> in own clothes"` dresses them for where they live.
+Age, build, base shape, skin and hair are not shapes in the file: they are set when a person is made.
+
+### What is weak in the crowd
+
+- **Long hair** (the boatwright, the herder, the sailmaker, the grower's locs) hangs in slabs beside the face, and locs do not yet read as locs from the front.
+- **Straining** still looks a little like a grin, and an old face can show a dark speck at the lip in a full laugh.
+- **The head cloth and robe together** are the clothes closest to a real people's. They are dyed plain colours, with no cord or ring, for that reason. It is worth a look by someone who wears such clothes.
+- **Fair skin in full noon sun** is close to white in Blender's light; the game's own light will need a look.
+- **A face under the hat at noon** can now be read, but it is still in shade; the game's own light must lift the shadow side the rest of the way.
+- Nothing was tried in Unity.
 
 ## How far to go: half way
 
@@ -114,7 +183,7 @@ was not run and does not ship. Hair, eyes, brows, teeth, lines and hats are our 
 
 ## Making them again
 
-Python 3.13, `pip install bpy pillow` (made with bpy 5.3.1):
+The crowd's sheets: `making/crowd.sh`, after the first line below. Python 3.13, `pip install bpy pillow` (made with bpy 5.3.1):
 
 ```
 python3 ../second/making/fetch.py

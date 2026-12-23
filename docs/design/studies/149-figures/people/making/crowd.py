@@ -13,7 +13,7 @@ def one(trade, sex, age, height, lat, skin, base, hair, style, curl, iris, face,
     male = sex == 'male'
     p = dict(trade=trade, sex=sex, age=age, height=height, lat=lat, tone=skin, warm=warm, skin=tone(skin, warm), base=base, hair=hair, style=style, curl=curl, iris=iris, face=face,
              muscle=muscle, fat=fat, body=body or {}, beard=beard, crew=crew, hand=1.20 if male else 1.13, wear='shorts' if male else 'wrap', cloth=('crew', 'cream'),
-             weather=2 if age > .75 else min(1, max(0, age * 1.6)), cinch=.45 if male else .75, loose=1. if male else .62, soft=0. if male or age < 0 else .9 if age < .75 else .5)
+             weather=2 if age > .75 else min(1, max(0, age * 1.6)), cinch=.45 if male else .75, loose=1. if male else .62, gentle=1, soft=0. if male or age < 0 else .9 if age < .75 else .5)
     if age < 0:
         p.update(browk=.8, hand=1.09, weather=0, cinch=.5, loose=.8)
     p.update(k)
@@ -29,18 +29,18 @@ def b(shoulders=0, chest=0, waist=0, hips=0):
 
 
 GROWN = {
-    'ice cutter': one('Ice cutter', 'male', .34, 1.84, .99, 1.6, (0, .1, .9), 'red', 'swept', 1, 'blue', f(.9, .2, .1, .6, 0, -.3, .9, -.4, .7, .5, -.2, -.1, -.3, -.3, -.6, .5), .95, .74, b(.6), -.6, 'full', 'red', freckles=26, tan=.5, seed=2),
+    'ice cutter': one('Ice cutter', 'male', .34, 1.84, .99, 1.6, (0, .1, .9), 'red', 'swept', 1, 'blue', f(.9, .2, .1, .6, 0, -.3, .9, -.4, .7, .5, -.2, -.1, -.3, -.3, -.6, .5), .95, .74, b(.6), -.1, 'full', 'red', freckles=26, tan=.5, seed=2),
     'net mender': one('Net mender', 'female', 1., 1.50, .97, 2.6, (0, .8, .2), 'white', 'bun', 0, 'brown', f(.3, -.7, .4, -.1, .3, -.5, -.3, -.3, -.7, .5, 1., .3, -.6, .2, .6, .3), .5, .72, b(-.3, .5, .8, .3), .3, None, 'blue', stoop=.9, cloth=('moss', 'crew'), long=.9),
     'sled maker': one('Sled maker', 'female', .24, 1.62, .95, 3.3, (0, 1., 0), 'black', 'plaits', 0, 'black', f(.2, -.5, .5, -.4, .1, -.5, -.6, .3, -.9, .2, 1.1, .4, -.7, .7, 1., -.3), .8, .66, b(.3, 0, .1, .1), .4, None, 'red', cloth=('cream', 'crew')),
-    'pilot': one('Pilot', 'female', .30, 1.80, .92, 1.2, (0, 0, 1.), 'pale', 'tail', 0, 'grey', f(.5, .9, -.8, .5, -.7, .5, .3, -.5, .9, -.5, -.3, -.3, 0, -.4, -.8, .1), .72, .30, b(.2, -.7, -.5, -.3), -.8, None, 'blue', wear='shorts', cloth=('cream', 'crew'), freckles=12, tan=.35),
+    'pilot': one('Pilot', 'female', .30, 1.80, .92, 1.2, (0, 0, 1.), 'pale', 'braid', 0, 'grey', f(-.1, .8, -.7, .4, -.7, .4, -.3, -.5, .9, -.5, -.3, -.3, 0, -.4, -.8, .1), .72, .30, b(.2, -.7, -.5, -.3), -.2, None, 'blue', wear='shorts', cloth=('cream', 'crew'), freckles=12, tan=.35),
     'herder': one('Herder', 'male', .52, 1.70, .88, 3.0, (0, .5, .5), 'ash', 'waves', 1, 'green', f(.3, .1, -.4, .2, .2, .2, .2, -.5, -.2, -.3, .9, .2, -.9, .6, .5, .4), .72, .42, b(.1), .5, 'moustache', 'blue', cloth=('ochre', 'crew'), scar=('brow', -1), tan=.4),
     'cooper': one('Cooper', 'male', 1., 1.74, .84, 2.0, (0, 0, 1.), 'white', 'fringe', 0, 'blue', f(.6, .4, .3, 1., .5, .3, .8, -.6, .5, .6, -.4, -.2, -.3, -.7, -.7, .9), .66, .66, b(.2, 0, .7), -.4, 'long', 'red', stoop=.5, wear='wrap', long=.85, cloth=('cream', 'crew')),
     'baker': one('Baker', 'female', .20, 1.60, .78, 2.3, (0, .05, .95), 'chestnut', 'waves', 1, 'hazel', f(-.3, -.8, 1., -.1, .2, -.8, -.6, .3, 0, 1., .2, .1, .6, 0, -.4, -.4), .55, .95, b(.1, .9, .7, .9), .1, None, 'blue', freckles=30, seed=7, cloth=('cream', 'crew'), cinch=.6, loose=.8),
     'carpenter': one('Carpenter', 'male', .16, 1.78, .70, 3.4, (.05, .05, .9), 'dark', 'short', 1, 'green', f(.6, .3, -.3, .5, -.2, .6, .8, 0, .9, -.3, .2, -.6, 0, .2, -.8, 0), .85, .42, b(.5, .2, -.4), .5, 'stubble', 'red', browk=1.25, cloth=('cream', 'crew')),
     'cook': one('Cook', 'male', .32, 1.66, .60, 4.1, (0, .95, .05), 'black', 'crop', 0, 'black', f(.5, -.9, 1., .1, .7, -.4, 0, .4, -.8, .7, .4, .3, -.5, .2, .9, .1), .66, 1., b(0, .3, 1.), .7, 'chin', 'red', wear='wrap', long=.55, cloth=('cream', 'crew')),
-    'weaver': one('Weaver', 'female', .34, 1.68, .64, 4.0, (.1, 0, .9), 'dark', 'curls', 2, 'hazel', f(.1, .5, -.4, .9, -.1, .9, .3, .5, 1., -.6, 0, -.4, .4, .1, -.7, .2), .6, .52, b(-.2, .6, -.6, .8), .8, None, 'blue', volume=1.5, browk=1.35, cloth=('crew', 'cream'), long=.85),
+    'weaver': one('Weaver', 'female', .34, 1.68, .64, 4.0, (.1, 0, .9), 'dark', 'curls', 2, 'hazel', f(-.3, .3, -.4, .5, -.1, .7, -.2, .6, 1., -.6, .1, -.3, .5, .1, -.7, .1), .6, .52, b(-.2, .6, -.6, .8), .8, None, 'blue', volume=1.5, browk=1.15, cloth=('crew', 'cream'), long=.85),
     'lamp keeper': one('Lamp keeper', 'female', .94, 1.52, .57, 4.6, (.05, .95, 0), 'grey', 'bob', 0, 'black', f(-.4, -.2, -.4, -.4, .4, -.5, -.6, .1, -.8, .3, .6, .2, -.4, .3, .8, 0), .5, .34, b(-.5, -.5, 0, -.2), .8, None, 'red', stoop=.4, bangs=True, cloth=('plum', 'crew'), long=.95),
-    'sailmaker': one('Sailmaker', 'female', .42, 1.64, .53, 5.3, (0, .7, .3), 'black', 'long', 0, 'brown', f(.6, .1, .2, .8, .4, .9, .3, -.2, .5, -.3, 1., .1, -.5, .1, .3, .3), .78, .66, b(.4, .4, .4, .1), .5, None, 'blue', cloth=('ochre', 'crew')),
+    'sailmaker': one('Sailmaker', 'female', .42, 1.64, .53, 5.3, (0, .7, .3), 'black', 'long', 0, 'brown', f(.2, .1, .2, .6, .4, .8, 0, .1, .5, -.3, 1., .1, -.5, .1, .3, .3), .78, .66, b(.4, .4, .4, .1), .5, None, 'blue', cloth=('ochre', 'crew')),
     'boatwright': one('Boatwright', 'male', .30, 1.82, .48, 5.8, (.35, .6, .05), 'black', 'waves', 1.5, 'brown', f(1., -.2, .7, .6, 1., -.1, .6, .8, -.4, .7, .5, .4, .1, 0, 0, .1), 1., .78, b(.6, .3, .3), .4, 'short', 'blue', loose=.85, cloth=('crew', 'cream')),
     'trader': one('Trader', 'male', .56, 1.73, .42, 5.1, (.15, 0, .85), 'pepper', 'swept', 2, 'amber', f(.2, .5, -.2, 1., 0, 1.1, .7, .2, .8, -.9, 0, -.5, .1, -.3, -.6, .5), .62, .64, b(0, 0, .5), .9, 'full', 'red', browk=1.4, wear='wrap', long=.8, cloth=('cream', 'crew')),
     'diver': one('Diver', 'male', .10, 1.67, .38, 6.2, (.25, .75, 0), 'black', 'topknot', .5, 'brown', f(-.1, 0, -.5, -.1, .7, -.4, 0, .7, -.7, .4, .7, .3, .1, .5, .5, -.2), .85, .26, b(.5, .2, -.8), .5, None, 'blue', cloth=('crew', 'cream')),

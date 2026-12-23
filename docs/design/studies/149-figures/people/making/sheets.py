@@ -120,5 +120,85 @@ def numbers():
     s.save('eight-numbers')
 
 
-for a in sys.argv[1:] or ['strengths', 'family', 'faces', 'poses', 'crew', 'nearfar', 'beside', 'numbers']:
+MOST = 880000
+
+
+def crowd():
+    for k, name, title, line in (('home', 'crowd', 'The crowd', 'Thirty people at one scale, from the far north at the left to the far south at the right, all in the clothes of home.'),
+                                 ('own', 'crowd-where-they-live', 'The same thirty, dressed for where they live', 'Wool, boots and hoods in the north; the clothes of home in the middle; long robes, head cloths and sandals in the south. The sash and the crew\'s colour stay on all.')):
+        im = picture('crowd_' + k)
+        s = Sheet(im.size[0], 84 + im.size[1], title, line)
+        s.put(im, 0, 84)
+        s.save(name, MOST)
+
+
+def rest():
+    sys.path.insert(0, HERE)
+    import crowd as K
+    s = Sheet(6 * 384 - 4, 84 + 5 * 416 - 4, 'Every face at rest', 'From the far north, top left, to the far south, bottom right. One set of points for all thirty, moved by numbers.')
+    for i, p in enumerate(K.crowd()):
+        s.put(fit(picture(f'rest_{i}'), 380), i % 6 * 384, 84 + i // 6 * 416, p['trade'])
+    s.save('crowd-faces', MOST)
+
+
+def households():
+    s = Sheet(1860, 84 + 3 * 560 - 10, 'Three households', 'Each child\'s numbers lie between the parents\', with a little of its own. Brothers and sisters get different shares.')
+    who = [['Father', 'Mother', 'Daughter', 'Son'], ['Father', 'Mother', 'Son', 'Daughter'], ['Father', 'Mother', 'Her mother', 'Daughter', 'Son']]
+    for k, names in enumerate(who):
+        y = 84 + k * 560
+        s.put(picture(f'home_{k}'), 0, y)
+        w = 316
+        for i, n in enumerate(names):
+            im = fit(picture(f'home_{k}_{i}'), w).crop((0, 30, w, 30 + 258))
+            young = n in ('Son', 'Daughter')
+            across = sum((m in ('Son', 'Daughter')) == young for m in names[:i])
+            s.put(im, 904 + across * 320, y + young * 262, n, 14)
+    s.save('households', MOST)
+
+
+def village():
+    s = Sheet(2400, 84 + 2 * 562 - 4, 'The home village\'s twenty-four', 'By household and age as the game has them, made from a seed. Nobody here was shaped by hand.')
+    names = ['A grower\'s family and a grandmother', 'A weaver and her mother', 'An old net-mender', 'A fisher\'s family', 'Two young fishers', 'The boatwright\'s family', 'An old couple', 'A family who fish the reef on foot']
+    import crowd as K
+    homes = K.village()
+    for k in (0, 1):
+        s.put(picture(f'village_{k}'), 0, 84 + k * 562)
+        wide = [sum(.60 if p['age'] < 0 else .74 for p in h) for _, h in homes[k * 4:k * 4 + 4]]
+        whole, x = sum(wide) + .9, 0
+        scale = 520 / 2.24
+        for j, w in enumerate(wide):
+            at = 1200 + (x + w / 2 - whole / 2) * scale
+            t = names[k * 4 + j]
+            s.d.text((at - s.d.textlength(t, font=font(17)) / 2, 84 + k * 562 + 526), t, font=font(17), fill=INK)
+            x += w + .30
+    s.save('home-village', MOST)
+
+
+def looks():
+    s = Sheet(7 * 334 - 4, 84 + 4 * 359 - 4, 'Seven looks on four faces', 'Each is one shape that can be turned up from nothing to full, on every face alike.')
+    for k in range(4):
+        for i, n in enumerate(['At rest', 'Smiling', 'Laughing', 'Eyes shut', 'Worried', 'Surprised', 'Straining']):
+            s.put(picture(f'look_{k}_{i}'), i * 334, 84 + k * 359, n if k == 0 else None)
+    s.save('looks', MOST)
+
+
+def deck():
+    s = Sheet(2404, 84 + 844 + 840, 'On the raft and beside the hut', 'Four in the shorter hat, tipped back, so the face is lit at noon. The hut and rock are the game\'s own shapes; the light, sea and sand are Blender\'s.')
+    s.put(picture('deck_nor'), 0, 84, 'Noon')
+    s.put(picture('deck_low'), 1204, 84, 'Low sun')
+    s.put(picture('by_the_hut'), 452, 84 + 844, 'Beside the hut')
+    s.save('on-the-raft', MOST)
+
+
+def places():
+    s = Sheet(10 * 180 + 0, 84 + 5 * 226, 'One setting: how mixed a place is', 'Ten people each, drawn from a seed by how far north the place lies and by one number from 0 to 1.')
+    for k, n in enumerate(['A far northern village, 0.05', 'A far southern village, 0.05', 'A small island near home, 0.05', 'The home village, 0.85', 'A great port, 1']):
+        y = 84 + k * 226
+        s.d.text((14, y + 4), n, font=font(17, True), fill=INK)
+        for i in range(10):
+            s.put(fit(picture(f'place_{k}_{i}'), 178), i * 180, y + 30)
+    s.save('places', MOST)
+
+
+for a in sys.argv[1:] or ['strengths', 'family', 'faces', 'poses', 'crew', 'nearfar', 'beside', 'numbers', 'crowd', 'rest', 'households', 'village', 'looks', 'deck', 'places']:
     globals()[a]()

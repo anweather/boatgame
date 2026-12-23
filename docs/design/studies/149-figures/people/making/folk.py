@@ -51,8 +51,8 @@ _U = 'expression/units/african/'
 LOOKS = {
     'Blink': {_U + 'eye-#-closure': 1.},
     'Worry': {_U + 'eyebrows-#-inner-up': 2.2, 'eyebrows/eyebrows-angle-up': .5, _U + 'mouth-depression': .7, _U + 'mouth-depression-retraction': .35, _U + 'eye-#-opened-up': .15, _U + 'mouth-part-later': .2},
-    'Surprise': {_U + 'eyebrows-#-up': 1.5, _U + 'eye-#-opened-up': .9, _U + 'mouth-open': .55, _U + 'mouth-pursing': .3},
-    'Effort': {_U + 'eyebrows-#-down': .6, _U + 'eye-#-slit': .9, _U + 'mouth-retraction': 1.1, _U + 'mouth-upward-retraction': .35, _U + 'mouth-part-later': .5, _U + 'nose-#-dilatation': .8, 'cheek/*-cheek-trans-up': .4},
+    'Surprise': {_U + 'eyebrows-#-up': 1., _U + 'eyebrows-#-inner-up': 1.2, _U + 'eye-#-opened-up': .9, _U + 'mouth-open': .55, _U + 'mouth-pursing': .3},
+    'Effort': {_U + 'eyebrows-#-down': 1., _U + 'eye-#-slit': 1., _U + 'mouth-retraction': .6, _U + 'mouth-depression-retraction': .5, _U + 'mouth-upward-retraction': .45, _U + 'mouth-part-later': .5, _U + 'nose-#-dilatation': .8, 'cheek/*-cheek-trans-up': .4},
     'Laugh': {_U + 'mouth-corner-puller': 1.1, _U + 'mouth-upward-retraction': .5, _U + 'mouth-open': .60, _U + 'eye-#-slit': .85, _U + 'eyebrows-#-up': .35, 'cheek/*-cheek-volume-incr': .4, 'cheek/*-cheek-trans-up': .5, 'mouth/mouth-dimples-in': .5},
 }
 STYLE = {'eyes/*-eye-scale-incr': .75, 'eyes/*-eye-height2-incr': .45, 'expression/units/african/eye-#-opened-up': .65,
@@ -67,7 +67,7 @@ SMILE = {'expression/units/african/mouth-upward-retraction': .45, 'expression/un
 HAIR = {'black': (.085, .068, .062), 'brown': (.15, .10, .075), 'dark': (.115, .085, .072), 'grey': (.44, .425, .41), 'white': (.80, .78, .74), 'pepper': (.24, .22, .21),
         'chestnut': (.27, .145, .085), 'auburn': (.38, .155, .08), 'red': (.62, .265, .105), 'light brown': (.41, .28, .18), 'sandy': (.60, .44, .28), 'fair': (.76, .60, .37), 'pale': (.86, .75, .55), 'ash': (.50, .42, .33)}
 IRIS = {'black': (.12, .07, .045), 'brown': (.27, .15, .075), 'amber': (.45, .27, .09), 'hazel': (.40, .32, .15), 'green': (.30, .43, .27), 'grey': (.43, .50, .53), 'blue': (.33, .46, .57)}
-TONES = np.array([(.955, .835, .765), (.935, .795, .705), (.905, .750, .635), (.855, .680, .545), (.770, .580, .440), (.655, .470, .340), (.525, .360, .255), (.400, .265, .190), (.295, .195, .148), (.215, .147, .120)])
+TONES = np.array([(.945, .825, .740), (.930, .790, .692), (.905, .750, .635), (.855, .680, .545), (.770, .580, .440), (.655, .470, .340), (.525, .360, .255), (.400, .265, .190), (.295, .195, .148), (.215, .147, .120)])
 
 
 def tone(t, warm=0.):
@@ -126,7 +126,7 @@ def body_of(p, look=None):
                 *[(number(n, k), 1) for n, k in p['face'].items()], *[(number(n, k, BODY_NUMBERS), 1) for n, k in p.get('body', {}).items()])
     head = (1.12, 1.12, 1.10) if child else (1.10, 1.10, 1.07)
     st = dict(person=dict(muscle=p['muscle'], weight=p['fat'], race=p.get('base', (.5, .2, .3)), age=ages(p['age']), details=det), height=p['height'], head=head,
-              hand=p['hand'], foot=1.05 if child else 1.1, smile=SMILE if look is None else {**STILL, **LOOKS[look]}, smilek=1.05 if look is None else 1.)
+              hand=p['hand'], foot=1.05 if child else 1.1, smile=SMILE if look is None else {**STILL, **LOOKS[look]}, smilek=(1.05 if look is None else 1.) * (1 - p.get('gentle', 0) * .52 * max(0, p['age'] - .45) / .55 * (look != 'Blink')))
     V, S = base(p['sex'], st)
     return V, S
 
@@ -134,7 +134,7 @@ def body_of(p, look=None):
 _made = {}
 
 
-SHAPES = ('sex', 'soft', 'age', 'weather', 'face', 'body', 'base', 'muscle', 'fat', 'height', 'hand')
+SHAPES = ('gentle', 'sex', 'soft', 'age', 'weather', 'face', 'body', 'base', 'muscle', 'fat', 'height', 'hand')
 
 
 def look(p, name):
