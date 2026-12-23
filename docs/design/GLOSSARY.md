@@ -608,6 +608,10 @@ and the sailing word follows once in brackets.
 : What rain does to a town, behind `-towns-in-the-rain` (`docs/design/studies/towns-in-the-rain/`). A **stuff** is what a look is to the rain (thatch, raw wood, stone, mushroom skin): how
   porous, how smooth when wet (`WetStuff`). The **rain's roof** is the town's depth seen from the rain's side: what lies open to it. The **wet ground** is where water stands and
   runs (`WetGround`). The **wet mirror** is the step that lays the picture upside down in puddles and wet ways.
+**Storm ready** (#1153), its **deeds**, the **storm sail**, **fronds and trunks** and **high and dry**
+: The home village's state by the seconds to the next storm (`HomeStorm`). It is made of deeds (`HomeStormDeeds`), each one person's, at a place, for so
+  many seconds before the first gust, and undone after. The storm sail is the great sail in broad bands of black and white let down over the flame tree: up, come home; down, it is too late.
+  Fronds and trunks are the palm fronds and banana trunks laid on the roofs to hold them. A boat is high and dry where the storm's sea does not come.
 
 **The home village as made** (2026-12-23), its **flame tree**, **home light**, **canoe gate**, **sail walk**, **sail house**, **Net Lane**, **children's green** and **look-out**
 : The starting village drawn anew on its own plan (`IslandMaker/City/HomeVillage/`, ground key `home-village`; `docs/design/studies/home-village-made/`).
@@ -2569,6 +2573,12 @@ and the sailing word follows once in brackets.
   nearest and before its clouds are in sight, growing as it nears; one that
   passes far off or beside sends less (B115, `StormSwell`). The swell dial scales
   it too. Not the **swell** that runs from one quarter all the time.
+
+**Storm's wall**, **push**, **eye** and **tail** (of the great storm that ruins the village)
+: The storm's shape (#1648, `StormShape`). Its **wall** is its front edge: rain and wind from the cloud to the sea, seen
+  coming. A **push** is a minute of its full wind, with a **lull** between each two; not a **gust**, which lasts seconds.
+  Its **eye** is the still middle, with open sky and a ring of cloud; after it the wind comes back from the other side.
+  Its **tail** is the end, where the wind dies before the rain. The **late one** is the old person still at home when the wall strikes.
 
 **Strake** and **wale**
 : A strake is one line of planks along a hull from end to end (B268); a wale is a thicker strake that stands out

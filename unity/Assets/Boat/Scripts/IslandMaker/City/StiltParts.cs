@@ -579,14 +579,28 @@ public static class StiltParts
 
     public static void Fish(KitRecipe r, Vector3 hang, float size, float turn, string look)
     {
-        r.Handled(HandWords.Caught, () =>
+        r.Begin(KitPart.Panel, look);
+        var by = Quaternion.Euler(0f, turn, 0f);
+        int own = Mathf.RoundToInt(hang.x * 211f + hang.z * 97f);
+        float open = 0.75f + 0.5f * U(own, 1, 5215), bow = 0.05f * (U(own, 2, 5215) - 0.5f), sway = 0.12f * (U(own, 3, 5215) - 0.5f);
+        Vector3 At(float across, float down, float back) => hang + by * new Vector3(size * (across + sway * down), -size * down, size * (back + bow * Mathf.Sin(Mathf.PI * down)));
+        var g = new Grown(r);
+        g.Leaf(4, FishDown.Length - 1, (i, j) =>
         {
-            r.Begin(KitPart.Panel, look);
-            var by = Quaternion.Euler(0f, turn, 0f);
-            r.Add(SolidShape.Box, look, hang + Vector3.down * (size * 0.5f), new Vector3(size * 0.34f, size * 0.72f, 0.04f), by);
-            r.Add(SolidShape.Prism, look, hang + Vector3.down * (size * 0.94f), new Vector3(size * 0.34f, size * 0.22f, 0.035f), by);
-        });
+            float side = i / 2f - 1f, wide = FishWide[j] * open;
+            return At(side * wide, FishDown[j], -0.32f * wide * Mathf.Abs(side) + (i is 1 or 3 ? 0.012f : 0f));
+        }, look);
+        g.Leaf(1, 3, (i, j) => At((i - 0.5f) * 0.045f, Mathf.Lerp(0.24f, 0.86f, j / 3f), 0.022f), CityLooks.Smoked);
+        foreach (float side in new[] { -1f, 1f })
+        {
+            g.Leaf(1, 1, (i, j) => At(side * (j == 0 ? 0.018f : i == 0 ? 0.04f : 0.15f), j == 0 ? (i == 0 ? 0.17f : 0.15f) : i == 0 ? 0.035f : -0.03f, 0f), look);
+            g.Leaf(1, 1, (i, j) => At(side * (FishWide[3] * open * 0.97f + (j == 0 ? 0f : 0.035f)), 0.46f + 0.1f * i + 0.05f * j, -0.32f * FishWide[3] * open - 0.012f * j), look);
+        }
+        r.Add(SolidShape.Round, CityLooks.Rope, At(0f, 0.12f, 0f), new Vector3(size * 0.07f, size * 0.035f, size * 0.07f), by);
+        Bar(r, CityLooks.Rope, hang + Vector3.up * 0.01f, At(0f, 0.13f, 0f), 0.012f, SolidShape.Box);
     }
+
+    static readonly float[] FishDown = { 0.14f, 0.24f, 0.36f, 0.5f, 0.64f, 0.78f, 0.9f, 0.98f }, FishWide = { 0.022f, 0.045f, 0.1f, 0.155f, 0.18f, 0.165f, 0.12f, 0.05f };
 
     public static void Rail(KitRecipe r, Vector3 a, Vector3 b, float high, int seed, int rails = 2)
     {

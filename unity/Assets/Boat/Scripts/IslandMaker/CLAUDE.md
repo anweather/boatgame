@@ -40,9 +40,15 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   `HomeVillageWalks`. Its ground on the bench is the grown island's own, `../City/Game/HomeIslandGround`. `HomeVillageMadeTests`; tool `home-village-map <folder>`.
   The study, and what a builder with Unity does next: `docs/design/studies/home-village-made/README.md`.
 
+- **The home village before a storm** (#1153): `HomeStorm` its state by the seconds to the first gust, `HomeStormDeeds` the table (a row a deed: who, what, where, when, and who undoes it),
+  `HomeStormBoats` the boats' ways to ground over the storm's sea. `HomeVillageMade.Storm` is the state the houses and pieces are made in; `HomeVillageWorks.Moving` the boats and the sail.
+  A thing put away needs a row that brings it back, or `BeforeTheStormTests` fails; `docs/design/studies/1153-before-the-storm/README.md`.
 - **The starting village ruined** (S06): `HomeVillageRuin.Of(plan, storm, palms, text)`: each building `Whole`, `Torn`, `Bare` or `Down` with
   when it goes, what is `strewn`, the `palms` felled, and each of the 24 people's hours and places (`HomeSheltered.At(since)`, seconds from the storm's
-  arrival); `SeaAt(since)`, the sea's reach; `Text`, its line for the save, which wins over the sums. `HomeVillageRuinTests`; tool `home-ruin <folder> [seed]`.
+  arrival); `SeaAt(since)`, the sea's reach; `Text`, its line for the save, which wins over the sums. In two halves (#1648):
+  `building.At(since)`, `first` as the eye shows it, `racked` (leaning, falls to the second wind), `worseAt`; `palm.second`; people cross to `across` in the
+  eye; `late` (`HomeLate`, null on 8 of 60 seeds) is the old one to run for: `run`, `back`, `pace`, `Helped`, `Alone`, `AtFetched(since)`.
+  `HomeVillageRuinTests`; tool `home-ruin <folder> [seed]`.
 
 - **The ground a settlement's maker is handed** (C162, D56's step 2): `ISettlementGround` (`City/Grounds/SettlementGround.cs`:
   the height, the water and its level, where it is wet, its look, a seed, the bounds and the site's marks, `SiteMarks`;

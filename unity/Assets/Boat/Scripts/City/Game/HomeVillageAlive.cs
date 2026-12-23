@@ -9,6 +9,7 @@ public sealed class HomeVillageAlive : LiveVillage
     public readonly HomeVillagePlan plan;
     public readonly CityCrowd crowd;
     public readonly int day;
+    public List<string> late = new();
 
     public Folk Folk => crowd.folk;
 
@@ -29,12 +30,12 @@ public sealed class HomeVillageAlive : LiveVillage
         hats = System.Array.ConvertAll(HomeCast.All, h => h.hat);
     }
 
-    public static HomeVillageAlive Of(IslandPlan island, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky = null, System.Func<Vector2, string> nameOf = null)
+    public static HomeVillageAlive Of(IslandPlan island, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky = null, System.Func<Vector2, string> nameOf = null, HomeStormDue due = null)
     {
         var plan = HomeVillageLaid.PlanOf(island);
         var town = TalkTowns.Home(island);
         TalkTowns.Sea(town, island.seed, nameOf);
-        return Of(plan, Crowd(town, plan), rows, frames, day, sky);
+        return Of(plan, Crowd(town, plan), rows, frames, day, sky, due);
     }
 
     public static CityCrowd Crowd(TalkTown town, HomeVillagePlan plan)
@@ -65,8 +66,9 @@ public sealed class HomeVillageAlive : LiveVillage
         return HomePosts.Of(who, w) ?? (w == HomeWhen.Shade ? HomePosts.Of(who, HomeWhen.Noon) : null);
     }
 
-    public static HomeVillageAlive Of(HomeVillagePlan plan, CityCrowd crowd, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky = null)
+    public static HomeVillageAlive Of(HomeVillagePlan plan, CityCrowd crowd, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky = null, HomeStormDue due = null)
     {
+        var folk = due == null ? null : new HomeStormFolk(plan, crowd.folk.routes, due);
         float hour = (float)(crowd.folk.settings.daySeconds / 24.0);
         var cast = HomeCast.Rows(rows);
         var people = new List<LivePerson>();
@@ -95,9 +97,10 @@ public sealed class HomeVillageAlive : LiveVillage
                 else one.stays.Add(new LiveStay { from = s.from * hour, to = s.to * hour, post = post });
             }
             if (sky != null) Rained(plan, crowd, one, door, sky, hour);
+            folk?.Ready(one, door);
             people.Add(one);
         }
-        return new HomeVillageAlive(plan, crowd, new VillageLife(plan.site.seed, people), day) { sky = sky };
+        return new HomeVillageAlive(plan, crowd, new VillageLife(plan.site.seed, people), day) { sky = sky, late = folk?.late ?? new List<string>() };
     }
 
     public static float Ground(HomeVillagePlan plan, Vector2 p)
@@ -163,6 +166,12 @@ public sealed class HomeVillageAlive : LiveVillage
         }
     }
 
+    public static Vector2 PlaceAt(LiveStay s, float t) => s.Walks ? Along(s, t) : Foot(s.post);
+
+    public static Vector2 Foot(LivePost p) => new Vector2(p.Approach.x, p.Approach.z) + (p.Rings ? p.heading.normalized * p.ringRadius : Vector2.zero);
+
+    public static LiveStay CutAt(HomeVillagePlan plan, LiveStay s, float t) => s.Walks ? Cut(plan, s, t) : new LiveStay { from = s.from, to = t, post = s.post };
+
     static Vector2 Along(LiveStay s, float t)
     {
         float gone = (t - s.from) * s.Pace;
@@ -181,7 +190,7 @@ public sealed class HomeVillageAlive : LiveVillage
         return cut;
     }
 
-    static LiveStay Way(HomeVillagePlan plan, IReadOnlyList<Vector2> way, float from, float pace)
+    public static LiveStay Way(HomeVillagePlan plan, IReadOnlyList<Vector2> way, float from, float pace)
     {
         var (path, along) = Laid(plan, way);
         return new LiveStay { from = from, to = from + Mathf.Max(0.5f, along[along.Length - 1] / pace), path = path, along = along };

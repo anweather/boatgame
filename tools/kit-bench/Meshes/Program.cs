@@ -138,6 +138,11 @@ public static class Program
             ask.rain = f[0];
             ask.fall = new Vector3(f[1], -8.5f, f[2]).normalized;
         }
+        if (set["storm"].FirstOrDefault() is { } storm)
+        {
+            var f = storm.Split(',').Select(Number).ToArray();
+            ask.storm = HomeVillageMade.Storm = new HomeStorm(f[0], f.Length > 1 ? f[1] : 600f);
+        }
         ask.hovers = set["hovers"].Any();
         ask.thin = set["thin"].Any();
         ask.figures.AddRange(set["figure"].Select(Figure));

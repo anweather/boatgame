@@ -65,6 +65,7 @@ public sealed class Scene : IScene
         public string[] rooms = Array.Empty<string>();
         public float cut = float.NaN, rock, time = float.NaN;
         public bool water = true, hovers, thin;
+        public HomeStorm storm = HomeStorm.Calm;
         public float rain = -1f;
         public Vector3 fall = Vector3.down;
         public readonly List<PlacePerson> figures = new();
@@ -315,10 +316,23 @@ public sealed class Scene : IScene
         bool rains = ask.rain >= 0f && !within;
         if (rains) Wet(middle);
         if (rains && ask.rain > 0f) Drips(from);
+        if (ask.storm.Any) ReadyFor(ask.storm);
         if (!float.IsNaN(ask.hour)) Inhabited(from, eye, reach, rains && ask.rain > 0.3f);
         if (folk == null && ask.seconds.Length > 1) throw new ArgumentException($"nobody in {ask.key} lives by the clock: --film has nothing to move");
         People(ask.figures.Select(f => new PlacePerson(In(f.at), f.turn + (within ? made[0].h.Turn : 0f), f.pose, f.number, f.tall)));
         if (lives) Live();
+    }
+
+    void ReadyFor(HomeStorm storm)
+    {
+        var moving = new KitMesh();
+        foreach (var (recipe, corner, turn) in HomeVillageWorks.Moving(HomeVillageMade.Plan, storm))
+        {
+            var by = Quaternion.Euler(0f, turn, 0f);
+            moving.Add(recipe, corner, by);
+            Lit(recipe, corner, by, false);
+        }
+        built.Add(moving);
     }
 
     public WetGround wet;
@@ -448,7 +462,14 @@ public sealed class Scene : IScene
 
     void Inhabited(Vector3 from, Vector2 eye, float reach, bool rains)
     {
-        folk = FolkLaid.Of(ask.key, ask.hour, ask.seconds, from);
+        folk = FolkLaid.Of(ask.key, ask.hour, ask.seconds, from, ask.storm);
+        if (folk != null)
+            foreach (var (lantern, frame) in folk.lanterns)
+            {
+                if (frame != 0) continue;
+                lamps.Add((lantern, 0.34f, CityLooks.Glow, 1f));
+                Ball(Skin("lamp glow", "", new Color(1f, 0.66f, 0.27f), 0f, true), lantern, new Vector3(0.13f, 0.1f, 0.13f), 8);
+            }
         if (folk != null || place.folk == null) return;
         var hour = ask.hour < NoonFrom ? PlaceHour.Dawn : ask.hour < NoonTo ? PlaceHour.Noon : PlaceHour.Dusk;
         People((rains ? InTheRain(place.folk(hour)) : place.folk(hour)).Where(p => Vector2.Distance(new Vector2(p.at.x, p.at.z), eye) is > 2.2f and var far && far < reach));

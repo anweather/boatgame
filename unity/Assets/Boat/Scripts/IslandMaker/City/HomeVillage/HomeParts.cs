@@ -246,6 +246,8 @@ public static class HomeParts
         for (int i = 1; i <= n; i += 3) r.Add(SolidShape.Dome, CityLooks.OldCoral, P((float)i / n, 1f), new Vector3(0.12f, 0.1f, 0.12f), Quaternion.identity);
     }
 
+    static readonly float[] FishLong = { 0.34f, 0.46f, 0.62f };
+
     public static void Fishes(KitRecipe r, Vector3 a, Vector3 b, int count, int seed)
     {
         StiltParts.Line(r, a, b, 0.05f, 0.028f, 4);
@@ -253,14 +255,14 @@ public static class HomeParts
         for (int k = 0; k < count; k++)
         {
             float t = (k + 0.5f) / count;
-            StiltParts.Fish(r, Vector3.Lerp(a, b, t) + Vector3.down * (0.05f * 4f * t * (1f - t)), 0.34f + 0.16f * U(seed, k, 7841), turn + 24f * (U(seed, k, 7843) - 0.5f), U(seed, k, 7845) < 0.6f ? CityLooks.Stockfish : CityLooks.Coral);
+            StiltParts.Fish(r, Vector3.Lerp(a, b, t) + Vector3.down * (0.05f * 4f * t * (1f - t)), FishLong[(int)(2.99f * U(seed, k, 7841))] * (0.92f + 0.16f * U(seed, k, 7847)), turn + 24f * (U(seed, k, 7843) - 0.5f), U(seed, k, 7845) < 0.6f ? CityLooks.Stockfish : CityLooks.Coral);
         }
     }
 
     public static void Canoe(KitRecipe r, Vector3 at, float turn, float length, int seed, string band, bool rigged = false, bool float_ = true, float roll = 0f)
     {
         StiltParts.Canoe(r, at, turn, length, seed, false, U(seed, 1, 7851) < 0.5f ? CityLooks.TreeBark : CityLooks.DarkWood, true, roll, 0.85f);
-        var by = Quaternion.Euler(0f, turn, 0f);
+        var by = Quaternion.Euler(0f, turn, 0f) * Quaternion.Euler(0f, 0f, roll);
         Vector3 P(float x, float y, float z) => at + by * new Vector3(x, y, z);
         float half = length * 0.5f;
         if (band != null)
@@ -283,6 +285,24 @@ public static class HomeParts
         Bar(r, CityLooks.Drift, tack, up, 0.08f);
         Bar(r, CityLooks.Drift, tack, clew, 0.07f);
         Sail(r, up, clew, tack, 0.18f, CityLooks.Pandanus, band, seed);
+    }
+
+    public static void Mat(KitRecipe r, Func<Vector2, Vector3> on, Vector2 at, float turn, float lng, float wide, string look, string stripe, int seed)
+    {
+        const int along = 12, across = 6;
+        var by = Way(turn);
+        var g = new Grown(r);
+        Vector3 P(float u, float w, float up) => on(at + new Vector2(by.x, by.z) * (u * lng * 0.5f) + new Vector2(by.z, -by.x) * (w * wide * 0.5f)) + Vector3.up * up;
+        float Rucked(float u, float w) => 0.05f + 0.014f * KitNoise.Noise(u * 2.3f + seed, w * 1.7f, 7899);
+        g.Leaf(along, across, (i, j) => P(2f * i / along - 1f, 2f * j / across - 1f, Rucked(2f * i / along - 1f, 2f * j / across - 1f)), look);
+        foreach (float e in new[] { -0.8f, 0.68f }) g.Leaf(1, across, (i, j) => P(e + 0.12f * i, 2f * j / across - 1f, Rucked(e + 0.12f * i, 2f * j / across - 1f) + 0.006f), stripe);
+        foreach (float e in new[] { -1f, 1f })
+            for (int k = 0; k < 16; k++)
+            {
+                float w = 2f * (k + 0.5f) / 16f - 1f;
+                float end = e * (1.04f + 0.03f * U(seed, k, 7901));
+                g.Leaf(1, 1, (i, j) => P(i == 0 ? e * 0.99f : end, w + (j - 0.5f) * 0.07f, i == 0 ? Rucked(e, w) : 0.02f), look);
+            }
     }
 
     public static void Boulders(KitRecipe r, Func<float, Vector3> at, float length, float size, int seed, string look = null)

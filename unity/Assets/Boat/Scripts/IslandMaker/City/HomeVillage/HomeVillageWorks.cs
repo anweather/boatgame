@@ -9,14 +9,29 @@ public sealed class HomeVillageWorks : VillageLayer
     public static readonly Vector2 Tree = new(-8.6f, -13f), Board = new(-3.75f, 27.2f), StallAt = new(5.4f, 22f), OldBench = new(15.1f, -20f), SpringAt = new(0.5f, -15.2f), GreenAt = new(-10.2f, -2.6f), Cook = new(11.1f, 8.8f);
     public static readonly float[] WalkPoles = { 26.4f, 21.6f, 16.6f, 11.4f };
 
-    HomeVillageWorks(HomeVillagePlan plan) : base(plan) { }
+    readonly HomeStorm storm;
+    int lamps;
+    public const int LampsOut = 16;
 
-    public static List<(KitRecipe recipe, Vector3 corner, float turn)> Of(HomeVillagePlan plan)
+    HomeVillageWorks(HomeVillagePlan plan, HomeStorm storm) : base(plan) => this.storm = storm ?? HomeStorm.Calm;
+
+    public static List<(KitRecipe recipe, Vector3 corner, float turn)> Of(HomeVillagePlan plan, HomeStorm storm = null)
     {
-        var w = new HomeVillageWorks(plan);
+        var w = new HomeVillageWorks(plan, storm);
         w.Lay();
         return w.all;
     }
+
+    public static List<(KitRecipe recipe, Vector3 corner, float turn)> Moving(HomeVillagePlan plan, HomeStorm storm, Func<int, int, string> sail = null)
+    {
+        var w = new HomeVillageWorks(plan, storm);
+        if (!w.storm.Any) return w.all;
+        w.StormBoats();
+        w.StormSail(sail ?? SailLook);
+        return w.all;
+    }
+
+    bool Out(string id, int k, int n) => !storm.Gone(id, k, n);
 
     void Lay()
     {
@@ -35,8 +50,9 @@ public sealed class HomeVillageWorks : VillageLayer
         Hillside();
         TheTree();
         Edges();
-        Moored();
+        if (!storm.Any) Moored();
         Rests();
+        Fallen();
     }
 
     void Dock()
@@ -71,14 +87,18 @@ public sealed class HomeVillageWorks : VillageLayer
             r.Add(SolidShape.Smooth, CityLooks.GourdSkin, new Vector3(bell.x, y + 1.7f, bell.y), new Vector3(0.52f, 0.08f, 0.52f), Quaternion.identity);
         });
         HomeParts.Bar(r, CityLooks.Rope, new Vector3(bell.x, y + 1.7f, bell.y), new Vector3(bell.x, y + 1.05f, bell.y), 0.03f, SolidShape.Box);
-        LampPost(r, new Vector3(-wide + 0.35f, y, head - 0.3f), 2.6f, new Vector3(1f, 0f, -0.4f), 1);
-        LampPost(r, new Vector3(-half - 0.1f, y, v0 + 8.5f), 2.3f, Vector3.right, 2);
-        LampPost(r, new Vector3(half + 0.1f, y, v0 + 6.2f), 2.3f, Vector3.left, 3);
+        Post(r, new Vector3(-wide + 0.35f, y, head - 0.3f), 2.6f, new Vector3(1f, 0f, -0.4f), 1);
+        Post(r, new Vector3(-half - 0.1f, y, v0 + 8.5f), 2.3f, Vector3.right, 2);
+        Post(r, new Vector3(half + 0.1f, y, v0 + 6.2f), 2.3f, Vector3.left, 3);
         HomeParts.Basket(r, new Vector3(0.75f, y, v1 - 1.2f), 0.55f, 0.42f, CityLooks.Stockfish, 1);
         HomeParts.Basket(r, new Vector3(-2.3f, y, v1 + 0.6f), 0.5f, 0.38f, null, 2);
         HomeParts.Jar(r, new Vector3(2.9f, y, v1 + 0.5f), 0.46f, 0.62f, CityLooks.OldPlait, 3);
         for (int k = 0; k < 4; k++) r.Add(SolidShape.Round, CityLooks.Rope, new Vector3(-0.85f, y + 0.035f + 0.05f * k, v1 - 4f), new Vector3(0.6f - 0.09f * k, 0.06f, 0.6f - 0.09f * k), Quaternion.identity);
     }
+
+    void Post(KitRecipe r, Vector3 foot, float high, Vector3 toward, int seed) => LampPost(r, foot, high, toward, seed, Out(HomeStorm.Lamps, lamps++, LampsOut));
+
+    protected override bool Skips(HomeThing t) => !t.inside && t.hut >= 0 && storm.Put(HomeStorm.Roof(t.hut)) > 0.4f;
 
     void Gate()
     {
@@ -97,7 +117,7 @@ public sealed class HomeVillageWorks : VillageLayer
             HomeParts.Bar(r, CityLooks.DarkWood, new Vector3(u, top + 0.55f, GateAt), new Vector3(u + s * 0.2f, top + 1.5f, GateAt), 0.2f);
             r.Add(SolidShape.Dome, CityLooks.Coral, new Vector3(u + s * 0.22f, top + 1.52f, GateAt), new Vector3(0.36f, 0.4f, 0.36f), Quaternion.identity);
             HomeParts.Boulders(r, d => new Vector3(u * 1.04f, g, GateAt) + HomeParts.Way(d / 0.55f * Mathf.Rad2Deg) * 0.55f, 3.4f, 0.36f, 21 + s);
-            HomeParts.Lamp(r, new Vector3(u - s * 0.55f, top + 0.05f, GateAt), 0.95f, 5 + s, 1.3f);
+            if (Out(HomeStorm.Lamps, lamps++, LampsOut)) HomeParts.Lamp(r, new Vector3(u - s * 0.55f, top + 0.05f, GateAt), 0.95f, 5 + s, 1.3f);
         }
         HomeParts.Canoe(r, new Vector3(0f, top - 0.05f, GateAt), 90f, 7.4f, 9, CityLooks.FlameDeep, false, false);
         for (int k = 0; k < 9; k++)
@@ -131,10 +151,10 @@ public sealed class HomeVillageWorks : VillageLayer
             var (a, b) = tops[k];
             var (c, d) = tops[k + 1];
             string look = k == 1 ? CityLooks.Saffron : CityLooks.Pandanus;
-            HomeParts.Sail(r, a, b, k % 2 == 0 ? d : c, 0.34f, look, k == 1 ? CityLooks.Pandanus : k == 0 ? CityLooks.Saffron : CityLooks.Indigo, 11 + k);
-            HomeParts.Lamps(r, k % 2 == 0 ? a : b, k % 2 == 0 ? c : d, 0.5f, 3, 31 + 7 * k);
+            if (Out(HomeStorm.Walk, k, 3)) HomeParts.Sail(r, a, b, k % 2 == 0 ? d : c, 0.34f, look, k == 1 ? CityLooks.Pandanus : k == 0 ? CityLooks.Saffron : CityLooks.Indigo, 11 + k);
+            if (Out(HomeStorm.Lamps, lamps++, LampsOut)) HomeParts.Lamps(r, k % 2 == 0 ? a : b, k % 2 == 0 ? c : d, 0.5f, 3, 31 + 7 * k);
         }
-        HomeParts.Lamps(r, tops[3].left, new Vector3(-1.4f, H(0f, 0f) + 5.2f, 3.2f), 0.7f, 3, 71);
+        if (Out(HomeStorm.Lamps, lamps++, LampsOut)) HomeParts.Lamps(r, tops[3].left, new Vector3(-1.4f, H(0f, 0f) + 5.2f, 3.2f), 0.7f, 3, 71);
     }
 
     void BoardAndStall()
@@ -145,6 +165,7 @@ public sealed class HomeVillageWorks : VillageLayer
         for (int k = 0; k < 4; k++) StiltParts.Slat(r, k == 2 ? CityLooks.HomeGrey : CityLooks.Drift, at + new Vector3(0.05f, 0.75f + 0.27f * k, -0.85f), at + new Vector3(0.05f, 0.75f + 0.27f * k, 0.85f), 0.25f, 0.05f, Vector3.right);
         for (int k = 0; k < 6; k++)
         {
+            if (!Out(HomeStorm.StallGoods, k + 6, 12)) continue;
             var p = at + new Vector3(0.1f, 0.92f + 0.42f * (k / 3), -0.55f + 0.55f * (k % 3));
             r.Add(SolidShape.Box, k == 4 ? CityLooks.Saffron : CityLooks.Pandanus, p, new Vector3(0.015f, 0.3f, 0.36f), Quaternion.Euler(6f * (U(k, 8121) - 0.5f), 0f, 0f));
             for (int j = 0; j < 3; j++) r.Add(SolidShape.Box, CityLooks.DarkWood, p + new Vector3(0.012f, 0.08f - 0.07f * j, 0f), new Vector3(0.008f, 0.022f, 0.24f - 0.05f * j), Quaternion.identity);
@@ -156,24 +177,26 @@ public sealed class HomeVillageWorks : VillageLayer
             foreach (float z in new[] { -1.35f, 1.35f }) HomeParts.Bar(r, CityLooks.Drift, at + new Vector3(x, H(StallAt.x + x, StallAt.y + z) - at.y - 0.3f, z), at + new Vector3(x, 2.25f, z), 0.14f);
         for (int k = 0; k < 4; k++) StiltParts.Slat(r, CityLooks.Drift, at + new Vector3(-0.95f + 0.2f * k, 0.8f, -1.5f), at + new Vector3(-0.95f + 0.2f * k, 0.8f, 1.5f), 0.19f, 0.06f, Vector3.up);
         LittleRoof(r, at + Vector3.up * 2.3f, 90f, 1.95f, 1.5f, 1.25f, 6);
-        HomeParts.Basket(r, at + new Vector3(-0.65f, 0.83f, -1.05f), 0.46f, 0.24f, CityLooks.Saffron, 7);
-        HomeParts.Basket(r, at + new Vector3(-0.65f, 0.83f, -0.42f), 0.46f, 0.24f, CityLooks.LeafLight, 8);
-        HomeParts.Basket(r, at + new Vector3(-0.65f, 0.83f, 0.2f), 0.46f, 0.24f, CityLooks.Coral, 9);
-        for (int k = 0; k < 3; k++) HomeParts.Bar(r, k == 1 ? CityLooks.Saffron : CityLooks.Pandanus, at + new Vector3(-0.85f + 0.2f * k, 0.93f, 0.65f), at + new Vector3(-0.85f + 0.2f * k, 0.93f, 1.35f), 0.19f);
-        HomeParts.Coconuts(r, at + new Vector3(-1.45f, 0f, -1.1f), 11, 5);
-        HomeParts.Jar(r, at + new Vector3(0.5f, 0f, -0.9f), 0.5f, 0.7f, CityLooks.OldPlait, 6);
-        for (int k = 0; k < 4; k++) StiltParts.Hung(r, at + new Vector3(-0.98f, 2.15f, -1.2f + 0.62f * k), at + new Vector3(-0.98f, 2.15f, -0.75f + 0.62f * k), 0.42f, k % 2 == 0 ? CityLooks.Indigo : CityLooks.Saffron, k, 0.02f, 3);
-        HomeParts.Lamp(r, at + new Vector3(-0.8f, 2.3f, 0f), 0.35f, 8, 1.1f);
+        if (Out(HomeStorm.StallGoods, 0, 12)) HomeParts.Basket(r, at + new Vector3(-0.65f, 0.83f, -1.05f), 0.46f, 0.24f, CityLooks.Saffron, 7);
+        if (Out(HomeStorm.StallGoods, 1, 12)) HomeParts.Basket(r, at + new Vector3(-0.65f, 0.83f, -0.42f), 0.46f, 0.24f, CityLooks.LeafLight, 8);
+        if (Out(HomeStorm.StallGoods, 2, 12)) HomeParts.Basket(r, at + new Vector3(-0.65f, 0.83f, 0.2f), 0.46f, 0.24f, CityLooks.Coral, 9);
+        for (int k = 0; k < 3; k++) if (Out(HomeStorm.StallGoods, 3, 12)) HomeParts.Bar(r, k == 1 ? CityLooks.Saffron : CityLooks.Pandanus, at + new Vector3(-0.85f + 0.2f * k, 0.93f, 0.65f), at + new Vector3(-0.85f + 0.2f * k, 0.93f, 1.35f), 0.19f);
+        if (Out(HomeStorm.StallGoods, 4, 12)) HomeParts.Coconuts(r, at + new Vector3(-1.45f, 0f, -1.1f), 11, 5);
+        if (Out(HomeStorm.StallGoods, 5, 12)) HomeParts.Jar(r, at + new Vector3(0.5f, 0f, -0.9f), 0.5f, 0.7f, CityLooks.OldPlait, 6);
+        for (int k = 0; k < 4; k++) if (Out(HomeStorm.StallGoods, 2 * k + 1, 12)) StiltParts.Hung(r, at + new Vector3(-0.98f, 2.15f, -1.2f + 0.62f * k), at + new Vector3(-0.98f, 2.15f, -0.75f + 0.62f * k), 0.42f, k % 2 == 0 ? CityLooks.Indigo : CityLooks.Saffron, k, 0.02f, 3);
+        if (Out(HomeStorm.Lamps, lamps++, LampsOut)) HomeParts.Lamp(r, at + new Vector3(-0.8f, 2.3f, 0f), 0.35f, 8, 1.1f);
     }
 
     void Pieces()
     {
         var r = New("round the fire");
         float level = H(0f, 0f);
-        HomeParts.Fire(r, new Vector3(0f, level, 0f), 1.7f, 3);
+        bool covered = storm.Put(HomeStorm.Fire) > 0.5f;
+        HomeParts.Fire(r, new Vector3(0f, level, 0f), 1.7f, 3, !covered);
+        if (covered) Covered(r, new Vector3(0f, level, 0f));
         foreach (float s in new[] { -1f, 1f }) HomeParts.Bar(r, CityLooks.TreeBark, new Vector3(s * 1.05f, level - 0.1f, 0.1f), new Vector3(s * 0.95f, level + 1.35f, 0f), 0.08f);
         HomeParts.Bar(r, CityLooks.TreeBark, new Vector3(-1.15f, level + 1.32f, 0f), new Vector3(1.15f, level + 1.32f, 0f), 0.07f);
-        for (int k = 0; k < 4; k++) StiltParts.Fish(r, new Vector3(-0.55f + 0.36f * k, level + 1.3f, 0f), 0.36f, 90f, CityLooks.Stockfish);
+        for (int k = 0; k < 5; k++) if (Out(HomeStorm.FishRacks, k, 5)) StiltParts.Fish(r, new Vector3(-0.64f + 0.32f * k, level + 1.3f, 0f), k % 3 == 1 ? 0.5f : 0.4f, 6f * (k % 3) - 6f, k % 2 == 0 ? CityLooks.Stockfish : CityLooks.Smoked);
         int seat = 0;
         foreach (var p in plan.pieces)
         {
@@ -219,7 +242,10 @@ public sealed class HomeVillageWorks : VillageLayer
                 case HomePieceKind.FlaxRack:
                     foreach (float z in new[] { -1.6f, 0f, 1.6f }) KitParts.Post(r, CityLooks.Drift, foot + new Vector3(0f, -0.3f, z), 2f, 0.11f);
                     foreach (float x in new[] { -0.12f, 0.12f }) HomeParts.Bar(r, CityLooks.Drift, foot + new Vector3(x, 1.6f, -1.75f), foot + new Vector3(x, 1.6f, 1.75f), 0.07f);
-                    for (int k = 0; k < 9; k++) StiltParts.Hung(r, foot + new Vector3(0.12f, 1.6f, -1.5f + 0.36f * k), foot + new Vector3(0.12f, 1.6f, -1.24f + 0.36f * k), 0.85f + 0.3f * U(k, 8131), k % 3 == 0 ? CityLooks.LeafLight : k % 3 == 1 ? CityLooks.HomeStraw : CityLooks.Leaf, k, 0.01f, 3);
+                    for (int k = 0; k < 9; k++) if (Out(HomeStorm.FlaxHung, k, 9)) StiltParts.Hung(r, foot + new Vector3(0.12f, 1.6f, -1.5f + 0.36f * k), foot + new Vector3(0.12f, 1.6f, -1.24f + 0.36f * k), 0.85f + 0.3f * U(k, 8131), k % 3 == 0 ? CityLooks.LeafLight : k % 3 == 1 ? CityLooks.HomeStraw : CityLooks.Leaf, k, 0.01f, 3);
+                    break;
+                case HomePieceKind.NewMast when storm.Put(HomeStorm.Mast) > 0.5f:
+                    HomeParts.Bar(r, CityLooks.HomeStraw, G(at.x + 0.3f, at.y - 5.6f, 0.12f), G(at.x + 0.9f, at.y, 0.12f), 0.19f);
                     break;
                 case HomePieceKind.NewMast:
                     HomeParts.Bar(r, CityLooks.HomeStraw, foot + new Vector3(0f, -0.4f, 0f), foot + new Vector3(0.1f, 5.4f, 0f), 0.19f);
@@ -244,16 +270,16 @@ public sealed class HomeVillageWorks : VillageLayer
             foreach (float s in new[] { -0.4f, 0.4f }) HomeParts.Bar(r, CityLooks.Drift, p + new Vector3(s, -0.1f, 0f), p + new Vector3(-s * 0.7f, 0.85f, 0f), 0.1f);
         }
         var hull = G(at.x + 0.4f, at.y - 1.6f, 0.5f);
-        HomeParts.Canoe(r, hull, 4f, 6.8f, 23, CityLooks.Saffron, false, false);
+        if (!storm.Any) HomeParts.Canoe(r, hull, 4f, 6.8f, 23, CityLooks.Saffron, false, false);
         var trestle = G(at.x - 3.4f, at.y - 2.4f);
         for (int k = 0; k < 5; k++) StiltParts.Slat(r, k % 2 == 0 ? CityLooks.HomeStraw : CityLooks.TreeBark, trestle + new Vector3(-0.9f + 0.36f * k, 0.6f, -2f), trestle + new Vector3(-0.9f + 0.36f * k, 0.6f, 2f), 0.32f, 0.07f, Vector3.up);
         foreach (float z in new[] { -1.4f, 1.4f }) foreach (float s in new[] { -0.8f, 0.8f }) HomeParts.Bar(r, CityLooks.Drift, trestle + new Vector3(s * 1.2f, -0.2f, z), trestle + new Vector3(s * 0.8f, 0.56f, z), 0.1f);
-        HomeParts.Fire(r, G(at.x - 5.6f, at.y - 1.4f), 0.9f, 25, true, 0.5f);
+        HomeParts.Fire(r, G(at.x - 5.6f, at.y - 1.4f), 0.9f, 25, storm.Put(HomeStorm.Boat(HomeStorm.InYard)) < 0.5f, 0.5f);
         r.Add(SolidShape.Dome, CityLooks.Soot, G(at.x - 5.6f, at.y - 1.4f, 0.5f), new Vector3(0.5f, 0.34f, 0.5f), Quaternion.Euler(180f, 0f, 0f));
         HomeParts.Bar(r, CityLooks.TreeBark, G(at.x + 3f, at.y - 5.6f, 0.24f), G(at.x + 3.6f, at.y - 0.6f, 0.24f), 0.5f, SolidShape.Smooth);
         HomeParts.Bar(r, CityLooks.TreeBark, G(at.x + 3.7f, at.y - 5.4f, 0.22f), G(at.x + 4.2f, at.y - 1.2f, 0.22f), 0.44f, SolidShape.Smooth);
         HomeParts.Basket(r, G(at.x + 1.9f, at.y - 3.4f), 0.45f, 0.34f, CityLooks.HomeStraw, 26);
-        LampPost(r, G(at.x - 0.6f, at.y - 7.4f), 2.3f, new Vector3(0.6f, 0f, 1f), 27);
+        Post(r, G(at.x - 0.6f, at.y - 7.4f), 2.3f, new Vector3(0.6f, 0f, 1f), 27);
         for (int k = 0; k < 70; k++)
         {
             var p = G(at.x + 0.4f + 4.6f * (U(k, 8141) - 0.5f), at.y - 1.6f + 6.4f * (U(k, 8143) - 0.5f), 0.02f);
@@ -276,11 +302,12 @@ public sealed class HomeVillageWorks : VillageLayer
             float x0 = b.x + 2.2f, x1 = a.x - 2.35f;
             Vector3 p = new(x0, level + 2.5f + 0.15f * U(k, 8151), v), q = new(x1, level + 2.45f + 0.15f * U(k, 8153), v + 0.4f);
             if (k is 0 or 3) StiltParts.Line(r, p, q, 0.1f);
+            if (!Out(HomeStorm.Lane, k, 4)) continue;
             if (k < 3) HomeParts.Net(r, p, new Vector3(x1 - 0.1f, level + 2.62f, v + 2.7f), 0.4f, 0.24f, 91 + k);
             if (k is 1 or 2) HomeParts.Fishes(r, p, q, 6, 95 + k);
             if (k is 0 or 3) for (int c = 0; c < 3; c++) StiltParts.Hung(r, Vector3.Lerp(p, q, 0.08f + 0.31f * c), Vector3.Lerp(p, q, 0.31f + 0.31f * c), 0.5f + 0.15f * U(c + k, 8155), c == 1 ? CityLooks.Saffron : k == 0 ? CityLooks.Indigo : CityLooks.Linen, c + k, 0.04f, 4);
         }
-        HomeParts.Lamps(r, new Vector3(b.x + 2.2f, level + 2.95f, a.y - 3f), new Vector3(a.x - 2.35f, level + 2.95f, a.y + 5.4f), 0.35f, 4, 97);
+        if (Out(HomeStorm.Lane, 3, 4)) HomeParts.Lamps(r, new Vector3(b.x + 2.2f, level + 2.95f, a.y - 3f), new Vector3(a.x - 2.35f, level + 2.95f, a.y + 5.4f), 0.35f, 4, 97);
     }
 
     void FamilyYard()
@@ -290,20 +317,20 @@ public sealed class HomeVillageWorks : VillageLayer
         foreach (var p in new[] { a, b, Vector3.Lerp(a, b, 0.5f) }) HomeParts.Bar(r, CityLooks.Drift, p + Vector3.down * 2.3f, p + Vector3.up * 0.1f, 0.1f);
         StiltParts.Line(r, a, b, 0.06f);
         string[] cloths = { CityLooks.Linen, CityLooks.Indigo, CityLooks.Saffron, CityLooks.FlameDeep, CityLooks.Linen, CityLooks.Pandanus, CityLooks.Indigo };
-        for (int k = 0; k < cloths.Length; k++) StiltParts.Hung(r, Vector3.Lerp(a, b, 0.04f + 0.135f * k), Vector3.Lerp(a, b, 0.14f + 0.135f * k), 0.75f + 0.45f * U(k, 8301), cloths[k], k, 0.03f, 5);
+        for (int k = 0; k < cloths.Length; k++) if (Out(HomeStorm.Washing, k, cloths.Length)) StiltParts.Hung(r, Vector3.Lerp(a, b, 0.04f + 0.135f * k), Vector3.Lerp(a, b, 0.14f + 0.135f * k), 0.75f + 0.45f * U(k, 8301), cloths[k], k, 0.03f, 5);
         var cook = G(Cook.x, Cook.y);
-        HomeParts.Fire(r, cook, 0.8f, 41, true, 0.5f);
+        HomeParts.Fire(r, cook, 0.8f, 41, storm.Put(HomeStorm.Fire) < 0.5f, 0.5f);
         r.Add(SolidShape.Dome, CityLooks.Soot, cook + Vector3.up * 0.42f, new Vector3(0.52f, 0.34f, 0.52f), Quaternion.Euler(180f, 0f, 0f));
         r.Add(SolidShape.Smooth, CityLooks.Soot, cook + Vector3.up * 0.45f, new Vector3(0.56f, 0.06f, 0.56f), Quaternion.identity);
         var g = new Grown(r);
-        var mat = G(10.3f, 6.9f, 0.03f);
-        g.Leaf(3, 3, (i, j) => mat + new Vector3(-1f + 0.66f * i + 0.12f * j, 0.012f * ((i + j) % 2), -0.7f + 0.46f * j), CityLooks.Pandanus);
-        g.Leaf(3, 1, (i, j) => mat + new Vector3(-0.95f + 0.66f * i, 0.02f, -0.6f + 0.12f * j), CityLooks.Indigo);
-        for (int k = 0; k < 22; k++) r.Add(SolidShape.Dome, k % 4 == 0 ? CityLooks.Coral : CityLooks.Stockfish, mat + new Vector3(-0.7f + 0.22f * (k % 7) + 0.05f * U(k, 8303), 0.03f, -0.3f + 0.3f * (k / 7)), new Vector3(0.17f, 0.05f, 0.09f), Quaternion.Euler(0f, 360f * U(k, 8305), 0f));
+        var mat = G(10.3f, 6.9f, 0.05f);
+        bool matsOut = Out(HomeStorm.Mats, 0, 1);
+        if (matsOut) HomeParts.Mat(r, p => G(p.x, p.y), new Vector2(10.3f, 6.9f), 84f, 2.1f, 1.4f, CityLooks.Pandanus, CityLooks.Indigo, 57);
+        for (int k = 0; k < 22; k++) if (matsOut) r.Add(SolidShape.Dome, k % 4 == 0 ? CityLooks.Coral : CityLooks.Stockfish, G(mat.x - 0.7f + 0.22f * (k % 7) + 0.05f * U(k, 8303), mat.z - 0.3f + 0.28f * (k / 7), 0.08f), new Vector3(0.17f, 0.05f, 0.09f), Quaternion.Euler(0f, 360f * U(k, 8305), 0f));
         HomeParts.Jar(r, G(12.2f, 1.3f), 0.52f, 0.72f, CityLooks.OldPlait, 43);
-        HomeParts.Jar(r, G(11.75f, 1f), 0.38f, 0.5f, CityLooks.GourdSkin, 44);
-        HomeParts.Basket(r, G(10.3f, 8.1f), 0.5f, 0.34f, CityLooks.LeafLight, 45);
-        HomeParts.Basket(r, G(13.2f, 8.5f), 0.42f, 0.3f, CityLooks.Coral, 46);
+        if (matsOut) HomeParts.Jar(r, G(11.75f, 1f), 0.38f, 0.5f, CityLooks.GourdSkin, 44);
+        if (matsOut) HomeParts.Basket(r, G(10.3f, 8.1f), 0.5f, 0.34f, CityLooks.LeafLight, 45);
+        if (matsOut) HomeParts.Basket(r, G(13.2f, 8.5f), 0.42f, 0.3f, CityLooks.Coral, 46);
         HomeParts.Coconuts(r, G(9.3f, 9.9f), 13, 47);
         var den = G(18.6f, 6.4f);
         for (int k = 0; k < 9; k++) HomeParts.Bar(r, CityLooks.Drift, den + HomeParts.Way(40f * k) * 0.95f, den + HomeParts.Way(40f * k + 180f) * 0.12f + Vector3.up * 1.75f, 0.045f);
@@ -320,13 +347,9 @@ public sealed class HomeVillageWorks : VillageLayer
     {
         var r = New("by the fire");
         var g = new Grown(r);
-        foreach (var (u, v, t, look) in new[] { (-3.7f, 1f, 80f, CityLooks.Pandanus), (3.6f, -2.2f, 30f, CityLooks.Pandanus), (0.3f, 3.6f, 4f, CityLooks.OldPlait) })
-        {
-            var at = G(u, v, 0.02f);
-            var by = Quaternion.Euler(0f, t, 0f);
-            g.Leaf(4, 2, (i, j) => at + by * new Vector3(-1f + 0.5f * i, 0.012f * ((i * j) % 2), -0.5f + 0.5f * j), look);
-            g.Leaf(1, 2, (i, j) => at + by * new Vector3(0.7f + 0.1f * i, 0.018f, -0.5f + 0.5f * j), CityLooks.FlameDeep);
-        }
+        foreach (var (u, v, t, look) in new[] { (-3.7f, 1f, 170f, CityLooks.Pandanus), (3.6f, -2.2f, 120f, CityLooks.Pandanus), (0.3f, 3.6f, 94f, CityLooks.OldPlait) })
+            if (Out(HomeStorm.Mats, 0, 1)) HomeParts.Mat(r, p => G(p.x, p.y), new Vector2(u, v), t, 2f, 1.1f, look, CityLooks.FlameDeep, Mathf.RoundToInt(t));
+        if (!Out(HomeStorm.Mats, 0, 1)) return;
         HomeParts.Jar(r, G(-2.9f, -2.9f), 0.5f, 0.66f, CityLooks.OldPlait, 51);
         HomeParts.Basket(r, G(-3.5f, -2.3f), 0.46f, 0.3f, CityLooks.LeafLight, 52);
         HomeParts.Basket(r, G(4.4f, -2.6f), 0.5f, 0.32f, CityLooks.Saffron, 53);
@@ -337,8 +360,10 @@ public sealed class HomeVillageWorks : VillageLayer
 
     void Shore()
     {
+        int racks = 0;
         foreach (var s in plan.shore)
         {
+            if (storm.Any && s.kind == HomeShoreKind.Canoe) continue;
             var r = New(s.name);
             var at = L(s.at);
             float turn = Turn(s.turn);
@@ -364,11 +389,12 @@ public sealed class HomeVillageWorks : VillageLayer
                     Vector3 a = G(at.x - way.x * s.lng * 0.5f, at.y - way.z * s.lng * 0.5f), b = G(at.x + way.x * s.lng * 0.5f, at.y + way.z * s.lng * 0.5f), m = (a + b) * 0.5f;
                     foreach (var p in new[] { a, b, G(m.x, m.z) }) HomeParts.Bar(r, CityLooks.Drift, p - Vector3.up * 0.4f, p + Vector3.up * 1.9f, 0.12f);
                     HomeParts.Bar(r, CityLooks.Drift, a + Vector3.up * 1.8f - way * 0.3f, b + Vector3.up * 1.8f + way * 0.3f, 0.09f);
-                    HomeParts.Net(r, a + Vector3.up * 1.8f, b + Vector3.up * 1.8f, 1.35f, 0.08f, s.name.Length);
+                    if (Out(HomeStorm.Racks, racks++, 2)) HomeParts.Net(r, a + Vector3.up * 1.8f, b + Vector3.up * 1.8f, 1.35f, 0.08f, s.name.Length);
                     break;
                 default:
                     for (int k = 0; k < 16; k++)
                     {
+                        if (!Out(HomeStorm.Floats, k, 16)) continue;
                         float d = 0.55f * Mathf.Sqrt(U(k, 8161));
                         var o = HomeParts.Way(137f * k) * d;
                         r.Add(k % 3 == 0 ? SolidShape.Dome : SolidShape.Round, k % 3 == 0 ? CityLooks.OldCoral : k % 3 == 1 ? CityLooks.Drift : CityLooks.Saffron, G(at.x + o.x, at.y + o.z, 0.09f + (d < 0.25f ? 0.16f : 0f)), new Vector3(0.24f, 0.2f, 0.24f), Quaternion.Euler(20f * k, 60f * k, 0f));
@@ -385,8 +411,8 @@ public sealed class HomeVillageWorks : VillageLayer
                 foreach (float s in new[] { -0.35f, 0.35f }) HomeParts.Bar(f, CityLooks.Drift, G(u + s, v, -0.2f), G(u - s * 0.3f, v, 2.05f), 0.08f);
             }
             HomeParts.Bar(f, CityLooks.Drift, G(u0 - 0.3f, v, 1.85f), G(u1 + 0.3f, v, 1.85f), 0.07f);
-            HomeParts.Fishes(f, G(u0, v, 1.8f), G((u0 + u1) * 0.5f, v, 1.8f), 8, 110 + k);
-            HomeParts.Fishes(f, G((u0 + u1) * 0.5f, v, 1.8f), G(u1, v, 1.8f), 8, 120 + k);
+            if (Out(HomeStorm.FishRacks, 2 * k, 4)) HomeParts.Fishes(f, G(u0, v, 1.8f), G((u0 + u1) * 0.5f, v, 1.8f), 8, 110 + k);
+            if (Out(HomeStorm.FishRacks, 2 * k + 1, 4)) HomeParts.Fishes(f, G((u0 + u1) * 0.5f, v, 1.8f), G(u1, v, 1.8f), 8, 120 + k);
         }
     }
 
@@ -465,7 +491,7 @@ public sealed class HomeVillageWorks : VillageLayer
         for (int k = 0; k < 2; k++) HomeParts.Bar(r, CityLooks.Drift, G(GreenAt.x + 2.2f + 0.2f * k, GreenAt.y - 0.6f, 0.05f), G(GreenAt.x + 1f + 0.2f * k, GreenAt.y - 2f, 0.07f), 0.055f);
         foreach (float s in new[] { 0.4f, 0.55f }) StiltParts.Slat(r, CityLooks.DarkWood, G(GreenAt.x + 1.9f, GreenAt.y - 0.9f, 0.1f), G(GreenAt.x + 1.75f + s * 0.3f, GreenAt.y - 0.85f, 0.1f), 0.1f, 0.05f, Vector3.up);
         HomeParts.Seat(r, G(GreenAt.x - 1.9f, GreenAt.y - 1.6f), 110f, 0.8f, 0.36f, 5);
-        LampPost(r, G(GreenAt.x - 3.1f, GreenAt.y - 0.4f), 2.3f, new Vector3(1f, 0f, 0.2f), 430);
+        Post(r, G(GreenAt.x - 3.1f, GreenAt.y - 0.4f), 2.3f, new Vector3(1f, 0f, 0.2f), 430);
     }
 
     void Hillside()
@@ -486,7 +512,7 @@ public sealed class HomeVillageWorks : VillageLayer
     void TheTree()
     {
         var foot = G(Tree.x, Tree.y);
-        var (recipe, _) = HomeFlameTree.Make(p => H(Tree.x + p.x, Tree.y + p.y) - foot.y);
+        var (recipe, _) = HomeFlameTree.Make(p => H(Tree.x + p.x, Tree.y + p.y) - foot.y, storm);
         var world = site.At(Tree.x, Tree.y);
         all.Add((recipe, new Vector3(world.x, foot.y, world.y), site.Facing));
         var r = New("the swing");
@@ -494,6 +520,7 @@ public sealed class HomeVillageWorks : VillageLayer
         var seat = G(limb.x, limb.z, 0.86f);
         foreach (float s in new[] { -0.28f, 0.28f }) HomeParts.Bar(r, CityLooks.Rope, seat + new Vector3(0f, 0f, s), limb + new Vector3(0f, 0f, s), 0.035f, SolidShape.Box);
         StiltParts.Slat(r, CityLooks.Drift, seat + new Vector3(0f, 0f, -0.38f), seat + new Vector3(0f, 0f, 0.38f), 0.24f, 0.05f, Vector3.up);
+        if (storm.Fallen > 0f) return;
         r = New("a kite in the tree");
         var kite = foot + new Vector3(9.5f, 14.6f, 6f);
         new Grown(r).Leaf(1, 1, (i, j) => kite + new Vector3((i + j - 1) * 0.55f, (i - j) * 0.6f, 0.3f * i), CityLooks.Indigo);
@@ -557,14 +584,195 @@ public sealed class HomeVillageWorks : VillageLayer
         var low = house.World(new Vector2(-1.6f, -0.9f));
         var high = house.World(new Vector2(1.5f, -0.9f));
         Vector2 a = L(low), b = L(high);
-        Hammock(r, new Vector3(a.x, house.floor - 0.35f, a.y), new Vector3(b.x, house.floor - 0.35f, b.y), CityLooks.Indigo);
-        Hammock(r, G(24.8f, 8.1f, 1.7f), G(28.6f, 10.6f, 1.7f), CityLooks.Saffron);
+        if (Out(HomeStorm.Hammocks, 0, 1)) Hammock(r, new Vector3(a.x, house.floor - 0.35f, a.y), new Vector3(b.x, house.floor - 0.35f, b.y), CityLooks.Indigo);
+        if (Out(HomeStorm.Hammocks, 0, 1)) Hammock(r, G(24.8f, 8.1f, 1.7f), G(28.6f, 10.6f, 1.7f), CityLooks.Saffron);
         HomeParts.Bar(r, CityLooks.Drift, G(24.8f, 8.1f, -0.3f), G(24.7f, 8f, 2f), 0.15f);
         HomeParts.Bar(r, CityLooks.Drift, G(28.6f, 10.6f, -0.3f), G(28.7f, 10.7f, 2f), 0.15f);
-        LampPost(r, G(-3.9f, 8.9f), 2.3f, new Vector3(0.3f, 0f, -1f), 15);
-        LampPost(r, G(7.6f, 6.6f), 2.3f, new Vector3(-1f, 0f, -0.4f), 16);
-        LampPost(r, G(9.4f, -19.2f), 2.2f, new Vector3(0.5f, 0f, 1f), 17);
-        LampPost(r, G(13.2f, 27.6f), 2.3f, new Vector3(1f, 0f, 0.3f), 18);
+        Post(r, G(-3.9f, 8.9f), 2.3f, new Vector3(0.3f, 0f, -1f), 15);
+        Post(r, G(7.6f, 6.6f), 2.3f, new Vector3(-1f, 0f, -0.4f), 16);
+        Post(r, G(9.4f, -19.2f), 2.2f, new Vector3(0.5f, 0f, 1f), 17);
+        Post(r, G(13.2f, 27.6f), 2.3f, new Vector3(1f, 0f, 0.3f), 18);
+    }
+
+    void Covered(KitRecipe r, Vector3 at)
+    {
+        r.Add(SolidShape.Dome, CityLooks.OldCoral, at + Vector3.up * 0.06f, new Vector3(1.5f, 0.62f, 1.5f), Quaternion.identity);
+        for (int k = 0; k < 7; k++) HomeParts.Stone(r, at + HomeParts.Way(51f * k) * 0.42f + Vector3.up * 0.24f, new Vector3(0.2f, 0.12f, 0.17f), 40f * k, 860 + k, CityLooks.OldCoral);
+    }
+
+    static string BandOf(int boat) => boat is HomeStorm.Saffron or HomeStorm.Young or HomeStorm.InYard ? CityLooks.Saffron : boat is HomeStorm.Red or HomeStorm.InShed ? CityLooks.FlameDeep : CityLooks.Indigo;
+
+    void StormBoats()
+    {
+        var boats = HomeStormBoats.Of(plan);
+        for (int boat = 0; boat < boats.Ways.Count; boat++)
+        {
+            var now = boats.At(storm, boat);
+            float lng = boats.Ways[boat].lng;
+            var r = New("a boat before the storm " + boat);
+            var c = new KitRecipe("plain", "canoe", BuildingRole.Street, true, 0f, 0f, 1);
+            bool afloat = boat is HomeStorm.Saffron or HomeStorm.Red && now.rigged;
+            HomeParts.Canoe(c, Vector3.zero, 0f, lng, 31 + boat, BandOf(boat), afloat, afloat || boat is HomeStorm.Outrigger or HomeStorm.Young && now.rigged, now.roll);
+            var way = HomeParts.Way(now.turn);
+            Vector3 Stands(float s) => new(now.at.x + way.x * lng * s, 0f, now.at.y + way.z * lng * s);
+            float High(Vector3 p) => Mathf.Max(-0.2f, H(p.x, p.z));
+            float bow = High(Stands(0.4f)), stern = High(Stands(-0.4f)), kept = boat == HomeStorm.InYard ? Mathf.Lerp(0.5f, 0f, now.roll / 90f) : boat == HomeStorm.InShed ? 0.28f : 0.02f;
+            float lifts = 0.62f * Mathf.Sin(Mathf.PI * 0.5f * now.roll / 180f) + kept;
+            var tilt = Quaternion.Euler(Mathf.Atan2(stern - bow, lng * 0.8f) * Mathf.Rad2Deg, 0f, 0f);
+            Tilted(r, c, new Vector3(now.at.x, (bow + stern) * 0.5f + lifts, now.at.y), Quaternion.Euler(0f, now.turn, 0f) * tilt);
+            foreach (var g in c.grown)
+            {
+                var into = new Grown(r).Of(g.look);
+                int first = into.vertices.Count;
+                var by = Quaternion.Euler(0f, now.turn, 0f) * tilt;
+                foreach (var p in g.vertices) into.vertices.Add(new Vector3(now.at.x, (bow + stern) * 0.5f + lifts, now.at.y) + by * p);
+                foreach (var n in g.normals) into.normals.Add(by * n);
+                foreach (int i in g.triangles) into.triangles.Add(first + i);
+            }
+            if (now.tied) Tied(r, Stands, way, now.roll > 90f ? 0.72f : 0.85f + kept, boat);
+            if (now.moves && now.roll <= 0f)
+            {
+                var ahead = boats.Lead(boat, now) - now.at;
+                var from = new Vector3(now.at.x, (bow + stern) * 0.5f + 0.75f, now.at.y) + new Vector3(ahead.x, 0f, ahead.y).normalized * (lng * 0.5f);
+                var hands = new Vector3(now.at.x + ahead.x, High(new Vector3(now.at.x + ahead.x, 0f, now.at.y + ahead.y)) + 1.25f, now.at.y + ahead.y);
+                HomeParts.Bar(r, CityLooks.Rope, from, hands, 0.035f, SolidShape.Box);
+            }
+        }
+    }
+
+    void Tied(KitRecipe r, Func<float, Vector3> stands, Vector3 way, float high, int boat)
+    {
+        var side = new Vector3(way.z, 0f, -way.x);
+        foreach (float s in new[] { -0.24f, 0.05f, 0.3f })
+        {
+            var on = stands(s);
+            float g = H(on.x, on.z);
+            var top = new Vector3(on.x, g + high, on.z);
+            foreach (float e in new[] { -1f, 1f })
+            {
+                var foot = on + side * (e * 0.95f);
+                foot.y = H(foot.x, foot.z) + 0.1f;
+                var shoulder = top + side * (e * 0.36f) - Vector3.up * 0.12f;
+                HomeParts.Bar(r, CityLooks.Rope, top, shoulder, 0.045f, SolidShape.Box);
+                HomeParts.Bar(r, CityLooks.Rope, shoulder, foot, 0.045f, SolidShape.Box);
+                HomeParts.Stone(r, foot, new Vector3(0.3f, 0.22f, 0.26f), 70f * s, 870 + boat * 7 + (int)e, CityLooks.OldCoral);
+            }
+        }
+    }
+
+    public const float SailSpan = 66f, SailOut = 18f, SailTop = HomeFlameTree.High + 3.4f, SailFoot = 8.6f, SailOver = 2.2f, SailRests = 1.35f, SailFalls = 0.72f;
+    public const int SailAcross = 15, SailDown = 12;
+
+    static List<HomeFlameTree.Clump> crown;
+
+    static float Lumps(Vector2 at, float y)
+    {
+        crown ??= HomeFlameTree.Crown();
+        foreach (var c in crown)
+        {
+            float d = (at - new Vector2(c.at.x, c.at.z)).magnitude / (c.size.x * SailRests);
+            if (d < 1f) y = Mathf.Max(y, c.at.y + c.size.y * SailRests * Mathf.Sqrt(1f - d * d) + 0.35f);
+        }
+        return y;
+    }
+
+    static float Edge(Vector2 way)
+    {
+        crown ??= HomeFlameTree.Crown();
+        float reach = SailOut;
+        foreach (var c in crown)
+        {
+            var at = new Vector2(c.at.x, c.at.z);
+            float beside = Mathf.Abs(at.x * way.y - at.y * way.x), round = c.size.x * SailRests;
+            if (beside < round) reach = Mathf.Max(reach, Vector2.Dot(at, way) + Mathf.Sqrt(round * round - beside * beside));
+        }
+        return reach;
+    }
+
+    public static Vector3 OnSail(float across, float down)
+    {
+        var way = HomeParts.Way(across * SailSpan);
+        float edge = Edge(new Vector2(way.x, way.z)), out_ = edge * Mathf.Min(1f, down / SailFalls), fall = Mathf.Max(0f, down - SailFalls) / (1f - SailFalls);
+        float crown = HomeFlameTree.CrownAt(Mathf.Min(out_, HomeFlameTree.Spread)) + SailOver, taut = Mathf.Lerp(SailTop, HomeFlameTree.CrownAt(HomeFlameTree.Spread) + SailOver, out_ / edge);
+        float y = Mathf.Max(crown, taut) + 0.25f * Mathf.Sin(across * 9f + down * 5f) * down;
+        y = Lumps(new Vector2(0.4f + way.x * out_, 0.2f + way.z * out_), y);
+        return new Vector3(0.4f, 0f, 0.2f) + way * (out_ + 0.5f * fall) + Vector3.up * (Mathf.Lerp(y, SailFoot + 1.6f * across * across, fall) + 0.5f * fall * Mathf.Sin(across * 7f));
+    }
+
+    public static string SailLook(int across, int down) => across / 3 % 2 == 0 ? CityLooks.Coral : CityLooks.HomeDark;
+
+    void StormSail(Func<int, int, string> look)
+    {
+        float raised = storm.Raised;
+        if (raised <= 0.01f) return;
+        var r = New("the storm sail");
+        var g = new Grown(r);
+        var foot = G(Tree.x, Tree.y);
+        Vector3 P(int i, int j) => foot + OnSail(2f * i / SailAcross - 1f, raised * j / SailDown);
+        for (int i = 0; i < SailAcross; i++)
+        {
+            int own = i;
+            for (int j = 0; j < SailDown; j++)
+            {
+                int row = j;
+                g.Leaf(1, 1, (a, b) => P(own + a, row + b), look(i, j));
+            }
+        }
+        for (int i = 0; i < SailAcross; i++) HomeParts.Bar(r, CityLooks.Rope, P(i, SailDown), P(i + 1, SailDown), 0.12f);
+        foreach (int e in new[] { 0, SailAcross })
+            for (int j = 0; j < SailDown; j++) HomeParts.Bar(r, CityLooks.Rope, P(e, j), P(e, j + 1), 0.08f, SolidShape.Box);
+        if (raised < 1f)
+        {
+            HomeParts.Bar(r, CityLooks.Rope, foot + new Vector3(0.4f, SailTop, 0.2f), G(-5.6f, -9.2f, 1.3f), 0.05f, SolidShape.Box);
+            HomeParts.Bar(r, CityLooks.Rope, P(0, SailDown), G(-10.6f, -9f, 1.2f), 0.05f, SolidShape.Box);
+            return;
+        }
+        foreach (int i in new[] { 0, SailAcross / 2, SailAcross })
+        {
+            var from = P(i, SailDown);
+            HomeParts.Bar(r, CityLooks.Rope, from, G(from.x * 1.06f + 0.4f, from.z + 1.2f, 0.1f), 0.06f, SolidShape.Box);
+        }
+    }
+
+    void Fallen()
+    {
+        if (storm.Fallen <= 0f) return;
+        var r = New("what the wind left");
+        var g = new Grown(r);
+        const int many = 96;
+        for (int k = 0; k < many; k++)
+        {
+            if (!storm.Gone(HomeStorm.Litter, k, many)) continue;
+            float wide = k % 2 == 0 ? 11f : 24f, u = Mathf.Lerp(-wide, wide, U(k, 8601)), v = Mathf.Lerp(k % 2 == 0 ? -4f : -10f, 31f, U(k, 8603));
+            if (Mathf.Abs(u) < 0.6f || new Vector2(u, v).magnitude < 1.6f || plan.huts.Exists(h => h.Outside(site.At(u, v)) < 0.8f)) continue;
+            Frond(r, g, (t, w) => G(u + HomeParts.Way(360f * U(k, 8605)).x * t * 2.9f + HomeParts.Way(360f * U(k, 8605) + 90f).x * w * 1.3f, v + HomeParts.Way(360f * U(k, 8605)).z * t * 2.9f + HomeParts.Way(360f * U(k, 8605) + 90f).z * w * 1.3f, 0.07f + 0.1f * Mathf.Abs(w)), k);
+        }
+        for (int k = 0; k < 46; k++)
+        {
+            if (!storm.Gone(HomeStorm.Litter, k, 60)) continue;
+            float u = Mathf.Lerp(-20f, 27f, k / 45f), v = 34f;
+            while (H(u, v) < 2.15f && v > 12f) v -= 0.25f;
+            var at = G(u, v + 0.6f * U(k, 8611), 0.05f);
+            HomeParts.Bar(r, k % 3 == 0 ? CityLooks.Drift : k % 3 == 1 ? CityLooks.HomeDark : CityLooks.LeafDeep, at, at + HomeParts.Way(70f + 50f * U(k, 8613)) * (0.5f + 0.9f * U(k, 8615)), k % 3 == 0 ? 0.13f : 0.07f);
+            if (k % 5 == 2) HomeParts.Coconuts(r, at, 2, 900 + k);
+        }
+        if (storm.After > 90f) return;
+        var kite = G(5.4f, 8.6f, 0.12f);
+        g.Leaf(1, 1, (i, j) => kite + new Vector3((i + j - 1) * 0.55f, 0.05f * i, (i - j) * 0.6f), CityLooks.Indigo);
+        for (int k = 0; k < 5; k++) StiltParts.Slat(r, CityLooks.Saffron, kite + new Vector3(0.3f + 0.3f * k, 0f, 0.5f), kite + new Vector3(0.5f + 0.3f * k, 0f, 0.6f), 0.12f, 0.02f, Vector3.up);
+    }
+
+    public static void Frond(KitRecipe r, Grown g, Func<float, float, Vector3> on, int seed)
+    {
+        string look = U(seed, 8621) < 0.6f ? CityLooks.Leaf : CityLooks.LeafLight;
+        for (int k = 0; k < 4; k++) HomeParts.Bar(r, CityLooks.LeafLight, on(k / 4f, 0f), on((k + 1) / 4f, 0f), 0.05f, SolidShape.Box);
+        for (int k = 0; k < 11; k++)
+            foreach (float e in new[] { -1f, 1f })
+            {
+                float t = 0.1f + 0.08f * k, wide = 0.62f * Mathf.Sin(Mathf.PI * Mathf.Pow(t, 0.8f)) + 0.08f;
+                Vector3 a = on(t, 0f), b = on(t + 0.078f, 0f), tip = on(Mathf.Min(1.05f, t + 0.17f), e * wide);
+                HomeParts.Face(g.Of(look), a, b, tip, Vector3.up);
+            }
     }
 
 }

@@ -11,6 +11,7 @@ public sealed class FolkLaid
     public const float NearTo = 16f, WarmUp = 2.5f, Step = 1f / 30f;
 
     public readonly List<Scene.Plain> frames = new();
+    public readonly List<(Vector3 at, int frame)> lanterns = new();
     public readonly Color[] colours = new Color[Side * Side];
     readonly Dictionary<Color32, int> at = new();
     readonly Dictionary<string, PersonShape> shapes = new();
@@ -54,12 +55,13 @@ public sealed class FolkLaid
         return new Vector2((i % Side + 0.5f) / Side, (i / Side + 0.5f) / Side);
     }
 
-    public static FolkLaid Of(string key, float hour, float[] seconds, Vector3 eye) => key == HomeVillageMade.Key ? Home(HomeVillageMade.Plan, hour, seconds, eye) : null;
+    public static FolkLaid Of(string key, float hour, float[] seconds, Vector3 eye, HomeStorm storm = null) => key == HomeVillageMade.Key ? Home(HomeVillageMade.Plan, hour, seconds, eye, storm ?? HomeStorm.Calm) : null;
 
-    static FolkLaid Home(HomeVillagePlan plan, float hour, float[] seconds, Vector3 eye)
+    static FolkLaid Home(HomeVillagePlan plan, float hour, float[] seconds, Vector3 eye, HomeStorm storm)
     {
         var crowd = HomeVillageAlive.Crowd(TalkTowns.Home(plan, null), plan);
-        var alive = HomeVillageAlive.Of(plan, crowd, Rows, Frames, 3);
+        float secondsAnHour = (float)(crowd.folk.settings.daySeconds / 24.0);
+        var alive = HomeVillageAlive.Of(plan, crowd, Rows, Frames, 3, null, storm.Any ? new HomeStormDue(hour * secondsAnHour - storm.since, storm.lasts, true) : null);
         var laid = new FolkLaid();
         laid.Lay(alive.life, hour * alive.secondsAnHour, seconds, eye, i => HomeCast.All[i].hat && hour < 17f);
         return laid;
@@ -117,6 +119,7 @@ public sealed class FolkLaid
             var (at, by) = PersonThings.At(t, pose, n.act, other);
             var s = t == PersonThing.Net ? PersonThings.NetOver(pose) : PersonThings.Of(t);
             if (t == PersonThing.Net) (at, by) = (Vector3.zero, Quaternion.identity);
+            if (t == PersonThing.Lantern) lanterns.Add((n.at + turn * at + Vector3.down * 0.28f, frames.IndexOf(to)));
             Put(to, s, n.at + turn * at, turn * by, t == PersonThing.Net ? 1f : pose.frame.share);
         }
         if (n.stay.post is { stool: true } post) Put(to, PersonThings.StoolOf(post.seat), post.at, turn, 1f);
