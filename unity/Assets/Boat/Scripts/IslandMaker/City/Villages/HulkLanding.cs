@@ -27,6 +27,26 @@ public sealed class HulkWay
     }
 
     public bool Afloat => kind < HulkWayKind.Door;
+
+    public Vector2 Within(Vector2 p, float inset = 0f)
+    {
+        var best = line[0];
+        float least = float.MaxValue;
+        for (int i = 1; i < line.Length; i++)
+        {
+            var way = (line[i] - line[i - 1]).normalized;
+            var side = new Vector2(-way.y, way.x);
+            float length = Vector2.Distance(line[i], line[i - 1]);
+            var d = p - line[i - 1];
+            var q = line[i - 1] + way * Mathf.Clamp(Vector2.Dot(d, way), Mathf.Min(inset, length * 0.5f), Mathf.Max(length - inset, length * 0.5f)) + side * Mathf.Clamp(Vector2.Dot(d, side), inset - half, half - inset);
+            if (Vector2.Distance(q, p) >= least) continue;
+            least = Vector2.Distance(q, p);
+            best = q;
+        }
+        return best;
+    }
+
+    public float Off(Vector2 p) => Vector2.Distance(Within(p), p);
     public bool High => kind is HulkWayKind.Deck or HulkWayKind.Bridge;
 }
 
@@ -99,7 +119,7 @@ public sealed class HulkLandingPlan
         return best;
     }
 
-    public HulkWay DeckUnder(Vector2 p) => ways.Where(w => w.Afloat).OrderBy(w => SettlementSums.Nearest(w.line, p, out _) - w.half).First();
+    public HulkWay DeckUnder(Vector2 p) => ways.Where(w => w.Afloat).OrderBy(w => w.Off(p)).ThenBy(w => Vector2.Distance(HulkLanding.Nearest(w.line, p, out _), p)).First();
 
     public float OffClear(Vector2 p)
     {
@@ -239,7 +259,7 @@ public static class HulkLanding
         W("the washing raft", HulkWayKind.Low, 2.3f, 1.1f, LowUp - 0.08f, V(331.2f, 314.4f), V(332.6f, 314.4f));
         W("the net green", HulkWayKind.Low, 1f, 0.6f, LowUp + 0.02f, V(330.6f, 264.8f), V(343f, 264.8f));
         W("the watch raft", HulkWayKind.Quay, 2.4f, 1.1f, QuayUp - 0.05f, V(251f, 204.2f), V(251f, 207.2f));
-        W("the grass ship's step", HulkWayKind.Lane, 0.9f, 0.6f, StreetUp, V(318.9f, 245.4f), V(318.9f, 243.4f));
+        W("the grass ship's step", HulkWayKind.Lane, 0.9f, 0.6f, StreetUp, V(318.9f, 245.4f), V(318.9f, 242.75f));
         W("the grass ship's plank", HulkWayKind.Lane, 0.8f, 0.5f, LowUp + 0.35f, V(325.4f, 229f), V(323f, 229f));
         W(GrassName, HulkWayKind.Deck, 2.7f, 1f, StreetUp + 0.22f, V(318.9f, 242.8f), V(318.9f, 225f));
         W("the hatch joint", HulkWayKind.Lane, 1.1f, 0.6f, StreetUp - 0.1f, V(314.8f, 313.9f), V(328.4f, 313.9f));
@@ -313,8 +333,8 @@ public static class HulkLanding
             float near = float.MaxValue, up = 0f;
             for (int i = 0; i < laid; i++)
             {
-                var q = Nearest(p.ways[i].line, sill, out _);
-                float d = Vector2.Distance(q, sill) - p.ways[i].half + (Vector2.Dot((q - sill).normalized, b.front) < 0.45f ? 9f : 0f);
+                var q = p.ways[i].Afloat ? p.ways[i].Within(sill, Mathf.Min(p.ways[i].half, 1f)) : Nearest(p.ways[i].line, sill, out _);
+                float d = Vector2.Distance(q, sill) + (p.ways[i].Afloat ? 0f : 9f) + (Vector2.Dot((q - sill).normalized, b.front) < 0.45f ? 9f : 0f);
                 if (d < near) (near, best, up) = (d, q, p.ways[i].up[0]);
             }
             p.ways.Add(new HulkWay($"{b.household.name}'s brow", HulkWayKind.Door, 0.55f, 0.5f, sill == door ? new[] { door, best } : new[] { door, sill, best }, sill == door ? new[] { b.floor, up } : new[] { b.floor, b.floor, up }));

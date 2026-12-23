@@ -305,7 +305,7 @@ public static class HulkInside
         g.within = was;
     }
 
-    public static void Overhead(KitRecipe r, Grown g, HulkRoom room, KitStorey lit, Vector3 plumb, int seed, int most, Vector2 clear)
+    public static void Overhead(KitRecipe r, Grown g, HulkRoom room, KitStorey lit, Vector3 plumb, int seed, int most, HulkLadder climb)
     {
         bool was = g.within;
         var shown = g.shown;
@@ -318,7 +318,7 @@ public static class HulkInside
         {
             float x0 = room.edge.Min(p => p.x), x1 = room.edge.Max(p => p.x), z0 = room.edge.Min(p => p.y), z1 = room.edge.Max(p => p.y);
             var at = new Vector2(Mathf.Lerp(x0, x1, U(seed, k, 9481)), Mathf.Lerp(z0, z1, U(seed, k, 9482)));
-            if (room.Inside(at) < 0.7f || Vector2.Distance(at, clear) < 1.7f || room.placed.Any(q => q.thing.name.Contains("table") && Vector2.Distance(q.On(0f, q.thing.deep * 0.5f), at) < 1f)) continue;
+            if (room.Inside(at) < 0.7f || SettlementSums.Nearest(new[] { climb.On(0f), climb.On(climb.Long) }, at, out _) < 1.6f || room.placed.Any(q => q.thing.name.Contains("table") && Vector2.Distance(q.On(0f, q.thing.deep * 0.5f), at) < 1f)) continue;
             var hook = new Vector3(at.x, up, at.y);
             switch (room.high < 2.6f ? 1 : (hung + Mathf.Abs(seed)) % 6)
             {

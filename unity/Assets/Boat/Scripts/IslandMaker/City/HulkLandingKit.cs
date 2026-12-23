@@ -479,7 +479,7 @@ public static class HulkLandingKit
         HulkInside.Fill(r, g, up0, lit1, plumb, b.seed + 1, false);
         HulkInside.Walls(r, g, low0, lit0, plumb, ports.Where(q => q.s > from && q.s < to).Select(q => h.Skin(q.s, low + 1.3f, q.hand, -0.25f)).Select(q => new Vector2(q.x, q.z)).Append(new Vector2(xd, at.y + 0.2f)).Append(climb.On(climb.Long * 0.6f)).ToList(), b.seed, 4);
         HulkInside.Lamps(r, g, low0, lit0, plumb, new Vector2(xd, b.deep * 0.5f - 0.3f), new Vector2(b.wide - to + 1.6f, b.deep * 0.5f - 0.6f), new Vector2(b.wide - from - 1.5f, b.deep * 0.5f + 0.7f));
-        HulkInside.Overhead(r, g, low0, lit0, plumb, b.seed, 5, climb.On(0.6f));
+        HulkInside.Overhead(r, g, low0, lit0, plumb, b.seed, 5, climb);
         HulkInside.Floorcloth(g, low0, new Vector2(xd - 0.6f, b.deep * 0.5f - 0.6f), 2.7f, 1.8f, who.cover, OldTar, b.seed);
         HulkInside.Floorcloth(g, up0, new Vector2((lo.x + hi.x) * 0.5f - 1.2f, b.deep * 0.5f - 0.5f), 2.4f, 1.5f, who.second, Brown, b.seed);
         HulkInside.Lamps(r, g, up0, lit1, plumb, new Vector2((lo.x + hi.x) * 0.5f - 0.5f, b.deep * 0.5f - 0.3f));
@@ -852,7 +852,7 @@ public static class HulkLandingKit
         HulkInside.Walls(r, g, low0, lit0, plumb, shut, b.seed, 4);
         HulkInside.Lamps(r, g, low0, lit0, plumb, new Vector2(xc - 0.5f * hand0, 3.4f), new Vector2(xc - 0.4f * hand0, 7f));
         HulkInside.Lamps(r, g, up0, lit1, plumb, new Vector2(xc - 0.5f * hand0, 3.4f), new Vector2(xc, 6.6f));
-        HulkInside.Overhead(r, g, low0, lit0, plumb, b.seed, 4, climb.On(0.6f));
+        HulkInside.Overhead(r, g, low0, lit0, plumb, b.seed, 4, climb);
         HulkInside.Floorcloth(g, low0, new Vector2(xc, 3.6f), 1.8f, 2.7f, who.cover, OldTar, b.seed);
         HulkInside.Floorcloth(g, up0, new Vector2(xc - 0.3f * hand0, 3.9f), 2.4f, 2.7f, rich ? CityLooks.Madder : who.second, rich ? CityLooks.Woad : Brown, b.seed);
         Castle(r, g, h, b.wall, from, top, cabin, pipe, new[] { cabin + 0.62f }, rich ? 5 : 4, rich, lowHoles, trim);

@@ -73,28 +73,10 @@ public static class HulkLandingWorks
 
     const float Inside = 0.45f;
 
-    static Vector2 Within(HulkWay w, Vector2 p, float inset = 0f)
-    {
-        var best = w.line[0];
-        float least = float.MaxValue;
-        for (int i = 1; i < w.line.Length; i++)
-        {
-            var way = (w.line[i] - w.line[i - 1]).normalized;
-            var side = new Vector2(-way.y, way.x);
-            float length = Vector2.Distance(w.line[i], w.line[i - 1]), half = w.half - inset;
-            var d = p - w.line[i - 1];
-            var q = w.line[i - 1] + way * Mathf.Clamp(Vector2.Dot(d, way), Mathf.Min(inset, length * 0.5f), Mathf.Max(length - inset, length * 0.5f)) + side * Mathf.Clamp(Vector2.Dot(d, side), -half, half);
-            if (Vector2.Distance(q, p) >= least) continue;
-            least = Vector2.Distance(q, p);
-            best = q;
-        }
-        return best;
-    }
-
     static (Vector2 from, Vector2 to) Nearest(HulkWay w, HulkWay o, Vector2 end, float inset)
     {
-        Vector2 a = end, b = Within(o, end, inset);
-        for (int k = 0; k < 12; k++) (a, b) = (Within(w, b, inset), Within(o, a, inset));
+        Vector2 a = end, b = o.Within(end, inset);
+        for (int k = 0; k < 12; k++) (a, b) = (w.Within(b, inset), o.Within(a, inset));
         return (a, b);
     }
 
@@ -118,8 +100,8 @@ public static class HulkLandingWorks
             foreach (bool last in new[] { false, true })
             {
                 Vector2 end = last ? w.line[^1] : w.line[0], out_ = (end - (last ? w.line[^2] : w.line[1])).normalized;
-                var near = rafts.Where(o => o != w && Gap(w, o, end) < Reaches && Vector2.Distance(Within(o, end), end) < w.half + Reaches).ToList();
-                foreach (var o in near.Where(o => Vector2.Distance(Within(o, end), end) <= Meets)) Stepped(w, o, end, out_, swell, put, n++);
+                var near = rafts.Where(o => o != w && Gap(w, o, end) < Reaches && o.Off(end) < w.half + Reaches).ToList();
+                foreach (var o in near.Where(o => o.Off(end) <= Meets)) Stepped(w, o, end, out_, swell, put, n++);
                 if (near.Any(o => Gap(w, o, end) <= Meets)) continue;
                 foreach (var o in near.OrderBy(o => Gap(w, o, end)).Take(1)) Bridged(w, o, end, swell, put, n++);
             }
@@ -140,7 +122,7 @@ public static class HulkLandingWorks
         if (steps < 1) return;
         bool down = up > to;
         var edge = end;
-        if (!down) while (Vector2.Distance(Within(o, edge), edge) < 0.01f && Vector2.Distance(edge, end) < 2f * o.half) edge -= out_ * 0.05f;
+        if (!down) while (o.Off(edge) < 0.01f && Vector2.Distance(edge, end) < 2f * o.half) edge -= out_ * 0.05f;
         var way = down ? out_ : -out_;
         var r = Recipe("steps between the rafts", number);
         r.Begin(KitPart.Stair, Plank);
@@ -239,9 +221,9 @@ public static class HulkLandingWorks
         Vector2 at = new(door.x, door.z), to = w.line[^1], way = (to - at).normalized;
         float length = Vector2.Distance(at, to), reach = length;
         for (float s = 0f; s < length; s += 0.05f)
-            if (p.OffDeck(at + way * s) < -0.35f)
+            if (p.ways.Any(o => o.Afloat && o.Off(at + way * s) <= 0f))
             {
-                reach = s;
+                reach = Mathf.Min(length, s + 0.35f);
                 break;
             }
         var end = at + way * reach;
