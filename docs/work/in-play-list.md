@@ -40,6 +40,11 @@ Boat.exe -all-new -aboard -start-hour 9
 | The same village, from dusk to 21:00 | from 3 km, 400 m, 200 m, then its middle | one light first, the doors' lamps at 300 m without a pop; people on the benches and round the fire by the slow sun's hours, children in first | `-island-homes`, `-slow-sun` |
 | Nimer in world 3, or any lived-on island with cliffs | walk from the houses to the cliff's foot | the island keeps its broken rock, and none of it is in a yard or across a way | `-island-homes` with `-broken-cliffs`, `-island-plants` |
 | An ordinary island: the jungle, now bigger: its beach `ground:29328,-6257`, its cliffs' foot `ground:30490,-6232` | land, follow the footpath to its view | plants of its own, cairns and cut steps, the wood heard in the wind; at its cliffs no tree in the air and none inside a stone | `-island-plants` with `-broken-cliffs` |
+| Home, 12:00, then the fire at 18:00 | raise a hand to a grown one and keep it up; then stand within 8 m of the fire, saying nothing | the second or third line tells of a shore: they turn, the arm lies along the way, their eyes go to the horizon. At the fire, once an evening, one tells another and is answered; you read both | `-somebody-knows` with `-talk` |
+| The way they said | sail it, in hands from the sun | the sign they named, from the distance in `ShoreSigns`: a thin smoke, a low white cloud, dust to one side, a plume, birds overtaking you at dusk; none of it popping, none through the land | `-somebody-knows` |
+| Half way there (the log: `SHORES told: ... Half way ...`) | look for a few birds over nothing; go to them | seals that look up and slide off one by one; a mast with its hull under it, a thing on the hatch at 7 m; a cask that opens to a hand; a canoe that a hand takes in tow; gulls, and a fish for a quick hand | `-somebody-knows` |
+| Home's dock with the canoe in tow | come within 90 m, then raise a hand | she lies there after; somebody says whose she is | `-somebody-knows` |
+| An island nobody lives on, with a footpath | walk to its view, sit on the log | it faces the next shore; no log floats or sinks | `-somebody-knows` with `-island-plants` |
 | Alongside the ship at her pier, noon | Debug page, "A ship by the dock"; go aboard, down, aft; then full sail | the goose on the sail; no sea through a door; the anchor at the windlass; the stone leaves the bow | `-ship-made` |
 | The ship, 18:12 and 22:00 | from astern, then in each room | four windows and three lanterns; rooms neither black nor glaring. Her 6 lights, the village's 6 and the raft's 1 burn at once here: does any go out | `-ship-made`, the lamps |
 | A great city's quay, any hour | Debug page, sail in; lie still within 150 m | the city's gift hangs aboard, once; save, load, still there | `-ship-made`, the save |
@@ -78,6 +83,7 @@ Read the cost lines with the debug panel open, at each place, with `-all-new` an
 |---|---|---|
 | `BrokenCliffsStep.EveryFrame`, `.Stones`, `.Collide` | along home's foot; into the Door's bay | 2 ms |
 | `ShipMadeShown.Step`, `ShipAtCities.Lay` | aboard; at 60 m; a keepsake given | 2 ms |
+| `ShoreSignsShown.LateUpdate`, `HalfWayShown.LateUpdate`, `SomebodyKnows.Update` | half way to a shore told of, birds at dusk | 0.5 ms each |
 | `FarShapes.Make`, `Islands.Update` | the sail from home to the jungle | 2 ms, but for one island raised |
 | `VillagePeople.Update` | the village's middle at noon, and with a talk open | as `-people` alone |
 | `NearVillageShown.Update`, `NearIsleInWorld.Update` | coming in to the near isle, then walking it | 2 ms |

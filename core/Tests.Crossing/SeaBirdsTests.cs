@@ -62,4 +62,28 @@ public class SeaBirdsTests
         Assert.That(At(20f), Is.InRange(1, SealsAt.Count - 1));
         for (int k = 0; k < SealsAt.Count; k++) Assert.Greater(SealsAt.Lifts(3, k, 60f, 100.0), 0.9f);
     }
+
+    [Test]
+    public void InTheLookTowardTheShoreThereAreBirdsBigEnoughToSee([Values(4f, 8f, 12f)] float km)
+    {
+        var birds = new List<SeaBirds.One>();
+        int looks = 0, seen = 0, most = 0;
+        for (int k = 0; k < 60; k++)
+        {
+            var eye = new Vector2(Mathf.Sin(k * 0.7f), Mathf.Cos(k * 0.7f)) * km * 1000f;
+            birds.Clear();
+            SeaBirds.Home(400L + k, eye, 600f, 7000.0 + k * 97.0, birds);
+            int here = birds.Count(b =>
+            {
+                var to = new Vector2(b.at.x, b.at.z) - eye;
+                float pixels = SeaBirds.Span * 1.7f * SeaBirds.Larger(to.magnitude) / to.magnitude * 540f / Mathf.Tan(30f * Mathf.Deg2Rad);
+                return Vector2.Angle(to, -eye) < 45f && pixels > 3f;
+            });
+            looks++;
+            most = Mathf.Max(most, here);
+            if (here >= 3) seen++;
+        }
+        TestContext.Out.WriteLine($"{km} km: {seen} of {looks} looks toward the shore have three birds or more over 3 pixels wide, the most {most}");
+        Assert.Greater(seen, looks * 0.75f);
+    }
 }

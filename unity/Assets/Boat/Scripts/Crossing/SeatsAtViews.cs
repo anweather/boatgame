@@ -51,7 +51,7 @@ public sealed class SeatsAtViews : MonoBehaviour
             long key = Chart.KeyOf(World.Of(b.plan.centre));
             if (knows.book.From(key) is not { } told || knows.Isles.Of(key) is not { } isle) continue;
             bool laid = seats.TryGetValue(b, out var s);
-            if (laid && s.to == told.to || laid && SomebodyBy(s.at) || !laid && isle.lived == true) continue;
+            if (laid && s.to == told.to || laid && SomebodyBy(s.at) || !laid && isle.lived != false) continue;
             Lay(b, view, told);
         }
         foreach (var b in gone)

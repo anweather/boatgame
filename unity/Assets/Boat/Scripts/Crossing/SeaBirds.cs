@@ -4,9 +4,9 @@ using UnityEngine;
 // The birds a crossing meets, as plain sums of the shore or the place, the seed and the clock, the same on every machine: Home, those flying to a shore, in small loose lines that come in from every side, so that wherever a boat lies there is a line passing it within sight now and then and all of them go the same way; Keeps, the few that keep company with whatever floats or stands in the open sea and are seen long before it; and Working, gulls wheeling over a shoal, one after another dropping to the water.
 public static class SeaBirds
 {
-    public const float Out = 14000f, Speed = 13f, Line = 7f, LineEvery = 78f, Cell = 420f, SeenTo = 1500f, KeepsTo = 1500f, WorkingRound = 24f, FallsEvery = 9f, FallsFor = 2.6f;
-    public const float Span = 1.1f;
-    public const int InALine = 9, Workers = 38, Company = 6;
+    public const float Out = 14000f, Speed = 13f, Line = 6f, LineEvery = 70f, Cell = 420f, SeenTo = 1500f, KeepsTo = 1500f, WorkingRound = 24f, FallsEvery = 9f, FallsFor = 2.6f;
+    public const float Span = 1.7f;
+    public const int InALine = 17, Workers = 38, Company = 6;
 
     public readonly struct One
     {
@@ -44,8 +44,8 @@ public static class SeaBirds
                 if (r < half * 0.8f || r > Out) continue;
                 float a = (w + 0.5f + 0.7f * (Seeded.Unit(seed, way, number, 3) - 0.5f)) * wide;
                 Vector2 out_ = new(Mathf.Sin(a), Mathf.Cos(a)), side = new(out_.y, -out_.x);
-                int birds = 3 + (int)(Seeded.Unit(seed, way, number, 4) * (InALine - 2));
-                float high = Mathf.Lerp(3.5f, 15f, Seeded.Unit(seed, way, number, 5));
+                int birds = 5 + (int)(Seeded.Unit(seed, way, number, 4) * (InALine - 4));
+                float high = Mathf.Lerp(8f, 46f, Seeded.Unit(seed, way, number, 5));
                 for (int b = 0; b < birds; b++)
                 {
                     float sways = Seeded.Unit(seed, number, b, 6), t = (float)((world * 0.11 + sways * 9.0) % 1.0) * Mathf.PI * 2f;

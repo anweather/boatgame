@@ -12,7 +12,7 @@ The save is `SaveGame`, plain C# built in the core (`core/World/World.csproj`) a
 puts the world back from it.
 
 - **`SaveGame`**: what is saved (the fields, in the order they are written), its version
-  (`SaveGame.Version`, 37), the raft's building (`SaveGame.Beginning`, which
+  (`SaveGame.Version`, 38), the raft's building (`SaveGame.Beginning`, which
   `Castaway.Save` makes and `Castaway.Load` takes), the crew's places (`SaveGame.CrewPlace`), each thing's patches (`SaveGame.PatchesSaved`, found by `PatchesOf(thing)`: its name, `state` the patches' text from `PatchPack.SaveText`, and `dials` its `DialsRecord`; 22, X17), the crew's chart (`chart`, `ChartSaved`'s text; 23, H12). `Parse` reads a text: a newer
   version is refused (`Newer`), one that will not read is refused (`WillNotRead`), an older one
   is brought up to today's (missing fields at their defaults; before 7 the loom begins at the
@@ -84,6 +84,7 @@ puts the world back from it.
 - **The ice aboard (W24, version 34):** `iceAboard`, an `IceSaved` for each bay of a boat with ice, straw, sawdust or a cover in it, by her
   name, and `iceTaken`, the drifting pieces blocks were cut from (`IceTakenSaved`); an older save has none (`IceAboardKept`). The menu does not
   fill them yet. `SaveGameTests.TheIceAboardIsKeptAndAnOlderSaveHasNone`.
+- **The shores told of (version 38):** `shores`, `KnownShores.Text` (`-somebody-knows`: what was told, what lies half way, what was met). An older save has none.
 - **The crew's ship's story (#1655, version 37):** `shipStory`, `ShipStory.Text` (her name, keepsakes, last night, pieces paid for and the yard), written
   whether or not she is laid; an older save's is a new ship. `ShipStory` reads its own text, so a new field there needs no new version here.
 - **The freak wave coming (#1582, version 35):** `freakWaves[].sign`, the sign a boat's waiting wave was foretold by (without

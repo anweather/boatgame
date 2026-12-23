@@ -28,6 +28,12 @@ its faces (`../Faces/`), its own scene (`../Scene/`) or its measurers (`../../Me
   bone:13`, `node tools/measure/city/city.mjs`.
 - **Doc:** `../CLAUDE.md`.
 
+## A shore told of (`-somebody-knows`, `../../Crossing/`)
+
+- `KnownHere` hands the shore; `ShowsTheWay` turns the teller so that the arm of the move lies along the way and sets their eyes on the horizon; `LiveVillage.Telling` does
+  it for an island's people (`HomesPeople`, `NearPeople`; `OneSpeaks` hums and writes the line), `TalkShown` for home's. One who sits points only within 45 degrees.
+- `CityTells`: a great city's people say it in words alone, once a visit and to a raised hand; its crowd has no bodies to point with yet.
+
 ## The village talks (#1567, `-talk` with `-people`; off by default, not compiled by Unity yet)
 
 - **Who decides:** the host, five times a second (`VillageTalk`): `Talk/TalkRound` picks whom a raised hand is meant for and what is said, and
