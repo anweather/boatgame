@@ -11,6 +11,10 @@ on the PC. None is of the new parts.
 3. **White patches with hard edges** in the high cloud at `made-at-140m.png`, 10:00: small flat white pieces, all of a size, like
    torn paper. Also over the jungle's beach at noon.
 4. **A straight upright edge** in a lit cloud, `door-evening.png`, a little right of the arch: one side of a line lit, the other not.
+5. **With nothing switched on, the cloud on home's peak is a fan of glass discs**: some fifteen smooth, see-through plates over one
+   another, each edge drawn, the first thing seen from the waking island by day. It is the old cap (`FarCap`, solid heaps); the soft
+   one that belongs to the heaps of the sky is there already and comes only with `-cloud-fluff` (`PeakCap.shader`). For friends who
+   play with nothing on it is the oddest thing in the sky: the soft cap could be the default by itself.
 
 **Mended here, and worth knowing:** the clouds' shade on the sea and the land did not compile any more since the slow sunset came in:
 two loops with a count the compiler knew, one inside the other's place, twice inlined, which it unrolled without end (ten minutes a
