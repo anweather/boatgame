@@ -1,5 +1,9 @@
 fileFormatVersion: 2
+<<<<<<<< HEAD:unity/Assets/Boat/Scripts/Sea/Shaders/SeaBlue.hlsl.meta
 guid: 54b5564aa9164a9e87065da5dea61ef7
+========
+guid: cdb103f8986143a6838182a051958f3c
+>>>>>>>> origin/stack/1223-story:unity/Assets/Boat/Scripts/Sky/Shaders/SkyCirrusCombed.hlsl.meta
 ShaderIncludeImporter:
   externalObjects: {}
   userData: 

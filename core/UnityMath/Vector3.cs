@@ -86,6 +86,17 @@ namespace UnityEngine
             return (float)System.Math.Sqrt(dx * dx + dy * dy + dz * dz);
         }
 
+        public static Vector3 Slerp(Vector3 a, Vector3 b, float t)
+        {
+            t = Mathf.Clamp01(t);
+            float far = a.magnitude, near = b.magnitude;
+            if (far < 1e-6f || near < 1e-6f) return Lerp(a, b, t);
+            float turn = Mathf.Acos(Mathf.Clamp(Dot(a, b) / (far * near), -1f, 1f));
+            if (turn < 1e-4f || turn > Mathf.PI - 1e-4f) return Lerp(a, b, t);
+            var way = a * (Mathf.Sin((1f - t) * turn) / far) + b * (Mathf.Sin(t * turn) / near);
+            return way * (Mathf.Lerp(far, near, t) / Mathf.Sin(turn));
+        }
+
         public static Vector3 Lerp(Vector3 a, Vector3 b, float t)
         {
             t = Mathf.Clamp01(t);

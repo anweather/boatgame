@@ -360,6 +360,31 @@ public sealed class IslandPlan
 
     public static bool CrowdsNearIsle(IslandPlan p) => (p.centre - NearIsleCentre).magnitude - p.half - NearIsleReach < NearIsleClear;
 
+    public static IslandPlan MakeEveningDoor(int worldSeed, IMadeGround ground)
+    {
+        var p = new IslandPlan
+        {
+            kind = IslandKind.High,
+            seed = worldSeed * 67 + 41,
+            centre = EveningDoorPlace.Centre,
+            radius = EveningDoorPlace.LandReach,
+            hills = 1,
+            peak = ground.Peak,
+            reefAt = 0f,
+            breaks = 0,
+            palms = 0f,
+            rocks = 0,
+            made = ground,
+        };
+        p.Finish();
+        p.half = EveningDoorPlace.Half;
+        return p;
+    }
+
+    public static bool CrowdsEveningDoor(IslandPlan p) => EveningDoorPlace.Crowded(p.centre, p.half);
+
+    public static IslandPlan EveningDoor(int worldSeed) => IslandWorld.Current.EveningDoor(worldSeed);
+
     public static IslandPlan NearIsle(int worldSeed) => IslandWorld.Current.NearIsle(worldSeed);
 
     public const float ValleyShoreStep = 1f, ValleyOff = 300f, ValleyApproachNear = 40f, ValleyApproachDepth = 1.6f, ValleyApproachMost = 60f;

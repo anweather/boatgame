@@ -28,6 +28,7 @@ public enum Landform
     Crescent,
     Shelf,
     Rolling,
+    Valleys,
 }
 
 public sealed class GroundLook
@@ -46,7 +47,7 @@ public sealed class Biome
 {
     public string id, name, oddity;
     public float warmth, wetness, strangeness;
-    public float reefShare, cliffShare, share = 1f, canopy;
+    public float reefShare, cliffShare, share = 1f, canopy, palmsBelow;
     public Vector2 peak = new Vector2(20f, 80f), radius = new Vector2(80f, 260f);
     public Landform[] forms = { Landform.Dome };
     public GroundLook beach, low, mid, high, cliff, lake, road, hedge;

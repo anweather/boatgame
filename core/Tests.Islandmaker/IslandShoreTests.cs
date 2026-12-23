@@ -53,7 +53,7 @@ public class IslandShoreTests
         var all = Pairs();
         Assert.AreEqual(120, all.Count);
         var read = all.Where(x => x.read != null).ToList();
-        Assert.AreEqual(87, read.Count);
+        Assert.AreEqual(96, read.Count);
         int[] todayMiddles = new int[3], baysMiddles = new int[3], todayCliffs = new int[3], baysCliffs = new int[3];
         foreach (var x in read)
         {

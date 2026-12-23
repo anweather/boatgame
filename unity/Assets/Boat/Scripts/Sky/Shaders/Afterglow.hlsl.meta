@@ -1,6 +1,11 @@
 fileFormatVersion: 2
+<<<<<<<< HEAD:unity/Assets/Boat/Scripts/Sky/Shaders/Afterglow.hlsl.meta
 guid: 0c69adf23a0d4690b894c809eb543152
 ShaderIncludeImporter:
+========
+guid: 30723ea8023f45c1ae0d571e47361e00
+TextScriptImporter:
+>>>>>>>> origin/stack/1223-story:unity/Assets/StreamingAssets/EveningDoor/arch.json.meta
   externalObjects: {}
   userData: 
   assetBundleName: 

@@ -15,6 +15,14 @@ public static class CommandLine
         return System.Math.Min(System.Math.Max(0f, s), most);
     }
 
+    public static float Number(string[] args, string flag, float least = 0f, float most = float.MaxValue)
+    {
+        int at = System.Array.IndexOf(args, flag);
+        if (at < 0) return 0f;
+        if (at + 1 < args.Length && float.TryParse(args[at + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float n)) return System.Math.Min(System.Math.Max(n, least), most);
+        return 1f;
+    }
+
     public static readonly CommandSwitch[] Switches =
     {
         new("-aboard", "land", "off"),
@@ -245,6 +253,7 @@ public static class CommandLine
         new("-sky-deep", "sky", "off: the clear sky deepened upward at strength 1 (a number after it: another strength)", "#1519"),
         new("-sky-flat", "sky", "off: the clear sky deepened upward", "#1519"),
         new("-sky-openness", "land", "off: the ground and its grass take the whole sky's light wherever they are", "#1536"),
+        new("-song", "sound", "off: the old song and the great storm not heard (S08, #1628)", "S08"),
         new("-sound-2", "sound", "off: the first recipes (B05)", "#1335"),
         new("-sound-3", "sound", "off: the recipes made from numbers (T181)", "T181"),
         new("-start-hour", "sky", "unset: pace.json, else PaceSettings.Default"),

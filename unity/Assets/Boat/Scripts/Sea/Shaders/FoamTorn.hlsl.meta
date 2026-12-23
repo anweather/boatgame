@@ -1,5 +1,9 @@
 fileFormatVersion: 2
+<<<<<<<< HEAD:unity/Assets/Boat/Scripts/Sea/Shaders/FoamTorn.hlsl.meta
 guid: c5dfeb3827b9407a818b40dbda314743
+========
+guid: 7e5eb36c9d9f43bb8f40e49c3c7efa37
+>>>>>>>> origin/stack/1223-story:unity/Assets/Boat/Scripts/Sky/Shaders/SkyCast.hlsl.meta
 ShaderIncludeImporter:
   externalObjects: {}
   userData: 

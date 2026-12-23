@@ -77,3 +77,5 @@ home and the new homes of seeds 1, 2 and 3 from above at one scale, and each fro
 | 58 | 46.9 | Mangrove maze | 0.97 | 40.6 | 5 | a fresh spring 467 m | 0 | 112 m | 1.00, 4.6 m up | 1.00 | in sight of a hermit's hut; in sight of a farm, a village or a city |
 | 59 | 53.8 | Wind moor | 0.53 | 26.0 | 61 | a fresh spring 197 m | 69 | 100 m | 0.83, 10.8 m up | 0.97 | in sight of a hermit's hut |
 | 60 | 25.9 | Green downs | 0.78 | 53.3 | 25 | a waterfall pool 659 m | 18 | 122 m | 1.00, 13.0 m up | 1.00 | in sight of a hermit's hut; in sight of a farm, a village or a city |
+
+Too plain to end the story on, so three were shaped by hand for the user to choose from: `by-hand/README.md`.

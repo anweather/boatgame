@@ -60,6 +60,7 @@ public static class Program
         if (what == "forest-cliffs") return ForestCliffsTool.Run(args);
         if (what == "forest-rock") return ForestRockTool.Run(args);
         if (what == "cave") return CaveTool.Run(args);
+        if (what == "evening-door") return EveningDoorTool.Run(args);
         if (what == "fjord-town") return FjordTownTool.Run(args);
         if (what == "village-coastal") return CoastalVillageTool.Run(args);
         if (what == "village-field") return FieldVillageTool.Run(args);
@@ -78,6 +79,7 @@ public static class Program
         if (what == "new-village") return NewVillageTool.Run(args);
         if (what == "home-ruin") return HomeRuinTool.Run(args);
         if (what == "flora") return FloraTool.Run(args);
+        if (what == "sizes") return SizesTool.Run(args);
         if (what == "home-island") return HomeIslandTool.Run(args);
         if (what == "home-places") return HomePlacesTool.Run(args);
         if (what == "legend") return LegendTool.Run(args);

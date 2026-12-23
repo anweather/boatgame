@@ -92,6 +92,7 @@ global glstate_matrix_projection mat4 1
 global unity_FogColor vec4 1
 global unity_MatrixInvV mat4 1
 global unity_MatrixInvVP mat4 1
+global unity_MatrixP mat4 1
 global unity_MatrixVP mat4 1
 texture _AtmoMulti 2d
 texture _AtmoTransmittance 2d
@@ -99,6 +100,7 @@ texture _BenchCap 2d
 texture _BenchClouds 2d
 texture _BenchSky 2d
 texture _BlitTexture 2d
+texture _CirrusFalls 2d
 texture _CirrusWisps 2d
 texture _CloudCeilings 2d
 texture _CloudDetail 3d

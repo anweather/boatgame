@@ -6,6 +6,8 @@
   <ItemGroup>
     <BoatModule Include="boatplan" />
     <BoatModule Include="player;world;landplan;far;sky;sea;look;land;boats;air" />
+    <BoatModule Include="talk" Why="the test file SlowSunAgreesTests.cs uses TalkSettings.cs" />
+    <BoatModule Include="goals" Why="talk's AskGivers.cs uses Ask.cs" />
     <BoatModule Include="patches" />
     <BoatModule Include="kit" Why="boats's BoatLevels.cs uses BuiltParts.cs (R41)" />
     <BoatModule Include="citykindfaces" Why="the kit names the city kind's BuildingRole (KitRecipe.cs), and the boats draw with the kit's parts (R41)" />

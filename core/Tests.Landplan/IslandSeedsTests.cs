@@ -1,4 +1,4 @@
-// The islands of seeds 1 to 20 as one fingerprint each (R30): the plan's own islands (home, the wreck cay, the forest island, the squares round home and what Near hands out), home's and the wreck cay's ground, rocks, beach plants and inland plants, the island maker's layout, and with the made islands installed the islands Near hands out round home with their ground; the same seed always makes the same bytes, whoever holds the islands' world.
+// The islands of seeds 1 to 20 as one fingerprint each (R30): the plan's own islands (home, the wreck cay, the forest island, the squares round home and what Near hands out), home's and the wreck cay's ground, rocks, beach plants and inland plants, the island maker's layout, and with the made islands installed the islands Near hands out round home with their ground; the same seed always makes the same bytes, whoever holds the islands' world. Retaken for the Evening Door (#1625), which takes islands near it away: 1, 2, 3, 8, 11, 12, 13, 15, 16, 17, 19, 20; the other seeds' are as they were.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -13,26 +13,26 @@ public class IslandSeedsTests
     static readonly string[] Kept =
     {
         "",
-        "35be2171952d23e8",
-        "73736fc35e5e2c1a",
-        "4c66d5a6395eaa05",
-        "8ecfdc3d82dda19a",
-        "4f9ec2acea5b3c65",
-        "32cc025c2385a1ae",
-        "b32381913f035e5a",
-        "827a25f93dea5c2f",
-        "478b382016c7745c",
-        "cc93d0db3daee557",
-        "e7dc38ecaba8c87a",
-        "5f530f0da25d1315",
-        "6910b62093b46c77",
-        "b097c3aed3df798a",
-        "053de8e046dd8445",
-        "1f34e1a256be3c1e",
-        "b44b3b0cbb5f9140",
-        "a1c99270984293d3",
-        "fa0a7fdad67c8d3a",
-        "088549528dd63448"
+        "c2199c6212fa26c6",
+        "5321caf1e4032bec",
+        "3a3cca9fc94f06d9",
+        "1b8c070cc21335bc",
+        "17ea2f45ed3b6dfc",
+        "bd5defba52a694bd",
+        "ce43a958457225fb",
+        "d15f7918f88e847e",
+        "dab8c76ed28ed876",
+        "29cdb30af625ec89",
+        "050f83bdc0ff1745",
+        "706d5bcc76bc1a70",
+        "bdd1ec7e02c0205f",
+        "dcb0d76b38b0157a",
+        "3aa5ffd5a86197f1",
+        "530253eba8b27470",
+        "941eb1096393fc04",
+        "2ee6deb9c9ba8924",
+        "42b5f64c1f4d0cd1",
+        "b89e98629a111357"
     };
 
     public static string KeptPrint(int seed) => Kept[seed];
