@@ -359,9 +359,12 @@ public class OwnRafts : MonoBehaviour
         return list;
     }
 
+    public ShipStory Story => ship != null && ship.TryGetComponent(out ShipLook look) ? look.Story : null;
+
     public void SaveShip(SaveGame save)
     {
         save.shipLaid = ship != null && !ship.Stowed;
+        save.shipStory = Story != null ? Story.Text : "";
         if (!save.shipLaid) return;
         save.shipAt = ship.transform.position;
         save.shipTurn = ship.transform.rotation;
@@ -389,6 +392,7 @@ public class OwnRafts : MonoBehaviour
     public void LoadShip(SaveGame save)
     {
         if (ship == null || ship.remote) return;
+        Story?.Take(save.ShipStoryKept ? save.shipStory : "");
         if (!save.shipLaid)
         {
             ship.Stow(true);

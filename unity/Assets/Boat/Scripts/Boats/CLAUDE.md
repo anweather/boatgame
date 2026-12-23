@@ -1060,10 +1060,28 @@ walk to the other place.
 pictures, its weak places and what is left for Unity is `docs/design/studies/ship-made/`. A `ShipDress` says her age (new, lived in, the last night), how
 far she is built on the slip, her name, her berths, her keepsakes (`CityKind.keepsake` says which city gives which) and how her sails
 are; `ShipMade.Pieces` hands out a building kit recipe for each thing that moves by itself (the hull, the rooms, the wheel, each mast,
-its yards, its sails), in the hull's frame, which `ShipLook.DrawMade` puts on the pivots the old look has. `ShipWright` lays planks and
+its yards, its sails), in the hull's frame, which `ShipMadeShown` puts on the pivots the old look has. `ShipWright` lays planks and
 timbers with their painted grain (`GrownSkin.uvs`). Every place is asked of `ShipPlan` and `ShipParts`; `core/Tests.Boats/ShipMadeTests.cs`
-holds her plan's sum, her triangles (60,000 outside, 40,000 inside, whatever she wears), her walkways and her yards' swing clear. The set sails are
-the bench's only. Pictures without Unity: `node tools/kit-bench/scenes.mjs docs/design/studies/ship-made/views.json <folder> [--only parts of names]`.
+holds her plan's sum, her triangles (60,000 outside, 40,000 inside, whatever she wears), her walkways and her yards' swing clear. Pictures without Unity: `node tools/kit-bench/scenes.mjs docs/design/studies/ship-made/views.json <folder> [--only parts of names]`.
+
+**In play** (compiled against Unity's own assemblies, not yet seen in Unity; `core/Tests.Boats/ShipInPlayTests.cs`):
+
+- **Her story** (`ShipStory`, `ShipLook.Story`): her name, the keepsakes of the cities she has called at, the last night, the pieces paid
+  for and at whose yard. New until her first call, lived in after it. One line of text, saved (`SaveGame.shipStory`, version 36) and shared
+  (`NetBoat`'s `story`, through `BoatSharing`); any change draws her again. The Debug page has rows for the next keepsake,
+  the last night and new; `-ship-made lived-in` or `-ship-made last-night` starts her there, for the tools.
+- **Laid and drawn:** `ShipLaid` (a worker) parts her pieces by what they move with and her insides by room; `ShipMadeShown` makes the meshes 8
+  skins a frame and swaps them in at once. Past 40 m her lighter shape (`ShipLight`, the kit's `KitCollapse`) is drawn, past 150 m the stand-ins in
+  her own colours. A room is drawn from inside it or before its door, hatch or port (`ShipRooms`); else the dark stands in its ways and under
+  the deck's seams. Hidden means `forceRenderingOff`, never `enabled`, which the stowing and the stand-ins count.
+- **Sails:** the game's own cloth with a picture soaked in (`ShipSailPaint`, `SailCloth.hlsl`'s `_SailMark`): `_SailMarked` is the share of the
+  picture the cloth shows from its head, below zero when the yard has gone over; `_SailStained` lets the sun through it take its colour.
+- **`played`** on a dress leaves out what the game puts aboard itself: the peg, the chart's lectern, the charm board, her anchor.
+- **Ground tackle on the fore deck** (`ShipGround`): the hand, the coil, the cone, the painter and the stone at the port cathead. Only the look and
+  the handles moved: `Anchor.cleat`, `SeaAnchor.stem` and `PainterCleat`, where they pull at her, are as they were.
+- **Lamps:** `ShipLampLights` picks the six nearest that can be seen, `ShipLampsShown` lights them and hangs a glow on every one.
+- **At a city:** `City/Game/ShipAtCities` gives the keepsake when she lies still by the quay (`ShipCalls`) and stands her paid pieces on the yard's slip.
+- **As the game draws her, without Unity:** a bench scene's key with the word `played` (`ship-played-port-way`).
 
 ## The ship sized to the player (B360)
 

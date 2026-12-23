@@ -216,11 +216,15 @@ public class BoatStandIns : MonoBehaviour
         var turn = Quaternion.Inverse(transform.rotation) * b.transform.rotation;
         if (b.GetComponent<ShipLook>() != null)
         {
-            var paint = new BoatLevels.Paints { hull = Kit(KitLook.Tarred, false), wet = Kit(KitLook.Tarred, true), deck = Kit(KitLook.WornPlank, false), waterline = ShipPlan.Waterline };
+            bool made = ShipMade.On;
+            int Look(string look) => PaintOf(KitDrawn.Material(look));
+            int Rigged(KitLook l) => !made ? Kit(l, false) : l == KitLook.Pole ? Look(CityLooks.Pole) : l == KitLook.Sail ? Look(CityLooks.ShipCanvas) : l == KitLook.Tarred ? Look(CityLooks.ShipGrey) : l is KitLook.WornPlank or KitLook.FreshPlank ? Look(CityLooks.ShipGrey) : Kit(l, false);
+            var paint = made ? new BoatLevels.Paints { hull = Look(CityLooks.ShipOak), wet = Look(CityLooks.ShipTar), deck = Look(CityLooks.ShipTrodden), waterline = ShipPlan.Waterline }
+                : new BoatLevels.Paints { hull = Kit(KitLook.Tarred, false), wet = Kit(KitLook.Tarred, true), deck = Kit(KitLook.WornPlank, false), waterline = ShipPlan.Waterline };
             BoatLevels.ShipHull(plain, true, paint);
             BoatLevels.ShipHull(block, false, paint);
-            BoatLevels.ShipRig(plain, true, l => Kit(l, false), m => Furled(b, m));
-            BoatLevels.ShipRig(block, false, l => Kit(l, false), m => Furled(b, m));
+            BoatLevels.ShipRig(plain, true, Rigged, m => Furled(b, m));
+            BoatLevels.ShipRig(block, false, Rigged, m => Furled(b, m));
             return;
         }
         var d = b.design;

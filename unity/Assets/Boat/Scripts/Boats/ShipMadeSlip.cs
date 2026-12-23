@@ -7,6 +7,12 @@ public static class ShipMadeSlip
     public const float Ground = -5.75f;
     const string Board = CityLooks.ShipBoard, Oak = CityLooks.ShipOak, Pale = CityLooks.ShipOakPale, Beam = CityLooks.ShipBeam, Log = CityLooks.OldLog, Iron = CityLooks.Soot;
 
+    public static (Vector3 at, Quaternion turn) Place(Vector3 landward, Vector3 seaward)
+    {
+        var turn = Quaternion.LookRotation((landward - seaward).normalized, Vector3.up);
+        return ((landward + seaward) * 0.5f - turn * Vector3.up * Ground, turn);
+    }
+
     public static KitRecipe Laid(ShipDress d)
     {
         var w = new ShipWright("the slip");

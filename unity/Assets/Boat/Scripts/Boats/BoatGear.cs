@@ -154,9 +154,9 @@ public sealed class BoatGear
         bool tied = tiedTo != null;
         painterLine.enabled = tied;
         if (!tied) return;
-        var from = Here.TransformPoint(painterCleat);
+        var from = Here.TransformPoint(onTheForeDeck ? ShipGround.PainterLeads : painterCleat);
         var to = tiedTo.Top;
-        float slack = Mathf.Max(0f, boat.Afloat.TieLength - (to - from).magnitude);
+        float slack = Mathf.Max(0f, boat.Afloat.TieLength - (to - Here.TransformPoint(painterCleat)).magnitude);
         for (int i = 0; i < 6; i++)
         {
             float f = i / 5f;
@@ -176,6 +176,11 @@ public sealed class BoatGear
             anchorStone.localPosition = anchorRest;
             return;
         }
+        if (onTheForeDeck)
+        {
+            LeadTheLine(Here.TransformPoint(ShipGround.StoneDrawn(anchor.cleat, Here.InverseTransformPoint(anchor.Stone), anchor.Out)), anchor.Out);
+            return;
+        }
         var from = Here.TransformPoint(anchor.cleat);
         anchorStone.position = anchor.Stone;
         float slack = Mathf.Max(0f, anchor.Out - (anchor.Stone - from).magnitude);
@@ -185,6 +190,21 @@ public sealed class BoatGear
             anchorLine.SetPosition(i, Vector3.Lerp(from, anchor.Stone, f) + Vector3.down * (Mathf.Sin(f * Mathf.PI) * Mathf.Min(slack * 0.45f, 6f)));
         }
     }
+
+    void LeadTheLine(Vector3 stone, float lineOut)
+    {
+        anchorStone.position = stone;
+        var from = Here.TransformPoint(ShipGround.Cathead);
+        float slack = Mathf.Max(0f, lineOut - (stone - from).magnitude);
+        anchorLine.SetPosition(0, Here.TransformPoint(ShipGround.Windlass));
+        for (int i = 1; i < 8; i++)
+        {
+            float f = (i - 1) / 6f;
+            anchorLine.SetPosition(i, Vector3.Lerp(from, stone, f) + Vector3.down * (Mathf.Sin(f * Mathf.PI) * Mathf.Min(slack * 0.45f, 6f)));
+        }
+    }
+
+    bool onTheForeDeck;
 
     bool ShowCone()
     {
@@ -200,7 +220,7 @@ public sealed class BoatGear
         }
         anchorStone.localPosition = anchorRest;
         anchorLine.enabled = true;
-        var post = Here.TransformPoint(boat.Anchor.cleat);
+        var post = Here.TransformPoint(onTheForeDeck ? ShipGround.Windlass : boat.Anchor.cleat);
         var from = Here.TransformPoint(seaAnchor.stem);
         var to = seaAnchor.Cone - from;
         float far = to.magnitude;
@@ -256,7 +276,7 @@ public sealed class BoatGear
         var r = go.AddComponent<MeshRenderer>();
         r.sharedMaterial = BuildingKit.Of(KitLook.Cloth) is { } cloth ? cloth : boat.trimMaterial;
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.TwoSided;
-        coneRest = anchor.cleat + new Vector3(0f, -0.2f, -0.45f);
+        coneRest = onTheForeDeck ? ShipGround.ConeLies : anchor.cleat + new Vector3(0f, -0.2f, -0.45f);
         cone = go.transform;
         cone.localPosition = coneRest;
         cone.localScale = Vector3.one * ConeStowed;
@@ -346,8 +366,10 @@ public sealed class BoatGear
 
         var anchor = boat.Anchor;
         anchor.cleat = new Vector3(0f, floor + 0.3f, Design.AnchorPostForward);
-        var post = AddHandle(look, Grip.Anchor, 0, anchor.cleat);
-        if (kept)
+        onTheForeDeck = Design.wheel && ShipMade.On;
+        var post = AddHandle(look, Grip.Anchor, 0, onTheForeDeck ? ShipGround.Windlass : anchor.cleat);
+        if (onTheForeDeck) BoatLook.Round(post.transform, "Coil", rope, new Vector3(0f, -0.12f, 0f), 0.3f, 0.22f, Quaternion.Euler(0f, 0f, 90f));
+        else if (kept)
         {
             float foot = Floor(anchor.cleat.x, anchor.cleat.z, 0.045f) - (raft ? 0.08f : 0.01f), head = 0.08f;
             BoatLook.Round(post.transform, "Post", trim, new Vector3(0f, (foot - anchor.cleat.y + head) * 0.5f, 0f), 0.09f, head - (foot - anchor.cleat.y), Quaternion.identity).GetComponent<Renderer>().sharedMaterial = BuildingKit.Of(KitLook.Pole) is { } pole ? pole : trim;
@@ -360,6 +382,7 @@ public sealed class BoatGear
         }
         anchorRest = anchor.cleat + new Vector3(Mathf.Min(0.35f, beamHalf * 0.4f), -0.14f, -0.15f);
         if (kept) anchorRest.y = Floor(anchorRest.x, anchorRest.z, 0.2f) + 0.14f;
+        if (onTheForeDeck) anchorRest = ShipGround.StoneHangs;
         var stone = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         stone.name = "Anchor stone";
         BoatRig.Gone(stone.GetComponent<Collider>());
@@ -406,6 +429,7 @@ public sealed class BoatGear
         painterCleat = anchor.cleat + new Vector3(-Mathf.Min(0.4f, beamHalf * 0.5f), -0.15f, -0.05f);
         painterRest = painterCleat + new Vector3(0f, -0.05f, -0.12f);
         if (kept) painterRest.y = Floor(painterRest.x, painterRest.z, 0.13f) + 0.024f;
+        if (onTheForeDeck) painterRest = ShipGround.PainterCoiled;
         painter = AddHandle(look, Grip.Painter, 0, painterRest);
         painter.carried = true;
         BoatLook.Round(painter.transform, "Painter coil", rope, Vector3.zero, 0.26f, 0.06f, Quaternion.identity);

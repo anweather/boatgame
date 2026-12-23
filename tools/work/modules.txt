@@ -265,6 +265,15 @@ Scripts/Boats/ShipMesh.cs          boats
 Scripts/Boats/ShipOars.cs          boats
 Scripts/Boats/ShipMade*            boats
 Scripts/Boats/ShipWright.cs        boats
+Scripts/Boats/ShipStory.cs         boats
+Scripts/Boats/ShipRooms.cs         boats
+Scripts/Boats/ShipLight.cs         boats
+Scripts/Boats/ShipLaid.cs          boats
+Scripts/Boats/ShipSailPaint.cs     boats
+Scripts/Boats/ShipGround.cs        boats
+Scripts/Boats/ShipCalls.cs         boats
+Scripts/Boats/ShipLampsShown.cs    boats
+Scripts/Boats/ShipLampLights.cs    boats
 Scripts/Ship/                      ship
 Scripts/City/                      city
 Scripts/Land/                      land

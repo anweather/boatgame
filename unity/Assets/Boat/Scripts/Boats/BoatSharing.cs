@@ -1,4 +1,4 @@
-// A boat shared between machines (R28, out of Boat): its network face (ISharedBoat), a jump sent to the others, the peg asked of the host, and what a copy is shown of the host's boat: the mast, the sea anchor's cone, the peg, the sail ordered and the lashing.
+// A boat shared between machines (R28, out of Boat): its network face (ISharedBoat), a jump sent to the others, the peg asked of the host, and what a copy is shown of the host's boat: the mast, the sea anchor's cone, the peg, the sail ordered, the lashing and what has become of the crew's ship (ShipStory).
 using UnityEngine;
 
 public sealed class BoatSharing
@@ -30,6 +30,25 @@ public sealed class BoatSharing
     public void ShowBatten(bool on) => boat.Gear.ShowBatten(on);
 
     public void ShowOrder(int order) => boat.Helm.ShowOrder(order);
+
+    ShipLook ship;
+    string storySent;
+
+    ShipStory Story => ship != null || boat.TryGetComponent(out ship) ? ship.Story : null;
+
+    public bool StoryToSend(out string text)
+    {
+        text = Story?.Text;
+        if (text == null || text == storySent) return false;
+        storySent = text;
+        return true;
+    }
+
+    public void ShowStory(string text)
+    {
+        storySent = null;
+        Story?.Take(text);
+    }
 
     public void ShowLashed(Boat root, int beams) => boat.Lashing.ShowLashed(root, beams);
 }
