@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 
 // The stilt quarter's works and the life laid on them, each a building kit recipe with the place it is laid at (docs/design/studies/city-from-ground/quarters/stilt/plan.md, "The rules things are laid by"): its boardwalks, each rank its own (the quay and the long walk with two pale runs of worn planks down the middle, the rings planks across, a lane narrow, the raft lane two planks end to end), on bents of red mangrove stilts, their slopes laid as steps; lamps, mooring posts with their shell bells, the heron gate, the fish landing's shade; canoes moored at the back of every house, about the market as stalls and at the landing, on the water or on the mud as the tide has it; what is strung over the narrow ways, what dries at the ring's open edges, what stands by a door, the pens and weirs in the mud and, at low water, the shellfish pickers' sledges, baskets and rakes. Nothing is laid on a way's walked middle or before a door. Heights are over the sea at high water.
-public sealed class StiltQuarterWorks
+public sealed partial class StiltQuarterWorks
 {
     const string Mangrove = StiltParts.Mangrove, Black = StiltParts.Black, Nipa = StiltParts.Nipa, Shell = StiltParts.Shell, Tannin = StiltParts.Tannin, Wax = StiltParts.Wax, Mat = StiltParts.Mat;
     public const float Chunk = 6f, BentEvery = 2.9f, Datum = 10f, DoorKeep = 1.3f, LampEvery = 11.5f;
@@ -50,6 +50,7 @@ public sealed class StiltQuarterWorks
         all.AddRange(Doors());
         all.AddRange(Gangplanks());
         all.AddRange(Flats());
+        all.AddRange(Town());
         return all.Where(l => l.recipe.near.Count > 0).Select(l => l.Placed).ToList();
     }
 
@@ -193,14 +194,15 @@ public sealed class StiltQuarterWorks
     {
         foreach (var w in plan.ways)
         {
-            if (w.kind == StiltWayKind.Low || w.name is StiltQuarter.MarketDeck or StiltQuarter.MarketSteps or StiltQuarter.Needle or StiltQuarter.Stage) continue;
+            if (w.name is StiltQuarter.Needle or StiltQuarter.Stage or StiltQuarter.KettleCross or StiltQuarter.RainCross or StiltQuarter.MarketDeck or StiltQuarter.MarketSteps) continue;
+            bool low = w.kind == StiltWayKind.Low;
             float every = w.kind == StiltWayKind.Walk ? 8f : LampEvery, last = -99f;
-            foreach (var (_, s, side, at, o, level) in Edge(w, every * 0.5f, 3f, 0.08f))
+            foreach (var (_, s, side, at, o, level) in Edge(w, every * 0.5f, w.name == StiltQuarter.TideWalk ? 6.6f : 3f, 0.08f))
             {
                 if (s - last < every - 0.1f || ByADoor(at) || OnAWay(at, 0.3f, w) || InABuilding(at, 0.2f)) continue;
                 last = s;
                 var laid = new Laid("lamp post", at, (int)(s * 10f) + side);
-                StiltParts.LampPost(laid.recipe, laid.In(at, level - 0.3f), 3.3f, new Vector3(-o.x, 0f, -o.y), (int)(s * 10f));
+                StiltParts.LampPost(laid.recipe, laid.In(at, level - 0.3f), low ? 3.15f : 3.3f, new Vector3(-o.x, 0f, -o.y), (int)(s * 10f));
                 yield return laid;
             }
         }
@@ -374,12 +376,12 @@ public sealed class StiltQuarterWorks
         foreach (var name in new[] { StiltQuarter.RaftLane, StiltQuarter.LampRing })
         {
             var w = plan.Way(name);
-            float s = name == StiltQuarter.LampRing ? 0f : w.Length;
+            float s = name == StiltQuarter.LampRing ? 2.5f : w.Length - 5f;
             var (tail, along, level) = w.At(s);
-            var ahead = along * (s > 0f ? 1f : -1f);
+            var ahead = new Vector2(-along.y, along.x);
             var ferry = new Laid("ferry post", tail, 440 + (int)s);
-            Mooring(ferry, tail + ahead * 0.2f + new Vector2(-along.y, along.x) * (w.half + 0.15f), level + 1.7f, 440 + (int)s, true);
-            StiltParts.Ladder(ferry.recipe, ferry.In(tail, level), ferry.In(tail + ahead * 0.8f, Mud(tail.x + ahead.x, tail.y + ahead.y) - 0.1f), 0.9f, Datum, 441);
+            Mooring(ferry, tail + along * 0.8f + ahead * (w.half + 0.3f), level + 1.7f, 440 + (int)s, true);
+            StiltParts.Ladder(ferry.recipe, ferry.In(tail + ahead * w.half, level), ferry.In(tail + ahead * (w.half + 0.7f), Mud(tail.x + ahead.x * (w.half + 0.7f), tail.y + ahead.y * (w.half + 0.7f)) - 0.1f), 0.9f, Datum, 441);
             yield return ferry;
         }
         var stage = plan.Way(StiltQuarter.Stage);
@@ -515,7 +517,7 @@ public sealed class StiltQuarterWorks
     IEnumerable<Laid> Edges()
     {
         int n = 0;
-        foreach (var name in new[] { StiltQuarter.LampRing, StiltQuarter.Kettle, StiltQuarter.NetLane, StiltQuarter.CrabLane, StiltQuarter.TideWalk })
+        foreach (var name in new[] { StiltQuarter.LampRing, StiltQuarter.Kettle, StiltQuarter.NetLane, StiltQuarter.CrabLane, StiltQuarter.TideWalk, StiltQuarter.ShellWalk, StiltQuarter.WorksWalk, StiltQuarter.DuckLane, StiltQuarter.GardenWalk })
         {
             var w = plan.Way(name);
             foreach (var (_, s, side, at, o, level) in Edge(w, 4.6f, 2.4f, 0.16f))
@@ -530,7 +532,8 @@ public sealed class StiltQuarterWorks
                 var r = laid.recipe;
                 Vector3 pa = laid.In(a, level), pb = laid.In(b, level);
                 float pick = U(900 + n, 1, 5381);
-                if (name == StiltQuarter.TideWalk)
+                if (Kept(at + o)) continue;
+                if (name is StiltQuarter.TideWalk or StiltQuarter.ShellWalk or StiltQuarter.DuckLane || name == StiltQuarter.GardenWalk && n % 3 != 0)
                 {
                     StiltParts.Rail(r, pa, pb, 0.95f, n);
                     yield return laid;
@@ -609,10 +612,10 @@ public sealed class StiltQuarterWorks
 
     IEnumerable<Laid> Gangplanks()
     {
-        var lane = plan.Way(StiltQuarter.RaftLane);
-        foreach (var (b, _, _) in plan.buildings)
+        foreach (var (b, way, _) in plan.buildings)
         {
             if (b.kit != StiltQuarterKit.Raft) continue;
+            var lane = plan.Way(way);
             var door = b.at + b.front * (b.deep * 0.5f) + b.Across * ((b.mirrored ? -1f : 1f) * StiltQuarterKit.RaftDoor(b));
             lane.Nearest(door, out float s);
             Vector2 from = door + b.front * (StiltQuarter.RaftOff + 0.35f), to = door - b.front * 0.75f;
@@ -627,7 +630,7 @@ public sealed class StiltQuarterWorks
     IEnumerable<Laid> Flats()
     {
         int n = 0;
-        foreach (var (x, z, turn, reach) in new[] { (186f, 160f, 30f, 6f), (322f, 196f, 200f, 5.5f), (262f, 238f, 150f, 5f), (181f, 252f, 80f, 5f), (296f, 156f, 330f, 4.5f) })
+        foreach (var (x, z, turn, reach) in new[] { (152f, 190f, 30f, 6f), (322f, 196f, 200f, 5.5f), (262f, 238f, 150f, 5f), (181f, 252f, 80f, 5f), (326f, 172f, 330f, 4.5f) })
         {
             n++;
             var at = new Vector2(x, z);
@@ -643,7 +646,7 @@ public sealed class StiltQuarterWorks
                 }
             yield return laid;
         }
-        foreach (var (x, z, turn) in new[] { (205f, 199f, 40f), (188f, 172f, 200f), (246f, 172f, 120f), (270f, 212f, 310f), (186f, 134f, 100f), (298f, 150f, 250f), (216f, 246f, 20f), (252f, 206f, 80f), (178f, 214f, 160f) })
+        foreach (var (x, z, turn) in new[] { (205f, 199f, 40f), (188f, 172f, 200f), (246f, 172f, 120f), (270f, 212f, 310f), (168f, 130f, 100f), (320f, 144f, 250f), (216f, 246f, 20f), (252f, 206f, 80f), (178f, 214f, 160f) })
         {
             n++;
             var p = new Vector2(x, z);

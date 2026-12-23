@@ -111,16 +111,16 @@ public static class Program
         {
             at = new[] { middle.x, middle.y, middle.z, across.x }, size = new[] { (l.hi.x - l.lo.x) * 0.5f + wide, l.hi.y - l.lo.y + high, (l.hi.z - l.lo.z) * 0.5f + wide, across.z },
             doors = l.doors.Take(2).Select(d => A(world(d))).ToArray(), fire = l.fire is { } f ? A(world(f)) : null, fireMost = Mathf.Min(99f, l.fireMost), lamp = l.lamp is { } p ? A(world(p)) : null,
-            panes = l.windows.Where(w => w.look == null).OrderByDescending(w => w.size).Take(Panes).Select(w => A(world(w.at)).Append(w.size).ToArray()).ToArray(), skins = LampsOf(l.windows.Where(w => w.look != null).Select(w => (world(w.at), w.size, w.look))), small = LampsOf(l.small.Select(w => (world(w.at), w.size, w.look))),
+            panes = l.windows.Where(w => w.look == null).OrderByDescending(w => w.size).Take(Panes).Select(w => A(world(w.at)).Append(w.size).ToArray()).ToArray(), skins = LampsOf(l.windows.Where(w => w.look != null).Select(w => (world(w.at), w.size, w.look, 1f))), small = LampsOf(l.small.Select(w => (world(w.at), w.size, w.look, 1f))),
         };
     }
 
     static readonly Color Flame = new(1f, 0.6f, 0.25f);
 
-    static object[] LampsOf(IEnumerable<(Vector3 at, float size, string look)> lamps) => lamps.Select(l =>
+    static object[] LampsOf(IEnumerable<(Vector3 at, float size, string look, float much)> lamps) => lamps.Select(l =>
     {
         var c = l.look == CityLooks.Glow || l.look.StartsWith(Scene.OwnFlame) ? Flame : KitMesh.ColourOf(l.look);
-        return (object)new { at = new[] { l.at.x, l.at.y, l.at.z }, l.size, l.look, colour = new[] { c.r, c.g, c.b } };
+        return (object)new { at = new[] { l.at.x, l.at.y, l.at.z }, l.size, l.look, l.much, colour = new[] { c.r, c.g, c.b } };
     }).ToArray();
 
     static List<Thing> Recipes(string cityName, string kind, bool furniture, int seed, int count, int[] variants)

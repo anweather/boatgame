@@ -335,6 +335,8 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltParts.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltQuarterKit.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/StiltQuarterWorks.cs"               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/StiltTownKit.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/StiltTownWorks.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/TerraceFlights.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/TestGround.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/TestGroundBlades.cs"                Module="islandmaker" />
@@ -381,6 +383,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/MountainVillageLayout.cs"  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/NearVillage.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/StiltQuarter.cs"           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Villages/StiltTown.cs"              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/TundraVillage.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/TundraVillageLayout.cs"    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/VillageLandings.cs"        Module="islandmaker" />

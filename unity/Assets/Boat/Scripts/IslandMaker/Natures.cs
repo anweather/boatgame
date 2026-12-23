@@ -683,6 +683,8 @@ public static class Natures
         Made("mangrove", "weathered nipa thatch", 0.47f, 0.42f, 0.31f);
         Made("mangrove", "old nipa thatch", 0.38f, 0.335f, 0.25f);
         Made("mangrove", "weathered mangrove poles", 0.4f, 0.33f, 0.27f);
+        Made("mangrove", "garden leaf", 0.21f, 0.36f, 0.14f);
+        Made("mangrove", "young garden leaf", 0.42f, 0.57f, 0.25f);
         Made("whalefall", "soot", 0.05f, 0.05f, 0.05f);
         Good("giant", "giant's scale", 0.58f, 0.63f, 0.61f);
         Good("giant", "barnacle pearl", 0.91f, 0.89f, 0.85f);

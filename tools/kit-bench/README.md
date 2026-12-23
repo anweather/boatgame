@@ -26,7 +26,10 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
   `node tools/kit-bench/bench.mjs scene fjord-town street out/ --eye 375.6,1.7,739 --at 373.6,2.9,800 --fov 62 --sun 34,150`.
 - A scene's air and light: `--zenith r,g,b` (the sky overhead; `--behind` is its horizon), `--haze metres`, `--lamps brightness` (the
   recipes' glows lit, with a soft bloom). An eye's `up` is from the ground, the water or a boardwalk (`SettlementPlan.decks`), whichever is highest.
-- `node tools/kit-bench/scenes.mjs <views.json> <folder> [--only name,name]` takes a study's whole set again, about 15 s a
+- A scene's people: `--figure x,z[,up[,turn[,pose]]]`, the pose one of `stand walk sit carry pole give child run swing swim mend`
+  (`lib.mjs`, `poses`; a sitter's `up` is the deck's, its seat 0.45 m over it). `--lamp-light strength` lets the 48 lamps nearest the view
+  light what stands within 16 m of them, with no shadows of their own: a night street can be judged, not its shadows.
+- `node tools/kit-bench/scenes.mjs <views.json> <folder> [--only name,name] [--size 960x540]` takes a study's whole set again, about 15 s a
   picture: `docs/design/studies/city-from-ground/quarters/stilt/views.json` is a list to copy.
 - A scene's light, by itself or with the above: `--lit 1` lights its lamps (each recipe's glows, the forty nearest) and what glows; `--shade 0.22` is the least of the
   sky's light left under a broad cap (`KitRecipe.canopies`); `--haze metres,from`; `--high`, `--low` and `--glow` colour the sky from the

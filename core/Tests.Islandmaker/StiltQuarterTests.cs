@@ -1,4 +1,4 @@
-// The stilt city's landing quarter (docs/design/studies/city-from-ground/quarters/stilt/plan.md) held to its own rules, at high and at low water: 25 to 45 buildings of six kinds, none in another or in a way; every way walked to from the quay with no step a walker cannot take, every way with a place at each end; every building's door on its own way, by a step, a flight or a gangplank; every kind entered by a real door that swings clear into a clear room; nothing laid on a way's walked middle or before a door; every stilt in the mud; the tide moving only what floats; and its triangles counted whole and plain.
+// The stilt city's landing quarter (docs/design/studies/city-from-ground/quarters/stilt/plan.md) held to its own rules, at high and at low water: 25 to 65 buildings of its six kinds and the town's six (StiltTownKit), none in another or in a way; every way walked to from the quay with no step a walker cannot take, every way with a place at each end; every building's door on its own way, by a step, a flight or a gangplank; every kind entered by a real door that swings clear into a clear room; nothing laid on a way's walked middle or before a door; every stilt in the mud; the tide moving only what floats; and its triangles counted whole and plain.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -7,6 +7,8 @@ using UnityEngine;
 public class StiltQuarterTests
 {
     static readonly string[] Keys = { StiltQuarter.Key, StiltQuarter.LowKey };
+
+    static readonly string[] Kinds = StiltQuarterKit.Kinds.Concat(StiltTownKit.Kinds).ToArray();
 
     static KitRecipe Made(SettlementBuilding b) => SettlementKinds.Make(b, CottageDress.Below(b, StiltGround.HeightAt));
 
@@ -19,15 +21,15 @@ public class StiltQuarterTests
     }
 
     [Test]
-    public void ItIsAQuarterOfSixKindsWithAHouseholdInEveryHome()
+    public void ItIsAQuarterOfTwelveKindsWithAHouseholdInEveryHome()
     {
         var plan = StiltGround.Plan;
-        Assert.That(plan.buildings.Count, Is.InRange(25, 45));
-        foreach (var kind in StiltQuarterKit.Kinds) Assert.IsTrue(plan.buildings.Any(b => b.building.kit == kind), kind);
+        Assert.That(plan.buildings.Count, Is.InRange(25, 65));
+        foreach (var kind in Kinds) Assert.IsTrue(plan.buildings.Any(b => b.building.kit == kind), kind);
         Assert.AreEqual(1, plan.buildings.Count(b => b.building.kit == StiltQuarterKit.Temple));
         Assert.AreEqual(1, plan.buildings.Count(b => b.building.kit == StiltQuarterKit.WaterMarket));
         Assert.AreEqual(plan.buildings.Count, plan.buildings.Select(b => b.building.household.name).Distinct().Count(), "every building has its own name");
-        foreach (var (b, _, people) in plan.buildings) Assert.AreEqual(b.kit is StiltQuarterKit.House or StiltQuarterKit.Raft or StiltQuarterKit.Shop, people > 0, Named(b));
+        foreach (var (b, _, people) in plan.buildings) Assert.AreEqual(b.kit is StiltQuarterKit.House or StiltQuarterKit.Raft or StiltQuarterKit.Shop or StiltTownKit.LongHouse, people > 0, Named(b));
         TestContext.Out?.WriteLine($"{plan.buildings.Count} buildings, {plan.People} people");
     }
 
@@ -61,8 +63,8 @@ public class StiltQuarterTests
             foreach (float end in new[] { 0f, w.Length })
             {
                 var at = w.At(end).at;
-                bool place = plan.ways.Any(o => o != w && o.Nearest(at, out _) < o.half + 0.6f) || plan.buildings.Any(b => Vector2.Distance(b.building.at, at) < b.building.deep * 0.5f + 1.2f);
-                bool water = w.name is StiltQuarter.Jetty or StiltQuarter.Stage or StiltQuarter.RaftLane or StiltQuarter.LampRing or StiltQuarter.Quay;
+                bool place = plan.ways.Any(o => o != w && o.Nearest(at, out _) < o.half + 0.05f) || plan.buildings.Any(b => Vector2.Distance(b.building.at, at) < b.building.deep * 0.5f + 1.2f);
+                bool water = w.name is StiltQuarter.Jetty or StiltQuarter.Stage || w.name == StiltQuarter.GardenWalk && Vector2.Distance(at, StiltQuarter.Gardens) < 12f;
                 Assert.IsTrue(place || water, $"{w.name} ends nowhere at ({at.x:0}, {at.y:0})");
             }
         }
@@ -83,7 +85,7 @@ public class StiltQuarterTests
     }
 
     [Test]
-    public void EveryKindIsEnteredByARealDoorIntoAClearRoom([ValueSource(typeof(StiltQuarterKit), nameof(StiltQuarterKit.Kinds))] string kind)
+    public void EveryKindIsEnteredByARealDoorIntoAClearRoom([ValueSource(nameof(Kinds))] string kind)
     {
         foreach (var (b, _, _) in StiltGround.Plan.buildings.Where(b => b.building.kit == kind))
         {
@@ -92,7 +94,7 @@ public class StiltQuarterTests
             Assert.GreaterOrEqual(r.doors[0].high, kind == StiltQuarterKit.Raft ? 1.8f : KitRecipe.HeadRoom, Named(b));
             Assert.Greater(r.rooms.Count, 0, Named(b));
             foreach (var room in r.rooms) Assert.IsTrue(KitShell.Reached(r, room), $"{Named(b)}: a room no threshold reaches");
-            bool hung = kind is StiltQuarterKit.House or StiltQuarterKit.Store or StiltQuarterKit.Shop;
+            bool hung = kind is StiltQuarterKit.House or StiltQuarterKit.Store or StiltQuarterKit.Shop or StiltTownKit.Smokehouse or StiltTownKit.LongHouse;
             if (hung) Assert.Greater(r.Leaves.Count, 0, Named(b));
             foreach (var l in r.Leaves) Assert.GreaterOrEqual(l.opens, 80f, $"{Named(b)}: its door opens {l.opens:0} degrees, shut it meets {l.FirstHit(l.Near(r), 0f) ?? "nothing"}, clear to {l.ClearTo(r):0}");
             var drawn = KitRoomTests.Drawn(r, KitRoomTests.Leaves.Open);
@@ -184,7 +186,8 @@ public class StiltQuarterTests
         var none = new SettlementBuilding[0];
         int works = Of(none, false, true), far = Of(none, true, true), whole = Of(v.buildings, false, true), plain = Of(v.buildings, true, true);
         TestContext.Out?.WriteLine($"boardwalks, boats and what is laid on them: {works} whole, {far} plain; the quarter: {whole} whole, {plain} plain");
-        Assert.Less(whole, 1500000);
+        Assert.Less(whole, 2000000);
+        Assert.Less(plain, 460000);
         Assert.Less(plain, whole);
         Assert.AreEqual(KindPicture.Fingerprint(KitMesh.Of(Made(v.buildings[7]))), KindPicture.Fingerprint(KitMesh.Of(Made(v.buildings[7]))));
     }

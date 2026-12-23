@@ -68,7 +68,8 @@ public sealed class Scene
     public Vector3 lo, hi;
 
     public readonly List<(Vector3 at, float reach)> canopies = new();
-    public readonly List<(Vector3 at, float size, string look)> lamps = new();
+    public readonly List<(Vector3 at, float size, string look, float much)> lamps = new();
+    const float PaneShare = 0.12f;
 
     public IEnumerable<Plain> Plains => plain.Values;
 
@@ -90,7 +91,7 @@ public sealed class Scene
         foreach (var l in r.storeys) storeys.Add((l, p => corner + turn * (mirrored ? new Vector3(r.frontage - p.x, p.y, p.z) : p), turn));
         Vector3 W(Vector3 p) => corner + turn * (mirrored ? new Vector3(r.frontage - p.x, p.y, p.z) : p);
         foreach (var c in r.canopies) canopies.Add((W(c.at), c.reach));
-        foreach (var g in r.glows) lamps.Add((W(g.at), Mathf.Max(g.size.x, g.size.z), g.look));
+        foreach (var g in r.glows) lamps.Add((W(g.at), Mathf.Max(g.size.x, g.size.z), g.look, g.shape == SolidShape.Box && g.look == CityLooks.Glow ? PaneShare : 1f));
     }
 
     static void CutOff(KitMesh m, float high)
