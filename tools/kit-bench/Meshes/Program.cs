@@ -251,7 +251,7 @@ public static class Program
             foreach (var k in t.mesh.skins)
             {
                 bool plait = KitMesh.Outdoors(k.look) is CityLooks.Plait or CityLooks.OldPlait, missing = k.look == CityLooks.Missing;
-                Skin(k.look, plait ? "plait" : missing ? "checker" : "", KitMesh.PaintOf(k.look), KitMesh.ColourOf(KitMesh.Outdoors(k.look)), LayersOf(k.look), k.vertices, k.normals, k.triangles,
+                Skin(k.look, plait ? "plait" : missing ? "checker" : KitPaintings.Of(k.look)?.name ?? "", KitMesh.PaintOf(k.look), KitMesh.ColourOf(KitMesh.Outdoors(k.look)), LayersOf(k.look), k.vertices, k.normals, k.triangles,
                     i => plait ? Metred(k.vertices[i], k.normals[i]) : missing ? Checked(k.vertices[i], k.normals[i]) : k.UvOf(i));
             }
             var straw = t.mesh.thatch;
@@ -283,6 +283,8 @@ public static class Program
         }
         Painted("plait", Paint.Plait());
         Painted("checker", Paint.Checker());
+        foreach (string look in KitPaintings.Looks.Where(l => things.Any(t => t.mesh.skins.Any(k => KitMesh.Outdoors(k.look) == l && k.vertices.Count > 0))))
+            if (KitPaintings.Of(look) is { } p) Pixels(p.name, p.width, p.height, p.Pixels());
         Pixels("straw", GabledThatch.StrawColumns, GabledThatch.StrawRows, Enumerable.Range(0, GabledThatch.StrawColumns * GabledThatch.StrawRows).Select(i => Straw.Colour(i % GabledThatch.StrawColumns, i / GabledThatch.StrawColumns)).ToArray());
         if (scene != null)
             foreach (var p in scene.Plains.Where(p => p.painted != null).Select(p => p.painted).Distinct()) Pixels(p.name, p.size, p.size, p.pixels);

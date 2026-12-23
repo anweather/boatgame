@@ -229,11 +229,7 @@ public sealed class TownLight
     static void Put(KitMesh.Skin into, KitMesh.Skin k, Vector3 corner, Quaternion turn, float mirrorFrontage)
     {
         bool mirrored = !float.IsNaN(mirrorFrontage);
-        int first = into.vertices.Count;
-        foreach (var v in k.vertices) into.vertices.Add(corner + turn * (mirrored ? new Vector3(mirrorFrontage - v.x, v.y, v.z) : v));
-        foreach (var n in k.normals) into.normals.Add(turn * (mirrored ? new Vector3(-n.x, n.y, n.z) : n));
-        for (int i = 0; i < k.triangles.Count; i += 3)
-            for (int c = 0; c < 3; c++) into.triangles.Add(first + k.triangles[i + (mirrored && c > 0 ? 3 - c : c)]);
+        into.Lay(k, v => corner + turn * (mirrored ? new Vector3(mirrorFrontage - v.x, v.y, v.z) : v), n => turn * (mirrored ? new Vector3(-n.x, n.y, n.z) : n), mirrored);
     }
 
     static void Bound(Group g, float cell)
@@ -257,14 +253,7 @@ public sealed class TownLight
     public KitMesh Seen(Vector3 eye)
     {
         var all = new KitMesh();
-        void Take(KitMesh.Skin k)
-        {
-            var into = all.Of(k.look);
-            int first = into.vertices.Count;
-            into.vertices.AddRange(k.vertices);
-            into.normals.AddRange(k.normals);
-            foreach (int i in k.triangles) into.triangles.Add(first + i);
-        }
+        void Take(KitMesh.Skin k) => all.Of(k.look).Lay(k);
         if (AsBlock(eye))
         {
             foreach (var k in block) Take(k);
@@ -350,7 +339,7 @@ public sealed class TownLight
             around += n;
             if (!InView(g.middle, g.round + about, eye, way)) return;
             seen += n;
-            draws += level == 0 ? g.levels[0].Count : 1;
+            draws += level == 0 ? g.levels[0].Count : KitPaintings.Draws(g.Laid(level));
         }
         foreach (var g in groups)
             if (!g.Whole(eye, drawnIn, about)) Count(g, g.LevelFrom(eye, drawnIn, about));

@@ -67,4 +67,36 @@ public class KitThinTests
         var hidden = new KitHidden(faces);
         Assert.AreEqual(12, faces.Count(f => hidden.Seen(f.Item1, f.Item2, f.Item3)));
     }
+
+    static KitThinned Thinned(System.Action<Grown> draw, float tolerance)
+    {
+        var r = new KitRecipe("test", "a painted thing", BuildingRole.Street, true, 1f, 1f, 1);
+        draw(new Grown(r));
+        return new KitThin(r, false).At(new KitThinning(1f, tolerance / KitThinning.Pixel(1f), false, false, 0f, 0f), new KitShapes());
+    }
+
+    static float Turned(KitThinned made, string look, System.Func<Vector2, float> along)
+    {
+        float turns = 0f, area = 0f;
+        foreach (var k in made.outside.SelectMany(o => o.skins.all).Where(k => k.look == look))
+            for (int f = 0; f < k.triangles.Count; f += 3)
+            {
+                int a = k.triangles[f], b = k.triangles[f + 1], c = k.triangles[f + 2];
+                float each = Vector3.Cross(k.vertices[b] - k.vertices[a], k.vertices[c] - k.vertices[a]).magnitude, u = along(k.UvOf(a)), v = along(k.UvOf(b)), w = along(k.UvOf(c));
+                turns += each * (Mathf.Max(u, Mathf.Max(v, w)) - Mathf.Min(u, Mathf.Min(v, w)));
+                area += each;
+            }
+        return turns / area;
+    }
+
+    [Test]
+    public void APaintedThingKeepsItsPaintingInPlaceAsItsFacesGrowFew()
+    {
+        void Cask(Grown g) => RigShapes.Cask(g, Vector3.zero, 0.9f, 0.3f, false, 0f, RigShapes.Plank);
+        void Coil(Grown g) => RigShapes.Coil(g, Vector3.zero, 0.4f, 5);
+        KitThinned near = Thinned(Cask, 0.002f), far = Thinned(Cask, 0.04f);
+        Assert.Less(far.Outside, near.Outside);
+        Assert.Less(Turned(far, CityLooks.CaskSkin, uv => uv.x), 0.45f, "no face of a cask runs back round all its staves");
+        Assert.Greater(Turned(Thinned(Coil, 0.02f), CityLooks.RopeSkin, uv => uv.y), 0.8f, "a coil keeps its turns");
+    }
 }
