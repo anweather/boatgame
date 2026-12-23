@@ -1499,8 +1499,8 @@ static const float3 FallCells = float3(18000.0, 12000.0, 6000.0), FallShown = fl
 static const float2 FallLong = float2(4200.0, 7200.0);
 static const float FallTurned = 0.4, FallFans = 0.46, FallFansEndOn = 0.3, FallShade = 0.9, FallGroupLeast = 0.42, FallHalfHeadSoft = 0.06;
 static const float2 FallTiles = float2(4.0, 3.0), FallStrength = float2(0.8, 1.05);
-static const float2 FallOverhead = float2(0.66, 0.82), LevelWhole = float2(0.50, 0.66);
-static const float FallReachesUp = 0.12, LevelReachesDown = 0.40, LevelReach = 0.6;
+static const float2 FallOverhead = float2(0.66, 0.82), LevelWhole = float2(0.62, 0.70);
+static const float FallReachesUp = 0.12, LevelReachesDown = 0.50, LevelReach = 0.6;
 
 TEXTURE2D(_CirrusFalls); SAMPLER(sampler_CirrusFalls);
 
