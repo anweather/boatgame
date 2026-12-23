@@ -2,6 +2,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
+[Parallelizable(ParallelScope.Children)]
 public class HullDriftTests
 {
     const float Dt = CoreBody.PhysicsStep;

@@ -17,7 +17,7 @@ public static class Market
     {
         foreach (var w in Wants)
             if (w.good == good) return w.milli;
-        return Barter.IsSpecial(good) ? LuxuryMilli : 0;
+        return good == IceTrade.Good ? IceTrade.UsedMilli : Barter.IsSpecial(good) ? LuxuryMilli : 0;
     }
 
     public static int NeedADayMilli(Settlement s, string good)
@@ -49,8 +49,9 @@ public static class Market
     public static int PriceAt(Settlement s, string good, int stock)
     {
         int worth = Goods.Value(good);
-        if (worth <= 0) return 0;
+        if (worth <= 0 || good == IceTrade.Good && s.iceHeatMilli <= 0) return 0;
         long times = System.Math.Clamp(Shape(Ratio(s, good, stock)), Least, Most);
+        if (good == IceTrade.Good) times = times * s.iceHeatMilli / Milli;
         return (int)System.Math.Max(1, (worth * times + One / 2) / One);
     }
 

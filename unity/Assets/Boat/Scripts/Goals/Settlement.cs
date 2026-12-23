@@ -44,6 +44,7 @@ public sealed class Settlement
     public int hungryDays, lastHungryDay = -1;
     public bool barters;
     public string special;
+    public int iceHeatMilli;
 
     public Settlement(int place, SettlementKind kind, int people, IEnumerable<string> goods, IEnumerable<string> fish) : this(place, kind, people, System.Math.Max(1, people) * CountsTimes[(int)kind], goods, fish)
     {

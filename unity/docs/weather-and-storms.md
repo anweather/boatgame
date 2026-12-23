@@ -67,7 +67,7 @@ This file says where things are and how to set and check them.
   held (`Colony.hourStandsStill`). The rain's fall in the wind at the eye is asked of the sea through a face the sea
   fills (`Sky.RainFallHere`), and the sky puts it in `_RainFall`; the thunder is asked for by name (`Sounds.Once`,
   `Lightning.ThunderRumble`, `ThunderCrack`, made by the sound module's `AskedSounds`); the islands' seed for the
-  clouds over land and the sea breezes is `IslandPlan.FocusSeed`. A new reader of the weather reads `Sky.Now` or
+  clouds over land and the sea breezes is `IslandsSeen.FocusSeed` (R40). A new reader of the weather reads `Sky.Now` or
   takes one of the two events; nothing is added to `Sky` for it.
 - Taking the wind over by hand, in play: `[` `]` `,` `.`; `\` gives it back.
 - The starting wind and the first trip's gust replace the weather's wind for a
@@ -414,7 +414,7 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   in the stormy seas, where they stand) and drifts downwind at its kind's speed over its time, which is at least the
   time its disc takes to cross a place (`Storms.Crossing`: about 10, 18 and 38 minutes), so a place on its track is
   under rain that long and a place beside its track sees it pass. Its signs lie along its whole track
-  (`Storms.Signs`: within `SignsBeyond`, 3 km, of the disc's path), so their bearing is the warning. A site keeps two
+  (`Storms.Signs`: within `SignsBeyond`, 1.5 km, of the disc's edge along its path), so their bearing is the warning. A site keeps two
   storms at once (`Site.other`, the second by `Disc.Rank`), so when the next one takes over nothing jumps.
   `stormDays` stays 2.25 and the discs' sizes are set so that over the open sea a place is under rain about as much
   of the time as before the discs (8.8% against 8.9%, 4 minutes in 45; `StormDiscTests` holds it within a tenth),
@@ -512,7 +512,7 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   own (`Storms.HomeLaneWaters`, `home-lane`, order 70; `laneKm`, `laneFadeKm`, `laneShare`). Its line is `HomeLane.Of(seed)`
   (`Scripts/LandPlan/HomeLane.cs`, the land's plan): the home island's middle to the nearest great city's island, found once a
   seed by an `INearestCity` the game's code holds (the island maker's `NearestCity`: `IslandLayout.All` and
-  `WorldSites.Make`, as play lays the islands; found by itself, as the weather's kinds are, so the weather does not reach
+  `WorldSites.Make`, as play lays the islands; handed to it as the game loads, `HomeLaneFilled`, R35, so the weather does not reach
   into the maker; about 0.2 s once a seed); with none, no lane. Seed 1's: 21.8 km to the green downs city at
   (-11471, 18858). `Storms.LaneRule`: the line from the home waters' edge (`homeKm` + `homeFadeKm` out along it, so the
   home waters stay as they were and `homeShare` 1 still storms the village) to the city; a site within `laneKm` of it
@@ -669,7 +669,7 @@ Play mode):
   highest sea. A place can be `12km@120` (so far from the home island's middle
   on that bearing).
 - `measure/weather/weather.mjs passes [--days 180] [--seeds 1,5,9,13] [--overhead]` (W20,
-  `Editor/StormPasses.cs`): for each seed, the village and three other islands at its latitude (the nearest
+  `Editor/TestKit/StormPasses.cs`): for each seed, the village and three other islands at its latitude (the nearest
   to 30, 60 and 90 km east and west of home, 20 km or more from it and out of the stormy seas), with the home
   waters and the stormy seas each as set and switched off: how many storms' middles came within 1, 3 and 10 km
   while overhead (from its first minute to its last, not faded out turning round home), and with `--overhead`

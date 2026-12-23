@@ -12,7 +12,7 @@ point below.
   its own so another game can take the sums with the chemistry's piece without the casting). Above the boats (a cast
   holes them), below the network (`NetWorld` sends a cast): nothing in the game names it.
 - **Faces:** the sea's added heights (`RingRise` through the sea's extension point) and the shared world's sends.
-  **May reference:** `Boat.Materials`, `World`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `Boats`,
+  **May reference:** `Boat.Materials`, `World`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Ice`, `Look`, `Land`, `Boats`,
   `Patches`, `BoatPlan`, `Strike`; URP's core and the Input System.
 - **The ice wall's calving (W05):** `IceCalvings` plays the far view's `IceCalving` plan near the eye: its cracks, trickles, the slab's fall, splash, cloud and ring wave (`../../../../docs/sky-and-light.md`, "Drifting ice and the wall calving"); laid on the sea by `Editor/IceCalvingsPart`; its looks `MeteorLooks.Chips`, `IceBurst`, `Dome` and `IceCloud` (W06: the slab leaning out and breaking into blocks, `IceCalving.PoseOf`; each block's white burst, the dome of churned water, the brash spreading, `IceBrashDrawn.Calved`).
 - **A meteor on the ice (W07):** `IceStrikes.Landed` (from `Meteors.Show`, a strike on the sea, on every peer) bites the
@@ -27,7 +27,7 @@ point below.
   `Iceberg.DangerReach` half its length, until `GoneSeconds`) and a charm's rogue wave while it runs (`Meteors`, at its
   focus, `WaveGroup.DangerReach`, until `EndSeconds`) are put on `SeaDangers`, so a hurried passage eases off before
   them (`core/Tests.Player/HurryCastDangersTests`). A storm's rogues are not put: the storm itself stops the hurry.
-- **Shaders:** `Shaders/IceSpray.shader` (W06: the calving's spray and powder, dense lit puffs; `IceCalvings.spray`, set by its part, so a build keeps it). **Tests:** its Unity tests in `Tests/`, `Boat.Meteor.Tests`: `CharmShelfPlaceTests`; its core
+- **Shaders:** `Shaders/IceSpray.shader` (W06: the calving's spray and powder, dense lit puffs; `IceCalvings.spray`, set by its part, so a build keeps it). **Tests:** none in Unity (#1548: `CharmShelfPlaceTests` moved to the core); its core
   tests in `core/Tests/`, run by the chemistry project (below, "Checks"). **Scene parts:** `Editor/IceCalvingsPart` (W05), `Editor/StormRoguesPart` (B163); `Editor/MeteorDev.cs`
   (a development menu item) compiles into `Boat.Parts` by its `.asmref`.
 - **Prove a change:** `node tools/work/lint.mjs`, `node tools/make/compile.mjs`, `node tools/check/picked.mjs --run`,
@@ -38,7 +38,7 @@ point below.
 - **Plain C#, built and tested in the core** (`core/World/World.csproj`, `core/Tests/MeteorPlayTests.cs` in
   `core/Tests.Chemistry`):
   - `MeteorSpell`: the meteor's own numbers (`StrikeSpell`) read from `spells.json` and `sim.json` without the
-    piece, which is not in the Unity project yet (its manifest line waits on the city merge); a test holds them to
+    piece, whose assemblies this module does not name (the project has them since I25); a test holds them to
     the piece's reading.
   - `MeteorFall`: the rock seen falling (D24), 260 m up and 70 m beyond the point, away from the caster, straight
     onto it in the spell's fall (11 ticks, 1.83 s).
@@ -63,7 +63,7 @@ point below.
 - **Plain C# too:** `CharmCasting` (X28), the gather's stages, the tap and the throw, the hand's icon
   (`core/Tests/CharmCastingTests.cs`); `CharmShelfPlan`, the charm shelf's kinds, size, slots, places and how long a charm let go lasts
   (`core/Tests/CharmShelfTests.cs`, in `core/Tests.Chemistry` with the module's other plain code); where the shelves
-  stand against the real ship and home island: `Tests/CharmShelfPlaceTests.cs` (Unity only).
+  stand against the real ship and home island: `core/Tests/CharmShelfPlaceTests.cs` (in the Editor until #1548).
 - **Plain C# out of the MonoBehaviours (R47; `core/Tests/MeteorInPlayTests.cs`, in `core/Tests.Chemistry`):** the
   MonoBehaviour keeps only its Unity work and calls these. `IcebergFacets` (an iceberg's facets and hulls as points, its
   levels by distance; from `IcebergShape`, which makes the meshes and paints), `IcebergFloat` (where a berg rides and tilts,
@@ -144,7 +144,7 @@ this folder, the way the dock's bell is struck: look and close a hand.
 - **Checks:** `dotnet test core/Tests.Chemistry --filter RogueWaveTests`; `node tools/measure/meteor/rogue.mjs [--film
   <folder>]` (the ship beam-on and the raft riding it against its height, her heel and the water in her, the crest
   aboard putting out a fire, a meteor dropped into a rogue's path, the wave charm cast; films from the ship's deck,
-  the raft's and above); `node tools/make/net.mjs <folder> 90 local rogue` (`Net/NetRogueTest`: the joiner casts a
+  the raft's and above); `node tools/make/net.mjs <folder> 90 local rogue` (`Net/Runs/NetRogueTest`: the joiner casts a
   rogue, the host drops a meteor into it, both copies log the same heights).
 
 ## The lightning (X24, `docs/design/spells/lightning.md`)
@@ -181,7 +181,7 @@ this folder, the way the dock's bell is struck: look and close a hand.
 - **Checks:** `dotnet test core/Tests.Chemistry --filter LightningStrikeTests`; `dotnet test core/Tests.Boats --filter
   Struck` (the masts); `node tools/measure/meteor/lightning.mjs [--film <folder>]` (the ship's main mast struck dry and
   soaked, a swimmer 5, 15 and 30 m from a bolt on the water, a bolt aimed 20 m off the raft finding her mast, the charm
-  off the home shelf); `node tools/make/net.mjs <folder> 120 local lightning` (`Net/NetLightningTest`: on the ship the
+  off the home shelf); `node tools/make/net.mjs <folder> 120 local lightning` (`Net/Runs/NetLightningTest`: on the ship the
   joiner's bolt takes her main mast, the host's her soaked fore mast, the joiner's the water; both copies log the same
   bolts and patches).
 
@@ -216,7 +216,7 @@ this folder, the way the dock's bell is struck: look and close a hand.
   and every leg blown so far), and raises those it lacks where the host has them (B451).
 - **Checks:** `dotnet test core/Tests.Chemistry --filter IcebergTests`; `node tools/measure/meteor/iceberg.mjs [--film
   <folder>]` (the rise, its size against the ship's, its levels and drift, the ship onto its spur at 3 and 8 knots, the
-  charm, the calving); `node tools/make/net.mjs <folder> 150 local iceberg` (`Net/NetIcebergTest`); `... 150 local iceberglate` (the host
+  charm, the calving); `node tools/make/net.mjs <folder> 150 local iceberg` (`Net/Runs/NetIcebergTest`); `... 150 local iceberglate` (the host
   casts alone, the joiner comes 40 s later and must hold the same berg in the same place).
 
 ## The charm shelf (X22)
@@ -273,8 +273,8 @@ add more spells via charms." Where: "Home. Then boat. Raft doesn't get one. It g
 
 ## What waits
 
-- **The cells:** a strike on land shows its burst and logs its `CellsCast`; with the piece in the project and the
-  valley isle's cells in play, the host hands it to the core's `Cast(new CastCommand(...))` at its tick, and
+- **The cells:** a strike on land shows its burst and logs its `CellsCast`; the piece is in the project and the
+  valley isle's cells in play (I25, I26), so what is left is that the host hands it to the core's `Cast(new CastCommand(...))` at its tick, and
   `MeteorTargets.GroundAt` answers with the isle's own cell.
 - **Other boats' patches:** only the ship has them (`PatchesShown`); the raft and the canoes take the blow, and their
   heat and tearing are counted (`StrikeTally`).
@@ -298,7 +298,7 @@ should resolve it; today that is the host.
 
 ## Checks
 
-- `node tools/make/net.mjs <folder> 150 local meteor` (`Net/NetMeteorTest`, after `node tools/make/build.mjs`): the
+- `node tools/make/net.mjs <folder> 150 local meteor` (`Net/Runs/NetMeteorTest`, after `node tools/make/build.mjs`): the
   joiner casts into the sea, the host onto the raft; then both stand at the home shelf, each takes a meteor charm
   and casts it into the sea; then both board the ship, the joiner casts onto her deck amidships and the host near her
   port rail; both copies must log the same six strikes and ring heights, each a charm taken and cast, and the same
@@ -333,7 +333,7 @@ should resolve it; today that is the host.
   sea's height a batch of steps at once on the worker threads (`MeteorAim.SeaAlong`, `Meteors.SeaAlong`: 64 steps, then
   128, 256, the rest, sampled 64 at a time by `Sea.SampleMany`), one at a time only for its last centimetres, and the
   ring's 48 heights in one batch (`Meteors.GroundYsAt`). Since B388 the thunder's rumble and crack are made on a worker
-  when the sky starts and when a lightning charm is taken (`Sounds.Ready`, `Lightning.RumbleSamples`), and the hand's
+  when the sky starts and when a lightning charm is taken (`Sounds.Ready`, `ThunderSound.RumbleSamples`), and the hand's
   icon is worked out on a worker at the start (`SpellCharm.IconsAhead`) and put in its texture at the take.
 - `node tools/measure/boats/hull-holes.mjs <folder> --only meteor`: the ship struck mid-deck and near her rail in
   Play mode, what each broke, charred and lit, her leak and her bilge 25 s on, stills from her deck, alongside at 5 m

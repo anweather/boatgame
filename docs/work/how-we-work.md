@@ -554,7 +554,8 @@ and the quick scripted run if game code came in; of the core's tests only those 
 ## The nightly run (T42, the user, 2026-11-22)
 
 At 03:00 the PC builds the tip in its own clone (`C:\Users\Andrew\Nightly\boatgame`) and runs the guards, a filmed
-playthrough of the problem areas, the golden views, two players, the frame rate and the logs' errors, when the tip
+playthrough of the problem areas, the golden views, the quick scripted run twice, every class of the Editor's tests, two
+players, the frame rate, the core's plain and long sets, the planted faults and the logs' errors, when the tip
 has changed outside `docs/` since the last night (`tools/CLAUDE.md`, "The nightly run"). It never touches a builder's
 clone; it waits up to an hour for the graphics lock and for the PC to be given back (`desktop-lock.txt` empty or gone) and otherwise skips the night, saying so in
 `C:\Users\Andrew\Nightly\summary.md`. Builders: leave nothing holding the lock overnight.
@@ -565,13 +566,17 @@ clone; it waits up to an hour for the graphics lock and for the PC to be given b
 it; a nightly on a retired line, or on a line that has not moved for three days, fails with a plain line in the summary
 (`FAILED: ...`) instead of skipping quietly. From 12-06 to 12-17 it skipped every night on the retired line; after a change to the line or to `nightly.cmd`'s making, run `nightly-install.mjs install` again.
 
+**Its answers (#1551):** each check passed, failed or did not run, with why; a red one runs once more, alone, at the end.
+Passed then, it failed at random: a line in `C:\Users\Andrew\Nightly\flakes.txt`, and three in 14 days open a dated issue in
+the ideas inbox. Red twice, it is counted that night and listed as known after, until it passes. "Did not run" is no
+verdict on the game: two nights running, it is a task for the nightly (`tools/CLAUDE.md`, "The nightly run").
+
 **What to do with a failure (the curator, each morning):** read the summary's last line. For each failure in the
 night's `index.html` (what failed is first): a guard that broke since last night names its task, so reopen that task
-or make a new one with the guard's number and film; a guard that fails as it did (a problem not yet fixed) needs
-nothing; a golden view that moved is the builder's to judge (the user, 2026-12-12): moved by what its task meant to change,
+or make a new one with the guard's number and film; a check listed as known already needs nothing if it has its issue; a golden view that moved is the builder's to judge (the user, 2026-12-12): moved by what its task meant to change,
 it re-takes it (`check/golden.mjs approve <view>`, the before and after named in the commit); gone off the rails or
-moved by no change that explains it, it is a task; the user sees the views once a release (`tools/CLAUDE.md`, "The golden views"); two players not agreeing, a frame rate down over 7% (one round:
-measure again before believing it) or an error of ours in a log is a task. Send the user the failing stops' films.
+moved by no change that explains it, it is a task; the user sees the views once a release (`tools/CLAUDE.md`, "The golden views"); two players not agreeing, a frame rate down over 7% (measured twice
+that night) or an error of ours in a log is a task. Send the user the failing stops' films.
 
 ## The report (in place of the log, T72)
 

@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.IslandMaker` (T111): islands from recipes and biomes, and the great cities' plans (`City/`), knowing nothing of the game. Its game-facing files are `../MadeIslands/` (`Boat.MadeIslands`).
 - **Faces:** none: the game takes its islands through `../MadeIslands/`. **May reference:** `Boat.World`, `Boat.Paths` (the worn paths it hands), `Boat.Materials` (M04: each city look is the material library's, in its kind or under its city's layer, `CityLooks`), `Boat.CityKindFaces`, `Boat.Kit` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none (the city's are in `Assets/Boat/Shaders/` until the city is cut). **Tests:** `core/Tests.Islandmaker/` (92 files), its Unity tests in `Tests/`, its own test assembly `Boat.IslandMaker.Tests` (R26): `MadeIslandStepsCostTests`, `IslandGrowthTests`, `MadeIslandsAsChartedTests`. **Scene part:** none.
+- **Shaders:** none (the city's are in `../City/Game/Shaders/`). **Tests:** `core/Tests.Islandmaker/` (`MadeIslandStepsCostTests`, `IslandGrowthTests` and `MadeIslandsAsChartedTests` among them, the Editor's until #1548); none in Unity. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; `dotnet run --project core/Islands -c Release -- <census|sheet|city ...>` (`../../../../../tools/CLAUDE.md`). The rest of this file is its detail and its gotchas.
 
 Plain C# built in the core (`core/World/World.csproj` takes every file here), and in Unity its own assembly,
@@ -205,8 +205,8 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 - **In play, behind a switch** (I07): `MadeIslandsSwitch.On(args, kept)` (plain, `MadeIslandsSwitchTests`): on with
   `-made-islands` on the command line, or with the menu's Debug page's Advanced row "Generated islands" (`Settings.MadeIslandsKept`,
   from the next start); a run a tool drives (`-tour`, `-bench`, `-views`) ignores the kept choice. `../MadeIslands/MadeIslandsInPlay`
-  installs it before the scene loads (`ISLANDS made by the island maker` in the log); off, nothing changes. Both players
-  must start with the same switch: the host does not send it. Arrivals: `bench.mjs ... -made-islands -bench-arrive
+  installs it before the scene loads (`ISLANDS made by the island maker` in the log); off, nothing changes. A crew machine
+  started without it takes the host's switch and seed (C77, `../City/CLAUDE.md`). Arrivals: `bench.mjs ... -made-islands -bench-arrive
   "<name>@<x>,<z>;..."` (from 5.2 km to 1.4 km off the island's reach); pictures: `views.mjs tools/views/far/made-island-views.txt
   <folder> --game -made-islands`.
   **Cliffs drawn on their faces (F39):** a point whose ground is `Cliff` (steep across both its sides, what play and
@@ -260,7 +260,8 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   sub-folder with an assembly of its own left out), and `core/UnityMath`; `IslandsKeptTests` fails when the island maker
   references an assembly the fingerprint misses; `CityPlanTests.Settle`, `CityTool.Settled` and (T128) the core's
   tests and tools that made an island each time read through it (`IslandsKeptInTheCore.For`, `Of`, `Settled`), but three
-  about the making itself (`../../../../../tools/CLAUDE.md`, T128). Mono and .NET lay different cities (Mawas 329 plots in Mono, 331 in .NET), so the two never share a folder.
+  about the making itself (`../../../../../tools/CLAUDE.md`, T128). Mono and .NET lay different cities (Mawas 329 plots in Mono, 331 in .NET), so the two never share a folder: Unity's Mono
+  sums floats in double and .NET in single, so squares, streets and their names part (B382, `docs/design/studies/B382/`).
   `IslandsKeptTests`: a cached Mawas the made one byte for byte and its ground bit for bit, nothing a static holds copied,
   a changed fingerprint or a spoilt file made again. Mawas in the Editor: made 13.0 s, read 0.05 s, 629 KB.
 - **Steps of detail (I14):** a generated island in play comes in three steps, each made on the one worker, nearest first,
@@ -738,7 +739,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   cell either side; its banks are then steeper by as much), and `MadeGround` takes it at every grid point, so every
   triangle under a street's middle lies at the fill's height. A walled face is carried only to its edge, so its wall
   stands at the water; `Banks.Masonry(p)` is a walled fill's top within its width, which play builds solid in stone
-  (`City/CityGround.Waterfront`). `CityShoreTests.TheGroundAsDrawnOrAWalledQuaysMasonryCarriesEveryStreetsMiddleOverTheLine`
+  (`City/Scene/CityGround.Waterfront`). `CityShoreTests.TheGroundAsDrawnOrAWalledQuaysMasonryCarriesEveryStreetsMiddleOverTheLine`
   (long, the 36 cities but those that float or board): every street's middle every 2 m on the drawn ground, or on the
   masonry, within `GridSlack` (5 cm, where a fill's ramp meets its flat top between the grid's points) of the line less
   play's 5 cm; before, 0 to 247 m of street a city under it (Mawas 75 m by this count, up to 1.71 m deep in the cliff
@@ -1072,7 +1073,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   `PastTheFoot` (16 m) of it past the drop's foot ends at the terrace's edge (`AtTheTerraceEdge`): its line is cut back to
   the drop's top, its waterfront pieces past that taken off, its corner sign moved to its new end, and a **terrace stair**
   (`CityStair`, `CityPlan.stairs`: the street, the top and the foot) put in the plan for play to lay; `Undo(shape, plan)`
-  gives all of it back. Play does not draw the stair yet. Woval's ground above a street 363 points to 44, Perinen's 81 to 0.
+  gives all of it back. Play draws it (C91, C137, `../City/CLAUDE.md`, "Its terrace stairs"). Woval's ground above a street 363 points to 44, Perinen's 81 to 0.
   **Only where it comes down to land (C100, the user: "Fix the plan"):** once the plots are on their beds
   (`StairsOnTheGroundAsLaid`, after `OnTheBeds`) a stair stays in `plan.stairs` only where it fits the ground as laid by
   C91's rules (`TerraceStairFit`: its drop in flights of at most `MostSteps` 18 steps of `Riser` 0.3 m over `Tread` 0.55 m,
@@ -1343,7 +1344,7 @@ roles (wall, frame, roof, panel, footing) are filled from that biome's own stone
    piles its furniture. From the sea: a thicket of masts with no ship under way, lanterns swinging in rows at night, the
    sound of hulls grinding and rigging. Only here: bring a wreck in and watch it become a street.
 
-### What Unity's half draws (not built)
+### What Unity's half draws (built, `../City/CLAUDE.md`, but for the hulks' berths riding the sea)
 
 The plan is all plain data. Unity raises, for a city within its whole step: each plot's building by `BuildingType.name`
 and size at `plot.Building` (its front along `plot.front`, at `plot.floor`), open ones with insides; each street as a
@@ -1359,7 +1360,7 @@ building type is raised from its kit recipe (`BuildingType.kit` in `KitBuildings
 - **The game makes the core's islands (I11):** the Editor and the build (Mono) work a float sum at double precision,
   the core (.NET) at single; a float turned into an int (a recipe's seed, `(int)(U(3) * 1e9f)`) is cast to `float`
   first, so both round alike, or the game lays another island than the chart's at the same place (seed 1's green
-  downs at square -2,3: 614 m against the chart's 1,672 m). `MadeIslandsAsChartedTests` (the Editor's) holds it.
+  downs at square -2,3: 614 m against the chart's 1,672 m). `MadeIslandsAsChartedTests` (the Editor's until #1548, now the core's) holds it.
 - Every island it gives has a landing: a change that makes `EveryBiomesIslandsHaveALanding` fail is a broken maker.
 - Every island keeps the site rules (`SiteTests.EveryIslandKeepsTheSiteRules`; the census prints how many break one,
   and must print 0).
@@ -1398,8 +1399,8 @@ building type is raised from its kit recipe (`BuildingType.kit` in `KitBuildings
 
 ## Not yet
 
-Installing the source in play, as raising steps (I01): the ground step already reads the plan; new steps bring
-the biome's grounds and colours, the sites, the ways, the fields and the anchorage; the cave mouth needs one hook
+The source is installed in play (I07) and its grounds, colours, ways, fields and cities drawn (above); still to come as
+raising steps (I01): the other sites and the anchorage; the cave mouth needs one hook
 in the ground step to leave its cut cells out.
 
 What grows, in play (I09's Unity half): a raising step that asks `IslandGrowth.For` on the island's worker (with the
@@ -1409,6 +1410,5 @@ as the forest island's), its `palms` to `PalmsStep` (made `PalmGroves.Palm`s the
 clear and its `ways` to the hill path's worn look; the trunks to `SolidTrunks`. Not built.
 
 
-The bridge into play: an `IslandPlan` whose height comes from an `IslandShape`, the land shader's colours from the
-biome's grounds, plants from its growth list, the far shape (`IslandFar`) from the draft. Known faults: faint radial
+Known faults: faint radial
 creases at summits, coarse grids for big islands, landings counted generously on low islands.
