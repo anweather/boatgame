@@ -378,7 +378,7 @@
       3.1
      ],
      "pace": 0.7,
-     "stay": 2.8
+     "stay": 2.6
     }
    ],
    "looks": [
@@ -449,26 +449,14 @@
     },
     {
      "from": 9,
-     "after": 0.2,
+     "after": 0.3,
      "to": {
       "home": "the dyer's house",
       "at": [
-       6.4,
-       3.4
+       1.0,
+       3.6
       ],
-      "up": 1.25
-     }
-    },
-    {
-     "from": 9,
-     "after": 2.4,
-     "to": {
-      "home": "the dyer's house",
-      "at": [
-       3.6,
-       5.6
-      ],
-      "up": 1.0
+      "up": 1.2
      }
     }
    ]

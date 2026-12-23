@@ -47,6 +47,8 @@ public static class Film
         public readonly List<float[]> runs = new();
     }
 
+    static bool Sound(Vector3 p) => float.IsFinite(p.x) && float.IsFinite(p.y) && float.IsFinite(p.z);
+
     static float Floor(SettlementPlan plan, ITestGround ground, Vector2 p) => Mathf.Max(plan.DeckAt(p), Mathf.Max(ground.Water, ground.Height(p.x, p.y)));
 
     static CapPose Pose(string said) => said switch { "sit" => CapPose.Sit, "mend" or "give" => CapPose.Work, "carry" => CapPose.Carry, "run" => CapPose.Play, _ => CapPose.Stand };
@@ -75,6 +77,7 @@ public static class Film
 
         void Lay(Skin s, List<Vector3> v, List<Vector3> n, List<int> tri, Func<int, Vector2> uv, float from, float to, Vector2? middle = null)
         {
+            tri = Enumerable.Range(0, tri.Count / 3).Where(t => Sound(v[tri[3 * t]]) && Sound(v[tri[3 * t + 1]]) && Sound(v[tri[3 * t + 2]])).SelectMany(t => new[] { tri[3 * t], tri[3 * t + 1], tri[3 * t + 2] }).ToList();
             if (tri.Count == 0) return;
             Vector3 lo = v[tri[0]], hi = lo;
             var moved = new Dictionary<int, uint>();
@@ -123,7 +126,7 @@ public static class Film
         void Both(SettlementPlan part)
         {
             var whole = QuarterPieces.Village(part, ground.Height);
-            var all = whole.skins.SelectMany(k => k.vertices).ToList();
+            var all = whole.skins.SelectMany(k => k.vertices).Where(Sound).ToList();
             if (all.Count == 0 && whole.thatch.vertices.Count == 0) return;
             Vector3 lo = all.Count > 0 ? all[0] : whole.thatch.vertices[0], hi = lo;
             foreach (var v in all) { lo = Vector3.Min(lo, v); hi = Vector3.Max(hi, v); }
