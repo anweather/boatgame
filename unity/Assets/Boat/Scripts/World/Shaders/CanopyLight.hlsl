@@ -19,6 +19,8 @@ float4 _CanopyRoomSize[CANOPY_ROOMS];
 Texture2D<float4> _CanopyCells;
 Texture2D<float4> _CanopyLamps;
 
+bool CanopiesHere() { return _CanopyShade.x >= 1.0 || _CanopyBurns.w >= 1.0; }
+
 half CanopyOpen(float3 positionWS, half3 normalWS)
 {
     int count = (int)_CanopyShade.x;

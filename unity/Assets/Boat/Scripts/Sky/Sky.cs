@@ -579,7 +579,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         CirrusCombed.Set();
         Shader.SetGlobalFloat(CloudFluffId, CloudFluff.Strength);
         Shader.SetGlobalFloat(CloudSeaId, CloudSea.Strength);
-        LooksDrawn(LooksAsked);
+        LooksDrawn(SkyLooks.For(LooksAsked, DuskSteady));
         CloudsBaked();
         if (Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour))
         {

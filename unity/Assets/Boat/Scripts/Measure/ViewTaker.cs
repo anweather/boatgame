@@ -96,6 +96,7 @@ public class ViewTaker : MonoBehaviour
         float kmWas = Pace.Settings[global::WorldRadius.Km];
         Say($"{views.Count} views from {file}, {Screen.width}x{Screen.height} saved as {Width}x{Height}, {(Application.isEditor ? "the Editor" : "the build")}");
         float began = GameClock.Time;
+        HoldWhatFloats();
         foreach (var v in views)
         {
             float from = GameClock.Time;
@@ -110,8 +111,18 @@ public class ViewTaker : MonoBehaviour
         yield return Done();
     }
 
+    readonly List<ViewHeld> afloat = new();
+
+    void HoldWhatFloats()
+    {
+        foreach (var boat in FindObjectsByType<Boat>(FindObjectsSortMode.None))
+            if (!boat.Stowed && boat.Body != null) afloat.Add(ViewHeld.Hold(boat, boat.transform.position, boat.transform.eulerAngles.y, false));
+    }
+
     IEnumerator Done()
     {
+        foreach (var held in afloat)
+            if (held != null) held.LetGo();
         var sky = theSky.InScene;
         if (SeaFoam.Instance != null) SeaFoam.Instance.Free();
         GameClock.Hold(false);

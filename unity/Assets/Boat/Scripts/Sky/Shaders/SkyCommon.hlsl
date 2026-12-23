@@ -59,7 +59,6 @@ float _SeaLevel;
 float3 _SunDirection, _SunColor;
 float _SunDisc;
 float4 _MoonDir;
-float _DuskSteady;
 float3 _HorizonColor, _AmbientTop, _AmbientBottom;
 
 static const float SunFadesFrom = -0.09, MoonTakesOver = -0.17, MoonComesFrom = -0.13, MoonIsUp = -0.03;
