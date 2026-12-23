@@ -22,7 +22,7 @@ public class NetVersionTests
         var why = NetVersion.Refusal("0.0.14", "-people -talk", NetVersion.Data("0.0.14"));
         StringAssert.Contains("your friend's game has the people", why);
         StringAssert.Contains("-people -talk", why);
-        StringAssert.Contains("the animals", NetVersion.Refusal("0.0.14", "", NetVersion.Data("0.0.14", "-animals-ashore")));
+        StringAssert.Contains("the other islands' own woods", NetVersion.Refusal("0.0.14", "", NetVersion.Data("0.0.14", "-island-plants")));
         StringAssert.Contains("Start Boat again to update", NetVersion.Refusal("0.0.14", "-people", NetVersion.Data("0.0.13", "-people")), "another version is said first");
     }
 

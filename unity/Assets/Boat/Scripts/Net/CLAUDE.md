@@ -290,7 +290,7 @@ stops only this clone's build, by its path, never another clone's.
 - `skips` (130, B336): the host takes each of the Debug page's places in turn, 12 s apart, and says how far the joiner
   is from it after each and the boat each is aboard (`Net/Runs/NetSkipsTest`, which adds itself on `-net-test-skips`); the
   forest island and the crossing take the crew aboard the canoe with the host: a crew member's machine follows a jump onto the boat the host is aboard (`Castaway.Follow`, `FollowTheHost`: it waits up to `FollowWaits`, 1.5 s, for the host's deck to come over), not always onto the raft.
-- `world` (60): the host has `-people -animals-ashore` and the joiner nothing: refused, told what differs and how to start the same, never together (`reports.world`).
+- `world` (60): the host has `-people -island-plants` and the joiner nothing: refused, told what differs and how to start the same, never together (`reports.world`).
 - `version` (60, B336): the joiner says it is another version (`-net-version 0.0.0-older`); the host refuses it with a
   line naming both versions (`NetVersion`, the version sent in the connection's data: `NetSession.GameVersion`,
   `Application.version` unless `-net-version` names another), and both log it as a NET STATUS line. The two never play

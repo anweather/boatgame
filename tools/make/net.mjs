@@ -38,6 +38,7 @@ function crewFolder(who, fresh) {
 }
 
 const CityHour = '19';
+const turnedAway = 'the joiner is turned away';
 const modes = {
   undefined: { joiner: ['-net-test-tiller'], hoster: [], aboard: true },
   pull: { joiner: ['-net-test-overboard'], hoster: ['-net-test-pull'], aboard: true },
@@ -107,8 +108,8 @@ const modes = {
   cityawaylate: { joiner: ['-start-hour', '15', '-net-test-city-late', '-net-test-city-late-away'], hoster: ['-start-hour', '15', '-made-islands', '-sail-in', 'bone:13', '-net-test-city-late', '-net-test-city-late-away'], aboard: false, joinAfter: 300000 },
   cityawayjoiner: { joiner: ['-start-hour', '15', '-city-hour', CityHour, '-city-doors-two', '-city-doors-away', '-city-doors-away-joiner'], hoster: ['-start-hour', '15', '-city-hour', CityHour, '-made-islands', '-sail-in', 'bone:13', '-city-doors-two', '-city-doors-away', '-city-doors-away-joiner'], aboard: false, joinAfter: 90000 },
   cityaway: { joiner: ['-start-hour', '15', '-city-hour', CityHour, '-city-doors-two', '-city-doors-away'], hoster: ['-start-hour', '15', '-city-hour', CityHour, '-made-islands', '-sail-in', 'bone:13', '-city-doors-two', '-city-doors-away'], aboard: false },
-  version: { joiner: ['-net-version', '0.0.0-older'], hoster: [], aboard: true, apart: 'the joiner is turned away' },
-  world: { joiner: [], hoster: ['-people', '-animals-ashore'], aboard: true, apart: 'the joiner is turned away' },
+  version: { joiner: ['-net-version', '0.0.0-older'], hoster: [], aboard: true, apart: turnedAway },
+  world: { joiner: [], hoster: ['-people', '-island-plants'], aboard: true, apart: turnedAway },
   washupfar: { joiner: ['-net-test-washup', '-net-test-washup-far'], hoster: ['-net-test-still', '-net-test-washup-host'], aboard: true },
   fly: { joiner: ['-net-test-fly'], hoster: ['-net-test-fly'], aboard: true },
   hours: { joiner: ['-net-test-hours'], hoster: ['-net-test-hours'], aboard: true },
@@ -212,7 +213,7 @@ try {
   const r = reports.compare(texts.host, texts.client);
   for (const l of r.lines) say(flags.apart ? `(${typeof flags.apart === 'string' ? flags.apart : 'the session is hurried and then ended'}: not judged) ${l}` : l);
   if (!r.ok && !flags.apart) code = 1;
-  for (const l of reports.pennant(texts.host, texts.client).lines) say(l);
+  if (flags.apart !== turnedAway) for (const l of reports.pennant(texts.host, texts.client).lines) say(l);
   if (three) {
     const r2 = reports.compare(texts.host, texts.client2);
     for (const l of r2.lines) say(`the second joiner: ${l}`);
