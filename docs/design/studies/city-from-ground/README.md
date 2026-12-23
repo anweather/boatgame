@@ -73,3 +73,7 @@ The user, on the great cities: "we can start over if it's faster". One quarter o
 flats: 41 buildings of six kinds on boardwalks round a water market, out to the tide temple, at high and at low water.
 Its plan, its five, its rounds and what is weak: `quarters/stilt/plan.md`; its kinds against the guide: `quarters/stilt/kinds.md`;
 its pictures, taken without Unity: `quarters/stilt/pictures/`.
+## The bone city's landing quarter (2026-12-23)
+
+One quarter of a great city made on its own hand-shaped ground: the landing, the works, the market and the way up through a
+whale's skeleton to the rib hall; 45 buildings, six kinds, its pictures at noon and in a low sun: `quarters/bone/README.md`.

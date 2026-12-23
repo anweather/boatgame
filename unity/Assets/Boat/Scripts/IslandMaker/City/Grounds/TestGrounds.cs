@@ -112,6 +112,7 @@ public static class TestGrounds
         [StiltQuarter.Key] = StiltGround.Laid(StiltQuarter.Key, false),
         [StiltQuarter.LowKey] = StiltGround.Laid(StiltQuarter.LowKey, true),
         [CapLanding.Key] = CapLanding.Drawn(),
+        [BoneLanding.Key] = VillageGround.Make(new BoneLandingGround(), () => TestGroundVillages.Plan(BoneLanding.Key), BoneLanding.Key, false),
     };
 
     public static ITestGround Current { get; private set; } = all[Valley];

@@ -1,0 +1,15 @@
+# The bone city's landing quarter (key bone-landing; docs/design/studies/city-from-ground/quarters/bone/): the quay at
+# (230, 283), the jaw gate at (231, 262), the market at (270, 193), the well at (220, 171), the Old One's stair to the
+# look-out (200, 133), the rib hall's mouth at (226, 116). Each view as ground-views.txt says.
+#
+# name          eye-x eye-z eye-up   at-x at-z at-up   figure-x figure-z
+landing           228   280    1.7    236  200   8.0        232      262
+market            257   188    1.7    276  194   2.0        266      193
+lane              222   219    1.7    222  196   3.4        221      206
+family            161   230    1.7    169  214   1.5        165      222
+old-one           218   171    1.7    207  154   5.5        211      160
+hall              205   126    1.7    232  103   8.5        217      116
+inside-hall       233   109    1.7    268   77   5.5        245       99
+brow              259   124    1.7    243  240 -12.2        250      126
+works             196   272    1.7    160  273   2.6        172      270
+walk 228,280 229,268 236,250 249,234 259,219 264,202 256,191 244,186 234,179 223,173 217,168 209,157 203,146 201,136 203,131 206,126 209,120 226,115 245,97
