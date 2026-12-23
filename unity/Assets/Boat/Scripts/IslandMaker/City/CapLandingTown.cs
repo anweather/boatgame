@@ -549,7 +549,7 @@ public static class CapLandingTown
         for (int k = 0; k < 9; k++)
         {
             float z = -3.8f + 0.95f * k, wide = (across - 0.2f) * Mathf.Sqrt(Mathf.Max(0.05f, 1f - z * z / (along * along)));
-            var rib = Enumerable.Range(0, 11).Select(i => new Vector3(-Mathf.Cos(Mathf.PI * i / 10f) * wide * 0.96f, 0.2f + (deep + 0.3f) * (1f - Mathf.Pow(Mathf.Sin(Mathf.PI * i / 10f), 0.75f)) * (k is 2 or 6 ? 1.25f : 0.95f), z)).ToArray();
+            var rib = Enumerable.Range(0, 11).Select(i => new Vector3(-Mathf.Cos(Mathf.PI * i / 10f) * wide * 0.96f, 0.2f + (deep + 0.3f) * (1f - Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * i / 10f)), 0.75f)) * (k is 2 or 6 ? 1.25f : 0.95f), z)).ToArray();
             if (k != 4) g.Tube(rib, _ => 0.06f, 6, (_, _) => Shelf);
         }
         g.at = Vector3.zero;

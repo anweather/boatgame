@@ -141,6 +141,13 @@ public class CapTownPlayedTests
     }
 
     [Test]
+    public void NoRecipeOfTheTownHasACornerWithNoPlace()
+    {
+        var town = KitMesh.LaidAs(QuarterPieces.Near, () => QuarterPieces.Village(TestGroundVillages.Plan(CapLanding.Key), CapLandingGround.HeightAt));
+        foreach (var s in town.skins) Assert.AreEqual(0, s.vertices.Count(v => float.IsNaN(v.x + v.y + v.z) || float.IsInfinity(v.x + v.y + v.z)), $"{s.look} by {s.cell}");
+    }
+
+    [Test]
     public void NoCornerIsBroken()
     {
         foreach (var c in made.cells)
