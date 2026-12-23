@@ -67,14 +67,14 @@ async function take(args) {
 
 export function table(before, after) {
   const n = (v) => Math.round(v);
-  const lines = ['| view | steps a ray, mean (worst) | looks at the cloud, mean (worst) | texture reads of the march, mean (worst) |', '|---|---|---|---|'];
+  const lines = ['| view | steps a ray, mean (worst) | looks at the cloud, mean (worst) | texture reads of the march, mean (worst) | of the whole trace |', '|---|---|---|---|---|'];
   for (const name of Object.keys(views)) {
     if (!after[name]) continue;
     const cell = (k) => {
       const b = before?.[name]?.[k], a = after[name][k];
       return `${b ? `${n(b.mean)} (${n(b.worst)}) to ` : ''}${n(a.mean)} (${n(a.worst)})`;
     };
-    lines.push(`| ${name} | ${cell('steps')} | ${cell('looks')} | ${cell('cloudReads')} |`);
+    lines.push(`| ${name} | ${cell('steps')} | ${cell('looks')} | ${cell('cloudReads')} | ${cell('reads')} |`);
   }
   return lines.join('\n');
 }

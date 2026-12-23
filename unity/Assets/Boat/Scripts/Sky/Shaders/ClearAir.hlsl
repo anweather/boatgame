@@ -6,7 +6,7 @@ TEXTURE2D(_CloudNeeds); SAMPLER(sampler_CloudNeeds);
 float4 _CloudNeedsLook;
 float _CloudRoof;
 
-static const float SheetFrom = 5000.0, SheetTo = 5350.0, CeilingCells = 32.0, AnyHeight = 1.0e9, AnyRoom = 1.0e9;
+static const float CeilingCells = 32.0, AnyHeight = 1.0e9, AnyRoom = 1.0e9;
 static const float DampMargin = 0.03, TopMargin = 0.004, HeapLeast = 0.1, RimLeast = 0.02, DampAnywhere = 1.5;
 
 struct ClearAir
@@ -26,6 +26,8 @@ float4 CeilingsAt(float2 xz)
     float4 roof = SAMPLE_TEXTURE2D_LOD(_CloudCeilings, sampler_CloudCeilings, (xz - _CloudRegionRect.xy) * _CloudRegionRect.z, 0);
     bool known = _CloudRegionRect.w > 0.5, land = LandCloudNear(xz);
     PlainHere = known && roof.g > 0.5 && !land;
+    DampMost = known ? min(roof.a + DampMargin, 1.0) : 1.0;
+    FairHere = _CloudFluff <= 0.0 && known && !land && roof.a < DampAnywhere;
     return float4(known ? roof.rb : AnyHeight, 0.0, land || !known || (_CloudFluff > 0.0 && !PlainHere) ? AnyHeight : roof.a);
 }
 

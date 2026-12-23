@@ -151,8 +151,10 @@ float RegionBeyond(float2 uv)
 float4 Region2(float2 xz)
 {
     float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
-    float4 mean = SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, saturate(uv), RegionWhole);
-    return lerp(SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, uv, 0), mean, RegionBeyond(uv));
+    float beyond = RegionBeyond(uv);
+    float4 here = SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, uv, 0);
+    [branch] if (beyond > 0.0) here = lerp(here, SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, saturate(uv), RegionWhole), beyond);
+    return here;
 }
 
 float4 Region2Soft(float2 xz)
@@ -181,8 +183,10 @@ float4 Region(float2 xz)
 {
     float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
     float beyond = RegionBeyond(uv);
-    float4 mean = SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, saturate(uv), RegionWhole);
-    return beyond >= 1.0 ? mean : lerp(RegionNear(xz), mean, beyond);
+    float4 here = 0.0;
+    [branch] if (beyond < 1.0) here = RegionNear(xz);
+    [branch] if (beyond > 0.0) here = lerp(here, SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, saturate(uv), RegionWhole), beyond);
+    return here;
 }
 
 float4 RegionNear(float2 xz)
@@ -565,8 +569,10 @@ float StormSummit(float dark)
 float4 RegionAt(float2 xz, float mip)
 {
     float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
-    float4 mean = SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, saturate(uv), RegionWhole);
-    return lerp(SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, Smooth(uv, 128.0 / exp2(mip)), mip), mean, RegionBeyond(uv));
+    float beyond = RegionBeyond(uv);
+    float4 here = SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, Smooth(uv, 128.0 / exp2(mip)), mip);
+    [branch] if (beyond > 0.0) here = lerp(here, SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, saturate(uv), RegionWhole), beyond);
+    return here;
 }
 
 float4 RegionWide(float2 xz)
@@ -574,9 +580,11 @@ float4 RegionWide(float2 xz)
     return RegionAt(xz, 2.0);
 }
 
+#include "CloudBakes.hlsl"
+
 float DeckHeavyAt(float2 xz, float2 push)
 {
-    return saturate((Noise2(xz / 15000.0, 0.53) * 0.65 + (push.x + 0.5) * 0.35 - DeckHeavyFrom) * DeckHeavySharp);
+    return saturate((HeavyAt(xz) * 0.65 + (push.x + 0.5) * 0.35 - DeckHeavyFrom) * DeckHeavySharp);
 }
 
 float ScudAt(float3 q, float h, float amount, float dist)
@@ -908,6 +916,8 @@ float CastDensity(float3 p, float3 q, float dist, float whole, out float local)
 
 TEXTURE2D(_CloudWander);
 static const float WanderSpan = 24000.0;
+static const float SheetFrom = 5000.0, SheetTo = 5350.0;
+static bool FairHere = false;
 
 float HeapsDensity(float3 p, float dist, out float local, out float storm)
 {
@@ -926,8 +936,9 @@ float HeapsDensity(float3 p, float dist, out float local, out float storm)
         warp = wandered.xy;
         wander = wandered.zw;
     }
-    else warp = wander = float2(Noise2(q.xz / 24000.0, 0.21), Noise2(q.xz / 24000.0, 0.71)) - 0.5;
-    float4 wide = RegionWide(p.xz - lean);
+    else warp = wander = WarpAt(q.xz);
+    float4 wide = 0.0;
+    [branch] if (!FairHere) wide = RegionWide(p.xz - lean);
     float4 rg = Region(p.xz - lean + warp * 9000.0);
     float2 isles = p.xz - lean + warp * 500.0;
     float landKept = gather > 0.0 ? (1.0 - CastOver) * (1.0 - gather * smoothstep(LandCapFrom, LandCapGone, wide.a)) : 1.0;
@@ -945,8 +956,8 @@ float HeapsDensity(float3 p, float dist, out float local, out float storm)
     if (max(wide.g, wide.b) > 0.001)
         towers = max(saturate(RegionAt(p.xz - lean + warp * StormWobble + bulge, 1.0).g * TowersBroad), land);
     rg.r = max(rg.r, land * 1.2);
-    float2 stray = warp * 7000.0 + (float2(Noise2(q.xz / 6000.0, 0.37), Noise2(q.xz / 6000.0, 0.91)) - 0.5) * 3000.0;
-    float4 front = Region2(p.xz - lean + stray);
+    float4 front = 0.0;
+    [branch] if (!FairHere || (p.y >= SheetFrom && p.y <= SheetTo)) front = Region2(p.xz - lean + warp * 7000.0 + StrayOver(q.xz, 6000.0) * 3000.0);
     float rainSheet = front.b;
     float sheetBase = 0.2 * (1.0 - smoothstep(0.12, 0.75, rainSheet));
     storm = max(max(rg.b * lerp(0.35, 1.0, saturate(max(towers, rg.a - 0.5))), rg.a * 0.5), rainSheet * sqrt(rainSheet) * 0.8);
@@ -954,7 +965,7 @@ float HeapsDensity(float3 p, float dist, out float local, out float storm)
     float boost = 1.0 + 1.5 * storm;
 
     float air = saturate(max(rg.r * _CloudCoverage, rg.a * 1.4));
-    float type = saturate(0.75 + (Noise2(q.xz / 20000.0, 0.77) - 0.5) * 0.5 - smoothstep(0.5, 0.8, air) * 0.9 - rainSheet * 2.0);
+    float type = saturate(0.75 + (KindAt(q.xz) - 0.5) * 0.5 - smoothstep(0.5, 0.8, air) * 0.9 - rainSheet * 2.0);
     float2 seaBend = 0.0;
     [branch] if (seaForm > 0.0)
     {
@@ -971,14 +982,15 @@ float HeapsDensity(float3 p, float dist, out float local, out float storm)
         heapCells = lerp(cells, FootprintsRound((q.xz + wander * 3000.0 + wobble + seaBend) * GatherScale + GatherShift, 24000.0), gather);
     }
     float foot = saturate((heapCells.r - (1.0 - air * (0.8 + 0.4 * heapCells.g) * lerp(1.0, GatherFat, gather))) / 0.5);
-    float2 push = float2(Noise2(q.xz / 3000.0, 0.29), Noise2(q.xz / 3000.0, 0.83)) - 0.5;
-    float2 small = Footprints(q.xz * 4.0 + warp * 1500.0 + push * 2400.0, 24000.0);
-    float sheet = saturate((small.r * 0.85 + cells.r * 0.15 - (1.0 - air * (1.2 + 0.3 * cells.g))) / 0.35);
+    float2 push = PushAt(q.xz);
+    float small = Footprints(q.xz * 4.0 + warp * 1500.0 + push * 2400.0, 24000.0).r;
+    float sheet = saturate((small * 0.85 + cells.r * 0.15 - (1.0 - air * (1.2 + 0.3 * cells.g))) / 0.35);
     float heap = foot;
     type = lerp(type, 1.0, gather * (1.0 - smoothstep(FairSheetFrom, FairSheetGone, rg.a)) * (1.0 - saturate(rainSheet / FairRainGone)));
     type = saturate(type + GatherHeaped * gather * smoothstep(0.3, 0.6, type));
     foot = lerp(sheet, foot, type);
-    float heads = Footprints(q.xz * 0.4 + 5000.0, 24000.0).r;
+    float heads = 0.0;
+    [branch] if (!FairHere) heads = Footprints(q.xz * 0.4 + 5000.0, 24000.0).r;
     float mass = saturate(towers * 2.0) * (0.6 + 0.4 * heads);
     float core = saturate((rg.b - 0.03) / 0.75) * smoothstep(0.2, 0.6, rg.a);
     storm = max(storm, StormBaseShade * core);
@@ -991,7 +1003,7 @@ float HeapsDensity(float3 p, float dist, out float local, out float storm)
         heap = 1.0 - pow(saturate(1.0 - heap), widen);
         foot = 1.0 - pow(saturate(1.0 - foot), widen);
     }
-    float low = lerp((0.03 + 0.06 * cells.g) * (0.55 + 0.45 * small.r), lerp(0.16, GatherTall * (0.6 + 0.4 * heapCells.g), gather), type) * lerp(1.0, 0.015 + 0.985 * lerp(pow(heap, 1.35), 1.0 - pow(saturate(1.0 - heap), CottonDome), gather), type);
+    float low = lerp((0.03 + 0.06 * cells.g) * (0.55 + 0.45 * small), lerp(0.16, GatherTall * (0.6 + 0.4 * heapCells.g), gather), type) * lerp(1.0, 0.015 + 0.985 * lerp(pow(heap, 1.35), 1.0 - pow(saturate(1.0 - heap), CottonDome), gather), type);
     [branch] if (towering > 0.0) low = min(low * (1.0 + max(mountain, -0.3) * towering * type), 0.95);
     float tower = smoothstep(0.0, 0.8, towers) * 0.6 * (0.5 + 0.5 * heads);
     float dark = max(rg.b, wide.b);
@@ -999,8 +1011,8 @@ float HeapsDensity(float3 p, float dist, out float local, out float storm)
     float stormTower = stormy * lerp(StormFoot, StormSummit(dark) * (0.94 + 0.06 * heads), smoothstep(0.0, StormFull, towers));
     float top = max(low, max(tower * (1.0 - stormy), max(smoothstep(0.0, 1.0, core) * StormDeck, stormTower)));
     float sheetTop = sheetBase + smoothstep(0.0, 0.6, rainSheet) * (0.22 + 0.08 * cells.g) * (1.0 - 0.6 * sheetBase / 0.2);
-    float sheetRim = saturate((rainSheet - (1.0 - cells.r * 0.7 - small.r * 0.3) * 0.35 * (1.0 - rainSheet)) * 2.4);
-    float sheetBottom = max(0.0, sheetBase + (small.r - 0.5) * 0.03 * saturate(rainSheet * 3.0));
+    float sheetRim = saturate((rainSheet - (1.0 - cells.r * 0.7 - small * 0.3) * 0.35 * (1.0 - rainSheet)) * 2.4);
+    float sheetBottom = max(0.0, sheetBase + (small - 0.5) * 0.03 * saturate(rainSheet * 3.0));
     float solid = foot * lerp(1.0, smoothstep(0.05, 0.24, foot), type);
     float deckRim = saturate(core * 2.0 - DeckRagged * (1.0 - cells.r)) * (1.0 - smoothstep(StormDeck, StormDeck * 1.6, layer));
     float towerRim = stormy * saturate(towers / (StormSkin * lerp(0.45, 1.0, StormSize(dark)))) * 0.45;
@@ -1121,6 +1133,7 @@ static const float FieldsSpan = 120000.0, LandCloudReaches = 4500.0, FarOffTheMa
 static bool PlainHere = false, PlainOwnAir = false, PlainLumpy = true, CastKnown = false;
 static float CastShareNow = 0.0, CastWholeNow = 0.0;
 static float2 PlainAir = 0.0;
+static float DampMost = 1.0;
 
 bool LandCloudNear(float2 xz)
 {
@@ -1141,12 +1154,15 @@ float3 PlainPlace(float3 p, out float layer, out float2 lean)
     return float3(p.x + _CloudWind.x + _CloudBy.x - lean.x, p.y - _CloudWind.y * 0.3, p.z + _CloudWind.z + _CloudBy.z - lean.y);
 }
 
-float PlainHeap(float layer, float3 q, float4 wander, float2 damp, out float top, out float mountain)
+float3 PlainField(float layer, float3 q, float4 wander)
 {
-    float air = saturate(max(damp.x * _CloudCoverage, damp.y * 1.4));
     float twist = layer * GatherWobbleTurns + wander.y * 6.0;
     float2 wobble = (SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / GatherWobbleSize + 0.47, GatherWobbleLod).r - 0.5) * float2(cos(twist), sin(twist)) * GatherWobble;
-    float3 field = SAMPLE_TEXTURE2D_LOD(_CloudFields, sampler_CloudFoot, (q.xz + wander.zw * 3000.0 + wobble) / FieldsSpan, 0).rgb;
+    return SAMPLE_TEXTURE2D_LOD(_CloudFields, sampler_CloudFoot, (q.xz + wander.zw * 3000.0 + wobble) / FieldsSpan, 0).rgb;
+}
+
+float PlainHeap(float3 field, float air, out float top, out float mountain)
+{
     float heap = saturate((field.r - (1.0 - air * (0.8 + 0.4 * field.g) * GatherFat)) / 0.5);
     mountain = field.b;
     heap = 1.0 - pow(1.0 - heap, 1.0 + SeaMountainWide * saturate(mountain) * FluffTower);
@@ -1160,7 +1176,7 @@ float PlainEnvelope(float layer, float2 qxz, float rim, float top, float mountai
     float side = saturate(rim * 1.3);
     side = lerp(side, saturate((side - FluffTowerTaper * local * local) / (1.0 - FluffTowerTaper * 0.5)), saturate(mountain) * FluffTower);
     float base = 1.0;
-    [branch] if (layer < CottonBaseVaries + CottonBaseSoft) base = saturate((layer - CottonBaseVaries * (light && !PlainLumpy ? 0.5 : Noise2(qxz / 3000.0, 0.29))) / CottonBaseSoft);
+    [branch] if (layer < CottonBaseVaries + CottonBaseSoft) base = saturate((layer - CottonBaseVaries * (light && !PlainLumpy ? 0.5 : PushAt(qxz).x + 0.5)) / CottonBaseSoft);
     return side * (1.0 - local * local * local) * base;
 }
 
@@ -1175,13 +1191,16 @@ float PlainHeaps(float3 p, float dist, out float local, out float storm)
     if (layer < 0.0 || layer > 1.0) return 0.0;
     local = 1.0;
     float4 wander = SAMPLE_TEXTURE2D_LOD(_CloudWander, sampler_CloudFoot, q.xz / WanderSpan, 0);
+    float top, mountain, sheets = 0.0;
+    float3 field = PlainField(layer, q, wander);
+    float rim = PlainHeap(field, DampMost, top, mountain);
+    [branch] if (p.y >= SheetFrom && p.y <= SheetTo) sheets = MidLayer(p, q, MarchLod(p, dist, MidLayerTexel));
+    [branch] if (sheets <= 0.0 && (rim < 0.02 || layer >= top)) return 0.0;
     PlainAir = Region(p.xz - lean + wander.xy * 9000.0).ra;
     storm = PlainAir.y * 0.5;
-    float boost = 1.0 + 1.5 * storm, sheets = 0.0;
-    [branch] if (p.y >= 5000.0 && p.y <= 5350.0)
-        sheets = MidLayer(p, q, MarchLod(p, dist, MidLayerTexel)) * saturate(1.0 - Region2(p.xz - lean + wander.xy * 7000.0 + (float2(Noise2(q.xz / 6000.0, 0.37), Noise2(q.xz / 6000.0, 0.91)) - 0.5) * 3000.0).g * 1.6) * boost;
-    float top, mountain;
-    float rim = PlainHeap(layer, q, wander, PlainAir, top, mountain);
+    float boost = 1.0 + 1.5 * storm;
+    [branch] if (sheets > 0.0) sheets *= saturate(1.0 - Region2(p.xz - lean + wander.xy * 7000.0 + StrayOver(q.xz, 6000.0) * 3000.0).g * 1.6) * boost;
+    rim = PlainHeap(field, saturate(max(PlainAir.x * _CloudCoverage, PlainAir.y * 1.4)), top, mountain);
     if (rim < 0.02 || layer >= top)
     {
         local = sheets > 0.0 ? TuftLit(p.y) : 1.0;
@@ -1219,7 +1238,7 @@ float PlainLight(float3 p, float2 damp)
     float4 wander = SAMPLE_TEXTURE2D_LOD(_CloudWander, sampler_CloudFoot, q.xz / WanderSpan, 0);
     [branch] if (PlainOwnAir) damp = SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, (p.xz - lean + wander.xy * 9000.0 - _CloudRegionRect.xy) * _CloudRegionRect.z, 0).ra;
     float top, mountain, local;
-    float rim = PlainHeap(layer, q, wander, damp, top, mountain);
+    float rim = PlainHeap(PlainField(layer, q, wander), saturate(max(damp.x * _CloudCoverage, damp.y * 1.4)), top, mountain);
     if (rim < 0.02 || layer >= top) return 0.0;
     float envelope = PlainEnvelope(layer, q.xz, rim, top, mountain, true, local);
     if (envelope < 0.03) return 0.0;
@@ -1281,8 +1300,9 @@ float LandTops(float3 p)
 
 bool AboveEveryCloud(float3 p)
 {
-    float4 roof = CeilingsAt(p.xz);
-    return p.y > LandTops(p) && OverTheRoof(p.y, roof);
+    ClearAir air = OverHead(p);
+    [branch] if (air.room <= 0.0 && _CloudFluff <= 0.0) air = BetweenHeaps(p, air);
+    return air.room > 0.0;
 }
 
 static const float FarHeapFrom = 9000.0, FarHeapWhole = 16000.0, FarHeapMeltsFrom = 34000.0, FarHeapMelted = 62000.0, FarHeapMeltHeld = 1.1, FarHeapHazeKept = 0.2;
@@ -1368,10 +1388,11 @@ float LightReaching(float3 p, float3 sun, int samples, bool far, bool farHeap, f
 float DensityAlone(float3 p, bool lumpy)
 {
     float l, s;
-    PlainHere = _CloudRegionRect.w > 0.5 && SAMPLE_TEXTURE2D_LOD(_CloudCeilings, sampler_CloudCeilings, (p.xz - _CloudRegionRect.xy) * _CloudRegionRect.z, 0).g > 0.5 && !LandCloudNear(p.xz);
+    bool above = AboveEveryCloud(p);
     PlainLumpy = lumpy;
     PlainOwnAir = true;
-    float dens = Density(p, -1.0, l, s);
+    float dens = 0.0;
+    [branch] if (!above) dens = Density(p, -1.0, l, s);
     PlainLumpy = true;
     PlainOwnAir = false;
     PlainHere = false;
@@ -1682,12 +1703,17 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
     for (int i = 0; i < steps; i++)
     {
         float3 p = camera + d * t;
-            float2 where = p.xz + _CloudWind.xz + _CloudBy.xz;
-            float2 stray = (float2(Noise2(where / RainRaggedWide, 0.37), Noise2(where / RainRaggedWide, 0.91)) - 0.5) * RainRagged;
-            float4 rainAbove = Region(p.xz + stray);
-            float sheetAbove = Region2(p.xz + stray).b;
-            float shaft = saturate(max(rainAbove.g, rainAbove.b) * 2.5);
-            float rain = max(saturate((rainAbove.b - 0.35) * 2.5) * lerp(0.25, RainShaft, shaft), saturate(sheetAbove * 2.2 - 1.0) * 0.5);
+        float rain = 0.0, shaft = 0.0, sheetAbove = 0.0;
+        float4 rainAbove = 0.0;
+        CeilingsAt(p.xz);
+        [branch] if (!FairHere && !PlainHere)
+        {
+            float2 stray = StrayOver(p.xz + _CloudWind.xz + _CloudBy.xz, RainRaggedWide) * RainRagged;
+            rainAbove = Region(p.xz + stray);
+            sheetAbove = Region2(p.xz + stray).b;
+            shaft = saturate(max(rainAbove.g, rainAbove.b) * 2.5);
+            rain = max(saturate((rainAbove.b - 0.35) * 2.5) * lerp(0.25, RainShaft, shaft), saturate(sheetAbove * 2.2 - 1.0) * 0.5);
+        }
         if (rain > 0.0)
         {
             float3 r = p - fall * _RainFall.w;

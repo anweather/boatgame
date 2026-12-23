@@ -1,3 +1,4 @@
+global _Afterglow vec4 1
 global _Air vec4 1
 global _AmbientBottom vec3 1
 global _AmbientTop vec3 1
@@ -16,9 +17,11 @@ global _CloudHistoryValid float 1
 global _CloudLand4 vec4 4
 global _CloudLight float 1
 global _CloudMoved vec3 1
+global _CloudNeedsLook vec4 1
 global _CloudRaysBlend float 1
 global _CloudRegionRect vec4 1
 global _CloudRim vec4 1
+global _CloudRoof float 1
 global _CloudSea float 1
 global _CloudSparse vec4 1
 global _CloudStepScale float 1
@@ -80,13 +83,17 @@ global unity_MatrixInvVP mat4 1
 global unity_MatrixVP mat4 1
 texture _AtmoMulti 2d
 texture _AtmoTransmittance 2d
+texture _BenchClouds 2d
+texture _BenchSky 2d
 texture _BlitTexture 2d
-texture _CirrusFalls 2d
 texture _CirrusWisps 2d
 texture _CloudCeilings 2d
 texture _CloudDetail 3d
+texture _CloudFields 2d
 texture _CloudFoot 2d
 texture _CloudHistory 2d
+texture _CloudNeeds 2d
+texture _CloudPush 2d
 texture _CloudRaysHistory 2d
 texture _CloudRaysTex 2d
 texture _CloudRaysTraced 2d
@@ -94,5 +101,7 @@ texture _CloudRegion 2d
 texture _CloudRegion2 2d
 texture _CloudShape 3d
 texture _CloudTraced 2d
+texture _CloudWander 2d
+texture _CloudWarp 2d
 texture _CloudsTex 2d
 texture _SkyTable 2d

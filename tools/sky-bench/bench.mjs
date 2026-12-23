@@ -66,6 +66,8 @@ const programs = [
   ['resolve', 'CloudPass.shader', 1],
   ['fields', 'CloudPass.shader', 5],
   ['wander', 'CloudPass.shader', 6],
+  ['warp', 'CloudPass.shader', 7],
+  ['push', 'CloudPass.shader', 8],
 ];
 
 function compile(t, reuse = false, { defines = [], count = false } = {}) {
@@ -83,6 +85,7 @@ function compile(t, reuse = false, { defines = [], count = false } = {}) {
     run(t.dxc, ['-spirv', '-fspv-entrypoint-name=main', '-T', `${stage}_6_0`, '-E', entry, ...given, '-I', include, '-I', shaders, src, '-Fo', out], t.env);
   const reflects = {};
   for (const [name, file, index] of programs) {
+    if (index >= readFileSync(join(shaders, file), 'utf8').split('HLSLPROGRAM').length - 1) continue;
     const p = passProgram(readFileSync(join(shaders, file), 'utf8'), index);
     const src = join(build, `${name}-pass.hlsl`);
     writeFileSync(src, count && name === 'trace' ? countedTrace(p.text) : p.text);
@@ -112,7 +115,7 @@ function inputs(t, view) {
 }
 
 const looksRead = /^_(CloudFluff|CloudGold|CloudRim|CloudSea|CirrusCombed|Afterglow)=/;
-const fieldsRead = ['_CloudFields', '_CloudWander'];
+const fieldsRead = ['_CloudFields', '_CloudWander', '_CloudWarp', '_CloudPush'];
 
 class Sequence {
   constructor(folder) {
@@ -245,12 +248,13 @@ export function draw(args) {
   viewGlobals._ScaledScreenParams = [width, height, 1 + 1 / width, 1 + 1 / height];
   viewGlobals.unity_MatrixInvVP = [...cam.right.map((v) => v * tr), 0, ...cam.up.map((v) => v * tu), 0, 0, 0, 0, 0, ...cam.forward.map((v, i) => v + eye[i]), 1];
   const g = (more) => ({ ...base, ...viewGlobals, ...more, ...sets });
-  if (g({})._CloudFluff?.[0] > 0)
-    for (const [name, pass, side] of [['_CloudFields', 'fields', 1024], ['_CloudWander', 'wander', 256]]) {
-      seq.target(name, side, side, 4, 'repeat');
-      seq.pass(pass, reflects[pass], { vert: `${pass}.vert.spv`, globals: g({}), outputs: [name], images: {} });
-      seq.known.add(name);
-    }
+  const fluffed = g({})._CloudFluff?.[0] > 0 ? [['_CloudFields', 'fields', 1024], ['_CloudWander', 'wander', 256]] : [];
+  const baked = [...fluffed, ['_CloudWarp', 'warp', 64], ['_CloudPush', 'push', 64]].filter(([, pass]) => reflects[pass]);
+  for (const [name, pass, side] of baked) {
+    seq.target(name, side, side, 4, 'repeat');
+    seq.pass(pass, reflects[pass], { vert: `${pass}.vert.spv`, globals: g({}), outputs: [name], images: {} });
+    seq.known.add(name);
+  }
 
   if (!given.textures._SkyTable) {
     const [tw, th] = base._SkyTableSize ?? [192, 108];

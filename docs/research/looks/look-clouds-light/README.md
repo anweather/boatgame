@@ -53,3 +53,33 @@ Rays under a storm or thick rain gain nothing: there the map stays silent, and s
 it, and step 3 cuts them.)
 
 The picture: no pixel of any view moves by more than 1 of 255. Sheet: `step2-clear-air.jpg`.
+
+## Step 3: fewer reads a look
+
+A look at a fair sky's cloud read its textures 19 times before it knew whether anything stood there; now 9 times. Without moving a cloud:
+
+- the slices of the noise it asked for in pairs (how the weather and the sheets are pulled about, the push of the lumps, the kind of cloud, how heavy a
+  deck is) lie side by side in two textures of 64 by 64 (`CloudBakes.hlsl`, drawn once by `CloudFields`), one flat read for two in the volume;
+- the storm's, the rain sheet's and the towers' numbers are asked only where the ceilings map holds any of them within 11 km;
+- the whole map's mean is read only past the map's edge (three or four reads a look, everywhere, for nothing);
+- a gathered heap (the fluff) is asked where the heaps stand before how damp the air is, so an empty place costs 3 reads, not 8;
+- the rain's march reads one texture a step where the map holds no rain, not nine, and the sun's rays use step 2's test.
+
+Tried and left out: all the wide numbers in one large picture, as `CloudFields` holds the fluff's, 7 reads and not 9. With every look off it moved
+0.7 per cent of the noon picture and 1.2 of the sunset by more than 4 of 255, some edges by 90, because the pulls add up. The two small textures hold the noise's own texels and are read with
+its own easing, so they are exact.
+
+| view | steps a ray, mean (worst) | looks at the cloud, mean (worst) | texture reads of the march, mean (worst) | of the whole trace |
+|---|---|---|---|---|
+| all-noon | 72 (219) to 72 (219) | 54 (207) to 54 (207) | 777 (3048) to 614 (2696) | 999 (3274) to 644 (2726) |
+| all-sunset | 70 (215) to 70 (215) | 59 (209) to 59 (209) | 1106 (4592) to 963 (4371) | 1716 (5194) to 1330 (4728) |
+| all-overcast | 26 (136) to 26 (136) | 23 (94) to 23 (94) | 509 (1512) to 506 (1483) | 731 (1736) to 680 (1659) |
+| all-above | 70 (162) to 70 (162) | 51 (153) to 51 (153) | 1172 (4209) to 1013 (3789) | 1292 (4211) to 1050 (3791) |
+| storm | 20 (220) to 20 (220) | 19 (220) to 19 (220) | 940 (5804) to 680 (4024) | 1186 (6052) to 878 (4224) |
+| noon-off | 42 (110) to 42 (110) | 30 (79) to 30 (79) | 757 (1998) to 439 (1214) | 979 (2220) to 469 (1244) |
+| night-off | 35 (121) to 35 (121) | 28 (93) to 28 (93) | 795 (2414) to 453 (1373) | 1017 (2640) to 483 (1407) |
+| dusk | 71 (215) to 71 (215) | 59 (207) to 59 (207) | 1066 (4569) to 929 (4354) | 1533 (5030) to 1193 (4611) |
+| sunset-off | 36 (114) to 36 (114) | 28 (93) to 28 (93) | 861 (2617) to 503 (1523) | 2005 (3740) to 821 (1822) |
+| storm-all | 19 (193) to 19 (193) | 19 (192) to 19 (192) | 1351 (7181) to 1099 (5795) | 1597 (7423) to 1298 (5989) |
+
+The picture: no pixel of any view moves by more than 1 of 255, against step 2 and against the start. Sheet: `step3-baked.jpg`.

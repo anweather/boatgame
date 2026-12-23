@@ -569,6 +569,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         CloudFluff.Set();
         CloudSea.Set();
         LooksDrawn(SkyLooks.Drawn(CloudFluff.Strength, GoldStrength, RimStrength, CloudSea.Strength, CirrusCombed.On, AfterglowStrength));
+        CloudsBaked();
         if (Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour))
         {
             nextProbe = 0f;
@@ -903,7 +904,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     public float SunThroughHere => shadowHere;
 
-    void CloudShadows(Vector2 at)
+    void CloudsBaked()
     {
         if (shadowMaterial == null)
         {
@@ -911,7 +912,12 @@ public partial class Sky : MonoBehaviour, IAirMaker
             if (shader == null) return;
             shadowMaterial = new Material(shader) { hideFlags = HideFlags.DontSave };
         }
-        if (CloudFluff.Strength > 0f) CloudFields.Make(shadowMaterial);
+        CloudFields.Make(shadowMaterial, CloudFluff.Strength > 0f);
+    }
+
+    void CloudShadows(Vector2 at)
+    {
+        if (shadowMaterial == null) return;
         if (shadows == null)
         {
             shadows = new RenderTexture(shadowTexels, shadowTexels, 0, RenderTextureFormat.R16, RenderTextureReadWrite.Linear)

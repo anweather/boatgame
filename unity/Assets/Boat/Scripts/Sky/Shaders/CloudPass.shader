@@ -303,5 +303,33 @@ Shader "Hidden/Boat/Cloud Pass"
             }
             ENDHLSL
         }
+
+        Pass
+        {
+            Name "Warp"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Warp
+
+            float4 Warp(Varyings i) : SV_Target
+            {
+                return WarpDrawn(i.uv);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "Push"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Push
+
+            float4 Push(Varyings i) : SV_Target
+            {
+                return PushDrawn(i.uv);
+            }
+            ENDHLSL
+        }
     }
 }
