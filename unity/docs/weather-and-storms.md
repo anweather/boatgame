@@ -562,7 +562,8 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   `sky-and-light.md`); flashes fall nearer a storm's middle.
   `Lightning.Held` (a place, a strike, a strength) holds one flash in place
   of the clock's, for pictures (`tools/views/sky.mjs`'s `flash=`). A flash's thunder is queued once: past 2000 flashes
-  seen only those two spells old are forgotten (#1355: clearing them all queued the latest's thunder again). Thunder plays through `Voices`
+  seen only those two spells old are forgotten (#1355: clearing them all queued the latest's thunder again). Thunder comes from
+  the middle of its bolt, a far one from a broad piece of sky (`HeardFrom`), and plays through `Voices`
   (`../Assets/Boat/Scripts/Sound/CLAUDE.md`).
 - How often a storm flashes is its own (B108), a sign of its strength:
   `Storms.Flash(size, storm, towers)` is a share of

@@ -41,6 +41,7 @@
     <Compile Include="$(Game)World/SmallLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/CommandLine.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/AllLooks.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/HeardFrom.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/NewSounds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/ChanceMoment.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/ChanceBook.cs" Link="Game/%(Filename)%(Extension)" />

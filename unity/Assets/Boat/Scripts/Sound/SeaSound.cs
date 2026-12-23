@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// What the sea sounds like where the view is: the wind in your ears (by how fast the air passes you: the wind's speed and your own together; flying, B317, only a soft wind rising with the flight's speed, where the eye's own speed at 60 m/s had it at its top, its pitch doubled), the sea's wash (by how high it runs and how much of it is breaking), water along the hull you are on (by its speed), rain, the thump and hiss of a hull landing off a crest, a motor's drone, a strained mast's creak and a whirlpool's roar, heard before its pull is felt (B162, Whirlpool.Heard) (the wind and the rain dulled inside a hut as under water, Muffle, B234); each a loop of noise made from numbers (Sound/Noise), turned up and down and pitched each frame. It puts the dulling under water (UnderEar) on the listener and then says it found the ears (EarFound), where the ears' meter puts itself after it (Measure/SoundMeter, R22).
+// What the sea sounds like where the view is: the wind in your ears (by how fast the air passes you: the wind's speed and your own together; flying, B317, only a soft wind rising with the flight's speed, where the eye's own speed at 60 m/s had it at its top, its pitch doubled), the sea's wash (by how high it runs and how much of it is breaking), water along the hull you are on (by its speed), rain, the thump and hiss of a hull landing off a crest, a motor's drone, a strained mast's creak and a whirlpool's roar, heard before its pull is felt and from where it lies (B162, Whirlpool.Heard, HeardFrom) (the wind and the rain dulled inside a hut as under water, Muffle, B234); each a loop of noise made from numbers (Sound/Noise), turned up and down and pitched each frame. It puts the dulling under water (UnderEar) on the listener and then says it found the ears (EarFound), where the ears' meter puts itself after it (Measure/SoundMeter, R22).
 public class SeaSound : MonoBehaviour
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
@@ -35,7 +35,7 @@ public class SeaSound : MonoBehaviour
         rainHeavy = SeaRecipes.TwoRains ? Voices.Loop("Rain", RecordedSounds.Loop(RecordedParts.RainHeavy, SeaRecipes.Rain2), transform, true) : null;
         motor = Voices.Loop("Motor", Noise.Loop(SeaRecipes.Motor), transform, false);
         creak = Voices.Loop("Creak", Noise.Loop(SeaRecipes.CreakPlayed), transform, false);
-        roar = Voices.Loop("Whirlpool", Noise.Loop(SeaRecipes.Whirlpool), transform, true);
+        roar = Voices.Loop("Whirlpool", Noise.Loop(SeaRecipes.Whirlpool), transform, true, HeardFrom.FullWithin, HeardFrom.Gone);
         landing = Noise.Once(SeaRecipes.Landing);
         had = false;
     }
@@ -104,7 +104,8 @@ public class SeaSound : MonoBehaviour
         float deep = isles != null ? sea.level - isles.HeightAt(new Vector2(eye.x, eye.z)) : 100f;
         float ashore = SeaRecipes.Ashore(deep);
         Set(wash, SeaRecipes.WashLoud(hs, breaking, ashore) * SeaRecipes.GustShare(gust), RecordedParts.Pitch(SeaRecipes.WashPitch(breaking)), dt);
-        float heard = sea.whirlpools.Heard(new Vector2(eye.x, eye.z), GameClock.World);
+        float heard = sea.whirlpools.Heard(new Vector2(eye.x, eye.z), GameClock.World, out var roaring);
+        if (heard > 0f) (roar.source.transform.position, roar.source.spatialBlend) = HeardFrom.Round(eye, new Vector3(roaring.x, sea.level, roaring.y), Whirlpool.Core);
         Set(roar, heard * RoarTop, 0.75f + 0.3f * heard, dt);
         float falling = sky != null ? Mathf.Max(sky.Here.Rain, sky.Here.rainSheet) : 0f;
         Set(rain, SeaRecipes.RainLightLoud(falling) * SeaRecipes.GustShare(gust) * shelter, 1f, dt);
