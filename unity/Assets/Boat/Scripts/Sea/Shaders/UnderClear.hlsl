@@ -1,4 +1,4 @@
-// The water under the surface clear and lit (-under-clear, UnderwaterClear.cs, _UnderClear.x its strength, 0 off): one sum for all that is seen through water, the light the water sends back along the way to a thing and what is left of the thing itself, red gone first; deep blue over the open sea and turquoise over near sand; the glow toward the sun and the shafts the small waves cut in it; the light's net on the bottom; and, at the line (_SeaUnder 2), whether a place on the screen is seen through the water or the air.
+// The water under the surface clear and lit (-under-clear, UnderwaterClear.cs, _UnderClear.x its strength, 0 off): one sum for all that is seen through water, the light the water sends back along the way to a thing and what is left of the thing itself, red gone first; deep blue over the open sea and turquoise over near sand; the glow toward the sun and the shafts the small waves cut in it; the light's net on the bottom; a thing near the eye keeps its own colours, as an eye used to the water sees them (UnderUsedTo: red is red to six or seven metres, dusky to twelve), and only then fades to blue; and, at the line (_SeaUnder 2), whether a place on the screen is seen through the water or the air.
 // Included after the file that uses it has named _SeaUnder, _SeaLevel, _SeaSmall0, _SeaSmall1 and sampler_SeaSmall0.
 #ifndef BOAT_UNDER_CLEAR
 #define BOAT_UNDER_CLEAR
@@ -13,7 +13,7 @@ static const float3 ClearFalls = float3(0.24, 0.048, 0.026), ShoalFalls = float3
 static const float3 ClearSent = float3(0.004, 0.056, 0.17), ShoalSent = float3(0.022, 0.17, 0.29);
 static const float ShoalReach = 14.0, ShoalFades = 6.0, OpenReach = 400.0;
 static const float SkyEnters = 0.93, SunBent = 1.333, SunEnters = 0.9, SkySent = 1.9;
-static const float LeastAlong = 0.008;
+static const float LeastAlong = 0.008, EyeUsedTo = 9.0, EyeUsedToDeep = 14.0, EyeEvensNear = 0.7;
 
 struct UnderWay
 {
@@ -104,13 +104,19 @@ float3 UnderOpen(float3 dir)
     return UnderAlong(dir, OpenReach, UnderWayToward(dir.xz));
 }
 
+float3 UnderUsedTo(float3 loses, float away, float reach)
+{
+    float felt = away * away / (away + reach);
+    return exp(-loses.y * away - (loses - loses.y) * float3(felt, away, away));
+}
+
 half3 UnderSeen(half3 color, float3 p)
 {
     float3 toward = p - _WorldSpaceCameraPos;
     float away = max(length(toward), 1e-3);
     float3 dir = toward / away;
     UnderWay way = UnderWayToward(dir.xz);
-    return color * exp(-way.lost * away) + UnderAlong(dir, away, way);
+    return color * UnderUsedTo(way.lost, away, EyeUsedTo) + UnderAlong(dir, away, way);
 }
 
 float UnderNets(float2 at, float time)
@@ -148,7 +154,9 @@ half3 UnderLitThing(half3 color, float3 p, float3 n, float sunHere, float pixel)
     float3 sun = UnderSunLight(light) / max(saturate(light.direction.y), 0.2) * (saturate(dot(n, sunWay)) * gathered * sunHere);
     float3 sky = SampleSH(half3(0.0, 1.0, 0.0)) * (0.55 + 0.45 * n.y);
     float3 round = way.sent * UnderDayLight(light) * (2.2 - 1.2 * n.y);
-    return color * ((sun + sky) * SkyEnters + round) * UnderLit(way, deep);
+    float3 toward = p - _WorldSpaceCameraPos;
+    round = lerp(round, dot(round, float3(0.3, 0.59, 0.11)), EyeEvensNear * EyeUsedTo * EyeUsedTo / (EyeUsedTo * EyeUsedTo + dot(toward, toward)));
+    return color * ((sun + sky) * SkyEnters + round) * UnderUsedTo(way.falls, deep, EyeUsedToDeep);
 }
 
 float UnderLineHigh(float2 off)

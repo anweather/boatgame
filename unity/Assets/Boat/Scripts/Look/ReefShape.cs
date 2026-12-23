@@ -171,5 +171,85 @@ public sealed class ReefShape
         }
     }
 
+    public static Color CoralInLife(float u) => ReefPalette.Coral(u);
+
+    public static Color FootInLife(bool head) => head ? ReefPalette.HeadRock : ReefPalette.ReefRock;
+
+    public static Color GreenInLife(bool weed) => weed ? ReefPalette.Weed : ReefPalette.Grass;
+
+    public void InLife(Vector3 at, float kind, float size, Color colour, float room)
+    {
+        if (kind < 0.36f) Branching(at, Mathf.Min(size * 1.3f, room), colour);
+        else if (kind < 0.62f) Boulder(at, size * 0.55f, Color.Lerp(colour, ReefPalette.Brain, 0.5f), 0.25f);
+        else if (kind < 0.84f) Plates(at, size * 1.2f, colour);
+        else if (kind < 0.93f) FanInLife(at, size, ReefPalette.Fan(Next()));
+        else Grass(at, Mathf.Min(0.5f + 0.5f * size, room), ReefPalette.Weed);
+    }
+
+    const int PlateRound = 14, FanWide = 9;
+
+    void Plates(Vector3 at, float size, Color c)
+    {
+        int tiers = size > 0.7f ? 3 : 2;
+        float turn = Next() * 6.28f;
+        for (int t = 0; t < tiers; t++)
+        {
+            float a = turn + t * 2.4f, off = t == 0 ? 0f : size * (0.24f + 0.12f * Next()), wide = size * (t == 0 ? 0.56f : 0.4f - 0.07f * t) * (0.9f + 0.25f * Next());
+            var middle = at + new Vector3(Mathf.Cos(a) * off, size * (0.13f - 0.075f * t) + 0.03f, Mathf.Sin(a) * off);
+            Plate(middle, wide, c * (0.85f + 0.3f * Next()));
+        }
+    }
+
+    void FanInLife(Vector3 at, float size, Color c)
+    {
+        float turn = Next() * Mathf.PI, phase = Next() * 6.28f, lobes = Next() * 6.28f, cups = 0.25f * (Next() - 0.5f);
+        var across = new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn));
+        var out_ = new Vector3(-across.z, 0f, across.x);
+        int foot = Point(at - Vector3.up * 0.05f, c * 0.35f, 0f, phase), first = verts.Count;
+        for (int i = 0; i <= FanWide; i++)
+        {
+            float a = (i / (float)FanWide - 0.5f) * 2.3f, r = size * (0.86f + 0.1f * Mathf.Sin(a * 5f + lobes) + 0.12f * (Next() - 0.5f)), rib = i % 2 == 0 ? 0.68f : 1.05f;
+            var way = across * Mathf.Sin(a) + Vector3.up * Mathf.Cos(a);
+            Point(at + way * (r * 0.55f) + out_ * (cups * size * a * a * 0.3f), c * (0.8f * rib), 0.15f, phase);
+            Point(at + way * r + out_ * (cups * size * a * a), c * rib, 0.35f, phase);
+        }
+        for (int i = 0; i < FanWide; i++)
+        {
+            int a = first + i * 2;
+            Face(foot, a, a + 2);
+            Face(a, a + 1, a + 2);
+            Face(a + 2, a + 1, a + 3);
+        }
+    }
+
+    void Plate(Vector3 middle, float wide, Color c)
+    {
+        float lobes = Next() * 6.28f, frills = Next() * 6.28f, leans = Next() * 6.28f, lean = 0.05f + 0.13f * Next();
+        var pale = Color.Lerp(c, ReefPalette.Rim, 0.55f);
+        int heart = Point(middle - Vector3.up * wide * 0.1f, c * 0.7f, 0f, 0f), first = verts.Count;
+        for (int i = 0; i < PlateRound; i++)
+        {
+            float a = i * Mathf.PI * 2f / PlateRound, r = wide * (1f + 0.15f * Mathf.Sin(a * 3f + lobes) + 0.09f * Mathf.Sin(a * 5f + frills) + 0.08f * (Next() - 0.5f));
+            var way = new Vector3(Mathf.Cos(a), lean * Mathf.Cos(a - leans), Mathf.Sin(a));
+            float mottled = 0.82f + 0.36f * Next();
+            Point(middle + way * (r * 0.62f) - Vector3.up * wide * 0.035f, c * mottled, 0f, 0f);
+            Point(middle + way * (r * 0.9f) + Vector3.up * wide * 0.02f, Color.Lerp(c, pale, 0.3f) * mottled, 0f, 0f);
+            Point(middle + way * r + Vector3.up * wide * 0.015f, pale, 0f, 0f);
+            Point(middle + way * (r * 0.93f) - Vector3.up * wide * 0.06f, c * 0.22f, 0f, 0f);
+        }
+        int foot = Point(middle - Vector3.up * wide * 0.42f, c * 0.1f, 0f, 0f);
+        for (int i = 0; i < PlateRound; i++)
+        {
+            int a = first + i * 4, b = first + (i + 1) % PlateRound * 4;
+            Face(heart, b, a);
+            for (int ring = 0; ring < 3; ring++)
+            {
+                Face(a + ring, b + ring, a + ring + 1);
+                Face(b + ring, b + ring + 1, a + ring + 1);
+            }
+            Face(a + 3, b + 3, foot);
+        }
+    }
+
     public const float SwaysOut = 1f;
 }

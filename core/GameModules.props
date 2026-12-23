@@ -224,6 +224,7 @@
     <GameModuleFile Include="$(Game)Materials/KitPalette.cs"                              Module="materials" />
     <GameModuleFile Include="$(Game)Materials/PersonPart.cs"                              Module="materials" />
     <GameModuleFile Include="$(Game)Materials/PlankStrips.cs"                             Module="materials" />
+    <GameModuleFile Include="$(Game)Materials/ReefPalette.cs"                             Module="materials" />
     <GameModuleFile Include="$(Game)Materials/Substance.cs"                               Module="materials" />
     <GameModuleFile Include="$(Game)Materials/SubstanceKind.cs"                           Module="materials" />
     <GameModuleFile Include="$(Game)Materials/Swatch.cs"                                  Module="materials" />

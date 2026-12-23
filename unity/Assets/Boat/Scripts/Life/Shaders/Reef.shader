@@ -28,6 +28,7 @@ Shader "Boat/Reef"
             TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
             TEXTURE2D(_SeaSmall1);
             #include "../../Sea/Shaders/UnderClear.hlsl"
+            float _ReefAsInLife;
             float4 _UnderSurge[3];
             static const float SurgeLeans = 1.0, SurgeMost = 0.42, FlutterKept = 0.3;
 
@@ -74,11 +75,19 @@ Shader "Boat/Reef"
                 return o;
             }
 
+            half3 CoralGrain(half3 color, float3 p, float pixel)
+            {
+                float broad = sin(p.x * 11.0 + 2.0 * sin(p.z * 7.3 + p.y * 5.0)) * sin(p.z * 12.7 + 2.0 * sin(p.x * 6.1));
+                float fine = sin(p.x * 83.0 + sin(p.z * 31.0) * 2.0) * sin(p.z * 79.0 + sin(p.x * 37.0) * 2.0) * saturate(1.5 - pixel * 90.0);
+                return color * (1.0 + 0.16 * broad * saturate(1.5 - pixel * 12.0) + 0.24 * fine);
+            }
+
             half4 Frag(Varyings input, bool front : SV_IsFrontFace) : SV_Target
             {
                 float3 p = input.positionWS;
                 float3 n = normalize(input.normalWS) * (front ? 1.0 : -1.0);
                 bool under = _SeaUnder > 0.5;
+                [branch] if (_ReefAsInLife > 0.0) input.color.rgb = CoralGrain(input.color.rgb, p, fwidth(p.x) + fwidth(p.z));
                 [branch] if (under && _UnderClear.x > 0.0)
                 {
                     under = UnderHere(p);
@@ -93,7 +102,7 @@ Shader "Boat/Reef"
                     float gathered = clamp(1.0 + squeeze * 0.4 * saturate(deep / 0.7) * exp(-deep / 6.0), 0.75, 1.6);
                     sunHere *= gathered * gathered * 1.2;
                 }
-                half3 lit = light.color * ((saturate(dot(n, light.direction)) * 0.55 + 0.3) * sunHere) + SampleSH(n) * 1.1;
+                half3 lit = light.color * ((saturate(dot(n, light.direction)) * lerp(0.55, 0.85, _ReefAsInLife) + lerp(0.3, 0.05, _ReefAsInLife)) * sunHere) + SampleSH(n) * lerp(1.1, 0.9, _ReefAsInLife);
                 lit *= lerp(0.16, 1.0, smoothstep(-0.7, 0.25, n.y));
                 half3 color = input.color.rgb * lit;
                 if (under)

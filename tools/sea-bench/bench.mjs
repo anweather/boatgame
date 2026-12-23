@@ -284,7 +284,7 @@ export function draw(v) {
   try {
     const t = tools();
     let since = Date.now();
-    const beach = v.beach && beachMade(run, t, seaPlainBuilt(t), build, v.beach, v.seed, { ...v.stood, stage: v.stage });
+    const beach = v.beach && beachMade(run, t, seaPlainBuilt(t), build, v.beach, v.seed, { ...v.stood, stage: v.stage, reefInLife: v.reefInLife });
     if (beach) Object.assign(v, standing(beach, v.stood), { afloat: beach.globals._BenchAfloat.join(','), bedded: beach.folder });
     if (beach && v.facing !== undefined) v.yaw = v.facing;
     const skyFolder = skyInputs(t, { ...v, ...(v.skyStill && { world: v.skyStill, eye: 1.7 }), weather: v.weather.split(',').filter((p) => p && !/^(wind|loose)=/.test(p)).join(',') });
@@ -494,6 +494,8 @@ export function options(args) {
   if (asked.sea.includes('sea-blue')) sets._SeaBlue ??= [1];
   if (asked.sea.includes('foam-torn')) more.torn ??= '1';
   if (asked.sea.includes('under-clear') && v.under) more.clear ??= '1';
+  v.reefInLife = asked.sea.includes('under-clear') || Number(more.clear ?? 0) > 0;
+  if (v.reefInLife) sets._ReefAsInLife ??= [1];
   if (asked.sea.includes('sea-glow')) more.glow ??= '1';
   const land = value('land');
   if (land) v.land = resolve(land);

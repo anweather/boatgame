@@ -102,6 +102,7 @@ public static class BeachLand
 
         cay = plan.cay;
         BeachLand.stage = stage;
+        ReefGrowing.AsInLife = Environment.GetEnvironmentVariable("BENCH_REEF_IN_LIFE") == "1";
         stood = new Vector2(side, ahead);
         var (shore, inland) = cay != null ? (Vector2.zero, cay.ahead) : Frame(place, plan, island, High);
         var along = new Vector2(inland.y, -inland.x);
@@ -295,7 +296,7 @@ public static class BeachLand
                     normals[c] += n;
                 }
                 int first = mesh.corners.Count / 8;
-                for (int k = 0; k < normals.Length; k++) mesh.Corner(shape.verts[k], normals[k].normalized, Packed(shape.colors[k].linear), Mathf.Floor(shape.sway[k].x * 100f) + Mathf.Clamp(shape.sway[k].y / 7f, 0f, 0.99f));
+                for (int k = 0; k < normals.Length; k++) mesh.Corner(shape.verts[k], normals[k].normalized, Packed(shape.colors[k]), Mathf.Floor(shape.sway[k].x * 100f) + Mathf.Clamp(shape.sway[k].y / 7f, 0f, 0.99f));
                 foreach (int t in shape.tris) mesh.tris.Add(first + t);
             }
         mesh.Write("reef");

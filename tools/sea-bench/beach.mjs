@@ -13,10 +13,10 @@ export function beachMade(run, t, dll, build, place, seed, stood = {}) {
   const more = place === 'cay' ? [stood.stage ?? 'woken', String(Math.round(stood.along + 4 * Math.sin((stood.face * Math.PI) / 180))), String(Math.round(stood.inland + 4 * Math.cos((stood.face * Math.PI) / 180)))] : [];
   if (!beaches.includes(place)) throw new Error(`no beach ${place}: one of ${beaches.join(', ')}`);
   const key = createHash('sha1').update(readFileSync(dll)).update(readFileSync(dll.replace(/seainputs\.dll$/, 'Boat.World.dll'))).digest('hex').slice(0, 12);
-  const folder = join(build, 'beach', [place, seed, key, ...more].join('-'));
+  const folder = join(build, 'beach', [place, seed, key, ...more, ...(stood.reefInLife ? ['reef'] : [])].join('-'));
   if (!existsSync(join(folder, 'beach.json'))) {
     const making = `${folder}-${process.pid}`;
-    run(t.dotnet, [dll, 'beach', making, place, String(seed), ...more], t.env);
+    run(t.dotnet, [dll, 'beach', making, place, String(seed), ...more], { ...t.env, BENCH_REEF_IN_LIFE: stood.reefInLife ? '1' : '' });
     if (existsSync(folder)) rmSync(making, { recursive: true });
     else renameSync(making, folder);
   }
@@ -74,7 +74,7 @@ export function beachIn(seq, beach, { sun, eye, forward, afloat, look, under }) 
     seq.known.add(name);
   }
   seq.texture('white', { dims: 2, width: 1, height: 1, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', data: new Float32Array([1, 1, 1, 1]) });
-  const count = (name) => ((name === 'weed' && look) || (name === 'reef' && !under) ? 0 : beach.globals[`_Bench_${name}`][0]), centre = beach.globals._BenchCentre;
+  const count = (name) => (name === 'weed' && look ? 0 : beach.globals[`_Bench_${name}`][0]), centre = beach.globals._BenchCentre;
   for (const name of ['ground', 'grown', 'weed', 'raft', 'soft', 'prints', 'reef']) {
     for (const part of ['vertices', 'triangles']) {
       rmSync(join(seq.folder, `${name}-${part}.bin`), { force: true });
