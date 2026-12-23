@@ -5,7 +5,7 @@ Written by `dotnet run --project core/Islands -c Release -- cap-landing homes <t
 | Home | People | Their work, half done | Only theirs | Floors |
 |---|---|---|---|---|
 | the harbour keeper's house | 2 and 2 children | a chart half drawn | a ship's bell | 2 |
-| the rope mender's house | 2 and a child | a rope half laid | a rope ladder to nowhere | 1 |
+| the rope mender's house | 2 and a child | a rope half laid | a rope ladder rolled up | 1 |
 | the eel catcher's house | 1 and a child | eel traps half woven | a stuffed eel | 1 |
 | the net maker's house | 2 and a child | a net half knotted | glass floats | 1 |
 | the pilot's house | 2 and a child | a chart half drawn | a carved boat | 2 |
@@ -29,11 +29,23 @@ Written by `dotnet run --project core/Islands -c Release -- cap-landing homes <t
 | the harbour master's house | 2 and 2 children | a chart half drawn | a globe of cap flesh | 2 |
 | the night listener's house | 1 | the listening horn | a centipede's leg | 1 |
 | the lamp feeder's house | 2 and a child | jars of moss half filled | a lamp shaped like a cat | 2 |
+| the boat carver's house | 2 and a child | a bridge board half cut | a carved prow | 1 |
+| the hull scraper's house | 2 and a child | a paddle half cut | a jar of barnacles | 1 |
+| the rope walker's house | 2 and a child | a rope half laid | a rope as thick as a leg | 2 |
+| the vat keeper's house | 2 and a child | vats and wet skeins | a purple spoon | 1 |
+| the stone keeper's house | 2 and a child | the tally of the rings | a row of river stones | 2 |
+| the spore sower's house | 2 and a child | sieves half strung | a cap in a pot | 1 |
+| the puffball farmer's house | 2 and a child | a basket half woven | a prize puffball | 1 |
+| the lantern maker's house | 2 and a child | lantern caps half trimmed | the first lantern | 1 |
+| the lantern trimmer's house | 2 and a child | lantern caps half trimmed | a box of bent shears | 2 |
 | the eel house | 2 and a child | eel traps half woven | a tank with one old eel | 1 |
 | the lantern seller's house | 2 and a child | lantern caps half trimmed | a lantern as tall as a child | 2 |
 | the baker's house | 2 and 2 children | an oven and its loaves | a loaf like a queen cap | 2 |
 | the ink maker's house | 2 | ink caps dripping | a blotted screen | 1 |
 | the queen's gatekeeper's house | 2 | the gate's staves and keys | a purple robe | 2 |
+| the net dryer's house | 2 and a child | a net half knotted | a net too fine to use | 1 |
+| the trap maker's house | 2 and a child | eel traps half woven | a trap with no way out | 1 |
+| the tide watcher's house | 2 | a chart half drawn | a stick of tide marks | 2 |
 | the ferryman's hut | 1 | a paddle half cut | a jar of foreign coins | 1 |
 | the digger's hut | 1 and a child | a root half cleaned | a root like a man | 1 |
 | the widow's hut | 1 | thread half spun | a second cup | 1 |

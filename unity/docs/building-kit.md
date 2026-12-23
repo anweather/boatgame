@@ -224,6 +224,11 @@ piece outside its plot). Sheets: `docs/design/studies/cities-C36/` (C36, with `r
   placed pieces it lays in their stead (`KitRecipe.placedInside`, `dropped`); `KitRoomPlan.Faults` reads a furnished room
   back. Tests `KitFurnishTests`; pictures and tables `core/Islands rooms`, `docs/design/studies/C63/`.
 
+A town walked by a body: `dotnet run --project core/Islands -c Release -- walked <settlement key> [folder]` (`TownWalk`, `TownWalked`) sets a person 0.30 m wide and 1.62 m tall down on its
+first way and sends it over all of the town as drawn: every home, storey, stair, ladder, bridge and way, each door leaf and window, a line and a picture a fault; `walked <key> see <eye> <at>
+<file>` draws one view, `walked <key> along <x,z> <x,z>` says what stands on a line and why a body can't. A stair drawn as a grown skin says its treads (`KitRecipe.climbs`); others are read from
+their `KitPart.Stair` solids, so name a ladder's parts so. Held by `TownsWalkedTests`; the towns' counts and what it doesn't see: `docs/design/studies/walked/`.
+
 What Unity's half draws: since C64 a door leaf as its own body on its hinge, swung by a hand and by `CityDoors`, and each walled room furnished, near only (`City/Game/CityIndoorsShown`, `KitMesh.leavesApart`). A recipe is drawn as one mesh a look (`KitDrawn.Draw`),
 each city look's material its kit look's painting under its entry's colour (`KitDrawn.Material`), the plain and block
 levels in one paletted draw (`KitDrawn.Paletted`, F47). Not built: a hulk parented to its hull's body, a span hinged.

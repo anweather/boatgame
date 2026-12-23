@@ -1,4 +1,4 @@
-// `dotnet run --project core/Islands -c Release -- walked <settlement key> [folder for the pictures] [pictures at the most, 24, or the numbers of some: 3,7,12]`: a person sent over a whole settlement (TownWalked): how many homes, stairs, ladders, bridges, ways, doors and windows were tried and how many are wrong, each fault in a line, and a small picture of each from where a person would see it.
+// `dotnet run --project core/Islands -c Release -- walked <settlement key> [folder for the pictures] [pictures at the most, 24, or the numbers of some: 3,7,12]`: a person sent over a whole settlement (TownWalked): how many homes, stairs, ladders, bridges, ways, doors and windows were tried and how many are wrong, each fault in a line, and a small picture of each from where a person would see it. `walked <key> see <eye x,y,z> <at x,y,z> <file.png>` draws one view from an eye.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -29,6 +29,11 @@ public static class TownWalkTool
                 var p = new Vector2(Mathf.Lerp(v[0], v[2], t), Mathf.Lerp(v[1], v[3], t));
                 Console.WriteLine($"{p.x:0.00}, {p.y:0.00}: {string.Join("; ", town.walk.Spots(p, p, v.Length > 4 ? v[4] : -5f, v.Length > 5 ? v[5] : 60f).Select(q => $"{q.at.y:0.00} {(q.source < 0 ? "ground" : town.sources[q.source].name)}{(q.reached ? " reached" : q.stands ? " stands" : $" {town.walk.Stopped(q.at)}")}"))}");
             }
+            return 0;
+        }
+        if (args.Length > 5 && args[2] == "see")
+        {
+            Seen(town, Point(args[3]), Point(args[4])).Save(args[5]);
             return 0;
         }
         Console.WriteLine(Table(town));
@@ -69,9 +74,16 @@ public static class TownWalkTool
         return best;
     }
 
-    public static Picture Seen(TownWalked town, WalkFault f)
+    static Vector3 Point(string said)
     {
-        var eye = From(town, f.at);
+        var v = said.Split(',').Select(q => float.Parse(q, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+        return new Vector3(v[0], v[1], v[2]);
+    }
+
+    public static Picture Seen(TownWalked town, WalkFault f) => Seen(town, From(town, f.at), f.at);
+
+    public static Picture Seen(TownWalked town, Vector3 eye, Vector3 at)
+    {
         var near = new KitMesh();
         foreach (var s in town.sources)
         {
@@ -93,7 +105,7 @@ public static class TownWalkTool
                 Put(earth, P(x + step, z), P(x, z + step), P(x + step, z + step), eye);
             }
         var raster = new KitRaster(Wide, High, 2);
-        raster.Look(eye, f.at, Fov);
+        raster.Look(eye, at, Fov);
         raster.Draw(near, KitMesh.ColourOf);
         return raster.Picture();
     }
