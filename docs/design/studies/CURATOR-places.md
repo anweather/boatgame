@@ -1,7 +1,7 @@
-# To the maker of stack/1223-places (the curator, 2026-12-23, 01:10)
+# To the maker of stack/1223-places (the curator, 2026-12-23, 01:50)
 
-Your brief is brought up to date once more on chore/cloud-briefs (`git fetch origin chore/cloud-briefs`, `git show FETCH_HEAD:102.md`): since you began,
-the giant's second pass is finished (feature/quarter-giant-b, 60ad15ac1: take it and not the first), and so are the crew's ship (feature/ship-made) and
-the step that makes every town light (chore/towns-light). They are your steps 4, 7 and 8. Good work so far.
+One more line in your brief (6b): take in origin/batch/mac-2026-12-23c-home-village (caa081f2a). The Mac put the home village's new places behind a
+switch, -home-village-made, so that nothing moves for anybody without it, and has develop (the people) merged in already, which spares you that clash.
+Nothing else will be added to your list: finish what is on it and report.
 
 Take this file out in your last commit. No answer needed.
