@@ -447,7 +447,7 @@ public static partial class CapLandingKit
         for (int k = 0; k <= 14; k++)
         {
             float t = k / 14f, a = Mathf.PI * t;
-            float x = w.at.x + side * -Mathf.Cos(a), y = (high + 1.2f) * Mathf.Pow(Mathf.Sin(a), 0.34f);
+            float x = w.at.x + side * -Mathf.Cos(a), y = (high + 1.2f) * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(a)), 0.34f);
             var p = new Vector3(x, y, z + 0.9f * (t - 0.5f) + 0.12f * Mathf.Sin(9f * t));
             if (k == 0 || k == 14) p.y = ground(new Vector2(p.x, p.z)) - 0.3f;
             path.Add(p);

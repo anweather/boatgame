@@ -150,11 +150,13 @@ public static class GiantGrowth
             g.Sheet(across, up, (i, j) => P(i, j, 0f), Look, false, front);
             g.within = true;
             float deep = (front ? -1f : 1f) * Mathf.Max(0.05f, 1.7f * bulge);
+            float shy = Mathf.Min(0.1f, Mathf.Abs(deep) / Mathf.Max(0.1f, Vector3.Distance(on(0f, 0.5f), on(1f, 0.5f))));
             g.Sheet(across, up, (i, j) =>
             {
                 float u = Mathf.Min(0.98f, i / (float)across), v = Mathf.Min(0.98f, j / (float)up);
                 var at = on(u, v);
-                return P(i, j, 0f) + Vector3.Cross(on(u + 0.02f, v) - at, on(u, v + 0.02f) - at).normalized * deep;
+                var p = i == 0 || i == across ? on(i == 0 ? shy : 1f - shy, j / (float)up) : P(i, j, 0f);
+                return p + Vector3.Cross(on(u + 0.02f, v) - at, on(u, v + 0.02f) - at).normalized * deep;
             }, Lined, false, !front);
             g.within = was;
             return;
@@ -249,7 +251,7 @@ public static class GiantGrowth
                 g.Sheet(5, 3, (i, j) =>
                 {
                     float a = i / 5f, b = j / 3f, lean = 0.5f * b * b;
-                    return f.at + foot + new Vector3(0.045f * (turned ? -1f : 1f) * (1f - b) * Mathf.Sin(Mathf.PI * a), -0.06f + tall * b * Mathf.Pow(Mathf.Sin(Mathf.PI * (0.06f + 0.88f * a)), 0.5f), long_ * (a - 0.5f) * (1f - 0.35f * b) + lean * tall);
+                    return f.at + foot + new Vector3(0.045f * (turned ? -1f : 1f) * (1f - b) * Mathf.Sin(Mathf.PI * a), -0.06f + tall * b * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * (0.06f + 0.88f * a))), 0.5f), long_ * (a - 0.5f) * (1f - 0.35f * b) + lean * tall);
                 }, (_, j) => j == 2 ? CityLooks.ScaleEdge : k % 3 == 0 ? CityLooks.OldScale : Scale, false, turned);
         }
     }

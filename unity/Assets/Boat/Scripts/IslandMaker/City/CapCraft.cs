@@ -357,9 +357,9 @@ public sealed class CapCraft
         if (Windowed(x, wide)) return false;
         foreach (float y in heights)
         {
-            g.Sheet(10, 1, (i, j) => OnWall(x + (i / 10f - 0.5f) * wide, y, j == 0 ? -0.03f : 0.2f * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 10f, 0.06f, 0.94f)), 0.35f)), (_, _) => Shelf);
-            g.Sheet(10, 1, (i, j) => OnWall(x + (i / 10f - 0.5f) * wide, y - 0.045f * (1 - j) - 0.02f, j == 0 ? -0.03f : 0.2f * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 10f, 0.06f, 0.94f)), 0.35f)), (_, _) => CityLooks.CapGill, false, true);
-            g.Leaf(10, 1, (i, j) => OnWall(x + (i / 10f - 0.5f) * wide, y - 0.02f * j, 0.2f * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 10f, 0.06f, 0.94f)), 0.35f)), Puff);
+            g.Sheet(10, 1, (i, j) => OnWall(x + (i / 10f - 0.5f) * wide, y, j == 0 ? -0.03f : 0.2f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 10f, 0.06f, 0.94f))), 0.35f)), (_, _) => Shelf);
+            g.Sheet(10, 1, (i, j) => OnWall(x + (i / 10f - 0.5f) * wide, y - 0.045f * (1 - j) - 0.02f, j == 0 ? -0.03f : 0.2f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 10f, 0.06f, 0.94f))), 0.35f)), (_, _) => CityLooks.CapGill, false, true);
+            g.Leaf(10, 1, (i, j) => OnWall(x + (i / 10f - 0.5f) * wide, y - 0.02f * j, 0.2f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 10f, 0.06f, 0.94f))), 0.35f)), Puff);
         }
         return true;
     }
