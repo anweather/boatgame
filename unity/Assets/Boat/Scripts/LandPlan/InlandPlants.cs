@@ -76,6 +76,9 @@ public static class InlandPlants
         float half = laid.half, peak = Peak(heights);
         float GroundAt(Vector2 l) => laid.Ground(l);
         palms = laid.FromPlan(palms);
+        var crowns = new WithinReach<PalmPlan.Standing>();
+        if (palms != null)
+            foreach (var p in palms) crowns.Add(p.crown, p.crownReach, p);
         var beachNear = BeachBuckets(laid.FromPlan(beach));
         var roundNear = RoundBuckets(Shifted(laid, clearOf), palms);
         var near = new Dictionary<long, List<int>>();
@@ -93,7 +96,7 @@ public static class InlandPlants
             if (h < Lowest) return;
             var normal = laid.Normal(local);
             if (normal.y < UprightFrom) return;
-            if (!Choose(laid, local, h, normal.y, peak, layers, palms, U(plan, index, 3), out var kind)) return;
+            if (!Choose(laid, local, h, normal.y, peak, layers, crowns, U(plan, index, 3), out var kind)) return;
             var piece = Make(plan, index, kind, local, h);
             if (!Fits(plan, laid.anchor, piece, GroundAt, peak)) return;
             if (!Clear(plan, laid.anchor, piece)) return;
@@ -171,7 +174,7 @@ public static class InlandPlants
 
     public static bool IsOpen(IslandPlan plan, Vector2 world, float h, float peak, GroundLayers.Layers l) => OnTheHilltop(plan, world, h, peak) || l.dry > OpenDry || l.worn > OpenWorn;
 
-    static bool Choose(Laying laid, Vector2 local, float h, float upright, float peak, GroundLayers.Map layers, List<PalmPlan.Standing> palms, float roll, out Kind kind)
+    static bool Choose(Laying laid, Vector2 local, float h, float upright, float peak, GroundLayers.Map layers, WithinReach<PalmPlan.Standing> crowns, float roll, out Kind kind)
     {
         kind = Kind.Bush;
         var plan = laid.plan;
@@ -193,7 +196,7 @@ public static class InlandPlants
         else
         {
             if (green < InlandGreen) return false;
-            float under = UnderACrown(palms, local);
+            float under = UnderACrown(crowns.At(local), local);
             if (l.lush >= ThicketLush && l.dry <= ThicketDryAtMost) kind = Kind.Thicket;
             else if (l.lush >= FernLush || under > 0f) kind = Kind.Fern;
             else return false;

@@ -88,7 +88,8 @@ public static class BeachPlants
         float Ground(Vector2 l) => laid.Ground(l);
         clearOf = laid.FromPlan(clearOf);
         var near = new Dictionary<long, List<int>>();
-        var spots = WashUpSpots(plan, Ground);
+        var spots = WithinReach.Of(WashUpSpots(plan, Ground), WashUpSpotClear);
+        var stems = WithinReach.Of(clearOf, ClearOfStem);
         int cells = Mathf.FloorToInt(half * 2f / Cell), most = Laying.Most(plan, Most);
         var all = new List<Laying.Cell>(Laying.Cells(plan, half, cells, Cell));
         var found = new Piece[all.Count];
@@ -105,7 +106,7 @@ public static class BeachPlants
             var downhill = new Vector2(normal.x, normal.z);
             var piece = Make(plan, index, kind, local, h, downhill);
             if (!Fits(piece, Ground, laid.Normal)) return;
-            if (!Clear(plan, laid.anchor, piece, clearOf)) return;
+            if (!Clear(plan, laid.anchor, piece, stems)) return;
             if (!ClearOfSpots(piece, spots)) return;
             found[k] = piece;
             stands[k] = true;
@@ -239,17 +240,17 @@ public static class BeachPlants
         return spots;
     }
 
-    static bool ClearOfSpots(Piece p, List<Vector2> spots)
+    static bool ClearOfSpots(Piece p, WithinReach<Vector2> spots)
     {
         foreach (var q in Footprint(p))
-            foreach (var s in spots)
+            foreach (var s in spots.At(q))
                 if ((s - q).sqrMagnitude < WashUpSpotClear * WashUpSpotClear) return false;
         return true;
     }
 
-    public static bool Clear(IslandPlan plan, Piece p, List<Vector2> clearOf) => Clear(plan, plan.centre, p, clearOf);
+    public static bool Clear(IslandPlan plan, Piece p, List<Vector2> clearOf) => Clear(plan, plan.centre, p, WithinReach.Of(clearOf, ClearOfStem));
 
-    static bool Clear(IslandPlan plan, Vector2 origin, Piece p, List<Vector2> clearOf)
+    static bool Clear(IslandPlan plan, Vector2 origin, Piece p, WithinReach<Vector2> stems)
     {
         foreach (var q in Footprint(p))
         {
@@ -264,9 +265,8 @@ public static class BeachPlants
                 if (along > 0f && along < toDock && (v - plan.villageWay * along).magnitude < 10f) return false;
             }
             if (plan.path != null && (plan.path.From(world) < HillPath.Worn + 0.6f || (world - plan.path.Top).magnitude < HillPath.Pad * 1.6f)) return false;
-            if (clearOf != null)
-                foreach (var c in clearOf)
-                    if ((c - q).sqrMagnitude < ClearOfStem * ClearOfStem) return false;
+            foreach (var c in stems.At(q))
+                if ((c - q).sqrMagnitude < ClearOfStem * ClearOfStem) return false;
         }
         return true;
     }

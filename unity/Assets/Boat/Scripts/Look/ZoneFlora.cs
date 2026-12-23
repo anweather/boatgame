@@ -141,7 +141,7 @@ public static class ZoneFlora
     {
         kind = FloraKind.BirdsNestFern;
         float h = g.At(local);
-        if (h < LandLook.HighWaterAt(local) + AboveWater) return false;
+        if (h < LandLook.HighWaterLowest + AboveWater || h < LandLook.HighWaterAt(local) + AboveWater) return false;
         float up = g.Upright(local), share = h / g.peak;
         var l = g.Layers(local);
         var world = g.plan.centre + local;

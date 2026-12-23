@@ -21,10 +21,11 @@ public static class ShoreFlora
         stems = laid.FromPlan(stems);
         beach = laid.FromPlan(beach);
         var near = new Dictionary<long, List<int>>();
-        var wrack = new List<BeachPlants.Piece>();
+        var wrack = new WithinReach<BeachPlants.Piece>();
         if (beach != null)
             foreach (var b in beach)
-                if (BeachPlants.IsWrack(b.kind)) wrack.Add(b);
+                if (BeachPlants.IsWrack(b.kind)) wrack.Add(b.Local, WrackClear(b), b);
+        var stemsNear = WithinReach.Of(stems, TreeClearOfStem);
         var counts = new int[3];
         var candidates = new List<(float key, FloraPiece piece)>();
         int cells = Mathf.FloorToInt(half * 2f / TreeCell);
@@ -35,11 +36,12 @@ public static class ShoreFlora
             int cx = treeCells[k].x, cz = treeCells[k].z, index = treeCells[k].index;
             var local = new Vector2(-half + (cx + 0.5f + (U(plan, index, 1) - 0.5f) * 0.8f) * TreeCell, -half + (cz + 0.5f + (U(plan, index, 2) - 0.5f) * 0.8f) * TreeCell);
             float h = Ground(local);
+            if (LandLook.SurelyOutside(h, 0.3f, 4.5f)) return;
             var normal = Normal(local);
             if (normal.y < UprightFrom) return;
             if (!ChooseTree(laid, local, h, normal, U(plan, index, 3), out var kind)) return;
             var piece = MakeTree(plan, index, kind, local, h, normal);
-            if (!Clear(plan, laid.anchor, piece, stems, palms, wrack)) return;
+            if (!Clear(plan, laid.anchor, piece, stemsNear, palms, wrack)) return;
             trees[k] = (U(plan, index, 9) - (laid.Kept(local) ? 1f : 0f), piece);
         });
         foreach (var t in trees) if (t.HasValue) candidates.Add(t.Value);
@@ -62,13 +64,14 @@ public static class ShoreFlora
             int cx = hedgeCells[k].x, cz = hedgeCells[k].z, index = hedgeCells[k].index;
             var local = new Vector2(-half + (cx + 0.5f + (U(plan, index, 11) - 0.5f) * 0.9f) * HedgeCell, -half + (cz + 0.5f + (U(plan, index, 12) - 0.5f) * 0.9f) * HedgeCell);
             float h = Ground(local);
+            if (LandLook.SurelyOutside(h, 0.15f, HedgeRise)) return;
             var normal = Normal(local);
             if (normal.y < UprightFrom) return;
             if (!InTheHedge(laid, local, h, normal.y, U(plan, index, 13))) return;
             var l = laid.Layers(layers, local);
             var piece = MakeHedge(plan, index, local, h, l.dry);
             if (!FitsTheHedge(piece, Ground)) return;
-            if (!Clear(plan, laid.anchor, piece, stems, palms, wrack)) return;
+            if (!Clear(plan, laid.anchor, piece, stemsNear, palms, wrack)) return;
             hedges[k] = piece;
         });
         foreach (var hedge in hedges)
@@ -196,9 +199,9 @@ public static class ShoreFlora
         return new List<Vector2> { at, at + way * along, at - way * along, at + across * side, at - across * side };
     }
 
-    public static bool Clear(IslandPlan plan, FloraPiece p, List<Vector2> stems, List<PalmPlan.Standing> palms, List<BeachPlants.Piece> wrack) => Clear(plan, plan.centre, p, stems, palms, wrack);
+    static float WrackClear(BeachPlants.Piece w) => ClearOfWrack + 0.45f * Mathf.Max(w.size.x, w.size.z);
 
-    static bool Clear(IslandPlan plan, Vector2 origin, FloraPiece p, List<Vector2> stems, List<PalmPlan.Standing> palms, List<BeachPlants.Piece> wrack)
+    static bool Clear(IslandPlan plan, Vector2 origin, FloraPiece p, WithinReach<Vector2> stems, List<PalmPlan.Standing> palms, WithinReach<BeachPlants.Piece> wrack)
     {
         bool tree = IsTree(p.kind);
         float stemClear = tree ? TreeClearOfStem : ClearOfStem;
@@ -215,11 +218,10 @@ public static class ShoreFlora
                 if (along > 0f && along < toDock && (v - plan.villageWay * along).magnitude < DockClear + (tree ? p.Reach * 0.4f : 0f)) return false;
             }
             if (plan.path != null && (plan.path.From(world) < HillPath.Worn + 0.8f + (tree ? 1f : 0f) || (world - plan.path.Top).magnitude < HillPath.Pad * 1.6f)) return false;
-            if (stems != null)
-                foreach (var s in stems)
-                    if ((s - q).sqrMagnitude < stemClear * stemClear) return false;
-            foreach (var w in wrack)
-                if ((w.Local - q).magnitude < ClearOfWrack + 0.45f * Mathf.Max(w.size.x, w.size.z)) return false;
+            foreach (var s in stems.At(q))
+                if ((s - q).sqrMagnitude < stemClear * stemClear) return false;
+            foreach (var w in wrack.At(q))
+                if ((w.Local - q).magnitude < WrackClear(w)) return false;
         }
         if (tree && palms != null)
             foreach (var pa in palms)
