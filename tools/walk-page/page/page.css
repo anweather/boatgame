@@ -52,3 +52,4 @@ button:focus-visible, input:focus-visible { outline: 2px solid #e9b66a; outline-
 #birds svg.found { fill: #e9b66a; stroke: #e9b66a; opacity: 0.95; }
 #house { position: fixed; left: 0; right: 0; top: 17%; text-align: center; font-size: 19px; text-shadow: 0 1px 6px #000b; opacity: 0; transition: opacity 0.5s; pointer-events: none; }
 #house.on { opacity: 1; }
+#panel { max-height: calc(100dvh - 76px); overflow-y: auto; }

@@ -81,9 +81,7 @@ async function enter(place) {
   try {
     await wait();
     drawn ??= new Drawn(canvas, small);
-    people ??= Folk.fetched(state.people).catch(() => null);
     const town = await fetched(place.key, place.parts, (s) => told(s * 0.6), small ? 36 : 0, place.later);
-    town.rest?.then((bytes) => drawn.town === town && drawn.comes(bytes)).catch((e) => console.error(e));
     told(0.7);
     await wait();
     sized();
@@ -103,6 +101,8 @@ async function enter(place) {
     body.home = null;
     body.set(sx, sy, sz);
     folk = life = null;
+    people ??= Folk.fetched(state.people).catch(() => null);
+    people.then(() => town.follows?.()).then((bytes) => bytes && drawn.town === town && drawn.comes(bytes)).catch((e) => console.error(e));
     people.then((came) => {
       if (!came || drawn.town !== town) return;
       folk = came;
@@ -416,6 +416,7 @@ async function start() {
     const b = document.createElement('button');
     if (p.picture) {
       const i = document.createElement('img');
+      i.loading = 'lazy';
       i.src = p.picture;
       i.alt = '';
       b.append(i);

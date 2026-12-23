@@ -16,7 +16,7 @@ const read = async (folder, names, told = () => {}) => {
 
 export async function fetched(folder, count, told = () => {}, across = 0, later = 0) {
   const town = await opened(await read(folder, Array.from({ length: count }, (_, i) => String(i)), told), across);
-  if (later) town.rest = read(folder, Array.from({ length: later }, (_, i) => `later-${i}`)).then(unzipped);
+  if (later) town.follows = () => read(folder, Array.from({ length: later }, (_, i) => `later-${i}`)).then(unzipped);
   return town;
 }
 
