@@ -148,6 +148,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/MadeLookTests.cs" Project="integration.islands" Why="the made islands' ground (islandmaker, landplan) drawn with its grass and plants (look)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeVillageLaidTests.cs" Project="integration.islands" Why="the starting village (islandmaker) laid on the home island (landplan) as the city's game side lays it in play (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeWoodpileTests.cs" Project="integration.islands" Why="the starting village (islandmaker) laid on the home island (landplan) in its wind belt (sky) as the city's game side lays it in play (city)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeVillageMadeTests.cs" Project="integration.islands" Why="the home village as made (islandmaker) on the grown home island (landplan) as the city's game side hands it over (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomeFineGroundTests.cs" Project="integration.islands" Why="the starting village (islandmaker) 's pad drawn in the home island's (landplan) fine skin as play draws it (city)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/RaisedTheSameTests.cs" Project="integration.islands" Why="the home island (landplan), a made island and a great city (islandmaker) raised whole (land, look), to the last bit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/PalmShapesTests.cs" Project="landplan" />
@@ -201,6 +202,10 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/MountainVillageTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/TundraVillageTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/FjordGroundTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/FjordTownTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/FjordTownKitTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/StiltQuarterTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CapLandingTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/FjordVillageTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/FjordIslandTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Measure/IslandSurveyTests.cs" Project="measure" />

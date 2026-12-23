@@ -151,6 +151,8 @@ public sealed class KitRecipe
     public readonly List<string> partLooks = new();
     public readonly List<KitSolid> near = new(), block = new(), inside = new(), within = new(), windows = new(), glows = new();
     public readonly List<GabledThatch.Laid> thatches = new();
+    public readonly List<GrownSkin> grown = new();
+    public readonly List<KitCanopy> canopies = new();
     public readonly List<KitRoom> rooms = new(), thresholds = new();
     readonly List<KitLeaf> leaves = new();
     readonly List<KitLeaf.Choice> choices = new();
@@ -273,10 +275,22 @@ public sealed class KitRecipe
         parts.AddRange(piece.parts);
         partLooks.AddRange(piece.partLooks);
         foreach (var s in piece.near) into.Add(s.Moved(by, to, s.part + first));
+        foreach (var g in piece.grown) Grow(g, by, to);
+        foreach (var g in piece.glows) glows.Add(g.Moved(by, to, -1));
         if (into == inside) placedInside.Add((piece.type, from, into.Count - from));
         foreach (var r in piece.rests) rests.Add(new KitRest(to + by * r.at, r.facing + turnY, r.pose, r.takes, piece.type));
         placed.Add(piece.type);
         placedAt.Add((piece.type, to + by * new Vector3(piece.frontage * 0.5f, 0f, 0f), by * Vector3.back));
+    }
+
+    void Grow(GrownSkin piece, Quaternion by, Vector3 to)
+    {
+        var g = grown.Find(k => k.look == piece.look && k.shown == piece.shown && k.within == (into == within || piece.within));
+        if (g == null) grown.Add(g = new GrownSkin(piece.look, piece.shown, into == within || piece.within));
+        int first = g.vertices.Count;
+        foreach (var v in piece.vertices) g.vertices.Add(to + by * v);
+        foreach (var n in piece.normals) g.normals.Add(by * n);
+        foreach (int i in piece.triangles) g.triangles.Add(first + i);
     }
 
     public KitRecipe Restyled(System.Func<string, string> look)
@@ -301,6 +315,8 @@ public sealed class KitRecipe
         r.placedAt.AddRange(placedAt);
         r.placedInside.AddRange(placedInside);
         r.thatches.AddRange(thatches);
+        foreach (var g in grown) r.grown.Add(g.Looked(look(g.look)));
+        r.canopies.AddRange(canopies);
         return r;
     }
 

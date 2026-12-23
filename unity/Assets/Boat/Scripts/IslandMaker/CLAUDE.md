@@ -27,6 +27,11 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   woven walls, rafters, a ridge bundle and horns, a plank floor and mat, a hearth or a lamp; their rooms and beds handed
   to the land through `VillageHomes`); its ways and the trodden ground at its doors handed to the path kit as worn paths (`HomeVillageGround.Paths`, `IslandPlan.WornPaths`, C172); the study's rounds in
   `docs/design/studies/home-village-new/README.md` and `unity/Builds/pictures/home-village/`.
+- **The starting village as made to be looked at** (2026-12-23, not yet drawn in the game): `City/HomeVillage/HomeVillageMade.Settlement(plan)`
+  turns that plan into one `SettlementPlan` (ground key `home-village`): the houses `HomeVillageKit` over `HomeThatch` and `HomeInsides`,
+  what stands between them `HomeVillageWorks` over `HomeParts`, the tree `HomeFlameTree`, the people by hour `HomeVillageFolk`, the walks
+  `HomeVillageWalks`. Its ground on the bench is the grown island's own, `../City/Game/HomeIslandGround`. `HomeVillageMadeTests`; tool `home-village-map <folder>`.
+  The study, and what a builder with Unity does next: `docs/design/studies/home-village-made/README.md`.
 
 - **The ground a settlement's maker is handed** (C162, D56's step 2): `ISettlementGround` (`City/Grounds/SettlementGround.cs`:
   the height, the water and its level, where it is wet, its look, a seed, the bounds and the site's marks, `SiteMarks`;
@@ -70,6 +75,19 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   fish store, smokehouse, sheds, boats, racks and gut heap by the landing, lean-tos and privies, the byre, barns, hay racks
   and a gate a meadow, the clutter; what the ground will not take goes in `leftOut` with why. `ISettlementGround.Weather` is the way the prevailing weather comes from. Not in play. `VillageMakerTests`; tool
   `village-laid <folder> [quick]` (the hand-made village and four laid, `docs/design/studies/village-maker/`).
+- **The fjord town** (C152, #1028): `City/Villages/FjordTown` lays 111 buildings beside the fjord village on the ground it is
+  handed (its marks: `fan stream`), given as one settlement plan with the village in it (key `fjord-town`); its own kinds of
+  building `City/FjordTownKit` over `City/TimberParts`, its quay, cranes, bridges and well `City/FjordTownWorks`; drawn on
+  `ClearedGround` (the fjord ground to 900 m, its trees off the ways and walls). `FjordTownTests`, `FjordTownKitTests`; tool
+  `fjord-town <plan png> [section png]`; pictures without Unity by the kit bench's `scene`. The detail:
+  `../../../../docs/building-kit.md`, "A northern timber town's kinds".
+- **The stilt quarter** (2026-12-23): `City/Villages/StiltQuarter` lays the stilt city's landing quarter, 41 buildings on
+  boardwalks, on the ground it is handed (its marks: `hub`, `temple pool`), beside the old city's `CityLayouts` and `StiltKit`;
+  its ground `City/Grounds/StiltGround`, at two states of the tide by two keys (`stilt-quarter`, `stilt-quarter-low`: what floats
+  lies on the water or the mud, `StiltQuarterPlan.Afloat`); its kinds `City/StiltQuarterKit` over `City/StiltParts`, its boardwalks,
+  boats and life `City/StiltQuarterWorks`. A plan over water gives its walked boards as `SettlementPlan.decks` (`DeckAt`).
+  `SettlementKinds` finds the kit that makes a plan's building, the fjord town's or this one. `StiltQuarterTests`; tool
+  `stilt-quarter <plan png> [low]`. The detail: `../../../../docs/building-kit.md`, "The stilt quarter's kinds".
 - **A site ground and the fjord island** (C168, D56's step 8): `SiteGround` keeps a hand-shaped ground exact inside its
   kept bounds and blends it into an island's own ground over its blend (`Blended`, `Weight`, `ToSite`, `ToIsland`,
   `Outline`); `FjordIsland` is the fjord test ground kept so inside an island fixed from home in the cold band, its own

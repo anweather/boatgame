@@ -9,7 +9,7 @@ worn and fine tints, `CityLook.Bone`, `WornTint`, `FineTint`, filled by its city
 
 - **Is:** `Boat.Kit` (this folder, plain, built in the core): `KitRecipe` (a recipe: its parts, rooms, openings, doors,
   rests and the ship's room), `KitParts` (the parts as plan shapes: posts, beams, gables, roofs, arches), `KitSolid` (one
-  shape in one look, `SolidShape`, and its triangles, `KitCost`), `KitShell` (a recipe's walled rooms), `KitLeaf` (a
+  shape in one look, `SolidShape`, and its triangles, `KitCost`), `KitGrown` (`Grown`: soft bodies laid as smooth sheets, tubes and leaves, a `GrownSkin` a look, drawn whole, plain or always, which `KitMesh` lays; `KitCanopy`: a broad cap's reach over what it shades), `KitShell` (a recipe's walled rooms), `KitLeaf` (a
   door's leaf on its hinge), `KitMesh` (a recipe as mesh data: a skin a look, whole, plain and block, mirrored, the
   thatch's own), `GabledThatch` (a gabled roof's straw), `CityLooks` (every look's id, paint and swatch layer),
   `KitNoise` (its hash and smooth noise; the test grounds' `TestGround.Hash` and `Noise` ask it). The built parts (R41,

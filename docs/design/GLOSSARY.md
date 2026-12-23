@@ -586,6 +586,13 @@ and the sailing word follows once in brackets.
   and split fish dry on), **cottages** with **lean-tos** (a store under a one-sided roof against a wall) and **privies**,
   walled **hay meadows** with **hay racks** (fences the cut hay is hung on to dry), and better houses on terraces up a
   **zig-zag path** (legs across the slope joined by hairpin turns).
+**The home village as made** (2026-12-23), its **flame tree**, **home light**, **canoe gate**, **sail walk**, **sail house**, **Net Lane**, **children's green** and **look-out**
+: The starting village drawn anew on its own plan (`IslandMaker/City/HomeVillage/`, ground key `home-village`; `docs/design/studies/home-village-made/`).
+  The **flame tree** is the great scarlet-flowered tree over the fire, hung with gourd lamps, one for every crew at sea; the **home light** is the large lamp at
+  its top; the **look-out** a floor in its limbs. The **canoe gate** at the dock's foot is the village's first canoe laid across two carved posts; the **sail
+  walk** the way up from it, under worn-out sails. The **sail house** is the open house over the loom. **Net Lane** is the narrow way between the net-mender's hut
+  and the fishers' long house. The **children's green** is the open ground under the tree.
+
 **The starting village's new plan** (C149), its **stone platform**, **stilts**, **steps** and **canoe shed**, and the island people's things: **sleeping mat**, **carved bowl**, **gourd**, **fish trap**, **net-mending frame**, **paddle** (a household's), **coconut grater**, **mortar** and **fish-drying rack**
 : The starting village laid again fresh in plain data (the user, 2026-12-09: "start over"), on the starting island's
   own ground, keeping the island people's look (`IslandMaker/City/HomeVillage/`, `HomeVillage.Lay`): round reed huts and
@@ -599,6 +606,40 @@ and the sailing word follows once in brackets.
   piece (a steering paddle has a crutch grip), a **coconut grater** (a low seat with a shell grater on its neck), a
   **mortar** with its pestle (or a pounding board), and a **fish-drying rack** (split fish hung on cords between forked
   posts). No box beds, tables, chairs or barrels: they are not these people's.
+**Stilt quarter** (the stilt city's landing quarter laid fresh), its **stilt flats**, **fairway**, **canoe stage**, **market pool**, **temple pool**, **lookout**, **gangplank**, **ferry post**, **pickers' things**
+: One quarter of the stilt city on its own hand-shaped ground, beside the old city's plan (`City/Villages/StiltQuarter`, ground
+  keys `stilt-quarter` and `stilt-quarter-low`; `docs/design/studies/city-from-ground/quarters/stilt/`). The **stilt flats** are
+  its ground of grey mud, drawn at **high water** (the game's sea level) and **low water** (1.1 m under it). The **fairway** is the
+  dredged way in from the sea; the **canoe stage** the low sloping jetty a canoe lands at. The **market pool** and **temple pool**
+  are the wider water the market and the temple stand in. The **lookout** is the mark keepers' floor between the temple's two
+  roofs. A **gangplank** joins a raft to its lane whatever the tide. A **ferry post** is a mooring post with a shell bell where a
+  way ends at the water. The **pickers' things** are the mud sledges, rakes and baskets out at low water.
+
+**Cap landing** (the town in the caps' landing quarter), its **great caps**, **Stem Street**, the **Ring**, the **Crawl**, **stem's yard**, **landing** and **gallery**
+: The 43-building quarter on a ground of its own (`City/Villages/CapLanding`, ground key `cap-landing`;
+  `docs/design/studies/city-from-ground/quarters/cap/`). A **great cap** is a giant mushroom named in the plan, houses round its
+  stem. **Stem Street** climbs from the quay to the **Ring**, the road round the queen cap; the **Crawl** is the narrow lane
+  through the root huts. A **stem's yard** is the ground and lane round one stem that its houses face. A stem's **landing** is the
+  shelf the bridges come to; the **gallery** is the high one under the queen cap's gills.
+
+**Grown skin** and **canopy** (a building kit recipe's)
+: A soft shape no box or post can say (a cap, its gills, a stem, a carved round wall), laid as sheets with smooth normals
+  (`KitGrown`). A **canopy** is how far a broad cap reaches, for the shade under it.
+
+**Fjord town** (the fjord ground's town plan), its **holm**, **wharf**, **store rows** and **passages**, **fire house**, **loft**, **back street**, **potato terraces**, **cotter**, **farm yard**, **picket** and **round-pole fences**, **stile** and **steps through a wall**
+: The town of about 480 people on the fjord ground's delta beside the fishing village (C152, `City/Villages/FjordTown`,
+  drawn with the village as ground key `fjord-town`; `docs/design/studies/city-from-ground/towns/fjord/`). The **holm**
+  is the strip of higher ground between the river and its silted old channel (the **swale**); the **wharf** is the timber
+  quay along the river's bank on it; a **store row** (Bergen's *gård*) is a pair of tall stores standing gable to the
+  quay with a **passage** between them running inland, the row's merchant's house and its hands' lodging behind; a
+  **fire house** is the row's kitchen kept apart from the stores. A **loft** is a household's store on posts behind its
+  house. The **back street** runs behind the street's west lots with the poorer cottages. **Potato terraces** are
+  narrow treads stepped up the scree on dry-stone retaining walls; a **cotter** is a smallholder living on another's
+  land, here up the scree on a cut ledge. A **farm yard** (*tun*) holds a farmhouse, loft, barn, byre and cotter's
+  cottage. A **picket fence** is of upright pales; a **round-pole fence** (*skigard*) of split poles laid slanting
+  between pairs of uprights; a **stile** is a way over a field wall for a person, not a beast; **steps through a wall**
+  are flags built into a retaining wall. A way crosses a wall or fence only at a gap, gate, stile or steps
+  (RULINGS 2026-12-10).
 **Sheet joints**, **water streaks**, the **water's mark** and a **wind-cut mat** (a biome test ground's)
 : How a bare rock face is drawn on a test ground (C143's overnight rounds, `TestGroundSurface.hlsl`, `TestGrounds.FaceShade`).
   Granite (the fjord's and the mountain's walls, `ITestGround.Granite`) splits in **sheet joints**, cracks curving along

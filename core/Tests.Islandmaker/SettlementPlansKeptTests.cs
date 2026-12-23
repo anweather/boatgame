@@ -1,4 +1,4 @@
-// Every test-ground village's plan, the fishing quarter's and what is drawn of each, kept value for value by a digest taken before their makers were handed their ground (C162): a maker that reads its ground through ISettlementGround lays the very plan it laid when it named its ground. Since the plans became one type (C163) each village's settlement plan is read back into the old drawing's shape (VillageDrawing and VillageHouse, kept here as they were) and must give the very digest kept of the old drawing, and each settlement plan whole is kept by a digest of its own, taken while the old drawing still stood beside it and was shown the same. The quarter's own, and the households' for its yards, were retaken when its hill ways were worn (#1616); no other village's moved.
+// Every test-ground village's plan, the fishing quarter's and what is drawn of each, kept value for value by a digest taken before their makers were handed their ground (C162): a maker that reads its ground through ISettlementGround lays the very plan it laid when it named its ground. Since the plans became one type (C163) each village's settlement plan is read back into the old drawing's shape (VillageDrawing and VillageHouse, kept here as they were) and must give the very digest kept of the old drawing, and each settlement plan whole is kept by a digest of its own, taken while the old drawing still stood beside it and was shown the same. The quarter's own, and the households' for its yards, were retaken when its hill ways were worn (#1616); no other village's moved. A field added since that a village leaves empty (#1028: a building's own kit and hand, a plan's pieces) is left out of the digest, and filled it moves it.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -73,6 +73,19 @@ public class SettlementPlansKeptTests
         Assert.AreEqual(kept, now, $"the {key}'s settlement plan moved");
     }
 
+    [Test]
+    public void AFieldAddedSinceMovesTheDigestOnceItIsFilled()
+    {
+        var plain = new SettlementPlan("made");
+        var filled = new SettlementPlan("made");
+        Assert.AreEqual(PlanDigest.Of(plain), PlanDigest.Of(filled));
+        filled.pieces.Add((new KitRecipe("plain", "post", BuildingRole.Street, false, 1f, 1f, 1), Vector3.zero, 0f));
+        Assert.AreNotEqual(PlanDigest.Of(plain), PlanDigest.Of(filled), "a plan's piece");
+        SettlementBuilding House(string kit, bool mirrored) => new(Vector2.zero, Vector2.up, 4f, 5f, 0f, 2f, 1f, CityLooks.WornPlank, CityLooks.Turf, false, false, 7, default, null, kit, mirrored);
+        Assert.AreNotEqual(PlanDigest.Of(House(null, false)), PlanDigest.Of(House(FjordTownKit.Loft, false)), "a building's kit");
+        Assert.AreNotEqual(PlanDigest.Of(House(null, false)), PlanDigest.Of(House(null, true)), "its hand");
+    }
+
     [TestCaseSource(nameof(Kept))]
     public void EveryVillagesPlanIsTheOneKept(string village, string kept, System.Func<string> digest)
     {
@@ -144,6 +157,10 @@ public static class PlanDigest
 
     static bool Skipped(Type t) => typeof(Delegate).IsAssignableFrom(t) || t.IsInterface && !typeof(IEnumerable).IsAssignableFrom(t) || t.GetInterfaces().Any(i => i.Name.EndsWith("Ground", StringComparison.Ordinal));
 
+    static readonly (Type of, string field)[] AddedSince = { (typeof(SettlementBuilding), nameof(SettlementBuilding.kit)), (typeof(SettlementBuilding), nameof(SettlementBuilding.mirrored)), (typeof(SettlementBuilding), nameof(SettlementBuilding.sideOn)), (typeof(SettlementPlan), nameof(SettlementPlan.pieces)), (typeof(SettlementPlan), nameof(SettlementPlan.decks)) };
+
+    static bool AddedAndEmpty(FieldInfo f, object o) => AddedSince.Contains((f.DeclaringType, f.Name)) && f.GetValue(o) is (null or false or ICollection { Count: 0 });
+
     static bool Ours(Type t) => t.Namespace == null && !t.IsGenericType;
 
     static bool Unitys(Type t) => t.Namespace == "UnityEngine" && t.IsValueType;
@@ -188,7 +205,7 @@ public static class PlanDigest
         }
         else
         {
-            foreach (var f in t.GetFields(Fields).Where(f => !Skipped(f.FieldType)).OrderBy(f => f.Name, StringComparer.Ordinal))
+            foreach (var f in t.GetFields(Fields).Where(f => !Skipped(f.FieldType) && !AddedAndEmpty(f, o)).OrderBy(f => f.Name, StringComparer.Ordinal))
             {
                 text.Append(f.Name).Append('=');
                 Walk(f.GetValue(o), text, seen, depth + 1);

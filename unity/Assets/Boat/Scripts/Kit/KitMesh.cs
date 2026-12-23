@@ -149,27 +149,61 @@ public sealed class KitMesh
         if (rooms != null && rooms.Count == 0) rooms = null;
         doorsAt = rooms == null ? null : DoorsOf(r);
         foreach (var s in r.near) Add(s, corner, turn, mirrored ? r.frontage : float.NaN);
+        foreach (var g in r.grown)
+            if (!g.within && g.Drawn(plain)) Grow(g, corner, turn, mirrored ? r.frontage : float.NaN);
         if (!plain) foreach (var t in r.thatches) Thatched(t, corner, turn, mirrored ? r.frontage : float.NaN);
         rooms = null;
         if (leavesWithin) return;
         doorsAt = DoorsOf(r);
         foreach (var s in r.within) Add(s.Looked(IndoorLook(s.look, FromADoor(doorsAt, s.at))), corner, turn, mirrored ? r.frontage : float.NaN);
+        foreach (var g in r.grown)
+            if (g.within && g.Drawn(plain)) Grow(g, corner, turn, mirrored ? r.frontage : float.NaN);
         doorsAt = null;
         if (leavesApart) return;
         foreach (var l in r.Leaves)
             foreach (var s in l.As(leaves)) Add(s, corner, turn, mirrored ? r.frontage : float.NaN);
     }
 
+    void Grow(GrownSkin g, Vector3 corner, Quaternion turn, float mirrorFrontage)
+    {
+        bool mirrored = !float.IsNaN(mirrorFrontage);
+        var laid = new Dictionary<string, int[]>();
+        for (int i = 0; i < g.triangles.Count; i += 3)
+        {
+            string look = g.within ? IndoorLook(g.look, FromADoor(doorsAt, (g.vertices[g.triangles[i]] + g.vertices[g.triangles[i + 1]] + g.vertices[g.triangles[i + 2]]) / 3f)) : g.look;
+            var k = Of(look);
+            if (!laid.TryGetValue(look, out var at)) laid[look] = at = new int[g.vertices.Count];
+            for (int c = 0; c < 3; c++)
+            {
+                int v = g.triangles[i + (mirrored && c > 0 ? 3 - c : c)];
+                if (at[v] == 0)
+                {
+                    var p = g.vertices[v];
+                    var n = g.normals[v];
+                    if (mirrored)
+                    {
+                        p.x = mirrorFrontage - p.x;
+                        n.x = -n.x;
+                    }
+                    k.vertices.Add(corner + turn * p);
+                    k.normals.Add(turn * n);
+                    at[v] = k.vertices.Count;
+                }
+                k.triangles.Add(at[v] - 1);
+            }
+        }
+    }
+
     void Thatched(GabledThatch.Laid t, Vector3 corner, Quaternion turn, float mirrorFrontage)
     {
         if (cells <= 0f)
         {
-            thatch.Add(GabledThatch.Of(t), corner, turn, mirrorFrontage);
+            thatch.Add(GabledThatch.Standing(t), corner, turn, mirrorFrontage);
             return;
         }
         if (!thatchByCell.TryGetValue(here, out var both)) thatchByCell[here] = both = (new GabledThatch(), new GabledThatch());
-        both.fringed.Add(GabledThatch.Of(t), corner, turn, mirrorFrontage);
-        both.bare.Add(GabledThatch.Of(t, false), corner, turn, mirrorFrontage);
+        both.fringed.Add(GabledThatch.Standing(t), corner, turn, mirrorFrontage);
+        both.bare.Add(GabledThatch.Standing(t, false), corner, turn, mirrorFrontage);
     }
 
     public void AddBlock(KitRecipe r, Vector3 corner, Quaternion turn, bool mirrored = false)
