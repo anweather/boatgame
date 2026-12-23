@@ -7,7 +7,7 @@ public sealed class TownStride
     public delegate Vector3 TownMover(Vector3 from, Vector3 by, float stepUp, out bool below, out bool above);
 
     public const float Round = 0.18f, Tall = 1.68f, Skin = 0.02f, StepUp = 0.36f, Slope = 55f, Down = 0.38f, Look = 1.2f, Eases = 0.09f, LiftMost = 0.5f, WedgedFor = 0.3f, Flat = 0.03f, HalfUp = 0.23f;
-    public const float HaulsOut = 1.9f, HaulReach = 0.55f, HaulAfter = 0.25f, HaulLeast = 0.15f;
+    public const float HaulReach = 0.55f, HaulLeast = 0.15f;
     readonly TownMover moves;
     readonly float[] lifts = { Flat, HalfUp, StepUp };
     float still, hauled;
@@ -75,14 +75,14 @@ public sealed class TownStride
         return best;
     }
 
-    public static bool OntoIt(float top, float water) => top > water + HaulLeast && top <= water + HaulsOut;
+    public static bool OntoIt(BodyNumbers n, float top, float water) => top > water + HaulLeast && top <= water + n.haulsOutHigh;
 
     public static bool OntoLedge(BodyNumbers n, float top, float feet, float leaptFrom) => top > feet + n.stepUp && top <= leaptFrom + n.hoistsUp;
 
     public bool Hauls(bool can, float dt)
     {
         hauled = can ? hauled + dt : 0f;
-        if (hauled < HaulAfter) return false;
+        if (hauled < numbers.haulsOutAfter) return false;
         Settled();
         return true;
     }

@@ -53,9 +53,7 @@ public partial class Sailor
                 return true;
             }
         }
-        floatAt = water;
-        Under = 0f;
-        Breath = Mathf.Clamp01(Breath + dt / 3f);
+        OwnSwim.Dry(own, water, dt);
         return false;
     }
 
@@ -64,7 +62,7 @@ public partial class Sailor
     bool HaulsOutOfTheWater(Vector3 heading, float water, float dt)
     {
         var stood = at;
-        bool can = heading.sqrMagnitude >= 0.2f && TownStride.OntoIt(TopAhead(heading, water + TownStride.HaulsOut, out stood), water) && RoomToStand(stood);
+        bool can = heading.sqrMagnitude >= 0.2f && TownStride.OntoIt(Numbers, TopAhead(heading, water + Numbers.haulsOutHigh, out stood), water) && RoomToStand(stood);
         if (!Stride.Hauls(can, dt)) return false;
         PutOnto(stood);
         return true;

@@ -14,9 +14,9 @@ public static class OwnWalk
 
     public static float RunsBy(BodyNumbers n, bool runs, bool laden) => runs ? n.runTimesAsFast * (laden ? n.runLadenShare : 1f) : 1f;
 
-    public static Vector3 Strides(BodyNumbers n, BodyState s, in Seen seen, float swimPace, float swimsHard, float dt)
+    public static Vector3 Strides(BodyNumbers n, BodyState s, in Seen seen, float dt)
     {
-        float speed = SailorSums.AfootSpeed(s.swimming, seen.hauls, swimPace, seen.strokesHard, swimsHard, seen.wearySlows, seen.weary, n.walkPace, RunsBy(n, seen.runs, seen.laden), seen.going, seen.crouches, n.wadePace, seen.depth);
+        float speed = SailorSums.AfootSpeed(s.swimming, seen.hauls, n.swimPace, seen.strokesHard, n.swimHardTimesAsFast, seen.wearySlows, seen.weary, n.walkPace, RunsBy(n, seen.runs, seen.laden), seen.going, seen.crouches, n.wadePace, seen.depth);
         var wanted = seen.heading * speed;
         if (!s.inAir)
         {

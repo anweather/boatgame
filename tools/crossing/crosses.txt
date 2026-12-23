@@ -332,6 +332,7 @@ Play/KnockedDown.cs
 Play/LowGrip.cs
 Play/OneBody.cs
 Play/OwnRungs.cs
+Play/OwnSwim.cs
 Play/OwnWalk.cs
 Play/PlanFacesFilled.cs
 Play/Rest.cs

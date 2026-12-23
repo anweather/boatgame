@@ -54,7 +54,7 @@ test('wherever it is pushed for five minutes it stays in the world', { skip }, (
     }
     body.ready();
     body.step(1 / 60, Math.sin(a) * 0.066, Math.cos(a) * 0.066, i % 200 === 0);
-    assert.ok(body.at.every(Number.isFinite) && body.at[1] > -3 && body.at[1] > town.heightAt(body.at[0], body.at[2]) - 0.05, `it is at ${body.at} at step ${i}`);
+    assert.ok(body.at.every(Number.isFinite) && body.at[1] > -3 && body.at[1] > town.heightAt(body.at[0], body.at[2]) - (body.swims ? 0.45 : 0.05), `it is at ${body.at} at step ${i}`);
   }
 });
 

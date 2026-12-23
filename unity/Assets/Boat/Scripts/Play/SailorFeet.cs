@@ -112,21 +112,15 @@ public partial class Sailor
         Vector3 flow = Vector3.zero;
         if (sea.Here) (water, flow) = sea.Sample(at);
         float depth = water - ground;
-        bool aloft = SailorSums.Aloft(at.y, ground, water, headAbove, standHeight);
-        bool wasSwimming = Swimming;
-        Swimming = Deep(water, ground, depth, dt) && (Swimming || !aloft);
-        if (Swimming != wasSwimming)
+        var now = OwnSwim.Judges(Numbers, own, water, ground, InAir && at.y > ground + 0.25f || GameClock.Time - settledAt > 0.25f, dt);
+        settledAt = GameClock.Time;
+        SettledDepth = own.settledWater - ground;
+        if (now != OwnSwim.Now.AsBefore)
         {
             SwimChanges++;
             SwitchedWhere = at;
         }
-        if (Swimming && !wasSwimming && InAir)
-        {
-            Wake.Splash(new Vector3(at.x, water, at.z), 0.6f, 0.25f);
-            Under = SailorDeeds.UnderFromFall(rise);
-            floatAt = water;
-        }
-        if (Swimming) InAir = false;
+        if (now == OwnSwim.Now.FellIn) Wake.Splash(new Vector3(at.x, water, at.z), 0.6f, 0.25f);
         settleGround = ground;
         if (!Swimming && !InAir && depth < Rest.Wet && TakesRestingPlace(took)) return;
         Settle(restPressed, move.magnitude > 0.2f, !Swimming && !InAir && depth < Rest.Wet, sitAshore ??= () => SitAshore(settleGround), lieAshore ??= () => LieAshore(settleGround));
@@ -140,7 +134,7 @@ public partial class Sailor
         }
         if (ShoveBoat(heading)) heading = Vector3.zero;
         Going = Swimming || InAir ? 1f : GoingAt(heading, ground, look, underfoot);
-        var step = OwnWalk.Strides(Numbers, own, new OwnWalk.Seen { heading = heading, pushed = InAir ? Vector3.zero : Staggered(dt), runs = Running, laden = CarriesLoose, strokesHard = Running && Carrying == 0, hauls = Hauls, going = Going, crouches = Rest.Pace(Pose), depth = depth, weary = Weary, wearySlows = WashUp.Slowest }, swimSpeed, swimsHard, dt);
+        var step = OwnWalk.Strides(Numbers, own, new OwnWalk.Seen { heading = heading, pushed = InAir ? Vector3.zero : Staggered(dt), runs = Running, laden = CarriesLoose, strokesHard = Running && Carrying == 0, hauls = Hauls, going = Going, crouches = Rest.Pace(Pose), depth = depth, weary = Weary, wearySlows = WashUp.Slowest }, dt);
         if (SolidFolk.Any && !Swimming) step = SolidFolk.Step(at, step, dt, standHeight, way => !Walled(at + Vector3.up * standHeight, way * SolidFolk.Arm, AfootRound));
         if (town && UpALadder(move, step, dt)) return;
         if (town && !Swimming)
@@ -230,15 +224,6 @@ public partial class Sailor
         var islands = Islands.Instance;
         if (islands == null) return Footing.Climb(grade);
         return Footing.Underfoot(islands.PlanAt(xz), xz, islands.IsRock(underfoot) ? 1f : 0f) * Footing.Climb(grade);
-    }
-
-    bool Deep(float water, float ground, float depth, float dt)
-    {
-        bool fresh = InAir && at.y > ground + 0.25f || GameClock.Time - settledAt > 0.25f;
-        settledWater = SailorSums.SettledWater(fresh, settledWater, water, dt, waterSettles);
-        settledAt = GameClock.Time;
-        SettledDepth = settledWater - ground;
-        return SailorSums.Deep(depth, SettledDepth, Swimming, standHeight, swimDepth, swimMargin);
     }
 
     public const float DivedRound = 0.2f, AfootRound = 0.08f, Grazes = 0.3f;

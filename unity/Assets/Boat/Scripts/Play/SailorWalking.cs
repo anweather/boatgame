@@ -20,9 +20,7 @@ public partial class Sailor
                 return true;
             }
         }
-        floatAt = water;
-        Under = 0f;
-        Breath = Mathf.Clamp01(Breath + dt / 3f);
+        OwnSwim.Dry(own, water, dt);
         return false;
     }
 

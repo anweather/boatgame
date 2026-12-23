@@ -95,7 +95,7 @@ public class OwnBodyAsItWasTests
                 bool aloft = s.inAir;
                 var from = s.at;
                 s.yaw = yaw;
-                var step = OwnWalk.Strides(n, s, new OwnWalk.Seen { heading = SailorDeeds.Heading(yaw, move), pushed = pushed, runs = runs, laden = laden, hauls = hauls, going = going, crouches = pace, depth = depth }, 1.2f, 1.35f, dt);
+                var step = OwnWalk.Strides(n, s, new OwnWalk.Seen { heading = SailorDeeds.Heading(yaw, move), pushed = pushed, runs = runs, laden = laden, hauls = hauls, going = going, crouches = pace, depth = depth }, dt);
                 var next = s.at + step;
                 bool walled = !s.inAir && step.sqrMagnitude > 1e-8f && Walled(next);
                 float under = OwnWalk.Goes(n, s, step, next, ground, Ground(next), walled, move, dt);
@@ -260,5 +260,115 @@ public class OwnBodyAsItWasTests
             }
         }
         Assert.That(Math.Min(offs, came), Is.GreaterThan(5), $"off a ladder {offs} times, off the rungs {came}");
+    }
+
+    sealed class SwimAsItWas
+    {
+        public Vector3 at;
+        public float settledWater, floatAt, Under, Breath = 1f, rise, stroke;
+        public bool Swimming, InAir;
+
+        public void Judge(float water, float ground, bool fresh, float dt)
+        {
+            float depth = water - ground;
+            bool aloft = at.y > Mathf.Max(ground + 0.03f, water + 0.16f - 1.6f), was = Swimming;
+            settledWater = fresh ? water : Mathf.Lerp(settledWater, water, 1f - Mathf.Exp(-dt / 2.5f));
+            float SettledDepth = settledWater - ground;
+            Swimming = (depth > 1.6f + 0.2f || SettledDepth > 1.25f + (Swimming ? -0.2f : 0.2f)) && (Swimming || !aloft);
+            if (Swimming && !was && InAir)
+            {
+                Under = Mathf.Clamp(-rise * 0.12f, 0f, 1f);
+                floatAt = water;
+            }
+            if (Swimming) InAir = false;
+        }
+
+        public void Swim(Vector3 step, Vector3 flow, Vector3[] hulls, float roof, float pitch, float forward, float water, float depth, bool Sinking, float moving, float dt)
+        {
+            at += new Vector3(flow.x, 0f, flow.z) * (0.6f * dt * Mathf.Exp(-Under / 3f));
+            foreach (var off in hulls)
+            {
+                float gap = off.magnitude;
+                if (gap >= 0.42f) continue;
+                if (gap < 0.02f) { Under += 2.5f * dt; continue; }
+                var push = off / gap * (0.42f - gap);
+                at += new Vector3(push.x, 0f, push.z);
+                if (push.y < 0f) Under += -push.y;
+            }
+            floatAt = Mathf.Lerp(floatAt, water, 1f - Mathf.Exp(-dt / Mathf.Lerp(0.1f, 1.1f, 0.5f)));
+            floatAt = Mathf.Max(floatAt, water - 0.16f + 0.05f);
+            float down = Mathf.Sin(pitch * Mathf.Deg2Rad) * forward * 1.2f;
+            if (Under <= 0f && pitch < 25f) down = 0f;
+            if (Breath <= 0f) down = -1.6f;
+            else if (Under > 0f) down -= 0.3f;
+            if (Sinking) down = 1.2f;
+            Under = Mathf.Clamp(Under + down * dt, 0f, Mathf.Min(25f, Mathf.Max(0f, depth - 0.7f)));
+            if (Under > 0.05f && roof < 0.4f) Under += 0.4f - roof;
+            Breath = Mathf.Clamp01(Breath + (Under > 0.05f ? -dt / 30f : dt / 3f));
+            if (Under > 0f) at -= step * (1f - Mathf.Cos(pitch * Mathf.Deg2Rad)) * Mathf.Clamp01(forward);
+            at.y = floatAt + 0.16f - Under - 1.6f;
+            stroke += (Under > 0f ? 0.5f : 0.35f) * (1f - moving) * dt;
+        }
+    }
+
+    [Test]
+    public void Wading_and_swimming_are_as_they_were()
+    {
+        var n = OneBody.Numbers(false);
+        int swam = 0, under = 0, changed = 0;
+        for (int seed = 1; seed <= 4; seed++)
+        {
+            var dice = new Dice(seed + 90);
+            var was = new SwimAsItWas();
+            var s = new BodyState();
+            float bed = -1.3f, pitch = 0f, forward = 0f;
+            for (int i = 0; i < Steps; i++)
+            {
+                float dt = dice.In(0.004f, 0.05f), water = 0.25f * Mathf.Sin(i * 0.05f);
+                if (i % 100 == 0) (bed, pitch, forward) = (dice.One(2) ? dice.In(-1.2f, -0.3f) : dice.In(-9f, -0.6f), dice.In(-60f, 80f), dice.In(-0.2f, 1f));
+                bool fresh = dice.One(40), aloft = !was.Swimming && dice.One(8);
+                (was.InAir, s.inAir) = (aloft, aloft);
+                if (!was.Swimming)
+                {
+                    was.at.y = s.at.y = Mathf.Max(bed, water - 1.7f) + (aloft ? dice.In(-0.5f, 1f) : 0f);
+                    was.rise = s.rise = dice.In(-9f, 1f);
+                }
+                bool swimming = was.Swimming;
+                was.Judge(water, bed, fresh, dt);
+                OwnSwim.Judges(n, s, water, bed, fresh, dt);
+                Assert.That(s.swimming, Is.EqualTo(was.Swimming), $"swimming, step {i}");
+                Assert.That(s.inAir, Is.EqualTo(was.InAir), $"in the air, step {i}");
+                if (swimming != was.Swimming) changed++;
+                if (was.Swimming)
+                {
+                    swam++;
+                    var step = new Vector3(dice.In(-0.02f, 0.02f), 0f, dice.In(-0.02f, 0.02f));
+                    var flow = new Vector3(dice.In(-1f, 1f), dice.In(-1f, 1f), dice.In(-1f, 1f));
+                    var hulls = dice.One(5) ? new[] { new Vector3(dice.In(-0.3f, 0.3f), dice.In(-0.3f, 0.3f), dice.In(-0.3f, 0.3f)), Vector3.zero } : new Vector3[0];
+                    float roof = dice.One(5) ? dice.In(0f, 0.8f) : 9f;
+                    bool sinking = dice.One(30);
+                    s.moving = 0.4f;
+                    was.Swim(step, flow, hulls, roof, pitch, forward, water, water - bed, sinking, 0.4f, dt);
+                    OwnSwim.Drifts(n, s, flow, dt);
+                    foreach (var off in hulls) OwnSwim.PushedOffBy(s, off, dt);
+                    float eye = OwnSwim.Sinks(n, s, pitch, forward, water, water - bed, sinking, -1f, dt);
+                    Same(eye, was.Swimming ? s.floatAt + 0.16f - s.under : eye, "the eye");
+                    if (s.under > OwnSwim.Dived) OwnSwim.RoofAt(s, roof);
+                    OwnSwim.Settles(n, s, step, pitch, forward, dt);
+                    if (s.under > OwnSwim.Dived) under++;
+                }
+                else
+                {
+                    (was.floatAt, was.Under, was.Breath) = (water, 0f, Mathf.Clamp01(was.Breath + dt / 3f));
+                    OwnSwim.Dry(s, water, dt);
+                }
+                Same(s.at, was.at, $"at, step {i}");
+                Same(s.under, was.Under, $"under, step {i}");
+                Same(s.breath, was.Breath, $"breath, step {i}");
+                Same(s.floatAt, was.floatAt, $"afloat, step {i}");
+                Same(s.stroke, was.stroke, $"stroke, step {i}");
+            }
+        }
+        Assert.That(Math.Min(swam, Math.Min(under, changed * 10)), Is.GreaterThan(100), $"swam {swam} steps, {under} of them under, changed {changed} times");
     }
 }

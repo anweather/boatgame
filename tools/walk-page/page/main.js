@@ -2,7 +2,7 @@
 import { fetched } from './town.js';
 import { Drawn } from './draw.js';
 import { within } from './gl.js';
-import { Body, Eye, Ladder, Solid } from './body.js';
+import { Body, Eye, Ladder, Solid, SwimFigure } from './body.js';
 import { Folk } from './people.js';
 import { Together, Who } from './friends.js';
 import { Life } from './life.js';
@@ -215,7 +215,7 @@ function frame(now) {
   const eye = state.held?.eye ?? [stood[0], stood[1] + state.low, stood[2]], way = state.held?.way ?? [Math.sin(state.yaw) * Math.cos(state.pitch), Math.sin(state.pitch), Math.cos(state.yaw) * Math.cos(state.pitch)];
   state.left = drawn.fill(eye, state.held ? 40 : 5, solid);
   const tall = innerHeight > innerWidth, others = together.step(dt);
-  if (key) together.tell({ at: stood.map((v) => Math.round(v * 1000) / 1000), yaw: Math.round(state.yaw * 1000) / 1000, pitch: Math.round(state.pitch * 1000) / 1000, doing: doing(), who: state.who, s: Math.round(now) / 1000, waves: state.waves, high: state.sat?.high ?? 0.42, found: finds.now, ...(evening ? { evening: evening.told(second) } : { hour: [state.want, state.hourTurn] }) });
+  if (key) together.tell({ at: stood.map((v, i) => Math.round((v + (i === 1 && body.swims ? SwimFigure : 0)) * 1000) / 1000), yaw: Math.round(state.yaw * 1000) / 1000, pitch: Math.round(state.pitch * 1000) / 1000, doing: doing(), who: state.who, s: Math.round(now) / 1000, waves: state.waves, high: state.sat?.high ?? 0.42, found: finds.now, ...(evening ? { evening: evening.told(second) } : { hour: [state.want, state.hourTurn] }) });
   if (!state.held) {
     noted(finds.step(stood), now / 1000);
     finds.enters(stood, now);
@@ -290,7 +290,7 @@ function moved(dt) {
     return;
   }
   const was = [...body.at], high = state.high;
-  const goes = body.strides(dt, [vx, vz], runs), [gx, gz] = life && body.stands ? slides.bent(body, state.low, goes, dt, life.all) : goes;
+  const goes = body.strides(dt, [vx, vz], runs, state.pitch), [gx, gz] = life && body.stands ? slides.bent(body, state.low, goes, dt, life.all) : goes;
   body.step(dt, gx * dt, gz * dt, jumped);
   const up = body.at[1] - was[1], far = Math.hypot(body.at[0] - was[0], body.at[2] - was[2]);
   if (up > 0.5 && up < 3 && far < 1.2) state.climb = { from: [was[0], high, was[2]], u: 0 };

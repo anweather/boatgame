@@ -24,6 +24,10 @@ public static class OneBody
         n.stepsEaseIn = f.stepsEaseIn;
         n.hoistsUp = f.hoistsUp;
         n.ropeLadderPace = f.ropeLadderPace;
+        n.swimPace = f.swimPace;
+        n.swimHardTimesAsFast = f.swimHardTimesAsFast;
+        n.headAboveWater = f.headAboveWater;
+        n.haulsOutAfter = f.haulsOutAfter;
         n.headBobs = f.headBobs;
         n.headBobsRound = f.headBobsRound;
         return n;

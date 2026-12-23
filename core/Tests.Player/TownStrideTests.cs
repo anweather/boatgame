@@ -133,13 +133,13 @@ public class TownStrideTests
     [Test]
     public void AQuayIsHauledOntoOnlyAfterAMoment()
     {
-        Assert.IsTrue(TownStride.OntoIt(1.45f, 0f), "the quay's deck");
-        Assert.IsFalse(TownStride.OntoIt(2.6f, 0f), "too high");
-        Assert.IsFalse(TownStride.OntoIt(-1f, 0f), "the bed");
+        Assert.IsTrue(TownStride.OntoIt(new BodyNumbers(), 1.45f, 0f), "the quay's deck");
+        Assert.IsFalse(TownStride.OntoIt(new BodyNumbers(), 2.6f, 0f), "too high");
+        Assert.IsFalse(TownStride.OntoIt(new BodyNumbers(), -1f, 0f), "the bed");
         var s = new TownStride(new Boxes().Moves);
         int frames = 0;
         while (!s.Hauls(true, Dt)) frames++;
-        Assert.AreEqual(TownStride.HaulAfter, frames * Dt, 0.03f);
+        Assert.AreEqual(new BodyNumbers().haulsOutAfter, frames * Dt, 0.03f);
         Assert.IsFalse(s.Hauls(false, Dt));
     }
 }

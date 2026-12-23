@@ -21,6 +21,10 @@ public sealed class BodyFelt
     public float ladderDownTimesAsFast = 1f;
     public float ladderPullsAtEachRung = 0f;
     public float ropeLadderPace = 0.7f;
+    public float swimPace = 1.2f;
+    public float swimHardTimesAsFast = 1.35f;
+    public float headAboveWater = 0.16f;
+    public float haulsOutAfter = 0.25f;
     public float headBobs = 0.02f;
     public float headBobsRound = 0f;
 }

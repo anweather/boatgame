@@ -1406,6 +1406,7 @@
     <GameModuleFile Include="$(Game)Play/LowGrip.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/OneBody.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/OwnRungs.cs"                                     Module="player" />
+    <GameModuleFile Include="$(Game)Play/OwnSwim.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/OwnWalk.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/PassingTime.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/PlayerFigures.cs"                                Module="player" />

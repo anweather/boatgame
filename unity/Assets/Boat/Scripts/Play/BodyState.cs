@@ -8,6 +8,7 @@ public sealed class BodyState
     public bool inAir, swimming;
     public Vector3 pace;
     public float offGround, askedJump = Long, climbedTo;
+    public float floatAt, under, breath = 1f, settledWater;
     public bool leapt;
 
     public const float Long = 1000f;

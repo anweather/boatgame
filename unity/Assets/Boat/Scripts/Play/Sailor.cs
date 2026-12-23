@@ -99,9 +99,11 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     static bool Felt => CommandLine.Has(OneBody.Flag);
     public float standHeight { get => Numbers.eyesHigh; set => Numbers.eyesHigh = value; }
     public float landSpeed => Numbers.walkPace;
-    [Header("Off the boat")]
-    [Tooltip("Swimming (m/s), and how many times as fast swimming hard.")]
-    public float swimSpeed = 1.2f, swimsHard = 1.35f;
+    public float swimSpeed => Numbers.swimPace;
+    public float swimDepth => Numbers.swimsFromDeep;
+    public float swimMargin { get => Numbers.swimMargin; set => Numbers.swimMargin = value; }
+    public float waterSettles { get => Numbers.waterSettlesIn; set => Numbers.waterSettlesIn = value; }
+    public float headAbove => Numbers.headAboveWater;
 
     public bool Running { get; private set; }
     public bool InAir { get => own.inAir; private set => own.inAir = value; }
@@ -117,24 +119,8 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     bool runOn, jumped;
     ref float rise => ref own.rise;
     ref Vector3 fly => ref own.fly;
-    [Tooltip("Deeper than this you swim (m).")]
-    public float swimDepth = 1.25f;
-    [Tooltip("Between wading and swimming: how far past swimDepth the water must go, over or under, to change one for the other (m); and over how long a time the water's height is taken, so one passing wave does not change it (s).")]
-    public float swimMargin = 0.2f, waterSettles = 2.5f;
-    [Tooltip("Swimming, how far the eyes are above the water (m).")]
-    public float headAbove = 0.16f;
-    [Tooltip("How steady the swimmer's view is: 0 rides every wave as a cork does, 1 follows the sea's slow heave only.")]
-    [Range(0f, 1f)] public float swimCalm = 0.5f;
-    [Tooltip("How much the waves' own motion carries a swimmer along (0 none, 1 as the water goes).")]
-    [Range(0f, 1f)] public float carried = 0.6f;
-
-    [Tooltip("How long a breath lasts under water (s).")]
-    public float breathFor = 30f;
-    [Tooltip("How deep a dive can go (m).")]
-    public float deepest = 25f;
-
-    public float Under { get; private set; }
-    public float Breath { get; private set; } = 1f;
+    public float Under { get => own.under; private set => own.under = value; }
+    public float Breath { get => own.breath; private set => own.breath = value; }
     public float Weary { get; set; }
     public bool Sinking { get; set; }
     public Shocked Shock { get; } = new();
@@ -204,11 +190,11 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public float SettledDepth { get; private set; }
     public int SwimChanges { get; private set; }
     public Vector3 SwitchedWhere { get; private set; }
-    float settledWater, settledAt = -100f;
+    float settledAt = -100f;
     public Boat CouldBoard { get; private set; }
 
     ref Vector3 at => ref own.at;
-    float floatAt;
+    ref float floatAt => ref own.floatAt;
     ref float stroke => ref own.stroke;
     readonly bool[] held = new bool[2];
     static readonly RaycastHit[] hits = new RaycastHit[16];
@@ -615,7 +601,6 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     public System.Text.StringBuilder TestTrail;
 
-    const float HullClear = 0.42f;
     static readonly Collider[] overlaps = new Collider[16];
 
     static float Ground(Vector3 p, float from = 3f) => Ground(p, from, out _);

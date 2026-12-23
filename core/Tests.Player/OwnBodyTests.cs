@@ -12,7 +12,7 @@ public class OwnBodyTests
         var s = new BodyState { at = new Vector3(0f, ground(0f), 0f) };
         for (float t = 0f; t < seconds; t += Dt)
         {
-            var step = OwnWalk.Strides(n, s, new OwnWalk.Seen { heading = Vector3.forward, hauls = 1f, going = 1f, crouches = 1f }, 1.2f, 1.35f, Dt);
+            var step = OwnWalk.Strides(n, s, new OwnWalk.Seen { heading = Vector3.forward, hauls = 1f, going = 1f, crouches = 1f }, Dt);
             var next = s.at + step;
             float under = OwnWalk.Goes(n, s, step, next, ground(s.at.z), ground(next.z), false, Vector2.up, Dt);
             OwnWalk.Falls(n, s, under, jumps(t), 0f, Dt);

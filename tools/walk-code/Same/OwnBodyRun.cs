@@ -36,12 +36,36 @@ public static class OwnBodyRun
             var move = Move(3, i);
             s.yaw = i * 0.7f;
             float here = Ground(s.at.x, s.at.z);
-            var step = OwnWalk.Strides(n, s, new OwnWalk.Seen { heading = SailorDeeds.Heading(s.yaw, move), pushed = i % 170 == 0 ? new Vector3(1f, 0f, 0.4f) : Vector3.zero, runs = i % 400 > 200, laden = i % 700 > 500, hauls = 1f, going = 1f, crouches = 1f, depth = i % 300 > 250 ? 0.6f : 0f }, 1.2f, 1.35f, dt);
+            var step = OwnWalk.Strides(n, s, new OwnWalk.Seen { heading = SailorDeeds.Heading(s.yaw, move), pushed = i % 170 == 0 ? new Vector3(1f, 0f, 0.4f) : Vector3.zero, runs = i % 400 > 200, laden = i % 700 > 500, hauls = 1f, going = 1f, crouches = 1f, depth = i % 300 > 250 ? 0.6f : 0f }, dt);
             var next = s.at + step;
             float under = OwnWalk.Goes(n, s, step, next, here, Ground(next.x, next.z), i % 90 > 85, move, dt);
             if (OwnWalk.Falls(n, s, under, i % 57 == 0, i % 300 > 250 ? 0.6f : 0f, dt)) all.Add(s.jumpTop);
             Lay(all, s);
             all.Add(OwnWalk.Bobs(n, s));
+        }
+    }
+
+    static void Swims(List<float> all, BodyNumbers n)
+    {
+        const float dt = 1f / 60f;
+        var s = new BodyState { at = new Vector3(0f, 0.4f, 0f), inAir = true, rise = -4f };
+        for (int i = 0; i < 1500; i++)
+        {
+            float water = 0.3f * Mathf.Sin(i * 0.03f), bed = i % 900 < 700 ? -6f : -0.8f, pitch = i % 400 < 200 ? 50f : -30f;
+            all.Add((float)OwnSwim.Judges(n, s, water, bed, i % 500 == 0, dt));
+            if (s.swimming)
+            {
+                var step = OwnWalk.Strides(n, s, new OwnWalk.Seen { heading = new Vector3(0.6f, 0f, 0.8f), strokesHard = i % 200 > 100, hauls = 1f, going = 1f, crouches = 1f, depth = water - bed }, dt);
+                OwnSwim.Drifts(n, s, new Vector3(0.2f, 0f, -0.1f), dt);
+                if (i % 37 == 0) OwnSwim.PushedOffBy(s, new Vector3(0.1f, -0.2f, 0.05f), dt);
+                all.Add(OwnSwim.Sinks(n, s, pitch, 1f, water, water - bed, false, -1f, dt));
+                if (i % 300 == 200) OwnSwim.RoofAt(s, 0.2f);
+                s.at += step;
+                OwnSwim.Settles(n, s, step, pitch, 1f, dt);
+            }
+            else OwnSwim.Dry(s, water, dt);
+            Lay(all, s);
+            foreach (float v in new[] { s.under, s.breath, s.floatAt }) all.Add(v);
         }
     }
 
@@ -67,6 +91,10 @@ public static class OwnBodyRun
     public static void Go(List<float> all)
     {
         foreach (bool felt in new[] { false, true }) Climbs(all, felt);
-        foreach (var n in new[] { OneBody.Numbers(false), OneBody.Numbers(true), Every() }) Walks(all, n);
+        foreach (var n in new[] { OneBody.Numbers(false), OneBody.Numbers(true), Every() })
+        {
+            Walks(all, n);
+            Swims(all, n);
+        }
     }
 }

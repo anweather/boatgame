@@ -4,40 +4,20 @@ public partial class Sailor
 {
     void SwimStep(Vector2 move, float dt, float water, float depth, Vector3 flow, Vector3 step)
     {
-        at += SailorDeeds.Drifted(flow, carried, dt, Under);
+        OwnSwim.Drifts(Numbers, own, flow, dt);
         var skull = at + Vector3.up * standHeight;
-        int near = Physics.OverlapSphereNonAlloc(skull, HullClear, overlaps, ~0, QueryTriggerInteraction.Ignore);
+        int near = Physics.OverlapSphereNonAlloc(skull, OwnSwim.HullClear, overlaps, ~0, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < near; i++)
+            if (overlaps[i].attachedRigidbody != null && overlaps[i].GetComponentInParent<Boat>() != null)
+                OwnSwim.PushedOffBy(own, skull - overlaps[i].ClosestPoint(skull), dt);
+        float eye = OwnSwim.Sinks(Numbers, own, pitch, move.y, water, depth, Sinking, testDepth ?? -1f, dt);
+        if (Under > OwnSwim.Dived)
         {
-            var hull = overlaps[i];
-            if (hull.attachedRigidbody == null || hull.GetComponentInParent<Boat>() == null) continue;
-            var off = skull - hull.ClosestPoint(skull);
-            float gap = off.magnitude;
-            if (gap >= HullClear) continue;
-            if (gap < 0.02f) { Under += 2.5f * dt; continue; }
-            var push = SailorDeeds.PushedOff(off, gap, HullClear);
-            at += SailorDeeds.Flat(push);
-            if (push.y < 0f) Under += -push.y;
-        }
-        floatAt = SailorSums.Floated(floatAt, water, dt, swimCalm, headAbove);
-        float down = SailorSums.SwimDown(pitch, move.y, swimSpeed, Under, Breath, Sinking);
-        Under = Mathf.Clamp(Under + down * dt, 0f, SailorSums.UnderAtMost(deepest, depth));
-        if (testDepth is { } held)
-        {
-            Under = Mathf.Clamp(held, 0f, SailorSums.UnderAtMost(deepest, depth));
-            Breath = 1f;
-        }
-        if (Under > 0.05f)
-        {
-            float eyeNow = floatAt + headAbove - Under;
-            int over = Physics.RaycastNonAlloc(new Vector3(at.x, eyeNow, at.z), Vector3.up, hits, 3f, ~0, QueryTriggerInteraction.Ignore);
+            int over = Physics.RaycastNonAlloc(new Vector3(at.x, eye, at.z), Vector3.up, hits, 3f, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < over; i++)
-                if (hits[i].rigidbody == null && hits[i].distance < 0.4f) Under += SailorDeeds.RoofPush(hits[i].distance);
+                if (hits[i].rigidbody == null) OwnSwim.RoofAt(own, hits[i].distance);
         }
-        Breath = SailorSums.Breathed(Breath, Under, dt, breathFor);
-        if (Under > 0f) at -= SailorDeeds.DivedBack(step, pitch, move.y);
-        at.y = SailorDeeds.SwimmingY(floatAt, headAbove, Under, standHeight);
-        stroke += SailorSums.Stroked(Under, moving, dt);
+        OwnSwim.Settles(Numbers, own, step, pitch, move.y, dt);
     }
 
     readonly Vector3[] feetSwimming = new Vector3[2];

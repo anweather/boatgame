@@ -1,10 +1,10 @@
 // The body that walks: a person 0.3 m wide and 1.7 m tall against the triangles that are drawn and the ground under them. It steps up what is no higher than a knee, stops at the edge of a drop taller than itself unless it jumps, is held off by anything between knee and crown, falls where nothing holds it, swims, climbs out on to a low edge, and is set back on the last ground it stood on if it ever drops out of the world. No drawing here, so that its tests can walk it.
-import { BodyState$, ClimbLine$, LadderWalk$, OneBody$, OwnWalk$, OwnWalk_Seen$, SailorSums$, TownStride$, Vector2$ } from './rules.js';
+import { BodyState$, ClimbLine$, LadderWalk$, OneBody$, OwnSwim$, OwnWalk$, OwnWalk_Seen$, SailorSums$, TownStride$, Vector2$ } from './rules.js';
 import { Unit } from './town.js';
 import { at3 } from './words.js';
 
-export const Wide = 0.3, Tall = 1.7, Eye = 1.6, Knee = 0.46, Swims = 1.25;
-const Bin = 0.75, Part = 0.05, Steep = Math.tan((TownStride$.Slope * Math.PI) / 180), Climbs = 1.75, Dares = 2.2, Ahead = 0.24;
+export const Wide = 0.3, Tall = 1.7, Eye = 1.6, Knee = 0.46, SwimFigure = 0.19;
+const Bin = 0.75, Part = 0.05, Steep = Math.tan((TownStride$.Slope * Math.PI) / 180), Dares = 2.2, Ahead = 0.24;
 
 export class Solid {
   constructor(town) {
@@ -134,7 +134,7 @@ function through(a, t, x, z) {
   return a[t + 1] + u * (a[t + 4] - a[t + 1]) + v * (a[t + 7] - a[t + 1]);
 }
 
-const near_ = [0, 0, 0];
+const { Swims, FellIn, Stands } = { Swims: 1, FellIn: 2, Stands: 3 }, near_ = [0, 0, 0];
 function nearest(a, t, px, py, pz) {
   const ax = a[t], ay = a[t + 1], az = a[t + 2], abx = a[t + 3] - ax, aby = a[t + 4] - ay, abz = a[t + 5] - az, acx = a[t + 6] - ax, acy = a[t + 7] - ay, acz = a[t + 8] - az;
   const apx = px - ax, apy = py - ay, apz = pz - az, d1 = abx * apx + aby * apy + abz * apz, d2 = acx * apx + acy * apy + acz * apz;
@@ -174,6 +174,7 @@ export class Body {
     this.kept = null;
     this.home = null;
     this.going = [0, 0];
+    this.looks = 0;
     this.own = BodyState$.fresh();
     this.stride = TownStride$.make((...a) => this.moves(...a), this.numbers);
   }
@@ -186,12 +187,13 @@ export class Body {
     return this.at[1] + this.stride.Lift;
   }
 
-  strides(dt, [x, z], runs) {
-    const { own } = this;
-    own.at = at3(this.at);
+  strides(dt, [x, z], runs, pitch = 0) {
+    const { own, at } = this;
+    own.at = at3(at);
     own.inAir = !this.stands && !this.swims;
     own.swimming = this.swims;
-    const step = OwnWalk$.Strides(this.numbers, own, Object.assign(OwnWalk_Seen$.fresh(), { heading: at3([x, 0, z]), runs, strokesHard: runs, hauls: 1, going: 1, crouches: 1 }), 1.4, 2.86, dt);
+    this.looks = (-pitch * 180) / Math.PI;
+    const step = OwnWalk$.Strides(this.numbers, own, Object.assign(OwnWalk_Seen$.fresh(), { heading: at3([x, 0, z]), runs, strokesHard: runs, hauls: 1, going: 1, crouches: 1, depth: this.stands ? this.water - at[1] : 0 }), dt);
     OwnWalk$.Moves(own, step, Object.assign(Vector2$.fresh(), { x, y: z }), dt);
     return [step.x / dt, step.z / dt];
   }
@@ -312,7 +314,7 @@ export class Body {
     return !far || this.floor(x + (dx / far) * Ahead, z + (dz / far) * Ahead, y + 0.05) > y - 0.03;
   }
 
-  climbs(dx, dz, most = this.water + Climbs) {
+  climbs(dx, dz, most = this.water + this.numbers.haulsOutHigh) {
     const far = Math.hypot(dx, dz);
     if (far < 1e-6) return false;
     const [x, y, z] = this.at;
@@ -331,10 +333,10 @@ export class Body {
   }
 
   step(dt, dx, dz, leaps) {
-    const { own, stride } = this, n = this.numbers, wet = this.water - Swims, [x0, , z0] = this.at;
+    const { own, stride } = this, n = this.numbers, [x0, , z0] = this.at;
     stride.numbers = n;
     this.going = [dx, dz];
-    if (this.swims) return this.swum(dt, dx, dz, leaps);
+    if (this.swims) return this.swum(dt, dx, dz, leaps, n);
     own.at = at3(this.at);
     const jumps = OwnWalk$.Leaps(n, own, this.stands, leaps, 0, dt);
     if (jumps) this.stands = false;
@@ -343,18 +345,32 @@ export class Body {
     this.up = stride.Rise;
     this.stands = !stride.InAir;
     if (own.leapt && this.up > 0 && (dx || dz) && n.hoistsUp > 0 && Math.hypot(this.at[0] - x0, this.at[2] - z0) < Math.hypot(dx, dz) * 0.5) this.climbs(dx, dz, own.jumpedFrom.y + n.hoistsUp);
-    const [x, y, z] = this.at;
-    if (y <= wet + 0.02 && this.floor(x, z, y + 0.1) < wet) Object.assign(this, { swims: true, stands: false, up: 0 });
+    this.deep(n, dt);
     this.lasts();
   }
 
-  swum(dt, dx, dz, leaps) {
-    const [x0, , z0] = this.at, wet = this.water - Swims, far = Math.hypot(dx, dz);
-    if (far) this.slides(dx * 0.7, dz * 0.7, this.numbers.stepUp);
-    if (far && (leaps || Math.hypot(this.at[0] - x0, this.at[2] - z0) < far * 0.2) && this.climbs(dx, dz)) return;
-    const [x, y, z] = this.at, floor = this.floor(x, z, y + 0.1);
-    if (floor >= wet) Object.assign(this, { swims: false, stands: true, at: [x, floor, z] });
-    else this.at[1] += (wet - y) * Math.min(1, dt * 4);
+  deep(n, dt) {
+    const { own } = this, [x, y, z] = this.at, ground = this.floor(x, z, y + 0.1);
+    Object.assign(own, { at: at3(this.at), rise: this.up, inAir: !this.stands && !this.swims, swimming: this.swims });
+    const now = OwnSwim$.Judges(n, own, this.water, ground, true, dt);
+    if (now === Swims || now === FellIn) Object.assign(this, { swims: true, stands: false, up: 0 }), (own.floatAt = this.water);
+    else if (now === Stands) Object.assign(this, { swims: false, stands: true, at: [x, Math.max(ground, y), z] });
+    if (!this.swims) OwnSwim$.Dry(own, this.water, dt);
+    return ground;
+  }
+
+  swum(dt, dx, dz, leaps, n) {
+    const { own } = this, [x0, , z0] = this.at, far = Math.hypot(dx, dz);
+    if (far) this.slides(dx, dz, n.stepUp);
+    const held = far && (leaps || Math.hypot(this.at[0] - x0, this.at[2] - z0) < far * 0.2);
+    if (this.stride.Hauls(!!held, leaps ? 1 : dt) && this.climbs(dx, dz)) return;
+    const [x, , z] = this.at, ground = this.deep(n, dt);
+    if (!this.swims) return;
+    own.at = at3([x, this.at[1], z]);
+    const forward = far ? 1 : 0, eye = OwnSwim$.Sinks(n, own, this.looks, forward, this.water, this.water - ground, false, -1, dt);
+    if (own.under > OwnSwim$.Dived) OwnSwim$.RoofAt(own, this.solid.under(x, z, eye, eye + 3) - eye);
+    OwnSwim$.Settles(n, own, at3([dx, 0, dz]), this.looks, forward, dt);
+    this.at = [own.at.x, own.at.y, own.at.z];
   }
 
   lasts() {
