@@ -151,7 +151,7 @@ public static class Program
             var r = Parts(h, 2.5f, still, seat);
             said[i] = F("| {0} | {1} | {2:0.0} | {3:0.000} | {4:0.000} | {5:0.000} | {6:0.000} | {7:0.00} |", still ? "still water" : Headings[h].name, seat < 0f ? "in the stern" : "amidships", r.pitch, r.liftMean, r.twistMean, r.liftSwing, r.twistSwing, r.aftMost);
         });
-        System.Console.WriteLine("| heading | the paddler | bow up, degrees | lift, mean | twist, mean (+ loads the aft boom) | lift, swing (rms) | twist, swing (rms) | aft boom's largest strain |");
+        System.Console.WriteLine("| heading | the paddler | bow up, degrees | lift, mean | twist, mean (the same sign as the lift: on the aft boom) | lift, swing (rms) | twist, swing (rms) | aft boom's largest strain |");
         System.Console.WriteLine("|---|---|---|---|---|---|---|---|");
         foreach (var s in said) System.Console.WriteLine(s);
     }
