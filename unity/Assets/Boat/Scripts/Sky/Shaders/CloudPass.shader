@@ -282,7 +282,7 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma vertex Vert
             #pragma fragment Wander
 
-            static const float WanderEased = 350.0;
+            static const float WanderEased = 1500.0;
 
             float4 Wander(Varyings i) : SV_Target
             {

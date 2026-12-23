@@ -221,6 +221,7 @@ Scripts/City/Game/Shaders/CityWindows.shader middle
 Scripts/Land/Shaders/PatchCells.compute       middle
 Scripts/Sky/Shaders/Bolt.shader              sky
 Scripts/Sky/Shaders/CloudPass.shader         sky
+Scripts/Sky/Shaders/PeakCap.shader           far
 Scripts/Air/Shaders/CloudShadow.hlsl         sky
 Scripts/Far/Shaders/FarCap.shader            far
 Scripts/Far/Shaders/FarIsland.shader         far middle
