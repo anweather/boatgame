@@ -13,7 +13,7 @@ public sealed class VillageEye
     readonly float[] depth;
     readonly Vector3 eye, forward, right, up;
     readonly float focal;
-    static readonly Vector3 Sun = new Vector3(-0.45f, 0.75f, -0.5f).normalized;
+    public Vector3 sun = new Vector3(-0.45f, 0.75f, -0.5f).normalized;
     static readonly Color Haze = new(0.74f, 0.8f, 0.86f), Sea = new(0.2f, 0.36f, 0.45f);
 
     public VillageEye(Vector3 eye, Vector3 at, int width, int height, float zoom)
@@ -57,7 +57,7 @@ public sealed class VillageEye
         if (n.sqrMagnitude < 1e-12f) return;
         n = n.normalized;
         if (Vector3.Dot(n, eye - a) < 0f) n = -n;
-        float light = lit ? 0.5f + 0.5f * Mathf.Max(0f, Vector3.Dot(n, Sun)) : 1f;
+        float light = lit ? 0.5f + 0.5f * Mathf.Max(0f, Vector3.Dot(n, sun)) : 1f;
         var pa = Project(a);
         var pb = Project(b);
         var pc = Project(c);
