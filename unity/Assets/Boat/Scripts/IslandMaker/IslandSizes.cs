@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The islands' sizes (D63), given once the sea is laid out (D33) and its five cities' islands are known: a square of the big lands keeps one island of its cluster, made large, huge, broad or vast; a lone island anywhere else takes its class from the roll it already had, against shares with fewer islets and more of the big; an archipelago keeps its cluster as it was laid. A city's island, and the one passed over for a city nearer home, is left as it was laid and has its square to itself, to grow in (CityIslands). An island made bigger stays where it stood but for what it needs to keep inside its square, off the hand-made islands and off the straight way from home to the nearest city, and takes the next class down until it does; it never holds a great city, so the cities stay where they were. A biome that carries no hills, and the sleeping giant, are never broad or vast.
+// The islands' sizes (D63), given once the sea is laid out (D33) and its five cities' islands are known: a square of the big lands keeps one island of its cluster, made large, huge, broad or vast; a lone island anywhere else takes its class from the roll it already had, against shares with fewer islets and more of the big; an archipelago keeps its cluster as it was laid, and so do home's waters, the raft's reach round home (HomeWaters), where the first asks and the first voyages are paced. A city's island, and the one passed over for a city nearer home, is left as it was laid and has its square to itself, to grow in (CityIslands). An island made bigger stays where it stood but for what it needs to keep inside its square, off the hand-made islands and off the straight way from home to the nearest city, and takes the next class down until it does; it never holds a great city, so the cities stay where they were. A biome that carries no hills, and the sleeping giant, are never broad or vast.
 public static class IslandSizes
 {
-    public const float WayClear = 400f, CityRoom = 3400f, VastApart = 14000f;
+    public const float WayClear = 400f, CityRoom = 3400f, HomeWaters = 12000f, VastApart = 14000f;
     public const int Salt = 95;
 
     static readonly (IslandScale scale, float below)[] Lone =
@@ -53,7 +53,7 @@ public static class IslandSizes
             if (!city && alone.Contains(new Vector2Int(p.i, p.j))) continue;
             if (!city && p.sea == Seascape.BigLands && p.k > 0) continue;
             given.Add(p);
-            if (city || p.sea == Seascape.Archipelago) continue;
+            if (city || p.sea == Seascape.Archipelago || World.Distance(p.centre, home) < HomeWaters) continue;
             var want = p.sea == Seascape.BigLands ? Of(InBigLands, Seeded.Unit(worldSeed, p.key, Salt)) : Of(Lone, Seeded.Plan(p.recipe.seed, 20));
             Resize(p, want, towns, home, port, vast);
         }

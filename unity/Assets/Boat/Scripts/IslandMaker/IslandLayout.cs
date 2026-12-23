@@ -28,6 +28,8 @@ public static class IslandLayout
 
     public static Seascape SeaOf(int worldSeed, int i, int j) => Seas(worldSeed).TryGetValue(new Vector2Int(i, j), out var s) ? s : Seascape.Open;
 
+    static bool InTheCanoesReach(Vector2Int at) => World.Distance(WorldSites.Middle(at), World.HomeCentre) < WorldSites.HomeCityWithinKm * 1000f + IslandRecipe.Square * 0.5f;
+
     static float Pattern(int worldSeed, int i, int j)
     {
         float cell = PatternKm * 1000f;
@@ -58,7 +60,7 @@ public static class IslandLayout
             {
                 float rank = n / (float)all.Count;
                 var at = all[n].at;
-                made[at] = Mathf.Abs(at.x) <= 1 && Mathf.Abs(at.y) <= 1 ? Seascape.Scattered : rank < OpenShare ? Seascape.Open : rank >= 1f - ArchipelagoShare ? Seascape.Archipelago : rank >= 1f - CrowdedShare ? Seascape.BigLands : Seascape.Scattered;
+                made[at] = Mathf.Abs(at.x) <= 1 && Mathf.Abs(at.y) <= 1 ? Seascape.Scattered : rank < OpenShare ? Seascape.Open : rank >= 1f - ArchipelagoShare ? Seascape.Archipelago : rank >= 1f - CrowdedShare ? (InTheCanoesReach(at) ? Seascape.Archipelago : Seascape.BigLands) : Seascape.Scattered;
             }
             seas[worldSeed] = made;
             return made;

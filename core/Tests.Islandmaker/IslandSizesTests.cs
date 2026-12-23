@@ -1,4 +1,4 @@
-// The islands' sizes (D63): over seeds 1 to 20 the classes hold their shares, archipelagos are a minority of the islands, every city's island but a trade city's has CityIslands.LandLeast of land or more and the cities stand where the sea as first laid put them; no big island's land leaves its square or comes within 250 m of another's or within 400 m of the straight way from home to the nearest city; and a vast island has a landing on more than one side, an anchorage, many hills, ground the sea cannot be seen from, streams that join and run down to the sea, more sites than a large one, and is the same each time.
+// The islands' sizes (D63): over seeds 1 to 20 the classes hold their shares, archipelagos are a minority of the islands, every city's island but a trade city's has CityIslands.LandLeast of land or more and the cities stand where the sea as first laid put them; no big island's land leaves its square or comes within 250 m of another's or within 400 m of the straight way from home to the nearest city; and a vast island has a landing on more than one side, an anchorage, many hills, ground the sea cannot be seen from, streams that join and run down to the sea, more sites than a large one, and is the same each time; the waters within a raft's reach of home stay as they were laid, and no island within the canoe's reach is taken away but a city's neighbours in its square.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -33,7 +33,7 @@ public class IslandSizesTests
                 counts[p.recipe.scale] = counts.TryGetValue(p.recipe.scale, out var n) ? n + 1f : 1f;
             }
         TestContext.Out?.WriteLine($"{all / Seeds:0} islands a world, {100f * crowded / all:0}% in archipelagos; " + string.Join(", ", counts.OrderBy(k => k.Key).Select(k => $"{k.Key} {k.Value / Seeds:0.0}")));
-        Assert.Less(crowded / all, 0.42f, "archipelagos are a minority of the islands");
+        Assert.Less(crowded / all, 0.45f, "archipelagos are a minority of the islands");
         Assert.Less((counts[IslandScale.Islet] + counts[IslandScale.Small]) / all, 0.4f);
         Assert.That(counts[IslandScale.Broad] / Seeds, Is.InRange(16f, 24f));
         Assert.That(counts[IslandScale.Vast] / Seeds, Is.InRange(5f, 10f));
@@ -75,6 +75,18 @@ public class IslandSizesTests
                         Assert.GreaterOrEqual(World.Distance(o.centre, p.centre), o.recipe.LandReach + p.recipe.LandReach + IslandLayout.Apart - 1f, $"seed {seed}: {p.key} and {o.key}");
             }
         }
+    }
+
+    [Test]
+    public void TheWatersRoundHomeKeepTheirIslands()
+    {
+        for (int seed = 1; seed <= Seeds; seed++)
+            foreach (var p in WorldOf(seed).placed)
+            {
+                float d = World.Distance(p.centre, World.HomeCentre);
+                if (d < IslandSizes.HomeWaters) Assert.IsFalse(p.resized, $"seed {seed}: {p.key} is within the raft's reach of home");
+                if (d < WorldSites.HomeCityWithinKm * 1000f) Assert.AreNotEqual(Seascape.BigLands, IslandLayout.SeaOf(seed, p.i, p.j), $"seed {seed}: {p.key} stands where a cluster would have been a stepping stone");
+            }
     }
 
     [Test]
