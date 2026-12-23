@@ -36,3 +36,5 @@ When the PC has taken stack/1223-story-on-play into develop, merge develop here 
 CHANGED (13:55): **take feature/words-that-stand-out (52b15a409) in place of feature/village-in-all-weathers.** It holds the village's weather already, 31 files merged by hand, and on top of it the words that stand out and the arm's length: one join for two. If you have joined the weather by yourself already, keep yours and merge this one after it.
 Watch one thing in any case: light through leaves and wet walls both used one hidden slot of the kit's material (_ClearCoatMask). The leaves have _DetailNormalMapScale there now. With both on one slot wet towns glow like leaves.
 And two decisions: -whales goes on the list that -all-new turns on. The somebody-knows branch (feature/second-evenings-in-play, b69cea09b) and the ship on the slip stand on stack/1223-story-on-play, not on this one: leave them; they are joined there, after the PC has taken that one.
+
+READY (13:55): feature/1563-coins-and-a-hand (bc9c32ce6): purses, coins in an open palm, a job from somebody's hand. It needs no scene and no material. After the words.
