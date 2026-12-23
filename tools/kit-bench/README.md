@@ -46,7 +46,7 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
   `BENCH_SONG=4,13.2,0` has them sing the old song (`FireSung`; from 18.6 on the clock): the lines the village has, the second of the
   song, and the days since their singers came, who are laid too with what they brought; its lines' seconds are printed by the meshes' program.
   `BENCH_STORM=300` puts the hour at so many seconds after the great storm struck home, its people in the lee of the hill (`HomeStormLife`); the village as it left it
-  is the places `home-village-eye` and `home-village-after`, whose people come down at a quarter to seven unless told otherwise.
+  is the places `home-village-eye` and `home-village-after`, whose people come down at first light unless told otherwise.
   `--film frames,a second,from` draws the real ones moving, so many pictures from so many seconds after the hour
   (`docs/design/studies/149-villages-alive/film.mjs` joins them).
 - `--figure x,z[,up[,turn[,pose]]]`, as often as wanted, one more; the

@@ -120,7 +120,7 @@ public sealed class HomeVillageRuin
     public const float Roughens = 35f, RoughMost = 0.22f, HomesHide = 0.4f, HomesReach = 8f, HillHides = 0.6f, HillFrom = 0.05f, HillFull = 0.3f, HillLooks = 400f, HigherBlows = 0.012f, StandsHigh = 2.4f, WindMade = 30f, WideMade = 6.2f;
     public const float ReedStands = 0.96f, WovenStands = 0.78f, OpenStands = 0.62f, StiltsStand = 0.92f, PlatformStands = 1.05f, AgeTakes = 0.35f, MendedGives = 0.1f;
     public const float TornFrom = 1f, BareFrom = 1.22f, DownFrom = 1.5f, WetBare = 0.2f, WetDown = 0.9f, WetStrains = 0.25f;
-    public const float PalmsWithin = 70f, BoardLong = 1.2f, RefugeFrom = 60f, RefugeTo = 800f, RefugeOverSea = 6f, RefugeSlope = 0.35f, InBefore = 600f, Apart = 1.2f, GrownWalk = 1.2f, SlowWalk = 0.8f, HouseholdsApart = 45f;
+    public const float PalmsWithin = 70f, BoardLong = 1.2f, RefugeFrom = 60f, RefugeTo = 800f, RefugeOverSea = 6f, RefugeSlope = 0.35f, InBefore = 600f, Apart = 1.2f, GrownWalk = 1.2f, SlowWalk = 0.8f, HouseholdsApart = 45f, DownApart = 8f;
     public const float DownAtOnce = 2f, TiredTakes = 0.35f, TornKeeps = 0.45f, BareKeeps = 0.3f, RackedFalls = 0.1f, WearFrom = 0.7f, PalmStands = 0.83f;
     public const float AcrossFrom = 0.6f, AcrossMost = 100f, WaitsInTheEye = 10f, Runs = 5.6f, GetsUp = 20f, Spare = 4f, Creeps = 0.35f, BackHides = 0.5f, BackBorne = 0.68f, BackBorneSitting = 0.85f, CrestGives = 1.6f, CrestMost = 1.6f, WetGrip = 0.4f, SlopeCounts = 0.15f, ArmHelps = 1.5f, TooShort = 12f, OldSlowest = 0.6f, OldQuickest = 1f, NearestLate = 50f;
     public const int Salt = 15260;
@@ -369,7 +369,7 @@ public sealed class HomeVillageRuin
             for (int n = 0; n < h.household.People + staying.Count; n++)
             {
                 int i = people.Count;
-                float arrives = -InBefore - (order.Count - 1 - k) * HouseholdsApart, starts = storm.Over + SeaFalls + k * HouseholdsApart;
+                float arrives = -InBefore - (order.Count - 1 - k) * HouseholdsApart, starts = storm.Over + SeaFalls + k * DownApart;
                 var p = new HomeSheltered
                 {
                     hut = h.index, age = n >= h.household.People ? staying[n - h.household.People] : n < h.household.grown ? HomeAge.Grown : n < h.household.grown + h.household.old ? HomeAge.Old : HomeAge.Child,

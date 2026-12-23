@@ -73,7 +73,7 @@ public class HomeStormLifeTests
     [Test]
     public void NobodyJumpsFromPlaceToPlace()
     {
-        foreach (float from in new[] { -1500f, -400f, 700f, Down - 330f })
+        foreach (float from in new[] { -1500f, -400f, 700f, Down - 235f })
         {
             var (alive, _) = DayOf(from);
             foreach (var p in alive.life.people)
@@ -92,7 +92,7 @@ public class HomeStormLifeTests
     [Test]
     public void InTheMorningTheFireIsMendedFirstAndEverybodyHasSomethingToDo()
     {
-        var (alive, day) = DayOf(Down - 7f * 50f);
+        var (alive, day) = DayOf(Down - 4.7f * 50f);
         float first = float.PositiveInfinity;
         int firstWho = -1;
         foreach (var p in alive.life.people)
@@ -104,7 +104,7 @@ public class HomeStormLifeTests
             firstWho = p.index;
         }
         Assert.AreEqual(HomeCast.Ratasen, firstWho);
-        float at = 9.5f * alive.secondsAnHour;
+        float at = 11f * alive.secondsAnHour;
         var folk = alive.life.people.Select(p => (p, n: alive.life.Now(p, at))).ToList();
         Assert.IsTrue(folk.All(f => f.n.seen), "all of them, seen and counted");
         foreach (var (p, n) in folk) Assert.AreNotEqual(FaceShape.Smile, n.act.look, $"{p.name} {n.act.name}");
@@ -122,7 +122,7 @@ public class HomeStormLifeTests
     [Test]
     public void ThatEveningTheyAreAtTheFireAndSleepUnderARoof()
     {
-        var (alive, _) = DayOf(Down - 7f * 50f);
+        var (alive, _) = DayOf(Down - 4.7f * 50f);
         int at = alive.life.people.Count(p => alive.life.Now(p, 19.3f * alive.secondsAnHour) is { seen: true, walks: false } n && (new Vector2(n.at.x, n.at.z) - plan.site.middle).magnitude < 7f);
         Assert.GreaterOrEqual(at, 18);
         foreach (var h in plan.huts.Where(h => h.household.People > 0)) Assert.IsTrue(after.ruin.buildings[HomeStormLife.SleepsIn(after, h.index)].Roofed, h.name);

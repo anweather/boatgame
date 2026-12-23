@@ -75,7 +75,7 @@ public sealed class FolkLaid
         return laid;
     }
 
-    const float ComesDownAt = 6.75f;
+    const float ComesDownAt = 4.7f;
 
     static float MorningAt(HomeVillageAfter after, float hour, float secondsAnHour) => after.ruin.people.Min(p => p.comesDown) + (hour - ComesDownAt) * secondsAnHour;
 
