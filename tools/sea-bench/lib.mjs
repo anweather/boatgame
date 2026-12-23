@@ -28,7 +28,7 @@ const bandScale = [0.2820, 0.3256, 0.3256, 0.3256, 0.2730, 0.2730, 0.0788, 0.273
 const belowKept = 0.15;
 const luma = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 
-export function skyLight(pictures, side) {
+export function skyLight(pictures, side, shadeKept = 1) {
   const sums = Array.from({ length: 9 }, () => [0, 0, 0]), below = [0, 0, 0];
   let weight = 0;
   pictures.forEach((data, f) => {
@@ -48,7 +48,7 @@ export function skyLight(pictures, side) {
       }
   });
   const whole = sums[0].map((v, c) => v + below[c] * 0.282095 * (1 - belowKept)), left = luma(sums[0]);
-  const norm = ((4 * Math.PI) / weight) * (left > 1e-6 ? luma(whole) / left : 1);
+  const norm = ((4 * Math.PI) / weight) * (left > 1e-6 ? (luma(whole) / left) ** shadeKept : 1);
   const s = sums.map((v, k) => v.map((x) => x * norm * bandScale[k]));
   const out = { unity_SHC: [s[8][0], s[8][1], s[8][2], 1] };
   ['r', 'g', 'b'].forEach((name, c) => {
@@ -105,4 +105,13 @@ export function halves(bytes) {
     const h = bytes.readUInt16LE(i * 2), power = (h >> 10) & 31, rest = h & 1023;
     return (h & 0x8000 ? -1 : 1) * (power ? 2 ** (power - 15) * (1 + rest / 1024) : 2 ** -24 * rest);
   });
+}
+
+export function sprayFades(sprayCs, tornCs) {
+  const said = (text, name) => {
+    const found = new RegExp(`\\b${name}\\s*=\\s*([\\d.]+)f`).exec(text);
+    return found ? Number(found[1]) : 0;
+  };
+  const own = [said(sprayCs, 'sprayClear'), said(sprayCs, 'sprayFull'), 0, 0], from = said(sprayCs, 'mistFrom');
+  return { spray: own, torn: own, drift: [said(sprayCs, 'spindriftClear'), said(sprayCs, 'spindriftFull'), 0, 0], mist: [from * 0.75, from * 0.5, 0, 0], veils: [from * 0.75, from * 0.5, 0, 0], puffs: [said(tornCs, 'PuffClear'), said(tornCs, 'PuffFull'), 0, 0] };
 }
