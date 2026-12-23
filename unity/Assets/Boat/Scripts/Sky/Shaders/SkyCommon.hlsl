@@ -54,6 +54,7 @@ bool SeaOfCloudSeen()
 }
 float4 _CloudGold;
 float4 _CloudRim;
+float4 _SunsetBlue;
 TEXTURE2D(_CloudCeilings); SAMPLER(sampler_CloudCeilings);
 float _SeaLevel;
 float3 _SunDirection, _SunColor;
@@ -400,6 +401,12 @@ float3 SkyDeepened(float3 c)
     return c * pow(t, _SkyDeep.x) * pow(share, _SkyDeep.y * (1.0 - t));
 }
 
+float3 SkyTinted(float3 d, float3 sun)
+{
+    float toward = saturate(dot(d, sun));
+    return lerp(_SunColor.rgb, dot(_SunColor.rgb, Lum), _SunsetBlue.x * (1.0 - toward * toward));
+}
+
 static const float3 HazeNeutral = float3(0.8, 0.86, 0.93);
 static const float HazeNeutralShare = 0.9, HazeNeutralTo = 0.16;
 
@@ -407,7 +414,7 @@ float3 Atmosphere(float3 d, float3 sun, float disc)
 {
     float3 through;
     float3 air = OverTheHorizon(d);
-    float3 unheld = AirSkyFromTable(air, sun, through) * _SkyExposure * _SunColor;
+    float3 unheld = AirSkyFromTable(air, sun, through) * _SkyExposure * SkyTinted(air, sun);
     float3 col = UnderWhite(SkyDeepened(unheld));
     [branch] if (_CloudFluff > 0.0) col = lerp(col, dot(col, Lum) * HazeNeutral, HazeNeutralShare * saturate(_CloudFluff) * smoothstep(0.15, 0.45, sun.y) * (1.0 - smoothstep(0.0, HazeNeutralTo, air.y)));
     float low = 1.0 - saturate(sun.y / SunLowFrom);

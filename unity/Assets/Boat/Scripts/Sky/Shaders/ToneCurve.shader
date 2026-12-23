@@ -16,10 +16,18 @@ Shader "Hidden/Boat/Tone Curve"
 
             float _ToneKnee;
             float _ToneWhiteSpread;
+            float4 _SunsetBlue;
+            static const float Richer = 1.4;
 
             half4 Frag(Varyings input) : SV_Target
             {
                 float3 c = max(SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, input.texcoord).rgb, 0.0);
+                float share = saturate(dot(c, float3(0.2126, 0.7152, 0.0722)) / max(_SunsetBlue.z, 1e-3));
+                [branch] if (_SunsetBlue.y > 0.0)
+                {
+                    float3 spread = pow(max(c / max(max(c.r, max(c.g, c.b)), 1e-5), 1e-4), _SunsetBlue.y * Richer * (1.0 - share));
+                    c *= spread * max(pow(max(share, 1e-5), _SunsetBlue.y), _SunsetBlue.w);
+                }
                 float m = max(c.r, max(c.g, c.b));
                 float k = _ToneKnee;
                 float held = m <= k ? m : k + (1.0 - k) * (1.0 - exp(-(m - k) / (1.0 - k)));
