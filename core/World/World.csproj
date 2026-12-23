@@ -66,6 +66,7 @@
     <Compile Include="$(Game)Sky/WeatherCells.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/Storms.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/RuiningStorm.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/LastVoyage.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/RuinSaved.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/StormShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/StormLine.cs" Link="Game/%(Filename)%(Extension)" />

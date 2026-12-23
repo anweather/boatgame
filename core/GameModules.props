@@ -247,6 +247,7 @@
     <GameModuleFile Include="$(Game)Goals/PlayedCrew.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Provisions.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/QuaySong.cs"                                    Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/RuinBegins.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Settlement.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Shipyard.cs"                                    Module="goals" />
     <GameModuleFile Include="$(Game)Goals/SongKeeping.cs"                                 Module="goals" />
@@ -859,6 +860,7 @@
     <GameModuleFile Include="$(Game)Sky/ForestCap.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/GlowLook.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/LandAndSeaBreeze.cs"                              Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/LastVoyage.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/MoonSilver.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/NightStars.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PaceSettings.cs"                                  Module="sky" />

@@ -1,4 +1,4 @@
-// One crew's whole story of the old song (docs/design/studies/ship-to-the-door.md), behind SongPieces.Flag, off: which lines it has (SongHeard), who sits on their bundle by its gangway, who came home with it and on which day, whether it has stood at the Evening Door, how often it has been home since the song was whole, and which evening the village last sang and how much of it. The machine that decides changes it and hands the others its Text, which is the save's too; an older save has none and reads as a crew that has heard nothing.
+// One crew's whole story of the old song (docs/design/studies/ship-to-the-door.md), behind SongPieces.Flag, off: which lines it has (SongHeard), who sits on their bundle by its gangway, who came home with it and on which day, whether it has stood at the Evening Door, how often it has been home since the song was whole, which evening the village last sang and how much of it, and when the great storm was given its beginning (RuinBegins). The machine that decides changes it and hands the others its Text, which is the save's too; an older save has none and reads as a crew that has heard nothing.
 using System.Collections.Generic;
 using System.Globalization;
 
@@ -18,6 +18,7 @@ public sealed class SongStory
     public int CallsWithItWhole { get; private set; }
     public int SungOn { get; private set; } = Nobody;
     public int SungLines { get; private set; }
+    public double StormGivenAt { get; private set; }
 
     public SongStory(List<SongKeeper> keepers)
     {
@@ -102,13 +103,18 @@ public sealed class SongStory
 
     public void SangAtTheFire(int place) => newAtTheFire.Remove(place);
 
+    public void StormIsGiven(double world)
+    {
+        if (StormGivenAt <= 0.0) StormGivenAt = world;
+    }
+
     static string Say(int v) => v.ToString(CultureInfo.InvariantCulture);
 
     public string Text()
     {
         var home = new List<string>();
         foreach (var h in homeOn) home.Add($"{Say(h.Key)}@{Say(h.Value)}{(newAtTheFire.Contains(h.Key) ? "@new" : "")}");
-        return string.Join(Between.ToString(), First, Heard.Text(), string.Join(" ", home), Say(Waits), SeenTheDoor ? "1" : "0", Say(CallsWithItWhole), Say(SungOn), Say(SungLines));
+        return string.Join(Between.ToString(), First, Heard.Text(), string.Join(" ", home), Say(Waits), SeenTheDoor ? "1" : "0", Say(CallsWithItWhole), Say(SungOn), Say(SungLines), StormGivenAt.ToString("R", CultureInfo.InvariantCulture));
     }
 
     public static bool TryRead(string text, List<SongKeeper> keepers, out SongStory story)
@@ -116,8 +122,8 @@ public sealed class SongStory
         story = new SongStory(keepers);
         if (string.IsNullOrEmpty(text)) return true;
         var parts = text.Split(Between);
-        if (parts.Length != 8 || parts[0] != First || !Number(parts[3], out int waits) || !Number(parts[5], out int calls) || !Number(parts[6], out int sungOn) || !Number(parts[7], out int sungLines)) return false;
-        var read = new SongStory(keepers) { Heard = SongHeard.Read(parts[1], keepers), Waits = waits, SeenTheDoor = parts[4] == "1", CallsWithItWhole = calls, SungOn = sungOn, SungLines = sungLines };
+        if (parts.Length != 9 || parts[0] != First || !Number(parts[3], out int waits) || !Number(parts[5], out int calls) || !Number(parts[6], out int sungOn) || !Number(parts[7], out int sungLines) || !double.TryParse(parts[8], NumberStyles.Float, CultureInfo.InvariantCulture, out double given)) return false;
+        var read = new SongStory(keepers) { Heard = SongHeard.Read(parts[1], keepers), Waits = waits, SeenTheDoor = parts[4] == "1", CallsWithItWhole = calls, SungOn = sungOn, SungLines = sungLines, StormGivenAt = given };
         foreach (var part in parts[2].Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries))
         {
             var at = part.Split('@');

@@ -101,6 +101,7 @@ public sealed class SongInPlay : MonoBehaviour
             changed = true;
             Debug.Log("SONG " + Told.Text().Replace('\n', '|'));
         }
+        if (Told.story.StormGivenAt > 0.0 && !RuiningStorm.Begun(Pace.Settings)) Pace.Use(RuiningStorm.Begin(Pace.Settings, Told.story.StormGivenAt));
         if (!Shared.Together || !changed && !GameClock.Reached(nextTell)) return;
         changed = false;
         nextTell = GameClock.Next(TellsEvery);

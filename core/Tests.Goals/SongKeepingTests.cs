@@ -8,7 +8,7 @@ public class SongKeepingTests
     const int Yard = 11, Second = 12, Third = 13, Fourth = 14, Fifth = 15;
     const double Day = 1200.0;
 
-    sealed class Played
+    public sealed class Played
     {
         public readonly List<SongKeeper> keepers;
         public SongKeeping keeping;
@@ -48,9 +48,8 @@ public class SongKeepingTests
         public void Saved()
         {
             Assert.IsTrue(SongStory.TryRead(Story.Text(), keepers, out var story));
-            var fire = keeping.told.fire;
             keeping = new SongKeeping(new SongTold(story), metres);
-            if (fire != null) seen.evening = seen.evening;
+            Step();
         }
 
         public void AtSea()
@@ -260,7 +259,9 @@ public class SongKeepingTests
         p.Until(10f, true);
         p.AtHome();
         Assert.IsTrue(p.Story.Heard.SaysWhereToSail);
+        Assert.AreEqual(0.0, p.Story.StormGivenAt);
         Assert.AreEqual("axxx", p.Evening(), "evening 6: the song is sung to its end");
+        Assert.Greater(p.Story.StormGivenAt, 0.0, "that night the swell comes in with no wind behind it");
         Assert.AreEqual(-1, p.keeping.NextFrom(Named("Kar")));
         Assert.AreEqual(-1, p.keeping.told.said[Named("Kar")].about);
         Assert.AreEqual(3, p.Story.HomeOn.Count);

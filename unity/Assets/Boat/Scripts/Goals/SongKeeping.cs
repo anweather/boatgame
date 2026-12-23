@@ -22,6 +22,7 @@ public sealed class SongKeeping
     readonly Dictionary<int, int> asked = new();
     double earFrom = double.PositiveInfinity;
     bool away, wasAshore, looked;
+    int ashoreSince = -1;
 
     public SongStory Story => told.story;
 
@@ -47,20 +48,32 @@ public sealed class SongKeeping
     public bool Step(SongSeen s)
     {
         bool changed = Home(s) | Quay(s) | Fire(s) | Raised(s);
+        changed |= Storm(s);
         if (!s.atTheDoor || Story.SeenTheDoor) return changed;
         Story.LandsAtTheDoor();
+        return true;
+    }
+
+    bool Storm(SongSeen s)
+    {
+        if (Story.StormGivenAt > 0.0 || ashoreSince < 0 || !s.ashoreAtHome || !RuinBegins.Now(Story)) return false;
+        bool sung = Story.SungOn == s.evening && !Story.SingsTonight(s.evening) && told.fire == null;
+        if (!(sung || s.hour >= FireTo || s.evening > ashoreSince)) return false;
+        Story.StormIsGiven(s.world);
         return true;
     }
 
     bool Home(SongSeen s)
     {
         if (s.farFromHome || !looked && !s.ashoreAtHome) away = true;
+        if (!looked && s.ashoreAtHome) ashoreSince = s.evening;
         looked = true;
         bool lands = s.ashoreAtHome && (!wasAshore && away || Story.Heard.Aboard.Count > 0);
         wasAshore = s.ashoreAtHome;
         if (!lands) return false;
         away = false;
         foreach (int place in Story.LandsAtHome(s.day)) Does(place, SingerDoes.ComesAshore, s.world);
+        ashoreSince = s.evening;
         return true;
     }
 

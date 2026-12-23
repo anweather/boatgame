@@ -88,7 +88,12 @@ public static class GuestThings
         foreach (float y in new[] { 0.14f, 0.58f }) r.Add(SolidShape.Round, CityLooks.Rope, new Vector3(0f, y, 0f), new Vector3(0.53f, 0.05f, 0.53f), Quaternion.identity);
         r.Add(SolidShape.Dome, CityLooks.SaltWhite, new Vector3(0f, 0.74f, 0f), new Vector3(0.42f, 0.08f, 0.42f), Quaternion.identity);
         r.Add(SolidShape.Box, CityLooks.Mat, new Vector3(0.72f, 0.02f, 0f), new Vector3(0.7f, 0.03f, 0.9f), Turned(8f));
-        for (int k = 0; k < 4; k++) StiltParts.Fish(r, new Vector3(0.52f + 0.13f * k, 0.07f, 0.02f * k), 0.34f, 4f * k, CityLooks.Stockfish);
+        for (int k = 0; k < 4; k++)
+        {
+            var fish = new Vector3(0.5f + 0.14f * k, 0.06f, 0.02f * k);
+            r.Add(SolidShape.Smooth, CityLooks.Stockfish, fish, new Vector3(0.1f, 0.04f, 0.3f), Turned(4f * k));
+            r.Add(SolidShape.Pyramid, CityLooks.Stockfish, fish - Vector3.forward * 0.17f, new Vector3(0.09f, 0.08f, 0.02f), Turned(4f * k, 90f));
+        }
     }
 
     static void Reed(KitRecipe r, int days)

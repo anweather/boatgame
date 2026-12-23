@@ -86,7 +86,7 @@ public class SongStoryTests
         Assert.IsTrue(SongStory.TryRead(null, Keepers, out var none));
         Assert.IsTrue(SongStory.TryRead("", Keepers, out none));
         Assert.AreEqual(0, none.Heard.Known);
-        foreach (var broken in new[] { "song1", "song2;;;-1;0;0;-1;0", "song1;;12@x;-1;0;0;-1;0", "song1;;;-1;0;0;-1;z" })
+        foreach (var broken in new[] { "song1", "song2;;;-1;0;0;-1;0;0", "song1;;12@x;-1;0;0;-1;0;0", "song1;;;-1;0;0;-1;z;0", "song1;;;-1;0;0;-1;0;x" })
         {
             Assert.IsFalse(SongStory.TryRead(broken, Keepers, out var s), broken);
             Assert.AreEqual(0, s.Heard.Known);
