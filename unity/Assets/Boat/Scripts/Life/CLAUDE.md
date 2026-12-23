@@ -68,6 +68,14 @@ the scripted clock it asks in the frame, as before. The reef does the same since
 islands near the view (`IslandPlan.Near`) is made on a worker and taken up when done (`Reef.looking`); under the
 scripted clock in the frame.
 
+## Things adrift (behind `-land-litter` and `-slack-weed`)
+
+Land's litter (#1127) and slack weed (#1324), toward W19 (#784): `LandLitter` and `LitterRound` (a treed island's litter, and what
+of it lies near an eye), `SlackWeedField` (weed between two wind belts), `AdriftShapes` (their shapes), all plain; `AdriftDrawn`
+sets them on the sea and draws them, one instanced draw a kind, from a copy of the birds' material (kept in a build, see
+above). Made only when a switch is given. The litter's paths are found on a worker, as the schools are. Numbers and how to
+see it: `docs/research/experiments/1127-land-litter/README.md` and `1324-slack-weed/README.md`, "The game half".
+
 ## The reef
 
 `Reef`: what grows on the sea bed round an island: coral on rocks, sea fans,

@@ -198,3 +198,56 @@ mats and need fewer pieces, so start with rows.
 - Low sun, foam, glitter and the sea's colour are Unity's.
 - Only one edge (x = 0) was cut across. The edge wanders about ±3 km round the world, but that does not change the
   profile.
+
+## The game half
+
+Built with #1127's, as one small system of drifting pieces, toward W19 (#784). The word is **slack weed** (the glossary).
+
+- `unity/Assets/Boat/Scripts/Life/AdriftPieces.cs`: the kinds (how high each stands, its colour) and one piece.
+- `unity/Assets/Boat/Scripts/Life/SlackWeedField.cs`: the rule, ported from `SlackWeed`: the rows, the fronds, coconuts and planks,
+  and the fading thickness. It lays the trial's pieces (491 of 491 the same in place and size). The round mats and the
+  "held" thickness were not ported.
+- `unity/Assets/Boat/Scripts/Life/AdriftShapes.cs`: the small shapes as plain points, 12 to 42 triangles a kind.
+- `unity/Assets/Boat/Scripts/Life/AdriftDrawn.cs`: the drawing, the same for this and #1127. It sets each piece on the sea
+  at its middle, tipped to the slope there, and makes one instanced draw a kind. Its material is a copy of the birds'
+  (`Bird.shader`), coloured a kind at a time, because a build keeps that one's instanced drawing. It has no shadows, no
+  wet shine and no cloud shadow.
+- Tests: `core/Tests.Life/SlackWeedTests.cs`, `core/Tests.Life/AdriftShapesTests.cs`.
+- Views: `tools/views/sea/e1324-slack-weed-views.txt`.
+
+**The switch:** `-slack-weed`, off by default. Off, the drawing is never made and nothing runs each frame. Its tidy-up is owed under
+#784 (`tools/work/prototypes.txt`).
+
+**One change from the trial:** a row 20 to 60 m long cannot ride the waves as one stiff thing, so each row is drawn as a line
+of clumps about 5 m long, each on the sea at its own point.
+
+**The numbers** (seed 1, the edge 6 km north of home):
+
+| from the belts' edge | 2.5 km | 2 km | 1.5 km | 1 km | 0.5 km | 0 |
+|---|---|---|---|---|---|---|
+| thickness, as in this page's table | 0 | 0.10 | 0.35 | 0.65 | 0.90 | 1 |
+
+| the views' places | outside (3.5 km) | the slack's edge (1.5 km) | inside (0 km) |
+|---|---|---|---|
+| pieces within 1.5 km (the most that are drawn) | 0 | 215 | 488 |
+| of them clumps of weed | 0 | 171 | 377 |
+
+The rule takes 0.006 to 0.05 ms a frame on a cloud machine, and 0.4 ms in a frame that enters a new 200 m cell. Setting
+the pieces on the sea and drawing them was not timed.
+
+**How to see it:** the two commands, off and on, are at the top of the views file. Take the pictures at 1920x1080 and look at
+them whole, because a smaller copy hides what is asked. The game's log (`game.log` in the pictures' folder) has a line
+beginning `ADRIFT` every five seconds: how many of each kind were drawn and what the rule took a frame.
+
+Look first at `inside-raft-w1-clear` and its film, then `inside-nest-w1-clear`. The views at the edge and inside stand where a
+row happens to lie 60 to 200 m ahead. From most places in the slack the nearest row is farther, so these flatter it. In the
+views outside, off and on should be the same.
+
+**Not checked:** nothing here has run in Unity. The drawing was only type-checked against stand-ins for Unity's types. Far
+off, the sea's mesh is coarse, so each piece is lifted 2 cm for every 100 m from the eye (a fifth of a pixel at most) to
+keep it from being buried. If flat pieces still vanish far off, look there first, before blaming their size. Pieces
+have no motion of their own for the screen's smoothing to follow, only the camera's.
+
+Also not done: the weed does not drift, as in the trial. It lies on every belts' edge, home's included.
+
+**Verdict: pending the Mac's pictures.**

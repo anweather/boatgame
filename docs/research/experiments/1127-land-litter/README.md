@@ -194,3 +194,60 @@ and draw only those within about 1.5 km of a camera. The word needs a glossary l
 - The cross-current case is made up (0.5 m/s added). At the forest island with seed 1, the belt's stream
   only starts 3 km downwind.
 - Whether the cloud cap stands out of the haze in the sky's drawing was not checked.
+
+## The game half
+
+Built with #1324's, as one small system of drifting pieces, toward W19 (#784).
+
+- `unity/Assets/Boat/Scripts/Life/AdriftPieces.cs`: the kinds (how high each stands, its colour) and one piece.
+- `unity/Assets/Boat/Scripts/Life/LandLitter.cs`: the rule for one island, ported from `LitterPlume`. For the same island
+  and currents it gives the trial's places to the bit (765 of 765 pieces).
+- `unity/Assets/Boat/Scripts/Life/LitterRound.cs`: the pieces within 1.5 km of an eye, from every treed island whose litter can
+  reach it.
+- `unity/Assets/Boat/Scripts/Life/AdriftShapes.cs`: the small shapes as plain points, 12 to 42 triangles a kind.
+- `unity/Assets/Boat/Scripts/Life/AdriftDrawn.cs`: the drawing, the same for this and #1324. It sets each piece on the sea
+  at its middle, tipped to the slope there, and makes one instanced draw a kind. Its material is a copy of the birds'
+  (`Bird.shader`), coloured a kind at a time, because a build keeps that one's instanced drawing. It has no shadows, no
+  wet shine and no cloud shadow.
+- Tests: `core/Tests.Life/LandLitterTests.cs`, `core/Tests.Life/AdriftShapesTests.cs`.
+- Views: `tools/views/sea/e1127-land-litter-views.txt`.
+
+**The switch:** `-land-litter`, off by default. Off, the drawing is never made and nothing runs each frame. Its tidy-up is owed under
+#784 (`tools/work/prototypes.txt`).
+
+**The numbers** (seed 1, the forest island, the rates as set above):
+
+| | 2 km | 4 km | 6 km | 8 km |
+|---|---|---|---|---|
+| pieces a km², the game's rule | 115 | 44 | 26 | 19 |
+| pieces a km², this page's table | 116 | 43 | 22 | 15 |
+
+The two differ a little because each island now draws its numbers from its own seed, so two islands do not shed alike,
+and the currents are gathered as the boats' are.
+
+| the views' places, from the downwind shore | 0.5 km | 2 km | 4 km |
+|---|---|---|---|
+| pieces within 1.5 km (the most that are drawn) | 399 | 369 | 157 |
+| of them ahead (90° toward land) within 100 / 300 / 600 m | 2 / 21 / 85 | 1 / 10 / 33 | 1 / 3 / 14 |
+
+The rule takes 0.005 to 0.04 ms a frame on a cloud machine. Finding the islands and their paths takes 0.6 to 0.8 s the
+first time and about 7 ms each half hour after or every 400 m sailed; that is done on a worker, so a frame never waits.
+Setting the pieces on the sea and drawing them was not timed.
+
+**How to see it:** the two commands, off and on, are at the top of the views file. Take the pictures at 1920x1080 and look at
+them whole, because a smaller copy hides what is asked. The game's log (`game.log` in the pictures' folder) has a line
+beginning `ADRIFT` every five seconds: how many of each kind were drawn and what the rule took a frame.
+
+Look first at `half-km-raft-w1-clear` and its film: the most pieces lie near there. Then `two-km-raft-w1-clear` and its film,
+which is the real question. If the first shows them and the second does not, litter tells of land only when land is
+already near.
+
+**Not checked:** nothing here has run in Unity. The drawing was only type-checked against stand-ins for Unity's types. Far
+off, the sea's mesh is coarse, so each piece is lifted 2 cm for every 100 m from the eye (a fifth of a pixel at most) to
+keep it from being buried. If flat pieces still vanish far off, look there first, before blaming their size. Pieces
+have no motion of their own for the screen's smoothing to follow, only the camera's.
+
+Also not done: a piece appears at the shore and is gone when it sinks, with no fading. Pieces do not run aground on
+another island. The litter follows the belts' own wind, not the wind of the hour.
+
+**Verdict: pending the Mac's pictures.**
