@@ -89,7 +89,7 @@ public sealed class TownInWorld : MonoBehaviour
 
     static Opened Open(string file, TownSpot spot)
     {
-        var town = TownKept.Read(file, () => GameClock.WorkerSeconds);
+        var town = TownKept.Read(file, () => GameClock.WorkerSeconds, TownHandsInWorld.On);
         var place = PlaceList.All.First(p => p.key == town.key);
         return new Opened { town = town, folk = town.folk.Select(f => new TownFolkMade(place, f)).ToArray(), corner = spot.CornerAt(town.land.sea), isle = new TownIsle(town.land) };
     }
@@ -299,6 +299,7 @@ public sealed class TownInWorld : MonoBehaviour
                 continue;
             }
             laying = null;
+            if (TownHandsInWorld.On) gameObject.AddComponent<TownHandsInWorld>().Begin(opening.Result.town, laid);
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "TOWN laid in {0:0.0} s, {1} solids", GameClock.RealFrameTime - laidFrom, laid.Solids));
             return;
         }

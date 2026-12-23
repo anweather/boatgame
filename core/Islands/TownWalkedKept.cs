@@ -261,6 +261,20 @@ public sealed class TownWalkedKept
 
     public bool Mine(TownFeet.Spot s) => mine.Contains(s.part);
 
+    public bool ComesTo(Vector3 at)
+    {
+        var there = feet.Near(at, 0.2f, 0.1f, 0.1f).Where(s => s.stands).ToList();
+        if (there.Count == 0 || there.Exists(Mine)) return false;
+        ushort part = there[0].part;
+        if (part == 0)
+        {
+            part = ++feet.part;
+            feet.SetDown(there[0].at, 0.05f, 0.05f);
+            feet.Walk();
+        }
+        return mine.Add(part);
+    }
+
     bool Come(Vector3 at, float within, float below, float above) => feet.Near(at, within, below, above).Any(Mine);
 
     static Vector3 World(Vector3 p, float frontage, bool mirrored, Vector3 corner, Quaternion turn) => corner + turn * (mirrored ? new Vector3(frontage - p.x, p.y, p.z) : p);

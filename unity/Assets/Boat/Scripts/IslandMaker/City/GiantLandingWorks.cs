@@ -588,7 +588,7 @@ public static class GiantLandingWorks
 
     public static void Fish(Grown g, Vector3 hook, float size, int number)
     {
-        g.Handled(HandWords.Fish, () =>
+        g.Handled(HandWords.Caught, () =>
         {
             CapGrowth.Rope(g, hook, hook - Vector3.up * 0.12f, 0f, 0.015f, 1);
             g.Sheet(8, 6, (i, j) =>

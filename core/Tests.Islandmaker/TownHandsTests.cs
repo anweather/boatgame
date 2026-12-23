@@ -8,8 +8,8 @@ public class TownHandsTests
 {
     static readonly Dictionary<string, (int ladders, int doors, int seats, int sounds, int goods)> Least = new()
     {
-        ["stilt-quarter"] = (41, 44, 200, 26, 200), ["rookery-landing"] = (0, 45, 36, 1, 600), ["mountain-village"] = (0, 0, 20, 0, 2),
-        ["cap-landing"] = (0, 57, 200, 4, 900), ["cone-landing"] = (0, 0, 150, 10, 340), ["giant-landing"] = (4, 40, 175, 40, 450), ["hulk-landing"] = (33, 42, 230, 6, 210), ["chalk-quarter"] = (1, 46, 300, 7, 580), ["fjord-town"] = (0, 126, 10, 0, 900),
+        ["stilt-quarter"] = (41, 44, 210, 34, 1000), ["rookery-landing"] = (0, 45, 36, 1, 600), ["mountain-village"] = (0, 0, 20, 0, 2),
+        ["cap-landing"] = (0, 57, 200, 4, 900), ["cone-landing"] = (0, 0, 150, 10, 340), ["giant-landing"] = (4, 40, 175, 40, 450), ["hulk-landing"] = (33, 42, 230, 7, 210), ["chalk-quarter"] = (1, 46, 300, 7, 580), ["fjord-town"] = (0, 126, 10, 0, 900),
     };
 
     static readonly Dictionary<string, int> NotClimbed = new() { ["giant-landing"] = 1 }, NotOpened = new() { ["hulk-landing"] = 3 };

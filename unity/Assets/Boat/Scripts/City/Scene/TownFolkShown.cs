@@ -23,6 +23,15 @@ public sealed class TownFolkShown : MonoBehaviour
     readonly List<Object> made = new();
     Material cloth;
 
+    public void Feet(List<Vector3> into, List<Vector3> heading)
+    {
+        foreach (var w in walkers)
+        {
+            into.Add(w.at.position);
+            heading.Add(w.heads);
+        }
+    }
+
     public IEnumerable<int> Laying(TownFolkMade folk)
     {
         var palette = new Texture2D(Mathf.Max(1, folk.palette.Count), 1, TextureFormat.RGBA32, false) { name = "The folk's colours", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };

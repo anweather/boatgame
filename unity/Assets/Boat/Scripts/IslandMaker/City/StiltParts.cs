@@ -598,7 +598,7 @@ public static class StiltParts
 
     public static void Fish(KitRecipe r, Vector3 hang, float size, float turn, string look)
     {
-        r.Handled(HandWords.Fish, () =>
+        r.Handled(HandWords.Caught, () =>
         {
             r.Begin(KitPart.Panel, look);
             var by = Quaternion.Euler(0f, turn, 0f);

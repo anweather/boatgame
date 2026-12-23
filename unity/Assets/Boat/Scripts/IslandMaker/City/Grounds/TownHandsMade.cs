@@ -6,7 +6,7 @@ using UnityEngine;
 // A town's hands gathered from the very recipes it is drawn from (KitMesh.Gathered): a recipe's ladders, its flights steep enough to need hands, its door leaves as they hang, its rests, the lowest steps of its stairs out of doors as seats, and what was marked where it was drawn (KitRecipe.Handled, HandWords). Whose each is comes from the household of the building it is in, or of the nearest within a yard's reach; what a bell or a drum means comes from where it hangs.
 public static class TownHandsMade
 {
-    public const float YardReach = 9f, Steepest = 1.5f, LeastClimb = 0.9f, LitWithin = 0.55f, SitsOnStep = 0.42f;
+    public const float YardReach = 9f, Steepest = 1.5f, LeastClimb = 0.9f, LitWithin = 0.55f, SitsOnStep = 0.42f, SquaresDrum = 0.8f;
 
     public static TownHands Of(MadePlace place, IReadOnlyList<Vector3> lights)
     {
@@ -167,7 +167,7 @@ public static class TownHandsMade
 
         void Seat(KitRest s) => into.seats.Add(new TownSeat { who = who, piece = s.piece ?? r.type, at = World(s.at), facing = Bearing(s.facing), pose = s.pose, takes = Mathf.Max(1, s.takes) });
 
-        TownMeans Means(string what)
+        TownMeans Means(string what, Vector3 big)
         {
             string t = r.type;
             if (what == HandWords.Gong) return TownMeans.Storm;
@@ -175,7 +175,7 @@ public static class TownHandsMade
             if (t == "dock") return TownMeans.Raft;
             if (t is "mooring post" or "ferry post") return TownMeans.Ferry;
             if (t is "halfway rest" or "the watch" or "watch" or "the lookout" or "the back's watch" || home?.kit == "watch") return TownMeans.Watch;
-            if (what == HandWords.Drum && (home?.household.people ?? 0) == 0) return TownMeans.Watch;
+            if (what == HandWords.Drum && Mathf.Max(big.x, big.y) > SquaresDrum) return TownMeans.Watch;
             return what == HandWords.ShellBell ? TownMeans.Door : TownMeans.Keepsake;
         }
 
@@ -184,7 +184,7 @@ public static class TownHandsMade
             var at = World(m.at);
             if (Array.IndexOf(HandWords.Sounds, m.what) >= 0)
             {
-                into.sounds.Add(new TownSounder { who = who, what = m.what, means = Means(m.what), at = at, size = m.size });
+                into.sounds.Add(new TownSounder { who = who, what = m.what, means = Means(m.what, m.size), at = at, size = m.size });
                 return;
             }
             float most = Mathf.Max(m.size.x, m.size.z);

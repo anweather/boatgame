@@ -68,6 +68,11 @@ public sealed class TownLaid : MonoBehaviour
         Done = true;
     }
 
+    public void Walkers(List<Vector3> into, List<Vector3> heading)
+    {
+        if (Done) folk[Hour].Feet(into, heading);
+    }
+
     public void Round(Vector3 eye)
     {
         if (grass != null) grass.Round(eye);

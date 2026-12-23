@@ -42,5 +42,10 @@ Sealed: only `Scripts/City/` and the Editor may name it (the lint).
   (the switch, the isle, the hours, the quay). Where its isle lies: `LandPlan/TownSpots.cs`.
 - **What a place says for itself** is in its line of the list (`MadePlace`): `glows`, `doorLamps`, `meets` (which looks stop a body), `wholeUnderfoot` (its plain
   shapes have no decks), `tall`, `quay` (near where the raft should lie), `body` (who draws its people), `folk`.
+- **What hands can do** (`-town-hands`, off): the ladders, door leaves, seats, bells and small goods come from the recipes a town is drawn from
+  (`KitRecipe.Ladder`, `Rest`, `Handled`, `TownHandsMade`), are tried by the core (`town-hands <folder> <place ...>`, `together`, `map`) and kept in the
+  town's file (`TownHandsKept`). In play `TownLeaves` lifts each leaf and good out of the drawn cells as the file is read; the rules are plain:
+  `TownDoorsHeld`, `TownStruck`, `TownGoodsTaken` (`../Game/`), `World/LadderWalk`; Unity's half is `../Game/TownHandsInWorld` and `Play/SailorTownLadder`.
+  Tests: `TownHandsTests`, `TownHandsHeldTests`, `LadderWalkTests`. The count and what fails: `docs/design/studies/town-hands/README.md`.
 - **A new place** needs its line in `PlaceList` and one in `TownSpots`; `TownSpotsTests` and `TownKeptTests` then hold it.
 - **Prove a change:** those two (the long set makes and walks every place), then in a build `-town <place> -town-start -town-try <folder>`: eight eyes, frame times, pictures.

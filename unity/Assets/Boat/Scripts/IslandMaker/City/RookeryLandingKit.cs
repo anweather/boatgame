@@ -445,7 +445,7 @@ public static class RookeryLandingKit
 
     public static void Fish(Grown g, Vector3 at, float size, float turn, int seed, bool hung = false)
     {
-        g.Handled(HandWords.Fish, () =>
+        g.Handled(HandWords.Caught, () =>
         {
             var q = hung ? Quaternion.Euler(90f, 0f, 0f) : Quaternion.Euler(0f, turn, 0f);
             Vector3 P(float x, float y, float z) => at + q * new Vector3(x, y, z) * size;

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// How a body goes up and down a ladder with no button for it (D7), as plain rules over the ladders near it (ClimbLine): walking into one from before its foot takes it, and so does walking off the floor at its head, which turns one round on to it; on it, the way one walks and the way one looks say up or down (looking down turns forward to down); it is climbed with one hand full, slower, and not with two; at the head and the foot one steps off on to the floor there; a jump lets go, a second thing taken lets go, and one falls. A ship's ladder is climbed by the same rules in the ship's own frame (ShipClimb.Line).
+// How a body goes up and down a ladder with no button for it (D7), as plain rules over the ladders near it (ClimbLine): walking into one from before its foot takes it, and so does walking off the floor at its head, which turns one round on to it and goes on down until one stops; on it, the way one walks and the way one looks say up or down (looking down turns forward to down); it is climbed with one hand full, slower, and not with two; at the head and the foot one steps off on to the floor there; a jump lets go, a second thing taken lets go, and one falls. A ship's ladder is climbed by the same rules in the ship's own frame (ShipClimb.Line).
 public sealed class LadderWalk
 {
     public const float Speed = 0.9f, OneHanded = 0.55f, TakenWithin = 0.62f, Beside = 0.12f, Toward = 0.5f, Within = 0.55f, HeadReach = 0.75f, LooksDown = 32f, Starts = 0.3f, Pushes = 0.1f, AgainAfter = 0.35f;
@@ -9,6 +9,7 @@ public sealed class LadderWalk
     public enum Left { No, AtHead, AtFoot, LetGo }
 
     float since = AgainAfter;
+    bool cameOffTheFloor;
 
     public ClimbLine On { get; private set; }
     public bool Climbing { get; private set; }
@@ -33,6 +34,7 @@ public sealed class LadderWalk
             best = gap;
             On = l;
             At = fromFoot ? t : l.Length;
+            cameOffTheFloor = !fromFoot;
         }
         Climbing = best < float.MaxValue;
         return Climbing;
@@ -64,7 +66,8 @@ public sealed class LadderWalk
     {
         if (!Climbing) return Left.No;
         if (jumps || !CanHold(handsFull)) return Off(Left.LetGo);
-        float goes = Goes(forward, pitch);
+        cameOffTheFloor &= Mathf.Abs(forward) >= Pushes;
+        float goes = cameOffTheFloor ? -Mathf.Abs(forward) : Goes(forward, pitch);
         At += goes * (handsFull > 0 ? OneHanded : Speed) * dt;
         if (goes > 0f && At >= On.Length) return Off(Left.AtHead);
         if (goes < 0f && (At <= 0f || Feet.y <= On.before.y && At < On.Length * 0.5f)) return Off(Left.AtFoot);

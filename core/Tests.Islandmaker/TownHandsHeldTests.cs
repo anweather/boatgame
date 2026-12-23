@@ -157,6 +157,24 @@ public class TownHandsHeldTests
     }
 
     [Test]
+    public void AGroundsFloorsAreTheSameWhicheverThreadAsksFirst()
+    {
+        var bare = PlaceList.Find("mountain-village").Ground is WorkedGround w ? w.Under : null;
+        Assert.IsNotNull(bare);
+        IEnumerable<(Vector2[] line, float floor)> Floors(ITestGround _)
+        {
+            for (int k = 0; k < 60; k++) yield return (new[] { new Vector2(4f * k, 0f), new Vector2(4f * k + 3f, 0f), new Vector2(4f * k + 3f, 3f), new Vector2(4f * k, 3f) }, 100f + k);
+        }
+        for (int round = 0; round < 100; round++)
+        {
+            var ground = new WorkedGround("floors", bare, _ => System.Array.Empty<EarthPad>(), floors: Floors);
+            var said = new float[60];
+            System.Threading.Tasks.Parallel.For(0, 60, k => said[k] = ground.FloorUnder(4f * k + 1.5f, 1.5f));
+            Assert.AreEqual(Enumerable.Range(0, 60).Select(k => 100f + k), said, "round " + round);
+        }
+    }
+
+    [Test]
     public void WhoeverSitsLooksAtWhoSitsDownBesideThem()
     {
         Assert.IsTrue(TownSeat.LooksAt(Vector3.zero, 0f, new Vector3(0.6f, 0f, 0.1f), out float turn));

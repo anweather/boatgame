@@ -1,4 +1,4 @@
-// A kept town's hands (TownHands) tried by the walker's own body on the town's own solid parts (TownWalkedKept, TownFeet): each ladder is given the floor, ground or water before its foot and the floor past its head, looked up for what stands in it, and climbed both ways by the game's own rule (LadderWalk); each door's swing is cut short where another thing of the town stands in it; each seat is turned to where there is room for knees; what sounds and what can be taken must be in an arm's reach of a place one can come to, or, over the water, of a boat. What fails says why.
+// A kept town's hands (TownHands) tried by the walker's own body on the town's own solid parts (TownWalkedKept, TownFeet): each ladder is given the floor, ground or water before its foot and the floor past its head, looked up for what stands in it, and climbed both ways by the game's own rule (LadderWalk), and what is come to only by it counts as come to; each door's swing is cut short where another thing of the town stands in it; each seat is turned to where there is room for knees; what sounds and what can be taken must be in an arm's reach of a place one can come to, or, over the water, of a boat. What fails says why.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,6 +12,12 @@ public static class TownHandsTried
     {
         var hands = TownHandsMade.Of(place, walked.town.lamps.lamps.Select(l => l.at).ToList());
         foreach (var l in hands.ladders) Ladder(l, walked);
+        for (bool more = true; more;)
+        {
+            more = false;
+            foreach (var l in hands.ladders)
+                if (l.Climbed && (l.water || walked.feet.Near(l.before, 0.2f, 0.1f, 0.1f).Any(walked.Mine))) more |= walked.ComesTo(l.past);
+        }
         foreach (var d in hands.doors) if (d.Opens) Door(d, walked.feet);
         foreach (var s in hands.seats) Seat(s, walked);
         foreach (var s in hands.sounds) s.stopped = Reached(s.at, walked);

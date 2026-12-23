@@ -41,7 +41,7 @@ public class LadderWalkTests
     [Test]
     public void WalkedOffAtItsHeadItIsGoneDownLookingDownOrWalkingBack()
     {
-        foreach (var (forward, pitch) in new[] { (1f, 60f), (-1f, 0f) })
+        foreach (var (forward, pitch) in new[] { (1f, 0f), (1f, 60f), (-1f, 0f) })
         {
             var w = Taken(House, House.past, Vector3.back);
             Assert.IsTrue(w.Climbing);
@@ -49,6 +49,16 @@ public class LadderWalkTests
             Assert.AreEqual(LadderWalk.Left.AtFoot, Until(w, forward, pitch, 0, out _));
             Assert.AreEqual(House.before, w.Onto(LadderWalk.Left.AtFoot));
         }
+    }
+
+    [Test]
+    public void StoppedOnTheWayDownForwardIsUpAgain()
+    {
+        var w = Taken(House, House.past, Vector3.back);
+        for (int i = 0; i < 60; i++) w.Climbs(1f, 0f, 0, false, Dt);
+        Assert.Less(w.At, House.Length - 0.5f);
+        w.Climbs(0f, 0f, 0, false, Dt);
+        Assert.AreEqual(LadderWalk.Left.AtHead, Until(w, 1f, 0f, 0, out _));
     }
 
     [Test]

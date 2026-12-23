@@ -431,7 +431,7 @@ public static class FjordTownThings
 
     static void HungFish(KitRecipe r, Vector3 rail, float size, int seed)
     {
-        r.Handled(HandWords.Fish, () =>
+        r.Handled(HandWords.Caught, () =>
         {
             foreach (float s in new[] { -1f, 1f })
             {
@@ -566,7 +566,7 @@ public static class FjordTownThings
         switch (sells)
         {
             case 0:
-                for (int k = 0; k < 9; k++) r.Handled(HandWords.Fish, () => r.Add(SolidShape.Pyramid, CityLooks.Stockfish, T(-1f + 0.25f * k, 0.02f * H(seed, k, 3603)) + Vector3.up * 0.04f, new Vector3(0.21f, 0.66f, 0.06f), Yaw(5f * H(seed, k, 3605)) * Quaternion.Euler(-90f, 0f, 0f)));
+                for (int k = 0; k < 9; k++) r.Handled(HandWords.Caught, () => r.Add(SolidShape.Pyramid, CityLooks.Stockfish, T(-1f + 0.25f * k, 0.02f * H(seed, k, 3603)) + Vector3.up * 0.04f, new Vector3(0.21f, 0.66f, 0.06f), Yaw(5f * H(seed, k, 3605)) * Quaternion.Euler(-90f, 0f, 0f)));
                 KitParts.Beam(r, pole, new Vector3(-hw, 1.85f, hd - 0.15f), new Vector3(hw, 1.85f, hd - 0.15f), 0.05f);
                 r.Begin(KitPart.Panel, CityLooks.Stockfish);
                 for (int k = 0; k < 8; k++) HungFish(r, new Vector3(-1.05f + 0.3f * k, 1.86f, hd - 0.15f), 1f, seed + k);

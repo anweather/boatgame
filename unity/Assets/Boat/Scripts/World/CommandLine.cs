@@ -274,6 +274,7 @@ public static class CommandLine
         new("-tour-times", "measure", "unset: 1"),
         new("-tour-wrap", "measure", "off"),
         new("-town", "city", "unset: no town of the list stands on the sea (its place in the list, PlaceList)"),
+        new("-town-hands", "city", "off: a town's doors stand open, its ladders are not climbed and nothing in it can be sat on, struck or taken"),
         new("-town-start", "city", "off: a new game begins wrecked on the small island"),
         new("-town-try", "measure", "unset: no scripted player"),
         new("-under-teal", "sea", "off: the water under the surface as before (a number after it: the strength, 1 when none)", "#1493"),
