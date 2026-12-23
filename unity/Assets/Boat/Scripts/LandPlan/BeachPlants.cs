@@ -264,6 +264,7 @@ public static class BeachPlants
                 float along = Vector2.Dot(v, plan.villageWay);
                 float toDock = Vector2.Dot(plan.dockFrom - plan.village, plan.villageWay) + 12f;
                 if (along > 0f && along < toDock && (v - plan.villageWay * along).magnitude < 10f) return false;
+                if (IslandPlan.VillageStandsOn != null && IslandPlan.VillageStandsOn(plan, world)) return false;
             }
             if (plan.path != null && (plan.path.From(world) < HillPath.Worn + 0.6f || (world - plan.path.Top).magnitude < HillPath.Pad * 1.6f)) return false;
             foreach (var c in stems.At(q))

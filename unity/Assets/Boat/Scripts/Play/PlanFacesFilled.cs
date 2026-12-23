@@ -80,6 +80,8 @@ public static class PlanFacesFilled
         public float CapBase(IslandSeen island) => GrownHome.CapBase;
         public Vector2 DockHead(IslandSeen island) => Of(island).DockHead;
         public Vector2 Anchor(IslandSeen island) => Of(island).Anchor;
+        public Vector2 Village(IslandSeen island) => Of(island).village;
+        public Vector2 VillageWay(IslandSeen island) => Of(island).villageWay;
 
         public IslandBounds Extent(IslandSeen island)
         {
@@ -113,8 +115,6 @@ public static class PlanFacesFilled
     sealed class SkyPlan : ISkyPlan
     {
         public Vector2 Steering(int seed) => WeatherSteering.Of(seed);
-
-        public Vector2 ToTheVillage(int seed) => -IslandPlan.Compass(IslandPlan.WreckBearing);
 
         public LaneEnds Lane(int seed)
         {

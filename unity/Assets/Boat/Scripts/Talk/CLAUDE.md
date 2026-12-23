@@ -163,6 +163,7 @@ person's place is a function of the clock, their day and the seed: nothing is st
   near a player), `Asks(day, sky, stock)`, `ReasonOf`. `settled` says which asks are done (an owed debt fetched).
 - **`DaySky`**: the weather's sign each hour of the day (`TalkTowns.SignAt` at the city, an hour at a time) and the
   city's creature's sign; `Fair()` for none.
+- **A walk takes its seconds (`WalkedTime`, #1518):** a day is told by the sky's hours, and with the slow sun an hour at dusk is three times as long; `DayPlanner.Make` hands the made day to `WalkedTime.Walked`, the one place where a walk becomes a time, so people set out by the hour and walk at their own pace. `DayPart.from` and `to` stay the sky's hours; `CityCrowd`'s pieces and `CrowdStay`'s are hours of the even clock (`WalkedTime.Clock`), so seconds go by them. With the even sun nothing changes.
 - **`DayPlanner.Make`** (C111: a span crossing midnight is painted on both sides of it, `PaintAround`; a day's own errand
   there, the market, the well, a short need, kept off midnight on the side holding more of it, `PaintApart`, so each day
   begins where the last ended; a city that sleeps by day keeps its inn's company no later than its bedtime, `InnUntil`;
@@ -335,6 +336,8 @@ half of drawing them: what a scene needs each moment, from their days.
 - **Its people are handed over:** where every `TalkHome` has a `household` (`TalkMember`: age, job, trade), `Townsfolk.Of`
   takes them as they are (`HandedOver`, `Employ`): the trade's workplace by the voice's `days.trades`, `@home` at their own
   door, by the thing at `TalkHome.craft` when there is one. An old one may keep a grown one's job (the cook, the net-mender).
+- **Its own posts** (#149): `CrowdSettings.posted` gives a person's stay a set place and way to face (`CrowdPost`) in place of the ground's stand, and walks are led to it;
+  `CityCrowd.Stays(person, day)` hands the whole day out as stays and ways (`CrowdStay`). Unset, nothing changes. The home village's fill it (`HomeVillageAlive`).
 - **Its own numbers travel with it:** `TalkTown.habits` (`PeopleSettings`), `standing` (`CrowdSettings`) and
   `waysMeetWithin` (the street graph's joins); `Folk`, `CityCrowd` and `StreetGraph` take them when given none.
 - **Its voice and day** are `CityVoices.Villages` and `CityDays.Villages` (id `home`), from `docs/design/cities/home/`, whose

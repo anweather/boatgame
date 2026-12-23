@@ -27,12 +27,12 @@ export function countedTrace(pass) {
   return swapped(clouds, /return o;(?=\s*\}\s*$)/, 'o.clouds = float4(BenchSteps, BenchLooks, benchClouds, BenchReads); return o;', "the trace's end");
 }
 
-export const skyLooks = ['cloud-fluff', 'cloud-gold', 'cloud-rim', 'cloud-sea', 'cirrus-combed', 'sunset-blue', 'afterglow', 'moon-silver', 'fog-drifts'], seaLooks = ['sea-blue', 'foam-torn', 'sea-glow'];
+export const skyLooks = ['cloud-fluff', 'cloud-gold', 'cloud-rim', 'cloud-sea', 'cirrus-combed', 'sunset-blue', 'afterglow', 'moon-silver', 'fog-drifts'], seaLooks = ['sea-blue', 'foam-torn', 'sea-glow'], duskAlone = 'slow-sun';
 
 export function looksOf(text) {
-  const asked = text.split(',').filter(Boolean).flatMap((l) => (l === 'all' ? [...skyLooks, ...seaLooks] : [l])), strange = asked.filter((l) => ![...skyLooks, ...seaLooks].includes(l));
-  if (strange.length) throw new Error(`no look ${strange.join(', ')}: one of all, ${[...skyLooks, ...seaLooks].join(', ')}`);
-  return { sky: skyLooks.filter((l) => asked.includes(l)).join(','), sea: seaLooks.filter((l) => asked.includes(l)) };
+  const asked = text.split(',').filter(Boolean).flatMap((l) => (l === 'all' ? [...skyLooks, ...seaLooks] : [l])), strange = asked.filter((l) => ![...skyLooks, ...seaLooks, duskAlone].includes(l));
+  if (strange.length) throw new Error(`no look ${strange.join(', ')}: one of all, ${[...skyLooks, ...seaLooks, duskAlone].join(', ')}`);
+  return { sky: [...skyLooks, duskAlone].filter((l) => asked.includes(l)).join(','), sea: seaLooks.filter((l) => asked.includes(l)) };
 }
 
 export function capOnScreen(pass) {

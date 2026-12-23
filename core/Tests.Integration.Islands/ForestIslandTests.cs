@@ -37,9 +37,6 @@ public class ForestIslandTests
     {
         const int seed = 1;
         var pace = PaceSettings.Default;
-        pace[FrontSqualls.GetsUp] = 0f;
-        pace[FairStart.Minutes] = 0f;
-        pace[Fog.FogDays] = 1f;
         var s = new WeatherCells.Systems();
         var home = IslandPlan.Home(seed);
         var dock = home.DockHead;

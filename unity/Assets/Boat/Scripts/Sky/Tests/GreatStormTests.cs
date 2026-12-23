@@ -67,7 +67,6 @@ public partial class GreatStormTests
         }
 
         var pace = MeasuredAt;
-        pace[GustFront.Lead] = 0f;
         var s = new WeatherCells.Systems();
         int storms = 0, moments = 0, nearGreat = 0;
         float most = 0f;

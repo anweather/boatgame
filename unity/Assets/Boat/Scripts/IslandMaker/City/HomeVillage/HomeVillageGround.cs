@@ -194,7 +194,18 @@ public static class HomeVillageGround
     {
         float most = 0f;
         foreach (var c in plan.clearings) most = Mathf.Max(most, c.Bare(p, plan));
-        return most;
+        return plan.layout.made ? Mathf.Max(most, MadeYard(plan, p)) : most;
+    }
+
+    public static readonly Vector2 FamilyYard = new(11.2f, 7f);
+    public const float FamilyYardOut = 4.6f, FamilyYardFades = 1.6f, UnderTheTree = 11f, TreesBare = 0.55f;
+
+    static float MadeYard(HomeVillagePlan plan, Vector2 p)
+    {
+        var d = plan.site.Local(p) - FamilyYard;
+        float yard = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((FamilyYardOut - new Vector2(d.x, d.y * 1.1f).magnitude) / FamilyYardFades));
+        float shade = Mathf.Clamp01(1.25f - Vector2.Distance(p, plan.site.At(HomeVillageWorks.Tree.x, HomeVillageWorks.Tree.y)) / UnderTheTree);
+        return Mathf.Max(yard, shade * TreesBare);
     }
 
     public static float Trodden(HomeVillagePlan plan, Vector2 p) => Mathf.Max(Mathf.Max(Cleared(plan, p), Rings(plan, p)), OnPad(plan, p));

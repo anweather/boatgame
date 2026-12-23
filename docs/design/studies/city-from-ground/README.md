@@ -52,3 +52,40 @@ A city is laid on a height map, and the ground's shape and stone decide how it i
    road and water (river, road, homes), cramped plots, fences, boats drawn up, nets drying, clutter. Judged at eye height.
 5. A second quarter beside it, and the edge between them.
 6. A whole small city on the same ground; then the ground varied (flat, steep, a river); then the kinds; then seeds.
+
+## The giant landing (2026-12-23)
+
+The quarter where a sailor steps onto the sleeping giant, 39 buildings on a beast with a face, pictured without Unity by day, in a low sun
+and at dusk: `quarters/giant/README.md`.
+
+## The cap landing (2026-12-23)
+
+The town in the caps' landing quarter on its own ground, 43 buildings, pictured without Unity by day, in a low sun and at dusk:
+`quarters/cap/README.md`; its rooms, every home furnished for who lives there: `quarters/cap/inside/README.md`.
+
+## The hulk landing (2026-12-23)
+
+The city of lashed hulks' landing quarter on its own sheltered water, 39 buildings that were all ships, pictured without Unity by day,
+in a low sun and at dusk, one street on a crest and in a trough: `quarters/hulks/README.md`. Then, 44 buildings: its rooms (`inside/`) and as a town (`town/`).
+
+## The rookery landing (2026-12-23)
+
+The cliff city of the birds' landing quarter on its own cliff, 38 buildings, each home furnished by who lives in it, pictured without Unity outside and in, with
+its walks, its flow and its key map: `quarters/rookery/README.md`.
+
+## The fjord town (C152, 2026-12-10; its buildings #1028, 2026-12-23)
+
+Its five kinds of building, a sheet each, and the town pictured in the street and from the water without Unity:
+`towns/fjord/kinds.md`.
+
+The user: "Let's do a fjord city too." A town of about 480 people grown beside the fjord village on the fjord ground,
+the village left as it is: its design guide from real fjord towns (`towns/fjord/guide.md`), its plan, rounds and the
+PC's steps (`towns/fjord/plan.md`), the plan sheet and the section (`towns/fjord/plan.png`, `section.png`).
+
+## The stilt city's landing quarter (2026-12-23)
+
+The user, on the great cities: "we can start over if it's faster". One quarter of the stilt city laid fresh on its own mud
+flats: 41 buildings of six kinds on boardwalks round a water market, out to the tide temple, at high and at low water.
+Its plan, its five, its rounds and what is weak: `quarters/stilt/plan.md`; its kinds against the guide: `quarters/stilt/kinds.md`;
+its pictures, taken without Unity: `quarters/stilt/pictures/`. Its rooms, who lives in them and what stands there:
+`quarters/stilt/inside/`.

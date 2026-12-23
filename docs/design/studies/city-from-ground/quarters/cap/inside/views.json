@@ -1,0 +1,240 @@
+{
+ "size": "1600x900",
+ "key": "cap-landing",
+ "lights": {
+  "noon": {
+   "sun": "58,170",
+   "lit": 0.6,
+   "indoors": "0.9,0.8,0.25,0.189",
+   "sun-in": true
+  },
+  "low": {
+   "sun": "13,236",
+   "sun-colour": "1,0.72,0.46",
+   "sun-strength": 1.9,
+   "high": "0.32,0.42,0.62",
+   "low": "0.95,0.72,0.55",
+   "glow": "0.9,0.5,0.25",
+   "haze": "700,40",
+   "lit": 0.75,
+   "indoors": "1.4,1.8,0.2,0.23",
+   "sun-in": true
+  },
+  "night": {
+   "sun": "30,120",
+   "sun-colour": "0.6,0.72,1",
+   "sun-strength": 0.05,
+   "sky": "0.1,0.13,0.22",
+   "side": "0.08,0.1,0.17",
+   "ground": "0.05,0.06,0.08",
+   "high": "0.02,0.03,0.08",
+   "low": "0.1,0.12,0.22",
+   "lit": 1,
+   "indoors": "2.4,3.6,0,0.27",
+   "sun-in": true
+  }
+ },
+ "views": [
+  {
+   "name": "rope-door-noon",
+   "in": "the rope mender's house",
+   "light": "noon",
+   "eye": [2.95, 1.55, 1.65],
+   "at": [3.1, 1.0, 4.6],
+   "fov": 76
+  },
+  {
+   "name": "rope-bed-noon",
+   "in": "the rope mender's house",
+   "light": "noon",
+   "eye": [3.3, 1.5, 4.7],
+   "at": [3.0, 1.1, 1.2],
+   "fov": 78
+  },
+  {
+   "name": "rope-door-night",
+   "in": "the rope mender's house",
+   "light": "night",
+   "eye": [3.05, 1.6, 1.7],
+   "at": [3.05, 1.05, 4.6],
+   "fov": 78
+  },
+  {
+   "name": "master-door-noon",
+   "in": "the harbour master's house",
+   "light": "noon",
+   "eye": [3.05, 1.6, 1.7],
+   "at": [3.3, 1.05, 4.6],
+   "fov": 80
+  },
+  {
+   "name": "master-door-low",
+   "in": "the harbour master's house",
+   "light": "low",
+   "eye": [3.9, 1.55, 4.6],
+   "at": [2.9, 0.9, 1.4],
+   "fov": 80
+  },
+  {
+   "name": "master-stair-noon",
+   "in": "the harbour master's house",
+   "light": "noon",
+   "eye": [3.5, 1.6, 2.0],
+   "at": [1.5, 1.75, 3.7],
+   "fov": 80
+  },
+  {
+   "name": "master-up-noon",
+   "in": "the harbour master's house",
+   "light": "noon",
+   "eye": [2.9, 3.95, 4.9],
+   "at": [3.6, 3.05, 2.4],
+   "fov": 85
+  },
+  {
+   "name": "master-up-night",
+   "in": "the harbour master's house",
+   "light": "night",
+   "eye": [2.9, 3.95, 4.9],
+   "at": [3.6, 3.05, 2.4],
+   "fov": 85
+  },
+  {
+   "name": "listener-window-noon",
+   "in": "the night listener's house",
+   "light": "noon",
+   "eye": [4.25, 1.5, 2.75],
+   "at": [5.5, 1.25, 1.2],
+   "fov": 72
+  },
+  {
+   "name": "picker-door-low",
+   "in": "the puffball picker's hut",
+   "light": "low",
+   "eye": [2.25, 1.5, 3.7],
+   "at": [2.25, 0.9, 0.8],
+   "fov": 82
+  },
+  {
+   "name": "picker-door-noon",
+   "in": "the puffball picker's hut",
+   "light": "noon",
+   "eye": [2.25, 1.55, 1.4],
+   "at": [2.25, 1, 4],
+   "fov": 82
+  },
+  {
+   "name": "widow-door-night",
+   "in": "the widow's hut",
+   "light": "night",
+   "eye": [2.8, 1.55, 1.6],
+   "at": [2.2, 0.95, 4],
+   "fov": 82
+  },
+  {
+   "name": "dyer-door-noon",
+   "in": "the dyer's house",
+   "light": "noon",
+   "eye": [3.05, 1.6, 1.7],
+   "at": [3.3, 1.05, 4.6],
+   "fov": 80
+  },
+  {
+   "name": "baker-door-noon",
+   "in": "the baker's house",
+   "light": "noon",
+   "eye": [3.2, 1.6, 1.7],
+   "at": [3.3, 1.05, 4.6],
+   "fov": 80
+  },
+  {
+   "name": "hall-in-noon",
+   "in": "the queen cap hall",
+   "light": "noon",
+   "eye": [11, 1.7, 3.6],
+   "at": [11, 4.8, 12],
+   "fov": 78
+  },
+  {
+   "name": "hall-middle-noon",
+   "in": "the queen cap hall",
+   "light": "noon",
+   "eye": [7.4, 1.7, 8],
+   "at": [12.6, 5.6, 14],
+   "fov": 88
+  },
+  {
+   "name": "hall-in-night",
+   "in": "the queen cap hall",
+   "light": "night",
+   "eye": [11, 1.7, 3.6],
+   "at": [11, 4.4, 12],
+   "fov": 76
+  },
+  {
+   "name": "hall-seat-low",
+   "in": "the queen cap hall",
+   "light": "low",
+   "eye": [14.8, 1.35, 14.5],
+   "at": [9.8, 1.9, 4],
+   "fov": 80
+  },
+  {
+   "name": "inn-door-low",
+   "in": "the inn",
+   "light": "low",
+   "eye": [4.4, 1.6, 2.0],
+   "at": [4.7, 1.2, 5.5],
+   "fov": 84
+  },
+  {
+   "name": "inn-hearth-night",
+   "in": "the inn",
+   "light": "night",
+   "eye": [5.5, 1.55, 4.0],
+   "at": [3.3, 0.95, 6.2],
+   "fov": 84
+  },
+  {
+   "name": "inn-up-night",
+   "in": "the inn",
+   "light": "night",
+   "eye": [6.2, 5.1, 4.7],
+   "at": [3.4, 4.1, 4.4],
+   "fov": 84
+  },
+  {
+   "name": "works-door-noon",
+   "in": "the lantern works",
+   "light": "noon",
+   "eye": [3.4, 1.6, 2.4],
+   "at": [3.4, 1.1, 6],
+   "fov": 82
+  },
+  {
+   "name": "works-bench-night",
+   "in": "the lantern works",
+   "light": "night",
+   "eye": [3.4, 1.6, 6.0],
+   "at": [3.3, 1.05, 2.4],
+   "fov": 82
+  },
+  {
+   "name": "three-homes-noon",
+   "in": "the rope mender's house+the weaver's house+the baker's house",
+   "light": "noon",
+   "eye": [10.7, 14.5, -1],
+   "at": [10.7, 0, 3.4],
+   "fov": 46,
+   "cut": 1.75
+  },
+  {
+   "name": "weaver-door-noon",
+   "in": "the weaver's house",
+   "light": "noon",
+   "eye": [3.2, 1.6, 1.7],
+   "at": [3.2, 1.0, 4.6],
+   "fov": 80
+  }
+ ]
+}

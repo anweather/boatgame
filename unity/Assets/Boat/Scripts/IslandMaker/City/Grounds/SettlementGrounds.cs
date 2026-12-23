@@ -100,7 +100,7 @@ public static class SettlementGrounds
 {
     public static readonly Vector2 FjordWeather = new(0.99943f, -0.03381f);
 
-    static readonly Lazy<ISettlementGround> fjord = new(() => new TestSettlementGround(new FjordTestGround(), FjordGround.Height, SiteMarks.None, seed: 1, weather: FjordWeather));
+    static readonly Lazy<ISettlementGround> fjord = new(() => new TestSettlementGround(new FjordTestGround(), FjordGround.Height, new SiteMarks().Line(FjordTown.FanStream, FjordGround.FanStream), seed: 1, weather: FjordWeather));
     static readonly Lazy<ISettlementGround> coastal = new(() => new TestSettlementGround(new CoastalTestGround(), CoastalGround.Height, new SiteMarks().Line("stream", CoastalGround.StreamLine), (x, z) => CoastalGround.At(x, z).water));
     static readonly Lazy<ISettlementGround> field = new(() =>
     {
@@ -149,18 +149,7 @@ public static class TestGroundVillages
     public static QuarterPlan Quarter => quarter.Value;
     public static QuarterPlan QuarterIfLaid => quarter.IsValueCreated ? quarter.Value : null;
 
-    static readonly System.Collections.Generic.Dictionary<string, Lazy<SettlementPlan>> plans = new()
-    {
-        [FjordVillage.Key] = new(() => FjordVillage.Settlement(Fjord)),
-        [CoastalVillage.Key] = new(() => CoastalVillage.Settlement(Coastal)),
-        [FieldVillage.Key] = new(() => FieldVillage.Settlement(Field)),
-        [ForestVillage.Key] = new(() => ForestVillage.Settlement(ForestPads)),
-        [MountainVillage.Key] = new(() => MountainVillage.Settlement(MountainPads)),
-        [TundraVillage.Key] = new(() => TundraVillage.Settlement(TundraPads)),
-        [FishingQuarter.Key] = new(() => FishingQuarter.Settlement(Quarter)),
-    };
+    public static System.Collections.Generic.IEnumerable<string> Keys => PlaceList.Keys;
 
-    public static System.Collections.Generic.IEnumerable<string> Keys => plans.Keys;
-
-    public static SettlementPlan Plan(string key) => plans[key].Value;
+    public static SettlementPlan Plan(string key) => (PlaceList.Find(key) ?? throw new System.Collections.Generic.KeyNotFoundException($"no settlement {key}: one of {string.Join(", ", Keys)}")).Plan;
 }

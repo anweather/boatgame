@@ -109,7 +109,7 @@ Shader "Boat/Sea"
             TEXTURE2D(_CloudRegion);
             TEXTURE2D(_CloudRegion2);
             float4 _CloudRegionRect;
-            float _CloudBase, _StormMurk;
+            float _CloudBase, _StormMurk, _DuskSteady;
             static const float SunWayAbove = 700.0, SunWayFarthest = 60000.0, SunWayHighFrom = 0.3, SunWayHighTo = 0.4, SunWayMurkGone = 0.6;
 
             TEXTURE2D(_WakeTex);
@@ -173,6 +173,7 @@ Shader "Boat/Sea"
                 float low = (1.0 - smoothstep(SunWayHighFrom, SunWayHighTo, toSun.y)) * (1.0 - saturate(_StormMurk / SunWayMurkGone));
                 if (low <= 0.0 || level < 1e-3) return here;
                 float reach = min((_CloudBase + SunWayAbove) / max(toSun.y / level, 0.02), SunWayFarthest);
+                if (_DuskSteady < 0.5) return max(here, lerp(here, Weather(xz + toSun.xz / level * reach).x, low));
                 return max(here, lerp(here, Weather(xz + toSun.xz / level * reach, clamp(log2(max(reach * SunWayDisc * level / max(toSun.y, 0.02), 1.0)), 0.0, 5.0)).x, low));
             }
 
@@ -461,7 +462,7 @@ Shader "Boat/Sea"
                 float3 v = GetWorldSpaceNormalizeViewDir(p);
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 light.color = LowSunOnTheSea(light.color);
-                float cloud = lerp(lerp(1.0, CloudShadow(p.xz), smoothstep(ShadowsBlur, ShadowsWhole, light.direction.y)), 1.0, saturate(over.y * 2.0));
+                float cloud = lerp(_DuskSteady < 0.5 ? CloudShadow(p.xz) : lerp(1.0, CloudShadow(p.xz), smoothstep(ShadowsBlur, ShadowsWhole, light.direction.y)), 1.0, saturate(over.y * 2.0));
                 float sunOver = SunWayLight(p.xz, over.x, light.direction);
                 half3 sun = light.color * (0.35 + 0.65 * light.shadowAttenuation) * clamp(sunOver / max(mine.x, 0.05), 0.25, 3.0) * cloud;
 

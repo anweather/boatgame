@@ -1,0 +1,264 @@
+{
+ "size": "1600x900",
+ "key": "cap-landing",
+ "lights": {
+  "noon": {
+   "sun": "52,205",
+   "sun-colour": "1,0.96,0.88",
+   "sun-strength": "1.75",
+   "high": "0.34,0.52,0.78",
+   "low": "0.72,0.82,0.88",
+   "glow": "0.12,0.1,0.06",
+   "haze": "900,60",
+   "lit": "0.25",
+   "hour": "noon"
+  },
+  "dawn": {
+   "sun": "17,118",
+   "sun-colour": "1,0.84,0.62",
+   "sun-strength": "1.8",
+   "high": "0.4,0.52,0.72",
+   "low": "0.93,0.83,0.74",
+   "glow": "0.5,0.36,0.18",
+   "haze": "560,30",
+   "lit": "0.35",
+   "hour": "dawn"
+  },
+  "low": {
+   "sun": "13,236",
+   "sun-colour": "1,0.72,0.46",
+   "sun-strength": "1.9",
+   "high": "0.32,0.42,0.62",
+   "low": "0.95,0.72,0.55",
+   "glow": "0.9,0.5,0.25",
+   "haze": "700,40",
+   "lit": "0.6",
+   "hour": "noon"
+  },
+  "dusk": {
+   "sun": "4,262",
+   "sun-colour": "0.5,0.42,0.62",
+   "sun-strength": "0.3",
+   "sky": "0.3,0.29,0.44",
+   "side": "0.3,0.26,0.37",
+   "ground": "0.16,0.14,0.17",
+   "high": "0.15,0.17,0.33",
+   "low": "0.46,0.32,0.42",
+   "glow": "0.42,0.2,0.16",
+   "haze": "900,60",
+   "lit": "1.5",
+   "hour": "dusk"
+  },
+  "morning": {
+   "sun": "48,104",
+   "sun-colour": "1,0.92,0.78",
+   "sun-strength": "1.95",
+   "high": "0.34,0.52,0.78",
+   "low": "0.72,0.82,0.88",
+   "glow": "0.12,0.1,0.06",
+   "haze": "900,60",
+   "lit": "0.25",
+   "hour": "noon"
+  }
+ },
+ "views": [
+  {
+   "name": "from-the-sea",
+   "eye": [300, 2.2, -190],
+   "at": [304, 21, 250],
+   "fov": 30,
+   "lights": ["low", "dusk", "noon"],
+   "reach": 900,
+   "whole": 330
+  },
+  {
+   "name": "landing",
+   "eye": [299.4, 3.15, 111.6],
+   "at": [300, 8, 165],
+   "fov": 68,
+   "lights": ["low", "noon", "dusk"],
+   "reach": 420,
+   "whole": 110
+  },
+  {
+   "name": "main-street-night",
+   "eye": [300.6, 1.7, 133.5],
+   "at": [301.6, 4.8, 170],
+   "fov": 64,
+   "lights": ["dusk"],
+   "reach": 420,
+   "whole": 110
+  },
+  {
+   "name": "market",
+   "eye": [294.6, 1.7, 178.6],
+   "at": [296, 3.6, 204],
+   "fov": 70,
+   "lights": ["dusk", "low", "noon"],
+   "reach": 420,
+   "whole": 110
+  },
+  {
+   "name": "crawl",
+   "eye": [241.4, 1.65, 188.5],
+   "at": [226, 2.7, 190.6],
+   "fov": 66,
+   "lights": ["low", "noon"],
+   "reach": 420,
+   "whole": 110
+  },
+  {
+   "name": "family",
+   "eye": [251.4, 1.7, 280.2],
+   "at": [250.4, 2.5, 264],
+   "fov": 70,
+   "lights": ["low", "dusk"],
+   "reach": 420,
+   "whole": 110
+  },
+  {
+   "name": "queen-cap",
+   "eye": [323.4, 1.7, 243],
+   "at": [318, 21, 300],
+   "fov": 74,
+   "lights": ["low", "noon"],
+   "reach": 420,
+   "whole": 110
+  },
+  {
+   "name": "from-the-gallery",
+   "eye": [318, 35.4, 290.6],
+   "at": [300, 16, 150],
+   "fov": 70,
+   "lights": ["noon", "low"],
+   "reach": 420,
+   "whole": 110
+  },
+  {
+   "name": "green",
+   "eye": [274.2, 1.75, 253],
+   "at": [280.6, 1.5, 264],
+   "fov": 68,
+   "lights": ["morning", "low"],
+   "reach": 420,
+   "whole": 110
+  },
+  {
+   "name": "root-green",
+   "eye": [217.6, 1.7, 171.6],
+   "at": [207.6, 1.5, 179.4],
+   "fov": 66,
+   "lights": ["morning"],
+   "reach": 420,
+   "whole": 110
+  },
+  {
+   "name": "well",
+   "eye": [273, 1.7, 255.2],
+   "at": [264.6, 2.1, 259],
+   "fov": 66,
+   "lights": ["dawn"],
+   "reach": 420,
+   "whole": 110
+  },
+  {
+   "name": "drip-well",
+   "eye": [353.4, 1.7, 248.2],
+   "at": [357.8, 2.6, 253.4],
+   "fov": 72,
+   "lights": ["dusk", "dawn"],
+   "reach": 420,
+   "whole": 110
+  },
+  {
+   "name": "works",
+   "eye": [239.4, 1.7, 127.6],
+   "at": [227.4, 3.5, 118.4],
+   "fov": 70,
+   "lights": ["morning"],
+   "reach": 420,
+   "whole": 110
+  },
+  {
+   "name": "dye-yard",
+   "eye": [233.4, 1.7, 136.2],
+   "at": [242, 3.3, 148],
+   "fov": 74,
+   "lights": ["noon"],
+   "reach": 420,
+   "whole": 110
+  },
+  {
+   "name": "gate-outside",
+   "eye": [288.6, 1.7, 372],
+   "at": [292.4, 3.4, 355],
+   "fov": 66,
+   "lights": ["low"],
+   "reach": 420,
+   "whole": 110
+  },
+  {
+   "name": "gate-inside",
+   "eye": [291.2, 1.7, 344.6],
+   "at": [291, 3.1, 360],
+   "fov": 64,
+   "lights": ["noon"],
+   "reach": 420,
+   "whole": 110
+  },
+  {
+   "name": "lookout",
+   "eye": [325.4, 13.35, 151],
+   "at": [316, 6.6, 110],
+   "fov": 74,
+   "lights": ["low"],
+   "reach": 420,
+   "whole": 110
+  },
+  {
+   "name": "inn-evening",
+   "eye": [295.8, 1.7, 131.8],
+   "at": [288.4, 2.3, 142.4],
+   "fov": 66,
+   "lights": ["dusk"],
+   "reach": 420,
+   "whole": 110
+  },
+  {
+   "name": "works-inland",
+   "eye": [228.2, 1.7, 134.6],
+   "at": [228, 4, 117],
+   "fov": 70,
+   "lights": ["low"],
+   "reach": 420,
+   "whole": 110
+  },
+  {
+   "name": "shore-green",
+   "eye": [349.6, 1.7, 166.6],
+   "at": [341.4, 1.4, 158.6],
+   "fov": 68,
+   "lights": ["morning"],
+   "reach": 420,
+   "whole": 110
+  },
+  {
+   "name": "mill",
+   "eye": [252.9, 1.75, 226.2],
+   "at": [244, 3.5, 218.4],
+   "fov": 70,
+   "lights": ["morning"],
+   "reach": 420,
+   "whole": 110
+  },
+  {
+   "name": "market-well",
+   "eye": [279.6, 1.7, 194.2],
+   "at": [287.4, 2.3, 199.4],
+   "fov": 70,
+   "lights": ["dusk"],
+   "reach": 420,
+   "whole": 110
+  }
+ ]
+}

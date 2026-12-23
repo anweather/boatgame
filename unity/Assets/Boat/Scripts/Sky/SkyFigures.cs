@@ -13,8 +13,8 @@ public partial class Sky
 
     public const float MoonTakesOver = -0.17f, SunFadesFrom = -0.09f;
 
-    public static float SunKept(float sunUp, float moonUp) =>
-        1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(SunFadesFrom, MoonTakesOver, sunUp)) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.13f, -0.03f, moonUp));
+    public static float SunKept(float sunUp, float moonUp, bool steady) =>
+        !steady ? 1f : 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(SunFadesFrom, MoonTakesOver, sunUp)) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.13f, -0.03f, moonUp));
 
     public const int DefaultSeed = 1;
     public const float DefaultLatitude = 15f, DefaultCloudBase = 1500f, DefaultCloudTop = 11000f;

@@ -239,6 +239,7 @@ Shader "Hidden/Boat/Cloud Pass"
                 if (sun.y < ShadowNone) return 1.0;
                 float3 p = float3(_CloudShadowRect.x + i.uv.x / _CloudShadowRect.z, 2.0, _CloudShadowRect.y + i.uv.y / _CloudShadowRect.z);
                 float through = ThroughToward(p, sun, 0.0);
+                if (_DuskSteady < 0.5) return through;
                 bool atTheEye = all(abs(i.uv - 0.5) * _CloudShadowRect.w < 1.0);
                 float disc = atTheEye ? 1.0 - smoothstep(DiscFeltBelow, DiscFeltNone, sun.y) : 0.0;
                 [branch] if (disc > 0.0)

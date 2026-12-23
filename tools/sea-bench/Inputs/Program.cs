@@ -351,7 +351,7 @@ public static class SeaInputs
         bake.Gathered();
         var px = new float[n * n * 4];
         for (int i = 0; i < n * n; i++)
-            for (int c = 0; c < 4; c++) px[i * 4 + c] = ((bake.drawn[i] >> (8 * c)) & 255u) / 255f;
+            for (int c = 0; c < 4; c++) px[i * 4 + c] = ((bake.weather[i] >> (8 * c)) & 255u) / 255f;
         Texture("_SeaStorms", n, n, 1, 4, "clamp", px);
         Global("_SeaStormsRect", x0, z0, 1f / WeatherCells.MapSize, 1f);
         float u = Mathf.Clamp((at.x - x0) / WeatherCells.MapSize * n - 0.5f, 0f, n - 1f), v = Mathf.Clamp((at.y - z0) / WeatherCells.MapSize * n - 0.5f, 0f, n - 1f);
@@ -596,8 +596,9 @@ public static class SeaInputs
         Global("_StormGrade", grade);
         Global("_RaysFaded", 1f - air.RaysCaught);
 
+        bool duskSteady = sky.GetProperty("_DuskSteady")[0].GetSingle() > 0.5f;
         var shine = SunBase.linear;
-        var t = SunsDisc.Through(sun);
+        var t = SunsDisc.Through(sun, duskSteady);
         var warm = Sky.SunWarmth(sun.y);
         var key = sky.GetProperty("_SunDirection");
         bool moonlit = sky.GetProperty("_SunDisc")[0].GetSingle() < 0.5f;
@@ -605,7 +606,7 @@ public static class SeaInputs
         {
             var moon = sky.GetProperty("_SunColor");
             sun = new Vector3(key[0].GetSingle(), key[1].GetSingle(), key[2].GetSingle());
-            t = SunsDisc.Through(sun);
+            t = SunsDisc.Through(sun, duskSteady);
             warm = Sky.SunWarmth(sun.y);
             throughFog = Mathf.Exp(-depth / Mathf.Max(sun.y, WeatherHereNow.SunLowest));
             shine = new Color(moon[0].GetSingle(), moon[1].GetSingle(), moon[2].GetSingle()) * (1f / (SunIntensity * adapt));
@@ -613,7 +614,7 @@ public static class SeaInputs
         var lin = shine;
         float strength = SunIntensity * adapt * Mathf.Lerp(1f, 0.3f, seen.Dark) * Mathf.Lerp(1f, 0.7f, seen.overcast) * veiled * Mathf.Lerp(1f, 0.4f, seen.stratus) * throughFog;
         Global("_BenchSunLight", lin.r * t.x * warm.x * strength, lin.g * t.y * warm.y * strength, lin.b * t.z * warm.z * strength, 1f);
-        var shines = SunsDisc.Way(sun);
+        var shines = SunsDisc.Way(sun, duskSteady);
         Global("_MainLightPosition", shines.x, shines.y, shines.z, 0f);
         float dry = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 0.75f, seen.humidity));
         float veil = (1f - seen.overcast) * (1f - seen.mid) * (1f - seen.rainSheet) * (1f - seen.stratus) * (1f - 0.5f * seen.high);

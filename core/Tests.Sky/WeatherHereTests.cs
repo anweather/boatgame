@@ -11,15 +11,14 @@ public class WeatherHereTests
 
     static class Old
     {
-        public static float FeltStrength(Vector2 wind, WeatherCells.Local h, float calm = 0f) => Strength(wind, h, calm, StormWind(h.size), StormWind(h.blowSize));
+        public static float FeltStrength(Vector2 wind, WeatherCells.Local h, float calm = 0f) => Strength(wind, h, calm, StormWind(h.size));
 
-        public static float SeaStrength(Vector2 wind, WeatherCells.Local h, float calm = 0f) => Strength(wind, h, calm, StormSeaWind(h.size), StormSeaWind(h.blowSize));
+        public static float SeaStrength(Vector2 wind, WeatherCells.Local h, float calm = 0f) => Strength(wind, h, calm, StormSeaWind(h.size));
 
-        static float Strength(Vector2 wind, WeatherCells.Local h, float calm, float storm, float front)
+        static float Strength(Vector2 wind, WeatherCells.Local h, float calm, float storm)
         {
             float own = WeatherCells.Strength(wind.magnitude);
-            own = Mathf.Lerp(own, Mathf.Max(own, storm), Mathf.SmoothStep(0f, 1f, h.storm / 0.75f));
-            return Mathf.Clamp(Mathf.Lerp(own, Mathf.Max(own, front), h.blow), 0.5f * (1f - calm), SeaWeather.MaxStrength);
+            return Mathf.Clamp(Mathf.Lerp(own, Mathf.Max(own, storm), Mathf.SmoothStep(0f, 1f, h.storm / 0.75f)), 0.5f * (1f - calm), SeaWeather.MaxStrength);
         }
 
         static readonly float[] StormSizes = { 0f, 1f / 3f, 0.55f, 0.75f, 0.8f, 1f }, StormWinds = { 2.6f, 3f, 3.8f, 5.05f, 5.5f, 5.9f },
@@ -43,8 +42,7 @@ public class WeatherHereTests
             w.windStrength = FeltStrength(wind, h, calm);
             w.seaBelow = w.windStrength - SeaStrength(wind, h, calm);
             w.still = calm;
-            w.gusts = Mathf.Clamp01(0.15f + 0.55f * Mathf.Max(h.storm, h.blow) + 0.25f * h.rainSheet + 0.2f * h.gusty);
-            wind = GustFront.Turned(wind, h);
+            w.gusts = Mathf.Clamp01(0.15f + 0.55f * h.storm + 0.25f * h.rainSheet);
             if (wind.sqrMagnitude > 0.01f) w.windToward = wind.normalized;
             return w;
         }
@@ -378,7 +376,6 @@ public class WeatherHereTests
                 foreach (var cam in new Vector2?[] { m.at, null, m.at + new Vector2(30000f, 0f) })
                 {
                     string ours = WeatherHere.Summary(m.here, cam, m.systems, forced);
-                    if (m.here.shower > 0.3f) continue;
                     Assert.AreEqual(Old.Summary(m.here, cam, m.systems, forced), ours, $"the words at {m.name} {m.world}");
                     if (!forced && cam == m.at)
                     {

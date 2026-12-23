@@ -56,6 +56,8 @@ public class FreeOfThePlanTests
         public float CapBase(IslandSeen island) => 0f;
         public Vector2 DockHead(IslandSeen island) => mound.centre + new Vector2(mound.radius, 0f);
         public Vector2 Anchor(IslandSeen island) => DockHead(island);
+        public Vector2 Village(IslandSeen island) => DockHead(island);
+        public Vector2 VillageWay(IslandSeen island) => Vector2.up;
         public IslandBounds Extent(IslandSeen island) => new(mound.centre, mound.radius, 1f, 0f, 0f, 0f, mound.peak);
         public IslandSeen Original(IslandSeen island) => island;
         public float Height(IslandSeen island, Vector2 xz) => mound.peak * (1f - (xz - mound.centre).sqrMagnitude / (mound.radius * mound.radius)) - 2f;
@@ -78,7 +80,6 @@ public class FreeOfThePlanTests
     sealed class NoLane : ISkyPlan
     {
         public Vector2 Steering(int seed) => new(1f, 0f);
-        public Vector2 ToTheVillage(int seed) => new(0f, -1f);
         public LaneEnds Lane(int seed) => new(Vector2.zero, Vector2.zero, false);
     }
 

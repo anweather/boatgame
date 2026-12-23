@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// A settlement's plan, the one plain plan every maker gives (D56, C163): its pads levelled by the earthwork (a pad a building covers held by the building's own walls, Worked), its buildings each with its household and trade (SettlementHousehold: what the building is used for, its name, whether people live in it, their trade and standing), its bounds (a gateway cut wherever a way crosses one, its gaps kept in gates and hung with posts: the user's rule of 2026-12-10, Gated), its worn ways, its boats, racks and things, its spoil heaps tipped on the ground under it (SpoilGround); then the ground worked under it on a test ground (VillageGround, WorkedGround: its pads cut and filled, its ways trodden) and its pieces built in the building kit's plain parts (QuarterPieces).
+// A settlement's plan, the one plain plan every maker gives (D56, C163): its pads levelled by the earthwork (a pad a building covers held by the building's own walls, Worked), its buildings each with its household and trade (SettlementHousehold: what the building is used for, its name, whether people live in it, their trade and standing), its bounds (a gateway cut wherever a way crosses one, its gaps kept in gates and hung with posts: the user's rule of 2026-12-10, Gated), its worn ways, its boats, racks and things, its spoil heaps tipped on the ground under it (SpoilGround); then the ground worked under it on a test ground (VillageGround, WorkedGround: its pads cut and filled, its ways trodden) and its pieces built in the building kit's plain parts (QuarterPieces); a plan that stands over water or mud gives its boardwalks as decks, each walked at its own level (DeckAt).
 public enum VillageBound { Rails, Wattle, Paling, DryStone, HedgeBank }
 
 public readonly struct SettlementHousehold
@@ -11,9 +11,11 @@ public readonly struct SettlementHousehold
     public readonly bool lived;
     public readonly CottageTrade trade;
     public readonly Standing standing;
+    public readonly int people;
 
-    public SettlementHousehold(string use, string name, bool lived, CottageTrade trade, Standing standing)
+    public SettlementHousehold(string use, string name, bool lived, CottageTrade trade, Standing standing, int people = 0)
     {
+        this.people = people;
         this.use = use;
         this.name = name;
         this.lived = lived;
@@ -31,8 +33,11 @@ public readonly struct SettlementBuilding
     public readonly int seed;
     public readonly VillageWalling walling;
     public readonly SettlementHousehold household;
+    public readonly string kit;
+    public readonly bool mirrored, sideOn;
+    public readonly float doorOff, porch;
 
-    public SettlementBuilding(Vector2 at, Vector2 front, float wide, float deep, float floor, float eaves, float rise, string wall, string roof, bool lean, bool chimney, int seed, SettlementHousehold household = default, VillageWalling? walling = null)
+    public SettlementBuilding(Vector2 at, Vector2 front, float wide, float deep, float floor, float eaves, float rise, string wall, string roof, bool lean, bool chimney, int seed, SettlementHousehold household = default, VillageWalling? walling = null, string kit = null, bool mirrored = false, bool sideOn = false, float doorOff = 0f, float porch = 0f)
     {
         this.walling = walling ?? (wall == CityLooks.WornPlank ? VillageWalling.Plank : wall == CityLooks.Log ? VillageWalling.Log : VillageWalling.Rubble);
         this.at = at;
@@ -48,13 +53,18 @@ public readonly struct SettlementBuilding
         this.chimney = chimney;
         this.seed = seed;
         this.household = household;
+        this.kit = kit;
+        this.mirrored = mirrored;
+        this.sideOn = sideOn;
+        this.doorOff = doorOff;
+        this.porch = porch;
     }
 
     public float Turn => FishingQuarter.Bearing(-front);
 
     public bool AFrame => eaves < CottageDress.AFrameUnder;
 
-    public SettlementBuilding WithEaves(float to) => new(at, front, wide, deep, floor, to, rise, wall, roof, lean, chimney, seed, household, walling);
+    public SettlementBuilding WithEaves(float to) => new(at, front, wide, deep, floor, to, rise, wall, roof, lean, chimney, seed, household, walling, kit, mirrored, sideOn, doorOff, porch);
 
     public Vector2 Across => new(-front.y, front.x);
 }
@@ -71,8 +81,23 @@ public sealed class SettlementPlan
     public readonly List<(Vector2 from, Vector2 to)> racks = new();
     public readonly List<(QuarterThing kind, Vector2 at, float turn)> things = new();
     public readonly List<(Vector2[] outline, float high)> heaps = new();
+    public readonly List<(KitRecipe recipe, Vector3 corner, float turn)> pieces = new();
+    public readonly List<(Vector2[] line, float half, float[] level)> decks = new();
 
     public SettlementPlan(string key) => this.key = key;
+
+    public float DeckAt(Vector2 p, float past = 0f)
+    {
+        float top = float.NegativeInfinity;
+        foreach (var (line, half, level) in decks)
+            for (int i = 1; i < line.Length; i++)
+            {
+                var ab = line[i] - line[i - 1];
+                float t = Mathf.Clamp01(Vector2.Dot(p - line[i - 1], ab) / Mathf.Max(1e-5f, ab.sqrMagnitude));
+                if (Vector2.Distance(p, line[i - 1] + ab * t) <= half + past) top = Mathf.Max(top, Mathf.Lerp(level[i - 1], level[i], t));
+            }
+        return top;
+    }
 
     public const float HouseCovers = 0.85f, EavesMatchMost = 0.8f;
 

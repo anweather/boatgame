@@ -51,10 +51,8 @@ public class ForestCapTests
     [Test]
     public void SomeHoursOfTheDayAndTheSameEveryRun()
     {
-        var pace = PaceSettings.Default;
-        pace[FairStart.Minutes] = 0f;
-        var a = ForestCap.Day(Seed, pace);
-        var b = ForestCap.Day(Seed, pace);
+        var a = ForestCap.Day(Seed, PaceSettings.Default);
+        var b = ForestCap.Day(Seed, PaceSettings.Default);
         int capped = 0;
         for (int i = 0; i < a.Length; i++)
         {

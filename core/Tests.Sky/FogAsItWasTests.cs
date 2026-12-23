@@ -6,17 +6,6 @@ public class FogAsItWasTests
 {
     const int Seed = 1288;
 
-    static PaceSettings AsItWas
-    {
-        get
-        {
-            var pace = PaceSettings.Default;
-            pace[Fog.FogDays] = 1f;
-            pace[FairStart.Minutes] = 0f;
-            return pace;
-        }
-    }
-
     static readonly (float x, float z, double world, float ease, float fog, float haze)[] Read =
     {
         (12160f, 21115f, 111500, 1f, 0f, 0f),
@@ -26,7 +15,7 @@ public class FogAsItWasTests
         (3100f, 140800f, 1250040, 1f, 0f, 0f),
         (159f, 325f, 400, 1f, 0f, 0f),
         (159f, 325f, 46000, 1f, 0f, 0f),
-        (-152300f, 44120f, 1612345, 0.913429499f, 0f, 0f),
+        (-152300f, 44120f, 1612345, 1f, 0f, 0f),
         (64000f, -2000f, 300000, 0.39999998f, 1f, 1f),
         (-7000f, -7000f, 77777, 0.74102324f, 0f, 0f),
         (20500f, 98000f, 555555, 1f, 0f, 0f),
@@ -58,7 +47,7 @@ public class FogAsItWasTests
     [Test]
     public void TheWindsEaseTheFogAndTheHazeAreAsTheyWere()
     {
-        var pace = AsItWas;
+        var pace = PaceSettings.Default;
         foreach (var r in Read)
         {
             double weather = pace.Weather(r.world);
@@ -73,7 +62,7 @@ public class FogAsItWasTests
     [Test]
     public void EachBanksPlanIsAsItWas()
     {
-        var pace = AsItWas;
+        var pace = PaceSettings.Default;
         foreach (var p in Plans)
         {
             var found = Fog.PlanAlone(Seed, p.i, p.j, p.g, pace);

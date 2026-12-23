@@ -14,15 +14,14 @@ public static class WeatherHere
         public float gustStrength, gustLeaves;
     }
 
-    public static float FeltStrength(Vector2 wind, WeatherCells.Local h, float calm = 0f) => Strength(wind, h, calm, StormWind(h.size), StormWind(h.blowSize));
+    public static float FeltStrength(Vector2 wind, WeatherCells.Local h, float calm = 0f) => Strength(wind, h, calm, StormWind(h.size));
 
-    public static float SeaStrength(Vector2 wind, WeatherCells.Local h, float calm = 0f) => Strength(wind, h, calm, StormSeaWind(h.size), StormSeaWind(h.blowSize));
+    public static float SeaStrength(Vector2 wind, WeatherCells.Local h, float calm = 0f) => Strength(wind, h, calm, StormSeaWind(h.size));
 
-    static float Strength(Vector2 wind, WeatherCells.Local h, float calm, float storm, float front)
+    static float Strength(Vector2 wind, WeatherCells.Local h, float calm, float storm)
     {
         float own = WeatherCells.Strength(wind.magnitude);
-        own = Mathf.Lerp(own, Mathf.Max(own, storm), Mathf.SmoothStep(0f, 1f, h.storm / 0.75f));
-        return Mathf.Clamp(Mathf.Lerp(own, Mathf.Max(own, front), h.blow), 0.5f * (1f - calm), SeaWeather.MaxStrength);
+        return Mathf.Clamp(Mathf.Lerp(own, Mathf.Max(own, storm), Mathf.SmoothStep(0f, 1f, h.storm / 0.75f)), 0.5f * (1f - calm), SeaWeather.MaxStrength);
     }
 
     static readonly float[] StormSizes = { 0f, 1f / 3f, 0.55f, 0.75f, 0.8f, 1f }, StormWinds = { 2.6f, 3f, 3.8f, 5.05f, 5.5f, 5.9f },
@@ -46,8 +45,7 @@ public static class WeatherHere
         w.windStrength = FeltStrength(wind, h, calm);
         w.seaBelow = w.windStrength - SeaStrength(wind, h, calm);
         w.still = calm;
-        w.gusts = Mathf.Clamp01(0.15f + 0.55f * Mathf.Max(h.storm, h.blow) + 0.25f * h.rainSheet + FrontWind.GustsUp * h.gusty);
-        wind = GustFront.Turned(wind, h);
+        w.gusts = Mathf.Clamp01(0.15f + 0.55f * h.storm + 0.25f * h.rainSheet);
         if (wind.sqrMagnitude > 0.01f) w.windToward = wind.normalized;
         return w;
     }
@@ -93,7 +91,6 @@ public static class WeatherHere
         if (h.storm > 0.15f) return "<color=#ffcc55>a storm close by</color>";
         if (cold > -1500f && cold < 4000f) return "<color=#ffcc55>a cold front: a squall, the wind turning</color>";
         if (cold > 0f && cold < 15000f) return "a line of towers: a cold front coming";
-        if (h.shower > 0.3f) return "a shower: rain from one tall heap, soon past";
         if (h.rainSheet > 0.4f) return "steady rain, the wind rising: a warm front";
         if (h.stratus > 0.8f) return "fog";
         if (h.stratus > 0.4f) return "low grey cloud, damp: behind a warm front";

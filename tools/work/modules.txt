@@ -19,6 +19,8 @@
 #            sea, its heat and blow on a boat's patches, as plain sums using no other module
 #   meteor   a meteor cast in play (D41): its aim, its fall, the strike's ring in the sea, its splash, steam, burst and
 #            blow on a boat, over the strike's sums and the sea's added heights
+#   people   the people's own bodies as plain sums (#149): a mouth moved by a voice, what a body does by itself, the looks, the moves read from
+#            their files and played, a body laid on the player's own pose, what a body says of what happens to it, who gets which person
 #   goals    the gameplay loop's rules (D25): deeds, asks and their kinds, the board, rewards, cowries and where they are kept, stalls, hirelings
 #   games    the games played with friends: the game post's round and each game's rules
 #   talk     people speaking (D50): who speaks, how talk starts and ends with no button, what they say in their city's voice, asks said aloud, the way; their households, trades and days, and the asks their needs make (K31)
@@ -37,6 +39,9 @@
 #            the earth by ground, the stones, the far look and trodden areas, naming no island
 #   landplan the islands' plan: where the islands, their paths, rocks, trees and plants are, as plain sums of the seed
 #            (the land's face: what the sea, the sky, the far field and the shapes may know of the land)
+#   legend   the three creatures of legend that are met (K43 to K45, D37): the giant bird's shadow, the one island's dinosaurs and the
+#            unicorn's tracks, as plain sums of the seed, the clock and the weather over the island maker's ground: where each is, when,
+#            and the sign it gives
 #   save     the saved game as plain values and its stores, the loose things' and the flax's records in it
 #   air      the air's sums (R15): the air between the eye and what it sees, the far haze's ring, the atmosphere's tables, the
 #            clouds' shadows as the shaders read them, and the one writer of each into the drawing; using only world
@@ -72,11 +77,13 @@ module valleychem uses world landplan chemistry
 module patches  uses world
 module materials uses world air
 module goals    uses world
+module people   uses world
 module games    uses world
 module talk     uses world goals
 module citykindfaces uses world
 module kit      uses world materials citykindfaces
 module islandmaker uses world landplan paths citykindfaces materials kit
+module legend   uses world landplan sky islandmaker
 module citykind uses world citykindfaces islandmaker talk goals
 module chart    uses world landplan goals
 module asks     uses world landplan goals chart kit materials
@@ -89,15 +96,15 @@ module planfaces uses world landplan air far sky
 module ice      uses world sky air far sea
 module look     uses world landplan paths sky air far sea materials
 module boatplan uses world landplan sky air far
-module land     uses world landplan paths save sky air far sea look patches games boatplan citykindfaces materials kit
+module land     uses world landplan paths save sky air far sea look patches games boatplan materials kit
 module life     uses world landplan sky air far sea look land patches boatplan
 module boats    uses world landplan save sky air far sea ice look land patches boatplan materials kit
 module ship     uses world landplan save sky air far sea look land boats patches boatplan kit
 module meteor   uses world landplan save sky air far sea ice look land boats patches strike boatplan materials
-module city     uses world landplan paths save sky air far sea look land islandmaker boats talk goals boatplan citykindfaces citykind materials kit
-module player   uses world landplan save sky air far sea ice look land life boats ship patches chart boatplan materials planfaces
+module city     uses world landplan paths save sky air far sea look land islandmaker boats talk goals people boatplan citykindfaces citykind materials kit
+module player   uses world people landplan save sky air far sea ice look land life boats ship patches chart boatplan materials planfaces
 module sound    uses world landplan sky air far sea land life boats ship player patches boatplan
-module net      uses world landplan save sky air far sea ice look land life boats ship player sound patches chart meteor boatplan menu
+module net      uses world landplan save sky air far sea ice look land life boats ship player people sound patches chart meteor boatplan menu
 module menu     uses world landplan save sky air far sea ice look land life boats ship player sound patches chart city boatplan
 module measure  uses *
 module editor   uses *
@@ -115,6 +122,7 @@ assembly Chemistry        -                     chemistry +Chem.Land
 assembly Boat.Strike      Scripts/Strike/       strike
 assembly Boat.Games       Scripts/Games/        games
 assembly Boat.Goals       Scripts/Goals/        goals
+assembly Boat.People      Scripts/People/       people
 assembly Boat.Patches     Scripts/Patches/      patches
 assembly Boat.Materials   Scripts/Materials/    materials
 assembly Boat.Save        Scripts/Save/         save
@@ -134,6 +142,7 @@ assembly Boat.Sky        Scripts/Sky/          sky +Unity.RenderPipelines.Core.R
 assembly Boat.Sea        Scripts/Sea/          sea +Unity.Burst +Unity.Collections +Unity.Mathematics
 assembly Boat.Ice        Scripts/Ice/          ice
 assembly Boat.MadeIslands Scripts/MadeIslands/  +Boat.World +Boat.LandPlan +Boat.Paths +Boat.IslandMaker
+assembly Boat.Legend      Scripts/Legend/       legend
 assembly Boat.Look        Scripts/Look/         look
 assembly Boat.BoatPlan    Scripts/BoatPlan/     boatplan
 assembly Boat.Land        Scripts/Land/         land +Boat.KitDrawn +Unity.InputSystem +Unity.Collections +Unity.Mathematics
@@ -226,6 +235,7 @@ Shaders/                           sea
 
 Scripts/Boats/                     boats
 Scripts/Goals/                     goals
+Scripts/People/                    people
 Scripts/Chart/                     chart
 Scripts/Asks/                      asks
 Scripts/Patches/                   patches
@@ -238,6 +248,7 @@ Scripts/IslandMaker/               islandmaker
 Scripts/CityKinds/                 citykind
 Scripts/CityKinds/Faces/           citykindfaces
 Scripts/Kit/                       kit
+Scripts/Legend/                    legend
 Scripts/Paths/                     paths
 Scripts/LandPlan/                  landplan
 Scripts/ValleyChem/                valleychem
@@ -252,6 +263,8 @@ Scripts/Boats/ShipLineHands.cs     boats
 Scripts/Boats/ShipLook.cs          boats
 Scripts/Boats/ShipMesh.cs          boats
 Scripts/Boats/ShipOars.cs          boats
+Scripts/Boats/ShipMade*            boats
+Scripts/Boats/ShipWright.cs        boats
 Scripts/Ship/                      ship
 Scripts/City/                      city
 Scripts/Land/                      land

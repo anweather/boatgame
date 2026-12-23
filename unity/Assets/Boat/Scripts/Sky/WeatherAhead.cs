@@ -183,7 +183,7 @@ public static partial class WeatherAhead
         string Clock(double world) => string.Format(inv, "+{0:0}:{1:00}", System.Math.Floor((world - fromWorld) / 60.0), System.Math.Floor((world - fromWorld) % 60.0));
         string Hour(float h) => string.Format(inv, "{0:00}:{1:00}", Mathf.Floor(h), Mathf.Floor(h % 1f * 60f));
         void Row(Moment m) => table.Append(string.Format(inv, "  {0,7} {1,8:0} s {2,8:0} s  {3}  wind level {4,4:0.0} from {5,-3} {6,4:0.0} m/s  storm {7:0.00}\n",
-            Clock(m.world), m.world, m.weather, Hour(m.hour), m.strength, From(GustFront.Turned(m.wind, m.local)), m.wind.magnitude, m.storm));
+            Clock(m.world), m.world, m.weather, Hour(m.hour), m.strength, From(m.wind), m.wind.magnitude, m.storm));
         for (double t = fromWorld + step; t <= end + 1e-6; t += step)
         {
             var m = At(seed, place, t, pace, hourShift, latitude, s);
@@ -233,17 +233,23 @@ public static partial class WeatherAhead
             if (prev.world >= nextRow) { Row(prev); nextRow += 600.0; }
             prev = m;
         }
+        if (RuiningStorm.Begun(pace))
+            foreach (var sign in RuiningStorm.Signs)
+            {
+                double comes = RuiningStorm.ComesAt(sign, pace);
+                if (comes >= fromWorld && comes <= end) said.Add((comes, "the ruining storm's sign: " + RuiningStorm.Words(sign)));
+            }
         Row(prev);
         var r = new StringBuilder();
         r.Append(string.Format(inv, "The weather over ({0:0}, {1:0}), seed {2}, from {3:0} s of the world's clock for {4:0.#} hours, {5}:\n", place.x, place.y, seed, fromWorld, hours, pace));
         var first = At(seed, place, fromWorld, pace, hourShift, latitude, s);
-        r.Append(string.Format(inv, "  now: {0}, wind level {1:0.0} from the {2} ({3:0.0} m/s), {4}\n", Hour(first.hour), first.strength, From(GustFront.Turned(first.wind, first.local)), first.wind.magnitude,
+        r.Append(string.Format(inv, "  now: {0}, wind level {1:0.0} from the {2} ({3:0.0} m/s), {4}\n", Hour(first.hour), first.strength, From(first.wind), first.wind.magnitude,
             first.storm >= StormOverhead ? "a storm overhead" : first.storm > 0.15f ? "a storm close by" : "no storm overhead"));
         said.Sort((a, b) => a.at.CompareTo(b.at));
         foreach (var (at, what) in said)
         {
             var m = At(seed, place, at, pace, hourShift, latitude, s);
-            r.Append(string.Format(inv, "  {0,7}  {1,8:0.0} s of the world's clock, {2}: {3} (wind level {4:0.0} from the {5}, storm {6:0.00})\n", Clock(at), at, Hour(m.hour), what, m.strength, From(GustFront.Turned(m.wind, m.local)), m.storm));
+            r.Append(string.Format(inv, "  {0,7}  {1,8:0.0} s of the world's clock, {2}: {3} (wind level {4:0.0} from the {5}, storm {6:0.00})\n", Clock(at), at, Hour(m.hour), what, m.strength, From(m.wind), m.storm));
         }
         if (said.Count == 0) r.Append("  nothing changes\n");
         r.Append("Every ten minutes (the time from now, the world's clock, the weather's own time, the hour):\n").Append(table);

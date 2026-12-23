@@ -3,7 +3,7 @@ using UnityEngine;
 
 // The weather (D11): a pure function of the seed, the clock and the place; every field in 0..1; a warm
 // front's signs come in order, about ten minutes from the first overhead to the rain; the wind turns at
-// a cold front (these with the storms of their own held off by a long quiet start, no calms, B59, and no fair start); nothing jumps; never more than two
+// a cold front (these with the storms of their own held off by a long quiet start, and no calms, B59); nothing jumps; never more than two
 // storms near one place on the fronts; and storms reach the home waters, but not in the quiet start (B48).
 [NonParallelizable, NUnit.Framework.Property("Alone", "sets the game's pace (Pace.Use), which every weather fixture reads")]
 public class WeatherTests
@@ -18,7 +18,6 @@ public class WeatherTests
         {
             pace[Storms.QuietDays] = 100f;
             pace[Calm.CalmDays] = 0f;
-            pace[FairStart.Minutes] = 0f;
         }
         WeatherCells.Now(seed, t, pace, at, s);
         wind = WeatherCells.Wind(seed, at, s);
@@ -101,12 +100,10 @@ public class WeatherTests
         Assert.Greater(inRain.magnitude, early.magnitude * 1.4f, "rising in the rain");
 
         var s = new WeatherCells.Systems();
-        var begunAsBefore = PaceSettings.Default;
-        begunAsBefore[FairStart.Minutes] = 0f;
         double passed = -1;
         for (double t = 600; t < 3000 && passed < 0; t += 10)
         {
-            WeatherCells.Now(Seed, t, begunAsBefore, at, s);
+            WeatherCells.Now(Seed, t, at, s);
             WeatherCells.Fronts(at, s, out _, out float cold);
             if (cold < 0f) passed = t;
         }

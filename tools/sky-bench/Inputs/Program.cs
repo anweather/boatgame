@@ -6,7 +6,7 @@ using System.Reflection;
 using System.Text;
 using UnityEngine;
 
-// The sky bench's inputs from the game's own plain code (#1547): the clouds' noise volumes and footprints (CloudNoise), the air's two tables (Atmosphere), the weather map round the eye baked from the seed's weather (WeatherCells, WeatherMapBake) and the globals that plain sums give (the islands' own clouds, the sun's way, the sky's light on the clouds, the deepening, the cirrus's grid, the drift), written as raw floats and inputs.json for tools/sky-bench/bench.mjs. Usage: skyinputs <folder> [seed] [world seconds] [hour] [x] [z] [eye height] [held weather, humidity=0.5,overcast=0.6 as a view gives it] [looks turned on, cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow] [the month held, 0 a full moon to 1 the next: the night's moon and stars, none without it]; skyinputs sea|home <metres out> [seed] prints the golden views' place that far out from the dock's head along the village's way, and that way's bearing; skyinputs many <file> makes one folder a line of it, the arguments of each parted by tabs, all with the same looks, what no moment changes made once and linked to; skyinputs evenings <seeds> <x> <z> prints the sky the seed gives there at the first four dusks and dawns of each.
+// The sky bench's inputs from the game's own plain code (#1547): the clouds' noise volumes and footprints (CloudNoise), the air's two tables (Atmosphere), the weather map round the eye baked from the seed's weather (WeatherCells, WeatherMapBake) and the globals that plain sums give (the islands' own clouds, the sun's way, the sky's light on the clouds, the deepening, the cirrus's grid, the drift), written as raw floats and inputs.json for tools/sky-bench/bench.mjs. Usage: skyinputs <folder> [seed] [world seconds] [hour] [x] [z] [eye height] [held weather, humidity=0.5,overcast=0.6 as a view gives it] [looks turned on, cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow, and slow-sun for the mends of a dusk that come with it] [the month held, 0 a full moon to 1 the next: the night's moon and stars, none without it]; skyinputs sea|home <metres out> [seed] prints the golden views' place that far out from the dock's head along the village's way, and that way's bearing; skyinputs many <file> makes one folder a line of it, the arguments of each parted by tabs, all with the same looks, what no moment changes made once and linked to; skyinputs evenings <seeds> <x> <z> prints the sky the seed gives there at the first four dusks and dawns of each.
 public static class Program
 {
     const float SunIntensity = 1.25f, Exposure = 14f, Drift = 1f, StepScale = 0.35f;
@@ -17,6 +17,7 @@ public static class Program
     static readonly List<string> globals = new();
 
     static string keptIn;
+    static bool duskSteady;
 
     public static int Main(string[] args)
     {
@@ -158,6 +159,8 @@ public static class Program
         var here = weather.Everywhere ?? WeatherCells.At(seed, at, drift, systems);
         MapOnce($"{seed} {world} {at.x} {at.y} {(args.Length > 7 ? args[7] : "")}", () => WeatherMap(seed, at, drift, systems, weather.Everywhere));
 
+        duskSteady = SunsDisc.Steady(Look("slow-sun") > 0f, LooksAsked, Look("sunset-blue"));
+        Global("_DuskSteady", duskSteady ? 1f : 0f);
         var trueSun = Sky.SunDirection(hour, Warmth.Latitude(at.y));
         var sun = NightSky(trueSun, hour, Warmth.Latitude(at.y), pace.Days(world, 0f), month, seed, out var sunLight, out var glow);
         untinted = SunsetBlue.Untinted(Look("sunset-blue"), trueSun.y);
@@ -244,7 +247,7 @@ public static class Program
         bool moonlit = sun.y < Sky.MoonTakesOver && byMoon > 0f;
         Global("_SunDisc", moonlit ? 0f : 1f);
         Global("_MoonSilver", MoonSilver.Shown(Look("moon-silver"), byMoon, lit));
-        var c = moonlit ? MoonTint * (MoonBright * lit * byMoon * SunIntensity) : SunBase.linear * (SunIntensity * Sky.SunKept(sun.y, moon.y));
+        var c = moonlit ? MoonTint * (MoonBright * lit * byMoon * SunIntensity) : SunBase.linear * (SunIntensity * Sky.SunKept(sun.y, moon.y, duskSteady));
         light = new Vector3(c.r, c.g, c.b);
         Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "skyinputs: month {0:0.000}, the moon {1:0.0} degrees up on bearing {2:0.0}, {3:0.00} lit; the light {4}", month, NightStars.Altitude(moon), NightStars.Bearing(moon), lit, moonlit ? "the moon's" : "the sun's"));
         return moonlit ? moon : sun;
@@ -301,6 +304,8 @@ public static class Program
     static float untinted;
 
     static HashSet<string> looks = new();
+
+    static string LooksAsked => SkyLooks.Drawn(Look("cloud-fluff"), Look("cloud-gold"), Look("cloud-rim"), Look("cloud-sea"), Look("cirrus-combed") > 0f, Look("afterglow"), Look("moon-silver"), Look("fog-drifts"));
 
     static float Look(string name) => looks.Contains(name) ? 1f : 0f;
 
@@ -452,7 +457,7 @@ public static class Program
         bake.Begin(seed, x0, z0, texel, drift, systems);
         bake.Rows(0, n, everywhere, HeldWeather.InPatches);
         bake.Gathered();
-        Packed("_CloudRegion", bake.drawn, n);
+        Packed("_CloudRegion", bake.weather, n);
         Packed("_CloudRegion2", bake.sheets, n);
         const int cells = WeatherMapBake.CeilingCells * WeatherMapBake.CeilingCells;
         float[] share = new float[cells], across = new float[cells], into = new float[cells];
@@ -463,11 +468,11 @@ public static class Program
         if (fluff)
         {
             var overcast = new byte[cells];
-            WeatherMapBake.GatherOvercast(bake.drawn, overcast);
+            WeatherMapBake.GatherOvercast(bake.weather, overcast);
             WeatherMapBake.Plain(bake.tops, bake.storm, bake.rain, overcast, share, across, plain);
         }
         float[] damp = new float[cells], shown = new float[cells * 4];
-        WeatherMapBake.Damp(bake.drawn, bake.sheets, !fluff, damp);
+        WeatherMapBake.Damp(bake.weather, bake.sheets, !fluff, damp);
         Global("_CloudRoof", WeatherMapBake.Shown(into, plain, damp, Sky.DefaultCloudBase, Sky.DefaultCloudTop, 5350f, shown));
         Texture("_CloudCeilings", 2, WeatherMapBake.CeilingCells, WeatherMapBake.CeilingCells, 1, 1, 4, "clamp", "nearest", shown);
         if (needs != null) Texture("_CloudNeeds", 2, needs.cells, needs.cells, 1, 1, 4, "repeat", "nearest", needs.needs);
@@ -523,7 +528,7 @@ public static class Program
         sb.Append("{\n");
         sb.Append($"  \"made\": {{ \"seed\": {seed}, \"world\": {F(world)}, \"weather\": {F(now)}, \"hour\": {F(hour)}, \"x\": {F(at.x)}, \"z\": {F(at.y)}, \"eye\": {F(eye)} }},\n");
         sb.Append($"  \"here\": {{ \"humidity\": {F(seen.humidity)}, \"overcast\": {F(seen.overcast)}, \"tops\": {F(seen.tops)}, \"storm\": {F(seen.storm)}, \"high\": {F(seen.high)}, \"mid\": {F(seen.mid)}, \"stratus\": {F(seen.stratus)}, \"rainSheet\": {F(seen.rainSheet)}, \"cirrus\": {F(here.cirrus)} }},\n");
-        sb.Append($"  \"keyword\": \"{SkyLooks.Drawn(Look("cloud-fluff"), Look("cloud-gold"), Look("cloud-rim"), Look("cloud-sea"), Look("cirrus-combed") > 0f, Look("afterglow"), Look("moon-silver"), Look("fog-drifts"))}\",\n");
+        sb.Append($"  \"keyword\": \"{LooksAsked}\",\n");
         sb.Append("  \"textures\": {\n").Append(string.Join(",\n", textures)).Append("\n  },\n");
         sb.Append("  \"globals\": {\n").Append(string.Join(",\n", globals)).Append("\n  }\n}\n");
         return sb.ToString();

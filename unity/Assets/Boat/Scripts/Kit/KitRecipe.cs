@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A building or a piece of furniture as a building kit recipe (C31, D18): the parts it is made of, each as plain shapes with their looks, in a plot's frame (x along the street from the plot's left corner, z back from the street, y up from the ground); the whole thing near, a block with its roof's shape and wall's colour for the middle distance, and for an open building its inside (floor, inner walls, what stands in it); its door leaves (C62, KitLeaf: each settled on its jamb the first time they are asked for), its rooms (C59: the floor a person stands on inside, walled or open, each reached from a door by its threshold), what is drawn of them only near (within: the floor, the hanging) and, for a kind no one enters, why (shut); its doors on the street side, where one sits or lies, its window parts where its light shows at night (F53, windows: CityWindows) and its glows (F55, glows: a lived-in house's light through its kelp sides, a hut's smoke hole), and the house's seeded variety. Unity's kit draws what it lists; the recipe knows nothing of Unity.
+// A building or a piece of furniture as a building kit recipe (C31, D18): the parts it is made of, each as plain shapes with their looks, in a plot's frame (x along the street from the plot's left corner, z back from the street, y up from the ground); the whole thing near, a block with its roof's shape and wall's colour for the middle distance, and for an open building its inside (floor, inner walls, what stands in it); its door leaves (C62, KitLeaf: each settled on its jamb the first time they are asked for), its rooms (C59: the floor a person stands on inside, walled or open, each reached from a door by its threshold), what is drawn of them only near (within: the floor, the hanging) and, for a kind no one enters, why (shut); its doors on the street side, where one sits or lies, its window parts where its light shows at night (F53, windows: CityWindows) and its glows (F55, glows: a lived-in house's light through its kelp sides, a hut's smoke hole), the light each of its rooms is lit by (KitStorey, storeys: its box, its doorways, its hearth, its lamp, where a fire burns that no shape of it shows (flame), its windows and its small lights, as World/IndoorLight wants them; where a person must be able to stand in it, the floor left clear, the line its wall's inside runs on, and what it should hold and does not, wanting), and the house's seeded variety. Unity's kit draws what it lists; the recipe knows nothing of Unity. A recipe may say its own plain shapes (Plain: a boarded wall as one box, a window as two) and mark the solids they stand for (Fine to FineTo), which the plain level then leaves out.
 public readonly struct KitDoor
 {
     public readonly Vector3 at;
@@ -47,6 +47,26 @@ public sealed class KitHinge
         this.axis = axis;
         this.restsOn = restsOn;
     }
+}
+
+public sealed class KitStorey
+{
+    public const float Out = 0.5f, OutUp = 0.08f;
+
+    public Vector3 lo, hi;
+    public readonly List<Vector3> doors = new();
+    public readonly List<(Vector3 at, float size, string look)> windows = new(), small = new();
+    public Vector3? fire, lamp, flame;
+    public float fireMost = float.MaxValue;
+    public bool faces;
+    public readonly List<(string what, Vector3 at)> stands = new();
+    public readonly List<string> wanting = new();
+    public readonly List<KitRoom> clear = new();
+    public readonly List<Vector2> outline = new();
+
+    public void Open((Vector3 at, float size) window) => windows.Add((window.at, window.size, null));
+
+    public bool Holds(Vector3 p, float slack = 0f) => p.x >= lo.x - slack && p.x <= hi.x + slack && p.y >= lo.y - slack && p.y <= hi.y + slack && p.z >= lo.z - slack && p.z <= hi.z + slack;
 }
 
 public enum RestPose { Seat, Floor, Edge, Astride, Slung, Lean, Lying }
@@ -135,6 +155,7 @@ public sealed class KitRecipe
     public float waterline = -1f;
     public KitHinge hinge;
     public Vector3 shipLo, shipHi;
+    public Vector3? fire;
 
     public bool HoldsShip => shipHi.z > shipLo.z;
 
@@ -149,8 +170,14 @@ public sealed class KitRecipe
     public bool Rides => waterline >= 0f;
     public readonly List<KitPart> parts = new();
     public readonly List<string> partLooks = new();
-    public readonly List<KitSolid> near = new(), block = new(), inside = new(), within = new(), windows = new(), glows = new();
+    public readonly List<KitSolid> near = new(), block = new(), inside = new(), within = new(), windows = new(), glows = new(), plain = new();
+    readonly List<(int from, int to)> fine = new();
+    int fineFrom, fineDeep;
     public readonly List<GabledThatch.Laid> thatches = new();
+    public readonly List<GrownSkin> grown = new();
+    public readonly List<KitCanopy> canopies = new();
+    public readonly List<KitStorey> storeys = new();
+    public readonly List<(Vector3 foot, Vector3 head, float wide)> ladders = new();
     public readonly List<KitRoom> rooms = new(), thresholds = new();
     readonly List<KitLeaf> leaves = new();
     readonly List<KitLeaf.Choice> choices = new();
@@ -201,6 +228,8 @@ public sealed class KitRecipe
     List<KitSolid> into;
     int current = -1;
 
+    public static KitRecipe Thing(string city, string type, float frontage, float depth, int seed) => new(city, type, default, true, frontage, depth, seed);
+
     public KitRecipe(string city, string type, BuildingRole role, bool open, float frontage, float depth, int seed, KitVariant variant = default)
     {
         this.city = city;
@@ -213,6 +242,8 @@ public sealed class KitRecipe
         this.variant = variant;
         into = near;
     }
+
+    public static KitRecipe Made(string of, string type, float wide, float deep) => new(of, type, BuildingRole.Street, true, wide, deep, 1);
 
     public BoneForm Bones = BoneForm.Fitted;
 
@@ -248,6 +279,36 @@ public sealed class KitRecipe
     public void Box(string look, Vector3 lo, Vector3 hi, int tris = 0, float course = 0f) =>
         Add(SolidShape.Box, look, (lo + hi) * 0.5f, hi - lo, Quaternion.identity, tris, course);
 
+    public void Fine()
+    {
+        if (fineDeep++ == 0) fineFrom = near.Count;
+    }
+
+    public void FineTo()
+    {
+        if (--fineDeep == 0 && near.Count > fineFrom) fine.Add((fineFrom, near.Count));
+    }
+
+    public bool FineIn(int solid)
+    {
+        int lo = 0, hi = fine.Count - 1;
+        while (lo <= hi)
+        {
+            int mid = (lo + hi) / 2;
+            if (solid < fine[mid].from) hi = mid - 1;
+            else if (solid >= fine[mid].to) lo = mid + 1;
+            else return true;
+        }
+        return false;
+    }
+
+    public void Plain(SolidShape shape, string look, Vector3 at, Vector3 size, Quaternion turn)
+    {
+        if (into == near) plain.Add(new KitSolid(shape, look, -1, at, size, turn, KitCost.Of(shape), 0f, BoneForm.Plain));
+    }
+
+    public void PlainBox(string look, Vector3 lo, Vector3 hi) => Plain(SolidShape.Box, look, (lo + hi) * 0.5f, hi - lo, Quaternion.identity);
+
     public void Block(SolidShape shape, string look, Vector3 lo, Vector3 hi, float turnY = 0f) =>
         block.Add(new KitSolid(shape, look, -1, (lo + hi) * 0.5f, Turned(hi - lo, turnY), Quaternion.Euler(0f, turnY, 0f), KitCost.Block(shape)));
 
@@ -273,10 +334,23 @@ public sealed class KitRecipe
         parts.AddRange(piece.parts);
         partLooks.AddRange(piece.partLooks);
         foreach (var s in piece.near) into.Add(s.Moved(by, to, s.part + first));
+        foreach (var g in piece.grown) Grow(g, by, to);
+        foreach (var g in piece.glows) glows.Add(g.Moved(by, to, -1));
         if (into == inside) placedInside.Add((piece.type, from, into.Count - from));
         foreach (var r in piece.rests) rests.Add(new KitRest(to + by * r.at, r.facing + turnY, r.pose, r.takes, piece.type));
         placed.Add(piece.type);
         placedAt.Add((piece.type, to + by * new Vector3(piece.frontage * 0.5f, 0f, 0f), by * Vector3.back));
+    }
+
+    void Grow(GrownSkin piece, Quaternion by, Vector3 to)
+    {
+        var g = grown.Find(k => k.look == piece.look && k.shown == piece.shown && k.within == (into == within || piece.within));
+        if (g == null) grown.Add(g = new GrownSkin(piece.look, piece.shown, into == within || piece.within));
+        int first = g.vertices.Count;
+        foreach (var v in piece.vertices) g.vertices.Add(to + by * v);
+        foreach (var n in piece.normals) g.normals.Add(by * n);
+        for (int i = 0; i < piece.uvs.Count; i++) GrownSkin.Lay(g.uvs, first + i, piece.uvs[i]);
+        foreach (int i in piece.triangles) g.triangles.Add(first + i);
     }
 
     public KitRecipe Restyled(System.Func<string, string> look)
@@ -293,6 +367,8 @@ public sealed class KitRecipe
         r.doorways = doorways;
         r.shut = shut;
         foreach (var s in block) r.block.Add(s.Looked(look(s.look)));
+        foreach (var s in plain) r.plain.Add(s.Looked(look(s.look)));
+        r.fine.AddRange(fine);
         r.windows.AddRange(windows);
         r.glows.AddRange(glows);
         r.doors.AddRange(doors);
@@ -301,6 +377,10 @@ public sealed class KitRecipe
         r.placedAt.AddRange(placedAt);
         r.placedInside.AddRange(placedInside);
         r.thatches.AddRange(thatches);
+        foreach (var g in grown) r.grown.Add(g.Looked(look(g.look)));
+        r.canopies.AddRange(canopies);
+        r.storeys.AddRange(storeys);
+        r.ladders.AddRange(ladders);
         return r;
     }
 

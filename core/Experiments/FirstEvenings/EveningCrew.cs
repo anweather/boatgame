@@ -30,7 +30,6 @@ public sealed partial class EveningCrew
     double foodClock, signPlayed = double.NaN, signWorld, signLast, windPlayed = double.NaN;
     bool under, galing, held;
     readonly List<(double played, double world, Vector2 at)> track = new();
-    public readonly List<Passed> passed = new();
     readonly long coinsAtStart;
     readonly Dictionary<string, Ask> known = new();
     readonly Dictionary<string, Offered> noted = new();
@@ -140,7 +139,6 @@ public sealed partial class EveningCrew
         for (int guard = 0; seconds > 1e-6 && guard < 10000; guard++)
         {
             double step = Math.Min(seconds, (day + 1) * GameDay.Seconds - now);
-            passed.Add(new Passed(played, step / times, now, step, pos, at, what));
             now += step;
             seconds -= step;
             played += step / times;
@@ -197,7 +195,7 @@ public sealed partial class EveningCrew
 
     static bool Storming(SeaNow s) => s.comes || s.overhead;
 
-    bool HurryStops(SeaNow s) => rules.stormsStopTheHurry ? s.comes : s.signs == Hurry.Why.Storm;
+    static bool HurryStops(SeaNow s) => s.signs == Hurry.Why.Storm;
 
     void WaitOutWeather()
     {

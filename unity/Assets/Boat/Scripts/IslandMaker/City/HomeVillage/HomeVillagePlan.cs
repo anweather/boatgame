@@ -10,7 +10,7 @@ public enum HomeRaise { Footing, Platform, Stilts }
 
 public enum HomeWalls { Reed, Woven, Open }
 
-public enum HomeWayKind { Door, Landing, Bay, Yard, Shed, Shore, Work }
+public enum HomeWayKind { Door, Landing, Bay, Yard, Shed, Shore, Work, Spring }
 
 public enum HomeShoreKind { Canoe, NetRack, Floats }
 

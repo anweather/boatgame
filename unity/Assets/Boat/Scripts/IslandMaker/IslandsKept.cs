@@ -87,12 +87,17 @@ public static class IslandsKept
         return o.ToString();
     }
 
-    public static string KeyOf(int worldSeed, int key, IslandRecipe recipe, SiteGrant grant, CityOrder order)
+    public static string KeyOf(int worldSeed, int key, IslandRecipe recipe, SiteGrant grant, CityOrder order, KeptLand land = null)
     {
         var o = new StringBuilder();
         o.Append(worldSeed).Append('/').Append(key).Append('/').Append(grant).Append('/');
         foreach (var f in KeptGraph.FieldsOf(typeof(IslandRecipe))) o.Append(Said(f.GetValue(recipe))).Append(',');
         if (order != null) o.Append(order.theme?.id).Append('/').Append(order.name).Append('/').Append(Said(order.weatherFrom.x)).Append(',').Append(Said(order.weatherFrom.y)).Append('/').Append(order.key).Append('/').Append(order.houses).Append('/').Append(Said(order.radius)).Append('/').Append(Said(order.marketRadius));
+        if (land != null)
+        {
+            o.Append("/kept ").Append(Said(land.radius));
+            foreach (var m in land.middles) o.Append(' ').Append(Said(m.x)).Append(',').Append(Said(m.y));
+        }
         return $"w{worldSeed}-k{key}-{grant}-{order?.theme?.id ?? "none"}-{Short(o.ToString())}";
     }
 
@@ -109,13 +114,14 @@ public static class IslandsKept
 
     public static (IslandShape shape, IslandSites sites) Settled(int worldSeed, int key, IslandRecipe recipe, SiteGrant grant, CityOrder order) => SettledIn(Folder, Fingerprint, worldSeed, key, recipe, grant, order, out _);
 
-    public static (IslandShape shape, IslandSites sites) SettledIn(string at, string print, int worldSeed, int key, IslandRecipe recipe, SiteGrant grant, CityOrder order, out bool wasKept)
+    public static (IslandShape shape, IslandSites sites) SettledIn(string at, string print, int worldSeed, int key, IslandRecipe recipe, SiteGrant grant, CityOrder order, out bool wasKept, KeptLand land = null)
     {
-        string path = PathOf(at, print, KeyOf(worldSeed, key, recipe, grant, order));
+        string path = PathOf(at, print, KeyOf(worldSeed, key, recipe, grant, order, land));
         (IslandShape shape, IslandSites sites) kept = default;
         wasKept = path != null && TryRead(path, print, out kept);
         if (wasKept) return kept;
         var shape = IslandMaker.Fitted(recipe, out _);
+        shape.kept = land;
         var sites = IslandMaker.Settle(shape, grant, order);
         System.Threading.Interlocked.Increment(ref made);
         if (path != null) Keep(path, print, shape, sites);

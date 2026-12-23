@@ -1,0 +1,29 @@
+{
+ "class": "TerraceAlongTests",
+ "project": "core/Tests.Islandmaker/Tests.Islandmaker.csproj",
+ "file": "core/Tests.Islandmaker/TerraceStairFitTests.cs",
+ "seconds": 3,
+ "exit": 0,
+ "results": null,
+ "files": {
+  "core/Tests.Islandmaker/CityIslandsTests.cs": 1,
+  "core/Tests.Islandmaker/CityJoinsTests.cs": 1,
+  "core/Tests.Islandmaker/CityPlacesTests.cs": 1,
+  "core/Tests.Islandmaker/CitySquaresTests.cs": 1,
+  "core/Tests.Islandmaker/SettlementMeshesKeptTests.cs": 1,
+  "core/Tests.Islandmaker/SettlementPlansKeptTests.cs": 2,
+  "core/Tests.Islandmaker/StreetBedsTests.cs": 1,
+  "core/Tests.Islandmaker/TerraceFlightsTests.cs": 1,
+  "core/Tests.Islandmaker/TerraceStairFitTests.cs": 1,
+  "core/Tests.Islandmaker/YardPlanTests.cs": 1,
+  "core/UnityMath/RuntimeInitialize.cs": 3,
+  "unity/Assets/Boat/Scripts/Far/IslandsSeen.cs": 2,
+  "unity/Assets/Boat/Scripts/IslandMaker/City/Things/YardSites.cs": 1,
+  "unity/Assets/Boat/Scripts/Land/VillageHomes.cs": 1,
+  "unity/Assets/Boat/Scripts/LandPlan/HomeLane.cs": 2,
+  "unity/Assets/Boat/Scripts/MadeIslands/HomeLaneFilled.cs": 1,
+  "unity/Assets/Boat/Scripts/Play/PlanFacesFilled.cs": 1,
+  "unity/Assets/Boat/Scripts/Sky/SkyFaces.cs": 3,
+  "unity/Assets/Boat/Scripts/World/Cost.cs": 2
+ }
+}

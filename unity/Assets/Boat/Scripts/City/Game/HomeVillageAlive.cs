@@ -1,0 +1,220 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The home village alive for a day (#149): the talk's own twenty-four with their days and reasons (TalkTowns.Home, Folk, CityCrowd), each one of the forty people by name (HomeCast), their stays put at their own places (HomePosts) and the ways between them walked, handed to VillageLife, which says what each is doing at any second. The noon at home is spent out of doors, before the house or by the fire; rain and a storm send everybody in, as their days already say.
+public sealed class HomeVillageAlive
+{
+    public const float NoonFrom = 10.5f, NoonTo = 15.5f, StrollShare = 0.41f, Ambles = 1.15f, Steps = 0.35f, RainSeen = 9f, Hurries = 1.9f, Worth = 15f, Lifted = 0.03f, FloorReach = 0.35f;
+
+    public readonly HomeVillagePlan plan;
+    public readonly CityCrowd crowd;
+    public readonly VillageLife life;
+    public readonly int day;
+    public readonly float secondsAnHour;
+
+    public Folk Folk => crowd.folk;
+
+    public float SecondsAt(float skyHour) => WalkedTime.Clock(skyHour) * secondsAnHour;
+
+    HomeVillageAlive(HomeVillagePlan plan, CityCrowd crowd, VillageLife life, int day)
+    {
+        this.plan = plan;
+        this.crowd = crowd;
+        this.life = life;
+        this.day = day;
+        secondsAnHour = (float)(crowd.folk.settings.daySeconds / 24.0);
+    }
+
+    public static HomeVillageAlive Of(IslandPlan island, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky = null)
+    {
+        var plan = HomeVillageLaid.PlanOf(island);
+        return Of(plan, Crowd(TalkTowns.Home(island), plan), rows, frames, day, sky);
+    }
+
+    public static CityCrowd Crowd(TalkTown town, HomeVillagePlan plan)
+    {
+        town.habits.strollShare = StrollShare;
+        town.standing.posted = (p, part) => PostOf(p.index, part) is { } h ? new CrowdPost(plan.site.At(h.u, h.v) + Ahead(plan, h) * Before(h), Ahead(plan, h), h.posture is Posture.Stand ? CrowdPose.AtWork : CrowdPose.Sitting) : null;
+        return new CityCrowd(new Folk(town), town.standing);
+    }
+
+    static float Before(HomePost h) => h.ring ? HomePosts.RingRadius : new LivePost { posture = h.posture }.Approach.z;
+
+    static Vector2 Ahead(HomeVillagePlan plan, HomePost h) => HomeVillageSite.Compass(h.turn + plan.site.Facing);
+
+    public static HomePost PostOf(int who, DayPart part)
+    {
+        if (who >= HomeCast.Count || part.Walking) return null;
+        HomeWhen? when = part.doing switch
+        {
+            Doing.Work => part.from < 12f ? HomeWhen.Morning : HomeWhen.After,
+            Doing.Play => part.from < 12.5f ? HomeWhen.Play : HomeWhen.PlayLate,
+            Doing.Rest when part.spot == null => HomeWhen.Noon,
+            Doing.Rest => part.spot.building == TalkTowns.TheLoom ? HomeWhen.Shade : HomeWhen.Morning,
+            Doing.Great => HomeWhen.Fire,
+            Doing.Home when part.from >= NoonFrom && part.to <= NoonTo => HomeWhen.Noon,
+            _ => null,
+        };
+        if (when is not { } w) return null;
+        return HomePosts.Of(who, w) ?? (w == HomeWhen.Shade ? HomePosts.Of(who, HomeWhen.Noon) : null);
+    }
+
+    public static HomeVillageAlive Of(HomeVillagePlan plan, CityCrowd crowd, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky = null)
+    {
+        float hour = (float)(crowd.folk.settings.daySeconds / 24.0);
+        var cast = HomeCast.Rows(rows);
+        var people = new List<LivePerson>();
+        var posts = new Dictionary<HomePost, LivePost>();
+        foreach (var p in crowd.folk.people)
+        {
+            var one = new LivePerson { index = p.index, name = p.name, row = cast[p.index], frame = frames[cast[p.index].model] };
+            CrowdStay? last = null;
+            var door = p.home.door;
+            foreach (var s in crowd.Stays(p, day, sky))
+            {
+                if (s.path != null)
+                {
+                    var walk = Walked(plan, p, s, last, hour);
+                    if (walk.Metres < Steps) continue;
+                    float leaves = Mathf.Max(walk.from, walk.to - walk.Metres / Ambles);
+                    if (one.stays.Count > 0 && one.stays[one.stays.Count - 1].to > walk.from - 1f) one.stays[one.stays.Count - 1].to = leaves;
+                    walk.from = leaves;
+                    one.stays.Add(walk);
+                    continue;
+                }
+                last = s;
+                if (PostOf(p.index, s.part) is not { } h) continue;
+                if (!posts.TryGetValue(h, out var post)) posts[h] = post = Live(plan, h);
+                if (one.stays.Count > 0 && one.stays[one.stays.Count - 1].post == post) one.stays[one.stays.Count - 1].to = s.to * hour;
+                else one.stays.Add(new LiveStay { from = s.from * hour, to = s.to * hour, post = post });
+            }
+            if (sky != null) Rained(plan, crowd, one, door, sky, hour);
+            people.Add(one);
+        }
+        return new HomeVillageAlive(plan, crowd, new VillageLife(plan.site.seed, people), day);
+    }
+
+    public static float Ground(HomeVillagePlan plan, Vector2 p)
+    {
+        var site = plan.site;
+        var l = p - site.dockFrom;
+        float along = Vector2.Dot(l, site.toSea), across = Mathf.Abs(Vector2.Dot(l, site.Side));
+        bool dock = along > -0.5f && along < site.dockLength + HomeVillageSite.HeadLong && across < (along > site.dockLength ? HomeVillageSite.HeadHalfWide : HomeVillageSite.DockWide * 0.5f);
+        float ground = plan.Ground(p);
+        if (dock) return Mathf.Max(ground, HomeVillageSite.DeckUp);
+        var sails = site.Local(p) - site.Local(plan.Piece(HomePieceKind.Loom).at);
+        float in_ = Mathf.Min(HomeVillageKit.SailsWide * 0.5f - Mathf.Abs(sails.x), HomeVillageKit.SailsDeep * 0.5f - Mathf.Abs(sails.y));
+        return ground + HomePosts.SailFloor * Mathf.Clamp01(in_ / FloorReach);
+    }
+
+    static LivePost Live(HomeVillagePlan plan, HomePost h)
+    {
+        var at = plan.site.At(h.u, h.v);
+        float ground = h.up > 0f ? plan.Ground(at) + h.up : Ground(plan, at);
+        var post = new LivePost { at = new Vector3(at.x, ground, at.y), heading = Ahead(plan, h), seat = h.seat, steady = h.steady, posture = h.posture, acts = h.acts, place = h.place, circle = h.circle, speaks = !h.quiet, teller = h.teller, firstActWith = h.firstActWith, stool = h.stool, roofed = h.up == HomePosts.SailFloor };
+        if (!h.ring) return post;
+        post.ringRadius = HomePosts.RingRadius;
+        post.ringAt = post.at;
+        post.ringFrom = h.chaser ? -0.42f : 0f;
+        post.chaser = h.chaser;
+        return post;
+    }
+
+    static void Rained(HomeVillagePlan plan, CityCrowd crowd, LivePerson one, Vector2 door, DaySky sky, float hour)
+    {
+        bool Wet(int h) => h >= 0 && h < 24 && sky.signs[h] is TalkSign.Rain or TalkSign.Storm;
+        for (int from = 0; from < 24; from++)
+        {
+            if (!Wet(from) || Wet(from - 1)) continue;
+            int until = from;
+            while (Wet(until)) until++;
+            float begins = WalkedTime.Clock(from) * hour + RainSeen * (0.3f + 0.7f * Seeded.Unit(plan.site.seed, one.index, from)), ends = WalkedTime.Clock(until) * hour;
+            var kept = new List<LiveStay>();
+            foreach (var s in one.stays)
+            {
+                bool under = !s.Walks && s.post.roofed && sky.signs[from] == TalkSign.Rain;
+                if (under || s.to <= begins || s.from >= ends)
+                {
+                    kept.Add(s);
+                    continue;
+                }
+                if (s.from >= begins && s.to <= ends) continue;
+                if (s.from < begins)
+                {
+                    var stood = s.Walks ? Along(s, begins) : new Vector2(s.post.Approach.x, s.post.Approach.z);
+                    kept.Add(s.Walks ? Cut(plan, s, begins) : new LiveStay { from = s.from, to = begins, post = s.post });
+                    kept.Add(Way(plan, crowd.folk.routes.Walk(stood, door, true), begins, Hurries));
+                }
+                if (s.Walks || s.to <= ends) continue;
+                var back = Way(plan, crowd.folk.routes.Walk(door, new Vector2(s.post.Approach.x, s.post.Approach.z), true), ends, Ambles);
+                if (back.to > s.to - Worth) continue;
+                kept.Add(back);
+                kept.Add(new LiveStay { from = back.to, to = s.to, post = s.post });
+            }
+            kept.Sort((a, b) => a.from.CompareTo(b.from));
+            one.stays.Clear();
+            one.stays.AddRange(kept);
+        }
+    }
+
+    static Vector2 Along(LiveStay s, float t)
+    {
+        float gone = (t - s.from) * s.Pace;
+        for (int i = 1; i < s.along.Length; i++)
+            if (s.along[i] >= gone) return new Vector2(s.path[i].x, s.path[i].z);
+        return new Vector2(s.path[s.path.Length - 1].x, s.path[s.path.Length - 1].z);
+    }
+
+    static LiveStay Cut(HomeVillagePlan plan, LiveStay s, float t)
+    {
+        int last = 1;
+        while (last < s.along.Length - 1 && s.along[last] < (t - s.from) * s.Pace) last++;
+        var cut = new LiveStay { from = s.from, to = t, path = new Vector3[last + 1], along = new float[last + 1], going = s.going };
+        System.Array.Copy(s.path, cut.path, last + 1);
+        System.Array.Copy(s.along, cut.along, last + 1);
+        return cut;
+    }
+
+    static LiveStay Way(HomeVillagePlan plan, IReadOnlyList<Vector2> way, float from, float pace)
+    {
+        var (path, along) = Laid(plan, way);
+        return new LiveStay { from = from, to = from + Mathf.Max(0.5f, along[along.Length - 1] / pace), path = path, along = along };
+    }
+
+    static (Vector3[] path, float[] along) Laid(HomeVillagePlan plan, IReadOnlyList<Vector2> way)
+    {
+        var path = new List<Vector3>();
+        for (int i = 0; i < way.Count; i++)
+        {
+            if (i > 0)
+            {
+                int parts = Mathf.CeilToInt((way[i] - way[i - 1]).magnitude / 0.8f);
+                for (int k = 1; k < parts; k++) path.Add(On(plan, Vector2.Lerp(way[i - 1], way[i], k / (float)parts)));
+            }
+            path.Add(On(plan, way[i]));
+        }
+        if (path.Count == 1) path.Add(path[0]);
+        var along = new float[path.Count];
+        for (int i = 1; i < along.Length; i++) along[i] = along[i - 1] + new Vector2(path[i].x - path[i - 1].x, path[i].z - path[i - 1].z).magnitude;
+        return (path.ToArray(), along);
+    }
+
+    static LiveStay Walked(HomeVillagePlan plan, Person p, CrowdStay s, CrowdStay? last, float hour)
+    {
+        var (path, along) = Laid(plan, s.path);
+        var stay = new LiveStay { from = s.from * hour, to = s.to * hour, path = path, along = along };
+        stay.going = Going(p.index, last, s, stay.Pace);
+        return stay;
+    }
+
+    static Vector3 On(HomeVillagePlan plan, Vector2 p) => new(p.x, Ground(plan, p) + Lifted, p.y);
+
+    static string Going(int who, CrowdStay? from, CrowdStay s, float pace)
+    {
+        bool child = HomeCast.All[who].mother >= 0, fromWork = from is { } f && f.part.doing == Doing.Work;
+        if (child) return pace > 1.9f ? "running away" : "walking";
+        if (who == HomeCast.Ratasen && fromWork) return "a jar on the head, going";
+        if (!fromWork) return s.part.toward == Doing.Work && who is HomeCast.Rar or HomeCast.Zenogok ? "carrying a basket" : "walking";
+        return who switch { HomeCast.Kas or HomeCast.Nel or HomeCast.Moralik or HomeCast.Niloth or HomeCast.Zenogok => "carrying a basket", HomeCast.Loth => "carrying a log", _ => "walking" };
+    }
+}

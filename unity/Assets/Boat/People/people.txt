@@ -1,0 +1,57 @@
+kind	name	model	sex	age	height	muscle	fat	stoop	lat	tone	curl	shoulders	chest	waist	hips	skin	hairs	iris	upper	lower	crew	way	beard	jaw	length	full	nose	nostrils	bridge	brow	lips	root	tip	cheek	set	open	tilt	fold	ears
+model	man	man	male	0.38	1.76	0.95	0.74	0	0.45	7	1	0	0	0	0	8f5e41	1d1612	452613	crew	d6c49e	993c2a	swept	full	0.8	0	0.1	0.7	0.5	0.5	0.6	0.1	0	0	0	0	0	0	0	0
+model	woman	woman	female	0.24	1.65	0.85	0.7	0	0.45	6	1	0	0	0	0	99694a	161110	452613	d6c49e	crew	335073	braid	none	0.3	-0.15	0.15	0.3	0.3	0	0	0.5	0	0	0	0	0	0	0	0
+model	fisher	fisher	male	0.3	1.86	0.8	0.36	0	0.45	8	1	0	0	0	0	6b4530	161110	452613	crew	d6c49e	335073	topknot	moustache	0	0.7	-0.9	0.5	-0.3	1	0.4	-0.2	0	0	0	0	0	0	0	0
+model	cook	cook	male	0.22	1.67	0.75	1	0	0.45	8	1	0	0	0	0	5c3c2d	161110	452613	d6c49e	crew	993c2a	crop	chin	0.4	-0.9	1	0.2	1	-0.7	0	0.9	0	0	0	0	0	0	0	0
+model	weaver	weaver	female	0.2	1.76	0.75	0.42	0	0.45	8	1	0	0	0	0	613e2d	161110	452613	crew	d6c49e	993c2a	curls	none	-0.5	0.45	-0.7	0	0.4	0.2	-0.6	1	0	0	0	0	0	0	0	0
+model	grower	grower	female	0.34	1.56	0.7	0.95	0	0.45	6	1	0	0	0	0	a87755	261a13	452613	b28038	crew	335073	long	none	-0.2	-0.8	0.9	-0.3	0.3	-0.8	-0.2	0.2	0	0	0	0	0	0	0	0
+model	old-man	old-man	male	1	1.68	0.62	0.4	0.8	0.45	7	1	0	0	0	0	80543c	ccc7bd	452613	d6c49e	crew	993c2a	fringe	long	0.2	0.4	-0.7	0.8	0.3	0.8	0.7	-0.6	0	0	0	0	0	0	0	0
+model	old-woman	old-woman	female	1	1.53	0.5	0.66	1	0.45	7	1	0	0	0	0	94664a	706c69	452613	667357	crew	335073	bun	none	-0.1	-0.4	0.1	0.6	0.5	0.3	0.1	-0.4	0	0	0	0	0	0	0	0
+model	boy	boy	male	-1	1.24	0.55	0.45	0	0.45	7	1	0	0	0	0	784f38	161110	452613	d6c49e	crew	335073	mop	none	0	-0.3	0.2	-0.1	0.4	-0.5	-0.3	0.3	0	0	0	0	0	0	0	0
+model	girl	girl	female	-0.9	1.34	0.45	0.45	0	0.45	6	1	0	0	0	0	9e6e4f	1d1612	452613	b28038	crew	993c2a	puffs	none	-0.3	0	-0.1	-0.2	0	-0.3	-0.4	0.3	0	0	0	0	0	0	0	0
+model	ice-cutter	ice-cutter	male	0.34	1.84	0.95	0.74	0	0.99	1.6	1	0.6	0	0	0	efcdb6	9e441b	547591	576670	ad9470	993c2a	swept	full	0.9	0.2	0.1	0.6	0	-0.3	0.9	-0.4	0.7	0.5	-0.2	-0.1	-0.3	-0.3	-0.6	0.5
+model	sled-maker	sled-maker	female	0.24	1.62	0.8	0.66	0	0.95	3.3	0	0.3	0	0.1	0.1	e4bb95	161110	1f120b	d6c49e	crew	993c2a	plaits	none	0.2	-0.5	0.5	-0.4	0.1	-0.5	-0.6	0.3	-0.9	0.2	1.1	0.4	-0.7	0.7	1	-0.3
+model	boatwright	boatwright	male	0.3	1.82	1	0.78	0	0.48	5.8	1.5	0.6	0.3	0.3	0	ae7e58	161110	452613	crew	d6c49e	335073	waves	short	1	-0.2	0.7	0.6	1	-0.1	0.6	0.8	-0.4	0.7	0.5	0.4	0.1	0	0	0.1
+model	healer	healer	female	0.27	1.63	0.5	0.56	0	0.33	6.7	0.7	-0.4	0.5	-0.3	0.5	906545	161110	1f120b	crew	d6c49e	993c2a	braid	none	-0.5	0.2	0.1	0.3	0.1	0.3	-0.2	0.6	0.5	-0.2	-0.2	-0.1	0.9	0.2	-0.3	-0.3
+model	grower-south	grower-south	female	0.3	1.76	0.6	0.28	0	0.09	8.9	4	-0.2	-0.4	-0.7	0.2	4e3426	261a13	1f120b	d6c49e	d6c49e	993c2a	locs	none	-0.5	0.7	-0.7	0.1	0.1	0.1	-0.7	0.7	0.3	0	0.8	0	0.5	0.4	-0.3	-0.1
+model	child-3	child-3	female	-1	1.16	0.58	0.662	0	0.535	4.51	2.37	0	0	0	0	cfa17c	1d1612	452613	crew	d6c49e	335073	puffs	none	0.241	-0.203	0.432	0.00504	0.406	-0.235	-0.417	0.479	-0.199	0.813	0.174	0.115	0.318	0.151	-0.167	-0.37
+ten	Sailor	man	male	0.38	1.76	0.95	0.74	0	0.45	7	1	0	0	0	0	8f5e41	1d1612	452613	crew	d6c49e	993c2a	swept	full	0.8	0	0.1	0.7	0.5	0.5	0.6	0.1	0	0	0	0	0	0	0	0
+ten	Second sailor	woman	female	0.24	1.65	0.85	0.7	0	0.45	6	1	0	0	0	0	99694a	161110	452613	d6c49e	crew	335073	braid	none	0.3	-0.15	0.15	0.3	0.3	0	0	0.5	0	0	0	0	0	0	0	0
+ten	Fisher	fisher	male	0.3	1.86	0.8	0.36	0	0.45	8	1	0	0	0	0	6b4530	161110	452613	crew	d6c49e	335073	topknot	moustache	0	0.7	-0.9	0.5	-0.3	1	0.4	-0.2	0	0	0	0	0	0	0	0
+ten	Cook	cook	male	0.22	1.67	0.75	1	0	0.45	8	1	0	0	0	0	5c3c2d	161110	452613	d6c49e	crew	993c2a	crop	chin	0.4	-0.9	1	0.2	1	-0.7	0	0.9	0	0	0	0	0	0	0	0
+ten	Weaver	weaver	female	0.2	1.76	0.75	0.42	0	0.45	8	1	0	0	0	0	613e2d	161110	452613	crew	d6c49e	993c2a	curls	none	-0.5	0.45	-0.7	0	0.4	0.2	-0.6	1	0	0	0	0	0	0	0	0
+ten	Grower	grower	female	0.34	1.56	0.7	0.95	0	0.45	6	1	0	0	0	0	a87755	261a13	452613	b28038	crew	335073	long	none	-0.2	-0.8	0.9	-0.3	0.3	-0.8	-0.2	0.2	0	0	0	0	0	0	0	0
+ten	Old man	old-man	male	1	1.68	0.62	0.4	0.8	0.45	7	1	0	0	0	0	80543c	ccc7bd	452613	d6c49e	crew	993c2a	fringe	long	0.2	0.4	-0.7	0.8	0.3	0.8	0.7	-0.6	0	0	0	0	0	0	0	0
+ten	Old woman	old-woman	female	1	1.53	0.5	0.66	1	0.45	7	1	0	0	0	0	94664a	706c69	452613	667357	crew	335073	bun	none	-0.1	-0.4	0.1	0.6	0.5	0.3	0.1	-0.4	0	0	0	0	0	0	0	0
+ten	Boy	boy	male	-1	1.24	0.55	0.45	0	0.45	7	1	0	0	0	0	784f38	161110	452613	d6c49e	crew	335073	mop	none	0	-0.3	0.2	-0.1	0.4	-0.5	-0.3	0.3	0	0	0	0	0	0	0	0
+ten	Girl	girl	female	-0.9	1.34	0.45	0.45	0	0.45	6	1	0	0	0	0	9e6e4f	1d1612	452613	b28038	crew	993c2a	puffs	none	-0.3	0	-0.1	-0.2	0	-0.3	-0.4	0.3	0	0	0	0	0	0	0	0
+crowd	Ice cutter	ice-cutter	male	0.34	1.84	0.95	0.74	0	0.99	1.6	1	0.6	0	0	0	efcdb6	9e441b	547591	crew	d6c49e	993c2a	swept	full	0.9	0.2	0.1	0.6	0	-0.3	0.9	-0.4	0.7	0.5	-0.2	-0.1	-0.3	-0.3	-0.6	0.5
+crowd	Net mender	old-woman	female	1	1.5	0.5	0.72	0.9	0.97	2.6	0	-0.3	0.5	0.8	0.3	eac4a3	ccc7bd	452613	5c6345	crew	335073	bun	none	0.3	-0.7	0.4	-0.1	0.3	-0.5	-0.3	-0.3	-0.7	0.5	1	0.3	-0.6	0.2	0.6	0.3
+crowd	Sled maker	sled-maker	female	0.24	1.62	0.8	0.66	0	0.95	3.3	0	0.3	0	0.1	0.1	e4bb95	161110	1f120b	d6c49e	crew	993c2a	plaits	none	0.2	-0.5	0.5	-0.4	0.1	-0.5	-0.6	0.3	-0.9	0.2	1.1	0.4	-0.7	0.7	1	-0.3
+crowd	Child 1	child-3	male	-1	1.12	0.626	0.58	0	0.935	2.29	0.53	0	0	0	0	ecc7a8	261a13	734517	b28038	crew	993c2a	short	none	0.183	-0.0692	0.17	0.021	0.204	-0.45	0	-0.128	-0.141	0.188	0.427	0.117	-0.309	0.0189	0.354	0.0151
+crowd	Pilot	sled-maker	female	0.3	1.8	0.72	0.3	0	0.92	1.6	0	0.2	-0.7	-0.5	-0.3	efcdb7	997047	6e8087	b28038	crew	335073	braid	none	-0.1	0.8	-0.7	0.4	-0.7	0.4	-0.3	-0.5	0.9	-0.5	-0.3	-0.3	0	-0.4	-0.8	0.1
+crowd	Herder	ice-cutter	male	0.52	1.7	0.72	0.42	0	0.88	3	1	0.1	0	0	0	e8c09a	806b54	4c6e45	b28038	crew	335073	waves	moustache	0.3	0.1	-0.4	0.2	0.2	0.2	0.2	-0.5	-0.2	-0.3	0.9	0.2	-0.9	0.6	0.5	0.4
+crowd	Child 2	girl	female	-0.75	1.38	0.638	0.578	0	0.87	2	0.445	0	0	0	0	eecaad	1d1612	665226	b28038	crew	993c2a	plaits	none	0.663	-0.197	0.113	0.23	-0.154	-0.301	0	-0.0804	-0.2	0.304	0.402	0.0471	-0.445	-0.0835	0.375	0.0587
+crowd	Cooper	old-man	male	1	1.74	0.66	0.66	0.5	0.84	2	0	0.2	0	0.7	0	edc8b4	ccc7bd	547591	d6c49e	crew	993c2a	fringe	long	0.6	0.4	0.3	1	0.5	0.3	0.8	-0.6	0.5	0.6	-0.4	-0.2	-0.3	-0.7	-0.7	0.9
+crowd	Baker	sled-maker	female	0.2	1.6	0.55	0.95	0	0.78	2.3	1	0.1	0.9	0.7	0.9	ecc7aa	452516	665226	d6c49e	crew	335073	waves	none	-0.3	-0.8	1	-0.1	0.2	-0.8	-0.6	0.3	0	1	0.2	0.1	0.6	0	-0.4	-0.4
+crowd	Carpenter	boatwright	male	0.16	1.78	0.85	0.42	0	0.7	3.4	1	0.5	0.2	-0.4	0	e3b991	1d1612	4c6e45	d6c49e	crew	993c2a	short	stubble	0.6	0.3	-0.3	0.5	-0.2	0.6	0.8	0	0.9	-0.3	0.2	-0.6	0	0.2	-0.8	0
+crowd	Weaver	woman	female	0.34	1.68	0.6	0.52	0	0.64	4	2	-0.2	0.6	-0.6	0.8	dcaf80	1d1612	665226	crew	d6c49e	335073	curls	none	-0.3	0.3	-0.4	0.5	-0.1	0.7	-0.2	0.6	1	-0.6	0.1	-0.3	0.5	0.1	-0.7	0.1
+crowd	Cook	cook	male	0.32	1.66	0.66	1	0	0.6	4.1	0	0	0.3	1	0	daac7f	161110	1f120b	d6c49e	crew	993c2a	crop	chin	0.5	-0.9	1	0.1	0.7	-0.4	0	0.4	-0.8	0.7	0.4	0.3	-0.5	0.2	0.9	0.1
+crowd	Lamp keeper	old-woman	female	0.94	1.52	0.5	0.34	0.4	0.57	4.6	0	-0.5	-0.5	0	-0.2	cf9f72	706c69	1f120b	704a54	crew	993c2a	bob	none	-0.4	-0.2	-0.4	-0.4	0.4	-0.5	-0.6	0.1	-0.8	0.3	0.6	0.2	-0.4	0.3	0.8	0
+crowd	Child 3	child-3	female	-1	1.16	0.58	0.662	0	0.535	4.51	2.37	0	0	0	0	cfa17c	1d1612	452613	crew	d6c49e	335073	puffs	none	0.241	-0.203	0.432	0.00504	0.406	-0.235	-0.417	0.479	-0.199	0.813	0.174	0.115	0.318	0.151	-0.167	-0.37
+crowd	Sailmaker	woman	female	0.42	1.64	0.78	0.66	0	0.53	5.3	0	0.4	0.4	0.4	0.1	bd8c64	161110	452613	b28038	crew	335073	long	none	0.2	0.1	0.2	0.6	0.4	0.8	0	0.1	0.5	-0.3	1	0.1	-0.5	0.1	0.3	0.3
+crowd	Boatwright	boatwright	male	0.3	1.82	1	0.78	0	0.48	5.8	1.5	0.6	0.3	0.3	0	ae7e58	161110	452613	crew	d6c49e	335073	waves	short	1	-0.2	0.7	0.6	1	-0.1	0.6	0.8	-0.4	0.7	0.5	0.4	0.1	0	0	0.1
+crowd	Child 4	girl	male	-0.7	1.42	0.605	0.699	0	0.47	5.01	2.97	0	0	0	0	c4946f	1d1612	734517	crew	d6c49e	335073	curls	none	0.0709	-0.48	0.357	0.0903	0.753	-0.39	-0.084	0.353	-0.346	0.607	0.324	0.0632	0.397	-0.0689	-0.077	-0.365
+crowd	Trader	man	male	0.56	1.73	0.62	0.64	0	0.42	5.1	2	0	0	0.5	0	c49264	3d3836	734517	d6c49e	crew	993c2a	swept	full	0.2	0.5	-0.2	1	0	1.1	0.7	0.2	0.8	-0.9	0	-0.5	0.1	-0.3	-0.6	0.5
+crowd	Diver	man	male	0.1	1.67	0.85	0.26	0	0.38	6.2	0.5	0.5	0.2	-0.8	0	a1734e	161110	452613	crew	d6c49e	335073	topknot	none	-0.1	0	-0.5	-0.1	0.7	-0.4	0	0.7	-0.7	0.4	0.7	0.3	0.1	0.5	0.5	-0.2
+crowd	Healer	healer	female	0.27	1.63	0.5	0.56	0	0.33	6.7	0.7	-0.4	0.5	-0.3	0.5	906545	161110	1f120b	crew	d6c49e	993c2a	braid	none	-0.5	0.2	0.1	0.3	0.1	0.3	-0.2	0.6	0.5	-0.2	-0.2	-0.1	0.9	0.2	-0.3	-0.3
+crowd	Rope maker	old-man	male	0.92	1.65	0.56	0.34	0.5	0.3	7.3	0.5	-0.3	0	0	0	7d553a	ccc7bd	1f120b	d6c49e	crew	335073	short	moustache	0	0.3	-0.6	0.6	0.5	0.5	0.4	0	0.3	0	0.1	-0.2	0.2	-0.3	-0.5	0.8
+crowd	Fisher	woman	female	0.22	1.7	0.95	0.6	0	0.27	7.9	3.4	0.8	0.2	0.1	0	6a4631	1d1612	452613	crew	d6c49e	993c2a	curls	none	0.5	-0.4	0.3	0.5	1.1	-0.4	0.5	0.7	-0.7	0.7	0.3	0.3	0	-0.1	-0.2	0
+crowd	Smith	man	male	0.36	1.79	1	0.72	0	0.22	9.2	4	0.9	0.4	0.2	0	472f24	161110	1f120b	crew	d6c49e	993c2a	tight	short	0.8	-0.1	0.3	0.4	1	-0.2	0.5	0.9	-0.7	0.6	0.2	0.2	0.1	-0.1	-0.2	-0.3
+crowd	Ferry hand	grower-south	female	0.14	1.72	0.8	0.44	0	0.2	8.3	4	0.2	0.1	-0.6	0.7	5f3f2b	161110	452613	b28038	crew	335073	rows	none	-0.2	0.1	0	0	0.7	-0.5	-0.6	1	-0.6	0.5	0.6	0.3	0.6	0.3	-0.1	-0.5
+crowd	Child 5	boy	male	-1	1.06	0.439	0.3	0	0.155	8.35	3.38	0	0	0	0	5d3e2b	161110	452613	b28038	crew	993c2a	tight	none	-0.19	0.419	-0.3	0.11	-0.154	0.414	-0.071	0.033	0.394	-0.236	0.68	-0.187	0.0945	0.236	-0.507	0.0649
+crowd	Salt maker	fisher	male	0.58	1.77	0.66	0.18	0	0.13	6.9	2.4	-0.1	-0.2	-0.6	0	8b5f3e	161110	734517	d6c49e	crew	335073	curls	short	0.1	0.8	-1	0.5	-0.3	0.8	0.6	-0.1	0.8	-0.5	0.7	-0.3	-0.5	-0.2	-0.5	0.3
+crowd	Grower	grower-south	female	0.3	1.76	0.6	0.28	0	0.09	8.9	4	-0.2	-0.4	-0.7	0.2	4e3426	261a13	1f120b	d6c49e	crew	993c2a	locs	none	-0.5	0.7	-0.7	0.1	0.1	0.1	-0.7	0.7	0.3	0	0.8	0	0.5	0.4	-0.3	-0.1
+crowd	Child 6	girl	female	-0.8	1.33	0.448	0.3	0	0.09	7.99	3.12	0	0	0	0	67442e	1d1612	452613	d6c49e	crew	993c2a	rows	none	-0.206	0.632	-0.3	0.199	-0.243	0.5	0	0.401	0.604	-0.0485	0.575	0.206	0.1	0.0216	-0.4	-0.023
+crowd	Singer	fisher	male	0.18	1.92	0.66	0.16	0	0.05	9.8	4	0.2	-0.3	-0.8	0	3b2820	161110	1f120b	b28038	crew	335073	shaved	none	-0.3	0.8	-0.8	0.2	0.3	0.1	-0.2	0.6	0.1	0.1	0.7	0.1	0.1	0	-0.4	0.3
+crowd	Lore keeper	old-woman	female	0.98	1.6	0.5	0.42	0.6	0.03	9.4	4	-0.3	0.2	0.2	0.2	432d23	ccc7bd	452613	667357	crew	993c2a	tight	none	-0.1	0.4	-0.4	0.4	0.7	0	0	0.5	-0.3	0.2	0.8	0.1	0	-0.2	-0.3	0.7

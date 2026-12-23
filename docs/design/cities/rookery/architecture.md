@@ -56,11 +56,11 @@ The kit's recipes (`buildings rookery`; the plot in metres, then what stands on 
 |---|---|---|---|
 | gallery house | 6 x 4 | 5.6 x 3.4, 6.9 high | a two-floored front of guano-white blocks with basalt corners on the gallery, closing rooms cut back into the cliff, a basalt ledge at each floor, a nest ledge on its face, a tussock-thatched porch on some |
 | nest-ledge hut | 4 x 3.5 | 3.8 x 3.3, 2.9 high | the poor's hut among the nests: a low dry-stone basalt hut under a tussock turf dome, its door to one side and a nest ledge built into its face |
-| gannet hall | 18 x 12 | 17.0 x 11.3, 8.5 high | the great building, open: a hall cut deep into the cliff behind a tall white front and a gallery on scrub posts, the traders' basalt seats down both walls, a hearth at the back |
+| gannet hall | 18 x 12 | 17.0 x 11.3, 15.3 high | the great building, open: a hall cut deep into the cliff behind a tall white front stepped up twice on basalt ledges (C122) and a gallery on scrub posts, the traders' basalt seats down both walls, a hearth at the back |
 | egg market | 16 x 8 | 15.0 x 7.6, 5.0 high | the market, open: a long gallery of decking on scrub posts along the cliff, egg stalls under tussock shades |
 | cave slip | 16 x 40 | 16.0 x 39.7, 9.9 high | the yard: a sea cave at the cliff's foot walled white on the street with a door, a basalt-paved slip out of it down to the water, the ship on keel blocks between scrub shores, bought plank and tar beside her, windlasses to haul her up |
 | guano store | 8 x 6 | 7.4 x 5.4, 4.9 high | a cave closed with a basalt wall and a wide door behind a drying floor, a heap of guano and its sacks out front |
-| rope lift house | 4 x 4 | 4.0 x 3.9, 7.0 high | a tall frame of scrub poles over the drop with a basket on its rope, the windlass under a basalt hood against the cliff behind |
+| rope lift house | 4 x 4 | 4.0 x 3.9, 13.0 high | a tall frame of scrub poles over the drop under a tussock hood (C122) with a basket on its rope, the windlass under a basalt hood against the cliff behind |
 | egg cellar | 6 x 4 | 6.0 x 3.7, 4.6 high | eggs kept cool in the rock: a low white front under a tussock turf mound, a cleit either side of its door |
 | net loft | 6 x 4 | 5.6 x 3.6, 6.4 high | a white front with the cave behind and, on the rock above, an open loft of scrub poles under a tussock lean-to where the nets hang, a hoist beam over the door |
 | egg seller | 6 x 4 | 5.6 x 3.7, 4.4 high | a shop, open: a court under a tussock shade on scrub poles before a white rock face with a dark door into its cave, the egg stall against the rock |
@@ -105,7 +105,7 @@ hauls her up it by two ropes, and oil bowls light the rock; out in the open part
 stores the city buys in, since its scrub makes no plank: a stack of plank on scrub battens, tar barrels and a bundle of
 scrub poles for the shores. Proposed: the lift-keepers' windlasses and the slip's are worked by the same people, the city's
 most trusted trade. The lifts themselves (25 in Fan, one at each gallery's sea end, `plan.furniture` "rope lift") are kept
-by the rope lift house.
+by the rope lift house; the plan lays more of them where many streets see no landmark (C122).
 
 **The inn.** 8 x 5, two floors, on a low gallery within reach of the quay (the inn lies within 160 m of the quay by the
 zoning rule), its sign a cup. Proposed: its back room is deep in the rock and dead quiet, the only room in the city where

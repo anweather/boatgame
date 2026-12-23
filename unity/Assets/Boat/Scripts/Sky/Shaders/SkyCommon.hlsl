@@ -59,13 +59,14 @@ float _SeaLevel;
 float3 _SunDirection, _SunColor;
 float _SunDisc;
 float4 _MoonDir;
+float _DuskSteady;
 float3 _HorizonColor, _AmbientTop, _AmbientBottom;
 
 static const float SunFadesFrom = -0.09, MoonTakesOver = -0.17, MoonComesFrom = -0.13, MoonIsUp = -0.03;
 
 float LightStands(float3 sun)
 {
-    if (_SunDisc < 0.5) return sun.y;
+    if (_SunDisc < 0.5 || _DuskSteady < 0.5) return sun.y;
     return lerp(sun.y, _MoonDir.y, smoothstep(SunFadesFrom, MoonTakesOver, sun.y) * smoothstep(MoonComesFrom, MoonIsUp, _MoonDir.y));
 }
 
@@ -462,6 +463,7 @@ static const float SunLastSeen = 0.012;
 
 float3 SunThroughAir(float r, float sunUp)
 {
+    if (_DuskSteady < 0.5) return AirTransmittance(r, sunUp);
     float dip = -sqrt(max(1.0 - AtmoGround * AtmoGround / (r * r), 0.0)), over = sunUp - dip;
     return AirTransmittance(r, max(sunUp, dip + SunLastSeen)) * smoothstep(-SunSetsWide, SunSetsWide, over);
 }
@@ -698,6 +700,7 @@ static const float RegionTexel = 937.5;
 
 float DeckAcrossTheDisc(float2 xz, float wide)
 {
+    if (_DuskSteady < 0.5) return DeckAt(xz);
     float mip = clamp(log2(max(wide / RegionTexel, 1.0)), 1.0, 5.0);
     if (mip <= 1.0) return DeckAt(xz);
     float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
@@ -1254,8 +1257,8 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     float3 own = light / max(1.0 - transmit, 1e-4);
     light = lerp(light, FarCloudMeltsInto(d, behind * lerp(1.0, CastStrip, castSeen), own) * (1.0 - transmit), haze);
     [branch] if (rim > 0.0) light += rimSeen * haze * RimThroughHaze * (1.0 - farShare);
-    [branch] if (airOnly > 0.0) light = lerp(light, airBefore * (1.0 - transmit), airOnly);
     [branch] if (StarlitShare() > 0.0) light = Starlit(light / max(1.0 - transmit, 1e-4), behind + NightGlowAt(d)) * (1.0 - transmit);
+    [branch] if (airOnly > 0.0) light = lerp(light, airBefore * (1.0 - transmit), airOnly);
     [branch] if (Silver > 0.0) light = Silvered(light / max(1.0 - transmit, 1e-4)) * (1.0 - transmit);
     [branch] if (max(_CloudSea, _CloudFluff) > 0.0) transmit = saturate((transmit - MarchEnds) / (1.0 - MarchEnds));
     return float4(light, transmit);

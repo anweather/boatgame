@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // Lays the starting village's plan on the island's own ground (C149): the game's pieces where play keeps them; each hut from HomeVillageData set on the ground it stands on (the walk-in hut on the village's level round as it stands today; a hut on ground that falls more than PadFrom across it on a pad cut into the slope and filled below, a stone platform on top; a house on the low slope to the bay on stilts, each post as long as its ground asks, a notched log for steps from its door); the pads worked by GroundWorks; worn ways from each door to the fire, from the fire to the landing, the bay and the canoe yard, and from the fishers' doors to their canoes, bent round every hut and piece; the canoes drawn up above the water with their bows to the sea, the net racks along the shore; every footprint, the fire's ground and the shelter cleared to bare trodden earth with a margin fading into the grass; and the households' things by HomeHouseholds.
@@ -8,6 +9,7 @@ public static class HomeVillage
     public const float PadFrom = 0.2f, Apron = 0.9f, PlatformUp = 0.3f, FloorUp = 0.1f, StiltClear = 0.8f, StiltLowest = 0.5f, StiltApart = 1.7f, StepRise = 1.25f;
     public const float ShedDugIn = 0.3f, LowGround = 2.6f, Fringe = 1.8f, FireRing = 3.6f, FireClear = 6.6f, FireFringe = 2f, ShelterClear = 3.1f;
     public const float CanoeEndHigh = 1.3f, CanoeMiddleMost = 3.2f, WayRoom = 0.45f, WayStep = 0.6f, JoinGain = 0.5f, JoinAlong = 0.45f, Meander = 0.7f, Ragged = 0.3f, DoorSwing = 36f, WaterEdge = 0.3f, WashUpClear = 1.1f;
+    public const float OwnStep = 1.6f;
     public const int Salt = 14960, WayPasses = 80;
 
     public static HomeVillagePlan Lay(HomeVillageSite site) => Lay(site, HomeVillageLayout.Home);
@@ -27,6 +29,12 @@ public static class HomeVillage
     }
 
     static float U(HomeVillageSite site, int i, int k) => Seeded.Unit(site.seed, i, Salt + k);
+
+    public static float DoorTo(HomeVillageSite site, HomeHutPlace p, int i, Vector2 at)
+    {
+        var toFire = site.middle - at;
+        return p.form == HomeForm.Shed ? site.Facing + p.turn : Mathf.Atan2(toFire.x, toFire.y) * Mathf.Rad2Deg + p.turn + (U(site, i, 4) - 0.5f) * DoorSwing;
+    }
 
     static HomeHut Hut(HomeVillageSite site, HomeHutPlace p, int i, int kept)
     {
@@ -49,8 +57,7 @@ public static class HomeVillage
         h.at = site.At(p.u, p.v);
         h.wide = p.wide;
         h.deep = p.deep;
-        var toFire = site.middle - h.at;
-        h.doorTo = p.form == HomeForm.Shed ? site.Facing + p.turn : Mathf.Atan2(toFire.x, toFire.y) * Mathf.Rad2Deg + p.turn + (U(site, i, 4) - 0.5f) * DoorSwing;
+        h.doorTo = DoorTo(site, p, i, h.at);
         if (p.form == HomeForm.Round)
         {
             float r = h.Radius, roof = r * 0.85f + 0.4f;
@@ -90,7 +97,7 @@ public static class HomeVillage
             Measure(plan, h, site.Ground);
             if (h.kept || h.form == HomeForm.Shed) { h.raise = HomeRaise.Footing; continue; }
             bool low = h.groundLow < LowGround || h.groundHigh - h.groundLow > 0.6f && h.walls == HomeWalls.Woven;
-            if (low && h.walls == HomeWalls.Woven) { h.raise = HomeRaise.Stilts; continue; }
+            if ((low || plan.layout.handed) && h.walls == HomeWalls.Woven) { h.raise = HomeRaise.Stilts; continue; }
             if (h.onTheRound || h.groundHigh - h.groundLow <= PadFrom) { h.raise = HomeRaise.Footing; continue; }
             h.raise = HomeRaise.Platform;
             float side = Mathf.Max(h.wide, h.deep) + 2f * Apron;
@@ -231,17 +238,22 @@ public static class HomeVillage
         foreach (var s in plan.shore)
             if (s.kind == HomeShoreKind.Canoe && (s.hut < 0 || s.hut != plan.layout.boatwright)) { bay += s.at - s.Along * (s.lng * 0.5f + 1f); canoes++; }
         bay /= Mathf.Max(1, canoes);
-        if (plan.layout.bay) Rooted(plan, along, HomeWayKind.Bay, "the way down to the canoes in the bay", -1, 1.1f, bay);
+        if (plan.layout.bay) Rooted(plan, along, HomeWayKind.Bay, "the way down to the canoes in the bay", -1, 1.1f, bay, plan.layout.made ? plan.site.At(-6f, 9.8f) : null);
         if (plan.Has(HomePieceKind.CanoeYard))
         {
             var yard = plan.Piece(HomePieceKind.CanoeYard);
             Rooted(plan, along, HomeWayKind.Yard, "the way to the canoe yard", -1, 1f, yard.at + (fire - yard.at).normalized * (HomeVillageSite.YardRadius - 0.5f));
         }
         foreach (var work in plan.pieces)
-            if (WorkPlace(work.kind)) Rooted(plan, along, HomeWayKind.Work, $"the way to {work.name}", -1, WorkWay, BeforeIt(work, fire));
+            if (plan.layout.ledTo(work.kind)) Rooted(plan, along, HomeWayKind.Work, $"the way to {work.name}", -1, WorkWay, BeforeIt(work, fire));
+        if (plan.layout.shed >= 0 && plan.layout.boatwright < 0)
+        {
+            var alone = plan.huts[plan.layout.shed];
+            Rooted(plan, along, HomeWayKind.Shed, "the way to the canoe shed", -1, WorkWay, alone.at - alone.Front * (alone.deep * 0.5f + 0.6f));
+        }
         var doors = new List<HomeHut>(plan.huts.FindAll(h => h.form != HomeForm.Shed));
         doors.Sort((a, b) => (a.DoorOut - fire).sqrMagnitude.CompareTo((b.DoorOut - fire).sqrMagnitude));
-        foreach (var h in doors) Rooted(plan, along, HomeWayKind.Door, $"the way from {h.name}", h.index, 0.8f, h.DoorOut);
+        foreach (var h in doors) Rooted(plan, along, HomeWayKind.Door, $"the way from {h.name}", h.index, 0.8f, h.DoorOut, plan.layout.made && h.index == HomeVillageData.NetMender ? plan.site.At(-6.4f, -0.9f) : null);
         var ashore = plan.layout.bay ? bay : landing;
         var water = ashore;
         for (int k = 0; k < 80 && plan.Ground(water) > WaterEdge; k++) water += Downhill(plan, water) * 0.25f;
@@ -250,13 +262,15 @@ public static class HomeVillage
         {
             var wright = plan.huts[plan.layout.boatwright];
             var shed = plan.huts[plan.layout.shed];
-            Lead(plan, HomeWayKind.Shed, "from the boatwright's door to the canoe shed", wright.index, 0.8f, wright.DoorOut, shed.at - shed.Front * (shed.deep * 0.5f + 0.6f));
+            Lead(plan, HomeWayKind.Shed, "from the boatwright's door to the canoe shed", wright.index, 0.8f, wright.DoorOut, shed.at - shed.Front * (shed.deep * 0.5f + 0.6f), plan.layout.made ? plan.site.At(15.6f, 30.8f) : null);
         }
+        if (plan.layout.made) Lanes(plan);
         foreach (var s in plan.shore)
         {
             if (s.kind != HomeShoreKind.Canoe || s.hut < 0 || s.hut == plan.layout.boatwright) continue;
             var h = plan.huts[s.hut];
-            Lead(plan, HomeWayKind.Shore, $"from {h.name} to {s.name}", h.index, 0.7f, h.DoorOut, s.at - s.Along * (s.lng * 0.5f + 0.8f));
+            bool lane = plan.layout.made && s.hut == HomeVillageData.FisherFamily;
+            Lead(plan, HomeWayKind.Shore, $"from {(lane ? "Net Lane" : h.name)} to {s.name}", lane ? -1 : h.index, 0.7f, lane ? plan.site.At(-18.6f, 10.4f) : h.DoorOut, s.at - s.Along * (s.lng * 0.5f + 0.8f));
         }
         foreach (var w in plan.ways)
         {
@@ -279,10 +293,18 @@ public static class HomeVillage
         return at;
     }
 
-    static void Rooted(HomeVillagePlan plan, List<float[]> along, HomeWayKind kind, string name, int hut, float wide, Vector2 end)
+    static void Lanes(HomeVillagePlan plan)
+    {
+        var site = plan.site;
+        Lead(plan, HomeWayKind.Spring, "the way to the spring, from the hill path", -1, 0.9f, site.At(-7.6f, -6f), site.At(-0.7f, -14.4f), site.At(-6.1f, -10.2f));
+        Lead(plan, HomeWayKind.Spring, "from the spring to the old folk's way", -1, 0.7f, site.At(2.3f, -16.6f), site.At(9.6f, -16.4f));
+        Lead(plan, HomeWayKind.Shore, "Net Lane, from the hill path to the bay", HomeVillageData.FisherFamily, 1f, site.At(-18.3f, -11.6f), site.At(-18.6f, 10.4f));
+    }
+
+    static void Rooted(HomeVillagePlan plan, List<float[]> along, HomeWayKind kind, string name, int hut, float wide, Vector2 end, Vector2? via = null)
     {
         var fire = plan.site.middle;
-        var start = fire + (end - fire).normalized * FireRing;
+        var start = fire + ((via ?? end) - fire).normalized * FireRing;
         float best = (end - start).magnitude - JoinGain, startAlong = 0f;
         int joins = -1;
         for (int k = 0; k < plan.ways.Count; k++)
@@ -296,7 +318,7 @@ public static class HomeVillage
             }
         }
         var w = new HomeWay { kind = kind, label = name, name = joins < 0 ? $"{name}, from the fire" : $"{name}, off {plan.ways[joins].label}", hut = hut, wide = wide, joins = joins };
-        w.line = Route(plan, w, start, end, plan.ways.Count);
+        w.line = via is { } by ? Route(plan, w, start, by, plan.ways.Count).Concat(Route(plan, w, by, end, plan.ways.Count + 20).Skip(1)).ToArray() : Route(plan, w, start, end, plan.ways.Count);
         var a = new float[w.line.Length];
         a[0] = startAlong;
         for (int i = 1; i < a.Length; i++) a[i] = a[i - 1] + (w.line[i] - w.line[i - 1]).magnitude;
@@ -304,10 +326,10 @@ public static class HomeVillage
         along.Add(a);
     }
 
-    static void Lead(HomeVillagePlan plan, HomeWayKind kind, string name, int hut, float wide, Vector2 from, Vector2 to)
+    static void Lead(HomeVillagePlan plan, HomeWayKind kind, string name, int hut, float wide, Vector2 from, Vector2 to, Vector2? via = null)
     {
         var w = new HomeWay { kind = kind, name = name, label = name, hut = hut, wide = wide };
-        w.line = Route(plan, w, from, to, plan.ways.Count + 50);
+        w.line = via is { } by ? Route(plan, w, from, by, plan.ways.Count + 50).Concat(Route(plan, w, by, to, plan.ways.Count + 70).Skip(1)).ToArray() : Route(plan, w, from, to, plan.ways.Count + 50);
         plan.ways.Add(w);
     }
 
@@ -323,7 +345,7 @@ public static class HomeVillage
         float least = float.MaxValue;
         foreach (var h in plan.huts)
         {
-            if (h.raise == HomeRaise.Stilts && h.index == ownHut) continue;
+            if (h.raise == HomeRaise.Stilts && h.index == ownHut && (!plan.layout.made || (p - h.DoorOut).magnitude < OwnStep)) continue;
             least = Mathf.Min(least, h.Outside(p));
         }
         foreach (var piece in plan.pieces)
@@ -332,13 +354,36 @@ public static class HomeVillage
             least = Mathf.Min(least, piece.Outside(p) - piece.keep + WayRoom);
         }
         foreach (var s in plan.shore) least = Mathf.Min(least, s.Outside(p));
+        if (plan.layout.handed)
+            foreach (var pad in plan.pads)
+                if (pad.hut != ownHut) least = Mathf.Min(least, pad.pad.Outside(p) - GroundWorks.WallBack);
         least = Mathf.Min(least, (p - plan.site.middle).magnitude - (FireRing - 0.3f));
         return least;
     }
 
+    public static float Length(Vector2[] line)
+    {
+        float sum = 0f;
+        for (int k = 1; k < line.Length; k++) sum += (line[k] - line[k - 1]).magnitude;
+        return sum;
+    }
+
+    public static Vector2 Along(Vector2[] line, float share)
+    {
+        float left = Length(line) * Mathf.Clamp01(share);
+        for (int k = 1; k < line.Length; k++)
+        {
+            float d = (line[k] - line[k - 1]).magnitude;
+            if (left <= d && d > 0f) return Vector2.Lerp(line[k - 1], line[k], left / d);
+            left -= d;
+        }
+        return line[line.Length - 1];
+    }
+
     static Vector2[] Route(HomeVillagePlan plan, HomeWay w, Vector2 a, Vector2 b, int salt)
     {
-        int n = Mathf.Max(2, Mathf.CeilToInt((b - a).magnitude / WayStep));
+        var trail = plan.layout.trail?.Invoke(a, b);
+        int n = Mathf.Max(2, Mathf.CeilToInt((trail == null ? (b - a).magnitude : Length(trail)) / WayStep));
         var pts = new Vector2[n + 1];
         var across = (b - a).sqrMagnitude > 1e-6f ? new Vector2((b - a).normalized.y, -(b - a).normalized.x) : Vector2.zero;
         float sway = Mathf.Min(Meander, (b - a).magnitude * 0.05f);
@@ -348,7 +393,7 @@ public static class HomeVillage
         {
             float s = i / (float)n;
             float off = Mathf.Sin(Mathf.PI * s) * (0.65f * Mathf.Sin(2f * Mathf.PI * (s * f1 + p1)) + 0.35f * Mathf.Sin(2f * Mathf.PI * (s * f2 + p2)));
-            pts[i] = Vector2.Lerp(a, b, s) + across * (off * sway);
+            pts[i] = trail == null ? Vector2.Lerp(a, b, s) + across * (off * sway) : Along(trail, s);
         }
         float room = w.wide * 0.5f + WayRoom;
         for (int pass = 0; pass < WayPasses; pass++)

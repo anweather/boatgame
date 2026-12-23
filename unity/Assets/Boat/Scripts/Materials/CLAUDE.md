@@ -57,7 +57,7 @@ patches' burn numbers (`PatchMaterial`).
   what can be made of it: an oar, a plank, a wall ...) with its base swatch (`Swatches.Base`).
 - **A layer** (`SwatchLayer`) changes only what it sets: a ratio over the colour (`TintRatio`, never a colour of its own) and
   any of the gloss, the painting, the strips and the plank length. A kind's tint, wood's forms (`SwatchForm`: plank,
-  pole, bark) and the variants (`SwatchVariant`: fresh, worn, sealed, tarred) are layers, laid in that order by
+  pole, bark) and the variants (`SwatchVariant`: fresh, worn, sealed, tarred, adzed, weathered: a log left bare to sun and rain, silver-grey, the fjord town's lofts, `CityLooks.GreyLog`) are layers, laid in that order by
   `Swatches.Of`, with a kind's bark over the bark form. A form or variant a substance has no layer for leaves it as it is.
 - **Kinds** (`SubstanceKind`): wood's oak, ash, pine and palm; stone's flint, chalk and sarsen (the chalk city's); cloth's
   flax and wool; skin's dark (the city's people's darker skin, M04); fish's six, one a family of the fish the Life module's lines take

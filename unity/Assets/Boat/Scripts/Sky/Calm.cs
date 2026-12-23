@@ -5,8 +5,8 @@ using UnityEngine;
 public static class Calm
 {
     public static readonly WeatherSetting CalmDays = new("calmDays", 2f, 0f, 100f, "days between calms over a place (0 takes them away)", "calm every {0:0.##} d", 0.5f);
-    public static readonly WeatherSetting CalmLeast = new("calmLeast", 4f, 0.5f, 60f, "the shortest a calm's dead wind lasts, in minutes", "calm {0:0.#} min", 1f);
-    public static readonly WeatherSetting CalmMost = new("calmMost", 8f, 0.5f, 60f, "the longest a calm's dead wind lasts, in minutes", "to {0:0.#} min", 1f);
+    public static readonly WeatherSetting CalmMost = new("calmMost", 8f, 0.5f, 60f, "the longest a calm's dead wind lasts, in minutes (the shortest is half of it)", "calm to {0:0.#} min", 1f);
+    public const float LeastOfMost = 0.5f;
     public static readonly WeatherSetting CalmSignMinutes = new("calmSignMinutes", 4f, 1f, 30f, "how long the wind eases, step by step, before a calm, in minutes", "eases {0:0.#} min", 0.5f);
     public static readonly WeatherSetting CalmKm = new("calmKm", 9f, 2f, 50f, "how far apart the calms' regions' middles are, in km (each region about so wide)");
 
@@ -30,7 +30,7 @@ public static class Calm
 
         public override int Order => 50;
 
-        public override WeatherSetting[] Settings => new[] { CalmDays, CalmLeast, CalmMost, CalmSignMinutes, CalmKm };
+        public override WeatherSetting[] Settings => new[] { CalmDays, CalmMost, CalmSignMinutes, CalmKm };
 
         public override float Over => StillAt;
 
@@ -39,7 +39,7 @@ public static class Calm
         public override float Lead(PaceSettings pace) => pace[CalmSignMinutes] * 60f;
 
         public override string Say(PaceSettings p) => string.Format(System.Globalization.CultureInfo.InvariantCulture,
-            "a calm every {0:0.##} days for {1:0.##} to {2:0.##} min with {3:0.##} min of signs, {4:0.#} km across", p[CalmDays], p[CalmLeast], p[CalmMost], p[CalmSignMinutes], p[CalmKm]);
+            "a calm every {0:0.##} days for {1:0.##} to {2:0.##} min with {3:0.##} min of signs, {4:0.#} km across", p[CalmDays], LeastOfMost * p[CalmMost], p[CalmMost], p[CalmSignMinutes], p[CalmKm]);
 
         public override float Here(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, WeatherCells.Systems s) => At(seed, place, pace.Weather(world), pace, hourShift, s);
 
@@ -169,7 +169,7 @@ public static class Calm
             this.i = i;
             this.j = j;
             this.g = g;
-            this.pace = pace;
+            this.pace = RuiningStorm.Without(pace);
         }
 
         public bool Equals(Key o) => seed == o.seed && i == o.i && j == o.j && g == o.g && hourShift == o.hourShift && pace.Equals(o.pace);
@@ -201,7 +201,7 @@ public static class Calm
         var none = new Planned { start = double.NaN };
         double period = Period(pace), phase = (((i - j) % 3 + 3) % 3) / 3.0;
         double lo = (g + phase) * period, hi = lo + period;
-        float least = Mathf.Min(pace[CalmLeast], pace[CalmMost]), most = Mathf.Max(pace[CalmLeast], pace[CalmMost]);
+        float most = pace[CalmMost], least = LeastOfMost * most;
         if (Seeded.Calm(seed, i, j, g, 13) > Keeps(site)) return none;
         float lasts = Mathf.Lerp(least, most, Seeded.Calm(seed, i, j, g, 11)) * 60f * (1f + LongerBy * Slack(seed, site, pace)), eases = pace[CalmSignMinutes] * 60f;
         double first = lo + eases, last = hi - lasts - Returns;
@@ -213,14 +213,12 @@ public static class Calm
         if (busy == null || busy.Length < n) busy = new bool[n];
         double from = lo - Look;
         var air = still ??= new WeatherCells.Systems();
-        var dry = pace;
-        dry[Showers.Share] = 0f;
         for (int k = 0; k < n; k++)
         {
             double weather = (from + k * Look) * pace.weatherPace;
             busy[k] = StormNear(seed, site, weather, pace, null, hourShift) > StormFrom;
             if (busy[k] || (k & 1) == 1 && !busy[k - 1]) continue;
-            WeatherCells.Now(seed, weather, dry, site, air, WeatherAhead.Near, hourShift);
+            WeatherCells.Now(seed, weather, RuiningStorm.Without(pace), site, air, WeatherAhead.Near, hourShift);
             air.weatherTime = double.NaN;
             busy[k] = WeatherCells.Unbelted(seed, site, air).magnitude > WindFrom;
         }
@@ -273,7 +271,7 @@ public static class Calm
 
     public static float StormNear(int seed, Vector2 xz, double weather, PaceSettings pace, WeatherCells.Systems storms, float hourShift = 0f)
     {
-        if (storms == null || storms.siteNi <= 0 || double.IsNaN(storms.weatherTime) || storms.weatherTime != weather || storms.hourShift != hourShift)
+        if (storms == null || storms.ruin.on || storms.siteNi <= 0 || double.IsNaN(storms.weatherTime) || storms.weatherTime != weather || storms.hourShift != hourShift)
         {
             storms = scratch ??= new WeatherCells.Systems();
             storms.hourShift = hourShift;
