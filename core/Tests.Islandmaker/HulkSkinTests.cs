@@ -73,6 +73,14 @@ public class HulkSkinTests
         Assert.IsEmpty(seen, string.Join("\n", seen.Take(20)));
     }
 
+    [Test]
+    public void EveryCornerOfTheQuarterAndItsPlaceOnItsPaintingIsANumber()
+    {
+        var recipes = plan.buildings.Select(b => HulkLandingKit.Make(b)).Concat(TestGroundVillages.Plan(HulkLanding.Key).pieces.Select(p => p.recipe));
+        var off = recipes.SelectMany(r => r.grown.Where(g => g.vertices.Concat(g.normals).Any(v => !float.IsFinite(v.sqrMagnitude)) || g.uvs.Any(u => !float.IsFinite(u.sqrMagnitude)) || g.uvs.Count > g.vertices.Count).Select(g => $"{r.type}: {g.look}")).Distinct().ToList();
+        Assert.IsEmpty(off, string.Join("; ", off));
+    }
+
     static Vector3 MeanOf(List<KitMesh.Skin> skins)
     {
         var sum = Vector3.zero;

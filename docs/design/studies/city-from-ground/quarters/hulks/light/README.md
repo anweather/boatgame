@@ -44,6 +44,7 @@ The "before" for feet is `feature/every-town-kept`'s own count. The five ship pa
 - Past 24 m where the lines are drawn in, port frames, ladder rungs, name letters and small lanterns go one by one.
 - Deck houses are still loose boards thinned by the general step: one flat wall past 55 m, without its windows.
 - Hand rails stop nobody in the shapes for feet; a rail is thinner than what is kept.
+- The street boards are paler and more even than they were, most of all in the poor lane (`pump-lane.jpg`), which had greyer planks.
 - A black band runs along the hall's side walls under the gallery, whole and light alike, before this and now: no room's light reaches it on the bench.
 
 ## Found on the way
@@ -67,7 +68,7 @@ The "before" for feet is `feature/every-town-kept`'s own count. The five ship pa
 
 - **A painted look** for whatever is many flat parts in one surface: the stilts' board walks and shingles (their report's worst fault), the fjord
   town's log and board walls, the giant's scales, the caps' bridges. `unity/docs/building-kit.md`, "Painted".
-- **Casks, coils, fenders and wrappings** as they are now (`RigShapes`): the crew's own ship has them already.
+- **Casks, coils, fenders and wrappings** as they are now (`RigShapes`): the crew's own ship still draws its own coil as a chequered ring.
 - **`TownFooting`** as it stands, for any town.
 
 ## To take it again
