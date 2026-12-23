@@ -211,11 +211,11 @@ public sealed class Shoal
         float best = 30f;
         if (bait != null) prey = bait;
         else foreach (var s in near)
-        {
-            if (s.kind.hunter) continue;
-            float d = (s.home - home).magnitude;
-            if (d < best) { best = d; prey = s; }
-        }
+            {
+                if (s.kind.hunter) continue;
+                float d = (s.home - home).magnitude;
+                if (d < best) { best = d; prey = s; }
+            }
         if (prey == null) return false;
         double since = (clock + Seeded.Shoal(seed, 9) * every) % every;
         if (since > strikeFor) return false;
