@@ -191,7 +191,7 @@ machine with .NET 8 or later and git but no Unity can work on them.
   files it names. A class is long by its own name: a subclass marked `[Category("Long")]`, a long test case. A change to
   how the tests are built (a `.csproj`, `.props`, `.targets`, `.runsettings`) runs every long test of the picked projects,
   and a picked line that says everything runs the whole long set; an experiment's code (`core/Experiments/`), which no
-  project compiles, runs none. **A picked class that runs no test fails the round** and is never recorded as a pass. A long
+  project compiles, runs none (the few files a test project does compile, the wind study's, run as its helpers). **A picked class that runs no test fails the round** and is never recorded as a pass. A long
   test that reaches a file some other way is missed by a round, and by the pass record too, which goes by the same files:
   only `picked.mjs --all --long --fresh` runs it. A failure in the whole long set after the merge (the after-batch run, the
   nightly, `make/nightly.mjs`) is bisected over the batch.
