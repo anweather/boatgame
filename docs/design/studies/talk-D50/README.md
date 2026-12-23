@@ -160,3 +160,10 @@ Inferred, not checked: how the lines read aloud or in the air, how the murmur so
 whether a 5 m wave and a 90 s reason feel right in play, whether a
 crowd of talkers in a market is too much, the frames' fit to each people (they are proposed, like the rest of each
 city's voice), and the costs in Unity.
+
+## In play since (#1567, 2026-12-23)
+
+Built for the home village behind `-talk`, from the list above: the hand, the hearing, the words in the air, the murmur, two players, the weather's
+sign and the names of islands on the chart. Not yet: asks and tokens (#1560's half in play), a city's people, barter. One thing differs from the
+answer of 2026-11-26: the talk lasts **while the hand is up** and ends when it is lowered, in place of a second wave (`TalkSettings.handHolds`).
+Where it is: `unity/Assets/Boat/Scripts/City/Game/CLAUDE.md`. Voices and pictures: branch `films/voices`.

@@ -33,24 +33,29 @@ public static class Murmurs
         string People(string f) => File.ReadAllText(Path.Combine("unity/Assets/Boat/People", f));
         var cast = HomeCast.Rows(new PeopleRows(People("people.txt"), People("parts.txt")));
         var folk = new Folk(TalkTowns.Home(IslandPlan.Home(Seed)));
-        foreach (var (who, sign, start) in new[] { (HomeCast.Nel, TalkSign.WindRising, 200.0), (HomeCast.Neth, TalkSign.Rain, 420.0), (HomeCast.Pogok, TalkSign.Fair, 640.0) })
+        foreach (var (who, sign, start) in new[] { (HomeCast.Nel, TalkSign.WindRising, 200.0), (HomeCast.Neth, TalkSign.Fog, 420.0), (HomeCast.Pogok, TalkSign.Fair, 640.0) })
         {
             var p = folk.people[who];
-            var talker = new Talker(p, Vector2.zero) { sign = sign, graph = folk.routes?.graph };
-            var me = new Hearer { id = 0, at = new Vector2(0f, -2.5f), facing = Vector2.up, waving = true };
+            var talker = new Talker(p, p.home.door) { sign = sign, graph = folk.routes?.graph };
+            var me = new Hearer { id = 0, at = p.home.door + new Vector2(0f, -2.5f), facing = Vector2.up, waving = true };
             var parts = new List<(double, HumLine)>();
             var words = new List<string>();
             var mouth = TalkHum.MouthOf(p, cast[who]);
-            for (double t = 0.0; t < 22.0; t += 0.1)
+            int lines = 0;
+            double asks = double.PositiveInfinity, lowers = double.PositiveInfinity;
+            for (double t = 0.0; t < 40.0; t += 0.1)
             {
-                me.waving = t < 14.0;
-                me.handOut = t is > 9.0 and < 9.5;
-                if (t >= 14.0 && t < 14.5) me.waving = false;
-                if (t >= 14.5) me.waving = true;
-                foreach (var s in talker.Step(start + t, new[] { me }, TalkSettings.Default))
+                me.handOut = t >= asks && t < asks + 1.0;
+                me.waving = t < lowers && !me.handOut;
+                if (me.handOut) me.facing = (p.town.Spot(TalkSpotKind.Quay).at - me.at).normalized;
+                else me.facing = Vector2.up;
+                foreach (var s in talker.Step(start + t, new[] { me }, TalkSettings.InPlay))
                 {
                     words.Add(s.line.ToString());
                     if (s.line.words.Length > 0) parts.Add((t + 0.3, TalkHum.Of(s.line, mouth)));
+                    double said = Murmur.Seconds(Murmur.Said(s.line));
+                    if (++lines == 2) asks = t + said + 1.0;
+                    if (s.line.kind is TalkKind.Way or TalkKind.Unknown) lowers = t + said;
                 }
             }
             Write(folder, "home-" + p.name.ToLowerInvariant(), parts.ToArray());

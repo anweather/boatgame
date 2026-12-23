@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The talks of the village as one machine shows them (#1567), from nothing but what the host sent (TalkSent): who has stopped (LivePause: a walker slows to a stand and goes on after), turned to the player, does what with body and face while a line is out and between lines, how loud their mouth is by the murmur's own beats, whose voice is to begin, and the words for the one player they are said to. Somebody at a work that cannot stop keeps their hands at it and turns only the head; somebody laden stands with their load, their feet together; a sleeper hums and sleeps on.
+// The talks of the village as one machine shows them (#1567), from nothing but what the host sent (TalkSent): who has stopped (LivePause: a walker slows to a stand and goes on after), turned to the player, does what with body and face while a line is out and between lines, how loud their mouth is by the murmur's own beats, whose voice is to begin, and the words for the one player they are said to. Somebody at a work that cannot stop (a pot, fish on the fire, the loom, anything done sitting) keeps their hands at it the whole talk and turns only the head, while fruit, a broom or a hammer waits; somebody laden stands with their load, their feet together; a sleeper hums and sleeps on.
 public sealed class TalkShown
 {
     public const float TurnRate = 200f, Lingers = 1.1f, ReadsAChar = 0.05f, Changes = 0.45f, WayShare = 0.45f;
@@ -12,6 +12,7 @@ public sealed class TalkShown
         public int person, to;
         public TalkLine line;
         public List<MurmurBeat> beats;
+        public List<VoiceBeat> mouth;
         public float from, seconds;
         public bool read;
         public Vector2? toward;
@@ -29,7 +30,9 @@ public sealed class TalkShown
         public readonly LivePause pause = new();
         public int to = -1;
         public Spoken said, before;
-        public PersonAct act, was;
+        public PersonAct act, was, kept;
+        public float keptFrom;
+        public bool chosen;
         public string wanted;
         public float actFrom, wasFrom, wantedFrom, changed = -100f, turned = float.NaN;
     }
@@ -75,6 +78,7 @@ public sealed class TalkShown
             case TalkSent.Opens:
                 if (o.to == s.to) return;
                 o.to = s.to;
+                o.chosen = false;
                 o.pause.Begin(t);
                 return;
             case TalkSent.Ends:
@@ -90,7 +94,7 @@ public sealed class TalkShown
         if (line == null) return;
         var beats = Murmur.Said(line);
         o.before = o.said;
-        o.said = new Spoken { person = s.person, to = s.to, line = line, beats = beats, from = t, seconds = Murmur.Seconds(beats), read = s.read && line.words.Length > 0, toward = Toward(line, s) };
+        o.said = new Spoken { person = s.person, to = s.to, line = line, beats = beats, mouth = TalkHum.Mouthed(beats), from = t, seconds = Murmur.Seconds(beats), read = s.read && line.words.Length > 0, toward = Toward(line, s) };
         Does(o, ActOf(line.kind), t);
         if (beats.Count > 0) begins.Add(new Voiced { person = s.person, from = t, hum = TalkHum.Of(line, mouths[s.person]) });
     }
@@ -133,6 +137,8 @@ public sealed class TalkShown
 
     static bool Upright(LiveNow n) => n.walks || n.act.posture == Posture.Stand || n.act.posture == Posture.Go || n.act.posture == Posture.Own && n.act.movesSeat < 0f;
 
+    public static bool KeepsAt(PersonAct a) => a.atWork && (a.posture is not (Posture.Stand or Posture.Own) || a.posture == Posture.Own && a.movesSeat >= 0f || VillageLife.Does(a) is "stirring a pot" or "weaving at the loom" or "hauling");
+
     static bool Laden(PersonAct a) => a.posture == Posture.Go && a.thing != PersonThing.None;
 
     public static TalkMood MoodOf(LiveNow n, bool child, bool wet)
@@ -142,7 +148,7 @@ public sealed class TalkShown
         if (VillageLife.Does(n.act) == "dozing") return TalkMood.Asleep;
         if (child) return TalkMood.Child;
         if (Laden(n.act)) return TalkMood.Laden;
-        return n.act.atWork ? TalkMood.Working : TalkMood.Free;
+        return KeepsAt(n.act) ? TalkMood.Working : TalkMood.Free;
     }
 
     void Does(One o, string name, float t)
@@ -154,7 +160,7 @@ public sealed class TalkShown
     public float Voice(int person, float t)
     {
         var s = all[person].said;
-        return s == null || t > s.from + s.seconds + 0.1f ? 0f : MurmurVoice.Loud(TalkHum.Mouthed(s.beats), t - s.from);
+        return s == null || t > s.from + s.seconds + 0.1f ? 0f : MurmurVoice.Loud(s.mouth, t - s.from);
     }
 
     public LiveNow Now(int person, float t, Vector3? eyes, float dt = 0f)
@@ -170,7 +176,13 @@ public sealed class TalkShown
             o.wanted = null;
             return n;
         }
-        bool upright = Upright(n), works = n.act.atWork, laden = Laden(n.act);
+        if (!o.chosen)
+        {
+            o.chosen = true;
+            o.kept = KeepsAt(n.act) ? n.act : null;
+            o.keptFrom = t - n.actTime;
+        }
+        bool upright = Upright(n), works = o.kept != null, laden = Laden(n.act);
         float own = n.turn;
         if (eyes is { } e)
         {
@@ -184,7 +196,18 @@ public sealed class TalkShown
         }
         else if (!float.IsNaN(o.turned) && !works) n.turn = Mathf.LerpAngle(own, o.turned, turned);
         n.speaks = Voice(person, t) > 0f;
-        if (works || open <= 0f) return n;
+        if (open <= 0f) return n;
+        if (works)
+        {
+            if (n.act == o.kept) return n;
+            n.was = n.act;
+            n.wasTime = n.actTime;
+            n.wasSeat = n.seat;
+            n.act = o.kept;
+            n.actTime = t - o.keptFrom;
+            n.share = open;
+            return n;
+        }
         if (laden)
         {
             Stands(ref n, open);

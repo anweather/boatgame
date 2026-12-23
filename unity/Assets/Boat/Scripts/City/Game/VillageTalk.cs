@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 // The home village's people talking in the sailing world (#1567, behind -talk; TalkRound, TalkShown, WordsShown): the machine that decides asks a few times a second who a raised hand is meant for and what they say, and sends only that; every machine shows it from there: who stops and turns, the murmur from their mouth, and the words for its own player alone. An open talk is told again every few seconds, so whoever joins late sees it too. No asks yet: their half in play is not made (#1560); Talker.ask is where they go.
@@ -17,6 +18,7 @@ public sealed class VillageTalk
     readonly Queue<TalkSent> arrived = new();
     readonly Dictionary<int, TalkSent> open = new();
     readonly Dictionary<int, Vector3> mouths = new();
+    Task<TalkSign> reading;
     float next, nextSign, nextTell;
 
     public VillageTalk(HomeVillageAlive alive, PersonActing acting, Material letters, int seed)
@@ -93,7 +95,13 @@ public sealed class VillageTalk
         if (GameClock.Reached(nextSign))
         {
             nextSign = GameClock.Next(SignEvery);
-            round.sign = TalkTowns.SignAt(seed, centre, now, round.settings, Pace.Settings);
+            var pace = Pace.Settings;
+            reading = Task.Run(() => TalkTowns.SignAt(seed, centre, now, round.settings, pace));
+        }
+        if (reading is { IsCompletedSuccessfully: true })
+        {
+            round.sign = reading.Result;
+            reading = null;
         }
         bool wet = round.sign is TalkSign.Rain or TalkSign.Storm || alive.WetAt(t / alive.secondsAnHour);
         float hour = t / alive.secondsAnHour;

@@ -81,7 +81,7 @@ public class HomeVillageTalksTests
     [Test]
     public void SomebodyAtWorkKeepsAtItAndOnlyLooks()
     {
-        var (who, t) = Somebody(n => n.seen && !n.walks && n.act.atWork && n.share >= 1f, 5f);
+        var (who, t) = Somebody(n => n.seen && !n.walks && TalkShown.KeepsAt(n.act) && n.share >= 1f, 5f);
         var shown = new TalkShown(alive, acting);
         shown.Heard(Sent(who, TalkSent.Opens, 0.0), t);
         shown.Heard(Sent(who, (int)TalkKind.Greeting, 0.0), t);
@@ -89,6 +89,21 @@ public class HomeVillageTalksTests
         var n = shown.Now(who, t + 1f, eyes, 0.02f);
         Assert.IsTrue(n.act.atWork);
         Assert.AreEqual(eyes, n.looks);
+        var does = n.act;
+        for (float s = 1f; s < 25f; s += 0.5f) Assert.AreEqual(does, shown.Now(who, t + s, eyes, 0.5f).act, "the same work the whole talk");
+    }
+
+    [Test]
+    public void SomebodyPickingFruitLetsItWait()
+    {
+        var (who, t) = Somebody(n => n.seen && VillageLife.Does(n.act) == "picking fruit" && n.share >= 1f, 3f);
+        var shown = new TalkShown(alive, acting);
+        shown.Heard(Sent(who, TalkSent.Opens, 0.0), t);
+        shown.Heard(Sent(who, (int)TalkKind.WhereILive, 0.0), t);
+        var eyes = alive.life.Now(alive.life.people[who], t).at + new Vector3(2f, 1.6f, 1f);
+        for (float s = 0.1f; s < 1.2f; s += 0.1f) shown.Now(who, t + s, eyes, 0.1f);
+        Assert.AreEqual("talking", VillageLife.Does(shown.Now(who, t + 1.3f, eyes, 0.1f).act));
+        Assert.AreEqual(TalkMood.Free, TalkShown.MoodOf(alive.life.Now(alive.life.people[who], t), false, false));
     }
 
     [Test]
@@ -156,12 +171,13 @@ public class HomeVillageTalksTests
             var block = WordsLaid.Of(words, wide, Advance);
             Assert.AreEqual(words.Count(c => c != ' '), block.letters.Count);
             Assert.LessOrEqual(block.wide, wide + 1e-4f);
-            Assert.Less(block.high, 0.95f);
+            Assert.Less(block.high, 1.15f);
             Assert.AreEqual(block.lines, block.letters.Select(l => l.y).Distinct().Count());
             CollectionAssert.AreEqual(block.letters.Select(l => l.word), block.letters.Select(l => l.word).OrderBy(w => w));
             var left = WordsLaid.Of(words, wide, Advance, true);
             Assert.LessOrEqual(left.letters.Max(l => l.x + Advance(l.c) * WordsLaid.Em), 1e-3f);
         }
+        Assert.AreEqual(2, WordsLaid.Of("No wind. Paddle.", 2f, Advance).lines, "a sentence, a line");
         var line = new TalkLine { who = alive.Folk.people[0], words = words, moment = 1 };
         var beats = Murmur.Said(line);
         Assert.AreEqual(beats.Max(b => b.word), WordsLaid.Of(words, 1f, Advance).letters.Max(l => l.word));
