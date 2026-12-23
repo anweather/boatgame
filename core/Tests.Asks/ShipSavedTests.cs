@@ -50,6 +50,28 @@ public class ShipSavedTests
     }
 
     [Test]
+    public void APartFromATownIsKeptAndStandsForItsPieceAfterReading()
+    {
+        var city = new ShipCity(City.place, City.goods, City.fish, null, ShipPrice.WithTownParts);
+        var asks = new CrewAsks(1, HomeBoardTests.SeaOf(1), null, city);
+        asks.Advance(At(0));
+        asks.Home.chest.MoveCoins(asks.Purse(Ann), 400);
+        asks.journal.Stands(City.place, 1);
+        Assert.AreEqual(-1, asks.BuyPart(Ann, 555, "downs", null, At(0)), "no such place");
+        Assert.AreEqual(160, asks.BuyPart(Ann, City.place, "downs", "chalk", At(0)));
+        Assert.AreEqual(136, asks.PayTheYard(Ann, At(0, 2)));
+        string text = AsksSaved.Write(asks);
+        Assert.AreEqual(AsksSaved.Read.Read, AsksSaved.Parse(text, 1, asks.sea, out var back, null, city));
+        Assert.AreEqual(1, back.yard.PartsWaiting);
+        Assert.AreEqual(0, back.PayTheYard(Ann, At(0, 3)));
+        text = AsksSaved.Write(back);
+        Assert.AreEqual(AsksSaved.Read.Read, AsksSaved.Parse(text, 1, asks.sea, out var again, null, city));
+        Assert.AreEqual(text, AsksSaved.Write(again));
+        Assert.AreEqual((2, 0, 1), (again.yard.paidAt.Count, again.yard.PartsWaiting, again.yard.stood));
+        Assert.IsTrue(again.yard.Wears("sails"));
+    }
+
+    [Test]
     public void ASaveFromBeforeTheYardHasAnEmptySlip()
     {
         var old = new CrewAsks(1, HomeBoardTests.SeaOf(1));

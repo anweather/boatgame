@@ -32,7 +32,7 @@ public static class TriedParts
 public sealed class TownWay
 {
     public int parts = 4, coins = 190, plainMilli = 1000, standingBefore;
-    public bool alikeCount, plain = true, cityMakesItsOwn = true, jobFirst = true, seeks, homeToo, villagesOnly, cityOnly;
+    public bool alikeCount, plain = true, cityMakesItsOwn = true, jobFirst = true, seeks, homeToo, villagesOnly, cityOnly, game;
 }
 
 public sealed partial class EveningCrew
@@ -48,21 +48,28 @@ public sealed partial class EveningCrew
 
     TownWay Towns => way?.towns;
 
-    int PartsLeft => Towns == null ? 0 : Math.Max(0, Towns.parts - hadParts.Count);
+    int PartsLeft => Towns == null ? 0 : Towns.game ? Math.Max(0, yard.pieces.Length - Math.Max(1, yard.paidAt.Count) - yard.PartsWaiting) : Math.Max(0, Towns.parts - hadParts.Count);
 
     int PlainAsks => Towns.coins * Towns.plainMilli / 1000;
 
-    int PartsCost => Towns == null ? 0 : PartsLeft * (Towns.plain ? PlainAsks : Towns.coins);
+    int PartsCost => Towns == null || Towns.game ? 0 : PartsLeft * (Towns.plain ? PlainAsks : Towns.coins);
 
     int HullStanding => yard.Left > 0 ? yard.pieces[^1].standing : 0;
 
     int StandingForTheTownsShip => Math.Max(HullStanding, PartsLeft > 0 && Towns.plain ? Towns.standingBefore + plainBought + PartsLeft : 0);
+
+    int Covered => Towns is { game: true } && yard.Left > 0 ? yard.pieces.Skip(yard.paidAt.Count).Sum(p => p.coins) - yard.Quote(economy, City, journal, kit, yard.Left).building : 0;
 
     bool MustFindParts => Towns is { plain: false } && PartsLeft > 0 && (yard.Left == 0 || CoinsReady && StandingReady);
 
     string PartAt(int place)
     {
         var i = sea.Of(place);
+        if (Towns is { game: true })
+        {
+            var makes = i.people == null || place == Home && !Towns.homeToo ? null : TownParts.Of(i.biome, i.theme);
+            return yard.PartRefused(journal, place, makes) is null or "a job done here first" ? makes?.id : null;
+        }
         if (Towns == null || PartsLeft == 0 || i.people == null || townsPaid.Contains(place)) return null;
         if (place == Home && !Towns.homeToo || place == City && !Towns.cityMakesItsOwn) return null;
         if (Towns.cityOnly || Towns.villagesOnly && i.people < SettlementKind.SmallVillage) return null;
@@ -75,7 +82,11 @@ public sealed partial class EveningCrew
         if (PartAt(at) is not { } part) return;
         carriesAll = true;
         if (Towns.jobFirst && journal.Standing(at) < 1 || purse.coins < Towns.coins + temper.floatCoins && at != City || purse.coins < Towns.coins) return;
-        purse.MoveCoins(s.chest, Towns.coins);
+        if (Towns.game)
+        {
+            if (yard.BuyPart(economy, journal, purse, at, sea.Of(at).biome, sea.Of(at).theme, now) < 0) return;
+        }
+        else purse.MoveCoins(s.chest, Towns.coins);
         Spent("the ship", Towns.coins);
         hadParts.Add(part);
         townsPaid.Add(at);

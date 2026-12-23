@@ -68,7 +68,7 @@ public static class Program
         return 0;
     }
 
-    static EveningCrew Crew(int seed, EveningWeather weather, Temper temper, int players, WayRules rule) => new(EveningWorld.Of(seed), weather, temper, players, rule.rules);
+    static EveningCrew Crew(int seed, EveningWeather weather, Temper temper, int players, WayRules rule) => new(rule.nearVillage ? EveningWorld.WithTheNearVillage(seed) : EveningWorld.Of(seed), weather, temper, players, rule.rules);
 
     static string FileOf(string folder, int seed, WayRules rule) => Path.Combine(folder, $"{seed}-{Array.IndexOf(WayRules.Tried, rule)}.json");
 

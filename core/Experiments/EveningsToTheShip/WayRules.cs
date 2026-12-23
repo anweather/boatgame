@@ -42,7 +42,7 @@ public sealed class WayRules
     public EveningRules rules = Played;
     public TriedThing[] things = Array.Empty<TriedThing>();
     public TriedPiece[] pieces = TriedPiece.Whole(ShipPrice.Default);
-    public bool yardKeeps, slowRaft, notTheirOwn, game, inPieces, soldForTheRaft, villageBuilds, saltless, cityCalls, backForThePiece;
+    public bool yardKeeps, slowRaft, nearVillage, notTheirOwn, game, inPieces, soldForTheRaft, villageBuilds, saltless, cityCalls, backForThePiece;
     public int jobsAWork;
     public TownWay towns;
     public int homeAsksAStanding, homeStandingMost = 4, runShareMilli;
@@ -65,6 +65,18 @@ public sealed class WayRules
     static readonly ShipPrice HullOnly = new() { coins = 360, timber = 8, resin = 6, sails = 0, standing = 3, shares = ShipPieces.Five.Take(3).ToArray() };
 
     static WayRules FromTowns(string name, ShipPrice atTheYard, TownWay towns) => new() { name = name, game = true, inPieces = true, soldForTheRaft = true, notTheirOwn = true, rules = new EveningRules { shipOnly = true, marketCapsPay = true, price = atTheYard }, towns = towns };
+
+    static WayRules WithTheNearVillage(WayRules r)
+    {
+        r.nearVillage = true;
+        return r;
+    }
+
+    static WayRules TheGames(string name, ShipPrice price, TownWay towns)
+    {
+        towns.coins = price.partCoins;
+        return FromTowns(name, price, towns);
+    }
 
     static readonly TriedThing[] RackAndShelter = { TriedThing.Rack, TriedThing.Shelter };
 
@@ -114,5 +126,14 @@ public sealed class WayRules
         FromTowns("the hull at the yard, four different parts only from elsewhere", HullOnly, new TownWay { parts = 4, coins = 68, plain = false, cityMakesItsOwn = false, standingBefore = 3, seeks = true }),
         FromTowns("the hull at the yard, plain parts too, at half as much again", HullOnly, new TownWay { parts = 4, coins = 68, plainMilli = 1500, standingBefore = 3 }),
         FromTowns("the same, and crews that sail on for a part", HullOnly, new TownWay { parts = 4, coins = 68, plainMilli = 1500, standingBefore = 3, seeks = true }),
+        TheGames("the game's: the keel at the yard, then her pieces there or any town's part", new ShipPrice { fromTowns = true }, new TownWay { game = true }),
+        TheGames("the same, and crews that sail on for a part", new ShipPrice { fromTowns = true }, new TownWay { game = true, seeks = true }),
+        TheGames("the game's, two alike not counted", new ShipPrice { fromTowns = true, twoAlikeCount = false }, new TownWay { game = true }),
+        TheGames("the same, and crews that sail on for a part", new ShipPrice { fromTowns = true, twoAlikeCount = false }, new TownWay { game = true, seeks = true }),
+        TheGames("the game's, a town's part at 190", new ShipPrice { fromTowns = true, partCoins = 190 }, new TownWay { game = true }),
+        TheGames("the game's, a town's part at 130", new ShipPrice { fromTowns = true, partCoins = 130 }, new TownWay { game = true }),
+        new() { name = "all five, with the near village in the sea (D61)", game = true, inPieces = true, soldForTheRaft = true, notTheirOwn = true, rules = Capped, nearVillage = true },
+        WithTheNearVillage(TheGames("the game's, with the near village in the sea", new ShipPrice { fromTowns = true }, new TownWay { game = true })),
+        WithTheNearVillage(TheGames("the same, and crews that sail on for a part", new ShipPrice { fromTowns = true }, new TownWay { game = true, seeks = true })),
     };
 }

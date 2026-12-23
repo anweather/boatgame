@@ -47,9 +47,9 @@ public sealed partial class EveningCrew
 
     int NeedLeft(string good) => way.game ? yard.StillWanted(good) : way.pieces.Skip(piece).Sum(p => p.Of(good));
 
-    int CoinsLeft => way.game ? yard.pieces.Skip(yard.paidAt.Count).Sum(p => p.coins) + PartsCost : way.pieces.Skip(piece).Sum(p => p.coins);
+    int CoinsLeft => way.game ? yard.pieces.Skip(yard.paidAt.Count).Sum(p => p.coins) - Covered + PartsCost : way.pieces.Skip(piece).Sum(p => p.coins);
 
-    int StandingWanted => Towns != null ? StandingForTheTownsShip : way.pieces[^1].standing;
+    int StandingWanted => Towns is { game: true } ? yard.Quote(economy, City, journal, kit, yard.Left).standing : Towns != null ? StandingForTheTownsShip : way.pieces[^1].standing;
 
     static int ClothOfASail => ShipPrice.Default.clothASail;
 
@@ -296,16 +296,16 @@ public sealed partial class EveningCrew
             int paid = yard.Pay(economy, City, journal, purse, kit, now, q.pieces.Count);
             if (paid < 0)
             {
-                if (Towns != null && PartsLeft == 0) return;
+                if (Towns is not { game: false }) return;
                 break;
             }
             Spent("the ship's goods", q.ForGoods);
             Spent("the ship", q.building);
             piece = yard.paidAt.Count;
-            if (way.inPieces) New("ship", q.pieces[0].name);
+            if (way.inPieces && q.parts.Count == 0) New("ship", q.pieces[0].name);
             Say($"Paid the yard: {string.Join("; ", q.Said())}.");
         }
-        if (Towns != null)
+        if (Towns is { game: false })
         {
             TheTownsShipAtTheYard();
             return;

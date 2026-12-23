@@ -249,6 +249,7 @@ public static class CommandLine
         new("-tour-swim", "measure", "off"),
         new("-tour-times", "measure", "unset: 1"),
         new("-tour-wrap", "measure", "off"),
+        new("-town-parts", "goals", "off: the whole ship is the yard's work"),
         new("-update-line", "save", "unset: no update line"),
         new("-views", "measure", "off"),
         new("-views-saved", "measure", "off"),

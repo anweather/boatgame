@@ -124,6 +124,14 @@ into a settlement's chest; the goods spent are used up.
   yard (`slip`) for pieces not paid yet. The yard builds one after another: `Standing(now)` pieces are up, `Rising(now)` is how far
   the next has come, `DoneAt(k)`, `ReadyAt`. All of it is `paidAt`, `slip` and `launched`, which is what is saved
   (`../Asks/AsksSaved.cs`). `state` is read from them. `PlayedCrew` still pays her whole. Tests: `ShipPiecesTests`.
+- **The ship's parts from the towns** (`TownParts`, behind `ShipPrice.fromTowns`, off; in the game `-town-parts`, read once by
+  `ShipPrice.InPlay`; `docs/design/studies/ship-from-the-towns.md`): nine parts, one a kind of great city and the grounds whose small
+  places make the same. `yard.BuyPart(e, journal, payer, place, ground, cityKind, now)` pays `ShipPrice.partCoins` (160) into that
+  place's chest, once a place, after a job done there (`PartRefused` says why not). A part stands for the next piece after the keel:
+  that piece is quoted at nothing and wants no standing (`YardQuote.parts`), and a piece paid in coins wants the standing of how many
+  were paid in coins before it. `parts` (what she wears, kept after she sails) and `stood` (how many stand for pieces now) are saved.
+  Once she has sailed the parts she lacks can still be bought. The yard alone still finishes her. Tests: `TownPartsTests`,
+  `../../../../../core/Tests.Citykind/TownPartsPlacesTests.cs`.
 - **`YardOffers`** (`YardWork`, `YardOffer`; C37, the user's answers of 2026-11-26): what a great city's yard does, by its
   kind (`CityKinds.Yard(kind)`, C103, by its theme): a shipbuilding city (`YardOffers.Builds`: chalk, cone, bone,
   giant, stilt, caps, cliff) orders, mends and refits; the white grid (`Mends`) mends and refits; the hulks (`Breaks`) mend,
