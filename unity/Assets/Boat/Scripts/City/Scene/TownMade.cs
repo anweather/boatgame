@@ -36,7 +36,7 @@ public sealed class TownCell
 
 public sealed class TownMade
 {
-    public const float SolidLeast = 0.2f, Foothold = 0.02f, SparkRound = 0.13f, SparkLift = 0.02f;
+    public const float SolidLeast = 0.2f, Foothold = 0.005f, SparkRound = 0.13f, SparkLift = 0.02f;
     public const string Straw = "straw";
     const int Shares = 24;
 

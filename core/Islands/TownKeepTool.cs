@@ -54,7 +54,7 @@ public static class TownKeepTool
         said.Add("tried: " + string.Join(", ", walked.counted.Select(c => $"{c.Key} {c.Value.tried - c.Value.wrong}/{c.Value.tried}")) + $"; {walked.byLadder.Count} places only by a ladder: {string.Join(", ", walked.byLadder.GroupBy(n => n).Select(g => g.Count() > 1 ? $"{g.Key} x{g.Count()}" : g.Key))}");
         var whole = Whole ? new TownWalkedKept(place, town, true) : null;
         if (whole != null) said.Add("the whole shapes walked: " + string.Join(", ", whole.counted.Select(c => $"{c.Key} {c.Value.tried - c.Value.wrong}/{c.Value.tried}")));
-        foreach (var (kind, what, at) in walked.faults) said.Add(N($"FAULT {place.key} | {(whole == null || whole.faults.Exists(w => w.kind == kind && (w.at - at).magnitude < 1.5f) ? "the town's" : "the packing's")} | {kind} | {what} | {at.x:0.0}, {at.y:0.0}, {at.z:0.0}"));
+        foreach (var (kind, what, at) in walked.faults) said.Add(N($"FAULT {place.key} | {(whole == null || whole.faults.Exists(w => w.kind == kind && ((w.at - at).magnitude < 1.5f || w.what.Split(':')[0] == what.Split(':')[0] && kind != "way")) ? "the town's" : "the packing's")} | {kind} | {what} | {at.x:0.0}, {at.y:0.0}, {at.z:0.0}"));
         said.Add("ROW " + Row(again, folk, new FileInfo(file).Length, made, read));
         lock (Console.Out) Console.WriteLine(string.Join("\n", said));
         return differs == null ? 0 : 1;
