@@ -377,7 +377,7 @@ public static class GiantLandingKit
         Vector3 Side(float side, float u, float v)
         {
             float z = Mathf.Lerp(-0.1f, h.deep - 0.1f, u), panel = Mathf.Sin(Mathf.PI * Mathf.Repeat(u * (frames - 1f), 1f));
-            float x = cx + side * Mathf.Lerp(0.05f, cx - 0.1f, v), y = Mathf.Lerp(Sag(u), -0.12f, v) - 0.3f * panel * Mathf.Sin(Mathf.PI * v);
+            float x = cx + side * Mathf.Lerp(0.05f, cx - 0.1f, v), y = Mathf.Lerp(Sag(u), -0.5f, v) - 0.3f * panel * Mathf.Sin(Mathf.PI * v);
             return new Vector3(x, y + 0.08f, z);
         }
         g.shown = GrownShown.Whole;
@@ -392,7 +392,7 @@ public static class GiantLandingKit
         foreach (float side in new[] { -1f, 1f }) g.Leaf(1, 1, (i, j) => Side(side, i, j), Weed);
         g.shown = GrownShown.Always;
         float wall = z0 + 0.6f, wide = 2.2f, high = 2.4f, door = wide * 0.5f + 0.04f;
-        float Slope(float x) => Mathf.Lerp(ridge, -0.12f, Mathf.Abs(x) / (cx - 0.1f)) - 0.12f;
+        float Slope(float x) => Mathf.Lerp(ridge, -0.5f, Mathf.Abs(x) / (cx - 0.1f)) - 0.12f;
         foreach (float z in new[] { wall, h.deep - 0.4f })
             foreach (float side in new[] { -1f, 1f })
             {
@@ -496,11 +496,11 @@ public static class GiantLandingKit
             }
         }
         g.within = true;
-        g.Sheet(12, 40, (i, j) =>
+        g.Sheet(26, 84, (i, j) =>
         {
-            float z = Mathf.Lerp(1.4f, back, j / 40f), wide = GiantGrowth.Narrowed(f, (z - f.front) / f.Length) - 0.5f, x = cx + Mathf.Lerp(-wide, wide, i / 12f);
+            float z = Mathf.Lerp(1.4f, back, j / 84f), wide = GiantGrowth.Narrowed(f, (z - f.front) / f.Length) - 0.5f, x = cx + Mathf.Lerp(-wide, wide, i / 26f);
             return new Vector3(x, FloorTop, z);
-        }, (i, j) => U(i, j, 8841) < 0.25f ? CityLooks.HidePale : CityLooks.Hide);
+        }, (i, j) => U(i, j, 8841) < 0.05f ? CityLooks.HidePale : CityLooks.Hide);
         g.within = false;
         Eye(r, g, f, h);
         Entered(r, cx, wall, 2.6f, 2.68f, true);

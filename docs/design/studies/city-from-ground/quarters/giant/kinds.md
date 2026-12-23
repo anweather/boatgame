@@ -2,7 +2,7 @@
 
 Recipes in `GiantLandingKit.cs`, their stuff in `GiantGrowth.cs`, pictured by the kit bench in `kinds/`. Each against the guide
 (`docs/design/cities/giant/architecture.md`, `materials.md`), line by line. All stand on barnacle pads and poles, or in the hall's and the
-well's case on the hide itself; none has a second floor.
+well's case on the hide itself; none has a second floor but the store's loft and the big family's.
 
 ## 1. The girth house (27; `kinds/girth-house.jpg`)
 
@@ -17,7 +17,7 @@ well's case on the hide itself; none has a second floor.
 Four forms: a plain hood; a shell in two bands; a hood with a crest of scales; bands and crest with a weed awning beside. Ours: crossed poles at the
 door bound in dulse red, two pearl windows, the boards that carry the porch over the rope.
 
-## 2. The flank hut (8; `kinds/flank-hut.jpg`)
+## 2. The flank hut (8, four forms since the second pass: `inside.md`; `kinds/flank-hut.jpg`)
 
 | The guide | Kept |
 |---|---|
@@ -31,8 +31,8 @@ door bound in dulse red, two pearl windows, the boards that carry the porch over
 | The guide | Kept |
 |---|---|
 | a lashed hall behind a porch under a weed lean-to | yes |
-| a sling seat, hammocks, a pearl lamp | two sling seats and three lamps on the porch; one hammock within, not a row |
-| a fire basket and a hanging table | not yet |
+| a sling seat, hammocks, a pearl lamp | two sling seats and three lamps on the porch; four hammocks in two tiers, each with its girth post |
+| a fire basket and a hanging table | yes, a long table for six |
 | its sign a cup | yes, on a pole of knotted cords |
 
 ## 4. The pontoon store (1; `kinds/pontoon-store.jpg`)
@@ -41,7 +41,7 @@ door bound in dulse red, two pearl windows, the boards that carry the porch over
 |---|---|
 | a long ridge tent of weed mat on thicket A-frames, its eaves near the hide | yes |
 | cargo nets along both sides | yes |
-| a loft hung from the ridge | not yet: goods stand on the floor |
+| a loft hung from the ridge | yes, 2.4 m up, by a ladder |
 | a lashing frame at its door | not yet |
 
 ## 5. The blowhole well-house (1; `kinds/well-house.jpg`)
@@ -61,11 +61,9 @@ It stands open all round, so it has no leaf in its door.
 | a window of scales over the eye | yes, made as an eye 7 m long; lit at night |
 | hammocks in rows along both walls | yes |
 | the turning drum outside its door | yes |
-| the hearth, the tables and a lashing frame | not yet |
+| the hearth, the tables and a lashing frame | yes (the frame as cross-poles over the whole hall) |
 | 6 m high | about 9 m to the ridge, 11.6 m to the tips of its crossed poles |
 
-## What each costs (triangles whole, plain)
+## What each costs
 
-Girth houses 843,000 and 276,000; flank huts 175,000 and 73,000; the brow house 98,000 and 36,000; the store 58,000 and 25,000; the inn 47,000 and
-18,000; the well-house 21,000 and 17,000. The great ropes 564,000 and 77,000; the rungs 458,000 and 57,000; yard things 432,000 and none; the
-lashings 228,000 and 19,000; barnacles 145,000 and none; stalls 139,000 and 123,000; lamps 114,000 and 114,000. The quarter: 3,830,000 and 1,225,000.
+`weight.md`.

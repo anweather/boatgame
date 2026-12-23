@@ -188,6 +188,7 @@ public class GiantLandingTests
         TestContext.Out?.WriteLine($"the quarter: {all} whole, {far} plain");
         Assert.Less(all, 5000000);
         Assert.Less(far, 200000);
+        foreach (var kind in plan.buildings.GroupBy(b => b.kit)) TestContext.Out?.WriteLine($"the rooms of {kind.Key}: {kind.Sum(b => Made(b).grown.Where(g => g.within).Sum(g => g.triangles.Count / 3)) / kind.Count()} each");
         int rooms = plan.buildings.Sum(b => Made(b).grown.Where(g => g.within).Sum(g => g.triangles.Count / 3));
         TestContext.Out?.WriteLine($"of the whole, {rooms} are in its rooms, drawn only near");
     }

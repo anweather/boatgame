@@ -605,6 +605,16 @@ and the sailing word follows once in brackets.
   hand; a **girth** here is two great ropes with the street a ladder of poles between; a **ledge** runs along the flank from girth to girth; the
   **Fold** is the lane down in a wrinkle of the neck; the **Lap** is the families' green; the **Watch** is the walk along the brow over the eye.
 
+**Skin line**, **rain scale**, **rope walk**, **stile**, **Last Knot**, **Shoulder**, **Drum**, **breath stone** (the giant landing as a town)
+: The **skin line** is an endless rope on tall poles down which full water skins slide from the blowhole to the Fold, the Arm and the Palm. A
+  **rain scale** is a shed scale hung hollow side up to catch rain. The **rope walk** is where the great ropes are laid. A **stile** here is two
+  posts a body's width apart, at each end of the Fold. The **Last Knot** is the gate where the Spine Walk ends and the bare back begins. The
+  **Shoulder** and the **Drum** are two squares. The **breath stone** hangs in the hall over a ring of pearls and shows each breath.
+
+**Breath**, **spout** and **stir** (the giant's)
+: A **breath** lifts the back and lets it down, 26 s. The **spout** is water thrown from the blowhole every 14th breath, its sign a breath drawn deeper and
+  held. A **stir** is a jolt, which rings the shell bell in every home; a breath does not.
+
 **Dulse red**
 : The red the riders dye from red weed for their knots, banners and lashings (proposed).
 

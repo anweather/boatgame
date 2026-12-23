@@ -61,13 +61,18 @@ and the quay seen from the Watch; nothing left lying in a way or doorway; every 
    thinned so the face reads in a low sun.
 5. **The last set.** The huts' walls closed under their mats; every picture taken again.
 
+6. **Inside, first and rough.** Every room its own, and far too dark: the bench darkened a lamp's light by how far it hung from the door. Floors like a
+   chessboard, flames pure white, poles from outside through two huts. Mended.
+7. **As a town.** The maps drawn of what was, then water, greens, works, an edge. A hammock across the slide; beds against walls; a stand of water in a house's wall.
+8. **What the tests found.** Ropes through the hall, a washing line through the ferry boy's hut, a hut that leaned two degrees a breath, a spout due while the eye was open.
+9. **Alive.** The first film of the breath showed nothing, for the eye rose with the back; the spout was a bunch of balloons. Both made again.
+10. **The last set.** Lamps, linings and seams; every picture taken again.
+
 ## What is weak
 
-- **It is dear:** 3.83 million triangles whole, 1.23 million plain. The bar is 150,000 for a settlement (D53).
 - **From the sea the houses are small:** the face carries the arrival, the town is a scatter of pale shells beside it.
-- **The eight flank huts are one form** with small differences; they want a second.
-- **Rooms are bare:** a hammock and a bundle each, two rows of hammocks in the hall. No picture is taken from inside.
-- The two huts on the Fold's upper lip have ladders of over 4 m; the pictures are the better for it, the widow might not be.
-- The breath, the spout and the giant's hour are not shown: the pictures are still.
-- Beyond the last girth the back is bare ropes, goats and thicket: the rest of the city would stand there.
-- The thickets, the grass and the sea are the bench's stand-ins.
+- `inside.md`, `town/README.md`, `alive.md` and `weight.md` each end with their own.
+- Two huts on the Fold's upper lip have ladders of over 4 m.
+- Beyond the Last Knot the back is bare ropes, goats and thicket: the rest of the city would stand there.
+- The giant does not turn yet at its hour.
+- The thickets, the grass, the sea and the people are the bench's stand-ins.

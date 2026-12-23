@@ -220,7 +220,7 @@ public static class GiantGrowth
         foreach (bool indoors in new[] { false, true })
         {
             g.within = indoors;
-            g.Sheet(18, 14, (i, j) => OnShell(inner, -1f + i / 9f, j / 14f) - Vector3.up * 0.05f, (_, j) => j % 4 == 1 ? CityLooks.DriedWeed : CityLooks.Bleached, false, true, (_, j) => Mathf.Lerp(f.front, f.back, (j + 0.8f) / 14f) > f.wall != indoors);
+            g.Sheet(18, 14, (i, j) => OnShell(inner, -1f + i / 9f, j / 14f) - Vector3.up * 0.05f, (_, j) => j % 4 == 1 ? CityLooks.DriedWeed : CityLooks.Bleached, false, true, (i, j) => OnShell(inner, -1f + (i + 0.5f) / 9f, (j + 0.7f) / 14f).z - f.at.z > f.wall != indoors);
         }
         g.within = false;
         for (int j = 0; j < f.rows; j++)

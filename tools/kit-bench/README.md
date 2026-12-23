@@ -27,6 +27,11 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
 - A scene's light: `--lit 1` lights its lamps (each recipe's glows, the forty nearest) and what glows; `--shade 0.22` is the least of the
   sky's light left under a broad cap (`KitRecipe.canopies`); `--haze metres,from`; `--high`, `--low` and `--glow` colour the sky from the
   zenith to the horizon and round the sun; `--whole 75` is how far things are drawn whole; `--fine 1` a quick draft.
+- `rooms <settlement key> <views file> <folder>` pictures rooms from within, a line a view (`docs/design/studies/city-from-ground/quarters/giant/inside/views.txt`).
+- `--hour dawn|noon|dusk` with `scene giant-landing` puts its people where their day has them (`GiantTown.Folk`, drawn by `Meshes/Rider.cs`); `--time seconds` draws
+  its breath, spout and eye at that moment (`GiantBreath`), and `--hovers` leaves the eye still while the back rises.
+- `node tools/kit-bench/views.mjs <place> <folder> [--only market,shoulder-dusk] [--fine 1]` takes a place's whole set, four at a time, from `views/<place>.json`; `film.mjs
+  <place> <folder> [--only <film>] [--still 3]` its films, as GIFs; `giant-maps.mjs` draws the maps of the giant landing as a town from the facts `giant-town` (core/Islands) writes.
 - `--smooth` with `draw`: more shadow bias, for grown (smooth) skins such as `village:cap-landing "stem cap house"` or `village:giant-landing "lashed girth house"`.
 - `python3 tools/kit-bench/kind_sheet.py <folder> <picture stem> <out.jpg> "<title>"` puts one kind's pictures on one sheet for
   the user: the corner large, the four sides, the four variations with what each is.

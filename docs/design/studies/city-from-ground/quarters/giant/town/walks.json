@@ -3,7 +3,7 @@
   {
    "walk": "Water",
    "median": 21.519028,
-   "worst": 57.288914,
+   "worst": 57.28892,
    "whose": "the pearl seller's house",
    "over": 0,
    "count": 36
@@ -41,11 +41,11 @@
    "count": 36
   }
  ],
- "loops": 0.7191639,
- "browSeen": 0.85,
+ "loops": 0.74434066,
+ "browSeen": 0.85106385,
  "gap": 9.5,
  "lit": 0.9962406,
- "lanesLit": 0.99832076,
+ "lanesLit": 0.99841774,
  "atHome": 9,
  "grown": 66,
  "children": 38,
