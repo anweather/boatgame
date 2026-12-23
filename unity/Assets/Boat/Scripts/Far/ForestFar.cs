@@ -15,6 +15,9 @@ public static class ForestFar
         public Color[] colors;
         public int[] tris;
         public float highest;
+        public Vector4[] was;
+        public Vector3[] wasNormals;
+        public float changesFor;
 
         public Shape Packed()
         {
@@ -38,6 +41,15 @@ public static class ForestFar
                 s.verts[k] = verts[kept[k]];
                 s.normals[k] = normals[kept[k]];
                 s.colors[k] = colors[kept[k]];
+            }
+            if (was == null) return s;
+            s.changesFor = changesFor;
+            s.was = new Vector4[kept.Count];
+            s.wasNormals = new Vector3[kept.Count];
+            for (int k = 0; k < kept.Count; k++)
+            {
+                s.was[k] = was[kept[k]];
+                s.wasNormals[k] = wasNormals[kept[k]];
             }
             return s;
         }

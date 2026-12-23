@@ -7,6 +7,7 @@
   <ItemGroup>
     <ProjectReference Include="../../World/World.csproj" />
     <Compile Include="../../Islands/Png.cs" Link="Png.cs" />
+    <Compile Include="../../Islands/Timed.cs" Link="Timed.cs" />
     <Compile Include="../../../unity/Assets/Boat/Scripts/Sky/ToneCurve.cs" Link="ToneCurve.cs" />
   </ItemGroup>
 </Project>

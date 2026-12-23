@@ -9,6 +9,7 @@ public static class IslandFar
 
     public static ForestFar.Shape For(IslandSeen plan, int worldSeed)
     {
+        plan = plan.AsSeenFromAfar;
         var shape = plan.Tall ? ForestFar.Make(plan, plan.Trees()) : Make(plan, plan.Palms(worldSeed));
         if (Dulls(plan))
             for (int i = 0; i < shape.colors.Length; i++) shape.colors[i].a = DullsFar;
@@ -28,7 +29,9 @@ public static class IslandFar
 
     public const int MadeMostPoints = 160;
 
-    public static float StepFor(IslandSeen plan) => plan.Made || plan.outline ? Mathf.Max(Step, plan.half * 2f / MadeMostPoints) : Step;
+    public const float OnItsOwnPoints = 1.0001f;
+
+    public static float StepFor(IslandSeen plan) => plan.FarPoints > 1 ? plan.half * 2f / (plan.FarPoints - 1) * OnItsOwnPoints : plan.Made || plan.outline ? Mathf.Max(Step, plan.half * 2f / MadeMostPoints) : Step;
 
     public static ForestFar.Shape Make(IslandSeen plan, List<IslandSeen.Palm> palms) => ForestFar.Lay(plan, StepFor(plan), Crowns(palms), ColourAt, DryFrom);
 

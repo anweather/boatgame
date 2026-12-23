@@ -49,6 +49,8 @@ public static class Reach
 
     public static float LooksTo(IslandSeen plan, float eye) => Mathf.Min(MostSeen(plan), OverHorizon(eye + LooksFrom, Tallest(plan)));
 
+    public static float LooksTo(float eye, float peak) => Mathf.Min(LowSeenTo, OverHorizon(eye + LooksFrom, Mathf.Max(peak, 4f) + PalmsTallest));
+
     public static void Wanted(int worldSeed, Vector2 eye, float eyeHeight, List<IslandSeen> near, List<IslandSeen> into)
     {
         into.Clear();

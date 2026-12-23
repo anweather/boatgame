@@ -15,7 +15,7 @@ public static class Program
         string what = args[0], folder = args[1];
         Directory.CreateDirectory(folder);
         Isle.Kept = Path.Combine(folder, "kept");
-        Isle.TrueFar = Environment.GetEnvironmentVariable("TRUE_FAR") == "1";
+        Isle.StandIns = Environment.GetEnvironmentVariable("STAND_IN") == "1";
         switch (what)
         {
             case "quiz": Quiz.Write(folder); break;
@@ -37,6 +37,10 @@ public static class Program
             }
             case "pairs": Pairs(folder, Sampled(60), args.Length > 2 ? int.Parse(args[2]) : 3); break;
             case "score": Scored(args[2], Sampled(60)); break;
+            case "approach": Keep(folder, "approach", Approach.Say(folder, int.Parse(args[2]), int.Parse(args[3]))); break;
+            case "own-cost": Keep(folder, "own-cost", OwnShape.Cost(args.Length > 2 ? int.Parse(args[2]) : 6)); break;
+            case "own-wanted": Keep(folder, "own-wanted", OwnShape.Wanted()); break;
+            case "own-cities": Keep(folder, "own-cities", OwnShape.Cities()); break;
             case "list":
                 foreach (var isle in World1.Of(int.Parse(args[2])).Sample(60)) Console.WriteLine($"{isle.id} {isle.placed.recipe.Line()} {isle.placed.sea}");
                 break;
@@ -46,7 +50,7 @@ public static class Program
 
     static void Keep(string folder, string name, string said)
     {
-        File.WriteAllText(Path.Combine(folder, name + (Isle.TrueFar ? "-true-far" : "") + ".md"), said);
+        File.WriteAllText(Path.Combine(folder, name + (Isle.StandIns ? "-stand-in" : "") + ".md"), said);
         Console.WriteLine(said);
     }
 

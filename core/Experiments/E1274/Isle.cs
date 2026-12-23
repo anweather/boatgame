@@ -1,4 +1,4 @@
-// One made island as the far view holds it (#1274): its coarse shape within MadeIslands.MakeWithin of the eye and its recipe's stand-in past it, both by the game's own IslandFar, as a grid of heights and colours; and a seed's islands, laid out and granted as the game does.
+// One made island as the far view holds it (#1274): its coarse shape within MadeIslands.MakeWithin of the eye and past it its own shape from afar (#1672; its recipe's stand-in with STAND_IN=1, as the game had it when #1274 was asked), all by the game's own IslandFar, as a grid of heights and colours; and a seed's islands, laid out and granted as the game does.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -30,14 +30,15 @@ public sealed class Isle
     public World1 world;
     public PlacedIsland placed;
     public IslandShape shape;
-    public Grid coarse, standIn;
+    public Grid coarse, own, standIn;
+    public ForestFar.Shape coarseShape, ownShape, standInShape;
     public string id;
     public IslandMark mark;
     public IslandSites sites;
 
     public IslandRecipe Recipe => shape.recipe;
 
-    public Grid At(float distance) => distance - placed.recipe.Reach < MadeIslands.MakeWithin ? coarse : standIn;
+    public Grid At(float distance) => distance - placed.recipe.Reach < MadeIslands.MakeWithin ? coarse : StandIns ? standIn : own;
 
     public void Make()
     {
@@ -66,24 +67,29 @@ public sealed class Isle
             shape.mark = mark;
         }
         Draw();
-        if (TrueFar) standIn = coarse;
     }
 
-    public static bool TrueFar;
+    public static bool StandIns;
+
+    ForestFar.Shape Shaped(IslandPlan plan) => IslandFar.For(new IslandSeen(plan), world.seed);
+
+    Grid Marked(ForestFar.Shape s, float half)
+    {
+        var g = Grid.Of(s, half);
+        if (mark == null) return g;
+        mark.Span(g.over, g.overTris);
+        g.overColour = IslandMark.OfTrees(mark.kind) ? IslandFar.PalmsLit : MadeLooks.Toned(shape.recipe.biome.Look(IslandGround.Cliff).colour) * MadeLooks.FarShade;
+        g.points += g.over.Count;
+        g.triangles += g.overTris.Count / 3;
+        return g;
+    }
 
     public void Draw()
     {
         var made = MadeIslands.CoarseOf(placed, shape);
-        coarse = Grid.Of(IslandFar.For(new IslandSeen(made), world.seed), made.half);
-        if (mark != null)
-        {
-            mark.Span(coarse.over, coarse.overTris);
-            coarse.overColour = IslandMark.OfTrees(mark.kind) ? IslandFar.PalmsLit : MadeLooks.Toned(shape.recipe.biome.Look(IslandGround.Cliff).colour) * MadeLooks.FarShade;
-            coarse.points += coarse.over.Count;
-            coarse.triangles += coarse.overTris.Count / 3;
-        }
-        var outline = MadeIslands.Outline(placed);
-        standIn = Grid.Of(IslandFar.For(new IslandSeen(outline), world.seed), outline.half);
+        coarse = Marked(coarseShape = Shaped(made), made.half);
+        own = Marked(ownShape = Shaped(MadeIslands.OwnFarOf(placed, shape)), made.half);
+        standIn = Grid.Of(standInShape = Shaped(MadeIslands.Outline(placed)), made.half);
     }
 
     public string Line() => $"{id} {placed.recipe.Line()}";

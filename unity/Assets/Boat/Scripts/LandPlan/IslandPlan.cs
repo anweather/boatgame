@@ -106,6 +106,8 @@ public sealed class IslandPlan
     }
     public KeptGround built;
     public bool outline, coarse;
+    public int farPoints;
+    public IslandPlan own;
     public static IIslandSource Source
     {
         get => IslandWorld.Current.Source;
@@ -126,6 +128,14 @@ public sealed class IslandPlan
     }
 
     public const int AnySeed = IslandWorld.AnySeed;
+
+    public static float FocusHeight
+    {
+        get => IslandWorld.Current.FocusHeight;
+        set => IslandWorld.Current.FocusHeight = value;
+    }
+
+    public static System.Func<float, float, float> SeenFromAfar;
 
     public static int FocusSeed
     {
@@ -158,6 +168,19 @@ public sealed class IslandPlan
         p.path = null;
         return p;
     }
+
+    public IslandPlan WithOwnShape(IslandPlan seenAs)
+    {
+        var p = (IslandPlan)MemberwiseClone();
+        p.own = seenAs;
+        return p;
+    }
+
+    public IslandPlan AsSeenFromAfar => own == null ? this : own.Moved(centre - own.centre);
+
+    public const int FarStandIn = 0, FarOwn = 1, FarCoarse = 2, FarWhole = 3;
+
+    public int FarDetail => outline ? own == null ? FarStandIn : FarOwn : coarse ? FarCoarse : FarWhole;
 
     public IslandPlan Moved(float by) => Moved(new Vector2(by, 0f));
 
