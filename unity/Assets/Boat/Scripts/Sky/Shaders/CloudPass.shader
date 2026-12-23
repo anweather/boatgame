@@ -281,10 +281,21 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma vertex Vert
             #pragma fragment Wander
 
+            static const float WanderEased = 350.0;
+
             float4 Wander(Varyings i) : SV_Target
             {
-                float2 xz = i.uv * WanderSpan;
-                return float4(float2(Noise2(xz / 24000.0, 0.21), Noise2(xz / 24000.0, 0.71)) - 0.5, BroadWander(xz));
+                float2 xz = i.uv * WanderSpan, sum = 0.0;
+                float all = 0.0;
+                [loop] for (int k = 0; k < 81; k++)
+                {
+                    float2 off = float2(k % 9, k / 9) - 4.0;
+                    float w = exp(-dot(off, off) / 6.0);
+                    float2 at = xz + off * WanderEased;
+                    sum += w * float2(Noise2(at / 24000.0, 0.21), Noise2(at / 24000.0, 0.71));
+                    all += w;
+                }
+                return float4(sum / all - 0.5, BroadWander(xz));
             }
             ENDHLSL
         }

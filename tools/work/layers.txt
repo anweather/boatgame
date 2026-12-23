@@ -254,6 +254,7 @@ Scripts/Sky/Shaders/Sky.shader               sky
 Scripts/Sky/Shaders/SkyAmbient.compute       sky
 Scripts/Sky/Shaders/SkyCommon.hlsl           sky
 Scripts/Sky/Shaders/SkyOver.hlsl             sky
+Scripts/Sky/Shaders/SkyTufts.hlsl            sky
 Scripts/Sea/Shaders/SmallWaves.compute       near
 Scripts/Land/Shaders/Smoke.shader             middle
 Scripts/Sea/Shaders/Spray.shader             near
