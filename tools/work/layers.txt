@@ -51,6 +51,7 @@ Scripts/Look/                    middle
 Scripts/Net/                     shared
 Scripts/Patches/                 shared
 Scripts/Materials/               shared
+People/                          near
 Scripts/Play/                    near
 Scripts/Measure/                 near
 Scripts/Measure/StartScene.cs    shared
