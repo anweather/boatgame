@@ -131,6 +131,16 @@ public class CapTownPlayedTests
     }
 
     [Test]
+    public void TheSurfIsLeftBehindOnTheWayUpFromTheBeach()
+    {
+        var breaking = new Vector3(300f, 0f, 122f);
+        float Land(float x, float z) => CapTownGround.The.LandBetween(new Vector3(x, 0f, z), breaking, 4f);
+        Assert.AreEqual(0f, Land(300f, 106f), 1e-3f, "the quay");
+        Assert.Less(Land(300f, 140f), 16f, "the square by the beach");
+        Assert.Greater(Land(294.8f, 191f), 50f, "the market");
+    }
+
+    [Test]
     public void NoCornerIsBroken()
     {
         foreach (var c in made.cells)

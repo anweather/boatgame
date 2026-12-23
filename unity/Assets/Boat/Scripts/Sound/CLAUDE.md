@@ -139,7 +139,7 @@ and what only the ear can settle: `../../../../../docs/research/sound/T181.md`. 
     lie between the ears and the breaking water (`Sounds.LandBetween`, `CityScene.LandBetween`: ground over the sea by
     `LandOver` 0.5 m, read every `ShelterStep` 4 m along the line), and the surf halves each `Sounds.ShelterHalves`
     (10 m) of land past `ShelterFrom` (15 m) (`Sounds.Shelter`, looked at with the breaking water every 0.5 s);
-    elsewhere nothing shelters it. `node tools/measure/sound/city-surf.mjs [--before]` (Mawas: the quay, 100 m in, the
+    the town in the caps the same (`CapTownGround.LandBetween`), and there a step sounds of earth or boards by the town's own ground (`TownWalk.GroundOr`); elsewhere nothing shelters it. `node tools/measure/sound/city-surf.mjs [--before]` (Mawas: the quay, 100 m in, the
     market, the wall, and the starting beach);
   - birds' cries from colonies within 260 m (`Colony.At`, each bird at moments
     from the seed and the clock, none roosting or sheltering); the colonies are

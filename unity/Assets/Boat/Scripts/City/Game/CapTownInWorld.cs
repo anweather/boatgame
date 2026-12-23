@@ -93,7 +93,10 @@ public sealed class CapTownInWorld : MonoBehaviour
         dark = Arriving ? 1f : 0f;
         transform.position = Corner;
         TownWalk.Here = InTown;
+        TownWalk.Ground = at => CapTownGround.The.HeightAt(at.x - Corner.x, at.z - Corner.z);
     }
+
+    static float LandBetween(Vector3 ear, Vector3 from) => InTown(ear) ? CapTownGround.The.LandBetween(ear - Corner, from - Corner, Sounds.ShelterStep) : 0f;
 
     const float Lifts = 1.5f, Quiet = 0.3f;
     static GUIStyle named;
@@ -124,6 +127,8 @@ public sealed class CapTownInWorld : MonoBehaviour
         if (Instance != this) return;
         Instance = null;
         TownWalk.Here = null;
+        TownWalk.Ground = null;
+        if (Sounds.LandBetween == LandBetween) Sounds.LandBetween = null;
     }
 
     static Vector2 Flat(Vector3 p) => new(p.x, p.z);
@@ -206,7 +211,9 @@ public sealed class CapTownInWorld : MonoBehaviour
     {
         nextFooting = GameClock.Next(LooksEvery);
         var s = LandCrew.Mine;
-        if (s == null || s.Aboard || !InTown(s.transform.position)) return;
+        if (s == null || !InTown(s.transform.position)) return;
+        Sounds.LandBetween ??= LandBetween;
+        if (s.Aboard) return;
         var at = s.transform.position - Corner;
         float ground = CapTownGround.The.HeightAt(at.x, at.z);
         if (at.y > ground - OnIt) lastStood = at;

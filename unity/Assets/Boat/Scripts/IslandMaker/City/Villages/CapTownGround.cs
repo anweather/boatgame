@@ -61,6 +61,20 @@ public sealed class CapTownGround
 
     int Index(float x, float z) => Mathf.Clamp(Mathf.RoundToInt(z / Step), 0, across - 1) * across + Mathf.Clamp(Mathf.RoundToInt(x / Step), 0, across - 1);
 
+    public const float LandOver = 0.5f;
+
+    public float LandBetween(Vector3 from, Vector3 to, float step)
+    {
+        float length = new Vector2(to.x - from.x, to.z - from.z).magnitude, land = 0f;
+        int steps = Mathf.Max(1, Mathf.CeilToInt(length / step));
+        for (int i = 0; i < steps; i++)
+        {
+            var p = Vector3.Lerp(from, to, (i + 0.5f) / steps);
+            if (p.x > 0f && p.z > 0f && p.x < CapLandingGround.Span && p.z < CapLandingGround.Span && HeightAt(p.x, p.z) > LandOver) land += length / steps;
+        }
+        return land;
+    }
+
     public float HeightAt(float x, float z)
     {
         float u = Mathf.Clamp(x / Step, 0f, across - 1.001f), v = Mathf.Clamp(z / Step, 0f, across - 1.001f);
