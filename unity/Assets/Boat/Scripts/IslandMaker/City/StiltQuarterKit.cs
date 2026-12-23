@@ -845,7 +845,7 @@ public static class StiltQuarterKit
         for (int k = 0; k < 12; k++)
         {
             StiltParts.Bar(r, Mangrove, On(30f * k + 15f, reach - 0.7f, eaves - 0.02f), On(30f * k + 45f, reach - 0.7f, eaves - 0.02f), 0.22f);
-            StiltParts.Bar(r, Mangrove, On(30f * k + 15f, reach - 0.35f, -0.45f), On(30f * k + 45f, reach - 0.35f, -0.45f), 0.24f);
+            if (k < 11) StiltParts.Bar(r, Mangrove, On(30f * k + 15f, reach - 0.35f, -0.45f), On(30f * k + 45f, reach - 0.35f, -0.45f), 0.24f);
         }
         float skirt = reach + 1.35f;
         (float reach, float up) Low(float v) => (Mathf.Lerp(skirt, 3.75f, 1f - Mathf.Pow(1f - v, 1.3f)), (LookoutUp - eaves + 0.25f) * (0.42f * v + 0.58f * v * v));

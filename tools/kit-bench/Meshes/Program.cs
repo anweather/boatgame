@@ -64,13 +64,19 @@ public static class Program
         {
             eye = Stood(eye), at = Stood(at), lo = new[] { scene.lo.x, scene.lo.y, scene.lo.z }, hi = new[] { scene.hi.x, scene.hi.y, scene.hi.z },
             canopies = scene.canopies.Select(c => new[] { c.at.x, c.at.y, c.at.z, c.reach }).ToArray(),
-            lamps = scene.lamps.Select(l => new { at = new[] { l.at.x, l.at.y, l.at.z }, l.size, l.look, colour = new[] { KitMesh.ColourOf(l.look).r, KitMesh.ColourOf(l.look).g, KitMesh.ColourOf(l.look).b } }).ToArray(),
+            lamps = scene.lamps.Select(l => new { at = new[] { l.at.x, l.at.y, l.at.z }, l.size, l.look, colour = Burning(l.look) }).ToArray(),
             figures = given.Skip(3).Select(f => new[] { f[0], scene.FloorAt(f[0], f[1]) + (f.Length > 2 ? f[2] : 0f), f[1] }).ToArray(),
         });
         return 0;
     }
 
-    public static object[] LampsOf(IEnumerable<(Vector3 at, float size, string look)> lamps) => lamps.Select(l => (object)new { at = new[] { l.at.x, l.at.y, l.at.z }, l.size, l.look, colour = new[] { KitMesh.ColourOf(l.look).r, KitMesh.ColourOf(l.look).g, KitMesh.ColourOf(l.look).b } }).ToArray();
+    static float[] Burning(string look)
+    {
+        var c = look == CityLooks.Glow ? new Color(1f, 0.7f, 0.36f) : KitMesh.ColourOf(look);
+        return new[] { c.r, c.g, c.b };
+    }
+
+    public static object[] LampsOf(IEnumerable<(Vector3 at, float size, string look)> lamps) => lamps.Select(l => (object)new { at = new[] { l.at.x, l.at.y, l.at.z }, l.size, l.look, colour = Burning(l.look) }).ToArray();
 
     public static object RoomSaid(KitStorey l, Vector3 corner, Quaternion turn, float mirrored)
     {

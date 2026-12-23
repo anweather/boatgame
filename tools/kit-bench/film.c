@@ -55,20 +55,21 @@ static int FilmLine(const char *kind, const char *line, Pass *p)
 typedef struct
 {
     uint32_t number, cast;
-    float clip[16], eye[3], castEye[3];
+    float clip[16], eye[3], castEye[3], mirror[16];
 } Head;
 
 static int Seen(const Run *r, const Head *h, int cast)
 {
-    const float *eye = cast ? h->castEye : h->eye;
+    if (r->to > 1.5e9f) return 1;
+    const float *eye = cast == 1 ? h->castEye : h->eye;
     float dx = r->middle[0] - eye[0], dz = r->middle[1] - eye[2], d = sqrtf(dx * dx + dz * dz);
     if (d < r->from || d >= r->to) return 0;
-    if (cast) return 1;
+    if (cast == 1) return 1;
     int out[5] = { 0 };
     for (int i = 0; i < 8; i++)
     {
         float p[3] = { i & 1 ? r->hi[0] : r->lo[0], i & 2 ? r->hi[1] : r->lo[1], i & 4 ? r->hi[2] : r->lo[2] };
-        const float *c = h->clip;
+        const float *c = cast == 2 ? h->mirror : h->clip;
         float x = c[0] * p[0] + c[4] * p[1] + c[8] * p[2] + c[12], y = c[1] * p[0] + c[5] * p[1] + c[9] * p[2] + c[13], w = c[3] * p[0] + c[7] * p[1] + c[11] * p[2] + c[15];
         out[0] += x > w;
         out[1] += x < -w;
@@ -152,7 +153,7 @@ int main(int argc, char **argv)
         {
             Pass *p = &passes[k];
             Pipeline *q = &pipelines[p->pipeline];
-            if (more[k].cast && h.cast == lastCast) continue;
+            if (more[k].cast == 1 && h.cast == lastCast) continue;
             if (began && !SameTargets(&passes[last], p))
             {
                 vkCmdEndRenderPass(cmd);

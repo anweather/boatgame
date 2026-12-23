@@ -74,7 +74,7 @@ function paced(take, line, marks) {
 }
 
 export function framed(take, route, fps, looks) {
-  const rough = evenly(route.way, 0.03), soft = 0.14 / rough.step, eased = [0, 2].map((c) => blurred(rough.points.map((p) => p[c]), soft));
+  const rough = evenly(route.way, 0.03), soft = (take.soft ?? 0.14) / rough.step, eased = [0, 2].map((c) => blurred(rough.points.map((p) => p[c]), soft));
   const line = { ...rough, points: rough.points.map((p, i) => [eased[0][i], p[1], eased[1][i]]) }, high = blurred(line.points.map((p) => p[1]), take.free ? 1 : 0.3 / line.step);
   const marks = route.marks.map((m) => line.far[m]);
   const { when, leaves, slow, seconds } = paced(take, line, marks);
@@ -127,13 +127,18 @@ export function framed(take, route, fps, looks) {
     return blurred(out, 0.14 / tick);
   };
   const most = MostTurn - 3, yaw = turned(yaws, most), pitch = turned(pitches, most * 0.7);
-  const frames = [];
+  const ways = places.map((p, i) => {
+    const a = places[Math.max(0, i - 60)].feet, b = places[Math.min(count - 1, i + 60)].feet;
+    return (Math.atan2(b[0] - a[0], b[2] - a[2]) * 180) / Math.PI;
+  });
+  for (let i = 1; i < count; i++) ways[i] = ways[i - 1] + wrap(ways[i] - ways[i - 1]);
+  const heading = blurred(ways, 0.4 / tick), frames = [];
   for (let n = 0; n < Math.round(seconds * fps); n++) {
     const i = Math.min(count - 1, Math.round(n / fps / tick)), { feet, d, speed } = places[i], strong = take.free ? 0 : clamp(speed / 1.4, 0, 1), step = (Math.PI * d) / Stride;
     const sway = take.free ? 0.012 * Math.sin((n / fps) * 1.3) : 0.009 * strong * Math.sin(step), bob = take.free ? 0.018 * Math.sin((n / fps) * 1.05 + 1) : 0.011 * strong * Math.cos(2 * step) + 0.003 * Math.sin((n / fps) * 1.6);
     const y = (yaw[i] * Math.PI) / 180, tilt = ((pitch[i] + (take.free ? 0.35 * Math.sin((n / fps) * 1.05) : 0)) * Math.PI) / 180;
     const eye = [feet[0] + Math.cos(y) * sway, feet[1] + eyeUp + bob, feet[2] - Math.sin(y) * sway];
-    frames.push({ t: n / fps, share: n / fps / seconds, feet, eye, yaw: yaw[i], pitch: pitch[i], at: [eye[0] + Math.sin(y) * Math.cos(tilt), eye[1] + Math.sin(tilt), eye[2] + Math.cos(y) * Math.cos(tilt)] });
+    frames.push({ t: n / fps, share: n / fps / seconds, feet, eye, yaw: yaw[i], pitch: pitch[i], way: heading[i], at: [eye[0] + Math.sin(y) * Math.cos(tilt), eye[1] + Math.sin(tilt), eye[2] + Math.cos(y) * Math.cos(tilt)] });
   }
   return { frames, seconds, placeTime };
 }

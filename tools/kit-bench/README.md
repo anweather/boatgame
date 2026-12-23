@@ -45,6 +45,34 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
   `--behind` (colours 0 to 1 as Unity's inspector shows them). `--set _Name=a,b,c` sets any global of the shader.
 - `beside` sets a kept picture, ours and ours half laid over it side by side (Python with Pillow).
 
+## A film
+
+`node tools/kit-bench/film.mjs tools/kit-bench/walks/caps.json out.mp4` films a walk through a town at 1280 x 720 and 24 frames a second, needing
+ffmpeg besides what the bench needs. The town is made once (`Meshes/Film.cs`, about a minute, kept in `build/film-<name>/` until the town's code
+changes) and stays in memory; only the eye, the light and a boat move, so a frame is 1.8 s on four cores (2.5 s with the mirroring water)
+where a picture is 20. A worker a core, each about 2.3 GB: draw nothing big beside it on a machine of 16 GB.
+
+- `--check` finds the way and checks it, drawing nothing: a body 0.3 m wide and 1.7 m tall at every frame, a step under its feet, the head no
+  faster than 40 degrees a second. A FAULT names the second, the place and what is touched; `near` is only close to the eye.
+- `--size 640x360 --fps 2` is a rough cut to look at (0.5 s a frame); `--stills 3,17.5` pictures at those seconds; `--from`, `--to` a part;
+  `--take 2` one take; `--workers 1` beside other work; `--go-on` draws only the frames a stopped run left; `--crf` the size of the file.
+
+A walk file (`walks/`), all places `[x, z]` in the ground's metres:
+
+| Key | What |
+|---|---|
+| `key`, `hour` | the settlement, and 1 dawn, 2 noon, 3 dusk for the cap landing's own people |
+| `about` | rough lines of the way: the ground, grass and stones are fine along them |
+| `folk` | people for a town with none of its own: `[x, z, up (0: on the floor there), turn, pose]` |
+| `mirror`, `canoe` | water that mirrors the town; a canoe under the eye in a `free` take |
+| `lights` | the light at named hours (`lightsOf` in `film.mjs` has what is left out) |
+| `takes` | each a walk without a cut, joined to the one before by `dissolve` seconds; `lights` `[[share of the take, name], ...]`, the shadows cast from the first's sun |
+| a take's `places` | `at`, `up` metres over the floor (`level`: over the datum), `home` (then `at` is in that building's own frame), `pace`, `stay` seconds |
+| a take's `looks` | from place `from` (2.5: half way from the third to the fourth), `after` seconds, the eyes rest on `to`; `null`: ahead, turned `turn` degrees, `down` metres a metre |
+| `free`, `rolling`, `standing`, `soft`, `stature` | drawn straight between its places (a boat); does not stop at its end; starts still; how much its corners are cut; the eye's height |
+
+What it cannot do: its people stand still, lamps cast no shadow, and the sun keeps its place within a take.
+
 ## What is the game's own, read as it stands
 
 | Part | From |
@@ -68,4 +96,4 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
 - `Meshes/Program.cs` and `Straw.cs` say again the few lines of Unity's half that cannot build here: `KitDrawn`'s rendering
   layers and texture coordinates, and `TestGroundScattered`'s straw colours. Change them together.
 
-The tests: `node --test tools/kit-bench/lib.test.mjs` (with the tools' tests; no GPU, compiler or Unity).
+The tests: `node --test tools/kit-bench/*.test.mjs` (with the tools' tests; no GPU, compiler or Unity).

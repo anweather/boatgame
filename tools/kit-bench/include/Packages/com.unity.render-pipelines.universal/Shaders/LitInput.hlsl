@@ -46,6 +46,8 @@ float4 _BenchHigh;
 float4 _BenchLow;
 float4 _BenchGlow;
 float _BenchGlowNow;
+float4 _BenchCarry;
+float _BenchCarried;
 
 struct SurfaceData
 {
@@ -99,9 +101,20 @@ struct BRDFData
     half roughness2MinusOne;
 };
 
+float3 BenchTurned(float3 v)
+{
+    float s = sin(_BenchCarry.w), c = cos(_BenchCarry.w);
+    return _BenchCarried > 0.5 ? float3(c * v.x + s * v.z, v.y, c * v.z - s * v.x) : v;
+}
+
+float3 BenchCarriedTo(float3 p)
+{
+    return _BenchCarried > 0.5 ? BenchTurned(p) + _BenchCarry.xyz : p;
+}
+
 float3 TransformObjectToWorld(float3 p)
 {
-    return p;
+    return BenchCarriedTo(p);
 }
 
 float4 TransformWorldToHClip(float3 p)

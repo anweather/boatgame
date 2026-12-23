@@ -28,6 +28,8 @@ public sealed class FilmAsk
     public int hour { get; set; }
     public float[][][] about { get; set; }
     public FilmTake[] takes { get; set; }
+    public JsonElement[][] folk { get; set; }
+    public bool canoe { get; set; }
 }
 
 public static class Film
@@ -45,9 +47,13 @@ public static class Film
         public readonly List<float[]> runs = new();
     }
 
+    static float Floor(SettlementPlan plan, ITestGround ground, Vector2 p) => Mathf.Max(plan.DeckAt(p), Mathf.Max(ground.Water, ground.Height(p.x, p.y)));
+
+    static CapPose Pose(string said) => said switch { "sit" => CapPose.Sit, "mend" or "give" => CapPose.Work, "carry" => CapPose.Carry, "run" => CapPose.Play, _ => CapPose.Stand };
+
     public static Vector3 World(SettlementPlan plan, ITestGround ground, FilmPlace p)
     {
-        if (p.home == null) return new Vector3(p.at[0], p.level ? p.up : Mathf.Max(ground.Water, ground.Height(p.at[0], p.at[^1])) + p.up, p.at[^1]);
+        if (p.home == null) return new Vector3(p.at[0], p.level ? p.up : Floor(plan, ground, new Vector2(p.at[0], p.at[^1])) + p.up, p.at[^1]);
         if (!plan.buildings.Exists(h => h.household.name == p.home)) throw new ArgumentException($"no building {p.home}: {string.Join(", ", plan.buildings.Select(h => h.household.name))}");
         var b = plan.buildings.Find(h => h.household.name == p.home);
         var corner = CottageDress.Corner(b);
@@ -153,6 +159,26 @@ public static class Film
         foreach (var part in parts.Values) Both(part);
 
         var scene = new Scene(ask.key, walk, ask.hour);
+        int number = 40;
+        foreach (var f in ask.folk ?? Array.Empty<JsonElement[]>())
+        {
+            var at = new Vector2(f[0].GetSingle(), f[1].GetSingle());
+            string pose = f[4].GetString();
+            float up = f[2].GetSingle();
+            scene.Folk(new CapFolk(new Vector3(at.x, (up == 0f ? Floor(plan, ground, at) : ground.Water + up) + (pose == "sit" ? 0.38f : 0f), at.y), f[3].GetSingle(), Pose(pose), pose is "child" or "run", number++));
+        }
+        if (ask.canoe)
+        {
+            var hull = new KitRecipe("bench", "a canoe", BuildingRole.Street, true, 1f, 1f, 7);
+            StiltParts.Canoe(hull, new Vector3(0f, -0.1f, 1.2f), 0f, 6.2f, 7, true, StiltParts.Black, true, 0f, 1.35f);
+            var mesh = new KitMesh();
+            mesh.Add(hull, Vector3.zero, Quaternion.identity);
+            foreach (var k in mesh.skins)
+            {
+                var c = KitMesh.ColourOf(k.look);
+                Lay(Kept("carried " + k.look, () => new Skin { look = "carried " + k.look, painting = "", paint = KitMesh.PaintOf(k.look), colour = new[] { c.r, c.g, c.b }, layers = 1 }), k.vertices, k.normals, k.triangles, _ => Vector2.zero, -1f, 2e9f);
+            }
+        }
         foreach (var m in scene.built) Kit(m, 0f, 1e9f, walk.Middle);
         var palette = new List<Color>();
         const float texel = 0.1f, beyond = 26f;
@@ -184,7 +210,7 @@ public static class Film
                 var v = p.vertices[p.triangles[3 * t]];
                 float wide = walk.Off(new Vector2(v.x, v.z)) > 80f ? 80f : 16f;
                 return (Mathf.FloorToInt(v.x / wide), Mathf.FloorToInt(v.z / wide), wide, soil && OnEarth(v));
-            })) Lay(tile.Key.Item4 ? painted : s, p.vertices, p.normals, tile.SelectMany(t => new[] { p.triangles[3 * t], p.triangles[3 * t + 1], p.triangles[3 * t + 2] }).ToList(), i => tile.Key.Item4 ? On(p.vertices[i]) : shade ? uv : Vector2.zero, 0f, 1e9f);
+            })) Lay(tile.Key.Item4 ? painted : s, p.vertices, p.normals, tile.SelectMany(t => new[] { p.triangles[3 * t], p.triangles[3 * t + 1], p.triangles[3 * t + 2] }).ToList(), i => p.look == "water" ? new Vector2(scene.WaterDeep(p.vertices[i]), 0f) : tile.Key.Item4 ? On(p.vertices[i]) : shade ? uv : Vector2.zero, 0f, 1e9f);
         }
         if (palette.Count > 64 * 64) throw new InvalidOperationException($"{palette.Count} shades of ground and leaf: the palette holds {64 * 64}");
 

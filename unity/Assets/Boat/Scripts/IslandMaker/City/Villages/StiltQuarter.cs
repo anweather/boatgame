@@ -128,7 +128,7 @@ public static class StiltQuarter
         p.ways.Add(new StiltWay(LampRing, StiltWayKind.Ring, 2f, Arc(hub, -65f, 59f, Outer, w)));
         p.ways.Add(new StiltWay(MarketSteps, StiltWayKind.Walk, 2.2f, (235.4f, 185.4f, q), (235.2f, 187.4f, q), (235f, 189.4f, m), (234.7f, 198.4f, m)));
         p.ways.Add(new StiltWay(MarketDeck, StiltWayKind.Walk, 2.2f, (234.6f, 198f, m), (233.6f, 207.6f, m), (232f, 214.6f, m), (231.2f, 218.4f, w), (230.8f, 221f, w)));
-        p.ways.Add(new StiltWay(TideWalk, StiltWayKind.Walk, 2.3f, (224f, 220.4f, w), (219.6f, 230f, w), (213f, 240.4f, w), (207.6f, 251.9f, w)));
+        p.ways.Add(new StiltWay(TideWalk, StiltWayKind.Walk, 2.3f, (224f, 220.4f, w), (219.6f, 230f, w), (213f, 240.4f, w), (207.2f, 252.85f, w)));
         p.ways.Add(new StiltWay(HoneyLane, StiltWayKind.Lane, 1.35f, On(At(hub, -39f, Inner), q), (216.2f, 190f, q), (213.6f, 203f, w), On(At(hub, -23f, Outer), w)));
         p.ways.Add(new StiltWay(CrabLane, StiltWayKind.Lane, 1.35f, On(At(hub, 31f, Inner), q), (257.4f, 192f, q), (256.6f, 206f, w), On(At(hub, 12f, Outer), w)));
         p.ways.Add(new StiltWay(Needle, StiltWayKind.Lane, 0.8f, On(At(hub, -59f, Inner), q), (203f, 174f, q), (195f, 176.4f, q), (186.5f, 180.6f, w), On(At(hub, -62f, Outer), w)));

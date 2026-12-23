@@ -59,7 +59,7 @@ public sealed partial class StiltQuarterWorks
         foreach (var o in plan.ways)
         {
             if (o == w) break;
-            if (o.Nearest(p, out float s) < o.half - past && Mathf.Abs(o.At(s).level - w.At(Along(w, p)).level) < 0.3f) return true;
+            if (o.Nearest(p, out float s) < o.half - past && s > 0.02f && s < o.Length - 0.02f && Mathf.Abs(o.At(s).level - w.At(Along(w, p)).level) < 0.3f) return true;
         }
         var market = plan.buildings.First(b => b.building.kit == StiltQuarterKit.WaterMarket).building;
         var d = p - market.at;

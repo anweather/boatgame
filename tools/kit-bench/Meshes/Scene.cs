@@ -50,9 +50,16 @@ public sealed class Scene
     void Lit(KitRecipe r, Vector3 corner, Quaternion turn, bool mirrored)
     {
         foreach (var l in r.storeys) rooms.Add((l, corner, turn, mirrored ? r.frontage : float.NaN));
+        foreach (var l in r.lits) rooms.Add((Storey(l, r.glows), corner, turn, mirrored ? r.frontage : float.NaN));
         Vector3 W(Vector3 p) => corner + turn * (mirrored ? new Vector3(r.frontage - p.x, p.y, p.z) : p);
         foreach (var c in r.canopies) canopies.Add((W(c.at), c.reach));
-        foreach (var g in r.glows) lamps.Add((W(g.at), Mathf.Max(g.size.x, g.size.z), g.look));
+        foreach (var g in r.glows)
+        {
+            bool box = g.shape == SolidShape.Box;
+            if (g.look == CityLooks.Glow && !box) Ball(Skin("lamp glow", "", new Color(1f, 0.66f, 0.27f), 0f, true), W(g.at), g.size * 0.62f, 8);
+            if (g.look == CityLooks.Glow && box) Pane(W(g.at), turn * g.turn, g.size);
+            lamps.Add((W(g.at), g.look != CityLooks.Glow ? Mathf.Max(g.size.x, g.size.z) : box ? 0.3f : g.size.x < 0.08f ? 0.26f : 0.28f + g.size.x, g.look));
+        }
     }
 
     public Scene(string key, Vector2 eye, Vector2 at, float reach, float wholeTo = WholeAtLeast, int hour = 0, bool home = false)
@@ -108,18 +115,44 @@ public sealed class Scene
         foreach (var f in new CapTown(CapLanding.Plan, plan).Folk(hour, plan))
         {
             if (walk.Off(new Vector2(f.at.x, f.at.z)) < (filmed ? 0.9f : 2.2f)) continue;
-            foreach (var g in Person.Of(filmed ? Stilled(f) : f).grown)
+            Folk(filmed ? Stilled(f) : f);
+        }
+    }
+
+    static KitStorey Storey(KitLit l, List<KitSolid> glows)
+    {
+        var o = new KitStorey { lo = l.lo - new Vector3(KitLit.Out, 0f, KitLit.Out), hi = l.hi + new Vector3(KitLit.Out, KitLit.OutUp, KitLit.Out), fire = l.fire, lamp = l.lamp };
+        if (l.door is { } a) o.doors.Add(a);
+        if (l.doorTwo is { } b) o.doors.Add(b);
+        foreach (var p in l.panes) o.windows.Add((new Vector3(p.x, p.y, p.z), 0.35f * p.w, CityLooks.Linen));
+        foreach (var g in glows.Where(g => g.shape != SolidShape.Box && l.Holds(g.at))) o.small.Add((g.at + Vector3.up * 0.1f, g.size.x < 0.08f ? 0.3f : 0.5f, CityLooks.Glow));
+        if (l.fire is { } fire) o.small.Add((fire + Vector3.up * 0.2f, 0.4f, CityLooks.Glow));
+        return o;
+    }
+
+    void Pane(Vector3 at, Quaternion turn, Vector3 size)
+    {
+        var s = Skin("window glow", "", new Color(1f, 0.74f, 0.36f), 0f, true);
+        Vector3 u = turn * new Vector3(size.x > 0.05f ? size.x * 0.5f : 0f, 0f, size.x > 0.05f ? 0f : size.z * 0.5f), v = turn * new Vector3(0f, size.y * 0.5f, 0f), n = Vector3.Cross(u, v).normalized;
+        s.Face(at - u - v, at + u - v, at + u + v, n, n, n);
+        s.Face(at - u - v, at + u + v, at - u + v, n, n, n);
+    }
+
+    public void Folk(CapFolk f)
+    {
+        foreach (var g in Person.Of(f).grown)
+        {
+            var s = Skin("folk " + g.look, "", Person.Colours[g.look], 0.12f);
+            var turn = Quaternion.Euler(0f, f.turn, 0f);
+            for (int i = 0; i < g.triangles.Count; i += 3)
             {
-                var s = Skin("folk " + g.look, "", Person.Colours[g.look], 0.12f);
-                var turn = Quaternion.Euler(0f, f.turn, 0f);
-                for (int i = 0; i < g.triangles.Count; i += 3)
-                {
-                    int a = g.triangles[i], b = g.triangles[i + 1], c = g.triangles[i + 2];
-                    s.Face(f.at + turn * g.vertices[a], f.at + turn * g.vertices[b], f.at + turn * g.vertices[c], turn * g.normals[a], turn * g.normals[b], turn * g.normals[c]);
-                }
+                int a = g.triangles[i], b = g.triangles[i + 1], c = g.triangles[i + 2];
+                s.Face(f.at + turn * g.vertices[a], f.at + turn * g.vertices[b], f.at + turn * g.vertices[c], turn * g.normals[a], turn * g.normals[b], turn * g.normals[c]);
             }
         }
     }
+
+    public float WaterDeep(Vector3 p) => p.x < 0f || p.z < 0f || p.x > ground.Size || p.z > ground.Size ? 3f : Mathf.Max(0f, ground.Water - ground.Height(p.x, p.z));
 
     static CapFolk Stilled(CapFolk f) => f.pose is CapPose.Walk ? new CapFolk(f.at, f.turn, CapPose.Stand, f.child, f.number) : f;
 

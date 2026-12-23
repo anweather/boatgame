@@ -148,6 +148,13 @@ export function seenFrom({ eye, at, fov, width, height, near = 0.1 }) {
   return { forward, clip, back };
 }
 
+export function seenInWater({ eye, at, fov, width, height }, water) {
+  const { forward, right, up } = basis(eye, at), ty = Math.tan(rad(fov) / 2), tx = (ty * width) / height;
+  const row = (axis, k) => [axis[0] * k, -axis[1] * k, axis[2] * k, (2 * water * axis[1] - dot(axis, eye)) * k];
+  const downMost = Math.max(...[-1, 1].flatMap((a) => [-1, 1].map((b) => -(forward[1] + right[1] * tx * a + up[1] * ty * b))), 0.05), far = row(forward, 1), away = 1 / downMost;
+  return columns([row(right, 1 / tx), row(up, -1 / ty), [far[0], far[1] - away, far[2], far[3] + away * water], far]);
+}
+
 export function seenFromSun(way, lo, hi, size) {
   const { forward, right, up } = basis(way, [0, 0, 0]);
   const middle = lo.map((v, i) => (v + hi[i]) / 2), reach = Math.hypot(...hi.map((v, i) => v - lo[i])) / 2;

@@ -12,7 +12,7 @@ public sealed class BodyAsk
 {
     public float[][] feet { get; set; }
     public float radius { get; set; }
-    public float tall { get; set; }
+    public float[] tall { get; set; }
 }
 
 public sealed class Body
@@ -35,7 +35,7 @@ public sealed class Body
         foreach (var s in said.RootElement.GetProperty("skins").EnumerateArray())
         {
             string look = s.GetProperty("look").GetString();
-            if (s.GetProperty("twoSided").GetBoolean() && look == "shades" || Soft.Contains(look)) continue;
+            if (s.GetProperty("twoSided").GetBoolean() && look == "shades" || Soft.Contains(look) || look.StartsWith("carried ")) continue;
             int first = s.GetProperty("first").GetInt32();
             for (int r = first; r < first + s.GetProperty("count").GetInt32(); r++)
             {
@@ -185,7 +185,7 @@ public sealed class Body
                         var n = (x: c.x + dx, y: Mathf.RoundToInt(f / Rise), z: c.z + dz);
                         float clear = ClearOf(n.x, n.y, n.z);
                         if (clear <= 0f) continue;
-                        float k = cost[c] + Cell * Mathf.Sqrt(dx * dx + dz * dz) * (1f + 5f * (Clear - clear)) + 0.15f * Mathf.Abs(n.y - c.y) * Rise;
+                        float k = cost[c] + Cell * Mathf.Sqrt(dx * dx + dz * dz) * (1f + 5f * (Clear - clear)) + 2.5f * Mathf.Abs(n.y - c.y) * Rise;
                         if (cost.TryGetValue(n, out float had) && had <= k) continue;
                         cost[n] = k;
                         came[n] = c;
@@ -318,10 +318,10 @@ public sealed class Body
             var body = new Body(drawn, feet.Skip(from).Take(to - from).Where((_, i) => i % 4 == 0).ToList(), 1.6f);
             for (int i = from; i < to; i++)
             {
-                var touch = body.Touches(feet[i], ask.radius, ask.tall);
+                var touch = body.Touches(feet[i], ask.radius, ask.tall[i]);
                 float floor = float.NaN;
                 foreach (float f in body.Floors(Mathf.FloorToInt(feet[i].x / Cell), Mathf.FloorToInt(feet[i].z / Cell), feet[i].y - 1f, feet[i].y + 0.4f, 2)) if (float.IsNaN(floor) || Mathf.Abs(f - feet[i].y) < Mathf.Abs(floor - feet[i].y)) floor = f;
-                var eye = feet[i] + Vector3.up * 1.5f;
+                var eye = feet[i] + Vector3.up * (ask.tall[i] - 0.2f);
                 string by = body.Touches(eye - Vector3.up * Knee, 0.28f, 0.6f);
                 said[k].Add(new { frame = i, touch, under = float.IsNaN(floor) ? (float?)null : feet[i].y - floor, close = by });
             }
