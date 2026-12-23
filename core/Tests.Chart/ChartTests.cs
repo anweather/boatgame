@@ -7,7 +7,7 @@ using UnityEngine;
 public class ChartTests
 {
     const int Seed = 1;
-    const string Golden = "3E942116E96B6BFD";
+    const string Golden = "BAC93F7F35D8FED8";
 
     [SetUp]
     public void Squares() => MadeIslands.Stop();
@@ -272,7 +272,7 @@ public class ChartTests
         Assert.AreEqual(DrawnGolden, h.ToString("X16"), "the drawn sheet differs from the one drawn before B527");
     }
 
-    const string DrawnGolden = "2163C75A60D4F549";
+    const string DrawnGolden = "E50D0F687C2514D6";
 
     [Test]
     public void TheSameVoyageGivesTheSameChartOnAnyMachine()

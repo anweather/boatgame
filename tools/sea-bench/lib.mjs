@@ -105,3 +105,14 @@ export function halves(bytes) {
     return (h & 0x8000 ? -1 : 1) * (power ? 2 ** (power - 15) * (1 + rest / 1024) : 2 ** -24 * rest);
   });
 }
+
+export function shrunk(floats, width, height, by) {
+  if (by === 1) return floats;
+  const w = width / by, h = height / by, out = new Float32Array(w * h * 4);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const to = (Math.floor(y / by) * w + Math.floor(x / by)) * 4, from = (y * width + x) * 4;
+      for (let c = 0; c < 4; c++) out[to + c] += floats[from + c] / (by * by);
+    }
+  return out;
+}

@@ -24,12 +24,21 @@ public sealed class NewVillageScene : ITestGround
         return new NewVillageScene(int.Parse(parts[0], CultureInfo.InvariantCulture), double.Parse(parts[1], CultureInfo.InvariantCulture), parts.Length > 2 ? parts[2].Replace('_', ' ') : "brings timber");
     }
 
-    public NewVillageScene(int seed, double days, string crew)
+    static NewHome Found(int seed)
     {
         IslandWorld.Current.GrowHome(true);
-        home = NewVillageTool.HomeOf(seed);
+        return NewVillageTool.HomeOf(seed);
+    }
+
+    public NewVillageScene(int seed, double days, string crew) : this(Found(seed), null, days, crew)
+    {
+    }
+
+    public NewVillageScene(NewHome home, ISettlementGround on, double days, string crew)
+    {
+        this.home = home;
         var deeds = NewVillageTool.Crew(crew);
-        ground = NewVillage.Ground(home);
+        ground = on ?? NewVillage.Ground(home);
         plan = NewVillage.Lay(ground, deeds.works);
         rising = VillageRising.At(days * 1200.0, deeds, null, plan.places);
         shift = Vector2.one * (Size * 0.5f) - (V.site.middle + home.landing.shore) * 0.5f;
@@ -57,7 +66,7 @@ public sealed class NewVillageScene : ITestGround
         return ground.Height(p.x, p.y);
     }
 
-    float Trodden(Vector2 p)
+    public float Trodden(Vector2 p)
     {
         float most = 0f;
         void At(float outside, float share) => most = Mathf.Max(most, Mathf.Clamp01(1f - outside / FringeWide) * share);
@@ -156,6 +165,8 @@ public sealed class NewVillageScene : ITestGround
             yield return (Flat(at + shift, V.Ground(at)), s.age == HomeAge.Child ? 1.15f : s.age == HomeAge.Old ? 1.58f : 1.72f, sits, Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg, k);
         }
     }
+
+    public bool Stands(Vector2 p) => Clear(p) && !Felled(p);
 
     bool Felled(Vector2 p)
     {

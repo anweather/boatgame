@@ -1196,6 +1196,13 @@ and the sailing word follows once in brackets.
   (1.08), rock slower (0.75), plants by how dense they stand; a gentle grade costs nothing and a steep one a lot,
   steep ground down less, so on the hill the path's switchbacks beat the straight line up.
 
+**Evening Door**, its **arch**, its **fairway** and its **quiet water**
+: The **Evening Door** (D64, #1625; `EveningDoorPlace`, `EveningDoorIsle`) is the island the old song leads to and the story
+  ends on: a ring of cliffs round a hidden bay, 42 km due east of home in every world. Nobody in the game says its name.
+  Its **arch** (`DoorArch`) is the stone 95 m over the way in, which the ship sails under; its **fairway** the clear sea to
+  the west from which the sun is seen to rise in the arch; its **quiet water** the 18 km round it with no city, no lane
+  and nobody living.
+
 **Fore deck** (forecastle)
 : The ship's raised deck at the front, over the cabin, running out to the pole over the bow (the bowsprit) (D21).
 

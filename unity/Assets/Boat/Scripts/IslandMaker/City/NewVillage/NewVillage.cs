@@ -34,7 +34,7 @@ public static class NewVillage
 
     public static ISettlementGround Ground(NewHome home) => Ground(home.shape, home.worldSeed, home.landing.shore, home.ground.fire, home.sites);
 
-    public static ISettlementGround Ground(IslandShape shape, int seed, Vector2 landing, Vector2 fire, IslandSites sites = null)
+    public static ISettlementGround Ground(IslandShape shape, int seed, Vector2 landing, Vector2 fire, IslandSites sites = null, Func<Vector2, float> taken = null)
     {
         var marks = new SiteMarks().Point(NearVillage.Fire, fire).Point(NearVillage.Landing, landing);
         float round = Mathf.Max(KeepWithin, HeadlandTo) + 30f;
@@ -43,7 +43,7 @@ public static class NewVillage
         marks.Field(SpotFinder.Taken, (x, z) =>
         {
             var p = new Vector2(x, z);
-            float least = float.MaxValue;
+            float least = taken?.Invoke(p) ?? float.MaxValue;
             if (sites != null)
                 foreach (var s in sites.sites)
                     if (s.type.work != SiteWork.Gorge) least = Mathf.Min(least, (s.at - p).magnitude - s.type.radius);

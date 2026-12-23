@@ -35,3 +35,4 @@
 - **To be built by:** S04 to S11 (#1624 to #1631): the paper play first, then
   the island, the storm, the carrying, the verses that lead there and the new
   village in the core, and the storm and the crossing in Unity.
+- **Which island:** the Evening Door, 42 km due east of home in every world (D64).
