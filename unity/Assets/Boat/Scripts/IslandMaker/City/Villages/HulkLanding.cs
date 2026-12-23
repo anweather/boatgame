@@ -99,6 +99,8 @@ public sealed class HulkLandingPlan
         return best;
     }
 
+    public HulkWay DeckUnder(Vector2 p) => ways.Where(w => w.Afloat).OrderBy(w => SettlementSums.Nearest(w.line, p, out _) - w.half).First();
+
     public float OffClear(Vector2 p)
     {
         float best = float.MaxValue;
@@ -120,7 +122,7 @@ public static class HulkLanding
 {
     public const string Key = "hulk-landing", Crest = "hulk-landing-crest", Trough = "hulk-landing-trough";
     public const string QuayName = "the quay", FingerName = "the finger", StreetName = "Hawser Street", RingName = "the Ring", RowName = "Figurehead Row", SternRow = "Sternlight Row", LowName = "Pump Lane", SqueezeName = "the Squeeze", Flag = "the flagship";
-    public const float QuayUp = 1.15f, StreetUp = 1.3f, LowUp = 0.72f, Swept = 262f;
+    public const float QuayUp = 1.15f, StreetUp = 1.3f, LowUp = 0.72f, Swept = 262f, OpenEnd = 0.35f;
     public static readonly (string name, float s, int east)[] Gangways = { ("the gangway", 18.4f, 1), ("the west gangway", 20.8f, -1) };
     public const string ScuttleName = "the Scuttlebutt", GrassName = "the grass ship", BreakersName = "the breakers' float";
     public static readonly Vector2 FlagAt = new(300f, 318f);
@@ -306,15 +308,16 @@ public static class HulkLanding
         {
             if (b.kit == HulkLandingKit.Flagship) continue;
             var door = DoorOf(b);
+            var sill = b.kit == HulkLandingKit.HalfSunk ? b.at + b.front * (b.deep * 0.5f - OpenEnd) : door;
             var best = Vector2.zero;
             float near = float.MaxValue, up = 0f;
             for (int i = 0; i < laid; i++)
             {
-                var q = Nearest(p.ways[i].line, door, out _);
-                float d = Vector2.Distance(q, door) - p.ways[i].half + (Vector2.Dot((q - door).normalized, b.front) < 0.45f ? 9f : 0f);
+                var q = Nearest(p.ways[i].line, sill, out _);
+                float d = Vector2.Distance(q, sill) - p.ways[i].half + (Vector2.Dot((q - sill).normalized, b.front) < 0.45f ? 9f : 0f);
                 if (d < near) (near, best, up) = (d, q, p.ways[i].up[0]);
             }
-            p.ways.Add(new HulkWay($"{b.household.name}'s brow", HulkWayKind.Door, 0.55f, 0.5f, new[] { door, best }, new[] { b.floor, up }));
+            p.ways.Add(new HulkWay($"{b.household.name}'s brow", HulkWayKind.Door, 0.55f, 0.5f, sill == door ? new[] { door, best } : new[] { door, sill, best }, sill == door ? new[] { b.floor, up } : new[] { b.floor, b.floor, up }));
         }
     }
 

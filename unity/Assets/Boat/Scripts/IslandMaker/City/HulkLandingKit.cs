@@ -100,7 +100,7 @@ public static class HulkLandingKit
     }
 
     public const string Family = "the net mother's stern";
-    const float SunkAt = 3.1f, LoftDoor = 4.4f, LoftFace = 0.75f;
+    const float SunkAt = 3.1f, LoftDoor = 4.4f, BesideTheDoor = 0.78f, LoftFace = 0.75f;
 
     public static string[] Features(SettlementBuilding b)
     {
@@ -210,10 +210,10 @@ public static class HulkLandingKit
         const float foot = 0.02f;
         float half = wide * 0.5f, front = plane + KitRecipe.Body + (stopped ? 1.04f : 0.1f) * wide;
         r.Door(x, wide, DoorHigh, face, foot);
-        r.Threshold(new Vector3(x - half + 0.06f, foot, face), new Vector3(x + half - 0.06f, foot + DoorHigh - 0.1f, front), face);
+        r.Threshold(new Vector3(x - half + (stopped ? 0.08f : 0.06f), foot, face), new Vector3(x + half - (stopped ? 0.08f : 0.06f), foot + DoorHigh - 0.1f, front), face);
         r.Begin(KitPart.Post, frame);
         foreach (float s in new[] { -1f, 1f }) r.Box(frame, new Vector3(x + s * (half + 0.08f) - 0.08f, -0.3f, face - 0.08f), new Vector3(x + s * (half + 0.08f) + 0.08f, DoorHigh + 0.02f, plane - TimberParts.LeafThick - 0.015f));
-        if (stopped) foreach (float s in new[] { -1f, 1f }) r.Add(SolidShape.Round, frame, new Vector3(x + s * (half + 0.13f), foot + 0.2f, plane + 0.62f * wide), new Vector3(0.09f, 0.4f, 0.09f), Quaternion.identity);
+        if (stopped) foreach (float s in new[] { -1f, 1f }) r.Add(SolidShape.Round, frame, new Vector3(x + s * (half + 0.27f), foot + 0.2f, plane + 0.6f * wide), new Vector3(0.12f, 0.4f, 0.12f), Quaternion.identity);
         r.Box(frame, new Vector3(x - half - 0.26f, DoorHigh + 0.02f, face - 0.14f), new Vector3(x + half + 0.26f, DoorHigh + 0.2f, plane + 0.1f));
         r.Box(Plank, new Vector3(x - half - 0.16f, -0.2f, face - 0.12f), new Vector3(x + half + 0.16f, 0f, plane + 0.3f));
         TimberParts.Hang(r, leaf, x, plane, wide - 0.03f, DoorHigh, 0f, face, 1, false);
@@ -1024,7 +1024,8 @@ public static class HulkLandingKit
         for (int k = 0; k < 5; k++)
             foreach (float z in new[] { LoftFace + 0.1f, d - LoftFace })
             {
-                float x = 0.7f + (w - 1.4f) * k / 4f;
+                float x = 0.7f + (w - 1.4f) * k / 4f, off = x - LoftDoor;
+                if (z < d * 0.5f && Mathf.Abs(off) < BesideTheDoor) x = LoftDoor + BesideTheDoor * (off < 0f ? -1f : 1f);
                 RigShapes.Spar(g, new Vector3(x, -0.05f, z), new Vector3(x, 2.75f, z), 0.24f, 0.2f, k % 2 == 0 ? OldTar : OldPlank, 7);
             }
         float x1 = w * 0.52f;

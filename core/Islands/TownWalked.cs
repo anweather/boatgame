@@ -293,15 +293,20 @@ public sealed class TownWalked
         faults.Sort((a, b) => b.weight.CompareTo(a.weight));
     }
 
+    const float Thick = 0.05f;
+
+    static int Entered(List<(Vector3 lo, Vector3 hi)> floors, KitRecipe r) => floors.Count == 0 || r.doors.Count == 0 ? 0 : Enumerable.Range(0, floors.Count).OrderBy(i => Mathf.Abs(floors[i].lo.y - r.doors[0].at.y)).First();
+
     IEnumerable<TownWalk.Spot> On(Source s, (Vector3 lo, Vector3 hi) floor, float level, float below = 0.12f, float above = 0.14f)
     {
         var corners = new[] { floor.lo, floor.hi, new Vector3(floor.lo.x, 0f, floor.hi.z), new Vector3(floor.hi.x, 0f, floor.lo.z) }.Select(s.World).ToArray();
         var lo = new Vector2(corners.Min(c => c.x), corners.Min(c => c.z));
         var hi = new Vector2(corners.Max(c => c.x), corners.Max(c => c.z));
-        float y = s.World(new Vector3(0f, level, 0f)).y;
-        foreach (var q in walk.Spots(lo, hi, y - below, y + above))
+        var heights = new[] { floor.lo, floor.hi, new Vector3(floor.lo.x, 0f, floor.hi.z), new Vector3(floor.hi.x, 0f, floor.lo.z) }.Select(c => s.World(new Vector3(c.x, level, c.z)).y).ToArray();
+        foreach (var q in walk.Spots(lo, hi, heights.Min() - below - Thick, heights.Max() + above + Thick))
         {
             var p = s.Local(q.at);
+            if (p.y < level - below || p.y > level + above) continue;
             if (p.x >= floor.lo.x && p.x <= floor.hi.x && p.z >= floor.lo.z && p.z <= floor.hi.z) yield return q;
         }
     }
@@ -341,9 +346,10 @@ public sealed class TownWalked
         if (!walk.Near(s.World(d.at + new Vector3(0f, 0f, -1.1f)), 0.9f, 1.2f, 0.4f).Any(q => q.reached)) Say("nobody can come to its door", sill + Vector3.up, 10f);
         else if (!walk.Near(s.World(d.at + new Vector3(0f, 0f, 0.7f)), 0.45f, 0.4f, 0.4f).Any(q => q.reached)) Say("its door is come to but not gone in at", sill + Vector3.up, 9f);
         var floors = TownWalkMaker.Floors(r);
+        int entered = Entered(floors, r);
         for (int i = 0; i < floors.Count; i++)
         {
-            float level = i == 0 ? d.at.y : floors[i].lo.y;
+            float level = i == entered ? d.at.y : floors[i].lo.y;
             int stands = 0, reached = 0;
             foreach (var q in On(s, floors[i], level))
             {
@@ -354,7 +360,7 @@ public sealed class TownWalked
             float a = reached * TownWalk.Cell * TownWalk.Cell, all = stands * TownWalk.Cell * TownWalk.Cell;
             Floors.Add((s.name, i, a, all));
             var mid = s.World(new Vector3((floors[i].lo.x + floors[i].hi.x) * 0.5f, level + 1f, (floors[i].lo.z + floors[i].hi.z) * 0.5f));
-            if (a < Mathf.Min(i == 0 ? RoomLeast : UpperLeast, 0.8f * all) || all < FloorLeast || a < FloorShare * all) Say($"{(i == 0 ? "its floor" : $"its floor {level:0.0} m up")}: {a:0.0} of {all:0.0} m2 reached", mid, i == 0 ? 7f : 8f);
+            if (a < Mathf.Min(i == entered ? RoomLeast : UpperLeast, 0.8f * all) || all < FloorLeast || a < FloorShare * all) Say($"{(i == entered ? "its floor" : $"its floor {level:0.0} m up")}: {a:0.0} of {all:0.0} m2 reached", mid, i == entered ? 7f : 8f);
         }
         Count("home", wrong);
     }
@@ -610,7 +616,7 @@ public sealed class TownWalked
         var floors = TownWalkMaker.Floors(r);
         for (int i = 0; i < floors.Count; i++)
         {
-            float level = i == 0 && r.doors.Count > 0 ? r.doors[0].at.y : floors[i].lo.y;
+            float level = i == Entered(floors, r) && r.doors.Count > 0 ? r.doors[0].at.y : floors[i].lo.y;
             var been = On(s, floors[i], level).Where(q => q.reached && q.clear < 90f && q.source == me).Select(q => q.at).ToList();
             if (been.Count == 0) continue;
             var cells = new HashSet<(int, int)>(been.Select(q => (Mathf.FloorToInt(q.x / 0.24f), Mathf.FloorToInt(q.z / 0.24f))));

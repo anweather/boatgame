@@ -33,7 +33,7 @@ public static class TownWalkTool
         }
         if (args.Length > 6 && args[2] == "map")
         {
-            Console.WriteLine(Map(town, Point(args[3] + ",0"), Point(args[4] + ",0"), float.Parse(args[5], System.Globalization.CultureInfo.InvariantCulture), float.Parse(args[6], System.Globalization.CultureInfo.InvariantCulture)));
+            for (int i = 3; i + 3 < args.Length; i += 4) Console.WriteLine(Map(town, Point(args[i] + ",0"), Point(args[i + 1] + ",0"), float.Parse(args[i + 2], System.Globalization.CultureInfo.InvariantCulture), float.Parse(args[i + 3], System.Globalization.CultureInfo.InvariantCulture)) + "\n");
             return 0;
         }
         if (args.Length > 5 && args[2] == "see")

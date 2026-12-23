@@ -21,6 +21,7 @@ public static class HulkLandingWorks
         void Put(KitRecipe r, Vector3 at, float turn = 0f) => all.Add((r, at, turn));
         int n = 0;
         foreach (var w in p.ways.Where(w => w.Afloat)) Rafts(w, swell, Put, ref n);
+        Joints(p, swell, Put);
         foreach (var w in p.ways.Where(w => w.kind == HulkWayKind.Door)) Brow(p, w, swell, Put);
         foreach (var (from, to, half) in p.spans) Span(p, from, to, half, swell, Put);
         Gangway(p, swell, Put);
@@ -68,6 +69,92 @@ public static class HulkLandingWorks
         }
     }
 
+    const float Meets = 0.12f, Reaches = 1.3f, Rise = 0.2f, Tread = 0.34f;
+
+    const float Inside = 0.45f;
+
+    static Vector2 Within(HulkWay w, Vector2 p, float inset = 0f)
+    {
+        var best = w.line[0];
+        float least = float.MaxValue;
+        for (int i = 1; i < w.line.Length; i++)
+        {
+            var way = (w.line[i] - w.line[i - 1]).normalized;
+            var side = new Vector2(-way.y, way.x);
+            float length = Vector2.Distance(w.line[i], w.line[i - 1]), half = w.half - inset;
+            var d = p - w.line[i - 1];
+            var q = w.line[i - 1] + way * Mathf.Clamp(Vector2.Dot(d, way), Mathf.Min(inset, length * 0.5f), Mathf.Max(length - inset, length * 0.5f)) + side * Mathf.Clamp(Vector2.Dot(d, side), -half, half);
+            if (Vector2.Distance(q, p) >= least) continue;
+            least = Vector2.Distance(q, p);
+            best = q;
+        }
+        return best;
+    }
+
+    static (Vector2 from, Vector2 to) Nearest(HulkWay w, HulkWay o, Vector2 end, float inset)
+    {
+        Vector2 a = end, b = Within(o, end, inset);
+        for (int k = 0; k < 12; k++) (a, b) = (Within(w, b, inset), Within(o, a, inset));
+        return (a, b);
+    }
+
+    static float Gap(HulkWay w, HulkWay o, Vector2 end)
+    {
+        var (a, b) = Nearest(w, o, end, 0f);
+        return Vector2.Distance(a, b);
+    }
+
+    static float At(HulkWay w, Vector2 p)
+    {
+        HulkLanding.Nearest(w.line, p, out float along);
+        return Level(w, along);
+    }
+
+    static void Joints(HulkLandingPlan p, HulkSwell swell, Action<KitRecipe, Vector3, float> put)
+    {
+        var rafts = p.ways.Where(w => w.Afloat).ToList();
+        int n = 0;
+        foreach (var w in rafts)
+            foreach (bool last in new[] { false, true })
+            {
+                Vector2 end = last ? w.line[^1] : w.line[0], out_ = (end - (last ? w.line[^2] : w.line[1])).normalized;
+                var near = rafts.Where(o => o != w && Gap(w, o, end) < Reaches && Vector2.Distance(Within(o, end), end) < w.half + Reaches).ToList();
+                foreach (var o in near.Where(o => Vector2.Distance(Within(o, end), end) <= Meets)) Stepped(w, o, end, out_, swell, put, n++);
+                if (near.Any(o => Gap(w, o, end) <= Meets)) continue;
+                foreach (var o in near.OrderBy(o => Gap(w, o, end)).Take(1)) Bridged(w, o, end, swell, put, n++);
+            }
+    }
+
+    static Vector3 OnDeck(Vector2 at, float y, HulkSwell swell) => new(at.x, y + swell.At(at.y) + 0.02f, at.y);
+
+    static void Bridged(HulkWay w, HulkWay o, Vector2 end, HulkSwell swell, Action<KitRecipe, Vector3, float> put, int number)
+    {
+        var (a, b) = Nearest(w, o, end, Inside);
+        put(Planked("a plank between the rafts", number, OnDeck(a, At(w, a), swell), OnDeck(b, At(o, b), swell), Mathf.Min(w.clear, 0.6f), Mathf.Abs(At(w, a) - At(o, b)) > Rise, false, out var at), at, 0f);
+    }
+
+    static void Stepped(HulkWay w, HulkWay o, Vector2 end, Vector2 out_, HulkSwell swell, Action<KitRecipe, Vector3, float> put, int number)
+    {
+        float up = At(w, end), to = At(o, end), half = Mathf.Min(w.clear, 1.2f);
+        int steps = Mathf.CeilToInt(Mathf.Abs(up - to) / Rise) - 1;
+        if (steps < 1) return;
+        bool down = up > to;
+        var edge = end;
+        if (!down) while (Vector2.Distance(Within(o, edge), edge) < 0.01f && Vector2.Distance(edge, end) < 2f * o.half) edge -= out_ * 0.05f;
+        var way = down ? out_ : -out_;
+        var r = Recipe("steps between the rafts", number);
+        r.Begin(KitPart.Stair, Plank);
+        var turn = Quaternion.LookRotation(new Vector3(way.x, 0f, way.y), Vector3.up);
+        float low = Mathf.Min(up, to), top = Mathf.Max(up, to);
+        for (int k = 0; k < steps; k++)
+        {
+            float y = Mathf.Lerp(top, low, (k + 1f) / (steps + 1f)) - low, long_ = Tread * (k + 1);
+            r.Add(SolidShape.Box, k % 2 == 0 ? OldTar : Brown, turn * new Vector3(0f, y * 0.5f - 0.03f, long_ * 0.5f), new Vector3(half * 2f, y, long_), turn);
+            r.Add(SolidShape.Box, WornPale, turn * new Vector3(0f, y - 0.01f, long_ - Tread * 0.5f), new Vector3(half * 2f - 0.1f, 0.05f, Tread - 0.03f), turn);
+        }
+        put(r, OnDeck(edge, low, swell), 0f);
+    }
+
     static KitRecipe Raft(HulkWay w, float length, int n, Quaternion turn)
     {
         var r = Recipe($"a raft of {w.name}", n);
@@ -94,6 +181,7 @@ public static class HulkLandingWorks
             Slab(look == OldPlank ? Plank : WornPale, new Vector3((w0 + w1) * 0.5f, lift - 0.005f, z), size + Vector3.right * (w1 - w0), yaw);
             Slab(look, new Vector3((w1 + e1) * 0.5f, lift, z), size + Vector3.right * (e1 - w1), yaw);
         }
+        Slab(low ? OldPlank : WornPale, new Vector3(0f, 0.005f, length * 0.5f + 0.02f), new Vector3(w.clear * 1.7f, 0.05f, 0.34f), 1.2f * (U(n, 7, 9819) - 0.5f));
         foreach (float x in new[] { -half + 0.16f, half - 0.16f })
         {
             Slab(OldTar, new Vector3(x, -0.18f, 0f), new Vector3(0.2f, 0.22f, length - 0.1f));
@@ -147,7 +235,7 @@ public static class HulkLandingWorks
     {
         var b = p.buildings.Find(o => w.name == $"{o.household.name}'s brow");
         var d = HulkLandingKit.DoorAt(b);
-        var door = HulkLanding.Stand(b, swell).World(new Vector3(d.x, 0f, d.y - 0.1f));
+        var door = HulkLanding.Stand(b, swell).World(new Vector3(d.x, 0f, w.line.Length > 2 ? HulkLanding.OpenEnd : d.y - 0.1f));
         Vector2 at = new(door.x, door.z), to = w.line[^1], way = (to - at).normalized;
         float length = Vector2.Distance(at, to), reach = length;
         for (float s = 0f; s < length; s += 0.05f)
@@ -157,7 +245,9 @@ public static class HulkLandingWorks
                 break;
             }
         var end = at + way * reach;
-        return (door, new Vector3(end.x, w.up[1] + swell.At(end.y) + 0.02f, end.y));
+        var deck = p.DeckUnder(end);
+        HulkLanding.Nearest(deck.line, end, out float along);
+        return (door, new Vector3(end.x, Level(deck, along) + swell.At(end.y) + 0.02f, end.y));
     }
 
     static void Brow(HulkLandingPlan p, HulkWay w, HulkSwell swell, Action<KitRecipe, Vector3, float> put)
