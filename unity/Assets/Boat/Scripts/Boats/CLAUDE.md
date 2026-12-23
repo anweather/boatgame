@@ -895,8 +895,8 @@ edges and the far parts still read as a sail; its shadow is the whole sail.
 
 - `Boat/Sail` (`Shaders/Sail.shader`, the library's `Kit sail`): URP's Lit with its
   colour and depth passes clipped by `Shaders/SailSeeThrough.hlsl`; the shadow
-  pass is Lit's own. Only the boats' sails and pennants use it; the
-  other cloth (the clothes, a rolled sail, the loom) is the kit's `Kit cloth`.
+  pass is Lit's own. The boats' sails and pennants use it, and the
+  city kits' pieces in the sail look (`CityLooks.SailLook`: chalk's windmill, the hulks); the other cloth (the clothes, a rolled sail, the loom) is the kit's `Kit cloth`.
 - `SailSeeThrough` (a static class, no MonoBehaviour): before each camera
   draws, it sets the shader's global on only for `Camera.main` in Play mode
   with `Sailor.Mine` aboard; every other camera (the Scene view, reflection
@@ -1167,7 +1167,7 @@ same step; a remote boat never), the pole sliding back in the hand as far as the
 over the boat I stand in is its swing, never more than an arm gives it (`PolesHeld.FastestTip`, 15 m/s); from
 `SwingFrom` (3 m/s) what the tip's sweep meets, or else what the pole meets at that point's own speed, is struck
 (`HeldPole.Strike`, once each `StrikeEvery`, 0.4 s), with "Pole: strike" and "Pole: fend" heard. Striking a sailor pushes
-him, and knocks him down only where the host lets it (B299, `../Play/CLAUDE.md`). `node tools/measure/play/fend.mjs <folder>` fends a canoe blown onto the village's dock and chops
+them, and knocks them down only where the host lets it (B299, `../Play/CLAUDE.md`). `node tools/measure/play/fend.mjs <folder>` fends a canoe blown onto the village's dock and chops
 onto her gunwale slowly and in a flick (a touch of a few joules; about 75 J, past the knock).
 
 ## Fire harms the boat after its warning (X16, D24, D38)
@@ -1246,8 +1246,8 @@ the Mac saw the seabed through one):** the hole is drawn through that deck's own
 what is seen through it is what `Beneath` names, drawn as it is: the lower deck, or the hold's bottom and the bilge's
 water (`Bilge`), lit as below decks; the sea is never drawn inside her hull (B301), so a hole must not cut her
 inside or show the sea's floor. Not built: a loose thing or a player on it dropping to the deck below when `Drops` says so (a player
-is 0.6 m across: a hole of about three patches each way); water thrown or come aboard onto a hole falls on through to
-the deck below (a bucket's `Bucket` there soaks what is under it). `BoatFireTests` (the tables long), `ShipFireTests`
+is 0.6 m across: a hole of about three patches each way), nor water thrown or come aboard onto a hole falling on through to
+the deck below (a bucket's `Bucket` soaks only what lies within its reach). `BoatFireTests` (the tables long), `ShipFireTests`
 (X20, long).
 
 
