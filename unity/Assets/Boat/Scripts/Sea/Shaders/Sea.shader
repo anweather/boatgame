@@ -413,7 +413,7 @@ Shader "Boat/Sea"
                 c0.z = lerp(0.5, c0.z, 1.0 - saturate(input.surf.z / 70.0));
 
                 float whole = _Ripple * _Ripple * (0.003 + 0.00512 * wind) * (1.0 + 0.8 * rain) * CalmRough(glass);
-                float2 slope = 0.0;
+                float2 slope = 0.0, softSlope = 0.0;
                 float seen = 0.0, squeeze = 0.0;
                 if (_SeaSmallSize.w > 0.5)
                 {
@@ -427,6 +427,9 @@ Shader "Boat/Sea"
                     seen = dot(left, _SeaSmallOctaves.xyz) / _SeaSmallOctaves.w;
                     float steep = sqrt(0.85 * whole);
                     slope = (s0.xy + s1.xy + s2.xy) * steep;
+                    [branch] if (_BeachLook.x > 0.0 && NearWaterShare(input.surf.z) > 0.0)
+                        softSlope = (s0.xy + SAMPLE_TEXTURE2D_LOD(_SeaSmall1, sampler_SeaSmall0, input.local.xy / _SeaSmallSize.y + _SeaSmallShiftA.zw,
+                            max(lod, log2(BendSmoothed * 256.0)) - log2(_SeaSmallSize.y)).xy) * steep;
                     squeeze = (s0.w + s1.w + s2.w) * steep;
                 }
                 float mss = max(whole * (1.0 - 0.85 * seen), lerp(0.0004, 0.00003, glass));
@@ -459,6 +462,7 @@ Shader "Boat/Sea"
                     }
                 }
                 half3 n = normalize(input.normalWS - float3(slope.x + wake.x + surfSlope.x, 0, slope.y + wake.y + surfSlope.y));
+                half3 soft = normalize(input.normalWS - float3(softSlope.x + wake.x + surfSlope.x, 0, softSlope.y + wake.y + surfSlope.y));
 
                 float3 v = GetWorldSpaceNormalizeViewDir(p);
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
@@ -491,7 +495,7 @@ Shader "Boat/Sea"
                 float along = FarWaterAlong;
                 float stirred = _BeachLook.x > 0.0 ? SeaStirred(surfPresence, surfBroken, depth, local) : 0.0;
                 [branch] if (nearWater > 0.0)
-                    color = SeenThrough(color, screen, input.positionCS.w, v, n, light, shade, absorbed, rain, squeeze, stirred, along);
+                    color = SeenThrough(color, screen, input.positionCS.w, v, n, light, shade, absorbed, rain, squeeze, stirred, soft, along);
 
                 float tip = saturate(input.surf.y / max(_SeaHs * SeaRough(p.xz) * 0.55, 0.25) - 0.45);
                 float toward = pow(saturate(dot(v, -light.direction) * 0.5 + 0.5), 4.0);
