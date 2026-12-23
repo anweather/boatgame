@@ -340,7 +340,7 @@ public sealed class MadeIslands : IIslandSource
     }
 
     public const int Workers = 1;
-    public const float MakeWithin = 12000f, WholeWithin = 5000f, WholeLetGoPast = 8000f, LetGoPast = 15000f, SeenWithin = 25000f, SeenLetGoTimes = 1.2f, LookAgainEvery = 0.5f;
+    public const float MakeWithin = 12000f, WholeWithin = 5000f, WholeLetGoPast = 6500f, LetGoPast = 15000f, SeenWithin = 25000f, SeenLetGoTimes = 1.2f, LookAgainEvery = 0.5f;
     public const int CoarsePoints = 160, FarPoints = 96;
 
     readonly Dictionary<int, Laid> worlds = new();

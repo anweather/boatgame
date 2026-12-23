@@ -412,7 +412,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   0.16 s and 3 MB for the city on the PC's core build), within `MakeWithin` (12 km) off its reach; the **whole**
   island (`Detail` 2: shaped again, its sites and earthworks settled, its ground's tiles on the mesh's grid: about 5 s
   and 37 MB for the city), within `WholeWithin` (5 km), which the raising alone waits for (`Islands` raises no
-  outline or coarse plan) and which is let back down to its coarse step past `WholeLetGoPast` (8 km), and all of it past
+  outline or coarse plan) and which is let back down to its coarse step past `WholeLetGoPast` (6.5 km), and all of it past
   `LetGoPast` (15 km). Each step's cost: `MadeIslandStepsCostTests` (the Editor's file, built by the core; long). The
   coarse shape is the whole one's but for the sites' earthworks: its far shape stands within a fifth of the whole's height.
 - **What a long sail holds (I16):** `MadeIslands.Holding()` says what the maker holds (whole, coarse, stand-ins, ground tiles
@@ -430,7 +430,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   along a given line (the rim walk).
 
 - **Hill lakes and springs** (#1593): `SitePlanner.Plan` first calls `HillWater.Lay(shape, full)`, so every island planned has
-  `IslandShape.Water`. On a wet, high island (`HillWater.Wants`, as its river) that is no city's it runs the `Flood` on the
+  `IslandShape.Water`. On a wet, high island (`HillWater.Wants`, as its river; not one of inner valleys, which its own streams drain) that is no city's it runs the `Flood` on the
   island's own ground: the hollows over 1 m deep and 2,000 m2, the five largest at most and none by a landing, are `lakes`
   (`HillLake`, read again at 2 m), and every other hollow is ground filled to its lip (`Raised`, in `IslandShape.Natural`).
   In a lake `Height` is the flat water, `LakeBed(p)` the ground under it, `LakeOn(p)` the lake; works, rivers and ways never
