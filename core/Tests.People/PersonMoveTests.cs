@@ -21,7 +21,7 @@ public class PersonMoveTests
         {
             string name = System.Text.Encoding.ASCII.GetString(r.ReadBytes(r.ReadByte()));
             var move = PeopleFiles.Moves[name];
-            var frame = PeopleFiles.Frames[move.child ? "Boy" : "Man"];
+            var frame = PeopleFiles.Frames[move.child ? "boy" : "man"];
             var pose = new PersonPose(frame);
             var now = new MoveNow();
             for (int k = 0; k < 3; k++)
@@ -76,7 +76,7 @@ public class PersonMoveTests
         var plan = new (float at, string name, float fade)[] { (0f, "Stand", 0f), (0.5f, "Greet", 0.35f), (2.2f, "Haul", 0.55f), (4f, "Thanks", 0.4f), (6f, "SitByFire", 0.6f) };
         var player = new MovePlayer();
         var life = new PersonLife(5);
-        var frame = PeopleFiles.Frames["Man"];
+        var frame = PeopleFiles.Frames["man"];
         var pose = new PersonPose(frame);
         int[] bones = { PersonBones.Hips, PersonBones.Hand(0), PersonBones.Hand(1), PersonBones.Foot(0), PersonBones.Foot(1), PersonBones.Shin(0), PersonBones.Head, PersonBones.LowerArm(1) };
         var want = new List<float[]>(PeopleFiles.Lines("actor.txt", "actor", 1));

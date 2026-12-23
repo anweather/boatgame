@@ -172,10 +172,15 @@
     <GameModuleFile Include="$(Game)Goals/Trader.cs"                                     Module="goals" />
     <GameModuleFile Include="$(Game)Goals/VillageWorks.cs"                               Module="goals" />
     <GameModuleFile Include="$(Game)Goals/YardOffers.cs"                                 Module="goals" />
+    <GameModuleFile Include="$(Game)People/BodySays.cs"                                  Module="people" />
     <GameModuleFile Include="$(Game)People/MovePlayer.cs"                                Module="people" />
+    <GameModuleFile Include="$(Game)People/PeoplePicked.cs"                              Module="people" />
+    <GameModuleFile Include="$(Game)People/PeopleRows.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/PersonBones.cs"                               Module="people" />
     <GameModuleFile Include="$(Game)People/PersonFace.cs"                                Module="people" />
+    <GameModuleFile Include="$(Game)People/PersonFeelings.cs"                            Module="people" />
     <GameModuleFile Include="$(Game)People/PersonFrame.cs"                               Module="people" />
+    <GameModuleFile Include="$(Game)People/PersonLaying.cs"                              Module="people" />
     <GameModuleFile Include="$(Game)People/PersonLife.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/PersonMouth.cs"                               Module="people" />
     <GameModuleFile Include="$(Game)People/PersonMove.cs"                                Module="people" />
@@ -775,6 +780,7 @@
     <GameModuleFile Include="$(Game)Play/HurryLines.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/HurryWatch.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/KnockedDown.cs"                                 Module="player" />
+    <GameModuleFile Include="$(Game)Play/LowGrip.cs"                                     Module="player" />
     <GameModuleFile Include="$(Game)Play/PassingTime.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/PlayerFigures.cs"                               Module="player" />
     <GameModuleFile Include="$(Game)Play/PsoLibrary.cs"                                  Module="player" />

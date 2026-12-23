@@ -1,4 +1,4 @@
-body Man 1.76 1 0.93325 0 grown
+body man 1.76 1 0.93325 0 grown
 joint Root -0 0.0081344 0.0021876
 joint Hips -0 0.95043 0.0053408
 joint LeftUpperLeg -0.11297 0.93325 -0.0054605
@@ -73,7 +73,7 @@ tip r RightIndexDistal 0.028143 -0.020427 0.0029138
 tip r RightMiddleDistal 0.029063 -0.019361 -0.0033796
 tip r RightRingDistal 0.027856 -0.018442 -0.0094033
 tip r RightLittleDistal 0.02016 -0.013535 -0.0090538
-body Woman 1.65 0.9375 0.84462 0 grown
+body woman 1.65 0.9375 0.84462 0 grown
 joint Root -4.3368e-19 0.0080685 1.7347e-18
 joint Hips -0 0.85753 0.025961
 joint LeftUpperLeg -0.097319 0.84462 0.018974
@@ -148,7 +148,7 @@ tip r RightIndexDistal 0.023792 -0.01755 0.0026478
 tip r RightMiddleDistal 0.024444 -0.016251 -0.0027195
 tip r RightRingDistal 0.023655 -0.015214 -0.0076669
 tip r RightLittleDistal 0.016992 -0.011092 -0.0076099
-body Fisher 1.86 1.0568 0.97941 0 grown
+body fisher 1.86 1.0568 0.97941 0 grown
 joint Root 5.8981e-17 0.0084482 0.0018092
 joint Hips 1.0842e-19 0.99639 0.0061067
 joint LeftUpperLeg -0.11713 0.97941 -0.0052175
@@ -223,7 +223,7 @@ tip r RightIndexDistal 0.028898 -0.020868 0.0029985
 tip r RightMiddleDistal 0.029838 -0.019806 -0.0034601
 tip r RightRingDistal 0.028599 -0.018865 -0.0096386
 tip r RightLittleDistal 0.020708 -0.013834 -0.0092742
-body Cook 1.67 0.94886 0.89075 0 grown
+body cook 1.67 0.94886 0.89075 0 grown
 joint Root -0 0.0075967 0.0012034
 joint Hips -5.421e-20 0.90134 0.0043784
 joint LeftUpperLeg -0.10658 0.89075 -0.005862
@@ -298,7 +298,7 @@ tip r RightIndexDistal 0.026545 -0.019072 0.0027618
 tip r RightMiddleDistal 0.027405 -0.018127 -0.0031677
 tip r RightRingDistal 0.026267 -0.017266 -0.0088372
 tip r RightLittleDistal 0.019029 -0.01265 -0.0084978
-body Weaver 1.76 1 0.89256 0 grown
+body weaver 1.76 1 0.89256 0 grown
 joint Root -0 0.0084212 1.7347e-18
 joint Hips -0 0.906 0.027067
 joint LeftUpperLeg -0.1028 0.89256 0.019891
@@ -373,7 +373,7 @@ tip r RightIndexDistal 0.02425 -0.017915 0.0027069
 tip r RightMiddleDistal 0.024922 -0.016565 -0.0027691
 tip r RightRingDistal 0.024128 -0.015493 -0.0078088
 tip r RightLittleDistal 0.017331 -0.011285 -0.0077597
-body Grower 1.56 0.88636 0.8024 0 grown
+body grower 1.56 0.88636 0.8024 0 grown
 joint Root -0 0.0079014 -0
 joint Hips -0 0.81508 0.02549
 joint LeftUpperLeg -0.092538 0.8024 0.018386
@@ -448,7 +448,7 @@ tip r RightIndexDistal 0.022272 -0.016366 0.0024601
 tip r RightMiddleDistal 0.022865 -0.015209 -0.0025518
 tip r RightRingDistal 0.022103 -0.014271 -0.0071899
 tip r RightLittleDistal 0.01588 -0.010428 -0.0071163
-body OldMan 1.68 0.95455 0.8827 0.8 grown
+body old-man 1.68 0.95455 0.8827 0.8 grown
 joint Root -0 0.0083394 0.0055347
 joint Hips 5.421e-20 0.91579 0.0053944
 joint LeftUpperLeg -0.11381 0.8827 -0.0050182
@@ -523,7 +523,7 @@ tip r RightIndexDistal 0.024354 -0.018467 0.0024679
 tip r RightMiddleDistal 0.025178 -0.017299 -0.0030043
 tip r RightRingDistal 0.024133 -0.016481 -0.0082666
 tip r RightLittleDistal 0.017389 -0.012184 -0.0080041
-body OldWoman 1.53 0.86932 0.79015 1 grown
+body old-woman 1.53 0.86932 0.79015 1 grown
 joint Root -0 0.0093265 -0
 joint Hips -0 0.80541 0.030471
 joint LeftUpperLeg -0.091679 0.79015 0.020445
@@ -598,7 +598,7 @@ tip r RightIndexDistal 0.023549 -0.016837 0.0024727
 tip r RightMiddleDistal 0.024046 -0.01602 -0.0027383
 tip r RightRingDistal 0.023078 -0.015247 -0.0076797
 tip r RightLittleDistal 0.016595 -0.011307 -0.0074692
-body Boy 1.24 0.70455 0.63595 0 child
+body boy 1.24 0.70455 0.63595 0 child
 joint Root -0 0.0018847 0.0022775
 joint Hips -5.421e-20 0.63218 0.0055131
 joint LeftUpperLeg -0.076534 0.63595 -0.00084826
@@ -673,7 +673,7 @@ tip r RightIndexDistal 0.016566 -0.012634 0.0017151
 tip r RightMiddleDistal 0.017224 -0.01191 -0.0021003
 tip r RightRingDistal 0.016496 -0.011344 -0.0056262
 tip r RightLittleDistal 0.01185 -0.0083837 -0.0055065
-body Girl 1.34 0.76136 0.67775 0 child
+body girl 1.34 0.76136 0.67775 0 child
 joint Root -0 0.0089034 0.00034407
 joint Hips -0 0.70731 0.017263
 joint LeftUpperLeg -0.077835 0.67775 0.026818
@@ -748,7 +748,7 @@ tip r RightIndexDistal 0.018047 -0.013373 0.0019717
 tip r RightMiddleDistal 0.018372 -0.012775 -0.0021519
 tip r RightRingDistal 0.017692 -0.012143 -0.0059268
 tip r RightLittleDistal 0.012775 -0.0088641 -0.0058354
-body IceCutter 1.84 1.0455 0.97591 0 grown
+body ice-cutter 1.84 1.0455 0.97591 0 grown
 joint Root -0 0.0077398 0.0062084
 joint Hips -5.421e-20 0.99261 0.0066228
 joint LeftUpperLeg -0.11767 0.97591 -0.0045806
@@ -823,7 +823,7 @@ tip r RightIndexDistal 0.028033 -0.02092 0.0027692
 tip r RightMiddleDistal 0.029445 -0.019662 -0.003571
 tip r RightRingDistal 0.02822 -0.018719 -0.0096902
 tip r RightLittleDistal 0.020249 -0.01396 -0.0093266
-body SledMaker 1.62 0.92045 0.83411 0 grown
+body sled-maker 1.62 0.92045 0.83411 0 grown
 joint Root -0 0.0060602 -0
 joint Hips -0 0.84581 0.026563
 joint LeftUpperLeg -0.097258 0.83411 0.018853
@@ -898,7 +898,7 @@ tip r RightIndexDistal 0.022563 -0.016566 0.0024494
 tip r RightMiddleDistal 0.022987 -0.015428 -0.0025383
 tip r RightRingDistal 0.02257 -0.014104 -0.0074456
 tip r RightLittleDistal 0.016227 -0.010343 -0.007383
-body Boatwright 1.82 1.0341 0.96122 0 grown
+body boatwright 1.82 1.0341 0.96122 0 grown
 joint Root -0 0.0085823 0.00030834
 joint Hips -0 0.97605 0.00061448
 joint LeftUpperLeg -0.11634 0.96122 -0.010814
@@ -973,7 +973,7 @@ tip r RightIndexDistal 0.028839 -0.0208 0.0030343
 tip r RightMiddleDistal 0.029499 -0.019823 -0.0033841
 tip r RightRingDistal 0.028277 -0.018883 -0.0095143
 tip r RightLittleDistal 0.020655 -0.013472 -0.0091632
-body Healer 1.63 0.92614 0.82663 0 grown
+body healer 1.63 0.92614 0.82663 0 grown
 joint Root -0 0.0082775 -1.7347e-18
 joint Hips -0 0.83928 0.025641
 joint LeftUpperLeg -0.10299 0.82663 0.018509
@@ -1048,7 +1048,7 @@ tip r RightIndexDistal 0.022749 -0.016996 0.0025293
 tip r RightMiddleDistal 0.02337 -0.015822 -0.0026387
 tip r RightRingDistal 0.02247 -0.014983 -0.0074424
 tip r RightLittleDistal 0.016123 -0.010838 -0.0072023
-body GrowerSouth 1.76 1 0.88938 0 grown
+body grower-south 1.76 1 0.88938 0 grown
 joint Root -4.3368e-19 0.0091104 -0
 joint Hips -0 0.9036 0.027589
 joint LeftUpperLeg -0.10587 0.88938 0.02023
@@ -1123,7 +1123,7 @@ tip r RightIndexDistal 0.024555 -0.018011 0.0027346
 tip r RightMiddleDistal 0.025271 -0.016666 -0.002813
 tip r RightRingDistal 0.024392 -0.015669 -0.0078336
 tip r RightLittleDistal 0.017524 -0.011452 -0.007823
-body ChildThree 1.16 0.65909 0.58948 0 child
+body child-3 1.16 0.65909 0.58948 0 child
 joint Root -0 0.0072147 5.2189e-05
 joint Hips -0 0.6173 0.01471
 joint LeftUpperLeg -0.068574 0.58948 0.025896

@@ -205,6 +205,7 @@
     <Compile Include="$(Game)Play/PlayerFigures.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/Grasp.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/FingerSums.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/LowGrip.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/SailorSums.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/HurryWatch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/CrewChartFeed.cs" Link="Game/%(Filename)%(Extension)" />

@@ -1,7 +1,7 @@
 # The moves, the bodies and the people written as the game's own small data files, and what this Python gets for them kept for the game's C# to be held to (core/Tests.People/python).
 import struct, sys
 from clips import fewer, looks_of
-from game_models import MODELS, who, TEN, OWN
+from chosen import MODELS, who, TEN
 from stage import *
 from models import UNITY
 import wear, life
@@ -234,7 +234,7 @@ def model_for(p):
         far = sum((a[k] - c[k]) ** 2 for k in a) + .15 * (o['sex'] != p['sex'])
         if best is None or far < best[0]:
             best = far, m
-    return best[1] if best else ('OldMan' if p['sex'] == 'male' else 'OldWoman')
+    return best[1] if best else ('old-man' if p['sex'] == 'male' else 'old-woman')
 
 
 def row(kind, name, p, model):

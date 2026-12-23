@@ -792,6 +792,9 @@ MOST = dict(third=12500, half=7500, two=6000)
 HATS = dict(hat=hat, cap=cap, headcloth=headcloth, hood=hood)
 
 
+PART = dict(skin=1, hair=2, brows=2, beard=2, tail=2, shirt=3, lower=4, iris=5)
+
+
 def person(name, strength='half', crew=None, far=False, p=None, morphs=False, looks=()):
     p = dict(p or folk.P[name])
     p = dict(p, **(p.get('dress') or {}))
@@ -854,6 +857,11 @@ def person(name, strength='half', crew=None, far=False, p=None, morphs=False, lo
             q.morphs = head_moves(d, a, q, moves)
     for a, q in out.items():
         q.cut(CUT[strength] if a not in ('eyes', 'hat', 'lines', 'marks') else 1) if not far else q.cut(16 if a == 'skin' else 4)
+    for a, q in out.items():
+        q.part = np.full(len(q.F), PART.get(a, PART['tail'] if a.startswith('tail') else 0))
+        if a == 'eyes' and len(q.F) == 144:
+            i = np.arange(144) % 72
+            q.part[(i >= 10) & (i < 30)] = PART['iris']
     return dict(p=p, d=d, parts=out, name=name)
 
 

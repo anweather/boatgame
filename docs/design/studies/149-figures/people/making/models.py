@@ -66,7 +66,7 @@ class File:
 def primitive(out, q, colours, targets, material):
     n = np.repeat(group_normals(q.V, q.F, q.g), 3, 0)
     v = q.F.ravel()
-    c = np.repeat(np.round(np.clip(srgb(np.clip(colours, 0, 1)), 0, 1) * 255), 3, 0)
+    c = np.repeat(np.c_[np.round(np.clip(srgb(np.clip(colours, 0, 1)), 0, 1) * 255), 255 - 8 * q.part], 3, 0)
     key = np.c_[v, np.round(n * 500), c]
     _, first, index = np.unique(key, axis=0, return_index=True, return_inverse=True)
     index = index.ravel()
@@ -79,7 +79,7 @@ def primitive(out, q, colours, targets, material):
     b[:, 0] += 255 - b.sum(1)
     top[b == 0] = 0
     at = dict(POSITION=out.add(turned(q.V[v]).astype('<f4'), 'VEC3', 5126, ends=True), NORMAL=out.add(turned(n).astype('<f4'), 'VEC3', 5126),
-              COLOR_0=out.add(np.c_[c, np.full(len(c), 255)].astype('u1'), 'VEC4', 5121, norm=True),
+              COLOR_0=out.add(c.astype('u1'), 'VEC4', 5121, norm=True),
               JOINTS_0=out.add(top.astype('u1'), 'VEC4', 5121), WEIGHTS_0=out.add(b.astype('u1'), 'VEC4', 5121, norm=True))
     p = dict(attributes=at, indices=out.add(index.astype('<u2'), 'SCALAR', 5123, 34963), material=material)
     if targets:
@@ -96,8 +96,8 @@ def named():
     return people
 
 
-def write(name, path):
-    who = named()[name]
+def write(name, path, who=None):
+    who = who or named()[name]
     near, far = person(name, p=who, morphs=True), person(name, p=who, far=True)
     p, d = near['p'], near['d']
     J = d['J']
@@ -169,7 +169,7 @@ def write(name, path):
     dyed = [q for a, q in F_.items() if q.dye] + ([F_['hat'].only(band)] if band.any() else [])
     cloth = [q for a, q in F_.items() if a in ('shirt', 'lower', 'over', 'feet') and not q.dye]
     mesh('Far', [(join(plain + [F_['hat'].only(~band)]), 0), (join(dyed), 1)] + ([(join(cloth), 2)] if cloth else []), [])
-    facts = dict(person=p.get('trade') or folk.NAMES[name], height=p['height'], trianglesNear=count(near), trianglesFar=count(far), numbers=p['face'], base='MakeHuman core assets, CC0')
+    facts = dict(person=p.get('trade') or folk.NAMES.get(name, name), height=p['height'], trianglesNear=count(near), trianglesFar=count(far), numbers=p['face'], base='MakeHuman core assets, CC0')
     doc = dict(asset=dict(version='2.0', generator='boat game people, making/models.py', copyright='CC0: shaped on MakeHuman core assets'), scene=0, scenes=[dict(nodes=[0] + tops)], nodes=nodes, meshes=meshes,
                skins=[skin], materials=mats, accessors=out.accessors, bufferViews=out.views, buffers=[dict(byteLength=len(out.blob))], extras=facts)
     text = json.dumps(doc, separators=(',', ':')).encode()
