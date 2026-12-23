@@ -24,6 +24,7 @@ public static class E1660Program
                 return 0;
             case "look": return Look();
             case "time": return Timed.Run(args[1], args[2]);
+            case "held": return Held.Run(args[1], args[2]);
             case "trial": return Timed.Coarse(args[1]);
             default: throw new ArgumentException(args[0]);
         }

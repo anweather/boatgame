@@ -74,7 +74,7 @@ public static class CliffStones
         at = default;
         size = 0f;
         float ground = of.Drawn(x, z), heap = of.Heap(x, z), over = heap - ground;
-        if (heap < -50f || of.Spare(x, z).x < 1f) return false;
+        if (heap < -50f || of.Spare(x, z).Holds(Mathf.Max(ground, heap)) > 0f) return false;
         bool fan = over > 0.05f;
         if (!fan && (small || ground > 0.6f || ground < -3f)) return false;
         if (of.Wall(x, z)) return false;

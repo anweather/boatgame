@@ -144,7 +144,7 @@ public sealed class Scene
     {
         if (why && mark >= SkinFrom)
         {
-            float sp = BrokenCliffs.Holds(broken.Spare(at.x, at.z), at.y);
+            float sp = broken.Spare(at.x, at.z).Holds(at.y);
             var w = faces[mark - SkinFrom];
             broken.At(at - n * 0.15f, new BrokenCliffs.Seen(), out var place);
             bool worn = place.piece != null && place.piece.Leaf(place.leaf).worn;

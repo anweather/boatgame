@@ -59,7 +59,7 @@ public sealed class BrokenSkin
 
     readonly List<bool> sides = new();
     float[] ground, heaped;
-    Vector3[] spares;
+    KeptHere[] spares;
     bool[] solid;
     readonly Dictionary<int, int> crossed = new();
     readonly List<(Vector3 at, Vector3 n, StoneFace face)> crossings = new();
@@ -72,6 +72,7 @@ public sealed class BrokenSkin
     {
         var skin = new BrokenSkin(of, cell);
         skin.Make(cx * Cells - 1, cy * Cells - 1, cz * Cells - 1);
+        skin.LetGo();
         if (merged) FlatFaces.Merge(skin.at, skin.tris, skin.faces, skin.sides, Slack * (0.5f + 0.5f * cell));
         return skin;
     }
@@ -89,7 +90,7 @@ public sealed class BrokenSkin
     {
         ground = new float[S * S];
         heaped = new float[S * S];
-        spares = new Vector3[S * S];
+        spares = new KeptHere[S * S];
         solid = new bool[S * S * S];
         bool any = false;
         for (int z = 0; z < S; z++)
@@ -149,6 +150,38 @@ public sealed class BrokenSkin
                     if (here != solid[me + 1]) Quad(here, index[me - S - S * S], index[me - S], index[me], index[me - S * S], me * 3 + 1);
                     if (here != solid[me + S * S]) Quad(here, index[me - S - 1], index[me - 1], index[me], index[me - S], me * 3 + 2);
                 }
+    }
+
+    void LetGo()
+    {
+        int n = at.Count;
+        var up = new int[n];
+        for (int k = 0; k < n; k++) up[k] = k;
+        int Root(int k)
+        {
+            while (up[k] != k) k = up[k] = up[up[k]];
+            return k;
+        }
+        for (int k = 0; k < tris.Count; k += 3)
+        {
+            int a = Root(tris[k]);
+            up[Root(tris[k + 1])] = a;
+            up[Root(tris[k + 2])] = a;
+        }
+        var held = new bool[n];
+        bool all = true;
+        for (int k = 0; k < n; k++) held[Root(k)] |= sides[k];
+        for (int k = 0; k < tris.Count && all; k += 3) all = held[Root(tris[k])];
+        if (all) return;
+        int kept = 0;
+        for (int f = 0; f < faces.Count; f++)
+        {
+            if (!held[Root(tris[3 * f])]) continue;
+            for (int c = 0; c < 3; c++) tris[3 * kept + c] = tris[3 * f + c];
+            faces[kept++] = faces[f];
+        }
+        tris.RemoveRange(3 * kept, tris.Count - 3 * kept);
+        faces.RemoveRange(kept, faces.Count - kept);
     }
 
     static float Snap(float v) => Mathf.Floor(v * 256f + 0.5f) / 256f;
