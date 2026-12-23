@@ -365,6 +365,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/StormSwellTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SurfWashTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SwellBendTests.cs" Project="sea" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/WindShadowSeaTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/WhirlpoolTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/WorldShiftTests.cs" Project="sea" Why="the scene shifted from the world (world), its islands (landplan) and whirlpools (sea)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/WhirlpoolSignsTests.cs" Project="sea" />
@@ -658,6 +659,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/GrownHomeColonyTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/ReefGrowingTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/GustCapTests.cs" Project="sky" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/WindShadowTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/HomeLaneTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/GrownHomeBreezeTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/ThunderSoundTests.cs" Project="sky" />

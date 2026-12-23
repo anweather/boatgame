@@ -55,6 +55,13 @@ public static class WeatherHere
     public static float BreezeNow(double time, FirstBreeze b, bool felt) =>
         StartingWind.Strength(time, b.gustStrikes, b.strength, b.gustStrength, b.gustLeaves, felt);
 
+    public static float PastTheFirstBreeze(double time, FirstBreeze b)
+    {
+        if (b.strength <= 0f || b.toward.sqrMagnitude < 0.01f) return 1f;
+        double since = time - b.until;
+        return since <= 0.0 ? 0f : Mathf.SmoothStep(0f, 1f, (float)System.Math.Min(since / BreezeFades, 1.0));
+    }
+
     public static SeaWeather Breeze(SeaWeather w, double time, FirstBreeze b, bool felt = true)
     {
         if (b.strength <= 0f || b.toward.sqrMagnitude < 0.01f) return w;

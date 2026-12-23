@@ -26,6 +26,7 @@ public partial class Sea
         ownWeather = WeatherHere.Felt(weather, now.wind, now.sky, now.still, now.seed, now.weather, Pace.Settings);
         weather = WeatherHere.Breeze(ownWeather, now.world, now.firstBreeze);
         SayBreeze(ownWeather, weather, now.world, now.firstBreeze);
+        shadowedShare = (1f - LandAndSeaBreeze.ShareIn(now.ownWind, now.sky.storm, now.breeze, now.still)) * WeatherHere.PastTheFirstBreeze(now.world, now.firstBreeze);
     }
 
     void FollowWeather(WeatherHereNow now)

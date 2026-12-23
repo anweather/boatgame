@@ -35,6 +35,7 @@ public sealed partial class SeaWaves
 
     public SwellBend bend;
     public StormSwell storms;
+    public WindShadow windShadow;
 
     public const string DriftFlag = "-sea-drift";
     public static readonly bool DriftsByDefault = CommandLine.Has(DriftFlag);
@@ -426,22 +427,30 @@ public sealed partial class SeaWaves
 
     float Share(float tag, Vector2 world)
     {
-        if (tag < 0.5f) return 1f;
+        if (tag < 0.5f) return Sheltered(world);
         if (StormSwell.IsStormWave(tag)) return storms != null ? storms.Share(tag, world) : 1f;
         return bend != null ? bend.Share(tag, world) : 1f;
     }
 
-    void Shares(Vector2 x0)
+    public float ShelteredHere(Vector2 x0) => windShadow != null ? windShadow.Waves(new Vector2((float)(atX + x0.x), (float)(atZ + x0.y))) : 1f;
+
+    public float Sheltered(Vector2 world) => windShadow != null ? windShadow.Waves(world) : 1f;
+
+    void Shares(Vector2 x0) => Shares(x0, ShelteredHere(x0));
+
+    void Shares(Vector2 x0, float low)
     {
         shared = 0;
         seamNow = SeamShare(atX + x0.x);
-        if (bend == null && storms == null) return;
+        if (bend == null && storms == null && windShadow == null) return;
         var world = new Vector2((float)(atX + x0.x), (float)(atZ + x0.y));
         for (int i = 0; i < count && drawnWaves[i].tag > 0.5f; i++)
         {
             shareNow[i] = Share(drawnWaves[i].tag, world);
             shared = i + 1;
         }
+        if (low == 1f) return;
+        for (; shared < count; shared++) shareNow[shared] = low;
     }
 
     float ShareNow(int i) => i < shared ? shareNow[i] : 1f;
@@ -564,10 +573,11 @@ public sealed partial class SeaWaves
         var phaseNow = new System.ReadOnlySpan<float>(phaseHere, 0, count);
         var phaseThere = new System.ReadOnlySpan<float>(phaseAcross, 0, count);
         int stale = 0;
+        float low = n > 0 ? ShelteredHere(new Vector2(places[0].x, places[0].z)) : 1f;
         for (int p = 0; p < n; p++)
         {
             var xz = new Vector2(places[p].x, places[p].z);
-            Shares(xz);
+            Shares(xz, low);
             for (int i = shared; i < stale; i++) flatHere[i] = flat[i];
             for (int i = 0; i < shared; i++) Flatten(ref flatHere[i], i, floatA[i] * shareNow[i]);
             stale = shared;
