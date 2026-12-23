@@ -49,6 +49,8 @@ public class HomeWoodpileTests
             oldPiles += before.Count;
             oldLee += before.Count(a => a <= InTheLee);
             oldWindward += before.Count(a => a >= Windward);
+            if (seed == 1)
+                foreach (var t in now.things.Where(Firewood)) Say($"seed 1's firewood: {now.huts[t.hut].name} at {t.at.x:F1},{t.at.y:F1}, {Vector2.Angle(t.at - now.huts[t.hut].at, now.site.Lee):F0} off the lee");
             Say($"seed {seed}: off the lee {string.Join(", ", off.Select(a => a.ToString("F0")))}; before {string.Join(", ", before.Select(a => a.ToString("F0")))}");
         }
         Say($"round huts' firewood: {lee} of {piles} in the lee, {windward} on the windward side; before, {oldLee} of {oldPiles} and {oldWindward}");
