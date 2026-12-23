@@ -270,6 +270,9 @@ public static class Fog
     {
         var s = gated ??= new WeatherCells.Systems();
         float rain = RainAtPlace(seed, xz, clock * pace.weatherPace, pace, s, out float storm, out var own, hourShift);
+        var ahead = default(WeatherCells.Local);
+        GustFront.Add(xz, s, ref ahead);
+        storm = Mathf.Max(storm, ahead.blow);
         return (1f - S(WindFrom, WindGone, own.magnitude)) * (1f - S(StormFrom, StormGone, storm)) * (1f - S(RainAt, 2f * RainAt, rain));
     }
 

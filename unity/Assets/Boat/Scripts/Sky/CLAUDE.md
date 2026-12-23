@@ -76,7 +76,7 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   storm still building. Every storm blowing is a `Blow` in `WeatherCells.Systems.blows` (laid by `Storms.Gather`, not the
   two a site keeps); `WeatherCells.At` reads them into `Local.blow`, `blowSize`, `blowToward`, and `WeatherHere.Felt` turns
   and raises the wind from those. `WeatherCells.Wind` and `Moment.wind` stay the weather's own: turn one with
-  `GustFront.Turned`. Its lead is in `Storms.HomeClear`. The storms of `-storm-line` have none.
+  `GustFront.Turned`. It dies away at the home waters' edge (`HomeEdge`), so no storm moved for it. The storms of `-storm-line` have none.
 - **A front's wind (#1608, `FrontWind`) and its squall's warning (#1612, `FrontSqualls`):** both in `WeatherCells.Wind`;
   the first is left out of the home waters (`Storms.Calm`), the second left out of `Unbelted`, so the calms and the fogs
   are planned without it. Detail and numbers: `../../../../docs/weather-and-storms.md`.

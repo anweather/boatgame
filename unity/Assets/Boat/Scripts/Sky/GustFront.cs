@@ -1,11 +1,11 @@
 using UnityEngine;
 
-// A storm's gust front (GLOSSARY: gust front; experiment #1142): its cold wind running out ahead of its rain. A drifting storm's edge of wind stands the pace's gustFront metres ahead of the rain on the side it drifts to and closes to the rain behind; a standing storm's stands so far out all round. Inside the edge the wind rises over RiseMetres to the storm's own strength (WeatherHere.StormWind) and blows out from the storm; under the rain it is as strong as it ever was. A storm still building sends it out too: it spreads from the middle to the edge in RunsOutFor seconds, up in RisesIn at any one place, and reaches the edge as long before the rain begins there as the storm would take to drift the gustFront metres, so a storm that grows overhead warns as one that comes across does. Every storm that blows at a moment is one Blow in the weather's buffer (WeatherCells.Systems.blows), laid by Storms.Gather. With gustFront 0 a storm's wind is its rain's, as before. A pure function of the storm, the place and the clock (D2).
+// A storm's gust front (GLOSSARY: gust front; experiment #1142): its cold wind running out ahead of its rain. A drifting storm's edge of wind stands the pace's gustFront metres ahead of the rain on the side it drifts to and closes to the rain behind; a standing storm's stands so far out all round. Inside the edge the wind rises over RiseMetres to the storm's own strength (WeatherHere.StormWind) and blows out from the storm; under the rain it is as strong as it ever was. A storm still building sends it out too: it spreads from the middle to the edge in RunsOutFor seconds, up in RisesIn at any one place, and reaches the edge as long before the rain begins there as the storm would take to drift the gustFront metres, so a storm that grows overhead warns as one that comes across does. Every storm that blows at a moment is one Blow in the weather's buffer (WeatherCells.Systems.blows), laid by Storms.Gather. It dies away over HomeEdge metres before the home waters (homeKm), where no storm's rain comes either, so no storm had to move for it. With gustFront 0 a storm's wind is its rain's, as before. A pure function of the storm, the place and the clock (D2).
 public static class GustFront
 {
     public static readonly WeatherSetting Lead = new("gustFront", 600f, 0f, 1500f, "how far ahead of its rain a storm's wind runs out, in metres (0: the wind comes with the rain)", "gust front {0:0} m", 100f);
 
-    public const float RiseMetres = 100f, CarriedAlong = 0.6f, RunsOutFor = 60f, RisesIn = 26f, RainBeginsAt = 0.6f, Moves = 1500f;
+    public const float RiseMetres = 100f, CarriedAlong = 0.6f, RunsOutFor = 60f, RisesIn = 26f, RainBeginsAt = 0.6f, Moves = 1500f, HomeEdge = 300f;
 
     public struct Blow
     {
@@ -42,14 +42,17 @@ public static class GustFront
 
     public static void Add(Vector2 xz, WeatherCells.Systems s, ref WeatherCells.Local l)
     {
-        float shares = 0f, sizes = 0f;
+        if (s.blowCount == 0) return;
+        float shares = 0f, sizes = 0f, homeKm = s.pace[Storms.HomeKm] * 1000f;
+        float reaches = Mathf.Lerp(S(homeKm, homeKm + HomeEdge, World.Distance(xz, s.homeAt)), 1f, s.pace[Storms.HomeShare]);
+        if (reaches <= 0f) return;
         var way = Vector2.zero;
         for (int i = 0; i < s.blowCount; i++)
         {
             ref readonly var b = ref s.blows[i];
             float reach = b.radius + b.lead;
             if ((xz - b.at).sqrMagnitude >= reach * reach) continue;
-            float share = Share(b, xz, out var toward, out _);
+            float share = reaches * Share(b, xz, out var toward, out _);
             if (share <= 0f) continue;
             l.blow = Mathf.Max(l.blow, share);
             shares += share;

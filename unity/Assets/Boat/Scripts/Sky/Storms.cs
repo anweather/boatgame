@@ -867,7 +867,7 @@ public static class Storms
 
     public static float HomeClear(float size, PaceSettings pace) => HomeClear(size, new Numbers(pace));
 
-    static float HomeClear(float size, in Numbers n) => n.homeKm * 1000f + Radius(size) + RainEdge + n.gustFront;
+    static float HomeClear(float size, in Numbers n) => n.homeKm * 1000f + Radius(size) + RainEdge;
 
     static Vector2 ClearOfHome(Vector2 spot, Vector2 home, float size, in Numbers n)
     {

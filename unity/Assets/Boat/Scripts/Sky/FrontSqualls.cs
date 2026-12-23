@@ -7,7 +7,7 @@ public static class FrontSqualls
 
     public const float SquallSpeed = 9f, SquallFromKm = 2.5f, SquallFullKm = 0.8f, SquallToKm = -0.3f, SquallGoneKm = -2f, SquallIsHere = 0.3f;
     public const float FirstStepKm = 8.2f, SecondStepKm = 6.9f, BacksKm = 6f, StepTakesKm = 0.7f, SignWholeKm = 1.6f, SignGoneKm = 0f;
-    public const float HarmsNoMast = 3.3f, MostInFog = 2.9f, BacksBy = 55f, BacksFrom = 1.9f, BacksWhole = 2.2f, FeltAsAStep = 0.4f, FeltAsATurn = 45f, SquallTakesOver = 90f;
+    public const float HarmsNoMast = 3.3f, MostInFog = 2.9f, BacksBy = 50f, BacksFrom = 1.2f, BacksWhole = 2.2f, BackAgainFromKm = 2.4f, BackAgainKm = 0f, FeltAsAStep = 0.4f, FeltAsATurn = 45f, SquallTakesOver = 120f;
     public const float CrossesAt = WeatherCells.SystemSpeed * 0.8191520f;
     const float WeakestFront = 0.05f, WholeFront = 0.15f;
 
@@ -74,8 +74,8 @@ public static class FrontSqualls
 
     public static Sign Ahead(float front, float aheadKm)
     {
-        float whole = S(WeakestFront, WholeFront, front) * S(SignGoneKm, SignWholeKm, aheadKm);
-        return new Sign { up = whole * 0.5f * (Step(FirstStepKm, aheadKm) + Step(SecondStepKm, aheadKm)), back = whole * Step(BacksKm, aheadKm) };
+        float there = S(WeakestFront, WholeFront, front), whole = there * S(SignGoneKm, SignWholeKm, aheadKm);
+        return new Sign { up = whole * 0.5f * (Step(FirstStepKm, aheadKm) + Step(SecondStepKm, aheadKm)), back = there * S(BackAgainKm, BackAgainFromKm, aheadKm) * Step(BacksKm, aheadKm) };
     }
 
     static float Step(float fromKm, float aheadKm) => S(fromKm, fromKm - StepTakesKm, aheadKm);
