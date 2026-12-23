@@ -27,6 +27,7 @@ built in Unity. Keep the questions apart: "is sailing fun", "is risk fun",
 | P15 | A tall island's wind shadow | Would a crew read an island's lee on the water, shelter in it and be caught by it? (#1183) | `paper/P15-wind-shadow.md` |
 | P16 | A new home | With one ship, a village of 24 and a storm that shows itself days ahead, does a crew argue over what it does, or only ferry? (#1624, D8) | `paper/P16-a-new-home.md`; to print, `paper/print/P16-a-new-home.html`; ready, not played |
 | P17 | Finding each other again | When a friend wakes on a beach nobody can point at, is the looking good for both, with a fire to make and a passage that may hurry? (#1662, #1663) | `paper/P17-finding-each-other.md` |
+| P18 | A gourd over the side | Is throwing something that floats to a friend in the water a thing two people do and tell of, or a chore? (#1687) | `paper/P18-a-gourd-over-the-side.md` |
 | P5 | The village | Does coming home to a village that worked while you were away pull you back out? Are jobs without micromanaging enough to care about? (D6) | not written |
 
 P1 to P3 need: hex paper (or squared paper), pencils, a few tokens, a screen
