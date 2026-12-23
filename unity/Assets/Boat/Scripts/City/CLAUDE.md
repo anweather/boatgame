@@ -899,6 +899,11 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   3 km): no pop of the city on either; the arrival's one pop (6 patches at 1.6 s, 2.9 km) is the far shape's look
   coming in, not the city; the city laid 7.8 s in, at 2.44 km, under the far shape, Ready false for those 39 frames;
   no drift frame not ready. Pictures `unity/Builds/pictures/F44/` (not in git).
+- **Each town's own night (#1671, `-town-nights`, off):** the skyline's lamps laid by the rows of its night look
+  (`CityNights.Own`, `NightRow`, `CityNightLights`), at most 300 lights with the windows, in the same one draw; a light's
+  size is its colour's alpha and how it moves `TEXCOORD2` of `FarLights.shader`, timed by the hour, so the same on every
+  machine. Close to, `CityLamps` and the windows take its colours but stand where they stood. The shader has not been
+  compiled or seen in Unity. `docs/research/experiments/1671-town-lights/`.
 - **Its skyline from the sea (F46, D53):** from 12 km in, the nearest great city whose plan is made is drawn beside its
   island's far shape as its skyline (`CitySkyline`, plain C# in `IslandMaker/City/`, tested in the core:
   `CitySkylineTests`): every building a roof on its recipe's block height with two crossed walls (the largest first

@@ -67,6 +67,8 @@ and the sailing word follows once in brackets.
   flames and their light, its lamps and fires seen from the sea, the lit wisp over a smoke hole; named by the city kind's
   night. Its hours are not its own but its people's day's (`CityDay.lit`, `lightsOut`), and the two together are the
   city's **night** as drawn (`CityNight`). Every city's is `warm-windows` until its own is made.
+  A **town's own night** (#1671, `CityNights.Own`, off but for `-town-nights`) has **rows** of lights besides (`NightRow`: the
+  lamps along one kind of way, the fire on the great building), and one light no other town has.
 
 **Kit's face**
 : What a great city's kit says to the plan, the look and the people (C103, `IKit` in `Scripts/CityKinds/Faces/`): its

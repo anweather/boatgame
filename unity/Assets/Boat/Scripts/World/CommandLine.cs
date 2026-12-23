@@ -293,6 +293,7 @@ public static class CommandLine
         new("-town-try", "measure", "unset: no scripted player"),
         new("-under-teal", "sea", "off: the water under the surface as before (a number after it: the strength, 1 when none)", "#1493"),
         new("-update-line", "save", "unset: no update line"),
+        new("-town-nights", "citykind", "off: all nine great cities' nights in the same three oranges", "#1671"),
         new("-views", "measure", "off"),
         new("-views-saved", "measure", "off"),
         new("-weather-pace", "sky", "unset: pace.json, else PaceSettings.Default"),
