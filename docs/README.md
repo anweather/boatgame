@@ -27,6 +27,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 
 | Path | What it is |
 |---|---|
+| `research/weather/storm-shape/` | The great storm's shape with its still eye (#1648): minute by minute, from the side for a painter, the island at seven moments |
 | `research/weather/people-in-the-wind/` | What a person on foot could do in the great storm: where on the home island one can stand, stronger storms, an eye |
 
 ## `work/`: how the work is done and where it stands

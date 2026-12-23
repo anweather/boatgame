@@ -145,7 +145,7 @@ public static class Fog
     {
         var a = Lying(seed, xz, weather, pace, hourShift);
         if (a.fog <= 0f && a.haze <= 0f && a.ease <= 0f || !RuiningStorm.Begun(pace)) return a;
-        float left = 1f - RuiningStorm.StormAt(xz, RuiningStorm.At(seed, weather, pace, xz));
+        float left = 1f - RuiningStorm.HoldsAt(xz, RuiningStorm.At(seed, weather, pace, xz));
         a.fog *= left;
         a.haze *= left;
         a.ease *= left;
