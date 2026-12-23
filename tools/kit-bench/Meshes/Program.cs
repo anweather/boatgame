@@ -113,7 +113,7 @@ public static class Program
             canopies = scene.canopies.Select(c => new[] { c.at.x, c.at.y, c.at.z, c.reach }).ToArray(),
             lamps = LampsOf(scene.lamps), smokes = scene.smokes.Select(k => new[] { k.at.x, k.at.y, k.at.z, k.size }).ToArray(), row = scene.Row, cut = !float.IsNaN(ask.cut), column = scene.Column is { } m ? new[] { m.at.x, m.at.y, m.at.z, m.reach, m.rise, m.lean, m.pale, m.fire } : null,
             rooms = scene.storeys.GroupBy(r => r.building).Select(b => (storeys: b.ToList(), far: b.Min(r => Vector3.Distance(r.world((r.room.lo + r.room.hi) * 0.5f), eye)))).Where(b => scene.Row || b.far < LitTo).OrderBy(b => ask.rooms.Length > 0 && b.storeys[0].building == 1 ? -1f : b.far).SelectMany(b => b.storeys).Take(Rooms).Select(r => RoomSaid(r.room, r.world, r.turn)).ToArray(),
-        }, scene.Ship ? ShipScene.Glows : null);
+        }, scene.Shines);
         return 0;
     }
 

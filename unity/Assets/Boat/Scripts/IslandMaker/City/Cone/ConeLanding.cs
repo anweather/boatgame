@@ -83,7 +83,7 @@ public static class ConeLanding
         new(Key, Settlement, Drawn, new PlaceKit(ConeLandingData.Kinds, (h, _) => ConeLandingKit.Make(h), h => h.household.name, ConeLandingKit.Features))
         {
             people = () => ConeLandingData.All.Sum(h => h.people), folk = ConeFolk.At, ways = () => Paths.Where(w => w.kind != ConeWay.Door).Select(w => (w.name, w.line, w.half)), column = Column, groundFine = 345f,
-            glows = Glass.Append(new PlaceGlow(CityLooks.Glow, 0f, ball: 0.3f)).Append(new PlaceGlow(CityLooks.SmokeHole, 0f, ball: 0f)).ToArray(),
+            glows = Glass.Append(new PlaceGlow(CityLooks.Glow, 0f, ball: 0.3f)).ToArray(),
         },
     };
 

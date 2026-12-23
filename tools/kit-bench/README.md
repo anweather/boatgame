@@ -39,6 +39,8 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
   white place. The game has nothing like it: judge shapes and shade by it, and how the game will look without it. About 10 s more a picture.
 - Still water that is not the sea (a pan of brine, a cistern) is a skin whose look the place names (`MadePlace.still`): a mirror at the sea's level, the sky's
   reflection above it. A column of smoke (`MadePlace.column`) and the ship on a slip (`MadePlace.ship`) are the place's to say too.
+- `--snow 0.8` lays snow where the sun falls (set it overhead, `--sun 86,205`) and lets it fall; not within a room (`--in`). A person dresses as their place says
+  (`PersonDress`: light, a long robe, a hooded coat). A place's own `glows` come before another place's of the same look.
 - A scene's weather and hour: `--wet 0.8` darkens and shines the ground after rain; `--mist high,metres` lays mist low; `--sea r,g,b,r,g,b,metres` is the
   sea's colour shallow and deep and how far down it clears; `--hour morning|day|evening` picks the home village's people (`HomeVillageFolk`).
   The home village stands on the real grown island (`HomeIslandGround`), with its own palms.

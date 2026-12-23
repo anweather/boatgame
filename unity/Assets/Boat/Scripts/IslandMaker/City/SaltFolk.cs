@@ -28,7 +28,7 @@ public static class SaltFolk
     {
         Pose.Walk => PersonPose.Walk,
         Pose.Carry => PersonPose.Carry,
-        Pose.Rake => PersonPose.Pole,
+        Pose.Rake => PersonPose.Work,
         Pose.Sit => PersonPose.Sit,
         Pose.Bend => PersonPose.Work,
         Pose.Climb => PersonPose.Reach,
@@ -52,7 +52,7 @@ public static class SaltFolk
         {
             n++;
             float u = SaltParts.U(n, 3, 8701);
-            return new One(new PlacePerson(new Vector3(x, y, z), turn, Posed(pose), n, tall > 0f ? tall : 1.56f + 0.22f * u, KitMesh.ColourOf(Robes[(int)(SaltParts.U(n, 5, 8701) * 5.99f)])), what, hour, pose is not (Pose.Rake or Pose.Climb));
+            return new One(new PlacePerson(new Vector3(x, y, z), turn, Posed(pose), n, tall > 0f ? tall : 1.56f + 0.22f * u, KitMesh.ColourOf(Robes[(int)(SaltParts.U(n, 5, 8701) * 5.99f)]), dress: PersonDress.Robe), what, hour, pose is not (Pose.Rake or Pose.Climb));
         }
         const float l = SaltQuarter.Land, q = SaltQuarter.Quayside, low = SaltQuarter.Low + 0.05f, skim = SaltQuarter.Skim + 0.05f;
         yield return O(243f, q, 88f, 175f, Pose.Point, "waves a boat in");

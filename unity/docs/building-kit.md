@@ -286,6 +286,22 @@ sheets in `docs/design/studies/city-from-ground/things/kit/`).
   `gate-3`, straight out from the door of the lived-in home and the two with the most yard things; `ground.mjs --no-figure`
   pictures them with the stand-in figure out of shot.
 
+## The bone city's landing quarter (plain C# in the core)
+
+All in `IslandMaker/City/Quarters/`.
+
+- **`BoneSkin`** its shapes: `BoneShell` (a leaning pair of ribs' curve: `At`, `HalfAt`, `Face`, `In`), `Rib`, `Rod`, `Drum` (a vertebra),
+  `Wall`, `Paver`, `Sail` (a hide overhead), `Pane` (a gut window), `Lamp`, `Thatch`, `Lining`, `Stair`, `Smoke`. `BoneParts` has the first study's.
+- **`BoneHouses`** the leaning house, burrow, shop, inn and round hut, each a `BoneFrame` that says where its stair, fire and door stand;
+  **`BoneHomes`** who lives in each and what is in the rooms; **`BoneGreat`** the hall, the ear seat, the skull, the spine's pieces.
+- **`BoneTownWorks`** everything else, each loose thing laid only where `Free` (off every way, door path and building). **`BoneLandingWays`** the ways
+  with their heights and the level places, graded into the land by **`BoneLandingGround`**.
+- A thing indoors goes in a recipe's `within`, a small thing out of doors sets `KitRecipe.nearOnly`: neither is drawn from far. Smoke rises from a
+  glow in the look `CityLooks.SmokeHole` (`BoneSkin.Smoke`); so far only the bench draws it.
+- `VillageGround.Make(..., dryStone: false)`: the retaining walls are left to the settlement's own pieces.
+- Tests `BoneLandingTests` (the plan), `TownsWalkedTests` (a body walked over what is drawn, the town's rules, the weight). Tools `bone-landing
+  <plan png> [houses tsv]` and `bone-landing town <folder>`; pictures `docs/design/studies/city-from-ground/quarters/bone/`.
+
 ## A northern timber town's kinds (#1028, plain C# in the core)
 
 - **`TimberParts`** (`IslandMaker/City/`): parts over the kit's for boarded and log buildings. `TimberFace` is one side of a

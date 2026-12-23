@@ -87,6 +87,7 @@ public sealed class Scene : IScene
     public float WaterLevel => ground.Water;
     public PlaceColumn? Column => place.column;
     public bool Ship => place.ship != null;
+    public PlaceGlow[] Shines => Ship ? place.glows.Concat(ShipScene.Glows).ToArray() : place.glows;
 
     public readonly List<(KitStorey room, Func<Vector3, Vector3> world, Quaternion turn, int building)> storeys = new();
     readonly List<(KitRecipe recipe, SettlementBuilding h, Vector3 corner, Quaternion turn)> made = new();
@@ -331,7 +332,7 @@ public sealed class Scene : IScene
         {
             foreach (var g in r.glows)
             {
-                if (g.look.StartsWith(OwnFlame) || own && g.shape == SolidShape.Box && !Lantern(g)) continue;
+                if (g.look == CityLooks.SmokeHole || g.look.StartsWith(OwnFlame) || own && g.shape == SolidShape.Box && !Lantern(g)) continue;
                 var at = g.at;
                 if (!float.IsNaN(mirror)) at.x = mirror - at.x;
                 at = corner + turn * at;

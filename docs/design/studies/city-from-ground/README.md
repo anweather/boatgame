@@ -107,3 +107,9 @@ between pink pans that the tide fills, a low walk over the brine to a great step
 inside, and walked by a test from the quay to every room, roof and bed. What to look at first, what a builder with Unity
 does next and what is the user's to decide: `quarters/salt/README.md`; its plan, maps, rounds and what is weak: `quarters/salt/plan.md`;
 its kinds against the guide: `quarters/salt/kinds.md`; its pictures: `quarters/salt/pictures/`.
+
+## The bone city's landing quarter (2026-12-23)
+
+One quarter of a great city made on its own hand-shaped ground, then made again closer, bigger and lit: a jawbone gate one sails through, a
+street paved with one whale's backbone up into his skull, a rib hall 30 m high; 61 buildings with their rooms, 62 pictures, its town's
+maps: `quarters/bone/README.md`.
