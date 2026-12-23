@@ -437,6 +437,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Patches/PatchesTests.cs" Project="patches" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Patches/PatchDeedsTests.cs" Project="patches" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Patches/WaterFireAndFeetTests.cs" Project="patches" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Patches/PatchesSentTests.cs" Project="patches" />
     <BoatTest Include="$(Game)Patches/Tests/PatchCostTests.cs" Project="patches" />
     <BoatTest Include="$(Game)Patches/Tests/PatchPackCostTests.cs" Project="integration.patches" Why="the cost of packing the ship's real patches (boats, boatplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CrowdTests.cs" Project="islandmaker" Why="it uses CityPlanTests, CityThemesTests and TalkTests" />
