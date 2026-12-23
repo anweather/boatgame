@@ -14,6 +14,7 @@
   next were byteslider's researched sailing model (cbwYCrkRfsE, 18.7k, 3.2% likes, 6 min, a devlog) and Sasquatch B's
   Verlet rope tutorial (bxG3XP4MVzk, 21k). It is a student's explainer, not a studio's talk: thin on games, clear on the
   one technique nearly every game's cloth and rope is built on.
+- **Tags:** sails-and-lines
 
 ## What it teaches
 

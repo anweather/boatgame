@@ -1,10 +1,36 @@
-# The video research: its themes
+# The video research: its themes, areas and tags
 
 The loop of T162 (the user, 2026-12-15) reads good videos on how others draw and play
 what our game holds, and turns what it learns into experiments. This file is its
 ontology: the themes it searches, what in our game each one touches, and the words a
 note and an experiment use. A run takes the theme least covered so far (`notes/`), so
 every theme is visited in turn.
+
+## How mature each part is
+
+The game is cut into **areas** (the themes below, and the parts the research has no
+theme for yet: finding the way, creatures and combat, people and trade, sound, two
+players, saves and menus, the sailor's body, charms), and each area into **tags**, the
+distinct things in it (`waves`, `foam-and-spray`, `halos`...). They are data in
+`docs/research/ontology.json`: each tag its id, plain name, what it is and where it
+lives, and its **level**:
+
+| Level | Word | Meaning |
+|---|---|---|
+| 0 | none | Not in the game. |
+| 1 | rough | There, but plainly behind on basics, or faulty. |
+| 2 | works | Does its job; behind the good references in known ways. |
+| 3 | good | Level with the good references read. |
+| 4 | ahead | Better than the references read, or does what they don't. |
+
+Each tag also has a line of **why** in plain words, its **evidence** (note files,
+experiment issues as `#1102`, a doc's path or a task), and **checked**: `read` when a
+note compared it with a reference, `built` when only our own docs say, `unknown` when
+neither. When unsure, judge lower and say `unknown`. An area's level is not stored: it is
+read from its tags. Every note has a `- **Tags:**` line (the last of its title block) and
+every board entry a `tags` list of one to three; `node --test tools/work/ontology.test.mjs`
+fails on a missing or unknown tag or evidence that is not there. The board's page opens
+on these levels (`tools/work/experiments-board.mjs`).
 
 ## The themes
 
@@ -24,9 +50,11 @@ every theme is visited in turn.
 | `play` | game loops, co-op, exploration, crafting, sailing games' design, discovery | `docs/design/`, `Scripts/Goals/` | game design exploration, co-op design, survival crafting loop, sailing game design |
 | `world` | real-world science behind the game: oceanography, meteorology, navigation, Polynesian wayfinding, geology | `docs/design/` | how waves form, how storms form, wayfinding, island formation |
 | `craft` | how games are made fast: performance, profiling, procedural generation in general, tools | `tools/`, `unity/docs/` | GPU profiling, procedural generation talk, game optimisation |
+| `sound` | every sound made from numbers: the sea, wind, rain, thunder, feet, oars, birds; how game audio is designed, mixed and made to vary | `Scripts/Sound/`, `Scripts/Sound/CLAUDE.md` | procedural audio, game sound design, synthesising water and wind, audio mixing talk |
 
 A run may add a theme when a video shows one missing; it writes it here, in the same
-row form, and says so in its note.
+row form, and says so in its note. It may add a tag the same way, in `ontology.json`'s
+area, when its video talks of a thing no tag names.
 
 ## A video is worth reading when
 

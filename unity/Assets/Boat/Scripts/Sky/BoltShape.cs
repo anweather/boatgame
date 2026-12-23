@@ -9,10 +9,10 @@ public static class BoltShape
     public const int MainPoints = 40, BranchPoints = 10, FewestBranches = 3, MostBranches = 6, Legs = 6;
     public const float Bend = 0.08f, Kink = 0.018f, BranchKink = 0.07f;
     public const float FirstFrom = 0.06f, LastFrom = 0.62f;
-    public const float ShortestReach = 0.16f, LongestReach = 0.34f, ShorterLower = 0.6f;
+    public const float ShortestReach = 0.25f, LongestReach = 0.5f, ShorterLower = 0.5f;
     public const float LeastDroop = 0.45f, MostDroop = 0.8f;
-    public const float DimmestBranch = 0.33f, BrightestBranch = 0.5f;
-    public const float BranchTipLit = 0.3f, BranchTipWide = 0.35f, FirstStrokeLasts = 0.04f;
+    public const float DimmestBranch = 0.6f, BrightestBranch = 0.9f;
+    public const float BranchTipLit = 0.45f, BranchTipWide = 0.5f, FirstStrokeLasts = 0.04f;
 
     const int BendAt = 100, KinkAt = 200, CountAt = 300, BranchAt = 400;
 

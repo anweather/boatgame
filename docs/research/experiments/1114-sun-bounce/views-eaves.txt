@@ -1,0 +1,6 @@
+# name hour place yaw pitch fov weather with near
+eaves-7m-noon 12 ground:101.0,313.1,1.6 235 18 60 - - -
+eaves-7m-16 16 ground:101.0,313.1,1.6 235 18 60 - - -
+eaves-5m-noon 12 ground:99.4,312.0,1.2 235 32 70 - - -
+eaves-5m-16 16 ground:99.4,312.0,1.2 235 32 70 - - -
+eaves-7m-grey 12 ground:101.0,313.1,1.6 235 18 60 overcast=1 - -
