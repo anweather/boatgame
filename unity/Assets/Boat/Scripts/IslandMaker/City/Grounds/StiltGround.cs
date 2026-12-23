@@ -36,10 +36,10 @@ public sealed class StiltGround : ITestGround
     static readonly Channel[] channels =
     {
         new(15f, HarbourBed, 14f, new(240f, 134f), new(247f, 84f), new(233f, 24f), new(238f, -120f)),
-        new(5.5f, -1.32f, 5f, new(206f, 138f), new(194f, 150f), new(193f, 168f), new(203f, 186f), new(216f, 197f), MarketPool),
+        new(4f, -1.3f, 5f, new(206f, 138f), new(194f, 150f), new(193f, 168f), new(203f, 186f), new(216f, 197f), MarketPool),
         new(3.6f, -1.02f, 5f, Arc(-66f, 66f, 54f)),
         new(4.4f, -1.18f, 6f, Arc(-74f, 74f, 91f)),
-        new(4f, -1.28f, 5f, MarketPool, new(228f, 222f), new(222f, 240f), TemplePool),
+        new(3f, -1.26f, 5f, MarketPool, new(228f, 222f), new(222f, 240f), TemplePool),
         new(5f, -1.3f, 6f, TemplePool, new(178f, 296f), new(166f, 346f), new(126f, 420f), new(110f, 500f)),
         new(4f, -1.2f, 6f, TemplePool, new(246f, 294f), new(282f, 338f), new(300f, 420f), new(330f, 500f)),
         new(5f, -1.3f, 6f, new(276f, 136f), new(292f, 146f), new(312f, 176f), new(332f, 214f), new(330f, 250f), new(360f, 300f), new(420f, 340f)),
@@ -47,7 +47,7 @@ public sealed class StiltGround : ITestGround
     };
 
     public static readonly TestPalette Colours = new(new Color(0.2f, 0.3f, 0.11f), new Color(0.36f, 0.36f, 0.2f), new Color(0.42f, 0.4f, 0.26f),
-        new Color(0.44f, 0.41f, 0.34f), new Color(0.33f, 0.31f, 0.26f), new Color(0.72f, 0.68f, 0.6f), new Color(0.23f, 0.21f, 0.165f), new Color(0.3f, 0.28f, 0.24f), new Color(0.82f, 0.78f, 0.7f), new Color(0.56f, 0.52f, 0.42f));
+        new Color(0.4f, 0.37f, 0.31f), new Color(0.3f, 0.28f, 0.235f), new Color(0.72f, 0.68f, 0.6f), new Color(0.23f, 0.21f, 0.165f), new Color(0.3f, 0.28f, 0.24f), new Color(0.82f, 0.78f, 0.7f), new Color(0.56f, 0.52f, 0.42f));
 
     readonly float water;
 
@@ -94,8 +94,8 @@ public sealed class StiltGround : ITestGround
             float bed = c.bed + 0.07f * Noise(x / 5f, z / 5f, 7112);
             h = Mathf.Min(h, Mathf.Lerp(bed, h, Ease((d - c.half * 0.55f) / (c.half * 0.45f + c.bank))));
         }
-        h = Pool(h, p, MarketPool, new Vector2(23f, 15f), -1.27f, wobble);
-        h = Pool(h, p, TemplePool, new Vector2(25f, 23f), -1.36f, wobble);
+        h = Pool(h, p, MarketPool, new Vector2(23f, 15f), -1.0f, wobble);
+        h = Pool(h, p, TemplePool, new Vector2(25f, 23f), -1.2f, wobble);
         h = Pool(h, p, new Vector2(240f, 124f), new Vector2(52f, 24f), HarbourBed, wobble);
         foreach (var (at, reach, top) in Banks)
         {
@@ -137,7 +137,7 @@ public sealed class StiltGround : ITestGround
         float shell = 0f;
         foreach (var (at, reach, _) in Banks)
             shell = Mathf.Max(shell, 1f - Ease((Vector2.Distance(new Vector2(x, z), at) + 2.5f * Noise(x / 3f, z / 3f, 7122) - reach * 0.3f) / (reach * 0.35f)));
-        shell = Mathf.Max(shell, 0.8f * Ease((Noise(x / 2.2f, z / 2.2f, 7123) - 0.42f) / 0.2f) * Ease((Noise(x / 15f, z / 15f, 7124) + 0.1f) / 0.3f));
+        shell = Mathf.Max(shell, 0.3f * Ease((Noise(x / 2.2f, z / 2.2f, 7123) - 0.42f) / 0.3f) * Ease((Noise(x / 15f, z / 15f, 7124) - 0.1f) / 0.3f));
         float green = Ease((height - 0.12f - 0.25f * Noise(x / 6f, z / 6f, 7125)) / 0.7f);
         float dry = Ease((over - 0.35f + 0.3f * Noise(x / 8f, z / 8f, 7126)) / 0.5f) * 0.75f;
         float rest = 1f - bed;
@@ -183,6 +183,7 @@ public sealed class StiltGround : ITestGround
                 float h = HeightAt(x, z);
                 if (h < -1.15f) continue;
                 float tall = Mathf.Lerp(4.6f, 7.4f, U(4)) + 5.5f * Ease((Vector2.Distance(new Vector2(x, z), Hub) - 150f) / 90f) * (0.6f + 0.4f * U(5));
+                tall *= 0.98f + 0.5f * Noise(x / 34f, z / 34f, 7133) * Ease((Vector2.Distance(new Vector2(x, z), Hub) - 120f) / 60f);
                 s.trees.Add(Mangrove(new Vector3(x, h, z), tall, U(6), U(7)));
             }
         foreach (var (at, high) in Lone) s.trees.Add(Mangrove(new Vector3(at.x, HeightAt(at.x, at.y), at.y), high, TestGround.Hash((int)at.x, (int)at.y, 7142) * 0.5f + 0.5f, 0.6f));

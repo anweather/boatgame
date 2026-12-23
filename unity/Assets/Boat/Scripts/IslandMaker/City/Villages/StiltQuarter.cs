@@ -197,7 +197,7 @@ public static class StiltQuarter
         var market = new Vector2(234.4f, 202.8f);
         p.buildings.Add((new SettlementBuilding(market, new Vector2(0.05f, -1f), 24f, 9.2f, MarketLevel, 2.6f, 1.6f, Mat0, StiltParts.Nipa, false, false, 7321, new SettlementHousehold("market", "the water market", false, CottageTrade.Fisher, Standing.Middle), VillageWalling.Limewash, StiltQuarterKit.Market), MarketSteps, 0));
         var front = (new Vector2(207.6f, 251.9f) - StiltGround.TemplePool).normalized;
-        p.buildings.Add((new SettlementBuilding(StiltGround.TemplePool, front, StiltQuarterKit.TempleDeep, StiltQuarterKit.TempleDeep, w + TempleLift, 3.05f, 13.4f, StiltParts.Shell, StiltParts.Nipa, false, false, 7411, new SettlementHousehold("temple", "the tide temple", false, CottageTrade.Fisher, Standing.High), VillageWalling.Limewash, StiltQuarterKit.Temple), TideWalk, 0));
+        p.buildings.Add((new SettlementBuilding(StiltGround.TemplePool, front, StiltQuarterKit.TempleDeep, StiltQuarterKit.TempleDeep, w + TempleLift, 3.05f, 15.6f, StiltParts.Shell, StiltParts.Nipa, false, false, 7411, new SettlementHousehold("temple", "the tide temple", false, CottageTrade.Fisher, Standing.High), VillageWalling.Limewash, StiltQuarterKit.Temple), TideWalk, 0));
         return p;
     }
 

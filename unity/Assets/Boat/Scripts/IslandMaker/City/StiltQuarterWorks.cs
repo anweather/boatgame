@@ -34,10 +34,11 @@ public static class StiltQuarterWorks
     public static List<(KitRecipe recipe, Vector3 corner, float turn)> Of(StiltQuarterPlan plan)
     {
         var all = new List<Laid>();
-        foreach (var w in plan.ways) all.AddRange(Boards(w));
+        foreach (var w in plan.ways) all.AddRange(Boards(plan, w));
         all.AddRange(Lamps(plan));
         all.AddRange(Gate(plan));
         all.AddRange(Harbour(plan));
+        all.AddRange(Waterfront(plan));
         all.AddRange(Canoes(plan));
         all.AddRange(Stalls(plan));
         all.AddRange(Overhead(plan));
@@ -47,8 +48,27 @@ public static class StiltQuarterWorks
         return all.Where(l => l.recipe.near.Count > 0).Select(l => l.Placed).ToList();
     }
 
-    static IEnumerable<Laid> Boards(StiltWay w)
+    static bool Covered(StiltQuarterPlan plan, StiltWay w, Vector2 p, float past)
     {
+        foreach (var o in plan.ways)
+        {
+            if (o == w) break;
+            if (o.Nearest(p, out float s) < o.half - past && Mathf.Abs(o.At(s).level - w.At(Along(w, p)).level) < 0.3f) return true;
+        }
+        var market = plan.buildings.First(b => b.building.kit == StiltQuarterKit.Market).building;
+        var d = p - market.at;
+        return Mathf.Abs(Vector2.Dot(d, market.Across)) < market.wide * 0.5f - past && Mathf.Abs(Vector2.Dot(d, market.front)) < market.deep * 0.5f - past;
+    }
+
+    static float Along(StiltWay w, Vector2 p)
+    {
+        w.Nearest(p, out float s);
+        return s;
+    }
+
+    static IEnumerable<Laid> Boards(StiltQuarterPlan plan, StiltWay w)
+    {
+        int rank = plan.ways.IndexOf(w);
         int chunks = Mathf.Max(1, Mathf.RoundToInt(w.Length / Chunk)), seed = w.name.Sum(ch => ch) * 17, k = 0;
         bool runner = w.kind is StiltWayKind.Quay or StiltWayKind.Walk, narrow = w.kind == StiltWayKind.Low;
         float each = w.Length / chunks;
@@ -68,6 +88,8 @@ public static class StiltQuarterWorks
                 float y = slope ? Mathf.Ceil(level / 0.17f - 0.001f) * 0.17f : level - 0.012f * U(seed, k, 5301);
                 y = Mathf.Min(y, Mathf.Max(w.At(s - 0.6f).level, w.At(s + 0.6f).level));
                 var side = new Vector2(-along.y, along.x);
+                if (Covered(plan, w, at, 0.12f) && Covered(plan, w, at + side * w.half, 0.05f) && Covered(plan, w, at - side * w.half, 0.05f)) continue;
+                y -= 0.0025f * rank;
                 float a = w.half + 0.09f * U(seed, k, 5303), b = w.half + 0.09f * U(seed, k, 5305), thick = slope ? 0.1f : StiltParts.Board;
                 var mid = laid.In(at + side * ((a - b) * 0.5f), y - thick * 0.5f);
                 r.Add(SolidShape.Box, narrow ? StiltParts.Pale : StiltParts.BoardLook(seed, k, w.kind == StiltWayKind.Lane ? 0.3f : 0.13f), mid, new Vector3(a + b, thick, each / n - 0.016f), Quaternion.LookRotation(new Vector3(along.x, 0f, along.y), Vector3.up));
@@ -79,7 +101,7 @@ public static class StiltQuarterWorks
                         float e = Mathf.Min(to, s + 1.98f);
                         var p = w.At(s);
                         var q = w.At(e);
-                        if (Mathf.Abs(p.level - q.level) > 0.05f) continue;
+                        if (Mathf.Abs(p.level - q.level) > 0.05f || w.kind == StiltWayKind.Walk && (OnAWay(plan, p.at, -0.6f, w) || OnAWay(plan, q.at, -0.6f, w))) continue;
                         var side = new Vector2(-p.along.y, p.along.x);
                         for (int j = 0; j < 2; j++)
                         {
@@ -93,6 +115,7 @@ public static class StiltQuarterWorks
                 float s = from + (i + 0.5f) * each / bents;
                 var (at, along, level) = w.At(s);
                 var side = new Vector2(-along.y, along.x);
+                if (Covered(plan, w, at, 0.2f)) continue;
                 float lid = level - StiltParts.Board - 0.1f;
                 r.Begin(KitPart.Beam, Mangrove);
                 StiltParts.Bar(r, Mangrove, laid.In(at - side * (w.half + 0.22f), lid), laid.In(at + side * (w.half + 0.22f), lid), 0.18f);
@@ -233,6 +256,73 @@ public static class StiltQuarterWorks
         }
     }
 
+    static IEnumerable<Laid> Waterfront(StiltQuarterPlan plan)
+    {
+        var quay = plan.Way(StiltQuarter.Quay);
+        foreach (var (s, high, seed) in new[] { (17.5f, 11.5f, 441), (39f, 9.6f, 442), (62f, 10.6f, 443) })
+        {
+            var (at, along, level) = quay.At(s);
+            var p = at - new Vector2(-along.y, along.x) * (quay.half + 0.05f);
+            var laid = new Laid("landing mast", p, seed);
+            StiltParts.Stilt(laid.recipe, laid.In(p, Mud(p.x, p.y) - 0.5f), laid.In(p, level), 0.3f, 0f, seed);
+            StiltParts.Pennant(laid.recipe, laid.In(p, level - 0.1f), high, new Vector2(0.95f, 0.3f), seed % 2 == 0 ? CityLooks.Madder : Tannin, seed);
+            yield return laid;
+        }
+        var nets = quay.At(21f);
+        var drying = new Laid("quay net rack", nets.at, 451);
+        {
+            var side = new Vector2(-nets.along.y, nets.along.x);
+            Vector2 a = nets.at - side * 2.7f - nets.along * 2.6f, b = nets.at - side * 2.7f + nets.along * 2.6f;
+            foreach (var p in new[] { a, Vector2.Lerp(a, b, 0.5f), b }) KitParts.Post(drying.recipe, StiltParts.GreyPole, drying.In(p, nets.level - 0.3f), 2.7f, 0.14f);
+            StiltParts.Bar(drying.recipe, StiltParts.GreyPole, drying.In(a, nets.level + 2.25f), drying.In(b, nets.level + 2.32f), 0.1f);
+            StiltParts.Netted(drying.recipe, drying.In(a, nets.level + 2.25f), drying.In(b, nets.level + 2.3f), 1.75f, 0.1f, 5, 0.3f);
+        }
+        yield return drying;
+        var mend = quay.At(66f);
+        var mending = new Laid("canoe on trestles", mend.at, 452);
+        {
+            var side = new Vector2(-mend.along.y, mend.along.x);
+            var at = mend.at - side * 2.35f;
+            foreach (float e in new[] { -1.5f, 1.5f })
+            {
+                var p = at + mend.along * e;
+                foreach (float k in new[] { -0.45f, 0.45f }) StiltParts.Bar(mending.recipe, StiltParts.GreyPole, mending.In(p + side * k, mend.level), mending.In(p - side * (k * 0.3f), mend.level + 0.75f), 0.1f);
+                StiltParts.Bar(mending.recipe, StiltParts.GreyPole, mending.In(p - side * 0.55f, mend.level + 0.66f), mending.In(p + side * 0.55f, mend.level + 0.66f), 0.1f);
+            }
+            StiltParts.Canoe(mending.recipe, mending.In(at, mend.level + 0.72f), StiltGroundTurn(mend.along), 5.6f, 453, true, StiltParts.GreyPole, false);
+            for (int k = 0; k < 9; k++) mending.recipe.Add(SolidShape.Box, StiltParts.Pale, mending.In(at + mend.along * (3.2f * (U(454, k, 5321) - 0.5f)) + side * (1.3f * (U(454, k, 5323) - 0.4f)), mend.level + 0.02f), new Vector3(0.16f, 0.03f, 0.07f), Quaternion.Euler(0f, 40f * k, 0f));
+        }
+        yield return mending;
+        foreach (var (x, z, turn, seed) in new[] { (230.6f, 142.7f, 91f, 461), (253.6f, 142.8f, 86f, 462) })
+        {
+            var p = new Vector2(x, z);
+            float y = plan.Afloat(p, 0.3f);
+            var laid = new Laid("trading boat", p, seed);
+            var r = laid.recipe;
+            var by = Quaternion.Euler(0f, turn, 0f);
+            Vector3 P(float along, float across, float up) => new Vector3(0f, y, 0f) + by * new Vector3(across, up, along);
+            StiltParts.Canoe(r, new Vector3(0f, y, 0f), turn, 10.5f, seed, true, seed == 461 ? Black : Mangrove, false, 0f, 2.3f);
+            foreach (float a in new[] { -2.2f, -0.4f, 1.4f })
+                foreach (float c in new[] { -0.75f, 0.75f }) StiltParts.Bar(r, Mangrove, P(a, c, 0.55f), P(a, c * 0.95f, 1.75f), 0.06f);
+            const int arcs = 6;
+            for (int k = 0; k < arcs; k++)
+            {
+                float t0 = Mathf.PI * k / arcs, t1 = Mathf.PI * (k + 1f) / arcs;
+                Vector3 e0 = P(-0.4f, 0.98f * Mathf.Cos(t0), 1.6f + 0.62f * Mathf.Sin(t0)), e1 = P(-0.4f, 0.98f * Mathf.Cos(t1), 1.6f + 0.62f * Mathf.Sin(t1));
+                for (int j = 0; j < 4; j++) StiltParts.Slat(r, (k + j) % 3 == 0 ? StiltParts.OldNipa : StiltParts.GreyNipa, e0 + by * new Vector3(0f, 0f, -1.65f + 1.1f * j), e1 + by * new Vector3(0f, 0f, -1.65f + 1.1f * j), 1.14f, 0.05f, e0 + e1 - 2f * P(-0.4f, 0f, 1.6f));
+            }
+            for (int k = 0; k < 6; k++)
+            {
+                var g = P(2.3f + 0.42f * (k % 3), 0.35f * (k / 3 * 2 - 1), 0.42f);
+                if (k % 3 == 0) StiltParts.Jar(r, g, 0.46f, 0.66f, k == 0 ? Wax : CityLooks.OldPlank, Black, seed + k);
+                else StiltParts.Basket(r, g, 0.5f, 0.4f, k % 2 == 0 ? Shell : Tannin, seed + k);
+            }
+            StiltParts.Bar(r, Mangrove, P(-4.4f, 0.3f, 0.9f), P(-6.4f, 0.9f, -0.2f), 0.07f);
+            StiltParts.Line(r, P(5f, 0f, 1.2f), P(6.4f, 2.6f * (seed == 461 ? -1f : -1f), StiltQuarter.QuayLevel + 0.5f - y), 0.2f, 0.045f, 4);
+            yield return laid;
+        }
+    }
+
     static IEnumerable<Laid> Harbour(StiltQuarterPlan plan)
     {
         var quay = plan.Way(StiltQuarter.Quay);
@@ -245,7 +335,7 @@ public static class StiltQuarterWorks
             Mooring(laid, front, level + (k % 3 == 1 ? 1.75f : 0.95f), 300 + k, k % 3 == 1);
             yield return laid;
         }
-        foreach (var (s, off, seed) in new[] { (13.5f, -2.6f, 411), (29f, -2.9f, 412), (47.5f, -2.7f, 413), (70f, -1.2f, 414), (52.5f, 2.9f, 415) })
+        foreach (var (s, off, seed) in new[] { (10.5f, -2.6f, 411), (29.5f, -2.9f, 412), (47.5f, -2.8f, 413), (74f, -0.6f, 414), (53f, 2.9f, 415), (14f, 2.2f, 416), (32.2f, -3f, 417) })
         {
             var (at, along, level) = quay.At(s);
             var p = at + new Vector2(-along.y, along.x) * off;
@@ -275,6 +365,17 @@ public static class StiltQuarterWorks
         StiltParts.Lamp(r, new Vector3(0f, eaves + 0.9f, 1.4f), 1.1f, 428);
         StiltParts.Ladder(r, new Vector3(hw, high, -1.8f), new Vector3(hw + 0.7f, -1.5f, -1.8f), 0.8f, 0f, 429);
         yield return shade;
+        foreach (var name in new[] { StiltQuarter.RaftLane, StiltQuarter.LampRing })
+        {
+            var w = plan.Way(name);
+            float s = name == StiltQuarter.LampRing ? 0f : w.Length;
+            var (tail, along, level) = w.At(s);
+            var ahead = along * (s > 0f ? 1f : -1f);
+            var ferry = new Laid("ferry post", tail, 440 + (int)s);
+            Mooring(ferry, tail + ahead * 0.2f + new Vector2(-along.y, along.x) * (w.half + 0.15f), level + 1.7f, 440 + (int)s, true);
+            StiltParts.Ladder(ferry.recipe, ferry.In(tail, level), ferry.In(tail + ahead * 0.8f, Mud(tail.x + ahead.x, tail.y + ahead.y) - 0.1f), 0.9f, 0f, 441);
+            yield return ferry;
+        }
         var stage = plan.Way(StiltQuarter.Stage);
         var end = stage.At(stage.Length).at;
         var steps = new Laid("tide stair", end, 431);
@@ -313,7 +414,7 @@ public static class StiltQuarterWorks
             StiltParts.Line(laid.recipe, laid.In(tie, b.floor - 0.1f), laid.In(bow, plan.Afloat(at, 0.16f) + 0.75f), 0.25f, 0.03f, 4);
             yield return laid;
         }
-        foreach (var (x, z, turn, length) in new[] { (215f, 141.5f, 78f, 6.4f), (228.2f, 143.6f, 96f, 5.4f), (229f, 142.1f, 88f, 5.8f), (217.4f, 134.6f, 12f, 5.2f), (272.6f, 134f, 8f, 5.6f), (260.4f, 137f, 172f, 5.8f), (250f, 144f, 92f, 6.8f), (222f, 209f, 40f, 4.8f), (247.5f, 212.5f, 118f, 5f), (209.4f, 247f, 60f, 5.4f), (226.5f, 252f, 28f, 5f), (197f, 180.5f, 62f, 4.6f), (225f, 179.5f, 76f, 5f), (262f, 170.6f, 40f, 4.8f), (227f, 268.5f, 95f, 5.2f) })
+        foreach (var (x, z, turn, length) in new[] { (215f, 141.5f, 78f, 6.4f), (232f, 139.4f, 96f, 5.4f), (217.4f, 134.6f, 12f, 5.2f), (272.6f, 134f, 8f, 5.6f), (260.4f, 137f, 172f, 5.8f), (222f, 209f, 40f, 4.8f), (247.5f, 212.5f, 118f, 5f), (209.4f, 247f, 60f, 5.4f), (226.5f, 252f, 28f, 5f), (197f, 180.5f, 62f, 4.6f), (225f, 179.5f, 76f, 5f), (262f, 170.6f, 40f, 4.8f), (227f, 268.5f, 95f, 5.2f) })
         {
             var at = new Vector2(x, z);
             if (!InABuilding(plan, at, 0.5f)) yield return Canoe(plan, at, turn, length, 600 + (int)(x * 3f + z));
@@ -349,7 +450,7 @@ public static class StiltQuarterWorks
             {
                 foreach (float a in new[] { 0.75f, 1.75f })
                     foreach (float c in new[] { -0.36f, 0.36f }) StiltParts.Bar(r, Mangrove, P(a, c, 0.4f), P(a, c, 1.65f), 0.045f);
-                foreach (float c in new[] { -1f, 1f }) StiltParts.Slat(r, n % 2 == 0 ? Mat : Nipa, P(1.25f, 0f, 1.98f), P(1.25f, c * 0.72f, 1.52f), 1.5f, 0.05f, Vector3.up);
+                foreach (float c in new[] { -1f, 1f }) StiltParts.Slat(r, n % 2 == 0 ? Mat : StiltParts.GreyNipa, P(1.25f, 0f, 1.98f), P(1.25f, c * 0.72f, 1.52f), 1.5f, 0.05f, Vector3.up);
             }
             StiltParts.Line(r, P(length * 0.46f, 0f, 0.95f), laid.In(at - market.front * (side * 0.85f) + market.Across * (length * 0.4f), StiltQuarter.MarketLevel), 0.12f, 0.03f, 3);
             yield return laid;
@@ -361,7 +462,7 @@ public static class StiltQuarterWorks
         var lane = plan.Way(StiltQuarter.Needle);
         string[] cloths = { Tannin, CityLooks.OldLimewash, CityLooks.Madder, Tannin };
         int n = 0;
-        for (float s = 4.4f; s < lane.Length - 3f; s += 3.3f, n++)
+        for (float s = 7.4f; s < lane.Length - 3f; s += 3.3f, n++)
         {
             var (at, along, level) = lane.At(s);
             var side = new Vector2(-along.y, along.x);
@@ -431,20 +532,20 @@ public static class StiltQuarterWorks
                 }
                 if (pick < 0.3f || name == StiltQuarter.NetLane && pick < 0.75f)
                 {
-                    foreach (var p in new[] { pa, pb }) KitParts.Post(r, Mangrove, p - Vector3.up * 0.3f, 2.45f, 0.13f);
-                    StiltParts.Bar(r, Mangrove, pa + Vector3.up * 2f, pb + Vector3.up * 2.08f, 0.09f);
+                    foreach (var p in new[] { pa, pb }) KitParts.Post(r, StiltParts.GreyPole, p - Vector3.up * 0.3f, 2.45f, 0.13f);
+                    StiltParts.Bar(r, StiltParts.GreyPole, pa + Vector3.up * 2f, pb + Vector3.up * 2.08f, 0.09f);
                     StiltParts.Netted(r, pa + Vector3.up * 2f, pb + Vector3.up * 2.05f, 1.35f, 0.12f, n);
                 }
                 else if (pick < 0.5f)
                 {
-                    foreach (var p in new[] { pa, pb }) KitParts.Post(r, Mangrove, p - Vector3.up * 0.3f, 2.3f, 0.12f);
-                    StiltParts.Bar(r, Mangrove, pa + Vector3.up * 1.92f, pb + Vector3.up * 1.92f, 0.08f);
+                    foreach (var p in new[] { pa, pb }) KitParts.Post(r, StiltParts.GreyPole, p - Vector3.up * 0.3f, 2.3f, 0.12f);
+                    StiltParts.Bar(r, StiltParts.GreyPole, pa + Vector3.up * 1.92f, pb + Vector3.up * 1.92f, 0.08f);
                     for (int k = 0; k < 3; k++) StiltParts.Hung(r, Vector3.Lerp(pa, pb, 0.06f + 0.31f * k) + Vector3.up * 1.9f, Vector3.Lerp(pa, pb, 0.32f + 0.31f * k) + Vector3.up * 1.9f, 1f + 0.35f * U(n, k, 5383), new[] { Tannin, CityLooks.Madder, CityLooks.OldLimewash }[(n + k) % 3], n + k, 0.03f, 4);
                 }
                 else if (pick < 0.72f)
                 {
-                    foreach (var p in new[] { pa, pb }) KitParts.Post(r, Mangrove, p - Vector3.up * 0.3f, 1.95f, 0.12f);
-                    foreach (float y in new[] { 0.95f, 1.6f }) StiltParts.Bar(r, Mangrove, pa + Vector3.up * y, pb + Vector3.up * y, 0.06f);
+                    foreach (var p in new[] { pa, pb }) KitParts.Post(r, StiltParts.GreyPole, p - Vector3.up * 0.3f, 1.95f, 0.12f);
+                    foreach (float y in new[] { 0.95f, 1.6f }) StiltParts.Bar(r, StiltParts.GreyPole, pa + Vector3.up * y, pb + Vector3.up * y, 0.06f);
                     for (int k = 0; k < 8; k++) StiltParts.Fish(r, Vector3.Lerp(pa, pb, 0.08f + 0.12f * k) + Vector3.up * (k % 2 == 0 ? 1.58f : 0.93f), 0.38f + 0.16f * U(n, k, 5385), StiltGroundTurn(o) + 30f * U(n, k, 5387), U(n, k, 5389) < 0.4f ? CityLooks.Smoked : CityLooks.Stockfish);
                 }
                 else if (pick < 0.88f) StiltParts.Rail(r, pa, pb, 0.9f, n);

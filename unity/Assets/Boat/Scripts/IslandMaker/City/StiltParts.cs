@@ -6,7 +6,7 @@ using UnityEngine;
 public static class StiltParts
 {
     public const string Mangrove = "stilt.mangrove", Black = "stilt.blackwood", Nipa = "stilt.nipa", Mud = "stilt.mud", Shell = "stilt.shell", Tannin = "stilt.tannin", Wax = "stilt.wax";
-    public const string OldNipa = CityLooks.OldThatch, Limed = CityLooks.OldLimewash, Mat = CityLooks.OldPlait, Pale = CityLooks.OldPlank;
+    public const string GreyNipa = "stilt.greynipa", OldNipa = "stilt.oldnipa", GreyPole = "stilt.greypole", Limed = CityLooks.OldLimewash, Mat = CityLooks.OldPlait, Pale = CityLooks.OldPlank;
     public const float Board = 0.17f, PlankWide = 0.29f;
 
     public static float U(int seed, int k, int salt) => 0.5f + 0.5f * KitNoise.Hash(seed, k, salt);
@@ -68,7 +68,11 @@ public static class StiltParts
         }
     }
 
-    public static string BoardLook(int seed, int k, float worn = 0.16f) => U(seed, k, 5111) < worn ? Pale : Black;
+    public static string BoardLook(int seed, int k, float worn = 0.16f)
+    {
+        float pick = U(seed, k, 5111);
+        return pick < worn ? Pale : pick < worn + 0.12f ? GreyPole : Black;
+    }
 
     public static void Deck(KitRecipe r, float x0, float z0, float x1, float z1, float top, bool acrossX, int seed, float worn = 0.16f, float past = 0.07f)
     {
@@ -173,10 +177,33 @@ public static class StiltParts
         public float TAt(float l) => Mathf.Clamp01((l - l0 + before) / (l1 + after - l0 + before));
     }
 
-    static string Thatched(int seed, float u, float v, int k, float age)
+    static string Lighter(string look) => look == OldNipa ? GreyNipa : look == GreyNipa ? Nipa : GreyNipa;
+
+    static string Darker(string look) => look == Nipa ? GreyNipa : OldNipa;
+
+    public static void Leafed(KitRecipe r, string look, Vector3 low, Vector3 high, Vector3 along, int seed, int k)
     {
-        float patch = 0.5f + 0.5f * KitNoise.Noise(u * 1.1f + seed * 3.7f, v * 3.1f, 5131) + 0.24f * (U(seed, k, 5133) - 0.5f);
-        return patch < age ? OldNipa : Nipa;
+        Tile(r, look == Nipa ? GreyNipa : OldNipa, low, high, along, 0.07f, 0.09f);
+        var up = (high - low).normalized;
+        float wide = along.magnitude;
+        var x = along / Mathf.Max(wide, 1e-4f);
+        var n = Vector3.Cross(up, x);
+        if (n.y < 0f) n = -n;
+        int leaves = Mathf.Max(2, Mathf.RoundToInt(wide / 0.24f));
+        for (int j = 0; j < leaves; j++)
+        {
+            int own = k * 7 + j;
+            float at = (j + 0.5f + 0.3f * (U(seed, own, 5241) - 0.5f)) / leaves - 0.5f, down = 0.03f + 0.15f * U(seed, own, 5243), pick = U(seed, own, 5245);
+            var foot = low + along * at - up * down + n * (0.075f + 0.035f * U(seed, own, 5247));
+            var skew = x * (0.09f * (U(seed, own, 5249) - 0.5f));
+            Slat(r, pick < 0.16f ? Lighter(look) : pick < 0.4f ? Darker(look) : look, foot, foot + (up + skew).normalized * 0.37f, wide / leaves * (0.86f + 0.3f * U(seed, own, 5251)), 0.035f, n);
+        }
+    }
+
+    public static string Thatched(int seed, float u, float v, int k, float age)
+    {
+        float patch = 0.5f + 0.42f * KitNoise.Noise(u * 0.5f + seed * 3.7f, v * 0.9f, 5131) + 0.5f * (U(seed, k, 5133) - 0.5f);
+        return age < 0.45f ? (patch < 0.3f + age ? GreyNipa : Nipa) : patch < age - 0.12f ? OldNipa : GreyNipa;
     }
 
     public static void Gabled(KitRecipe r, Roof f, int seed, float age = 0.4f, bool horns = true, float course = 0.44f, float strip = 0.82f)
@@ -192,17 +219,17 @@ public static class StiltParts
                     if (t1 - t0 < 1e-3f) continue;
                     float v0 = Mathf.Max(0f, (float)c / rows - 0.05f / slope * U(seed, k, 5135)), v1 = Mathf.Min(1f, (c + 1.45f) / rows), t = (t0 + t1) * 0.5f, m = (v0 + v1) * 0.5f;
                     var along = (f.At(side, m, t1) - f.At(side, m, t0)) * 1.04f;
-                    Tile(r, Thatched(seed + side, t * run, (float)c / rows * slope * 0.4f, k, age), f.At(side, v0, t), f.At(side, v1, t), along, 0.085f, 0.09f + 0.03f * U(seed, k, 5136));
+                    Leafed(r, Thatched(seed + side, t * run, (float)c / rows * slope * 0.4f, k, age), f.At(side, v0, t), f.At(side, v1, t), along, seed + side, k);
                 }
         for (int side = -1; side <= 1; side += 2)
         {
-            int teeth = Mathf.RoundToInt(run / 0.3f);
+            int teeth = Mathf.RoundToInt(run / 0.15f);
             for (int i = 0; i < teeth; i++)
             {
-                float t0 = (float)i / teeth, t1 = (i + 1f) / teeth, drop = 0.1f + 0.22f * U(seed * 3 + side, i, 5137);
+                float t0 = (float)i / teeth, t1 = (i + 1f) / teeth, drop = 0.08f + 0.2f * U(seed * 3 + side, i, 5137);
                 var a = f.At(side, 0.01f, (t0 + t1) * 0.5f);
                 var out_ = (f.At(side, 0f, 0.5f) - f.At(side, 0.1f, 0.5f)).normalized;
-                Slat(r, U(seed, i, 5138) < 0.5f ? OldNipa : Nipa, a, a + out_ * (drop * 0.5f) + Vector3.down * drop, 0.24f, 0.03f, out_);
+                Slat(r, U(seed, i, 5138) < 0.5f ? OldNipa : GreyNipa, a, a + out_ * (drop * 0.5f) + Vector3.down * drop, 0.1f + 0.07f * U(seed, i, 5139), 0.025f, out_);
             }
         }
         int caps = Mathf.Max(3, Mathf.RoundToInt(run / 0.62f));
@@ -210,11 +237,11 @@ public static class StiltParts
         {
             float t0 = (float)i / caps, t1 = (i + 1f) / caps, t = (t0 + t1) * 0.5f;
             var along = (f.At(1, 1f, t1) - f.At(1, 1f, t0)) * 1.12f;
-            for (int side = -1; side <= 1; side += 2) Tile(r, OldNipa, f.At(side, 0.84f, t) + Vector3.up * 0.07f, f.At(side, 1f, t) + Vector3.up * 0.13f, along, 0.09f, 0.1f);
+            for (int side = -1; side <= 1; side += 2) Leafed(r, age < 0.45f ? GreyNipa : OldNipa, f.At(side, 0.84f, t) + Vector3.up * 0.07f, f.At(side, 1f, t) + Vector3.up * 0.13f, along, seed + 91, i);
             if (i % 2 == 1) continue;
             var top = f.At(1, 1f, t) + Vector3.up * 0.2f;
             var across = f.alongZ ? Vector3.right : Vector3.forward;
-            Bar(r, Mangrove, top - across * 0.42f + Vector3.down * 0.12f, top + across * 0.42f + Vector3.up * 0.1f, 0.06f);
+            Bar(r, GreyPole, top - across * 0.42f + Vector3.down * 0.12f, top + across * 0.42f + Vector3.up * 0.1f, 0.06f);
         }
         r.Begin(KitPart.Beam, Mangrove);
         for (int end = 0; end < 2; end++)
@@ -253,13 +280,13 @@ public static class StiltParts
             }
             else Strip(l, mid - half, mid + half, y0, y1, k == 0 && band ? 0.06f : 0.035f + 0.008f * U(seed, k, 5141));
         }
-        Strip(Mangrove, mid - f.HalfAt(from, t), mid + f.HalfAt(from, t), from - 0.1f, from + 0.04f, 0.08f);
+        Strip(GreyPole, mid - f.HalfAt(from, t), mid + f.HalfAt(from, t), from - 0.1f, from + 0.04f, 0.08f);
         if (!hole) return;
         float h0 = from + 2f * row, h1 = from + 5f * row;
         if (f.HalfAt(h1, t) < 0.7f) return;
-        Strip(Mangrove, mid - 0.5f, mid + 0.5f, h0 - 0.04f, h0 + 0.05f, 0.08f);
-        Strip(Mangrove, mid - 0.5f, mid + 0.5f, h1 - 0.02f, h1 + 0.07f, 0.08f);
-        for (int k = -1; k <= 1; k++) Strip(Mangrove, mid + k * 0.21f - 0.03f, mid + k * 0.21f + 0.03f, h0, h1, 0.03f);
+        Strip(GreyPole, mid - 0.5f, mid + 0.5f, h0 - 0.04f, h0 + 0.05f, 0.08f);
+        Strip(GreyPole, mid - 0.5f, mid + 0.5f, h1 - 0.02f, h1 + 0.07f, 0.08f);
+        for (int k = -1; k <= 1; k++) Strip(GreyPole, mid + k * 0.21f - 0.03f, mid + k * 0.21f + 0.03f, h0, h1, 0.03f);
     }
 
     public static void Hat(KitRecipe r, Vector3 centre, Func<float, (float reach, float up)> line, int sides, float square, int seed, float age, float course = 0.5f, float strip = 0.95f, bool cap = true, int fringe = 0)
@@ -286,7 +313,7 @@ public static class StiltParts
                 var along = (On(v0, a1) - On(v0, a0)) * 1.05f;
                 Vector3 low = (On(v0, a0) + On(v0, a1)) * 0.5f, high = (On(v1, a0) + On(v1, a1)) * 0.5f;
                 low += (low - high).normalized * (0.1f * U(seed, k, 5151));
-                Tile(r, Thatched(seed, a * 2.2f, (float)c * course * 0.4f, k, age), low, high, along, 0.1f, 0.12f);
+                Leafed(r, Thatched(seed, a * 2.2f, (float)c * course * 0.4f, k, age), low, high, along, seed, k);
             }
         }
         for (int i = 0; i < fringe; i++)
@@ -294,7 +321,7 @@ public static class StiltParts
             float a = 2f * Mathf.PI * i / fringe, drop = 0.18f + 0.3f * U(seed, i, 5153);
             var p = On(0f, a);
             var way = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-            Slat(r, U(seed, i, 5154) < 0.5f ? OldNipa : Nipa, p, p + way * (drop * 0.35f) + Vector3.down * drop, 2f * Mathf.PI * line(0f).reach / fringe * 0.9f, 0.04f, way);
+            Slat(r, U(seed, i, 5154) < 0.5f ? OldNipa : GreyNipa, p, p + way * (drop * 0.35f) + Vector3.down * drop, 2f * Mathf.PI * line(0f).reach / fringe * (0.7f + 0.4f * U(seed, i, 5155)), 0.03f, way);
         }
         if (!cap) return;
         var tip = On(1f, 0f);
@@ -353,13 +380,22 @@ public static class StiltParts
         Solid(look, foot, top, 0f, a0, a1);
         if (worn > 0f)
         {
-            int n = Mathf.Max(2, Mathf.RoundToInt((a1 - a0) / 0.55f));
-            for (int k = 0; k < n; k++) Solid(Mud, foot, foot + worn * (0.55f + 0.9f * U(seed, k, 5161)), 0.025f, Mathf.Lerp(a0, a1, (float)k / n), Mathf.Lerp(a0, a1, (k + 1f) / n));
+            Solid(Mud, foot, foot + worn * 0.55f, 0.012f, a0, a1);
+            void Patch(float m, float y, float wide, float high, int k)
+            {
+                foreach (var h in holes)
+                    if (m + wide * 0.5f > h.x - 0.02f && m - wide * 0.5f < h.x + h.wide + 0.02f && y + high * 0.5f > h.y && y - high * 0.5f < h.y + h.high) return;
+                if (m - wide * 0.5f < a0 || m + wide * 0.5f > a1) return;
+                float at = plane + outward * (t + 0.004f + 0.006f * U(seed, k, 5166));
+                r.Add(SolidShape.Smooth, Mud, alongX ? new Vector3(m, y, at) : new Vector3(at, y, m), new Vector3(wide, 0.02f, high), (alongX ? Quaternion.identity : Quaternion.Euler(0f, 90f, 0f)) * Quaternion.Euler(90f, 0f, 0f));
+            }
+            int n = Mathf.Max(3, Mathf.RoundToInt((a1 - a0) / 0.34f));
             for (int k = 0; k < n; k++)
             {
-                if (U(seed, k, 5162) > 0.3f) continue;
-                float x = Between(a0 + 0.2f, a1 - 0.8f, U(seed, k, 5163)), y = Between(foot + 0.8f, top - 0.8f, U(seed, k, 5164));
-                Solid(Mud, y, y + 0.16f + 0.2f * U(seed, k, 5165), 0.02f, x, x + 0.3f + 0.35f * U(seed, k, 5166));
+                float m = Mathf.Lerp(a0, a1, (k + 0.3f + 0.4f * U(seed, k, 5161)) / n), wave = 0.5f + 0.5f * KitNoise.Noise(m * 0.8f + seed, seed * 0.37f, 5162);
+                float high = worn * (0.5f + 0.95f * wave + 0.3f * U(seed, k, 5163));
+                Patch(m, foot + worn * 0.52f, 0.42f + 0.55f * U(seed, k, 5164), 2f * Mathf.Min(high * 0.6f, worn * 0.5f), k);
+                if (U(seed, k, 5165) < 0.16f) Patch(m, Between(foot + worn * 1.3f, top - 0.6f, U(seed, k, 5167)), 0.2f + 0.45f * U(seed, k, 5168), 0.12f + 0.3f * U(seed, k, 5169), k + 50);
             }
         }
         if (band) Solid(Shell, top - 0.3f, top - 0.04f, 0.045f, a0, a1);
@@ -368,15 +404,16 @@ public static class StiltParts
     public static void Framed(KitRecipe r, bool alongX, float plane, int outward, Hole h, bool shutter, float prop, int seed, string mat = Mat)
     {
         Vector3 P(float a, float y, float o) => alongX ? new Vector3(a, y, plane + outward * o) : new Vector3(plane + outward * o, y, a);
-        r.Begin(KitPart.Beam, Mangrove);
+        r.Begin(KitPart.Beam, GreyPole);
         float x0 = h.x - 0.04f, x1 = h.x + h.wide + 0.04f, y0 = h.y, y1 = h.y + h.high;
-        Slat(r, Mangrove, P(x0, y0 - 0.06f, 0.05f), P(x0, y1 + 0.1f, 0.05f), 0.11f, 0.2f, P(0f, 0f, 1f) - P(0f, 0f, 0f));
-        Slat(r, Mangrove, P(x1, y0 - 0.06f, 0.05f), P(x1, y1 + 0.1f, 0.05f), 0.11f, 0.2f, P(0f, 0f, 1f) - P(0f, 0f, 0f));
-        Slat(r, Mangrove, P(x0 - 0.18f, y1 + 0.06f, 0.05f), P(x1 + 0.18f, y1 + 0.06f, 0.05f), 0.13f, 0.22f, P(0f, 0f, 1f) - P(0f, 0f, 0f));
+        Slat(r, GreyPole, P(x0, y0 - 0.06f, 0.05f), P(x0, y1 + 0.1f, 0.05f), 0.11f, 0.2f, P(0f, 0f, 1f) - P(0f, 0f, 0f));
+        Slat(r, GreyPole, P(x1, y0 - 0.06f, 0.05f), P(x1, y1 + 0.1f, 0.05f), 0.11f, 0.2f, P(0f, 0f, 1f) - P(0f, 0f, 0f));
+        Slat(r, GreyPole, P(x0 - 0.18f, y1 + 0.06f, 0.05f), P(x1 + 0.18f, y1 + 0.06f, 0.05f), 0.13f, 0.22f, P(0f, 0f, 1f) - P(0f, 0f, 0f));
         if (h.y < 0.3f) return;
-        Slat(r, Mangrove, P(x0 - 0.12f, y0 - 0.04f, 0.07f), P(x1 + 0.12f, y0 - 0.04f, 0.07f), 0.09f, 0.26f, P(0f, 0f, 1f) - P(0f, 0f, 0f));
+        r.Glow(SolidShape.Box, CityLooks.Glow, P(h.Middle, y0 + h.high * 0.5f, -0.1f), alongX ? new Vector3(h.wide, h.high, 0.02f) : new Vector3(0.02f, h.high, h.wide), Quaternion.identity);
+        Slat(r, GreyPole, P(x0 - 0.12f, y0 - 0.04f, 0.07f), P(x1 + 0.12f, y0 - 0.04f, 0.07f), 0.09f, 0.26f, P(0f, 0f, 1f) - P(0f, 0f, 0f));
         int bars = Mathf.Max(2, Mathf.RoundToInt(h.wide / 0.22f));
-        for (int k = 1; k < bars; k++) Bar(r, Mangrove, P(Mathf.Lerp(x0, x1, (float)k / bars), y0, 0f), P(Mathf.Lerp(x0, x1, (float)k / bars), y1, 0f), 0.05f);
+        for (int k = 1; k < bars; k++) Bar(r, GreyPole, P(Mathf.Lerp(x0, x1, (float)k / bars), y0, 0f), P(Mathf.Lerp(x0, x1, (float)k / bars), y1, 0f), 0.05f);
         if (!shutter) return;
         float a = prop * Mathf.Deg2Rad, l = h.high + 0.12f;
         Vector3 top = P(h.Middle, y1 + 0.05f, 0.16f), foot = P(h.Middle, y1 + 0.05f - l * Mathf.Cos(a), 0.16f + l * Mathf.Sin(a));
@@ -385,17 +422,17 @@ public static class StiltParts
         foreach (float s in new[] { -1f, 0f, 1f })
         {
             var shift = P(s * (h.wide * 0.5f + 0.06f), 0f, 0f) - P(0f, 0f, 0f);
-            Bar(r, Mangrove, top + shift + normal * 0.045f, foot + shift + normal * 0.045f, 0.045f);
+            Bar(r, GreyPole, top + shift + normal * 0.045f, foot + shift + normal * 0.045f, 0.045f);
         }
-        if (prop > 14f) Bar(r, Mangrove, P(h.x + h.wide * (U(seed, 1, 5171) < 0.5f ? 0.15f : 0.85f), y0, 0.12f), foot + (P(h.wide * 0.3f, 0f, 0f) - P(0f, 0f, 0f)), 0.04f);
+        if (prop > 14f) Bar(r, GreyPole, P(h.x + h.wide * (U(seed, 1, 5171) < 0.5f ? 0.15f : 0.85f), y0, 0.12f), foot + (P(h.wide * 0.3f, 0f, 0f) - P(0f, 0f, 0f)), 0.04f);
     }
 
-    public static void Canoe(KitRecipe r, Vector3 at, float turn, float length, int seed, bool eye = true, string look = Black, bool paddles = true, float roll = 0f)
+    public static void Canoe(KitRecipe r, Vector3 at, float turn, float length, int seed, bool eye = true, string look = Black, bool paddles = true, float roll = 0f, float wide = 1f)
     {
         r.Begin(KitPart.Tub, look);
         var by = Quaternion.Euler(0f, turn, 0f) * Quaternion.Euler(0f, 0f, roll);
         const int stations = 10;
-        float beam = 0.40f + 0.05f * U(seed, 1, 5181), deep = 0.44f;
+        float beam = (0.40f + 0.05f * U(seed, 1, 5181)) * wide, deep = 0.44f * (0.4f + 0.6f * wide);
         Vector3 P(float s, float a, float h)
         {
             float e = 2f * s - 1f, full = Mathf.Pow(Mathf.Max(0f, 1f - Mathf.Pow(Mathf.Abs(e), 2.6f)), 0.75f), keel = 0.36f * Mathf.Pow(Mathf.Abs(e), 5f), sheer = deep + 0.5f * Mathf.Pow(Mathf.Abs(e), 3.4f);
@@ -446,11 +483,11 @@ public static class StiltParts
 
     public static void LampPost(KitRecipe r, Vector3 foot, float high, Vector3 toward, int seed)
     {
-        KitParts.Post(r, Mangrove, foot, high, 0.15f);
+        KitParts.Post(r, GreyPole, foot, high, 0.15f);
         var arm = foot + Vector3.up * (high - 0.12f);
         var end = arm + toward.normalized * 0.75f + Vector3.up * 0.22f;
-        Bar(r, Mangrove, arm - toward.normalized * 0.2f, end, 0.08f);
-        Bar(r, Mangrove, foot + Vector3.up * (high - 0.65f), Vector3.Lerp(arm, end, 0.6f), 0.06f);
+        Bar(r, GreyPole, arm - toward.normalized * 0.2f, end, 0.08f);
+        Bar(r, GreyPole, foot + Vector3.up * (high - 0.65f), Vector3.Lerp(arm, end, 0.6f), 0.06f);
         r.Add(SolidShape.Round, Shell, foot + Vector3.up * (high * 0.62f), new Vector3(0.19f, 0.09f, 0.19f), Quaternion.identity);
         Lamp(r, end - toward.normalized * 0.05f, 0.55f, seed);
     }
@@ -467,10 +504,12 @@ public static class StiltParts
     public static void Jar(KitRecipe r, Vector3 foot, float wide, float high, string look, string lid, int seed)
     {
         r.Begin(KitPart.Tub, look);
-        r.Add(SolidShape.Round, look, foot + Vector3.up * (high * 0.18f), new Vector3(wide * 0.72f, high * 0.36f, wide * 0.72f), Quaternion.identity);
-        r.Add(SolidShape.Round, look, foot + Vector3.up * (high * 0.5f), new Vector3(wide, high * 0.42f, wide), Quaternion.Euler(0f, 22f * U(seed, 1, 5203), 0f));
-        r.Add(SolidShape.Round, look, foot + Vector3.up * (high * 0.8f), new Vector3(wide * 0.62f, high * 0.26f, wide * 0.62f), Quaternion.identity);
-        r.Add(SolidShape.Round, lid, foot + Vector3.up * (high * 0.96f), new Vector3(wide * 0.74f, high * 0.1f, wide * 0.74f), Quaternion.identity);
+        var turn = Quaternion.Euler(0f, 22f * U(seed, 1, 5203), 0f);
+        r.Add(SolidShape.Dome, look, foot + Vector3.up * (high * 0.25f), new Vector3(wide, high * 0.5f, wide), turn * Quaternion.Euler(180f, 0f, 0f));
+        r.Add(SolidShape.Dome, look, foot + Vector3.up * (high * 0.68f), new Vector3(wide, high * 0.4f, wide), turn);
+        r.Add(SolidShape.Smooth, look, foot + Vector3.up * (high * 0.86f), new Vector3(wide * 0.52f, high * 0.16f, wide * 0.52f), turn);
+        r.Add(SolidShape.Smooth, look, foot + Vector3.up * (high * 0.05f), new Vector3(wide * 0.56f, high * 0.1f, wide * 0.56f), turn);
+        r.Add(SolidShape.Smooth, lid, foot + Vector3.up * (high * 0.95f), new Vector3(wide * 0.64f, high * 0.07f, wide * 0.64f), turn);
     }
 
     public static void CrabPot(KitRecipe r, Vector3 at, float wide, float turn, int seed)
@@ -478,7 +517,7 @@ public static class StiltParts
         r.Begin(KitPart.Tub, Mat);
         var by = Quaternion.Euler(0f, turn, 0f);
         float high = wide * 0.62f;
-        for (int k = 0; k < 3; k++) r.Add(SolidShape.Round, Mangrove, at + Vector3.up * (high * (0.08f + 0.42f * k)), new Vector3(wide * (1f - 0.12f * k), 0.045f, wide * (1f - 0.12f * k)), by);
+        for (int k = 0; k < 3; k++) r.Add(SolidShape.Round, GreyPole, at + Vector3.up * (high * (0.08f + 0.42f * k)), new Vector3(wide * (1f - 0.12f * k), 0.045f, wide * (1f - 0.12f * k)), by);
         for (int k = 0; k < 8; k++)
         {
             float a = 6.283f * k / 8f;
@@ -501,6 +540,35 @@ public static class StiltParts
             Vector3 p = P((t0 + t1) * 0.5f), q = p + Vector3.down * low + side * swing;
             Slat(r, look, p, q, l / across * 1.02f, 0.025f, side);
         }
+    }
+
+    public static void Canopy(KitRecipe r, Vector3 a, Vector3 b, Vector3 c, Vector3 d, float sag, string look, int seed)
+    {
+        r.Begin(KitPart.Panel, look);
+        const int n = 6, m = 4;
+        Vector3 P(float u, float v) => Vector3.Lerp(Vector3.Lerp(a, b, u), Vector3.Lerp(d, c, u), v) + Vector3.down * (sag * 4f * Mathf.Min(u * (1f - u), v * (1f - v)) * 2f);
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < m; j++)
+            {
+                float u0 = (float)i / n, u1 = (i + 1f) / n, v0 = (float)j / m, v1 = (j + 1f) / m;
+                Vector3 p = (P(u0, v0) + P(u1, v0)) * 0.5f, q = (P(u0, v1) + P(u1, v1)) * 0.5f, x = P(u1, (v0 + v1) * 0.5f) - P(u0, (v0 + v1) * 0.5f), y = q - p;
+                Slat(r, look, p - y * 0.02f, q + y * 0.02f, x.magnitude * 1.03f, 0.025f, Vector3.Cross(y, x));
+            }
+        foreach (var (e, f) in new[] { (a, b), (d, c) }) Line(r, e, f, 0.02f, 0.03f, 2);
+    }
+
+    public static void Pennant(KitRecipe r, Vector3 foot, float high, Vector2 wind, string look, int seed)
+    {
+        r.Begin(KitPart.Post, Mangrove);
+        var top = foot + Vector3.up * high;
+        Bar(r, Mangrove, foot, foot + Vector3.up * (high * 0.55f), 0.24f);
+        Bar(r, Mangrove, foot + Vector3.up * (high * 0.55f), top, 0.15f);
+        for (int k = 0; k < 4; k++) r.Add(SolidShape.Round, k % 2 == 0 ? Shell : Black, foot + Vector3.up * (high * 0.5f + 0.24f * k), new Vector3(0.36f, 0.12f, 0.36f), Quaternion.identity);
+        r.Add(SolidShape.Cone, Shell, top + Vector3.up * 0.2f, new Vector3(0.26f, 0.5f, 0.26f), Quaternion.identity);
+        var way = new Vector3(wind.x, 0f, wind.y).normalized;
+        const int parts = 7;
+        Vector3 P(int k) => top + Vector3.down * (0.45f + 0.26f * k + 0.05f * k * k) + way * (0.12f + 0.62f * k) + Vector3.Cross(Vector3.up, way) * (0.16f * Mathf.Sin(k * 1.3f + seed));
+        for (int k = 0; k < parts; k++) Slat(r, look, P(k), P(k + 1), 0.8f * (1f - 0.8f * (k + 0.5f) / parts), 0.03f, Vector3.Cross(P(k + 1) - P(k), Vector3.up));
     }
 
     public static void Line(KitRecipe r, Vector3 a, Vector3 b, float sag, float thick = 0.028f, int parts = 6, string look = CityLooks.Rope)
@@ -541,13 +609,13 @@ public static class StiltParts
         for (int k = 0; k <= n; k++)
         {
             var p = Vector3.Lerp(a, b, (float)k / n);
-            KitParts.Post(r, Mangrove, p - Vector3.up * 0.2f, high + 0.24f + 0.08f * U(seed, k, 5221), 0.1f);
+            KitParts.Post(r, GreyPole, p - Vector3.up * 0.2f, high + 0.24f + 0.08f * U(seed, k, 5221), 0.1f);
         }
         for (int j = 0; j < rails; j++)
         {
             var up = Vector3.up * (high * (1f - 0.46f * j));
-            r.Begin(KitPart.Beam, Mangrove);
-            Bar(r, Mangrove, a + up, b + up + Vector3.up * (0.05f * (U(seed, j, 5223) - 0.5f)), j == 0 ? 0.085f : 0.06f);
+            r.Begin(KitPart.Beam, GreyPole);
+            Bar(r, GreyPole, a + up, b + up + Vector3.up * (0.05f * (U(seed, j, 5223) - 0.5f)), j == 0 ? 0.085f : 0.06f);
         }
     }
 

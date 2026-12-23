@@ -72,6 +72,33 @@ public sealed class Scene
         Water(eye);
         Scattered(eye);
         Blades(eye);
+        Glows(eye, reach);
+    }
+
+    void Glows(Vector2 eye, float reach)
+    {
+        var lamps = Skin("lamp glow", "", new Color(1f, 0.66f, 0.27f), 0f, true);
+        var panes = Skin("window glow", "", new Color(1f, 0.6f, 0.25f), 0f, true);
+        void Lit(KitRecipe r, Vector3 corner, Quaternion turn, float mirror)
+        {
+            foreach (var g in r.glows)
+            {
+                var at = g.at;
+                if (!float.IsNaN(mirror)) at.x = mirror - at.x;
+                at = corner + turn * at;
+                if (Vector2.Distance(eye, new Vector2(at.x, at.z)) > reach) continue;
+                if (g.shape != SolidShape.Box) Ball(lamps, at, g.size * 0.62f, 8);
+                else
+                {
+                    Vector3 up = Vector3.up * (g.size.y * 0.5f), side = turn * (g.size.x > g.size.z ? Vector3.right * (g.size.x * 0.5f) : Vector3.forward * (g.size.z * 0.5f)), n = Vector3.Cross(side, up).normalized;
+                    panes.Face(at - side - up, at + side - up, at + side + up, n, n, n);
+                    panes.Face(at - side - up, at + side + up, at - side + up, n, n, n);
+                }
+            }
+        }
+        foreach (var (recipe, corner, turn) in plan.pieces) Lit(recipe, corner, Quaternion.Euler(0f, turn, 0f), float.NaN);
+        foreach (var h in plan.buildings)
+            if (h.kit != null) Lit(SettlementKinds.Make(h, CottageDress.Below(h, ground.Height)), new Vector3(CottageDress.Corner(h).x, h.floor, CottageDress.Corner(h).y), Quaternion.Euler(0f, h.Turn, 0f), h.mirrored ? h.wide : float.NaN);
     }
 
     Plain Skin(string look, string paint, Color colour, float smoothness, bool twoSided = false)
@@ -113,9 +140,10 @@ public sealed class Scene
                 {
                     if (!Laid(i, j)) continue;
                     float x = (i + 0.5f) * step, z = (j + 0.5f) * step;
-                    float jog = Mathf.Min(0.45f, step * 1.5f);
+                    bool flats = ground.Palette.wet.g <= ground.Palette.wet.r && ground.Height(x, z) < ground.Water + 0.7f;
+                    float jog = flats ? 0f : Mathf.Min(0.45f, step * 1.5f);
                     var c = ground.Palette.Of(TestGrounds.LookAt(ground, x + jog * TestGround.Hash(i, j, 9105), z + jog * TestGround.Hash(i, j, 9107)));
-                    float grain = 1f + 0.1f * TestGround.Noise(x / 3f, z / 3f, 9101) + 0.08f * TestGround.Noise(x / 0.35f, z / 0.35f, 9102) + 0.05f * TestGround.Hash(i, j, 9103);
+                    float grain = 1f + 0.1f * TestGround.Noise(x / 3f, z / 3f, 9101) + 0.08f * TestGround.Noise(x / 0.35f, z / 0.35f, 9102) + (flats ? 0.012f : 0.05f) * TestGround.Hash(i, j, 9103);
                     colours[i - i0, j - j0] = new Color(c.r * grain, c.g * grain, c.b * grain);
                 }
             });
@@ -130,7 +158,8 @@ public sealed class Scene
                 for (int j = j0; j <= j1; j++)
                 {
                     if (!Laid(i, j)) continue;
-                    var s = Shade("ground", "Earth", colours[i - i0, j - j0], 0.05f);
+                    bool gleams = ground.Palette.wet.g <= ground.Palette.wet.r && heights[i - i0 + 1, j - j0 + 1] < ground.Water + 0.32f + 0.2f * TestGround.Noise(i * step / 2.5f, j * step / 2.5f, 9111);
+                    var s = Shade(gleams ? "wet ground" : "ground", "Earth", colours[i - i0, j - j0], gleams ? 0.62f : 0.05f);
                     s.Face(P(i, j), P(i + 1, j), P(i + 1, j + 1), N(i, j), N(i + 1, j), N(i + 1, j + 1));
                     s.Face(P(i, j), P(i + 1, j + 1), P(i, j + 1), N(i, j), N(i + 1, j + 1), N(i, j + 1));
                 }
@@ -140,7 +169,7 @@ public sealed class Scene
     void Water(Vector2 eye)
     {
         var s = Skin("water", "", new Color(0.17f, 0.25f, 0.28f), 0.9f);
-        foreach (var (from, to, step) in new[] { (0f, 60f, 0.5f), (59f, 1400f, 5f) })
+        foreach (var (from, to, step) in new[] { (0f, 66f, 0.5f), (57f, 1400f, 5f) })
         {
             int n = Mathf.CeilToInt(to / step), ox = Mathf.FloorToInt(eye.x / step), oz = Mathf.FloorToInt(eye.y / step);
             Vector3 P(int i, int j) => new(i * step, ground.Water, j * step);

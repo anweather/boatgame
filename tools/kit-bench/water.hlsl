@@ -1,4 +1,4 @@
-// The kit bench's stand-ins for what lies round a settlement, no game code: a clear sky from its horizon's colour to its zenith's with a glow about the sun (BenchSky), still water that mirrors the scene drawn upside down under it (BenchWater: the more the flatter it is seen, shaken by a few small ripples, brown where it is shallow), and a thin haze that grows with distance (BenchHaze). They are there to show a place's reflections and depth, not how the game's sea and air look.
+// The kit bench's stand-ins for what lies round a settlement, no game code: a clear sky from its horizon's colour to its zenith's with a glow about the sun (BenchSky), still water that mirrors the scene drawn upside down under it (BenchWater: the more the flatter it is seen, shaken by a few small ripples, brown where it is shallow), and a thin haze that grows with distance, with a soft bloom about lit lamps (BenchHaze). They are there to show a place's reflections and depth, not how the game's sea and air look.
 #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
 
@@ -59,6 +59,14 @@ float4 BenchHaze(Whole input) : SV_Target
 {
     float2 uv = input.positionCS.xy / _ScreenParams.xy;
     float3 c = SAMPLE_TEXTURE2D_LOD(_BenchLit, sampler_PointClamp, uv, 0).rgb;
+    if (_BenchFlip.z > 0.0)
+        for (int i = 1; i <= 96; i++)
+        {
+            float reach = pow(i / 96.0, 1.4) * 0.05, a = i * 2.39996;
+            float2 to = uv + float2(cos(a) * _ScreenParams.y / _ScreenParams.x, sin(a)) * reach;
+            float3 there = min(SAMPLE_TEXTURE2D_LOD(_BenchLit, sampler_PointClamp, saturate(to), 0).rgb, 12.0);
+            c += max(there - 1.0, 0.0) * (0.045 * exp(-reach * 70.0));
+        }
     float deep = SAMPLE_TEXTURE2D_LOD(_BenchFacings, sampler_PointClamp, uv, 0).w;
     if (deep <= 0.0) return float4(c, 1.0);
     float3 ray = BenchRay(uv);

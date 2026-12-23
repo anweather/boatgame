@@ -9,7 +9,7 @@ public static class StiltQuarterKit
     public const string Id = "stilt", House = "stilt house", Raft = "raft hut", Store = "stilt store", Shop = "market shop", Market = "water market", Temple = "tide temple";
     public static readonly string[] Kinds = { House, Raft, Store, Shop, Market, Temple };
     public const string Honey = "honey seller", Tanner = "tanner", Crab = "crab seller", Fishmonger = "fishmonger", Inn = "inn";
-    public const float FloorTop = 0f, DoorHigh = 2.02f, TallStep = 0.75f, LowStep = 0.16f, Flight = 0.95f, LookoutUp = 6.6f, TempleDeep = 21f;
+    public const float FloorTop = 0f, DoorHigh = 2.02f, TallStep = 0.75f, LowStep = 0.16f, Flight = 0.95f, LookoutUp = 7.9f, TempleDeep = 21f;
 
     const string Mangrove = StiltParts.Mangrove, Black = StiltParts.Black, Nipa = StiltParts.Nipa, Mud = StiltParts.Mud, Shell = StiltParts.Shell, Tannin = StiltParts.Tannin, Wax = StiltParts.Wax, Mat = StiltParts.Mat;
 
@@ -125,7 +125,7 @@ public static class StiltQuarterKit
             foreach (var p in holes) StiltParts.Framed(r, false, x, s == 0 ? -1 : 1, p, U(seed, s * 3 + (int)p.x, 6117) < 0.8f, 8f + 50f * U(seed, s + (int)p.x, 6119), seed + 5);
         }
         foreach (float x in new[] { x0, x1 })
-            foreach (float z in new[] { zf, (zf + zb) * 0.5f, zb }) KitParts.Post(r, Mangrove, new Vector3(x, 0f, z), top, 0.17f);
+            foreach (float z in new[] { zf, (zf + zb) * 0.5f, zb }) KitParts.Post(r, StiltParts.GreyPole, new Vector3(x, 0f, z), top, 0.17f);
         r.Begin(KitPart.Beam, Mangrove);
         foreach (float x in new[] { x0, x1 }) StiltParts.Bar(r, Mangrove, new Vector3(x, top, z0 + 0.15f), new Vector3(x, top, d - 0.3f), 0.18f);
         foreach (float z in new[] { zf, zb }) StiltParts.Bar(r, Mangrove, new Vector3(x0 - 0.45f, top + 0.02f, z), new Vector3(x1 + 0.45f, top + 0.02f, z), 0.16f);
@@ -137,10 +137,10 @@ public static class StiltQuarterKit
             float x = Mathf.Lerp(0.18f, w - 0.18f, (float)k / (posts - 1));
             if (Mathf.Abs(x - door) < 0.7f) x = door + (x < door ? -0.78f : 0.78f);
             float high = side ? low - 0.25f : top;
-            KitParts.Post(r, Mangrove, new Vector3(x, 0f, z0 + 0.16f), high, 0.14f);
+            KitParts.Post(r, StiltParts.GreyPole, new Vector3(x, 0f, z0 + 0.16f), high, 0.14f);
             r.Begin(KitPart.Beam, Mangrove);
             foreach (float s in new[] { -1f, 1f })
-                if (x + s * 0.45f > 0.05f && x + s * 0.45f < w - 0.05f) StiltParts.Bar(r, Mangrove, new Vector3(x, high - 0.5f, z0 + 0.16f), new Vector3(x + s * 0.45f, high - 0.02f, z0 + 0.16f), 0.07f);
+                if (x + s * 0.45f > 0.05f && x + s * 0.45f < w - 0.05f) StiltParts.Bar(r, StiltParts.GreyPole, new Vector3(x, high - 0.5f, z0 + 0.16f), new Vector3(x + s * 0.45f, high - 0.02f, z0 + 0.16f), 0.07f);
         }
         if (side)
         {
@@ -192,13 +192,13 @@ public static class StiltQuarterKit
             for (int i = 0; i < n; i++, k++)
             {
                 float v0 = (float)c / rows, v1 = Mathf.Min(1f, (c + 1.4f) / rows), xa = Mathf.Lerp(x0, x1, (float)i / n), xb = Mathf.Lerp(x0, x1, (i + 1f) / n), m = (xa + xb) * 0.5f;
-                StiltParts.Tile(r, 0.5f + 0.5f * KitNoise.Noise(m * 0.7f + seed, c * 0.8f, 6131) < age ? StiltParts.OldNipa : Nipa, new Vector3(m, Mathf.Lerp(low, high, v0), Mathf.Lerp(z0, z1, v0) - 0.08f * U(seed, k, 6133)), new Vector3(m, Mathf.Lerp(low, high, v1), Mathf.Lerp(z0, z1, v1)), new Vector3((xb - xa) * 1.03f, 0f, 0f), 0.08f, 0.09f);
+                StiltParts.Leafed(r, StiltParts.Thatched(seed, m, c * 0.18f, k, age), new Vector3(m, Mathf.Lerp(low, high, v0), Mathf.Lerp(z0, z1, v0) - 0.08f * U(seed, k, 6133)), new Vector3(m, Mathf.Lerp(low, high, v1), Mathf.Lerp(z0, z1, v1)), new Vector3((xb - xa) * 1.03f, 0f, 0f), seed, k);
             }
-        int teeth = Mathf.RoundToInt((x1 - x0) / 0.28f);
+        int teeth = Mathf.RoundToInt((x1 - x0) / 0.15f);
         for (int i = 0; i < teeth; i++)
         {
             float x = Mathf.Lerp(x0, x1, (i + 0.5f) / teeth), drop = 0.1f + 0.2f * U(seed, i, 6135);
-            StiltParts.Slat(r, U(seed, i, 6137) < 0.5f ? StiltParts.OldNipa : Nipa, new Vector3(x, low + 0.03f, z0), new Vector3(x, low - drop, z0 - 0.06f), 0.23f, 0.03f, Vector3.back);
+            StiltParts.Slat(r, U(seed, i, 6137) < 0.5f ? StiltParts.OldNipa : StiltParts.GreyNipa, new Vector3(x, low + 0.03f, z0), new Vector3(x, low - drop, z0 - 0.06f), 0.13f, 0.025f, Vector3.back);
         }
     }
 
@@ -334,8 +334,8 @@ public static class StiltQuarterKit
             for (int i = 0; i <= 5; i++)
             {
                 float z = Mathf.Lerp(z0, zb, i / 5f);
-                KitParts.Post(r, Mangrove, new Vector3(x + o * 0.05f, 0f, z), low, 0.22f);
-                KitParts.Post(r, Mangrove, new Vector3(x + o * 0.3f, low, z), top - low, 0.18f);
+                KitParts.Post(r, StiltParts.GreyPole, new Vector3(x + o * 0.05f, 0f, z), low, 0.22f);
+                KitParts.Post(r, StiltParts.GreyPole, new Vector3(x + o * 0.3f, low, z), top - low, 0.18f);
                 r.Add(SolidShape.Round, Black, new Vector3(x + o * 0.2f, low - 0.16f, z), new Vector3(0.24f, 1.5f, 0.24f), Quaternion.Euler(0f, 0f, 90f));
             }
         }
@@ -553,7 +553,7 @@ public static class StiltQuarterKit
             for (int i = 0; i < n; i++)
             {
                 float v0 = c / 5f, v1 = Mathf.Min(1f, (c + 1.4f) / 5f), m = Mathf.Lerp(-0.4f, w + 0.4f, (i + 0.5f) / n), za = Mathf.Lerp(d + 0.35f, zw + 0.3f, v0), zc = Mathf.Lerp(d + 0.35f, zw + 0.3f, v1), ya = Mathf.Lerp(top - 1.05f, top + 0.62f, v0), yc = Mathf.Lerp(top - 1.05f, top + 0.62f, v1);
-                StiltParts.Tile(r, U(seed, c * 20 + i, 6191) < 0.4f ? StiltParts.OldNipa : Nipa, new Vector3(m, ya, za), new Vector3(m, yc, zc), new Vector3((w + 0.8f) / n * 1.03f, 0f, 0f), 0.08f, 0.09f);
+                StiltParts.Leafed(r, StiltParts.Thatched(seed, m, c * 0.2f, c * 20 + i, 0.5f), new Vector3(m, ya, za), new Vector3(m, yc, zc), new Vector3((w + 0.8f) / n * 1.03f, 0f, 0f), seed, c * 20 + i);
             }
         foreach (float x in new[] { x0, mid - 0.4f, x1 }) KitParts.Post(r, Mangrove, new Vector3(x, 0f, 0.2f), low + 0.2f, 0.15f);
         r.Begin(KitPart.Beam, Mangrove);
@@ -582,7 +582,7 @@ public static class StiltQuarterKit
 
     public static readonly (float x, float z, float wide, float deep, float eaves, float rise, bool along)[] Awnings =
     {
-        (-9.1f, 0.2f, 4.6f, 6.4f, 2.5f, 1.9f, true), (-3.6f, -1.6f, 4.8f, 3.7f, 2.35f, 1.35f, false), (3.9f, 1.5f, 5.2f, 4.0f, 2.7f, 1.75f, false), (9.3f, -0.4f, 4.4f, 5.8f, 2.4f, 1.6f, true),
+        (-9.1f, 0.2f, 4.6f, 6.4f, 2.5f, 2.3f, true), (-4.2f, -1.7f, 4.4f, 3.7f, 2.3f, 1.4f, false), (4.1f, 2f, 4.6f, 4.2f, 2.8f, 2.1f, false), (9.6f, -0.3f, 3.9f, 6.2f, 2.4f, 1.8f, true),
     };
 
     static void MarketOf(KitRecipe r, SettlementBuilding h, Func<Vector2, float> below, float sea)
@@ -613,6 +613,32 @@ public static class StiltQuarterKit
             else StiltParts.Hung(r, new Vector3(x0 + 0.2f, eaves - 0.05f, n == 2 ? z0 : z1), new Vector3(x1 - 0.2f, eaves - 0.05f, n == 2 ? z0 : z1), 0.55f, cloth, seed + n, 0.06f, 7);
             StiltParts.Lamp(r, new Vector3(cx, eaves + rise * 0.35f, cz), rise * 0.35f + 0.42f, seed + n);
             Spread(r, new Vector3(cx, 0f, cz), hx, hz, n, seed);
+            float edge = az > 0f ? z0 : z1;
+            for (int k = 0; k < 6; k++)
+            {
+                float x = Mathf.Lerp(x0 + 0.35f, x1 - 0.35f, k / 5f);
+                if (Mathf.Abs(x - mid) < 1.3f) continue;
+                if (n % 2 == 0) StiltParts.Fish(r, new Vector3(x, eaves - 0.12f, edge), 0.34f + 0.2f * U(seed, k + n * 9, 6221), 20f * k, k % 2 == 0 ? CityLooks.Smoked : CityLooks.Stockfish);
+                else
+                {
+                    StiltParts.Bar(r, CityLooks.Rope, new Vector3(x, eaves, edge), new Vector3(x, eaves - 0.3f, edge), 0.02f);
+                    r.Add(SolidShape.Dome, k % 2 == 0 ? Wax : Tannin, new Vector3(x, eaves - 0.38f, edge), new Vector3(0.2f, 0.22f, 0.2f), Quaternion.identity);
+                }
+            }
+        }
+        StiltParts.Canopy(r, new Vector3(mid - 1.5f, 3.35f, deep - 3.6f), new Vector3(mid + 2.2f, 3.6f, deep - 3.3f), new Vector3(mid + 1.7f, 3.75f, deep + 0.2f), new Vector3(mid - 1.7f, 3.45f, deep + 0.1f), 0.22f, Tannin, seed);
+        StiltParts.Canopy(r, new Vector3(mid + 6.1f, 3.05f, deep - 3.2f), new Vector3(mid + 7.6f, 3.0f, deep - 3.2f), new Vector3(mid + 7.6f, 2.9f, deep + 2.4f), new Vector3(mid + 6.1f, 3.1f, deep + 2.4f), 0.2f, CityLooks.Madder, seed + 1);
+        foreach (var (x, z) in new[] { (mid - 1.5f, deep - 3.6f), (mid + 2.2f, deep - 3.3f), (mid + 1.7f, deep + 0.2f), (mid - 1.7f, deep + 0.1f) }) KitParts.Post(r, Mangrove, new Vector3(x, -0.3f, z), 4f, 0.13f);
+        for (int k = 0; k < 9; k++)
+        {
+            float x = mid + new[] { -6.4f, -5.6f, -2.2f, 2.5f, 3.3f, 6.7f, 7.4f, 6.4f, -2.5f }[k] * scale, z = deep + new[] { 2.4f, 1.6f, 3.4f, -3.3f, -2.5f, 3.2f, 2.3f, -2.9f, 2.5f }[k];
+            switch (k % 4)
+            {
+                case 0: StiltParts.Basket(r, new Vector3(x, 0f, z), 0.78f, 0.44f, Wares[k % 4][0], seed + k); break;
+                case 1: StiltParts.Jar(r, new Vector3(x, 0f, z), 0.6f, 0.9f, k == 5 ? Wax : CityLooks.OldPlank, Black, seed + k); break;
+                case 2: StiltParts.Basket(r, new Vector3(x, 0f, z), 0.6f, 0.3f, Wares[k % 4][1], seed + k); StiltParts.Basket(r, new Vector3(x + 0.5f, 0f, z + 0.25f), 0.5f, 0.34f, null, seed + k); break;
+                default: StiltParts.CrabPot(r, new Vector3(x, 0f, z), 0.7f, 30f, seed + k); StiltParts.CrabPot(r, new Vector3(x + 0.1f, 0.43f, z), 0.62f, 60f, seed + k); break;
+            }
         }
         r.Door(mid, 2.4f, 2.2f, 0f, 0f);
         r.Threshold(new Vector3(mid - 1f, 0f, 0f), new Vector3(mid + 1f, 2.1f, 0.6f), 0f);
@@ -622,31 +648,61 @@ public static class StiltQuarterKit
         r.Block(SolidShape.Box, Black, new Vector3(0f, -0.2f, 0f), new Vector3(w, 0f, d));
     }
 
+    static readonly string[][] Wares =
+    {
+        new[] { CityLooks.Stockfish, Shell, CityLooks.Smoked }, new[] { Tannin, CityLooks.Madder, StiltParts.GreyNipa }, new[] { CityLooks.Madder, Wax, StiltParts.GreyNipa }, new[] { Shell, Tannin, CityLooks.Stockfish },
+    };
+
     static void Spread(KitRecipe r, Vector3 c, float hx, float hz, int which, int seed)
     {
-        for (int k = 0; k < 3; k++)
+        var wares = Wares[which % 4];
+        void Heap(float x, float z, int k)
         {
-            float x = c.x + (k - 1) * hx * 0.62f;
-            switch (which)
+            float pick = U(seed + which, k, 6211), size = 0.62f + 0.72f * U(seed + which, k, 6213);
+            var p = new Vector3(x + 0.34f * (U(seed + which, k, 6231) - 0.5f), 0f, z + 0.34f * (U(seed + which, k, 6233) - 0.5f));
+            if (pick < 0.42f) StiltParts.Basket(r, p, 0.62f * size, 0.36f * size, wares[k % 3], seed + k);
+            else if (pick < 0.6f) StiltParts.Jar(r, p, 0.46f * size, 0.66f * size, k % 3 == 0 ? Wax : CityLooks.OldPlank, Black, seed + k);
+            else if (pick < 0.78f)
             {
-                case 1:
-                    StiltParts.Jar(r, new Vector3(c.x - hx + 0.55f, 0f, c.z + (k - 1) * 1.2f), 0.55f, 0.72f, k == 1 ? Wax : CityLooks.OldPlank, Black, seed + k);
-                    StiltParts.Basket(r, new Vector3(c.x - hx + 1.25f, 0f, c.z + (k - 1) * 1.3f - 0.4f), 0.62f, 0.34f, k == 0 ? CityLooks.Madder : k == 1 ? Shell : Nipa, seed + k);
-                    break;
-                case 2:
-                    StiltParts.Basket(r, new Vector3(x, 0f, c.z - hz + 0.5f), 0.7f, 0.32f, k == 1 ? Tannin : CityLooks.Stockfish, seed + k);
-                    StiltParts.CrabPot(r, new Vector3(x + 0.4f, 0f, c.z - hz + 1.2f), 0.58f, 30f * k, seed + k);
-                    break;
-                case 3:
-                    r.Begin(KitPart.Panel, Mat);
-                    r.Box(Mat, new Vector3(x - 0.7f, 0f, c.z + hz - 1.5f), new Vector3(x + 0.6f, 0.02f, c.z + hz - 0.3f));
-                    for (int j = 0; j < 3; j++) r.Add(SolidShape.Round, new[] { Tannin, CityLooks.Madder, CityLooks.OldLimewash }[(j + k) % 3], new Vector3(x - 0.4f + 0.36f * j, 0.15f, c.z + hz - 0.9f), new Vector3(0.24f, 0.95f, 0.24f), Quaternion.Euler(90f, 8f * j, 0f));
-                    break;
-                default:
-                    r.Place(Piece(k == 1 ? "plank table" : "root stool"), c.x + hx - 0.9f, c.z + (k - 1) * 1.1f, 90f, 0f);
-                    break;
+                StiltParts.CrabPot(r, p, 0.56f * size, 40f * k, seed + k);
+                if (k % 2 == 0) StiltParts.CrabPot(r, p + Vector3.up * (0.36f * size), 0.5f * size, 70f * k, seed + k + 9);
+            }
+            else
+                for (int j = 0; j < 3; j++) r.Add(SolidShape.Round, j == 1 ? CityLooks.OldLimewash : wares[(j + 1) % 3] == Shell ? Tannin : wares[(j + 1) % 3], p + new Vector3(j == 2 ? 0.12f : 0.24f * j, 0.12f + (j == 2 ? 0.2f : 0f), 0f), new Vector3(0.23f, 0.85f, 0.23f), Quaternion.Euler(90f, 6f * j, 0f));
+        }
+        bool ends = which is 1 or 4;
+        float outer = which == 1 ? -1f : 1f;
+        int n = 0;
+        if (ends)
+        {
+            float x = c.x + outer * (hx - 0.5f);
+            for (float z = c.z - hz + 0.5f; z < c.z + hz - 0.3f; z += 0.72f, n++)
+            {
+                Heap(x + 0.1f * U(seed, n, 6215), z, n);
+                if (U(seed + which, n, 6217) < 0.55f) Heap(x - outer * (0.72f + 0.15f * U(seed, n, 6219)), z + 0.2f, n + 20);
+            }
+            r.Begin(KitPart.Plank, Black);
+            r.Box(Black, new Vector3(c.x - 0.45f - outer * 0.55f, 0.46f, c.z - 1.5f), new Vector3(c.x + 0.45f - outer * 0.55f, 0.55f, c.z + 1.5f));
+            foreach (float z in new[] { -1.2f, 1.2f }) r.Box(StiltParts.GreyPole, new Vector3(c.x - 0.36f - outer * 0.55f, 0f, c.z + z - 0.07f), new Vector3(c.x + 0.36f - outer * 0.55f, 0.46f, c.z + z + 0.07f));
+            for (int k = 0; k < 7; k++)
+            {
+                var p = new Vector3(c.x - outer * 0.55f + 0.2f * (k % 2 * 2 - 1), 0.55f, c.z - 1.25f + 0.41f * k);
+                if (k % 3 == 1) StiltParts.Jar(r, p, 0.24f, 0.34f, Wax, Black, seed + k);
+                else StiltParts.Basket(r, p, 0.36f, 0.16f, wares[k % 3], seed + k);
             }
         }
+        else
+        {
+            float side = which == 2 ? -1f : 1f, z = c.z + side * (hz - 0.5f);
+            for (float x = c.x - hx + 0.45f; x < c.x + hx - 0.3f; x += 0.74f, n++)
+            {
+                Heap(x, z + 0.1f * U(seed, n, 6215), n + 40);
+                if (U(seed + which, n, 6217) < 0.6f) Heap(x + 0.25f, z - side * (0.75f + 0.15f * U(seed, n, 6219)), n + 60);
+            }
+        }
+        r.Begin(KitPart.Panel, Mat);
+        r.Box(Mat, new Vector3(c.x - hx * 0.55f, 0f, c.z - hz * 0.4f), new Vector3(c.x + hx * 0.3f, 0.02f, c.z + hz * 0.45f));
+        r.Place(Piece("root stool"), c.x + (ends ? outer * 0.7f : -0.9f), c.z + (ends ? 0.9f : 0f), 40f, 0f);
     }
 
     static void TempleOf(KitRecipe r, SettlementBuilding h, Func<Vector2, float> below, float sea)
@@ -692,9 +748,9 @@ public static class StiltQuarterKit
             StiltParts.Stilt(r, On(a, out_ + 0.35f, g), head, main ? 0.4f : 0.28f, sea, seed + k, main);
             if (!main) continue;
             r.Begin(KitPart.Post, Mangrove);
-            StiltParts.Bar(r, Mangrove, On(a, out_, 0f), On(a, out_ - 0.25f, eaves + 0.5f), 0.34f);
+            StiltParts.Bar(r, Mangrove, On(a, out_, 0f), On(a, out_ - 0.25f, eaves + 0.05f), 0.34f);
             for (int m = 0; m < 4; m++) r.Add(SolidShape.Round, Shell, On(a, out_ + 0.32f - 0.02f * m, sea + 0.35f + 0.42f * m), new Vector3(0.45f, 0.07f, 0.45f), Quaternion.identity);
-            foreach (float s in new[] { -1f, 1f }) StiltParts.Bar(r, Mangrove, On(a, out_ - 0.15f, eaves - 0.75f), On(a + s * 5f, out_ - 0.22f, eaves + 0.25f), 0.12f);
+            foreach (float s in new[] { -1f, 1f }) StiltParts.Bar(r, Mangrove, On(a, out_ - 0.15f, eaves - 0.85f), On(a + s * 5f, out_ - 0.22f, eaves - 0.05f), 0.12f);
         }
         for (int k = 0; k < 8; k++)
         {
@@ -707,12 +763,20 @@ public static class StiltQuarterKit
         r.Begin(KitPart.Beam, Mangrove);
         for (int k = 0; k < 12; k++)
         {
-            StiltParts.Bar(r, Mangrove, On(30f * k + 7.5f, reach - 0.7f, eaves + 0.42f), On(30f * k + 37.5f, reach - 0.7f, eaves + 0.42f), 0.24f);
+            StiltParts.Bar(r, Mangrove, On(30f * k + 7.5f, reach - 0.7f, eaves - 0.02f), On(30f * k + 37.5f, reach - 0.7f, eaves - 0.02f), 0.22f);
             StiltParts.Bar(r, Mangrove, On(30f * k + 7.5f, reach - 0.35f, -0.45f), On(30f * k + 37.5f, reach - 0.35f, -0.45f), 0.24f);
-            StiltParts.Bar(r, Mangrove, On(30f * k + 7.5f, reach - 0.55f, eaves + 0.42f), On(30f * k + 7.5f, 4.1f, LookoutUp + 0.05f), 0.15f);
         }
         float skirt = reach + 1.35f;
-        StiltParts.Hat(r, c + Vector3.up * (eaves - 0.45f), v => (Mathf.Lerp(skirt, 3.75f, 1f - Mathf.Pow(1f - v, 1.25f)), (LookoutUp - eaves + 0.25f) * (0.52f * v + 0.48f * v * v)), 32, 0f, seed, 0.38f, 0.55f, 1.05f, false, 96);
+        (float reach, float up) Low(float v) => (Mathf.Lerp(skirt, 3.75f, 1f - Mathf.Pow(1f - v, 1.3f)), (LookoutUp - eaves + 0.25f) * (0.42f * v + 0.58f * v * v));
+        StiltParts.Hat(r, c + Vector3.up * (eaves - 0.45f), Low, 32, 0f, seed, 0.38f, 0.55f, 1.05f, false, 420);
+        r.Begin(KitPart.Beam, StiltParts.GreyPole);
+        for (int k = 0; k < 24; k++)
+            for (int m = 0; m < 6; m++)
+            {
+                var (a0, u0) = Low(0.03f + 0.155f * m);
+                var (a1, u1) = Low(0.03f + 0.155f * (m + 1f));
+                StiltParts.Bar(r, StiltParts.GreyPole, On(15f * k + 7.5f, a0, eaves - 0.45f + u0 + 0.2f), On(15f * k + 7.5f, a1, eaves - 0.45f + u1 + 0.2f), 0.09f);
+            }
         const int sides = 16;
         for (int k = 0; k < sides; k++)
         {
@@ -735,14 +799,14 @@ public static class StiltQuarterKit
             }
         }
         float upper = LookoutUp + 2.75f, crown = h.eaves + h.rise - upper;
-        StiltParts.Hat(r, c + Vector3.up * (upper - 0.35f), v => (4.75f * Mathf.Pow(1f - 0.965f * v, 1.5f), crown * (0.55f * v + 0.45f * v * v)), 20, 0f, seed + 3, 0.3f, 0.52f, 0.95f, true, 64);
+        StiltParts.Hat(r, c + Vector3.up * (upper - 0.35f), v => (4.75f * Mathf.Pow(1f - 0.965f * v, 1.5f), crown * (0.55f * v + 0.45f * v * v)), 20, 0f, seed + 3, 0.3f, 0.52f, 0.95f, true, 330);
         r.Begin(KitPart.Beam, Mangrove);
         for (int k = 0; k < 8; k++) StiltParts.Bar(r, Mangrove, On(45f * k + 22.5f, 3.1f, upper + 0.15f), On(45f * k + 67.5f, 3.1f, upper + 0.15f), 0.2f);
         var tip = c + Vector3.up * (upper + crown);
         KitParts.Post(r, Mangrove, tip - Vector3.up * 0.4f, 1.5f, 0.13f);
         StiltParts.Heron(r, tip + Vector3.up * 1.05f, 2.1f, 205f);
         int rungs = Mathf.RoundToInt(LookoutUp / 0.2f);
-        float climb = 5.2f;
+        float climb = 5.4f;
         r.Begin(KitPart.Stair, Black);
         for (int k = 1; k < rungs; k++)
         {
@@ -759,8 +823,8 @@ public static class StiltQuarterKit
             float a = 30f * k + 22.5f;
             if (Mathf.Abs(Mathf.DeltaAngle(a, 0f)) < 28f) continue;
             StiltParts.Rail(r, On(a - 14f, reach - 0.45f, 0f), On(a + 14f, reach - 0.45f, 0f), 0.95f, seed + k);
-            if (k % 2 == 0) StiltParts.Hung(r, On(a - 10f, reach - 0.75f, eaves + 0.2f), On(a + 10f, reach - 0.75f, eaves + 0.2f), 0.7f, k % 4 == 0 ? Tannin : CityLooks.Madder, seed + k, 0.12f, 6);
-            StiltParts.Lamp(r, On(a, reach - 0.9f, eaves + 0.35f), 0.5f, seed + k);
+            if (k % 2 == 0) StiltParts.Hung(r, On(a - 10f, reach - 0.75f, eaves - 0.12f), On(a + 10f, reach - 0.75f, eaves - 0.12f), 0.55f, k % 4 == 0 ? Tannin : CityLooks.Madder, seed + k, 0.12f, 6);
+            StiltParts.Lamp(r, On(a, reach - 0.9f, eaves - 0.05f), 0.4f, seed + k);
         }
         for (int k = 0; k < 10; k++)
         {
