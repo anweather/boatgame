@@ -131,7 +131,7 @@ public sealed class GiantTown
     public readonly List<Vector2> lights = new(), posts = new();
     readonly SettlementPlan settlement;
 
-    public const string Girths = "the girths", Shore = "the shore", Back = "the back", Hall = "the brow house", InnName = "the inn", Rope = "the rope walk", Scales = "the scale yard", Boats = "the boat yard", Fish = "the fish landing";
+    public const string Girths = "the girths", Shore = "the shore", Back = "the back", Hall = "the brow house", InnName = "the inn", Rope = "the rope walk", Scales = "the scale yard", Boats = "the boat yard", FishLanding = "the fish landing";
 
     public static bool Main(GiantStreet w) => w.kind is GiantWay.Arm or GiantWay.Nape or GiantWay.Spine || w.name == GiantLanding.ClimbName;
 
@@ -242,7 +242,7 @@ public sealed class GiantTown
         }
         Go(GiantHour.Noon, quay, market, 24f, true);
         Go(GiantHour.Noon, market, hall, 10f);
-        foreach (string from in new[] { Rope, Scales, Fish, Boats }.Where(w => Place(w) != null))
+        foreach (string from in new[] { Rope, Scales, FishLanding, Boats }.Where(w => Place(w) != null))
         {
             Go(GiantHour.Noon, Goal(from), quay, 8f, true);
             Go(GiantHour.Noon, Goal(from), market, 6f, true);

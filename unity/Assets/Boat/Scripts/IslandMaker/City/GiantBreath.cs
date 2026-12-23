@@ -6,7 +6,7 @@ using UnityEngine;
 // The giant landing's giant alive, as numbers (docs/design/studies/city-from-ground/quarters/giant/alive.md): its breath (how far the back rises, how slowly, and how much of it each place feels: most on the chest under the girths, a little on the arm, none at the hand, the head or the floating quay), what that does to a rope, a house, a lamp and the gangway, the spout from the blowhole, its own nostril, and the signs before it (D2: the breath drawn deeper and held, the water sinking in the well, the garlands leaning in), and the eye that opens once a day at the giant's hour. All of it is a sum of the clock, the same every day: nothing is rolled. Seconds are the game's own.
 public static class GiantBreath
 {
-    public const float In = 10f, Held = 2f, Out = 11f, Rest = 3f, Period = In + Held + Out + Rest, Rise = 0.8f;
+    public const float In = 10f, Held = 2f, Out = 11f, Lull = 3f, Period = In + Held + Out + Lull, Rise = 0.8f;
     public const int SpoutEvery = 14;
     public const float SpoutAfter = In + 6f, SpoutLasts = 5f, DeepShare = 1.3f, WellSinks = 0.7f, SpoutHigh = 15f;
     public const float Day = 1200f, EyeAt = Day * 13.5f / 24f, EyeStirs = 8f, EyeOpens = 7f, EyeLooks = 13f, EyeShuts = 10f, EyeWide = 0.85f;

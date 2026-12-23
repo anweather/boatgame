@@ -51,7 +51,7 @@ public class GiantTownTests
     {
         var works = town.homes.SelectMany(h => h.works).ToList();
         Assert.Less(works.Count(w => w == GiantHousehold.Home), works.Count / 3f);
-        foreach (string work in new[] { GiantTown.Rope, GiantTown.Scales, GiantTown.Boats, GiantTown.Fish }) CollectionAssert.Contains(works, work);
+        foreach (string work in new[] { GiantTown.Rope, GiantTown.Scales, GiantTown.Boats, GiantTown.FishLanding }) CollectionAssert.Contains(works, work);
     }
 
     [Test]
