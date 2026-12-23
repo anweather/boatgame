@@ -225,6 +225,8 @@ public sealed class VillageLife
 
     public Vector3 Middle(LivePerson p, LiveNow n) => n.at + Vector3.up * (n.walks || n.act.posture is Posture.Stand or Posture.Own or Posture.Go && n.act.movesSeat < 0f ? p.frame.height * EyeHigh : p.frame.height * (n.act.Seated ? 0.44f : 0.4f) + (n.act.Seated ? n.seat : 0f));
 
+    public LiveNow Where(LivePerson p, float t) => Body(p, t);
+
     public LiveNow Now(LivePerson p, float t)
     {
         var n = Body(p, t);
