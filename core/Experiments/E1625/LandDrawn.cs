@@ -113,9 +113,9 @@ public sealed class LandDrawn
     void Rocks()
     {
         var clock = 0;
-        void Put(DoorRockSkin skin)
+        void Put(DoorRockSkin skin, int fineness = DoorRock.Levels)
         {
-            var shell = DoorRock.Shell(skin);
+            var shell = DoorRock.Shell(skin, fineness);
             int first = vertices.Count / 8;
             for (int k = 0; k < shell.vertices.Length; k++) Vertex(shell.vertices[k], shell.normals[k], shell.marks[k] + 0.9f * shell.open[k] / 255f, Rock);
             foreach (int t in shell.triangles) triangles.Add((uint)(first + t));
@@ -127,7 +127,7 @@ public sealed class LandDrawn
             foreach (var c in rock.cubes)
             {
                 int level = rockLevel >= 0 ? rockLevel : DoorRock.LevelAt(c, eye);
-                if (c.levels[level].Faces > 0) Put(c.levels[level]);
+                if (c.levels[level].Faces > 0) Put(c.levels[level], level);
             }
         Console.WriteLine($"rock: {clock} faces");
         foreach (var s in rock.stones)

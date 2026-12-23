@@ -150,7 +150,7 @@ public sealed class DoorCliffs : IBrokenRock
 
     public static CliffPiece PieceOf(DoorRockSkin skin, CliffKey key)
     {
-        var shell = DoorRock.Shell(skin);
+        var shell = DoorRock.Shell(skin, DoorChunks.Fineness(key));
         var corners = new CliffPiece.Corner[shell.vertices.Length];
         var piece = new CliffPiece { key = key, raw = skin.Faces, lo = Vector3.one * float.MaxValue, hi = Vector3.one * float.MinValue };
         for (int k = 0; k < corners.Length; k++)

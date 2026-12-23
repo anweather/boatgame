@@ -144,7 +144,8 @@ public class DoorInRockTests
     public void WhatIsKeptReadsBack()
     {
         var (at, tris) = Sheet(60, 1f, (x, z) => 20f + 3f * Shaping.Noise(x / 9f, z / 9f, 5));
-        var light = new DoorLight(new[] { new DoorPiece { at = at, tris = tris, look = Enumerable.Repeat((byte)65, tris.Length / 3).ToArray() } }, _ => { });
+        var sheet = new[] { new DoorPiece { at = at, tris = tris, look = Enumerable.Repeat((byte)65, tris.Length / 3).ToArray() } };
+        var light = new DoorLight(sheet, sheet, _ => { });
         var stone = DoorStones.Of(5, 3f);
         stone.at = new Vector3(10f, 25f, 12f);
         var read = DoorRock.Of(light.Packed(field.Value.big, new[] { stone }));

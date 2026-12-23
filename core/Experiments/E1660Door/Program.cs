@@ -54,14 +54,16 @@ public static class E1660Program
         if (args[0] == "make")
         {
             var all = new DoorPiece[tiles.Count];
+            var plain = new DoorPiece[tiles.Count];
             int done = 0;
             Parallel.For(0, tiles.Count, new ParallelOptions { MaxDegreeOfParallelism = 4 }, k =>
             {
                 all[k] = bake.Kept(args[1], tiles[k].i, tiles[k].j, step, true);
+                plain[k] = bake.columns ? bake.Kept(args[1], tiles[k].i, tiles[k].j, step, true, true) : all[k];
                 if (System.Threading.Interlocked.Increment(ref done) % 12 == 0) Say($"{done} squares");
             });
             Say($"skinned, {all.Sum(p => (long)p.look.Length)} triangles, {all.Sum(p => p.stones.Count)} stones");
-            var light = new DoorLight(all, Say);
+            var light = new DoorLight(all, plain, Say);
             var bytes = light.Packed(field.big, all.SelectMany(p => p.stones));
             File.WriteAllBytes(Path.Combine(args[4], DoorRock.FileName), bytes);
             Say($"kept: {bytes.Length / 1048576f:0.0} MB");

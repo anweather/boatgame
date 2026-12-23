@@ -20,6 +20,7 @@ public sealed class DoorPiece
     public Vector3[] at;
     public int[] tris;
     public byte[] look;
+    public bool fine;
     public List<RockPiece> stones = new();
 }
 
@@ -171,22 +172,23 @@ public sealed class DoorBake
         say($"{all.Count} falls, {all.Sum(f => f.Item2):0} m3, {gone.Count} blocks gone, {loose.Count} loose stones");
     }
 
-    public DoorBody Body(int i, int j)
+    public DoorBody Body(int i, int j, bool plain = false)
     {
         var tree = Cut(i, j);
         var g = new bool[tree.leaves.Count];
         var went = new int[g.Length];
         for (int l = 0; l < g.Length; l++)
             if (gone.TryGetValue(tree.paths[l], out byte at)) (g[l], went[l]) = (true, at);
-        return new DoorBody(field, tree, new WornRock(tree, field.Old, 2.6f, 0.85f, Uneven), g, went, heaps, columns);
+        return new DoorBody(field, tree, new WornRock(tree, field.Old, 2.6f, 0.85f, Uneven), g, went, heaps, columns, plain);
     }
 
-    public DoorPiece Kept(string folder, int i, int j, float step, bool stones)
+    public DoorPiece Kept(string folder, int i, int j, float step, bool stones, bool plain = false)
     {
-        string path = Path.Combine(folder, $"skin-{(columns ? "Columns" : "Blocks")}-{step.ToString(System.Globalization.CultureInfo.InvariantCulture)}-{(stones ? 1 : 0)}-{i}-{j}.bin");
+        plain &= Finer(i, j) || Finer(i - 1, j) || Finer(i + 1, j) || Finer(i, j - 1) || Finer(i, j + 1);
+        string path = Path.Combine(folder, $"skin-{(plain ? "Plain" : columns ? "Columns" : "Blocks")}-{step.ToString(System.Globalization.CultureInfo.InvariantCulture)}-{(stones ? 1 : 0)}-{i}-{j}.bin");
         if (!File.Exists(path))
         {
-            var made = Skin(i, j, step, stones);
+            var made = Skin(i, j, step, stones && !plain, plain);
             using var w = new BinaryWriter(File.Create(path + ".part"));
             w.Write(made.at.Length);
             w.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes(made.at.AsSpan()));
@@ -204,7 +206,7 @@ public sealed class DoorBake
             File.Move(path + ".part", path, true);
         }
         using var r = new BinaryReader(new MemoryStream(File.ReadAllBytes(path)));
-        var piece = new DoorPiece { at = new Vector3[r.ReadInt32()] };
+        var piece = new DoorPiece { at = new Vector3[r.ReadInt32()], fine = !plain && Finer(i, j) };
         r.Read(System.Runtime.InteropServices.MemoryMarshal.AsBytes(piece.at.AsSpan()));
         piece.look = new byte[r.ReadInt32()];
         piece.tris = new int[piece.look.Length * 3];
@@ -259,12 +261,13 @@ public sealed class DoorBake
         skin.tris.AddRange(kept);
     }
 
-    public DoorPiece Skin(int i, int j, float step, bool stones)
+    public DoorPiece Skin(int i, int j, float step, bool stones, bool plain = false)
     {
-        var body = Body(i, j);
+        var body = Body(i, j, plain);
         says($"  {i},{j} cut");
-        bool fine = Finer(i, j);
+        bool fine = !plain && Finer(i, j);
         var parts = new[] { Finer(i - 1, j) != fine, Finer(i + 1, j) != fine, Finer(i, j - 1) != fine, Finer(i, j + 1) != fine };
+        if (plain) parts = new bool[4];
         if (fine) step = Fine;
         float x0 = i * Tile, z0 = j * Tile, more = 8f * step;
         float west = parts[0] ? 2f * step : 0f, east = parts[1] ? 2f * step : 0f, south = parts[2] ? 2f * step : 0f, north = parts[3] ? 2f * step : 0f;

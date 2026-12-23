@@ -42,8 +42,9 @@ public sealed class DoorRock
 {
     public const string FileName = "rock.bin";
     public const int Levels = 4, Magic = 0x44524F4B;
-    public const float Cube = 48f, Under = 24f, Unit = 1f / 128f, Crease = 0.86f, CurtainDeep = 2.4f, CurtainPast = 0.35f, StonesShown = 190f, ColumnsFiner = 1.9f;
+    public const float Cube = 48f, Under = 24f, Unit = 1f / 128f, Crease = 0.86f, CurtainPast = 0.35f, StonesShown = 190f, ColumnsFiner = 1.9f, ColumnsFinest = 84f;
     public static readonly float[] ShownTo = { 90f, 300f, 800f, 2000f };
+    public static readonly float[] CurtainDeep = { 0.7f, 1.2f, 2.4f };
     public static readonly float[] Errors = { 0.05f, 0.3f, 1f, 2.4f, 4.6f };
 
     public readonly List<DoorRockCube> cubes = new();
@@ -68,7 +69,7 @@ public sealed class DoorRock
         return Levels - 1;
     }
 
-    public static float FinerWithin(bool columns, int level) => columns && level > 0 ? ShownTo[level] * ColumnsFiner : ShownTo[level];
+    public static float FinerWithin(bool columns, int level) => !columns ? ShownTo[level] : level == 0 ? ColumnsFinest : ShownTo[level] * ColumnsFiner;
 
     public static int LevelAt(float off)
     {
@@ -211,7 +212,7 @@ public sealed class DoorRock
         return v != 0;
     }
 
-    public static DoorRockShell Shell(DoorRockSkin s)
+    public static DoorRockShell Shell(DoorRockSkin s, int level = Levels)
     {
         var face = new Vector3[s.Faces];
         var around = new List<int>[s.at.Length];
@@ -253,7 +254,7 @@ public sealed class DoorRock
                 shell.triangles[3 * t + k] = at;
             }
         }
-        shell.curtain = Curtain(s, shell.triangles, vertices, normals, looks, open);
+        shell.curtain = Curtain(s, shell.triangles, vertices, normals, looks, open, CurtainDeep[Mathf.Min(level, CurtainDeep.Length - 1)]);
         shell.open = open.ToArray();
         shell.vertices = vertices.ToArray();
         shell.normals = normals.ToArray();
@@ -264,7 +265,7 @@ public sealed class DoorRock
 
     public static Color32 Look(byte l) => new((byte)((l & 3) * 85), (byte)((l >> 2 & 7) * 36), (byte)((l & 32) != 0 ? 255 : 0), (byte)((l & 128) != 0 ? 255 : (l & 64) != 0 ? 128 : 0));
 
-    static int[] Curtain(DoorRockSkin s, int[] drawn, List<Vector3> vertices, List<Vector3> normals, List<byte> looks, List<byte> open)
+    static int[] Curtain(DoorRockSkin s, int[] drawn, List<Vector3> vertices, List<Vector3> normals, List<byte> looks, List<byte> open, float deep)
     {
         var edges = new Dictionary<(int, int), int>();
         for (int c = 0; c < s.tris.Length; c++)
@@ -287,7 +288,7 @@ public sealed class DoorRock
             int a = drawn[c], b = drawn[c - c % 3 + (c + 1) % 3], first = vertices.Count;
             foreach (var (v, own) in new[] { (a, from), (b, to) })
             {
-                vertices.Add(vertices[v] - faced[own].normalized * CurtainDeep + into[own].normalized * CurtainPast);
+                vertices.Add(vertices[v] - faced[own].normalized * deep + into[own].normalized * CurtainPast);
                 normals.Add(normals[v]);
                 looks.Add(looks[v]);
                 open.Add(open[v]);
