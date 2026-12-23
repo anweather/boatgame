@@ -983,6 +983,14 @@ float RimComesIn()
     return smoothstep(0.0, RimWholeFrom, _CloudRim.x);
 }
 
+static const float LineMeltsFrom = 24000.0, LineMelted = 50000.0, LineTallFrom = 3000.0, LineTallTo = 7000.0, LineStormFrom = 0.2, LineStormWhole = 0.5;
+
+float MeltedOnTheLine(float far, float height, float stormy)
+{
+    if (_CloudFluff <= 0.0 || SeaOfCloudSeen()) return 0.0;
+    return saturate(_CloudFluff) * smoothstep(LineMeltsFrom, LineMelted, far) * (1.0 - smoothstep(LineTallFrom, LineTallTo, height) * smoothstep(LineStormFrom, LineStormWhole, stormy));
+}
+
 float HeapSunlit(float od, float body, float kept, float gilded)
 {
     return max(exp(-od), lerp(0.65, FluffFloor, saturate(_CloudFluff)) * exp(-0.22 * od) * body * kept * gilded);
@@ -1018,7 +1026,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     float weighted = 0.0, weight = 0.0, high = 0.0;
     float3 rimSeen = 0.0;
     int empty = EmptyBeforeStriding;
-    float castSeen = 0.0, castTill = -1.0, floorKept = 0.0;
+    float castSeen = 0.0, castTill = -1.0, floorKept = 0.0, stormSeen = 0.0;
     float3 roundFrom = 0.0, roundTo = 0.0, lightLast = 0.0, rimLast = 0.0;
     bool lit = false;
     CastKnown = _CloudFluff > 0.0;
@@ -1219,6 +1227,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             [branch] if (_CloudFluff > 0.0) l *= 1.0 + HeapsLow * HeapsSplit() * LowSunHere(sun) * (1.0 - storm) * lowLift;
             castSeen = max(castSeen, cast);
             floorKept = max(floorKept, floorHere);
+            stormSeen = max(stormSeen, storm);
             [branch] if (farHeap)
             {
                 l = FarHeapLight(p, sun, mu, farLit);
@@ -1250,13 +1259,15 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     haze = max(haze, floorKept * FloorMelts * smoothstep(FloorMeltsFrom, FloorMeltsTo, far));
     float farShare = FarHeapShare(far);
     haze = lerp(haze, lerp(haze * FarHeapHazeKept, 1.0, smoothstep(FarHeapMeltsFrom, FarHeapMelted, far)), farShare);
+    float melted = MeltedOnTheLine(far, height, stormSeen);
+    haze = lerp(haze, 1.0, melted);
     float airOnly = saturate((FarHeapAir(far) * AgainstALowSun() - haze) / max(1.0 - haze, 1e-3));
     float3 airBefore = behind * min(1.0, FarHeapMeltHeld / max(max(behind.r, max(behind.g, behind.b)), 1e-4));
     behind *= lerp(1.0, min(1.0, FarHeapMeltHeld * lerp(1.0, FarHeapDiscHeld, smoothstep(FarHeapDiscFrom, FarHeapDiscTo, mu)) / max(max(behind.r, max(behind.g, behind.b)), 1e-4)), farShare);
     [branch] if (_Afterglow.x > 0.0) behind = GlowMelts(behind, haze);
     float3 own = light / max(1.0 - transmit, 1e-4);
     light = lerp(light, FarCloudMeltsInto(d, behind * lerp(1.0, CastStrip, castSeen), own) * (1.0 - transmit), haze);
-    [branch] if (rim > 0.0) light += rimSeen * haze * RimThroughHaze * (1.0 - farShare);
+    [branch] if (rim > 0.0) light += rimSeen * haze * RimThroughHaze * (1.0 - farShare) * (1.0 - melted);
     [branch] if (StarlitShare() > 0.0) light = Starlit(light / max(1.0 - transmit, 1e-4), behind + NightGlowAt(d)) * (1.0 - transmit);
     [branch] if (airOnly > 0.0) light = lerp(light, airBefore * (1.0 - transmit), airOnly);
     [branch] if (Silver > 0.0) light = Silvered(light / max(1.0 - transmit, 1e-4)) * (1.0 - transmit);
