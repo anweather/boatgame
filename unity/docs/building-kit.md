@@ -294,3 +294,18 @@ sheets in `docs/design/studies/city-from-ground/things/kit/`).
   settlement's other works are `SettlementPlan.pieces`, recipes with their places (`FjordTownWorks`: quay, cranes, bridges, well).
 - Three board paints among the shared looks: `RedBoard`, `OchreBoard`, `WhiteBoard`. Tests: `FjordTownKitTests`; sheets:
   `docs/design/studies/city-from-ground/towns/fjord/kinds.md`.
+
+## The stilt quarter's kinds (2026-12-23, plain C# in the core)
+
+- **`StiltParts`** (`IslandMaker/City/`): parts over the kit's for a city of poles, mud and nipa. `Stilt` (dark and
+  oyster-crusted under `sea`, the high water's height in the recipe), `Under` (a deck's stilts and beams), `Deck`; `Roof` with
+  `Gabled` (a ridge that sags, its ends leaning out) and `Gable`, `Hat` (a round or square roof from a line of reach and
+  height), all laid in `Leafed`: a slab that stays far off, loose leaves that go; `Daubed` (a limed wall worn to its mud, cut
+  round its `Hole`s), `Framed` (a frame, its bars, its propped shutter and its window's glow); `Canoe`, `Lamp`, `Netted`, `Hung`,
+  `Canopy`, `Pennant`, `Jar`, `Basket`, `CrabPot`, `Heron`.
+- **`StiltQuarterKit.Make(building, below)`**: stilt house, raft hut, stilt store, market shop (a trade by its household's
+  use), water market, tide temple. `y = 0` is the building's floor; the sea at high water is at `-floor`.
+- **A recipe laid in the world's heights** must not put parts within 0.15 m under its `y = 0`: `KitRecipe.Add` lifts them onto it.
+  `StiltQuarterWorks` lays from a datum 10 m down for that.
+- Three looks of the city's own: `stilt.greynipa`, `stilt.oldnipa`, `stilt.greypole`. Tests: `StiltQuarterTests`; sheets:
+  `docs/design/studies/city-from-ground/quarters/stilt/kinds.md`.

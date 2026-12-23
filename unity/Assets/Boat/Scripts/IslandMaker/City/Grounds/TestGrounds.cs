@@ -59,7 +59,7 @@ public readonly struct TestPalette
 
 public enum TestTreeKind { Conifer, Broadleaf, Snag, Log, Shrub, Mat, Hedge }
 
-public enum TestSpecies { Spruce, Pine, Larch, Oak, Beech, Birch, Alder, Holly, Gorse }
+public enum TestSpecies { Spruce, Pine, Larch, Oak, Beech, Birch, Alder, Holly, Gorse, Mangrove, Palm, Breadfruit }
 
 public readonly struct TestTree
 {
@@ -107,11 +107,18 @@ public static class TestGrounds
         [ForestVillage.Key] = VillageGround.Make(new ForestGround(), () => TestGroundVillages.Plan(ForestVillage.Key), ForestVillage.Key),
         [TundraVillage.Key] = VillageGround.Make(new TundraTestGround(), () => TestGroundVillages.Plan(TundraVillage.Key), TundraVillage.Key),
         [FjordTown.Key] = VillageGround.Make(new ClearedGround(new FjordTestGround(), FjordTown.GroundSize, () => TestGroundVillages.Plan(FjordTown.Key)), () => TestGroundVillages.Plan(FjordTown.Key), FjordTown.Key),
+        [StiltGround.High] = new StiltGround(StiltGround.High, 0f),
+        [StiltGround.Low] = new StiltGround(StiltGround.Low, -StiltGround.Range),
+        [StiltQuarter.Key] = StiltGround.Laid(StiltQuarter.Key, false),
+        [StiltQuarter.LowKey] = StiltGround.Laid(StiltQuarter.LowKey, true),
+        [CapLanding.Key] = CapLanding.Drawn(),
     };
 
     public static ITestGround Current { get; private set; } = all[Valley];
 
     public static IEnumerable<string> Keys => all.Keys;
+
+    public static void Add(string key, ITestGround ground) => all[key] = ground;
 
     public static ITestGround Of(string key) => all.TryGetValue(key, out var g) ? g : null;
 

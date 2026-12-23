@@ -157,7 +157,7 @@ public static class PlanDigest
 
     static bool Skipped(Type t) => typeof(Delegate).IsAssignableFrom(t) || t.IsInterface && !typeof(IEnumerable).IsAssignableFrom(t) || t.GetInterfaces().Any(i => i.Name.EndsWith("Ground", StringComparison.Ordinal));
 
-    static readonly (Type of, string field)[] AddedSince = { (typeof(SettlementBuilding), nameof(SettlementBuilding.kit)), (typeof(SettlementBuilding), nameof(SettlementBuilding.mirrored)), (typeof(SettlementPlan), nameof(SettlementPlan.pieces)) };
+    static readonly (Type of, string field)[] AddedSince = { (typeof(SettlementBuilding), nameof(SettlementBuilding.kit)), (typeof(SettlementBuilding), nameof(SettlementBuilding.mirrored)), (typeof(SettlementBuilding), nameof(SettlementBuilding.sideOn)), (typeof(SettlementPlan), nameof(SettlementPlan.pieces)), (typeof(SettlementPlan), nameof(SettlementPlan.decks)) };
 
     static bool AddedAndEmpty(FieldInfo f, object o) => AddedSince.Contains((f.DeclaringType, f.Name)) && f.GetValue(o) is (null or false or ICollection { Count: 0 });
 

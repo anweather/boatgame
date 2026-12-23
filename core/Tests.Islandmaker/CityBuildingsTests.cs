@@ -136,6 +136,7 @@ public class CityBuildingsTests
             var used = new HashSet<string>();
             foreach (var t in c.types) used.UnionWith(KitBuildings.Make(c, t, 1).Looks);
             foreach (var f in c.furniture) used.UnionWith(KitBuildings.Furniture(c.id, f.name).Looks);
+            if (c.id == StiltQuarterKit.Id) foreach (var b in TestGroundVillages.Plan(StiltQuarter.Key).buildings) used.UnionWith(SettlementKinds.Make(b).Looks);
             foreach (var l in CityLooks.For(c.id)) Assert.IsTrue(used.Contains(l.id), $"{l.id} is never used");
         }
     }

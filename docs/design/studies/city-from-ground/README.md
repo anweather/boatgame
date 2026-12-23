@@ -53,6 +53,11 @@ A city is laid on a height map, and the ground's shape and stone decide how it i
 5. A second quarter beside it, and the edge between them.
 6. A whole small city on the same ground; then the ground varied (flat, steep, a river); then the kinds; then seeds.
 
+## The cap landing (2026-12-23)
+
+The town in the caps' landing quarter on its own ground, 43 buildings, pictured without Unity by day, in a low sun and at dusk:
+`quarters/cap/README.md`.
+
 ## The fjord town (C152, 2026-12-10; its buildings #1028, 2026-12-23)
 
 Its five kinds of building, a sheet each, and the town pictured in the street and from the water without Unity:
@@ -61,3 +66,10 @@ Its five kinds of building, a sheet each, and the town pictured in the street an
 The user: "Let's do a fjord city too." A town of about 480 people grown beside the fjord village on the fjord ground,
 the village left as it is: its design guide from real fjord towns (`towns/fjord/guide.md`), its plan, rounds and the
 PC's steps (`towns/fjord/plan.md`), the plan sheet and the section (`towns/fjord/plan.png`, `section.png`).
+
+## The stilt city's landing quarter (2026-12-23)
+
+The user, on the great cities: "we can start over if it's faster". One quarter of the stilt city laid fresh on its own mud
+flats: 41 buildings of six kinds on boardwalks round a water market, out to the tide temple, at high and at low water.
+Its plan, its five, its rounds and what is weak: `quarters/stilt/plan.md`; its kinds against the guide: `quarters/stilt/kinds.md`;
+its pictures, taken without Unity: `quarters/stilt/pictures/`.
