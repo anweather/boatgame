@@ -31,11 +31,12 @@ public static class ShipAccess
         return true;
     }
 
-    public static List<Anchorage> All(IslandShape shape)
+    public static List<Anchorage> All(IslandShape shape) => All(shape, IslandCheck.Landings(shape));
+
+    public static List<Anchorage> All(IslandShape shape, List<Landing> landings)
     {
         var found = new List<Anchorage>();
         float from = shape.recipe.Reach + Swing;
-        var landings = IslandCheck.Landings(shape);
         foreach (var l in landings) Approach(shape, from, l.shore, IslandShape.Compass(l.bearing), found);
         if (!shape.recipe.Grown)
         {

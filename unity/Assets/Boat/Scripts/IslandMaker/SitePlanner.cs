@@ -119,7 +119,7 @@ public static class SiteRules
 public static class SitePlanner
 {
     public const int Cells = 121;
-    public const float Tightest = 0.45f;
+    public const float Tightest = 0.45f, WorkReach = 1.6f;
     static readonly float[] Loosening = { 1f, 0.7f, Tightest };
 
     sealed class Reading
@@ -226,7 +226,7 @@ public static class SitePlanner
         foreach (var t in SiteTypes.All)
         {
             k++;
-            if (t.tier != tier || t.work == SiteWork.City || (t.peopled && plan.grant == SiteGrant.Wild) || (luresOnly && !t.lure) || !t.Suits(recipe.biome, recipe.strangeness, plan.size)) continue;
+            if (t.tier != tier || t.work == SiteWork.City || (t.peopled && plan.grant == SiteGrant.Wild) || (shape.kept != null && t.kind == SiteKind.Settlement) || (luresOnly && !t.lure) || !t.Suits(recipe.biome, recipe.strangeness, plan.size)) continue;
             float w = t.weight * (t.biomes.Length > 0 ? 3f : 1f);
             float u = Mathf.Max(1e-6f, Seeded.Plan(recipe.seed, 400 + saltIndex * 97 + k));
             order.Add((-Mathf.Log(u) / w, t));
@@ -263,7 +263,7 @@ public static class SitePlanner
                 int c = j * d.cells + i;
                 var at = d.At(i, j);
                 float score = Score(type.need, g, c, at);
-                if (score == float.MinValue) continue;
+                if (score == float.MinValue || (shape.kept != null && shape.kept.Touches(at, type.radius * WorkReach))) continue;
                 if (!Clear(plan, type, at, loose)) continue;
                 if (type.need != SiteNeed.Lake && shape.Water.Within(at, Stands(type))) continue;
                 if (type.radius > 15f && LandAround(shape, at, type.radius) < (type.work == SiteWork.City ? 0.6f : Wet(type.need) ? 0.3f : 0.7f)) continue;
@@ -297,7 +297,7 @@ public static class SitePlanner
     static IslandSite AtASpring(IslandShape shape, IslandSites plan, SiteType type, float loose, int salt)
     {
         foreach (var at in shape.Water.Springs(shape))
-            if (Clear(plan, type, at, loose)) return Made(shape, type, at, shape.Height(at), salt);
+            if ((shape.kept == null || !shape.kept.Touches(at, type.radius * WorkReach)) && Clear(plan, type, at, loose)) return Made(shape, type, at, shape.Height(at), salt);
         return null;
     }
 
@@ -309,7 +309,7 @@ public static class SitePlanner
             int at = plan.sites.IndexOf(spring);
             plan.sites.RemoveAt(at);
             foreach (var p in shape.Water.Springs(shape))
-                if (Clear(plan, spring.type, p, Tightest))
+                if ((shape.kept == null || !shape.kept.Touches(p, spring.type.radius * WorkReach)) && Clear(plan, spring.type, p, Tightest))
                 {
                     spring.at = p;
                     break;
