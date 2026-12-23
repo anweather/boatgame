@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// The asks a place offers on a day (D25; and since K29 a few more lying close, within a raft's reach: gathering on its own shore, a feast's catch, a fetch or a carry near by), and the crew's journal of the asks they took. The board is a sum of the seed, the place and the day (D2): every machine and every visit that day sees the same asks. It is where the place's people hang their tokens: each ask is one person's need, and the talk (AskGivers, K32) names who gives it in Ask.by. The journal takes the game's deeds, moves the asks along, lets a lapsed one fail, pays a done one into a hoard when the crew is back at the asker's place, hangs a given-up one back, and puts a settled one away with only its standing kept. A board may be laid on terms (AskTerms, #1554): only some kinds, no more than so many of a thing, and each count cut until its giver can pay.
+// The asks a place offers on a day (D25; and since K29 a few more lying close, within a raft's reach: gathering on its own shore, a feast's catch, a fetch or a carry near by), and the crew's journal of the asks they took. The board is a sum of the seed, the place and the day (D2): every machine and every visit that day sees the same asks. It is where the place's people hang their tokens: each ask is one person's need, and the talk (AskGivers, K32) names who gives it in Ask.by. The journal takes the game's deeds, moves the asks along, lets a lapsed one fail, pays a done one into a hoard when the crew is back at the asker's place, hangs a given-up one back, and puts a settled one away with only its standing kept. What nobody can do yet is on no board, and what needs a better boat waits for it (Archetype.Waits, #1641). A board may be laid on terms (AskTerms, #1554): for the boat the crew has, the first asks within its reach, only some kinds, no more than so many of a thing, and each count cut until its giver can pay.
 public static class AskBoard
 {
     public const int Slots = 3;
@@ -8,18 +8,20 @@ public static class AskBoard
     public static List<Ask> For(int worldSeed, int place, int day, IAskWorld world, int slots = Slots, AskPace pace = null, AskTerms terms = null)
     {
         pace ??= AskPace.Default;
-        var all = terms == null ? Archetype.All : terms.Of(Archetype.All);
-        var close = terms == null ? Archetype.Near : terms.Of(Archetype.Near);
+        terms ??= AskTerms.Any;
+        var all = terms.Of(Archetype.All);
+        var close = terms.Of(Archetype.Near);
+        float reachKm = terms.ReachKm(pace);
         var asks = new List<Ask>();
         for (int slot = 0; slot < slots; slot++)
         {
-            var ask = Draw(all, new AskSeed(worldSeed, place, day, slot, pace), world, terms, x => asks.Exists(y => y.archetype == x.archetype));
+            var ask = Draw(all, new AskSeed(worldSeed, place, day, slot, pace, reachKm, int.MaxValue, terms.stock), world, terms, x => asks.Exists(y => y.archetype == x.archetype));
             if (ask != null) asks.Add(ask);
         }
         var near = new List<Ask>();
         for (int k = 0; k < pace.nearAsks; k++)
         {
-            var ask = Draw(close, new AskSeed(worldSeed, place, day, slots + k, pace, pace.nearKm), world, terms, x => asks.Exists(y => Same(x, y)) || near.Exists(y => Same(x, y)));
+            var ask = Draw(close, new AskSeed(worldSeed, place, day, slots + k, pace, pace.nearKm, int.MaxValue, terms.stock), world, terms, x => asks.Exists(y => Same(x, y)) || near.Exists(y => Same(x, y)));
             if (ask != null) near.Add(ask);
         }
         asks.AddRange(near);
@@ -43,9 +45,9 @@ public static class AskBoard
         for (int k = 0; k < kinds.Length; k++)
         {
             var kind = kinds[(first + k) % kinds.Length];
-            var ask = kind.Make(terms == null ? s : s.AtMost(terms.Most(kind)), world);
+            var ask = kind.Make(s.AtMost(terms.Most(kind)), world);
             if (ask == null || taken(ask)) continue;
-            if (terms != null) ask = Covered(kind, s, world, terms, ask);
+            ask = Covered(kind, s, world, terms, ask);
             if (ask != null) return ask;
         }
         return null;
@@ -73,6 +75,7 @@ public sealed class Journal
     public bool Take(Ask ask, double now)
     {
         if (ask.state != AskState.Offered || asks.Exists(a => a.id == ask.id)) return false;
+        ask.until = ask.DueBy(now);
         ask.state = AskState.Taken;
         asks.Add(ask);
         return true;
@@ -82,6 +85,7 @@ public sealed class Journal
     {
         if (ask.state != AskState.Taken || !asks.Remove(ask)) return false;
         ask.state = AskState.Offered;
+        if (!double.IsPositiveInfinity(ask.lasts)) ask.until = double.PositiveInfinity;
         return true;
     }
 

@@ -132,7 +132,7 @@ public sealed class GiantThings
         Vector3 On(float t, float v, float over)
         {
             float s = Mathf.Sin(Mathf.PI * t), w = wide * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * (0.06f + 0.88f * t))), 0.6f);
-            return V(-half + long_ * t, low + 0.62f * (1f - Mathf.Pow(s, 0.8f)) + 0.62f * v * v * s + over, z + w * v);
+            return V(-half + long_ * t, low + 0.62f * (1f - Mathf.Pow(Mathf.Max(0f, s), 0.8f)) + 0.62f * v * v * s + over, z + w * v);
         }
         g.Sheet(14, 5, (i, j) => On(i / 14f, j / 5f - 0.5f, 0f), (i, _) => i % 7 == 3 ? second : CityLooks.Bleached);
         g.Sheet(14, 5, (i, j) => On(i / 14f, j / 5f - 0.5f, -0.012f), (_, _) => CityLooks.Bleached, false, true);
@@ -212,7 +212,7 @@ public sealed class GiantThings
     public void Store(float half, int seed)
     {
         for (int k = 0; k < 6; k++) CapGrowth.Boulder(g, V(-half * 0.6f + half * 0.6f * (k % 3), 0.2f + 0.33f * (k / 3), 0.24f), V(half * 0.36f, 0.2f, 0.2f), 30f * k, seed + k, k % 3 == 0 ? CityLooks.DriedWeed : k % 3 == 1 ? who.second : WornWeed);
-        GiantGrowth.Net(g, (u, v) => V(-half + 2f * half * u, 0.03f + 0.98f * v, 0.1f + 0.38f * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp01(v * 0.94f)), 0.6f) * Mathf.Pow(Mathf.Sin(Mathf.PI * (0.1f + 0.8f * u)), 0.5f)), 7, 6, 0.012f);
+        GiantGrowth.Net(g, (u, v) => V(-half + 2f * half * u, 0.03f + 0.98f * v, 0.1f + 0.38f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Clamp01(v * 0.94f))), 0.6f) * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * (0.1f + 0.8f * u))), 0.5f)), 7, 6, 0.012f);
         Stick(V(-half - 0.05f, 1.02f, 0.1f), V(half + 0.05f, 1.02f, 0.1f), 0.03f);
         foreach (float x in new[] { -half, half }) Hook(x, 1.02f, 0.1f, 0.025f, Great);
     }

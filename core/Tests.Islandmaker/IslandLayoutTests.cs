@@ -68,7 +68,7 @@ public class IslandLayoutTests
     public void TheGreatSitesKeepApartAmongTheClusters()
     {
         var w = WorldSites.Make(1, All());
-        var great = All().Where(p => w.GrantOf(p) != SiteGrant.None).ToList();
+        var great = All().Where(p => w.GrantOf(p) is SiteGrant.Great or SiteGrant.City).ToList();
         Assert.AreEqual(WorldSites.Cities, w.cityKeys.Count);
         for (int a = 0; a < great.Count; a++)
             for (int b = a + 1; b < great.Count; b++)

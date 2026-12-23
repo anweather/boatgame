@@ -1,0 +1,46 @@
+{
+ "size": "1600x900",
+ "key": "rookery-landing",
+ "lights": {
+  "noon": {
+   "sun": "50,196",
+   "high": "0.33,0.5,0.74",
+   "low": "0.74,0.83,0.9",
+   "haze": "2600,80",
+   "lit": 0.35
+  },
+  "within": {
+   "sun": "50,196",
+   "high": "0.33,0.5,0.74",
+   "low": "0.74,0.83,0.9",
+   "haze": "2600,80",
+   "lit": 1.5
+  }
+ },
+ "views": [
+  {
+   "name": "cliffs-house-stair",
+   "light": "within",
+   "eye": [205.53, 1.61, 359.06],
+   "at": [202.31, 1.09, 363.47],
+   "fov": 80,
+   "reach": 400
+  },
+  {
+   "name": "cliffs-nest-stair-foot",
+   "light": "noon",
+   "eye": [204.4, 1.65, 334.8],
+   "at": [200, 0.6, 339.4],
+   "fov": 70,
+   "reach": 400
+  },
+  {
+   "name": "cliffs-count-stair-foot",
+   "light": "noon",
+   "eye": [382.4, 1.65, 298.6],
+   "at": [388, 2.2, 305],
+   "fov": 74,
+   "reach": 400
+  }
+ ]
+}

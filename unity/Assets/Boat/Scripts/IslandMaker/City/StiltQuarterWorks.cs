@@ -51,7 +51,7 @@ public sealed partial class StiltQuarterWorks
         all.AddRange(Gangplanks());
         all.AddRange(Flats());
         all.AddRange(Town());
-        return all.Where(l => l.recipe.near.Count > 0).Select(l => l.Placed).ToList();
+        return all.Where(l => l.recipe.near.Count + l.recipe.grown.Count > 0).Select(l => l.Placed).ToList();
     }
 
     bool Covered(StiltWay w, Vector2 p, float past)

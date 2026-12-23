@@ -99,7 +99,7 @@ public static class CapQueenHall
             g.Leaf(10, 1, (i, j) =>
             {
                 float t = i / 10f, v = Mathf.Lerp(start, 0.995f, t);
-                return On(a + 0.02f * Mathf.Sin(4f * t + k), v, j == 0 ? -0.05f : deep * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.07f + 0.86f * t)), 0.7f));
+                return On(a + 0.02f * Mathf.Sin(4f * t + k), v, j == 0 ? -0.05f : deep * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.07f + 0.86f * t))), 0.7f));
             }, k % 4 == 0 ? CityLooks.CapRim : k % 2 == 0 ? CityLooks.CapFoot : CityLooks.CapGill);
         }
     }

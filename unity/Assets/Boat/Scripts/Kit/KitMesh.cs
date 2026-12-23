@@ -177,6 +177,7 @@ public sealed class KitMesh
 
     void LaidWhole(KitRecipe r, Vector3 corner, Quaternion turn, bool mirrored)
     {
+        if (plain && r.nearOnly) return;
         recipes++;
         rooms = leavesWithin ? null : r.rooms.FindAll(x => x.walled);
         if (rooms != null && rooms.Count == 0) rooms = null;
@@ -207,13 +208,28 @@ public sealed class KitMesh
             foreach (var s in l.As(leaves)) Add(s, corner, turn, mirrored ? r.frontage : float.NaN);
     }
 
+    static Vector3 MiddleOf(GrownSkin g, int i)
+    {
+        int other = i / 3 % 2 == 0 ? i + 3 : i - 3, shared = 0;
+        Vector3 whole = Vector3.zero, both = Vector3.zero;
+        for (int c = 0; c < 3; c++)
+        {
+            int v = g.triangles[i + c];
+            whole += g.vertices[v];
+            if (other >= g.triangles.Count || v != g.triangles[other] && v != g.triangles[other + 1] && v != g.triangles[other + 2]) continue;
+            both += g.vertices[v];
+            shared++;
+        }
+        return shared == 2 ? both * 0.5f : whole / 3f;
+    }
+
     void Grow(GrownSkin g, Vector3 corner, Quaternion turn, float mirrorFrontage)
     {
         bool mirrored = !float.IsNaN(mirrorFrontage);
         var laid = new Dictionary<string, int[]>();
         for (int i = 0; i < g.triangles.Count; i += 3)
         {
-            string look = g.within ? IndoorLook(g.look, FromADoor(doorsAt, (g.vertices[g.triangles[i]] + g.vertices[g.triangles[i + 1]] + g.vertices[g.triangles[i + 2]]) / 3f)) : g.look;
+            string look = g.within ? IndoorLook(g.look, FromADoor(doorsAt, MiddleOf(g, i))) : g.look;
             var k = Of(look);
             if (!laid.TryGetValue(look, out var at)) laid[look] = at = new int[g.vertices.Count];
             for (int c = 0; c < 3; c++)
@@ -316,10 +332,10 @@ public sealed class KitMesh
         if (!inRecipe || perSolid) Place(corner + turn * s.at);
         solids++;
         var k = Of(s.look);
-        var form = plainBones || plain || s.bone == BoneForm.Plain ? Bone.None : s.bone != BoneForm.Fitted ? Bone.Vertebra : BoneOf(s.look);
+        var form = plainBones || plain || s.bone == BoneForm.Plain ? Bone.None : s.bone == BoneForm.Rib ? Bone.Rib : s.bone != BoneForm.Fitted ? Bone.Vertebra : BoneOf(s.look);
         if (form != Bone.None && (s.shape == SolidShape.Box || s.shape == SolidShape.Round))
         {
-            if (s.bone != BoneForm.Fitted) Laid(k, s, (int)s.bone - (int)BoneForm.AlongX, corner, turn, mirrorFrontage);
+            if (s.bone is BoneForm.AlongX or BoneForm.AlongY or BoneForm.AlongZ) Laid(k, s, (int)s.bone - (int)BoneForm.AlongX, corner, turn, mirrorFrontage);
             else if (form == Bone.Rib) Rib(k, s, corner, turn, mirrorFrontage);
             else Vertebra(k, s, corner, turn, mirrorFrontage);
             return;
@@ -397,7 +413,9 @@ public sealed class KitMesh
         if (!lit.Holds(at, at.y > lit.lo.y + KitRecipe.HeadRoom ? LitRoofSlack : LitSlack)) return false;
         if (at.y < eye) return true;
         var to = new Vector3((lit.lo.x + lit.hi.x) * 0.5f, eye, (lit.lo.z + lit.hi.z) * 0.5f) - at;
-        if (Vector3.Dot(normal, to) > 0f || normal.x * to.x + normal.z * to.z > 0f) return true;
+        if (Vector3.Dot(normal, to) > 0f) return true;
+        if (normal.y > 0.16f && at.y > lit.lo.y + KitRecipe.HeadRoom) return false;
+        if (normal.x * to.x + normal.z * to.z > 0f) return true;
         if (normal.y > 0.16f) return false;
         for (int k = 0; k < 4; k++)
             if (Vector3.Dot(normal, new Vector3(k % 2 == 0 ? lit.lo.x : lit.hi.x, eye, k < 2 ? lit.lo.z : lit.hi.z) - at) > 0f) return true;

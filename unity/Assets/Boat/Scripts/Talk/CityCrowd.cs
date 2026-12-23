@@ -39,9 +39,45 @@ public sealed class CrowdSettings
     public float benchSeatMetres = 0.55f, benchMetres = 30f, indexMetres = 32f, bucketHours = 0.25f, indexPadMetres = 4f;
     public float swayDegrees = 35f, swaySeconds = 9f, worldPad = 60f, shiftMetres = 3f, shiftShare = 0.15f, strollGive = 1.1f, borrowShare = 0.5f, leastStayHours = 0.02f;
     public bool oldAtTheirCraft;
+    public System.Func<Person, DayPart, CrowdPost?> posted;
     public int nearest = 300, mostSearch = 200000, indexSamples = 6;
 
     public static readonly CrowdSettings Default = new();
+}
+
+public readonly struct CrowdPost
+{
+    public readonly Vector2 stand, heading;
+    public readonly CrowdPose pose;
+
+    public CrowdPost(Vector2 stand, Vector2 heading, CrowdPose pose)
+    {
+        this.stand = stand;
+        this.heading = heading;
+        this.pose = pose;
+    }
+}
+
+public readonly struct CrowdStay
+{
+    public readonly float from, to;
+    public readonly CrowdPose pose;
+    public readonly Vector2 stand, heading;
+    public readonly string thing;
+    public readonly IReadOnlyList<Vector2> path;
+    public readonly DayPart part;
+
+    public CrowdStay(float from, float to, CrowdPose pose, Vector2 stand, Vector2 heading, string thing, IReadOnlyList<Vector2> path, DayPart part)
+    {
+        this.from = from;
+        this.to = to;
+        this.pose = pose;
+        this.stand = stand;
+        this.heading = heading;
+        this.thing = thing;
+        this.path = path;
+        this.part = part;
+    }
 }
 
 public sealed class CityCrowd
@@ -687,6 +723,16 @@ public sealed class CityCrowd
         var piece = new Piece { from = part.from, to = part.to, pose = PoseOf(p, part), part = part };
         if (piece.pose == CrowdPose.Crafting) piece.thing = folk.settings.CraftOf(p.job)?.thing;
         bool atTheInn = part.doing == Doing.Gather && part.outside && part.spot != null && part.spot.kind == TalkSpotKind.Inn;
+        if (s.posted?.Invoke(p, part) is { } post)
+        {
+            piece.pose = post.pose;
+            piece.thing = null;
+            piece.stand = post.stand;
+            piece.heading = post.heading;
+            piece.toward = post.stand + post.heading;
+            AddClaim(post.stand, part.from, until);
+            return piece;
+        }
         if (!CrowdFigure.Out(piece.pose))
         {
             piece.stand = HiddenAt(p, part, k);
@@ -816,7 +862,7 @@ public sealed class CityCrowd
     Piece Walk(Person p, DayPart part, Vector2 start, Vector2 end, Piece before, CrowdDay cd)
     {
         var s = settings;
-        var raw = part.path ?? new List<Vector2> { part.at, part.end };
+        var raw = s.posted != null ? folk.routes.Walk(start, end, true) : part.path ?? new List<Vector2> { part.at, part.end };
         var pts = new List<Vector2> { start };
         float side = s.sideShare + s.sideGive * (U(p, 9) * 2f - 1f);
         var nodes = folk.routes.graph.nodes;
@@ -1099,6 +1145,13 @@ public sealed class CityCrowd
     }
 
     public CrowdFigure Of(Person p, int day, float hour, DaySky sky = null, Settlement stock = null) => Figure(p, Day(day, sky, stock).tracks[p.index], hour);
+
+    public List<CrowdStay> Stays(Person p, int day, DaySky sky = null, Settlement stock = null)
+    {
+        var stays = new List<CrowdStay>();
+        foreach (var t in Day(day, sky, stock).tracks[p.index]) stays.Add(new CrowdStay(t.from, t.to, t.pose, t.stand, t.heading, t.thing, t.path, t.part));
+        return stays;
+    }
 
     public List<CrowdFigure> Everyone(int day, float hour, DaySky sky = null, Settlement stock = null)
     {

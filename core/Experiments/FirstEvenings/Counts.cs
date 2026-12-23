@@ -29,6 +29,7 @@ public static class Counts
         ("the world's hours gone by", g => $"{Middle(g.Select(e => e.worldSeconds / 3600.0)):0.0}"),
         ("islands landed on", g => $"{Middle(g.Select(e => (double)e.seen.Count(s => s.kind == "landed"))):0}"),
         ("the canoe: evenings (middle minute)", g => Minutes(g.Select(e => e.canoeAt), g.Count)),
+        ("the first big buy, the middle evening's minute (an evening without one last)", g => Middle(g.Select(e => double.IsNaN(e.canoeAt) ? double.PositiveInfinity : e.canoeAt)) is var m && m <= Evening.Length ? $"{m / 60.0:0}" : "never"),
         ("the city reached", g => Minutes(g.Select(e => e.cityAt), g.Count)),
         ("the ship ordered", g => Minutes(g.Select(e => e.orderedAt), g.Count)),
         ("the ship in the first hour", g => Share(g, e => e.shipAt < Evening.Hour)),
@@ -56,7 +57,7 @@ public static class Counts
 
     static readonly string[] Told =
     {
-        "earned, bronze", "coins held", "the canoe: evenings", "the city reached", "islands landed", "minutes a passage", "asks offered that", "evenings one ask", "evenings with an hour of coins", "of all earned", "bronze the village's", "evenings an hour passed with nothing", "evenings an hour passed with no new", "evenings with 10 minutes", "storms the hurried", "storms on the boat", "minutes from a storm's",
+        "earned, bronze", "coins held", "the canoe: evenings", "the first big buy", "the city reached", "islands landed", "minutes a passage", "asks offered that", "evenings one ask", "evenings with an hour of coins", "of all earned", "bronze the village's", "evenings an hour passed with nothing", "evenings an hour passed with no new", "evenings with 10 minutes", "storms the hurried", "storms on the boat", "minutes from a storm's",
     };
 
     public static string Mends(IReadOnlyList<(string name, List<Evening> evenings)> sets)

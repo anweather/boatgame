@@ -20,12 +20,13 @@ public static class GiantRooms
 
     static Vector3 V(float x, float y, float z) => new(x, y, z);
 
-    public static KitStorey Lit(KitRecipe r, GiantShape s, float doorWide, float high)
+    public static KitStorey Lit(KitRecipe r, GiantShape s, float doorWide, float high, bool smoked = true)
     {
         float wide = Enumerable.Range(0, 9).Max(k => s.half(Mathf.Lerp(s.z0, s.z1, k / 8f)));
         var room = new KitStorey { lo = V(s.cx - wide - 0.1f, 0f, s.z0 - 0.02f), hi = V(s.cx + wide + 0.1f, high, s.z1 + 0.12f) };
         room.doors.Add(V(s.cx, 1.1f, s.z0));
         r.storeys.Add(room);
+        if (!smoked) return room;
         float smoke = Mathf.Lerp(s.z0, s.z1, 0.42f), top = s.roof(0f, smoke);
         room.windows.Add((V(s.cx, top - 0.55f, smoke), 0.42f, CityLooks.Linen));
         return room;
@@ -38,6 +39,13 @@ public static class GiantRooms
         float z = Mathf.Lerp(s.z0, s.z1, 0.42f);
         g.Leaf(6, 2, (i, j) => V(s.cx - 0.24f + 0.08f * i, s.roof(-0.24f + 0.08f * i, z) - 0.075f - 0.02f * j, z - 0.2f + 0.2f * j), CityLooks.Linen);
         foreach (float e in new[] { -0.24f, 0.24f }) GiantGrowth.Pole(g, V(s.cx + e, s.roof(e, z) - 0.1f, z - 0.3f), V(s.cx + e, s.roof(e, z) - 0.1f, z + 0.3f), 0.03f, 2);
+    }
+
+    static float BackAt(GiantShape s)
+    {
+        float z = s.z1;
+        while (z > s.z0 && s.half(z) < 0.6f) z -= 0.02f;
+        return z;
     }
 
     static void Frame(Grown g, GiantShape s, int ribs, int number)
@@ -57,13 +65,14 @@ public static class GiantRooms
     {
         g.within = true;
         bool loft = who.lay == GiantLay.Loft;
-        float from = s.z0 - 1.45f, end = s.z1 - 0.06f, loftFrom = 3.55f, loftHigh = 1.99f;
+        float from = s.z0 - 1.45f, end = BackAt(s) - 0.17f, loftFrom = 3.55f, loftHigh = 1.99f;
         float Roof(Vector3 p) => loft && p.z > loftFrom && p.y < loftHigh ? loftHigh : s.roof(Mathf.Clamp(p.x - s.cx, -s.half(p.z), s.half(p.z)), Mathf.Clamp(p.z, s.z0, s.z1));
         var t = new GiantThings(r, g, room, who, Roof, seed);
         void Side(float side, float z, float reach, Action draw)
         {
             t.number++;
-            t.In(V(s.cx + side * (s.Least(z + from - reach, z + from + reach) - 0.05f), 0f, z + from), side < 0f ? 90f : -90f, draw);
+            float at = Mathf.Min(z + from, end - reach);
+            t.In(V(s.cx + side * (s.Least(at - reach, at + reach) - 0.05f), 0f, at), side < 0f ? 90f : -90f, draw);
         }
         void Back(Action draw)
         {
@@ -164,12 +173,13 @@ public static class GiantRooms
             CapGrowth.Boulder(t.g, V(s.cx + x, high + 0.22f, from + 0.62f), V(0.31f, 0.1f, 0.36f), 0f, k + 3, k % 2 == 0 ? who.cover : k == 1 ? CityLooks.Woad : CityLooks.Linen);
         }
         for (int k = 0; k < 2; k++) t.Cord(V(s.cx - leaf * 0.35f, high + 0.35f + 0.25f * k, from), V(s.cx - leaf * 1.7f, high + 0.35f + 0.25f * k, from), 0.022f, CityLooks.Dulse, 0.04f);
-        Ladder(t.g, V(s.cx + leaf * 0.98f, 0f, from - 0.72f), V(s.cx + leaf * 0.98f, high + 0.85f, from - 0.02f), 0.24f, 0.27f, high);
+        Ladder(t.r, t.g, V(s.cx + leaf * 0.98f, 0f, from - 0.72f), V(s.cx + leaf * 0.98f, high + 0.85f, from - 0.02f), 0.24f, 0.27f, high);
         t.Lamp(s.cx + leaf * 0.2f, high + 0.75f, from + 0.7f, 0.1f);
     }
 
-    public static void Ladder(Grown g, Vector3 foot, Vector3 top, float half, float every, float to)
+    public static void Ladder(KitRecipe r, Grown g, Vector3 foot, Vector3 top, float half, float every, float to)
     {
+        r.climbs.Add(new KitClimb("the ladder to the loft", Enumerable.Range(0, Mathf.FloorToInt((to + 0.05f) / every) + 1).Select(k => Vector3.Lerp(foot, top, k * every / (top.y - foot.y))), true));
         foreach (float x in new[] { -half, half }) GiantGrowth.Pole(g, foot + V(x, 0f, 0f), top + V(x, 0f, 0f), 0.042f, 3);
         for (float y = every; y <= to + 0.05f; y += every)
         {
@@ -250,10 +260,10 @@ public static class GiantRooms
         foreach (var (x, z, k) in new[] { (-1.2f, 9.4f, 0), (1.25f, 9.7f, 1), (-1.15f, 11.2f, 2), (1.2f, 11.6f, 3), (0f, 12.9f, 4) })
         {
             CapGrowth.Boulder(g, V(s.cx + x, loft + 0.42f, z), V(0.5f, 0.34f, 0.55f), 25f * k, k, k % 2 == 0 ? CityLooks.DriedWeed : WornWeed);
-            GiantGrowth.Net(g, (u, v) => V(s.cx + x - 0.6f + 1.2f * u, loft + 0.16f + 0.72f * Mathf.Pow(Mathf.Sin(Mathf.PI * v), 0.6f) * Mathf.Pow(Mathf.Sin(Mathf.PI * (0.12f + 0.76f * u)), 0.5f), z - 0.65f + 1.3f * v), 5, 5, 0.014f);
+            GiantGrowth.Net(g, (u, v) => V(s.cx + x - 0.6f + 1.2f * u, loft + 0.16f + 0.72f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * v)), 0.6f) * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * (0.12f + 0.76f * u))), 0.5f), z - 0.65f + 1.3f * v), 5, 5, 0.014f);
         }
         foreach (float y in new[] { 0.5f, 0.95f }) t.Cord(V(s.cx - 0.45f, loft + 0.1f + y, from), V(s.cx + 1.8f, loft + 0.1f + y, from), 0.045f, y > 0.6f ? CityLooks.Dulse : CityLooks.GreatRope, 0.06f);
-        Ladder(g, V(s.cx - 0.95f, 0f, ladder), V(s.cx - 0.95f, loft + 1.1f, from + 0.1f), 0.3f, 0.28f, loft);
+        Ladder(r, g, V(s.cx - 0.95f, 0f, ladder), V(s.cx - 0.95f, loft + 1.1f, from + 0.1f), 0.3f, 0.28f, loft);
         for (int k = 0; k < 3; k++) t.Lamp(s.cx + (k == 2 ? 0.9f : 0.25f), k == 2 ? 3.4f : 2.3f, new[] { 4f, 7f, 10.6f }[k], 0.17f, k == 0);
         t.In(V(s.cx + 1.32f, 0f, 2.9f), 0f, () => t.Bell(0f, 0f));
         Clear(r, s.cx - 0.55f, s.cx + 1.1f, 3.1f, 13.2f);
@@ -266,7 +276,7 @@ public static class GiantRooms
         g.within = true;
         const float cross = 4.3f, stage = 1.05f;
         var t = new GiantThings(r, g, room, GiantHousehold.Of("the breath-counter's house"), p => p.y < cross ? cross : s.roof(p.x - s.cx, p.z), 33) { shine = 2.1f };
-        for (int k = 0; k < 7; k++) room.windows.Add((V(s.cx, 6.2f, 4.5f + 3.8f * k), 1.2f, CityLooks.Linen));
+        for (int k = 0; k < 7; k++) room.windows.Add((V(s.cx, 5.7f, 5.6f + 3f * k), 1.2f, CityLooks.Linen));
         Frame(g, s, 8, 33);
         for (int k = 0; k < 9; k++)
         {
@@ -329,8 +339,8 @@ public static class GiantRooms
             foreach (bool turned in new[] { false, true }) g.Sheet(20, 2, (i, j) => Eye(Mathf.Cos(Round * i / 20f) * reach * (1f - j / 2f) / 3.2f, Mathf.Sin(Round * i / 20f) * reach * (1f - j / 2f) / 1.25f, proud), (_, _) => look, true, turned);
         for (int k = 1; k < 8; k++) if (k is not (3 or 4 or 5)) g.Tube(new[] { Eye(-1f + k / 4f, -1f, 0.02f), Eye(-1f + k / 4f, 0f, 0.03f), Eye(-1f + k / 4f, 1f, 0.02f) }, _ => 0.04f, 6, (_, _) => Thicket);
         foreach (float b in new[] { -1f, 1f }) g.Tube(Enumerable.Range(0, 19).Select(k => Eye(-1f + k / 9f, b, 0.03f)).ToArray(), _ => 0.12f, 8, (_, _) => WornThicket);
-        room.windows.Add((V(wall + 0.7f, eyeUp, eyeAt - 1.4f), 0.9f, CityLooks.PearlLit));
-        room.windows.Add((V(wall + 0.7f, eyeUp, eyeAt + 1.4f), 0.9f, CityLooks.PearlLit));
+        room.small.Add((V(wall + 0.7f, eyeUp, eyeAt - 1.4f), 0.9f, CityLooks.PearlLit));
+        room.small.Add((V(wall + 0.7f, eyeUp, eyeAt + 1.4f), 0.9f, CityLooks.PearlLit));
         foreach (var (x, z) in new[] { (-2.6f, 7.6f), (2.6f, 7.6f), (-2.4f, 13.6f), (0.6f, 19.6f), (2.6f, 22.6f), (-2.9f, 18.9f), (-1.6f, 27.4f), (1.6f, 27.4f) }) t.Lamp(s.cx + x, 2.7f, z, 0.24f);
         room.lamp = V(s.cx + 2.55f, 2.2f, 15.6f);
         Clear(r, s.cx - 2.45f, s.cx + 2.45f, 4.4f, 7.9f);

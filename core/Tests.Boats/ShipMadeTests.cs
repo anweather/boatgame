@@ -228,4 +228,12 @@ public class ShipMadeTests
             }
         }
     }
+
+    [Test]
+    public void EveryPointOfHerIsANumber()
+    {
+        foreach (var a in Ages)
+            foreach (var p in ShipMade.Pieces(new ShipDress { age = a }))
+                foreach (var g in p.recipe.grown) Assert.IsTrue(g.vertices.Concat(g.normals).All(v => float.IsFinite(v.x + v.y + v.z)), $"{a}: {p.recipe.type}, its {g.look}");
+    }
 }

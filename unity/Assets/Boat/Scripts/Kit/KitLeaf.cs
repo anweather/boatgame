@@ -242,7 +242,7 @@ public sealed class KitLeaf
     public sealed class Choice
     {
         public readonly List<KitLeaf[]> ways = new();
-        public float enough = Most;
+        public float enough = Most, widest = Most;
 
         public KitLeaf[] Settle(KitRecipe r)
         {
@@ -266,7 +266,7 @@ public sealed class KitLeaf
                 {
                     l.opens = l.store ? 0f : l.ClearTo(near);
                     if (!l.store && !l.RestsClear(r)) l.opens = -1f;
-                    if (!l.store && l.opens > 0f) l.opens = Mathf.Min(l.opens, l.GrownClearTo(grown));
+                    if (!l.store && l.opens > 0f) l.opens = Mathf.Min(Mathf.Min(l.opens, widest), l.GrownClearTo(grown));
                     least = Mathf.Min(least, l.store ? Most : l.opens);
                     if (least <= bestOpens) break;
                 }

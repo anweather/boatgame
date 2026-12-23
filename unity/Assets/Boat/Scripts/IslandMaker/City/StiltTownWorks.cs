@@ -52,16 +52,7 @@ public sealed partial class StiltQuarterWorks
 
     float LevelBy(string way, Vector2 p) => plan.Way(way).At(Along(plan.Way(way), p)).level;
 
-    static void Bench(KitRecipe r, Vector3 at, float turn, float wide, bool back = false)
-    {
-        var by = Quaternion.Euler(0f, turn, 0f);
-        r.Begin(KitPart.Plank, Pale);
-        r.Add(SolidShape.Box, Pale, at + Vector3.up * 0.44f, new Vector3(wide, 0.08f, 0.4f), by);
-        foreach (float s in new[] { -0.36f, 0.36f }) r.Add(SolidShape.Box, Mangrove, at + by * new Vector3(s * wide, 0.2f, 0f), new Vector3(0.14f, 0.4f, 0.34f), by);
-        if (!back) return;
-        r.Add(SolidShape.Box, Grey, at + by * new Vector3(0f, 0.8f, 0.24f), new Vector3(wide, 0.16f, 0.05f), by);
-        foreach (float s in new[] { -0.42f, 0.42f }) StiltParts.Bar(r, Grey, at + by * new Vector3(s * wide, 0f, 0.18f), at + by * new Vector3(s * wide, 0.92f, 0.28f), 0.07f);
-    }
+    static void Bench(KitRecipe r, Vector3 at, float turn, float wide, bool back = false) => SmallThings.Bench(r, at, turn, wide, Pale, Mangrove, back ? Grey : null);
 
     IEnumerable<Laid> RainCups()
     {

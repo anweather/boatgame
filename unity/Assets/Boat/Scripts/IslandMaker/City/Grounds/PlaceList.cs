@@ -92,9 +92,11 @@ public sealed class MadePlace
     public Func<bool> ready = () => true;
     public Func<int> people;
     public Func<PlaceHour, IEnumerable<PlacePerson>> folk;
+    public PersonDress dress;
     public PlaceGlow[] glows = Array.Empty<PlaceGlow>();
     public Func<SettlementBuilding, float, (Vector3 corner, Quaternion turn)> stands = (h, _) => Upright(h);
     public Func<IEnumerable<(string name, Vector2[] line, float half)>> ways;
+    public Func<IEnumerable<(string name, Vector3[] line, float half)>> heights;
     public PlacePool[] still = Array.Empty<PlacePool>();
     public PlaceColumn? column;
     public PlaceShip? ship;
@@ -118,6 +120,8 @@ public sealed class MadePlace
     public static (Vector3 corner, Quaternion turn) Upright(SettlementBuilding h) => (new Vector3(CottageDress.Corner(h).x, h.floor, CottageDress.Corner(h).y), Quaternion.Euler(0f, h.Turn, 0f));
 
     public IEnumerable<(string name, Vector2[] line, float half)> Ways => ways != null ? ways() : Plan.ways.Select((w, i) => ($"way {i}", w.line, w.half));
+
+    public IEnumerable<(string name, Vector3[] line, float half)> Heights => heights != null ? heights() : Ways.Select(w => (w.name, w.line.Select(p => new Vector3(p.x, Ground.Height(p.x, p.y), p.y)).ToArray(), w.half));
 
     public SettlementPlan Plan => plan.Value;
     public ITestGround Ground => ground.Value;
@@ -146,6 +150,7 @@ public static class PlaceList
         ConeLanding.Places,
         ChalkQuarter.Places,
         SaltGround.Places,
+        BoneLandingGround.Places,
     }.SelectMany(p => p).ToArray();
 
     static readonly Dictionary<string, MadePlace> byKey = All.ToDictionary(p => p.key);

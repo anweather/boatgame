@@ -50,7 +50,7 @@ public static class HulkLandingTown
         On(CookStall(n++), 281.4f, street + 0.02f, 252.6f, 90f);
         On(InnTable(n++), 297.4f, street + 0.02f, 252.9f, 0f);
         foreach (var (x, z, turn) in new[] { (313.6f, 252.7f, 0f), (320.8f, 252.7f, 0f) }) On(Moored(n++), x, 0f, z, turn + 90f);
-        foreach (var (z, sideways) in new[] { (219.4f, 0f), (229.4f, 0f), (276.4f, 0f), (290.6f, 0f), (301.4f, 0f), (324.8f, 0f), (338f, 0f) }) On(LeanTo(n++), 324.1f + sideways, HulkLanding.LowUp - 0.02f, z, 270f);
+        foreach (var (z, sideways) in new[] { (219.4f, 0f), (232.2f, 0f), (276.4f, 0f), (290.6f, 0f), (301.4f, 0f), (324.8f, 0f), (338f, 0f) }) On(LeanTo(n++), 324.1f + sideways, HulkLanding.LowUp - 0.02f, z, 270f);
         foreach (var (z, tall) in new[] { (217.6f, 3.5f), (225.2f, 3.2f), (234.6f, 3.6f), (243f, 3.3f), (285.4f, 3.4f), (293.6f, 3.2f), (302.4f, 3.6f), (327.6f, 3.4f) }) On(OverTheLane(n++, tall), 323.6f, HulkLanding.LowUp, z);
     }
 
@@ -271,14 +271,7 @@ public static class HulkLandingTown
     static KitRecipe Bench(int n)
     {
         var r = Recipe("a bench", n);
-        var g = new Grown(r) { shown = GrownShown.Whole };
-        RigShapes.Beam(g, Plank, V(-0.95f, 0.45f, 0f), V(0.95f, 0.45f, 0f), 0.4f, 0.07f);
-        RigShapes.Beam(g, OldPlank, V(-0.95f, 0.8f, 0.24f), V(0.95f, 0.8f, 0.24f), 0.05f, 0.2f);
-        foreach (float x in new[] { -0.72f, 0.72f })
-        {
-            RigShapes.Slab(g, OldTar, V(x, 0.21f, 0f), V(0.1f, 0.42f, 0.36f), Quaternion.identity);
-            RigShapes.Beam(g, OldTar, V(x, 0.3f, 0.18f), V(x, 0.92f, 0.28f), 0.08f, 0.06f);
-        }
+        SmallThings.Bench(r, Vector3.zero, 0f, 1.9f, Plank, OldTar, OldPlank);
         return r;
     }
 
@@ -407,7 +400,7 @@ public static class HulkLandingTown
         var r = Recipe("the breakers' timber", 207);
         var g = new Grown(r) { shown = GrownShown.Whole };
         for (int pile = 0; pile < 3; pile++)
-            for (int k = 0; k < 9; k++) RigShapes.Slab(g, pile == 0 ? (k % 3 == 0 ? OldTar : Tar) : pile == 1 ? (k % 2 == 0 ? OldPlank : Brown) : k % 4 == 1 ? Fresh : Plank, V(-1.75f + 0.28f * (k % 3), 0.07f + 0.13f * (k / 3), -8f + 5f * pile), V(0.26f, 0.11f, 3.4f + 0.5f * U(pile, k, 9961)), Quaternion.Euler(0f, 4f * (U(pile, k, 9962) - 0.5f), 0f));
+            for (int k = 0; k < 9; k++) RigShapes.Slab(g, pile == 0 ? (k % 3 == 0 ? OldTar : Tar) : pile == 1 ? (k % 2 == 0 ? OldPlank : Brown) : k % 4 == 1 ? Fresh : Plank, V(-1.75f + 0.28f * (k % 3), 0.07f + 0.13f * (k / 3), -5.9f + 4.1f * pile), V(0.26f, 0.11f, 3.4f + 0.5f * U(pile, k, 9961)), Quaternion.Euler(0f, 4f * (U(pile, k, 9962) - 0.5f), 0f));
         for (int k = 0; k < 6; k++) g.Tube(Enumerable.Range(0, 6).Select(i => V(-1.75f + 0.18f * k, 0.12f + 1.5f * Mathf.Pow(i / 5f, 2f), 6.2f + 1.7f * i / 5f)).ToArray(), _ => 0.09f, 5, (_, _) => k % 2 == 0 ? OldTar : Brown);
         foreach (float z in new[] { -2.2f, -0.6f })
             foreach (float s in new[] { -1f, 1f }) RigShapes.Beam(g, OldPlank, V(1.55f + 0.32f * s, 0f, z), V(1.55f - 0.12f * s, 0.85f, z), 0.09f, 0.09f);

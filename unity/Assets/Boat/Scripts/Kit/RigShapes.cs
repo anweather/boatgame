@@ -262,22 +262,8 @@ public static class RigShapes
 
     public static void Net(Grown g, Vector3 a, Vector3 b, Vector3 c, Vector3 d, float sag, float mesh, string look = null)
     {
-        Vector3 At(float u, float v) => Vector3.Lerp(Vector3.Lerp(a, b, u), Vector3.Lerp(d, c, u), v) - Vector3.up * (4f * sag * u * (1f - u) * v);
         int across = Mathf.Clamp(Mathf.RoundToInt(Vector3.Distance(a, b) / mesh), 3, 22), down = Mathf.Clamp(Mathf.RoundToInt(Vector3.Distance(a, d) / mesh), 3, 16);
-        for (int k = 0; k <= across + down; k++)
-        {
-            for (int way = 0; way < 2; way++)
-            {
-                var path = new List<Vector3>();
-                for (int j = 0; j <= down; j += Mathf.Max(1, down / 5))
-                {
-                    int i = way == 0 ? k - j : k - down + j;
-                    if (i < 0 || i > across) continue;
-                    path.Add(At(i / (float)across, j / (float)down));
-                }
-                if (path.Count > 1) g.Tube(path, _ => 0.009f, 3, (_, _) => look ?? CityLooks.OldRope, null, false);
-            }
-        }
+        SmallThings.Net(g, (u, v) => Vector3.Lerp(Vector3.Lerp(a, b, u), Vector3.Lerp(d, c, u), v) - Vector3.up * (4f * sag * u * (1f - u) * v), across, down, 0.009f, look ?? CityLooks.OldRope);
         Line(g, a, b, 0f, 0.035f, 1);
     }
 

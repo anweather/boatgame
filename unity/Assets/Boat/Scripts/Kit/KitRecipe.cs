@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A building or a piece of furniture as a building kit recipe (C31, D18): the parts it is made of, each as plain shapes with their looks, in a plot's frame (x along the street from the plot's left corner, z back from the street, y up from the ground); the whole thing near, a block with its roof's shape and wall's colour for the middle distance, and for an open building its inside (floor, inner walls, what stands in it); its door leaves (C62, KitLeaf: each settled on its jamb the first time they are asked for), its rooms (C59: the floor a person stands on inside, walled or open, each reached from a door by its threshold), what is drawn of them only near (within: the floor, the hanging) and, for a kind no one enters, why (shut); its doors on the street side, where one sits or lies, its window parts where its light shows at night (F53, windows: CityWindows) and its glows (F55, glows: a lived-in house's light through its kelp sides, a hut's smoke hole), the light each of its rooms is lit by (KitStorey, storeys: its box, its doorways, its hearth, its lamp, where a fire burns that no shape of it shows (flame), its windows and its small lights, as World/IndoorLight wants them; where a person must be able to stand in it, the floor left clear, the line its wall's inside runs on, and what it should hold and does not, wanting), the stairs grown or carved in it that no part says (KitClimb, climbs: each tread's middle from the foot up, for the body that walks the town, core/Islands/TownWalk.cs), and the house's seeded variety. Unity's kit draws what it lists; the recipe knows nothing of Unity.
+// A building or a piece of furniture as a building kit recipe (C31, D18): the parts it is made of, each as plain shapes with their looks, in a plot's frame (x along the street from the plot's left corner, z back from the street, y up from the ground); the whole thing near, a block with its roof's shape and wall's colour for the middle distance, and for an open building its inside (floor, inner walls, what stands in it); its door leaves (C62, KitLeaf: each settled on its jamb the first time they are asked for), its rooms (C59: the floor a person stands on inside, walled or open, each reached from a door by its threshold), what is drawn of them only near (within: the floor, the hanging) and, for a kind no one enters, why (shut); its doors on the street side, where one sits or lies, its window parts where its light shows at night (F53, windows: CityWindows) and its glows (F55, glows: a lived-in house's light through its kelp sides, a hut's smoke hole), the light each of its rooms is lit by (KitStorey, storeys: its box, its doorways, its hearth, its lamp, where a fire burns that no shape of it shows (flame), its windows and its small lights, as World/IndoorLight wants them; where a person must be able to stand in it, the floor left clear, the line its wall's inside runs on, and what it should hold and does not, wanting), the stairs grown or carved in it that no part says (KitClimb, climbs: each tread's middle from the foot up, for the body that walks the town, core/Islands/TownWalk.cs), and the house's seeded variety. Unity's kit draws what it lists; the recipe knows nothing of Unity. A recipe may say its own plain shapes (Plain: a boarded wall as one box, a window as two) and mark the solids they stand for (Fine to FineTo), which the plain level then leaves out.
 public readonly struct KitDoor
 {
     public readonly Vector3 at;
@@ -57,7 +57,7 @@ public sealed class KitStorey
     public readonly List<Vector3> doors = new();
     public readonly List<(Vector3 at, float size, string look)> windows = new(), small = new();
     public Vector3? fire, lamp, flame;
-    public float fireMost = float.MaxValue;
+    public float fireMost = float.MaxValue, underfoot;
     public bool faces;
     public readonly List<(string what, Vector3 at)> stands = new();
     public readonly List<string> wanting = new();
@@ -77,10 +77,12 @@ public sealed class KitStorey
 public sealed class KitClimb
 {
     public readonly string what;
+    public readonly bool crawled;
     public readonly List<Vector3> treads = new();
 
-    public KitClimb(string what, IEnumerable<Vector3> treads)
+    public KitClimb(string what, IEnumerable<Vector3> treads, bool crawled = false)
     {
+        this.crawled = crawled;
         this.what = what;
         this.treads.AddRange(treads);
     }
@@ -170,6 +172,7 @@ public sealed class KitRecipe
     public float floor;
     public string sign = "";
     public float waterline = -1f;
+    public bool nearOnly;
     public KitHinge hinge;
     public Vector3 shipLo, shipHi;
     public Vector3? fire;
@@ -245,6 +248,8 @@ public sealed class KitRecipe
     public readonly List<(string type, int from, int count)> placedInside = new();
     List<KitSolid> into;
     int current = -1;
+
+    public static KitRecipe Thing(string city, string type, float frontage, float depth, int seed) => new(city, type, default, true, frontage, depth, seed);
 
     public KitRecipe(string city, string type, BuildingRole role, bool open, float frontage, float depth, int seed, KitVariant variant = default)
     {
@@ -371,7 +376,7 @@ public sealed class KitRecipe
 
     public KitRecipe Restyled(System.Func<string, string> look)
     {
-        var r = new KitRecipe(city, type, role, open, frontage, depth, seed, variant) { floor = floor, sign = sign, waterline = waterline, hinge = hinge, shipLo = shipLo, shipHi = shipHi };
+        var r = new KitRecipe(city, type, role, open, frontage, depth, seed, variant) { floor = floor, sign = sign, waterline = waterline, hinge = hinge, nearOnly = nearOnly, shipLo = shipLo, shipHi = shipHi };
         r.parts.AddRange(parts);
         foreach (var l in partLooks) r.partLooks.Add(look(l));
         foreach (var s in near) r.near.Add(s.Looked(look(s.look)));

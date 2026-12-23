@@ -28,7 +28,9 @@ def skin_colours(p, d, F):
     old = max(0, p['age'] - .45) / .55
     mix = lambda C, m, c: C * (1 - m[:, None]) + np.asarray(c) * m[:, None]
     C = np.tile(s, (len(V), 1))
-    C = mix(C, np.clip(CHEEK * .30 + NOSE * .22, 0, 1), s * [1.10, .84, .78])
+    fair = float(smooth(.60, .80, s.mean()))
+    C = mix(C, fair * flushed(d), s * [1.0, .66, .58])
+    C = mix(C, np.clip(CHEEK * (.30 + .26 * fair) + NOSE * (.22 + .22 * fair), 0, 1), s * [1.10, .84, .78])
     C = mix(C, smooth(.15, .5, LIPS) * (.62 - .3 * old), s * [.98, .62, .60])
     C = C * (1 - (.16 + .26 * old + .06 * min(p['weather'], 1)) * np.clip(hollows(V), 0, 1) * (FACE > .4))[:, None]
     light = float(np.clip((s.mean() - .16) / .66, 0, 1))
@@ -51,6 +53,16 @@ def skin_colours(p, d, F):
         m = mh.W0[:, [BI[b] for b in mh.BN if b.endswith('_' + q) and b.startswith(('hand', 'index', 'middle', 'ring', 'pinky', 'thumb'))]].sum(1)[F].mean(1) > .6
         f[m & (n @ handframe(J, q)[1] > .45)] = palm
     return f
+
+
+def flushed(d):
+    V, J, m = d['V'], d['J'], np.zeros(len(d['V']))
+    k = np.linalg.norm(J['thigh_l'][0] - J['calf_l'][0]) / .42
+    spots = [(J[f'{g}_0{i}_{q}'][0], .013, .55 if i == 1 else .4) for q in 'lr' for g in ('index', 'middle', 'ring', 'pinky') for i in (1, 2)]
+    spots += [(J['calf_' + q][0] + [0, -.05 * k, 0], .055, .5) for q in 'lr'] + [(J['lowerarm_' + q][0] + [0, .04 * k, 0], .04, .4) for q in 'lr'] + [(V[EAR][V[EAR][:, 0] * w > 0].mean(0), .03, .5) for w in (1, -1)]
+    for c, r, w in spots:
+        m = np.maximum(m, w * np.exp(-((V - c) ** 2).sum(1) / (r * k) ** 2))
+    return m
 
 
 def scalp_of(p, d):

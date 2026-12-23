@@ -1,0 +1,15 @@
+# The evening on the land (#1644), with every new sky look on, -shade-kept 0 and -evening-light: the village street, a hut that faces the sun, the beach with the huts against the light, and the village 100 m off from a deck (a deck view first lays the raft), at 16:30, 17:30 and 17:50 (the sun 22, 7 and 2 degrees up). node tools/views/views.mjs tools/views/sky/e1644-evening-views.txt <folder> --game -shade-kept --game 0 --game -evening-light
+# name  hour  place  yaw  pitch  fov  weather  with  near
+evening-street-1630  16.5   xyz:98.5,5.3,326.0     150      -3    65  humidity=0.3,overcast=0.05,cirrus=0.2  -  -
+evening-street-1730  17.5   xyz:98.5,5.3,326.0     150      -3    65  humidity=0.3,overcast=0.05,cirrus=0.2  -  -
+evening-street-1750  17.833 xyz:98.5,5.3,326.0     150      -3    65  humidity=0.3,overcast=0.05,cirrus=0.2  -  -
+evening-west-1630    16.5   xyz:84,5.3,322         85       -3    65  humidity=0.3,overcast=0.05,cirrus=0.2  -  -
+evening-west-1730    17.5   xyz:84,5.3,322         85       -3    65  humidity=0.3,overcast=0.05,cirrus=0.2  -  -
+evening-west-1750    17.833 xyz:84,5.3,322         85       -3    65  humidity=0.3,overcast=0.05,cirrus=0.2  -  -
+evening-beach-1630   16.5   xyz:140.8,3.6,322.3    261      -2    65  humidity=0.3,overcast=0.05,cirrus=0.2  -  -
+evening-beach-1730   17.5   xyz:140.8,3.6,322.3    261      -2    65  humidity=0.3,overcast=0.05,cirrus=0.2  -  -
+evening-beach-1750   17.833 xyz:140.8,3.6,322.3    261      -2    65  humidity=0.3,overcast=0.05,cirrus=0.2  -  -
+evening-deck-laid    16.5   deck                   bow      -14   70  humidity=0.3,overcast=0.05,cirrus=0.2  -  -
+evening-deck-1630    16.5   raft:0.6,1.9,1.6       bow+182  -5    65  humidity=0.3,overcast=0.05,cirrus=0.2  -  -
+evening-deck-1730    17.5   raft:0.6,1.9,1.6       bow+182  -5    65  humidity=0.3,overcast=0.05,cirrus=0.2  -  -
+evening-deck-1750    17.833 raft:0.6,1.9,1.6       bow+182  -5    65  humidity=0.3,overcast=0.05,cirrus=0.2  -  -

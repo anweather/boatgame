@@ -309,7 +309,7 @@ public static class GiantLandingTown
         Vector3 Hull(float u, float v, float inset)
         {
             float a = Mathf.PI * u, full = Mathf.Pow(Mathf.Max(0f, 1f - Mathf.Pow(Mathf.Abs(v), 2.4f)), 0.62f);
-            return V(-Mathf.Cos(a) * (across * full - inset), y + deep * (1f - Mathf.Pow(Mathf.Sin(a), 0.62f) * Mathf.Lerp(0.35f, 1f, full)) + 0.42f * Mathf.Pow(Mathf.Abs(v), 2.6f) + inset * Mathf.Sin(a), v * along);
+            return V(-Mathf.Cos(a) * (across * full - inset), y + deep * (1f - Mathf.Pow(Mathf.Max(0f, Mathf.Sin(a)), 0.62f) * Mathf.Lerp(0.35f, 1f, full)) + 0.42f * Mathf.Pow(Mathf.Abs(v), 2.6f) + inset * Mathf.Sin(a), v * along);
         }
         g.Sheet(12, 14, (i, j) => Hull(i / 12f, -1f + j / 7f, 0f), (i, j) => j % 4 == 0 ? CityLooks.OldScale : Scale, false, true, (i, j) => i > 6 && j is 8 or 9 && i < 10);
         g.Sheet(12, 14, (i, j) => Hull(i / 12f, -1f + j / 7f, 0.05f), (_, _) => CityLooks.ScaleInner, false, false, (i, j) => i > 6 && j is 8 or 9 && i < 10);

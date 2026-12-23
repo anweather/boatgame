@@ -54,6 +54,8 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
     public float CapBase => Plan.CapBase(this);
     public Vector2 DockHead => Plan.DockHead(this);
     public Vector2 Anchor => Plan.Anchor(this);
+    public Vector2 Village => Plan.Village(this);
+    public Vector2 VillageWay => Plan.VillageWay(this);
     public IslandBounds Extent => Plan.Extent(this);
     public IslandSeen Original => Plan.Original(this);
 
@@ -144,6 +146,8 @@ public interface IIslandsSeen
     float CapBase(IslandSeen island);
     Vector2 DockHead(IslandSeen island);
     Vector2 Anchor(IslandSeen island);
+    Vector2 Village(IslandSeen island);
+    Vector2 VillageWay(IslandSeen island);
     IslandBounds Extent(IslandSeen island);
     IslandSeen Original(IslandSeen island);
     float Height(IslandSeen island, Vector2 xz);

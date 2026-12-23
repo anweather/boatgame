@@ -18,14 +18,16 @@ public sealed class WorkedGround : ITestGround
     readonly Func<ITestGround, IEnumerable<(Vector2[] line, float floor)>> floored;
     readonly Func<IEnumerable<Vector2[]>> trodIndoors;
     readonly Func<IEnumerable<(Vector2[] line, float half)>> climbed;
+    readonly bool dryStone;
     List<(int wall, float from, float to)> flights;
     WornLines indoorWays;
     GroundWorks works;
     List<(Vector2[] line, bool stone, bool closed)> feet;
     WornLines contact;
 
-    public WorkedGround(string key, ITestGround ground, Func<ITestGround, IEnumerable<EarthPad>> pads, Func<float, float, float> worn = null, Func<ITestGround, Func<float, float, float>, KitMesh> built = null, Func<ITestGround, IEnumerable<TestTree>> trees = null, Func<ITestGround, IEnumerable<(Vector2[] line, bool stone, bool closed)>> footings = null, Func<Func<float, float, float>, TestGroundScatter> stoned = null, Func<ITestGround, IEnumerable<(Vector2[] line, float floor)>> floors = null, Func<IEnumerable<Vector2[]>> indoorWays = null, Func<IEnumerable<(Vector2[] line, float half)>> climbs = null)
+    public WorkedGround(string key, ITestGround ground, Func<ITestGround, IEnumerable<EarthPad>> pads, Func<float, float, float> worn = null, Func<ITestGround, Func<float, float, float>, KitMesh> built = null, Func<ITestGround, IEnumerable<TestTree>> trees = null, Func<ITestGround, IEnumerable<(Vector2[] line, bool stone, bool closed)>> footings = null, Func<Func<float, float, float>, TestGroundScatter> stoned = null, Func<ITestGround, IEnumerable<(Vector2[] line, float floor)>> floors = null, Func<IEnumerable<Vector2[]>> indoorWays = null, Func<IEnumerable<(Vector2[] line, float half)>> climbs = null, bool dryStone = true)
     {
+        this.dryStone = dryStone;
         climbed = climbs;
         trodIndoors = indoorWays;
         floored = floors;
@@ -321,8 +323,11 @@ public sealed class WorkedGround : ITestGround
         foreach (var t in under.tufts) if (Untouched(t.at) && (worn == null || worn(t.at.x, t.at.z) < 0.3f)) s.tufts.Add(t);
         foreach (var t in under.trees) if (Untouched(t.foot, 1.5f)) s.trees.Add(t);
         if (planted != null) s.trees.AddRange(planted(ground));
-        s.stones.AddRange(WallStones(Works, Height, Flights));
-        s.stones.AddRange(FlightStones(Works, Height, Flights));
+        if (dryStone)
+        {
+            s.stones.AddRange(WallStones(Works, Height, Flights));
+            s.stones.AddRange(FlightStones(Works, Height, Flights));
+        }
         if (laidOn != null)
         {
             var walls = laidOn(Height);

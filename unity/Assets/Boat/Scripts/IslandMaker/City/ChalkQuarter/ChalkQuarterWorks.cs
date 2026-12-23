@@ -430,7 +430,7 @@ public static class ChalkQuarterWorks
             {
                 float s = j / 8f * 2f - 1f, h = half * shrink * Mathf.Sqrt(Mathf.Max(0f, 1f - Mathf.Pow(Mathf.Abs(s), 2.4f))) * (s < 0f ? 1f - 0.2f * s * s : 1f), a = (i / 4f - 1f) * Mathf.PI * 0.5f;
                 float top = deep * (0.72f + 0.42f * s * s);
-                return new Vector3(Mathf.Sin(a) * h, top - (top + deep * 0.3f * (1f - s * s)) * Mathf.Pow(Mathf.Cos(a), 0.7f), s * length * 0.5f);
+                return new Vector3(Mathf.Sin(a) * h, top - (top + deep * 0.3f * (1f - s * s)) * Mathf.Pow(Mathf.Max(0f, Mathf.Cos(a)), 0.7f), s * length * 0.5f);
             }
             g.Sheet(8, 8, (i, j) => P(i, j, 1f), (i, _) => i is 0 or 7 ? band : i is 1 or 6 ? Oak : Iron, false, true);
             g.Sheet(8, 8, (i, j) => P(i, j, 0.93f) + Vector3.up * 0.03f, (_, _) => Dark);

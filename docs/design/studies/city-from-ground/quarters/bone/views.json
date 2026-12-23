@@ -1,0 +1,1218 @@
+{
+ "size": "1600x900",
+ "lights": {
+  "noon": {
+   "sun": "38,205",
+   "sun-strength": 1.7,
+   "behind": "0.80,0.86,0.90",
+   "haze": "2400,25",
+   "shade": 0.5,
+   "sea": "0.36,0.56,0.58,0.05,0.16,0.24,3",
+   "lit": 0.4,
+   "high": "0.34,0.52,0.72",
+   "indoors": "0.9,0,1,0.7",
+   "hour": "noon"
+  },
+  "low": {
+   "sun": "11,248",
+   "sun-strength": 2.1,
+   "sun-colour": "1,0.72,0.42",
+   "behind": "0.95,0.78,0.60",
+   "haze": "2600,25",
+   "sky": "0.50,0.57,0.74",
+   "side": "0.55,0.53,0.56",
+   "ground": "0.33,0.29,0.24",
+   "shade": 0.5,
+   "sea": "0.30,0.46,0.50,0.05,0.14,0.22,3",
+   "lit": 1.1,
+   "high": "0.32,0.44,0.66",
+   "indoors": "1.2,1,0.7,0.8",
+   "hour": "noon"
+  },
+  "dusk": {
+   "sun": "3,285",
+   "sun-strength": 0.3,
+   "sun-colour": "1,0.55,0.42",
+   "behind": "0.50,0.45,0.54",
+   "haze": "3500,25",
+   "sky": "0.36,0.42,0.62",
+   "side": "0.33,0.32,0.43",
+   "ground": "0.19,0.18,0.22",
+   "lamps": 14,
+   "lit": 2.1,
+   "shade": 0.5,
+   "sea": "0.14,0.26,0.32,0.03,0.08,0.16,3",
+   "high": "0.05,0.10,0.25",
+   "indoors": "2.4,3.6,0.2,1",
+   "hour": "dusk"
+  },
+  "snow": {
+   "sun": "86,205",
+   "sun-strength": 0.55,
+   "sun-colour": "0.86,0.92,1",
+   "behind": "0.60,0.66,0.74",
+   "haze": "150,25",
+   "sky": "0.62,0.69,0.80",
+   "side": "0.55,0.60,0.70",
+   "ground": "0.5,0.54,0.6",
+   "shade": 0.5,
+   "sea": "0.16,0.24,0.29,0.04,0.09,0.14,3",
+   "lit": 2.2,
+   "lamps": 7,
+   "snow": 1,
+   "high": "0.44,0.50,0.60",
+   "indoors": "2.4,3.6,0.2,1",
+   "hour": "noon"
+  },
+  "in": {
+   "sun": "11,248",
+   "sun-strength": 2.1,
+   "sun-colour": "1,0.72,0.42",
+   "behind": "0.95,0.78,0.60",
+   "haze": "1500,25",
+   "sky": "0.50,0.57,0.74",
+   "side": "0.55,0.53,0.56",
+   "ground": "0.33,0.29,0.24",
+   "shade": 0.45,
+   "sea": "0.30,0.46,0.50,0.05,0.14,0.22,3",
+   "lit": 2.9,
+   "lamps": 4,
+   "high": "0.32,0.44,0.66",
+   "indoors": "1.6,1.4,0.6,0.8",
+   "hour": "noon"
+  },
+  "night": {
+   "sun": "3,285",
+   "sun-strength": 0.3,
+   "sun-colour": "1,0.5,0.32",
+   "behind": "0.50,0.45,0.54",
+   "haze": "3500,25",
+   "sky": "0.26,0.32,0.5",
+   "side": "0.22,0.24,0.34",
+   "ground": "0.19,0.18,0.22",
+   "lamps": 14,
+   "lit": 2.3,
+   "shade": 0.5,
+   "sea": "0.14,0.26,0.32,0.03,0.08,0.16,3",
+   "high": "0.05,0.10,0.25",
+   "indoors": "2.4,3.6,0.2,1",
+   "hour": "dusk"
+  }
+ },
+ "views": [
+  {
+   "name": "01-from-the-sea-noon",
+   "key": "bone-landing",
+   "eye": [
+    223,
+    3,
+    575
+   ],
+   "at": [
+    232,
+    30,
+    200
+   ],
+   "fov": 28,
+   "light": "noon",
+   "reach": 620,
+   "figures": []
+  },
+  {
+   "name": "01-from-the-sea-low",
+   "key": "bone-landing",
+   "eye": [
+    223,
+    3,
+    575
+   ],
+   "at": [
+    232,
+    30,
+    200
+   ],
+   "fov": 28,
+   "light": "low",
+   "reach": 620,
+   "figures": []
+  },
+  {
+   "name": "01-from-the-sea-dusk",
+   "key": "bone-landing",
+   "eye": [
+    223,
+    3,
+    575
+   ],
+   "at": [
+    232,
+    30,
+    200
+   ],
+   "fov": 28,
+   "light": "dusk",
+   "reach": 620,
+   "figures": []
+  },
+  {
+   "name": "02-sea-gate-low",
+   "key": "bone-landing",
+   "eye": [
+    216,
+    2.2,
+    366
+   ],
+   "at": [
+    214,
+    16,
+    250
+   ],
+   "fov": 58,
+   "light": "low",
+   "reach": 460,
+   "figures": []
+  },
+  {
+   "name": "02-sea-gate-dusk",
+   "key": "bone-landing",
+   "eye": [
+    216,
+    2.2,
+    366
+   ],
+   "at": [
+    214,
+    16,
+    250
+   ],
+   "fov": 58,
+   "light": "dusk",
+   "reach": 460,
+   "figures": []
+  },
+  {
+   "name": "03-landing-noon",
+   "key": "bone-landing",
+   "eye": [
+    228,
+    1.7,
+    280
+   ],
+   "at": [
+    236,
+    8,
+    200
+   ],
+   "fov": 62,
+   "light": "noon",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "03-landing-low",
+   "key": "bone-landing",
+   "eye": [
+    228,
+    1.7,
+    280
+   ],
+   "at": [
+    236,
+    8,
+    200
+   ],
+   "fov": 62,
+   "light": "low",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "03-landing-dusk",
+   "key": "bone-landing",
+   "eye": [
+    228,
+    1.7,
+    280
+   ],
+   "at": [
+    236,
+    8,
+    200
+   ],
+   "fov": 62,
+   "light": "dusk",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "03-landing-snow",
+   "key": "bone-landing",
+   "eye": [
+    228,
+    1.7,
+    280
+   ],
+   "at": [
+    236,
+    8,
+    200
+   ],
+   "fov": 62,
+   "light": "snow",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "04-spine-noon",
+   "key": "bone-landing",
+   "eye": [
+    243.2,
+    1.7,
+    241.5
+   ],
+   "at": [
+    256.5,
+    4.0,
+    216
+   ],
+   "fov": 64,
+   "light": "noon",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "04-spine-low",
+   "key": "bone-landing",
+   "eye": [
+    243.2,
+    1.7,
+    241.5
+   ],
+   "at": [
+    256.5,
+    4.0,
+    216
+   ],
+   "fov": 64,
+   "light": "low",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "04-spine-dusk",
+   "key": "bone-landing",
+   "eye": [
+    243.2,
+    1.7,
+    241.5
+   ],
+   "at": [
+    256.5,
+    4.0,
+    216
+   ],
+   "fov": 64,
+   "light": "dusk",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "05-lane-noon",
+   "key": "bone-landing",
+   "eye": [
+    228.6,
+    1.7,
+    238.8
+   ],
+   "at": [
+    222.4,
+    3.7,
+    224
+   ],
+   "fov": 70,
+   "light": "noon",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "05-lane-low",
+   "key": "bone-landing",
+   "eye": [
+    228.6,
+    1.7,
+    238.8
+   ],
+   "at": [
+    222.4,
+    3.7,
+    224
+   ],
+   "fov": 70,
+   "light": "low",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "05-lane-dusk",
+   "key": "bone-landing",
+   "eye": [
+    228.6,
+    1.7,
+    238.8
+   ],
+   "at": [
+    222.4,
+    3.7,
+    224
+   ],
+   "fov": 70,
+   "light": "dusk",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "05-lane-snow",
+   "key": "bone-landing",
+   "eye": [
+    228.6,
+    1.7,
+    238.8
+   ],
+   "at": [
+    222.4,
+    3.7,
+    224
+   ],
+   "fov": 70,
+   "light": "snow",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "06-needle-low",
+   "key": "bone-landing",
+   "eye": [
+    245.4,
+    1.65,
+    222.4
+   ],
+   "at": [
+    233.6,
+    3.0,
+    218.7
+   ],
+   "fov": 70,
+   "light": "low",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "06-needle-dusk",
+   "key": "bone-landing",
+   "eye": [
+    245.4,
+    1.65,
+    222.4
+   ],
+   "at": [
+    233.6,
+    3.0,
+    218.7
+   ],
+   "fov": 70,
+   "light": "dusk",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "07-yard-low",
+   "key": "bone-landing",
+   "eye": [
+    260.2,
+    1.7,
+    247.2
+   ],
+   "at": [
+    255.6,
+    0.7,
+    240.4
+   ],
+   "fov": 72,
+   "light": "low",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "07-yard-noon",
+   "key": "bone-landing",
+   "eye": [
+    260.2,
+    1.7,
+    247.2
+   ],
+   "at": [
+    255.6,
+    0.7,
+    240.4
+   ],
+   "fov": 72,
+   "light": "noon",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "08-market-noon",
+   "key": "bone-landing",
+   "eye": [
+    258.2,
+    1.7,
+    188.6
+   ],
+   "at": [
+    277,
+    3.2,
+    196
+   ],
+   "fov": 70,
+   "light": "noon",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "08-market-low",
+   "key": "bone-landing",
+   "eye": [
+    258.2,
+    1.7,
+    188.6
+   ],
+   "at": [
+    277,
+    3.2,
+    196
+   ],
+   "fov": 70,
+   "light": "low",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "08-market-dusk",
+   "key": "bone-landing",
+   "eye": [
+    258.2,
+    1.7,
+    188.6
+   ],
+   "at": [
+    277,
+    3.2,
+    196
+   ],
+   "fov": 70,
+   "light": "dusk",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "09-stair-noon",
+   "key": "bone-landing",
+   "eye": [
+    218.2,
+    1.7,
+    170.4
+   ],
+   "at": [
+    201.5,
+    9.5,
+    140
+   ],
+   "fov": 70,
+   "light": "noon",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "09-stair-low",
+   "key": "bone-landing",
+   "eye": [
+    218.2,
+    1.7,
+    170.4
+   ],
+   "at": [
+    201.5,
+    9.5,
+    140
+   ],
+   "fov": 70,
+   "light": "low",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "09-stair-dusk",
+   "key": "bone-landing",
+   "eye": [
+    218.2,
+    1.7,
+    170.4
+   ],
+   "at": [
+    201.5,
+    9.5,
+    140
+   ],
+   "fov": 70,
+   "light": "dusk",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "10-hall-low",
+   "key": "bone-landing",
+   "eye": [
+    207,
+    1.7,
+    119
+   ],
+   "at": [
+    232,
+    13,
+    103
+   ],
+   "fov": 72,
+   "light": "low",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "10-hall-dusk",
+   "key": "bone-landing",
+   "eye": [
+    207,
+    1.7,
+    119
+   ],
+   "at": [
+    232,
+    13,
+    103
+   ],
+   "fov": 72,
+   "light": "dusk",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "11-hall-in-noon",
+   "key": "bone-landing",
+   "eye": [
+    231,
+    1.7,
+    105.5
+   ],
+   "at": [
+    262,
+    8,
+    77
+   ],
+   "fov": 74,
+   "light": "noon",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "11-hall-in-dusk",
+   "key": "bone-landing",
+   "eye": [
+    231,
+    1.7,
+    105.5
+   ],
+   "at": [
+    262,
+    8,
+    77
+   ],
+   "fov": 74,
+   "light": "dusk",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "12-brow-noon",
+   "key": "bone-landing",
+   "eye": [
+    250.6,
+    1.75,
+    130.2
+   ],
+   "at": [
+    238,
+    -12,
+    240
+   ],
+   "fov": 66,
+   "light": "noon",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "12-brow-low",
+   "key": "bone-landing",
+   "eye": [
+    250.6,
+    1.75,
+    130.2
+   ],
+   "at": [
+    238,
+    -12,
+    240
+   ],
+   "fov": 66,
+   "light": "low",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "12-brow-dusk",
+   "key": "bone-landing",
+   "eye": [
+    250.6,
+    1.75,
+    130.2
+   ],
+   "at": [
+    238,
+    -12,
+    240
+   ],
+   "fov": 66,
+   "light": "dusk",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "13-newa-low",
+   "key": "bone-landing",
+   "eye": [
+    167.3,
+    1.7,
+    259
+   ],
+   "at": [
+    162.6,
+    2.2,
+    242
+   ],
+   "fov": 62,
+   "light": "low",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "13-newa-dusk",
+   "key": "bone-landing",
+   "eye": [
+    167.3,
+    1.7,
+    259
+   ],
+   "at": [
+    162.6,
+    2.2,
+    242
+   ],
+   "fov": 62,
+   "light": "dusk",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "14-green-low",
+   "key": "bone-landing",
+   "eye": [
+    205.4,
+    1.7,
+    215.6
+   ],
+   "at": [
+    191.5,
+    1.1,
+    224.5
+   ],
+   "fov": 70,
+   "light": "low",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "14-green-noon",
+   "key": "bone-landing",
+   "eye": [
+    205.4,
+    1.7,
+    215.6
+   ],
+   "at": [
+    191.5,
+    1.1,
+    224.5
+   ],
+   "fov": 70,
+   "light": "noon",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "15-works-noon",
+   "key": "bone-landing",
+   "eye": [
+    190,
+    1.7,
+    270.4
+   ],
+   "at": [
+    158,
+    3.4,
+    273
+   ],
+   "fov": 66,
+   "light": "noon",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "15-works-low",
+   "key": "bone-landing",
+   "eye": [
+    190,
+    1.7,
+    270.4
+   ],
+   "at": [
+    158,
+    3.4,
+    273
+   ],
+   "fov": 66,
+   "light": "low",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "16-well-low",
+   "key": "bone-landing",
+   "eye": [
+    229.6,
+    1.7,
+    175.2
+   ],
+   "at": [
+    212,
+    3.6,
+    165
+   ],
+   "fov": 72,
+   "light": "low",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "16-well-dusk",
+   "key": "bone-landing",
+   "eye": [
+    229.6,
+    1.7,
+    175.2
+   ],
+   "at": [
+    212,
+    3.6,
+    165
+   ],
+   "fov": 72,
+   "light": "dusk",
+   "reach": 360,
+   "figures": []
+  },
+  {
+   "name": "17-hill-gate-low",
+   "key": "bone-landing",
+   "eye": [
+    343,
+    1.8,
+    154
+   ],
+   "at": [
+    349.5,
+    3.2,
+    139
+   ],
+   "fov": 66,
+   "light": "low",
+   "figures": []
+  },
+  {
+   "name": "17-hill-gate-dusk",
+   "key": "bone-landing",
+   "eye": [
+    343,
+    1.8,
+    154
+   ],
+   "at": [
+    349.5,
+    3.2,
+    139
+   ],
+   "fov": 66,
+   "light": "dusk",
+   "figures": []
+  },
+  {
+   "name": "i1-pilot-door-in",
+   "key": "bone-landing",
+   "eye": [
+    230.93000577216065,
+    1.6,
+    252.5309521477331
+   ],
+   "at": [
+    225.62748882694402,
+    1.25,
+    250.8890587146228
+   ],
+   "fov": 78,
+   "light": "in",
+   "reach": 90,
+   "figures": []
+  },
+  {
+   "name": "i2-pilot-up-in",
+   "key": "bone-landing",
+   "eye": [
+    225.45484189684797,
+    3.9699999999999998,
+    250.31226322441123
+   ],
+   "at": [
+    230.67671957485072,
+    3.32,
+    253.07486951485083
+   ],
+   "fov": 80,
+   "light": "in",
+   "reach": 90,
+   "figures": []
+  },
+  {
+   "name": "i3-weaver-door-in",
+   "key": "bone-landing",
+   "eye": [
+    228.8596394287808,
+    1.6,
+    242.72964452538645
+   ],
+   "at": [
+    224.73567273857867,
+    1.1,
+    244.7428257735862
+   ],
+   "fov": 78,
+   "light": "in",
+   "reach": 90,
+   "figures": []
+  },
+  {
+   "name": "i4-weaver-hearth-in",
+   "key": "bone-landing",
+   "eye": [
+    224.4067653973389,
+    1.5,
+    246.12551155165676
+   ],
+   "at": [
+    228.25323460266114,
+    1.1,
+    241.93448844834325
+   ],
+   "fov": 78,
+   "light": "in",
+   "reach": 90,
+   "figures": []
+  },
+  {
+   "name": "i5-inn-door-in",
+   "key": "bone-landing",
+   "eye": [
+    237.57681847966057,
+    1.65,
+    255.20623272594506
+   ],
+   "at": [
+    245.50481917720262,
+    1.2,
+    259.728047067531
+   ],
+   "fov": 76,
+   "light": "in",
+   "reach": 90,
+   "figures": []
+  },
+  {
+   "name": "i6-inn-up-in",
+   "key": "bone-landing",
+   "eye": [
+    246.2757576855586,
+    4.02,
+    260.2030773995455
+   ],
+   "at": [
+    237.90558907776344,
+    3.2199999999999998,
+    255.91468871880772
+   ],
+   "fov": 80,
+   "light": "in",
+   "reach": 90,
+   "figures": []
+  },
+  {
+   "name": "i7-burrow-in",
+   "key": "bone-landing",
+   "eye": [
+    224.2302629633359,
+    1.6,
+    223.7117636424584
+   ],
+   "at": [
+    229.16250683551152,
+    0.9,
+    223.29586655736898
+   ],
+   "fov": 82,
+   "light": "in",
+   "reach": 90,
+   "figures": []
+  },
+  {
+   "name": "i8-hut-in",
+   "key": "bone-landing",
+   "eye": [
+    163.72885121398343,
+    1.55,
+    236.82343056069283
+   ],
+   "at": [
+    167.59037776931655,
+    0.8,
+    235.78006453553323
+   ],
+   "fov": 84,
+   "light": "in",
+   "reach": 90,
+   "figures": []
+  },
+  {
+   "name": "i9-story-in",
+   "key": "bone-landing",
+   "eye": [
+    229.37762927615432,
+    1.55,
+    207.13389483822064
+   ],
+   "at": [
+    223.82948605203222,
+    1.2,
+    205.6512934876789
+   ],
+   "fov": 78,
+   "light": "in",
+   "reach": 90,
+   "figures": []
+  },
+  {
+   "name": "i10-counter-up-in",
+   "key": "bone-landing",
+   "eye": [
+    308.1645650841271,
+    3.92,
+    197.67580773250612
+   ],
+   "at": [
+    306.0902006173197,
+    3.42,
+    191.83226325514937
+   ],
+   "fov": 80,
+   "light": "in",
+   "reach": 90,
+   "figures": []
+  },
+  {
+   "name": "i15-widow-door-in",
+   "key": "bone-landing",
+   "eye": [
+    308.68924018787965,
+    1.6,
+    184.41978613038984
+   ],
+   "at": [
+    306.41289371181705,
+    0.9,
+    180.02453338214917
+   ],
+   "fov": 82,
+   "light": "in",
+   "reach": 90,
+   "figures": []
+  },
+  {
+   "name": "i16-baker-door-in",
+   "key": "bone-landing",
+   "eye": [
+    276.14756662826636,
+    1.6,
+    181.2082692886878
+   ],
+   "at": [
+    275.42622430110896,
+    1.1,
+    176.69499273533424
+   ],
+   "fov": 78,
+   "light": "in",
+   "reach": 90,
+   "figures": []
+  },
+  {
+   "name": "i11-skull-low",
+   "key": "bone-landing",
+   "eye": [
+    192.56987298107782,
+    1.65,
+    131.59096189432333
+   ],
+   "at": [
+    203.64807621135333,
+    5.0,
+    134.77897274573417
+   ],
+   "fov": 84,
+   "light": "low",
+   "reach": 300,
+   "figures": []
+  },
+  {
+   "name": "i11-skull-dusk",
+   "key": "bone-landing",
+   "eye": [
+    192.56987298107782,
+    1.65,
+    131.59096189432333
+   ],
+   "at": [
+    203.64807621135333,
+    5.0,
+    134.77897274573417
+   ],
+   "fov": 84,
+   "light": "dusk",
+   "reach": 300,
+   "figures": []
+  },
+  {
+   "name": "i12-from-the-eye-low",
+   "key": "bone-landing",
+   "eye": [
+    197.63756443470177,
+    8.65,
+    133.16846096908262
+   ],
+   "at": [
+    199.5662831425916,
+    8.0,
+    142.9090997646564
+   ],
+   "fov": 74,
+   "light": "low",
+   "reach": 300,
+   "figures": []
+  },
+  {
+   "name": "i12-from-the-eye-dusk",
+   "key": "bone-landing",
+   "eye": [
+    197.63756443470177,
+    8.65,
+    133.16846096908262
+   ],
+   "at": [
+    199.5662831425916,
+    8.0,
+    142.9090997646564
+   ],
+   "fov": 74,
+   "light": "dusk",
+   "reach": 300,
+   "figures": []
+  },
+  {
+   "name": "i13-the-ear-dusk",
+   "key": "bone-landing",
+   "eye": [
+    263.96312077020474,
+    1.6,
+    72.87084740123636
+   ],
+   "at": [
+    272.6659171770605,
+    1.9,
+    67.59151650605483
+   ],
+   "fov": 66,
+   "light": "dusk",
+   "reach": 300,
+   "figures": []
+  },
+  {
+   "name": "i17-skull-out-low",
+   "key": "bone-landing",
+   "eye": [
+    196.05,
+    1.7,
+    127.61871870788978
+   ],
+   "at": [
+    205.3,
+    4.2,
+    143.6401886779019
+   ],
+   "fov": 76,
+   "light": "low",
+   "reach": 300,
+   "figures": []
+  },
+  {
+   "name": "i14-from-the-ear-dusk",
+   "key": "bone-landing",
+   "eye": [
+    271.77414338648765,
+    1.25,
+    68.39447323368546
+   ],
+   "at": [
+    244.79798622165825,
+    4.5,
+    92.68391424451201
+   ],
+   "fov": 72,
+   "light": "dusk",
+   "reach": 300,
+   "figures": []
+  }
+ ]
+}

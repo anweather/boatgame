@@ -1,11 +1,11 @@
 using UnityEngine;
 
-// One plain shape a building kit part is drawn from (C31, D18): a box, a gable's prism, a pyramid, a round post, a cone, a dome, or the kit's thatch, with its look, its place, size and turn in a plot's frame (x along the street, z back from it, y up from the ground), the part it belongs to and the triangles it costs, and in a bone look how its bone is drawn (BoneForm: fitted as the look's bone, a dressed block drawn plain, or a vertebra laid along one of its axes); the points it reaches, for the plot's bounds and the sheet's pictures.
+// One plain shape a building kit part is drawn from (C31, D18): a box, a gable's prism, a pyramid, a round post, a cone, a dome, or the kit's thatch, with its look, its place, size and turn in a plot's frame (x along the street, z back from it, y up from the ground), the part it belongs to and the triangles it costs, and in a bone look how its bone is drawn (BoneForm: fitted as the look's bone, a dressed block drawn plain, a vertebra laid along one of its axes, or, in a worn or an oiled bone look, the rib or the whole vertebra itself); the points it reaches, for the plot's bounds and the sheet's pictures.
 public enum KitPart { Post, Beam, Lashing, Plank, Decking, Pitch, Panel, Footing, Floor, Tub, Wall, FlatRoof, ShingleRoof, Arch, Stair, Bridge, Tower, Screen }
 
 public enum SolidShape { Box, Prism, Pyramid, Round, Cone, Dome, Thatch, RoundThatch, Smooth }
 
-public enum BoneForm { Fitted, Plain, AlongX, AlongY, AlongZ }
+public enum BoneForm { Fitted, Plain, AlongX, AlongY, AlongZ, Rib, Whole }
 
 public readonly struct KitSolid
 {

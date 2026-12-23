@@ -1,0 +1,118 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The bone town's people as the study's pictures show them, stand-ins and no game code's: where each stands, which way they look and what they do (BoneFolk.All), and the figure itself in hides and a hood, soft, a grown one or a child, standing, walking, carrying, sitting, bent to work or at play.
+public enum BonePose { Stand, Walk, Carry, Sit, Work, Play }
+
+public readonly struct BonePerson
+{
+    public readonly Vector2 at;
+    public readonly float turn, level;
+    public readonly BonePose pose;
+    public readonly bool child;
+    public readonly int number;
+
+    public BonePerson(float x, float z, float turn, BonePose pose, int number, bool child = false, float level = float.NaN)
+    {
+        at = new Vector2(x, z);
+        this.turn = turn;
+        this.pose = pose;
+        this.number = number;
+        this.child = child;
+        this.level = level;
+    }
+}
+
+public static class BoneFolk
+{
+    static float U(int n, int salt) => BoneSkin.U(n, salt, 9301);
+
+    static IEnumerable<BonePerson> Along(string name, params (float at, float side, bool up, BonePose pose, bool child)[] people)
+    {
+        var way = BoneLandingWays.Of(name);
+        int n = name.Length * 31;
+        foreach (var (at, side, up, pose, child) in people)
+        {
+            var p = way.At(at, out var along, out _);
+            var q = p + new Vector2(along.y, -along.x) * (side * way.half);
+            yield return new BonePerson(q.x, q.y, Mathf.Atan2(along.x, along.y) * Mathf.Rad2Deg + (up ? 0f : 180f), pose, n++, child);
+        }
+    }
+
+    static readonly System.Lazy<BonePerson[]> all = new(() =>
+    {
+        const BonePose S = BonePose.Stand, W = BonePose.Walk, C = BonePose.Carry, T = BonePose.Sit, K = BonePose.Work, P = BonePose.Play;
+        var l = new List<BonePerson>();
+        l.AddRange(Along(BoneLandingWays.Spine, (9f, 0.4f, true, W, false), (22f, -0.5f, false, C, false), (31f, 0.35f, true, W, false), (32.2f, 0.7f, true, W, true), (44f, -0.4f, false, W, false), (55f, 0.3f, true, C, false), (56.5f, -0.6f, true, S, false), (70f, 0.5f, false, W, false), (81f, -0.2f, true, W, false)));
+        l.AddRange(Along(BoneLandingWays.Comb, (21f, 0.3f, true, W, false), (33f, -0.3f, false, C, false), (41f, 0.3f, true, W, false), (42f, -0.5f, true, W, true), (58f, 0.4f, false, W, false)));
+        l.AddRange(Along(BoneLandingWays.Newa, (24f, 0.4f, true, C, false), (38f, -0.4f, false, W, false), (52f, 0.2f, true, W, false), (70f, 0.3f, false, W, false)));
+        l.AddRange(Along(BoneLandingWays.Well, (9f, 0.3f, true, W, false), (24f, -0.4f, false, W, false)));
+        l.AddRange(Along(BoneLandingWays.Stair, (12f, 0.4f, true, W, false), (23f, -0.4f, false, W, false), (31f, 0.2f, true, W, false)));
+        l.AddRange(Along(BoneLandingWays.Pos, (20f, 0.3f, false, C, false), (52f, -0.3f, true, W, false)));
+        l.AddRange(Along(BoneLandingWays.Strand, (24f, 0.3f, true, C, false), (47f, -0.4f, false, W, false)));
+        l.AddRange(Along(BoneLandingWays.Needle, (16f, 0.1f, true, W, false)));
+        l.AddRange(Along(BoneLandingWays.Road, (14f, 0.3f, true, W, false)));
+        l.AddRange(new BonePerson[]
+        {
+            new(266.4f, 187.6f, 160f, S, 201), new(270.6f, 187.8f, 190f, S, 202), new(269.6f, 188f, 150f, S, 203, true), new(275.6f, 187.8f, 185f, S, 204), new(262.4f, 193.8f, 80f, S, 205), new(266.6f, 196.6f, 40f, W, 206), new(277.4f, 197.2f, 20f, S, 207), new(281.4f, 190.8f, 100f, S, 208), new(273.6f, 196.4f, 230f, K, 209),
+            new(224f, 278.6f, 10f, K, 210), new(236f, 280.6f, 0f, S, 211), new(214f, 279f, 90f, C, 212), new(247.6f, 279.6f, 250f, W, 213), new(231.4f, 277f, 180f, S, 214), new(232.6f, 276.4f, 260f, S, 215),
+            new(170.6f, 285f, 90f, K, 216, false, 1.95f), new(169.2f, 290f, 0f, S, 217, false, 1.95f), new(151.6f, 276.2f, 0f, K, 218), new(147.6f, 275.4f, 40f, K, 219), new(180.4f, 268f, 200f, C, 220),
+            new(199.6f, 224.6f, 40f, P, 221, true), new(194.6f, 223.4f, 200f, P, 222, true), new(197.6f, 218.4f, 120f, P, 223, true), new(200.8f, 218f, 300f, P, 224, true), new(203f, 223f, 260f, S, 225),
+            new(222.4f, 171.4f, 280f, K, 226), new(218.6f, 173.4f, 120f, S, 227), new(224.4f, 173.4f, 230f, S, 228),
+            new(216f, 116f, 150f, W, 229), new(209f, 109f, 90f, S, 230), new(206.6f, 113.6f, 60f, W, 231), new(253f, 126.4f, 0f, S, 232), new(327f, 244f, 0f, P, 233, true), new(324f, 248f, 120f, P, 234, true),
+        });
+        int beds = 0;
+        foreach (var g in BoneLanding.Gardens)
+        {
+            int k = beds++;
+            float turn = g.turn * Mathf.Deg2Rad, off = g.wide * (k % 2 == 0 ? 0.22f : -0.28f), row = -g.deep * 0.5f + 1.25f;
+            l.Add(new BonePerson(g.x + Mathf.Cos(turn) * off + Mathf.Sin(turn) * row, g.z - Mathf.Sin(turn) * off + Mathf.Cos(turn) * row, g.turn + 40f * k, k % 3 == 2 ? C : K, 270 + k, k == 4));
+        }
+        l.AddRange(new BonePerson[] { new(217f, 113f, 130f, W, 280), new(218.1f, 113.9f, 132f, W, 281, true), new(220.6f, 111.4f, 120f, W, 282), new(224f, 116.6f, 230f, S, 283), new(222.9f, 115.8f, 60f, S, 284), new(214.6f, 107.4f, 40f, C, 285) });
+        foreach (var (x, z) in BoneTownWorks.YardFires)
+            l.AddRange(new BonePerson[] { new(x - 0.2f, z + 1.15f, 175f, K, 240 + (int)x), new(x + 1.25f, z - 0.3f, 285f, S, 241 + (int)x, true), new(x + 1.9f, z + 1.6f, 200f, P, 242 + (int)x, true) });
+        l.AddRange(new BonePerson[] { new(165.6f, 252.6f, 195f, W, 258), new(166.6f, 253.6f, 200f, W, 259, true), new(164f, 247.4f, 20f, C, 260), new(233.2f, 274f, 160f, K, 261), new(223.4f, 272f, 230f, S, 262), new(183.2f, 271.6f, 270f, C, 263), new(174f, 270.2f, 95f, W, 264), new(261.6f, 189f, 30f, K, 250), new(265.8f, 198.4f, 190f, K, 251), new(275.4f, 198.9f, 200f, S, 252), new(274.6f, 188.9f, 10f, S, 253), new(261.4f, 194.4f, 92f, K, 254), new(265.2f, 195.4f, 10f, S, 255), new(264.4f, 191.6f, 220f, S, 256) });
+        var hall = BoneLanding.Houses[System.Array.FindIndex(BoneLanding.Houses, h => h.kit == BoneLandingKit.RibHall)];
+        float floor = BoneLandingWays.HallFloor.height;
+        for (int i = 0; i < 26; i++)
+        {
+            if (U(i, 5) < 0.3f) continue;
+            int side = i % 2 == 0 ? 1 : -1, row = i / 2 % 7;
+            float x = side * (i < 14 ? 3.75f : 6.45f), z = 14.5f + 5.6f * row + (i < 14 ? 0f : 0.5f) + 1.2f * (U(i, 7) - 0.5f);
+            var p = hall.at + hall.Across * x + hall.Front * (hall.deep * 0.5f - z);
+            l.Add(new BonePerson(p.x, p.y, FishingQuarter.Bearing(-hall.Across * side), T, 300 + i, U(i, 9) < 0.14f, floor + 0.05f));
+        }
+        var ear = hall.at + hall.Front * (hall.deep * 0.5f - (BoneGreat.HallFirst + BoneGreat.HallStep * (BoneGreat.Pairs - 1) - 1.5f + 0.72f));
+        l.Add(new BonePerson(ear.x, ear.y, hall.bearing, T, 340, false, floor + 0.05f));
+        var skull = BoneLanding.Houses[System.Array.FindIndex(BoneLanding.Houses, h => h.kit == BoneLandingKit.Skull)];
+        foreach (var (x, z, turn, up) in new[] { (-3.6f, 17f, -40f, BoneGreat.Gallery), (3.9f, 17.2f, 30f, BoneGreat.Gallery), (1.6f, 20.8f, 180f, 0f) })
+        {
+            var p = skull.at + skull.Across * x + skull.Front * (skull.deep * 0.5f - z + BoneGreat.Beak);
+            l.Add(new BonePerson(p.x, p.y, skull.bearing + turn, S, 350 + (int)z, false, BoneLandingWays.SkullFloorAt + up));
+        }
+        return l.ToArray();
+    });
+
+    public static BonePerson[] All => all.Value;
+
+    static readonly string[] coats = { CityLooks.BoneHide, CityLooks.DarkHide, CityLooks.PaleHide, CityLooks.OldOchre, CityLooks.Woad, CityLooks.BoneHide, CityLooks.Ochre };
+
+    static PlacePose Posed(BonePose pose) => pose switch
+    {
+        BonePose.Walk => PlacePose.Walk,
+        BonePose.Carry => PlacePose.Carry,
+        BonePose.Sit => PlacePose.Sit,
+        BonePose.Work => PlacePose.Work,
+        BonePose.Play => PlacePose.Play,
+        _ => PlacePose.Stand,
+    };
+
+    public static IEnumerable<PlacePerson> Of(System.Func<Vector2, float> level)
+    {
+        foreach (var f in All)
+        {
+            float tall = f.child ? 0.95f + 0.3f * U(f.number, 1) : 1.6f + 0.17f * U(f.number, 1), up = float.IsNaN(f.level) ? Mathf.Max(level(f.at), 0f) : f.level;
+            yield return new PlacePerson(new Vector3(f.at.x, up, f.at.y), f.turn, Posed(f.pose), f.number, tall, KitMesh.ColourOf(coats[(int)(U(f.number, 4) * 6.99f)]));
+        }
+    }
+}

@@ -1,0 +1,24 @@
+using System;
+
+// The clouds made light for a weak graphics card (#1647): on at the menu's low detail or with -clouds-light. Each frame traces one pixel in sixteen of the clouds' half-size picture, not one in four, and gathers it over sixteen frames; the march's steps are longer (StepScale) and a ray may look at the clouds only so many times (StepsMost). CloudFeature sets it; CloudPass.shader and SkyCommon.hlsl Clouds read it.
+public static class CloudsLight
+{
+    public const string Flag = "-clouds-light";
+
+    public const int Sparse = 4;
+    public const float StepScale = 0.7f, StepsMost = 56f, Blend = 0.2f, RaysBlend = 0.15f, UntracedShare = 0.1f;
+
+    static readonly int[] Order = { 0, 10, 2, 8, 5, 15, 7, 13, 1, 11, 3, 9, 4, 14, 6, 12 };
+
+    public static bool Asked = CommandLine.Has(Flag);
+
+    public static bool LowDetail;
+
+    public static bool On => Asked || LowDetail;
+
+    public static (int x, int y) Turn(int frame)
+    {
+        int at = Order[(frame % Order.Length + Order.Length) % Order.Length];
+        return (at % Sparse, at / Sparse);
+    }
+}

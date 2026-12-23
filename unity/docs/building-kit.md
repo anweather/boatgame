@@ -227,7 +227,8 @@ piece outside its plot). Sheets: `docs/design/studies/cities-C36/` (C36, with `r
 A town walked by a body: `dotnet run --project core/Islands -c Release -- walked <settlement key> [folder]` (`TownWalk`, `TownWalked`) sets a person 0.30 m wide and 1.62 m tall down on its
 first way and sends it over all of the town as drawn: every home, storey, stair, ladder, bridge and way, each door leaf and window, a line and a picture a fault; `walked <key> see <eye> <at>
 <file>` draws one view, `walked <key> along <x,z> <x,z>` says what stands on a line and why a body can't. A stair drawn as a grown skin says its treads (`KitRecipe.climbs`); others are read from
-their `KitPart.Stair` solids, so name a ladder's parts so. Held by `TownsWalkedTests`; the towns' counts and what it doesn't see: `docs/design/studies/walked/`.
+their `KitPart.Stair` solids, so name a ladder's parts so.
+`route <file>` walks a town's first walk (`tools/kit-bench/walks/*.json`, `TownRoute`), each leg's metres and climb. Both held by `TownsWalkedTests`; the towns' counts and what it doesn't see: `docs/design/studies/walked/`.
 
 What Unity's half draws: since C64 a door leaf as its own body on its hinge, swung by a hand and by `CityDoors`, and each walled room furnished, near only (`City/Game/CityIndoorsShown`, `KitMesh.leavesApart`). A recipe is drawn as one mesh a look (`KitDrawn.Draw`),
 each city look's material its kit look's painting under its entry's colour (`KitDrawn.Material`), the plain and block
@@ -285,6 +286,22 @@ sheets in `docs/design/studies/city-from-ground/things/kit/`).
   `things-interior --views` (core/Islands) prints them for the fullest cottage with a hearth and a window, and `gate-1` to
   `gate-3`, straight out from the door of the lived-in home and the two with the most yard things; `ground.mjs --no-figure`
   pictures them with the stand-in figure out of shot.
+
+## The bone city's landing quarter (plain C# in the core)
+
+All in `IslandMaker/City/Quarters/`.
+
+- **`BoneSkin`** its shapes: `BoneShell` (a leaning pair of ribs' curve: `At`, `HalfAt`, `Face`, `In`), `Rib`, `Rod`, `Drum` (a vertebra),
+  `Wall`, `Paver`, `Sail` (a hide overhead), `Pane` (a gut window), `Lamp`, `Thatch`, `Lining`, `Stair`, `Smoke`. `BoneParts` has the first study's.
+- **`BoneHouses`** the leaning house, burrow, shop, inn and round hut, each a `BoneFrame` that says where its stair, fire and door stand;
+  **`BoneHomes`** who lives in each and what is in the rooms; **`BoneGreat`** the hall, the ear seat, the skull, the spine's pieces.
+- **`BoneTownWorks`** everything else, each loose thing laid only where `Free` (off every way, door path and building). **`BoneLandingWays`** the ways
+  with their heights and the level places, graded into the land by **`BoneLandingGround`**.
+- A thing indoors goes in a recipe's `within`, a small thing out of doors sets `KitRecipe.nearOnly`: neither is drawn from far. Smoke rises from a
+  glow in the look `CityLooks.SmokeHole` (`BoneSkin.Smoke`); so far only the bench draws it.
+- `VillageGround.Make(..., dryStone: false)`: the retaining walls are left to the settlement's own pieces.
+- Tests `BoneLandingTests` (the plan), `TownsWalkedTests` (a body walked over what is drawn, the town's rules, the weight). Tools `bone-landing
+  <plan png> [houses tsv]` and `bone-landing town <folder>`; pictures `docs/design/studies/city-from-ground/quarters/bone/`.
 
 ## A northern timber town's kinds (#1028, plain C# in the core)
 
