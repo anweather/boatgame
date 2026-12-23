@@ -64,7 +64,9 @@ places were given none of it; their streets and quarters came out right, and the
 - Two or three colours of its own and one that is rare. Things weathered in two or three states, not one.
 - Buildings joined to the ground they stand on: steps, posts, footings, walls.
 - What people make, dry, mend, sell and leave lying. People, not markers.
-- A low sun, a little haze, lamps at dusk.
+- A low sun, a little haze, lamps at dusk. The bone city, made the same evening by the same brief but on the older
+  bench with a flat sky and no lamps, its houses far apart on open ground, came out a notch below the other two: light and closeness are half of it.
+- Streets that hold you: houses close enough that a lane is a room.
 
 ## What it does not give you
 
