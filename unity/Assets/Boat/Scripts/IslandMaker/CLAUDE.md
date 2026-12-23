@@ -98,6 +98,12 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   point every half metre, joined where boards meet at one level: a gap of half a metre is no way), who works where (`Works`), `Used(hour)`,
   `Table()`, `Lit`, `Seen`; the plan names its `places` (`StiltPlace`: water, greens, works, marks). `StiltTownTests` holds it to
   `town.md`; tool `stilt-town <folder>`, drawn by `tools/measure/city/town_sheets.py`; study `quarters/stilt/town/`.
+- **The hulk landing** (the city of lashed hulks' landing quarter): `City/Villages/HulkLanding` lays 44 hulls and their streets by
+  hand on `City/Grounds/HulkLandingGround`; the hulls' lines (`HullForm`) `City/HulkShapes`, the six kinds `City/HulkLandingKit`, the rafts, brows, planks,
+  boats and things `City/HulkLandingWorks`. A hull rides as one body (`Stand`); keys `hulk-landing`, `-crest`, `-trough` pose the
+  swell. Not in play. Its rooms: who lives where `City/HulkHousehold`, a floor laid out
+  `HulkRoomPlan`, furniture `HulkThings`, hulls and ladders `HulkInside`, the flagship `HulkHall`; as a town: `HulkLandingTown`, `Villages/HulkTown`.
+  `HulkLandingTests`, `HulkInsideTests`, `HulkTownTests`; tools `hulk-landing <plan png>`, `hulk-landing rooms`, `hulk-town <folder>`; `../../../../../docs/design/studies/city-from-ground/quarters/hulks/`.
 - **A site ground and the fjord island** (C168, D56's step 8): `SiteGround` keeps a hand-shaped ground exact inside its
   kept bounds and blends it into an island's own ground over its blend (`Blended`, `Weight`, `ToSite`, `ToIsland`,
   `Outline`); `FjordIsland` is the fjord test ground kept so inside an island fixed from home in the cold band, its own

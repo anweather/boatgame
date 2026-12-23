@@ -175,6 +175,7 @@ public sealed class KitRecipe
     public readonly List<GrownSkin> grown = new();
     public readonly List<KitCanopy> canopies = new();
     public readonly List<KitStorey> storeys = new();
+    public readonly List<(Vector3 foot, Vector3 head, float wide)> ladders = new();
     public readonly List<KitRoom> rooms = new(), thresholds = new();
     readonly List<KitLeaf> leaves = new();
     readonly List<KitLeaf.Choice> choices = new();
@@ -340,6 +341,7 @@ public sealed class KitRecipe
         foreach (var g in grown) r.grown.Add(g.Looked(look(g.look)));
         r.canopies.AddRange(canopies);
         r.storeys.AddRange(storeys);
+        r.ladders.AddRange(ladders);
         return r;
     }
 

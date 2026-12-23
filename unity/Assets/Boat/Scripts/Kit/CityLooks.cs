@@ -81,8 +81,9 @@ public static class CityLooks
     public const string RedBoard = "kit.redboard", OchreBoard = "kit.ochreboard", WhiteBoard = "kit.whiteboard";
     public const string CapSkin = "kit.capskin", CapCrown = "kit.capcrown", CapRim = "kit.caprim", CapGill = "kit.capgill", CapFoot = "kit.capfoot", MilkPool = "kit.milkpool", CapBrown = "kit.capbrown", FreshWater = "kit.freshwater";
     public const string HomeStraw = "kit.homestraw", HomeThatch = "kit.homethatch", HomeGrey = "kit.homegrey", HomeDark = "kit.homedark", Drift = "kit.drift", DarkWood = "kit.darkwood", Coral = "kit.coral", OldCoral = "kit.oldcoral", Saffron = "kit.saffron", Pandanus = "kit.pandanus", Indigo = "kit.indigo", Flame = "kit.flame", FlameDeep = "kit.flamedeep", FlameGold = "kit.flamegold", Leaf = "kit.leaf", LeafLight = "kit.leaflight", LeafDeep = "kit.leafdeep", TreeBark = "kit.treebark", GourdSkin = "kit.gourdskin", HomeFlameLow = "kit.homeflamelow", HomeFlameHigh = "kit.homeflamehigh", Tidepool = "kit.tidepool";
+    public const string HullTar = "kit.hulltar", HullOldTar = "kit.hulloldtar", HullBleached = "kit.hullbleached", HullBrown = "kit.hullbrown", HullWeed = "kit.hullweed", OldRed = "kit.oldred", Gilding = "kit.gilding", OiledLamp = "kit.oiledlamp", OldSail = "kit.oldsail", TanSail = "kit.tansail", OldRope = "kit.oldrope", TroddenPlank = "kit.troddenplank", Grass = "kit.grass", Leafage = "kit.leafage";
     public const string Missing = "kit.missing";
-    public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Plait, OldPlait, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining, OldPlank, Soot, Linen, Madder, Woad, Smoked, Stockfish, RedBoard, OchreBoard, WhiteBoard, CapSkin, CapCrown, CapRim, CapGill, CapFoot, MilkPool, CapBrown, FreshWater, HomeStraw, HomeThatch, HomeGrey, HomeDark, Drift, DarkWood, Coral, OldCoral, Saffron, Pandanus, Indigo, Flame, FlameDeep, FlameGold, Leaf, LeafLight, LeafDeep, TreeBark, GourdSkin, HomeFlameLow, HomeFlameHigh, Tidepool };
+    public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Plait, OldPlait, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining, OldPlank, Soot, Linen, Madder, Woad, Smoked, Stockfish, RedBoard, OchreBoard, WhiteBoard, CapSkin, CapCrown, CapRim, CapGill, CapFoot, MilkPool, CapBrown, FreshWater, HomeStraw, HomeThatch, HomeGrey, HomeDark, Drift, DarkWood, Coral, OldCoral, Saffron, Pandanus, Indigo, Flame, FlameDeep, FlameGold, Leaf, LeafLight, LeafDeep, TreeBark, GourdSkin, HomeFlameLow, HomeFlameHigh, Tidepool, HullTar, HullOldTar, HullBleached, HullBrown, HullWeed, OldRed, Gilding, OiledLamp, OldSail, TanSail, OldRope, TroddenPlank, Grass, Leafage };
 
     static readonly Dictionary<string, (KitLook paint, TintRatio layer)> shared = new()
     {
@@ -156,6 +157,20 @@ public static class CityLooks
         { Tidepool, (KitLook.Resin, T(0.27, 1.2, 6.6)) },
         { MilkPool, (KitLook.Resin, T(0.8, 1.44, 7.4)) },
         { FreshWater, (KitLook.Resin, T(0.2, 0.86, 6.1)) },
+        { HullTar, (KitLook.Stone, T(0.27, 0.245, 0.235)) },
+        { HullOldTar, (KitLook.Stone, T(0.47, 0.42, 0.385)) },
+        { HullBleached, (KitLook.Stone, T(1.32, 1.27, 1.2)) },
+        { HullBrown, (KitLook.Stone, T(0.82, 0.68, 0.55)) },
+        { HullWeed, (KitLook.Stone, T(0.38, 0.47, 0.33)) },
+        { OldRed, (KitLook.Stone, T(1.38, 0.5, 0.4)) },
+        { Gilding, (KitLook.Stone, T(1.95, 1.4, 0.68)) },
+        { OiledLamp, (KitLook.Shell, T(1, 0.79, 0.45)) },
+        { OldSail, (KitLook.Cloth, T(0.7, 0.68, 0.66)) },
+        { TanSail, (KitLook.Cloth, T(0.68, 0.52, 0.4)) },
+        { TroddenPlank, (KitLook.Stone, T(1.5, 1.42, 1.26)) },
+        { Grass, (KitLook.Thatch, T(0.4, 0.47, 0.25)) },
+        { Leafage, (KitLook.Thatch, T(0.34, 0.5, 0.24)) },
+        { OldRope, (KitLook.Stone, T(0.92, 0.76, 0.57)) },
     };
 
     public static KitLook SharedPaint(string id) => shared[id].paint;

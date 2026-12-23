@@ -69,7 +69,8 @@ public sealed class Scene
 
     public readonly List<(Vector3 at, float reach)> canopies = new();
     public readonly List<(Vector3 at, float size, string look, float much)> lamps = new();
-    const float PaneShare = 0.12f;
+    public readonly List<(Vector3 at, float size)> smokes = new();
+    const float PaneShare = 0.12f, PaneThick = 0.15f;
 
     public IEnumerable<Plain> Plains => plain.Values;
 
@@ -96,7 +97,8 @@ public sealed class Scene
         foreach (var l in r.storeys) storeys.Add((l, p => corner + turn * (mirrored ? new Vector3(r.frontage - p.x, p.y, p.z) : p), turn, lit));
         Vector3 W(Vector3 p) => corner + turn * (mirrored ? new Vector3(r.frontage - p.x, p.y, p.z) : p);
         foreach (var c in r.canopies) canopies.Add((W(c.at), c.reach));
-        foreach (var g in r.glows) lamps.Add((W(g.at), Mathf.Max(g.size.x, g.size.z), g.look, g.shape == SolidShape.Box && g.look == CityLooks.Glow ? PaneShare : 1f));
+        foreach (var g in r.glows.Where(g => g.look == CityLooks.SmokeHole)) smokes.Add((W(g.at), g.size.x));
+        foreach (var g in r.glows.Where(g => g.look != CityLooks.SmokeHole)) lamps.Add((W(g.at), Mathf.Max(g.size.x, g.size.z), g.look, g.shape == SolidShape.Box && g.look == CityLooks.Glow ? PaneShare : 1f));
     }
 
     void Flames(Vector3 at, int seed)
@@ -254,11 +256,9 @@ public sealed class Scene
 
     void Glows(Vector2 eye, float reach)
     {
-        var lamps = Skin("lamp glow", "", new Color(1f, 0.66f, 0.27f), 0f, true);
-        var panes = Skin("window glow", "", new Color(1f, 0.6f, 0.25f), 0f, true);
-        int lit;
-
-    void Lit(KitRecipe r, Vector3 corner, Quaternion turn, float mirror, bool own = false)
+        var lamps = Skin("lamp glow", "", new Color(1f, 0.8f, 0.52f), 0f, true);
+        var panes = Skin("window glow", "", new Color(1f, 0.76f, 0.44f), 0f, true);
+        void Lit(KitRecipe r, Vector3 corner, Quaternion turn, float mirror, bool own = false)
         {
             foreach (var g in r.glows)
             {
@@ -268,7 +268,7 @@ public sealed class Scene
                 at = corner + turn * at;
                 if (Vector2.Distance(eye, new Vector2(at.x, at.z)) > reach) continue;
                 if (g.shape != SolidShape.Box) Ball(lamps, at, g.size * 0.62f, 8);
-                else
+                else if (Mathf.Min(g.size.x, g.size.z) < PaneThick)
                 {
                     Vector3 up = Vector3.up * (g.size.y * 0.5f), side = turn * (g.size.x > g.size.z ? Vector3.right * (g.size.x * 0.5f) : Vector3.forward * (g.size.z * 0.5f)), n = Vector3.Cross(side, up).normalized;
                     panes.Face(at - side - up, at + side - up, at + side + up, n, n, n);

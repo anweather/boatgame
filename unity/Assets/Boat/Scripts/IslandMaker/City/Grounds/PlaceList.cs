@@ -85,6 +85,7 @@ public static class PlaceList
         StiltGround.Places,
         CapLandingDrawn.Places,
         HomeVillageMade.Places,
+        HulkLandingGround.Places,
     }.SelectMany(p => p).ToArray();
 
     static readonly Dictionary<string, MadePlace> byKey = All.ToDictionary(p => p.key);

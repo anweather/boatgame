@@ -11,7 +11,7 @@ const root = resolve(here, '../..');
 export const boat = join(root, 'unity/Assets/Boat');
 export const build = join(here, 'build');
 const kitShaders = join(boat, 'Scripts/Materials/Shaders');
-const ShadowSize = 4096, SceneShadowSize = 8192, Sun = 1, IndoorLayer = 2, Canopies = 40, Lamps = 160, Rooms = 16, Panes = 4;
+const ShadowSize = 4096, SceneShadowSize = 8192, Sun = 1, IndoorLayer = 2, Canopies = 40, Lamps = 160, Smokes = 24, Rooms = 16, Panes = 4;
 const glowOf = (glows, look) => glows[Object.keys(glows).filter((k) => look.startsWith(k)).sort((a, b) => b.length - a.length)[0]];
 
 const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((most, f) => {
@@ -152,10 +152,12 @@ function shineOf(scene, glows, o, light, sun) {
   const near = [0, 1, 2].map((i) => scene.eye[i] + 0.3 * (scene.at[i] - scene.eye[i])), from = (p) => Math.hypot(...p.map((v, i) => v - near[i]));
   const caps = [...(scene.canopies ?? [])].sort((a, b) => from(a.slice(0, 3)) - a[3] - from(b.slice(0, 3)) + b[3]).slice(0, Canopies);
   const lamps = o.lit ? [...(scene.lamps ?? [])].filter((l) => !glowOf(glows, l.look) || l.size > 0).sort((a, b) => from(a.at) - 6 * Math.min(a.size, 0.45) - from(b.at) + 6 * Math.min(b.size, 0.45)).slice(0, Lamps) : [];
+  const smokes = o.smoke ? [...(scene.smokes ?? [])].sort((a, b) => b[3] - a[3]).slice(0, Smokes) : [];
   const small = smallLights(scene.rooms ?? [], o, light).sort((a, b) => from(a.at) - from(b.at)).slice(0, Lamps / 2), out = lamps.slice(0, Lamps - small.length);
   return {
     ...airOf(o, light, sun), _BenchCanopies: caps.flat(), _BenchLamps: [...small.flatMap((l) => [...l.at, l.reach]), ...out.flatMap((l) => [...l.at, 4 + 7 * l.size])],
     _BenchLampColours: [...small.flatMap((l) => [...l.colour, l.room]), ...out.flatMap((l) => [...l.colour.map((c) => (0.65 * linear(c) + 0.2) * o.lit * l.much * (0.35 + 1.5 * l.size) * (glowOf(glows, l.look)?.lights ?? 1.4)), 0])],
+    _BenchSmokes: smokes.flat(), _BenchWind: [...(o.wind ?? [1, 0.25]), o.smoke ?? 0, smokes.length],
     _BenchCounts: [caps.length, small.length + out.length, o.shade, o.wet],
   };
 }
@@ -193,7 +195,7 @@ function drawn(o, folder) {
     return picture ? (paintings[picture] ??= Object.assign(painting(readPng(readFileSync(picture)), { firstRowOnTop: true }), { name: `painting${Object.keys(paintings).length}` })) : null;
   };
   const skins = kit.things.map((thing) => thing.skins.map((skin) => {
-    const gleam = glowOf(kit.glows, skin.look), flame = gleam?.burns, glow = gleam ? gleam.share * (flame ? 1 : o.asked?.in ? Math.max(o.lit, o.indoors[3] * 0.9) : o.lit) : 0;
+    const gleam = glowOf(kit.glows, skin.look), flame = gleam?.burns, glow = gleam ? gleam.share * (flame ? 1 : o.asked?.in ? Math.max(Math.min(o.lit, 1), o.indoors[3] * 0.9) : Math.min(o.lit, 1)) : 0;
     const material = laid[skin.paint] ?? laid.Stone, painted = paintingOf(skin), missing = skin.painting === 'checker';
     const own = skin.painting === 'straw' || skin.painting.startsWith('ground') || missing ? skin.colour.map(linear) : under(skin.colour, painted ? painted.mean : [1, 1, 1]);
     return {
@@ -280,7 +282,7 @@ function drawn(o, folder) {
       sky(`lit${size}`, 1);
       lit(`lit${size}`, deep, dry, eye, `smooth${size}`);
       for (const s of wet) seq.step('facing.vert.spv', 'water', reflects.water, { globals: { ...eye, ...water }, outputs: [`lit${size}`], depth: deep, draw: { ...s.draw, cull: false }, images: { _BenchMirror: `mirror${size}` } });
-      seq.step('whole.vert.spv', 'bloom', reflects.bloom, { globals: { ...eye, ...water }, outputs: [`bloomed${size}`], images: { _BenchLit: `lit${size}` } });
+      seq.step('whole.vert.spv', 'bloom', reflects.bloom, { globals: { ...eye, ...water }, outputs: [`bloomed${size}`], images: { _BenchLit: `lit${size}`, _BenchFacings: `facing${size}` } });
     }
     seq.target(name, view.width, view.height);
     seq.step('tone.vert.spv', 'tone', reflects.tone, { globals: toneNumbers(readFileSync(join(boat, 'Scripts/Sky/ToneCurve.cs'), 'utf8')), outputs: [name], images: { _BlitTexture: kit.scene ? `bloomed${size}` : `lit${size}` } });
@@ -353,7 +355,7 @@ const usage = `usage, from the repository's root:
        [--high r,g,b --low r,g,b --glow r,g,b (the sky overhead, at its edge, round the sun)] [--clouds share,size,x,z] [--stars much,moon] [--haze metres[,from]] [--mist high,metres (lying low)]
        [--lit 1 (its lamps' light, and what glows)] [--lamps brightness (the flames themselves, with a bloom)] [--shade 0.22 (the least of the sky under a cap)]
        [--in "a building's name" (eye, at and figures in its own frame: x along its front, up from its floor, z back; several, joined by +, stand side by side cut open)] [--cut metres (nothing higher over each floor)]
-       [--indoors fire,lamp,windows,small (how bright each burns in a room: by day 0.9,0,1,0.7; at night 2.4,3.6,0,1)] [--sun-in (the sun on indoor faces, which the game keeps off them)] [--rock degrees (what floats)]
+       [--indoors fire,lamp,windows,small (how bright each burns in a room: by day 0.9,0,1,0.7; at night 2.4,3.6,0,1)] [--sun-in (the sun on indoor faces, which the game keeps off them)] [--rock degrees (what floats)] [--smoke 1 (how thick its hearths smoke, 0 for none)] [--wind x,z (which way and how hard the smoke is drawn)]
        [--wet 0.8 (after rain)] [--sea r,g,b,r,g,b,metres (shallow, deep, how far down it clears)] [--size] [--fov] [--sun] and the rest of the light
   node tools/kit-bench/bench.mjs beside <ours.png> <kept picture> <out.png> [--part left,top,right,bottom] [--kept-part left,top,right,bottom]
        (the parts as shares of each picture, 0 to 1)`;
@@ -379,7 +381,7 @@ export function sceneOptions(args) {
   if (hour && !hours.includes(hour)) throw new Error(`--hour is one of ${hours.join(', ')}\n${usage}`);
   if (!(reach > 0) || !(lamps >= 0) || !(wet >= 0) || rest.length < 3) throw new Error(usage);
   if (hour) asked.hour = hour;
-  const within = taken('in'), cut = numbers('cut', null, 1), rock = numbers('rock', null, 1), indoors = numbers('indoors', [0.9, 0, 1, 0.7], 4), sunIn = rest.indexOf('--sun-in');
+  const within = taken('in'), cut = numbers('cut', null, 1), rock = numbers('rock', null, 1), indoors = numbers('indoors', [0.9, 0, 1, 0.7], 4), smoke = numbers('smoke', [1], 1), wind = numbers('wind', [1, 0.25], 2), sunIn = rest.indexOf('--sun-in');
   if (sunIn >= 0) rest.splice(sunIn, 1);
   if (within) asked.in = within;
   if (cut) asked.cut = cut[0];
@@ -387,7 +389,7 @@ export function sceneOptions(args) {
   asked.whole = whole;
   const o = options(rest);
   if (!o.eye) throw new Error('a scene needs --eye x,up,z and --at x,up,z (up from the ground or the water)');
-  return { ...o, scene: true, figures, asked, reach, haze, lamps, wet, sea, mist, clouds, stars, indoors, sunIn: sunIn >= 0 };
+  return { ...o, scene: true, figures, asked, reach, haze, lamps, wet, sea, mist, clouds, stars, indoors, sunIn: sunIn >= 0, smoke: smoke[0], wind };
 }
 
 export function options(args) {

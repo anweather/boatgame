@@ -58,6 +58,11 @@ A city is laid on a height map, and the ground's shape and stone decide how it i
 The town in the caps' landing quarter on its own ground, 43 buildings, pictured without Unity by day, in a low sun and at dusk:
 `quarters/cap/README.md`; its rooms, every home furnished for who lives there: `quarters/cap/inside/README.md`.
 
+## The hulk landing (2026-12-23)
+
+The city of lashed hulks' landing quarter on its own sheltered water, 39 buildings that were all ships, pictured without Unity by day,
+in a low sun and at dusk, one street on a crest and in a trough: `quarters/hulks/README.md`. Then, 44 buildings: its rooms (`inside/`) and as a town (`town/`).
+
 ## The fjord town (C152, 2026-12-10; its buildings #1028, 2026-12-23)
 
 Its five kinds of building, a sheet each, and the town pictured in the street and from the water without Unity:

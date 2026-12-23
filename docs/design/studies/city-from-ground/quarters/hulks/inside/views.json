@@ -1,0 +1,231 @@
+{
+ "size": "1600x900",
+ "key": "hulk-landing",
+ "lights": {
+  "noon": {
+   "sun": "58,170",
+   "lit": 0.3,
+   "indoors": "0.9,0.8,1,0.7",
+   "sun-in": true
+  },
+  "low": {
+   "sun": "13,236",
+   "sun-colour": "1,0.72,0.46",
+   "sun-strength": 1.9,
+   "high": "0.32,0.42,0.62",
+   "low": "0.95,0.72,0.55",
+   "glow": "0.9,0.5,0.25",
+   "haze": "700,40",
+   "lit": 0.6,
+   "indoors": "1.4,1.8,0.8,0.85",
+   "sun-in": true
+  },
+  "night": {
+   "sun": "30,120",
+   "sun-colour": "0.6,0.72,1",
+   "sun-strength": 0.05,
+   "sky": "0.1,0.13,0.22",
+   "side": "0.08,0.1,0.17",
+   "ground": "0.05,0.06,0.08",
+   "high": "0.02,0.03,0.08",
+   "low": "0.1,0.12,0.22",
+   "lit": 1,
+   "indoors": "2.4,3.6,0,1",
+   "sun-in": true
+  }
+ },
+ "views": [
+  {
+   "name": "rope-walker-door-noon",
+   "in": "the rope walker's hull",
+   "light": "noon",
+   "eye": [13.2, 1.6, 1.3],
+   "at": [9.8, 1.15, 4.2],
+   "fov": 82
+  },
+  {
+   "name": "rope-walker-bed-night",
+   "in": "the rope walker's hull",
+   "light": "night",
+   "eye": [8, 1.55, 4.4],
+   "at": [13.2, 1.1, 2.2],
+   "fov": 82
+  },
+  {
+   "name": "rope-walker-up-noon",
+   "in": "the rope walker's hull",
+   "light": "noon",
+   "eye": [9.6, 4.4, 2.3],
+   "at": [5, 3.6, 3.8],
+   "fov": 82
+  },
+  {
+   "name": "caulker-door-low",
+   "in": "the caulker's hull",
+   "light": "low",
+   "eye": [11.9, 1.6, 1.3],
+   "at": [8.2, 1.1, 4.4],
+   "fov": 82
+  },
+  {
+   "name": "carver-door-noon",
+   "in": "the figure carver's stern",
+   "light": "noon",
+   "eye": [3.6, 1.6, 1.8],
+   "at": [3.7, 1.1, 6.4],
+   "fov": 84
+  },
+  {
+   "name": "carver-cabin-noon",
+   "in": "the figure carver's stern",
+   "light": "noon",
+   "eye": [4.2, 4, 6.9],
+   "at": [3.3, 3.4, 1.2],
+   "fov": 84
+  },
+  {
+   "name": "net-mother-door-night",
+   "in": "the net mother's stern",
+   "light": "night",
+   "eye": [3.6, 1.6, 1.9],
+   "at": [3.5, 1.05, 6.5],
+   "fov": 84
+  },
+  {
+   "name": "net-mother-cabin-low",
+   "in": "the net mother's stern",
+   "light": "low",
+   "eye": [3.9, 4.55, 8],
+   "at": [3.4, 3.7, 1.4],
+   "fov": 84
+  },
+  {
+   "name": "captain-cabin-night",
+   "in": "the old captain's stern",
+   "light": "night",
+   "eye": [4.2, 4.3, 7.6],
+   "at": [3.2, 3.6, 1.2],
+   "fov": 82
+  },
+  {
+   "name": "widow-door-noon",
+   "in": "the widow's half hull",
+   "light": "noon",
+   "eye": [2.2, 1.6, 4],
+   "at": [2.2, 1.05, 9],
+   "fov": 80
+  },
+  {
+   "name": "widow-log-night",
+   "in": "the widow's half hull",
+   "light": "night",
+   "eye": [2.5, 1.5, 5.4],
+   "at": [2.1, 1, 10],
+   "fov": 76
+  },
+  {
+   "name": "ferryman-door-noon",
+   "in": "the ferryman's half hull",
+   "light": "noon",
+   "eye": [2.2, 1.6, 4],
+   "at": [2.2, 0.95, 9],
+   "fov": 84
+  },
+  {
+   "name": "ferryman-hearth-night",
+   "in": "the ferryman's half hull",
+   "light": "night",
+   "eye": [2.3, 1.45, 9],
+   "at": [2.1, 1, 3.6],
+   "fov": 84
+  },
+  {
+   "name": "cook-door-night",
+   "in": "the cook's hull",
+   "light": "night",
+   "eye": [12.8, 1.6, 1.3],
+   "at": [9.2, 1.1, 4.6],
+   "fov": 82
+  },
+  {
+   "name": "cook-up-low",
+   "in": "the cook's hull",
+   "light": "low",
+   "eye": [10, 4.2, 2.4],
+   "at": [5.2, 3.5, 3.9],
+   "fov": 84
+  },
+  {
+   "name": "inn-door-night",
+   "in": "the inn",
+   "light": "night",
+   "eye": [4.1, 1.6, 2],
+   "at": [4, 1.2, 8],
+   "fov": 86
+  },
+  {
+   "name": "great-cabin-noon",
+   "in": "the flagship",
+   "light": "noon",
+   "eye": [5.6, 1.6, 34.4],
+   "at": [6.8, 1.2, 46],
+   "fov": 80
+  },
+  {
+   "name": "hall-stair-noon",
+   "in": "the flagship",
+   "light": "noon",
+   "eye": [9.4, -1.3, 36.1],
+   "at": [6.4, -3.2, 22],
+   "fov": 80
+  },
+  {
+   "name": "hall-middle-night",
+   "in": "the flagship",
+   "light": "night",
+   "eye": [6.5, -2.8, 29.6],
+   "at": [6.5, -3.1, 14],
+   "fov": 74
+  },
+  {
+   "name": "hall-lost-low",
+   "in": "the flagship",
+   "light": "low",
+   "eye": [4.2, -2.9, 20.4],
+   "at": [11.4, -3, 17.6],
+   "fov": 84
+  },
+  {
+   "name": "hall-gallery-noon",
+   "in": "the flagship",
+   "light": "noon",
+   "eye": [11.6, -0.75, 27.6],
+   "at": [5.4, -3.2, 16],
+   "fov": 82
+  },
+  {
+   "name": "book-keeper-night",
+   "in": "the flagship",
+   "light": "night",
+   "eye": [7.2, 4.35, 42],
+   "at": [6, 3.7, 49],
+   "fov": 84
+  },
+  {
+   "name": "sail-loft-up-noon",
+   "in": "the sail loft",
+   "light": "noon",
+   "eye": [7.2, 4.3, 3.9],
+   "at": [1.4, 3.6, 3.7],
+   "fov": 82
+  },
+  {
+   "name": "smokehouse-hold-night",
+   "in": "the smokehouse",
+   "light": "night",
+   "eye": [2.2, 1.6, 2.2],
+   "at": [3.1, 1.1, 6.6],
+   "fov": 82
+  }
+ ]
+}
