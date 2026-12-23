@@ -23,6 +23,7 @@ public sealed partial class GroundLookStep : RaisingStep
         var shading = island.Shading;
         g.palette = plan.made != null ? GroundPalette.Of(plan.made) : GroundPalette.OwnColours(plan.kind) ? GroundPalette.For(plan.kind) : null;
         if (g.palette != null) Colour(shading, g.palette, true);
+        if (BeachLook.Shown > 0f) shading.SetColor(SandId, BeachSands.For(plan));
         var layers = island.layers;
         g.layers = RaisedIsland.Map("Ground's layers", layers.width, layers.height, TextureFormat.RGBA32);
         g.layers.SetPixelData(layers.rgba, 0);

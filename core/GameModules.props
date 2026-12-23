@@ -568,6 +568,7 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)SeaLook/Program.cs"              Module="sea" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)SeaLook/StormSea.cs"             Module="sea" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/CrossingSea.cs"            Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/BeachLook.cs"                                    Module="sea" />
     <GameModuleFile Include="$(Game)Sea/Breakers.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/FarWaves.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/FoamTorn.cs"                                     Module="sea" />
@@ -610,6 +611,7 @@
     <GameModuleFile Include="$(Game)Ice/IceTaken.cs"                                     Module="ice" />
     <GameModuleFile Include="$(Game)Ice/IceWall.cs"                                      Module="ice" />
     <GameModuleFile Include="$(Game)Ice/IceWallMake.cs"                                  Module="ice" />
+    <GameModuleFile Include="$(Game)Look/BeachSands.cs"                                  Module="look" />
     <GameModuleFile Include="$(Game)Look/BirdKind.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/FallenPalms.cs"                                 Module="look" />
     <GameModuleFile Include="$(Game)Look/FireFlow.cs"                                    Module="look" />
