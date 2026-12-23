@@ -23,6 +23,7 @@ float3 BenchRay(float2 uv)
 
 float3 BenchSkyAt(float3 ray)
 {
+    if (_BenchGlow.w > 0.5) return BenchAir(ray);
     float up = saturate(ray.y);
     float3 c = lerp(_BenchHorizon.rgb, _BenchZenith.rgb, 1.0 - pow(1.0 - up, 3.2));
     float toSun = saturate(dot(ray, _BenchSunWay.xyz));
@@ -52,7 +53,7 @@ float4 BenchWater(Varyings input) : SV_Target
     float3 body = lerp(_BenchShallow.rgb, _BenchDeep.rgb, saturate(deep / 1.3)) * (_BenchSunLight.rgb * sun * 0.7 + _BenchHorizon.rgb * 0.5);
     float edge = saturate(deep / 0.1);
     float3 c = lerp(body, mirrored, saturate(fresnel * 1.15 + 0.1) * lerp(0.6, 1.0, edge));
-    return float4(c, 1.0);
+    return float4(BenchHazed(c, input.positionWS), 1.0);
 }
 
 float4 BenchHaze(Whole input) : SV_Target

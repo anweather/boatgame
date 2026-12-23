@@ -30,7 +30,8 @@ public sealed class Scene
         }
     }
 
-    const float WholeTo = 75f, StonesTo = 90f, BladesTo = 42f;
+    public const float WholeAtLeast = 75f;
+    const float StonesTo = 90f, BladesTo = 42f;
     const int Shades = 32;
 
     readonly ITestGround ground;
@@ -39,11 +40,21 @@ public sealed class Scene
     public readonly List<KitMesh> built = new();
     public Vector3 lo, hi;
 
+    public readonly List<(Vector3 at, float reach)> canopies = new();
+    public readonly List<(Vector3 at, float size, string look)> lamps = new();
+
     public IEnumerable<Plain> Plains => plain.Values;
 
     public float WaterLevel => ground.Water;
 
-    public Scene(string key, Vector2 eye, Vector2 at, float reach)
+    void Lit(KitRecipe r, Vector3 corner, Quaternion turn, bool mirrored)
+    {
+        Vector3 W(Vector3 p) => corner + turn * (mirrored ? new Vector3(r.frontage - p.x, p.y, p.z) : p);
+        foreach (var c in r.canopies) canopies.Add((W(c.at), c.reach));
+        foreach (var g in r.glows) lamps.Add((W(g.at), Mathf.Max(g.size.x, g.size.z), g.look));
+    }
+
+    public Scene(string key, Vector2 eye, Vector2 at, float reach, float wholeTo = WholeAtLeast)
     {
         plan = TestGroundVillages.Plan(key);
         ground = TestGrounds.Use(key);
@@ -60,14 +71,16 @@ public sealed class Scene
             return p;
         }
         float Off(Vector2 p) => Vector2.Distance(p, eye);
-        built.Add(QuarterPieces.Village(Part(p => Off(p) <= WholeTo), ground.Height));
+        built.Add(QuarterPieces.Village(Part(p => Off(p) <= wholeTo), ground.Height));
         var mid = new KitLevel(0f, 0f, QuarterPieces.Furniture, QuarterPieces.Yards, false);
-        built.Add(KitMesh.LaidAs(mid, () => QuarterPieces.Village(Part(p => Off(p) > WholeTo && Off(p) <= reach), ground.Height)));
+        built.Add(KitMesh.LaidAs(mid, () => QuarterPieces.Village(Part(p => Off(p) > wholeTo && Off(p) <= reach), ground.Height)));
         var middle = Vector2.Lerp(eye, at, 0.5f);
         float half = Mathf.Min(reach, 40f + Vector2.Distance(eye, at));
         lo = new Vector3(middle.x - half, -4f, middle.y - half);
         hi = new Vector3(middle.x + half, 45f, middle.y + half);
         foreach (var b in plan.buildings) _ = TestGrounds.LookAt(ground, b.at.x, b.at.y);
+        foreach (var b in plan.buildings.Where(b => b.kit != null)) Lit(SettlementKinds.Make(b, CottageDress.Below(b, ground.Height)), new Vector3(CottageDress.Corner(b).x, b.floor, CottageDress.Corner(b).y), Quaternion.Euler(0f, b.Turn, 0f), b.mirrored);
+        foreach (var (recipe, corner, turn) in plan.pieces) Lit(recipe, corner, Quaternion.Euler(0f, turn, 0f), false);
         Ground(eye);
         Water(eye);
         Scattered(eye);
@@ -116,7 +129,7 @@ public sealed class Scene
 
     void Ground(Vector2 eye)
     {
-        var rings = new (float from, float to, float step, float under)[] { (0f, 11f, 0.12f, 0f), (10.8f, 34f, 0.35f, 0.01f), (33f, 120f, 1f, 0.03f), (118f, 1200f, 4f, 0.15f) };
+        var rings = new (float from, float to, float step, float under)[] { (0f, 11f, 0.12f, 0f), (10.8f, 34f, 0.35f, 0.01f), (33f, 120f, 1f, 0.03f), (118f, 1200f, 3f, 0.1f) };
         foreach (var (from, to, step, under) in rings)
         {
             int i0 = Mathf.Max(0, Mathf.FloorToInt((eye.x - to) / step)), i1 = Mathf.Min(Mathf.FloorToInt(ground.Size / step) - 1, Mathf.CeilToInt((eye.x + to) / step));
@@ -172,10 +185,10 @@ public sealed class Scene
         foreach (var (from, to, step) in new[] { (0f, 66f, 0.5f), (57f, 1400f, 5f) })
         {
             int n = Mathf.CeilToInt(to / step), ox = Mathf.FloorToInt(eye.x / step), oz = Mathf.FloorToInt(eye.y / step);
-            Vector3 P(int i, int j) => new(i * step, ground.Water, j * step);
+            Vector3 P(int i, int j) => new(i * step, ground.Water - (step > 1f ? 0.03f : 0f), j * step);
             Vector3 N(int i, int j)
             {
-                float x = i * step, z = j * step, d = Vector2.Distance(eye, new Vector2(x, z)), calm = 0.035f / (1f + d / 60f);
+                float x = i * step, z = j * step, d = Vector2.Distance(eye, new Vector2(x, z)), calm = 0.035f / (1f + d / 60f) * Mathf.Clamp01(1.4f - d / 180f);
                 float a = Mathf.Cos(x * 1.9f + z * 0.7f + 2f * TestGround.Noise(x / 6f, z / 6f, 9201)), b = Mathf.Cos(z * 2.3f - x * 0.6f + 2f * TestGround.Noise(x / 5f, z / 5f, 9203));
                 return new Vector3(a * calm, 1f, b * calm).normalized;
             }
