@@ -8,6 +8,7 @@ import { Together, Who } from './friends.js';
 import { Life } from './life.js';
 import { Marks } from './marks.js';
 import { Finds } from './finds.js';
+import { Evening, goneAt } from './evening.js';
 import './sound.js';
 import './talk.js';
 
@@ -30,9 +31,12 @@ function kept(name, value) {
   }
 }
 
+const slid = (t) => (state.evening && t > 1 ? 1 + (t - 1) / 2 : t), hourOf = (v) => (state.evening && v > 1 ? 1 + (v - 1) * 2 : v);
+
 async function choose() {
   state.walking = false;
   key = null;
+  state.evening = null;
   together.leave();
   marks.clear();
   if (document.pointerLockElement) document.exitPointerLock();
@@ -119,7 +123,11 @@ async function enter(place) {
     state.yaw = Math.atan2(lx - x, lz - z);
     state.pitch = town.facts.tilt ?? 0.05;
     state.t = state.want = town.facts.hour ?? Number(kept('hour') ?? 0.5);
-    $('hour').value = state.t;
+    const sets = town.facts.sets;
+    state.evening = sets ? new Evening(sets, Date.now() / 1000) : null;
+    $('hour-said').replaceChildren(...['Noon', 'Low sun', 'Dusk', ...(sets ? ['Night'] : [])].map((n) => Object.assign(document.createElement('span'), { textContent: n })));
+    $('hour').max = sets ? 1.5 : 1;
+    $('hour').value = slid(state.t);
     state.walking = true;
     state.ready = performance.now() - began;
     state.bytes = place.bytes;
@@ -176,20 +184,22 @@ function frame(now) {
   for (const c of solid.near(at[0], at[2], 2.5)) if (!c.solid) drawn.near(c, solid);
   if (!state.held) moved(dt);
   jumped = false;
-  const sets = drawn.town.facts.sets;
-  if (sets && !state.held && !state.hourTurn) state.want = Math.min(sets.to, state.want + (dt * (sets.to - drawn.town.facts.hour)) / sets.seconds);
+  const { evening } = state, second = Date.now() / 1000;
+  if (evening && !state.held) state.want = evening.hour(second);
   state.t += Math.max(-dt * 0.6, Math.min(dt * 0.6, state.want - state.t));
+  state.gone = !evening ? null : state.held ? (state.heldAt ?? goneAt(evening.sets, state.t)) : evening.gone(second);
+  if (evening && !state.held && Math.floor(second) !== Math.floor(second - dt) && !$('panel').matches(':active')) $('hour').value = slid(state.want);
   const stood = shownAt(), low = state.sat ? (state.sat.doing === 'sit' ? 0.82 : state.sat.high + 0.76) : Eye;
   state.low += (low - state.low) * (1 - Math.exp(-dt * 7));
   const eye = state.held?.eye ?? [stood[0], stood[1] + state.low, stood[2]], way = state.held?.way ?? [Math.sin(state.yaw) * Math.cos(state.pitch), Math.sin(state.pitch), Math.cos(state.yaw) * Math.cos(state.pitch)];
   state.left = drawn.fill(eye, state.held ? 40 : 5, solid);
   const tall = innerHeight > innerWidth, others = together.step(dt);
-  if (key) together.tell({ at: stood.map((v) => Math.round(v * 1000) / 1000), yaw: Math.round(state.yaw * 1000) / 1000, pitch: Math.round(state.pitch * 1000) / 1000, doing: doing(), who: state.who, s: Math.round(now) / 1000, waves: state.waves, high: state.sat?.high ?? 0.42, found: finds.now, hour: [state.want, state.hourTurn] });
+  if (key) together.tell({ at: stood.map((v) => Math.round(v * 1000) / 1000), yaw: Math.round(state.yaw * 1000) / 1000, pitch: Math.round(state.pitch * 1000) / 1000, doing: doing(), who: state.who, s: Math.round(now) / 1000, waves: state.waves, high: state.sat?.high ?? 0.42, found: finds.now, ...(evening ? { evening: evening.told(second) } : { hour: [state.want, state.hourTurn] }) });
   if (!state.held) {
     noted(finds.step(stood), now / 1000);
     finds.enters(stood, now);
   }
-  drawn.frame({ eye, way, fov: state.held?.fov ?? (tall ? 76 : 64), t: state.t, clock: now / 1000, shared: (Date.now() / 1000) % 86400, still: !(sets && state.want < sets.to) && Math.abs(state.want - state.t) < 1e-3, figures: [...others.map((f) => f.figure), ...lives(dt, eye, stood, others), ...(state.figures ?? [])] });
+  drawn.frame({ eye, way, fov: state.held?.fov ?? (tall ? 76 : 64), t: state.t, clock: now / 1000, shared: (Date.now() / 1000) % 86400, still: !(evening && state.gone > 0 && state.want < 2) && Math.abs(state.want - state.t) < 1e-3, gone: state.gone, figures: [...others.map((f) => f.figure), ...lives(dt, eye, stood, others), ...(state.figures ?? [])] });
   marks.step(others, { eye, seen: drawn.seen, solid, now });
   frames.push(now);
   if (frames.length > 90) frames.shift();
@@ -211,7 +221,8 @@ function lives(dt, eye, stood, others) {
   const clock = (Date.now() / 1000) % 86400, me = { at: stood, vel: state.stoodAt ? stood.map((v, i) => (v - state.stoodAt[i]) / Math.max(dt, 1e-3)) : [0, 0, 0] };
   state.stoodAt = stood;
   life.sees = (at) => within(drawn.seen, [at[0] - 1, at[1], at[2] - 1], [at[0] + 1, at[1] + 2, at[2] + 1]);
-  life.hour(state.t > 0.7 ? 'dusk' : 'noon', eye, clock);
+  life.gone = state.gone;
+  life.hour(state.t > 0.7 ? 'dusk' : 'noon', eye, clock, state.t);
   return life.step(dt, clock, eye, [me, ...others.map((f) => ({ at: f.at, vel: f.vel ?? [0, 0, 0] }))], drawn.can.folkTo);
 }
 
@@ -308,6 +319,10 @@ together.hourSaid = (hour, before) => {
   $('hour').value = state.want;
 };
 
+together.eveningSaid = (said) => {
+  if (said && state.evening && state.same && state.walking) state.evening.heard(said, Date.now() / 1000);
+};
+
 function turnBy(dx, dy, k) {
   state.yaw += dx * k;
   state.pitch = Math.max(-1.45, Math.min(1.45, state.pitch - dy * k));
@@ -387,7 +402,8 @@ $('button').addEventListener('click', () => {
   shown('panel', !$('panel').classList.contains('on'));
 });
 $('hour').addEventListener('input', (e) => {
-  state.want = Number(e.target.value);
+  state.want = hourOf(Number(e.target.value));
+  if (state.evening) return state.evening.turned(state.want, Date.now() / 1000);
   state.hourTurn++;
   kept('hour', e.target.value);
 });

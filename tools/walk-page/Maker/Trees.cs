@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The trees and bushes that stand round a place, for the walk page: a few shapes a kind, each laid many times at its own turn and height, so a wood of five thousand costs little to send. Near, a trunk, limbs or prop roots, and clouds of leaves as cards round a dark heart; plain, the clouds alone; far off, a lump or two. Stand-ins as the kit bench's trees are, no game code.
+// The trees and bushes that stand round a place, for the walk page: a few shapes a kind, each laid many times at its own turn and height, so a wood of five thousand costs little to send. Near, a trunk, limbs or prop roots, and clouds of folded leaves round a dark heart; plain, the clouds alone, and a palm with its fronds cut in four; far off, a lump or two. Stand-ins as the kit bench's trees are, no game code.
 public static class Trees
 {
     const int Forms = 5;
@@ -125,9 +125,9 @@ public static class Trees
             var out_ = (way + Vector3.up * 0.5f + 0.9f * new Vector3(U(k + 900, salt) - 0.5f, U(k + 1200, salt) - 0.5f, U(k + 1500, salt) - 0.5f)).normalized;
             var x = Vector3.Cross(out_, Mathf.Abs(out_.y) > 0.9f ? Vector3.right : Vector3.up).normalized;
             var turn = Quaternion.AngleAxis(360f * U(k + 1800, salt), out_);
-            Vector3 u = turn * x * leaf, v = turn * Vector3.Cross(x, out_) * (leaf * 0.7f);
-            Facing(s, p - u, p + v, p + u, out_, look);
-            Facing(s, p - u, p + u, p - v, out_, look);
+            Vector3 u = turn * x * leaf, v = turn * Vector3.Cross(x, out_) * (leaf * 0.58f), folds = out_ * (leaf * (0.24f + 0.2f * U(k + 2100, salt))), bows = Vector3.down * (leaf * 0.3f);
+            Facing(s, p - u, p + v - folds, p + u + bows, out_, look);
+            Facing(s, p - u, p + u + bows, p - v - folds, out_, look);
         }
     }
 
@@ -139,31 +139,19 @@ public static class Trees
         {
             int parts = l == 0 ? 7 : l == 1 ? 4 : 1;
             for (int k = 0; k < parts; k++) Limb(levels[l], On((float)k / parts), On((k + 1f) / parts), 0.2f * (1.3f - 0.6f * k / parts), 0.2f * (1.3f - 0.6f * (k + 1f) / parts), l == 0 ? 7 : 4, bark);
-            int fronds = l == 0 ? 17 : l == 1 ? 14 : 6, pairs = l == 0 ? 11 : l == 1 ? 3 : 1;
+            int fronds = l == 0 ? 17 : l == 1 ? 12 : 6, pairs = l == 0 ? 11 : l == 1 ? 4 : 1;
             for (int f = 0; f < fronds; f++)
             {
                 float a = 6.283f * f * 0.382f + form, up = Mathf.Lerp(1.2f, -0.35f, (float)f / fronds), reach = crown * (0.95f + 0.25f * U(f, form)), light = 0.8f + 0.35f * (1f - (float)f / fronds);
                 int look = Look("frond", f > fronds - 2 ? new Color(0.5f, 0.4f, 0.2f) : new Color(Mathf.Round(24f * light) / 100f, Mathf.Round(42f * light) / 100f, Mathf.Round(12f * light) / 100f));
                 Vector3 out_ = new(Mathf.Cos(a), 0f, Mathf.Sin(a)), side = new(-out_.z, 0f, out_.x);
                 Vector3 Rib(float s) => On(1f) + out_ * (reach * (s - 0.16f * s * s)) + Vector3.up * (reach * (up * s * 0.62f - 0.86f * s * s));
-                if (l == 1)
-                {
-                    Vector3 a0 = Rib(0.03f), mid = Rib(0.5f), tip = Rib(1.02f), up_ = Vector3.Cross(mid - a0, side).normalized;
-                    if (up_.y < 0f) up_ = -up_;
-                    foreach (float e in new[] { -1f, 1f })
-                    {
-                        var edge = mid + side * (e * reach * 0.2f) + Vector3.down * (reach * 0.09f);
-                        Facing(levels[l], a0, mid, edge, up_, look);
-                        Facing(levels[l], mid, tip, edge, up_, look);
-                    }
-                    continue;
-                }
                 for (int k = 0; k < pairs; k++)
                 {
-                    float s = 0.08f + 0.9f * k / pairs, each = 0.92f / pairs, wide = reach * 0.27f * Mathf.Sin(Mathf.PI * Mathf.Pow(Mathf.Min(1f, s * 0.92f + 0.06f), 0.8f)) + 0.05f;
+                    float s = (l == 1 ? 0.02f : 0.08f) + 0.9f * k / pairs, each = (l == 1 ? 1.25f : 0.92f) / pairs, wide = reach * 0.27f * Mathf.Sin(Mathf.PI * Mathf.Pow(Mathf.Min(1f, s * 0.92f + 0.06f), 0.8f)) + 0.05f;
                     Vector3 p = Rib(s), q = Rib(s + each * 0.85f), n = Vector3.Cross(q - p, side).normalized;
                     if (n.y < 0f) n = -n;
-                    foreach (float e in new[] { -1f, 1f }) Facing(levels[l], p, q, p + side * (e * wide) + (q - p).normalized * (wide * 0.55f) + Vector3.down * (wide * 0.42f), n, look);
+                    foreach (float e in new[] { -1f, 1f }) Facing(levels[l], p, q, p + side * (e * wide) + (q - p).normalized * (wide * (l == 1 ? 0.95f : 0.55f)) + Vector3.down * (wide * 0.42f), n, look);
                 }
             }
         }

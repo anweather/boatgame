@@ -42,12 +42,13 @@ public static class Program
         NearIsleGround.Fill();
         var folder = args[0];
         var words = JsonDocument.Parse(File.ReadAllText(args[1])).RootElement;
+        var theirs = args.Length > 2 ? JsonDocument.Parse(File.ReadAllText(args[2])).RootElement : JsonDocument.Parse("{}").RootElement;
         int faults = 0;
         foreach (var town in words.EnumerateObject())
         {
             string from = Path.Combine(folder, town.Name + ".json");
             if (!File.Exists(from)) continue;
-            faults += new Baker(town.Name, town.Value, JsonDocument.Parse(File.ReadAllText(from)).RootElement).Bake(folder);
+            faults += new Baker(town.Name, town.Value, theirs.TryGetProperty(town.Name, out var its) ? its : default, JsonDocument.Parse(File.ReadAllText(from)).RootElement).Bake(folder);
         }
         return faults > 0 ? 1 : 0;
     }
@@ -95,7 +96,7 @@ public static class Program
     sealed class Baker
     {
         readonly string key;
-        readonly JsonElement words;
+        readonly JsonElement words, theirs;
         readonly TalkTown town;
         readonly CityVoice voice;
         readonly StreetGraph graph;
@@ -109,8 +110,9 @@ public static class Program
         readonly TalkSettings settings = new() { hereMetres = 14f, mostLegs = 2, reachMetres = 13f, arriveMetres = 14f, shortLegMetres = 9f, markMetres = 24f };
         readonly List<TalkSpot> places = new();
 
-        public Baker(string key, JsonElement words, JsonElement made)
+        public Baker(string key, JsonElement words, JsonElement theirs, JsonElement made)
         {
+            this.theirs = theirs;
             this.key = key;
             this.words = words;
             houses = made.GetProperty("names").Deserialize<House[]>(Plain);
@@ -152,7 +154,8 @@ public static class Program
                         town.streets.Add(spoke);
                     }
             graph = new StreetGraph(town, settings);
-            foreach (var hour in new[] { "noon", "dusk" }) hours[hour] = made.GetProperty(hour).Deserialize<One[]>(Plain);
+            foreach (var hour in new[] { "noon", "dusk", "night" })
+                if (made.TryGetProperty(hour, out var its)) hours[hour] = its.Deserialize<One[]>(Plain);
         }
 
         float U(One p, int salt) => Seeded.Unit(town.seed, p.n, salt);
@@ -289,6 +292,15 @@ public static class Program
                 if (l != null && p.says.All(s => lines[s.line] != l)) p.says.Add((Line(Take(l, p)), heading));
             }
             p.leave = -1;
+            if (theirs.ValueKind == JsonValueKind.Object && theirs.TryGetProperty(p.n.ToString(), out var they))
+            {
+                var hellos = List(they, "hello");
+                Says(hellos[(int)(U(p, 11) * hellos.Length) % hellos.Length]);
+                foreach (string l in List(they, hour)) Says(l);
+                p.leave = Line(they.GetProperty("bye").GetString());
+                if (p.kind == "sit" && !p.child && hour != "night") p.sleeps = Line(Take(Least(List(words, "asleep"), p, 18), p));
+                return;
+            }
             if (p.child)
             {
                 if (words.TryGetProperty("own", out var all) && all.TryGetProperty(p.n.ToString(), out var its))
@@ -364,14 +376,14 @@ public static class Program
                 foreach (var w in voice.never) if (TalkWords.HasWord(l, w)) Bad($"says {w}", l);
             }
             foreach (var (hour, all) in hours)
-                foreach (var p in all) if (p.says.Count < (p.child ? 4 : 5)) Bad("few lines", $"{hour} {p.n} {p.kind} {p.says.Count}");
+                foreach (var p in all) if (p.says.Count < (p.child || p.who.age == AgeBand.Child || theirs.ValueKind == JsonValueKind.Object ? 4 : 5)) Bad("few lines", $"{hour} {p.n} {p.kind} {p.says.Count}");
             return n;
         }
 
         public int Bake(string folder)
         {
             var read = new StringWriter();
-            foreach (var hour in new[] { "noon", "dusk" })
+            foreach (var hour in hours.Keys.ToArray())
             {
                 used.Clear();
                 foreach (var p in hours[hour]) Employed(p, 0);
@@ -398,6 +410,7 @@ public static class Program
                 ["murmur"] = new { m.syllable, m.spread, m.wordGap, m.sentenceGap, m.before, m.pitch, m.fall, m.question, m.loud, m.second, m.lead, m.leadGap, m.afterNumber, m.stress },
                 ["lines"] = lines, ["noon"] = hours["noon"].Select(Said).ToArray(), ["dusk"] = hours["dusk"].Select(Said).ToArray(), ["tried"] = tried,
             };
+            if (hours.ContainsKey("night")) made["night"] = hours["night"].Select(Said).ToArray();
             string text = JsonSerializer.Serialize(made, Plain);
             File.WriteAllText(Path.Combine(folder, $"talk-{key}.json"), text);
             int ways = hours.Values.SelectMany(h => h).Count(p => p.says.Any(s => s.heading > -1000)), grown = hours.Values.SelectMany(h => h).Count(p => !p.child);

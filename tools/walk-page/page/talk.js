@@ -335,10 +335,10 @@ class Lettering {
     return 0.34;
   }
 
-  draw({ eye, way, shared, fov }, dt) {
+  draw({ shared, fov }, dt) {
     if (!this.all.length) return;
-    const gl = this.gl, { drawn } = this, own = [eye[0], eye[1] + drawn.heave.lift(eye[0], eye[2], shared), eye[2]], culls = gl.isEnabled(gl.CULL_FACE);
-    const side = Math.hypot(way[0], way[2]) || 1, right = [way[2] / side, 0, -way[0] / side], up = [-way[1] * way[0] / side, side, -way[1] * way[2] / side], tall = Math.tan((fov * Math.PI) / 360), broad = (tall * drawn.canvas.width) / drawn.canvas.height;
+    const gl = this.gl, { drawn } = this, { eye: own, f: way, r: right, u: up } = drawn.basis, culls = gl.isEnabled(gl.CULL_FACE);
+    const tall = Math.tan((fov * Math.PI) / 360), broad = (tall * drawn.canvas.width) / drawn.canvas.height;
     gl.useProgram(this.program.p);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -357,7 +357,7 @@ class Lettering {
     for (const l of this.all) {
       const head = l.v.figure.head;
       if (!head) continue;
-      const gone = l.over === null ? 0 : (l.t - l.over) / 0.6, to = [head[0], head[1] + drawn.heave.lift(head[0], head[2], shared), head[2]].map((x, i) => x - own[i]), dot = (a) => to[0] * a[0] + to[1] * a[1] + to[2] * a[2], ahead = dot(way);
+      const gone = l.over === null ? 0 : (l.t - l.over) / 0.6, to = drawn.heave.moves(head, shared).map((x, i) => x - own[i]), dot = (a) => to[0] * a[0] + to[1] * a[1] + to[2] * a[2], ahead = dot(way);
       if (ahead < 0.35) continue;
       const deep = Math.max(0.5, ahead - 0.28), em = 0.104 * (Math.max(deep, 1) / 2.4) ** 0.58, half = l.half * em, high = (l.rows * 1.22 + 0.2) * em, wantX = dot(right), wantY = dot(up) + 0.15 + 0.05 * soft(l.t / l.lasts) + gone * 0.05;
       const mostX = Math.max(0, broad * deep * 0.95 - half), mostY = tall * deep * 0.9 - high, leastY = -tall * deep * 0.72, x = wantX + clamp(clamp(wantX, -mostX, mostX) - wantX, -0.75, 0.75), y = wantY + clamp(clamp(wantY, leastY, mostY) - wantY, -0.62, 0.62), c = this.corners;
@@ -515,7 +515,7 @@ class Talking {
   }
 
   own(v) {
-    const list = this.data[this.life.now], p = list?.[v.i];
+    const list = (this.life.gone !== null && this.life.t > 1.2 && this.data.night) || this.data[this.life.now], p = list?.[v.i];
     return p?.[0] === v.n ? p : list?.find((o) => o[0] === v.n);
   }
 

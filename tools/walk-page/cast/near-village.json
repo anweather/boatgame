@@ -1,30 +1,48 @@
 {
  "noon": [
-  { "n": 1, "who": "Vaea", "look": "home-grower", "kind": "stand", "acts": ["digging, on the heels", "sweeping", "hailing, standing", "shading the eyes, standing"] },
-  { "n": 2, "who": "Tovi", "look": "home-fisher", "kind": "stand", "acts": ["filling a gourd, on the heels", "hauling", "standing easy"] },
-  { "n": 3, "who": "Lise", "look": "home-child", "tall": 1.24, "kind": "stand", "acts": ["hailing, standing", "hopping", "cheering, standing"] },
-  { "n": 4, "who": "Pono", "look": "home-child", "tall": 1.0, "kind": "run", "at": [351.6, 519.4], "round": true, "path": [[351.6, 521.4], [354.4, 520.6], [355.2, 517.6], [353.4, 515.2], [351, 516.8], [349.6, 519.6], [351.6, 521.4]] },
-  { "n": 5, "who": "Hano", "look": "home-grower", "kind": "carry", "at": [390.6, 470], "path": [[373.6, 472.6], [380, 474.2], [390.2, 474.1], [391.3, 468], [391.5, 461]] },
-  { "n": 6, "who": "Meri", "look": "home-weaver", "kind": "stand", "acts": ["hanging fish, standing", "standing easy", "twisting cord, on the ground"] },
-  { "n": 7, "who": "Keo", "look": "home-child", "tall": 1.16, "kind": "stand", "acts": ["hailing, standing", "pointing the way, standing", "standing easy"] },
-  { "n": 8, "who": "Ruma", "look": "home-boatwright", "kind": "walk", "at": [364.6, 454.9], "path": [[364.6, 454.9], [340, 454.9], [312.5, 454.9]], "back": 0.5, "pace": 0.62, "over": "hauling", "rope": [369.2, 5.15, 453.4] },
-  { "n": 9, "who": "Isako", "look": "home-elder", "old": true, "kind": "sit", "acts": ["stirring a pot", "twisting cord, on a seat", "hands in the lap, on a seat"] },
-  { "n": 10, "who": "Sina", "look": "home-reef-fisher", "kind": "stand", "acts": ["hailing, standing", "shading the eyes, standing", "digging, on the heels"] },
-  { "n": 11, "who": "Fetu", "look": "home-reef-fisher", "kind": "stand", "acts": ["digging, on the heels", "filling a gourd, on the heels", "standing easy"] },
-  { "n": 12, "who": "Maru", "look": "home-fisher", "kind": "walk", "at": [350, 508], "path": [[350, 520], [350, 503], [351.6, 496.6]], "pace": 0.8 }
+  {"n": 1, "who": "Vaea", "kind": "stand", "acts": ["digging, on the heels", "sweeping", "hailing, standing", "shading the eyes, standing"]},
+  {"n": 2, "who": "Tovi", "kind": "stand", "acts": ["filling a gourd, on the heels", "hauling", "standing easy"]},
+  {"n": 3, "who": "Lise", "tall": 1.24, "kind": "stand", "acts": ["hailing, standing", "hopping", "cheering, standing"]},
+  {
+   "n": 4,
+   "who": "Pono",
+   "tall": 1.0,
+   "kind": "run",
+   "at": [351.6, 519.4],
+   "round": true,
+   "path": [[351.6, 521.4], [354.4, 520.6], [355.2, 517.6], [353.4, 515.2], [351, 516.8], [349.6, 519.6], [351.6, 521.4]]
+  },
+  {"n": 5, "who": "Hano", "kind": "carry", "at": [390.6, 470], "path": [[373.6, 472.6], [380, 474.2], [390.2, 474.1], [391.3, 468], [391.5, 461]]},
+  {"n": 6, "who": "Meri", "kind": "stand", "acts": ["hanging fish, standing", "standing easy", "twisting cord, on the ground"]},
+  {"n": 7, "who": "Keo", "tall": 1.16, "kind": "stand", "acts": ["hailing, standing", "pointing the way, standing", "standing easy"]},
+  {
+   "n": 8,
+   "who": "Ruma",
+   "kind": "walk",
+   "at": [364.6, 454.9],
+   "path": [[364.6, 454.9], [340, 454.9], [312.5, 454.9]],
+   "back": 0.5,
+   "pace": 0.62,
+   "over": "hauling",
+   "rope": [369.2, 5.15, 453.4]
+  },
+  {"n": 9, "who": "Isako", "old": true, "kind": "sit", "acts": ["stirring a pot", "twisting cord, on a seat", "hands in the lap, on a seat"]},
+  {"n": 10, "who": "Sina", "kind": "stand", "acts": ["hailing, standing", "shading the eyes, standing", "digging, on the heels"]},
+  {"n": 11, "who": "Fetu", "kind": "stand", "acts": ["digging, on the heels", "filling a gourd, on the heels", "standing easy"]},
+  {"n": 12, "who": "Maru", "kind": "walk", "at": [350, 508], "path": [[350, 520], [350, 503], [351.6, 496.6]], "pace": 0.8}
  ],
  "dusk": [
-  { "n": 1, "who": "Vaea", "look": "home-grower", "kind": "sit", "with": "fire" },
-  { "n": 2, "who": "Tovi", "look": "home-fisher", "kind": "squat", "acts": ["hands on the knees, on the heels", "digging, on the heels", "rubbing the hands, on the heels"] },
-  { "n": 3, "who": "Lise", "look": "home-child", "tall": 1.24, "kind": "stand", "acts": ["hailing, standing", "standing easy"] },
-  { "n": 4, "who": "Pono", "look": "home-child", "tall": 1.0, "kind": "stand", "acts": ["hailing, standing", "hopping", "standing easy"] },
-  { "n": 5, "who": "Hano", "look": "home-grower", "kind": "sit", "with": "fire" },
-  { "n": 6, "who": "Meri", "look": "home-weaver", "kind": "sit", "with": "fire" },
-  { "n": 7, "who": "Keo", "look": "home-child", "tall": 1.16, "kind": "floor", "acts": ["arms round the knees, knees up", "hands in the lap, on the ground"] },
-  { "n": 8, "who": "Ruma", "look": "home-boatwright", "kind": "sit", "with": "fire", "acts": ["twisting cord, on a seat"] },
-  { "n": 9, "who": "Isako", "look": "home-elder", "old": true, "kind": "sit", "with": "fire", "acts": ["talking, on a seat", "talking, on a seat", "nodding, on a seat"] },
-  { "n": 10, "who": "Sina", "look": "home-reef-fisher", "kind": "sit", "with": "fire" },
-  { "n": 11, "who": "Fetu", "look": "home-reef-fisher", "kind": "stand", "acts": ["hanging fish, standing", "shading the eyes, standing"] },
-  { "n": 12, "who": "Maru", "look": "home-fisher", "kind": "stand", "acts": ["beckoning, standing", "pointing the way, standing", "standing easy"] }
+  {"n": 1, "who": "Vaea", "kind": "sit", "with": "fire"},
+  {"n": 2, "who": "Tovi", "kind": "squat", "acts": ["hands on the knees, on the heels", "digging, on the heels", "rubbing the hands, on the heels"]},
+  {"n": 3, "who": "Lise", "tall": 1.24, "kind": "stand", "acts": ["hailing, standing", "standing easy"]},
+  {"n": 4, "who": "Pono", "tall": 1.0, "kind": "stand", "acts": ["hailing, standing", "hopping", "standing easy"]},
+  {"n": 5, "who": "Hano", "kind": "sit", "with": "fire"},
+  {"n": 6, "who": "Meri", "kind": "sit", "with": "fire"},
+  {"n": 7, "who": "Keo", "tall": 1.16, "kind": "floor", "acts": ["arms round the knees, knees up", "hands in the lap, on the ground"]},
+  {"n": 8, "who": "Ruma", "kind": "sit", "with": "fire", "acts": ["twisting cord, on a seat"]},
+  {"n": 9, "who": "Isako", "old": true, "kind": "sit", "with": "fire", "acts": ["talking, on a seat", "talking, on a seat", "nodding, on a seat"]},
+  {"n": 10, "who": "Sina", "kind": "sit", "with": "fire"},
+  {"n": 11, "who": "Fetu", "kind": "stand", "acts": ["hanging fish, standing", "shading the eyes, standing"]},
+  {"n": 12, "who": "Maru", "kind": "stand", "acts": ["beckoning, standing", "pointing the way, standing", "standing easy"]}
  ]
 }

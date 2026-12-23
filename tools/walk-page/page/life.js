@@ -1,6 +1,7 @@
 // The people who live in a town, alive: where each is and what they do at any second is worked out from the clock alone (facts.life, made by ways.mjs), so that friends see the same people at the same corner with nothing sent; time goes in beats of six seconds, in each of which everybody in a circle does something else, one of them speaks and the rest look there. On top of that, and for these eyes only, they make way: they see somebody coming, step to the side that is free or wait, look at whoever comes near, and nobody is walked through.
 import { Figure, RunStride, SeatHigh, Stride } from './people.js';
 import { turnTo } from './friends.js';
+import { sungAt } from './evening.js';
 
 const Beat = 6, Changes = 0.5, Near = 24, Body_ = 0.42;
 const Dyes = [[153, 60, 42], [51, 80, 115], [92, 99, 69], [178, 128, 56], [102, 115, 87], [120, 78, 56], [142, 108, 62], [84, 62, 104]];
@@ -32,10 +33,17 @@ export function unit(a, b, c = 0) {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
+function walked(d) {
+  const at = [];
+  for (let i = 0; i < d.length / 3; i++) at.push([0, 1, 2].map((c) => d[i * 3 + c] / 100 + (i ? at[i - 1][c] : 0)));
+  return at;
+}
+
 export class Villager {
-  constructor(folk, p, i) {
-    const look = folk.looks[p.l], wears = [...look.wears], b = folk.builds[look.build];
-    if (look.own) {
+  constructor(folk, p, i, who = null) {
+    const build = who ? folk.builds.findIndex((b) => b.name === who.b) : -1, look = build < 0 ? folk.looks[p.l] : { build, wears: who.w, child: folk.builds[build].child, old: /old-|elder/.test(who.b), own: true }, wears = [...look.wears], b = folk.builds[look.build];
+    if (build >= 0) wears[5] = wears[6] = who.w[5];
+    else if (look.own) {
       const kin = folk.looks.filter((l) => l.child === look.child && l.old === look.old), like = kin[Math.floor(unit(p.n, 33) * kin.length)];
       for (const c of [0, 1, 4]) wears[c] = like.wears[c];
       for (const c of [2, 3]) wears[c] = wears[c]?.map((v) => Math.min(255, v * (0.86 + 0.26 * unit(p.n, 30 + c))));
@@ -45,12 +53,49 @@ export class Villager {
     }
     this.kind = Kinds[p.k];
     this.child = b.child;
-    this.figure = new Figure(folk, look.build, wears, { hat: look.own || (!b.child && unit(p.n, 4) < 0.3 && this.kind !== 'carry'), size: p.z ?? 0.95 + 0.1 * unit(p.n, 5) });
+    this.old = !!look.old || /^old/.test(b.name);
+    this.figure = new Figure(folk, look.build, wears, { hat: who ? !!who.hat : look.own || (!b.child && unit(p.n, 4) < 0.3 && this.kind !== 'carry'), face: who?.f, size: p.z ?? 0.95 + 0.1 * unit(p.n, 5) });
     Object.assign(this, { p, i, n: p.n, stands: p.at, turn: p.t, circle: p.c ?? -1 - i, off: [0, 0], push: [0, 0], behind: 0, glance: 0, seen: -99 });
     this.figure.floats = this.kind === 'swim';
     if (p.p) this.path(p.p, look, b);
     if (p.w) this.pace = p.w;
     if (p.g) this.act = p.g;
+    if (p.e) this.later = { from: p.e.f, line: walked(p.e.p), kind: Kinds[p.e.k], stands: p.e.at, turn: p.e.t, circle: p.e.c, seat: p.e.s, acts: p.e.a };
+    this.stage = 0;
+  }
+
+  stageAt(gone) {
+    const l = this.later;
+    if (!l || gone === null || gone < l.from) return 0;
+    const first = l.line[0], start = this.leaves ?? first, long = Math.hypot(first[0] - start[0], first[2] - start[2]) + l.line.slice(1).reduce((n, p, i) => n + Math.hypot(p[0] - l.line[i][0], p[2] - l.line[i][2]), 0);
+    return gone < l.from + long / this.goesAt ? 1 : 2;
+  }
+
+  get goesAt() {
+    return this.child ? 1.55 : this.old ? 0.8 : 1.02 + 0.14 * unit(this.n, 44);
+  }
+
+  goes(stage, clock, gone) {
+    const l = this.later, first = this.stage === 0;
+    this.day ??= { kind: this.kind, stands: this.stands, turn: this.turn, act: this.act, pace: this.pace, from: this.from, way: this.way, along: this.along, long: this.long, p: this.p, round: this.round, place: this.place, beatOff: this.beatOff, circle: this.circle };
+    if (first) this.leaves = stage === 1 && gone - l.from < 2.5 ? [...this.at(clock)] : null;
+    this.stage = stage;
+    this.beat = undefined;
+    if (!stage) {
+      this.leaves = null;
+      Object.assign(this, this.day);
+      return;
+    }
+    Object.assign(this, { behind: 0, off: [0, 0] });
+    if (stage === 1) {
+      const start = this.leaves ?? l.line[0], line = this.leaves ? [start, ...l.line] : l.line;
+      this.way = line;
+      this.along = [0];
+      for (let i = 1; i < line.length; i++) this.along.push(this.along[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][2] - line[i - 1][2]));
+      Object.assign(this, { long: this.along.at(-1), pace: this.goesAt, act: 'walking', kind: 'walk', once: clock - (gone - l.from), p: { n: this.p.n } });
+      return;
+    }
+    Object.assign(this, { way: undefined, once: undefined, kind: l.kind, stands: l.stands, turn: l.turn, p: { n: this.p.n, s: l.seat, a: l.acts }, circle: l.circle });
   }
 
   backs(clock) {
@@ -84,6 +129,7 @@ export class Villager {
   }
 
   at(clock) {
+    if (this.once !== undefined && this.way) return this.spot(Math.max(0, Math.min(this.long - 1e-3, (clock - this.once - this.behind) * this.pace)));
     return this.way ? this.spot(this.from + (clock - this.behind) * this.pace) : this.stands;
   }
 }
@@ -93,9 +139,12 @@ export class Life {
     this.folk = folk;
     this.body = body;
     this.water = town.facts.water;
+    this.gone = null;
+    this.song = town.facts.sets?.song ?? null;
+    this.hums = town.facts.hums ?? null;
     this.by = {};
     for (const hour of ['noon', 'dusk']) {
-      const all = (town.facts.life?.[hour] ?? []).map((p, i) => new Villager(folk, p, i)), circles = new Map();
+      const all = (town.facts.life?.[hour] ?? []).map((p, i) => new Villager(folk, p, i, town.facts.who?.[p.n])), circles = new Map();
       for (const v of all) {
         if (v.way) continue;
         if (!circles.has(v.circle)) circles.set(v.circle, []);
@@ -108,6 +157,10 @@ export class Life {
   }
 
   does(v, beat) {
+    if (this.sung !== null && this.sung !== undefined && !v.way) {
+      const seat = v.kind === 'sit' ? 'hands in the lap, on a seat' : v.kind === 'floor' ? 'hands in the lap, on the ground' : null;
+      if (seat) return { name: seat, speaks: false };
+    }
     if (v.p.a) {
       const own = v.p.a, talks = v.round.length > 1 && !v.child && Math.floor(unit(Math.abs(v.circle), beat, 1) * v.round.length) === v.place && Speech[v.kind];
       if (talks && !v.p.r && unit(v.n, beat, 63) < 0.5) return { name: talks[Math.floor(unit(v.n, beat, 64) * talks.length)], speaks: true };
@@ -124,7 +177,8 @@ export class Life {
     return { name: list[(Math.floor(unit(c, slow, 3) * list.length) + v.place * (list.length > 5 ? 2 : 1)) % list.length], speaks: false };
   }
 
-  hour(name, eye, seconds) {
+  hour(name, eye, seconds, t = 0) {
+    this.t = t;
     if (this.now !== name) {
       const first = this.now === undefined;
       this.now = name;
@@ -142,8 +196,32 @@ export class Life {
     if (this.all.length === this.by[name].length && this.all.every((v) => want.has(v))) this.settled = name;
   }
 
+  evens(clock) {
+    let moved = false;
+    for (const v of this.all) {
+      if (!v.later || v.talk) continue;
+      const stage = v.stageAt(this.gone);
+      if (stage === v.stage) continue;
+      v.goes(stage, clock, this.gone);
+      moved = true;
+    }
+    if (!moved) return;
+    const circles = new Map();
+    for (const v of this.by.dusk) if (!v.way) circles.set(v.circle, [...(circles.get(v.circle) ?? []), v]);
+    for (const [c, list] of circles) list.forEach((v, k) => Object.assign(v, { round: list, place: k, beatOff: unit(Math.abs(c), 9) * Beat }));
+  }
+
+  singing() {
+    const t = this.song && this.gone !== null ? this.gone - this.song.from : -1;
+    return t > -3 && t < this.song?.long + 3 ? t : null;
+  }
+
   step(dt, clock, eye, comers, reach) {
     const out = [];
+    this.evens(clock);
+    const was = this.sung;
+    this.sung = this.singing();
+    if ((was ?? null) === null !== (this.sung === null)) for (const v of this.all) v.beat = -1;
     for (const v of this.all) {
       const b = v.at(clock), d = Math.hypot(b[0] - eye[0], b[2] - eye[2]);
       if (d > reach) continue;
@@ -245,6 +323,10 @@ export class Life {
       if (look === f.head) look = null;
       if (v.kind !== 'sit' && v.kind !== 'floor') f.yaw += turnTo(f.yaw, v.turn) * (1 - Math.exp(-dt * 3));
     }
+    if (this.sung !== null && this.sung !== undefined && !v.way) {
+      const lead = this.lead ??= this.all.find((o) => o.p.n === this.song.lead), mine = this.song.joins[v.p.n] ?? 4, line = this.song.notes.find((o) => this.sung < o[0] + o[1])?.[2] ?? 8;
+      look = v !== lead && line < mine && lead?.figure.head ? lead.figure.head : this.song.toward;
+    }
     const comer = comers.find((c) => Math.hypot(c.at[0] - at[0], c.at[2] - at[2]) < 3.4 && Math.abs(c.at[1] - at[1]) < 2);
     if (comer && clock - v.seen > 14) {
       v.seen = clock;
@@ -273,6 +355,14 @@ export class Life {
   }
 
   mouthOf(v, clock) {
+    if (this.sung !== null && this.sung !== undefined && !v.talk) {
+      const open = sungAt(this.song, this.song.joins[v.p.n] ?? 4, this.sung - 0.05 * unit(v.n, 45));
+      return Math.min(1, open);
+    }
+    if (this.hums?.who === v.p.n && !v.talk) {
+      const t = this.humming(clock);
+      if (t !== null) return 0.4 * sungAt(this.hums, 0, t);
+    }
     if (v.sings) {
       const t = (performance.now() - v.sings.from) / 1000, last = v.sings.beats.at(-1), b = v.sings.beats.find((o) => t >= o.at && t < o.at + o.seconds);
       if (!last || t > last.at + last.seconds) v.sings = null;
@@ -281,6 +371,11 @@ export class Life {
     if (!v.speaks) return 0;
     const t = clock * 5.3 + v.n, k = Math.floor(t), pauses = unit(v.n, Math.floor(k / 6), 71) < 0.25;
     return pauses ? 0 : Math.sin(Math.PI * (t - k)) * (0.35 + 0.6 * unit(v.n, k, 72));
+  }
+
+  humming(clock) {
+    const { every, long, from } = this.hums, t = clock % every;
+    return this.t >= from && t < long ? t : null;
   }
 
   hauled(v) {

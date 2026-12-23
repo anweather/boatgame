@@ -1,4 +1,4 @@
-// What a place does by itself, on the clock everybody shares: the giant's slow breath under one's feet and the ships' rocking (Heave, a map of how much of it each spot feels, read by every shader and by the eye), birds on the wing and lights that rise (Flying), and what happens in each town when its five hidden birds have been found.
+// What a place does by itself, on the clock everybody shares: the giant's slow breath under one's feet and the ships' rocking (Heave; a ship at anchor leans too, slowly, about her keel; a map of how much of it each spot feels, read by every shader and by the eye), birds on the wing and lights that rise (Flying), and what happens in each town when its five hidden birds have been found.
 import { linked, program, told } from './gl.js';
 import * as shaders from './shaders.js';
 
@@ -43,10 +43,36 @@ export class Heave {
     return s.kind === 'breath' ? [s.rise * breath(clock) * (this.deep ?? 1), 0, 0, 0] : [0, s.high, Round / s.long, (clock * Round) / s.seconds];
   }
 
+  leans(clock) {
+    const s = this.said;
+    return s?.lean ? ((s.lean * Math.PI) / 180) * (0.72 * Math.sin((clock * Round) / s.leans) + 0.28 * Math.sin((clock * Round) / (s.leans * 1.73) + 1.1)) : 0;
+  }
+
+  much(x, z) {
+    const u = Math.max(0, Math.min(1, (x - this.at[0]) / this.at[2])) * (Wide - 1), v = Math.max(0, Math.min(1, (z - this.at[1]) / this.at[3])) * (Wide - 1), i = Math.min(Wide - 2, Math.floor(u)), j = Math.min(Wide - 2, Math.floor(v)), a = u - i, b = v - j, m = this.map, k = j * Wide + i;
+    return ((m[k] * (1 - a) + m[k + 1] * a) * (1 - b) + (m[k + Wide] * (1 - a) + m[k + Wide + 1] * a) * b) / 255;
+  }
+
+  keel(clock) {
+    const s = this.said, a = this.leans(clock);
+    return { at: [s?.x ?? 0, s?.keel ?? 0, s?.z ?? 0], way: s?.way ?? [1, 0], s: Math.sin(a), c: Math.cos(a) };
+  }
+
+  turned(v, share, k) {
+    const [ax, az] = k.way, sx = az, sz = -ax, side = v[0] * sx + v[2] * sz, s = k.s * share, c = 1 + (k.c - 1) * share, to = side * c + v[1] * s - side;
+    return [v[0] + sx * to, v[1] * c - side * s, v[2] + sz * to];
+  }
+
+  moves(p, clock) {
+    const much = this.said ? this.much(p[0], p[2]) : 0;
+    if (!much) return [...p];
+    const k = this.keel(clock), n = this.now(clock), o = this.said.lean ? this.turned(p.map((v, i) => v - k.at[i]), much, k).map((v, i) => v + k.at[i]) : [...p];
+    return [o[0], o[1] + much * (n[0] + n[1] * Math.cos(p[2] * n[2] - n[3])), o[2]];
+  }
+
   lift(x, z, clock) {
     if (!this.said) return 0;
-    const u = Math.max(0, Math.min(1, (x - this.at[0]) / this.at[2])) * (Wide - 1), v = Math.max(0, Math.min(1, (z - this.at[1]) / this.at[3])) * (Wide - 1), i = Math.min(Wide - 2, Math.floor(u)), j = Math.min(Wide - 2, Math.floor(v)), a = u - i, b = v - j, m = this.map, k = j * Wide + i, n = this.now(clock);
-    const much = ((m[k] * (1 - a) + m[k + 1] * a) * (1 - b) + (m[k + Wide] * (1 - a) + m[k + Wide + 1] * a) * b) / 255;
+    const n = this.now(clock), much = this.much(x, z);
     return much * (n[0] + n[1] * Math.cos(z * n[2] - n[3]));
   }
 }

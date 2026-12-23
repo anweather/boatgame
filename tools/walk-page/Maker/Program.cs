@@ -270,7 +270,7 @@ public static partial class Program
         {
             key, size = ground.Size, water = ground.Water, looks, shapes, late,
             parts = parts.Select(p => new object[] { p.shape, R(p.corner.x), R(p.corner.y), R(p.corner.z), R(p.turn.x * 10f) / 10f, p.turn.y, R(p.turn.z * 10f) / 10f, p.turn.w, R(p.size) }).ToArray(),
-            land = land.Said, coarse = coarse?.Said, ladders = shipped ? Ladders() : null, dry = shipped ? Dry() : null, vista, surf = place.surf?.Invoke().Select(l => new { l.wide, line = l.line.SelectMany(q => new[] { R(q.x), R(q.y) }).ToArray() }).ToArray(), flocks, when, column = place.column is { } k ? A(k.at) : null, light.lamps, light.canopies, light.rooms, light.smokes, light.shines, light.glows, cell = CellAcross,
+            land = land.Said, coarse = coarse?.Said, ladders = shipped ? Ladders() : null, dry = shipped ? Dry() : null, lawn = inside ? Lawn() : null, vista, surf = place.surf?.Invoke().Select(l => new { l.wide, line = l.line.SelectMany(q => new[] { R(q.x), R(q.y) }).ToArray() }).ToArray(), flocks, when, column = place.column is { } k ? A(k.at) : null, light.lamps, light.canopies, light.rooms, light.smokes, light.shines, light.glows, cell = CellAcross,
             names = parts.Where(p => p.building).Select(p => new { p.name, at = A(p.corner + p.turn * new Vector3(p.recipe.frontage * 0.5f, 0f, 0f)) }).ToArray(),
         };
         File.WriteAllText(Path.Combine(folder, "facts.json"), JsonSerializer.Serialize(facts));

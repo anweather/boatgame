@@ -78,6 +78,7 @@ export class Folk {
     b.levels = b.levels.map(([n, count]) => {
       const l = { n, at: [0, 1, 2].map(() => stepped(n, Int16Array)), seated: [0, 1, 2].map(() => small(n, Int8Array)) };
       [l.first, l.second, l.share, l.thing] = [0, 1, 2, 3].map(() => small(n, Uint8Array));
+      if (b.name === 'home-grower') for (let v = 0; v < n; v++) if (!l.thing[v] && (l.first[v] & 127) === Head && l.at[1][v] / this.grain > b.height - 0.012) l.thing[v] = Hidden;
       l.square = shorts(n);
       l.tri = stepped(count, Uint16Array);
       l.normal = turnedOf(l);
@@ -143,7 +144,7 @@ function sampled(folk, build, act, t, into) {
   for (let c = 0; c < wide; c++) into[c] = laid[p + c] + (laid[q + c] - laid[p + c]) * s;
 }
 
-const from_ = new Float32Array(80), to_ = new Float32Array(80), whole = new Float32Array(92), place = new Float32Array(69);
+const Plain = [1, 1, 1], from_ = new Float32Array(80), to_ = new Float32Array(80), whole = new Float32Array(92), place = new Float32Array(69);
 
 function blended(folk, a, b, u, first) {
   const last = folk.bones * 3;
@@ -166,8 +167,8 @@ const quatTimes = (o, out, ax, ay, az, aw, bx, by, bz, bw) => {
 };
 
 export class Figure {
-  constructor(folk, build, wears, { hat = false, size = 1 } = {}) {
-    Object.assign(this, { folk, build, wears, hat, size, now: folk.act['standing easy'].i, time: 0, was: 0, wasTime: 0, share: 1, over: -1, overTime: 0, overShare: 0, at: [0, 0, 0], yaw: 0, headYaw: 0, headPitch: 0, seat: SeatHigh, wasSeat: SeatHigh, things: 0, lean: 0 });
+  constructor(folk, build, wears, { hat = false, size = 1, face = null } = {}) {
+    Object.assign(this, { folk, build, wears, hat, size, face, now: folk.act['standing easy'].i, time: 0, was: 0, wasTime: 0, share: 1, over: -1, overTime: 0, overShare: 0, at: [0, 0, 0], yaw: 0, headYaw: 0, headPitch: 0, seat: SeatHigh, wasSeat: SeatHigh, things: 0, lean: 0 });
   }
 
   get frame() {
@@ -216,10 +217,10 @@ export class Figure {
       }
     }
     for (let i = 0, o = row; i < folk.bones; i++, o += 12) {
-      const q = i * 4, x = whole[q], y = whole[q + 1], z = whole[q + 2], w = whole[q + 3], j = b.joints[i], z_ = this.size;
+      const q = i * 4, x = whole[q], y = whole[q + 1], z = whole[q + 2], w = whole[q + 3], j = b.joints[i], z_ = this.size, [fx, fy, fz] = i === Head && this.face ? this.face : Plain;
       const m = [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w), 2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w), 2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)];
       for (let r = 0; r < 3; r++) {
-        const a = m[r * 3] * z_, c = m[r * 3 + 1] * z_, d = m[r * 3 + 2] * z_;
+        const a = m[r * 3] * z_ * fx, c = m[r * 3 + 1] * z_ * fy, d = m[r * 3 + 2] * z_ * fz;
         into[o + r * 4] = a;
         into[o + r * 4 + 1] = c;
         into[o + r * 4 + 2] = d;

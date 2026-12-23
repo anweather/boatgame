@@ -13,7 +13,7 @@ const folk = await Folk.opened(readdirSync(join(here, 'people')).filter((f) => f
 
 test('what is whole is believed, and nothing else of it is kept', () => {
   const b = believed({ ...good, name: '<b>me</b>', more: { deep: 1 } }, within);
-  assert.deepEqual(Object.keys(b).sort(), ['at', 'doing', 'found', 'high', 'hour', 'pitch', 's', 'waves', 'who', 'yaw']);
+  assert.deepEqual(Object.keys(b).sort(), ['at', 'doing', 'evening', 'found', 'high', 'hour', 'pitch', 's', 'waves', 'who', 'yaw']);
 });
 
 for (const [what, wrong] of Object.entries({
@@ -25,6 +25,8 @@ for (const [what, wrong] of Object.entries({
 test('an hour or a wave that is not one is left out and the rest believed', () => {
   assert.equal(believed({ ...good, hour: [7, 1] }, within).hour, null);
   assert.equal(believed({ ...good, waves: -1 }, within).waves, 0);
+  assert.equal(believed({ ...good, evening: [1e9, 1] }, within).evening, null);
+  assert.deepEqual(believed({ ...good, evening: [300.5, 1] }, within).evening, [300.5, 1]);
 });
 
 function walks(rate, lost, seconds = 14) {

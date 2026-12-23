@@ -25,7 +25,7 @@ export function hourOf(light, usual) {
     sunHigh: l.sunHigh, sunFrom: l.sunFrom, sunLight: strong, ...sky, high: high.map(linear), low: low.map(linear),
     glow: l.glow ? l.glow.map(linear) : strong.map((c) => c * 0.3 * Math.max(0.35, 1 - 1.6 * sun[1])), haze: light.haze ? [...n(light.haze), 25].slice(0, 2) : [900, 60],
     lit: Number(light.lit ?? 0), shade: Number(light.shade ?? 0.22), indoors: light.indoors ? n(light.indoors) : null, clouds: light.clouds ? n(light.clouds) : [0, 0, 0, 0],
-    sea: light.sea ? n(light.sea) : null, folk: light.hour === 'dusk' || light.hour === 'evening' ? 'dusk' : 'noon', mist: light.mist ? n(light.mist) : [0, 0], stars: light.stars ? n(light.stars) : [0, 0],
+    sea: light.sea ? n(light.sea) : null, folk: light.hour === 'dusk' || light.hour === 'evening' ? 'dusk' : 'noon', mist: light.mist ? n(light.mist) : [0, 0], stars: light.stars ? n(light.stars) : [0, 0], ...(light.tint ? { tint: n(light.tint) } : {}), ...(light.ember ? { ember: n(light.ember) } : {}),
   };
 }
 
@@ -71,6 +71,8 @@ function laid(parts) {
   return Buffer.concat([size, head, ...parts.map((p) => p.bytes)]);
 }
 
+const sung = (which) => ({ notes: JSON.parse(readFileSync(join(here, 'heard-song.json'), 'utf8'))[which] });
+
 export async function packet(folder, place) {
   const facts = JSON.parse(readFileSync(join(folder, 'facts.json'), 'utf8')), views = JSON.parse(readFileSync(join(root, place.views), 'utf8'));
   const usual = workbench(readFileSync(join(boat, 'Scripts/Kit/Editor/WorkbenchPart.cs'), 'utf8'));
@@ -79,11 +81,15 @@ export async function packet(folder, place) {
     const made = hourOf(light ?? views.lights.noon, usual);
     return [h, { ...made, folk: h === 'dusk' ? 'dusk' : 'noon', indoors: made.indoors ?? indoorsBy[h], lit: Math.min(made.lit, place.litMost ?? 2.5) }];
   }));
+  if (place.lights?.after) facts.hours.after = place.lights.after.map((own) => {
+    const made = hourOf({ ...views.lights[own.of], ...own }, usual);
+    return { ...made, at: own.at, folk: 'dusk', indoors: made.indoors ?? indoorsBy.dusk };
+  });
   if (!place.balls) facts.shines = facts.shines.filter((s) => s[7] !== 2);
   facts.lookNames = facts.looks.map((l) => l.name);
   const tinted = facts.looks.map((l) => place.looks?.[l.name]);
   facts.looks = looksOf(facts.looks).map((l, i) => tinted[i] ?? l);
-  Object.assign(facts, { name: place.name, line: place.line, eye: place.eye, look: place.look, sees: place.sees ?? null, tilt: place.tilt ?? null, hour: place.hour ?? null, open: place.open ?? null, disc: place.disc ?? null, sets: place.sets ?? null, fall: place.fall ?? null });
+  Object.assign(facts, { name: place.name, line: place.line, eye: place.eye, look: place.look, sees: place.sees ?? null, tilt: place.tilt ?? null, hour: place.hour ?? null, open: place.open ?? null, disc: place.disc ?? null, sets: place.sets ?? null, fall: place.fall ?? null, bounces: place.bounces ?? null });
   const parts = readdirSync(folder).filter((f) => f.endsWith('.bin')).sort().map((f) => ({ name: f.slice(0, -4), bytes: readFileSync(join(folder, f)) }));
   let at = 0;
   facts.sections = Object.fromEntries(parts.map((p) => {
@@ -98,11 +104,14 @@ export async function packet(folder, place) {
   };
   const later = laid(readdirSync(folder).filter((f) => f.endsWith('.later')).sort().map((f) => ({ name: f.slice(0, -6), bytes: readFileSync(join(folder, f)) }))), whole = new Town(packed());
   whole.more(later);
-  const own = join(here, 'cast', `${place.key}.json`), folk = JSON.parse(readFileSync(join(folder, 'folk.json'), 'utf8')), { noonSaid, duskSaid, ...life } = existsSync(own) ? castOf(whole, folk, JSON.parse(readFileSync(own, 'utf8')), looksOfFolk(place.folk)) : lifeOf(whole, folk, looksOfFolk(place.folk), place.fewest);
+  const own = join(here, 'cast', `${place.key}.json`), who = place.who ? JSON.parse(readFileSync(join(here, 'cast/who.json'), 'utf8'))[place.who] : null, dressed = { ...looksOfFolk(place.folk), who }, folk = JSON.parse(readFileSync(join(folder, 'folk.json'), 'utf8')), { noonSaid, duskSaid, ...life } = existsSync(own) ? castOf(whole, folk, JSON.parse(readFileSync(own, 'utf8')), dressed) : lifeOf(whole, folk, looksOfFolk(place.folk), place.fewest);
   console.log(`make: ${place.key}: noon ${noonSaid}; dusk ${duskSaid}`);
   const shade = await shaded(packed(), later, folder);
   console.log(`make: ${place.key}: ${shade.said}`);
   facts.life = life;
+  if (who) facts.who = who;
+  if (place.sets) facts.sets = { ...place.sets, song: { ...place.sets.song, ...sung('notes') } };
+  if (place.hums) facts.hums = { ...place.hums, ...sung('hum') };
   Object.assign(facts, { shadeAt: shade.at, birds: birdsOf(place.key), heave: place.heave ?? null, brook: place.brook ?? null });
   for (const [name, bytes] of [['shades', shade.corners], ['lampseen', shade.lamps]]) {
     facts.sections[name] = [at, bytes.length];
@@ -122,7 +131,7 @@ export function repainted(place, folder) {
   facts.looks = looksOf(said).map((l, i) => place.looks?.[facts.lookNames[i]] ?? l);
   const far = was.map((l, i) => [facts.lookNames[i], (facts.looks[i][0] + facts.looks[i][1] + facts.looks[i][2]) / Math.max(1e-4, l[0] + l[1] + l[2])]).filter(([, k]) => k > 1.3 || k < 0.77);
   const views = JSON.parse(readFileSync(join(root, place.views), 'utf8')), usual = workbench(readFileSync(join(boat, 'Scripts/Kit/Editor/WorkbenchPart.cs'), 'utf8'));
-  for (const [h, own] of Object.entries(place.lights ?? {})) if (own.of) for (const k of ['mean', 'rise', 'bend']) facts.hours[h][k] = hourOf({ ...views.lights[own.of], ...own }, usual)[k];
+  for (const [h, own] of Object.entries(place.lights ?? {})) if (own.of && facts.hours[h]) for (const k of ['mean', 'rise', 'bend']) facts.hours[h][k] = hourOf({ ...views.lights[own.of], ...own }, usual)[k];
   const head = Buffer.from(JSON.stringify(facts)), long = Buffer.alloc(4);
   long.writeUInt32LE(head.length);
   for (const f of names) rmSync(join(folder, f));

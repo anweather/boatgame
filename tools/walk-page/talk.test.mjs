@@ -6,7 +6,7 @@ import { beatsOf, believed, Hummed, loudAt, meant, spoken } from './page/talk.js
 import { townOf } from './route.mjs';
 
 const read = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8')), places = read('places.json').places, words = read('Talk/words.json');
-const count = (text) => (text.match(/[.?!]+(?= |$)/g) ?? []).length;
+const count = (text) => (text.replace(/\.\.\./g, ',').match(/[.?!]+(?= |$)/g) ?? []).length;
 
 for (const { key, name } of places) {
   const file = new URL(`page/talk-${key}.json`, import.meta.url), data = existsSync(file) ? read(`page/talk-${key}.json`) : null, skip = data ? false : 'nobody here has words yet';

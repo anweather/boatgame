@@ -62,7 +62,7 @@ public static partial class Program
                 }
             var hollow = high.Select((h, k) => h < 6f && top[k] > 40f).ToArray();
             foreach (int k in sunk) high[k] = Mathf.Min(high[k], UnderRock);
-            var way = told.Line("wayUp");
+            var way = WayUp(told);
             var walked = new List<(Vector2 at, float high)>();
             for (int k = 1; k < way.Length; k++)
                 for (int n = Mathf.CeilToInt((way[k] - way[k - 1]).magnitude), i = 0; i < n; i++)
@@ -143,6 +143,10 @@ int first = Array.FindIndex(even, w => Of(w.at.x, w.at.y, c => hollow[c] ? 1f : 
         }
     }
 
+    static readonly Vector2[] ToTheRim = { new(332.5f, 632.2f), new(337.6f, 631.6f) };
+
+    static Vector2[] WayUp(DoorTold told) => told.Line("wayUp").Concat(ToTheRim).ToArray();
+
     static DoorTold door;
     static DoorGround doorGround;
 
@@ -153,7 +157,7 @@ int first = Array.FindIndex(even, w => Of(w.at.x, w.at.y, c => hollow[c] ? 1f : 
         HomeIslandGround.Fill();
         var home = PlaceList.Find(HomeVillageMade.Key);
         var plan = DoorPlan(home);
-        return new MadePlace(DoorKey, () => plan, () => doorGround, home.kit) { glows = home.glows, folk = _ => Array.Empty<PlacePerson>(), column = new PlaceColumn(new Vector3(door.At("fire").x, doorGround.Height(door.At("fire").x, door.At("fire").y) + 1.1f, door.At("fire").y), 0.75f, 46f, 0.16f, 0.72f, 0.3f) };
+        return new MadePlace(DoorKey, () => plan, () => doorGround, home.kit) { glows = home.glows, folk = _ => Array.Empty<PlacePerson>(), column = new PlaceColumn(new Vector3(door.At("fire").x, doorGround.Height(door.At("fire").x, door.At("fire").y) + 1.1f, door.At("fire").y), 1.05f, 84f, 0.05f, 0.78f, 0.3f) };
     }
 
     static SettlementPlan DoorPlan(MadePlace home)
@@ -251,7 +255,7 @@ int first = Array.FindIndex(even, w => Of(w.at.x, w.at.y, c => hollow[c] ? 1f : 
     {
         Vector3 fire = At(door.At("fire")), landing = At(door.At("landing"));
         Vector3 At(Vector2 p) => new(p.x, Mathf.Max(0f, doorGround.Height(p.x, p.y)) + 1.7f, p.y);
-        var way = door.Line("wayUp");
+        var way = WayUp(door);
         float Off(Vector2 p, float round) => OffLine(way, p) - round;
         var beach = new List<Vector3> { fire, landing, At(door.At("camp")), At(new Vector2(landing.x + 10f, landing.z + 90f)), At(new Vector2(landing.x + 10f, landing.z - 90f)), new(landing.x - 60f, 1.6f, landing.z) };
         var eyes = new List<Vector3>(beach);
@@ -328,7 +332,11 @@ int first = Array.FindIndex(even, w => Of(w.at.x, w.at.y, c => hollow[c] ? 1f : 
             Told(seen, own);
             Told(coarse, Mathf.Min(2, arch && off < 620f ? 1 : own + 1));
         }
-        if (Ledge(parts) is { } ledge) parts.Add(ledge);
+        if (Ledge(parts) is { } ledge)
+        {
+            parts.Add(ledge);
+            parts.Add(HighPlace());
+        }
         Console.WriteLine($"maker: the ring: {parts.Count} squares to walk by, {near} faces; {seen.Triangles} only seen, {coarse.Triangles} on a phone");
         int shapes = r.ReadInt32();
         var stone = new Soup[shapes];
@@ -370,7 +378,8 @@ int first = Array.FindIndex(even, w => Of(w.at.x, w.at.y, c => hollow[c] ? 1f : 
         for (int turn = 0; turn < 3; turn++) up = up.Select((_, i) => up.Skip(Mathf.Max(0, i - 3)).Take(7).Average()).ToArray();
         for (int i = 1; i < up.Length; i++) up[i] = Mathf.Max(up[i], up[i - 1] - 0.6f * (line[i].at - line[i - 1].at).magnitude);
         for (int i = up.Length - 2; i >= 0; i--) up[i] = Mathf.Max(up[i], up[i + 1] - 0.6f * (line[i].at - line[i + 1].at).magnitude);
-        bool Clear(Vector3 c) => !Enumerable.Range(0, line.Length).Any(i => c.y > up[i] + 0.06f && c.y < up[i] + 2.7f && (line[i].at - new Vector2(c.x, c.z)).sqrMagnitude < 1.7f * 1.7f);
+        highPlace = new Vector3(341.2f, up[^1] + 0.12f, 631.2f);
+        bool Clear(Vector3 c) => !(new Vector2(c.x - highPlace.x, c.z - highPlace.z).magnitude < HighWide + 0.5f && c.y > highPlace.y - 0.7f && c.y < highPlace.y + 5f) && !Enumerable.Range(0, line.Length).Any(i => c.y > up[i] + 0.06f && c.y < up[i] + 2.7f && (line[i].at - new Vector2(c.x, c.z)).sqrMagnitude < 1.7f * 1.7f);
         foreach (var p in rocks.Where(p => p.name == "rock" && line.Any(w => (w.at - new Vector2(p.corner.x, p.corner.z)).sqrMagnitude < 2500f)))
             for (int l = 0; l < 2; l++)
             {
@@ -378,7 +387,7 @@ int first = Array.FindIndex(even, w => Of(w.at.x, w.at.y, c => hollow[c] ? 1f : 
 p.levels[l] = own.Split(t =>
                 {
                     var m = (own.corners[own.triangles[t * 3]] + own.corners[own.triangles[t * 3 + 1]] + own.corners[own.triangles[t * 3 + 2]]) / 3f + p.corner;
-                    return Enumerable.Range(0, line.Length).Any(i => Mathf.Abs(m.y - up[i]) < 9f && (line[i].at - new Vector2(m.x, m.z)).sqrMagnitude < 49f) ? 1.1f : 0f;
+                    return Enumerable.Range(0, line.Length).Any(i => Mathf.Abs(m.y - up[i]) < 9f && (line[i].at - new Vector2(m.x, m.z)).sqrMagnitude < 49f) || (new Vector2(m.x - highPlace.x, m.z - highPlace.z).magnitude < HighWide + 3f && Mathf.Abs(m.y - highPlace.y) < 9f) ? 1.1f : 0f;
                 }, 5);
                 var cut = p.levels[l];
                 p.levels[l] = cut.Where(t => Clear((cut.corners[cut.triangles[t * 3]] + cut.corners[cut.triangles[t * 3 + 1]] + cut.corners[cut.triangles[t * 3 + 2]]) / 3f + p.corner) && Enumerable.Range(0, 3).All(k => Clear(cut.corners[cut.triangles[t * 3 + k]] + p.corner)));
@@ -404,6 +413,112 @@ p.levels[l] = own.Split(t =>
             Quad(At(i, -1f, 0f), At(i - 1, -1f, 0f), At(i - 1, -1f, 1.6f), At(i, -1f, 1.6f));
         }
         return new Part { corner = foot, turn = Quaternion.identity, name = "rock", levels = new[] { s, s, new Soup() }, fine = true };
+    }
+
+    const float HighWide = 5.6f;
+    static Vector3 highPlace;
+
+    static float HighRim(float a) => HighWide * (0.86f + 0.09f * Mathf.Sin(a * 2f + 0.7f) + 0.06f * Mathf.Sin(a * 5f + 2f));
+
+    static float HighTurf(float x, float z)
+    {
+        float far = new Vector2(x - highPlace.x, z - highPlace.z).magnitude;
+        return highPlace.y - 0.012f * far * far + 0.07f * TestGround.Noise(x / 2.1f, z / 2.1f, 8811);
+    }
+
+    static object Lawn()
+    {
+        const int side = 25;
+        const float step = 0.5f;
+        float x0 = highPlace.x - step * (side / 2), z0 = highPlace.z - step * (side / 2);
+        float[] heights = new float[side * side], grass = new float[side * side];
+        for (int k = 0; k < side * side; k++)
+        {
+            float x = x0 + k % side * step, z = z0 + k / side * step, dx = x - highPlace.x, dz = z - highPlace.z, far = Mathf.Sqrt(dx * dx + dz * dz), rim = HighRim(Mathf.Atan2(dz, dx));
+            heights[k] = R(HighTurf(x, z));
+            float worn = Smooth(0.5f, 1.5f, new Vector2(x - HighSeat.x - 0.7f, (z - HighSeat.z) * 0.7f).magnitude), trod = Smooth(0.3f, 1f, Mathf.Abs(dz - 0.5f - 0.6f * Smooth(-3f, 0f, dx)) + (dx > 2.2f ? 9f : 0f));
+            grass[k] = R(Mathf.Clamp01((rim - 0.35f - far) / 0.6f) * worn * trod * (0.7f + 0.3f * TestGround.Noise(x / 1.3f, z / 1.3f, 8812)));
+        }
+        return new { x = R(x0), z = R(z0), step, wide = side, heights, grass };
+    }
+
+    static Vector3 HighSeat => new(highPlace.x + 2.7f, 0f, highPlace.z - 0.6f);
+
+    static Part HighPlace()
+    {
+        var s = new Soup();
+        var bare = new Soup();
+        int[] turf = { Look("turf 0.300 0.360 0.150", new Color(0.3f, 0.36f, 0.15f)), Look("turf 0.310 0.365 0.155", new Color(0.31f, 0.365f, 0.155f)), Look("turf 0.340 0.340 0.180", new Color(0.34f, 0.34f, 0.18f)) };
+        int[] stone = { Look("rock 0.430 0.380 0.310", new Color(0.43f, 0.38f, 0.31f)), Look("rock 0.390 0.350 0.290", new Color(0.39f, 0.35f, 0.29f)) };
+        const int sides = 32, rings = 6;
+        Vector3 On(int r, int k)
+        {
+            float a = 6.2832f * (k % sides) / sides, far = HighRim(a) * r / rings, x = highPlace.x + Mathf.Cos(a) * far, z = highPlace.z + Mathf.Sin(a) * far;
+            return new Vector3(x - highPlace.x, HighTurf(x, z) - highPlace.y, z - highPlace.z);
+        }
+        Vector3 Under(int k, float down, float out_)
+        {
+            var p = On(rings, k);
+            float more = 1f + out_ + 0.09f * TestGround.Hash(k % sides, (int)(down * 10f), 8813);
+            return new Vector3(p.x * more, p.y - down * (1f + 0.25f * TestGround.Hash(k % sides, 7, 8814)), p.z * more);
+        }
+        foreach (var to in new[] { s, bare })
+            for (int k = 0; k < sides; k++)
+            {
+                for (int r = 0; r < rings; r++)
+                {
+                    Vector3 a = On(r, k), b = On(r, k + 1), c = On(r + 1, k + 1), d = On(r + 1, k), m = (a + b + c + d) * 0.25f + highPlace;
+                    float worn = new Vector2(m.x - HighSeat.x - 0.7f, (m.z - HighSeat.z) * 0.7f).magnitude;
+                    int look = worn < 1f || r == rings - 1 && k % 3 == 0 ? turf[2] : turf[(k * 5 + r * 3) % 7 < 4 ? 0 : 1];
+                    to.Add(a, c, b, look, Soup.Curved);
+                    to.Add(a, d, c, look, Soup.Curved);
+                }
+                float[] downs = { 0.02f, 0.5f, 1.5f, 3f }, outs = { 0.01f, 0.07f, 0.03f, -0.12f };
+                for (int l = 1; l < downs.Length; l++)
+                {
+                    Vector3 a = Under(k, downs[l - 1], outs[l - 1]), b = Under(k + 1, downs[l - 1], outs[l - 1]), c = Under(k + 1, downs[l], outs[l]), d = Under(k, downs[l], outs[l]);
+                    to.Add(a, c, b, stone[(k + l) % 2], 0);
+                    to.Add(a, d, c, stone[(k + l) % 2], 0);
+                }
+            }
+        foreach (var to in new[] { s, bare }) Seat(to);
+        Console.WriteLine($"maker: the place over the arch: {highPlace}, its seat {HighSeat.x:0.00} {HighTurf(HighSeat.x, HighSeat.z) + 0.41f:0.00} {HighSeat.z:0.00}, {s.Triangles} faces");
+        return new Part { corner = highPlace, turn = Quaternion.identity, name = "the high place", levels = new[] { s, bare, bare }, fine = true };
+    }
+
+    static void Seat(Soup s)
+    {
+        int rough = Look("rock 0.460 0.420 0.350", new Color(0.46f, 0.42f, 0.35f)), worn = Look("rock 0.580 0.540 0.460", new Color(0.58f, 0.54f, 0.46f)), moss = Look("rock 0.360 0.370 0.220", new Color(0.36f, 0.37f, 0.22f));
+        Vector2[] section = { new(-0.62f, -0.3f), new(-0.6f, 0.55f), new(-0.52f, 1.02f), new(-0.36f, 1f), new(-0.24f, 0.7f), new(-0.17f, 0.46f), new(0.08f, 0.41f), new(0.27f, 0.43f), new(0.36f, 0.36f), new(0.42f, -0.3f) };
+        const int stations = 13;
+        const float half = 1.05f;
+        float foot = HighTurf(HighSeat.x, HighSeat.z) - highPlace.y;
+        Vector3 On(int j, int i)
+        {
+            float side = -half + 2f * half * j / (stations - 1), end = Mathf.Abs(side) / half, sat = Mathf.Exp(-Mathf.Pow((Mathf.Abs(side) - 0.42f) / 0.2f, 2f));
+            var p = section[i];
+            float up = p.y, on = p.x;
+            if (i is >= 1 and <= 4) up *= 1f - 0.3f * Mathf.Pow(end, 4f) + 0.05f * TestGround.Hash(j, i, 8815);
+            if (i is 5 or 6 or 7) up += 0.1f * Mathf.Pow(end, 6f) - 0.045f * sat;
+            if (i is 8 or 9) on -= 0.1f * Mathf.Pow(end, 4f) - 0.02f * TestGround.Hash(j, i, 8816);
+            if (i == 0 || i == 1) on += 0.06f * TestGround.Hash(j, i, 8817);
+            return new Vector3(HighSeat.x - highPlace.x + on, foot + up, HighSeat.z - highPlace.z + side + 0.03f * TestGround.Hash(j, i, 8818));
+        }
+        for (int j = 1; j < stations; j++)
+            for (int i = 1; i < section.Length; i++)
+            {
+                int look = i is 6 or 7 or 8 && j > 1 && j < stations - 1 ? worn : i is 2 or 3 && (j * 3 + i) % 4 != 0 ? moss : rough;
+                byte kind = i is 6 or 7 or 8 ? Soup.Curved : (byte)0;
+                Vector3 a = On(j - 1, i - 1), b = On(j - 1, i), c = On(j, i), d = On(j, i - 1);
+                s.Add(a, c, b, look, kind);
+                s.Add(a, d, c, look, kind);
+            }
+        foreach (int j in new[] { 0, stations - 1 })
+            for (int i = 2; i < section.Length; i++)
+            {
+                Vector3 a = On(j, 0), b = On(j, i - 1), c = On(j, i);
+                s.Add(a, j == 0 ? b : c, j == 0 ? c : b, rough, 0);
+            }
     }
 
     static Part DoorRaised()

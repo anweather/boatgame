@@ -89,7 +89,8 @@ export function castOf(town, said, cast, looks) {
     body.ready(x, z);
     return Math.max(body.floor(x, z, up + near), town.heightAt(x, z));
   };
-  const lookOf = (name, child, old, taken) => {
+  const lookOf = (name, child, old, taken, n) => {
+    if (looks.who?.[n]) return 0;
     const fit = looks.looks.map((l, i) => i).filter((i) => (name ? looks.builds[looks.looks[i].build] === name : looks.looks[i].child === !!child && (child || !!looks.looks[i].old === !!old)));
     if (!fit.length) throw new Error(`nobody looks like ${name}`);
     return fit.sort((a, b) => (taken.get(a) ?? 0) - (taken.get(b) ?? 0))[0];
@@ -103,7 +104,7 @@ export function castOf(town, said, cast, looks) {
     const taken = new Map(), circles = new Map();
     life[hour] = cast[hour].map(placed).map((c, i) => {
       const own = said?.[hour]?.find((p) => p.number + 1 === c.n) ?? {}, kind = c.kind ?? { Sit: 'sit', Swing: 'sit', Mend: 'sit', Floor: 'floor', Squat: 'squat', Work: 'work', Play: 'play', Swim: 'swim', Walk: 'walk', Run: 'run', Carry: 'carry' }[own.pose] ?? 'stand', tall = c.tall ?? own.tall ?? 1.68, child = c.child ?? tall < 1.45;
-      const look = lookOf(c.look, child, c.old ?? own.old, taken), given = c.at ?? own.at, [x, z] = [given[0], given.at(-1)], up = given.length > 2 ? given[1] : Math.max(town.heightAt(x, z), water) + 0.5;
+      const look = lookOf(c.look, child, c.old ?? own.old, taken, c.n), given = c.at ?? own.at, [x, z] = [given[0], given.at(-1)], up = given.length > 2 ? given[1] : Math.max(town.heightAt(x, z), water) + 0.5;
       taken.set(look, (taken.get(look) ?? 0) + 1);
       let y = floorAt(x, z, up), seat;
       if (kind === 'swim') y = water - 1.25;
@@ -134,10 +135,34 @@ export function castOf(town, said, cast, looks) {
         }
         path = c.round ? at : [...at, ...at.slice(1, -1).reverse()];
       }
+      let later;
+      if (c.evening) {
+        const e = c.evening, at = [], [ex, ez] = [e.at[0], e.at.at(-1)], eup = e.at.length > 2 ? e.at[1] : Math.max(town.heightAt(ex, ez), water) + 0.5;
+        let high = y;
+        for (let k = 1; k < e.path.length; k++) {
+          const [a, b] = [e.path[k - 1], e.path[k]], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.5));
+          for (let q = k > 1 ? 1 : 0; q <= n; q++) {
+            const px = a[0] + ((b[0] - a[0]) * q) / n, pz = a[1] + ((b[1] - a[1]) * q) / n;
+            high = floorAt(px, pz, high, 0.5);
+            const held = body.held(px, high, pz);
+            if (held.deep > 0.14) faults.push(`${hour} ${c.who ?? c.n} walks into something of an evening at ${px.toFixed(1)}, ${pz.toFixed(1)}`);
+            at.push([held.deep > 0.02 ? held.x : px, high, held.deep > 0.02 ? held.z : pz]);
+          }
+        }
+        let ey = floorAt(ex, ez, eup), es;
+        if (e.kind === 'sit') {
+          const t = (e.t * Math.PI) / 180, under = floorAt(ex + Math.sin(t) * 0.42, ez + Math.cos(t) * 0.42, eup - 0.1, 0.05);
+          es = eup - under > 0.15 && eup - under < 0.85 ? eup - under : 0.42;
+          ey = eup - es;
+        }
+        if (body.held(ex, ey, ez).deep > 0.14 && e.kind !== 'sit') faults.push(`${hour} ${c.who ?? c.n} sits in something of an evening`);
+        circles.set(e.with, circles.get(e.with) ?? circles.size);
+        later = { f: e.goes, k: Kinds.indexOf(e.kind), at: [ex, ey, ez].map(r), t: r((e.t * Math.PI) / 180), c: circles.get(e.with), a: e.acts, ...(es ? { s: r(es) } : {}), p: at.flatMap((q, k) => q.map((v, d) => Math.round(v * 100) - (k ? Math.round(at[k - 1][d] * 100) : 0))) };
+      }
       if (c.with) circles.set(c.with, circles.get(c.with) ?? circles.size);
       return {
-        k: Kinds.indexOf(path && kind !== 'run' && kind !== 'carry' ? 'walk' : kind), n: c.n, l: look, at: [x, y, z].map(r), t: r(((c.t ?? own.turn ?? 0) * Math.PI) / 180), z: r(child ? tall / 1.24 : tall / 1.68),
-        ...(seat ? { s: r(seat) } : {}), ...(c.with ? { c: circles.get(c.with) } : {}), ...(c.acts ? { a: c.acts } : {}), ...(c.goes ? { g: c.goes } : {}), ...(c.pace ? { w: c.pace } : {}), ...(c.back ? { b: c.back } : {}), ...(c.over ? { o: c.over } : {}), ...(c.rope ? { r: c.rope } : {}),
+        k: Kinds.indexOf(path && kind !== 'run' && kind !== 'carry' ? 'walk' : kind), n: c.n, l: look, at: [x, y, z].map(r), t: r(((c.t ?? own.turn ?? 0) * Math.PI) / 180), z: looks.who?.[c.n] ? looks.who[c.n].z : r(child ? tall / 1.24 : tall / 1.68),
+        ...(seat ? { s: r(seat) } : {}), ...(c.with ? { c: circles.get(c.with) } : {}), ...(c.acts ? { a: c.acts } : {}), ...(c.goes ? { g: c.goes } : {}), ...(c.pace ? { w: c.pace } : {}), ...(c.back ? { b: c.back } : {}), ...(c.over ? { o: c.over } : {}), ...(c.rope ? { r: c.rope } : {}), ...(later ? { e: later } : {}),
         ...(path ? { p: path.flatMap((q, k) => q.map((v, d) => Math.round(v * 100) - (k ? Math.round(path[k - 1][d] * 100) : 0))) } : {}),
       };
     });
@@ -156,7 +181,7 @@ export function lifeOf(town, said, looks, fewest = Fewest) {
   for (const hour of ['noon', 'dusk']) {
     const all = [], goes = [];
     said[hour].forEach((p, i) => {
-      const child = p.tall < 1.45, one = { i, n: p.number || i + 1, child, old: p.old, cloth: p.cloth, turn: (p.turn * Math.PI) / 180, at: [...p.at] }, [x, y, z] = p.at;
+      const child = p.tall < 1.45, one = { i, n: (p.number || i) + 1, child, old: p.old, cloth: p.cloth, turn: (p.turn * Math.PI) / 180, at: [...p.at] }, [x, y, z] = p.at;
       body.ready(x, z);
       if (p.pose === 'Swim') return void all.push({ ...one, kind: 'swim', at: [x, water - 1.25, z] });
       if (Sits[p.pose]) {

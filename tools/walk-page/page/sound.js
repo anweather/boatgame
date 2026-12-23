@@ -145,6 +145,11 @@ export function heard(town, shape, ear, now) {
   };
   town.sounds.forEach((s, i) => {
     if (s.walks) return;
+    if (s.when !== undefined) {
+      const into = (now.gone ?? -1e9) - s.when, long = town.clips[s.clip].takes[0][1];
+      if (into > -Ahead && into < long) add(s, i, 0, { key: `${i} 0 ${now.jumps ?? 0}`, k: 0, start: now.clock - into, take: 0, along: 0, pitch: 1, loud: 1 }, 1);
+      return;
+    }
     const clip = town.clips[s.clip], many = spotsOf(s);
     for (let spot = 0; spot < many; spot++) {
       if (clip.loop) add(s, i, spot, null, shareAt(s.hours, now.hour));
@@ -296,7 +301,9 @@ export async function brought(context, key, from = '') {
   if (!first.ok) return null;
   const town = await first.json(), buffers = {};
   const parts = await Promise.all(Array.from({ length: town.parts }, (_, i) => fetch(`${from}sound-${key}-${i}.json`).then((r) => r.json())));
-  await Promise.all(Object.entries(Object.assign({}, ...parts)).map(async ([name, text]) => {
+  const whole = {};
+  for (const p of parts) for (const [name, text] of Object.entries(p)) whole[name.split('+')[0]] = (whole[name.split('+')[0]] ?? '') + text;
+  await Promise.all(Object.entries(whole).map(async ([name, text]) => {
     buffers[name] = await context.decodeAudioData(Uint8Array.from(atob(text), (c) => c.charCodeAt(0)).buffer);
   }));
   return { town, buffers };
@@ -357,7 +364,7 @@ function listens() {
     last = { at, when: performance.now() };
     if (context.currentTime < next && next - context.currentTime < 1) return;
     next = context.currentTime + Every;
-    ears.hear([at[0], at[1] + 1.6, at[2]], [Math.sin(yaw), 0, Math.cos(yaw)], { clock: Date.now() / 1000 % 86400, hour: hourOf(t), wet: 0 });
+    ears.hear([at[0], at[1] + 1.6, at[2]], [Math.sin(yaw), 0, Math.cos(yaw)], { clock: Date.now() / 1000 % 86400, hour: hourOf(t), wet: 0, gone: w.state.gone ?? null, jumps: w.state.evening?.jumps ?? 0 });
   };
   round();
   window.townSound = { get ears() { return ears; }, get context() { return context; } };
