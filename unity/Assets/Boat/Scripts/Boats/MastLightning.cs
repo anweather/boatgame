@@ -37,7 +37,7 @@ public sealed class MastLightning
         for (int i = 0; s.sites != null && i < Storms.Count(s); i++)
         {
             var site = s.sites[i];
-            if (site.flash > 0f) most = Mathf.Max(most, site.flash * Near(site.at, Storms.Radius(site.size) * Storms.TopsWide, at));
+            most = Mathf.Max(most, FlashOf(site.Own, at), FlashOf(site.other, at));
         }
         for (int i = 0; i < s.cellCount; i++)
         {
@@ -46,6 +46,8 @@ public sealed class MastLightning
         }
         return most;
     }
+
+    static float FlashOf(in Storms.Disc disc, Vector2 at) => disc.flash > 0f ? disc.flash * Near(disc.at, Storms.Radius(disc.size) * Storms.TopsWide, at) : 0f;
 
     static float Near(Vector2 middle, float radius, Vector2 at)
     {
