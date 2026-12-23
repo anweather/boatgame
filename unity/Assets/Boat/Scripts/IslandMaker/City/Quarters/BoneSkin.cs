@@ -261,7 +261,7 @@ public static class BoneSkin
         float lean = 0.12f * KitNoise.Hash(seed, 4, 8839);
         g.Sheet(7, 6, (i, j) =>
         {
-            float a = 0.8976f * i, v = j / 6f, w = wide * 0.5f * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Pow(Mathf.Min(1f, v * 0.96f + 0.04f), 0.62f)), 0.9f) * (1f + 0.12f * Mathf.Sin(a * 2f + v * 4f + seed));
+            float a = 0.8976f * i, v = j / 6f, w = wide * 0.5f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Pow(Mathf.Min(1f, v * 0.96f + 0.04f), 0.62f))), 0.9f) * (1f + 0.12f * Mathf.Sin(a * 2f + v * 4f + seed));
             return at + new Vector3(Mathf.Cos(a) * w + lean * high * v * v, high * v, Mathf.Sin(a) * w);
         }, (_, _) => look, true);
     }

@@ -213,4 +213,11 @@ public class RaftMadeTests
         Assert.That(RaftSea.Signs(0.3f).Count, Is.EqualTo(4));
         Assert.That(RaftSea.Signs(-0.3f), Is.Empty);
     }
+
+    [Test]
+    public void EveryPointOfHerIsANumber()
+    {
+        for (int after = 0; after <= 8; after++)
+            foreach (var (look, k) in RaftMade.Build(RaftDressed.After(after)).skins) Assert.IsTrue(k.vertices.Concat(k.normals).All(v => float.IsFinite(v.x + v.y + v.z)), $"after {after} steps, her {look}");
+    }
 }

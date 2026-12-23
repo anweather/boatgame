@@ -4,6 +4,9 @@ The user's direction, 2026-12-08, after the Tonos rounds and a reference picture
 timber sheds, a half-timbered thatched house, a stone wall, trees, mountains behind; RULINGS, "Tonos's quarters and the
 town look").
 
+**Every place so far on one sheet:** `all-places.jpg` (2026-12-23), drawn by the one bench from `all-places.json`
+(`tools/kit-bench/README.md`, which also says how a new place is added).
+
 ## Why we pause
 
 We were scaling before we knew how to do it well: five city kinds, many seeds, each round retaking seeds, while one

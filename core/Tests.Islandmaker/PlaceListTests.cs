@@ -63,4 +63,24 @@ public class PlaceListTests
         }
         Assert.Throws<System.Collections.Generic.KeyNotFoundException>(() => TestGroundVillages.Plan("nowhere"));
     }
+
+    static bool Number(UnityEngine.Vector3 p) => float.IsFinite(p.x) && float.IsFinite(p.y) && float.IsFinite(p.z);
+
+    [Test]
+    public void EveryPointOfEveryPlaceIsANumber()
+    {
+        var bad = new System.Collections.Generic.List<string>();
+        foreach (var p in PlaceList.All.Where(p => p.ready() && p.kit != null))
+        {
+            var made = p.Plan.buildings.Where(b => b.kit != null).Select(b => (name: b.household.name, recipe: SettlementKinds.Make(b, CottageDress.Below(b, p.Ground.Height))));
+            foreach (var (name, r) in made.Concat(p.Plan.pieces.Select(t => (name: t.recipe.type, t.recipe))))
+            {
+                foreach (var g in r.grown)
+                    if (g.vertices.Count(v => !Number(v)) + g.normals.Count(v => !Number(v)) is var n && n > 0) bad.Add($"{p.key}'s {name}, its {g.look}: {n}");
+                foreach (var b in r.near.Concat(r.block).Concat(r.inside).Concat(r.within))
+                    if (!Number(b.at) || !Number(b.size)) bad.Add($"{p.key}'s {name}, a box of {b.look}");
+            }
+        }
+        Assert.IsEmpty(bad, string.Join("; ", bad));
+    }
 }

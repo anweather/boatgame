@@ -269,7 +269,7 @@ public static class ConeHouseKit
         float Bulge(float a, float up) => 1f + 0.05f * Mathf.Sin(3f * a + seed) + 0.03f * Mathf.Sin(7f * a + 2f * up);
         Vector3 On(int i, int j, float thick)
         {
-            float a = 6.2832f * i / sides, u = 1.5708f * j / rows, y = Mathf.Sin(u), c = Mathf.Pow(Mathf.Cos(u), 0.72f);
+            float a = 6.2832f * i / sides, u = 1.5708f * j / rows, y = Mathf.Sin(u), c = Mathf.Pow(Mathf.Max(0f, Mathf.Cos(u)), 0.72f);
             return new Vector3(x + Mathf.Sin(a) * (rx - thick) * c * Bulge(a, y), y * (high - thick), middle + Mathf.Cos(a) * (rz - thick) * c * Bulge(a, y));
         }
         bool Mouth(Vector3 q) => Mathf.Abs(q.x - x) < half + 0.32f && q.y < 2.5f && q.z < middle;

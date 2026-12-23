@@ -114,7 +114,7 @@ public static class BoneHomes
     static void Mound(KitRecipe p, string look, Vector3 at, Vector3 size, int seed, float square = 0.5f) => new Grown(p).Sheet(12, 4, (i, j) =>
     {
         float a = 2f * Mathf.PI * i / 12f, c = Mathf.Cos(a), s = Mathf.Sin(a), u = Mathf.PI * 0.5f * j / 4f, k = Mathf.Cos(u) * (1f + 0.07f * KitNoise.Hash(seed, i, 8941));
-        return at + new Vector3(Mathf.Sign(c) * Mathf.Pow(Mathf.Abs(c), square) * size.x * 0.5f * k, Mathf.Pow(Mathf.Sin(u), 0.6f) * size.y * (1f + 0.12f * KitNoise.Hash(seed, i * 7 + j, 8943)), Mathf.Sign(s) * Mathf.Pow(Mathf.Abs(s), square) * size.z * 0.5f * k);
+        return at + new Vector3(Mathf.Sign(c) * Mathf.Pow(Mathf.Abs(c), square) * size.x * 0.5f * k, Mathf.Pow(Mathf.Max(0f, Mathf.Sin(u)), 0.6f) * size.y * (1f + 0.12f * KitNoise.Hash(seed, i * 7 + j, 8943)), Mathf.Sign(s) * Mathf.Pow(Mathf.Abs(s), square) * size.z * 0.5f * k);
     }, (_, _) => look, true);
 
     public static void Hearth(KitRecipe p, int seed, bool open)

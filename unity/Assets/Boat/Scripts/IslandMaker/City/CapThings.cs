@@ -696,7 +696,7 @@ public static class CapThings
                 Plinth(0.42f);
                 c.g.Sheet(12, 4, (i, j) =>
                 {
-                    float a = CapCraft.Round * i / 12f, v = j / 4f, w = Mathf.Pow(Mathf.Sin(Mathf.PI * 0.5f * Mathf.Clamp01(0.3f + v)), 0.6f);
+                    float a = CapCraft.Round * i / 12f, v = j / 4f, w = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * 0.5f * Mathf.Clamp01(0.3f + v))), 0.6f);
                     return top + V(Mathf.Cos(a) * 0.25f * w, 0.1f * v + 0.05f * v * Mathf.Pow(Mathf.Cos(a), 4f), Mathf.Sin(a) * 0.075f * w * (1f - 0.5f * Mathf.Pow(Mathf.Cos(a), 4f)));
                 }, (_, _) => Shelf, true);
                 c.Stick(top + V(0.02f, 0.03f, 0f), top + V(0.02f, 0.46f, 0f), 0.009f);
