@@ -1,8 +1,9 @@
 # #1183: a tall island's wind shadow
 
-**Verdict: needs Unity to tell, with the wind half built.** The wind half is in the game, behind `-wind-shadow`, off
-by default and unchanged when off. Behind a tall island the wind now falls to a third. That reaches the sails, the
-pennant, the wind's lines, the smoke and the sounds, because they all read `Sea.WindAt`.
+**Verdict: only the pictures can tell, and they are ready to take.** Both halves are now in the game, behind
+`-wind-shadow`, off by default and unchanged when off. Behind a tall island the wind falls to a third. The sails, the
+pennant, the wind's lines, the smoke and the sounds feel it, because they all read `Sea.WindAt`. Since 2026-12-22 the
+water shows it too: its ripples, its dark gust patches and its whitecaps follow the wind in the lee.
 
 Home in play (the grown home, its high ground 314 m) throws a shadow 7.9 km long. The wind is at a third of itself
 from 1.3 to 3.1 km downwind, and the shadow is about 1.7 km wide in a north wind. The forest island (150 m) throws
@@ -10,9 +11,12 @@ one 3.75 km long. Every high island and islet near home throws one too, 0.4 to 1
 throw none.
 
 At the shadow's edge, its gusts swing twice as hard as in open water, and the wind turns 20 degrees in toward the
-lee. What is not built is the thing the question turns on: whether a crew sees the lee coming. The sea's ruffle
-(the shader's gust term) does not know the shadow yet, so the water in the lee still looks windy. Only Unity can
-draw that and judge it, and only a crew at the helm can say whether the lee is shelter, a trap, or both.
+lee. The question turns on whether a crew sees the lee coming. By geometry alone its smooth water is a thin band
+under the horizon. From the raft's deck it first stands a pixel tall 0.69 km off (0.99 km on a 1440p screen), and
+from the ship's wheel 1.8 km off (2.4 km). A raft at 4 m/s would have 3 to 4 minutes' warning, if the band reads.
+
+Nobody has seen it drawn yet. The eight views to take are in `tools/views/sea/e1183-wind-shadow-views.txt`. Whether
+the lee is then shelter, a trap, or both is for a crew at the helm to say.
 
 ## The question
 
@@ -44,10 +48,10 @@ The brief asked for the change to be built behind a switch, so this experiment, 
     (`EdgeTurn`).
   - Of several islands, the place takes the least share and the strongest edge.
   - An island lower than 8 m (`LeastHeight`) throws none. Palms alone do not make a lee.
-- **`Sea.cs`:** with `-wind-shadow`, `WindAt` is `shadow.WindAt(weather.Wind, Gust(at), at)`. The sea finds the
-  four islands nearest the view whose shadow could reach it, every time it looks for the swell's bend, which is
-  already a cheap, occasional look. Without the switch, `WindAt` is the same expression as before. With the switch
-  and no island near, the wind is the same bit for bit (a test holds it).
+- **`Sea.cs`:** with `-wind-shadow`, `WindAt` is the shadow's own (asked through `PlaceWind`, below). The sea finds
+  the four islands nearest the view whose shadow could reach it, up to 10 km off, every time it looks for the
+  swell's bend, which is already a cheap, occasional look. Without the switch, `WindAt` is the same expression as
+  before. With the switch and no island near, the wind is the same bit for bit (a test holds it).
 - **The switch:** one row in `World/CommandLine.cs`, `-wind-shadow` (sea, off, #1183).
 - **`core/Tests.Sea/WindShadowTests.cs`**, 7 tests:
   - the switch is off by default;
@@ -65,6 +69,32 @@ The brief asked for the change to be built behind a switch, so this experiment, 
 The breezes and the calm sit under the shadow, not over it. The shadow scales `weather.Wind`, which already holds
 the breeze, and takes its way from that wind. So a calm stays a calm, and the lee follows the wind as it is felt,
 breeze and all.
+
+### The water follows the wind at a place (2026-12-22)
+
+The sea's shader drew one wind for the whole sea, so the lee's water still looked windy. Now one thing answers the
+sails and draws the water, the **wind at a place** (`PlaceWind`). The calm discs of #1295 feed it as well.
+
+- **`Sea/PlaceWind.cs`** (plain C#, in the core) keeps the lees and the calm discs near the view, four of each at
+  most, as the very numbers the shader is handed. It answers `Sea.WindAt` from those same numbers.
+- **`Sea/Shaders/PlaceWind.hlsl`** does the same sums in the sea's shader, at each pixel of water. The gusts, the
+  wind, the small waves, the water's colour and the whitecaps follow from them. The whitecaps go by the wind to the
+  power 3.41, so in the deep lee about 2% of the white is left.
+- **`Sea/PlaceWindDrawn.cs`** hands the numbers to the shader once a frame, only with one of the two switches on.
+
+What was checked, with no Unity Editor opened:
+
+- **The same wind in both.** The shader file itself was run on this Mac's graphics chip at 960,000 places, across
+  home's lee, the forest island's and a calm disc. The wind it draws is never more than 0.00003 m/s from the wind the
+  sails feel. With one sign flipped on purpose it was 16.5 m/s out, so the check would have caught a mistake.
+- **Unchanged when off.** With neither switch on, one test a pixel skips the new part of the sea's shader, and the rest
+  compiles to the same instructions as before, one for one.
+- **It compiles.** The whole sea shader compiles with the newer of the two compilers Unity ships (DXC). The Editor uses
+  the older one (FXC) unless told otherwise, and that one can't be run alone, so its first word waits for the Editor.
+  Every script of the game compiles against the Editor's own libraries, as a build and as the Editor would, with the
+  game's analyzers on.
+- **Tests:** `core/Tests.Sea/PlaceWindTests.cs` (10), and two in `core/Tests.Measure/ViewListTests.cs` that hold the
+  views as far from the edge as their names say.
 
 ## What was measured
 
@@ -140,16 +170,29 @@ So no boat speeds are claimed. How a boat fares in the lee needs a crew that eas
 
 ## What waits for Unity and for players
 
-1. **The water must show it (the point of the question).** The sea's shader reads the gusts' waves (`_SeaGust`,
-   `_SeaGusts`, `SeaGust.hlsl`) for its ruffle, and knows nothing of the shadow. So with `-wind-shadow` the sails go
-   slack in the lee while the water still looks windy. The Unity half:
-   - hand the shader the four islands' numbers each frame: middle, the way of its length, length, width, height;
-     two `Vector4`s an island, as `SwellBend.Pack` does for the swell;
-   - repeat `WindShadow.At`'s share and edge in `SeaGust.hlsl`;
-   - scale the ruffle by the share, and the gust swing by the edge.
-   
-   Then check that the lee reads as smooth, darker water from the deck 1 to 2 km off, before the sail slackens.
-   That is a picture, not a number.
+1. **The pictures (the point of the question).** Take the eight views twice and set the two takes side by side:
+
+   ```
+   node tools/views/views.mjs tools/views/sea/e1183-wind-shadow-views.txt <folder>/off
+   node tools/views/views.mjs tools/views/sea/e1183-wind-shadow-views.txt <folder>/on --game -wind-shadow
+   node tools/views/views.mjs compare <folder>/off <folder>/on
+   ```
+
+   They look across home's lee where it is deepest, its near edge 0.5, 1 and 2 km off, from the raft's deck and from
+   the ship's wheel, once under a grey sky, and once from 480 m up with the whole lee in sight. A player at 1440p sees
+   twice the pixels in the table, so take them once with `--game -views-saved --game 2560x1440` too.
+
+   | the lee's near edge | 0.5 km off | 1 km | 2 km |
+   |---|---|---|---|
+   | its band from the raft's deck, 1280x720 | 1.6 px | 0.5 px | 0 px |
+   | from the ship's wheel | 6.8 px | 2.6 px | 0.8 px |
+
+   The raft's views are in a fresh wind (level 2) and the ship's in a strong one (3). In a strong wind the crests
+   within 300 m of the raft hide most of that thin band at a middling moment (worked out from the core's waves), so from
+   her deck expect the lee to show in a fresh wind, and only now and then in a strong one.
+
+   Does the lee read as a paler, smoother band with no whitecaps in it? From how far, on each boat? From above, does
+   it start at the island and run downwind, with no hard line at its edges?
 2. **The play the issue asks for.** In a wind of level 3 to 4, sail past the home island and the forest island
    downwind of their ridges. Can the crew see the lee coming, and do they use it (to rest, to anchor, to dodge a
    gust) or get caught in it? The numbers above say the forest island's edge comes on in about 20 s, and home's in
@@ -161,17 +204,12 @@ So no boat speeds are claimed. How a boat fares in the lee needs a crew that eas
      west end), and uses its highest point's height for its whole width;
    - there is no wind speeding up round the island's ends (the corner effect), and no eddy turning the wind back in
      the near lee;
-   - the far sea (`SeaFar.hlsl`) knows nothing of it.
-
-**The files a Unity builder must compile:**
-- `unity/Assets/Boat/Scripts/Sea/WindShadow.cs` (new, with its `.meta`);
-- `unity/Assets/Boat/Scripts/Sea/Sea.cs` (three lines);
-- `unity/Assets/Boat/Scripts/World/CommandLine.cs` (one row).
-
-They are all in `Boat.Sea` and `Boat.World`, and `WindShadow` uses only `Boat.World`, `Boat.LandPlan` and
-`Boat.Sky`, which `Boat.Sea` already references.
+   - the waves are not sheltered. The lee's water loses its ripples, its gust patches and its white, but the wind's
+     waves run on at their full height, and one can still break over a boat there;
+   - the grass and the trees on shore sway to the open wind, even in the lee;
+   - the pennant of a boat more than 250 m from the view shows the open wind (`BoatRig.WindAt`). Its sail feels the lee.
 
 ## If it is taken
 
-Grooming would make two tasks: the shader's half (above), then a play with the switch on to tune `Lowest`,
-`FullFrom`, `BackBy` and the edge. With that, the lee goes in the glossary as built and the switch comes out.
+Grooming would make one task: a play with the switch on to tune `Lowest`, `FullFrom`, `BackBy` and the edge. With
+that, the lee goes in the glossary as built and the switch comes out.

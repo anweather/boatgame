@@ -24,6 +24,14 @@ public static class CalmDiscs
         public readonly Vector2 At(double clock) => born + drift * (float)(clock - start);
     }
 
+    public static Disc? Held;
+
+    public static Disc HeldOff(Vector2 eye, float km, float bearing, float acrossKm)
+    {
+        float radius = 500f * acrossKm, b = bearing * Mathf.Deg2Rad;
+        return new Disc { born = eye + new Vector2(Mathf.Sin(b), Mathf.Cos(b)) * (1000f * km + radius), radius = radius, lasts = LongestLasts };
+    }
+
     public static double Ahead(PaceSettings pace) => pace[Calm.CalmSignMinutes] * 60.0;
 
     public static double Behind => Calm.Returns;
@@ -43,7 +51,9 @@ public static class CalmDiscs
         return f;
     }
 
-    public static float Inside(in Disc d, Vector2 xz, double clock) => S(d.radius + Edge, d.radius - Edge, World.Distance(d.At(clock), xz));
+    public static float Inside(in Disc d, Vector2 xz, double clock) => Inside(d.radius, World.Distance(d.At(clock), xz));
+
+    public static float Inside(float radius, float away) => S(radius + Edge, radius - Edge, away);
 
     public static void Near(int seed, double clock, PaceSettings pace, Vector2 xz, float reach, List<Disc> into)
     {

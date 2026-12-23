@@ -1,0 +1,13 @@
+# #1183: the home island's lee drawn on the water (-wind-shadow). Its 314 m ridge in a wind blowing north: the lee is 1.7 km wide, and it is looked at across the wind from 2.2 km down it (7 island heights, where the wind in it is a third), its near edge (the middle of the soft edge, the wind at two thirds) 0.5, 1 and 2 km off to the west. From the raft's deck (1.8 m over the water there) in a fresh wind, from the ship's wheel (6.7 m) in a strong one, once under a grey sky, and from 480 m up with the whole lee behind the island. Seed 1.
+# node tools/views/views.mjs tools/views/sea/e1183-wind-shadow-views.txt <folder>/off
+# node tools/views/views.mjs tools/views/sea/e1183-wind-shadow-views.txt <folder>/on --game -wind-shadow; node tools/views/views.mjs compare <folder>/off <folder>/on
+# What to look for: a paler, smoother band under the horizon with no whitecaps in it. By geometry alone it stands 1.6, 0.5 and 0 pixels tall from the raft and 6.8, 2.6 and 0.8 from the wheel at 1280x720; a player at 1440p sees twice that (--game -views-saved --game 2560x1440). From above the lee must start at the island and run north.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+lee-raft-500m     12  xyz:624,1.6,2392    270  0    60  humidity=0.3,wind=2,windto=0                    -  -
+lee-raft-1km      12  xyz:1124,1.8,2392   270  0    60  humidity=0.3,wind=2,windto=0                    -  -
+lee-raft-2km      12  xyz:2124,1.9,2392   270  0    60  humidity=0.3,wind=2,windto=0                    -  -
+lee-wheel-500m    12  xyz:624,6.8,2382    270  0    60  humidity=0.3,wind=3,windto=0                    -  -
+lee-wheel-1km     12  xyz:1124,6.7,2397   270  0    60  humidity=0.3,wind=3,windto=0                    -  -
+lee-wheel-2km     12  xyz:2124,7,2397     270  0    60  humidity=0.3,wind=3,windto=0                    -  -
+lee-wheel-grey    12  xyz:1124,6.7,2397   270  0    60  humidity=0.8,overcast=1,mid=0.8,wind=3,windto=0  -  -
+lee-above         12  xyz:2600,480,5200   214  -12  60  humidity=0.3,wind=3,windto=0                    -  -

@@ -15,6 +15,7 @@ public partial class Sea
     void FeelWeather(WeatherHereNow now)
     {
         if (Instance != this) return;
+        if (CalmDiscs.On) using (Cost.Of("Sea.FindDiscs")) place.FindDiscs(now, Pace.Settings);
         if (!now.drivesSea)
         {
             if (weather.seaBelow == SeaBelowByHand) return;

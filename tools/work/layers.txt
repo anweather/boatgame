@@ -115,6 +115,8 @@ Scripts/Far/Reach.cs             far
 Scripts/Sea/SeaKeptOut.cs        near
 Scripts/Sea/SolidTrunks.cs       middle
 Scripts/Sea/WindShadow.cs        near
+Scripts/Sea/PlaceWind.cs         near,far
+Scripts/Sea/PlaceWindDrawn.cs    near,far
 Scripts/Sea/Sea.cs               near,far
 Scripts/Sea/SeaFoam.cs           near
 Scripts/Sea/SeaRings.cs          far
@@ -246,6 +248,7 @@ Scripts/Land/Shaders/SandPatch.compute        middle
 Scripts/Land/Shaders/SandPatch.hlsl           middle
 Scripts/Sea/Shaders/Sea.shader               near,far
 Scripts/Sea/Shaders/SeaFar.hlsl              far
+Scripts/Sea/Shaders/PlaceWind.hlsl           near,far
 Scripts/Sea/Shaders/SeaFoam.compute          near
 Scripts/Sea/Shaders/SeaGust.hlsl             near,far
 Scripts/Sea/Shaders/SeaNear.hlsl             near

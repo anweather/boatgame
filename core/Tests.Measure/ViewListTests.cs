@@ -1,4 +1,4 @@
-// The views the game takes pictures of (T52, ViewList): every views file in tools/ reads, each view's weather goes where it should, the pictures a rocking view and a view taken apart make, what a valley view does to the isle's cells, and a mistake in a line is said rather than passed over.
+// The views the game takes pictures of (T52, ViewList): every views file in tools/ reads, each view's weather goes where it should, the pictures a rocking view and a view taken apart make, what a valley view does to the isle's cells, the lee's views as far from its edge as their names say, and a mistake in a line is said rather than passed over.
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
@@ -16,7 +16,7 @@ public class ViewListTests
     [Test]
     public void EveryViewsFileReads()
     {
-        foreach (var name in new[] { "check/golden-views.txt", "views/far/horizon-views.txt", "views/near/near-views.txt", "views/far/f32-film-views.txt", "views/far/f33-height-views.txt", "views/near/l13-views.txt", "views/near/valley-fire-views.txt", "views/sky/f37-flying-views.txt", "views/far/f36-fog-bank-views.txt", "measure/land/survey-views.txt", "views/far/f23-crest-views.txt", "views/far/f23-film-views.txt" })
+        foreach (var name in new[] { "check/golden-views.txt", "views/far/horizon-views.txt", "views/near/near-views.txt", "views/far/f32-film-views.txt", "views/far/f33-height-views.txt", "views/near/l13-views.txt", "views/near/valley-fire-views.txt", "views/sky/f37-flying-views.txt", "views/far/f36-fog-bank-views.txt", "measure/land/survey-views.txt", "views/far/f23-crest-views.txt", "views/far/f23-film-views.txt", "views/sea/e1183-wind-shadow-views.txt" })
         {
             var file = Path.Combine(Repo(), "tools", name);
             if (!File.Exists(file)) continue;
@@ -124,6 +124,36 @@ public class ViewListTests
         Assert.That(ViewList.Parse("a 12 survey:5 survey -45 60 film=20,drift=1,arrive=20 - -").Single().ArriveFrames, Is.EqualTo(1200));
         Assert.That(ViewList.Parse("a 12 survey:5 survey -45 60 film=20,arrive=20 - -").Single().ArriveFrames, Is.EqualTo(0));
         Assert.That(ViewList.Parse("a 12 survey:5 survey -45 60 film=20,drift=1 - -").Single().ArriveFrames, Is.EqualTo(0));
+    }
+
+    static UnityEngine.Vector2 EyeOf(ViewSpec v)
+    {
+        var at = v.place.Substring("xyz:".Length).Split(',').Select(n => float.Parse(n, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+        return new UnityEngine.Vector2(at[0], at[2]);
+    }
+
+    static float MetresInTheName(ViewSpec v) => v.name.EndsWith("500m") ? 500f : v.name.EndsWith("1km") ? 1000f : v.name.EndsWith("2km") ? 2000f : float.NaN;
+
+    [Test]
+    public void TheLeesViewsStandAsFarFromItsEdgeAsTheySay()
+    {
+        var home = WindShadow.Of(new IslandSeen(new IslandWorld(new IslandOptions(homeGrown: true)).Home(1)));
+        var north = new UnityEngine.Vector2(0f, 1f);
+        var west = new UnityEngine.Vector2(-1f, 0f);
+        int judged = 0;
+        foreach (var v in ViewList.Parse(File.ReadAllText(Path.Combine(Repo(), "tools", "views/sea/e1183-wind-shadow-views.txt"))))
+        {
+            Assert.That(v.windTo, Is.EqualTo(0f), v.name);
+            float off = MetresInTheName(v);
+            if (float.IsNaN(off)) continue;
+            var eye = EyeOf(v);
+            Assert.That(v.yaw, Is.EqualTo("270"), v.name);
+            Assert.That(WindShadow.At(home, north, eye).share, Is.EqualTo(1f), v.name + ": the eye in the open wind");
+            Assert.That(WindShadow.At(home, north, eye + west * off).share, Is.EqualTo(1f - 0.5f * (1f - WindShadow.Lowest)).Within(0.01f), v.name + ": the middle of the soft edge");
+            Assert.That(WindShadow.At(home, north, eye + west * (off + 500f)).share, Is.EqualTo(WindShadow.Lowest).Within(1e-3f), v.name + ": the lee past it");
+            judged++;
+        }
+        Assert.That(judged, Is.EqualTo(6));
     }
 
     [Test]

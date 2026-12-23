@@ -309,6 +309,7 @@ Shader "Boat/Sea"
             }
 
             #include "SeaWhirlpools.hlsl"
+            #include "PlaceWind.hlsl"
 
             Varyings Vert(Attributes input)
             {
@@ -371,6 +372,8 @@ Shader "Boat/Sea"
                 float wind = _SeaWind.w * gust;
                 float calmRatio;
                 float calmLevel = CalmAt(p.xz, calmRatio);
+                float whiteLeft = 1.0;
+                [branch] if (_SeaPlaceWay.z + _SeaPlaceWay.w > 0.0) whiteLeft = PlaceWind(p.xz, 1.6 * squall, gust, wind, calmLevel, calmRatio);
                 float2 calmDx = ddx(p.xz), calmDy = ddy(p.xz);
                 float glass = 0.0;
                 [branch] if (calmLevel > 0.0) glass = Oily(p.xz, calmLevel, calmDx, calmDy);
@@ -602,6 +605,7 @@ Shader "Boat/Sea"
                     beyond = lerp(beyond, folding * broken * 0.9, farOff);
                     foam = lerp(beyond, stays, within);
                 }
+                foam *= whiteLeft;
                 float farWhite = FarWhite(wind, a1.z, input.surf.z);
                 [branch] if (farShare > 0.0) farWhite = lerp(farWhite, FarCaps(input.local.zw + _SeaOrigin.xy, _SeaWind.xy, farDx, farDy, FarWhiteCover(wind, 1.0 - smoothstep(0.05, 0.4, v.y)), farCrest), farShare);
                 foam = max(foam, saturate(farWhite * OnFarCrests(farCrest)));

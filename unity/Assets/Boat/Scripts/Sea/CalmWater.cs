@@ -68,6 +68,7 @@ public static class CalmWater
             on = held > 0f;
             return;
         }
+        if (CalmDiscs.On) return;
         var s = sky != null ? sky.Systems : null;
         if (sky == null || cam == null || s == null || !sky.driveSea || sky.force != null || double.IsNaN(s.weatherTime)) return;
         var eye = World.Of(new Vector2(cam.transform.position.x, cam.transform.position.z));

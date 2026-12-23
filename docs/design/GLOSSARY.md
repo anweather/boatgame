@@ -727,6 +727,10 @@ and the sailing word follows once in brackets.
   calm spreads from upwind, and the wind comes back as a band of dark
   ruffled water from upwind that reaches you as the wind does.
 
+**Calm disc** (an experiment behind `-calm-discs`, #1295; `Sky/CalmDiscs.cs`)
+: A **calm** as a round patch of still air, 2 to 8 km across, drifting slowly. Its glassy water ends at a sharp edge a
+  crew can steer round once they see it. Some are left behind where a storm dies.
+
 **Cay**
 : A low bank of sand on a wide, shallow reef: a few palms and shallow water
   a long way out. One of the four kinds of island (D13).
@@ -2597,6 +2601,10 @@ and the sailing word follows once in brackets.
   within 3 km of the wall and gone by 18 km. Both take the belt's share of the weather's own wind (`beltShare`); none in a
   storm; a fog or a calm stills them as it does the belts.
 
+**Wind at a place** (an experiment, #1183 and #1295; `Sea/PlaceWind.cs`)
+: The wind as it blows at one spot on the water, not where you are: less in a tall island's **wind shadow**, none in a
+  **calm disc**. The sails feel it and the water shows it.
+
 **Wind level**
 : The wind's force on a scale of 0 to 6: 0 calm, 1 light, 2 fresh, 3 strong,
   4 gale, 5 storm, 6 hurricane. A storm's sea stands as high as a house
@@ -2605,7 +2613,7 @@ and the sailing word follows once in brackets.
 **Wind shadow** (proposed, P15, #1183; an experiment behind `-wind-shadow`, `Sea/WindShadow.cs`)
 : The **lee** of the wind behind a tall island: downwind of its high ground the wind falls away (to about a third
   from 4 to 10 island-heights, back by 25), gusty and turning at the shadow's edges, and the water in it
-  smooth, with no ruffle (the ruffle not yet built). Not the **swell's lee**, which is the swell's.
+  smoother, with few whitecaps. Not the **swell's lee**, which is the swell's.
 
 **Windfall**
 : A timber tree lying fallen on the forest island's logs' slope above the cove (B150, `ForestTrees`; 3 to 5 from the seed): the logs carried home for the canoe (B152).

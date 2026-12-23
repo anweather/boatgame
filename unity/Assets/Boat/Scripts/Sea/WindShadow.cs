@@ -7,7 +7,7 @@ public sealed class WindShadow
     public const string Flag = "-wind-shadow";
     public const int MostIslands = 4;
     public const float Lowest = 0.33f, FullFrom = 4f, EasesFrom = 10f, BackBy = 25f, LeastHeight = 8f;
-    public const float EdgeShare = 0.3f, EdgeGusts = 1.5f, EdgeTurn = 20f, LookFurther = 1500f, LookAround = 6000f;
+    public const float EdgeShare = 0.3f, EdgeGusts = 1.5f, EdgeTurn = 20f, LeastGust = 0.35f, LookFurther = 1500f, LookAround = 10000f;
 
     public static bool On = CommandLine.Has(Flag);
 
@@ -107,7 +107,7 @@ public sealed class WindShadow
         return felt;
     }
 
-    public static float Gust(float gust, float edge) => Mathf.Clamp(1f + (gust - 1f) * (1f + EdgeGusts * edge), 0.35f, WindGusts.MostOfTheWind);
+    public static float Gust(float gust, float edge) => Mathf.Clamp(1f + (gust - 1f) * (1f + EdgeGusts * edge), LeastGust, WindGusts.MostOfTheWind);
 
     public static Vector3 Apply(Vector3 wind, float gust, Felt felt)
     {

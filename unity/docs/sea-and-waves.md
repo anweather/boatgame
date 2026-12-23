@@ -639,6 +639,36 @@ calm (`Calm`, B59; `weather-and-storms.md`) does to the drawn water.
   flashes seen and `tools/measure/sea/reflect.py flash`: the whole sea's brightness
   from frame to frame, and in 72 patches.
 
+## The wind at a place (experiments #1183 and #1295, off by default)
+
+With `-wind-shadow` or `-calm-discs` on, the drawn water follows the wind at each place, not one wind for the whole
+sea. `PlaceWind` (plain C#, in the core) is the one thing both rules feed:
+
+- **The lees** (`WindShadow`): the four islands nearest the view whose shadow could reach it, within 10 km, found with
+  the swell's bend.
+- **The calm discs** (`CalmDiscs`): the four nearest within 9 km, found each half second from the weather here and now
+  (`Sea.FindDiscs` in the cost lines). Each takes as much of the wind as the weather's own calm does at its middle. That
+  is asked with no fog, since planning a fog bank at a place never seen takes tens of ms. There are none under a held
+  sky or while the starting wind blows.
+
+`Sea.WindAt` (the sails, the pennant, the wind's lines) and `Shaders/PlaceWind.hlsl` (the water, at each pixel) do the
+same sums on the same packed numbers, so change both:
+
+- `_SeaPlaceWay`: the wind's way (x, z), how many lees and how many discs. `_SeaPlaceLees`: each lee's middle (x, z), its
+  island's height and its half-width across the wind. `_SeaPlaceDiscs`: each disc's middle (x, z), its radius and the
+  share of the wind it takes.
+- `_SeaPlaceLee`: where a lee is full, where it eases and where the wind is back (in island heights), and 1 less its
+  lowest share. `_SeaPlaceEdge`: how soft its edge is, how much harder its gusts swing there, the least and the most gust.
+  `_SeaPlaceCalm`: the open wind with no calm in it (m/s), the share of it the eye's own place keeps, the least wind the
+  water is drawn with (m/s) and a disc's edge (m).
+- In a lee the gusts, the wind, the small waves and the water's colour follow the wind there, and the white goes by its
+  power 3.41. In a disc the water is glass as a calm's is (`Oily`, in patches first at its edge).
+- From inside a disc the water past its edge is ruffled by the open wind, and darkened as the wind coming back is.
+- With `-calm-discs` on `CalmWater` works nothing out: a calm is then drawn as places, not as time along the wind. The
+  bench's held glass (`CalmWater.held`) still works.
+- With neither switch on nothing is handed over, and the shader skips it by one test a pixel. The waves never change (D3).
+- Views: `tools/views/sea/e1183-wind-shadow-views.txt`.
+
 ## The glass sea's reflection (B74)
 
 In `Sea.shader`, looks only:
