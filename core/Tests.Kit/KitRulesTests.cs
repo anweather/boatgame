@@ -368,4 +368,23 @@ public class KitRulesTests
         Assert.IsFalse(KitMesh.Indoor(room, new Vector3(3f, 3f, 4f), Vector3.up), "the roof's outer face");
         Assert.IsFalse(KitMesh.Indoor(room, new Vector3(3f, KitMesh.IndoorOver + 1f, 4f), Vector3.down), "above IndoorOver");
     }
+
+    [Test]
+    public void ARecipesDoorsAreHungOnceWhicheverThreadAsksFirst()
+    {
+        for (int round = 0; round < 200; round++)
+        {
+            var r = new KitRecipe("test", "hung", default, false, 6f, 5f, 1);
+            var leaf = new KitRecipe("test", "leaf", default, false, 0.9f, 0.05f, 1);
+            for (int d = 0; d < 6; d++)
+            {
+                var c = new KitLeaf.Choice();
+                c.ways.Add(new[] { new KitLeaf(leaf, new Vector3(d, 0.2f, 0f), 1, 1, 0.9f, 2f, 0.05f, 0f, false) });
+                r.Hang(c);
+            }
+            var counted = new int[8];
+            System.Threading.Tasks.Parallel.For(0, counted.Length, k => counted[k] = r.Leaves.Count(l => l != null));
+            CollectionAssert.AreEqual(Enumerable.Repeat(6, counted.Length), counted, "round " + round);
+        }
+    }
 }

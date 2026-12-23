@@ -46,6 +46,7 @@ public class MastLightningInPlay : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("MastLightningInPlay.Update");
+        if (StartPlace.FairHeld) return;
         double now = GameClock.World;
         if (double.IsNaN(steppedAt) || now < steppedAt || now - steppedAt >= StepEvery)
         {

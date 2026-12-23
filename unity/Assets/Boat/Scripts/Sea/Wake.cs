@@ -75,8 +75,8 @@ public class Wake : MonoBehaviour
         now = Target("Wake");
         next = Target("Wake");
         bodies = Target("Wake bodies");
-        burstNow = Target("Wake bursts", RenderTextureFormat.RHalf);
-        burstNext = Target("Wake bursts", RenderTextureFormat.RHalf);
+        burstNow = Target("Wake bursts", SeaGlow.Switched > 0f ? RenderTextureFormat.RGHalf : RenderTextureFormat.RHalf);
+        burstNext = Target("Wake bursts", SeaGlow.Switched > 0f ? RenderTextureFormat.RGHalf : RenderTextureFormat.RHalf);
         cmd = new CommandBuffer { name = "Wake" };
         block = new MaterialPropertyBlock();
         whole = new MaterialPropertyBlock();
@@ -191,7 +191,7 @@ public class Wake : MonoBehaviour
             cmd.SetGlobalTexture(BurstPrevId, burstNow);
             cmd.SetGlobalVector(StepId, new Vector4(i == 0 ? moved.x : 0f, i == 0 ? moved.y : 0f, run * run, damping * StepTime));
             cmd.SetGlobalVector(Step2Id, new Vector4(1f / size, push, Mathf.Exp(-StepTime / (foamLife * HurryStretch.Of(GameClock.Multiplier))), i == 0 ? 1f : 0f));
-            cmd.SetGlobalVector(Step3Id, new Vector4(Mathf.Exp(-StepTime / burstLife), 0f, 0f, 0f));
+            cmd.SetGlobalVector(Step3Id, new Vector4(Mathf.Exp(-StepTime / burstLife), SeaGlow.WakeLeft(StepTime), 1f, 0f));
             stepTargets[0] = next;
             stepTargets[1] = burstNext;
             cmd.SetRenderTarget(stepTargets, next);

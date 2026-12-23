@@ -11,8 +11,8 @@ public sealed class CapTownInWorld : MonoBehaviour
     public const string Flag = "-cap-town", StartFlag = StartPlace.CapTownFlag;
     public const string KeptIn = "CapTown/town.bin", Called = "The town in the caps";
     public const int Rows = 150;
-    public const float LaysMs = 5f, HurriesMs = 28f, NearWithin = 420f, LitEvery = 0.12f, QuayYaw = 0f, RaftYaw = 301f, RopeLong = 1.6f, WaitsFor = 180f, StandsFor = 0.6f, Smooth = 0.06f, SettlesFor = 12f;
-    public static readonly Vector3 QuayStand = new(300f, CapLanding.DeckHigh, 106f), RaftBerth = new(310f, 0.1f, 95.4f), QuayPost = new(306.7f, CapLanding.DeckHigh, 97.35f);
+    public const float LaysMs = 5f, HurriesMs = 28f, NearWithin = 420f, LitEvery = 0.12f, QuayYaw = 0f, RaftYaw = 301f, RopeLong = 2.6f, WaitsFor = 180f, StandsFor = 0.6f, Smooth = 0.06f, SettlesFor = 12f;
+    public static readonly Vector3 QuayStand = new(300f, CapLanding.DeckHigh, 106f), RaftBerth = new(310.9f, 0.1f, 94.9f), QuayPost = new(306.7f, CapLanding.DeckHigh, 97.35f);
 
     public static CapTownInWorld Instance { get; private set; }
     public static bool On => CommandLine.Has(Flag);
@@ -38,10 +38,12 @@ public sealed class CapTownInWorld : MonoBehaviour
         if (StartsHere)
         {
             StartPlace.Eye = Flat(Corner + QuayStand);
+            StartPlace.FairHeld = true;
             Sky.Waking = HoldTheEvening;
         }
         string file = Path.GetFullPath(Path.Combine(Application.dataPath, "..", KeptIn));
         making = File.Exists(file) ? Read(file) : LowWork.Run(() => new CapTownMade(() => GameClock.WorkerSeconds));
+        if (StartsHere && File.Exists(file)) CapTownLaid.CookAhead(making.Result);
         MenuRows.Place(Rows, true, add =>
         {
             if (Instance != null && LandCrew.Mine != null && (Castaway.Instance == null || !Castaway.Instance.Begun || Castaway.Instance.CanSkip)) add("Go to the town in the caps", () => Instance.StartCoroutine(Instance.ToTheQuay()));
@@ -196,6 +198,24 @@ public sealed class CapTownInWorld : MonoBehaviour
         Arriving = false;
     }
 
+    const float Under = 1.2f, OnIt = 0.3f, Land = 0.6f, LooksEvery = 0.25f;
+    Vector3 lastStood;
+    float nextFooting;
+
+    void Footing()
+    {
+        nextFooting = GameClock.Next(LooksEvery);
+        var s = LandCrew.Mine;
+        if (s == null || s.Aboard || !InTown(s.transform.position)) return;
+        var at = s.transform.position - Corner;
+        float ground = CapTownGround.The.HeightAt(at.x, at.z);
+        if (at.y > ground - OnIt) lastStood = at;
+        if (ground < Land || at.y > ground - Under) return;
+        var back = (lastStood - at).sqrMagnitude < 900f && lastStood != Vector3.zero ? lastStood : new Vector3(at.x, ground, at.z);
+        s.Strand(Corner + back + Vector3.up * 0.1f, s.Yaw);
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CAP TOWN put back on the ground from under it at {0:0.0} {1:0.0} {2:0.0}", at.x, at.y, at.z));
+    }
+
     static bool Raised()
     {
         if (Islands.Instance == null) return false;
@@ -230,6 +250,7 @@ public sealed class CapTownInWorld : MonoBehaviour
         laid.Cooked();
         laid.Round(at);
         if (GameClock.Reached(nextLit)) Light(at);
+        if (Laid && GameClock.Reached(nextFooting)) Footing();
         KitLevels.FollowTheView();
     }
 

@@ -17,6 +17,7 @@ float _KitRooms;
 float4 _KitIndoorShades;
 float4 _KitIndoorReach;
 float4 _KitHearthGlow;
+float _KitRoomsLifted;
 
 static const uint KitIndoorNear = 256u;
 static const uint KitIndoorFar = 512u;
@@ -56,6 +57,8 @@ static const uint KitRoomed = 8192u;
 static const float KitRoomBand = 0.25;
 static const half3 KitDoorBounce = half3(0.30, 0.20, 0.11);
 
+half RoomLifted(half shade) { return min(shade * max(_KitRoomsLifted, 1.0), max(shade, 1.0)); }
+
 void KitRoomLit(int i, float3 p, half3 n, bool bounced, out half sky, out half3 lit)
 {
     float4 door = _KitRoomDoor[i];
@@ -72,7 +75,7 @@ void KitRoomLit(int i, float3 p, half3 n, bool bounced, out half sky, out half3 
             toDoor = (_KitRoomDoorTwo[i].xyz - p) / max(other, 1e-3);
         }
     }
-    sky = lerp(_KitIndoorShades.w, 1.0, from);
+    sky = lerp(RoomLifted(_KitIndoorShades.w), 1.0, from);
     lit = SampleSH(toDoor) * (_KitIndoorReach.w * from * saturate(dot(n, toDoor)));
     if (bounced) lit += KitDoorBounce * (from * dot(SampleSH(half3(0.0, 1.0, 0.0)), half3(0.3, 0.59, 0.11)));
     for (int k = 0; k < KIT_PANES; k++)
@@ -86,6 +89,7 @@ void KitRoomLit(int i, float3 p, half3 n, bool bounced, out half sky, out half3 
         sky += (1.0 - sky) * through;
         lit += SampleSH(toPane) * (_KitIndoorReach.w * min(pane.w, 1.0) * through * saturate(dot(n, toPane)));
     }
+    lit *= max(_KitRoomsLifted, 1.0);
     lit += KitWarm(p, n, _KitRoomFire[i], _KitIndoorReach.y, KitFireColour);
     lit += KitGlow(p, n, _KitRoomFire[i]);
     lit += KitWarm(p, n, _KitRoomLamp[i], _KitIndoorReach.z, KitLampColour);
@@ -123,7 +127,7 @@ bool KitIndoors(float3 p, half3 n, out half sky, out half3 lit)
         }
         return false;
     }
-    sky = (layers & KitIndoorNear) != 0u ? _KitIndoorShades.x : (layers & KitIndoorFar) != 0u ? _KitIndoorShades.y : _KitIndoorShades.z;
+    sky = RoomLifted((layers & KitIndoorNear) != 0u ? _KitIndoorShades.x : (layers & KitIndoorFar) != 0u ? _KitIndoorShades.y : _KitIndoorShades.z);
     for (int i = 0; i < KIT_ROOMS; i++)
     {
         if (i >= rooms) break;

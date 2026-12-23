@@ -16,7 +16,7 @@ public sealed class CapTownRoom
 public sealed class CapTownLight
 {
     public const float LeastOpen = 0.22f;
-    static readonly (string look, float lit, float always)[] Glows = { (CapGrowth.Lantern, 0.5f, 0f), (CapGrowth.Moss, 0.36f, 0f), (CityLooks.Ember, 0f, 0.1f) };
+    static readonly (string look, float lit, float always)[] Glows = { (CapGrowth.Lantern, 0.5f, 0f), (CapGrowth.Moss, 0.36f, 0f), (CityLooks.Ember, 0f, 0.035f) };
 
     public readonly List<Vector4> canopies = new();
     public readonly List<CanopyLamp> lamps = new();

@@ -8,4 +8,6 @@ public static class StartPlace
     public static bool Away => CommandLine.Has(CapTownFlag) || CommandLine.Has(TownFlag);
 
     public static Vector2? Eye { get; set; }
+
+    public static bool FairHeld { get; set; }
 }
