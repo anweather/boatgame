@@ -290,10 +290,11 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   Tests: `EveningDoorTests`, `EveningDoorPlaceTests`, `EveningDoorSeenTests` (the ship, the sun, the wind); tool `evening-door
   place|chart`; study `docs/design/studies/evening-door/`.
   **Its broken rock** (#1660, `-evening-door-rock`, off; `MadeIslands/EveningDoorInPlay` hands the island and rock in as the game loads): `DoorRock` (`LandPlan/`) reads `rock.bin`, made by
-  `core/Experiments/E1660Door` in about 8.5 minutes and kept in git (`StreamingAssets/EveningDoor/`): 48 m cubes of skin at four finenesses, the whole ring once for the far view, the
+  `core/Experiments/E1660Door` in about 9 minutes and kept in git (`StreamingAssets/EveningDoor/`): 48 m cubes of skin at four finenesses, the whole ring once for the far view, the
   feet's skin, the stones, and the ground's heights where the rock changes them (`Ground(p, out height, out rocky)`; where all four
   corners are rocky the ground is not drawn). `LevelAt(cube, eye)` says which fineness, `Shell(skin)` gives the mesh with its `curtain`
-  (draw it where a neighbour shows another fineness), `Shows(stone, eye)`, `Ledges()` for plants. Painted by `Land/Shaders/BrokenRock.hlsl`.
+  (draw it where a neighbour shows another fineness), `Shows(stone, eye)`, `Ledges()` for plants. Painted by `Land/Shaders/BrokenRock.hlsl`,
+  its arch's columns by `RockColumns.hlsl` (keyword `_ROCK_COLUMNS`, set on the Door's material alone).
   It takes `arch.bin`'s place. `docs/design/studies/evening-door/rock/`.
 - **The near isle (#1571, D61; GLOSSARY: near isle; raised in play behind `-near-isle`, off).** Its place is
   `IslandPlan.NearIsleCentre`, 7,400 m at 335 degrees from `World.HomeCentre`, (-3,127, 7,007), kept clear whether its ground

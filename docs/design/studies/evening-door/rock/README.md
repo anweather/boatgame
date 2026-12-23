@@ -11,6 +11,19 @@ Start with `9-evening.jpg` (the village as the sun goes down in the arch), `5-un
 - `columns-or-blocks.jpg`: the arch by day and at sunset in blocks, in columns that spread like a sheaf (chosen), and in columns like rays.
 - `finenesses.jpg`: the same eye with the two finenesses that change there, side by side.
 
+## The arch in real basalt (2026-12-23, `arch-1` to `arch-8`)
+
+The user, of the picture under the arch: "a bit too geometric. Like Minecraft?" The columns were 2.7 m thick, each in or out by its own chance, each
+ended level. They are now made after Akun Island and Fingal's Cave, and what is written of columns below is older than this.
+
+- **Three sets of lines** (`RockColumns`): the legs' fan out towards the water, the vault's turn about the shoulders and show hundreds of ends, and over
+  both a tangled mass. 1.2 m on the mean, 0.8 to 1.5. Stone goes by bundles (`DoorBody`), never a column alone; ends are tilted; stubs stand along both legs.
+- **Shape near, paint far:** within 90 m every column is shape. Farther off the skin is made apart from the plain cloth of the wall (`DoorBake`, plain) and the
+  shader draws the columns from the same sums (`Shaders/RockColumns.hlsl`, compiled only with `_ROCK_COLUMNS`). `RockColumnsTests` holds the two together.
+- **How blocky, measured** by `tools/measure/rock-edges.py`: right angles among the arch's corners were 12 to 40%, are 8 to 18%; seven photographs 0 to 19%.
+- **Not yet like the photographs:** the old blocks beside the arch meet it at a plain seam; stubs a step away are plain facets; from the bay the
+  mass's painted lines still look combed; the line between legs and vault is sharp.
+
 ## What a sailor sees
 
 - **8 km:** two unequal towers with a low bridge between and the light under it, and a deep cut beside the taller one.
@@ -56,7 +69,7 @@ together. It is one line, `DoorRock.ShownTo`.
 
 ```sh
 dotnet build core/Experiments/E1660Door -c Release
-node core/Experiments/E1660Door/run.mjs make <a folder for its steps> sheaf 1 <out>     # about 8.5 minutes on 4 cores, 8 GB
+node core/Experiments/E1660Door/run.mjs make <a folder for its steps> columns 1 <out>   # about 9 minutes on 4 cores, 8 GB; delete its skin-*.bin after a change to the shape
 node core/Experiments/E1660Door/run.mjs weigh <out>                                     # the numbers above, and the way up walked
 dotnet build core/Experiments/E1625 -c Release
 node core/Experiments/E1625/pictures.mjs <pictures> --only coming --built --rock <out>

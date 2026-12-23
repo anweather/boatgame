@@ -60,6 +60,7 @@ export const views = {
     offnoon: { eye: [-690, 6.1, -60], at: [-330, 70, 0], fov: 50, hour: 12.2, with: 'afloat' },
     offlow: { eye: [-690, 6.1, -60], at: [-330, 70, 0], fov: 50, hour: 17.5, with: 'afloat' },
     back: { eye: [-120, 6.1, -30], at: [-300, 56, -4], fov: 62, hour: 17.4, with: 'afloat' },
+    stand: { eye: [-373, 3.7, -60], at: [-318, 24, -30], fov: 72, hour: 15.6, with: 'afloat' },
     causeway: { eye: [-399, 6.2, -73], at: [-352, 24, 10], fov: 66, hour: 15.6, with: 'afloat' },
   },
   levels: {

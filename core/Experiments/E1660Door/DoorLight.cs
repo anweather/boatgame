@@ -10,7 +10,7 @@ using UnityEngine;
 public sealed class DoorLight
 {
     const int FarFaces = 15000, MostFaces = 6100;
-    const float FeetError = 0.2f, ColumnsError = 0.23f, TangleEased = 3f, MostError = 0.6f, StubsUnder = 14f;
+    const float FeetError = 0.2f, ColumnsError = 0.23f, TangleEased = 3f, MostError = 0.6f, UnderFoot = 18f, UnderFootEased = 0.35f, StubsUnder = 14f;
 
     readonly (Vector3[] at, int[] tris) feet;
     readonly byte[] feetLook;
@@ -78,7 +78,7 @@ public sealed class DoorLight
 
     static (int, int, int) CubeOf(Vector3 p) => (Mathf.FloorToInt(p.x / DoorRock.Cube), Mathf.FloorToInt((p.y + DoorRock.Under) / DoorRock.Cube), Mathf.FloorToInt(p.z / DoorRock.Cube));
 
-    static float Eased(Vector3 p) => RockColumns.FrameAt(p).set == ColumnSet.Tangle ? TangleEased : 1f;
+    static float Eased(Vector3 p) => p.y < UnderFoot ? UnderFootEased : RockColumns.FrameAt(p).set == ColumnSet.Tangle ? TangleEased : 1f;
 
     static LightSkin Joined(IReadOnlyList<DoorPiece> pieces, Action<string> say)
     {
