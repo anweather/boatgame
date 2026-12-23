@@ -72,7 +72,7 @@ public sealed partial class EveningCrew
         return sum;
     }
 
-    bool NextPieceReady => way.backForThePiece && CityKnown && yard.Next != null && journal.Standing(City) >= yard.Next.standing && Held >= yard.Quote(economy, City, journal, kit).Total;
+    bool NextPieceReady => way.backForThePiece && CityKnown && yard.Next != null && yard.Quote(economy, City, journal, kit) is { StandingEnough: true } q && Held >= q.Total;
 
     bool CoinsReady => Held >= CoinsLeft + ToBuyCost();
 

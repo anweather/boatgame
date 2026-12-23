@@ -262,6 +262,12 @@ and the sailing word follows once in brackets.
   and the coin markets want. Home's elders tell of them, and the way, once the crew has the ship. A **trade run** is
   buying goods at a coin port to swap there and selling what they fetched at a coin port.
 
+**Town's part**, **plain** (of a part)
+: One piece of the ship made by a town, a farm or a hermit rather than by the yard: her sails, masts, rigging, anchor and bell,
+  ballast, stern lanterns, figurehead, crow's nest or lamps below (`TownParts`; behind a switch, off;
+  `docs/design/studies/ship-from-the-towns.md`). What a place makes follows from the ground it stands on, and each kind of great city
+  makes one. At the yard it stands for a piece after the keel. What the yard makes itself in its place is **plain**.
+
 **Pay on delivery**
 : A carry or a ferry is paid where the parcel or the passenger is delivered (K29, D25), from the asker's chest, so a
   voyage out ends with coins in hand at the far end and a new ask from its board; both the asker and the place

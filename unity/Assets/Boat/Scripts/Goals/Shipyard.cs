@@ -21,7 +21,7 @@ public sealed class ShipPrice
     public int yardWorthMilli = 1000;
     public PieceShare[] shares = ShipPieces.Five;
     public bool fromTowns, twoAlikeCount = true;
-    public int partCoins = 160;
+    public int partCoins = 160, partStanding = 1;
 
     public const string Timber = "timber", Resin = "resin", WovenSail = "woven sail", Sailcloth = "sailcloth";
 
@@ -100,7 +100,7 @@ public sealed class Shipyard
         if (parts.Exists(p => p.place == place)) return "their part is made";
         if (Wears(part.id) && (!price.twoAlikeCount || launched > 0)) return "she has one";
         if (launched == 0 && PiecesOpenToParts <= 0) return "she wants no more before she sails";
-        return journal.Standing(place) < TownParts.StandingWanted ? "a job done here first" : null;
+        return journal.Standing(place) < price.partStanding ? "a job done here first" : null;
     }
 
     public int BuyPart(Economy e, Journal journal, Hoard payer, int place, string ground, string cityKind, double now)

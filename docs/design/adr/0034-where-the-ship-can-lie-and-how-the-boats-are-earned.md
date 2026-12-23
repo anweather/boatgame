@@ -66,6 +66,9 @@ how each boat is earned is open, B266, the user's)
     0.9 and 1.5.
   - **Reopen if:** more than one crew in five has her before 5 hours (then a dearer ship); nobody brings a log of their own (then
     the yard asks more than their worth); the shelter means nothing in play, where no rule yet stops a raft at 8 km.
+- **Proposed (2026-12-23, for the user; built behind a switch, off): a piece of the ship from every town.** The keel is the yard's;
+  each of the other four is paid for at the yard as now, or a part made by a town stands for it (`TownParts`, `ShipPrice.fromTowns`).
+  The study, its numbers and what to decide: `docs/design/studies/ship-from-the-towns.md`.
 - **Why:** the ship's draft makes most of the world an anchor-and-row world, which is good play (the canoe stays
   useful, landing is a small expedition); the cities become the places the ship belongs, which gives the five great
   cities their job; earning the ship through the city ties the boats to the gameplay loop (D25) instead of to a menu.

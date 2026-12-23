@@ -33,7 +33,6 @@ public sealed class PartBrought
 public static class TownParts
 {
     public const string Flag = "-town-parts";
-    public const int StandingWanted = 1;
 
     public static readonly TownPart[] All =
     {

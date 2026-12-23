@@ -72,6 +72,12 @@ public sealed class WayRules
         return r;
     }
 
+    static WayRules GoingBack(WayRules r)
+    {
+        r.backForThePiece = true;
+        return r;
+    }
+
     static WayRules TheGames(string name, ShipPrice price, TownWay towns)
     {
         towns.coins = price.partCoins;
@@ -135,5 +141,11 @@ public sealed class WayRules
         new() { name = "all five, with the near village in the sea (D61)", game = true, inPieces = true, soldForTheRaft = true, notTheirOwn = true, rules = Capped, nearVillage = true },
         WithTheNearVillage(TheGames("the game's, with the near village in the sea", new ShipPrice { fromTowns = true }, new TownWay { game = true })),
         WithTheNearVillage(TheGames("the same, and crews that sail on for a part", new ShipPrice { fromTowns = true }, new TownWay { game = true, seeks = true })),
+        TheGames("the game's at 130, and crews that sail on for a part", new ShipPrice { fromTowns = true, partCoins = 130 }, new TownWay { game = true, seeks = true }),
+        TheGames("the game's at 100", new ShipPrice { fromTowns = true, partCoins = 100 }, new TownWay { game = true }),
+        TheGames("the game's at 100, and crews that sail on for a part", new ShipPrice { fromTowns = true, partCoins = 100 }, new TownWay { game = true, seeks = true }),
+        TheGames("the game's, no job wanted first", new ShipPrice { fromTowns = true, partStanding = 0 }, new TownWay { game = true }),
+        TheGames("the same, and crews that sail on for a part", new ShipPrice { fromTowns = true, partStanding = 0 }, new TownWay { game = true, seeks = true }),
+        GoingBack(TheGames("the game's, and a crew that can pay for the next piece goes back to the yard", new ShipPrice { fromTowns = true }, new TownWay { game = true })),
     };
 }

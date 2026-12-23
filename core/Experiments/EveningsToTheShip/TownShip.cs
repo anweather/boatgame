@@ -81,7 +81,7 @@ public sealed partial class EveningCrew
     {
         if (PartAt(at) is not { } part) return;
         carriesAll = true;
-        if (Towns.jobFirst && journal.Standing(at) < 1 || purse.coins < Towns.coins + temper.floatCoins && at != City || purse.coins < Towns.coins) return;
+        if (JobFirst && journal.Standing(at) < 1 || purse.coins < Towns.coins + temper.floatCoins && at != City || purse.coins < Towns.coins) return;
         if (Towns.game)
         {
             if (yard.BuyPart(economy, journal, purse, at, sea.Of(at).biome, sea.Of(at).theme, now) < 0) return;
@@ -112,6 +112,8 @@ public sealed partial class EveningCrew
         finished = true;
     }
 
+    bool JobFirst => Towns.game ? yard.price.partStanding > 0 : Towns.jobFirst;
+
     bool SailsOnForAPart()
     {
         if (Towns is not { seeks: true } || PartsLeft == 0 || Held < Towns.coins + temper.floatCoins) return false;
@@ -120,7 +122,7 @@ public sealed partial class EveningCrew
         foreach (var i in world.isles)
         {
             if (i.key == at || i.key == City || !sea.sighted.Contains(i.key) || PartAt(i.key) == null || sea.KmBetween(at, i.key) > temper.farKm) continue;
-            if (sea.visited.Contains(i.key) && Towns.jobFirst && journal.Standing(i.key) < 1) continue;
+            if (sea.visited.Contains(i.key) && JobFirst && journal.Standing(i.key) < 1) continue;
             double m = WayMinutes(at, i.key);
             if (m >= least) continue;
             least = m;
