@@ -1,17 +1,19 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What a legend leaves on its island's ground as the footprints' drawing takes it (K43, K45): a night's hoofprints, the rings where it drank and the place it lay, each with its moment from the track's beginning; and the great bird's white streak draped down its crag. Places are round the island's middle on the ground as drawn.
+// What a legend leaves on its island's ground as the footprints' drawing takes it (K43, K45): a night's hoofprints (one a step: at a walk the hind hoof comes down in the fore's own print), the rings where it drank and the place it lay, each with its moment from the track's beginning; and the great bird's white streak draped down its crag. Places are round the island's middle on the ground as drawn.
 public static class GroundMarks
 {
-    public const float Print = 0f, Rings = 1f, Lay = 2f, Streak = 3f;
-    public const float PrintSquare = 0.42f, RingSquare = 2.2f, LayLong = 2.5f, LayWide = 1.7f, Lift = 0.014f, WaterWithin = 9f;
+    public const float Print = 0f, Rings = 1f, Lay = 2f, Streak = 3f, Breath = 4f;
+    public const float PrintSquare = 0.42f, RingSquare = 2.2f, LayLong = 2.5f, LayWide = 1.7f, Lift = 0.014f, BreathSquare = 0.8f, BreathHigh = 0.1f, WaterWithin = 9f;
 
     public static PrintQuads Of(HoofTrack track, System.Func<Vector2, float> drawn, System.Func<Vector2, bool> fresh, float pace)
     {
         var quads = new PrintQuads { keepsCorners = true };
         foreach (var p in track.prints)
-            Laid(quads, drawn, p.at, p.forward, PrintSquare, PrintSquare, Lift, p.left, Print, (float)(p.made - track.begins));
+            if (p.fore) Laid(quads, drawn, p.at, p.forward, PrintSquare, PrintSquare, Lift, p.left, Print, (float)(p.made - track.begins));
+        foreach (var p in track.prints)
+            if (p.fore) quads.Add(new Vector3(p.at.x, drawn(p.at) + BreathHigh, p.at.y), Vector3.forward, Vector3.up, BreathSquare, BreathSquare, 0f, false, new Color(Breath, 0f, 0f, 1f), new Vector2((float)(p.made - track.begins), 0f));
         if (Drank(track, fresh, out var water)) quads.Add(new Vector3(water.x, drawn(water), water.y), Vector3.forward, Vector3.up, RingSquare, RingSquare, 0.05f, false, new Color(Rings, 0f, 0f, 1f), new Vector2(track.drinksAt / pace, 0f));
         LayAt(track, out var lay, out var way);
         Laid(quads, drawn, lay, way, LayLong, LayWide, 0.03f, false, Lay, track.trail.length / pace + 1f);

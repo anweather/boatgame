@@ -11,7 +11,7 @@ public sealed class Film
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
     public string shot;
     public float from, rate = 8f;
-    public int frames = 1;
+    public int frames = 1, which;
 
     LegendIsle isle;
     RaisedIsland raised;
@@ -41,6 +41,27 @@ public sealed class Film
         }
     }
 
+    int UnderRock()
+    {
+        var under = new HashSet<int>();
+        foreach (var cut in raised.Of<RocksStep.Made>().cut ?? new List<RocksStep.Cut>())
+            for (int k = 0; k < cut.tris.Length; k += 3)
+            {
+                Vector3 a = cut.verts[cut.tris[k]], b = cut.verts[cut.tris[k + 1]], c = cut.verts[cut.tris[k + 2]];
+                float x0 = Mathf.Min(a.x, Mathf.Min(b.x, c.x)), x1 = Mathf.Max(a.x, Mathf.Max(b.x, c.x)), z0 = Mathf.Min(a.z, Mathf.Min(b.z, c.z)), z1 = Mathf.Max(a.z, Mathf.Max(b.z, c.z));
+                for (int i = 0; i < track.prints.Count; i++)
+                {
+                    var p = track.prints[i].at;
+                    if (p.x < x0 || p.x > x1 || p.y < z0 || p.y > z1) continue;
+                    float Side(Vector3 u, Vector3 v) => (v.x - u.x) * (p.y - u.z) - (v.z - u.z) * (p.x - u.x);
+                    float s = Side(a, b), t = Side(b, c), r = Side(c, a);
+                    if (!(s >= 0f && t >= 0f && r >= 0f || s <= 0f && t <= 0f && r <= 0f)) continue;
+                    if ((a.y * Mathf.Abs(t) + b.y * Mathf.Abs(r) + c.y * Mathf.Abs(s)) / Mathf.Max(Mathf.Abs(s) + Mathf.Abs(t) + Mathf.Abs(r), 1e-6f) > Ground(p) + 0.25f) under.Add(i);
+                }
+            }
+        return under.Count;
+    }
+
     float Ground(Vector2 p) => Mathf.Abs(p.x) < raised.plan.half && Mathf.Abs(p.y) < raised.plan.half ? drawn(p) : -30f;
 
     public void Begin(int seed, PlacedIsland placed, IslandShape shape, IslandSites sites, RaisedIsland island, View view)
@@ -51,7 +72,7 @@ public sealed class Film
         isle = LegendIsle.Of(seed, placed, shape, sites, island, PaceSettings.Default, 0f, LegendSettings.Default);
         if (Shadow)
         {
-            passing = Enumerable.Range(0, 200).Select(k => isle.roc.In(k)).Where(p => p != null).OrderByDescending(p => p.sun(p.over).y).First();
+            passing = Enumerable.Range(0, 200).Select(k => isle.roc.In(k)).Where(p => p != null).OrderByDescending(p => p.sun(p.over).y).ElementAt(which);
             Colony.hourStandsStill = false;
             Colony.Crowds = _ => LegendSettings.Default.birdsCrowd;
             Colony.Of(raised.plan, colonies);
@@ -61,7 +82,7 @@ public sealed class Film
         {
             track = Enumerable.Range(1, 30).Select(k => isle.unicorn.On(k)).FirstOrDefault(t => t != null);
             if (track == null) throw new InvalidOperationException("no track on this island in thirty nights");
-            said.Add($"track {track.trail.length:0} m, water {track.drinksAt:0} to {track.leavesWaterAt:0} m, {track.prints.Count} prints, past the draw {track.passesTheDraw}");
+            said.Add($"track {track.trail.length:0} m, water {track.drinksAt:0} to {track.leavesWaterAt:0} m, {track.prints.Count} prints ({UnderRock()} of them under a rock), past the draw {track.passesTheDraw}");
         }
         foreach (var p in new[] { passing?.sun(passing.over) }) if (p != null) said.Add($"sun {p}, way {passing.way}, hour {PaceSettings.Default.HourAt(passing.over, 0f, placed.centre):0.0}, reaches {passing.reaches:0} leaves {passing.leaves - passing.reaches:0.0} s later, birds {colonies.Sum(c => c.count)}, ledge {isle.signs?.ledge} lip {isle.signs?.lip} drop {isle.signs?.drop}");
     }
@@ -111,7 +132,8 @@ public sealed class Film
         var side = new Vector2(-way.y, way.x);
         if (shot == "beach")
         {
-            stands = Shore(isle.roc.top, -way) + way * 6f + side * 8f;
+            var line = isle.roc.top + side * Vector2.Dot(passing.overAt - isle.roc.top, side);
+            stands = Shore(line, -way) + way * 14f + side * 10f;
             return;
         }
         if (shot == "deck") { stands = passing.CentreAtSea(passing.leaves) + way * 800f + side * 14f; return; }
@@ -160,14 +182,14 @@ public sealed class Film
         var heading = track.trail.Heading(along, 6f);
         if (shot == "found")
         {
-            on += new Vector2(-heading.y, heading.x) * 9f - heading * 3f;
-            ahead = track.trail.At(along + 7f);
+            on += new Vector2(-heading.y, heading.x) * foundHand - heading * 3f;
+            ahead = track.trail.At(along + 5f);
         }
         if (shot == "near") return (new Vector3(on.x, Ground(on) + 1.1f, on.y), new Vector3(track.trail.At(along + 1.6f).x, Ground(track.trail.At(along + 1.6f)), track.trail.At(along + 1.6f).y));
         if (shot == "lay") GroundMarks.LayAt(track, out ahead, out _);
         if (shot == "water" && GroundMarks.Drank(track, isle.fresh, out var water)) ahead = water;
         float bob = 0.04f * Mathf.Sin(frame / rate * 11f);
-        return (new Vector3(on.x, Ground(on) + 1.65f + bob, on.y), new Vector3(ahead.x, Ground(ahead) + (shot == "found" ? 0.5f : 0.1f), ahead.y));
+        return (new Vector3(on.x, Ground(on) + 1.65f + bob, on.y), new Vector3(ahead.x, Ground(ahead) + 0.1f, ahead.y));
     }
 
     float FoundAt()
@@ -177,7 +199,9 @@ public sealed class Film
         {
             var on = track.trail.At(s);
             var heading = track.trail.Heading(s, 6f);
-            var eye = on + new Vector2(-heading.y, heading.x) * 9f - heading * 3f;
+            foreach (float hand in new[] { -7f, 7f })
+            {
+            var eye = on + new Vector2(-heading.y, heading.x) * hand - heading * 3f;
             float up = Ground(eye) + 1.65f, seen = 0f;
             for (float k = -15f; k < 25f; k += 5f)
             {
@@ -190,16 +214,19 @@ public sealed class Film
                     foreach (var solid in solids)
                         if ((new Vector2(solid.x, solid.y) - q).magnitude < solid.z + 0.8f) clear = -3f;
                 }
-                seen += clear > 0f ? 1f : clear;
+                seen += clear > 0.2f ? 1f + 4f * Mathf.Min(0.4f, (up - Ground(to)) / (to - eye).magnitude) : clear > 0f ? 0f : clear;
             }
-            if (seen <= most) continue;
+            if (!Free(eye) || seen <= most) continue;
             most = seen;
             best = s;
+            foundHand = hand;
+            }
         }
         return best;
     }
 
     List<Vector3> solids;
+    float foundHand = 7f;
 
     public string Fields(string folder, string id, int frame, Vector3 eye)
     {
@@ -248,7 +275,7 @@ public sealed class Film
         return $"\"globals\":{{{string.Join(",", globals)}}},{more}";
     }
 
-    public static float Light = float.Parse(Environment.GetEnvironmentVariable("HOOF") ?? "0.55", Inv);
+    public static float Light = float.Parse(Environment.GetEnvironmentVariable("HOOF") ?? "0.8", Inv);
 
     public int MarksCount => marks;
 

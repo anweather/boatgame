@@ -9,7 +9,7 @@ public sealed class Legends : MonoBehaviour
 {
     public Shader marks;
     [Tooltip("How bright the newest hoofprint is by night, against a moonlit ground's own light.")]
-    public float hoofLight = 0.55f;
+    public float hoofLight = 0.8f;
 
     sealed class Here
     {

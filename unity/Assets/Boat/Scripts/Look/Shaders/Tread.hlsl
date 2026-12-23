@@ -24,7 +24,7 @@ float2 TreadAt(float2 world)
 half3 TreadLight(float bright, float upTheBlade)
 {
     float held = bright * bright * (0.55 + 0.45 * saturate(1.0 - upTheBlade));
-    return lerp(half3(0.10, 0.62, 0.62), half3(0.55, 0.95, 0.9), bright) * (held * _HoofLight.x * 0.5);
+    return lerp(half3(0.10, 0.62, 0.62), half3(0.55, 0.95, 0.9), bright) * (held * _HoofLight.x * 0.8);
 }
 
 #endif

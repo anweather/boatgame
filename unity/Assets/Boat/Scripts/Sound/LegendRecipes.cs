@@ -22,7 +22,7 @@ public static class LegendRecipes
         Noise.Low(ref m.b, m.a, Noise.Pass(260f));
         float wings = Mathf.Max(0f, Mathf.Sin(Turn * (9f * m.t - 0.8f * m.t * m.t))) * Mathf.SmoothStep(0f, 1f, m.t / 0.8f) * (1f - Mathf.SmoothStep(0f, 1f, (m.t - 2.4f) / 1.9f));
         return 0.055f * sum + 0.9f * (m.a - m.b) * (0.5f * left + 0.55f * wings);
-    }, 0.09f);
+    });
 
     public static readonly SoundRecipe Rush = new("Legend: rush", 8f, 1634u, (ref Maker m) =>
     {
@@ -35,7 +35,7 @@ public static class LegendRecipes
         Noise.Low(ref m.d, w, Noise.Pass(2600f));
         float grass = (w - m.d) * 0.05f * swell * swell * (0.6f + 0.4f * Mathf.Sin(Turn * 5.3f * m.t + 2f * Mathf.Sin(m.t * 3.1f)));
         return swell * beat * (3.2f * (m.b - m.c) + 2.2f * m.c) + grass;
-    }, 0.13f);
+    });
 
     public static readonly SoundRecipe FirstBird = new("Legend: first bird", 1.7f, 1635u, (ref Maker m) =>
     {

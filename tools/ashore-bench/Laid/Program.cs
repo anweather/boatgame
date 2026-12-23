@@ -40,7 +40,7 @@ public static class Program
         var view = new View { fov = Number(args, "fov", 60f), aspect = Number(args, "aspect", 16f / 9f), wind = Number(args, "wind", 5f), clock = Number(args, "clock", 30f) };
         if (args[0] == "film")
         {
-            var film = new Film { shot = args[4], from = Number(args, "from", 0f), rate = Number(args, "rate", 8f), frames = (int)Number(args, "frames", 1f) };
+            var film = new Film { shot = args[4], from = Number(args, "from", 0f), rate = Number(args, "rate", 8f), frames = (int)Number(args, "frames", 1f), which = (int)Number(args, "passing", 0f) };
             Scene.Write(folder, seed, placed, film.Asked, view, true, film);
             return 0;
         }

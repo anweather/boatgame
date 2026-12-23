@@ -2,8 +2,9 @@
 // the colour's red: 0 a hoof's print in the moss, darker for being pressed and glowing by itself, brightest in its
 // deepest part, the moss's blades in it and round it each holding a little; 1 the rings on the water where it
 // drank; 2 the place it lay, pressed flat and a little warm; 3 the great bird's white streak down a crag, lit as
-// the crag is. Each fades by its own time (the second uv's x) against _MarkNow as HoofPrint.Glow has it. Nothing
-// here lights anything else. A print too small for a pixel is drawn a pixel or two across, thinned by as much.
+// the crag is; 4 a faint breath of light standing over a print, so that a track in deep moss is seen from beside
+// it. Each fades by its own time (the second uv's x) against _MarkNow as HoofPrint.Glow has it. Nothing here
+// lights anything else. A print too small for a pixel is drawn a pixel or two across, thinned by as much.
 Shader "Boat/Ground Marks"
 {
     SubShader
@@ -29,7 +30,7 @@ Shader "Boat/Ground Marks"
             #include "../../../Air/Shaders/GreatShadow.hlsl"
 
             static const float PrintSquare = 0.42, RingSquare = 2.2;
-            static const float FarPixels = 2.2, HoofDrawn = 1.3;
+            static const float FarPixels = 2.2, HoofDrawn = 1.5, BreathNearer = 1.2;
 
             float _MarkNow, _MarkFades, _MarkNight, _MarkEyeSpan;
             float4 _HoofLight;
@@ -75,25 +76,36 @@ Shader "Boat/Ground Marks"
                 float grown = 1.0;
                 if (input.color.r < 0.5) grown = clamp(away * _MarkEyeSpan * FarPixels / 0.12, 1.0, 6.0);
                 float3 p = middle + input.corner * grown;
+                float3 toward = normalize(_WorldSpaceCameraPos - middle);
+                if (input.color.r > 3.5)
+                {
+                    float3 side = normalize(cross(float3(0, 1, 0), toward) + 1e-5);
+                    p = middle + side * input.corner.x + cross(toward, side) * input.corner.z;
+                }
                 o.positionCS = TransformWorldToHClip(WorldBent(p));
+                if (input.color.r > 3.5)
+                {
+                    float4 nearer = TransformWorldToHClip(WorldBent(p + toward * min(BreathNearer, away * 0.5)));
+                    o.positionCS.z = nearer.z / nearer.w * o.positionCS.w;
+                }
                 o.positionWS = p;
                 o.normalWS = input.normalOS;
                 o.uv = input.uv;
                 o.local = input.positionOS.xz + input.corner.xz;
                 float age = _MarkNow - input.times.x, left = saturate(1.0 - age / max(_MarkFades, 1.0));
-                float glow = age <= 0.0 ? 0.0 : left * left * (0.5 + 0.5 * exp(-age / 45.0)) * saturate(age / 0.4);
+                float glow = age <= 0.0 ? 0.0 : left * left * (0.3 + 0.7 * exp(-age / 30.0)) * saturate(age / 0.4);
                 o.mark = float4(input.color.r, glow, grown, age);
                 return o;
             }
 
             float Hoof(float2 p)
             {
-                float2 q = float2(abs(p.x) - 0.031, p.y);
-                float lean = 0.012 * (p.y / 0.065);
-                q.x += lean;
-                float toe = saturate((p.y + 0.02) / 0.085);
-                float2 size = float2(lerp(0.030, 0.017, toe * toe), 0.066);
-                return (length(q / size) - 1.0) * size.x;
+                float toe = saturate((p.y + 0.055) / 0.13);
+                float2 q = float2(abs(p.x) - lerp(0.034, 0.0135, toe * toe), p.y);
+                float2 size = float2(lerp(0.027, 0.009, toe * toe * toe), 0.07);
+                float cleat = (length(q / size) - 1.0) * size.x;
+                float dew = length(float2(abs(p.x) - 0.03, p.y + 0.092)) - 0.0095;
+                return min(cleat, dew);
             }
 
             float Blades(float2 p, float fine)
@@ -109,10 +121,11 @@ Shader "Boat/Ground Marks"
                 float glow = input.mark.y * _MarkNight, grown = input.mark.z;
                 float fine = saturate(1.5 - fwidth(p.x) * 260.0);
                 float d = Hoof(p / HoofDrawn) * HoofDrawn;
-                float inside = smoothstep(0.005, -0.004, d), deep = saturate(-d / 0.02);
+                float inside = smoothstep(0.005, -0.004, d), deep = saturate(-d / 0.034);
                 float blades = Blades(input.local, fine);
-                float round = exp(-max(d, 0.0) / 0.05) * (1.0 - inside) * smoothstep(0.21, 0.12, length(p));
-                float light = inside * (0.42 + 0.58 * deep) * lerp(0.55, 1.15, blades) + round * lerp(0.12, 0.42, blades);
+                float ragged = length(p) + 0.09 * (Noise(input.local * 23.0) - 0.5);
+                float round = exp(-max(d, 0.0) / 0.03) * (1.0 - inside) * smoothstep(0.205, 0.1, ragged);
+                float light = inside * (0.2 + 0.95 * deep * deep + 0.25 * deep) * lerp(0.8, 1.08, blades) + round * lerp(0.05, 0.32, blades);
                 half3 tint = lerp(half3(0.13, 0.66, 0.64), half3(0.62, 1.0, 0.9), saturate(inside * (0.35 + 0.65 * deep) * sqrt(glow)));
                 half3 lit = tint * (light * glow * _HoofLight.x / pow(grown, 0.7));
                 float pressed = inside * 0.5 * saturate(glow * 6.0) / grown;
@@ -146,6 +159,14 @@ Shader "Boat/Ground Marks"
                 return half4(warm, 1.0 - inside * lerp(0.35, 0.6, laid));
             }
 
+            half4 BreathFrag(Varyings input)
+            {
+                float out_ = length(input.uv - 0.5) * 2.0;
+                float soft = saturate(1.0 - out_);
+                float seen = input.mark.y * _MarkNight * soft * soft * AirSeen(length(input.positionWS - _WorldSpaceCameraPos));
+                return half4(half3(0.12, 0.6, 0.58) * (seen * _HoofLight.x * 0.055), 1.0);
+            }
+
             half4 StreakFrag(Varyings input)
             {
                 float across = abs(input.uv.x - 0.5) * 2.0, along = input.uv.y;
@@ -166,7 +187,8 @@ Shader "Boat/Ground Marks"
                 if (input.mark.x < 0.5) return PrintFrag(input);
                 if (input.mark.x < 1.5) return RingFrag(input);
                 if (input.mark.x < 2.5) return LieFrag(input);
-                return StreakFrag(input);
+                if (input.mark.x < 3.5) return StreakFrag(input);
+                return BreathFrag(input);
             }
             ENDHLSL
         }

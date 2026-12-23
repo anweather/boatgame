@@ -8,7 +8,7 @@ public struct HoofPrint
     public bool left, fore;
     public double made;
 
-    public const float Long = 0.13f, Wide = 0.12f, Cleft = 0.018f, Lights = 0.4f, Kept = 0.5f, FreshFor = 45f;
+    public const float Long = 0.13f, Wide = 0.12f, Cleft = 0.018f, Lights = 0.4f, Kept = 0.3f, FreshFor = 30f;
 
     public float Glow(double world, float fadesOver)
     {

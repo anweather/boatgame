@@ -12,7 +12,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
 const scripts = join(root, 'unity/Assets/Boat/Scripts');
 const build = join(here, 'build');
-const Fine = 2, ShadowSize = 4096, ShadowFrom = 42, ShadowTo = 50, FaceSize = 1280;
+const Fine = 2, ShadowSize = 4096, ShadowFrom = 42, ShadowTo = 50, FaceSize = 1280, EyesAtOnce = 10;
 const shaderFolders = ['Legend/Shown', 'Look', 'Land', 'Air', 'World', 'Paths', 'Sea', 'Sky'].map((m) => join(scripts, m, 'Shaders'));
 
 const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((most, f) => {
@@ -62,7 +62,7 @@ function laidIsland(t, o, folder) {
     run(t.dotnet, ['build', join(here, 'Laid'), '-c', 'Release', '-o', join(build, 'laid')], t.env);
     writeFileSync(dll, readFileSync(dll));
   }
-  run(t.dotnet, [dll, o.shot ? 'film' : 'lay', folder, o.seed, o.key, o.shot ?? o.eyes.join(','), ...(o.shot ? ['--from', o.from, '--frames', o.frames, '--rate', o.rate] : []), '--fov', o.fov, '--aspect', o.size[0] / o.size[1], '--wind', o.wind, '--clock', o.clock, ...(o.plants ? ['--plants'] : [])].map(String), t.env);
+  run(t.dotnet, [dll, o.shot ? 'film' : 'lay', folder, o.seed, o.key, o.shot ?? o.eyes.join(','), ...(o.shot ? ['--from', o.from, '--frames', o.frames, '--rate', o.rate, '--passing', o.passing] : []), '--fov', o.fov, '--aspect', o.size[0] / o.size[1], '--wind', o.wind, '--clock', o.clock, ...(o.plants ? ['--plants'] : [])].map(String), t.env);
   return JSON.parse(readFileSync(join(folder, 'scene.json'), 'utf8'));
 }
 
@@ -133,6 +133,15 @@ export function draw(o) {
 
 function drawn(o, folder) {
   const began = Date.now(), t = tools(), reflects = compiled(t), sky = skyOf(t, o), scene = laidIsland(t, o, folder), laid = Date.now();
+  mkdirSync(o.out, { recursive: true });
+  const unset = new Set(), pictures = [];
+  for (let from = 0; from < scene.eyes.length; from += EyesAtOnce) pictures.push(...eyesDrawn(o, folder, t, reflects, sky, { ...scene, eyes: scene.eyes.slice(from, from + EyesAtOnce) }, unset));
+  const report = { biome: scene.biome, said: scene.said, seed: o.seed, key: o.key, plants: o.plants, stands: scene.stands, pictures, unset: [...unset].sort(), seconds: { laid: (laid - began) / 1000, all: (Date.now() - began) / 1000, made: scene.made } };
+  writeFileSync(join(o.out, `${o.name ?? scene.biome}.json`), JSON.stringify(report, null, 1) + '\n');
+  return report;
+}
+
+function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   const seq = new Pictures(folder);
   const texture = (name, width, height, filter, more) => seq.texture(name, { dims: 2, width, height, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter, ...more });
   texture('black', 1, 1, 'nearest', { data: new Float32Array(4) });
@@ -188,15 +197,12 @@ function drawn(o, folder) {
     seq.lines.push(`save out-${e.id} ${e.id}.f32`);
   }
   seq.run(t);
-  mkdirSync(o.out, { recursive: true });
-  const pictures = scene.eyes.map((e) => {
+  seq.unset.forEach((u) => unset.add(u));
+  return scene.eyes.map((e) => {
     const file = join(o.out, `${o.name ?? scene.biome}-${e.name.replace(/[^a-z0-9.]+/gi, '_')}.png`);
     writeFileSync(file, png(...o.size, linearToRgb(seq.read(`${e.id}.f32`), ...o.size)));
     return { eye: e.name, file, stands: e.eye.map((v) => Number(v.toFixed(1))), triangles: { near: e.triangles[0], middle: e.triangles[1], far: e.triangles[2] }, dear: e.dear };
   });
-  const report = { biome: scene.biome, said: scene.said, seed: o.seed, key: o.key, plants: o.plants, stands: scene.stands, pictures, unset: [...seq.unset].sort(), seconds: { laid: (laid - began) / 1000, all: (Date.now() - began) / 1000, made: scene.made } };
-  writeFileSync(join(o.out, `${o.name ?? scene.biome}.json`), JSON.stringify(report, null, 1) + '\n');
-  return report;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

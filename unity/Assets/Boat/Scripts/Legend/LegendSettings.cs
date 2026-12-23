@@ -3,7 +3,7 @@ public sealed class LegendSettings
 {
     public static readonly LegendSettings Default = new();
 
-    public float shadowStrangeFrom = 0.55f, shadowEverySeconds = 1200f, shadowSpeed = 25f, shadowSpan = 90f, birdHigh = 600f, runIn = 1300f;
+    public float shadowStrangeFrom = 0.55f, shadowEverySeconds = 600f, shadowSpeed = 25f, shadowSpan = 90f, birdHigh = 600f, runIn = 1000f;
     public float leastSun = 25f, clearHumidity = 0.8f, clearOvercast = 0.3f, clearSheet = 0.2f, cloudBase = 1500f;
     public float hushBefore = 30f, flatBefore = 10f, riseAfter = 60f, showsOver = 8f, firstBirdBefore = 9f;
     public float beatTakes = 4.4f, beatLift = 0.62f, rushWide = 70f, rushAhead = 26f, rushBehind = 95f;

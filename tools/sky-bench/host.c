@@ -449,7 +449,7 @@ static int PipelineFor(Pass *p)
         corners[i] = (VkVertexInputAttributeDescription){ i, 0, formats[meshes[p->mesh].sizes[i]], at };
     VkPipelineVertexInputStateCreateInfo vertexInput = { VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO, .vertexBindingDescriptionCount = q->meshed ? 1 : 0, .pVertexBindingDescriptions = &corner,
                                                          .vertexAttributeDescriptionCount = laid, .pVertexAttributeDescriptions = corners };
-    VkPipelineDepthStencilStateCreateInfo depthTest = { VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO, .depthTestEnable = q->deep, .depthWriteEnable = q->deep, .depthCompareOp = VK_COMPARE_OP_GREATER_OR_EQUAL };
+    VkPipelineDepthStencilStateCreateInfo depthTest = { VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO, .depthTestEnable = q->deep, .depthWriteEnable = q->deep && !q->laidOver, .depthCompareOp = VK_COMPARE_OP_GREATER_OR_EQUAL };
     VkPipelineInputAssemblyStateCreateInfo assembly = { VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO, .topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST };
     VkViewport viewport = { 0, 0, (float)q->width, (float)q->height, 0, 1 };
     VkRect2D scissor = { { 0, 0 }, { q->width, q->height } };

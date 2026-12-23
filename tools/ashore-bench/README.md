@@ -27,6 +27,18 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
   and every number the shaders read that nothing set.
 - The sky of an hour and a weather is drawn once (about a minute) and kept in `build/skies/`.
 
+## The legends filmed (#1633, #1635)
+
+```sh
+dotnet tools/ashore-bench/build/laid/ashorelaid.dll legends 1 2 3     # the islands that hold one, by key
+node tools/ashore-bench/bench.mjs film 1 538116084 beach out/ --name beach --from -4 --frames 144 --rate 8 --hour 12
+```
+
+- Shots of the shadow: `beach`, `hill`, `deck` (800 m off, on its way out), `birds`, `streak`; `--from` is seconds from its first
+  touching land, `--passing <n>` picks another day's. Of the tracks: `found`, `near`, `follow`, `water`, `lay` (use `--hour 21`).
+- `--fine 2` draws each pixel 2 x 2 (1 by default); a film is 640x360 and takes about a second a frame; `ffmpeg` joins it.
+- Standing in: the birds (the game's shapes and places, plain paint), the deck and the mate (boxes), no moon at night.
+
 ## What is the game's own, read as it stands
 
 | Part | From |

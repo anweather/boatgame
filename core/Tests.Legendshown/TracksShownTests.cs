@@ -31,11 +31,13 @@ public class TracksShownTests
     {
         var (_, track, shape) = Made;
         var quads = GroundMarks.Of(track, shape.Height, p => LegendGround.Fresh(shape, p), Pace);
-        int prints = track.prints.Count, marks = quads.verts.Count / 4;
-        Assert.AreEqual(prints + 2, marks, "the rings and the lay beside the prints");
+        var fore = track.prints.Where(p => p.fore).ToList();
+        int prints = fore.Count, marks = quads.verts.Count / 4;
+        int breaths = prints;
+        Assert.AreEqual(prints + breaths + 2, marks, "a breath of light over each fore print, the rings and the lay");
         for (int k = 0; k < prints; k++)
         {
-            var p = track.prints[k];
+            var p = fore[k];
             var v = quads.verts[k * 4];
             Assert.AreEqual(GroundMarks.Print, quads.colors[k * 4].r);
             Assert.AreEqual(0f, (new Vector2(v.x, v.z) - p.at).magnitude, 0.03f);
@@ -43,17 +45,17 @@ public class TracksShownTests
             var toe = quads.corners[k * 4 + 2] + quads.corners[k * 4 + 3];
             Assert.Greater(Vector2.Dot(new Vector2(toe.x, toe.z).normalized, p.forward), 0.8f, "its toe the way it went");
         }
-        Assert.AreEqual(GroundMarks.Rings, quads.colors[prints * 4].r);
-        var rings = quads.verts[prints * 4];
+        Assert.AreEqual(GroundMarks.Rings, quads.colors[(prints + breaths) * 4].r);
+        var rings = quads.verts[(prints + breaths) * 4];
         Assert.IsTrue(LegendGround.Fresh(shape, new Vector2(rings.x, rings.z)), "the rings are on water");
-        Assert.AreEqual(GroundMarks.Lay, quads.colors[prints * 4 + 4].r);
+        Assert.AreEqual(GroundMarks.Lay, quads.colors[(prints + breaths) * 4 + 4].r);
     }
 
     [Test]
     public void TheGrassIsPressedUnderThePrintAndLitBesideIt()
     {
         var (island, track, _) = Made;
-        var p = track.prints[track.prints.Count / 2];
+        var p = track.prints.Skip(track.prints.Count / 2).First(q => q.fore);
         var tread = new TreadSquare();
         tread.Middle(p.at);
         (int pressed, int lit) At(Vector2 at)

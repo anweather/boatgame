@@ -4,7 +4,7 @@ using UnityEngine;
 public sealed class TreadSquare
 {
     public const int Size = 256;
-    public const float Side = 32f, Texel = Side / Size, Pressed = 0.1f, Held = 0.3f, MovedBy = 4f, Every = 0.5f;
+    public const float Side = 32f, Texel = Side / Size, Pressed = 0.1f, Held = 0.24f, MovedBy = 4f, Every = 0.5f;
 
     public readonly byte[] cells = new byte[Size * Size * 2];
     public Vector2 corner;
@@ -19,7 +19,7 @@ public sealed class TreadSquare
         foreach (var p in track.prints)
         {
             var at = p.at - corner;
-            if (p.made > world || at.x < -Held || at.y < -Held || at.x > Side + Held || at.y > Side + Held) continue;
+            if (!p.fore || p.made > world || at.x < -Held || at.y < -Held || at.x > Side + Held || at.y > Side + Held) continue;
             laid++;
             Press(at, Pressed, Held, island.Glow(p, world));
         }

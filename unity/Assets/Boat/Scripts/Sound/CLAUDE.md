@@ -248,3 +248,6 @@ On an island planted with `-island-plants`, `WorldSound.Wood` plays `WoodVoices`
 (24 s each, made on another thread the first time a crew comes near such an island; about 8 MB as floats), each as loud as
 what grows within 40 m and the wind there make it, from where most of it stands. Nobody has judged them by ear.
 `node tools/sound/sound.mjs render` writes them (`wood-*.wav`); `core/Tests.Sound/WoodRecipesTests`.
+
+**The legends' (#1633, #1635):** `LegendRecipes`: the hush, the rush, the first bird, a drip, a breath, asked for by name
+(`Legend: hush` and so on) at the moments of `LegendHeard`. Nobody has judged them by ear.

@@ -18,12 +18,12 @@ public static class LegendHeard
 
     public static IEnumerable<Heard> Of(RocPassing p, RocIsland roc, Vector2 ear)
     {
-        yield return new Heard { name = "Legend: hush", moment = p.silent, at = roc.top, volume = 0.9f, near = 160f, far = HushReach };
+        yield return new Heard { name = "Legend: hush", moment = p.silent, at = roc.top, volume = 0.6f, near = 160f, far = HushReach };
         double nearest = Nearest(p, ear);
         var at = p.CentreAtSea(nearest);
         float off = (at - ear).magnitude;
         if (off < RushWithin && nearest > p.begins && nearest < p.ends)
-            yield return new Heard { name = "Legend: rush", moment = nearest - RushPeak, at = Vector2.Lerp(ear, at, 0.5f), volume = 0.95f * Mathf.InverseLerp(RushWithin, 60f, off), near = 60f, far = 400f };
+            yield return new Heard { name = "Legend: rush", moment = nearest - RushPeak, at = Vector2.Lerp(ear, at, 0.5f), volume = 0.8f * Mathf.InverseLerp(RushWithin, 60f, off), near = 60f, far = 400f };
         yield return new Heard { name = "Legend: first bird", moment = p.rises - LegendSettings.Default.firstBirdBefore, at = roc.top, volume = 0.75f, near = 60f, far = HushReach };
     }
 

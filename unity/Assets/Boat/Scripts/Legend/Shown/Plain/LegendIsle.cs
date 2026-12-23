@@ -4,6 +4,8 @@ using UnityEngine;
 // One raised island's legend made from the island itself (K43, K45), the same on every machine: the great bird's passings and its crag, or the unicorn's nights over the ground its rocks and trunks leave. Slow (up to some seconds): a worker's.
 public sealed class LegendIsle
 {
+    const float RootsFlare = 1.8f, LiesAcross = 0.8f;
+
     public RocIsland roc;
     public RocSigns signs;
     public UnicornIsland unicorn;
@@ -46,7 +48,10 @@ public sealed class LegendIsle
         var planting = raised.Of<IslandPlantsStep.Made>().planting;
         if (planting != null)
             foreach (var piece in planting.pieces)
-                if (piece.stem > 0f) solids.Add(new Vector3(piece.at.x, piece.at.z, piece.stem * piece.size + 0.15f));
+            {
+                float girth = piece.stem > 0f ? piece.stem * RootsFlare + 0.2f : piece.kind is IslandPlant.GreyStones or IslandPlant.MossLog ? piece.size * LiesAcross : 0f;
+                if (girth > 0f) solids.Add(new Vector3(piece.at.x, piece.at.z, girth));
+            }
         return solids;
     }
 
