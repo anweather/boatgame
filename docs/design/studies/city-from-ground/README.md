@@ -75,5 +75,6 @@ Its plan, its five, its rounds and what is weak: `quarters/stilt/plan.md`; its k
 its pictures, taken without Unity: `quarters/stilt/pictures/`.
 ## The bone city's landing quarter (2026-12-23)
 
-One quarter of a great city made on its own hand-shaped ground: the landing, the works, the market and the way up through a
-whale's skeleton to the rib hall; 45 buildings, six kinds, its pictures at noon and in a low sun: `quarters/bone/README.md`.
+One quarter of a great city made on its own hand-shaped ground, then made again closer, bigger and lit: a jawbone gate one sails through, a
+street paved with one whale's backbone up into his skull, a rib hall 30 m high; 61 buildings with their rooms, 62 pictures, its town's
+maps: `quarters/bone/README.md`.

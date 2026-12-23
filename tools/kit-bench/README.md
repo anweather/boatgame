@@ -28,12 +28,14 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
   recipes' glows lit, with a soft bloom). An eye's `up` is from the ground, the water or a boardwalk (`SettlementPlan.decks`), whichever is highest.
 - `node tools/kit-bench/scenes.mjs <views.json> <folder> [--only name,name]` takes a study's whole set again, about 15 s a
   picture: `docs/design/studies/city-from-ground/quarters/stilt/views.json` is a list to copy.
-- A scene's light, by itself or with the above: `--lit 1` lights its lamps (each recipe's glows, the forty nearest) and what glows; `--shade 0.22` is the least of the
+- A scene's light, by itself or with the above: `--lit 1` lights its lamps (each recipe's glows, the 112 nearest) and what glows; `--shade 0.22` is the least of the
   sky's light left under a broad cap (`KitRecipe.canopies`); `--haze metres,from`; `--high`, `--low` and `--glow` colour the sky from the
   zenith to the horizon and round the sun; `--whole 75` is how far things are drawn whole; `--fine 1` a quick draft.
 - A scene's weather and hour: `--wet 0.8` darkens and shines the ground after rain; `--mist high,metres` lays mist low; `--sea r,g,b,r,g,b,metres` is the
   sea's colour shallow and deep and how far down it clears; `--hour morning|day|evening` picks the home village's people (`HomeVillageFolk`).
   The home village stands on the real grown island (`HomeIslandGround`), with its own palms.
+- `--snow 1` lays snow on what faces up and lets it fall; `--soft 1.3` softens the shadows' edges as a low sun's are. Smoke rises where a recipe's
+  `smokes` say, in every scene. With `--lit`, the 112 nearest lamps light what is round them and gut panes and flames glow.
 - `--smooth` with `draw`: more shadow bias, for grown (smooth) skins such as `village:cap-landing "stem cap house"`.
 - `python3 tools/kit-bench/kind_sheet.py <folder> <picture stem> <out.jpg> "<title>"` puts one kind's pictures on one sheet for
   the user: the corner large, the four sides, the four variations with what each is.

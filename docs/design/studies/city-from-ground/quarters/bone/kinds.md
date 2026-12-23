@@ -1,61 +1,56 @@
-# The landing quarter's six kinds of building
+# The landing quarter's kinds of building
 
-Each its own recipe (`IslandMaker/City/Quarters/BoneLandingKit.cs`, over `BoneParts.cs`), pictured on a sheet in `kinds/`,
-held against `docs/design/cities/bone/architecture.md`. The rooms are empty; every door is real and opens (`BoneLandingTests`).
+Against `docs/design/cities/bone/architecture.md`. Recipes in `IslandMaker/City/Quarters/` (`BoneHouses`, `BoneGreat`,
+`BoneLandingKit`), their shapes in `BoneSkin`, their rooms in `BoneHomes`. Triangles are whole (rooms and all), then plain (from far).
 
-## 1. The rib house (30; `kinds/ribbed-house.jpg`, `kinds/ribbed-house-inn-and-shops.jpg`)
-
-| The guide | Kept |
-|---|---|
-| arched to the ground, the roof is the wall, kelp in courses | yes, ragged, and tied down with cords weighted by hung bones (ours) |
-| ends of baleen plates over a rye mat, a rib rail across | yes |
-| each arch on a vertebra, nothing dug in | yes |
-| a door 0.9 m by 1.9 m, light in strips | 0.92 by 1.98 m (the side-on's 0.84), its frame two crossing ribs (ours) |
-| four forms: low, the loft with its ladder, side-on under a lifted eave, the double | yes, all four; the double has a door to each household |
-| the inn: long, four arches, a stack of vertebrae, jawbone benches, a porch | yes, five arches; its awning in the one dye |
-| the shops: each its own | the carver, the fishmonger and the baleen maker share a house with a forecourt under kelp; their goods and signs differ. The guide gives each its own shape: **different here** |
-| the baleen maker's is the tallest shop | yes |
-| the well off: honey ribs, new black baleen, red-brown rye | yes |
-
-## 2. The kelp hut (9; `kinds/heaped-hut.jpg`)
+## 1. The ribbed house (48; `kinds/ribbed-house.jpg`): 924,470 and 99,526, about 19,300 and 2,100 each
 
 | The guide | Kept |
 |---|---|
-| round, short ribs leaning together, tips crossing over the point | yes |
-| kelp heaped to a point over a ring of vertebrae | yes |
-| a low porch of two rib arches | one hump of two ribs, its rye-mat door inside it, swinging in, not out |
-| a pair sharing one porch | a pair with a porch each and a drying line between: **different** |
-| 3.3 to 3.7 m high | 3.4 to 3.9 m, the tips over that |
+| the roof is the wall, kelp in courses to the ground | yes, turf over its upper part |
+| each arch on a vertebra | yes |
+| nothing dug in | **no:** ten burrows are half dug in; all stand on a footing of vertebrae where the ground falls |
+| ends of baleen, a narrow door | yes; the upper floor's end leans out over the lane, in hide or baleen |
+| low, one floor | **no:** 28 lean, 6 to 7 m high, on two floors with a real stair |
+| white bone | **no:** ivory, honey, grey, moss |
+| shops each their own | nine, by their goods, sign and awning; one shape |
+| the inn long, a stack, benches | yes, 8 m high, beds for its guests upstairs |
 
-## 3. The vault (3; `kinds/bone-vault.jpg`)
+No two homes are furnished alike (a test holds it): each has its trade's work, a hearth, beds for who lives there.
 
-| The guide | Kept |
-|---|---|
-| walls of whole vertebrae, round ends to the street, long courses at sides and back | yes |
-| the bone store: two floors, a loading door, a rib hoist with a bale of baleen | yes |
-| the oil store: half sunk, roofed in kelp and a whale's jaw | the jaw, yes; it is not sunk |
-| the oil seller's: flat roof of shoulder blades, a parapet, pots at its side | yes; the lean-to is an awning at its front |
-| store doors of bought planks | yes; the guide keeps them shut, here they open |
-
-## 4. The try-works (1; `kinds/try-house.jpg`)
+## 2. The round hut (8; `kinds/heaped-hut.jpg`): 70,079 and 3,170
 
 | The guide | Kept |
 |---|---|
-| three rib arches, open at both ends, two try-pots | four arches, its lower sides open too |
-| a chimney of vertebrae, its top sooted | yes, 9.4 m, not 5.5 |
-| a chest, a harpoon rack | a cutting table and pots; the harpoon rack stands by the quay |
+| short ribs leaning together, tips crossing | yes |
+| kelp heaped to a point, a low porch | yes; the porch wide enough for a body |
+| a pair sharing one porch | no pairs |
 
-## 5. The rib bay (1; `kinds/rib-bay.jpg`)
-
-| The guide | Kept |
-|---|---|
-| two rows of low rib arches, kelp awnings, stalls in two facing rows, a bollard | yes; one bay a side left open to the sky |
-
-## 6. The rib hall (1; `kinds/great-rib-hall.jpg`)
+## 3. The bone vault (2; `kinds/bone-vault.jpg`): 60,132 and 26,808
 
 | The guide | Kept |
 |---|---|
-| paired ribs every 5 m on great vertebrae, open sided, a backbone along the top | yes, twelve pairs |
-| 17 m high | 9.6 to 17.2 m: it swells as a ribcage does |
-| a baleen screen at the far end; benches; a hearth; lamps | yes, and banners in the one dye |
-| lit at night like a lantern | not drawn: no night was pictured |
+| walls of whole vertebrae, a loading door and hoist | yes, from the first study |
+| the oil store half sunk | no |
+
+## 4. The try-works (1; `kinds/try-house.jpg`): 15,292 and 7,524
+
+As in the first study: rib arches, two pots, a chimney of vertebrae, open sides.
+
+## 5. The rib hall (1; `pictures/10-hall-low.jpg`, `11-hall-in-dusk.jpg`): 73,743 and 11,362
+
+| The guide | Kept |
+|---|---|
+| paired ribs, open sided, the spine along the top | yes, thirteen pairs |
+| 17 m high | **no:** 13 to 30 m |
+| a baleen screen at the far end | **no:** the whale's ear bone, open, one seat in it |
+| benches, a hearth, lamps, lit like a lantern | yes, gut sails between the ribs glow at dusk |
+
+## 6. The skull (1; `kinds/skull.jpg`, `pictures/i11-skull-low.jpg`): 17,414 and 5,986
+
+Not in the guide. The way up goes in at its mouth and out at its back. A stair with a landing leads to the gallery behind the eyes, 7 m up.
+
+## The rest
+
+The sea gate 3,734 and 722; the Old One's ribs 19,334 and 6,138; the rib wall 37,080 and 7,416. **All of it: 1,861,420 whole, of
+which 540,077 indoors; 232,073 plain,** under the 250,000 asked for.

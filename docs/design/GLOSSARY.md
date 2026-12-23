@@ -619,12 +619,16 @@ and the sailing word follows once in brackets.
 : A soft shape no box or post can say (a cap, its gills, a stem, a carved round wall), laid as sheets with smooth normals
   (`KitGrown`). A **canopy** is how far a broad cap reaches, for the shade under it.
 
-**Landing quarter** (the bone city's), its **Old One**, **jaw gate**, **hump**, **heaped hut**, **vault**, **rib bay**, **listeners' well**
+**Landing quarter** (the bone city's), its **Old One**, **Throat**, **sea gate**, **skull**, **ear seat**, **leaning house**, **burrow**, **round hut**, **vault**, **Needle**
 : The first quarter of the bone city a sailor meets, made on its own ground (`City/Quarters/BoneLanding`, key `bone-landing`,
-  its ground `bone-bay`; `docs/design/studies/city-from-ground/quarters/bone/`). The **Old One** is a whale's skeleton left
-  lying in the hill: the stair to the rib hall runs up inside its ribs, its skull stands at the look-out. A **hump** is the
-  pointed curve two leaning ribs make, their tips crossed over the ridge; every kelp roof is laid on one. A **vault** is a
-  building walled in whole vertebrae; the **rib bay** is the market's two rows of arches.
+  its ground `bone-bay`; `docs/design/studies/city-from-ground/quarters/bone/`). The **Old One** is a whale who died on his back:
+  his backbone is the main street and the stair up the hill, his ribs stand along both, and his **skull** at the top is walked through, a
+  fire in it and a lamp in each eye. The **Throat** is his backbone's stretch from the market past the well. The **sea gate** is two
+  jawbones standing in the water, sailed between. The **ear seat** is a whale's ear bone at the rib hall's far end, where one person at a
+  time listens for the ghost whale. A **leaning house** has two floors, the upper leaning over the lane; a **burrow** is a low one half dug
+  in under turf; a **round hut** is ribs leaning together under heaped kelp; a **vault** is walled in whole vertebrae. The **Needle** is
+  the narrowest of the lanes.
+
 **Fjord town** (the fjord ground's town plan), its **holm**, **wharf**, **store rows** and **passages**, **fire house**, **loft**, **back street**, **potato terraces**, **cotter**, **farm yard**, **picket** and **round-pole fences**, **stile** and **steps through a wall**
 : The town of about 480 people on the fjord ground's delta beside the fishing village (C152, `City/Villages/FjordTown`,
   drawn with the village as ground key `fjord-town`; `docs/design/studies/city-from-ground/towns/fjord/`). The **holm**
