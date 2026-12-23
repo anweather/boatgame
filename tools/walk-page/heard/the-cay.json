@@ -41,6 +41,7 @@
    "hours": [[5, 0.2], [6, 0.9], [18, 0.7], [19.5, 0.15]],
    "pitch": [0.92, 1.12]
   },
+  {"name": "terns put up from their nests", "clip": "tern", "at": [[126, 5, 169], [130, 7, 167], [124, 6, 172], [128, 8, 171]], "every": 0.9, "loose": 0.95, "near": 9, "far": 160, "level": 0.6, "stirred": true, "pitch": [0.96, 1.25]},
   {"name": "the wreck's ropes", "clip": "ropes", "at": [[207, 2.4, 165]], "near": 3.5, "far": 46, "level": 0.55},
   {"name": "wind in the palms", "clip": "wind", "place": "round", "wind": true, "level": 0.06}
  ]

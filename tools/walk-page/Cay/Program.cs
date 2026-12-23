@@ -44,8 +44,10 @@ public static class Program
         using (var home = new BinaryWriter(File.Create(Path.Combine(folder, "home.bin"))))
         {
             int near = 0, far = 0;
+            var nests = CayTerns.Of(cay, High, seed).Select(b => b.at).ToList();
             CayLand.Stand(plan, High, seed, "woken", CayPlan.Wakes.At, (verts, normals, colour, tris, at, kind) =>
             {
+                if (nests.Any(b => (b - at).sqrMagnitude < 1e-6f)) return;
                 var t = tris.ToArray();
                 bool away = kind < 2.5f;
                 var to = away ? home : things;
@@ -85,7 +87,20 @@ public static class Program
         File.WriteAllText(Path.Combine(folder, "cay.json"), JsonSerializer.Serialize(new
         {
             middle, side = Side, step = Step, smoke = new[] { R(foot.x), R(foot.y), R(foot.z) }, breaks,
-            terns = CayTerns.Of(cay, High, seed).Select(b => Own(b.at)).Select(p => new[] { R(p.x), R(p.y), R(p.z) }).ToArray(),
+            terns = new
+            {
+                birds = CayTerns.Of(cay, High, seed).Select(b =>
+                {
+                    var own = Own(b.at);
+                    var way = cay.Own(new Vector2(Mathf.Sin(b.turn * Mathf.Deg2Rad), Mathf.Cos(b.turn * Mathf.Deg2Rad)));
+                    return new { at = new[] { R(own.x), R(own.y), R(own.z) }, turn = R(Mathf.Atan2(way.x, way.y)), phase = R(b.phase), high = R(b.high), wide = R(b.wide) };
+                }).ToArray(),
+                shape = CayTerns.Sitting().recipe.grown.SelectMany(s => s.triangles.SelectMany(k =>
+                {
+                    var c = KitMesh.ColourOf(s.look).linear;
+                    return new[] { s.vertices[k].x, s.vertices[k].y, s.vertices[k].z, s.normals[k].x, s.normals[k].y, s.normals[k].z, c.r, c.g, c.b };
+                })).Select(R).ToArray(),
+            },
             palms = PalmGroves.Place(plan, seed).Select(p =>
             {
                 var at = Own(p.at);

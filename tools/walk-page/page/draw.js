@@ -9,6 +9,7 @@ import { Heat } from './heat.js';
 import { Motes } from './motes.js';
 import { Snails } from './snails.js';
 import { Whale } from './whale.js';
+import { Terns } from './terns.js';
 import { Ropes } from './ropes.js';
 import * as shaders from './shaders.js';
 import { airBox, hourAt, linear, rekindled, roomsOf } from './light.js';
@@ -93,6 +94,7 @@ export class Drawn {
     this.snails = f.snails ? new Snails(gl, town, f.snails, this.small) : null;
     this.motes = f.motes ? new Motes(gl, f.motes) : null;
     this.whale = f.whale ? new Whale(gl, { ...f.whale, up: f.water }) : null;
+    this.terns = f.terns ? new Terns(gl, f.terns) : null;
     this.birds = this.perched(town);
     this.rooms = roomsOf(town);
     this.patches = this.patched(town);
@@ -115,7 +117,7 @@ export class Drawn {
     for (const c of [...(this.town?.cells ?? []), ...(this.town?.wide ?? [])]) for (const m of c.made ?? []) this.drop(m);
     for (const r of this.rooms ?? []) this.drop(r.made);
     for (const b of this.birds ?? []) this.drop(b.mesh);
-    for (const m of [this.flying?.bird, this.flying?.many, this.flying?.lights, this.vista, this.surf, this.fall, this.heat, this.snails, this.motes, this.whale]) this.drop(m);
+    for (const m of [this.flying?.bird, this.flying?.many, this.flying?.lights, this.vista, this.surf, this.fall, this.heat, this.snails, this.motes, this.whale, this.terns]) this.drop(m);
     this.flora?.gone();
     this.flora = null;
     this.drop(this.lamps);
@@ -617,6 +619,7 @@ export class Drawn {
     this.snails?.draw(all, eye, cam.seen, shared, Math.min(0.1, Math.max(0, clock - (this.clockWas ?? clock))), this.counted);
     this.clockWas = clock;
     this.whale?.draw(all, cam.seen, shared, this.counted);
+    this.terns?.draw(all, cam.seen, shared, this.counted);
     this.roomed(all, cam.seen, eye, h);
     this.grounded(all, cam.seen, eye, 0);
     this.snails?.left(all, eye, this.counted);

@@ -111,7 +111,7 @@ export function strokesOf(town, i, spot, from, to, now) {
       if (unit(town.seed, own, bout, 4) < 0.5) along = 1 - along;
       chance = unit(town.seed, own, bout, 5);
     }
-    if (chance >= shareAt(s.hours, now.hour) * (s.wet ? s.wet[0] + (s.wet[1] - s.wet[0]) * now.wet : 1)) continue;
+    if (chance >= shareAt(s.hours, now.hour) * (s.wet ? s.wet[0] + (s.wet[1] - s.wet[0]) * now.wet : 1) * (s.stirred ? (now.stirred ?? 0) : 1)) continue;
     const half = clip.takes.length >> 1, take = half ? (k & 1) * half + Math.floor(unit(town.seed, own, k, 6) * half) : 0, [low, high] = s.pitch ?? [0.95, 1.06];
     out.push({ key: `${i} ${spot} ${k}`, k, start, take, along, pitch: low + (high - low) * unit(town.seed, own, k, 7), loud: 0.72 + 0.28 * unit(town.seed, own, k, 8) });
   }
@@ -364,7 +364,7 @@ function listens() {
     last = { at, when: performance.now() };
     if (context.currentTime < next && next - context.currentTime < 1) return;
     next = context.currentTime + Every;
-    ears.hear([at[0], at[1] + 1.6, at[2]], [Math.sin(yaw), 0, Math.cos(yaw)], { clock: Date.now() / 1000 % 86400, hour: hourOf(t), wet: 0, gone: w.state.gone ?? null, jumps: w.state.evening?.jumps ?? 0 });
+    ears.hear([at[0], at[1] + 1.6, at[2]], [Math.sin(yaw), 0, Math.cos(yaw)], { clock: Date.now() / 1000 % 86400, hour: hourOf(t), wet: 0, gone: w.state.gone ?? null, jumps: w.state.evening?.jumps ?? 0, stirred: w.drawn?.terns?.stirred ?? 0 });
   };
   round();
   window.townSound = { get ears() { return ears; }, get context() { return context; } };

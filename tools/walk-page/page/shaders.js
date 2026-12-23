@@ -1143,3 +1143,41 @@ void main() {
   colour.a = thick * much * 0.62;
 }`,
 };
+
+export const tern = {
+  vert: `
+uniform mat4 seen;
+uniform float clock;
+layout(location=0) in vec3 corner;
+layout(location=1) in vec3 facing;
+layout(location=2) in vec4 tint;
+layout(location=3) in vec4 stands;
+layout(location=4) in vec4 flies;
+out vec3 at, normal, own;
+void main() {
+  vec3 p = corner, n = facing;
+  if (tint.a > 0.5) {
+    float out_ = abs(p.x), beat = sin(clock * (13.0 * flies.w) + flies.z) * flies.w;
+    p.x *= flies.y;
+    p.y += out_ * (0.12 + 0.75 * beat * smoothstep(0.0, 0.45, out_)) * flies.y;
+    n = normalize(vec3(-sign(corner.x) * beat * 0.6, 1.0, 0.0));
+    if (flies.y < 0.02) p = vec3(0.0, 0.12, 0.0);
+  } else if (p.y < 0.06) p.y = mix(p.y, 0.07, flies.y);
+  float r = flies.x, c = cos(r), s = sin(r);
+  p = vec3(p.x * c - (p.y - 0.12) * s, p.x * s + (p.y - 0.12) * c + 0.12, p.z);
+  n = vec3(n.x * c - n.y * s, n.x * s + n.y * c, n.z);
+  float t = sin(stands.w), k = cos(stands.w);
+  at = stands.xyz + vec3(p.x * k + p.z * t, p.y, p.z * k - p.x * t) * 1.12;
+  normal = vec3(n.x * k + n.z * t, n.y, n.z * k - n.x * t);
+  own = tint.rgb;
+  gl_Position = seen * vec4(at, 1.0);
+}`,
+  frag: `${air}${lit}
+in vec3 at, normal, own;
+out vec4 colour;
+void main() {
+  vec3 n = normalize(normal);
+  if (dot(n, eye - at) < 0.0) n = -n;
+  colour = toned(hazed(surfaced(own, 0.15, at, n, 1.0, vec3(0.0), sunned(at, n)), at));
+}`,
+};

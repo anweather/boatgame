@@ -113,6 +113,10 @@ export async function packet(folder, place) {
   Object.assign(facts, { name: place.name, line: place.line, eye: place.eye, look: place.look, sees: place.sees ?? null, tilt: place.tilt ?? null, hour: place.hour ?? null, open: place.open ?? null, disc: place.disc ?? null, sets: place.sets ?? null, fall: place.fall ?? null, bounces: place.bounces ?? null, wakes: place.wakes ?? null });
   const parts = readdirSync(folder).filter((f) => f.endsWith('.bin')).sort().map((f) => ({ name: f.slice(0, -4), bytes: readFileSync(join(folder, f)) }));
   const told = place.told && existsSync(join(here, place.told, 'flora.json')) ? join(here, place.told) : null;
+  if (place.key === 'the-cay') {
+    const { terns, middle } = JSON.parse(readFileSync(join(here, place.told, 'cay.json'), 'utf8'));
+    facts.terns = { shape: terns.shape, birds: terns.birds.map((b) => ({ ...b, at: [b.at[0] + middle, b.at[1], b.at[2] + middle] })) };
+  }
   if (told) {
     for (const n of ['flora-shapes', 'flora-places']) parts.push({ name: n, bytes: readFileSync(join(told, `${n}.bin`)) });
     facts.flora = { ...JSON.parse(readFileSync(join(told, 'flora.json'), 'utf8')), glows: place.glows, through: place.through };
