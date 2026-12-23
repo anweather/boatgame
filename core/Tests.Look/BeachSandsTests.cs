@@ -1,7 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 
-// An island's sand is its own rock's: coral pale, lava black, a high island's gold between them, some low islands pink, and the same island always the same.
+// An island's sand is its own rock's: coral pale, lava the dark warm grey that black sand is in the sun, a high island's gold between them, some low islands pink, and the same island always the same.
 public class BeachSandsTests
 {
     [Test]
@@ -12,7 +12,7 @@ public class BeachSandsTests
             float coral = GroundPalette.Brightness(BeachSands.For(IslandKind.Cay, seed)), gold = GroundPalette.Brightness(BeachSands.For(IslandKind.High, seed));
             Assert.That(coral, Is.GreaterThan(gold - 0.05f));
             Assert.That(gold, Is.GreaterThan(0.6f));
-            Assert.That(GroundPalette.Brightness(BeachSands.For(IslandKind.Tall, seed)), Is.LessThan(0.2f));
+            Assert.That(GroundPalette.Brightness(BeachSands.For(IslandKind.Tall, seed)), Is.InRange(0.25f, 0.35f));
             Assert.That(BeachSands.For(IslandKind.Atoll, seed), Is.EqualTo(BeachSands.For(IslandKind.Atoll, seed)));
         }
     }
