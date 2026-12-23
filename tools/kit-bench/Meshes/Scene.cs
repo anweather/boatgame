@@ -55,6 +55,8 @@ public sealed class Scene
 
     public readonly List<(KitStorey room, Vector3 corner, Quaternion turn, float mirrored)> rooms = new();
     readonly bool home;
+    readonly float time;
+    readonly bool hovers;
 
     public IEnumerable<Plain> Plains => plain.Values;
 
@@ -66,9 +68,11 @@ public sealed class Scene
         foreach (var g in r.glows) lamps.Add((W(g.at), Mathf.Max(g.size.x, g.size.z), g.look));
     }
 
-    public Scene(string key, Vector2 eye, Vector2 at, float reach, float wholeTo = WholeAtLeast, bool home = false, int hour = 0)
+    public Scene(string key, Vector2 eye, Vector2 at, float reach, float wholeTo = WholeAtLeast, bool home = false, int hour = 0, float time = 0f, bool hovers = false)
     {
         this.home = home;
+        this.hovers = hovers;
+        this.time = key == GiantLanding.Key ? time : 0f;
         var plan = TestGroundVillages.Plan(key);
         ground = TestGrounds.Use(key);
         SettlementPlan Part(Func<Vector2, bool> holds)
@@ -80,7 +84,7 @@ public sealed class Scene
             p.racks.AddRange(plan.racks.Where(r => holds(r.from)));
             p.boats.AddRange(plan.boats.Where(b => holds(b.at)));
             p.things.AddRange(plan.things.Where(t => holds(t.at)));
-            p.pieces.AddRange(plan.pieces.Where(t => holds(new Vector2(t.corner.x, t.corner.z))));
+            p.pieces.AddRange(plan.pieces.Where(t => holds(new Vector2(t.corner.x, t.corner.z))).Select(t => this.time > 0f && t.recipe.type == "the shut eye" ? (GiantLandingWorks.Eye(q => ground.Height(q.x, q.y), GiantBreath.EyeOpen(this.time), GiantBreath.EyeLooksAt(this.time)), t.corner, t.turn) : t));
             return p;
         }
         float Off(Vector2 p) => Vector2.Distance(p, eye);
@@ -99,6 +103,53 @@ public sealed class Scene
         Scattered(eye);
         Blades(eye);
         if (hour > 0 && key == GiantLanding.Key) People(eye, new GiantTown(TestGroundVillages.Giant, plan).Folk((GiantHour)(hour - 1)));
+        if (this.time > 0f) Alive();
+    }
+
+    void Alive()
+    {
+        var well = GiantLandingGround.Blowhole;
+        float drawn = GiantBreath.Drawn(time), sunk = GiantBreath.WellDrop(time);
+        var foot = new Vector3(well.x, ground.Height(well.x, well.y) + 1.4f, well.y);
+        int salt = 0;
+        foreach (var (at, size, mist) in GiantBreath.Spout(GiantBreath.SinceSpout(time)))
+            if (mist) Leaves(Skin("the spout's mist", "", new Color(0.9f, 0.95f, 0.98f), 0.2f, true), foot + at, Vector3.one * size * 1.9f, 26, 0.035f + 0.05f * size, 97 * ++salt);
+            else Ball(Skin("the spout's water", "", new Color(0.88f, 0.94f, 0.97f), 0.3f), foot + at, new Vector3(size, size * 3f, size), 6);
+        var near = lamps.Select((l, k) => (l.at, sway: GiantBreath.LampSways(l.at.x, l.at.z, time, k))).ToList();
+        var cells = near.GroupBy(l => (Mathf.FloorToInt(l.at.x), Mathf.FloorToInt(l.at.z))).ToDictionary(g => g.Key, g => g.ToList());
+        var lift = new Dictionary<(int, int), float>();
+        float Lift(Vector3 v)
+        {
+            float x = v.x * 0.5f, z = v.z * 0.5f;
+            int i = Mathf.FloorToInt(x), j = Mathf.FloorToInt(z);
+            float At(int a, int b) => lift.TryGetValue((a, b), out float l) ? l : lift[(a, b)] = GiantBreath.Lift(a * 2f, b * 2f, time);
+            return Mathf.Lerp(Mathf.Lerp(At(i, j), At(i + 1, j), x - i), Mathf.Lerp(At(i, j + 1), At(i + 1, j + 1), x - i), z - j);
+        }
+        Vector3 Moved(Vector3 v, string look)
+        {
+            var off = new Vector2(v.x, v.z) - well;
+            float far = off.magnitude, over = v.y - foot.y;
+            if (drawn != 0f && far is > 1f and < 15f && over > 0.4f && look is not null && !look.StartsWith("giant.thicket") && !look.StartsWith("giant.scale")) v += new Vector3(off.x, 0f, off.y) / far * (drawn * 0.42f * Mathf.Clamp01(over / 3f) * Mathf.Sin(Mathf.PI * Mathf.Clamp01((far - 1f) / 13f)));
+            if (sunk > 0f && far < 3.5f && look == CityLooks.Slate && over < 0f) v.y -= sunk;
+            if (look != null && (look.StartsWith(GiantGrowth.Pearl) || look.StartsWith(CityLooks.PearlLit)))
+                for (int a = -1; a <= 1; a++)
+                    for (int b = -1; b <= 1; b++)
+                        if (cells.TryGetValue((Mathf.FloorToInt(v.x) + a, Mathf.FloorToInt(v.z) + b), out var here))
+                            foreach (var (at, sway) in here)
+                                if (Vector3.Distance(at, v) < 0.42f)
+                                {
+                                    v += new Vector3(sway.x, 0f, sway.y) * 0.75f;
+                                    a = b = 2;
+                                    break;
+                                }
+            return v + Vector3.up * Lift(v);
+        }
+        foreach (var m in built)
+            foreach (var k in m.skins)
+                for (int i = 0; i < k.vertices.Count; i++) k.vertices[i] = Moved(k.vertices[i], k.look);
+        foreach (var p in plain.Values.Where(p => p.look != "water" && !p.look.StartsWith("the spout")))
+            for (int i = 0; i < p.vertices.Count; i++) p.vertices[i] += Vector3.up * Lift(p.vertices[i]);
+        for (int k = 0; k < lamps.Count; k++) lamps[k] = (lamps[k].at + new Vector3(near[k].sway.x * 0.75f, Lift(lamps[k].at), near[k].sway.y * 0.75f), lamps[k].size, lamps[k].look);
     }
 
     void People(Vector2 eye, List<GiantFolk> folk)
@@ -315,5 +366,5 @@ public sealed class Scene
         }
     }
 
-    public float FloorAt(float x, float z) => x < 0f || z < 0f || x > ground.Size || z > ground.Size ? ground.Water : Mathf.Max(ground.Water, ground.Height(x, z));
+    public float FloorAt(float x, float z) => x < 0f || z < 0f || x > ground.Size || z > ground.Size ? ground.Water : Mathf.Max(ground.Water, ground.Height(x, z)) + (time > 0f && !hovers ? GiantBreath.Lift(x, z, time) : 0f);
 }

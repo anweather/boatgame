@@ -34,7 +34,7 @@ public static class GiantGrowth
         const int strands = 3, each = 4, sides = strands * each;
         float[] swell = { 0.8f, 1.02f, 1.1f, 1.02f };
         var line = new List<Vector3>();
-        float step = fine ? round * 1.1f : 3f;
+        float step = fine ? round * 1.75f : 3f;
         for (int k = 1; k < path.Count; k++)
         {
             int n = Mathf.Max(1, Mathf.RoundToInt(Vector3.Distance(path[k - 1], path[k]) / step));
@@ -64,14 +64,28 @@ public static class GiantGrowth
         axis = axis.normalized;
         var side = Vector3.Cross(axis, Mathf.Abs(axis.y) > 0.8f ? Vector3.right : Vector3.up).normalized;
         var other = Vector3.Cross(axis, side);
-        int each = round > 0.2f ? 16 : 9;
+        int each = round > 0.2f ? 11 : 7;
         var path = new Vector3[count * each + 1];
         for (int k = 0; k < path.Length; k++)
         {
             float a = Round * k / each;
             path[k] = at + axis * (thick * 1.9f * (k / (float)each - count * 0.5f)) + (side * Mathf.Cos(a) + other * Mathf.Sin(a)) * (round + thick * 0.6f);
         }
-        g.Tube(path, _ => thick, 5, (_, _) => look ?? CityLooks.Rope);
+        g.Tube(path, _ => thick, 4, (_, _) => look ?? CityLooks.Rope);
+    }
+
+    public static void Knot(Grown g, Vector3 at, float reach, int number)
+    {
+        var was = g.shown;
+        g.shown = GrownShown.Whole;
+        Fist(g, at, reach, number);
+        g.shown = GrownShown.Plain;
+        g.Sheet(6, 4, (i, j) =>
+        {
+            float a = Round * i / 6f, up = Mathf.PI * (j / 4f - 0.5f);
+            return at + new Vector3(Mathf.Cos(a) * Mathf.Cos(up), Mathf.Sin(up), Mathf.Sin(a) * Mathf.Cos(up)) * reach;
+        }, (i, j) => (i + j) % 2 == 0 ? CityLooks.GreatRope : CityLooks.RopeLay, true);
+        g.shown = was;
     }
 
     public static void Fist(Grown g, Vector3 at, float reach, int number, bool fine = true)
@@ -115,7 +129,7 @@ public static class GiantGrowth
         }
     }
 
-    public static void Woven(Grown g, Func<float, float, Vector3> on, int across, int up, float bulge = 0.022f, string look = null, string other = null, bool both = true)
+    public static void Woven(Grown g, Func<float, float, Vector3> on, int across, int up, float bulge = 0.022f, string look = null, string other = null, bool both = true, Vector3? within = null)
     {
         string a = look ?? CityLooks.DriedWeed, b = other ?? CityLooks.OldWeed;
         Vector3 P(int i, int j, float side)
@@ -127,6 +141,18 @@ public static class GiantGrowth
             return p + n * (bulge * ((i / 2 + j) % 2 == 0 ? 1f : -1f) + side * 0.012f);
         }
         string Look(int i, int j) => (i / 2 + j) % 2 == 0 ? a : b;
+        if (within is { } room)
+        {
+            Vector3 mid = on(0.5f, 0.5f), n = Vector3.Cross(on(0.52f, 0.5f) - mid, on(0.5f, 0.52f) - mid);
+            bool front = Vector3.Dot(n, room - mid) < 0f;
+            string Lined(int i, int j) => j % 5 == 2 ? CityLooks.DriedWeed : CityLooks.Bleached;
+            var was = g.within;
+            g.Sheet(across, up, (i, j) => P(i, j, 0f), Look, false, front);
+            g.within = true;
+            g.Sheet(across, up, (i, j) => P(i, j, (front ? -1f : 1f) * Mathf.Max(4.2f, bulge * 1.7f / 0.012f)), Lined, false, !front);
+            g.within = was;
+            return;
+        }
         g.Sheet(across, up, (i, j) => P(i, j, 0f), Look);
         if (both) g.Sheet(across, up, (i, j) => P(i, j, 0f), Look, false, true);
     }
@@ -185,7 +211,9 @@ public static class GiantGrowth
         inner.under = true;
         g.shown = GrownShown.Whole;
         g.Sheet(18, 14, (i, j) => OnShell(inner, -1f + i / 9f, j / 14f), (i, j) => (i + j) % 2 == 0 ? WornWeed : CityLooks.HideDark);
-        g.Sheet(18, 14, (i, j) => OnShell(inner, -1f + i / 9f, j / 14f) - Vector3.up * 0.05f, (_, j) => j % 2 == 0 ? CityLooks.OldWeed : CityLooks.DriedWeed, false, true);
+        g.within = true;
+        g.Sheet(18, 14, (i, j) => OnShell(inner, -1f + i / 9f, j / 14f) - Vector3.up * 0.05f, (_, j) => j % 4 == 1 ? CityLooks.DriedWeed : CityLooks.Bleached, false, true);
+        g.within = false;
         for (int j = 0; j < f.rows; j++)
         {
             float v = (j - 0.25f) / f.rows, tall = 1.55f / f.rows;

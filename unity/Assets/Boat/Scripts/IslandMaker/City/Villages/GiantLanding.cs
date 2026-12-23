@@ -197,7 +197,7 @@ public static class GiantLanding
         Add("the forecourt", GiantWay.Climb, 3.4f, V(149.5f, 263f), V(149.5f, 269f));
         Add("the Watch", GiantWay.Climb, 1.1f, Curve(V(149f, 260f), V(143f, 256.5f), V(132f, 256.5f), V(118f, 257f)));
         Add(HighLedge, GiantWay.Ledge, 1.25f, Curve(V(266.4f, 253.5f), V(277f, 253f), V(288f, 254f), V(299f, 256f), V(310f, 257f), V(332f, 257.5f), V(354f, 257f)));
-        Add("the Lap", GiantWay.Ledge, 2.7f, V(297.5f, 256f), V(300.5f, 256f));
+        Add("the Lap", GiantWay.Ledge, 1.3f, V(297.5f, 256f), V(300.5f, 256f));
         Add(LowLedge, GiantWay.Ledge, 1f, Curve(V(272.5f, 216f), V(281f, 224f), V(288f, 231f), V(299f, 232.5f), V(310f, 232f), V(321f, 231.5f), V(332f, 231f)));
         Add(ScaleLedge, GiantWay.Ledge, 1.25f, Curve(V(310f, 243.4f), V(317f, 243f), V(325f, 243.2f), V(332f, 243f)));
         Add("the Rope Path", GiantWay.Ledge, 1f, V(281.5f, 299f), V(281.5f, 314.5f));
@@ -239,7 +239,11 @@ public static class GiantLanding
         Add("the fold rope", GiantRopeKind.Breast, 0.17f, Beside(p.ground.Marks.LineOf(FoldMark), 4.6f));
         Add("the fold rope", GiantRopeKind.Breast, 0.17f, Beside(p.ground.Marks.LineOf(FoldMark), -4.6f));
         Add("the market girth", GiantRopeKind.Breast, 0.22f, Enumerable.Range(0, 41).Select(k => p.Market + Toward(9f * k) * (14.6f + 0.4f * CapGrowth.Wave(2f * Mathf.PI * k / 40f, 7, 2, 4))).ToArray());
-        foreach (float x in new[] { 114f, 124f, 134f, 144f }) Add("a brow girth", GiantRopeKind.Bare, 0.26f, Across(x, GirthEnds(p, x, false), 246f));
+        foreach (float x in new[] { 114f, 124f, 134f, 144f })
+        {
+            Add("a brow girth", GiantRopeKind.Bare, 0.26f, Across(x, GirthEnds(p, x, false), 273.4f));
+            Add("a brow girth", GiantRopeKind.Bare, 0.26f, Across(x, 259.6f, 246f));
+        }
     }
 
     static readonly (int girth, float z, float side, float wide, int form, string name, CottageTrade trade, Standing standing)[] GirthHouses =
@@ -261,14 +265,14 @@ public static class GiantLanding
         (NapeName, 34f, -1f, 5f, 6.6f, 0, 1.3f, GiantLandingKit.GirthHouse, "the blowhole cook's house", CottageTrade.Labourer, Standing.Middle),
         (SpineName, 34f, -1f, 5.6f, 7.2f, 1, 1.3f, GiantLandingKit.GirthHouse, "the scale seller's house", CottageTrade.Labourer, Standing.High),
         (SpineName, 80.5f, -1f, 5.4f, 7f, 2, 1.3f, GiantLandingKit.GirthHouse, "the breath-counter's house", CottageTrade.Labourer, Standing.High),
-        (FoldName, 15f, -1f, 4.2f, 5.4f, 0, 0.9f, GiantLandingKit.FlankHut, "the barnacle breaker's hut", CottageTrade.Fisher, Standing.Low),
-        (FoldName, 20.6f, 1f, 4f, 5.2f, 0, 0.9f, GiantLandingKit.FlankHut, "the ferry boy's hut", CottageTrade.Fisher, Standing.Low),
+        (FoldName, 15f, -1f, 4.2f, 5.4f, 3, 0.9f, GiantLandingKit.FlankHut, "the barnacle breaker's hut", CottageTrade.Fisher, Standing.Low),
+        (FoldName, 20.6f, 1f, 4f, 5.2f, 1, 0.9f, GiantLandingKit.FlankHut, "the ferry boy's hut", CottageTrade.Fisher, Standing.Low),
         (FoldName, 28f, -1f, 4.4f, 5.4f, 0, 0.9f, GiantLandingKit.FlankHut, "the widow's hut", CottageTrade.Labourer, Standing.Low),
-        (FoldName, 33.4f, 1f, 4.2f, 5.2f, 0, 0.9f, GiantLandingKit.FlankHut, "the cord picker's hut", CottageTrade.Labourer, Standing.Low),
+        (FoldName, 33.4f, 1f, 4.2f, 5.2f, 2, 0.9f, GiantLandingKit.FlankHut, "the cord picker's hut", CottageTrade.Labourer, Standing.Low),
         (FoldName, 41f, -1f, 4f, 5.4f, 0, 0.9f, GiantLandingKit.FlankHut, "the water carrier's hut", CottageTrade.Labourer, Standing.Low),
-        (LowLedge, 27.6f, 1f, 4.2f, 5f, 0, 1f, GiantLandingKit.FlankHut, "the scale washer's hut", CottageTrade.Labourer, Standing.Low),
-        (LowLedge, 34f, 1f, 4.4f, 5f, 0, 1f, GiantLandingKit.FlankHut, "the weed cutter's hut", CottageTrade.Farmer, Standing.Low),
-        (LowLedge, 53f, 1f, 4f, 5f, 0, 1f, GiantLandingKit.FlankHut, "the goat boy's hut", CottageTrade.Farmer, Standing.Low),
+        (LowLedge, 27.6f, 1f, 4.2f, 5f, 1, 1f, GiantLandingKit.FlankHut, "the scale washer's hut", CottageTrade.Labourer, Standing.Low),
+        (LowLedge, 34f, 1f, 4.4f, 5f, 3, 1f, GiantLandingKit.FlankHut, "the weed cutter's hut", CottageTrade.Farmer, Standing.Low),
+        (LowLedge, 53f, 1f, 4f, 5f, 2, 1f, GiantLandingKit.FlankHut, "the goat boy's hut", CottageTrade.Farmer, Standing.Low),
     };
 
     public static float OffPlot(SettlementBuilding b, Vector2 p)
@@ -365,7 +369,7 @@ public static class GiantLanding
 
     static readonly (GiantUse use, string name, float x, float z, float reach)[] PlacesLaid =
     {
-        (GiantUse.Water, "the Fold's skins", 246.4f, 233.2f, 1.6f), (GiantUse.Water, "the Arm's skins", 268f, 192.4f, 1.6f), (GiantUse.Water, "the Palm's skins", 276.4f, 148.6f, 1.6f),
+        (GiantUse.Water, "the Fold's skins", 231.4f, 252f, 1.6f), (GiantUse.Water, "the Arm's skins", 268f, 192.4f, 1.6f), (GiantUse.Water, "the Palm's skins", 276.4f, 148.6f, 1.6f),
         (GiantUse.Water, "the near rain scale", 274.6f, 303.6f, 1.6f), (GiantUse.Water, "the middle rain scale", 306.4f, 304f, 1.6f), (GiantUse.Water, "the far rain scale", 348f, 304.6f, 1.6f), (GiantUse.Water, "the Lap's rain scale", 304.6f, 261.2f, 1.5f), (GiantUse.Water, "the low rain scale", 304.6f, 228.4f, 1.4f), (GiantUse.Water, "the ledge rain scale", 336.8f, 253f, 1.5f),
         (GiantUse.Washing, "the low washing scale", 326f, 227.6f, 2f), (GiantUse.Washing, "the nape washing scale", 229.6f, 277f, 2f),
         (GiantUse.Green, "the Lap", 299f, 256f, 6f), (GiantUse.Green, "the Slide", 255f, 252f, 6f), (GiantUse.Green, "the Wrist green", 295.6f, 162f, 6f), (GiantUse.Green, "the Far green", 343f, 264.4f, 6f),
@@ -375,7 +379,7 @@ public static class GiantLanding
         (GiantUse.Watch, "the Watch", 118f, 257f, 2f), (GiantUse.Watch, "the back's watch", 371f, 305.6f, 2f), (GiantUse.Gate, "the Last Knot", 363f, 301f, 3f),
     };
 
-    static readonly Vector2[] skinLine = { V(207f, 286f), V(219f, 262f), V(231f, 243f), V(243.6f, 232.4f), V(254f, 216f), V(258f, 206f), V(265.8f, 192.4f), V(258.4f, 180f), V(262.4f, 166f), V(264.4f, 150.4f), V(275.6f, 147f) };
+    static readonly Vector2[] skinLine = { V(207f, 286f), V(219f, 262f), V(229.4f, 251f), V(243.6f, 230f), V(254f, 216f), V(258f, 206f), V(265.8f, 192.4f), V(258.4f, 180f), V(262.4f, 166f), V(264.4f, 150.4f), V(275.6f, 147f) };
 
     static void Places(GiantLandingPlan p)
     {
@@ -433,7 +437,7 @@ public static class GiantLanding
         foreach (var r in p.ropes)
             foreach (var b in p.buildings)
             {
-                if (b.kit is GiantLandingKit.WellHouse or GiantLandingKit.BrowHouse) continue;
+                if (b.kit == GiantLandingKit.WellHouse) continue;
                 float worst = 9f, length = CapLanding.LengthOf(r.line);
                 for (float s = 0f; s <= length; s += 0.4f) worst = Mathf.Min(worst, OffPlot(b, CapLanding.At(r.line, s, out _)) - r.round);
                 if (worst < 0f && r.kind != GiantRopeKind.Breast) said.Add($"{r.name} runs {-worst:0.0} m under {b.household.name}");

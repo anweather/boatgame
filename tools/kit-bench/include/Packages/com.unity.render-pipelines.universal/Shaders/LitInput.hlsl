@@ -313,7 +313,7 @@ half4 UniversalFragmentPBR(InputData i, SurfaceData s)
     Light sun = GetMainLight(i, half4(1.0, 1.0, 1.0, 1.0), ao);
     half3 color = GlobalIllumination(b, i.bakedGI, ao.indirectAmbientOcclusion * BenchSkyOpen(i.positionWS, i.normalWS), i.normalWS, i.viewDirectionWS) + s.emission;
     if (IsMatchingLightLayer(sun.layerMask, GetMeshRenderingLayer())) color += LightingPhysicallyBased(b, b, sun, i.normalWS, i.viewDirectionWS, 0.0, false);
-    color += BenchLampLight(i.positionWS, i.normalWS, b.diffuse) * ao.indirectAmbientOcclusion;
+    color += BenchLampLight(i.positionWS, i.normalWS, b.diffuse) * ao.directAmbientOcclusion;
     return half4(BenchHazed(color, i.positionWS), s.alpha);
 }
 

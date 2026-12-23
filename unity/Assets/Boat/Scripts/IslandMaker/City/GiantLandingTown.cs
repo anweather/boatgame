@@ -164,10 +164,7 @@ public static class GiantLandingTown
     static KitRecipe ClimbKnot(int seed, Func<float, float, float> low)
     {
         var r = Recipe("a play thing: climb", seed, out var g);
-        Whole(g, () => GiantGrowth.Fist(g, Vector3.up * (low(0f, 0f) + 0.82f), 0.88f, seed));
-        g.shown = GrownShown.Plain;
-        CapGrowth.Boulder(g, Vector3.up * (low(0f, 0f) + 0.75f), Vector3.one * 0.85f, 0f, seed, Great);
-        g.shown = GrownShown.Always;
+        GiantGrowth.Knot(g, Vector3.up * (low(0f, 0f) + 0.82f), 0.88f, seed);
         CapGrowth.Boulder(g, Vector3.up * low(0f, 0f), V(1.05f, 0.2f, 1f), 0f, seed, Barnacle);
         return r;
     }
@@ -398,7 +395,7 @@ public static class GiantLandingTown
         {
             Pole(g, low, s * half, 0f, V(s * (half - 0.4f), low(s * half, 0f) + 5.2f, 0f), 0.15f, 3);
             Pole(g, low, s * (half + 1.3f), 0f, V(s * (half - 0.35f), low(s * half, 0f) + 3.6f, 0f), 0.09f, 4);
-            Whole(g, () => GiantGrowth.Fist(g, V(s * half, low(s * half, 0f) + 0.75f, 0f), 0.75f, 5 + (int)s));
+            GiantGrowth.Knot(g, V(s * half, low(s * half, 0f) + 0.75f, 0f), 0.75f, 5 + (int)s);
             GiantGrowth.Lamp(r, g, V(s * 1.9f, low(0f, 0f) + 4.6f, 0f), 0.5f, 0.26f);
         }
         float up = low(0f, 0f);
@@ -465,7 +462,9 @@ public static class GiantLandingTown
         At(new Vector2(278.6f, 166.8f), 100f, 1.4f, InnTable);
         At(new Vector2(273.6f, 167.8f), 80f, 1.4f, InnTable);
         At(new Vector2(293.6f, 151.6f), 10f, 1.4f, InnTable);
-        foreach (var (x, z, turn) in new[] { (270.6f, 266.4f, 225f), (261.6f, 270.6f, 150f), (280.6f, 147.4f, 130f), (314f, 296f, 315f), (315f, 304.4f, 215f), (154.6f, 272.6f, 180f), (217f, 304f, 200f), (274.8f, 226f, 280f) }) At(new Vector2(x, z), turn, 0.9f, Seat);
+        foreach (var (x, z, turn) in new[] { (270.6f, 266.4f, 225f), (261.6f, 270.6f, 150f), (279.6f, 149.8f, 130f), (314f, 296f, 315f), (315f, 304.4f, 215f), (154.6f, 272.6f, 180f), (217f, 304f, 200f), (274.8f, 226f, 280f) }) At(new Vector2(x, z), turn, 0.9f, Seat);
+        At(new Vector2(301f, 304.4f), 180f, 1.1f, (k, _) => GiantLandingYards.Drummed(k));
+        At(new Vector2(272.6f, 262.6f), 270f, 1f, (k, _) => GiantLandingYards.Drummed(k));
         var fold = p.Way(GiantLanding.FoldName).line;
         foreach (float along in new[] { 4.2f, CapLanding.LengthOf(fold) - 7f })
         {
@@ -485,7 +484,7 @@ public static class GiantLandingTown
         switch (o.name)
         {
             case "the Lap":
-                at(On(250f, 3.6f), turn + 90f, 1.6f, GiantLandingYards.Swing);
+                at(On(190f, 3.4f), turn + 90f, 1.6f, GiantLandingYards.Swing);
                 at(On(35f, 3.7f), turn, 2f, GiantLandingYards.Bouncing);
                 break;
             case "the Slide":

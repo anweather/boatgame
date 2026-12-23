@@ -66,24 +66,52 @@ public static class GiantLandingWorks
         return s.all;
     }
 
-    static void Beast(Site s)
+    public static KitRecipe Eye(Func<Vector2, float> height, float open = 0f, float looks = 0f)
     {
         var lid = GiantLandingGround.Lid;
         var mid = lid[lid.Length / 2];
         var r = Recipe("the shut eye", 1);
-        var g = new Grown(r) { thrifty = true };
-        Vector3 Local(Vector2 q, float up) => new(q.x - mid.x, s.height(q) - s.height(mid) + up, q.y - mid.y);
-        g.Tube(lid.Select(q => Local(q, 0.15f)).ToArray(), t => 0.2f + 0.62f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.04f + 0.92f * t)), 10, (_, _) => CityLooks.HideDark);
+        var g = new Grown(r) { thrifty = open <= 0f };
+        Vector3 Local(Vector2 q, float up) => new(q.x - mid.x, height(q) - height(mid) + up, q.y - mid.y);
+        float Along(Vector2 q) => Mathf.Clamp01((q.x - lid[0].x) / (lid[^1].x - lid[0].x));
+        Vector2 Raised(Vector2 q) => q + new Vector2(0f, 6.6f * open * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Along(q))), 0.75f));
+        g.Tube(lid.Select(q => Local(Raised(q), 0.15f + 0.55f * open)).ToArray(), t => 0.2f + 0.62f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.04f + 0.92f * t)), 10, (_, _) => CityLooks.HideDark);
         foreach (float off in new[] { 5.6f, 7.6f })
-            g.Tube(lid.Skip(2).SkipLast(2).Select(q => Local(q + new Vector2(0f, off * Mathf.Sqrt(Mathf.Max(0f, 1f - Mathf.Pow((q.x - mid.x) / 21f, 2f)))), -0.1f)).ToArray(), t => (0.62f - 0.04f * off) * Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.02f + 0.96f * t)), 8, (_, _) => CityLooks.HideDark);
+            g.Tube(lid.Skip(2).SkipLast(2).Select(q => Local(q + new Vector2(0f, (off + 2.6f * open) * Mathf.Sqrt(Mathf.Max(0f, 1f - Mathf.Pow((q.x - mid.x) / 21f, 2f)))), -0.1f)).ToArray(), t => (0.62f - 0.04f * off) * Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.02f + 0.96f * t)), 8, (_, _) => CityLooks.HideDark);
         for (int k = 0; k < 13; k++)
         {
-            var q = CapLanding.At(lid, CapLanding.LengthOf(lid) * (0.06f + 0.88f * k / 12f), out _);
+            var q = Raised(CapLanding.At(lid, CapLanding.LengthOf(lid) * (0.06f + 0.88f * k / 12f), out _));
             float side = (k - 6f) / 6f, long_ = 3.4f - 0.9f * Mathf.Abs(side);
-            var foot = Local(q, 0.1f);
-            g.Tube(new[] { foot, foot + new Vector3(0.45f * side * long_, -0.42f * long_, -0.55f * long_), foot + new Vector3(0.9f * side * long_, -0.55f * long_, -1f * long_) }, t => 0.27f * (1f - 0.85f * t), 6, (_, _) => CityLooks.HideDark);
+            var foot = Local(q, 0.1f + 0.55f * open);
+            g.Tube(new[] { foot, foot + new Vector3(0.45f * side * long_, (-0.42f + 0.62f * open) * long_, -0.55f * long_), foot + new Vector3(0.9f * side * long_, (-0.55f + 1.1f * open) * long_, -1f * long_) }, t => 0.27f * (1f - 0.85f * t), 6, (_, _) => CityLooks.HideDark);
         }
-        s.PutAt(r, s.On(mid));
+        if (open <= 0f) return r;
+        g.Tube(lid.Select(q => Local(q, 0.1f)).ToArray(), t => 0.12f + 0.36f * Mathf.Sin(Mathf.PI * t), 8, (_, _) => CityLooks.HideDark);
+        float wide = lid[^1].x - lid[0].x;
+        const int across = 150, up = 34;
+        Vector3 Ball(int i, int j)
+        {
+            float u = i / (float)across, v = j / (float)up;
+            var q = CapLanding.At(lid, CapLanding.LengthOf(lid) * u, out _);
+            Vector3 low = Local(q, 0.05f), high = Local(Raised(q), 0.1f + 0.5f * open);
+            float bulge = Mathf.Sin(Mathf.PI * u) * open;
+            return Vector3.Lerp(low, high, v) + new Vector3(0f, 0.55f, -1f) * (1.1f * bulge * Mathf.Sin(Mathf.PI * (0.12f + 0.76f * v))) + Vector3.up * 0.25f * open;
+        }
+        string Look(int i, int j)
+        {
+            var p = Ball(i, j);
+            float x = p.x - looks * wide * 0.5f, y = (j + 0.5f) / up - 0.52f, off = new Vector2(x, y * 6.6f * EyeTall(open)).magnitude;
+            return Mathf.Abs(x) < 0.75f && Mathf.Abs(y) < 0.46f ? CityLooks.HideDark : off < 3.1f ? CityLooks.OchreBoard : off < 3.7f ? CityLooks.RedBoard : CityLooks.ScaleInner;
+        }
+        foreach (bool turned in new[] { false, true }) g.Sheet(across, up, Ball, Look, false, turned);
+        return r;
+    }
+
+    static float EyeTall(float open) => 0.55f + 0.45f * open;
+
+    static void Beast(Site s)
+    {
+        s.PutAt(Eye(s.height), s.On(GiantLandingGround.Lid[GiantLandingGround.Lid.Length / 2]));
         Ear(s, new Vector2(166f, 246f));
         Fin(s);
         var nose = new Vector2(31.5f, 243f);
@@ -360,9 +388,7 @@ public static class GiantLandingWorks
         {
             var r = Recipe("a great knot", number);
             var g = new Grown(r) { shown = GrownShown.Whole };
-            GiantGrowth.Fist(g, Vector3.up * up, reach, number);
-            g.shown = GrownShown.Plain;
-            GiantGrowth.Fist(g, Vector3.up * up, reach, number, false);
+            GiantGrowth.Knot(g, Vector3.up * up, reach, number);
             g.shown = GrownShown.Always;
             CapGrowth.Boulder(g, Vector3.zero, new Vector3(reach * 1.15f, 0.25f, reach * 1.1f), 30f * number, number, GiantGrowth.Barnacle);
             for (int k = 0; k < 5; k++) GiantGrowth.KnottedCord(g, new Vector3(Mathf.Cos(1.3f * k) * reach * 0.95f, up + 0.1f, Mathf.Sin(1.3f * k) * reach * 0.95f), 0.5f + 0.2f * (k % 3), 3, number + k);
@@ -589,7 +615,7 @@ public static class GiantLandingWorks
         var set = new List<Vector2>();
         foreach (var w in s.p.ways)
         {
-            float every = w.kind switch { GiantWay.Arm => 12f, GiantWay.Girth => 16f, GiantWay.Spine => 12f, GiantWay.Nape => 12f, GiantWay.Climb => 11f, GiantWay.Ledge => 17f, GiantWay.Fold => 14f, GiantWay.Hand => 16f, _ => 0f };
+            float every = w.kind switch { GiantWay.Arm => 12f, GiantWay.Girth => 16f, GiantWay.Spine => 12f, GiantWay.Nape => 12f, GiantWay.Climb => 11f, GiantWay.Ledge => 12f, GiantWay.Fold => 14f, GiantWay.Hand => 16f, _ => 0f };
             if (every <= 0f) continue;
             float length = CapLanding.LengthOf(w.line);
             for (float d = every * 0.45f; d < length; d += every, n++)
@@ -644,11 +670,17 @@ public static class GiantLandingWorks
     {
         var line = s.p.Way(GiantLanding.FoldName).line;
         int n = 0;
+        bool Within(Vector2 from, Vector2 to) => Enumerable.Range(0, 13).Any(k => s.p.OffWalls(Vector2.Lerp(from, to, k / 12f)) < 0.3f);
         for (float d = 9f; d < 62f; d += 4.3f, n++)
         {
             var on = CapLanding.At(line, d, out var way);
             var side = new Vector2(way.y, -way.x);
             Vector2 a = on + side * (4.4f + 0.8f * U(n, 1, 8951)), b = on - side * (4.4f + 0.8f * U(n, 2, 8951)) + way * (1.4f * (U(n, 3, 8951) - 0.5f));
+            for (int pulled = 0; pulled < 14 && (Within(on, a) || Within(on, b)); pulled++)
+            {
+                if (Within(on, a)) a = Vector2.Lerp(a, on, 0.09f);
+                if (Within(on, b)) b = Vector2.Lerp(b, on, 0.09f);
+            }
             var r = Recipe("a line over the Fold", 1200 + n);
             var g = new Grown(r) { thrifty = true };
             var foot = s.On(on);
@@ -699,7 +731,7 @@ public static class GiantLandingWorks
             {
                 var at = new Vector2(230f + 0.85f * (i + 0.8f * U(i * 91 + j, 1, 8961)), 82f + 0.85f * (j + 0.8f * U(i * 91 + j, 2, 8961)));
                 float h = s.height(at);
-                if (h < -0.35f || h > 1.7f || U(i * 91 + j, 3, 8961) > 0.5f - 0.2f * h || s.p.Off(at) < 0.4f) continue;
+                if (h < -0.35f || h > 1.7f || U(i * 91 + j, 3, 8961) > 0.3f - 0.12f * h || s.p.Off(at) < 0.4f) continue;
                 n++;
                 var r = Recipe("a crust of barnacles", n);
                 var g = new Grown(r) { shown = GrownShown.Whole };

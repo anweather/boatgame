@@ -242,13 +242,17 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/ConeKit.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/FjordTownKit.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/FjordTownWorks.cs"                  Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/GiantBreath.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantGrowth.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantHousehold.cs"                  Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/GiantHuts.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantKit.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantLandingKit.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantLandingTown.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantLandingWorks.cs"               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantLandingYards.cs"               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/GiantRooms.cs"                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/GiantThings.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/BiomeGrounds.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/CapLandingGround.cs"        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/ClearedGround.cs"           Module="islandmaker" />

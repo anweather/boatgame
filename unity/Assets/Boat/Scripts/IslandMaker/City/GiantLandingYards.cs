@@ -234,7 +234,7 @@ public static class GiantLandingYards
         return r;
     }
 
-    static KitRecipe Drummed(int seed)
+    public static KitRecipe Drummed(int seed)
     {
         var r = Recipe("a turning drum", seed);
         GiantLandingKit.Drum(new Grown(r) { thrifty = true }, Vector3.zero, 1.05f);

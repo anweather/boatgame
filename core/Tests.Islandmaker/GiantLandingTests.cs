@@ -120,7 +120,7 @@ public class GiantLandingTests
     [Test]
     public void NothingIsLeftLyingInAWayOrADoorway()
     {
-        string[] lying = { "a yard thing", "a hung stall", "a pearl lamp", "a curing rack", "a fish line", "a weed line", "a washing line", "a hammock", "a back goat", "a goat hurdle", "a turning drum", "the Lap's swing", "the Lap's bouncing net", "a garland over the market", "a crust of barnacles" };
+        string[] lying = { "a yard thing", "a hung stall", "a pearl lamp", "a curing rack", "a turning drum", "a fish line", "a weed line", "a washing line", "a hammock", "a back goat", "a goat hurdle", "a play thing: swing", "a play thing: net", "a garland over the market", "a crust of barnacles" };
         var pontoon = plan.Way(GiantLanding.QuayName);
         foreach (var kind in lying) Assert.IsTrue(settlement.pieces.Any(p => p.recipe.type == kind), $"no {kind} is laid");
         foreach (var (recipe, corner, _) in settlement.pieces.Where(p => lying.Contains(p.recipe.type)))
@@ -135,6 +135,7 @@ public class GiantLandingTests
     [Test]
     public void EveryBuildingIsEnteredByARealDoorIntoAClearRoom()
     {
+        var faults = new List<string>();
         foreach (var b in plan.buildings)
         {
             var r = Made(b);
@@ -149,9 +150,10 @@ public class GiantLandingTests
                 Assert.GreaterOrEqual(Mathf.Min(room.hi.x - room.lo.x, room.hi.z - room.lo.z), 0.6f, name);
                 foreach (var g in r.grown)
                     foreach (var v in g.vertices)
-                        Assert.IsFalse(v.x > room.lo.x && v.x < room.hi.x && v.z > room.lo.z && v.z < room.hi.z && v.y > room.lo.y + 0.1f && v.y < room.lo.y + KitRecipe.HeadRoom, $"{name}: {g.look} stands in its room at {v}");
+                        if (v.x > room.lo.x && v.x < room.hi.x && v.z > room.lo.z && v.z < room.hi.z && v.y > room.lo.y + 0.1f && v.y < room.lo.y + KitRecipe.HeadRoom) faults.Add($"{name}, room at {room.lo}: {g.look} at {v}");
             }
         }
+        Assert.IsEmpty(faults, $"{faults.Count} stand in a room's clear floor: " + string.Join("; ", faults.GroupBy(f => f.Split(" at (")[0] + f.Split(": ")[1].Split(" at ")[0]).Select(g => $"{g.First()} and {g.Count()}")));
     }
 
     [Test]
@@ -185,7 +187,9 @@ public class GiantLandingTests
         }
         TestContext.Out?.WriteLine($"the quarter: {all} whole, {far} plain");
         Assert.Less(all, 5000000);
-        Assert.Less(far, 1500000);
+        Assert.Less(far, 200000);
+        int rooms = plan.buildings.Sum(b => Made(b).grown.Where(g => g.within).Sum(g => g.triangles.Count / 3));
+        TestContext.Out?.WriteLine($"of the whole, {rooms} are in its rooms, drawn only near");
     }
 
     [Test]
