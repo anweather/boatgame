@@ -551,7 +551,7 @@ Shader "Boat/Sea"
                 float lowSun = 1.0 - saturate(light.direction.y / 0.1);
                 half3 glint = lerp(sun, dot(sun, half3(0.3, 0.6, 0.1)) * half3(1.0, 1.0, 1.02), 0.7 * wideness * (1.0 - lowSun));
                 half3 glinted = glint * min(lerp(4.0, 11.0, wideness) * facets * seenBoth * (0.02 + 0.98 * pow(1.0 - lh, 5.0)) * nl, 60.0) * direct;
-                [branch] if (blue > 0.0) color = lerp(color + glinted, BlueGlint(color, glinted, light.direction.y), blue);
+                [branch] if (blue > 0.0) color = lerp(color + glinted, BlueGlint(color, glinted, dot(n, v), light.direction.y), blue);
                 else color += glinted;
 
                 for (int f = 0; f < 4; f++)
