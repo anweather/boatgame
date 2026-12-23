@@ -29,6 +29,7 @@ public sealed class HomeStormShown : MonoBehaviour
     readonly Set[] between = new Set[3];
     readonly List<Hauled> canoes = new();
     KitMesh far;
+    Transform fromAfar;
     readonly List<Collider> oldSolids = new();
     readonly List<(Collider solid, int house)> ofHouses = new();
     readonly List<Transform> gone = new();
@@ -153,10 +154,8 @@ public sealed class HomeStormShown : MonoBehaviour
         group.localReferencePoint = new Vector3(at.x, storm.plan.site.level, at.y);
         group.size = 60f;
         blocks.gameObject.SetActive(false);
-        far2 = blocks;
+        fromAfar = blocks;
     }
-
-    Transform far2;
 
     void Found()
     {
@@ -191,7 +190,7 @@ public sealed class HomeStormShown : MonoBehaviour
         if (!instead)
         {
             instead = true;
-            far2.gameObject.SetActive(true);
+            fromAfar.gameObject.SetActive(true);
             village.Without(gone, transform);
         }
         float share = Mathf.SmoothStep(1f, 0f, (since - hauls) / HaulsFor);
@@ -213,7 +212,7 @@ public sealed class HomeStormShown : MonoBehaviour
         if (now != lastBetween && deck != null)
         {
             deck.sharedMesh = now == 0 ? deckWas : deckOpen;
-            if (village.GetComponent<VillageStandIns>() is { } merged) merged.Again(new[] { transform }, village.Fire);
+            village.MergedAgain(transform);
         }
         lastBetween = now;
         if (now == 0 || !GameClock.Reached(nextFell)) return;
@@ -250,7 +249,7 @@ public sealed class HomeStormShown : MonoBehaviour
         if (deck != null && deckWas != null) deck.sharedMesh = deckWas;
         foreach (var t in gone) Active(t, true);
         if (lamps != null) Active(lamps, true);
-        if (instead && village != null && village.GetComponent<VillageStandIns>() is { } merged) merged.Again(new[] { transform }, village.Fire);
+        if (instead && village != null) village.MergedAgain(transform);
         if (deckOpen != null) Destroy(deckOpen);
         Destroy(gameObject);
     }

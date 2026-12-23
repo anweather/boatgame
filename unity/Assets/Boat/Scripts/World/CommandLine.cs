@@ -273,7 +273,7 @@ public static class CommandLine
         new("-storm-in", "sky", "unset: the weather's own"),
         new("-storm-line", "sky", "off", "#1293"),
         new("-storm-line-only", "sky", "off", "#1293"),
-        new("-storm-over-home", "city", "off: the great storm comes over home as weather only and leaves the village as it was (a number after it: begun at the start of the game, so many minutes of play before it strikes; 0 or less, so many after)"),
+        new("-storm-over-home", "city", "off: the great storm comes over home as weather only and leaves the village as it was (a number after it: its signs begun at the start and the clock moved to so many minutes before it strikes; under 0, after)"),
         new("-storm-village", "player", "unset: no storm brought (a lead of 600 s when given)"),
         new("-sunset-blue", "sky", "off: the low sun's sky and darks as before (a number after it: the strength, 1 when none)", "#1549"),
         new("-talk", "city", "off: the home village's people say nothing (it needs -people too; #1567)"),

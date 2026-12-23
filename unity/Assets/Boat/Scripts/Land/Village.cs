@@ -252,7 +252,12 @@ public partial class Village : MonoBehaviour
     {
         foreach (var t in gone)
             if (t != null) t.gameObject.SetActive(false);
-        if (GetComponent<VillageStandIns>() is { } merged) merged.Again(new[] { glow, instead }, Fire);
+        MergedAgain(instead);
+    }
+
+    public void MergedAgain(Transform instead)
+    {
+        if (GetComponent<VillageStandIns>() is { } merged) merged.Again(new[] { glow, instead }, new[] { storm, calm }, Fire);
     }
 
     static bool Merged => !VillageLevels.Off && BuildingKit.Instance != null;

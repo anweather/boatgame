@@ -31,7 +31,7 @@ public class VillageStandIns : MonoBehaviour
         return s;
     }
 
-    public void Again(IReadOnlyList<Transform> leftOut, Vector3 fire)
+    public void Again(IReadOnlyList<Transform> leftOut, IReadOnlyList<Transform> apart, Vector3 fire)
     {
         foreach (var r in parts)
             if (r != null) r.enabled = true;
@@ -40,7 +40,7 @@ public class VillageStandIns : MonoBehaviour
         foreach (var list in new[] { whole, plain, block, apartDrawn, parts, grouped }) list.Clear();
         Parts = WholeTriangles = PlainTriangles = BlockTriangles = 0;
         keptFov = -1f;
-        Build(leftOut, System.Array.Empty<Transform>(), new Dictionary<Material, VillageLevels.Shape>(), fire, null, null);
+        Build(leftOut, apart, new Dictionary<Material, VillageLevels.Shape>(), fire, null, null);
     }
 
     static bool Under(Transform t, IReadOnlyList<Transform> roots)

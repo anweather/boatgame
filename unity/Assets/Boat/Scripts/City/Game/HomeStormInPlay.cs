@@ -7,7 +7,7 @@ using UnityEngine;
 public sealed class HomeStormInPlay : MonoBehaviour
 {
     public const int MorningRow = 418, BeginsRow = 419;
-    public const float TellsEvery = 5f, FoundWithin = 60f, LooksEvery = 5f, JustBegun = 8f;
+    public const float TellsEvery = 5f, FoundWithin = 60f, LooksEvery = 5f, JustBegun = 8f, ComeDownIn = 170f;
 
     public static HomeStormInPlay Instance { get; private set; }
 
@@ -28,7 +28,7 @@ public sealed class HomeStormInPlay : MonoBehaviour
         if (!HomeStorm.On || !HomeVillageLaid.Made || Instance != null || Islands.Instance == null) return;
         Instance = new GameObject("The great storm over home").AddComponent<HomeStormInPlay>();
         DontDestroyOnLoad(Instance.gameObject);
-        MenuRows.Place(BeginsRow, false, add => add("The great storm: its signs begin", () => StrikesIn(-1f)));
+        MenuRows.Place(BeginsRow, false, add => add("The great storm: its signs begin", () => TheSignsBegin()));
         MenuRows.Place(MorningRow, false, add =>
         {
             add("The great storm: strikes in 5 minutes", () => StrikesIn(5f));
@@ -91,20 +91,21 @@ public sealed class HomeStormInPlay : MonoBehaviour
 
     public static void StrikesIn(float minutes)
     {
-        var pace = RuiningStorm.Without(Pace.Settings);
-        double signs = RuiningStorm.RuinSignDays.byDefault * pace.DaySeconds, strikes = minutes < 0f ? GameClock.World + signs : GameClock.World + minutes * 60.0;
-        double begun = System.Math.Max(1.0, strikes - signs);
-        pace[RuiningStorm.RuinDay] = (float)(begun / pace.DaySeconds);
-        pace[RuiningStorm.RuinSignDays] = (float)((strikes - begun) / pace.DaySeconds);
+        var pace = TheSignsBegin();
+        GameClock.MoveWorldTo(RuiningStorm.OverheadAt(pace) - minutes * 60.0);
+    }
+
+    static PaceSettings TheSignsBegin()
+    {
+        var pace = HomeStorm.Timed(RuiningStorm.Begin(RuiningStorm.Without(Pace.Settings), GameClock.World), RuiningStorm.Village(Islands.Instance.seed));
         Instance?.Again();
         Pace.Use(pace);
+        return pace;
     }
 
     public static void TheMorningAfter()
     {
-        var pace = Pace.Settings;
-        float down = RuiningStorm.Over(pace) + HomeVillageRuin.SeaFalls + 170f;
-        StrikesIn(-down / 60f - 0.001f);
+        StrikesIn(-(RuiningStorm.Over(Pace.Settings) + HomeVillageRuin.SeaFalls + ComeDownIn) / 60f);
     }
 
     void Again()
