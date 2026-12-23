@@ -7,7 +7,7 @@ from deck to deck. No seed: every choice is written in `HulkLanding.cs` or is a 
 
 `plan.png`: the plan from above, north up, the open sea to the south. Broadside houses dark brown, high sterns purple, half hulls
 grey-green, lofts blue, the cut hulls rust, the flagship red; a white dot at each door. Hawser Street cream, the quay and finger sand,
-the rows pale grey, the Ring pink, the Squeeze orange, Pump Lane green, the fire plank red, the gangway bright orange, the ways over
+the rows pale grey, the Ring pink, the Squeeze orange, Pump Lane green, the children's rafts bright green, the fire plank red, the gangway bright orange, the ways over
 the decks yellow; pale dots are boats.
 
 ## The pictures
@@ -15,14 +15,16 @@ the decks yellow; pale dots are boats.
 At a person's eye height, 1600 wide, drawn by the kit bench with no Unity, each `-noon` and `-low`: `from-the-sea` (300 m out),
 `landing`, `market`, `hawser-street`, `figurehead-row`, `squeeze` (the narrowest lane), `family` (where a family lives),
 `pump-lane` (the poor), `flagship` (the first whole sight of her), `from-the-lookout` (the highest place one can walk to). `-dusk` for
-the sea, the landing, the market and the Squeeze; `flagship-stern` low and at dusk. **`hawser-street-crest` and `hawser-street-trough` are
+the sea, the landing, the market, Hawser Street and the Squeeze; `flagship-stern`, `swing-raft`, `pool-raft` and `inn-tables` low and at dusk; `north-raft`,
+`rain-sail` and `upwind-walk` low. The rooms are in `insides/` (`insides.md`), the maps in `town/` (`town.md`). **`hawser-street-crest` and `hawser-street-trough` are
 one place with the whole city on a crest and in a trough.** **Look first at `landing-low.jpg` and `hawser-street-low.jpg`.**
 
 ## The five
 
 - **Paths, in order.** The finger, where boats tie up, and **the quay** (6.8 m wide). **Hawser Street** (4.7 m, the only way with red lamp
   posts) in two lengths with a side-step at **the Crossing**, so the flagship is hidden, then shown. **The Ring** (3.7 m) round her.
-  The rows across: **Figurehead Row** (4.4 m, bows on one side, sterns on the other), **Sternlight Row** and **High Stern Row**. Lanes: **the
+  The rows across: **Figurehead Row** (4.4 m, bows on one side, sterns on the other), **Sternlight Row** and **High Stern Row**, their west
+  ends joined by **the Upwind Walk** (2.1 m) past the wreck. Lanes: **the
   Squeeze** (1.8 m, between two ships' sides) and **Pump Lane** (2.3 m, low on the water along the bank). Over them all **the High
   Planks**, from deck to deck and on to the flagship. **The gangway** climbs her side to the market.
 - **Edges.** The outer line of bows with the open water beyond; the moat of dark water round the flagship; the step down to the mud
@@ -49,7 +51,7 @@ own height and heel: the half-sunk lean most, the flagship hardly at all.
 
 ## What checks it
 
-`core/Tests.Islandmaker/HulkLandingTests.cs`: no hull lies on another or in a street; each has water enough, and the half-sunk lie on
+`core/Tests.Islandmaker/HulkLandingTests.cs` (21 tests; the rooms' and the town's in `insides.md` and `town.md`): no hull lies on another or in a street; each has water enough, and the half-sunk lie on
 the bank; every door, every deck and the market is walked to from the finger; hulls differ in height and heel; the brows and deck planks
 reach on a crest and in a trough; nothing is left lying in a walk or on a brow; every kind is entered by a real door into a clear room; a hull's
 skin faces out and is cut at her door; the same twice; triangles counted.
@@ -64,6 +66,10 @@ skin faces out and is cut at her door; the same twice; triangles counted.
 4. **Mending.** Sails as patchwork; doors that open; the half-sunk set down on the bank, nearer their lane; the crest and the trough; dusk.
 5. **From above.** The boards of the rows were found laid the wrong way with gaps, seen only from the lookout, and put right; the flagship's
    stern windows lit and her name carved; washing and pots on the poor hulls. The whole set taken again.
+6. **The insides** (the curator's note). Seen from within for the first time: bare, alike, full of slits. A tight shell and painted lining, stairs
+   to every upper room, 33 homes each furnished by who lives there, and then too dim and too red, so the lamps were set again.
+7. **As a town** (the same note). The sums showed no water, nothing for children, three rows ending at nothing and dark lanes. Rain sails, three rafts, the
+   Upwind Walk, the inn's tables, the watch bell, 23 more lamps. The whole set taken again.
 
 ## What is weak
 
@@ -72,6 +78,6 @@ skin faces out and is cut at her door; the same twice; triangles counted.
 - Sides are flat colour close to: planks show as bands, with no grain or tar.
 - The middle ranks are much alike in size; a really small and a really big hull among them would help.
 - Pump Lane is more open than a poor lane should be: water lies between the half hulls.
-- Rooms are sparse, the deckhouses' doors are drawn shut, and the upper rooms of the high sterns and lofts cannot be entered.
+- The doors up on deck are drawn shut; the rooms' own weak points are in `insides.md`.
 - It stands still: crest and trough are two poses, not a motion.
 - Nothing has been compiled or walked in Unity.

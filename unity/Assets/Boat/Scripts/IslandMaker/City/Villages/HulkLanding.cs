@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 
 // The hulk landing's plan (docs/design/studies/city-from-ground/quarters/hulks/plan.md): the landing quarter of the city of lashed hulks on its own sheltered water: the basin between the two outer hulls where a boat ties up, the quay under the first rank's bowsprits, Hawser Street between ships' sides to the Crossing and on to the Forefoot under the flagship's figurehead, the Ring round her, the rows where one rank's sterns face the next rank's bows, the Squeeze between two hulls, the low lane of the half-sunk, the fire float cut off downwind, and the High Planks from deck to deck. Every hull lies bow to the swell and rides as one body at her own height and heel (HulkStand), the streets as short rafts between; the same plan on a crest and in a trough of a low swell (HulkSwell). No seed: every choice is written here or is a fixed hash of a name.
-public enum HulkWayKind { Quay, Street, Ring, Row, Lane, Squeeze, Low, Fire, Door, Gangway, Deck, Bridge }
+public enum HulkWayKind { Quay, Street, Ring, Row, Lane, Squeeze, Low, Fire, Green, Door, Gangway, Deck, Bridge }
 
 public sealed class HulkWay
 {
@@ -79,8 +79,28 @@ public readonly struct HulkGate
     }
 }
 
+public enum HulkStandKind { Rain, Bench, Table, Swing, Climb, SeeSaw, Steps, Pool, Fence, Bell }
+
+public readonly struct HulkPlace
+{
+    public readonly HulkStandKind kind;
+    public readonly Vector2 at;
+    public readonly float turn, room;
+    public readonly string way;
+
+    public HulkPlace(HulkStandKind kind, Vector2 at, float turn, float room, string way)
+    {
+        this.kind = kind;
+        this.at = at;
+        this.turn = turn;
+        this.room = room;
+        this.way = way;
+    }
+}
+
 public sealed class HulkLandingPlan
 {
+    public readonly List<HulkPlace> places = new();
     public readonly List<HulkWay> ways = new();
     public readonly List<SettlementBuilding> buildings = new();
     public readonly List<(HulkGate from, HulkGate to, float half)> spans = new();
@@ -119,6 +139,7 @@ public static class HulkLanding
 {
     public const string Key = "hulk-landing", Crest = "hulk-landing-crest", Trough = "hulk-landing-trough";
     public const string QuayName = "the quay", FingerName = "the finger", StreetName = "Hawser Street", RingName = "the Ring", RowName = "Figurehead Row", SternRow = "Sternlight Row", LowName = "Pump Lane", SqueezeName = "the Squeeze", Flag = "the flagship";
+    public const string WalkName = "the Upwind Walk", SwingRaft = "the swing raft", PoolRaft = "the pool raft", NorthRaft = "the north raft";
     public const float QuayUp = 1.15f, StreetUp = 1.3f, LowUp = 0.72f, Swept = 262f;
     public static readonly Vector2 FlagAt = new(300f, 318f);
     static readonly HulkSwell onCrest = new(0.62f, 62f, Swept), inTrough = new(0.62f, 62f, Swept + 31f);
@@ -203,7 +224,30 @@ public static class HulkLanding
         Doors(p);
         High(p);
         Boats(p);
+        Places(p);
         return p;
+    }
+
+    static void Places(HulkLandingPlan p)
+    {
+        void At(HulkStandKind kind, string way, float x, float z, float turn, float room) => p.places.Add(new HulkPlace(kind, V(x, z), turn, room, way));
+        At(HulkStandKind.Rain, QuayName, 300.2f, 208f, 0f, 1.1f);
+        At(HulkStandKind.Rain, RowName, 295.3f, 249.25f, 180f, 0.75f);
+        At(HulkStandKind.Rain, SternRow, 263.6f, 283.7f, 180f, 0.75f);
+        At(HulkStandKind.Rain, SwingRaft, 250.7f, 260.9f, 0f, 1.1f);
+        At(HulkStandKind.Rain, PoolRaft, 331.4f, 268.7f, 180f, 0.9f);
+        At(HulkStandKind.Rain, NorthRaft, 323.8f, 348.9f, 270f, 1.1f);
+        foreach (float x in new[] { 270.6f, 283.6f }) At(HulkStandKind.Table, QuayName, x, 208.05f, 0f, 1.5f);
+        At(HulkStandKind.Table, QuayName, 267.6f, 208.05f, 0f, 1.5f);
+        At(HulkStandKind.Bell, QuayName, 294.6f, 208.3f, 0f, 0.8f);
+        foreach (var (way, x, z, turn) in new[] { (RowName, 283.6f, 249.35f, 180f), (RowName, 306.4f, 249.35f, 180f), ("the Forefoot", 294.2f, 286.2f, 180f), ("the Forefoot", 305.8f, 286.2f, 180f), (WalkName, 252.4f, 239f, 90f), (WalkName, 252.4f, 299f, 90f), (SwingRaft, 251.4f, 268.4f, 270f), (SwingRaft, 251.4f, 264.6f, 270f), (PoolRaft, 339.8f, 265f, 0f), (PoolRaft, 335.4f, 265f, 0f), (NorthRaft, 319f, 355.4f, 135f), (NorthRaft, 318.7f, 350.4f, 90f) })
+            At(HulkStandKind.Bench, way, x, z, turn, 0.8f);
+        At(HulkStandKind.Swing, SwingRaft, 246.4f, 268f, 90f, 1.6f);
+        At(HulkStandKind.Climb, SwingRaft, 246f, 262.6f, 0f, 1.5f);
+        At(HulkStandKind.Pool, PoolRaft, 338.4f, 268.6f, 0f, 1f);
+        At(HulkStandKind.SeeSaw, PoolRaft, 335f, 268.8f, 90f, 0.7f);
+        At(HulkStandKind.Steps, NorthRaft, 323.6f, 354.4f, 0f, 1.2f);
+        At(HulkStandKind.SeeSaw, NorthRaft, 319.4f, 352.8f, 0f, 0.7f);
     }
 
     static void Add(HulkLandingPlan p, string kit, Vector2 at, Vector2 front, float wide, float deep, float floor, float mast, string tone, bool house, bool pipe, bool mirrored, SettlementHousehold who)
@@ -218,14 +262,14 @@ public static class HulkLanding
         W(QuayName, HulkWayKind.Quay, 3.4f, 1.6f, QuayUp, V(254f, 210.6f), V(326f, 210.6f));
         W(FingerName, HulkWayKind.Quay, 1.9f, 1.1f, QuayUp - 0.1f, V(290.4f, 183f), V(290.4f, 207.4f));
         W(StreetName, HulkWayKind.Street, 2.35f, 1.35f, StreetUp, V(290f, 213.8f), V(290f, 245.6f));
-        W(RowName, HulkWayKind.Row, 2.2f, 1.2f, StreetUp, V(255.5f, 247.7f), V(327.4f, 247.7f));
+        W(RowName, HulkWayKind.Row, 2.2f, 1.2f, StreetUp, V(254.4f, 247.7f), V(327.4f, 247.7f));
         W("the upper street", HulkWayKind.Street, 2.35f, 1.35f, StreetUp, V(300f, 249.7f), V(300f, 280.6f));
         W(SqueezeName, HulkWayKind.Squeeze, 0.88f, 0.55f, StreetUp - 0.1f, V(271.9f, 213.8f), V(271.9f, 245.6f));
         W("the upper Squeeze", HulkWayKind.Squeeze, 0.88f, 0.55f, StreetUp - 0.05f, V(274.3f, 249.7f), V(274.3f, 280.6f));
-        W(SternRow, HulkWayKind.Row, 1.9f, 1f, StreetUp + 0.05f, V(258.6f, 282.4f), V(329f, 282.4f));
+        W(SternRow, HulkWayKind.Row, 1.9f, 1f, StreetUp + 0.05f, V(254.4f, 282.4f), V(329f, 282.4f));
         W("the Forefoot", HulkWayKind.Ring, 2.4f, 1.6f, StreetUp + 0.08f, V(293f, 284.4f), V(307f, 284.4f));
         W(RingName, HulkWayKind.Ring, 1.85f, 1.1f, StreetUp + 0.1f, V(287f, 284f), V(287f, 349f), V(292f, 354.4f), V(308f, 354.4f), V(313f, 349f), V(313f, 284f));
-        W("High Stern Row", HulkWayKind.Row, 1.5f, 0.9f, StreetUp + 0.1f, V(254f, 316f), V(285.2f, 316f));
+        W("High Stern Row", HulkWayKind.Row, 1.5f, 0.9f, StreetUp + 0.1f, V(254.4f, 316f), V(285.2f, 316f));
         W("the hatch joint", HulkWayKind.Lane, 1.1f, 0.6f, StreetUp - 0.1f, V(314.8f, 313.9f), V(328.4f, 313.9f));
         W("the walk planks", HulkWayKind.Lane, 1.3f, 0.8f, StreetUp, V(300f, 356.2f), V(300f, 358.6f));
         W(LowName, HulkWayKind.Low, 1.15f, 0.7f, LowUp, V(325.2f, 212f), V(326.8f, 222f), V(325f, 235f), V(327.6f, 247f), V(329.6f, 259f), V(327.4f, 270f), V(330.4f, 282.4f), V(327.2f, 294f), V(329.6f, 305f), V(328.6f, 318f), V(330.6f, 332f), V(327.4f, 343.4f));
@@ -234,6 +278,10 @@ public static class HulkLanding
         W("the fire plank", HulkWayKind.Fire, 0.55f, 0.4f, LowUp + 0.2f, V(328f, 271.2f), V(349.4f, 271.2f));
         W("the fire float", HulkWayKind.Fire, 1.8f, 0.9f, LowUp + 0.35f, V(350.4f, 271.2f), V(364f, 271.2f));
         W("the island causeway", HulkWayKind.Lane, 0.8f, 0.5f, LowUp + 0.4f, V(309.6f, 354.6f), V(318f, 372f), V(322f, 400f), V(326f, 432f), V(327f, 452f));
+        W(WalkName, HulkWayKind.Lane, 1.05f, 0.65f, StreetUp - 0.02f, V(255.6f, 213.8f), V(253.2f, 217.4f), V(253.2f, 247.7f), V(253.2f, 282.4f), V(253.2f, 317.2f));
+        W(SwingRaft, HulkWayKind.Green, 3.9f, 0.6f, StreetUp - 0.05f, V(248.2f, 259.6f), V(248.2f, 270.4f));
+        W(PoolRaft, HulkWayKind.Green, 2.6f, 0.6f, LowUp + 0.03f, V(329f, 267f), V(341f, 267f));
+        W(NorthRaft, HulkWayKind.Green, 3.4f, 0.6f, LowUp + 0.12f, V(321.4f, 347.2f), V(321.4f, 356.4f));
     }
 
     public static float OffPlot(SettlementBuilding b, Vector2 p)
@@ -399,6 +447,25 @@ public static class HulkLanding
         }
         way = Vector2.up;
         return line[0];
+    }
+
+    public static IEnumerable<(HulkWay way, float along, float side, bool red, Vector2 at)> Lamps(HulkLandingPlan p)
+    {
+        int n = 0;
+        foreach (var (name, first, each, red) in new[] { (QuayName, 5f, 12f, false), (FingerName, 1.2f, 9f, true), (StreetName, 2f, 9.6f, true), (RowName, 5f, 11f, false), ("the upper street", 4f, 9.6f, true), (SternRow, 6f, 11f, false), (RingName, 4f, 10.5f, true), ("High Stern Row", 5f, 12f, false), (LowName, 9f, 17f, false), ("the fire float", 3f, 20f, false), ("the island causeway", 12f, 22f, false), (WalkName, 3f, 16f, false), (SqueezeName, 16f, 40f, false), ("the upper Squeeze", 16f, 40f, false), (SwingRaft, 5.4f, 20f, false), (PoolRaft, 7f, 20f, false), (NorthRaft, 4.6f, 20f, false), ("the hatch joint", 7f, 20f, false), ("the north planks", 9f, 20f, false) })
+        {
+            var w = p.Way(name);
+            float length = LengthOf(w.line);
+            for (float s = first; s < length; s += each, n++)
+                foreach (var (moved, turned) in new[] { (0f, 1f), (0f, -1f), (1.2f, 1f), (-1.2f, 1f), (1.2f, -1f), (-1.2f, -1f), (2.4f, 1f), (-2.4f, 1f), (2.4f, -1f), (-2.4f, -1f) })
+                {
+                    float along = Mathf.Clamp(s + moved, 0.3f, length - 0.3f), side = (n % 2 == 0 ? 1f : -1f) * turned;
+                    var at = Along(w.line, along, out var way) + new Vector2(way.y, -way.x) * side * (w.half - (w.half < 1f ? 0.1f : 0.2f));
+                    if (p.OffClear(at) < (w.half < 1f ? 0.12f : 0.15f) || p.OffHulls(at) < (w.half < 1f ? 0f : 0.12f) || p.places.Any(o => Vector2.Distance(o.at, at) < o.room)) continue;
+                    yield return (w, along, side, red, at);
+                    break;
+                }
+        }
     }
 
     public static float Shut(Vector2 p)

@@ -67,6 +67,21 @@ public struct HullHole
     }
 }
 
+public readonly struct HullHatch
+{
+    public readonly float s0, s1, a0, a1;
+
+    public HullHatch(float s0, float s1, float a0, float a1)
+    {
+        this.s0 = Mathf.Min(s0, s1);
+        this.s1 = Mathf.Max(s0, s1);
+        this.a0 = Mathf.Min(a0, a1);
+        this.a1 = Mathf.Max(a0, a1);
+    }
+
+    public bool At(float s) => s > s0 && s < s1;
+}
+
 public static class HulkShapes
 {
     public const string Tar = CityLooks.HullTar, OldTar = CityLooks.HullOldTar, Bleached = CityLooks.HullBleached, Brown = CityLooks.HullBrown, Weed = CityLooks.HullWeed, Red = CityLooks.OldRed, Lamp = CityLooks.OiledLamp;
@@ -201,20 +216,24 @@ public static class HulkShapes
         }
     }
 
-    public static void Deck(Grown g, HullForm h, float from, float to, Func<float, float> level, float plank, Func<int, int, string> look, float inset = 0.06f, float step = 1.6f, bool facingUp = true)
+    public static void Deck(Grown g, HullForm h, float from, float to, Func<float, float> level, float plank, Func<int, int, string> look, float inset = 0.06f, float step = 1.6f, bool facingUp = true, HullHatch? hatch = null, float gap = 0.006f)
     {
-        var at = Stations(h, from, to, step, null);
+        var at = Stations(h, from, to, step, hatch is { } cut ? new[] { new HullHole(0f, (cut.s0 + cut.s1) * 0.5f, (cut.s1 - cut.s0) * 0.5f, 0f, 0f) } : null);
         int half = Mathf.CeilToInt(h.beam * 0.5f / plank);
         for (int k = -half; k < half; k++)
             for (int i = 1; i < at.Count; i++)
             {
                 float a = at[i - 1], b = at[i], ya = level(a), yb = level(b), wa = Mathf.Max(0f, h.Wide(a, ya) - inset), wb = Mathf.Max(0f, h.Wide(b, yb) - inset);
-                float a0 = Mathf.Clamp(k * plank + 0.006f, -wa, wa), a1 = Mathf.Clamp((k + 1) * plank - 0.006f, -wa, wa), b0 = Mathf.Clamp(k * plank + 0.006f, -wb, wb), b1 = Mathf.Clamp((k + 1) * plank - 0.006f, -wb, wb);
-                if (a1 - a0 < 0.01f && b1 - b0 < 0.01f) continue;
-                float jog = 0.012f * U(h.number + 3, k + 60, 9511);
+                float jog = 0.012f * U(h.number + 3, k + 60, 9511), lo = k * plank + gap, hi = (k + 1) * plank - gap;
                 string laid = look(k + half, (i + k * 3) / 4);
                 if (laid == null) continue;
-                Flat(g.Of(laid), h.On(a, ya + jog, a0), h.On(b, yb + jog, b0), h.On(b, yb + jog, b1), h.On(a, ya + jog, a1), facingUp ? h.up : -h.up);
+                foreach (var (l, r) in hatch is { } o && o.At((a + b) * 0.5f) ? new[] { (lo, Mathf.Min(hi, o.a0)), (Mathf.Max(lo, o.a1), hi) } : new[] { (lo, hi) })
+                {
+                    if (r - l < 0.005f) continue;
+                    float a0 = Mathf.Clamp(l, -wa, wa), a1 = Mathf.Clamp(r, -wa, wa), b0 = Mathf.Clamp(l, -wb, wb), b1 = Mathf.Clamp(r, -wb, wb);
+                    if (a1 - a0 < 0.01f && b1 - b0 < 0.01f) continue;
+                    Flat(g.Of(laid), h.On(a, ya + jog, a0), h.On(b, yb + jog, b0), h.On(b, yb + jog, b1), h.On(a, ya + jog, a1), facingUp ? h.up : -h.up);
+                }
             }
     }
 

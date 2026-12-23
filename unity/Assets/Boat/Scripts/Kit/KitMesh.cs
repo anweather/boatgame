@@ -164,13 +164,28 @@ public sealed class KitMesh
             foreach (var s in l.As(leaves)) Add(s, corner, turn, mirrored ? r.frontage : float.NaN);
     }
 
+    static Vector3 MiddleOf(GrownSkin g, int i)
+    {
+        int other = i / 3 % 2 == 0 ? i + 3 : i - 3, shared = 0;
+        Vector3 whole = Vector3.zero, both = Vector3.zero;
+        for (int c = 0; c < 3; c++)
+        {
+            int v = g.triangles[i + c];
+            whole += g.vertices[v];
+            if (other >= g.triangles.Count || v != g.triangles[other] && v != g.triangles[other + 1] && v != g.triangles[other + 2]) continue;
+            both += g.vertices[v];
+            shared++;
+        }
+        return shared == 2 ? both * 0.5f : whole / 3f;
+    }
+
     void Grow(GrownSkin g, Vector3 corner, Quaternion turn, float mirrorFrontage)
     {
         bool mirrored = !float.IsNaN(mirrorFrontage);
         var laid = new Dictionary<string, int[]>();
         for (int i = 0; i < g.triangles.Count; i += 3)
         {
-            string look = g.within ? IndoorLook(g.look, FromADoor(doorsAt, (g.vertices[g.triangles[i]] + g.vertices[g.triangles[i + 1]] + g.vertices[g.triangles[i + 2]]) / 3f)) : g.look;
+            string look = g.within ? IndoorLook(g.look, FromADoor(doorsAt, MiddleOf(g, i))) : g.look;
             var k = Of(look);
             if (!laid.TryGetValue(look, out var at)) laid[look] = at = new int[g.vertices.Count];
             for (int c = 0; c < 3; c++)

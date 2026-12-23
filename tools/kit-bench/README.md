@@ -24,7 +24,7 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
   settlement on its worked test ground from an eye in it (`Meshes/Scene.cs`; x and z the ground's metres, up from the ground
   or the water): whole within 75 m, 15 to 20 s a picture. E.g. the fjord town's street:
   `node tools/kit-bench/bench.mjs scene fjord-town street out/ --eye 375.6,1.7,739 --at 373.6,2.9,800 --fov 62 --sun 34,150`.
-- A scene's light: `--lit 1` lights its lamps (each recipe's glows, the seventy-two nearest) and what glows; `--shade 0.22` is the least of the
+- A scene's light: `--lit 1` lights its lamps (each recipe's glows, the hundred and twelve nearest) and what glows; `--shade 0.22` is the least of the
   sky's light left under a broad cap (`KitRecipe.canopies`); `--haze metres,from`; `--high`, `--low` and `--glow` colour the sky from the
   zenith to the horizon and round the sun; `--whole 75` is how far things are drawn whole; `--fine 1` a quick draft.
 - `scene hulk-landing-crest` and `scene hulk-landing-trough` are `hulk-landing` with the swell lifting and dropping hulls, rafts and water.

@@ -1,11 +1,13 @@
 # The hulk landing (the city of lashed hulks, one quarter from the water)
 
 Made fresh beside the old city code, which is untouched. `plan.md`: the quarter in plain words, its five, its rounds and what is
-weak. `kinds.md`: the six kinds of building against the guide. The pictures stand here, the kinds' sheets in `kinds/`.
+weak. `kinds.md`: the six kinds of building against the guide. `insides.md`: the rooms, and who lives in them. `town.md`: how it works as a town, with
+its key map, where people walk, and every home's walks. The pictures stand here, the kinds' sheets in `kinds/`.
 
 - **Code** (all in `unity/Assets/Boat/Scripts/`): the plan `IslandMaker/City/Villages/HulkLanding.cs`, the ground
   `IslandMaker/City/Grounds/HulkLandingGround.cs`, the kinds `IslandMaker/City/HulkLandingKit.cs`, what stands between them
-  `HulkLandingWorks.cs`, a hull's planks, rails, ropes and sails `HulkShapes.cs`. Ground keys `hulk-landing` (calm water),
+  `HulkLandingWorks.cs`, a hull's planks, rails, ropes and sails `HulkShapes.cs`, the rooms `HulkCabins.cs`, `HulkFurniture.cs` and `HulkHomes.cs`,
+  what the people share `HulkLandingGreens.cs`, the town's sums `HulkTown.cs`. Ground keys `hulk-landing` (calm water),
   `hulk-landing-crest` and `hulk-landing-trough` (the same quarter lifted and dropped by a swell).
 - **The plan sheet:** `dotnet run --project core/Islands -c Release -- hulk-landing <plan.png>`.
 - **A picture:** e.g. the landing in a low sun:
@@ -17,9 +19,10 @@ weak. `kinds.md`: the six kinds of building against the guide. The pictures stan
 2. **Make it move.** Each hull already stands by one place and turn (`HulkLanding.Stand`) and each street is a row of short rafts, so
    both can ride the game's own waves. The crest and trough are two still poses; the brows and deck planks are proved to reach in both.
 3. Give the game what the bench stands in for: the lamps (`KitRecipe.glows`), dark water between the hulls, the smokehouse's smoke.
-4. Walk it: brows, the gangway, the deck planks, the stair round the mast and the ladders have no colliders of their own yet.
-5. Distance levels: 1.59 million triangles whole and 176,000 plain, against 150,000 for a settlement (D53). The street rafts (310,000)
-   and the things in the streets (299,000) come first: both are a few shapes over and over and want instancing.
+4. Walk it: brows, the gangway, the deck planks, the stairs inside and round the mast, and the ladders have no colliders of their own yet.
+5. Distance levels: 2.0 million triangles whole and 178,000 plain, against 150,000 for a settlement (D53). The street rafts (360,000)
+   and the things in the streets (295,000) come first: both are a few shapes over and over and want instancing. The rooms (about 390,000) need
+   drawing only when their door is near.
 
 ## For the user to decide (the guide is not changed)
 
@@ -33,4 +36,5 @@ weak. `kinds.md`: the six kinds of building against the guide. The pictures stan
   has neither.
 - **A causeway to the island** joins the Ring to the beach; the guide does not say how people get ashore.
 - **The five** in the guide's `plan.md` say "not yet": this quarter's could be its first.
+- **Where people get fresh water and children play** was not in the guide: rain caught in sails over butts, and rafts kept for play.
 - **Left for other quarters:** the drowned bell, the great hull (the store), the breaking yard whole (here only one wreck being broken).

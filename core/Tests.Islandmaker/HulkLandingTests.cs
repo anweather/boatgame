@@ -221,4 +221,145 @@ public class HulkLandingTests
             Assert.AreEqual(KindPicture.Fingerprint(KitMesh.Of(settlement.pieces[k].recipe)), KindPicture.Fingerprint(KitMesh.Of(again.pieces[k].recipe)));
         }
     }
+
+    static IEnumerable<SettlementBuilding> Companioned => plan.buildings.Where(b => b.kit is HulkLandingKit.Broadside or HulkLandingKit.HighStern or HulkLandingKit.Loft);
+
+    static List<(Vector3 a, Vector3 b, Vector3 c)> Faces(KitRecipe r, Func<GrownSkin, bool> of)
+    {
+        var all = new List<(Vector3, Vector3, Vector3)>();
+        foreach (var g in r.grown.Where(of))
+            for (int i = 0; i < g.triangles.Count; i += 3) all.Add((g.vertices[g.triangles[i]], g.vertices[g.triangles[i + 1]], g.vertices[g.triangles[i + 2]]));
+        return all;
+    }
+
+    static bool Meets((Vector3 a, Vector3 b, Vector3 c) t, Vector3 from, Vector3 way, float reach)
+    {
+        Vector3 u = t.b - t.a, v = t.c - t.a, p = Vector3.Cross(way, v);
+        float d = Vector3.Dot(u, p);
+        if (Mathf.Abs(d) < 1e-9f) return false;
+        var s = from - t.a;
+        float x = Vector3.Dot(s, p) / d;
+        if (x < -1e-4f || x > 1.0001f) return false;
+        var q = Vector3.Cross(s, u);
+        float y = Vector3.Dot(way, q) / d;
+        if (y < -1e-4f || x + y > 1.0001f) return false;
+        float at = Vector3.Dot(v, q) / d;
+        return at > 0f && at < reach;
+    }
+
+    static (Vector3 foot, Vector3 head) StairOf(SettlementBuilding b)
+    {
+        if (b.kit != HulkLandingKit.Loft) return HulkHomes.StairOf(b, HulkLandingKit.FormOf(b));
+        var (x, foot, up) = HulkHomes.LoftStair;
+        return (new Vector3(x, 0f, foot), new Vector3(x, up, foot + 0.72f * up));
+    }
+
+    [Test]
+    public void EveryShipsUpperRoomIsClimbedToByAStairWithHeadroom()
+    {
+        var struck = new List<string>();
+        foreach (var b in Companioned)
+        {
+            var (foot, head) = StairOf(b);
+            var faces = Faces(Made(b), g => g.shown != GrownShown.Plain);
+            Assert.Greater(head.y - foot.y, 2.2f, b.household.name);
+            var way = new Vector3(head.x - foot.x, 0f, head.z - foot.z).normalized;
+            for (int k = 0; k <= 9; k++)
+            {
+                float t = k / 7f;
+                var at = t <= 1f ? Vector3.Lerp(foot, head, t) : head + way * (0.25f * (k - 7));
+                var near = faces.Where(f => Vector3.Distance(f.a, at) < 5f).ToList();
+                foreach (float side in new[] { -0.2f, 0f, 0.2f })
+                {
+                    var from = at + Vector3.Cross(Vector3.up, way) * side + Vector3.up * 0.24f;
+                    if (near.Any(f => Meets(f, from, Vector3.up, 1.5f))) struck.Add($"{b.household.name}: something hangs over her stair {t:0.0} of the way up");
+                }
+            }
+        }
+        Assert.IsEmpty(struck.Distinct(), string.Join("; ", struck.Distinct()));
+    }
+
+    [Test]
+    public void NoSlitOfDaylightShowsInARoom()
+    {
+        var open = new List<string>();
+        foreach (var b in plan.buildings.Where(b => b.kit is not (HulkLandingKit.HalfSunk or HulkLandingKit.Loft)))
+        {
+            var r = Made(b);
+            var h = HulkLandingKit.FormOf(b);
+            var door = r.doors[0];
+            var room = r.rooms[0];
+            var eyes = new List<Vector3> { new((room.lo.x + room.hi.x) * 0.5f, 1.55f, (room.lo.z + room.hi.z) * 0.5f) };
+            if (b.kit is HulkLandingKit.HighStern or HulkLandingKit.Broadside)
+            {
+                var head = StairOf(b).head;
+                eyes.Add(head + Vector3.up * 1.4f + (b.kit == HulkLandingKit.HighStern ? new Vector3((b.wide * 0.5f - head.x) * 0.8f, 0f, -0.6f) : new Vector3(0f, 0f, 0.35f)));
+            }
+            var shell = Faces(r, g => g.shown != GrownShown.Plain);
+            foreach (var eye in eyes)
+            {
+                int slits = 0;
+                Vector3 seen = default;
+                const int rays = 700;
+                for (int k = 0; k < rays; k++)
+                {
+                    float y = 1f - 2f * (k + 0.5f) / rays, w = Mathf.Sqrt(1f - y * y), a = 2.399963f * k;
+                    var way = new Vector3(w * Mathf.Cos(a), y, w * Mathf.Sin(a));
+                    var out_ = Mathf.Abs(way.z) < 1e-4f ? default : eye + way * ((door.at.z - eye.z) / way.z);
+                    if (eye.y < 2.2f && way.z * (door.at.z - eye.z) > 0f && Mathf.Abs(out_.x - door.at.x) < door.wide * 0.5f + 0.3f && out_.y > -0.4f && out_.y < 2.6f) continue;
+                    if (shell.Any(f => Meets(f, eye, way, 14f))) continue;
+                    slits++;
+                    seen = way;
+                }
+                if (slits > 0) open.Add($"{b.household.name} from {eye}: {slits} rays get out, one by {seen}");
+            }
+        }
+        Assert.IsEmpty(open, string.Join("; ", open));
+    }
+
+    [Test]
+    public void EveryoneLivesInTheirOwnWay()
+    {
+        var lived = plan.buildings.Where(b => b.kit is HulkLandingKit.Broadside or HulkLandingKit.HighStern or HulkLandingKit.HalfSunk).Select(b => b.household.name).ToList();
+        Assert.That(HulkHomes.Named, Is.EquivalentTo(lived));
+        var ways = lived.Select(n => HulkHomes.Of(n)).ToList();
+        Assert.AreEqual(ways.Count, ways.Select(w => w.trade).Distinct().Count(), "each its own trade's things");
+        Assert.AreEqual(ways.Count, ways.Select(w => (w.paint, w.hearth, w.table, w.bed, w.order, w.upper, w.trade)).Distinct().Count());
+        Assert.Greater(ways.Select(w => (w.paint, w.hearth, w.table, w.bed, w.upper)).Distinct().Count(), ways.Count - 4, "even with their trades set aside");
+    }
+
+    [Test]
+    public void ItWorksAsATown()
+    {
+        var town = new HulkTown(plan);
+        Assert.That(HulkTown.Homes, Is.EquivalentTo(HulkHomes.Named));
+        foreach (var w in town.Walks())
+        {
+            Assert.Less(w.water, 100f, $"{w.home} carries water {w.water:0} m");
+            Assert.Less(w.raft, 100f, $"{w.home} is {w.raft:0} m from a children's raft");
+            Assert.Less(w.market, 160f, $"{w.home} is {w.market:0} m from the market");
+            Assert.Less(w.work, 200f, $"{w.home} is {w.work:0} m from its work");
+        }
+        Assert.Less(HulkTown.Homes.Count(h => HulkTown.Of(h).work == "home"), HulkTown.Homes.Count() / 3f, "fewer than a third work at home");
+        Assert.Less(town.Light(w => w.kind == HulkWayKind.Street || w.name == HulkLanding.QuayName, 7.5f).farthest, 8f, "the main street is lit from lamp to lamp");
+        Assert.Greater(town.Light(w => w.Afloat && w.name != "the island causeway", 12.5f).lit, 0.95f);
+        Assert.Greater(town.Seen().sail, 0.75f, "the flagship's mark sail is seen from most of the ways");
+        var worth = new[] { HulkLanding.FingerName, "the pickers' planks", "the fire float", "the island causeway", HulkLanding.SwingRaft, HulkLanding.PoolRaft, HulkLanding.NorthRaft };
+        Assert.IsEmpty(town.DeadEnds().Where(e => !worth.Any(e.StartsWith)), "a way ends at nothing");
+        var noon = town.Flow("noon");
+        int Most(string way) => noon.Where(f => town.on[f.Key.Item1].name == way).Select(f => f.Value).DefaultIfEmpty().Max();
+        Assert.Greater(Most(HulkLanding.StreetName), Most(HulkLanding.SqueezeName), "the main street is the way most go");
+        Assert.Greater(Most(HulkLanding.StreetName), Most(HulkLanding.LowName));
+    }
+
+    [Test]
+    public void SharedThingsStandClearOfEachOtherOnTheirOwnWays()
+    {
+        foreach (var o in plan.places)
+        {
+            Assert.Less(SettlementSums.Nearest(plan.Way(o.way).line, o.at, out _), plan.Way(o.way).half, $"{o.kind} at {o.at} stands off {o.way}");
+            foreach (var other in plan.places)
+                if (other.at != o.at) Assert.Greater(Vector2.Distance(o.at, other.at), 0.8f * Mathf.Max(o.room, other.room), $"{o.kind} at {o.at} and {other.kind} at {other.at}");
+        }
+    }
 }

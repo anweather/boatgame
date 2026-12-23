@@ -14,7 +14,7 @@ bleached ones never tarred, so ships side by side can be told apart.
 | a longship 15.2 m long, 3.2 m wide, 4.5 m high | changed: a ship's hull 21 to 27 m long, high enough for a room below deck |
 | a deckhouse of worn planks under a tarred roof | yes, on most |
 | a plank from the street to her stern | changed: a brow to a door cut in her side, for she lies along the street |
-| two floors | yes: the room below, the deck and its house above; no stair joins them inside |
+| two floors | yes: the room below and the deckhouse above, a stair between them inside |
 
 Ours: gunports for windows, their lids propped as shutters; masts whole, stumped or gone.
 
@@ -70,6 +70,7 @@ Ours: a stair round her mainmast to the maintop, 18.6 m over the water, the high
 
 ## What each costs (triangles whole, plain)
 
-Broadside houses 302,000 and 43,000; high sterns 318,000 and 50,000; half hulls 45,000 and 7,300; lofts 38,000 and 7,000; cut hulls
-14,000 and 4,300; the flagship 92,000 and 22,000. The street rafts 310,000 and 2,100; things in the streets 299,000 and none; street
-lamps 43,000 and 10,000; lashings and fenders 69,000 and none; boats 25,000 and 900. The quarter: 1,591,000 and 176,000.
+Broadside houses 438,000 and 41,000; high sterns 412,000 and 48,000; half hulls 57,000 and 7,300; lofts 74,000 and 7,000; cut hulls
+20,000 and 4,300; the flagship 106,000 and 22,000. About 390,000 of the whole is their rooms, none of the plain. The street rafts 360,000 and
+2,400; things in the streets 295,000 and none; street lamps 62,000 and 15,000; lashings and fenders 69,000 and none; what is shared 34,000 and 900; boats 25,000
+and 900. The quarter: 1,997,000 and 178,000.
