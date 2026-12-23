@@ -1,4 +1,4 @@
-// The by-hand islands' pictures (#1625): `node core/Experiments/E1625/pictures.mjs <folder> [--draft] [--only sail:beach,door] [--at-once 3]` draws each island's seven views through the sea bench (tools/sea-bench, its machine set up as its README says) and its map; tools/make/by-hand.py letters them and lays the sheets. A view is where the eye stands (east, up from the ground or the sea, north), what it looks at (its height from the sea), the lens and the hour.
+// The by-hand islands' pictures (#1625): `node core/Experiments/E1625/pictures.mjs <folder> [--draft] [--only sail:beach,door] [--at-once 3]` draws each island's seven views, and the steps of coming home to the Evening Door (coming) through the sea bench (tools/sea-bench, its machine set up as its README says) and its map; tools/make/by-hand.py letters them and lays the sheets. A view is where the eye stands (east, up from the ground or the sea, north), what it looks at (its height from the sea), the lens and the hour; once the sun is down the game takes its disc out of the sky, which the bench must be told (set).
 import { execFile } from 'node:child_process';
 import { mkdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -36,7 +36,20 @@ export const views = {
     camp: { eye: [262, 1.7, 26], at: [120, 46, 190], fov: 66, hour: 9.6, with: 'ship people:246,42 people:245,43.4 people:252,60' },
     high: { eye: [-316, 1.7, -22], at: [-700, 60, 150], fov: 66, hour: 17.2, with: 'people:-324,-8 people:-324.4,-9.6' },
   },
+  coming: {
+    dawn: { eye: [-8000, 6.1, -10], at: [0, 130, -10], fov: 22, hour: 5.99, with: 'afloat' },
+    dawnbare: { eye: [-8000, 6.1, -10], at: [0, 500, -10], fov: 60, hour: 5.99, with: 'afloat ship:90,0.9,3.22,9.4' },
+    near: { eye: [-2300, 6.1, 40], at: [0, 95, -5], fov: 40, hour: 15.6, with: 'afloat' },
+    under: { eye: [-349, 6.75, -11.2], at: [-262, 58, -9], fov: 80, hour: 16.4, with: 'afloat ship:90,-1.2,3.85,-10.6' },
+    opening: { eye: [-236, 6.1, -12], at: [240, 60, 26], fov: 66, hour: 16.6, with: 'afloat ship:90,0.9,3.22,9.4' },
+    beach: { eye: [203, 1.4, -4], at: [268, 9, -44], fov: 64, hour: 16.8, with: 'afloat day:0.02' },
+    fire: { eye: [-262, 6.1, -14], at: [266, 26, -44], fov: 22, hour: 18.3, with: 'afloat day:0.1', set: '_SunDisc=0' },
+    evening: { eye: [331, 5.2, -24], at: [-300, 62, -8], fov: 62, hour: 17.76, with: 'day:24 ship' },
+    smoke: { eye: [-700, 6.1, -10], at: [0, 95, -10], fov: 40, hour: 9.5, with: 'afloat day:24 ship:90,0.9,3.22,9.4' },
+  },
 };
+
+const lands = { coming: 'door' };
 
 const env = { ...process.env, PATH: `/opt/dotnet:${process.env.PATH}` }, most = { cwd: root, env, maxBuffer: 1 << 26 };
 
@@ -44,8 +57,8 @@ async function drawn(folder, island, name, draft) {
   const v = views[island][name], land = join(folder, `land-${island}-${name}`), out = join(folder, `${island}-${name}.png`);
   mkdirSync(land, { recursive: true });
   try {
-    await run('dotnet', [join(here, 'bin/Release/net8.0/e1625.dll'), 'land', island, land, ...v.eye.map(String), ...v.at.map(String), v.with ?? ''], most);
-    await run('node', ['tools/sea-bench/bench.mjs', 'draw', '--land', land, '--out', out, '--fov', String(v.fov), '--hour', String(v.hour), '--weather', 'humidity=0.35,wind=2', '--foam', 'held', '--still', '200', '--size', draft ? '720x405' : '1600x900', '--fine', draft ? '1' : '2', '--frames', draft ? '12' : '40'], most);
+    await run('dotnet', [join(here, 'bin/Release/net8.0/e1625.dll'), 'land', lands[island] ?? island, land, ...v.eye.map(String), ...v.at.map(String), v.with ?? ''], most);
+    await run('node', ['tools/sea-bench/bench.mjs', 'draw', '--land', land, '--out', out, '--fov', String(v.fov), '--hour', String(v.hour), '--weather', 'humidity=0.35,wind=2', ...(v.set ? ['--set', v.set] : []), '--foam', 'held', '--still', '200', '--size', draft ? '720x405' : '1600x900', '--fine', draft ? '1' : '2', '--frames', draft ? '12' : '40'], most);
   } finally {
     rmSync(land, { recursive: true, force: true });
   }

@@ -16,7 +16,7 @@ public sealed class DoorArch
 {
     public const string HeaderName = "arch.json", RowsName = "arch.bin";
     public const float Fine = 1f;
-    public static readonly (int round, int through) Drawn = (149, 109), Solid = (72, 36), Far = (36, 14);
+    public static readonly (int round, int through) Drawn = (149, 109), Solid = (149, 72), Far = (74, 27);
 
     public readonly int round, through;
     public readonly Vector3[,] under, over;

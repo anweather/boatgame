@@ -148,7 +148,7 @@ public sealed class IslandGrowth
     public const float WayClear = 2f, TrailClear = 2.5f, LandingClear = 18f, ViewClearing = Views.Clearing, SiteClear = 0.9f, MostRock = 0.3f, SteepestTree = Views.SteepestWood, SteepestUnder = 1f, SteepestGrass = 0.7f;
     public const float CanopyFill = 0.85f, LoneFill = 0.1f, ForestUnder = 0.18f, ForestGround = 0.18f, OpenUnder = 0.06f, ScrubUnder = 0.2f, OpenGround = 0.08f, ShoreFill = 0.25f, HedgeFill = 0.5f, UnderClear = ForestTrees.UnderClear;
     public const int GrassCells = (int)(TileSize / GrassCell), SeaBearings = 72, LeastSeaBearings = 6, ViewLooks = 60;
-    public const float PalmCoastFrom = 4f, PalmCoastTo = 34f, PalmSink = 0.15f, PalmHighest = 40f;
+    public const float PalmCoastFrom = 4f, PalmCoastTo = 34f, PalmSink = 0.15f;
     public const float ViewApart = 40f, SeaLooksPast = 400f, LandingsApart = 60f, TrailClimbCost = 6f, TrailOnWays = 0.6f, StraightMost = 40f, WalkEvery = 0.5f, LaneLeast = 12f, LaneMost = 30f, LaneUnder = 0.5f;
 
     public readonly IslandShape shape;
@@ -347,7 +347,7 @@ public sealed class IslandGrowth
             }
         if (first < 0) return growths.FindIndex(x => x.role == GrowthRole.Lone);
         if (second < 0) return first;
-        if (growths[first].palm != growths[second].palm && h > PalmHighest) return growths[first].palm ? second : first;
+        if (biome.palmsBelow > 0f && growths[first].palm != growths[second].palm) return growths[first].palm == h < biome.palmsBelow ? first : second;
         bool hard = exposure > 0.35f || h / Mathf.Max(shape.recipe.peak, 1f) > ForestTrees.RidgeFrom;
         return hard || shape.Noise(p / 70f + new Vector2(311f, 77f)) < 0f ? first : second;
     }
@@ -360,7 +360,7 @@ public sealed class IslandGrowth
         p = new Vector2((ci + 0.15f + 0.7f * R(1, ci, cj)) * canopyCell, (cj + 0.15f + 0.7f * R(2, ci, cj)) * canopyCell);
         if (Mathf.Abs(p.x) >= reach || Mathf.Abs(p.y) >= reach) return false;
         float h = Height(p);
-        if (h < 1f) return false;
+        if (h < 1f || shape.site != null && shape.site.Wet(p)) return false;
         at = Read(p);
         if (!WoodedAt(p, at.g, at.slope, at.rock) || at.ashore < 3f) return false;
         float exposure = Exposure(p, at.h, at.ashore);
@@ -369,6 +369,7 @@ public sealed class IslandGrowth
         var kind = growths[growth];
         float fill = CanopyFill * (1f - 0.45f * exposure);
         if (kind.palm) fill *= Mathf.Lerp(1f, 0.5f, IslandShape.Edge(20f, 120f, at.ashore)) * (shape.Noise(p / 45f) > -0.25f ? 1f : 0.3f);
+        if (shape.kept != null && shape.kept.treesLeft < 1f && shape.kept.Holds(p)) fill *= shape.kept.treesLeft;
         if (R(3, ci, cj) >= fill) return false;
         if (Cleared(clears, p) || InAField(p)) return false;
         float grow = Mathf.Lerp(0.8f, 1.15f, R(4, ci, cj));
@@ -426,6 +427,7 @@ public sealed class IslandGrowth
         {
             float roll = R(41, ci, cj);
             if (roll >= 0.45f) return;
+            if (shape.kept != null && shape.kept.treesLeft < 1f && shape.kept.Holds(p) && R(49, ci, cj) >= shape.kept.treesLeft) return;
             var at = Read(p);
             if (at.g == IslandGround.Beach)
             {

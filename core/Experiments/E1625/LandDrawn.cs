@@ -8,7 +8,7 @@ using UnityEngine;
 
 public sealed class LandDrawn
 {
-    public const float Ground = 0f, Leaf = 1f, Plain = 2f, Falling = 3f, Water = 4f, Bare = 5f, Mist = 6f;
+    public const float Ground = 0f, Leaf = 1f, Plain = 2f, Falling = 3f, Water = 4f, Bare = 5f, Mist = 6f, Smoke = 7f, Flame = 8f;
     public static readonly Vector2 Centre = new(30000f, 9000f);
     const int BedCells = 600;
 
@@ -16,6 +16,9 @@ public sealed class LandDrawn
     readonly Vector3 eye;
     readonly Vector2 flat, toward;
     readonly bool peopled, ship;
+    readonly DoorHome lived;
+    readonly float high;
+    Vector3 fire;
     readonly List<float> vertices = new();
     readonly List<uint> triangles = new();
 
@@ -26,17 +29,20 @@ public sealed class LandDrawn
         this.land = land;
         flat = new Vector2(stood.x, stood.z);
         var at = new Vector2(seen.x, seen.z);
-        eye = new Vector3(stood.x, stood.y + Mathf.Max(0f, land.Surface(flat)), stood.z);
+        high = with.Contains("afloat") ? 0f : Mathf.Max(0f, land.Surface(flat));
+        eye = new Vector3(stood.x, stood.y + high, stood.z);
         toward = (at - flat).normalized;
         yaw = Mathf.Atan2(toward.x, toward.y) * Mathf.Rad2Deg;
         pitch = Mathf.Atan2(seen.y - eye.y, (at - flat).magnitude) * Mathf.Rad2Deg;
         peopled = with.Contains("people");
         ship = with.Contains("ship");
+        lived = DoorHome.Of(land, with);
         Grounds();
         Vault();
         Waters();
         Grows();
-        if (ship) Ship();
+        if (ship) Ship(with);
+        if (lived != null) Lived();
         if (peopled)
             foreach (var p in with.Split(' '))
                 if (p.StartsWith("people:"))
@@ -95,6 +101,7 @@ public sealed class LandDrawn
     float Drawn(Vector2 p, float step)
     {
         float h = Smooth(land, p);
+        if (lived != null && lived.Laid(p, out float floor)) return floor;
         if (step > 2.5f) return h;
         float slope = land.Slope(p), stony = Shaping.Between(0.7f, 1.5f, slope);
         h += stony * 1.1f * Shaping.Rough(p, 5f, 2, 501);
@@ -252,17 +259,17 @@ public sealed class LandDrawn
         }
     }
 
-    void Puff(Vector3 at, float size)
+    void Puff(Vector3 at, float size, float kind = Mist, float thick = 1f)
     {
         var to = (at - eye).normalized;
         var right = Vector3.Cross(Vector3.up, to).normalized;
         var up = Vector3.Cross(to, right);
         int first = vertices.Count / 8;
-        Vertex(at, new Vector3(0f, 1f, 0f), 1f, Mist);
+        Vertex(at, new Vector3(0f, 1f, 0f), thick, kind);
         for (int k = 0; k <= 16; k++)
         {
             float a = k * Mathf.PI / 8f;
-            Vertex(at + (right * Mathf.Cos(a) + up * Mathf.Sin(a)) * size, new Vector3(0f, 1f, 0f), 0f, Mist);
+            Vertex(at + (right * Mathf.Cos(a) + up * Mathf.Sin(a)) * size, new Vector3(0f, 1f, 0f), 0f, kind);
             if (k > 0) Face(first, first + k, first + k + 1);
         }
     }
@@ -290,7 +297,7 @@ public sealed class LandDrawn
 
     void Grows()
     {
-        foreach (var g in Woods.Of(land))
+        foreach (var g in land.Key == "door" ? DoorHome.Grows(land, lived) : Woods.Of(land))
         {
             var p = new Vector2(g.foot.x, g.foot.z);
             if (!Shown(p, 20f)) continue;
@@ -299,7 +306,8 @@ public sealed class LandDrawn
             Put(Shapes.Of(g.plant, g.shape, far < (g.plant == Plant.Palm ? 7f : 10f) ? 0 : far < 45f ? 1 : 2), g.foot, g.high, g.turn, g.tone, g.plant == Plant.Stone ? land.Stone : Leafed(g.plant));
         }
         if (eye.y > 60f + land.Height(flat) || (flat.magnitude > SongIsland.HalfSide)) return;
-        foreach (var g in Woods.Under(land, flat, toward)) Put(Shapes.Of(g.plant, g.shape, (g.foot - eye).magnitude < 34f ? 0 : 1), g.foot, g.high, g.turn, g.tone, Leafed(g.plant));
+        foreach (var g in Woods.Under(land, flat, toward))
+            if (lived == null || lived.Wild(new Vector2(g.foot.x, g.foot.z))) Put(Shapes.Of(g.plant, g.shape, (g.foot - eye).magnitude < 34f ? 0 : 1), g.foot, g.high, g.turn, g.tone, Leafed(g.plant));
         Blades();
     }
 
@@ -323,7 +331,7 @@ public sealed class LandDrawn
                 if (off < 0.8f || off > Reach || Shaping.Unit(i, j, 703) < off / Reach * 1.05f - 0.05f || !Shown(p, -150f)) continue;
                 bool vault = land.Vaulted(p, out _, out float over);
                 float h = vault ? over : Drawn(p, 0.25f);
-                if (h < 2.2f || land.WaterOff(p) < 0.4f) continue;
+                if (h < 2.2f || land.WaterOff(p) < 0.4f || lived != null && lived.scene.Trodden(p) > 0.35f + 0.5f * Shaping.Unit(i, j, 711)) continue;
                 var look = vault ? Looks.Turf : Looks.At(land, p);
                 if (Shaping.Unit(i, j, 704) > look.grass * (1f - look.stone)) continue;
                 float turn = Shaping.Unit(i, j, 705) * 6.283f, high = (0.12f + 0.22f * Shaping.Unit(i, j, 706)) * (0.6f + 0.8f * Shaping.Between(-0.3f, 0.4f, Shaping.Rough(p, 9f, 2, 707))) * (1f + off * 0.012f), wide = 0.012f * (1f + off * 0.09f);
@@ -355,15 +363,68 @@ public sealed class LandDrawn
         }
     }
 
-    void Ship()
+    void Ship(string with)
     {
         var turn = Quaternion.Euler(0f, land.HomeBearing + 24f, 0f);
         var at = new Vector3(land.Anchorage.x, -ShipPlan.Waterline, land.Anchorage.y);
+        foreach (var word in with.Split(' '))
+        {
+            if (!word.StartsWith("ship:")) continue;
+            var n = Array.ConvertAll(word.Substring(5).Split(','), s => float.Parse(s, CultureInfo.InvariantCulture));
+            turn = Quaternion.Euler(0f, n[0], 0f);
+            at = n.Length == 3 ? new Vector3(n[1], -ShipPlan.Waterline, n[2]) : eye - turn * new Vector3(n[1], n[2], n[3]);
+        }
         foreach (var p in ShipParts.All)
         {
             var c = p.Corners();
             for (int k = 0; k < c.Length; k++) c[k] = at + turn * c[k];
             if (c.Length == 8) Box(c, Timber(p.look));
+        }
+    }
+
+    void Lived()
+    {
+        var by = new Vector3(lived.scene.shift.x, 0f, lived.scene.shift.y);
+        void Skin(List<Vector3> v, List<Vector3> n, List<int> tri, Color c)
+        {
+            int first = vertices.Count / 8;
+            for (int k = 0; k < v.Count; k++) Vertex(v[k] - by, n[k], Packed(c), Plain);
+            foreach (int t in tri) triangles.Add((uint)(first + t));
+        }
+        var mesh = lived.scene.Near();
+        foreach (var s in mesh.skins) Skin(s.vertices, s.normals, s.triangles, KitMesh.ColourOf(KitMesh.Outdoors(s.look)).linear);
+        Skin(mesh.thatch.vertices, mesh.thatch.normals, mesh.thatch.triangles, new Color(0.55f, 0.44f, 0.25f).linear);
+        foreach (var (foot, tall, sitting, facing, seed) in lived.scene.People()) Person(new Vector2(foot.x - by.x, foot.z - by.z), foot.y - (sitting ? 0.45f : 0f), tall / 1.77f);
+        fire = lived.Fire;
+        Flames(fire);
+        Smoking(fire + Vector3.up * 1.2f);
+    }
+
+    void Flames(Vector3 at)
+    {
+        for (int k = 0; k < 9; k++)
+        {
+            float a = k * 2.4f, r = 0.1f + 0.035f * k, tall = 1.25f - 0.1f * k;
+            var foot = at + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
+            for (int s = 0; s < 3; s++)
+            {
+                float b = a + s * 2.0944f;
+                var side = new Vector3(Mathf.Cos(b), 0f, Mathf.Sin(b)) * 0.17f;
+                int first = Vertex(foot - side, Vector3.up, 0.15f, Flame);
+                Vertex(foot + side, Vector3.up, 0.15f, Flame);
+                Vertex(foot + Vector3.up * tall + side * 0.4f, Vector3.up, 1f, Flame);
+                Face(first, first + 1, first + 2);
+            }
+        }
+    }
+
+    void Smoking(Vector3 from)
+    {
+        for (int k = 0; k < 70; k++)
+        {
+            float t = k / 69f, up = 1f + 105f * t * (0.65f + 0.35f * t), size = 0.5f + 9f * Mathf.Pow(t, 0.8f);
+            var at = from + new Vector3(34f * t * t + size * 0.5f * Shaping.Noise(k * 0.37f, 1.7f, 611), up, 9f * t * t + size * 0.5f * Shaping.Noise(k * 0.41f, 5.1f, 612));
+            Puff(at, size, Smoke, 0.75f * (1f - 0.75f * t));
         }
     }
 
@@ -402,18 +463,21 @@ public sealed class LandDrawn
         }
     }
 
-    void Person(Vector2 p)
+    void Person(Vector2 p) => Person(p, land.Surface(p), 1f);
+
+    void Person(Vector2 p, float up, float tall)
     {
-        var at = new Vector3(p.x, land.Surface(p), p.y);
+        var at = new Vector3(p.x, up, p.y);
+        (float, float)[] Tall(params (float up, float round)[] rings) => Array.ConvertAll(rings, r => (r.up * tall, r.round * tall));
         var skin = new Color(0.45f, 0.27f, 0.17f).linear;
         var cloth = (Shaping.Unit((int)p.x, (int)p.y, 801) > 0.5f ? new Color(0.72f, 0.6f, 0.42f) : new Color(0.62f, 0.25f, 0.16f)).linear;
-        Turned(at + new Vector3(0.1f, 0f, 0f), new[] { (0f, 0.06f), (0.45f, 0.07f), (0.86f, 0.1f) }, skin, -0.02f);
-        Turned(at - new Vector3(0.1f, 0f, 0f), new[] { (0f, 0.06f), (0.45f, 0.07f), (0.86f, 0.1f) }, skin, 0.02f);
-        Turned(at, new[] { (0.55f, 0.21f), (0.95f, 0.17f), (1.36f, 0.23f), (1.48f, 0.08f) }, cloth, 0f);
-        Turned(at + new Vector3(0.27f, 0f, 0f), new[] { (0.78f, 0.04f), (1.1f, 0.045f), (1.42f, 0.06f) }, skin, -0.04f);
-        Turned(at - new Vector3(0.27f, 0f, 0f), new[] { (0.78f, 0.04f), (1.1f, 0.045f), (1.42f, 0.06f) }, skin, 0.04f);
-        Turned(at, new[] { (1.45f, 0.06f), (1.56f, 0.1f), (1.68f, 0.1f), (1.77f, 0.04f) }, skin, 0f);
-        Turned(at, new[] { (1.66f, 0.3f), (1.72f, 0.2f), (1.84f, 0.02f) }, new Color(0.74f, 0.62f, 0.4f).linear, 0f);
+        Turned(at + new Vector3(0.1f * tall, 0f, 0f), Tall((0f, 0.06f), (0.45f, 0.07f), (0.86f, 0.1f)), skin, -0.02f);
+        Turned(at - new Vector3(0.1f * tall, 0f, 0f), Tall((0f, 0.06f), (0.45f, 0.07f), (0.86f, 0.1f)), skin, 0.02f);
+        Turned(at, Tall((0.55f, 0.21f), (0.95f, 0.17f), (1.36f, 0.23f), (1.48f, 0.08f)), cloth, 0f);
+        Turned(at + new Vector3(0.27f * tall, 0f, 0f), Tall((0.78f, 0.04f), (1.1f, 0.045f), (1.42f, 0.06f)), skin, -0.04f);
+        Turned(at - new Vector3(0.27f * tall, 0f, 0f), Tall((0.78f, 0.04f), (1.1f, 0.045f), (1.42f, 0.06f)), skin, 0.04f);
+        Turned(at, Tall((1.45f, 0.06f), (1.56f, 0.1f), (1.68f, 0.1f), (1.77f, 0.04f)), skin, 0f);
+        Turned(at, Tall((1.66f, 0.3f), (1.72f, 0.2f), (1.84f, 0.02f)), new Color(0.74f, 0.62f, 0.4f).linear, 0f);
     }
 
     public void Write(string folder)
@@ -439,7 +503,7 @@ public sealed class LandDrawn
         Raw(Path.Combine(folder, "ways.f32"), Laid(ways));
         string N(float v) => v.ToString("R", CultureInfo.InvariantCulture);
         string C(Color c) => $"[{N(c.r)}, {N(c.g)}, {N(c.b)}, 1]";
-        File.WriteAllText(Path.Combine(folder, "land.json"), $"{{ \"triangles\": {triangles.Count}, \"cells\": {SongIsland.Cells}, \"mips\": {mips}, \"bed\": {BedCells},\n  \"corner\": [{N(Centre.x - SongIsland.HalfSide)}, {N(Centre.y - SongIsland.HalfSide)}], \"side\": {N(2f * SongIsland.HalfSide)}, \"x\": {N(Centre.x + eye.x)}, \"z\": {N(Centre.y + eye.z)}, \"eye\": {N(eye.y)}, \"yaw\": {N(yaw)}, \"pitch\": {N(pitch)},\n  \"stone\": [{N(land.Stone.r)}, {N(land.Stone.g)}, {N(land.Stone.b)}, {N(land.Clinging)}], \"stoneDark\": {C(land.StoneDark)} }}\n");
+        File.WriteAllText(Path.Combine(folder, "land.json"), $"{{ \"triangles\": {triangles.Count}, \"cells\": {SongIsland.Cells}, \"mips\": {mips}, \"bed\": {BedCells},\n  \"corner\": [{N(Centre.x - SongIsland.HalfSide)}, {N(Centre.y - SongIsland.HalfSide)}], \"side\": {N(2f * SongIsland.HalfSide)}, \"x\": {N(Centre.x + eye.x)}, \"z\": {N(Centre.y + eye.z)}, \"eye\": {N(eye.y)}, \"yaw\": {N(yaw)}, \"pitch\": {N(pitch)},\n  \"stone\": [{N(land.Stone.r)}, {N(land.Stone.g)}, {N(land.Stone.b)}, {N(land.Clinging)}], \"stoneDark\": {C(land.StoneDark)}, \"fire\": [{N(Centre.x + fire.x)}, {N(fire.y + 0.7f)}, {N(Centre.y + fire.z)}, {(lived != null ? 1 : 0)}] }}\n");
     }
 
     void Pictures(string folder, out int mips)
@@ -454,6 +518,7 @@ public sealed class LandDrawn
                 var p = SongIsland.Middle(i, j);
                 var l = land.Height(p) < 1f && land.Vaulted(p, out _, out _) ? Looks.Turf : Looks.At(land, p);
                 int k = (j * n + i) * 4;
+                if (lived != null) l = lived.Worn(p, l);
                 soft[k] = l.soft.r;
                 soft[k + 1] = l.soft.g;
                 soft[k + 2] = l.soft.b;

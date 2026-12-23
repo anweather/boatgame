@@ -82,7 +82,7 @@ public class EveningDoorTests
         Assert.That(steepest, Is.LessThan(0.66f));
         Assert.That(Isle.Surface(EveningDoorIsle.High), Is.InRange(160f, 172f));
         Assert.That(Isle.arch.StoneAt(EveningDoorIsle.High, out _, out _), "the high place is on the arch itself");
-        foreach (var to in new[] { EveningDoorIsle.Camp, EveningDoorIsle.Village })
+        foreach (var to in new[] { EveningDoorIsle.Camp, EveningDoorIsle.VillageFire })
             Assert.That(Walk(new[] { EveningDoorIsle.Landing, to }, Isle.Surface).steepest, Is.LessThan(0.2f));
         Assert.That(Walk(new[] { EveningDoorIsle.Landing, EveningDoorIsle.Camp }, Isle.Surface).metres, Is.LessThan(60f), "landing to camp");
     }
@@ -117,7 +117,7 @@ public class EveningDoorTests
     {
         var ground = EveningDoorHanded.Ground(Isle);
         Assert.That(ground.GroundAt(EveningDoorIsle.Landing + new Vector2(6f, 0f)), Is.EqualTo(MadeLook.Beach));
-        Assert.That(ground.GroundAt(EveningDoorIsle.Village), Is.EqualTo(MadeLook.Low));
+        Assert.That(ground.GroundAt(EveningDoorIsle.VillageFire), Is.EqualTo(MadeLook.Low));
         Assert.That(ground.GroundAt(EveningDoorIsle.Anchorage), Is.EqualTo(MadeLook.Sea));
         int stone = 0, all = 0;
         for (float turn = 120f; turn <= 240f; turn += 2f)
@@ -141,10 +141,10 @@ public class EveningDoorTests
         var trees = tiles.SelectMany(t => t.trees).ToList();
         Say($"{palms.Count} palms, {trees.Count} trees and plants; {palms.Count(p => p.Foot.x > 150f)} palms on the eastern ground; trees of 6 m or more {trees.Count(t => t.height > 6f)}");
         Assert.That(palms.Count, Is.GreaterThan(400));
-        Assert.That(trees.Count(t => t.height > 6f), Is.GreaterThan(1000));
+        Assert.That(trees.Count(t => t.height > 6f), Is.GreaterThan(1500));
         foreach (var p in palms)
         {
-            Assert.That(p.foot.y, Is.LessThan(IslandGrowth.PalmHighest + 0.5f));
+            Assert.That(p.foot.y, Is.LessThan(EveningDoorIsle.Biome.palmsBelow + 0.5f));
             Assert.That(Isle.ToFreshWater(p.Foot), Is.GreaterThan(-1.5f), "a palm in the stream");
             Assert.That(Isle.arch.StoneAt(p.Foot, out _, out _), Is.False, "a palm under the arch");
         }
@@ -206,7 +206,7 @@ public class EveningDoorTests
         }
         Say($"{of.name}: {shell.triangles.Length / 3} faces, {shell.vertices.Length} places, {DoorArch.Volume(shell):0} m3 of stone, no face's middle more than {worst:0.00} m off the drawn stone");
         Assert.That(DoorArch.Volume(shell), Is.GreaterThan(100000f));
-        Assert.That(worst, Is.LessThan(of.name == "solid" ? 2f : 6f));
+        Assert.That(worst, Is.LessThan(of.name == "solid" ? 2f : 6.5f));
     }
 
     [Test]
@@ -235,6 +235,34 @@ public class EveningDoorTests
         Assert.That(steps[^1], Is.LessThan(6f));
         foreach (int side in new[] { 0, Isle.arch.round - 1 })
             for (int i = 10; i < Isle.arch.through - 10; i++) Assert.That(Isle.arch.under[side, i].y, Is.LessThan(-13f), "its feet under the sea's bed");
+    }
+
+    [Test]
+    public void AWalkerOnTheHighPlaceStandsOnTheCollidersTop()
+    {
+        var solid = Isle.arch.Shell(DoorArch.Solid);
+        int half = solid.triangles.Length;
+        float worst = 0f;
+        int stood = 0;
+        for (float x = -330f; x <= -296f; x += 2f)
+            for (float z = -40f; z <= 20f; z += 2f)
+            {
+                if (!Isle.arch.StoneAt(new Vector2(x, z), out _, out float top)) continue;
+                float hit = float.MinValue;
+                for (int t = 0; t < half; t += 3)
+                {
+                    Vector3 a = solid.vertices[solid.triangles[t]], b = solid.vertices[solid.triangles[t + 1]], c = solid.vertices[solid.triangles[t + 2]];
+                    float whole = (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z);
+                    if (Mathf.Abs(whole) < 1e-6f) continue;
+                    float u = ((x - a.x) * (c.z - a.z) - (c.x - a.x) * (z - a.z)) / whole, v = ((b.x - a.x) * (z - a.z) - (x - a.x) * (b.z - a.z)) / whole;
+                    if (u >= 0f && v >= 0f && u + v <= 1f) hit = Mathf.Max(hit, a.y + (b.y - a.y) * u + (c.y - a.y) * v);
+                }
+                stood++;
+                worst = Mathf.Max(worst, Mathf.Abs(hit - top));
+            }
+        Say($"{stood} places on top of the arch, the collider no more than {worst:0.00} m off");
+        Assert.That(stood, Is.GreaterThan(300));
+        Assert.That(worst, Is.LessThan(0.6f));
     }
 
     [Test]

@@ -14,6 +14,7 @@ float4 _LandStone, _LandStoneDark;
 float4x4 _LandShadowNearMap, _LandShadowFarMap;
 float4 _LandShadowTexels;
 float4 _LandCasting;
+float4 _LandFire;
 float4x4 _LandCastClip;
 
 struct LandVertex
@@ -62,6 +63,13 @@ LandCast CastVert(LandVertex v)
 void CastFrag(LandCast i)
 {
     if (i.kind > 2.5 && i.kind < 4.5 || i.kind > 5.5) discard;
+}
+
+float3 FireLight(float3 p, float3 n)
+{
+    float3 to = _LandFire.xyz - p;
+    float off = dot(to, to);
+    return _LandFire.w * float3(1.0, 0.42, 0.12) * saturate(dot(n, to) / sqrt(off) * 0.8 + 0.2) / (1.0 + off * 0.12);
 }
 
 float Hash3(float3 p)
@@ -150,7 +158,18 @@ float4 LandFrag(LandSeen i, bool front : SV_IsFrontFace) : SV_Target
     float3 color;
     float seenOpen = soft.a;
 
-    if (kind > 5.5)
+    if (kind > 7.5)
+    {
+        float hot = 1.0 - i.more * 0.75 + 0.35 * Noise3(local * 5.0);
+        return float4(AiredToward(_LandFire.w * lerp(half3(1.0, 0.16, 0.02), half3(1.4, 0.95, 0.35), saturate(hot)) * 1.3, p), 1.0);
+    }
+    if (kind > 6.5)
+    {
+        float thick = i.more * (0.65 + 0.7 * Noise3(local / float3(4.0, 7.0, 4.0)) + 0.35 * Noise3(local / 1.7));
+        if (thick * 0.75 < Hash3(float3(i.positionCS.xy, i.flatMore.x * 917.0))) discard;
+        color = 0.5 * (SampleSH(float3(0, 1, 0)) + sun * 0.5) + 0.35 * FireLight(p, normalize(_LandFire.xyz - p));
+    }
+    else if (kind > 5.5)
     {
         float thick = i.more * i.more * (0.75 + 0.5 * Noise3(local / 3.0));
         if (thick * 0.85 < InterleavedGradientNoise(i.positionCS.xy, 0)) discard;
@@ -193,7 +212,7 @@ float4 LandFrag(LandSeen i, bool front : SV_IsFrontFace) : SV_Target
         float light = saturate(dot(n, toSun)) * SunSeen(p, normalize(i.normalWS));
         float open = bare ? (n.y < -0.1 ? 0.45 : 0.85) : seenOpen;
         half3 bounce = sun * saturate(toSun.y) * 0.12 * saturate(0.6 - n.y * 0.6);
-        color *= SampleSH(n) * open + sun * light + bounce * (0.6 * _LandStone.rgb + 0.2);
+        color *= SampleSH(n) * open + sun * light + bounce * (0.6 * _LandStone.rgb + 0.2) + FireLight(p, n);
     }
     else if (kind > 3.5)
     {
@@ -226,6 +245,7 @@ float4 LandFrag(LandSeen i, bool front : SV_IsFrontFace) : SV_Target
             color = own * (SampleSH(normalize(n + float3(0, 0.6, 0))) * lerp(0.55, 1.0, seenOpen) * 0.95 + sun * seen * (0.25 + 0.75 * saturate(facing * 0.8 + 0.2)) + sun * seen * through * half3(1.2, 1.35, 0.5));
         }
         else color = own * (SampleSH(n) * 0.9 + sun * seen * saturate(facing));
+        color += own * FireLight(p, n);
     }
     return float4(AiredToward(color, p), 1.0);
 }

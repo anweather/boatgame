@@ -219,7 +219,7 @@ public sealed class IslandWorld
         foreach (var p in new[] { Home(worldSeed), Wreck(worldSeed), Forest(worldSeed) }) avoid.Add(new Vector3(p.centre.x, p.centre.y, p.half));
         avoid.Add(new Vector3(IslandPlan.ValleyCentre.x, IslandPlan.ValleyCentre.y, IslandPlan.ValleyReach));
         avoid.Add(new Vector3(IslandPlan.NearIsleCentre.x, IslandPlan.NearIsleCentre.y, IslandPlan.NearIsleReach));
-        avoid.Add(new Vector3(EveningDoorPlace.Centre.x, EveningDoorPlace.Centre.y, EveningDoorPlace.Alone));
+        avoid.AddRange(EveningDoorPlace.Kept);
         return avoid;
     }
 

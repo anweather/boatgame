@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The Evening Door (#1625, D64), the island the old song leads to: the same in every world, its ground its island file's (handed in as sums, for this module knows no file), its arch the arch's own data (DoorArch), its sand, stone and what may grow on it the island maker's by one fixed recipe and a biome of its own. The marks are where things are on it: the landing inside the ring, the camp, the village's fire and as much ground again, fresh water, the ship's anchorage, the high place on top of the arch and the way up to it. Home gives them as the new home the search would have found, so the village is laid on it by the same maker (NewVillage) as on any other. Metres round the island's middle, x east and y north; where it stands in the world is EveningDoorPlace's.
+// The Evening Door (#1625, D64), the island the old song leads to: the same in every world, its ground its island file's (handed in as sums, for this module knows no file), its arch the arch's own data (DoorArch), its sand, stone and what may grow on it the island maker's by one fixed recipe and a biome of its own. The marks are where things are on it: the landing inside the ring, the camp, the village's fire and as much ground again, the glade between them and the water, fresh water, the ship's anchorage, the high place on top of the arch and the way up to it. Home gives them as the new home the search would have found, so the village is laid on it by the same maker (NewVillage) as on any other. Metres round the island's middle, x east and y north; where it stands in the world is EveningDoorPlace's.
 public sealed class EveningDoorIsle
 {
     public const int RecipeSeed = 1625;
     public const float SeawayNorth = -10f, GateSea = -372f, GateBay = -262f, Peak = 299f, Deep = 40f, GridStep = 4f, Edge = 8f;
-    public const float SpringFrom = 14f, StreamHalf = 2.3f;
+    public const float SpringFrom = 14f, StreamHalf = 2.3f, GladeTrees = 0.08f;
 
-    public static readonly Vector2 Landing = new(222f, 6f), Camp = new(268f, 34f), Village = new(300f, -12f), Growing = new(412f, -12f), WaterDrawn = new(272f, 96f), High = new(-312f, -8f), Anchorage = new(20f, -10f), Pool = new(121.9f, 185.7f);
+    public static readonly Vector2 Landing = new(222f, 6f), Camp = new(268f, 34f), VillageFire = new(300f, -12f), Growing = new(412f, -12f), Shoreside = new(262f, -34f), WaterDrawn = new(272f, 96f), High = new(-312f, -8f), Anchorage = new(20f, -10f), Pool = new(121.9f, 185.7f);
     public static readonly Vector3 FallLip = new(142.4f, 117.8f, 237.8f), FallFoot = new(121.9f, 7.1f, 185.7f);
 
     public static readonly Vector2[] WayUp =
@@ -28,7 +28,7 @@ public sealed class EveningDoorIsle
 
     public static readonly Biome Biome = new()
     {
-        id = "palms", name = "The Evening Door", warmth = 0.75f, wetness = 0.8f, strangeness = 0.05f, canopy = 13f,
+        id = "palms", name = "The Evening Door", warmth = 0.75f, wetness = 0.8f, strangeness = 0.05f, canopy = 20f, palmsBelow = 40f,
         beach = Look("pale gold sand", 0.83f, 0.76f, 0.58f), low = Look("palm grove", 0.24f, 0.42f, 0.14f), mid = Look("hanging wood", 0.2f, 0.37f, 0.14f), high = Look("green crest", 0.33f, 0.45f, 0.19f), cliff = Look("tawny stone", 0.62f, 0.54f, 0.43f), lake = Look("clear pool", 0.18f, 0.44f, 0.38f),
         growth = new[] { "strangler fig", "coconut palm", "tree fern", "flax", "orchid", "beach vine" }, roams = new[] { "land crab", "fruit bat" }, fish = new[] { "parrotfish", "reef snapper" }, goods = new[] { "coconut", "flax" },
         oddity = "a ring of cliffs with one way in, an arch a ship sails through",
@@ -45,9 +45,10 @@ public sealed class EveningDoorIsle
         shape = new IslandShape(Recipe());
         var most = Vector2.one * (EveningDoorPlace.Half - Edge);
         shape.site = new SiteGround(height, -most, most, 0f, Edge, Vector2.zero, 0f) { inland = inland, wet = wet };
-        shape.kept = new KeptLand { radius = NewHomeRules.VillageRound };
-        shape.kept.middles.Add(Village);
+        shape.kept = new KeptLand { radius = NewHomeRules.VillageRound, treesLeft = GladeTrees };
+        shape.kept.middles.Add(VillageFire);
         shape.kept.middles.Add(Growing);
+        shape.kept.middles.Add(Shoreside);
     }
 
     public static IslandRecipe Recipe()
@@ -82,18 +83,18 @@ public sealed class EveningDoorIsle
 
     public NewHome Home(int worldSeed)
     {
-        var ground = new NewHomeGround { fire = Village, grow = Growing, height = Height(Village), growHeight = Height(Growing), share = NewHomeSearch.GentleAt(shape, Village), growShare = NewHomeSearch.GentleAt(shape, Growing) };
+        var ground = new NewHomeGround { fire = VillageFire, grow = Growing, height = Height(VillageFire), growHeight = Height(Growing), share = NewHomeSearch.GentleAt(shape, VillageFire), growShare = NewHomeSearch.GentleAt(shape, Growing) };
         ground.room = ground.share >= NewHomeRules.GentleShare;
         ground.roomToGrow = ground.growShare >= NewHomeRules.GentleShare;
         return new NewHome
         {
-            worldSeed = worldSeed, shape = shape, ground = ground, water = "a stream", waterFrom = ToFreshWater(Village), highest = Peak, km = EveningDoorPlace.Away / 1000f,
+            worldSeed = worldSeed, shape = shape, ground = ground, water = "a stream", waterFrom = ToFreshWater(VillageFire), highest = Peak, km = EveningDoorPlace.Away / 1000f,
             landing = new Landing { bearing = 270f, arc = 0f, shore = Landing },
             anchorage = new Anchorage { at = Anchorage, landing = Landing, depth = -Height(Anchorage), row = (Anchorage - Landing).magnitude },
         };
     }
 
-    public ISettlementGround VillageGround(int worldSeed) => NewVillage.Ground(shape, worldSeed, Landing, Village, null, ToFreshWater);
+    public ISettlementGround VillageGround(int worldSeed) => NewVillage.Ground(shape, worldSeed, Landing, VillageFire, null, ToFreshWater);
 
     public NewVillagePlan LaidVillage(int worldSeed, int paidWorks = 0) => NewVillage.Lay(VillageGround(worldSeed), paidWorks);
 

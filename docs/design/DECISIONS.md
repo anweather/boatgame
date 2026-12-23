@@ -52,3 +52,4 @@
 | D57 | [The world has warmth, and the sun by place: the local hour by longitude, ice that melts by its size](adr/0057-the-world-has-warmth-and-the-sun-by-place.md) | Accepted |
 | D58 | [The game's sounds start from free recordings, held to a ground truth of real ones](adr/0058-sounds-from-free-recordings-held-to-a-ground-truth.md) | Accepted |
 | D61 | [A near village on an isle of its own, fixed from home, the first other village a crew reaches](adr/0061-a-near-village-fixed-from-home.md) | Accepted |
+| D64 | [The story ends on the Evening Door, one island fixed from home in every world](adr/0064-the-story-ends-on-the-evening-door.md) | Accepted |

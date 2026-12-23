@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The Evening Door handed to the islands' plan (#1625, D64), as the valley isle and the near isle are: its island file and its arch read from StreamingAssets/EveningDoor, its ground a made island's (MadeGround, so its sand, stone and greens are the island maker's looks), and what grows on it the island maker's growth. Nothing calls HandIn as the game loads until its arch can be drawn, for without it the way in would be a gap in the cliffs; its place and its quiet water are kept without it.
+// The Evening Door handed to the islands' plan (#1625, D64), as the valley isle and the near isle are: its island file and its arch read from StreamingAssets/EveningDoor, its ground a made island's (MadeGround, so its sand, stone and greens are the island maker's looks), and what grows on it the island maker's growth. Nothing calls HandIn as the game loads until its arch can be drawn, for without it the way in would be a gap in the cliffs; its place and its quiet water are kept without it. EndOf is the island the story ends on: this one, or in a game without its files the one the rule picks (NewHome).
 public static class EveningDoorHanded
 {
     public const string FolderName = "EveningDoor";
@@ -29,6 +29,8 @@ public static class EveningDoorHanded
         world.EveningDoorGround = ground;
         return ground;
     }
+
+    public static NewHome EndOf(IslandWorld world, int worldSeed, EveningDoorIsle isle) => isle != null ? isle.Home(worldSeed) : NewHome.Of(worldSeed, world.HandMade(worldSeed));
 
     public static IslandGrowth Growth(EveningDoorIsle isle, int worldSeed, MadeGround ground = null) => IslandGrowth.For(isle.shape, null, worldSeed, WorldSites.WeatherFrom(worldSeed), ground ?? Ground(isle));
 }

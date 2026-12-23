@@ -367,7 +367,7 @@ public sealed class IslandPlan
             kind = IslandKind.High,
             seed = worldSeed * 67 + 41,
             centre = EveningDoorPlace.Centre,
-            radius = EveningDoorPlace.Reach,
+            radius = EveningDoorPlace.LandReach,
             hills = 1,
             peak = ground.Peak,
             reefAt = 0f,

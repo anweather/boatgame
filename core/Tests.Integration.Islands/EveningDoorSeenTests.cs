@@ -246,6 +246,16 @@ public class EveningDoorSeenTests
                 }
                 Say($"seed {seed}: {name} is seen through the arch from as far as {farthest / 1000f:0.0} km out");
                 Assert.That(farthest, Is.GreaterThan(1000f), name);
+                int open = 0;
+                var growing = EveningDoorHanded.Growth(Isle, seed).Every();
+                for (float z = -40f; z <= 20f; z += 3f)
+                {
+                    var from = new Vector2(EveningDoorIsle.GateBay, z);
+                    bool Hides(Vector2 p, float wide) => HomeWay.Segment(p, from, at) < wide && (p - at).magnitude > 4f;
+                    if (!growing.Exists(t => t.palms.Exists(p => Hides(p.Foot, 0.3f)) || t.trees.Exists(w => w.height > 1f && Hides(w.Local, 0.2f * w.height)))) open++;
+                }
+                Say($"seed {seed}: {name} is hidden by no tree from {open} of 21 places across the arch's inner mouth");
+                Assert.That(open, Is.GreaterThan(name == "the camp's fire" ? 4 : -1), $"{name} behind the trees");
             }
         }
     }

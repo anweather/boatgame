@@ -1,5 +1,8 @@
 # Three islands to end the story on (#1625), shaped by hand
 
+**Chosen by the user, 2026-12-22: the Evening Door** (D64). It is in every world now: `../../evening-door/README.md`, its
+play files in `unity/Assets/StreamingAssets/EveningDoor/`.
+
 The rule that picks the song's island in every world (`../README.md`) finds good homes, but low and plain ones. These
 three are shaped by hand instead, as home, the forest island and the fjord island are, for the user to choose one. Nothing
 in play is changed.

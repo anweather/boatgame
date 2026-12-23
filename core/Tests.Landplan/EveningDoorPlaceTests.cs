@@ -1,4 +1,4 @@
-// Where the Evening Door stands (#1625, D64): one place in every world, due east of home's middle; no other island within its empty water, and within its quiet water no great city, no sea lane and nobody living, over seeds 1 to 12 here and 1 to 60 long, whether its ground is handed in or not, the lanes that bend round it hardly longer; and handed in it is an island of the plan's with the file's own heights.
+// Where the Evening Door stands (#1625, D64): one place in every world, due east of home's middle; no other island within its empty water nor in its fairway from the west, and within its quiet water no great city, no sea lane and nobody living, over seeds 1 to 12 here and 1 to 60 long, whether its ground is handed in or not, the lanes that bend round it hardly longer; and handed in it is an island of the plan's with the file's own heights.
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -32,6 +32,13 @@ public class EveningDoorPlaceTests
                 var p = world.For(seed, i, j);
                 if (p != null) island = Mathf.Min(island, EveningDoorPlace.Off(p.centre) - p.half);
             }
+        var west = EveningDoorPlace.Centre + new Vector2(-EveningDoorPlace.FairwayTo, 0f);
+        foreach (var p in placed)
+        {
+            var o = World.Offset(west, p.centre);
+            float off = (o - new Vector2(Mathf.Clamp(o.x, 0f, EveningDoorPlace.FairwayTo), 0f)).magnitude;
+            Assert.Greater(off - p.recipe.LandReach, 900f, $"seed {seed}: {p.key} stands in the fairway");
+        }
         float city = sites.cityKeys.Min(k => EveningDoorPlace.Off(sites.CentreOf(k))), lane = float.MaxValue, longer = 1f;
         foreach (var l in sites.lanes)
         {
@@ -115,6 +122,9 @@ public class EveningDoorPlaceTests
             world.Near(seed, EveningDoorPlace.Centre + new Vector2(-2000f, 0f), 2500f, near);
             Assert.AreEqual(1, near.Count, "it and nothing else");
         }
+        var end = EveningDoorHanded.EndOf(world, 7, isle);
+        Assert.AreSame(isle.shape, end.shape, "the story ends on it");
+        Assert.AreEqual(7, end.worldSeed);
         var file = IsleFileGround.Read(Folder());
         var door = world.EveningDoor(1);
         int n = door.GridPoints(out float step);
