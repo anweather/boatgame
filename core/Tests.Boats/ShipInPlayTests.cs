@@ -325,6 +325,22 @@ public class ShipInPlayTests
     }
 
     [Test]
+    public void HerHandsStandClearOfTheRacksAndBuckets([ValueSource(nameof(Ages))] ShipAge a)
+    {
+        float deck = ShipPlan.MainDeck, half = HullPlan.HalfWidth(BoatDesign.Ship, 0f);
+        var stands = laid[a].Value.parts.Where(p => !p.far && p.room < 0 && !p.turns && !p.flies).SelectMany(p => p.skins.SelectMany(k => Points(k, 0.06f))).Where(p => p.y > deck + 0.2f && p.y < deck + 1.6f && Mathf.Abs(p.x) < 2f).ToList();
+        var crew = new ShipLineHands(3);
+        foreach (var m in ShipPlan.Masts)
+        {
+            var sheet = m.index == 0 ? new Vector3(half * 0.5f, 0.05f, ShipPlan.Stern + 1.4f) : new Vector3((m.index % 2 == 1 ? 1f : -1f) * half * 0.5f, 0.05f, m.z - 1.6f);
+            crew.Place(m.index, new Vector3(0.12f, deck + 0.7f, m.z), sheet, deck, true);
+            var h = crew.hands[m.index];
+            foreach (var (what, at) in new[] { ("resting", h.rest), ("at the halyard", h.halyard), ("on the way", (h.rest + h.halyard) * 0.5f), ("at the sheet", h.sheet) })
+                foreach (var p in stands) Assert.IsFalse(new Vector2(p.x - at.x, p.z - at.z).magnitude < 0.16f, $"{a}: the {m.name}'s hand, {what} at {at}, stands in something at {p}");
+        }
+    }
+
+    [Test]
     public void HerAnchorIsWorkedOnTheForeDeckAndHerCabinIsClearOfIt()
     {
         float deck = ShipPlan.ForeDeck;

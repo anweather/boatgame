@@ -290,7 +290,7 @@ public class ShipLook : MonoBehaviour
             if (halyard == null) return;
             var line = transform.InverseTransformPoint(halyard.transform.position);
             var sheetLine = sheet != null ? transform.InverseTransformPoint(sheet.transform.position) : line;
-            hands.Place(m, line, sheetLine, line.y - 0.7f);
+            hands.Place(m, line, sheetLine, line.y - 0.7f, ShipMade.On);
         }
         handsPlaced = true;
     }
