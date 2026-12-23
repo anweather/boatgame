@@ -73,6 +73,13 @@ the switch the loops' pitches bend a quarter as far (`RecordedParts.Pitch`), the
 and what only the ear can settle: `../../../../../docs/research/sound/T181.md`. Cost: the banks 4.8 MB in the build;
 362 s of loops as floats (32 MB) once made. `core/Tests.Sound/PartsMixerTests`.
 
+**A town's own sounds, -town-sound (off by default; never compiled by Unity yet):** `TownSound` plays what `TownHearing` says
+is heard, at most twelve, from the town's plain file and clips (`Assets/Resources/TownSound/`, public-domain recordings, credits
+in `SoundParts/CREDITS.md`), while whoever lays the town has handed over its rooms and caps (`TownHeard.Here`,
+`CapTownInWorld`). `TownHearing` is plain and has a twin in the browser (`tools/walk-page/page/sound.js`): change both, then
+`node tools/sound/town.mjs twin cap-landing`; `core/Tests.Sound/TownHearingTests` holds them together. What sounds, where and
+when, and how to make it again: `../../../../../docs/design/cities/cap/sound.md`.
+
 ## As a module (R25)
 
 - **Is:** `Boat.Sound` (R22): every sound, the voices, the sea's, the deeds', the world's, under water. Not the ears'

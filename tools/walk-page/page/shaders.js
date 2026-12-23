@@ -1,0 +1,383 @@
+// What the graphics card is told, by hand: the one air of the page (sky, haze and the tone at the end, the kit bench's own sums from tools/kit-bench), the light on the town, its ground, its grass, its rooms, its water and the soft halos round its lamps.
+const air = `
+uniform vec3 eye, sunWay, sunLight, skyMean, skyRise, skyBend, high, low, glow;
+uniform vec4 haze, clouds;
+uniform float clock;
+vec3 skyLight(vec3 n) { return max(skyMean + skyRise * n.y + skyBend * (1.5 * n.y * n.y - 0.5), 0.0); }
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+float fbm(vec2 p) {
+  float sum = 0.0, share = 0.5;
+  for (int k = 0; k < 4; k++) {
+    sum += share * noise(p);
+    p = vec2(p.x * 1.6 + p.y * 1.2, -p.x * 1.2 + p.y * 1.6) + 7.3;
+    share *= 0.5;
+  }
+  return sum;
+}
+vec3 airOf(vec3 way) {
+  float up = clamp(way.y, 0.0, 1.0), sun = max(dot(way, sunWay), 0.0);
+  vec3 sky = mix(low, high, 1.0 - pow(1.0 - up, 2.4));
+  return sky + glow * (0.55 * pow(sun, 6.0) * (1.0 - 0.6 * up) + 0.6 * pow(sun, 60.0));
+}
+vec3 skyOf(vec3 way) {
+  vec3 sky = airOf(way);
+  if (clouds.x <= 0.0 || way.y < 0.004) return sky;
+  vec2 at = way.xz / (way.y + 0.09) * clouds.y + clouds.zw;
+  float thick = fbm(at), toward = fbm(at + sunWay.xz * 0.22), sun = max(dot(way, sunWay), 0.0);
+  float cover = smoothstep(1.0 - clouds.x, 1.25 - clouds.x, thick + 0.12) * clamp(way.y * 14.0, 0.0, 1.0), lit = clamp(0.62 + 2.2 * (thick - toward), 0.0, 1.0);
+  vec3 cloud = mix(low * 0.62 + high * 0.2, low * 0.75 + sunLight * 0.34, lit) + glow * pow(sun, 5.0) * 0.7;
+  return mix(sky, cloud, cover * 0.9);
+}
+vec3 hazed(vec3 c, vec3 at) {
+  vec3 to = at - eye;
+  float away = length(to), far = 1.0 - exp(-max(away - haze.y, 0.0) / haze.x);
+  return mix(c, airOf(normalize(vec3(to.x, abs(to.y) * 0.25 + 0.001, to.z))), far);
+}
+vec4 toned(vec3 c) {
+  c = max(c, 0.0);
+  float m = max(c.r, max(c.g, c.b)), k = 0.75, held = m <= k ? m : k + (1.0 - k) * (1.0 - exp(-(m - k) / (1.0 - k)));
+  vec3 kept = m > 1e-5 ? c * (held / m) : c;
+  kept = mix(kept, vec3(held), m <= 1.0 ? 0.0 : 1.0 - exp(-(m - 1.0) / 0.6));
+  return vec4(mix(kept * 12.92, 1.055 * pow(max(kept, 1e-5), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, kept)), 1.0);
+}`;
+
+const lit = `
+uniform highp sampler2DShadow farShade, nearShade;
+uniform highp sampler3D lampLight, lampWay;
+uniform mat4 farSun, nearSun;
+uniform vec3 boxFrom, boxSize;
+uniform vec2 shadeStep;
+uniform float lamps, least, plainly;
+float sampled(highp sampler2DShadow map, vec3 at, float texel) {
+  if (plainly > 0.5) return texture(map, at);
+  float sum = 0.0;
+  for (int i = 0; i < 4; i++) sum += texture(map, at + vec3((float(i & 1) - 0.5) * 1.5 * texel, (float(i >> 1) - 0.5) * 1.5 * texel, 0.0));
+  return sum * 0.25;
+}
+float sunned(vec3 p, vec3 n) {
+  float lean = 1.0 - clamp(dot(n, sunWay), 0.0, 1.0);
+  vec3 at = (nearSun * vec4(p + n * (0.02 + 0.05 * lean) + sunWay * 0.03, 1.0)).xyz * 0.5 + 0.5;
+  vec2 edge = abs(at.xy - 0.5);
+  if (max(edge.x, edge.y) < 0.49 && at.z < 1.0) return sampled(nearShade, at, shadeStep.x);
+  at = (farSun * vec4(p + n * (0.08 + 0.2 * lean) + sunWay * 0.12, 1.0)).xyz * 0.5 + 0.5;
+  return at.z >= 1.0 ? 1.0 : sampled(farShade, at, shadeStep.y);
+}
+vec4 lampsAt(vec3 p, vec3 n) {
+  vec3 at = (p + n * 0.5 - boxFrom) / boxSize;
+  vec4 l = texture(lampLight, at), w = texture(lampWay, at);
+  vec3 way = w.xyz * 2.0 - 1.0;
+  if (any(lessThan(at, vec3(0.0))) || any(greaterThan(at, vec3(1.0)))) return vec4(0.0, 0.0, 0.0, 1.0);
+  float facing = clamp(dot(n, way) * 0.75 + 0.25, 0.08, 1.0);
+  return vec4(l.rgb * l.rgb * 8.0 * facing, l.a);
+}
+float openSky(float open, vec3 n) { return mix(least, 1.0, open) * mix(1.0, 0.4, clamp(-n.y, 0.0, 1.0)); }
+vec3 surfaced(vec3 own, float smoothness, vec3 p, vec3 n, float sky, vec3 more, float sunShare) {
+  vec3 toEye = normalize(eye - p);
+  float rough = max((1.0 - smoothness) * (1.0 - smoothness), 0.0078), r2 = rough * rough;
+  vec3 h = normalize(sunWay + toEye);
+  float nh = clamp(dot(n, h), 0.0, 1.0), lh = clamp(dot(sunWay, h), 0.0, 1.0), d = nh * nh * (r2 - 1.0) + 1.00001;
+  float shine = 0.04 * r2 / (d * d * max(0.1, lh * lh) * (rough * 4.0 + 2.0));
+  float away = 1.0 - clamp(dot(n, toEye), 0.0, 1.0), fresnel = away * away * away * away;
+  vec3 c = (own * 0.96 + min(shine, 4.0)) * sunLight * clamp(dot(n, sunWay), 0.0, 1.0) * sunShare;
+  c += (skyLight(n) * own * 0.96 + skyLight(reflect(-toEye, n)) * mix(0.04, clamp(smoothness + 0.04, 0.0, 1.0), fresnel) / (r2 + 1.0)) * sky;
+  return c + own * more;
+}`;
+
+export const town = {
+  vert: `
+uniform mat4 seen;
+uniform vec3 from;
+uniform highp sampler2D looks;
+layout(location=0) in uvec4 corner;
+layout(location=1) in vec4 facing;
+out vec3 at, normal;
+flat out vec4 own;
+flat out vec2 burns;
+void main() {
+  at = from + vec3(corner.xyz) * 0.002;
+  normal = facing.xyz;
+  own = texelFetch(looks, ivec2(0, corner.w), 0);
+  burns = texelFetch(looks, ivec2(1, corner.w), 0).xy;
+  gl_Position = seen * vec4(at, 1.0);
+}`,
+  frag: `${air}${lit}
+in vec3 at, normal;
+flat in vec4 own;
+flat in vec2 burns;
+uniform float lit;
+out vec4 colour;
+void main() {
+  vec3 n = normalize(gl_FrontFacing ? normal : -normal);
+  vec4 l = lampsAt(at, n);
+  float grain = 0.93 + 0.14 * noise(at.xz * 9.0 + at.y * 7.0);
+  vec3 c = surfaced(own.rgb * grain, own.a, at, n, openSky(l.a, n), l.rgb * lamps, sunned(at, n));
+  c += own.rgb * burns.x * (burns.y > 0.5 ? 1.0 : min(lit, 1.0) + 1.6 * lit);
+  colour = toned(hazed(c, at));
+}`,
+};
+
+export const room = {
+  vert: town.vert,
+  frag: `${air}${lit}
+#define ROOMS 4
+#define SMALL 10
+in vec3 at, normal;
+flat in vec4 own;
+flat in vec2 burns;
+uniform int rooms;
+uniform vec4 roomAt[ROOMS], roomSize[ROOMS], roomDoor[8], roomFire[ROOMS], roomLamp[ROOMS], roomPane[16], small[40], smallColour[40];
+uniform vec3 burning;
+out vec4 colour;
+float falls(float d, float reach) { float r = d / reach; r = 1.0 / (1.0 + r * r); return r * r; }
+vec3 warm(vec3 n, vec4 light, float reach, vec3 tint) {
+  vec3 to = light.xyz - at;
+  float d = length(to);
+  return tint * (light.w * falls(d, reach) * clamp((dot(n, to / max(d, 1e-3)) + 0.35) / 1.35, 0.0, 1.0));
+}
+void main() {
+  vec3 n = normalize(gl_FrontFacing ? normal : -normal), more = vec3(0.0);
+  float sky = 0.35;
+  for (int i = 0; i < rooms; i++) {
+    vec3 d = at - roomAt[i].xyz;
+    vec2 way = vec2(roomAt[i].w, roomSize[i].w);
+    if (abs(dot(d.xz, way)) > roomSize[i].x + 0.3 || abs(d.z * way.x - d.x * way.y) > roomSize[i].z + 0.3 || d.y < -0.4 || d.y > roomSize[i].y) continue;
+    sky = 0.025;
+    for (int k = 0; k < 2; k++) {
+      vec4 door = roomDoor[i * 2 + k];
+      if (door.w < 0.5) break;
+      vec3 to = door.xyz - at;
+      float far = length(to), from = falls(far, 1.4);
+      sky += (1.0 - sky) * from;
+      more += skyLight(to / far) * (1.8 * from * clamp(dot(n, to / far), 0.0, 1.0));
+    }
+    for (int k = 0; k < 4; k++) {
+      vec4 pane = roomPane[i * 4 + k];
+      if (pane.w <= 0.0) break;
+      vec3 to = pane.xyz - at;
+      float far = length(to), from = falls(far, 1.4 * pane.w);
+      sky += (1.0 - sky) * from;
+      more += skyLight(to / far) * (1.8 * min(pane.w, 1.0) * from * clamp(dot(n, to / far), 0.0, 1.0));
+    }
+    more += warm(n, roomFire[i], 0.85, vec3(1.0, 0.52, 0.22)) + warm(n, roomLamp[i], 0.75, vec3(1.0, 0.7, 0.4));
+    for (int k = 0; k < SMALL; k++) {
+      vec4 l = small[i * SMALL + k];
+      if (l.w <= 0.0) break;
+      vec3 to = l.xyz - at;
+      float d2 = dot(to, to), edge = clamp(1.0 - d2 * d2 / (l.w * l.w * l.w * l.w), 0.0, 1.0);
+      more += smallColour[i * SMALL + k].rgb * (max(clamp(dot(n, to / sqrt(max(d2, 1e-4))) * 0.58 + 0.42, 0.0, 1.0), 0.24) * edge * edge / (d2 + 0.35));
+    }
+    break;
+  }
+  float grain = 0.93 + 0.14 * noise(at.xz * 9.0 + at.y * 7.0);
+  vec3 c = surfaced(own.rgb * grain, own.a, at, n, sky, more, sunned(at, n));
+  c += own.rgb * burns.x * (burns.y > 0.5 ? 1.0 : burning.x);
+  colour = toned(hazed(c, at));
+}`,
+};
+
+export const shade = {
+  vert: `
+uniform mat4 seen;
+uniform vec3 from;
+layout(location=0) in uvec4 corner;
+void main() { gl_Position = seen * vec4(from + vec3(corner.xyz) * 0.002, 1.0); }`,
+  frag: `void main() {}`,
+};
+
+const heights = `
+uniform highp sampler2D heights;
+uniform vec4 grid;
+uniform vec2 gridSize;
+float heightOf(ivec2 k) { return texelFetch(heights, clamp(k, ivec2(0), ivec2(gridSize) - 1), 0).r; }
+float heightAt(vec2 p) {
+  vec2 u = (p - grid.xy) / grid.z;
+  ivec2 k = ivec2(floor(u));
+  vec2 f = u - vec2(k);
+  float a = heightOf(k), b = heightOf(k + ivec2(1, 0)), c = heightOf(k + ivec2(0, 1)), d = heightOf(k + 1);
+  return f.x >= f.y ? a + (b - a) * f.x + (d - b) * f.y : a + (d - c) * f.x + (c - a) * f.y;
+}`;
+
+export const ground = {
+  vert: `${heights}
+uniform mat4 seen;
+uniform vec3 patchAt;
+layout(location=0) in vec3 place;
+out vec3 at;
+void main() {
+  vec2 p = min(patchAt.xy + place.xy * patchAt.z, grid.xy + (gridSize - 1.0) * grid.z);
+  at = vec3(p.x, heightAt(p) - place.z, p.y);
+  gl_Position = seen * vec4(at, 1.0);
+}`,
+  frag: `${air}${lit}
+uniform highp sampler2D slopes, colours;
+uniform vec4 grid;
+uniform vec2 gridSize;
+uniform vec4 hole;
+uniform float water;
+in vec3 at;
+out vec4 colour;
+void main() {
+  if (at.x > hole.x && at.z > hole.y && at.x < hole.z && at.z < hole.w) discard;
+  vec2 uv = ((at.xz - grid.xy) / grid.z + 0.5) / gridSize;
+  vec2 s = texture(slopes, uv).rg * 6.0 - 3.0;
+  vec3 n = normalize(vec3(-s.x, 1.0, -s.y));
+  vec4 own = texture(colours, uv);
+  float far = length(at - eye), fine = noise(at.xz / 0.09), mid = noise(at.xz / 0.35), wide = noise(at.xz / 3.0);
+  float grain = 1.0 + 0.14 * (wide - 0.5) + 0.16 * (mid - 0.5) + 0.12 * (fine - 0.5) * clamp(1.0 - far / 40.0, 0.0, 1.0);
+  own.rgb *= grain;
+  own.rgb = pow(max(own.rgb, 0.0), vec3(2.2));
+  vec4 l = lampsAt(at, n);
+  float wet = clamp((water + 0.3 - at.y) * 4.0, 0.0, 1.0);
+  vec3 c = surfaced(own.rgb * mix(1.0, 0.72, wet), mix(0.05, 0.5, wet), at, n, openSky(l.a, n), l.rgb * lamps, sunned(at, n));
+  colour = toned(hazed(c, at));
+}`,
+};
+
+export const grass = {
+  vert: `${heights}
+uniform mat4 seen;
+uniform highp sampler2D colours;
+uniform vec3 patchAt;
+uniform vec3 eye;
+uniform vec3 lush, dry;
+uniform vec2 spread;
+uniform float clock, water;
+layout(location=0) in vec4 blade;
+layout(location=1) in vec3 more;
+out vec3 at, own;
+void main() {
+  vec2 p = patchAt.xy + blade.xy * patchAt.z;
+  vec2 u = (p - grid.xy) / grid.z;
+  vec4 c = texelFetch(colours, clamp(ivec2(u + 0.5), ivec2(0), ivec2(gridSize) - 1), 0);
+  float far = distance(p, eye.xz), keep = c.a * smoothstep(spread.y, spread.y * 0.65, far) * step(spread.x, far + more.z * 1.5 - 0.75);
+  float h = heightAt(p);
+  if (blade.z > keep || h < water + 0.05) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    return;
+  }
+  float turn = blade.w * 6.2832, k = float(gl_VertexID % 3), tall = mix(0.09, 0.27, c.a) * (0.5 + 0.9 * more.x), wide = (0.006 + 0.006 * more.y) * max(1.0, far * 0.16);
+  vec3 side = vec3(cos(turn), 0.0, sin(turn));
+  vec2 lean = vec2(-side.z, side.x) * tall * (0.15 + 0.45 * more.z) + 0.02 * vec2(sin(clock * 1.7 + p.x), cos(clock * 1.3 + p.y));
+  at = vec3(p.x, h - 0.01, p.y) + (k < 0.5 ? -side * wide : k < 1.5 ? side * wide : vec3(lean.x, tall, lean.y));
+  own = pow(c.rgb, vec3(2.2)) * (k > 1.5 ? 1.55 : 1.0) * (0.85 + 0.4 * more.x);
+  gl_Position = seen * vec4(at, 1.0);
+}`,
+  frag: `${air}${lit}
+in vec3 at, own;
+out vec4 colour;
+void main() {
+  vec3 n = vec3(0.0, 1.0, 0.0);
+  vec4 l = lampsAt(at, n);
+  colour = toned(hazed(surfaced(own, 0.1, at, n, openSky(l.a, n), l.rgb * lamps, sunned(at, n)), at));
+}`,
+};
+
+export const sky = {
+  vert: `
+uniform mat4 back;
+out vec3 way;
+void main() {
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)) * 2.0 - 1.0;
+  way = back[0].xyz * p.x + back[1].xyz * p.y + back[3].xyz;
+  gl_Position = vec4(p, 1.0, 1.0);
+}`,
+  frag: `${air}
+in vec3 way;
+out vec4 colour;
+void main() {
+  vec3 c = skyOf(normalize(way));
+  colour = toned(c) + (hash(gl_FragCoord.xy) - 0.5) / 255.0;
+}`,
+};
+
+export const water = {
+  vert: `
+uniform mat4 seen;
+uniform vec3 eye;
+uniform float level;
+out vec3 at;
+layout(location=0) in vec2 place;
+void main() {
+  at = vec3(eye.x + place.x, level, eye.z + place.y);
+  gl_Position = seen * vec4(at, 1.0);
+}`,
+  frag: `${air}${heights}
+uniform sampler2D mirror;
+uniform vec2 screen;
+uniform vec3 shallow, deepest;
+uniform float mirrors, clearTo;
+in vec3 at;
+out vec4 colour;
+vec2 rippled(vec2 p, float far) {
+  vec2 slope = vec2(0.0);
+  float turn = 0.7, wide = 4.6, tall = 0.024;
+  for (int k = 0; k < 7; k++) {
+    vec2 way = vec2(cos(turn), sin(turn));
+    float a = dot(p, way) * 6.2832 / wide + 1.7 * sin(dot(p, vec2(-way.y, way.x)) * 6.2832 / (wide * 2.3) + float(k) * 1.9) + float(k) * 2.4 - clock * sqrt(9.8 * 6.2832 / wide) * 0.45;
+    slope += way * cos(a) * tall * clamp(wide * 45.0 / max(far, 1.0) - 0.06, 0.0, 1.0);
+    turn += 2.17;
+    wide *= 0.64;
+    tall *= 0.93;
+  }
+  return slope;
+}
+void main() {
+  vec3 to = at - eye;
+  float far = length(to);
+  vec2 slope = rippled(at.xz, far);
+  vec3 n = normalize(vec3(-slope.x, 1.0, -slope.y)), ray = to / far;
+  float deep = at.y - heightAt(at.xz);
+  vec2 end = grid.xy + gridSize * grid.z;
+  if (any(lessThan(at.xz, grid.xy)) || any(greaterThan(at.xz, end))) deep = 9.0;
+  if (deep < 0.0) discard;
+  vec3 flipped = reflect(ray, n);
+  flipped.y = abs(flipped.y);
+  vec3 mirrored = airOf(flipped);
+  if (mirrors > 0.5) {
+    vec2 uv = gl_FragCoord.xy / screen + vec2(n.x, n.z) * vec2(0.35, 0.9) / (1.0 + far * 0.02);
+    vec4 m = texture(mirror, clamp(uv, 0.002, 0.998));
+    mirrored = mix(mirrored, pow(m.rgb, vec3(2.2)), m.a);
+  }
+  float facing = clamp(dot(-ray, normalize(vec3(n.x * 0.4, 1.0, n.z * 0.4))), 0.0, 1.0), fresnel = 0.03 + 0.97 * pow(1.0 - facing, 5.0), sun = clamp(sunWay.y, 0.0, 1.0) * 0.6 + 0.25;
+  vec3 body = mix(shallow, deepest, clamp(deep / clearTo, 0.0, 1.0)) * (sunLight * sun * 0.7 + low * 0.5);
+  float edge = clamp(deep / 0.1, 0.0, 1.0);
+  vec3 c = mix(body, mirrored, clamp(fresnel * 1.15 + 0.1, 0.0, 1.0) * mix(0.6, 1.0, edge));
+  c += sunLight * pow(max(dot(flipped, sunWay), 0.0), 700.0) * 3.0;
+  colour = toned(hazed(c, at));
+  colour.a = mix(0.72, 1.0, clamp(deep / 0.5, 0.0, 1.0));
+}`,
+};
+
+export const halo = {
+  vert: `
+uniform mat4 seen;
+uniform vec3 eye;
+uniform vec2 shape;
+uniform float lit;
+layout(location=0) in vec4 lamp;
+layout(location=1) in vec3 tint;
+out vec2 uv;
+out vec3 own;
+void main() {
+  uv = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)) * 2.0 - 1.0;
+  vec3 to = normalize(eye - lamp.xyz);
+  float far = distance(eye, lamp.xyz), round = lamp.w * 1.6 + 0.22 + far * 0.006;
+  gl_Position = seen * vec4(lamp.xyz + to * min(lamp.w * 0.6 + 0.2, far * 0.5), 1.0);
+  gl_Position.xy += uv * shape * round;
+  own = tint * lit * (0.10 + 0.05 * clamp(far / 60.0, 0.0, 1.0)) * smoothstep(0.6, 2.2, far);
+}`,
+  frag: `
+in vec2 uv;
+in vec3 own;
+out vec4 colour;
+void main() {
+  float d = length(uv);
+  if (d > 1.0) discard;
+  colour = vec4(own * (exp(-d * d * 5.0) - 0.0067), 0.0);
+}`,
+};

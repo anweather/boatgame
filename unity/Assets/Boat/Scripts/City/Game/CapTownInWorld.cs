@@ -129,6 +129,7 @@ public sealed class CapTownInWorld : MonoBehaviour
         TownWalk.Here = null;
         TownWalk.Ground = null;
         if (Sounds.LandBetween == LandBetween) Sounds.LandBetween = null;
+        TownHeard.Here = null;
     }
 
     static Vector2 Flat(Vector3 p) => new(p.x, p.z);
@@ -251,6 +252,7 @@ public sealed class CapTownInWorld : MonoBehaviour
             laidFrom = GameClock.RealFrameTime;
             laid = new GameObject("Laid").AddComponent<CapTownLaid>();
             laid.transform.SetParent(transform, false);
+            TownHeard.Here = HeardFrom(making.Result.light);
             laying = laid.Laying(making.Result, at).GetEnumerator();
         }
         if (laying != null) Lay();
@@ -259,6 +261,19 @@ public sealed class CapTownInWorld : MonoBehaviour
         if (GameClock.Reached(nextLit)) Light(at);
         if (Laid && GameClock.Reached(nextFooting)) Footing();
         KitLevels.FollowTheView();
+    }
+
+    static TownHeard HeardFrom(CapTownLight light)
+    {
+        var heard = new TownHeard { town = CapLanding.Key, corner = Corner };
+        foreach (var r in light.rooms)
+        {
+            var room = new TownHeard.Room { at = r.middle, size = r.half, turn = r.turn };
+            room.doors.AddRange(r.doors);
+            heard.rooms.Add(room);
+        }
+        heard.canopies.AddRange(light.canopies);
+        return heard;
     }
 
     static readonly string[] Stages = { "the ground's look", "the ground", "the solids", "the shapes", "the people", "the last solids" };

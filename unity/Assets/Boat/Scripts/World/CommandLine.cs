@@ -281,6 +281,7 @@ public static class CommandLine
         new("-tour-lower-sail", "measure", "unset: the sail kept up"),
         new("-tour-post", "measure", "unset: the tour's own post"),
         new("-tour-quick", "measure", "off"),
+        new("-town-sound", "sound", "off: the town in the caps makes no sound of its own"),
         new("-tour-row-hands", "measure", "off"),
         new("-tour-shots", "measure", "unset: no shots"),
         new("-tour-shots-leg", "measure", "8 (the swim under the raft)"),
