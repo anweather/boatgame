@@ -615,11 +615,16 @@ Shader "Boat/Sea"
                     float inside = saturate(min(edge.x, edge.y) * 12.0) * step(0.5, _SeaFoamRect.w);
                     float4 laidThere = SAMPLE_TEXTURE2D_LOD(_SeaFoamTex, sampler_LinearClamp, square, 0) * inside * (1.0 - glass);
                     float2 stillDx = ddx(input.local.zw), stillDy = ddy(input.local.zw);
-                    float afar = max(1.0 - inside, TornCapsInside * smoothstep(TornCapsFrom, TornCapsWhole, input.surf.z)), specks = smoothstep(TornSpecksFrom, TornSpecksWhole, max(length(stillDx), length(stillDy)));
-                    float caps = afar * _FoamTorn.y * FarWhiteCover(wind, 1.0 - smoothstep(0.05, 0.4, v.y)) * saturate(OnFarCrests(farCrest)) * (1.0 - glass);
+                    float low = 1.0 - smoothstep(0.06, 0.25, v.y), afar = max(1.0 - inside, TornCapsInside * smoothstep(lerp(TornCapsFrom, TornLowFrom, low), lerp(TornCapsWhole, TornLowWhole, low), input.surf.z)), deepest = max(length(stillDx), length(stillDy)), specks = smoothstep(TornSpecksFrom, TornSpecksWhole, deepest * lerp(1.0, 1.0 / TornSpecksLow, low));
+                    float caps = afar * _FoamTorn.y * FarWhiteCover(wind, 1.0 - smoothstep(0.05, 0.4, v.y)) * max(saturate(OnFarCrests(farCrest)), TornOffCrests) * (1.0 - glass);
                     [branch] if (caps > 0.0 && specks < 1.0) laidThere = max(laidThere, TornCaps(still, stillDx, stillDy, caps) * (1.0 - specks));
                     foam *= 1.0 - _FoamTorn.x;
-                    [branch] if (caps > 0.0 && specks > 0.0) foam = max(foam, _FoamTorn.x * specks * TornSpecks(still, stillDx, stillDy, caps));
+                    [branch] if (caps > 0.0 && specks > 0.0) foam = max(foam, _FoamTorn.x * TornSpecks(still, stillDx, stillDy, caps) * smoothstep(TornAfarFrom, TornAfarGone, deepest));
+                    [branch] if (caps > 0.0 && specks > 0.0 && deepest < TornAfarGone)
+                    {
+                        float seenAfar = TornCapsAfar(still, stillDx, stillDy, caps, low) * specks * (1.0 - smoothstep(TornAfarFrom, TornAfarGone, deepest));
+                        laidThere = max(laidThere, seenAfar * float4(0.2, 0.35, 0.3, 1.0));
+                    }
                     half3 tornLight = SampleSH(half3(0, 1, 0)) * lerp(1.7 * sqrt(shade), 1.0, night) + sun * 0.5 * lerp(1.0, clamp(dot(n, light.direction) / max(light.direction.y, 0.15), 0.3, 1.5), 0.7) + flash;
                     color = lerp(color, TornFoam(still, stillDx, stillDy, laidThere, tornLight, color), _FoamTorn.x);
                 }
