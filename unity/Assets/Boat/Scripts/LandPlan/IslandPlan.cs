@@ -106,9 +106,9 @@ public sealed class IslandPlan
     }
     public KeptGround built;
     public bool outline, coarse;
-    public int farPoints;
-    public IslandSight sight;
-    public IslandPlan own;
+    public int farPoints { get; set; }
+    public IslandSight sight { get; set; }
+    public IslandPlan own { get; private set; }
     public static IIslandSource Source
     {
         get => IslandWorld.Current.Source;

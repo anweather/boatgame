@@ -59,9 +59,12 @@ public sealed class Biome
     public Vector2 peak = new Vector2(20f, 80f), radius = new Vector2(80f, 260f);
     public Landform[] forms = { Landform.Dome };
     public BiomeRock rock { get; set; }
-    public GroundLook beach, low, mid, high, cliff, lake, road, hedge, dark;
-    public float darkTo, darkShare;
-    public bool smokes, birdsWheel;
+    public GroundLook beach, low, mid, high, cliff, lake, road, hedge;
+    public GroundLook dark { get; set; }
+    public float darkTo { get; set; }
+    public float darkShare { get; set; }
+    public bool smokes { get; set; }
+    public bool birdsWheel { get; set; }
     public GroundLook[] fields = System.Array.Empty<GroundLook>();
     public string[] growth = System.Array.Empty<string>();
     public string[] roams = System.Array.Empty<string>();

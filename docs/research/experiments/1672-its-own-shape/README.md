@@ -44,3 +44,9 @@ lies in patches on top. Salt scrub, weathered black coral, black wrack, bare roc
 
 From 25, 20, 15, 10, 6 and 3.5 km; noon, a low sun, night. The great cone's plume stands over the horizon from past 40 km,
 the island from 34 km. Off, behind `-far-sights`.
+
+## Memory
+
+The long sail past the gorge island (`MadeIslandsMemoryTests`) holds 65 MB at its start where it held 47: about 45 own
+shapes at some 0.3 to 0.4 MB. That test fails, and failed before this work too (57.3 MB at its end against 54.1 allowed;
+now 76.6 against 73.1): whole islands are still held behind the ship.
