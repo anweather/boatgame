@@ -66,3 +66,10 @@ Its five kinds of building, a sheet each, and the town pictured in the street an
 The user: "Let's do a fjord city too." A town of about 480 people grown beside the fjord village on the fjord ground,
 the village left as it is: its design guide from real fjord towns (`towns/fjord/guide.md`), its plan, rounds and the
 PC's steps (`towns/fjord/plan.md`), the plan sheet and the section (`towns/fjord/plan.png`, `section.png`).
+
+## The stilt city's landing quarter (2026-12-23)
+
+The user, on the great cities: "we can start over if it's faster". One quarter of the stilt city laid fresh on its own mud
+flats: 41 buildings of six kinds on boardwalks round a water market, out to the tide temple, at high and at low water.
+Its plan, its five, its rounds and what is weak: `quarters/stilt/plan.md`; its kinds against the guide: `quarters/stilt/kinds.md`;
+its pictures, taken without Unity: `quarters/stilt/pictures/`.

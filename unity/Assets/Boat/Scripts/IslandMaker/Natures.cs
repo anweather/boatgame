@@ -680,6 +680,9 @@ public static class Natures
         Good("whalefall", "baleen", 0.14f, 0.13f, 0.12f);
         Good("whalefall", "whale oil", 0.78f, 0.62f, 0.30f);
         Made("whalefall", "split drying fish", 0.74f, 0.76f, 0.76f);
+        Made("mangrove", "weathered nipa thatch", 0.47f, 0.42f, 0.31f);
+        Made("mangrove", "old nipa thatch", 0.38f, 0.335f, 0.25f);
+        Made("mangrove", "weathered mangrove poles", 0.4f, 0.33f, 0.27f);
         Made("whalefall", "soot", 0.05f, 0.05f, 0.05f);
         Good("giant", "giant's scale", 0.58f, 0.63f, 0.61f);
         Good("giant", "barnacle pearl", 0.91f, 0.89f, 0.85f);

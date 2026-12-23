@@ -94,6 +94,7 @@ public static class SettlementLooks
 public static class SettlementGrounds
 {
     static readonly Lazy<ISettlementGround> fjord = new(() => new TestSettlementGround(new FjordTestGround(), FjordGround.Height, new SiteMarks().Line(FjordTown.FanStream, FjordGround.FanStream)));
+    static readonly Lazy<ISettlementGround> stilt = new(() => StiltGround.Handed(false)), stiltLow = new(() => StiltGround.Handed(true));
     static readonly Lazy<ISettlementGround> coastal = new(() => new TestSettlementGround(new CoastalTestGround(), CoastalGround.Height, new SiteMarks().Line("stream", CoastalGround.StreamLine), (x, z) => CoastalGround.At(x, z).water));
     static readonly Lazy<ISettlementGround> field = new(() =>
     {
@@ -115,6 +116,8 @@ public static class SettlementGrounds
     });
 
     public static ISettlementGround Fjord => fjord.Value;
+    public static ISettlementGround Stilt => stilt.Value;
+    public static ISettlementGround StiltLow => stiltLow.Value;
     public static ISettlementGround Coastal => coastal.Value;
     public static ISettlementGround Field => field.Value;
     public static ISettlementGround Forest => forest.Value;
@@ -127,6 +130,7 @@ public static class TestGroundVillages
 {
     static readonly Lazy<FjordVillagePlan> fjord = new(() => FjordVillage.Make(SettlementGrounds.Fjord));
     static readonly Lazy<FjordTownPlan> town = new(() => FjordTown.Make(Fjord));
+    static readonly Lazy<StiltQuarterPlan> stilt = new(() => StiltQuarter.Make(SettlementGrounds.Stilt)), stiltLow = new(() => StiltQuarter.Make(SettlementGrounds.StiltLow));
     static readonly Lazy<CoastalVillagePlan> coastal = new(() => CoastalVillage.Make(SettlementGrounds.Coastal));
     static readonly Lazy<FieldVillage.Plan> field = new(() => FieldVillage.Laid(SettlementGrounds.Field));
     static readonly Lazy<System.Collections.Generic.List<ForestVillage.Pad>> forestPads = new(() => ForestVillage.PadsOn(SettlementGrounds.Forest));
@@ -136,6 +140,8 @@ public static class TestGroundVillages
 
     public static FjordVillagePlan Fjord => fjord.Value;
     public static FjordTownPlan Town => town.Value;
+    public static StiltQuarterPlan Stilt => stilt.Value;
+    public static StiltQuarterPlan StiltLow => stiltLow.Value;
     public static CoastalVillagePlan Coastal => coastal.Value;
     public static FieldVillage.Plan Field => field.Value;
     public static System.Collections.Generic.IReadOnlyList<ForestVillage.Pad> ForestPads => forestPads.Value;
@@ -149,6 +155,8 @@ public static class TestGroundVillages
         [FjordVillage.Key] = new(() => FjordVillage.Settlement(Fjord)),
         [FjordTown.Key] = new(() => FjordTown.Settlement(Town)),
         [CapLanding.Key] = new(CapLanding.Settlement),
+        [StiltQuarter.Key] = new(() => StiltQuarter.Settlement(Stilt, StiltQuarter.Key)),
+        [StiltQuarter.LowKey] = new(() => StiltQuarter.Settlement(StiltLow, StiltQuarter.LowKey)),
         [CoastalVillage.Key] = new(() => CoastalVillage.Settlement(Coastal)),
         [FieldVillage.Key] = new(() => FieldVillage.Settlement(Field)),
         [ForestVillage.Key] = new(() => ForestVillage.Settlement(ForestPads)),

@@ -59,7 +59,7 @@ public readonly struct TestPalette
 
 public enum TestTreeKind { Conifer, Broadleaf, Snag, Log, Shrub, Mat, Hedge }
 
-public enum TestSpecies { Spruce, Pine, Larch, Oak, Beech, Birch, Alder, Holly, Gorse }
+public enum TestSpecies { Spruce, Pine, Larch, Oak, Beech, Birch, Alder, Holly, Gorse, Mangrove }
 
 public readonly struct TestTree
 {
@@ -108,6 +108,10 @@ public static class TestGrounds
         [TundraVillage.Key] = VillageGround.Make(new TundraTestGround(), () => TestGroundVillages.Plan(TundraVillage.Key), TundraVillage.Key),
         [FjordTown.Key] = VillageGround.Make(new ClearedGround(new FjordTestGround(), FjordTown.GroundSize, () => TestGroundVillages.Plan(FjordTown.Key)), () => TestGroundVillages.Plan(FjordTown.Key), FjordTown.Key),
         [CapLanding.Key] = CapLanding.Drawn(),
+        [StiltGround.High] = new StiltGround(StiltGround.High, 0f),
+        [StiltGround.Low] = new StiltGround(StiltGround.Low, -StiltGround.Range),
+        [StiltQuarter.Key] = StiltGround.Laid(StiltQuarter.Key, false),
+        [StiltQuarter.LowKey] = StiltGround.Laid(StiltQuarter.LowKey, true),
     };
 
     public static ITestGround Current { get; private set; } = all[Valley];

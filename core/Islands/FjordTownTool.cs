@@ -97,7 +97,7 @@ public static class FjordTownTool
         _ => new Color(0.75f, 0.62f, 0.45f),
     };
 
-    sealed class Sheet
+    internal sealed class Sheet
     {
         public readonly Picture pic;
         public readonly float fromX, fromZ, step;
