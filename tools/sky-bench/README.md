@@ -67,7 +67,7 @@ node tools/sky-bench/bench.mjs draw --out sky.png --hour 11 --x 455.7 --z 372.2 
 node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/ --name sky-overhead [--horizon 0.5]
 ```
 
-- `draw`: `--yaw` degrees from north, or `sun`; `--pitch` up; `--fov` the vertical field of view; `--size 1280x720`;
+- `draw`: `--yaw` degrees from north, or `sun` (`sun+60` turned from it); `--pitch` up; `--fov` the vertical field of view; `--size 1280x720`;
   `--frames 48` of the cloud pass; `--direct` marches the clouds in the skybox itself instead (the path the game takes for
   a camera the cloud pass does not run for, step 0.35: grainy); `--set _Name=a,b,c` sets any global, after everything
   else (how a look is tried); `--inputs <folder>` reads a dump instead of making the inputs. Beside the PNG, a `.json`

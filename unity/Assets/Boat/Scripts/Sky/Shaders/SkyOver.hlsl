@@ -30,7 +30,7 @@ float CurtainsShade(float2 far, float rain)
     return lerp(1.0 + CurtainsGapLight, 1.0 - CurtainsDark, rain);
 }
 
-static const float VeilsWide = 15000.0, VeilsNarrow = 6000.0, VeilsStreak = 1500.0, VeilsTopLow = 0.035, VeilsTopHigh = 0.13, VeilsDark = 0.34, VeilsGapLight = 0.07, VeilsStreaked = 0.1;
+static const float VeilsWide = 40000.0, VeilsNarrow = 24000.0, VeilsStreak = 5000.0, VeilsTopLow = 0.035, VeilsTopHigh = 0.13, VeilsDark = 0.34, VeilsGapLight = 0.07, VeilsStreaked = 0.1;
 
 float VeilsOfRain(float2 far)
 {
