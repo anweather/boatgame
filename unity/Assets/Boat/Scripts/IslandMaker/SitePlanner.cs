@@ -132,6 +132,7 @@ public static class SitePlanner
 
     public static IslandSites Plan(IslandShape shape, SiteGrant grant = SiteGrant.Own)
     {
+        HillWater.Lay(shape, grant != SiteGrant.City);
         var g = Read(shape);
         float P(int k) => Seeded.Plan(shape.recipe.seed, 300 + k);
         var plan = new IslandSites { land = g.draft.LandArea, grant = grant };
@@ -184,7 +185,7 @@ public static class SitePlanner
             for (int i = 1; i < d.cells - 1; i++)
             {
                 int c = j * d.cells + i;
-                if (d.heights[c] < 1.5f || (d.At(i, j) - site.at).magnitude > reach) continue;
+                if (d.heights[c] < 1.5f || d.grounds[c] == IslandGround.Lake || (d.At(i, j) - site.at).magnitude > reach) continue;
                 cells.Add((-g.slope[c], c));
             }
         cells.Sort((a, b) => a.steep.CompareTo(b.steep));
@@ -252,6 +253,7 @@ public static class SitePlanner
 
     static IslandSite Put(IslandShape shape, Reading g, IslandSites plan, SiteType type, float loose, int salt)
     {
+        if (type.id == SiteTypes.Spring && plan.grant != SiteGrant.City) return AtASpring(shape, plan, type, loose, salt);
         var d = g.draft;
         int best = -1;
         float bestScore = float.MinValue;
@@ -262,14 +264,8 @@ public static class SitePlanner
                 var at = d.At(i, j);
                 float score = Score(type.need, g, c, at);
                 if (score == float.MinValue) continue;
-                bool clear = true;
-                foreach (var s in plan.sites)
-                    if ((s.at - at).magnitude < (s.type.radius + type.radius) * loose + SiteRules.Gap * loose)
-                    {
-                        clear = false;
-                        break;
-                    }
-                if (!clear) continue;
+                if (!Clear(plan, type, at, loose)) continue;
+                if (type.need != SiteNeed.Lake && shape.Water.Within(at, Stands(type))) continue;
                 if (type.radius > 15f && LandAround(shape, at, type.radius) < (type.work == SiteWork.City ? 0.6f : Wet(type.need) ? 0.3f : 0.7f)) continue;
                 score += Seeded.Grain(shape.recipe.seed + salt * 7919, i, j) * 3f;
                 if (score > bestScore)
@@ -279,13 +275,57 @@ public static class SitePlanner
                 }
             }
         if (best < 0) return null;
-        var p = d.At(best % d.cells, best / d.cells);
+        return Made(shape, type, d.At(best % d.cells, best / d.cells), d.heights[best], salt);
+    }
+
+    static bool Clear(IslandSites plan, SiteType type, Vector2 at, float loose)
+    {
+        foreach (var s in plan.sites)
+            if ((s.at - at).magnitude < (s.type.radius + type.radius) * loose + SiteRules.Gap * loose) return false;
+        return true;
+    }
+
+    static float Stands(SiteType type) => type.radius * (type.work switch
+    {
+        SiteWork.Crag => 1.1f * Earthwork.Ripple,
+        SiteWork.Knoll => 1.6f * Earthwork.Ripple,
+        SiteWork.Platform => 0.9f * Earthwork.Ripple + 0.4f,
+        SiteWork.MarketTown => 0.7f * Earthwork.Ripple + 0.5f,
+        _ => 1f,
+    });
+
+    static IslandSite AtASpring(IslandShape shape, IslandSites plan, SiteType type, float loose, int salt)
+    {
+        foreach (var at in shape.Water.Springs(shape))
+            if (Clear(plan, type, at, loose)) return Made(shape, type, at, shape.Height(at), salt);
+        return null;
+    }
+
+    public static void ClearTheGorge(IslandShape shape, IslandSites plan, IslandSite gorge)
+    {
+        if (plan.grant == SiteGrant.City) return;
+        foreach (var spring in plan.sites.FindAll(s => s.type.id == SiteTypes.Spring && (s.at - gorge.at).magnitude < (s.type.radius + gorge.type.radius) * Tightest))
+        {
+            int at = plan.sites.IndexOf(spring);
+            plan.sites.RemoveAt(at);
+            foreach (var p in shape.Water.Springs(shape))
+                if (Clear(plan, spring.type, p, Tightest))
+                {
+                    spring.at = p;
+                    break;
+                }
+            plan.sites.Insert(at, spring);
+        }
+    }
+
+    static IslandSite Made(IslandShape shape, SiteType type, Vector2 p, float height, int salt)
+    {
         float U(int k) => Seeded.Plan(shape.recipe.seed, 700 + salt * 13 + k);
         var site = new IslandSite
         {
             type = type,
             at = p,
-            height = d.heights[best],
+            height = height,
             rooms = type.rooms.x + (int)(U(1) * (type.rooms.y - type.rooms.x + 1)),
             levels = type.levels.x + (int)(U(2) * (type.levels.y - type.levels.x + 1)),
         };

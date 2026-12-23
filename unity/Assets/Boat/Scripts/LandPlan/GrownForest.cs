@@ -81,6 +81,8 @@ public static class GrownForest
             return Tried(plan, ground, kind, xz, height, height * 0.1f, U(plan, index, 13) * 6f, index);
         });
         KeepTheFirst(under, MostUnder, trees);
+        HomePlaces.OffThePlaces(plan, trees, t => new Vector2(t.foot.x, t.foot.z), t => t.girth * 0.5f);
+        if (plan.Places != null) trees.RemoveAll(t => plan.Places.InTheStarsWay(t.foot, t.height));
         return trees;
     }
 

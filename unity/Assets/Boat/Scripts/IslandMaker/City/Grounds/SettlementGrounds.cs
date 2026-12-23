@@ -10,7 +10,7 @@ public sealed class TestSettlementGround : ISettlementGround
     readonly Func<float, float, float> height, waterAt;
     readonly Func<float, float, bool> wet;
 
-    public TestSettlementGround(ITestGround drawn, Func<float, float, float> height, SiteMarks marks, Func<float, float, float> waterAt = null, Func<float, float, bool> wet = null, int seed = 0)
+    public TestSettlementGround(ITestGround drawn, Func<float, float, float> height, SiteMarks marks, Func<float, float, float> waterAt = null, Func<float, float, bool> wet = null, int seed = 0, Vector2 weather = default)
     {
         this.drawn = drawn;
         this.height = height;
@@ -18,12 +18,14 @@ public sealed class TestSettlementGround : ISettlementGround
         this.wet = wet;
         Marks = marks ?? SiteMarks.None;
         Seed = seed;
+        Weather = weather.normalized;
         Bounds = new SettlementBounds(Vector2.zero, new Vector2(drawn.Size, drawn.Size));
     }
 
     public int Seed { get; }
     public SettlementBounds Bounds { get; }
     public float Water => drawn.Water;
+    public Vector2 Weather { get; }
     public SiteMarks Marks { get; }
 
     public float Height(float x, float z) => height(x, z);
@@ -45,6 +47,7 @@ public sealed class ShapedSettlementGround : ISettlementGround
         this.shape = shape;
         this.site = site;
         Seed = seed;
+        Weather = site == null ? WorldSites.WeatherFrom(seed) : site.SiteWay(WorldSites.WeatherFrom(seed)).normalized;
         Bounds = bounds;
         Marks = marks ?? SiteMarks.None;
     }
@@ -52,6 +55,7 @@ public sealed class ShapedSettlementGround : ISettlementGround
     public int Seed { get; }
     public SettlementBounds Bounds { get; }
     public float Water => 0f;
+    public Vector2 Weather { get; }
     public SiteMarks Marks { get; }
 
     public Vector2 OnIsland(float x, float z) => site == null ? new Vector2(x, z) : site.ToIsland(new Vector2(x, z));
@@ -60,6 +64,7 @@ public sealed class ShapedSettlementGround : ISettlementGround
     {
         if (site == null) return shape.Height(new Vector2(x, z));
         float w = SiteGround.WeightAt(site.Outside(new Vector2(x, z)), site.blend);
+        if (w < 1f && ReferenceEquals(shape.site, site)) return shape.Height(site.ToIsland(new Vector2(x, z)));
         if (w >= 1f) return site.height(x, z);
         float own = shape.Height(site.ToIsland(new Vector2(x, z)));
         return w <= 0f ? own : w * site.height(x, z) + (1f - w) * own;
@@ -93,7 +98,9 @@ public static class SettlementLooks
 
 public static class SettlementGrounds
 {
-    static readonly Lazy<ISettlementGround> fjord = new(() => new TestSettlementGround(new FjordTestGround(), FjordGround.Height, new SiteMarks().Line(FjordTown.FanStream, FjordGround.FanStream)));
+    public static readonly Vector2 FjordWeather = new(0.99943f, -0.03381f);
+
+    static readonly Lazy<ISettlementGround> fjord = new(() => new TestSettlementGround(new FjordTestGround(), FjordGround.Height, new SiteMarks().Line(FjordTown.FanStream, FjordGround.FanStream), seed: 1, weather: FjordWeather));
     static readonly Lazy<ISettlementGround> stilt = new(() => StiltGround.Handed(false)), stiltLow = new(() => StiltGround.Handed(true));
     static readonly Lazy<ISettlementGround> coastal = new(() => new TestSettlementGround(new CoastalTestGround(), CoastalGround.Height, new SiteMarks().Line("stream", CoastalGround.StreamLine), (x, z) => CoastalGround.At(x, z).water));
     static readonly Lazy<ISettlementGround> field = new(() =>

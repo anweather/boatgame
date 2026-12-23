@@ -1,14 +1,15 @@
-// A boat with no sail or oars is carried by the sea's steady currents (W18): the raft and the ship laid on a still sea in a stream down a wind belt's middle and in the channel between two islands 1 km apart drift the current's way, each a minute after a minute to take up its speed: the ship at nearly the speed set, the raft at nearly all of it too, its damping held against the moving water (BoatStep.DampedInTheWater, the user's answer of 2026-12-21, #1524).
+// A boat with no sail or oars is carried by the sea's steady currents (W18): the raft and the ship laid on a still sea in a stream down a wind belt's middle and in the channel between two islands 1 km apart drift the current's way, the channel's laid with their bows its way, each a minute after a minute to take up its speed: the ship at nearly the speed set, the raft at nearly all of it too, its damping held against the moving water (BoatStep.DampedInTheWater, the user's answer of 2026-12-21, #1524).
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 
 public class SeaCurrentDriftTests
 {
-    static (float carried, float along) Drift(BoatDesign d, SeaCurrents currents, Vector2 at)
+    static (float carried, float along) Drift(BoatDesign d, SeaCurrents currents, Vector2 at, bool bowTheCurrentsWay = false)
     {
         var sea = new OpenSea(new SeaWaves()) { currents = new SeaCurrentWaters(currents) };
-        var boat = new CoreBoat(d, sea, new Vector3(at.x, 0f, at.y));
+        var way = currents.At(at).normalized;
+        var boat = new CoreBoat(d, sea, new Vector3(at.x, 0f, at.y), bowTheCurrentsWay ? Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg : 0f);
         boat.LayOnSea();
         int minute = Mathf.RoundToInt(60f / CoreBody.PhysicsStep);
         for (int i = 0; i < minute; i++) boat.Tick();
@@ -16,7 +17,6 @@ public class SeaCurrentDriftTests
         for (int i = 0; i < minute; i++) boat.Tick();
         var moved = boat.body.position - from;
         var flat = new Vector2(moved.x, moved.z);
-        var way = currents.At(at).normalized;
         return (flat.magnitude, Vector2.Dot(flat, way));
     }
 
@@ -52,7 +52,7 @@ public class SeaCurrentDriftTests
         var currents = new SeaCurrents(belts, new[] { (new Vector2(-1000f, mid), 500f), (new Vector2(1000f, mid), 500f) });
         var at = new Vector2(0f, mid);
         float speed = currents.At(at).magnitude;
-        var (carried, along) = Drift(Design(name), currents, at);
+        var (carried, along) = Drift(Design(name), currents, at, bowTheCurrentsWay: true);
         TestContext.Out?.WriteLine($"{name} in a channel 1000 m wide running {speed:0.00} m/s ({speed * 60f:0} m a minute): carried {carried:0} m a minute, {along:0} m of it the channel's way");
         Assert.Greater(speed, 1.5f);
         Assert.Greater(along, Least(name) * speed * 60f);

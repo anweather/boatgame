@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A fishing line trailed from a boat's stern in play (B293, D23, D7): a coil on the stern rail of each boat a player stands aboard; an empty hand that looks at it and closes throws the baited line out, its float riding the sea Trails metres astern in the wake, and closes again to haul it in. On the keeper the line is the core's FishingLine, stepped against the fish under its float (looked at every LooksEvery seconds) and the game's one chance book (ChancesInPlay); its bite is the book's moment, shared, so every player sees the float bob while it waits. Hauled in it lands a fish on the deck by the coil (LooseKind.Fish, a made thing every player gets) or a bare hook, baited again when next thrown out; another player's haul goes to the keeper (Shared.Send.HaulLine) and the line's state comes back to all (LineState). BITE lines in the log.
+// A fishing line trailed from a boat's stern in play (B293, D23, D7): a coil at the stern of each boat a player stands aboard; an empty hand that looks at it and closes throws the baited line out, its float riding the sea Trails metres astern in the wake, and closes again to haul it in. On the keeper the line is the core's FishingLine, stepped against the fish under its float (looked at every LooksEvery seconds) and the game's one chance book (ChancesInPlay); its bite is the book's moment, shared, so every player sees the float bob while it waits. Hauled in it lands a fish on the deck by the coil (LooseKind.Fish, a made thing every player gets) or a bare hook, baited again when next thrown out; another player's haul goes to the keeper (Shared.Send.HaulLine) and the line's state comes back to all (LineState). BITE lines in the log.
 public class TrailedLines : MonoBehaviour
 {
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
 
-    public const float Trails = TrailedLinePlan.Trails, Reach = TrailedLinePlan.Reach, CoilUp = TrailedLinePlan.CoilUp, CoilAside = TrailedLinePlan.CoilAside, CoilIn = TrailedLinePlan.CoilIn, FloatSize = TrailedLinePlan.FloatSize, BobHz = TrailedLinePlan.BobHz, BobDeep = TrailedLinePlan.BobDeep, LooksEvery = TrailedLinePlan.LooksEvery, LineWide = TrailedLinePlan.LineWide, ToldAgainEvery = TrailedLinePlan.ToldAgainEvery;
+    public const float Trails = TrailedLinePlan.Trails, Reach = TrailedLinePlan.Reach, CoilAside = TrailedLinePlan.CoilAside, CoilIn = TrailedLinePlan.CoilIn, FloatSize = TrailedLinePlan.FloatSize, BobHz = TrailedLinePlan.BobHz, BobDeep = TrailedLinePlan.BobDeep, LooksEvery = TrailedLinePlan.LooksEvery, LineWide = TrailedLinePlan.LineWide, ToldAgainEvery = TrailedLinePlan.ToldAgainEvery;
 
     public sealed class Line
     {
@@ -62,7 +62,8 @@ public class TrailedLines : MonoBehaviour
         if (boat == null) return null;
         if (lines.TryGetValue(boat.name, out var had) && had.boat == boat) return had;
         var line = new Line { boat = boat, key = boat.name, core = new FishingLine(PlaceOf(boat.name)) };
-        line.coil = Shape("Line coil", PrimitiveType.Cylinder, new Vector3(0.22f, 0.04f, 0.22f), KitLook.Rope, boat.transform);
+        line.coil = Shape("Line coil", PrimitiveType.Cylinder, new Vector3(TrailedLinePlan.CoilRound * 2f, TrailedLinePlan.CoilHalf, TrailedLinePlan.CoilRound * 2f), KitLook.Rope, boat.transform);
+        line.coil.GetComponent<MeshFilter>().sharedMesh = FittingMeshes.Of(BoatFittings.Kind.Coil);
         line.coil.localPosition = CoilAt(boat);
         line.buoy = Shape("Line float", PrimitiveType.Sphere, Vector3.one * FloatSize, KitLook.Resin, transform);
         line.buoy.gameObject.SetActive(false);

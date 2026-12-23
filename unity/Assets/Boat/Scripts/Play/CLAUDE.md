@@ -346,6 +346,20 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   each upper arm in the player's own colour, `RobotBody.Dye`, and a straw hat on the others; the cloth wrap round
   the legs is gone). One's own body is made before the game knows who you are (dye 0); `NetSailor` dyes it to the
   client id's colour when you join, the one the others see you in.
+- **The people in the robot's place (#149, `-people`, off by default):** a player is one of the two sailors, the man for an
+  even player and the woman for an odd (`PlayerFigures`), on the same Humanoid bones and motions. `RobotKit.man` and `woman`
+  are `Assets/Boat/People/*.fbx` with a 32 by 32 picture each: every face is one flat colour, so its UVs point at a texel
+  and URP's own lit shader draws it in the game's light. Their making is in
+  `docs/design/studies/149-figures/people/making/` (`models.py`, then `unity.py <folder> man woman`); the import's settings are
+  in their `.meta` (Humanoid, its own normals, no tangents). `RobotBodyPerson.cs` is what is theirs: the pieces' materials
+  (`PersonPart`, `PeopleLooks` in the material library: the player's dye on what is named Dye), the hat off, the eyes shut
+  lying down, the shorts laid on a raised thigh (the shape `Seated`), the far shape from 35 m (`PlayerFigures.NearTo`).
+  One's own head, hair and neck are not drawn; `Shade` casts their shadow.
+- **Their hands close on what they hold:** whoever poses the body says what each hand has first (`RobotBody.GraspsHandle`,
+  `GraspsLoose`, `GraspsRung`: a `Grasp`, the way the bar lies and how thick it is). `FingerSums` (core, `FingerSumsTests`,
+  the two sailors' own hands) turns the hand so its knuckles lie along the bar and closes each joint until it touches;
+  the wrist is put so that the palm, not the wrist, is on the place asked for. `RobotBody.GripAt` is where the palm holds.
+  `tools/measure/play/people.mjs <folder>` takes the pictures, `hands.mjs` the palms' distance (0.016 m at most).
 - `RobotKit` in the scene holds the figure and its three motions. (It was once
   lost from a build by sharing a file: one MonoBehaviour a file.)
 - Its body seen looking down: `Arms` or the dressed robot: your belly, your own colour's belt (a little wider on
@@ -658,8 +672,11 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     `-chance-bag`); an older save's is 0 (`../Save/CLAUDE.md`).
   - 32: each boat's chafed sheets (B512, `chafedLines`, `ChafeSaved`: her name, the mast, the wear, parted, the knots), loaded
     by `ChafedSheets.Load` and sent to the crew; an older save's sheets are all whole.
+  - 33: when a chance moment waiting settles and each boat's time in a great storm (B490; `../Save/CLAUDE.md`).
   - 34: the ice each boat carries and the drifting pieces cut (W24, `iceAboard`, `iceTaken`); an older save has none. Not yet filled or
     loaded by the menu.
+  - 35: the freak wave coming (#1582): the sign it was foretold by (`freakWaves[].sign`) and the rogue waves running in the
+    water (`rogues`), raised again after the load; an older save has none.
 - **A loaded raft is laid on the sea as it is now** (B227, `PauseMenu.OnTheSeaNow`): a load puts the world's
   clock back but not the shared clock the waves run on, so the raft's saved height and tilt meet another
   wave. Over open water (the ground more than `OpenWaterUnder`, 1 m, below the sea) the raft is set afloat

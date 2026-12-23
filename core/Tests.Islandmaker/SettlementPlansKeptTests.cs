@@ -1,4 +1,4 @@
-// Every test-ground village's plan, the fishing quarter's and what is drawn of each, kept value for value by a digest taken before their makers were handed their ground (C162): a maker that reads its ground through ISettlementGround lays the very plan it laid when it named its ground. Since the plans became one type (C163) each village's settlement plan is read back into the old drawing's shape (VillageDrawing and VillageHouse, kept here as they were) and must give the very digest kept of the old drawing, and each settlement plan whole is kept by a digest of its own, taken while the old drawing still stood beside it and was shown the same. A field added since that a village leaves empty (#1028: a building's own kit and hand, a plan's pieces) is left out of the digest, and filled it moves it.
+// Every test-ground village's plan, the fishing quarter's and what is drawn of each, kept value for value by a digest taken before their makers were handed their ground (C162): a maker that reads its ground through ISettlementGround lays the very plan it laid when it named its ground. Since the plans became one type (C163) each village's settlement plan is read back into the old drawing's shape (VillageDrawing and VillageHouse, kept here as they were) and must give the very digest kept of the old drawing, and each settlement plan whole is kept by a digest of its own, taken while the old drawing still stood beside it and was shown the same. The quarter's own, and the households' for its yards, were retaken when its hill ways were worn (#1616); no other village's moved.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -19,8 +19,8 @@ public class SettlementPlansKeptTests
         yield return new TestCaseData("forest", "1DDF6BBE1021501E", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.ForestPads, ForestVillage.Stumps, AsOld(TestGroundVillages.Plan(ForestVillage.Key)))));
         yield return new TestCaseData("mountain", "545B4B94D01D5675", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.MountainPads, AsOld(TestGroundVillages.Plan(MountainVillage.Key)))));
         yield return new TestCaseData("tundra", "4E4444607150C916", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.TundraPads, AsOld(TestGroundVillages.Plan(TundraVillage.Key)), TundraWet())));
-        yield return new TestCaseData("households", "30B1101FCC96F490", (System.Func<string>)Households);
-        yield return new TestCaseData("quarter", "23AEA1EA03ECE428", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.Quarter)));
+        yield return new TestCaseData("households", "20A7EC3853C63D0C", (System.Func<string>)Households);
+        yield return new TestCaseData("quarter", "DC86799EAAA8AA10", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.Quarter)));
     }
 
     static string Households()
@@ -62,7 +62,7 @@ public class SettlementPlansKeptTests
         yield return new TestCaseData(ForestVillage.Key, "4C9229D3F7ABC05B");
         yield return new TestCaseData(MountainVillage.Key, "FBC25B7226EA0A3C");
         yield return new TestCaseData(TundraVillage.Key, "73A8F5B61551FB9F");
-        yield return new TestCaseData(FishingQuarter.Key, "09D9628565049A36");
+        yield return new TestCaseData(FishingQuarter.Key, "C8EBEF29B5307C12");
     }
 
     [TestCaseSource(nameof(Settled))]

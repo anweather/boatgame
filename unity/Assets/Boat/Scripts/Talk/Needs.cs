@@ -46,14 +46,14 @@ public static class Needs
     public static string LeastFood(Settlement s)
     {
         string best = null;
-        long low = long.MaxValue;
+        long scarcest = long.MinValue;
         foreach (var list in new[] { s.crops, s.fish })
             foreach (var g in list)
             {
                 long r = Market.Ratio(s, g, s.Stock(g));
-                if (r < low)
+                if (r > scarcest)
                 {
-                    low = r;
+                    scarcest = r;
                     best = g;
                 }
             }

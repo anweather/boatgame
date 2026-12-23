@@ -11,6 +11,9 @@ public sealed class FishKind
     public float apart;
     [Tooltip("Cruising and fleeing (or striking) speeds (m/s).")]
     public float cruise, burst;
+    [Tooltip("Whether its school streams as one body (Schooling), and how strongly each fish matches its neighbours' heading (1/s); a kind that does not stream hovers about its patch.")]
+    public bool streams;
+    public float align;
     public Color back, belly;
 
     public static readonly FishKind Bait = new()
@@ -21,6 +24,8 @@ public sealed class FishKind
         apart = 0.3f,
         cruise = 0.9f,
         burst = 4.5f,
+        streams = true,
+        align = 1.5f,
         back = new Color(0.16f, 0.3f, 0.36f),
         belly = new Color(0.82f, 0.88f, 0.9f),
     };
@@ -32,6 +37,8 @@ public sealed class FishKind
         apart = 0.55f,
         cruise = 0.5f,
         burst = 3.2f,
+        streams = true,
+        align = 0.7f,
         back = new Color(0.75f, 0.6f, 0.12f),
         belly = new Color(0.95f, 0.9f, 0.6f),
     };
@@ -54,6 +61,8 @@ public sealed class FishKind
         apart = 1.1f,
         cruise = 0.45f,
         burst = 3f,
+        streams = true,
+        align = 0.3f,
         back = new Color(0.1f, 0.55f, 0.5f),
         belly = new Color(0.85f, 0.55f, 0.6f),
     };

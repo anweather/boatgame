@@ -52,6 +52,10 @@ public static class HomeVillageLaid
 
     public static bool Ready(IslandPlan island) => island.Finished && island.path != null && island.villageRound > 0f;
 
+    public const string MadeFlag = "-home-village-made";
+
+    public static bool Made = CommandLine.Has(MadeFlag);
+
     public static HomeVillagePlan PlanOf(IslandPlan island)
     {
         if (ReferenceEquals(island, lastIsland)) return lastPlan;
@@ -61,7 +65,7 @@ public static class HomeVillageLaid
             if (!laid.TryGetValue(island, out plan))
             {
                 laying = true;
-                try { plan = HomeVillage.Lay(Site(island)); }
+                try { plan = HomeVillage.Lay(Site(island), Made ? HomeVillageLayout.Made : HomeVillageLayout.Home); }
                 finally { laying = false; }
                 laid.Add(island, plan);
             }
@@ -77,6 +81,7 @@ public static class HomeVillageLaid
     public static HomeVillageSite Site(IslandPlan p)
     {
         var site = HomeVillageSite.Of(p.seed, p.village, p.villageWay, p.villageLevel, p.villageRound, p.dockFrom, p.dockLength, (x, z) => p.Height(new Vector2(x, z)));
+        site.windBlows = new WindBelts(p.seed).Wind(p.village);
         if (p.path != null)
         {
             var way = new Vector2[p.path.points.Count];

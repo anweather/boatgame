@@ -311,7 +311,7 @@ public sealed class KitMesh
 
     public static bool Indoor(KitRoom room, Vector3 at, Vector3 normal)
     {
-        if (at.y < room.lo.y - 0.1f || at.y > room.lo.y + IndoorOver) return false;
+        if (at.y < room.lo.y - 0.1f || at.y > room.lo.y + IndoorOver || at.y > room.roof) return false;
         float b = KitRecipe.Body;
         if (at.x > room.lo.x - b && at.x < room.hi.x + b && at.z > room.lo.z - b && at.z < room.hi.z + b && at.y < room.lo.y + KitRecipe.HeadRoom) return true;
         if (at.x < room.lo.x - IndoorReach || at.x > room.hi.x + IndoorReach || at.z < room.lo.z - IndoorReach || at.z > room.hi.z + IndoorReach) return false;

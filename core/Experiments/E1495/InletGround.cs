@@ -88,6 +88,7 @@ public sealed class InletGround : ISettlementGround
     public int Seed => island.seed;
     public SettlementBounds Bounds => new(from, to);
     float ISettlementGround.Water => 0f;
+    public Vector2 Weather => island.weather;
     public float WaterAt(float x, float z) => Water(x, z) ? Mathf.Max(0f, Height(x, z) + 0.3f) : float.NegativeInfinity;
     public bool Wet(float x, float z) => Water(x, z);
     public TestLook Look(float x, float z) => default;

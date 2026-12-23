@@ -38,7 +38,7 @@ public static class Program
         var currents = new SeaCurrents(belts, isles.Select(p => (p.centre, p.Item2)));
         gathering = new Gathering(currents, isles, Thin, EdgeBand);
         water = new PlanWater(Seed, Biomes.Find("palms").fish, OpenFish);
-        now = new FishingGrounds(Seed, water);
+        now = new FishingGrounds(Seed, new Built.Even(water));
         rule = new FishingGroundsTrial(Seed, new PlanWater(Seed, Biomes.Find("palms").fish, OpenFish), OpenFish, gathering.At);
         var same = new FishingGroundsTrial(Seed, new PlanWater(Seed, Biomes.Find("palms").fish, OpenFish), OpenFish, _ => 1f);
         i0 = Mathf.FloorToInt(Lo.x / FishingGrounds.Cell);
@@ -52,6 +52,12 @@ public static class Program
             Lo.x, Lo.y, Hi.x, Hi.y, i1 - i0 + 1, j1 - j0 + 1, FishingGrounds.Cell, belts.width, isles.Count(p => p.Item2 >= SeaCurrents.LeastRadius), SeaCurrents.LeastRadius, currents.channels.Count, gathering.Lees.Count));
         Console.WriteLine(F("Of the gathering places, {0} of {1} slack patches and {2} of {3} channel outflows lie in the open sea (past {4:0} m of an island's waters), where the rule acts.",
             gathering.Lees.Count(l => water.Fish(l.at).Count == OpenFish.Length), gathering.Lees.Count, gathering.Outflows.Count(o => water.Fish(o.at).Count == OpenFish.Length), gathering.Outflows.Count, PlanWater.IslandWaters));
+
+        if (args.Length > 1 && args[1] == "built")
+        {
+            BuiltNow(folder, Runs(belts), belts, plans);
+            return;
+        }
 
         int mismatch = 0, sameCount = 0, nowOpen = 0, nowAll = 0, openSquares = 0;
         for (int j = j0; j <= j1; j++)
@@ -80,6 +86,70 @@ public static class Program
         Count(runs);
         Tried(gathering, runs, nowOpen);
         Charts(folder, runs);
+    }
+
+    static void BuiltNow(string folder, List<Run> runs, WindBelts belts, List<IslandPlan> plans)
+    {
+        var built = new FishingGrounds(Seed, new PlanWater(Seed, Biomes.Find("palms").fish, OpenFish));
+        int before = 0, after = 0, farBefore = 0, farAfter = 0, moved = 0;
+        for (int j = j0; j <= j1; j++)
+            for (int i = i0; i <= i1; i++)
+            {
+                var a = now.In(i, j);
+                var b = built.In(i, j);
+                if (!rule.IsOpen(i, j))
+                {
+                    if ((a == null) != (b == null) || (a != null && (a.kind != b.kind || a.at != b.at))) moved++;
+                    continue;
+                }
+                bool far = gathering.Rich(Middle(i, j)) < 0.05f;
+                if (a != null) { before++; if (far) farBefore++; }
+                if (b != null) { after++; if (far) farAfter++; }
+            }
+        Console.WriteLine(F("## As built (#1619), the scale {0:0.000}", FishGathering.ScaleOf(belts.width)));
+        Console.WriteLine(F("Fishing grounds in the open sea: {0} before, {1} now ({2:+0.00;-0.00}%); far from every gathering place {3} and {4} ({5:0.00}); squares changed in the islands' waters: {6}.", before, after, 100f * (after - before) / before, farBefore, farAfter, farAfter / (float)farBefore, moved));
+        foreach (var r in runs)
+            Console.WriteLine(F("run {0} {1}: fishing grounds {2} before, {3} now; schools {4} before, {5} now", r.label, r.name, Passed(r, now.In).all, Passed(r, built.In).all, Built.Along(Built.Before, Seed, r.a, r.b).Count, Built.Along(Shoal.Near, Seed, r.a, r.b).Count));
+        Built.Look[] looks = { Built.Before, Shoal.Near };
+        for (int k = 0; k < 2; k++)
+        {
+            var sea = Built.Sea(looks[k], Seed, Lo, Hi);
+            int far = sea.Count(s => gathering.Rich(new Vector2(s.home.x, s.home.z)) < 0.05f), foam = sea.Count(s => gathering.FromFoam(new Vector2(s.home.x, s.home.z)) < 300f);
+            Console.WriteLine(F("schools in the open sea {0}: {1}, {2} of them within 300 m of a foam line, {3} far from every gathering place; a look costs {4:0.0000} ms on run A, {5:0.0000} on run C", k == 0 ? "before" : "now", sea.Count, foam, far, Built.Cost(looks[k], Seed, runs[0].a, runs[0].b), Built.Cost(looks[k], Seed, runs[2].a, runs[2].b)));
+            SchoolChart(Path.Combine(folder, k == 0 ? "schools-before.png" : "schools-now.png"), sea, k == 0 ? "SCHOOLS BEFORE: SEED 1  20 X 20 KM" : "SCHOOLS NOW: GATHERED ON THE FOAM LINES");
+        }
+    }
+
+    static void SchoolChart(string path, List<Shoal> sea, string title)
+    {
+        int w = Mathf.RoundToInt((Hi.x - Lo.x) / Mpp), h = Mathf.RoundToInt((Hi.y - Lo.y) / Mpp);
+        var png = new Png(w, h);
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                var p = new Vector2(Lo.x + (x + 0.5f) * Mpp, Hi.y - (y + 0.5f) * Mpp);
+                bool land = false, waters = false;
+                foreach (var isle in Islands)
+                {
+                    float d = (isle.centre - p).magnitude;
+                    land |= d < isle.radius;
+                    waters |= d < isle.half + PlanWater.IslandWaters;
+                }
+                float v = Mathf.Clamp01(gathering.currents.At(p).magnitude / 1.5f);
+                if (land) png.Set(x, y, 90, 130, 70);
+                else if (gathering.FromFoam(p) < Mpp * 0.5f) png.Set(x, y, 235, 240, 245);
+                else png.Set(x, y, (byte)(waters ? 50 : 25), (byte)((waters ? 70 : 50) + 90 * v), (byte)((waters ? 110 : 100) + 70 * v));
+            }
+        foreach (var s in sea)
+        {
+            int px = Mathf.RoundToInt((s.home.x - Lo.x) / Mpp), py = Mathf.RoundToInt((Hi.y - s.home.z) / Mpp);
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++) png.Set(px + dx, py + dy, 255, 175, 30);
+        }
+        for (int y = 0; y < 24; y++)
+            for (int x = 0; x < w; x++) png.Set(x, y, 15, 20, 30);
+        Font.Write(png, 6, 5, title, 3, 255, 255, 255);
+        png.Save(path);
     }
 
     static string F(string format, params object[] a) => string.Format(Inv, format, a);
