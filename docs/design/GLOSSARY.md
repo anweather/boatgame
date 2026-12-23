@@ -310,6 +310,11 @@ and the sailing word follows once in brackets.
   its neighbours on the shore; a point stands out, a bay is as far in, the rest is straight. With the recipe's
   beaches in bays the beaches lie in the bays, the biggest first, and the cliffs on the points.
 
+**Beach fire** (proposed)
+: A fire a washed-up sailor makes on a beach (#1662, `BeachFire`; plain rules only, off): three pieces of driftwood laid
+  together, two of them rubbed, a piece in each hand, until they catch. Its glow is seen about 1.6 km by night, its smoke
+  1.4 km by day, 2.2 km with weed thrown on, white where a village's is grey, so smoke still means a village (D16).
+
 **Beam**
 : A pole lashed across two hulls to hold them together (D9). Two canoes and
   two beams make a catamaran.
@@ -906,6 +911,11 @@ and the sailing word follows once in brackets.
   **bark cloth**, a wide sheet 4 by 3, the unknown left bare with a soft **fog** at the edge of what is known. A place's
   **name is learned** (H12) when heard from a person, read on a sign, or its settlement visited; an island seen from
   afar, or landed on with nobody to name it, is drawn nameless.
+
+**Track** (on the chart)
+: The red line of the way a boat has sailed with someone aboard (#1665, `ChartTrack`): one a boat, told apart by her
+  stroke and her small picture at its end; one who is aboard no boat leaves footprints of their own. A **leg** is a
+  stretch of it drawn without lifting the pen. The arrow at an end is the way of whoever holds the chart. Not a storm track.
 
 **Chart's span** and its **redrawing**
 : How much of the world the chart's cloth shows (H10, H12, `ChartSpan`): a whole number of **steps** across, each twice
@@ -1752,6 +1762,8 @@ and the sailing word follows once in brackets.
   iceberg or a rogue wave ahead (B496, R46: the **sea's dangers**); an ordinary weather's sign, a change of wind,
   dawn and dusk are **told** (a line in the log and a sound at the boat, each once as it begins; no words on the screen, B501: the thing itself comes into view) and the hurry runs on. On **open sea** (no land within about 2 km
   and ten minutes' sailing, no boat within 1 km) its top is 8 times; it eases to 4 as land or a boat closes.
+  Proposed (#1662, `HurryAshore`; plain rules only, off): a mate who sits **waiting ashore** counts as one who sits aboard, and
+  the passage to them keeps the open sea's 8 times until land is 1 km off.
 
 **Hull speed**
 : The speed at which a hull starts climbing its own bow wave and the drag

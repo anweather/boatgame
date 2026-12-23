@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The crew's chart (H10): what the crew has found and how well, kept once for the whole crew (every eye aboard adds to the same chart, in any order, to the same result) and saved. An island is charted side by side, each of its sixteen sides glimpsed from the deck, seen from aloft (the crow's nest, a hilltop, or close by), landed on or walked; the sea is known where it was sailed over; a place's name is written once learned: heard from a person or read on a sign (NameLearned, which the talk calls), or its settlement visited; an island seen from afar, even landed on, is drawn nameless. The redraws are an event (Redrawn), and the sheet's knotted cord is tied a day's sail apart by the crew's slowest boat (Fleet). Places are kept unwrapped, near what the crew already knows (so two players a world's half apart are drawn where each sailed), so the chart runs on east and west until the crew has sailed round the world.
+// The crew's chart (H10): what the crew has found and how well, kept once for the whole crew (every eye aboard adds to the same chart, in any order, to the same result) and saved. An island is charted side by side, each of its sixteen sides glimpsed from the deck, seen from aloft (the crow's nest, a hilltop, or close by), landed on or walked; the sea is known where it was sailed over; each boat's way is a line of her own, and so is each person's who is aboard none (ChartTrack, #1665), together never more than trackPointsMost points; a place's name is written once learned: heard from a person or read on a sign (NameLearned, which the talk calls), or its settlement visited; an island seen from afar, even landed on, is drawn nameless. The redraws are an event (Redrawn), and the sheet's knotted cord is tied a day's sail apart by the crew's slowest boat (Fleet). Places are kept unwrapped, near what the crew already knows (so two players a world's half apart are drawn where each sailed), so the chart runs on east and west until the crew has sailed round the world.
 public enum Charted : byte
 {
     Unseen,
@@ -56,7 +56,7 @@ public sealed class Chart
     public readonly ChartSettings settings;
     public readonly SortedDictionary<long, ChartedIsland> islands = new();
     public readonly HashSet<long> sea = new();
-    public readonly List<Vector2Int> track = new();
+    public readonly List<ChartTrack> tracks = new();
     public readonly SortedDictionary<int, ChartPlace> visited = new();
     public readonly ChartSpan span = new();
     public float crewX;
@@ -181,18 +181,76 @@ public sealed class Chart
         Span();
     }
 
-    public void Sailed(Vector2 where)
+    public void Sailed(Vector2 where, string boat = ChartTrack.Unnamed, AskBoat kind = AskBoat.Raft)
     {
         if (whole) return;
         var at = Unwrapped(where);
         Sea(at);
-        var last = track.Count > 0 ? track[track.Count - 1] : new Vector2Int(int.MinValue, 0);
-        if (track.Count == 0 || (new Vector2(last.x, last.y) - at).magnitude >= settings.trackEvery)
-        {
-            track.Add(new Vector2Int(Mathf.RoundToInt(at.x), Mathf.RoundToInt(at.y)));
-            Take(at.x, at.y, 0f);
-        }
+        var track = TrackOf(boat, false) ?? NewTrack(boat, false);
+        track.kind = kind;
+        Went(track, at);
         Span();
+    }
+
+    public void Afoot(Vector2 where, string who)
+    {
+        if (whole) return;
+        Went(TrackOf(who, true) ?? NewTrack(who, true), Unwrapped(where));
+        Span();
+    }
+
+    public ChartTrack TrackOf(string of, bool afoot)
+    {
+        foreach (var track in tracks)
+            if (track.afoot == afoot && track.of == of) return track;
+        return null;
+    }
+
+    ChartTrack NewTrack(string of, bool afoot)
+    {
+        var track = new ChartTrack { of = of, afoot = afoot };
+        tracks.Add(track);
+        return track;
+    }
+
+    void Went(ChartTrack track, Vector2 at)
+    {
+        if (!track.Mark(at, settings, out var point)) return;
+        Take(point.x, point.y, 0f);
+        int points = 0;
+        var longest = track;
+        foreach (var t in tracks)
+        {
+            points += t.Points;
+            if (t.Points > longest.Points) longest = t;
+        }
+        for (; points > settings.trackPointsMost; points--) longest.Straightened(settings.trackLongest);
+    }
+
+    public bool GiveUnnamed(string boat, AskBoat kind)
+    {
+        var old = TrackOf(ChartTrack.Unnamed, false);
+        if (old == null || string.IsNullOrEmpty(boat)) return false;
+        var hers = TrackOf(boat, false);
+        if (hers != null)
+        {
+            old.legs.AddRange(hers.legs);
+            tracks.Remove(hers);
+        }
+        old.of = boat;
+        old.kind = kind;
+        return true;
+    }
+
+    public int NumberOfHerKind(ChartTrack boat)
+    {
+        int n = 0;
+        foreach (var track in tracks)
+        {
+            if (!track.afoot && track.kind == boat.kind) n++;
+            if (track == boat) break;
+        }
+        return n;
     }
 
     public void Landed(Vector2 where)
@@ -343,7 +401,9 @@ public sealed class Chart
             var c = CellOf(k);
             Take((c.x + 0.5f) * settings.seaCell, (c.y + 0.5f) * settings.seaCell, settings.seaCell * 0.5f);
         }
-        foreach (var t in track) Take(t.x, t.y, 0f);
+        foreach (var track in tracks)
+            foreach (var leg in track.legs)
+                foreach (var t in leg) Take(t.x, t.y, 0f);
         foreach (var i in islands.Values)
             if (i.Best >= Charted.Aloft || Settled(i)) Take(i);
         foreach (var p in visited.Values) Take(p.x, p.y, 0f);

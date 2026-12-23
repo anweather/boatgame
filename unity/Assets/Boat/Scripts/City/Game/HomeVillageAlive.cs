@@ -18,6 +18,8 @@ public sealed class HomeVillageAlive
 
     public bool WetAt(float hour) => sky != null && sky.At(hour) is TalkSign.Rain or TalkSign.Storm;
 
+    public float SecondsAt(float skyHour) => WalkedTime.Clock(skyHour) * secondsAnHour;
+
     HomeVillageAlive(HomeVillagePlan plan, CityCrowd crowd, VillageLife life, int day)
     {
         this.plan = plan;
@@ -132,7 +134,7 @@ public sealed class HomeVillageAlive
             if (!Wet(from) || Wet(from - 1)) continue;
             int until = from;
             while (Wet(until)) until++;
-            float begins = from * hour + RainSeen * (0.3f + 0.7f * Seeded.Unit(plan.site.seed, one.index, from)), ends = until * hour;
+            float begins = WalkedTime.Clock(from) * hour + RainSeen * (0.3f + 0.7f * Seeded.Unit(plan.site.seed, one.index, from)), ends = WalkedTime.Clock(until) * hour;
             var kept = new List<LiveStay>();
             foreach (var s in one.stays)
             {

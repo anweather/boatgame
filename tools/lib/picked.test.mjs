@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readMap } from '../work/rules/modules.mjs';
 import { readTestMap, survey, compiled, testClassesIn, pathRow, linksOnly, foundByReflection, registersItself, implementsIn } from './picked.mjs';
-import { pickProjects, pickLong, longWhere, checkSelects, intersect, gameModules, gameModulesText } from './testprojects.mjs';
+import { pickLong, longWhere } from './longreads.mjs';
+import { pickProjects, checkSelects, intersect, gameModules, gameModulesText } from './testprojects.mjs';
 import { load } from '../check/picked.mjs';
 
 const boat = 'unity/Assets/Boat/';

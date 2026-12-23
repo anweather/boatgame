@@ -67,7 +67,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   `FramePhases` is the core's half (the frame's phases timed from ticks given it); `FramePhasesHooked.cs` hooks it
   into the player loop and reads `GameClock.Ticks`. `HurryWatch` (from `Hurrying`): the weather's signs ahead, a
   break told once, the wind's direction, the HURRY and PASSING lines. `CrewChartFeed` (from `CrewChart`): how far
-  the eyes see, the slowest boat, ashore, a landing, the village visited. `ChartSheetPlan` (from `ChartSheet`): the
+  the eyes see, the slowest boat, ashore, a landing, the village visited, whose way the arrow shows, the boat an old save's track was of. `ChartSheetPlan` (from `ChartSheet`): the
   picture's rows turned, the daylight on the sheet, the village's lectern, a sheet looked at. `ChafedSheetsShown`
   (from `ChafedSheets`): a frayed sheet's strands and a parted one flogging. `TrailedLinePlan` (from
   `TrailedLines`): a line's place by its name, its coil, its float bobbing, the BITE lines. `HelmKeys` (from `Helm`)
@@ -330,6 +330,10 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   `node tools/measure/play/hands.mjs --times 4 [--as-before] [--film <folder>]` measures it seated at 4 times (each hand's speed in
   the boat in real time: the oars about 1 m/s hurried and at once, 3 as before); `make/net.mjs <folder> 160 local hands`
   logs how fast the joiner's hands go (not yet seated at 4 times: see B220's log). `node tools/measure/play/hurry.mjs` (Play mode), `node tools/measure/play/seated.mjs [--film <folder>]` (the view's motion kneeling, sitting and sitting hurried, against the deck's) and `node tools/make/net.mjs <folder> 90 local hurry`.
+
+- **A mate waiting ashore (#1662, `HurryAshore`, `-hurry-ashore`, off; plain rules only, `Hurrying` does not read it yet):** a mate
+  who sits on a beach counts as one who sits aboard, and the passage keeps the open sea's top until land is 1 km off
+  (`core/Tests.Player/HurryAshoreTests`).
 
 - **Down at the sand** (B216, `SailorSand`, a part of `Sailor`): crouched or sitting looking down at sand, the
   sticks move the hands over it instead of the feet and the eyes, and the hands dig, carry, pour, push and pat it:

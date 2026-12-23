@@ -67,20 +67,22 @@ public sealed class BoatFire
         return hulls.ToArray();
     }
 
-    public static (int holes, int leaks, float litres) Leak(Patches set, int[] hull, System.Func<int, bool> harms, System.Func<Vector3, float> seaAt)
+    public static (int holes, int leaks, float litres) Leak(Patches set, int[] hull, System.Func<int, bool> harms, System.Func<Vector3, float> seaAt) =>
+        LeakUnder(set, System.Array.FindAll(hull, i => harms(i)), i => seaAt(set.PlaceOf(i)));
+
+    public static (int holes, int leaks, float litres) LeakUnder(Patches set, IReadOnlyList<int> holes, System.Func<int, float> seaOver)
     {
-        int holes = 0, leaks = 0;
+        int leaks = 0;
         float under = 0f;
-        foreach (int i in hull)
+        for (int k = 0; k < holes.Count; k++)
         {
-            if (!harms(i)) continue;
-            holes++;
-            float share = UnderShare(set.PlaceOf(i), set.SizeOf(i), seaAt);
+            int i = holes[k];
+            float share = UnderShare(set.PlaceOf(i), set.SizeOf(i), seaOver(i));
             if (share <= 0f) continue;
             leaks++;
             under += share;
         }
-        return (holes, leaks, under * Bilge.HoledBy(HoleIsABlowOf));
+        return (holes.Count, leaks, under * Bilge.HoledBy(HoleIsABlowOf));
     }
 
     public static void Give(Bilge bilge, float litres)
@@ -90,7 +92,9 @@ public sealed class BoatFire
         bilge.burnt = litres;
     }
 
-    public static float UnderShare(Vector3 at, float size, System.Func<Vector3, float> seaAt) => Mathf.Clamp01((seaAt(at) - (at.y - size * 0.5f)) / size);
+    public static float UnderShare(Vector3 at, float size, System.Func<Vector3, float> seaAt) => UnderShare(at, size, seaAt(at));
+
+    public static float UnderShare(Vector3 at, float size, float sea) => Mathf.Clamp01((sea - (at.y - size * 0.5f)) / size);
 
     public const float ThroughReach = 0.3f;
 

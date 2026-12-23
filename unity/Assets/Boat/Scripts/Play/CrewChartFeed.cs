@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What feeds the crew's chart, as plain sums (out of CrewChart, R47): how far the air lets the eyes see, the slowest kind of boat the crew sails, where and how high each player's eyes look from, whether a player stands ashore and has just stepped off a boat (a landing), and whether it walks in the home village (a visit); CrewChart gathers the players and the boats, keeps the clock and writes these into the chart.
+// What feeds the crew's chart, as plain sums (out of CrewChart, R47): how far the air lets the eyes see, the slowest kind of boat the crew sails, where and how high each player's eyes look from, whether a player stands ashore and has just stepped off a boat (a landing), whether it walks in the home village (a visit), whose way the arrow on this machine's sheet shows (its own player's, unless only a mate holds the chart), and which boat the crew was last on, for the one track an older save kept (#1665); CrewChart gathers the players and the boats, keeps the clock and writes these into the chart.
 public sealed class CrewChartFeed
 {
     public const float AshoreOver = 0.3f;
@@ -27,6 +27,23 @@ public sealed class CrewChartFeed
     public bool Landed(int who) => wasAboard.TryGetValue(who, out bool was) && was;
 
     public void Was(int who, bool ashore) => wasAboard[who] = !ashore;
+
+    public static bool Holds(bool iHold, bool mateHolds) => iHold || !mateHolds;
+
+    public static string LastOn(string aboard, Vector2 end, IEnumerable<(string name, Vector2 at)> afloat)
+    {
+        if (!string.IsNullOrEmpty(aboard)) return aboard;
+        string nearest = null;
+        float least = float.MaxValue;
+        foreach (var (name, at) in afloat)
+        {
+            float off = World.Distance(at, end);
+            if (off >= least) continue;
+            least = off;
+            nearest = name;
+        }
+        return nearest;
+    }
 
     public static bool InVillage(IslandPlan plan, bool villageHere, Vector2 at) => villageHere && plan.villageRound > 0f && (at - plan.village).magnitude < plan.villageRound;
 

@@ -21,6 +21,9 @@ public sealed class ChartSettings
     public float seaCell = 100f;
     public float seaSeenMetres = 600f;
     public float trackEvery = 400f;
+    public float trackLifts = 800f;
+    public int trackPointsMost = 800;
+    public float trackLongest = 20000f;
 
     public float homesAcrossFirst = 3f;
     public float stepScale = 2f;
@@ -65,6 +68,11 @@ public sealed class ChartLook
     public int cordInset = 18;
     public int bigKnotEvery = 5;
     public float trackDots = 9f;
+    public float canoeStroke = 8f, shipStroke = 20f;
+    public float footLong = 3f, footEvery = 8f, footAside = 2f;
+    public int tallyMost = 4;
+    public float boatMark = 12f;
+    public int markRings = 4;
     public float knot = 3.2f;
     public float leastIslandShare = 1f / 90f;
     public float islandGapShare = 1f / 350f;

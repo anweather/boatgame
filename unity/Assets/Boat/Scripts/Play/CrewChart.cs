@@ -1,6 +1,7 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-// The crew's chart in play (H11, H12; GLOSSARY: chart): one Chart for the crew, kept by the host (or a lone player) and fed by every player in the game about once a second: each one's eyes look (how far the air lets an island's top be noticed, Air.ReachIn by the humidity here times ln 5, and no further than the fog lets one see), the boat they are aboard has sailed there, a first step ashore lands, walking on an island walks it, and coming within the home village visits it; the crew's slowest boat afloat (the raft, a canoe, the ship: BoatPace, the boats' own data) ties the cord. Its text (ChartSaved) goes to the crew when it changes, at most every SendsEvery, and again every ResendsEvery for one who joins; a crew member's copy is that text read back. Saved with the game (SaveGame.chart). Redrawn raises the sheet's re-inking (ChartSheet).
+// The crew's chart in play (H11, H12; GLOSSARY: chart): one Chart for the crew, kept by the host (or a lone player) and fed by every player in the game about once a second: each one's eyes look (how far the air lets an island's top be noticed, Air.ReachIn by the humidity here times ln 5, and no further than the fog lets one see), the boat they are aboard has sailed there (a line on the chart each, or their own while aboard none, #1665), a first step ashore lands, walking on an island walks it, and coming within the home village visits it; the crew's slowest boat afloat (the raft, a canoe, the ship: BoatPace, the boats' own data) ties the cord. Its text (ChartSaved) goes to the crew when it changes, at most every SendsEvery, and again every ResendsEvery for one who joins; a crew member's copy is that text read back. Saved with the game (SaveGame.chart); an older save's one track is given to the boat the crew was last on (GiveTheOldTrack). ArrowOf says whose way the arrow shows. Redrawn raises the sheet's re-inking (ChartSheet).
 public class CrewChart : MonoBehaviour
 {
     public const int ChartRows = 900;
@@ -135,9 +136,9 @@ public class CrewChart : MonoBehaviour
         float level = sea.Here ? sea.Level : 0f;
         float see = SeeMetres();
         var me = Sailor.Mine;
-        if (me != null && Camera.main != null) Deeds(Shared.Me, Camera.main.transform.position, me.transform.position, me.boat != null, me.Swimming, level, see);
+        if (me != null && Camera.main != null) Deeds(Shared.Me, OwnRafts.MyKey, Camera.main.transform.position, me.transform.position, me.boat, me.Swimming, level, see);
         foreach (var c in Crews.Shared)
-            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) Deeds(c.Who, c.Eyes, c.Feet, c.Deck != null, c.InWater, level, see);
+            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) Deeds(c.Who, c.Key, c.Eyes, c.Feet, BoatOf(c), c.InWater, level, see);
         Chart.Fleet(Slowest());
     }
 
@@ -170,11 +171,13 @@ public class CrewChart : MonoBehaviour
         return CrewChartFeed.SeeMetres(sky != null, humidity, sky != null ? sky.SeeHere : 0f);
     }
 
-    void Deeds(int who, Vector3 eye, Vector3 feet, bool aboard, bool inWater, float level, float see)
+    void Deeds(int who, string key, Vector3 eye, Vector3 feet, Boat on, bool inWater, float level, float see)
     {
         var at = CrewChartFeed.Flat(feet);
         Chart.Look(CrewChartFeed.Flat(eye), CrewChartFeed.LooksFrom(eye.y, level), see);
-        if (aboard) Chart.Sailed(at);
+        bool aboard = on != null;
+        if (aboard) Chart.Sailed(at, on.Root.name, CrewChartFeed.KindOf(on.Root.design));
+        else Chart.Afoot(at, key);
         bool ashore = CrewChartFeed.Ashore(aboard, inWater, feet.y, level);
         if (ashore)
         {
@@ -189,6 +192,40 @@ public class CrewChart : MonoBehaviour
             }
         }
         feed.Was(who, ashore);
+    }
+
+    static Boat BoatOf(IShared mate) => !mate.InWater && mate is IMate m ? m.OnBoat : null;
+
+    public (string of, bool afoot) ArrowOf()
+    {
+        var me = Sailor.Mine;
+        IMate holder = null;
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner && c is IMate { ChartUp: true } mate) holder = mate;
+        bool mine = CrewChartFeed.Holds(me != null && me.ChartUp, holder != null);
+        var on = mine ? me != null ? me.boat : null : BoatOf(holder);
+        if (on != null) return (on.Root.name, false);
+        return (mine ? OwnRafts.MyKey : holder.Key, true);
+    }
+
+    public static void GiveTheOldTrack()
+    {
+        var chart = Instance != null ? Instance.Chart : null;
+        var old = chart?.TrackOf(ChartTrack.Unnamed, false);
+        if (old == null || !Shared.Keeper) return;
+        var on = Sailor.Mine != null ? Sailor.Mine.boat : null;
+        foreach (var c in Crews.Shared)
+            if (on == null && Crews.Alive(c) && c.IsSpawned) on = BoatOf(c);
+        var afloat = new Dictionary<string, Boat>();
+        var places = new List<(string, Vector2)>();
+        foreach (var b in Every<Boat>.All)
+        {
+            if (b == null || b.Stowed || b.Root != b) continue;
+            afloat[b.name] = b;
+            places.Add((b.name, CrewChartFeed.Flat(b.transform.position)));
+        }
+        string last = CrewChartFeed.LastOn(on != null ? on.Root.name : null, new Vector2(old.End.x, old.End.y), places);
+        if (last != null && afloat.TryGetValue(last, out var hers) && chart.GiveUnnamed(last, CrewChartFeed.KindOf(hers.design))) Debug.Log("CHART the crew's one old track is the " + last + "'s");
     }
 
     public void Unlock(bool on)

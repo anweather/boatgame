@@ -141,7 +141,7 @@ public class VillagePeople : MonoBehaviour
         var cam = Camera.main;
         if (made == null || cam == null) return;
         var eye = cam.transform.position;
-        float t = Hour(world) * made.alive.secondsAnHour;
+        float t = made.alive.SecondsAt(Hour(world));
         Everybody(eye, t);
         made.talk?.Step(t, eye, cam.transform.forward);
     }
@@ -167,7 +167,7 @@ public class VillagePeople : MonoBehaviour
             bool near = now[i].seen && levels[i] == CrowdLevel.Whole;
             if (bodiesNear.TryGetValue(i, out var body)) body.Show(near);
             if (!now[i].seen || levels[i] == CrowdLevel.None) continue;
-            bool hat = HomeCast.All[i].hat && t < 17f * made.alive.secondsAnHour;
+            bool hat = HomeCast.All[i].hat && t < made.alive.SecondsAt(17f);
             if (near)
             {
                 shownWhole++;

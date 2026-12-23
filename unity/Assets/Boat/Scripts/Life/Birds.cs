@@ -3,8 +3,8 @@ using System.Text;
 using UnityEngine;
 
 // The birds in the scene (D14). Where each bird should be and what it is doing is its colony's to say
-// (Colony.cs: plain arithmetic from the seed, the hour and the clock). This gives the birds near the
-// view bodies that fly after those places: they keep apart from their flock-mates, bank into their
+// (Colony.cs: plain arithmetic from the seed, the hour and the clock). Flocks.cs, plain too, gives the
+// birds near the view bodies that fly after those places: they keep apart from their flock-mates, bank into their
 // turns, beat or glide by their kind, sit when they should be sitting, and splash when they dive.
 //
 // Two things happen only here, between bodies that meet:
@@ -30,35 +30,13 @@ public class Birds : MonoBehaviour
 
     public static Birds Instance { get; private set; }
 
-    sealed class Flock
-    {
-        public Colony colony;
-        public float storm;
-        public Colony robs;
-        public Vector3[] at, speed;
-        public Quaternion[] facing;
-        public float[] beat, carrying, hungry, chased, taken, eating;
-        public bool[] live, perched, under;
-        public BirdAt[] plan;
-        public int[] after;
-        public Flock[] afterIn;
-    }
-
-    readonly List<Colony> colonies = new();
-    readonly List<IslandPlan> islands = new(), scratchIslands = new();
-    readonly List<Colony> scratch = new();
-    readonly Dictionary<int, Flock> flocks = new();
-    readonly List<int> gone = new();
-    readonly List<Vector3> chasers = new();
+    readonly Flocks flocks = new(Storm, (at, radius) => Wake.Splash(at, radius, 0.05f));
     readonly Dictionary<BirdKind, Mesh> meshes = new();
     readonly Dictionary<BirdKind, Material> materials = new();
     readonly Matrix4x4[] matrices = new Matrix4x4[1023];
     readonly Vector4[] wings = new Vector4[1023];
     MaterialPropertyBlock block;
     float nextLook;
-    int frame;
-
-    const int UnseenEvery = 8;
 
     static readonly int WingsId = Shader.PropertyToID("_BirdWings"), TopId = Shader.PropertyToID("_Top"), UnderId = Shader.PropertyToID("_Under");
 
@@ -108,259 +86,20 @@ public class Birds : MonoBehaviour
         {
             using var looking = Cost.Of(Looking);
             nextLook = GameClock.Next(2f);
-            Look(new Vector2(eye.x, eye.z), hour, clock);
+            flocks.Look(seed, new Vector2(eye.x, eye.z), drawWithin, hour, clock);
         }
-        frame++;
-        using (Cost.Of(Flying))
-        {
-            GatherChasers();
-            foreach (var flock in flocks.Values) Fly(flock, eye, hour, clock, dt);
-        }
+        using (Cost.Of(Flying)) flocks.Fly(eye, drawWithin, theSea.Level, hour, clock, dt);
         using (Cost.Of(Drawing)) Draw();
     }
 
-    void Look(Vector2 eye, float hour, double clock)
-    {
-        Colony.Near(seed, eye, drawWithin, colonies, islands);
-        gone.Clear();
-        foreach (int key in flocks.Keys) gone.Add(key);
-        foreach (var colony in colonies)
-        {
-            gone.Remove(colony.seed);
-            if (!flocks.TryGetValue(colony.seed, out var flock))
-            {
-                int n = colony.count;
-                flocks[colony.seed] = flock = new Flock
-                {
-                    colony = colony, at = new Vector3[n], speed = new Vector3[n], facing = new Quaternion[n], beat = new float[n],
-                    carrying = new float[n], hungry = new float[n], chased = new float[n], taken = new float[n], eating = new float[n], live = new bool[n], perched = new bool[n],
-                    under = new bool[n], plan = new BirdAt[n], after = new int[n], afterIn = new Flock[n],
-                };
-                for (int i = 0; i < n; i++)
-                {
-                    flock.after[i] = -1;
-                    flock.hungry[i] = (i * 7919 % 40);
-                    flock.facing[i] = Quaternion.Euler(0f, i * 137.5f, 0f);
-                }
-            }
-            flock.storm = Storm(new Vector2(colony.roost.x, colony.roost.z));
-            flock.robs = colony.kind.pirate ? Colony.Robbed(seed, colony, hour, clock, Storm, scratch, scratchIslands) : null;
-        }
-        foreach (int key in gone) flocks.Remove(key);
-    }
-
-    void GatherChasers()
-    {
-        chasers.Clear();
-        foreach (var other in flocks.Values)
-        {
-            if (!other.colony.kind.pirate && !other.colony.kind.hunter) continue;
-            for (int j = 0; j < other.colony.count; j++)
-                if (other.live[j]) chasers.Add(other.at[j]);
-        }
-    }
-
     static float Storm(Vector2 xz) => SkyInScene.Handed.Here ? SkyInScene.Handed.WeatherAt(xz).storm : 0f;
-
-    void Fly(Flock f, Vector3 eye, float hour, double clock, float dt)
-    {
-        var colony = f.colony;
-        var kind = colony.kind;
-        Vector2? prey = f.robs != null ? f.robs.Ground(clock) : null;
-        var shared = colony.Now(hour, clock, f.storm, prey);
-        float within = drawWithin * drawWithin, sea = theSea.Level;
-        for (int i = 0; i < colony.count; i++)
-        {
-            if (f.taken[i] > 0f)
-            {
-                f.taken[i] -= dt;
-                f.live[i] = false;
-                continue;
-            }
-            if (!f.live[i] && (frame + i) % UnseenEvery != 0) continue;
-            var plan = colony.At(i, hour, clock, f.storm, shared);
-            f.plan[i] = plan;
-            float away = (plan.at - eye).sqrMagnitude;
-            if (!f.live[i])
-            {
-                if (away > within) continue;
-                f.live[i] = true;
-                f.at[i] = plan.at;
-                f.speed[i] = Vector3.zero;
-                f.perched[i] = plan.perched;
-            }
-            else if (away > within * 1.3f)
-            {
-                f.live[i] = false;
-                f.after[i] = -1;
-                continue;
-            }
-
-            var goal = plan.at;
-            var to = goal - f.at[i];
-            if (plan.perched && to.sqrMagnitude < 2.5f)
-            {
-                f.perched[i] = true;
-                f.at[i] = goal;
-                f.speed[i] = Vector3.zero;
-                continue;
-            }
-            f.perched[i] = false;
-            float fastest = kind.speed * (plan.doing == BirdDoing.Alarmed ? 2.2f : 1.5f);
-
-            if (kind.hunter)
-            {
-                if (f.eating[i] > 0f)
-                {
-                    f.eating[i] -= dt;
-                    goal = colony.At(i, 0f, clock, 0f, shared).at;
-                    to = goal - f.at[i];
-                    if (to.sqrMagnitude < 2.5f)
-                    {
-                        f.perched[i] = true;
-                        f.at[i] = goal;
-                        f.speed[i] = Vector3.zero;
-                        continue;
-                    }
-                }
-                else if (plan.doing == BirdDoing.Stooping)
-                {
-                    fastest = kind.speed * 2.6f;
-                    float best = 45f * 45f;
-                    Flock quarry = null;
-                    int which = -1;
-                    foreach (var other in flocks.Values)
-                    {
-                        if (other.colony.kind.hunter || other.colony.kind.pirate) continue;
-                        for (int j = 0; j < other.colony.count; j++)
-                        {
-                            if (!other.live[j] || other.perched[j]) continue;
-                            float sq = (other.at[j] - f.at[i]).sqrMagnitude;
-                            if (sq < best)
-                            {
-                                best = sq;
-                                quarry = other;
-                                which = j;
-                            }
-                        }
-                    }
-                    if (quarry != null)
-                    {
-                        goal = quarry.at[which];
-                        to = goal - f.at[i];
-                        if (best < 9f)
-                        {
-                            quarry.taken[which] = 90f;
-                            f.eating[i] = 30f;
-                        }
-                    }
-                }
-            }
-            else if (kind.pirate)
-            {
-                f.hungry[i] += dt;
-                if (f.after[i] < 0 && f.hungry[i] > 28f && plan.doing == BirdDoing.Soaring) Pick(f, i);
-                if (f.after[i] >= 0)
-                {
-                    var prey2 = f.afterIn[i];
-                    int j = f.after[i];
-                    f.chased[i] += dt;
-                    if (prey2 == null || j >= prey2.live.Length || !prey2.live[j] || prey2.carrying[j] <= 0f || f.chased[i] > 16f) f.after[i] = -1;
-                    else
-                    {
-                        goal = prey2.at[j];
-                        to = goal - f.at[i];
-                        fastest = kind.speed * 2.3f;
-                        if (to.sqrMagnitude < 14f)
-                        {
-                            prey2.carrying[j] = 0f;
-                            f.hungry[i] = 0f;
-                            f.after[i] = -1;
-                        }
-                    }
-                }
-            }
-            else if (f.carrying[i] > 0f) f.carrying[i] -= dt;
-
-            if (to.sqrMagnitude > 600f * 600f)
-            {
-                f.at[i] = goal;
-                f.speed[i] = Vector3.zero;
-                continue;
-            }
-            var want = Vector3.ClampMagnitude(to * 0.9f, fastest);
-            var push = (want - f.speed[i]) * 2.4f;
-            float apart = kind.apart;
-            for (int k = 0, near = Colony.NeighbourCount(colony.count); k < near; k++)
-            {
-                int j = Colony.Neighbour(i, k, colony.count);
-                if (!f.live[j] || f.perched[j]) continue;
-                var d = f.at[i] - f.at[j];
-                float sq = d.sqrMagnitude;
-                if (sq < apart * apart && sq > 1e-4f) push += d * ((apart - Mathf.Sqrt(sq)) / Mathf.Sqrt(sq) * 5f);
-            }
-            if (!kind.pirate && !kind.hunter)
-                foreach (var chaser in chasers)
-                {
-                    var d = f.at[i] - chaser;
-                    float sq = d.sqrMagnitude;
-                    if (sq < 40f * 40f && sq > 0.01f) push += d.normalized * (22f * (1f - Mathf.Sqrt(sq) / 40f)) + Vector3.down * 3f;
-                }
-            f.speed[i] += push * dt;
-            f.at[i] += f.speed[i] * dt;
-            float floor = sea + (plan.diving ? 0.1f : 0.8f);
-            if (f.at[i].y < floor)
-            {
-                f.at[i].y = floor;
-                f.speed[i].y = Mathf.Max(f.speed[i].y, 0f);
-            }
-            bool down = plan.diving && f.at[i].y < sea + 0.6f;
-            if (down && !f.under[i])
-            {
-                Wake.Splash(new Vector3(f.at[i].x, sea, f.at[i].z), 0.3f + kind.span * 0.25f, 0.05f);
-                if ((i * 31 + (int)(clock / 7.0)) % 3 != 0) f.carrying[i] = 18f;
-            }
-            f.under[i] = down;
-
-            if (f.speed[i].sqrMagnitude > 1f)
-            {
-                var ahead = f.speed[i].normalized;
-                var right = Vector3.Cross(Vector3.up, ahead);
-                float bank = right.sqrMagnitude > 1e-4f ? Mathf.Clamp(Vector3.Dot(push, right.normalized) * -0.05f, -0.9f, 0.9f) : 0f;
-                var look = Quaternion.LookRotation(ahead, Vector3.up) * Quaternion.Euler(0f, 0f, bank * Mathf.Rad2Deg);
-                f.facing[i] = Quaternion.Slerp(f.facing[i], look, 1f - Mathf.Exp(-dt * 6f));
-            }
-            f.beat[i] += dt * (kind.pirate ? 3f : kind.hunter ? 9f : kind == BirdKind.Booby ? 17f : 26f) * (0.85f + 0.3f * ((i * 37 % 10) / 10f));
-        }
-    }
-
-    void Pick(Flock f, int i)
-    {
-        float best = 320f * 320f;
-        foreach (var other in flocks.Values)
-        {
-            if (other.colony.kind.pirate) continue;
-            for (int j = 0; j < other.colony.count; j++)
-            {
-                if (!other.live[j] || other.carrying[j] <= 0f) continue;
-                float sq = (other.at[j] - f.at[i]).sqrMagnitude;
-                if (sq < best)
-                {
-                    best = sq;
-                    f.after[i] = j;
-                    f.afterIn[i] = other;
-                    f.chased[i] = 0f;
-                }
-            }
-        }
-    }
 
     void Draw()
     {
         foreach (var kind in BirdKind.All)
         {
             int n = 0;
-            foreach (var f in flocks.Values)
+            foreach (var f in flocks.All)
             {
                 if (f.colony.kind != kind) continue;
                 for (int i = 0; i < f.colony.count; i++)
@@ -397,7 +136,7 @@ public class Birds : MonoBehaviour
         {
             int flying = 0, fishing = 0, sitting = 0, homing = 0, soaring = 0, alarmed = 0, stooping = 0;
             var toward = Vector3.zero;
-            foreach (var f in flocks.Values)
+            foreach (var f in flocks.All)
             {
                 if (f.colony.kind != kind) continue;
                 for (int i = 0; i < f.colony.count; i++)
@@ -437,7 +176,7 @@ public class Birds : MonoBehaviour
 
     public bool Find(BirdKind kind, BirdDoing doing, out Vector3 at, out Vector3 heading)
     {
-        foreach (var f in flocks.Values)
+        foreach (var f in flocks.All)
         {
             if (f.colony.kind != kind) continue;
             for (int i = 0; i < f.colony.count; i++)
@@ -457,7 +196,7 @@ public class Birds : MonoBehaviour
         get
         {
             int n = 0;
-            foreach (var f in flocks.Values)
+            foreach (var f in flocks.All)
                 for (int i = 0; i < f.colony.count; i++)
                     if (f.live[i]) n++;
             return n;

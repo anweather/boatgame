@@ -3,10 +3,11 @@ using System.Globalization;
 using System.Text;
 using UnityEngine;
 
-// The chart as saved text (H10, H12), a save section of its own with its own version: a line for the crew (where the chart runs on from, sailed round, its slowest boat), one for the span (with the day's sail its cord was tied by), one an island (its place, size, each side's charting, its name known), one a visited settlement (with the name it was visited by), one a name learned, the track, and the sea sailed over as runs of cells a row. The save holds it as one text field of SaveGame (version 23); a newer version is refused, an older one brought up here, and an empty one (an older save's) is a new chart (version 1 had no boat, day's sail or names learned: a raft's day).
+// The chart as saved text (H10, H12), a save section of its own with its own version: a line for the crew (where the chart runs on from, sailed round, its slowest boat), one for the span (with the day's sail its cord was tied by), one an island (its place, size, each side's charting, its name known), one a visited settlement (with the name it was visited by), one a name learned, one a line sailed (a boat's name and kind) or walked (who), its legs parted by a stroke, each point after a leg's first told from the one before, and the sea sailed over as runs of cells a row. The save holds it as one text field of SaveGame (version 23); a newer version is refused, an older one brought up here, and an empty one (an older save's) is a new chart (version 1 had no boat, day's sail or names learned: a raft's day; versions 1 and 2 kept one track for the whole crew, jumping from boat to boat when two were out: it is unpicked into legs and is a boat's once Chart.GiveUnnamed says whose).
 public static class ChartSaved
 {
-    public const int Version = 2;
+    public const int Version = 3;
+    const int OneTrack = 2;
     public const string Head = "chart";
 
     static string F(float v) => v.ToString("R", CultureInfo.InvariantCulture);
@@ -51,9 +52,23 @@ public static class ChartSaved
         }
         foreach (var p in chart.visited.Values) sb.Append("place ").Append(p.key).Append(' ').Append(p.x).Append(' ').Append(p.y).Append(' ').Append(p.city ? 1 : 0).Append(' ').Append(Word(p.name)).Append('\n');
         foreach (var n in chart.learned) sb.Append("name ").Append(n.Key).Append(' ').Append(Word(n.Value)).Append('\n');
-        sb.Append("track");
-        foreach (var t in chart.track) sb.Append(' ').Append(t.x).Append(',').Append(t.y);
-        sb.Append('\n');
+        foreach (var track in chart.tracks)
+        {
+            if (!track.Drawn) continue;
+            if (track.afoot) sb.Append("foot ").Append(Word(track.of));
+            else sb.Append("boat ").Append(Word(track.of)).Append(' ').Append((int)track.kind);
+            foreach (var leg in track.legs)
+            {
+                sb.Append(" /");
+                var last = new Vector2Int(0, 0);
+                foreach (var t in leg)
+                {
+                    sb.Append(' ').Append(t.x - last.x).Append(',').Append(t.y - last.y);
+                    last = t;
+                }
+            }
+            sb.Append('\n');
+        }
         var rows = new SortedDictionary<int, List<int>>();
         foreach (var k in chart.sea)
         {
@@ -90,6 +105,29 @@ public static class ChartSaved
         Empty,
         Newer,
         WillNotRead,
+    }
+
+    static Vector2Int Point(string word)
+    {
+        var xy = word.Split(',');
+        return new Vector2Int(I(xy[0]), I(xy[1]));
+    }
+
+    static ChartTrack Legs(ChartTrack track, string[] words, int from)
+    {
+        var last = new Vector2Int(0, 0);
+        for (int k = from; k < words.Length; k++)
+        {
+            if (words[k] == "/")
+            {
+                track.legs.Add(new List<Vector2Int>());
+                last = new Vector2Int(0, 0);
+                continue;
+            }
+            last += Point(words[k]);
+            track.legs[^1].Add(last);
+        }
+        return track;
     }
 
     public static Read Parse(string text, int worldSeed, ChartSettings settings, out Chart chart)
@@ -136,12 +174,19 @@ public static class ChartSaved
                     case "name":
                         chart.learned[long.Parse(w[1], CultureInfo.InvariantCulture)] = Unword(w[2]);
                         break;
-                    case "track":
-                        for (int k = 1; k < w.Length; k++)
-                        {
-                            var xy = w[k].Split(',');
-                            chart.track.Add(new Vector2Int(I(xy[0]), I(xy[1])));
-                        }
+                    case "track" when version <= OneTrack:
+                        var together = new List<Vector2Int>();
+                        for (int k = 1; k < w.Length; k++) together.Add(Point(w[k]));
+                        if (together.Count == 0) break;
+                        var old = new ChartTrack { of = ChartTrack.Unnamed, kind = chart.slowest };
+                        old.Unpick(together, chart.settings);
+                        chart.tracks.Add(old);
+                        break;
+                    case "boat":
+                        chart.tracks.Add(Legs(new ChartTrack { of = Unword(w[1]) ?? ChartTrack.Unnamed, kind = (AskBoat)I(w[2]) }, w, 3));
+                        break;
+                    case "foot":
+                        chart.tracks.Add(Legs(new ChartTrack { of = Unword(w[1]) ?? ChartTrack.Unnamed, afoot = true }, w, 2));
                         break;
                     case "sea":
                         var parts = w[1].Split(':');

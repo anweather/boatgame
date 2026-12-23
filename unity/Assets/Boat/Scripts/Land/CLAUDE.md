@@ -425,6 +425,10 @@ then the wind comes back as it would. `GLASS` lines in the log.
 - `WASHUP` lines in the log: what was held, what lost, and each strewn thing's
   place, its distance from where come to and its height above the sea.
 
+- **A beach fire (#1662, `BeachFire`, `-beach-fire`, off; plain rules only, nothing in play reads it yet):** three pieces of
+  driftwood laid within a metre, two rubbed until they catch, what they burn and how far the glow and the smoke are seen
+  (`core/Tests.Land/BeachFireTests`; `docs/research/experiments/1662-finding-each-other/`).
+
 Checks:
 
 - `node tools/measure/land/washup.mjs` (Play mode, the whole game 8 times as fast): a

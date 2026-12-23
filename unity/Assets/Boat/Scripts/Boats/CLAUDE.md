@@ -636,7 +636,8 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   `SummedBody`: the Rigidbody read once a physics step (place, turn, speed, spin, middle of weight), a point's speed
   worked out in C# and every push added up into one force and one twist handed over at the step's end, instead of
   three calls into the engine a face; and her 24 oar ports' sea is asked in one batch (`BoatStep.seaHeightsAt`, the
-  sea's `SampleMany`, Burst on the workers) instead of 24 single samples on the main thread (0.36 ms a frame). The
+  sea's `SampleMany`, Burst on the workers) instead of 24 single samples on the main thread (0.36 ms a frame), and so
+  is her 24 blades' (#1674), only in the drive: on the back stroke they push nothing and nothing is asked. The
   core is as it was (it gives no batch and runs on `CoreBody`), so her tables there are unchanged; in play only the
   last bits of her sums move. Every other boat is as it was.
 - **The ship's parts (B268, D18):** `ShipParts` (plain, in the core) lists every piece B261 draws, worked out from
@@ -997,7 +998,7 @@ The user (2026-11-30): "I could never get the sails up". `docs/design/adr/0052-c
   the view has arrows up, down, left and right (`Marks.Keys(mark, design)`, 3); before, it showed only left and right,
   and nothing told a player that forward set the sail.
 - **The navigator's place:** `ShipPlan.Navigator`, on the wheel deck by the chart table (`ShipPlan.ChartTable`, where
-  `ChartSheet` stands the ship's lectern), one of the wheel deck's places. The chart drawn ends her track with an
+  `ChartSheet` stands the ship's lectern), one of the wheel deck's places. The chart drawn ends the track of the boat its holder is on with an
   arrowhead the way she goes (`ChartDrawing.WayGoing`), so the navigator reads where she is and which way. A role a
   second player takes by standing there; what more it knows is P7's to find on paper.
 - **Checks:** `WheelOrdersTests` (core): `OnlyTheHelmSailsHerTheLinesAreNoPlayersPlaceAndEveryBoatHasAnOarPlace`,
@@ -1230,6 +1231,8 @@ Charring and smoke come first (`FirstSmoke`, `SmokedAt`); a patch burnt through 
   her own: the ship's `PatchesShown`, on the keeper, every `LeaksEvery` (0.25 s) sums her broken hull patches
   (`Patches.Broken`: an iceberg's strike, a bolt, a meteor) against the sea's height over each along the world's up
   (`Holes`, `Leaks`, `LeakLitres`) into `Bilge.holed`, so the water aboard is the keeper's and a guest's copy shows it.
+  The sea is asked once for all the holes (#1674, `SeaOverHoles`, by `Sea.SampleMany`), and the spurts (`Spurt`), ten times a
+  second, take that answer when both fall in one frame (`core/Tests.Boats/SeaOverHolesTests.cs`).
   A patch under her waterline leaks 3.9 L/s, one over it nothing upright and its share once heeled or a crest puts it
   under (`HullLeakTests`). The berg's strike no longer adds a capped fight's leak (`Bilge.Fought`) to a boat with
   patches; one with none (the canoe) keeps it. Burnt-through hull patches count too (X16): `FireHarm` (below) tracks

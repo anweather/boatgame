@@ -110,7 +110,7 @@ function join(file, mine, asked) {
 let held = null;
 let waiting = null;
 
-export async function take(tool, { file = lockFile(), every = 2000, say = console.log, staleAfter = staleSeconds } = {}) {
+export async function take(tool, { file = lockFile(), every = 2000, say = console.log, staleAfter = staleSeconds, mostMinutes = Infinity } = {}) {
   if (held) { held.depth++; return held; }
   const inherited = process.env.BOAT_GRAPHICS_LOCK_TOKEN;
   if (inherited && holder(file)?.token === inherited) { held = { file, token: inherited, depth: 1, inherited: true }; return held; }
@@ -124,6 +124,7 @@ export async function take(tool, { file = lockFile(), every = 2000, say = consol
   try {
     for (;;) {
       place.beat();
+      if (told && Date.now() - asked >= mostMinutes * 60000) { say(`graphics lock: not taken in ${minutes(Math.round((Date.now() - asked) / 1000))}, given up`); return null; }
       const ahead = queue(file).filter((e) => e.name < place.name);
       if (!ahead.length) {
         const made = tryCreate(file, mine);

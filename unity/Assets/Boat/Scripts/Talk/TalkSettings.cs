@@ -47,9 +47,9 @@ public sealed class TalkSettings
 
     public float HourAt(double now)
     {
-        double d = now / daySeconds + startHour / 24.0;
+        double d = SlowSun.Now.SkyDays(now / daySeconds + startHour / 24.0);
         return (float)((d - System.Math.Floor(d)) * 24.0);
     }
 
-    public double TimeOf(double day, float hour) => (day + hour / 24.0 - startHour / 24.0) * daySeconds;
+    public double TimeOf(double day, float hour) => (SlowSun.Now.ClockDays(day + hour / 24.0) - startHour / 24.0) * daySeconds;
 }

@@ -17,6 +17,15 @@ const fake = (file, h) => writeFileSync(file, JSON.stringify({ folder: 'C:\\else
 
 const until = async (ok) => { while (!ok()) await new Promise((r) => setTimeout(r, 10)); };
 
+test('a waiter given a most gives up after it, leaves the queue and does not touch the holder', async () => {
+  const file = freshFile(), { lines, say } = said();
+  fake(file, { pid: process.pid });
+  assert.equal(await take('late', { file, every: 10, say, mostMinutes: 0.001 }), null);
+  assert.match(lines.at(-1), /not taken in .*, given up/);
+  assert.equal(queue(file).length, 0);
+  assert.equal(holder(file).token, 'theirs');
+});
+
 function holdInChild(file) {
   const code = `import { take, release } from ${JSON.stringify(lockUrl)};
 await take('child', { file: ${JSON.stringify(file)}, every: 50, say: (l) => console.log(Date.now() + ' ' + l) });

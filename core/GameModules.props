@@ -58,6 +58,7 @@
     <GameModuleFile Include="$(Game)World/SaveFolder.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/Seeded.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/SharedRoles.cs"                                Module="world" />
+    <GameModuleFile Include="$(Game)World/SlowSun.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/SmallLevels.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/StandIns.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/Throwing.cs"                                   Module="world" />
@@ -176,6 +177,7 @@
     <GameModuleFile Include="$(Game)ValleyChem/ValleyCellLook.cs"                        Module="valleychem" />
     <GameModuleFile Include="$(Game)ValleyChem/ValleyCells.cs"                           Module="valleychem" />
     <GameModuleFile Include="$(Game)ValleyChem/ValleyChemistry.cs"                       Module="valleychem" />
+    <GameModuleFile Include="$(Game)Patches/PatchChanges.cs"                             Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchFire.cs"                                Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchGrip.cs"                                Module="patches" />
     <GameModuleFile Include="$(Game)Patches/PatchMaterial.cs"                            Module="patches" />
@@ -293,6 +295,7 @@
     <GameModuleFile Include="$(Game)Talk/TownGround.cs"                                  Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TownRoutes.cs"                                  Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Townsfolk.cs"                                   Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/WalkedTime.cs"                                  Module="talk" />
     <GameModuleFile Include="$(Game)CityKinds/Faces/BuildingRole.cs"                     Module="citykindfaces" />
     <GameModuleFile Include="$(Game)CityKinds/Faces/CityKind.cs"                         Module="citykindfaces" />
     <GameModuleFile Include="$(Game)CityKinds/Faces/CityZone.cs"                         Module="citykindfaces" />
@@ -654,6 +657,7 @@
     <GameModuleFile Include="$(Game)Chart/ChartSaved.cs"                                 Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartSettings.cs"                              Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartSpan.cs"                                  Module="chart" />
+    <GameModuleFile Include="$(Game)Chart/ChartTrack.cs"                                 Module="chart" />
     <GameModuleFile Include="$(Game)Asks/AskPlaces.cs"                                   Module="asks" />
     <GameModuleFile Include="$(Game)Asks/AskToken.cs"                                    Module="asks" />
     <GameModuleFile Include="$(Game)Asks/AsksSaved.cs"                                   Module="asks" />
@@ -737,6 +741,7 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)SeaLook/Program.cs"              Module="sea" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)SeaLook/StormSea.cs"             Module="sea" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/CrossingSea.cs"            Module="sea" />
+    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/SeaWavesSideBySide.cs"     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/BeachLook.cs"                                    Module="sea" />
     <GameModuleFile Include="$(Game)Sea/Breakers.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/FarWaves.cs"                                     Module="sea" />
@@ -814,6 +819,7 @@
     <GameModuleFile Include="$(Game)BoatPlan/BoatWeight.cs"                              Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/BoatWorkbenchPlan.cs"                       Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/CrewKeys.cs"                                Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/DeckVoice.cs"                               Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Fin.cs"                                     Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Grip.cs"                                    Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Grips.cs"                                   Module="boatplan" />
@@ -830,6 +836,7 @@
     <GameModuleFile Include="$(Game)BoatPlan/ShipPlan.cs"                                Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Stowage.cs"                                 Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/StrainSign.cs"                              Module="boatplan" />
+    <GameModuleFile Include="$(Game)Land/BeachFire.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/BuildingPatches.cs"                             Module="land" />
     <GameModuleFile Include="$(Game)Land/CanoeBuild.cs"                                  Module="land" />
     <GameModuleFile Include="$(Game)Land/CastawayPlaces.cs"                              Module="land" />
@@ -898,6 +905,8 @@
     <GameModuleFile Include="$(Game)Life/FishSigns.cs"                                   Module="life" />
     <GameModuleFile Include="$(Game)Life/FishingGrounds.cs"                              Module="life" />
     <GameModuleFile Include="$(Game)Life/FishingLine.cs"                                 Module="life" />
+    <GameModuleFile Include="$(Game)Life/Flocks.cs"                                      Module="life" />
+    <GameModuleFile Include="$(Game)Life/GroundBelow.cs"                                 Module="life" />
     <GameModuleFile Include="$(Game)Life/HandLine.cs"                                    Module="life" />
     <GameModuleFile Include="$(Game)Life/LineFish.cs"                                    Module="life" />
     <GameModuleFile Include="$(Game)Life/ReefGrowing.cs"                                 Module="life" />
@@ -943,6 +952,7 @@
     <GameModuleFile Include="$(Game)Boats/SailShape.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/SailTrim.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/SeaAnchor.cs"                                  Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/SeaOverHoles.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipCalls.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipGround.cs"                                 Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipLaid.cs"                                   Module="boats" />
@@ -1023,6 +1033,7 @@
     <GameModuleFile Include="$(Game)Play/HelmSums.cs"                                    Module="player" />
     <GameModuleFile Include="$(Game)Play/HelpUp.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/Hurry.cs"                                       Module="player" />
+    <GameModuleFile Include="$(Game)Play/HurryAshore.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/HurryDangers.cs"                                Module="player" />
     <GameModuleFile Include="$(Game)Play/HurryLines.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/HurryWatch.cs"                                  Module="player" />

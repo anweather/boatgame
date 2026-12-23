@@ -41,11 +41,27 @@ public static class SeaPublished
         for (int i = 0; i < w.count; i++)
         {
             var wave = w.waves[i];
-            float missing = 1f - Mathf.Clamp01((2f * Mathf.PI / wave.k / spacing - 2f) * 0.5f);
+            float missing = Missing(wave.k, spacing);
             if (missing <= 0f) continue;
             undrawn += missing * wave.a * Mathf.Sin(wave.k * (wave.dir.x * x + wave.dir.y * z) - w.phase[i]);
         }
         return undrawn;
+    }
+
+    static float Missing(float k, float spacing) => 1f - Mathf.Clamp01((2f * Mathf.PI / k / spacing - 2f) * 0.5f);
+
+    public static float UndrawnMost(SeaWaves w, float spacing)
+    {
+        float most = 0f;
+        for (int i = 0; i < w.count; i++) most += Missing(w.waves[i].k, spacing) * Mathf.Abs(w.waves[i].a);
+        return most;
+    }
+
+    public static float RoughMost(float[] roughBy)
+    {
+        float most = 0f;
+        foreach (float rough in roughBy) most = Mathf.Max(most, rough);
+        return most;
     }
 
     public static void RoughBy(float windStrength, float[] roughBy)

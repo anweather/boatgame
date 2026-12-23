@@ -48,22 +48,34 @@ public sealed class SeaCurrents
             }
     }
 
-    public Vector2 StreamWay(Vector2 at)
+    public Vector2 StreamWay(Vector2 at) => StreamWay(at.x, belts.Trade(at));
+
+    Vector2 StreamWay(float x, bool trade)
     {
         const float e = 200f;
-        float slope = (belts.Edge(at.x + e) - belts.Edge(at.x - e)) / (2f * e);
+        float slope = (belts.Edge(x + e) - belts.Edge(x - e)) / (2f * e);
         var way = new Vector2(1f, slope).normalized;
-        return belts.Trade(at) ? -way : way;
+        return trade ? -way : way;
     }
 
-    public float StreamShare(Vector2 at)
+    public float StreamShare(Vector2 at) => ShareOff(FromMiddle(at, out _));
+
+    float FromMiddle(Vector2 at, out int band)
     {
-        float f = belts.Across(at) - belts.Band(at);
-        float fromMiddle = Mathf.Abs(f - 0.5f) * belts.width;
-        return 1f - Mathf.SmoothStep(0f, 1f, (fromMiddle - StreamHalf) / StreamFade);
+        float across = belts.Across(at);
+        band = Mathf.FloorToInt(across);
+        return Mathf.Abs(across - band - 0.5f) * belts.width;
     }
 
-    public Vector2 Stream(Vector2 at) => StreamWay(at) * StreamSpeed * StreamShare(at);
+    static float ShareOff(float fromMiddle) => 1f - Mathf.SmoothStep(0f, 1f, (fromMiddle - StreamHalf) / StreamFade);
+
+    public Vector2 Stream(Vector2 at)
+    {
+        float share = ShareOff(FromMiddle(at, out int band));
+        return share <= 0f ? Vector2.zero : StreamWay(at.x, (band & 1) == 0) * StreamSpeed * share;
+    }
+
+    public bool StreamWithin(Vector2 at, float reach) => FromMiddle(at, out _) - reach * (1f + belts.Steepest) - 1f < StreamHalf + StreamFade;
 
     public float ChannelShare(Channel c, Vector2 at, out Vector2 way)
     {
@@ -79,9 +91,11 @@ public sealed class SeaCurrents
         return Mathf.Clamp01(inGap) * Mathf.Clamp01(inWidth);
     }
 
-    public Vector2 At(Vector2 at)
+    public Vector2 At(Vector2 at) => At(at, true);
+
+    public Vector2 At(Vector2 at, bool streamNear)
     {
-        var flow = Stream(at);
+        var flow = streamNear ? Stream(at) : Vector2.zero;
         foreach (var c in channels)
         {
             if ((at - c.a).sqrMagnitude > (c.ra + c.gap + c.rb + c.half) * (c.ra + c.gap + c.rb + c.half)) continue;

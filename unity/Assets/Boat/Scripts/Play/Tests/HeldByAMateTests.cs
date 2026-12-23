@@ -29,6 +29,7 @@ public class HeldByAMateTests
         public void Struck(Vector3 stagger, float blow) { }
         public Boat OnBoat => null;
         public string CrewId => "mate";
+        public bool ChartUp => false;
         public bool IsCrewPlace(string saved) => saved == CrewId;
         public void PullAboard(Boat boat, Vector3 deckPlace) { }
         public void PutBack(Boat aboard, Vector3 at, float yaw) { }

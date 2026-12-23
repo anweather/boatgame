@@ -277,11 +277,14 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
 
     public float HeightAt(Vector3 at) => Sample(at).height;
 
-    public float MeshSpacingAt(Vector3 at)
-    {
-        float r = Mathf.Max(Mathf.Abs((float)(at.x - originX)), Mathf.Abs((float)(at.z - originZ)));
-        return SeaRings.Spacing(r, fineStep, fineHalf, growth, Mathf.Max(meshHeight, 0f));
-    }
+    public float MeshSpacingAt(Vector3 at) => SpacingOut(FromOrigin(at));
+
+    float FromOrigin(Vector3 at) => Mathf.Max(Mathf.Abs((float)(at.x - originX)), Mathf.Abs((float)(at.z - originZ)));
+
+    float SpacingOut(float r) => SeaRings.Spacing(r, fineStep, fineHalf, growth, Mathf.Max(meshHeight, 0f));
+
+    public float UndrawnMost(Vector3 eye, float within) =>
+        SeaPublished.UndrawnMost(Waves, SpacingOut(FromOrigin(eye) + within)) * (roughKnown ? SeaPublished.RoughMost(roughBy) : 1f);
 
     public float UndrawnHeight(Vector3 at)
     {

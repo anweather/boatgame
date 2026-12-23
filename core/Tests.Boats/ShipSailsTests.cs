@@ -6,7 +6,7 @@ using UnityEngine;
 
 public class ShipSailsTests
 {
-    public const float MostDrift = 5f;
+    public const float MostDrift = 5f, AcrossOrOff = 90f;
     static readonly float[] Winds = { 40f, 60f, 90f, 135f, 180f };
 
     [Test]
@@ -88,7 +88,7 @@ public class ShipSailsTests
     public void AWheelHeldAtItsBalanceHoldsHerOnEveryWindSheSailsAcrossOrOff()
     {
         var jobs = new List<System.Threading.Tasks.Task<QuickRun.Hold>>();
-        foreach (float off in QuickRun.HoldOffs)
+        foreach (float off in QuickRun.HoldOffs.Where(o => o >= AcrossOrOff))
             foreach (var sails in QuickRun.HoldSets)
             {
                 float o = off;
@@ -97,7 +97,7 @@ public class ShipSailsTests
             }
         var holds = jobs.Select(j => j.Result).ToList();
         foreach (var h in holds) TestContext.Out?.WriteLine(h.line);
-        foreach (var h in holds.Where(h => h.off >= 90f))
+        foreach (var h in holds)
         {
             Assert.Greater(h.knots, 2f, h.line);
             Assert.LessOrEqual(Mathf.Abs(h.wheel), QuickRun.WheelMost, h.line);

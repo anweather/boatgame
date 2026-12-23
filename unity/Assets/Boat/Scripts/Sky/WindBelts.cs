@@ -66,6 +66,8 @@ public sealed class WindBelts
 
     public float Edge(float x) => Wave * Mathf.Sin(x / World.Around * Mathf.PI * 2f * waves + phase);
 
+    public float Steepest => Wave * Mathf.PI * 2f * waves / World.Around;
+
     public float Across(Vector2 at) => (at.y - offset - Edge(at.x)) / width;
 
     public int Band(Vector2 at) => Mathf.FloorToInt(Across(at));
