@@ -311,6 +311,8 @@ public static class Gorge
 public sealed class RiverWork
 {
     public readonly GorgePlan plan;
+    readonly float within = float.PositiveInfinity;
+    readonly WaySegments segments;
     Vector2 min, max;
 
     public RiverWork(GorgePlan plan)
@@ -327,6 +329,14 @@ public sealed class RiverWork
         max += new Vector2(120f, 120f);
     }
 
+    public RiverWork(GorgePlan plan, float within) : this(plan)
+    {
+        this.within = within;
+        var points = new List<Vector3>();
+        foreach (var r in plan.river) points.Add(new Vector3(r.at.x, r.bed, r.at.y));
+        segments = new WaySegments(points, within);
+    }
+
     public float Nearest(Vector2 p, out float bed, out float halfWidth, out float wall)
     {
         bed = 0f;
@@ -334,8 +344,11 @@ public sealed class RiverWork
         wall = 1f;
         float best = float.MaxValue;
         var r = plan.river;
-        for (int k = 1; k < r.Count; k++)
+        int from = 1, to = r.Count;
+        if (segments != null) segments.Cell(p, out from, out to);
+        for (int c = from; c < to; c++)
         {
+            int k = segments != null ? segments.segment[c] : c;
             var a = r[k - 1].at;
             var ab = r[k].at - a;
             float t = ab.sqrMagnitude > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
@@ -361,7 +374,9 @@ public sealed class RiverWork
     {
         if (h <= 0f || p.x < min.x || p.y < min.y || p.x > max.x || p.y > max.y) return h;
         float d = Nearest(p, out float bed, out float half, out float wall);
+        if (d >= within) return h;
         float cut = Mathf.Min(h, bed + Mathf.Max(0f, d - half) * wall);
+        if (segments != null) return Mathf.Lerp(Mathf.Max(cut, h - Gorge.StreamDeepest), h, IslandShape.Edge(within * 0.5f, within, d));
         return wall >= Gorge.GorgeWall - 0.01f ? cut : Mathf.Max(cut, h - Gorge.StreamDeepest);
     }
 

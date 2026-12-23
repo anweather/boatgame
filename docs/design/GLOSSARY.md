@@ -1664,12 +1664,14 @@ and the sailing word follows once in brackets.
 
 **Island maker** and **island recipe**
 : The island maker (D26, the `islandmaker` module) shapes an island from its **recipe**: biome, **landform** (dome,
-  ridge, caldera, mesa, spires, twins, crescent, shelf), size, stretch, peak, beaches, cliffs and reef. It checks
+  ridge, caldera, mesa, spires, twins, crescent, shelf, rolling, valleys), size, stretch, peak, beaches, cliffs and reef. It checks
   every island has a **landing** and shapes again until it does. `core/Islands` draws them.
 
-**Island scale**: **islet**, **small**, **medium**, **large**, **huge**
-: How big an island is (D30), drawn apart from its biome: an islet is 25 to 60 m across its radius, a huge island
-  560 to 900 m. Not to be confused with **Islet**, D13's old kind of steep rock.
+**Island scale**: **islet**, **small**, **medium**, **large**, **huge**, **broad**, **vast**
+: How big an island is (D30, D63), drawn apart from its biome: an islet is 25 to 60 m across its radius, a huge island
+  560 to 900 m, a broad one 950 to 1,350 m (2 to 6 km2 of land), a vast one 1,450 to 1,850 m (5 to 11 km2, an evening on
+  foot). Broad and vast islands are the **big islands**: of the **valleys** landform, many hills and streams that join.
+  **Big lands** are the seascape where each square holds one large, huge, broad or vast island. Not to be confused with **Islet**, D13's old kind of steep rock.
 
 **Islet**
 : A steep rock standing out of deep water, with no beach or reef and rocks
