@@ -34,6 +34,7 @@ public static class AllNew
         new("town-hands", "what hands can do in a town (a town is asked for with -town)"),
         new("legends", "the giant bird's shadow and the tracks that glow"),
         new("dinosaurs", "the island of dinosaurs"),
+        new("ears", "everything heard anew: one's own hands and feet, oars, hulls"),
         new("song-in-pieces", "the old song, kept by people in five cities, and the fire that falls silent"),
     };
 

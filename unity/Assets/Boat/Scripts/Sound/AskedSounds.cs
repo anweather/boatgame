@@ -44,6 +44,8 @@ public sealed class AskedSounds : Sounds.IAnswer
 
     static readonly Dictionary<string, int> asked = new();
 
+    static readonly List<TouchLaid> laid = new();
+
     static readonly Dictionary<string, AudioClip> clips = new();
 
     public static IEnumerable<string> Names => recipes.Keys;
@@ -63,6 +65,15 @@ public sealed class AskedSounds : Sounds.IAnswer
     {
         int count = asked.TryGetValue(name, out int n) ? n : 0;
         asked[name] = count + 1;
+        if (NewSounds.Ears && TouchSounds.Ready)
+        {
+            laid.Clear();
+            if (HandStuffs.Asked(name, laid, count))
+            {
+                TouchSounds.Play(GroupOf(name), laid, at, volume, pitch, near, far);
+                return;
+            }
+        }
         if (AskedRecipes.TakesOf(name) != null)
         {
             volume *= AskedRecipes.LoudOf(name, count);

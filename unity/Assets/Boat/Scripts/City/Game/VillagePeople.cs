@@ -239,6 +239,7 @@ public class VillagePeople : MonoBehaviour
             n = Stands(p.index, n);
             if (n.seen && !n.walks && Watches != null && Watches(made.alive, p.index) is { } watched) n.looks = watched;
             now.Add(n);
+            if (n.seen && n.walks) Walkers.Is(p.index, n.at);
             float far = n.seen ? (n.at - eye).magnitude : float.PositiveInfinity;
             metres.Add(wasWhole.Contains(p.index) ? far - Lets : far);
         }

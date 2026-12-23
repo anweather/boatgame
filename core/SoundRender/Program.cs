@@ -17,6 +17,7 @@ public static class Program
     public static int Main(string[] args)
     {
         if (args.Length > 1 && args[0] == "murmurs") return Murmurs.Render(args[1]);
+        if (args.Length > 2 && args[0] == "hands-and-feet") return HandsAndFeet.Render(args[1], args[2], Array.IndexOf(args, "bare") >= 0);
         if (args.Length > 1 && args[0] == "fire-sings") return FireEvenings.Render(args[1]);
         folder = args.Length > 0 && !args[0].StartsWith("-") ? args[0] : "unity/Builds/sound/T179/ours";
         NewSounds.On = Array.IndexOf(args, NewSounds.Flag) >= 0;
