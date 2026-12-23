@@ -133,7 +133,7 @@ an island seen from afar drawn nameless; a wide sheet, 4 by 3, held in both hand
 - **Shown on the Mac (H11):** taken by hand from the ship's lectern; carried with the raft from 60 m off the village
   to off the forest island, held, 14 islands to 15, two redraws (5.7 km to 11.3 to 22.7 km across), each inked over the
   last; the whole chart unlocked and drawn on the worker; `CrewChart.Update` and `ChartSheet.Update` 0.01 ms a frame
-  each in the Editor. Two players (`make/net.mjs <folder> 80 local chart`, `Net/NetChartTest`): both took it up by hand,
+  each in the Editor. Two players (`make/net.mjs <folder> 80 local chart`, `Net/Runs/NetChartTest`): both took it up by hand,
   the same chart's text at 58 of 65 moments (the rest within a send), each seeing the other hold it at all 54 moments
   both held it. `node tools/measure/play/chart.mjs <folder>` films it.
 

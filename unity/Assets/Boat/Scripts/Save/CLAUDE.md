@@ -62,7 +62,7 @@ puts the world back from it.
   or a loose thing aboard, `LooseSaved.Aboard`) through `onto` and counts those moved; a loose thing moved is marked
   moved, so it is dropped, not held still. The menu hands it `HomeLift.Onto` (`../LandPlan/HomeLift.cs`) when the save
   was made on the other shape (`../Play/CLAUDE.md`, version 25). `OldSavesOnTheGrownHomeTests` (`core/Tests.Integration.Save/`).
-- **The ice the players broke (W07, version 26):** `ice`, the far view's `IceBreaks` text (its own version, 1): the
+- **The ice the players broke (W07, version 26):** `ice`, the ice's `IceBreaks` text (its own version, 1): the
   meteors' bites out of the ice wall and the drifting ice they shattered; an older save's is empty, none (`IceKept`).
 - **The freak waves met (B292, version 27):** `freakWaves`, each boat's name and the world's time it last met one (`FreakWaves.Met`), so a reload brings no second one inside the hour; an older save loads with none.
 - **The ship's hatch battened (B417, version 28):** `shipBattened`, whether her hatch's tarred cover is on; laid again with her, quietly (no knock, no word); an older save loads with it open.
@@ -90,6 +90,6 @@ A new field: add it to `SaveGame` (or its parts) at the end, raise `Version`, br
 up in `Upgraded`, add the version to `SaveGameTests.OldSave` and `Expected`, and a line to
 `../Play/CLAUDE.md`'s list of versions.
 
-Checks: `dotnet test core --filter SaveGameTests` (each version 1 to 29 loads to the same
+Checks: `dotnet test core --filter SaveGameTests` (each version from 1 to today's loads to the same
 snapshot as the old code loaded it; the memory and file stores; the file written byte for byte
 as the old menu wrote it); in the Editor `SaveTests` and the tools in `../Play/CLAUDE.md`.

@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.Goals` (R17): deeds, asks, the board, coins and hoards, stalls, hirelings as plain C#. Not the board drawn or the people who ask (`Talk/`).
 - **Faces:** `CrewSea` (what the crew has done at sea), `Archetypes`. **May reference:** `Boat.World` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none. **Tests:** `core/Tests.Goals/` (7 files). **Scene part:** none.
+- **Shaders:** none. **Tests:** `core/Tests.Goals/`. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; `dotnet run --project core/Islands -c Release -- asks|pace` for the board over days. The rest of this file is its detail and its gotchas.
 
 The gameplay loop's rules, plain C# built in the core (`core/World/World.csproj` takes every file here) and
