@@ -224,6 +224,7 @@ piece outside its plot). Sheets: `docs/design/studies/cities-C36/` (C36, with `r
   placed pieces it lays in their stead (`KitRecipe.placedInside`, `dropped`); `KitRoomPlan.Faults` reads a furnished room
   back. Tests `KitFurnishTests`; pictures and tables `core/Islands rooms`, `docs/design/studies/C63/`.
 
+Every door, stair, ladder, gangway, bridge and way of a town tried close up, with a body of the player's size and with a log: `... -- tried <settlement key> [...]` (`TownTried`, `TownsTriedTests`; `docs/design/studies/192-towns-one-can-climb/`).
 A town walked by a body: `dotnet run --project core/Islands -c Release -- walked <settlement key> [folder]` (`TownWalk`, `TownWalked`) sets a person 0.30 m wide and 1.62 m tall down on its
 first way and sends it over all of the town as drawn: every home, storey, stair, ladder, bridge and way, each door leaf and window, a line and a picture a fault; `walked <key> see <eye> <at>
 <file>` draws one view, `walked <key> along <x,z> <x,z>` says what stands on a line and why a body can't. A stair drawn as a grown skin says its treads (`KitRecipe.climbs`); others are read from

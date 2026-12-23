@@ -243,6 +243,16 @@ public sealed class TownTried
         return held ? null : "nothing to hold on to over its head";
     }
 
+    const float BoardsUp = 5f;
+
+    Vector3 OnItsBoards(Vector3 p, float within)
+    {
+        float water = town.ground.Water;
+        if (p.y > water - 0.2f) return p;
+        var boards = town.walk.Near(new Vector3(p.x, water, p.z), within, 0f, BoardsUp).Where(q => q.reached && q.source >= 0).OrderBy(q => Off(q.at, p)).ToList();
+        return boards.Count == 0 ? p : new Vector3(p.x, boards[0].at.y, p.z);
+    }
+
     IEnumerable<Try> Ways()
     {
         foreach (var (name, line, half) in TownWalkMaker.Heights(town.key))
@@ -257,6 +267,7 @@ public sealed class TownTried
                 for (int i = 1; i <= n; i++) at.Add((Vector3.Lerp(line[k - 1], line[k], i / (float)n), along + length * i / n));
                 along += length;
             }
+            for (int i = 0; i < at.Count; i++) at[i] = (OnItsBoards(at[i].p, within), at[i].along);
             at.RemoveAll(q => q.p.y < town.ground.Water - 0.2f || !town.walk.Near(q.p, within, up, up).Any(s => s.reached));
             string kind = name.Contains("gangway") ? "gangway" : name.Contains("bridge") || name.Contains("plank") || name.Contains("brow") ? "plank or bridge" : "way";
             for (int k = 1; k < at.Count; k++)
