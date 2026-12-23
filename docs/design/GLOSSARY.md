@@ -2481,6 +2481,12 @@ and the sailing word follows once in brackets.
 : Home: the players and the villagers, who work while the crew is at sea
   (D6).
 
+**The village's people** (#1556)
+: The 24 people of the starting village's plan, home by home with their trades, and the day they keep
+  (`TalkTowns.Home`, `CityDays.Villages`, `docs/design/cities/home/`). **The round** is everyone at the fire of an evening,
+  on mats laid between its log seats, which are left for the players; **the shade** is the roof over the loom, where the
+  old sit at noon.
+
 **Village works**
 : The ladder of six things home builds when a crew pays coins and goods into them, each after the one below (K27,
   D6, `VillageWorks`): the **smokehouse** (smoke by the dock; fresh fish smoked into salted fish), the **loom house**
