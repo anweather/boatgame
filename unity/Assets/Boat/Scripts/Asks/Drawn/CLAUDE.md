@@ -2,10 +2,10 @@
 
 ## As a module (R25)
 
-- **Is:** `Boat.Trade`: the hands on the ask board, the stalls and fallen coins, what is drawn of them, the steps of its days, the gull. Not the rules,
+- **Is:** `Boat.Trade`: the hands on the ask board, the stalls and fallen coins, what is drawn of them, the host's one book of it, the gull. Not the rules,
   the places or the looks (`../`, `Boat.Asks`: `TradeRound`, `TradePlaces`, `TradeThings`), not the village (`../../City/Game/`).
 - **Faces:** none filled; it hangs itself on `LooseThings.Others`, `SpokenFor` and `CameAshore`, `VillagePeople.Watches`, `VillageTalk.Also` and `SpeaksUp`,
-  `Shared.TradeAsked`. **May reference:** `Boat.World`, `LandPlan`, `Goals`, `Kit`, `KitDrawn`, `Materials`, `Asks`, `IslandMaker`,
+  `Shared.AsksTold` and `TradeAsked`, `AsksKept`. **May reference:** `Boat.World`, `LandPlan`, `Goals`, `Kit`, `KitDrawn`, `Materials`, `Asks`, `IslandMaker`,
   `Sky`, `Land`, `Boats`, `Talk`, `City`.
 - **Shaders:** none. **Scene part:** none (everything is made at run time). **Tests:** `core/Tests.Integration.Islands/VillageTradeTests` (`VillageTrade`),
   `core/Tests.Asks/TradeRoundTests` (what it calls).
@@ -14,8 +14,8 @@
 ## How it goes
 
 - **The switch:** `-trade` with `-home-village-made` (`HomeVillageLaid.Trades`); without the made village it does nothing, for the old village has no board
-  and no stall. It is a part of `-all-new`. With `-raft-made` too the raft starts bare and earns its steps (`RaftMadeShown.Earned`).
-- **`TradeInPlay`** steps the crew's one book (`CrewBook.Here.Asks`, opened, saved and told by `City/Game/CrewBookInPlay`) on the host. **`TradeStand`** is a place to trade: `Stand(new TradeStand(place, frame, mat))`, and its stall in
+  and no stall. It is a part of `-all-new`. With `-raft-made` too the raft starts bare and earns its steps (`RaftMadeShown.Earn`).
+- **`TradeInPlay`** keeps the one `CrewAsks` on the host. **`TradeStand`** is a place to trade: `Stand(new TradeStand(place, frame, mat))`, and its stall in
   `CrewAsks.stalls`. **`TradeHands`** is what an empty hand is on. **`TradeGoods`** says which loose thing is which good.
 - **A new stall in a few lines** (the ordinary islands', `-island-homes`): a class that is an `IStall` over their rules, put in `asks.stalls[key]`; when the
   place is drawn, `TradeInPlay.Instance.Stand(new TradeStand(key, new TradeFrame(foot, facing), new TradeMat(TradePlaces.Trading.middle, 1.8f, 1f, ground)))`, and

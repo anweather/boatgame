@@ -1,16 +1,17 @@
 using System.Collections.Generic;
 using System.Globalization;
+using System.Threading.Tasks;
 using UnityEngine;
 
-// Asks, coins and stalls in play (#1560, #1564), behind -trade, off, and only where the home village stands as made (-home-village-made). The crew's one CrewAsks is the crew's book (CrewBook.Here, opened, saved and told to the crew by City/Game/CrewBookInPlay). The host (or a lone player) steps it by the world's clock, looks a few times a second at what lies still on the mats (a mat keeps what is let go on it from rolling; a thing a taken ask wants is given and is the village's; on a trading mat it is laid for the stall to answer), does what a hand closed on (TradeRound; a crew member's comes as a TradeDeed), puts what is bought into that hand, drops half a purse where somebody washes up, and lets the gull have its fish. Every machine draws from that book: tokens, ribbons, coins, what was given, the fallen coins. TRADE lines in the log, each with every coin there is.
+// Asks, coins and stalls in play (#1560, #1564), behind -trade, off, and only where the home village stands as made (-home-village-made). The host (or a lone player) keeps the crew's one CrewAsks: it steps it by the world's clock, looks a few times a second at what lies still on the mats (a mat keeps what is let go on it from rolling; a thing a taken ask wants is given and is the village's; on a trading mat it is laid for the stall to answer), does what a hand closed on (TradeRound; a crew member's comes as a TradeDeed), puts what is bought into that hand, drops half a purse where somebody washes up, and lets the gull have its fish. The one text of it all (AsksSaved) goes to the crew when it changes and every ResendsEvery for one who joins, and is the save's field asks (AsksKept). Every machine draws from that text: tokens, ribbons, coins, what was given, the fallen coins. TRADE lines in the log, each with every coin there is.
 public sealed class TradeInPlay : MonoBehaviour
 {
-    public const float MatEvery = 0.2f, StillFor = 0.5f, ShownTo = 70f, KeeperWatches = 7f, SpeaksEvery = 10f, PileRound = 0.22f, PeopledWithin = 140f, CaughtUnder = 0.12f;
+    public const float MatEvery = 0.2f, StillFor = 0.5f, SendsEvery = 0.4f, ResendsEvery = 8f, ShownTo = 70f, KeeperWatches = 7f, SpeaksEvery = 10f, PileRound = 0.22f, PeopledWithin = 140f, CaughtUnder = 0.12f;
     public const int Rows = 910;
 
     public static TradeInPlay Instance { get; private set; }
 
-    public CrewAsks Asks { get; private set; }
+    public CrewAsks Asks => CrewBook.Here.Asks;
 
     readonly SortedDictionary<int, TradeStand> stands = new();
     readonly TradeHands hands = new();
@@ -18,20 +19,29 @@ public sealed class TradeInPlay : MonoBehaviour
     readonly HashSet<int> fishKnown = new();
     readonly HashSet<string> spokenTo = new();
     readonly Dictionary<int, (int place, double at)> ashoreAt = new();
+    readonly System.Text.StringBuilder written = new();
     readonly TradeGull gull = new();
+    Task<List<AskPlace>> places;
+    HomeSea sea;
     IslandPlan home;
     HomeVillagePlan village;
     Transform piles;
-    string pilesShown = "";
-    float nextLook, nextSecond;
+    string text = "", sent = "", pilesShown = "", told;
+    float nextLook, nextSecond, nextSend, nextResend;
     double nextSpeaks;
     Vector3? watched;
     double watchedUntil;
-    bool allFishKnown, stood;
+    bool allFishKnown;
 
     static bool On => HomeVillageLaid.Trades;
 
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
+    static void EarnTheRaft()
+    {
+        if (On && RaftSteps.On) RaftMadeShown.EarnFrom(0);
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void PlaceRows()
@@ -44,6 +54,9 @@ public sealed class TradeInPlay : MonoBehaviour
             add($"Your purse: {Coins.Say(t.Asks.Purse(OwnRafts.MyKey).coins)}", () => { });
             if (!Shared.Keeper) return;
             add("Fifty bronze from the village's chest", () => t.Lent(50));
+            if (RaftSteps.On)
+                foreach (int step in new[] { RaftEarned.Rack, RaftEarned.Shelter })
+                    if (!t.Asks.raft.Has(step)) add($"The raft has the {(step == RaftEarned.Rack ? RaftEarned.RackGood : RaftEarned.ShelterGood)}", () => t.FitByHand(step));
             add("The gull, now", () =>
             {
                 t.Asks.gullDay = -1;
@@ -71,19 +84,24 @@ public sealed class TradeInPlay : MonoBehaviour
         LooseThings.CameAshore = WashedUp;
         VillagePeople.Watches = Watches;
         VillageTalk.Also = Knows;
+        Shared.AsksTold += Told;
         Shared.TradeAsked += Asked;
+        AsksKept.Text = () => Asks != null ? AsksSaved.Write(Asks) : "";
     }
 
     void OnDestroy()
     {
         if (Instance != this) return;
         Instance = null;
+        Shared.AsksTold -= Told;
         Shared.TradeAsked -= Asked;
         LooseThings.Others = null;
         LooseThings.SpokenFor = null;
         LooseThings.CameAshore = null;
         VillagePeople.Watches = null;
         VillageTalk.Also = null;
+        AsksKept.Text = null;
+        CrewBook.Here.Asks = null;
     }
 
     public void Stand(TradeStand stand)
@@ -104,10 +122,11 @@ public sealed class TradeInPlay : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("TradeInPlay.Update");
-        if (Islands.Instance == null || !Ready()) return;
-        var book = CrewBook.Here;
-        if (!book.IsOpen || book.WorldSeed != Seed) return;
-        if (book.Asks != Asks) Take(book.Asks);
+        if (Islands.Instance == null || !Ready() || !CrewBook.Here.Knows(Seed)) return;
+        if (AsksKept.Loaded != null) Load(AsksKept.Loaded);
+        if (told != null) Follow();
+        if (Asks == null && Shared.Keeper) Take(CrewBook.Here.Begun(Seed, sea));
+        if (Asks == null) return;
         double now = GameClock.World;
         bool look = GameClock.Reached(nextLook), second = GameClock.Reached(nextSecond);
         if (look) nextLook = GameClock.Next(MatEvery);
@@ -128,19 +147,22 @@ public sealed class TradeInPlay : MonoBehaviour
             if (Shared.Crew) Shared.Send.TradeDeed(deed.Pack());
             else DoHere(deed, Shared.Me, OwnRafts.MyKey);
         }
+        if (Shared.Keeper && look) Tell();
         if (look) Show(now);
     }
 
     bool Ready()
     {
-        if (stood) return true;
-        if (home == null)
+        if (sea != null) return true;
+        if (places == null)
         {
-            home = IslandPlan.Home(Seed);
-            CoconutsLying.Begin(Seed);
+            int seed = Seed;
+            home = IslandPlan.Home(seed);
+            places = LowWork.Run(() => AskPlaces.Of(seed, p => Flax.Stands(p).Count > 0));
+            CoconutsLying.Begin(seed);
         }
-        if (!HomeVillageLaid.Ready(home) || Village.Instance == null) return false;
-        stood = true;
+        if (!places.IsCompleted || !HomeVillageLaid.Ready(home) || Village.Instance == null) return false;
+        sea = HomeSea.Of(places.Result);
         village = HomeVillageLaid.PlanOf(home);
         TradeFrame board = VillageTrade.Board(village), stall = VillageTrade.Stall(village);
         Stand(new TradeStand(HomeSea.Home, stall, VillageTrade.Laid(village, stall, TradePlaces.Trading), board, VillageTrade.Laid(village, board, TradePlaces.Giving)));
@@ -158,11 +180,47 @@ public sealed class TradeInPlay : MonoBehaviour
 
     void Take(CrewAsks asks)
     {
-        Asks = asks;
+        CrewBook.Here.Asks = asks;
         asks.givesTheRaft = RaftSteps.On;
+        if (RaftSteps.On) RaftMadeShown.Earn(asks.raft.Mask());
+    }
+
+    void Load(string saved)
+    {
+        AsksKept.Loaded = null;
+        var read = CrewBook.Here.Read(saved, Seed, sea, out var asks);
+        Take(asks);
         stillSince.Clear();
         allFishKnown = false;
-        Log("the crew's book is open", 0);
+        Log($"loaded ({read})", 0);
+    }
+
+    void Told(string asks) => told = asks;
+
+    void Follow()
+    {
+        if (!Shared.Keeper && CrewBook.Here.Read(told, Seed, sea, out var asks) == AsksSaved.Read.Read) Take(asks);
+        told = null;
+    }
+
+    void Tell()
+    {
+        if (!Shared.Together || !Shared.Joined) return;
+        AsksSaved.Into(Asks, written, true);
+        if (!Same(written, text)) text = written.ToString();
+        if (!(text != sent && GameClock.Reached(nextSend) || GameClock.Reached(nextResend))) return;
+        nextSend = GameClock.Next(SendsEvery);
+        nextResend = GameClock.Next(ResendsEvery);
+        sent = text;
+        Shared.Send.AsksText(text);
+    }
+
+    static bool Same(System.Text.StringBuilder a, string b)
+    {
+        if (a.Length != b.Length) return false;
+        for (int k = 0; k < b.Length; k++)
+            if (a[k] != b[k]) return false;
+        return true;
     }
 
     void Log(string said, int coins, string by = "") => Debug.Log(string.Format(Inv, "TRADE {0}{1}{2}; {3} coins in all at {4:0.0} s of the world's clock", by.Length > 0 ? by + " " : "", said, coins != 0 ? $" ({coins:+0;-0})" : "", Asks.Coins, GameClock.World));
@@ -211,7 +269,7 @@ public sealed class TradeInPlay : MonoBehaviour
         if (did.coins != 0) Sounds.Once("Trade: coins", at, 0.6f, 1f, 1.5f, 25f);
         else Sounds.Once("Peg: knock", at, 0.35f, 1.3f, 1.5f, 20f);
         Log(did.said, did.coins, key);
-        CrewBookInPlay.TellSoon();
+        Tell();
     }
 
     void LookAtTheMats(double now)
@@ -327,9 +385,14 @@ public sealed class TradeInPlay : MonoBehaviour
         allFishKnown = true;
     }
 
+    void FitByHand(int step)
+    {
+        if (Asks.raft.Fit(step)) Earned(step == RaftEarned.Rack ? RaftEarned.RackGood : RaftEarned.ShelterGood);
+    }
+
     void Earned(string what)
     {
-        CrewBookInPlay.TellSoon();
+        RaftMadeShown.Earn(Asks.raft.Mask());
         Sounds.Once("Peg: knock", Camera.main != null ? Camera.main.transform.position : null, 0.6f, 0.8f, 2f, 30f);
         Log($"the raft has {what}", 0);
     }
@@ -369,7 +432,7 @@ public sealed class TradeInPlay : MonoBehaviour
         int fell = 0;
         foreach (var pile in Asks.hoards.WashedUp(key, at)) fell += pile.hoard.coins;
         Log($"washed up, half the purse in {Asks.hoards.piles.Count} heaps on the beach", -fell, key);
-        CrewBookInPlay.TellSoon();
+        Tell();
     }
 
     void TheGull(double now)

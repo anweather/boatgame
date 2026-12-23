@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// What the village sells for the raft (#1656): a cargo rack, so she carries nearly three times as much, and a shelter with a water cask, so her crew can be out long enough to cross farther between landings. Each is bought once, for coins and for the shelter flax the crew cuts, once the village has had its first jobs done; what the raft has (the crew's own by RaftEarned, a played crew's by RaftFit) says what she holds and how far she reaches. Her reach is the crew's: what a board asks, and what it pays by, stays at a bare raft's (AskPace), so buying the shelter never makes a job pay less.
+// What the village sells for the raft (#1656): a cargo rack, so she carries nearly three times as much, and a shelter with a water cask, so her crew can be out long enough to cross farther between landings. Each is bought once, for coins and for the shelter flax the crew cuts, once the village has had its first jobs done; what the raft has (RaftFit) says what she holds and how far she reaches. Her reach is the crew's: what a board asks, and what it pays by, stays at a bare raft's (AskPace), so buying the shelter never makes a job pay less.
 public sealed class RaftThing
 {
     public string name;
@@ -18,22 +18,6 @@ public static class RaftThings
     public static readonly RaftThing[] All = { Rack, Shelter };
 
     public static RaftThing Find(string name) => System.Array.Find(All, t => t.name == name);
-
-    public static float HoldKg(System.Func<RaftThing, bool> has, CrewPace crew = null)
-    {
-        float kg = (crew ?? CrewPace.Default).raftKg;
-        foreach (var t in All)
-            if (has(t)) kg = System.Math.Max(kg, t.holdKg);
-        return kg;
-    }
-
-    public static float ReachKm(System.Func<RaftThing, bool> has, AskPace pace = null)
-    {
-        float km = (pace ?? AskPace.Default).raftReachKm;
-        foreach (var t in All)
-            if (has(t)) km = System.Math.Max(km, t.reachKm);
-        return km;
-    }
 }
 
 public sealed class RaftFit
@@ -46,9 +30,21 @@ public sealed class RaftFit
 
     public bool Add(RaftThing thing) => thing != null && names.Add(thing.name);
 
-    public float HoldKg(CrewPace crew = null) => RaftThings.HoldKg(Has, crew);
+    public float HoldKg(CrewPace crew = null)
+    {
+        float kg = (crew ?? CrewPace.Default).raftKg;
+        foreach (var t in RaftThings.All)
+            if (Has(t)) kg = System.Math.Max(kg, t.holdKg);
+        return kg;
+    }
 
-    public float ReachKm(AskPace pace = null) => RaftThings.ReachKm(Has, pace);
+    public float ReachKm(AskPace pace = null)
+    {
+        float km = (pace ?? AskPace.Default).raftReachKm;
+        foreach (var t in RaftThings.All)
+            if (Has(t)) km = System.Math.Max(km, t.reachKm);
+        return km;
+    }
 
     public bool Offered(RaftThing thing, int standing) => !Has(thing) && standing >= thing.afterStanding;
 }

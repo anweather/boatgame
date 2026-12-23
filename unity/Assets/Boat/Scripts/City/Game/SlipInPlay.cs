@@ -135,7 +135,7 @@ public sealed class SlipInPlay : MonoBehaviour
         pay?.GiveBack();
         pay = null;
         coinsShown = 0;
-        CrewBookInPlay.BeforeSaved = null;
+        AsksKept.BeforeSaved = null;
         at = null;
         post = null;
         making = null;
@@ -204,7 +204,7 @@ public sealed class SlipInPlay : MonoBehaviour
 
     static List<double> Paid => CrewBook.Here.Yard?.paidAt ?? Nothing;
 
-    bool Mine => at.theme == CrewBookInPlay.YardTheme;
+    bool Mine => at.theme == CrewBook.Here.YardTheme;
 
     bool Forgotten(double now)
     {
@@ -519,7 +519,7 @@ public sealed class SlipInPlay : MonoBehaviour
         {
             payOf = asks;
             pay = new SlipPay(asks);
-            CrewBookInPlay.BeforeSaved = pay.GiveBack;
+            AsksKept.BeforeSaved = pay.GiveBack;
         }
         if (bench == null)
         {

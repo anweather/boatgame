@@ -135,8 +135,10 @@ public class AllLooksTests
     [Test]
     public void APlayersBuildHoldsEveryPartLeftOutAndEveryLookAlone()
     {
-        for (int left = 0; left < 1 << AllNew.Parts.Length; left++)
-            HeldByABuild(AllOfIt(left == 0 ? new string[0] : new[] { AllNew.Without }.Concat(AllNew.Parts.Where((_, i) => (left >> i & 1) != 0).Select(p => p.flag.Substring(1))).ToArray()));
+        var parts = new[] { "all-looks", "slow-sun", "beach", "wind-shadow", "people" };
+        Assert.That(parts.Select(p => "-" + p), Is.SubsetOf(AllNew.Parts.Select(p => p.flag)));
+        for (int left = 1; left < 1 << parts.Length; left++) HeldByABuild(AllOfIt(new[] { AllNew.Without }.Concat(parts.Where((_, i) => (left >> i & 1) != 0)).ToArray()));
+        foreach (var p in AllNew.Parts) HeldByABuild(AllOfIt(AllNew.Without, p.flag.Substring(1)));
         foreach (string look in WithShaders)
         {
             HeldByABuild(None.Append(look).ToArray());

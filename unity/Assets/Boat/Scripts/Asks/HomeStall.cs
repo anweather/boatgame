@@ -17,7 +17,7 @@ public readonly struct StallOffer
         this.trade = trade;
     }
 
-    public bool Same(StallOffer other) => good == other.good && count == other.count && coins == other.coins && trade == other.trade && with == other.with && withCount == other.withCount;
+    public bool Same(StallOffer other) => good == other.good && count == other.count && coins == other.coins && trade == other.trade;
 
     public override string ToString() => $"{count} {good} for {Coins.Say(coins)}{(with != null ? $" and {withCount} {with}" : "")}";
 }
@@ -62,9 +62,11 @@ public sealed class HomeStall : IStall
     {
         var offers = new List<StallOffer>();
         if (sails > 0) offers.Add(new StallOffer(Sail, 1, SailPrice, Traded(Sail)));
-        if (asks.givesTheRaft)
-            foreach (var thing in RaftThings.All)
-                if (asks.raft.Offered(thing, asks.journal.Standing(HomeSea.Home))) offers.Add(new StallOffer(thing.name, 1, thing.coins, Traded(thing.name), thing.flax > 0 ? AskPlaces.FlaxGood : null, thing.flax));
+        if (asks.givesTheRaft && asks.jobs >= RaftEarned.SoldAfterJobs)
+        {
+            if (asks.raft.steps[RaftEarned.Rack] == RaftHeld.No) offers.Add(new StallOffer(RaftEarned.RackGood, 1, RaftEarned.RackPrice, Traded(RaftEarned.RackGood)));
+            if (asks.raft.steps[RaftEarned.Shelter] == RaftHeld.No) offers.Add(new StallOffer(RaftEarned.ShelterGood, 1, RaftEarned.ShelterPrice, Traded(RaftEarned.ShelterGood), AskPlaces.FlaxGood, RaftEarned.ShelterFlax));
+        }
         foreach (string good in Sells)
             if (offers.Count < Places && Spare(good) > 0) offers.Add(new StallOffer(good, 1, asks.economy.CostOf(HomeSea.Home, good, 1), Traded(good)));
         return offers;

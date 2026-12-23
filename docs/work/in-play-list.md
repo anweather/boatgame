@@ -15,6 +15,8 @@ Boat.exe -all-new -aboard -start-hour 9
 - With nothing switched on everything is DRAWN as develop draws it, but the story's rules are always on ("The story's rules", below): other weather, other
   sizes of islands, empty sea round the Evening Door. Anything else that differs then is a fault of the joining: say so first.
 - Two players: both must start with the same switches. The planted trees, the rock and the islands are solid.
+- A player's build draws every mix of the looks (`-not` one of them, a look by itself, the slow sun alone); the log's line `LOOKS drawn by SKY_MIXED` or
+  `SEA_ALL` says when that costs more than it need. To time one look by itself, build with `--single-looks`.
 - Find a fault's part by leaving parts out one at a time (the last column names them).
 
 ## The round, in the order a crew would sail it
@@ -65,6 +67,9 @@ Boat.exe -all-new -aboard -start-hour 9
 | Three strange islands: the ash garden (world 5, island 536543184), whalefall (world 4, 536674384), the mushroom wood (world 2, 537591744), noon and a low sun | land, follow the path to its view, walk the beach | the hitch as the ash garden is raised (83,000 things) and frames a second from the landing to the top; the whales' ribs are not solid; caps change without a pop; the glass does not flicker; the beach's solid shells and the painted weed line of `-beach` belong together. No animals live on these twelve kinds yet | `-island-plants`, `-beach` |
 | Alongside the ship at her pier, noon | Debug page, "A ship by the dock"; go aboard, down, aft; then full sail | the goose on the sail; no sea through a door; the anchor at the windlass; the stone leaves the bow | `-ship-made` |
 | The ship, 18:12 and 22:00 | from astern, then in each room | four windows and three lanterns; rooms neither black nor glaring. Her 6 lights, the village's 6 and the raft's 1 burn at once here: does any go out | `-ship-made`, the lamps |
+| The slip of the nearest great city whose yard builds ships (the log's line `BOOK the ship's yard stands in the ... city`) | Debug page, sail in; "Pay for her keel at ...'s yard", then on | each piece on the slip some seconds after it is paid; no row for it at any other city; save, load, still there | `-ship-made`; one book with the coins (`-trade`) |
+| The raft, Debug page, `-trade` and `-raft-made` on | "The raft has the cargo rack", then the shelter | each comes onto her at once with no long frame, and not before; save, load, still there | `-raft-made`, `-trade` |
+| One village of each new people: the giant's (world 1, island 534314996), the cone's (world 2, 536936352), the caps' (world 3, 534315014), the grid's hamlet (world 8, 537722800), the cliff's farmstead (world 4, 535625856) | walk into every house and up every stair; stand on the landing at night | every door lets you in and nothing unseen stops you in a room; the caps' winding stair can be climbed; the giants' porches hold you; one lamp at the landing. The stilt people are not in play yet: their floors stand up to five metres high and have no deck a body can stand on | `-island-homes` |
 | A great city's quay, any hour | Debug page, sail in; lie still within 150 m | the city's gift hangs aboard, once; save, load, still there | `-ship-made`, the save |
 | Home's hill from the sea, a wind of 8 m/s or more, any hour but a still afternoon | sail past down the wind of it, half a mile to a mile off, with the sail up; then `-not wind-shadow` | a pale flat lane behind the hill with dark patches down its edges, seen BEFORE the sail goes slack; smoke, pennant, palms, grass and the wind's sound change together at the edge; frame time on and off | `-wind-shadow` |
 | Two or three great cities, 21:00, from 8, 4 and 1 km | Debug page, sail in, or by the chart | each city's own night, and no two alike; the lamps doubled in calm water stand under their lamps; the change at about 2 km | `-town-nights` |
@@ -99,7 +104,7 @@ folder; the log says the path it looked for). A town is asked for by name; witho
 | The open sea, 12:30 to 17:30, after the first 45 minutes | look for one tall heap with a grey veil; sail under it | rain only where that cloud stands, a dark base over it, dry sea beside it; with `-all-new` and without | `-showers 0` |
 | A cold front, by day and by night | wait for it on the raft | the wind gets up in two steps five to eight minutes before | |
 | A vast island: `node core/Islands` `sizes chart 1 <picture>` shows where | come in from 12 km, land, walk | no pop as it is made whole at 5 km, frames a second, memory; with `-made-islands` | |
-| The home stall and the first city's yard | look at the board and the yard's quote | the rules say 8 gold for the ship, 60 bronze for the rack, 90 and six flax for the shelter. One book counts what is paid, and the drawing asks it: `-raft-made` draws rack and shelter only once bought, `-ship-made` her pieces on the slip of the nearest city whose yard builds ships, no other. Until the stall and the yard are in play, buy and pay on the Debug page, which writes the same book; save and load, still there | |
+| The home stall and the first city's yard | look at the board and the yard's quote | the rules say 8 gold for the ship, 60 bronze for the rack, 90 and six flax for the shelter. With `-trade` the stall sells the rack and the shelter and the raft begins bare; without it `-raft-made` shows her whole. The ship's pieces are in the same book: nobody sells them at the yard yet but the Debug page. Save and load, still there | |
 | The great storm (S06), brought on by hand | stay through it | a wall, three pushes, a still eye, the second wind from the other side | |
 
 `-song` lets the old song and the storm's sounds be made, but nothing in play asks for them yet; their 24 sound files are not in the branch.
@@ -113,6 +118,7 @@ Read the cost lines with the debug panel open, at each place, with `-all-new` an
 | `BrokenCliffsStep.EveryFrame`, `.Stones`, `.Collide` | along home's foot; into the Door's bay | 2 ms |
 | `ShipMadeShown.Step`, `ShipAtCities.Lay` | aboard; at 60 m; a keepsake given | 2 ms |
 | `ShoreSignsShown.LateUpdate`, `HalfWayShown.LateUpdate`, `SomebodyKnows.Update` | half way to a shore told of, birds at dusk | 0.5 ms each |
+| `Sea.WindShadow` | the sail past home's hill; one look for hills each two seconds | 1 ms; and the graphics card's frame time there with `-not wind-shadow` beside it, never measured |
 | `FarShapes.Make`, `Islands.Update` | the sail from home to the jungle | 2 ms, but for one island raised |
 | `VillagePeople.Update` | the village's middle at noon, and with a talk open | as `-people` alone |
 | `AboardShown.Update` (as `VillagePeople.Update`), `AboardInPlay.Update` | on deck among them; below; from the pier | `VillagePeople.Update`'s own, and 0.3 ms |
@@ -159,7 +165,7 @@ sea's, trees' and grass's shaders are develop's to the instruction and the land'
 2. The joiner sees the same ship: her name, her keepsakes, her sail; and the same trees and stones underfoot at the jungle's cliffs.
 3. Two boats an hour apart, each with the chart: two lines, a picture at each end.
 4. The voice: the one talked to hears the surf go softer, the other does not.
-5. Save with two, load with two. The save is version 43: an older Boat refuses it. Pay for a piece and buy the rack on the host's Debug page first: the other sees both within some seconds, and both are there after the load.
+5. Save with two, load with two. The save is version 43 (36 what the villagers have said, 37 the hands a player has learnt, 38 the ship's story, 39 the asks, the coins, what is earned and the ship's pieces paid for, 40 the old song, 41 the new home, 42 who is aboard the ship, 43 the shores told of): an older Boat refuses it. Pay for a piece on the host's Debug page first: the other sees it on the slip within some seconds.
 5. Save with two, load with two. The save is version 42 (36 keeps the ship's story, 38 what the villagers have said, 39 the asks, the coins and what is earned, 40 the old song: who has been heard and who came home, 41 who has landed at the new home and what timber was brought, 42 who is aboard the ship; 37 is the hands a player has learnt, which comes with develop): an older Boat refuses it.
 6. At the fire and on a quay: the same words, the same bowed heads, at the same second. Load with the guest's bundle ashore, in a hand, aboard, and in the middle of the song.
 7. One takes a slip, the other lays the nuts, either is paid; both close a hand on the stall at once, ten times: ten sales. A purse is one player's.

@@ -87,7 +87,7 @@ public static class CommandLine
         new("-detail", "world", "unset: the saved detail"),
         new("-door-start", "city", "off: a new game begins wrecked on the small island (on, with -evening-door-rock: aboard the ship a few minutes west of the Evening Door)"),
         new("-everybody-aboard", "city", "off: the village's people stay ashore (with -people and the made village: a raised hand brings a household aboard the ship, #1627, #1631)"),
-        new("-evening-door-rock", "landplan", "off: the Evening Door stands in no world"),
+        new("-evening-door-rock", "landplan", "off: the Evening Door is not raised (its waters lie empty in every world)"),
         new("-evening-light", "world", "off: the land's light late in the day as before (a number after it: the strength, 1 when none)", "#1644"),
         new("-fish-flick", "life", "off", "#1156"),
         new("-raft-made", "boats", "off: the raft as she leaves the wreck"),

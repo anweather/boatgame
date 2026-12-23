@@ -29,7 +29,6 @@ public interface ISharedWorld
     void PostState(int post, string state);
     void BellTolls(int tolls);
     void ChartText(string text);
-    void AsksText(string text, int worldSeed);
     void SongText(string text);
     void NewHomeText(string text);
     void AboardText(string text);
@@ -55,6 +54,7 @@ public interface ISharedWorld
     void DoorSwung(Vector2 city, int doorway, bool open, int under);
     void Charm(int kind, Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat);
     void Talk(int person, int to, int kind, int about, bool read, double at);
+    void AsksText(string text);
     void TradeDeed(string deed);
     void WhaleTurned(long group, double begins, Vector3 wayAndSide, float draught, double seen, Vector2 at, Vector2 going);
     void WhaleStruck(long group, double at);
@@ -100,7 +100,6 @@ public sealed class Alone : ISharedWorld
     public void PostState(int post, string state) { }
     public void BellTolls(int tolls) { }
     public void ChartText(string text) { }
-    public void AsksText(string text, int worldSeed) { }
     public void SongText(string text) { }
     public void NewHomeText(string text) { }
     public void AboardText(string text) { }
@@ -126,6 +125,7 @@ public sealed class Alone : ISharedWorld
     public void DoorSwung(Vector2 city, int doorway, bool open, int under) { }
     public void Charm(int kind, Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat) { }
     public void Talk(int person, int to, int kind, int about, bool read, double at) { }
+    public void AsksText(string text) { }
     public void TradeDeed(string deed) { }
     public void WhaleTurned(long group, double begins, Vector3 wayAndSide, float draught, double seen, Vector2 at, Vector2 going) { }
     public void WhaleStruck(long group, double at) { }
@@ -181,6 +181,7 @@ public static class Shared
     }
 
     public static System.Action<(int person, int to, int kind, int about, bool read), double> TalkSaid;
+    public static System.Action<string> AsksTold;
     public static System.Action<int, string> TradeAsked;
     public static System.Action<long, double, Vector3, float, (double world, Vector2 at, Vector2 going)> WhaleTurnedTold;
     public static System.Action<long, double> WhaleStruckTold;

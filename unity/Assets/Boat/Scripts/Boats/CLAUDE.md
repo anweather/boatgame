@@ -1085,8 +1085,7 @@ holds her plan's sum, her triangles (60,000 outside, 40,000 inside, whatever she
 - **Ground tackle on the fore deck** (`ShipGround`): the hand, the coil, the cone, the painter and the stone at the port cathead. Only the look and
   the handles moved: `Anchor.cleat`, `SeaAnchor.stem` and `PainterCleat`, where they pull at her, are as they were.
 - **Lamps:** `ShipLampLights` picks the six nearest that can be seen, `ShipLampsShown` lights them and hangs a glow on every one.
-- **At a city:** `City/Game/ShipAtCities` gives the keepsake when she lies still by the quay (`ShipCalls`) and stands her paid pieces (`CrewBook.Here.PiecesPaid`) on the yard's slip. The raft's rack and shelter
-  are drawn once bought: `RaftMadeShown.Bought`, filled by `City/Game/CrewBookInPlay` from the same book, `Follow` laying her again; a script's `Redraw` shows the steps it asks for.
+- **At a city:** `City/Game/ShipAtCities` gives the keepsake when she lies still by the quay (`ShipCalls`) and stands her paid pieces (`CrewBook.Here.PiecesPaid`) on the yard's slip.
 - **As the game draws her, without Unity:** a bench scene's key with the word `played` (`ship-played-port-way`).
 
 ## The ship on the slip (`-ship-on-the-slip`, off; it needs `-ship-made`)

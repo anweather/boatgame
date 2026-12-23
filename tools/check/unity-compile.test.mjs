@@ -10,7 +10,7 @@ import { compareVersions, constraintsHold, definesFor, inRange, isManaged, planF
 import { installedEditors, partOf, wantedOfEditor } from './unity-compile/editor.mjs';
 import { metaFaults } from './unity-compile/metas.mjs';
 import { askedDefines, errorsIn, gathered } from './unity-compile/scripts.mjs';
-import { choicesOf, errorOf, namedKeywords, pipelineKeywords, pragmasOf, programsOf, rowsOf, setsOf, variantsOf } from './unity-compile/shaders.mjs';
+import { choicesOf, errorOf, namedKeywords, olderCompiler, olderModel, pipelineKeywords, pragmasOf, programsOf, rowsOf, setsOf, slowestOf, variantsOf } from './unity-compile/shaders.mjs';
 
 function folder(files, use) {
   const at = mkdtempSync(path.join(tmpdir(), 'unity-compile-'));
@@ -196,4 +196,20 @@ test('a .meta missing, left over or copied', () => {
   folder({ 'A.cs': '', 'A.cs.meta': id(1), 'B.cs': '', 'C.cs': '', 'C.cs.meta': id(1), 'D.cs.meta': id(2), 'Docs~/x.md': '', '.keep': '' }, (at) => {
     assert.deepEqual(metaFaults(at, (f) => f).map((m) => m.error), ['B.cs:1: no B.cs.meta beside it', 'C.cs.meta:2: the same guid as A.cs.meta', 'D.cs.meta:1: a .meta whose file or folder is not there']);
   });
+});
+
+test('the slowest variants are said first, with their seconds, ten at most', () => {
+  const times = Array.from({ length: 12 }, (_, i) => ({ seconds: i, what: `Sky.shader: ${i}` }));
+  const said = slowestOf(times);
+  assert.equal(said.length, 10);
+  assert.equal(said[0], '   11.0 s  Sky.shader: 11');
+  assert.deepEqual(slowestOf([{ seconds: 61.24, what: 'b' }, { seconds: 61.24, what: 'a' }]), ['   61.2 s  a', '   61.2 s  b']);
+});
+
+test("Unity's older compiler is asked on Windows alone, by the shader model Unity gives the target", () => {
+  assert.equal(olderCompiler('/nowhere', 'linux', {}), null);
+  assert.equal(olderCompiler('/nowhere', 'darwin', {}), null);
+  folder({ 'System32/d3dcompiler_47.dll': '' }, (at) => assert.equal(olderCompiler('/nowhere', 'win32', { SystemRoot: at }), path.join(at, 'System32', 'd3dcompiler_47.dll')));
+  assert.equal(olderModel('ps_6_0', 35), 'ps_4_0');
+  assert.equal(olderModel('cs_6_0', 50), 'cs_5_0');
 });

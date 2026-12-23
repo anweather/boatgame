@@ -1,4 +1,4 @@
-// The ordinary islands' homes as the game has them (HomesLand, SmallPlace, behind -island-homes): at a place of each of the nine peoples, laid on the grid the game draws, its ground worked and nothing wild on it, a body that walks what is drawn finds nothing wrong (TownWalked), and the game's own feet, held by the solids the game lays (PlaceSolids), come from the landing to every door and into every room, up the stairs too; one lamp at the landing, a smoke a home; the same twice over.
+// The ordinary islands' homes as the game has them (HomesLand, SmallPlace, behind -island-homes): at a place on each of worlds 1 to 5 and one more, laid on the grid the game draws, its ground worked and nothing wild on it, a body that walks what is drawn finds nothing wrong (TownWalked), and the game's own feet, held by the solids the game lays (PlaceSolids), come from the landing to every door and into every room, up the stairs too; one lamp at the landing, a smoke a home; the same twice over.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,7 +7,7 @@ using UnityEngine;
 
 public class HomesLandTests
 {
-    public static readonly (int world, int island, string name)[] chosen = { (1, 537329712, "an inland farmstead"), (2, 536805344, "a chalk farmstead"), (3, 536543280, "a bone village"), (4, 537067536, "a lane of cottages"), (5, 536543088, "a chalk village"), (1, 537722784, "a village of hulls"), (1, 534314996, "the giant's people"), (2, 536936352, "the cone's"), (4, 535625856, "the cliff's"), (3, 534315014, "the caps'"), (8, 537722800, "the grid's") };
+    public static readonly (int world, int island, string name)[] chosen = { (1, 537460772, "an inland farmstead"), (2, 537460706, "two flint cottages"), (3, 536543280, "a bone village"), (4, 537067536, "a lane of cottages"), (5, 536674176, "a village with a jetty"), (1, 537722784, "a village of hulls"), (1, 534314996, "the giant's people"), (2, 536936352, "the cone's"), (1, 538902608, "the cliff's"), (3, 534315014, "the caps'"), (8, 537722800, "the grid's"), (1, 537329712, "a farmstead behind its hill") };
 
     static readonly Dictionary<int, (HomesLand land, IslandPlan plan, SmallPlace place)> made = new();
 
@@ -65,7 +65,7 @@ public class HomesLandTests
         Assert.IsFalse(plan.bare(land.places[0].landing + land.corner + land.places[0].seaward * 60f));
     }
 
-    static readonly Dictionary<int, string> Known = new() { [7] = "pots comes through its room", [8] = "way 14 | not walked", [9] = "stands across its window inside" };
+    static readonly Dictionary<int, string> Known = new() { [7] = "pots comes through its room", [8] = "kit.lining of its inside comes out through its wall", [9] = "stands across its window inside" };
 
     [Test]
     public void ABodyFindsNothingWrongOnWhatIsDrawn([NUnit.Framework.Range(0, 10)] int which)
@@ -124,14 +124,15 @@ public class HomesLandTests
     [Test]
     public void AFarmsteadBehindItsHillHasAMarkOnTheBrowThatTheSeaSees()
     {
-        var laid = Made(0).land.places[0];
+        const int BehindItsHill = 11;
+        var laid = Made(BehindItsHill).land.places[0];
         Assert.IsFalse(laid.byTheShore);
         Assert.IsNotNull(laid.brow);
         float seen = HomesBrow.Seen(laid, laid.brow.Value);
         TestContext.Out?.WriteLine($"seen from {seen:P0} of the water off its landing, {Vector2.Distance(laid.brow.Value, laid.landing):0} m up from it");
         Assert.Greater(seen, 0.6f);
         var foot = laid.ground.Height(laid.brow.Value.x, laid.brow.Value.y);
-        Assert.IsTrue(Made(0).place.vertices.Any(v => Vector2.Distance(new Vector2(v.x, v.z), laid.brow.Value) < 4f && v.y > foot + HomesBrow.High * 0.6f), "it is left out of what is seen from far off");
+        Assert.IsTrue(Made(BehindItsHill).place.vertices.Any(v => Vector2.Distance(new Vector2(v.x, v.z), laid.brow.Value) < 4f && v.y > foot + HomesBrow.High * 0.6f), "it is left out of what is seen from far off");
         Assert.IsNull(Made(2).land.places[0].brow, "a place on its shore needs none");
     }
 

@@ -116,7 +116,7 @@ public class TradeRoundTests
         long coins = asks.Coins;
         StallOffer Offer(string good) => asks.stall.ForSale().Find(o => o.good == good);
         Assert.IsNull(Offer(RaftEarned.RackGood).good);
-        asks.journal.Stands(HomeSea.Home, RaftThings.AfterStanding);
+        asks.jobs = RaftEarned.SoldAfterJobs;
         Lend(asks, Ann, 150);
         var rack = TradeDeed.Of(TradeAct.Buy, HomeSea.Home, Offer(RaftEarned.RackGood), 0);
         Assert.AreEqual(RaftEarned.RackGood, TradeRound.Do(asks, rack, Ann, At(0)).bought);

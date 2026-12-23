@@ -113,7 +113,7 @@ module city     uses world landplan paths save sky air far sea look land islandm
 module player   uses world people landplan dinosaurs save sky air far sea ice look land life boats ship patches chart boatplan materials planfaces
 module trade    uses world landplan goals asks sky land islandmaker boats talk city materials kit
 module sound    uses world landplan sky air far sea land life boats ship player patches boatplan
-module net      uses world landplan save sky air far sea ice look land life boats ship player people sound patches chart asks meteor boatplan menu
+module net      uses world landplan save sky air far sea ice look land life boats ship player people sound patches chart meteor boatplan menu
 module menu     uses world landplan save sky air far sea ice look land life boats ship player sound patches chart city boatplan
 module measure  uses *
 module crossing uses world landplan sky air far sea look land islandmaker boats boatplan talk goals chart player life materials kit

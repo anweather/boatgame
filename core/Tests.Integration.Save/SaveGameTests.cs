@@ -214,8 +214,8 @@ public class SaveGameTests
             n.Add("iceTaken", new object[] { new Node().Add("piece", IcePiece).Add("blocks", 2) });
         }
         if (version >= 35) n.Add("rogues", RoguesRunning);
-        if (version >= 38) n.Add("spoken", SpokenLines);
-        if (version >= 36) n.Add("shipStory", HerStory);
+        if (version >= 36) n.Add("spoken", SpokenLines);
+        if (version >= 38) n.Add("shipStory", HerStory);
         if (version >= 39) n.Add("asks", AsksSaid);
         if (version >= 40) n.Add("song", TheSong);
         if (version >= 41) n.Add("newHome", TheNewHome);
@@ -370,8 +370,8 @@ public class SaveGameTests
             e.iceTaken = new List<IceTakenSaved> { new IceTakenSaved { piece = IcePiece, blocks = 2 } };
         }
         if (version >= 35) e.rogues = RoguesRunning;
-        if (version >= 38) e.spoken = SpokenLines;
-        if (version >= 36) e.shipStory = HerStory;
+        if (version >= 36) e.spoken = SpokenLines;
+        if (version >= 38) e.shipStory = HerStory;
         if (version >= 39) e.asks = AsksSaid;
         if (version >= 40) e.song = TheSong;
         if (version >= 41) e.newHome = TheNewHome;

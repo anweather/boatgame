@@ -83,39 +83,38 @@ in a village). If a door can't be reached, that house is struck out and it is la
 | `chalk-farmstead` | 2, Zerimek (Green downs) | green | 2 | 5 | cheese | salt | the wool sails are woven on Zepath, 8 km south-east | the little mill |
 | `chalk-hamlet` | 4, Sus (Thorn scrub) | lane | 6 | 22 | cheese | flax | flax for the ship's sails is grown on Ran, 6 km west | the promise stone |
 | `chalk-hamlet-on-the-downs` | 3, Kasek (Green downs) | lane | 5 | 17 | cheese | resin | never sleep ashore on Pone, 30 km north-west: the wolf is there | the bee wall |
-| `chalk-village` | 5, Sugos (Cloud jungle) | lane | 11 | 30 | tallow candles | flax | the wool sails are woven on Hagoth, 17 km north | the promise stone |
+| `chalk-village` | 5, Toth (Salt pans) | green | 13 | 30 | cheese | timber | the resin for the ship's seams is boiled on Porili, 66 km north | the bee wall |
 | `hulks-farmstead` | 1, Mame (Palm isle) | green | 2 | 5 | patched sailcloth | wool | the wool sails are woven on Suhol, 5 km north-west | the crow's nest |
-| `hulks-hamlet` | 1, Tanoth (Thorn scrub) | knots | 5 | 14 | mended blocks | flax | Niri lies 5 km north; you know it by pink light under the clouds | the lady of the shore |
-| `hulks-village` | 1, Ras (Mangrove maze) | lane | 12 | 30 | caulking tar | timber | never sleep ashore on Worun, 8 km south-east: the sand viper is there | the lady of the shore |
-
-The mix of island sizes (D63) gave three of the chalk places other islands (2026-12-23): `chalk-farmstead`, `chalk-hamlet-on-the-downs`
-and `chalk-village` are now others of their kind; their pictures and plans here are still of the first ones.
 | `hulks-hamlet` | 1, Tanoth (Thorn scrub) | knots | 5 | 14 | mended blocks | flax | Tota lies 2 km south-east; you know it by dust on the wind | the lady of the shore |
 | `hulks-village` | 1, Ras (Mangrove maze) | lane | 12 | 30 | caulking tar | timber | never sleep ashore on Ken, 2 km north: the salt-water crocodile is there | the lady of the shore |
-| `giant-farmstead` | 1, Zesegor (Green downs) | green | 2 | 5 | lashing cord | coconut | Raran lies 2 km south-west; you know it by green hills on the horizon | the turning drum, and the plumb stone on the brow |
+| `giant-farmstead` | 3, Harus (Green downs) | green | 1 | 4 | lashing cord | salt | the ship's timber is felled on Lokil, 18 km north | the scale that rings |
 | `giant-farmstead-in-the-thorn` | 2, Magoth (Thorn scrub) | green | 2 | 5 | woven mats | resin | Tar lies 2 km north-east; you know it by every bird at sea flies here at dusk | the last knot |
-| `giant-hamlet` | 2, Lomul (Risen reef) | knots | 4 | 12 | lashing cord | resin | the ship's timber is felled on Mali, 83 km north-east | the ear of the hill |
+| `giant-hamlet` | 2, Sata (Risen reef) | knots | 4 | 12 | lashing cord | resin | the ship's timber is felled on Mali, 83 km north-east | the ear of the hill |
 | `giant-village` | 1, Falon (Sleeping giant) | lane | 11 | 30 | lidded baskets | coconut | never sleep ashore on Ris, 2 km east: the giant itself, if woken is there | the ear of the hill |
 | `cone-farmstead` | 1, Mali (Singing bamboo) | green | 2 | 4 | blown bottles | flax | never sleep ashore on Risehor, 7 km west: the tiger is there | the glass tree, and the kiln on the brow |
 | `cone-farmstead-in-the-palms` | 2, Nehoth (Palm isle) | green | 2 | 5 | fired pots | timber | the ship's timber is felled on Mosen, 66 km north-east | the warm stone, and the kiln on the brow |
 | `cone-hamlet` | 4, Samu (Ash garden) | lane | 6 | 18 | smoked tuna | flax | Tagol lies 6 km south; you know it by a plume over the horizon | the pot the fire came in |
 | `cone-village` | 2, Hagon (Palm isle) | green | 11 | 30 | black glass blades | wool | the wool sails are woven on Zepath, 19 km north | the stone that looks home |
-| `cliff-farmstead` | 1, Tak (Wind moor) | green | 2 | 5 | eggs in ash | resin | Ridur lies 5 km west; you know it by puffins carrying fish | the lift that goes nowhere, and the stack they built on the brow |
-| `cliff-farmstead-in-the-pines` | 1, Fapali (Pine fells) | green | 1 | 3 | split herring | wool | never sleep ashore on Wowar, 1 km north-east: the wolf is there | the gannet that points home, and the stack they built on the brow |
-| `cliff-hamlet` | 1, Wonol (Ash garden) | lane | 4 | 12 | down for pillows | wool | Kemes lies 1 km north-west; you know it by steam on the horizon | the gannet that points home, and the stack they built on the brow |
+| `cliff-farmstead` | 4, Suta (Pine fells) | green | 1 | 4 | down for pillows | grain | never sleep ashore on Kalik, 41 km west: the polar bear is there | the gannet that points home |
+| `cliff-farmstead-in-the-pines` | 1, Viri (Pine fells) | green | 1 | 3 | split herring | wool | never sleep ashore on Wowar, 1 km north-east: the wolf is there | the gannet that points home |
+| `cliff-hamlet` | 1, Tovath (Ash garden) | knots | 4 | 14 | down for pillows | salt | flax for the ship's sails is grown on Nivalik, 49 km south | the gannet that points home |
 | `cliff-village` | 1, Sumur (Bird mountain) | lane | 12 | 30 | split herring | wool | Kagos lies 1 km north-west; you know it by every bird at sea flies here at dusk | the gannet that points home |
 | `caps-farmstead` | 3, Nilil (Singing bamboo) | green | 2 | 5 | lantern caps | resin | flax for the ship's sails is grown on Tonel, 43 km south | the shelf stair |
 | `caps-farmstead-on-the-moor` | 3, Suth (Wind moor) | green | 2 | 5 | purple cloth | salt | the ship's timber is felled on Pone, 83 km west | the puffball field, and the cap on the brow |
-| `caps-hamlet` | 3, Sarunol (Bird mountain) | knots | 4 | 10 | spore flour | coconut | Fase lies 1 km south; you know it by every bird at sea flies here at dusk | the puffball field |
+| `caps-hamlet` | 3, Petal (Risen reef) | lane | 5 | 13 | dried caps | salt | never sleep ashore on Vimen, 18 km east: the giant centipede is there | the shelf stair |
 | `caps-village` | 3, Vik (Singing bamboo) | lane | 10 | 30 | purple cloth | coconut | never sleep ashore on Kas, 2 km north-east: the tiger is there | the snail that will not move |
-| `grid-farmstead` | 3, Mol (Green downs) | green | 1 | 4 | salt stamped by the cell | timber | the ship's timber is felled on Pone, 17 km north-east | the measuring stone |
-| `grid-farmstead-in-the-bamboo` | 3, Tos (Palm isle) | green | 1 | 3 | blue tiles | timber | never sleep ashore on Rilon, 31 km west: the jaguar is there | the measuring stone, and the first corner on the brow |
-| `grid-hamlet` | 3, Kasek (Green downs) | lane | 5 | 17 | salt stamped by the cell | coconut | never sleep ashore on Pone, 30 km north-west: the wolf is there | the measuring stone |
-| `grid-village` | 3, Viduse (Whalefall) | lane | 10 | 30 | knotted cord | timber | the resin for the ship's seams is boiled on Pone, 40 km south-west | the empty cell |
+| `grid-farmstead` | 8, Lolis (Thorn scrub) | green | 1 | 3 | mats one cord square | coconut | Kasek lies 1 km north-west; you know it by dust on the wind | the measuring stone |
+| `grid-farmstead-in-the-palms` | 10, Kepas (Palm isle) | green | 1 | 4 | blue tiles | salt | flax for the ship's sails is grown on Tonos, 14 km north-east | the empty cell |
+| `grid-hamlet` | 8, Ninok (Thorn scrub) | lane | 5 | 18 | salt stamped by the cell | timber | flax for the ship's sails is grown on Havath, 26 km north-west | the measuring stone |
+| `grid-village` | 8, Moho (Mangrove maze) | green | 11 | 30 | knotted cord | coconut | Pemes lies 7 km north; you know it by blowholes spouting | the empty cell |
 | `stilt-hamlet` | 5, Riruk (Risen reef) | lane | 6 | 15 | nets | resin | never sleep ashore on Fane, 12 km west: the salt-water crocodile is there | the bridge over the grass |
 | `stilt-hamlet-in-the-mangroves` | 5, Tololol (Mangrove maze) | lane | 6 | 18 | crab pots | salt | the wool sails are woven on Lohok, 75 km north-west | the canoe for everybody |
-| `stilt-village` | 5, Raril (Risen reef) | knots | 11 | 23 | crab pots | wool | never sleep ashore on Mose, 9 km south-east: the spore stalker is there | the canoe for everybody |
+| `stilt-village` | 5, Raril (Risen reef) | knots | 12 | 27 | crab pots | wool | never sleep ashore on Mose, 9 km south-east: the giant centipede is there | the canoe for everybody |
 | `stilt-village-in-the-jungle` | 5, Rakidur (Cloud jungle) | knots | 10 | 27 | crab pots | resin | the resin for the ship's seams is boiled on Porili, 78 km north-west | the tide pole |
+
+The mix of island sizes (D63) gave some of the places other islands, or other people, so they are now others of their kind (2026-12-23): `chalk-farmstead`,
+`chalk-hamlet-on-the-downs`, `chalk-village`, `giant-farmstead`, `giant-hamlet`, `cliff-farmstead`, `cliff-farmstead-in-the-pines`, `cliff-hamlet`, `caps-hamlet`, `stilt-village` and the four `grid-` ones,
+which stand in worlds 8 and 10, for none of worlds 1 to 5 has the white grid's people any more. Their pictures and plans here are still of the first ones.
 
 Plans from above are in `plans/` (red a home, grey a shed, green a bed, blue the well, pink the odd thing, red dot the
 landing). What each knows is true of its world: the parts, dangers and bearings are read from it.

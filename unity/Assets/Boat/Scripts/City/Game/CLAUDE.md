@@ -23,8 +23,8 @@ its faces (`../Faces/`), its own scene (`../Scene/`) or its measurers (`../../Me
   among them (the look's Unity tests until #1548); its own, `Tests/` (`Boat.City.Tests`): `CityBoatsTests` (B423). **Scene parts:** `../Editor/`: `CitiesPart`,
   `CityPart`, `TestGroundPart`, `VillagePeoplePart`, in `Boat.Parts` by `../Editor/Boat.Parts.asmref` (the workbench's, `WorkbenchPart`, is the kit's, `../../Kit/Editor/`) (`CityPart` stands the player by the land's
   crew face, `ILandCrew`).
-- **The crew's book in play:** `CrewBookInPlay` (`-ship-made`, `-raft-made` or `-trade`) opens `CrewBook.Here` on a worker with the nearest city whose yard builds ships, tells friends
-  what is in it as the chart is told, and has the Debug page's rows for the rack and the shelter. Only that city's slip ever holds her.
+- **The crew's book in play:** `CrewBookInPlay` (`-ship-made` or `-trade`) finds, on a worker, the nearest city whose yard builds ships (`ShipCity`) for `CrewBook.Here`, and
+  without `-trade` keeps the book itself: saves it, tells friends. Only that city's slip ever holds her.
 - **A start near the Evening Door:** `SailToTheDoor` (`-door-start` with `-evening-door-rock`, and the Debug page's row "Sail to the Evening Door"): the ship 1,500 m west of the
   Door's middle under sail, a fair afternoon and its wind held, the hour `-start-hour` names told there and not at home.
 - **The crew's ship at the cities:** `ShipAtCities` (`-ship-made`): the keepsake of a city she lies still at, and the pieces of her paid for on its yard's
