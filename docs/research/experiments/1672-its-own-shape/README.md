@@ -55,3 +55,5 @@ That is done early only with `-far-sights` on.
 The long sail past the gorge island (`MadeIslandsMemoryTests`) holds 65 MB at its start where it held 47: about 45 own
 shapes at some 0.3 to 0.4 MB. That test fails, and failed before this work too (57.3 MB at its end against 54.1 allowed;
 now 76.6 against 73.1): whole islands are still held behind the ship.
+
+Joined to `develop` (2026-12-23) that test passes: a whole island is let go past 6.5 km in place of 8, though needed only within 5.
