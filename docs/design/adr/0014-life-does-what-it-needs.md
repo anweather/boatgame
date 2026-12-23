@@ -1,6 +1,6 @@
 # D14. Life does what it needs, and the seed fixes it (2026-11-14)
 
-**Status:** Proposed (birds and fish built, a first pass each; see "As built")
+**Status:** Accepted (in force; birds, fish and the reef built, a first pass each; see "As built")
 
 - **Decision:** every living thing in the game acts from **needs**: food,
   rest, safety, young, and for some, other creatures (a flock to keep with,

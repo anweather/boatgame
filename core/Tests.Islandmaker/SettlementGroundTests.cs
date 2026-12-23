@@ -8,7 +8,7 @@ using UnityEngine;
 
 public class SettlementGroundTests
 {
-    static readonly string[] Allowed = { nameof(ISettlementGround), nameof(GroundWorks) };
+    static readonly string[] Allowed = { nameof(ISettlementGround), nameof(GroundWorks), nameof(PathGround) };
 
     static DirectoryInfo Repo()
     {

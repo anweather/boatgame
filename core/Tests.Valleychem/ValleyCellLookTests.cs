@@ -22,7 +22,7 @@ public class ValleyCellLookTests
 
     static ValleyCells Cells() => cells ??= ValleyCells.Read(Find("unity", "Assets", "StreamingAssets", "ValleyIsle"));
 
-    static ValleyChemistry Make() => new ValleyChemistry(ValleyChemistry.ReadRules(Find("unity", "Assets", "StreamingAssets", "Chemistry")), Cells());
+    static ValleyChemistry Make() => new ValleyChemistry(ValleyChemistry.ReadRules(Find("unity", "Assets", "StreamingAssets", "Chemistry")), Cells()) { HomeHour = ValleyChemistryTests.MeanHour() };
 
     static Vector2 Landing() => IslandPlan.ValleyShore(IslandPlan.MakeValley(1, Cells().ground));
 

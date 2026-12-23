@@ -29,11 +29,25 @@ public static class LandLook
 
     static float Rough(Vector2 local) => Noise(local * 0.35f) * 0.6f + Noise(local * 1.7f) * 0.4f;
 
-    public static float GreenAt(Vector2 local, float y, float upright) => Smooth(1.7f, 3.6f, y + (Noise(local * 0.06f) - 0.5f) * 2.2f + (Rough(local) - 0.5f) * 0.8f) * Smooth(0.45f, 0.62f, upright);
+    public const float NeverGreenUnder = 0.15f, AlwaysGreenOver = 5.15f, NeverBareFrom = 0.65f, HighWaterLowest = 0.74f, HighWaterHighest = 1.01f;
 
-    public static float BareAt(Vector2 local, float y, float upright) => (1f - Smooth(0.42f, 0.58f, upright + (Rough(local) - 0.5f) * 0.12f)) * Smooth(0.3f, 1.2f, y);
+    public static float GreenAt(Vector2 local, float y, float upright)
+    {
+        float standing = Smooth(0.45f, 0.62f, upright);
+        if (y <= NeverGreenUnder || standing <= 0f) return 0f;
+        if (y >= AlwaysGreenOver) return standing;
+        return Smooth(1.7f, 3.6f, y + (Noise(local * 0.06f) - 0.5f) * 2.2f + (Rough(local) - 0.5f) * 0.8f) * standing;
+    }
+
+    public static float BareAt(Vector2 local, float y, float upright)
+    {
+        if (upright >= NeverBareFrom || y <= 0.3f) return 0f;
+        return (1f - Smooth(0.42f, 0.58f, upright + (Rough(local) - 0.5f) * 0.12f)) * Smooth(0.3f, 1.2f, y);
+    }
 
     public static float HighWaterAt(Vector2 local) => 0.75f + 0.25f * Noise(local * 0.06f);
+
+    public static bool SurelyOutside(float y, float overHighWater, float underHighWater) => y < HighWaterLowest + overHighWater || y > HighWaterHighest + underHighWater;
 
     public static float SandAt(Vector2 local, float y, float upright) => (1f - GreenAt(local, y, upright)) * (1f - BareAt(local, y, upright));
 

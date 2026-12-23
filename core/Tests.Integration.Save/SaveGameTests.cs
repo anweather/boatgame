@@ -196,7 +196,7 @@ public class SaveGameTests
         if (version >= 24) n.Add("islandsSeed", 13).Add("cityLaid", true);
         if (version >= 25) n.Add("homeGrown", true);
         if (version >= 26) n.Add("ice", IceText);
-        if (version >= 27) n.Add("freakWaves", new object[] { version >= 33 ? new Node().Add("boat", "Ship").Add("at", FreakMet).Add("stormed", FreakStormed) : new Node().Add("boat", "Ship").Add("at", FreakMet) });
+        if (version >= 27) n.Add("freakWaves", new object[] { version >= 35 ? new Node().Add("boat", "Ship").Add("at", FreakMet).Add("stormed", FreakStormed).Add("sign", FreakSign) : version >= 33 ? new Node().Add("boat", "Ship").Add("at", FreakMet).Add("stormed", FreakStormed) : new Node().Add("boat", "Ship").Add("at", FreakMet) });
         if (version >= 28) n.Add("shipBattened", true);
         if (version >= 29) n.Add("shipHoled", ShipHoled);
         if (version >= 30) n.Add("canoeTiedTo", CanoeTiedTo).Add("canoeTieLength", CanoeTieLength).Add("canoeWater", CanoeWater).Add("canoeAnchorOut", CanoeAnchorOut).Add("canoeAnchorStone", V3(CanoeAnchorStone)).Add("canoeAnchorOnBed", true);
@@ -206,6 +206,7 @@ public class SaveGameTests
             n.Add("iceAboard", new object[] { new Node().Add("boat", "Ship").Add("bay", "lower deck").Add("size", V3(IceSize)).Add("worn", IceWorn).Add("rounded", IceRounded).Add("wrap", 1).Add("wraps", 9).Add("covered", true) });
             n.Add("iceTaken", new object[] { new Node().Add("piece", IcePiece).Add("blocks", 2) });
         }
+        if (version >= 35) n.Add("rogues", RoguesRunning);
         return Text(n);
     }
 
@@ -336,7 +337,7 @@ public class SaveGameTests
         }
         if (version >= 25) e.homeGrown = true;
         if (version >= 26) e.ice = IceText;
-        if (version >= 27) e.freakWaves = new List<FreakWaves.Met> { new FreakWaves.Met { boat = "Ship", at = FreakMet, stormed = version >= 33 ? FreakStormed : 0.0 } };
+        if (version >= 27) e.freakWaves = new List<FreakWaves.Met> { new FreakWaves.Met { boat = "Ship", at = FreakMet, stormed = version >= 33 ? FreakStormed : 0.0, sign = version >= 35 ? FreakSign : 0f } };
         if (version >= 28) e.shipBattened = true;
         if (version >= 29) e.shipHoled = ShipHoled;
         if (version >= 30)
@@ -354,6 +355,7 @@ public class SaveGameTests
             e.iceAboard = new List<IceSaved> { new IceSaved { boat = "Ship", bay = "lower deck", size = IceSize, worn = IceWorn, rounded = IceRounded, wrap = 1, wraps = 9, covered = true } };
             e.iceTaken = new List<IceTakenSaved> { new IceTakenSaved { piece = IcePiece, blocks = 2 } };
         }
+        if (version >= 35) e.rogues = RoguesRunning;
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
@@ -480,7 +482,8 @@ public class SaveGameTests
         Assert.AreEqual(2, again.iceTaken[0].blocks);
     }
 
-    const float ChafeWorn = 0.75f;
+    const float ChafeWorn = 0.75f, FreakSign = 1.25f;
+    const string RoguesRunning = "120.5 8.25 -40 0.6 0 0.8 24690 -31 2064385";
 
     [Test]
     public void TheChafedSheetsAreKeptAndAnOlderSavesAreAllWhole()

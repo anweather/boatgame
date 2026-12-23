@@ -124,6 +124,15 @@ and the sailing word follows once in brackets.
   rise, how loud, the stress) and the speaker's own pitch. Heard by everyone within hearing; the words are read only by
   the player spoken to.
 
+**Shower**
+: Rain from one heaped cloud on a fair afternoon (`Showers`): the heap grows tall, then a grey veil hangs under it for two
+  to five minutes over a patch 1.8 to 3 km wide that drifts downwind, seen coming over the water and sailed round. Not a
+  **storm**: no gale, no lightning. Fixed by the seed.
+
+**Slow sun**
+: The sun lingering near the horizon (`SlowSun`, `-slow-sun`): a third of its pace within 7.5 degrees of the line, at dawn
+  and dusk, noon and night a little quicker, the day still 20 minutes. Everything that lives by the hour lives by it.
+
 **Stroll**
 : The pace a settlement's people walk at (K32): two thirds of the player's, 2.13 m/s, 107 m a game hour. A person's
   day is kept under about three game hours of it; one too far from their work does it at their own **door** (the net
@@ -138,7 +147,9 @@ and the sailing word follows once in brackets.
 **Ask token**
 : The small thing an asker holds out while saying their ask aloud (D50; a chalk tally, a knotted cord, each city its
   own in its `voice.json`): a hand that takes it takes the ask, walking off with it not taken refuses it, and given back
-  with the ask done it is paid.
+  with the ask done it is paid. On home's board (#1554, `AskToken`) it is a wooden slat that shows the thing wanted, a
+  **token's notch** down its edge for each one asked, filled for each given, the pay as gold, silver and bronze discs, and
+  for an ask with a deadline a cord beside it, burning up from its foot, as long as the time left.
 
 **Sign** (the weather's, as said)
 : The weather a person sees and says (D50, `TalkSign`): fair, wind rising, storm, fog, calm, rain. Wind rising, storm
@@ -736,6 +747,11 @@ and the sailing word follows once in brackets.
   star) and thirteen ranks, 1 to 13, by notches cut along the edge in fives, as a tally is kept; read without
   words. Played at a game board: Casino and Goofspiel (`Scripts/Games/Cards.cs`). Not the chart, nor a sea chart.
 
+**Cave**: **door**, **way in**, **chamber**
+: A hollow in a hill, planned as **chambers** joined by ways (#211, `CavePlan`): its **door** is where it opens on the
+  hillside, the **way in** the passage behind the door, bent so that past the bend only a flame shows the walls. Two metres
+  of rock or more lie over all of it but the door. The home island's is by the pool under the falls (`HomeCave`).
+
 **Cave mouth**: **cut**, **collar**, **throat**
 : Where a cave meets the ground with no gap (D29): the **cut** is the whole cells of the ground's grid taken out,
   the **collar** the one loop of the grid's own corners round the cut, at the ground's heights, and the **throat**
@@ -883,7 +899,7 @@ and the sailing word follows once in brackets.
 
 **Coin**: **bronze**, **silver**, **gold**
 : The money (D25): metal coins minted by the great cities, ten bronze to a silver and ten silver to a gold; every
-  sum is counted in bronze. Kept in a **purse**, the **strongbox** or the **chest** (see **Hoard**).
+  sum is counted in bronze. Kept in a **purse**, the **strongbox** or the **crew's chest** (see **Hoard**).
 
 **Crew** and **jobs**
 : The players on one boat. Each one's job is what their hands are holding:
@@ -906,7 +922,7 @@ and the sailing word follows once in brackets.
   two distant storms: lumpy, pointed waves. It is the warning sign of a
   rogue wave (D12).
 
-**Current** (a sea current; proposed, W15's study, not in play)
+**Current** (a sea current; in play since #783)
 : Water moving through the sea, carrying a boat whatever the wind (W15). A **stream** runs down the middle of each
   **wind belt** with its wind, so the streams of two belts side by side run opposite ways; a **channel current** runs
   through the gap between two islands whose shores lie close, the way the nearer stream runs, faster the narrower the
@@ -938,7 +954,8 @@ and the sailing word follows once in brackets.
 **Deed**
 : One plain fact the game reports for the goals module (D25): got, gave, reached, sighted, charted, caught, raised,
   hunted, escaped, weathered or sounded; with who, what, where, how many and when. Asks count deeds; nothing else
-  in the game knows about asks.
+  in the game knows about asks. The crew's chart tells sighted and charted (#228, `ChartDeeds`): charted in hundredths
+  of an island's shore, each of its sixteen sides seen from aloft or better a sixteenth of it.
 
 **Domain** (of the sea)
 : The sea round a player or a crew together, and the boats on it (D19). Players far apart each have their own;
@@ -957,6 +974,11 @@ and the sailing word follows once in brackets.
   store never. Its signs from outside: the **latch cord**, a rope hung out on the leaf's street face while it is
   unlocked and drawn in when its people sleep; the **bar**, a rib laid across the doorway outside when it is locked
   with nobody in.
+
+**Fair start**
+: A new world's first half hour (`FairStart`, the pace's `fairMinutes`): blue sky with heaped clouds, a steady wind from
+  the starting island to the village, no fog, calm or front, and one storm going by far off on the horizon. Then the
+  seed's own weather takes over in a quarter of an hour. Not the **quiet start**, which only keeps storms away.
 
 **Far air**
 : The haze between the eye and anything far off (B148, B164, B167, `Air.hlsl`): clear dry air keeps an island in sight for tens of kilometres, damp air less, rain and a fog bank hide it. The islands' ground, their far shapes and the sea all take it, so land and water at the same distance look equally hazed.
@@ -1049,6 +1071,12 @@ and the sailing word follows once in brackets.
   and dusk for hunters, by day for reef fish, night for squid), a little earlier or later each day, and swims at
   its kind's depth for the hour. Not the **school** of small fish drawn swimming (`Shoal`).
 
+**Gathering place** (of the open sea's fish)
+: Where the currents gather fish, the fishing grounds and the schools alike (#1619, `FishGathering`): along a stream's
+  **foam line**, the line of foam at its edge, most of all; in the **slack patch**, the still water past an island's
+  waters on its down-current side; and past a channel current's outflow. The rest of the open sea is thinner, the total the
+  same. Not the **gather** of a charm.
+
 **Birds working** and **boiling**
 : The signs of a fishing ground that is feeding (G03, `FishSigns`): by day birds dive over small fish fed up to
   the surface, and over hunters driving them, seen 1.2 km off; at dawn and dusk the water boils where hunters
@@ -1110,7 +1138,7 @@ and the sailing word follows once in brackets.
 
 **Fog**
 : Cloud lying on the sea (B60, `Fog`): you see a few dozen metres (`fogSee`,
-  40 m at its thickest). About once a day at a place in the home waters
+  40 m at its thickest). About every third day at a place, half as often in the home waters
   (`fogDays`), for 3 to 10 minutes (`fogLeast`, `fogMost`), mostly in the hour
   round dawn and after rain; only in a light wind, never with a storm or in
   rain; fewer in stormy waters. It comes in **banks** a few kilometres
@@ -1122,6 +1150,16 @@ and the sailing word follows once in brackets.
   distance the fog gives, all in a flat grey; the sun a pale disc; the
   village's fire and torches glow through it further than shapes are seen;
   and before it comes the **grey wall**, the bank standing on the water.
+
+**Near isle**, the **near village** and its **salt pans**, **flax plot** and **stall**
+: The **near isle** is a small palm isle 7.4 km from home at 335 degrees, the same in every world (D61, #1571;
+  `NearIsle`, `IslandPlan.NearIsleCentre`), with a reef round it and one gap in the reef off the beach that faces home. The
+  **near village** stands on that beach (`NearVillage`): five homes and twelve of the island people, the first other
+  village a raft reaches. Its **salt pans** are shallow clay beds above the beach where sea water dries to salt; its
+  **flax plot** is a fenced patch of flax with a gate; its **stall** is where the village buys and sells, beside its ask
+  board on the way up from the landing. Its trades: a **salter** makes salt, a **gleaner** gathers crabs and shellfish on
+  the reef at low water, a **rope-maker** twists flax into cord. A **village's layout** (`HomeVillageLayout`) is its huts,
+  shore and pieces as one, which the starting village's maker lays on a ground.
 
 **Fjord island**, its **strandflat**, **skerries**, the rock's **grain** and the **blend**
 : The island of the fjord test ground (C168, `FjordIsland`; the island sizes study's fjord island, D56's step 8): fixed
@@ -1171,7 +1209,18 @@ and the sailing word follows once in brackets.
 : The edge where one mass of air meets another. A **warm front** comes
   slowly: high streaks, a veil, then steady rain. A **cold front** comes
   fast: a wall of towers and storms, a squall, a sudden turn of the wind,
-  then clear air (D11).
+  then clear air (D11). At each the wind goes round and stays round: from a
+  little before the warm front to 30 km behind the cold one the steady wind
+  belts give way to it, and behind the cold front it is gusty (`FrontWind`).
+
+**Front squall**
+: The hard wind at a cold front's line, a kind of weather of its own
+  (`FrontSqualls`). Its sign needs no eyes, so it holds in the dark and in
+  fog: five to eight minutes before it the wind gets up in two steps and turns
+  gusty, never past what a raft's mast stands; then it backs round too (turns
+  against the clock). Never a lull, which is a
+  calm's sign and a fog's. The pace's `frontGetsUp`. Not the **first trip's
+  gust** nor a storm's **gust front**.
 
 **Full of water** and **flipped over** (swamped, capsized)
 : A boat full of water cannot sail; a flipped-over boat is upside down.
@@ -1255,6 +1304,11 @@ and the sailing word follows once in brackets.
   you, knee-high grass (**shell grass**: a few thin copies of the ground
   stacked just above it, cut into scattered blades) leaning and swaying with the
   same wind. From the game's clock, so every player sees the same.
+
+**Grass's water**
+: How wet the valley isle's fine dead grass is, in percent (#1621, `GrassWater`): dew at dawn, fog and rain wet it, a dry
+  afternoon dries it, each about an hour behind the air. Above the clear day's mean the whole isle's grass catches less
+  readily, below it more; so the hour and the weather decide how fast a grass fire runs. Never a chance.
 
 **Likeness** (of shape)
 : How alike two kit recipes are with their looks taken away (C33, `KitLikeness`), 1 the same shape and 0 nothing
@@ -1398,8 +1452,10 @@ and the sailing word follows once in brackets.
   where it lies and how it breaks; some stone is sharp.
 
 **Hunter**, **prey** and **myth**
-: An island's animals by what they do (D37, D27): a hunter eats prey and always has a sign that warns of it; a
-  creature of myth (a griffin, a unicorn, a pack of raptors) comes only to strange islands.
+: An island's animals by what they do (D37, D27): a hunter eats prey and always has a sign that warns of it. A creature
+  of myth (of legend) is met in three ways only, each of them rare (the user, 2026-12-22): a giant bird's shadow
+  passing over, the one island of dinosaurs in a world, a unicorn's glowing tracks by night; and the sleeping giant
+  carries a city. The others (a griffin, a phoenix) stay stories people tell, never met.
 
 **Sight**, **vantage**, **approach** and **tell**
 : A sight is a thing worth seeing; a vantage, the place it is seen from; the approach, how it is reached (a trail, a
@@ -1409,6 +1465,14 @@ and the sailing word follows once in brackets.
 : A gorge is a river cut deep below its falls (D35); a rope bridge spans it rim to rim, and from its middle the
   falls' lip is above you and the river twice as far below; the rim walk is the trail along the gorge's edge to the
   bridge.
+
+**Gust front**
+: A storm's cold wind running out ahead of its rain (`GustFront`, experiment
+  #1142): its edge stands 600 m ahead on the side the storm drifts to, so the
+  wind turns to blow out from the storm and is at its full strength a minute
+  and a half to two and a half before the rain. A storm that grows right
+  overhead sends it out while its towers still build. Kept off the village's
+  waters. The pace's `gustFront`.
 
 **Gust** and **lull**
 : The wind blowing harder or lighter than usual for a few seconds, in
@@ -1515,13 +1579,27 @@ and the sailing word follows once in brackets.
 : A drying green is a walled patch of grass among cottages where nets and washing are spread (C145). A door path is
   the worn track from a dwelling's step to its way, wherever the step stands more than a metre off it.
 
+**Hill lake**, its **lip**, **outlet** and **banks**, the **flood** and a **stream head**
+: The small lake a wet, high island of the island maker's holds up on its hill (#1593, `HillLake`): a hollow of its own
+  ground filled to its lip, the lowest place in the banks round it, its water flat there and its bed kept beside it. Its
+  stream leaves over the lip to the sea; its outlet is the first dry ground down that stream. The flood (`Flood`) is how the
+  maker finds it: water let in from the sea over the ground, so every place knows which way it drains and how much ground
+  drains through it. A stream head is where 1% of the island's land has first drained together. A made island's **spring**
+  rises at its highest lake's outlet, or at its highest stream head, never on a crest.
+
 **Hill path**
 : The worn earth path from the home village up the island's hill to the **shrine** at its top (B81): it
   winds, across the slope in long legs with hairpin bends, never straight up, with rocks beside it.
 
-**Hoard**: **purse**, **strongbox**, **chest**
-: Where coins and goods are kept (D25). A **purse** is on a player and half of it is lost when they wash up; the
-  ship's **strongbox** goes down with the ship and lies in its wreck; the village's **chest** is safe.
+**Hoard**: **purse**, **strongbox**, **crew's chest**, **village's chest**
+: Where coins and goods are kept (D25). A **purse** is on a player, and half of it falls out where they wash up and lies
+  there in at most three **piles**; the ship's **strongbox** goes down with the ship and lies in its wreck; the **crew's
+  chest** stands at home and is safe. The **village's chest** is not the crew's: it holds the village's own coins and
+  stock, pays its asks and is paid at its **stall**. "Chest" alone is the crew's.
+
+**Handful** (of coins)
+: What an empty hand closed on an open purse, the crew's chest or the strongbox takes (#1561): a gold's worth, or all
+  there is when there is less.
 
 **Hold**
 : How much water a boat can take in before it is full of water.
@@ -1768,6 +1846,11 @@ and the sailing word follows once in brackets.
 : The moon goes round in a month of 8 days and shows its phase. It has a
   small moon of its own that goes round it in 2.6 days (D15).
 
+**Moonless night**
+: A night, or the part of one, with no moon up (D60): as dark as its sky. The beach is nearly black, the deck and the
+  sail are outlines against the stars, and ashore a hand needs a **torch**. Which nights are moonless is fixed by the
+  moon's month, so a crew can plan round them.
+
 **Mooring rope** (painter)
 : The rope coiled at a boat's bow. Carried to a dock post and let go while
   looking at it, it ties the boat up there; picked up again, it unties it
@@ -1785,6 +1868,13 @@ and the sailing word follows once in brackets.
   A person's needs (K31, `Needs`): **hungry** (the town's food short), **short** (a good their work uses under half a
   week's need), **owed** (coins a neighbour owes them), **worried** (their city's creature's sign). A need changes their
   day, and one the town cannot meet becomes an ask on the board, given by the person who has it.
+
+**New home**, the **ruining storm** and the **carrying**
+: Where the old **song** leads, and how the village comes to live there (D8; the user, 2026-12-22: "A new home for
+  everyone"). The **new home** is the island the verses point to, one in a world, fixed by the seed. The **ruining
+  storm** is the great storm that ruins the home village: it comes once, shows its signs long before, and is the only
+  storm let into the **home waters**. The **carrying** is taking the village's people, and what they save, to the new
+  home in the ship.
 
 **New mast**
 : A pole with a sail rolled round it, standing in the sand at the land end of
@@ -1816,7 +1906,7 @@ and the sailing word follows once in brackets.
 **Paddle**
 : The village canoe's oar (B155): held in a hand over the side, it drives the canoe as an oar does a raft (W/S;
   one in each hand, A/D turn). No new button (D7): the hand that holds it paddles. Paddled, the canoe makes the
-  crossing to the forest island against the wind of the first hours, where the raft cannot.
+  crossing to the forest island against the wind; since 2026-12-23 the raft may make it too (D34).
 
 **Passing time** (while resting)
 : When every player in the game is resting (sitting or lying, ashore or aboard a boat made fast; L16,
@@ -1844,6 +1934,21 @@ and the sailing word follows once in brackets.
   host's pace is everyone's, a save keeps it, and `pace.json` beside the save
   sets it.
 
+**Worn ways**, a **stretch** and a **mouth**
+: The net of worn paths feet wear in a settlement (#1616, `WornNet`): from every door by the easiest slope to where the
+  ways lead (a road, a landing), the farthest door first, a later way joining an earlier one it meets, so a few busy ways
+  have paths off them. A **stretch** is the piece between two joinings; the doors it carries set its width and how bare it
+  is. A **mouth** is where a way comes out on the road. The walker who lays them minds a slope by one number, the grade
+  that doubles a step's cost (`WayWalker.easy`: 1 in 8 in the fishing quarter).
+
+**Laid village**, its **landing**, **heart** and **cover**
+: A village laid by rules on ground no hand placed it on (#1595, `VillageMaker`, `LaidVillage`), against a **hand-made**
+  one (`FjordVillage`). Its **landing** is where its boats come in, by the river's mouth where it can be. Its **heart** is
+  the place near the landing with the most ground to build on; the homes stand close round it, none farther than about
+  30 m from the rest. Its **cover** is what stands on the ground near it that nobody can reach: cliff, bare scree, bog,
+  trees, so a player reads that there is no way there. The **prevailing weather** is part of the ground its maker is
+  handed (`ISettlementGround.Weather`, the way it comes from).
+
 **Path kit**, a **worn path** and a **trodden area**
 : The one module every worn path in the game is made with (C172, `Boat.Paths`; the user, 2026-12-10: "a path kit we can
   use on any path"). A **worn path** is handed to it as its middle line, its width along it, how worn it is, the ground
@@ -1861,6 +1966,12 @@ and the sailing word follows once in brackets.
   twice as flammable, a tarred hull. A patch burnt through harms its boat no sooner than a set time after it first smoked
   (X16): a hole in her hull under the sea, a sail's pull gone, a mast burnt through falls; a deck burnt through opens
   onto the deck below or her hold, never the sea (X20).
+
+**People's figure** (D59)
+: The one free ready-made person, with a face and real hands, that the players and the villagers of every age are made
+  from: sized for their age and dressed as islanders, a player in the player's own colour. It takes the place of the
+  robot the players wear today. Not the **crowd**'s figures, which are plain shapes made from numbers.
+
 **Piece**
 : A part of the game another game can take, or one this game took from another, standing on no boat-game code (the
   user, 2026-11-29): its own tests, read only when taken, synced from its home by a tag. The spell chemistry's core is
@@ -1931,8 +2042,8 @@ and the sailing word follows once in brackets.
 **Quiet start**
 : The first day of a world's weather (the pace's `quietDays`, 1 unless set;
   B48, B50), when no storm comes overhead anywhere, so a new crew gets calm
-  water while they find their feet. The one tower 30 km off still storms, as
-  the warning sign.
+  water while they find their feet. The **fair start**'s one storm, 22 km off, still storms, as
+  something to watch.
 
 **Prize row**
 : In Goofspiel, the thirteen prize tallies of the star suit laid face up in a row, smallest first or in the order
@@ -2018,7 +2129,9 @@ and the sailing word follows once in brackets.
 **School** and **pack**
 : Small fish swim in a school that keeps to its home water; hunting fish swim
   in a pack that waits off a school and strikes through it at fixed times
-  (D14).
+  (D14). A school **streams**, swimming along and turning as one body
+  (`Schooling`, #1603), but for damselfish, which hover over their coral; a
+  hunter near raises its **alarm**, and it closes up and rises.
 
 **Scripted run**
 : `tools/check/tour.mjs`: the same test scenes played by script every time, with a
@@ -2043,8 +2156,9 @@ and the sailing word follows once in brackets.
   What made one puts it (the meteor), anything may read it; a hurried passage eases off before one ahead.
 
 **Sea lane** and **trader**
-: A lane is the way between two great cities (D29); traders sail it on a timetable fixed by the seed, so where each
-  one is is known from the time. In the **closed economy** a trader buys where a good is cheap and sells where it is
+: A lane joins two great cities (D29); traders sail it on a timetable fixed by the seed, so where each
+  one is is known from the time. Its **way** (`SeaLane.way`, #1558) is the line they sail, round every island between;
+  one leaves each city every two game days. In the **closed economy** a trader buys where a good is cheap and sells where it is
   dear, and spends its profit in port (K22).
 
 **Settlement** and **stock**
@@ -2116,6 +2230,21 @@ and the sailing word follows once in brackets.
   two or three rooms, ruins: 4), a **great** site a set piece (a city with a port, a great tower, a cave network: 12).
   At most one great site an island. Not the same as a **storm site**.
 
+**Home's places**: the **lookout cairn**, the **notched stone**, the **spring**, the **great old tree** and the **old camp**
+: The home island's first five minor sites (#1555, `HomePlaces`), on the same ground on every seed: a man-high heap on the
+  summit with a flat stone laid toward each island in sight; a standing stone on the west peak with the pole star in its slot;
+  a stone basin where the falls' stream rises; a banyan with a room among its roots by that stream; and a fallen frame, a
+  cold hearth and a post of days above the far western beach. Not the hill path's shrine or its calm stone.
+
+**Site built** (`SitePlace`)
+: A major site made as a building to walk into (#1557): its recipe whole, plain and block, the solid boxes a body
+  meets, its rooms, stairs and turning parts, and the ground it wants under it. The first five are the valley isle's:
+  the windmill, the old mine, the temple ruins, the stargazer's tower and the ruined keep.
+
+**Sighting stone**
+: The slate stone on the stargazer's roof with a tall slot through it (#1557): from the pale foot stone before it the
+  pole star stands in the slot, so a crew learns which way is north.
+
 **Site profile**: **barren**, **outpost**, **destination**
 : How much an island holds (D28): a barren island only a handful of minor sites, an outpost a major site or more,
   a destination one great site. Every island has a **draw**, the site that is its reason to go there.
@@ -2123,7 +2252,7 @@ and the sailing word follows once in brackets.
 **Song** and **verse**
 : A song tells the way to a place no one has seen in generations. Each
   **verse** is found on an island and describes warning signs and landmarks,
-  and several verses together point the way (D8).
+  and several verses together point the way (D8). What waits there is the **new home**.
 
 **Sheer**
 : The line of the top of a hull's side seen from the side (B268, `ShipParts.Sheer`): the ship's sweeps up from her
@@ -2144,6 +2273,12 @@ and the sailing word follows once in brackets.
 **Stall** and **glut**
 : Where a place buys and sells goods for coins (D25). It pays little for what its island has plenty of and much
   for what it lacks; every unit sold to it makes the next pay less (a **glut**), wearing off over days.
+  Home's (#1562, `HomeStall`) sells only what home makes itself and holds beyond a week of its need, and one woven sail.
+
+**Trading mat** and the **stall's answer**
+: How a trade is made with no button and no word (#1562): lay a thing on the trading mat and the stall lays its answer
+  beside it, the coins it would give for all of that kind lying there. Close a hand on the answer and the trade is made;
+  take the thing back and the answer goes. Where home cannot pay or does not want the thing there is no answer.
 
 **Stand-in** and its levels: **whole**, **plain**, **block**, **far**
 : A thing's cheaper shape for drawing it at distance, made by the same recipe as its whole shape, never by hand (D53,
@@ -2159,6 +2294,14 @@ and the sailing word follows once in brackets.
 **Strangeness**
 : How far from ordinary an island's biome is (D26): low round home, growing with distance, so the sea gets stranger
   the farther you sail.
+
+**Star compass** and **star group**
+: The sixteen **star groups** of a world's night sky, laid so that each always rises or sets at its own place on the
+  horizon (#1598, `StarCompass`): one low in the east tells which way the boat faces, and about every two hours of the
+  dark another rises there and another sets in the west; two skim the south, and the north is the **pole star**'s. A
+  group is told by its shape (a star alone, a pair, three in a row, a tight cluster) and its colour (white, amber or
+  red); no two in a world are alike. The seed says which group has which place. Not the **pointers**, which are the pole
+  star's own.
 
 **Starting island**
 : The low cay every new game begins on, 650 m north-east of the village's
@@ -2397,6 +2540,11 @@ and the sailing word follows once in brackets.
   Home keeps three quarters of what they fetch; the crew is paid the quarter. What the market cannot pay for goes back
   to home's chest.
 
+**Uphill share**
+: What a cell of grass or brush above a burning one is owed each tick, more the steeper it rises and the more readily it
+  catches (#1621, `UphillFire`); when it adds up to a whole, the cell is lit. It makes the valley isle's fire race up a
+  hill, so below a fire is the safer place to stand. Counted, never a chance.
+
 **Upkeep** (of the works) and **standing idle**
 : Each built village work owes its keepers a hundredth of what it cost each day (K28), paid into the village's
   chest; owed more than five days of it, it **stands idle** (no smoke, the loom still, the shed shut) until paid up,
@@ -2490,6 +2638,12 @@ and the sailing word follows once in brackets.
 **Village**
 : Home: the players and the villagers, who work while the crew is at sea
   (D6).
+
+**The village's people** (#1556)
+: The 24 people of the starting village's plan, home by home with their trades, and the day they keep
+  (`TalkTowns.Home`, `CityDays.Villages`, `docs/design/cities/home/`). **The round** is everyone at the fire of an evening,
+  on mats laid between its log seats, which are left for the players; **the shade** is the roof over the loom, where the
+  old sit at noon.
 
 **Village works**
 : The ladder of six things home builds when a crew pays coins and goods into them, each after the one below (K27,
@@ -2621,7 +2775,7 @@ and the sailing word follows once in brackets.
 : A timber tree lying fallen on the forest island's logs' slope above the cove (B150, `ForestTrees`; 3 to 5 from the seed): the logs carried home for the canoe (B152).
 
 **World's radius**
-: How round the world is drawn (B175, `WorldShapes`, the pace's `worldRadiusKm`): the one dial that says how fast the sea falls away from the eye and so how far off an island sinks under the horizon. 600 km for a new game (B181; the earth's is 6,371 km, which a save from before keeps); smaller hides low islands sooner; 0 draws the world flat. Only the drawing bends: the sea the boats sail on stays flat.
+: How round the world is drawn (B175, `WorldShapes`, the pace's `worldRadiusKm`): the one dial that says how fast the sea falls away from the eye and so how far off an island sinks under the horizon. 2,000 km for a new game (since F01, kept by the user on 2026-11-24; the earth's is 6,371 km, which a save from before keeps); smaller hides low islands sooner; 0 draws the world flat. Only the drawing bends: the sea the boats sail on stays flat.
 
 **Woven sail**
 : The sail the village's loom makes from twelve bundles of flax (B10): half

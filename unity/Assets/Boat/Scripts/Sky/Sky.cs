@@ -106,7 +106,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     public void ShiftHour(float by)
     {
-        if (dayByClock) HourShift += by;
+        if (dayByClock) HourShift += Pace.Settings.ShiftBy(by, GameClock.World, Shift, placeHere.x);
         else hour = Mathf.Repeat(hour + by, 24f);
     }
 
@@ -119,7 +119,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         }
         float from = Pending ? shiftTo : Shift;
         hourShift = Shift;
-        shiftTo = from + by;
+        shiftTo = from + Pace.Settings.ShiftBy(by, GameClock.World + (at - GameClock.Now), from, placeHere.x);
         shiftAt = at;
     }
 
@@ -796,7 +796,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public SeaWeather PastAt(SeaWeather seaNow, double time) =>
         WeatherHere.Past(seaNow, time, seed, placeHere, drift, force, held, pastSystems ??= new WeatherCells.Systems(), Pace.Settings, FirstBreezeNow);
 
-    public float HourAt(double world) => dayByClock && Application.isPlaying ? Pace.Settings.HourAt(world, Shift) : Mathf.Repeat(hour - Warmth.HoursEast(placeHere.x), Warmth.HoursADay);
+    public float HourAt(double world) => dayByClock && Application.isPlaying ? Pace.Settings.HourAt(world, Shift) : SlowSun.Now.LocalHour(hour, -Warmth.HoursEast(placeHere.x));
 
     public float HourAt(double world, Vector2 place) => Warmth.LocalHour(HourAt(world), World.Of(place).x);
 
@@ -1051,13 +1051,13 @@ public partial class Sky : MonoBehaviour, IAirMaker
         {
             overcastMost ??= new byte[cells];
             System.Array.Clear(overcastMost, 0, cells);
-            WeatherMapBake.GatherOvercast(bake.weather, overcastMost);
+            WeatherMapBake.GatherOvercast(bake.drawn, overcastMost);
             if (mapBlend.FromShown) WeatherMapBake.GatherOvercast(mapBlend.FromWeather, overcastMost);
             WeatherMapBake.Plain(tops, storm, rain, overcastMost, ceilingShare, ceilingAcross, plainPx);
         }
         else System.Array.Clear(plainPx, 0, cells);
         dampPx ??= new float[cells];
-        WeatherMapBake.Damp(bake.weather, bake.sheets, CloudFluff.Strength <= 0f, dampPx);
+        WeatherMapBake.Damp(bake.drawn, bake.sheets, CloudFluff.Strength <= 0f, dampPx);
         if (mapBlend.FromShown)
         {
             dampWas ??= new float[cells];
@@ -1120,7 +1120,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         region.SetPixelData(bake.weather, 0);
         region.Apply(false, false);
         mapBlend ??= new WeatherMapBlend(RegionTexels, BakesBlendOver);
-        mapBlend.Begin(bake.weather, bake.sheets,
+        mapBlend.Begin(bake.drawn, bake.sheets,
             Mathf.RoundToInt(bakeX0 / texel), Mathf.RoundToInt(bakeZ0 / texel), GameClock.Time, bakeSmooth);
         ShowWeatherMaps();
         Ceilings();

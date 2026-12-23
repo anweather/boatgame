@@ -1,27 +1,30 @@
-// The islands' world (R30): the context that owns what the islands' plan once kept in statics. It holds the source of islands and whether it stands alone, the focus (where the eye is and on which seed), the counters of changes and of islands being made, the generation options (rocks and plants hidden), the inland plants' stands raised in play, the valley isle's ground when it is handed in (I22), and the kept home, wreck, forest and valley islands of each seed, at most SeedsKept seeds, the oldest let go first and all of them by Forget. IslandPlan's statics read and write the current world (IslandWorld.Current); a test or a tool may make its own world and ask it alone, or Use one in place of the current. A world's kept islands are its own: MakeHome, MakeWreck, MakeForest and MakeValley hand a caller fresh ones to change. The valley isle's place is kept clear whether or not its ground is handed in, so the other islands are the same either way.
+// The islands' world (R30): the context that owns what the islands' plan once kept in statics. It holds the source of islands and whether it stands alone, the focus (where the eye is and on which seed), the counters of changes and of islands being made, the generation options (rocks and plants hidden), the inland plants' stands raised in play, the valley isle's ground when it is handed in (I22) and the near isle's (#1571), and the kept home, wreck, forest, valley and near islands of each seed, at most SeedsKept seeds, the oldest let go first and all of them by Forget. IslandPlan's statics read and write the current world (IslandWorld.Current); a test or a tool may make its own world and ask it alone, or Use one in place of the current. A world's kept islands are its own: MakeHome, MakeWreck, MakeForest, MakeValley and MakeNearIsle hand a caller fresh ones to change. The valley isle's place and the near isle's are kept clear whether or not their ground is handed in, so the other islands are the same either way.
 using System.Collections.Generic;
 using System.Threading;
 using UnityEngine;
 
 public readonly struct IslandOptions
 {
-    public readonly bool rocksHidden, beachPlantsHidden, inlandPlantsHidden, homeGrown;
+    public readonly bool rocksHidden, beachPlantsHidden, inlandPlantsHidden, homeGrown, homePlaces;
 
-    public IslandOptions(bool rocksHidden = false, bool beachPlantsHidden = false, bool inlandPlantsHidden = false, bool homeGrown = false)
+    public IslandOptions(bool rocksHidden = false, bool beachPlantsHidden = false, bool inlandPlantsHidden = false, bool homeGrown = false, bool homePlaces = false)
     {
         this.rocksHidden = rocksHidden;
         this.beachPlantsHidden = beachPlantsHidden;
         this.inlandPlantsHidden = inlandPlantsHidden;
         this.homeGrown = homeGrown;
+        this.homePlaces = homePlaces;
     }
 
-    public IslandOptions WithRocksHidden(bool hidden) => new IslandOptions(hidden, beachPlantsHidden, inlandPlantsHidden, homeGrown);
+    public IslandOptions WithRocksHidden(bool hidden) => new IslandOptions(hidden, beachPlantsHidden, inlandPlantsHidden, homeGrown, homePlaces);
 
-    public IslandOptions WithBeachPlantsHidden(bool hidden) => new IslandOptions(rocksHidden, hidden, inlandPlantsHidden, homeGrown);
+    public IslandOptions WithBeachPlantsHidden(bool hidden) => new IslandOptions(rocksHidden, hidden, inlandPlantsHidden, homeGrown, homePlaces);
 
-    public IslandOptions WithInlandPlantsHidden(bool hidden) => new IslandOptions(rocksHidden, beachPlantsHidden, hidden, homeGrown);
+    public IslandOptions WithInlandPlantsHidden(bool hidden) => new IslandOptions(rocksHidden, beachPlantsHidden, hidden, homeGrown, homePlaces);
 
-    public IslandOptions WithHomeGrown(bool grown) => new IslandOptions(rocksHidden, beachPlantsHidden, inlandPlantsHidden, grown);
+    public IslandOptions WithHomeGrown(bool grown) => new IslandOptions(rocksHidden, beachPlantsHidden, inlandPlantsHidden, grown, homePlaces);
+
+    public IslandOptions WithHomePlaces(bool places) => new IslandOptions(rocksHidden, beachPlantsHidden, inlandPlantsHidden, homeGrown, places);
 }
 
 public sealed class IslandWorld
@@ -37,7 +40,7 @@ public sealed class IslandWorld
 
     sealed class KeptSeed
     {
-        public IslandPlan home, wreck, forest, valley;
+        public IslandPlan home, wreck, forest, valley, nearIsle;
     }
 
     readonly object keptLock = new();
@@ -46,7 +49,7 @@ public sealed class IslandWorld
     readonly List<InlandPlants.Stand> stands = new();
     int focusSeed = AnySeed, changes, making, sources;
     IIslandSource source;
-    IMadeGround valleyGround;
+    IMadeGround valleyGround, nearIsleGround;
 
     public IslandWorld(IslandOptions options = default) => Options = options;
 
@@ -81,6 +84,12 @@ public sealed class IslandWorld
     {
         get => Volatile.Read(ref valleyGround);
         set => Volatile.Write(ref valleyGround, value);
+    }
+
+    public IMadeGround NearIsleGround
+    {
+        get => Volatile.Read(ref nearIsleGround);
+        set => Volatile.Write(ref nearIsleGround, value);
     }
 
     public Vector2 Focus { get; set; }
@@ -138,7 +147,7 @@ public sealed class IslandWorld
         lock (keptLock)
         {
             var k = KeptFor(worldSeed);
-            return k.home ??= Options.homeGrown ? IslandPlan.MakeGrownHome(worldSeed) : IslandPlan.MakeHome(worldSeed);
+            return k.home ??= Options.homeGrown ? IslandPlan.MakeGrownHome(worldSeed, Options.homePlaces) : IslandPlan.MakeHome(worldSeed);
         }
     }
 
@@ -174,11 +183,24 @@ public sealed class IslandWorld
         }
     }
 
+    public IslandPlan NearIsle(int worldSeed)
+    {
+        var ground = NearIsleGround;
+        if (ground == null) return null;
+        lock (keptLock)
+        {
+            var k = KeptFor(worldSeed);
+            if (k.nearIsle?.made != ground) k.nearIsle = IslandPlan.MakeNearIsle(worldSeed, ground);
+            return k.nearIsle;
+        }
+    }
+
     public List<Vector3> HandMade(int worldSeed)
     {
         var avoid = new List<Vector3>();
         foreach (var p in new[] { Home(worldSeed), Wreck(worldSeed), Forest(worldSeed) }) avoid.Add(new Vector3(p.centre.x, p.centre.y, p.half));
         avoid.Add(new Vector3(IslandPlan.ValleyCentre.x, IslandPlan.ValleyCentre.y, IslandPlan.ValleyReach));
+        avoid.Add(new Vector3(IslandPlan.NearIsleCentre.x, IslandPlan.NearIsleCentre.y, IslandPlan.NearIsleReach));
         return avoid;
     }
 
@@ -188,7 +210,7 @@ public sealed class IslandWorld
         if (round != 0) return For(worldSeed, (int)(i - round * World.SquaresAround), j)?.Moved(round * World.Around);
         if (i == 0 && j == 0) return Home(worldSeed);
         var p = IslandPlan.OfSquare(worldSeed, i, j);
-        if (p == null || IslandPlan.Crowds(ForestCentre(worldSeed), p) || IslandPlan.CrowdsValley(p)) return null;
+        if (p == null || IslandPlan.Crowds(ForestCentre(worldSeed), p) || IslandPlan.CrowdsValley(p) || IslandPlan.CrowdsNearIsle(p)) return null;
         return p;
     }
 
@@ -254,6 +276,8 @@ public sealed class IslandWorld
         AddNear(Forest(worldSeed), xz, range, into);
         var valley = Valley(worldSeed);
         if (valley != null) AddNear(valley, xz, range, into);
+        var nearIsle = NearIsle(worldSeed);
+        if (nearIsle != null) AddNear(nearIsle, xz, range, into);
     }
 
     static void AddNear(IslandPlan p, Vector2 xz, float range, List<IslandPlan> into)

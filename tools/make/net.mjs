@@ -5,7 +5,7 @@ import path from 'node:path';
 import { freshFolder, here, startGame, stopGames, toolSaves } from '../lib/machine.mjs';
 import * as reports from '../lib/reports.mjs';
 import { take } from '../lib/lock.mjs';
-import { ShortestFor, ShortestRun } from '../lib/netlengths.mjs';
+import { tooShort } from '../lib/netlengths.mjs';
 
 const usage = `node tools/make/net.mjs <folder> [seconds, default 60, at least 50] [local|online] [dock|menuhost|handover|handback|meet|harpoonhand|strain|aground|agroundtwo|icenear|point|mastrace|chartleave|linelate|linebite|towown|citylate|cityawaylate|cityawayjoiner|pull|warp|build|edge|save|tie|breeze|gust|washup|flax|sail|glass|jump|torch|prints|trunks|castles|shelf|rest|hands|ashore|sandhands|hurry|sleep|games|gamesleave|chart|fire|villagefire|city|citywalk|citydoors|spar|lash|land|leave|haul|canoe|ship|shiprow|shipwheel|boats|skips|version|washupfar|switches|own|moored|fly|hours|far|farswap|citysail|citytwo|cityaway|meteor|rogue|roguelate|lightning|iceberg|iceberglate|icebergram|ice|icelate|hatchlate|harpoon|strike|crewsave|crewload|quaytie|hold|standins|valley|farleave|knock|knockashore|joining|mastlightning|chafe] [--three]
 The joiner takes the tiller and puts it hard over. Printed: how far apart the two have the raft at the same
@@ -24,15 +24,8 @@ const forget = forgetAt >= 0 ? process.argv[forgetAt + 1] : null;
 const [folder, secondsArg, howArg, mode] = process.argv.slice(2).filter((a, i, all) => a !== '--three' && a !== '--raft-log' && a !== '--args' && a !== '--forget' && all[i - 1] !== '--forget');
 if (!folder || folder === '--help' || folder === '-h') { console.log(usage); process.exit(folder ? 0 : 1); }
 const run = Number(secondsArg ?? 60);
-if (!(run >= ShortestRun)) {
-  console.log(`net.mjs: ${secondsArg} s is too short: each copy grows the home island as it starts (about 28 s) and first reports about 40 s in, so a run under ${ShortestRun} s gets no report from one or both; give 60 for the everyday check`);
-  process.exit(1);
-}
-const shortest = ShortestFor[mode];
-if (shortest && run < shortest.seconds) {
-  console.log(`net.mjs: a ${mode} run needs at least ${shortest.seconds} s, not ${run}: ${shortest.why}; a shorter one ends before its last look and fails what it never saw`);
-  process.exit(1);
-}
+const refusal = tooShort(mode, run);
+if (refusal) { console.log(refusal); process.exit(1); }
 const how = howArg ?? 'local';
 
 function crewFolder(who, fresh) {
@@ -153,11 +146,6 @@ const picked = modes[mode ?? 'undefined'];
 if (forget && mode !== 'handback') { console.log('net.mjs: --forget <peg|leaks|sails|gun> is for the handback run only'); process.exit(1); }
 const flags = forget ? { ...picked, hoster: [...picked.hoster, '-net-test-handback-forget', forget], joiner: [...picked.joiner, '-net-test-handback-forget', forget] } : picked;
 if (argsOnly) { console.log(JSON.stringify({ hoster: flags.hoster, joiner: flags.joiner })); process.exit(0); }
-const joins = (flags.joinAfter ?? 0) / 1000;
-if (joins > 0 && run < joins + ShortestRun) {
-  console.log(`net.mjs: a ${mode} run needs at least ${joins + ShortestRun} s, not ${run}: its friend joins ${joins} s in, and a copy needs ${ShortestRun} s from its start to grow its island and report`);
-  process.exit(1);
-}
 
 const verdicts = { meet: (logs) => reports.meet(logs), menuhost: (logs) => reports.menuHost(logs), gamesleave: (logs) => reports.gamesLeave(logs), towown: (logs) => reports.towOwn(logs), farleave: (logs, texts) => reports.farLeave(logs), handover: (logs, texts) => reports.handover(logs), handback: (logs, texts) => reports.handback(logs), harpoonhand: (logs, texts) => reports.harpoonHand(logs), strain: (logs, texts) => reports.strain(logs), mastlightning: (logs, texts) => reports.mastLightning(logs), chafe: (logs, texts) => reports.chafe(logs), far: (logs, texts) => reports.farStorm(logs, false), farswap: (logs, texts) => reports.farStorm(logs, true), warp: (logs, texts) => reports.warp(texts), build: (logs, texts) => reports.build(logs.host, logs.client), tie: (logs, texts) => reports.tie(logs, texts), save: (logs, texts) => reports.save(logs, texts), sleep: (logs, texts) => reports.sleep(logs), games: (logs) => [...reports.games(logs), ...reports.gamesPlayed(logs)], chart: (logs, texts) => reports.chart(logs), fire: (logs, texts) => reports.fire(logs), villagefire: (logs, texts) => reports.villageFire(logs), breeze: (logs, texts) => reports.breeze(logs, texts), gust: (logs, texts) => reports.gust(logs), washup: (logs, texts) => reports.washup(logs, texts), flax: (logs, texts) => reports.flax(logs), sail: (logs, texts) => reports.sail(logs), glass: (logs, texts) => reports.glass(logs, texts), jump: (logs, texts) => reports.jump(logs), torch: (logs, texts) => reports.torch(logs), prints: (logs, texts) => reports.prints(logs), trunks: (logs, texts) => reports.trunks(logs), castles: (logs, texts) => reports.castles(logs), shelf: (logs, texts) => reports.shelf(logs), rest: (logs, texts) => reports.rest(logs), hands: (logs) => reports.hands(logs, reports.handsRun), knock: (logs, texts) => reports.knock(logs, false), knockashore: (logs, texts) => reports.knock(logs, true), icenear: (logs, texts) => reports.iceNear(logs), joining: (logs, texts) => reports.joining(logs), spar: (logs, texts) => reports.spar(logs), lash: (logs, texts) => reports.lash(logs), ashore: (logs, texts) => reports.hands(logs), sandhands: (logs, texts) => reports.sandHands(logs), hurry: (logs, texts) => reports.hurry(logs), own: (logs, texts) => reports.own(logs), moored: (logs, texts) => reports.own(logs), dock: (logs, texts) => reports.dock(logs), haul: (logs, texts) => reports.haul(logs), canoe: (logs, texts) => reports.canoe(logs), ship: (logs, texts) => reports.ship(logs), shiprow: (logs, texts) => reports.shipRow(logs), shipwheel: (logs, texts) => reports.shipWheel(logs), boats: (logs, texts) => reports.boats(logs), skips: (logs, texts) => reports.skips(logs), version: (logs, texts) => reports.version(logs, texts), washupfar: (logs, texts) => reports.washup(logs, texts), switches: (logs, texts) => reports.switches(logs), fly: (logs, texts) => reports.fly(logs), hours: (logs, texts) => reports.hours(logs), edge: (logs, texts) => reports.edge(logs, texts), pull: (logs) => reports.pull(logs), city: (logs) => reports.city(logs), citysail: (logs) => reports.citySail(logs), land: (logs) => reports.land(logs), standins: (logs) => reports.standIns(logs) };
 const judgedInline = ['undefined', 'meteor', 'valley', 'rogue', 'roguelate', 'lightning', 'iceberg', 'iceberglate', 'icebergram', 'hold', 'quaytie', 'aground', 'agroundtwo', 'point', 'mastrace', 'linelate', 'linebite', 'cityawaylate', 'chartleave', 'crewsave', 'crewload', 'strike', 'harpoon', 'hatchlate', 'icelate', 'ice', 'citydoors', 'citylate', 'cityawayjoiner', 'citytwo', 'cityaway', 'citywalk', 'leave'];

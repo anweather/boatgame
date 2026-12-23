@@ -65,5 +65,11 @@ have any gaps.")
   farmland on its own back). Grown to 195 ha (no city under 7% of its land: the giant's, 14.5 ha, is the smallest).
   `CityIslands.cs`, `IslandNeck.cs`, `CityKeep.cs`, `Hinterland.cs`, `CityExtent.cs`;
   `core/Tests.Islandmaker/CityIslandsTests.cs`.
+- **Amended (2026-12-23, #1558):** a lane's ships no longer sail its straight line: each lane has a **way** round every
+  island between, 400 m off its reach, by the islands' circles alone (`SeaWays`); the straight line stays for what else
+  reads it. The timetable is by the game's own clock: 4.8 m/s, a ship from each end every two game days, at least six
+  hours of the game's day in port, 6 to 20 ships a lane instead of 1 to 3.
+  A raft on home's calm lane, there and back, meets one under way every 38, 57, 65, 19 and 344 minutes of play on seeds
+  1 to 5: always near the city's end, for the calm lane itself is no sea lane.
 - **Built by:** `Scripts/IslandMaker/WorldSites.cs`, `Earthwork.cs`, `CaveMouth.cs`, the planner's grants and mouths;
   `core/Tests.Islandmaker/WorldSitesTests.cs`; the island tool's `census`, `world`, `cities` and `mouth`.

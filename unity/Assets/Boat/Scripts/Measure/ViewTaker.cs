@@ -376,7 +376,7 @@ public class ViewTaker : MonoBehaviour
         var sky = theSky.InScene;
         if (v.dayRuns != null && sky != null)
         {
-            sky.HourShift = Mathf.Repeat(v.hour - Warmth.LocalHour(Pace.Settings.HourAt(from, 0f), w.eye.x), Warmth.HoursADay);
+            sky.HourShift = Mathf.Repeat(Pace.Settings.ShiftBy(v.hour - Warmth.LocalHour(Pace.Settings.HourAt(from, 0f), w.eye.x), from, 0f, w.eye.x), Warmth.HoursADay);
             sky.dayByClock = true;
         }
         GameClock.AskSource(TheViews, GameClock.Rank.Measurer, () => from + frame * runs / ViewSpec.FilmRate);
@@ -634,27 +634,11 @@ public class ViewTaker : MonoBehaviour
                     w.thing = best.gameObject;
                     break;
                 }
-            case "home":
-            case "forest-weather":
-            case "forest-lee":
+            case var off when ViewIsland.Of(off, seed, home, out var island):
                 {
-                    var plan = IslandPlan.Forest(seed);
-                    var c2 = plan.centre;
-                    var away = kind == "forest-weather" ? plan.tall.weather : -plan.tall.weather;
-                    var a2 = c2 + away * N(n, 0);
-                    w.eye = new Vector3(a2.x, sea + N(n, 1), a2.y);
-                    w.island = new Vector3(c2.x, 0f, c2.y);
-                    break;
-                }
-            case "forest":
-            case "wreck":
-                {
-                    var plan = kind == "home" ? home : kind == "forest" ? IslandPlan.Forest(seed) : IslandPlan.Wreck(seed);
-                    var c2 = plan.centre;
-                    var away = kind == "home" ? home.villageWay : (home.village - c2).normalized;
-                    var a2 = c2 + away * N(n, 0);
-                    w.eye = new Vector3(a2.x, sea + N(n, 1), a2.y);
-                    w.island = new Vector3(c2.x, 0f, c2.y);
+                    var from = island.Off(N(n, 0));
+                    w.eye = new Vector3(from.x, sea + N(n, 1), from.y);
+                    w.island = new Vector3(island.middle.x, 0f, island.middle.y);
                     break;
                 }
             case var fk when fk.StartsWith(FloraPlace, System.StringComparison.Ordinal):

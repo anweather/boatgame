@@ -53,9 +53,9 @@ public sealed class PassingTime
 
     public static double NextLight(double world, PaceSettings pace, float hourShift)
     {
-        double day = pace.Days(world, hourShift), start = (pace.startHour + hourShift) / 24.0;
+        double day = pace.ClockDays(world, hourShift), start = (pace.startHour + hourShift) / 24.0;
         double half = System.Math.Floor((day - Dawn / 24.0) * 2.0) + 1.0;
-        double next = (Dawn / 24.0 + half * 0.5 - start) * pace.DaySeconds;
+        double next = (pace.Sun.ClockDays(Dawn / 24.0 + half * 0.5) - start) * pace.DaySeconds;
         return next > world ? next : next + pace.DaySeconds * 0.5;
     }
 

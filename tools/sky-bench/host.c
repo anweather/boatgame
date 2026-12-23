@@ -4,13 +4,13 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define MOST_IMAGES 128
+#define MOST_IMAGES 400
 #define MOST_PASSES 16384
 #define MOST_STEPS_A_SUBMIT 512
 #define MOST_BINDS 48
 #define MOST_OUTPUTS 4
 #define MOST_PIPELINES 32
-#define MOST_MESHES 8
+#define MOST_MESHES 64
 #define MOST_SAMPLERS 16
 #define VERTEX_FLOATS 8
 

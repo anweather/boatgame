@@ -17,7 +17,7 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
 - **Shaders:** `Shaders/`: `Sky.shader`, `SkyCommon.hlsl`, `SkyOver.hlsl`, `StarField.hlsl` (the sea includes it), `SkyTufts.hlsl`, `CloudPass.shader`
   (the clouds' own render pass, `CloudFeature`), `FogWall.shader`, `Bolt.shader`, `SkyAmbient.compute`, `SkyTable.shader`, `ToneCurve.shader`, `StormGrade.shader`
   (a storm's grade, `StormGradeFeature`). **Tests:**
-  `core/Tests.Sky/` (who owns the weather's buffer, the weather here and now, the storms' sight and swell, the afternoon storms, the winds, the clouds' noise), and
+  `core/Tests.Sky/` (the fronts' wind and squalls, the gust fronts, who owns the weather's buffer, the weather here and now, the storms' sight and swell, the afternoon storms, the winds, the clouds' noise), and
   its Unity tests in `Tests/`, its own test assembly `Boat.Sky.Tests` (R26): `ForestCapTests`, `BreezeTests`, `CalmTests`, `FogTests`, `GreatStormTests`, `HomeWindTests`, `NightSkyTests`, `SunByPlaceTests`, `StormTests`, `WeatherKindTests`, `WeatherMapBlendTests`, `WeatherTests`, `WorldWrapTests`, `StormPassTests`, `StormSpreadTests`, `FogLookTests`, `PaceTests`, `FireAtEyeTests`, `GlowAloneTests`, `ToneCurveTests` (`WeatherTables` and `StormPasses` from the tests' kit, `Boat.TestKit`); the long ones by `picked.mjs --long`.
 - **Scene part:** `Editor/SkyPart.cs` (the sun, the sky, lightning, the skybox, the fog) and `Editor/CloudsPart.cs`, in the Editor's
   `Boat.Parts` by `Editor/Boat.Parts.asmref`.
@@ -27,6 +27,7 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   it; hand it the pace you hold; its room is fixed and what does not fit is counted (`../../../../docs/weather-and-storms.md`).
 - **Gotchas:** tell the time by `GameClock`; the weather is the seed's, never a roll (D2); the sky may not name the sea, only
   `SkyFaces`; `Sky.shader` and `CloudPass.shader` are reimported by path in `tools/views/sky.mjs`.
+- **The star compass (#1598):** `StarCompass` (plain, `core/Tests.Sky/StarCompassTests.cs`) plans sixteen star groups to steer by; nothing draws them until #1599. Detail in `../../../../docs/sky-and-light.md`.
 - **The glow (X36):** `GlowShown` puts Unity's bloom (`GlowLook`'s numbers) on the game's camera in every scene and turns its post-processing on; `-no-glow` leaves both off. Only what is past white glows (fire's core, the sun, lightning); `../Land/CLAUDE.md` "How fire looks". The glow is the only post-processing (B420): no URP pipeline asset carries a volume profile of its own (the template's sample profile, still on `PC_RPAsset` and `Mobile_RPAsset` until B420, tonemapped with Neutral, vignetted and blurred every frame once X36 turned post-processing on: a clipped 255 showed as 208), and the project's default profile grades nothing; `Tests/GlowAloneTests` holds both. With the glow on a frame is within a level of `-no-glow` outside the glow's halo (whites top out at 254).
 - **The tone curve (#1113):** ours, the experiment's answer (none, neutral and aces, `-tonemap`, came out in R39; URP's own is off on the glow's volume, `GlowShown`): `ToneCurveFeature` with `Shaders/ToneCurve.shader` before the post-processing, holding the brightest channel under white from `Knee` with the hue kept and easing what is past white toward cream (`WhiteSpread`), the glow then starting at `GlowFrom`. The answer: `docs/research/experiments/1113-tone-curve/README.md`.
 - **The sky's small table (experiment #1106, taken in X47, the one way since R44):** the sky fills a 192 by 108 table of the air's colour once a frame (`SkyTable`, `Shaders/SkyTable.shader`, the cost line `Sky.Table`) and `Atmosphere()` reads it (`AirSkyFromTable`) in place of marching the air for every pixel; the march per pixel and its switch, `-sky-march`, came out in R44 (a scene whose sky has no table shader, `Sky.skyTable`, fills none: its builder sets it, `Editor/SkyPart`). It was within 3 of 255 of the march, 5 to 8 per cent more frames at 1440p. The answer: `docs/research/experiments/1106-sky-table/README.md`.
@@ -110,13 +111,24 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   its two uploads with mips (`ShowWeatherMaps`).
 - **The sky's probe** renders a face a frame: all six at once was an 85 ms hitch every 2 s.
 - **A star is never smaller than a pixel or two** (`Sky.shader`): smaller, it flickers as the view turns.
+- **A new world begins fair (`FairStart`, `fairMinutes`):** blue sky with heaped clouds, a steady wind to the village and one storm far off for the first half hour, on every seed; anything that wants the old first hour (a view, a kept number) asks with `-fair-minutes 0 -fog-days 1`. `../../../../docs/weather-and-storms.md`, "The fair start".
+- **The hour (`SunPace`, `World/SlowSun.cs`):** never worked out from the world's seconds by hand; ask the pace (`HourAt`, `DaysAt`, `Sun`). `../../../../docs/game-clock.md`, "The slow sun".
+- **Showers (`Showers`):** rain from single heaps on fair afternoons, laid in `Systems.showers` by `Now`, read by `At` into `rainSheet`, `tops`, `humidity` and `shower`; a plan of weather to come hands `Now` a pace with `showers` 0. `../../../../docs/weather-and-storms.md`, "The showers".
 - **A cell's life (`WeatherCells`):** it builds over the first 40%, is at a storm's peak from 45% to 75% and is gone by
-  the end. The start's tower is the one cell born outside unstable air, in the clearer air ahead of the warm front
+  the end. The start's far storm (or, with `fairMinutes` 0, its tower) is the one cell born outside unstable air, in the clearer air ahead of the warm front
   where no deck hides it, so a new crew has something to read.
 - **A storm is a moving disc (W30):** its rain, cloud base and towers keep to one disc round `Site.at` (`Storms.Radius`
   by size, `Storms.Rain` its sharp edge), its signs along its track (`from` to `to`); a site holds two storms (`Site.other`),
   so whatever reads a site's storms reads both (`Add`, `StormAt`, `Strongest`, the deck's spread). A great storm's deck ends `DeckBeyond` past its disc and its rain at the disc's edge; only a thin anvil (the high veil) reaches farther (`Spreads`, `StormSpreadTests`); the rain seen in the air reads the map within `RainRagged` of where it falls (`SkyCommon.hlsl` `RainWithin`). Near home a storm begins far enough out that its rain never enters the home waters (`HomeClear`). Proved by
   `core/Tests.Sky/StormDiscTests.cs` (the sizes, a place's share of time under rain against the old 4 minutes in 45).
+- **A storm's gust front (#1601, `GustFront`):** its wind runs out `gustFront` (600 m) ahead of its rain, and out under a
+  storm still building. Every storm blowing is a `Blow` in `WeatherCells.Systems.blows` (laid by `Storms.Gather`, not the
+  two a site keeps); `WeatherCells.At` reads them into `Local.blow`, `blowSize`, `blowToward`, and `WeatherHere.Felt` turns
+  and raises the wind from those. `WeatherCells.Wind` and `Moment.wind` stay the weather's own: turn one with
+  `GustFront.Turned`. Its lead is in `Storms.HomeClear`. The storms of `-storm-line` have none.
+- **A front's wind (#1608, `FrontWind`) and its squall's warning (#1612, `FrontSqualls`):** both in `WeatherCells.Wind`;
+  the first is left out of the home waters (`Storms.Calm`), the second left out of `Unbelted`, so the calms and the fogs
+  are planned without it. Detail and numbers: `../../../../docs/weather-and-storms.md`.
 - **A cold front's line of storms (experiment #1293, off by default):** `-storm-line` strings storm discs along each cold
   front's leading edge (`StormLine`: `LeastApart` to `MostApart` apart from the seed, a few left out, sized by the low's
   depth and smaller toward the front's newer end, riding the front), the front's low band thinned in the gaps (its one

@@ -362,7 +362,7 @@ public static class Program
         bake.Begin(seed, x0, z0, texel, drift, systems);
         bake.Rows(0, n, everywhere, HeldWeather.InPatches);
         bake.Gathered();
-        Packed("_CloudRegion", bake.weather, n);
+        Packed("_CloudRegion", bake.drawn, n);
         Packed("_CloudRegion2", bake.sheets, n);
         const int cells = WeatherMapBake.CeilingCells * WeatherMapBake.CeilingCells;
         float[] share = new float[cells], across = new float[cells], into = new float[cells];
@@ -373,11 +373,11 @@ public static class Program
         if (fluff)
         {
             var overcast = new byte[cells];
-            WeatherMapBake.GatherOvercast(bake.weather, overcast);
+            WeatherMapBake.GatherOvercast(bake.drawn, overcast);
             WeatherMapBake.Plain(bake.tops, bake.storm, bake.rain, overcast, share, across, plain);
         }
         float[] damp = new float[cells], shown = new float[cells * 4];
-        WeatherMapBake.Damp(bake.weather, bake.sheets, !fluff, damp);
+        WeatherMapBake.Damp(bake.drawn, bake.sheets, !fluff, damp);
         Global("_CloudRoof", WeatherMapBake.Shown(into, plain, damp, Sky.DefaultCloudBase, Sky.DefaultCloudTop, 5350f, shown));
         Texture("_CloudCeilings", 2, WeatherMapBake.CeilingCells, WeatherMapBake.CeilingCells, 1, 1, 4, "clamp", "nearest", shown);
         if (needs != null) Texture("_CloudNeeds", 2, needs.cells, needs.cells, 1, 1, 4, "repeat", "nearest", needs.needs);

@@ -5,7 +5,7 @@ using UnityEngine;
 public static class IslandMaker
 {
     public const int Tries = 6, MostPatches = 7;
-    public const float FarmedLandPerPatch = 120000f, HarbourDepth = 5.5f, RiverWetness = 0.7f, RiverPeak = 45f, BridgeSag = 0.6f;
+    public const float FarmedLandPerPatch = 120000f, HarbourDepth = 5.5f, RiverWetness = 0.7f, RiverPeak = 45f, BridgeSag = 0.6f, OffALake = 1f, FarthestAshore = 200f;
     public const string NoGorge = "ruins";
     public const float LevelShare = 0.85f, RimShare = 0.45f, CityShore = 1f;
 
@@ -148,7 +148,23 @@ public static class IslandMaker
         var site = plan.sites.Find(x => x.type.work == SiteWork.Gorge);
         bool wants = site != null || (shape.recipe.wetness >= RiverWetness && shape.recipe.peak >= RiverPeak);
         if (!wants) return;
-        var g = Gorge.River(shape, site != null);
+        var flood = new Flood(shape.recipe.Reach, p => shape.Height(p));
+        var emptied = new HashSet<HillLake>();
+        River(shape, site, flood, emptied);
+        if (shape.gorge != null) SitePlanner.ClearTheGorge(shape, plan, site);
+        if (shape.Water == null) return;
+        foreach (var lake in shape.Water.lakes)
+        {
+            if (emptied.Contains(lake)) continue;
+            var stream = new RiverWork(Gorge.Stream(shape, lake, flood, emptied));
+            shape.rivers.Add(stream);
+            if (!IslandCheck.Fit(shape)) shape.rivers.Remove(stream);
+        }
+    }
+
+    static void River(IslandShape shape, IslandSite site, Flood flood, HashSet<HillLake> emptied)
+    {
+        var g = Gorge.River(shape, site != null, flood, emptied);
         if (site != null && !g.HasGorge) site.type = SiteTypes.Find(NoGorge);
         if (g.river.Count == 0) return;
         var work = new RiverWork(g);
@@ -156,6 +172,7 @@ public static class IslandMaker
         if (!IslandCheck.Fit(shape))
         {
             shape.rivers.Remove(work);
+            emptied.Clear();
             if (site != null) site.type = SiteTypes.Find(NoGorge);
             return;
         }
@@ -177,6 +194,7 @@ public static class IslandMaker
             var p = new Vector2(local.x * c - local.y * s, local.x * s + local.y * c);
             float h = shape.Natural(p);
             float steep = Mathf.Abs(shape.Natural(p + new Vector2(10f, 0f)) - h) / 10f + Mathf.Abs(shape.Natural(p + new Vector2(0f, 10f)) - h) / 10f;
+            if (shape.LakeOn(p) != null) continue;
             if (h < 2f || steep > FieldPatch.SteepestField) continue;
             bool clear = true;
             foreach (var site in plan.sites)
@@ -216,10 +234,29 @@ public static class IslandMaker
 
     static bool Add(IslandShape shape, Vector2 from, Vector2 to, WayKind kind)
     {
+        float off = Way.HalfWidthOf(kind) + OffALake;
+        from = Ashore(shape, from, to, off);
+        to = Ashore(shape, to, from, off);
         if ((to - from).magnitude < 8f) return true;
-        var way = WayFinder.Find(shape.Height, from, to, kind);
-        if (way != null) shape.ways.Add(way);
-        return way != null;
+        var way = WayFinder.Find(shape.Height, from, to, kind, 4f, shape.Water);
+        if (way == null || InALake(shape, way)) return false;
+        shape.ways.Add(way);
+        return true;
+    }
+
+    static bool InALake(IslandShape shape, Way way) => shape.Water != null && shape.Water.lakes.Count > 0 && way.points.Exists(q => shape.Water.Within(new Vector2(q.x, q.z), way.halfWidth));
+
+    static Vector2 Ashore(IslandShape shape, Vector2 at, Vector2 toward, float off)
+    {
+        if (shape.Water == null || !shape.Water.Within(at, off)) return at;
+        float bearing = IslandShape.Bearing(toward - at);
+        for (float r = HillLake.Fine; r < FarthestAshore; r += HillLake.Fine)
+            for (int k = 0; k < 24; k++)
+            {
+                var p = at + IslandShape.Compass(bearing + (k % 2 == 0 ? 1f : -1f) * ((k + 1) / 2) * 15f) * r;
+                if (!shape.Water.Within(p, off) && shape.Height(p) > 1f) return p;
+            }
+        return at;
     }
 
     static bool Trailhead(IslandShape shape, Vector2 to)

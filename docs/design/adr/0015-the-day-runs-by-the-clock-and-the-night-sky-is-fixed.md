@@ -1,6 +1,8 @@
 # D15. The day runs by the clock, and the night sky is fixed by the seed (2026-11-15)
 
-**Status:** Proposed (a first pass is built; see "As built")
+**Status:** Accepted (in force; built, see "As built"). **A day is 20 minutes**, not the 48 below (the user, 2026-11-17,
+B50; `GameDay.Minutes`). Amended by D57 (the local hour and the sun's height by place) and D60 (how dark a moonless
+night is)
 
 - **Decision:** the time of day comes from the shared clock (D3): **a day is
   48 minutes** (the user, 2026-11-14; "maybe we go shorter on all, but
@@ -44,10 +46,15 @@
     only part of the eye's adjusting is shown). The scene's one light turns
     to it, so the sea has a moon path and the boat a moon shadow.
 - **Not yet:** planets, meteor showers and comets; constellations a crew can
-  name (the catalogue is a scatter: none drawn by hand, no chart of them);
+  name (sixteen star groups to steer by are planned from the seed, #1598, and
+  not drawn yet, #1599; the rest is a scatter: no names, no chart of them);
   the moon's pull (tides, D13's reefs dry at low water); glowing plankton in
   wakes; lamps; clouds lit by the moon from the side as well as they are by
   the sun; the weather's own ten minutes shortened to match.
+- **A switch to look at (`-slow-sun`, 2026-12-23, the user decides):** the sun at a third of its pace within 7.5 degrees of the
+  horizon, over and under, the rest of the day a little quicker; the day keeps its 20 minutes and noon, midnight, sunrise and
+  sunset their moments. A sunset is 70 s in the hand where it was 24. One function (`SlowSun`) that the sun, moon, stars, lamps,
+  birds, people, fogs, calms and afternoon storms ask. `docs/research/a-sunset-one-can-watch/README.md`.
 - **Reopen if:** 48 minutes is too short to make a crossing in daylight (a
   raft takes an hour and a half for 6 km: every crossing has a night in it),
   or the night is too dark to play in on an ordinary screen.

@@ -10,6 +10,7 @@
     <BoatModule Include="save" Why="the test file WorldShapeTests.cs uses SaveJson.cs" />
     <BoatModule Include="sky" Why="the test file WorldShapeTests.cs uses PaceSettings.cs" />
     <BoatModule Include="life" Why="the test file ForestFarTests.cs uses Colony.cs" />
+    <BoatModule Include="sea" Why="the open sea's schools gather by the currents (life, #1619)" />
     <BoatModule Include="materials" Why="look's FloraSection.cs uses FloraKind.cs" />
     <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
     <BoatModule Include="planfaces" Why="the islands' plan handed to the far view's and the sky's faces as the game loads (PlanFacesFilled.cs, R40)" />

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// How much of an island a walker reaches from its beaches (#1475): the ground on a grid, flooded from each landing over steps the sailor walks (SailorDeeds.Stepped: a rise under a grade of 1.5, or a scramble), the pieces left unreached and what walls each, and walks straight uphill from the reached ground counted by where they stop: the summit, a lower top or the rim of a cliff.
+// How much of an island a walker reaches from its beaches (#1475): the ground on a grid, flooded from each landing over steps the sailor walks (SailorDeeds.Stepped: a rise under a grade of 1.5, or a scramble), the pieces left unreached and what walls each, and walks straight uphill from the reached ground counted by where they stop: the summit, a lower top or the rim of a cliff; and the quickest way on foot from one place to every other (#1555, Quickest), over the same steps at the going's pace (Footing.Climb).
 public sealed class WalkerReach
 {
     public const float Grid = 1f, Scramble = 0.45f, SummitWithin = 1f, Diagonal = 1.41421356f, KnollRing = 15f, KnollRise = 2f;
@@ -102,6 +102,65 @@ public sealed class WalkerReach
                 queue[tail++] = o;
             }
         }
+    }
+
+    public const float Bucket = 0.2f;
+
+    public static WalkerReach Quickest(Func<Vector2, float> height, float reach, Vector2 from, float speed)
+    {
+        var w = new WalkerReach(height, reach);
+        w.Flood(new[] { from });
+        w.Hurry(w.CellOf(from), speed);
+        return w;
+    }
+
+    public float[] seconds;
+    int[] cameFrom;
+
+    public int CellOf(Vector2 at) => Mathf.RoundToInt((at.y - origin.y) / Grid) * width + Mathf.RoundToInt((at.x - origin.x) / Grid);
+
+    void Hurry(int start, float speed)
+    {
+        if (Bucket > Grid / speed) throw new ArgumentException($"a step at {speed} m/s is shorter than a bucket");
+        seconds = new float[h.Length];
+        cameFrom = new int[h.Length];
+        for (int c = 0; c < h.Length; c++) seconds[c] = float.MaxValue;
+        seconds[start] = 0f;
+        cameFrom[start] = -1;
+        var buckets = new List<List<int>> { new() { start } };
+        for (int b = 0; b < buckets.Count; b++)
+        {
+            foreach (int c in buckets[b])
+            {
+                if ((int)(seconds[c] / Bucket) != b) continue;
+                int x = c % width, y = c / width;
+                foreach (var (dx, dy, run) in Ways)
+                {
+                    int ox = x + dx, oy = y + dy;
+                    if (ox < 0 || oy < 0 || ox >= width || oy >= width) continue;
+                    int o = oy * width + ox;
+                    if (state[o] != Reached || !Steps(h[c], h[o], run * Grid)) continue;
+                    float t = seconds[c] + run * Grid / (speed * Footing.Climb((h[o] - h[c]) / (run * Grid)));
+                    if (t >= seconds[o]) continue;
+                    seconds[o] = t;
+                    cameFrom[o] = c;
+                    int into = (int)(t / Bucket);
+                    while (buckets.Count <= into) buckets.Add(new List<int>());
+                    buckets[into].Add(o);
+                }
+            }
+            buckets[b] = null;
+        }
+    }
+
+    public List<Vector2> WayTo(Vector2 at)
+    {
+        var way = new List<Vector2>();
+        int c = CellOf(at);
+        if (seconds[c] == float.MaxValue) return way;
+        for (; c >= 0; c = cameFrom[c]) way.Add(At(c));
+        way.Reverse();
+        return way;
     }
 
     void Count()

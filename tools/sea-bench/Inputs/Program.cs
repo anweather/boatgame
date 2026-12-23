@@ -25,6 +25,20 @@ public static class SeaInputs
 
     public static int Main(string[] args)
     {
+        if (args.Length < 2 || args[0] != "many") return One(args);
+        foreach (var line in File.ReadLines(args[1]))
+        {
+            if (line.Trim().Length == 0) continue;
+            textures.Clear();
+            globals.Clear();
+            given.Clear();
+            One(line.Split('\t'));
+        }
+        return 0;
+    }
+
+    static int One(string[] args)
+    {
         if (args.Length < 1)
         {
             Console.Error.WriteLine("usage: seainputs <folder> sky=<folder> [name=value ...]");
@@ -335,7 +349,7 @@ public static class SeaInputs
         bake.Gathered();
         var px = new float[n * n * 4];
         for (int i = 0; i < n * n; i++)
-            for (int c = 0; c < 4; c++) px[i * 4 + c] = ((bake.weather[i] >> (8 * c)) & 255u) / 255f;
+            for (int c = 0; c < 4; c++) px[i * 4 + c] = ((bake.drawn[i] >> (8 * c)) & 255u) / 255f;
         Texture("_SeaStorms", n, n, 1, 4, "clamp", px);
         Global("_SeaStormsRect", x0, z0, 1f / WeatherCells.MapSize, 1f);
         float u = Mathf.Clamp((at.x - x0) / WeatherCells.MapSize * n - 0.5f, 0f, n - 1f), v = Mathf.Clamp((at.y - z0) / WeatherCells.MapSize * n - 0.5f, 0f, n - 1f);

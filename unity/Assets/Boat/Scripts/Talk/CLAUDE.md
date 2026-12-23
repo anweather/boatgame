@@ -327,6 +327,25 @@ half of drawing them: what a scene needs each moment, from their days.
   inns: `dotnet run --project core/Islands -c Release -- inns [seed:which ...]` (every city's evening, and its inn's company
   at 19:00, 21:00 and 22:30 from the people's days; the 36 and Rik by default).
 
+## The starting village's people (#1556)
+
+`TalkTowns.Home(island)` (`City/Game/TalkTownsHome.cs`, plain, in the core) is the starting village as a `TalkTown`; then
+`new Folk(town)` and `new CityCrowd(folk)` as for a city. What a village adds, all of it off for a city:
+
+- **Its people are handed over:** where every `TalkHome` has a `household` (`TalkMember`: age, job, trade), `Townsfolk.Of`
+  takes them as they are (`HandedOver`, `Employ`): the trade's workplace by the voice's `days.trades`, `@home` at their own
+  door, by the thing at `TalkHome.craft` when there is one. An old one may keep a grown one's job (the cook, the net-mender).
+- **Its own numbers travel with it:** `TalkTown.habits` (`PeopleSettings`), `standing` (`CrowdSettings`) and
+  `waysMeetWithin` (the street graph's joins); `Folk`, `CityCrowd` and `StreetGraph` take them when given none.
+- **Its voice and day** are `CityVoices.Villages` and `CityDays.Villages` (id `home`), from `docs/design/cities/home/`, whose
+  `voice.json` says `"village": true`; `CityVoices.All` and `CityDays.All` hold the nine cities only. `outOfDoors`: rain empties
+  the fire's round, a storm sends every worker home. The fire is the town's `Great` place; it has no market.
+- **Its ground** (`TownGround`): `TalkBox.round` footprints, `things` (walked round), `clear` (crossed, never stood on:
+  before a door, a mat laid out), `mats` (where the round sits; the log seats are `things`, so nobody takes them).
+
+Checks: `HomePeopleTests` (quick, seeds 1 to 5); `dotnet run --project core/Islands -c Release -- people home [seed] [folder]`
+(the day's table, the strip from above and every line: `docs/design/studies/home-people/`).
+
 ## Their doors (C62)
 
 The owner: "We need doors on the houses that opens if you interact and it's unlocked." **`CityDoors`** (`new

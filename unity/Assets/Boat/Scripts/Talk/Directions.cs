@@ -74,10 +74,13 @@ public sealed class StreetGraph
     public readonly List<TalkStreet> streetOf = new();
     readonly List<List<(int to, float cost)>> edges = new();
     readonly TalkSettings s;
+    readonly float meet, endMeet;
 
     public StreetGraph(TalkTown town, TalkSettings settings)
     {
         s = settings;
+        meet = town.waysMeetWithin > 0f ? town.waysMeetWithin : s.joinMetres;
+        endMeet = town.waysMeetWithin > 0f ? town.waysMeetWithin : s.endJoinMetres;
         var ends = new List<int>();
         foreach (var st in town.streets)
         {
@@ -101,7 +104,7 @@ public sealed class StreetGraph
             }
         }
         var cells = new Dictionary<(int, int), List<int>>();
-        float cell = s.joinMetres;
+        float cell = meet;
         for (int k = 0; k < nodes.Count; k++)
         {
             var key = ((int)Mathf.Floor(nodes[k].x / cell), (int)Mathf.Floor(nodes[k].y / cell));
@@ -116,7 +119,7 @@ public sealed class StreetGraph
                 {
                     if (!cells.TryGetValue((ci + di, cj + dj), out var l)) continue;
                     foreach (int m in l)
-                        if (m > k && streetOf[m] != streetOf[k] && (nodes[m] - nodes[k]).magnitude <= s.joinMetres) Link(k, m, Mathf.Max(CostOf(streetOf[k]), CostOf(streetOf[m])));
+                        if (m > k && streetOf[m] != streetOf[k] && (nodes[m] - nodes[k]).magnitude <= meet) Link(k, m, Mathf.Max(CostOf(streetOf[k]), CostOf(streetOf[m])));
                 }
         }
         foreach (int e in ends)
@@ -126,7 +129,7 @@ public sealed class StreetGraph
                 if (streetOf[m] != streetOf[e]) joined = true;
             if (joined) continue;
             int best = -1;
-            float d = s.endJoinMetres;
+            float d = endMeet;
             for (int m = 0; m < nodes.Count; m++)
             {
                 if (streetOf[m] == streetOf[e]) continue;

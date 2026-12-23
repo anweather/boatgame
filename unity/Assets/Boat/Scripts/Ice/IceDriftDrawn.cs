@@ -78,7 +78,7 @@ public class IceDriftDrawn : MonoBehaviour
     Task<Made> making;
     Texture2D rideTexture;
     readonly List<Vector3> land = new();
-    readonly List<IslandPlan> islands = new();
+    readonly List<IslandSeen> islands = new();
     readonly List<Held> held = new();
     readonly Dictionary<long, Held> heldBy = new();
     readonly List<Vector3> shapePoints = new();
@@ -88,7 +88,6 @@ public class IceDriftDrawn : MonoBehaviour
     readonly List<Vector2> eyes = new();
     readonly List<Vector2> laidEyes = new();
     readonly List<Around> around = new();
-    readonly List<IslandPlan> aroundIslands = new();
     readonly HashSet<long> wanted = new();
     readonly List<Vector2> oneEye = new() { Vector2.zero };
     readonly float[] rideHeights = new float[RideMost];
@@ -209,9 +208,7 @@ public class IceDriftDrawn : MonoBehaviour
 
     void Make(int seed, Vector2 at, double now)
     {
-        land.Clear();
-        IslandPlan.NearInWorld(seed, at, IceDrift.BergReach + 3000f, islands);
-        foreach (var p in islands) land.Add(new Vector3(p.centre.x, p.centre.y, p.half));
+        IceDrift.LandNear(seed, at, IceDrift.BergReach + 3000f, islands, land);
         var landNow = new List<Vector3>(land);
         var seen = IceBreaks.SeenNow(seed, at.x, IceDrift.BergReach, now);
         int changes = IceBreaks.Changes;
@@ -412,8 +409,7 @@ public class IceDriftDrawn : MonoBehaviour
                 return a;
             }
         var made = new Around { at = eye, world = now, seed = seed, changes = changes, used = true };
-        IslandPlan.NearInWorld(seed, eye, IceSolidNear.AroundReach + 3000f, aroundIslands);
-        foreach (var p in aroundIslands) made.land.Add(new Vector3(p.centre.x, p.centre.y, p.half));
+        IceDrift.LandNear(seed, eye, IceSolidNear.AroundReach + 3000f, islands, made.land);
         made.seen = IceBreaks.SeenNow(seed, eye.x, IceSolidNear.AroundReach, now);
         IceDrift.Near(seed, eye, now, IceSolidNear.AroundReach, made.land, made.pieces, made.seen);
         around.Add(made);

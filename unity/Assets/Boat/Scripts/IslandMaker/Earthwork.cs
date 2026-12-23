@@ -17,6 +17,7 @@ public sealed class Earthwork
 
     public EarthworkKind kind;
     public Vector2 at, to;
+    public const float Ripple = 1.28f;
     public float radius, rim = 30f, level, depth = 4f, terrace = 0f, shore;
     public int terraces, seed;
 

@@ -1,0 +1,289 @@
+diff --git a/tools/sea-bench/Inputs/Program.cs b/tools/sea-bench/Inputs/Program.cs
+index 3b43c84e..58c9d933 100644
+--- a/tools/sea-bench/Inputs/Program.cs
++++ b/tools/sea-bench/Inputs/Program.cs
+@@ -24,6 +24,20 @@ public static class SeaInputs
+     static float Number(string name, float otherwise) => given.TryGetValue(name, out var v) ? float.Parse(v, CultureInfo.InvariantCulture) : otherwise;
+ 
+     public static int Main(string[] args)
++    {
++        if (args.Length < 2 || args[0] != "many") return One(args);
++        foreach (var line in File.ReadLines(args[1]))
++        {
++            if (line.Trim().Length == 0) continue;
++            textures.Clear();
++            globals.Clear();
++            given.Clear();
++            One(line.Split('\t'));
++        }
++        return 0;
++    }
++
++    static int One(string[] args)
+     {
+         if (args.Length < 1)
+         {
+@@ -335,7 +349,7 @@ public static class SeaInputs
+         bake.Gathered();
+         var px = new float[n * n * 4];
+         for (int i = 0; i < n * n; i++)
+-            for (int c = 0; c < 4; c++) px[i * 4 + c] = ((bake.weather[i] >> (8 * c)) & 255u) / 255f;
++            for (int c = 0; c < 4; c++) px[i * 4 + c] = ((bake.drawn[i] >> (8 * c)) & 255u) / 255f;
+         Texture("_SeaStorms", n, n, 1, 4, "clamp", px);
+         Global("_SeaStormsRect", x0, z0, 1f / WeatherCells.MapSize, 1f);
+         float u = Mathf.Clamp((at.x - x0) / WeatherCells.MapSize * n - 0.5f, 0f, n - 1f), v = Mathf.Clamp((at.y - z0) / WeatherCells.MapSize * n - 0.5f, 0f, n - 1f);
+diff --git a/tools/sea-bench/bench.mjs b/tools/sea-bench/bench.mjs
+index 12717058..e6296563 100644
+--- a/tools/sea-bench/bench.mjs
++++ b/tools/sea-bench/bench.mjs
+@@ -7,6 +7,7 @@ import { Sequence, bearing, cloudsLaidOver, compile as compileSky, hazeLine, inp
+ import { camera, cameraPush, horizonRow, linearToRgb, looksOf, passProgram, png, toneNumbers } from '../sky-bench/lib.mjs';
+ import { FaceSide, ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, faces, foamShares, halves, lightToward, meanColour, shadowOver, shadowRect, skyLight, smallWaveStages } from './lib.mjs';
+ 
++export const material_ = () => material, seaDll = join(dirname(fileURLToPath(import.meta.url)), 'build/seainputs/seainputs.dll');
+ const here = dirname(fileURLToPath(import.meta.url));
+ const root = resolve(here, '../..');
+ const scripts = join(root, 'unity/Assets/Boat/Scripts');
+@@ -24,9 +25,9 @@ const newest = (folder, kind) => readdirSync(folder, { withFileTypes: true }).re
+ const shaderFile = /\.(shader|hlsl|compute|mjs)$/, codeFile = /\.(cs|csproj|props|targets)$/;
+ const kernels = [['spectrum', 'SmallWaves.compute', 'Spectrum'], ['stage', 'SmallWaves.compute', 'Step'], ['assemble', 'SmallWaves.compute', 'Assemble'], ['foam', 'SeaFoam.compute', 'Step'], ['torn', 'SeaFoam.compute', 'StepTorn']];
+ 
+-const spvOf = (keyword) => join(build, `spv${keyword ? `-${keyword}` : ''}`);
++export const spvOf = (keyword) => join(build, `spv${keyword ? `-${keyword}` : ''}`);
+ 
+-function compiled(t, keyword) {
++export function compiled(t, keyword) {
+   const out = spvOf(keyword), stamp = join(out, 'reflects.json'), skyStamp = join(out, 'sky-reflects.json');
+   const sinceOf = (folders) => Math.max(...folders.map((f) => newest(f, shaderFile)));
+   const skySince = sinceOf([skyShaders, join(scripts, 'Air/Shaders'), join(scripts, 'World/Shaders'), here, join(here, '../sky-bench')]);
+@@ -73,7 +74,7 @@ const samplers = {
+   sampler_SeaDetail: 'repeat linear slanted', sampler_SeaSmall0: 'repeat linear slanted', sampler_BlitTexture: 'clamp linear',
+ };
+ 
+-class Steps extends Sequence {
++export class Steps extends Sequence {
+   constructor(folder, spv, textures = {}) {
+     super(folder, spv);
+     this.known = new Set(Object.keys(textures));
+@@ -109,7 +110,7 @@ class Steps extends Sequence {
+   }
+ }
+ 
+-const vec4Picture = (width, height, data) => ({ dims: 2, width, height, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', data });
++export const vec4Picture = (width, height, data) => ({ dims: 2, width, height, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', data });
+ 
+ function seaInputs(t, v, folder, skyFolder) {
+   const plain = join(here, 'build/seainputs'), dll = join(plain, 'seainputs.dll');
+@@ -132,7 +133,7 @@ function setsOfTheSky(reflects, sets) {
+   return Object.fromEntries(Object.entries(sets).filter(([name]) => read.has(name)));
+ }
+ 
+-function behindOf(t, reflects, spv, v, sky, sea, skyFolder, folder) {
++export function behindOf(t, reflects, spv, v, sky, sea, skyFolder, folder) {
+   const sets = setsOfTheSky(reflects, v.sets);
+   const skyOnly = Object.fromEntries(['_HazeGrey', '_Air', '_FogLook', '_StormMurk', '_RaysFaded', '_WorldShape', '_GreenFlash'].map((k) => [k, sea.globals[k]]));
+   const base = { ...sky.globals, ...skyOnly };
+@@ -178,7 +179,7 @@ function behindOf(t, reflects, spv, v, sky, sea, skyFolder, folder) {
+   return read();
+ }
+ 
+-function smallWaves(seq, reflects, globals, squares) {
++export function smallWaves(seq, reflects, globals, squares) {
+   const groups = [32, 32, 3];
+   seq.compute('spectrum', reflects.spectrum, { globals, images: { _Out: 'ping' }, groups });
+   let [from, to] = ['ping', 'pong'];
+diff --git a/tools/sea-bench/film.mjs b/tools/sea-bench/film.mjs
+new file mode 100644
+index 00000000..69552e62
+--- /dev/null
++++ b/tools/sea-bench/film.mjs
+@@ -0,0 +1,104 @@
++// A film from a raft's deck, drawn without Unity by the sea bench's own passes: the sky at keys along a day (each a whole sky of the sky bench: clouds kept over many frames, probe, haze, shadows) laid one into the next, and the sea, its waves and the raft drawn anew each frame at its own moment. `node film.mjs <plan.json> <folder> keys|frames <part> <parts>`: plan { width, height, seed, x, z, yaw, pitch, fov, weather, looks, more, sets, cloudFrames, keys: [{ world, hour }], frames: [{ world, key }] }, key a number between two of the keys.
++import { execFileSync } from 'node:child_process';
++import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
++import { join, resolve } from 'node:path';
++import { Steps, behindOf, compiled, material_, seaDll, smallWaves, spvOf, vec4Picture } from './bench.mjs';
++import { inputs as skyInputs, lookOf, tools } from '../sky-bench/bench.mjs';
++import { camera, linearToRgb, png, toneNumbers } from '../sky-bench/lib.mjs';
++import { ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals } from './lib.mjs';
++
++const [planFile, folderAsked, what, part = '0', parts = '1'] = process.argv.slice(2);
++const plan = JSON.parse(readFileSync(planFile, 'utf8')), folder = resolve(folderAsked), t = tools();
++const mine = (list) => list.map((v, i) => ({ ...v, i })).filter((v) => v.i % Number(parts) === Number(part));
++const skyWeather = plan.weather.split(',').filter((p) => p && !/^(wind|loose)=/.test(p)).join(',');
++const skyOf = (k) => skyInputs(t, { seed: plan.seed, world: k.world.toFixed(2), hour: k.hour.toFixed(4), x: plan.x, z: plan.z, eye: '1.7', weather: skyWeather, looks: plan.looks, month: plan.month ?? '' });
++const cam = camera({ yaw: plan.yaw, pitch: plan.pitch, fov: plan.fov, width: plan.width, height: plan.height });
++
++function seaMany(jobs, tag) {
++  const lines = jobs.map((j) => [j.into, `sky=${j.sky}`, `material=${material_()}`, `seed=${plan.seed}`, `world=${j.world}`, `hour=${j.hour}`, `x=${plan.x}`, `z=${plan.z}`, 'eye=1.7', `yaw=${plan.yaw}`, `weather=${plan.weather}`, 'foam=held', 'foam-seconds=0', ...Object.entries(plan.more).map(([k, v]) => `${k}=${v}`)].join('\t'));
++  const list = join(folder, `many-${tag}.txt`);
++  writeFileSync(list, lines.join('\n') + '\n');
++  execFileSync(t.dotnet, [seaDll, 'many', list], { env: t.env, stdio: ['ignore', 'ignore', 'inherit'] });
++}
++
++mkdirSync(folder, { recursive: true });
++const keyJson = (i) => join(folder, 'keys', `${i}.json`);
++if (what === 'keys') {
++  mkdirSync(join(folder, 'keys'), { recursive: true });
++  const todo = mine(plan.keys).filter((k) => !existsSync(keyJson(k.i)));
++  for (const k of todo) {
++    const began = Date.now(), skyFolder = skyOf(k), into = join(folder, `k${k.i}`);
++    seaMany([{ into, sky: skyFolder, world: k.world, hour: k.hour }], `k${part}`);
++    const sky = JSON.parse(readFileSync(join(skyFolder, 'inputs.json'), 'utf8')), sea = JSON.parse(readFileSync(join(into, 'sea.json'), 'utf8'));
++    const reflects = compiled(t, sky.keyword);
++    const v = { ...plan, frames: plan.cloudFrames, sets: plan.sets };
++    const b = behindOf(t, reflects, spvOf(sky.keyword), v, sky, sea, skyFolder, join(folder, `run${part}`));
++    const { textures, ...rest } = sky;
++    writeFileSync(keyJson(k.i), JSON.stringify({ folder: b.folder, globals: b.globals, skyFolder, keyword: sky.keyword }));
++    rmSync(into, { recursive: true, force: true });
++    console.log(`key ${k.i} hour ${k.hour.toFixed(3)} in ${((Date.now() - began) / 1000).toFixed(1)} s`);
++  }
++} else {
++  const png0 = (i) => join(folder, 'frames', `${String(i).padStart(5, '0')}.png`);
++  mkdirSync(join(folder, 'frames'), { recursive: true });
++  const all = mine(plan.frames).filter((f) => !existsSync(png0(f.i)));
++  const keys = new Map(), key = (i) => {
++    if (!keys.has(i)) {
++      if (keys.size > 6) keys.delete(keys.keys().next().value);
++      const k = JSON.parse(readFileSync(keyJson(i), 'utf8')), f32 = (n) => new Float32Array(new Uint8Array(readFileSync(join(k.folder, n))).buffer);
++      keys.set(i, { ...k, sky: JSON.parse(readFileSync(join(k.skyFolder, 'inputs.json'), 'utf8')), pictures: { behind: f32('sky.f32'), probe: f32('probe.f32'), shadows: f32('shadow.f32') } });
++    }
++    return keys.get(i);
++  };
++  const lerp = (a, b, s) => (typeof a === 'number' && typeof b === 'number' ? a + (b - a) * s : Array.isArray(a) && Array.isArray(b) && a.length === b.length ? a.map((x, i) => lerp(x, b[i], s)) : a);
++  const mixed = (a, b, s) => Object.fromEntries(Object.keys(a).map((n) => [n, n in b ? lerp(a[n], b[n], s) : a[n]]));
++  const picture = (a, b, s) => (s === 0 ? a : a.map((x, i) => x + (b[i] - x) * s));
++  const batch = plan.batch ?? 12;
++  for (let at = 0; at < all.length; at += batch) {
++    const began = Date.now(), now = all.slice(at, at + batch), run = join(folder, `run${part}`);
++    const jobs = now.map((f) => {
++      const a = Math.min(Math.floor(f.key), plan.keys.length - 2), s = f.key - a, ka = plan.keys[a], kb = plan.keys[a + 1];
++      return { ...f, a, s, hour: ka.hour + (kb.hour - ka.hour) * s, sky: key(a).skyFolder, into: join(folder, `f${part}-${f.i}`) };
++    });
++    seaMany(jobs, `f${part}`);
++    const made = (Date.now() - began) / 1000;
++    const spv = spvOf(key(jobs[0].a).keyword), reflects = compiled(t, key(jobs[0].a).keyword);
++    const seas = jobs.map((j) => JSON.parse(readFileSync(join(j.into, 'sea.json'), 'utf8')));
++    const seq = new Steps(run, spv, { ...seas[0].textures, _CloudRegion: 1, _CloudRegion2: 1 });
++    for (const [name, tex] of Object.entries(seas[0].textures)) seq.texture(name, { ...tex, data: new Float32Array(readFileSync(join(jobs[0].into, tex.file)).buffer.slice(0)) });
++    const k0 = key(jobs[0].a);
++    for (const name of ['_CloudRegion', '_CloudRegion2']) seq.texture(name, { ...k0.sky.textures[name], path: join(k0.skyFolder, k0.sky.textures[name].file) });
++    seq.lines.push('storage ping 256 256 3 1 4 clamp nearest', 'storage pong 256 256 3 1 4 clamp nearest');
++    for (const i of [0, 1, 2]) seq.lines.push(`storage small${i} 256 256 1 9 4 repeat linear`);
++    for (let n = 0; n < jobs.length; n++) {
++      for (const name of ['lit', 'toned']) seq.target(`${name}${n}`, plan.width, plan.height);
++      seq.lines.push(`depth deep${n} ${plan.width} ${plan.height}`);
++    }
++    jobs.forEach((j, n) => {
++      const a = key(j.a), b = key(j.a + 1), sea = seas[n];
++      seq.texture(`behind${n}`, vec4Picture(plan.width, plan.height, picture(a.pictures.behind, b.pictures.behind, j.s)));
++      seq.texture(`probe${n}`, vec4Picture(ProbeSide * ProbeLevels, ProbeSide, picture(a.pictures.probe, b.pictures.probe, j.s)));
++      seq.texture(`shadows${n}`, vec4Picture(ShadowTexels, ShadowTexels, picture(a.pictures.shadows, b.pictures.shadows, j.s)));
++      const behind = mixed(a.globals, b.globals, j.s), sky = mixed(a.sky.globals, b.sky.globals, j.s), eye = sea.globals._WorldSpaceCameraPos;
++      const sun = sea.globals._BenchSunLight.map((c) => c * behind._CloudShadowHere);
++      const g = { ...sky, ...sea.globals, ...behind, _MainLightColor: sun, ...lookOf(cam, eye, plan.width, plan.height), ...eyeGlobals(cam, eye, plan.width, plan.height), ...toneNumbers(readFileSync(resolve(t.root ?? '.', 'unity/Assets/Boat/Scripts/Sky/ToneCurve.cs'), 'utf8')), ...plan.sets };
++      smallWaves(seq, reflects, g, [0, 1, 2]);
++      for (const m of ['sea', 'raft']) for (const kind of ['vertices', 'triangles']) writeFileSync(join(run, `${m}${n}-${kind}.bin`), readFileSync(join(j.into, `${m}-${kind}.bin`)));
++      seq.lines.push(`mesh sea${n} sea${n}-vertices.bin sea${n}-triangles.bin`, `mesh raft${n} raft${n}-vertices.bin raft${n}-triangles.bin`);
++      seq.step('whole.vert.spv', 'behind', reflects.behind, { globals: g, outputs: [`lit${n}`], images: { _BenchBehind: `behind${n}` } });
++      seq.step('sea.vert.spv', 'sea', reflects.sea, {
++        globals: g, outputs: [`lit${n}`], depth: `deep${n}`, draw: { mesh: `sea${n}`, count: sea.globals._BenchTriangles[0] },
++        images: { _BenchProbe: `probe${n}`, _CloudShadowTex: `shadows${n}`, _SeaSmall0: 'small0', _SeaSmall1: 'small1', _SeaSmall2: 'small2', _CameraOpaqueTexture: `behind${n}` },
++      });
++      seq.step('near.vert.spv', 'near', reflects.near, { globals: { ...g, _BenchGround: 0 }, outputs: [`lit${n}`], depth: `deep${n}`, draw: { mesh: `raft${n}`, count: sea.globals._BenchRaft[0] } });
++      seq.step('tone.vert.spv', 'tone', reflects.tone, { globals: g, outputs: [`toned${n}`], images: { _BlitTexture: `lit${n}` } });
++      seq.lines.push(`save toned${n} toned${n}.f32`);
++    });
++    seq.run(t);
++    jobs.forEach((j, n) => {
++      writeFileSync(png0(j.i), png(plan.width, plan.height, linearToRgb(seq.read(`toned${n}.f32`), plan.width, plan.height)));
++      rmSync(j.into, { recursive: true, force: true });
++    });
++    console.log(`frames ${jobs[0].i} to ${jobs.at(-1).i} in ${((Date.now() - began) / 1000).toFixed(1)} s (inputs ${made.toFixed(1)})`);
++  }
++}
+diff --git a/tools/sky-bench/Inputs/Program.cs b/tools/sky-bench/Inputs/Program.cs
+index f8ba5108..e7179697 100644
+--- a/tools/sky-bench/Inputs/Program.cs
++++ b/tools/sky-bench/Inputs/Program.cs
+@@ -361,7 +361,7 @@ public static class Program
+         bake.Begin(seed, x0, z0, texel, drift, systems);
+         bake.Rows(0, n, everywhere, HeldWeather.InPatches);
+         bake.Gathered();
+-        Packed("_CloudRegion", bake.weather, n);
++        Packed("_CloudRegion", bake.drawn, n);
+         Packed("_CloudRegion2", bake.sheets, n);
+         const int cells = WeatherMapBake.CeilingCells * WeatherMapBake.CeilingCells;
+         float[] share = new float[cells], across = new float[cells], into = new float[cells];
+@@ -372,11 +372,11 @@ public static class Program
+         if (fluff)
+         {
+             var overcast = new byte[cells];
+-            WeatherMapBake.GatherOvercast(bake.weather, overcast);
++            WeatherMapBake.GatherOvercast(bake.drawn, overcast);
+             WeatherMapBake.Plain(bake.tops, bake.storm, bake.rain, overcast, share, across, plain);
+         }
+         float[] damp = new float[cells], shown = new float[cells * 4];
+-        WeatherMapBake.Damp(bake.weather, bake.sheets, !fluff, damp);
++        WeatherMapBake.Damp(bake.drawn, bake.sheets, !fluff, damp);
+         Global("_CloudRoof", WeatherMapBake.Shown(into, plain, damp, Sky.DefaultCloudBase, Sky.DefaultCloudTop, 5350f, shown));
+         Texture("_CloudCeilings", 2, WeatherMapBake.CeilingCells, WeatherMapBake.CeilingCells, 1, 1, 4, "clamp", "nearest", shown);
+         if (needs != null) Texture("_CloudNeeds", 2, needs.cells, needs.cells, 1, 1, 4, "repeat", "nearest", needs.needs);
+diff --git a/tools/sky-bench/host.c b/tools/sky-bench/host.c
+index 2152d9ad..ac306db6 100644
+--- a/tools/sky-bench/host.c
++++ b/tools/sky-bench/host.c
+@@ -4,13 +4,13 @@
+ #include <stdlib.h>
+ #include <string.h>
+ 
+-#define MOST_IMAGES 128
++#define MOST_IMAGES 400
+ #define MOST_PASSES 16384
+ #define MOST_STEPS_A_SUBMIT 512
+ #define MOST_BINDS 48
+ #define MOST_OUTPUTS 4
+ #define MOST_PIPELINES 32
+-#define MOST_MESHES 8
++#define MOST_MESHES 64
+ #define MOST_SAMPLERS 16
+ #define VERTEX_FLOATS 8
+ 
+diff --git a/unity/Assets/Boat/Scripts/Sky/WeatherMapBake.cs b/unity/Assets/Boat/Scripts/Sky/WeatherMapBake.cs
+index 053a1476..46c0618c 100644
+--- a/unity/Assets/Boat/Scripts/Sky/WeatherMapBake.cs
++++ b/unity/Assets/Boat/Scripts/Sky/WeatherMapBake.cs
+@@ -8,7 +8,7 @@ public sealed class WeatherMapBake
+     public const int Texels = 128, CeilingCells = 32, CeilingReach = 3, TexelsACeiling = Texels / CeilingCells;
+     public const float TowersBroad = 1.6f;
+ 
+-    public readonly uint[] weather = new uint[Texels * Texels], sheets = new uint[Texels * Texels];
++    public readonly uint[] weather = new uint[Texels * Texels], drawn = new uint[Texels * Texels], sheets = new uint[Texels * Texels];
+     public readonly byte[] storms = new byte[Texels * Texels];
+     public readonly byte[] tops = new byte[CeilingCells * CeilingCells], storm = new byte[CeilingCells * CeilingCells], rain = new byte[CeilingCells * CeilingCells];
+     public readonly WeatherCells.Systems systems = new();
+@@ -52,6 +52,7 @@ public sealed class WeatherMapBake
+                 var xz = new Vector2(x0 + (i + 0.5f) * texel, z0 + (j + 0.5f) * texel);
+                 var l = (forced is { } f ? forcedAt(f, xz, seed) : WeatherCells.At(seed, xz, drift, systems)).Seen;
+                 weather[j * Texels + i] = Weather(l);
++                drawn[j * Texels + i] = Drawn(l);
+                 sheets[j * Texels + i] = Sheets(l);
+             }
+     }
+@@ -62,12 +63,14 @@ public sealed class WeatherMapBake
+         Array.Clear(tops, 0, tops.Length);
+         Array.Clear(storm, 0, storm.Length);
+         Array.Clear(rain, 0, rain.Length);
+-        Gather(weather, sheets, tops, storm, rain);
++        Gather(drawn, sheets, tops, storm, rain);
+     }
+ 
+     public static uint Weather(WeatherCells.Local seen) => Packed(B(seen.humidity), B(seen.tops), B(seen.Dark), B(seen.overcast));
+ 
+-    public static uint Sheets(WeatherCells.Local seen) => Packed(B(seen.high), B(seen.mid), B(seen.rainSheet), B(seen.stratus));
++    public static uint Drawn(WeatherCells.Local seen) => Packed(B(seen.humidity), B(seen.tops), B(Mathf.Max(seen.Dark, Showers.Darkness * seen.shower)), B(seen.overcast));
++
++    public static uint Sheets(WeatherCells.Local seen) => Packed(B(seen.high), B(seen.mid), B(seen.rainSheet - Showers.Heavy * seen.shower), B(seen.stratus));
+ 
+     public static byte B(float v) => (byte)(Mathf.Clamp01(v) * 255f);
+ 

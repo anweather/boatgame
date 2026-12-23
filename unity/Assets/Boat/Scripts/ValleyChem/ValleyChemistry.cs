@@ -6,7 +6,7 @@ using Chem;
 using UnityEngine;
 using CellWorld = Chem.World;
 
-// The valley isle as a chemistry world (I26a, D41): the game's chemistry rules over the isle's cells (ValleyCells), every chunk asleep as it is made, world metres turned to the isle's cells around IslandPlan.ValleyCentre, and a step that wakes the chunks near the players (the core's ChunkPlanner) and then steps the world once, whole or a part at a time (StepOne, I32): the plan, each chunk the waking unpacks and each it switches on or off, one a part, then the core's slices of the tick, so the first wake's 81 chunks and a woken chunk's catch-up are not one frame, and a tick a part at a time is the tick whole. The valley's own reach, twice the core's (the user, 2026-12-05): a chunk wakes within 4 chunks of a player (about 400 m) and stays awake to 6 (about 580 m); sim.json is not changed. Fire keeps chunks awake (the user, 2026-12-06): past the keep a chunk still changing stays awake and wakes the neighbour its edge burns into, the nearest FireKeepsChunks of them at most, each for sim.json's lingerTicks (5 minutes); beyond the cap a fire freezes until someone comes back. A deed (Light, Wet, DouseAll) notes the chunks it touched for the look. Only the host or a lone player steps it (SteppedHere, I26c), every chance site counted (D23: DiceSites 0, the dice' stream untouched). The 5e game's own weather (its rain, storms and meteor showers) never acts on the valley: its calm lasts for ever, so the cells change only by what is done to them. Past 4 m/s the wind throws embers (I36): on a counted share of ticks rising with its speed, one flies from a burning cell of the downwind front, picked by the core's counted chance, and lands further ahead the stronger the wind, lighting the grass or brush it falls on as a spot of its own. The isle reads the world's warmth (W22, D57): before each tick's plan its thin water freezes or thaws and its snow melts by the air's temperature over each chunk (CellWarmth, from Warmth.Air at Where, the isle's own place unless a test moves it, and HomeHour, which play hands in), so the valley at home never freezes and the same isle by the ice wall does.
+// The valley isle as a chemistry world (I26a, D41): the game's chemistry rules over the isle's cells (ValleyCells), every chunk asleep as it is made, world metres turned to the isle's cells around IslandPlan.ValleyCentre, and a step that wakes the chunks near the players (the core's ChunkPlanner) and then steps the world once, whole or a part at a time (StepOne, I32): the plan, each chunk the waking unpacks and each it switches on or off, one a part, then the core's slices of the tick, so the first wake's 81 chunks and a woken chunk's catch-up are not one frame, and a tick a part at a time is the tick whole. The valley's own reach, twice the core's (the user, 2026-12-05): a chunk wakes within 4 chunks of a player (about 400 m) and stays awake to 6 (about 580 m); sim.json is not changed. Fire keeps chunks awake (the user, 2026-12-06): past the keep a chunk still changing stays awake and wakes the neighbour its edge burns into, the nearest FireKeepsChunks of them at most, each for sim.json's lingerTicks (5 minutes); beyond the cap a fire freezes until someone comes back. A deed (Light, Wet, DouseAll) notes the chunks it touched for the look. Only the host or a lone player steps it (SteppedHere, I26c), every chance site counted (D23: DiceSites 0, the dice' stream untouched). The 5e game's own weather (its rain, storms and meteor showers) never acts on the valley: its calm lasts for ever, so the cells change only by what is done to them. Past 4 m/s the wind throws embers (I36): on a counted share of ticks rising with its speed, one flies from a burning cell of the downwind front, picked by the core's counted chance, and lands further ahead the stronger the wind, lighting the grass or brush it falls on as a spot of its own. The isle reads the world's warmth (W22, D57): before each tick's plan its thin water freezes or thaws and its snow melts by the air's temperature over each chunk (CellWarmth, from Warmth.Air at Where, the isle's own place unless a test moves it, and HomeHour, which play hands in), so the valley at home never freezes and the same isle by the ice wall does. The fire knows the slope and the hour (#1621): after the plan the cells above a burning one are owed their uphill share (UphillFire, Part.Climb), and the grass is dry or lush by its place and by the isle's water at HomeHour under the fog and rain handed in (GrassWater, WeatherAgo), an awake chunk's grass made again a chunk a tick when that moves and a waking chunk's before it is switched on (GrassByHour, Part.Grass).
 public sealed class ValleyChemistry
 {
     public static readonly string[] RuleFiles = { "materials.json", "reactions.json", "sim.json", "elements.json", "spells.json", "groups.json" };
@@ -25,11 +25,13 @@ public sealed class ValleyChemistry
     public ValleyChemistry(Rules rules, ValleyCells cells, uint seed = Seed)
     {
         if (rules == null) throw new ArgumentNullException(nameof(rules));
-        this.cells = cells ?? throw new ArgumentNullException(nameof(cells));
+        this.cells = cells?.Own() ?? throw new ArgumentNullException(nameof(cells));
         world = new CellWorld(rules, cells.W, cells.H, seed);
-        world.MakeFrom(cells);
+        world.MakeFrom(this.cells);
         world.SetAllActive(false);
         Warmed = new CellWarmth(world, DegreesOf);
+        Uphill = new UphillFire(world, this.cells);
+        Hourly = new GrassByHour(world, this.cells);
     }
 
     public static Rules ReadRules(string folder) =>
@@ -53,7 +55,26 @@ public sealed class ValleyChemistry
 
     public CellWarmth Warmed { get; }
 
-    public Vector2 Where { get; set; } = IslandPlan.ValleyCentre;
+    public UphillFire Uphill { get; }
+
+    public GrassByHour Hourly { get; }
+
+    Vector2 where = IslandPlan.ValleyCentre;
+    GrassWater water;
+
+    public Vector2 Where
+    {
+        get => where;
+        set
+        {
+            if (where != value) water = null;
+            where = value;
+        }
+    }
+
+    public GrassWater Water => water ??= new GrassWater(where);
+
+    public Func<float, (float fog, float rain)> WeatherAgo { get; set; }
 
     public float HomeHour { get; set; } = Warmth.HomeHour;
 
@@ -93,7 +114,7 @@ public sealed class ValleyChemistry
     public int DiceSites() => DiceSites(world.Rules);
 
     public const int LightReach = 1, MeadowReach = 40;
-    public const string Fire = "fire", Water = "water";
+    public const string Fire = "fire", Poured = "water";
 
     readonly HashSet<(int cx, int cy)> touched = new HashSet<(int cx, int cy)>();
 
@@ -126,7 +147,7 @@ public sealed class ValleyChemistry
             for (int dx = -reach; dx <= reach; dx++)
             {
                 if (dx * dx + dy * dy > reach * reach || !world.IsActiveAt(x + dx, y + dy)) continue;
-                world.Apply(x + dx, y + dy, Water, power);
+                world.Apply(x + dx, y + dy, Poured, power);
                 Touch(x + dx, y + dy);
                 wet++;
             }
@@ -144,7 +165,7 @@ public sealed class ValleyChemistry
         }
         foreach (var (x, y) in burning)
         {
-            world.Apply(x, y, Water);
+            world.Apply(x, y, Poured);
             Touch(x, y);
         }
         return burning.Count;
@@ -176,7 +197,7 @@ public sealed class ValleyChemistry
         return true;
     }
 
-    public enum Part { Plan, Unpack, Switch, CatchUp, Begin, Slice }
+    public enum Part { Plan, Climb, Unpack, Grass, Switch, CatchUp, Begin, Slice }
 
     readonly List<ChunkSwitch> switches = new List<ChunkSwitch>();
     readonly List<(int cx, int cy)> unpacks = new List<(int cx, int cy)>();
@@ -189,7 +210,7 @@ public sealed class ValleyChemistry
 
     public bool Busy => planned || world.TickInProgress || world.CatchUpPending;
 
-    public Part Coming => !Busy ? Part.Plan : unpackAt < unpacks.Count ? Part.Unpack : world.CatchUpPending ? Part.CatchUp : switchAt < switches.Count ? Part.Switch : world.TickInProgress ? Part.Slice : Part.Begin;
+    public Part Coming => !Busy ? Part.Plan : Uphill.Climbing ? Part.Climb : unpackAt < unpacks.Count ? Part.Unpack : Hourly.Waiting > 0 ? Part.Grass : world.CatchUpPending ? Part.CatchUp : switchAt < switches.Count ? Part.Switch : world.TickInProgress ? Part.Slice : Part.Begin;
 
     public int Waking => unpacks.Count - unpackAt + switches.Count - switchAt;
 
@@ -199,6 +220,12 @@ public sealed class ValleyChemistry
         {
             case Part.Plan:
                 Plan(players);
+                return false;
+            case Part.Climb:
+                Uphill.Climb();
+                return false;
+            case Part.Grass:
+                Hourly.MakeOne();
                 return false;
             case Part.Unpack:
                 var (cx, cy) = unpacks[unpackAt++];
@@ -283,7 +310,6 @@ public sealed class ValleyChemistry
 
     public const float EmberWind = HalfWind, EmberWindSpan = 72f;
     public const int EmberCellsPerMetre = 2;
-    public const string Brush = "brush";
 
     int owedEmbers;
     readonly Dictionary<int, (int ahead, int x, int y)> front = new Dictionary<int, (int ahead, int x, int y)>();
@@ -344,7 +370,7 @@ public sealed class ValleyChemistry
         EmbersThrown++;
         if (!world.IsActiveAt(lx, ly)) return;
         var lands = world.At(lx, ly);
-        if (lands.Fire > 0 || !(ValleyCells.IsGrass(lands.T) || lands.T == Brush)) return;
+        if (lands.Fire > 0 || !ValleyCells.Burns(lands.T)) return;
         world.Apply(lx, ly, Fire, 1, -1, false);
         if (world.At(lx, ly).Fire <= 0) return;
         Touch(lx, ly);
@@ -362,6 +388,7 @@ public sealed class ValleyChemistry
         switches.Clear();
         unpacks.Clear();
         unpacking.Clear();
+        Hourly.Clear();
         switchAt = unpackAt = 0;
         planned = true;
         if (players != null)
@@ -369,12 +396,18 @@ public sealed class ValleyChemistry
         if (near.Count == 0)
         {
             if (Awake > 0) world.SetAllActive(false);
+            Uphill.Begin();
             return;
         }
+        Water.At(HomeHour, WeatherAgo);
+        cells.HourWetness = Water.Wetness;
+        Uphill.Begin();
+        Hourly.NextInTurn();
         switches.AddRange(planner.Plan(world, near));
         foreach (var s in switches)
         {
             if (!s.Active || !world.HasChunk(s.CX, s.CY) || world.IsActive(s.CX, s.CY)) continue;
+            Hourly.Waking(s.CX, s.CY);
             for (int dy = -1; dy <= 1; dy++)
                 for (int dx = -1; dx <= 1; dx++)
                 {

@@ -202,4 +202,24 @@ public class GroundWorksTests
         Assert.Greater(wall, 1.5f);
         Assert.Greater(g.Scatter().stones.Count, TestGroundScatter.Make().stones.Count / 2);
     }
+
+    [Test]
+    public void ATurnedPlotLiesAsItsBuildingDoes()
+    {
+        foreach (float turn in new[] { 0f, 35f, 90f, 215f })
+        {
+            var pad = new EarthPad(new Vector2(12f, -7f), 10f, 4f, turn, 3f);
+            Vector3 right = Quaternion.Euler(0f, turn, 0f) * Vector3.right, back = Quaternion.Euler(0f, turn, 0f) * Vector3.forward;
+            Vector2 Off(float a, float b) => pad.centre + new Vector2(right.x, right.z) * a + new Vector2(back.x, back.z) * b;
+            Assert.IsTrue(pad.Holds(Off(4.9f, 1.9f)), $"its corner, turned {turn}");
+            Assert.IsFalse(pad.Holds(Off(4.9f, 2.1f)), $"past its back, turned {turn}");
+            Assert.IsFalse(pad.Holds(Off(-5.1f, 0f)), $"past its side, turned {turn}");
+            Assert.IsTrue(pad.Holds(Off(-5.9f, 0f), 1f));
+            Assert.AreEqual(5f, pad.Outside(Off(8f, -6f)), 1e-3f, "off its corner");
+            Assert.AreEqual(-2f, pad.Outside(pad.centre), 1e-3f);
+            Assert.Less((pad.World(pad.Local(Off(3f, 9f))) - Off(3f, 9f)).magnitude, 1e-3f);
+            Assert.Less((pad.Corner(2) - Off(5f, 2f)).magnitude, 1e-3f);
+            Assert.Less((pad.Corner(0) - Off(-5f, -2f)).magnitude, 1e-3f);
+        }
+    }
 }

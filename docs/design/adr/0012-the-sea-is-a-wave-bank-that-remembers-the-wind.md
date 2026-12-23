@@ -1,6 +1,6 @@
 # D12. The sea is a wave set that remembers the wind (2026-11-14)
 
-**Status:** Proposed (step 1 built, steps 2 and 5 a first pass; see "As built")
+**Status:** Accepted (in force: the game's sea is this wave set; what is built of each step is in "As built")
 
 - **Decision:** the open sea (D3) is a fixed **wave set**: for a seed, the
   same waves for ever, each with its own way, length and phase. The weather
