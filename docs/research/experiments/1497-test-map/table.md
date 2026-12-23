@@ -1,4 +1,4 @@
-85 long classes measured; 1483 first-parent commits on develop since 2026-11-22.
+93 long classes measured; 1363 first-parent commits on develop since 2026-11-22T23:00.
 
 | class | project | s | tests passed/failed/skipped | game files run | game files the picker gives it | misses | over-picks | pass record misses |
 |---|---|---|---|---|---|---|---|---|
@@ -33,7 +33,10 @@
 | GorgeTests | Tests.Islandmaker | 106 | 5/0/0 | 18 | 288 | 5 | 270 | 0 |
 | GreatStormTests | Tests.Sky | 29 | 3/0/0 | 76 | 152 | 47 | 114 | 40 |
 | GrownDressingTests | Tests.Integration.Islands | 21 | 27/0/0 | 31 | 289 | 6 | 258 | 0 |
+| GrownExtentEverySeedTests (picked as GrownExtentTests) | Tests.Landplan | 33 | 3/0/0 | 11 | 78 | 5 | 68 | 1 |
+| GrownHillPathEverySeedTests (picked as GrownHillPathTests) | Tests.Landplan | 29 | 7/0/0 | 18 | 78 | 8 | 61 | 1 |
 | GrownHillPathTests | Tests.Landplan | 6 | 1/0/0 | 16 | 78 | 8 | 63 | 1 |
+| GrownHomeEverySeedTests (picked as GrownHomeTests) | Tests.Landplan | 113 | 19/0/0 | 11 | 78 | 5 | 68 | 1 |
 | HomeWindTests | Tests.Sky | 122 | 1/0/0 | 67 | 123 | 47 | 95 | 40 |
 | HullDriftTests | Tests.Boats | 255 | 4/0/0 | 47 | 367 | 6 | 320 | 0 |
 | IslandSeedsTests | Tests.Landplan | 129 | 1/0/0 | 97 | 285 | 8 | 188 | 0 |
@@ -66,9 +69,11 @@
 | ShipAccessTests | Tests.Islandmaker | 79 | 4/0/0 | 82 | 288 | 6 | 206 | 0 |
 | ShipFireTests | Tests.Boats | 59 | 6/0/0 | 27 | 335 | 6 | 309 | 0 |
 | ShipFloodTests | Tests.Boats | 21 | 1/0/0 | 29 | 367 | 6 | 338 | 0 |
+| ShipInAStormTests | Tests.Ship | 4006 | 5/0/0 | 48 | 368 | 7 | 320 | 0 |
 | ShipOarsTests | Tests.Boats | 402 | 4/0/0 | 47 | 367 | 6 | 320 | 0 |
 | ShipPlanTests | Tests.Boats | 948 | 1/0/0 | 47 | 367 | 6 | 320 | 0 |
 | ShipSailsTests | Tests.Boats | 2187 | 2/0/0 | 47 | 367 | 6 | 320 | 0 |
+| ShipSinkTests | Tests.Ship | 14 | 2/0/0 | 29 | 368 | 6 | 339 | 0 |
 | ShipSpeedTests | Tests.Boats | 404 | 1/0/0 | 47 | 367 | 6 | 320 | 0 |
 | SiteTests | Tests.Islandmaker | 54 | 5/0/0 | 15 | 288 | 5 | 273 | 0 |
 | StormDiscTests | Tests.Sky | 5 | 1/0/0 | 65 | 79 | 53 | 59 | 40 |
@@ -85,21 +90,24 @@
 | WaysTests | Tests.Islandmaker | 45 | 8/0/0 | 79 | 288 | 6 | 209 | 0 |
 | WeatherKindTests | Tests.Sky | 28 | 1/0/0 | 67 | 164 | 45 | 135 | 38 |
 | WeatherTests | Tests.Sky | 58 | 3/0/0 | 68 | 152 | 46 | 122 | 39 |
+| WheelOrdersTests | Tests.Boats | 470 | 3/0/0 | 47 | 367 | 6 | 320 | 0 |
+| WheelTests | Tests.Boats | 18 | 1/0/0 | 32 | 335 | 7 | 304 | 0 |
+| WhichSeaTests | Tests.Boats | 599 | 1/0/0 | 49 | 367 | 7 | 318 | 0 |
 | WhirlpoolTests | Tests.Sea | 329 | 8/0/0 | 37 | 335 | 8 | 300 | 1 |
 | WorldWrapTests | Tests.Sky | 73 | 3/0/0 | 67 | 150 | 46 | 121 | 39 |
 
 ## Picked by a name that runs no long test (6)
 
-- GrownExtentTests (`core/Tests.Landplan/GrownExtentTests.cs`): `class == GrownExtentTests` runs no test; the file's long tests are in a subclass, a name the picker does not know, so a round that picks it runs nothing and records a pass
-- GrownHomeTests (`core/Tests.Landplan/GrownHomeTests.cs`): `class == GrownHomeTests` runs no test; the file's long tests are in a subclass, a name the picker does not know, so a round that picks it runs nothing and records a pass
+- GrownExtentTests (`core/Tests.Landplan/GrownExtentTests.cs`): `class == GrownExtentTests` runs no test; the file's long tests are in GrownExtentEverySeedTests, a name the picker does not know, so a round that picks it runs nothing and records a pass
+- GrownHomeTests (`core/Tests.Landplan/GrownHomeTests.cs`): `class == GrownHomeTests` runs no test; the file's long tests are in GrownHomeEverySeedTests, a name the picker does not know, so a round that picks it runs nothing and records a pass
 - StreetBedsTests (`core/Tests.Islandmaker/StreetBedsTests.cs`): `class == StreetBedsTests` runs no test; harmless, the file's long tests are in StreetBedsCityTests, which the picker names too
 - TerraceAlongTests (`core/Tests.Islandmaker/TerraceStairFitTests.cs`): `class == TerraceAlongTests` runs no test; harmless, the file's long tests are in TerraceStairFitCityTests, which the picker names too
 - TerraceFlightsTests (`core/Tests.Islandmaker/TerraceFlightsTests.cs`): `class == TerraceFlightsTests` runs no test; harmless, the file's long tests are in TerraceFlightsCityTests, which the picker names too
 - TerraceStairFitTests (`core/Tests.Islandmaker/TerraceStairFitTests.cs`): `class == TerraceStairFitTests` runs no test; harmless, the file's long tests are in TerraceStairFitCityTests, which the picker names too
 
-## Misses: a file the class runs whose change alone would not pick it (1191)
+## Misses: a file the class runs whose change alone would not pick it (1242)
 
-- the stand-ins for Unity, `core/UnityMath/` (Color.cs, Mathf.cs, RuntimeInitialize.cs, Vector2.cs, Vector2Int.cs, Vector3.cs, Quaternion.cs, Matrix4x4.cs, Vector4.cs): 85 classes
+- the stand-ins for Unity, `core/UnityMath/` (Color.cs, Mathf.cs, RuntimeInitialize.cs, Vector2.cs, Vector2Int.cs, Vector3.cs, Quaternion.cs, Matrix4x4.cs, Vector4.cs): 93 classes
 - `core/Islands/BaysTool.cs` (used): IslandShoreTests (3 methods), IslandsKeptTests (1 methods)
 - `core/Islands/DoorPicture.cs` (used): IslandsKeptTests (1 methods)
 - `core/Islands/KindPicture.cs` (used): IslandsKeptTests (1 methods)
@@ -289,14 +297,14 @@
 - `unity/Assets/Boat/Scripts/Look/SwayPlan.cs` (used): IslandsKeptTests (1 methods)
 - `unity/Assets/Boat/Scripts/Look/ZoneFlora.cs` (used): IslandsKeptTests (1 methods)
 - `unity/Assets/Boat/Scripts/Look/ZoneShapes.cs` (used): IslandsKeptTests (1 methods)
-- `unity/Assets/Boat/Scripts/MadeIslands/HomeLaneFilled.cs` (a start-up filler): AfternoonStormsMeasureTests (1 methods), BirdTests (1 methods), BreakingCrestsTests (1 methods), CalmTests (1 methods), FogTests (1 methods), GreatStormTests (1 methods), GrownHillPathTests (1 methods), HomeWindTests (1 methods), PathEverySeedTests (1 methods), StormDiscTests (1 methods), StormPassTests (1 methods), StormTests (1 methods), WeatherKindTests (1 methods), WeatherTests (1 methods), WhirlpoolTests (1 methods), WorldWrapTests (1 methods)
+- `unity/Assets/Boat/Scripts/MadeIslands/HomeLaneFilled.cs` (a start-up filler): AfternoonStormsMeasureTests (1 methods), BirdTests (1 methods), BreakingCrestsTests (1 methods), CalmTests (1 methods), FogTests (1 methods), GreatStormTests (1 methods), GrownExtentEverySeedTests (1 methods), GrownHillPathEverySeedTests (1 methods), GrownHillPathTests (1 methods), GrownHomeEverySeedTests (1 methods), HomeWindTests (1 methods), PathEverySeedTests (1 methods), StormDiscTests (1 methods), StormPassTests (1 methods), StormTests (1 methods), WeatherKindTests (1 methods), WeatherTests (1 methods), WhirlpoolTests (1 methods), WorldWrapTests (1 methods)
 - `unity/Assets/Boat/Scripts/MadeIslands/NearestCity.cs` (used): AfternoonStormsMeasureTests (1 methods), CalmTests (1 methods), EditorNumbersTests (1 methods), FogTests (1 methods), GreatStormTests (1 methods), HomeWindTests (1 methods), StormDiscTests (1 methods), StormPassTests (1 methods), StormTests (1 methods), WeatherKindTests (1 methods), WeatherTests (1 methods), WorldWrapTests (1 methods)
 - `unity/Assets/Boat/Scripts/Patches/Patches.cs` (used): IslandsKeptTests (2 methods)
 - `unity/Assets/Boat/Scripts/Patches/PatchMaterial.cs` (used): IslandsKeptTests (2 methods)
 - `unity/Assets/Boat/Scripts/Patches/PatchPack.cs` (used): IslandsKeptTests (1 methods)
 - `unity/Assets/Boat/Scripts/Patches/PatchRules.cs` (used): IslandsKeptTests (7 methods)
 - `unity/Assets/Boat/Scripts/Patches/PatchThings.cs` (used): IslandsKeptTests (1 methods)
-- `unity/Assets/Boat/Scripts/Play/PlanFacesFilled.cs` (a start-up filler): AfternoonStormsMeasureTests (10 methods), BirdTests (1 methods), BoatFireTests (1 methods), CalmTests (11 methods), EditorNumbersTests (11 methods), FogTests (11 methods), GreatStormTests (11 methods), HomeWindTests (10 methods), MadeIslandsOutlineSeenTests (11 methods), MadeIslandStepsCostTests (11 methods), MastTests (2 methods), PatchFireTests (1 methods), PatchWeatherTests (1 methods), PlayedCrewTests (10 methods), RaftTests (1 methods), RamTests (1 methods), SailSideTests (1 methods), ShipFireTests (1 methods), StormDiscTests (3 methods), StormPassTests (10 methods), StormTests (10 methods), TillerTests (1 methods), WeatherKindTests (10 methods), WeatherTests (10 methods), WhirlpoolTests (14 methods), WorldWrapTests (10 methods)
+- `unity/Assets/Boat/Scripts/Play/PlanFacesFilled.cs` (a start-up filler): AfternoonStormsMeasureTests (10 methods), BirdTests (1 methods), BoatFireTests (1 methods), CalmTests (11 methods), EditorNumbersTests (11 methods), FogTests (11 methods), GreatStormTests (11 methods), HomeWindTests (10 methods), MadeIslandsOutlineSeenTests (11 methods), MadeIslandStepsCostTests (11 methods), MastTests (2 methods), PatchFireTests (1 methods), PatchWeatherTests (1 methods), PlayedCrewTests (10 methods), RaftTests (1 methods), RamTests (1 methods), SailSideTests (1 methods), ShipFireTests (1 methods), StormDiscTests (3 methods), StormPassTests (10 methods), StormTests (10 methods), TillerTests (1 methods), WeatherKindTests (10 methods), WeatherTests (10 methods), WheelTests (1 methods), WhirlpoolTests (14 methods), WorldWrapTests (10 methods)
 - `unity/Assets/Boat/Scripts/Sea/SeaDangers.cs` (a start-up filler): AfternoonStormsMeasureTests (2 methods), HomeWindTests (2 methods), StormDiscTests (2 methods), StormPassTests (2 methods), StormTests (2 methods)
 - `unity/Assets/Boat/Scripts/Sky/AfternoonStorms.cs` (used): IslandsKeptTests (1 methods)
 - `unity/Assets/Boat/Scripts/Sky/Calm.cs` (used): IslandsKeptTests (5 methods)
@@ -328,7 +336,7 @@
 - `unity/Assets/Boat/Scripts/Talk/TalkWords.cs` (used): IslandsKeptTests (1 methods)
 - `unity/Assets/Boat/Scripts/Talk/Townsfolk.cs` (used): IslandsKeptTests (1 methods)
 
-## Pass record misses: a file the class runs that its hash leaves out (655)
+## Pass record misses: a file the class runs that its hash leaves out (658)
 
 - `core/Islands/BaysTool.cs` (used): IslandShoreTests, IslandsKeptTests
 - `core/Islands/DoorPicture.cs` (used): IslandsKeptTests
@@ -513,7 +521,7 @@
 - `unity/Assets/Boat/Scripts/Look/SwayPlan.cs` (used): IslandsKeptTests
 - `unity/Assets/Boat/Scripts/Look/ZoneFlora.cs` (used): IslandsKeptTests
 - `unity/Assets/Boat/Scripts/Look/ZoneShapes.cs` (used): IslandsKeptTests
-- `unity/Assets/Boat/Scripts/MadeIslands/HomeLaneFilled.cs` (a start-up filler): AfternoonStormsMeasureTests, BirdTests, BreakingCrestsTests, CalmTests, FogTests, GreatStormTests, GrownHillPathTests, HomeWindTests, PathEverySeedTests, StormDiscTests, StormPassTests, StormTests, WeatherKindTests, WeatherTests, WhirlpoolTests, WorldWrapTests
+- `unity/Assets/Boat/Scripts/MadeIslands/HomeLaneFilled.cs` (a start-up filler): AfternoonStormsMeasureTests, BirdTests, BreakingCrestsTests, CalmTests, FogTests, GreatStormTests, GrownExtentEverySeedTests, GrownHillPathEverySeedTests, GrownHillPathTests, GrownHomeEverySeedTests, HomeWindTests, PathEverySeedTests, StormDiscTests, StormPassTests, StormTests, WeatherKindTests, WeatherTests, WhirlpoolTests, WorldWrapTests
 - `unity/Assets/Boat/Scripts/MadeIslands/NearestCity.cs` (used): AfternoonStormsMeasureTests, CalmTests, EditorNumbersTests, FogTests, GreatStormTests, HomeWindTests, StormDiscTests, StormPassTests, StormTests, WeatherKindTests, WeatherTests, WorldWrapTests
 - `unity/Assets/Boat/Scripts/Patches/Patches.cs` (used): IslandsKeptTests
 - `unity/Assets/Boat/Scripts/Patches/PatchMaterial.cs` (used): IslandsKeptTests
@@ -551,23 +559,26 @@
 - `unity/Assets/Boat/Scripts/Talk/TalkWords.cs` (used): IslandsKeptTests
 - `unity/Assets/Boat/Scripts/Talk/Townsfolk.cs` (used): IslandsKeptTests
 
-## The month: 1483 commits, 301 of them ran everything
+## The month: 1363 commits, 293 of them ran everything
 
-- long class runs the picker asked for: 12219; the map of what ran would have asked for: 12454
-- over-picked: 2225.6 minutes in the month (the classes' times here), 1.9 a commit that did not run everything
-- class runs the map would have asked for and the picker did not: 968
+- long class runs the picker asked for: 12854; the map of what ran would have asked for: 13026
+- over-picked: 3246.9 minutes in the month (the classes' times here), 3.0 a commit that did not run everything
+- class runs the map would have asked for and the picker did not: 967
 
 | class | commits it was over-picked in | minutes |
 |---|---|---|
+| ShipInAStormTests | 12 | 801.2 |
 | ShipSailsTests | 12 | 437.4 |
 | ShipPlanTests | 12 | 189.6 |
 | QuickRunTests | 12 | 171.4 |
 | BreakingCrestsTests | 12 | 126.2 |
+| WhichSeaTests | 12 | 119.8 |
 | OarsMakeWayTests | 12 | 114.4 |
+| WheelOrdersTests | 12 | 94.0 |
 | SeaAnchorTests | 12 | 87.6 |
 | ShipSpeedTests | 12 | 80.8 |
 | ShipOarsTests | 12 | 80.4 |
-| CityWallTests | 13 | 75.4 |
+| CityWallTests | 12 | 69.6 |
 | IslandShoreTests | 26 | 57.6 |
 | HullDriftTests | 12 | 51.0 |
 | WhirlpoolTests | 9 | 49.4 |
@@ -583,8 +594,8 @@
 | CityIslandsTests | 6 | 15.8 |
 | CityYardTests | 6 | 14.4 |
 | SailSideTests | 9 | 13.9 |
-| CrowdTests | 12 | 13.4 |
 | CityShoreTests | 6 | 12.6 |
+| CrowdTests | 11 | 12.3 |
 | CityOpenTests | 6 | 12.0 |
 | AfternoonStormsMeasureTests | 4 | 11.7 |
 | CityMajorsTests | 6 | 11.3 |
@@ -598,10 +609,10 @@
 | CityPlacesTests | 6 | 9.4 |
 | FogTests | 4 | 8.3 |
 | StormPassTests | 4 | 8.3 |
-| TalkCityTests | 13 | 8.2 |
 | HomeWindTests | 4 | 8.1 |
 | CityJoinsTests | 6 | 8.1 |
 | ShipAccessTests | 6 | 7.9 |
+| TalkCityTests | 12 | 7.6 |
 | CityHouseFormsTests | 6 | 7.4 |
 | EditorNumbersTests | 4 | 7.1 |
 | PatchWeatherTests | 9 | 7.0 |
@@ -610,10 +621,11 @@
 | FjordIslandTests | 9 | 6.2 |
 | CityThemesTests | 9 | 5.8 |
 | MadeIslandsMemoryTests | 8 | 5.7 |
-| PeopleCityTests | 12 | 5.2 |
+| GrownHomeEverySeedTests | 3 | 5.7 |
 | WorldWrapTests | 4 | 4.9 |
 | CityPlanTests | 6 | 4.8 |
 | CalmTests | 4 | 4.8 |
+| PeopleCityTests | 11 | 4.8 |
 | ValleyChemistryTests | 3 | 4.5 |
 | WaysTests | 6 | 4.5 |
 | PassageTests | 14 | 4.4 |
@@ -630,6 +642,8 @@
 | CityQuartersTests | 6 | 3.3 |
 | CityMainStreetTests | 6 | 2.8 |
 | GrownDressingTests | 8 | 2.8 |
+| ShipSinkTests | 12 | 2.8 |
+| WheelTests | 9 | 2.7 |
 | BoneVillageTests | 6 | 2.4 |
 | TownCoreTests | 6 | 2.2 |
 | CitySquaresWholeTests | 6 | 2.0 |
@@ -638,7 +652,9 @@
 | GreatStormTests | 4 | 1.9 |
 | WeatherKindTests | 4 | 1.9 |
 | MadeIslandsBackgroundTests | 5 | 1.8 |
+| GrownExtentEverySeedTests | 3 | 1.6 |
 | PlanExportTests | 6 | 1.6 |
+| GrownHillPathEverySeedTests | 3 | 1.4 |
 | IslandsKeptTests | 2 | 1.3 |
 | PathEverySeedTests | 3 | 0.7 |
 | BirdTests | 5 | 0.4 |

@@ -11,7 +11,7 @@ import { developTip } from '../../../tools/lib/branches.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const folder = path.join(root, 'docs/research/experiments/1497-test-map');
-const since = process.argv[2] ?? '2026-11-22';
+const since = process.argv[2] ?? '2026-11-22T23:00';
 const until = process.argv[3] ?? '2026-12-22T23:00';
 
 const ctx = load(root);
