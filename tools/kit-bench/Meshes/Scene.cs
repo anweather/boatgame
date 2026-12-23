@@ -246,7 +246,7 @@ public sealed class Scene : IScene
     public Scene(Ask ask, NewVillageScene newVillage = null)
     {
         this.ask = ask;
-        place = newVillage == null ? PlaceList.Find(ask.key) : new MadePlace(ask.key, () => new SettlementPlan(ask.key), () => newVillage) { glows = HomeVillageMade.Places[0].glows };
+        place = newVillage == null ? PlaceList.Find(ask.key) : new MadePlace(ask.key, () => new SettlementPlan(ask.key), () => newVillage) { glows = newVillage.Glows };
         plan = place.Plan;
         ground = newVillage ?? TestGrounds.Use(ask.key);
         if (Row)

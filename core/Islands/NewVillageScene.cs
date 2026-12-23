@@ -141,6 +141,8 @@ public sealed class NewVillageScene : ITestGround
         palette = new TestPalette(low * 0.85f, Color.Lerp(low, c(IslandGround.Mid), 0.5f), low, new Color(0.47f, 0.37f, 0.25f), new Color(0.6f, 0.52f, 0.38f), c(IslandGround.Beach) * 0.8f, new Color(0.5f, 0.55f, 0.45f), c(IslandGround.High), Color.white, c(IslandGround.Beach));
     }
 
+    public PlaceGlow[] Glows => HomeVillageMade.Places[0].glows;
+
     public string Key => "new-village";
     public float Size => laid == null ? 1600f : 2f * EveningDoorPlace.Half;
     public float Water => 0f;
