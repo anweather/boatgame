@@ -9,7 +9,7 @@ public static class Showers
 
     public const float FromHour = 12.5f, ToHour = 17.5f, DryDays = 0.2f, QuietMinutes = 30f;
     public const float LeastSeconds = 120f, MostSeconds = 300f, LeastRadius = 900f, MostRadius = 1500f;
-    public const float Grows = 120f, Begins = 60f, Ends = 60f, Shrinks = 90f, Drift = 8f, Edge = 500f;
+    public const float Grows = 120f, Begins = 80f, Ends = 80f, Shrinks = 90f, Drift = 8f, Edge = 650f;
     public const float Heavy = 1f, Darkness = 1f, Tall = 0.55f, Damp = 0.62f, SeenWithin = 30000f, OffLand = 500f, LooksForLand = 7000f;
     const float DryFrom = 0.3f, DryTo = 0.38f, DeckFrom = 0.8f, DeckTo = 0.9f, GreyFrom = 0.35f, GreyTo = 0.55f;
     const long DayKey = 1L << 14;
