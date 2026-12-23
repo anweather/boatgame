@@ -86,6 +86,25 @@ public sealed class CountryBone : HomesHand
 
     public override SettlementBuilding Building(HomesHouse h, int seed, string biome) => new(h.at, h.front, h.lot.wide, h.lot.deep, h.floor, h.lot.high, 0f, CountryBoneKit.Wall(biome), CityLooks.BoneTurf, false, false, seed, new SettlementHousehold(h.lot.form, h.lot.called, h.lot.part == HomesPart.Home, CottageTrade.Fisher, h.lot.standing, h.lot.People), VillageWalling.Plank, h.lot.kit);
 
+    public override void Mark(KitRecipe r, int seed)
+    {
+        r.Begin(KitPart.Beam, CityLooks.BoneIvory);
+        foreach (int side in new[] { -1, 1 })
+        {
+            var from = new Vector3(1.5f * side, -0.3f, 0f);
+            for (int k = 0; k < 6; k++)
+            {
+                float a = (k + 1f) / 6f;
+                var to = new Vector3(side * 1.5f * Mathf.Cos(a * 1.35f), HomesBrow.High * Mathf.Sin(a * 1.35f) / Mathf.Sin(1.35f), 0f);
+                float thick = Mathf.Lerp(0.46f, 0.2f, a);
+                r.Add(SolidShape.Box, CityLooks.BoneIvory, (from + to) * 0.5f, new Vector3(thick, (to - from).magnitude + 0.08f, thick * 1.3f), Quaternion.FromToRotation(Vector3.up, (to - from).normalized));
+                from = to;
+            }
+        }
+        r.Add(SolidShape.Box, CityLooks.OldOchre, new Vector3(0f, 4.3f, 0f), new Vector3(1.35f, 1.5f, 0.06f), Quaternion.identity);
+        r.Add(SolidShape.Box, CityLooks.BoneIvory, new Vector3(0f, 5.1f, 0f), new Vector3(2.1f, 0.14f, 0.14f), Quaternion.identity);
+    }
+
     public override float DoorOff(HomesHouse h) => h.lot.kit == CountryBoneKit.House ? BoneHouses.DoorOff(h.lot.wide, h.seed) : 0f;
 
     public override KitRecipe Piece(string type, int seed)

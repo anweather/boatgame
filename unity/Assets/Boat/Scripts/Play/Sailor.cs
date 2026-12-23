@@ -626,7 +626,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         float best = -1000f;
         on = null;
         for (int i = 0; i < n; i++)
-            if (hits[i].rigidbody == null && hits[i].point.y > best)
+            if (hits[i].rigidbody == null && hits[i].point.y > best && !HighFloors.Overhead(hits[i].collider, hits[i].point.y, p.y))
             {
                 best = hits[i].point.y;
                 on = hits[i].collider;

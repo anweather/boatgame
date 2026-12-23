@@ -73,6 +73,7 @@ public sealed class HomesLaid
     public readonly List<(Vector2[] line, float half)> yards = new();
     public readonly List<string> faults = new(), leftOut = new();
     public Vector2[] road;
+    public Vector2? brow;
     public bool byTheShore;
     public int remade;
     public (Vector2[] line, float half, float[] level)? deck;
@@ -109,6 +110,7 @@ public sealed class HomesLaid
         var l = new HomesLaying(this, new GroundWorks((x, z) => ground.Height(x, z), (x, z) => GroundWorks.EarthStands, plan.Worked()));
         level = p => Mathf.Max(l.High(p), plan.DeckAt(p));
         hand.Lay(l);
+        if (!byTheShore) HomesBrow.Lay(l);
         plan.pieces.AddRange(l.pieces);
         spots.AddRange(l.taken.Where(t => t.what != ""));
         if (deck is { } d) plan.decks.Add(d);

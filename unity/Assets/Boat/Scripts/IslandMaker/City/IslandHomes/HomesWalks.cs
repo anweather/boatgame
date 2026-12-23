@@ -9,7 +9,7 @@ public sealed class HomesWalks
     public const int LooksMost = 60000;
 
     readonly HomesLaid laid;
-    readonly Dictionary<long, float> going = new();
+    readonly Dictionary<long, (float going, float up)> known = new();
 
     public HomesWalks(HomesLaid laid)
     {
@@ -33,12 +33,12 @@ public sealed class HomesWalks
         return true;
     }
 
-    float Going(int x, int z)
+    (float going, float up) Read(int x, int z)
     {
         long key = Key(x, z);
-        if (going.TryGetValue(key, out float known)) return known;
+        if (known.TryGetValue(key, out var had)) return had;
         var p = new Vector2(x, z) * Cell;
-        return going[key] = !Free(p) ? -1f : laid.ToWays(p) < 0.2f ? OnAWay : 1f;
+        return known[key] = (!Free(p) ? -1f : laid.ToWays(p) < 0.2f ? OnAWay : 1f, Up(p));
     }
 
     public List<Vector2> Line(Vector2 a, Vector2 b)
@@ -68,45 +68,58 @@ public sealed class HomesWalks
     List<Vector2> Found(Vector2 a, Vector2 b)
     {
         (int x, int z) from = (Mathf.RoundToInt(a.x / Cell), Mathf.RoundToInt(a.y / Cell)), to = (Mathf.RoundToInt(b.x / Cell), Mathf.RoundToInt(b.y / Cell));
-        var cost = new Dictionary<long, float> { [Key(from.x, from.z)] = 0f };
-        var back = new Dictionary<long, long>();
-        var cells = new Dictionary<long, (int x, int z)> { [Key(from.x, from.z)] = from };
-        var open = new SortedSet<(float f, long key)> { (0f, Key(from.x, from.z)) };
-        var shut = new HashSet<long>();
-        long goal = Key(to.x, to.z);
-        bool Ends(Vector2 p) => (p - a).sqrMagnitude < Leaves * Leaves || (p - b).sqrMagnitude < Leaves * Leaves;
-        while (open.Count > 0 && shut.Count < LooksMost)
+        var ids = new Dictionary<long, int>();
+        var cells = new List<(int x, int z)>();
+        var cost = new List<float>();
+        var back = new List<int>();
+        var shut = new List<bool>();
+        int Id(int x, int z)
         {
-            var (_, key) = open.Min;
-            open.Remove(open.Min);
-            if (!shut.Add(key)) continue;
-            if (key == goal) break;
-            var (x, z) = cells[key];
-            float here = Up(new Vector2(x, z) * Cell);
+            long key = Key(x, z);
+            if (ids.TryGetValue(key, out int id)) return id;
+            ids[key] = id = cells.Count;
+            cells.Add((x, z));
+            cost.Add(float.MaxValue);
+            back.Add(-1);
+            shut.Add(false);
+            return id;
+        }
+        int first = Id(from.x, from.z), goal = Id(to.x, to.z), looked = 0;
+        cost[first] = 0f;
+        var open = new WayFinder.Heap();
+        open.Push(first, 0f);
+        bool Ends(Vector2 p) => (p - a).sqrMagnitude < Leaves * Leaves || (p - b).sqrMagnitude < Leaves * Leaves;
+        while (open.Count > 0 && !shut[goal] && looked < LooksMost)
+        {
+            int k = open.Pop(out _);
+            if (shut[k]) continue;
+            shut[k] = true;
+            looked++;
+            var (x, z) = cells[k];
+            float here = Read(x, z).up;
             for (int d = 0; d < 8; d++)
             {
                 int dx = d < 4 ? (d == 0 ? 1 : d == 1 ? -1 : 0) : d < 6 ? 1 : -1, dz = d < 4 ? (d == 2 ? 1 : d == 3 ? -1 : 0) : d % 2 == 0 ? 1 : -1;
-                long next = Key(x + dx, z + dz);
-                if (shut.Contains(next)) continue;
+                int next = Id(x + dx, z + dz);
+                if (shut[next]) continue;
                 var p = new Vector2(x + dx, z + dz) * Cell;
-                float g = Going(x + dx, z + dz), far = d < 4 ? Cell : Cell * 1.4142f, climb = Mathf.Abs(Up(p) - here) / far;
+                var (g, up) = Read(x + dx, z + dz);
+                float far = d < 4 ? Cell : Cell * 1.4142f, climb = Mathf.Abs(up - here) / far;
                 if (g < 0f || climb > SteepMost)
                 {
                     if (!Ends(p)) continue;
                     g = 2f;
                 }
-                float c = cost[key] + far * g * (1f + ClimbCost * Mathf.Min(climb, SteepMost));
-                if (cost.TryGetValue(next, out float had) && had <= c) continue;
+                float c = cost[k] + far * g * (1f + ClimbCost * Mathf.Min(climb, SteepMost));
+                if (cost[next] <= c) continue;
                 cost[next] = c;
-                back[next] = key;
-                cells[next] = (x + dx, z + dz);
-                open.Add((c + OnAWay * (p - b).magnitude, next));
+                back[next] = k;
+                open.Push(next, c + OnAWay * (p - b).magnitude);
             }
         }
-        if (!shut.Contains(goal)) return new List<Vector2> { a, b };
+        if (!shut[goal]) return new List<Vector2> { a, b };
         var found = new List<Vector2> { b };
-        for (long k = goal; back.TryGetValue(k, out long was); k = was)
-            if (was != Key(from.x, from.z)) found.Add(new Vector2(cells[was].x, cells[was].z) * Cell);
+        for (int k = back[goal]; k >= 0 && k != first; k = back[k]) found.Add(new Vector2(cells[k].x, cells[k].z) * Cell);
         found.Add(a);
         found.Reverse();
         return Pulled(found);

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A farmstead, a hamlet or a small village alive for a day (behind -island-homes): its people (HomesCast) at the places the study gives them (HomesFolk.Rows) from first light until they go in and are abed, walking between by the ways (HomesWalks): at the well and the peat early, at their work by day, another work after noon, round the fire at dusk, a child in before the grown. It is worked out from the world's seed and the game's clock alone, so every player sees the same. It is also told how far off the nearest boat is (Boat): from HailsFrom of the landing the children run down, a grown one comes behind them with a hand up; they stay while she lands and Stays longer, or until she has gone, and go back to what the hour asks; not again until a boat has been FarOff. The times of it are taken to the whole Beat, so two players' boats a moment apart give the same. Once a visit the grown one who came down says what the place knows (Hears, HomesTalk).
+// A farmstead, a hamlet or a small village alive for a day (behind -island-homes): its people (HomesCast) at the places the study gives them (HomesFolk.Rows) from first light until they go in and are abed, walking between by the ways (HomesWalks): at the well and the peat early, at their work by day, another work after noon, round the fire at dusk, a child in before the grown. It is worked out from the world's seed and the game's clock alone, so every player sees the same. It is also told how far off the nearest boat is (Boat): from HailsFrom of the landing the children run down, a grown one comes behind them with a hand up; they stay while she lands and Stays longer, or until she has gone, and go back to what the hour asks; not again until a boat has been FarOff, and not for one that lies there when the day begins. The times of it are taken to the whole Beat, so two players' boats a moment apart give the same. Once a visit the grown one who came down says what the place knows (Hears, HomesTalk).
 public sealed class HomesAlive : LiveVillage
 {
     public const string Tells = "talking";
@@ -17,7 +17,7 @@ public sealed class HomesAlive : LiveVillage
     readonly List<LiveStay>[] days;
     readonly LivePost[] meets;
     float from = float.NaN, until = float.NaN;
-    bool landed, waiting, told;
+    bool landed, waiting, told, looked;
 
     public int Teller { get; } = -1;
 
@@ -172,6 +172,8 @@ public sealed class HomesAlive : LiveVillage
             else if (until != was) Down();
             return false;
         }
+        if (!looked) waiting = true;
+        looked = true;
         if (metres > FarOff) waiting = told = false;
         if (waiting || metres > HailsFrom || greeters.Count == 0 || t < (Wakes + 1.2f) * secondsAnHour || t > (ChildrenIn - 0.4f) * secondsAnHour) return false;
         waiting = true;

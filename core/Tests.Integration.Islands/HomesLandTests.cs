@@ -120,6 +120,18 @@ public class HomesLandTests
     }
 
     [Test]
+    public void AFarmsteadBehindItsHillHasAMarkOnTheBrowThatTheSeaSees()
+    {
+        var laid = Made(0).land.places[0];
+        Assert.IsFalse(laid.byTheShore);
+        Assert.IsNotNull(laid.brow);
+        float seen = HomesBrow.Seen(laid, laid.brow.Value);
+        TestContext.Out?.WriteLine($"seen from {seen:P0} of the water off its landing, {Vector2.Distance(laid.brow.Value, laid.landing):0} m up from it");
+        Assert.Greater(seen, 0.6f);
+        Assert.IsNull(Made(2).land.places[0].brow, "a place on its shore needs none");
+    }
+
+    [Test]
     public void TheSameSeedLaysTheSame()
     {
         var a = Made(2).land;
