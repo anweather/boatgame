@@ -30,6 +30,7 @@ public static class SeaInputs
             Console.Error.WriteLine("usage: seainputs <folder> sky=<folder> [name=value ...]");
             return 2;
         }
+        if (args[0] == "beach") return BeachLand.Make(args[1], args[2], int.Parse(args[3], CultureInfo.InvariantCulture));
         folder = args[0];
         for (int i = 1; i < args.Length; i++)
         {
@@ -107,6 +108,7 @@ public static class SeaInputs
         Whirls(seed, ox, oz, world);
         SmallWavesGlobals(seed, world, weather, ox, oz);
         string foam = Foam(waves, eye, world, weather, glass, ox, oz);
+        string washed = Washed(waves, world, ox, oz);
         Material();
         LightAndAir(sky, held.Everywhere != null, here, hour, at2, seed, weatherNow, pace, held, first);
         Global("_EffectTime", EffectClock.Wrapped(world));
@@ -117,6 +119,7 @@ public static class SeaInputs
         var sb = new StringBuilder("{\n");
         sb.Append($"  \"weather\": {{ \"wind\": {F(weather.windStrength)}, \"speed\": {F(weather.WindSpeed)}, \"toward\": {F(Mathf.Repeat(Mathf.Atan2(weather.windToward.x, weather.windToward.y) * Mathf.Rad2Deg, 360f))}, \"gusts\": {F(weather.gusts)}, \"swell\": {F(weather.swellHeight)}, \"swellLength\": {F(weather.swellLength)}, \"storm\": {F(here.storm)}, \"overcast\": {F(here.Seen.overcast)}, \"significant\": {F(waves.SignificantHeight)}, \"drawn\": {waves.drawn}, \"stormSwells\": {storms.count}, \"glass\": {F(glass)}, \"calm\": {(calmOn ? "true" : "false")} }},\n");
         sb.Append($"  \"foam\": {foam},\n");
+        sb.Append($"  \"washed\": {washed},\n");
         sb.Append("  \"textures\": {\n").Append(string.Join(",\n", textures)).Append("\n  },\n");
         sb.Append("  \"globals\": {\n").Append(string.Join(",\n", globals)).Append("\n  }\n}\n");
         File.WriteAllText(Path.Combine(folder, "sea.json"), sb.ToString());
@@ -280,12 +283,39 @@ public static class SeaInputs
         Global("_BenchLand", (float)triangles.Count);
         Global("_SeaBedRect", x0, z0, 1f / side, 1f);
         Global("_SeaBedShown", 1f);
-        double Of(string name) => Convert.ToDouble(typeof(SeaWaves).GetField(name, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(waves));
-        var toward = (Vector2)typeof(SeaWaves).GetField("meanToward", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(waves);
-        Global("_SeaSurf", (float)Of("surfPeriodA"), (float)Of("surfPeriodB"), (float)Of("surfBlend"), 1f);
-        Global("_SeaSurfPhase", (float)Of("surfPhaseA"), (float)Of("surfPhaseB"), toward.x, toward.y);
-        Global("_SeaSurfWash", (float)Of("surfWashA"), (float)Of("surfWashB"), 0f, 0f);
+        foreach (var (name, v) in Surfs(waves)) Global(name, v);
         Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "seainputs: home {0:0},{1:0}, its reef {2:0} m out, half {3:0} m", plan.centre.x, plan.centre.y, plan.reefAt, plan.half));
+    }
+
+    static (string name, float[] v)[] Surfs(SeaWaves waves)
+    {
+        float Of(string name) => (float)Convert.ToDouble(typeof(SeaWaves).GetField(name, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(waves));
+        var toward = (Vector2)typeof(SeaWaves).GetField("meanToward", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(waves);
+        return new[]
+        {
+            ("_SeaSurf", new[] { Of("surfPeriodA"), Of("surfPeriodB"), Of("surfBlend"), 1f }),
+            ("_SeaSurfPhase", new[] { Of("surfPhaseA"), Of("surfPhaseB"), toward.x, toward.y }),
+            ("_SeaSurfWash", new[] { Of("surfWashA"), Of("surfWashB"), 0f, 0f }),
+        };
+    }
+
+    static string Washed(SeaWaves waves, double world, double ox, double oz)
+    {
+        if (!given.ContainsKey("beach")) return "null";
+        const float step = 0.25f;
+        int steps = Mathf.RoundToInt(Number("wet-seconds", 90f) / step);
+        Vector4[] a = new Vector4[SeaWaves.MaxDrawn], b = new Vector4[SeaWaves.MaxDrawn], seam = new Vector4[SeaWaves.MaxDrawn];
+        foreach (var (name, v) in Surfs(waves)) Global(name, v);
+        var moments = new List<string>();
+        for (int n = 1; n <= steps; n++)
+        {
+            waves.Advance(world - (steps - n) * (double)step, ox, oz);
+            SeaPublished.Waves(waves, a, b, seam);
+            moments.Add($"    {{ \"_SeaWaveSetB\": {List(Flat(b))}, \"_SeaWaveSeam\": {List(Flat(seam))}, {string.Join(", ", Array.ConvertAll(Surfs(waves), s => $"\"{s.name}\": {List(s.v)}"))} }}");
+        }
+        var afloat = Array.ConvertAll(given["afloat"].Split(','), v => float.Parse(v, CultureInfo.InvariantCulture));
+        Global("_BenchAfloatHigh", waves.Sample(new Vector2((float)(afloat[0] - ox), (float)(afloat[1] - oz))).height);
+        return $"{{ \"step\": {F(step)}, \"moments\": [\n{string.Join(",\n", moments)}\n  ] }}";
     }
 
     static float[] Textures(int seed)

@@ -15,6 +15,7 @@
 #define SAMPLE_TEXTURE2D_X_LOD(tex, smp, uv, lod) tex.SampleLevel(smp, uv, lod)
 #define SAMPLE_TEXTURE2D_GRAD(tex, smp, uv, dx, dy) tex.SampleGrad(smp, uv, dx, dy)
 #define SAMPLE_TEXTURE3D_LOD(tex, smp, uvw, lod) tex.SampleLevel(smp, uvw, lod)
+#define LOAD_TEXTURE2D(tex, at) tex.Load(int3(at, 0))
 #define CBUFFER_START(name)
 #define CBUFFER_END
 
@@ -32,12 +33,14 @@ float4x4 unity_MatrixVP;
 float4x4 unity_MatrixV;
 float4x4 glstate_matrix_projection;
 
+#define UNITY_MATRIX_M unity_ObjectToWorld
 #define UNITY_MATRIX_V unity_MatrixV
 #define UNITY_MATRIX_P glstate_matrix_projection
 
 float4x4 GetWorldToHClipMatrix() { return unity_MatrixVP; }
 float4x4 GetWorldToViewMatrix() { return unity_MatrixV; }
 float3 TransformObjectToWorld(float3 p) { return mul(unity_ObjectToWorld, float4(p, 1.0)).xyz; }
+float3 TransformObjectToWorldNormal(float3 n) { return normalize(mul((float3x3)unity_ObjectToWorld, n)); }
 float4 TransformWorldToHClip(float3 p) { return mul(unity_MatrixVP, float4(p, 1.0)); }
 float3 GetWorldSpaceNormalizeViewDir(float3 p) { return normalize(_WorldSpaceCameraPos - p); }
 float2 GetNormalizedScreenSpaceUV(float4 positionCS) { return positionCS.xy * _ScreenSize.zw; }
