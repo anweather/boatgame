@@ -31,24 +31,28 @@ shade on the wall; the difference is by day.
 
 | | faces | aim |
 |---|---|---|
-| finest, whole ring; within 80 m of an eye | 991,576; at most 48,239 in 15 eyes | 250,000 |
+| finest, whole ring; within 80 m of an eye | 988,548; at most 48,153 in 15 eyes | 250,000 |
 | everything farther (0.3 m, then 1 m, then 2.4 m off the finest) | 35,000 to 107,000 | 60,000 |
 | of all that, before the eye | 31,000 to 120,000 | |
-| from 2 km: the whole ring once | **20,208** | 15,000 |
+| from 2 km: the whole ring once | **20,129** | 15,000 |
 | fallen stones, 36 shapes laid 16,125 times | near at most 10,000, farther at most 36,000 | |
 | curtains at the cubes' edges, only where two finenesses meet | at most 46,000 | |
-| what the feet stand on: below 34 m and by the way up | 93,523 | |
+| what the feet stand on: below 34 m and by the way up | 93,012 | |
 
 **Two aims are missed.** The rest of the ring is over 60,000 under the arch, in the bay and on the way up, because the columns are kept fine for longer; there
 is room for it, for the near part uses a fifth of its share. The far view is 5,000 over: below that the arch's edge starts to go.
-Up to 813 cubes are drawn at once, about half behind the eye: the cubes of the two coarse finenesses should be joined by fours.
+Up to 812 cubes are drawn at once, about half behind the eye: the cubes of the two coarse finenesses should be joined by fours.
 
 **No crack:** the skin is cut along the cubes' walls before it is made light and its points stay in that wall; a curtain runs in from each edge. A test shoots
 40,000 rays at a seam between the finest and one 0.6 m off it: none gets through, and some do without the curtain.
 
-**No pop that is seen?** Looked at in still pictures only, each change from the distance where it happens (`finenesses.jpg`). See "What is still wrong".
+**A pop is still seen, at two of the four changes.** Looked at in still pictures, both finenesses from one eye at the distance where they change
+(`finenesses.jpg`), never moving. At 80 m I cannot tell them apart but by a few small ledges. At 170 m broken blocks turn into flatter, paler triangles, and
+the columns, which change at 320 m and 820 m, lose their edges: both would be seen without a fade. At 2 km the wall's triangles shift, small. Changing at 320 m
+and 800 m instead costs 60,000 to 162,000 faces for the rest of the ring where a sailor is within a kilometre, in place of 35,000 to 107,000: still less, with the near part, than the two aims
+together. It is one line, `DoorRock.ShownTo`.
 
-**The file:** 7.9 MB packed (the aim: under 25). Not in git. It is the same for every world.
+**The file:** 7.8 MB packed (the aim: under 25). Not in git. It is the same for every world.
 
 ```sh
 dotnet build core/Experiments/E1660 -c Release
@@ -61,7 +65,7 @@ python3 tools/make/door-in-rock.py <pictures> docs/design/studies/evening-door/r
 
 ## What was kept
 
-- **The arch's opening:** no stone in it, asked at 60,000 places in one square of the arch. Broken columns leave it up to a column wider than the study's.
+- **The arch's opening:** no stone in it, asked at 60,000 places in one square of the arch. The columns are taken out where they would touch it, so it is a little wider than the study's; how much was not measured.
 - **The way up:** 1,253 m walked: never more than 0.43 m off the study's ground, no step over 0.72 m in a metre, nothing over a walker's head.
 - **The landing, the camp, the village's ground, the stream and the fall:** the same heights as before, no rock within them. No stone lies
   in the way in, on the way up or on the village.
@@ -85,15 +89,24 @@ The pictures' sea, sky, sun, haze and tone are the game's. The rock's paint is a
 5. Shade kept at every point: the hollows go dark and it is rock. The wet band glittered gold, joints like map lines, bushes like umbrellas.
 6. The whole of coming home: columns smeared from across the bay, heaps like dough, no fresh scars at all. A 1.6 m step on the way up.
 7. Fresh scars, columns fine for longer, heaps of stones, the way up held. Stones like paving, two stacks painted as heaps, the wet band only brown.
-8. The pictures here.
+8. 21 bodies of rock hung in the air over the bay: taken out, with 76 hollows shut in the stone. The pictures here.
 
 ## What is still wrong
 
-STILL
+- **The changes of fineness**, as above: they need a fade, or the longer distances.
+- **The coarser skins are triangles** where the finest is blocks: from 200 to 500 m the flat faces break into slivers of different tone.
+- **Shade lies in soft blotches** on the coarser skins in the evening pictures, for it is kept at the points and those are far apart.
+- **The stone just over the arch** is still a little smooth, for no block may fall into the way in.
+- **The lichen, the birds' white and the runs of weather** are there but faint; from the deck the rock is tawny all over, lighter than real basalt.
+- **The heaps** on the bay's side are rounded lumps with stones on them, not yet stones all through.
+- **A few long thin slabs** stand out from the crown farther than real rock would hold (`also-top.jpg`, `also-wall.jpg`, against the sky).
+- **Two shreds of about a cubic metre** and a few slivers touch nothing, high on the wall. 21 larger bodies that hung were taken out.
+- **Trees:** where rock took wooded ground its trees are gone, and only bushes and a few trees stand on the ledges.
+- **Not tried:** a moving eye, a frame's cost, the collider under a real walker, stones underfoot, another kind of processor.
 
 ## Next, for a builder with Unity, in order
 
-1. Make `rock.bin` as above, put it in `StreamingAssets/EveningDoor/` (decide how it travels: 7.9 MB, over the 5 MB this branch may hold).
+1. Make `rock.bin` as above, put it in `StreamingAssets/EveningDoor/` (decide how it travels: 7.8 MB, over the 5 MB this branch may hold).
 2. Draw it: `DoorRock.Read` on a worker, `Shell` for each cube shown, `LevelAt` for which; fade between finenesses; a shader round `BrokenRock.hlsl` with `Land.shader`'s light and shadow, `Shell.open` as the
    shade of the sky's light. Leave out the arch's own shell (`DoorArch.Shell`), keep `DoorArch` for its room and its sums.
 3. The ground: where `Ground` is rocky on all corners draw none; where it gives a height use it. Take the trees and plants off rocky ground, lay bushes on `Ledges()`.
@@ -106,4 +119,5 @@ STILL
 
 1. Columns spreading like a sheaf, or rays, or blocks (`columns-or-blocks.jpg`).
 2. The colour: tawny as the island was, or darker, as real basalt is.
-3. How ragged the crown may be, and whether the great gully may cut the skyline as deep as it does.
+3. Faces or pops: change fineness farther out (`DoorRock.ShownTo`), or fade.
+4. How ragged the crown may be, and whether the great gully may cut the skyline as deep as it does.

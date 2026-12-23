@@ -131,11 +131,7 @@ public sealed class DoorLight
             up[Top(a)] = Top(b);
         }
         var stands = new HashSet<int>();
-        var open = once.GroupBy(e => Top(e.Item1)).ToDictionary(g => g.Key, g => g.Count());
-        var edges = new Dictionary<int, int>();
-        foreach (int c in tris) edges[Top(c)] = edges.GetValueOrDefault(Top(c)) + 1;
-        foreach (var (body, some) in open)
-            if (some * 25 > edges[body]) stands.Add(body);
+        foreach (var (a, _) in once) stands.Add(Top(a));
         for (int k = 0; k < at.Count; k++)
             if (at[k].y < 2f) stands.Add(Top(k));
         var bodies = new Dictionary<int, double>();
