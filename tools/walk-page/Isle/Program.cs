@@ -160,6 +160,7 @@ public static class Program
         var stands = Stands.Today(island);
         if (later != null)
             foreach (var s in stands.Where(s => s.levels[0].shape.verts.Max(v => v.y) < 2.2f)) s.places.RemoveAll(m => later.Any(q => (q - new Vector2(m.m03, m.m23)).sqrMagnitude < 9f) && OffTrail(new Vector2(m.m03, m.m23)) < 0.8f);
+        Mended.All(stands);
         Flora.Write(folder, stands, corner, size);
         object Of(string name) => stands.Where(s => s.name.StartsWith(name, StringComparison.Ordinal)).SelectMany(s => s.places).Select(m => new[] { R(m.m03 + half), R(m.m13), R(m.m23 + half), R(Mathf.Atan2(m.m02, m.m22)), R(new Vector3(m.m00, m.m10, m.m20).magnitude) }).ToArray();
         File.WriteAllText(Path.Combine(folder, "isle.json"), JsonSerializer.Serialize(new

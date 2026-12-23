@@ -23,7 +23,7 @@ export class Drawn {
     if (!gl) throw new Error('This browser cannot draw the town (it has no WebGL2).');
     this.canvas = canvas;
     this.small = small;
-    this.can = { nearTo: small ? 26 : 44, plainTo: small ? 95 : 190, roomsTo: small ? 9 : 24, nearMost: small ? 56e3 : 520e3, plainMost: small ? 40e3 : 340e3, allMost: small ? 130e3 : Infinity, patch: small ? 64 : 32, tile: small ? 11 : 6, grassTo: small ? 21 : 36, deep: small ? 16 : 24, shade: small ? 1280 : 4096, near: small ? 1024 : 2048, grass: small ? 0.45 : 1, folk: small ? 512 : 1024, folkNear: small ? 9 : 20, folkWhole: small ? 4.5 : 12, wholeMost: small ? 1 : 10, folkMost: small ? 4 : 30, folkTo: small ? 80 : 120, mirror: small ? 0.35 : 0.5, flora: small ? 0.5 : 1, floraTo: small ? 130 : 420, floraAll: small ? 17 : 48, floraFew: small, floraDraws: small ? 19 : 200, floraMost: small ? 112e3 : 5.5e5 };
+    this.can = { nearTo: small ? 26 : 44, plainTo: small ? 95 : 190, roomsTo: small ? 9 : 24, nearMost: small ? 56e3 : 520e3, plainMost: small ? 40e3 : 340e3, allMost: small ? 130e3 : Infinity, patch: small ? 64 : 32, tile: small ? 11 : 6, grassTo: small ? 21 : 36, deep: small ? 16 : 24, shade: small ? 1280 : 4096, near: small ? 1024 : 2048, grass: small ? 0.45 : 1, folk: small ? 512 : 1024, folkNear: small ? 9 : 20, folkWhole: small ? 4.5 : 12, wholeMost: small ? 1 : 10, folkMost: small ? 4 : 30, folkTo: small ? 80 : 120, mirror: small ? 0.35 : 0.5, flora: small ? 0.5 : 1, floraTo: small ? 130 : 420, floraAll: small ? 17 : 48, floraFew: small, floraDraws: small ? 19 : 200, floraMost: small ? 112e3 : 2.9e5 };
     this.names = ['town', 'room', 'shade', 'ground', 'grass', 'sky', 'water', 'halo', 'smoke', 'shine'];
     this.programs = Object.fromEntries(this.names.map((n) => [n, program(gl, shaders[n])]));
     gl.enable(gl.DEPTH_TEST);
@@ -619,6 +619,7 @@ export class Drawn {
     this.whale?.draw(all, cam.seen, shared, this.counted);
     this.roomed(all, cam.seen, eye, h);
     this.grounded(all, cam.seen, eye, 0);
+    this.snails?.left(all, eye, this.counted);
     this.shone(all);
     if (folks) this.crowd.under(all, this.counted);
     if (folks) this.crowd.draw('person', all, (o) => o.f.inView, this.counted);

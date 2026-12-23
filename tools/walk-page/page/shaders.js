@@ -934,6 +934,7 @@ out vec4 colour;
 void main() {
   if (at.y < under) discard;
   vec3 n = normalize(normal), to = normalize(eye - at);
+  if (dot(n, to) < -0.12) n = -n;
   vec4 l = lampsAt(at, n);
   float sun_ = sunned(at + n * clamp(tall * 0.045 - 0.05, 0.0, 0.24), n) * (tall > 3.0 ? smoothstep(-0.02, 0.28, dot(n, sunWay)) : 1.0), through = clamp(-dot(n, sunWay), 0.0, 1.0) * 0.3 * (1.0 - shine);
   float grain = 0.92 + 0.16 * noise(at.xz * 7.0 + at.y * 5.0);
@@ -1029,26 +1030,27 @@ void main() {
 export const snailTrail = {
   vert: `
 uniform mat4 seen;
-layout(location=3) in vec4 foot;
-layout(location=4) in vec4 way;
+layout(location=0) in vec3 corner;
+layout(location=1) in vec2 told;
 out vec3 at;
 out vec2 uv;
 void main() {
-  uv = vec2(float(gl_VertexID & 1) * 2.0 - 1.0, float(gl_VertexID >> 1));
-  vec2 ahead = vec2(sin(way.x), cos(way.x)), side = vec2(ahead.y, -ahead.x);
-  vec2 p = foot.xz - ahead * uv.y * max(way.z, 0.02) * way.w + side * uv.x * foot.w * 0.13 * way.w;
-  at = vec3(p.x, foot.y + 0.012, p.y);
+  at = corner;
+  uv = told;
   gl_Position = seen * vec4(at, 1.0);
 }`,
-  frag: `${air}
+  frag: `${air}${lit}
 in vec3 at;
 in vec2 uv;
 out vec4 colour;
 void main() {
-  float a = (1.0 - uv.x * uv.x) * smoothstep(1.0, 0.4, uv.y) * (0.5 + 0.5 * noise(at.xz * 60.0));
-  vec3 flipped = reflect(normalize(at - eye), normalize(vec3(noise(at.xz * 40.0) - 0.5, 4.0, noise(at.zx * 40.0) - 0.5)));
-  colour = toned(airOf(vec3(flipped.x, abs(flipped.y), flipped.z)) * 0.8 + sunLight * 0.5 * pow(max(dot(flipped, sunWay), 0.0), 40.0));
-  colour.a = a * 0.5;
+  float far = distance(at, eye), across = 1.0 - uv.x * uv.x;
+  vec3 n = normalize(vec3(uv.x * 0.35 + 0.3 * (noise(at.xz * 45.0) - 0.5), 1.0, 0.3 * (noise(at.zx * 45.0 + 9.0) - 0.5))), ray = (at - eye) / far, flipped = reflect(ray, n);
+  vec4 l = lampsAt(at, n);
+  float sun_ = pow(max(dot(flipped, sunWay), 0.0), 26.0) * sunned(at, n), sheen = pow(1.0 - clamp(dot(-ray, n), 0.0, 1.0), 3.0);
+  vec3 c = sunLight * sun_ * 1.6 + l.rgb * lamps * 0.9 + airOf(vec3(flipped.x, abs(flipped.y), flipped.z)) * (0.12 + sheen);
+  colour = toned(c + 0.02);
+  colour.a = across * uv.y * clamp(0.08 + 0.75 * max(c.r, max(c.g, c.b)), 0.0, 0.7) * smoothstep(20.0, 9.0, far);
 }`,
 };
 

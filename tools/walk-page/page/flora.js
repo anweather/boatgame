@@ -236,7 +236,7 @@ export class Flora {
   }
 
   mirrored(all, counted) {
-    let left = this.can.floraFew ? 24e3 : 2e5, draws = this.can.floraFew ? 2 : 99;
+    let left = this.can.floraFew ? 24e3 : 6e4, draws = this.can.floraFew ? 2 : 99;
     this.call(this.s, 'seen', all, counted, (d) => d.k.reach * d.k.most > 3 && d.level !== d.k.levels[0] && (left -= d.level.tris * d.count) > 0 && draws-- > 0);
   }
 

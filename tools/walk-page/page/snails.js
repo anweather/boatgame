@@ -1,4 +1,4 @@
-// Snails on the mushrooms they eat: each goes slowly round the top of its cap, or along the ground from one to the next with its trail shining behind it, by the clock everybody shares; and when somebody comes close it stops, and draws its eyes in, and after a while puts them out again. Built here from numbers: a shell wound one and three quarter times, a foot, and two eyes on stalks.
+// Snails on the mushrooms they eat: each goes slowly round the top of its cap, or along the ground from one to the next by the clock everybody shares; and when somebody comes close it stops, and draws its eyes in, and after a while puts them out again. Each has left a ribbon of a trail, one line unbroken and hardly there but where the sun or the moss's light runs along it. Built here from numbers: a shell wound one and three quarter times, a foot, and two eyes on stalks.
 import { linked, program, told, within } from './gl.js';
 import * as shaders from './shaders.js';
 
@@ -59,11 +59,30 @@ function topOf(flora, s) {
   return k.top * flora.places[i * 9 + 7] - 0.004;
 }
 
+export function trailOf(s, i, high) {
+  const out = [], parts = 26, a = s.round ? i * 2.399 : s.way, far = s.round ? 1.5 : s.long + 1.2, from = s.round ? 0.03 : -far / 2, bends = s.round ? 0.16 : 0;
+  const at = (k) => {
+    const u = k / parts, d = from + far * u, side = bends * Math.sin(u * 5.2 + i) * Math.min(1, u * 3), x = s.at[0] + Math.sin(a) * d + Math.cos(a) * side, z = s.at[2] + Math.cos(a) * d - Math.sin(a) * side;
+    return [x, z, u];
+  };
+  for (let k = 0; k < parts; k++) {
+    const row = (n) => {
+      const [x, z, u] = at(n), [px, pz] = at(n - 0.5), [qx, qz] = at(n + 0.5), l = Math.hypot(qx - px, qz - pz) || 1, w = s.size * 0.085;
+      return [-1, 1].map((e) => {
+        const X = x + ((qz - pz) / l) * w * e, Z = z - ((qx - px) / l) * w * e;
+        return [X, high(X, Z) + 0.014, Z, e, Math.min(1, u * 8, (1 - u) * 5)];
+      });
+    }, [a0, a1] = row(k), [b0, b1] = row(k + 1);
+    out.push(...a0, ...b0, ...b1, ...a0, ...b1, ...a1);
+  }
+  return out;
+}
+
 export class Snails {
   constructor(gl, town, list, small) {
     const m = snailMade(), n = m.at.length / 3, data = new Float32Array(n * 10);
     for (let i = 0; i < n; i++) data.set([...m.at.slice(i * 3, i * 3 + 3), ...m.normal.slice(i * 3, i * 3 + 3), ...m.tint.slice(i * 3, i * 3 + 3), m.part[i]], i * 10);
-    Object.assign(this, { gl, town, sees: small ? 9 : 24, s: linked(gl, program(gl, shaders.snail)), t: linked(gl, program(gl, shaders.snailTrail)), vao: gl.createVertexArray(), own: gl.createVertexArray(), buffers: [gl.createBuffer(), gl.createBuffer(), gl.createBuffer()], count: m.tri.length, list: list.map((s, i) => ({ ...s, at: s.on ? [s.at[0], s.at[1] + topOf(town.flora, s), s.at[2]] : s.at, shy: 0, late: 0, salt: (i * 0.61803) % 1 })) });
+    Object.assign(this, { gl, town, sees: small ? 9 : 14, s: linked(gl, program(gl, shaders.snail)), t: linked(gl, program(gl, shaders.snailTrail)), vao: gl.createVertexArray(), own: gl.createVertexArray(), buffers: [gl.createBuffer(), gl.createBuffer(), gl.createBuffer(), gl.createBuffer()], count: m.tri.length, list: list.map((s, i) => ({ ...s, at: s.on ? [s.at[0], s.at[1] + topOf(town.flora, s), s.at[2]] : s.at, shy: 0, late: 0, salt: (i * 0.61803) % 1 })) });
     gl.bindVertexArray(this.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[0]);
     gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
@@ -73,16 +92,22 @@ export class Snails {
     }
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.buffers[1]);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(m.tri), gl.STATIC_DRAW);
-    for (const v of [this.vao, this.own]) {
-      gl.bindVertexArray(v);
-      gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[2]);
-      if (v === this.vao) gl.bufferData(gl.ARRAY_BUFFER, this.list.length * 32, gl.DYNAMIC_DRAW);
-      for (const i of [3, 4]) {
-        gl.enableVertexAttribArray(i);
-        gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, (i - 3) * 16);
-        gl.vertexAttribDivisor(i, 1);
-      }
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[2]);
+    gl.bufferData(gl.ARRAY_BUFFER, this.list.length * 32, gl.DYNAMIC_DRAW);
+    for (const i of [3, 4]) {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, (i - 3) * 16);
+      gl.vertexAttribDivisor(i, 1);
     }
+    gl.bindVertexArray(this.own);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[3]);
+    const laid = new Float32Array(this.list.flatMap((s, i) => trailOf(s, i, (x, z) => town.heightAt(x, z))));
+    gl.bufferData(gl.ARRAY_BUFFER, laid, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 20, 12);
+    this.trails = laid.length / 5;
     gl.bindVertexArray(null);
   }
 
@@ -99,21 +124,29 @@ export class Snails {
     if (!near.length) return;
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[2]);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(near.flat()));
+    gl.useProgram(this.s.p);
+    told(gl, this.s, all);
+    gl.bindVertexArray(this.vao);
+    gl.drawElementsInstanced(gl.TRIANGLES, this.count, gl.UNSIGNED_SHORT, 0, near.length);
+    gl.bindVertexArray(null);
+    counted.draws++;
+    counted.triangles += (this.count / 3) * near.length;
+  }
+
+  left(all, eye, counted) {
+    const { gl } = this;
+    if (!this.list.some((s) => Math.hypot(s.at[0] - eye[0], s.at[2] - eye[2]) < this.sees + 4)) return;
     gl.useProgram(this.t.p);
     told(gl, this.t, all);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
     gl.bindVertexArray(this.own);
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, near.length);
+    gl.drawArrays(gl.TRIANGLES, 0, this.trails);
     gl.depthMask(true);
     gl.disable(gl.BLEND);
-    gl.useProgram(this.s.p);
-    told(gl, this.s, all);
-    gl.bindVertexArray(this.vao);
-    gl.drawElementsInstanced(gl.TRIANGLES, this.count, gl.UNSIGNED_SHORT, 0, near.length);
     gl.bindVertexArray(null);
-    counted.draws += 2;
-    counted.triangles += (this.count / 3) * near.length;
+    counted.draws++;
+    counted.triangles += this.trails / 3;
   }
 }
