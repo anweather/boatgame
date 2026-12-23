@@ -8,7 +8,7 @@ public static class UnderwaterClear
     public static float Shown = Asked(CommandLine.Given);
 
     public const float Lens = 0.2f, Edge = 0.012f, BendWider = 1.3f, BedReach = 14f, OpenBed = 100f, Step = 0.5f;
-    public const float LargerNear = 0.13f, LeastSun = 0.02f, Fades = 0.055f, Thickens = 0.02f;
+    public const float LargerNear = 0.13f, LeastSun = 0.02f, Fades = 0.055f, Thickens = 0.02f, FarFrom = 1f;
 
     public const int Over = 0, Under = 1, Cut = 2;
 
@@ -47,6 +47,11 @@ public static class UnderwaterClear
         public int side;
         public float overShare;
     }
+
+    public static bool FarFromTheLine(float depth) => Mathf.Abs(depth) > FarFrom;
+
+    public static (Water water, Line line) Still(float here, float eye) =>
+        (new Water { here = here, depth = here - eye }, new Line { side = here > eye ? Under : Over, overShare = here > eye ? 0f : 1f });
 
     public static Water Round(System.Func<Vector2, float> high, float eye)
     {
@@ -87,7 +92,7 @@ public static class UnderwaterClear
     }
 
     static readonly Vector3 Falls = new(0.24f, 0.048f, 0.026f), ShoalFalls = new(0.15f, 0.046f, 0.034f), Sent = new(0.004f, 0.056f, 0.17f), ShoalSent = new(0.022f, 0.17f, 0.29f);
-    const float ShoalFades = 6f, SkyEnters = 0.93f, SunSpread = 0.55f, SunEnters = 1.15f, SkySent = 1.5f;
+    const float ShoalFades = 6f, SkyEnters = 0.93f, SunSpread = 0.55f, SunEnters = 0.9f, SkySent = 1.9f;
 
     public static Color Level(Color sky, Color sun, float sunUp, float through, float under, float bed)
     {

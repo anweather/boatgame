@@ -54,6 +54,20 @@ public class UnderwaterClearTests
     }
 
     [Test]
+    public void FarFromTheLineOneHeightIsEnoughAndSaysTheSame()
+    {
+        Assert.That(UnderwaterClear.FarFromTheLine(0.9f), Is.False);
+        foreach (float depth in new[] { -1.2f, 1.2f })
+        {
+            Assert.That(UnderwaterClear.FarFromTheLine(depth), Is.True);
+            var (water, line) = UnderwaterClear.Still(0.4f, 0.4f - depth);
+            Assert.That(water.depth, Is.EqualTo(depth).Within(1e-6f));
+            Assert.That(line.side, Is.EqualTo(Level(depth, new Vector2(1f, 0f)).side));
+            Assert.That(line.overShare, Is.EqualTo(Level(depth).overShare));
+        }
+    }
+
+    [Test]
     public void ThingsAreNoLargerOnceTheLineHasLeftTheView()
     {
         Assert.That(UnderwaterClear.Larger(0f), Is.EqualTo(0f));

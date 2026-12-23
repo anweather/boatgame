@@ -193,6 +193,8 @@ public class Underwater : MonoBehaviour, IEyeInWater
     {
         var sea = SeaInScene.Handed;
         var eye = cam.transform.position;
+        float over = sea.HeightAt(eye);
+        if (UnderwaterClear.FarFromTheLine(over - eye.y)) return UnderwaterClear.Still(over, eye.y);
         var water = UnderwaterClear.Round(off =>
         {
             var at = eye + new Vector3(off.x, 0f, off.y);
