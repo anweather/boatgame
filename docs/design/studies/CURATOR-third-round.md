@@ -40,3 +40,5 @@ And two decisions: -whales goes on the list that -all-new turns on. The somebody
 READY (13:55): feature/1563-coins-and-a-hand (bc9c32ce6): purses, coins in an open palm, a job from somebody's hand. It needs no scene and no material. After the words.
 
 DEVELOP IS AT 25c6bcac2 (14:00): the Mac's second round is in, 14 pieces, all of what this stack held at b586b2c74 among them, with the sky's cost and the near shadows mended. Merge develop into this branch NOW, before the next part, so that what the Mac takes next is only the third round. #1691: four island homes the trodden ground does not know yet (three landings, a second fire) are marked as known there: if it is small, mend it on the way.
+
+READY (14:10): bugfix/towns-one-can-climb (c99473240): 8,433 doors, stairs, ladders, gangways and ways of the ten towns tried as they are drawn, 17 failed, none now. Join it right AFTER the painted towns, for both touch the same towns, and run its walk once more over the painted ones: a painted post or rail must stop a body where the built one did. It mends #1681, #1682 and #1683: say so when it is in.
