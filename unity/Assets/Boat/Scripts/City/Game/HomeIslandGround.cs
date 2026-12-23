@@ -27,6 +27,43 @@ public sealed class HomeIslandGround : ITestGround
         HomeVillageLaid.Fill();
         made = new HomeIslandGround(IslandPlan.Home(1));
         HomeVillageMade.Hand(() => made.plan, made);
+        var after = new AfterTheStorm(made);
+        HomeVillageAfter.Hand(after.Village, after);
+    }
+
+    sealed class AfterTheStorm : ITestGround
+    {
+        readonly HomeIslandGround was;
+        readonly List<TestTree> palms;
+
+        public AfterTheStorm(HomeIslandGround was)
+        {
+            this.was = was;
+            palms = was.Scatter().trees.FindAll(t => t.species == TestSpecies.Palm);
+        }
+
+        public HomeVillageAfter Village(bool inTheEye)
+        {
+            var standing = palms.ConvertAll(t => (new Vector2(t.foot.x, t.foot.z), t.height));
+            var ruin = HomeVillageRuin.Of(was.plan, new HomeRuinStorm { way = RuiningStorm.Way(1), wind = RuiningStorm.WindSpeed }, standing);
+            return HomeVillageAfter.Of(was.plan, ruin, inTheEye, standing);
+        }
+
+        public string Key => HomeVillageAfter.Key;
+        public float Size => was.Size;
+        public float Water => was.Water;
+        public float WaterAt(float x, float z) => was.WaterAt(x, z);
+        public float Folded(float v) => v;
+        public TestPalette Palette => was.Palette;
+        public float Height(float x, float z) => was.Height(x, z);
+        public TestLook Look(float x, float z, float height, float slope, float hollow) => was.Look(x, z, height, slope, hollow);
+
+        public TestGroundScatter Scatter()
+        {
+            var s = was.Scatter();
+            s.trees.RemoveAll(t => t.species == TestSpecies.Palm && (new Vector2(t.foot.x, t.foot.z) - was.plan.site.middle).magnitude < HomeVillageRuin.PalmsWithin);
+            return s;
+        }
     }
 
     public static HomeIslandGround Made
