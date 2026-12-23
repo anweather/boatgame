@@ -1,7 +1,7 @@
 // The sky bench's plain parts (#1547): a shader pass's program taken out of its .shader file (its shared HLSLINCLUDE first, as Unity does), the camera's basis from a yaw, pitch and field of view, the globals packed into the uniform block as the compiled shader lays it out, the tone curve's numbers read from the game's own file, and a linear picture written as an sRGB PNG.
 import { mkdirSync, existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { deflateSync, crc32 } from 'node:zlib';
+import { deflateSync, inflateSync, crc32 } from 'node:zlib';
 
 export function passProgram(shaderText, index = 0) {
   const found = [...shaderText.matchAll(/HLSLPROGRAM([\s\S]*?)ENDHLSL/g)];
@@ -149,6 +149,17 @@ export function linearToRgb(floats, width, height) {
   for (let i = 0; i < width * height; i++)
     for (let c = 0; c < 3; c++) rgb[i * 3 + c] = Math.round(srgb(floats[i * 4 + c]) * 255);
   return rgb;
+}
+
+export function pngRead(bytes) {
+  const width = bytes.readUInt32BE(16), height = bytes.readUInt32BE(20), data = [];
+  for (let at = 8; at < bytes.length; at += bytes.readUInt32BE(at) + 12) if (bytes.toString('latin1', at + 4, at + 8) === 'IDAT') data.push(bytes.subarray(at + 8, at + 8 + bytes.readUInt32BE(at)));
+  const rows = inflateSync(Buffer.concat(data)), line = width * 3 + 1, rgb = Buffer.alloc(width * height * 3);
+  for (let y = 0; y < height; y++) {
+    if (rows[y * line] !== 0) throw new Error('not a picture of the bench: its rows are filtered');
+    rows.copy(rgb, y * width * 3, y * line + 1, (y + 1) * line);
+  }
+  return { width, height, rgb };
 }
 
 const alive = (pid) => {

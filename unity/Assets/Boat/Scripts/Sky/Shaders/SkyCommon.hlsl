@@ -983,14 +983,6 @@ float RimComesIn()
     return smoothstep(0.0, RimWholeFrom, _CloudRim.x);
 }
 
-static const float LineMeltsFrom = 24000.0, LineMelted = 50000.0, LineTallFrom = 3000.0, LineTallTo = 7000.0, LineStormFrom = 0.2, LineStormWhole = 0.5;
-
-float MeltedOnTheLine(float far, float height, float stormy)
-{
-    if (_CloudFluff <= 0.0 || SeaOfCloudSeen()) return 0.0;
-    return saturate(_CloudFluff) * smoothstep(LineMeltsFrom, LineMelted, far) * (1.0 - smoothstep(LineTallFrom, LineTallTo, height) * smoothstep(LineStormFrom, LineStormWhole, stormy));
-}
-
 float HeapSunlit(float od, float body, float kept, float gilded)
 {
     return max(exp(-od), lerp(0.65, FluffFloor, saturate(_CloudFluff)) * exp(-0.22 * od) * body * kept * gilded);
@@ -1225,6 +1217,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
                 l = lerp(l, SilverCloud(mu, shaded, silverIn, dens, moonlight), Silver);
             }
             [branch] if (_CloudFluff > 0.0) l *= 1.0 + HeapsLow * HeapsSplit() * LowSunHere(sun) * (1.0 - storm) * lowLift;
+            [branch] if (_CloudFluff > 0.0) l = lerp(l, TowerHeld(l), TowerShare(p.y, storm, LightStands(sun)) * (1.0 - cast));
             castSeen = max(castSeen, cast);
             floorKept = max(floorKept, floorHere);
             stormSeen = max(stormSeen, storm);

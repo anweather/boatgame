@@ -672,7 +672,7 @@ Shader "Boat/Sea"
                     float caps = afar * _FoamTorn.y * blows.more * FarWhiteCover(wind, 1.0 - smoothstep(0.05, 0.4, v.y)) * max(saturate(OnFarCrests(farCrest)), TornOffCrests) * (1.0 - glass);
                     [branch] if (caps > 0.0 && specks < 1.0) laidThere = max(laidThere, TornCaps(still, stillDx, stillDy, caps) * (1.0 - specks));
                     foam *= 1.0 - _FoamTorn.x;
-                    [branch] if (caps > 0.0 && specks > 0.0) foam = max(foam, _FoamTorn.x * TornSpecks(still, stillDx, stillDy, caps) * smoothstep(TornAfarFrom, TornAfarGone, deepest));
+                    [branch] if (caps > 0.0 && specks > 0.0) foam = max(foam, _FoamTorn.x * TornSpecks(still, stillDx, stillDy, caps / blows.more) * smoothstep(TornAfarFrom, TornAfarGone, deepest));
                     [branch] if (caps > 0.0 && specks > 0.0 && deepest < TornAfarGone)
                     {
                         float seenAfar = TornCapsAfar(still, stillDx, stillDy, caps, low) * specks * (1.0 - smoothstep(TornAfarFrom, TornAfarGone, deepest));
