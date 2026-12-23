@@ -6,6 +6,8 @@ public enum PlaceHour { Dawn, Noon, Dusk }
 
 public enum PlacePose { Stand, Walk, Carry, Sit, Floor, Squat, Work, Reach, Wave, Play, Pole, Give, Run, Swing, Swim, Mend }
 
+public enum PersonDress { Light, Tunic, Robe, Coat }
+
 public readonly struct PlacePerson
 {
     public const float Grown = 1.7f, Child = 1.3f;

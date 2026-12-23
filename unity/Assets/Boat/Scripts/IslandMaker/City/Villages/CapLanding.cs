@@ -473,7 +473,7 @@ public static class CapLanding
         var s = StemOf(c);
         float t = Mathf.Clamp01((up - s.foot.y) / (s.top.y - s.foot.y));
         float most = 0f;
-        for (int k = 0; k < 12; k++) most = Mathf.Max(most, CapGrowth.RoundAt(new StemForm { foot = s.foot, top = s.top, round = s.round, waist = s.waist, number = s.number }, t, k * 0.5236f));
+        for (int k = 0; k < 48; k++) most = Mathf.Max(most, CapGrowth.RoundAt(s, t, k * 0.1309f));
         return (CapGrowth.Along(s, t), most);
     }
 

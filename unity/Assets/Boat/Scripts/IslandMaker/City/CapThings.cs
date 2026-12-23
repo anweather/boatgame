@@ -121,8 +121,8 @@ public static class CapThings
 
     public static CapThing Nook(int people, string cushion, float ceiling) => new("a table with a bench at the wall", 1.5f, 1.22f, 1f, c =>
     {
-        c.g.Sheet(16, 1, (i, j) => c.OnWall((i / 16f - 0.5f) * 1.44f, 0.44f, j == 0 ? -0.02f : 0.42f * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 16f, 0.05f, 0.95f)), 0.3f)), (_, _) => Shelf);
-        c.g.Sheet(16, 2, (i, j) => c.OnWall((i / 16f - 0.5f) * 1.44f, j == 0 ? 0f : j == 1 ? 0.34f : 0.44f, (j == 0 ? 0.24f : 0.42f) * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 16f, 0.05f, 0.95f)), 0.3f)), (_, j) => j == 0 ? Tuff : Puff);
+        c.g.Sheet(16, 1, (i, j) => c.OnWall((i / 16f - 0.5f) * 1.44f, 0.44f, j == 0 ? -0.02f : 0.42f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 16f, 0.05f, 0.95f))), 0.3f)), (_, _) => Shelf);
+        c.g.Sheet(16, 2, (i, j) => c.OnWall((i / 16f - 0.5f) * 1.44f, j == 0 ? 0f : j == 1 ? 0.34f : 0.44f, (j == 0 ? 0.24f : 0.42f) * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 16f, 0.05f, 0.95f))), 0.3f)), (_, j) => j == 0 ? Tuff : Puff);
         for (int k = 0; k < 3; k++) CapGrowth.Boulder(c.g, c.OnWall(-0.45f + 0.45f * k, 0.48f, 0.2f), V(0.19f, 0.06f, 0.15f), 20f * (c.U() - 0.5f), k + c.number, k == 1 ? Puff : cushion);
         c.Seat(V(-0.3f, 0.5f, 0.28f), 0f);
         c.Seat(V(0.3f, 0.5f, 0.28f), 0f);
@@ -296,16 +296,16 @@ public static class CapThings
         float wide = work switch { CapWork.Loom or CapWork.Dyeing or CapWork.Oven => 1.5f, CapWork.Quern or CapWork.Net or CapWork.Rope or CapWork.Boards or CapWork.Stores => 1.4f, _ => 1.3f };
         float deep = work switch { CapWork.Oven => 0.95f, CapWork.Loom or CapWork.Dyeing or CapWork.Quern => 0.78f, _ => 0.68f };
         float high = work switch { CapWork.Loom => 1.7f, CapWork.Oven => 1.3f, CapWork.Smoking or CapWork.Listening => 1.3f, _ => 1f };
-        return new CapThing(what, poor ? wide - 0.12f : wide, deep, low ? 1f : Mathf.Max(high, 1.7f), c => Working(c, work));
+        return new CapThing(what, poor ? wide - 0.12f : wide, deep, low ? 1f : Mathf.Max(high, 1.7f), c => Working(c, work, low));
     }
 
-    static void Working(CapCraft c, CapWork work)
+    static void Working(CapCraft c, CapWork work, bool low)
     {
         var g = c.g;
         switch (work)
         {
             case CapWork.Net:
-                c.Net(c.OnWall(-0.66f, 1.82f, 0.05f), c.OnWall(0.6f, 1.76f, 0.05f), 0.95f, 18, 13);
+                if (!low) c.Net(c.OnWall(-0.66f, 1.82f, 0.05f), c.OnWall(0.6f, 1.76f, 0.05f), 0.95f, 18, 13);
                 Bench(c, 1.1f, 0.42f, 0.42f);
                 c.Coil(V(-0.35f, 0.42f, 0.24f), 0.12f, 0.012f);
                 c.Board(V(0.05f, 0.42f, 0.2f), V(0.27f, 0.435f, 0.24f), Shelf);
@@ -672,9 +672,14 @@ public static class CapThings
                 c.Rope(V(0f, 0.88f, 0.22f), V(0f, 0.75f, 0.22f), 0f, 0.02f, 1);
                 c.Rope(V(0f, 0.44f, 0.22f), V(0.02f, 0.26f, 0.24f), 0f, 0.02f, 1);
                 break;
-            case "a rope ladder to nowhere":
-                foreach (float s in new[] { -0.14f, 0.14f }) c.Rope(c.OnWall(s, 2.05f, 0.08f), V(s, 0.02f, 0.3f), 0f, 0.022f, 3);
-                for (int k = 0; k < 7; k++) c.Stick(Vector3.Lerp(c.OnWall(-0.17f, 2.05f, 0.08f), V(-0.17f, 0.02f, 0.3f), 0.12f + 0.13f * k), Vector3.Lerp(c.OnWall(0.17f, 2.05f, 0.08f), V(0.17f, 0.02f, 0.3f), 0.12f + 0.13f * k), 0.015f);
+            case "a rope ladder rolled up":
+                Plinth(0.4f);
+                for (int k = 0; k < 9; k++)
+                {
+                    float a = 1.05f * k, reach = 0.05f + 0.012f * k;
+                    c.Stick(V(-0.19f, 0.54f + reach * Mathf.Sin(a), 0.26f + reach * Mathf.Cos(a)), V(0.19f, 0.54f + reach * Mathf.Sin(a), 0.26f + reach * Mathf.Cos(a)), 0.015f);
+                }
+                foreach (float s in new[] { -0.14f, 0.14f }) c.In(V(s, 0.54f, 0.26f), Quaternion.Euler(0f, 0f, 90f), () => c.Coil(Vector3.zero, 0.15f, 0.016f, 2));
                 break;
             case "a stuffed eel":
                 Plinth(0.4f);
@@ -691,7 +696,7 @@ public static class CapThings
                 Plinth(0.42f);
                 c.g.Sheet(12, 4, (i, j) =>
                 {
-                    float a = CapCraft.Round * i / 12f, v = j / 4f, w = Mathf.Pow(Mathf.Sin(Mathf.PI * 0.5f * Mathf.Clamp01(0.3f + v)), 0.6f);
+                    float a = CapCraft.Round * i / 12f, v = j / 4f, w = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * 0.5f * Mathf.Clamp01(0.3f + v))), 0.6f);
                     return top + V(Mathf.Cos(a) * 0.25f * w, 0.1f * v + 0.05f * v * Mathf.Pow(Mathf.Cos(a), 4f), Mathf.Sin(a) * 0.075f * w * (1f - 0.5f * Mathf.Pow(Mathf.Cos(a), 4f)));
                 }, (_, _) => Shelf, true);
                 c.Stick(top + V(0.02f, 0.03f, 0f), top + V(0.02f, 0.46f, 0f), 0.009f);

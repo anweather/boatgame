@@ -13,11 +13,7 @@ public static class GiantLandingYards
 
     static KitRecipe Recipe(string what, int seed) => new(GiantLandingKit.Id, what, BuildingRole.Street, true, 0f, 0f, seed);
 
-    public static void Coil(Grown g, Vector3 at, float reach, string look = null)
-    {
-        var path = Enumerable.Range(0, 60).Select(i => at + new Vector3(Mathf.Cos(i * 0.52f) * reach * (1f - 0.12f * (i % 7) / 7f), 0.045f + 0.0062f * i, Mathf.Sin(i * 0.52f) * reach * (1f - 0.12f * (i % 5) / 5f))).ToArray();
-        g.Tube(path, _ => 0.045f, 5, (_, _) => look ?? CityLooks.GreatRope);
-    }
+    public static void Coil(Grown g, Vector3 at, float reach, string look = null) => SmallThings.Coil(g, at, reach, 4, 0.09f, look ?? CityLooks.GreatRope);
 
     public static void Stack(Grown g, Vector3 at, int count, int number, float size = 0.8f)
     {
@@ -43,16 +39,11 @@ public static class GiantLandingYards
 
     public static void Basket(Grown g, Vector3 at, float reach, int number, string holds)
     {
-        g.Sheet(14, 4, (i, j) =>
+        SmallThings.Basket(g, at, reach * 2f, reach * 1.05f, CityLooks.DriedWeed, Thicket, holds, CityLooks.OldWeed);
+        for (int k = 0; k < 7; k++)
         {
-            float a = Round * i / 14f, v = j / 4f;
-            return at + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (reach * (0.72f + 0.3f * Mathf.Sin(1.7f * v))) + Vector3.up * (reach * 1.05f * v) * 1f;
-        }, (i, j) => (i + j) % 2 == 0 ? CityLooks.DriedWeed : CityLooks.OldWeed, true);
-        g.Tube(Enumerable.Range(0, 15).Select(i => at + new Vector3(Mathf.Cos(Round * i / 14f) * reach, reach * 1.05f, Mathf.Sin(Round * i / 14f) * reach)).ToArray(), _ => 0.022f, 5, (_, _) => Thicket, null, false);
-        for (int k = 0; k < 12; k++)
-        {
-            float a = 2.4f * k, off = reach * 0.8f * Mathf.Sqrt(k / 12f);
-            CapGrowth.Puffball(g, at + new Vector3(Mathf.Cos(a) * off, reach * (1f + 0.16f * (1f - k / 12f)), Mathf.Sin(a) * off), reach * (0.2f + 0.08f * U(number, k, 9011)), number + k, holds);
+            float a = 2.4f * k, off = reach * 0.8f * Mathf.Sqrt(k / 7f);
+            CapGrowth.Puffball(g, at + new Vector3(Mathf.Cos(a) * off, reach * (1f + 0.16f * (1f - k / 7f)), Mathf.Sin(a) * off), reach * (0.2f + 0.08f * U(number, k, 9011)), number + k, holds);
         }
     }
 
@@ -169,7 +160,7 @@ public static class GiantLandingYards
                 break;
             case 4:
                 for (int k = 0; k < 4; k++) CapGrowth.Boulder(g, new Vector3(0.32f * (k % 2) - 0.16f, low(0f, 0f) + 0.2f + 0.26f * (k / 2), 0.2f * (k / 2) - 0.1f), new Vector3(0.36f, 0.26f, 0.3f), 40f * k, seed + k, k % 2 == 0 ? CityLooks.DriedWeed : CityLooks.OldWeed);
-                GiantGrowth.Net(g, (u, v) => new Vector3(-0.62f + 1.24f * u, low(0f, 0f) + 0.02f + 0.88f * Mathf.Pow(Mathf.Sin(Mathf.PI * v), 0.6f) * Mathf.Pow(Mathf.Sin(Mathf.PI * (0.12f + 0.76f * u)), 0.5f), -0.58f + 1.16f * v), 7, 7, 0.016f);
+                GiantGrowth.Net(g, (u, v) => new Vector3(-0.62f + 1.24f * u, low(0f, 0f) + 0.02f + 0.88f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * v)), 0.6f) * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * (0.12f + 0.76f * u))), 0.5f), -0.58f + 1.16f * v), 7, 7, 0.016f);
                 break;
             case 5:
                 Basket(g, new Vector3(0f, low(0f, 0f), 0f), 0.34f, seed, seed % 2 == 0 ? GiantGrowth.Pearl : CityLooks.Dulse);
@@ -209,7 +200,7 @@ public static class GiantLandingYards
         var g = new Grown(r) { thrifty = true };
         float up = low(0f, 0f) + (lying ? 0.28f : 0.62f);
         string coat = seed % 3 == 0 ? CityLooks.HidePale : seed % 3 == 1 ? CityLooks.Bleached : CityLooks.OldLog;
-        g.Tube(new[] { new Vector3(-0.5f, up + 0.06f, 0f), new Vector3(-0.28f, up, 0f), new Vector3(0.12f, up - 0.03f, 0f), new Vector3(0.42f, up + 0.07f, 0f), new Vector3(0.55f, up + 0.22f, 0f) }, t => 0.23f * Mathf.Pow(Mathf.Sin(Mathf.PI * (0.12f + 0.74f * t)), 0.55f), 10, (_, _) => coat, (a, t) => 1f + 0.05f * CapGrowth.Wave(a + 9f * t, seed, 4, 9));
+        g.Tube(new[] { new Vector3(-0.5f, up + 0.06f, 0f), new Vector3(-0.28f, up, 0f), new Vector3(0.12f, up - 0.03f, 0f), new Vector3(0.42f, up + 0.07f, 0f), new Vector3(0.55f, up + 0.22f, 0f) }, t => 0.23f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * (0.12f + 0.74f * t))), 0.55f), 10, (_, _) => coat, (a, t) => 1f + 0.05f * CapGrowth.Wave(a + 9f * t, seed, 4, 9));
         var head = new Vector3(0.7f, up + 0.46f + 0.06f * U(seed, 1, 9071), 0.1f * (U(seed, 2, 9071) - 0.5f));
         g.Tube(new[] { new Vector3(0.36f, up + 0.02f, 0f), new Vector3(0.5f, up + 0.2f, 0f), head + new Vector3(-0.07f, -0.02f, 0f) }, t => 0.155f - 0.07f * t, 8, (_, _) => coat);
         g.Tube(new[] { head + new Vector3(-0.12f, 0.04f, 0f), head + new Vector3(0f, 0.02f, 0f), head + new Vector3(0.12f, -0.05f, 0f), head + new Vector3(0.2f, -0.1f, 0f) }, t => 0.1f - 0.05f * t, 8, (_, j) => j > 3 ? CityLooks.HideDark : coat);
@@ -285,7 +276,7 @@ public static class GiantLandingYards
         {
             var way = new Vector2(Mathf.Cos(turn * Mathf.Deg2Rad), -Mathf.Sin(turn * Mathf.Deg2Rad));
             for (float d = -half - 0.2f; d <= half + 0.2f; d += 0.4f)
-                if (p.Off(at + way * d) < 0.25f || p.OffWalls(at + way * d) < 0.3f || p.OffRopes(at + way * d) < 0.1f) return false;
+                if (p.Off(at + way * d) < 0.25f || p.OffWalls(at + way * d) < 0.3f || p.OffRopes(at + way * d) < 0.1f || p.buildings.Any(b => GiantLandingKit.OffSteps(b, at + way * d, height) < 0.85f)) return false;
             return true;
         }
         foreach (var (x, z, turn, half) in Racks)
@@ -295,8 +286,10 @@ public static class GiantLandingYards
         }
         foreach (var (x, z, turn, half, what) in Lines)
         {
-            var at = new Vector2(x, z);
-            if (!Whole(at, turn, half)) continue;
+            var way = new Vector2(Mathf.Cos(turn * Mathf.Deg2Rad), -Mathf.Sin(turn * Mathf.Deg2Rad));
+            var tries = Enumerable.Range(0, 17).Select(k => new Vector2(x, z) + way * (0.4f * (k / 2 + k % 2) * (k % 2 == 0 ? 1f : -1f))).Where(q => Whole(q, turn, half)).ToList();
+            if (tries.Count == 0) continue;
+            var at = tries[0];
             var low = Ground(height, at, turn);
             lay(what == 2 ? Washing(40 + n++, half, low) : Drying(40 + n++, half, low, what == 1), at, turn, 0.6f);
         }

@@ -221,4 +221,18 @@ public class HomeVillageMadeTests
             foreach (var v in s.vertices) sum += (v.x * 3.1 + v.y * 7.7 + v.z * 1.3) * (n++ % 97);
         return sum;
     }
+
+    [Test]
+    public void LaidLightItIsWithinATownsBudgetWhereverOneStands()
+    {
+        var town = new TownLight(made, plan.Ground);
+        int most = 0;
+        for (float x = town.lo.x; x <= town.hi.x; x += 8f)
+            for (float z = town.lo.z; z <= town.hi.z; z += 8f)
+                for (int turn = 0; turn < 360; turn += 40)
+                    most = Mathf.Max(most, town.InSight(new Vector3(x, Mathf.Max(0f, plan.Ground(x, z)) + TownLight.EyeHigh, z), Quaternion.Euler(0f, turn, 0f) * Vector3.forward).triangles);
+        TestContext.Out?.WriteLine($"{most} at most, {town.BlockTriangles} far off");
+        Assert.LessOrEqual(most, TownLight.SightMost);
+        Assert.LessOrEqual(town.BlockTriangles, TownLight.FarMost);
+    }
 }

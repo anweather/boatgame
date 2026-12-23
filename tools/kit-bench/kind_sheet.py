@@ -31,7 +31,7 @@ say(12, TOP + 8, f"from the corner, beside a figure 1.8 m tall: {names[0]}", 18,
 if several:
     x, wide = big + GAP, W - big - GAP
     tall = lay("sheet", x, TOP, wide)
-    say(x + 6, TOP + tall + 6, f"{len(names)} of the plan's own:", 18)
+    say(x + 6, TOP + tall + 6, "four of the plan's own:", 18)
     for i, n in enumerate(names):
         say(x + 6, TOP + tall + LINE * (i + 1), f"{i + 1}  {n}", 18)
 y = TOP + high + GAP

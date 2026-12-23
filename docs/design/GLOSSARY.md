@@ -603,6 +603,14 @@ and the sailing word follows once in brackets.
   walk** the way up from it, under worn-out sails. The **sail house** is the open house over the loom. **Net Lane** is the narrow way between the net-mender's hut
   and the fishers' long house. The **children's green** is the open ground under the tree.
 
+**The cone's landing quarter** (2026-12-23), its **stair house**, **bubble hut**, **furnace vault**, **kiln house**, **drying loft**, **spring domes**, **plume tower**, **stair gate**, **Look-up**, **Needle Steps** and **lip**
+: The smoking cone's quarter laid fresh on its own mountain (`IslandMaker/City/Cone/`, ground key `cone-landing`; `docs/design/studies/city-from-ground/quarters/cone/`).
+  A **stair house** is a black storey under a pale one, its back the rock, its roof the street of the terrace above. A **bubble hut** is a one-room dome of
+  clinker. A **furnace vault** is a vault open at one end round a furnace (the glasshouse, the forge); the **kiln house** a potters' shed between two kilns; a
+  **drying loft** an open floor under a fern roof over a store; the **spring domes** the bath over the hot spring. The **plume tower** is where the fire-keepers read the
+  smoke. The **stair gate** is the arch at the Stair's foot; the **Look-up** the floor under the great vane where everyone looks at the plume; **Needle Steps** the narrow
+  stair west of the Stair, with rooms built over it; the **lip** the balcony over the crater's lake of fire.
+
 **The starting village's new plan** (C149), its **stone platform**, **stilts**, **steps** and **canoe shed**, and the island people's things: **sleeping mat**, **carved bowl**, **gourd**, **fish trap**, **net-mending frame**, **paddle** (a household's), **coconut grater**, **mortar** and **fish-drying rack**
 : The starting village laid again fresh in plain data (the user, 2026-12-09: "start over"), on the starting island's
   own ground, keeping the island people's look (`IslandMaker/City/HomeVillage/`, `HomeVillage.Lay`): round reed huts and
@@ -626,6 +634,15 @@ and the sailing word follows once in brackets.
   way ends at the water. The **pickers' things** are the mud sledges, rakes and baskets out at low water. Inside (`inside/`): the **tide
   well** is the round hole in the temple's deck with the water under it, and the **flood post** the black post that stands in it with
   every great flood's mark; a home's **loft** is its floor under the ridge, its **water door** the back one to the ladder.
+
+**Salt quarter** (the white salt city's landing quarter laid fresh), its **pans**, **threads**, **Sky Walk**, **White Way**, **wind tower**, **sweet cistern**, **salt hill**, **great salt store**, **tide gate**, **water tile**
+: One quarter of the white salt city on its own hand-shaped ground, beside the old city's plan (`City/Villages/SaltQuarter`, ground
+  key `salt-quarter`; `docs/design/studies/city-from-ground/quarters/salt/`). The **pans** are its square pools of pink brine, level
+  with the sea, which a **tide gate** in the outer dike lets in. A **thread** is a low walk a hand above the brine; the **Sky Walk** is the
+  one from the market to the store. The **White Way** is the main street in from the sea gate. A **wind tower** is the guide's
+  windcatcher. The **sweet cistern** is the blue-domed house over the market's pool of drinking water. The **salt hill** is the harvest
+  heaped 27 m high, with ladders and shoots; the **great salt store** the stepped white building it is carried to. A **water tile** is
+  the blue jug by a door: that home's share of sweet water. Blue means sweet water and nothing else here.
 
 **Cap landing** (the town in the caps' landing quarter), its **great caps**, **Stem Street**, the **Ring**, the **Crawl**, **stem's yard**, **landing** and **gallery**
 : The 43-building quarter on a ground of its own (`City/Villages/CapLanding`, ground key `cap-landing`;
@@ -681,6 +698,10 @@ and the sailing word follows once in brackets.
   two galleries, to **Hath Ledge** and the hall; the **Nest Stair** is the western way up; the **Count Stair** goes on to the **lookout**, where the dusk flight is
   counted. A **drawn face** is a cliff's rock drawn over its height map from the same shape.
 
+**Thinned** and **far block** (a town's)
+: A thing made of the building kit's parts drawn with fewer triangles by one rule for all (`KitThin`), as far as a player at that distance would
+  not see it; a town's far block is the whole of it thinned to one mesh for the open sea (`TownLight`).
+
 **Grown skin** and **canopy** (a building kit recipe's)
 : A soft shape no box or post can say (a cap, its gills, a stem, a carved round wall), laid as sheets with smooth normals
   (`KitGrown`). A **canopy** is how far a broad cap reaches, for the shade under it.
@@ -692,6 +713,16 @@ and the sailing word follows once in brackets.
   widened crossings with a name. **The watch** is the hut on tall legs with the bell and the beacon. The **marks** are striped posts where the town
   ends, the **sea marks** the two at the way in. A **long house** is three households under three gables. A town's **key map** is its plan in flat
   colours, its **flow** the same with each way as wide as it is walked (`StiltTown`, `tools/measure/city/town_sheets.py`).
+**Landing quarter** (the bone city's), its **Old One**, **Throat**, **sea gate**, **skull**, **ear seat**, **leaning house**, **burrow**, **round hut**, **vault**, **Needle**
+: The first quarter of the bone city a sailor meets, made on its own ground (`City/Quarters/BoneLanding`, key `bone-landing`,
+  its ground `bone-bay`; `docs/design/studies/city-from-ground/quarters/bone/`). The **Old One** is a whale who died on his back:
+  his backbone is the main street and the stair up the hill, his ribs stand along both, and his **skull** at the top is walked through, a
+  fire in it and a lamp in each eye. The **Throat** is his backbone's stretch from the market past the well. The **sea gate** is two
+  jawbones standing in the water, sailed between. The **ear seat** is a whale's ear bone at the rib hall's far end, where one person at a
+  time listens for the ghost whale. A **leaning house** has two floors, the upper leaning over the lane; a **burrow** is a low one half dug
+  in under turf; a **round hut** is ribs leaning together under heaped kelp; a **vault** is walled in whole vertebrae. The **Needle** is
+  the narrowest of the lanes.
+
 **Fjord town** (the fjord ground's town plan), its **holm**, **wharf**, **store rows** and **passages**, **fire house**, **loft**, **back street**, **potato terraces**, **cotter**, **farm yard**, **picket** and **round-pole fences**, **stile** and **steps through a wall**
 : The town of about 480 people on the fjord ground's delta beside the fishing village (C152, `City/Villages/FjordTown`,
   drawn with the village as ground key `fjord-town`; `docs/design/studies/city-from-ground/towns/fjord/`). The **holm**
@@ -2968,3 +2999,11 @@ and the sailing word follows once in brackets.
   quarter, the lamp, the fish line, the painted sail, the carved post and the small things. A **keepsake** is one of those small things
   (`RaftGift`), given by a city or a friend. A thing on her deck is **lashed**, and no sea takes it, or **loose**, and it slides once
   before a later sea takes it (`RaftSea`).
+**The Bourne**, **mould loft**, **sheer legs**, **scourer** and **the white horse** (of the chalk city)
+: In the chalk city's harbour quarter (`docs/design/studies/city-from-ground/quarters/chalk/`): **the Bourne** is the spring's stream in its
+  stone channel beside the main street; the **mould loft** the shipyard's long upper room, on whose white floor a ship's ribs are
+  drawn at full size; the **sheer legs** the two great spars lashed at the head that lift her timbers; **the white horse** the
+  figure cut through the turf to the chalk on the hill, which sailors steer by, and a **scourer** one of those who keep it white.
+**First walk**
+: A stranger's first quarter of an hour in a town: from the quay to its great building, its best room and its highest place, and back another way
+  (`tools/kit-bench/walks/<town>.json`, `docs/design/studies/walked/`). Every leg of it is proved by a body that walks the town as drawn.

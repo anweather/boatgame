@@ -1,0 +1,14 @@
+# The bone city's landing quarter (key bone-landing; docs/design/studies/city-from-ground/quarters/bone/): the quay at
+# (230, 283), the market at (270, 193), the well at (220, 171), the skull at (198, 131), the rib hall's mouth at (226, 113).
+# The same eyes as the study's views.json. Each view as ground-views.txt says.
+#
+# name          eye-x eye-z eye-up   at-x at-z at-up   figure-x figure-z
+landing           228   280    1.7    236  200   8.0        232      262
+market            258   188.6  1.7    277  196   3.2        266      193
+lane              228.6 238.8  1.7    222.4 224  3.7        225      231
+newa              167.3 259    1.7    162.6 242  2.2        165      251
+hall              207   119    1.7    232  103  13.0        217      112
+inside-hall       231   105.5  1.7    262   77   8.0        242       96
+brow              250.6 130.2  1.75   238  240 -12.0        247      134
+works             190   270.4  1.7    158  273   3.4        176      271
+walk 228,280 229,268 236,250 249,234 259,219 264,202 256,191 244,186 234,179 223,173 217,168 209,157 203,146 201,136 197,128 194,124 197,118 203,115 226,112 245,94

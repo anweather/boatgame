@@ -1,0 +1,402 @@
+{
+ "name": "cliffs",
+ "key": "rookery-landing",
+ "town": "the cliff city of the birds",
+ "fov": 64,
+ "takes": [
+  {
+   "pace": 1.2,
+   "places": [
+    {
+     "name": "the quay",
+     "at": [284, 264],
+     "up": 2.1,
+     "level": true,
+     "stay": 10,
+     "say": "You land under the cliff. White is bird; the white line that goes back and forth up the rock is a stair, and you will come down it."
+    },
+    {
+     "name": "the quay's head",
+     "at": [284, 300],
+     "up": 2.1,
+     "level": true,
+     "stay": 8
+    },
+    {
+     "name": "Landing Street",
+     "at": [284.6, 311],
+     "up": 2.15,
+     "level": true,
+     "say": "Landing Street, flagged in basalt, white stones along its edges."
+    },
+    {
+     "name": "the egg market",
+     "at": [262, 353.9],
+     "up": 4.05,
+     "level": true,
+     "stay": 45,
+     "say": "The egg market on its boards along the rock. Eggs by the size, feathers by the weight."
+    },
+    {
+     "name": "the Gut",
+     "at": [226, 350.4],
+     "up": 3.05,
+     "level": true,
+     "say": "The Gut: one metre forty, a wall on both sides."
+    },
+    {
+     "name": "the Nest Stair's foot",
+     "at": [200, 339.2],
+     "up": 2.85,
+     "level": true,
+     "stay": 5,
+     "say": "The Nest Stair, on the poor's side."
+    },
+    {
+     "name": "the Nest Turn",
+     "at": [184.9, 332.6],
+     "up": 8.4,
+     "level": true,
+     "stay": 10,
+     "say": "The turn, with the beach and the dark round huts below you."
+    },
+    {
+     "name": "the Grandmother's Turn",
+     "at": [198, 347.5],
+     "up": 18.35,
+     "level": true,
+     "stay": 5
+    },
+    {
+     "name": "the High Gallery",
+     "at": [206.5, 356.0],
+     "up": 18.45,
+     "level": true,
+     "stay": 10,
+     "say": "The High Gallery, where families live. Quilts on the rail, and under the quilts nothing for sixteen metres."
+    },
+    {
+     "name": "the grandmother's hearth",
+     "at": [3.0, 2.6],
+     "home": "the grandmother's house",
+     "up": 0,
+     "stay": 20,
+     "say": "Go in. It is a room dug in the cliff behind a white front."
+    },
+    {
+     "name": "the grandmother's upper room",
+     "at": [3.4, 3.0],
+     "home": "the grandmother's house",
+     "up": 2.75,
+     "stay": 60,
+     "say": "The best room in the city is up her stair: a bed, a bowed window, and the birds going by below it."
+    },
+    {
+     "name": "the gallery's far end",
+     "at": [257.6, 366.6],
+     "up": 20.55,
+     "level": true,
+     "say": "Along the gallery, past seven sisters and a quilter."
+    },
+    {
+     "name": "the High Turn",
+     "at": [307.4, 347.5],
+     "up": 20.75,
+     "level": true,
+     "stay": 5,
+     "say": "Here the gallery meets the great zigzag. Up."
+    },
+    {
+     "name": "the Fourth Turn",
+     "at": [310.7, 355.4],
+     "up": 37.65,
+     "level": true,
+     "stay": 8
+    },
+    {
+     "name": "Hath Ledge",
+     "at": [335.4, 347.2],
+     "up": 46.05,
+     "level": true,
+     "stay": 5,
+     "say": "Hath Ledge, forty four metres up."
+    },
+    {
+     "name": "the hall's terrace",
+     "at": [378, 300.8],
+     "up": 46.05,
+     "level": true,
+     "stay": 15,
+     "say": "The terrace, and the great building under the brow of the rock."
+    },
+    {
+     "name": "the gannet hall",
+     "at": [11.5, 5],
+     "home": "the gannet hall",
+     "up": 0,
+     "stay": 45,
+     "say": "The gannet hall. They are carved in the posts; the real ones are over your head outside."
+    },
+    {
+     "name": "the Count Stair's foot",
+     "at": [386.4, 302.4],
+     "up": 46.1,
+     "level": true,
+     "say": "The Count Stair, a hundred steps."
+    },
+    {
+     "name": "the lookout",
+     "at": [349.6, 348.2],
+     "up": 58.55,
+     "level": true,
+     "stay": 75,
+     "say": "The highest place, by the count cairn: the wardens stand here in spring and count the birds. The quay is a finger's breadth."
+    },
+    {
+     "name": "Hath Ledge again",
+     "at": [331.9, 350.2],
+     "up": 46.05,
+     "level": true,
+     "say": "Down the other way, all five flights of the white zigzag."
+    },
+    {
+     "name": "the High Turn again",
+     "at": [307.4, 347.2],
+     "up": 20.75,
+     "level": true,
+     "stay": 5
+    },
+    {
+     "name": "the Low Turn",
+     "at": [320.8, 333],
+     "up": 11.25,
+     "level": true
+    },
+    {
+     "name": "Stairfoot",
+     "at": [298, 327.5],
+     "up": 2.75,
+     "level": true,
+     "stay": 5,
+     "say": "Stairfoot. Look back up at what you came down."
+    },
+    {
+     "name": "the inn",
+     "at": [335.5, 316.2],
+     "up": 2.4,
+     "level": true,
+     "stay": 20,
+     "say": "The inn's fire is lit. It is thirty metres from here to anywhere worth being."
+    },
+    {
+     "name": "the quay again",
+     "at": [284, 264],
+     "up": 2.1,
+     "level": true
+    }
+   ],
+   "looks": [
+    {
+     "from": 0,
+     "to": {
+      "at": [332, 330],
+      "up": 50,
+      "level": true
+     }
+    },
+    {
+     "from": 1,
+     "to": {
+      "at": [294, 345],
+      "up": 14,
+      "level": true
+     }
+    },
+    {
+     "from": 2,
+     "to": {
+      "at": [272, 350],
+      "up": 5,
+      "level": true
+     }
+    },
+    {
+     "from": 3,
+     "to": {
+      "at": [250, 353],
+      "up": 4.5,
+      "level": true
+     }
+    },
+    {
+     "from": 4,
+     "to": {
+      "at": [210, 344],
+      "up": 4,
+      "level": true
+     }
+    },
+    {
+     "from": 5,
+     "to": {
+      "at": [188, 331],
+      "up": 8,
+      "level": true
+     }
+    },
+    {
+     "from": 6,
+     "to": {
+      "at": [220, 320],
+      "up": 2,
+      "level": true
+     }
+    },
+    {
+     "from": 7,
+     "to": {
+      "at": [230, 368],
+      "up": 19,
+      "level": true
+     }
+    },
+    {
+     "from": 8,
+     "to": {
+      "at": [240, 330],
+      "up": 3,
+      "level": true
+     }
+    },
+    {
+     "from": 9,
+     "to": {
+      "at": [1.0, 5.5],
+      "up": 0.8,
+      "home": "the grandmother's house"
+     }
+    },
+    {
+     "from": 10,
+     "to": {
+      "at": [4.6, 0.2],
+      "up": 3.8,
+      "home": "the grandmother's house"
+     }
+    },
+    {
+     "from": 11,
+     "to": {
+      "at": [300, 350],
+      "up": 25,
+      "level": true
+     }
+    },
+    {
+     "from": 12,
+     "to": {
+      "at": [325, 344],
+      "up": 30,
+      "level": true
+     }
+    },
+    {
+     "from": 13,
+     "to": {
+      "at": [284, 290],
+      "up": 2,
+      "level": true
+     }
+    },
+    {
+     "from": 14,
+     "to": {
+      "at": [380, 300],
+      "up": 50,
+      "level": true
+     }
+    },
+    {
+     "from": 15,
+     "to": {
+      "at": [397, 296],
+      "up": 52,
+      "level": true
+     }
+    },
+    {
+     "from": 16,
+     "to": {
+      "at": [11, 16],
+      "up": 3,
+      "home": "the gannet hall"
+     }
+    },
+    {
+     "from": 17,
+     "to": {
+      "at": [365, 322],
+      "up": 58,
+      "level": true
+     }
+    },
+    {
+     "from": 18,
+     "to": {
+      "at": [262, 326],
+      "up": 3,
+      "level": true
+     }
+    },
+    {
+     "from": 19,
+     "to": {
+      "at": [284, 290],
+      "up": 2,
+      "level": true
+     }
+    },
+    {
+     "from": 20,
+     "to": {
+      "at": [284, 290],
+      "up": 2,
+      "level": true
+     }
+    },
+    {
+     "from": 21,
+     "to": {
+      "at": [300, 325],
+      "up": 3,
+      "level": true
+     }
+    },
+    {
+     "from": 22,
+     "to": {
+      "at": [314.8, 341],
+      "up": 14,
+      "level": true
+     }
+    },
+    {
+     "from": 23,
+     "to": {
+      "at": [343, 323],
+      "up": 5,
+      "level": true
+     }
+    },
+    {
+     "from": 24,
+     "to": {
+      "at": [332, 330],
+      "up": 50,
+      "level": true
+     }
+    }
+   ]
+  }
+ ]
+}

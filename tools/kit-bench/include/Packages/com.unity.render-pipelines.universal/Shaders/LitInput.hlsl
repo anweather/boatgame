@@ -51,6 +51,10 @@ float4 _BenchWaterDeep;
 float4 _BenchClouds;
 float4 _BenchNight;
 float4 _BenchThrough;
+float _BenchSnow;
+TEXTURE2D(_BenchSkyLight);
+float4 _BenchSkyLit;
+float4 _BenchBounce;
 
 struct SurfaceData
 {
@@ -418,11 +422,29 @@ half4 UniversalFragmentPBR(InputData i, SurfaceData s)
         s.albedo *= lerp(1.0, 0.62, _BenchCounts.w * (0.45 + 0.55 * up));
         s.smoothness = max(s.smoothness, _BenchCounts.w * (0.35 + 0.5 * up));
     }
+    if (_BenchSnow > 0.0 && !BenchIndoors() && dot(s.emission, 1.0) < 0.05)
+    {
+        float over = MainLightRealtimeShadow(i.positionWS + float3(0.0, 0.05, 0.0)), rough = 0.08 * sin(i.positionWS.x * 7.1 + sin(i.positionWS.z * 5.3) * 1.7) + 0.06 * sin(i.positionWS.z * 11.7 + i.positionWS.x * 3.1);
+        float lies = saturate((i.normalWS.y + rough - 0.34) * 3.4) * over * saturate(_BenchSnow);
+        s.albedo = lerp(s.albedo, half3(0.80, 0.84, 0.90), lies * 0.92);
+        s.smoothness = lerp(s.smoothness, 0.1, lies);
+    }
     BRDFData b;
     InitializeBRDFData(s, b);
     AmbientOcclusionFactor ao = CreateAmbientOcclusionFactor(i, s);
     Light sun = GetMainLight(i, half4(1.0, 1.0, 1.0, 1.0), ao);
-    half3 color = GlobalIllumination(b, i.bakedGI, ao.indirectAmbientOcclusion * BenchSkyOpen(i.positionWS, i.normalWS), i.normalWS, i.viewDirectionWS) + s.emission;
+    float open = BenchSkyOpen(i.positionWS, i.normalWS);
+    float within = BenchIndoors() ? _BenchSkyLit.z : 1.0;
+    if (_BenchSkyLit.x > 0.0 && within > 0.0)
+    {
+        float4 sky = SAMPLE_TEXTURE2D_LOD(_BenchSkyLight, sampler_PointClamp, i.normalizedScreenSpaceUV, 0);
+        half3 skies = sky.rgb + _BenchBounce.rgb * ((0.62 - 0.38 * i.normalWS.y) * (_BenchBounce.w + (1.0 - _BenchBounce.w) * smoothstep(0.0, 0.55, sky.a)));
+        i.bakedGI = BenchIndoors() ? i.bakedGI * open + skies * within : skies;
+        open = 1.0;
+        b.grazingTerm *= sky.a;
+        b.specular *= sky.a;
+    }
+    half3 color = GlobalIllumination(b, i.bakedGI, ao.indirectAmbientOcclusion * open, i.normalWS, i.viewDirectionWS) + s.emission;
     if (_BenchWater.y > 0.5 && i.positionWS.y < _BenchWater.x)
     {
         float deep = _BenchWater.x - i.positionWS.y;

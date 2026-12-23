@@ -253,7 +253,7 @@ public sealed class CapCraft
         }, (_, j) => j is 1 or 3 ? band : look, true));
     }
 
-    public void Loaf(Vector3 at, float size) => CapGrowth.Boulder(g, at + Vector3.up * size * 0.3f, new Vector3(size, size * 0.62f, size * 0.7f), 180f * U(), number + n++, WornPuff);
+    public void Loaf(Vector3 at, float size) => SmallThings.Loaf(g, at, new Vector3(size * 1.9f, size * 0.95f, size * 1.35f), WornPuff, 180f * U(), Puff);
 
     public void Eel(Vector3 a, Vector3 b, float round, string look = CityLooks.Smoked)
     {
@@ -357,9 +357,9 @@ public sealed class CapCraft
         if (Windowed(x, wide)) return false;
         foreach (float y in heights)
         {
-            g.Sheet(10, 1, (i, j) => OnWall(x + (i / 10f - 0.5f) * wide, y, j == 0 ? -0.03f : 0.2f * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 10f, 0.06f, 0.94f)), 0.35f)), (_, _) => Shelf);
-            g.Sheet(10, 1, (i, j) => OnWall(x + (i / 10f - 0.5f) * wide, y - 0.045f * (1 - j) - 0.02f, j == 0 ? -0.03f : 0.2f * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 10f, 0.06f, 0.94f)), 0.35f)), (_, _) => CityLooks.CapGill, false, true);
-            g.Leaf(10, 1, (i, j) => OnWall(x + (i / 10f - 0.5f) * wide, y - 0.02f * j, 0.2f * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 10f, 0.06f, 0.94f)), 0.35f)), Puff);
+            g.Sheet(10, 1, (i, j) => OnWall(x + (i / 10f - 0.5f) * wide, y, j == 0 ? -0.03f : 0.2f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 10f, 0.06f, 0.94f))), 0.35f)), (_, _) => Shelf);
+            g.Sheet(10, 1, (i, j) => OnWall(x + (i / 10f - 0.5f) * wide, y - 0.045f * (1 - j) - 0.02f, j == 0 ? -0.03f : 0.2f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 10f, 0.06f, 0.94f))), 0.35f)), (_, _) => CityLooks.CapGill, false, true);
+            g.Leaf(10, 1, (i, j) => OnWall(x + (i / 10f - 0.5f) * wide, y - 0.02f * j, 0.2f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 10f, 0.06f, 0.94f))), 0.35f)), Puff);
         }
         return true;
     }

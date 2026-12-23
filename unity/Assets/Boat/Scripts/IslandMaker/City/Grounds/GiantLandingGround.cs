@@ -284,6 +284,7 @@ public sealed class GiantLandingGround : ITestGround
             folk = hour => town.Value.Folk(hour),
             glows = new PlaceGlow[] { new(CityLooks.PearlLit, 0.62f), new(CityLooks.Ember, 0.1f, burns: true) },
             alive = GiantAlive.At,
+            heights = () => Plan.ways.Where(w => w.kind != GiantWay.Door).Select(w => (w.name, w.line.Select(p => new Vector3(p.x, TestGrounds.Of(GiantLanding.Key).Height(p.x, p.y), p.y)).ToArray(), w.half)),
         },
     };
 

@@ -5,7 +5,7 @@ Written by `dotnet run --project core/Islands -c Release -- cap-landing homes <t
 | Home | People | Their work, half done | Only theirs | Floors |
 |---|---|---|---|---|
 | the harbour keeper's house | 2 and 2 children | a chart half drawn | a ship's bell | 2 |
-| the rope mender's house | 2 and a child | a rope half laid | a rope ladder to nowhere | 1 |
+| the rope mender's house | 2 and a child | a rope half laid | a rope ladder rolled up | 1 |
 | the eel catcher's house | 1 and a child | eel traps half woven | a stuffed eel | 1 |
 | the net maker's house | 2 and a child | a net half knotted | glass floats | 1 |
 | the pilot's house | 2 and a child | a chart half drawn | a carved boat | 2 |

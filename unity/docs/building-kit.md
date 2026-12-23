@@ -224,6 +224,16 @@ piece outside its plot). Sheets: `docs/design/studies/cities-C36/` (C36, with `r
   placed pieces it lays in their stead (`KitRecipe.placedInside`, `dropped`); `KitRoomPlan.Faults` reads a furnished room
   back. Tests `KitFurnishTests`; pictures and tables `core/Islands rooms`, `docs/design/studies/C63/`.
 
+A town walked by a body: `dotnet run --project core/Islands -c Release -- walked <settlement key> [folder]` (`TownWalk`, `TownWalked`) sets a person 0.30 m wide and 1.62 m tall down on its
+first way and sends it over all of the town as drawn: every home, storey, stair, ladder, bridge and way, each door leaf and window, a line and a picture a fault; `walked <key> see <eye> <at>
+<file>` draws one view, `walked <key> along <x,z> <x,z>` says what stands on a line and why a body can't. A stair drawn as a grown skin says its treads (`KitRecipe.climbs`); others are read from
+their `KitPart.Stair` solids, so name a ladder's parts so.
+`route <file>` walks a town's first walk (`tools/kit-bench/walks/*.json`, `TownRoute`), each leg's metres and climb. Both held by `TownsWalkedTests`; the towns' counts and what it doesn't see: `docs/design/studies/walked/`.
+
+Small things every town wants: `Kit/SmallThings` (`Barrel`, `Coil`, `Basket`, `Jar`, `Sack`, `Crate`, `Loaf`, `Net`, `Bench`), each handed the town's own looks, colour and size, and grown
+into the caller's skin. A town that needs another shape of one adds a number there, not a second recipe. They begin no part of the recipe themselves, so what is laid after them belongs to the
+part begun last: a stair's part must be closed (`Begin`) before the crates, or their boxes are read as its treads. `SmallThingsTests`.
+
 What Unity's half draws: since C64 a door leaf as its own body on its hinge, swung by a hand and by `CityDoors`, and each walled room furnished, near only (`City/Game/CityIndoorsShown`, `KitMesh.leavesApart`). A recipe is drawn as one mesh a look (`KitDrawn.Draw`),
 each city look's material its kit look's painting under its entry's colour (`KitDrawn.Material`), the plain and block
 levels in one paletted draw (`KitDrawn.Paletted`, F47). Not built: a hulk parented to its hull's body, a span hinged.
@@ -281,6 +291,22 @@ sheets in `docs/design/studies/city-from-ground/things/kit/`).
   `gate-3`, straight out from the door of the lived-in home and the two with the most yard things; `ground.mjs --no-figure`
   pictures them with the stand-in figure out of shot.
 
+## The bone city's landing quarter (plain C# in the core)
+
+All in `IslandMaker/City/Quarters/`.
+
+- **`BoneSkin`** its shapes: `BoneShell` (a leaning pair of ribs' curve: `At`, `HalfAt`, `Face`, `In`), `Rib`, `Rod`, `Drum` (a vertebra),
+  `Wall`, `Paver`, `Sail` (a hide overhead), `Pane` (a gut window), `Lamp`, `Thatch`, `Lining`, `Stair`, `Smoke`. `BoneParts` has the first study's.
+- **`BoneHouses`** the leaning house, burrow, shop, inn and round hut, each a `BoneFrame` that says where its stair, fire and door stand;
+  **`BoneHomes`** who lives in each and what is in the rooms; **`BoneGreat`** the hall, the ear seat, the skull, the spine's pieces.
+- **`BoneTownWorks`** everything else, each loose thing laid only where `Free` (off every way, door path and building). **`BoneLandingWays`** the ways
+  with their heights and the level places, graded into the land by **`BoneLandingGround`**.
+- A thing indoors goes in a recipe's `within`, a small thing out of doors sets `KitRecipe.nearOnly`: neither is drawn from far. Smoke rises from a
+  glow in the look `CityLooks.SmokeHole` (`BoneSkin.Smoke`); so far only the bench draws it.
+- `VillageGround.Make(..., dryStone: false)`: the retaining walls are left to the settlement's own pieces.
+- Tests `BoneLandingTests` (the plan), `TownsWalkedTests` (a body walked over what is drawn, the town's rules, the weight). Tools `bone-landing
+  <plan png> [houses tsv]` and `bone-landing town <folder>`; pictures `docs/design/studies/city-from-ground/quarters/bone/`.
+
 ## A northern timber town's kinds (#1028, plain C# in the core)
 
 - **`TimberParts`** (`IslandMaker/City/`): parts over the kit's for boarded and log buildings. `TimberFace` is one side of a
@@ -321,4 +347,35 @@ sheets in `docs/design/studies/city-from-ground/things/kit/`).
   `docs/design/studies/city-from-ground/quarters/stilt/kinds.md`.
 - **Its rooms:** `StiltInside` stands `StiltThings` and `StiltTrades` in each (laid once a building and kept), `StiltHeart` makes the
   temple's middle. Furniture goes in `KitRecipe.inside` (`KitMesh.AddInside`, the settlement's furniture part), a room's light in
-  `KitRecipe.lits` (`KitLit`; a face seen from a lit box is drawn indoors). `StiltInsideTests`; the study: `quarters/stilt/inside/`.
+  `KitRecipe.storeys` (`KitStorey`, `faces`: a face seen from a lit box is drawn indoors). `StiltInsideTests`; the study: `quarters/stilt/inside/`.
+
+## Thinned: any recipe made light (plain C# in the core)
+
+A town's recipes are drawn light by one step, with nothing said in the recipes. What it costs, pictured: `docs/design/studies/city-from-ground/towns-light/`.
+
+- **`KitThin`** (a recipe, whole or from its own plain shapes) `.At(KitThinning, KitShapes)`: rows of alike boxes one box (`KitRows`), what is
+  too small left out, what nobody sees left out (`KitHidden`: air let in over a grid of 0.1 m cells; faces under the ground; past 7 m, faces
+  that look down lower than 1.4 m), every other skin thinned until a point would be farther off than the tolerance (`KitCollapse`).
+- **`KitThinning(from, pixels, plain, rooms, leastPixels, thinnestPixels)`**: a level's numbers, all in dots of a screen of 1440 lines at 60 degrees,
+  at the distance the level is first seen from.
+- **Rooms** (`KitHome`): drawn only to an eye within the walls or within 10 m of a door and before it; else dark faces stand in the doorway and
+  behind the windows (`kit.opening`).
+- **`TownLight(plan, height)`** (`IslandMaker/City/Grounds/`): a settlement at five levels in cells of 10 m (40 m for the two far ones), a thing
+  broader than 10 m its own group, and one far block. `LevelFrom` (its skins from `Laid`, unless its wide cell is `Whole`), `DrawnIn` (the lines nearer where a place would pass the budget; `DrawnInLast` where even that is not enough),
+  `InSight`, `Seen` (all an eye is drawn, as one mesh, for the bench).
+- **Not drawn by it:** a recipe's `thatches` (the turf and straw), left to `KitMesh`; colliders.
+- **See it:** `towns-light <key> [sight | rows]` (core/Islands); `bench.mjs scene ... --thin`. **Tests:** `KitThinTests`, `TownLightTests`
+  (every town with kinds of its own is held to its budget as soon as it is in `PlaceList`).
+
+## The salt quarter's kinds (2026-12-23, plain C# in the core)
+
+- **`SaltParts`** (`IslandMaker/City/`): parts for a city of salt block, which bears weight and never bends. `Wall` (a
+  `SaltWalling`: leaning in, crusted at its foot, odd blocks let in, cut round its arched `Hole`s), `Vault` and `EndWall` on the
+  same hung-chain curve, `Domed`, `Drum`, `WindTower`, `Stairs`, `Ladder`, `Lantern` (its glow a box as wide as deep), `LampPost`,
+  `Awning`, `Matting`, `Washing`, `Heap`, `Jar`, `BlueTile`.
+- **`SaltThings`** and its `SaltRoom`: a room's things set along its walls, keeping its door, stair and ladder clear; what found no
+  place is listed in `KitRecipe.placed` as `left out: ...`, which the tests refuse.
+- **`SaltRooms`**: each household's work and the one thing only it has (`Trades`, `Rakers`), and the furnishing of every kind.
+- **`SaltQuarterKit.Make`**: court house, raker's vault, market arcade, salt works, wind gate, sweet cistern, great salt store (`SaltStore`).
+- The city's twelve new looks are `salt.*` in `CityLooks`, each an entry of the salt biome's made things in `Natures`. Tests:
+  `SaltQuarterTests`; sheets: `docs/design/studies/city-from-ground/quarters/salt/kinds.md`.

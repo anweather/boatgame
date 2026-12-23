@@ -11,7 +11,7 @@ Before, each home had one table, two puffballs and a lamp in the same places, an
 - **The weaver's.** The loom fills the left wall, striped purple half way up, the wool basket at its foot. Behind it stands a second
   loom no higher than a child's chest, with a strip of red begun on it; nobody small lives here. Two cloaks hang by the wide bed, one blue, one red.
 - **The rope mender's.** Coils over the window, three strands running along the bench into one rope that goes off the end onto the
-  floor. A child's bed by the stove. On one wall a rope ladder goes up to the ceiling and stops: there is nothing up there.
+  floor. A child's bed by the stove. On one wall hangs a rope ladder, rolled up and tied: it is made, and waits for whoever ordered it.
 - **The widow's hut.** One bed, a spinning wheel with the thread still on it, a pot kept warm. On a small shelf two cups,
   her own pale one and a purple one, with a light beside them, and a seat drawn up in front.
 

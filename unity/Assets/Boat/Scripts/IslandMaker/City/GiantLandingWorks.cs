@@ -316,7 +316,7 @@ public static class GiantLandingWorks
                         int boards = Mathf.RoundToInt(2f * reach / 0.17f);
                         for (int b = 0; b < boards; b++)
                         {
-                            float t = -1f + 2f * (b + 0.5f) / boards, up = high * Mathf.Pow(Mathf.Cos(t * 1.45f), 0.8f) + 0.04f;
+                            float t = -1f + 2f * (b + 0.5f) / boards, up = high * Mathf.Pow(Mathf.Max(0f, Mathf.Cos(t * 1.45f)), 0.8f) + 0.04f;
                             Vector3 P(float across) => s.On(on + way * (t * reach) + side * (across * half), up) - foot;
                             g.Tube(new[] { P(-1f), P(1f) }, _ => 0.085f, 6, (_, _) => b % 3 == 0 ? WornThicket : Thicket);
                         }
@@ -488,7 +488,7 @@ public static class GiantLandingWorks
         Vector3 Hull(float u, float v, float inset)
         {
             float a = Mathf.PI * u, sheer = 0.42f * Mathf.Pow(Mathf.Abs(v), 2.6f), full = Mathf.Pow(Mathf.Max(0f, 1f - Mathf.Pow(Mathf.Abs(v), 2.4f)), 0.62f);
-            float x = -Mathf.Cos(a) * (across * full - inset * Mathf.Min(1f, full * 2f)), y = deep * (1f - Mathf.Pow(Mathf.Sin(a), 0.62f) * Mathf.Lerp(0.35f, 1f, full)) + sheer + inset * Mathf.Sin(a);
+            float x = -Mathf.Cos(a) * (across * full - inset * Mathf.Min(1f, full * 2f)), y = deep * (1f - Mathf.Pow(Mathf.Max(0f, Mathf.Sin(a)), 0.62f) * Mathf.Lerp(0.35f, 1f, full)) + sheer + inset * Mathf.Sin(a);
             return new Vector3(x, y, v * along);
         }
         g.Sheet(14, 18, (i, j) => Hull(i / 14f, -1f + j / 9f, 0f), (i, j) => (j + (i is 6 or 7 ? 1 : 0)) % 4 == 0 ? GiantGrowth.WornScale : i is 0 or 13 ? CityLooks.ScaleEdge : Scale, false, true);
@@ -512,7 +512,7 @@ public static class GiantLandingWorks
         Vector3 yardA = new(0.1f, 2.1f, 2.2f), yardB = new(0.1f, 6.5f, -1.3f);
         GiantGrowth.Pole(g, yardA, yardB, 0.055f, 4);
         var hung = new Vector3(0.12f, -0.1f, 0f);
-        g.Tube(Enumerable.Range(0, 15).Select(k => Vector3.Lerp(yardA, yardB, 0.02f + 0.066f * k) + hung).ToArray(), t => 0.19f * Mathf.Pow(Mathf.Sin(Mathf.PI * (0.06f + 0.88f * t)), 0.4f), 9, (i, _) => i % 3 == 0 ? CityLooks.OldWeed : CityLooks.DriedWeed, (a, t) => 1f + 0.1f * CapGrowth.Wave(a + 14f * t, number, 2, 5));
+        g.Tube(Enumerable.Range(0, 15).Select(k => Vector3.Lerp(yardA, yardB, 0.02f + 0.066f * k) + hung).ToArray(), t => 0.19f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * (0.06f + 0.88f * t))), 0.4f), 9, (i, _) => i % 3 == 0 ? CityLooks.OldWeed : CityLooks.DriedWeed, (a, t) => 1f + 0.1f * CapGrowth.Wave(a + 14f * t, number, 2, 5));
         for (int k = 0; k < 6; k++) GiantGrowth.Turns(g, Vector3.Lerp(yardA, yardB, 0.1f + 0.16f * k) + new Vector3(0.09f, -0.07f, 0f), yardB - yardA, 0.19f, 3, 0.02f, k % 2 == 0 ? CityLooks.Dulse : null);
         CapGrowth.Rope(g, new Vector3(0.05f, 6.1f, 0.45f), Hull(0.5f, 0.97f, 0f) + Vector3.up * 0.5f, 0f, 0.028f, 2);
         foreach (float side in new[] { 0f, 1f }) CapGrowth.Rope(g, new Vector3(0.05f, 6f, 0.45f), Hull(side, -0.25f, 0f), 0f, 0.025f, 2);
@@ -670,10 +670,12 @@ public static class GiantLandingWorks
     {
         var line = s.p.Way(GiantLanding.FoldName).line;
         int n = 0;
-        bool Within(Vector2 from, Vector2 to) => Enumerable.Range(0, 13).Any(k => s.p.OffWalls(Vector2.Lerp(from, to, k / 12f)) < 0.3f);
+        bool Within(Vector2 from, Vector2 to) => Enumerable.Range(0, 13).Any(k => Vector2.Lerp(from, to, k / 12f) is var q && (s.p.OffWalls(q) < 0.3f || s.p.buildings.Any(o => GiantLandingKit.OffSteps(o, q, s.height) < 0.85f)));
         for (float d = 9f; d < 62f; d += 4.3f, n++)
         {
-            var on = CapLanding.At(line, d, out var way);
+            float along = d;
+            for (int k = 1; k < 9 && s.p.buildings.Any(o => GiantLandingKit.OffSteps(o, CapLanding.At(line, along, out _), s.height) < 1.4f); k++) along = d + 0.6f * (k / 2 + k % 2) * (k % 2 == 0 ? 1f : -1f);
+            var on = CapLanding.At(line, along, out var way);
             var side = new Vector2(way.y, -way.x);
             Vector2 a = on + side * (4.4f + 0.8f * U(n, 1, 8951)), b = on - side * (4.4f + 0.8f * U(n, 2, 8951)) + way * (1.4f * (U(n, 3, 8951) - 0.5f));
             for (int pulled = 0; pulled < 14 && (Within(on, a) || Within(on, b)); pulled++)

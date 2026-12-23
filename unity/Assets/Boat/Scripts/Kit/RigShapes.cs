@@ -218,22 +218,8 @@ public static class RigShapes
 
     public static void Net(Grown g, Vector3 a, Vector3 b, Vector3 c, Vector3 d, float sag, float mesh, string look = null)
     {
-        Vector3 At(float u, float v) => Vector3.Lerp(Vector3.Lerp(a, b, u), Vector3.Lerp(d, c, u), v) - Vector3.up * (4f * sag * u * (1f - u) * v);
         int across = Mathf.Clamp(Mathf.RoundToInt(Vector3.Distance(a, b) / mesh), 3, 22), down = Mathf.Clamp(Mathf.RoundToInt(Vector3.Distance(a, d) / mesh), 3, 16);
-        for (int k = 0; k <= across + down; k++)
-        {
-            for (int way = 0; way < 2; way++)
-            {
-                var path = new List<Vector3>();
-                for (int j = 0; j <= down; j += Mathf.Max(1, down / 5))
-                {
-                    int i = way == 0 ? k - j : k - down + j;
-                    if (i < 0 || i > across) continue;
-                    path.Add(At(i / (float)across, j / (float)down));
-                }
-                if (path.Count > 1) g.Tube(path, _ => 0.009f, 3, (_, _) => look ?? CityLooks.OldRope, null, false);
-            }
-        }
+        SmallThings.Net(g, (u, v) => Vector3.Lerp(Vector3.Lerp(a, b, u), Vector3.Lerp(d, c, u), v) - Vector3.up * (4f * sag * u * (1f - u) * v), across, down, 0.009f, look ?? CityLooks.OldRope);
         Line(g, a, b, 0f, 0.035f, 1);
     }
 
@@ -270,24 +256,11 @@ public static class RigShapes
 
     public static void Cask(Grown g, Vector3 foot, float high, float round, bool lying, float turn, string look, string filled = null)
     {
-        var up = lying ? Quaternion.Euler(0f, turn, 0f) * Vector3.right : Vector3.up;
-        var from = lying ? foot + Vector3.up * round - up * high * 0.5f : foot;
-        g.Tube(new[] { from, from + up * high * 0.25f, from + up * high * 0.5f, from + up * high * 0.75f, from + up * high }, t => round * (0.82f + 0.18f * Mathf.Sin(Mathf.PI * t)), 11, (i, _) => i % 3 == 0 ? OldPlank : look);
-        foreach (float t in new[] { 0.12f, 0.36f, 0.64f, 0.88f }) g.Tube(new[] { from + up * high * (t - 0.022f), from + up * high * (t + 0.022f) }, _ => round * (0.84f + 0.18f * Mathf.Sin(Mathf.PI * t)), 11, (_, _) => Iron, null, false);
-        if (filled != null) g.Tube(new[] { from + up * high, from + up * (high + 0.02f) }, _ => round * 0.72f, 10, (_, _) => filled);
+        var along = Quaternion.Euler(0f, turn, 0f) * Vector3.right;
+        SmallThings.Barrel(g, lying ? foot + Vector3.up * round - along * high * 0.5f : foot, round * 2f, high, look, Iron, filled, lying ? along : null, OldPlank);
     }
 
-    public static void Coil(Grown g, Vector3 at, float round, int turns, float thick = 0.07f)
-    {
-        var path = new List<Vector3>();
-        int n = turns * 12;
-        for (int i = 0; i <= n; i++)
-        {
-            float a = Round * i / 12f, r = round * (0.92f + 0.08f * Mathf.Sin(a * 0.37f)) - 0.04f * (i / 12 % 2);
-            path.Add(at + new Vector3(Mathf.Cos(a) * r, thick * 0.5f + thick * 0.78f * i / 12f, Mathf.Sin(a) * r));
-        }
-        g.Tube(path, _ => thick * 0.55f, 5, (_, j) => j % 5 == 0 ? CityLooks.OldRope : Rope);
-    }
+    public static void Coil(Grown g, Vector3 at, float round, int turns, float thick = 0.07f) => SmallThings.Coil(g, at, round, turns, thick, Rope, CityLooks.OldRope);
 
     public static void Cloth(Grown g, Vector3 a, Vector3 b, float drop, int number, string look)
     {

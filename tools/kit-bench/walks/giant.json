@@ -1,0 +1,292 @@
+{
+ "name": "giant",
+ "key": "giant-landing",
+ "town": "the city on the sleeping giant",
+ "fov": 64,
+ "takes": [
+  {
+   "pace": 1.2,
+   "places": [
+    {
+     "name": "the pontoon",
+     "at": [243, 88],
+     "up": 1.15,
+     "level": true,
+     "stay": 10,
+     "say": "You tie up at the pontoon. The hill in front of you is not a hill. It breathes."
+    },
+    {
+     "name": "the gangway",
+     "at": [255, 143],
+     "up": 2.15,
+     "level": true
+    },
+    {
+     "name": "the Palm",
+     "at": [286, 143.7],
+     "stay": 15,
+     "say": "The Palm: you step off on to an open hand. The pontoon store is on it, and the boats lie between its fingers."
+    },
+    {
+     "name": "the inn's step",
+     "at": [280.4, 157],
+     "stay": 6,
+     "say": "The Arm begins, between two ropes as thick as a thigh. The inn is on the left."
+    },
+    {
+     "name": "half up the Arm",
+     "at": [276.4, 196],
+     "stay": 8,
+     "say": "A hundred and thirty metres of it, poles laid across for your feet."
+    },
+    {
+     "name": "the shoulder",
+     "at": [267, 250],
+     "stay": 20,
+     "say": "The shoulder, between two great knots. The girths go off to the right with the houses on them."
+    },
+    {
+     "name": "Nape Way",
+     "at": [252.4, 270.1]
+    },
+    {
+     "name": "the market",
+     "at": [211, 281],
+     "stay": 45,
+     "say": "Down Nape Way to the market, laid out round the blowhole. When he breathes out, everyone holds their hat."
+    },
+    {
+     "name": "the well-house",
+     "at": [5, 4.5],
+     "home": "the blowhole well-house",
+     "up": -0.4,
+     "stay": 15,
+     "say": "In the well-house they catch what he breathes."
+    },
+    {
+     "name": "the Brow Climb",
+     "at": [197, 291],
+     "say": "The Brow Climb: rungs and knotted hand lines up a tendon of his neck."
+    },
+    {
+     "name": "the forecourt",
+     "at": [149.5, 267],
+     "stay": 20,
+     "say": "The forecourt, with its drum. The brow house is the one great hall."
+    },
+    {
+     "name": "the brow house",
+     "at": [5.5, 8],
+     "home": "the brow house",
+     "up": 0,
+     "stay": 30,
+     "say": "Inside: the long hall, hung with cords, the hide itself for its floor."
+    },
+    {
+     "name": "the hall's far end",
+     "at": [5.5, 24.5],
+     "home": "the brow house",
+     "up": 0,
+     "stay": 45,
+     "say": "The best room is the far end of it, where the one round light looks out over his shut eye."
+    },
+    {
+     "name": "the Watch",
+     "at": [129.6, 256.6],
+     "stay": 60,
+     "say": "The highest place: along the Watch, hand on the rail, to where the look-outs stand over the eye. From here you see the quay you came from."
+    },
+    {
+     "name": "the Spine Walk",
+     "at": [224, 296.6],
+     "say": "Another way back: past the market and up the Spine Walk, bare hide worn smooth, along the top of him."
+    },
+    {
+     "name": "the spine's houses",
+     "at": [265.9, 297],
+     "stay": 10
+    },
+    {
+     "name": "Sumun Girth",
+     "at": [288.6, 280],
+     "stay": 10,
+     "say": "Down the second girth, the houses facing each other over the ladder."
+    },
+    {
+     "name": "the High Ledge",
+     "at": [288, 254],
+     "stay": 10,
+     "say": "By the big family's house, where the washing is."
+    },
+    {
+     "name": "the Low Ledge",
+     "at": [285, 228.6]
+    },
+    {
+     "name": "the Arm again",
+     "at": [275, 205]
+    },
+    {
+     "name": "the pontoon again",
+     "at": [243, 88],
+     "up": 1.15,
+     "level": true
+    }
+   ],
+   "looks": [
+    {
+     "from": 0,
+     "to": {
+      "at": [262, 200],
+      "up": 14,
+      "level": true
+     }
+    },
+    {
+     "from": 2,
+     "to": {
+      "at": [300, 150],
+      "up": 6,
+      "level": true
+     }
+    },
+    {
+     "from": 3,
+     "to": {
+      "at": [272, 157],
+      "up": 8,
+      "level": true
+     }
+    },
+    {
+     "from": 4,
+     "to": {
+      "at": [268, 250],
+      "up": 24,
+      "level": true
+     }
+    },
+    {
+     "from": 5,
+     "to": {
+      "at": [262, 264],
+      "up": 30,
+      "level": true
+     }
+    },
+    {
+     "from": 6,
+     "to": {
+      "at": [212, 288],
+      "up": 20,
+      "level": true
+     }
+    },
+    {
+     "from": 7,
+     "to": {
+      "at": [207, 291],
+      "up": 21,
+      "level": true
+     }
+    },
+    {
+     "from": 8,
+     "to": {
+      "at": [5, 8],
+      "up": 1,
+      "home": "the blowhole well-house"
+     }
+    },
+    {
+     "from": 9,
+     "to": {
+      "at": [150, 266],
+      "up": 40,
+      "level": true
+     }
+    },
+    {
+     "from": 10,
+     "to": {
+      "at": [140, 266],
+      "up": 41,
+      "level": true
+     }
+    },
+    {
+     "from": 11,
+     "to": {
+      "at": [5.5, 24],
+      "up": 2,
+      "home": "the brow house"
+     }
+    },
+    {
+     "from": 12,
+     "to": {
+      "at": [5.5, 30],
+      "up": 2,
+      "home": "the brow house"
+     }
+    },
+    {
+     "from": 13,
+     "to": {
+      "at": [95, 200],
+      "up": 10,
+      "level": true
+     }
+    },
+    {
+     "from": 14,
+     "to": {
+      "at": [265, 297],
+      "up": 32,
+      "level": true
+     }
+    },
+    {
+     "from": 15,
+     "to": {
+      "at": [300, 300],
+      "up": 31,
+      "level": true
+     }
+    },
+    {
+     "from": 16,
+     "to": {
+      "at": [288.6, 255],
+      "up": 24,
+      "level": true
+     }
+    },
+    {
+     "from": 17,
+     "to": {
+      "at": [293, 262],
+      "up": 27,
+      "level": true
+     }
+    },
+    {
+     "from": 18,
+     "to": {
+      "at": [272, 205],
+      "up": 12,
+      "level": true
+     }
+    },
+    {
+     "from": 20,
+     "to": {
+      "at": [262, 200],
+      "up": 14,
+      "level": true
+     }
+    }
+   ]
+  }
+ ]
+}

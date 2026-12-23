@@ -394,11 +394,7 @@ public static class RookeryParts
         }
     }
 
-    public static void Sack(Grown g, Vector3 at, float size, int seed, string look = CityLooks.Cloth, float lie = 0f)
-    {
-        var way = Quaternion.Euler(lie, 57f * seed, 0f) * Vector3.up;
-        g.Tube(new[] { at, at + way * size * 0.5f, at + way * size * 1.05f, at + way * size * 1.2f, at + way * size * 1.36f }, t => size * (t < 0.6f ? 0.42f + 0.1f * Mathf.Sin(4f * t) : t < 0.8f ? 0.17f : 0.24f), 8, (_, _) => look, (a, t) => 1f + 0.06f * Mathf.Sin(2f * a + seed + 4f * t));
-    }
+    public static void Sack(Grown g, Vector3 at, float size, int seed, string look = CityLooks.Cloth, float lie = 0f) => SmallThings.Sack(g, at, size * 0.98f, size * 0.98f, size * 1.36f, look, CityLooks.Rope, 0f, seed, Quaternion.Euler(lie, 57f * seed, 0f) * Vector3.up);
 
     public static void Boulder(Grown g, Vector3 at, Vector3 size, int seed, string look)
     {
