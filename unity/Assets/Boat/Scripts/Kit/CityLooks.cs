@@ -211,7 +211,7 @@ public static class CityLooks
         { BedsStreak, (KitLook.Stone, T(1.98, 1.96, 1.86)) },
         { BedsBare, (KitLook.Stone, T(1.3, 1.24, 1.14)) },
         { BedsDeep, (KitLook.Stone, T(0.98, 0.95, 0.92)) },
-        { HomeStrands, (KitLook.Stone, T(2.016, 1.702, 0.983)) },
+        { HomeStrands, (KitLook.Stone, T(1.782, 1.503, 0.86)) },
         { HomeBands, (KitLook.Stone, T(1.432, 1.216, 0.81)) },
         { DriftBoards, (KitLook.Stone, T(1.561, 1.449, 1.299)) },
         { QuayStone, (KitLook.Stone, T(0.825, 0.82, 0.858)) },

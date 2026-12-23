@@ -40,12 +40,14 @@ public sealed class KitPainting
     public readonly KitLaying laying;
     readonly Func<float, float, Color> at;
     readonly string like;
+    readonly float share;
     Color? mean;
     Vector3? even;
 
-    public KitPainting(string name, int width, int height, Func<float, float, Color> at, float until = float.MaxValue, KitLaying laying = default, string like = null)
+    public KitPainting(string name, int width, int height, Func<float, float, Color> at, float until = float.MaxValue, KitLaying laying = default, string like = null, float share = 1f)
     {
         this.like = like;
+        this.share = share;
         this.laying = laying;
         this.until = until == float.MaxValue && laying.ByTheMetre ? MetredTo : until;
         this.name = name;
@@ -66,12 +68,21 @@ public sealed class KitPainting
         return new Color(l.r * by.x, l.g * by.y, l.b * by.z, 1f).gamma;
     }
 
+    Color Liked
+    {
+        get
+        {
+            var l = KitPaintings.Seen(like).linear;
+            return new Color(l.r * share, l.g * share, l.b * share, 1f).gamma;
+        }
+    }
+
     Vector3 Even
     {
         get
         {
             if (even is { } known) return known;
-            Color said = KitPaintings.Seen(like).linear, is_ = Averaged().linear;
+            Color said = Liked.linear, is_ = Averaged().linear;
             even = new Vector3(said.r / Mathf.Max(1e-4f, is_.r), said.g / Mathf.Max(1e-4f, is_.g), said.b / Mathf.Max(1e-4f, is_.b));
             return even.Value;
         }
@@ -93,7 +104,7 @@ public sealed class KitPainting
     {
         get
         {
-            mean ??= like != null ? KitPaintings.Seen(like) : Averaged();
+            mean ??= like != null ? Liked : Averaged();
             return mean.Value;
         }
     }
@@ -166,7 +177,7 @@ public static class KitPaintings
         { CityLooks.BedsStreak, RockPaint.Bedded("beds-streak", CityLooks.CliffStreak, 0.2f) },
         { CityLooks.BedsBare, RockPaint.Bedded("beds-bare", CityLooks.CliffBare, 0.35f) },
         { CityLooks.BedsDeep, RockPaint.Bedded("beds-deep", CityLooks.CliffDeep, 0.2f) },
-        { CityLooks.HomeStrands, TidePaint.Leafed("home-strands", CityLooks.HomeStraw, CityLooks.HomeThatch, CityLooks.HomeGrey, 128, CityLooks.HomeStraw) },
+        { CityLooks.HomeStrands, TidePaint.Leafed("home-strands", CityLooks.HomeStraw, CityLooks.HomeThatch, CityLooks.HomeGrey, 128, CityLooks.HomeStraw, 0.76f) },
         { CityLooks.HomeBands, TidePaint.Banded("home-bands", CityLooks.Plait, CityLooks.Pandanus, CityLooks.OldPlait, CityLooks.Pandanus) },
         { CityLooks.DriftBoards, TidePaint.Boards("drift-boards", CityLooks.Drift, CityLooks.WornPlank, 0.18f, CityLooks.HomeGrey, 0.12f, 0.34f) },
         { CityLooks.QuayStone, RockPaint.DarkBlocks("quay-stone") },

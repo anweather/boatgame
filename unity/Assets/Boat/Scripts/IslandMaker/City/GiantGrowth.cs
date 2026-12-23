@@ -138,6 +138,8 @@ public static class GiantGrowth
         }
     }
 
+    const float Turned = 0.8f;
+
     public static void Woven(Grown g, Func<float, float, Vector3> on, int across, int up, float bulge = 0.022f, string look = null, string other = null, bool both = true, Vector3? within = null, Func<Vector3, bool> indoors = null)
     {
         string a = look ?? CityLooks.DriedWeed, b = other ?? CityLooks.OldWeed;
@@ -159,10 +161,15 @@ public static class GiantGrowth
                 return;
             }
             int wide = Mathf.Max(1, Mathf.CeilToInt(across / 2f)), high = Mathf.Max(1, Mathf.CeilToInt(up / 2f));
-            var facing = Vector3.Cross(on(1f, 0.5f) - on(0f, 0.5f), on(0.5f, 1f) - on(0.5f, 0f)).normalized;
+            Vector3 Facing(float u, float v) => Vector3.Cross(on(u + 0.03f, v) - on(u - 0.03f, v), on(u, v + 0.03f) - on(u, v - 0.03f)).normalized;
+            var facing = Facing(0.5f, 0.5f);
             Vector3 rise = Mathf.Abs(facing.y) > 0.8f ? Vector3.forward : (Vector3.up - facing * facing.y).normalized, flat = Vector3.Cross(rise, facing);
             if (flat.x + flat.z < 0f) flat = -flat;
-            g.painted = (i, j) => on(i / (float)wide, j / (float)high) is var p ? new Vector2(Vector3.Dot(p, flat) / GrownPaint.WeaveAcross, Vector3.Dot(p, rise) / GrownPaint.WeaveUp) / GrownPaint.Strand : default;
+            bool round = Vector3.Dot(Facing(0.04f, 0.5f), facing) < Turned || Vector3.Dot(Facing(0.96f, 0.5f), facing) < Turned || Vector3.Dot(Facing(0.5f, 0.04f), facing) < Turned || Vector3.Dot(Facing(0.5f, 0.96f), facing) < Turned;
+            float[] along = new float[wide + 1], over = new float[high + 1];
+            for (int i = 1; i <= wide; i++) along[i] = along[i - 1] + Vector3.Distance(on((i - 1f) / wide, 0.5f), on(i / (float)wide, 0.5f));
+            for (int j = 1; j <= high; j++) over[j] = over[j - 1] + Vector3.Distance(on(0.5f, (j - 1f) / high), on(0.5f, j / (float)high));
+            g.painted = (i, j) => on(i / (float)wide, j / (float)high) is var p ? new Vector2((round ? along[i] : Vector3.Dot(p, flat)) / GrownPaint.WeaveAcross, (round ? over[j] : Vector3.Dot(p, rise)) / GrownPaint.WeaveUp) / GrownPaint.Strand : default;
             g.Sheet(wide, high, (i, j) => on(i / (float)wide, j / (float)high), (_, _) => laid, false, turned);
             g.painted = null;
         }
