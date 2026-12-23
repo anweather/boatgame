@@ -30,6 +30,8 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
 - A scene's people: `--figure x,z[,up[,turn[,pose]]]`, the pose one of `stand walk sit carry pole give child run swing swim mend`
   (`lib.mjs`, `poses`; a sitter's `up` is the deck's, its seat 0.45 m over it). `--lamp-light strength` lets the 48 lamps nearest the view
   light what stands within 16 m of them, with no shadows of their own: a night street can be judged, not its shadows.
+- `walks/<town>.json`: a town's first walk, its `takes` of `places` (`name`, `at` x and z, `up`, `level` when `up` is from the sea and not the floor, `home` when both are in a
+  building's own frame, `stay` seconds, `say`) and `looks` (from place `from`, the eyes rest on `to`); `dotnet run --project core/Islands -c Release -- route <file>` proves every leg.
 - `node tools/kit-bench/scenes.mjs <views.json> <folder> [--only name,name] [--size 960x540]` takes a study's whole set again, about 15 s a
   picture: `docs/design/studies/city-from-ground/quarters/stilt/views.json` is a list to copy.
 - A scene's light, by itself or with the above: `--lit 1` lights its lamps (each recipe's glows, the forty nearest) and what glows; `--shade 0.22` is the least of the

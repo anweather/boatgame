@@ -2895,3 +2895,6 @@ and the sailing word follows once in brackets.
   quarter, the lamp, the fish line, the painted sail, the carved post and the small things. A **keepsake** is one of those small things
   (`RaftGift`), given by a city or a friend. A thing on her deck is **lashed**, and no sea takes it, or **loose**, and it slides once
   before a later sea takes it (`RaftSea`).
+**First walk**
+: A stranger's first quarter of an hour in a town: from the quay to its great building, its best room and its highest place, and back another way
+  (`tools/kit-bench/walks/<town>.json`, `docs/design/studies/walked/`). Every leg of it is proved by a body that walks the town as drawn.
