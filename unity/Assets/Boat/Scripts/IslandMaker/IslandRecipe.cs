@@ -22,7 +22,7 @@ public enum IslandScale
 
 public sealed class IslandRecipe
 {
-    public const float GrownValleysFrom = 700f, GrownValleysPeak = 25f;
+    public const float GrownValleysFrom = 700f, GrownValleysPeak = 25f, GrownBays = 0.25f;
     public const float MostLandReach = Square * 0.5f - 150f, LeastBigPeak = 60f, BigArcMetresFrom = 260f, BigArcMetresTo = 620f;
     public const int FewestBigBeaches = 4, MostBigBeaches = 8;
     public const float HomeCalm = 0.08f, HomeWarmth = 0.8f, StrangeFarKm = 130f, MostBeaches = 4, Square = World.Around / World.SquaresAround;
@@ -42,6 +42,7 @@ public sealed class IslandRecipe
     public float grownX, grownY, grownRadius, grownPeak, grownTurn, grownStretch, grownRough, grownLand, awayX, awayY, keepFrom;
     public int grownSeed;
     public bool beachesInBays;
+    public float bays = 1f;
 
     public static IslandRecipe Of(Biome biome, int seed, IslandScale scale = IslandScale.Unset)
     {
@@ -202,6 +203,7 @@ public sealed class IslandRecipe
         r.rough = grownRough;
         r.form = form == Landform.Shelf || biome?.id == WorldSites.GiantBiome ? form : grownRadius >= GrownValleysFrom && grownPeak >= GrownValleysPeak ? Landform.Valleys : Landform.Rolling;
         r.reef = ReefKind.None;
+        r.bays = GrownBays;
         r.beachBearing = Seeded.Plan(grownSeed, 951) * 360f;
         r.scale = grownRadius > Radii(IslandScale.Large).y ? IslandScale.Huge : grownRadius > Radii(IslandScale.Medium).y ? IslandScale.Large : IslandScale.Medium;
         return r;

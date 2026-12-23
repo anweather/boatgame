@@ -5,7 +5,7 @@ using UnityEngine;
 // A great city's island is about ten times the city (C95, the user, 2026-11-30: "City should be like 10% of the island area in most cases. The rest of the island exists to support the city"), grown outward round the city as one island (the user, on the second try's thin neck: "the island grows outward around the city"): once the world has its five cities and their kinds, each city's island as fitted keeps its own recipe and is given grown land, a broad rolling island of its biome (the giant's a bigger giant, its own form and lie) whose shore runs RimInside inside the city's coast and round both its flanks, centred inland of the city (straight in, or turned up to Turns either way for room), as large as brings the island's land to LandWanted; the grown land is held down seaward of the city's coast (IslandRecipe.keepFrom) and, once the city is laid, under its own ground (CityKeep), and stops where its land would come within IslandLayout.Apart of another island's, of its square's edge or of home's hand-made islands (HomeKeep). The hulks live by trade alone (TradeAlone) and are not grown. Each grown island keeps its recipe as placed, and making the world's sites again starts from those (AsPlaced).
 public static class CityIslands
 {
-    public const float LandWanted = 3600000f, LandLeast = 3000000f, HomeKeep = 4000f, PastSquare = 1400f;
+    public const float LandWanted = 3600000f, LandLeast = 3000000f, HomeKeep = 4000f, PastSquare = 1400f, HomeAhead = 0.7f;
     public const float RimInside = 40f, CutPast = 20f, Overlap = 1.6f, LeastGrown = 120f, LookStep = 8f, LandStep = 24f, TurnGain = 1.15f, Reached = 0.99f, MostStretch = 1.3f, MostRough = 0.22f;
     public const int Halvings = 10;
 
@@ -101,7 +101,7 @@ public static class CityIslands
         var anchor = shore - toCity * RimInside;
         IslandRecipe best = null;
         float bestLand = own;
-        foreach (float turn in Turns)
+        foreach (float turn in OffTheWayFromHome(centre, toCity))
         {
             var inward = -Turned(toCity, turn);
             var grown = Sized(bare, toCity, inward, anchor, coast, centre, square, room, out float land);
@@ -116,6 +116,14 @@ public static class CityIslands
         if (best == null) return bare;
         best.grownLand = bestLand;
         return best;
+    }
+
+    static float[] OffTheWayFromHome(Vector2 centre, Vector2 seaward)
+    {
+        var toHome = World.Offset(centre, World.HomeCentre);
+        if (toHome.magnitude > WorldSites.HomeCityWithinKm * 1000f || Vector2.Dot(toHome.normalized, seaward) > HomeAhead) return Turns;
+        float side = seaward.x * toHome.y - seaward.y * toHome.x > 0f ? 1f : -1f;
+        return new[] { 40f * side, 20f * side, 0f, -20f * side, -40f * side };
     }
 
     static IslandRecipe Sized(IslandRecipe bare, Vector2 toCity, Vector2 inward, Vector2 anchor, float coast, Vector2 centre, Vector2Int square, List<Vector3> room, out float land)

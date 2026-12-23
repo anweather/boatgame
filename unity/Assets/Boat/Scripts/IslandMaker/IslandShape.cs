@@ -140,13 +140,13 @@ public sealed class IslandShape
         }
     }
 
-    public const float BayDeep = 560f, BayAcross = 560f, CoveDeep = 90f, CoveAcross = 190f, ValleyGrain = 3f, BeachesReach = 90f, LowCliff = 13f, LowCliffTimes = 3f, LowCliffDeep = 240f;
+    public const float BayDeep = 560f, BayDeepOfRadius = 0.32f, BayAcross = 560f, CoveDeep = 90f, CoveAcross = 190f, ValleyGrain = 3f, BeachesReach = 90f, LowCliff = 13f, LowCliffTimes = 3f, LowCliffDeep = 240f;
 
     float Bays(Vector2 q)
     {
         float r = q.magnitude, R = recipe.radius;
         var d = r > 1e-3f ? q / r : Vector2.up;
-        return BayDeep * Edge(0.4f, 1f, 0.5f + 0.5f * Noise(d * (R / BayAcross) + new Vector2(31f, 7f))) + CoveDeep * (0.5f + 0.5f * Noise(d * (R / CoveAcross) + new Vector2(19f, 71f)));
+        return recipe.bays * Mathf.Min(BayDeep, R * BayDeepOfRadius) * Edge(0.4f, 1f, 0.5f + 0.5f * Noise(d * (R / BayAcross) + new Vector2(31f, 7f))) + CoveDeep * (0.5f + 0.5f * Noise(d * (R / CoveAcross) + new Vector2(19f, 71f)));
     }
 
     public IslandValleys Valleys
