@@ -9,6 +9,23 @@ public static partial class IslandPlantShapes
         b.Turned(at, stand, O(r, 0f, r * 0.84f, high * 0.25f, r * 0.82f, high * 0.7f, r, high, r * 0.8f, high * 1.04f, 0f, high * 0.94f), new[] { BoneMid, BoneLow, BoneMid, BoneHigh, BoneHigh, BoneMid }, By(level, 11, 7, 5), 0.12f, 0, 0.08f);
     }
 
+    static void Rounded(ref Vector3[] line, ref float[] radius)
+    {
+        int n = line.Length;
+        var on = new Vector3[2 * n - 2];
+        var wide = new float[2 * n - 2];
+        for (int k = 0; k < n - 1; k++)
+        {
+            float from = k == 0 ? 0f : 0.25f, to = k == n - 2 ? 1f : 0.75f;
+            on[2 * k] = Vector3.Lerp(line[k], line[k + 1], from);
+            on[2 * k + 1] = Vector3.Lerp(line[k], line[k + 1], to);
+            wide[2 * k] = Mathf.Lerp(radius[k], radius[k + 1], from);
+            wide[2 * k + 1] = Mathf.Lerp(radius[k], radius[k + 1], to);
+        }
+        line = on;
+        radius = wide;
+    }
+
     static ForestShapes.Shape WhaleRibs(int shape, Level level)
     {
         var b = new PlantBrush(43100 + shape * 157);
@@ -23,7 +40,8 @@ public static partial class IslandPlantShapes
                 var line = broken ? new[] { V(side * 0.8f, -0.3f, z), V(side * 2f * s, 0.7f * s, z + 0.08f), V(side * 2.6f * s, 1.9f * s, z + 0.15f) }
                     : new[] { V(side * 0.8f, -0.3f, z), V(side * 2.1f * s, 0.8f * s, z + 0.08f), V(side * 2.75f * s, 2.3f * s, z + 0.16f), V(side * 2.3f * s, 3.8f * s, z + 0.24f), V(side * 1.1f * s, 4.75f * s, z + 0.4f) };
                 var radius = broken ? new[] { 0.2f, 0.19f, 0.03f } : new[] { 0.2f, 0.2f, 0.17f, 0.13f, 0.05f };
-                b.Rope(line, radius, By(level, 6, 4, 3), BoneLow, BoneHigh, 0.12f);
+                if (level == Level.Whole) Rounded(ref line, ref radius);
+                b.Rope(line, radius, By(level, 7, 4, 3), BoneLow, BoneHigh, 0.06f);
             }
             if (level != Level.Far || k % 2 == 0) Drum(b, V(0f, -0.12f, z), Leaning(0f, 0.12f * (k % 2)), 0.46f, 0.5f, level);
         }

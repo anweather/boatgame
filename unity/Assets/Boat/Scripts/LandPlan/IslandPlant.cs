@@ -141,6 +141,7 @@ public enum IslandPlant
     Hearth,
     WindWall,
     Seat,
+    TeaBush,
 }
 
 public struct PlantedPiece

@@ -25,13 +25,13 @@ public static class IslandRests
 
     static Crown? CrownOf(string biome) => biome switch
     {
-        PlantRules.SaltBiome => C(IslandPlant.DesertRose, 1.15f, 6.5f, 2.2f, 1.2f),
+        PlantFields.SaltBiome => C(IslandPlant.DesertRose, 1.15f, 6.5f, 2.2f, 1.2f),
         "ice" => C(IslandPlant.IceWindow, 1.2f, 7.5f, 3f, 0f),
         "glass" => C(IslandPlant.LightningTree, 1.55f, 7f, 2f, 0.35f, 2),
         "ashgarden" => C(IslandPlant.WarmPools, 1.1f, 7f, 3.6f, 0f),
         "rust" => C(IslandPlant.NailStone, 1.15f, 6.5f, 2.6f, 1.4f),
         "whalefall" => C(IslandPlant.JawGate, 1.05f, 6f, 2.6f, 0f),
-        PlantRules.GiantBiome => C(IslandPlant.ShutEye, 1.5f, 9f, 5f, 2.2f),
+        PlantFields.GiantBiome => C(IslandPlant.ShutEye, 1.5f, 9f, 5f, 2.2f),
         "dryreef" => C(IslandPlant.RainClam, 1.15f, 6f, 2.4f, 0f),
         "fungus" => C(IslandPlant.GiantCap, 1f, 6.5f, 1.4f, 0.55f, 3),
         "glowmoss" => C(IslandPlant.LanternTree, 1.15f, 7.5f, 2.2f, 0.8f, 2),
@@ -43,7 +43,7 @@ public static class IslandRests
     public static int SeatOf(string biome) => biome switch
     {
         "whalefall" => 2,
-        PlantRules.SaltBiome or "ice" or "rust" or "dryreef" or "geode" or "organ" or "moor" or "birdmount" or "ashgarden" or PlantRules.GiantBiome => 1,
+        PlantFields.SaltBiome or "ice" or "rust" or "dryreef" or "geode" or "organ" or "moor" or "birdmount" or "ashgarden" or PlantFields.GiantBiome => 1,
         _ => 0,
     };
 

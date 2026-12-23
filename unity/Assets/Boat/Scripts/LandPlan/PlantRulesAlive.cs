@@ -16,9 +16,9 @@ public static partial class PlantRules
         new PlantRule { kind = IslandPlant.SeaKale, shapes = 2, every = 5f, share = 0.6f, room = 0.35f, size = new Vector2(0.75f, 1.3f), fromAWay = 0.4f, group = 2, groupReach = 1.8f, where = at => at.Beach ? S(1f, 1.5f, at.height) * S(0.5f, 0.6f, at.glade) : at.High ? 0.3f : 0f },
     };
 
-    static float Breathed(PlantPlace at) => S(0.64f, 0.7f, at.Drift(BreathSalt, 30f));
+    static float Breathed(PlantPlace at) => S(0.64f, 0.7f, at.Drift(PlantFields.BreathSalt, PlantFields.BreathWide));
 
-    static float Skin(PlantPlace at) => at.Green ? 1f - S(0.57f, 0.62f, at.Drift(BreathSalt, 30f)) : 0f;
+    static float Skin(PlantPlace at) => at.Green ? 1f - S(0.57f, 0.62f, at.Drift(PlantFields.BreathSalt, PlantFields.BreathWide)) : 0f;
 
     static PlantRule[] SleepingGiant() => new[]
     {

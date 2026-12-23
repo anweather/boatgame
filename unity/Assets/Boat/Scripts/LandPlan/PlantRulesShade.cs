@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The shaded strange islands (#202). Mushroom wood: caps as tall as trees with glowing moss in the dark under them; two small mushrooms, never in one patch: the brown one is bitten, because snails eat it, and is safe; the bright whole one is not. Lantern moss: the moss glows by the footpath and nowhere else in strength, so a line of light is the way; the lantern trees' lights hang in the wood behind. Singing bamboo: the silver culms with holes stand only on the weather side, where the wind plays them, so walk away from the song to sleep. Geode isle: the crystals are pale at the shore and deepen toward the island's heart, and only a grey stone with a violet line in it is split.
+// The shaded strange islands (#202). Mushroom wood: caps as tall as trees with glowing moss in the dark under them; two small mushrooms, never in one patch: the brown one is bitten, because snails eat it, and is safe; the bright whole one is not. Lantern moss: the moss glows by the footpath and nowhere else in strength, so a line of light is the way; the lantern trees' lights hang in the wood behind. Singing bamboo: the silver culms with holes stand only on the weather side, where the wind plays them, so walk away from the song to sleep; tea grows in rows that keep one height along a slope. Geode isle: the crystals are pale at the shore and deepen toward the island's heart, and only a grey stone with a violet line in it is split.
 public static partial class PlantRules
 {
     static float Capwood(PlantPlace at) => S(0.38f, 0.5f, at.wide + 0.12f * at.sheltered + 0.08f * at.hollow - 0.3f * S(0.66f, 0.76f, at.glade)) * S(8f, 20f, at.ashore) * (at.High ? 0.25f : 1f);
@@ -36,18 +36,24 @@ public static partial class PlantRules
         new PlantRule { kind = IslandPlant.SpiderLily, shapes = 2, every = 2f, share = 0.8f, size = new Vector2(0.75f, 1.2f), fromAWay = 0.3f, where = at => at.Green ? S(0.05f, 0.3f, at.wet) * S(0.4f, 0.54f, at.bed) + 0.2f * S(0.62f, 0.7f, at.glade) : 0f },
     };
 
-    static float Grovewood(PlantPlace at) => S(0.3f, 0.41f, at.wide + 0.1f * at.hollow + 0.08f * at.sheltered - 0.3f * S(0.64f, 0.74f, at.glade)) * S(8f, 20f, at.ashore) * (at.High ? 0.3f : 1f);
+    static float Grovewood(PlantPlace at) => S(0.3f, 0.41f, at.wide + 0.1f * at.hollow + 0.08f * at.sheltered - 0.3f * S(0.64f, 0.74f, at.glade)) * S(8f, 20f, at.ashore) * (at.High ? 0.45f : 1f);
+
+    static float OverTheWay(PlantPlace at) => PlantFields.Band(1.6f, 2f, 4.5f, 7f, at.way) * S(0.4f, 0.5f, at.Drift(9, 34f)) * S(10f, 20f, at.ashore);
+
+    static float TeaRow(PlantPlace at) => S(0.44f, 0.36f, at.wide) * S(0.1f, 0.45f, Mathf.Sin(at.height * 4.2f)) * S(0.03f, 0.08f, at.slope) * S(10f, 20f, at.ashore);
 
     static float Sung(PlantPlace at) => Mathf.Clamp01(S(0.3f, 0.7f, at.exposed) + S(0.45f, 0.8f, at.weather) * S(60f, 20f, at.ashore));
 
     static PlantRule[] Bamboo() => new[]
     {
         new PlantRule { kind = IslandPlant.BambooStand, shapes = 2, firstShape = 2, every = 5f, share = 0.85f, room = 1.1f, crown = 0.8f, stem = 0.4f, size = new Vector2(0.7f, 1.3f), combed = true, steepest = 0.9f, fromAWay = 1.6f, sunk = 0.08f, where = at => at.Green ? Sung(at) * S(0.44f, 0.56f, at.glade) * S(6f, 12f, at.ashore) : 0f },
-        new PlantRule { kind = IslandPlant.BambooStand, shapes = 2, every = 4.4f, share = 0.92f, room = 1.15f, crown = 2.3f, stem = 0.45f, size = new Vector2(0.65f, 1.25f), steepest = 1.1f, fromAWay = 1.7f, sunk = 0.1f, where = at => at.Green ? Grovewood(at) * (1f - 0.9f * Sung(at)) : 0f },
+        new PlantRule { kind = IslandPlant.BambooStand, shapes = 2, every = 4.4f, share = 0.92f, room = 1.15f, crown = 2.3f, stem = 0.45f, size = new Vector2(0.65f, 1.25f), steepest = 1.1f, fromAWay = 1.7f, sunk = 0.1f, where = at => at.Green ? Mathf.Max(Grovewood(at) * (1f - 0.9f * Sung(at)), OverTheWay(at)) : 0f },
         new PlantRule { kind = IslandPlant.Pinnacle, shapes = 2, every = 10f, share = 0.8f, room = 1.2f, stem = 0.6f, size = new Vector2(0.6f, 1.7f), steepest = 1f, fromAWay = 1.8f, sunk = 0.08f, group = 1, groupReach = 4f, where = at => at.High ? S(0.42f, 0.54f, at.glade) : at.Mid ? 0.35f * S(0.52f, 0.62f, at.glade) : 0f },
         new PlantRule { kind = IslandPlant.Banana, shapes = 2, every = 6f, share = 0.8f, room = 1f, stem = 0.14f, size = new Vector2(0.7f, 1.35f), steepest = 0.8f, fromAWay = 1.4f, sunk = 0.05f, group = 2, groupReach = 2.8f, where = at => at.Green ? S(0.52f, 0.62f, at.glade + 0.2f * at.wet + 0.1f * at.hollow) * S(6f, 14f, at.ashore) * (1f - Sung(at)) : 0f },
+        new PlantRule { kind = IslandPlant.TeaBush, shapes = 2, every = 1.5f, share = 1f, room = 0.62f, size = new Vector2(0.85f, 1.2f), across = true, fromAWay = 1f, steepest = 0.95f, where = at => at.Green ? TeaRow(at) * (1f - S(0.05f, 0.3f, at.shade)) : 0f },
         new PlantRule { kind = IslandPlant.RedGinger, shapes = 2, every = 2.6f, share = 0.85f, room = 0.35f, size = new Vector2(0.65f, 1.3f), fromAWay = 0.6f, steepest = 1.28f, where = at => at.Green ? Mathf.Max(PlantFields.Band(0.03f, 0.2f, 0.7f, 0.95f, at.shade), S(0.52f, 0.62f, at.glade)) * S(0.44f, 0.56f, at.bed) : 0f },
-        new PlantRule { kind = IslandPlant.BambooLitter, shapes = 2, every = 1.9f, share = 0.88f, size = new Vector2(0.8f, 1.3f), withSlope = 1f, fromAWay = 0.1f, sunk = 0f, steepest = 1f, where = at => S(0.25f, 0.6f, at.shade) },
+        new PlantRule { kind = IslandPlant.BambooLitter, shapes = 2, every = 1.9f, share = 0.88f, size = new Vector2(0.8f, 1.3f), withSlope = 1f, fromAWay = 0.1f, sunk = 0f, steepest = 1f, where = at => at.Green ? Mathf.Max(S(0.25f, 0.6f, at.shade), 0.3f * S(0.44f, 0.56f, at.bed)) : 0f },
+        new PlantRule { kind = IslandPlant.SpiderLily, shapes = 2, every = 1.8f, share = 0.85f, size = new Vector2(0.7f, 1.2f), fromAWay = 0.2f, where = at => at.Green ? S(0.46f, 0.36f, at.glade) * S(0.36f, 0.5f, at.bed) * (1f - S(0.2f, 0.6f, at.shade)) : 0f },
         new PlantRule { kind = IslandPlant.Bracken, shapes = 2, every = 2.6f, share = 0.8f, room = 0.28f, size = new Vector2(0.5f, 1f), fromAWay = 0.5f, steepest = 1.28f, where = at => at.Green ? S(0.46f, 0.36f, at.bed) * S(5f, 12f, at.ashore) * (0.6f + 0.4f * S(0.5f, 0.4f, at.glade)) : 0f },
     };
 

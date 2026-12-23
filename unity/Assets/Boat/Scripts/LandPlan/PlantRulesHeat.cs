@@ -3,9 +3,6 @@ using UnityEngine;
 // The islands heat has worked (#202). Glass dunes: the lightning trees stand on the rises and never in a hollow, because that is where lightning comes down; the clear pipes grow in the hollows, where it does not; black glass high up, cactus in the lee. Ash garden: one flower whose colour is the ground's warmth, laid in rings: red hottest, then orange, gold, white, and violet where it is cold enough to sleep; the vents stand in the middle of the red. Lodestone red: the iron beards and the ironwoods all lean toward the stone at the top, and the beards are longer the nearer it is, so it can be found with no compass, which here is no use.
 public static partial class PlantRules
 {
-    public const int HeatSalt = 9;
-    public const float HeatWide = 44f;
-
     static float Rise(PlantPlace at) => S(-0.02f, -0.3f, at.hollow);
 
     static PlantRule[] GlassDunes() => new[]
@@ -18,7 +15,7 @@ public static partial class PlantRules
         new PlantRule { kind = IslandPlant.DuneGrass, firstShape = 0, every = 2.8f, share = 0.8f, room = 0.45f, size = new Vector2(0.7f, 1.3f), combed = true, withSlope = 1f, fromAWay = 0.6f, sunk = 0f, steepest = 0.6f, where = at => at.Low || at.Mid ? S(0.5f, 0.4f, at.glade) * S(0.4f, 0.52f, at.bed) : 0f },
     };
 
-    static float Warm(PlantPlace at) => at.Drift(HeatSalt, HeatWide);
+    static float Warm(PlantPlace at) => at.Drift(PlantFields.HeatSalt, PlantFields.HeatWide);
 
     static PlantRule Ring(int colour, float from, float to) => new PlantRule
     {

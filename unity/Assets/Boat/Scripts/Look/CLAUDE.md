@@ -54,6 +54,7 @@ islands' plan) or what they do (life, the land): only how they are drawn. The pl
   meadow 3, ship 4), so a sheet plays at 64 / `LoopSeconds` frames a second. Tests `core/Tests.Look/FireBakeTests.cs`.
 - **Doc:** `../../../../docs/islands-and-land.md`.
 - **An ordinary island's plants** (#202): `IslandPlantShapes` (a file a group of kinds) from `PlantBrush`'s strokes, each at
-  three levels; colours in the material library's `IslandPlantPalette`. `ReachOf` is the box a plant is culled by:
+  three levels; colours in the material library's `IslandPlantPalette` and, for
+  the strange kinds, the beaches and the banks, `StrangePalette`. `PlantBrush.Gloss` makes what is drawn after it glint (glass, ice, crystal). `ReachOf` is the box a plant is culled by:
   `core/Tests.Look/IslandPlantShapesTests` holds every shape inside it. `ForestTree.shader`'s `_LitAlike` (0 but for these) lights
   a leaf's two sides alike; `Grass.shader`'s `_GrassLook.z` lets grass keep a patch's own colour.

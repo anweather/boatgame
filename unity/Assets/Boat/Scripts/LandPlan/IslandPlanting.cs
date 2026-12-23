@@ -234,10 +234,10 @@ public sealed class IslandPlanting
             var to = planted.view.Value - at.p;
             turn = Mathf.Atan2(to.x, to.y) * Mathf.Rad2Deg + (R(index, 7 + k * 5, i, j) - 0.5f) * 16f;
         }
-        if (rule.downhill)
+        if (rule.downhill || rule.across)
         {
             float dx = Height(at.p - new Vector2(1.5f, 0f)) - Height(at.p + new Vector2(1.5f, 0f)), dz = Height(at.p - new Vector2(0f, 1.5f)) - Height(at.p + new Vector2(0f, 1.5f));
-            if (dx * dx + dz * dz > 1e-4f) turn = Mathf.Atan2(dx, dz) * Mathf.Rad2Deg + (R(index, 7 + k * 5, i, j) - 0.5f) * 40f;
+            if (dx * dx + dz * dz > 1e-4f) turn = Mathf.Atan2(dx, dz) * Mathf.Rad2Deg + (R(index, 7 + k * 5, i, j) - 0.5f) * (rule.across ? 10f : 40f);
         }
         var up = Vector3.up;
         if (rule.withSlope > 0f)

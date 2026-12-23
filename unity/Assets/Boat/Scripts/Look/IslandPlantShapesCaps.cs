@@ -1,7 +1,7 @@
 using UnityEngine;
 using static StrangePalette;
 
-// The shapes of the shaded strange islands (#202). Mushroom wood: caps as tall as trees, puffballs, shelves on a fallen stalk's stump, glowing moss; and two small mushrooms, the plain brown one the snails have bitten and the bright one they have left whole. Lantern moss: the lantern tree, dark and drooping, a pale light hung on each cord. Singing bamboo: green culms, silver ones with holes in them that the wind plays, banana, red ginger, fallen culms, fluted limestone, flutes hung in a frame. Geode isle: crystals in three depths of violet, stones like grey eggs, some split, lilac grass, and half an egg big enough to sit in.
+// The shapes of the shaded strange islands (#202). Mushroom wood: caps as tall as trees, puffballs, shelves on a fallen stalk's stump, glowing moss; and two small mushrooms, the plain brown one the snails have bitten and the bright one they have left whole. Lantern moss: the lantern tree, dark and drooping, a pale light hung on each cord. Singing bamboo: green culms, silver ones with holes in them that the wind plays, banana, red ginger, tea clipped round, fallen culms, fluted limestone, flutes hung in a frame. Geode isle: crystals in three depths of violet, stones like grey eggs, some split, lilac grass, and half an egg big enough to sit in.
 public static partial class IslandPlantShapes
 {
     static void Cap(PlantBrush b, Vector3 at, Quaternion stand, float r, float high, float flat, Color rim, Color crown, Color gill, Color gillDark, int round, int leftOut = 0)
@@ -218,6 +218,21 @@ public static partial class IslandPlantShapes
         }
         if (shape == 1) b.Tube(new[] { V(-1.4f, 0.07f, 0.2f), V(0f, 0.09f, 0f), V(1.5f, 0.06f, -0.3f) }, new[] { 0.075f, 0.07f, 0.055f }, By(level, 6, 4, 3), CulmGrey, CulmPale, 0f);
         return b.Done(0f);
+    }
+
+    static ForestShapes.Shape TeaBush(int shape, Level level)
+    {
+        var b = new PlantBrush(57900 + shape * 389);
+        int count = level == Level.Far ? 1 : 2;
+        for (int k = 0; k < count; k++)
+        {
+            var at = V(level == Level.Far ? 0f : k * 0.9f - 0.45f, 0.3f, 0f);
+            var size = V(level == Level.Far ? 0.95f : 0.56f, 0.42f, 0.5f);
+            b.Lump(at, size, By(level, 8, 6, 6), By(level, 5, 3, 3), TeaDeep, TeaLit * 0.85f, 0.12f, 0.05f, 0.5f);
+            if (level != Level.Far) b.Leaves(at, size * 1.04f, By(level, 34, 9, 0), By(level, 11, 22, 0) * 0.01f, By(level, 5, 12, 0) * 0.01f, TeaLit, TeaTip, 0.05f, 0.8f);
+            for (int i = 0; i < By(level, 4, 0, 0); i++) b.Fan(at + V(Mathf.Sin(i * 2.4f + shape) * 0.34f, 0.36f, Mathf.Cos(i * 2.4f) * 0.3f), Vector3.up, 0.05f, 6, IslandPlantPalette.HibiscusGold, TeaBloom, 0.2f, 0.05f);
+        }
+        return b.Done(0.05f);
     }
 
     static ForestShapes.Shape Pinnacle(int shape, Level level)

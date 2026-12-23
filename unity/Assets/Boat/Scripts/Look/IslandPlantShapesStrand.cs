@@ -197,7 +197,7 @@ public static partial class IslandPlantShapes
         for (int k = 0; k < By(level, 13, 6, 2); k++)
         {
             float t = (k + 0.5f) / By(level, 13, 6, 2), side = k % 2 == 0 ? -1f : 1f, s = b.U(0.2f, 0.4f);
-            b.Lump(V(0.22f * Mathf.Sin(t * 5f + shape * 2f) + side * (0.45f + 0.3f * t), 0.02f, Mathf.Lerp(-2.2f, 2.4f, t)), V(s, s * 0.4f, s * 1.3f), By(level, 7, 5, 4), By(level, 3, 2, 2), BankMossDeep, BankMossLit, 0.3f, 0f, 0.5f);
+            b.Lump(V(0.22f * Mathf.Sin(t * 5f + shape * 2f) + side * (0.45f + 0.3f * t), 0.02f, Mathf.Lerp(-2.2f, 2.4f, t)), V(s, s * 0.18f, s * 1.3f), By(level, 7, 5, 4), By(level, 3, 2, 2), BankMossDeep, BankMossLit, 0.3f, 0f, 0.5f);
         }
         return b.Done(0f);
     }

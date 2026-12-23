@@ -1,10 +1,8 @@
 using UnityEngine;
 
-// The white islands (#202). Salt pans: the crust's raised plates tile the hard ground and stop short of the brine, so a ridge underfoot means a crust that bears; red glasswort and the date palms stand only by the water; pillars on the open flats, clear gypsum on the high ground; and the crusted thorn's white flags point to where the weather comes from. Ice-bound skerry: snow lies in a tail behind each stone, away from the wind; willow and lichen where it has blown bare; blue blocks on the heights; and frost ferns, which grow only round a hole the ground breathes from: go round them.
+// The white islands (#202). Salt pans: the crust's raised plates tile the hard ground and stop short of the brine, so a ridge underfoot means a crust that bears; red glasswort marks the soft flats and the brine's edge; date palms and grey bushes stand together in groves; pillars on the open flats, clear gypsum on the high ground; and the crusted thorn's white flags point to where the weather comes from. Ice-bound skerry: snow lies in a tail behind each stone, away from the wind; willow and lichen where it has blown bare; blue blocks on the heights; and frost ferns, which grow only round a hole the ground breathes from: go round them.
 public static partial class PlantRules
 {
-    public const int BreathSalt = 9;
-
     static float ByTheBrine(PlantPlace at) => S(0.02f, 0.3f, at.wet);
 
     static float Plates(PlantPlace at) => S(0.36f, 0.48f, at.wide) * (1f - S(0f, 0.15f, at.wet));
@@ -22,7 +20,7 @@ public static partial class PlantRules
         new PlantRule { kind = IslandPlant.Glasswort, shapes = 2, every = 1.15f, share = 0.92f, size = new Vector2(0.75f, 1.5f), withSlope = 0.8f, fromAWay = 0.2f, where = at => at.Green ? Mathf.Max(ByTheBrine(at) * S(0.3f, 0.42f, at.bed), S(0.38f, 0.28f, at.wide) * S(0.42f, 0.54f, at.bed)) : 0f },
     };
 
-    static float Breath(PlantPlace at) => S(0.66f, 0.72f, at.Drift(BreathSalt, 24f)) * S(12f, 24f, at.ashore);
+    static float Breath(PlantPlace at) => S(0.66f, 0.72f, at.Drift(PlantFields.BreathSalt, 24f)) * S(12f, 24f, at.ashore);
 
     static float BlownBare(PlantPlace at) => S(0.52f, 0.62f, at.glade + 0.1f * at.exposed);
 

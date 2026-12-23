@@ -43,7 +43,7 @@ public static class StrangePalette
 
     public static readonly Color
         CulmGreen = C(0x5E8E34), CulmLit = C(0xB4CC54), CulmNode = C(0xE4E4A8), CulmGrey = C(0xA89C80), CulmPale = C(0xE6DCB8), CulmHole = C(0x241C14), SprayDeep = C(0x4E8430), SprayLit = C(0xC4DC5C), BananaStalk = C(0x9AA048), BananaDeep = C(0x3E8430), BananaLit = C(0xB4DC54), BananaFruit = C(0xF4D03C), BananaBud = C(0x9C2C4C),
-        GingerStem = C(0x6E9440), GingerRed = C(0xE4342C), GingerPink = C(0xF88C7C), LitterStraw = C(0xD8C080), LitterBrown = C(0xA07C4A), LimeLow = C(0x7C7E78), LimeHigh = C(0xD8D8CC), LimeMoss = C(0x6E8E44);
+        GingerStem = C(0x6E9440), GingerRed = C(0xE4342C), GingerPink = C(0xF88C7C), LitterStraw = C(0xD8C080), LitterBrown = C(0xA07C4A), TeaDeep = C(0x33602C), TeaLit = C(0x7EA446), TeaTip = C(0xDCEC84), TeaBloom = C(0xFFFBEC), LimeLow = C(0x7C7E78), LimeHigh = C(0xD8D8CC), LimeMoss = C(0x6E8E44);
 
     public static readonly Color
         IronBark = C(0x4A3430), IronBarkTop = C(0x7A4A38), IronLeafDeep = C(0x8E3A1C), IronLeafLit = C(0xE8923C), IronCore = C(0x7A3420), BeardDark = C(0x1E1A1E), BeardTip = C(0x8A8088), ScrubTwig = C(0x6A3C2C), ScrubDeep = C(0x9A4E24), ScrubLit = C(0xE0A050),

@@ -8,7 +8,7 @@ public static class PlantBanks
 
     public static bool Is(IslandPlant kind) => kind is IslandPlant.BankLedge or IslandPlant.HangingRoots or IslandPlant.BankMoss or IslandPlant.WetStreak or IslandPlant.Icicles;
 
-    static bool Green(string biome) => biome is "downs" or "birdmount" or "pines" or "palms" or "jungle" or "mangrove" or "organ" or PlantRules.ConeBiome or "moor" or "bamboo" or "glowmoss" or PlantRules.GiantBiome or "fungus";
+    static bool Green(string biome) => biome is "downs" or "birdmount" or "pines" or "palms" or "jungle" or "mangrove" or "organ" or PlantFields.ConeBiome or "moor" or "bamboo" or "glowmoss" or PlantFields.GiantBiome or "fungus";
 
     static float Bank(PlantPlace at) => (at.Green || at.Steep) && at.wet < 0.5f ? PlantFields.Step(From, Full, at.slope) * PlantFields.Step(2f, 7f, at.ashore) : 0f;
 

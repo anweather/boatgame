@@ -251,7 +251,7 @@ public class IslandPlantsTests
         All(glass, IslandPlant.LightningTree, p => p.shape == 2 || At(glass, p).hollow < 0f || At(glass, p).high > 0.35f, "no lightning tree in a hollow");
         All(glass, IslandPlant.GlassPipes, p => At(glass, p).hollow > -0.05f, "no pipes on a rise");
         var ash = On("ashgarden");
-        float Warm(PlantedPiece p) => At(ash, p).Drift(PlantRules.HeatSalt, PlantRules.HeatWide);
+        float Warm(PlantedPiece p) => At(ash, p).Drift(PlantFields.HeatSalt, PlantFields.HeatWide);
         All(ash, IslandPlant.SulphurVent, p => Warm(p) > 0.66f, "a vent only where it is hottest");
         All(ash, IslandPlant.RingFlower, p => p.shape != 4 || Warm(p) < 0.44f, "violet only where it is cold");
         All(ash, IslandPlant.RingFlower, p => p.shape != 0 || Warm(p) > 0.58f, "red only where it is hot");
