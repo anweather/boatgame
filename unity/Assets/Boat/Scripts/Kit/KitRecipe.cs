@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A building or a piece of furniture as a building kit recipe (C31, D18): the parts it is made of, each as plain shapes with their looks, in a plot's frame (x along the street from the plot's left corner, z back from the street, y up from the ground); the whole thing near, a block with its roof's shape and wall's colour for the middle distance, and for an open building its inside (floor, inner walls, what stands in it); its door leaves (C62, KitLeaf: each settled on its jamb the first time they are asked for), its rooms (C59: the floor a person stands on inside, walled or open, each reached from a door by its threshold), what is drawn of them only near (within: the floor, the hanging) and, for a kind no one enters, why (shut); its doors on the street side, where one sits or lies, its window parts where its light shows at night (F53, windows: CityWindows) and its glows (F55, glows: a lived-in house's light through its kelp sides, a hut's smoke hole), and the house's seeded variety. Unity's kit draws what it lists; the recipe knows nothing of Unity.
+// A building or a piece of furniture as a building kit recipe (C31, D18): the parts it is made of, each as plain shapes with their looks, in a plot's frame (x along the street from the plot's left corner, z back from the street, y up from the ground); the whole thing near, a block with its roof's shape and wall's colour for the middle distance, and for an open building its inside (floor, inner walls, what stands in it); its door leaves (C62, KitLeaf: each settled on its jamb the first time they are asked for), its rooms (C59: the floor a person stands on inside, walled or open, each reached from a door by its threshold), what is drawn of them only near (within: the floor, the hanging) and, for a kind no one enters, why (shut); its doors on the street side, where one sits or lies, its window parts where its light shows at night (F53, windows: CityWindows) and its glows (F55, glows: a lived-in house's light through its kelp sides, a hut's smoke hole), the light each of its rooms is lit by (KitStorey, storeys: its box, its doorways, its hearth, its lamp, its windows and its small lights, as World/IndoorLight wants them; where a person must be able to stand in it, the floor left clear, the line its wall's inside runs on, and what it should hold and does not, wanting), and the house's seeded variety. Unity's kit draws what it lists; the recipe knows nothing of Unity.
 public readonly struct KitDoor
 {
     public readonly Vector3 at;
@@ -47,6 +47,18 @@ public sealed class KitHinge
         this.axis = axis;
         this.restsOn = restsOn;
     }
+}
+
+public sealed class KitStorey
+{
+    public Vector3 lo, hi;
+    public readonly List<Vector3> doors = new();
+    public readonly List<(Vector3 at, float size, string look)> windows = new(), small = new();
+    public Vector3? fire, lamp;
+    public readonly List<(string what, Vector3 at)> stands = new();
+    public readonly List<string> wanting = new();
+    public readonly List<KitRoom> clear = new();
+    public readonly List<Vector2> outline = new();
 }
 
 public enum RestPose { Seat, Floor, Edge, Astride, Slung, Lean, Lying }
@@ -153,6 +165,7 @@ public sealed class KitRecipe
     public readonly List<GabledThatch.Laid> thatches = new();
     public readonly List<GrownSkin> grown = new();
     public readonly List<KitCanopy> canopies = new();
+    public readonly List<KitStorey> storeys = new();
     public readonly List<KitRoom> rooms = new(), thresholds = new();
     readonly List<KitLeaf> leaves = new();
     readonly List<KitLeaf.Choice> choices = new();
@@ -317,6 +330,7 @@ public sealed class KitRecipe
         r.thatches.AddRange(thatches);
         foreach (var g in grown) r.grown.Add(g.Looked(look(g.look)));
         r.canopies.AddRange(canopies);
+        r.storeys.AddRange(storeys);
         return r;
     }
 

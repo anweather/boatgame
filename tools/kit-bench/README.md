@@ -35,6 +35,14 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
   sea's colour shallow and deep and how far down it clears; `--hour morning|day|evening`, or an hour as 18.6, sets the home village's 24 people (`HomeVillageAlive`), and
   `--film frames,a second,from` draws it that many times over (five frames at a time; `149-villages-alive/film.mjs` joins them). `BENCH_PEOPLE=unity/Assets/Boat/People/Whole` gives the bodies.
   The home village stands on the real grown island (`HomeIslandGround`), with its own palms.
+- `--hour dawn|noon|dusk` with `scene cap-landing` puts the town's people where its day has them (`CapTown.Folk`), drawn by `Meshes/Person.cs`.
+- `node tools/kit-bench/views.mjs <place> <folder> [--only green,market-dusk] [--fine 1]` takes a place's whole set, four at a time, from
+  the eyes and lights in `views/<place>.json`. `town-maps.mjs` draws a town's key map, flow and walks from the facts `cap-town <folder>` writes.
+- `rooms <settlement key> <views file> <folder> [--only <pattern>]` draws rooms from within, each view a line of the file (`name | building's
+  name | noon, low or night | eye | at | fov | metres cut open at`, in the building's own frame), several buildings joined by `+` side by side from above. E.g.
+  `node tools/kit-bench/bench.mjs rooms cap-landing docs/design/studies/city-from-ground/quarters/cap/inside/views.txt out/ --fine 1`: 25 views in about 100 s, four at a time.
+- A room is lit by the game's `KitIndoors.hlsl` with its numbers from the recipe's `storeys` (`KitStorey`), so only a kind that fills them is lit so. `--indoors
+  fire,lamp,windows,small` is how bright each burns. The bench's own: daylight through the windows, the small lights, and the sun on a room's floor; the game has none of the three.
 - `--smooth` with `draw`: more shadow bias, for grown (smooth) skins such as `village:cap-landing "stem cap house"`.
 - `python3 tools/kit-bench/kind_sheet.py <folder> <picture stem> <out.jpg> "<title>"` puts one kind's pictures on one sheet for
   the user: the corner large, the four sides, the four variations with what each is.

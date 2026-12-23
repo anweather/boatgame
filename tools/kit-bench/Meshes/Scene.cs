@@ -45,19 +45,24 @@ public sealed class Scene
     public readonly List<(Vector3 at, float reach)> canopies = new();
     public readonly List<(Vector3 at, float size, string look)> lamps = new();
 
+    public readonly List<(KitStorey room, Vector3 corner, Quaternion turn, float mirrored)> rooms = new();
+    readonly bool home;
+
     public IEnumerable<Plain> Plains => plain.Values;
 
     public float WaterLevel => ground.Water;
 
     void Lit(KitRecipe r, Vector3 corner, Quaternion turn, bool mirrored)
     {
+        foreach (var l in r.storeys) rooms.Add((l, corner, turn, mirrored ? r.frontage : float.NaN));
         Vector3 W(Vector3 p) => corner + turn * (mirrored ? new Vector3(r.frontage - p.x, p.y, p.z) : p);
         foreach (var c in r.canopies) canopies.Add((W(c.at), c.reach));
         foreach (var g in r.glows) lamps.Add((W(g.at), Mathf.Max(g.size.x, g.size.z), g.look));
     }
 
-    public Scene(string key, Vector2 eye, Vector2 at, float reach, float wholeTo = WholeAtLeast, float clock = 13f, float[] seconds = null, float up = 1.6f)
+    public Scene(string key, Vector2 eye, Vector2 at, float reach, float wholeTo = WholeAtLeast, float clock = 0f, float[] seconds = null, float up = 1.6f, bool home = false)
     {
+        this.home = home;
         if (key == HomeVillageMade.Key) HomeIslandGround.Fill();
         plan = TestGroundVillages.Plan(key);
         ground = TestGrounds.Use(key);
@@ -89,8 +94,8 @@ public sealed class Scene
         Scattered(eye);
         Blades(eye);
         Glows(eye, reach);
-        if (key != HomeVillageMade.Key) return;
-        people = FolkLaid.Home(HomeVillageMade.Plan, clock, seconds ?? new[] { 0f }, new Vector3(eye.x, FloorAt(eye.x, eye.y) + up, eye.y));
+        if (clock > 0f && key == CapLanding.Key) People(eye, clock < 9f ? CapHour.Dawn : clock < 16f ? CapHour.Noon : CapHour.Dusk);
+        if (key == HomeVillageMade.Key) people = FolkLaid.Home(HomeVillageMade.Plan, clock, seconds ?? new[] { 0f }, new Vector3(eye.x, FloorAt(eye.x, eye.y) + up, eye.y));
     }
 
     public FolkLaid people;
@@ -122,6 +127,24 @@ public sealed class Scene
             if (h.kit != null) Lit(SettlementKinds.Make(h, CottageDress.Below(h, ground.Height)), new Vector3(CottageDress.Corner(h).x, h.floor, CottageDress.Corner(h).y), Quaternion.Euler(0f, h.Turn, 0f), h.mirrored ? h.wide : float.NaN);
     }
 
+    void People(Vector2 eye, CapHour hour)
+    {
+        foreach (var f in new CapTown(CapLanding.Plan, plan).Folk(hour, plan))
+        {
+            if (Vector2.Distance(new Vector2(f.at.x, f.at.z), eye) < 2.2f) continue;
+            foreach (var g in Person.Of(f).grown)
+            {
+                var s = Skin("folk " + g.look, "", Person.Colours[g.look], 0.12f);
+                var turn = Quaternion.Euler(0f, f.turn, 0f);
+                for (int i = 0; i < g.triangles.Count; i += 3)
+                {
+                    int a = g.triangles[i], b = g.triangles[i + 1], c = g.triangles[i + 2];
+                    s.Face(f.at + turn * g.vertices[a], f.at + turn * g.vertices[b], f.at + turn * g.vertices[c], turn * g.normals[a], turn * g.normals[b], turn * g.normals[c]);
+                }
+            }
+        }
+    }
+
     Plain Skin(string look, string paint, Color colour, float smoothness, bool twoSided = false)
     {
         if (!plain.TryGetValue(look, out var p)) plain[look] = p = new Plain { look = look, paint = paint, colour = colour, smoothness = smoothness, twoSided = twoSided };
@@ -137,7 +160,7 @@ public sealed class Scene
 
     void Ground(Vector2 eye)
     {
-        var rings = new (float from, float to, float step, float under)[] { (0f, 11f, 0.12f, 0f), (10.8f, 34f, 0.35f, 0.01f), (33f, 120f, 1f, 0.03f), (118f, 420f, 3f, 0.1f), (416f, 1500f, 8f, 0.4f) };
+        var rings = new (float from, float to, float step, float under)[] { (0f, 11f, 0.12f, 0f), (10.8f, 34f, 0.35f, 0.01f), (33f, 120f, 1f, 0.03f), (118f, 420f, 3f, 0.1f), (416f, 1500f, 8f, 0.4f) }.Take(home ? 3 : 5);
         foreach (var (from, to, step, under) in rings)
         {
             int i0 = Mathf.Max(0, Mathf.FloorToInt((eye.x - to) / step)), i1 = Mathf.Min(Mathf.FloorToInt(ground.Size / step) - 1, Mathf.CeilToInt((eye.x + to) / step));
@@ -190,7 +213,7 @@ public sealed class Scene
     void Water(Vector2 eye)
     {
         var s = Skin("water", "", new Color(0.17f, 0.25f, 0.28f), 0.9f);
-        foreach (var (from, to, step) in new[] { (0f, 66f, 0.5f), (57f, 1400f, 5f) })
+        foreach (var (from, to, step) in new[] { (0f, 66f, 0.5f), (57f, 1400f, 5f) }.Take(home ? 0 : 2))
         {
             int n = Mathf.CeilToInt(to / step), ox = Mathf.FloorToInt(eye.x / step), oz = Mathf.FloorToInt(eye.y / step);
             Vector3 P(int i, int j) => new(i * step, ground.Water - (step > 1f ? 0.03f : 0f), j * step);
@@ -236,7 +259,7 @@ public sealed class Scene
         foreach (var t in scatter.trees)
         {
             float far = Vector2.Distance(eye, new Vector2(t.foot.x, t.foot.z));
-            if (far > (t.species == TestSpecies.Breadfruit ? 1500f : 700f) || t.kind is TestTreeKind.Log or TestTreeKind.Mat) continue;
+            if (far > (home ? 80f : t.species == TestSpecies.Breadfruit ? 1500f : 700f) || t.kind is TestTreeKind.Log or TestTreeKind.Mat) continue;
             Tree(t, far);
         }
         if (wood.near.Count == 0) return;

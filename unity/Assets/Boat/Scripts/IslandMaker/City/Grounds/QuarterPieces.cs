@@ -37,6 +37,8 @@ public static class QuarterPieces
         return mesh;
     }
 
+    public static KitRecipe Kinds(SettlementBuilding h, Func<Vector2, float> below = null) => SettlementKinds.Make(h, below);
+
     public static KitMesh Village(SettlementPlan v, Func<float, float, float> height, string key = null)
     {
         var mesh = KitMesh.Made();

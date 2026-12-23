@@ -88,6 +88,11 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   boats and life `City/StiltQuarterWorks`. A plan over water gives its walked boards as `SettlementPlan.decks` (`DeckAt`).
   `SettlementKinds` finds the kit that makes a plan's building, the fjord town's or this one. `StiltQuarterTests`; tool
   `stilt-quarter <plan png> [low]`. The detail: `../../../../docs/building-kit.md`, "The stilt quarter's kinds".
+- **The cap landing's rooms:** `City/CapHomes` (a home's floors laid and drawn, its stair) over `City/CapRoomPlan` (what stands where, each place still
+  reached), `City/CapHousehold` (who lives in each home, by its name in the plan), `City/CapThings` and `City/CapCraft` (the things, and the hand that
+  shapes them), `City/CapInside` (the inn, the lantern works), `City/CapQueenHall`. A new building of the plan needs a line in `CapHousehold.All`. `CapInsideTests` walks every
+  room on its drawn triangles; tool `cap-landing homes [md]` prints each home and what it wants; pictures by the kit bench's `rooms`. Study
+  `docs/design/studies/city-from-ground/quarters/cap/inside/`.
 - **A site ground and the fjord island** (C168, D56's step 8): `SiteGround` keeps a hand-shaped ground exact inside its
   kept bounds and blends it into an island's own ground over its blend (`Blended`, `Weight`, `ToSite`, `ToIsland`,
   `Outline`); `FjordIsland` is the fjord test ground kept so inside an island fixed from home in the cold band, its own

@@ -106,7 +106,8 @@ public partial class Sailor
         OffBoat();
         float dt = GameClock.StepAtMost(0.05f);
         var sea = theSea;
-        float look = Under > 0.05f ? standHeight - 0.05f : 3f;
+        bool town = TownWalk.At(at);
+        float look = Under > 0.05f ? standHeight - 0.05f : town ? TownStride.Look : 3f;
         float ground = Ground(at, look, out var underfoot), water = -1000f;
         Vector3 flow = Vector3.zero;
         if (sea.Here) (water, flow) = sea.Sample(at);
@@ -142,6 +143,19 @@ public partial class Sailor
         float speed = SailorSums.AfootSpeed(Swimming, Hauls, swimSpeed, Running && Carrying == 0, swimsHard, WashUp.Slowest, Weary, landSpeed, RunsBy, Going, Rest.Pace(Pose), wadeSpeed, depth);
         if (!InAir) fly = heading * speed + Staggered(dt);
         var step = fly * dt;
+        if (town && !Swimming)
+        {
+            stroke = SailorDeeds.Stroked(stroke, step, false);
+            moving = SailorSums.Moving(moving, move, dt);
+            if (TownStep(step, dt, water, depth)) return;
+        }
+        else if (!(town && HaulsOutOfTheWater(heading, water, dt)) && OpenStep(move, step, dt, water, ground, depth, look, flow)) return;
+        transform.SetPositionAndRotation(town ? at + Vector3.up * Stride.Lift : at, Quaternion.Euler(0f, yaw, 0f));
+        LendAHand(took, hand);
+    }
+
+    bool OpenStep(Vector2 move, Vector3 step, float dt, float water, float ground, float depth, float look, Vector3 flow)
+    {
         var next = SolidTrunks.Out(at + step);
         float nextGround = Ground(next, look);
         bool dived = Under > 0.05f;
@@ -151,9 +165,13 @@ public partial class Sailor
         stroke = SailorDeeds.Stroked(stroke, step, Swimming);
 
         moving = SailorSums.Moving(moving, move, dt);
-        if (Swimming) SwimStep(move, dt, water, depth, flow, step);
-        else if (WalkStep(dt, water, depth, nextGround)) return;
-        transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
+        if (!Swimming) return WalkStep(dt, water, depth, nextGround);
+        SwimStep(move, dt, water, depth, flow, step);
+        return false;
+    }
+
+    void LendAHand(bool took, bool[] hand)
+    {
         if (HelpUp.HelperStands(Swimming, InAir, Digging)) HelpDowned(hand);
         else Helping = null;
 

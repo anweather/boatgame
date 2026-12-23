@@ -1,7 +1,11 @@
 # The cap landing (the town in the caps, one quarter from the ground)
 
 Made fresh beside the old city code, which is untouched. `plan.md`: the quarter in plain words, its five, its rounds and what is
-weak. `kinds.md`: the five kinds of building against the guide. The pictures stand here, the kinds' sheets in `kinds/`.
+weak. `kinds.md`: the five kinds of building against the guide. **`inside/`: every room, who lives there and
+its pictures.** The pictures stand here, the kinds' sheets in `kinds/`.
+
+**Made to work as a town since:** `town/README.md`, with its maps and the newer pictures. The pictures here and the counts in `plan.md`
+and `kinds.md` are of the quarter before that (43 buildings).
 
 - **Code** (all in `unity/Assets/Boat/Scripts/`): the plan `IslandMaker/City/Villages/CapLanding.cs`, the ground
   `IslandMaker/City/Grounds/CapLandingGround.cs`, the kinds `IslandMaker/City/CapLandingKit.cs`, what stands between them
@@ -16,7 +20,7 @@ weak. `kinds.md`: the five kinds of building against the guide. The pictures sta
 2. **Give the game what the bench stands in for:** the shade under a cap (`KitRecipe.canopies`: the bench dims the sky's light by how
    much of the sky each cap hides), and the lamps (`KitRecipe.glows`: each a light and a glowing face). Without the shade the town
    is as bright under its caps as outside, and the look is lost.
-3. Walk it: doors, the stairs round the stems (steps 0.2 m), the bridges and the gallery have no colliders of their own yet.
+3. Walk it: doors, the stairs round the stems (steps 0.2 m) and inside the homes, the bridges and the gallery have no colliders of their own yet.
 4. Distance levels: instance the undergrowth, a middle shape for the houses, count against D53.
 5. Water: the milky pool and brook are plain sheets.
 

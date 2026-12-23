@@ -54,34 +54,7 @@ public class TestGroundGrass : MonoBehaviour
             mesh = new Mesh { name = "Test ground grass", indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
             drawn.GetComponent<MeshFilter>().sharedMesh = mesh;
         }
-        var list = TestGroundBlades.Around(at, Reach);
-        var v = new Vector3[list.Count * 5];
-        var n = new Vector3[list.Count * 5];
-        var uv = new Vector2[list.Count * 5];
-        var tri = new int[list.Count * 9];
-        for (int b = 0; b < list.Count; b++)
-        {
-            var bl = list[b];
-            float a = bl.turn * Mathf.Deg2Rad;
-            var face = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
-            var side = new Vector3(-face.z, 0f, face.x) * bl.wide;
-            var foot = bl.foot + Vector3.down * 0.02f;
-            var mid = foot + face * bl.high * bl.lean * 0.35f + Vector3.up * bl.high * 0.55f;
-            float high = bl.high * (1f + 0.9f * bl.seed);
-            var tip = foot + face * high * bl.lean * (1f - 0.6f * bl.seed) + Vector3.up * high * (1f - 0.3f * bl.lean);
-            int k = b * 5;
-            v[k] = foot - side; v[k + 1] = foot + side; v[k + 2] = mid - side * 0.7f; v[k + 3] = mid + side * 0.7f; v[k + 4] = tip;
-            var up = (Vector3.up + face * 0.3f).normalized;
-            for (int q = 0; q < 5; q++) n[k + q] = up;
-            float x = bl.seed > 0f ? 0.5f / 16f : (Mathf.Floor(bl.lush * 15.99f) + 0.5f) / 16f;
-            uv[k] = uv[k + 1] = new Vector2(x, 0.07f);
-            uv[k + 2] = uv[k + 3] = new Vector2(x, 0.5f);
-            uv[k + 4] = new Vector2(x, bl.seed > 0f ? 1f : 0.93f);
-            int t = b * 9;
-            tri[t] = k; tri[t + 1] = k + 2; tri[t + 2] = k + 1;
-            tri[t + 3] = k + 1; tri[t + 4] = k + 2; tri[t + 5] = k + 3;
-            tri[t + 6] = k + 2; tri[t + 7] = k + 4; tri[t + 8] = k + 3;
-        }
+        TestGroundBlades.Shaped(TestGroundBlades.Around(at, Reach), out var v, out var n, out var uv, out var tri);
         mesh.Clear();
         mesh.vertices = v;
         mesh.normals = n;
@@ -90,7 +63,7 @@ public class TestGroundGrass : MonoBehaviour
         mesh.RecalculateBounds();
     }
 
-    static Texture2D Palette()
+    public static Texture2D Palette()
     {
         var t = new Texture2D(16, 8, TextureFormat.RGBA32, false) { name = "Test ground grass tones", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
         for (int j = 0; j < 8; j++)
