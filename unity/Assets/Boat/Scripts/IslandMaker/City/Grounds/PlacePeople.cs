@@ -18,8 +18,9 @@ public readonly struct PlacePerson
     public readonly int number;
     public readonly Color? cloth;
     public readonly bool old;
+    public readonly PersonDress? dress;
 
-    public PlacePerson(Vector3 at, float turn, PlacePose pose, int number, float tall = Grown, Color? cloth = null, bool old = false)
+    public PlacePerson(Vector3 at, float turn, PlacePose pose, int number, float tall = Grown, Color? cloth = null, bool old = false, PersonDress? dress = null)
     {
         this.at = at;
         this.turn = turn;
@@ -28,6 +29,7 @@ public readonly struct PlacePerson
         this.tall = tall;
         this.cloth = cloth;
         this.old = old;
+        this.dress = dress;
     }
 
     public bool Young => tall < Child;

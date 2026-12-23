@@ -487,7 +487,7 @@ public sealed class TownWalkedKept
             foreach (var p in asked)
             {
                 var strolls = Walking(p.pose) && landed ? Strolling(p, U(p.number, hour, 9401) - 0.5f) : null;
-                out_.Add(strolls ?? new TownPerson(Walking(p.pose) ? new PlacePerson(p.at, p.turn, PlacePose.Stand, p.number, p.tall, p.cloth, p.old) : p));
+                out_.Add(strolls ?? new TownPerson(Walking(p.pose) ? new PlacePerson(p.at, p.turn, PlacePose.Stand, p.number, p.tall, p.cloth, p.old, p.dress) : p));
             }
             town.folk[hour] = out_;
         }

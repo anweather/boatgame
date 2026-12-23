@@ -136,8 +136,8 @@ already convex; neither has been tried in Unity.
 7. Beds that slip across great cracks; chalk no longer slate; heaps near 33° on home's face.
 8. Pieces let go from the outside in (they had been trapped behind each other); the skin closed (slits of sky deep in D).
 9. Weather kept off level and uncut stone: no more slit in the arch's shoulder.
-10. Big shapes first, uneven breakage, ends that die away: the slate roof is gone and C reads as rock close by. The pictures here. (A note the
-    curator left on this branch, `docs/design/studies/CURATOR-cliffs.md`, asked for these three.)
+10. Big shapes first, uneven breakage, ends that die away: the slate roof is gone and C reads as rock close by. The pictures here. (The curator asked
+    for these three.)
 
 ## Next
 

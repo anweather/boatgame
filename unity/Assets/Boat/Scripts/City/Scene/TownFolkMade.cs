@@ -20,7 +20,7 @@ public sealed class TownFolkMade
     public readonly List<(TownStroll stroll, Shape[] steps)> walkers = new();
     public readonly List<Color> palette = new();
 
-    public static PlacePerson Dressed(PlacePerson p) => new(Vector3.zero, 0f, p.pose, p.number % Dresses, p.Young ? 1.12f : 1.7f, p.cloth, p.old);
+    public static PlacePerson Dressed(PlacePerson p) => new(Vector3.zero, 0f, p.pose, p.number % Dresses, p.Young ? 1.12f : 1.7f, p.cloth, p.old, p.dress);
 
     public TownFolkMade(MadePlace place, IReadOnlyList<TownPerson> folk)
     {
@@ -51,7 +51,7 @@ public sealed class TownFolkMade
         foreach (var w in walking) walkers.Add((new TownStroll(w), of[Key(Dressed(w.who))]));
     }
 
-    static (PlacePose, int, bool, bool, Color?) Key(PlacePerson p) => (p.pose, p.number, p.Young, p.old, p.cloth);
+    static (PlacePose, int, bool, bool, Color?, PersonDress?) Key(PlacePerson p) => (p.pose, p.number, p.Young, p.old, p.cloth, p.dress);
 
     void Lay(Shape into, PersonSkins from, Dictionary<string, int> looks)
     {

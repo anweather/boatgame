@@ -9,6 +9,7 @@ public static class AllNew
     public static readonly NewPart[] Parts =
     {
         new("all-looks", "the new looks of the sky and the sea"),
+        new("slow-sun", "the slow sun at dusk and dawn"),
         new("beach", "the beach and the shallows"),
         new("raft-made", "the raft made a home"),
         new("ship-made", "the crew's ship as a home"),
@@ -18,6 +19,7 @@ public static class AllNew
         new("made-islands", "the made islands"),
         new("broken-cliffs", "the islands' cliffs in broken rock"),
         new("evening-door-rock", "the Evening Door in broken rock"),
+        new("town-hands", "what hands can do in a town (a town is asked for with -town)"),
     };
 
     static bool Typed(string[] args, string flag) => Array.IndexOf(args, flag) >= 0;

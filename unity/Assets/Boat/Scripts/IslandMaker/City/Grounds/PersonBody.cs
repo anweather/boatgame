@@ -221,6 +221,7 @@ public sealed class PersonBody
 
     public static PersonBody Posed(PlacePerson p, float step = float.NaN, PersonDress dress = PersonDress.Light)
     {
+        dress = p.dress ?? dress;
         float s = p.tall / Tall, big = p.Young ? 1.24f : 1f;
         var by = Quaternion.Euler(0f, p.turn, 0f);
         Vector3 W(float x, float y, float z) => p.at + by * new Vector3(x, y, z) * s;
