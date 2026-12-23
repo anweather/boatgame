@@ -24,11 +24,11 @@ public static class CapInside
         for (int k = 0; k < 17; k++)
         {
             float a = 2.4f * k, d = 0.27f * Mathf.Sqrt(k / 17f);
-            CapGrowth.Boulder(c.g, V(Mathf.Cos(a) * d * 1.2f, 0.24f + 0.09f * (1f - k / 17f), 0.38f + Mathf.Sin(a) * d * 0.7f), V(0.075f, 0.055f, 0.06f), 70f * k, k, k % 4 == 3 ? CityLooks.Soot : CityLooks.Ember);
+            CapGrowth.Boulder(c.g, V(Mathf.Cos(a) * d * 1.2f, 0.24f + 0.09f * (1f - k / 17f), 0.38f + Mathf.Sin(a) * d * 0.7f), V(0.075f, 0.055f, 0.06f), 70f * k, k, k % 4 == 3 ? CityLooks.Soot : k % 2 == 0 ? CityLooks.Ember : CityLooks.RedBoard);
         }
         for (int k = 0; k < 5; k++) c.g.Tube(new[] { V(-0.16f + 0.08f * k, 0.3f, 0.38f), V(-0.14f + 0.075f * k + 0.03f * (k % 2), 0.46f, 0.38f), V(-0.1f + 0.05f * k, 0.6f + 0.08f * (k % 2), 0.38f) }, t => 0.03f * (1.05f - t), 6, (_, _) => CityLooks.Ember);
         c.lit.fire = c.World(V(0f, 0.6f, 0.75f));
-        c.Light(V(0f, 0.7f, 1.15f), 0.75f, CityLooks.Ember);
+        c.Light(V(0f, 0.8f, 1.15f), 0.6f, CityLooks.OchreBoard);
         c.Bent(CityLooks.Tarred, 0.013f, 5, V(0f, 1.12f, 0.42f), V(0f, 0.92f, 0.42f));
         c.Turned(V(0f, 0.6f, 0.42f), CityLooks.Soot, 14, (0.13f, 0f), (0.22f, 0.08f), (0.24f, 0.2f), (0.2f, 0.28f), (0.23f, 0.3f), (0.17f, 0.26f), (0.001f, 0.24f));
         for (int k = 0; k < 5; k++) c.Jar(V(-0.6f + 0.3f * k, 1.26f, 0.3f + 0.08f * (k % 2)), 0.07f, 0.2f, c.Any(Tuff, Flesh, WornTuff), k % 2 == 0 ? Shelf : null);
@@ -72,8 +72,7 @@ public static class CapInside
         c.Stick(V(-0.97f, 2.18f, 1.2f), V(0.97f, 2.18f, 1.2f), 0.02f);
         c.Cloth(V(-0.93f, 2.17f, 1.2f), V(-0.45f, 2.17f, 1.2f), 2f, Dye, 0.07f);
         c.Cloth(V(0.72f, 2.17f, 1.2f), V(0.93f, 2.17f, 1.2f), 2f, Dye, 0.07f);
-        c.Shelves(0f, 0.8f, 1.35f);
-        c.Clutter(0f, 0.7f, 1.35f, 4);
+        c.Hanging(0f, 1.5f, 1.9f, 0.95f, CityLooks.Woad);
     });
 
     static CapThing LongTable(int number) => new("a table and stools", 1.42f, 0.98f, 0.74f, c =>

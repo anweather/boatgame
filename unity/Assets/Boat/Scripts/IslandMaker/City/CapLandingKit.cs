@@ -105,6 +105,30 @@ public static class CapLandingKit
         CapGrowth.Ceiling(g, c, a => new Vector2(CapGrowth.OnWall(w, a, w.high, -0.4f * w.thick).x - top.x, CapGrowth.OnWall(w, a, w.high, -0.4f * w.thick).z - top.z).magnitude, 0.05f, blades, hang, CityLooks.CapFoot, CityLooks.CapGill);
     }
 
+    static void Overhead(CapCraft c, WallForm w, CapRoom room, float high, int count, int seed)
+    {
+        bool was = c.g.within;
+        c.g.within = true;
+        for (int k = 0; k < count; k++)
+        {
+            c.number = seed + 13 * k;
+            float a = Round * (k + 0.6f * c.U()) / count, into = c.Between(0.24f, 0.5f);
+            if (Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, -90f)) < 24f) continue;
+            var p = CapGrowth.OnWall(w, a, high, -w.thick - into);
+            if (c.lit.fire is { } fire && new Vector2(p.x - fire.x, p.z - fire.z).magnitude < 0.95f) continue;
+            c.g.at = p;
+            c.g.turn = Quaternion.Euler(0f, 90f - a * Mathf.Rad2Deg, 0f);
+            switch ((k + seed) % 4)
+            {
+                case 0: c.Bundle(Vector3.zero, 0.42f, Shelf, 7); break;
+                case 1: c.Bundle(Vector3.zero, 0.38f, CityLooks.OldPlait, 8); break;
+                case 2: c.Strung(new Vector3(-0.42f, -0.02f, 0f), new Vector3(0.42f, -0.04f, 0.02f), 8, 0.055f, c.U() < 0.5f ? Puff : null); break;
+                default: c.Skein(Vector3.zero, 0.36f, c.Any(Dye, CityLooks.Madder, CityLooks.Linen, CityLooks.Woad), 0.08f); break;
+            }
+        }
+        (c.g.at, c.g.turn, c.g.within) = (Vector3.zero, Quaternion.identity, was);
+    }
+
     static KitStorey LitBy(KitRecipe r, WallForm w, float lo, float hi, float past = 0.05f)
     {
         var l = new KitStorey { lo = new Vector3(w.at.x - w.across * 1.12f - past, lo, w.at.z - w.deep * 1.12f - past), hi = new Vector3(w.at.x + w.across * 1.12f + past, hi, w.at.z + w.deep * 1.12f + past) };
@@ -176,9 +200,10 @@ public static class CapLandingKit
         void Eye(float a, float y, float round, int k)
         {
             string pane = Pane(k);
-            holes.Add(new WallHole { angle = a, half = round, low = y - round, high = y + round, round = true, frame = Shelf, pane = pane });
+            holes.Add(new WallHole { angle = a, half = round, low = y - round, high = y + round, round = true, frame = Shelf, pane = k == 1 ? null : pane });
+            if (k == 1) Opened(g, w, a, y, round, pane);
             windows.Add((a, y, round));
-            DaylitBy(y > Upper ? above : lit, w, a, y, round, pane);
+            DaylitBy(y > Upper ? above : lit, w, a, y, k == 1 ? round * 1.5f : round, k == 1 ? Puff : pane);
             if (pane == Lantern) r.Glow(SolidShape.Dome, Lantern, CapGrowth.OnWall(w, a, y, 0.12f), Vector3.one * round, Quaternion.identity);
         }
         Eye(Front + 0.98f, 1.35f, 0.3f, 1);
@@ -220,11 +245,17 @@ public static class CapLandingKit
             CapHomes.Stair(g, room, home.floors[1], home.stair.Value, h.seed);
             Banded(g, w, holes, Upper + 0.62f, 0.05f, who.second);
             var up = CapHomes.Draw(g, r, home.floors[1], above, h.seed + 3);
+            g.within = true;
+            up.Hung(new Vector3(w.at.x, h.eaves + 0.5f, w.at.z), h.eaves + 0.5f - Upper - 2.15f, 0.16f);
+            g.within = false;
             Matted(up, home.floors[1], who.second, who.cover, 0.62f);
-            CapHomes.Litter(up, home.floors[1], h.seed + 9, false, 3);
+            CapHomes.OnTheWalls(up, home.floors[1], null, h.seed + 6, 3);
+            CapHomes.Litter(up, home.floors[1], h.seed + 9, false, 6);
         }
         Matted(craft, room, who.cover, who.second, 0.72f);
-        CapHomes.Litter(craft, room, h.seed + 5, false, 5);
+        CapHomes.Litter(craft, room, h.seed + 5, false, 9);
+        CapHomes.OnTheWalls(craft, room, home.stair, h.seed, 5);
+        if (!tall) Overhead(craft, w, room, h.eaves - 0.03f, 9, h.seed);
         CapGrowth.MossUp(g, w, Front + (0.5f + 0.32f) / deep * 0.8f, 0.05f, 0.35f, 1.95f, h.seed);
         r.Glow(SolidShape.Box, Moss, CapGrowth.OnWall(w, Front + 0.33f, 1.2f, 0.2f), new Vector3(0.2f, 1.5f, 0.1f), Quaternion.identity);
         if (h.lean && tall)
@@ -240,7 +271,7 @@ public static class CapLandingKit
         if (annex)
         {
             var a = new WallForm { at = w.at + new Vector3(across + 0.62f, 0f, 0.35f), across = 1f, deep = 1.05f, square = 2.1f, low = 0f, high = 1.65f, thick = 0.12f, belly = 0.09f, flare = 0.12f, number = h.seed + 40, sides = 40, rows = 5, look = Flesh, inside = Flesh };
-            bool Within(Vector3 p) => (new Vector2(p.x, p.z) - new Vector2(w.at.x, w.at.z)).magnitude < (CapGrowth.OnWall(w, Mathf.Atan2(p.z - w.at.z, p.x - w.at.x), p.y, -0.45f * w.thick) - w.at - Vector3.up * p.y).magnitude;
+            bool Within(Vector3 p) => (new Vector2(p.x, p.z) - new Vector2(w.at.x, w.at.z)).magnitude < (CapGrowth.OnWall(w, Mathf.Atan2(p.z - w.at.z, p.x - w.at.x), p.y, -0.15f * w.thick) - w.at - Vector3.up * p.y).magnitude;
             CapGrowth.Wall(g, a, Array.Empty<WallHole>(), b => Within(CapGrowth.OnWall(a, b, 0.8f, -0.05f)));
             CapGrowth.Stones(r, a, -down, 0.2f, 0.08f, h.seed + 41, b => Mathf.Cos(b) < -0.7f, 0.14f);
             Under(g, HouseCap(g, h, a.at, 1.65f, 1.05f, 0.5f, 0.85f, h.seed + 42, new Vector2(0.12f, -0.05f), Within), a, 16, 0.04f);
@@ -252,6 +283,19 @@ public static class CapLandingKit
         Steps(r, w.at.x, CapGrowth.OnWall(w, Front, 0.1f).z, 1f, ground);
         Rooms(r, w, 1f, room);
         FootCrowd(g, h, w, ground, 4 + (int)(3f * U(h.seed, 9, 7131)), 0.75f);
+    }
+
+    static void Opened(Grown g, WallForm w, float angle, float y, float round, string pane)
+    {
+        float side = angle > Front ? 1f : -1f;
+        var hinge = CapGrowth.OnWall(w, angle + side * round / w.deep, y, 0.06f);
+        g.at = hinge;
+        g.turn = Quaternion.Euler(0f, -angle * Mathf.Rad2Deg - side * 22f, 0f);
+        Vector3 On(float a, float s) => new Vector3(round + Mathf.Cos(a) * round * s, Mathf.Sin(a) * round * s, 0f);
+        g.Leaf(18, 1, (i, j) => On(Round * i / 18f, 1f - j), pane);
+        g.Tube(Enumerable.Range(0, 19).Select(i => On(Round * i / 18f, 1f)).ToList(), _ => 0.03f, 6, (_, _) => Shelf);
+        foreach (float a in new[] { 0f, Mathf.PI * 0.5f }) g.Tube(new[] { On(a, -1f), On(a, 1f) }, _ => 0.014f, 5, (_, _) => Shelf);
+        (g.at, g.turn) = (Vector3.zero, Quaternion.identity);
     }
 
     static void Matted(CapCraft c, CapRoom room, string look, string band, float reach)
@@ -266,7 +310,7 @@ public static class CapLandingKit
             sum += new Vector2((r.lo.x + r.hi.x) * 0.5f, (r.lo.z + r.hi.z) * 0.5f);
             n++;
             float x = Mathf.Min(reach * 1.25f, (r.hi.x - r.lo.x) * 0.5f + 0.2f), z = Mathf.Min(reach, (r.hi.z - r.lo.z) * 0.5f + 0.2f);
-            c.Mat(new Vector3(sum.x, room.floor + 0.002f, sum.y), x, z, CityLooks.Plait, look, 0f);
+            c.Mat(new Vector3(sum.x, room.floor + 0.002f, sum.y), x, z, room.wall.number % 3 == 0 ? CityLooks.OldPlait : room.wall.number % 3 == 1 ? band : CityLooks.Cloth, look, 0f);
         }
         c.g.within = was;
     }
@@ -276,7 +320,7 @@ public static class CapLandingKit
         bool was = g.within;
         g.within = true;
         const int sides = 96;
-        g.Sheet(sides, 1, (i, j) => CapGrowth.OnWall(w, Round * i / sides, y + high * j + 0.012f * CapGrowth.Wave(Round * i / sides, w.number + 5, 3, 7), -w.thick - 0.006f), (_, _) => look, true, true, (i, _) =>
+        g.Sheet(sides, 1, (i, j) => CapGrowth.OnWall(w, Round * i / sides, y + high * j + 0.012f * CapGrowth.Wave(Round * i / sides, w.number + 5, 3, 7), -w.thick - 0.022f), (_, _) => look, true, true, (i, _) =>
         {
             float a = Round * (i + 0.5f) / sides;
             foreach (var h in holes)
@@ -330,9 +374,11 @@ public static class CapLandingKit
         var holes = new List<WallHole> { new() { angle = Front, half = 0.45f, low = 0f, high = 2.12f, frame = Shelf } };
         void Eye(float a, float y, float round, string pane)
         {
-            holes.Add(new WallHole { angle = a, half = round, low = y - round, high = y + round, round = true, frame = Shelf, pane = pane });
+            bool open = a > Front && a < 0f;
+            holes.Add(new WallHole { angle = a, half = round, low = y - round, high = y + round, round = true, frame = Shelf, pane = open ? null : pane });
+            if (open) Opened(g, w, a, y, round, pane);
             windows.Add((a, y, round));
-            DaylitBy(lit, w, a, y, round, pane);
+            DaylitBy(lit, w, a, y, open ? round * 1.8f : round, open ? Puff : pane);
             if (pane == Lantern) r.Glow(SolidShape.Dome, Lantern, CapGrowth.OnWall(w, a, y, 0.1f), Vector3.one * round, Quaternion.identity);
         }
         Eye(Front + 0.72f, 1.35f, 0.21f, U(h.seed, 1, 7141) < 0.7f ? Lantern : Puff);
@@ -362,18 +408,19 @@ public static class CapLandingKit
         Raftered(g, w, roof - Vector3.up * 0.3f, tip, h.seed);
         var craft = CapHomes.Draw(g, r, room, lit, h.seed);
         Matted(craft, room, who.second, who.cover, 0.6f);
-        CapHomes.Litter(craft, room, h.seed + 5, true, 5);
-        float z = w.at.z + 0.3f, side = h.wide * 0.5f + 0.22f, round = 0.36f + 0.1f * U(h.seed, 5, 7141);
+        CapHomes.OnTheWalls(craft, room, null, h.seed, 3);
+        CapHomes.Litter(craft, room, h.seed + 5, true, 8);
+        float z = w.at.z + 0.3f, side = h.wide * 0.5f - 0.07f, round = 0.27f + 0.05f * U(h.seed, 5, 7141);
         var path = new List<Vector3>();
         for (int k = 0; k <= 14; k++)
         {
             float t = k / 14f, a = Mathf.PI * t;
-            float x = w.at.x + side * -Mathf.Cos(a) * (1f + 0.12f * Mathf.Abs(Mathf.Cos(a))), y = (high + 0.85f) * Mathf.Pow(Mathf.Sin(a), 0.62f);
+            float x = w.at.x + side * -Mathf.Cos(a), y = (high + 1.15f) * Mathf.Pow(Mathf.Sin(a), 0.42f);
             var p = new Vector3(x, y, z + 0.9f * (t - 0.5f) + 0.12f * Mathf.Sin(9f * t));
             if (k == 0 || k == 14) p.y = ground(new Vector2(p.x, p.z)) - 0.3f;
             path.Add(p);
         }
-        g.Tube(path, t => round * (1.5f - 0.75f * t + 0.35f * Mathf.Pow(Mathf.Abs(2f * t - 1f), 4f)), 11, (i, j) => j < 3 || i % 5 == 0 ? CityLooks.CapFoot : Flesh, (a, t) => 1f + 0.08f * CapGrowth.Wave(a + 5f * t, h.seed, 3, 6));
+        g.Tube(path, t => round * (1.2f - 0.5f * t + 0.3f * Mathf.Pow(Mathf.Abs(2f * t - 1f), 4f)), 11, (i, j) => j < 3 || i % 5 == 0 ? CityLooks.CapFoot : Flesh, (a, t) => 1f + 0.08f * CapGrowth.Wave(a + 5f * t, h.seed, 3, 6));
         for (int k = 0; k < 5; k++)
         {
             var at = path[3 + k * 2];
@@ -402,11 +449,11 @@ public static class CapLandingKit
             return new Vector3(x, Up(x, z) - 0.02f, z);
         }
         g.Sheet(40, 5, (i, j) => On(i, j / 5f), (i, j) => (i / 2 + j) % 3 == 0 ? CapGrowth.WornShelf : Shelf, true);
-        g.Sheet(40, 1, (i, j) =>
+        foreach (bool turned in new[] { false, true }) g.Sheet(40, 1, (i, j) =>
         {
             var p = On(i, 1f);
-            return j == 0 ? p + Vector3.up * 0.03f : new Vector3(p.x, w.high - 0.25f, p.z);
-        }, (_, _) => Flesh, true, true, (i, _) => Mathf.Abs(Mathf.DeltaAngle(9f * (i + 0.5f), -90f)) < 18f);
+            return j == 0 ? p + Vector3.up * 0.03f : new Vector3(p.x, w.high - 0.05f, p.z);
+        }, (_, _) => Flesh, true, turned);
         for (int k = 0; k < 4; k++)
         {
             float x = w.at.x + (k - 1.5f) * w.across * 0.44f, z0 = w.at.z - w.deep * 0.86f, z1 = w.at.z + w.deep * 0.86f;

@@ -144,7 +144,7 @@ public class CapInsideTests
             TestContext.Out?.WriteLine($"{name}: {by.Floor(s.lo.y):0.0} m2 of floor to walk on at {s.lo.y:0.0} m");
         }
         Assert.IsEmpty(said, name);
-        Assert.IsNotEmpty(r.storeys, name);
+        Assert.IsTrue(r.storeys.Count > 0 && r.storeys.All(s => s.stands.Count > 1), $"{name}: nowhere to stand");
     }
 
     [Test]
@@ -175,7 +175,7 @@ public class CapInsideTests
             for (int k = i + 1; k < names.Count; k++)
             {
                 int same = laid[names[i]].Count(a => laid[names[k]].Any(b => a.what == b.what && Vector3.Distance(a.at, b.at) < 0.35f));
-                Assert.Less(same, Mathf.Max(3, laid[names[i]].Count), $"{names[i]} and {names[k]}");
+                Assert.Less(same, 4, $"{names[i]} and {names[k]}");
             }
     }
 
@@ -195,6 +195,79 @@ public class CapInsideTests
             }
             if (Homes.Contains(name)) Assert.IsTrue(r.storeys[0].fire != null, $"{name} has no hearth");
         }
+    }
+
+    [Test]
+    public void NothingOfTheOutsideStandsInARoom()
+    {
+        var said = new List<string>();
+        foreach (var name in Names)
+        {
+            var r = made[name];
+            foreach (var s in r.storeys)
+                foreach (var g in r.grown.Where(g => !g.within && s.outline.Count > 0))
+                {
+                    var inside = Sampled(g).Where(v => v.y > s.lo.y + 0.15f && v.y < s.lo.y + (s == r.storeys[0] ? 1.95f : 1.7f) && Within(s.outline, v.x, v.z)).ToList();
+                    if (inside.Count > 0) said.Add($"{name}: {g.look}, {inside.Count} points, the first at {inside[0]}");
+                }
+            foreach (var q in r.near.Where(q => CapGrowth.Tuff == KitMesh.Unworn(q.look)))
+                foreach (var s in r.storeys)
+                    foreach (var c in s.clear)
+                    {
+                        q.Bounds(out var lo, out var hi);
+                        if (hi.y > c.lo.y + 0.05f && lo.y < c.lo.y + 1.9f && hi.x > c.lo.x && lo.x < c.hi.x && hi.z > c.lo.z && lo.z < c.hi.z) said.Add($"{name}: a stone of its wall at {q.at}");
+                    }
+        }
+        Assert.IsEmpty(said, string.Join("\n", said.Take(12)));
+    }
+
+    static bool Within(List<Vector2> outline, float x, float z)
+    {
+        var middle = outline.Aggregate(Vector2.zero, (a, b) => a + b) / outline.Count;
+        var p = middle + (new Vector2(x, z) - middle) * 1.05f;
+        bool odd = false;
+        for (int i = 0, k = outline.Count - 1; i < outline.Count; k = i++)
+            if (outline[i].y > p.y != outline[k].y > p.y && p.x < (outline[k].x - outline[i].x) * (p.y - outline[i].y) / (outline[k].y - outline[i].y) + outline[i].x) odd = !odd;
+        return odd;
+    }
+
+    static IEnumerable<Vector3> Sampled(GrownSkin g)
+    {
+        for (int i = 0; i < g.triangles.Count; i += 3)
+        {
+            Vector3 a = g.vertices[g.triangles[i]], b = g.vertices[g.triangles[i + 1]], c = g.vertices[g.triangles[i + 2]];
+            int n = Mathf.Clamp(Mathf.CeilToInt(Mathf.Max(Vector3.Distance(a, b), Vector3.Distance(b, c)) / 0.4f), 1, 8);
+            for (int u = 0; u <= n; u++)
+                for (int v = 0; v <= n - u; v++) yield return a + (b - a) * (u / (float)n) + (c - a) * (v / (float)n);
+        }
+    }
+
+    [Test]
+    public void NothingThatStandsInTheTownRunsThroughAHome()
+    {
+        var said = new Dictionary<string, string>();
+        var pieces = TestGroundVillages.Plan(CapLanding.Key).pieces.Select(p => (p.recipe, p.corner, p.turn, mirrored: false)).Concat(plan.buildings.Select(o => (made[o.household.name], new Vector3(CottageDress.Corner(o).x, o.floor, CottageDress.Corner(o).y), o.Turn, o.mirrored))).ToList();
+        foreach (var b in plan.buildings.Where(b => b.kit != CapLandingKit.QueenHall))
+        {
+            var r = made[b.household.name];
+            var corner = CottageDress.Corner(b);
+            var turn = Quaternion.Euler(0f, b.Turn, 0f);
+            foreach (var (recipe, at, turned, mirrored) in pieces)
+            {
+                if (recipe == r) continue;
+                if (new Vector2(at.x - b.at.x, at.z - b.at.y).magnitude > 45f) continue;
+                var by = Quaternion.Euler(0f, turned, 0f);
+                foreach (var v in recipe.grown.Where(g => g.shown != GrownShown.Plain).SelectMany(Sampled).Concat(recipe.near.Select(n => n.at)))
+                {
+                    var world = at + by * (mirrored ? new Vector3(recipe.frontage - v.x, v.y, v.z) : v);
+                    if (world.y < b.floor + 0.1f || world.y > b.floor + 1.9f) continue;
+                    var local = Quaternion.Inverse(turn) * (world - new Vector3(corner.x, b.floor, corner.y));
+                    if (b.mirrored) local.x = b.wide - local.x;
+                    if (Within(r.storeys[0].outline, local.x, local.z)) said.TryAdd($"{b.household.name}: {recipe.type}", $"{local}");
+                }
+            }
+        }
+        Assert.IsEmpty(said, string.Join("\n", said.Take(20).Select(q => q.Key + " at " + q.Value)));
     }
 
     [Test]
@@ -238,7 +311,7 @@ public class CapInsideTests
         {
             var each = kind.Select(b => made[b.household.name].grown.Where(g => g.within).Sum(g => g.triangles.Count / 3)).ToList();
             TestContext.Out?.WriteLine($"{kind.Key}: {each.Count}, {each.Min()} to {each.Max()} triangles inside, {each.Sum()} in all");
-            Assert.Less(each.Max(), kind.Key == CapLandingKit.QueenHall ? 160000 : 60000);
+            Assert.Less(each.Max(), kind.Key == CapLandingKit.QueenHall ? 160000 : 75000);
             all += each.Sum();
         }
         TestContext.Out?.WriteLine($"the quarter's rooms: {all}");

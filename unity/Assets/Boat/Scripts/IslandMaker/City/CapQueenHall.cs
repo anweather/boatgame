@@ -36,10 +36,10 @@ public static class CapQueenHall
             new(new Vector3(m.x - 2.3f, m.y, m.z - 7f), new Vector3(m.x + 2.3f, top, m.z - near), true),
             new(new Vector3(m.x - wide, m.y, m.z - 3.2f), new Vector3(m.x - near - 0.5f, top, m.z + 3.2f), true),
             new(new Vector3(m.x + near + 0.5f, m.y, m.z - 3.2f), new Vector3(m.x + wide, top, m.z + 3.2f), true),
-            new(new Vector3(m.x - 3f, m.y, m.z + PillarBack + 1.75f), new Vector3(m.x + 3f, top, m.z + PillarBack + 2.45f), true),
+            new(new Vector3(m.x - 3f, m.y, m.z + PillarBack + 2f), new Vector3(m.x + 3f, top, m.z + PillarBack + 2.65f), true),
             new(new Vector3(m.x - 5f, m.y, m.z - 3.2f), new Vector3(m.x + 5f, top, m.z - near), true),
-            new(new Vector3(m.x - 3.7f, m.y, m.z + 1.5f), new Vector3(m.x - 2.75f, top, m.z + PillarBack + 2.45f), true),
-            new(new Vector3(m.x + 2.75f, m.y, m.z + 1.5f), new Vector3(m.x + 3.7f, top, m.z + PillarBack + 2.45f), true),
+            new(new Vector3(m.x - 3.7f, m.y, m.z + 1.5f), new Vector3(m.x - 2.75f, top, m.z + PillarBack + 2.3f), true),
+            new(new Vector3(m.x + 2.75f, m.y, m.z + 1.5f), new Vector3(m.x + 3.7f, top, m.z + PillarBack + 2.3f), true),
         };
     }
 
@@ -58,6 +58,14 @@ public static class CapQueenHall
         Seats(g, r, w, m, seed);
         Quarrel(g, r, lit, w, m, seed);
         g.within = false;
+        foreach (float s in new[] { -1f, 1f })
+        {
+            lit.stands.Add(("a seat for one who has quarrelled", m + new Vector3(s * (PoolRound + 1.45f), 0f, -0.15f)));
+            lit.stands.Add(("the lower seats", m + new Vector3(s * 5.6f, 0f, -2.6f)));
+            lit.stands.Add(("the count", m + new Vector3(s * 1.5f, 0f, -2.5f)));
+        }
+        lit.stands.Add(("the pool's edge", m + new Vector3(0f, 0f, -PoolRound - 0.75f)));
+        lit.stands.Add(("behind the pillar", m + new Vector3(0f, 0f, PillarBack + 2.3f)));
         return lit;
     }
 
@@ -120,7 +128,7 @@ public static class CapQueenHall
                 float v = b / (float)beads, up = 0.75f + tall * v, at = a + 0.07f * (1f - 0.5f * v) * (CapGrowth.U(seed, k * 60 + b, 8423) - 0.5f), size = Mathf.Lerp(0.34f, 0.09f, v) * (0.6f + 0.7f * CapGrowth.U(seed, k * 60 + b, 8424));
                 CapGrowth.Cushion(g, (x, y, proud) => CapGrowth.OnWall(w, at + x / 8f, up + y, -w.thick - proud), size, size * 1.2f, 0.05f + 0.2f * size, seed + k * 60 + b);
             }
-            if (k % 3 == 1) lit.small.Add((CapGrowth.OnWall(w, a, 1.5f, -w.thick - 0.7f), 0.8f, Moss));
+            if (k % 4 == 1) lit.small.Add((CapGrowth.OnWall(w, a, 1.7f, -w.thick - 1.3f), 2.8f, Moss));
         }
     }
 
@@ -143,7 +151,7 @@ public static class CapQueenHall
             float a = 2.5f + 0.32f * k;
             CapGrowth.Little(g, m + Way(a) * (PoolRound * 1.32f), 0.2f + 0.12f * (k % 3), 0.07f + 0.02f * (k % 2), k + seed);
         }
-        lit.small.Add((m + Vector3.up * 1.1f, 0.5f, CityLooks.MilkPool));
+        lit.small.Add((m + Vector3.up * 1.3f, 1.1f, CityLooks.MilkPool));
     }
 
     static void Count(Grown g, Vector3 m)
@@ -215,7 +223,8 @@ public static class CapQueenHall
             float off = new Vector2(x, z).magnitude / 6.2f, up = VaultUp(Mathf.Clamp01(off)) - 0.3f;
             c.Hung(m + new Vector3(x, up, z), up - y, 0.3f + 0.06f * (k % 3));
         }
-        lit.lamp = m + new Vector3(0f, 3.4f, 1.2f);
+        for (int k = 0; k < 5; k++) lit.small.Add((m + Way(1.256f * k + 0.5f) * 3.4f + Vector3.up * 7.9f, 2.6f, k % 2 == 0 ? Lantern : Moss));
+        lit.lamp = m + new Vector3(0f, 2.6f, -0.4f);
         for (int k = 0; k < 8; k++)
         {
             float a = Mathf.PI * 0.5f + 0.5f * (k - 3.5f);

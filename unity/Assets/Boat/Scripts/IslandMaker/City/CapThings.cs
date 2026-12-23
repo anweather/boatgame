@@ -13,14 +13,19 @@ public static class CapThings
     public static CapThing Double(string cover, bool poor = false) => new("a bed for two", 1.96f, 1.22f, 0.65f, c =>
     {
         c.Bed(0f, 0.62f, 1.9f, 1.16f, cover, 2, "bed", poor ? 0.24f : 0.42f, c.U() < 0.5f ? 0f : 180f);
-        if (!poor) c.Shelves(0f, 0.9f, 1.32f);
-        if (!poor) c.Clutter(0f, 0.8f, 1.32f, 4);
+        if (c.U() < 0.55f) c.Hanging(0f, poor ? 1.1f : 1.5f, 1.86f, poor ? 0.7f : 0.95f, cover);
+        else if (!poor)
+        {
+            c.Shelves(0f, 0.9f, 1.32f);
+            c.Clutter(0f, 0.8f, 1.32f, 4);
+        }
     });
 
     public static CapThing Single(string cover, bool poor = false) => new("a bed", 1.86f, 0.84f, 0.6f, c =>
     {
         c.Bed(0f, 0.43f, 1.82f, 0.8f, cover, 1, "bed", poor ? 0.22f : 0.4f, c.U() < 0.5f ? 0f : 180f);
-        if (!poor && c.U() < 0.6f)
+        if (c.U() < 0.5f) c.Hanging(0f, poor ? 0.9f : 1.25f, 1.8f, 0.8f, cover);
+        else if (!poor)
         {
             c.Shelves(0.4f, 0.6f, 1.25f);
             c.Clutter(0.4f, 0.5f, 1.25f, 3);
@@ -53,7 +58,7 @@ public static class CapThings
         for (int k = 0; k < 9; k++)
         {
             float a = 2.4f * k, d = 0.21f * Mathf.Sqrt(k / 9f);
-            CapGrowth.Boulder(c.g, V(Mathf.Cos(a) * d, 0.5f + 0.03f * c.U(), 0.42f + Mathf.Sin(a) * d), V(0.06f, 0.045f, 0.05f), 70f * k, k, k % 3 == 2 ? CityLooks.Soot : CityLooks.Ember);
+            CapGrowth.Boulder(c.g, V(Mathf.Cos(a) * d, 0.5f + 0.03f * c.U(), 0.42f + Mathf.Sin(a) * d), V(0.06f, 0.045f, 0.05f), 70f * k, k, k % 3 == 2 ? CityLooks.Soot : k % 3 == 1 ? CityLooks.Ember : CityLooks.RedBoard);
         }
         for (int k = 0; k < 3; k++) c.Bent(CityLooks.Ember, 0.013f, 4, V(0.05f * (k - 1), 0.53f, 0.42f), V(0.07f * (k - 1) + 0.02f, 0.61f, 0.43f), V(0.05f * (k - 1), 0.7f + 0.04f * k, 0.42f));
         c.Turned(V(0f, 0f, 0.34f), Tuff, 16, (0.45f, 1.18f), (0.47f, 1.25f), (0.3f, 1.55f), (0.15f, 1.8f), (0.13f, 1.95f));
@@ -76,7 +81,7 @@ public static class CapThings
         c.Board(V(-0.45f, 0f, 0.01f), V(0.45f, 0.06f, 0.66f), WornTuff);
         c.Board(V(-0.42f, 0.06f, 0f), V(0.42f, 0.95f, 0.1f), Tuff, null, 0.05f);
         c.Turned(V(0f, 0.06f, 0.36f), Tuff, 16, (0.17f, 0f), (0.27f, 0.14f), (0.29f, 0.28f), (0.24f, 0.42f), (0.26f, 0.46f), (0.2f, 0.45f), (0.15f, 0.34f), (0.001f, 0.32f));
-        for (int k = 0; k < 7; k++) CapGrowth.Boulder(c.g, V(0.11f * Mathf.Sqrt(k / 7f) * Mathf.Cos(2.4f * k), 0.42f, 0.36f + 0.11f * Mathf.Sqrt(k / 7f) * Mathf.Sin(2.4f * k)), V(0.05f, 0.04f, 0.045f), 60f * k, k, k == 3 ? CityLooks.Soot : CityLooks.Ember);
+        for (int k = 0; k < 7; k++) CapGrowth.Boulder(c.g, V(0.11f * Mathf.Sqrt(k / 7f) * Mathf.Cos(2.4f * k), 0.42f, 0.36f + 0.11f * Mathf.Sqrt(k / 7f) * Mathf.Sin(2.4f * k)), V(0.05f, 0.04f, 0.045f), 60f * k, k, k == 3 ? CityLooks.Soot : k % 2 == 0 ? CityLooks.Ember : CityLooks.RedBoard);
         for (int k = 0; k < 7; k++)
         {
             float a = 0.35f + 0.41f * k;
@@ -146,6 +151,21 @@ public static class CapThings
         if (!poor) c.Hung(V(0f, ceiling, 0.4f), Mathf.Max(0.35f, ceiling - 1.6f), 0.15f, true);
     });
 
+    public static CapThing Squat(string cushion) => new("a stone to eat at and a cushion", 0.72f, 0.46f, 0.4f, c =>
+    {
+        CapGrowth.Boulder(c.g, V(0.16f, 0.13f, 0.24f), V(0.18f, 0.16f, 0.17f), 0f, c.number, WornTuff);
+        c.Bowl(V(0.16f, 0.28f, 0.24f), 0.08f, 0.055f, Flesh, CityLooks.CapSkin);
+        CapGrowth.Boulder(c.g, V(-0.18f, 0.07f, 0.24f), V(0.16f, 0.09f, 0.16f), 20f, c.number, cushion);
+        c.Seat(V(-0.18f, 0.16f, 0.24f), 90f);
+    });
+
+    public static CapThing SackAndJar() => new("a sack and a jar", 0.5f, 0.36f, 0.5f, c =>
+    {
+        c.Sack(V(-0.09f, 0f, 0.18f), 0.34f, Puff, true);
+        c.Jar(V(0.15f, 0f, 0.18f), 0.09f, 0.27f, WornTuff, Shelf);
+        c.Strung(c.OnWall(-0.24f, 1.6f, 0.05f), c.OnWall(0.24f, 1.57f, 0.05f), 5, 0.05f);
+    });
+
     public static CapThing WaterJars() => new("water jars and a cup", 0.42f, 0.34f, 0.5f, c =>
     {
         c.Jar(V(-0.09f, 0f, 0.17f), 0.11f, 0.38f, WornTuff, Shelf);
@@ -153,7 +173,7 @@ public static class CapThings
         c.Turned(V(-0.09f, 0.42f, 0.17f), Flesh, 8, (0.028f, 0f), (0.038f, 0.06f), (0.03f, 0.06f), (0.001f, 0.01f));
     });
 
-    public static CapThing LowTray(int people, string cushion, bool poor) => new("a low tray and cushions", people > 1 ? 1.3f : people == 1 ? 0.86f : 0.8f, people > 1 ? 1.05f : people == 1 ? 0.8f : 0.66f, 0.4f, c =>
+    public static CapThing LowTray(int people, string cushion, bool poor) => new("a low tray and cushions", people > 1 ? 1.3f : 0.86f, people > 1 ? 1.05f : 0.8f, 0.4f, c =>
     {
         if (people <= 1)
         {
@@ -201,7 +221,7 @@ public static class CapThings
         c.Basket(V(-0.22f, high, 0.23f), 0.13f, 0.15f, Flesh);
     });
 
-    public static CapThing Sacks() => new("sacks and a basket", 0.95f, 0.5f, 0.75f, c =>
+    public static CapThing Sacks() => new("sacks and a basket", 0.95f, 0.5f, 1.75f, c =>
     {
         c.Sack(V(-0.26f, 0f, 0.27f), 0.5f, Puff);
         c.Sack(V(0.12f, 0f, 0.24f), 0.42f, CityLooks.Cloth, true);
@@ -221,7 +241,7 @@ public static class CapThings
         c.Cloth(a, a + V(0.15f, 0f, 0f), 0.38f, CityLooks.Linen, 0.02f);
     });
 
-    public static CapThing Pegs(int people, string cover, string second) => new("cloaks over a chest", 0.98f, 0.46f, 0.55f, c =>
+    public static CapThing Pegs(int people, string cover, string second) => new("cloaks over a chest", 0.98f, 0.46f, 1.75f, c =>
     {
         c.Board(V(-0.45f, 0.05f, 0.05f), V(0.45f, 0.36f, 0.43f), WornShelf, Shelf, 0.05f);
         c.Board(V(-0.47f, 0.36f, 0.03f), V(0.47f, 0.42f, 0.45f), Shelf, null, 0.05f);
@@ -264,7 +284,7 @@ public static class CapThings
         foreach (float s in new[] { -1f, 1f }) CapGrowth.Boulder(c.g, V(s * (wide * 0.5f - 0.17f), 0.1f, deep * 0.52f), V(0.13f, high - 0.15f, deep * 0.4f), 0f, c.number + (s > 0f ? 5 : 0), Tuff);
     }
 
-    public static CapThing Work(CapWork work, bool poor)
+    public static CapThing Work(CapWork work, bool poor, bool low = false)
     {
         string what = work switch
         {
@@ -276,7 +296,7 @@ public static class CapThings
         float wide = work switch { CapWork.Loom or CapWork.Dyeing or CapWork.Oven => 1.5f, CapWork.Quern or CapWork.Net or CapWork.Rope or CapWork.Boards or CapWork.Stores => 1.4f, _ => 1.3f };
         float deep = work switch { CapWork.Oven => 0.95f, CapWork.Loom or CapWork.Dyeing or CapWork.Quern => 0.78f, _ => 0.68f };
         float high = work switch { CapWork.Loom => 1.7f, CapWork.Oven => 1.3f, CapWork.Smoking or CapWork.Listening => 1.3f, _ => 1f };
-        return new CapThing(what, poor ? wide - 0.12f : wide, deep, high, c => Working(c, work));
+        return new CapThing(what, poor ? wide - 0.12f : wide, deep, low ? 1f : Mathf.Max(high, 1.7f), c => Working(c, work));
     }
 
     static void Working(CapCraft c, CapWork work)
@@ -397,15 +417,15 @@ public static class CapThings
                 {
                     c.g.Sheet(12, 1, (i, j) => j == 0 ? V(Mathf.Cos(Mathf.PI * i / 12f) * 0.2f, Mathf.Sin(Mathf.PI * i / 12f) * 0.27f, 0.035f) : V(Mathf.Cos(Mathf.PI * i / 12f) * 0.13f, Mathf.Sin(Mathf.PI * i / 12f) * 0.19f, 0.03f), (_, _) => WornTuff);
                     c.g.Sheet(12, 1, (i, j) => V(Mathf.Cos(Mathf.PI * i / 12f) * 0.135f * (1 - j), Mathf.Sin(Mathf.PI * i / 12f) * 0.195f * (1 - j), 0.028f), (_, _) => CityLooks.Soot);
-                    for (int k = 0; k < 5; k++) CapGrowth.Boulder(g, V(-0.08f + 0.04f * k, 0.03f, 0.035f), V(0.028f, 0.03f, 0.012f), 0f, k, CityLooks.Ember);
+                    for (int k = 0; k < 5; k++) CapGrowth.Boulder(g, V(-0.08f + 0.04f * k, 0.03f, 0.035f), V(0.028f, 0.03f, 0.012f), 0f, k, k % 2 == 0 ? CityLooks.Ember : CityLooks.RedBoard);
                 });
-                c.Light(V(-0.21f, 0.65f, 0.98f), 0.35f, CityLooks.Ember);
+                c.Light(V(-0.21f, 0.68f, 1f), 0.3f, CityLooks.OchreBoard);
                 for (int k = 0; k < 6; k++) c.Loaf(V(-0.55f + 0.13f * (k % 5), k == 5 ? 0.56f : 0.5f, 0.86f - 0.03f * (k % 2)), 0.05f);
                 Bench0(c, 0.52f, 0.36f);
                 for (int k = 0; k < 7; k++) c.Loaf(V(0.42f + 0.11f * (k % 3), 0.62f + 0.07f * (k / 3), 0.25f + 0.13f * (k % 2)), 0.075f);
                 c.Stick(V(0.68f, 0f, 0.55f), c.OnWall(0.6f, 1.75f, 0.05f), 0.016f);
-                c.Shelves(-0.1f, 1.1f, 1.5f);
-                for (int k = 0; k < 6; k++) c.Loaf(c.OnWall(-0.55f + 0.18f * k, 1.5f, 0.11f), 0.075f);
+                if (c.Shelves(-0.1f, 1.1f, 1.5f))
+                    for (int k = 0; k < 6; k++) c.Loaf(c.OnWall(-0.55f + 0.18f * k, 1.5f, 0.11f), 0.075f);
                 break;
             case CapWork.Sieves:
                 Bench(c, 1.2f, 0.5f, 0.55f);
@@ -483,8 +503,8 @@ public static class CapThings
                 Shell(V(0f, 0f, 0.54f), 0.12f, 60f, Puff);
                 for (int k = 0; k < 5; k++) c.Jar(V(0.36f + 0.13f * (k % 2), 0.2f * (k / 2) * (k < 4 ? 1f : 1f), 0.24f + 0.12f * (k % 2)), 0.065f, 0.18f, k % 2 == 0 ? CityLooks.MilkPool : Tuff, Shelf);
                 c.Bent(Shelf, 0.017f, 6, V(0.6f, 0f, 0.5f), c.OnWall(0.58f, 1.55f, 0.06f), c.OnWall(0.5f, 1.82f, 0.1f), c.OnWall(0.38f, 1.74f, 0.14f));
-                c.Shelves(-0.1f, 0.9f, 1.25f);
-                foreach (float x in new[] { -0.42f, -0.18f, 0.06f, 0.24f }) Shell(c.OnWall(x, 1.25f, 0.11f), 0.085f, 70f * x, c.Any(Puff, Lilac, CapCraft.WornFlesh));
+                if (c.Shelves(-0.1f, 0.9f, 1.25f))
+                    foreach (float x in new[] { -0.42f, -0.18f, 0.06f, 0.24f }) Shell(c.OnWall(x, 1.25f, 0.11f), 0.085f, 70f * x, c.Any(Puff, Lilac, CapCraft.WornFlesh));
                 break;
             case CapWork.MossJars:
                 Bench(c, 1.2f, 0.46f, 0.55f);
@@ -493,8 +513,8 @@ public static class CapThings
                 c.Turned(V(0.12f, 0f, 0.54f), WornTuff, 14, (0.12f, 0f), (0.18f, 0.18f), (0.165f, 0.18f), (0.001f, 0.12f));
                 for (int k = 0; k < 6; k++) CapGrowth.Boulder(g, V(0.12f + 0.08f * Mathf.Cos(k), 0.16f, 0.54f + 0.08f * Mathf.Sin(k)), V(0.07f, 0.05f, 0.06f), 30f * k, k, Moss);
                 c.Light(V(0.12f, 0.32f, 0.54f), 0.14f, Moss);
-                c.Shelves(0f, 1.1f, 1.1f, 1.45f);
-                for (int k = 0; k < 8; k++)
+                if (c.Shelves(0f, 1.1f, 1.1f, 1.45f))
+                    for (int k = 0; k < 8; k++)
                     if (k % 3 != 2) c.MossJar(c.OnWall(-0.46f + 0.13f * k, 1.1f, 0.1f), 0.05f, 0.15f);
                 c.Clutter(0f, 1f, 1.45f, 6);
                 c.Stick(V(0.5f, 0.02f, 0.52f), c.OnWall(0.55f, 1.5f, 0.05f), 0.015f);
@@ -576,7 +596,7 @@ public static class CapThings
                 c.lit.fire ??= c.World(V(0f, 0.62f, 0.42f));
                 c.Board(V(-0.42f, 0f, 0.02f), V(0.42f, 0.42f, 0.6f), WornTuff, Tuff, 0.1f);
                 for (int k = 0; k < 6; k++) CapGrowth.Boulder(g, V(-0.2f + 0.08f * k, 0.44f, 0.32f + 0.05f * (k % 2)), V(0.05f, 0.035f, 0.05f), 40f * k, k, k % 2 == 0 ? CityLooks.Ember : CityLooks.Soot);
-                c.Light(V(0f, 0.62f, 0.4f), 0.3f, CityLooks.Ember);
+                c.Light(V(0f, 0.7f, 0.6f), 0.25f, CityLooks.OchreBoard);
                 foreach (float s in new[] { -1f, 1f }) c.Stick(V(s * 0.52f, 0f, 0.34f), V(s * 0.46f, 1.3f, 0.3f), 0.022f);
                 foreach (float y in new[] { 1.02f, 1.26f }) c.Stick(V(-0.52f, y, 0.3f), V(0.52f, y, 0.3f), 0.014f);
                 for (int k = 0; k < 7; k++) c.Eel(V(-0.4f + 0.135f * k, k % 2 == 0 ? 1.26f : 1.02f, 0.31f), V(-0.39f + 0.135f * k, (k % 2 == 0 ? 1.26f : 1.02f) - 0.4f, 0.32f), 0.024f, k % 3 == 0 ? CityLooks.Stockfish : CityLooks.Smoked);

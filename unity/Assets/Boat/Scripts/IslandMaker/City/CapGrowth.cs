@@ -136,6 +136,7 @@ public static class CapGrowth
         }
         bool Cut(float a, float v) => c.cut != null && c.cut(g.at + g.turn * P(a, v, under));
         g.Sheet(sides, rings, (i, j) => P(Round * i / sides, j / (float)rings, under), (_, _) => look, true, false, (i, j) => Cut(Round * (i + 0.5f) / sides, (j + 0.5f) / rings));
+        foreach (bool turned in new[] { false, true }) g.Sheet(sides, 1, (i, j) => P(Round * i / sides, j == 0 ? 1f : 0.985f, under + (j == 0 ? -0.05f : 0.3f)), (_, _) => Flesh, true, turned, (i, _) => Cut(Round * (i + 0.5f) / sides, 0.99f));
         for (int k = 0; k < blades; k++)
         {
             float a = Round * (k + 0.4f * (U(c.number, k, 7015) - 0.5f)) / blades, start = k % 2 == 0 ? 0.1f : k % 4 == 1 ? 0.55f : 0.32f;
@@ -410,6 +411,7 @@ public static class CapGrowth
         {
             g.within = true;
             g.Sheet(n, heights.Count - 1, (i, j) => OnWall(w, angles[i], heights[j], -w.thick), (_, j) => w.insideFoot != null && heights[j] < w.low + 0.22f ? w.insideFoot : w.inside ?? w.look, true, true, Open);
+            g.Sheet(n, 1, (i, j) => OnWall(w, angles[i], w.high, j == 0 ? 0f : -w.thick), (_, _) => w.inside ?? w.look, true, false, (i, _) => cut != null && cut(angles[i]));
             g.within = wasWithin;
         }
         foreach (var h in holes)

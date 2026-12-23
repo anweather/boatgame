@@ -101,11 +101,20 @@ public static class CapHomes
             float A(int i) => Mathf.Lerp(a0, a1, i / 4f);
             float In(int i) => out_ - 0.05f * Mathf.Pow(Mathf.Abs(i / 2f - 1f), 3f);
             g.Sheet(4, 3, (i, j) => At(low, A(i), Mathf.Lerp(-0.05f, In(i), j / 3f), y), (_, j) => j == 2 ? CapGrowth.Puff : k % 2 == 0 ? CapGrowth.Shelf : CapGrowth.WornShelf);
-            g.Sheet(4, 1, (i, j) => At(low, A(i), In(i), y - 0.05f * j), (_, _) => CapGrowth.Puff);
-            g.Sheet(4, 3, (i, j) => At(low, A(i), Mathf.Lerp(-0.05f, In(i), j / 3f), y - 0.05f - 0.16f * Mathf.Pow(1f - j / 3f, 1.6f)), (_, _) => CityLooks.CapGill);
-            foreach (int side in new[] { 0, 4 }) g.Sheet(3, 1, (i, j) => At(low, A(side), Mathf.Lerp(-0.05f, In(side), i / 3f), j == 0 ? y : y - 0.05f - 0.16f * Mathf.Pow(1f - i / 3f, 1.6f)), (_, _) => CapGrowth.WornShelf);
+            g.Sheet(4, 1, (i, j) => At(low, A(i), In(i), y - 0.07f * j), (_, _) => CapGrowth.Puff);
+            g.Sheet(4, 3, (i, j) => At(low, A(i), Mathf.Lerp(-0.05f, In(i), j / 3f), y - 0.07f - 0.3f * Mathf.Pow(1f - j / 3f, 1.8f)), (_, _) => CityLooks.CapGill);
+            foreach (int side in new[] { 0, 4 }) g.Sheet(3, 1, (i, j) => At(low, A(side), Mathf.Lerp(-0.05f, In(side), i / 3f), j == 0 ? y : y - 0.07f - 0.3f * Mathf.Pow(1f - i / 3f, 1.8f)), (_, _) => CapGrowth.WornShelf);
         }
         g.Tube(Enumerable.Range(0, 12).Select(k => At(low, s.Angle(k), 0.05f, low.floor + s.Rise * k + 0.88f + 0.03f * (k % 2))).ToList(), _ => 0.013f, 5, (_, _) => CityLooks.Rope);
+        var held = new List<Vector3>();
+        for (int k = 1; k <= 5; k += 2)
+        {
+            var p = At(low, s.Angle(k), CapStair.Wide + 0.05f, low.floor + s.Rise * k);
+            g.Tube(new[] { p - Vector3.up * 0.05f, p + Vector3.up * 0.84f }, t => 0.024f - 0.005f * t, 6, (_, _) => CapGrowth.Shelf);
+            CapGrowth.Puffball(g, p + Vector3.up * 0.86f, 0.034f, 3, CityLooks.CapSkin);
+            held.Add(p + Vector3.up * 0.8f);
+        }
+        for (int k = 1; k < held.Count; k++) CapGrowth.Rope(g, held[k - 1], held[k], 0.03f, 0.02f, 4);
         var rail = new List<Vector3>();
         for (int k = 0; k <= 40; k++)
         {
@@ -164,6 +173,7 @@ public static class CapHomes
         lit.wanting.AddRange(room.left);
         lit.wanting.AddRange(room.Unreached().Select(u => u + ", not reached"));
         lit.clear.AddRange(room.Clear(1.9f));
+        for (int k = 0; k < 40; k++) lit.outline.Add(Polar(room, Round * k / 40f, 0f));
         var craft = new CapCraft(g, r, lit, room, seed);
         int n = 0;
         foreach (var p in room.placed)
@@ -175,6 +185,49 @@ public static class CapHomes
         (g.at, g.turn) = frame;
         g.within = was;
         return craft;
+    }
+
+    public static void OnTheWalls(CapCraft c, CapRoom room, CapStair? stair, int seed, int most)
+    {
+        bool was = c.g.within;
+        c.g.within = true;
+        int hung = 0;
+        for (int k = 0; k < 48 && hung < most; k++)
+        {
+            float a = Front + Round * Mathf.Repeat(0.31f + 0.382f * k + CapGrowth.U(seed, 1, 8351), 1f);
+            var p = Polar(room, a, 0f);
+            if (!Away(a, Front, 38f) || room.Windowed(a, 0.34f) || stair is { } s && (s.Holed(a, 2.4f) || s.Holed(a + 0.2f, 2f) || s.Holed(a - 0.2f, 2f))) continue;
+            if (room.placed.Any(q => (q.thing.high > 1.05f || q.thing.name.Contains("bed")) && Mathf.Abs(Vector2.Dot(p - q.at, q.Along)) < q.thing.wide * 0.5f + 0.38f && Mathf.Abs(Vector2.Dot(p - q.at, q.In)) < 0.8f)) continue;
+            room.Window(a, 0.3f);
+            c.number = seed + 71 * k;
+            c.g.at = new Vector3(p.x, room.floor, p.y);
+            c.g.turn = Quaternion.Euler(0f, -90f - a * Mathf.Rad2Deg, 0f);
+            switch ((hung++ + seed) % 5)
+            {
+                case 0:
+                    foreach (float y in new[] { 1.3f, 1.62f })
+                    {
+                        c.Shelves(0f, 0.72f, y);
+                        c.Clutter(0f, 0.64f, y, 5);
+                    }
+                    break;
+                case 1: c.Hanging(0f, 0.52f, 1.9f, 1.05f, c.Any(CapCraft.Dye, CityLooks.Woad, CityLooks.Madder)); break;
+                case 2:
+                    c.Stick(c.OnWall(-0.3f, 1.8f, 0.05f), c.OnWall(0.3f, 1.8f, 0.05f), 0.015f);
+                    for (int j = 0; j < 4; j++) c.Skein(c.OnWall(-0.24f + 0.16f * j, 1.8f, 0.04f), c.Between(0.3f, 0.5f), c.Any(CityLooks.Rope, CityLooks.Linen, CapCraft.WornDye, CityLooks.Woad), 0.06f);
+                    break;
+                case 3:
+                    foreach (var (x, y, r) in new[] { (-0.14f, 1.6f, 0.17f), (0.2f, 1.42f, 0.13f), (0.17f, 1.74f, 0.1f) })
+                        c.In(c.OnWall(x, y, 0.02f), Quaternion.Euler(90f, 0f, 0f), () => c.Turned(Vector3.zero, c.Any(CityLooks.OldPlait, CityLooks.Plait, CapCraft.WornShelf), 14, (r, 0f), (r, 0.03f), (r * 0.85f, 0.045f), (r * 0.5f, 0.02f), (0.001f, 0.015f)));
+                    break;
+                default:
+                    c.Shelves(0f, 0.6f, 1.48f);
+                    foreach (float x in new[] { -0.17f, 0f }) c.Lit(c.OnWall(x, 1.48f, 0.1f), 0.045f, x < 0f ? 0.17f : 0.12f);
+                    c.MossJar(c.OnWall(0.17f, 1.48f, 0.1f), 0.05f, 0.15f);
+                    break;
+            }
+        }
+        (c.g.at, c.g.turn, c.g.within) = (Vector3.zero, Quaternion.identity, was);
     }
 
     public static void Litter(CapCraft c, CapRoom room, int seed, bool poor, int most)
@@ -197,6 +250,9 @@ public static class CapHomes
                 case 5: for (int j = 0; j < 3; j++) CapGrowth.Little(c.g, V(0.07f * Mathf.Cos(2.1f * j), 0f, 0.07f * Mathf.Sin(2.1f * j)), 0.2f - 0.05f * j, 0.07f - 0.012f * j, seed + j); break;
                 default: c.Coil(V(0f, 0.01f, 0f), 0.11f, 0.014f, 4); break;
             }
+            if (c.U() < 0.5f) CapGrowth.Puffball(c.g, V(0.15f, 0.03f, 0.04f), 0.045f, k, c.Any(CapCraft.Puff, CityLooks.CapSkin, CapCraft.Shelf));
+            if (c.U() < 0.5f) c.Jar(V(-0.15f, 0f, 0.06f), 0.05f, 0.13f, c.Any(CapCraft.Flesh, CapCraft.WornTuff));
+            else if (c.U() < 0.5f) c.Bowl(V(-0.14f, 0f, 0.05f), 0.07f, 0.045f, CapCraft.WornFlesh);
         }
         (c.g.at, c.g.turn) = (Vector3.zero, Quaternion.identity);
         c.g.within = was;
@@ -212,7 +268,7 @@ public static class CapHomes
         float least = float.MaxValue;
         for (int tried = 0; tried < 40; tried++)
         {
-            var next = Lower(home, who, w, x, plane, wide, hinge, upper, flue, annex, windows, seed + tried * 7, poor, ceiling, start);
+            var next = Lower(home, who, w, x, plane, wide, hinge, upper, flue, annex, windows, seed + tried * 7, Array.IndexOf(CapHousehold.All, who) + tried, poor, ceiling, start);
             float worth = next.left.Count + (Entry(next, start, plane) ? 0f : 0.5f);
             if (worth >= least) continue;
             (room, least) = (next, worth);
@@ -232,7 +288,7 @@ public static class CapHomes
         return clear.Count > 0 && clear[0].hi.x - clear[0].lo.x >= 0.65f && clear[0].hi.z - start.y >= 0.75f;
     }
 
-    static CapRoom Lower(CapHome home, CapHousehold who, WallForm w, float x, float plane, float wide, int hinge, float upper, bool flue, bool annex, IReadOnlyList<(float angle, float y, float half)> windows, int seed, bool poor, float ceiling, Vector2 start)
+    static CapRoom Lower(CapHome home, CapHousehold who, WallForm w, float x, float plane, float wide, int hinge, float upper, bool flue, bool annex, IReadOnlyList<(float angle, float y, float half)> windows, int seed, int order, bool poor, float ceiling, Vector2 start)
     {
         var room = new CapRoom(w, CapLandingKit.FloorTop, start);
         Doorway(room, x, plane, wide, hinge);
@@ -244,8 +300,8 @@ public static class CapHomes
             home.stair = new CapStair(Rel(46f * hinge), hinge, Mathf.Min(w.across, w.deep) - w.thick, upper - room.floor);
             Climb(room, new CapRoom(w, upper, start), home.stair.Value);
         }
-        var ways = Ways[(int)(Ways.Length * CapGrowth.U(seed, 1, 8331)) % Ways.Length];
-        float turned = 14f * (CapGrowth.U(seed, 2, 8331) - 0.5f), side = CapGrowth.U(seed, 3, 8331) < 0.5f ? 1f : -1f;
+        var ways = Ways[order % Ways.Length];
+        float turned = 14f * (CapGrowth.U(seed, 2, 8331) - 0.5f), side = order / Ways.Length % 2 == 0 ? 1f : -1f;
         float Way(int k) => Rel(side * (ways[k] + turned));
         bool smokes = who.work == CapWork.Smoking;
         if (!tall)
@@ -254,17 +310,17 @@ public static class CapHomes
             for (int k = 0; k < who.children; k++) room.LayOne(Way(6), true, true, CapThings.Child(k == 0 ? who.second : who.cover, poor), CapThings.Child(k == 0 ? who.second : who.cover, true));
         if (flue) room.Lay(CapThings.Stove(), Way(1), true, true, a => Away(a, Front, 60f) && (!annex || Away(a, 0f, 50f)));
         else if (!smokes) room.Lay(CapThings.EmberPot(poor), Way(1));
-        room.Lay(CapThings.Work(who.work, poor), Way(3));
+        room.LayOne(Way(3), true, true, CapThings.Work(who.work, poor), CapThings.Work(who.work, poor, true));
         int table = (int)(3f * CapGrowth.U(seed, 4, 8331));
         var tray = CapThings.LowTray(who.People, who.cover, poor);
         var nook = CapThings.Nook(who.People, table == 1 ? who.cover : who.second, ceiling);
         var round = CapThings.RoundTable(who.People, who.cover, ceiling);
         var small = CapThings.SmallTable(table == 1 ? who.cover : who.second, ceiling, poor);
         var least = CapThings.LowTray(1, who.cover, poor);
-        if (poor) room.LayOne(Way(2), false, true, tray, small, least, CapThings.LowTray(0, who.cover, true));
+        if (poor) room.LayOne(Way(2), false, true, tray, small, least, CapThings.Squat(who.cover));
         else room.LayOne(Way(2), false, true, table == 0 ? new[] { round, nook, small, least } : new[] { nook, round, small, least });
         if (annex) room.Lay(CapThings.Sacks(), Way(4), false, false);
-        else room.LayOne(Way(4), false, true, CapThings.Niche(!poor), CapThings.Sacks());
+        else room.LayOne(Way(4), false, true, CapThings.Niche(!poor), CapThings.Sacks(), CapThings.SackAndJar());
         room.Lay(CapThings.Own(who), Way(6), false, !tall);
         room.LayOne(Way(5), false, true, CapThings.Water(), CapThings.WaterJars());
         if (!room.Lay(CapThings.Pegs(who.People, who.cover, who.second), Way(4), false, false)) room.LayOne(Way(0), false, !tall, CapThings.Hooks(who.People, who.cover, who.second), CapThings.Hooks(1, who.cover, who.second));

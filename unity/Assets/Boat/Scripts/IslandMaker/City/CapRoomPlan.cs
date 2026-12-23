@@ -130,6 +130,8 @@ public sealed class CapRoom
 
     public void Window(float angle, float half) => windows.Add((angle, half));
 
+    public bool Windowed(float angle, float half) => windows.Any(w => Mathf.Abs(Mathf.DeltaAngle(angle * Mathf.Rad2Deg, w.angle * Mathf.Rad2Deg)) * Mathf.Deg2Rad * Reach(angle) < half + w.half + 0.06f);
+
     public void Keep(Vector2 middle, Vector2 along, float half, float deep) => boxes.Add(new Box(middle, along.normalized, half, deep));
 
     public void Leave(Vector2 middle, Vector2 along, float half, float deep) => aisles.Add(new Box(middle, along.normalized, half, deep));
@@ -262,10 +264,10 @@ public sealed class CapRoom
     public List<Vector2> Corners(int most, float room, int number)
     {
         var got = new List<Vector2>();
-        for (int k = 0; k < 220 && got.Count < most; k++)
+        for (int k = 0; k < 400 && got.Count < most; k++)
         {
             float a = 2f * Mathf.PI * CapGrowth.U(number, k, 8301);
-            var p = Middle + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (Reach(a) - room - 0.03f - 0.1f * CapGrowth.U(number, k, 8302));
+            var p = Middle + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (Reach(a) - room - 0.02f - 0.22f * CapGrowth.U(number, k, 8302));
             if (!Free(p, room) || aisles.Any(b => b.Off(p) < room) || got.Any(q => Vector2.Distance(p, q) < room * 2.2f)) continue;
             boxes.Add(new Box(p, Vector2.right, room, room));
             var seen = Walked();

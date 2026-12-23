@@ -58,8 +58,8 @@ public sealed class CapCraft
 
     public void Lamp(Vector3 at)
     {
-        if (lit.lamp == null) lit.lamp = World(at);
-        else Light(at, 0.5f);
+        lit.lamp ??= World(at);
+        Light(at, 0.5f);
     }
 
     public void Turned(Vector3 at, string look, int sides, params (float r, float y)[] p) =>
@@ -208,6 +208,7 @@ public sealed class CapCraft
 
     public void Cloak(float x, float y, string look, bool hood = true)
     {
+        if (Windowed(x, 0.2f)) return;
         var hook = OnWall(x, y, 0.02f);
         int m = number + n++;
         float drop = Between(0.75f, 0.95f);
@@ -302,33 +303,65 @@ public sealed class CapCraft
         float back = Between(-0.42f, -0.2f), thrown = U();
         g.Leaf(16, 12, (i, j) =>
         {
-            float u = i / 16f, w = j / 12f * 2f - 1f, x0 = Mathf.Lerp(back + 0.1f * CapGrowth.Wave(3f * w, m + 5, 1, 3), 0.93f, u), over = Mathf.Max(0f, Mathf.Abs(w) - 0.8f) / 0.2f;
+            float u = i / 16f, w = j / 12f * 2f - 1f, x0 = Mathf.Lerp(back + 0.05f * CapGrowth.Wave(3f * w, m + 5, 1, 3), 0.93f, u), over = Mathf.Max(0f, Mathf.Abs(w) - 0.8f) / 0.2f;
             float side = w * (0.93f + 0.1f * over), lump = 0.09f * Mathf.Exp(-w * w * 5f) * Mathf.Sin(Mathf.PI * Mathf.Clamp01(u * 1.05f));
-            float y = high * 1.2f + 0.055f + lump + 0.022f * CapGrowth.Wave(6f * u + 3f * w, m + 6, 1, 5) - (w > 0f ? 0.34f + 0.12f * thrown : 0.08f) * over * over * high * 1.7f;
+            float y = high * 1.2f + 0.065f + lump + 0.022f * CapGrowth.Wave(6f * u + 3f * w, m + 6, 1, 5) - (w > 0f ? 0.34f + 0.12f * thrown : 0.08f) * over * over * high * 1.7f;
             return new Vector3(x0 * hx, y, side * hz + (w > 0f ? 0.035f * over : 0f));
         }, cover);
         g.Leaf(2, 12, (i, j) =>
         {
-            float w = j / 12f * 2f - 1f, x0 = back + 0.1f * CapGrowth.Wave(3f * w, m + 5, 1, 3);
-            return new Vector3((x0 + 0.13f * i) * hx, high * 1.2f + 0.068f + 0.015f * i + 0.02f * CapGrowth.Wave(3f * w, m + 6, 1, 5) - 0.05f * Mathf.Max(0f, Mathf.Abs(w) - 0.8f) / 0.2f, w * 0.92f * hz);
+            float w = j / 12f * 2f - 1f, x0 = back + 0.05f * CapGrowth.Wave(3f * w, m + 5, 1, 3);
+            return new Vector3((x0 + 0.13f * i) * hx, high * 1.2f + 0.088f + 0.02f * i + 0.02f * CapGrowth.Wave(3f * w, m + 6, 1, 5) - 0.05f * Mathf.Max(0f, Mathf.Abs(w) - 0.8f) / 0.2f, w * 0.92f * hz);
         }, CityLooks.Linen);
         Lie(new Vector3(0f, high * 1.25f, 0f), 90f, sleeps, piece);
     });
 
-    public void Shelves(float x, float wide, params float[] heights)
+    bool Windowed(float x, float wide)
     {
+        var p = World(new Vector3(x, 0f, 0f));
+        var m = room.Middle;
+        return room.Windowed(Mathf.Atan2(p.z - m.y, p.x - m.x), wide * 0.5f);
+    }
+
+    public void Hanging(float x, float wide, float top, float drop, string look)
+    {
+        if (Windowed(x, wide)) return;
+        string band = Any(CityLooks.Linen, Dye, CityLooks.OchreBoard, CityLooks.Madder), other = look == band ? CityLooks.Woad : band;
+        int way = (int)(U() * 3f), m = number + n++;
+        Vector3 On(int i, int j) => OnWall(x + (i / 18f - 0.5f) * wide, top - drop * j / 12f - 0.012f * Mathf.Abs(Mathf.Sin(0.52f * i)), 0.035f + 0.014f * CapGrowth.Wave(0.5f * i, m, 1, 4) * j / 12f);
+        string At(int i, int j) => way switch
+        {
+            0 => j is 1 or 2 or 9 or 10 ? other : j == 6 ? CityLooks.Linen : look,
+            1 => (Mathf.Abs(i - 8.5f) + Mathf.Abs(j - 5.5f) * 1.5f) % 6f < 2f ? other : look,
+            _ => (i / 3 + j / 3) % 2 == 0 && j is > 1 and < 11 ? other : look,
+        };
+        g.Sheet(18, 12, On, At);
+        g.Sheet(18, 12, On, At, false, true);
+        g.Tube(Enumerable.Range(0, 7).Select(k => OnWall(x + (k / 6f - 0.5f) * (wide + 0.12f), top + 0.01f, 0.04f)).ToList(), _ => 0.016f, 6, (_, _) => Shelf);
+        for (int k = 0; k < 13; k++)
+        {
+            var p = On(Mathf.RoundToInt(k * 1.5f), 12);
+            Stick(p, p - Vector3.up * 0.07f, 0.006f, other, 3);
+        }
+    }
+
+    public bool Shelves(float x, float wide, params float[] heights)
+    {
+        if (Windowed(x, wide)) return false;
         foreach (float y in heights)
         {
             g.Sheet(10, 1, (i, j) => OnWall(x + (i / 10f - 0.5f) * wide, y, j == 0 ? -0.03f : 0.2f * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 10f, 0.06f, 0.94f)), 0.35f)), (_, _) => Shelf);
             g.Sheet(10, 1, (i, j) => OnWall(x + (i / 10f - 0.5f) * wide, y - 0.045f * (1 - j) - 0.02f, j == 0 ? -0.03f : 0.2f * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 10f, 0.06f, 0.94f)), 0.35f)), (_, _) => CityLooks.CapGill, false, true);
             g.Leaf(10, 1, (i, j) => OnWall(x + (i / 10f - 0.5f) * wide, y - 0.02f * j, 0.2f * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp(i / 10f, 0.06f, 0.94f)), 0.35f)), Puff);
         }
+        return true;
     }
 
     public Vector3 OnShelf(float x, float y) => OnWall(x, y, Between(0.07f, 0.1f));
 
     public void Clutter(float x, float wide, float y, int count)
     {
+        if (Windowed(x, wide)) return;
         for (int k = 0; k < count; k++)
         {
             var p = OnShelf(x + wide * ((k + 0.5f + 0.4f * (U() - 0.5f)) / count - 0.5f), y);
