@@ -150,7 +150,7 @@ public sealed class Economy
         VillageWorks.Smoke(s);
         int spareFlax = System.Math.Max(0, c.Has("flax") - (int)(((long)Market.NeedADayMilli(s, "flax") * weaversLeaveDays + Market.Milli - 1) / Market.Milli));
         int cloth = System.Math.Min(s.Of(Job.Weaver) * (s.Has(VillageWork.LoomHouse) ? VillageWorks.LoomTimes : 1), spareFlax / FlaxForACloth);
-        if (cloth > 0)
+        if (cloth > 0 && s.weaves)
         {
             c.Take("flax", cloth * FlaxForACloth);
             c.Add("sailcloth", cloth);

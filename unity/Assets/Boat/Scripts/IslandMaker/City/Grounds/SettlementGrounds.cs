@@ -60,6 +60,7 @@ public sealed class ShapedSettlementGround : ISettlementGround
     {
         if (site == null) return shape.Height(new Vector2(x, z));
         float w = SiteGround.WeightAt(site.Outside(new Vector2(x, z)), site.blend);
+        if (w < 1f && ReferenceEquals(shape.site, site)) return shape.Height(site.ToIsland(new Vector2(x, z)));
         if (w >= 1f) return site.height(x, z);
         float own = shape.Height(site.ToIsland(new Vector2(x, z)));
         return w <= 0f ? own : w * site.height(x, z) + (1f - w) * own;

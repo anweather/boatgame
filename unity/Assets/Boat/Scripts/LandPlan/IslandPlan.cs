@@ -331,6 +331,35 @@ public sealed class IslandPlan
 
     public static IslandPlan Valley(int worldSeed) => IslandWorld.Current.Valley(worldSeed);
 
+    public const float NearIsleAway = 7400f, NearIsleBearing = 335f, NearIsleHalf = 330f, NearIsleReach = 330f, NearIsleClear = 250f;
+
+    public static readonly Vector2 NearIsleCentre = World.HomeCentre + Compass(NearIsleBearing) * NearIsleAway;
+
+    public static IslandPlan MakeNearIsle(int worldSeed, IMadeGround ground)
+    {
+        var p = new IslandPlan
+        {
+            kind = IslandKind.High,
+            seed = worldSeed * 61 + 37,
+            centre = NearIsleCentre,
+            radius = NearIsleHalf * 0.5f,
+            hills = 1,
+            peak = ground.Peak,
+            reefAt = 0f,
+            breaks = 0,
+            palms = 0f,
+            rocks = 0,
+            made = ground,
+        };
+        p.Finish();
+        p.half = NearIsleHalf;
+        return p;
+    }
+
+    public static bool CrowdsNearIsle(IslandPlan p) => (p.centre - NearIsleCentre).magnitude - p.half - NearIsleReach < NearIsleClear;
+
+    public static IslandPlan NearIsle(int worldSeed) => IslandWorld.Current.NearIsle(worldSeed);
+
     public const float ValleyShoreStep = 1f, ValleyOff = 300f, ValleyApproachNear = 40f, ValleyApproachDepth = 1.6f, ValleyApproachMost = 60f;
 
     public static Vector2 ValleyShore(IslandPlan valley)

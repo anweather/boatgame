@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Where the starting village stands, as the island hands it in (C149): its middle, its way to the sea, its level round, its dock and the island's ground, given by the caller so this module names nothing of the islands' plan; and the village's game pieces at the places the game lays them today (Land/Village, VillageLayout, HutPlan, CanoeBuild), worked out here in the same sums so the new village keeps each one where play expects it.
-public enum HomePieceKind { Fire, Seat, GamePost, RaceStake, Bench, Shelter, Loom, TorchRack, Gong, Dock, DockHead, Bell, NewMast, FlaxRack, MouldShelf, CanoeYard, CanoeLaunch, Landing, WalkInHut }
+public enum HomePieceKind { Fire, Seat, GamePost, RaceStake, Bench, Shelter, Loom, TorchRack, Gong, Dock, DockHead, Bell, NewMast, FlaxRack, MouldShelf, CanoeYard, CanoeLaunch, Landing, WalkInHut, AskBoard, Stall, SaltPans, FlaxPlot }
 
 public readonly struct HomePiece
 {
