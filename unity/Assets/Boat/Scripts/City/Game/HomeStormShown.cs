@@ -7,7 +7,7 @@ using UnityEngine;
 // The home village as the great storm finds, breaks and leaves it, drawn (S10): from the day before, when the canoes are drawn up higher than ever, in place of the village's own merged homes; each house as a body of its own in its three states (as it was, in the eye, in the morning), changed at the second the ruin says it goes; what stands and lies between the houses in the same three; the dock's deck with its boards gone; the palms about it down. Every mesh is made on a worker and handed to the graphics card one a frame, before it is wanted. Posts, decks and trunks are walked against as they are drawn, and the old houses' unseen walls and floors are let go with the houses. From far off, blocks.
 public sealed class HomeStormShown : MonoBehaviour
 {
-    public const float HaulsFor = 90f, FarFrom = 0.035f, FellsEvery = 5f, FootprintPast = 0.75f, PalmFoot = 0.35f;
+    public const float FarFrom = 0.035f, FellsEvery = 5f, FootprintPast = 0.75f, PalmFoot = 0.35f;
     static readonly HashSet<string> Hard = new() { CityLooks.Drift, CityLooks.DarkWood, CityLooks.TreeBark, CityLooks.WornPlank, CityLooks.HomeGrey };
     static readonly HashSet<string> Soft = new() { "straw and leaves", "petals", "the sea's highest line", "wall feet", "the hillside", "taro garden", "caught in the tree", "caught in the palms", "coral along the way" };
 
@@ -193,7 +193,7 @@ public sealed class HomeStormShown : MonoBehaviour
             fromAfar.gameObject.SetActive(true);
             village.Without(gone, transform);
         }
-        float share = Mathf.SmoothStep(1f, 0f, (since - hauls) / HaulsFor);
+        float share = 1f - Mathf.Clamp01((since - hauls) / HomeStormLife.HaulsFor);
         int now = since < storm.ruin.storm.shape.PushFrom(1) ? 0 : since < storm.ruin.storm.shape.EyeTo + 60f ? 1 : 2;
         foreach (var c in canoes)
         {

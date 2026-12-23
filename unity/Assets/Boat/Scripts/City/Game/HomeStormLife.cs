@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The home village's people through the great storm and the days after it (S10), as stays of the same living village (HomeVillageAlive, VillageLife), so every machine shows the same with nothing sent: their usual day until it is time; home for what they can carry; up into the lee of the hill by the ruin's own hours (HomeSheltered), where they sit with their arms round their knees, each on a place of their own so they can be counted, the smallest held; over the ridge in the still eye; and in the light down to where their house was, a moment before it, and then to work (HomeMorning): the cook goes to the fire before she looks at anything. That evening and after they sit at the fire as ever, and sleep in the houses that still have a roof. HomeStormDay joins one day's clock to the storm's own seconds.
+// The home village's people through the great storm and the days after it (S10), as stays of the same living village (HomeVillageAlive, VillageLife), so every machine shows the same with nothing sent: their usual day, but that the day before four of them haul the canoes up further than ever (Hauls), until it is time; home for what they can carry; up into the lee of the hill by the ruin's own hours (HomeSheltered), where they sit with their arms round their knees, each on a place of their own so they can be counted, the smallest held; over the ridge in the still eye; and in the light down to where their house was, a moment before it, and then to work (HomeMorning): the cook goes to the fire before she looks at anything. That evening and after they sit at the fire as ever, and sleep in the houses that still have a roof. HomeStormDay joins one day's clock to the storm's own seconds.
 public sealed class HomeStormDay
 {
     readonly float[] since, clock;
@@ -32,7 +32,8 @@ public sealed class HomeStormDay
 
 public static class HomeStormLife
 {
-    public const float LooksAtTheHouse = 11f, Walks = 1.05f, WorkFrom = 6.3f, WorkTo = 17.4f, FireTo = 20.5f, Climbs = 1.1f, Held = 0.36f;
+    public const float LooksAtTheHouse = 11f, Walks = 1.05f, WorkFrom = 6.3f, WorkTo = 17.4f, FireTo = 20.5f, Climbs = 1.1f, Held = 0.36f, HaulsFor = 90f;
+    public static readonly int[] Haulers = { HomeCast.Moralik, HomeCast.Sukir, HomeCast.Neth, HomeCast.Famer };
     const string Basket = "carrying a basket", Log = "carrying a log", Jar = "a jar on the head, going", Empty = "walking";
 
     static string Carries(int who) => who switch
@@ -62,6 +63,7 @@ public static class HomeStormLife
 
     public static void Lay(HomeVillageAlive alive, HomeVillageAfter after, HomeStormDay day)
     {
+        Hauls(alive, day);
         if (!Touches(after.ruin, day)) return;
         float first = float.PositiveInfinity;
         foreach (var p in after.ruin.people) first = Mathf.Min(first, p.leaves);
@@ -71,6 +73,58 @@ public static class HomeStormLife
             var p = alive.life.people[i];
             alive.life.Instead(p, StaysOf(alive, after, day, i, new List<LiveStay>(p.stays)));
         }
+    }
+
+    static void Hauls(HomeVillageAlive alive, HomeStormDay day)
+    {
+        float since = -HomeStorm.HauledBefore * alive.secondsAnHour * 24f;
+        if (since < day.From || since + HaulsFor > day.To) return;
+        float from = day.ClockAt(since), to = from + HaulsFor;
+        var plan = alive.plan;
+        var up = HomeStorm.HauledUp(plan);
+        var moved = new List<int>();
+        for (int i = 0; i < up.Count; i++)
+            if ((up[i].at - plan.shore[i].at).magnitude > 1f) moved.Add(i);
+        for (int k = 0; k < Haulers.Length && k < moved.Count * 2; k++)
+        {
+            var canoe = plan.shore[moved[k % moved.Count]];
+            var beside = canoe.Across * ((k < moved.Count ? 1f : -1f) * (canoe.wide * 0.5f + 0.3f));
+            var way = HomeVillageAlive.Way(plan, new[] { canoe.at + beside, up[moved[k % moved.Count]].at + beside }, from, Walks);
+            way.to = to;
+            way.going = "hauling";
+            var p = alive.life.people[Haulers[k]];
+            if (Between(alive, p.stays, way) is { } stays) alive.life.Instead(p, stays);
+        }
+    }
+
+    static List<LiveStay> Between(HomeVillageAlive alive, List<LiveStay> usual, LiveStay work)
+    {
+        var plan = alive.plan;
+        LiveStay last = null, there = null, next = null, back = null;
+        foreach (var u in usual)
+        {
+            if (u.Walks || u.post.Rings) continue;
+            if (u.from < work.from)
+            {
+                var way = HomeVillageAlive.Way(plan, alive.crowd.folk.routes.Walk(Flat(u.post.Approach), Flat(work.path[0]), true), 0f, Walks);
+                if (work.from - way.to > u.from + 3f) (last, there) = (u, way);
+            }
+            if (next != null || u.to <= work.to) continue;
+            var home = HomeVillageAlive.Way(plan, alive.crowd.folk.routes.Walk(Flat(work.path[^1]), Flat(u.post.Approach), true), work.to, Walks);
+            if (home.to < u.to - 5f) (next, back) = (u, home);
+        }
+        if (last == null || next == null) return null;
+        var all = usual.FindAll(u => u != last && u.to <= last.from + 0.01f);
+        float goes = work.from - there.to;
+        all.Add(new LiveStay { from = last.from, to = goes, post = last.post });
+        there.from = goes;
+        there.to = work.from;
+        all.Add(there);
+        all.Add(work);
+        all.Add(back);
+        all.Add(new LiveStay { from = back.to, to = next.to, post = next.post });
+        all.AddRange(usual.FindAll(u => u != next && u.from >= next.to - 0.01f));
+        return all;
     }
 
     static Posture Rests(int who, HomeAge age) => who is HomeCast.Viri ? Posture.Floor : who is HomeCast.Potath ? Posture.Floor : age == HomeAge.Old ? Posture.Floor : who % 3 == 0 && age == HomeAge.Grown ? Posture.Floor : Posture.KneesUp;

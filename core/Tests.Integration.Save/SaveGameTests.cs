@@ -209,7 +209,7 @@ public class SaveGameTests
         }
         if (version >= 35) n.Add("rogues", RoguesRunning);
         if (version >= 36) n.Add("spoken", SpokenLines);
-        if (version >= 37) n.Add("shipStory", HerStory).Add("song", TheSong);
+        if (version >= 37) n.Add("shipStory", HerStory).Add("song", TheSong).Add("ruin", TheRuin);
         return Text(n);
     }
 
@@ -361,7 +361,7 @@ public class SaveGameTests
         if (version >= 35) e.rogues = RoguesRunning;
         if (version >= 36) e.spoken = SpokenLines;
         if (version >= 37) e.shipStory = HerStory;
-        if (version >= 37) e.song = TheSong;
+        if (version >= 37) (e.song, e.ruin) = (TheSong, TheRuin);
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
@@ -424,7 +424,7 @@ public class SaveGameTests
         return r.ToString();
     }
 
-    const string TheSong = "song1;2 3@17;;-1;0;0;4;1";
+    const string TheSong = "song1;2 3@17;;-1;0;0;4;1", TheRuin = "v1:030333300";
 
     [Test]
     public void TheOldSongIsKeptAndACrewWithNoneOfItHasTheSaveItHadBefore()
@@ -436,6 +436,18 @@ public class SaveGameTests
         StringAssert.DoesNotContain("song", plain);
         Assert.AreEqual(none.Length, plain.Length + System.Text.RegularExpressions.Regex.Match(none, ",\\s*\"song\":\\s*\"\"").Length);
         Assert.AreEqual("", SaveGame.Parse(plain, Json, out _).song, "an older save's crew has heard nothing");
+        Assert.AreEqual(none, Json.Write(SaveGame.Parse(plain, Json, out _)));
+    }
+
+    [Test]
+    public void TheRuinIsKeptAndACrewWhoseStormNeverCameHasTheSaveItHadBefore()
+    {
+        var kept = SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, ruin = TheRuin }), Json, out _);
+        Assert.AreEqual(TheRuin, kept.ruin);
+        StringAssert.Contains(TheRuin, SaveGame.WithNoRuin(Json.Write(kept)));
+        string none = Json.Write(new SaveGame { world = 5.0 }), plain = SaveGame.WithNoRuin(none);
+        StringAssert.DoesNotContain("ruin\"", plain);
+        Assert.AreEqual("", SaveGame.Parse(plain, Json, out _).ruin, "an older save's home stands");
         Assert.AreEqual(none, Json.Write(SaveGame.Parse(plain, Json, out _)));
     }
 

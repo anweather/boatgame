@@ -73,7 +73,7 @@ public class HomeStormLifeTests
     [Test]
     public void NobodyJumpsFromPlaceToPlace()
     {
-        foreach (float from in new[] { -1500f, -400f, 700f, Down - 235f })
+        foreach (float from in new[] { -1915f, -1500f, -400f, 700f, Down - 235f })
         {
             var (alive, _) = DayOf(from);
             foreach (var p in alive.life.people)
@@ -127,6 +127,25 @@ public class HomeStormLifeTests
         Assert.GreaterOrEqual(at, 18);
         foreach (var h in plan.huts.Where(h => h.household.People > 0)) Assert.IsTrue(after.ruin.buildings[HomeStormLife.SleepsIn(after, h.index)].Roofed, h.name);
         Assert.IsTrue(alive.life.people.All(p => !alive.life.Now(p, 23f * alive.secondsAnHour).seen), "nobody out in the night");
+    }
+
+    [Test]
+    public void TheDayBeforeFourOfThemHaulTheCanoesUpFurtherThanEver()
+    {
+        float hauls = -HomeStorm.HauledBefore * 1200f;
+        var (alive, day) = DayOf(hauls - 11.9f * 50f);
+        var up = HomeStorm.HauledUp(plan);
+        foreach (int who in HomeStormLife.Haulers)
+            foreach (float into in new[] { 1f, 45f, 89f })
+            {
+                var n = alive.life.Now(alive.life.people[who], day.ClockAt(hauls + into));
+                Assert.IsTrue(n.seen);
+                Assert.AreEqual("hauling", n.act.name, alive.life.people[who].name + " " + string.Join("; ", alive.life.people[who].stays.Select(x => $"{x.from:0}-{x.to:0} {(x.Walks ? x.going : x.post.place)}")));
+                var at = new Vector2(n.at.x, n.at.z);
+                float beside = Enumerable.Range(0, up.Count).Where(i => up[i].kind == HomeShoreKind.Canoe).Min(i => (Vector2.Lerp(plan.shore[i].at, up[i].at, into / HomeStormLife.HaulsFor) - at).magnitude - up[i].wide * 0.5f);
+                Assert.Less(beside, 0.5f, $"{alive.life.people[who].name} {into:0} s in is beside the canoe that moves");
+            }
+        Assert.IsTrue(alive.life.people.All(p => p.stays.Zip(p.stays.Skip(1), (a, b) => b.from >= a.to - 0.02f).All(x => x)));
     }
 
     [Test]
