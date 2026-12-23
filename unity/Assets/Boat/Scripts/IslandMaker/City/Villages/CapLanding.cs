@@ -293,6 +293,8 @@ public static class CapLanding
         Join("the hill path", CapWay.Lane, 1.1f, SettlementSums.Curve(new[] { Nearest(ring, V(290f, 324f)), V(284f, 334f), V(292f, 352f), V(288f, 372f), V(272f, 392f) }, 5));
     }
 
+    static float Raised(float eaves) => eaves > 3.4f ? eaves + 0.25f : eaves;
+
     static void Lay(CapLandingPlan p)
     {
         foreach (var h in Houses)
@@ -301,9 +303,9 @@ public static class CapLanding
             var at = c.at + Way(h.angle) * h.off;
             var front = h.faces < -900f ? Way(h.angle + 180f) : Way(h.faces);
             float number = CapGrowth.U((int)(at.x * 9f), (int)(at.y * 9f), 8202);
-            Build(p, CapLandingKit.CapHouse, at, front, h.wide, 6.3f + 0.5f * number, h.eaves, (h.eaves > 3.4f ? 2f : 1.75f) + 0.5f * number, h.balcony, h.flue, CityLooks.CapSkin, h.name, "home", true, h.trade, h.standing);
+            Build(p, CapLandingKit.CapHouse, at, front, h.wide, 6.3f + 0.5f * number, Raised(h.eaves), (h.eaves > 3.4f ? 2f : 1.75f) + 0.5f * number, h.balcony, h.flue, CityLooks.CapSkin, h.name, "home", true, h.trade, h.standing);
         }
-        foreach (var h in StreetHouses) Build(p, CapLandingKit.CapHouse, V(h.x, h.z), Way(h.faces), h.wide, 6.5f, h.eaves, h.eaves > 3.4f ? 2.2f : 1.9f, h.balcony, h.flue, CityLooks.CapSkin, h.name, "home", true, h.trade, h.standing);
+        foreach (var h in StreetHouses) Build(p, CapLandingKit.CapHouse, V(h.x, h.z), Way(h.faces), h.wide, 6.5f, Raised(h.eaves), h.eaves > 3.4f ? 2.2f : 1.9f, h.balcony, h.flue, CityLooks.CapSkin, h.name, "home", true, h.trade, h.standing);
         foreach (var (along, side, name) in Huts)
         {
             var on = At(CrawlLine, along, out var way);

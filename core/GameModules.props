@@ -229,10 +229,17 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/BoneRooms.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/BoneVillage.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/BoneWall.cs"                        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/CapCraft.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapGrowth.cs"                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/CapHomes.cs"                        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/CapHousehold.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/CapInside.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapKit.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapLandingKit.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CapLandingWorks.cs"                 Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/CapQueenHall.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/CapRoomPlan.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/CapThings.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ChalkKit.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CityLookSources.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CityNight.cs"                       Module="islandmaker" />

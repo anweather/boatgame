@@ -33,10 +33,13 @@ float4 _BenchSkyBend;
 float4 _BenchOcclusion;
 float _BenchLayer;
 #define BENCH_CANOPIES 32
-#define BENCH_LAMPS 40
+#define BENCH_LAMPS 72
+#define BENCH_ROOMS 8
 float4 _BenchCanopies[BENCH_CANOPIES];
 float4 _BenchLamps[BENCH_LAMPS];
 float4 _BenchLampColours[BENCH_LAMPS];
+float4 _BenchRoomAt[BENCH_ROOMS];
+float4 _BenchRoomSize[BENCH_ROOMS];
 float4 _BenchCounts;
 float4 _BenchHaze;
 float4 _BenchHigh;
@@ -257,11 +260,25 @@ float BenchSkyOpen(float3 at, float3 n)
     return lerp(1.0, lerp(_BenchCounts.z, 1.0, open) * lerp(1.0, 0.4, saturate(-n.y)), saturate(_BenchCounts.x));
 }
 
+float BenchRoomOf(float3 at)
+{
+    if (((uint)_BenchLayer & 1792u) == 0u) return 0.0;
+    for (int k = 0; k < (int)_BenchCounts.w; k++)
+    {
+        float3 d = at - _BenchRoomAt[k].xyz;
+        if (abs(d.x * _BenchRoomAt[k].w + d.z * _BenchRoomSize[k].w) > _BenchRoomSize[k].x || abs(d.z * _BenchRoomAt[k].w - d.x * _BenchRoomSize[k].w) > _BenchRoomSize[k].z || d.y < -0.4 || d.y > _BenchRoomSize[k].y) continue;
+        return k + 1.0;
+    }
+    return -1.0;
+}
+
 float3 BenchLampLight(float3 at, float3 n, float3 albedo)
 {
     float3 sum = 0.0;
+    float room = BenchRoomOf(at);
     for (int k = 0; k < (int)_BenchCounts.y; k++)
     {
+        if (abs(_BenchLampColours[k].w - room) > 0.5) continue;
         float3 to = _BenchLamps[k].xyz - at;
         float d2 = dot(to, to), reach = _BenchLamps[k].w, edge = saturate(1.0 - d2 * d2 / (reach * reach * reach * reach));
         if (edge <= 0.0) continue;

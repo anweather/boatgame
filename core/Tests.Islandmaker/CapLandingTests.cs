@@ -200,7 +200,9 @@ public class CapLandingTests
         }
         TestContext.Out?.WriteLine($"the quarter: {all} whole, {far} plain");
         Assert.Less(far, all / 2);
-        Assert.Less(all, 6000000);
+        int rooms = plan.buildings.Sum(b => Made(b).grown.Where(g => g.within).Sum(g => g.triangles.Count / 3));
+        TestContext.Out?.WriteLine($"of them in its rooms, drawn only near: {rooms}");
+        Assert.Less(all - rooms, 5000000);
     }
 
     [Test]

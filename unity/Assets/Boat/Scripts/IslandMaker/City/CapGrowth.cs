@@ -1,15 +1,17 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // The mushroom wood's living forms as grown skins of a building kit recipe (the cap quarter, docs/design/studies/city-from-ground/quarters/cap/): a cap (its domed skin deep at the crown and pale at the rim, its hem drooping and waved, its rolled lip, its gills), a stem that leans, swells at the foot and spreads in toes, its skirt, its moss, the shelf fungus that grows out of it, the small caps that crowd at its foot, a root, a rope, and the carved round wall with real openings a house is made of. Every wave is a fixed hash of a number, never a seed of the world's.
 public struct CapForm
 {
     public Vector3 at;
-    public float reach, high, droop, inner;
+    public float reach, high, droop, inner, bare;
     public Vector2 tilt;
     public int number, sides, rings, gills;
     public string skin, crown, rim;
+    public Func<Vector3, bool> cut;
 }
 
 public struct StemForm
@@ -33,7 +35,7 @@ public struct WallForm
     public float across, deep, square, low, high, thick, belly, flare, bend;
     public Vector2 lean;
     public int number, sides, rows;
-    public string look, footLook, inside;
+    public string look, footLook, inside, insideFoot;
 }
 
 public static class CapGrowth
@@ -93,7 +95,7 @@ public static class CapGrowth
             float s = 1f - (j - under - 1.5f) / top;
             return s < 0.4f ? crown : s > 0.955f ? rim : skin;
         }
-        g.Sheet(sides, under + 2 + top, P, Look, true);
+        g.Sheet(sides, under + 2 + top, P, Look, true, false, c.cut == null ? null : (i, j) => c.cut(g.at + g.turn * ((P(i, j) + P(i + 1, j + 1)) * 0.5f)));
         if (c.gills > 0) Gills(g, c, from);
         (g.at, g.turn) = was;
     }
@@ -105,6 +107,8 @@ public static class CapGrowth
         for (int k = 0; k < c.gills; k++)
         {
             float a = Round * (k + 0.5f * (U(c.number, k, 7011) - 0.5f)) / c.gills, start = k % 2 == 0 ? from : Mathf.Lerp(from, 1f, 0.32f + 0.14f * U(c.number, k, 7012));
+            if (c.bare > 0.9f) break;
+            start = Mathf.Max(start, c.bare);
             float swing = 0.03f * (U(c.number, k, 7013) - 0.5f);
             Vector3 P(int i, int j)
             {
@@ -112,8 +116,37 @@ public static class CapGrowth
                 float up = UnderAt(c, share) - 0.6f * lip * share + 0.02f - (j == 0 ? 0f : deep);
                 return CapPoint(c, a + swing * Mathf.Sin(5f * t), share, up, share * share * share);
             }
+            if (c.cut != null && Enumerable.Range(0, 4).Any(i => c.cut(g.at + g.turn * P(2 * i, 0)))) continue;
             g.Leaf(along, 1, P, k % 3 == 0 ? CityLooks.CapFoot : CityLooks.CapGill);
         }
+    }
+
+    public static void Ceiling(Grown g, CapForm c, Func<float, float> edge, float under, int blades, float hang, string look, string blade)
+    {
+        const int sides = 48, rings = 7;
+        var was = (g.at, g.turn, g.within);
+        g.at = was.at + was.turn * c.at;
+        g.turn = was.turn * Tilted(c.tilt);
+        g.within = true;
+        float lip = 0.045f * c.reach + 0.02f;
+        Vector3 P(float a, float v, float down)
+        {
+            float share = v * edge(a) / c.reach;
+            return CapPoint(c, a, share, UnderAt(c, share) - 0.6f * lip * share - down, share * share * share);
+        }
+        bool Cut(float a, float v) => c.cut != null && c.cut(g.at + g.turn * P(a, v, under));
+        g.Sheet(sides, rings, (i, j) => P(Round * i / sides, j / (float)rings, under), (_, _) => look, true, false, (i, j) => Cut(Round * (i + 0.5f) / sides, (j + 0.5f) / rings));
+        for (int k = 0; k < blades; k++)
+        {
+            float a = Round * (k + 0.4f * (U(c.number, k, 7015) - 0.5f)) / blades, start = k % 2 == 0 ? 0.1f : k % 4 == 1 ? 0.55f : 0.32f;
+            if (Cut(a, 0.6f) || Cut(a, 1f)) continue;
+            g.Leaf(6, 1, (i, j) =>
+            {
+                float v = Mathf.Lerp(start, 1f, i / 6f);
+                return P(a, v, under - 0.01f + (j == 0 ? 0f : hang * Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.08f + 0.8f * i / 6f))));
+            }, blade);
+        }
+        (g.at, g.turn, g.within) = was;
     }
 
     public static void Flakes(Grown g, CapForm c, int count, string look, float size)
@@ -130,6 +163,7 @@ public static class CapGrowth
                 return CapPoint(c, a + da, across, c.high * Mathf.Pow(Mathf.Cos(phi), 0.86f), 0f);
             }
             var middle = On(0f, 0f);
+            if (c.cut != null && c.cut(g.at + g.turn * middle)) continue;
             var up = Vector3.Cross(On(0f, 0.03f) - middle, On(0.03f / Mathf.Max(0.1f, s), 0f) - middle).normalized;
             if (up.y < 0f) up = -up;
             Vector3 P(int i, int j)
@@ -170,13 +204,18 @@ public static class CapGrowth
         g.Sheet(s.sides, s.rings, (i, j) => OnStem(s, Tall(i, j), Round * i / s.sides), (_, j) => j < foot ? s.footLook ?? CityLooks.CapFoot : s.look ?? Flesh, true, false, open);
     }
 
-    static void Cushion(Grown g, Func<float, float, float, Vector3> on, float wide, float tall, float puff, int number)
+    public static void Cushion(Grown g, Func<float, float, float, Vector3> on, float wide, float tall, float puff, int number)
     {
         g.Sheet(10, 3, (i, j) =>
         {
             float a = Round * i / 10f, v = 1f - j / 3f, reach = v * (0.88f + 0.11f * Wave(a, number, 2, 4));
             return on(Mathf.Cos(a) * reach * wide, Mathf.Sin(a) * reach * tall, j == 0 ? -0.03f : puff * Mathf.Sqrt(1f - v * v));
         }, (_, _) => Moss, true, true);
+    }
+
+    public static void MossTuft(Grown g, Vector3 at, float reach)
+    {
+        for (int k = 0; k < 6; k++) Boulder(g, at + Way(2.4f * k) * (reach * 0.8f * Mathf.Sqrt(k / 6f)), new Vector3(0.45f * reach, 0.2f * reach, 0.4f * reach), 50f * k, k, Moss);
     }
 
     public static void MossOn(Grown g, StemForm s, float reach, int runs, float least = 0f, bool broad = false)
@@ -335,7 +374,7 @@ public static class CapGrowth
 
     static float High(WallHole h, float u) => h.round ? Mathf.Lerp(h.low, h.high, 0.5f + 0.5f * Mathf.Sqrt(Mathf.Max(0f, 1f - u * u))) : h.high - 0.42f * h.half * (1f - Mathf.Sqrt(Mathf.Max(0f, 1f - 0.96f * u * u)));
 
-    public static void Wall(Grown g, WallForm w, IReadOnlyList<WallHole> holes)
+    public static void Wall(Grown g, WallForm w, IReadOnlyList<WallHole> holes, Func<float, bool> cut = null)
     {
         const int through = 8;
         float Wide(WallHole h) => h.half / Edge(w, h.angle, (h.low + h.high) * 0.5f);
@@ -352,19 +391,14 @@ public static class CapGrowth
         angles.Sort();
         for (int k = angles.Count - 1; k > 0; k--)
             if (angles[k] - angles[k - 1] < 0.004f) angles.RemoveAt(k);
-        var heights = new List<float>();
-        for (int j = 0; j <= w.rows; j++) heights.Add(Mathf.Lerp(w.low, w.high, j / (float)w.rows));
-        foreach (var h in holes)
-            foreach (float y in new[] { h.low, h.high })
-            {
-                heights.RemoveAll(o => Mathf.Abs(o - y) < 0.09f && o > w.low && o < w.high);
-                if (y > w.low && y < w.high) heights.Add(y);
-            }
+        var edges = holes.SelectMany(h => new[] { h.low, h.high }).Where(y => y > w.low && y < w.high).Distinct().ToList();
+        var heights = Enumerable.Range(0, w.rows + 1).Select(j => Mathf.Lerp(w.low, w.high, j / (float)w.rows)).Where(o => o <= w.low || o >= w.high || edges.All(y => Mathf.Abs(o - y) >= 0.09f)).Concat(edges).ToList();
         heights.Sort();
         int n = angles.Count;
         bool Open(int i, int j)
         {
             float a0 = angles[i], a1 = i + 1 < n ? angles[i + 1] : angles[0] + Round, a = (a0 + a1) * 0.5f, y = (heights[j] + heights[j + 1]) * 0.5f;
+            if (cut != null && cut(a)) return true;
             foreach (var h in holes)
                 if (Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, h.angle * Mathf.Rad2Deg)) * Mathf.Deg2Rad < Wide(h) && y > h.low && y < h.high) return true;
             return false;
@@ -375,7 +409,7 @@ public static class CapGrowth
         if (w.thick > 0f)
         {
             g.within = true;
-            g.Sheet(n, heights.Count - 1, (i, j) => OnWall(w, angles[i], heights[j], -w.thick), (_, _) => w.inside ?? w.look, true, true, Open);
+            g.Sheet(n, heights.Count - 1, (i, j) => OnWall(w, angles[i], heights[j], -w.thick), (_, j) => w.insideFoot != null && heights[j] < w.low + 0.22f ? w.insideFoot : w.inside ?? w.look, true, true, Open);
             g.within = wasWithin;
         }
         foreach (var h in holes)
@@ -407,6 +441,12 @@ public static class CapGrowth
                 float mid = (h.low + h.high) * 0.5f;
                 g.Tube(new[] { OnWall(w, h.angle, h.low, -0.4f * w.thick), OnWall(w, h.angle, mid, -0.36f * w.thick), OnWall(w, h.angle, h.high, -0.4f * w.thick) }, _ => 0.02f, 5, (_, _) => Shelf);
                 g.Tube(new[] { OnWall(w, h.angle - wide, mid, -0.4f * w.thick), OnWall(w, h.angle, mid + 0.04f, -0.36f * w.thick), OnWall(w, h.angle + wide, mid, -0.4f * w.thick) }, _ => 0.02f, 5, (_, _) => Shelf);
+            }
+            if (h.frame != null && h.round && w.thick > 0f)
+            {
+                g.within = true;
+                g.Tube(Enumerable.Range(0, 17).Select(k => OnWall(w, h.angle + wide * 1.04f * Mathf.Sin(Round * k / 16f), (h.low + h.high) * 0.5f - (h.high - h.low) * 0.52f * Mathf.Cos(Round * k / 16f), -w.thick - 0.015f)).ToList(), _ => 0.045f, 6, (_, _) => h.frame);
+                g.within = wasWithin;
             }
             if (h.frame != null)
             {
@@ -442,7 +482,7 @@ public static class CapGrowth
         }
     }
 
-    public static void Stones(KitRecipe r, WallForm w, float low, float high, float proud, int number, Func<float, bool> open = null)
+    public static void Stones(KitRecipe r, WallForm w, float low, float high, float proud, int number, Func<float, bool> open = null, float deep = 0.34f)
     {
         r.Begin(KitPart.Footing, Tuff);
         int rows = Mathf.Max(1, Mathf.RoundToInt((high - low) / 0.26f));
@@ -456,9 +496,9 @@ public static class CapGrowth
                 float mid = a + step * 0.5f;
                 a += step;
                 if (open != null && open(mid)) continue;
-                var p = OnWall(w, mid, w.low, proud - 0.17f + 0.05f * U(number, j * 61 + k, 7073));
+                var p = OnWall(w, mid, w.low, proud - deep * 0.5f + 0.05f * U(number, j * 61 + k, 7073));
                 p.y = w.at.y + (y0 + y1) * 0.5f;
-                r.Add(SolidShape.Box, U(number, j * 61 + k, 7074) < 0.4f ? WornTuff : Tuff, p, new Vector3(0.34f, y1 - y0 - 0.012f, wide - 0.02f), Quaternion.Euler(0f, -mid * Mathf.Rad2Deg, 2.5f * (U(number, j * 61 + k, 7075) - 0.5f)));
+                r.Add(SolidShape.Box, U(number, j * 61 + k, 7074) < 0.4f ? WornTuff : Tuff, p, new Vector3(deep, y1 - y0 - 0.012f, wide - 0.02f), Quaternion.Euler(0f, -mid * Mathf.Rad2Deg, 2.5f * (U(number, j * 61 + k, 7075) - 0.5f)));
             }
         }
     }
