@@ -1,0 +1,218 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// The streets of one herd (K44): its water and its stands of trees, a few places to stand at each, and the worn ways between them. The herd never leaves them, so the wood is laid beside them and no trunk is ever in its way; walked for a hundred years they are as wide as a street. Each place to stand at a stand has the tree it browses before it, and at the water the drinking is.
+public sealed class HerdWays
+{
+    public const int MostStands = 6;
+    public const float StreetHalf = 4.8f, ClearRound = 11f, BrowseReach = 17.4f, DrinkReach = 20.5f, TailReach = 15f, Longer = 1.35f, Corner = 2f;
+    const int Easing = 40;
+
+    public sealed class Place
+    {
+        public int cell;
+        public Vector2 at;
+        public readonly List<Spot> spots = new();
+    }
+
+    public struct Spot
+    {
+        public Vector2 at, facing;
+        public Vector2? tree;
+        public List<Vector2> toPlace;
+    }
+
+    public readonly List<Place> places = new();
+    public readonly List<List<Vector2>> ways = new();
+    public readonly bool stream;
+    readonly DinosaurRange range;
+    readonly Dictionary<(int, int), (List<Vector2> line, float length)> direct = new();
+    readonly Dictionary<(int, int), List<Vector2>> joined = new();
+    float[,] far;
+    int[,] next;
+
+    public HerdWays(DinosaurRange range, int water, List<int> stands, int count, bool stream)
+    {
+        this.range = range;
+        this.stream = stream;
+        places.Add(new Place { cell = water, at = range.wide.At(water) });
+        foreach (int s in stands) places.Add(new Place { cell = s, at = range.wide.At(s) });
+        Join();
+        foreach (var p in places) Stand(p, count);
+    }
+
+    (List<Vector2> line, float length) Direct(int a, int b)
+    {
+        var key = a < b ? (a, b) : (b, a);
+        if (direct.TryGetValue(key, out var known)) return known;
+        var way = range.wide.Route(places[key.Item1].at, places[key.Item2].at);
+        var line = way == null ? null : range.wide.Eased(way);
+        return direct[key] = (line, line == null ? 1e6f : new Trail(line).length);
+    }
+
+    void Join()
+    {
+        int n = places.Count;
+        var used = new HashSet<int> { 0 };
+        while (used.Count < n)
+        {
+            (int a, int b) best = (-1, -1);
+            float least = float.MaxValue;
+            foreach (int a in used)
+                for (int b = 0; b < n; b++)
+                {
+                    if (used.Contains(b) || Direct(a, b).length >= least) continue;
+                    least = Direct(a, b).length;
+                    best = (a, b);
+                }
+            if (best.b < 0) break;
+            used.Add(best.b);
+            joined[best] = Direct(best.a, best.b).line;
+        }
+        Measure();
+        for (int k = 1; k < n; k++)
+        {
+            if (Direct(0, k).line == null || far[0, k] < Direct(0, k).length * Longer) continue;
+            joined[(0, k)] = Direct(0, k).line;
+            Measure();
+        }
+        foreach (var line in joined.Values) ways.Add(line);
+    }
+
+    void Measure()
+    {
+        int n = places.Count;
+        far = new float[n, n];
+        next = new int[n, n];
+        for (int a = 0; a < n; a++)
+            for (int b = 0; b < n; b++)
+            {
+                bool on = joined.ContainsKey((a, b)) || joined.ContainsKey((b, a));
+                far[a, b] = a == b ? 0f : on ? Direct(a, b).length : 1e6f;
+                next[a, b] = b;
+            }
+        for (int k = 0; k < n; k++)
+            for (int a = 0; a < n; a++)
+                for (int b = 0; b < n; b++)
+                {
+                    if (far[a, k] + far[k, b] >= far[a, b]) continue;
+                    far[a, b] = far[a, k] + far[k, b];
+                    next[a, b] = next[a, k];
+                }
+    }
+
+    public float Far(int a, int b) => far[a, b];
+
+    public int PlaceOf(int cell)
+    {
+        for (int k = places.Count - 1; k > 0; k--)
+            if (places[k].cell == cell) return k;
+        return 0;
+    }
+
+    void Stand(Place p, int count)
+    {
+        bool water = p == places[0];
+        foreach (int c in range.Spots(range.wide, p.at, count, water ? stream ? 14f : 18f : 17f, water ? 15f : 20f, water ? 21 : 20, water && stream))
+        {
+            var at = range.wide.At(c);
+            var way = range.wide.Route(at, p.at);
+            p.spots.Add(new Spot { at = at, facing = Vector2.up, toPlace = way == null ? new List<Vector2> { at, p.at } : range.wide.Eased(way) });
+        }
+    }
+
+    public static float Off(List<Vector2> line, Vector2 p)
+    {
+        float best = 1e9f;
+        for (int k = 1; k < line.Count; k++)
+        {
+            var ab = line[k] - line[k - 1];
+            best = Mathf.Min(best, (line[k - 1] + ab * Mathf.Clamp01(Vector2.Dot(p - line[k - 1], ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f)) - p).magnitude);
+        }
+        return best;
+    }
+
+    public void Face(System.Func<Vector2, float> offTheStreets, List<Vector2> trees)
+    {
+        for (int k = 0; k < places.Count; k++)
+            for (int s = 0; s < places[k].spots.Count; s++)
+            {
+                var spot = places[k].spots[s];
+                var out_ = spot.at - places[k].at;
+                out_ = out_.sqrMagnitude > 0.01f ? out_.normalized : Vector2.up;
+                float best = float.MinValue, here = range.wide.height(spot.at);
+                for (int turn = 0; turn < 32; turn++)
+                {
+                    float a = turn * Mathf.PI / 16f;
+                    var way = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                    float score = k == 0 ? Drinks(spot.at, way, places[k].at, here) : Browses(spot.at, way, out_, here, offTheStreets, trees);
+                    foreach (var o in places[k].spots)
+                        if (o.at != spot.at)
+                            for (float d = 6f; d <= TailReach + 6f; d += 5f) score -= Mathf.Max(0f, 9f - (spot.at - way * d - o.at).magnitude) * 0.35f;
+                    if (score <= best) continue;
+                    best = score;
+                    spot.facing = way;
+                }
+                if (k > 0 && best > -4f)
+                {
+                    spot.tree = spot.at + spot.facing * BrowseReach;
+                    trees.Add(spot.tree.Value);
+                }
+                places[k].spots[s] = spot;
+            }
+    }
+
+    float Drinks(Vector2 at, Vector2 way, Vector2 middle, float here)
+    {
+        if (!stream) return -(at + way * DrinkReach - middle).magnitude;
+        float score = 0f;
+        for (float d = DrinkReach - 2f; d <= DrinkReach + 2f; d += 1f)
+            if (range.wide.fresh(at + way * d)) score += 3f;
+        return score - Mathf.Abs(range.wide.height(at + way * DrinkReach) - here) * 0.8f - Mathf.Abs(range.wide.height(at + way * 5f) - range.wide.height(at - way * 4f));
+    }
+
+    float Browses(Vector2 at, Vector2 way, Vector2 out_, float here, System.Func<Vector2, float> offTheStreets, List<Vector2> trees)
+    {
+        var tree = at + way * BrowseReach;
+        float h = range.wide.height(tree), score = 1f - Mathf.Abs(Vector2.Dot(way, out_) - 0.35f);
+        if (h < 1.2f || range.wide.fresh(tree) || range.wide.InASolid(tree, 1f)) score -= 10f;
+        score -= Mathf.Max(0f, Mathf.Abs(h - here) - 1.5f) * 0.5f + Mathf.Abs(range.wide.height(at + way * 5f) - range.wide.height(at - way * 5f)) * 0.35f;
+        score -= Mathf.Max(0f, StreetHalf + 1.8f - offTheStreets(tree)) * 2f;
+        if (range.wide.height(at - way * TailReach) < 0.4f) score -= 2f;
+        foreach (var t in trees) score -= Mathf.Max(0f, 6f - (t - tree).magnitude);
+        return score;
+    }
+
+    public Trail Between(int fromPlace, int fromSpot, int toPlace, int toSpot)
+    {
+        var a = places[fromPlace].spots[fromSpot];
+        var b = places[toPlace].spots[toSpot];
+        if (fromPlace == toPlace && fromSpot == toSpot) return new Trail(new List<Vector2> { a.at });
+        var line = new List<Vector2>(a.toPlace);
+        for (int at = fromPlace; at != toPlace;)
+        {
+            int on = next[at, toPlace];
+            var way = joined.TryGetValue((at, on), out var forward) ? forward : joined[(on, at)];
+            bool back = (way[0] - places[at].at).sqrMagnitude > (way[way.Count - 1] - places[at].at).sqrMagnitude;
+            for (int k = 0; k < way.Count; k++) line.Add(way[back ? way.Count - 1 - k : k]);
+            at = on;
+        }
+        for (int k = b.toPlace.Count - 1; k >= 0; k--) line.Add(b.toPlace[k]);
+        return new Trail(Rounded(line));
+    }
+
+    static List<Vector2> Rounded(List<Vector2> line)
+    {
+        var along = new Trail(line);
+        int parts = Mathf.Max(2, Mathf.CeilToInt(along.length / Corner));
+        var p = new Vector2[parts + 1];
+        for (int k = 0; k <= parts; k++) p[k] = along.At(along.length * k / parts);
+        var was = new Vector2[parts + 1];
+        for (int pass = 0; pass < Easing; pass++)
+        {
+            System.Array.Copy(p, was, p.Length);
+            for (int k = 1; k < parts; k++) p[k] = (was[k - 1] + was[k] * 2f + was[k + 1]) * 0.25f;
+        }
+        return new List<Vector2>(p);
+    }
+}

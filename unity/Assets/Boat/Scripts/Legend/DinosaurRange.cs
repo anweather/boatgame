@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class DinosaurRange
 {
     public const float LongNeckCell = 6f, PackCell = 4f, OpenRound = 14f, OpenShare = 0.8f, HeadsHigh = 26f, TreesHigh = 25f, EyeHigh = 2.5f, SeaOff = 300f, RoundTo = 5f, WallowWithin = 90f;
-    public const int MostStands = 70, FewestStands = 14, SeaBearings = 16;
+    public const int MostStands = 70, FewestStands = 26, SeaBearings = 16;
 
     public readonly int worldSeed, key;
     public readonly Vector2 centre;

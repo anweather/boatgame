@@ -37,7 +37,7 @@ public static class Program
         int seed = int.Parse(args[2]);
         var placed = IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3]));
         var asked = args[4].Split(',');
-        var view = new View { fov = Number(args, "fov", 60f), aspect = Number(args, "aspect", 16f / 9f), wind = Number(args, "wind", 5f), clock = Number(args, "clock", 30f), hour = Number(args, "hour", 10f), film = (int)Number(args, "film", 1f), animals = Word(args, "animals"), crew = Word(args, "crew") };
+        var view = new View { fov = Number(args, "fov", 60f), aspect = Number(args, "aspect", 16f / 9f), wind = Number(args, "wind", 5f), clock = Number(args, "clock", 30f), hour = Number(args, "hour", 10f), film = (int)Number(args, "film", 1f), animals = Word(args, "animals"), beasts = Word(args, "beasts"), crew = Word(args, "crew"), look = Word(args, "look") };
         Scene.Write(folder, seed, placed, asked, view, args.Contains("--plants"));
         return 0;
     }
@@ -70,7 +70,7 @@ public sealed class View
 {
     public float fov, aspect, wind, clock, hour;
     public int film = 1;
-    public string animals, crew;
+    public string animals, beasts, look, crew;
 }
 
 public static class Bytes
