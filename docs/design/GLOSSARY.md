@@ -62,6 +62,11 @@ and the sailing word follows once in brackets.
   hinterland, people, night and voice, each part's data in its own module. Two kinds may share a plan or a ground, nothing
   else. A kind's id is its city theme's.
 
+**Land signs**
+: What an island gives of itself past where it can be seen (`LandSigns`, off but for `-land-signs`, drawn by nothing yet): the
+  **standing cloud** over a high island while the others drift, the **lagoon's green** on a cloud's belly, and a lived-in or
+  burning island's smoke by day and **glow** by night. Only ever over land; none proves nothing.
+
 **Night look**
 : The colours a great city's night is lit in (C111, `NightLook`, its data in `CityNights`): its windows' light, its lamps'
   flames and their light, its lamps and fires seen from the sea, the lit wisp over a smoke hole; named by the city kind's

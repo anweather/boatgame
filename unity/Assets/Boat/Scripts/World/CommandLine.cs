@@ -88,6 +88,7 @@ public static class CommandLine
         new("-host-online", "net", "off"),
         new("-join-address", "net", "unset: no join"),
         new("-join-code", "net", "unset: no join"),
+        new("-land-signs", "islandmaker", "off: no sign of an island past where it is seen but the day cloud over the nearest four", "#1671"),
         new("-loose-many", "measure", "off"),
         new("-made-islands", "islandmaker", "off"),
         new("-moon-silver", "sky", "off: a moonlit night as before (a number after it: the strength from 0 to 1, 1 when none)", "#1518"),
