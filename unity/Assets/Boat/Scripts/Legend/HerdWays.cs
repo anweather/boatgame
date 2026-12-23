@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class HerdWays
 {
     public const int MostStands = 6;
-    public const float StreetHalf = 4.8f, ClearRound = 11f, BrowseReach = 22f, DrinkReach = 20.5f, TailReach = 15f, Longer = 1.35f, Corner = 2f;
+    public const float StreetHalf = 5.4f, ClearRound = 11f, LeastApart = 11f, ExitAt = 24f, BrowseReach = 22f, DrinkReach = 20.5f, TailReach = 15f, Longer = 1.35f, Corner = 2f;
     const int Easing = 40;
 
     public sealed class Place
@@ -20,6 +20,16 @@ public sealed class HerdWays
         public Vector2 at, facing;
         public Vector2? tree;
         public List<Vector2> toPlace;
+        public Dictionary<int, List<Vector2>> exits;
+
+        public IEnumerable<List<Vector2>> Lines
+        {
+            get
+            {
+                yield return toPlace;
+                foreach (var line in exits.Values) yield return line;
+            }
+        }
     }
 
     public readonly List<Place> places = new();
@@ -113,12 +123,48 @@ public sealed class HerdWays
     void Stand(Place p, int count)
     {
         bool water = p == places[0];
-        foreach (int c in range.Spots(range.wide, p.at, count, water ? stream ? 14f : 18f : 17f, water ? 15f : 20f, water ? 21 : 20, water && stream))
+        List<int> cells = null;
+        float apart = -1f;
+        for (int k = 0; k < 4 && apart < LeastApart; k++)
+        {
+            var tried = range.Spots(range.wide, p.at, count, (water ? stream ? 14f : 18f : 17f) * (1f + 0.4f * k), water ? 15f : 20f, (water ? 21 : 20) + k * 100, water && stream && k < 3);
+            float least = 1e9f;
+            for (int i = 0; i < tried.Count; i++)
+                for (int j = 0; j < i; j++) least = Mathf.Min(least, (range.wide.At(tried[i]) - range.wide.At(tried[j])).magnitude);
+            if (least <= apart) continue;
+            apart = least;
+            cells = tried;
+        }
+        foreach (int c in cells)
         {
             var at = range.wide.At(c);
             var way = range.wide.Route(at, p.at);
-            p.spots.Add(new Spot { at = at, facing = Vector2.up, toPlace = way == null ? new List<Vector2> { at, p.at } : range.wide.Eased(way) });
+            p.spots.Add(new Spot { at = at, facing = Vector2.up, exits = Exits(places.IndexOf(p), at), toPlace = way == null ? new List<Vector2> { at, p.at } : range.wide.Eased(way) });
         }
+    }
+
+    List<Vector2> From(int place, int to)
+    {
+        var way = joined.TryGetValue((place, to), out var forward) ? forward : joined[(to, place)];
+        if ((way[0] - places[place].at).sqrMagnitude <= (way[way.Count - 1] - places[place].at).sqrMagnitude) return way;
+        var back = new List<Vector2>(way);
+        back.Reverse();
+        return back;
+    }
+
+    static float Cut(Trail way) => Mathf.Min(ExitAt, way.length * 0.42f);
+
+    Dictionary<int, List<Vector2>> Exits(int place, Vector2 at)
+    {
+        var exits = new Dictionary<int, List<Vector2>>();
+        for (int to = 0; to < places.Count; to++)
+        {
+            if (!joined.ContainsKey((place, to)) && !joined.ContainsKey((to, place))) continue;
+            var trail = new Trail(From(place, to));
+            var way = range.wide.Route(at, trail.At(Cut(trail)));
+            if (way != null) exits[to] = range.wide.Eased(way);
+        }
+        return exits;
     }
 
     public static float Off(List<Vector2> line, Vector2 p)
@@ -188,16 +234,23 @@ public sealed class HerdWays
         var a = places[fromPlace].spots[fromSpot];
         var b = places[toPlace].spots[toSpot];
         if (fromPlace == toPlace && fromSpot == toSpot) return new Trail(new List<Vector2> { a.at });
-        var line = new List<Vector2>(a.toPlace);
-        for (int at = fromPlace; at != toPlace;)
+        var hops = new List<int> { fromPlace };
+        while (hops[hops.Count - 1] != toPlace) hops.Add(next[hops[hops.Count - 1], toPlace]);
+        int last = hops.Count - 1;
+        var line = new List<Vector2>();
+        List<Vector2> leaves = null, comes = null;
+        if (last == 0 || !a.exits.TryGetValue(hops[1], out leaves)) line.AddRange(a.toPlace);
+        else line.AddRange(leaves);
+        if (last > 0) b.exits.TryGetValue(hops[last - 1], out comes);
+        for (int k = 0; k < last; k++)
         {
-            int on = next[at, toPlace];
-            var way = joined.TryGetValue((at, on), out var forward) ? forward : joined[(on, at)];
-            bool back = (way[0] - places[at].at).sqrMagnitude > (way[way.Count - 1] - places[at].at).sqrMagnitude;
-            for (int k = 0; k < way.Count; k++) line.Add(way[back ? way.Count - 1 - k : k]);
-            at = on;
+            var way = new Trail(From(hops[k], hops[k + 1]));
+            float cut = Cut(way), from = k == 0 && leaves != null ? cut : 0f, till = k == last - 1 && comes != null ? way.length - cut : way.length;
+            for (float s = from; s < till; s += Corner) line.Add(way.At(s));
+            line.Add(way.At(till));
         }
-        for (int k = b.toPlace.Count - 1; k >= 0; k--) line.Add(b.toPlace[k]);
+        var end = comes ?? b.toPlace;
+        for (int k = end.Count - 1; k >= 0; k--) line.Add(end[k]);
         return new Trail(Rounded(line));
     }
 

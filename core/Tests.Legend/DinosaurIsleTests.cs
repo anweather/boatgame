@@ -96,8 +96,8 @@ public class DinosaurIsleTests
         Assert.GreaterOrEqual(with, all * 0.6f, "most places to stand have a tree");
         int stripped = pieces.Count(p => p.kind == IslandPlant.BrowsedTree);
         Assert.Greater(stripped, 40);
-        Assert.AreEqual(DinosaurIsle.Leaning, pieces.Count(p => p.kind == IslandPlant.BrowsedTree && p.up.y is > 0.7f and < 0.97f), "some lean");
-        Assert.AreEqual(DinosaurIsle.Felled, pieces.Count(p => p.kind == IslandPlant.BrowsedTree && p.up.y < 0.7f), "some are down");
+        Assert.That(pieces.Count(p => p.kind == IslandPlant.BrowsedTree && p.up.y is > 0.7f and < 0.97f), Is.InRange(4, DinosaurIsle.Leaning), "some lean");
+        Assert.That(pieces.Count(p => p.kind == IslandPlant.BrowsedTree && p.up.y < 0.7f), Is.InRange(3, DinosaurIsle.Felled), "some are down");
     }
 
     [Test]

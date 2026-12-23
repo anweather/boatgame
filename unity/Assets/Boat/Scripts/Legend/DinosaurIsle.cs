@@ -4,7 +4,7 @@ using UnityEngine;
 // The island of dinosaurs as it stands in play (K44): settled on a worker while the island is made, from its shape and its rocks: the herds' streets and what must be left clear along them, then, the wood once planted, what the herds have done to it (every giant tree about a stand stripped to where they can reach, a tree set before each place they browse from, some leaning and some pushed over beside the streets), and the pack's own ground between the trunks. It is the wood's own animal (IWildWood).
 public sealed class DinosaurIsle : IWildWood
 {
-    public const float StrippedRound = 62f, TailHalf = 4.2f, NeckHalf = 4f, LairRound = 5f, PackCell = 2.5f, PackGirth = 1.35f, LeansWithin = 9.5f, WallowRound = 8f, StreetWorn = 2.3f, StreetWear = 0.92f;
+    public const float StrippedRound = 62f, TailHalf = 4.2f, NeckHalf = 4f, LairRound = 5f, PackCell = 2.5f, PackGirth = 1.35f, LeansWithin = 14f, WallowRound = 8f, StreetWorn = 2.3f, StreetWear = 0.92f;
     public const float NestClear = 2.8f, CampClear = 4.4f;
     public const float WoodRound = 56f, WoodApart = 7.2f, OpenFar = 135f, SeenFrom = 800f, EyeAtSea = 3.4f;
     public const int Leaning = 7, Felled = 6, WoodTries = 64;
@@ -68,7 +68,7 @@ public sealed class DinosaurIsle : IWildWood
             for (int k = 0; k < ways.places.Count; k++)
                 foreach (var spot in ways.places[k].spots)
                 {
-                    Street(planted, spot.toPlace, HerdWays.StreetHalf, StreetWorn * 0.8f);
+                    foreach (var line in spot.Lines) Street(planted, line, HerdWays.StreetHalf, StreetWorn * 0.7f);
                     planted.Add(spot.at - spot.facing * HerdWays.TailReach, spot.at + spot.facing * 9f, TailHalf);
                 }
             planted.rounds.Add(new PlantedIsland.Round { at = ways.places[0].at, reach = ways.stream ? 5f : WallowRound });

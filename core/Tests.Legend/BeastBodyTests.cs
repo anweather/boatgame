@@ -140,7 +140,7 @@ public class BeastBodyTests
     [Test]
     public void NobodyJumpsInAWholeDay()
     {
-        var isle = DinosaurTests.Isles[0];
+        var isle = DinosaurIsleTests.Raised(1).isle;
         double day = isle.range.WorldAt(4.0);
         for (int h = 0; h < isle.herds.Herds; h++)
             for (int m = isle.herds.HasCalf(h) ? -1 : 0; m < isle.herds.Count(h); m++)
@@ -153,14 +153,14 @@ public class BeastBodyTests
                 var feet = new Vector3[4];
                 for (double t = day; t < day + 1200.0; t += 0.1)
                 {
-                    acts.Act(At(t), t, 2f, calf ? LongNeckGaits.Calf : Gait.LongNeck, LongNecks.TurnOver * (calf ? 0.4f : 1f), 0.37f, calf ? LongNeckBody.CalfSize : 1f, isle.shape.Height, u => At(u).heading);
+                    acts.Act(At(t), t, 2f, calf ? LongNeckGaits.Calf : Gait.LongNeck, LongNecks.TurnOver * (calf ? 0.4f : 1f), 0.37f, calf ? LongNeckBody.CalfSize : 1f, p => isle.height(p), u => At(u).heading);
                     Vector3 now = acts.pose.Mouth, end = acts.pose.stands.Put(acts.pose.bones.posed[LongNeckBody.Tail + 9].at * acts.pose.size);
                     if (t > day)
                     {
                         string who = $"herd {h} member {m} at hour {(t - day) / 50.0:0.000} ({At(t).doing})";
                         Assert.Less((now - mouth).magnitude, 1.5f, who + ": its head");
                         Assert.Less((end - tail).magnitude, 1.5f, who + ": its tail");
-                        for (int f = 0; f < 4; f++) Assert.Less((acts.pose.stands.Put(acts.pose.foot[f] * acts.pose.size) - feet[f]).magnitude, 2.1f, who + $": its foot {f}");
+                        for (int f = 0; f < 4; f++) Assert.Less((acts.pose.stands.Put(acts.pose.foot[f] * acts.pose.size) - feet[f]).magnitude, 1.7f, who + $": its foot {f}");
                     }
                     (mouth, tail) = (now, end);
                     for (int f = 0; f < 4; f++) feet[f] = acts.pose.stands.Put(acts.pose.foot[f] * acts.pose.size);

@@ -20,7 +20,7 @@ public struct LongNeckAt
 
 public sealed class LongNecks
 {
-    public const float Tons = 80f, FootAcross = 1.1f, TurnOver = 9f, PoseSeconds = 12f, RiseSeconds = 16f, FeltFor = 0.45f, TreadsWithin = 0.8f, HuddleStorm = 0.45f, KeepsApart = 12f, HerdsApart = 75f, WatersApart = 95f;
+    public const float Tons = 80f, FootAcross = 1.1f, TurnOver = 10f, PoseSeconds = 12f, RiseSeconds = 16f, FeltFor = 0.45f, TreadsWithin = 0.8f, HuddleStorm = 0.45f, KeepsApart = 12f, HerdsApart = 75f, WatersApart = 95f;
     public const float NeckWalking = 0.42f, NeckLying = 0.18f, NeckDrinking = -0.5f, NeckBrowsing = 0.9f;
 
     sealed class Herd
@@ -67,7 +67,8 @@ public sealed class LongNecks
         {
             foreach (var way in h.ways.ways) best = Mathf.Min(best, HerdWays.Off(way, p));
             foreach (var place in h.ways.places)
-                foreach (var spot in place.spots) best = Mathf.Min(best, HerdWays.Off(spot.toPlace, p));
+                foreach (var spot in place.spots)
+                    foreach (var line in spot.Lines) best = Mathf.Min(best, HerdWays.Off(line, p));
         }
         return best;
     }

@@ -3,7 +3,7 @@ using UnityEngine;
 // What a long-neck's body does with where it is and what it is about (K44): the weight of a step goes into the hip that takes it and comes out along the neck half a second later and along the tail after that; it breathes, slowly, and blinks; standing it steps round with one foot at a time; browsing it reaches, takes a bough in its mouth, pulls, lets go and chews; drinking it sets its forefeet apart; it kneels in front first and then lets its hips down. All of it is a plain sum of the world's clock and the animal's own number, so every machine sees the same bite.
 public sealed class LongNeckActs
 {
-    public const float AnswerAfter = 0.5f, BiteEvery = 27f, ReachFor = 5f, PullFor = 3.4f, StepEvery = 3.4f, StepTakes = 1.1f, SplayAside = 1.75f, SplayDrop = 1.75f, Settled = 64f;
+    public const float AnswerAfter = 0.5f, BiteEvery = 27f, ReachFor = 5f, PullFor = 3.4f, StepEvery = 3.4f, StepTakes = 1.1f, SplayAside = 1.75f, SplayDrop = 1.75f, Settled = 64f, Reaches = 1.9f;
 
     public readonly LongNeckPose pose;
     public readonly bool calf;
@@ -116,7 +116,7 @@ public sealed class LongNeckActs
                     p.heel[f] = f < 2 ? 0f : 0.9f * tucked;
                 }
             }
-            float rest = ground(at);
+            float rest = Mathf.Clamp(ground(at), here - Reaches * size, here + Reaches * size);
             var world3 = new Vector3(at.x - a.at.x, rest + up - here, at.y - a.at.y);
             p.foot[f] = new Vector3(Vector3.Dot(world3, p.stands.x), world3.y - 0.05f * p.load[f] * size, Vector3.Dot(world3, p.stands.z)) / size;
             p.footTurn[f] = Mathf.DeltaAngle(turn * Mathf.Rad2Deg, Mathf.Atan2(way.x, way.y) * Mathf.Rad2Deg) * Mathf.Deg2Rad;
