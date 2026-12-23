@@ -64,6 +64,11 @@ public class Lightning : MonoBehaviour
     readonly Dictionary<long, long> seen = new();
     long seenSpell;
     readonly Vector3[] path = new Vector3[18];
+    Vector3[] forkedMain;
+    Vector3[][] forkedBranches;
+    float[] forkedBright;
+    int forkedCount;
+    LineRenderer[] branchLines;
 
     static readonly int FlashColorId = Shader.PropertyToID("_FlashColor"), FlashPlaceId = Shader.PropertyToID("_FlashPlace"),
         SeaFlashId = Shader.PropertyToID("_SeaFlash"), SeaFlashAtId = Shader.PropertyToID("_SeaFlashAt"),
@@ -90,18 +95,36 @@ public class Lightning : MonoBehaviour
         if (boltShader != null)
         {
             boltMaterial = new Material(boltShader) { hideFlags = HideFlags.DontSave };
-            var boltGo = new GameObject("Lightning bolt") { hideFlags = HideFlags.DontSave };
-            boltGo.transform.SetParent(transform, false);
-            bolt = boltGo.AddComponent<LineRenderer>();
-            bolt.sharedMaterial = boltMaterial;
-            bolt.useWorldSpace = true;
-            bolt.positionCount = path.Length;
-            bolt.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            bolt.receiveShadows = false;
-            bolt.alignment = LineAlignment.View;
-            bolt.textureMode = LineTextureMode.Stretch;
-            bolt.enabled = false;
+            bolt = BoltLine("Lightning bolt", BoltShape.On ? BoltShape.MainPoints : path.Length);
+            if (BoltShape.On)
+            {
+                forkedMain = new Vector3[BoltShape.MainPoints];
+                forkedBranches = BoltShape.NewBranches();
+                forkedBright = new float[BoltShape.MostBranches];
+                branchLines = new LineRenderer[BoltShape.MostBranches];
+                for (int b = 0; b < branchLines.Length; b++)
+                {
+                    branchLines[b] = BoltLine("Lightning branch " + b, BoltShape.BranchPoints);
+                    branchLines[b].widthCurve = AnimationCurve.Linear(0f, 1f, 1f, BoltShape.BranchTipWide);
+                }
+            }
         }
+    }
+
+    LineRenderer BoltLine(string name, int points)
+    {
+        var go = new GameObject(name) { hideFlags = HideFlags.DontSave };
+        go.transform.SetParent(transform, false);
+        var line = go.AddComponent<LineRenderer>();
+        line.sharedMaterial = boltMaterial;
+        line.useWorldSpace = true;
+        line.positionCount = points;
+        line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        line.receiveShadows = false;
+        line.alignment = LineAlignment.View;
+        line.textureMode = LineTextureMode.Stretch;
+        line.enabled = false;
+        return line;
     }
 
     void OnDisable()
@@ -116,6 +139,14 @@ public class Lightning : MonoBehaviour
                 if (Application.isPlaying) Destroy(o);
                 else DestroyImmediate(o);
             }
+        if (branchLines != null)
+            foreach (var line in branchLines)
+                if (line != null)
+                {
+                    if (Application.isPlaying) Destroy(line.gameObject);
+                    else DestroyImmediate(line.gameObject);
+                }
+        branchLines = null;
     }
 
     void Update()
@@ -129,7 +160,7 @@ public class Lightning : MonoBehaviour
         long spellNow = (long)System.Math.Floor(now / spell);
         seenSpell = spellNow;
 
-        float bright = 0f, flicker = 0f, atFlash = 0f;
+        float bright = 0f, flicker = 0f, atFlash = 0f, firstStroke = 0f;
         Vector3 place = Vector3.zero;
         bool strike = false;
         int strikeKey = 0;
@@ -164,6 +195,7 @@ public class Lightning : MonoBehaviour
                 bright = here;
                 atFlash = f * Mathf.Lerp(0.5f, 1f, storm.storm);
                 flicker = f;
+                firstStroke = BoltShape.FirstStroke(s);
                 place = where;
                 strike = toSea;
                 strikeKey = storm.key;
@@ -198,6 +230,7 @@ public class Lightning : MonoBehaviour
             bright = here;
             atFlash = f;
             flicker = f;
+            firstStroke = BoltShape.FirstStroke(s);
             place = k.head;
             strike = true;
             charmBolt = c;
@@ -209,6 +242,7 @@ public class Lightning : MonoBehaviour
             bright = held.strength / (1f + d * d / (reach * reach));
             atFlash = held.strength;
             flicker = held.strength;
+            firstStroke = held.strength;
             place = held.place;
             strike = held.strike;
             strikeKey = 0;
@@ -241,12 +275,8 @@ public class Lightning : MonoBehaviour
             {
                 var k = called[charmBolt];
                 long key = (long)System.Math.Floor(k.at * 60.0);
-                for (int i = 0; i < path.Length; i++)
-                {
-                    float t = i / (path.Length - 1f), wander = Mathf.Sin(t * Mathf.PI) * (k.head.y - k.foot.y) * 0.12f;
-                    path[i] = Vector3.Lerp(k.head, k.foot, t) + new Vector3(Unit(sky.seed, -7, key, 10 + i) - 0.5f, 0f, Unit(sky.seed, -7, key, 40 + i) - 0.5f) * wander;
-                }
-                bolt.SetPositions(path);
+                if (BoltShape.On) Forked(sky.seed, -7, key, k.head, k.foot);
+                else bolt.SetPositions(BoltShape.Wandered(sky.seed, -7, key, k.head, k.foot, k.head.y - k.foot.y, 0.12f, path));
                 bolt.widthMultiplier = Mathf.Max(0.8f, Vector3.Distance(k.foot, eye) * 0.006f);
                 bolt.startColor = bolt.endColor = new Color(1f, 1f, 1f, flicker);
                 CalledFoot = k.foot;
@@ -255,16 +285,13 @@ public class Lightning : MonoBehaviour
             {
                 var foot = StrikeFoot(sky, strikeKey, strikeSpell, place);
                 var head = new Vector3(place.x, sky.cloudBase + 150f, place.z);
-                for (int i = 0; i < path.Length; i++)
-                {
-                    float t = i / (path.Length - 1f), wander = Mathf.Sin(t * Mathf.PI) * 130f;
-                    path[i] = Vector3.Lerp(head, foot, t) + new Vector3(Unit(sky.seed, strikeKey, strikeSpell, 10 + i) - 0.5f, 0f, Unit(sky.seed, strikeKey, strikeSpell, 40 + i) - 0.5f) * wander;
-                }
-                bolt.SetPositions(path);
+                if (BoltShape.On) Forked(sky.seed, strikeKey, strikeSpell, head, foot);
+                else bolt.SetPositions(BoltShape.Wandered(sky.seed, strikeKey, strikeSpell, head, foot, 130f, 1f, path));
                 float distance = Vector3.Distance(foot, eye);
                 bolt.widthMultiplier = Mathf.Max(5f, distance * 0.006f);
                 bolt.startColor = bolt.endColor = new Color(1f, 1f, 1f, flicker);
             }
+            if (branchLines != null) LightBranches(firstStroke);
         }
 
         for (int i = coming.Count - 1; i >= 0; i--)
@@ -277,6 +304,27 @@ public class Lightning : MonoBehaviour
             coming.RemoveAt(i);
         }
         if (seen.Count > 2000) ForgetOldFlashes();
+    }
+
+    void Forked(int seed, int key, long n, Vector3 head, Vector3 foot)
+    {
+        forkedCount = BoltShape.Make(seed, key, n, head, foot, forkedMain, forkedBranches, forkedBright);
+        bolt.SetPositions(forkedMain);
+    }
+
+    void LightBranches(float firstStroke)
+    {
+        for (int b = 0; b < branchLines.Length; b++)
+        {
+            var line = branchLines[b];
+            float lit = b < forkedCount ? Mathf.Min(firstStroke, 1f) * forkedBright[b] : 0f;
+            line.enabled = bolt.enabled && lit > 0.01f;
+            if (!line.enabled) continue;
+            line.SetPositions(forkedBranches[b]);
+            line.widthMultiplier = bolt.widthMultiplier * forkedBright[b];
+            line.startColor = new Color(1f, 1f, 1f, lit);
+            line.endColor = new Color(1f, 1f, 1f, lit * BoltShape.BranchTipLit);
+        }
     }
 
     readonly List<long> forgotten = new();

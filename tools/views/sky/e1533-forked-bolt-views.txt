@@ -1,0 +1,8 @@
+# #1533: a forked bolt (-bolt-forked) beside today's one wandering line. From the sea 300 m off the dock, a strike on the sea held at full strength 1 and 3 km off to the west and 8 km off to the south-south-west (clear of the forest island) under a great storm (0.9) held there, at dusk and at night. Take them with and without --game -bolt-forked. Seed 1.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+bolt-1km-dusk    19.2  sea:300,1.7  270  24  70  humidity=0.3,storm=1@270:0.9,bolt=1@270  - -
+bolt-1km-night   21    sea:300,1.7  270  24  70  humidity=0.3,storm=1@270:0.9,bolt=1@270  - -
+bolt-3km-dusk    19.2  sea:300,1.7  270  12  60  humidity=0.3,storm=3@270:0.9,bolt=3@270  - -
+bolt-3km-night   21    sea:300,1.7  270  12  60  humidity=0.3,storm=3@270:0.9,bolt=3@270  - -
+bolt-8km-dusk    19.2  sea:300,1.7  200  5   40  humidity=0.3,storm=8@200:0.9,bolt=8@200  - -
+bolt-8km-night   21    sea:300,1.7  200  5   40  humidity=0.3,storm=8@200:0.9,bolt=8@200  - -
