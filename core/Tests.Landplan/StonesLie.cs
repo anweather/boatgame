@@ -68,7 +68,7 @@ public sealed class StonesLie
         var feet = new List<Vector2>();
         void Ask(float x, float z, float low, float top)
         {
-            float under = bed(x, z, top + 0.2f);
+            float under = bed(x, z, Mathf.Max(top, s.at.y + 1.6f * s.round) + 0.2f);
             foreach (var o in beside)
                 if (o.Over(x, z, out float l, out float high) && l < low + 0.1f) under = Mathf.Max(under, high);
             if (under > low - Touches) feet.Add(new Vector2(x - s.at.x, z - s.at.z));

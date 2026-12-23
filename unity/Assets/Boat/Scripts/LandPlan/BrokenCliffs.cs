@@ -68,6 +68,14 @@ public struct KeptHere
 
     public bool Any => count > 0;
 
+    public bool Propped(float ground, float y)
+    {
+        if (y > ground || ground - y > PropTo) return false;
+        for (int k = 0; k < count; k++)
+            if (!this[k].tree && (this[k].propped || ground - y <= Plate) && this[k].smooth < 0.2f && Mathf.Abs(this[k].y - ground) < 1.6f) return true;
+        return false;
+    }
+
     public float Holds(float y) => Holds(y, out _);
 
     public bool Firm(float ground, float y)
@@ -189,6 +197,7 @@ public sealed class BrokenCliffs
         if (holes == 0) return;
         if (keeps != null) SeeToKept(keeps);
         FillPits();
+        Hold(CliffKey.CellOf(CliffKey.Feet)).Settle(BrokenSkin.Chunks(this, CliffKey.CellOf(CliffKey.Feet)));
     }
 
     const float TreePlate = 9f, WayPlate = 24f, PlateOver = 0.5f;
@@ -1220,7 +1229,7 @@ public sealed class BrokenCliffs
 
     const float Undercut = 12f;
 
-    bool Holding(float x, float y, float z, Seen seen) => Holding(Hold(CliffKey.CellOf(CliffKey.Feet)), x, y, z, seen.Broadly);
+    bool Holding(float x, float y, float z, Seen seen) => Spare(x, z, seen).Propped(Drawn(x, z), y - 0.1f) || Holding(Hold(CliffKey.CellOf(CliffKey.Feet)), x, y, z, seen.Broadly);
 
     static bool Holding(CliffHold hold, float x, float y, float z, Seen seen)
     {
