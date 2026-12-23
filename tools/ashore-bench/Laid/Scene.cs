@@ -17,6 +17,7 @@ public static class Scene
         public RaisedIsland island;
         public List<Stand> stands;
         public Func<string, (Vector3 eye, Vector3 at)> eyes;
+        public Eyes own;
         public string kind;
     }
 
@@ -36,8 +37,8 @@ public static class Scene
         double made = clock.Elapsed.TotalSeconds;
         var growth = IslandGrowth.For(ground.shape, sites, seed, GroundLayers.WeatherFrom(seed), ground);
         var stands = Stands.Today(island);
-        var eyes = new Eyes(plan, growth, island, stands);
-        Written(folder, seed, new Subject { plan = plan, island = island, stands = stands, eyes = eyes.Of, kind = ground.shape.recipe.biome.id }, asked, view, clock, made);
+        var eyes = new Eyes(plan, growth, island, stands, view.sunWay);
+        Written(folder, seed, new Subject { plan = plan, island = island, stands = stands, eyes = eyes.Of, own = eyes, kind = ground.shape.recipe.biome.id }, asked, view, clock, made);
     }
 
     public static void Written(string folder, int seed, Subject of, string[] asked, View view, System.Diagnostics.Stopwatch clock, double made)
@@ -118,6 +119,8 @@ public static class Scene
         var grown = GrownGroundLook.Of(plan);
         Global("_GrownLook", grown.x, grown.y, grown.z, grown.w);
         Global("_MadeLook", plan.made != null ? 1f : 0f);
+        var leaf = LeafLight.Shown(view.leaf, view.sunUp);
+        Global("_LeafLight", leaf.x, leaf.y, leaf.z, leaf.w);
         var sway = SwayPlan.At(view.clock, view.wind);
         Global("_SwayBend", sway.Bend.x, sway.Bend.y, sway.Bend.z, 0f);
         Global("_SwayFlap", sway.Flap.x, sway.Flap.y, 0f, 0f);
@@ -134,6 +137,7 @@ public static class Scene
         foreach (var (stand, s) in stands.Select((x, i) => (x, i)))
             for (int l = 0; l < stand.levels.Count; l++)
             {
+                var crown = LeafGrowth.Of(stand.levels[0].shape, stand.leaves.lets, stand.leaves.wax, stand.leaves.twoFaced);
                 var shape = stand.levels[l].shape;
                 var v = new List<float>(shape.verts.Count * 18);
                 var unders = shape.Unders();
@@ -146,11 +150,11 @@ public static class Scene
                 }
                 Bytes.Write(Path.Combine(folder, $"shape-{s}-{l}.bin"), v);
                 Bytes.Write(Path.Combine(folder, $"shape-{s}-{l}-tris.bin"), shape.tris);
-                shapes.Add($"{{\"id\":\"{s}-{l}\",\"name\":\"{stand.name}\",\"tris\":{shape.tris.Count},\"tint\":{N(stand.tint.x, stand.tint.y, stand.tint.z, stand.tint.w)},\"undersides\":{stand.undersides.ToString(Inv)},\"foot\":{stand.foot.ToString(Inv)},\"alike\":{(stand.alike ? 1 : 0)},\"shadow\":{(stand.shadow ? "true" : "false")}}}");
+                shapes.Add($"{{\"id\":\"{s}-{l}\",\"name\":\"{stand.name}\",\"tris\":{shape.tris.Count},\"tint\":{N(stand.tint.x, stand.tint.y, stand.tint.z, stand.tint.w)},\"undersides\":{stand.undersides.ToString(Inv)},\"foot\":{stand.foot.ToString(Inv)},\"crown\":{N(crown.at.x, crown.at.y, crown.at.z, crown.at.w)},\"lets\":{N(crown.lets.x, crown.lets.y, crown.lets.z, crown.lets.w)},\"alike\":{(stand.alike ? 1 : 0)},\"shadow\":{(stand.shadow ? "true" : "false")}}}");
             }
 
         var seen = new List<string>();
-        var animals = view.animals != null ? new Animals(plan, island, seed, view, eyes) : null;
+        var animals = view.animals != null ? new Animals(plan, island, seed, view, of.own) : null;
         foreach (var name in asked)
         for (int frame = 0; frame < view.film; frame++)
         {
@@ -204,7 +208,7 @@ public static class Scene
             {
                 Vector3 a = patch.verts[k], b = patch.normals[k];
                 Color c = patch.colors[k];
-                var m = patch.looks[k];
+                var m = patch.looks != null && patch.looks.Length > k ? patch.looks[k] : Vector4.zero;
                 blades.AddRange(new[] { a.x, a.y, a.z, b.x, b.y, b.z, c.r, c.g, c.b, c.a, m.x, m.y, m.z, m.w });
             }
             Bytes.Write(Path.Combine(folder, id + "-grass.bin"), blades);

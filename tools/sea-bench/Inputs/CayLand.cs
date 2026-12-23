@@ -102,7 +102,7 @@ public static class CayLand
         {
             void Person(int number, float x, float z, float turn, PlacePose pose)
             {
-                var skins = Body.Drawn(new PlacePerson(site + turned * new Vector3(x, thick * 0.5f, z), cay.Bearing(turn), pose, number), new Skins());
+                var skins = PersonBody.Drawn(new PlacePerson(site + turned * new Vector3(x, thick * 0.5f, z), cay.Bearing(turn), pose, number), new PersonSkins());
                 foreach (var skin in skins.all.Values) lay(skin.vertices, skin.normals, _ => skin.colour.linear, skin.triangles, Vector3.zero, 2f);
             }
             if (stage == "afloat")

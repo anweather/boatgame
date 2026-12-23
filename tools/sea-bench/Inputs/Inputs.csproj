@@ -19,6 +19,5 @@
     <Compile Include="../../../unity/Assets/Boat/Scripts/Sea/Surf.cs" Link="Game/Surf.cs" />
     <Compile Include="../../../unity/Assets/Boat/Scripts/Sea/SurfPeriods.cs" Link="Game/SurfPeriods.cs" />
     <Compile Include="../../../unity/Assets/Boat/Scripts/Look/PalmShape.cs" Link="Game/PalmShape.cs" />
-    <Compile Include="../../kit-bench/Meshes/People.cs" Link="Bench/People.cs" />
   </ItemGroup>
 </Project>

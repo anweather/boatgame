@@ -78,6 +78,7 @@ Shader "Boat/Land"
         #include "../../World/Shaders/FireLight.hlsl"
         #include "../../World/Shaders/CanopyLight.hlsl"
         #include "../../World/Shaders/LowSun.hlsl"
+        #include "../../World/Shaders/LeafLight.hlsl"
 
         float _SeaLevel, _SeaUnder;
         TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
@@ -326,6 +327,8 @@ Shader "Boat/Land"
                 return o;
             }
 
+            static const float MeadowLets = 0.5;
+
             half4 Frag(Varyings input) : SV_Target
             {
                 #ifdef LOD_FADE_CROSSFADE
@@ -501,6 +504,16 @@ Shader "Boat/Land"
                 n = normalize(lerp(n + float3(troddenSlope.x, 0.0, troddenSlope.y), float3(0.0, 1.0, 0.0), troddenPool));
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 float sunHere = CloudShadow(p.xz);
+                half3 meadow = half3(0.0, 0.0, 0.0);
+                [branch] if (LeafLit() && LeafSeen(-input.fromEye, light.direction))
+                {
+                    float away = length(input.fromEye);
+                    float3 toEye = -input.fromEye / max(away, 1e-3);
+                    float grassy = max(green, saturate(input.made.a - 1.0)) * (1.0 - bare) * (1.0 - worn) * (1.0 - water) * (1.0 - layer.earth) * (1.0 - litter);
+                    half meadowLets = MeadowLets * grassy * smoothstep(_GrassSway.z, _GrassSway.w, away);
+                    half3 meadowSun = light.color * (light.shadowAttenuation * sunHere);
+                    meadow = LeafThrough(color, meadowSun, SampleSH(-toEye), toEye, toEye, light.direction, meadowLets, 1.0);
+                }
                 float deep = _SeaLevel - p.y;
                 if (_SeaUnder > 0.5 && deep > 0.0)
                 {
@@ -539,7 +552,7 @@ Shader "Boat/Land"
                     float3 toward = normalize(p - _WorldSpaceCameraPos);
                     return half4(lerp(UnderWater(toward, _EffectTime), color * lit, AirSeen(length(p - _WorldSpaceCameraPos))), 1.0);
                 }
-                return half4(Aired(DulledFar(color * lit + glint * max(sheen, cellSheen) + cellGlow, p, _MadeLook), p), 1.0);
+                return half4(Aired(DulledFar(color * lit + meadow + glint * max(sheen, cellSheen) + cellGlow, p, _MadeLook), p), 1.0);
             }
             ENDHLSL
         }

@@ -91,12 +91,14 @@ Shader "Boat/Palm Stand"
             #pragma multi_compile_fragment _ DEBUG_DISPLAY
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl"
+            #include "../../World/Shaders/LeafShadow.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
             #include "PalmSway.hlsl"
+            #include "PalmLeaf.hlsl"
             #include "PalmStand.hlsl"
 
-            Varyings PalmForwardVertex(PalmInput p)
+            Varyings PalmForwardVertex(PalmInput p, out float2 leaf : TEXCOORD12)
             {
                 PalmBegin(p.instanceID);
                 PalmCorner c = PalmPulled(p);
@@ -106,11 +108,12 @@ Shader "Boat/Palm Stand"
                 a.normalOS = c.normal;
                 a.tangentOS = float4(1.0, 0.0, 0.0, 1.0);
                 a.texcoord = c.uv;
+                leaf = PalmLeaf(c.position, c.sway, c.crown);
                 Varyings o = LitPassVertex(a);
                 return o;
             }
 
-            void PalmForwardFragment(Varyings input, out half4 outColor : SV_Target0
+            void PalmForwardFragment(Varyings input, float2 leaf : TEXCOORD12, out half4 outColor : SV_Target0
             #ifdef _WRITE_RENDERING_LAYERS
                 , out uint outRenderingLayers : SV_Target1
             #endif
@@ -123,6 +126,7 @@ Shader "Boat/Palm Stand"
                     , outRenderingLayers
             #endif
                 );
+                outColor.rgb += PalmLeafAdded(input.positionWS, input.normalWS, input.uv, leaf);
             }
             ENDHLSL
         }

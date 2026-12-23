@@ -242,6 +242,7 @@ public sealed partial class ForestStand
         }
         var block = blocks[slot] ??= new MaterialPropertyBlock();
         block.SetBuffer(TreesId, buffer);
+        LeafGrowthShown.Put(block, wholeShapes[slot % Kinds], LeafGrowth.Of((ForestTrees.Kind)(slot % Kinds)));
         var rp = new RenderParams(material) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
         Graphics.RenderMeshPrimitives(rp, mesh, 0, list.Count);
     }

@@ -53,6 +53,7 @@
     <GameModuleFile Include="$(Game)World/KeptGround.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/LadderWalk.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/LaneFaces.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/LeafLight.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/LowWork.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/NewSounds.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/PaceRecord.cs"                                  Module="world" />
@@ -362,6 +363,7 @@
     <GameModuleFile Include="$(Game)Kit/KitHidden.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitHome.cs"                                       Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitLeaf.cs"                                       Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/KitLeaves.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitMesh.cs"                                       Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitNoise.cs"                                      Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitPaintings.cs"                                  Module="kit" />
@@ -996,6 +998,7 @@
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesStrand.cs"                      Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesThorn.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesWarm.cs"                        Module="look" />
+    <GameModuleFile Include="$(Game)Look/LeafGrowth.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantBrush.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantBrushTurned.cs"                             Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantKit.cs"                                     Module="look" />

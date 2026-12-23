@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { Sequence, compile as compileSky, inputs, run, skyBegun, skyPasses, tools } from '../sky-bench/bench.mjs';
 import { camera, linearToRgb, passProgram, png, toneNumbers } from '../sky-bench/lib.mjs';
 import { basis, seenFrom, seenFromSun } from '../kit-bench/lib.mjs';
-import { ambientOf, options, shadowBox } from './lib.mjs';
+import { harmonicsOf, options, shadowBox } from './lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
@@ -56,22 +56,38 @@ export function compiled(t) {
   return reflects;
 }
 
+const lights = new Map();
+function lightFrom(sky) {
+  if (lights.has(sky.file)) return lights.get(sky.file);
+  const bytes = readFileSync(sky.file), px = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4);
+  const toward = ([x, y, z]) => {
+    const [ax, az] = [Math.abs(x), Math.abs(z)];
+    const [face, u, v] = y > Math.max(ax, az) ? [4, x / y, -z / y] : az >= ax ? [z > 0 ? 0 : 2, x / z, y / az] : [x > 0 ? 1 : 3, -z / x, y / ax];
+    const at = (t) => Math.min(FaceSize - 1, Math.max(0, Math.floor((t * 0.5 + 0.5) * FaceSize))), i = (at(-v) * FaceSize * 5 + face * FaceSize + at(u)) * 4;
+    return [px[i], px[i + 1], px[i + 2]];
+  };
+  const made = harmonicsOf(toward, { shade: sky.landShade, kept: (sky.landKept.length ? sky.landKept[0] : sky.landKept) > 0.5 });
+  lights.set(sky.file, made);
+  return made;
+}
+
 function laidIsland(t, o, folder) {
+  if (o.laid && existsSync(join(folder, 'scene.json'))) return JSON.parse(readFileSync(join(folder, 'scene.json'), 'utf8'));
   const dll = join(build, 'laid/ashorelaid.dll');
   const since = Math.max(newest(join(here, 'Laid')), newest(scripts), newest(join(root, 'core/UnityMath')));
   if (!existsSync(dll) || statSync(dll).mtimeMs < since) {
     run(t.dotnet, ['build', join(here, 'Laid'), '-c', 'Release', '-o', join(build, 'laid')], t.env);
     writeFileSync(dll, readFileSync(dll));
   }
-  run(t.dotnet, [dll, 'lay', folder, o.seed, o.key, o.eyes.join(','), '--fov', o.fov, '--aspect', o.size[0] / o.size[1], '--wind', o.wind, '--clock', o.clock, '--hour', o.hour, '--animals', o.animals || 'none', '--film', o.film || '1', '--crew', o.crew || 'none', ...(o.plants ? ['--plants'] : [])].map(String), t.env);
+  run(t.dotnet, [dll, 'lay', folder, o.seed, o.key, o.eyes.join(','), '--fov', o.fov, '--aspect', o.size[0] / o.size[1], '--wind', o.wind, '--clock', o.clock, '--hour', o.hour, '--animals', o.animals || 'none', '--leaf', o.leaf, '--sun-up', o.sun[1], '--sun-x', o.sun[0], '--sun-z', o.sun[2], '--film', o.film || '1', '--crew', o.crew || 'none', ...(o.plants ? ['--plants'] : [])].map(String), t.env);
   return JSON.parse(readFileSync(join(folder, 'scene.json'), 'utf8'));
 }
 
 export function skyOf(t, o) {
-  const name = `h${o.hour}-${(o.weather || 'own').replace(/[^a-z0-9.]+/gi, '_')}`, kept = join(build, 'skies', name);
+  const name = `h${o.hour}-${(o.weather || 'own').replace(/[^a-z0-9.]+/gi, '_')}${o.looks ? `-${o.looks.replace(/[^a-z0-9]+/gi, '_')}` : ''}`, kept = join(build, 'skies', name);
   if (existsSync(join(kept, 'light.json'))) return { file: join(kept, 'faces.f32'), ...JSON.parse(readFileSync(join(kept, 'light.json'), 'utf8')) };
   mkdirSync(kept, { recursive: true });
-  const folder = inputs(t, { seed: 1, world: '2400', hour: o.hour, x: '0', z: '0', eye: '1.7', weather: o.weather, looks: '', month: '' });
+  const folder = inputs(t, { seed: 1, world: '2400', hour: o.hour, x: '0', z: '0', eye: '1.7', weather: o.weather, looks: o.looks, month: o.month ?? '' });
   const given = JSON.parse(readFileSync(join(folder, 'inputs.json'), 'utf8'));
   const reflects = compileSky(t);
   const seq = skyBegun(new Sequence(join(kept, 'run'), join(here, '../sky-bench/build')), given.textures, folder);
@@ -88,7 +104,7 @@ export function skyOf(t, o) {
     for (let y = 0; y < FaceSize; y++) all.set(px.subarray(y * FaceSize * 4, (y + 1) * FaceSize * 4), (y * FaceSize * 5 + i * FaceSize) * 4);
   });
   const g = given.globals;
-  const light = { sun: g._SunDirection, sunLight: g._SunColor, top: g._AmbientTop, bottom: g._AmbientBottom, haze: g._FarHaze, fog: g.unity_FogColor, dim: g._SunDim };
+  const light = { sun: g._SunDirection, sunLight: g._SunColor, top: g._AmbientTop, bottom: g._AmbientBottom, haze: g._FarHaze, fog: g.unity_FogColor, dim: g._SunDim, landSun: g._LandSun, lowSun: g._LowSun, landShade: g._LandShade, landKept: g._LandShadeKept, trueSun: g._TrueSun };
   writeFileSync(join(kept, 'faces.f32'), Buffer.from(all.buffer));
   writeFileSync(join(kept, 'light.json'), JSON.stringify(light));
   rmSync(join(kept, 'run'), { recursive: true });
@@ -121,18 +137,18 @@ class Pictures extends Sequence {
 }
 
 export function draw(o) {
-  const folder = join(build, `run-${process.pid}-${o.key}`);
+  const folder = o.laid ?? join(build, `run-${process.pid}-${o.key}`);
   mkdirSync(folder, { recursive: true });
   try {
     return drawn(o, folder);
   } finally {
-    if (o.keep) console.log(`ashore-bench: the run is kept in ${folder}`);
+    if (o.keep || o.laid) console.log(`ashore-bench: the run is kept in ${folder}`);
     else rmSync(folder, { recursive: true });
   }
 }
 
 function drawn(o, folder) {
-  const began = Date.now(), t = tools(), reflects = compiled(t), sky = skyOf(t, o), scene = laidIsland(t, o, folder), laid = Date.now();
+  const began = Date.now(), t = tools(), reflects = compiled(t), sky = skyOf(t, o), scene = laidIsland(t, { ...o, sun: sky.trueSun }, folder), laid = Date.now();
   const seq = new Pictures(folder);
   const texture = (name, width, height, filter, more) => seq.texture(name, { dims: 2, width, height, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter, ...more });
   texture('black', 1, 1, 'nearest', { data: new Float32Array(4) });
@@ -152,42 +168,45 @@ function drawn(o, folder) {
   const tone = toneNumbers(readFileSync(join(scripts, 'Sky/ToneCurve.cs'), 'utf8'));
   const steady = {
     ...scene.globals, _Air: [1 / 40000, 0, 0, 0], _FarHaze: sky.haze, unity_FogColor: sky.fog, _WorldShape: [0, 0, 0, 0], _GroundShade: 0, _SeaLevel: 0, _SeaUnder: 0, _SeaGusts: 0,
-    _WetSandLook: [1, 1, 0, 0], _BenchSunWay: [...sky.sun, 0], _BenchSunLight: [...sky.sunLight.map((c) => c * (sky.dim?.[0] ?? 1) * Math.min(1, Math.max(0, sky.sun[1] / 0.04))), 1], ...ambientOf(sky), _Porous: 1, ...o.sets,
+    _WetSandLook: [1, 1, 0, 0], _BenchSunWay: [...sky.sun, 0], _BenchSunLight: [...sky.landSun, 1], _BenchHarmonics: lightFrom(sky).flat(), _BenchSkyMean: lightFrom(sky)[0], _LowSun: sky.lowSun, _Porous: 1, ...o.sets,
   };
+  if (o.beside) scene.eyes = scene.eyes.flatMap((e) => [{ ...e, name: `${e.name}-was`, shown: `${e.id}was`, lit: { _LeafLight: [0, 0, 0, 0] } }, { ...e, name: `${e.name}-now`, shown: `${e.id}now` }]);
   for (const e of scene.eyes) {
+    e.shown ??= e.id;
     const view = { eye: e.eye, at: e.at, fov: o.fov, width: w, height: h, near: 0.08 }, seen = seenFrom(view), { forward, right, up } = basis(e.eye, e.at);
     const [lo, hi] = shadowBox(e.eye, forward, ShadowTo), sun = seenFromSun(sky.sun, lo, hi, ShadowSize);
     const tall = Math.tan((o.fov * Math.PI) / 360), wide = (tall * w) / h;
     const eye = {
-      ...steady, unity_MatrixVP: seen.clip, _WorldSpaceCameraPos: e.eye, _ScreenParams: [w, h, 1 + 1 / w, 1 + 1 / h], _BenchToShadow: sun.map, _BenchShadowTo: [ShadowFrom, ShadowTo, 1 / ShadowSize, 1.5 * sun.texel / (hi[0] - lo[0])],
+      ...steady, ...e.lit, unity_MatrixVP: seen.clip, _WorldSpaceCameraPos: e.eye, _ScreenParams: [w, h, 1 + 1 / w, 1 + 1 / h], _BenchToShadow: sun.map, _BenchShadowTo: [ShadowFrom, ShadowTo, 1 / ShadowSize, 1.5 * sun.texel / (hi[0] - lo[0])],
       _BenchForward: [...forward, 0], _BenchRight: [...right.map((v) => v * wide), 0], _BenchUp: [...up.map((v) => v * tall), 0],
     };
     const cast = { ...eye, unity_MatrixVP: sun.clip, _LightDirection: sky.sun };
     const images = { ...maps, _BenchShadow: 'shadow' };
-    seq.lines.push(`mesh ${e.id}sea ${e.id}-sea.bin ${e.id}-sea-tris.bin 3,1`);
-    if (e.ashore) seq.lines.push(`mesh ${e.id}ashore ${e.id}-ashore.bin ${e.id}-ashore-tris.bin 3,3,4`);
-    if (e.grass) seq.lines.push(`mesh ${e.id}grass ${e.id}-grass.bin ${e.id}-grass-tris.bin 3,3,4,4`);
-    for (const d of e.drawn) seq.lines.push(`places ${e.id}-${d.shape} ${e.id}-${d.shape}.places`);
+    const first = !e.shown.endsWith('now');
+    if (first) seq.lines.push(`mesh ${e.id}sea ${e.id}-sea.bin ${e.id}-sea-tris.bin 3,1`);
+    if (first && e.ashore) seq.lines.push(`mesh ${e.id}ashore ${e.id}-ashore.bin ${e.id}-ashore-tris.bin 3,3,4`);
+    if (first && e.grass) seq.lines.push(`mesh ${e.id}grass ${e.id}-grass.bin ${e.id}-grass-tris.bin 3,3,4,4`);
+    for (const d of first ? e.drawn : []) seq.lines.push(`places ${e.id}-${d.shape} ${e.id}-${d.shape}.places`);
     const things = e.drawn.map((d) => ({ s: shapes[d.shape], draw: { mesh: `shape${d.shape}`, count: shapes[d.shape].tris, instances: d.count }, places: `${e.id}-${d.shape}` }));
     if (!e.far) seq.step('landshadow', reflects, { globals: cast, images, depth: 'shadow', wipe: [['shadow', [0, 0, 0, 0]]], draw: { mesh: 'ground', count: scene.groundCount } });
-    for (const x of things) if (x.s.shadow) seq.step('treeshadow', reflects, { globals: cast, images, places: x.places, depth: 'shadow', draw: x.draw });
+    for (const x of things) if (x.s.shadow) seq.step('treeshadow', reflects, { globals: { ...cast, _LeafLets: x.s.lets, _LeafCrown: x.s.crown }, images, places: x.places, depth: 'shadow', draw: x.draw });
     if (e.ashore) seq.step('ashoreshadow', reflects, { globals: cast, images, depth: 'shadow', draw: { mesh: `${e.id}ashore`, count: e.ashore } });
     seq.step('sky', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', wipe: [['lit', [0, 0, 0, 1]], ['deep', [0, 0, 0, 0]]] });
     seq.step('sea', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}sea`, count: e.sea } });
     if (!e.far) seq.step('land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', count: scene.groundCount } });
     if (scene.stonesCount && !e.far) seq.step('land', reflects, { globals: { ...eye, _MadeLook: 0, _PathStonesHere: 1 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', first: scene.groundCount, count: scene.stonesCount } });
-    for (const x of things) seq.step('tree', reflects, { globals: { ...eye, _FootLight: x.s.foot, _Tint: x.s.tint, _Undersides: x.s.undersides, _LitAlike: x.s.alike }, images, places: x.places, outputs: ['lit'], depth: 'deep', draw: x.draw });
+    for (const x of things) seq.step('tree', reflects, { globals: { ...eye, _FootLight: x.s.foot, _Tint: x.s.tint, _Undersides: x.s.undersides, _LitAlike: x.s.alike, _LeafLets: x.s.lets, _LeafCrown: x.s.crown }, images, places: x.places, outputs: ['lit'], depth: 'deep', draw: x.draw });
     if (e.ashore) seq.step('ashore', reflects, { globals: { ...eye, _Shines: 7 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}ashore`, count: e.ashore } });
     if (e.grass && !e.far) for (let s = 1; s <= 8; s++) seq.step('grass', reflects, { globals: { ...eye, _GrassShell: s / 8, _GrassSlab: 1 / 8 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}grass`, count: e.grass } });
-    seq.target(`out-${e.id}`, ...o.size);
-    seq.step('tone', reflects, { globals: tone, images: { _BlitTexture: 'lit' }, outputs: [`out-${e.id}`] });
-    seq.lines.push(`save out-${e.id} ${e.id}.f32`);
+    seq.target(`out-${e.shown}`, ...o.size);
+    seq.step('tone', reflects, { globals: tone, images: { _BlitTexture: 'lit' }, outputs: [`out-${e.shown}`] });
+    seq.lines.push(`save out-${e.shown} ${e.shown}.f32`);
   }
   seq.run(t);
   mkdirSync(o.out, { recursive: true });
   const pictures = scene.eyes.map((e) => {
     const file = join(o.out, `${o.name ?? scene.biome}-${e.name.replace(/[^a-z0-9.]+/gi, '_')}.png`);
-    writeFileSync(file, png(...o.size, linearToRgb(seq.read(`${e.id}.f32`), ...o.size)));
+    writeFileSync(file, png(...o.size, linearToRgb(seq.read(`${e.shown}.f32`), ...o.size)));
     return { eye: e.name, file, stands: e.eye.map((v) => Number(v.toFixed(1))), triangles: { near: e.triangles[0], middle: e.triangles[1], far: e.triangles[2] }, dear: e.dear };
   });
   const report = { biome: scene.biome, seed: o.seed, key: o.key, plants: o.plants, stands: scene.stands, pictures, unset: [...seq.unset].sort(), seconds: { laid: (laid - began) / 1000, all: (Date.now() - began) / 1000, made: scene.made } };

@@ -1,4 +1,4 @@
-// The parts of URP's lighting the land's, the grass's and the trees' passes call, written small: the sun with its shadow map (one map round the eye, faded out where the game's shadows end) and the sky's light from three colours, from above, level and below.
+// The parts of URP's lighting the land's, the grass's and the trees' passes call, written small: the sun with its shadow map (one map round the eye, faded out where the game's shadows end) and the sky's light from the nine numbers a colour the game gathers from its sky (SkyAmbient.cs), worked out by lib.mjs from the sky's own picture.
 #ifndef ASHORE_BENCH_LIGHTING
 #define ASHORE_BENCH_LIGHTING
 
@@ -11,7 +11,10 @@ struct Light
     uint layerMask;
 };
 
-float4 _BenchSunWay, _BenchSunLight, _BenchSkyMean, _BenchSkyRise, _BenchSkyBend, _BenchShadowTo;
+float4 _BenchSunWay, _BenchSunLight, _BenchSkyMean, _BenchShadowTo;
+float4 _BenchHarmonics[9];
+#define _MainLightPosition _BenchSunWay
+#define _MainLightColor _BenchSunLight
 float4x4 _BenchToShadow;
 TEXTURE2D(_BenchShadow);
 [[vk::binding(__COUNTER__ + 100)]] SamplerComparisonState sampler_BenchCompare;
@@ -45,7 +48,9 @@ Light GetMainLight(float4 at)
 
 half3 SampleSH(half3 n)
 {
-    return max(_BenchSkyMean.rgb + _BenchSkyRise.rgb * n.y + _BenchSkyBend.rgb * (1.5 * n.y * n.y - 0.5), 0.0);
+    float3 c = _BenchHarmonics[0].rgb + _BenchHarmonics[1].rgb * n.y + _BenchHarmonics[2].rgb * n.z + _BenchHarmonics[3].rgb * n.x;
+    c += _BenchHarmonics[4].rgb * (n.x * n.y) + _BenchHarmonics[5].rgb * (n.y * n.z) + _BenchHarmonics[6].rgb * (3.0 * n.z * n.z - 1.0) + _BenchHarmonics[7].rgb * (n.x * n.z) + _BenchHarmonics[8].rgb * (n.x * n.x - n.y * n.y);
+    return max(c, 0.0);
 }
 
 #endif

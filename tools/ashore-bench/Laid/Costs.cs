@@ -44,7 +44,7 @@ public static class Costs
         var ground = (MadeGround)into[0].made;
         var growth = IslandGrowth.For(ground.shape, source.SitesOf(seed, key), seed, GroundLayers.WeatherFrom(seed), ground);
         var stands = Stands.Today(island);
-        var eyes = new Eyes(into[0], growth, island, stands);
+        var eyes = new Eyes(into[0], growth, island, stands, new Vector3(-1f, 0f, 0f));
         var most = new float[4];
         foreach (string eye in new[] { "landing", "in100", "wood", "top", "far" })
         {
