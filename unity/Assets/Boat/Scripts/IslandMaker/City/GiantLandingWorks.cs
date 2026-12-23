@@ -473,7 +473,7 @@ public static class GiantLandingWorks
         s.PutAt(gang, new Vector3(GiantLanding.QuayFoot.x, 0f, 143f));
     }
 
-    static KitRecipe Boat(int number, bool up, bool sails, Func<Vector2, float> height, Vector2 at)
+    public static KitRecipe Boat(int number, bool up, bool sails, Func<Vector2, float> height, Vector2 at)
     {
         var r = Recipe(sails ? "a two-scale boat" : "a scale boat", 300 + number);
         var g = new Grown(r) { thrifty = true };
@@ -520,7 +520,7 @@ public static class GiantLandingWorks
         return r;
     }
 
-    static KitRecipe Stall(int number, Func<Vector2, float> height, Vector2 at, float turn)
+    public static KitRecipe Stall(int number, Func<Vector2, float> height, Vector2 at, float turn)
     {
         var r = Recipe("a hung stall", 500 + number);
         var g = new Grown(r) { thrifty = true };
@@ -596,7 +596,7 @@ public static class GiantLandingWorks
         }, (_, j) => j == 5 ? CityLooks.Slate : number % 3 == 0 ? CityLooks.Slate : CityLooks.Stockfish, true, true);
     }
 
-    static KitRecipe Crook(int number, float lean)
+    public static KitRecipe Crook(int number, float lean)
     {
         var r = Recipe("a pearl lamp", 700 + number);
         var g = new Grown(r) { thrifty = true };

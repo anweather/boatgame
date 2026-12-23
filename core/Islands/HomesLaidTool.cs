@@ -1,4 +1,4 @@
-// The island tool's `homes-laid <place key | seed island kind> [picture]`: one farmstead, hamlet or small village as the rules lay it: its houses and who lives in each, its landing, well, beds and odd thing, its reason, its faults, and a plan of it from above. `homes-laid all <from> <to> [people]`: every one of the worlds whose people have a hand, or all of them laid in one people's hand, and what went wrong. `homes-laid views <views.json> [place key ...]`: the kit bench's list of views for the places, each eye found by the same rule in every place: 300 m out, coming in, the landing, the middle, inside the first home, the odd thing, looking back, a kilometre off after dark.
+// The island tool's `homes-laid <place key | seed island kind> [picture]`: one farmstead, hamlet or small village as the rules lay it: its houses and who lives in each, its landing, well, beds and odd thing, its reason, its faults, and a plan of it from above. `homes-laid all <from> <to> [people]`: every one of the worlds whose people have a hand, one people's own (`only:<people>`), or all of them laid in one people's hand, and what went wrong. `homes-laid views <views.json> [place key ...]`: the kit bench's list of views for the places, each eye found by the same rule in every place: 300 m out, coming in, the landing, the middle, inside the first home, the odd thing, looking back, a kilometre off after dark.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,7 +11,7 @@ public static class HomesLaidTool
     public static int Run(string[] args)
     {
         if (args[1] == "views") return Views(args[2], args.Skip(3).ToArray());
-        if (args[1] == "all") return All(int.Parse(args[2]), int.Parse(args[3]), args.Length > 4 ? HomesHands.Of(args[4]) : null);
+        if (args[1] == "all") return All(int.Parse(args[2]), int.Parse(args[3]), args.Length > 4 && !args[4].StartsWith("only:") ? HomesHands.Of(args[4]) : null, args.Length > 4 && args[4].StartsWith("only:") ? args[4].Substring(5) : null);
         bool shown = args.Length < 4;
         var laid = shown ? IslandHomePlaces.Laid(args[1]) : HomesMaker.Lay(IslandHomes.Find(int.Parse(args[1]), int.Parse(args[2]), Enum.Parse<HomesKind>(args[3], true)));
         laid.Plan();
@@ -28,15 +28,17 @@ public static class HomesLaidTool
         return laid.faults.Count;
     }
 
-    static int All(int from, int to, HomesHand inHand)
+    static int All(int from, int to, HomesHand inHand, string only)
     {
         var all = new List<(IslandHome home, HomesLaid laid, string threw)>();
         for (int seed = from; seed <= to; seed++)
             Parallel.ForEach(IslandHomes.World(seed).placed, p =>
             {
+                var w = IslandHomes.World(seed).sites;
+                if (only != null && w.ThemeOf(IslandHomes.NearestCity(w, p.centre)).id != only) return;
                 foreach (var h in IslandHomes.On(seed, p))
                 {
-                    if (inHand == null && HomesHands.Of(h.people) == null) continue;
+                    if (inHand == null && HomesHands.Of(h.people) == null || only != null && h.people != only) continue;
                     HomesLaid laid = null;
                     string threw = null;
                     try
@@ -87,9 +89,11 @@ public static class HomesLaidTool
             var back = Best(laid, middle, 13f, 32f, near ? goal : null);
             View("6-looking-back", back, 1.9f, goal, 1.2f, 64f, new[] { "noon", "low" }, 420);
             View("7-a-kilometre-off", laid.landing + sea * 1000f, 4f, heart, 12f, 16f, new[] { "dusk" }, 1400);
-            float mid = main.lot.wide * 0.5f, deep = main.lot.deep - (main.lot.kit == CountryHulks.HullHouse ? CountryHulks.Bow : 0f);
-            views.Add($"  {{ \"name\": \"{key}-8-inside-door\", \"key\": \"{key}\", \"in\": \"{main.lot.called}\", \"eye\": [{N(mid - laid.hand.DoorOff(main) * 0.5f)}, 1.6, 1.75], \"at\": [{N(mid)}, 1.05, {N(deep * 0.75f)}], \"fov\": 78, \"light\": \"in\", \"reach\": 60 }}");
-            views.Add($"  {{ \"name\": \"{key}-8-inside-back\", \"key\": \"{key}\", \"in\": \"{main.lot.called}\", \"eye\": [{N(mid + 0.5f)}, 1.55, {N(Mathf.Min(deep - 1.1f, deep * 0.72f))}], \"at\": [{N(mid - 0.2f)}, 1.1, 1.2], \"fov\": 78, \"light\": \"in\", \"reach\": 60 }}");
+            var plan = laid.Plan().buildings[0];
+            var room = laid.hand.Kit.make(plan, p => -plan.floor + laid.level(CottageDress.Corner(plan) + plan.Across * p.x - plan.front * p.y)).storeys[0];
+            float x = (room.doors.Count > 0 ? room.doors[0].x : room.lo.x * 0.5f + room.hi.x * 0.5f), mid = (room.lo.x + room.hi.x) * 0.5f, z0 = room.lo.z, z1 = room.hi.z, floor = Mathf.Max(0f, room.lo.y);
+            views.Add($"  {{ \"name\": \"{key}-8-inside-door\", \"key\": \"{key}\", \"in\": \"{main.lot.called}\", \"eye\": [{N(x)}, {N(floor + 1.6f)}, {N(z0 + 0.45f)}], \"at\": [{N(mid)}, {N(floor + 1.0f)}, {N(z1 - 0.8f)}], \"fov\": 78, \"light\": \"in\", \"reach\": 60 }}");
+            views.Add($"  {{ \"name\": \"{key}-8-inside-back\", \"key\": \"{key}\", \"in\": \"{main.lot.called}\", \"eye\": [{N(mid + 0.4f)}, {N(floor + 1.55f)}, {N(z1 - 1f)}], \"at\": [{N(mid - 0.2f)}, {N(floor + 1.05f)}, {N(z0)}], \"fov\": 78, \"light\": \"in\", \"reach\": 60 }}");
         }
         string old = System.IO.File.ReadAllText(path);
         int cut = old.IndexOf("\"views\": [", StringComparison.Ordinal);

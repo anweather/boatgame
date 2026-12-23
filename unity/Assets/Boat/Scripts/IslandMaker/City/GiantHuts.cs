@@ -45,8 +45,12 @@ public static class GiantHuts
             return V(s.cx + x, Over(x, z) - under + 0.05f * Mathf.Sin(7f * a + 3f * v), z - notch * 2f);
         }
         g.Sheet(16, 18, (i, j) => On(i, j, 0f), (i, j) => j is 0 or 17 || i is 0 or 15 ? CityLooks.ScaleEdge : (j + Mathf.Abs(i - 8) / 3) % 4 == 0 ? CityLooks.OldScale : (j + i) % 7 == 2 ? GiantGrowth.WornScale : GiantGrowth.Scale);
-        g.within = true;
-        g.Sheet(16, 18, (i, j) => On(i, j, 0.07f), (_, j) => j % 5 == 0 ? CityLooks.OldWeed : CityLooks.ScaleInner, false, true);
+        bool Indoors(int i, int j) => (On(i, j, 0.07f) + On(i + 1, j + 1, 0.07f)) * 0.5f is var q && Mathf.Abs(q.x - s.cx) < half && q.z > s.z0 && q.z < s.z1;
+        foreach (bool within in new[] { true, false })
+        {
+            g.within = within;
+            g.Sheet(16, 18, (i, j) => On(i, j, 0.07f), (_, j) => j % 5 == 0 ? CityLooks.OldWeed : CityLooks.ScaleInner, false, true, (i, j) => Indoors(i, j) != within);
+        }
         g.within = false;
         foreach (float x in new[] { -half - 0.11f, half + 0.11f })
             foreach (float z in new[] { 0.35f, h.deep * 0.5f, h.deep - 0.2f })
@@ -85,8 +89,9 @@ public static class GiantHuts
         foreach (float side in new[] { -1f, 1f })
         {
             g.within = true;
-            foreach (bool turned in new[] { false, true }) g.Sheet(1, 6, (i, j) => V(s.cx + side * (half + 0.3f) * j / 6f, ridge - 0.07f - fall * (half + 0.3f) * j / 6f, Mathf.Lerp(0f, h.deep, i)), (_, j) => j % 2 == 0 ? CityLooks.DriedWeed : CityLooks.OldWeed, false, turned);
+            foreach (bool turned in new[] { false, true }) g.Sheet(1, 6, (i, j) => V(s.cx + side * half * j / 6f, ridge - 0.07f - fall * half * j / 6f, Mathf.Lerp(s.z0, s.z1, i)), (_, j) => j % 2 == 0 ? CityLooks.DriedWeed : CityLooks.OldWeed, false, turned);
             g.within = false;
+            foreach (bool turned in new[] { false, true }) g.Sheet(1, 6, (i, j) => V(s.cx + side * (half + 0.3f) * j / 6f, ridge - 0.045f - fall * (half + 0.3f) * j / 6f, Mathf.Lerp(0f, h.deep, i)), (_, j) => j % 2 == 0 ? CityLooks.DriedWeed : CityLooks.OldWeed, false, turned);
             g.Sheet(1, 6, (i, j) => V(s.cx + side * (half + 0.3f) * j / 6f, ridge - 0.02f - fall * (half + 0.3f) * j / 6f, Mathf.Lerp(0f, h.deep, i)), (_, _) => WornWeed, false, side < 0f);
             for (int row = 6; row >= 0; row--)
             {

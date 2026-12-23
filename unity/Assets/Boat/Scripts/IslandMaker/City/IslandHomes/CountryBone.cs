@@ -13,7 +13,7 @@ public sealed class CountryBone : HomesHand
     public override PersonDress Dress => PersonDress.Coat;
     public override string[] Cloths { get; } = { CityLooks.BoneHide, CityLooks.DarkHide, CityLooks.PaleHide, CityLooks.BoneHide, CityLooks.OldOchre, CityLooks.DarkHide };
     public override PlaceGlow[] Glows { get; } = { new(CityLooks.GutPane, 0.13f, 0.35f, ball: 0f, body: 0.4f), new(CityLooks.OilFlame, 0.34f), new(CityLooks.Ember, 0.15f), new(CityLooks.Glow, 0f, 0f), new(CityLooks.HomeFlameHigh, 0.94f, 0.5f, burns: true) };
-    public override PlaceKit Kit { get; } = new(CountryBoneKit.Kinds, CountryBoneKit.Make, CountryBoneKit.Said, CountryBoneKit.Features);
+    public override PlaceKit Kit { get; } = Kept(CountryBoneKit.Kinds, CountryBoneKit.Make);
 
     static readonly Dictionary<string, BoneHome> trades = new()
     {

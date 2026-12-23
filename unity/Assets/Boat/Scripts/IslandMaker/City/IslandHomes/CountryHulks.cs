@@ -19,7 +19,7 @@ public sealed class CountryHulks : HomesHand
     public override PersonDress Dress => PersonDress.Light;
     public override string[] Cloths { get; } = { CityLooks.OldSail, CityLooks.TanSail, CityLooks.Cloth, CityLooks.Madder, CityLooks.OldSail, CityLooks.DarkHide };
     public override PlaceGlow[] Glows { get; } = { new(CityLooks.OiledLamp, 0.5f), new(CityLooks.GutPane, 0.13f, 0.35f, ball: 0f, body: 0.4f), new(CityLooks.OilFlame, 0.34f), new(CityLooks.Ember, 0.15f), new(CityLooks.Glow, 0f, 0f), new(CityLooks.HomeFlameHigh, 0.94f, 0.5f, burns: true) };
-    public override PlaceKit Kit { get; } = new(Kinds, Make, b => $"{b.household.name}: {b.household.use}", b => new[] { b.household.use, b.wall });
+    public override PlaceKit Kit { get; } = Kept(Kinds, Make);
 
     static float U(int seed, int k, int salt) => HomesHands.U(seed, k, salt);
 

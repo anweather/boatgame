@@ -402,6 +402,48 @@ public sealed class KitRecipe
         return r;
     }
 
+    public KitRecipe Shifted(Vector3 by, string type, float wide, float deep)
+    {
+        var r = new KitRecipe(city, type, role, open, wide, deep, seed, variant) { floor = floor, fire = fire + by, sign = sign };
+        foreach (var l in Leaves) r.leaves.Add(l.Moved(by));
+        r.doorways = doorways;
+        r.shut = shut;
+        r.parts.AddRange(parts);
+        r.partLooks.AddRange(partLooks);
+        foreach (var (from, to) in new[] { (near, r.near), (block, r.block), (inside, r.inside), (within, r.within), (windows, r.windows), (glows, r.glows), (plain, r.plain) })
+            foreach (var s in from) to.Add(s.Moved(Quaternion.identity, by, s.part));
+        foreach (var g in grown)
+        {
+            for (int i = 0; i < g.vertices.Count; i++) g.vertices[i] += by;
+            r.grown.Add(g);
+        }
+        foreach (var c in canopies) r.canopies.Add(new KitCanopy(c.at + by, c.reach));
+        foreach (var s in storeys)
+        {
+            s.lo += by;
+            s.hi += by;
+            for (int i = 0; i < s.doors.Count; i++) s.doors[i] += by;
+            for (int i = 0; i < s.windows.Count; i++) s.windows[i] = (s.windows[i].at + by, s.windows[i].size, s.windows[i].look);
+            for (int i = 0; i < s.small.Count; i++) s.small[i] = (s.small[i].at + by, s.small[i].size, s.small[i].look);
+            for (int i = 0; i < s.stands.Count; i++) s.stands[i] = (s.stands[i].what, s.stands[i].at + by);
+            for (int i = 0; i < s.outline.Count; i++) s.outline[i] += new Vector2(by.x, by.z);
+            for (int i = 0; i < s.clear.Count; i++) s.clear[i] = Moved(s.clear[i], by);
+            s.fire += by;
+            s.lamp += by;
+            s.flame += by;
+            r.storeys.Add(s);
+        }
+        foreach (var (foot, head, w) in ladders) r.ladders.Add((foot + by, head + by, w));
+        foreach (var c in climbs) r.climbs.Add(new KitClimb(c.what, c.treads.ConvertAll(t => t + by)));
+        foreach (var k in rooms) r.rooms.Add(Moved(k, by));
+        foreach (var k in thresholds) r.thresholds.Add(Moved(k, by));
+        foreach (var d in doors) r.doors.Add(new KitDoor(d.at + by, d.wide, d.high));
+        foreach (var t in rests) r.rests.Add(new KitRest(t.at + by, t.facing, t.pose, t.takes, t.piece));
+        return r;
+    }
+
+    static KitRoom Moved(KitRoom k, Vector3 by) => new(k.lo + by, k.hi + by, k.walled, k.face + by.z, k.roof + by.y);
+
     public IEnumerable<KitSolid> All
     {
         get

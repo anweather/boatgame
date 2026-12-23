@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// A farmstead, a hamlet or a small village laid by rules on an island it has never seen (HomesMaker.Lay), in its people's hand (HomesHand): it finds where a boat lands, the driest gentle ground near the place the plan names for its middle, then sets the houses round a green, along a lane or in knots by twos and threes, the first with its back to the weather so the rest stand in its lee, every door reached on foot from the landing (over the island's own paths when the shore is far), the well low by the middle, a few beds of its own earth, and one odd thing on the height, by the shore or in the middle. What cannot be laid is said (faults). The same island always gives the same place.
+// A farmstead, a hamlet or a small village laid by rules on an island it has never seen (HomesMaker.Lay), in its people's hand (HomesHand): it finds where a boat lands, the driest gentle ground near the place the plan names for its middle, then sets the houses round a green, along a lane or in knots by twos and threes, the first with its back to the weather so the rest stand in its lee, every door reached on foot from the landing (over the island's own paths when the shore is far), the well low by the middle, a few beds of its own earth, and one odd thing on the height, by the shore or in the middle; over a farmstead that lies inland, one thing more on the brow of its hill, on the skyline as a boat sees it. What cannot be laid is said (faults). The same island always gives the same place.
 public enum HomesShape { Green, Lane, Knots }
 
 public sealed class HomesHouse
@@ -65,6 +65,7 @@ public sealed class HomesLaid
     public HomesHand hand;
     public HomesShape shape;
     public Vector2 middle, well, landing, seaward, oddAt;
+    public Vector2? browAt;
     public HomesOdd odd;
     public readonly List<HomesHouse> houses = new();
     public readonly List<HomesHouse> apart = new();
@@ -107,6 +108,11 @@ public sealed class HomesLaid
         var l = new HomesLaying(this, new GroundWorks((x, z) => ground.Height(x, z), (x, z) => GroundWorks.EarthStands, plan.Worked()));
         level = p => Mathf.Max(l.High(p), plan.DeckAt(p));
         hand.Lay(l);
+        if (browAt is { } brow && hand.Brow is { } top)
+        {
+            l.taken.Add((brow, top.reach, top.name, 0f));
+            l.Put(top.name, brow, HomesLaying.Heading(-seaward), top.make);
+        }
         plan.pieces.AddRange(l.pieces);
         spots.AddRange(l.taken.Where(t => t.what != ""));
         if (deck is { } d) plan.decks.Add(d);
@@ -165,7 +171,7 @@ public sealed class HomesMaker
             }
             if (best.faults.Count == 0) break;
         }
-        ground.kept = p => best.houses.Any(h => h.Outside(p) < 5f) || best.beds.Any(b => b.Outside(p) < 2.5f) || best.ToWays(p) < 2.2f || Vector2.Distance(p, best.middle) < 9f || Vector2.Distance(p, best.landing) < 9f || Vector2.Distance(p, best.oddAt) < 5f ? 1f : 0f;
+        ground.kept = p => best.houses.Any(h => h.Outside(p) < 5f) || best.beds.Any(b => b.Outside(p) < 2.5f) || best.ToWays(p) < 2.2f || Vector2.Distance(p, best.middle) < 9f || Vector2.Distance(p, best.landing) < 9f || Vector2.Distance(p, best.oddAt) < 5f || best.browAt is { } brow && Vector2.Distance(p, brow) < 26f ? 1f : 0f;
         return best;
     }
 
@@ -195,6 +201,7 @@ public sealed class HomesMaker
         Beds();
         Odd();
         Ways();
+        Brow();
         foreach (var h in laid.houses)
         {
             var door = h.Door(hand);
@@ -560,6 +567,37 @@ public sealed class HomesMaker
             if (g.Height(q.x, q.y) > Mathf.Lerp(top, 2f, t)) return false;
         }
         return true;
+    }
+
+    void Brow()
+    {
+        if (laid.byTheShore || hand.Brow is not { } top) return;
+        const float reach = 260f, step = 9f;
+        var eye = laid.landing + laid.seaward * 300f;
+        var high = new List<(Vector2 at, float up)>();
+        for (float z = -reach; z <= reach; z += step)
+            for (float x = -reach; x <= reach; x += step)
+            {
+                var p = laid.middle + new Vector2(x, z);
+                if (x * x + z * z > reach * reach || p.x < 4f || p.y < 4f || p.x > g.Size - 4f || p.y > g.Size - 4f || !Dry(p, 2f)) continue;
+                high.Add((p, g.Height(p.x, p.y)));
+            }
+        float best = float.MinValue;
+        foreach (var (p, up) in high.OrderByDescending(q => q.up / Vector2.Distance(q.at, eye)).Take(260))
+        {
+            if (laid.ToWays(p) < top.reach + 0.6f || laid.houses.Any(h => h.Outside(p) < 8f) || laid.beds.Any(b => b.Outside(p) < 3f) || Vector2.Distance(p, laid.oddAt) < 12f || TestGrounds.Slope(g, p.x, p.y) > 0.5f || !Seen(p, top.high)) continue;
+            float off = Vector2.Distance(p, eye), tall = (up + top.high - 2f) / off, behind = 0f;
+            for (float t = 8f; t < 400f; t += 12f)
+            {
+                var q = p + (p - eye) / off * t;
+                if (q.x < 0f || q.y < 0f || q.x > g.Size || q.y > g.Size) break;
+                behind = Mathf.Max(behind, (g.Height(q.x, q.y) - 2f) / (off + t));
+            }
+            float shown = Mathf.Clamp01((tall - behind) * off / (0.8f * top.high)), score = 9f * shown - Vector2.Distance(p, laid.middle) / 60f - Mathf.Abs(Vector2.Dot((p - laid.landing) / 90f, new Vector2(-laid.seaward.y, laid.seaward.x)));
+            if (score <= best) continue;
+            best = score;
+            laid.browAt = p;
+        }
     }
 
     void Odd()

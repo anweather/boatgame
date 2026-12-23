@@ -18,7 +18,7 @@ public sealed class CountryChalk : HomesHand
     public override PersonDress Dress => PersonDress.Coat;
     public override string[] Cloths { get; } = { CityLooks.Linen, CityLooks.BoneHide, CityLooks.Woad, CityLooks.OldOchre, CityLooks.Linen, CityLooks.DarkHide };
     public override PlaceGlow[] Glows { get; } = Array.Empty<PlaceGlow>();
-    public override PlaceKit Kit { get; } = new(Kinds, Make, b => $"{b.household.name}: {b.household.use}", b => new[] { b.household.use, b.wall });
+    public override PlaceKit Kit { get; } = Kept(Kinds, Make);
 
     static float U(int seed, int k, int salt) => HomesHands.U(seed, k, salt);
 
