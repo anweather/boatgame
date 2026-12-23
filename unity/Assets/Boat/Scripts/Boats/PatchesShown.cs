@@ -51,6 +51,8 @@ public class PatchesShown : MonoBehaviour
     float owed, nextWrite, nextEmit, nextSoak, nextLeak;
     FireHarm harmed;
     int[] hull;
+    SeaOverHoles seaOver;
+    Vector3[] seaFlow;
     bool[] isHull, nearBreak;
     int breaksSeen = -1;
     ParticleSystem spurt;
@@ -184,6 +186,7 @@ public class PatchesShown : MonoBehaviour
         tex = KitPatchCells.Cells(n, "Ship patches");
         Own();
         hull = BoatFire.HullOf(Set);
+        seaOver = new SeaOverHoles(Set, hull);
         isHull = new bool[Set.Count];
         nearBreak = new bool[Set.Count];
         foreach (int i in hull) isHull[i] = true;
@@ -367,7 +370,7 @@ public class PatchesShown : MonoBehaviour
         if (sea.Here && GameClock.Reached(nextLeak))
         {
             nextLeak = GameClock.Next(LeaksEvery);
-            Leak(sea);
+            Leak();
         }
         while (owed >= step && most-- > 0)
         {
@@ -387,17 +390,24 @@ public class PatchesShown : MonoBehaviour
 
     public bool MastDown(int m) => harmed != null && harmed.MastDown(m);
 
-    void Leak(ISea sea)
+    bool Holed(int i) => harmed != null ? harmed.Harms(i) : Set.Broken(i);
+
+    void SeaHeights(Vector3[] at, int n, float[] into)
+    {
+        if (seaFlow == null || seaFlow.Length < n) seaFlow = new Vector3[at.Length];
+        theSea.SampleMany(at, n, into, seaFlow);
+    }
+
+    void AskTheSea() => seaOver.Ask(GameClock.Now, Holed, transform.TransformPoint, SeaHeights);
+
+    void Leak()
     {
         using var cost = Cost.Of("PatchesShown.Leak");
         var harm = HarmOf();
         if (harm == null) return;
         harm.Watch();
-        harm.Harm(boat.Bilge, p =>
-        {
-            var w = transform.TransformPoint(p);
-            return p.y + sea.HeightAt(w) - w.y;
-        });
+        AskTheSea();
+        harm.HarmUnder(boat.Bilge, seaOver);
         (Holes, Leaks, LeakLitres) = (harm.Holes, harm.Leaks, harm.HoleLitres);
         if (LeakLitres > 0f && boat.Afloat.Resting) boat.Afloat.Stir();
     }
@@ -501,17 +511,15 @@ public class PatchesShown : MonoBehaviour
 
     void Spurt()
     {
-        var sea = theSea;
-        if (!sea.Here || breaksSeen <= 0 && (harmed == null || harmed.HullBurnt == 0)) return;
+        if (!theSea.Here || breaksSeen <= 0 && (harmed == null || harmed.HullBurnt == 0)) return;
         var ep = new ParticleSystem.EmitParams();
         float perPatch = Bilge.HoledBy(BoatFire.HoleIsABlowOf);
-        foreach (int i in hull)
+        AskTheSea();
+        foreach (int i in seaOver.Holes)
         {
-            if (!Set.Broken(i) && (harmed == null || !harmed.Harms(i))) continue;
             var p = Set.PlaceOf(i);
-            var w = transform.TransformPoint(p);
-            float over = p.y + sea.HeightAt(w) - w.y;
-            float share = BoatFire.UnderShare(p, Set.SizeOf(i), _ => over);
+            float over = seaOver.Over(i);
+            float share = BoatFire.UnderShare(p, Set.SizeOf(i), over);
             if (share <= 0f) continue;
             var outward = transform.TransformDirection(new Vector3(Mathf.Sign(p.x), 0f, 0f));
             float speed = Mathf.Min(Mathf.Sqrt(2f * 9.81f * Mathf.Max(0.05f, over - p.y)), 4f);

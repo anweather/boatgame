@@ -62,13 +62,14 @@ public sealed class FireHarm
 
     public bool Harms(int i) => set.Broken(i) || set.BurntThrough(i) && smokedAt[i] >= 0f && Seconds - smokedAt[i] >= HarmAfter;
 
-    public void Harm(Bilge bilge, System.Func<Vector3, float> seaAt)
+    public void Harm(Bilge bilge, System.Func<Vector3, float> seaAt) => Take(bilge, BoatFire.Leak(set, hull, Harms, seaAt));
+
+    public void HarmUnder(Bilge bilge, SeaOverHoles sea) => Take(bilge, BoatFire.LeakUnder(set, sea.Holes, sea.Over));
+
+    void Take(Bilge bilge, (int holes, int leaks, float litres) leak)
     {
-        var (holes, leaks, litres) = BoatFire.Leak(set, hull, Harms, seaAt);
-        Holes = holes;
-        Leaks = leaks;
-        HoleLitres = litres;
-        BoatFire.Give(bilge, litres);
+        (Holes, Leaks, HoleLitres) = leak;
+        BoatFire.Give(bilge, HoleLitres);
         Rig();
     }
 

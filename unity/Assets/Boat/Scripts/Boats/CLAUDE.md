@@ -1194,6 +1194,8 @@ Charring and smoke come first (`FirstSmoke`, `SmokedAt`); a patch burnt through 
   her own: the ship's `PatchesShown`, on the keeper, every `LeaksEvery` (0.25 s) sums her broken hull patches
   (`Patches.Broken`: an iceberg's strike, a bolt, a meteor) against the sea's height over each along the world's up
   (`Holes`, `Leaks`, `LeakLitres`) into `Bilge.holed`, so the water aboard is the keeper's and a guest's copy shows it.
+  The sea is asked once for all the holes (#1674, `SeaOverHoles`, by `Sea.SampleMany`), and the spurts (`Spurt`), ten times a
+  second, take that answer when both fall in one frame (`core/Tests.Boats/SeaOverHolesTests.cs`).
   A patch under her waterline leaks 3.9 L/s, one over it nothing upright and its share once heeled or a crest puts it
   under (`HullLeakTests`). The berg's strike no longer adds a capped fight's leak (`Bilge.Fought`) to a boat with
   patches; one with none (the canoe) keeps it. Burnt-through hull patches count too (X16): `FireHarm` (below) tracks

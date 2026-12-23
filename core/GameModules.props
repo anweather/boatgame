@@ -722,6 +722,7 @@
     <GameModuleFile Include="$(Game)Boats/SailShape.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/SailTrim.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/SeaAnchor.cs"                                  Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/SeaOverHoles.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipLineHands.cs"                              Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipMesh.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipOars.cs"                                   Module="boats" />
