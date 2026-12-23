@@ -43,7 +43,7 @@ public static class HomeVillageFolk
         new(Grow, -4.7f, -8.2f, 0.9f, 140f, FolkPose.Seat, 1.1f, Red, "a child on the swing"),
         new(Grow, -3.6f, -9.6f, 0f, 300f, FolkPose.Reach, 1.2f, Blue, "another pushing it"),
         new(Fish, -16.4f, 11.6f, 0f, 320f, FolkPose.Reach, 1.7f, Blue, "a fisher hanging split fish"),
-        new(Fish, -19.2f, 5.2f, 0f, 20f, FolkPose.Walk, 1.6f, Red, "a fisher coming up Net Lane"),
+        new(Fish, -19f, 5.2f, 0f, 20f, FolkPose.Walk, 1.6f, Red, "a fisher coming up Net Lane"),
         new(Fish, -10.2f, -0.2f, 0.42f, 80f, FolkPose.Walk, 1.05f, Gold, "a child walking the beam on the green"),
         new(Fish, 0.6f, 53.2f, 0f, 20f, FolkPose.Wave, 1.15f, Gold, "a child waving on the dock's head"),
         new(Fish, -1.4f, 53.4f, 0f, 350f, FolkPose.Wave, 0.98f, Blue, "the smallest one waving too"),
@@ -52,12 +52,12 @@ public static class HomeVillageFolk
         new(Wright, 22.8f, 33.6f, 0f, 60f, FolkPose.Squat, 1.74f, Mat, "the boatwright at a hull in the shed"),
         new(Wright, 16.2f, 30.4f, 0f, 200f, FolkPose.Carry, 1.63f, Red, "the boatwright's partner with a bundle"),
         new(Wright, 15.4f, 33.4f, 0f, 30f, FolkPose.Squat, 1f, Gold, "their child sailing a toy canoe in a pool"),
-        new(Old, 11.7f, -19.9f, 0.42f, 335f, FolkPose.Seat, 1.62f, Pale, "the old couple on their bench"),
-        new(Old, 12.7f, -19.5f, 0.42f, 335f, FolkPose.Seat, 1.55f, Red, "looking out to sea"),
+        new(Old, 14.6f, -20f, 0.42f, 335f, FolkPose.Seat, 1.62f, Pale, "the old couple on their bench"),
+        new(Old, 15.5f, -20f, 0.42f, 335f, FolkPose.Seat, 1.55f, Red, "looking out to sea"),
         new(Reef, 11.7f, 8.9f, 0f, 150f, FolkPose.Squat, 1.6f, Pale, "a reef fisher cooking in the yard"),
         new(Reef, 4.9f, 21.2f, 0f, 270f, FolkPose.Stand, 1.6f, Gold, "the other minding the stall"),
         new(Reef, 10.6f, 5.3f, 0f, 200f, FolkPose.Squat, 1.2f, Blue, "a child launching a toy canoe in the dust"),
-        new(Reef, 14.9f, 11.2f, 0f, 260f, FolkPose.Reach, 1.08f, Red, "a child building the leaf den"),
+        new(Reef, 17.6f, 7.2f, 0f, 120f, FolkPose.Reach, 1.08f, Red, "a child building the leaf den"),
     };
 
     static readonly VillageFolk[] Evening =

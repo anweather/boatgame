@@ -105,6 +105,7 @@ public sealed class Scene
         {
             foreach (var g in r.glows)
             {
+                if (g.look == CityLooks.HomeFlameHigh) continue;
                 var at = g.at;
                 if (!float.IsNaN(mirror)) at.x = mirror - at.x;
                 at = corner + turn * at;

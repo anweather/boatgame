@@ -128,6 +128,8 @@ public static class HomeFlameTree
             lamps.Add((at, at.y - (2.7f + 3.6f * U(k, 7971))));
         }
         foreach (var (at, drop) in lamps) HomeParts.Lamp(r, at, drop, (int)(at.x * 31f + at.z * 17f), 1.25f);
+        HomeParts.Bar(r, CityLooks.Drift, new Vector3(0.4f, Fork, 0.2f), new Vector3(0.4f, High + 2.6f, 0.2f), 0.16f);
+        HomeParts.Lamp(r, new Vector3(0.4f, High + 3f, 0.2f), 0.6f, 5, 4f);
         r.canopies.Add(new KitCanopy(new Vector3(0f, Under + 1.5f, 0f), Reach * 0.66f));
         r.Block(SolidShape.Dome, CityLooks.Flame, new Vector3(-Reach, 11f, -Reach), new Vector3(Reach, High, Reach));
         r.Block(SolidShape.Box, CityLooks.TreeBark, new Vector3(-0.9f, 0f, -0.9f), new Vector3(0.9f, 12f, 0.9f));

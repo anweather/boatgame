@@ -59,7 +59,7 @@ public static class HomeVillageData
         new("the walk-in hut", HomeForm.Round, HomeWalls.Reed, 0f, 0f, 0f, 0f, 0f, HomeTrade.Grower, 2, 1, 2, "a grower's family and a grandmother"),
         new("the weaver's hut", HomeForm.Round, HomeWalls.Reed, 7.9f, 14.2f, 6.2f, 6.2f, 0f, HomeTrade.Weaver, 1, 1, 0, "a weaver and her mother"),
         new("the net-mender's hut", HomeForm.Round, HomeWalls.Reed, -15f, 1.5f, 5.2f, 5.2f, 0f, HomeTrade.NetMender, 0, 1, 0, "an old net-mender alone"),
-        new("the fishers' long house", HomeForm.Long, HomeWalls.Woven, -22.6f, 3.6f, 9f, 4.2f, 0f, HomeTrade.Fisher, 2, 0, 3, "a fisher's family"),
+        new("the fishers' long house", HomeForm.Long, HomeWalls.Woven, -22.8f, 2.2f, 9f, 4.2f, 0f, HomeTrade.Fisher, 2, 0, 3, "a fisher's family"),
         new("the young fishers' house", HomeForm.Long, HomeWalls.Woven, -9.2f, 15f, 8f, 4.2f, 0f, HomeTrade.Fisher, 2, 0, 0, "two young fishers"),
         new("the boatwright's house", HomeForm.Long, HomeWalls.Woven, 19.5f, 26.5f, 8f, 4.2f, 0f, HomeTrade.Boatwright, 2, 0, 1, "the boatwright's family"),
         new("the canoe shed", HomeForm.Shed, HomeWalls.Open, 24.5f, 37f, 3.6f, 8.6f, 0f, HomeTrade.Boatwright, 0, 0, 0, "the boatwright's"),

@@ -154,7 +154,7 @@ public sealed class HomeRoof
         var whole = new Grown(r) { shown = GrownShown.Whole };
         for (int c = 0; c < rows; c++) Course(whole, (float)c / rows, Mathf.Min(1f, (c + 1.5f) / rows), 0.2f, c == 0 ? 0.17f : 0.11f, c == 0 ? 0.26f : 0.13f, c);
         var plain = new Grown(r) { shown = GrownShown.Plain };
-        for (int c = 0; c < 4; c++) Course(plain, c / 4f, Mathf.Min(1f, (c + 1.2f) / 4f), 0.8f, 0.14f, 0.2f, c);
+        for (int c = 0; c < 4; c++) Course(plain, c / 4f, Mathf.Min(1f, (c + 1.2f) / 4f), 1.1f, 0.14f, 0.2f, c);
         Ridge(r);
         Under(r);
     }
@@ -220,11 +220,13 @@ public static class HomeWall
         float left = rim.length - doorWide, half = doorWide * 0.5f;
         int n = Mathf.Max(4, Mathf.RoundToInt(left / 1.2f));
         float each = left / n;
-        var g = new Grown(r);
+        var g = new Grown(r) { shown = GrownShown.Whole };
+        var far = new Grown(r) { shown = GrownShown.Plain };
         void Panel(float a, float b, float lo, float hi, Func<int, string> look, float proud = 0f)
         {
             if (hi - lo < 0.03f) return;
             int m = Mathf.Max(1, Mathf.CeilToInt((b - a) / 0.4f)), rows = Mathf.Max(1, Mathf.RoundToInt((hi - lo) / 0.3f));
+            far.Leaf(2, 1, (i, j) => rim.At(Mathf.Lerp(a, b, i / 2f), Mathf.Lerp(lo, hi, j), proud), look(1));
             for (int s = 0; s < 2; s++)
             {
                 float o = proud + (s == 0 ? 0.02f : -0.02f);
