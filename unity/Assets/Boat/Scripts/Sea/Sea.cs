@@ -95,6 +95,8 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         Shader.SetGlobalFloat(PoolCountId, n);
     }
 
+    static readonly GlobalKeyword FromHigh = GlobalKeyword.Create(SeaFromHigh.Keyword);
+    static readonly int FromHighId = Shader.PropertyToID("_SeaFromHigh");
     readonly int[] farPicked = new int[FarWaves.PickMost];
     readonly Vector4[] farA = new Vector4[FarWaves.PickMost], farB = new Vector4[FarWaves.PickMost];
     readonly Vector4[] waveA = new Vector4[SeaWaves.MaxDrawn], waveB = new Vector4[SeaWaves.MaxDrawn], seamTurn = new Vector4[SeaWaves.MaxDrawn];
@@ -406,6 +408,12 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         Shader.SetGlobalInt(CountId, w.drawn);
         int farCount = FarWaves.Pick(waveA, waveB, w.drawn, Settings.Detail, farPicked);
         FarWaves.Packed(waveA, waveB, farPicked, farCount, farA, farB);
+        var viewer = ViewCamera();
+        float eyeOver = viewer != null ? viewer.transform.position.y - level : 0f;
+        bool fromHigh = SeaFromHigh.Drawn(SeaBlue.Shown, eyeOver);
+        if (fromHigh) farCount = SeaFromHigh.Crossed(weather.windToward, w.SignificantHeight, GameClock.Now, originX, originZ, farA, farB, farCount);
+        Shader.SetKeyword(FromHigh, fromHigh);
+        Shader.SetGlobalVector(FromHighId, SeaFromHigh.Packed(SeaBlue.Shown, eyeOver));
         Shader.SetGlobalVectorArray(FarAId, farA);
         Shader.SetGlobalVectorArray(FarBId, farB);
         Shader.SetGlobalVector(FarWavesId, FarWaves.Packed(farCount, true));

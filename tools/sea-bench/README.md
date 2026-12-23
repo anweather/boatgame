@@ -33,6 +33,7 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
   fine each way and halves the picture.
 - `--looks all` draws every new look of the sky and the sea, or those named with commas: `cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow,moon-silver,fog-drifts` and `sea-blue,foam-torn,sea-glow,under-clear` (the last only with `--depth`); the sea mirrors the sky so drawn.
 - `SEA_BENCH_SHADERS` names another checkout's `Sea/Shaders` and `SEA_BENCH_BUILD` another build folder, to set two versions beside each other. `--yaw sun+150` and `moon-90` turn from the sun's or the moon's bearing.
+- With `sea-blue` and an eye over 9 m the sea is drawn by its `SEA_FROM_HIGH` variant, as in the game. `python3 corduroy.py a.png b.png` says how striped each picture's water is: the share of its pattern in one wave, and in one way (0.11 is no way at all).
 - The foam laid is kept in `build/foam/` by what laid it, so a change to `Sea.shader` alone draws again in 5 s.
 - **At night:** `--hour 0 --month 0.5` (0 a full moon, 0.5 none); `--yaw moon`. The moon is the light then, and the sky's stars are
   kept out of the probe by how little moon there is, so a moonless sea is as dark as its sky (#1632).

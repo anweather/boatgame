@@ -36,7 +36,7 @@ function compiledAlone(t, keyword) {
   const out = spvOf(keyword), stamp = join(out, 'reflects.json'), skyStamp = join(out, 'sky-reflects.json');
   const sinceOf = (folders) => Math.max(...folders.map((f) => newest(f, shaderFile)));
   const skySince = sinceOf([skyShaders, join(scripts, 'Air/Shaders'), join(scripts, 'World/Shaders'), here, join(here, '../sky-bench')]);
-  const landSince = sinceOf(['Land', 'Look', 'Paths'].map((m) => join(scripts, m, 'Shaders')));
+  const landSince = sinceOf(['Land', 'Life', 'Look', 'Paths'].map((m) => join(scripts, m, 'Shaders')));
   const fresh = (file, since) => existsSync(file) && statSync(file).mtimeMs > since;
   if (fresh(stamp, Math.max(skySince, landSince, sinceOf([seaShaders])))) return JSON.parse(readFileSync(stamp, 'utf8'));
   mkdirSync(out, { recursive: true });
@@ -49,6 +49,8 @@ function compiledAlone(t, keyword) {
   dxc(join(out, 'sea-pass.hlsl'), 'vs', pass.vertex, 'sea.vert.spv');
   dxc(join(out, 'sea-pass.hlsl'), 'ps', pass.fragment, 'sea.frag.spv', ['-fvk-use-dx-position-w']);
   reflects.sea = reflect('sea.frag.spv');
+  dxc(join(out, 'sea-pass.hlsl'), 'ps', pass.fragment, 'seahigh.frag.spv', ['-fvk-use-dx-position-w', '-D', 'SEA_FROM_HIGH=1']);
+  reflects.seahigh = reflect('seahigh.frag.spv');
   const own = join(here, 'behind.hlsl');
   dxc(own, 'vs', 'Whole', 'whole.vert.spv');
   for (const [name, entry] of [['behind', 'Behind'], ['probe', 'Probe']]) {
@@ -149,7 +151,7 @@ export function seaPlainBuilt(t) {
 
 function seaInputs(t, v, folder, skyFolder) {
   const dll = seaPlainBuilt(t);
-  const given = { sky: skyFolder, material, seed: v.seed, world: v.world, hour: v.hour, x: v.x, z: v.z, eye: v.eye, yaw: v.yaw, pitch: v.pitch, weather: v.weather, foam: v.foam, surf: v.land ? 1 : 0, ...v.more, ...(v.beach && { beach: v.beach, afloat: v.afloat, bedded: v.bedded }), ...(v.under && { fov: v.fov, aspect: v.width / v.height }) };
+  const given = { sky: skyFolder, material, seed: v.seed, world: v.world, hour: v.hour, x: v.x, z: v.z, eye: v.eye, yaw: v.yaw, pitch: v.pitch, weather: v.weather, foam: v.foam, surf: v.land ? 1 : 0, blue: v.sets?._SeaBlue?.[0] ?? 0, ...v.more, ...(v.beach && { beach: v.beach, afloat: v.afloat, bedded: v.bedded }), ...(v.under && { fov: v.fov, aspect: v.width / v.height }) };
   run(t.dotnet, [dll, folder, ...Object.entries(given).map(([k, x]) => `${k}=${x}`)], t.env);
   return JSON.parse(readFileSync(join(folder, 'sea.json'), 'utf8'));
 }
@@ -401,7 +403,8 @@ export function draw(v) {
     }
     const before = new Set(seq.missing);
     seq.unset.clear();
-    if (!v.dry) seq.step(shore ? 'seashore.vert.spv' : 'sea.vert.spv', shore ? 'seashore' : 'sea', shore ? reflects.seashore : reflects.sea, {
+    const open = sea.globals._SeaFromHigh?.[0] > 0 ? 'seahigh' : 'sea';
+    if (!v.dry) seq.step(shore ? 'seashore.vert.spv' : 'sea.vert.spv', shore ? 'seashore' : open, shore ? reflects.seashore : reflects[open], {
       globals: g, outputs: ['lit'], depth: 'deep', draw: { mesh: 'sea', count: sea.globals._BenchTriangles[0] },
       images: { _BenchProbe: 'probe', _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _SeaSmall2: 'small2', _SeaFoamTex: now, _CameraOpaqueTexture: land || shore || v.under ? 'solid' : 'behind', ...wakes, ...(shore && shore.shadows), ...((land || shore || v.under) && { _CameraDepthTexture: 'solidDeep' }) },
     });

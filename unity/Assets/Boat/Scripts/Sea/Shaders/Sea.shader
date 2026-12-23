@@ -38,6 +38,7 @@ Shader "Boat/Sea"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ SEA_KEPT_OUT
+            #pragma multi_compile_fragment _ SEA_FROM_HIGH
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -308,6 +309,7 @@ Shader "Boat/Sea"
             #include "SeaShallows.hlsl"
             #include "SeaNear.hlsl"
             #include "SeaFar.hlsl"
+            #include "SeaFromHigh.hlsl"
             #include "SeaBlue.hlsl"
 
             float Bubbles(float2 at, float bigger)
@@ -448,9 +450,18 @@ Shader "Boat/Sea"
                 float mss = max(whole * (1.0 - 0.85 * seen), lerp(0.0004, 0.00003, glass));
                 float farShare = FarWavesShare(), farCrest = 0.0, farSlopes = 0.0;
                 float2 farDx = ddx(input.local.zw), farDy = ddy(input.local.zw);
+                #if defined(SEA_FROM_HIGH)
+                float high = _SeaFromHigh.x;
+                float2 highSwell = 0.0;
+                #endif
                 [branch] if (farShare > 0.0)
                 {
+                    #if defined(SEA_FROM_HIGH)
+                    slope += HighWaves(input.local.zw, farDx, farDy, input.farLook, high, input.surf.z, farCrest, farSlopes, highSwell) * farShare;
+                    slope += HighChopped(input.local.zw + _SeaOrigin.xy, a0.xy, a1.xy, b0.xy, b1.xy, input.surf.z) * (HighChop * high * sqrt(saturate(_SeaHs)));
+                    #else
                     slope += FarWaves(input.local.zw, farDx, farDy, input.farLook, farCrest, farSlopes) * farShare;
+                    #endif
                     mss = max(mss - farSlopes * farShare * farShare, mss * FarRoughKept);
                 }
                 farCrest = (farCrest * farShare + input.surf.y) / max(_SeaHs * 0.5, 0.1);
@@ -581,6 +592,10 @@ Shader "Boat/Sea"
                 color = lerp(color, sky, mirrorShare);
                 float2 swellSlope = input.swell.xy;
                 float swellSteep = max(input.swellSteep, SwellFlattest);
+                #if defined(SEA_FROM_HIGH)
+                swellSlope = lerp(swellSlope, highSwell * HighSwellShown, high);
+                color *= 1.0 - HighGustDark * high * HighGusts(input.local.zw + _SeaOrigin.xy, input.surf.z);
+                #endif
                 float swellDaylight = saturate(light.direction.y * SwellSunUp);
                 float swellToSun = -dot(swellSlope, light.direction.xz) / max(length(light.direction.xz), 1e-4);
                 float swellAway = dot(swellSlope, v.xz) / max(length(v.xz), 1e-4);

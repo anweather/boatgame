@@ -138,6 +138,7 @@ Scripts/Sea/Sea.cs               near,far
 Scripts/Sea/SeaFoam.cs           near
 Scripts/Sea/FoamTorn.cs                      near far
 Scripts/Sea/SeaBlue.cs                       near far
+Scripts/Sea/SeaFromHigh.cs                   far
 Scripts/Sea/BeachLook.cs                     near middle
 Scripts/Sea/SeaGlow.cs                       near
 Scripts/Sea/UnderTeal.cs                     near
@@ -290,6 +291,7 @@ Scripts/Sea/Shaders/FoamTorn.hlsl            near far
 Scripts/Sea/Shaders/FoamByLowSun.hlsl        near far
 Scripts/Sea/Shaders/FoamNet.hlsl             near
 Scripts/Sea/Shaders/SeaBlue.hlsl             near far
+Scripts/Sea/Shaders/SeaFromHigh.hlsl         far
 Scripts/Sea/Shaders/SeaShallows.hlsl         near
 Scripts/Sea/Shaders/SeaGlow.hlsl             near
 Scripts/Sea/Shaders/SeaGust.hlsl             near,far

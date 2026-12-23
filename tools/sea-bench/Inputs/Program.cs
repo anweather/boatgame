@@ -108,7 +108,7 @@ public static class SeaInputs
         waves.Set(energy, weather);
         waves.Advance(world, ox, oz);
 
-        Waves(waves, seed, weather, ox);
+        Waves(waves, seed, weather, ox, oz);
         if (Number("surf", 0f) > 0f) SurfsGiven(waves);
         if (given.GetValueOrDefault("bed", "") == "home") Bed(seed, waves);
         eye.y += Boat(waves, at2, ox, oz, (int)Number("wake-steps", 480f));
@@ -165,7 +165,7 @@ public static class SeaInputs
         Global("_SeaSurfWash", (float)Of<double>("surfWashA"), (float)Of<double>("surfWashB"), 0f, 0f);
     }
 
-    static void Waves(SeaWaves w, int seed, SeaWeather weather, double ox)
+    static void Waves(SeaWaves w, int seed, SeaWeather weather, double ox, double oz)
     {
         Vector4[] a = new Vector4[SeaWaves.MaxDrawn], b = new Vector4[SeaWaves.MaxDrawn], seam = new Vector4[SeaWaves.MaxDrawn];
         SeaPublished.Waves(w, a, b, seam);
@@ -188,6 +188,8 @@ public static class SeaInputs
         Vector4[] farA = new Vector4[FarWaves.PickMost], farB = new Vector4[FarWaves.PickMost];
         int count = FarWaves.Pick(a, b, w.drawn, (int)Number("detail", 1f), picked);
         FarWaves.Packed(a, b, picked, count, farA, farB);
+        if (SeaFromHigh.Drawn(Number("blue", 0f), Number("eye", 1.7f))) count = SeaFromHigh.Crossed(weather.windToward, w.SignificantHeight, Number("world", 0f), ox, oz, farA, farB, count);
+        Global("_SeaFromHigh", SeaFromHigh.Packed(Number("blue", 0f), Number("eye", 1.7f)));
         Global("_SeaFarA", farA);
         Global("_SeaFarB", farB);
         Global("_SeaFarWaves", FarWaves.Packed(count, true));

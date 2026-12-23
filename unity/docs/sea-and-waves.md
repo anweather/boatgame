@@ -391,6 +391,12 @@ plan's numbers are `FarWaves.cs` (plain C#, in the core), set each frame as `_Se
 written beside each, `waves=1`) and `python3 tools/views/far/crests.py <take> <view>` (the picture's crests against the
 sea's: at winds 1, 2.5 and 4 the swell within 4.1 degrees and 6%, the wind sea within 7.3 degrees and 18%); `tools/views/far/f23-film-views.txt` (rising from the deck to 500 m and down, `rise=`).
 
+**With `-sea-blue`, from over a deck** (`SeaFromHigh.cs`, `SeaFromHigh.hlsl`, #1518): the picked waves lay as corduroy, long straight stripes to the horizon. From 9 m up
+(whole from 20) `Sea.cs` turns `SEA_FROM_HIGH` on and the pixel cuts each picked wave into groups, bends its crests, takes the mesh's own share of it out of the slope, lays a
+second train of three waves across the wind's (drawn from the height alone, ridden by nothing), a chop out of the detail's four reads by patches so its tile does not show, and the
+gusts as long dark patches; all of it is gone by 4.5 km. Under 9 m the keyword is off: the raft's sea is the same to the byte. How striped a picture is:
+`python3 tools/sea-bench/corduroy.py <picture.png>` lays its water flat and says how much of the pattern one wave and one way make.
+
 The far sea at midnight is not black: from 250 and 500 m it reads as the near sea does (27 to 30 of 255 at the guard's
 size). What the `black` rule caught there is a far island (13 to 14 km off) against it: clear air (`ClearReach` 60 km)
 leaves most of the island's own colour, and its own light at midnight (its albedo under the night sky's ambient) is
