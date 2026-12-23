@@ -38,7 +38,7 @@ public sealed class WorldSites
     public readonly List<SeaLane> lanes = new();
     public readonly Dictionary<int, CityTheme> themes = new();
     public readonly Dictionary<int, string> names = new();
-    public int giantKey = -1;
+    public int giantKey = -1, passedOver = -1;
 
     WorldSites(int worldSeed) => this.worldSeed = worldSeed;
 
@@ -161,7 +161,11 @@ public sealed class WorldSites
         return w;
     }
 
-    public static List<int> CitiesOf(int worldSeed, List<PlacedIsland> placed) => Chosen(worldSeed, placed, HomeCityWithinKm).cityKeys;
+    public static (List<int> cities, int passedOver) CitiesOf(int worldSeed, List<PlacedIsland> placed)
+    {
+        var w = Chosen(worldSeed, placed, HomeCityWithinKm);
+        return (w.cityKeys, w.passedOver);
+    }
 
     public static Vector2 Mark(int worldSeed, int k)
     {
@@ -214,6 +218,7 @@ public sealed class WorldSites
             }
         }
         if (best == null || old == null) return;
+        passedOver = old.key;
         byKey.Remove(old.key);
         if (old.k == 0) grants.Remove(new Vector2Int(old.i, old.j));
         byKey[best.key] = SiteGrant.City;

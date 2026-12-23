@@ -22,6 +22,12 @@ public static class SizesTool
             case "cost":
                 Cost(int.Parse(args[2]), int.Parse(args[3]));
                 return 0;
+            case "ways":
+                Ways(int.Parse(args[2]), int.Parse(args[3]));
+                return 0;
+            case "one":
+                One(args[2], IslandRecipe.Of(Biomes.Find(args[3]), int.Parse(args[4]), Enum.Parse<IslandScale>(args[5])));
+                return 0;
             case "chart":
                 Chart(int.Parse(args[2]), args[3]);
                 return 0;
@@ -380,6 +386,95 @@ public static class SizesTool
         return Mathf.Clamp(1f + (gx - gy) * 1.6f, 0.35f, 1.6f);
     }
 
+    static void Ways(int from, int to)
+    {
+        var said = new string[to + 1];
+        Parallel.For(from, to + 1, seed =>
+        {
+            var (placed, ws) = WorldOf(seed);
+            var home = World.HomeCentre;
+            var city = placed.Where(p => ws.cityKeys.Contains(p.key)).OrderBy(p => World.Distance(p.centre, home)).First();
+            var bare = IslandMaker.Fitted(city.asPlaced ?? city.recipe, out _);
+            var (shore, seaward) = CityIslands.Harbour(bare, SitePlanner.Plan(bare, SiteGrant.City).sites[0].at);
+            var goal = home + World.Offset(home, city.centre) + shore + seaward * 150f;
+            var start = IslandPlan.Home(seed).DockHead;
+            const float Cell = 100f;
+            var lo = Vector2.Min(start, goal) - new Vector2(8000f, 8000f);
+            var hi = Vector2.Max(start, goal) + new Vector2(8000f, 8000f);
+            int nx = Mathf.CeilToInt((hi.x - lo.x) / Cell), ny = Mathf.CeilToInt((hi.y - lo.y) / Cell);
+            var shut = new bool[nx * ny];
+            foreach (var p in placed)
+            {
+                var at = home + World.Offset(home, p.centre) - lo;
+                float reach = p.recipe.LandReach + 100f;
+                if (at.x < -reach || at.y < -reach || at.x > nx * Cell + reach || at.y > ny * Cell + reach) continue;
+                var shape = new IslandShape(p.recipe);
+                for (int j = Mathf.Max(0, (int)((at.y - reach) / Cell)); j <= Mathf.Min(ny - 1, (int)((at.y + reach) / Cell)); j++)
+                    for (int i = Mathf.Max(0, (int)((at.x - reach) / Cell)); i <= Mathf.Min(nx - 1, (int)((at.x + reach) / Cell)); i++)
+                        if (shape.Natural(new Vector2(i * Cell, j * Cell) - at) > -3f) shut[j * nx + i] = true;
+            }
+            foreach (var a in Horizon.Avoid(seed))
+                for (int j = 0; j < ny; j++)
+                    for (int i = 0; i < nx; i++)
+                        if ((lo + new Vector2(i * Cell, j * Cell) - new Vector2(a.x, a.y)).magnitude < a.z * 0.6f) shut[j * nx + i] = true;
+            int Of(Vector2 p) => Mathf.RoundToInt((p.y - lo.y) / Cell) * nx + Mathf.RoundToInt((p.x - lo.x) / Cell);
+            var cost = new float[nx * ny];
+            Array.Fill(cost, float.MaxValue);
+            var open = new WayFinder.Heap();
+            int first = Of(start), last = Of(goal);
+            void Free(int c)
+            {
+                for (int dj = -8; dj <= 8; dj++)
+                    for (int di = -8; di <= 8; di++)
+                        if (c == first && di * di + dj * dj <= 64 || di * di + dj * dj <= 2) shut[c + dj * nx + di] = false;
+            }
+            Free(first);
+            Free(last);
+            cost[first] = 0f;
+            open.Push(first, 0f);
+            while (open.Count > 0)
+            {
+                int c = open.Pop(out float d);
+                if (c == last) break;
+                if (d > cost[c]) continue;
+                for (int dj = -2; dj <= 2; dj++)
+                    for (int di = -2; di <= 2; di++)
+                    {
+                        int x = c % nx + di, y = c / nx + dj;
+                        if (x < 0 || y < 0 || x >= nx || y >= ny || shut[y * nx + x] || (di == 0 && dj == 0)) continue;
+                        float next = d + Cell * Mathf.Sqrt(di * di + dj * dj);
+                        if (next >= cost[y * nx + x]) continue;
+                        cost[y * nx + x] = next;
+                        open.Push(y * nx + x, next);
+                    }
+            }
+            said[seed] = $"| {seed} | {ws.NameOf(city.key)} | {World.Distance(city.centre, home) / 1000f:0.0} | {cost[last] / 1000f:0.0} |";
+        });
+        Console.WriteLine("| seed | nearest city | straight km | by sea km |");
+        Console.WriteLine("|---|---|---|---|");
+        foreach (var l in said.Where(l => l != null)) Console.WriteLine(l);
+    }
+
+    static void One(string path, IslandRecipe recipe)
+    {
+        const float Mpp = 5f;
+        var clock = Stopwatch.StartNew();
+        var shape = IslandMaker.Fitted(recipe, out int tries);
+        double made = clock.Elapsed.TotalSeconds;
+        IslandMaker.Settle(shape, SiteGrant.Great);
+        var m = Measure(shape, 200);
+        int side = Mathf.CeilToInt(2f * shape.recipe.LandReach / Mpp) + 20;
+        var pic = new Picture(side, side + 160);
+        for (int y = 0; y < pic.height; y++)
+            for (int x = 0; x < side; x++)
+                if (y < side) pic.Set(x, y, 0.09f, 0.21f, 0.33f);
+                else pic.Set(x, y, 0.72f, 0.82f, 0.9f);
+        Paint(pic, shape, side * 0.5f, side * 0.5f, Mpp, false);
+        Profile(pic, 0, side, side + 150, Mpp, 2f, (a, b) => shape.Height(new Vector2(a, b)), shape.recipe.LandReach);
+        Save(pic, path);
+        Console.WriteLine($"{shape.recipe.Line()}; made in {made:0.0} s in {tries}, settled by {clock.Elapsed.TotalSeconds:0.0} s; {m.land / 1e4f:0} ha, {m.breadth:0} m, {m.hills} hills, highest {m.highest:0}, sea unseen {100f * m.seaUnseen:0}%; {IslandCheck.Landings(shape).Count} landings, {shape.rivers.Count} rivers ({shape.Valleys?.streams.Count(x => x.joins >= 0) ?? 0} joining another), {shape.ways.Count} ways");
+    }
+
     static void Sheet(string path, int[] seeds)
     {
         const float Mpp = 6f, ProfileMpp = 6f, Tall = 3f;
@@ -422,7 +517,7 @@ public static class SizesTool
             Profile(pic, x0, sizes[k], top + Strip, ProfileMpp, Tall, (a, b) => shape.Height(new Vector2(a, b)), shape.recipe.LandReach);
             pic.Number(x0 + 4, 6, k + 2, 3);
             var m = Measure(shape, 200);
-            Console.WriteLine($"{k + 2}. {name}: {shape.recipe.Line()}; {m.land / 1e4f:0} ha, {m.breadth:0} m across, {m.hills} hills, the highest {m.highest:0} m, the sea out of sight from {100f * m.seaUnseen:0}% of it; {IslandCheck.Landings(shape).Count} landings, {shape.rivers.Count} rivers, {shape.ways.Count} ways");
+            Console.WriteLine($"{k + 2}. {name}: {shape.recipe.Line()}; {m.land / 1e4f:0} ha, {m.breadth:0} m across, {m.hills} hills, the highest {m.highest:0} m, the sea out of sight from {100f * m.seaUnseen:0}% of it; {IslandCheck.Landings(shape).Count} landings, {shape.rivers.Count} rivers ({shape.Valleys?.streams.Count(x => x.joins >= 0) ?? 0} joining another), {shape.ways.Count} ways");
             x0 += sizes[k] + Gap;
         }
         for (int x = 0; x < Mathf.RoundToInt(1000f / Mpp); x++)

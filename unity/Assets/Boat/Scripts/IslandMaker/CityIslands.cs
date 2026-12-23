@@ -5,7 +5,7 @@ using UnityEngine;
 // A great city's island is about ten times the city (C95, the user, 2026-11-30: "City should be like 10% of the island area in most cases. The rest of the island exists to support the city"), grown outward round the city as one island (the user, on the second try's thin neck: "the island grows outward around the city"): once the world has its five cities and their kinds, each city's island as fitted keeps its own recipe and is given grown land, a broad rolling island of its biome (the giant's a bigger giant, its own form and lie) whose shore runs RimInside inside the city's coast and round both its flanks, centred inland of the city (straight in, or turned up to Turns either way for room), as large as brings the island's land to LandWanted; the grown land is held down seaward of the city's coast (IslandRecipe.keepFrom) and, once the city is laid, under its own ground (CityKeep), and stops where its land would come within IslandLayout.Apart of another island's, of its square's edge or of home's hand-made islands (HomeKeep). The hulks live by trade alone (TradeAlone) and are not grown. Each grown island keeps its recipe as placed, and making the world's sites again starts from those (AsPlaced).
 public static class CityIslands
 {
-    public const float LandWanted = 3600000f, LandLeast = 3000000f, HomeKeep = 4000f;
+    public const float LandWanted = 3600000f, LandLeast = 3000000f, HomeKeep = 4000f, PastSquare = 1400f;
     public const float RimInside = 40f, CutPast = 20f, Overlap = 1.6f, LeastGrown = 120f, LookStep = 8f, LandStep = 24f, TurnGain = 1.15f, Reached = 0.99f, MostStretch = 1.3f, MostRough = 0.22f;
     public const int Halvings = 10;
 
@@ -66,7 +66,10 @@ public static class CityIslands
         foreach (var o in placed)
         {
             if (o == p) continue;
-            if (World.Distance(o.centre, p.centre) < 2f * IslandRecipe.Square) room.Add(new Vector3(o.centre.x - p.centre.x, o.centre.y - p.centre.y, o.recipe.LandReach + IslandLayout.Apart));
+            if (World.Distance(o.centre, p.centre) < 2f * IslandRecipe.Square) {
+                var off = World.Offset(p.centre, o.centre);
+                room.Add(new Vector3(off.x, off.y, o.recipe.LandReach + IslandLayout.Apart));
+            }
         }
         var home = World.HomeCentre - p.centre;
         room.Add(new Vector3(home.x, home.y, HomeKeep + IslandLayout.Apart));
@@ -207,7 +210,8 @@ public static class CityIslands
         foreach (var o in room)
             if ((new Vector2(o.x, o.y) - at).magnitude - o.z < reach) return false;
         var off = centre + at - WorldSites.Middle(square);
-        return Mathf.Max(Mathf.Abs(off.x), Mathf.Abs(off.y)) + reach <= IslandRecipe.Square * 0.5f - IslandLayout.Apart * 0.5f;
+        if (centre.y + at.y + reach > World.North || centre.y + at.y - reach < World.South) return false;
+        return Mathf.Max(Mathf.Abs(off.x), Mathf.Abs(off.y)) + reach <= IslandRecipe.Square * 0.5f + PastSquare;
     }
 
     public static float LandOf(IslandRecipe r, IslandShape made)

@@ -134,13 +134,20 @@ public sealed class IslandShape
                 size = R * 0.38f;
                 return Mathf.Min(Ring(q, R, 0f), (q - bayAt).magnitude - bayRadius);
             case Landform.Valleys:
-                return Ring(q, R, 0f) - BayDeep * (0.5f + 0.5f * Noise(p / BayAcross)) - CoveDeep * (0.5f + 0.5f * Noise(p / CoveAcross + new Vector2(19f, 71f)));
+                return Ring(q, R, 0f) - Bays(q) * Edge(0f, R * 0.7f, q.magnitude);
             default:
                 return Ring(q, R, 0f);
         }
     }
 
-    public const float BayDeep = 190f, BayAcross = 520f, CoveDeep = 60f, CoveAcross = 170f, ValleyGrain = 3f;
+    public const float BayDeep = 560f, BayAcross = 560f, CoveDeep = 90f, CoveAcross = 190f, ValleyGrain = 3f, BeachesReach = 90f, LowCliff = 13f, LowCliffTimes = 3f, LowCliffDeep = 240f;
+
+    float Bays(Vector2 q)
+    {
+        float r = q.magnitude, R = recipe.radius;
+        var d = r > 1e-3f ? q / r : Vector2.up;
+        return BayDeep * Edge(0.4f, 1f, 0.5f + 0.5f * Noise(d * (R / BayAcross) + new Vector2(31f, 7f))) + CoveDeep * (0.5f + 0.5f * Noise(d * (R / CoveAcross) + new Vector2(19f, 71f)));
+    }
 
     public IslandValleys Valleys
     {
@@ -157,7 +164,7 @@ public sealed class IslandShape
 
     public float BeachAt(Vector2 p) => GrownWins(p) ? grown.BeachAt(p - grownAt) : OwnBeachAt(p);
 
-    float OwnBeachAt(Vector2 p) => NearTheMiddle(p) ? AroundTheMiddle(p, BeachOnBearing) : BeachOnBearing(Bearing(p));
+    float OwnBeachAt(Vector2 p) => recipe.form == Landform.Valleys ? BeachOnBearing(Bearing(p)) * (1f - Edge(BeachesReach, BeachesReach * 2f, Inland(p, out _))) : NearTheMiddle(p) ? AroundTheMiddle(p, BeachOnBearing) : BeachOnBearing(Bearing(p));
 
     public float BeachOnBearing(float bearing)
     {
@@ -375,8 +382,9 @@ public sealed class IslandShape
             float raised = Raised(p, inland, size);
             float beachH = BeachTop + BeachRise * inland + Mathf.Max(0f, inland - BeachDeep) * 0.5f;
             float h = Mathf.Lerp(raised, Mathf.Min(raised, beachH), beach * (1f - Edge(BeachDeep, BeachDeep * 2.5f, inland)));
-            float cliffH = Mathf.Clamp(recipe.peak * 0.45f, 4f, 40f) * Edge(0f, 5f, inland);
-            h = Mathf.Lerp(h, Mathf.Max(h, cliffH), cliff * (1f - Edge(Mathf.Min(CliffDeep, size * 0.35f) * 0.5f, Mathf.Min(CliffDeep, size * 0.35f), inland)));
+            bool low = recipe.form == Landform.Valleys;
+            float cliffH = (low ? Mathf.Min(LowCliff, raised * LowCliffTimes) : Mathf.Clamp(recipe.peak * 0.45f, 4f, 40f)) * Edge(0f, 5f, inland), deep = low ? LowCliffDeep : Mathf.Min(CliffDeep, size * 0.35f);
+            h = Mathf.Lerp(h, Mathf.Max(h, cliffH), cliff * (1f - Edge(deep * 0.5f, deep, inland)));
             if (h < LandFloor)
             {
                 lake = inland > 30f && h < LandFloor - LakeBelow;

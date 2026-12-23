@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The ground of a big island (D63, the valleys landform): many hills of a hill's own size, never one hill made larger, and between them valleys cut by streams that join on their way to the sea. Worked out once an island on a grid of Cell metres: the hills are raised at places spread over the land, the rain that falls on each cell is led down to the sea by a priority flood, and each cell stands over the one it drains to by a slope that is steep where little water runs and gentle where much does, no steeper than Steepest, the water led again on the new ground each round. The ground is read between the cells as a smooth sheet. The streams are the lines where the water of StreamFrom or more runs, each tributary ending on the stream it joins, at that stream's bed.
+// The ground of a big island (D63, the valleys landform): many hills of a hill's own size, never one hill made larger, some of them along the coast so that they hide the sea from the low ground between, which rises gently inland; worked out once an island on a grid of Cell metres. The rain that falls on each cell is led down to the sea by a priority flood, and where the water of StreamFrom or more runs a valley is cut: its floor never rises on the way to the sea, and its sides climb at ValleySide from it, so a stream finds or makes a gap between the hills. The ground is read between the cells as a smooth sheet. Each tributary ends on the stream it joins, at that stream's bed.
 public sealed class IslandValleys
 {
-    public const float Cell = 25f, HillEvery = 620000f, HillLeast = 280f, HillMost = 430f, Low = 0.1f, Steepest = 0.5f, StreamFrom = 220000f, ShoreRise = 90f, LeastPeak = 60f, MostPeak = 280f;
-    public const int Rounds = 10, FewestHills = 5, MostHills = 18, Lookings = 12;
+    public const float Cell = 25f, HillEvery = 300000f, HillLeast = 210f, HillWidePerMetre = 1.5f, HillFromShore = 110f, LowFrom = 2.4f, LowRise = 0.014f, ValleySide = 0.42f, StreamFrom = 140000f, SpurAcross = 230f, LeastPeak = 60f, MostPeak = 240f;
+    public const int FewestHills = 6, MostHills = 34, Lookings = 14, CreepAtLast = 3;
 
     public sealed class Stream
     {
@@ -14,11 +14,17 @@ public sealed class IslandValleys
         public int joins = -1, joinsAt = -1;
     }
 
+    struct Hill
+    {
+        public Vector2 at, along;
+        public float tall, wide, stretch;
+    }
+
     readonly int n;
     readonly float reach, step;
     readonly float[] ground;
     public readonly List<Stream> streams = new();
-    public readonly List<Vector3> hills = new();
+    readonly List<Hill> hills = new();
 
     static readonly int[] Dx = { 1, 0, -1, 0, 1, -1, -1, 1 }, Dy = { 0, 1, 0, -1, 1, 1, -1, -1 };
 
@@ -37,73 +43,99 @@ public sealed class IslandValleys
             shore[c] = inland(At(c));
             if (shore[c] > 0f) land += step * step;
         }
-        Raise(recipe.seed, shore, land);
-        var lift = new float[count];
+        float peak = Mathf.Max(recipe.peak, 1f);
+        Raise(recipe.seed, peak, shore, land);
         ground = new float[count];
         for (int c = 0; c < count; c++)
         {
             if (shore[c] <= 0f) continue;
             var p = At(c);
-            float most = Low;
+            float sum = 0f;
             foreach (var h in hills)
             {
-                float dx = p.x - h.x, dy = p.y - h.y, s = Mathf.Lerp(HillLeast, HillMost, h.z);
-                most = Mathf.Max(most, Mathf.Lerp(0.35f, 1f, h.z) * Mathf.Exp(-(dx * dx + dy * dy) / (s * s)));
+                var off = p - h.at;
+                float x = Vector2.Dot(off, h.along) / h.stretch, y = off.x * h.along.y - off.y * h.along.x, e = (x * x + y * y) / (h.wide * h.wide);
+                if (e > 9f) continue;
+                float t = h.tall * Mathf.Exp(-e);
+                sum += t * t * t;
             }
-            float grain = Seeded.Grain(recipe.seed + 631, c % n, c / n);
-            lift[c] = most * Mathf.Lerp(0.6f, 1.4f, grain) * Mathf.Lerp(0.3f, 1f, IslandShape.Edge(0f, ShoreRise, shore[c]));
-            ground[c] = 0.05f * shore[c] + 30f * most + 6f * grain;
+            float spur = 1f - Mathf.Abs(Grain(recipe.seed + 17, p / SpurAcross));
+            ground[c] = LowFrom + LowRise * shore[c] + Mathf.Pow(sum, 1f / 3f) * Mathf.Lerp(0.72f, 1.08f, spur) * IslandShape.Edge(-20f, 90f, shore[c]);
         }
         var flow = new int[count];
         var order = new int[count];
         var rain = new float[count];
-        float carve = 1f, peak = Mathf.Max(recipe.peak, 1f);
-        for (int round = 0; round < Rounds; round++)
-        {
-            int lands = Drain(shore, flow, order);
-            Gather(flow, order, lands, rain);
-            float highest = 0f;
-            for (int k = 0; k < lands; k++)
-            {
-                int c = order[k], to = flow[c];
-                float run = step * (c % n != to % n && c / n != to / n ? 1.4142f : 1f);
-                float slope = Mathf.Min(Steepest, carve * lift[c] / Mathf.Sqrt(rain[c]));
-                float stands = Mathf.Max(ground[to], 0f) + slope * run;
-                ground[c] = round < Rounds - 2 ? 0.5f * (ground[c] + stands) : stands;
-                highest = Mathf.Max(highest, stands);
-            }
-            carve *= Mathf.Clamp(peak / Mathf.Max(highest, 0.1f), 0.4f, 2.5f);
-        }
+        int lands = Drain(shore, flow, order);
+        Gather(flow, order, lands, rain);
+        Cut(shore, flow, order, lands, rain);
+        Creep(shore, CreepAtLast);
         float top = 0f;
         foreach (float h in ground) top = Mathf.Max(top, h);
-        if (top > peak)
-            for (int c = 0; c < count; c++) ground[c] *= peak / top;
-        int all = Drain(shore, flow, order);
-        Gather(flow, order, all, rain);
-        Trace(shore, flow, order, all, rain);
+        for (int c = 0; c < count; c++)
+            if (ground[c] > 20f) ground[c] = 20f + (ground[c] - 20f) * (Mathf.Max(peak, 21f) - 20f) / Mathf.Max(top - 20f, 1f);
+        Trace(shore, flow, order, lands, rain);
+    }
+
+    static float Grain(int seed, Vector2 p)
+    {
+        int i = Mathf.FloorToInt(p.x), j = Mathf.FloorToInt(p.y);
+        float u = IslandShape.Edge(0f, 1f, p.x - i), v = IslandShape.Edge(0f, 1f, p.y - j);
+        return 2f * Mathf.Lerp(Mathf.Lerp(Seeded.Grain(seed, i, j), Seeded.Grain(seed, i + 1, j), u), Mathf.Lerp(Seeded.Grain(seed, i, j + 1), Seeded.Grain(seed, i + 1, j + 1), u), v) - 1f;
+    }
+
+    void Cut(float[] shore, int[] flow, int[] order, int lands, float[] rain)
+    {
+        float from = StreamFrom / (step * step);
+        var open = new WayFinder.Heap();
+        for (int k = lands - 1; k >= 0; k--)
+        {
+            int c = order[k], to = flow[c];
+            if (rain[c] < from) continue;
+            if (shore[to] > 0f) ground[to] = Mathf.Min(ground[to], ground[c]);
+            open.Push(c, ground[c]);
+        }
+        while (open.Count > 0)
+        {
+            int c = open.Pop(out float level);
+            if (level > ground[c]) continue;
+            int x = c % n, y = c / n;
+            for (int d = 0; d < 8; d++)
+            {
+                int ox = x + Dx[d], oy = y + Dy[d];
+                if (ox < 0 || oy < 0 || ox >= n || oy >= n) continue;
+                int o = oy * n + ox;
+                float most = level + ValleySide * step * (d < 4 ? 1f : 1.4142f);
+                if (shore[o] <= 0f || most >= ground[o]) continue;
+                ground[o] = most;
+                open.Push(o, most);
+            }
+        }
     }
 
     Vector2 At(int c) => new Vector2(-reach + c % n * step, -reach + c / n * step);
 
-    void Raise(int seed, float[] shore, float land)
+    void Raise(int seed, float peak, float[] shore, float land)
     {
         int want = Mathf.Clamp(Mathf.RoundToInt(land / HillEvery), FewestHills, MostHills);
+        float P(int k) => Seeded.Plan(seed, 2000 + k);
         for (int k = 0; k < want; k++)
         {
+            float share = k == 0 ? 1f : Mathf.Lerp(0.3f, 0.85f, P(k * 40 + 30)), tall = peak * share, wide = Mathf.Max(HillLeast * Mathf.Lerp(0.85f, 1.3f, P(k * 40 + 31)), tall * HillWidePerMetre), turn = P(k * 40 + 32) * Mathf.PI;
             var best = Vector2.zero;
-            float most = -1f;
+            float most = 0f;
             for (int t = 0; t < Lookings; t++)
             {
-                int i = Mathf.Min(n - 1, (int)(Seeded.Plan(seed, 2000 + k * 40 + t * 2) * n)), j = Mathf.Min(n - 1, (int)(Seeded.Plan(seed, 2001 + k * 40 + t * 2) * n));
-                float from = shore[j * n + i];
-                if (from < 200f) continue;
+                int i = Mathf.Min(n - 1, (int)(P(k * 40 + t * 2) * n)), j = Mathf.Min(n - 1, (int)(P(k * 40 + t * 2 + 1) * n));
+                float from = shore[j * n + i] - wide * 0.55f;
+                if (from < HillFromShore) continue;
                 var p = At(j * n + i);
-                foreach (var h in hills) from = Mathf.Min(from, 0.6f * (new Vector2(h.x, h.y) - p).magnitude);
+                from = 600f;
+                foreach (var h in hills) from = Mathf.Min(from, (h.at - p).magnitude - 0.6f * (h.wide + wide));
                 if (from <= most) continue;
                 most = from;
                 best = p;
             }
-            if (most > 0f) hills.Add(new Vector3(best.x, best.y, k == 0 ? 1f : Seeded.Plan(seed, 2900 + k)));
+            if (most > 0f) hills.Add(new Hill { at = best, along = new Vector2(Mathf.Cos(turn), Mathf.Sin(turn)), tall = tall, wide = wide, stretch = Mathf.Lerp(1f, 1.9f, P(k * 40 + 33)) });
         }
     }
 
@@ -144,6 +176,17 @@ public sealed class IslandValleys
             }
         }
         return lands;
+    }
+
+    void Creep(float[] shore, int passes)
+    {
+        var next = new float[ground.Length];
+        for (int pass = 0; pass < passes; pass++)
+        {
+            for (int c = n + 1; c < ground.Length - n - 1; c++)
+                next[c] = shore[c] <= 0f ? 0f : 0.5f * ground[c] + 0.125f * (ground[c - 1] + ground[c + 1] + ground[c - n] + ground[c + n]);
+            System.Array.Copy(next, ground, next.Length);
+        }
     }
 
     void Gather(int[] flow, int[] order, int lands, float[] rain)

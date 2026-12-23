@@ -21,7 +21,7 @@ public sealed class PlacedIsland
 
 public static class IslandLayout
 {
-    public const float OpenShare = 0.55f, ArchipelagoShare = 0.03f, BigLandsShare = 0.07f, OpenHolds = 0.05f, ScatteredHolds = 0.4f, PatternKm = 80f, Wander = 1000f, Apart = 250f;
+    public const float OpenShare = 0.55f, CrowdedShare = 0.1f, ArchipelagoShare = 0.03f, BigLandsShare = CrowdedShare - ArchipelagoShare, OpenHolds = 0.05f, ScatteredHolds = 0.4f, PatternKm = 80f, Wander = 1000f, Apart = 250f;
     public const int FewestInCluster = 3, MostInCluster = 7;
 
     static readonly Dictionary<int, Dictionary<Vector2Int, Seascape>> seas = new();
@@ -58,7 +58,7 @@ public static class IslandLayout
             {
                 float rank = n / (float)all.Count;
                 var at = all[n].at;
-                made[at] = Mathf.Abs(at.x) <= 1 && Mathf.Abs(at.y) <= 1 ? Seascape.Scattered : rank < OpenShare ? Seascape.Open : rank >= 1f - ArchipelagoShare ? Seascape.Archipelago : rank >= 1f - ArchipelagoShare - BigLandsShare ? Seascape.BigLands : Seascape.Scattered;
+                made[at] = Mathf.Abs(at.x) <= 1 && Mathf.Abs(at.y) <= 1 ? Seascape.Scattered : rank < OpenShare ? Seascape.Open : rank >= 1f - ArchipelagoShare ? Seascape.Archipelago : rank >= 1f - CrowdedShare ? Seascape.BigLands : Seascape.Scattered;
             }
             seas[worldSeed] = made;
             return made;

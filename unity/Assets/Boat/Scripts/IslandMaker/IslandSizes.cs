@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The islands' sizes (D63), given once the sea is laid out (D33) and its five cities' islands are known: a square of the big lands keeps one island of its cluster, made large, huge, broad or vast; a lone island anywhere else takes its class from the roll it already had, against shares with fewer islets and more of the big; an archipelago keeps its cluster as it was laid. A city's island is left as it was laid and has its square to itself, to grow in (CityIslands). An island made bigger stays where it stood but for what it needs to keep inside its square, off the hand-made islands and off the straight way from home to the nearest city, and takes the next class down until it does; it never holds a great city, so the cities stay where they were. A biome that carries no hills, and the sleeping giant, are never broad or vast.
+// The islands' sizes (D63), given once the sea is laid out (D33) and its five cities' islands are known: a square of the big lands keeps one island of its cluster, made large, huge, broad or vast; a lone island anywhere else takes its class from the roll it already had, against shares with fewer islets and more of the big; an archipelago keeps its cluster as it was laid. A city's island, and the one passed over for a city nearer home, is left as it was laid and has its square to itself, to grow in (CityIslands). An island made bigger stays where it stood but for what it needs to keep inside its square, off the hand-made islands and off the straight way from home to the nearest city, and takes the next class down until it does; it never holds a great city, so the cities stay where they were. A biome that carries no hills, and the sleeping giant, are never broad or vast.
 public static class IslandSizes
 {
-    public const float WayClear = 400f, VastApart = 14000f;
+    public const float WayClear = 400f, CityRoom = 3400f, VastApart = 14000f;
     public const int Salt = 95;
 
     static readonly (IslandScale scale, float below)[] Lone =
@@ -26,31 +26,36 @@ public static class IslandSizes
 
     public static List<PlacedIsland> Given(int worldSeed, List<PlacedIsland> laid, IList<Vector3> avoid)
     {
-        var cities = new HashSet<int>(WorldSites.CitiesOf(worldSeed, laid));
+        var (chosen, passedOver) = WorldSites.CitiesOf(worldSeed, laid);
+        var cities = new HashSet<int>(chosen);
+        var asLaid = new HashSet<int>(chosen) { passedOver };
         var alone = new HashSet<Vector2Int>();
         var home = World.HomeCentre;
         var port = home;
         float nearest = float.MaxValue;
         foreach (var p in laid)
         {
+            if (asLaid.Contains(p.key)) alone.Add(new Vector2Int(p.i, p.j));
             if (!cities.Contains(p.key)) continue;
-            alone.Add(new Vector2Int(p.i, p.j));
             float d = World.Distance(p.centre, home);
             if (d >= nearest) continue;
             nearest = d;
             port = home + World.Offset(home, p.centre);
         }
+        var towns = new List<Vector3>(avoid ?? new List<Vector3>());
+        foreach (var p in laid)
+            if (cities.Contains(p.key)) towns.Add(new Vector3(p.centre.x, p.centre.y, CityRoom));
         var given = new List<PlacedIsland>();
         var vast = new List<Vector2>();
         foreach (var p in laid)
         {
-            bool city = cities.Contains(p.key);
+            bool city = asLaid.Contains(p.key);
             if (!city && alone.Contains(new Vector2Int(p.i, p.j))) continue;
             if (!city && p.sea == Seascape.BigLands && p.k > 0) continue;
             given.Add(p);
             if (city || p.sea == Seascape.Archipelago) continue;
             var want = p.sea == Seascape.BigLands ? Of(InBigLands, Seeded.Unit(worldSeed, p.key, Salt)) : Of(Lone, Seeded.Plan(p.recipe.seed, 20));
-            Resize(p, want, avoid, home, port, vast);
+            Resize(p, want, towns, home, port, vast);
         }
         return given;
     }
@@ -78,9 +83,8 @@ public static class IslandSizes
 
     static bool Clear(Vector2 at, float reach, IList<Vector3> avoid, Vector2 home, Vector2 port)
     {
-        if (avoid != null)
-            foreach (var a in avoid)
-                if (World.Distance(new Vector2(a.x, a.y), at) < a.z + reach + IslandLayout.Apart) return false;
+        foreach (var a in avoid)
+            if (World.Distance(new Vector2(a.x, a.y), at) < a.z + reach + IslandLayout.Apart) return false;
         var way = port - home;
         var to = World.Offset(home, at);
         float t = way.sqrMagnitude > 1f ? Mathf.Clamp01(Vector2.Dot(to, way) / way.sqrMagnitude) : 0f;
