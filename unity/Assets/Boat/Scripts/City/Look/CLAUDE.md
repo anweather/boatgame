@@ -9,7 +9,7 @@ It is not the city's plan (`../../IslandMaker/City/`), its scene (`../Scene/`) o
 - **Shaders:** none of its own; the kit's `Kit.shader` is the material library's (`../../Materials/Shaders/`), the city's own shaders are the game
   side's (`../Game/Shaders/`, R21). **Tests:** in the island maker's project (`core/Tests.Islandmaker/`:
   `KitMeshTests`, `CityBuildingsTests`, `KindPictureTests`); its Unity tests in `Tests/`, its own test assembly `Boat.CityLook.Tests` (R26): `CityBlocksTests`, `CityPavingTests`.
-- **Prove a change:** `picked.mjs --run` (it runs the city's look's own set, `CityLook`), the lint, the city's workbench
+- **Prove a change:** `picked.mjs --run` (it runs the island maker's project), the lint, the city's workbench
   pictures (`tools/measure/city/kit.mjs`, the `city-kind` skill).
 - **Gotchas:** a kind is drawn from its kit recipe and checked against its city's guide, one kind at a time.
 - **Doc:** `../CLAUDE.md`, "Its assemblies"; `../../../../../docs/building-kit.md`.
