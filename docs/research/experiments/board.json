@@ -903,10 +903,10 @@
   "question": "would a tall island cast a wind shadow (the wind falling off downwind of its high ground, gusty at the edges, the water there smooth), so a crew reads the lee on the water, shelters in it and is caught by it?",
   "where": "players",
   "batch": "",
-  "status": "running",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "answered",
+  "verdict": "Yes, take it: behind a high island the wind falls to a third, the sea lies down, and a crew can rest, cook and sit out a storm",
+  "result": "Within 4 to 10 hill-heights downwind the wind is 0.3 of what it was and back by 26; beside the hill it is 1.3. A squall with the sail left up breaks the mast in the open six times of six, deep in the lee never in twelve. From the hill the lee is a pale lane with dark gusts down its edges; from a deck it is one thin line a mile off and plain at half a mile. Sums and pictures only: nobody has sailed it in the game yet.",
+  "path": "1183-lee-of-a-high-island",
   "tags": [
    "wind-and-land"
   ]
@@ -1785,9 +1785,9 @@
   "question": "would leaving the lightning, a low sun's rays and the reflection's own cloud march out of the sky's shaders while they are not there speed up the Mac as much as leaving out the unused looks did, with no hitch at the first flash?",
   "where": "outside",
   "batch": "",
-  "status": "running",
-  "verdict": "",
-  "result": "",
+  "status": "answered",
+  "verdict": "Yes: the shaders carry only what is there, and the worst of them builds in 43 seconds, not 12.7 minutes",
+  "result": "A build for players compiles 105 variants of the sky, the clouds, the sea and the land in place of 221, and the pictures are the same (67 of 68 to the byte). The compiler's time grows with about the cube of what is written, and the clouds' density was written five times in one shader. Frame time on a graphics card is still to be measured.",
   "path": "",
   "tags": [
    "slower-machines",
