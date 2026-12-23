@@ -38,9 +38,10 @@ public sealed class HomesReason
         var at = home.island.centre;
         var near = placed.Where(p => p.key != home.island.key).OrderBy(p => World.Distance(p.centre, at)).ToList();
         string Name(PlacedIsland p) => sites.NameOf(p.key);
+        static string The(PlacedIsland p) => p.recipe.biome.hunts[0].StartsWith("the ") ? p.recipe.biome.hunts[0] : "the " + p.recipe.biome.hunts[0];
         T Pick<T>(IReadOnlyList<T> of, int k) => of[HomesHands.Pick(seed, k, 9951, of.Count)];
         var r = new HomesReason { good = Pick(hand.Goods, 1), find = Pick(hand.Finds, 2) };
-        r.lacks = Pick(wanted.Where(w => !biome.goods.Contains(w)).ToArray(), 3);
+        r.lacks = Pick(wanted.Where(w => !biome.goods.Contains(w) && !r.good.name.Contains(w)).ToArray(), 3);
         r.kind = (HomesKnows)HomesHands.Pick(seed, 4, 9951, 3);
         var hunted = near.Take(14).FirstOrDefault(p => p.recipe.biome.hunts.Length > 0);
         if (r.kind == HomesKnows.Danger && hunted == null) r.kind = HomesKnows.Way;
@@ -53,8 +54,8 @@ public sealed class HomesReason
         }
         else if (r.kind == HomesKnows.Danger)
         {
-            r.knows = $"never sleep ashore on {Name(hunted)}, {Far(at, hunted.centre)}: the {hunted.recipe.biome.hunts[0]} is there";
-            r.said = $"Never sleep ashore on {Name(hunted)}, {Toward(at, hunted.centre)} of here. The {hunted.recipe.biome.hunts[0]} is there.";
+            r.knows = $"never sleep ashore on {Name(hunted)}, {Far(at, hunted.centre)}: {The(hunted)} is there";
+            r.said = $"Never sleep ashore on {Name(hunted)}, {Toward(at, hunted.centre)} of here. {char.ToUpperInvariant(The(hunted)[0])}{The(hunted).Substring(1)} is there.";
         }
         else
         {

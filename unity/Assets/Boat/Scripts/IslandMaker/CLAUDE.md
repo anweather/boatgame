@@ -31,7 +31,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   `chalk-quarter`, `-1`, `-3`, `-4`, `-5`, the ship's states): ground, plan, kinds, rooms, works, ship, people, walks. `ChalkQuarterTests`,
   `ChalkWalkTests` (a body walks what is drawn); tool `chalk-quarter <folder>`; `docs/design/studies/city-from-ground/quarters/chalk/`.
 - **The homes of the ordinary islands** (behind `-island-homes`, in play: `unity/docs/islands-and-land.md`, "The ordinary islands' homes in play"): `City/IslandHomes/`. `IslandHomes.On(island)` says
-  what the plan puts there, `HomesMaker.Lay` lays it by rule in its people's hand (`CountryBone`, `CountryChalk`, `CountryHulks`), `HomesFolk`
+  what the plan puts there, `HomesMaker.Lay` lays it by rule in its people's hand (`CountryBone`, `CountryChalk`, `CountryHulks`; over the yard of `CountryHand`: `CountryGiant`, `CountryCone`, `CountryCliff`, `CountryCaps`, `CountryGrid`, `CountryStilt`, each wrapping its city's kit by `KitRecipe.Shifted`), `HomesFolk`
   is its people by the hour, `HomesWalks` the way one walks, `HomesBrow` the mark a farmstead behind its hill shows the sea, `HomesReason` why to
   stop. Any place's solids for a body are `City/Grounds/PlaceSolids`, all it gives the game `City/Grounds/SmallPlace`. `IslandHomesTests`,
   `HomesLandTests`; tools `island-homes`, `homes-laid`, `home-cost`, `homes-counted <world> <island ...>` (what they cost). The study, and

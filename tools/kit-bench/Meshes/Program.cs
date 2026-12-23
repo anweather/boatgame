@@ -23,6 +23,7 @@ public static class Program
 
     public static int Main(string[] args)
     {
+        HomesHand.OneLight = true;
         if (args.Length > 1 && args[1].StartsWith(ScenePrefix)) return Scened(args[0], args[1].Substring(ScenePrefix.Length), args.Skip(2).ToArray());
         if (args.Length == 3 && args[1] == "raft") return RaftScene.Made(args[0], args[2]);
         if (args.Length != 7)

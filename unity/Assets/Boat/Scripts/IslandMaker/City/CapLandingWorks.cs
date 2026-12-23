@@ -115,7 +115,7 @@ public static class CapLandingWorks
         r.canopies.Add(new KitCanopy(cap.at, c.reach));
     }
 
-    static KitRecipe WildCap(CapTree c, Func<Vector2, float> height)
+    public static KitRecipe WildCap(CapTree c, Func<Vector2, float> height)
     {
         var r = Recipe(c.name, c.Number);
         var g = new Grown(r);
@@ -283,7 +283,7 @@ public static class CapLandingWorks
 
     public static void Coil(Grown g, Vector3 at, float reach) => SmallThings.Coil(g, at, reach, 4, 0.07f, CityLooks.Rope);
 
-    static KitRecipe Boat(int number, bool over, bool long_)
+    public static KitRecipe Boat(int number, bool over, bool long_)
     {
         var r = Recipe(long_ ? "a long cap boat" : "a cap boat", 300 + number);
         var g = new Grown(r);
@@ -334,7 +334,7 @@ public static class CapLandingWorks
         return r;
     }
 
-    static KitRecipe Stall(int number)
+    public static KitRecipe Stall(int number)
     {
         var r = Recipe("spore stall", 500 + number, 0f, 0f);
         var g = new Grown(r);

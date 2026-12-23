@@ -43,12 +43,12 @@ public static class BoneHouses
         return f;
     }
 
-    public static void Make(KitRecipe r, SettlementBuilding b, Action<KitRecipe, BoneFrame> roofed = null)
+    public static void Make(KitRecipe r, SettlementBuilding b, Action<KitRecipe, BoneFrame> roofed = null, Action<KitRecipe, BoneFrame> furnished = null)
     {
         var f = FrameOf(b);
         bool poor = f.standing == Standing.Low;
         float turf = f.tall ? 0.42f + 0.3f * U(f.seed, 13, 8901) : 0.12f + 0.15f * U(f.seed, 13, 8901);
-        BoneSkin.Lining(r, f.shell, f.mid, f.home.wall, f.tall ? CityLooks.PaleHide : BoneParts.Rye);
+        if (furnished == null) BoneSkin.Lining(r, f.shell, f.mid, f.home.wall, f.tall ? CityLooks.PaleHide : BoneParts.Rye);
         if (roofed != null) roofed(r, f);
         else
         {
@@ -64,6 +64,12 @@ public static class BoneHouses
         Chimney(r, f);
         if (b.household.use == "shop") Counter(r, f);
         if (f.long_) InnFront(r, f);
+        if (furnished != null)
+        {
+            furnished(r, f);
+            r.Block(SolidShape.Prism, BoneSkin.Turf, new Vector3(0.1f, 0f, 0.3f), new Vector3(b.wide - 0.1f, b.eaves, b.deep - 0.2f));
+            return;
+        }
         BoneHomes.Lay(r, f);
         r.Room(new Vector3(f.mid - f.shell.half + 0.4f, BoneParts.Floor, f.room0 + 0.3f), new Vector3(f.mid + f.shell.half - 0.4f, 2f, f.room1 - 0.3f));
         r.Block(SolidShape.Prism, BoneSkin.Turf, new Vector3(0.1f, 0f, 0.3f), new Vector3(b.wide - 0.1f, b.eaves, b.deep - 0.2f));

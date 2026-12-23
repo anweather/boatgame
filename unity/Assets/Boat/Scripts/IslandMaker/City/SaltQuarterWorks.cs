@@ -15,7 +15,13 @@ public static class SaltQuarterWorks
     sealed class Yard
     {
         public readonly KitRecipe r;
-        readonly float x, z;
+        readonly float x, z, datum = Datum;
+
+        public Yard(KitRecipe r, float datum)
+        {
+            this.r = r;
+            this.datum = datum;
+        }
 
         public Yard(string name, float x, float z, int seed)
         {
@@ -24,12 +30,18 @@ public static class SaltQuarterWorks
             this.z = z;
         }
 
-        public Vector3 W(float wx, float y, float wz) => new(wx - x, y + Datum, wz - z);
+        public Vector3 W(float wx, float y, float wz) => new(wx - x, y + datum, wz - z);
 
         public void Box(string look, float x0, float y0, float z0, float x1, float y1, float z1) => r.Box(look, W(x0, y0, z0), W(x1, y1, z1));
 
         public (KitRecipe recipe, Vector3 corner, float turn) Laid => (r, new Vector3(x, -Datum, z), 0f);
     }
+
+    public static void FlamingoOf(KitRecipe r, int seed) => Flamingo(new Yard(r, 0.05f), 0f, 0f, 0f, seed);
+
+    public static void StallOf(KitRecipe r, string goods, int seed) => Stall((_, _, _) => new Yard(r, -Land), 0f, 0f, 0f, goods, seed);
+
+    public static void BargeOf(KitRecipe r, float length, bool sail, int seed) => Barge((_, _, _) => new Yard(r, 0f), "a boat", 0f, 0f, 0f, length, sail, seed);
 
     public static IEnumerable<(KitRecipe recipe, Vector3 corner, float turn)> Of(SaltQuarterPlan p)
     {
