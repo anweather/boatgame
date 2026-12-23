@@ -15,23 +15,23 @@ public sealed class CountryBone : HomesHand
 
     static readonly Dictionary<string, BoneHome> trades = new()
     {
-        ["goose keeper"] = H("casks", "herbs", "table", CityLooks.PaleHide, CityLooks.Ochre, 1),
-        ["rye grower"] = H("loaves", "herbs", "casks", CityLooks.BoneHide, CityLooks.OldOchre, 3),
+        ["goose keeper"] = H("casks", "herbs", "beds", CityLooks.PaleHide, CityLooks.Ochre, 1, true),
+        ["rye grower"] = H("loaves", "herbs", "casks", CityLooks.BoneHide, CityLooks.OldOchre, 3, true),
         ["eel catcher"] = H("crab pots", "fish", "beds", CityLooks.DarkHide, CityLooks.Ochre, 2),
-        ["fisher"] = H("nets", "nets", "table", CityLooks.BoneHide, CityLooks.DarkHide, 0),
+        ["fisher"] = H("nets", "nets", "beds", CityLooks.BoneHide, CityLooks.DarkHide, 0),
         ["net mender"] = H("nets", "needles", "chest", CityLooks.PaleHide, CityLooks.OldOchre, 1),
         ["hide scraper"] = H("hides", "furs", "casks", CityLooks.DarkHide, CityLooks.BoneHide, 3),
         ["comb cutter"] = H("combs", "combs", "chest", CityLooks.PaleHide, CityLooks.Ochre, 0),
         ["weaver"] = H("loom", "cloths", "beds", CityLooks.PaleHide, CityLooks.DarkHide, 1),
-        ["boat mender"] = H("boat", "adzes", "table", CityLooks.BoneHide, CityLooks.Ochre, 2),
+        ["boat mender"] = H("boat", "adzes", "beds", CityLooks.BoneHide, CityLooks.Ochre, 2),
         ["herb wife"] = H("herbs", "herbs", "chest", CityLooks.PaleHide, CityLooks.OldOchre, 2),
         ["drum maker"] = H("drums", "drum", "chest", CityLooks.BoneHide, CityLooks.Ochre, 1),
         ["rope twister"] = H("ropes", "ropes", "casks", CityLooks.DarkHide, CityLooks.OldOchre, 3),
-        ["lamp keeper"] = H("lamps", "lamps", "table", CityLooks.PaleHide, CityLooks.Ochre, 0),
-        ["old whaler"] = H("harpoons", "harpoon", "bed", CityLooks.DarkHide, CityLooks.DarkHide, 2),
+        ["lamp keeper"] = H("lamps", "lamps", "beds", CityLooks.PaleHide, CityLooks.Ochre, 0, true),
+        ["old whaler"] = H("casks", "harpoon", "bed", CityLooks.DarkHide, CityLooks.DarkHide, 2),
     };
 
-    static BoneHome H(string work, string hung, string back, string wall, string mat, int face) => new() { work = work, wallHung = hung, back = back, upper = "", wall = wall, mat = mat, face = face, sign = "", floor = BoneParts.OldRye };
+    static BoneHome H(string work, string hung, string back, string wall, string mat, int face, bool lamp = false) => new() { work = work, wallHung = hung, back = back, upper = "", wall = wall, mat = mat, face = face, lamp = lamp, sign = "", floor = BoneParts.OldRye };
 
     public static BoneHome HomeOf(string name)
     {
@@ -48,8 +48,8 @@ public sealed class CountryBone : HomesHand
         HomesLot House(string trade, int k, bool large = false) => Peopled(new HomesLot { kit = CountryBoneKit.House, form = "burrow", trade = trade, wide = (large ? 5.3f : 4.6f) + 0.4f * U(seed, k, 9831), deep = (large ? 8.2f : 6.6f) + 0.8f * U(seed, k, 9833), high = (large ? 3.75f : 3.4f) + 0.3f * U(seed, k, 9835) }, k);
         HomesLot Hut(string trade, int k)
         {
-            float wide = 4.4f + 0.5f * U(seed, k, 9837);
-            return Peopled(new HomesLot { kit = CountryBoneKit.Hut, form = "hut", trade = trade, wide = wide, deep = wide + 1f, high = 3.7f + 0.4f * U(seed, k, 9839) }, k);
+            float wide = 4.75f + 0.45f * U(seed, k, 9837);
+            return Peopled(new HomesLot { kit = CountryBoneKit.Hut, form = "hut", trade = trade, wide = wide, deep = wide + 1f, high = 4.05f + 0.35f * U(seed, k, 9839) }, k);
         }
         HomesLot Byre(string what, HomesPart part, int k) => new() { kit = CountryBoneKit.Byre, form = what, trade = what, part = part, wide = 3.9f + 0.5f * U(seed, k, 9841), deep = 5f + 0.9f * U(seed, k, 9843), high = 2.75f + 0.25f * U(seed, k, 9845) };
         HomesLot Peopled(HomesLot l, int k)
@@ -73,10 +73,11 @@ public sealed class CountryBone : HomesHand
                 lots[^1].old = U(seed, 2, 9851) < 0.5f ? 2 : 1;
             }
             if (homes > 4) lots.Add(Byre("hay store", HomesPart.Store, 3));
+            lots.Add(Byre(HomesLot.BoatHouse, HomesPart.Work, 4));
             return lots;
         }
         for (int k = 0; k < homes; k++) lots.Add(k == 0 ? House(order[0], 0, true) : U(seed, k, 9853) < 0.42f ? Hut(order[k % order.Count], k) : House(order[k % order.Count], k));
-        lots.Insert(Mathf.Min(3, lots.Count), Byre(kind == HomesKind.Hamlet ? "smoke house" : "boat house", HomesPart.Work, 20));
+        lots.Insert(Mathf.Min(3, lots.Count), Byre(kind == HomesKind.Hamlet ? "smoke house" : HomesLot.BoatHouse, HomesPart.Work, 20));
         if (kind == HomesKind.Village) lots.Add(Byre("goose house", HomesPart.Barn, 21));
         return lots;
     }
@@ -110,13 +111,16 @@ public sealed class CountryBone : HomesHand
         foreach (int side in new[] { -1, 1 })
         {
             foreach (bool inner in new[] { false, true })
-                new Grown(r) { least = 0.1f }.Sheet(along, 3, (i, j) => At(i, j / 3f, side) + (inner ? new Vector3(-side * 0.03f, 0.03f, 0f) : Vector3.zero), (i, _) => inner ? BoneSkin.PaleHide : U(seed, i, 9863) < 0.2f ? BoneSkin.Hide : BoneSkin.DarkHide, false, side < 0 != inner);
+                new Grown(r) { least = 0.1f }.Sheet(along, 3, (i, j) => At(i, j / 3f, side) + (inner ? new Vector3(-side * 0.03f, 0.03f, 0f) * Mathf.Clamp01(4f * (i / (float)along) * (1f - i / (float)along)) : Vector3.zero), (i, _) => inner ? BoneSkin.PaleHide : U(seed, i, 9863) < 0.2f ? BoneSkin.Hide : BoneSkin.DarkHide, false, side < 0 != inner);
             var rail = new List<Vector3>();
             for (int i = 0; i <= along; i++) rail.Add(At(i, 1f, side) + Vector3.up * 0.02f);
             BoneSkin.Rib(r, rail, 0.05f, 0.045f, seed + side, BoneSkin.Honey, 0f, 5, 8);
+            var stem = new List<Vector3>();
+            for (int j = 0; j <= 4; j++) stem.Add(new Vector3(0f, Mathf.Lerp(0.3f, 1.06f, j / 4f), side * length * (0.478f + 0.006f * j)));
+            BoneSkin.Rib(r, stem, 0.1f, 0.06f, seed + 5 + side, BoneSkin.Honey, 0f, 5, 4, false, false);
             if (propped) BoneSkin.Rod(r, BoneSkin.Grey, new Vector3(side * beam * 1.5f, -0.35f, 0.4f), new Vector3(side * beam * 0.95f, 0.5f, 0.3f), 0.06f);
         }
-        foreach (float z in new[] { -0.22f, 0.06f, 0.3f }) BoneSkin.Rod(r, BoneSkin.Grey, new Vector3(-beam * 0.86f, 0.48f, z * length), new Vector3(beam * 0.86f, 0.48f, z * length), 0.13f, 0.12f);
+        foreach (float z in new[] { -0.22f, 0.06f, 0.3f }) BoneSkin.Rod(r, BoneSkin.Grey, new Vector3(-beam * 0.74f, 0.5f, z * length), new Vector3(beam * 0.74f, 0.5f, z * length), 0.13f, 0.12f);
         BoneSkin.Rod(r, CityLooks.OldLog, new Vector3(-0.12f, 0.6f, -length * 0.3f), new Vector3(0.18f, 0.66f, length * 0.26f), 0.035f);
     }
 
@@ -199,6 +203,7 @@ public sealed class CountryBone : HomesHand
     {
         BoneLandingKit.Counter(r, new Vector3(0f, 0f, 0f), 0f, 2.1f, seed);
         BoneHomes.Goods(r, new Vector3(0f, 0.87f, 0f), goods, seed);
+        r.glows.Clear();
         foreach (int s in new[] { -1, 1 }) BoneSkin.Rib(r, new[] { new Vector3(s * 1.25f, -0.2f, 0.5f), new Vector3(s * 1.3f, 1.3f, 0.5f), new Vector3(s * 1.1f, 2.35f, 0.1f) }, 0.08f, 0.045f, seed + s, null, 0f, 5, 5);
         BoneSkin.Sail(r, new Vector3(-1.2f, 2.1f, 0.75f), new Vector3(1.2f, 2.1f, 0.75f), new Vector3(1.25f, 2.36f, -0.75f), new Vector3(-1.25f, 2.36f, -0.75f), 0.12f, CityLooks.BoneHide, CityLooks.DarkHide, seed, CityLooks.OldOchre);
         foreach (int s in new[] { -1, 1 }) BoneSkin.Rod(r, BoneSkin.Grey, new Vector3(s * 1.25f, -0.2f, -0.75f), new Vector3(s * 1.25f, 2.36f, -0.75f), 0.06f, 0.05f);
@@ -240,13 +245,13 @@ public sealed class CountryBone : HomesHand
 
     public override IReadOnlyList<HomesOdd> Odd { get; } = new HomesOdd[]
     {
-        new() { name = "the jaw seat", told = "two jawbones of a small whale lashed to stand, and a board hung between them: whoever is waited for is watched for from here", place = HomesPlace.Height, reach = 1.9f, make = (r, seed) =>
+        new() { name = "the jaw seat", told = "two jawbones of a small whale lashed to stand, and a board hung between them: whoever is waited for is watched for from here", place = HomesPlace.Height, high = 6f, reach = 1.9f, make = (r, seed) =>
         {
             Gate(r, seed, 1.8f, 6.2f);
             foreach (int s in new[] { -1, 1 }) BoneParts.Cord(r, new Vector3(s * 0.62f, 3.05f, 0f), new Vector3(s * 0.6f, 0.55f, 0f), 0.035f);
             BoneParts.Slab(r, CityLooks.OldPlank, new Vector3(0f, 0.52f, 0f), new Vector3(1.45f, 0.06f, 0.42f), Quaternion.identity, KitPart.Plank);
         } },
-        new() { name = "the tally rib", told = "one great rib set on end, a notch cut in it for every whale seen to pass, forty winters of them", place = HomesPlace.Height, reach = 1.4f, make = (r, seed) =>
+        new() { name = "the tally rib", told = "one great rib set on end, a notch cut in it for every whale seen to pass, forty winters of them", place = HomesPlace.Height, high = 9.6f, reach = 1.4f, make = (r, seed) =>
         {
             for (int i = 0; i < 5; i++) BoneSkin.Drum(r, new Vector3(0.75f * Mathf.Cos(1.257f * i), -0.2f, 0.75f * Mathf.Sin(1.257f * i)), 0.75f, 0.6f, seed + i, i % 2 == 0 ? BoneSkin.Moss : null);
             BoneSkin.Rib(r, new[] { new Vector3(0f, -0.4f, 0f), new Vector3(-0.95f, 3.6f, 0f), new Vector3(-0.7f, 7.2f, 0f), new Vector3(1.6f, 9.8f, 0f) }, 0.52f, 0.15f, seed, BoneSkin.Ivory, 0.15f, 9, 12);
@@ -260,7 +265,7 @@ public sealed class CountryBone : HomesHand
             foreach (float x in new[] { -0.62f, 0.62f }) BoneHomes.Set(r, new Vector3(x, 0f, 0f), 90f, p => Bench(p, seed + (int)(x * 4f), 2.6f), false);
             BoneSkin.Lamp(r, new Vector3(0f, 2.05f, 0f), 0.2f, seed, 1f, false, 0.3f);
         } },
-        new() { name = "the humming frame", told = "strips of baleen strung in a rib's bow: it hums before the wind turns, and they plant and launch by it", place = HomesPlace.Height, reach = 1.6f, make = (r, seed) =>
+        new() { name = "the humming frame", told = "strips of baleen strung in a rib's bow: it hums before the wind turns, and they plant and launch by it", place = HomesPlace.Height, high = 3.6f, reach = 1.6f, make = (r, seed) =>
         {
             foreach (int s in new[] { -1, 1 }) BoneSkin.Drum(r, new Vector3(s * 1.3f, -0.25f, 0f), 0.8f, 0.6f, seed + s);
             BoneSkin.Rib(r, new[] { new Vector3(-1.3f, -0.3f, 0f), new Vector3(-1.45f, 1.8f, 0f), new Vector3(0f, 3.7f, 0f), new Vector3(1.45f, 1.8f, 0f), new Vector3(1.3f, -0.3f, 0f) }, 0.2f, 0.17f, seed, BoneSkin.Ivory, 0f, 8, 14);
@@ -335,7 +340,7 @@ public sealed class CountryBone : HomesHand
         {
             float off = (k % 2 == 0 ? 1f : -1f) * (3.6f + 3.1f * (k / 2) + 0.8f * U(seed, k, 9903));
             var at = shore - sea * (3.6f + 2.2f * U(seed, k, 9905)) + along * off;
-            l.Loose("a skin boat", at, HomesLaying.Heading(sea) + 16f * KitNoise.Hash(seed, k, 9907), 1.7f, Own((r, s) => SkinBoat(r, s, 5f + 1.2f * U(s, 1, 9909), true)), false, true, 40, 0.25f);
+            l.Loose("a boat", at, HomesLaying.Heading(sea) + 16f * KitNoise.Hash(seed, k, 9907), 1.7f, Own((r, s) => SkinBoat(r, s, 5f + 1.2f * U(s, 1, 9909), true)), false, true, 40, 0.25f);
         }
         if (!farm)
         {
@@ -381,6 +386,7 @@ public sealed class CountryBone : HomesHand
             foreach (var (a, b) in new[] { (c0, gap), (Vector2.Lerp(c0, c1, 0.5f), c1), (c1, c2), (c2, c3), (c3, c0) }) l.Run("a rib fence", a, b, 1.9f, (r, s, to) => { Fence(r, s, to); CountryBoneKit.Restuffed(r, stuff); });
         }
         foreach (var h in laid.houses) Beside(l, h, Own);
+        if (farm) Yarded(l, Own);
         int flocks = farm ? 1 : village ? 2 : 1;
         for (int k = 0; k < flocks; k++)
         {
@@ -394,7 +400,36 @@ public sealed class CountryBone : HomesHand
         }
         if (laid.home.island.recipe.biome.id == "whalefall") HillBones(l);
         l.Loose("the thing to find", Hidden(laid), 40f, 0.45f, (r, s) => Find(r, s), true, false, 60);
-        if (village) Jetty(l, shore, sea, stuff);
+        if (village) HomesJetty.Lay(l, CityLooks.OldPlank, CityLooks.WornPlank, BoneSkin.Grey, r => CountryBoneKit.Restuffed(r, stuff));
+    }
+
+    void Yarded(HomesLaying l, Func<Action<KitRecipe, int>, Action<KitRecipe, int>> own)
+    {
+        var laid = l.laid;
+        int seed = laid.home.Seed;
+        for (int k = 0; k < 3; k++)
+        {
+            var h = laid.houses[k % Mathf.Max(1, laid.houses.Count - laid.apart.Count)];
+            var at = laid.middle + IslandShape.Compass(HomesLaying.Heading(h.at - laid.middle) + 60f + 100f * k) * (15f + 5f * U(seed, k, 9944));
+            l.Loose("a haycock", at, 0f, 1.5f, own((r, s) =>
+            {
+                Mound(r, BoneParts.OldRye, Vector3.down * 0.05f, new Vector3(2.7f, 2.1f + 0.4f * U(s, 1, 9945), 2.7f), s);
+                BoneSkin.Rod(r, BoneSkin.Grey, new Vector3(0f, 1.6f, 0f), new Vector3(0.08f, 3f, 0.05f), 0.07f, 0.05f);
+            }), false, false, 40);
+        }
+        l.Loose("a sledge", laid.middle + laid.houses[0].Across * -5f, 70f, 1.1f, own((r, s) =>
+        {
+            foreach (int side in new[] { -1, 1 }) BoneSkin.Rib(r, new[] { new Vector3(side * 0.42f, 0.42f, -1.15f), new Vector3(side * 0.42f, 0.06f, -0.8f), new Vector3(side * 0.42f, 0.05f, 1f) }, 0.08f, 0.07f, s + side, BoneSkin.Honey, 0f, 5, 6);
+            for (int i = 0; i < 5; i++) BoneParts.Slab(r, CityLooks.OldPlank, new Vector3(0f, 0.2f, -0.65f + 0.38f * i), new Vector3(1.02f, 0.05f, 0.28f), Quaternion.identity);
+            BoneParts.Basket(r, new Vector3(0.1f, 0.22f, 0.5f), 0.55f, 0.4f, s, BoneParts.NewKelp);
+        }), true, false, 40);
+        l.Loose("the bird scarer", laid.beds.Count > 0 ? laid.beds[0].Spot(laid.beds[0].wide * 0.5f + 1.3f, 0f) : laid.middle + laid.seaward * 9f, HomesLaying.Heading(laid.seaward), 0.5f, own((r, s) =>
+        {
+            BoneSkin.Rod(r, BoneSkin.Grey, new Vector3(0f, -0.3f, 0f), new Vector3(0.05f, 1.75f, 0f), 0.08f, 0.06f);
+            BoneSkin.Rod(r, BoneSkin.Grey, new Vector3(-0.75f, 1.32f, 0f), new Vector3(0.75f, 1.38f, 0f), 0.06f, 0.05f);
+            foreach (bool back in new[] { false, true }) new Grown(r).Sheet(4, 3, (i, j) => new Vector3((i / 4f - 0.5f) * (1.3f - 0.25f * j), 1.4f - 0.32f * j, 0.09f * Mathf.Sin(i * 1.9f + j)), (_, _) => CityLooks.OldOchre, false, back);
+            BoneSkin.Drum(r, new Vector3(0.05f, 1.66f, 0f), 0.32f, 0.3f, s, BoneSkin.Ivory);
+        }), true, false, 20);
     }
 
     static void HillBones(HomesLaying l)
@@ -450,25 +485,5 @@ public sealed class CountryBone : HomesHand
         Vector2 a = h.Spot(side * (w + 0.3f), -d - 0.1f), b = h.Spot(side * (w + 1.8f), -d - 3.4f), c = h.Spot(-side * w, -d - 4.2f);
         l.Run("a rib fence", a, b, 1.9f, (r, s, to) => own((q, t) => Fence(q, t, to))(r, s));
         l.Run("a rib fence", b, c, 1.9f, (r, s, to) => own((q, t) => Fence(q, t, to))(r, s));
-    }
-
-    static void Jetty(HomesLaying l, Vector2 shore, Vector2 sea, HomeStuff stuff)
-    {
-        float length = 6f;
-        while (length < 22f && l.laid.ground.Height((shore + sea * length).x, (shore + sea * length).y) > -1.1f) length += 1f;
-        const float level = 0.75f;
-        var from = shore - sea * 1.2f;
-        l.Put("the jetty", from, HomesLaying.Heading(sea), (r, seed) =>
-        {
-            for (float z = 0.5f; z <= length; z += 2.6f)
-                foreach (float x in new[] { -0.75f, 0.75f })
-                {
-                    var p = from + sea * z;
-                    BoneSkin.Rod(r, BoneSkin.Grey, new Vector3(x, Mathf.Min(-0.8f, l.laid.ground.Height(p.x, p.y) - level - 0.5f), z), new Vector3(x, 0.1f + (z > length - 3f ? 0.7f : 0f), z), 0.17f, 0.15f);
-                }
-            for (float z = 0f; z < length; z += 0.42f) BoneParts.Slab(r, U(seed, (int)(z * 9f), 9931) < 0.3f ? CityLooks.WornPlank : CityLooks.OldPlank, new Vector3(0.05f * KitNoise.Hash(seed, (int)(z * 9f), 9933), -0.05f, z + 0.2f), new Vector3(1.75f, 0.07f, 0.38f), Quaternion.Euler(0f, 2f * KitNoise.Hash(seed, (int)(z * 7f), 9935), 0f), KitPart.Floor);
-            CountryBoneKit.Restuffed(r, stuff);
-        }, level: level);
-        l.laid.deck = (new[] { from, from + sea * length }, 0.85f, new[] { level, level });
     }
 }

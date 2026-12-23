@@ -67,8 +67,10 @@ public sealed class HomesLaid
     public Vector2 middle, well, landing, seaward, oddAt;
     public HomesOdd odd;
     public readonly List<HomesHouse> houses = new();
+    public readonly List<HomesHouse> apart = new();
     public readonly List<HomesBed> beds = new();
     public readonly List<(Vector2[] line, float half)> ways = new();
+    public readonly List<(Vector2[] line, float half)> yards = new();
     public readonly List<string> faults = new(), leftOut = new();
     public Vector2[] road;
     public bool byTheShore;
@@ -101,6 +103,7 @@ public sealed class HomesLaid
         }
         foreach (var b in beds) plan.pads.Add(new EarthPad(b.at, b.wide, b.deep, FishingQuarter.Bearing(b.Up), b.floor, 0.9f));
         plan.ways.AddRange(ways);
+        plan.ways.AddRange(yards);
         var l = new HomesLaying(this, new GroundWorks((x, z) => ground.Height(x, z), (x, z) => GroundWorks.EarthStands, plan.Worked()));
         level = p => Mathf.Max(l.High(p), plan.DeckAt(p));
         hand.Lay(l);
@@ -113,7 +116,7 @@ public sealed class HomesLaid
 
 public sealed class HomesMaker
 {
-    public const float Rise = 0.95f, RiseLeast = 0.45f, Steep = 0.24f, FallMost = 1.5f, SteepLeast = 0.38f, FallLeast = 2.3f, Between = 1.7f, StepOut = 1.5f, ShoreWithin = 125f, BedFall = 1.2f;
+    public const float Rise = 0.95f, RiseLeast = 0.45f, Steep = 0.24f, FallMost = 1.5f, SteepLeast = 0.38f, ShoreRise = 0.6f, FallLeast = 2.3f, Between = 1.7f, StepOut = 1.5f, ShoreWithin = 125f, BedFall = 1.2f;
     public const int HomesLeast = 4;
     const int RemakesMost = 14;
 
@@ -192,6 +195,13 @@ public sealed class HomesMaker
         Beds();
         Odd();
         Ways();
+        foreach (var h in laid.houses)
+        {
+            var door = h.Door(hand);
+            laid.yards.Add((new[] { door + h.front * 0.6f, door + h.front * 2.4f + (laid.middle - door).normalized * 1.2f }, 1.5f));
+        }
+        float worn = home.kind == HomesKind.Farmstead ? 3.4f : 4.4f;
+        laid.yards.Add((new[] { laid.middle - laid.seaward * 1.2f, laid.middle + laid.seaward * 1.2f }, worn));
         return laid;
     }
 
@@ -310,7 +320,7 @@ public sealed class HomesMaker
         float Bearing(Vector2 v) => Mathf.Atan2(v.x, v.y) * Mathf.Rad2Deg;
         if (shape == HomesShape.Green)
         {
-            float ring = (home.kind == HomesKind.Farmstead ? 6.4f : 8.4f + 0.55f * of) + lot.deep * 0.5f, first = Bearing(g.Weather), sea = Bearing(toSea);
+            float ring = (home.kind == HomesKind.Farmstead ? 5.2f : 8.4f + 0.55f * of) + lot.deep * 0.5f, first = Bearing(g.Weather), sea = Bearing(toSea);
             foreach (float more in new[] { 0f, 2.6f, 5.2f, 9f, 13f })
                 for (int t = 0; t < 30; t++)
                 {
@@ -370,6 +380,11 @@ public sealed class HomesMaker
         HomesHands.Name(lots, seed);
         for (int k = 0; k < lots.Count; k++)
         {
+            if (lots[k].form == HomesLot.BoatHouse)
+            {
+                if (!AtTheLanding(lots[k], k)) laid.leftOut.Add(lots[k].called);
+                continue;
+            }
             int t = 0;
             bool set = false;
             foreach (var (at, front) in Slots(lots[k], k, lots.Count))
@@ -391,12 +406,29 @@ public sealed class HomesMaker
         if (laid.Homes.Count() < least) laid.faults.Add($"room for {laid.Homes.Count()} homes, and {least} are the least");
     }
 
-    bool Stands(HomesHouse h)
+    bool AtTheLanding(HomesLot lot, int k)
     {
+        Vector2 sea = laid.seaward, along = new(-sea.y, sea.x);
+        foreach (float side in new[] { 7f, -7f, 10f, -10f, 14f, -14f, 19f, -19f, 25f, -25f })
+            foreach (float back in new[] { 8.5f, 10f, 12f, 15f, 19f })
+            {
+                var h = new HomesHouse { lot = lot, at = laid.landing - sea * back + along * side, front = Turned(sea, side * 1.2f), seed = seed * 7 + k * 131 };
+                if (!Stands(h, 5f, ShoreRise)) continue;
+                laid.houses.Add(h);
+                laid.apart.Add(h);
+                Close(h);
+                return true;
+            }
+        return false;
+    }
+
+    bool Stands(HomesHouse h, float fromLanding = 11f, float over = float.NaN)
+    {
+        if (float.IsNaN(over)) over = rise;
         float lo = float.MaxValue, hi = float.MinValue;
         foreach (var p in h.Over(0.7f))
         {
-            if (!Dry(p, rise)) return false;
+            if (!Dry(p, over)) return false;
             float y = g.Height(p.x, p.y);
             lo = Mathf.Min(lo, y);
             hi = Mathf.Max(hi, y);
@@ -404,8 +436,8 @@ public sealed class HomesMaker
         }
         var door = h.Door(hand);
         for (float s = 0.5f; s <= 3.4f; s += 0.7f)
-            if (!Dry(door + h.front * s, rise * 0.8f)) return false;
-        if (Vector2.Distance(h.at, laid.middle) < 3.4f + h.lot.deep * 0.5f || Vector2.Distance(h.at, laid.landing) < 11f + h.lot.deep * 0.5f) return false;
+            if (!Dry(door + h.front * s, over * 0.8f)) return false;
+        if (Vector2.Distance(h.at, laid.middle) < 3.4f + h.lot.deep * 0.5f || Vector2.Distance(h.at, laid.landing) < fromLanding + h.lot.deep * 0.5f) return false;
         foreach (var o in laid.houses)
         {
             if (Meet(h, o, Between)) return false;
@@ -517,6 +549,18 @@ public sealed class HomesMaker
             }
     }
 
+    bool Seen(Vector2 p, float high)
+    {
+        var eye = laid.landing + laid.seaward * 300f;
+        float top = g.Height(p.x, p.y) + high * 0.7f;
+        for (float t = 0.04f; t < 0.97f; t += 0.02f)
+        {
+            var q = Vector2.Lerp(p, eye, t);
+            if (g.Height(q.x, q.y) > Mathf.Lerp(top, 2f, t)) return false;
+        }
+        return true;
+    }
+
     void Odd()
     {
         laid.odd = hand.Odd[HomesHands.Pick(seed, 7, 9797, hand.Odd.Count)];
@@ -528,7 +572,7 @@ public sealed class HomesMaker
             var from = o.place == HomesPlace.Shore ? laid.landing : laid.middle;
             var p = from + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * off;
             if (!Dry(p, o.place == HomesPlace.Shore ? 0.6f : rise) || !Free(p, o.reach + 0.6f) || Vector2.Distance(p, laid.well) < o.reach + 3f || Vector2.Distance(p, laid.landing) < o.reach + 5f || TestGrounds.Slope(g, p.x, p.y) > 0.4f) continue;
-            float score = o.place switch { HomesPlace.Height => g.Height(p.x, p.y) - off * 0.09f, HomesPlace.Shore => -Mathf.Abs(off - 11f) - 2f * Mathf.Abs(g.Height(p.x, p.y) - 1.2f), _ => -Mathf.Abs(off - 7f) };
+            float score = o.place switch { HomesPlace.Height => g.Height(p.x, p.y) - off * 0.09f + (Seen(p, o.high) ? 5f : 0f), HomesPlace.Shore => -Mathf.Abs(off - 11f) - 2f * Mathf.Abs(g.Height(p.x, p.y) - 1.2f), _ => -Mathf.Abs(off - 7f) };
             if (score <= best) continue;
             best = score;
             laid.oddAt = p;
@@ -566,7 +610,8 @@ public sealed class HomesMaker
             laid.faults.Add($"{name} cannot be walked to");
         }
         if (reached.Count == 0) return;
-        foreach (var h in laid.houses) laid.ways.Add((new[] { h.Door(hand) + h.front * 0.3f, h.Door(hand) + h.front * StepOut }, 0.5f));
+        foreach (var h in laid.apart) laid.ways.Add((new[] { h.Door(hand) + h.front * 0.3f, h.Door(hand) + h.front * 2.4f, laid.landing - laid.seaward * 2f }, 0.5f));
+        foreach (var h in laid.houses.Except(laid.apart)) laid.ways.Add((new[] { h.Door(hand) + h.front * 0.3f, h.Door(hand) + h.front * StepOut }, 0.5f));
         foreach (var s in WornNet.Lay(field, reached, VillageWalk.Walker).stretches)
             if (s.line.Length > 1) laid.ways.Add((s.line, s.Half));
         if (laid.byTheShore)

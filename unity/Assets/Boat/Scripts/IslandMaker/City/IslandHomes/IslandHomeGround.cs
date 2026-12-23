@@ -29,13 +29,19 @@ public sealed class IslandHomeGround : ITestGround, ISettlementGround
         var b = home.island.recipe.biome;
         static Color Worn(Color c, float by) => new(c.r * by, c.g * by, c.b * by);
         static Color Dulled(Color c) => Worn(c, Mathf.Min(1f, BrightMost / Mathf.Max(c.r, Mathf.Max(c.g, c.b))));
-        Color low = Dulled(b.low.colour), mid = Dulled((b.mid ?? b.low).colour), high = Dulled((b.high ?? b.mid ?? b.low).colour), road = Dulled((b.road ?? Biomes.PackedEarth).colour), cliff = Dulled((b.cliff ?? b.high ?? b.low).colour), sand = Dulled(b.beach.colour);
+        static Color Quieted(Color c)
+        {
+            c = Dulled(c);
+            float grey = (c.r + c.g + c.b) / 3f;
+            return Worn(Color.Lerp(c, new Color(grey, grey, grey * 0.85f), 0.24f), 0.8f);
+        }
+        Color low = Quieted(b.low.colour), mid = Quieted((b.mid ?? b.low).colour), high = Quieted((b.high ?? b.mid ?? b.low).colour), road = Dulled((b.road ?? Biomes.PackedEarth).colour), cliff = Dulled((b.cliff ?? b.high ?? b.low).colour), sand = Worn(Dulled(b.beach.colour), 0.84f);
         if (b.id == "whalefall")
         {
             mid = Color.Lerp(low, mid, 0.4f);
             high = Color.Lerp(low, high, 0.6f);
         }
-        palette = new TestPalette(low, mid, high, Color.Lerp(road, new Color(0.42f, 0.34f, 0.25f), 0.45f), Worn(sand, 0.62f), Color.Lerp(sand, cliff, 0.45f), Worn(Color.Lerp(sand, new Color(0.3f, 0.4f, 0.38f), 0.4f), 0.8f), cliff, new Color(0.86f, 0.88f, 0.9f), sand);
+        palette = new TestPalette(low, mid, high, Color.Lerp(Color.Lerp(road, sand, 0.4f), new Color(0.4f, 0.33f, 0.25f), 0.4f), Worn(sand, 0.62f), Color.Lerp(sand, cliff, 0.45f), Worn(Color.Lerp(sand, new Color(0.3f, 0.4f, 0.38f), 0.4f), 0.8f), cliff, new Color(0.86f, 0.88f, 0.9f), sand);
     }
 
     public Vector2 Corner { get; }

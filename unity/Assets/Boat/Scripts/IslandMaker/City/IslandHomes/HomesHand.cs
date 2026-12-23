@@ -8,6 +8,7 @@ public enum HomesPart { Home, Barn, Store, Work }
 
 public sealed class HomesLot
 {
+    public const string BoatHouse = "boat house";
     public string kit, form, trade, called;
     public HomesPart part = HomesPart.Home;
     public float wide, deep, high;
@@ -21,7 +22,7 @@ public sealed class HomesOdd
 {
     public string name, told;
     public HomesPlace place;
-    public float reach = 1.6f;
+    public float reach = 1.6f, high = 3f;
     public Action<KitRecipe, int> make;
 }
 
@@ -45,7 +46,7 @@ public abstract class HomesHand
 
 public static class HomesHands
 {
-    public static readonly HomesHand[] All = { new CountryBone() };
+    public static readonly HomesHand[] All = { new CountryBone(), new CountryChalk() };
 
     public static HomesHand Of(string people) => Array.Find(All, h => h.People == people);
 

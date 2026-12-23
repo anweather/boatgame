@@ -153,19 +153,21 @@ public static class HomesFolk
             Add("the well", 0.35f, PersonPose.Work);
             Add("the well", 2.6f, PersonPose.Carry);
             Add("a peat stack", 0.35f, PersonPose.Squat, 2);
-            Add("a skin boat", 0.2f, PersonPose.Work, 2);
+            Add("a boat", 0.2f, PersonPose.Work, 2);
         }
         else if (hour >= 17f)
         {
-            Add("the stall", 0.2f, PersonPose.Work);
-            Add("a skin boat", 0.2f, PersonPose.Work);
+            Add("the stall", 0.4f, PersonPose.Work);
+            Add("a boat", 0.2f, PersonPose.Work);
             Add("the well", 1.8f, PersonPose.Carry);
             return l;
         }
-        Add("the stall", 0.1f, PersonPose.Give);
+        Add("the stall", 0.4f, PersonPose.Give);
+        Add("the fold", 0.35f, PersonPose.Work);
+        Add("the hives", 0.6f, PersonPose.Work);
         foreach (var b in laid.beds.Take(2)) l.Add((b.Spot(b.wide * 0.18f, b.deep * 0.5f + 0.2f), 0.5f, PersonPose.Work));
         Add("a fish rack", 0.15f, PersonPose.Reach, 2);
-        Add("a skin boat", 0.15f, PersonPose.Work, 2);
+        Add("a boat", 0.15f, PersonPose.Work, 2);
         Add("nets", 0.35f, PersonPose.Squat, 2);
         Add("the well", 0.4f, PersonPose.Work);
         Add("hides", 0.4f, PersonPose.Work);

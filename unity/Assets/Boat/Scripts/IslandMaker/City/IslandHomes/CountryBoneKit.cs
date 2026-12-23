@@ -20,8 +20,8 @@ public static class CountryBoneKit
     {
         ["whalefall"] = bone,
         ["pines"] = new() { rib = CityLooks.Drift, young = CityLooks.Log, old = CityLooks.GreyLog, thatch = CityLooks.OldThatch, dark = CityLooks.HomeDark, turf = CityLooks.FarTurf },
-        ["downs"] = new() { rib = CityLooks.Drift, young = CityLooks.Log, old = CityLooks.OldLog, thatch = CityLooks.Thatch, dark = CityLooks.OldThatch, turf = CityLooks.BoneTurf },
-        ["cone"] = new() { rib = CityLooks.GreyLog, young = CityLooks.DarkWood, old = CityLooks.OldLog, thatch = CityLooks.HomeGrey, dark = CityLooks.HomeDark, turf = CityLooks.FarTurf },
+        ["downs"] = new() { rib = CityLooks.Drift, young = CityLooks.Log, old = CityLooks.GreyLog, thatch = CityLooks.HomeThatch, dark = CityLooks.OldThatch, turf = CityLooks.BoneTurf },
+        ["cone"] = new() { rib = CityLooks.Drift, young = CityLooks.GreyLog, old = CityLooks.OldLog, thatch = CityLooks.OldThatch, dark = CityLooks.HomeDark, turf = CityLooks.FarTurf },
     };
 
     static readonly HomeStuff drift = new() { rib = CityLooks.Drift, young = CityLooks.Log, old = CityLooks.GreyLog, thatch = CityLooks.OldThatch, dark = CityLooks.HomeDark, turf = CityLooks.BoneTurf };
@@ -39,7 +39,8 @@ public static class CountryBoneKit
         {
             CityLooks.BoneIvory or BoneParts.Rib => s.rib,
             CityLooks.BoneHoney or BoneParts.Oiled => s.young,
-            CityLooks.BoneGrey or CityLooks.BoneMoss or BoneParts.OldRib or BoneParts.OldBone => s.old,
+            CityLooks.BoneMoss => CityLooks.Mossed,
+            CityLooks.BoneGrey or BoneParts.OldRib or BoneParts.OldBone => s.old,
             BoneParts.Vertebra => s.rib,
             BoneParts.Baleen => CityLooks.OldPlank,
             BoneParts.OldBaleen => CityLooks.WornPlank,
@@ -48,27 +49,7 @@ public static class CountryBoneKit
             CityLooks.BoneTurf => s.turf,
             _ => look,
         };
-        foreach (var list in new[] { r.near, r.block, r.within, r.inside, r.plain })
-            for (int i = 0; i < list.Count; i++)
-                if (Of(list[i].look) is var to && to != list[i].look) list[i] = list[i].Looked(to);
-        for (int i = 0; i < r.partLooks.Count; i++) r.partLooks[i] = Of(r.partLooks[i]);
-        var grown = r.grown.ToList();
-        r.grown.Clear();
-        foreach (var g in grown)
-        {
-            string to = Of(g.look);
-            var into = r.grown.Find(o => o.look == to && o.shown == g.shown && o.within == g.within);
-            if (into == null)
-            {
-                r.grown.Add(to == g.look ? g : g.Looked(to));
-                continue;
-            }
-            int from = into.vertices.Count;
-            into.vertices.AddRange(g.vertices);
-            into.normals.AddRange(g.normals);
-            into.uvs.AddRange(g.uvs);
-            foreach (int i in g.triangles) into.triangles.Add(from + i);
-        }
+        CountryLooks.Turned(r, Of);
     }
 
     static float U(int seed, int k, int salt) => BoneSkin.U(seed, k, salt);
@@ -85,7 +66,7 @@ public static class CountryBoneKit
                 BoneLight.Of(r, own);
                 break;
             case Hut:
-                BoneHouses.Hut(r, own);
+                BoneHouses.Hut(r, own, false);
                 BoneLight.Of(r, own);
                 break;
             case Byre: Byred(r, h); break;
