@@ -11,7 +11,7 @@ public sealed class WornRock
     readonly Vector4[] flats;
     readonly float[] back, held;
 
-    public WornRock(RockTree tree, Func<Vector3, float> old, float soft, float flat)
+    public WornRock(RockTree tree, Func<Vector3, float> old, float soft, float flat, Func<Vector3, float> share = null)
     {
         this.tree = tree;
         this.old = old;
@@ -30,7 +30,7 @@ public sealed class WornRock
             back[l] = runs * soft * 1.4f * Mathf.Max(0f, tree.kind.hard * 0.93f - tree.Hardness(tree.Bed(l))) * (0.5f + 1.1f * Seeded.Unit(tree.seed, 16630, tree.Bed(l)));
             const float e = 0.5f;
             var n0 = new Vector3(old(c + Vector3.right * e) - old(c - Vector3.right * e), old(c + Vector3.up * e) - old(c - Vector3.up * e), old(c + Vector3.forward * e) - old(c - Vector3.forward * e)).normalized;
-            held[l] = tree.uncut[l] ? 0f : Mathf.Clamp01((0.75f - n0.y) / 0.3f);
+            held[l] = tree.uncut[l] ? 0f : Mathf.Clamp01((0.75f - n0.y) / 0.3f) * (share == null ? 1f : share(c));
             Vector3 best = n0;
             float most = 0.55f;
             foreach (var cut in body.cuts)

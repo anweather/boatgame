@@ -21,6 +21,7 @@ public sealed class CliffState
     public readonly Rays rays;
     public readonly int winters;
     public readonly float whole, took, fine, let;
+    readonly Func<Vector3, float> stone;
     readonly float[] lies;
     readonly float[] floors;
 
@@ -31,14 +32,16 @@ public sealed class CliffState
         this.place = place;
         this.kind = kind;
         this.state = state;
+        Func<Vector3, float> stone = state is 'C' or 'D' ? place.Shaped : place.Old;
+        this.stone = stone;
         void Took(string what) => Console.Error.WriteLine($"done {what}");
-        tree = new RockTree(kind, seed, place.lo, place.hi, place.turn, place.Old, place.Within);
+        tree = new RockTree(kind, seed, place.lo, place.hi, place.turn, stone, place.Within);
         Took("rock cut");
-        face = new WornRock(tree, place.Old, state == 'A' ? 0f : state == 'D' ? 2.6f : 1.7f, state == 'A' ? 0f : state == 'D' ? 0.85f : 0.45f);
+        face = new WornRock(tree, stone, state == 'A' ? 0f : state == 'D' ? 2.6f : 1.7f, state == 'A' ? 0f : state == 'D' ? 0.85f : 0.45f, p => place.Ends(p) * Mathf.Clamp01(0.45f + 1.7f * Shaping.Rough(new Vector2(place.Along(p), p.y * 1.3f), 46f, 2, 96)));
         Took("worn");
         if (state is 'C' or 'D')
         {
-            falls = new RockFalls(tree, place.Old, place.Spared, place.Lip, place.foot);
+            falls = new RockFalls(tree, stone, place.Spared, place.Lip, place.foot);
             for (int l = 0; l < falls.rock.Length; l++)
                 if (falls.rock[l] > 0f && !place.Spared(tree.Block(l).Corners()[0])) whole += falls.rock[l];
             Took("leaning");
@@ -48,7 +51,7 @@ public sealed class CliffState
             Took("fallen");
             int recent = Recent(), index = 0;
             var was = new bool[tree.leaves.Count];
-            broken = new RockBreaking(tree, place.Old, was, place.foot);
+            broken = new RockBreaking(tree, stone, was, place.foot);
             int bins = Mathf.CeilToInt(place.Long) + 40;
             lies = new float[bins];
             foreach (var f in falls.falls)

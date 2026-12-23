@@ -130,6 +130,25 @@ public sealed class RockPlace
         return arched && DoorIsland.Opening(new Vector2(p.x, p.z), out _, out float aside) && Mathf.Abs(aside) < 1.16f;
     }
 
+    public float Ends(Vector3 p)
+    {
+        float s = Along(p) + 9f * Shaping.Noise(p.y / 31f, 2.3f, 92) + 4f * Shaping.Noise(p.y / 9f, 5.1f, 93), end = Mathf.Min(s + 6f, Long + 6f - s);
+        if (arched && DoorIsland.Opening(new Vector2(p.x, p.z), out _, out float aside)) end = Mathf.Min(end, (Mathf.Abs(aside) - 1.16f) * 46f);
+        return Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(end / 28f));
+    }
+
+    public float Shaped(Vector3 p)
+    {
+        float f = Old(p);
+        if (f < -26f || f > 4f) return f;
+        float ends = Ends(p), up = Mathf.Clamp01((p.y - 2f) / 26f);
+        if (ends <= 0f) return f;
+        float s = Along(p) + 0.16f * p.y;
+        float cut = 1f - Mathf.Abs(Shaping.Noise(s / 34f, p.y / 190f, 94)) * 2.6f, gully = Mathf.Clamp01(cut);
+        float broad = Shaping.Noise(s / 52f + 7f, p.y / 60f, 95);
+        return f + ends * (0.35f + 0.65f * up) * (9.5f * gully * gully + 3.2f * Mathf.Clamp01(0.4f + broad));
+    }
+
     public bool Within(Vector3 p, float round)
     {
         float s = Along(p);
