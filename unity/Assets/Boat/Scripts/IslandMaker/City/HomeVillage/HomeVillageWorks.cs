@@ -90,8 +90,11 @@ public sealed class HomeVillageWorks
         var bell = L(plan.Piece(HomePieceKind.Bell).at);
         foreach (float s in new[] { -0.42f, 0.42f }) KitParts.Post(r, CityLooks.DarkWood, new Vector3(bell.x + s, y, bell.y), 2.15f, 0.13f);
         HomeParts.Bar(r, CityLooks.DarkWood, new Vector3(bell.x - 0.7f, y + 2.1f, bell.y), new Vector3(bell.x + 0.7f, y + 2.1f, bell.y), 0.15f);
-        r.Add(SolidShape.Dome, CityLooks.GourdSkin, new Vector3(bell.x, y + 1.72f, bell.y), new Vector3(0.46f, 0.5f, 0.46f), Quaternion.identity);
-        r.Add(SolidShape.Smooth, CityLooks.GourdSkin, new Vector3(bell.x, y + 1.7f, bell.y), new Vector3(0.52f, 0.08f, 0.52f), Quaternion.identity);
+        r.Handled(HandWords.Bell, () =>
+        {
+            r.Add(SolidShape.Dome, CityLooks.GourdSkin, new Vector3(bell.x, y + 1.72f, bell.y), new Vector3(0.46f, 0.5f, 0.46f), Quaternion.identity);
+            r.Add(SolidShape.Smooth, CityLooks.GourdSkin, new Vector3(bell.x, y + 1.7f, bell.y), new Vector3(0.52f, 0.08f, 0.52f), Quaternion.identity);
+        });
         HomeParts.Bar(r, CityLooks.Rope, new Vector3(bell.x, y + 1.7f, bell.y), new Vector3(bell.x, y + 1.05f, bell.y), 0.03f, SolidShape.Box);
         LampPost(r, new Vector3(-wide + 0.35f, y, head - 0.3f), 2.6f, new Vector3(1f, 0f, -0.4f), 1);
         LampPost(r, new Vector3(-half - 0.1f, y, v0 + 8.5f), 2.3f, Vector3.right, 2);
@@ -226,6 +229,7 @@ public sealed class HomeVillageWorks
                 case HomePieceKind.Bench:
                     HomeParts.Bar(r, CityLooks.Drift, foot + new Vector3(0f, 0.42f, -1.1f), foot + new Vector3(0f, 0.42f, 1.1f), 0.1f);
                     StiltParts.Slat(r, CityLooks.Drift, foot + new Vector3(0f, 0.42f, -1.15f), foot + new Vector3(0f, 0.42f, 1.15f), 0.36f, 0.07f, Vector3.up);
+                    r.Rest(foot + Vector3.up * 0.46f, 90f, RestPose.Seat, 2);
                     foreach (float z in new[] { -0.8f, 0.8f }) HomeParts.Stone(r, foot + new Vector3(0f, 0.12f, z), new Vector3(0.2f, 0.26f, 0.2f), 40f * z, 71, CityLooks.OldCoral);
                     break;
                 case HomePieceKind.GamePost:
@@ -238,8 +242,11 @@ public sealed class HomeVillageWorks
                 case HomePieceKind.Gong:
                     foreach (float z in new[] { -0.56f, 0.56f }) KitParts.Post(r, CityLooks.DarkWood, foot + new Vector3(0f, -0.3f, z), 2.35f, 0.15f);
                     HomeParts.Bar(r, CityLooks.DarkWood, foot + new Vector3(0f, 2f, -0.68f), foot + new Vector3(0f, 2f, 0.68f), 0.13f);
-                    r.Add(SolidShape.Smooth, CityLooks.GourdSkin, foot + new Vector3(0f, 1.25f, 0f), new Vector3(0.95f, 0.07f, 0.95f), Quaternion.Euler(0f, 0f, 90f));
-                    r.Add(SolidShape.Dome, CityLooks.GourdSkin, foot + new Vector3(0.03f, 1.25f, 0f), new Vector3(0.34f, 0.1f, 0.34f), Quaternion.Euler(0f, 0f, -90f));
+                    r.Handled(HandWords.Gong, () =>
+                    {
+                        r.Add(SolidShape.Smooth, CityLooks.GourdSkin, foot + new Vector3(0f, 1.25f, 0f), new Vector3(0.95f, 0.07f, 0.95f), Quaternion.Euler(0f, 0f, 90f));
+                        r.Add(SolidShape.Dome, CityLooks.GourdSkin, foot + new Vector3(0.03f, 1.25f, 0f), new Vector3(0.34f, 0.1f, 0.34f), Quaternion.Euler(0f, 0f, -90f));
+                    });
                     foreach (float z in new[] { -0.3f, 0.3f }) HomeParts.Bar(r, CityLooks.Rope, foot + new Vector3(0f, 1.98f, z), foot + new Vector3(0f, 1.6f, z), 0.03f, SolidShape.Box);
                     break;
                 case HomePieceKind.TorchRack:
@@ -621,6 +628,7 @@ public sealed class HomeVillageWorks
         var r = New("rests");
         var bench = G(OldBench.x, OldBench.y);
         StiltParts.Slat(r, CityLooks.Drift, bench + new Vector3(-1.2f, 0.42f, 0f), bench + new Vector3(1.2f, 0.42f, 0f), 0.42f, 0.08f, Vector3.up);
+        r.Rest(bench + Vector3.up * 0.46f, 0f, RestPose.Seat, 2);
         foreach (float s in new[] { -0.9f, 0.9f }) HomeParts.Stone(r, bench + new Vector3(s, 0.1f, 0f), new Vector3(0.24f, 0.27f, 0.22f), 30f, 81, CityLooks.Coral);
         var house = plan.huts[HomeVillageData.Boatwright];
         var low = house.World(new Vector2(-1.6f, -0.9f));
@@ -641,6 +649,7 @@ public sealed class HomeVillageWorks
         var g = new Grown(r);
         var way = b - a;
         var side = Vector3.Cross(Vector3.up, way.normalized);
+        r.Rest(P(5, 2) + Vector3.up * 0.04f, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, RestPose.Lying);
         Vector3 P(int i, int j)
         {
             float t = 0.16f + 0.68f * i / 10f, open = Mathf.Sin(Mathf.PI * i / 10f), u = j / 4f * 2f - 1f;

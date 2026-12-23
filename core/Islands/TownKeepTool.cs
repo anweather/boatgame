@@ -19,6 +19,7 @@ public static class TownKeepTool
         var made = new TownMade(place, clock);
         var town = new TownKept { key = place.key, land = land.Result, lamps = made.lamps, cells = made.cells, took = made.took, start = new TownStart() };
         walked = new TownWalkedKept(place, town);
+        town.hands = TownHandsTried.Of(place, walked);
         return town;
     }
 
@@ -138,7 +139,15 @@ public static class TownKeepTool
         if (!a.lamps.lamps.SequenceEqual(b.lamps.lamps) || a.lamps.rooms.Count != b.lamps.rooms.Count || !a.lamps.canopies.SequenceEqual(b.lamps.canopies)) return "the light";
         for (int h = 0; h < TownKept.Hours; h++)
             if (!a.folk[h].Select(f => (f.who.at, f.who.number, f.path?.Length)).SequenceEqual(b.folk[h].Select(f => (f.who.at, f.who.number, f.path?.Length)))) return "the people";
+        if (!HandsSaid(a.hands).SequenceEqual(HandsSaid(b.hands))) return "the hands";
         return a.start.stand == b.start.stand && a.start.berth == b.start.berth && a.start.eyes.SequenceEqual(b.start.eyes) ? null : "where one begins";
+    }
+
+    static byte[] HandsSaid(TownHands h)
+    {
+        var w = new TownPacked();
+        TownHandsKept.Write(w, h);
+        return w.Packed();
     }
 
     static bool Same(float[] a, float[] b, float within) => a.Length == b.Length && !Enumerable.Range(0, a.Length).Any(i => Mathf.Abs(a[i] - b[i]) > within);

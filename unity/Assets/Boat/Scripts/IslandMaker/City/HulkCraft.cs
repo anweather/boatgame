@@ -70,8 +70,11 @@ public sealed class HulkCraft
 
     public void Bowl(Vector3 at, float round, string look, string filled = null)
     {
-        g.Tube(new[] { at, at + Vector3.up * round * 0.25f, at + Vector3.up * round * 0.6f }, t => round * (0.5f + 0.5f * t), 9, (_, _) => look, null, false);
-        g.Tube(new[] { at + Vector3.up * round * 0.44f, at + Vector3.up * round * 0.46f }, _ => round * 0.84f, 9, (_, _) => filled ?? RigShapes.OldTar);
+        g.Handled(round < HandWords.CupMost ? HandWords.Cup : null, () =>
+        {
+            g.Tube(new[] { at, at + Vector3.up * round * 0.25f, at + Vector3.up * round * 0.6f }, t => round * (0.5f + 0.5f * t), 9, (_, _) => look, null, false);
+            g.Tube(new[] { at + Vector3.up * round * 0.44f, at + Vector3.up * round * 0.46f }, _ => round * 0.84f, 9, (_, _) => filled ?? RigShapes.OldTar);
+        });
     }
 
     public void Roll(string look, Vector3 a, Vector3 b, float round, int sides = 7) => g.Tube(new[] { a, Vector3.Lerp(a, b, 0.06f), Vector3.Lerp(a, b, 0.94f), b }, t => round * (t < 0.02f || t > 0.98f ? 0.72f : 1f), sides, (_, _) => look);

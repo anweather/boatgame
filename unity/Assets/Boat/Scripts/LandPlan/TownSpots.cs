@@ -49,6 +49,8 @@ public static class TownSpots
         new("valley-quarter", At(-1, 0), 400f, 100f, 1f),
         new("tundra-village", At(-1, 1), 400f, 80f, 0f),
         new("mountain-village", At(-1, 2), 640f, 260f, 48f),
+        new("cone-landing", At(0, 3), 900f, 120f, 0f),
+        new("chalk-quarter", At(1, 3), 640f, 120f, 0f),
     };
 
     public static TownSpot? Of(string key)

@@ -433,7 +433,10 @@ public static class HulkThings
                     float size = 0.24f - 0.045f * k;
                     var top = V(-0.42f + 0.32f * k, 1.5f, 0.34f);
                     c.Rope(top + Vector3.up * 0.08f, top, 0f, 0.03f);
-                    g.Tube(new[] { top - Vector3.up * size * 2f, top - Vector3.up * size * 1.8f, top - Vector3.up * size * 0.8f, top - Vector3.up * size * 0.1f, top }, t => size * (t < 0.15f ? 1f : 0.86f - 0.4f * t), 12, (_, _) => k == 1 ? Smoked : Gilt);
+                    g.Handled(HandWords.Bell, () =>
+                    {
+                        g.Tube(new[] { top - Vector3.up * size * 2f, top - Vector3.up * size * 1.8f, top - Vector3.up * size * 0.8f, top - Vector3.up * size * 0.1f, top }, t => size * (t < 0.15f ? 1f : 0.86f - 0.4f * t), 12, (_, _) => k == 1 ? Smoked : Gilt);
+                    });
                     c.Rope(top - Vector3.up * size * 1.7f, top - Vector3.up * (size * 2f + 0.25f), 0f, 0.016f, k == 0 ? Red : Rope);
                 }
                 RigShapes.Coil(g, V(0f, 0f, 0.36f), 0.3f, 5, 0.05f);
@@ -712,8 +715,11 @@ public static class HulkThings
                 break;
             case "a cracked ship's bell":
                 Shelf(0.7f);
-                g.Tube(new[] { V(0f, 0.73f, 0.2f), V(0f, 0.78f, 0.2f), V(0f, 1.02f, 0.2f), V(0f, 1.18f, 0.2f), V(0f, 1.2f, 0.2f) }, t => 0.2f - 0.1f * t, 14, (_, _) => Gilt);
-                g.Tube(new[] { V(0.02f, 0.74f, 0.405f), V(-0.02f, 0.84f, 0.385f), V(0.02f, 0.96f, 0.345f) }, _ => 0.008f, 4, (_, _) => OldTar);
+                g.Handled(HandWords.Bell, () =>
+                {
+                    g.Tube(new[] { V(0f, 0.73f, 0.2f), V(0f, 0.78f, 0.2f), V(0f, 1.02f, 0.2f), V(0f, 1.18f, 0.2f), V(0f, 1.2f, 0.2f) }, t => 0.2f - 0.1f * t, 14, (_, _) => Gilt);
+                    g.Tube(new[] { V(0.02f, 0.74f, 0.405f), V(-0.02f, 0.84f, 0.385f), V(0.02f, 0.96f, 0.345f) }, _ => 0.008f, 4, (_, _) => OldTar);
+                });
                 break;
             case "a compass in a box":
                 Shelf(0.8f);
@@ -837,12 +843,15 @@ public static class HulkThings
                 break;
             case "a curtain of shells":
                 c.Spar(OldPlank, V(-0.42f, 1.72f, 0.08f), V(0.42f, 1.72f, 0.08f), 0.04f);
-                for (int k = 0; k < 9; k++)
+                g.Handled(HandWords.ShellString, () =>
                 {
-                    float x = -0.38f + 0.095f * k, long_ = 0.7f + 0.3f * c.U(k, 9473);
-                    c.Rope(V(x, 1.72f, 0.08f), V(x, 1.72f - long_, 0.08f), 0f, 0.008f);
-                    for (int j = 0; j < 8; j++) c.Box((j + k) % 3 == 0 ? CityLooks.Woad : (j + k) % 3 == 1 ? Bleached : Linen, V(x, 1.66f - long_ * j / 8f, 0.085f), V(0.05f, 0.055f, 0.025f), Yaw(30f * j));
-                }
+                    for (int k = 0; k < 9; k++)
+                    {
+                        float x = -0.38f + 0.095f * k, long_ = 0.7f + 0.3f * c.U(k, 9473);
+                        c.Rope(V(x, 1.72f, 0.08f), V(x, 1.72f - long_, 0.08f), 0f, 0.008f);
+                        for (int j = 0; j < 8; j++) c.Box((j + k) % 3 == 0 ? CityLooks.Woad : (j + k) % 3 == 1 ? Bleached : Linen, V(x, 1.66f - long_ * j / 8f, 0.085f), V(0.05f, 0.055f, 0.025f), Yaw(30f * j));
+                    }
+                });
                 break;
             case "an axe for the lashings":
                 Board(Red);

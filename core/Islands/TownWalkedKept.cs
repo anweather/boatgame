@@ -259,7 +259,7 @@ public sealed class TownWalkedKept
         counted[kind] = (c.tried + 1, c.wrong + (wrong ? 1 : 0));
     }
 
-    bool Mine(TownFeet.Spot s) => mine.Contains(s.part);
+    public bool Mine(TownFeet.Spot s) => mine.Contains(s.part);
 
     bool Come(Vector3 at, float within, float below, float above) => feet.Near(at, within, below, above).Any(Mine);
 
@@ -310,7 +310,8 @@ public sealed class TownWalkedKept
                 if (treads.Count < 2 || treads[^1].y - treads[0].y < 0.45f) continue;
                 float run = 0f;
                 for (int i = 1; i < treads.Count; i++) run += new Vector2(treads[i].x - treads[i - 1].x, treads[i].z - treads[i - 1].z).magnitude;
-                (treads[^1].y - treads[0].y > 1.5f * run ? ladders : stairs).Add((name, W(treads[0]), W(treads[^1])));
+                bool byHand = treads[^1].y - treads[0].y > 1.5f * run;
+                if (!byHand || r.ladders.Count == 0) (byHand ? ladders : stairs).Add((name, W(treads[0]), W(treads[^1])));
             }
         }
         var up = ladders.Distinct().ToList();

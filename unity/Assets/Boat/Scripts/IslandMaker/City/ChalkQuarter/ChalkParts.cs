@@ -454,10 +454,13 @@ public static class ChalkParts
 
     public static void Basket(KitRecipe r, Vector3 foot, float wide, float high, string full = null)
     {
-        r.Begin(KitPart.Tub, Ash);
-        r.Add(SolidShape.Round, Ash, foot + Vector3.up * high * 0.5f, new Vector3(wide, high, wide), Quaternion.identity);
-        r.Add(SolidShape.Round, DarkOak, foot + Vector3.up * high * 0.93f, new Vector3(wide * 1.07f, high * 0.14f, wide * 1.07f), Quaternion.identity);
-        if (full != null) r.Add(SolidShape.Dome, full, foot + Vector3.up * high * 1.08f, new Vector3(wide * 0.92f, high * 0.4f, wide * 0.92f), Quaternion.identity);
+        r.Handled(wide < HandWords.CarriedMost ? HandWords.Basket : null, () =>
+        {
+            r.Begin(KitPart.Tub, Ash);
+            r.Add(SolidShape.Round, Ash, foot + Vector3.up * high * 0.5f, new Vector3(wide, high, wide), Quaternion.identity);
+            r.Add(SolidShape.Round, DarkOak, foot + Vector3.up * high * 0.93f, new Vector3(wide * 1.07f, high * 0.14f, wide * 1.07f), Quaternion.identity);
+            if (full != null) r.Add(SolidShape.Dome, full, foot + Vector3.up * high * 1.08f, new Vector3(wide * 0.92f, high * 0.4f, wide * 0.92f), Quaternion.identity);
+        });
     }
 
     public static void TwoSided(Grown g, int across, int along, Func<int, int, Vector3> point, string look, float thick = 0.04f)

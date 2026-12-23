@@ -4,12 +4,12 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 
-// Any place of the list kept whole in a file for play (-town), so the game works nothing of it out again: its ground and isle (TownLand), its light (TownLamps), its cells of shapes and what a body meets (TownCell), its people by the hour (TownPerson), where a player begins and the raft lies (TownStart); written as parts that are read apart on the workers, each packed small (TownPacked), every look once by name and then by number. The core's `town-keep <place> <file>` writes it.
+// Any place of the list kept whole in a file for play (-town), so the game works nothing of it out again: its ground and isle (TownLand), its light (TownLamps), its cells of shapes and what a body meets (TownCell), its people by the hour (TownPerson), what hands can do in it (TownHands, TownHandsKept), where a player begins and the raft lies (TownStart); written as parts that are read apart on the workers, each packed small (TownPacked), every look once by name and then by number. The core's `town-keep <place> <file>` writes it.
 public sealed class TownKept
 {
-    public const int Format = 1, Hours = 3;
+    public const int Format = 2, Hours = 3;
     const string Says = "boat town";
-    const int Head = 0, Heights = 1, Colours = 2, Turf = 3, Far = 4, FarColours = 5, Stones = 6, Grows = 7, Lamps = 8, Folk = 9, Cells = 10, PerCell = 3;
+    const int Head = 0, Heights = 1, Colours = 2, Turf = 3, Far = 4, FarColours = 5, Stones = 6, Grows = 7, Lamps = 8, Folk = 9, Hands = 10, Cells = 11, PerCell = 3;
     static readonly TownPart[][] Split = { new[] { TownPart.Near }, new[] { TownPart.Rooms, TownPart.Glows, TownPart.Fringe, TownPart.Bare }, new[] { TownPart.FarGlows, TownPart.Plain, TownPart.Skyline } };
 
     public string key;
@@ -21,6 +21,8 @@ public sealed class TownKept
     public List<TownLand.Piece> ground;
     public List<string> looks;
     public string took;
+    public TownHands hands = new();
+    public TownLeaves leaves;
 
     static void V(TownPacked w, Vector3 v)
     {
@@ -191,6 +193,9 @@ public sealed class TownKept
                     foreach (var f in hour) Person(w, f);
                 }
                 break;
+            case Hands:
+                TownHandsKept.Write(w, hands);
+                break;
         }
     }
 
@@ -292,7 +297,7 @@ public sealed class TownKept
         if (split == PerCell - 1) r.Shape(out c.solid, out _, out _, out c.solidTriangles);
     }
 
-    public static TownKept Read(string file, Func<double> clock)
+    public static TownKept Read(string file, Func<double> clock, bool handed = false)
     {
         double began = clock();
         var said = new List<string>();
@@ -391,6 +396,9 @@ public sealed class TownKept
                         kept.folk[i] = hour;
                     }
                     break;
+                case Hands:
+                    kept.hands = TownHandsKept.Read(Open(part));
+                    break;
                 default:
                     Cell(Open(part), cells[(part - Cells) / PerCell], (part - Cells) % PerCell, looks);
                     break;
@@ -399,6 +407,7 @@ public sealed class TownKept
         Took("cells");
         kept.cells = cells;
         kept.looks = TownCell.Looks(looks);
+        if (handed) kept.leaves = new TownLeaves(kept.hands, cells);
         LowWork.For(0, cells.Count, i => cells[i].Lot(kept.looks));
         Took("lots");
         kept.land = new TownLand(kept.key, size, sea, new TestPalette(c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8], c[9]), granite, littered, window, across, along, heights, colours, turf, farFrom, farStep, farAcross, farHeights, farColours, scatter);

@@ -493,11 +493,14 @@ public static class StiltParts
 
     public static void Basket(KitRecipe r, Vector3 foot, float wide, float high, string with, int seed)
     {
-        r.Begin(KitPart.Tub, Mat);
-        r.Add(SolidShape.Round, U(seed, 1, 5201) < 0.5f ? CityLooks.Plait : Mat, foot + Vector3.up * (high * 0.5f), new Vector3(wide, high, wide), Quaternion.Euler(0f, 90f * U(seed, 2, 5201), 0f));
-        r.Add(SolidShape.Round, Mangrove, foot + Vector3.up * (high * 0.94f), new Vector3(wide * 1.08f, high * 0.12f, wide * 1.08f), Quaternion.identity);
-        if (with == null) return;
-        r.Add(SolidShape.Dome, with, foot + Vector3.up * (high + wide * 0.1f), new Vector3(wide * 0.88f, wide * 0.3f, wide * 0.88f), Quaternion.identity);
+        r.Handled(wide < HandWords.CarriedMost ? HandWords.Basket : null, () =>
+        {
+            r.Begin(KitPart.Tub, Mat);
+            r.Add(SolidShape.Round, U(seed, 1, 5201) < 0.5f ? CityLooks.Plait : Mat, foot + Vector3.up * (high * 0.5f), new Vector3(wide, high, wide), Quaternion.Euler(0f, 90f * U(seed, 2, 5201), 0f));
+            r.Add(SolidShape.Round, Mangrove, foot + Vector3.up * (high * 0.94f), new Vector3(wide * 1.08f, high * 0.12f, wide * 1.08f), Quaternion.identity);
+            if (with == null) return;
+            r.Add(SolidShape.Dome, with, foot + Vector3.up * (high + wide * 0.1f), new Vector3(wide * 0.88f, wide * 0.3f, wide * 0.88f), Quaternion.identity);
+        });
     }
 
     public static void Jar(KitRecipe r, Vector3 foot, float wide, float high, string look, string lid, int seed)
@@ -595,10 +598,13 @@ public static class StiltParts
 
     public static void Fish(KitRecipe r, Vector3 hang, float size, float turn, string look)
     {
-        r.Begin(KitPart.Panel, look);
-        var by = Quaternion.Euler(0f, turn, 0f);
-        r.Add(SolidShape.Box, look, hang + Vector3.down * (size * 0.5f), new Vector3(size * 0.34f, size * 0.72f, 0.04f), by);
-        r.Add(SolidShape.Prism, look, hang + Vector3.down * (size * 0.94f), new Vector3(size * 0.34f, size * 0.22f, 0.035f), by);
+        r.Handled(HandWords.Fish, () =>
+        {
+            r.Begin(KitPart.Panel, look);
+            var by = Quaternion.Euler(0f, turn, 0f);
+            r.Add(SolidShape.Box, look, hang + Vector3.down * (size * 0.5f), new Vector3(size * 0.34f, size * 0.72f, 0.04f), by);
+            r.Add(SolidShape.Prism, look, hang + Vector3.down * (size * 0.94f), new Vector3(size * 0.34f, size * 0.22f, 0.035f), by);
+        });
     }
 
     public static void Rail(KitRecipe r, Vector3 a, Vector3 b, float high, int seed, int rails = 2)
@@ -621,6 +627,7 @@ public static class StiltParts
     public static void Ladder(KitRecipe r, Vector3 top, Vector3 foot, float wide, float sea, int seed)
     {
         r.Begin(KitPart.Stair, Black);
+        r.Ladder(foot, top, wide);
         var d = foot - top;
         var side = Vector3.Cross(Vector3.up, new Vector3(d.x, 0f, d.z).normalized) * (wide * 0.5f);
         foreach (float s in new[] { -1f, 1f }) Bar(r, Mangrove, top + side * s + Vector3.up * 0.7f - d.normalized * 0.05f, foot + side * s, 0.1f);

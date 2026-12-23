@@ -61,8 +61,11 @@ public sealed class GiantThings
 
     public void Bowl(Vector3 at, float reach, string look = Pearl, string holds = null)
     {
-        Lathe(at, look, 11, (reach * 0.45f, 0f), (reach * 0.85f, reach * 0.35f), (reach, reach * 0.8f), (reach * 0.9f, reach * 0.78f), (reach * 0.5f, reach * 0.25f), (0.002f, reach * 0.2f));
-        if (holds != null) CapGrowth.Puffball(g, at + Vector3.up * reach * 0.62f, reach * 0.72f, number, holds);
+        g.Handled(reach < HandWords.CupMost ? HandWords.Cup : null, () =>
+        {
+            Lathe(at, look, 11, (reach * 0.45f, 0f), (reach * 0.85f, reach * 0.35f), (reach, reach * 0.8f), (reach * 0.9f, reach * 0.78f), (reach * 0.5f, reach * 0.25f), (0.002f, reach * 0.2f));
+            if (holds != null) CapGrowth.Puffball(g, at + Vector3.up * reach * 0.62f, reach * 0.72f, number, holds);
+        });
     }
 
     public void Pot(Vector3 at, float reach, string look, string lid = null)
@@ -129,6 +132,7 @@ public sealed class GiantThings
     public void Hammock(float long_, float low, float z, string cover, string second, bool slept = true, float wide = 0.72f)
     {
         float half = long_ * 0.5f;
+        if (slept) g.Rest(V(0f, low + 0.06f, z), 90f, RestPose.Lying, 1, "hammock");
         Vector3 On(float t, float v, float over)
         {
             float s = Mathf.Sin(Mathf.PI * t), w = wide * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * (0.06f + 0.88f * t))), 0.6f);
@@ -175,6 +179,7 @@ public sealed class GiantThings
     public void Seat(float x, float z, string cushion = null)
     {
         const float y = 0.42f;
+        g.Rest(V(x, y + 0.04f, z), 0f, RestPose.Seat, 1, "hung seat");
         Board(x - 0.27f, x + 0.27f, y, z - 0.13f, z + 0.13f, 3);
         if (cushion != null) CapGrowth.Boulder(g, V(x, y + 0.04f, z), V(0.22f, 0.05f, 0.13f), 0f, number, cushion);
         foreach (float s in new[] { -0.23f, 0.23f }) Hook(x + s, y - 0.03f, z, 0.02f);
@@ -188,7 +193,7 @@ public sealed class GiantThings
         {
             float x = -half * 0.8f + 1.6f * half * (k + 0.5f) / Mathf.Min(people, 6), dz = k % 2 == 0 ? 0.13f : -0.13f;
             Bowl(V(x, 0.765f, z + dz), 0.075f, k % 3 == 1 ? CityLooks.OldLog : Pearl, k % 3 == 0 ? WornWeed : null);
-            if (k % 2 == 0) Lathe(V(x + 0.13f, 0.76f, z + dz * 0.6f), Pearl, 8, (0.025f, 0f), (0.035f, 0.05f), (0.032f, 0.09f), (0.024f, 0.085f), (0.002f, 0.02f));
+            if (k % 2 == 0) g.Handled(HandWords.Cup, () => Lathe(V(x + 0.13f, 0.76f, z + dz * 0.6f), Pearl, 8, (0.025f, 0f), (0.035f, 0.05f), (0.032f, 0.09f), (0.024f, 0.085f), (0.002f, 0.02f)));
         }
         Pot(V(half * 0.08f, 0.76f, z), 0.085f, CityLooks.OldLog, Pearl);
         Lamp(0f, 1.42f, z, 0.13f, true);
@@ -202,10 +207,13 @@ public sealed class GiantThings
     {
         float up = Up(x, z), y = Mathf.Min(1.95f, up - 0.25f);
         Hook(x, y, z, 0.016f, Dulse);
-        Lathe(V(x, y - 0.2f, z), Pearl, 12, (0.115f, 0f), (0.1f, 0.05f), (0.075f, 0.13f), (0.03f, 0.19f), (0.002f, 0.2f));
-        Lathe(V(x, y - 0.2f, z), CityLooks.ScaleInner, 12, (0.002f, 0.18f), (0.066f, 0.12f), (0.092f, 0.04f), (0.114f, 0f));
-        Cord(V(x, y - 0.05f, z), V(x, y - 0.28f, z), 0.01f);
-        CapGrowth.Puffball(g, V(x, y - 0.27f, z), 0.024f, 3, CityLooks.OldLog);
+        g.Handled(HandWords.ShellBell, () =>
+        {
+            Lathe(V(x, y - 0.2f, z), Pearl, 12, (0.115f, 0f), (0.1f, 0.05f), (0.075f, 0.13f), (0.03f, 0.19f), (0.002f, 0.2f));
+            Lathe(V(x, y - 0.2f, z), CityLooks.ScaleInner, 12, (0.002f, 0.18f), (0.066f, 0.12f), (0.092f, 0.04f), (0.114f, 0f));
+            Cord(V(x, y - 0.05f, z), V(x, y - 0.28f, z), 0.01f);
+            CapGrowth.Puffball(g, V(x, y - 0.27f, z), 0.024f, 3, CityLooks.OldLog);
+        });
         GiantGrowth.KnottedCord(g, V(x, y - 0.28f, z), 0.3f, 3, number);
     }
 

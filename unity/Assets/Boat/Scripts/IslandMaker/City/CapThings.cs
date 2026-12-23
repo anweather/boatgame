@@ -104,7 +104,7 @@ public static class CapThings
         }
         c.Jar(V(0.05f, y, 0.02f), 0.06f, 0.17f, Tuff);
         c.Loaf(V(-0.1f, y, -0.05f), 0.1f);
-        c.Turned(V(0.16f, y, -0.12f), Puff, 8, (0.03f, 0f), (0.036f, 0.07f), (0.03f, 0.068f), (0.001f, 0.02f));
+        c.g.Handled(HandWords.Cup, () => c.Turned(V(0.16f, y, -0.12f), Puff, 8, (0.03f, 0f), (0.036f, 0.07f), (0.03f, 0.068f), (0.001f, 0.02f)));
     }
 
     static void CapTable(CapCraft c, Vector3 at, float reach, float high)
@@ -669,7 +669,10 @@ public static class CapThings
         {
             case "a ship's bell":
                 c.Bent(Shelf, 0.026f, 6, V(-0.2f, 0f, 0.22f), V(-0.2f, 0.72f, 0.22f), V(0f, 0.9f, 0.22f), V(0.2f, 0.72f, 0.22f), V(0.2f, 0f, 0.22f));
-                c.Turned(V(0f, 0.42f, 0.22f), CityLooks.OchreBoard, 16, (0.13f, 0.03f), (0.15f, 0f), (0.11f, 0.12f), (0.085f, 0.28f), (0.04f, 0.33f), (0.001f, 0.34f));
+                c.g.Handled(HandWords.Bell, () =>
+                {
+                    c.Turned(V(0f, 0.42f, 0.22f), CityLooks.OchreBoard, 16, (0.13f, 0.03f), (0.15f, 0f), (0.11f, 0.12f), (0.085f, 0.28f), (0.04f, 0.33f), (0.001f, 0.34f));
+                });
                 c.Rope(V(0f, 0.88f, 0.22f), V(0f, 0.75f, 0.22f), 0f, 0.02f, 1);
                 c.Rope(V(0f, 0.44f, 0.22f), V(0.02f, 0.26f, 0.24f), 0f, 0.02f, 1);
                 break;
@@ -772,7 +775,7 @@ public static class CapThings
                 break;
             case "glass floats":
                 c.Net(c.OnWall(-0.26f, 1.55f, 0.06f), c.OnWall(0.26f, 1.55f, 0.06f), 0.6f, 8, 8, CityLooks.Rope);
-                foreach (var (x, y, s, l) in new[] { (-0.1f, 1.02f, 0.11f, CityLooks.MilkPool), (0.09f, 0.98f, 0.09f, CityLooks.Woad), (0.0f, 1.16f, 0.08f, Moss) }) CapGrowth.Puffball(c.g, c.OnWall(x, y, 0.13f), s, 1, l);
+                foreach (var (x, y, s, l) in new[] { (-0.1f, 1.02f, 0.11f, CityLooks.MilkPool), (0.09f, 0.98f, 0.09f, CityLooks.Woad), (0.0f, 1.16f, 0.08f, Moss) }) c.g.Handled(HandWords.Float, () => CapGrowth.Puffball(c.g, c.OnWall(x, y, 0.13f), s, 1, l));
                 c.Light(c.OnWall(0f, 1.1f, 0.3f), 0.1f, Moss);
                 break;
             case "a carved boat":
@@ -815,9 +818,12 @@ public static class CapThings
                 for (int k = 0; k < 11; k++) c.Turned(V(-0.16f + 0.032f * k, 0.311f, 0.27f), Dark, 5, (0.006f, 0f), (0.001f, 0.001f));
                 break;
             case "a drum":
-                c.Turned(V(0f, 0f, 0.26f), CityLooks.CapSkin, 18, (0.17f, 0f), (0.21f, 0.2f), (0.18f, 0.44f), (0.19f, 0.46f));
-                c.Turned(V(0f, 0.46f, 0.26f), CityLooks.Linen, 18, (0.19f, 0f), (0.17f, 0.012f), (0.001f, 0.014f));
-                for (int k = 0; k < 9; k++) c.Rope(V(0.19f * Mathf.Cos(0.698f * k), 0.45f, 0.26f + 0.19f * Mathf.Sin(0.698f * k)), V(0.18f * Mathf.Cos(0.698f * k + 0.35f), 0.03f, 0.26f + 0.18f * Mathf.Sin(0.698f * k + 0.35f)), 0f, 0.012f, 1);
+                c.g.Handled(HandWords.Drum, () =>
+                {
+                    c.Turned(V(0f, 0f, 0.26f), CityLooks.CapSkin, 18, (0.17f, 0f), (0.21f, 0.2f), (0.18f, 0.44f), (0.19f, 0.46f));
+                    c.Turned(V(0f, 0.46f, 0.26f), CityLooks.Linen, 18, (0.19f, 0f), (0.17f, 0.012f), (0.001f, 0.014f));
+                    for (int k = 0; k < 9; k++) c.Rope(V(0.19f * Mathf.Cos(0.698f * k), 0.45f, 0.26f + 0.19f * Mathf.Sin(0.698f * k)), V(0.18f * Mathf.Cos(0.698f * k + 0.35f), 0.03f, 0.26f + 0.18f * Mathf.Sin(0.698f * k + 0.35f)), 0f, 0.012f, 1);
+                });
                 c.Stick(V(-0.1f, 0.49f, 0.2f), V(0.18f, 0.49f, 0.32f), 0.011f);
                 break;
             case "a wall of samples":
@@ -987,7 +993,7 @@ public static class CapThings
                 break;
             case "a second cup":
                 c.Shelves(0f, 0.55f, 1.05f);
-                foreach (float x in new[] { -0.09f, 0.09f }) c.Turned(c.OnWall(x, 1.05f, 0.11f), x > 0f ? Dye : Flesh, 10, (0.03f, 0f), (0.042f, 0.07f), (0.036f, 0.07f), (0.001f, 0.015f));
+                foreach (float x in new[] { -0.09f, 0.09f }) c.g.Handled(HandWords.Cup, () => c.Turned(c.OnWall(x, 1.05f, 0.11f), x > 0f ? Dye : Flesh, 10, (0.03f, 0f), (0.042f, 0.07f), (0.036f, 0.07f), (0.001f, 0.015f)));
                 c.Lit(c.OnWall(0.2f, 1.05f, 0.1f), 0.035f, 0.13f);
                 c.Pouffe(V(0f, 0f, 0.26f), 0.2f, WornPuff, 0f);
                 break;
@@ -1026,11 +1032,14 @@ public static class CapThings
                 c.Seat(V(0f, 0.45f, 0.26f), 0f);
                 break;
             case "a string of shells":
-                foreach (float x in new[] { -0.2f, 0f, 0.2f })
+                c.g.Handled(HandWords.ShellString, () =>
                 {
-                    c.Rope(c.OnWall(x, 1.85f, 0.06f), c.OnWall(x, 0.9f, 0.06f), 0f, 0.008f, 1);
-                    for (int k = 0; k < 7; k++) CapGrowth.Boulder(c.g, c.OnWall(x + 0.01f * (k % 2), 1.72f - 0.125f * k, 0.07f), V(0.04f, 0.028f, 0.02f), 50f * k, k, c.Any(Lilac, Puff, CityLooks.CapRim));
-                }
+                    foreach (float x in new[] { -0.2f, 0f, 0.2f })
+                    {
+                        c.Rope(c.OnWall(x, 1.85f, 0.06f), c.OnWall(x, 0.9f, 0.06f), 0f, 0.008f, 1);
+                        for (int k = 0; k < 7; k++) CapGrowth.Boulder(c.g, c.OnWall(x + 0.01f * (k % 2), 1.72f - 0.125f * k, 0.07f), V(0.04f, 0.028f, 0.02f), 50f * k, k, c.Any(Lilac, Puff, CityLooks.CapRim));
+                    }
+                });
                 c.Basket(V(0f, 0f, 0.26f), 0.16f, 0.14f, Lilac, 0.6f);
                 break;
             case "a hull no longer than a hand":

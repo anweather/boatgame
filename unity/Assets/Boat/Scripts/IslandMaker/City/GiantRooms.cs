@@ -170,6 +170,7 @@ public static class GiantRooms
 
     public static void Ladder(Grown g, Vector3 foot, Vector3 top, float half, float every, float to)
     {
+        g.Ladder(foot, Vector3.Lerp(foot, top, to / (top.y - foot.y)), 2f * half);
         foreach (float x in new[] { -half, half }) GiantGrowth.Pole(g, foot + V(x, 0f, 0f), top + V(x, 0f, 0f), 0.042f, 3);
         for (float y = every; y <= to + 0.05f; y += every)
         {

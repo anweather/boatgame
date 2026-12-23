@@ -242,7 +242,7 @@ public sealed partial class StiltQuarterWorks
         if (!bell) return;
         StiltParts.Bar(r, Mangrove, laid.In(p, top - 0.12f), laid.In(p + new Vector2(0.55f, 0f), top + 0.1f), 0.07f);
         StiltParts.Bar(r, CityLooks.Rope, laid.In(p + new Vector2(0.5f, 0f), top + 0.08f), laid.In(p + new Vector2(0.5f, 0f), top - 0.2f), 0.025f);
-        r.Add(SolidShape.Cone, Shell, laid.In(p + new Vector2(0.5f, 0f), top - 0.34f), new Vector3(0.3f, 0.34f, 0.3f), Quaternion.identity);
+        r.Handled(HandWords.ShellBell, () => r.Add(SolidShape.Cone, Shell, laid.In(p + new Vector2(0.5f, 0f), top - 0.34f), new Vector3(0.3f, 0.34f, 0.3f), Quaternion.identity));
     }
 
     static void Cargo(Laid laid, Vector2 at, float level, int seed)

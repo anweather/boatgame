@@ -214,9 +214,12 @@ public static class RookeryLandingWorks
 
     static void Coil(Grown g, Vector3 at, float round)
     {
-        var path = new List<Vector3>();
-        for (int k = 0; k <= 44; k++) path.Add(at + new Vector3(round * Mathf.Cos(0.57f * k), 0.04f + 0.0075f * k, round * Mathf.Sin(0.57f * k)));
-        g.Tube(path, _ => 0.032f, 5, (_, _) => CityLooks.Rope);
+        g.Handled(round < HandWords.CoilMost ? HandWords.Rope : null, () =>
+        {
+            var path = new List<Vector3>();
+            for (int k = 0; k <= 44; k++) path.Add(at + new Vector3(round * Mathf.Cos(0.57f * k), 0.04f + 0.0075f * k, round * Mathf.Sin(0.57f * k)));
+            g.Tube(path, _ => 0.032f, 5, (_, _) => CityLooks.Rope);
+        });
     }
 
     static void Log(KitRecipe r, Vector3 at, float length, int seed)
@@ -754,6 +757,7 @@ public static class RookeryLandingWorks
         r.Box(Black, new Vector3(0.4f, 0f, -0.15f), new Vector3(0.75f, 0.36f, 0.25f));
         r.Box(Deep, new Vector3(-0.95f, 0.36f, -0.24f), new Vector3(0.95f, 0.5f, 0.32f));
         r.Box(Straw, new Vector3(-0.6f, 0.5f, -0.18f), new Vector3(0.1f, 0.58f, 0.26f));
+        r.Rest(new Vector3(0f, 0.55f, -0.05f), 180f, RestPose.Seat, 2);
     }
 
     static void NetFrame(KitRecipe r, Grown g, int seed)
