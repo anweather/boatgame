@@ -22,7 +22,7 @@ export function airBox(town, step) {
   const sum = new Float32Array(all * 6), light = new Uint8Array(all * 4), way = new Uint8Array(all * 4);
   const index = (i, j, k) => k * n[0] * n[1] + j * n[0] + i;
   for (const l of lamps) {
-    const reach = 4 + 7 * l.size, reach4 = reach ** 4, strong = l.much * (0.35 + 1.5 * l.size), c = l.colour.map((v) => (0.65 * linear(v) + 0.2) * strong), bright = c[0] + c[1] + c[2], lo = [0, 0, 0], hi = [0, 0, 0];
+    const reach = 4 + 7 * Math.min(l.size, 3), reach4 = reach ** 4, strong = l.much * (0.35 + 1.5 * Math.min(l.size, 3)), c = l.colour.map((v) => (0.65 * linear(v) + 0.2) * strong), bright = c[0] + c[1] + c[2], lo = [0, 0, 0], hi = [0, 0, 0];
     for (let a = 0; a < 3; a++) {
       lo[a] = Math.max(0, Math.floor((l.at[a] - reach - from[a]) / each[a]));
       hi[a] = Math.min(n[a] - 1, Math.floor((l.at[a] + reach - from[a]) / each[a]));

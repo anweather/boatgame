@@ -60,7 +60,7 @@ async function main() {
       for (let i = 0; i < 6; i++) await turn();
       return { ...w.drawn.counted, left: w.state.left };
     }, [v, at[v.light] ?? (v.light === 'morning' ? 0 : 0.5)]);
-    const file = join(folder, `${v.file}.png`), other = join(kept, `${v.file}.jpg`);
+    const file = join(folder, `${v.file}.png`), other = ['', 'pictures', '..'].map((f) => join(kept, f, `${v.file}.jpg`)).find((f) => existsSync(f)) ?? '';
     await page.screenshot({ path: file, timeout: 60000 });
     if (!plain && existsSync(other)) execFileSync('python3', ['-c', 'import sys\nfrom PIL import Image\na=Image.open(sys.argv[1]).convert("RGB");b=Image.open(sys.argv[2]).convert("RGB");w=a.width;b=b.resize((w,int(b.height*w/b.width)));c=Image.new("RGB",(w,a.height+b.height+6));c.paste(a,(0,0));c.paste(b,(0,a.height+6));c.save(sys.argv[3],quality=88)', file, other, join(folder, `${v.file}-beside.jpg`)]);
     console.log(`look: ${v.file}: ${Math.round(facts.triangles).toLocaleString('en')} triangles, ${facts.draws} draws`);

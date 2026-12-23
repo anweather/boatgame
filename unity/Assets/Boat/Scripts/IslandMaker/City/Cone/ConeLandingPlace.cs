@@ -6,6 +6,7 @@ public static class ConeLandingPlace
         new(ConeLanding.Key, ConeLanding.Settlement, ConeLanding.Drawn, new PlaceKit(ConeLandingData.Kinds, (h, _) => ConeLandingKit.Make(h), h => h.household.name, h => new[] { h.household.name }))
         {
             folk = ConeFolk.At,
+            smokes = () => ConeLanding.Smokes,
             glows = new PlaceGlow[] { new(CityLooks.GlassBlue, 0.8f, 0.9f), new(CityLooks.GlassGreen, 0.6f, 0.9f), new(CityLooks.GlassAmber, 0.5f, 0.9f), new(CityLooks.GlassRuby, 0.7f, 0.9f), new(CityLooks.GlassClear, 0.3f, 0.9f) },
         },
     };

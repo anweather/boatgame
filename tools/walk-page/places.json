@@ -8,31 +8,15 @@
    "line": "Mushroom gatherers live here, under caps as broad as a village green.",
    "views": "docs/design/studies/city-from-ground/quarters/cap/town/views.json",
    "picture": "landing-low",
-   "eye": [
-    299.6,
-    1.45,
-    108.5
-   ],
-   "look": [
-    300,
-    8,
-    165
-   ],
+   "eye": [299.6, 1.45, 108.5],
+   "look": [300, 8, 165],
    "made": {
-    "thin": 4.4,
-    "small": 1.05,
-    "rooms": 1.5,
-    "folk": 0.35
+    "thin": 4.6,
+    "small": 1.35,
+    "rooms": 0.75,
+    "folk": 0.3
    },
-   "boxes": [
-    "kit.oldlog,300,1.03,132.05,3.4,0.3,0.44",
-    "kit.oldlog,300,0.78,132.45,3.4,0.32,0.44",
-    "kit.oldlog,300,0.54,132.85,3.4,0.34,0.44",
-    "cap.tuff,318,17.36,287.1,5,0.3,0.42",
-    "cap.tuff,318,17.06,286.7,5,0.3,0.42",
-    "cap.tuff,318,16.76,286.3,5,0.3,0.42",
-    "cap.tuff,318,16.48,285.9,5,0.3,0.42"
-   ]
+   "boxes": ["kit.oldlog,300,1.03,132.05,3.4,0.3,0.44", "kit.oldlog,300,0.78,132.45,3.4,0.32,0.44", "kit.oldlog,300,0.54,132.85,3.4,0.34,0.44", "cap.tuff,318,17.36,287.1,5,0.3,0.42", "cap.tuff,318,17.06,286.7,5,0.3,0.42", "cap.tuff,318,16.76,286.3,5,0.3,0.42", "cap.tuff,318,16.48,285.9,5,0.3,0.42"]
   },
   {
    "key": "cone-landing",
@@ -42,23 +26,19 @@
    "lights": {
     "low": "low-sun"
    },
-   "eye": [
-    449.4,
-    null,
-    261
-   ],
-   "look": [
-    453,
-    17,
-    400
-   ],
+   "eye": [449.4, null, 261],
+   "look": [453, 17, 400],
    "made": {
-    "thin": 3,
+    "thin": 1.0,
     "small": 1,
-    "rooms": 1.5,
-    "folk": 0.4
+    "rooms": 0.8,
+    "folk": 0.3
    },
-   "picture": "2b-the-gate-low-sun"
+   "picture": "2b-the-gate-low-sun",
+   "walks": [
+    [448.8, 305.4],
+    [450.5, 338]
+   ]
   },
   {
    "key": "stilt-quarter",
@@ -68,92 +48,38 @@
    "lights": {
     "low": "low-sun"
    },
-   "eye": [
-    220.6,
-    null,
-    134.4
-   ],
-   "look": [
-    236,
-    4.6,
-    157
-   ],
+   "eye": [220.6, null, 134.4],
+   "look": [236, 4.6, 157],
    "made": {
-    "thin": 3,
+    "thin": 1.8,
     "small": 1,
-    "rooms": 1.5,
-    "folk": 0.4
+    "rooms": 0.8,
+    "folk": 0.3
    },
-   "picture": "2-landing-low-sun"
+   "picture": "2-landing-low-sun",
+   "walks": [
+    [240, 165],
+    [222.6, 218.6]
+   ]
   },
   {
    "key": "hulk-landing",
    "name": "The Lashed Ships",
    "line": "Ropemakers and salvagers live here, in old ships tied side by side.",
    "views": "docs/design/studies/city-from-ground/quarters/hulks/town/views.json",
-   "eye": [
-    290.4,
-    null,
-    184.6
-   ],
-   "look": [
-    290.6,
-    6.4,
-    214
-   ],
+   "eye": [290.4, null, 184.6],
+   "look": [290.6, 6.4, 214],
    "made": {
-    "thin": 3,
+    "thin": 1.5,
     "small": 1,
-    "rooms": 1.5,
-    "folk": 0.4
+    "rooms": 0.8,
+    "folk": 0.3
    },
-   "picture": "landing-low"
-  },
-  {
-   "key": "giant-landing",
-   "name": "The Giant's Back",
-   "line": "Scale carvers live here, on a sleeping giant that breathes.",
-   "views": "docs/design/studies/city-from-ground/quarters/giant/views.json",
-   "eye": [
-    243,
-    null,
-    74
-   ],
-   "look": [
-    262,
-    10,
-    190
-   ],
-   "made": {
-    "thin": 5,
-    "small": 1.5,
-    "rooms": 1.5,
-    "folk": 0.35
-   },
-   "picture": "landing-low"
-  },
-  {
-   "key": "rookery-landing",
-   "name": "The Cliff of Birds",
-   "line": "Egg gatherers and climbers live here, on ledges they share with the sea birds.",
-   "views": "docs/design/studies/city-from-ground/quarters/rookery/views.json",
-   "eye": [
-    284.8,
-    null,
-    282
-   ],
-   "look": [
-    294,
-    13.8,
-    345
-   ],
-   "made": {
-    "thin": 3,
-    "small": 1,
-    "rooms": 1.5,
-    "folk": 0.4
-   },
-   "picture": "landing-low"
+   "picture": "landing-low",
+   "walks": [
+    [290.6, 214],
+    [293.2, 246.2]
+   ]
   },
   {
    "key": "home-village",
@@ -163,23 +89,61 @@
    "lights": {
     "low": "low-sun"
    },
-   "eye": [
-    1366.85,
-    null,
-    869.47
-   ],
-   "look": [
-    1307.85,
-    6,
-    871.26
-   ],
+   "eye": [1339.6, null, 875.1],
+   "look": [1300, 6, 869],
+   "made": {
+    "thin": 1.2,
+    "small": 1,
+    "rooms": 0.8,
+    "folk": 0.3
+   },
+   "picture": "3-dock-foot-low-sun",
+   "walks": [
+    [1322.2, 872.7],
+    [1294, 866.5],
+    [1281, 884.7]
+   ]
+  },
+  {
+   "key": "rookery-landing",
+   "name": "The Cliff of Birds",
+   "line": "Egg gatherers and climbers live here, on ledges they share with the sea birds.",
+   "views": "docs/design/studies/city-from-ground/quarters/rookery/views.json",
+   "eye": [284.8, null, 282],
+   "look": [294, 13.8, 345],
+   "made": {
+    "thin": 1.5,
+    "small": 1,
+    "rooms": 0.8,
+    "folk": 0.3
+   },
+   "picture": "landing-low",
+   "walks": [
+    [284.8, 330],
+    [251, 348]
+   ]
+  },
+  {
+   "key": "giant-landing",
+   "name": "The Giant's Back",
+   "line": "Scale carvers live here, on a sleeping giant that breathes.",
+   "views": "docs/design/studies/city-from-ground/quarters/giant/views.json",
+   "eye": [243.2, null, 93],
+   "look": [262, 10, 190],
    "made": {
     "thin": 3,
-    "small": 1,
-    "rooms": 1.5,
-    "folk": 0.4
+    "small": 1.2,
+    "rooms": 0.8,
+    "folk": 0.3
    },
-   "picture": "2-coming-in-low-sun"
+   "picture": "market-noon",
+   "walks": [
+    [243, 150],
+    [281.6, 172],
+    [262, 226],
+    [269.4, 243.6],
+    [219.4, 279.5]
+   ]
   }
  ]
 }

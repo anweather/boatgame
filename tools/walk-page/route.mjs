@@ -128,7 +128,7 @@ async function main() {
   if (!town) throw new Error('make the page first: node tools/walk-page/make.mjs');
   const body = bodyIn(town), from = [...body.at], began = Date.now();
   const homes = places[0] === 'homes', angle = (p) => Math.atan2(p[0] - from[0], p[2] - from[2]), nameOf = (at) => town.facts.names.map((n) => [Math.hypot(n.at[0] - at[0], n.at[2] - at[2]) + Math.abs(n.at[1] - at[1]) * 0.3, n.name]).sort((a, b) => a[0] - b[0])[0][1];
-  let goals = homes ? town.facts.rooms.map((r) => ({ name: nameOf(r.at), at: r.at })).sort((a, b) => angle(a.at) - angle(b.at)) : places.map((p) => ({ name: p, at: p.split(',').map(Number) }));
+  let goals = homes ? (town.facts.rooms.length ? town.facts.rooms.map((r) => ({ name: nameOf(r.at), at: r.at })) : town.facts.names).sort((a, b) => angle(a.at) - angle(b.at)) : places.map((p) => ({ name: p, at: p.split(',').map(Number) }));
   if (homes && places[1]) goals = goals.slice(Math.floor((goals.length * places[1]) / places[2]), Math.floor((goals.length * (Number(places[1]) + 1)) / places[2]));
   goals.sort((a, b) => Math.hypot(a.at[0] - from[0], a.at[2] - from[2]) - Math.hypot(b.at[0] - from[0], b.at[2] - from[2]));
   const been = [from], off = (p, g) => Math.hypot(p[0] - g[0], p[2] - g[2]) + 3 * Math.abs(p[1] - g[1]);

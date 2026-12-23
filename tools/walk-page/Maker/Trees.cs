@@ -69,8 +69,8 @@ public static class Trees
             var at = new Vector3(Mathf.Cos(a) * wide * off, High * up, Mathf.Sin(a) * wide * off);
             var size = conifer ? new Vector3(wide * (0.5f - 0.11f * k), High * 0.17f, wide * (0.5f - 0.11f * k)) : shrub ? new Vector3(wide * 0.45f, High * 0.45f, wide * 0.45f) : new Vector3(wide * (0.2f + 0.09f * U(k, form + 80)), High * (0.12f + 0.06f * U(k, form + 90)), wide * (0.2f + 0.09f * U(k, form + 95)));
             Ball(levels[0], at, size * 0.78f, 6, 4, heart, k + form * 9);
-            Leaves(levels[0], at, size, 74, wide * 0.045f, k % 2 == 0 ? leaf : pale, k + form * 11);
-            Leaves(levels[0], at + Vector3.up * size.y * 0.3f, size * 0.9f, 40, wide * 0.04f, pale, k + form * 11 + 50);
+            Leaves(levels[0], at, size, 44, wide * 0.058f, k % 2 == 0 ? leaf : pale, k + form * 11);
+            Leaves(levels[0], at + Vector3.up * size.y * 0.3f, size * 0.9f, 24, wide * 0.052f, pale, k + form * 11 + 50);
             Ball(levels[1], at, size * 0.92f, 5, 3, k % 2 == 0 ? leaf : heart, k + form * 9);
             Leaves(levels[1], at, size * 1.08f, 12, wide * 0.09f, pale, k + form * 11);
             if (k < 2) Ball(levels[2], new Vector3(at.x * 0.6f, High * (shrub ? 0.4f : 0.6f + 0.14f * k), at.z * 0.6f), new Vector3(wide * 0.4f, High * (shrub ? 0.4f : 0.22f), wide * 0.4f), 4, 3, leaf, k + form);

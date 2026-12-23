@@ -1,4 +1,4 @@
-// Makes the walk page: for each place asked for (or every one in places.json) runs the maker (Maker/, plain C#) unless its files are there already, joins its streams with the lights, looks and place's own words into one packet, and lays the page's folder out ready to be put online: index.html and its few files, and for each place its packet, gzipped, in base64, cut into .json files of under 1 MB. Usage: node tools/walk-page/make.mjs [--only key,key] [--again] [--out folder].
+// Makes the walk page: for each place asked for (or every one in places.json) runs the maker (Maker/, plain C#) unless its files are there already, joins its streams with the lights, looks and place's own words into one packet, and lays the page's folder out ready to be put online: index.html and its few files, and for each place its packet, gzipped, in base64, cut into .json files of under 1 MB. Usage: node tools/walk-page/make.mjs [--only key,key] [--again (made anew)] [--build (the maker too)] [--out folder].
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -14,6 +14,8 @@ export function hourOf(light, usual) {
   if (light.sun) [l.sunHigh, l.sunFrom] = n(light.sun);
   if (light['sun-colour']) l.sunColour = n(light['sun-colour']);
   if (light['sun-strength']) l.sunStrength = Number(light['sun-strength']);
+  if (light.zenith) l.high = n(light.zenith);
+  if (light.behind) l.low = n(light.behind);
   for (const k of ['sky', 'side', 'ground', 'high', 'low', 'glow']) if (light[k]) l[k] = n(light[k]);
   const high = l.high ?? l.behind, low = l.low ?? l.behind, strong = l.sunColour.map((c) => linear(c) * l.sunStrength), sun = toSun(l), sky = skyLight(l);
   return {
@@ -22,6 +24,11 @@ export function hourOf(light, usual) {
     lit: Number(light.lit ?? 0), shade: Number(light.shade ?? 0.22), indoors: light.indoors ? n(light.indoors) : null, clouds: light.clouds ? n(light.clouds) : [0, 0, 0, 0],
     sea: light.sea ? n(light.sea) : null, folk: light.hour === 'dusk' || light.hour === 'evening' ? 'dusk' : 'noon', mist: light.mist ? n(light.mist) : [0, 0], stars: light.stars ? n(light.stars) : [0, 0],
   };
+}
+
+export function figuresOf(place) {
+  const views = JSON.parse(readFileSync(join(root, place.views), 'utf8')).views.filter((v) => !v.in && (v.key ?? place.key) === place.key);
+  return views.flatMap((v) => v.figures ?? []).map((f) => `figure=${f}`);
 }
 
 const indoorsBy = { noon: [0.9, 0.8, 0.25, 0.25], low: [1.4, 1.8, 0.2, 0.3], dusk: [2.4, 3.6, 0, 0.4] };
@@ -74,14 +81,14 @@ function main() {
   const args = process.argv.slice(2), taken = (name) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : undefined);
   const list = JSON.parse(readFileSync(join(here, 'places.json'), 'utf8')), only = taken('only')?.split(','), out = resolve(taken('out') ?? join(here, 'out'));
   const maker = join(here, 'Maker/bin/Release/net8.0/walkmaker.dll');
-  if (args.includes('--again') || !existsSync(maker)) execFileSync('dotnet', ['build', join(here, 'Maker'), '-c', 'Release', '-v', 'q', '--nologo'], { stdio: 'inherit' });
+  if (args.includes('--build') || !existsSync(maker)) execFileSync('dotnet', ['build', join(here, 'Maker'), '-c', 'Release', '-v', 'q', '--nologo'], { stdio: 'inherit' });
   mkdirSync(out, { recursive: true });
   for (const f of readdirSync(join(here, 'page'))) copyFileSync(join(here, 'page', f), join(out, f));
   const said = [];
   for (const place of list.places) {
     const folder = join(here, 'build', place.key), to = join(out, place.key);
     if (!only || only.includes(place.key)) {
-      if (args.includes('--again') || !existsSync(join(folder, 'facts.json'))) console.log(execFileSync('dotnet', [maker, place.key, folder, ...Object.entries(place.made ?? {}).map(([k, v]) => `${k}=${v}`), ...(place.boxes ?? []).map((b) => `box=${b}`), 'said'], { encoding: 'utf8' }));
+      if (args.includes('--again') || !existsSync(join(folder, 'facts.json'))) console.log(execFileSync('dotnet', [maker, place.key, folder, ...Object.entries(place.made ?? {}).map(([k, v]) => `${k}=${v}`), ...(place.boxes ?? []).map((b) => `box=${b}`), ...figuresOf(place), 'said'], { encoding: 'utf8' }));
       const parts = cut(packet(folder, place));
       rmSync(to, { recursive: true, force: true });
       mkdirSync(to, { recursive: true });

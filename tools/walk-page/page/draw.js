@@ -12,8 +12,8 @@ export class Drawn {
     if (!gl) throw new Error('This browser cannot draw the town (it has no WebGL2).');
     this.canvas = canvas;
     this.small = small;
-    this.can = { nearTo: small ? 30 : 44, plainTo: small ? 120 : 190, roomsTo: small ? 14 : 24, shade: small ? 2048 : 4096, near: small ? 1024 : 2048, grass: small ? 0.45 : 1, mirror: small ? 0.35 : 0.5 };
-    this.names = ['town', 'room', 'shade', 'ground', 'grass', 'sky', 'water', 'halo'];
+    this.can = { nearTo: small ? 25 : 44, plainTo: small ? 120 : 190, roomsTo: small ? 14 : 24, shade: small ? 2048 : 4096, near: small ? 1024 : 2048, grass: small ? 0.45 : 1, mirror: small ? 0.35 : 0.5 };
+    this.names = ['town', 'room', 'shade', 'ground', 'grass', 'sky', 'water', 'halo', 'smoke'];
     this.programs = Object.fromEntries(this.names.map((n) => [n, program(gl, shaders[n])]));
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
@@ -63,6 +63,7 @@ export class Drawn {
     this.blades ??= this.bladed();
     this.sea ??= this.seaLaid();
     this.lamps = this.lampLaid(town);
+    this.smokes = this.smokeLaid(town);
     this.sunWas = null;
     this.nearWas = null;
   }
@@ -73,6 +74,7 @@ export class Drawn {
     for (const c of [...(this.town?.cells ?? []), ...(this.town?.wide ?? [])]) for (const m of c.made ?? []) this.drop(m);
     for (const r of this.rooms ?? []) this.drop(r.made);
     this.drop(this.lamps);
+    this.drop(this.smokes);
     this.town = null;
   }
 
@@ -124,7 +126,7 @@ export class Drawn {
   patched(town) {
     const out = [];
     town.grids.forEach((g, which) => {
-      const x1 = g.x + (g.wide - 1) * g.step, z1 = g.z + (g.deep - 1) * g.step, fine = this.grids[0], across = which ? 64 : Patch;
+      const x1 = g.x + (g.wide - 1) * g.step, z1 = g.z + (g.deep - 1) * g.step, fine = this.grids[0], across = which ? Math.max(64, Math.ceil((g.wide * g.step) / 900) * 64) : Patch;
       for (let z = g.z; z < z1; z += across)
         for (let x = g.x; x < x1; x += across) {
           if (which && x >= fine.grid[0] && z >= fine.grid[1] && x + across <= fine.x1 && z + across <= fine.z1) continue;
@@ -189,6 +191,41 @@ export class Drawn {
     return { vao, buffers: [buffer], n: l.length };
   }
 
+  smokeLaid(town) {
+    const gl = this.gl, data = [];
+    for (const [x, y, z, reach, rise, lean, dark, glow] of town.facts.smokes) {
+      const n = Math.round(Math.min(70, 16 + reach * 2.4));
+      for (let i = 0; i < n; i++) data.push(x, y, z, reach, rise, lean, dark, glow, i / n, Math.random(), Math.random());
+    }
+    if (!data.length) return null;
+    const vao = gl.createVertexArray(), buffer = gl.createBuffer();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+    for (const [i, size, at] of [[0, 4, 0], [1, 4, 16], [2, 3, 32]]) {
+      gl.enableVertexAttribArray(i);
+      gl.vertexAttribPointer(i, size, gl.FLOAT, false, 44, at);
+      gl.vertexAttribDivisor(i, 1);
+    }
+    gl.bindVertexArray(null);
+    return { vao, buffers: [buffer], n: data.length / 11 };
+  }
+
+  smoked(all, cam) {
+    if (!this.smokes) return;
+    const gl = this.gl, s = this.programs.smoke;
+    gl.useProgram(s.p);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    told(gl, s, { ...all, across: cam.r, upward: cam.u });
+    gl.bindVertexArray(this.smokes.vao);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.smokes.n);
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+    this.counted.draws++;
+  }
+
   laid(cell, level) {
     cell.made ??= [];
     return (cell.made[level] ??= this.mesh(this.town.lay(cell, level)));
@@ -198,9 +235,15 @@ export class Drawn {
     const began = performance.now(), waits = [];
     for (const c of this.town.cells) {
       const far = away(c, eye);
-      if (!c.made?.[1]) waits.push([far + 60, c, 1]);
-      if (far < this.can.nearTo + 8 && !c.made?.[0]) waits.push([c.hour ? far + 8 : far, c, 0]);
-      else if (far > this.can.nearTo + 40 && c.made?.[0]) {
+      const near = this.nearOf(c), plain = this.plainOf(c);
+      if (far < plain + 30 && !c.made?.[1]) waits.push([far + 60, c, 1]);
+      else if (far > plain + 90 && c.made?.[1]) {
+        this.drop(c.made[1]);
+        c.made[1] = undefined;
+        this.sunWas = null;
+      }
+      if (far < near + 8 && !c.made?.[0]) waits.push([c.hour ? far + 8 : far, c, 0]);
+      else if (far > near + 40 && c.made?.[0]) {
         this.drop(c.made[0]);
         c.made[0] = undefined;
         c.solid = undefined;
@@ -214,6 +257,14 @@ export class Drawn {
       else this.near(c, solid);
     }
     return 0;
+  }
+
+  nearOf(c) {
+    return this.can.nearTo * (c.wood ? 0.4 : 1);
+  }
+
+  plainOf(c) {
+    return this.can.plainTo * (c.wood ? 0.55 : 1);
   }
 
   near(c, solid) {
@@ -249,6 +300,11 @@ export class Drawn {
         if (!m) continue;
         told(gl, s, { from: m.from });
         this.call(m);
+      }
+      for (const w of this.town.wide) {
+        if (!w.made?.[2] || w.cells.every((c) => c.made?.[1]) || !within(map.seen, w.lo, w.hi)) continue;
+        told(gl, s, { from: w.made[2].from });
+        this.call(w.made[2]);
       }
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     };
@@ -293,7 +349,7 @@ export class Drawn {
     const all = {
       eye, clock, sunWay: h.sun, sunLight: h.sunLight, skyMean: h.mean, skyRise: h.rise, skyBend: h.bend, high: h.high, low: h.low, glow: h.glow, haze: [...h.haze, 0, 0], clouds: h.clouds,
       farShade: this.shadows.far.picture, nearShade: this.shadows.near.picture, farSun: this.shadows.far.seen, nearSun: this.shadows.near.seen, shadeStep: [1 / this.can.near, 1 / this.can.shade],
-      ...this.air, lamps: h.lit, lit: h.lit, least: h.shade, plainly: this.small ? 1 : 0, looks: this.looks, water: f.water, level: f.water, back: cam.back,
+      ...this.air, lamps: h.lit, lit: h.lit, least: h.shade, plainly: this.small ? 1 : 0, looks: this.looks, water: f.water, level: f.water, under: -1e4, back: cam.back,
     };
     let sea = false;
     for (const p of this.patches) sea ||= p.lo[1] + 1.5 < f.water && within(cam.seen, p.lo, p.hi);
@@ -305,8 +361,8 @@ export class Drawn {
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.frontFace(gl.CCW);
-      this.stood({ ...all, seen, plainly: 1 }, seen, eye, h, 1);
-      this.grounded({ ...all, seen, plainly: 1 }, seen, eye, 2);
+      this.stood({ ...all, seen, plainly: 1, under: f.water - 0.02 }, seen, eye, h, 1);
+      this.grounded({ ...all, seen, plainly: 1, under: f.water - 0.02 }, seen, eye, 2);
       gl.frontFace(gl.CW);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
@@ -334,6 +390,7 @@ export class Drawn {
       gl.disable(gl.BLEND);
       this.counted.draws++;
     }
+    this.smoked(all, cam);
     if (h.lit > 0.4) {
       const l = this.programs.halo;
       gl.useProgram(l.p);
@@ -354,7 +411,7 @@ export class Drawn {
     const gl = this.gl, s = this.programs.town, list = [];
     for (const w of this.town.wide) {
       const far = away(w, eye);
-      w.far = w.made?.[2] && (far > this.can.plainTo || !w.cells.every((c) => c.made?.[1]));
+      w.far = w.made?.[2] && (far > this.can.plainTo * (w.wood ? 0.55 : 1) || !w.cells.every((c) => c.made?.[1]));
       if (w.far && within(seen, w.lo, w.hi)) list.push([far, w.made[2]]);
     }
     for (const c of this.town.cells) {
@@ -362,7 +419,7 @@ export class Drawn {
       if (!within(seen, c.lo, c.hi)) continue;
       const far = away(c, eye);
       if (c.hour ? far > this.can.plainTo * 0.7 : c.wide.far) continue;
-      const m = c.made?.[Math.max(least, far < this.can.nearTo ? 0 : 1)] ?? c.made?.[1] ?? c.made?.[0];
+      const m = c.made?.[Math.max(least, far < this.nearOf(c) ? 0 : 1)] ?? c.made?.[1] ?? c.made?.[0];
       if (m) list.push([far, m]);
     }
     list.sort((a, b) => a[0] - b[0]);

@@ -32,7 +32,7 @@ public sealed class Packed
             lo = Vector3.Min(lo, p);
             hi = Vector3.Max(hi, p);
         }
-        return Mathf.Clamp((hi - lo).magnitude / 800f, 0.002f, 0.01f);
+        return Mathf.Clamp((hi - lo).magnitude / 600f, 0.0025f, 0.012f);
     }
 
     public void Add(Soup s, float step)

@@ -51,6 +51,7 @@ public sealed class MadePlace
     public Func<float, float> swell;
     public Func<Vector2, float> shut;
     public Func<float, IReadOnlyList<Vector3>, PlaceMoment> alive;
+    public Func<IEnumerable<(Vector3 at, float reach, float rise, float lean, float dark, float glow)>> smokes;
 
     readonly Lazy<SettlementPlan> plan;
     readonly Lazy<ITestGround> ground;

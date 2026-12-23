@@ -22,6 +22,7 @@ public sealed class Light
     {
         foreach (var (r, corner, turn, mirrored) in buildings) Take(r, corner, turn, mirrored);
         foreach (var (r, corner, turn) in plan.pieces) Take(r, corner, Quaternion.Euler(0f, turn, 0f), false);
+        if (place.smokes != null) smokes.AddRange(place.smokes().Select(k => A(k.at).Concat(new[] { R(k.reach), R(k.rise), R(k.lean), R(k.dark), R(k.glow) }).ToArray()));
         glows = PlaceList.All.SelectMany(p => p.glows).GroupBy(g => g.look).ToDictionary(g => g.Key, g => (object)new { g.First().share, g.First().lights, g.First().burns });
     }
 
@@ -41,7 +42,7 @@ public sealed class Light
         {
             if (g.look == CityLooks.SmokeHole)
             {
-                smokes.Add(A(W(g.at)).Append(R(g.size.x)).ToArray());
+                smokes.Add(A(W(g.at)).Concat(new[] { R(g.size.x * 0.6f), R(7f + 13f * g.size.x), 0.7f, 0.6f, 0.15f }).ToArray());
                 continue;
             }
             float size = Mathf.Max(g.size.x, g.size.z);
