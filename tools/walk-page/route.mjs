@@ -19,7 +19,7 @@ export function bodyIn(town) {
   body.ready = () => {
     for (const c of solid.near(body.at[0], body.at[2], 2)) if (!c.solid) solid.put(c, [town.lay(c, 0), town.lay(c, 0, true)]);
   };
-  body.at = [x, up, z];
+  body.at = [x, up ?? 3, z];
   body.ready();
   body.set(x, up, z);
   return body;

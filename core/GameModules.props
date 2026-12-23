@@ -267,6 +267,18 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/CityNights.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CitySkyline.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/CityWindows.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeFolk.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeHouseKit.cs"               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeLanding.cs"                Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeLandingData.cs"            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeLandingGround.cs"          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeLandingKit.cs"             Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeLandingPlace.cs"        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeLandingWorks.cs"           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConePen.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeRooms.cs"                  Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeTempleKit.cs"              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeWorkKit.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ConeKit.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/FjordTownKit.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/FjordTownWorks.cs"                  Module="islandmaker" />

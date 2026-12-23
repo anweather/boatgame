@@ -18,9 +18,9 @@ export function hourOf(light, usual) {
   const high = l.high ?? l.behind, low = l.low ?? l.behind, strong = l.sunColour.map((c) => linear(c) * l.sunStrength), sun = toSun(l), sky = skyLight(l);
   return {
     sunHigh: l.sunHigh, sunFrom: l.sunFrom, sunLight: strong, ...sky, high: high.map(linear), low: low.map(linear),
-    glow: l.glow ? l.glow.map(linear) : strong.map((c) => c * 0.3 * Math.max(0.35, 1 - 1.6 * sun[1])), haze: light.haze ? n(light.haze) : [900, 60],
+    glow: l.glow ? l.glow.map(linear) : strong.map((c) => c * 0.3 * Math.max(0.35, 1 - 1.6 * sun[1])), haze: light.haze ? [...n(light.haze), 25].slice(0, 2) : [900, 60],
     lit: Number(light.lit ?? 0), shade: Number(light.shade ?? 0.22), indoors: light.indoors ? n(light.indoors) : null, clouds: light.clouds ? n(light.clouds) : [0, 0, 0, 0],
-    sea: light.sea ? n(light.sea) : null, folk: light.hour ?? 'noon', mist: light.mist ? n(light.mist) : [0, 0], stars: light.stars ? n(light.stars) : [0, 0],
+    sea: light.sea ? n(light.sea) : null, folk: light.hour === 'dusk' || light.hour === 'evening' ? 'dusk' : 'noon', mist: light.mist ? n(light.mist) : [0, 0], stars: light.stars ? n(light.stars) : [0, 0],
   };
 }
 
@@ -47,7 +47,7 @@ export function packet(folder, place) {
   facts.hours = Object.fromEntries(['noon', 'low', 'dusk'].map((h) => {
     const said = place.lights?.[h] ?? h, light = typeof said === 'string' ? views.lights[said] : { ...views.lights[said.of], ...said };
     const made = hourOf(light ?? views.lights.noon, usual);
-    return [h, { ...made, indoors: made.indoors ?? indoorsBy[h] }];
+    return [h, { ...made, folk: h === 'dusk' ? 'dusk' : 'noon', indoors: made.indoors ?? indoorsBy[h], lit: Math.min(made.lit, place.litMost ?? 2.5) }];
   }));
   facts.lookNames = facts.looks.map((l) => l.name);
   facts.looks = looksOf(facts.looks);

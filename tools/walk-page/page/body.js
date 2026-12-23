@@ -146,6 +146,7 @@ export class Body {
   }
 
   set(x, y, z) {
+    y ??= Math.max(this.ground(x, z), this.water) + 2.5;
     const floor = this.floor(x, z, y + 1.2);
     this.at = [x, Math.abs(floor - y) < 2.5 ? floor : y, z];
     this.up = 0;

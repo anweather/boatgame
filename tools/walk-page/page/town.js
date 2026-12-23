@@ -187,7 +187,11 @@ export class Town {
 }
 
 export function placed(p, x, y, z) {
-  const [, px, py, pz, a, b, c, w] = p, tx = 2 * (b * z - c * y), ty = 2 * (c * x - a * z), tz = 2 * (a * y - b * x);
+  const [, px, py, pz, a, b, c, w, size = 1] = p;
+  x *= size;
+  y *= size;
+  z *= size;
+  const tx = 2 * (b * z - c * y), ty = 2 * (c * x - a * z), tz = 2 * (a * y - b * x);
   return [px + x + w * tx + b * tz - c * ty, py + y + w * ty + c * tx - a * tz, pz + z + w * tz + a * ty - b * tx];
 }
 

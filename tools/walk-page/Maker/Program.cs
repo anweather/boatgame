@@ -20,6 +20,7 @@ public static class Program
         public string name = "";
         public Soup[] levels;
         public int shape;
+        public float size = 1f;
     }
 
     const float NearShare = 0.006f, NearLeast = 0.0025f, NearMost = 0.014f, SmallThing = 2f;
@@ -32,7 +33,7 @@ public static class Program
     static readonly Dictionary<string, int> lookOf = new();
     static readonly List<object> looks = new();
 
-    static int Look(string name, Color? own = null)
+    public static int Look(string name, Color? own = null)
     {
         lock (lookOf)
         {
@@ -130,6 +131,8 @@ public static class Program
             p.levels = Levels(s, p.building, s.corners.All(c => c.y < SmallThing));
         });
         parts.AddRange(Rest(key, plan, ground));
+        var middle = plan.buildings.Aggregate(Vector2.zero, (sum, b) => sum + b.at) / plan.buildings.Count;
+        parts.AddRange(Trees.Of(ground, middle, Said("wood", 260f)).Select(t => new Part { corner = t.foot, turn = Quaternion.Euler(0f, t.turn, 0f), size = t.size, name = "trees", levels = t.levels }));
         Took($"{parts.Count} things made and thinned");
         var folk = Folk(place, parts);
         Took("the people");
@@ -137,9 +140,10 @@ public static class Program
         var packed = new Packed();
         var shapes = new List<object>();
         var known = new Dictionary<ulong, int>();
+        var prints = new Dictionary<Soup[], ulong>();
         foreach (var p in parts)
         {
-            ulong print = p.levels.Aggregate(0UL, (h, l) => h * 31 + l.Print());
+            if (!prints.TryGetValue(p.levels, out ulong print)) prints[p.levels] = print = p.levels.Aggregate(0UL, (h, l) => h * 31 + l.Print());
             if (known.TryGetValue(print, out p.shape)) continue;
             known[print] = p.shape = shapes.Count;
             float step = Packed.StepOf(p.levels[0]);
@@ -164,7 +168,7 @@ public static class Program
         var facts = new
         {
             key, size = ground.Size, water = ground.Water, looks, shapes,
-            parts = parts.Select(p => new object[] { p.shape, R(p.corner.x), R(p.corner.y), R(p.corner.z), R(p.turn.x * 10f) / 10f, p.turn.y, R(p.turn.z * 10f) / 10f, p.turn.w }).ToArray(),
+            parts = parts.Select(p => new object[] { p.shape, R(p.corner.x), R(p.corner.y), R(p.corner.z), R(p.turn.x * 10f) / 10f, p.turn.y, R(p.turn.z * 10f) / 10f, p.turn.w, R(p.size) }).ToArray(),
             folk, land = land.Said, light.lamps, light.canopies, light.rooms, light.smokes, light.glows, cell = CellAcross,
             names = parts.Where(p => p.building).Select(p => new { p.name, at = A(p.corner + p.turn * new Vector3(p.recipe.frontage * 0.5f, 0f, 0f)) }).ToArray(),
         };

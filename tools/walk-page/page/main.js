@@ -54,7 +54,7 @@ async function enter(place) {
     told(0.85);
     await wait();
     for (let left = 1; left && performance.now() - began < 20000; ) {
-      left = drawn.fill([x, up + 1.6, z], 60, solid);
+      left = drawn.fill([x, (up ?? town.heightAt(x, z)) + 1.6, z], 60, solid);
       told(0.98 - Math.min(0.13, left / 3000));
       await wait();
     }

@@ -37,6 +37,8 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
 - A scene's weather and hour: `--wet 0.8` darkens and shines the ground after rain; `--mist high,metres` lays mist low; `--sea r,g,b,r,g,b,metres` is the
   sea's colour shallow and deep and how far down it clears; `--hour morning|day|evening` picks the home village's people (`HomeVillageFolk`).
   The home village stands on the real grown island (`HomeIslandGround`), with its own palms.
+- The cone landing (`cone-landing`) smokes: each column of `ConeLanding.Smokes` leans with the wind, lit by the sun and, with `--lamps`, from under by its fire (`BenchSmoke` in `water.hlsl`). Its
+  coloured glass (`kit.glass...`) shines with `--lit`; a glow in the look `kit.linen` is daylight at a door, left out when `--lamps` is given.
 - `--smooth` with `draw`: more shadow bias, for grown (smooth) skins such as `village:cap-landing "stem cap house"`.
 - `python3 tools/kit-bench/kind_sheet.py <folder> <picture stem> <out.jpg> "<title>"` puts one kind's pictures on one sheet for
   the user: the corner large, the four sides, the four variations with what each is.
