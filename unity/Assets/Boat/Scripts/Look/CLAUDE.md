@@ -53,3 +53,7 @@ islands' plan) or what they do (life, the land): only how they are drawn. The pl
   torch so its tails die; `docs/backlog/pictures/X41/` has the old against the new and how each was measured. A loop's seconds are the recipe's `LoopSeconds` (torch 2, bonfire 4,
   meadow 3, ship 4), so a sheet plays at 64 / `LoopSeconds` frames a second. Tests `core/Tests.Look/FireBakeTests.cs`.
 - **Doc:** `../../../../docs/islands-and-land.md`.
+- **An ordinary island's plants** (#202): `IslandPlantShapes` (a file a group of kinds) from `PlantBrush`'s strokes, each at
+  three levels; colours in the material library's `IslandPlantPalette`. `ReachOf` is the box a plant is culled by:
+  `core/Tests.Look/IslandPlantShapesTests` holds every shape inside it. `ForestTree.shader`'s `_LitAlike` (0 but for these) lights
+  a leaf's two sides alike; `Grass.shader`'s `_GrassLook.z` lets grass keep a patch's own colour.

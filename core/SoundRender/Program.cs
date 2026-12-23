@@ -137,6 +137,8 @@ public static class Program
         Save("stream", "stream", "the stream beside it", new Track(Long).Loop(Played(RecordedParts.Stream, WorldRecipes.StreamPlayed), WorldRecipes.StreamLevel, 1f));
         if (NewSounds.On) Save("stream-plain", "stream", "the stream beside it, noise with no events", new Track(Long).Loop(WorldRecipes.StreamPlain.Looped(), WorldRecipes.StreamLevel, 1f));
         Save("fire", "fire", "a village fire, lit, size 1", new Track(Long).Loop(NewSounds.Recorded ? Played(RecordedParts.Fire, WorldRecipes.Fire2) : (NewSounds.On ? WorldRecipes.Fire2 : WorldRecipes.Fire(0)).Looped(), WorldRecipes.FireLevel, 1f));
+        foreach (var (name, voice) in new[] { ("leaves", WoodVoices.Voice.Leaves), ("needles", WoodVoices.Voice.Needles), ("fronds", WoodVoices.Voice.Fronds), ("grass", WoodVoices.Voice.Grass) })
+            Save("wood-" + name, "wood", $"wind in {name}, standing among them in a fresh wind", new Track(Long).Loop(WoodRecipes.Of(voice).Looped(), t => WoodRecipes.Level * WoodVoices.Worked(voice, 7f + 2f * (float)System.Math.Sin(t * 0.5)), _ => WoodRecipes.Pitch(7f)));
         var cries = WorldRecipes.CriesPlayed;
         foreach (var (name, cry) in new[] { ("tern", cries[0]), ("booby", cries[1]), ("frigatebird", cries[2]) })
         {

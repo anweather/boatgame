@@ -140,3 +140,6 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   green growth, alpha the part) with `inward` the metres in from the door; `CaveWalk` walks a body through any field. Tests
   `core/Tests.Landplan/CaveTests.cs`; pictures `cave <folder> [seed]` (`core/Islands/CaveTool.cs`),
   `docs/design/studies/home-cave/`.
+- **An ordinary island planted** (#202): `PlantRules` (a list of `PlantRule` a kind, trees first), `IslandPlanting` (lays them),
+  `PathMarks` (cairns, step logs, laid branches), `WoodVoices` (how it sounds), told of the island by `PlantedIsland`;
+  `../../../../docs/islands-and-land.md`, "Ordinary islands planted". Tests `core/Tests.Landplan/PathMarksTests`.

@@ -1,0 +1,71 @@
+// The inputs of the ashore bench: a made island raised by the game's own raising steps (their made halves, in the core), and what is before each eye on it: the ground's and the rocks' corners as the game's meshes hold them, the maps its shaders read, the grass's patch round the eye, and where every plant in view stands, each at the level its distance shows. Usage: ashorelaid find <seeds> | lay <folder> <seed> <key> <eyes> [options] | home <seed> | counts <seed>:<key> ... (today and planted: things standing, then the dearest triangles near, middle, far and all of five eyes); tools/ashore-bench/README.md.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
+using UnityEngine;
+
+public static class Program
+{
+    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+
+    public static int Main(string[] args)
+    {
+        CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture = Inv;
+        if (args[0] == "find") return Find(args.Skip(1).Select(int.Parse));
+        if (args[0] == "home")
+        {
+            Costs.HomeSaid(int.Parse(args[1]));
+            return 0;
+        }
+        if (args[0] == "counts")
+        {
+            foreach (string one in args.Skip(1))
+                foreach (bool plants in new[] { false, true }) Costs.IslandSaid(int.Parse(one.Split(':')[0]), int.Parse(one.Split(':')[1]), plants);
+            return 0;
+        }
+        var folder = args[1];
+        Directory.CreateDirectory(folder);
+        int seed = int.Parse(args[2]);
+        var placed = IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3]));
+        var asked = args[4].Split(',');
+        var view = new View { fov = Number(args, "fov", 60f), aspect = Number(args, "aspect", 16f / 9f), wind = Number(args, "wind", 5f), clock = Number(args, "clock", 30f) };
+        Scene.Write(folder, seed, placed, asked, view, args.Contains("--plants"));
+        return 0;
+    }
+
+    static float Number(string[] args, string name, float given)
+    {
+        int i = Array.IndexOf(args, "--" + name);
+        return i < 0 ? given : float.Parse(args[i + 1], Inv);
+    }
+
+    static int Find(IEnumerable<int> seeds)
+    {
+        foreach (int seed in seeds)
+        {
+            var home = World.HomeCentre;
+            foreach (var p in IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).OrderBy(p => (p.centre - home).magnitude).Take(400))
+                Console.WriteLine($"{seed}\t{p.key}\t{p.recipe.biome.id}\t{p.recipe.form}\t{p.recipe.radius:0}\t{p.recipe.peak:0}\t{(p.centre - home).magnitude / 1000f:0.0}");
+        }
+        return 0;
+    }
+}
+
+public sealed class View
+{
+    public float fov, aspect, wind, clock;
+}
+
+public static class Bytes
+{
+    public static void Write<T>(string file, IList<T> values) where T : struct
+    {
+        var array = values as T[] ?? values.ToArray();
+        using var f = File.Create(file);
+        f.Write(MemoryMarshal.AsBytes(array.AsSpan()));
+    }
+}
