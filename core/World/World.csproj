@@ -204,6 +204,9 @@
     <Compile Include="$(Game)Play/FramePhases.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/ArmsAndLegs.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/BodyPose.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/PlayerFigures.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/Grasp.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/FingerSums.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/SailorSums.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/HurryWatch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/CrewChartFeed.cs" Link="Game/%(Filename)%(Extension)" />
@@ -336,6 +339,7 @@
     <Compile Include="$(Game)Land/PalmStandLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/PlantsStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/KitPalette.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Materials/PersonPart.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/PlankStrips.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/Substance.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Materials/SubstanceKind.cs" Link="Game/%(Filename)%(Extension)" />

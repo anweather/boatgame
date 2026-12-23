@@ -111,6 +111,7 @@ public partial class Sailor
         {
             robot.Deck = boat;
             robot.DeckFloor = feet.y;
+            for (int h = 0; h < 2; h++) robot.GraspsRung(h, body * Vector3.right);
             robot.Pose(eyes, bodyYaw, 0f, SailorDeeds.LadderLowered(RobotBody.EyeHeight, eyes.y, transform.position.y), false, pitch, at[0], at[1], null, Rest.Pose.Up, false);
         }
     }

@@ -165,7 +165,7 @@ pack whose middle is within 30 m, and 2 more while birds of a colony are fishing
 that water begins a twitch, a chance moment (`ChanceBook`), on a whole 5 s of the world's clock fixed by the seed and
 the line (about every 2 minutes over one school, under 40 s under fishing birds), and after the float has bobbed 6 s it
 is drawn once: 1 in 3 a fish on the hook, else the bait taken. `HaulIn` brings the fish (`LineHaul.Fish`) or a bare
-hook; `Bait` baits it again. In play (`Play/TrailedLines`): a coil on the stern rail of each boat a player stands
+hook; `Bait` baits it again. In play (`Play/TrailedLines`): a coil at the stern (on a raft's logs, a canoe's aft thwart, a deck) of each boat a player stands
 aboard; an empty hand looking at it and closing throws the baited line out (its float `Trails` 14 m astern on the
 sea) or hauls it in: a fish laid on the deck (`LooseKind.Fish`, a made thing every player gets, the kit's shell look
 until a fish has a swatch of its own) or a bare hook. The keeper steps each line against the game's one chance book
