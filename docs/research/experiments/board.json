@@ -1659,5 +1659,66 @@
    "moon",
    "night"
   ]
+ },
+ {
+  "issue": 1661,
+  "theme": "land",
+  "question": "would cliffs worn by a run of falling rock (hard and soft layers, cracks that cut them into blocks, what is undercut breaking off and piling at the foot) read as real rock from a boat and from right under them, where now they read as draped cloth? (the user, with a friend's picture)",
+  "where": "outside",
+  "batch": "",
+  "status": "running",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "cliffs"
+  ]
+ },
+ {
+  "issue": 1662,
+  "theme": "play",
+  "question": "when friends are parted (washed up on a beach, or two rafts lost in fog), how long are they apart, and would a fire on the beach or a passage that may still hurry bring them together, where now it can be half an hour's blind sail?",
+  "where": "outside",
+  "batch": "",
+  "status": "running",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "finding-each-other",
+   "overboard",
+   "far-apart"
+  ]
+ },
+ {
+  "issue": 1663,
+  "theme": "play",
+  "question": "from which places on the ship, the raft and the shore can a crew hear each other on a still day, a fair day and in a great storm, and what carries the word where a voice can't, where now a call from her bow never reaches the wheel?",
+  "where": "outside",
+  "batch": "",
+  "status": "running",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "voice-chat",
+   "crew-roles",
+   "pointing"
+  ]
+ },
+ {
+  "issue": 1664,
+  "theme": "play",
+  "question": "would a thing passed from hand to hand, and a basket on the back that only a mate can fill, make friends stand together and ask each other for things, where now a thing can only be let fall and picked up again?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "two-hands",
+   "crew-roles"
+  ]
  }
 ]

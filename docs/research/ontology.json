@@ -1534,11 +1534,14 @@
      "id": "crew-roles",
      "name": "Working as a crew",
      "what": "Two places drive every boat; one alone can, two do better (D52).",
-     "level": 3,
-     "why": "Level with the GDC co-op talk.",
+     "level": 2,
+     "why": "One alone sails any boat and two do better, level with the GDC co-op talk. Behind Big Walk, where one sees and another must do, so friends have to tell each other: in play only the navigator's chart is like that, the lookout and the bosun wait on paper (P7), and but for a few deeds (a log's other end, a mate helped up) two friends work side by side, each alone.",
      "evidence": [
       "play-2026-12-16-gdc-keep-it-together.md",
-      "docs/design/adr/0052-crew-have-roles-not-stations.md"
+      "docs/design/adr/0052-crew-have-roles-not-stations.md",
+      "play-2026-12-23-big-walk-needing-each-other.md",
+      "#1663",
+      "#1664"
      ],
      "checked": "read"
     },
@@ -1546,11 +1549,12 @@
      "id": "pointing",
      "name": "Pointing things out",
      "what": "A held-out arm to show a crewmate where a sign lies (B252).",
-     "level": 2,
-     "why": "Works, but the arm sits about 7 degrees off the look; tested and taken.",
+     "level": 3,
+     "why": "The arm now lies along the look (B444, from #1161), and each arm goes ahead, up or out to the side by itself, the same few gestures Big Walk's players make a language of. It still asks for both hands empty, so a helm with a hand on the wheel cannot point and a swimmer cannot wave.",
      "evidence": [
       "play-2026-12-16-gdc-keep-it-together.md",
-      "#1161"
+      "#1161",
+      "play-2026-12-23-big-walk-needing-each-other.md"
      ],
      "checked": "read"
     },
@@ -1563,6 +1567,18 @@
      "evidence": [
       "play-2026-12-16-gdc-keep-it-together.md",
       "#1162"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "finding-each-other",
+     "name": "Finding each other again",
+     "what": "Friends parted ashore, at sea or by washing up on a beach, and what shows each where the other is.",
+     "level": 1,
+     "why": "A mate on foot is drawn to 600 m and heard to 26 m, the horn stays with the boat, and the chart marks neither friend nor boat; a swimmer who is lost wakes about 3 km from where they went under, and the sail to them cannot be hurried. In Big Walk half of what a hand can hold is for finding each other.",
+     "evidence": [
+      "play-2026-12-23-big-walk-needing-each-other.md",
+      "#1662"
      ],
      "checked": "read"
     },
@@ -2209,11 +2225,13 @@
      "name": "Voices",
      "what": "Crew voices, louder as a mate speaks (NetVoice, VoiceMeter).",
      "level": 2,
-     "why": "Built; not compared.",
+     "why": "Near voices that a storm drowns, the thing Big Walk builds its whole game on. Behind it: how far a voice goes was set for a raft, so a call from the ship's bow never reaches her wheel (worked out, not heard); nothing between two sailors changes a voice, a diver talks as if on deck, and no body shows that its player is speaking.",
      "evidence": [
-      "unity/Assets/Boat/Scripts/Net/CLAUDE.md"
+      "unity/Assets/Boat/Scripts/Net/CLAUDE.md",
+      "play-2026-12-23-big-walk-needing-each-other.md",
+      "#1663"
      ],
-     "checked": "built"
+     "checked": "read"
     }
    ]
   },
@@ -2281,11 +2299,13 @@
      "name": "Two hands",
      "what": "What a hand holds decides what it does (D7, Play/SailorHands).",
      "level": 3,
-     "why": "The game's core rule, built; not compared.",
+     "why": "Level with Big Walk, whose hands D7 took its feel from: one thing a hand, no inventory, and the thing decides the deed; ours do more kinds of work, from steering to digging. Behind it in one thing: nothing passes from one sailor's hand to another's (#1664).",
      "evidence": [
-      "docs/design/adr/0007-two-hands-few-actions.md"
+      "docs/design/adr/0007-two-hands-few-actions.md",
+      "play-2026-12-23-big-walk-needing-each-other.md",
+      "#1664"
      ],
-     "checked": "built"
+     "checked": "read"
     },
     {
      "id": "walking-climbing",
@@ -2329,11 +2349,13 @@
      "name": "Rest and passing time",
      "what": "Sleeping and resting places, the hurry (Rest, Hurry).",
      "level": 2,
-     "why": "Built; not compared.",
+     "why": "Sitting and lying down almost anywhere, beds in the village, and a crew that rests together passes the time faster. When it sits down together at sea the passage runs 4 to 8 times faster, where Big Walk makes its best moments of just such waits; whether ours skips empty time or the talk is not measured.",
      "evidence": [
-      "unity/Assets/Boat/Scripts/Play/CLAUDE.md"
+      "unity/Assets/Boat/Scripts/Play/CLAUDE.md",
+      "play-2026-12-23-big-walk-needing-each-other.md",
+      "#1273"
      ],
-     "checked": "built"
+     "checked": "read"
     }
    ]
   },
