@@ -1398,7 +1398,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     float height = weight > 0.0 ? high / weight : _CloudBase;
     float haze = smoothstep(12000.0, 58000.0, far) * 0.92 * (1.0 - HazeLessHigh * smoothstep(HazeHighFrom, HazeHighTo, height));
     [branch] if (_CloudSea > 0.0) haze *= lerp(1.0, SeaHazeKept, saturate(_CloudSea) * smoothstep(_CloudBase + 800.0, _CloudBase + 3000.0, height));
-    haze *= 1.0 - GlowMeltsLater * _Afterglow.x * (1.0 - smoothstep(25000.0, 70000.0, far));
+    haze *= 1.0 - GlowMeltsLater * _Afterglow.x * (1.0 - smoothstep(GlowMeltsFrom, GlowMeltsTo, far));
     haze = lerp(haze, smoothstep(CastMeltsFrom, CastMeltsTo, far), castSeen);
     float3 own = light / max(1.0 - transmit, 1e-4);
     light = lerp(light, FarCloudMeltsInto(d, behind * lerp(1.0, CastStrip, castSeen), own) * (1.0 - transmit), haze);
