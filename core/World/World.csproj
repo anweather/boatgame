@@ -459,6 +459,7 @@
     <Compile Include="$(Game)IslandMaker/City/Things/*.cs" Link="Game/IslandMaker/City/Things/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/City/ChalkQuarter/*.cs" Link="Game/IslandMaker/City/ChalkQuarter/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/City/HomeVillage/*.cs" Link="Game/IslandMaker/City/HomeVillage/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)IslandMaker/City/NearVillage/*.cs" Link="Game/IslandMaker/City/NearVillage/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/City/Cone/*.cs" Link="Game/IslandMaker/City/Cone/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Goals/*.cs" Link="Game/Goals/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Patches/*.cs" Link="Game/Patches/%(Filename)%(Extension)" />
@@ -470,6 +471,7 @@
     <Compile Include="$(Game)City/Game/TalkTownsHome.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/CityIndoors.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeVillageLaid.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/NearIsleGround.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeIslandGround.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Chart/*.cs" Link="Game/Chart/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Asks/*.cs" Link="Game/Asks/%(Filename)%(Extension)" />

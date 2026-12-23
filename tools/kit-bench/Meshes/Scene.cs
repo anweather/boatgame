@@ -62,10 +62,11 @@ public sealed class Scene : IScene
         public PlaceHour? hour;
         public string[] rooms = Array.Empty<string>();
         public float cut = float.NaN, rock, time = float.NaN;
-        public bool water = true, hovers, thin;
+        public bool water = true, hovers, thin, afar;
         public readonly List<PlacePerson> figures = new();
     }
 
+    const float Offing = 1400f, OffingRound = 260f;
     const float StonesTo = 90f, BladesTo = 42f;
     const float CliffFrom = 3f, CliffPast = 33f, SteepAs = 1.3f;
     const int Shades = 32;
@@ -285,8 +286,9 @@ public sealed class Scene : IScene
             var mid = new KitLevel(0f, 0f, QuarterPieces.Furniture, QuarterPieces.Yards, false);
             built.Add(KitMesh.LaidAs(mid, () => QuarterPieces.Village(Part(p => Off(p) > wholeTo && Off(p) <= reach, true), ground.Height)));
         }
-        var middle = Vector2.Lerp(eye, at, 0.5f);
-        float half = within ? 30f : Mathf.Min(reach, 40f + Vector2.Distance(eye, at));
+        bool offing = reach > Offing;
+        var middle = offing ? at : Vector2.Lerp(eye, at, 0.5f);
+        float half = within ? 30f : offing ? OffingRound : Mathf.Min(reach, 40f + Vector2.Distance(eye, at));
         lo = new Vector3(middle.x - half, within ? from.y - 12f : -4f, middle.y - half);
         hi = new Vector3(middle.x + half, within ? from.y + 26f : Mathf.Max(45f, 5f + plan.pieces.Select(p => p.corner.y).DefaultIfEmpty(0f).Max()), middle.y + half);
         foreach (var b in plan.buildings) _ = TestGrounds.LookAt(ground, b.at.x, b.at.y);
@@ -295,7 +297,15 @@ public sealed class Scene : IScene
         if (place.ship is { } ship) Shipped(ship);
         Ground(eye, (at - eye).normalized, within ? 3 : 5);
         if (!within || ask.water) Water(eye);
-        Scattered(eye, within ? 80f : 1500f);
+        Scattered(eye, within ? 80f : Mathf.Max(1500f, reach));
+        if (!within && place.surf != null) Surf(eye);
+        if (ask.afar && place.afar != null)
+            foreach (var (a, b, c, colour) in place.afar())
+            {
+                var n = Vector3.Cross(c - a, b - a).normalized;
+                if (n.y < 0f) n = -n;
+                Shade("afar", "", colour, 0f, true).Face(a, b, c, n, n, n);
+            }
         Blades(eye);
         Glows(eye, reach);
         if (ask.hour is { } hour && place.folk != null) People(place.folk(hour).Where(p => Vector2.Distance(new Vector2(p.at.x, p.at.z), eye) is > 2.2f and var far && far < reach));
@@ -305,7 +315,7 @@ public sealed class Scene : IScene
 
     void Thin(Vector3 eye, Vector3 at)
     {
-        var town = new TownLight(plan, ground.Height);
+        var town = new TownLight(plan, ground.Height, place.sight);
         built.Add(town.Seen(eye));
         built.Add(new KitMesh());
         var sight = town.InSight(eye, at - eye);
@@ -402,7 +412,7 @@ public sealed class Scene : IScene
     void Ground(Vector2 eye, Vector2 way, int upTo)
     {
         float fine = place.groundFine, middle = Mathf.Max(420f, 2.2f * fine);
-        var rings = new (float from, float to, float step, float under, int size)[] { (0f, 11f, 0.12f, 0f, 1024), (10.8f, 34f, 0.35f, 0.01f, 1280), (33f, fine, 1f, 0.03f, 1024), (fine - 2f, middle, 2f, 0.1f, 1024), (middle - 4f, 1500f, 8f, 0.4f, 512) };
+        var rings = new (float from, float to, float step, float under, int size)[] { (0f, 11f, 0.12f, 0f, 1024), (10.8f, 34f, 0.35f, 0.01f, 1280), (33f, fine, 1f, 0.03f, 1024), (fine - 2f, middle, 2f, 0.1f, 1024), (middle - 4f, ask.reach > Offing ? ask.reach : 1500f, ask.reach > Offing ? 3f : 8f, 0.4f, 1024) };
         _ = ground.Height(eye.x, eye.y);
         _ = TestGrounds.LookAt(ground, eye.x, eye.y);
         for (int ring = 0; ring < upTo; ring++)
@@ -466,7 +476,7 @@ public sealed class Scene : IScene
     void Water(Vector2 eye)
     {
         var s = Skin("water", "", new Color(0.17f, 0.25f, 0.28f), 0.9f);
-        foreach (var (from, to, step) in new[] { (0f, 66f, 0.5f), (57f, 1400f, 5f) })
+        foreach (var (from, to, step) in new[] { (0f, 66f, 0.5f), (57f, 1400f, 5f), (1390f, ask.reach > Offing ? 1.6f * ask.reach : 0f, 40f) })
         {
             int n = Mathf.CeilToInt(to / step), ox = Mathf.FloorToInt(eye.x / step), oz = Mathf.FloorToInt(eye.y / step);
             Vector3 P(int i, int j) => new(i * step, ground.Water + Lifted(j * step) - (step > 1f ? 0.03f : 0f), j * step);
@@ -487,6 +497,28 @@ public sealed class Scene : IScene
                     for (int k = s.own.Count; k < s.vertices.Count; k++) s.own.Add(new Vector2(Deep(s.vertices[k].x, s.vertices[k].z), place.shut?.Invoke(new Vector2(s.vertices[k].x, s.vertices[k].z)) ?? 0f));
                 }
         }
+    }
+
+    void Surf(Vector2 eye)
+    {
+        var foam = Skin("foam", "", new Color(0.94f, 0.9f, 0.82f), 0f, true);
+        foreach (var (line, wide) in place.surf())
+            for (int i = 1; i < line.Length; i++)
+            {
+                float far = Vector2.Distance(eye, line[i]);
+                if (far > ask.reach) continue;
+                int parts = far < 90f ? 5 : far < 260f ? 3 : 1;
+                Vector2 a = line[i - 1], b = line[i], along = (b - a).normalized, side = new(along.y, -along.x);
+                for (int k = 0; k < parts; k++)
+                {
+                    float U(int n) => 0.5f + 0.5f * TestGround.Hash(i * 13 + k, Mathf.RoundToInt(a.x * 3f + n * 71f), 9211);
+                    float t0 = k / (float)parts, t1 = (k + 1.25f) / parts, broad = wide * (0.35f + 0.75f * U(1)), up = 0.12f + 0.42f * U(2) * wide / 3f, off = wide * 0.5f * (U(3) - 0.5f);
+                    Vector3 P(float t, float across, float high) { var p = Vector2.Lerp(a, b, t) + side * (off + across); return new Vector3(p.x, ground.Water + high, p.y); }
+                    foam.Face(P(t0, -broad, 0.05f), P(t1, -broad * U(4), 0.05f), P((t0 + t1) * 0.5f, 0f, up), Vector3.up, Vector3.up, Vector3.up);
+                    foam.Face(P(t0, broad * U(5), 0.05f), P(t1, broad, 0.05f), P((t0 + t1) * 0.5f, 0f, up), Vector3.up, Vector3.up, Vector3.up);
+                    foam.Face(P(t0, -broad * 0.5f, 0.06f), P(t0, broad * 0.6f, 0.06f), P(t1, broad * 0.4f, 0.09f), Vector3.up, Vector3.up, Vector3.up);
+                }
+            }
     }
 
     float Lifted(float z) => place.swell?.Invoke(z) ?? 0f;
@@ -514,7 +546,7 @@ public sealed class Scene : IScene
         foreach (var t in scatter.trees)
         {
             float far = Vector2.Distance(eye, new Vector2(t.foot.x, t.foot.z));
-            if (far > Mathf.Min(most, t.species == TestSpecies.Breadfruit ? 1500f : 700f) || t.kind is TestTreeKind.Log or TestTreeKind.Mat) continue;
+            if (far > Mathf.Min(most, t.species == TestSpecies.Breadfruit || ask.reach > 700f ? Mathf.Max(1500f, ask.reach) : 700f) || t.kind is TestTreeKind.Log or TestTreeKind.Mat) continue;
             Tree(t, far);
         }
         if (wood.near.Count == 0) return;

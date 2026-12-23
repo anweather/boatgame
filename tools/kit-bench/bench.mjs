@@ -407,7 +407,7 @@ const usage = `usage, from the repository's root:
        [--high r,g,b --low r,g,b --glow r,g,b (the sky overhead, at its edge, round the sun)] [--clouds share,size,x,z] [--stars much,moon] [--haze metres[,from]] [--mist high,metres (lying low)]
        [--lit 1 (its lamps' light, and what glows)] [--lamps brightness (the flames themselves, with a bloom)] [--shade 0.22 (the least of the sky under a cap)]
        [--in "a building's name" (eye, at and figures in its own frame: x along its front, up from its floor, z back; several, joined by +, stand side by side cut open)] [--cut metres (nothing higher over each floor)]
-       [--indoors fire,lamp,windows,small (how bright each burns in a room: by day 0.9,0,1,0.7; at night 2.4,3.6,0,1)] [--sun-in (the sun on indoor faces, which the game keeps off them)] [--rock degrees (what floats)] [--time seconds (the place at that moment of its own clock, where it moves by itself)] [--hovers (the eye does not ride what moves)] [--thin (the town as it is laid light for play)] [--smoke 1 (how thick its hearths smoke, 0 for none)] [--wind x,z (which way and how hard the smoke is drawn)]
+       [--indoors fire,lamp,windows,small (how bright each burns in a room: by day 0.9,0,1,0.7; at night 2.4,3.6,0,1)] [--sun-in (the sun on indoor faces, which the game keeps off them)] [--rock degrees (what floats)] [--afar (what the place says lies past its own sea)] [--time seconds (the place at that moment of its own clock, where it moves by itself)] [--hovers (the eye does not ride what moves)] [--thin (the town as it is laid light for play)] [--smoke 1 (how thick its hearths smoke, 0 for none)] [--wind x,z (which way and how hard the smoke is drawn)]
        [--skies 48[,gain[,metres[,share]]] (the sky's light by that many shadows: a court, a lane, a doorway as dark as they are; the share of it given to rooms, 0 without, for a white hall; the game has none of it)] [--bounce r,g,b,share (what the ground throws back, and its share where no sky is seen)]
        [--wet 0.8 (after rain)] [--snow 0.8 (falling, and lying where the sun, set overhead, falls)] [--ripple 1 (small waves on water laid flat)] [--sea r,g,b,r,g,b,metres (shallow, deep, how far down it clears)] [--size] [--fov] [--sun] and the rest of the light
   node tools/kit-bench/bench.mjs beside <ours.png> <kept picture> <out.png> [--part left,top,right,bottom] [--kept-part left,top,right,bottom]
@@ -442,6 +442,8 @@ export function sceneOptions(args) {
   if (time) asked.time = time[0];
   const hovers = rest.indexOf('--hovers');
   if (hovers >= 0) asked.hovers = rest.splice(hovers, 1).length;
+  const afar = rest.indexOf('--afar');
+  if (afar >= 0) asked.afar = rest.splice(afar, 1).length;
   const thin = rest.indexOf('--thin');
   if (thin >= 0) asked.thin = rest.splice(thin, 1).length;
   if (thin >= 0 && (within || time)) throw new Error(`--thin is a whole town at rest, seen from outside its rooms: not with --in or --time\n${usage}`);

@@ -65,6 +65,7 @@ public static class Program
 
     static MadePlace Handed(string key)
     {
+        if (PlaceList.Find(key) == null) NearIsleGround.Fill();
         if (PlaceList.Find(key) == null) HomeIslandGround.Fill();
         return PlaceList.Find(key);
     }
@@ -102,6 +103,7 @@ public static class Program
         if (set["time"].FirstOrDefault() is { } time) ask.time = Number(time);
         ask.hovers = set["hovers"].Any();
         ask.thin = set["thin"].Any();
+        ask.afar = set["afar"].Any();
         ask.figures.AddRange(set["figure"].Select(Figure));
         var scene = new Scene(ask);
         Directory.CreateDirectory(folder);

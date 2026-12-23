@@ -78,10 +78,12 @@ public sealed class TownLight
     public readonly List<Group> groups = new(), wider = new();
     public readonly List<KitHome> homes = new();
     public readonly List<KitShapes>[] shapes;
+    readonly int sightMost;
     const int Together = 48;
 
-    public TownLight(SettlementPlan plan, Func<float, float, float> height)
+    public TownLight(SettlementPlan plan, Func<float, float, float> height, int sightMost = SightMost)
     {
+        this.sightMost = sightMost;
         var things = KitMesh.Gathered(() => QuarterPieces.Village(plan, height)).gathered;
         var order = new List<int>();
         for (int i = 0; i < things.Count; i++) order.Add(i);
@@ -314,7 +316,7 @@ public sealed class TownLight
             float by = Mathf.Max(DrawnInLeast, 1f - step * DrawnInStep);
             int most = 0;
             for (int w = 0; w < Ways; w++) most = Mathf.Max(most, InSight(place.Middle, Quaternion.Euler(0f, 360f * w / Ways, 0f) * Vector3.forward, by, Place * 0.87f).triangles);
-            if (most <= SightMost * Slack) return drawnIn[place] = by;
+            if (most <= sightMost * Slack) return drawnIn[place] = by;
         }
         return drawnIn[place] = DrawnInLast;
     }

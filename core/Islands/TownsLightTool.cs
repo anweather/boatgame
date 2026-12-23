@@ -25,6 +25,7 @@ public static class TownsLightTool
     public static int Run(string[] args)
     {
         HomeIslandGround.Fill();
+        NearIsleGround.Fill();
         var all = Recipes(args[1]);
         if (args.Length > 2 && args[2] == "sight") return Sights(args[1]);
         var kinds = new Dictionary<string, int[]>();
