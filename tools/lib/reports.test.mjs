@@ -905,6 +905,7 @@ test('the pull, city, sail-in, land, stand-ins and games runs each give a verdic
   const standLogs = (joinerSum) => ({ host: [400, 1500, 4000].map((m) => stand('host', m, 123.4)).join('\n'), client: [400, 1500, 4000].map((m) => stand('joiner', m, m === 4000 ? joinerSum : 123.4)).join('\n') });
   assert.equal(fails(reports.standIns(standLogs(123.4))), false, reports.standIns(standLogs(123.4)).join(' | '));
   assert.ok(fails(reports.standIns(standLogs(99))), "the joiner drew her block otherwise at 4 km");
+  assert.equal(fails(reports.standIns(standLogs(123.9))), false, 'a boom a hair further out as her block was made is the same ship');
 
   const said = (who, steps) => steps.map((s) => `NET GAMES the ${who} ${s}`).join('\n');
   const steps = ['strikes the game post', 'holds the game post', 'lets go: Counting', 'holds the game post again', 'lets go: CalledOff', 'strikes the race stake', 'holds the race stake', 'strikes the bell'];

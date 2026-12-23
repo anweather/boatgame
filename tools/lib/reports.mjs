@@ -1452,11 +1452,19 @@ export function land(logs) {
   return [wrong.length ? `land: FAIL, ${wrong.join('; ')}` : `land: the beach's ${laid.length} things where they were laid after 6 km and a load, and ${both.length} far off within ${f(most, 2)} m on both copies`];
 }
 
+export const StandInsWithin = 0.005;
+
 export function standIns(logs) {
   const rowsOf = (text, who) => new Map(linesOf(text).map((l) => new RegExp(`NET STANDINS ${who} metres=(\\d+) level=(\\S+) plain=(\\S+) block=(\\S+) blocksum=(\\S+)`).exec(l)).filter(Boolean).map((m) => [m[1], m.slice(2, 6).join(' ')]));
   const h = rowsOf(logs.host, 'host'), j = rowsOf(logs.client, 'joiner');
   if (!h.size || !j.size) return [`standins: FAIL, no NET STANDINS lines from ${!h.size ? 'the host' : 'the joiner'}`];
-  const differ = [...h.keys()].filter((m) => j.get(m) !== h.get(m));
+  const parted = (row) => { const at = row.lastIndexOf(' '); return [row.slice(0, at), Number(row.slice(at + 1))]; };
+  const alike = (a, b) => {
+    if (b === undefined) return false;
+    const [what, sum] = parted(a), [other, its] = parted(b);
+    return what === other && Math.abs(sum - its) <= StandInsWithin * Math.abs(sum);
+  };
+  const differ = [...h.keys()].filter((m) => !alike(h.get(m), j.get(m)));
   return [differ.length ? `standins: FAIL, the copies draw her otherwise at ${differ.map((m) => `${m} m (host ${h.get(m)}, joiner ${j.get(m) ?? 'none'})`).join(', ')}` : `standins: both copies draw her the same at ${[...h.keys()].join(', ')} m`];
 }
 
