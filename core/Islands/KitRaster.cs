@@ -165,7 +165,7 @@ public sealed class KitRaster
     static List<Vector3> Clipped(Vector3[] p, float[] z)
     {
         var kept = new List<Vector3>();
-        float at = Near * 1.001f;
+        float at = Near * 1.02f;
         for (int i = 0; i < p.Length; i++)
         {
             int j = (i + 1) % p.Length;
