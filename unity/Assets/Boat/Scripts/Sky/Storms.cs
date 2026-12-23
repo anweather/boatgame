@@ -58,7 +58,6 @@ public static class Storms
     public static readonly WeatherSetting HomeShare = new("homeShare", 0f, 0f, 1f, "how stormy the home waters are against anywhere else (1 makes them like anywhere else)", "stormy {0:0.##}", 0.25f);
     public static readonly WeatherSetting HomeSightKm = new("homeSightKm", 44f, 0f, 200f, "how far from the home island's middle the storms come at one time together, so its horizon is clear between them, in km (0 lets each come at its own)");
     public static readonly WeatherSetting LaneKm = new("laneKm", 4f, 0f, 50f, "how far either side of the line from home to the nearest great city no storm comes overhead, in km", "lane {0:0.#} km", 1f);
-    public static readonly WeatherSetting LaneFadeKm = new("laneFadeKm", 4f, 0f, 50f, "how far past that the lane's calm fades out, in km", "fades {0:0.#} km", 1f);
     public static readonly WeatherSetting LaneShare = new("laneShare", 0f, 0f, 1f, "how stormy the home lane is against anywhere else (1 makes it like anywhere else)", "stormy {0:0.##}", 0.25f);
 
     const float HighLead = 0.8f, MidLead = 0.55f, TowersLead = 0.35f;
@@ -85,7 +84,7 @@ public static class Storms
 
         public override int Order => 10;
 
-        public override WeatherSetting[] Settings => new[] { StormDays, StormMinutes, SignMinutes, QuietDays, GreatShare, StormDial, SwellStrength, WorldRadius.Km, AfternoonStorms.Share };
+        public override WeatherSetting[] Settings => new[] { StormDays, StormMinutes, SignMinutes, QuietDays, GreatShare, StormDial, SwellStrength, WorldRadius.Km, AfternoonStorms.Share, GustFront.Lead };
 
         public override WeatherSign[] Signs => signs;
 
@@ -165,10 +164,10 @@ public static class Storms
 
         public override int Order => 70;
 
-        public override WeatherSetting[] Settings => new[] { LaneKm, LaneFadeKm, LaneShare };
+        public override WeatherSetting[] Settings => new[] { LaneKm, LaneShare };
 
         public override string Say(PaceSettings p) => string.Format(System.Globalization.CultureInfo.InvariantCulture,
-            "the lane to the nearest great city {0:0.#} km either side fading over {1:0.#} km, {2:0.##} as stormy", p[LaneKm], p[LaneFadeKm], p[LaneShare]);
+            "the lane to the nearest great city {0:0.#} km either side fading over {1:0.#} km, {2:0.##} as stormy", p[LaneKm], p[LaneKm], p[LaneShare]);
 
         public override float Here(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, WeatherCells.Systems s) =>
             Lane(place, SkyFaces.Plan.Lane(seed), pace) * (1f - pace[LaneShare]);
@@ -263,7 +262,7 @@ public static class Storms
 
     readonly struct Numbers
     {
-        public readonly float stormMinutes, signMinutes, greatShare, seasGreat, stormDial, seasShare, seasWideKm, homeKm, homeFadeKm, homeShare, homeSightKm, laneKm, laneFadeKm, laneShare;
+        public readonly float stormMinutes, signMinutes, greatShare, seasGreat, stormDial, seasShare, seasWideKm, homeKm, homeFadeKm, homeShare, homeSightKm, laneKm, laneFadeKm, laneShare, gustFront;
         public readonly double period;
 
         public Numbers(PaceSettings pace)
@@ -280,8 +279,9 @@ public static class Storms
             homeShare = pace[HomeShare];
             homeSightKm = pace[HomeSightKm];
             laneKm = pace[LaneKm];
-            laneFadeKm = pace[LaneFadeKm];
+            laneFadeKm = pace[LaneKm];
             laneShare = pace[LaneShare];
+            gustFront = pace[GustFront.Lead];
             period = Period(pace);
         }
     }
@@ -474,6 +474,7 @@ public static class Storms
         into.siteJ0 = j0;
         into.siteNi = ni;
         into.siteNj = nj;
+        into.blowCount = 0;
         double quiet = QuietSeconds(pace);
         var n = new Numbers(pace);
         float earliest = Lead(1f, n);
@@ -510,6 +511,9 @@ public static class Storms
                     float storm = fade * S(-StormRamp, 0f, u) * S(over + StormRamp, over, u);
                     float towers = fade * S(-TowersLead * lead - VeilRamp, 0f, u) * S(over + TowersStay, over, u);
                     float cirrus = fade * S(-lead - CirrusRamp, -lead + 10f, u) * S(over + CirrusStays, over + 60f, u);
+                    float ran = u + GustFront.RunsOutBefore(size, n.gustFront, StormRamp);
+                    if (ran > 0f && u < over + StormRamp)
+                        GustFront.Lay(into, at, Track(seed, ki, kj, g, spot, steering, speed * 0.5f * over, homeAt, guard, n.homeShare, lane, out _) - Track(seed, ki, kj, g, spot, steering, speed * -0.5f * over, homeAt, guard, n.homeShare, lane, out _), size, fade * S(over + StormRamp, over, u), ran);
                     var disc = new Disc
                     {
                         at = at, size = size, storm = storm, towers = towers, cirrus = cirrus,
@@ -531,7 +535,7 @@ public static class Storms
                     site.Own = disc;
                     site.overheadAt = overheadAt;
                 }
-                if (!StormLine.Only) AfternoonStorms.Raise(seed, i, c, j, clock, pace, hourShift, t.together ? 0f : t.kept * (1f - t.seas), n.stormDial, ref site);
+                if (!StormLine.Only) AfternoonStorms.Raise(seed, i, c, j, clock, pace, hourShift, t.together ? 0f : t.kept * (1f - t.seas), n.stormDial, ref site, into);
                 into.sites[b * ni + a] = site;
             }
     }
@@ -719,6 +723,8 @@ public static class Storms
             flash = Flash(size, 1f, 1f),
             key = Key(seed, Column(ci, cj), cj, 0),
         };
+        into.blowCount = 0;
+        GustFront.Lay(into, into.sites[HeldMiddle].at, Vector2.zero, size, 1f, float.MaxValue);
     }
 
     public const int SpreadSites = 4, HeldSites = 2 * SpreadSites + 3, HeldMiddle = HeldSites * HeldSites / 2;
@@ -874,7 +880,7 @@ public static class Storms
 
     public static float HomeClear(float size, PaceSettings pace) => HomeClear(size, new Numbers(pace));
 
-    static float HomeClear(float size, in Numbers n) => n.homeKm * 1000f + Radius(size) + RainEdge;
+    static float HomeClear(float size, in Numbers n) => n.homeKm * 1000f + Radius(size) + RainEdge + n.gustFront;
 
     static Vector2 ClearOfHome(Vector2 spot, Vector2 home, float size, in Numbers n)
     {

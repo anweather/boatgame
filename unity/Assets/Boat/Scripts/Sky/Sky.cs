@@ -876,7 +876,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         float sea = LandAndSeaBreeze.SeaShape(h, pace) * (pace[LandAndSeaBreeze.SeaBreeze] > 0f ? 1f : 0f), land = LandAndSeaBreeze.LandShape(h, pace) * (pace[LandAndSeaBreeze.LandBreeze] > 0f ? 1f : 0f);
         float front = pace[LandAndSeaBreeze.BreezeKm] * 1000f * (sea >= land
             ? LandAndSeaBreeze.Front(h, pace[LandAndSeaBreeze.SeaBreezeFrom], pace[LandAndSeaBreeze.SeaBreezeMost], pace[LandAndSeaBreeze.SeaBreezeTo])
-            : LandAndSeaBreeze.Front(h, pace[LandAndSeaBreeze.LandBreezeFrom], pace[LandAndSeaBreeze.LandBreezeMost], pace[LandAndSeaBreeze.LandBreezeTo]));
+            : LandAndSeaBreeze.Front(h, pace[LandAndSeaBreeze.LandBreezeFrom], pace[LandAndSeaBreeze.LandBreezeMost], pace[LandAndSeaBreeze.SeaBreezeFrom]));
         float k = LandAndSeaBreeze.Yields(WeatherCells.Strength(OwnWindHere.magnitude)) * LandAndSeaBreeze.Stilled(Here.storm) * Mathf.Max(sea, land);
         for (int i = 0; i < 4; i++) breezeAt[i] = breezeWay[i] = Vector4.zero;
         if (k > 0f && force == null)
@@ -1051,13 +1051,13 @@ public partial class Sky : MonoBehaviour, IAirMaker
         {
             overcastMost ??= new byte[cells];
             System.Array.Clear(overcastMost, 0, cells);
-            WeatherMapBake.GatherOvercast(bake.weather, overcastMost);
+            WeatherMapBake.GatherOvercast(bake.drawn, overcastMost);
             if (mapBlend.FromShown) WeatherMapBake.GatherOvercast(mapBlend.FromWeather, overcastMost);
             WeatherMapBake.Plain(tops, storm, rain, overcastMost, ceilingShare, ceilingAcross, plainPx);
         }
         else System.Array.Clear(plainPx, 0, cells);
         dampPx ??= new float[cells];
-        WeatherMapBake.Damp(bake.weather, bake.sheets, CloudFluff.Strength <= 0f, dampPx);
+        WeatherMapBake.Damp(bake.drawn, bake.sheets, CloudFluff.Strength <= 0f, dampPx);
         if (mapBlend.FromShown)
         {
             dampWas ??= new float[cells];
@@ -1120,7 +1120,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         region.SetPixelData(bake.weather, 0);
         region.Apply(false, false);
         mapBlend ??= new WeatherMapBlend(RegionTexels, BakesBlendOver);
-        mapBlend.Begin(bake.weather, bake.sheets,
+        mapBlend.Begin(bake.drawn, bake.sheets,
             Mathf.RoundToInt(bakeX0 / texel), Mathf.RoundToInt(bakeZ0 / texel), GameClock.Time, bakeSmooth);
         ShowWeatherMaps();
         Ceilings();

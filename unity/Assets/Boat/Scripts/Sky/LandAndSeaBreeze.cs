@@ -21,12 +21,11 @@ public static class LandAndSeaBreeze
     public static readonly WeatherSetting SeaBreeze = new("seaBreeze", 2f, 0f, 4f, "the sea breeze's strength at most, in wind levels (0 takes it away)", "sea breeze {0:0.#}", 0.5f);
     public static readonly WeatherSetting LandBreeze = new("landBreeze", 3f, 0f, 4f, "the land breeze's strength at most, in wind levels (0 takes it away)", "land breeze {0:0.#}", 0.5f);
     public static readonly WeatherSetting BreezeKm = new("breezeKm", 6f, 0f, 50f, "how far out from the shore the breezes reach, in km: whole for the first quarter, gone at it", "out {0:0.#} km", 0.5f);
-    public static readonly WeatherSetting SeaBreezeFrom = WeatherSetting.Hour("seaBreezeFrom", 11f, "the hour the sea breeze begins");
+    public static readonly WeatherSetting SeaBreezeFrom = WeatherSetting.Hour("seaBreezeFrom", 11f, "the hour the land breeze ends and the sea breeze begins");
     public static readonly WeatherSetting SeaBreezeMost = WeatherSetting.Hour("seaBreezeMost", 15f, "the hour the sea breeze is strongest");
     public static readonly WeatherSetting SeaBreezeTo = WeatherSetting.Hour("seaBreezeTo", 20f, "the hour the sea breeze ends");
     public static readonly WeatherSetting LandBreezeFrom = WeatherSetting.Hour("landBreezeFrom", 21f, "the hour the land breeze begins");
     public static readonly WeatherSetting LandBreezeMost = WeatherSetting.Hour("landBreezeMost", 5.5f, "the hour the land breeze is strongest");
-    public static readonly WeatherSetting LandBreezeTo = WeatherSetting.Hour("landBreezeTo", 11f, "the hour the land breeze ends");
 
     public sealed class Breezes : WeatherKind
     {
@@ -34,11 +33,11 @@ public static class LandAndSeaBreeze
 
         public override int Order => 40;
 
-        public override WeatherSetting[] Settings => new[] { SeaBreeze, LandBreeze, BreezeKm, SeaBreezeFrom, SeaBreezeMost, SeaBreezeTo, LandBreezeFrom, LandBreezeMost, LandBreezeTo };
+        public override WeatherSetting[] Settings => new[] { SeaBreeze, LandBreeze, BreezeKm, SeaBreezeFrom, SeaBreezeMost, SeaBreezeTo, LandBreezeFrom, LandBreezeMost };
 
         public override string Say(PaceSettings p) => string.Format(System.Globalization.CultureInfo.InvariantCulture,
             "the sea breeze to wind level {0:0.##} from {1:0.##} h, strongest at {2:0.##} h, to {3:0.##} h, the land breeze to {4:0.##} from {5:0.##} h, strongest at {6:0.##} h, to {7:0.##} h, {8:0.##} km out",
-            p[SeaBreeze], p[SeaBreezeFrom], p[SeaBreezeMost], p[SeaBreezeTo], p[LandBreeze], p[LandBreezeFrom], p[LandBreezeMost], p[LandBreezeTo], p[BreezeKm]);
+            p[SeaBreeze], p[SeaBreezeFrom], p[SeaBreezeMost], p[SeaBreezeTo], p[LandBreeze], p[LandBreezeFrom], p[LandBreezeMost], p[SeaBreezeFrom], p[BreezeKm]);
 
         public override float Here(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, WeatherCells.Systems s)
         {
@@ -74,7 +73,7 @@ public static class LandAndSeaBreeze
 
     public static float SeaShape(float hour, PaceSettings p) => Hump(hour, p[SeaBreezeFrom], p[SeaBreezeMost], p[SeaBreezeTo]);
 
-    public static float LandShape(float hour, PaceSettings p) => Hump(hour, p[LandBreezeFrom], p[LandBreezeMost], p[LandBreezeTo]);
+    public static float LandShape(float hour, PaceSettings p) => Hump(hour, p[LandBreezeFrom], p[LandBreezeMost], p[SeaBreezeFrom]);
 
     public static float Hump(float hour, float from, float most, float to)
     {

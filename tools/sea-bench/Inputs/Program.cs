@@ -413,7 +413,7 @@ public static class SeaInputs
         float sea = LandAndSeaBreeze.SeaShape(hour, pace) * (pace[LandAndSeaBreeze.SeaBreeze] > 0f ? 1f : 0f), land = LandAndSeaBreeze.LandShape(hour, pace) * (pace[LandAndSeaBreeze.LandBreeze] > 0f ? 1f : 0f);
         float front = pace[LandAndSeaBreeze.BreezeKm] * 1000f * (sea >= land
             ? LandAndSeaBreeze.Front(hour, pace[LandAndSeaBreeze.SeaBreezeFrom], pace[LandAndSeaBreeze.SeaBreezeMost], pace[LandAndSeaBreeze.SeaBreezeTo])
-            : LandAndSeaBreeze.Front(hour, pace[LandAndSeaBreeze.LandBreezeFrom], pace[LandAndSeaBreeze.LandBreezeMost], pace[LandAndSeaBreeze.LandBreezeTo]));
+            : LandAndSeaBreeze.Front(hour, pace[LandAndSeaBreeze.LandBreezeFrom], pace[LandAndSeaBreeze.LandBreezeMost], pace[LandAndSeaBreeze.SeaBreezeFrom]));
         float k = LandAndSeaBreeze.Yields(WeatherCells.Strength(ownWind.magnitude)) * LandAndSeaBreeze.Stilled(storm) * Mathf.Max(sea, land);
         Vector4[] places = new Vector4[4], ways = new Vector4[4];
         var islands = new List<IslandSeen>();

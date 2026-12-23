@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The great storm that ruins the home village (S06, D8): one storm of its own, of the largest size, begun at a moment it is handed (RuinDay, the day of the world's clock; 0 is never) and never by itself. It comes in off the sea, over the village and on over the hill at Speed, one more disc in the weather (WeatherCells.Systems.ruin), read by Storms.Add and Storms.StormAt as a front's line of storms is. Its signs are RuinSignDays long: a long swell from its quarter with no wind behind it, high cloud thickening, the birds gone, its towers over the sea and their flashes, then the grey veil every storm has. The moment is one of the pace's settings, so every machine and every save that has the pace has the storm. Calms and fogs are planned as if it were not coming, so none moves when it begins, and it blows them away. Never begun, or once it is past, the weather is as it is without it. A pure sum of the seed, the pace and the clock (D2).
+// The great storm that ruins the home village (S06, D8): one storm of its own, of the largest size, begun at a moment it is handed (RuinDay, the day of the world's clock; 0 is never) and never by itself. It comes in off the sea, over the village and on over the hill at Speed, one more disc in the weather (WeatherCells.Systems.ruin), read by Storms.Add and Storms.StormAt as a front's line of storms is. Its signs are RuinSignDays long: a long swell from its quarter with no wind behind it, high cloud thickening, the birds gone, its towers over the sea and their flashes, then the grey veil every storm has. The moment is one of the pace's settings, so every machine and every save that has the pace has the storm. Calms and fogs are planned as if it were not coming, so none moves when it begins, and it blows them away. Under it a cold front's squall and its warning, a lesser storm's gust front and a front's gusts are its own wind instead (Quells), and no shower falls under it or its grey veil (Under). Never begun, or once it is past, the weather is as it is without it. A pure sum of the seed, the pace and the clock (D2).
 public enum RuinStage
 {
     NotBegun,
@@ -138,6 +138,22 @@ public static class RuiningStorm
     }
 
     public static float StormAt(Vector2 xz, in Now now) => now.on ? Storms.Rain((now.disc.at - xz).magnitude, now.disc.size) * now.disc.storm : 0f;
+
+    public static float Under(Vector2 xz, in Now now)
+    {
+        if (!now.on) return 0f;
+        var spread = default(WeatherCells.Local);
+        Storms.SpreadOf(xz, now.disc, ref spread);
+        return Mathf.Clamp01(Mathf.Max(StormAt(xz, now), spread.mid));
+    }
+
+    public static void Quells(Vector2 xz, in Now now, ref WeatherCells.Local l)
+    {
+        if (!now.on) return;
+        float left = 1f - StormAt(xz, now);
+        l.blow *= left;
+        l.gusty *= left;
+    }
 
     public static Vector2 Blown(Vector2 wind, Vector2 xz, in Now now) => now.on ? Vector2.Lerp(wind, now.way * WindSpeed, StormAt(xz, now)) : wind;
 

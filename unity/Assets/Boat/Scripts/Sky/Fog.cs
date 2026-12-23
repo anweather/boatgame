@@ -1,17 +1,16 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Fog (B60, GLOSSARY): cloud lying on the sea, about once every fogDays at a place, for fogLeast to fogMost minutes, so thick at its thickest that you see fogSee metres. The banks stand over the sites of a triangular lattice fixed in the world (fogKm apart, each nudged by the seed), each bank a disc Reach times the spacing across its middle that drifts with the light wind there; each site has one fog in each of its periods, at the first of these that has light wind (the site's own under WindFrom, no storm, no rain while it lies): soon after rain has stopped there, in the hour round dawn of the seed's weather (at the default pace the sky's dawn), else at a moment the seed fixes; none in the quiet start, so none on the first trip. In a bank the fog forms round nuclei a few hundred metres apart and spreads from each as a grey wall over the water, so it reaches every place of the bank within about a minute, and lifts there after its length. Its signs, in order, at each place: from fogSignMinutes before it comes the wind falls light (the weather's own and the breezes to FogWind of themselves, through WeatherCells.Wind's stillness), from two thirds of that a haze grows (the horizon softens, far islands fade: you see HazeSee), then the grey wall over the water within WallSeen. How far you can see (SeeFar) goes from Clear through the haze to fogSee, for the look (B66) to draw. A pure function of the seed, the clock, the place and the settings (D2), the same in the .NET build (core/).
+// Fog (B60, GLOSSARY): cloud lying on the sea, about once every fogDays at a place, for fogLeast to fogMost minutes, so thick at its thickest that you see fogSee metres. The banks stand over the sites of a triangular lattice fixed in the world (fogKm apart, each nudged by the seed), each bank a disc Reach times the spacing across its middle that drifts with the light wind there; each site has one fog in each of its periods, at the first of these that has light wind (the site's own under WindFrom, no storm, no rain while it lies): soon after rain has stopped there, in the hour round one of its period's dawns, the seed's choice or the last before it that fits (the weather's own dawn: at the default pace the sky's), else at a moment the seed fixes; none in the quiet start, so none on the first trip. In a bank the fog forms round nuclei a few hundred metres apart and spreads from each as a grey wall over the water, so it reaches every place of the bank within about a minute, and lifts there after its length. Its signs, in order, at each place: from fogSignMinutes before it comes the wind falls light (the weather's own and the breezes to FogWind of themselves, through WeatherCells.Wind's stillness), from two thirds of that a haze grows (the horizon softens, far islands fade: you see HazeSee), then the grey wall over the water within WallSeen. How far you can see (SeeFar) goes from Clear through the haze to fogSee, for the look (B66) to draw. A pure function of the seed, the clock, the place and the settings (D2), the same in the .NET build (core/).
 public static class Fog
 {
-    public static readonly WeatherSetting FogDays = new("fogDays", 1f, 0f, 100f, "days between fogs over a place (0 takes them away)", "fog every {0:0.##} d", 0.5f);
-    public static readonly WeatherSetting FogLeast = new("fogLeast", 3f, 0.5f, 60f, "the shortest a fog lasts at a place, in minutes", "fog {0:0.#} min", 1f);
-    public static readonly WeatherSetting FogMost = new("fogMost", 10f, 0.5f, 60f, "the longest a fog lasts at a place, in minutes", "to {0:0.#} min", 1f);
+    public static readonly WeatherSetting FogDays = new("fogDays", 3f, 0f, 100f, "days between fogs over a place (0 takes them away)", "fog every {0:0.##} d", 0.5f);
+    public static readonly WeatherSetting FogMost = new("fogMost", 10f, 0.5f, 60f, "the longest a fog lasts at a place, in minutes (the shortest is 0.3 of it)", "fog to {0:0.#} min", 1f);
     public static readonly WeatherSetting FogSee = new("fogSee", 40f, 5f, 1000f, "how far you can see at a fog's thickest, in metres", "see {0:0} m", 10f);
     public static readonly WeatherSetting FogSignMinutes = new("fogSignMinutes", 4f, 1f, 30f, "how long before a fog the wind falls light, in minutes (a haze from two thirds of it)");
-    public static readonly WeatherSetting FogKm = new("fogKm", 6f, 2f, 50f, "how far apart the fog banks' middles are, in km (each bank 1.2 times as wide)");
+    public const float BanksKm = 6f, LeastOfMost = 0.3f;
 
-    public const float Clear = 30000f, HazeSee = 3000f, FogWind = 0.4f, WindFrom = 7f, WindGone = 10f, StormFrom = 0.1f, StormGone = 0.3f, RainAt = 0.2f, Look = 30f, Reach = 0.6f, Rim = 300f, SignRim = 600f, HazeOut = 1200f, EaseOut = 1800f, Apart = 900f, GateCell = 500f, GateLooks = 4f, WallClose = 0.3f,
+    public const float Clear = 30000f, NotInLevel = 3f, HazeSee = 3000f, FogWind = 0.4f, WindFrom = 7f, WindGone = 10f, StormFrom = 0.1f, StormGone = 0.3f, RainAt = 0.2f, Look = 30f, Reach = 0.6f, Rim = 300f, SignRim = 600f, HazeOut = 1200f, EaseOut = 1800f, Apart = 900f, GateCell = 500f, GateLooks = 4f, WallClose = 0.3f,
         Nuclei = 600f, Grows = 12f, Stagger = 10f, Thickens = 20f, Clears = 60f, Eases = 60f, WallSeen = 1000f, BankSeenFrom = 4500f, DawnHour = 6f, AfterRain = 0.3f, DawnFrom = -1f, DawnSpan = 0.7f;
 
     public const float FogUpwind = 15000f, FogDeepest = 3f, HomeWatersFrom = 6000f, HomeWatersTo = 12000f;
@@ -37,14 +36,14 @@ public static class Fog
 
         public override int Order => 60;
 
-        public override WeatherSetting[] Settings => new[] { FogDays, FogLeast, FogMost, FogSee, FogSignMinutes, FogKm };
+        public override WeatherSetting[] Settings => new[] { FogDays, FogMost, FogSee, FogSignMinutes };
 
         public override WeatherSign[] Signs => signs;
 
         public override float Lead(PaceSettings pace) => pace[FogSignMinutes] * 60f;
 
         public override string Say(PaceSettings p) => string.Format(System.Globalization.CultureInfo.InvariantCulture,
-            "a fog every {0:0.##} days for {1:0.##} to {2:0.##} min, {3:0} m seen at its thickest, with {4:0.##} min of signs, banks {5:0.#} km apart", p[FogDays], p[FogLeast], p[FogMost], p[FogSee], p[FogSignMinutes], p[FogKm]);
+            "a fog every {0:0.##} days for {1:0.##} to {2:0.##} min, {3:0} m seen at its thickest, with {4:0.##} min of signs, banks {5:0.#} km apart", p[FogDays], LeastOfMost * p[FogMost], p[FogMost], p[FogSee], p[FogSignMinutes], BanksKm);
 
         public override float Here(int seed, Vector2 place, double world, PaceSettings pace, float hourShift, WeatherCells.Systems s) => At(seed, place, pace.Weather(world), pace, hourShift).fog;
 
@@ -162,7 +161,7 @@ public static class Fog
         float spacing = Spacing(pace), row = spacing * 0.8660254f, reach = Reach * spacing, lead = pace[FogSignMinutes] * 60f;
         float fj = xz.y / row;
         long cj = (long)System.Math.Round(fj), ci = (long)System.Math.Round(xz.x / spacing - fj * 0.5f);
-        float longest = Mathf.Max(pace[FogLeast], pace[FogMost]) * 60f * FogDeepest;
+        float longest = pace[FogMost] * 60f * FogDeepest;
         var banks = near ??= new Bank[36];
         int count = 0;
         for (int k = 0; k < 9; k++)
@@ -242,6 +241,7 @@ public static class Fog
             pace.weatherStart = 0.0;
             pace[Calm.CalmDays] = 0f;
             pace = RuiningStorm.Without(pace);
+            pace[Showers.Share] = 0f;
             this.pace = pace;
         }
 
@@ -282,6 +282,7 @@ public static class Fog
     {
         var s = gated ??= new WeatherCells.Systems();
         float rain = RainAtPlace(seed, xz, clock * pace.weatherPace, pace, s, out float storm, out var own, hourShift);
+        storm = Mathf.Max(storm, GustFront.At(xz, s, NotInLevel));
         return (1f - S(WindFrom, WindGone, own.magnitude)) * (1f - S(StormFrom, StormGone, storm)) * (1f - S(RainAt, 2f * RainAt, rain));
     }
 
@@ -327,7 +328,7 @@ public static class Fog
 
     public static double Period(PaceSettings pace) => pace[FogDays] * pace.DaySeconds;
 
-    public static float Spacing(PaceSettings pace) => World.Fit(Mathf.Max(pace[FogKm], 0.5f) * 1000f);
+    public static float Spacing(PaceSettings pace) => World.Fit(BanksKm * 1000f);
 
     static long Column(long i, long j, float spacing) => World.Column(i, j * 0.5, spacing, World.CellsAround(spacing));
 
@@ -358,6 +359,7 @@ public static class Fog
             pace.weatherStart = 0.0;
             pace[Calm.CalmDays] = 0f;
             pace = RuiningStorm.Without(pace);
+            pace[Showers.Share] = 0f;
             this.pace = pace;
         }
 
@@ -414,7 +416,9 @@ public static class Fog
 
     public static float RainAtPlace(int seed, Vector2 xz, double weather, PaceSettings pace, WeatherCells.Systems s, out float storm, out Vector2 own, float hourShift = 0f)
     {
-        WeatherCells.Now(seed, weather, RuiningStorm.Without(pace), xz, s, WeatherAhead.Near, hourShift);
+        pace = RuiningStorm.Without(pace);
+        pace[Showers.Share] = 0f;
+        WeatherCells.Now(seed, weather, pace, xz, s, WeatherAhead.Near, hourShift);
         s.weatherTime = double.NaN;
         own = WeatherCells.Unbelted(seed, xz, s);
         var drifted = WeatherCells.Steering(seed) * 8f;
@@ -429,10 +433,10 @@ public static class Fog
         if (RestsNearHome(seed, site, g, pace)) return none;
         double period = Period(pace), phase = (((i - j) % 3 + 3) % 3) / 3.0, hour = pace.DaySeconds / 24.0;
         double lo = (g + phase) * period, hi = lo + period;
-        float least = Mathf.Min(pace[FogLeast], pace[FogMost]), most = Mathf.Max(pace[FogLeast], pace[FogMost]);
+        float most = pace[FogMost], least = LeastOfMost * most;
         float lasts = Mathf.Lerp(least, most, Seeded.Fog(seed, i, j, g, 0, 11)) * 60f * Deep(site), lead = pace[FogSignMinutes] * 60f;
         float need = ArriveMost + lasts + Clears;
-        double quiet = Storms.QuietSeconds(pace);
+        double quiet = System.Math.Max(Storms.QuietSeconds(pace), FairStart.Seconds(pace));
         double from = lo - hour - lead - Look;
         int n = (int)System.Math.Ceiling((hi + need + Look - from) / Look) + 2;
         if (windy == null || windy.Length < n)
@@ -469,8 +473,11 @@ public static class Fog
         }
         double east = Warmth.DaysEast(site.x), dayFrom = (pace.startHour + hourShift) / 24.0;
         double dawn = (System.Math.Ceiling(lo / pace.DaySeconds + dayFrom + east - DawnHour / 24.0 - DawnFrom / 24.0) + DawnHour / 24.0 - dayFrom - east) * pace.DaySeconds;
-        for (; dawn + DawnFrom * hour < hi; dawn += pace.DaySeconds)
+        int dawns = Mathf.Max(0, (int)System.Math.Ceiling((hi - dawn - DawnFrom * hour) / pace.DaySeconds)), first = (int)(Seeded.Fog(seed, i, j, g, 0, 15) * dawns);
+        double earliest = dawn;
+        for (int d = 0; d < dawns; d++)
         {
+            dawn = earliest + (first - d + dawns) % dawns * pace.DaySeconds;
             double start = dawn + (DawnFrom + DawnSpan * Seeded.Fog(seed, i, j, g, (long)System.Math.Round(dawn), 14)) * hour;
             for (int m = 0; m <= 4; m++)
                 foreach (int side in new[] { 1, -1 })
