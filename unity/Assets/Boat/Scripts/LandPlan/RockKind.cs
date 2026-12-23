@@ -30,6 +30,14 @@ public sealed class RockKind
         old = new Color(0.5f, 0.48f, 0.41f), fresh = new Color(0.74f, 0.73f, 0.68f), stain = new Color(0.24f, 0.235f, 0.17f), softColour = new Color(0.55f, 0.52f, 0.44f),
     };
 
+    public static readonly RockKind Sandstone = new()
+    {
+        name = "sandstone", hardLeast = 1.8f, hardMost = 9f, softLeast = 0.4f, softMost = 1.8f, hard = 0.8f, soft = 0.22f, tilt = 3f, tiltFrom = 120f,
+        strikes = new[] { 5f, 92f, 60f }, lean = new[] { 5f, -3f, 4f }, apart = new[] { 3f, 4.4f, 9f }, masterApart = 17f, acrossApart = 6f, bedShare = 0.6f, leastPiece = 0.7f, stray = 5f, uneven = 0.9f,
+        holds = 0.8f, breaks = 0.7f, rubs = 0.66f, rough = 0.45f,
+        old = new Color(0.27f, 0.18f, 0.115f), fresh = new Color(0.46f, 0.32f, 0.2f), stain = new Color(0.11f, 0.075f, 0.055f), softColour = new Color(0.33f, 0.16f, 0.09f),
+    };
+
     public static readonly RockKind Granite = new()
     {
         name = "granite", hardLeast = 7f, hardMost = 22f, softLeast = 0f, softMost = 0f, hard = 1f, soft = 1f, tilt = 11f, tiltFrom = 300f,
@@ -38,7 +46,7 @@ public sealed class RockKind
         old = new Color(0.23f, 0.21f, 0.19f), fresh = new Color(0.42f, 0.36f, 0.31f), stain = new Color(0.09f, 0.085f, 0.08f), softColour = new Color(0.23f, 0.21f, 0.19f),
     };
 
-    public static readonly RockKind[] All = { Basalt, Chalk, Granite };
+    public static readonly RockKind[] All = { Basalt, Chalk, Sandstone, Granite };
 
     public static RockKind Of(string name) => System.Array.Find(All, k => k.name == name) ?? throw new System.ArgumentException($"no rock {name}");
 }

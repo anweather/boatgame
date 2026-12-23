@@ -47,6 +47,13 @@ public sealed class WornRock
         });
     }
 
+    public void Flat(int leaf, out Vector4 to, out float gone, out float share)
+    {
+        to = flats[leaf];
+        gone = back[leaf];
+        share = held[leaf];
+    }
+
     static int Slab(RockTree tree, int leaf)
     {
         int k = tree.leaves[leaf], bed = tree.nodes[k].bed;
