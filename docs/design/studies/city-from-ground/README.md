@@ -89,3 +89,5 @@ flats: 41 buildings of six kinds on boardwalks round a water market, out to the 
 Its plan, its five, its rounds and what is weak: `quarters/stilt/plan.md`; its kinds against the guide: `quarters/stilt/kinds.md`;
 its pictures, taken without Unity: `quarters/stilt/pictures/`. Its rooms, who lives in them and what stands there:
 `quarters/stilt/inside/`.
+
+**`towns-light/`:** the towns laid light by the kit's general step: what each costs at each distance, before and after pictures, and what a person could notice.
