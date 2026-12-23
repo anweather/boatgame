@@ -6,6 +6,10 @@ using UnityEngine;
 // The settlements' own kinds of building behind one face (D56): a settlement plan's building names its kind (SettlementBuilding.kit) and this finds the kit that makes it, the fjord town's (FjordTownKit) or the stilt quarter's (StiltQuarterKit), so the drawer and the kit bench name neither; which of a plan's buildings of a kind to show side by side, the ones that differ most, and what each is in words.
 public static class SettlementKinds
 {
+    public const float MudUnder = -0.6f;
+
+    public static bool OverMud(string kit) => Stilt(kit);
+
     static bool Stilt(string kit) => Array.IndexOf(StiltQuarterKit.Kinds, kit) >= 0;
 
     public static KitRecipe Make(SettlementBuilding h, Func<Vector2, float> below = null) => Stilt(h.kit) ? StiltQuarterKit.Make(h, below) : FjordTownKit.Make(h, below);

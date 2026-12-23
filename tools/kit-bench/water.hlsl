@@ -60,12 +60,13 @@ float4 BenchHaze(Whole input) : SV_Target
     float2 uv = input.positionCS.xy / _ScreenParams.xy;
     float3 c = SAMPLE_TEXTURE2D_LOD(_BenchLit, sampler_PointClamp, uv, 0).rgb;
     if (_BenchFlip.z > 0.0)
-        for (int i = 1; i <= 96; i++)
+        for (int i = 1; i <= 220; i++)
         {
-            float reach = pow(i / 96.0, 1.4) * 0.05, a = i * 2.39996;
+            float turn = frac(52.9829189 * frac(dot(floor(input.positionCS.xy), float2(0.06711056, 0.00583715))));
+            float reach = pow((i - turn) / 220.0, 1.2) * 0.045, a = i * 2.39996 + turn * 6.2831853;
             float2 to = uv + float2(cos(a) * _ScreenParams.y / _ScreenParams.x, sin(a)) * reach;
             float3 there = min(SAMPLE_TEXTURE2D_LOD(_BenchLit, sampler_PointClamp, saturate(to), 0).rgb, 12.0);
-            c += max(there - 1.0, 0.0) * (0.045 * exp(-reach * 70.0));
+            c += max(there - 1.0, 0.0) * (0.024 * exp(-reach * 75.0));
         }
     float deep = SAMPLE_TEXTURE2D_LOD(_BenchFacings, sampler_PointClamp, uv, 0).w;
     if (deep <= 0.0) return float4(c, 1.0);

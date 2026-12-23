@@ -82,6 +82,8 @@ public static class StiltQuarterKit
         r.Within = false;
     }
 
+    public static float RaftDoor(SettlementBuilding h) => 0.075f;
+
     static KitRecipe Piece(string name) => KitBuildings.Furniture(Id, name);
 
     static void HouseOf(KitRecipe r, SettlementBuilding h, Func<Vector2, float> below, float sea)
@@ -172,9 +174,18 @@ public static class StiltQuarterKit
         {
             float bx = door < mid ? w - 0.55f : 0.55f;
             StiltParts.Jar(r, new Vector3(bx, 0f, z0 + 0.6f), 0.62f, 0.86f, CityLooks.OldPlank, Black, seed);
-            StiltParts.Slat(r, Mat, new Vector3(bx, (side ? low - 0.4f : top - 0.1f), z0 + 0.1f), new Vector3(bx, 0.95f, z0 + 0.55f), 0.12f, 0.05f, Vector3.right);
+            StiltParts.Slat(r, StiltParts.GreyPole, new Vector3(bx, (side ? low - 0.4f : top - 0.1f), z0 + 0.1f), new Vector3(bx, 0.95f, z0 + 0.55f), 0.09f, 0.05f, Vector3.right);
         }
-        if (U(seed, 5, 6125) < 0.6f) r.Place(Piece("crab pot"), mid, d * 0.55f, 0f, Mathf.Max(sea + 0.25f, below(new Vector2(mid, d * 0.55f)) + 0.1f));
+        if (U(seed, 5, 6125) < 0.6f)
+        {
+            float pz = d * 0.55f, hang = Mathf.Clamp(Mathf.Max(sea + 0.2f, below(new Vector2(mid, pz)) + 0.15f), -3f, -1.1f);
+            StiltParts.Bar(r, Mangrove, new Vector3(mid - 1.1f, -0.52f, pz), new Vector3(mid + 1.1f, -0.52f, pz), 0.1f);
+            for (int k = 0; k < 3; k++)
+            {
+                StiltParts.Bar(r, CityLooks.Rope, new Vector3(mid + 0.8f * (k - 1), -0.5f, pz), new Vector3(mid + 0.8f * (k - 1), hang + 0.36f, pz), 0.025f);
+                StiltParts.CrabPot(r, new Vector3(mid + 0.8f * (k - 1), hang, pz), 0.6f, 35f * k, seed + k);
+            }
+        }
         Floored(r, x0 + 0.07f, zf + 0.07f, x1 - 0.07f, zb - 0.07f);
         Entered(r, x0, zf, x1, zb, door, wide, entry.high, zf - 0.07f);
         Hang(r, door, wide, entry.high, zf);
@@ -252,27 +263,31 @@ public static class StiltQuarterKit
         foreach (float z in new[] { 0.35f, d * 0.5f, d - 0.35f }) StiltParts.Bar(r, Black, new Vector3(-0.1f, -0.16f, z), new Vector3(w + 0.1f, -0.16f, z), 0.15f);
         StiltParts.Deck(r, 0.1f, 0.1f, w - 0.1f, d - 0.15f, 0f, true, seed, 0.45f, 0.12f);
         float x0 = 0.45f, x1 = w - 0.3f, zb = d - 0.45f, wall = 1.62f, mid = (x0 + x1) * 0.5f, high = 1.85f;
-        string mat = Mat;
+        string mat = StiltParts.OldNipa, pale = StiltParts.GreyNipa;
         r.Begin(KitPart.Panel, mat);
         foreach (float x in new[] { x0, x1 })
         {
-            for (int k = 0; k < 4; k++) r.Box(k % 2 == 0 ? mat : CityLooks.Plait, new Vector3(x - 0.04f, k * wall / 4f, front), new Vector3(x + 0.04f, (k + 1f) * wall / 4f + 0.01f, zb));
+            for (int k = 0; k < 4; k++) r.Box(k % 2 == 0 ? mat : pale, new Vector3(x - 0.04f, k * wall / 4f, front), new Vector3(x + 0.04f, (k + 1f) * wall / 4f + 0.01f, zb));
             foreach (float z in new[] { front, zb }) KitParts.Post(r, Mangrove, new Vector3(x, 0f, z), wall + 0.1f, 0.12f);
         }
         r.Begin(KitPart.Panel, mat);
-        for (int k = 0; k < 4; k++) r.Box(k % 2 == 0 ? CityLooks.Plait : mat, new Vector3(x0, k * wall / 4f, zb - 0.04f), new Vector3(x1, (k + 1f) * wall / 4f + 0.01f, zb + 0.04f));
+        for (int k = 0; k < 4; k++) r.Box(k % 2 == 0 ? pale : mat, new Vector3(x0, k * wall / 4f, zb - 0.04f), new Vector3(x1, (k + 1f) * wall / 4f + 0.01f, zb + 0.04f));
         float dw = 0.9f, door = mid;
-        r.Box(mat, new Vector3(x0, 0f, front - 0.04f), new Vector3(door - dw * 0.5f, wall, front + 0.04f));
-        r.Box(mat, new Vector3(door + dw * 0.5f, 0f, front - 0.04f), new Vector3(x1, wall, front + 0.04f));
+        for (int k = 0; k < 4; k++)
+        {
+            string l = k % 2 == 0 ? mat : pale;
+            r.Box(l, new Vector3(x0, k * wall / 4f, front - 0.04f), new Vector3(door - dw * 0.5f, (k + 1f) * wall / 4f + 0.01f, front + 0.04f));
+            r.Box(l, new Vector3(door + dw * 0.5f, k * wall / 4f, front - 0.04f), new Vector3(x1, (k + 1f) * wall / 4f + 0.01f, front + 0.04f));
+        }
         var f = new StiltParts.Roof(true, x0, x1, front - 0.35f, zb, wall, h.rise, 0.62f, 0.55f, 0.35f, 0.16f, 0.4f, 0.2f);
         StiltParts.Gabled(r, f, seed, 0.72f, true, 0.42f, 0.7f);
         float gap = high + 0.04f;
         StiltParts.Gable(r, f, zb, wall, seed, false, mat, false);
         r.Begin(KitPart.Panel, mat);
-        for (float y = gap; y < f.High(0.9f, f.TAt(front)); y += 0.3f)
+        for (float y = gap; y < f.High(0.93f, f.TAt(front)); y += 0.2f)
         {
-            float half = f.HalfAt(y + 0.15f, f.TAt(front)) - 0.06f;
-            if (half > 0.08f) r.Box(CityLooks.Plait, new Vector3(mid - half, y, front - 0.03f), new Vector3(mid + half, y + 0.31f, front + 0.03f));
+            float half = f.HalfAt(y + 0.07f, f.TAt(front)) - 0.03f;
+            if (half > 0.08f) r.Box(pale, new Vector3(mid - half, y, front - 0.03f), new Vector3(mid + half, y + 0.21f, front + 0.03f));
         }
         StiltParts.Bar(r, Mangrove, new Vector3(x0 - 0.1f, high, front), new Vector3(x1 + 0.1f, high, front), 0.1f);
         string cloth = U(seed, 3, 6145) < 0.75f ? Tannin : CityLooks.OldLimewash;
@@ -285,8 +300,8 @@ public static class StiltQuarterKit
         StiltParts.Basket(r, new Vector3(w - corner, 0f, 0.55f), 0.5f, 0.4f, U(seed, 6, 6149) < 0.5f ? Shell : null, seed);
         StiltParts.CrabPot(r, new Vector3(corner < w * 0.5f ? 0.62f : w - 0.62f, 0f, 0.85f), 0.62f, 40f, seed);
         r.Within = true;
-        r.Begin(KitPart.Floor, mat);
-        r.Box(mat, new Vector3(x0 + 0.06f, 0f, front + 0.1f), new Vector3(x1 - 0.06f, 0.015f, zb - 0.06f));
+        r.Begin(KitPart.Floor, Mat);
+        r.Box(Mat, new Vector3(x0 + 0.06f, 0f, front + 0.1f), new Vector3(x1 - 0.06f, 0.015f, zb - 0.06f));
         r.Within = false;
         float b2 = KitRecipe.Body + 0.05f;
         r.Door(door, dw, high, front - 0.04f, 0f);
@@ -582,7 +597,7 @@ public static class StiltQuarterKit
 
     public static readonly (float x, float z, float wide, float deep, float eaves, float rise, bool along)[] Awnings =
     {
-        (-9.1f, 0.2f, 4.6f, 6.4f, 2.5f, 2.3f, true), (-4.2f, -1.7f, 4.4f, 3.7f, 2.3f, 1.4f, false), (4.1f, 2f, 4.6f, 4.2f, 2.8f, 2.1f, false), (9.6f, -0.3f, 3.9f, 6.2f, 2.4f, 1.8f, true),
+        (-9.1f, 0.2f, 4.6f, 6.4f, 2.5f, 2.3f, true), (-4.2f, -1.7f, 4.4f, 3.6f, 2.15f, 1.0f, false), (4.1f, 2f, 4.6f, 4.2f, 2.8f, 2.1f, false), (9.6f, -0.3f, 3.9f, 6.2f, 2.4f, 1.8f, true),
     };
 
     static void MarketOf(KitRecipe r, SettlementBuilding h, Func<Vector2, float> below, float sea)

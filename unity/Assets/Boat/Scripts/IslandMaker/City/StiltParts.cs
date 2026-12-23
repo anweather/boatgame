@@ -260,7 +260,7 @@ public static class StiltParts
     public static void Gable(KitRecipe r, Roof f, float plane, float from, int seed, bool hole, string look = Mat, bool band = true)
     {
         r.Begin(KitPart.Panel, look);
-        float t = f.TAt(plane), top = f.High(0.97f, t), row = 0.36f, mid = (f.a0 + f.a1) * 0.5f;
+        float t = f.TAt(plane), top = f.High(0.97f, t), row = 0.2f, mid = (f.a0 + f.a1) * 0.5f;
         int n = Mathf.Max(1, Mathf.CeilToInt((top - from) / row));
         void Strip(string l, float a, float b, float y0, float y1, float thick)
         {
@@ -270,19 +270,19 @@ public static class StiltParts
         }
         for (int k = 0; k < n; k++)
         {
-            float y0 = from + k * row, y1 = Mathf.Min(top, y0 + row + 0.02f), half = f.HalfAt((y0 + y1) * 0.5f, t) - 0.05f;
-            string l = band && k == 0 ? Shell : k % 2 == 0 ? look : CityLooks.Plait;
-            float open = hole && k > 1 && k < 5 && half > 0.7f ? 0.42f : 0f;
+            float y0 = from + k * row, y1 = Mathf.Min(top, y0 + row + 0.02f), half = f.HalfAt(y0 + row * 0.35f, t) - 0.03f;
+            string l = band && k < 2 ? Shell : k % 4 < 2 ? look : CityLooks.Plait;
+            float open = hole && k > 3 && k < 9 && half > 0.7f ? 0.42f : 0f;
             if (open > 0f)
             {
                 Strip(l, mid - half, mid - open, y0, y1, 0.035f);
                 Strip(l, mid + open, mid + half, y0, y1, 0.035f);
             }
-            else Strip(l, mid - half, mid + half, y0, y1, k == 0 && band ? 0.06f : 0.035f + 0.008f * U(seed, k, 5141));
+            else Strip(l, mid - half, mid + half, y0, y1, k < 2 && band ? 0.06f : 0.035f + 0.008f * U(seed, k, 5141));
         }
         Strip(GreyPole, mid - f.HalfAt(from, t), mid + f.HalfAt(from, t), from - 0.1f, from + 0.04f, 0.08f);
         if (!hole) return;
-        float h0 = from + 2f * row, h1 = from + 5f * row;
+        float h0 = from + 4f * row, h1 = from + 9f * row;
         if (f.HalfAt(h1, t) < 0.7f) return;
         Strip(GreyPole, mid - 0.5f, mid + 0.5f, h0 - 0.04f, h0 + 0.05f, 0.08f);
         Strip(GreyPole, mid - 0.5f, mid + 0.5f, h1 - 0.02f, h1 + 0.07f, 0.08f);
@@ -395,7 +395,6 @@ public static class StiltParts
                 float m = Mathf.Lerp(a0, a1, (k + 0.3f + 0.4f * U(seed, k, 5161)) / n), wave = 0.5f + 0.5f * KitNoise.Noise(m * 0.8f + seed, seed * 0.37f, 5162);
                 float high = worn * (0.5f + 0.95f * wave + 0.3f * U(seed, k, 5163));
                 Patch(m, foot + worn * 0.52f, 0.42f + 0.55f * U(seed, k, 5164), 2f * Mathf.Min(high * 0.6f, worn * 0.5f), k);
-                if (U(seed, k, 5165) < 0.16f) Patch(m, Between(foot + worn * 1.3f, top - 0.6f, U(seed, k, 5167)), 0.2f + 0.45f * U(seed, k, 5168), 0.12f + 0.3f * U(seed, k, 5169), k + 50);
             }
         }
         if (band) Solid(Shell, top - 0.3f, top - 0.04f, 0.045f, a0, a1);
@@ -450,7 +449,7 @@ public static class StiltParts
                     Vector3 a = (P(s0, side, h0) + P(s0, side, h1)) * 0.5f, b = (P(s1, side, h0) + P(s1, side, h1)) * 0.5f, high = ((P(s0, side, h1) - P(s0, side, h0)) + (P(s1, side, h1) - P(s1, side, h0))) * 0.5f;
                     var y = (b - a).normalized;
                     var x = (high - y * Vector3.Dot(high, y)).normalized;
-                    r.Add(SolidShape.Box, k == 1 && U(seed, 2, 5182) < 0.45f ? Mangrove : look, (a + b) * 0.5f, new Vector3(high.magnitude, (b - a).magnitude * 1.05f, 0.05f), Quaternion.LookRotation(Vector3.Cross(x, y), y));
+                    r.Add(SolidShape.Box, k == 1 && U(seed, 2, 5182) < 0.25f ? Mangrove : look, (a + b) * 0.5f, new Vector3(high.magnitude, (b - a).magnitude * 1.05f, 0.05f), Quaternion.LookRotation(Vector3.Cross(x, y), y));
                 }
         }
         foreach (float e in new[] { 0.02f, 0.98f }) Bar(r, look, P(e, 0f, 0f), P(e, 0f, 1f) + up * 0.14f, 0.11f);
