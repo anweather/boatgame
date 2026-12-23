@@ -1143,7 +1143,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             float3 sunHere = SunAt(p.y, sun);
             float gold = _CloudGold.x * (1.0 - smoothstep(GoldStormFrom, GoldStormGone, storm));
             [branch] if (gold > 0.0 && !plain) gold *= 1.0 - smoothstep(GoldStormyFrom, GoldStormyGone, RegionWide(p.xz).b);
-            float skyKept = 1.0;
+            float skyKept = 1.0, lowLift = 1.0 - front * gold;
             [branch] if (gold > 0.0)
             {
                 skyKept = lerp(1.0, lerp(_CloudGold.y, FrontSkyKept, front), gold);
@@ -1213,7 +1213,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
                 float3 moonlight = SunAt(p.y, sun) * _CloudLight * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y));
                 l = lerp(l, SilverCloud(mu, shaded, silverIn, dens, moonlight), Silver);
             }
-            [branch] if (_CloudFluff > 0.0) l *= 1.0 + HeapsLow * HeapsSplit() * LowSunHere(sun) * (1.0 - storm) * (1.0 - front * gold);
+            [branch] if (_CloudFluff > 0.0) l *= 1.0 + HeapsLow * HeapsSplit() * LowSunHere(sun) * (1.0 - storm) * lowLift;
             castSeen = max(castSeen, cast);
             floorKept = max(floorKept, floorHere);
             [branch] if (farHeap)

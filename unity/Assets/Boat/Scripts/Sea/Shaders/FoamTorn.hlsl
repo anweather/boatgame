@@ -14,7 +14,8 @@ static const float TornMean = 0.548, TornSpread = 0.218, TornLanesMean = 0.3, To
 static const float TornCapsInside = 0.55, TornCapsFrom = 60.0, TornCapsWhole = 130.0, TornLowFrom = 25.0, TornLowWhole = 60.0, TornSpecksFrom = 1.2, TornSpecksWhole = 3.5;
 static const float TornSpecksLow = 0.25, TornOffCrests = 0.3, TornAfarFrom = 60.0, TornAfarGone = 140.0, TornAfarMany = 9.0, TornAfarManyLow = 60.0, TornAfarTall = 0.4;
 static const float TornAfarMost = 7.0;
-static const float TornWindFrom = 2.3, TornWindWhole = 3.2, TornGaleFrom = 3.2, TornGaleWhole = 5.6, TornCapsMore = 10.0, TornCapsMoreGale = 1.5, TornVeinSteep = 9.0, TornTilesFrom = 1.5, TornTilesGone = 4.0;
+static const float TornWindFrom = 2.3, TornWindWhole = 3.2, TornGaleFrom = 3.2, TornGaleWhole = 5.6, TornCapsMore = 10.0;
+static const float TornCapsMoreGale = 1.5, TornVeinSteep = 9.0, TornTilesFrom = 1.5, TornTilesGone = 4.0;
 static const half3 TornGaleWhite = half3(0.66, 0.74, 0.8);
 
 struct TornWind
@@ -190,7 +191,8 @@ TornGale TornInAGale(float2 still, float2 dx, float2 dy, TornWind wind, TornPatt
     float broad = GustNoise(still / 57.0 + 3.7) - 0.5 + 0.6 * (GustNoise(still / 23.0 + 41.0) - 0.5);
     float2 deep = dot(dx, dx) > dot(dy, dy) ? dx : dy, way = _SeaStreakA.z > _SeaStreakB.z ? _SeaStreakA.xy : _SeaStreakB.xy;
     float combed = TornCombed(swung, deep, way), pixel = abs(dx.y * way.x - dx.x * way.y) + abs(dy.y * way.x - dy.x * way.y);
-    float rough = 0.7 * combed + 0.45 * thin.height + 0.6 * hairs.height + 0.6 * rags.height + 0.7 * froth, lost = 0.3 * thin.lost + 0.35 * hairs.lost + 0.35 * rags.lost, high = clamp(wind.top, -1.2, 1.6);
+    float rough = 0.7 * combed + 0.45 * thin.height + 0.6 * hairs.height + 0.6 * rags.height + 0.7 * froth;
+    float lost = 0.3 * thin.lost + 0.35 * hairs.lost + 0.35 * rags.lost, high = clamp(wind.top, -1.2, 1.6);
     float wide = lerp(0.1, 0.34, wind.gale) * (1.0 + 0.8 * broad);
     TornGale o;
     o.veins = max(TornVein(far, wide, pixel / 17.0), TornVein(near, 0.8 * wide, pixel / 7.9)) * lerp(TornCover(rough, lerp(0.25, -0.5, wind.gale) - 1.2 * broad, 0.6), lerp(0.4, 0.7, wind.gale), lost);
