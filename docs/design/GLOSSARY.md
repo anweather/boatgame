@@ -2017,7 +2017,9 @@ and the sailing word follows once in brackets.
 **School** and **pack**
 : Small fish swim in a school that keeps to its home water; hunting fish swim
   in a pack that waits off a school and strikes through it at fixed times
-  (D14).
+  (D14). A school **streams**, swimming along and turning as one body
+  (`Schooling`, #1603), but for damselfish, which hover over their coral; a
+  hunter near raises its **alarm**, and it closes up and rises.
 
 **Scripted run**
 : `tools/check/tour.mjs`: the same test scenes played by script every time, with a

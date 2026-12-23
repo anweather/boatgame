@@ -55,6 +55,16 @@ schooling, bolting from hunters and swimmers; `Fish.shader`, `Look/FishShape`).
 `Square` (the open sea's squares, each of which may hold a school) are metres; `bed` is the ground's world y (far below in
 the open sea); a pack's `every` and `strikeFor` are seconds between strikes and a strike's length.
 
+**A school as one body (`Schooling`, `SchoolGrid`, #1603; core, `Fish` calls it with #1604):** one `Schooling` a school
+of a kind that `streams` (baitfish, reef fish, parrotfish): `Place` sets the fish swimming one way, `Swim` steps them.
+Each finds its six true nearest (the grid looks no further than last step's six are now), keeps apart, matches headings
+(`FishKind.align`) and steers toward them, a weak pull to `Shoal.Middle` keeping the school home. A hunter within 12 m of
+the school's own middle raises `Alarm`: the fish within 5.5 m flee and pass the fright on, the rest close in and rise. The
+surface and the bed are walls (`KeepInWater`). `align` hardly shows: at 0 a school is still 0.99 aligned, since every fish
+follows the same pull at the same pace. Damselfish do not stream: they closed into a knot 0.23 m across darting over
+their coral, so they keep today's ring, which lets a frightened fish out of the water: hand it to `KeepInWater` too.
+Tests: `core/Tests.Life/SchoolingTests.cs`.
+
 **Drawn in a build only through a saved material:** fish and birds are drawn by `Graphics.DrawMeshInstanced`, and a
 build strips the instancing variants of a shader no saved material uses (`m_InstancingStripping`), so before
 `bugfix/fish-birds-drawn-in-builds` (found by experiment #1156) no build drew a fish or a bird, only the Editor. The
