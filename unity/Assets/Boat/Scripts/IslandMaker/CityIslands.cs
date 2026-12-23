@@ -6,7 +6,7 @@ using UnityEngine;
 public static class CityIslands
 {
     public const float LandWanted = 3600000f, LandLeast = 3000000f, HomeKeep = 4000f, PastSquare = 1400f, HomeAhead = 0.7f;
-    public const float RimInside = 40f, CutPast = 20f, Overlap = 1.6f, LeastGrown = 120f, LookStep = 8f, LandStep = 24f, TurnGain = 1.15f, Reached = 0.99f, MostStretch = 1.3f, MostRough = 0.22f;
+    public const float RimInside = 40f, CutPast = 20f, Overlap = 1.6f, LeastGrown = 120f, LookStep = 8f, LandStep = 36f, TurnGain = 1.15f, Reached = 0.99f, MostStretch = 1.3f, MostRough = 0.22f;
     public const int Halvings = 10;
 
     public static readonly string[] TradeAlone = { "hulks" };

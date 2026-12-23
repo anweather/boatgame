@@ -260,7 +260,8 @@ public sealed class MadeGround : IMadeGround
                 made[k] = h;
                 made[k + 3] = inland;
                 made[k + 1] = inland < 0f ? shape.ReefAt(p, inland) : 0f;
-                float beach = beaches[y * Tile + x] = shape.BeachAt(p);
+                bool nearLand = inland > -10f || h > -BankToe;
+                float beach = beaches[y * Tile + x] = nearLand ? shape.BeachAt(p) : 0f;
                 made[k + 2] = inland > -10f ? shape.CliffAt(p, beach) * (1f - IslandShape.Edge(20f, 60f, inland)) : 0f;
             }
         var kinds = new byte[Tile * Tile * 2];

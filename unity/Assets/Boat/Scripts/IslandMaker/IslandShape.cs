@@ -334,6 +334,7 @@ public sealed class IslandShape
         float own = OwnNatural(p, out inland, out lake);
         if (grown == null) return own;
         float h = GrownNatural(p, out float grownInland, out bool grownLake);
+        asked = new Asked { shape = this, keep = keep, at = p, wins = h > own };
         if (h <= own) return own;
         inland = grownInland;
         lake = grownLake;
@@ -342,7 +343,24 @@ public sealed class IslandShape
 
     public const float KeepDrop = 400f, KeepFade = 40f, CutFade = 60f, CutBend = 80f, CutBendEvery = 160f;
 
-    public bool GrownWins(Vector2 p) => grown != null && GrownNatural(p, out _, out _) > OwnNatural(p, out _, out _);
+    public const float SeaFlatFrom = 260f, SeaFlatDeep = 30f;
+
+    struct Asked
+    {
+        public IslandShape shape;
+        public CityKeep keep;
+        public Vector2 at;
+        public bool wins;
+    }
+
+    [System.ThreadStatic] static Asked asked;
+
+    public bool GrownWins(Vector2 p)
+    {
+        if (grown == null) return false;
+        if (asked.shape != this || asked.keep != keep || asked.at.x != p.x || asked.at.y != p.y) asked = new Asked { shape = this, keep = keep, at = p, wins = GrownNatural(p, out _, out _) > OwnNatural(p, out _, out _) };
+        return asked.wins;
+    }
 
     public float Kept(Vector2 p)
     {
@@ -375,6 +393,7 @@ public sealed class IslandShape
     {
         inland = Inland(p, out float size);
         lake = false;
+        if (-inland >= SeaFlatFrom && recipe.deep <= SeaFlatDeep && recipe.reefOut + recipe.reefWidth < SeaFlatFrom) return -recipe.deep;
         float beach = OwnBeachAt(p);
         if (inland > 0f)
         {
