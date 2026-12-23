@@ -83,3 +83,11 @@ its own easing, so they are exact.
 | storm-all | 19 (193) to 19 (193) | 19 (192) to 19 (192) | 1351 (7181) to 1099 (5795) | 1597 (7423) to 1298 (5989) |
 
 The picture: no pixel of any view moves by more than 1 of 255, against step 2 and against the start. Sheet: `step3-baked.jpg`.
+
+## Step 4: the haze line's four marches side by side
+
+The far haze is the sky just over the sea on 256 bearings, each the mean of four marches one after another in one texel. It is now drawn 256 by 4, a march a
+texel, and the four are averaged once read back (`FarHaze.DrawnSideBySide`). The work is the same but for the sky behind the clouds, drawn four times and not once; a
+texel's depth is a quarter. The sum that lays clouds over the sky is straight in the clouds, so the mean may be taken after it.
+
+The colour of every bearing, in four views: at most 0.0000001 of the light apart. The haze is not in the bench's pictures, so its sheet is the ring itself: `step4-haze-line.png`.

@@ -268,12 +268,12 @@ public class CloudFeature : ScriptableRendererFeature
         }
 
         RTHandle line;
-        readonly Vector4[] lineRead = new Vector4[FarHaze.Ways];
+        readonly Vector4[] lineRead = new Vector4[FarHaze.Ways * FarHaze.CloudLooks];
         System.Action<AsyncGPUReadbackRequest> readDone;
 
         void HazeLine(RenderGraph renderGraph)
         {
-            RenderingUtils.ReAllocateHandleIfNeeded(ref line, new RenderTextureDescriptor(FarHaze.Ways, 1, GraphicsFormat.R32G32B32A32_SFloat, GraphicsFormat.None), FilterMode.Point, TextureWrapMode.Repeat, name: "Far haze");
+            RenderingUtils.ReAllocateHandleIfNeeded(ref line, new RenderTextureDescriptor(FarHaze.Ways, FarHaze.CloudLooks, GraphicsFormat.R32G32B32A32_SFloat, GraphicsFormat.None), FilterMode.Point, TextureWrapMode.Repeat, name: "Far haze");
             var drawn = renderGraph.ImportTexture(line);
             using (var builder = renderGraph.AddRasterRenderPass<LineData>("Far haze: the sky over the line", out var data))
             {
@@ -304,7 +304,7 @@ public class CloudFeature : ScriptableRendererFeature
         {
             if (r.hasError || !SkyInScene.Handed.Here) return;
             r.GetData<Vector4>().CopyTo(lineRead);
-            SkyInScene.Handed.InScene.Far.Drawn(lineRead);
+            SkyInScene.Handed.InScene.Far.DrawnSideBySide(lineRead);
         }
 
         class HeldData { }

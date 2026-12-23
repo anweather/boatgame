@@ -64,6 +64,7 @@ const programs = [
   ['tone', 'ToneCurve.shader', 0],
   ['trace', 'CloudPass.shader', 0],
   ['resolve', 'CloudPass.shader', 1],
+  ['line', 'CloudPass.shader', 3],
   ['fields', 'CloudPass.shader', 5],
   ['wander', 'CloudPass.shader', 6],
   ['warp', 'CloudPass.shader', 7],
@@ -262,6 +263,15 @@ export function draw(args) {
     seq.pass('table', reflects.table, { vert: 'camera.vert.spv', globals: g({}), push: cameraPush(camera({ yaw: 0, pitch: 0, fov: 60, width: tw, height: th })), outputs: ['_SkyTable'], images: {} });
     seq.known.add('_SkyTable');
   }
+  if (args.includes('--line')) {
+    const looks = 4, rows = readFileSync(join(shaders, 'CloudPass.shader'), 'utf8').includes('int looks') ? 1 : looks;
+    seq.target('line', 256, rows);
+    seq.pass('line', reflects.line, { vert: 'line.vert.spv', globals: g({ _HazeLine: [256, 0.003, looks, 0], _HazeGrey: base.unity_FogColor, _CloudStepScale: 1 }), outputs: ['line'], images: {} });
+    seq.lines.push('save line line.f32');
+    seq.run(t);
+    const drawn = seq.read('line.f32');
+    return { ways: Array.from({ length: 256 }, (_, i) => [0, 1, 2].map((c) => Array.from({ length: rows }, (_, r) => drawn[(r * 256 + i) * 4 + c]).reduce((a, b) => a + b) / rows)) };
+  }
   let clouds = {};
   if (!direct) {
     const w = Math.max(16, Math.round(width * cloudScale)), h = Math.max(16, Math.round(height * cloudScale));
@@ -367,7 +377,7 @@ export function compare(args) {
 const usage = `usage:
   node tools/sky-bench/bench.mjs draw --out <file.png> [--hour 12] [--yaw 0|sun] [--pitch 10] [--fov 60] [--size 1280x720]
        [--seed 1] [--world 2400] [--x 0] [--z 0] [--eye 1.7] [--weather humidity=0.5,overcast=0.6] [--looks cloud-fluff,afterglow] [--set _Name=a,b,c ...] [--inputs <a dump's folder>]
-       [--month 0.03] [--define NAME ...] [--count] [--frames 48] [--direct] [--compiled] [--run <folder's name>] [--mask]   (--compiled takes the shaders as last compiled; --run lets several draw at once; --mask writes how much of the view the clouds hide beside it)
+       [--month 0.03] [--define NAME ...] [--count] [--line] [--frames 48] [--direct] [--compiled] [--run <folder's name>] [--mask]   (--compiled takes the shaders as last compiled; --run lets several draw at once; --mask writes how much of the view the clouds hide beside it)
   node tools/sky-bench/bench.mjs names   (the globals and textures the passes read, for the dumper)
   node tools/sky-bench/bench.mjs compare <ours.png> <golden.jpg> <out folder> [--name <view>] [--horizon <share from the top>]`;
 
@@ -376,7 +386,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   try {
     if (what === 'draw') {
       const r = draw(rest);
-      if (rest.includes('--count')) {
+      if (rest.includes('--count') || rest.includes('--line')) {
         console.log(JSON.stringify(r));
         process.exit(0);
       }
