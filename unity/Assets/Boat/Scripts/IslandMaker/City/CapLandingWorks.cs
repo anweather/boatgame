@@ -42,6 +42,10 @@ public static class CapLandingWorks
         return all;
     }
 
+    public static List<Vector2> EdgeStones(CapLandingPlan p) => new();
+
+    public static List<Vector2> PipeLine(CapLandingPlan p) => new();
+
     static KitRecipe Giant(CapTree c, CapLandingPlan p, Func<Vector2, float> height, Func<Vector2, float, bool> clear)
     {
         var r = Recipe(c.name, c.Number);

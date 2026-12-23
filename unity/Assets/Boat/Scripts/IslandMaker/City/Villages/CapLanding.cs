@@ -63,6 +63,39 @@ public sealed class CapSpan
     }
 }
 
+public enum CapUse { Water, Washing, Green, Work, Garden, Watch, Gate, Seats }
+
+public sealed class CapPlace
+{
+    public readonly CapUse use;
+    public readonly string name;
+    public readonly Vector2 at;
+    public readonly float reach, turn;
+    public readonly int figure;
+
+    public CapPlace(CapUse use, string name, float x, float z, float reach = 1f, float turn = 0f, int figure = 0)
+    {
+        this.use = use;
+        this.name = name;
+        at = new Vector2(x, z);
+        this.reach = reach;
+        this.turn = turn;
+        this.figure = figure;
+    }
+}
+
+public sealed class CapQuarter
+{
+    public readonly string name;
+    public readonly Vector2[] middles;
+
+    public CapQuarter(string name, params Vector2[] middles)
+    {
+        this.name = name;
+        this.middles = middles;
+    }
+}
+
 public sealed class CapLandingPlan
 {
     public readonly List<CapTree> caps = new(), wild = new();
@@ -71,6 +104,10 @@ public sealed class CapLandingPlan
     public readonly List<SettlementBuilding> buildings = new();
     public readonly List<(Vector2 at, float turn)> stalls = new();
     public readonly List<(Vector2 at, float turn, bool turnedOver, bool long_)> boats = new();
+    public readonly List<CapPlace> places = new();
+    public readonly List<CapQuarter> quarters = new();
+
+    public string QuarterOf(Vector2 p) => quarters.OrderBy(q => q.middles.Min(m => Vector2.Distance(m, p))).First().name;
 
     public CapTree Cap(string name) => caps.Find(c => c.name == name);
 
@@ -255,7 +292,19 @@ public static class CapLanding
         Stalls(p);
         Boats(p);
         Wild(p);
+        Places(p);
         return p;
+    }
+
+    static void Places(CapLandingPlan p)
+    {
+        p.places.Add(new CapPlace(CapUse.Water, "the milky pool", 198f, 253f, 1.5f));
+        p.quarters.Add(new CapQuarter("the landing", V(300f, 136f), V(285f, 142f), V(280f, 160f), V(284f, 168f), V(276f, 166f), V(324f, 153f)));
+        p.quarters.Add(new CapQuarter("the market yards", V(294f, 191f), V(263f, 198f), V(327f, 196f), V(355f, 185f)));
+        p.quarters.Add(new CapQuarter("the family yards", V(290f, 236f), V(256f, 274f), V(313f, 244f)));
+        p.quarters.Add(new CapQuarter("the high caps", V(358f, 234f), V(372f, 286f), V(332f, 254f), V(334f, 222f)));
+        p.quarters.Add(new CapQuarter("the Low Roots", V(240f, 190f), V(224f, 195f), V(219f, 206f)));
+        p.quarters.Add(new CapQuarter("the queen's ground", QueenAt));
     }
 
     static void Ways(CapLandingPlan p)
