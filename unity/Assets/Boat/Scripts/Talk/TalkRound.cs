@@ -12,7 +12,7 @@ public struct TalkStand
 
 public readonly struct TalkSent
 {
-    public const int Opens = 100, Ends = 101, Stirs = 102;
+    public const int Opens = 100, Ends = 101, Stirs = 102, AtOnce = 1;
 
     public readonly int person, to, kind, about;
     public readonly bool read;
@@ -157,7 +157,7 @@ public sealed class TalkRound
         {
             if (was < 0) return;
             t.Broken();
-            sent.Add(new TalkSent(i, was, TalkSent.Ends, -1, false, now));
+            sent.Add(new TalkSent(i, was, TalkSent.Ends, TalkSent.AtOnce, false, now));
             return;
         }
         near.Clear();

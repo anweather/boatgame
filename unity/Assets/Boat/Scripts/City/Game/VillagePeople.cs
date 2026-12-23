@@ -173,7 +173,7 @@ public class VillagePeople : MonoBehaviour
                 shownWhole++;
                 wasWhole.Add(people[i].index);
                 if (body == null) bodiesNear[i] = body = new VillagerShown(transform, people[i], made.near[people[i].row.model], made.rows, made.acting, WholeLook, seed);
-                body.Step(now[i], t, GameClock.Step, eye, hat, made.talk != null && made.talk.shown.Talks(i) ? made.talk.shown.Voice(i, t) : null);
+                body.Step(now[i], t, GameClock.Step, eye, hat, made.talk != null && made.talk.shown.Speaking(i, t) ? made.talk.shown.Voice(i, t) : null);
                 made.talk?.MouthIs(i, body.Mouth);
                 drawn.Shadow(i, now[i], hat);
                 drawn.Things(body.Now, body.Pose);

@@ -57,7 +57,7 @@ public sealed class VillageTalk
 
     public LiveNow Now(int person, float t, Vector3 eyes)
     {
-        int to = shown.TalksTo(person);
+        int to = shown.SpeaksTo(person, t);
         var n = shown.Now(person, t, to >= 0 ? EyesOf(to, eyes) : null, GameClock.Step);
         if (n.seen) mouths[person] = MouthOf(n, person);
         else mouths.Remove(person);

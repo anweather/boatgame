@@ -60,6 +60,10 @@ public sealed class TalkShown
 
     public int TalksTo(int person) => all[person].to;
 
+    public int SpeaksTo(int person, float t) => Speaking(person, t) ? all[person].to >= 0 ? all[person].to : all[person].said.to : -1;
+
+    public bool Speaking(int person, float t) => all[person].to >= 0 || all[person].said is { } s && t < s.from + s.seconds + 0.2f;
+
     public Spoken SaidBy(int person) => all[person].said;
 
     public void Heard(TalkSent s, float t, TalkSettings settings = null)
@@ -75,7 +79,7 @@ public sealed class TalkShown
                 return;
             case TalkSent.Ends:
                 o.to = -1;
-                o.pause.End(t);
+                o.pause.End(s.about == TalkSent.AtOnce || o.said == null ? t : Mathf.Max(t, o.said.from + o.said.seconds + 0.2f));
                 return;
             case TalkSent.Stirs:
                 begins.Add(new Voiced { person = s.person, from = t, hum = Sleepy(s.person, (int)(s.at % 100003)) });
