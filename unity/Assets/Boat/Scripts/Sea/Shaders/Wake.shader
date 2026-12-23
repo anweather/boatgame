@@ -63,10 +63,15 @@ Shader "Hidden/Boat/Wake"
                 return SAMPLE_TEXTURE2D_LOD(_WakePrev, sampler_PointClamp, uv, 0).r;
             }
 
+            float Pushed(float2 uv, float2 before, float2 off)
+            {
+                return abs(SAMPLE_TEXTURE2D_LOD(_WakeBodies, sampler_PointClamp, uv + off, 0).r - SAMPLE_TEXTURE2D_LOD(_WakePrev, sampler_PointClamp, before + off, 0).a);
+            }
+
             struct Stepped
             {
                 float4 wake : SV_Target0;
-                float burst : SV_Target1;
+                float2 burst : SV_Target1;
             };
 
             Stepped Frag(Varyings input)
@@ -74,7 +79,7 @@ Shader "Hidden/Boat/Wake"
                 float2 pu = input.uv + _WakeStep.xy;
                 bool had = all(pu > 0.0) && all(pu < 1.0);
                 float4 p = had ? SAMPLE_TEXTURE2D_LOD(_WakePrev, sampler_PointClamp, pu, 0) : 0.0;
-                float burstWas = had ? SAMPLE_TEXTURE2D_LOD(_WakeBurstPrev, sampler_PointClamp, pu, 0).r : 0.0;
+                float2 burstWas = had ? SAMPLE_TEXTURE2D_LOD(_WakeBurstPrev, sampler_PointClamp, pu, 0).rg : 0.0;
                 float t = _WakeStep2.x;
                 float around = had ? Height(pu + float2(t, 0)) + Height(pu - float2(t, 0)) + Height(pu + float2(0, t)) + Height(pu - float2(0, t)) : 0.0;
                 float h = p.r + (p.r - p.g) * (1.0 - _WakeStep.w) + _WakeStep.z * (around - 4.0 * p.r);
@@ -90,10 +95,23 @@ Shader "Hidden/Boat/Wake"
                 float churnedIn = saturate((abs(change) - 0.1) * 0.15);
                 float foam = p.b * _WakeStep2.z + churnedIn * body.a;
                 foam = max(foam, body.b);
-                float burst = burstWas * _WakeStep3.x + churnedIn * (1.0 - body.a) + saturate((abs(h) - 0.15) * 4.0) * 0.015 + body.g * _WakeStep2.w * 4.0;
+                float burst = burstWas.x * _WakeStep3.x + churnedIn * (1.0 - body.a) + saturate((abs(h) - 0.15) * 4.0) * 0.015 + body.g * _WakeStep2.w * 4.0;
                 Stepped o;
                 o.wake = float4(h, p.r, saturate(foam), body.r);
-                o.burst = saturate(burst);
+                float stirred = 0.0;
+                [branch] if (_WakeStep3.z > 0.0)
+                {
+                    float2 wide = float2(2.0 * t, 0.0);
+                    float spread = had ? SAMPLE_TEXTURE2D_LOD(_WakeBurstPrev, sampler_PointClamp, pu + wide, 0).g
+                        + SAMPLE_TEXTURE2D_LOD(_WakeBurstPrev, sampler_PointClamp, pu - wide, 0).g
+                        + SAMPLE_TEXTURE2D_LOD(_WakeBurstPrev, sampler_PointClamp, pu + wide.yx, 0).g
+                        + SAMPLE_TEXTURE2D_LOD(_WakeBurstPrev, sampler_PointClamp, pu - wide.yx, 0).g : 0.0;
+                    float beside = had ? max(max(Pushed(input.uv, pu, 1.5 * wide), Pushed(input.uv, pu, -1.5 * wide)),
+                        max(Pushed(input.uv, pu, 1.5 * wide.yx), Pushed(input.uv, pu, -1.5 * wide.yx))) : 0.0;
+                    float torn = 0.7 * saturate(sqrt(max(abs(change), 0.7 * beside)) - 0.12) + saturate((abs(h) - 0.06) * 8.0) * 0.045 + body.g * _WakeStep2.w * 6.0;
+                    stirred = lerp(burstWas.y, 0.25 * spread, 0.12) * _WakeStep3.y + torn * _WakeStep3.z;
+                }
+                o.burst = saturate(float2(burst, stirred));
                 return o;
             }
             ENDHLSL

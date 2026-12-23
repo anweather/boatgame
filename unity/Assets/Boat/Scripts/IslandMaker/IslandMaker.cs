@@ -64,6 +64,12 @@ public static class IslandMaker
 
     public static void Shape(IslandShape shape, IslandSites plan)
     {
+        Work(shape, plan);
+        Tread(shape, plan);
+    }
+
+    public static void Work(IslandShape shape, IslandSites plan)
+    {
         shape.works.Clear();
         shape.ways.Clear();
         shape.fields.Clear();
@@ -107,6 +113,10 @@ public static class IslandMaker
         }
         Rivers(shape, plan);
         Farmland(shape, plan);
+    }
+
+    public static void Tread(IslandShape shape, IslandSites plan)
+    {
         Ways(shape, plan);
         if (shape.ways.Count > 0 && !IslandCheck.Fit(shape)) shape.ways.Clear();
         int laid = shape.ways.Count;

@@ -95,6 +95,8 @@ declare (`node tools/measure/weather/weather.mjs kinds` prints it from the code)
 | `laneKm` | 4 | how far either side of the home lane (K17: the line from the home island's middle to the nearest great city, from the home waters' edge out) no storm comes overhead | `-lane-km` |
 | `laneFadeKm` | 4 | how far past that the lane's calm fades out | `-lane-fade-km` |
 | `laneShare` | 0 | how stormy the home lane is against anywhere else; 1 makes it like anywhere else | `-lane-share` |
+| `ruinDay` | 0 | the day of the world's clock the storm that ruins the village begins its signs; 0 never (S06, `RuiningStorm`) | `-ruin-day` |
+| `ruinSignDays` | 3 | how many days its signs last | `-ruin-sign-days` |
 | `homeSightKm` | 44 | how far from the home island's middle the storms come at one time together (B101), so from home a storm is in sight about a third of the time, and only one of them a tower (B132; 32 before); 0 lets each come at its own | `-home-sight-km` |
 | `seaBreeze` | 2 | the sea breeze's strength at most, in wind levels; 0 takes it away (B61) | `-sea-breeze` |
 | `landBreeze` | 3 | the land breeze's strength at most; 0 takes it away | `-land-breeze` |

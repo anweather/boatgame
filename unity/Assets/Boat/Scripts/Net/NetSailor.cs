@@ -234,6 +234,7 @@ public class NetSailor : NetworkBehaviour, IMate
             return;
         }
         robot = RobotBody.Make("Crew mate " + OwnerClientId, false, (int)OwnerClientId);
+        if (robot != null) robot.Voice = () => VoiceAnchor.childCount > 0 && VoiceAnchor.GetComponentInChildren<VoiceMeter>() is { Speaking: true } heard ? heard.Quick : 0f;
         if (robot != null) return;
         var go = new GameObject("Crew mate " + OwnerClientId);
         go.SetActive(false);
@@ -430,7 +431,7 @@ public class NetSailor : NetworkBehaviour, IMate
                 if (h == null || h.carried) continue;
                 var shoulder = robot.Shoulder(i, Eyes, Quaternion.Euler(0f, bodyYaw, 0f));
                 float restLow = up - Rest.Eyes(pose, true, up);
-                leans = Mathf.Max(leans, Grips.Lean(shoulder.y + (shownLow - restLow), h.HandAt(shoulder, robot.ArmLength(i) * 0.95f, true).y, robot.ArmLength(i) * 0.95f));
+                leans = Mathf.Max(leans, RobotBody.Leans(robot, shoulder.y + (shownLow - restLow), h.HandAt(shoulder, robot.ArmLength(i) * 0.95f, true).y, robot.ArmLength(i) * 0.95f));
             }
         shownLow = Mathf.Lerp(shownLow, up - Rest.Eyes(pose, on != null, up) + leans, k);
         shownBack = Mathf.Lerp(shownBack, Rest.Back(pose), k);

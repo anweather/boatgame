@@ -41,14 +41,15 @@ public partial class RobotBody : MonoBehaviour
     {
         var kit = RobotKit.Instance;
         if (kit == null || !kit.Whole) return null;
-        var person = PlayerFigures.On ? kit.PersonOf(PlayerFigures.Of(which)) : null;
+        var row = PlayerFigures.On ? kit.PersonOf(which) : null;
+        var person = kit.ModelOf(row);
         var go = Instantiate(person != null ? person : kit.figure);
         go.name = name;
         var body = go.AddComponent<RobotBody>();
         body.Set(kit, own);
         if (person != null)
         {
-            body.Become(kit, own, which);
+            body.Become(kit, own, which, row);
             return body;
         }
         body.Dress(kit, own, which);
@@ -310,6 +311,8 @@ public partial class RobotBody : MonoBehaviour
         for (int i = 0; i < 2; i++) (grasped[i], asked[i]) = (hands[i].HasValue ? asked[i] : default, default);
         if (AsPerson) Settled();
         posedEyes = eyes;
+        posedPitch = pitch;
+        headFirstNow = headFirst.HasValue;
         posedFacing = Quaternion.Euler(0f, yaw, 0f);
         laid = false;
     }
@@ -379,6 +382,7 @@ public partial class RobotBody : MonoBehaviour
             }
             if (AsPerson) CloseFingers();
             KeepShoulders();
+            LayPerson();
             return;
         }
         if (resting == Rest.Pose.Sitting)
@@ -400,6 +404,7 @@ public partial class RobotBody : MonoBehaviour
             hips.position += Vector3.down * down - transform.forward * (down * 0.25f);
             for (int i = 0; i < 2; i++) Reach(upperLeg[i], lowerLeg[i], foot[i], stood[i], transform.forward + transform.right * (i == 0 ? -0.2f : 0.2f));
             LeanOver(stride - down);
+            if (AsPerson) GetDown();
         }
         for (int i = 0; i < 2; i++)
         {
@@ -414,9 +419,11 @@ public partial class RobotBody : MonoBehaviour
         }
         if (AsPerson) CloseFingers();
         KeepShoulders();
+        LayPerson();
     }
 
     public Boat Deck { get; set; }
+    Transform DeckUnder => Deck != null ? Deck.transform : null;
     public float DeckFloor { get; set; }
 
     void KeepOnDeck()
@@ -437,7 +444,7 @@ public partial class RobotBody : MonoBehaviour
     Vector3 OntoBeams(Vector3 at)
     {
         if (Deck == null) return at;
-        float top = Deck.Look.CrossBeamTopOver(at, ShinRound) + FootOverSole;
+        float top = Deck.Look.CrossBeamTopOver(at, ShinRound) + SoleUnder;
         return BodyPose.Onto(at, top);
     }
 
@@ -500,7 +507,7 @@ public partial class RobotBody : MonoBehaviour
             float sign = i == 0 ? -1f : 1f;
             var hip = upperLeg[i].position;
             if (onEdge) Reach(upperLeg[i], lowerLeg[i], foot[i], BodyPose.EdgeFoot(hip, ahead, right, sign, ThighOut, ShinDown), BodyPose.EdgeKnee(ahead));
-            else Reach(upperLeg[i], lowerLeg[i], foot[i], OntoBeams(BodyPose.SeatFoot(hips.position, ahead, right, sign, seat, FootOverSole)), BodyPose.SeatKnee(right, sign, ahead));
+            else Reach(upperLeg[i], lowerLeg[i], foot[i], OntoBeams(BodyPose.SeatFoot(hips.position, ahead, right, sign, seat, SoleUnder)), BodyPose.SeatKnee(right, sign, ahead));
         }
     }
 

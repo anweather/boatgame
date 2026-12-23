@@ -29,7 +29,7 @@ public class Underwater : MonoBehaviour, IEyeInWater
     float breathIn, was;
     uint scatter = 3141592653u;
 
-    static readonly int UnderId = Shader.PropertyToID("_SeaUnder"), ColorId = Shader.PropertyToID("_UnderColor"), SunId = Shader.PropertyToID("_UnderSun"), GlowId = Shader.PropertyToID("_UnderGlow");
+    static readonly int UnderId = Shader.PropertyToID("_SeaUnder"), ColorId = Shader.PropertyToID("_UnderColor"), SunId = Shader.PropertyToID("_UnderSun"), GlowId = Shader.PropertyToID("_UnderGlow"), TealId = Shader.PropertyToID("_UnderTeal");
 
     public static Underwater Instance { get; private set; }
 
@@ -129,7 +129,8 @@ public class Underwater : MonoBehaviour, IEyeInWater
 
         var light = RenderSettings.ambientLight.maxColorComponent > 0.001f ? RenderSettings.ambientLight : Color.gray;
         float day = Mathf.Clamp(light.maxColorComponent * 2.2f, 0.06f, 1f), dim = Mathf.Exp(-under / lightFalls);
-        var level = Deepened(water, under, lightFalls) * day;
+        Shader.SetGlobalFloat(TealId, UnderTeal.Strength);
+        var level = Deepened(UnderTeal.Tinted(water), under, lightFalls) * day;
         Showing = true;
         Level = level;
         cam.clearFlags = CameraClearFlags.SolidColor;
@@ -159,17 +160,33 @@ public class Underwater : MonoBehaviour, IEyeInWater
                 Speck(bubbles, eye.position + eye.forward * 0.4f - eye.up * 0.16f + new Vector3(Next() - 0.5f, Next() - 0.5f, Next() - 0.5f) * 0.1f,
                     eye.forward * 0.3f + new Vector3(Next() - 0.5f, 0.6f, Next() - 0.5f) * 0.3f, Mathf.Clamp(under / 0.45f, 0.4f, 7f), 0.01f + 0.02f * Next(), 0.7f);
         }
-        int short_ = 160 - drift.particleCount;
+        float teal = UnderTeal.Share;
+        Streaked(teal);
+        int rising = Mathf.RoundToInt(UnderTeal.RisingBubbles * teal) - bubbles.particleCount;
+        for (int i = 0; i < Mathf.Min(rising, 2); i++)
+            Speck(bubbles, eye.position + new Vector3(Next() - 0.5f, -0.4f - 0.6f * Next(), Next() - 0.5f) * 3f + eye.forward * (1.2f + 2f * Next()),
+                new Vector3(Next() - 0.5f, 0.4f, Next() - 0.5f) * 0.3f, 5f + 4f * Next(), UnderTeal.BubbleLeast + UnderTeal.BubbleSpread * Next(), 0.6f);
+        int short_ = Mathf.RoundToInt(Mathf.Lerp(160, UnderTeal.Specks, teal)) - drift.particleCount;
         for (int i = 0; i < Mathf.Min(short_, 12); i++)
             Speck(drift, eye.position + new Vector3(Next() - 0.5f, Next() - 0.5f, Next() - 0.5f) * 16f + eye.forward * 3f,
-                new Vector3(Next() - 0.5f, Next() - 0.5f, Next() - 0.5f) * 0.06f, 4f + 5f * Next(), 0.012f + 0.02f * Next(), 0.22f * dim + 0.05f);
+                new Vector3(Next() - 0.5f, Next() - 0.5f, Next() - 0.5f) * 0.06f, 4f + 5f * Next(), 0.012f + 0.02f * Next(), Mathf.Lerp(0.22f, UnderTeal.SpeckAlpha, teal) * dim + 0.05f);
+    }
+
+    void Streaked(float teal)
+    {
+        var draw = drift.GetComponent<ParticleSystemRenderer>();
+        var mode = teal > 0f ? ParticleSystemRenderMode.Stretch : ParticleSystemRenderMode.Billboard;
+        if (draw.renderMode == mode) return;
+        draw.renderMode = mode;
+        draw.velocityScale = 0f;
+        draw.lengthScale = UnderTeal.StreakLength;
     }
 
     public const float OwnEyesWithin = 2.5f;
 
     public static Color Deepened(Color water, float under, float falls) => new(
         water.r * Mathf.Exp(-under / (falls * FallsByColour.x)),
-        water.g * Mathf.Exp(-under / (falls * FallsByColour.y)),
+        water.g * Mathf.Exp(-under / (falls * UnderTeal.Falls(FallsByColour.y, 1))),
         water.b * Mathf.Exp(-under / (falls * FallsByColour.z)), 1f);
 
     public static float UnderFor(Vector3 eye, ISwimmer sailor)

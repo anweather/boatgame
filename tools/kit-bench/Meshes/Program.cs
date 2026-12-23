@@ -1,4 +1,4 @@
-// The kit bench's meshes: a building kind's recipes made by the game's own plain code (KitBuildings, KitBlueprints, SettlementGrounds, KitMesh) and written as raw vertices and triangles with each skin's look, colour, paint and rendering layers, as KitDrawn (Unity's half) hands them to the kit's shader; the paintings made at run time (the plait, the checker, the straw's palette) beside them. Usage: kitmeshes <folder> scene:<key> eye=x,up,z at=x,up,z [reach=metres] [whole=metres] [hour=dawn|noon|dusk] [in=a building's name[+another ...]] [cut=metres] [rock=degrees] [time=seconds] [hovers=1] [figure=x,z[,up[,turn[,pose]]] ...], a whole place from an eye in it (Scene.cs), kitmeshes <folder> raft <spec.json>, the raft on her sea (RaftScene.cs), or kitmeshes <folder> <city | village:<key>> <type> <type|furniture> <seed> <count> <variants a,b,c | ->.
+// The kit bench's meshes: a building kind's recipes made by the game's own plain code (KitBuildings, KitBlueprints, SettlementGrounds, KitMesh) and written as raw vertices and triangles with each skin's look, colour, paint and rendering layers, as KitDrawn (Unity's half) hands them to the kit's shader; the paintings made at run time (the plait, the checker, the straw's palette) beside them. Usage: kitmeshes <folder> scene:<key> eye=x,up,z at=x,up,z [reach=metres] [whole=metres] [plain=metres] [hour=18.6 (on the clock)] [film=frames,a second,from (seconds after the hour)] [in=a building's name[+another ...]] [cut=metres] [rock=degrees] [time=seconds] [hovers=1] [figure=x,z[,up[,turn[,pose]]] ...], a whole place from an eye in it (Scene.cs), the key a place's of the list (PlaceList), a ship's (ShipScene.cs) or the new village's at a moment (new-village:<seed>:<days since the landing>[:<crew>], NewVillageScene), kitmeshes <folder> raft <spec.json>, the raft on her sea (RaftScene.cs), or kitmeshes <folder> <city | village:<key>> <type> <type|furniture> <seed> <count> <variants a,b,c | ->.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -59,7 +59,7 @@ public static class Program
         var f = said.Split(',');
         string pose = f.Length > 4 ? f[4] : "stand";
         bool child = pose == "child" || pose is "run" or "swing" or "swim";
-        var as_ = child && pose == "child" ? PersonPose.Stand : Enum.Parse<PersonPose>(pose, true);
+        var as_ = child && pose == "child" ? PlacePose.Stand : Enum.Parse<PlacePose>(pose, true);
         return new PlacePerson(new Vector3(Number(f[0]), f.Length > 2 ? Number(f[2]) : 0f, Number(f[1])), f.Length > 3 ? Number(f[3]) : number * 137 % 360, as_, number, child ? 1.06f + 0.1f * (number % 4) : 1.6f + 0.05f * (number % 4));
     }
 
@@ -87,7 +87,8 @@ public static class Program
     {
         var set = said.Where(v => v.Contains('=')).Select(v => v.Split('=', 2)).ToLookup(v => v[0], v => v[1]);
         if (ShipScene.Has(key)) return Shipped(folder, key, Point(set["eye"].First()), Point(set["at"].First()));
-        if (Handed(key) == null)
+        var newVillage = key.StartsWith(NewVillageScene.Prefix) ? NewVillageScene.Of(key) : null;
+        if (newVillage == null && Handed(key) == null)
         {
             Console.Error.WriteLine($"no settlement {key}: one of {string.Join(", ", PlaceList.Keys)}");
             return 1;
@@ -95,15 +96,17 @@ public static class Program
         var ask = new Scene.Ask { key = key, eye = Point(set["eye"].First()), at = Point(set["at"].First()) };
         if (set["reach"].FirstOrDefault() is { } reach) ask.reach = Number(reach);
         if (set["whole"].FirstOrDefault() is { } whole) ask.whole = Number(whole);
+        if (set["plain"].FirstOrDefault() is { } plain) ask.plain = Number(plain);
         if (set["in"].FirstOrDefault() is { } within) ask.rooms = within.Split('+');
         if (set["cut"].FirstOrDefault() is { } cut) ask.cut = Number(cut);
         if (set["rock"].FirstOrDefault() is { } rock) ask.rock = Number(rock);
-        if (set["hour"].FirstOrDefault() is { } hour) ask.hour = Enum.Parse<PlaceHour>(hour, true);
+        if (set["hour"].FirstOrDefault() is { } hour) ask.hour = Number(hour);
+        if (set["film"].FirstOrDefault()?.Split(',').Select(Number).ToArray() is { } film) ask.seconds = Enumerable.Range(0, (int)film[0]).Select(i => film[2] + i / film[1]).ToArray();
         if (set["time"].FirstOrDefault() is { } time) ask.time = Number(time);
         ask.hovers = set["hovers"].Any();
         ask.thin = set["thin"].Any();
         ask.figures.AddRange(set["figure"].Select(Figure));
-        var scene = new Scene(ask);
+        var scene = new Scene(ask, newVillage);
         Directory.CreateDirectory(folder);
         float[] A(Vector3 p) => new[] { p.x, p.y, p.z };
         Vector3 eye = scene.Row ? ask.eye : scene.Seen(ask.eye), at = scene.Row ? ask.at : scene.Seen(ask.at);
@@ -185,7 +188,7 @@ public static class Program
             var h = plan.buildings[i];
             var alone = new SettlementPlan(key);
             var (floor, under) = h.kit == null ? (0f, 0f) : PlaceList.KitOf(h.kit).alone(h);
-            alone.buildings.Add(new SettlementBuilding(new Vector2(h.wide * 0.5f, h.deep * 0.5f), new Vector2(0f, -1f), h.wide, h.deep, floor, h.eaves, h.rise, h.wall, h.roof, h.lean, h.chimney, h.seed, h.household, h.walling, h.kit, h.mirrored, h.sideOn));
+            alone.buildings.Add(new SettlementBuilding(new Vector2(h.wide * 0.5f, h.deep * 0.5f), new Vector2(0f, -1f), h.wide, h.deep, floor, h.eaves, h.rise, h.wall, h.roof, h.lean, h.chimney, h.seed, h.household, h.walling, h.kit, h.mirrored, h.sideOn, h.doorOff, h.porch));
             if (h.kit != null)
             {
                 var facts = Of(SettlementKinds.Make(alone.buildings[0]));
@@ -262,7 +265,7 @@ public static class Program
                 for (int i = 0; i < p.vertices.Count; i++)
                     foreach (float f in new[] { p.vertices[i].x, p.vertices[i].y, p.vertices[i].z, p.normals[i].x, p.normals[i].y, p.normals[i].z, p.At(i).x, p.At(i).y }) vertices.Write(f);
                 foreach (int i in p.triangles) triangles.Write(i + vertexAt);
-                skins.Add(new { p.look, painting = p.painted != null ? p.painted.name : p.paint == "" ? "none" : "", p.paint, colour = new[] { p.colour.r, p.colour.g, p.colour.b }, layers = OnDefault, first = indexAt, count = p.triangles.Count, smoothness = p.smoothness, twoSided = p.twoSided });
+                skins.Add(new { p.look, p.frame, painting = p.painted != null ? p.painted.name : p.paint == "" ? "none" : "", p.paint, colour = new[] { p.colour.r, p.colour.g, p.colour.b }, layers = OnDefault, first = indexAt, count = p.triangles.Count, smoothness = p.smoothness, twoSided = p.twoSided });
                 vertexAt += p.vertices.Count;
                 indexAt += p.triangles.Count;
             }

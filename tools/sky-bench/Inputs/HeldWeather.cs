@@ -27,7 +27,7 @@ public sealed class HeldWeather
             string name = part.Substring(0, equals), value = part.Substring(equals + 1);
             if (name == "loose") continue;
             if (name == "wind") held.Wind = Number(value);
-            else if (name == "storm")
+            else if (name == "storm" && !float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out _))
             {
                 int at = value.IndexOf('@'), colon = value.IndexOf(':');
                 if (at < 0 || colon < at) throw new System.FormatException($"storm=<km>@<bearing>:<size>: {value}");

@@ -18,6 +18,9 @@ the first ten, whose style, bodies and making are unchanged. The hat (a shorter 
 | [eight-numbers.jpg](eight-numbers.jpg) | What each face number does, and ten strangers made from numbers alone |
 | [near-and-far.jpg](near-and-far.jpg) | The near figure and the far one |
 
+**They move now:** [`alive/`](alive/README.md) has the films, fourteen looks, a mouth that follows a voice, eyes that look at things, and sixty-eight moves. The looks sheet below, and what this page says of
+strain, blinking and a smile only, are from before that.
+
 ## The crowd
 
 | Sheet | What it shows |
@@ -170,6 +173,8 @@ was not run and does not ship. Hair, eyes, brows, teeth, lines and hats are our 
 - The raft, sea, light and sand in the pictures are Blender's. The hut and rocks are the game's shapes in plain paint, not its shader.
 
 ## What a builder with Unity does next
+
+**[in-the-game.md](in-the-game.md) is the list to follow now.** The one below is from before any of it was made for the game.
 
 **Steps 1 to 6 are done for the two sailors** behind `-people`: [in play](../in-play/README.md). They were made again with the newer looks
 (`python3 -c "from models import write; write('man', 'out/man.glb')"`), then readied by `python3 unity.py <folder> man woman`: colours on a small

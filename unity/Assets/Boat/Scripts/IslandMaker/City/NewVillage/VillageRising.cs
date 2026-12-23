@@ -1,0 +1,318 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+
+// What stands of the new village at a moment (S09, D2, D6: the village works while you sail): a plain sum of the clock and the deeds, never a roll and nothing ticked. The deeds (RisingDeeds) are who came ashore when, the timber the crew brought when, what was saved and which works had been paid for; they are all that is kept, as one line of text, so what is half built goes on from any moment. The work is done one thing at a time by the hands that are there: first the board and the stall, then a home for each household that has landed, those with old folk and children first, then the loom's shelter and the canoe shed, then what was left behind made anew, and last the works the crew had paid for. Each thing takes its timber (from the pile the crew brought, or cut by the same hands, which is slower) and then its raising, through its ground, its posts, its frame and its roof. A household sleeps under its sail until its home is whole. Every number is a setting (RisingSettings), for the paper play (#1624) to change.
+public enum RisingKind { Commons, Home, LoomShelter, CanoeShed, Remade, Work }
+
+public enum RisingStage { NotBegun, Timber, Ground, Posts, Frame, Roof, Whole }
+
+public sealed class RisingSettings
+{
+    public float daySeconds = 1200f, fireHours = 0.5f, sailHours = 0.75f, campDays = 1f;
+    public float grownHands = 1f, oldHands = 0.5f, buildShare = 0.5f, cutDays = 2f;
+    public int commonsTimber = 2, roundTimber = 2, longTimber = 3, loomTimber = 1, shedTimber = 2;
+    public float commonsDays = 2f, roundDays = 4f, longDays = 5f, loomDays = 1.5f, shedDays = 3f, remadeDays = 2f, workDaysATimber = 1.5f;
+    public float groundTo = 0.15f, postsTo = 0.4f, frameTo = 0.65f;
+    public int[] workTimber = { 2, 4, 3, 8, 10, 20 };
+    public int saved = RisingDeeds.All, worksThatCome = RisingDeeds.All;
+
+    public static readonly RisingSettings Default = new();
+}
+
+public sealed class RisingDeeds
+{
+    public const int All = -1;
+    const string First = "rising1";
+
+    public readonly List<(double at, int huts)> ashore = new();
+    public readonly List<(double at, int timber)> timber = new();
+    public int works, saved = All;
+
+    public RisingDeeds Land(double at, int huts = All)
+    {
+        ashore.Add((at, huts));
+        return this;
+    }
+
+    public RisingDeeds Bring(double at, int count)
+    {
+        timber.Add((at, count));
+        return this;
+    }
+
+    public bool Saved(SavedThing thing) => (saved & 1 << (int)thing) != 0;
+
+    public double LandedAt(int hut)
+    {
+        double first = double.PositiveInfinity;
+        foreach (var (at, huts) in ashore)
+            if ((huts & 1 << hut) != 0) first = Math.Min(first, at);
+        return first;
+    }
+
+    public double FirstLanding
+    {
+        get
+        {
+            double first = double.PositiveInfinity;
+            foreach (var (at, huts) in ashore)
+                if (huts != 0) first = Math.Min(first, at);
+            return first;
+        }
+    }
+
+    public string Text
+    {
+        get
+        {
+            var c = CultureInfo.InvariantCulture;
+            string List(List<(double at, int n)> l) => string.Join(",", l.ConvertAll(x => x.at.ToString("R", c) + ":" + x.n.ToString(c)));
+            return string.Join(";", First, works.ToString(c), saved.ToString(c), List(ashore), List(timber));
+        }
+    }
+
+    public static bool TryRead(string text, out RisingDeeds deeds)
+    {
+        deeds = new RisingDeeds();
+        if (string.IsNullOrEmpty(text)) return true;
+        var c = CultureInfo.InvariantCulture;
+        var parts = text.Split(';');
+        var read = new RisingDeeds();
+        bool List(string s, List<(double, int)> into)
+        {
+            if (s.Length == 0) return true;
+            foreach (var one in s.Split(','))
+            {
+                int colon = one.IndexOf(':');
+                if (colon < 0 || !double.TryParse(one.Substring(0, colon), NumberStyles.Float, c, out double at) || double.IsNaN(at) || double.IsInfinity(at) || !int.TryParse(one.Substring(colon + 1), NumberStyles.Integer, c, out int n)) return false;
+                into.Add((at, n));
+            }
+            return true;
+        }
+        if (parts.Length != 5 || parts[0] != First || !int.TryParse(parts[1], NumberStyles.Integer, c, out read.works) || !int.TryParse(parts[2], NumberStyles.Integer, c, out read.saved) || !List(parts[3], read.ashore) || !List(parts[4], read.timber)) return false;
+        deeds = read;
+        return true;
+    }
+}
+
+public sealed class RisingThing
+{
+    public RisingKind kind;
+    public int which = -1, timber;
+    public string name;
+    public double begun = double.PositiveInfinity, raisedFrom = double.PositiveInfinity, done = double.PositiveInfinity;
+    public float raiseDays, share;
+    public RisingStage stage;
+
+    public bool Whole => stage == RisingStage.Whole;
+
+    public bool Begun => stage != RisingStage.NotBegun;
+}
+
+public sealed class VillageRising
+{
+    static readonly SavedThing[] madeAnew = { SavedThing.Nets, SavedThing.Loom, SavedThing.Canoes };
+
+    public static readonly string[] WorkNames = { "the smokehouse", "the loom house", "the signal fire", "the longhouse", "the shipwright's shed", "the quay" };
+
+    public readonly RisingSettings settings;
+    public readonly RisingDeeds deeds;
+    public readonly double now;
+    public readonly List<RisingThing> things = new();
+    public readonly List<(List<int> huts, double upAt)> sails = new();
+    public int pile;
+
+    readonly IReadOnlyList<HomeHutPlace> huts;
+
+    VillageRising(IReadOnlyList<HomeHutPlace> huts, RisingDeeds deeds, double now, RisingSettings settings)
+    {
+        this.huts = huts;
+        this.deeds = deeds;
+        this.now = now;
+        this.settings = settings;
+    }
+
+    public static VillageRising At(double now, RisingDeeds deeds, RisingSettings settings = null, IReadOnlyList<HomeHutPlace> huts = null)
+    {
+        var r = new VillageRising(huts ?? HomeVillageData.Huts, deeds, now, settings ?? RisingSettings.Default);
+        r.Wanted();
+        r.Sails();
+        r.Build();
+        foreach (var t in r.things) t.stage = r.StageOf(t);
+        return r;
+    }
+
+    static int People(HomeHutPlace h) => h.grown + h.old + h.children;
+
+    void Wanted()
+    {
+        var s = settings;
+        void Add(RisingKind kind, int which, string name, int timber, float days) => things.Add(new RisingThing { kind = kind, which = which, name = name, timber = timber, raiseDays = days });
+        Add(RisingKind.Commons, -1, "the board and the stall", s.commonsTimber, s.commonsDays);
+        var homes = new List<int>();
+        for (int i = 0; i < huts.Count; i++)
+            if (People(huts[i]) > 0) homes.Add(i);
+        homes.Sort((a, b) => huts[a].old != huts[b].old ? huts[b].old.CompareTo(huts[a].old) : huts[a].children != huts[b].children ? huts[b].children.CompareTo(huts[a].children) : a.CompareTo(b));
+        foreach (int i in homes)
+        {
+            bool round = huts[i].form == HomeForm.Round;
+            Add(RisingKind.Home, i, huts[i].name, round ? s.roundTimber : s.longTimber, round ? s.roundDays : s.longDays);
+        }
+        Add(RisingKind.LoomShelter, -1, "the loom's shelter", s.loomTimber, s.loomDays);
+        for (int i = 0; i < huts.Count; i++)
+            if (huts[i].form == HomeForm.Shed) Add(RisingKind.CanoeShed, i, huts[i].name, s.shedTimber, s.shedDays);
+        foreach (var t in madeAnew)
+            if (!deeds.Saved(t) || (s.saved & 1 << (int)t) == 0) Add(RisingKind.Remade, (int)t, NewCamp.Words(t) + ", made anew", 0, s.remadeDays);
+        for (int w = 0; w < WorkNames.Length; w++)
+            if ((deeds.works & s.worksThatCome & 1 << w) != 0) Add(RisingKind.Work, w, WorkNames[w], s.workTimber[w], s.workTimber[w] * s.workDaysATimber);
+    }
+
+    void Sails()
+    {
+        double last = FireLitAt;
+        var groups = new List<(List<int> huts, double from)>();
+        foreach (var g in NewCamp.Shared(huts))
+        {
+            double from = double.PositiveInfinity;
+            foreach (int i in g) from = Math.Min(from, deeds.LandedAt(i));
+            groups.Add((g, from));
+        }
+        groups.Sort((a, b) => a.from != b.from ? a.from.CompareTo(b.from) : a.huts[0].CompareTo(b.huts[0]));
+        foreach (var (g, from) in groups)
+        {
+            last = Math.Max(last, from) + settings.sailHours * Hour;
+            sails.Add((g, last));
+        }
+    }
+
+    double Hour => settings.daySeconds / 24.0;
+
+    public double FireLitAt => deeds.FirstLanding + settings.fireHours * Hour;
+
+    public bool FireLit => now >= FireLitAt;
+
+    public double DaysSinceLanding => (now - deeds.FirstLanding) / settings.daySeconds;
+
+    double HandsAt(double at)
+    {
+        double sum = 0.0;
+        for (int i = 0; i < huts.Count; i++)
+            if (deeds.LandedAt(i) <= at) sum += huts[i].grown * settings.grownHands + huts[i].old * settings.oldHands;
+        return sum * settings.buildShare;
+    }
+
+    void Build()
+    {
+        double at = deeds.FirstLanding + settings.campDays * settings.daySeconds;
+        if (double.IsInfinity(at)) return;
+        var moments = new List<double>();
+        foreach (var a in deeds.ashore) moments.Add(a.at);
+        foreach (var t in deeds.timber) moments.Add(t.at);
+        moments.Sort();
+        var brought = new List<(double at, int timber)>(deeds.timber);
+        brought.Sort((a, b) => a.at.CompareTo(b.at));
+        int nextLoad = 0;
+        RisingThing on = null;
+        double toCut = 0.0, toRaise = 0.0;
+        while (at < now)
+        {
+            for (; nextLoad < brought.Count && brought[nextLoad].at <= at; nextLoad++) pile += Math.Max(0, brought[nextLoad].timber);
+            if (on == null)
+            {
+                on = things.Find(t => double.IsInfinity(t.done) && (t.kind != RisingKind.Home || deeds.LandedAt(t.which) <= at));
+                if (on != null)
+                {
+                    on.begun = at;
+                    toCut = on.timber;
+                    toRaise = on.raiseDays;
+                }
+            }
+            if (on != null && toCut > 0.0 && pile > 0)
+            {
+                int took = Math.Min(pile, (int)Math.Ceiling(toCut));
+                pile -= took;
+                toCut = Math.Max(0.0, toCut - took);
+            }
+            double until = now;
+            foreach (double m in moments)
+                if (m > at && m < until) until = m;
+            double rate = HandsAt(at) / settings.daySeconds;
+            if (on == null || rate <= 0.0)
+            {
+                at = until;
+                continue;
+            }
+            if (toCut > 0.0)
+            {
+                double cutBy = at + toCut * settings.cutDays / rate;
+                if (cutBy > until)
+                {
+                    toCut -= (until - at) * rate / settings.cutDays;
+                    at = until;
+                    continue;
+                }
+                at = cutBy;
+                toCut = 0.0;
+                continue;
+            }
+            if (double.IsInfinity(on.raisedFrom)) on.raisedFrom = at;
+            double raisedBy = at + toRaise / rate;
+            if (raisedBy > until)
+            {
+                toRaise -= (until - at) * rate;
+                on.share = (float)(1.0 - toRaise / on.raiseDays);
+                at = until;
+                continue;
+            }
+            at = on.done = raisedBy;
+            on.share = 1f;
+            on = null;
+        }
+        for (; nextLoad < brought.Count && brought[nextLoad].at <= now; nextLoad++) pile += Math.Max(0, brought[nextLoad].timber);
+    }
+
+    RisingStage StageOf(RisingThing t)
+    {
+        if (double.IsInfinity(t.begun)) return RisingStage.NotBegun;
+        if (!double.IsInfinity(t.done)) return RisingStage.Whole;
+        if (double.IsInfinity(t.raisedFrom)) return RisingStage.Timber;
+        return t.share < settings.groundTo ? RisingStage.Ground : t.share < settings.postsTo ? RisingStage.Posts : t.share < settings.frameTo ? RisingStage.Frame : RisingStage.Roof;
+    }
+
+    public RisingThing Thing(RisingKind kind, int which = -1) => things.Find(t => t.kind == kind && t.which == which);
+
+    public RisingStage Home(int hut) => (Thing(RisingKind.Home, hut) ?? Thing(RisingKind.CanoeShed, hut))?.stage ?? RisingStage.NotBegun;
+
+    public bool Landed(int hut) => People(huts[hut]) > 0 && deeds.LandedAt(hut) <= now;
+
+    public bool Housed(int hut) => Landed(hut) && Home(hut) == RisingStage.Whole;
+
+    public bool SailUp(int sail)
+    {
+        if (now < sails[sail].upAt) return false;
+        foreach (int i in sails[sail].huts)
+            if (Landed(i) && !Housed(i)) return true;
+        return false;
+    }
+
+    public int Under(int hut) => sails.FindIndex(s => s.huts.Contains(hut));
+
+    public int PeopleAshore => Count(Landed);
+
+    public int PeopleHoused => Count(Housed);
+
+    int Count(Func<int, bool> which)
+    {
+        int n = 0;
+        for (int i = 0; i < huts.Count; i++)
+            if (which(i)) n += People(huts[i]);
+        return n;
+    }
+
+    public bool EveryoneHoused => PeopleAshore > 0 && PeopleHoused == PeopleAshore;
+
+    public bool SmokeOverTheVillage => PeopleHoused > 0;
+
+    public bool SmokeOverTheCamp => FireLit && !EveryoneHoused;
+}

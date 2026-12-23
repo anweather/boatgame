@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TestModule>people</TestModule>
+  </PropertyGroup>
+  <Import Project="../Tests.props" />
+  <ItemGroup>
+    <Compile Include="PeopleFiles.cs" />
+    <BoatModule Include="people;world" />
+  </ItemGroup>
+</Project>

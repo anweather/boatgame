@@ -21,7 +21,7 @@ public sealed class SpokenAsk
     {
         var a = new SpokenAsk { ask = ask, pays = TalkWords.Reward(ask.reward) };
         a.want = Want(ask, town, a);
-        When(a, ask.until, now, town.centre, s);
+        When(a, ask.DueBy(now), now, town.centre, s);
         return a;
     }
 

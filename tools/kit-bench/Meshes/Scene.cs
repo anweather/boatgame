@@ -1,4 +1,4 @@
-// A whole place on its worked test ground as one thing for the bench to picture from an eye in it: its buildings, walls, fences, racks and works by the game's own drawing (QuarterPieces.Village: whole near the eye, plain past it), the ground as the core works it (its heights, fine near the eye and coarser out, under a painting of its looks and palette a ring), its people at an hour (Place.folk) and those a view asks for, the grass blades and scattered stones round the eye, and the water as a plane, lifted by the place's swell. It names no place: what is a place's own comes from the list of them (PlaceList). Stand-ins, no game code: the ground's shading (a painting a ring, no ground shader), the stones (boxes), the trees (a trunk and cards of leaves; a palm on its own lean with its fronds, a breadfruit for the home island's forest; a mangrove on its prop roots, in the plant kit's own colours for it), the people (People.cs) and the water (a glossy face with a few standing ripples, how deep it lies under each point and how shut in it is beside it).
+// A whole place on its worked test ground as one thing for the bench to picture from an eye in it: its buildings, walls, fences, racks and works by the game's own drawing (QuarterPieces.Village: whole near the eye, plain past it, its far shapes past that), the ground as the core works it (its heights, fine near the eye and coarser out, under a painting of its looks and palette a ring), its people at an hour (Place.folk) and those a view asks for, the grass blades and scattered stones round the eye, and the water as a plane, lifted by the place's swell. It names no place: what is a place's own comes from the list of them (PlaceList). Stand-ins, no game code: the ground's shading (a painting a ring, no ground shader), the stones (boxes), the trees (a trunk and cards of leaves; a palm on its own lean with its fronds, a breadfruit for the home island's forest; a mangrove on its prop roots, in the plant kit's own colours for it), the people (People.cs) and the water (a glossy face with a few standing ripples, how deep it lies under each point and how shut in it is beside it).
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,9 +20,10 @@ public sealed class Scene : IScene
         public readonly List<Vector3> vertices = new(), normals = new();
         public readonly List<int> triangles = new();
         public readonly List<Vector2> own = new();
-        public GroundPainting painted;
+        public Picture painted;
+        public int frame = -1;
 
-        public Vector2 At(int i) => painted != null ? painted.At(vertices[i]) : own.Count > 0 ? own[i] : Vector2.zero;
+        public Vector2 At(int i) => own.Count > 0 ? own[i] : painted != null ? painted.At(vertices[i]) : Vector2.zero;
 
         public void Laid(List<Vector3> at, List<Vector3> facing, List<int> three)
         {
@@ -43,7 +44,7 @@ public sealed class Scene : IScene
         }
     }
 
-    public sealed class GroundPainting
+    public sealed class Picture
     {
         public string name;
         public Vector2 from;
@@ -58,16 +59,18 @@ public sealed class Scene : IScene
     {
         public string key;
         public Vector3 eye, at;
-        public float reach = 400f, whole = 75f;
-        public PlaceHour? hour;
+        public float reach = 400f, whole = 75f, plain = QuarterPieces.MiddleTo;
+        public float hour = float.NaN;
+        public float[] seconds = { 0f };
         public string[] rooms = Array.Empty<string>();
         public float cut = float.NaN, rock, time = float.NaN;
         public bool water = true, hovers, thin;
         public readonly List<PlacePerson> figures = new();
     }
 
-    const float StonesTo = 90f, BladesTo = 42f;
+    const float StonesTo = 90f, BladesTo = 42f, AboveFrom = 14f;
     const float CliffFrom = 3f, CliffPast = 33f, SteepAs = 1.3f;
+    const float NoonFrom = 9.5f, NoonTo = 15.5f;
     const int Shades = 32;
 
     readonly MadePlace place;
@@ -82,7 +85,9 @@ public sealed class Scene : IScene
     public readonly List<(Vector3 at, float size)> smokes = new();
     const float PaneShare = 0.12f, PaneThick = 0.15f;
 
-    public IEnumerable<Plain> Plains => plain.Values;
+    FolkLaid folk;
+
+    public IEnumerable<Plain> Plains => folk == null ? plain.Values : plain.Values.Concat(folk.frames);
 
     public float WaterLevel => ground.Water;
     public PlaceColumn? Column => place.column;
@@ -236,12 +241,14 @@ public sealed class Scene : IScene
 
     public bool Row => ask.rooms.Length > 1;
 
-    public Scene(Ask ask)
+    bool OnTheFjord => ask.key.StartsWith(FjordTestGround.Key);
+
+    public Scene(Ask ask, NewVillageScene newVillage = null)
     {
         this.ask = ask;
-        place = PlaceList.Find(ask.key);
+        place = newVillage == null ? PlaceList.Find(ask.key) : new MadePlace(ask.key, () => new SettlementPlan(ask.key), () => newVillage);
         plan = place.Plan;
-        ground = TestGrounds.Use(ask.key);
+        ground = newVillage ?? TestGrounds.Use(ask.key);
         if (Row)
         {
             if (float.IsNaN(ask.cut)) throw new ArgumentException("several buildings side by side are seen cut open: --cut metres");
@@ -279,11 +286,13 @@ public sealed class Scene : IScene
         else AsLaid();
         void AsLaid()
         {
-            var near = QuarterPieces.Village(Part(p => Off(p) <= wholeTo, false), ground.Height);
+            var near = newVillage?.Near() ?? QuarterPieces.Village(Part(p => Off(p) <= wholeTo, false), ground.Height);
             built.Add(near);
             foreach (var (r, h, corner, turn) in made.Where(m => Off(m.h.at) <= wholeTo)) Built(r, h, corner, turn, near, Off(h.at) <= Mathf.Max(QuarterPieces.InsideTo, h.deep));
-            var mid = new KitLevel(0f, 0f, QuarterPieces.Furniture, QuarterPieces.Yards, false);
-            built.Add(KitMesh.LaidAs(mid, () => QuarterPieces.Village(Part(p => Off(p) > wholeTo && Off(p) <= reach, true), ground.Height)));
+            var mid = new KitLevel(0f, 0f, QuarterPieces.Furniture, QuarterPieces.Yards, true);
+            built.Add(KitMesh.LaidAs(mid, () => QuarterPieces.Village(Part(p => Off(p) > wholeTo && Off(p) <= Mathf.Min(reach, ask.plain), true), ground.Height)));
+            var far = new KitLevel(0f, 0f, QuarterPieces.Furniture, QuarterPieces.Yards, true, QuarterPieces.SkylineLeast);
+            if (reach > ask.plain) built.Add(KitMesh.LaidAs(far, () => QuarterPieces.Village(Part(p => Off(p) > Mathf.Max(wholeTo, ask.plain) && Off(p) <= reach, true), ground.Height)));
         }
         var middle = Vector2.Lerp(eye, at, 0.5f);
         float half = within ? 30f : Mathf.Min(reach, 40f + Vector2.Distance(eye, at));
@@ -293,12 +302,16 @@ public sealed class Scene : IScene
         foreach (var (r, h, corner, turn) in made) Lit(r, corner, turn, h.mirrored);
         foreach (var (recipe, corner, turn) in plan.pieces) Lit(recipe, corner, Quaternion.Euler(0f, turn, 0f), false);
         if (place.ship is { } ship) Shipped(ship);
-        Ground(eye, (at - eye).normalized, within ? 3 : 5);
+        bool above = newVillage != null && ask.eye.y >= AboveFrom;
+        Ground(above ? at : eye, above ? null : (at - eye).normalized, within ? 3 : 5);
+        if (!within && OnTheFjord) Beyond();
         if (!within || ask.water) Water(eye);
         Scattered(eye, within ? 80f : 1500f);
-        Blades(eye);
+        if (newVillage == null) Blades(eye);
+        else NewIsland(newVillage, eye, above);
         Glows(eye, reach);
-        if (ask.hour is { } hour && place.folk != null) People(place.folk(hour).Where(p => Vector2.Distance(new Vector2(p.at.x, p.at.z), eye) is > 2.2f and var far && far < reach));
+        if (!float.IsNaN(ask.hour)) Inhabited(from, eye, reach);
+        if (folk == null && ask.seconds.Length > 1) throw new ArgumentException($"nobody in {ask.key} lives by the clock: --film has nothing to move");
         People(ask.figures.Select(f => new PlacePerson(In(f.at), f.turn + (within ? made[0].h.Turn : 0f), f.pose, f.number, f.tall)));
         if (lives) Live();
     }
@@ -310,6 +323,21 @@ public sealed class Scene : IScene
         built.Add(new KitMesh());
         var sight = town.InSight(eye, at - eye);
         Console.WriteLine($"thin: {sight.triangles} triangles in sight, {sight.around} all round, {sight.draws} draws, its lines drawn in to {town.DrawnIn(eye):0.00}");
+    }
+
+    void Inhabited(Vector3 from, Vector2 eye, float reach)
+    {
+        folk = FolkLaid.Of(ask.key, ask.hour, ask.seconds, from);
+        if (folk != null || place.folk == null) return;
+        var hour = ask.hour < NoonFrom ? PlaceHour.Dawn : ask.hour < NoonTo ? PlaceHour.Noon : PlaceHour.Dusk;
+        People(place.folk(hour).Where(p => Vector2.Distance(new Vector2(p.at.x, p.at.z), eye) is > 2.2f and var far && far < reach));
+    }
+
+    void NewIsland(NewVillageScene village, Vector2 eye, bool above)
+    {
+        foreach (var p in village.Palms()) Palm(new TestTree(p.foot, p.height, PalmPlan.CrownReach(p.height), 0f, p.lean, p.leanTurn, 0.5f + 0.5f * TestGround.Hash(Mathf.RoundToInt(p.foot.x * 13f), Mathf.RoundToInt(p.foot.z * 7f), 9611), TestTreeKind.Broadleaf, TestSpecies.Palm, 1f), Vector2.Distance(eye, p.Foot));
+        People(village.People().Select(p => new PlacePerson(p.foot, p.turn, p.sitting ? PlacePose.Floor : PlacePose.Stand, p.seed, p.high)));
+        if (!above) Turf(eye);
     }
 
     void People(IEnumerable<PlacePerson> people)
@@ -377,10 +405,10 @@ public sealed class Scene : IScene
 
     bool Flats(float x, float z) => ground.Palette.wet.g <= ground.Palette.wet.r && ground.Height(x, z) < ground.Water + 0.7f;
 
-    GroundPainting Painting(string name, Vector2 eye, Vector2 way, float from, float to, int size)
+    Picture Painting(string name, Vector2 eye, Vector2? way, float from, float to, int size)
     {
         float x0 = Mathf.Max(0f, eye.x - to), z0 = Mathf.Max(0f, eye.y - to), across = Mathf.Max(Mathf.Min(ground.Size, eye.x + to) - x0, Mathf.Min(ground.Size, eye.y + to) - z0), step = across / size;
-        var p = new GroundPainting { name = name, from = new Vector2(x0, z0), across = across, size = size, pixels = new Color[size * size] };
+        var p = new Picture { name = name, from = new Vector2(x0, z0), across = across, size = size, pixels = new Color[size * size] };
         var bed = ground.Palette.bed;
         System.Threading.Tasks.Parallel.For(0, size, j =>
         {
@@ -390,7 +418,7 @@ public sealed class Scene : IScene
                 var off = new Vector2(x, z) - eye;
                 float d = off.magnitude;
                 p.pixels[j * size + i] = bed;
-                if (d < from - 3f * step || d > to + 3f * step || d > 6f && Vector2.Dot(off, way) < 0.1f * d || x > ground.Size || z > ground.Size || ground.Height(x, z) < ground.Water - 1.5f) continue;
+                if (d < from - 3f * step || d > to + 3f * step || d > 6f && way is { } ahead && Vector2.Dot(off, ahead) < 0.1f * d || x > ground.Size || z > ground.Size || ground.Height(x, z) < ground.Water - 1.5f) continue;
                 var c = ground.Palette.Of(TestGrounds.LookAt(ground, x, z));
                 float grain = 1f + 0.07f * TestGround.Noise(x / 3f, z / 3f, 9101) + 0.07f * TestGround.Noise(x / 0.35f, z / 0.35f, 9102) + (Flats(x, z) ? 0.015f : 0.05f) * TestGround.Noise(x / 0.09f, z / 0.09f, 9104);
                 p.pixels[j * size + i] = new Color(c.r * grain, c.g * grain, c.b * grain);
@@ -399,13 +427,15 @@ public sealed class Scene : IScene
         return p;
     }
 
-    void Ground(Vector2 eye, Vector2 way, int upTo)
+    void Ground(Vector2 eye, Vector2? way, int upTo)
     {
         float fine = place.groundFine, middle = Mathf.Max(420f, 2.2f * fine);
-        var rings = new (float from, float to, float step, float under, int size)[] { (0f, 11f, 0.12f, 0f, 1024), (10.8f, 34f, 0.35f, 0.01f, 1280), (33f, fine, 1f, 0.03f, 1024), (fine - 2f, middle, 2f, 0.1f, 1024), (middle - 4f, 1500f, 8f, 0.4f, 512) };
+        var ahead = new (float from, float to, float step, float under, int size)[] { (0f, 11f, 0.12f, 0f, 1024), (10.8f, 34f, 0.35f, 0.01f, 1280), (33f, fine, 1f, 0.03f, 1024), (fine - 2f, middle, 2f, 0.1f, 1024), (middle - 4f, OnTheFjord ? 2300f : 1500f, 8f, 0.4f, 512) };
+        var allRound = new (float from, float to, float step, float under, int size)[] { (0f, 40f, 0.22f, 0f, 1024), (39.5f, 100f, 0.5f, 0.02f, 1024), (99f, 260f, 1.5f, 0.05f, 1024), (257f, 1200f, 5f, 0.15f, 1024) };
+        var rings = way == null ? allRound : ahead;
         _ = ground.Height(eye.x, eye.y);
         _ = TestGrounds.LookAt(ground, eye.x, eye.y);
-        for (int ring = 0; ring < upTo; ring++)
+        for (int ring = 0; ring < Mathf.Min(upTo, rings.Length); ring++)
         {
             var (from, to, step, under, size) = rings[ring];
             int i0 = Mathf.Max(0, Mathf.FloorToInt((eye.x - to) / step)), i1 = Mathf.Min(Mathf.FloorToInt(ground.Size / step) - 1, Mathf.CeilToInt((eye.x + to) / step));
@@ -424,7 +454,7 @@ public sealed class Scene : IScene
             float Drawn(int a, int b)
             {
                 float h = heights[a, b], least = h;
-                if (place.sheer || from < CliffPast || a < 1 || b < 1 || a >= heights.GetLength(0) - 1 || b >= heights.GetLength(1) - 1) return h;
+                if (place.sheer || OnTheFjord || from < CliffPast || a < 1 || b < 1 || a >= heights.GetLength(0) - 1 || b >= heights.GetLength(1) - 1) return h;
                 for (int x = -1; x <= 1; x++)
                     for (int z = -1; z <= 1; z++) least = Mathf.Min(least, heights[a + x, b + z]);
                 return h - least > CliffFrom * step ? least : h;
@@ -463,10 +493,37 @@ public sealed class Scene : IScene
         return Shade("cliff", "Earth", new Color(c.r * grain, c.g * grain, c.b * grain), 0.05f);
     }
 
+    void Beyond()
+    {
+        const float step = 14f, west = -420f, east = 1330f, south = -1400f, north = 1840f;
+        int w = Mathf.RoundToInt((east - west) / step), l = Mathf.RoundToInt((north - south) / step);
+        var heights = new float[w + 1, l + 1];
+        System.Threading.Tasks.Parallel.For(0, w + 1, i =>
+        {
+            for (int j = 0; j <= l; j++) heights[i, j] = FjordGround.Shape(west + i * step, south + j * step, out _) - 0.6f;
+        });
+        Vector3 P(int i, int j) => new(west + i * step, heights[i, j], south + j * step);
+        var palette = ground.Palette;
+        for (int i = 0; i < w; i++)
+            for (int j = 0; j < l; j++)
+            {
+                Vector3 a = P(i, j), b = P(i + 1, j), c = P(i + 1, j + 1), d = P(i, j + 1);
+                if (Mathf.Max(Mathf.Max(a.y, b.y), Mathf.Max(c.y, d.y)) < ground.Water - 1f) continue;
+                if (a.x > 0f && c.x < ground.Size - step && a.z > 0f && c.z < ground.Size - step) continue;
+                var n = Vector3.Cross(c - a, b - a).normalized;
+                if (n.y < 0f) n = -n;
+                float grain = 1f + 0.12f * TestGround.Hash(i, j, 9109);
+                var col = Color.Lerp(palette.rock, Color.Lerp(palette.dry, palette.lush, 0.5f), Mathf.Clamp01((n.y - 0.62f) * 4f));
+                var skin = Shade("ground", "Earth", new Color(col.r * grain, col.g * grain, col.b * grain), 0.05f);
+                skin.Face(a, b, c, n, n, n);
+                skin.Face(a, c, d, n, n, n);
+            }
+    }
+
     void Water(Vector2 eye)
     {
         var s = Skin("water", "", new Color(0.17f, 0.25f, 0.28f), 0.9f);
-        foreach (var (from, to, step) in new[] { (0f, 66f, 0.5f), (57f, 1400f, 5f) })
+        foreach (var (from, to, step) in new[] { (0f, 66f, 0.5f), (57f, 1800f, 5f) })
         {
             int n = Mathf.CeilToInt(to / step), ox = Mathf.FloorToInt(eye.x / step), oz = Mathf.FloorToInt(eye.y / step);
             Vector3 P(int i, int j) => new(i * step, ground.Water + Lifted(j * step) - (step > 1f ? 0.03f : 0f), j * step);
@@ -707,6 +764,24 @@ public sealed class Scene : IScene
             var off = conifer ? Vector3.zero : new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (t.crown * 0.17f);
             Leaves(leaves, t.foot + Vector3.up * (t.height * up) + off, new Vector3(wide, t.height * 0.16f, wide), most / 4, leaf, 1000 * k);
         }
+    }
+
+    void Turf(Vector2 eye)
+    {
+        const float every = 0.17f, to = 30f;
+        int n = Mathf.CeilToInt(to / every), ox = Mathf.FloorToInt(eye.x / every), oz = Mathf.FloorToInt(eye.y / every);
+        for (int i = ox - n; i <= ox + n; i++)
+            for (int j = oz - n; j <= oz + n; j++)
+            {
+                float u = 0.5f + 0.5f * TestGround.Hash(i, j, 9501), v = 0.5f + 0.5f * TestGround.Hash(i, j, 9502), x = (i + u) * every, z = (j + v) * every, d = Vector2.Distance(eye, new Vector2(x, z));
+                if (d > to || u * 0.8f > 1.1f - d / to || x < 0f || z < 0f || x > ground.Size || z > ground.Size) continue;
+                var look = TestGrounds.LookAt(ground, x, z);
+                if (look.Grass < 0.55f + 0.4f * v) continue;
+                float a = 6.283f * v, high = 0.1f + 0.16f * u, wide = 0.012f + d * 0.0009f;
+                Vector3 side = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * wide, foot = new Vector3(x, ground.Height(x, z) - 0.01f, z), tip = foot + new Vector3(-side.z, 0f, side.x) * (4f * u) + Vector3.up * high;
+                var c = Color.Lerp(ground.Palette.dry, ground.Palette.lush, u) * (1.05f + 0.3f * v);
+                Shade("blade", "", c, 0.1f, true).Face(foot - side, foot + side, tip, Vector3.up, Vector3.up, Vector3.up);
+            }
     }
 
     void Blades(Vector2 eye)
