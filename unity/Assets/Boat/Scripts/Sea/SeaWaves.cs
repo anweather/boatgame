@@ -554,6 +554,8 @@ public sealed partial class SeaWaves
         into.flowDown = a * w.omega;
     }
 
+    partial void SampleSideBySide(Vector3[] places, int n, float[] height, Vector3[] velocity, float level, ref bool sampled);
+
     public void SampleMany(Vector3[] places, int n, float[] height, Vector3[] velocity, float level)
     {
         for (int i = 0; i < count; i++)
@@ -561,6 +563,9 @@ public sealed partial class SeaWaves
             Flatten(ref flat[i], i, floatA[i]);
             flatHere[i] = flat[i];
         }
+        bool sampled = false;
+        SampleSideBySide(places, n, height, velocity, level, ref sampled);
+        if (sampled) return;
         var phaseNow = new System.ReadOnlySpan<float>(phaseHere, 0, count);
         var phaseThere = new System.ReadOnlySpan<float>(phaseAcross, 0, count);
         int stale = 0;
