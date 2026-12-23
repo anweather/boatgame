@@ -34,6 +34,9 @@ before), and pairs within a wingspan are 6 in a million, against 1. **Still bird
 
 ## Found on the way: at dusk, birds are held under the ground beside their perches
 
+Mended since, by #1673: `docs/research/terns-on-their-perches/`. The birds' bodies are now in `Life/Flocks.cs`, taken out of
+`Birds.cs`, so what follows, and the timing above, tell of the birds before that.
+
 Not from B489: the code before it does the same. A bird is pushed off any frigatebird or hawk within 40 m
 (`Birds.cs`, the `chasers` loop), and down, even when that bird is asleep on its own perch. The frigatebirds roost
 beside the terns, so terns that come home after them never reach their perch: they hang still, under the ground, all night.

@@ -727,6 +727,8 @@
     <GameModuleFile Include="$(Game)Life/FishSigns.cs"                                   Module="life" />
     <GameModuleFile Include="$(Game)Life/FishingGrounds.cs"                              Module="life" />
     <GameModuleFile Include="$(Game)Life/FishingLine.cs"                                 Module="life" />
+    <GameModuleFile Include="$(Game)Life/Flocks.cs"                                      Module="life" />
+    <GameModuleFile Include="$(Game)Life/GroundBelow.cs"                                 Module="life" />
     <GameModuleFile Include="$(Game)Life/HandLine.cs"                                    Module="life" />
     <GameModuleFile Include="$(Game)Life/LineFish.cs"                                    Module="life" />
     <GameModuleFile Include="$(Game)Life/ReefGrowing.cs"                                 Module="life" />

@@ -30,6 +30,7 @@ public sealed partial class Colony
     public int seed, count;
     public Vector3 roost;
     public Colony hunter, quarry;
+    readonly List<Colony> bigger = new();
 
     public static void Of(IslandPlan island, List<Colony> into)
     {
@@ -90,6 +91,9 @@ public sealed partial class Colony
             c.patrolOver = island.Extent.peak * 0.9f;
             if (c.FindRoost()) into.Add(c);
         }
+        foreach (var c in into)
+            foreach (var other in into)
+                if (other.kind.span > c.kind.span) c.bigger.Add(other);
         Colony hunter = null, quarry = null;
         foreach (var c in into)
         {
@@ -197,11 +201,27 @@ public sealed partial class Colony
         double days = clock / Day;
         long day = (long)System.Math.Floor(days);
         float into = (float)(days - day);
-        GroundOn(day, out float way0, out float far0);
-        GroundOn(day + 1, out float way1, out float far1);
-        float way = way0 + Mathf.DeltaAngle(way0 * Mathf.Rad2Deg, way1 * Mathf.Rad2Deg) * Mathf.Deg2Rad * into;
-        return new Vector2(roost.x, roost.z) + new Vector2(Mathf.Cos(way), Mathf.Sin(way)) * Mathf.Lerp(far0, far1, into);
+        float hour = Hour;
+        var on = glide;
+        if (on == null || on.day != day || on.hour != hour)
+        {
+            on = new Glide { day = day, hour = hour };
+            GroundOn(day, out on.way, out on.far);
+            GroundOn(day + 1, out float next, out on.farNext);
+            on.turn = Mathf.DeltaAngle(on.way * Mathf.Rad2Deg, next * Mathf.Rad2Deg) * Mathf.Deg2Rad;
+            glide = on;
+        }
+        float way = on.way + on.turn * into;
+        return new Vector2(roost.x, roost.z) + new Vector2(Mathf.Cos(way), Mathf.Sin(way)) * Mathf.Lerp(on.far, on.farNext, into);
     }
+
+    sealed class Glide
+    {
+        public long day;
+        public float hour, way, turn, far, farNext;
+    }
+
+    Glide glide;
 
     void GroundOn(long day, out float way, out float far)
     {
@@ -298,15 +318,42 @@ public sealed partial class Colony
     Vector3[] spots;
     bool[] spotted;
 
+    const int PerchesTried = 40, FirstPerch = 20;
+
+    Vector3 Chosen(int bird, int next)
+    {
+        int k = next == 0 ? 0 : FirstPerch + next * 2;
+        return roost + new Vector3((U(bird, k) - 0.5f) * 2f, 0f, (U(bird, k + 1) - 0.5f) * 2f) * (kind.trees ? 11f : 16f);
+    }
+
+    bool Taken(int bird, Vector3 spot, bool byItsOwnToo)
+    {
+        foreach (var other in bigger)
+            for (int i = 0; i < other.count; i++)
+                if (Closer(spot, other.Spot(i), (kind.span + other.kind.span) * 0.5f)) return true;
+        if (!byItsOwnToo) return false;
+        for (int i = 0; i < count; i++)
+            if (i != bird && Closer(spot, i < bird ? Spot(i) : Chosen(i, 0), kind.span)) return true;
+        return false;
+    }
+
+    static bool Closer(Vector3 a, Vector3 b, float apart) => new Vector2(a.x - b.x, a.z - b.z).sqrMagnitude < apart * apart;
+
     Vector3 Spot(int bird)
     {
         if (spots == null || spots.Length != count)
         {
-            spots = new Vector3[count];
             spotted = new bool[count];
+            spots = new Vector3[count];
         }
         if (spotted[bird]) return spots[bird];
-        var spot = roost + new Vector3((U(bird, 0) - 0.5f) * 2f, 0f, (U(bird, 1) - 0.5f) * 2f) * (kind.trees ? 11f : 16f);
+        var spot = Chosen(bird, 0);
+        bool given = false;
+        for (int next = 1; next <= PerchesTried && Taken(bird, spot, given); next++)
+        {
+            spot = Chosen(bird, next);
+            given = true;
+        }
         spot.y = Mathf.Max(island.Height(new Vector2(spot.x, spot.z)), 0.4f) + 0.12f;
         spots[bird] = spot;
         spotted[bird] = true;
