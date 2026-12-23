@@ -81,6 +81,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ForestKindsTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/PathNearTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/PathMarksTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/HomeWalkTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ForestCliffsTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/BrokenCliffsTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/CliffStreamTests.cs" Project="landplan" />
@@ -193,6 +194,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/RaisedTheSameTests.cs" Project="integration.islands" Why="the home island (landplan), a made island and a great city (islandmaker) raised whole (land, look), to the last bit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/IslandPlantsTests.cs" Project="integration.islands" Why="a made island (islandmaker, landplan) planted and raised (land) with its plants' shapes and levels (look)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/AshoreLandingTests.cs" Project="integration.islands" Why="a made island (islandmaker, landplan) planted and raised (land) with its animals (life) and their bodies (look)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/HomePlantedTests.cs" Project="integration.islands" Why="the home island's planting (landplan) raised by the land's steps (land) in the look's shapes (look), the terns' roosts (life)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/PalmShapesTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/PathEverySeedTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/StrewnTests.cs" Project="integration.islands" Why="what comes ashore with a lost player (land's Strewn) laid among the beach plants of every island (landplan)" />

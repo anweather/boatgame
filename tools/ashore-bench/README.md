@@ -20,6 +20,10 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
 - `dotnet tools/ashore-bench/build/laid/ashorelaid.dll counts 1:536936480 ...`: a line today and a line planted: what stands
   there, then the plants' triangles near (30 m), middle (300 m), far and all, in the dearest of twelve ways looked, the most of
   the first five eyes. `... home <seed>`: the same at six places on the home island as raised today.
+- `draw <seed> home <folder>`: the home island with its village (`Laid/HomeScene.cs`); `--plants` is `-home-planted`. Its eyes: `sea<metres>` (over 2.4 km
+  the far shape is drawn), `path<metres>`, `bend1` to `bend5`, `last`, `top`, `topgap`, `rest` (behind the seat), `grove`, `gardens`, `gardens2`, `wood`,
+  `woodway`, `onward`, `stream`, `lee`, `weather`, `shore`, `farside`, `farsea`, `dock`, `behind`. At most about nine eyes at a time. `home <seed> [--plants]`: its
+  counts at six places; `home-map <seed> <file.ppm>`: where everything is.
 - `--plants`: the island with `-island-plants` on. Without it, as the game raises it today.
 - `--animals life` (#246): the island's animals too, stepped by the clock with the eye for its crew; add `fish`, `hush`, `coming` (weather),
   `egg`, `lead` or `crabheld` to the word (`lifefish`, `lead`) for what the hand and the sky do. The eye `see<metres>-<Kind>[-<which>]` stands so far from a

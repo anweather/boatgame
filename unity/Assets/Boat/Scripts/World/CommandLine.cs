@@ -96,6 +96,7 @@ public static class CommandLine
         new("-glow-held", "world", "off: a glow on the mast in each lit spell of the clock, each its own sign", "#1343"),
         new("-gust-spares-lowered", "land", "1: on"),
         new("-home-grown", "landplan", "on: every run raises the grown home"),
+        new("-home-planted", "landplan", "off: home's hill and woods planted as before"),
         new("-home-today", "landplan", "off: the grown home"),
         new("-near-isle", "islandmaker", "off: no near isle in the sea, its place kept clear (D61)"),
         new("-near-village-made", "islandmaker", "off: the near village as laid before (D61)"),

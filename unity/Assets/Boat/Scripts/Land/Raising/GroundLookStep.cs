@@ -23,10 +23,10 @@ public sealed partial class GroundLookStep : RaisingStep
         var plan = island.plan;
         var g = island.Of<Made>();
         var shading = island.Shading;
-        g.palette = plan.made != null ? GroundPalette.Of(plan.made) : plan.cay != null ? GroundPalette.Cay : GroundPalette.OwnColours(plan.kind) ? GroundPalette.For(plan.kind) : null;
+        g.palette = plan.made != null ? GroundPalette.Of(plan.made) : plan.cay != null ? GroundPalette.Cay : GroundPalette.OwnColours(plan.kind) ? GroundPalette.For(plan.kind) : IslandPlantsStep.Home(plan) ? GroundPalette.HomePlanted : null;
         if (g.palette != null) Colour(shading, g.palette, true);
         if (BeachLook.Shown > 0f) shading.SetColor(SandId, BeachSands.For(plan));
-        g.greenAnywhere = IslandPlantsStep.Plants(plan) ? 1f : 0f;
+        g.greenAnywhere = IslandPlantsStep.Plants(plan) && !IslandPlantsStep.Home(plan) ? 1f : 0f;
         shading.SetFloat(WaysWornId, g.greenAnywhere);
         if (g.greenAnywhere > 0f) g.taller = PlantRules.GrassTall(plan.planted.biome);
         var layers = island.layers;
@@ -161,9 +161,10 @@ public sealed partial class GroundLookStep : RaisingStep
         block.SetFloat(ColumnsId, palette.columns);
         block.SetColor(LitterId, palette.litter);
         block.SetFloat(LitterShareId, palette.litterShare);
+        block.SetFloat(LitterUnderId, palette.litterUnder);
     }
 
-    static readonly int LitterId = Shader.PropertyToID("_Litter"), LitterShareId = Shader.PropertyToID("_LitterShare");
+    static readonly int LitterId = Shader.PropertyToID("_Litter"), LitterShareId = Shader.PropertyToID("_LitterShare"), LitterUnderId = Shader.PropertyToID("_LitterUnder");
     static readonly int LichenId = Shader.PropertyToID("_Lichen"), LichenPaleId = Shader.PropertyToID("_LichenPale"), LichenBrightId = Shader.PropertyToID("_LichenBright");
 
     static void Lichen(MaterialPropertyBlock block)

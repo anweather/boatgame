@@ -23,7 +23,7 @@ public class EverythingNewTests
             (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf, IslandPlan.VillageWorksDrawnFine, IslandPlan.VillageReachOf, IslandPlan.VillageStandsOn) = (works, ground, areas, fine, reach, stands);
             (HomeVillageLaid.Made, IslandPlantsSwitch.On, HomesLand.On, TroddenLook.Shown) = (made, plants, homes, trodden);
         };
-        before = IslandWorld.Use(new IslandWorld(new IslandOptions(homeGrown: true)));
+        before = IslandWorld.Use(new IslandWorld(new IslandOptions(homeGrown: true, homePlanted: true)));
         HomeVillageLaid.Made = true;
         HomeVillageLaid.Fill();
         IslandPlantsSwitch.On = true;
@@ -79,6 +79,23 @@ public class EverythingNewTests
             }
         foreach (var w in plan.ways)
             foreach (var p in w.line) Assert.IsFalse(cliffs.Changed(p.x - home.plan.centre.x, p.y - home.plan.centre.y), $"{w.name} on broken ground at {p}");
+    }
+
+    [Test]
+    public void HomesPlantedHillKeepsItsGreatTreesAndItsSeatOnWholeGround()
+    {
+        var home = Raised(IslandPlan.Home(1));
+        var cliffs = Cliffs(home);
+        var planting = home.Of<IslandPlantsStep.Made>().planting;
+        TestContext.Out.WriteLine($"home planted: {planting.pieces.Count} pieces, {cliffs.holes} holes, {planting.pieces.Count(p => cliffs.Changed(p.at.x, p.at.z))} on broken ground");
+        foreach (var kind in new[] { IslandPlant.TallBreadfruit, IslandPlant.UncutTree, IslandPlant.SeatStone, IslandPlant.PickingPole })
+            Assert.AreEqual(1, planting.pieces.Count(p => p.kind == kind), $"{kind}");
+        foreach (var p in planting.pieces)
+            if (cliffs.Changed(p.at.x, p.at.z))
+            {
+                Assert.LessOrEqual(p.stem, 0f, $"a {p.kind} stands on broken ground at {p.at}");
+                Assert.Less(p.at.y - cliffs.TopAt(p.at.x, p.at.z), 1.2f, $"a {p.kind} hangs at {p.at}");
+            }
     }
 
     [Test]

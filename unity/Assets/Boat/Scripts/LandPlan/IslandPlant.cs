@@ -65,6 +65,23 @@ public enum IslandPlant
     Cairn,
     StepLog,
     LaidBranch,
+    Breadfruit,
+    TallBreadfruit,
+    Candlenut,
+    HillTree,
+    UncutTree,
+    Ironwood,
+    Pandanus,
+    Bamboo,
+    HillBush,
+    SwordGrass,
+    WoodFern,
+    Ginger,
+    VergeFlower,
+    SeatStone,
+    PickingPole,
+    FallenFruit,
+    RowWater,
 }
 
 public struct PlantedPiece

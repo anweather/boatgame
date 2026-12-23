@@ -44,6 +44,16 @@ public sealed class WoodVoices
         IslandPlant.Marram => (Voice.Grass, 0.4f),
         IslandPlant.Tussock => (Voice.Grass, 0.4f),
         IslandPlant.CottonGrass => (Voice.Grass, 0.2f),
+        IslandPlant.Breadfruit => (Voice.Leaves, 5f),
+        IslandPlant.TallBreadfruit => (Voice.Leaves, 9f),
+        IslandPlant.Candlenut => (Voice.Leaves, 5f),
+        IslandPlant.HillTree => (Voice.Leaves, 5f),
+        IslandPlant.UncutTree => (Voice.Leaves, 14f),
+        IslandPlant.Ironwood => (Voice.Needles, 5f),
+        IslandPlant.Pandanus => (Voice.Fronds, 2f),
+        IslandPlant.Bamboo => (Voice.Grass, 3f),
+        IslandPlant.SwordGrass => (Voice.Grass, 0.4f),
+        IslandPlant.Ginger => (Voice.Leaves, 0.2f),
         _ => (Voice.Leaves, 0f),
     };
 

@@ -37,7 +37,7 @@ export function options(args) {
   if (!(o.fov > 0 && o.fov < 170)) throw new Error('--fov is in degrees');
   const strange = rest.find((r) => r.startsWith('--'));
   if (strange) throw new Error(`no option ${strange}`);
-  if (rest.length !== 3 || !(Number(rest[0]) > 0) || !(Number(rest[1]) > 0)) throw new Error('draw needs a seed, an island\'s key and a folder');
-  [o.seed, o.key, o.out] = [Number(rest[0]), Number(rest[1]), resolve(rest[2])];
+  if (rest.length !== 3 || !(Number(rest[0]) > 0) || !(Number(rest[1]) > 0 || rest[1] === 'home')) throw new Error('draw needs a seed, an island\'s key and a folder');
+  [o.seed, o.key, o.out] = [Number(rest[0]), rest[1] === 'home' ? 'home' : Number(rest[1]), resolve(rest[2])];
   return o;
 }

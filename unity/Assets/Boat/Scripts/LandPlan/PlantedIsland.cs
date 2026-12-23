@@ -24,6 +24,7 @@ public sealed class PlantedIsland
     public float peak = 1f;
     public Vector2? view, landing;
     public readonly List<Round> built = new();
+    public HomePlanted home;
     public readonly List<Line> lines = new();
     public readonly List<Round> rounds = new();
     public readonly List<List<Vector2>> trodden = new();
@@ -33,6 +34,7 @@ public sealed class PlantedIsland
 
     public IEnumerable<WornPath> Worn(Vector2 centre)
     {
+        home?.Ready();
         int k = 0;
         foreach (var run in trodden)
         {
@@ -74,6 +76,18 @@ public sealed class PlantedIsland
                 float t = Mathf.Clamp01(Vector2.Dot(p - l.a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f));
                 best = Mathf.Min(best, (l.a + ab * t - p).magnitude - l.half);
             }
+        return best;
+    }
+
+    public float FromAWayWithin(Vector2 p, float most)
+    {
+        float best = most;
+        foreach (var l in lines)
+        {
+            var ab = l.b - l.a;
+            float t = Mathf.Clamp01(Vector2.Dot(p - l.a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f));
+            best = Mathf.Min(best, (l.a + ab * t - p).magnitude - l.half);
+        }
         return best;
     }
 
