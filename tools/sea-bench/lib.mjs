@@ -13,6 +13,7 @@ export function eyeGlobals(cam, eye, width, height) {
   return {
     unity_MatrixVP: columns([row(cam.right, 1 / cam.tanRight), row(cam.up, -1 / cam.tanUp), [0, 0, 0, Near], row(cam.forward, 1)]),
     unity_MatrixV: columns([row(cam.right, 1), row(cam.up, 1), row(cam.forward, -1), [0, 0, 0, 1]]),
+    unity_MatrixInvV: [...cam.right, 0, ...cam.up.map((v) => -v), 0, ...cam.forward.map((v) => -v), 0, ...eye, 1],
     glstate_matrix_projection: columns([[1 / cam.tanRight, 0, 0, 0], [0, -1 / cam.tanUp, 0, 0], [0, 0, 0, Near], [0, 0, -1, 0]]),
     _ZBufferParams: [-1 + Far / Near, 1, 1 / Near, 1 / Far],
     _ScreenSize: [width, height, 1 / width, 1 / height],

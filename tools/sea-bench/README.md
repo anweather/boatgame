@@ -26,6 +26,8 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
   then `--still` frames in which it only spreads (1000 fits the kept pictures). For a quick look at colour and shine: `--foam held`, or fewer seconds.
 - `--breeze 1` is the first trip's steady breeze; `--wind-to` the way the wind blows; `--drifted <seconds>` how long the small
   ripples have drifted.
+- `--looks fluff,combed,rim,blue` draws the sky with its looks on (`-cloud-fluff -cirrus-combed -cloud-rim -sunset-blue`; also `gold`, `sea`), and the sea mirrors it.
+- The foam laid is kept in `build/foam/` by what laid it, so a change to `Sea.shader` alone draws again in 5 s.
 - Beside the PNG a `.json` says the view, the weather, the light, the foam's shares (as `tools/measure/sea/foam.cs` counts
   them), the seconds, and every number the sea reads that nothing set.
 - The sky behind and its reflection are kept in `build/behind/` by what made them, so trying the sea alone skips them.

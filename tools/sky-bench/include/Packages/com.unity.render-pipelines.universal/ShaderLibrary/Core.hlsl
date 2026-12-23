@@ -9,6 +9,7 @@
 #define SAMPLER(name) SamplerState name
 #define SAMPLE_TEXTURE2D(tex, smp, uv) tex.Sample(smp, uv)
 #define SAMPLE_TEXTURE2D_LOD(tex, smp, uv, lod) tex.SampleLevel(smp, uv, lod)
+#define SAMPLE_TEXTURE2D_GRAD(tex, smp, uv, dx, dy) tex.SampleGrad(smp, uv, dx, dy)
 #define SAMPLE_TEXTURE3D_LOD(tex, smp, uvw, lod) tex.SampleLevel(smp, uvw, lod)
 
 float3 _WorldSpaceCameraPos;
@@ -16,6 +17,11 @@ float4 _Time;
 float4 _ScreenParams;
 float4 unity_FogColor;
 float4x4 unity_MatrixVP;
+float4x4 unity_MatrixInvV;
+float4x4 glstate_matrix_projection;
+
+#define UNITY_MATRIX_I_V unity_MatrixInvV
+#define UNITY_MATRIX_P glstate_matrix_projection
 
 float4 GetFullScreenTriangleVertexPosition(uint vertexID)
 {

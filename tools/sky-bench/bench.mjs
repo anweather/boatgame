@@ -96,12 +96,12 @@ const newest = (folder) => Math.max(...readdirSync(folder).filter((f) => /\.(cs|
 
 export function inputs(t, view) {
   const held = view.weather ? `-${view.weather.replace(/[^a-z0-9.]+/gi, '_')}` : '';
-  const key = `seed${view.seed}-w${view.world}-h${view.hour}-x${view.x}-z${view.z}-e${view.eye}${held}`;
+  const key = `seed${view.seed}-w${view.world}-h${view.hour}-x${view.x}-z${view.z}-e${view.eye}${held}${view.looks ? `-${view.looks}` : ''}`;
   const folder = join(build, 'inputs', key);
   if (!existsSync(join(folder, 'inputs.json'))) {
     const dll = join(build, 'skyinputs', 'skyinputs.dll');
     if (!existsSync(dll) || statSync(dll).mtimeMs < newest(join(here, 'Inputs'))) run(t.dotnet, ['build', join(here, 'Inputs'), '-c', 'Release', '-o', join(build, 'skyinputs')], t.env);
-    run(t.dotnet, [dll, folder, view.seed, view.world, view.hour, view.x, view.z, view.eye, view.weather ?? ''], t.env);
+    run(t.dotnet, [dll, folder, view.seed, view.world, view.hour, view.x, view.z, view.eye, view.weather ?? '', view.looks ?? ''], t.env);
   }
   return folder;
 }
@@ -139,13 +139,14 @@ export class Sequence {
       writeFileSync(join(this.folder, pushFile), push);
     }
     this.lines.push(`pass ${vert} ${program}.frag.spv ${block.binding} ubo${n}.bin ${pushFile} ${outputs.join(',')}`);
+    const own = new Set(reflect.separate_images.map((i) => `sampler${i.name}`)), bound = new Set();
     for (const image of reflect.separate_images) {
-      const sampler = reflect.separate_samplers.find((s) => s.name === `sampler${image.name}`) ?? reflect.separate_samplers[0];
-      const name = images[image.name] ?? (this.known.has(image.name) ? image.name : null);
-      if (!name) {
-        this.missing.add(image.name);
-        this.lines.push(`bind ${image.binding} ${sampler.binding} ${image.type === 'texture3D' ? 'black3d' : 'black'}`);
-      } else this.lines.push(`bind ${image.binding} ${sampler.binding} ${name}`);
+      const sampler = reflect.separate_samplers.find((s) => s.name === `sampler${image.name}`) ?? reflect.separate_samplers.find((s) => !own.has(s.name) && !bound.has(s.name));
+      const known = images[image.name] ?? (this.known.has(image.name) ? image.name : null);
+      if (!known) this.missing.add(image.name);
+      const name = known ?? (image.type === 'texture3D' ? 'black3d' : 'black');
+      if (sampler) bound.add(sampler.name);
+      this.lines.push(sampler ? `bind ${image.binding} ${sampler.binding} ${name}` : `image ${image.binding} ${name}`);
     }
   }
 
@@ -177,6 +178,8 @@ export function skyPasses(seq, reflects, { base, sets, textures, cam, width, hei
   const viewGlobals = {
     _CloudViewRight: cam.right, _CloudViewUp: cam.up, _CloudViewForward: cam.forward, _CloudViewTan: [cam.tanRight, cam.tanUp],
     _PrevViewRight: cam.right, _PrevViewUp: cam.up, _PrevViewForward: cam.forward, _PrevViewTan: [cam.tanRight, cam.tanUp],
+    unity_MatrixInvV: [...cam.right, 0, ...cam.up.map((v) => -v), 0, ...cam.forward.map((v) => -v), 0, 0, 0, 0, 1],
+    glstate_matrix_projection: [1 / cam.tanRight, 0, 0, 0, 0, 1 / cam.tanUp, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0],
   };
   const g = (more) => ({ ...base, ...viewGlobals, ...more, ...sets });
 
@@ -229,7 +232,7 @@ export function draw(args) {
   const view = {
     seed: arg(args, 'seed', '1'), world: arg(args, 'world', '2400'), hour: arg(args, 'hour', '12'),
     x: arg(args, 'x', '0'), z: arg(args, 'z', '0'), eye: arg(args, 'eye', '1.7'),
-    weather: arg(args, 'weather', ''), yaw: arg(args, 'yaw', '0'), pitch: Number(arg(args, 'pitch', '10')), fov: Number(arg(args, 'fov', '60')),
+    weather: arg(args, 'weather', ''), looks: arg(args, 'looks', ''), yaw: arg(args, 'yaw', '0'), pitch: Number(arg(args, 'pitch', '10')), fov: Number(arg(args, 'fov', '60')),
   };
   const frames = Number(arg(args, 'frames', '48'));
   const direct = args.includes('--direct');

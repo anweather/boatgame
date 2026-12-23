@@ -41,6 +41,7 @@ public static class Program
         var at = new Vector2(args.Length > 4 ? Number(args[4]) : 0f, args.Length > 5 ? Number(args[5]) : 0f);
         float eye = args.Length > 6 ? Number(args[6]) : 1.7f;
         var weather = HeldWeather.Read(args.Length > 7 ? args[7] : "");
+        looks = args.Length > 8 && args[8] != "" ? args[8].Split(',') : Array.Empty<string>();
         Directory.CreateDirectory(folder);
         PlanFacesFilled.Fill();
         IslandPlan.FocusSeed = seed;
@@ -48,6 +49,7 @@ public static class Program
         Volume("_CloudShape", CloudNoise.ShapeSize, CloudNoise.Shape);
         Volume("_CloudDetail", CloudNoise.DetailSize, CloudNoise.Detail);
         Footprints();
+        Wisps("_CirrusWisps", CirrusWisps.Texture(), CirrusWisps.Columns * CirrusWisps.Wide, CirrusWisps.Rows * CirrusWisps.High, 1);
         AirTables();
 
         var pace = PaceSettings.Default;
@@ -63,6 +65,7 @@ public static class Program
         var lin = SunBase.linear * SunIntensity;
         var sunLight = new Vector3(lin.r, lin.g, lin.b);
         Light(sun, sunLight);
+        Looks(sun.y);
 
         float mapSize = WeatherCells.MapSize;
         var moved = new Vector2((float)(toward.x * Drift * now % mapSize), (float)(toward.y * Drift * now % mapSize));
@@ -127,6 +130,23 @@ public static class Program
         Global("_CloudLand4", v);
     }
 
+    static string[] looks = Array.Empty<string>();
+
+    static float Look(string name) => Array.IndexOf(looks, name) >= 0 ? 1f : 0f;
+
+    static void Looks(float sunY)
+    {
+        if (looks.Length == 0) return;
+        Global("_CloudFluff", Look("fluff"));
+        Global("_CloudSea", Look("sea"));
+        Global("_CirrusCombed", Look("combed"));
+        var gold = CloudGold.Shown(Look("gold"), sunY);
+        Global("_CloudGold", gold.x, gold.y, gold.z, gold.w);
+        var rim = CloudRim.Shown(Look("rim"), sunY);
+        Global("_CloudRim", rim.x, rim.y, rim.z, rim.w);
+        Global("_SunsetBlue", SunsetBlue.Untinted(Look("blue"), sunY), SunsetBlue.Deepened(Look("blue"), sunY), SunsetBlue.Pivot, SunsetBlue.Least);
+    }
+
     static float Number(string s) => float.Parse(s, CultureInfo.InvariantCulture);
 
     static void Light(Vector3 sun, Vector3 sunLight)
@@ -149,7 +169,8 @@ public static class Program
         float adapt = Mathf.Clamp(Mathf.Sqrt(noonHorizon / Mathf.Max(Luminance(horizonMean), 1e-6f)), 1f, 8f);
         var s = sunLight * adapt;
         var horizonLight = Scale(horizonMean * Exposure, s);
-        var top = Scale(topSum / 24f * (Exposure * adapt) * 1.6f, s);
+        float untinted = SunsetBlue.Untinted(Look("blue"), sun.y);
+        var top = Scale(topSum / 24f * (Exposure * adapt) * 1.6f, SunsetBlue.Tint(s, untinted));
         var sea = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, sun.y) * Mathf.Max(sun.y, 0f) * 0.06f;
         var bottom = top * 0.4f + Scale(sea, s);
         Global("_SunColor", s.x, s.y, s.z);
@@ -157,7 +178,7 @@ public static class Program
         Global("_HorizonColor", horizonLight.x, horizonLight.y, horizonLight.z);
         Global("_AmbientTop", top.x, top.y, top.z);
         Global("_AmbientBottom", bottom.x, bottom.y, bottom.z);
-        Global("_SkyDeep", deep.x, deep.y, Luminance(Scale(horizonMean, sunLight)) * Exposure * adapt, 0f);
+        Global("_SkyDeep", deep.x, deep.y, Luminance(Scale(horizonMean, SunsetBlue.Tint(sunLight, untinted))) * Exposure * adapt, 0f);
         Global("unity_FogColor", horizonLight.x, horizonLight.y, horizonLight.z, 1f);
         var ring = new float[256 * 4];
         for (int i = 0; i < 256; i++)
@@ -215,6 +236,30 @@ public static class Program
         Texture("_CloudFoot", 2, n, n, 1, 1, 2, "repeat", "linear", px);
     }
 
+    static void Wisps(string name, byte[] bytes, int wide, int high, int channels)
+    {
+        var level = new float[bytes.Length];
+        for (int i = 0; i < bytes.Length; i++) level[i] = bytes[i] / 255f;
+        var all = new List<float>(level);
+        int w = wide, h = high, mips = 1;
+        while (w > 1 || h > 1)
+        {
+            int nw = Math.Max(1, w / 2), nh = Math.Max(1, h / 2);
+            var next = new float[nw * nh * channels];
+            for (int y = 0; y < nh; y++)
+                for (int x = 0; x < nw; x++)
+                    for (int c = 0; c < channels; c++)
+                    {
+                        int x0 = Math.Min(2 * x, w - 1), x1 = Math.Min(2 * x + 1, w - 1), y0 = Math.Min(2 * y, h - 1), y1 = Math.Min(2 * y + 1, h - 1);
+                        next[(y * nw + x) * channels + c] = (level[(y0 * w + x0) * channels + c] + level[(y0 * w + x1) * channels + c] + level[(y1 * w + x0) * channels + c] + level[(y1 * w + x1) * channels + c]) / 4f;
+                    }
+            all.AddRange(next);
+            (level, w, h) = (next, nw, nh);
+            mips++;
+        }
+        Texture(name, 2, wide, high, 1, mips, channels, "clamp", "linear", all.ToArray());
+    }
+
     static void AirTables()
     {
         var type = typeof(Atmosphere);
@@ -253,7 +298,7 @@ public static class Program
         Packed("_CloudRegion2", bake.sheets, n);
         const int cells = WeatherMapBake.CeilingCells * WeatherMapBake.CeilingCells;
         float[] share = new float[cells], across = new float[cells], into = new float[cells];
-        WeatherMapBake.Ceilings(bake.tops, bake.storm, bake.rain, Sky.DefaultCloudBase, Sky.DefaultCloudTop, 5350f, share, across, into);
+        WeatherMapBake.Ceilings(bake.tops, bake.storm, bake.rain, Sky.DefaultCloudBase, Sky.DefaultCloudTop, 5350f, share, across, into, Look("fluff") > 0f ? 1f : Look("sea") > 0f ? 0.5f : 0.16f);
         Texture("_CloudCeilings", 2, WeatherMapBake.CeilingCells, WeatherMapBake.CeilingCells, 1, 1, 1, "clamp", "nearest", into);
         Global("_CloudRegionRect", x0, z0, 1f / WeatherCells.MapSize, 1f);
     }
