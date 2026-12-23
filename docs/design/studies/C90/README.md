@@ -13,3 +13,8 @@
 
 Held by `CityWallTests.NoStreetTurnsBackByAGate`. Left: Nel Road, the main road of seed 30's chalk Peloth, turns 115
 degrees back at (380, -201) from its market, listed in that test.
+
+**Loops away from the gates, counted and left (2026-12-23):** lanes whose two ends lie within 1 m of each other, in the
+12 cities counted before the mend: Porili (25) 15, Porili (39) 10, Wolo (2) 7, Peloth (30) 7, Sagorith (5) 5, Sus (9) 5,
+Fapa (15) 4, Zer (8) 4, Tonos (6) 3, Malok (10) 2, Lor (24) 2, all chalk, and the bone city Mawas 0. Many are stubs under
+a metre long. Taking them all off would change most chalk cities' plans.
