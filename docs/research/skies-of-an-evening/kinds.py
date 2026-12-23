@@ -1,4 +1,4 @@
-# The minutes of the evenings put into kinds of sky a person would name, and counted (README.md beside it): `python3 kinds.py count <folder of tables> <out.json>` gives each kind's share, how long one lasts, how often it comes, and the sky's own numbers; `pick <folder> <out.txt> [kind ...]` finds for each kind the played minute nearest its middle weather and hour, for the benches to draw; `three` the three nearest, each of another world.
+# The minutes of the evenings put into kinds of sky a person would name, and counted (README.md beside it): `python3 kinds.py count <folder of tables> <out.json> [minutes in a day]` gives each kind's share, how long one lasts, how often it comes, and the sky's own numbers; `pick <folder> <out.txt> [kind ...]` finds for each kind the played minute nearest its middle weather and hour, for the benches to draw; `three` the three nearest, each of another world.
 import collections
 import csv
 import glob
@@ -63,7 +63,17 @@ def pct(x):
     return round(100 * float(np.mean(x)), 1)
 
 
-def count(t):
+def sunsets(t, day_minutes):
+    near, world = np.abs(t['sun']) <= LOW, t['world'].reshape(-1, 180)
+    days = float(np.mean(world[:, -1] - world[:, 0])) / (60 * day_minutes)
+    return {
+        'sunrises and sunsets an evening': round(2 * days),
+        'each lasts in the hand, seconds': round(3600 * 3 * float(near.mean()) / (2 * days)),
+        'at the common pace, seconds': round(30 * day_minutes * float(near[t['times'] <= 1.5].mean())),
+    }
+
+
+def count(t, day_minutes=20):
     kind, per = kind_of(t), 180
     evenings, runs = len(kind) // per, stays(kind, per)
     out = {'evenings': evenings, 'minutes': len(kind), 'kinds': []}
@@ -87,7 +97,7 @@ def count(t):
     changes = (np.diff(by_evening, axis=1) != 0).sum(axis=1) / (per / 60)
     sky = np.select([fog, wet, grey, t['overcast'] >= TORN, t['high'] >= VEIL], [0, 1, 2, 3, 4], 5).reshape(-1, per)
     weather_changes = (np.diff(sky, axis=1) != 0).sum(axis=1) / (per / 60)
-    gone = (t['world'].reshape(-1, per)[:, -1] - t['world'].reshape(-1, per)[:, 0]) / 1200
+    gone = (t['world'].reshape(-1, per)[:, -1] - t['world'].reshape(-1, per)[:, 0]) / (60 * day_minutes)
     out['sky'] = {
         'day': pct(day), 'sun within 8 degrees': pct(low), 'night': pct(night), 'sun 0 to 8 up': pct((t['sun'] >= 0) & low), 'sun 0 to 8 under': pct((t['sun'] < 0) & low),
         'of night: a moon up 5 degrees and 30% lit': pct(moon_up(t)[night]), 'of night: that moon and no fog, rain or whole cloud': pct((moon_up(t) & ~grey & ~fog & ~wet)[night]), 'of night: moon up and half lit': pct(((t['moon'] > MOON_UP) & (t['lit'] >= 0.5))[night]),
@@ -98,6 +108,7 @@ def count(t):
         'where': {p: pct(t['place'] == p) for p in ('at sea', 'near an island', 'in port', 'ashore')},
         'the kind changes an hour': round(float(changes.mean()), 1), 'the weather alone changes an hour': round(float(weather_changes.mean()), 1), 'game days an evening': round(float(gone.mean()), 1), 'hurried': pct(t['times'] > 1.5),
     }
+    out['sun'] = sunsets(t, day_minutes)
     return out
 
 
@@ -133,7 +144,7 @@ if __name__ == '__main__':
     table = load(folder)
     if what == 'count':
         with open(out, 'w') as f:
-            json.dump(count(table), f, indent=1)
+            json.dump(count(table, float(sys.argv[4]) if len(sys.argv) > 4 else 20), f, indent=1)
             f.write('\n')
     else:
         with open(out, 'w') as f:

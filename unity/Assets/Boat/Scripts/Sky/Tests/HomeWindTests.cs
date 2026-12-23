@@ -83,6 +83,8 @@ public class HomeWindTests
         pace[WindBelts.Share] = 0f;
         pace[LandAndSeaBreeze.BreezeKm] = 3f;
         pace[FrontSqualls.GetsUp] = 0f;
+        pace[FairStart.Minutes] = 0f;
+        pace[Fog.FogDays] = 1f;
         var s = new WeatherCells.Systems();
         var dock = IslandPlan.Home(seed).DockHead;
         var wreck = IslandPlan.Wreck(seed).dockFrom;

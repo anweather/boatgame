@@ -435,6 +435,7 @@
     <GameModuleFile Include="$(Game)Sky/Fog.cs"                                          Module="sky" />
     <GameModuleFile Include="$(Game)Sky/FogWallLook.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/ForestCap.cs"                                    Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/FairStart.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/FrontSqualls.cs"                                 Module="sky" />
     <GameModuleFile Include="$(Game)Sky/FrontWind.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/GlowLook.cs"                                     Module="sky" />

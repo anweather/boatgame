@@ -13,9 +13,9 @@ using UnityEngine;
 //   (stratus, a deck); at the cold front a line of towers and a squall; behind it clear air.
 // - Weather cells (D10): towers that build, then storm or fade, born only where the air is unstable: two
 //   on each cold front (out of step; Pace.StormShare of them storm, none since B50, and none that lives in the
-//   quiet start) and one in the warm sector. Plus, for the
-//   first hour, a low whose warm front's veil is overhead at the start in the first minute, and a cell
-//   building in sight of the start ahead of that front, so a new crew has something to read.
+//   quiet start) and one in the warm sector. A new world begins fair (FairStart), one storm far off its
+//   weather's only sign; with that off (fairMinutes 0) the first hour has instead a low whose warm front's veil
+//   is overhead at the start in the first minute, and a cell building in sight of the start ahead of that front.
 // - Storms of their own (Storms, B50): one over each place about every so many days of the pace, with their
 //   signs, wherever the fronts are; none over the home waters (B55), where the fronts' wind is eased too
 //   (Storms.Calmed).
@@ -188,7 +188,7 @@ public static class WeatherCells
             double shift = (j & 1) == 0 ? 0.0 : 0.5;
             long i0 = (long)System.Math.Floor((mx - span) / GridEast - shift), i1 = (long)System.Math.Floor((mx + span) / GridEast - shift);
             for (long i = i0; i <= i1; i++)
-                AddSlot(seed, into, time, quiet, Slot(World.Column(i, SlotsAround), j), i + shift, j, GridEast, GridNorth, Pace.TrackSpread,
+                AddSlot(seed, into, time, pace, quiet, Slot(World.Column(i, SlotsAround), j), i + shift, j, GridEast, GridNorth, Pace.TrackSpread,
                     mx, mz, east, north, around, false, homeX, Vector2.zero);
         }
 
@@ -205,11 +205,17 @@ public static class WeatherCells
                 double shift = (j & 1) == 0 ? 0.0 : 0.5;
                 long i0 = (long)System.Math.Floor((qa - span) / HomeAlong - shift), i1 = (long)System.Math.Floor((qa + span) / HomeAlong - shift);
                 for (long i = i0; i <= i1; i++)
-                    AddSlot(seed, into, time, quiet, Slot(i, j), i + shift, j, HomeAlong, HomeAcross, HomeJitter, qa, qc, ahead, right, q, true, homeX, image);
+                    AddSlot(seed, into, time, pace, quiet, Slot(i, j), i + shift, j, HomeAlong, HomeAcross, HomeJitter, qa, qc, ahead, right, q, true, homeX, image);
             }
         }
 
-        if (time >= 0.0 && time < StartLow)
+        if (FairStart.Storm(seed, time, pace, ahead, around, out var stormAt, out float stormLife) && (stormAt - around).sqrMagnitude < Sq(radius + 2f * FairStart.StormRadius) && into.cellCount < into.cells.Length)
+        {
+            var far = Life(stormAt, FairStart.StormRadius, stormLife, true, 1f);
+            far.key = CellKey(FairStart.StormKey, 0);
+            into.cells[into.cellCount++] = far;
+        }
+        if (!FairStart.On(pace) && time >= 0.0 && time < StartLow)
         {
             float s = 27000f, d = 12800f, w = WarmAngle * Mathf.Deg2Rad;
             var alongW = ahead * Mathf.Cos(w) + right * Mathf.Sin(w);
@@ -227,7 +233,7 @@ public static class WeatherCells
 
     static float Kept(float apart) => 1f - Mathf.SmoothStep(0f, 1f, (apart - HomeKeep) / (HomeFade - HomeKeep));
 
-    static void AddSlot(int seed, Systems into, double time, double quiet, int slot, double a, double c, double sizeA, double sizeC, double jitterA,
+    static void AddSlot(int seed, Systems into, double time, PaceSettings pace, double quiet, int slot, double a, double c, double sizeA, double sizeC, double jitterA,
         double qa, double qc, Vector2 u, Vector2 v, Vector2 anchor, bool home, float homeX, Vector2 image)
     {
         float period = LowLife * Mathf.Lerp(0.85f, 1.15f, Seeded.Cell(seed, slot, 0, 1));
@@ -239,7 +245,8 @@ public static class WeatherCells
         double lc = (c + 0.5 + (Seeded.Cell(seed, slot, g, 4) - 0.5) * 2f * Pace.TrackSpread) * sizeC;
         var at = u * (float)(la - qa) + v * (float)(lc - qc) + anchor;
         float kept = Kept(at.x, homeX, home);
-        if (kept > 0f && Seeded.Cell(seed, slot, g, 5) >= 0.2f)
+        double born = time - (t - generation * (double)period);
+        if (kept > 0f && Seeded.Cell(seed, slot, g, 5) >= 0.2f && !FairStart.Spoils(at + image, into.ahead, time, born, born + period, Reach, pace))
         {
             float depth = Mathf.SmoothStep(0f, 1f, life / 0.25f) * (1f - Mathf.SmoothStep(0f, 1f, (life - 0.75f) / 0.25f))
                 * Mathf.Lerp(0.65f, 1f, Seeded.Cell(seed, slot, g, 6)) * kept;
@@ -405,6 +412,13 @@ public static class WeatherCells
             overcast = Mathf.Max(overcast, rim * 0.55f * S(0.35f, 0.6f, humidity));
         }
 
+        float fair = FairStart.Share(xz, s.weatherTime, s.pace);
+        if (fair > 0f)
+        {
+            humidity = FairStart.Damp(humidity, fair);
+            overcast = FairStart.Deck(overcast, fair);
+        }
+
         var l = new Local();
         float clearTo = 1f, getsUp = s.pace[FrontSqualls.GetsUp] > 0f ? 1f : 0f;
         var ahead = s.ahead;
@@ -542,12 +556,14 @@ public static class WeatherCells
             squalls += normalC * (FrontSqualls.SquallSpeed * squall);
         }
         wind *= 1f + 0.7f * rise;
-        float calmed = Calm.Factor(seed, xz, s.weatherTime, s.pace, s.hourShift, s, wind.magnitude), fogged = Fog.Eased(seed, xz, s.weatherTime, s.pace, s.hourShift);
+        float calmed = Calm.Factor(seed, xz, s.weatherTime, s.pace, s.hourShift, s, wind.magnitude), fogged = Fog.Eased(seed, xz, s.weatherTime, s.pace, s.hourShift), fair = FairStart.Share(xz, s.weatherTime, s.pace);
+        calmed = Mathf.Lerp(calmed, 1f, fair);
         calm = Calm.Level(calmed);
         still = Calm.Level(calmed * fogged);
         if (belted && Belted(seed, s, out var belts)) wind = (belts.Blown(broad, xz, StormAt(xz, s), s.pace.HourAt(s.pace.WorldAt(s.weatherTime), s.hourShift, xz), front) + squalls) * (1f + 0.7f * rise);
         wind *= calmed * fogged;
         if (belted && s.background == null) wind = FrontSqualls.Warned(wind * (1f + evenly), squalls * ((1f + 0.7f * rise) * (1f + evenly) * calmed * fogged), sign.Times(Mathf.Min(calmed, 1f)), s.pace[FrontSqualls.GetsUp], fogged, normalC);
+        if (belted && fair > 0f) wind = Vector2.Lerp(wind, FairStart.Wind(seed), fair);
         return Storms.Calmed(wind, xz, s);
     }
 

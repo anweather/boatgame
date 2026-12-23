@@ -114,6 +114,8 @@ public static class PlanFacesFilled
     {
         public Vector2 Steering(int seed) => WeatherSteering.Of(seed);
 
+        public Vector2 ToTheVillage(int seed) => -IslandPlan.Compass(IslandPlan.WreckBearing);
+
         public LaneEnds Lane(int seed)
         {
             var ends = HomeLane.Of(seed);

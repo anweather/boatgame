@@ -1,4 +1,4 @@
-// The sky over a crew at each minute it plays (the brief of 2026-12-23, docs/research/skies-of-an-evening): where the evening's own passages, calls and waits put it at that minute of the world's clock, and there the game's own weather (WeatherHereNow), the sun and the moon (Sky.SunDirection and Sky.NightSky's sums), the nearest storm, the fog, the wind, and the share of the sky the low cloud covers overhead and round about (the shader's footprints, SkyCommon.hlsl, counted); a table a seed. `later` begins each seed's weather, moon and hour some days on, as an evening after the first would.
+// The sky over a crew at each minute it plays (the brief of 2026-12-23, docs/research/skies-of-an-evening): where the evening's own passages, calls and waits put it at that minute of the world's clock, and there the game's own weather (WeatherHereNow), the sun and the moon (Sky.SunDirection and Sky.NightSky's sums), the nearest storm, the fog, the wind, and the share of the sky the low cloud covers overhead and round about (the shader's footprints, SkyCommon.hlsl, counted); a table a seed. `later` begins each seed's weather, moon and hour some days on, as an evening after the first would; `slowSun=<degrees under the line>,<over it>` slows the sun between them (SlowSun).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -50,7 +50,7 @@ public static class EveningSkies
                 {
                     var crew = new EveningCrew(world, weather, temper, players, rules);
                     crew.Play();
-                    Minutes(crew, pace, sb);
+                    Minutes(crew, pace, Sun(asked), sb);
                 }
             File.WriteAllText(file + ".part", sb.ToString());
             File.Move(file + ".part", file);
@@ -65,16 +65,26 @@ public static class EveningSkies
             pace.startHour = seed * 7 % 24;
             pace.weatherStart = (10 + seed * 13 % 40) * pace.DaySeconds;
         }
-        var set = asked.Where(a => a.Contains('=')).Select(a => a.Split('=')).ToArray();
+        var set = asked.Where(a => a.Contains('=') && !a.StartsWith(SunAsked)).Select(a => a.Split('=')).ToArray();
         if (set.Length == 0) return pace;
         pace = PaceSettings.FromJson("{" + string.Join(",", set.Select(s => $"\"{s[0]}\": {s[1]}")) + "}", pace, out bool any);
         if (!any) throw new FormatException($"no such setting: {string.Join(" ", asked)}");
         return pace;
     }
 
+    const string SunAsked = "slowSun=";
+
+    static (float under, float over) Sun(string[] asked)
+    {
+        var said = asked.FirstOrDefault(a => a.StartsWith(SunAsked));
+        if (said == null) return (0f, 0f);
+        var degrees = said[SunAsked.Length..].Split(',').Select(v => float.Parse(v, Inv)).ToArray();
+        return (degrees[0], degrees[1]);
+    }
+
     public static double MoonDays(double world, PaceSettings pace) => pace.Days(world, 0f) + Math.Round(pace.weatherStart / pace.DaySeconds);
 
-    static void Minutes(EveningCrew crew, PaceSettings pace, StringBuilder sb)
+    static void Minutes(EveningCrew crew, PaceSettings pace, (float under, float over) slow, StringBuilder sb)
     {
         var systems = new WeatherCells.Systems();
         int k = 0;
@@ -86,14 +96,15 @@ public static class EveningSkies
             float share = Mathf.Clamp01((float)((played - p.played) / Math.Max(p.minutes, 1e-9)));
             var at = p.at;
             if (p.what == "sailing" && k + 1 < crew.passed.Count && crew.passed[k + 1].what == "sailing") at = Vector2.Lerp(p.at, crew.passed[k + 1].at, share);
-            Row(crew, pace, systems, minute, p, p.world + p.seconds * share, at, sb);
+            Row(crew, pace, slow, systems, minute, p, p.world + p.seconds * share, at, sb);
         }
     }
 
-    static void Row(EveningCrew crew, PaceSettings pace, WeatherCells.Systems systems, int minute, Passed p, double world, Vector2 at, StringBuilder sb)
+    static void Row(EveningCrew crew, PaceSettings pace, (float under, float over) slow, WeatherCells.Systems systems, int minute, Passed p, double world, Vector2 at, StringBuilder sb)
     {
         int seed = crew.world.seed;
         float latitude = Warmth.Latitude(at.y), hour = pace.HourAt(world, 0f, at);
+        if (slow.under + slow.over > 0f) hour = SlowSun.Hour(hour, latitude, slow.under, slow.over);
         var n = WeatherHereNow.Of(new WeatherHereNow.Asked { seed = seed, at = at, world = world, weather = pace.Weather(world), hour = hour, latitude = latitude, drift = 1f, pace = pace, systems = systems });
         var (moon, lit) = Moon(n.light.sunWay, hour, latitude, MoonDays(world, pace));
         var seen = n.sky.Seen;

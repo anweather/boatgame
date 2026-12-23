@@ -48,6 +48,8 @@ public class WindBeltsTests
     public void TwoMachinesGetTheSameWindAtTheSamePlaceAndTime()
     {
         var host = PaceSettings.Default;
+        host[FairStart.Minutes] = 0f;
+        host[Fog.FogDays] = 1f;
         var carried = PaceSettings.FromJson(host.ToJson(), PaceSettings.Default, out _);
         Assert.AreEqual(host[WindBelts.Share], carried[WindBelts.Share]);
         Assert.AreEqual(host[WindBelts.WidthKm], carried[WindBelts.WidthKm]);
@@ -101,7 +103,8 @@ public class WindBeltsTests
     public void TheWeathersWindTakesTheBeltAndThePacesSettingsTakeItAway()
     {
         var pace = PaceSettings.Default;
-        var off = PaceSettings.Default;
+        pace[FairStart.Minutes] = 0f;
+        var off = pace;
         off[WindBelts.Share] = 0f;
         var belts = new WindBelts(Seed, pace);
         var s = new WeatherCells.Systems();
