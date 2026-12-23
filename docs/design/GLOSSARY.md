@@ -2947,3 +2947,7 @@ and the sailing word follows once in brackets.
 - **Path marks:** what people have left along a planted island's footpath: a **cairn** beside it now and then and a tall one
   at the view it leads to, a **step log** let in across it where it climbs hard, **laid branches** over a wet place.
 - **Wood voices:** how what grows near you sounds in the wind: leaves hiss, needles sigh, fronds clatter, dry grass whispers.
+- **The cay made**, the **rag**, the **clover knot**, the **lying palm**: the starting island made as a place (`CayPlan`,
+  behind `-cay-made`, off). The **rag** is what is left of the wreck's sail, half an orange sun on it, seen from all over the
+  cay and half way home. The **lying palm** fell and grew up again; the days somebody spent here are cut in it. The **clover knot**
+  is a knot of three loops with one saffron tail, left there by whoever it was; the first landfall's stall is to show it again.

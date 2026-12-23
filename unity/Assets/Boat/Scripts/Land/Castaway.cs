@@ -320,7 +320,7 @@ public class Castaway : MonoBehaviour
 
     void Wakes(float facing)
     {
-        if (plan.cay != null) LandCrew.Mine.Wake(Camp, facing);
+        if (plan.cay != null) LandCrew.Mine.WakeLying(Camp, facing);
         else LandCrew.Mine.Strand(Camp, facing);
     }
 

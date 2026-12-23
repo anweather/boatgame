@@ -22,7 +22,7 @@ public readonly struct CaySolid
 public sealed class CayLaid
 {
     public readonly CayPlan cay;
-    public readonly KitRecipe recipe = new(null, "the cay", BuildingRole.House, true, 0f, 0f, 0);
+    public readonly KitRecipe recipe = KitRecipe.Thing("home", "the cay", 0f, 0f, 1);
     public readonly Grown g;
     public readonly List<CaySolid> solids = new();
     readonly Func<Vector2, float> high;

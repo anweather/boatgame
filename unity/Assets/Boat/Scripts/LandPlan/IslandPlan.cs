@@ -61,7 +61,7 @@ public sealed class IslandPlan
         return paths;
     }
     public TallLand tall;
-    public CayPlan cay;
+    public CayPlan cay { get; private set; }
     public GrownHome Grown { get; private set; }
     public HomePlaces Places { get; private set; }
     public float GridStep { get; private set; }

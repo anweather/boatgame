@@ -55,7 +55,7 @@ public partial class Sailor
 
     public bool Lies => Pose == Rest.Pose.Lying;
 
-    public void Wake(Vector3 where, float facing)
+    public void WakeLying(Vector3 where, float facing)
     {
         Strand(where, facing);
         BodyYaw = facing;

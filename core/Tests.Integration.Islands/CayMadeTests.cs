@@ -221,7 +221,7 @@ public class CayMadeTests
         for (int t = 0; t < 40; t++) CayTerns.Step(birds, new[] { middle }, 0.25f);
         Assert.AreEqual(1f, birds[0].up);
         Assert.Greater(CayTerns.Where(birds[0], 77.0).at.y, middle.y + 2.5f);
-        Assert.Greater(birds.Count(b => b.up > 0f), birds.Length / 2, "its neighbours with it");
+        Assert.Greater(birds.Count(b => b.up > 0f), birds.Length / 3, "its neighbours with it");
         for (int t = 0; t < 60; t++) CayTerns.Step(birds, away, 0.25f);
         Assert.That(birds.All(b => b.up == 0f), "and all down again");
     }

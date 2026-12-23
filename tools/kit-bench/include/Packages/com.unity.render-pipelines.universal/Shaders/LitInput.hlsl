@@ -104,16 +104,6 @@ struct BRDFData
     half roughness2MinusOne;
 };
 
-float3 TransformObjectToWorld(float3 p)
-{
-    return p;
-}
-
-float4 TransformWorldToHClip(float3 p)
-{
-    return mul(unity_MatrixVP, float4(p, 1.0));
-}
-
 uint GetMeshRenderingLayer()
 {
     return (uint)_BenchLayer;
