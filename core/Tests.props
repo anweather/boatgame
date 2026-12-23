@@ -249,6 +249,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/WeatherMapBakeTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/NoonCalmShiftTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/FogDawnShiftTests.cs" Project="sky" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/FogUnderMovedStormsTests.cs" Project="sky" />
     <BoatTest Include="$(Game)Sky/Tests/WeatherKindTests.cs" Project="sky" />
     <BoatTest Include="$(Game)Sky/Tests/WeatherMapBlendTests.cs" Project="sky" />
     <BoatTest Include="$(Game)Sky/Tests/WeatherTests.cs" Project="sky" />
