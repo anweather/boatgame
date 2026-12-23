@@ -429,6 +429,7 @@
     <GameModuleFile Include="$(Game)Sky/FrontSqualls.cs"                                 Module="sky" />
     <GameModuleFile Include="$(Game)Sky/FrontWind.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/GlowLook.cs"                                     Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/GustFront.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/LandAndSeaBreeze.cs"                             Module="sky" />
     <GameModuleFile Include="$(Game)Sky/NightStars.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PaceSettings.cs"                                 Module="sky" />

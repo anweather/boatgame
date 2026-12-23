@@ -67,7 +67,7 @@ public static class AfternoonStorms
     public static float SizeOf(int seed, long c, long j, long day, float dial) =>
         Mathf.Clamp01(Mathf.Lerp(LeastSize, MostSize, Seeded.Storm(seed, c, j, DayKey + day, SaltSize)) * dial);
 
-    public static void Raise(int seed, long i, long c, long j, double clock, PaceSettings pace, float hourShift, float kept, float dial, ref Storms.Site site)
+    public static void Raise(int seed, long i, long c, long j, double clock, PaceSettings pace, float hourShift, float kept, float dial, ref Storms.Site site, WeatherCells.Systems into = null)
     {
         float share = pace[Share];
         if (kept <= 0f || dial <= 0f || share <= 0f) return;
@@ -83,6 +83,7 @@ public static class AfternoonStorms
         float storm = S(StormFrom - Ramp, StormFrom, hour) * S(StormTo + Ramp, StormTo, hour);
         float towers = S(TowersFrom - Ramp, StormFrom - Ramp, hour) * S(GoneBy, StormTo + Ramp, hour);
         float over = (StormTo - StormFrom) / 24f * (float)pace.DaySeconds, u = (hour - StormFrom) / 24f * (float)pace.DaySeconds;
+        if (into != null) GustFront.Lay(into, isle.at + new Vector2((float)((i - c) * Storms.Spacing), 0f), Vector2.zero, size, S(StormTo + Ramp, StormTo, hour), u + GustFront.RunsOutBefore(size, pace[GustFront.Lead], Ramp / 24f * (float)pace.DaySeconds));
         var at = isle.at + new Vector2((float)((i - c) * Storms.Spacing), 0f);
         var disc = new Storms.Disc { at = at, from = at, to = at, size = size, storm = storm, towers = towers };
         float rank = disc.Rank;

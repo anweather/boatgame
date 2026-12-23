@@ -73,6 +73,8 @@ public static class WeatherCells
         public float high, mid, rainSheet, stratus;
         public float spreadDeck, spreadRain, spreadAnvil;
         public float gusty;
+        public float blow, blowSize;
+        public Vector2 blowToward;
 
         public readonly Local Seen
         {
@@ -112,6 +114,8 @@ public static class WeatherCells
         public double weatherTime = double.NaN;
         public float hourShift;
         public StormLine.Laid line;
+        public GustFront.Blow[] blows;
+        public int blowCount;
 
         public void CopyFrom(Systems from)
         {
@@ -132,6 +136,12 @@ public static class WeatherCells
                 if (sites == null || sites.Length != from.sites.Length) sites = new Storms.Site[from.sites.Length];
                 System.Array.Copy(from.sites, sites, sites.Length);
             }
+            if (from.blowCount > 0)
+            {
+                if (blows == null || blows.Length < from.blowCount) blows = new GustFront.Blow[from.blows.Length];
+                System.Array.Copy(from.blows, blows, from.blowCount);
+            }
+            blowCount = from.blowCount;
             siteI0 = from.siteI0;
             siteJ0 = from.siteJ0;
             siteNi = from.siteNi;
@@ -351,7 +361,7 @@ public static class WeatherCells
         into.radius = radius;
         into.ahead = Steering(seed);
         into.right = new Vector2(into.ahead.y, -into.ahead.x);
-        into.siteNi = into.siteNj = 0;
+        into.siteNi = into.siteNj = into.blowCount = 0;
         into.weatherTime = double.NaN;
         var pace = PaceSettings.Default;
         pace[Storms.HomeShare] = 1f;
@@ -365,6 +375,7 @@ public static class WeatherCells
         var l = held;
         float sized = 0f, sizes = 0f;
         Storms.Add(xz, s, ref l, ref sized, ref sizes);
+        GustFront.Add(xz, s, ref l);
         l.size = sized > 1e-4f ? Mathf.Clamp01(sizes / sized) : held.size;
         l.cirrus = Mathf.Clamp01(l.cirrus);
         l.humidity = Mathf.Clamp01(l.humidity);
@@ -481,6 +492,7 @@ public static class WeatherCells
             l.overcast = Mathf.Max(l.overcast, c.storm * c.intensity * Bump(r / 1.3f) * 0.7f);
         }
         Storms.Add(xz, s, ref l, ref sized, ref sizes);
+        GustFront.Add(xz, s, ref l);
         l.size = sized > 1e-4f ? Mathf.Clamp01(sizes / sized) : 0f;
         l.cirrus = Mathf.Clamp01(l.cirrus);
         l.humidity = Mathf.Clamp01(l.humidity);
