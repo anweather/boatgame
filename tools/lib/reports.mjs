@@ -1034,6 +1034,8 @@ export function villageFire(logs) {
   ];
 }
 
+export const FireBehindPatches = 10, FireBehindShare = 0.05;
+
 export function fire(logs) {
   const rowsOf = (text) => new Map(linesOf(text).map((l) => /NET FIRE clock=(\d+) \w+ hash=(\w+) burning=(\d+) sent=(\d+) taken=(\d+) fire=(-?\d+)/.exec(l)).filter(Boolean).map((m) => [m[1], { hash: m[2], burning: +m[3], sent: +m[4], taken: +m[5], fire: +m[6] }]));
   const h = rowsOf(logs.host), j = rowsOf(logs.client);
@@ -1041,15 +1043,17 @@ export function fire(logs) {
   const clocks = [...h.keys()].filter((c) => j.has(c)).sort((a, b) => a - b);
   const burning = clocks.filter((c) => h.get(c).fire >= 0);
   const same = burning.filter((c) => h.get(c).hash === j.get(c).hash).length;
-  const at = (s) => { const c = burning.find((k) => h.get(k).fire >= s); return c ? `${s} s: ${h.get(c).hash === j.get(c).hash ? 'the same' : 'NOT the same, FAIL'} (${h.get(c).burning} burning on the host, ${j.get(c).burning} on the joiner)` : `${s} s: not reached`; };
-  const first = burning[0], last = burning[burning.length - 1];
-  const secs = first && last ? Math.max(1, +last - +first) : 1;
-  const sent = last ? h.get(last).sent - (first ? h.get(first).sent : 0) : 0;
-  const most = Math.max(0, ...burning.map((c) => h.get(c).burning));
   const stepsOf = (text) => new Map(linesOf(text).map((l) => /NET FIRE step=(\d+) \w+ hash=(\w+) burning=(\d+)/.exec(l)).filter(Boolean).map((m) => [m[1], { hash: m[2], burning: +m[3] }]));
   const hs = stepsOf(logs.host), js = stepsOf(logs.client);
   const both = [...hs.keys()].filter((k) => js.has(k) && hs.get(k).burning > 0);
   const agree = both.filter((k) => hs.get(k).hash === js.get(k).hash).length;
+  const aSendBehind = (a, b) => both.length > 0 && agree === both.length && Math.abs(a.burning - b.burning) <= Math.max(FireBehindPatches, FireBehindShare * a.burning);
+  const seen = (a, b) => (a.hash === b.hash ? 'the same' : aSendBehind(a, b) ? 'a send behind' : 'NOT the same, FAIL');
+  const at = (s) => { const c = burning.find((k) => h.get(k).fire >= s); return c ? `${s} s: ${seen(h.get(c), j.get(c))} (${h.get(c).burning} burning on the host, ${j.get(c).burning} on the joiner)` : `${s} s: not reached`; };
+  const first = burning[0], last = burning[burning.length - 1];
+  const secs = first && last ? Math.max(1, +last - +first) : 1;
+  const sent = last ? h.get(last).sent - (first ? h.get(first).sent : 0) : 0;
+  const most = Math.max(0, ...burning.map((c) => h.get(c).burning));
   const near500 = burning.filter((c, i) => i > 0 && h.get(c).burning >= 300 && h.get(c).burning <= 800);
   const rate500 = near500.length ? Math.round(near500.reduce((a, c) => { const i = burning.indexOf(c); return a + h.get(c).sent - h.get(burning[i - 1]).sent; }, 0) / near500.length) : -1;
   return [

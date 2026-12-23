@@ -1123,6 +1123,15 @@ test('a friend\'s ship on a reef far from the host: the same holes and water on 
   assert.equal(fails({ host: '', client: '' }), true, 'nothing happened');
 });
 
+test('a fire on two machines is the same when its patch steps are, though one is a send behind by the clock (X17)', () => {
+  const of = (who, burning, stepHash = 'aa') => [30, 60, 120].flatMap((c) => [`NET FIRE clock=${c} ${who} hash=${who}${c} burning=${burning(c)} sent=${c} taken=${c} fire=${c}`, `NET FIRE step=${c * 4} ${who} hash=${stepHash} burning=${burning(c)}`]).join('\n');
+  const fails = (host, client) => reports.fire({ host, client }).some(reports.failing);
+  const host = of('host', (c) => c * 10);
+  assert.equal(fails(host, of('joiner', (c) => c * 10 - 6)), false, 'a send behind');
+  assert.equal(fails(host, of('joiner', (c) => c * 10, 'bb')), true, 'another hash at the same step');
+  assert.equal(fails(host, of('joiner', (c) => c * 5)), true, 'half the fire');
+});
+
 test('a two-player report line saying the two machines disagree fails the run (B513)', () => {
   const disagree = (lines) => lines.filter((l) => /NOT (the same|as meant|within one|on the host)/.test(l));
   const failsOn = (name, lines, also = /./) => {
