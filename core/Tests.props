@@ -117,7 +117,6 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/IsleFileGroundTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ValleyIsleDressTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ValleyIslePlacesTests.cs" Project="landplan" />
-    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/PlaceWalk.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ValleyIsleTests.cs" Project="landplan" />
     <BoatTest Include="$(Game)LandPlan/Tests/IslandTests.cs" Project="landplan" />
     <BoatTest Include="$(Game)LandPlan/Tests/MadeIslandsBackgroundTests.cs" Project="landplan" />

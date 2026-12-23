@@ -7,14 +7,12 @@ public sealed class MillSails
     public const float Span = 120f, Step = 4f, Starts = 2f, Brakes = 17f, Eases = 3f, Fastest = 11f, TurnsPerWind = 1.1f;
     const int Steps = (int)(Span / Step);
 
-    public delegate Vector2 Wind(double seconds);
-
-    readonly Wind wind;
+    readonly Func<double, Vector2> wind;
     readonly float[] turned = new float[Steps + 1];
     long span = long.MinValue;
     float faces, next;
 
-    public MillSails(Wind wind) => this.wind = wind;
+    public MillSails(Func<double, Vector2> wind) => this.wind = wind;
 
     public static float TurnsAMinute(float blows)
     {

@@ -5,9 +5,7 @@ using UnityEngine;
 // The major sites that are built (#1557, D28): a place by its site's id (SiteTypes), each laid whole and plain by its own maker with its block, all from one seed. A place that is laid into its ground (the mine) is handed the natural ground round its middle, in its own frame and measured from its level (x across, y back from its front); the others stand on a level pad. A new place is a new maker and a row here.
 public static class SitePlaces
 {
-    public delegate void Maker(PlaceMason mason, Func<Vector2, float> ground);
-
-    static readonly Dictionary<string, (Maker make, int seed)> makers = new()
+    static readonly Dictionary<string, (Action<PlaceMason, Func<Vector2, float>> make, int seed)> makers = new()
     {
         { "windmill", (MillPlace.Lay, 1557) },
         { "mine", (MinePlace.Lay, 1558) },
