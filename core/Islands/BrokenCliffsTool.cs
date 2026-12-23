@@ -1,4 +1,4 @@
-// What an island's worst kilometre of cliff costs on one thread (#1660): the plan of the whole island, then every chunk of a kilometre's square of its steepest ground at each grid; and way B, a wall made on the spot from coarser blocks, a size at a time.
+// `islands broken-cliffs <walls> <seed:key>` and `islands wall-making <rock>`: what an island's worst kilometre of cliff costs on one thread (#1660): the plan of the whole island, then every chunk of a kilometre's square of its steepest ground at each grid; and way B, a wall made on the spot from coarser blocks, a size at a time.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -7,7 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 
-public static class Timed
+public static class BrokenCliffsTool
 {
     static RockKind Coarser(RockKind k, float by) => new()
     {
@@ -33,7 +33,7 @@ public static class Timed
         return made;
     }
 
-    public static int Coarse(string rock)
+    public static int Making(string rock)
     {
         foreach (float by in new[] { 1f, 1.5f, 2f, 3f })
         {
@@ -50,8 +50,8 @@ public static class Timed
 
     public static int Run(string walls, string which)
     {
-        var isle = new Isle(which);
-        var set = Baking.Set(walls, isle.Rock);
+        var isle = new BrokenCliffsIsle(which);
+        var set = WallSets.Of(walls, isle.Rock);
         BrokenCliffs Plan() => new(isle.heights, isle.n, isle.step, isle.half, isle.RockSeed, set, isle.kept);
         Plan();
         long before = GC.GetTotalMemory(true);

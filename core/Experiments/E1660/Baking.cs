@@ -1,6 +1,5 @@
 // The set of walls made beforehand (#1660), twelve a rock, made side by side and kept in a file a rock.
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
 
@@ -14,16 +13,14 @@ public static class Baking
         if (File.Exists(path)) return WallSets.Of(folder, rock);
         var kind = RockKind.Of(rock);
         var set = new WallPiece[Each];
-        var clock = Stopwatch.StartNew();
         Parallel.For(0, Each, k =>
         {
-            var one = Stopwatch.StartNew();
             set[k] = WallMaking.Made(kind, 100 + k, out int blocks, out float took);
-            Console.WriteLine($"  {rock} {k}: {blocks} blocks, {took:0} m3 fell, {set[k].Cuts} cuts and {set[k].Leaves} leaves kept, {one.Elapsed.TotalSeconds:0.0} s");
+            Console.WriteLine($"  {rock} {k}: {blocks} blocks, {took:0} m3 fell, {set[k].Cuts} cuts and {set[k].Leaves} leaves kept");
         });
         Directory.CreateDirectory(folder);
         using (var file = File.Create(path)) WallSets.Write(file, set);
-        Console.WriteLine($"{rock}: {new FileInfo(path).Length / 1024} KB in {clock.Elapsed.TotalSeconds:0} s");
+        Console.WriteLine($"{rock}: {new FileInfo(path).Length / 1024} KB");
         return set;
     }
 }

@@ -9,7 +9,7 @@ public sealed class Scene
 {
     const int GroundMark = 0, TreeMark = 1, StoneMark = 2, SkinFrom = 1000;
 
-    public readonly Isle isle;
+    public readonly BrokenCliffsIsle isle;
     public readonly BrokenCliffs broken;
     public readonly RockKind kind;
     public readonly Color tint;
@@ -17,7 +17,7 @@ public sealed class Scene
     public Rays rays;
     public int stones, triangles;
 
-    public Scene(Isle isle, BrokenCliffs broken, RockKind kind)
+    public Scene(BrokenCliffsIsle isle, BrokenCliffs broken, RockKind kind)
     {
         this.isle = isle;
         this.broken = broken;
@@ -190,7 +190,7 @@ public sealed class Scene
         return at.y < 1.3f + 0.7f * broad ? Mix(rock, stain * 0.8f, 0.8f) : rock;
     }
 
-    public static (Vector3 foot, Vector3 face, Vector3 outward, float tall) Face(Isle isle, BrokenCliffs broken)
+    public static (Vector3 foot, Vector3 face, Vector3 outward, float tall) Face(BrokenCliffsIsle isle, BrokenCliffs broken)
     {
         int n = isle.n;
         float most = 0f;
@@ -211,6 +211,10 @@ public sealed class Scene
                 float tall = H(top) - Mathf.Max(0f, H(foot)), sea = 0f;
                 for (int k = 1; k <= 30; k++) if (H(foot + o * (k * 5f)) < 1.5f) sea++;
                 float worth = Mathf.Min(tall, 70f) * (0.3f + sea / 30f) * (H(foot) > -0.5f && H(foot) < 3f ? 1.3f : 1f);
+                if (worth * 2f <= most) continue;
+                bool open = true;
+                for (int k = 3; k <= 20 && open; k++) open = H(foot + o * (k * 50f)) < 1.5f;
+                if (open) worth *= 2f;
                 if (worth <= most) continue;
                 most = worth;
                 best = (new Vector3(foot.x, Mathf.Max(0f, H(foot)), foot.y), new Vector3(top.x, H(top), top.y), new Vector3(o.x, 0f, o.y), tall);

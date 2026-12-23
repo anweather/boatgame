@@ -13,9 +13,18 @@ public static class Held
         return 0;
     }
 
+    public static int Whose(string which)
+    {
+        var isle = new BrokenCliffsIsle(which);
+        foreach (var g in isle.kept.GroupBy(k => (k.whole, k.fades)).OrderByDescending(g => g.Count())) Console.WriteLine($"{g.Count()} rounds of {g.Key.whole:0.0}+{g.Key.fades:0.0}, from {g.Min(k => k.y):0} to {g.Max(k => k.y):0} m up");
+        foreach (var w in isle.shape.ways) Console.WriteLine($"way {w.kind} {w.Length:0} m, half {w.halfWidth}");
+        foreach (var w in isle.sites.sites) Console.WriteLine($"site {w.type.name} round {w.type.radius} at {w.at} {w.height:0} mouths {w.mouths.Count}");
+        return 0;
+    }
+
     static void Of(string walls, string which)
     {
-        var isle = new Isle(which);
+        var isle = new BrokenCliffsIsle(which);
         var of = new BrokenCliffs(isle.heights, isle.n, isle.step, isle.half, isle.RockSeed, WallSets.Of(walls, isle.Rock), isle.kept);
         var seen = new BrokenCliffs.Seen();
         int inHole = 0, off = 0;
@@ -130,7 +139,7 @@ public static class Held
         var up = new float[Wide * Wide];
         Parallel.For(0, Wide, () => new BrokenCliffs.Seen(), (j, state, seen) =>
         {
-            for (int i = 0; i < Wide; i++) up[j * Wide + i] = Mathf.Max(-1f, of.Top(x0 + i * Cell, z0 + j * Cell, seen));
+            for (int i = 0; i < Wide; i++) up[j * Wide + i] = Mathf.Max(0f, of.Top(x0 + i * Cell, z0 + j * Cell, seen));
             return seen;
         }, _ => { });
         int stones = 0;
@@ -192,6 +201,38 @@ public static class Held
             if (stand[k] > middle.y + 9f || i < 8 || j < 8 || i > Wide - 9 || j > Wide - 9) continue;
             all++;
             if (!free[k]) caught++;
+        }
+        var said = new bool[free.Length];
+        for (int from = 0; from < free.Length; from++)
+        {
+            int fi = from % Wide, fj = from / Wide;
+            if (free[from] || said[from] || stand[from] > middle.y + 9f || fi < 8 || fj < 8 || fi > Wide - 9 || fj > Wide - 9) continue;
+            var pit = new List<int> { from };
+            said[from] = true;
+            float rim = float.MaxValue, low = float.MaxValue, was = 0f;
+            bool side = false;
+            for (int at = 0; at < pit.Count; at++)
+            {
+                int k = pit[at];
+                low = Mathf.Min(low, stand[k]);
+                was += of.Drawn(x0 + k % Wide * Cell, z0 + k / Wide * Cell);
+                foreach (int d in new[] { 1, -1, Wide, -Wide })
+                {
+                    int o = k + d;
+                    if (o < 0 || o >= free.Length)
+                    {
+                        side = true;
+                        continue;
+                    }
+                    if (free[o]) rim = Mathf.Min(rim, stand[o]);
+                    else if (!said[o])
+                    {
+                        said[o] = true;
+                        pit.Add(o);
+                    }
+                }
+            }
+            if (pit.Count > 8) Console.WriteLine($"    a pit of {pit.Count * Cell * Cell:0.0} m2 at {x0 + fi * Cell:0.0} {z0 + fj * Cell:0.0}, floor {low:0.0}, lowest way out {rim:0.0}, the ground today {was / pit.Count:0.0}{(side ? ", open at the box's side" : "")}");
         }
         Console.WriteLine($"  by the foot, {stones} big stones: {caught * Cell * Cell:0.0} m2 of {all * Cell * Cell:0} that a body can get into and not out of with a 1 m jump");
     }

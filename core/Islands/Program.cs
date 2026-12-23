@@ -58,6 +58,8 @@ public static class Program
         if (what == "cliff-relief") return CliffReliefTool.Run(args);
         if (what == "forest-cliffs") return ForestCliffsTool.Run(args);
         if (what == "forest-rock") return ForestRockTool.Run(args);
+        if (what == "broken-cliffs") return BrokenCliffsTool.Run(args[1], args[2]);
+        if (what == "wall-making") return BrokenCliffsTool.Making(args[1]);
         if (what == "cave") return CaveTool.Run(args);
         if (what == "evening-door") return EveningDoorTool.Run(args);
         if (what == "fjord-town") return FjordTownTool.Run(args);

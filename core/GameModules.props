@@ -132,6 +132,7 @@
     <GameModuleFile Include="$(Game)LandPlan/RockSkin.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockTree.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkyOpenness.cs"                             Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/SortedLevels.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/VillageGroundMap.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WallMaking.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WallPiece.cs"                               Module="landplan" />

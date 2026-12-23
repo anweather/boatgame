@@ -53,7 +53,7 @@ public sealed class BrokenSkin
         }
         var all = new List<(int, int, int)>();
         foreach (var s in spans)
-            for (int y = Mathf.FloorToInt((s.Value.lo - BrokenCliffs.Reach) / size); y <= Mathf.FloorToInt((s.Value.hi + cell) / size); y++) all.Add((s.Key.x, y, s.Key.z));
+            for (int y = Mathf.FloorToInt((s.Value.lo - BrokenCliffs.CutsTo) / size); y <= Mathf.FloorToInt((s.Value.hi + cell) / size); y++) all.Add((s.Key.x, y, s.Key.z));
         return all;
     }
 

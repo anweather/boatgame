@@ -23,6 +23,14 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
 - **Rock that breaks** (#1661, tried and not yet in play: nothing in the game calls it): `RockKind` (a rock by its numbers), `RockTree`
   (beds and cracks as a tree of cuts, each leaf a convex block), `WornRock`, `RockFalls`, `RockBreaking`, `RockSettling`, `RockSkin`
   (the drawn skin, scars flat), `ConvexRock`, `RockClearance`, `RockNoise`; `docs/research/experiments/1661-cliffs-that-break/`.
+- **Broken cliffs** (#1660, behind `-broken-cliffs`, off; nothing in Unity draws them yet): `BrokenCliffs` (from an island's drawn
+  grid, a set of walls and the kept rounds: the grid's `hole`, rock or air at any place, `Top`), `BrokenSkin` (the skin a chunk at a
+  time at any grid, `FlatFaces` merging it), `CliffStones`, `WallPiece` and `WallSets` (`StreamingAssets/Cliffs/<rock>.walls`),
+  `WallMaking` (makes a wall by the falling), `BrokenCliffsSwitch`. The height map never moves. **Gotchas:** the sums that decide rock or
+  air use only + - x / and square roots, so every machine agrees; keep sines out of them. A change to them changes `KeptDigest` in
+  `core/Tests.Landplan/BrokenCliffsTests`. What is spared: `../MadeIslands/CliffsKept`. Costs:
+  `dotnet run --project core/Islands -c Release -- broken-cliffs <walls> <seed:key>`; pictures and the rest:
+  `docs/research/experiments/1660-cliffs-of-the-islands/`.
 - `IslandPlan`, `IslandSource` (the island maker's islands handed in, `IIslandSource`), `HillPath`, `IslandRocks`,
   `ForestTrees`, `BeachPlants`, `InlandPlants`: the islands and what grows and lies on them
   (`../../../../docs/islands-and-land.md`).

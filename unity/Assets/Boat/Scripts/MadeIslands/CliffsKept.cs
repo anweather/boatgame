@@ -4,7 +4,7 @@ using UnityEngine;
 
 public static class CliffsKept
 {
-    public const float WayBeside = 1.5f, WayFades = 4f, SiteBeside = 2f, SiteFades = 6f, LandingRound = 25f, LandingFades = 12f, TreeRound = 1.3f, TreeFades = 0.6f;
+    public const float WayBeside = 1.5f, WayFades = 4f, SiteBeside = 2f, SiteFades = 6f, SiteMiddle = 6f, GentlestKept = 0.9f, LandingRound = 25f, TreeRound = 1.3f, TreeFades = 0.6f;
 
     public static string RockOf(string biome) => biome switch
     {
@@ -19,10 +19,35 @@ public static class CliffsKept
         var shape = ground.shape;
         float half = ground.reach;
         void Round(Vector2 at, float whole, float fades) => kept.Add(new KeptRound(new Vector3(at.x, ground.Shape(at, out _, out _, out _), at.y), whole, fades));
+        void Flat(Vector2 middle, float round)
+        {
+            for (float z = -round; z <= round; z += step)
+                for (float x = -round; x <= round; x += step)
+                {
+                    var at = middle + new Vector2(x, z);
+                    if (x * x + z * z > round * round || Mathf.Abs(at.x) > half - step || Mathf.Abs(at.y) > half - step) continue;
+                    if (Gentle(at)) Round(at, step * 0.75f, WayFades);
+                }
+        }
+        float High(Vector2 at) => ground.Shape(at, out _, out _, out _);
+        bool Gentle(Vector2 at)
+        {
+            float u = High(at + new Vector2(2f, 0f)) - High(at - new Vector2(2f, 0f)), v = High(at + new Vector2(0f, 2f)) - High(at - new Vector2(0f, 2f));
+            return u * u + v * v < 16f * GentlestKept * GentlestKept;
+        }
         foreach (var w in shape.ways) Line(w.points, w.halfWidth + WayBeside, Round);
         if (sites != null)
-            foreach (var site in sites.sites) Round(site.at, site.type.radius + SiteBeside, SiteFades);
-        foreach (var l in IslandCheck.Landings(shape)) Round(l.shore, LandingRound, LandingFades);
+            foreach (var site in sites.sites)
+            {
+                Flat(site.at, site.type.radius + SiteBeside);
+                Round(site.at, Mathf.Min(site.type.radius + SiteBeside, SiteMiddle), SiteFades);
+                foreach (var mouth in site.mouths) Round(mouth.at, mouth.width + SiteBeside, SiteFades);
+            }
+        foreach (var l in IslandCheck.Landings(shape))
+        {
+            Flat(l.shore, LandingRound);
+            Round(l.shore, SiteMiddle, SiteFades);
+        }
         foreach (var t in trees) Round(t.Local, TreeRound, TreeFades);
         foreach (var p in palms) Round(p.Foot, TreeRound, TreeFades);
         for (int j = 0; j < n; j++)
@@ -30,7 +55,7 @@ public static class CliffsKept
             {
                 var at = new Vector2(i * step - half, j * step - half);
                 var g = MadeGround.GroundOf(ground.GroundAt(at));
-                if (g == IslandGround.Road || g == IslandGround.River || g == IslandGround.Lake || g == IslandGround.Field || (built != null && built(at))) Round(at, step * 0.75f, WayFades);
+                if (g == IslandGround.Road || g == IslandGround.River || g == IslandGround.Lake || g == IslandGround.Field || (built != null && built(at) && Gentle(at))) Round(at, step * 0.75f, WayFades);
             }
         return kept;
     }

@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class Isle
+public sealed class BrokenCliffsIsle
 {
     public readonly int seed, n;
     public readonly float step, half;
@@ -16,6 +16,7 @@ public sealed class Isle
     public readonly List<ForestTrees.Tree> trees = new();
     public readonly List<GrownPalm> palms = new();
     public readonly string name;
+    public readonly IslandSites sites;
 
     static readonly object making = new();
 
@@ -23,11 +24,10 @@ public sealed class Isle
 
     public string Rock => name.Contains("home") ? "chalk" : CliffsKept.RockOf(biome.id);
 
-    public Isle(string which)
+    public BrokenCliffsIsle(string which)
     {
         seed = int.Parse(which.Split(':')[0]);
         string key = which.Split(':')[1];
-        IslandSites sites = null;
         lock (making)
         {
             if (key == "home")

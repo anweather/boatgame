@@ -42,6 +42,7 @@ public static class CommandLine
         new("-bench-views", "measure", "unset: every view"),
         new("-bench-weigh", "measure", "off"),
         new("-bolt-forked", "sky", "off: a bolt one channel wandering sideways, no branches", "#1533"),
+        new("-broken-cliffs", "landplan", "off: every cliff as the height map has it"),
         new("-calm-in", "sky", "unset: the weather's own"),
         new("-cast-aboard", "measure", "off"),
         new("-chance-bag", "world", "off: each sign of a chance moment at its own odds, whatever came before", "#1341"),
