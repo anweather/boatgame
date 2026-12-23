@@ -36,6 +36,12 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
 
 **What is drawn**
 
+- `--storm -300[,600]` the home village so many seconds before a storm's first gust (over 0: after it began), its boats, sail, roofs and doors in
+  that moment's state, and with `--hour` its people at their deeds (`HomeStorm`, #1153).
+- `--weather shower,<seconds>|fog|dry` with `--hour`, the home village: its people living that weather (`VillageDay`), so many seconds since it rains in earnest
+  (`shower,-12` the first drops), its mats, washing and lid as they then are. The sky, the drops and the wetness stay `--rain`, `--rained` and the light's.
+- `--rain now[,x,z]`, `--rained seconds,rain[,dry seconds[,sun,wind]]`, `--clock`, `--lamp-air`, `--wet-lamps`: rain falling and what it has wet
+  (#1110, `docs/design/studies/towns-in-the-rain/`); `node tools/kit-bench/shower.mjs` films a shower coming on.
 - `--reach 400` how far things are drawn at all, in metres; `--whole 75` how far they are drawn whole; `--plain 520` how far plain, their far shapes past
   that (`--whole 0` shows the plain shapes close by, `--whole 0 --plain 0` the far ones).
 - `--thin` the town as it is laid light for play (`TownLight`), its triangles in sight printed. `scenes.mjs` lays the town once for the whole list. Not with `--in` or `--time`.

@@ -36,6 +36,9 @@ Boat.exe -all-new -aboard -start-hour 9
 | The village, 12:00 | walk every way from the dock to each door | houses whole, no broken rock across a way, people at their work | `-home-village-made`, `-people` |
 | Home's dock or fire, a new crew that has talked to nobody | come within six metres of somebody grown with free hands, and look; do nothing, then do it again in a new game with a second player | they raise an open hand to the nearest of you and say in their own words that logs and resin for a canoe are under the cloud that stays; they wait six seconds; raise yours and the talk goes on. Once in a save. The other player sees the hand and hears a hum | `-people`, `-talk` |
 | The village, 17:30 to 21:00 | raise an empty hand to somebody within 5 m, lower it; then to somebody walking | they turn, hum and say a line of their own (Sugon says no; Moralik is wrong about the weather; nothing twice in an evening), the voice clear over the surf at 2.5 m and the surf a little softer while they talk to you, the words stand by the head and are not mirrored or black; they walk on; at dusk they go home at their own pace; lamps | `-talk`, `-people`, `-slow-sun` |
+| The village in a shower: world 1, a new game with no `-start-hour`, the first drops at 19:47 (some ten minutes in), or the eighth day at 09:30 | stand by the fire, then walk to the dock | faces go up, the lid goes on the fire, the mats, washing, fish and flax come in, everybody but one child under a roof within a minute; after it drips, puddles on the ways, the mats down again; nobody through you and nobody through each other; the houses go dark with wet and do not glow | `-village-weather` with `-home-planted`, `-trodden-ground` |
+| The village in fog, a morning hour, `-fog-in 60` | walk to the dock's end | lamps lit by day, somebody with one in the hand, the bell now and then; fire, loom, mallet, crickets and talk behind a wall quieter than the sea | `-village-weather` |
+| The village before a storm, `-storm-in 720` | from the square, from a boat 1 km out, then take a rope of a boat being hauled with an empty hand | the gong, the banded sail over the flame tree, boats up the beach, shutters, every door barred by the first gust, the stall's goods in (with `-trade` the board and its asks stay). Some 690 draws from eleven minutes before until it is mended, 182 on a dry day: time both | `-village-weather`, `-trade` |
 | Famer the net-mender, by day, on his stool | look | an old man, at the stool's height, his hands on the net | `-people` |
 | The same evening, looking west | stand still ten minutes | a slow sunset with no jump and no stripe; the far clouds paler than the near | `-slow-sun`, `-all-looks` |
 | The village's fire, the first evening, 18:36 to 19:57, dry, eight people there | stand within 90 m and wait; the next evening walk off in the middle | they stop chatting, turn to the fire and sing one line, about the sail; then nobody sings for the length of the next, heads go down, and old Neth looks up at you. Half a minute in all, once an evening; walk off and it breaks off. The log says `SONG` | `-song-in-pieces` |
@@ -100,6 +103,7 @@ Read the cost lines with the debug panel open, at each place, with `-all-new` an
 | the whale's lines (`Whales`), and frames a second with her under the raft | half way across | 0.5 ms; as without her |
 | `AshoreAnimals.Put`, `.Ask`, `.Update` | the thorn scrub, all its animals in sight | 1 ms |
 | `Legends.LateUpdate`, and the birds' line | the birds' island while the shadow passes, and before | 1.5 ms; the 240 birds are the dearest part |
+| `VillagePeople.Update`, `VillageWetShown.Update` | the village's fire on a dry day, in a shower, and ten minutes before a storm | as `-people` alone, plus 0.3 ms |
 | `Dinosaurs.Ask`, `.Put`, `.Hunt`, `.LateUpdate` | a stand of the herd's; the dearest look is 162,000 triangles without shadows | 1 ms |
 | `SongInPlay.Update` | the village's fire while they sing; a quay at dusk | 0.5 ms |
 | the start, from the click to the first frame | with and without `-all-new`, and `-all-new -not broken-cliffs` | say all three |
@@ -144,6 +148,9 @@ The board, the stall and the first coin: the list step by step is in `docs/desig
 
 ## In the branch, but nothing to look at yet
 
+- **Behind no switch:** once the great storm that ruins the village begins, it has its new shape for everybody (#1648: its wall, pushes, still eye and second wall). Until it begins the weather is as it was. The weather's settings are
+  60 numbers, not 48: two machines need the same build.
+- The puddles' mirror (`Hidden/Boat/Wet Mirror`) has a shader and no renderer feature yet: puddles shine and do not show the houses.
 - The great storm's hour (`-song-in-pieces`): once a crew has the lines that say where to sail and has stood at the Evening Door, or has the whole song and has been home with it, the storm is given to the
   weather that night. No round of two hours gets there. The village's ruin and the last voyage are rules only: after that storm the village stands as it was.
 - The beach fire, the voice along a deck, the passage hurried from ashore (`-beach-fire`, `-deck-voice`, `-hurry-ashore`): rules only.

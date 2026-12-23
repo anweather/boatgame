@@ -74,9 +74,9 @@ public sealed class HeldShape
 
 public static class PersonThings
 {
-    static readonly Color32 wood = new(133, 97, 66, 255), pale = new(184, 148, 102, 255), dark = new(92, 66, 46, 255), straw = new(196, 160, 92, 255), leaf = new(120, 140, 66, 255), hemp = new(178, 153, 107, 255), clay = new(168, 100, 66, 255), water = new(96, 142, 150, 255), fish = new(164, 172, 170, 255), iron = new(84, 86, 88, 255), food = new(214, 184, 120, 255), shell = new(226, 216, 196, 255), fruit = new(206, 128, 44, 255), ember = new(226, 92, 34, 255), sail = new(206, 188, 150, 255);
+    static readonly Color32 wood = new(133, 97, 66, 255), pale = new(184, 148, 102, 255), dark = new(92, 66, 46, 255), straw = new(196, 160, 92, 255), leaf = new(120, 140, 66, 255), hemp = new(178, 153, 107, 255), clay = new(168, 100, 66, 255), water = new(96, 142, 150, 255), fish = new(164, 172, 170, 255), iron = new(84, 86, 88, 255), food = new(214, 184, 120, 255), shell = new(226, 216, 196, 255), fruit = new(206, 128, 44, 255), ember = new(226, 92, 34, 255), sail = new(206, 188, 150, 255), glow = new(255, 196, 96, 255), flame = new(255, 226, 150, 255);
 
-    public static readonly Color32[] Colours = { wood, pale, dark, straw, leaf, hemp, clay, water, fish, iron, food, shell, fruit, ember, sail };
+    public static readonly Color32[] Colours = { wood, pale, dark, straw, leaf, hemp, clay, water, fish, iron, food, shell, fruit, ember, sail, flame };
 
     static readonly Dictionary<PersonThing, HeldShape> made = new();
 
@@ -97,6 +97,10 @@ public static class PersonThings
         Vector3 up = Vector3.up, right = Vector3.right, ahead = Vector3.forward;
         switch (t)
         {
+            case PersonThing.Lamp:
+                s.Tube(up * -0.02f, up * -0.13f, 0.004f, 0.004f, 5, dark);
+                s.Bowl(up * -0.3f, 0.05f, 0.062f, 0.13f, 8, glow, glow, glow, 0.95f);
+                return s.Tube(up * -0.17f, up * -0.13f, 0.068f, 0.02f, 8, dark);
             case PersonThing.Cup: return s.Bowl(up * -0.06f, 0.038f, 0.048f, 0.135f, 8, straw, dark, water, 0.8f);
             case PersonThing.Plate: return s.Tube(up * 0.008f, up * 0.014f, 0.115f, 0.125f, 8, leaf).Ball(new Vector3(0.02f, 0.025f, 0f), new Vector3(0.05f, 0.022f, 0.035f), food).Ball(new Vector3(-0.045f, 0.022f, 0.025f), new Vector3(0.03f, 0.018f, 0.03f), shell);
             case PersonThing.Basket:
@@ -190,6 +194,20 @@ public static class PersonThings
             case PersonThing.Bundle:
                 s.Ball(Vector3.zero, new Vector3(0.21f, 0.14f, 0.15f), straw, 9).Tube(new Vector3(0f, -0.142f, 0f), new Vector3(0f, 0.142f, 0f), 0.02f, 0.02f, 4, hemp);
                 return s.Ball(up * 0.15f, new Vector3(0.045f, 0.035f, 0.045f), hemp, 6).Tube(new Vector3(-0.07f, 0f, 0f), new Vector3(-0.05f, 0f, 0f), 0.143f, 0.146f, 9, leaf, false, false);
+            case PersonThing.MatRoll:
+                s.Tube(right * -0.26f, right * 0.26f, 0.13f, 0.13f, 7, shell).Tube(right * -0.3f + up * 0.05f, right * 0.22f + up * 0.06f, 0.1f, 0.1f, 6, straw);
+                return s.Tube(right * -0.1f, right * -0.07f, 0.14f, 0.14f, 7, hemp).Tube(right * 0.1f, right * 0.13f, 0.14f, 0.14f, 7, hemp);
+            case PersonThing.Frond:
+                s.Tube(up * -0.5f, up * 1.1f, 0.018f, 0.008f, 4, leaf);
+                for (int i = 0; i < 12; i++)
+                    foreach (float e in new[] { -1f, 1f })
+                    {
+                        Vector3 a = up * (-0.3f + 0.11f * i), b = a + up * 0.07f, tip = a + new Vector3(e * (0.34f - 0.012f * i), 0.18f, -0.06f);
+                        s.Face(a, b, tip, leaf);
+                        s.Face(a, tip, b, leaf);
+                    }
+                return s;
+            case PersonThing.Lantern: return s.Tube(Vector3.zero, up * -0.16f, 0.004f, 0.004f, 3, hemp).Ball(up * -0.29f, new Vector3(0.12f, 0.13f, 0.12f), fruit, 9).Ball(up * -0.27f, new Vector3(0.125f, 0.05f, 0.125f), flame, 9);
             default: return s;
         }
     }
@@ -218,18 +236,22 @@ public static class PersonThings
                 return (Palm(p, 1, 0.044f), Quaternion.FromToRotation(Vector3.ProjectOnPlane(palm, Vector3.right).normalized, Vector3.forward) is var tilt ? Quaternion.Inverse(tilt) : level);
             }
             case PersonThing.Bowl when a.hands is HandJob.BowlUp or HandJob.PassLeft or HandJob.PassRight: return ((p.PalmAt(0) + p.PalmAt(1)) * 0.5f - Vector3.up * 0.03f * k, level);
+            case PersonThing.Lamp: return (Palm(p, 1, 0.012f), level);
             case PersonThing.Plate:
             case PersonThing.Bowl: return (p.PalmAt(0) + Vector3.up * 0.012f * k, level);
             case PersonThing.Basket: return (PersonHands.LapOf(p) + new Vector3(0f, 0.005f, 0.02f) * k, level);
             case PersonThing.Jar: return (p.MarkAt(BodyMark.Crown, 1) - Vector3.up * 0.008f, PersonTurns.Mix(level, p.whole[PersonBones.Head], 0.35f));
             case PersonThing.Gourd:
             case PersonThing.FullBasket:
+            case PersonThing.MatRoll:
             case PersonThing.Nut: return ((p.PalmAt(0) + p.PalmAt(1)) * 0.5f, level);
             case PersonThing.FirePot:
             case PersonThing.BirdBasket:
             case PersonThing.Bundle:
             case PersonThing.Comb: return ((p.PalmAt(0) + p.PalmAt(1)) * 0.5f, level);
             case PersonThing.CookPot: return (p.PalmAt(1), level);
+            case PersonThing.Lantern: return (Palm(p, 1, 0.012f), level);
+            case PersonThing.Frond:
             case PersonThing.Leaf: return ((Palm(p, 0, 0.014f) + Palm(p, 1, 0.014f)) * 0.5f, level);
             case PersonThing.Cord: return (Palm(p, 0, 0.006f), level);
             case PersonThing.Net: return (Vector3.zero, level);

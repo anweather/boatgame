@@ -9,5 +9,7 @@ public static class KitLeaves
         { CityLooks.CrownTop, 0.55f }, { CityLooks.CrownUnder, 0.7f },
     };
 
+    public const float Unset = 0.006f;
+
     public static float Lets(string look) => lets.TryGetValue(look, out float through) ? through : 0f;
 }

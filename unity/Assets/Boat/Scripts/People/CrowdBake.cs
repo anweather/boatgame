@@ -46,17 +46,27 @@ public sealed class CrowdBake
     public CrowdBake(PersonFrame frame, PersonActing acting, IEnumerable<PersonAct> acts = null)
     {
         this.frame = frame;
+        var moved = new Dictionary<(Posture, string, HandJob, float, bool, float), Clip>();
         foreach (var a in acts ?? PersonActs.All)
         {
             if (clips.ContainsKey(a)) continue;
+            var bones = (a.posture, a.move, a.hands, a.seconds, a.once, a.movesSeat);
+            if (moved.TryGetValue(bones, out var same))
+            {
+                clips[a] = same;
+                continue;
+            }
             float seconds = a.once ? acting.SecondsOf(a) + PersonActing.Eases : acting.SecondsOf(a);
             int frames = Mathf.Max(2, Mathf.RoundToInt(seconds * (seconds < Quick ? Rate * 2f : Rate)) + (a.once ? 1 : 0));
-            clips[a] = new Clip(rows, frames, !a.once, seconds);
+            clips[a] = moved[bones] = new Clip(rows, frames, !a.once, seconds);
             rows += frames;
         }
         halves = new ushort[rows * Width * 4];
         var pose = new PersonPose(frame);
+        var laid = new HashSet<int>();
         foreach (var kv in clips)
+        {
+            if (!laid.Add(kv.Value.row)) continue;
             for (int f = 0; f < kv.Value.frames; f++)
             {
                 float t = kv.Value.loops ? f * kv.Value.seconds / kv.Value.frames : f * kv.Value.seconds / (kv.Value.frames - 1);
@@ -70,6 +80,7 @@ public sealed class CrowdBake
                     foreach (float v in new[] { q.x, q.y, q.z, q.w, p.x, p.y, p.z, seated }) halves[at++] = Halved(v);
                 }
             }
+        }
     }
 
     public static ushort Halved(float v) => (ushort)System.BitConverter.ToInt16(System.BitConverter.GetBytes(ToHalf(v)), 0);

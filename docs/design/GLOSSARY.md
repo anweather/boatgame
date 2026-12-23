@@ -615,6 +615,19 @@ and the sailing word follows once in brackets.
   their own island's stuff. A people's **hand** (`HomesHand`) is what its houses, beds, wares and odd things are; the rules that
   lay them are one for all. The **odd thing** is the one a place is remembered by (a tally rib, a promise stone, a crow's nest). Its
   **reason** (`HomesReason`) is why to stop: what it sells, lacks and knows, and one thing to find.
+**A town in the rain** (#1110), its **stuffs**, **rain's roof**, **wet ground** and **wet mirror**
+: What rain does to a town, behind `-towns-in-the-rain` (`docs/design/studies/towns-in-the-rain/`). A **stuff** is what a look is to the rain (thatch, raw wood, stone, mushroom skin): how
+  porous, how smooth when wet (`WetStuff`). The **rain's roof** is the town's depth seen from the rain's side: what lies open to it. The **wet ground** is where water stands and
+  runs (`WetGround`). The **wet mirror** is the step that lays the picture upside down in puddles and wet ways.
+**Storm ready** (#1153), its **deeds**, the **storm sail**, **fronds and trunks** and **high and dry**
+: The home village's state by the seconds to the next storm (`HomeStorm`). It is made of deeds (`HomeStormDeeds`), each one person's, at a place, for so
+  many seconds before the first gust, and undone after. The storm sail is the great sail in broad bands of black and white let down over the flame tree: up, come home; down, it is too late.
+  Fronds and trunks are the palm fronds and banana trunks laid on the roofs to hold them. A boat is high and dry where the storm's sea does not come.
+**The village's weather** (`-village-weather`), its **sky**, a **shower**'s **first drops**, the **fog watch**, the **lid** and a **lent hand**
+: A village's people living their own day's weather (`VillageDay`). Its sky (`VillageSky`) is the day's showers and fogs read ahead from the
+  seed, the same on every machine. At the first drops people look up; by the time it rains in earnest they go under a roof (`VillageRain`). The
+  fog watch (`VillageFog`) is whoever stands at the landing's end with a lamp, by day, while the fog is thick. The lid keeps the rain off the
+  fire. A lent hand (`HomeStormGrips`) is a player's hand on a rope or a canoe's side while the village hauls its boats before a storm.
 
 **The home village as made** (2026-12-23), its **flame tree**, **home light**, **canoe gate**, **sail walk**, **sail house**, **Net Lane**, **children's green** and **look-out**
 : The starting village drawn anew on its own plan (`IslandMaker/City/HomeVillage/`, ground key `home-village`; `docs/design/studies/home-village-made/`).
@@ -2877,6 +2890,12 @@ and the sailing word follows once in brackets.
 : What the people of one great city wear: a **wardrobe** is its seven or eight **outfits** (one for a trade or an age: cut,
   colours, hat, feet, what hangs at the belt and what is carried), in `wardrobes.json` of #149's figures. The **rare colour** is the
   one few there wear. **Blown** is the shape of a skirt, a cape or a plume in a wind from the front, as **seated** is its shape on a seat.
+**Making way**: **aside**, **behind**, a **sign**, the **way's ground** (#149)
+: What a town's people do for a player who comes near (`PeopleMakeWay`), worked out by each machine for its own eye and laid over the
+  clock's place for them. **Aside** is how far they have stepped off their way; **behind** is how many seconds they are late on it, having
+  waited, and they walk a little faster until they are not. A **sign** is what they show of having seen you (a glance, a nod, a look back,
+  a hand on a child's head, a lamp lifted, a call), a few at a time in a whole place (`WaySigns`). The **way's ground** is where they can
+  stand to do it: the town's ground in small squares, each knowing how far the nearest wall or edge is (`WayGround`).
 
 **Village works**
 : The ladder of six things home builds when a crew pays coins and goods into them, each after the one below (K27,

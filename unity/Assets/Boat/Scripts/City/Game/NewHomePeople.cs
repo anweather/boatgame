@@ -17,6 +17,8 @@ public sealed class NewHomePeople : VillagePeople
     float time, began = float.NaN;
     int line;
 
+    protected override bool Weathers => false;
+
     protected override bool Wanted => play != null && CommandLine.Has(PeoplePicked.Flag);
 
     protected override bool Talks => false;
@@ -42,7 +44,7 @@ public sealed class NewHomePeople : VillagePeople
         RisingDeeds.TryRead(play.Deeds.Text, out deeds);
     }
 
-    protected override LiveVillage Living(int world, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names) => new NewHomeAlive(play.Laid.Plan, deeds, dawn, EveningDoorPlace.Centre, people, frames, (float)(PeopleSettings.Default.daySeconds / 24.0));
+    protected override LiveVillage Living(int world, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names, HomeStormDue due) => new NewHomeAlive(play.Laid.Plan, deeds, dawn, EveningDoorPlace.Centre, people, frames, (float)(PeopleSettings.Default.daySeconds / 24.0));
 
     protected override void Before(LiveVillage village, float t)
     {

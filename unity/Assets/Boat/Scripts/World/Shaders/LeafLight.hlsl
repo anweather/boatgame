@@ -16,7 +16,7 @@ static const float LeafGapCell = 0.6, LeafGapLeast = 0.06, LeafGapMost = 0.36, L
 
 bool LeafLit()
 {
-#if defined(LEAF_LIT) || defined(GROUND_NEW) || defined(GROUND_LEGEND)
+#if defined(LEAF_LIT) || defined(KIT_LEAF) || defined(KIT_WET) || defined(GROUND_NEW) || defined(GROUND_LEGEND)
     return _LeafLight.x > 0.0;
 #else
     return false;

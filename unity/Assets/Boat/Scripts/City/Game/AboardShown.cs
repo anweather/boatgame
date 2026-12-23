@@ -37,6 +37,8 @@ public sealed class AboardShown : VillagePeople
         }
     }
 
+    protected override bool Weathers => false;
+
     protected override bool Wanted => base.Wanted && Now != null;
 
     protected override bool Talks => false;
@@ -47,7 +49,7 @@ public sealed class AboardShown : VillagePeople
 
     protected override List<CrowdLevel> LevelsOf(IReadOnlyList<float> far) => AboardCost.Levels(far);
 
-    protected override LiveVillage Living(int seed, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names)
+    protected override LiveVillage Living(int seed, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names, HomeStormDue due)
     {
         if (kept != null && keptSeed == seed) return kept;
         var made = new AboardAlive(people, frames, null, seed, (float)(TalkSettings.Default.daySeconds / 24.0));

@@ -82,6 +82,14 @@ not wired to anything yet. `node tools/sound/sound.mjs song` makes the pieces to
 table; `core/Tests.Sound/SongTests`, `StormHeardTests`. What each is, costs and lacks:
 `../../../../../docs/research/sound/song-and-storm/README.md`.
 
+**A town's own sounds, -town-sound (off by default; never compiled by Unity yet):** `TownSound` plays what `TownHearing` says
+is heard, at most twelve, from the town's plain file and clips (`Assets/Resources/TownSound/`, public-domain recordings, credits
+in `SoundParts/CREDITS.md`), while whoever lays the town has handed over its rooms and caps (`TownHeard.Here`,
+`CapTownInWorld`). `TownHearing` is plain and has a twin in the browser (`tools/walk-page/page/sound.js`): change both, then
+`node tools/sound/town.mjs twin cap-landing`; `core/Tests.Sound/TownHearingTests` holds them together. What sounds, where and
+when, and how to make it again: `../../../../../docs/design/cities/cap/sound.md`.
+The home village is heard the same way (`-village-weather`): its list is written by `City/Game/HomeVillageHeard`, its three loops by `tools/sound/home-village.py`; rain takes a loop down by its `wet`.
+
 ## As a module (R25)
 
 - **Is:** `Boat.Sound` (R22): every sound, the voices, the sea's, the deeds', the world's, under water. Not the ears'
