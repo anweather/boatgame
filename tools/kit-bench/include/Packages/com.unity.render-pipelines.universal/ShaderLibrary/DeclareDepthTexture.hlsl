@@ -7,6 +7,7 @@ SamplerState sampler_PointClamp;
 float4 _ZBufferParams;
 float4 _BenchForward;
 float4x4 _BenchFromClip;
+#undef UNITY_MATRIX_I_VP
 #define UNITY_MATRIX_I_VP _BenchFromClip
 #define UNITY_SPACE_TRANSFORMS_INCLUDED
 
@@ -21,16 +22,13 @@ float LinearEyeDepth(float raw, float4 params)
     return 1.0 / raw;
 }
 
-float3 ComputeWorldSpacePosition(float2 uv, float raw, float4x4 back)
+float3 BenchWorldPosition(float2 uv, float raw, float4x4 back)
 {
     float4 far = mul(back, float4(uv * 2.0 - 1.0, 0.5, 1.0));
     float3 ray = normalize(far.xyz / far.w - _WorldSpaceCameraPos);
     return _WorldSpaceCameraPos + ray / (raw * max(dot(ray, _BenchForward.xyz), 0.05));
 }
 
-float4 TransformWorldToHClip(float3 p)
-{
-    return mul(unity_MatrixVP, float4(p, 1.0));
-}
+#define ComputeWorldSpacePosition BenchWorldPosition
 
 #endif

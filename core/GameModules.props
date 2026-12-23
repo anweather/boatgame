@@ -1190,6 +1190,7 @@
     <GameModuleFile Include="$(Game)City/Game/HomePosts.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeStormComes.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeStormFolk.cs"                           Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/HomeStormGrips.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeVillageAlive.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeVillageHeard.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeVillageLaid.cs"                         Module="city" />

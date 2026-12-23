@@ -66,6 +66,7 @@ public sealed class Scene : IScene
         public float cut = float.NaN, rock, time = float.NaN;
         public bool water = true, hovers, thin, trodden;
         public HomeStorm storm = HomeStorm.Calm;
+        public HomeVillageAlive lived;
         public float rain = -1f;
         public Vector3 fall = Vector3.down;
         public readonly List<PlacePerson> figures = new();
@@ -463,7 +464,7 @@ public sealed class Scene : IScene
 
     void Inhabited(Vector3 from, Vector2 eye, float reach, bool rains)
     {
-        folk = FolkLaid.Of(ask.key, ask.hour, ask.seconds, from, ask.storm);
+        folk = FolkLaid.Of(ask.key, ask.hour, ask.seconds, from, ask.storm, ask.lived);
         if (folk != null)
             foreach (var (lantern, frame) in folk.lanterns)
             {

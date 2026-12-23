@@ -86,7 +86,7 @@ public static class Program
         return 0;
     }
 
-    static object Said(WetWeather w) => new { w.spots, w.soak, w.film, w.pool, w.steam, drying = w.Drying };
+    static object Said(WetWeather w) => new { ground = VillageWet.Ground(w) is var g ? new[] { g.x, g.y, g.z } : null, w.spots, w.soak, w.film, w.pool, w.steam, drying = w.Drying };
 
     static int Wetting(float[] fallen)
     {
@@ -142,6 +142,12 @@ public static class Program
         {
             var f = storm.Split(',').Select(Number).ToArray();
             ask.storm = HomeVillageMade.Storm = new HomeStorm(f[0], f.Length > 1 ? f[1] : 600f);
+        }
+        if (set["weather"].FirstOrDefault() is { } weather)
+        {
+            ask.lived = FolkLaid.Living(HomeVillageMade.Plan, ask.hour, ask.storm, weather);
+            float t = ask.hour * ask.lived.secondsAnHour;
+            if (!ask.storm.Any) HomeVillageMade.Storm = HomeStorm.Shower(id => ask.lived.weather.Put(id, t));
         }
         ask.hovers = set["hovers"].Any();
         ask.thin = set["thin"].Any();

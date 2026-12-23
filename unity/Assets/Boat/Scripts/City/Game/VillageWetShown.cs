@@ -21,6 +21,7 @@ public sealed class VillageWetShown : MonoBehaviour
     RenderTexture roof;
     Vector2 from;
     float next;
+    Matrix4x4 into;
     bool laid, shown;
     static VillageWetShown here;
 
@@ -43,7 +44,7 @@ public sealed class VillageWetShown : MonoBehaviour
     {
         if (here != this) return;
         here = null;
-        shown = false;
+        shown = laid = false;
         TroddenLook.Wet = Vector3.zero;
         if (RainyTowns.On) TownRain.Hide();
     }
@@ -89,6 +90,7 @@ public sealed class VillageWetShown : MonoBehaviour
     bool Laid()
     {
         if (laid) return true;
+        if (water != null) return LaidOut();
         if (puddling == null)
         {
             var (of, round) = (height, middle);
@@ -108,11 +110,17 @@ public sealed class VillageWetShown : MonoBehaviour
             return false;
         }
         water = TownRain.Picture(puddling.Result, Size);
-        TownRain.Lay(water, from, Cell * Size, RoofSeen(out var into), into, Vector3.down * FallSpeed);
+        RoofSeen();
+        return LaidOut();
+    }
+
+    bool LaidOut()
+    {
+        TownRain.Lay(water, from, Cell * Size, roof, into, Vector3.down * FallSpeed);
         return laid = true;
     }
 
-    RenderTexture RoofSeen(out Matrix4x4 into)
+    void RoofSeen()
     {
         roof = new RenderTexture(RoofSize, RoofSize, 32, RenderTextureFormat.Depth) { name = "The village from the rain's side", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
         var go = new GameObject("The rain's side") { hideFlags = HideFlags.DontSave };
@@ -133,7 +141,6 @@ public sealed class VillageWetShown : MonoBehaviour
         into = half * project * cam.worldToCameraMatrix;
         cam.targetTexture = null;
         Destroy(go);
-        return roof;
     }
 
     readonly List<(Vector3 at, float size, Color light)> near = new();

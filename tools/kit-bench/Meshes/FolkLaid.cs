@@ -55,13 +55,26 @@ public sealed class FolkLaid
         return new Vector2((i % Side + 0.5f) / Side, (i / Side + 0.5f) / Side);
     }
 
-    public static FolkLaid Of(string key, float hour, float[] seconds, Vector3 eye, HomeStorm storm = null) => key == HomeVillageMade.Key ? Home(HomeVillageMade.Plan, hour, seconds, eye, storm ?? HomeStorm.Calm) : null;
+    public static FolkLaid Of(string key, float hour, float[] seconds, Vector3 eye, HomeStorm storm = null, HomeVillageAlive lived = null) => key == HomeVillageMade.Key ? Home(lived ?? Living(HomeVillageMade.Plan, hour, storm ?? HomeStorm.Calm, null), hour, seconds, eye) : null;
 
-    static FolkLaid Home(HomeVillagePlan plan, float hour, float[] seconds, Vector3 eye, HomeStorm storm)
+    public static float ShowerFor(string asked) => asked == null || !asked.StartsWith("shower") ? float.NaN : float.Parse(asked.Split(',')[1], System.Globalization.CultureInfo.InvariantCulture);
+
+    public static HomeVillageAlive Living(HomeVillagePlan plan, float hour, HomeStorm storm, string weather)
     {
         var crowd = HomeVillageAlive.Crowd(TalkTowns.Home(plan, null), plan);
-        float secondsAnHour = (float)(crowd.folk.settings.daySeconds / 24.0);
-        var alive = HomeVillageAlive.Of(plan, crowd, Rows, Frames, 3, null, storm.Any ? new HomeStormDue(hour * secondsAnHour - storm.since, storm.lasts, true) : null);
+        float secondsAnHour = (float)(crowd.folk.settings.daySeconds / 24.0), t = hour * secondsAnHour;
+        var alive = HomeVillageAlive.Of(plan, crowd, Rows, Frames, 3, null, storm.Any ? new HomeStormDue(t - storm.since, storm.lasts, true) : null);
+        if (weather == null) return alive;
+        float since = ShowerFor(weather);
+        var sky = weather == "fog" ? new VillageSky().WithFog(0f, 24f * secondsAnHour) : float.IsNaN(since) ? new VillageSky() : VillageSky.Shower((t - since - 25f, t - since, t - since + ShowerLasts));
+        VillageDay.Lay(alive, sky, alive.WaysGround());
+        return alive;
+    }
+
+    public const float ShowerLasts = 140f;
+
+    static FolkLaid Home(HomeVillageAlive alive, float hour, float[] seconds, Vector3 eye)
+    {
         var laid = new FolkLaid();
         laid.Lay(alive.life, hour * alive.secondsAnHour, seconds, eye, i => HomeCast.All[i].hat && hour < 17f);
         return laid;

@@ -59,7 +59,7 @@ public sealed class VillageFog : VillageLaying
             Resume(r, day);
             return;
         }
-        var holds = Stands(watch.at, watch.heading, "fog watch", null, 0.6f, "holding a lamp", "shading the eyes", "a hand to the ear");
+        var holds = Stands(watch.at, watch.heading, "fog watch", null, 1f, "holding a lamp");
         var bells = watch.bell is { } bell ? Stands(watch.at, (Flat(bell) - watch.at).normalized, "fog bell", null, 1f, "striking the gong") : null;
         while (r.t < to)
         {

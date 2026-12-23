@@ -34,6 +34,8 @@ public sealed class NearVillageShown : MonoBehaviour
     Light fireLight;
     ParticleSystem flames, licks;
     NearPeople people;
+    Transform lid;
+    float nextHiss;
 
     public bool Ready => made != null && !pending && seen.Any && laid >= made.solids.Count;
 
@@ -86,6 +88,9 @@ public sealed class NearVillageShown : MonoBehaviour
         people.plan = made.plan;
         people.at = new Vector2(at.x, at.z);
         go.SetActive(true);
+        if (!VillageDay.On) return;
+        var (plan, off) = (made.plan, people.at);
+        VillageWetShown.Begin(transform, Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed, plan.site.middle + off, (x, z) => plan.Ground(new Vector2(x, z) - off), System.Array.Empty<(Vector3, float)>());
     }
 
     void Posts()
@@ -243,12 +248,15 @@ public sealed class NearVillageShown : MonoBehaviour
         var home = Village.Instance;
         if (home == null || home.FlameMaterial == null) return;
         if (fireLight == null) (fireLight, flames, licks) = home.GatheringFire(transform, transform.position + made.fire + Vector3.up * 0.25f, FireSize);
+        float covered = people != null && people.Now?.weather is { } sky ? sky.Put(HomeStorm.Fire, people.Time) : 0f;
+        Lid(covered);
         bool lit = home.Lit;
         fireLight.enabled = lit;
         foreach (var ps in new[] { flames, licks })
         {
-            if (ps == null || lit == ps.isEmitting) continue;
-            if (lit) ps.Play();
+            bool open = lit && covered < 0.5f;
+            if (ps == null || open == ps.isEmitting) continue;
+            if (open) ps.Play();
             else ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
         Village.FireHeldElsewhere = drawn.gameObject.activeSelf;
@@ -258,9 +266,29 @@ public sealed class NearVillageShown : MonoBehaviour
             return;
         }
         var how = BonfireLight.WholeGathering;
-        fireLight.intensity = FireSize * how.bright * VillageLights.Flicker((float)(GameClock.Now % 1000.0), 5);
-        FireLights.Hold(FireLights.VillageFire, fireLight.transform.position, how.reach * Mathf.Sqrt(FireSize), fireLight.color, FireSize * how.bright, how.wide);
+        float glow = Mathf.Lerp(1f, Village.LidGlow, covered);
+        fireLight.intensity = glow * FireSize * how.bright * VillageLights.Flicker((float)(GameClock.Now % 1000.0), 5);
+        FireLights.Hold(FireLights.VillageFire, fireLight.transform.position, how.reach * Mathf.Sqrt(FireSize), fireLight.color, glow * FireSize * how.bright, how.wide);
         FireLights.ShadowFrom(FireLights.VillageFire, fireLight);
+    }
+
+    void Lid(float covered)
+    {
+        if (covered <= 0.5f)
+        {
+            if (lid != null) lid.gameObject.SetActive(false);
+            return;
+        }
+        if (lid == null)
+        {
+            var mesh = KitMesh.Made();
+            mesh.Add(HomeVillageWorks.LidOver(made.fire), Vector3.zero, Quaternion.identity);
+            lid = KitDrawn.Draw(drawn, "The fire's lid", mesh, false);
+        }
+        lid.gameObject.SetActive(true);
+        if (!people.Now.weather.sky.Wet(people.Time) || !GameClock.Reached(nextHiss)) return;
+        nextHiss = GameClock.Next(HomeVillageWeatherShown.HissEvery);
+        Sounds.Once("Fire: hiss", transform.position + made.fire, 0.35f, 1f, 1.5f, 22f);
     }
 
     void OnDestroy()

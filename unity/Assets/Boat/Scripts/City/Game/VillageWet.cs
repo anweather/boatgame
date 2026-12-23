@@ -4,7 +4,7 @@ using UnityEngine;
 // How wet a village is at a moment of the world's clock (-village-weather), for its ground, its thatch and its drips: the rain that has fallen on it walked forward in whole steps from the weather where it stands (WetWeather), with the air as the game's own weather has it there. Whoever comes late works out what everybody sees; plain, so a worker makes it.
 public sealed class VillageWet
 {
-    public const float WindFull = 8f, StartsAfter = 3600f;
+    public const float TroddenHolds = 1.45f, WindFull = 8f, StartsAfter = 3600f;
 
     readonly int seed;
     readonly Vector2 at;
@@ -43,5 +43,5 @@ public sealed class VillageWet
         return now;
     }
 
-    public static Vector3 Ground(WetWeather w) => new(w.soak, w.pool, w.rain > WetWeather.LeastRain ? 0f : Mathf.Clamp01(1f - w.film) * w.soak);
+    public static Vector3 Ground(WetWeather w) => new(w.soak, Mathf.Min(1f, w.pool * TroddenHolds), w.rain > WetWeather.LeastRain ? 0f : Mathf.Clamp01(1f - w.film) * w.soak);
 }

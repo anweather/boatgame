@@ -193,7 +193,8 @@ public sealed class HomeVillageWorks : VillageLayer
         float level = H(0f, 0f);
         bool covered = storm.Put(HomeStorm.Fire) > 0.5f;
         HomeParts.Fire(r, new Vector3(0f, level, 0f), 1.7f, 3, !covered);
-        if (covered) Covered(r, new Vector3(0f, level, 0f));
+        if (covered && storm.Any) Covered(r, new Vector3(0f, level, 0f));
+        else if (covered) Lidded(r, new Vector3(0f, level, 0f));
         foreach (float s in new[] { -1f, 1f }) HomeParts.Bar(r, CityLooks.TreeBark, new Vector3(s * 1.05f, level - 0.1f, 0.1f), new Vector3(s * 0.95f, level + 1.35f, 0f), 0.08f);
         HomeParts.Bar(r, CityLooks.TreeBark, new Vector3(-1.15f, level + 1.32f, 0f), new Vector3(1.15f, level + 1.32f, 0f), 0.07f);
         for (int k = 0; k < 5; k++) if (Out(HomeStorm.FishRacks, k, 5)) StiltParts.Fish(r, new Vector3(-0.64f + 0.32f * k, level + 1.3f, 0f), k % 3 == 1 ? 0.5f : 0.4f, 6f * (k % 3) - 6f, k % 2 == 0 ? CityLooks.Stockfish : CityLooks.Smoked);
@@ -272,10 +273,13 @@ public sealed class HomeVillageWorks : VillageLayer
         return w.all[0];
     }
 
-    public static (KitRecipe recipe, Vector3 corner, float turn) TheLid(HomeVillagePlan plan)
+    public static (KitRecipe recipe, Vector3 corner, float turn) TheLid(HomeVillagePlan plan, bool ashes = false)
     {
         var w = new HomeVillageWorks(plan, null);
-        w.Covered(w.New("the fire's lid"), new Vector3(0f, w.H(0f, 0f), 0f));
+        var r = w.New("the fire's lid");
+        var at = new Vector3(0f, w.H(0f, 0f), 0f);
+        if (ashes) w.Covered(r, at);
+        else Lidded(r, at);
         return w.all[0];
     }
 
@@ -610,6 +614,24 @@ public sealed class HomeVillageWorks : VillageLayer
         Post(r, G(7.6f, 6.6f), 2.3f, new Vector3(-1f, 0f, -0.4f), 16);
         Post(r, G(9.4f, -19.2f), 2.2f, new Vector3(0.5f, 0f, 1f), 17);
         Post(r, G(13.2f, 27.6f), 2.3f, new Vector3(1f, 0f, 0.3f), 18);
+    }
+
+    public static KitRecipe LidOver(Vector3 at)
+    {
+        var r = new KitRecipe("plain", "the fire's lid", BuildingRole.Street, true, 0f, 0f, 1);
+        Lidded(r, at);
+        return r;
+    }
+
+    static void Lidded(KitRecipe r, Vector3 at)
+    {
+        r.Add(SolidShape.Dome, CityLooks.Ember, at + Vector3.up * 0.08f, new Vector3(1.22f, 0.3f, 1.22f), Quaternion.identity);
+        r.Glow(SolidShape.Round, CityLooks.Ember, at + Vector3.up * 0.3f, Vector3.one * 0.3f, Quaternion.identity);
+        r.Add(SolidShape.Smooth, CityLooks.Clay, at + Vector3.up * 0.47f, new Vector3(1.84f, 0.07f, 1.84f), Quaternion.identity);
+        r.Add(SolidShape.Dome, CityLooks.Clay, at + Vector3.up * 0.49f, new Vector3(1.72f, 0.36f, 1.72f), Quaternion.identity);
+        r.Add(SolidShape.Smooth, CityLooks.Soot, at + Vector3.up * 0.835f, new Vector3(0.34f, 0.04f, 0.34f), Quaternion.identity);
+        foreach (float s in new[] { -1f, 1f }) HomeParts.Bar(r, CityLooks.TreeBark, at + new Vector3(s * 0.2f, 0.8f, 0f), at + new Vector3(s * 0.2f, 1f, 0f), 0.06f);
+        HomeParts.Bar(r, CityLooks.TreeBark, at + new Vector3(-0.3f, 1f, 0f), at + new Vector3(0.3f, 1f, 0f), 0.07f);
     }
 
     void Covered(KitRecipe r, Vector3 at)

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The home village in parts by what the weather does to them (-village-weather): the few of its pieces and houses that a shower or a storm changes (mats taken in, washing down, walls shut, trunks on the roofs), found by making the village in the states it can be in and seeing which recipes differ, so that all the rest stays drawn once as it always was; and one part made in a state. Plain, so what changes is counted without Unity.
+// The home village in parts by what the weather does to them (-village-weather): the few of its pieces and houses that a shower or a storm changes (mats taken in, washing down, walls shut, trunks on the roofs), found by making the village in the states it can be in and seeing which recipes differ, so that all the rest stays drawn once as it always was: what a shower changes (showers) stands by itself always, what only a storm does (the others of changes) from the word of one until it is mended; and one part made in a state. Plain, so what changes is counted without Unity.
 public sealed class HomeVillageParts
 {
     public struct Part
@@ -21,7 +21,7 @@ public sealed class HomeVillageParts
     public static readonly HashSet<string> TakenIn = new() { HomeStorm.Fire, HomeStorm.Mats, HomeStorm.Washing, HomeStorm.FlaxHung, HomeStorm.FishRacks };
 
     readonly HomeVillagePlan plan;
-    public readonly HashSet<string> changes = new();
+    public readonly HashSet<string> changes = new(), showers = new();
 
     public HomeVillageParts(HomeVillagePlan plan, bool storms)
     {
@@ -36,8 +36,11 @@ public sealed class HomeVillageParts
                 if (!then.TryGetValue(kv.Key, out long sum) || sum != kv.Value) changes.Add(kv.Key);
             foreach (var key in then.Keys)
                 if (!calm.ContainsKey(key)) changes.Add(key);
+            if (!state.Any) showers.UnionWith(changes);
         }
     }
+
+    public HashSet<string> Apart(HomeStorm state) => state.Any ? changes : showers;
 
     public static bool Moves(string key) => key.StartsWith("a boat before the storm") || key.StartsWith("the storm sail");
 
@@ -91,6 +94,18 @@ public sealed class HomeVillageParts
         var said = new System.Text.StringBuilder();
         foreach (string id in HomeStorm.Ids) said.Append((char)('a' + Mathf.FloorToInt(state.Put(id) * 12f + 1e-3f)));
         said.Append(state.Any ? 's' : 'c').Append(state.Fallen > 0f ? 'f' : 'n');
+        return said.ToString();
+    }
+
+    public static string Shaped(HomeVillagePlan plan, HomeStorm state)
+    {
+        var said = new System.Text.StringBuilder().Append(Mathf.RoundToInt(state.Raised * 30f));
+        var boats = HomeStormBoats.Of(plan);
+        for (int k = 0; k < boats.Ways.Count; k++)
+        {
+            var b = boats.At(state, k);
+            said.Append(b.rigged ? 'r' : 's').Append(b.tied ? 't' : 'l').Append(Mathf.RoundToInt(b.roll / 6f)).Append(b.moves ? '>' : '.');
+        }
         return said.ToString();
     }
 

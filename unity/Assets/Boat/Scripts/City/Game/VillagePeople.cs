@@ -23,7 +23,9 @@ public class VillagePeople : MonoBehaviour
     public static (LiveVillage alive, float t) Home { get; private set; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Forget() => Home = default;
+    static void Forget() => (Home, Says) = (default, null);
+
+    public static System.Action<int, string> Says { get; private set; }
 
     protected virtual bool IsHome => true;
 
@@ -184,7 +186,7 @@ public class VillagePeople : MonoBehaviour
 
     void Storms(double world, int day)
     {
-        if (!VillageDay.On || !IsHome) return;
+        if (!VillageDay.On || !IsHome || !HomeVillageLaid.Made) return;
         if (asking is { IsCompleted: true })
         {
             if (asking.Exception != null) Debug.LogException(asking.Exception);
@@ -300,7 +302,11 @@ public class VillagePeople : MonoBehaviour
         var eye = cam.transform.position;
         float t = made.alive.SecondsAt(Hour(world));
         Before(made.alive, t);
-        if (IsHome) Home = (made.alive, t);
+        if (IsHome)
+        {
+            Home = (made.alive, t);
+            Says = made.talk == null ? null : (who, words) => made.talk.Aside(who, words, t, eye);
+        }
         Storms(world, day);
         Everybody(eye, t);
         if (made.talk != null && made.alive.weather != null)

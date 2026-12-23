@@ -18,7 +18,7 @@ public static class HomeVillageMadeShown
             if (child.name == "Hut") Bare(child);
         HomeVillageMade.Hand(() => plan, null);
         var made = HomeVillageMade.Settlement(plan);
-        KitMesh homes = KitMesh.Made(), between = KitMesh.Made(), stops = KitMesh.Made(), far = new(), farTree = new() { plain = true };
+        KitMesh homes = KitMesh.Made(), between = KitMesh.Made(), stops = KitMesh.Made(), waits = KitMesh.Made(), waitsAndStops = KitMesh.Made(), far = new(), farTree = new() { plain = true };
         var lamps = new List<(Vector3, float)>();
         void Lit(KitRecipe recipe, Vector3 corner, Quaternion way)
         {
@@ -26,15 +26,15 @@ public static class HomeVillageMadeShown
                 if (g.look == CityLooks.Glow) lamps.Add((corner + way * g.at, g.size.x));
         }
         var parts = VillageDay.On ? new HomeVillageParts(plan, true) : null;
+        KitMesh Of(string key, bool stopping, KitMesh usual) => parts == null || !parts.changes.Contains(key) ? stopping ? stops : usual : parts.showers.Contains(key) ? null : stopping ? waitsAndStops : waits;
         var times = new Dictionary<string, int>();
         foreach (var b in made.buildings)
         {
-            bool changes = parts != null && parts.changes.Contains("house " + b.seed);
             var recipe = SettlementKinds.Make(b, CottageDress.Below(b, (x, z) => plan.Ground(new Vector2(x, z))));
             var at = CottageDress.Corner(b);
             var corner = new Vector3(at.x, b.floor, at.y);
             var way = Quaternion.Euler(0f, b.Turn, 0f);
-            if (!changes) (b.kit == HomeVillageKit.Sails ? stops : homes).Add(recipe, corner, way, b.mirrored);
+            Of("house " + b.seed, b.kit == HomeVillageKit.Sails, homes)?.Add(recipe, corner, way, b.mirrored);
             if (b.seed < 0 || !plan.huts[b.seed].Round) far.AddBlock(recipe, corner, way, b.mirrored);
             Lit(recipe, corner, way);
         }
@@ -44,7 +44,7 @@ public static class HomeVillageMadeShown
             times[recipe.type] = nth + 1;
             if (KeptByTheVillage.Contains(recipe.type)) continue;
             var way = Quaternion.Euler(0f, turn, 0f);
-            if (parts == null || !parts.changes.Contains(recipe.type + " " + nth)) (Stopping.Contains(recipe.type) ? stops : between).Add(recipe, corner, way);
+            Of(recipe.type + " " + nth, Stopping.Contains(recipe.type), between)?.Add(recipe, corner, way);
             if (recipe.type == TheTree) farTree.Add(recipe, corner, way);
             else if (recipe.block.Count > 0) far.AddBlock(recipe, corner, way);
             Lit(recipe, corner, way);
@@ -57,7 +57,8 @@ public static class HomeVillageMadeShown
         KitDrawn.Draw(root, "The tree, the gate, the sail walk and the sail house", stops, true);
         if (parts != null)
         {
-            HomeVillageWeatherShown.Begin(root, plan, parts);
+            HomeVillageWeatherShown.Begin(root, plan, parts, KitDrawn.Draw(root, "What only a storm changes", waits, false), KitDrawn.Draw(root, "What only a storm changes, and stops one", waitsAndStops, true));
+            HomeStormHands.Begin(root, plan);
             VillageWetShown.Begin(root, plan.site.seed, plan.site.middle, (x, z) => plan.Ground(new Vector2(x, z)), lamps);
         }
         foreach (var skin in far.skins) Farther(farther, skin);

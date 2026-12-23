@@ -301,7 +301,7 @@ function drawn(o, folder) {
   const trodden = kit.scene?.trodden;
   if (trodden) texture('trodden', { width: trodden.width, height: trodden.height, mips: 1, data: Float32Array.from(readFileSync(join(folder, 'trodden.rgba')), (v) => v / 255) }, 'clamp', 'linear');
   const ground = {
-    _BenchGround: [trodden ? 1 : 0, kit.scene?.water ?? 0, kit.scene?.gleams ? 1 : 0, 0], _TroddenRect: trodden?.rect ?? [0, 0, 1, 1], _TroddenWet: [o.wet, o.wet, o.wet ? 0.35 : 0, trodden ? 1 : 0],
+    _BenchGround: [trodden ? 1 : 0, kit.scene?.water ?? 0, kit.scene?.gleams ? 1 : 0, 0], _TroddenRect: trodden?.rect ?? [0, 0, 1, 1], _TroddenWet: wetNow?.ground ? [...wetNow.ground, trodden ? 1 : 0] : [o.wet, o.wet, o.wet ? 0.35 : 0, trodden ? 1 : 0],
     ...Object.fromEntries(['earth', 'sand', 'stone'].map((n) => [`_Trodden${n[0].toUpperCase()}${n.slice(1)}`, [...(trodden?.[n] ?? [0, 0, 0]).map(linear), 1]])),
   };
   const steady = {
@@ -503,6 +503,7 @@ const usage = `usage, from the repository's root:
        [--skies 48[,gain[,metres[,share]]] (the sky's light by that many shadows: a court, a lane, a doorway as dark as they are; the share of it given to rooms, 0 without, for a white hall; the game has none of it)] [--bounce r,g,b,share (what the ground throws back, and its share where no sky is seen)]
        [--rain now[,x,z] (0 to 1 falling at this moment, and the wind that slants it in m/s)] [--rained seconds,rain[,dry seconds[,sun,wind]] (what it has rained before: WetWeather says how wet all is)] [--clock seconds (the drops' moment)] [--lamp-air 0.05 (soft balls of light round the lamps)] [--wet-lamps 1 (how strong the lamps shine in what is wet)]
        [--storm since[,lasts] (the home village so many seconds from a storm's first gust, before it as -300, and how long it blows)]
+       [--weather shower,20 | fog | dry (the home village's people living that weather, -village-weather: so many seconds since it rains in earnest, before it as shower,-15; its mats and washing as they then are)]
        [--trodden (the ground as -trodden-ground draws it: Paths/Shaders/TroddenGround.hlsl over the painting, and what lies loose)]
        [--wet 0.8 (after rain, the older look: the whole ground alike)] [--snow 0.8 (falling, and lying where the sun, set overhead, falls)] [--ripple 1 (small waves on water laid flat)] [--sea r,g,b,r,g,b,metres (shallow, deep, how far down it clears)] [--size] [--fov] [--sun] and the rest of the light
   node tools/kit-bench/bench.mjs beside <ours.png> <kept picture> <out.png> [--part left,top,right,bottom] [--kept-part left,top,right,bottom]
@@ -538,6 +539,9 @@ export function sceneOptions(args) {
   if (sunIn >= 0) rest.splice(sunIn, 1);
   const storm = numbers('storm', null, 1, 2);
   if (storm) asked.storm = storm.join(',');
+  const weather = taken('weather');
+  if (weather !== undefined && (!/^(shower,-?[\d.]+|fog|dry)$/.test(weather) || said === undefined)) throw new Error(`--weather is shower,<seconds since it rains in earnest>, fog or dry, with an --hour\n${usage}`);
+  if (weather) asked.weather = weather;
   if (within) asked.in = within;
   if (cut) asked.cut = cut[0];
   if (rock) asked.rock = rock[0];

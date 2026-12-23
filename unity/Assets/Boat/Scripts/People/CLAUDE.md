@@ -53,7 +53,8 @@ Behind `-people-make-way`; the study, its film and what a builder does next: `do
   town changes); the home village's is made at the start on a worker (`City/Game/TownWayGround`).
 - **Prove a change:** `dotnet test core/Tests.People` (`PeopleMakeWayTests`, `WayBodyTests`), `MakeWayWalksTests` in `core/Tests.Integration.Islands` (500 walks, 30 s);
   `make-way walks 100 caps` lists what went wrong and when, `make-way one caps <seed> <person>` follows one person through it.
-- **Gotcha:** the clock itself walks some people through each other and through a few things; near a player they part, farther off they do not.
+- **Gotcha:** the clock itself walks some people through each other and through a few things; near a player they part, farther off they do not,
+  but in a village with `-village-weather`: there `NoneThrough.Settle` parts them in the day itself (a bend, a wait, a step aside, 0.5 m between any two), all but a child in a lap.
 
 ## Across machines
 

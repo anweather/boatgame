@@ -178,6 +178,8 @@ public class VillageWeatherTests
         {
             all++;
             if (v.life.people.Any(p => v.life.Now(p, t) is { seen: true, walks: false } n && n.stay.post.place is "fog watch" or "fog bell")) held++;
+            foreach (var p in v.life.people)
+                if (v.life.Now(p, t) is { seen: true, walks: false } on && on.stay.post?.place == "fog watch") Assert.AreEqual(PersonThing.Lantern, on.act.thing, "the lamp is in the hand all through the watch");
         }
         Assert.Greater(held, all * 0.8f);
         if (which == "home 1") Assert.Greater(day.fog.strokes.Count, 8, "the bell is struck now and then");
@@ -202,6 +204,33 @@ public class VillageWeatherTests
         for (float t = comes - 575f; t < comes - 100f; t += 5f) Assert.Greater(due.At(t).Raised, 0.9f, "the great sail is up while a raft a kilometre out can still come in");
         var wrong = InOneAnother(v);
         Assert.IsEmpty(wrong, string.Join("\n", wrong.Take(12)));
+    }
+
+    [Test]
+    public void AHandCanBeLentAtEveryBoatWhileItIsHauledAndAtNoneOnceTheStormBlows([Values(1, 2)] int seed)
+    {
+        var due = new HomeStormDue(700f, 600f, true);
+        var v = (HomeVillageAlive)Village("home " + seed, due);
+        var boats = new HashSet<int>();
+        int near = 0, all = 0;
+        for (float t = 90f; t < 700f; t += 1f)
+            foreach (var g in HomeStormGrips.Of(v.plan, due.At(t)))
+            {
+                boats.Add(g.boat);
+                Assert.GreaterOrEqual(g.who, 0, "somebody is at it");
+                var by = v.life.Now(v.life.people[g.who], t);
+                Assert.IsTrue(by.seen, $"{by.act?.name}");
+                float off = new Vector2(by.at.x - g.at.x, by.at.z - g.at.z).magnitude;
+                Assert.Less(off, 7f, $"{v.life.people[g.who].name} is at the boat {g.boat} at {t:0}");
+                all++;
+                if (off < 2.6f) near++;
+                var eye = g.at + new Vector3(0.6f, 0.7f, 0.6f);
+                Assert.AreEqual(g.Key, HomeStormGrips.Taken(new[] { g }, eye, (g.at - eye).normalized, 0.6f)?.Key);
+                Assert.IsNull(HomeStormGrips.Taken(new[] { g }, eye, (eye - g.at).normalized, 0.6f), "not behind one's back");
+            }
+        Assert.GreaterOrEqual(boats.Count, 5);
+        Assert.Greater(near, all * 0.8f, "but at a sharp corner");
+        for (float t = 700f; t < 1300f; t += 5f) Assert.IsEmpty(HomeStormGrips.Of(v.plan, due.At(t)));
     }
 
     [Test]

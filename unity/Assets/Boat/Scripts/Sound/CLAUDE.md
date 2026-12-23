@@ -79,6 +79,7 @@ in `SoundParts/CREDITS.md`), while whoever lays the town has handed over its roo
 `CapTownInWorld`). `TownHearing` is plain and has a twin in the browser (`tools/walk-page/page/sound.js`): change both, then
 `node tools/sound/town.mjs twin cap-landing`; `core/Tests.Sound/TownHearingTests` holds them together. What sounds, where and
 when, and how to make it again: `../../../../../docs/design/cities/cap/sound.md`.
+The home village is heard the same way (`-village-weather`): its list is written by `City/Game/HomeVillageHeard`, its three loops by `tools/sound/home-village.py`; rain takes a loop down by its `wet`.
 
 ## As a module (R25)
 
