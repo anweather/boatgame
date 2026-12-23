@@ -117,7 +117,7 @@ public static class SaltQuarter
             var b = new SettlementBuilding(at, front, wide, deep, float.IsNaN(floor) ? Land + SaltQuarterKit.Under : floor, eaves, rise, SaltParts.Block, SaltParts.Sand, brine, false, Mathf.Abs(seed), house, VillageWalling.Limewash, kit, mirrored);
             p.buildings.Add((b, way, people < 0 ? SaltRooms.People(b) : people));
         }
-        void Court(string way, float x, float z, Vector2 front, float wide, float deep, string use, string name, Standing standing, bool tall, float tower, bool mirrored = false, bool brine = false) => Put(SaltQuarterKit.House, way, new(x, z), front, wide, deep, use, name, standing, -1, tall ? 6f : 3.3f, tower, mirrored, brine);
+        void Court(string way, float x, float z, Vector2 front, float wide, float deep, string use, string name, Standing standing, bool tall, float tower, bool mirrored = false, bool brine = false) => Put(SaltQuarterKit.House, way, new(x, z), front, wide, deep, use, name, standing, -1, tall ? 6f : 3.3f, tower * 1.18f, mirrored, brine);
         Vector2 e = Vector2.right, w = Vector2.left, n = Vector2.up, s = Vector2.down;
         Court(White, 235f, 165.2f, e, 11f, 12.4f, "gate keeper", "the gate keeper's", Standing.Middle, false, 8.6f, true);
         Court(White, 235f, 176.4f, e, 11f, 12.4f, "lamp maker", "the lamp maker's", Standing.High, true, 11.2f);
@@ -139,7 +139,7 @@ public static class SaltQuarter
         Court(Mirror, 282.6f, 203f, n, 12.2f, 13.6f, "barge captain", "the barge captain's", Standing.High, true, 11.8f, true);
         Court(Mirror, 294.8f, 203f, n, 11.6f, 13.6f, "crystal grower", "the crystal master's", Standing.High, false, 10.8f);
         Court(Mirror, 306.8f, 203f, n, 11.8f, 13.6f, "chief weigher", "the old weigher's", Standing.High, true, 12.6f, true);
-        void Market_(float x, float z, Vector2 front, float wide, float deep, string use, string name, bool tall, float tower, bool mirrored = false) => Put(SaltQuarterKit.Shop, Market, new(x, z), front, wide, deep, use, name, Standing.Middle, use == SaltQuarterKit.Inn ? 4 : -1, tall ? 6f : 3.3f, tower, mirrored);
+        void Market_(float x, float z, Vector2 front, float wide, float deep, string use, string name, bool tall, float tower, bool mirrored = false) => Put(SaltQuarterKit.Shop, Market, new(x, z), front, wide, deep, use, name, Standing.Middle, use == SaltQuarterKit.Inn ? 4 : -1, tall ? 6f : 3.3f, tower * 1.15f, mirrored);
         Market_(253.4f, 203f, n, 16.4f, 14.4f, SaltQuarterKit.Inn, "the inn", true, 12f);
         Market_(225f, 214f, e, 9.6f, 12.8f, SaltQuarterKit.Dyer, "the dyer's", false, 8.8f);
         Market_(225f, 223.8f, e, 9.6f, 12.8f, SaltQuarterKit.Salter, "the salter's", true, 11.6f, true);
@@ -153,7 +153,7 @@ public static class SaltQuarter
         Put(SaltQuarterKit.Works, Smoke, new(170f, 308.2f), s, 9.4f, 13f, SaltQuarterKit.Boiling, "the boiling house", Standing.Low, 0, 1.9f, 4f, brine: true);
         Put(SaltQuarterKit.Works, Smoke, new(188.4f, 309f), s, 10.6f, 10.6f, SaltQuarterKit.GlassHouse, "the glass house", Standing.Middle, 0, 2.6f, 5f);
         Put(SaltQuarterKit.Works, Loading, new(347f, 261.4f), s, 11.4f, 16.4f, SaltQuarterKit.Barn, "the salt barn", Standing.Middle, 0, 7f, 1f);
-        Put(SaltQuarterKit.Gate, GatePass, new(240f, 149.8f), s, 17f, 8f, SaltQuarterKit.SeaGate, "the sea gate", Standing.High, 1, 10.6f, 17.4f, floor: l + 0.16f);
+        Put(SaltQuarterKit.Gate, GatePass, new(240f, 149.8f), s, 17f, 8f, SaltQuarterKit.SeaGate, "the sea gate", Standing.High, 1, 10.6f, 19.6f, floor: l + 0.16f);
         Put(SaltQuarterKit.Gate, Foot, new(279f, 380.4f), s, 9f, 5.4f, SaltQuarterKit.LandGate, "the land gate", Standing.Middle, 0, 6f, 10.6f);
         Put(SaltQuarterKit.Cistern, Market, new(SaltGround.Dome.x, SaltGround.Dome.y - 5.6f), s, 11.2f, 11.2f, "cistern", "the sweet cistern", Standing.High, 0, 3.1f, 6f);
         Put(SaltQuarterKit.Store, Sky, new(331f, 226f), w, SaltStore.Wide, SaltStore.Deep, "store", "the great salt store", Standing.High, 0, SaltStore.One, 30f);

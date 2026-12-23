@@ -176,7 +176,7 @@ public sealed class Scene
                 {
                     if (!Laid(i, j)) continue;
                     float x = (i + 0.5f) * step, z = (j + 0.5f) * step;
-                    bool flats = ground.Palette.wet.g <= ground.Palette.wet.r && ground.Height(x, z) < ground.Water + 0.7f;
+                    bool flats = ground.Key == SaltQuarter.Key || ground.Palette.wet.g <= ground.Palette.wet.r && ground.Height(x, z) < ground.Water + 0.7f;
                     float jog = flats ? 0f : Mathf.Min(0.45f, step * 1.5f);
                     var c = ground.Palette.Of(TestGrounds.LookAt(ground, x + jog * TestGround.Hash(i, j, 9105), z + jog * TestGround.Hash(i, j, 9107)));
                     float grain = 1f + 0.1f * TestGround.Noise(x / 3f, z / 3f, 9101) + 0.08f * TestGround.Noise(x / 0.35f, z / 0.35f, 9102) + (flats ? 0.012f : 0.05f) * TestGround.Hash(i, j, 9103);

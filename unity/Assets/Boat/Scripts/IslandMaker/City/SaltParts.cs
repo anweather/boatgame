@@ -169,9 +169,8 @@ public static class SaltParts
             r.Window(mid - half, mid + half);
             r.Glow(SolidShape.Box, CityLooks.Glow, mid, half * 1.84f, Quaternion.identity);
             var bars = new Shape(r, GrownShown.Whole);
-            foreach (float at in new[] { -0.5f, 0f, 0.5f })
-                bars.Brick(GreyPalm, mid + way * (at * h.wide * 0.94f) + outward * 0.02f, way, Vector3.up, outward, 0.045f, h.high * (at == 0f || !h.Arched ? 1f : 0.7f), 0.03f);
-            bars.Brick(GreyPalm, mid + outward * 0.02f, way, Vector3.up, outward, h.wide, 0.045f, 0.03f);
+            bars.Brick(GreyPalm, mid + outward * 0.02f, way, Vector3.up, outward, 0.03f, h.high, 0.02f);
+            foreach (float at in new[] { -0.22f, 0.12f }) bars.Brick(GreyPalm, mid + Vector3.up * (at * h.high) + outward * 0.02f, way, Vector3.up, outward, h.wide, 0.03f, 0.02f);
         }
         bool Clear(float u, float y, float wide, float high)
         {
@@ -369,11 +368,21 @@ public static class SaltParts
     public static void Drum(KitRecipe r, Vector3 at, float reach, float y0, float y1, float thick, string look, string inside, int sides, params (float angle, float wide, float high, float spring, float sill)[] doors)
     {
         var s = new Shape(r);
-        int n = sides * 4;
         Vector3 Way(float a) => new(Mathf.Sin(a), 0f, -Mathf.Cos(a));
+        var cuts = new SortedSet<float>();
+        foreach (var (angle, wide, _, _, _) in doors)
+            for (int i = 0; i <= 8; i++) cuts.Add(Mathf.Repeat(angle * Mathf.Deg2Rad + (i / 4f - 1f) * wide * 0.5f / reach, 2f * Mathf.PI));
+        for (int i = 0; i < sides * 4; i++)
+        {
+            float at_ = 2f * Mathf.PI * i / (sides * 4);
+            if (Array.Exists(doors, d => Mathf.Abs(Mathf.DeltaAngle(d.angle, at_ * Mathf.Rad2Deg)) * Mathf.Deg2Rad < d.wide * 0.5f / reach + 0.02f)) continue;
+            cuts.Add(at_);
+        }
+        var turns = new List<float>(cuts);
+        int n = turns.Count;
         for (int i = 0; i < n; i++)
         {
-            float a = 2f * Mathf.PI * i / n, b = 2f * Mathf.PI * (i + 1f) / n, m = (a + b) * 0.5f;
+            float a = turns[i], b = i + 1 < n ? turns[i + 1] : turns[0] + 2f * Mathf.PI, m = (a + b) * 0.5f;
             float ya = y0, yb = y0;
             void Solid(float ta, float tb)
             {
@@ -383,7 +392,7 @@ public static class SaltParts
             }
             foreach (var (angle, wide, high, spring, sill) in doors)
             {
-                float half = wide * 0.5f / reach, da = Mathf.DeltaAngle(angle, a * Mathf.Rad2Deg) * Mathf.Deg2Rad, db = Mathf.DeltaAngle(angle, b * Mathf.Rad2Deg) * Mathf.Deg2Rad, dm = (da + db) * 0.5f;
+                float half = wide * 0.5f / reach, dm = Mathf.DeltaAngle(angle, m * Mathf.Rad2Deg) * Mathf.Deg2Rad, da = dm - (b - a) * 0.5f, db = dm + (b - a) * 0.5f;
                 if (Mathf.Abs(dm) > half) continue;
                 var h = new Hole(0f, y0 + sill, wide, high, spring);
                 Solid(y0 + sill, y0 + sill);
@@ -391,9 +400,8 @@ public static class SaltParts
                 yb = h.Top(db * reach);
                 s.Quad(Pillar, at + Way(a) * reach + Vector3.up * ya, at + Way(b) * reach + Vector3.up * yb, at + Way(b) * (reach - thick) + Vector3.up * yb, at + Way(a) * (reach - thick) + Vector3.up * ya, Vector3.down);
                 if (sill > 0.01f) s.Quad(Pillar, at + Way(a) * reach + Vector3.up * (y0 + sill), at + Way(b) * reach + Vector3.up * (y0 + sill), at + Way(b) * (reach - thick) + Vector3.up * (y0 + sill), at + Way(a) * (reach - thick) + Vector3.up * (y0 + sill), Vector3.up);
-                float step = 2f * Mathf.PI / n;
-                if (Mathf.Abs(dm - step) > half) s.Quad(Pillar, at + Way(a) * reach + Vector3.up * (y0 + sill), at + Way(a) * (reach - thick) + Vector3.up * (y0 + sill), at + Way(a) * (reach - thick) + Vector3.up * ya, at + Way(a) * reach + Vector3.up * ya, Way(m + 1.57f));
-                if (Mathf.Abs(dm + step) > half) s.Quad(Pillar, at + Way(b) * reach + Vector3.up * (y0 + sill), at + Way(b) * (reach - thick) + Vector3.up * (y0 + sill), at + Way(b) * (reach - thick) + Vector3.up * yb, at + Way(b) * reach + Vector3.up * yb, Way(m - 1.57f));
+                if (da < -half + 0.002f) s.Quad(Pillar, at + Way(a) * reach + Vector3.up * (y0 + sill), at + Way(a) * (reach - thick) + Vector3.up * (y0 + sill), at + Way(a) * (reach - thick) + Vector3.up * ya, at + Way(a) * reach + Vector3.up * ya, Way(m + 1.57f));
+                if (db > half - 0.002f) s.Quad(Pillar, at + Way(b) * reach + Vector3.up * (y0 + sill), at + Way(b) * (reach - thick) + Vector3.up * (y0 + sill), at + Way(b) * (reach - thick) + Vector3.up * yb, at + Way(b) * reach + Vector3.up * yb, Way(m - 1.57f));
             }
             Solid(y1, y1);
             s.Quad(Pillar, at + Way(a) * reach + Vector3.up * y1, at + Way(b) * reach + Vector3.up * y1, at + Way(b) * (reach - thick) + Vector3.up * y1, at + Way(a) * (reach - thick) + Vector3.up * y1, Vector3.up);
@@ -548,8 +556,10 @@ public static class SaltParts
     {
         var s = new Shape(r);
         var a = Vector3.Cross(Vector3.up, outward);
-        s.Brick(Blue, at, a, Vector3.up, outward, size, size, 0.035f);
-        s.Brick(Pillar, at + outward * 0.03f + Vector3.down * (size * 0.1f), a, Vector3.up, outward, size * 0.42f, size * 0.3f, 0.015f);
+        s.Brick(Blue, at, a, Vector3.up, outward, size, size * 1.25f, 0.03f);
+        s.Brick(Blue, at + Vector3.up * (size * 0.8f), a, Vector3.up, outward, size * 0.55f, size * 0.34f, 0.028f);
+        s.Brick(Pillar, at + outward * 0.028f + Vector3.down * (size * 0.2f), a, Vector3.up, outward, size * 0.34f, size * 0.4f, 0.01f);
+        s.Brick(Pillar, at + outward * 0.028f + Vector3.up * (size * 0.18f), a, Vector3.up, outward, size * 0.13f, size * 0.36f, 0.01f);
     }
 }
 

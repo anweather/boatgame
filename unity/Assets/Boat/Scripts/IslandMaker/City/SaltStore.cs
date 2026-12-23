@@ -5,7 +5,7 @@ using HoleKind = SaltParts.HoleKind;
 // The great salt store of the white city (docs/design/studies/city-from-ground/quarters/salt/kinds.md): a stepped white hill of cut salt 44 m square, its stairs worn by baskets, and on it a wind tower four times any house's, which is open from top to bottom: the light falls down it 30 m into the hall under the steps, on to the heap that is the city's year. The hall is roofed by stepping each course in over the last, for salt will not span. One climbs outside, terrace by terrace, then round the inside of the shaft to the look-out.
 public static class SaltStore
 {
-    public const float Wide = 44f, Deep = 47f, Out = 2.6f, One = 6.2f, Two = 11.8f, Three = 17f, LookOut = 29.4f, Top = 36f;
+    public const float Wide = 44f, Deep = 47f, Out = 2.6f, One = 6.2f, Two = 11.8f, Three = 17f, LookOut = 33.6f, Top = 42f;
     public const float HalfOne = 22f, HalfTwo = 16.8f, HalfThree = 11.6f, HalfTower = 4.6f, HeapReach = 8.4f, HeapHigh = 5.6f;
     const string Block = SaltParts.Block, Pillar = SaltParts.Pillar, Sand = SaltParts.Sand, Old = SaltParts.Old, Rose = SaltParts.Rose, Palm = SaltParts.Palm, Grey = SaltParts.GreyPalm, DeepPink = SaltParts.Deep;
 
@@ -262,13 +262,13 @@ public static class SaltStore
 
     static void Tower(KitRecipe r, Vector3 c, int seed)
     {
-        float half = HalfTower, t = 0.55f, sill = LookOut + 1.05f, head = Top - 1.3f, wide = 1.12f, size = 2f * (half - t);
+        float half = HalfTower, t = 0.55f, sill = LookOut + 0.95f, head = Top - 1.5f, wide = 1.12f, size = 2f * (half - t);
         for (int side = 0; side < 4; side++)
         {
             var (o, a) = Sides[side];
             var f = new SaltWalling { seed = seed + 60 + side, thick = t, batter = 0f, crust = 0.3f, proud = 0.05f };
             if (side == 0) f.With(new Hole(1.16f, Three, 1.02f, 2.5f, 1.6f));
-            for (int k = 0; k < 3; k++) f.With(new Hole(half, Three + 4.6f + 2.4f * k, 0.36f, 1.3f, 0.7f));
+            for (int k = 0; k < 3; k++) f.With(new Hole(half, Three + 4.9f + 3.2f * k, 0.36f, 1.3f, 0.7f));
             SaltParts.Wall(r, c + o * half - a * half, c + o * half + a * half, Three, sill, o, f);
             r.Begin(KitPart.Tower, Block);
             foreach (float u in new[] { -half + 0.45f, -half / 3f, half / 3f, half - 0.45f })
@@ -286,11 +286,20 @@ public static class SaltStore
             r.Box(Pillar, c + V(-g, y, -half + 0.3f), c + V(-half + 0.3f, y + 0.35f, half - 0.3f));
             r.Box(Pillar, c + V(half - 0.3f, y, -half + 0.3f), c + V(g, y + 0.35f, half - 0.3f));
         }
-        r.Box(Sand, c + V(-half, head + 0.35f, -half), c + V(half, head + 0.6f, half));
-        r.Box(Block, c + V(-half + 0.5f, head + 0.6f, -half + 0.5f), c + V(half - 0.5f, Top, half - 0.5f));
-        r.Add(SolidShape.Cone, Pillar, c + Vector3.up * (Top + 1.1f), V(1.5f, 2.2f, 1.5f), Quaternion.identity);
-        SaltParts.Lantern(r, c + Vector3.up * (LookOut + 3f), 1.1f, true);
-        r.Glow(SolidShape.Round, CityLooks.Glow, c + Vector3.up * (LookOut + 3f), Vector3.one * 1.8f, Quaternion.identity);
+        float eye = half - 1.75f;
+        foreach (var (g, y0, y1, look) in new[] { (half, head + 0.35f, head + 0.62f, Sand), (half - 0.45f, head + 0.62f, Top, Block), (half - 0.3f, Top, Top + 0.22f, Pillar) })
+        {
+            r.Box(look, c + V(-g, y0, -g), c + V(g, y1, -eye));
+            r.Box(look, c + V(-g, y0, eye), c + V(g, y1, g));
+            r.Box(look, c + V(-g, y0, -eye), c + V(-eye, y1, eye));
+            r.Box(look, c + V(eye, y0, -eye), c + V(g, y1, eye));
+        }
+        foreach (float x in new[] { -1f, 1f })
+            foreach (float z in new[] { -1f, 1f }) r.Add(SolidShape.Pyramid, Pillar, c + V(x * (half - 0.8f), Top + 1.1f, z * (half - 0.8f)), V(0.9f, 1.8f, 0.9f), Quaternion.identity);
+        foreach (float z in new[] { -0.75f, 0.75f }) SaltParts.Bar(r, Palm, c + V(-half + 0.4f, Top - 0.5f, z), c + V(half - 0.4f, Top - 0.5f, z), 0.18f);
+        SaltParts.Bar(r, CityLooks.Rope, c + Vector3.up * (Top - 0.5f), c + Vector3.up * (LookOut + 4.2f), 0.05f);
+        SaltParts.Lantern(r, c + Vector3.up * (LookOut + 3.4f), 1.1f, false);
+        r.Glow(SolidShape.Round, CityLooks.Glow, c + Vector3.up * (LookOut + 3.4f), Vector3.one * 1.8f, Quaternion.identity);
         float x0 = c.x - half + t, z0 = c.z - half + t;
         r.Begin(KitPart.Floor, Sand);
         void Ring(float y, bool gap)

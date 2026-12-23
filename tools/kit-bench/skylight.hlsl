@@ -25,7 +25,7 @@ Placed BenchPlaced(Varyings input)
 {
     Placed o;
     o.place = float4(input.positionWS, 1.0);
-    o.facing = float4(normalize(input.normalWS), 1.0);
+    o.facing = float4(normalize(input.normalWS), _BenchSkyLit.x);
     return o;
 }
 

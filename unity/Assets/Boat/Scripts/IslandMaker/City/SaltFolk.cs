@@ -64,6 +64,9 @@ public static class SaltFolk
         yield return O(246.4f, l, 213.4f, 90f, Pose.Carry, "from the cistern");
         yield return O(250f, l, 210.6f, 200f, Pose.Sit, "sits by the inn");
         yield return O(259.6f, l, 226f, 90f, Pose.Stand, "looks over the brine");
+        foreach (var (x, z, turn, pose) in new[] { (232.2f, 212.4f, -80f, Pose.Stand), (235.4f, 216.8f, 190f, Pose.Stand), (236.6f, 216.2f, 200f, Pose.Carry), (233.4f, 226f, 10f, Pose.Bend), (248.4f, 229.4f, 20f, Pose.Stand), (252.6f, 230.6f, 10f, Pose.Stand), (243.6f, 215f, 180f, Pose.Walk), (256.6f, 235f, 80f, Pose.Carry), (229.4f, 221.6f, 170f, Pose.Walk) }) yield return O(x, l, z, turn, pose, "at market");
+        foreach (var (x, z, turn, pose) in new[] { (240.4f, 212f, 100f, Pose.Stand), (241.6f, 211.4f, -80f, Pose.Stand), (246f, 217f, 140f, Pose.Walk), (239f, 227f, 40f, Pose.Stand), (252.6f, 208.8f, 180f, Pose.Sit), (255.4f, 208.4f, 160f, Pose.Stand), (256.6f, 207.6f, -90f, Pose.Stand), (234f, 221f, 90f, Pose.Walk), (243f, 235f, 200f, Pose.Walk), (260.4f, 218f, 100f, Pose.Stand), (260.8f, 219.4f, 80f, Pose.Stand) }) yield return O(x, l, z, turn, pose, "the evening market", Hour.Late);
+        foreach (var (x, z, turn, pose) in new[] { (238.6f, 178f, 0f, Pose.Walk), (239.8f, 178.6f, 4f, Pose.Walk), (236.6f, 197f, 90f, Pose.Stand), (237.8f, 197.4f, -100f, Pose.Stand), (243.2f, 166.8f, -90f, Pose.Sit) }) yield return O(x, l, z, turn, pose, "in the White Way", Hour.Late);
         yield return O(284f, skim, 226f, 92f, Pose.Walk, "walks on the sky");
         yield return O(286.2f, skim, 226.2f, 92f, Pose.Walk, "a child walks on the sky", tall: 1.18f);
         yield return O(309f, skim, 226f, -88f, Pose.Carry, "carries cones to market");

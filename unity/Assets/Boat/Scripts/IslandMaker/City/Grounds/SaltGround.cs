@@ -20,9 +20,11 @@ public sealed class SaltGround : ITestGround
         ("the smoke pan", 147f, 343f, 205f, 377f, 3),
     };
 
+    static readonly (float x0, float z0, float x1, float z1)[] Threads = { (266f, 224.4f, 329f, 227.6f), (172.8f, 159f, 175.6f, 203.4f), (172.8f, 208f, 175.6f, 251f), (147f, 203.2f, 205.6f, 208.2f) };
+
     public static readonly (float x0, float z0, float x1, float z1)[] Greens = { (298f, 158f, 332f, 187.4f), (183f, 259f, 202f, 282f) };
 
-    public static readonly TestPalette Colours = new(new Color(0.4f, 0.47f, 0.27f), new Color(0.62f, 0.62f, 0.44f), new Color(0.66f, 0.62f, 0.5f), new Color(0.74f, 0.7f, 0.67f), new Color(0.72f, 0.66f, 0.64f), new Color(0.7f, 0.68f, 0.69f), new Color(0.8f, 0.7f, 0.68f), new Color(0.78f, 0.77f, 0.79f), new Color(0.93f, 0.92f, 0.92f), new Color(0.85f, 0.83f, 0.81f));
+    public static readonly TestPalette Colours = new(new Color(0.46f, 0.58f, 0.3f), new Color(0.68f, 0.7f, 0.46f), new Color(0.66f, 0.62f, 0.5f), new Color(0.74f, 0.7f, 0.67f), new Color(0.72f, 0.66f, 0.64f), new Color(0.7f, 0.68f, 0.69f), new Color(0.8f, 0.7f, 0.68f), new Color(0.78f, 0.77f, 0.79f), new Color(0.93f, 0.92f, 0.92f), new Color(0.85f, 0.83f, 0.81f));
 
     public string Key => "salt-flats";
     public float Size => Side;
@@ -51,6 +53,8 @@ public sealed class SaltGround : ITestGround
     {
         float past = Past(x, z, West - DikeHalf, South - DikeHalf, East + DikeHalf, North + DikeHalf);
         if (past > 0f) return Shore(x, z, past);
+        foreach (var t in Threads)
+            if (Past(x, z, t.x0, t.z0, t.x1, t.z1) <= 0f) return PanFloor;
         foreach (var p in Pans)
         {
             float d = Past(x, z, p.x0, p.z0, p.x1, p.z1);
@@ -110,7 +114,7 @@ public sealed class SaltGround : ITestGround
             float green = Ease((d - 0.4f) / 1.4f) * Mathf.Clamp01(0.75f + 0.5f * Noise(x / 5f, z / 5f, 8635));
             return new TestLook(0f, 0f, 0f, (1f - green) * 0.4f, 0.55f + 0.45f * Noise(x / 4f, z / 4f, 8637), sand: (1f - green) * 0.6f);
         }
-        float trod = height > 1.2f ? 0.35f + 0.3f * Noise(x / 3.3f, z / 3.3f, 8639) : 0.1f, grey = Ease((slope - 0.35f) / 0.4f) * 0.6f;
+        float trod = height > 1.2f ? 0.3f + 0.35f * Noise(x / 5f, z / 5f, 8639) : 0.1f, grey = Ease((slope - 0.35f) / 0.4f) * 0.6f;
         float rest = 1f - wet;
         float snow = rest * edge * 0.85f;
         rest -= snow;

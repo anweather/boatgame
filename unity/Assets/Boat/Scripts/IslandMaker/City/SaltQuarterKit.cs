@@ -56,6 +56,19 @@ public static class SaltQuarterKit
 
     static void Leaf(KitRecipe r, float mid, float wide, float high, float wall, bool pair = false) => TimberParts.Hang(r, U(r.seed, 9, 8201) < 0.5f ? Grey : CityLooks.WornPlank, mid, wall + 0.01f + TimberParts.LeafThick, wide, high, 0f, 0f, 1, pair);
 
+    static Action<KitRecipe> NicheGoods(int seed) => k =>
+    {
+        switch (seed % 4)
+        {
+            case 0: SaltParts.Jar(k, V(-0.1f, 0f, 0.1f), 0.24f, 0.42f, Rose, 9, Deep); SaltParts.Jar(k, V(0.13f, 0f, 0.09f), 0.17f, 0.26f, Pillar, 9); break;
+            case 1: SaltParts.Lantern(k, V(0f, 0.17f, 0.11f), 0.26f, false); break;
+            case 2:
+                for (int i = 0; i < 3; i++) k.Add(SolidShape.Smooth, i == 1 ? Pink : Glass, V(-0.15f + 0.15f * i, 0.13f + 0.04f * i, 0.1f), V(0.1f, 0.26f + 0.08f * i, 0.1f), Quaternion.identity);
+                break;
+            default: SaltParts.Cone(k, V(0f, 0f, 0.11f), 0.2f, 0.4f); k.Add(SolidShape.Dome, Deep, V(0.16f, 0.05f, 0.08f), V(0.12f, 0.1f, 0.12f), Quaternion.identity); break;
+        }
+    };
+
     static void Slab(KitRecipe r, float x0, float z0, float x1, float z1, float y0, float y1, string look, params (float x0, float z0, float x1, float z1)[] gaps)
     {
         r.Begin(KitPart.FlatRoof, look);
@@ -184,10 +197,13 @@ public static class SaltQuarterKit
         var rearWall = Form(seed + 17, t);
         if (brine) rearWall.stain = 1.1f;
         rearWall.With(new Hole(c.split + (w - c.split) * 0.45f, 1.35f, 0.62f, 1.0f, 0.55f, HoleKind.Pane), new Hole(t + (c.split - t) * 0.68f, 1.5f, 0.5f, 0.9f, 0.5f, HoleKind.Pane));
+        float nook = t + (c.split - t) * 0.44f;
+        rearWall.With(new Hole(nook, 1.15f, 0.62f, 0.95f, 0.5f, HoleKind.Niche), new Hole(c.split - 0.45f, 1.15f, 0.5f, 0.8f, 0.4f, HoleKind.Niche));
         if (c.tall) rearWall.With(new Hole(w * 0.52f, Roof + 0.95f, 0.95f, 1.35f, 0.7f, HoleKind.Pane), new Hole(w * 0.78f, Roof + 1.1f, 0.5f, 0.9f, 0.5f, HoleKind.Pane));
         SaltParts.Wall(r, V(0f, 0f, d), V(w, 0f, d), low, c.tall ? upper + 0.7f : top, Vector3.forward, rearWall);
 
         float work0 = t + (c.shop ? 0f : c.passage + 0.25f), work1 = c.kitchen > 0f ? c.kitchen - 0.13f : w - t;
+        foreach (var (x, k) in new[] { (nook, 0), (c.split - 0.45f, 1) }) SaltThings.Put(r, "in a niche", x, 1.15f, d - t + 0.02f, 0f, NicheGoods(seed + k));
         var inner = Form(seed + 19, ti);
         inner.crust = 0f;
         inner.capped = false;
@@ -306,6 +322,18 @@ public static class SaltQuarterKit
             r.Begin(KitPart.Tub, Old);
             foreach (var (x0, z0, x1, z1) in new[] { (-0.62f, -0.62f, 0.62f, -0.5f), (-0.62f, 0.5f, 0.62f, 0.62f), (-0.62f, -0.5f, -0.5f, 0.5f), (0.5f, -0.5f, 0.62f, 0.5f) }) r.Box(Old, tree.at + V(x0, 0f, z0), tree.at + V(x1, 0.24f, z1));
             r.Box(CityLooks.EarthFloor, tree.at + V(-0.5f, 0f, -0.5f), tree.at + V(0.5f, 0.17f, 0.5f));
+        }
+        if (h.household.use == Dyer)
+        {
+            r.Begin(KitPart.Tub, Old);
+            for (int k = 0; k < 3; k++)
+            {
+                var at = V(c.t + 0.85f + 1.75f * k, 0f, c.court1 + 0.9f - 1.75f + 0.1f * k);
+                if (k == 0) continue;
+                r.Add(SolidShape.Smooth, Old, at + Vector3.up * 0.42f, V(1.3f, 0.84f, 1.3f), Quaternion.identity);
+                r.Add(SolidShape.Smooth, k == 1 ? Deep : Pink, at + Vector3.up * 0.845f, V(1.12f, 0.02f, 1.12f), Quaternion.identity);
+            }
+            for (int k = 0; k < 4; k++) SaltParts.Washing(r, V(c.t, 5.2f + 0.2f * (k % 2), c.court0 + 0.6f + 1.1f * k), V(c.w - c.t, 5.4f, c.court0 + 0.5f + 1.1f * k), seed + k, Pink, Deep, Rose);
         }
         float jx = c.stairX - 0.42f, jz = c.stairFrom + 2.2f;
         for (int k = 0; k < 2 + seed % 2; k++) SaltParts.Jar(r, V(jx - 0.05f * k, 0f, jz + 0.62f * k), 0.5f - 0.08f * k, 0.72f - 0.14f * k, k == 1 ? Old : Rose, 10, k == 0 ? Blue : null);
@@ -751,6 +779,11 @@ public static class SaltQuarterKit
         SaltParts.Domed(r, c + Vector3.up * 3.2f, reach - 0.1f, 5.1f, Blue, Pillar, 32, 0.13f, 0.35f, (i, j) => j == 0 ? Pillar : i % 8 == 0 ? Pillar : (i + j) % 9 == 4 ? SaltParts.Gypsum : Blue);
         r.Begin(KitPart.Tower, Pillar);
         for (int k = 0; k < 8; k++) SaltParts.Bar(r, Pillar, c + Quaternion.Euler(0f, 45f * k, 0f) * V(0f, 7.55f, 1.35f), c + Quaternion.Euler(0f, 45f * k, 0f) * V(0f, 8.7f, 1.2f), 0.16f);
+        for (int k = 0; k < 32; k++)
+        {
+            var o = Quaternion.Euler(0f, 11.25f * k, 0f) * V(0f, 0f, reach - t - 0.015f);
+            r.Add(SolidShape.Box, k % 2 == 0 ? Blue : Pillar, c + o + Vector3.up * 2.88f, new Vector3(0.7f, 0.3f, 0.04f), Quaternion.Euler(0f, 11.25f * k, 0f));
+        }
         r.Add(SolidShape.Cone, Pillar, c + Vector3.up * 9.1f, new Vector3(3.1f, 0.9f, 3.1f), Quaternion.identity);
         r.Add(SolidShape.Round, Blue, c + Vector3.up * 9.75f, new Vector3(0.24f, 0.5f, 0.24f), Quaternion.identity);
         var s = new SaltParts.Shape(r);

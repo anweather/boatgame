@@ -100,6 +100,10 @@ public static class SaltRooms
             float set = c.back + 1.25f + 0.28f, door = w * 0.62f;
             var up = new SaltRoom(r, home, t, set, x1, z1, SaltQuarterKit.Roof, new Vector2(door, set + 0.1f)).Keep(door - 0.6f, set, door + 0.6f, set + 0.95f).Filled(t, z1 - tower, t + tower, z1);
             for (int k = 0; k < (c.inn ? 6 : 4); k++) Bed(up, k % 2 == 0 ? 1 : 3, k < 2 ? 0.95f : 0.4f);
+            string spare = new[] { "loom", "nets", "carvings", "ropes", "feathers" }[seed % 5];
+            up.Against(1, spare, 2f, 0.95f, SaltThings.Trade(spare, seed + 4), 0.7f);
+            up.Against(3, "crocks", 1.05f, 0.54f, SaltThings.Crocks(2, seed + 5), 0.9f);
+            up.Hung(1, "shelf", 0.42f, 1.5f, SaltThings.Shelf(seed + 7, Pillar, Rose, Glass));
             up.Against(2, "chest", 1.06f, 0.56f, SaltThings.Chest(Rose, Linen), 0f);
             up.Hung(1, "hanging", 0.66f, 2.1f, SaltThings.Hanging(Pink, Deep, seed + 2, 0.9f, 1f));
             up.Middle("rug", 1.6f, 0.9f, SaltThings.Rug(Bush, Rose, 1.6f, 0.9f), 0.7f, 0.5f, 0f, true);
@@ -156,6 +160,9 @@ public static class SaltRooms
         room.Against(1, work, 2.1f, 0.95f, SaltThings.Trade(work, seed), 0.7f);
         room.Against(3, "shelf stand", 1.3f, 0.66f, SaltThings.Bench(1.3f, Rose, seed + 2), 0.6f);
         room.Hung(3, "shelf", 0.5f, 1.5f, SaltThings.Shelf(seed, Pillar, Glass, Pink, Rose));
+        if (h.household.use == SaltQuarterKit.Dyer)
+            for (int k = 0; k < 6; k++)
+                SaltThings.Put(r, "cloth hung to sell", t + 1.6f + 1.15f * k, SaltQuarterKit.Ceiling - 0.2f, c.front - 0.75f - 0.25f * (k % 2), 0f, y => SaltParts.Washing(y, new Vector3(-0.62f, 0f, 0f), new Vector3(0.62f, 0f, 0f), seed + k, new[] { Pink, Deep, Rose, Linen }[k % 4]));
         room.Hung(1, "hanging", 0.55f, 2.6f, SaltThings.Hanging(h.household.use == SaltQuarterKit.Dyer ? Pink : Linen, Deep, seed, 1.2f, 0.95f));
         room.Lamp(0.55f, 0.5f, SaltQuarterKit.Ceiling);
     }
