@@ -96,6 +96,7 @@ Shader "Boat/Sea"
             static const float SharpSkyBelow = 0.03, SharpSkyFade = 0.02, GlassMirrorMost = 0.85, NightMirrorMost = 0.97, NightMirrorPower = 0.6;
             static const float StarSkyWidth = 1.7, StarAside = 2.5, StarsKeptTo = 12.0, StarsGoneAt = 24.0, StarEase = 0.0025, StarSwellShortest = 50.0, StarFoldBy = 2.0, StarSwellShare = 0.5;
             static const float SwellShown = 0.3, SwellSunShare = 0.5, SwellFlattest = 0.0005, SwellSunUp = 4.0;
+            static const float ShadowsBlur = 0.25, ShadowsWhole = 0.5;
             static const float FarFlashBelow = 0.10, FarFlashGone = 0.16, FarFlashCloudInner = 4000.0, FarFlashCloudOuter = 7000.0, FarFlashGlow = 0.1, FarFlashNoBrighter = 1.1;
             static const float ThroughSteepFrom = 0.08, ThroughSteepFull = 0.25, ThroughCrestFrom = 0.25, ThroughCrestFull = 0.75, ThroughGlancingFrom = 0.35;
             static const float ThroughGlancingFull = 0.12, ThroughBeyondUp = 0.2, ThroughPathThick = 5.0, ThroughPathThin = 1.5, ThroughGain = 1.4, ThroughGrey = 0.4;
@@ -458,7 +459,7 @@ Shader "Boat/Sea"
                 float3 v = GetWorldSpaceNormalizeViewDir(p);
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 light.color = LowSunOnTheSea(light.color);
-                float cloud = lerp(CloudShadow(p.xz), 1.0, saturate(over.y * 2.0));
+                float cloud = lerp(lerp(1.0, CloudShadow(p.xz), smoothstep(ShadowsBlur, ShadowsWhole, light.direction.y)), 1.0, saturate(over.y * 2.0));
                 float sunOver = SunWayLight(p.xz, over.x, light.direction);
                 half3 sun = light.color * (0.35 + 0.65 * light.shadowAttenuation) * clamp(sunOver / max(mine.x, 0.05), 0.25, 3.0) * cloud;
 

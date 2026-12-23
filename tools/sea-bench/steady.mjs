@@ -1,4 +1,4 @@
-// How steady a dusk or a dawn is (#1518): one sky as the seed gives it, held still, drawn from a raft's deck at hour after hour, and how far each part of the picture moves between two of them. The hours asked are halved until no part moves more than the limit between two neighbours, so a jump cannot hide between them (the stars stand still, for a star that walks from one part to the next is no jump); two neighbours half a second apart that still differ by more are a jump. `node steady.mjs <folder> <sky> dusk|dawn [--limit 4] [--from h --to h] [--looks all] [--size 128x144] [--pictures]`: sky is a name of skies.json (seed, world, x, z), the limit in steps of CIE Lab for the mean of one of the picture's 60 parts in half a second of the even sun, which is 0.01 hours. Prints the worst; the folder's report.json has every part at every hour.
+// How steady a dusk or a dawn is (#1518): one sky as the seed gives it, held still, drawn from a raft's deck at hour after hour, and how far each band of the picture, five of the sky and five of the sea and the raft, moves between two of them. The hours asked are halved until no band moves more than the limit between two neighbours, so a jump cannot hide between them (the stars stand still, for a star that walks from one part to the next is no jump); two neighbours half a second apart that still differ by more are a jump. `node steady.mjs <folder> <sky> dusk|dawn [--limit 5] [--from h --to h] [--looks all] [--size 128x144] [--pictures]`: sky is a name of skies.json (seed, world, x, z), the limit in steps of CIE Lab for a band's mean colour in half a second of the even sun, which is 0.01 hours (the slow sun takes three times as long over it). Prints the worst; the folder's report.json has every part at every hour.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -8,7 +8,7 @@ import { FaceSide } from './lib.mjs';
 import { drawn, seasMade, skiesBehind } from './moments.mjs';
 import { inputs as skyInputs, tools } from '../sky-bench/bench.mjs';
 import { linearToRgb, png } from '../sky-bench/lib.mjs';
-import { HalfSecond, apart, between, parts, steps } from './steadiness.mjs';
+import { HalfSecond, apart, bands, between, parts, steps } from './steadiness.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const skies = JSON.parse(readFileSync(join(here, 'skies.json'), 'utf8'));
@@ -20,7 +20,7 @@ export function steady(folder, name, when, args) {
     return i < 0 ? otherwise : args.splice(i, 2)[1];
   };
   const flag = (n) => args.includes(`--${n}`) && args.splice(args.indexOf(`--${n}`), 1).length > 0;
-  const limit = Number(taken('limit', '4')), from = Number(taken('from', '-1')), to = Number(taken('to', '99')), batch = Number(taken('batch', '20')), pictures = flag('pictures'), every = Number(taken('every', '0'));
+  const limit = Number(taken('limit', '5')), from = Number(taken('from', '-1')), to = Number(taken('to', '99')), batch = Number(taken('batch', '20')), pictures = flag('pictures'), every = Number(taken('every', '0'));
   const v = options(['--size', taken('size', '128x144'), '--frames', '6', ...args]), t = tools(), sky = skies[name];
   Object.assign(v, { seed: String(sky.seed), world: sky.world, x: String(sky.x ?? 455.7), z: String(sky.z ?? 372.2), yaw: when === 'dusk' ? -90 : 90, weather: sky.weather ?? '', faceSide: FaceSide });
   v.more = { boat: `0.7,-1.7,${v.yaw},0.2`, aboard: '1', ...v.more };
@@ -31,7 +31,7 @@ export function steady(folder, name, when, args) {
   while (hours.length) {
     if (process.env.STEADY_SAYS) console.error(process.uptime().toFixed(0) + ' s',`${hours.length} hours, ${hours[0].toFixed(3)} to ${hours.at(-1).toFixed(3)}`);
     for (let at = 0; at < hours.length; at += batch) look(hours.slice(at, at + batch));
-    hours = every > 0 ? [] : between([...seen.keys()], (a, b) => apart(seen.get(a), seen.get(b)).most, limit);
+    hours = every > 0 ? [] : between([...seen.keys()], (a, b) => apart(bands(seen.get(a)), bands(seen.get(b))).most, limit);
   }
   const all = [...seen.keys()].sort((a, b) => a - b), found = steps(all, (h) => seen.get(h));
   const report = { sky: name, when, looks: v.looks, limit, hours: all.length, worst: found.slice(0, 8), over: found.filter((s) => s.half > limit).length, parts: Object.fromEntries(all.map((h) => [h, seen.get(h)])) };
@@ -71,5 +71,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   if (!skies[name] || !waits[when]) throw new Error(`node steady.mjs <folder> ${Object.keys(skies).join('|')} dusk|dawn`);
   const r = steady(resolve(folder), name, when, args);
   console.log(`${name} ${when} ${r.looks ? 'every look' : 'no looks'}: ${r.hours} hours in ${((Date.now() - began) / 1000).toFixed(0)} s, ${r.over} over ${r.limit}; in half a second of the even sun (${HalfSecond} h):`);
-  for (const s of r.worst) console.log(`  ${s.half.toFixed(2)} at ${s.from.toFixed(3)} to ${s.to.toFixed(3)} h, part ${s.where}, ${s.was.map((x) => x.toFixed(0))} to ${s.is.map((x) => x.toFixed(0))}`);
+  for (const s of r.worst) console.log(`  ${s.half.toFixed(2)} at ${s.from.toFixed(3)} to ${s.to.toFixed(3)} h, band ${s.where} (its quickest patch ${s.patch.toFixed(1)}), ${s.was.map((x) => x.toFixed(0))} to ${s.is.map((x) => x.toFixed(0))}`);
 }

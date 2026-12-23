@@ -1,4 +1,4 @@
-// The sums of steady.mjs: a picture as the mean colour of its parts, 6 across and 10 down, in CIE Lab; how far apart two pictures are, at the part that moved most; which hours are still to be drawn (between two that differ by more than the limit and what a slow drift of one limit in twenty seconds makes of the time between them); and the steps between neighbours, the quickest first, each as what half a second of the even sun makes of it.
+// The sums of steady.mjs: a picture as the mean colour of its parts, 6 across and 10 down, in CIE Lab, and of its ten bands from the top of the sky down to the raft; how far apart two pictures are, at the one that moved most; which hours are still to be drawn (between two that differ by more than the limit and what a slow drift of one limit in twenty seconds makes of the time between them); and the steps between neighbours, the quickest first, each as what half a second of the even sun makes of it.
 export const Across = 6, Down = 10, HalfSecond = 0.01, DriftOver = 40;
 
 const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -33,6 +33,10 @@ export function apart(a, b) {
   return { most, part };
 }
 
+export function bands(all) {
+  return Array.from({ length: Down }, (_, row) => [0, 1, 2].map((c) => all.slice(row * Across, (row + 1) * Across).reduce((sum, p) => sum + p[c] / Across, 0)));
+}
+
 export function between(hours, off, limit) {
   const all = [...hours].sort((a, b) => a - b), out = [];
   for (let i = 1; i < all.length; i++)
@@ -42,7 +46,7 @@ export function between(hours, off, limit) {
 
 export function steps(hours, partsAt) {
   return hours.slice(1).map((to, i) => {
-    const from = hours[i], a = partsAt(from), b = partsAt(to), { most, part } = apart(a, b);
-    return { from, to, half: most * Math.min(1, HalfSecond / (to - from)), whole: most, where: `${Math.floor(part / Across) + 1} down ${(part % Across) + 1} across`, was: a[part], is: b[part] };
+    const from = hours[i], wasParts = partsAt(from), isParts = partsAt(to), a = bands(wasParts), b = bands(isParts), { most, part } = apart(a, b), patch = apart(wasParts, isParts);
+    return { from, to, half: most * Math.min(1, HalfSecond / (to - from)), whole: most, where: part + 1, patch: patch.most * Math.min(1, HalfSecond / (to - from)), was: a[part], is: b[part] };
   }).sort((a, b) => b.half - a.half);
 }

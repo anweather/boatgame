@@ -189,14 +189,15 @@ Shader "Hidden/Boat/Cloud Pass"
 
             float4 _CloudShadowRect;
             float _CloudShadowLeast;
-            static const float ShadowNone = 0.06, ShadowWhole = 0.16, DiscHalf = 0.02, DiscFeltBelow = 0.2, DiscFeltNone = 0.35;
+            static const float ShadowNone = 0.06, ShadowWhole = 0.16, DiscTall = 0.0285, DiscWide = 0.036, DiscFeltBelow = 0.3, DiscFeltNone = 0.5, GoldenTurn = 2.399963;
+            static const int DiscParts = 256;
 
-            float ThroughToward(float3 p, float3 sun)
+            float ThroughToward(float3 p, float3 sun, float within)
             {
                 float depth = 0.0, height = _CloudBase + 80.0, step = 260.0;
                 [loop] for (int j = 0; j < 7; j++)
                 {
-                    depth += DensityAlone(p + sun * ((height - p.y) / sun.y), true) * step / sun.y;
+                    depth += DensityAlone(p + sun * ((height + step * within - p.y) / sun.y), true) * step / sun.y;
                     height += step;
                     step *= 1.55;
                 }
@@ -208,12 +209,19 @@ Shader "Hidden/Boat/Cloud Pass"
                 float3 sun = normalize(_SunDirection);
                 if (sun.y < ShadowNone) return 1.0;
                 float3 p = float3(_CloudShadowRect.x + i.uv.x / _CloudShadowRect.z, 2.0, _CloudShadowRect.y + i.uv.y / _CloudShadowRect.z);
-                float through = ThroughToward(p, sun);
-                float disc = 1.0 - smoothstep(DiscFeltBelow, DiscFeltNone, sun.y);
+                float through = ThroughToward(p, sun, 0.0);
+                bool atTheEye = all(abs(i.uv - 0.5) * _CloudShadowRect.w < 1.0);
+                float disc = atTheEye ? 1.0 - smoothstep(DiscFeltBelow, DiscFeltNone, sun.y) : 0.0;
                 [branch] if (disc > 0.0)
                 {
-                    float parts = through + ThroughToward(p, normalize(sun + float3(0.0, DiscHalf, 0.0))) + ThroughToward(p, normalize(sun - float3(0.0, DiscHalf, 0.0)));
-                    through = lerp(through, parts / 3.0, disc);
+                    float3 aside = normalize(cross(float3(0.0, 1.0, 0.0), sun));
+                    float sum = 0.0;
+                    [loop] for (int k = 0; k < DiscParts; k++)
+                    {
+                        float out_ = sqrt((k + 0.5) / DiscParts), turn = k * GoldenTurn;
+                        sum += ThroughToward(p, normalize(sun + aside * (out_ * cos(turn) * DiscWide) + float3(0.0, out_ * sin(turn) * DiscTall, 0.0)), frac(k * 0.754877 + 0.5));
+                    }
+                    through = lerp(through, sum / DiscParts, disc);
                 }
                 return lerp(1.0, through, smoothstep(ShadowNone, ShadowWhole, sun.y));
             }
