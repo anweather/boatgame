@@ -1270,6 +1270,11 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     [branch] if (airOnly > 0.0) light = lerp(light, airBefore * (1.0 - transmit), airOnly);
     [branch] if (Silver > 0.0) light = Silvered(light / max(1.0 - transmit, 1e-4)) * (1.0 - transmit);
     [branch] if (max(_CloudSea, _CloudFluff) > 0.0) transmit = saturate((transmit - MarchEnds) / (1.0 - MarchEnds));
+    [branch] if (_StormAfarWay.w > 0.0 && melted > 0.0)
+    {
+        light *= 1.0 - melted;
+        transmit = lerp(transmit, 1.0, melted);
+    }
     return float4(light, transmit);
 }
 
