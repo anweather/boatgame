@@ -301,6 +301,23 @@ public static class SitePlanner
         return null;
     }
 
+    public static void ClearTheGorge(IslandShape shape, IslandSites plan, IslandSite gorge)
+    {
+        if (plan.grant == SiteGrant.City) return;
+        foreach (var spring in plan.sites.FindAll(s => s.type.id == SiteTypes.Spring && (s.at - gorge.at).magnitude < (s.type.radius + gorge.type.radius) * Tightest))
+        {
+            int at = plan.sites.IndexOf(spring);
+            plan.sites.RemoveAt(at);
+            foreach (var p in shape.Water.Springs(shape))
+                if (Clear(plan, spring.type, p, Tightest))
+                {
+                    spring.at = p;
+                    break;
+                }
+            plan.sites.Insert(at, spring);
+        }
+    }
+
     static IslandSite Made(IslandShape shape, SiteType type, Vector2 p, float height, int salt)
     {
         float U(int k) => Seeded.Plan(shape.recipe.seed, 700 + salt * 13 + k);

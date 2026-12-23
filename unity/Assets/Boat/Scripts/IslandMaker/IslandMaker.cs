@@ -151,6 +151,7 @@ public static class IslandMaker
         var flood = new Flood(shape.recipe.Reach, p => shape.Height(p));
         var emptied = new HashSet<HillLake>();
         River(shape, site, flood, emptied);
+        if (shape.gorge != null) SitePlanner.ClearTheGorge(shape, plan, site);
         if (shape.Water == null) return;
         foreach (var lake in shape.Water.lakes)
         {
