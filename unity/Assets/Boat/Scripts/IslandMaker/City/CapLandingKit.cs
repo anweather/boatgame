@@ -639,7 +639,7 @@ public static partial class CapLandingKit
             into.Add(new WallHole { angle = a, half = round, low = y - round, high = y + round, round = true, frame = Shelf, pane = pane });
             r.Glow(SolidShape.Dome, Lantern, CapGrowth.OnWall(of, a, y, 0.15f), Vector3.one * round * 1.4f, Quaternion.identity);
         }
-        var windows = new[] { -0.75f, 0.75f, 1.5f, 2.6f, 3.8f };
+        var windows = new[] { -0.75f, 1.3f, 1.95f, 2.75f, 3.8f };
         foreach (float a in windows) Eye(holes, w, Front + a, 1.45f, 0.34f);
         foreach (float a in windows) DaylitBy(lit, w, Front + a, 1.45f, 0.34f, Lantern);
         CapGrowth.Wall(g, w, holes);
