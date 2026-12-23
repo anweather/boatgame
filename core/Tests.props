@@ -58,6 +58,7 @@
     <BoatTest Include="$(CoreTests)IcebergTests.cs" Project="chemistry" Why="the iceberg charm's berg is the meteor module's plain sums, read from the strike rules beside the meteor's and the lightning's" />
     <BoatTest Include="$(CoreTests)StrikeFileTests.cs" Project="chemistry" />
     <BoatTest Include="$(CoreTests)StormRogueNearTests.cs" Project="chemistry" />
+    <BoatTest Include="$(CoreTests)StrikeAsSeenTests.cs" Project="chemistry" />
     <BoatTest Include="$(CoreTests)MeteorSpellReadTests.cs" Project="chemistry" />
     <BoatTest Include="$(CoreTests)RogueFocusTests.cs" Project="chemistry" />
     <BoatTest Include="$(CoreTests)MeteorInPlayTests.cs" Project="chemistry" Why="the meteor module's plain rules in play (R47), whose plain code the chemistry project compiles" />
