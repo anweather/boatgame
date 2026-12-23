@@ -24,4 +24,13 @@ public class CloudFluffAndSeaTests
         CloudFluff.Strength = 1f;
         Assert.That(CloudFluff.Blended(0.15f), Is.EqualTo(0.15f * CloudFluff.BlendKept));
     }
+
+    [Test]
+    public void WhatHasJustComeIntoViewIsSoftenedOnlyUnderTheFluff()
+    {
+        CloudFluff.Strength = 0f;
+        Assert.That(CloudFluff.FreshSoft, Is.EqualTo(0f));
+        CloudFluff.Strength = 1f;
+        Assert.That(CloudFluff.FreshSoft, Is.EqualTo(1f));
+    }
 }
