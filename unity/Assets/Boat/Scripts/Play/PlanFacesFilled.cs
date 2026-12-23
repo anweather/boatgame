@@ -72,6 +72,13 @@ public static class PlanFacesFilled
         public int Detail(IslandSeen island) => Of(island).Detail;
         public int FarPoints(IslandSeen island) => Of(island).farPoints;
         public int FarDetail(IslandSeen island) => Of(island).FarDetail;
+        public FarSightKind Sight(IslandSeen island) => Of(island).sight switch
+        {
+            IslandSight.Smoke => FarSightKind.Smoke,
+            IslandSight.Birds => FarSightKind.Birds,
+            _ => FarSightKind.None,
+        };
+
         public IslandSeen AsSeenFromAfar(IslandSeen island) => Seen(Of(island).AsSeenFromAfar);
         public bool Made(IslandSeen island) => Of(island).made != null;
         public bool Tall(IslandSeen island) => Of(island).tall != null;

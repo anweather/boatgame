@@ -12,8 +12,16 @@ The far field (R19): the world's shape and bend (`IWorldShape`), the far islands
 - **Faces' rules (R31):** **Lifecycle (R31):** each play session begins with the faces reset (`Reset`, `SubsystemRegistration`) and the game fills them once its assemblies load (`Fill`, `AfterAssembliesLoaded`), before any scene or `BeforeSceneLoad` code; the Editor fills them as it loads (`InitializeOnLoadMethod`); `Filled` says whether they are. A test that fills them with its own resets them after and fills the game's again (`SeaFacesFilled.Fill()`, `LandFacesFilled.Fill()`); `Play/Tests/FacesLifecycleTests` holds it. **Unfilled:** the islands (and `IslandsSeen`) throw, naming the filler (far shapes made for the wrong
   seed would be wrong, not empty); the water over the eye is null while no eye is under water, its real empty answer,
   set and cleared by the sea's `Underwater` and cleared by the reset.
+- **An island's own shape from afar (#1672):** past 12 km the shape is the island's own (`IslandSeen.AsSeenFromAfar`,
+  `FarDetail` 1), the stand-in until the worker has it. One shape taking another's place grows into it while it may be
+  looked at (`FarGrown`: the old height, slope and colour ride the new mesh, `_StillWas` in `FarIsland.shader`), at once
+  where nobody can see it. `FarSkyline` is an outline in pixels and how far one has moved from another
+  (`core/Tests.Integration.Islands/OwnShapeFromAfarTests`).
+- **Sights (#1672, `-far-sights`, off):** `FarSights` is the rule for the smoke over a smoking cone and the birds over a
+  bird mountain (in `ForestFar.Shape.sight`), `FarSightsDrawn` and `FarSpecks.shader` draw it. `FarFaces.HourAt` (null:
+  noon) tells day from night. The far shaders are in a build only by the chain of `Fallback`s from the forest's trees.
 - **May reference:** `Boat.World`, `Boat.Air`.
-- **Shaders:** `Shaders/FarIsland.shader` (an island seen from afar), `Shaders/FarCap.shader` and `Shaders/FarRain.shader`
+- **Shaders:** `Shaders/FarIsland.shader` (an island seen from afar), `Shaders/FarSpecks.shader`, `Shaders/FarCap.shader` and `Shaders/FarRain.shader`
   (the forest island's cap and rain, laid by the sky's `ForestBeacon`). **Tests:** `core/Tests.Far/` (`HorizonDipTests`, `GrownHomeReachTests`, and
   `ForestFarTests`, `IslandFarTests`, `ReachTests`, `WorldShapeTests`, the Editor's too until #1548); none in Unity.
 - **Prove a change:** `picked.mjs --run`, the lint (the world's bend written once), the golden views and the horizon set's

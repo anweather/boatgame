@@ -15,6 +15,18 @@ public sealed class Lit
 
     public static Lit Low() => Of("low sun", new Vector3(-Mathf.Cos(LowSun * Mathf.Deg2Rad), Mathf.Sin(LowSun * Mathf.Deg2Rad), 0f));
 
+    public const float NightLeft = 0.02f;
+
+    public static Lit Night()
+    {
+        var lit = Noon();
+        lit.name = "night";
+        lit.sunLight *= NightLeft;
+        lit.ambient *= NightLeft;
+        lit.gain *= NightLeft;
+        return lit;
+    }
+
     static float Luma(Vector3 c) => 0.2126f * c.x + 0.7152f * c.y + 0.0722f * c.z;
 
     static Lit Of(string name, Vector3 sun)
@@ -94,8 +106,9 @@ public sealed class Lit
 public static class Look
 {
     const int Fine = 2;
+    static readonly Air air = Air.Of(Air.Clear, 0f, 0f, 0.2f, 0f, 0f, 0f, 0f, Color.white);
 
-    public static Picture Draw(Grid g, float distance, float bearing, Lit lit, int w, int h, int zoom = 1, float seaAt = 0.72f, bool dulls = true)
+    public static Picture Draw(Grid g, float distance, float bearing, Lit lit, int w, int h, int zoom = 1, float seaAt = 0.72f, bool dulls = true, List<FarSpeck> specks = null)
     {
         float away = lit.sun.y > 0.5f ? 140f : Lit.Behind;
         var toEye = IslandShape.Compass(bearing);
@@ -187,6 +200,23 @@ public static class Look
                 Land(k + 1, k + n, k + n + 1);
             }
         for (int t = 0; t < g.overTris.Count; t += 3) Triangle(n * n + g.overTris[t], n * n + g.overTris[t + 1], n * n + g.overTris[t + 2]);
+        if (specks != null)
+            foreach (var s in specks)
+            {
+                float d = Mathf.Max(20f, distance - (s.at.x * toEye.x + s.at.z * toEye.y));
+                float cx = W * 0.5f + (s.at.x * right.x + s.at.z * right.z) / d / px, cy = horizonY - ((s.at.y - Outline.Eye - d * d / (2f * Outline.Radius)) / d + Outline.Dip) / px;
+                float r = s.radius / d / px, drawn = Mathf.Max(r, 0.7f * Fine), thin = r * r / (drawn * drawn);
+                var c = lit.Aired(lit.Shaded(s.colour, Vector3.up, toSun), d, away, false);
+                var glow = new Vector3(FarSights.Fire.r, FarSights.Fire.g, FarSights.Fire.b) * (s.glow * air.Seen(d) * 0.8f);
+                for (int y = Mathf.Max(0, Mathf.FloorToInt(cy - drawn)); y <= Mathf.Min(H - 1, Mathf.CeilToInt(cy + drawn)); y++)
+                    for (int x = Mathf.Max(0, Mathf.FloorToInt(cx - drawn)); x <= Mathf.Min(W - 1, Mathf.CeilToInt(cx + drawn)); x++)
+                    {
+                        float dx = (x + 0.5f - cx) / drawn, dy = (y + 0.5f - cy) / drawn, soft = Mathf.Clamp01(1f - dx * dx - dy * dy);
+                        int k = y * W + x;
+                        if (soft <= 0f || y > horizonY || d >= depth[k]) continue;
+                        colour[k] = Vector3.Lerp(colour[k], c, soft * s.opacity * thin) + glow * (soft * soft * thin);
+                    }
+            }
         var pic = new Picture(w, h);
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++)

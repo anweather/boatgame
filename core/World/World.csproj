@@ -68,6 +68,7 @@
     <Compile Include="$(Game)Far/Reach.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/FarKeys.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/FarSkyline.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Far/FarSights.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/FarGrown.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/IWorldShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/SphereWorld.cs" Link="Game/%(Filename)%(Extension)" />

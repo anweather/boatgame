@@ -45,6 +45,7 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
     public int Detail => Plan.Detail(this);
     public int FarPoints => Plan.FarPoints(this);
     public int FarDetail => Plan.FarDetail(this);
+    public FarSightKind Sight => Plan.Sight(this);
     public IslandSeen AsSeenFromAfar => Plan.AsSeenFromAfar(this);
     public bool Made => Plan.Made(this);
     public bool Tall => Plan.Tall(this);
@@ -138,6 +139,7 @@ public interface IIslandsSeen
     int Detail(IslandSeen island);
     int FarPoints(IslandSeen island);
     int FarDetail(IslandSeen island);
+    FarSightKind Sight(IslandSeen island);
     IslandSeen AsSeenFromAfar(IslandSeen island);
     bool Made(IslandSeen island);
     bool Tall(IslandSeen island);

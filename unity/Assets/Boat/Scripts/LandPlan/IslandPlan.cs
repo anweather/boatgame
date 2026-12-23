@@ -107,6 +107,7 @@ public sealed class IslandPlan
     public KeptGround built;
     public bool outline, coarse;
     public int farPoints;
+    public IslandSight sight;
     public IslandPlan own;
     public static IIslandSource Source
     {

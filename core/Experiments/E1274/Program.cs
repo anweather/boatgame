@@ -38,6 +38,8 @@ public static class Program
             case "pairs": Pairs(folder, Sampled(60), args.Length > 2 ? int.Parse(args[2]) : 3); break;
             case "score": Scored(args[2], Sampled(60)); break;
             case "approach": Keep(folder, "approach", Approach.Say(folder, int.Parse(args[2]), int.Parse(args[3]))); break;
+            case "sights": Sights.Sheet(folder, int.Parse(args[2])); break;
+            case "white": White.Sheet(folder, int.Parse(args[2])); break;
             case "own-cost": Keep(folder, "own-cost", OwnShape.Cost(args.Length > 2 ? int.Parse(args[2]) : 6)); break;
             case "own-wanted": Keep(folder, "own-wanted", OwnShape.Wanted()); break;
             case "own-cities": Keep(folder, "own-cities", OwnShape.Cities()); break;

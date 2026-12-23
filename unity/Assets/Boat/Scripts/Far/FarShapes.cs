@@ -21,6 +21,7 @@ public class FarShapes : MonoBehaviour
         public IslandSeen nextPlan;
         public Mesh mesh;
         public float highest;
+        public FarSight sight;
         public int drawnAt = -1;
         public float grown = 1f, changesFor;
         public bool mayBeSeen;
@@ -82,6 +83,7 @@ public class FarShapes : MonoBehaviour
     [System.NonSerialized] Material island, handingOver;
 
     public int Drawn { get; private set; }
+    readonly FarSightsDrawn sights = new();
 
     public string Holding()
     {
@@ -205,6 +207,7 @@ public class FarShapes : MonoBehaviour
             Gone(b.lights);
         }
         besides.Clear();
+        sights.Clear();
         wanted.Clear();
         lookedHeight = float.NaN;
         looking = null;
@@ -243,6 +246,7 @@ public class FarShapes : MonoBehaviour
         Make(seed, cam);
         if (island == null) return;
         var air = AirInPlay.Written;
+        if (FarSights.On) sights.Begin();
         foreach (var f in far.Values)
         {
             if (f.mesh == null) continue;
@@ -252,6 +256,7 @@ public class FarShapes : MonoBehaviour
             float away = (centre - eye).magnitude;
             bool handing = islands != null && islands.ShowsNear(f.plan);
             float left = handing ? Reach.FarLeft(f.plan, away) : 1f;
+            if (FarSights.On) sights.Draw(Key(f.plan), f.sight, centre, cam.transform.position, air, left);
             if (left <= 0f || handing && handingOver == null) continue;
             if (away - f.plan.half > Reach.SeenTo(f.plan, air, height, f.highest)) continue;
             var at = new Vector3(centre.x, 0f, centre.y);
@@ -269,6 +274,7 @@ public class FarShapes : MonoBehaviour
             Drawn++;
             if (besides.TryGetValue(FarKeys.Beside(f.plan.centre), out var b)) DrawBeside(b, at, away, handing, left, cam.transform.position, f.plan.half, Mathf.Max(f.highest, b.highest));
         }
+        if (FarSights.On) sights.End();
         DrawThings(cam.transform.position, air);
     }
 
@@ -482,6 +488,7 @@ public class FarShapes : MonoBehaviour
         f.mesh.subMeshCount = 1;
         f.mesh.SetSubMesh(0, new UnityEngine.Rendering.SubMeshDescriptor(0, s.tris.Length, MeshTopology.Triangles), quick);
         f.highest = s.highest;
+        f.sight = s.sight;
     }
 
     public static Bounds Bounds(Vector3 eye, Vector3 at, float half, float high)

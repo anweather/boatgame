@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 
 // The island maker's islands handed to the islands' plan (K02): installed as IslandPlan.Source, it lays a world's islands out once a seed (the seascapes, D33; the great sites and the five cities, D29), makes each island the first time it is asked for (from as far as it can be seen its own shape on FarPoints points a side, for the far view alone, #1672: IslandPlan.own; then shaped, its sites planned and its ground worked, D28 to D30, D34; a great city's island shaped and its city planned with its coarse shape, within MakeWithin, and the two kept until it is let go, so its skyline is drawn from far off, F46) and gives it as an IslandPlan whose ground is the made island's own (MadeGround: worked out once, on the ground mesh's own grid, in tiles as they are first asked for, and read between its points as the mesh is drawn), wrapped east to west with the world. Home, the wreck cay and the forest island stay the plan's own. Safe to ask from any thread.
-public sealed class MadeGround : IMadeGround
+public sealed class MadeGround : IMadeGround, IDarkFromAfar
 {
     public const int Tile = 32, TileBytes = Tile * Tile * (5 * 4 + 2);
 
@@ -38,6 +38,20 @@ public sealed class MadeGround : IMadeGround
     }
 
     public float Peak => Mathf.Max(shape.recipe.peak, 1f);
+
+    public const float DarkFrom = 0.6f, DarkRagged = 0.35f, DarkPatch = 70f, DarkSoft = 0.12f;
+
+    public Color Darkened(Vector2 local, Color look)
+    {
+        var biome = shape.recipe.biome;
+        if (biome.dark == null) return look;
+        float h = Shape(local, out _, out _, out _);
+        if (h < DarkFrom) return look;
+        float ragged = shape.Noise(local / DarkPatch) * 0.5f + 0.5f;
+        float foot = 1f - IslandShape.Edge(1f - DarkRagged, 1f + DarkRagged, h / biome.darkTo + (ragged - 0.5f) * 2f * DarkRagged);
+        float patch = IslandShape.Edge(1f - biome.darkShare - DarkSoft, 1f - biome.darkShare + DarkSoft, ragged);
+        return Color.Lerp(look, MadeLooks.Toned(biome.dark.colour), Mathf.Max(foot, patch));
+    }
 
     public IReadOnlyList<WornPath> WornPaths(int seed)
     {
@@ -748,6 +762,7 @@ public sealed class MadeIslands : IIslandSource
             lagoon = r.lagoon,
             palms = 0f,
             rocks = 0,
+            sight = SightOf(r),
             outline = true,
         };
     }
@@ -764,6 +779,8 @@ public sealed class MadeIslands : IIslandSource
             }
         return Mathf.Min(highest, r.peak);
     }
+
+    public static IslandSight SightOf(IslandRecipe r) => r.biome.smokes ? IslandSight.Smoke : r.biome.birdsWheel ? IslandSight.Birds : IslandSight.None;
 
     static float PalmsOf(IslandRecipe r) => r.biome.id == "palms" ? 1f : 0f;
 
@@ -899,6 +916,7 @@ public sealed class MadeIslands : IIslandSource
         {
             if (w.coarse.ContainsKey(p.key) || w.made.ContainsKey(p.key)) return;
             w.coarse[p.key] = plan;
+            if (seen?.own != null) w.outlines[p.key] = seen.WithOwnShape(null);
             w.placed[p.key] = p;
             if (city.shape != null) w.settled[p.key] = city;
         }
@@ -942,6 +960,7 @@ public sealed class MadeIslands : IIslandSource
             lagoon = r.lagoon,
             palms = PalmsOf(r),
             rocks = 0,
+            sight = SightOf(r),
         };
         plan.GridPoints(out float step);
         if (sites.city != null)

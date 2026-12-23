@@ -97,6 +97,7 @@ public static class Biomes
         {
             id = "ice", rock = BiomeRock.Old, name = "Ice-bound skerry", warmth = 0.02f, wetness = 0.3f, strangeness = 0.2f, reefShare = 0f, cliffShare = 0.5f,
             peak = new Vector2(10f, 90f), radius = new Vector2(60f, 220f), forms = new[] { Landform.Dome, Landform.Spires, Landform.Shelf },
+            dark = G("bare black rock", 0.17f, 0.17f, 0.19f), darkTo = 4.5f, darkShare = 0.25f,
             beach = G("ice-grey shingle", 0.70f, 0.74f, 0.76f), low = G("snow", 0.90f, 0.92f, 0.95f), mid = G("blue ice", 0.66f, 0.80f, 0.90f),
             high = G("glacier", 0.80f, 0.88f, 0.94f), cliff = G("black rock", 0.20f, 0.20f, 0.22f), lake = G("frozen pool", 0.70f, 0.84f, 0.90f),
             growth = new[] { "lichen" }, roams = new[] { "seal", "walrus" }, hunts = new[] { "white bear" }, fish = new[] { "char", "halibut" },
@@ -105,7 +106,7 @@ public static class Biomes
         },
         new Biome
         {
-            id = "cone", rock = BiomeRock.Fire, name = "Smoking cone", warmth = 0.6f, wetness = 0.4f, strangeness = 0.35f, reefShare = 0.3f, cliffShare = 0.4f,
+            id = "cone", smokes = true, rock = BiomeRock.Fire, name = "Smoking cone", warmth = 0.6f, wetness = 0.4f, strangeness = 0.35f, reefShare = 0.3f, cliffShare = 0.4f,
             peak = new Vector2(120f, 320f), radius = new Vector2(180f, 500f), forms = new[] { Landform.Caldera, Landform.Dome },
             beach = G("black sand", 0.18f, 0.17f, 0.17f), low = G("fern slope", 0.18f, 0.34f, 0.16f), mid = G("ash", 0.42f, 0.40f, 0.38f),
             high = G("cinder", 0.30f, 0.22f, 0.20f), cliff = G("lava rock", 0.16f, 0.14f, 0.14f), lake = G("crater lake", 0.26f, 0.52f, 0.46f),
@@ -147,6 +148,7 @@ public static class Biomes
         {
             id = "salt", name = "Salt pans", warmth = 0.8f, wetness = 0.1f, strangeness = 0.55f, reefShare = 0.3f, cliffShare = 0.05f,
             peak = new Vector2(3f, 18f), radius = new Vector2(140f, 380f), forms = new[] { Landform.Shelf, Landform.Caldera, Landform.Crescent },
+            dark = G("salt scrub", 0.30f, 0.16f, 0.14f), darkTo = 2.4f, darkShare = 0.35f,
             beach = G("white salt sand", 0.94f, 0.92f, 0.88f), low = G("salt crust", 0.92f, 0.90f, 0.90f), mid = G("crystal ridges", 0.84f, 0.84f, 0.90f),
             high = G("gypsum dunes", 0.90f, 0.86f, 0.78f), lake = G("pink brine", 0.86f, 0.50f, 0.58f),
             growth = new[] { "glasswort" }, roams = new[] { "flamingo", "brine shrimp" }, fish = new[] { "mullet" },
@@ -157,6 +159,7 @@ public static class Biomes
         {
             id = "whalefall", name = "Whalefall", warmth = 0.4f, wetness = 0.5f, strangeness = 0.6f, reefShare = 0.1f, cliffShare = 0.2f,
             peak = new Vector2(8f, 40f), forms = new[] { Landform.Crescent, Landform.Dome, Landform.Shelf },
+            dark = G("black wrack", 0.17f, 0.16f, 0.10f), darkTo = 4f, darkShare = 0.25f,
             beach = G("bone sand", 0.88f, 0.86f, 0.78f), low = G("kelp wrack", 0.30f, 0.30f, 0.16f), mid = G("rib arches", 0.80f, 0.78f, 0.70f),
             high = G("skull hill", 0.92f, 0.90f, 0.84f), cliff = G("bone cliff", 0.78f, 0.76f, 0.68f),
             growth = new[] { "bull kelp", "sea kale" }, roams = new[] { "albatross", "elephant seal" }, fish = new[] { "hagfish", "squid" },
@@ -187,6 +190,7 @@ public static class Biomes
         {
             id = "dryreef", rock = BiomeRock.Beds, name = "Risen reef", warmth = 0.8f, wetness = 0.4f, strangeness = 0.6f, reefShare = 0.9f, cliffShare = 0.5f,
             peak = new Vector2(10f, 45f), forms = new[] { Landform.Mesa, Landform.Crescent, Landform.Caldera },
+            dark = G("weathered coral", 0.20f, 0.21f, 0.19f), darkTo = 5f, darkShare = 0.35f,
             beach = G("coral rubble", 0.90f, 0.86f, 0.80f), low = G("white coral heath", 0.84f, 0.82f, 0.76f), mid = G("fossil coral", 0.78f, 0.74f, 0.66f),
             high = G("coral tower", 0.92f, 0.90f, 0.86f), cliff = G("undercut coral", 0.70f, 0.66f, 0.60f), lake = G("blue hole", 0.06f, 0.20f, 0.44f),
             growth = new[] { "pandanus", "succulent" }, roams = new[] { "coconut crab" }, fish = new[] { "giant clam", "trevally" },
@@ -235,7 +239,7 @@ public static class Biomes
         },
         new Biome
         {
-            id = "birdmount", rock = BiomeRock.Old, name = "Bird mountain", warmth = 0.65f, wetness = 0.25f, strangeness = 0.3f, reefShare = 0.3f, cliffShare = 0.7f,
+            id = "birdmount", birdsWheel = true, rock = BiomeRock.Old, name = "Bird mountain", warmth = 0.65f, wetness = 0.25f, strangeness = 0.3f, reefShare = 0.3f, cliffShare = 0.7f,
             peak = new Vector2(50f, 160f), radius = new Vector2(70f, 200f), forms = new[] { Landform.Spires, Landform.Dome },
             beach = G("guano-white sand", 0.90f, 0.88f, 0.80f), low = G("nesting flats", 0.72f, 0.70f, 0.60f), mid = G("burrow slopes", 0.54f, 0.50f, 0.40f),
             high = G("white crags", 0.92f, 0.92f, 0.88f), cliff = G("streaked cliff", 0.70f, 0.68f, 0.62f),

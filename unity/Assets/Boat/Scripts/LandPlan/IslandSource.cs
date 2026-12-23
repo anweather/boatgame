@@ -44,6 +44,18 @@ public interface IMadeGround
     IReadOnlyList<WornPath> WornPaths(int seed);
 }
 
+public enum IslandSight
+{
+    None,
+    Smoke,
+    Birds,
+}
+
+public interface IDarkFromAfar
+{
+    Color Darkened(Vector2 local, Color look);
+}
+
 public static class MadeLooks
 {
     public const float FarShade = 0.9f;
@@ -89,7 +101,9 @@ public static class MadeLooks
     {
         var look = ground.GroundAt(local);
         var colour = ground.Look(look, local);
-        var c = (Grained(look, colour) ? Toned(colour) : colour.linear) * (FarShade * mottle);
+        var c = Grained(look, colour) ? Toned(colour) : colour.linear;
+        if (ground is IDarkFromAfar dark && !Water(look) && look != MadeLook.Sea) c = dark.Darkened(local, c);
+        c *= FarShade * mottle;
         c.a = 1f;
         return c;
     }

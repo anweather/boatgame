@@ -45,7 +45,7 @@ public static class FarGrown
                 tris.Add(a); tris.Add(c); tris.Add(b);
                 tris.Add(b); tris.Add(c); tris.Add(e);
             }
-        return new ForestFar.Shape { n = n, step = to.step, verts = to.verts, normals = to.normals, colors = to.colors, tris = tris.ToArray(), highest = Mathf.Max(to.highest, old.highest), was = was, wasNormals = wasNormals };
+        return new ForestFar.Shape { n = n, step = to.step, verts = to.verts, normals = to.normals, colors = to.colors, tris = tris.ToArray(), highest = Mathf.Max(to.highest, old.highest), sight = to.sight, was = was, wasNormals = wasNormals };
     }
 
     public static ForestFar.Shape At(ForestFar.Shape changing, float grown)

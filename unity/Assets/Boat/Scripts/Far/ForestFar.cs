@@ -18,6 +18,7 @@ public static class ForestFar
         public Vector4[] was;
         public Vector3[] wasNormals;
         public float changesFor;
+        public FarSight sight;
 
         public Shape Packed()
         {
@@ -35,7 +36,7 @@ public static class ForestFar
                 }
                 t[k] = at[v];
             }
-            var s = new Shape { n = n, step = step, highest = highest, tris = t, verts = new Vector3[kept.Count], normals = new Vector3[kept.Count], colors = new Color[kept.Count] };
+            var s = new Shape { n = n, step = step, highest = highest, sight = sight, tris = t, verts = new Vector3[kept.Count], normals = new Vector3[kept.Count], colors = new Color[kept.Count] };
             for (int k = 0; k < kept.Count; k++)
             {
                 s.verts[k] = verts[kept[k]];

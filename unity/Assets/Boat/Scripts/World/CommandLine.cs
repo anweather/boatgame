@@ -75,6 +75,7 @@ public static class CommandLine
         new("-day-minutes", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-detail", "world", "unset: the saved detail"),
         new("-evening-light", "world", "off: the land's light late in the day as before (a number after it: the strength, 1 when none)", "#1644"),
+        new("-far-sights", "far", "off: no smoke over a far smoking cone, no birds over a far bird mountain", "#1672"),
         new("-fish-flick", "life", "off", "#1156"),
         new("-foam-torn", "sea", "off: the foam as before (a number after it: the strength, 1 when none)", "#1518"),
         new("-fog-in", "sky", "unset: the weather's own"),
