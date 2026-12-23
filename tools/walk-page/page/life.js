@@ -250,6 +250,7 @@ export class Life {
   makesWay(v, base, dt, clock, comers) {
     if (v.kind === 'swim' || (!v.way && (v.given || (v.gave && Math.hypot(...v.gave) > 0.02)))) return;
     const ahead = v.way ? v.at(clock + 0.5) : base, hx = ahead[0] - base[0], hz = ahead[2] - base[2], hl = Math.hypot(hx, hz) || 1, ux = v.way ? hx / hl : Math.sin(v.turn), uz = v.way ? hz / hl : Math.cos(v.turn), px = base[0] + v.off[0], pz = base[2] + v.off[1];
+    const had = v.off;
     let wx = 0, wz = 0, waits = false;
     const others = v.way ? [...comers, ...this.near(v, px, pz)] : comers;
     for (const c of others) {
@@ -278,8 +279,8 @@ export class Life {
     }
     if (!v.way) return;
     if (Math.hypot(...v.off) > 0.05 && ![base, v.at(clock + 0.15), v.at(clock + 0.4)].every((b) => this.free(b[0] + v.off[0], b[1], b[2] + v.off[1]))) {
-      const less = Math.max(0, 1 - (2.2 * dt) / Math.hypot(...v.off));
-      v.off = [v.off[0] * less, v.off[1] * less];
+      const less = Math.max(0, 1 - (2.2 * dt) / Math.hypot(...v.off)), dx = v.off[0] * less - had[0], dz = v.off[1] * less - had[1], most = Math.min(1, (2 * dt) / Math.max(1e-6, Math.hypot(dx, dz)));
+      v.off = [had[0] + dx * most, had[1] + dz * most];
       v.behind += dt;
       return;
     }

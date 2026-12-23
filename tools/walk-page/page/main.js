@@ -290,8 +290,8 @@ function moved(dt) {
     return;
   }
   const was = [...body.at], high = state.high;
-  body.step(dt, vx * dt, vz * dt, jumped);
-  if (life && body.stands) slides.step(body, [body.at[0], body.at[1] + state.low, body.at[2]], [vx, vz], dt, life.all, was);
+  const [gx, gz] = life && body.stands ? slides.bent(body, state.low, [vx, vz], dt, life.all) : [vx, vz];
+  body.step(dt, gx * dt, gz * dt, jumped);
   const up = body.at[1] - was[1], far = Math.hypot(body.at[0] - was[0], body.at[2] - was[2]);
   if (up > 0.5 && up < 3 && far < 1.2) state.climb = { from: [was[0], high, was[2]], u: 0 };
   state.air = body.stands || body.swims ? 0 : state.air + dt;

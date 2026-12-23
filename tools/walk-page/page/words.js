@@ -6,14 +6,14 @@ export const capitalAt = (far, tall, step = 0) => WordsLaid$.CapitalAt(far, tall
 export const lightOf = (r, g, b) => WordsLaid$.LightOf(Object.assign(Color$.fresh(), { r, g, b }));
 export const needs = (behind, letter, step) => (behind <= darkest(letter, step) ? 0 : 1 - (darkest(letter, step) / behind) ** (1 / 2.2));
 
-const at3 = ([x, y, z]) => Object.assign(Vector3$.fresh(), { x, y, z });
+export const at3 = ([x, y, z]) => Object.assign(Vector3$.fresh(), { x, y, z });
 
 export function faceOf(f) {
   const a = f.yaw + f.headYaw;
   return [f.head[0] + Math.sin(a) * 0.07 * f.size, f.head[1] - 0.06, f.head[2] + Math.cos(a) * 0.07 * f.size];
 }
 
-const faceIs = (f, more = 1) => Object.assign(FaceNear$.fresh(), { at: at3(faceOf(f)), size: f.size * more });
+export const faceIs = (f) => Object.assign(FaceNear$.fresh(), { at: at3(faceOf(f)), size: f.size });
 
 export const viewOf = ({ eye, f, r, u }, tall, aspect) => WordsView$.make_Vector3_Vector3_Vector3_Vector3_Single_Single(at3(eye), at3(f), at3(r), at3(u), tall, aspect);
 export const faceIn = (view, f, more = WordsRoom$.FaceMore) => view.Box(at3(faceOf(f)), WordsRoom$.Face, f.size * more);

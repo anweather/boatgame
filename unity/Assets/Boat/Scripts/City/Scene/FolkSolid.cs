@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The people of a kept town, solid to the player an arm's length off (SolidFolk, D50): those who stand and sit as they were laid, those who walk where they are now; told each frame for the few near the player, in the world's own places. A walker waits before somebody in their way at GivesWay.
+// The people of a kept town, solid to the player an arm's length off (SolidFolk, D50): those who stand and sit as they were laid, those who walk where they are now; told each frame for the few near the player, in the world's own places. A walker slows and waits before somebody in their way by FolkManners.
 public sealed class FolkSolid
 {
-    public const float GivesWay = 1.2f, FaceUp = 0.92f;
+    public const float FaceUp = 0.92f;
 
     readonly object whose;
     readonly List<(Vector3 at, float tall, float size)> still = new();

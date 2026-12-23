@@ -17,7 +17,7 @@ public sealed class TownFolkShown : MonoBehaviour
         public Vector3 heads;
     }
 
-    const float Round = 0.2f, Sitting = 1.15f, SameFloor = 1.5f;
+    const float Round = 0.2f, Sitting = 1.15f;
 
     readonly List<Walker> walkers = new();
     readonly List<Object> made = new();
@@ -91,19 +91,11 @@ public sealed class TownFolkShown : MonoBehaviour
         return m;
     }
 
-    static bool Waits(Walker w, Vector3 by)
-    {
-        var to = by - w.at.localPosition;
-        if (Mathf.Abs(to.y) > SameFloor) return false;
-        to.y = 0f;
-        return to.sqrMagnitude < FolkSolid.GivesWay * FolkSolid.GivesWay && Vector3.Dot(to, w.heads) > 0f;
-    }
-
     void Step(float seconds, Vector3? past)
     {
         foreach (var w in walkers)
         {
-            if (past is { } by && Waits(w, by)) w.waited += GameClock.Step;
+            if (past is { } by) w.waited += GameClock.Step * (1f - FolkManners.GoesOn(w.at.localPosition, new Vector2(w.heads.x, w.heads.z), 1f, by));
             var (at, turn, step) = w.stroll.At(seconds - w.waited);
             w.heads = Quaternion.Euler(0f, turn, 0f) * Vector3.forward;
             w.at.localPosition = at;

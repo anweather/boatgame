@@ -60,15 +60,15 @@ for (const place of places) {
     const walkers = life.all.filter((v) => v.way).slice(0, 10), stands = life.all.filter((v) => !v.way && v.kind === 'stand').slice(0, 5);
     for (const [k, w] of [...walkers, ...stands].entries()) {
       let clock = 7000 + k * 40;
-      const from = w.way ? w.spot(w.from + (clock + 7) * w.pace) : [w.stands[0] + 5, w.stands[1], w.stands[2] + 5], at = [...from], last = new Map(), slides = new Slides(), laid = new Float32Array(400), walker = { at, stands: true, floor: () => walker.at[1], held: () => ({ deep: 0 }), move: (x, z) => ((at[0] += x), (at[2] += z)) };
+      const from = w.way ? w.spot(w.from + (clock + 7) * w.pace) : [w.stands[0] + 5, w.stands[1], w.stands[2] + 5], at = [...from], last = new Map(), slides = new Slides(), laid = new Float32Array(400), walker = { at, stands: true, floor: () => walker.at[1], held: () => ({ deep: 0 }) };
       for (const v of life.all) Object.assign(v, { off: [0, 0], behind: 0, last: undefined, beat: undefined });
       for (let i = 0; i < 9 / dt; i++) {
         clock += dt;
-        const to = w.last ?? w.at(clock), dx = to[0] - at[0], dz = to[2] - at[2], far = Math.hypot(dx, dz), go = far < 0.7 ? 0 : 1.4, was = [...at], vel = [(dx / (far || 1)) * go, 0, (dz / (far || 1)) * go];
-        at[0] += vel[0] * dt;
+        const to = w.last ?? w.at(clock), dx = to[0] - at[0], dz = to[2] - at[2], far = Math.hypot(dx, dz), go = far < 0.7 ? 0 : 1.4, vel = [(dx / (far || 1)) * go, 0, (dz / (far || 1)) * go];
         at[1] = to[1];
-        at[2] += vel[2] * dt;
-        slides.step(walker, [at[0], at[1] + 1.6, at[2]], [vel[0], vel[2]], dt, life.all, was);
+        const by = slides.bent(walker, 1.6, [vel[0], vel[2]], dt, life.all);
+        at[0] += by[0] * dt;
+        at[2] += by[1] * dt;
         for (const v of life.step(dt, clock, at, [{ at: [...at], vel }], 60)) if (Math.hypot(v.at[0] - at[0], v.at[2] - at[2]) < 4) v.lay(laid, 0);
         for (const v of life.all) {
           if (!v.last || Math.hypot(v.last[0] - at[0], v.last[2] - at[2]) > 22) {

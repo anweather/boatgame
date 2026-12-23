@@ -16,7 +16,7 @@ public class CapFolkShown : MonoBehaviour
         public Vector3 heads;
     }
 
-    const float Solid = 0.2f, Tall = 1.6f, Low = 1.15f, Small = 0.72f, SameFloor = 1.5f;
+    const float Solid = 0.2f, Tall = 1.6f, Low = 1.15f, Small = 0.72f;
 
     readonly List<Walker> walkers = new();
     readonly List<Object> made = new();
@@ -90,19 +90,11 @@ public class CapFolkShown : MonoBehaviour
         return cloth = StandInLooks.Paletted(KitDrawn.Paint(KitLook.Cloth), palette, "Folk");
     }
 
-    bool Waits(Walker w, Vector3 by)
-    {
-        var to = by - w.at.localPosition;
-        if (Mathf.Abs(to.y) > SameFloor) return false;
-        to.y = 0f;
-        return to.sqrMagnitude < FolkSolid.GivesWay * FolkSolid.GivesWay && Vector3.Dot(to, w.heads) > 0f;
-    }
-
     public void Step(float seconds, Vector3? past = null)
     {
         foreach (var w in walkers)
         {
-            if (past is { } by && Waits(w, by)) w.waited += GameClock.Step;
+            if (past is { } by) w.waited += GameClock.Step * (1f - FolkManners.GoesOn(w.at.localPosition, new Vector2(w.heads.x, w.heads.z), 1f, by));
             var (at, turn, step) = CapFolkAside.Of(w.stroll, seconds - w.waited);
             w.heads = Quaternion.Euler(0f, turn, 0f) * Vector3.forward;
             w.at.localPosition = at;
