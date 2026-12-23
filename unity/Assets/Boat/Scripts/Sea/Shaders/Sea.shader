@@ -461,7 +461,7 @@ Shader "Boat/Sea"
                 float blue = saturate(_SeaBlue);
                 float into = blue > 0.0 ? BlueInto(-n.xz / max(n.y, 0.2), v, light.direction) : 0.0;
                 half3 blueLight = SampleSH(half3(0, 1, 0)) * sqrt(shade) + sun * light.direction.y * 0.6 + flash * 0.5;
-                [branch] if (blue > 0.0) color = lerp(color, BlueWater(blueLight, light.direction.y, into), blue);
+                [branch] if (blue > 0.0) color = lerp(color, BlueWater(blueLight, light.direction.y, into, saturate((_SeaHs * SeaRough(p.xz) - 1.3) / 1.6)), blue);
 
                 float2 screen = GetNormalizedScreenSpaceUV(input.positionCS);
                 float nearWater = NearWaterShare(input.surf.z);
@@ -484,7 +484,7 @@ Shader "Boat/Sea"
                 half3 green = exp(-(absorbed + ThroughGreenAbsorbs * (1.0 + murk)) * lerp(ThroughPathThick, ThroughPathThin, underCrest));
                 half3 bottleGreen = lerp(dot(green, half3(0.3, 0.59, 0.11)).xxx, green, 1.0 - ThroughGrey);
                 color += _ThroughBright * bottleGreen * beyondLight * thin * lerp(1.0, ThroughFarKept, far) * ThroughGain;
-                [branch] if (blue > 0.0) color = lerp(color, BlueCrest(color, blueLight, input.surf.y / max(_SeaHs * SeaRough(p.xz) * 0.5, 0.25), faceSteep, facing, light.direction.y), blue);
+                [branch] if (blue > 0.0) color = lerp(color, BlueCrest(color, blueLight, input.surf.y / max(_SeaHs * SeaRough(p.xz) * 0.5, 0.25), faceSteep, into, light.direction.y), blue);
 
                 float alpha = sqrt(mss);
                 float sigma = sqrt(0.5 * mss);
@@ -531,8 +531,8 @@ Shader "Boat/Sea"
                 float mirrorMost = lerp(GlassMirrorMost, NightMirrorMost, night);
                 float mirrorSeen = pow(saturate(fresnel), lerp(1.0, NightMirrorPower, night * sharp));
                 float mirrorShare = min(mirrorSeen, lerp(1.0, mirrorMost, sharp)) * (1.0 - 0.4 * max(squall, ruffle));
-                [branch] if (blue > 0.0) mirrorShare = lerp(mirrorShare, BlueMirror(mirrorShare, into, far, light.direction.y), blue);
-                [branch] if (blue > 0.0) sky = lerp(sky, BlueSky(sky, light.direction.y), blue);
+                [branch] if (blue > 0.0) mirrorShare = lerp(mirrorShare, BlueMirror(mirrorShare, into, v.y, light.direction.y), blue);
+                [branch] if (blue > 0.0) sky = lerp(sky, BlueSky(sky, blueLight, light.direction.y), blue);
                 color = lerp(color, sky, mirrorShare);
                 float2 swellSlope = input.swell.xy;
                 float swellSteep = max(input.swellSteep, SwellFlattest);
