@@ -259,6 +259,7 @@ Shader "Boat/Land"
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #include "../../World/Shaders/GroundShade.hlsl"
             #include "../../World/Shaders/SkyOpen.hlsl"
+            #include "BeachSand.hlsl"
 
             struct Attributes
             {
@@ -454,6 +455,7 @@ Shader "Boat/Land"
                 }
 
                 float sandy = (1.0 - green) * (1.0 - bare) * (1.0 - highUp) * (1.0 - worn) * (1.0 - coral) * (1.0 - water);
+                float3 n0 = n;
                 n = normalize(lerp(n, float3(0.0, 1.0, 0.0), water));
                 n = normalize(lerp(n, SandNormal(n, sandShape.steepen), sandy * smoothstep(0.5, 0.75, n.y)));
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
@@ -465,13 +467,30 @@ Shader "Boat/Land"
                     float gathered = clamp(1.0 + squeeze * 0.4 * saturate(deep / 0.7) * exp(-deep / 6.0), 0.75, 1.6);
                     sunHere *= gathered * gathered * 1.2;
                 }
+                float beachStill = 0.0;
+                float2 beachStep = fwidth(q);
+                [branch] if (_BeachLook.x > 0.0 && sandy + coral > 0.0 && p.y - _SeaLevel < 6.0 && _SeaUnder < 0.5)
+                {
+                    half3 bareSand = lerp(_Sand.rgb, MadeOver(input.made.rgb, input.over, q), saturate(input.made.a));
+                    float beachPixel = max(beachStep.x, beachStep.y), above = p.y - _SeaLevel;
+                    float3 toSun = light.direction;
+                    BeachGround beach = BeachAt(bareSand, q, above, n0, coral, wet, shine * saturate(since * 4.0), softSand, beachPixel, toSun, _EffectTime);
+                    float beachShare = saturate(sandy + coral) * saturate(_BeachLook.x);
+                    color = lerp(color, SandGrain(beach.color, q) * (1.0 - palmShade.r), beachShare);
+                    float3 beachN = normalize(float3(n0.xz / max(n0.y, 0.3) - beach.rise, 1.0).xzy);
+                    n = normalize(lerp(n, lerp(beachN, float3(0.0, 1.0, 0.0), beach.still), beachShare));
+                    shine = lerp(shine, max(beach.film, beach.still), beachShare);
+                    beachStill = beachShare;
+                    [branch] if (above < 0.0) sunHere *= lerp(1.0, BeachGathered(q, -above, toSun.xz / max(toSun.y, 0.25), _EffectTime), beachShare);
+                }
                 half3 lit = light.color * ((saturate(dot(n, light.direction)) + LowSunGrazing(n, light.direction)) * light.shadowAttenuation * sunHere) + SampleSH(n)
                     * ((1.0 - palmShade.g) * GroundShadeAt(input.positionCS));
                 SkyClosedOff(lit, SampleSH(n) * ((1.0 - palmShade.g) * GroundShadeAt(input.positionCS)), input.local);
                 lit += FireLightShadowedOn(p, n, 0.25, _EffectTime, GetNormalizedScreenSpaceUV(input.positionCS));
                 float3 view = normalize(_WorldSpaceCameraPos - p);
-                float sheen = max(max(shine * sandy, water * 1.2), max(_Wet * bare * 0.45 + damp * 0.12, puddle * 1.4));
+                float sheen = max(max(shine * max(sandy, beachStill), water * 1.2), max(_Wet * bare * 0.45 + damp * 0.12, puddle * 1.4));
                 half3 glint = light.color * (pow(saturate(dot(n, normalize(light.direction + view))), 90.0) * light.shadowAttenuation * sunHere * 0.6) + SampleSH(reflect(-view, n)) * (0.04 + 0.5 * pow(1.0 - saturate(dot(n, view)), 5.0));
+                [branch] if (beachStill > 0.0) glint = lerp(glint, BeachMirror(n, view, light.direction, light.color * (light.shadowAttenuation * sunHere)), beachStill);
                 if (_SeaUnder > 0.5)
                 {
                     float3 toward = normalize(p - _WorldSpaceCameraPos);

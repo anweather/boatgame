@@ -681,6 +681,17 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   dark sand, a few white and a few dark grains, gone by about 6 m away (`SandGrain`). Pictures:
   `node tools/views/sky.mjs <folder> tools/views/near/sand-views.txt` (the home beach and the forest cove, at 11:00 and the low sun
   of 7:20).
+- **The beach's own look (`-beach`, off by default).** `Land/Shaders/BeachSand.hlsl`, called once by `Land.shader`'s Frag inside
+  `_BeachLook.x > 0` (its strength, `Sea/BeachLook`, set by `Sea`), up to 6 m over the still sea and on the bed; no texture read of its own.
+  Dry sand dimpled and wind-rippled; the sand under the last high water firm, darker toward the sea, crossed by thin broken lines each wave
+  left (`BeachMarks`, in place of the wash lines); a line of weed, sticks, shells and husks at `LandLook`'s high water and an older one 0.42 m
+  above (`BeachWrack`; the plants' own weed pieces are then left out, `PlantsStep`); crab holes with their balls (`BeachCrabs`); still
+  pools on a gentle beach (`pool` in `BeachAt`); the wet film mirroring the horizon's haze by bearing (`BeachMirror`). Under the water:
+  ripples, sea grass, coral heads with their shadow, the reef's colour broken into heads and sand (`BeachUnder`), and the sun's nets of light
+  (`BeachNets`, on the effects' clock). Prints: hollows in the soft sand darker, `Footprint.shader`'s lit on their far wall. The sand's colour is
+  the island's rock's (`Look/BeachSands`: coral, one low island in five pink, gold, lava; a generated island's leans to its cliffs), set
+  by `GroundLookStep` only with the look on. The sea's half: `sea-and-waves.md`, "The shallows and the wash's lace". Pictures without Unity:
+  `node tools/sea-bench/beach-views.mjs <folder>`; the rounds: `docs/research/looks/look-beach/`.
 - `Look/PalmShape` (the palms, built with the island) and `Land/Flax.Shape`
   (a flax stand): made from numbers, drawn with back faces culled
   (`Palm trunk` in `Boat/Palm`, `Palm leaf` in the kit's `Boat/Kit`). A trunk's faces wind outward and

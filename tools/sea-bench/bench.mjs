@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { Sequence, bearing, cloudsLaidOver, compile as compileSky, hazeLine, inputs as skyInputs, lookOf, meanOfLooks, run, skyBegun, skyPasses, skyReady, tools } from '../sky-bench/bench.mjs';
 import { camera, cameraPush, horizonRow, linearToRgb, looksOf, passProgram, png, toneNumbers } from '../sky-bench/lib.mjs';
 import { seenFromSun } from '../kit-bench/lib.mjs';
+import { beachIn, beachMade, compileBeach, keptIn, standing } from './beach.mjs';
 import { FaceSide, ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, faces, foamShares, halves, lightToward, meanColour, shadowOver, shadowRect, shrunk, skyLight, smallWaveStages } from './lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -31,12 +32,13 @@ function compiled(t, keyword) {
   const out = spvOf(keyword), stamp = join(out, 'reflects.json'), skyStamp = join(out, 'sky-reflects.json');
   const sinceOf = (folders) => Math.max(...folders.map((f) => newest(f, shaderFile)));
   const skySince = sinceOf([skyShaders, join(scripts, 'Air/Shaders'), join(scripts, 'World/Shaders'), here, join(here, '../sky-bench')]);
+  const landSince = sinceOf(['Land', 'Look', 'Paths'].map((m) => join(scripts, m, 'Shaders')));
   const fresh = (file, since) => existsSync(file) && statSync(file).mtimeMs > since;
-  if (fresh(stamp, Math.max(skySince, sinceOf([seaShaders, join(scripts, 'Land/Shaders')])))) return JSON.parse(readFileSync(stamp, 'utf8'));
+  if (fresh(stamp, Math.max(skySince, landSince, sinceOf([seaShaders])))) return JSON.parse(readFileSync(stamp, 'utf8'));
   mkdirSync(out, { recursive: true });
   const reflects = fresh(skyStamp, skySince) ? JSON.parse(readFileSync(skyStamp, 'utf8')) : compileSky(t, out, { defines: keyword ? [keyword] : [], more: [['shadow', 'CloudPass.shader', 2], ['grade', 'StormGrade.shader', 0]] });
   writeFileSync(skyStamp, JSON.stringify(reflects));
-  const dxc = (src, stage, entry, name, more = []) => run(t.dxc, [...more, '-spirv', '-HV', '2018', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', '-T', `${stage}_6_0`, '-E', entry, '-I', join(here, 'include'), '-I', seaShaders, src, '-Fo', join(out, name)], t.env);
+  const dxc = (src, stage, entry, name, more = []) => run(t.dxc, [...more, '-spirv', ...(stage === 'ps' ? ['-fvk-use-dx-position-w'] : []), '-HV', '2018', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', '-T', `${stage}_6_0`, '-E', entry, '-I', join(here, 'include'), '-I', seaShaders, src, '-Fo', join(out, name)], t.env);
   const reflect = (name) => JSON.parse(run(t.cross, [join(out, name), '--reflect'], t.env));
   const pass = passProgram(readFileSync(join(seaShaders, 'Sea.shader'), 'utf8'), 0);
   writeFileSync(join(out, 'sea-pass.hlsl'), pass.text);
@@ -72,6 +74,7 @@ function compiled(t, keyword) {
     dxc(join(seaShaders, file), 'cs', entry, `${name}.comp.spv`, file === 'SeaFoam.compute' ? ['-fspv-use-unknown-image-format'] : []);
     reflects[name] = reflect(`${name}.comp.spv`);
   }
+  compileBeach({ dxc, reflect, out, here, scripts, seaShaders, reflects });
   writeFileSync(stamp, JSON.stringify(reflects));
   return reflects;
 }
@@ -120,14 +123,19 @@ class Steps extends Sequence {
 
 const vec4Picture = (width, height, data) => ({ dims: 2, width, height, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', data });
 
-function seaInputs(t, v, folder, skyFolder) {
+function inputsBuilt(t) {
   const plain = join(here, 'build/seainputs'), dll = join(plain, 'seainputs.dll');
   const since = Math.max(newest(join(here, 'Inputs'), codeFile), newest(join(here, '../sky-bench/Inputs'), codeFile), newest(scripts, codeFile), newest(join(root, 'core/World'), codeFile));
   if (!existsSync(dll) || statSync(dll).mtimeMs < since) {
     run(t.dotnet, ['build', join(here, 'Inputs'), '-c', 'Release', '-o', plain], t.env);
     writeFileSync(dll, readFileSync(dll));
   }
-  const given = { sky: skyFolder, material, seed: v.seed, world: v.world, hour: v.hour, x: v.x, z: v.z, eye: v.eye, yaw: v.yaw, weather: v.weather, foam: v.foam, surf: v.land ? 1 : 0, ...v.more };
+  return dll;
+}
+
+function seaInputs(t, v, folder, skyFolder) {
+  const dll = inputsBuilt(t);
+  const given = { sky: skyFolder, material, seed: v.seed, world: v.world, hour: v.hour, x: v.x, z: v.z, eye: v.eye, yaw: v.yaw, weather: v.weather, foam: v.foam, surf: v.land ? 1 : 0, ...v.more, ...(v.beach && { beach: v.beach, afloat: v.afloat }) };
   run(t.dotnet, [dll, folder, ...Object.entries(given).map(([k, x]) => `${k}=${x}`)], t.env);
   return JSON.parse(readFileSync(join(folder, 'sea.json'), 'utf8'));
 }
@@ -251,6 +259,9 @@ export function draw(v) {
   try {
     const t = tools();
     let since = Date.now();
+    const beach = v.beach && beachMade(run, t, inputsBuilt(t), build, v.beach, v.seed);
+    if (beach) Object.assign(v, standing(beach, v.stood), { afloat: beach.globals._BenchAfloat.join(',') });
+    if (beach && v.facing !== undefined) v.yaw = v.facing;
     const skyFolder = skyInputs(t, { ...v, weather: v.weather.split(',').filter((p) => p && !/^(wind|loose)=/.test(p)).join(',') });
     const sky = JSON.parse(readFileSync(join(skyFolder, 'inputs.json'), 'utf8')), spv = spvOf(sky.keyword);
     v.yaw = bearing(v.yaw, sky.globals);
@@ -275,14 +286,16 @@ export function draw(v) {
     const sun = sea.globals._BenchSunLight.map((c) => c * behind.globals._CloudShadowHere);
     const wide = v.width * v.fine, high = v.height * v.fine;
     const land = v.land && landOf(seq, v, sea.globals._MainLightPosition.slice(0, 3), sea.globals._WorldSpaceCameraPos, cam.forward);
-    const g = { ...sky.globals, ...sea.globals, ...behind.globals, ...land?.globals, _MainLightColor: sun, ...lookOf(cam, sea.globals._WorldSpaceCameraPos, wide, high), ...eyeGlobals(cam, sea.globals._WorldSpaceCameraPos, wide, high), ...toneNumbers(readFileSync(join(scripts, 'Sky/ToneCurve.cs'), 'utf8')), ...v.sets };
+    const shore = beach && beachIn(seq, beach, { sun: sea.globals._MainLightPosition, eye: sea.globals._WorldSpaceCameraPos, forward: cam.forward, afloat: sea.globals._BenchAfloatHigh?.[0] ?? 0, look: v.sets._BeachLook?.[0] > 0 });
+    const g = { ...sky.globals, ...sea.globals, ...behind.globals, ...land?.globals, ...shore?.globals, _MainLightColor: sun, ...lookOf(cam, sea.globals._WorldSpaceCameraPos, wide, high), ...eyeGlobals(cam, sea.globals._WorldSpaceCameraPos, wide, high), ...toneNumbers(readFileSync(join(scripts, 'Sky/ToneCurve.cs'), 'utf8')), ...v.sets };
 
+    if (shore && v.sets._BeachLook?.[0] > 0) g._Sand = shore.globals._BenchSandAfter;
     seq.lines.push('storage ping 256 256 3 1 4 clamp nearest', 'storage pong 256 256 3 1 4 clamp nearest');
     for (const i of [0, 1, 2]) seq.lines.push(`storage small${i} 256 256 1 9 4 repeat linear`);
     const side = sea.foam.side, layer = sea.foam.torn ? 'torn' : 'foam', channels = sea.foam.torn ? 4 : 2;
     const lay = (globals) => seq.compute(layer, reflects[layer], { globals, images: { _Prev: now, _TornPrev: now, _Next: next, _TornNext: next, _Small: 'small0' }, groups: [side / 8, side / 8, 1] });
     let [now, next] = ['foamA', 'foamB'];
-    const foamKey = createHash('sha1').update(JSON.stringify([sea.foam, v.still, v.sets, compiledHash(spv, [...kernels.slice(0, 3).map(([n]) => n), layer].map((n) => `${n}.comp.spv`)), Object.fromEntries((reflects[layer].ubos ?? []).flatMap((u) => reflects[layer].types[u.type].members.map((m) => [m.name, g[m.name]])))])).digest('hex').slice(0, 16);
+    const foamKey = createHash('sha1').update(JSON.stringify([sea.foam, v.still, Object.fromEntries(Object.entries(v.sets).filter(([n]) => n !== '_BeachLook')), compiledHash(spv, [...kernels.slice(0, 3).map(([n]) => n), layer].map((n) => `${n}.comp.spv`)), Object.fromEntries((reflects[layer].ubos ?? []).flatMap((u) => reflects[layer].types[u.type].members.map((m) => [m.name, g[m.name]])))])).digest('hex').slice(0, 16);
     const keptFoam = join(build, 'foam', `${foamKey}.f16`), foamKept = existsSync(keptFoam);
     if (foamKept) seq.texture('foamKept', { ...vec4Picture(side, side, Float32Array.from(halves(readFileSync(keptFoam)))), channels });
     else for (const n of ['A', 'B']) seq.lines.push(`storage foam${n} ${side} ${side} 1 1 ${channels} clamp linear half`);
@@ -303,6 +316,9 @@ export function draw(v) {
       [now, next] = [next, now];
     }
     let made = null;
+    const wet = shore?.wash(reflects, g, sea.washed, (key) => keptIn(join(build, 'wet'), `${key}.f32`));
+    if (shore) g._WetSandRect = shore.globals._WetSandRect;
+    if (wet?.kept) seq.lines.push(`save ${wet.name} wet.f32`);
     const raft = sea.globals._BenchRaft?.[0] ?? 0, bed = sea.globals._BenchLand?.[0] ?? 0, wakeSide = 1024;
     const wakes = { _WakeTex: 'wake0', _WakeBurst: 'burst0' };
     if (raft) {
@@ -339,11 +355,20 @@ export function draw(v) {
       seq.step('whole.vert.spv', 'behind', reflects.behind, { globals: g, outputs: [into], images: { _BenchBehind: 'behind' } });
       if (land) seq.step('land.vert.spv', 'land', reflects.land, { globals: g, outputs: [into], depth: deep, draw: land.draw, images: { ...land.images, _CloudShadowTex: 'shadows', _BenchProbe: 'probe' } });
     }
+    if (shore) {
+      const solid = { _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _WetSandTex: wet.name };
+      shore.cast(reflects);
+      seq.target('solid', wide, high);
+      seq.lines.push(`depth solidDeep ${wide} ${high}`);
+      seq.step('whole.vert.spv', 'behind', reflects.behind, { globals: g, outputs: ['solid'], images: { _BenchBehind: 'behind' } });
+      for (const [into, deep] of [['solid', 'solidDeep'], ['lit', 'deep']]) shore.draw(reflects, g, into, deep, solid);
+      shore.prints(reflects, g, 'lit', 'deep', 'solid');
+    }
     const before = new Set(seq.missing);
     seq.unset.clear();
-    seq.step('sea.vert.spv', 'sea', reflects.sea, {
+    if (!v.dry) seq.step(shore ? 'seashore.vert.spv' : 'sea.vert.spv', shore ? 'seashore' : 'sea', shore ? reflects.seashore : reflects.sea, {
       globals: g, outputs: ['lit'], depth: 'deep', draw: { mesh: 'sea', count: sea.globals._BenchTriangles[0] },
-      images: { _BenchProbe: 'probe', _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _SeaSmall2: 'small2', _SeaFoamTex: now, _CameraOpaqueTexture: land ? 'solid' : 'behind', ...(land && { _CameraDepthTexture: 'solidDeep' }), ...wakes },
+      images: { _BenchProbe: 'probe', _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _SeaSmall2: 'small2', _SeaFoamTex: now, _CameraOpaqueTexture: land || shore ? 'solid' : 'behind', ...(land && { _CameraDepthTexture: 'solidDeep' }), ...wakes, ...(shore && { ...shore.shadows, _CameraDepthTexture: 'solidDeep' }) },
     });
     for (const [mesh, count, ground] of [['raft', raft, 0], ['bed', bed, 1]])
       if (count) seq.step('near.vert.spv', 'near', reflects.near, { globals: { ...g, _BenchGround: ground }, outputs: ['lit'], depth: 'deep', draw: { mesh, count } });
@@ -357,6 +382,7 @@ export function draw(v) {
     since = Date.now();
     seq.run(t);
     lap('sea', since);
+    if (wet?.kept) writeFileSync(wet.kept, readFileSync(join(folder, 'sea/wet.f32')));
     if (made) {
       mkdirSync(made, { recursive: true });
       for (const n of ['wake', 'burst']) writeFileSync(join(made, `${n}.f32`), readFileSync(join(folder, 'sea', `${n}.f32`)));
@@ -397,6 +423,7 @@ export function options(args) {
     return rest.splice(i, 2)[1];
   };
   const keep = rest.indexOf('--keep') >= 0 && rest.splice(rest.indexOf('--keep'), 1).length > 0;
+  const dry = rest.indexOf('--dry') >= 0 && rest.splice(rest.indexOf('--dry'), 1).length > 0;
   const name = value('look'), look = name === undefined ? {} : looks[name];
   if (!look) throw new Error(`no look ${name}: one of ${Object.keys(looks).join(', ')}`);
   const sets = {};
@@ -408,9 +435,15 @@ export function options(args) {
   }
   const [width, height] = (value('size') ?? '1280x720').split('x').map(Number);
   if (!(width > 0 && height > 0)) throw new Error('--size is <width>x<height>');
-  const v = { width, height, keep, sets, more };
+  const v = { width, height, keep, dry, sets, more };
   for (const [n, otherwise] of Object.entries({ seed: '1', world: '2400', x: '455.7', z: '372.2', eye: '1.7', hour: '12', weather: '', month: '', looks: '', yaw: '81', foam: 'played' })) v[n] = value(n) ?? look[n] ?? otherwise;
   for (const [n, otherwise] of Object.entries({ pitch: 0, fov: 60, frames: 48, still: 0, fine: 1 })) v[n] = Number(value(n) ?? look[n] ?? otherwise);
+  v.beach = value('beach');
+  if (v.beach) {
+    if (rest.includes('--yaw') || v.yaw === 'sun') v.facing = v.yaw;
+    v.stood = Object.fromEntries(Object.entries({ along: 0, inland: 6, up: 1.6, face: 180 }).map(([n, otherwise]) => [n, Number(value(n) ?? otherwise)]));
+    if (v.stood.face !== 180 || !v.facing) delete v.facing;
+  }
   const asked = looksOf(v.looks);
   v.looks = asked.sky;
   if (asked.sea.includes('sea-blue')) sets._SeaBlue ??= [1];

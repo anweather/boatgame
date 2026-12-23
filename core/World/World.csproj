@@ -344,6 +344,8 @@
     <Compile Include="$(Game)Sea/SeaCliffs.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaTextures.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaMemory.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sea/BeachLook.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/BeachSands.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaBlue.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaDrift.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/FoamTorn.cs" Link="Game/%(Filename)%(Extension)" />

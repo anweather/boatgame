@@ -300,6 +300,7 @@ Shader "Boat/Sea"
 
             float _MoonSilver;
 
+            #include "SeaShallows.hlsl"
             #include "SeaNear.hlsl"
             #include "SeaFar.hlsl"
             #include "SeaBlue.hlsl"
@@ -478,7 +479,9 @@ Shader "Boat/Sea"
                 float2 screen = GetNormalizedScreenSpaceUV(input.positionCS);
                 float nearWater = NearWaterShare(input.surf.z);
                 float along = FarWaterAlong;
-                [branch] if (nearWater > 0.0) color = SeenThrough(color, screen, input.positionCS.w, v, n, light, shade, absorbed, rain, squeeze, along);
+                float stirred = _BeachLook.x > 0.0 ? SeaStirred(surfPresence, surfBroken, depth, local) : 0.0;
+                [branch] if (nearWater > 0.0)
+                    color = SeenThrough(color, screen, input.positionCS.w, v, n, light, shade, absorbed, rain, squeeze, stirred, along);
 
                 float tip = saturate(input.surf.y / max(_SeaHs * SeaRough(p.xz) * 0.55, 0.25) - 0.45);
                 float toward = pow(saturate(dot(v, -light.direction) * 0.5 + 0.5), 4.0);
@@ -682,10 +685,22 @@ Shader "Boat/Sea"
                 float rising = WashRising(washWobble);
                 float frontLine = exp(-max(sheetDeep - edgeAt, 0.0) / lerp(0.01, 0.028, rising)) * lerp(0.4, 0.85, rising) * (0.45 + 0.55 * (1.0 - fringe));
                 float washFoam = shoreNear * max(frontLine, saturate((0.12 - sheetDeep) / 0.12) * 0.4 * rising);
+                float washEdge = shoreNear * exp(-max(sheetDeep - edgeAt, 0.0) / 0.012) * lerp(0.35, 0.95, rising);
                 float surf = max(max(breaking * crest * 0.4, breaker), washFoam) * _SeaBedShown;
                 float frontA = behindA < 0.0 ? -0.5 : 0.35, frontB = behindB < 0.0 ? -0.5 : 0.35;
                 color *= 1.0 + 0.5 * surfHigh * (1.0 - surfBroken) * lerp(frontA * exp(-behindA * behindA / 0.03), frontB * exp(-behindB * behindB / 0.03), _SeaSurf.z);
-                foam = max(foam, saturate((surf * 1.5 - holes * 0.85) * gain) * (1.0 - 0.3 * holes));
+                float shoreLace = saturate((surf * 1.5 - holes * 0.85) * gain) * (1.0 - 0.3 * holes);
+                float laceThick = 1.0;
+                float2 lacedDx = ddx(still), lacedDy = ddy(still);
+                [branch] if (_BeachLook.x > 0.0 && surf > 0.01 && input.surf.z < LaceReach)
+                {
+                    float2 carried = still - SeaShoreCarried(p.xz, washWobble);
+                    float trailing = max(breaker * lerp(0.45, 1.0, breaker), washFoam);
+                    trailing = max(trailing, shoreNear * lerp(0.28, 0.62, rising) * smoothstep(0.4, 0.02, sheetDeep));
+                    float lacy = WashLace(carried, saturate(trailing), max(length(lacedDx), length(lacedDy)), laceThick);
+                    shoreLace = lerp(max(lacy, washEdge), shoreLace, smoothstep(0.6, 1.0, input.surf.z / LaceReach));
+                }
+                foam = max(foam, shoreLace);
                 foam *= 1.0 - far * 0.5;
                 float churned = saturate((wakeFoam * 1.1 - holes * 0.85) * gain) * saturate(wakeFoam * 5.0) * (1.0 - 0.3 * holes);
                 foam = max(foam, lerp(churned, wakeFoam * broken * 0.9, farOff));
@@ -695,6 +710,7 @@ Shader "Boat/Sea"
                 foam = max(foam, pooled);
                 half3 foamLight = SampleSH(half3(0, 1, 0)) * lerp(1.7 * sqrt(shade), 1.0, night) + sun * 0.5 + flash;
                 [branch] if (_MoonSilver > 0.0) foamLight = SilverTinted(foamLight, saturate(_MoonSilver));
+                [branch] if (_BeachLook.x > 0.0) foamLight *= laceThick;
                 color = lerp(color, _Foam.rgb * foamLight, foam);
 
                 float glowSurf = max(max(breaker * saturate(1.2 - 1.6 * max(lerp(behindA, behindB, _SeaSurf.z), 0.0)), washFoam * rising), 0.8 * breaking
