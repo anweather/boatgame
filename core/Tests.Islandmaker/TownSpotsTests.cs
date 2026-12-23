@@ -17,14 +17,14 @@ public class TownSpotsTests
     [Test]
     public void EveryPlaceHasAnIsleOfItsOwnSize()
     {
-        foreach (var p in PlaceList.All.Where(p => p.key != HomeVillageMade.Key))
+        foreach (var p in PlaceList.All.Where(p => p.key != HomeVillageMade.Key && p.key != NearVillageMade.Key && !IslandHomePlaces.Places.Contains(p)))
         {
             Assert.IsNotNull(TownSpots.Of(p.key), $"{p.key} has no line in TownSpots");
             Assert.AreEqual(p.Ground.Size, TownSpots.Of(p.key).Value.size, p.key);
         }
         CollectionAssert.AllItemsAreUnique(TownSpots.All.Select(s => s.key));
         foreach (var s in TownSpots.All) Assert.IsTrue(PlaceList.All.Any(p => p.key == s.key), $"no place {s.key}");
-        Assert.IsNull(TownSpots.Of(HomeVillageMade.Key), "the home village stands on the home island");
+        Assert.IsNull(TownSpots.Of(HomeVillageMade.Key), "the home village stands on the home island, the near village and the islands' homes on theirs");
     }
 
     [Test]

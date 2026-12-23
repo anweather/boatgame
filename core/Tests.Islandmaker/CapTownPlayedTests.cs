@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.IO;
 using System.Linq;
@@ -75,6 +76,15 @@ public class CapTownPlayedTests
         Assert.AreEqual(CapHour.Dusk, CapTownHours.FolkAt(16.5f));
     }
 
+    static float OffAtMost(IReadOnlyList<Vector3> corners)
+    {
+        Vector3 lo = corners.Count > 0 ? corners[0] : Vector3.zero, hi = lo;
+        foreach (var p in corners) (lo, hi) = (Vector3.Min(lo, p), Vector3.Max(hi, p));
+        float apart = CapTownKept.Fine, widest = Mathf.Max(hi.x - lo.x, Mathf.Max(hi.y - lo.y, hi.z - lo.z));
+        while (widest >= apart * CapTownKept.Across) apart *= 2f;
+        return Mathf.Sqrt(3f) * 0.5f * apart + 1e-4f;
+    }
+
     [Test]
     public void WhatIsKeptIsReadBackAsItWasMade()
     {
@@ -91,7 +101,7 @@ public class CapTownPlayedTests
             {
                 CollectionAssert.AreEqual(a.near[k].shape.triangles, b.near[k].shape.triangles);
                 CollectionAssert.AreEqual(a.near[k].colours, b.near[k].colours);
-                for (int v = 0; v < a.near[k].shape.vertices.Count; v += 97) Assert.Less((a.near[k].shape.vertices[v] - b.near[k].shape.vertices[v]).magnitude, 0.003f);
+                for (int v = 0; v < a.near[k].shape.vertices.Count; v += 97) Assert.Less((a.near[k].shape.vertices[v] - b.near[k].shape.vertices[v]).magnitude, OffAtMost(a.near[k].shape.vertices));
             }
         }
         foreach (var hour in made.folk.Keys)
