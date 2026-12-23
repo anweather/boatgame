@@ -107,6 +107,8 @@ public sealed class Grown
 
     public Grown(KitRecipe r) => this.r = r;
 
+    public void Rail(Vector3 from, Vector3 to, float high = 1f) => r.Rail(at + turn * from, at + turn * to, high);
+
     public GrownSkin Of(string look)
     {
         foreach (var g in r.grown)

@@ -179,6 +179,7 @@ public sealed class KitMesh
     {
         if (plain && r.nearOnly) return;
         recipes++;
+        sown = r.seed;
         rooms = leavesWithin ? null : r.rooms.FindAll(x => x.walled);
         if (rooms != null && rooms.Count == 0) rooms = null;
         storeys = leavesWithin ? null : r.storeys.FindAll(x => x.faces);
@@ -345,9 +346,11 @@ public sealed class KitMesh
 
     List<KitRoom> rooms;
     List<KitStorey> storeys;
+    int sown;
 
     public void LitFor(KitRecipe r)
     {
+        sown = r?.seed ?? 0;
         rooms = r?.rooms.FindAll(x => x.walled);
         if (rooms != null && rooms.Count == 0) rooms = null;
         storeys = r?.storeys.FindAll(x => x.faces);
@@ -608,6 +611,8 @@ public sealed class KitMesh
         var scaled = new Vector3(Inverse(s.size.x), Inverse(s.size.y), Inverse(s.size.z));
         var inPlot = s.turn * Vector3.Scale(outward ? n : -n, scaled);
         k = Lit(k, s.at + s.turn * Vector3.Scale(mid, s.size), inPlot);
+        var laying = KitPaintings.Of(k.look)?.laying ?? default;
+        var facing = inPlot;
         if (mirrored) inPlot.x = -inPlot.x;
         var normal = (turn * inPlot).normalized;
         bool flip = outward == mirrored;
@@ -618,6 +623,7 @@ public sealed class KitMesh
             if (mirrored) q.x = mirrorFrontage - q.x;
             k.vertices.Add(corner + turn * q);
             k.normals.Add(normal);
+            if (laying.ByTheMetre) GrownSkin.Lay(k.uvs, k.vertices.Count - 1, laying.On(s.at + s.turn * Vector3.Scale(p, s.size), facing, s.turn, sown));
         }
         for (int i = 1; i + 1 < local.Length; i++)
         {

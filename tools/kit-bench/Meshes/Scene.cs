@@ -318,11 +318,15 @@ public sealed class Scene : IScene
 
     void Thin(Vector3 eye, Vector3 at)
     {
-        var town = new TownLight(plan, ground.Height);
-        built.Add(town.Seen(eye));
+        var town = ThinKept.Read(ask.key, ask.eye);
+        if (town == null)
+        {
+            var laid = new TownLight(plan, ground.Height);
+            town = laid.Seen(eye);
+            Console.WriteLine(ThinKept.Said(laid, eye, at));
+        }
+        built.Add(town);
         built.Add(new KitMesh());
-        var sight = town.InSight(eye, at - eye);
-        Console.WriteLine($"thin: {sight.triangles} triangles in sight, {sight.around} all round, {sight.draws} draws, its lines drawn in to {town.DrawnIn(eye):0.00}");
     }
 
     void Inhabited(Vector3 from, Vector2 eye, float reach)
@@ -799,5 +803,7 @@ public sealed class Scene : IScene
         }
     }
 
-    public float FloorAt(float x, float z) => Mathf.Max(plan.DeckAt(new Vector2(x, z)), x < 0f || z < 0f || x > ground.Size || z > ground.Size ? ground.Water : Mathf.Max(ground.Water, ground.Height(x, z)));
+    public float FloorAt(float x, float z) => FloorOf(plan, ground, x, z);
+
+    public static float FloorOf(SettlementPlan plan, ITestGround ground, float x, float z) => Mathf.Max(plan.DeckAt(new Vector2(x, z)), x < 0f || z < 0f || x > ground.Size || z > ground.Size ? ground.Water : Mathf.Max(ground.Water, ground.Height(x, z)));
 }

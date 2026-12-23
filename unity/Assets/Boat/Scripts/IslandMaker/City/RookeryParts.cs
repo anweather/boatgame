@@ -385,6 +385,7 @@ public static class RookeryParts
         {
             Pole(g, along[k] - Vector3.up * 0.35f, along[k] + Vector3.up * (1.08f + 0.14f * U(seed, k, 8871)), 0.055f, seed + k);
             if (k == 0) continue;
+            g.Rail(along[k - 1], along[k]);
             Pole(g, along[k - 1] + Vector3.up * (1f + 0.05f * U(seed, k, 8872)), along[k] + Vector3.up * (0.98f + 0.06f * U(seed, k, 8873)), 0.045f, seed + k + 50);
             var was = g.shown;
             g.shown = GrownShown.Whole;

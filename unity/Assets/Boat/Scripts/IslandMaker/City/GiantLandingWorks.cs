@@ -285,6 +285,7 @@ public static class GiantLandingWorks
                     GiantGrowth.Pad(g, Vector3.zero, 0.24f, (int)d);
                     GiantGrowth.Turns(g, Vector3.up * 0.95f, Vector3.up, 0.08f, 4, 0.024f);
                     Vector3 from = Vector3.up * 0.95f, to = s.On(b, 0.95f) - foot;
+                    r.Rail(from - Vector3.up * 0.95f, to - Vector3.up * 0.95f);
                     CapGrowth.Rope(g, from, to, 0.14f, 0.055f, 8, CityLooks.GreatRope);
                     g.shown = GrownShown.Whole;
                     for (int k = 1; k < 5; k++)

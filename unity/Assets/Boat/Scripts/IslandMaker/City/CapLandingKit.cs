@@ -620,6 +620,7 @@ public static partial class CapLandingKit
                 g.Tube(new[] { p - Vector3.up * 0.1f, p + Vector3.up * 1.02f }, _ => 0.035f, 6, (_, _) => Shelf);
                 if (k == 0) continue;
                 var q = Rail(Mathf.Lerp(hole.from, hole.to, (k - 1) / (float)held));
+                g.Rail(q, p);
                 foreach (float y in new[] { 0.5f, 0.95f }) CapGrowth.Rope(g, q + Vector3.up * y, p + Vector3.up * y, 0.03f, 0.025f, 3);
             }
         }
@@ -638,6 +639,7 @@ public static partial class CapLandingKit
             g.Tube(new[] { p - Vector3.up * 0.1f, p + Vector3.up * 1.02f }, _ => 0.05f, 6, (_, _) => Shelf);
             var (q, shut) = posts[(k + 1) % n];
             if (shut) continue;
+            g.Rail(p, q);
             foreach (float y in new[] { 0.5f, 0.95f }) CapGrowth.Rope(g, p + Vector3.up * y, q + Vector3.up * y, 0.05f, 0.035f, 4);
             if (k % 6 == 0) Lamp(r, g, p + Vector3.up * 1.35f, 0.3f, 0.17f);
             if (k % 6 == 0) g.Tube(new[] { p + Vector3.up, p + Vector3.up * 1.42f }, _ => 0.035f, 5, (_, _) => Shelf);
