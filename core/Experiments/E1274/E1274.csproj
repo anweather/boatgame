@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>e1274</AssemblyName>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../World/World.csproj" />
+    <Compile Include="../../Islands/Png.cs" Link="Png.cs" />
+    <Compile Include="../../../unity/Assets/Boat/Scripts/Sky/ToneCurve.cs" Link="ToneCurve.cs" />
+  </ItemGroup>
+</Project>
