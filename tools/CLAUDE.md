@@ -920,6 +920,12 @@ and the ship's long sets are bounded by the machine's cores, and a round skips t
 changed (`check/picked.mjs --long`).
 
 
+**The sea asked at many places at once (2026-12-23):** in the .NET build `SeaWaves.SampleMany` works out as many places
+together as the processor's vectors hold (`core/World/SeaWavesSideBySide.cs`), the same bits (`SeaSampleManyTests`); Unity has
+no such part. A bent swell, a storm's swell or a place in the seam's band is still taken a place at a time. In processor time
+on a 4-core cloud machine: `KeelLiftTests` 682 s before, 259 after; `ShipSailsTests` 157 min before, 52 after, of which part is
+the seven courses at 40 degrees it only printed and no longer sails (`node tools/check/sailing.mjs course` prints them).
+
 **A long class that passed is not run again; tests read islands from the cache (T128, the user, 2026-11-29: "Why not work
 on test optimizations more?"):** `check/picked.mjs --long` skips each long class whose inputs' hash passed on this machine
 (the pass record, `docs/work/how-we-work.md`, "A long class that passed on the same inputs is not run again"), and the
