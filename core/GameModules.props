@@ -17,6 +17,7 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Vector3.cs"            Module="world" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Vector4.cs"            Module="world" />
     <GameModuleFile Include="$(Game)World/BoatPace.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/CanopyLamps.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/ChafeSaved.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/ChanceBag.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/ChanceBook.cs"                                 Module="world" />
@@ -329,8 +330,12 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/YardSites.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/YardSizes.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/TimberParts.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CapCompany.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CapLanding.cs"             Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CapPerson.cs"              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CapStroll.cs"              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CapTown.cs"                Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CapTownLight.cs"           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CoastalVillage.cs"         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CoastalVillageData.cs"     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/FieldVillage.cs"           Module="islandmaker" />
@@ -701,6 +706,8 @@
     <GameModuleFile Include="$(Game)City/Game/TalkTowns.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Look/CityBlocks.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Look/CityPaving.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)City/Scene/CapFolkLaid.cs"                           Module="city" />
+    <GameModuleFile Include="$(Game)City/Scene/CapTownNear.cs"                           Module="city" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/PassageStudy.cs"           Module="player" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRun.cs"               Module="player" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRunCrests.cs"         Module="player" />

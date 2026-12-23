@@ -3,11 +3,13 @@
 #define BOAT_TEST_GROUND_SURFACE_INCLUDED
 
 #include "../../../Air/Shaders/AiredLit.hlsl"
+#include "../../../World/Shaders/CanopyLight.hlsl"
 
 float _Grain;
 float _Glow;
 float _TestGroundGranite;
 float _TestGroundLitter;
+float _TestGroundTrodden;
 float _Leafy;
 float _Bark;
 float4 _TestGroundFold;
@@ -188,6 +190,8 @@ void TGGrain(float3 positionWS, inout float3 normalWS, inout half3 albedo, half 
         bare *= 1.0 - 0.35 * smoothstep(0.75, 0.9, TGNoise(r / 0.6 + 8.8)) * TGSeen(0.6, footprint) * _TestGroundLitter;
     }
     bare = lerp(bare, albedo * (1.0 + 0.25 * broad + 0.12 * middle + 0.2 * fine), shore.x * (1.0 - grass));
+    float grit = TGOctave(p, 0.014, footprint, 2.2);
+    bare = lerp(bare, albedo * (1.0 + 0.55 * broad + 0.4 * middle + 0.08 * fine + 0.12 * blade + 0.16 * grit), _TestGroundTrodden);
 
     albedo = lerp(albedo, lerp(bare, grassy, grass), _Grain);
 
@@ -205,7 +209,7 @@ void TGGrain(float3 positionWS, inout float3 normalWS, inout half3 albedo, half 
     float e = 0.03;
     float hx = TGNoise((p + float2(e, 0)) / 0.12) - TGNoise((p - float2(e, 0)) / 0.12);
     float hz = TGNoise((p + float2(0, e)) / 0.12) - TGNoise((p - float2(0, e)) / 0.12);
-    float bump = 0.35 * _Grain * TGSeen(0.12, footprint);
+    float bump = 0.35 * _Grain * TGSeen(0.12, footprint) * (1.0 - 0.85 * _TestGroundTrodden * (1.0 - grass));
     normalWS = normalize(normalWS + float3(-hx, 0, -hz) * bump);
 }
 
@@ -281,7 +285,9 @@ void TestGroundPassFragment(
 
     InitializeBakedGIData(input, inputData);
 
+    surfaceData.occlusion *= CanopyOpen(inputData.positionWS, inputData.normalWS);
     half4 color = UniversalFragmentPBR(inputData, surfaceData);
+    color.rgb += surfaceData.albedo * CanopyLamps(inputData.positionWS, inputData.normalWS, 0.0);
     color.rgb += TGGlow(inputData, surfaceData.albedo, grass);
     color.rgb = AiredOrSceneFog(color.rgb, inputData.positionWS, inputData.fogCoord);
     color.a = 1.0;

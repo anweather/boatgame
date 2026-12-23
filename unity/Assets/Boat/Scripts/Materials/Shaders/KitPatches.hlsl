@@ -3,6 +3,7 @@
 #define BOAT_KIT_PATCHES_INCLUDED
 
 #include "../../World/Shaders/KitIndoors.hlsl"
+#include "../../World/Shaders/CanopyLight.hlsl"
 #include "KitSunShadow.hlsl"
 #include "../../Air/Shaders/AiredLit.hlsl"
 
@@ -13,6 +14,7 @@ float4x4 _PatchWorldToBox;
 float _PatchOn;
 float _PatchFlicker;
 float4 _PatchCells;
+float4 _KitGlow;
 
 
 static const half3 KitScorched = half3(0.22, 0.13, 0.07);
@@ -191,7 +193,10 @@ void KitPassFragment(
 
     half indoorSky;
     half3 indoorLit;
-    if (KitIndoors(inputData.positionWS, inputData.normalWS, indoorSky, indoorLit)) surfaceData.occlusion *= indoorSky;
+    bool indoors = KitIndoors(inputData.positionWS, inputData.normalWS, indoorSky, indoorLit);
+    surfaceData.occlusion *= indoors ? indoorSky : CanopyOpen(inputData.positionWS, inputData.normalWS);
+    indoorLit += CanopyLamps(inputData.positionWS, inputData.normalWS, indoors ? CanopyRoomOf(inputData.positionWS) : 0.0);
+    surfaceData.emission += surfaceData.albedo * (_KitGlow.x * _CanopyBurns.x + _KitGlow.y);
 
     half4 color = UniversalFragmentPBR(inputData, surfaceData);
     color.rgb += KitSunShadowMend(inputData, surfaceData);

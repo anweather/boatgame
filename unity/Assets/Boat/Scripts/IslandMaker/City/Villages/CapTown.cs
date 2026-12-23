@@ -4,14 +4,14 @@ using System.Linq;
 using UnityEngine;
 
 // How the cap landing works as a town (docs/design/studies/city-from-ground/quarters/cap/town/): who lives in each home and where they work, the ways as one network, what each home walks to fresh water, the children's green, the market, its work and the landing, how many feet each way carries at dawn, noon and dusk, how much of the main street is lit, and from how much of the streets the queen cap is seen. Read off the plan and what stands on it; no seed and no roll.
-public sealed class CapHome
+public sealed class CapDwelling
 {
     public readonly SettlementBuilding building;
     public readonly int children;
     public readonly string[] works;
     public readonly Dictionary<CapWalk, float> walks = new();
 
-    public CapHome(SettlementBuilding building, int children, string[] works)
+    public CapDwelling(SettlementBuilding building, int children, string[] works)
     {
         this.building = building;
         this.children = children;
@@ -139,7 +139,7 @@ public sealed class CapTown
 {
     public readonly CapLandingPlan plan;
     public readonly CapNet net;
-    public readonly List<CapHome> homes = new();
+    public readonly List<CapDwelling> homes = new();
     public readonly Dictionary<CapHour, Dictionary<(int a, int b), float>> feet = new();
     public readonly List<Vector2> lights = new(), posts = new();
 
@@ -157,7 +157,7 @@ public sealed class CapTown
         ("the baker's house", 2, "home|the market"), ("the ink maker's house", 1, "home|the market"), ("the queen's gatekeeper's house", 0, "the queen cap hall"), ("the ferryman's hut", 1, "the quay"), ("the digger's hut", 2, "the boat slip>the hills"),
         ("the widow's hut", 2, "the dye house>the market"), ("the rag picker's hut", 1, "the dye house>the market"), ("the eel smoker's hut", 1, "the eel smokehouse>home"), ("the brothers' hut", 0, "the boat slip>the quay|the boat slip>the quay"),
         ("the puffball picker's hut", 1, "the hills"), ("the root cutter's hut", 2, "the boat slip>the hills|the dye house>the market"), ("the ferry girl's hut", 0, "the quay"), ("the old digger's hut", 0, "home"), ("the inn", 1, "the inn|the inn"),
-        ("the boat carver's house", 2, "the boat slip|the boat slip"), ("the hull scraper's house", 2, "the boat slip|the dye house"), ("the rope walker's house", 1, "the boat slip|the market"), ("the vat keeper's house", 3, "the dye house|the dye house"),
+        ("the boat carver's house", 2, "the boat slip|the boat slip"), ("the hull scraper's house", 2, "the boat slip|the dye house"), ("the rope walker's house", 1, "the boat slip|the market"), ("the vat keeper's house", 2, "the dye house|the dye house"),
         ("the stone keeper's house", 1, "the hill gate|the hills"), ("the spore sower's house", 2, "the hills|the hills"), ("the puffball farmer's house", 2, "the hills|the spore mill"), ("the net dryer's house", 2, "the quay|home"),
         ("the trap maker's house", 2, "home|the quay"), ("the tide watcher's house", 0, "the lookout|the quay"), ("the lantern maker's house", 2, "the lantern works|the lantern works"), ("the lantern trimmer's house", 1, "the lantern works|the market"),
     };
@@ -170,7 +170,7 @@ public sealed class CapTown
         {
             var who = Array.Find(People, h => h.name == b.household.name);
             if (who.name == null) continue;
-            homes.Add(new CapHome(b, who.children, who.works.Split('|').Select(w => w.Split('>').First(Has)).ToArray()));
+            homes.Add(new CapDwelling(b, who.children, who.works.Split('|').Select(w => w.Split('>').First(Has)).ToArray()));
         }
         Walks();
         Feet();

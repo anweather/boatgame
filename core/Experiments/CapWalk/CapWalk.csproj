@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>capwalk</AssemblyName>
+    <RootNamespace></RootNamespace>
+    <NoWarn>$(NoWarn);CS0219;SYSLIB0050;CA2255</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../World/World.csproj" />
+  </ItemGroup>
+</Project>

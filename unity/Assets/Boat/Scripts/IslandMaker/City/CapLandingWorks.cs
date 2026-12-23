@@ -654,7 +654,7 @@ public static class CapLandingWorks
     {
         int n = 0;
         var taken = new List<Vector2>();
-        bool Free(Vector2 at, float room) => p.Off(at) > room && p.OffWalls(at) > room * 0.7f && p.OffPlaces(at) > room * 0.6f && taken.All(o => Vector2.Distance(o, at) > room + 0.75f) && p.stalls.All(s => Vector2.Distance(s.at, at) > room + 1.3f);
+        bool Free(Vector2 at, float room) => p.Off(at) > room && p.OffWalls(at) > room * 0.95f && p.OffPlaces(at) > room * 0.6f && taken.All(o => Vector2.Distance(o, at) > room + 0.75f) && p.stalls.All(s => Vector2.Distance(s.at, at) > room + 1.3f);
         foreach (var b in p.buildings)
         {
             if (b.kit == CapLandingKit.QueenHall) continue;
@@ -666,7 +666,7 @@ public static class CapLandingWorks
                 if (U(b.seed, n, 8401) > 0.78f) continue;
                 var at = b.at + b.Across * x + b.front * (face + z);
                 int what = (int)(U(b.seed, n, 8402) * 8f);
-                float room = what switch { 0 or 5 => 0.75f, 1 => 0.6f, _ => 0.36f };
+                float room = what switch { 0 or 5 => 0.75f, 1 => 0.6f, _ => 0.52f };
                 if (!Free(at, room)) continue;
                 taken.Add(at);
                 put(Thing(what, b.seed + n, b.household.standing), at, b.Turn + 24f * (U(b.seed, n, 8403) - 0.5f));

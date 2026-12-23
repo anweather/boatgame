@@ -219,7 +219,7 @@ public static class CapLandingTown
         CapGrowth.Bracket(g, foot + Vector3.up * high * 0.55f, 20f, 0.42f, 0.24f, 0.07f, (int)(high * 40f));
     }
 
-    static KitRecipe Well(CapLandingPlan p, CapPlace o, Func<Vector2, float> height)
+    static KitRecipe Well(CapLandingPlan p, CapSpot o, Func<Vector2, float> height)
     {
         int number = 5500 + (int)(o.at.x + o.at.y);
         var r = Recipe("a well", number);
@@ -286,7 +286,7 @@ public static class CapLandingTown
         return r;
     }
 
-    static void Green(CapLandingPlan p, CapPlace green, Action<KitRecipe, Vector2, float> put, Func<Vector2, float> height)
+    static void Green(CapLandingPlan p, CapSpot green, Action<KitRecipe, Vector2, float> put, Func<Vector2, float> height)
     {
         int number = (int)(green.at.x * 3f);
         var things = green.figure switch
@@ -461,7 +461,7 @@ public static class CapLandingTown
         g.Leaf(sides, 1, (i, j) => On(i, along - 8, j == 0 ? 0.9f : 0f), CityLooks.Soot);
     }
 
-    static void Beds(CapPlace garden, Action<KitRecipe, Vector2, float> put, Func<Vector2, float> height)
+    static void Beds(CapSpot garden, Action<KitRecipe, Vector2, float> put, Func<Vector2, float> height)
     {
         int number = (int)(garden.at.x * 5f);
         var q = Quaternion.Euler(0f, garden.turn, 0f);
