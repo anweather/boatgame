@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The home village's people talking in the sailing world (#1567, behind -talk; TalkRound, TalkShown, WordsShown): the machine that decides asks a few times a second who a raised hand is meant for and what they say, and sends only that; every machine shows it from there: who stops and turns, the murmur from their mouth, and the words for its own player alone. An open talk is told again every few seconds, so whoever joins late sees it too. That machine keeps the book of what was said (SpokenBook, in the save through WordsKept) and tells it what the village can see of the crew (CrewWatched): that they were gone two days, that the raft came home with no mast, that the ship is afloat; the rest of what they could speak of the game does not say yet. Somebody may speak up to a player unasked (SpeaksUp: the stall's keeper at what is laid before him), which is as if that player had raised a hand to them, and whoever knows more of the crew adds it (Also: the trade says a fish was sold). No asks yet in words: the board has them (#1560); Talker.ask is where they go.
+// The home village's people talking in the sailing world (#1567, behind -talk; TalkRound, TalkShown, WordsShown): the machine that decides asks a few times a second who a raised hand is meant for and what they say, and sends only that; every machine shows it from there: who stops and turns, the murmur from their mouth, and the words for its own player alone. An open talk is told again every few seconds, so whoever joins late sees it too. That machine keeps the book of what was said (SpokenBook, in the save through WordsKept) and tells it what the village can see of the crew (CrewWatched): that they were gone two days, that the raft came home with no mast, that the ship is afloat; what it still lacks for a canoe (CrewLacks), which the first of them to meet a crew that has never talked says, their own hand raised first; the rest of what they could speak of the game does not say yet. Somebody may speak up to a player unasked (SpeaksUp: the stall's keeper at what is laid before him), which is as if that player had raised a hand to them, and whoever knows more of the crew adds it (Also: the trade says a fish was sold). No asks yet in words: the board has them (#1560); Talker.ask is where they go.
 public sealed class VillageTalk
 {
     public const string Flag = "-talk";
@@ -107,6 +107,7 @@ public sealed class VillageTalk
             if (read is SpokenBook.ReadAs.Newer or SpokenBook.ReadAs.WillNotRead) Debug.Log($"SAVE what was said would not read ({read}): forgotten");
         }
         Hearers(looks);
+        round.lacks = Lacks();
         CrewWatched.Step(Book, Seen(), round.WhenAt(now).evening);
         if (hearers.Count == 0 && open.Count == 0) return;
         var centre = World.Of(alive.plan.site.middle);
@@ -149,6 +150,12 @@ public sealed class VillageTalk
             shipAfloat = CityBoats.Ship is { Stowed: false },
         };
         return Also != null ? Also(seen) : seen;
+    }
+
+    static CrewLacks Lacks()
+    {
+        var yard = CanoeYard.Instance;
+        return yard == null ? CrewLacks.Nothing : yard.LogsIn < CanoeBuild.Logs ? CrewLacks.Wood : yard.LumpsIn < CanoeBuild.Lumps ? CrewLacks.Resin : CrewLacks.Nothing;
     }
 
     bool Home(Vector3 at) => (new Vector2(at.x, at.z) - alive.plan.site.middle).magnitude <= Moored;

@@ -6,6 +6,8 @@
 @cannot: The land crabs. She calls them all by one name, Moralik's, because they also take without asking.
 @never: That she cannot watch when Kas climbs.
 hello: You are up. | There you are. Mind the row.
+first-wood: Logs and resin make a canoe, and we have neither. Both grow under the cloud that stays.
+first-resin: The logs are in, good. Now resin: the old trees bleed it, by the stream under that cloud.
 bye: Go well. Not through the taro.
 work: Taro likes wet feet. So do I, by now.
 work: This bed is lazy. That one is trying.
@@ -44,6 +46,8 @@ once: Ask me to look up when {Kas} climbs. No, do not.
 @cannot: Sukir, who looks at every tree Kas loves and sees a plank.
 @never: That he goes up the tall one mostly to look for sails.
 hello: Up here! No, here. | Mind your head. I am picking.
+first-wood: I see it from the top: logs and resin, under the cloud that stays. The noon sun's side.
+first-resin: Nice logs! Now the resin, low on the fat trees, by the stream under the still cloud.
 bye: Go well! Look up now and then.
 work: The ripe ones are always out on the thin part. They know what they are doing.
 work: I nearly had it. Nearly is most of the way.
@@ -83,6 +87,8 @@ once: Up there is the only place I am quiet. Do not tell them.
 @cannot: Zer, who grates the coconut too coarse and has done it, she says, for forty years, at her.
 @never: That she can no longer taste salt. She watches faces instead.
 hello: Have you eaten? You have not. | Sit. I heard your belly from here.
+first-wood: Eat, and then go where the cloud sits still. Bring home logs, and resin, for a canoe.
+first-resin: A canoe without resin is a bowl with a hole. It is by the stream, where the logs were.
 bye: Take one for the road. Take two, one is for the gull.
 work: Smoke it today, eat it next week. If it lives that long.
 work: This water is for the pot. That water is for you, if you ask.
@@ -191,6 +197,8 @@ once: No, keep it, I found it for you. It's only a stone.
 @cannot: Her sister Vaea's opinion, which arrives in person's mouths from another island.
 @never: That she knows whose sail it was the night a canoe did not come back.
 hello: Stand out of the light. There, hello. | Ah. Hands clean?
+first-wood: I have a sail and no canoe for it. The logs and the resin are under that still cloud.
+first-resin: The seams are open. Resin shuts them, from the trees by the stream, where the logs were.
 bye: Go well. Check your edges.
 work: One thread at a time. There is no other way, I have looked.
 work: See that? No, good, it is the third one from the left.
@@ -228,6 +236,8 @@ once: You wear it better than it is made. That is my whole compliment.
 @cannot: Neth, who was asked to dance with her once, fifty years ago, and nodded off.
 @never: Which daughter she likes to be asked about.
 hello: Oh, it is you. How brave, that shirt. | Come closer. You look better closer.
+first-wood: That raft, how brave. Real logs, and resin, grow under the cloud that does not move.
+first-resin: A canoe with holes, how airy. The resin is where the logs were, by the stream.
 bye: Go well, dear. You nearly look rested.
 work: Over, under, over. Even {Kas} could do it, if he sat.
 work: A mat. My mother's pattern, without her mistakes.
@@ -267,6 +277,8 @@ once: He did ask me to dance, and I had waited all day. Then he snored.
 @cannot: Moralik, who tears the nets; he would be lost without him.
 @never: That his brother Isako is in all the stories, and has been cut from each.
 hello: You, good, sit! I was there. | Ah, somebody who has not heard it.
+first-wood: I was there! Logs like masts, trees bleeding resin, right under the cloud that stays put.
+first-resin: I was there when one went in with no resin! Fetch it where the logs were, by the stream.
 bye: You will miss the good part.
 work: There is always a hole. That is how you know it was a net.
 work: Look at that tear. That was no fish, that was {Moralik}.
@@ -306,6 +318,8 @@ once: Leave a net torn at my door now and then. I should like the company.
 @cannot: The reef fishers, who walk to work.
 @never: Sorry, about the nets.
 hello: Ha, you are up! The fish were up before you. | There you are! A big day, I can smell it.
+first-wood: You want a canoe! Logs and resin, there, under the cloud that sits, I can smell it.
+first-resin: Logs, ha! Now the resin, the gold stuff on the old trees, where the logs were.
 bye: Go well! It will stay fine.
 work: This big. No, that was the small one.
 work: She is a good canoe. Do not stand there, she can hear you.
@@ -341,6 +355,8 @@ once: When you are out, I say it will stay fine. I say it a lot.
 @cannot: Being told it will stay fine.
 @never: She makes no fuss. Ask her a thing twice and she looks at you.
 hello: Four. No, you are not one of mine. | Hold this end.
+first-wood: Canoe first. Logs and resin, from under the cloud that stays, toward the noon sun.
+first-resin: It needs resin. The fat trees by the stream have it, where the logs were.
 bye: Go well. Come back the same number.
 work: Three small ones, two feet each, one hundred footprints.
 work: He says fish have teeth. The reef has teeth.

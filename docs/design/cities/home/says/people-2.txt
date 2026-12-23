@@ -120,6 +120,8 @@ once: No. You can hold him.
 @cannot: Nobody. It is a real failing; Niloth keeps a list for him.
 @never: That the thing he is carving is a cradle. It is a fish basket.
 hello: Good day, good day! That is the first line. | You! I have a verse about you.
+first-wood: Logs and resin, logs and resin! That is the chorus, and it grows under the still cloud.
+first-resin: Second verse, resin! Same island, same cloud, the crooked trees by the stream.
 bye: Go well! I will sing you out.
 work: Haul and breathe, haul and breathe. It goes better with a tune.
 work: I am carving a fish basket. For very small fish.
@@ -157,6 +159,8 @@ once: What if he is like me, and cannot sing? Oh, he will be loved.
 @cannot: Smoked fish, since about two months ago.
 @never: That Rar cannot sing. She will take it with her.
 hello: Morning. Slowly. | You smell of fish. It is not your fault.
+first-wood: Slowly, it will wait. Logs and resin for a canoe grow under the cloud that stays.
+first-resin: It still lets the sea in. The crooked trees by that stream have the resin.
 bye: Go well. Upwind, please.
 work: Do not make me laugh. I am holding a net.
 noon: I would like something sour. Then something else sour.
@@ -194,6 +198,8 @@ once: He cannot sing. There, I said it to one person, and do not ever.
 @cannot: Kas, who loves trees standing up.
 @never: That he goes down at night and puts a hand on whichever hull is out of the water.
 hello: No. ...Oh, it is you. | What did you hit?
+first-wood: No, not on that raft. Bring me logs and resin, from under the cloud that stays put.
+first-resin: No, not in the water yet. Resin first, off the crooked trees, where the logs were.
 bye: Go well. She will leak.
 work: No. Again.
 work: I take off what is not a boat. It is mostly not a boat.
@@ -231,6 +237,8 @@ once: She will not leak. If you ever say I said so, I will build you a bad one.
 @cannot: People who ask Sukir a question when she was standing right there.
 @never: That she has already drawn the next one, in the sand, below the tide line, every morning.
 hello: Mind the adze. | You have two hands? Good.
+first-wood: Two long logs and some resin, and I build you a canoe. They are under that still cloud.
+first-resin: Good logs. Now resin for the seams, from the trees by the stream, where the logs were.
 bye: Go well. Bring back the rope.
 work: He says no, I say soon. She gets built in between.
 work: Chips go to {Ratasen}, bark to {Neth}, noise to everybody.
@@ -300,6 +308,8 @@ once: No. I don't want to know that one.
 @cannot: The bench, which is too comfortable.
 @never: The rest of it. Zer knows it.
 hello: Ah, now. You are the one who... | Sit down. I was just about to tell you...
+first-wood: Ah, the canoe. Logs, and resin, from under the cloud that never... that never moves.
+first-resin: The logs, yes, and then the... the resin, by the stream, on the old trees.
 bye: Go well, and remember the main thing, which is...
 work: This roof will last ten years, if nobody... mm.
 evening: There were nine of us in that canoe, and the ninth...
@@ -335,6 +345,8 @@ once: I am not asleep at all, mostly. You hear better things.
 @cannot: Famer's whale.
 @never: That she counts the canoes. She says she is looking at the view.
 hello: I heard you three huts ago. | You again. Sit where I can hear you.
+first-wood: He means logs and resin, for a canoe. Toward the noon sun, where the cloud sits still.
+first-resin: Resin, he means. It runs down the crooked trees, by the stream, where the logs were.
 bye: Go well. I will hear you come in.
 work: For the pot. Coarse, so you know you have eaten something.
 noon: He is asleep. What he was going to say is, it was the wind.
@@ -374,6 +386,8 @@ once: When he does wake, he looks for me first. Then he asks where we are.
 @cannot: Moralik, who scares off by shouting what she then has to walk after.
 @never: That she misses her sister Sina every low sun, when they used to race.
 hello: No shoes? Good. | Ho.
+first-wood: Canoes, a fashion. But the logs and the resin are there, under the cloud that stays.
+first-resin: It will sink. Resin stops that, and it is by the stream, where the logs were.
 bye: Slide the foot. Never step.
 work: The reef feeds us. You only have to go and stand on it.
 work: Look at that foot. You could shoe a canoe with it.
@@ -411,6 +425,8 @@ once: At low sun I race her still, and I say who won. It is always very close.
 @cannot: The gull. It has one leg and no shame. He calls it the tax.
 @never: That he buys some of it himself, so the children's things do not sit there.
 hello: Welcome, welcome! Look with your hands. | You came to buy? No, no, to look, good.
+first-wood: I have everything but a canoe! The logs and resin for one are under that still cloud.
+first-resin: Shells I have, string I have, but no resin! It is by the stream, where the logs were.
 bye: Go well! Think about the shell!
 work: Everything here is one of a kind. Some of it twice.
 work: For you, one coin. For anyone else, well, also one.
