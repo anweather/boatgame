@@ -68,6 +68,7 @@ public sealed class IslandSecondHead : ISettlementGround
     public int Seed { get; }
     public SettlementBounds Bounds { get; }
     public float Water => 0f;
+    public Vector2 Weather => island.weather;
     public SiteMarks Marks { get; }
 
     public float Height(float x, float z)

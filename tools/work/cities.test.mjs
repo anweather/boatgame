@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { root } from '../lib/machine.mjs';
-import { daysFaults, faults, faultsHere, files, jobs, murmurFaults, murmurNumbers, reasons, themesFile, folderOf, keys, kitsIn, talkFaults, themesIn, voiceFaults } from './cities.mjs';
+import { daysFaults, faults, faultsHere, files, isVillage, jobs, murmurFaults, murmurNumbers, reasons, themesFile, folderOf, keys, kitsIn, talkFaults, themesIn, villageFiles, voiceFaults } from './cities.mjs';
 
 const source = 'var chalk = T("chalk", "the chalk city", "downs", CityLayout.StreetAndPlots,\n var cone = T("cone", "the terraced cone", "cone",';
 const map = (ks) => Object.fromEntries(ks.map((k) => [k, 'a']));
@@ -42,6 +42,18 @@ test('a whole compendium has no faults', () => {
 test('a theme with no folder fails', () => {
   const has = whole(['docs/design/cities/cone']);
   assert.deepEqual(faults({ source, has, read: (p) => voice({ theme: p.split('/')[3] }) }), ['docs/design/cities/cone: no folder for the terraced cone']);
+});
+
+test('a village with a voice of its own needs its own files and no plan or kit (#1556)', () => {
+  const there = new Set(['docs/design/cities/home', ...villageFiles.map((f) => `docs/design/cities/home/${f}`)]);
+  const cities = whole();
+  const has = (p) => there.has(p) || cities(p);
+  const read = (p) => voice({ theme: p.split('/')[3] });
+  assert.equal(isVillage(voice({ village: true })), true);
+  assert.equal(isVillage(voice()), false);
+  assert.deepEqual(faults({ source, villages: ['home'], has, read }), []);
+  there.delete('docs/design/cities/home/days.md');
+  assert.deepEqual(faults({ source, villages: ['home'], has, read }), ['docs/design/cities/home/days.md: missing']);
 });
 
 test('a folder that lacks a file fails', () => {

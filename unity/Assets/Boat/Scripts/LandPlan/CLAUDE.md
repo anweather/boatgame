@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.LandPlan` (R18), below.
 - **Faces:** `IIslandSource` (`IslandSource`: the island maker's islands handed in), `HomeLane`. **May reference:** `Boat.World`, `Boat.Paths` (C172: the worn paths' lines; its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none (the ground's layers are drawn by the look's `GroundLayers.hlsl`). **Tests:** `core/Tests.Landplan/` (`MadeIslandsOutlineSeenTests`, `MadeLookTests`, `ForestIslandTests`, `InlandPlantTests` and `StrewnTests` in `core/Tests.Integration.Islands/`, T141), with `SeededIslands` (a seed's islands, `core/Tests/SeededIslands.cs`, T141); `BeachPlantTests`, `FallsShapeTests`, `ForestIslandTests`, `ForestTreeTests`, `InlandPlantTests`, `IslandTests`, `MadeIslandsBackgroundTests`, `OldShrineTests`, `PathEverySeedTests` and `StrewnTests` were the Editor's too until #1548; none in Unity. **Scene part:** none.
+- **Shaders:** none (the ground's layers are drawn by the look's `GroundLayers.hlsl`). **Tests:** `core/Tests.Landplan/` (`GroundLayersTests`, `MadeLooksTests`, `HomeLanePlaceTests` and `ForestLandingWayTests` hold plain rules on made-up ground; `MadeIslandsOutlineSeenTests`, `MadeLookTests`, `ForestIslandTests`, `InlandPlantTests` and `StrewnTests` in `core/Tests.Integration.Islands/`, T141), with `SeededIslands` (a seed's islands, `core/Tests/SeededIslands.cs`, T141); `BeachPlantTests`, `FallsShapeTests`, `ForestIslandTests`, `ForestTreeTests`, `InlandPlantTests`, `IslandTests`, `MadeIslandsBackgroundTests`, `OldShrineTests`, `PathEverySeedTests` and `StrewnTests` were the Editor's too until #1548; none in Unity. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; the quick scripted run's hash when an island moves. The rest of this file is its detail and its gotchas.
 
 `Boat.LandPlan` (R18): where the islands, their paths, rocks, trees and plants are, as plain sums of the seed, with no
@@ -15,6 +15,9 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   `IMadeGround` (`../../../../docs/islands-and-land.md`, "The valley isle's file"); placed by I22 (D55): `IslandPlan.MakeValley`,
   `ValleyCentre` (12,250 m at 315 degrees from home's middle), `IslandWorld.ValleyGround`, `Valley(seed)`, `HandMade(seed)`
   (the hand-made islands and the valley's place, the one avoid list for `IslandLayout.All`), `CrowdsValley`; `ValleyIsleTests`.
+- The near isle's place (#1571, D61): `IslandPlan.NearIsleCentre` (7,400 m at 335 degrees from home's middle), `MakeNearIsle`,
+  `CrowdsNearIsle`, `IslandWorld.NearIsleGround`, `NearIsle(seed)`, its place in `HandMade` with the valley's; `NearIslePlaceTests`
+  (seeds 1 to 20, 1 to 60 long).
 - `IslandPlan`, `IslandSource` (the island maker's islands handed in, `IIslandSource`), `HillPath`, `IslandRocks`,
   `ForestTrees`, `BeachPlants`, `InlandPlants`: the islands and what grows and lies on them
   (`../../../../docs/islands-and-land.md`).
@@ -38,6 +41,17 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   forest island's 34, 44 and 34, 35; the slowest beach plants 84, 87 and 84, 86; inland 37, 35 and 35, 36; seed 1's trees
   113, 118 and 114, 119 (2.92 and 2.95, 2.83 times the reference loop); `IslandPlan.Near` 3 km round home 1.39 to 1.46 us
   a call and 1.34.
+- **Asked only of what lies near** (chore/faster-raising): four plain helpers leave out work without changing an answer.
+  `LineRuns` (a stream's line in runs of 12 segments with their boxes: `GrownHome.Nearest`, `Valley`), `WithinReach`
+  (stems, wrack, crowns and washing-up places by the 8 m cells their reach touches), `HeightBlocks` and
+  `Laying.CellsBetween` (a plant's search passes by blocks of ground with no height it could stand at) and `LandLook`'s
+  bounds (`NeverGreenUnder`, `AlwaysGreenOver`, `NeverBareFrom`, `HighWaterLowest`, `HighWaterHighest`: change them with
+  the sums they bound). Each skips only what surely fails, with a slack over a float's error, and never changes the order
+  what is left is tried in. `GrownHome.HoldTheTops` keeps the peaks' places: call it again if the axes turn.
+  `core/Tests.Integration.Islands/RaisedTheSameTests` holds the home island, a made island and a great city of seeds 1 to
+  20, raised whole, to a digest each (seed 1's island plain, the rest long).
+  Seed 1 on a 4-core cloud machine in .NET, before and after (medians of three): the home island raised 7.8 and 5.1 s,
+  three made islands 4.6 and 2.7 s, the bone city 21.2 and 14.2 s, the giant's 12.1 and 5.1 s. Mono not measured.
 - **Still static:** `HomeLane`'s found lanes and finder (registered as the game loads), and the read-only tables
   (`HillPath.Grades` and the like, `IslandPlan.LogAngles`).
 - `GrownHome` (C151): the home island grown, one island with the village on its east point and today's hills the
@@ -60,6 +74,17 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   each reader's project; `GrownHomeEverySeedTests` and `GrownExtentEverySeedTests` (long) take seeds 1 to 20. Tests `core/Tests.Landplan/GrownHomeTests.cs`; pictures `home-island <folder> [seed]`
   (`core/Islands/HomeIslandTool.cs`, the panoramas `HomePanorama.cs`), `docs/design/studies/island-sizes/home/`, with what
   the PC must do to swap it in (`swap.md`).
+- `HomePlaces` (#1555, the glossary's home's places): the grown home's five minor sites, each found once on the shape every
+  seed has (`GrownHome.OnTheShapedSeed`, about 1 s the first time) and kept in the island's own frame (`HomePlace.local`), so
+  a moved island carries them; `sights` (the islands the cairn points to) and `starEye` are the seed's own. **Off by
+  default:** `IslandOptions.homePlaces` (`WithHomePlaces`) with the grown home gives `IslandPlan.Places`, else null and
+  nothing changes. What grows and lies there is taken out **after** it is laid (`OffThePlaces`, in `GrownForest.Place`,
+  `IslandRocks.Build`, the palms' and plants' steps), never refused as it is laid: a refusal would let a neighbour in and
+  shift the tables elsewhere. The trees before the pole star go too (`InTheStarsWay`). The trodden ground (`TroddenAt`) is
+  **not** in `IslandPlan.WornPaths`: one near map over places 1.3 km apart would coarsen the hill path's cell from 0.33 m to
+  over 1 m, so each place wants a near map of its own. Built by `../Land/HomePlaceRecipes`; tests
+  `core/Tests.Landplan/HomePlacesTests`, `core/Tests.Integration.Islands/HomePlacesBuiltTests`,
+  `core/Tests.Measure/HomePlacesWalkTests`; pictures `home-places <folder>`, `docs/design/studies/home-places/`.
 - `HomeLift` (C160): a save made on the other home shape, lifted onto the ground it loads on. `HomeLift.For(seed,
   madeGrown, world)` is null on the shape the save was made on (nothing moves); else `Onto(at)` lifts a place to
   `Clear` (0.5 m) above the ground now where that ground rose more than `Rose` (5 cm) above the ground it was made on
@@ -101,3 +126,17 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   chunks at three distances, the paint, `GroundBelow`; C185);
   `../../../../docs/islands-and-land.md`, "The forest island's cliffs", and `docs/design/studies/cliffs.md`. Tests
   `core/Tests.Landplan/ForestCliffsTests.cs`, `CliffMeshTests.cs`, `ForestRockTests.cs`.
+- `HomeCave` (#211): the home island's cave, in the island's own frame (from its middle) and not yet in the game (#210 opens
+  the ground). `HomeCave.Of(plan)` finds its **door** on the ground as drawn beside the pool (`FallsShape.GrownPoolAt`), dry,
+  the ground before it climbable, and lays `CavePlan` behind it; one cave for every world seed. A cave anywhere else is
+  `CavePlan.Lay(CaveNumbers, seed, CaveDoor, ground)`: each try with less than `RockOver` (2 m) over any hollow further than
+  `DoorFree` (3 m) from the door, or a way no body fits, is laid again bent the other way, then deeper (`Deeper` a time), then
+  refused (null). `CavePlan` holds the chambers, passages, blocks, the shelf and the things left in it (`things`: hands, hearth,
+  pots; a place, a way it faces, a size).
+  `CaveField.Distance` is the cliffs' sign (positive in the hollow) and never more than the true distance (`Bound` divides it: a
+  new bump in it needs its steepness covered, `CaveTests.TheFieldIsNeverMoreThanTheTrueDistance`); its way in runs `DoorOut`
+  (2.5 m) out past the door, so the hill less the hollow is `Mathf.Max(hill, Distance)`. `CaveMesh.Of(plan, cell)` is the rock
+  from inside, closed but for a loop across the door, painted as `ForestRock.Paint` is (red open and daylit, green wet, blue
+  green growth, alpha the part) with `inward` the metres in from the door; `CaveWalk` walks a body through any field. Tests
+  `core/Tests.Landplan/CaveTests.cs`; pictures `cave <folder> [seed]` (`core/Islands/CaveTool.cs`),
+  `docs/design/studies/home-cave/`.

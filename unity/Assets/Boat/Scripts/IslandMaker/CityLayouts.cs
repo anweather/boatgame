@@ -130,7 +130,7 @@ public static class CityLayouts
         w.greatAt = great;
         w.MarkCircle(plan.market, plan.marketRadius, CityWork.Kept);
         var early = plan.streets.FindAll(s => s.rank == RoadRank.Major);
-        w.reach = p => (p - plan.market).magnitude <= MarketWalk && early.Exists(s => s.way.Nearest(p, out _) <= MajorWalk * 0.8f);
+        w.reach = p => (p - plan.market).magnitude <= MarketWalk && early.Exists(s => s.way.Within(p, MajorWalk * 0.8f));
         Waterfront(w);
         w.reach = null;
         switch (theme.layout)
@@ -155,7 +155,7 @@ public static class CityLayouts
         JoinEnds(w);
         plan.rungs = Rungs(w, false);
         plan.knits = Knit(w, false);
-        w.reach = p => (p - plan.market).magnitude <= MarketWalk && plan.streets.Exists(s => s.rank == RoadRank.Major && s.kind != CityStreetKind.Bridge && s.way.Nearest(p, out _) <= MajorWalk);
+        w.reach = p => (p - plan.market).magnitude <= MarketWalk && plan.streets.Exists(s => s.rank == RoadRank.Major && s.kind != CityStreetKind.Bridge && s.way.Within(p, MajorWalk));
         if (TownCore.InPlay(plan)) CitySquares.Reserve(w);
         TownCore.Rows(w);
         Works(w);
@@ -969,7 +969,7 @@ public static class CityLayouts
     static bool OnACliff(IslandShape shape, CityPlot p)
     {
         foreach (var q in p.Points(CityPlans.Cell * 2f, true))
-            if (shape.GroundAt(q) == IslandGround.Cliff) return true;
+            if (shape.OnACliff(q)) return true;
         return false;
     }
 
@@ -984,7 +984,7 @@ public static class CityLayouts
             {
                 var p = quay + d * t;
                 float h = shape.Height(p, out _, out bool lake);
-                if (h >= CityPlans.PlotLowest + 0.5f && !lake && shape.GroundAt(p) != IslandGround.Cliff) return p;
+                if (h >= CityPlans.PlotLowest + 0.5f && !lake && !shape.OnACliff(p)) return p;
             }
         }
         return quay + dir * MarketFromQuayMost;
@@ -2937,7 +2937,7 @@ public static class CityLayouts
         float h = w.H(p, out bool lake);
         if (w.afloat) return !lake;
         if (h < -CityPlans.WaterfrontDeep && !lake) return false;
-        return cliffs || w.shape.GroundAt(p) != IslandGround.Cliff;
+        return cliffs || !w.shape.OnACliff(p);
     }
 
     static bool Clear(CityWork w, List<Vector2> line, bool cliffs)
@@ -3066,7 +3066,7 @@ public static class CityLayouts
         return s;
     }
 
-    static bool FrontsOnly(CityPlan plan, CityPlot p, CityStreet st)
+    internal static bool FrontsOnly(CityPlan plan, CityPlot p, CityStreet st)
     {
         var front = p.at + p.front * (p.depth * 0.5f);
         if (st.way.Nearest(front, out _) > st.way.halfWidth + FrontWithin) return false;

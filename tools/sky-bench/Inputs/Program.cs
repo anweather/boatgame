@@ -6,7 +6,7 @@ using System.Reflection;
 using System.Text;
 using UnityEngine;
 
-// The sky bench's inputs from the game's own plain code (#1547): the clouds' noise volumes and footprints (CloudNoise), the air's two tables (Atmosphere), the weather map round the eye baked from the seed's weather (WeatherCells, WeatherMapBake) and the globals that plain sums give (the islands' own clouds, the sun's way, the sky's light on the clouds, the deepening, the cirrus's grid, the drift), written as raw floats and inputs.json for tools/sky-bench/bench.mjs. Usage: skyinputs <folder> [seed] [world seconds] [hour] [x] [z] [eye height]; skyinputs sea <metres out> [seed] prints the golden views' place that far out from the dock's head along the village's way, and that way's bearing.
+// The sky bench's inputs from the game's own plain code (#1547): the clouds' noise volumes and footprints (CloudNoise), the air's two tables (Atmosphere), the weather map round the eye baked from the seed's weather (WeatherCells, WeatherMapBake) and the globals that plain sums give (the islands' own clouds, the sun's way, the sky's light on the clouds, the deepening, the cirrus's grid, the drift), written as raw floats and inputs.json for tools/sky-bench/bench.mjs. Usage: skyinputs <folder> [seed] [world seconds] [hour] [x] [z] [eye height] [the weather held by hand, as the golden views' file writes it: humidity=0.8,overcast=0.8 or humidity=0.3,storm=6.4@35:0.8]; skyinputs sea <metres out> [seed] prints the golden views' place that far out from the dock's head along the village's way, and that way's bearing.
 public static class Program
 {
     const float SunIntensity = 1.25f, Exposure = 14f, Drift = 1f, StepScale = 0.35f;
@@ -31,7 +31,7 @@ public static class Program
         }
         if (args.Length < 1)
         {
-            Console.Error.WriteLine("usage: skyinputs <folder> [seed] [world seconds] [hour] [x] [z] [eye height]");
+            Console.Error.WriteLine("usage: skyinputs <folder> [seed] [world seconds] [hour] [x] [z] [eye height] [weather]");
             return 2;
         }
         folder = args[0];
@@ -40,6 +40,7 @@ public static class Program
         float hour = args.Length > 3 ? Number(args[3]) : 12f;
         var at = new Vector2(args.Length > 4 ? Number(args[4]) : 0f, args.Length > 5 ? Number(args[5]) : 0f);
         float eye = args.Length > 6 ? Number(args[6]) : 1.7f;
+        var weather = HeldWeather.Read(args.Length > 7 ? args[7] : "");
         Directory.CreateDirectory(folder);
         PlanFacesFilled.Fill();
         IslandPlan.FocusSeed = seed;
@@ -54,9 +55,9 @@ public static class Program
         var toward = WeatherCells.Steering(seed) * 8f;
         var drift = new Vector2((float)(toward.x * Drift * now), (float)(toward.y * Drift * now));
         var systems = new WeatherCells.Systems();
-        WeatherCells.Now(seed, now, pace, at, systems);
-        var here = WeatherCells.At(seed, at, drift, systems);
-        WeatherMap(seed, at, drift, systems);
+        weather.Now(seed, now, pace, at, systems);
+        var here = weather.Everywhere ?? WeatherCells.At(seed, at, drift, systems);
+        WeatherMap(seed, at, drift, systems, weather.Everywhere);
 
         var sun = Sky.SunDirection(hour, Warmth.Latitude(at.y));
         var lin = SunBase.linear * SunIntensity;
@@ -84,11 +85,11 @@ public static class Program
         Global("_SkyTableSize", 192f, 108f);
 
         var seen = here.Seen;
-        Global("_CirrusCover", Mathf.Lerp(0.3f, 0.85f, here.cirrus));
+        Global("_CirrusCover", weather.Everywhere != null ? 0.45f : Mathf.Lerp(0.3f, 0.85f, here.cirrus));
         Global("_SunDim", Mathf.Lerp(1f, 0.85f, seen.high) * Mathf.Lerp(1f, 0.35f, seen.mid) * Mathf.Lerp(1f, 0.5f, seen.rainSheet));
         float gloom = Mathf.Max(Mathf.Max(seen.Dark, seen.overcast * 0.6f), Mathf.Max(seen.rainSheet * 0.8f, seen.stratus * 0.7f));
         Global("_SkyHere", gloom, Mathf.Clamp01(Mathf.Max(seen.Dark, seen.rainSheet) / 0.3f), 0f, 0f);
-        LandClouds(at, hour, here.storm, pace);
+        LandClouds(at, hour, here.storm, pace, weather.Everywhere != null);
         Global("_TrueSun", sun.x, sun.y, sun.z);
         Global("_SunDirection", sun.x, sun.y, sun.z);
         Global("_SunDisc", 1f);
@@ -100,13 +101,13 @@ public static class Program
 
     const float LandCloudTops = 0.75f, LandCloudReach = 1400f, LandCloudsMargin = 1000f;
 
-    static void LandClouds(Vector2 at, float hour, float storm, PaceSettings pace)
+    static void LandClouds(Vector2 at, float hour, float storm, PaceSettings pace, bool none)
     {
         float day = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeFrom] - 1.5f, pace[LandAndSeaBreeze.SeaBreezeFrom] + 2f, hour))
             * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(pace[LandAndSeaBreeze.SeaBreezeTo] - 2.5f, pace[LandAndSeaBreeze.SeaBreezeTo] - 0.5f, hour))) * LandAndSeaBreeze.Stilled(storm);
         var lands = new List<IslandSeen>();
         int islands = IslandsSeen.FocusSeed;
-        if (islands != IslandsSeen.AnySeed && day > 0f) IslandsSeen.Near(islands, at, Sky.LandCloudsGather + LandCloudsMargin, lands);
+        if (!none && islands != IslandsSeen.AnySeed && day > 0f) IslandsSeen.Near(islands, at, Sky.LandCloudsGather + LandCloudsMargin, lands);
         var apart = new float[Math.Max(lands.Count, 1)];
         for (int i = 0; i < lands.Count; i++) apart[i] = (lands[i].centre - at).magnitude;
         var nearest = new int[Sky.LandCloudsDrawn + 1];
@@ -238,7 +239,7 @@ public static class Program
 
     static float Half(float v) => (float)(System.Half)v;
 
-    static void WeatherMap(int seed, Vector2 at, Vector2 drift, WeatherCells.Systems systems)
+    static void WeatherMap(int seed, Vector2 at, Vector2 drift, WeatherCells.Systems systems, WeatherCells.Local? everywhere)
     {
         const int n = WeatherMapBake.Texels;
         float texel = WeatherCells.MapSize / n;
@@ -246,7 +247,8 @@ public static class Program
         float z0 = Mathf.Floor((at.y - WeatherCells.MapSize * 0.5f) / texel) * texel;
         var bake = new WeatherMapBake();
         bake.Begin(seed, x0, z0, texel, drift, systems);
-        bake.Bake();
+        bake.Rows(0, n, everywhere, HeldWeather.InPatches);
+        bake.Gathered();
         Packed("_CloudRegion", bake.weather, n);
         Packed("_CloudRegion2", bake.sheets, n);
         const int cells = WeatherMapBake.CeilingCells * WeatherMapBake.CeilingCells;

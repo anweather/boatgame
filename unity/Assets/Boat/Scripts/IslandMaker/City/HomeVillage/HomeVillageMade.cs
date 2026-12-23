@@ -13,7 +13,7 @@ public static class HomeVillageMade
     static Func<HomeVillagePlan> from;
     static ITestGround ground;
 
-    public static readonly Place[] Places =
+    public static readonly MadePlace[] Places =
     {
         new(Key, () => Settlement(Plan), () => ground, new PlaceKit(HomeVillageKit.Kinds, HomeVillageKit.Make, Said, b => new[] { b.household.name })) { ready = () => ground != null, people = () => Plan.huts.Sum(h => h.household.People), folk = Folk, glows = new PlaceGlow[] { new(CityLooks.HomeFlameLow, 1.15f, burns: true), new(CityLooks.HomeFlameHigh, 0.95f, burns: true) } },
     };

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The starting village's huts and shore as chosen by hand on the starting island's ground (C149), in the village's own frame: u across (toward the canoe yard's side), v toward the sea, from the fire; the walk-in hut is the game's own and keeps its place; the fishers' long houses stand on stilts on the slope down to the bay, the boatwright's by the canoe yard with the canoe shed below it, the weaver's by the loom's shelter, the old folk's on the rise behind on a cut stone platform.
+// The starting village's huts and shore as chosen by hand on the starting island's ground (C149), in the village's own frame: u across (toward the canoe yard's side), v toward the sea, from the fire; the walk-in hut is the game's own and keeps its place; the fishers' long houses stand on stilts on the slope down to the bay, the boatwright's by the canoe yard with the canoe shed below it, the weaver's by the loom's shelter, the old folk's on the rise behind on a cut stone platform. A layout (HomeVillageLayout) is a village's huts, shore and pieces as one, so the same maker lays the starting village and the near village (NearVillage).
 public readonly struct HomeHutPlace
 {
     public readonly string name;
@@ -48,6 +48,28 @@ public readonly struct HomeShorePlace
         this.upturned = upturned;
         this.alongShore = alongShore;
     }
+}
+
+public sealed class HomeVillageLayout
+{
+    public readonly HomeHutPlace[] huts;
+    public readonly HomeShorePlace[] shore;
+    public readonly int kept, boatwright, shed;
+    public readonly bool bay;
+    public readonly System.Func<HomeVillageSite, System.Collections.Generic.List<HomePiece>> pieces;
+
+    public HomeVillageLayout(HomeHutPlace[] huts, HomeShorePlace[] shore, System.Func<HomeVillageSite, System.Collections.Generic.List<HomePiece>> pieces, int kept = -1, int boatwright = -1, int shed = -1, bool bay = false)
+    {
+        this.huts = huts;
+        this.shore = shore;
+        this.pieces = pieces;
+        this.kept = kept;
+        this.boatwright = boatwright;
+        this.shed = shed;
+        this.bay = bay;
+    }
+
+    public static readonly HomeVillageLayout Home = new(HomeVillageData.Huts, HomeVillageData.Shore, site => site.Pieces(), HomeVillageData.Kept, HomeVillageData.Boatwright, HomeVillageData.Shed, true);
 }
 
 public static class HomeVillageData

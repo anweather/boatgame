@@ -1,11 +1,14 @@
-// A trade ship on a sea lane between two settlements (K22, D29): each game day, each way, it buys at one end the good that sells for most more at the other, unit by unit while the gap lasts and the far chest can pay, and spends what it holds above its float in the port it sold in, so its coins go back into the world. Since K28 it sells only to a chest with coins to spare above its reserve (Economy.Reserve).
+using System.Collections.Generic;
+
+// A trade ship on a sea lane between two settlements (K22, D29): each game day, each way, it buys at one end the good that sells for most more at the other, unit by unit while the gap lasts and the far chest can pay, and spends what it holds above its float in the port it sold in, so its coins go back into the world. Since K28 it sells only to a chest with coins to spare above its reserve (Economy.Reserve). It remembers what it bought at each end on each of its last BoughtKept trading days (#1558), so a ship drawn at sea can be told her cargo (TradeCargo).
 public sealed class Trader
 {
-    public const int Float = 1000, Cargo = 30, LeastStock = 5, LeavesStock = 2;
+    public const int Float = 1000, Cargo = 30, LeastStock = 5, LeavesStock = 2, BoughtKept = 60;
 
     public readonly int a, b;
     public readonly Hoard strongbox = new(HoardKind.Strongbox);
     public int trips, units;
+    readonly List<(int day, TradeCargo cargo)> boughtAtA = new(), boughtAtB = new();
 
     public Trader(int a, int b, int coins = Float)
     {
@@ -16,7 +19,20 @@ public sealed class Trader
 
     public bool Touches(int place) => place == a || place == b;
 
-    public void Sail(Settlement from, Settlement to, int toKeeps = 0)
+    public bool Bought(int at, int byDay, out TradeCargo cargo)
+    {
+        var bought = at == a ? boughtAtA : boughtAtB;
+        for (int i = bought.Count - 1; i >= 0; i--)
+        {
+            if (bought[i].day > byDay) continue;
+            cargo = bought[i].cargo;
+            return true;
+        }
+        cargo = default;
+        return false;
+    }
+
+    public void Sail(Settlement from, Settlement to, int toKeeps = 0, int day = 0)
     {
         string best = null;
         int gain = 0;
@@ -45,6 +61,9 @@ public sealed class Trader
         if (moved == 0) return;
         trips++;
         units += moved;
+        var bought = from.place == a ? boughtAtA : boughtAtB;
+        if (bought.Count == BoughtKept) bought.RemoveAt(0);
+        bought.Add((day, new TradeCargo(best, moved)));
         if (strongbox.coins > Float) strongbox.MoveCoins(to.chest, strongbox.coins - Float, "a trade ship spends its profit");
     }
 }

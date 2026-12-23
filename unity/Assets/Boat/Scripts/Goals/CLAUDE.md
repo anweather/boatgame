@@ -35,12 +35,15 @@ and paid through `Talker`'s `Journal`, purse and town's chest) and the chart rea
   only at the ask's `PaysAt`: the asker's place, or for a carry or a ferry where it is delivered, K29), `Standing(place)`
   (each paid ask's `standingGot`, its standing times `standingTimes` when paid, and `standingThere` for the place a
   delivery reached, `deliveredStanding`).
+- **`AskTerms`** (#1554, the last argument of `AskBoard.For`): only these `kinds`, `mostEach` of a thing (`mostOf` a kind), and
+  `covers`: an ask its giver cannot pay is made again for one fewer, until it can or is not offered. `Economy.paysInKind`
+  false: coins alone. `Journal.GiveUp`, and `PutAway` (a settled ask goes, its standing kept in `standings`).
 - **`Hoard`** (`Purse`, `Strongbox`, `Chest`): all-or-nothing moves; `WashedUp()` takes half a purse and returns what
   was lost (to strew on the beach); `Sunk()` empties a strongbox into the wreck's.
 - **`Coins`**: bronze, silver, gold (1, 10, 100 bronze); every sum is an int of bronze; `Coins.Say(sum)`.
 - **`Goods`**: value, weight, spoiling minutes of play (`spoilsAfterMinutes`: fresh fish `FreshFishMinutes`, 90; glow moss
   270, lantern caps 180; K17), `Spoiled(id, gotAt, now)`; an unlisted good is worth `Goods.Default`.
-- **`Stall`**: `Pays`, `AsksFor`, `Sell`, `Buy`; local goods at `Plenty`, others up to `Wanted` by the seed; a glut
+- **`Stall`** (the older one, which makes coins from nothing; home's in play is `HomeStall`, `../Asks/`): `Pays`, `AsksFor`, `Sell`, `Buy`; local goods at `Plenty`, others up to `Wanted` by the seed; a glut
   of `GlutStep` a unit, halving each day.
 - **`Crewing`** and **`Hireling`**: `ForHire(seed, place, day, slot)`, `Hire`, `PayDay(strongbox, now, port)` returns
   who left; with a `port` (its chest) the wages go there, without one they leave the world (the old, open way);
@@ -61,13 +64,20 @@ crew's hoards, and is only moved: `Economy.Coins(crew's hoards)` is the same at 
   village 4, a small village 2, else 1): a village 9 to 12, a small village 7 to 12. The home village (C149, the user's approved plan) holds its plan's 24 people in nine homes (`Settlement.Home`, `HomeVillagePeople`), counted as before (`CountOf`, so its coins, stock and jobs are as they were; `EconomyTests.TheHomeVillageHoldsItsPlansPeopleAndIsCountedAsBefore`, and `HomeVillageTests` holds the plan's households to it). So the
   villages trade exactly as before and the first days play as before; the longhouse brings `LonghouseRoom` 3 people (12
   counted, as before). `new Settlement(place, kind, people, ...)` counts `people x CountsTimes`.
+- **The near village** (`Settlement.Near`, #1571, D61): a small village of its plan's 12 people, salt and flax to spare, mullet to
+  eat, no coconut, salted fish or resin, and `weaves` false (its people weave none, so the flax stays). A raft's load is priced
+  2.7 to 4.6 times home's there and 1.5 or more back, but its chest pays only 36 to 120 coins of one
+  (`NearVillageTradeTests`); `EconomyTests.TheEconomyHoldsSteadyWithTheNearVillageInIt` runs the hundred and three hundred
+  days with it. In a world of the two villages alone a raft's trade dries up after four or five trips.
 - **`Market`**: `Price`, `AsksFor` (what the next unit costs), `Pays` (what the next unit sold fetches), `PriceAt`:
   worth x (a week's need / stock)^1.5, between a quarter and four times the worth, in integers.
 - **`Economy`**: `Add`, `Lane(a, b)` (a `Trader`), `Day()` (each settlement by place: spoil, make, weave, eat, use,
   drop the surplus; then each trade ship both ways), `Sell`, `Buy`, `CostOf`, `Claim(journal, ask, at, into)` (from
   the giver's chest, what it can), `Spend` (a crew's coins into a port's chest), `CutOff(place)`, `Coins`.
 - **`Trader`**: buys the good with the widest gap, up to `Cargo` a day each way, and spends what it holds above
-  `Float` in the port it sold in.
+  `Float` in the port it sold in. `Bought(at, byDay, out cargo)` is what it last bought there by that day.
+- **`TradeCargo.Of(seed, economy, from, to, sailedOnDay, goods)`** (#1558): the good and count a ship on a sea lane
+  carries: the lane's `Trader`'s last buy by the day she sailed, or a seeded one of the port's goods with no economy.
 - `Journal.Claim(ask, at, into, giversChest)` is the closed claim; the old `Claim(ask, at, into)` and `Stall` still
   make coins from nothing and are for the game to retire once it uses the economy.
 
@@ -229,6 +239,15 @@ and home spends what it gets above its own on the crew's goods and its asks, so 
 `PlayedCrewTests.ThePacingTable` (long) prints 40 and 150 hours, seeds 1 to 3, the three crews; `FortyHoursOfTheCrewThatDoesEverything`
 and `TheFirstHoursOfTheCrewsLog` (each voyage, ask taken and paid) are quick.
 
+**What each kind of ask earns** (#218, `AskKinds.cs`; `CrewTally.kinds`): a row a kind, by the boat in use, of the asks
+read on a board, taken, paid, given up and lapsed, their coins and goods at their worth, the crew's own goods handed over
+(a fetch's), the minutes the scoring said each paid ask added to its way (the world's clock) and what those are meant to
+pay (`AskPace.Rate` of its farthest stop; `farRate` for a market run and a storm, which the crew does in the ship only).
+It only counts. `ThePacingTable` and `ThePaceAgainstTheReference` print it, and under it the kinds over twice or under
+half their rate and those never offered or taken. Read it with care: an ask on the way adds few minutes or none, two
+taken off one board are each measured alone, and an ask given up can still be paid. The test's sea has no island
+unsighted or uncharted, no beast and no wreck, so find, chart, hunt and raise are never offered there.
+
 ## The pace meets the reference (K29)
 
 The owner's ruling (2026-11-25): "Pay on delivery, and more jobs nearby". Each number is a setting (`AskPace`,
@@ -290,7 +309,7 @@ The user (2026-11-24): far villages barter, with no common measure. `Barter.cs`;
 
 - Nothing here reads the clock, the scene or another module: it is told deeds and times.
 - No randomness: anything that differs comes from `Seeded` with the place, the day and a slot.
-- **What play must call (nothing does yet):** `AskBoard.For` with the game's day (`PaceSettings.Days(world)` floored)
+- **What play must call: `CrewAsks`** (`../Asks/`, #1554), which calls all this for home; nothing does yet. Beneath it, `AskBoard.For` with the game's day (`PaceSettings.Days(world)` floored)
   and an `IAskWorld`; `Journal.Record` with each deed and `Lapse(GameClock.World)` now and then; `Goods.Spoiled` with
   the world's clock when a fish is sold or given; one `Shipyard` for the nearest great city (`HomeLane.Of(seed)` is
   where it is; its place id is the game's), `Order` from the city's yard with the strongbox or purse and the hold.
@@ -299,7 +318,7 @@ The user (2026-11-24): far villages barter, with no common measure. `Barter.cs`;
   (`Economy.Day`), `Stall.Day` (the glut's halving, a hireling's day of wages), a day of provisions. Spoiling is minutes
   of play (`Goods.spoilsAfterMinutes`; a fresh fish `GameDay.FreshFishMinutes`, 90); a stock counted by the day loses
   each day the share a day is of its keeping (`Goods.LeftAfterADay`: a fish two ninths a day).
-- Not saved yet: a save will need the journal's asks and deeds and the hoards (`../Save/CLAUDE.md` for how a field
+- Saved by `AsksSaved` (`../Asks/`), the text not yet in a save: #1560 adds the field (`../Save/CLAUDE.md` for how a field
   is added).
 
 Checks: `dotnet test core --filter "FullyQualifiedName~GoalsTests|FullyQualifiedName~EconomyTests|FullyQualifiedName~LoopPaceTests|FullyQualifiedName~PlayedCrewTests"` (`EconomyTests.AHundredDaysOfFiveSettlementsKeepEveryCoin`

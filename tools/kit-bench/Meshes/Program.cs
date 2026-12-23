@@ -62,7 +62,7 @@ public static class Program
         return new PlacePerson(new Vector3(Number(f[0]), f.Length > 2 ? Number(f[2]) : 0f, Number(f[1])), f.Length > 3 ? Number(f[3]) : number * 137 % 360, as_, number, child ? 1.06f + 0.1f * (number % 4) : 1.6f + 0.05f * (number % 4));
     }
 
-    static Place Handed(string key)
+    static MadePlace Handed(string key)
     {
         if (PlaceList.Find(key) == null) HomeIslandGround.Fill();
         return PlaceList.Find(key);

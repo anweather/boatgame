@@ -22,6 +22,7 @@ public sealed partial class PalmsStep : RaisingStep
         var palms = PalmGroves.Place(island.plan, island.worldSeed);
         island.Of<Made>().palms = palms;
         foreach (var p in palms) island.standing.Add(p.Foot);
+        HomePlaces.OffThePlaces(island.plan, palms, p => p.Foot, _ => 0f);
         island.shade = PalmPlan.Map(PalmGroves.Shade(palms));
     }
 }

@@ -274,6 +274,7 @@ public sealed class CityStreetSurface
     {
         var lines = new List<List<Vector2>>();
         foreach (var s in streets) lines.Add(Line(s));
+        var boxes = lines.ConvertAll(l => new LineBox(l));
         for (int i = 0; i < streets.Count; i++)
         {
             var s = streets[i];
@@ -288,7 +289,7 @@ public sealed class CityStreetSurface
                 float bestOff = float.MaxValue;
                 for (int j = 0; j < streets.Count; j++)
                 {
-                    if (j == i) continue;
+                    if (j == i || boxes[j].Beyond(p, HalfOf(streets[j]) + Mathf.Max(MeetReach + HalfOf(s), GapReach))) continue;
                     float d = Nearest(lines[j], p, out int seg, out var foot);
                     float off = d - HalfOf(streets[j]);
                     if (off > MeetReach + HalfOf(s) && off > GapReach) continue;
@@ -328,34 +329,42 @@ public sealed class CityStreetSurface
                 if (near && worst > Touch) gaps.Add(new Gap { street = s, at = p, metres = worst });
             }
         }
+        var drawn = lines.ConvertAll(l => new CrossingRuns(l));
         for (int i = 0; i < streets.Count; i++)
             for (int j = i + 1; j < streets.Count; j++)
-                foreach (var (at, degrees) in Crossings(lines[i], lines[j]))
+                foreach (var (at, degrees) in Crossings(drawn[i], drawn[j]))
                     if (!InMarket(at)) meetings.Add(new Meeting { street = streets[i], other = streets[j], at = at, degrees = degrees, squared = OnSquare(at) });
     }
 
-    public static IEnumerable<(Vector2 at, float degrees)> Crossings(List<Vector2> a, List<Vector2> b)
+    public static IEnumerable<(Vector2 at, float degrees)> Crossings(List<Vector2> a, List<Vector2> b) => Crossings(new CrossingRuns(a), new CrossingRuns(b));
+
+    static List<(Vector2 at, float degrees)> Crossings(CrossingRuns of, CrossingRuns with)
     {
+        Vector2[] a = of.line, b = with.line;
         var found = new List<(Vector2, float)>();
-        for (int i = 1; i < a.Count; i++)
+        for (int i = 1; i < a.Length; i++)
         {
             var p = a[i - 1];
             var r = a[i] - p;
-            for (int j = 1; j < b.Count; j++)
+            for (int run = 0; run < with.Count; run++)
             {
-                var q = b[j - 1];
-                var s = b[j] - q;
-                float den = Cross(r, s);
-                if (Mathf.Abs(den) < 1e-6f) continue;
-                float t = Cross(q - p, s) / den, u = Cross(q - p, r) / den;
-                bool endA = (i == 1 && t < 0.02f) || (i == a.Count - 1 && t > 0.98f);
-                bool endB = (j == 1 && u < 0.02f) || (j == b.Count - 1 && u > 0.98f);
-                if (t < 0f || t > 1f || u < 0f || u > 1f || endA || endB) continue;
-                var at = p + r * t;
-                bool again = false;
-                foreach (var (o, _) in found)
-                    if ((o - at).magnitude < 4f) again = true;
-                if (!again) found.Add((at, Degrees(r, s)));
+                if (with.Misses(run, p, r)) continue;
+                for (int j = with.From(run), to = with.To(run); j < to; j++)
+                {
+                    var q = b[j - 1];
+                    var s = b[j] - q;
+                    float den = Cross(r, s);
+                    if (Mathf.Abs(den) < 1e-6f) continue;
+                    float t = Cross(q - p, s) / den, u = Cross(q - p, r) / den;
+                    bool endA = (i == 1 && t < 0.02f) || (i == a.Length - 1 && t > 0.98f);
+                    bool endB = (j == 1 && u < 0.02f) || (j == b.Length - 1 && u > 0.98f);
+                    if (t < 0f || t > 1f || u < 0f || u > 1f || endA || endB) continue;
+                    var at = p + r * t;
+                    bool again = false;
+                    foreach (var (o, _) in found)
+                        if ((o - at).magnitude < 4f) again = true;
+                    if (!again) found.Add((at, Degrees(r, s)));
+                }
             }
         }
         return found;

@@ -12,6 +12,7 @@ public sealed class CrewTally
     public long askCoins, inKind, inKindSold, cargoSold, cargoBought, worth, unbacked, owedClaimed, shortPaid;
     public int jobs, taken, dropped, strung, feasts, stormWaits, turnedBack, riddenOut, cargoLost, hired, walkedOff, marketRuns, swapRuns;
     public long marketFetched, marketHomeKept, swapGain;
+    public AskKinds kinds = new();
 
     public long Earned => askCoins + inKind + cargoSold - cargoBought;
 
@@ -26,6 +27,7 @@ public sealed class CrewTally
         c.eraJobs = (int[])eraJobs.Clone();
         c.reached = new SortedDictionary<string, double>(reached, System.StringComparer.Ordinal);
         c.spent = new SortedDictionary<string, int>(spent, System.StringComparer.Ordinal);
+        c.kinds = kinds.Copy();
         return c;
     }
 }
@@ -62,7 +64,8 @@ public sealed class PlayedCrew
     string swapGood;
     int swapCost;
 
-    readonly HashSet<string> dropped = new();
+    readonly HashSet<string> dropped = new(), read = new();
+    readonly Dictionary<string, (double minutes, double meant)> added = new();
     readonly Dictionary<string, double> takenAt = new();
     readonly Dictionary<string, int> owed = new();
     readonly Dictionary<int, int> lookedOn = new();
@@ -233,7 +236,7 @@ public sealed class PlayedCrew
             if (Every(crew.mastEveryDays)) harm.Add(Harm.BrokenMast);
         }
         if (crew.costs == CrewCosts.ByWorldDay) provisions.Eat(Mouths);
-        journal.Lapse(now);
+        CountLapsed(journal.Lapse(now));
         foreach (var a in Active())
             if (now - takenAt[a.id] > crew.dropAfterDays * pace.DaySeconds) Drop(a);
         eachDay?.Invoke(this);
@@ -241,7 +244,13 @@ public sealed class PlayedCrew
 
     bool Every(int days) => days > 0 && sailingDays % days == 0;
 
-    void Record(DeedKind kind, string what, int where, int count) => journal.Record(new Deed(kind, what, where, count, now));
+    void Record(DeedKind kind, string what, int where, int count) => CountLapsed(journal.Record(new Deed(kind, what, where, count, now)));
+
+    void CountLapsed(List<Ask> moved)
+    {
+        foreach (var a in moved)
+            if (a.state == AskState.Failed && !dropped.Contains(a.id)) tally.kinds.Of(a.archetype).lapsed[(int)boat]++;
+    }
 
     void Spent(string kind, int coins)
     {
@@ -261,6 +270,7 @@ public sealed class PlayedCrew
         if (!dropped.Add(a.id)) return;
         RunOf(a)?.GiveBack(economy);
         tally.dropped++;
+        tally.kinds.Of(a.archetype).givenUp[(int)boat]++;
         says?.Invoke($"  dropped {a.archetype} {a.id}: {a}");
     }
 
@@ -910,13 +920,14 @@ public sealed class PlayedCrew
         var board = AskBoard.For(seed, at, day, sea, AskBoard.Slots, pace);
         var run = at == home && plays != CrewPlays.TradeOnly && marketTerms != null && !marketRuns.Exists(r => !r.sold && !dropped.Contains(r.ask.id)) ? MarketRun.Offer(economy, home, day, sea, boat, pace, marketTerms) : null;
         if (run != null) board.Add(run.ask);
-        var scored = new List<(Ask ask, double score, int worth, int unbacked, bool strung)>();
+        var scored = new List<(Ask ask, double score, int worth, int unbacked, bool strung, double minutes, double meant)>();
         var current = CurrentStops();
         int goal = crew.onTheWayToTheShip && (ShipKitWanted || CanoeKitWanted) ? GoalStop() : -1;
         if (goal >= 0 && goal != at && !current.Contains(goal)) current.Add(goal);
         double tour = Tour(current);
         foreach (var a in board)
         {
+            if (read.Add(a.id)) tally.kinds.Of(a.archetype).offered[(int)boat]++;
             if (journal.asks.Exists(x => x.id == a.id)) continue;
             int worth = a.reward.coins;
             int unbacked = run != null && a == run.ask ? 0 : economy.Offer(a);
@@ -929,7 +940,7 @@ public sealed class PlayedCrew
             int pay = a.reward.coins + Carried(a.reward.goods, Kg - HoldKg);
             double score = (pay - est.cost) / System.Math.Max(crew.leastMinutes, marginal / 60.0);
             if (ForStanding) score = GivesStanding(a) ? System.Math.Max(score * crew.yardAsksTimes, crew.leastBronzeAMinute) : 0.0;
-            scored.Add((a, score, worth, unbacked, current.Count > 0 && marginal < 0.6 * est.alone));
+            scored.Add((a, score, worth, unbacked, current.Count > 0 && marginal < 0.6 * est.alone, marginal / 60.0, marginal / 60.0 * MeantRate(a, est.stops)));
         }
         scored.Sort((x, y) => y.score.CompareTo(x.score));
         rates[at] = scored.Count > 0 ? System.Math.Max(0.0, scored[0].score) : 0.0;
@@ -941,6 +952,8 @@ public sealed class PlayedCrew
             if (run != null && x.ask == run.ask) marketRuns.Add(run);
             takenAt[x.ask.id] = now;
             tally.taken++;
+            tally.kinds.Of(x.ask.archetype).taken[(int)boat]++;
+            added[x.ask.id] = (x.minutes, x.meant);
             says?.Invoke($"  took {x.ask.archetype} {x.ask.id} ({x.score:0.0} a minute): {x.ask}");
             if (x.strung) tally.strung++;
             tally.worth += x.worth;
@@ -949,6 +962,14 @@ public sealed class PlayedCrew
             foreach (var g in x.ask.reward.goods) offered += g.Value * Goods.Value(g.Key);
             owed[x.ask.id] = offered;
         }
+    }
+
+    float MeantRate(Ask a, List<int> stops)
+    {
+        if (a.archetype == MarketRun.Kind || a.steps.Exists(x => x.kind == DeedKind.Weathered)) return pace.bronzeAMinute * pace.farRate;
+        float km = 0f;
+        foreach (var p in stops) km = System.Math.Max(km, sea.KmBetween(a.giver, p));
+        return pace.Rate(km);
     }
 
     bool GivesStanding(Ask a) => a.giver == city && a.reward.standing > 0 || a.PaysAt == city && a.PaysAt != a.giver && journal.deliveredStanding > 0;
@@ -1217,6 +1238,7 @@ public sealed class PlayedCrew
             tally.askCoins += paid;
             tally.inKind += kind;
             tally.jobs++;
+            CountPaid(a, paid, kind);
             says?.Invoke($"  paid {a.archetype} {a.id}: {paid} coins and {kind} in goods");
             tally.eraJobs[(int)boat]++;
             tally.eraEarned[(int)boat] += paid + kind;
@@ -1225,6 +1247,28 @@ public sealed class PlayedCrew
             tally.shortPaid += due - paid - given;
         }
         check?.Invoke();
+    }
+
+    void CountPaid(Ask a, int coins, int goods)
+    {
+        var row = tally.kinds.Of(a.archetype);
+        int b = (int)boat;
+        row.paid[b]++;
+        row.coins[b] += coins;
+        row.goods[b] += goods;
+        row.handed[b] += OwnGoodsWorth(a);
+        row.minutes[b] += added[a.id].minutes;
+        row.meant[b] += added[a.id].meant;
+    }
+
+    static bool OwnGoods(Ask a, AskStep st) => st.kind == DeedKind.Gave && st.what != Water && Traded(st.what) && !a.steps.Exists(x => (x.kind == DeedKind.Caught || x.kind == DeedKind.Got) && x.what == st.what);
+
+    static int OwnGoodsWorth(Ask a)
+    {
+        int worth = 0;
+        foreach (var st in a.steps)
+            if (OwnGoods(a, st)) worth += st.need * Goods.Value(st.what);
+        return worth;
     }
 
     int InKind(Ask a, List<int> had)

@@ -33,7 +33,7 @@ public sealed class SeaCurrents
                 var along = (b.centre - a.centre) / d;
                 var across = new Vector2(-along.y, along.x);
                 var middle = a.centre + along * (ra + gap * 0.5f);
-                if (Vector2.Dot(Stream(middle), across) < 0f) across = -across;
+                if (Vector2.Dot(StreamWay(middle), across) < 0f) across = -across;
                 channels.Add(new Channel
                 {
                     a = a.centre,

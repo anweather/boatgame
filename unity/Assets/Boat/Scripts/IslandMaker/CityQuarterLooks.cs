@@ -154,7 +154,7 @@ public static class CityQuarterLooks
         float lowest = float.MaxValue, highest = float.MinValue;
         foreach (var q in p.Points(CityPlans.Cell, true))
         {
-            if (shape.GroundAt(q) == IslandGround.Cliff) return false;
+            if (shape.OnACliff(q)) return false;
             float h = shape.Height(q);
             lowest = Mathf.Min(lowest, h);
             highest = Mathf.Max(highest, h);

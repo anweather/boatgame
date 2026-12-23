@@ -541,6 +541,8 @@ public partial class PlayedCrewTests
         TestContext.Out?.WriteLine("The economy with this crew:");
         TestContext.Out?.WriteLine(Steady(all));
         TestContext.Out?.WriteLine(Spent(all));
+        foreach (var rows in new[] { rows40, rows150 })
+            foreach (var who in new[] { "everything", "asks only", "trade only" }) TestContext.Out?.WriteLine(Kinds(who, rows.FindAll(x => x.who == who)));
     }
 
     sealed class Rules
@@ -617,14 +619,23 @@ public partial class PlayedCrewTests
         }
         sb.AppendLine(PaceHead);
         var missed = new List<string>();
+        var kinds = new StringBuilder();
         foreach (var rules in Changes)
+        {
+            var at40 = new List<Row>();
+            var at150 = new List<Row>();
             foreach (int seed in FiveSeeds)
             {
                 var (a, b, _) = PlayRules(rules, seed);
+                at40.Add(a);
+                at150.Add(b);
                 sb.AppendLine(PaceRow(rules, seed, a, b));
                 if (rules.name == "all together" && !Holds(b) && !(seed == AcceptedPoorSeed && Misses(b) == "a chest poor" && b.poorest <= AcceptedPoorHours)) missed.Add($"seed {seed}: {Misses(b)}");
             }
+            kinds.AppendLine(Kinds(rules.name, at40)).AppendLine(Kinds(rules.name, at150));
+        }
         TestContext.Out?.WriteLine(sb.ToString());
+        TestContext.Out?.WriteLine(kinds.ToString());
         Assert.IsEmpty(missed, "the economy's targets at 150 hours, every seed, on K29's rules");
     }
 

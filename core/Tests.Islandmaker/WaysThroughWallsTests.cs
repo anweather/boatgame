@@ -1,4 +1,4 @@
-// Every settlement's ways meet its walls only at a way through (C149, the user's rule of 2026-12-10), held once on the one plan type (C163): every maker's settlement plan (the six test-ground villages' and the quarter's, whose plan holds its road, lanes and fences) has its ways walked a quarter metre at a time and crossing no wall, fence or hedge but at a gap or gate, and climbing a retaining wall only by a flight of steps laid up it; the quarter's lanes climb its pads' walls by flights; no gateway much wider than its way, even where the way crosses at a slant; a low pad wall stepped by one step, a high one by a flight, two up one wall never overlapping; and the checker itself finds a way laid straight through a wall.
+// Every settlement's ways meet its walls only at a way through (C149, the user's rule of 2026-12-10), held once on the one plan type (C163): every maker's settlement plan (the six test-ground villages' and the quarter's, whose plan holds its road, lanes and fences) has its ways walked a quarter metre at a time and crossing no wall, fence or hedge but at a gap or gate, and climbing a retaining wall only by a flight of steps laid up it; the quarter's hill ways climb its pads' walls by flights; no gateway much wider than its way, even where the way crosses at a slant; a low pad wall stepped by one step, a high one by a flight, two up one wall never overlapping; and the checker itself finds a way laid straight through a wall.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -40,18 +40,19 @@ public class WaysThroughWallsTests
         var v = TestGroundVillages.Plan(FishingQuarter.Key);
         var ways = new List<Vector2[]> { plan.road.ToArray() };
         ways.AddRange(plan.lanes);
+        ways.AddRange(plan.hill.Select(s => s.line));
         CollectionAssert.AreEqual(ways, v.ways.Select(w => w.line));
         CollectionAssert.AreEqual(plan.fences, v.bounds.Select(b => b.line));
         Assert.AreEqual(plan.houses.Count, v.buildings.Count);
     }
 
     [Test]
-    public void TheQuartersLanesClimbThePadsWallsByFlights()
+    public void TheQuartersWaysClimbThePadsWallsByFlights()
     {
         var g = (WorkedGround)TestGrounds.Of(FishingQuarter.Key);
         var steps = WorkedGround.FlightStones(g.Works, g.Height, g.Flights);
         TestContext.Out?.WriteLine($"{g.Flights.Count} flights, {steps.Count} steps");
-        Assert.Greater(g.Flights.Count, 10, "the lanes climb the pads' walls by steps");
+        Assert.Greater(g.Flights.Count, 10, "the ways climb the pads' walls by steps");
         Assert.Greater(steps.Count, g.Flights.Count, "each flight has its steps");
         for (int i = 1; i < g.Flights.Count; i++)
             if (g.Flights[i].wall == g.Flights[i - 1].wall) Assert.Greater(g.Flights[i].from, g.Flights[i - 1].to, "two flights up one wall never overlap");

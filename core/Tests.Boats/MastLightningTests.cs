@@ -171,6 +171,17 @@ public class MastLightningTests
     }
 
     [Test]
+    public void AMastUnderTheSecondOfTwoStormsOfOneSiteIsCharged()
+    {
+        var pace = PaceSettings.Default;
+        var s = new WeatherCells.Systems();
+        var heart = new Vector2(54080f, -30322f);
+        Storms.Gather(14, pace.Weather(47031.0), pace, heart, 3000f, s);
+        Assert.Greater(Storms.StormAt(heart, s), 0.9f, "a full storm overhead");
+        Assert.Greater(MastLightning.FlashNear(s, heart), 0.1f, "its lightning reaches the mast (#1584)");
+    }
+
+    [Test]
     public void NoneAwayFromAStormWithLightning()
     {
         var pace = PaceSettings.Default;

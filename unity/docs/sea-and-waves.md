@@ -152,6 +152,8 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   (B140: before, all of it lasted 7 s, and a raft slamming in a gale left a
   lacy white patch about 9 m across round it; now a trail about 5 m wide
   behind it.)
+  Its ripples all run at 1 m/s; the sums for a real wake (a V as wide at every speed, waves across the track) are in
+  `WakeWaves` (#1605), for the shader to take in #1606.
 - `WindLines`: pale lines in the air round the view that ride the wind, more
   and faster the harder it blows (`WindLine.shader`). Not drawn inside the ship's hull, as the sea is not (B413, `SeaKeptOut.hlsl`, shared with `Sea.shader`): one crossing her lower deck read as a thin line of sea on its floor.
 - `Spray`: spray off crests and bows, rain and its sheets round the view
@@ -908,7 +910,7 @@ Besides the seed's rogues, a great storm aims one at a boat about once an hour, 
 ruling on B490): `FreakWaves` (`Scripts/World/`, the core's) counts each crewed boat's (`Boat.Crew`) time where the
 sea's strength at her is a great storm's (`SeaAt` as above; B455), and after an hour of it since her last (the first
 after a share of an hour fixed by the seed and her name, `FirstAfter`, a quarter to a whole one; saved with the game,
-`SaveGame.freakWaves`, version 33) begins the world's big-sea moment (`ChanceKind.BigSea`) for her. At once
+`SaveGame.freakWaves`, version 33; a wave coming, version 35) begins the world's big-sea moment (`ChanceKind.BigSea`) for her. At once
 `StormRoguesComing` raises the storm's rogue to peak where she will be (her drift over the last 10 s, `Drift`, times
 the rogue's time to peak, about 55 s for a 6 m sea), sent to every peer as `FreakSent` with its fate packed beside it
 (`FreakFate`): its trough and wall are seen coming the whole minute. The only chance is whether its crest breaks aboard
@@ -1052,7 +1054,7 @@ The sea runs steadily in two ways, fixed by the seed and the pace's belts (`SeaC
 choice of 2026-11-29): a **stream** down the middle of each wind belt with the belt's wind (0.9 m/s within 1.5 km of
 the belt's middle, gone 1 km beyond; west in a trade belt, east in a return belt, so two side by side run opposite
 ways), and a **channel** through the gap between two islands whose shores lie under 4 km apart (each at least 150 m
-across), across the line between them the way the nearer stream runs, 1.2 m/s at a 1.5 km gap, to 1.9 m/s at 940 m and
+across), across the line between them the way the nearer stream runs (`StreamWay`, also where the stream itself has died away, `core/Tests.Sea/SeaCurrentsTests.cs`, #1638), 1.2 m/s at a 1.5 km gap, to 1.9 m/s at 940 m and
 under, 0.7 m/s at 2.5 km and over. They do not turn with the hour.
 
 - **Read by every hull:** `SeaCurrentWaters` gathers the islands within 6 km of a place (`IslandsSeen.NearInWorld`, either
@@ -1060,7 +1062,7 @@ under, 0.7 m/s at 2.5 km and over. They do not turn with the hour.
   whirlpools do; the sea's samples add its flow to the water's motion (`SeaSampler.One` and `Finish` in play,
   `OpenSea.SampleMany` in the core when its `currents` is given), so a boat drifts with it, the same on every machine.
 - **How fast a boat is carried** (`SeaCurrentDriftTests`, no sail or oars, a still sea, the second minute): in a 0.9
-  m/s stream the ship 52 m a minute of 54, the raft 51; in a 1.8 m/s channel the ship 98 of 108, the raft 107. An
+  m/s stream the ship 52 m a minute of 54, the raft 51; in a 1.8 m/s channel, their bows its way, the ship 98 of 108, the raft 107 (bow on to it the ship 31, the raft 102). An
   awash hull (the raft) is damped against the moving water (`BoatStep.DampedInTheWater` gives back its
   `BoatDesign.LinearDamping` times the steady current at its middle, `ISteadyWater.SteadyFlow`, not the waves' or a
   whirlpool's flow, which move the raft's rowing, its gusts and its whirlpools; the user, 2026-12-21, #1524); before, it held against the

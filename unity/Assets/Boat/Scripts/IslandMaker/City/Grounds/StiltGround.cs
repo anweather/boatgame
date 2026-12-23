@@ -61,7 +61,7 @@ public sealed class StiltGround : ITestGround
 
     static readonly PlaceKit Kit = new(StiltQuarterKit.Kinds, StiltQuarterKit.Make, StiltQuarterKit.Said, StiltQuarterKit.Features) { alone = h => (h.kit == StiltQuarterKit.Raft ? MudUnder + RaftOver : h.floor, MudUnder) };
 
-    public static readonly Place[] Places =
+    public static readonly MadePlace[] Places =
     {
         new(StiltQuarter.Key, () => StiltQuarter.Settlement(Plan, StiltQuarter.Key), () => Laid(StiltQuarter.Key, false), Kit) { people = () => Plan.People },
         new(StiltQuarter.LowKey, () => StiltQuarter.Settlement(PlanLow, StiltQuarter.LowKey), () => Laid(StiltQuarter.LowKey, true), Kit) { people = () => PlanLow.People },

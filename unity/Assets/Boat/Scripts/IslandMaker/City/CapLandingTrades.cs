@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The cap landing's working buildings beside its lantern works (docs/design/studies/city-from-ground/quarters/cap/town/kinds.md, the guide docs/design/cities/cap/architecture.md): the dye house (a tuff shed under a shelf roof, its twin flues, cloth over its eaves), the eel smokehouse (a leaning tuff kiln under a tall vented cap, eels on its rails) and the spore mill (a low flesh house under a flat shelf, its tuff hopper tower behind with a hoist, gills drying down its side), each entered by a real door.
+// The cap landing's working buildings beside its lantern works (docs/design/studies/city-from-ground/quarters/cap/town/README.md, the guide docs/design/cities/cap/architecture.md): the dye house (a tuff shed under a shelf roof, its twin flues, cloth over its eaves), the eel smokehouse (a leaning tuff kiln under a tall vented cap, eels on its rails) and the spore mill (a low flesh house under a flat shelf, its tuff hopper tower behind with a hoist, gills drying down its side), each entered by a real door.
 public static partial class CapLandingKit
 {
     static void Dyers(KitRecipe r, SettlementBuilding h, float down, Func<Vector2, float> ground)

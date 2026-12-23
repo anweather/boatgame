@@ -1,6 +1,7 @@
 # D39. The game updates itself by a launcher beside it, in small steps, by channel, and can be held or put back (2026-11-25)
 
-**Status:** Proposed
+**Status:** Accepted (in force: built by T87 and B337; the user chose its channels, the hold and the way back, 2026-11-25
+and 26, `docs/work/RULINGS.md`). The first real release through it is the user's to make (#1532)
 
 - **Decision:** a player's copy is installed and updated by Velopack, as D1 named, but the Velopack program is a small
   launcher beside the game (`BoatLauncher.exe`, `tools/update/Launcher`), not code inside the Unity game. At each start it

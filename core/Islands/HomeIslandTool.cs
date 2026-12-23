@@ -10,7 +10,7 @@ public static class HomeIslandTool
 {
     public const float Pixel = 2f, BytesAPoint = 72f;
 
-    static readonly Dictionary<GrownZone, (float r, float g, float b)> Tints = new()
+    internal static readonly Dictionary<GrownZone, (float r, float g, float b)> Tints = new()
     {
         [GrownZone.Deep] = (0.1f, 0.2f, 0.38f),
         [GrownZone.Reef] = (0.55f, 0.75f, 0.72f),
@@ -154,7 +154,7 @@ public static class HomeIslandTool
         return 0;
     }
 
-    static Vector2 Corner(IslandPlan plan) => plan.centre - new Vector2(plan.half, plan.half);
+    internal static Vector2 Corner(IslandPlan plan) => plan.centre - new Vector2(plan.half, plan.half);
 
     static int CountLand(float[] h)
     {
@@ -179,7 +179,7 @@ public static class HomeIslandTool
         return (Mathf.Lerp(0.35f, 0.62f, k), Mathf.Lerp(0.6f, 0.55f, k), Mathf.Lerp(0.28f, 0.45f, k));
     }
 
-    static void Shade(Picture picture, float[] h, int size, Func<int, float, (float r, float g, float b)> tint, int dx, float pixel = Pixel)
+    internal static void Shade(Picture picture, float[] h, int size, Func<int, float, (float r, float g, float b)> tint, int dx, float pixel = Pixel)
     {
         var light = new Vector3(-0.6f, 0.7f, 0.4f).normalized;
         Parallel.For(0, size, j =>
@@ -198,7 +198,7 @@ public static class HomeIslandTool
         });
     }
 
-    static void Contours(Picture picture, float[] h, int size, float every, int dx)
+    internal static void Contours(Picture picture, float[] h, int size, float every, int dx)
     {
         for (int j = 0; j < size - 1; j++)
             for (int i = 0; i < size - 1; i++)
@@ -223,7 +223,7 @@ public static class HomeIslandTool
             }
     }
 
-    static void Mark(Picture picture, IslandPlan plan, Vector2 at, int r, float cr, float cg, float cb, int dx)
+    internal static void Mark(Picture picture, IslandPlan plan, Vector2 at, int r, float cr, float cg, float cb, int dx)
     {
         var p = (at - Corner(plan)) / Pixel;
         int size = (int)(plan.half * 2f / Pixel);

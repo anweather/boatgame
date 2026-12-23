@@ -9,7 +9,7 @@ public static class FjordTownDrawn
 
     public static readonly PlaceKit Kit = new(FjordTownKit.Kinds, FjordTownKit.Make, FjordTownKit.Said, FjordTownKit.Features) { firstShown = b => b.mirrored ? 9 : 0 };
 
-    public static readonly Place[] Places =
+    public static readonly MadePlace[] Places =
     {
         new(FjordTown.Key, () => FjordTown.Settlement(Plan), () => VillageGround.Make(new ClearedGround(new FjordTestGround(), FjordTown.GroundSize, () => TestGroundVillages.Plan(FjordTown.Key)), () => TestGroundVillages.Plan(FjordTown.Key), FjordTown.Key), Kit) { people = () => Plan.People },
     };

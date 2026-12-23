@@ -12,7 +12,7 @@ handed to it as plain data and it gives the rest; it names no island, village or
   raising steps that draw them), `Boat.MadeIslands`.
 - **Shaders:** `Shaders/PathKit.hlsl`, included by the land's `Land.shader` and the look's `Grass.shader` (its noise,
   `PathNoise`, is the ground's own `GroundNoise`, written again so the kit reaches nothing above it). **Tests:** `core/Tests.Paths/PathKitTests.cs` (a test a part) and `PathKitRulesTests.cs` (the rules: grounds and widths through
-  the map, stones by wear, ground and side, bedded stones and roots, the shader's verge the C#'s sums;
+  the map, stones by wear, ground and side, bedded stones and roots, the shader's verge the C#'s sums, tufts and no seam at the verge, stones on both sides;
   `dotnet test core/Tests.Paths`); the hill path's own in `core/Tests.Landplan/PathNearTests.cs`. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, the lint, `node tools/make/compile.mjs`; the pictures
   of the hill path (`tools/views/near/f63-grass-views.txt`), the golden views (`village-hill` holds the hill path).

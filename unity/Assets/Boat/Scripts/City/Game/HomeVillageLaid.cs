@@ -77,6 +77,7 @@ public static class HomeVillageLaid
     public static HomeVillageSite Site(IslandPlan p)
     {
         var site = HomeVillageSite.Of(p.seed, p.village, p.villageWay, p.villageLevel, p.villageRound, p.dockFrom, p.dockLength, (x, z) => p.Height(new Vector2(x, z)));
+        site.windBlows = new WindBelts(p.seed).Wind(p.village);
         if (p.path != null)
         {
             var way = new Vector2[p.path.points.Count];

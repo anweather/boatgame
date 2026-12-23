@@ -19,14 +19,15 @@ public readonly struct KitRoom
 {
     public readonly Vector3 lo, hi;
     public readonly bool walled;
-    public readonly float face;
+    public readonly float face, roof;
 
-    public KitRoom(Vector3 lo, Vector3 hi, bool walled, float face = float.NaN)
+    public KitRoom(Vector3 lo, Vector3 hi, bool walled, float face = float.NaN, float roof = float.PositiveInfinity)
     {
         this.lo = lo;
         this.hi = hi;
         this.walled = walled;
         this.face = face;
+        this.roof = roof;
     }
 
     public float Face => float.IsNaN(face) ? lo.z : face;

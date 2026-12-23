@@ -22,9 +22,9 @@ public class PlaceListTests
         return d.FullName;
     }
 
-    static (System.Type type, Place[] places)[] Saying() =>
+    static (System.Type type, MadePlace[] places)[] Saying() =>
         typeof(PlaceList).Assembly.GetTypes().Select(t => (t, f: t.GetField("Places", BindingFlags.Public | BindingFlags.Static)))
-            .Where(x => x.f != null && x.f.FieldType == typeof(Place[])).Select(x => (x.t, (Place[])x.f.GetValue(null))).ToArray();
+            .Where(x => x.f != null && x.f.FieldType == typeof(MadePlace[])).Select(x => (x.t, (MadePlace[])x.f.GetValue(null))).ToArray();
 
     [Test]
     public void EveryPlaceThatSaysItselfIsInTheOneList()

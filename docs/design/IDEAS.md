@@ -36,6 +36,10 @@ turns green and birds carry fish"). One verse is vague; several together point
 the way. At home the elder sings what you've found, and the crew argues over
 what it means at the fire.
 
+What waits there is a new home for everyone (the user, 2026-12-22): a great
+storm ruins the village, and the crew carries its people to the island in the
+big ship.
+
 The song and its verses come from the seed (D2). More songs can lead to
 other goals later: a lost wreck, a whale's road, the edge of the map.
 
@@ -268,8 +272,6 @@ themselves from GitHub Releases), the release steps and the build stamp
 
 ## Open questions
 
-- What is the special island, and what does finding it do (an ending, a new
-  sea, the village moving)?
 - Does the village keep working between sessions?
 - One mythology for the tone, a mix, or our own?
 - A short survival opening (wash up, make a raft, find the village), or

@@ -39,7 +39,7 @@ public readonly struct PlaceGlow
     }
 }
 
-public sealed class Place
+public sealed class MadePlace
 {
     public readonly string key;
     public readonly PlaceKit kit;
@@ -53,7 +53,7 @@ public sealed class Place
     readonly Lazy<SettlementPlan> plan;
     readonly Lazy<ITestGround> ground;
 
-    public Place(string key, Func<SettlementPlan> plan, Func<ITestGround> ground, PlaceKit kit = null)
+    public MadePlace(string key, Func<SettlementPlan> plan, Func<ITestGround> ground, PlaceKit kit = null)
     {
         this.key = key;
         this.kit = kit;
@@ -67,9 +67,9 @@ public sealed class Place
 
 public static class PlaceList
 {
-    static Place Village(string key, Func<SettlementPlan> plan, Func<ITestGround> bare) => new(key, plan, () => VillageGround.Make(bare(), () => TestGroundVillages.Plan(key), key));
+    static MadePlace Village(string key, Func<SettlementPlan> plan, Func<ITestGround> bare) => new(key, plan, () => VillageGround.Make(bare(), () => TestGroundVillages.Plan(key), key));
 
-    public static readonly Place[] All = new[]
+    public static readonly MadePlace[] All = new[]
     {
         new[] { Village(FjordVillage.Key, () => FjordVillage.Settlement(TestGroundVillages.Fjord), () => new FjordTestGround()) },
         new[] { Village(CoastalVillage.Key, () => CoastalVillage.Settlement(TestGroundVillages.Coastal), () => new CoastalTestGround()) },
@@ -77,18 +77,18 @@ public static class PlaceList
         new[] { Village(ForestVillage.Key, () => ForestVillage.Settlement(TestGroundVillages.ForestPads), () => new ForestGround()) },
         new[] { Village(MountainVillage.Key, () => MountainVillage.Settlement(TestGroundVillages.MountainPads), () => new MountainTestGround()) },
         new[] { Village(TundraVillage.Key, () => TundraVillage.Settlement(TestGroundVillages.TundraPads), () => new TundraTestGround()) },
-        new[] { new Place(FishingQuarter.Key, () => FishingQuarter.Settlement(TestGroundVillages.Quarter), FishingQuarterDrawn.Make) },
+        new[] { new MadePlace(FishingQuarter.Key, () => FishingQuarter.Settlement(TestGroundVillages.Quarter), FishingQuarterDrawn.Make) },
         FjordTownDrawn.Places,
         StiltGround.Places,
         CapLandingDrawn.Places,
         HomeVillageMade.Places,
     }.SelectMany(p => p).ToArray();
 
-    static readonly Dictionary<string, Place> byKey = All.ToDictionary(p => p.key);
+    static readonly Dictionary<string, MadePlace> byKey = All.ToDictionary(p => p.key);
 
     public static IEnumerable<string> Keys => All.Where(p => p.ready()).Select(p => p.key);
 
-    public static Place Find(string key) => byKey.TryGetValue(key, out var p) && p.ready() ? p : null;
+    public static MadePlace Find(string key) => byKey.TryGetValue(key, out var p) && p.ready() ? p : null;
 
     static readonly Dictionary<string, PlaceKit> byKind = All.Select(p => p.kit).Where(k => k != null).Distinct().SelectMany(k => k.kinds.Select(n => (n, k))).ToDictionary(x => x.n, x => x.k);
 

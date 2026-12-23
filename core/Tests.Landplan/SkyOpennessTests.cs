@@ -50,6 +50,34 @@ public class SkyOpennessTests
     }
 
     [Test]
+    public void AHillShutsOutTheSameSkyWhicheverSideOfAPlaceItStands()
+    {
+        foreach (float round in new[] { 0f, 45f })
+        {
+            float least = 1f, most = 0f;
+            for (int k = 0; k < 4; k++)
+            {
+                float a = (round + 90f * k) * Mathf.Deg2Rad;
+                var hill = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 50f;
+                float open = OpenAt((x, z) => (new Vector2(x, z) - hill).magnitude < 20f ? 60f : 5f, 0f, 0f);
+                least = Mathf.Min(least, open);
+                most = Mathf.Max(most, open);
+            }
+            Assert.Less(most, 0.97f, $"a hill {round} degrees round shuts out nothing");
+            Assert.Greater(least, 0.75f);
+            Assert.Less(most - least, 0.03f, $"a hill shuts out more sky on one side than another, {round} degrees round");
+        }
+    }
+
+    [Test]
+    public void PlacesOffTheMapReadItsEdge()
+    {
+        var map = SkyOpenness.Make(Ground((x, z) => x >= 190f ? 40f : 0f), N, Step, Half);
+        Assert.AreEqual(map.At(new Vector2(-Half, 0f)), map.At(new Vector2(-Half - 300f, 0f)));
+        Assert.AreEqual(map.At(new Vector2(0f, Half)), map.At(new Vector2(0f, Half + 300f)));
+    }
+
+    [Test]
     public void TheSameIslandGivesTheSameMapAndTheLargestIsTimed()
     {
         var valley = IslandPlan.MakeValley(1, IsleFileGroundTests.Isle());

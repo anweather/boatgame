@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.IslandMaker` (T111): islands from recipes and biomes, and the great cities' plans (`City/`), knowing nothing of the game. Its game-facing files are `../MadeIslands/` (`Boat.MadeIslands`).
 - **Faces:** none: the game takes its islands through `../MadeIslands/`. **May reference:** `Boat.World`, `Boat.Paths` (the worn paths it hands), `Boat.Materials` (M04: each city look is the material library's, in its kind or under its city's layer, `CityLooks`), `Boat.CityKindFaces`, `Boat.Kit` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none (the city's are in `../City/Game/Shaders/`). **Tests:** `core/Tests.Islandmaker/` (`MadeIslandStepsCostTests`, `IslandGrowthTests` and `MadeIslandsAsChartedTests` among them, the Editor's until #1548); none in Unity. **Scene part:** none.
+- **Shaders:** none (the city's are in `../City/Game/Shaders/`). **Tests:** `core/Tests.Islandmaker/` (quick ones on plain made-up ground for what the long ones hold on whole islands: `WaysOnPlainGroundTests`, `CityEarthTests`, `WorldClimateTests`, `CityStreetRulesTests`; `MadeIslandStepsCostTests`, `IslandGrowthTests` and `MadeIslandsAsChartedTests` among them, the Editor's until #1548); none in Unity. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; `dotnet run --project core/Islands -c Release -- <census|sheet|city ...>` (`../../../../../tools/CLAUDE.md`). The rest of this file is its detail and its gotchas.
 
 Plain C# built in the core (`core/World/World.csproj` takes every file here), and in Unity its own assembly,
@@ -20,7 +20,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   rule of sizes), `ThingKit.Make(kind, variation, wall)` (a `ThingRecipe` of `ThingPart`s), `ThingMesh` (its triangles);
   `ThingKitTests`, drawn by `things-kit <folder>`. The detail: `../../../../docs/building-kit.md`, "A household's things".
 - **The starting village's new plan** (C149): `City/HomeVillage/`, `HomeVillage.Lay(HomeVillageSite)` on the island's
-  ground handed in by the caller (this module names nothing of the islands' plan): the game's pieces where play lays
+  ground handed in by the caller with the way the steady wind blows (this module names nothing of the islands' plan or the sky): the game's pieces where play lays
   them, nine homes with households and trades on footings, a cut and filled stone platform or stilts, worn ways, the
   shore's canoes and racks, the bare ground, and every household's things (the kit's island kinds, `HomeThingKit`);
   `HomeVillageTests`, drawn by `home-village <folder> [seed]`. Its ground (`HomeVillageGround`, `HomeVillageGroundTests`): a half-metre map of trodden, worn, damp and drip, the kit stain's heights (none inside a walled hut or over the sea) and the plants tucked at the huts; the game draws it into the island's ground through `IslandPlan.VillageGround` (`LandPlan/VillageGroundMap`), which takes the village's clearing disc and blanket grass clear away; `home-village` also writes `ground.png`. Drawn in play by the city's `HomeVillageDrawn` (the long houses on posts with
@@ -68,11 +68,36 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   boats and life `City/StiltQuarterWorks`. A plan over water gives its walked boards as `SettlementPlan.decks` (`DeckAt`).
   `SettlementKinds` finds the kit that makes a plan's building, the fjord town's or this one. `StiltQuarterTests`; tool
   `stilt-quarter <plan png> [low]`. The detail: `../../../../docs/building-kit.md`, "The stilt quarter's kinds".
+- **The ways feet wear** (#1616, from the trial #1320): `WornNet.Lay(WayField, doors, WayWalker)` (`City/Villages/WornNet.cs`)
+  for any maker. `WayField` is what it is handed: the bounds, the height, how hard a place is to go over (`Closed` or a
+  multiple), where the ways lead, the walls and fences none crosses and the retaining walls a flight can climb. It gives
+  `stretches` (a line, the doors it `carried`, its `Half` and `Wear`, `AsPath` for the path kit) as a tree, and the doors
+  `unreached`. `WornNet.Strides` is the one measure of a way's steepness, a metre at a time. The fishing quarter's hill
+  rows take it (`FishingQuarter.HillWays`, `QuarterPlan.hill`; `EasyGrade` is how much its walker minds a slope): 52 of 52
+  doors joined, no stretch steeper than 1 in 2 but by a flight. A wall's top is dear to walk along (`OnAWallTop`), or a way
+  leaves a terrace round its corner where no flight stands. `WornNetTests`; tool `village-ways <folder>` (1 in 8 beside 1
+  in 4, `docs/design/studies/village-maker/`).
+- **A fjord village laid by rules** (#1595, from the trial #1120): `VillageMaker.Lay(ISettlementGround)` gives a
+  `LaidVillage` (its `FjordVillagePlan`, its landing, heart, ways and cover, `faults` left, what is `leftOut` and why;
+  `Settlement()` its `SettlementPlan`, key `laid-fjord-village`). In order: the landing (`VillageLandings`), the heart, the
+  cottages, the better houses, what is round them (`VillageRound`), the ways (`WornNet`), the check, and again without the
+  place at fault. `VillageWalk` is the walker's ground it keeps, on the ways' own 1 m grid: a building is taken only while
+  every door's route to the landing is still there. `FjordInletGround` is a fjord island's second inlet as the ground
+  handed; `DrawnSettlementGround` any handed ground as a `WorkedGround`'s, so a laid plan's pads are cut, walled and
+  stepped. The rest of a fishing village (#1596, `VillageWorks`), each by a rule and as many as the hand-made one has: the
+  fish store, smokehouse, sheds, boats, racks and gut heap by the landing, lean-tos and privies, the byre, barns, hay racks
+  and a gate a meadow, the clutter; what the ground will not take goes in `leftOut` with why. `ISettlementGround.Weather` is the way the prevailing weather comes from. Not in play. `VillageMakerTests`; tool
+  `village-laid <folder> [quick]` (the hand-made village and four laid, `docs/design/studies/village-maker/`).
 - **A site ground and the fjord island** (C168, D56's step 8): `SiteGround` keeps a hand-shaped ground exact inside its
   kept bounds and blends it into an island's own ground over its blend (`Blended`, `Weight`, `ToSite`, `ToIsland`,
   `Outline`); `FjordIsland` is the fjord test ground kept so inside an island fixed from home in the cold band, its own
   inlets, fells, side valleys (`FjordValley`: cirques, tarns, hanging valleys), strandflat and skerries from the seed. Plain, not in play; `../../../../docs/islands-and-land.md`, "The fjord
   island"; `SiteGroundTests`, `FjordIslandTests`; tool `fjord-island <folder> [seed]` (its hillshade, seam, section, three panoramas, one into the second inlet, and two slant views) and `fjord-island place [seeds]`.
+- **The near isle and the near village** (#1571, D61): `NearIsle` (a small palm isle from a fixed recipe, its `shape.site` the
+  village's kept ground, `NearVillageGround`), `NearVillage` (`City/Villages/`: the layout `HomeVillage.Lay` lays there, and
+  `Settlement`, its one settlement plan). The huts' own shapes (round, on stilts, their posts and steps) are in the
+  `HomeVillagePlan`; a `SettlementBuilding` has no round form, so a hut there is its square. `../../../../docs/islands-and-land.md`,
+  "The near isle"; `NearIsleTests`, `NearVillageTests`; tools `near-isle`, `near-isle-place`.
 - **A cliff's relief** (C171): `CliffRelief` (`CliffRock`, `FaceBlock`, `FallenBlock`, `Cleft`) is a cliff face's depth in and
   out of the height map's face from the place on it and the seed, at three sizes, its broken top and the fallen blocks at
   its foot. Plain, not in play; `../../../../docs/islands-and-land.md`, "A cliff's relief"; `CliffReliefTests`; tool
@@ -119,6 +144,15 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   run begins at a landable ray past an unlandable one unless the run before bridges it, so a lone landable ray just past
   a lone unlandable one the run before could not bridge is a landing of its own (it was dropped). Both moved islands:
   about 2% of placed islands are now their first roll, and seeds 4, 9 and 17 were retaken (`IslandSeedsTests`).
+  `Landings(shape)` keeps the last shape's answer a thread until its works, rivers or ways change (`LandingsHeld`), and
+  is not kept once streets are laid (`IslandShape.StreetsLaid`); `Fit` counts the land by the heights alone, `Faults`
+  still by a draft.
+- **What a height reads** (chore/faster-raising): `IslandShape.OwnNatural` asks the beach and the cliffs only where their
+  share of the height is over 0, and the sea floor's slope only where the gentlest (`GentlestSlope`) has not reached
+  `recipe.deep`; `BeachIsRead` says where the ground's kinds and sand read the beach at all. A change to `LandAt`, `Sand`
+  or the sea's slope moves these bounds with it. `OnACliff(p)` is `GroundAt(p) == Cliff` for less; `LineBox` and
+  `CrossingRuns` leave out streets that surely lie too far off or do not cross. Held by
+  `core/Tests.Integration.Islands/RaisedTheSameTests` (long).
 - **`IslandMaker`**: `For(seed, i, j)`, `Fitted(recipe)` (shape, check, next seed up to `Tries`, then cliffs and reef
   taken away and four beaches), `Sheet(seed, n)` (one of each biome in turn).
 - **Sites** (D28): `SiteTypes.All` (`SiteType`: tier, kind, the ground it needs as `SiteNeed`, footprint radius,
@@ -127,10 +161,35 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   `SitePlanner.Plan(shape)` gives `IslandSites`: size, profile, the sites (`IslandSite`: type, where, rooms, levels,
   parts) and the draw. `SiteRules`: the size bands, majors and minors allowed by size and profile, and
   `Faults(sites)`. A new site is an entry in `SiteTypes.All`; a biome-only one names its biome ids.
+- **Sites built** (#1557): `Places/`: `SitePlaces.Make(id, ground, poleUp)` gives a `SitePlace` by its site's id
+  (`windmill`, `mine`, `ruins`, `observatory`, `keep`), in a square frame twice its kind's radius a side, its middle on the
+  site, its front to -z, its level ground at y 0. `whole` (with its block) and `plain` are `KitRecipe`s; `solids` the boxes a
+  body meets (`PlaceSolid`: a middle, a size, a turn; a stair is a ramp up the middle of its treads); `rooms` by name;
+  `moving` the parts that turn (the mill's cap, and its sails on the cap, `PlaceMoving.Placed`); `pads` the ground it wants
+  (`Ground(fromMiddle, natural)`). One maker a place, told once and laid whole or plain by `PlaceMason` (walls and rings
+  of single stones or of boxes, floors with holes, stairs, columns). `MillSails` is how the cap and sails stand at a moment, a
+  plain sum of the clock and the wind. Three rules a new place keeps, for the sailor's feet look down from 3 m over them
+  (4 m at the top of a jump) and take the highest top: a floor over a floor is 4.2 m up; a stair's hole is as long as the stair;
+  what stands over a way in has its top more than 4 m over it. Tested on the valley isle's ground:
+  `core/Tests.Landplan/ValleyIslePlacesTests`, `PlaceWalk`.
 
 - **The world's great sites** (D29): `WorldSites.Make(seed, holdsIsland)` (the caller says which squares hold an
   island; the maker doesn't know the islands' plan) gives `grants` (`SiteGrant`: `City`, `Great`, `None`; `Own` is an
-  island deciding alone, for sheets), the five `cities`, the `lanes` (`SeaLane`) and `TraderAt(lane, n, time)`.
+  island deciding alone, for sheets), the five `cities`, the `lanes` (`SeaLane`) and, once `LayWays(handMade)`
+  has laid the lanes' ways, `TraderAt(lane, n, time)`.
+- **The trade ships' ways and timetable** (#1558): `LayWays(handMade)` (the hand-made islands as `IslandWorld.HandMade`
+  gives them; `MadeIslands`, the passage tool and the atlas call it) gives each `SeaLane` its `way` (`SeaWay`: straight
+  legs and arcs, `At(metres, out heading)`, `Points(every)` for drawing), the shortest one 400 m off every island's
+  `Reach`, found among circles alone (`SeaWays`), from 400 m off one city's reach to 400 m off the other's; the straight
+  `a`, `b`, `km` stay for the regions and the fjord island. The harbour is not known without making the island, so the
+  stretch from a way's end to the quay is the drawing's. A ship leaves each end every two game days at `BoatPace.Ship`,
+  each lane having the ships that takes, in port at least six hours of the game's day (what is left of the round is
+  shared between the two ports: 5 to 25 minutes of play). `TraderAt` and `TradersNear(at, within, time, into)` (world
+  places, `GameClock.World`) give `TraderPlace`s: where, heading, `docked`, the ends she sails `from` and `to`, when she
+  `sailed`; the game asks `MadeIslands.TradersNear(seed, ...)`. What she carries is `../Goals/`'s `TradeCargo.Of(seed,
+  economy or null, p.from, p.to, p.SailedOnDay, p.GoodsFrom)`. Seeds 1 to 20: no way over 1.25 times its line;
+  `SeaLanesTests`, `core/Tests.Measure/LaneMeetingsTests` (how often a raft meets one), drawn by `lanes <folder> [seed]`.
+- **Settling an island with its grant:**
   `IslandMaker.Settle(shape, grant)` plans the sites and shapes the ground for them (`Shape`). The nearest city to home
   lies within `HomeCityWithinKm` (24, the canoe's reach) of it (K29): when none does, the one nearest home moves to the
   island within reach nearest where it stood, one `HomeCityBeyondKm` (12) or more from home first; `Make(seed, placed,
@@ -306,6 +365,20 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   (`IslandShape.rivers`; `IslandGround.River` where the water is); `Gorge.Sees`, `Eye`, `Lip`, `Pool` for the
   views. `WayFinder.Span` is a rope bridge (`WayKind.Bridge`, never touching the ground), `WayFinder.Along` a way
   along a given line (the rim walk).
+
+- **Hill lakes and springs** (#1593): `SitePlanner.Plan` first calls `HillWater.Lay(shape, full)`, so every island planned has
+  `IslandShape.Water`. On a wet, high island (`HillWater.Wants`, as its river) that is no city's it runs the `Flood` on the
+  island's own ground: the hollows over 1 m deep and 2,000 m2, the five largest at most and none by a landing, are `lakes`
+  (`HillLake`, read again at 2 m), and every other hollow is ground filled to its lip (`Raised`, in `IslandShape.Natural`).
+  In a lake `Height` is the flat water, `LakeBed(p)` the ground under it, `LakeOn(p)` the lake; works, rivers and ways never
+  cut the water nor the 4 m of bank round it (`Banked`). `HillWater.Springs(shape)` is where springs rise, best first (the
+  lakes' outlets, then the stream heads, none on a crest), but on a great city's island, whose plan is laid round its
+  sites, they stay on the ground they had; on an island with no lakes its flood runs only when a spring is
+  first asked for. The river runs through a lake and leaves over its lip; a lake it misses has `Gorge.Stream`, to the sea or
+  into the water it meets. Ways go round (`WayFinder.Find`'s `water`), and one that would end in a lake ends on its shore.
+  `Water` is a property so the seeds' prints (`IslandSeedsTests`) move only where the ground, a site or a sight does.
+  `HillWaterTests`; `dotnet run --project core/Islands -c Release -- water <folder> [trial|springs]` draws the twenty
+  islands of #1119 and #1316 from above.
 
 - **Views** (D36): `SightTypes.All` (`SightType`: where it stands as `SightPlace`, its size, how far it is seen, its
   `tell`, when it `shows`, the `VantageKind`s it is seen from, its biomes; `flat` ones seen only from above); a biome's
@@ -792,7 +865,9 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   terrace's face), and where taking it out would leave a building other than a home fronting no street, the street ends at
   that corner instead (`LeavesAFrontless`, `EndsAtTheCorner`; C107: Tonos's burial ground so lost Nes Street's end, 15 m
   off); the `level` tool counts both on the bone cities (the island's own paths apart): ends doubling back 47
-  to 9, turning back by a gate 1 to 0. **No road goes out of one gate and back in by another (C98):** where the wall's
+  to 9, turning back by a gate 1 to 0. A lane by a gate that comes back to where it began and serves no building or other
+  street is taken off (`LoopsByAGate`, `ServesNothing`: seed 25's Rith Lane, #832); every walled city is held to it by
+  `CityWallTests.NoStreetTurnsBackByAGate` (`docs/design/studies/C90/`). **No road goes out of one gate and back in by another (C98):** where the wall's
   line cuts across a street's corner (one street's bend, or two streets meeting end to end) so that it leaves by one gate
   and comes back within `CityJoins.OutsideMost` (60 m) by another (Mawas's Nene and Rahok Streets: a V outside the wall,
   the run carried on to the shore across their corner), the corner is cut by a straight piece inside the wall

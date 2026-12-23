@@ -57,7 +57,7 @@ public sealed class Scene
     const float CliffFrom = 3f, CliffPast = 33f;
     const int Shades = 32;
 
-    readonly Place place;
+    readonly MadePlace place;
     readonly ITestGround ground;
     readonly SettlementPlan plan;
     readonly Dictionary<string, Plain> plain = new();
