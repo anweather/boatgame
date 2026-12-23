@@ -14,8 +14,8 @@ static const float TornMean = 0.548, TornSpread = 0.218, TornLanesMean = 0.3, To
 static const float TornCapsInside = 0.55, TornCapsFrom = 60.0, TornCapsWhole = 130.0, TornLowFrom = 25.0, TornLowWhole = 60.0, TornSpecksFrom = 1.2, TornSpecksWhole = 3.5;
 static const float TornSpecksLow = 0.25, TornOffCrests = 0.3, TornAfarFrom = 60.0, TornAfarGone = 140.0, TornAfarMany = 9.0, TornAfarManyLow = 60.0, TornAfarTall = 0.4;
 static const float TornAfarMost = 7.0;
-static const float TornWindFrom = 2.3, TornWindWhole = 3.2, TornGaleFrom = 3.2, TornGaleWhole = 5.6, TornCapsMore = 10.0, TornCapsMoreGale = 1.5;
-static const float TornVeinSteep = 9.0, TornTilesFrom = 1.5, TornTilesGone = 4.0;
+static const float TornWindFrom = 2.3, TornWindWhole = 3.2, TornGaleFrom = 3.2, TornGaleWhole = 5.6, TornCapsMore = 10.0;
+static const float TornCapsMoreGale = 1.5, TornVeinSteep = 9.0, TornTilesFrom = 1.5, TornTilesGone = 4.0;
 static const half3 TornGaleWhite = half3(0.66, 0.74, 0.8);
 
 struct TornWind
