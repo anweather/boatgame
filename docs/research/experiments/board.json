@@ -1846,9 +1846,9 @@
   "question": "could the walking page run the game's own C# code, so that how people move, stop and speak is tuned in the browser and is then in Unity without being written twice?",
   "where": "outside",
   "batch": "",
-  "status": "running",
-  "verdict": "",
-  "result": "",
+  "status": "answered",
+  "verdict": "Yes, take it: the game's own C# runs on the page through a small translator, and a number saved in the file is on the open page a third of a second later",
+  "result": "Three of the game's files ran on the mushroom town's quay with nothing written again: 6 KB sent, 0.03 ms a frame on a processor four times slower, and 20,089 numbers the same as .NET's to the last bit. .NET's own WebAssembly gives the same numbers but costs 0.9 MB, a second at the start and 27 MB of memory. The game's sea shader draws in the browser with no line changed, too heavy for a phone as it stands. No phone was used.",
   "path": "",
   "tags": [
    "walking-climbing"
