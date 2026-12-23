@@ -25,14 +25,16 @@ public sealed class SingersAlive : LiveVillage
     public readonly List<CitySinger> singers = new();
     public readonly HomeVillageAlive home;
     public FireSung Fire { get; private set; }
+    public readonly DaySky sky;
     readonly int seed;
     string settled;
 
-    public SingersAlive(HomeVillageAlive home, List<SongCity> cities, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, int seed)
+    public SingersAlive(HomeVillageAlive home, List<SongCity> cities, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, int seed, DaySky sky = null)
     {
         this.home = home;
         this.cities = cities;
         this.seed = seed;
+        this.sky = sky;
         secondsAnHour = home.secondsAnHour;
         middle = home.middle;
         hats = new bool[cities.Count];
@@ -59,7 +61,7 @@ public sealed class SingersAlive : LiveVillage
 
     public List<GuestPlace> Places { get; private set; } = new();
 
-    public void Settles(SongTold told, int day, DaySky sky, System.Func<int, Vector2?> cameFrom)
+    public void Settles(SongTold told, int day, System.Func<int, Vector2?> cameFrom)
     {
         var came = InOrder(told.story);
         string now = day + " " + string.Join(" ", came);

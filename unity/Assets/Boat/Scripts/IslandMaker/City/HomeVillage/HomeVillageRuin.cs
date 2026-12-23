@@ -141,9 +141,9 @@ public sealed class HomeVillageRuin
 
     public int Roofed => buildings.FindAll(b => b.Roofed).Count;
 
-    public static HomeVillageRuin Of(HomeVillagePlan plan, HomeRuinStorm storm, IEnumerable<(Vector2 foot, float height)> standing = null, string text = null)
+    public static HomeVillageRuin Of(HomeVillagePlan plan, HomeRuinStorm storm, IEnumerable<(Vector2 foot, float height)> standing = null, string text = null, IReadOnlyList<(int hut, HomeAge age)> guests = null)
     {
-        var r = new HomeVillageRuin { plan = plan, storm = storm };
+        var r = new HomeVillageRuin { plan = plan, storm = storm, guests = guests ?? Array.Empty<(int, HomeAge)>() };
         foreach (var h in plan.huts) r.buildings.Add(r.Fared(h));
         r.BlowBack();
         if (text != null && text.StartsWith(First, StringComparison.Ordinal) && text.Length == First.Length + r.buildings.Count)
@@ -344,6 +344,8 @@ public sealed class HomeVillageRuin
         return new HomePalmDown { foot = foot, height = height, turn = turn, second = second, goesAt = goes };
     }
 
+    IReadOnlyList<(int hut, HomeAge age)> guests;
+
     void Shelter()
     {
         var spots = Refuge();
@@ -361,17 +363,20 @@ public sealed class HomeVillageRuin
             var up = Way(h.DoorOut, refuge);
             var down = moves ? Way(across, h.DoorOut) : Turned(up);
             float walk = Length(up) / (Slow(h) > 0 ? SlowWalk : GrownWalk), back = Length(down) / (Slow(h) > 0 ? SlowWalk : GrownWalk);
-            for (int n = 0; n < h.household.People; n++)
+            var staying = new List<HomeAge>();
+            foreach (var (hut, age) in guests)
+                if (hut == h.index) staying.Add(age);
+            for (int n = 0; n < h.household.People + staying.Count; n++)
             {
                 int i = people.Count;
                 float arrives = -InBefore - (order.Count - 1 - k) * HouseholdsApart, starts = storm.Over + SeaFalls + k * HouseholdsApart;
                 var p = new HomeSheltered
                 {
-                    hut = h.index, age = n < h.household.grown ? HomeAge.Grown : n < h.household.grown + h.household.old ? HomeAge.Old : HomeAge.Child,
+                    hut = h.index, age = n >= h.household.People ? staying[n - h.household.People] : n < h.household.grown ? HomeAge.Grown : n < h.household.grown + h.household.old ? HomeAge.Old : HomeAge.Child,
                     door = h.DoorOut, refuge = spots[i], across = beyond[i], beach = beach[i], up = Ends(up, h.DoorOut, spots[i]), arrives = arrives, leaves = arrives - walk, comesDown = starts, back = starts + back / 0.9f,
                 };
                 people.Add(p);
-                p.late = last.home != null && late == null && h == last.home.hut && p.age == HomeAge.Old;
+                p.late = last.home != null && late == null && h == last.home.hut && n < h.household.People && p.age == HomeAge.Old;
                 if (p.late) IsLate(p, last.home, last.back);
                 else
                 {
@@ -558,6 +563,7 @@ public sealed class HomeVillageRuin
         {
             int n = 0;
             foreach (var h in plan.huts) n += h.household.People;
+            n += guests.Count;
             return n;
         }
     }

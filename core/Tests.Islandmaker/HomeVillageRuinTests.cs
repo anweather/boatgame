@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 // What the ruining storm leaves of the starting village (S06), on the grown home island of seeds 1 to 5: two to four of its nine buildings keep a roof; a building in the lee never fares worse than the same one in the open, nor a younger or stronger one worse than an older or weaker; the dock, the canoes and the racks lie on dry ground no higher than the sea came, clear of what stands; every palm about it is down; all 24 people are out before anything falls or the sea rises, sit it out in the hill's lee and come down after; in the still eye they stand where the second wind is borne; one is late, in a home that loses its thatch in the first half, whom three minutes are too short for at their own pace and enough for with help; the second half takes what the first left racked, and the eye shows the village half ruined; a second run is the same, and its line of text brings the same village back.
 using System.Linq;
 using NUnit.Framework;
@@ -16,10 +17,10 @@ public class HomeVillageRuinTests
 
     static HomeRuinStorm Storm(int seed) => new() { way = RuiningStorm.Way(seed), wind = RuiningStorm.WindSpeed };
 
-    static HomeVillageRuin Ruin(int seed, string text = null)
+    static HomeVillageRuin Ruin(int seed, string text = null, IReadOnlyList<(int, HomeAge)> guests = null)
     {
         var plan = Plan(seed, out var island);
-        return HomeVillageRuin.Of(plan, Storm(seed), PalmGroves.Place(island, seed).Select(p => (island.centre + p.Foot, p.height)), text);
+        return HomeVillageRuin.Of(plan, Storm(seed), PalmGroves.Place(island, seed).Select(p => (island.centre + p.Foot, p.height)), text, guests);
     }
 
     [Test]
@@ -95,6 +96,22 @@ public class HomeVillageRuinTests
         var r = Ruin(seed);
         Assert.AreEqual(24, r.people.Count);
         CollectionAssert.AreEqual(r.plan.huts.Select(h => h.household.People), r.plan.huts.Select(h => r.people.Count(p => p.hut == h.index)));
+        Sheltered(r, seed);
+    }
+
+    [Test]
+    public void TheSingersWhoCameAreCountedWithTheTwentyFour([ValueSource(nameof(Seeds))] int seed)
+    {
+        var guests = new[] { (HomeVillageData.Kept, HomeAge.Old), (HomeVillageData.Boatwright, HomeAge.Child), (HomeVillageData.ReefFamily, HomeAge.Grown), (HomeVillageData.Elders, HomeAge.Grown) };
+        var r = Ruin(seed, null, guests);
+        Assert.AreEqual(28, r.people.Count);
+        foreach (var (hut, age) in guests) Assert.AreEqual(r.plan.huts[hut].household.People + 1, r.people.Count(p => p.hut == hut));
+        Assert.AreEqual(Ruin(seed).Text, r.Text, "the same village is left");
+        Sheltered(r, seed);
+    }
+
+    static void Sheltered(HomeVillageRuin r, int seed)
+    {
         Assert.Greater(r.refugeLee, 0.9f, "in the lee of the hill");
         Assert.GreaterOrEqual(r.acrossLee, HomeVillageRuin.BackHides, "and of the second wind");
         for (float since = -2400f; since < r.storm.Over + 3600f; since += 5f)

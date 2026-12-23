@@ -24,6 +24,7 @@ public sealed class SingersShown : VillagePeople
     Person[] speakers;
     SingersAlive alive;
     WordsShown letters;
+    GuestThingsShown things;
     SingerStand stand;
     int quay = SongKeeping.Nowhere;
     float now, hour;
@@ -54,7 +55,10 @@ public sealed class SingersShown : VillagePeople
     protected override bool Talks => false;
 
     protected override LiveVillage Living(int world, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names) =>
-        new SingersAlive(HomeVillageAlive.Of(IslandPlan.Home(world), people, frames, day, sky, names), Song.Cities, people, frames, world);
+        Made(HomeVillageAlive.Of(IslandPlan.Home(world), people, frames, day, sky, names), world, people, frames, day, sky);
+
+    static SingersAlive Made(HomeVillageAlive home, int world, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky) =>
+        new(home, Song.Cities, people, frames, world, sky ?? TalkTowns.SkyOf(world, World.Of(home.plan.site.middle), day, TalkSettings.Default, Pace.Settings));
 
     public static Voiced Voice(int place)
     {
@@ -90,8 +94,10 @@ public sealed class SingersShown : VillagePeople
         hour = alive.HourAt(t);
         alive.DayBegan = _ => world - t;
         Sees(told);
-        alive.Settles(told, (int)TalkSettings.Default.Day(world, World.HomeCentre), null, place => landedFrom.TryGetValue(place, out var from) && (from - alive.home.plan.site.DockHead).magnitude < ComesUpFrom ? from : null);
+        alive.Settles(told, (int)TalkSettings.Default.Day(world, World.HomeCentre), place => landedFrom.TryGetValue(place, out var from) && (from - alive.home.plan.site.DockHead).magnitude < ComesUpFrom ? from : null);
         AtTheFire(told, t, world);
+        things ??= new GuestThingsShown(transform);
+        things.Step(alive, told, (int)TalkSettings.Default.Day(world, World.HomeCentre), alive.sky, t, hour, world, Here);
         Sound(told, world);
         Speak(told, t, world);
         Song.AtTheQuay = Seen;
@@ -201,7 +207,7 @@ public sealed class SingersShown : VillagePeople
             heardAt[w.place] = w.at;
             if (world - w.at > SongKeeping.SaysFor || !mouths.TryGetValue(i, out var mouth)) continue;
             var from = World.Of(new Vector2(mouth.x, mouth.z));
-            var spoken = new SpokenWhen { part = SpokenWhen.PartAt(hour), sign = TalkSign.Fair, evening = (int)TalkSettings.Default.Day(world, World.HomeCentre) };
+            var spoken = new SpokenWhen { part = SpokenWhen.PartAt(hour), sign = alive.sky?.At(hour) ?? TalkSign.Fair, evening = (int)TalkSettings.Default.Day(world, World.HomeCentre) };
             float at = t - (float)(world - w.at);
             foreach (string said in SongWay.Lines(alive.singers[i], w, from, alive.cities, VillagePeopleNow + told.story.HomeOn.Count - 1, spoken, NameOf, TalkSettings.InPlay))
             {
@@ -286,6 +292,7 @@ public sealed class SingersShown : VillagePeople
     protected override void Gone()
     {
         letters?.Dispose();
+        things?.Dispose();
         if (instance == this) instance = null;
     }
 }

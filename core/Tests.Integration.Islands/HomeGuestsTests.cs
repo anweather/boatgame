@@ -153,4 +153,54 @@ public class HomeGuestsTests
             Assert.IsNotNull(one.StayAt(home.SecondsAt(15f)));
         }
     }
+
+    [Test]
+    public void InFogTheFounderStandsByTheBellAndItIsRung()
+    {
+        var sky = new DaySky();
+        for (int h = 0; h < 24; h++) sky.signs[h] = h is >= 11 and < 14 or 19 ? TalkSign.Fog : TalkSign.Fair;
+        var home = homes[5];
+        var g = HomeGuests.Places(home, new[] { "cone" })[0];
+        var one = Body(0, "cone");
+        HomeGuests.Stays(home, g, one, sky);
+        foreach (float hour in new[] { 11.6f, 12.6f, 13.8f, 19.95f }) Assert.IsTrue(GuestThings.FogRings(g, one, sky, home.SecondsAt(hour), hour), $"at {hour}: {string.Join(", ", one.stays.Select(s => $"{home.HourAt(s.from):0.0} {s.post?.place ?? "walks"}"))}");
+        foreach (float hour in new[] { 10f, 15f, 18.7f }) Assert.IsFalse(GuestThings.FogRings(g, one, sky, home.SecondsAt(hour), hour), $"at {hour}");
+    }
+
+    [Test]
+    public void EggsAreInTheNestByTheThirdMorningAndTheHensStayAboutIt()
+    {
+        Assert.AreEqual(0, GuestThings.Eggs(0, 8f));
+        Assert.AreEqual(0, GuestThings.Eggs(1, 8f));
+        for (int day = 2; day < 12; day++) Assert.That(GuestThings.Eggs(day, 8f), Is.InRange(2, 4));
+        Assert.AreEqual(0, GuestThings.Eggs(5, 15f), "gathered by the afternoon");
+        for (int k = 0; k < GuestThings.Hens; k++)
+        {
+            Vector2? was = null;
+            for (float t = 0f; t < 600f; t += 0.1f)
+            {
+                var (off, _, _) = GuestThings.HenAt(k, t, 9f);
+                Assert.LessOrEqual(off.magnitude, GuestThings.HensRoam);
+                if (was is { } w) Assert.Less((off - w).magnitude, 0.08f);
+                was = off;
+            }
+        }
+    }
+
+    [Test]
+    public void WhatEachBroughtIsAFewPartsOnTheGround()
+    {
+        foreach (SingersThing thing in System.Enum.GetValues(typeof(SingersThing)))
+            foreach (int days in new[] { 0, 3, 20 })
+            {
+                var mesh = new KitMesh();
+                mesh.Add(GuestThings.Of(thing, days), Vector3.zero, Quaternion.identity);
+                var all = mesh.skins.SelectMany(k => k.vertices).ToList();
+                TestContext.Out?.WriteLine($"{thing}, {days} days: {mesh.skins.Sum(k => k.triangles.Count) / 3} triangles, {all.Max(v => v.y):0.00} m high, {all.Max(v => Mathf.Abs(v.x)) * 2f:0.00} by {all.Max(v => Mathf.Abs(v.z)) * 2f:0.00}");
+                Assert.IsNotEmpty(all);
+                Assert.That(all.Max(v => v.y), Is.InRange(0.2f, 2.2f));
+                Assert.Less(all.Max(v => new Vector2(v.x, v.z).magnitude), 1.9f);
+                Assert.Less(mesh.skins.Sum(k => k.triangles.Count) / 3, 9000);
+            }
+    }
 }

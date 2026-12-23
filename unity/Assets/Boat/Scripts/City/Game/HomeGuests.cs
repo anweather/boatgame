@@ -143,17 +143,36 @@ public static class HomeGuests
         return best;
     }
 
+    public static string PlaceOf(GuestPlace g) => "guest " + g.kind;
+
     static LivePost Post(HomeVillagePlan plan, Vector2 at, float turn, Posture posture, string place, string circle, float steady, params string[] acts) =>
         new() { at = new Vector3(at.x, HomeVillageAlive.Ground(plan, at), at.y), heading = HomeVillageSite.Compass(turn), posture = posture, place = place, circle = circle, steady = steady, acts = acts, speaks = true };
+
+    static void InFog(DaySky sky, System.Func<float, float> seconds, List<(float from, LivePost post, Vector2 at)> places, LivePost work, GuestPlace g)
+    {
+        for (int h = (int)FogFrom; h < (int)FogTo; h++)
+        {
+            if (sky.signs[h] != TalkSign.Fog) continue;
+            float from = seconds(h), to = seconds(h + 1);
+            var after = places.FindLast(p => p.from <= to);
+            places.RemoveAll(p => p.from >= from && p.from <= to);
+            places.Add((from, work, g.work));
+            if (after.post != null) places.Add((to, after.post, after.at));
+        }
+        places.Sort((a, b) => a.from.CompareTo(b.from));
+        for (int k = places.Count - 1; k > 0; k--)
+            if (places[k].post == places[k - 1].post) places.RemoveAt(k);
+    }
 
     public static void Stays(HomeVillageAlive home, GuestPlace g, LivePerson one, DaySky sky, float cameAt = float.NegativeInfinity, Vector2? cameFrom = null)
     {
         var plan = home.plan;
         var routes = home.Folk.routes;
         float S(float hour) => home.SecondsAt(hour);
-        var work = Post(plan, g.work, g.workTurn, g.posture, "guest " + g.kind, null, 0.6f, g.acts);
+        var work = Post(plan, g.work, g.workTurn, g.posture, PlaceOf(g), null, 0.6f, g.acts);
         var fire = Post(plan, g.fire, g.fireTurn, Posture.Floor, "fire", "guests", 0f, "hands in the lap", "hands on the knees", "leaning back", "eating");
         var places = new List<(float from, LivePost post, Vector2 at)> { (S(WorksFrom), work, g.work), (S(NoonFrom), fire, g.fire), (S(NoonTo), work, g.work), (S(FireFrom), fire, g.fire) };
+        if (sky != null && g.brings == SingersThing.Bell) InFog(sky, S, places, work, g);
         one.stays.Clear();
         var at = g.door;
         float free = S(Rises);

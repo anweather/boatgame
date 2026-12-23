@@ -63,7 +63,7 @@ public class SingersAliveTests
             foreach (var m in new[] { one, other })
             {
                 m.DayBegan = _ => world - t;
-                m.Settles(m == one ? keeping.told : told, Day, null, _ => null);
+                m.Settles(m == one ? keeping.told : told, Day, _ => null);
             }
             LiveNow a = one.Now(hulks, t, world, hour, keeping.told, hour > 18.7f ? null : Quay, deck, null), b = other.Now(hulks, t, world, hour, told, hour > 18.7f ? null : Quay, deck, null);
             Assert.AreEqual((a.seen, a.at, a.turn, a.act, a.share), (b.seen, b.at, b.turn, b.act, b.share), $"at {hour:0.00}");
