@@ -78,7 +78,7 @@ public class CloudNeedsTests
         foreach (string line in new[]
         {
             "float foot = saturate((heapCells.r - (1.0 - lerp(air, HeapsAir(air) * GatherFat, gather) * (0.8 + 0.4 * heapCells.g))) / 0.5);",
-            "float sheet = saturate((small * 0.85 + cells.r * 0.15 - (1.0 - air * (1.2 + 0.3 * cells.g))) / 0.35);",
+            "float sheet = saturate((small * 0.85 + cells.r * 0.15 - (1.0 - sheetAir * (1.2 + 0.3 * cells.g))) / 0.35);",
             "Footprints(q.xz * 4.0 + warp * 1500.0 + push * 2400.0, 24000.0)", "Footprints(q.xz + warp * 3000.0 + seaBend, 24000.0)",
             "float type = saturate(0.75 + (", " - 0.5) * 0.5 - smoothstep(0.5, 0.8, air) * 0.9 - rainSheet * 2.0);",
             "lerp((0.03 + 0.06 * cells.g) * (0.55 + 0.45 * small), lerp(0.16, GatherTall * (1.0 - SplitLower * split) * (0.6 + 0.4 * heapCells.g), gather), type) * lerp(1.0, 0.015 + 0.985 * lerp(pow(heap, 1.35), 1.0 - pow(saturate(1.0 - heap), CottonDome), gather), type)",

@@ -1068,6 +1068,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             continue;
         }
         float cast = SeaOfCloudSeen() ? 0.0 : CastHere * smoothstep(0.15, 0.4, sun.y), castWay = CastWay;
+        float3 castSpot = CastSpot;
         {
             bool farHeap = FarHeapShare(t) * (1.0 - storm) > frac(jitter + i * 0.618034);
             float floorHere = SeaOfCloudSeen() ? CastHere * FloorShare() : 0.0;
@@ -1148,8 +1149,9 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             [branch] if (_CloudFluff > 0.0) l *= 1.0 + GatherTopLift * saturate(_CloudFluff) * saturate(local * 1.6 - 0.5) * smoothstep(0.25, 0.6, sun.y) * (1.0 - storm);
             [branch] if (cast > 0.0)
             {
-                float3 shade = dot(_AmbientTop, Luminance709) * CastShade(p.xz + _CloudWind.xz + _CloudBy.xz, castOd);
-                l = lerp(l, dot(sunHere, Luminance709) * _CloudLight * exp(-castOd * CastThrough) * max(phase, 0.8) * CastBurn
+                float edgeLit = CastEdgeLit(castSpot, CastWholeNow - CastGathers * (1.0 - CastShareNow), sun);
+                float3 shade = dot(_AmbientTop, Luminance709) * CastShade(p.xz + _CloudWind.xz + _CloudBy.xz, castOd, edgeLit);
+                l = lerp(l, edgeLit * dot(sunHere, Luminance709) * _CloudLight * exp(-castOd * CastThrough) * max(phase, 0.8) * CastBurn
                     * lerp(CastBurnLeast, 1.0, castWay) / max(_SunDim, 0.5) * lerp(1.0, CastBurnFar, smoothstep(CastBurnFrom, CastBurnTo, t)) + shade, cast);
             }
             float shaded = castOd, highIn = SeaOfCloudSeen() ? GlowHighIn(p.y) : local, silverIn = local;
@@ -1432,7 +1434,9 @@ float3 Veils(float3 d, float3 sun, float3 sky)
     float fade = smoothstep(0.0, 0.03, d.y);
 
     float2 xz = camera.xz + d.xz * ((9000.0 - camera.y) / d.y);
+    float fair = FairVeils(d, camera);
     float4 w = Region2Soft(xz);
+    w.r *= lerp(1.0, FairHighKept, fair);
     float2 dr = xz + _CloudWind.xz * 2.0 + _CloudBy.xz;
     float3 lit = SunAt(9000.0, sun);
     float3 white = lit * 0.75 * (0.6 + 0.4 * Phase(mu, 0.5)) + _AmbientTop * 0.5;
@@ -1460,7 +1464,7 @@ float3 Veils(float3 d, float3 sun, float3 sky)
         float cover = saturate(mid * (0.8 + 0.4 * lumps) * 1.15);
         float3 grey = _AmbientTop * (0.45 + 0.15 * lumps) + SunAt(4500.0, sun) * (0.06 + 0.5 * pow(saturate(mu), 24.0));
         [branch] if (_Afterglow.x > 0.0) grey = lerp(grey, GlowOnHigh(d, sun, 4500.0) * lerp(GlowSheetShare, 1.0, lumps), _Afterglow.x);
-        sky = lerp(sky, grey, min(cover, 0.985) * fade);
+        sky = lerp(sky, grey, min(cover, 0.985) * fade * lerp(1.0, FairMidKept * smoothstep(FairMidFrom, FairMidTo, lumps), fair));
     }
     return sky;
 }

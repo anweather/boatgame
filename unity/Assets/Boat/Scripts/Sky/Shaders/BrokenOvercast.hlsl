@@ -15,6 +15,8 @@ static const float LandCapFrom = 0.12, LandCapGone = 0.3;
 static const float CastWall = 1.2, CastWedge = 3.5, CastBurnLeast = 0.5, CastRough = 1.6;
 static float CastHere = 0.0, CastWay = 0.0, CastOver = 0.0;
 static const float CastRoundFrom = 0.12, CastRoundFull = 0.24, GreyBent = 0.3, GreyRollDeep = 0.8;
+static const float GreyEdgeStep = 900.0, GreyEdgeSoft = 0.5, GreyEdgeUnlit = 0.06, GreyThinAsThick = 7.0, GreyOpensKept = 0.15, GreyEdgeBurns = 0.45, GreyFraysFrom = -0.5, GreyFraysTo = 2.2;
+static float3 CastSpot = 0.0;
 static const float3 GreyDark = float3(0.42, 0.48, 0.58), GreyPale = float3(2.6, 2.8, 3.1);
 
 float CastShare(float2 xz, out float whole)
@@ -51,8 +53,16 @@ float CastRolls(float2 xz, float grey)
     return lerp(smoothstep(0.1, 0.75, broad * 0.65 + fine * 0.55 + grain * CastGrain), smoothstep(0.0, 1.0, broad * 0.75 + fine * 0.35 + grain * CastGrain), grey);
 }
 
-float3 CastShade(float2 xz, float od)
+float CastEdgeLit(float3 spot, float whole, float3 sun)
 {
+    if (GreyRound <= 0.0) return 1.0;
+    float way, toward = CastCover(spot.xy + normalize(sun.xz + 1e-5) * GreyEdgeStep, whole, way);
+    return lerp(1.0, lerp(GreyEdgeUnlit, GreyEdgeBurns, smoothstep(0.0, GreyEdgeSoft, toward - spot.z)), GreyRound);
+}
+
+float3 CastShade(float2 xz, float od, float edgeLit)
+{
+    od = max(od, GreyThinAsThick * (1.0 - edgeLit));
     float pale = (1.0 - lerp(CastRollDeep, GreyRollDeep, GreyRound) * CastRolls(xz, GreyRound)) / (1.0 + CastThins * od);
     return lerp(lerp(CastDark, GreyDark, GreyRound), lerp(CastPale, GreyPale, GreyRound), pale);
 }
@@ -72,14 +82,16 @@ float CastDensity(float3 p, float3 q, float dist, float whole, out float local)
         if (floorSeen >= 1.0) return ground;
         local = saturate(up / CastDeep);
     }
-    float cover = CastCover(q.xz, whole, way) + (dist > 0.0 ? 2.0 * smoothstep(CastClosesFrom, CastClosesTo, dist) : 0.0);
-    cover -= CastOpens * (1.0 - smoothstep(-0.2, 0.9, cover));
+    float cover = CastCover(q.xz, whole, way);
+    CastSpot = float3(q.xz, cover);
+    cover += (dist > 0.0 ? 2.0 * smoothstep(CastClosesFrom, CastClosesTo, dist) : 0.0);
+    cover -= CastOpens * lerp(1.0, GreyOpensKept, GreyRound) * (1.0 - smoothstep(-0.2, 0.9, cover));
     if (cover < -CastRagged)
     {
         local = ground * floorSeen > 0.0 ? local : 1.0;
         return ground * floorSeen;
     }
-    way = smoothstep(0.15, 0.6, way);
+    way = lerp(smoothstep(0.15, 0.6, way), 1.0, GreyRound);
     CastWay = way;
     float sag = Noise2(q.xz / 8000.0, 0.83) * CastSag;
     float deep = CastDeep * smoothstep(-0.4, lerp(CastWall, CastWedge, way), cover);
@@ -93,6 +105,7 @@ float CastDensity(float3 p, float3 q, float dist, float whole, out float local)
     bottom = min(bottom + frays * max(rag + 0.1, 0.0) * CastFrays, top - 0.35 * deep);
     float v = saturate(cover * 1.5 + 0.2 - rag * CastRagged * (1.0 - saturate(cover * 0.6)));
     v *= smoothstep(bottom - 40.0, bottom + 160.0, up) * (1.0 - smoothstep(top - 0.5 * deep, top, up));
+    v *= lerp(1.0, smoothstep(GreyFraysFrom, GreyFraysTo, cover), GreyRound);
     return lerp(v * v * CastDense, ground, floorSeen);
 }
 

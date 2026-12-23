@@ -30,6 +30,7 @@ float HeapsDensity(float3 p, float dist, out float local, out float storm)
     float4 wide = 0.0;
     [branch] if (!FairHere) wide = RegionWide(p.xz - lean);
     float4 rg = Region(p.xz - lean + warp * 9000.0);
+    float over = rg.a * (gather > 0.0 ? 1.0 - HeapsSplit() : 1.0);
     float2 isles = p.xz - lean + warp * 500.0;
     float landKept = gather > 0.0 ? (1.0 - CastOver) * (1.0 - gather * smoothstep(LandCapFrom, LandCapGone, wide.a)) : 1.0;
     float land = LandAt(isles) * landKept;
@@ -50,11 +51,11 @@ float HeapsDensity(float3 p, float dist, out float local, out float storm)
     [branch] if (!FairHere || (p.y >= SheetFrom && p.y <= SheetTo)) front = Region2(p.xz - lean + warp * 7000.0 + StrayOver(q.xz, 6000.0) * 3000.0);
     float rainSheet = front.b;
     float sheetBase = 0.2 * (1.0 - smoothstep(0.12, 0.75, rainSheet));
-    storm = max(max(rg.b * lerp(0.35, 1.0, saturate(max(towers, rg.a - 0.5))), rg.a * 0.5), rainSheet * sqrt(rainSheet) * 0.8);
+    storm = max(max(rg.b * lerp(0.35, 1.0, saturate(max(towers, rg.a - 0.5))), over * 0.5), rainSheet * sqrt(rainSheet) * 0.8);
     float sheets = max(MidLayer(p, q, MarchLod(p, dist, MidLayerTexel)) * saturate(1.0 - front.g * 1.6), Anvil(q, layer, p.xz - lean + warp * StormWobble, dist >= 0.0));
     float boost = 1.0 + 1.5 * storm;
 
-    float air = saturate(max(rg.r * _CloudCoverage, rg.a * 1.4));
+    float air = saturate(max(rg.r * _CloudCoverage, over * 1.4));
     float type = saturate(0.75 + (KindAt(q.xz) - 0.5) * 0.5 - smoothstep(0.5, 0.8, air) * 0.9 - rainSheet * 2.0);
     float2 seaBend = 0.0;
     [branch] if (seaForm > 0.0)
@@ -76,11 +77,12 @@ float HeapsDensity(float3 p, float dist, out float local, out float storm)
         heapCells = lerp(cells, float2(lerp(field.r, field.a, split * SplitShare), field.g), gather);
     }
     float foot = saturate((heapCells.r - (1.0 - lerp(air, HeapsAir(air) * GatherFat, gather) * (0.8 + 0.4 * heapCells.g))) / 0.5);
+    float sheetAir = gather > 0.0 ? HeapsAir(air) : air;
     float2 push = PushAt(q.xz);
     float small = Footprints(q.xz * 4.0 + warp * 1500.0 + push * 2400.0, 24000.0).r;
-    float sheet = saturate((small * 0.85 + cells.r * 0.15 - (1.0 - air * (1.2 + 0.3 * cells.g))) / 0.35);
+    float sheet = saturate((small * 0.85 + cells.r * 0.15 - (1.0 - sheetAir * (1.2 + 0.3 * cells.g))) / 0.35);
     float heap = foot;
-    type = lerp(type, 1.0, gather * (1.0 - smoothstep(FairSheetFrom, FairSheetGone, rg.a)) * (1.0 - saturate(rainSheet / FairRainGone)));
+    type = lerp(type, 1.0, gather * (1.0 - smoothstep(FairSheetFrom, FairSheetGone, over)) * (1.0 - saturate(rainSheet / FairRainGone)));
     type = saturate(type + GatherHeaped * gather * smoothstep(0.3, 0.6, type));
     foot = lerp(sheet, foot, type);
     float heads = 0.0;
