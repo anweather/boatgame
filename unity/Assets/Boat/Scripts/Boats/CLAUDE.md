@@ -1292,6 +1292,10 @@ is 0.6 m across: a hole of about three patches each way), nor water thrown or co
 the deck below (a bucket's `Bucket` soaks only what lies within its reach). `BoatFireTests` (the tables long), `ShipFireTests`
 (X20, long).
 
+**Only the ship burns in play (#1592):** she alone carries patches there (`PatchesShown`, laid by `OwnRafts.LayShip`; the
+shader takes one thing's patches). The raft is cut into patches in the core (`BoatPatches.Raft`) and burns in its tests,
+but in play a torch held to her does nothing, by what is built so far and not by a rule about wet logs.
+
 
 ## The boat workbench (C179)
 
