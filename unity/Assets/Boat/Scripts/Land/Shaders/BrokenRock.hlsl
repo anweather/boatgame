@@ -1,7 +1,8 @@
-// The Evening Door's broken basalt painted (#1660), for whatever draws DoorRock's shells: old tawny stone with its beds' tones, dark runs of weather
-// down from the lip, lichen and moss on what faces up and turf on the ledges, sea birds' white under the roofs, a black wet band at the water, fresh
-// pale scars and stones among them, every column a tone of its own. Asks a place in the island's own metres, the way the face looks, its look as
-// DoorRock.Look gives it (fresh, tone, soft bed, heap or column), how open it lies and how wide a pixel is there.
+// Broken rock painted (#1660), the Evening Door's basalt (BrokenRockAt, for whatever draws DoorRock's shells) and any island's cliffs in their own
+// colours (BrokenRockOf, BrokenCliff.shader): old tawny stone with its beds' tones, dark runs of weather down from the lip, lichen and moss on what
+// faces up and turf on the ledges, sea birds' white under the roofs, a black wet band at the water, fresh pale scars and stones among them, every
+// column a tone of its own. Asks a place in the island's own metres, the way the face looks, its look as DoorRock.Look gives it (fresh, tone, soft
+// bed, heap or column), how open it lies and how wide a pixel is there.
 #ifndef BOAT_BROKEN_ROCK
 #define BOAT_BROKEN_ROCK
 
@@ -78,14 +79,19 @@ float RockCracks(float3 p, float footprint)
     return max(1.0 - saturate(a / wide), 0.7 * (1.0 - saturate(b / wide))) * RockSeen(0.6, footprint) * saturate(0.4 + 1.6 * RockNoise(p / 5.0 + 3.0));
 }
 
-BrokenRock BrokenRockAt(float3 p, float3 n, float4 look, float lies, float footprint)
+struct BrokenStone
+{
+    half3 old, dark, pale, rust, turfDeep, turfPale;
+};
+
+BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, float lies, float footprint)
 {
     BrokenRock r;
     float fresh = look.x, tone = look.y, soft = look.z;
     bool heap = look.w > 0.75, column = look.w > 0.25 && !heap;
     float broad = RockNoise(p / float3(19.0, 26.0, 19.0)), patch = RockNoise(p / 6.5 + 4.0), grain = RockGrain(p, footprint), up = 1.0 - saturate(abs(n.y));
-    half3 old = half3(0.215, 0.18, 0.14), dark = half3(0.07, 0.061, 0.052), pale = half3(0.4, 0.352, 0.285), rust = half3(0.235, 0.125, 0.075);
-    half3 turf = lerp(half3(0.07, 0.105, 0.03), half3(0.13, 0.135, 0.045), saturate(0.5 + patch)) * (1.0 + 0.5 * grain);
+    half3 old = stone.old, dark = stone.dark, pale = stone.pale, rust = stone.rust;
+    half3 turf = lerp(stone.turfDeep, stone.turfPale, saturate(0.5 + patch)) * (1.0 + 0.5 * grain);
 
     half3 c = lerp(old, rust, soft * saturate(0.5 + 0.4 * broad)) * (column ? 0.55 + 0.75 * tone : 0.9 + 0.18 * tone);
     float beds = RockNoise(float3(p.x / 120.0, (p.y + 0.06 * p.x) / 4.2, p.z / 120.0));
@@ -133,6 +139,18 @@ BrokenRock BrokenRockAt(float3 p, float3 n, float4 look, float lies, float footp
     float3 rise = float3(RockGrain(p + float3(e, 0, 0), footprint), RockGrain(p + float3(0, e, 0), footprint), RockGrain(p + float3(0, 0, e), footprint)) - grain;
     r.bump = rise / e * (heap ? 0.35 : 0.13);
     return r;
+}
+
+BrokenRock BrokenRockAt(float3 p, float3 n, float4 look, float lies, float footprint)
+{
+    BrokenStone door;
+    door.old = half3(0.215, 0.18, 0.14);
+    door.dark = half3(0.07, 0.061, 0.052);
+    door.pale = half3(0.4, 0.352, 0.285);
+    door.rust = half3(0.235, 0.125, 0.075);
+    door.turfDeep = half3(0.07, 0.105, 0.03);
+    door.turfPale = half3(0.13, 0.135, 0.045);
+    return BrokenRockOf(door, p, n, look, lies, footprint);
 }
 
 #endif

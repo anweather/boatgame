@@ -18,6 +18,12 @@ public sealed partial class PlantsStep : RaisingStep
 
     public override void Make(RaisedIsland island)
     {
+        Lay(island);
+        BrokenCliffsStep.Seat(island, island.Of<Made>());
+    }
+
+    static void Lay(RaisedIsland island)
+    {
         var plan = island.plan;
         var g = island.Of<Made>();
         if (plan.tall != null)

@@ -63,6 +63,8 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
 
     public float Shape(Vector2 xz, out float coral, out float rock, out float ashore) => Plan.Shape(this, xz, out coral, out rock, out ashore);
 
+    public float Standing(Vector2 xz, float ground) => Plan.Standing(this, xz, ground);
+
     public IslandSeen Moved(float by) => Moved(new Vector2(by, 0f));
 
     public IslandSeen Moved(Vector2 by) => Plan.Moved(this, by);
@@ -151,6 +153,7 @@ public interface IIslandsSeen
     IslandBounds Extent(IslandSeen island);
     IslandSeen Original(IslandSeen island);
     float Height(IslandSeen island, Vector2 xz);
+    float Standing(IslandSeen island, Vector2 xz, float ground);
     float Shape(IslandSeen island, Vector2 xz, out float coral, out float rock, out float ashore);
     IslandSeen Moved(IslandSeen island, Vector2 by);
     Color MadeFar(IslandSeen island, Vector2 local, float mottle);

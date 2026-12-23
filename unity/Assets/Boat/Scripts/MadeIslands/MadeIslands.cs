@@ -650,6 +650,15 @@ public sealed class MadeIslands : IIslandSource
         lock (w) return w.plans.TryGetValue(key, out var s) ? s : null;
     }
 
+    public IslandSites SitesOn(int worldSeed, IMadeGround ground)
+    {
+        var w = Of(worldSeed);
+        lock (w)
+            foreach (var (key, plan) in w.made)
+                if (plan.made == ground) return w.plans.TryGetValue(key, out var s) ? s : null;
+        return null;
+    }
+
     public CityPlan CityPlanOf(int worldSeed, int key, out IslandShape shape)
     {
         var w = Of(worldSeed);

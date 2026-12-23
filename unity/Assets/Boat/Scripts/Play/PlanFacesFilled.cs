@@ -91,6 +91,7 @@ public static class PlanFacesFilled
 
         public IslandSeen Original(IslandSeen island) => Seen(Of(island).Original);
         public float Height(IslandSeen island, Vector2 xz) => Of(island).Height(xz);
+        public float Standing(IslandSeen island, Vector2 xz, float ground) => Of(island).Standing(xz, ground);
         public float Shape(IslandSeen island, Vector2 xz, out float coral, out float rock, out float ashore) => Of(island).Shape(xz, out coral, out rock, out ashore);
         public IslandSeen Moved(IslandSeen island, Vector2 by) => Seen(Of(island).Moved(by));
         public Color MadeFar(IslandSeen island, Vector2 local, float mottle) => MadeLooks.Far(Of(island).made, local, mottle);

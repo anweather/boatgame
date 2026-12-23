@@ -285,6 +285,6 @@ public partial class Islands
             float h = rock.GroundBelow(local);
             if (!float.IsNaN(h)) return h;
         }
-        return b.plan.Height(xz);
+        return BrokenCliffsStep.TopUnder(b, at) ?? b.plan.Height(xz);
     }
 }

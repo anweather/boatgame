@@ -129,15 +129,22 @@ public sealed class BrokenCliffs
 
     void FillPits()
     {
-        var seen = new Seen();
         var tops = new float[n * n];
         var level = new float[n * n];
         var line = new SortedLevels();
+        bool Inner(int k)
+        {
+            int i = k % n, j = k / n;
+            return i > 0 && j > 0 && i < n - 1 && j < n - 1 && hole[j * (n - 1) + i] && hole[(j - 1) * (n - 1) + i - 1] && hole[j * (n - 1) + i - 1] && hole[(j - 1) * (n - 1) + i];
+        }
+        LowWork.For(0, n, j =>
+        {
+            for (int k = j * n; k < (j + 1) * n; k++) tops[k] = Mathf.Max(0f, Inner(k) ? TopAt(k % n * step - half, j * step - half) : heights[k]);
+        });
         for (int k = 0; k < tops.Length; k++)
         {
             int i = k % n, j = k / n;
-            bool inner = i > 0 && j > 0 && i < n - 1 && j < n - 1 && hole[j * (n - 1) + i] && hole[(j - 1) * (n - 1) + i - 1] && hole[j * (n - 1) + i - 1] && hole[(j - 1) * (n - 1) + i];
-            tops[k] = Mathf.Max(0f, inner ? Top(i * step - half, j * step - half, seen) : heights[k]);
+            bool inner = Inner(k);
             level[k] = inner ? float.MaxValue : tops[k];
             if (inner) continue;
             bool beside = false;
@@ -755,6 +762,18 @@ public sealed class BrokenCliffs
         }
         return y;
     }
+
+    [ThreadStatic] static (BrokenCliffs of, Seen seen) here;
+
+    public float TopAt(float x, float z, float from = float.MaxValue)
+    {
+        if (here.of != this) here = (this, new Seen());
+        return Top(x, z, here.seen, from);
+    }
+
+    public bool Changed(float x, float z) => InHole(x, z) && Mathf.Abs(TopAt(x, z) - Drawn(x, z)) > ChangedBy;
+
+    public const float ChangedBy = 0.15f;
 
     public Vector3 InWorld(in Place p, Vector3 n, Vector3 inward)
     {

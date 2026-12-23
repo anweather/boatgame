@@ -61,6 +61,7 @@ public class FreeOfThePlanTests
         public IslandBounds Extent(IslandSeen island) => new(mound.centre, mound.radius, 1f, 0f, 0f, 0f, mound.peak);
         public IslandSeen Original(IslandSeen island) => island;
         public float Height(IslandSeen island, Vector2 xz) => mound.peak * (1f - (xz - mound.centre).sqrMagnitude / (mound.radius * mound.radius)) - 2f;
+        public float Standing(IslandSeen island, Vector2 xz, float ground) => ground;
 
         public float Shape(IslandSeen island, Vector2 xz, out float coral, out float rock, out float ashore)
         {

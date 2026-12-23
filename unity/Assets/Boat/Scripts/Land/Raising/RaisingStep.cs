@@ -16,6 +16,12 @@ public abstract partial class RaisingStep
     public virtual IEnumerable Later(RaisedIsland island) { yield break; }
     public virtual IEnumerable<Mesh> Solids(RaisedIsland island) => System.Array.Empty<Mesh>();
     public virtual void Collide(RaisedIsland island) { }
+
+    public virtual IEnumerable CollideInParts(RaisedIsland island)
+    {
+        Collide(island);
+        yield break;
+    }
     public virtual void Looked(Islands islands, Vector2 eye) { }
     public virtual void EveryFrame(Islands islands) { }
     public virtual void Draw(RaisedIsland island, Camera eye) { }

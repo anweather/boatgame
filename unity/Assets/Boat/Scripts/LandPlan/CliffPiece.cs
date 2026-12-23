@@ -1,9 +1,13 @@
 // A chunk of an island's broken cliffs ready to be drawn or stood on (#1660), all plain arrays made on any thread: the broken skin at its fineness made light (LightSkin, flat faces as few triangles, its edge held so neighbours join), split where the rock's look or a sharp edge parts it, each corner with its way, its look (how lately it broke, its tone, its bed, how open it lies) and a curtain hung slanting past the chunk's edge into the stone, so no line of sky shows beside a neighbour of another fineness; its fallen stones; Core is the same rock's dark inside, the coarsest skin sunk a few metres into the stone, drawn behind the finer skins so that a pinhole at a seam shows rock and never sky; the ground left on top of the cliff kept apart, to be drawn as the rest of the island's ground is.
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using UnityEngine;
 
 public sealed class CliffPiece
 {
+    public const int CornerBytes = 20;
+
+    [StructLayout(LayoutKind.Sequential)]
     public struct Corner
     {
         public Vector3 at;
@@ -21,7 +25,7 @@ public sealed class CliffPiece
         public Vector3 Way(int k) => new Vector3(corners[k].way.r - 127.5f, corners[k].way.g - 127.5f, corners[k].way.b - 127.5f).normalized;
     }
 
-    public const byte Rock = 0, Soft = 128, Heap = 255;
+    public const byte Rock = 0, Soft = 128, Fallen = 255;
     public const float Crease = 0.8f;
     static readonly float[] Slack = { 0.45f, 0.16f, 0.06f, 0.025f };
 
@@ -36,7 +40,7 @@ public sealed class CliffPiece
 
     public int Triangles => (rock.tris.Length + ground.tris.Length) / 3;
 
-    public int Bytes => Corners * 20 + Triangles * 6;
+    public int Bytes => Corners * CornerBytes + Triangles * 6;
 
     public static (Vector3[] at, int[] tris, StoneFace[] faces) Skin(BrokenCliffs of, CliffKey key, out int raw)
     {
@@ -79,13 +83,15 @@ public sealed class CliffPiece
     static byte LookOf(in StoneFace f, out byte tone, out byte kind)
     {
         tone = (byte)(f.tone * 255 / 7);
-        kind = f.side == RockSide.Heap ? Heap : f.soft ? Soft : Rock;
+        kind = f.side == RockSide.Heap ? Fallen : f.soft ? Soft : Rock;
         return (byte)(f.scar ? Mathf.Min(4, f.young) * 255 / 4 : 0);
     }
 
-    public static CliffPiece Made(BrokenCliffs of, CliffOpen open, CliffKey key)
+    public static CliffPiece Made(BrokenCliffs of, CliffOpen open, CliffKey key) => Made(of, open, key, Skin(of, key, out int raw), raw);
+
+    public static CliffPiece Made(BrokenCliffs of, CliffOpen open, CliffKey key, (Vector3[] at, int[] tris, StoneFace[] faces) skin, int raw)
     {
-        var (at, tris, faces) = Skin(of, key, out int raw);
+        var (at, tris, faces) = skin;
         var piece = new CliffPiece { key = key, raw = raw, lo = Vector3.one * float.MaxValue, hi = Vector3.one * float.MinValue };
         foreach (var p in at)
         {

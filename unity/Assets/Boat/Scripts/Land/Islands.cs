@@ -152,7 +152,7 @@ public partial class Islands : MonoBehaviour
 
     RaisedIsland Under(Vector2 xz) => IslandPlan.GroundUnder(built.Values, b => b.plan, xz);
 
-    public float HeightAt(Vector2 xz) => Under(xz)?.plan.Height(xz) ?? -100f;
+    public float HeightAt(Vector2 xz) => Under(xz)?.plan.Standing(xz) ?? -100f;
 
     public Renderer GroundPartAt(Vector2 xz) => Under(xz)?.ground;
 
@@ -401,9 +401,12 @@ public partial class Islands : MonoBehaviour
         var steps = RaisingStep.ByRaise;
         if (b.collided < steps.Length)
         {
-            var s = steps[b.collided++];
+            var s = steps[b.collided];
+            b.colliding ??= s.CollideInParts(b).GetEnumerator();
             using var cost = Cost.Of(s.Colliding);
-            s.Collide(b);
+            if (b.colliding.MoveNext()) return;
+            b.colliding = null;
+            b.collided++;
         }
         if (b.collided >= steps.Length)
         {
@@ -425,7 +428,7 @@ public partial class Islands : MonoBehaviour
         foreach (var s in RaisingStep.ByRaise)
         {
             using var cost = Cost.Of(s.Colliding);
-            s.Collide(b);
+            foreach (var _ in s.CollideInParts(b)) { }
         }
         b.solid = true;
         Debug.Log(RaisedSaid(b));
@@ -472,7 +475,7 @@ public partial class Islands : MonoBehaviour
     static void Drop(RaisedIsland b)
     {
         RaisedIsland.Destroy(b.root);
-        b.raising = null;
+        b.raising = b.colliding = null;
         if (b.owner != null)
             foreach (var s in RaisingStep.ByRaise) s.Drop(b);
         b.root = null;

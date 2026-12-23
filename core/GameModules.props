@@ -88,16 +88,20 @@
     <GameModuleFile Include="$(Game)LandPlan/CliffFeet.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffFrame.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffKey.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CliffLook.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffMesh.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffOpen.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CliffPacked.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffPiece.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffSolid.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffStones.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffStream.cs"                             Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CliffsHanded.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ConvexRock.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/DrawnGround.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/DrawnRocks.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/FallsShape.cs"                              Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/FarGround.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/FineGround.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/FlatFaces.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ForestCliffs.cs"                            Module="landplan" />
@@ -503,6 +507,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/Views.cs"                                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Way.cs"                                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/WorldSites.cs"                           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/CliffsAnswered.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/CliffsKept.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/EveningDoorHanded.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/Growth.cs"                               Module="islandmaker" />
@@ -736,6 +741,7 @@
     <GameModuleFile Include="$(Game)Land/PalmStandLevels.cs"                             Module="land" />
     <GameModuleFile Include="$(Game)Land/PlantStandShapes.cs"                            Module="land" />
     <GameModuleFile Include="$(Game)Land/Pointing.cs"                                    Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/BrokenCliffsStepMade.cs"                Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/CliffRockStepMade.cs"                   Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/CliffsStep.cs"                          Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/FlaxStepMade.cs"                        Module="land" />

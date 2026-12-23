@@ -15,6 +15,14 @@ public static class CliffsKept
 
     public static List<KeptRound> Of(MadeGround ground, IslandSites sites, IEnumerable<ForestTrees.Tree> trees, IEnumerable<GrownPalm> palms, System.Func<Vector2, bool> built, int n, float step)
     {
+        var standing = new List<Vector2>();
+        foreach (var t in trees) standing.Add(t.Local);
+        foreach (var p in palms) standing.Add(p.Foot);
+        return Of(ground, sites, standing, built, n, step);
+    }
+
+    public static List<KeptRound> Of(MadeGround ground, IslandSites sites, List<Vector2> standing, System.Func<Vector2, bool> built, int n, float step)
+    {
         var kept = new List<KeptRound>();
         var shape = ground.shape;
         float half = ground.reach;
@@ -48,8 +56,7 @@ public static class CliffsKept
             Flat(l.shore, LandingRound);
             Round(l.shore, SiteMiddle, SiteFades);
         }
-        foreach (var t in trees) Round(t.Local, TreeRound, TreeFades);
-        foreach (var p in palms) Round(p.Foot, TreeRound, TreeFades);
+        foreach (var at in standing) Round(at, TreeRound, TreeFades);
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
             {
@@ -62,6 +69,13 @@ public static class CliffsKept
 
     public static List<KeptRound> OfHome(IslandPlan plan, IEnumerable<ForestTrees.Tree> trees, float[] heights, int n, float step)
     {
+        var standing = new List<Vector2>();
+        foreach (var t in trees) standing.Add(t.Local);
+        return OfHome(plan, standing, heights, n, step);
+    }
+
+    public static List<KeptRound> OfHome(IslandPlan plan, List<Vector2> standing, float[] heights, int n, float step)
+    {
         var kept = new List<KeptRound>();
         float half = plan.half;
         float High(Vector2 at) => heights[Mathf.Clamp(Mathf.RoundToInt((at.y + half) / step), 0, n - 1) * n + Mathf.Clamp(Mathf.RoundToInt((at.x + half) / step), 0, n - 1)];
@@ -72,7 +86,7 @@ public static class CliffsKept
             foreach (var p in path.line) line.Add(new Vector3(p.x, 0f, p.y));
             Line(line, path.halfWide[0] + WayBeside, Round);
         }
-        foreach (var t in trees) Round(t.Local, TreeRound, TreeFades);
+        foreach (var at in standing) Round(at, TreeRound, TreeFades);
         if (plan.Places != null)
             foreach (var place in plan.Places.all) Round(place.local, 14f, SiteFades);
         if (plan.Grown == null) return kept;

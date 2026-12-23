@@ -18,7 +18,7 @@ public sealed class GrassStep : RaisingStep
     public override void Raise(RaisedIsland island)
     {
         var look = island.Of<GroundLookStep.Made>();
-        island.Of<Made>().grass = new GrassShells(island.plan, island.heights, island.colorBytes, island.n, island.step, block => GroundLookStep.Shade(block, look), island.fine);
+        island.Of<Made>().grass = new GrassShells(island.plan, island.heights, island.colorBytes, island.n, island.step, block => GroundLookStep.Shade(block, look), island.fine, island.Of<BrokenCliffsStep.Made>().bare);
     }
 
     public override void EveryFrame(Islands islands)
