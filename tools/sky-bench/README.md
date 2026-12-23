@@ -65,7 +65,7 @@ node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/
 - With `_CloudSea` set and the eye over the clouds' base, the kept clouds are laid over the picture under the horizon too (`over.hlsl`, standing in for
   `CloudPass.shader`'s Over pass, with no depth). `--mask` writes `<out>.mask.png`, how much of each pixel the clouds hide. `--compiled` takes the
   shaders as last compiled and `--run <name>` a run folder of its own, so several can draw at once.
-- `--looks all`, or `cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow,moon-silver` (the sea bench adds its own three): the looks turned on by the game's own plain code (`CloudGold.Shown` and the like, for the true sun of the picture), with the ceilings the fluff asks for, in place of a `--set` for each.
+- `--looks all`, or `cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow,moon-silver,fog-drifts` (the sea bench adds its own three): the looks turned on by the game's own plain code (`CloudGold.Shown` and the like, for the true sun of the picture), with the ceilings the fluff asks for, in place of a `--set` for each.
 - With `cloud-fluff` on and the eye within 9 km of the forest island (`skyinputs.dll forest 0` prints where its top is), its peak's soft cap is drawn too (`PeakCap.shader`, put on the screen by `cap.hlsl`), with no peak under it and no overcast's shade on it.
   like, for the sun of the picture), with the ceilings the fluff asks for, in place of a `--set` for each.
 - `--month 0.03` (0 a full moon to 1 the next) holds the month; without it the moon is where the world's days put it. The moon and its light, the small moon, the stars and the night's glow are set as `Sky.NightSky` does.
