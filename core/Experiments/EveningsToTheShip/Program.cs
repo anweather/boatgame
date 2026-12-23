@@ -1,4 +1,4 @@
-// The evenings from the raft to the ship, played in plain code (the brief of 2026-12-23), on the first study's crews (../FirstEvenings): `worlds <from> <to> <every>` lays those seeds' seas into the cache; `raft` measures the raft's speeds with what a village could sell for her; `way <seed> <careful|greedy|wandering> <1|2> [rule]` prints one crew's whole way; `keep <folder> <from> <to> <every> [rules]` plays the numbered rules (all without them) and keeps a file a seed and rule; `kept <folder> <from> <to> [rules]` prints the counts of the first and the mends beside it; `reach <from> <to>` says how far off each seed's city lies in a raft's hops.
+// The evenings from the raft to the ship, played in plain code (the brief of 2026-12-23), on the first study's crews (../FirstEvenings): `worlds <from> <to> <every>` lays those seeds' seas into the cache; `raft` measures the raft's speeds with what a village could sell for her; `way <seed> <careful|greedy|wandering> <1|2> [rule]` prints one crew's whole way; `keep <folder> <from> <to> <every> [rules]` plays the numbered rules (all without them) and keeps a file a seed and rule; `kept <folder> <from> <to> [rules]` prints the counts of the first and the mends beside it; `beside <folder> <from> <to> <rules>` puts rules side by side on the seeds all of them have played, all crews and each kind; `towns <from> <to>` counts the towns of each world, how far, in what hops and on what ground; `reach <from> <to>` says how far off each seed's city lies in a raft's hops.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -53,6 +53,14 @@ public static class Program
                 Console.WriteLine(WayCounts.Table(sets[0].Item2));
                 if (sets.Count > 1) Console.WriteLine(WayCounts.Mends(sets));
                 break;
+            case "beside":
+                var side = RulesFrom(4);
+                var played = Enumerable.Range(Arg(2, 1), Arg(3, 200) - Arg(2, 1) + 1).Where(seed => side.All(r => File.Exists(FileOf(args[1], seed, r)))).ToList();
+                Console.WriteLine($"{played.Count} seeds\n{WayCounts.Beside(side.Select(r => (r.name, played.SelectMany(seed => Kept(args[1], seed, seed, r)).ToList())).ToList())}");
+                break;
+            case "towns":
+                Console.WriteLine(TownCensus.Of(Arg(1, 1), Arg(2, 200)));
+                break;
             case "reach":
                 Console.WriteLine(WayCounts.Reach(Enumerable.Range(Arg(1, 1), Arg(2, 200) - Arg(1, 1) + 1).Select(EveningWorld.Of).ToList()));
                 break;
@@ -60,7 +68,7 @@ public static class Program
         return 0;
     }
 
-    static EveningCrew Crew(int seed, EveningWeather weather, Temper temper, int players, WayRules rule) => new(EveningWorld.Of(seed), weather, temper, players, rule.rules);
+    static EveningCrew Crew(int seed, EveningWeather weather, Temper temper, int players, WayRules rule) => new(rule.nearVillage ? EveningWorld.WithTheNearVillage(seed) : EveningWorld.Of(seed), weather, temper, players, rule.rules);
 
     static string FileOf(string folder, int seed, WayRules rule) => Path.Combine(folder, $"{seed}-{Array.IndexOf(WayRules.Tried, rule)}.json");
 

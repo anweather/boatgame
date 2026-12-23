@@ -271,6 +271,12 @@ and the sailing word follows once in brackets.
   and the coin markets want. Home's elders tell of them, and the way, once the crew has the ship. A **trade run** is
   buying goods at a coin port to swap there and selling what they fetched at a coin port.
 
+**Town's part**, **plain** (of a part)
+: One piece of the ship made by a town, a farm or a hermit rather than by the yard: her sails, masts, rigging, anchor and bell,
+  ballast, stern lanterns, figurehead, crow's nest or lamps below (`TownParts`; behind a switch, off;
+  `docs/design/studies/ship-from-the-towns.md`). What a place makes follows from the ground it stands on, and each kind of great city
+  makes one. At the yard it stands for a piece after the keel. What the yard makes itself in its place is **plain**.
+
 **Pay on delivery**
 : A carry or a ferry is paid where the parcel or the passenger is delivered (K29, D25), from the asker's chest, so a
   voyage out ends with coins in hand at the far end and a new ask from its board; both the asker and the place
@@ -603,6 +609,25 @@ and the sailing word follows once in brackets.
   piece (a steering paddle has a crutch grip), a **coconut grater** (a low seat with a shell grater on its neck), a
   **mortar** with its pestle (or a pounding board), and a **fish-drying rack** (split fish hung on cords between forked
   posts). No box beds, tables, chairs or barrels: they are not these people's.
+**Cap landing** (the town in the caps' landing quarter), its **great caps**, **Stem Street**, the **Ring**, the **Crawl**, **stem's yard**, **landing** and **gallery**
+: The 43-building quarter on a ground of its own (`City/Villages/CapLanding`, ground key `cap-landing`;
+  `docs/design/studies/city-from-ground/quarters/cap/`). A **great cap** is a giant mushroom named in the plan, houses round its
+  stem. **Stem Street** climbs from the quay to the **Ring**, the road round the queen cap; the **Crawl** is the narrow lane
+  through the root huts. A **stem's yard** is the ground and lane round one stem that its houses face. A stem's **landing** is the
+  shelf the bridges come to; the **gallery** is the high one under the queen cap's gills.
+
+**Hulk landing** (the city of lashed hulks' landing quarter), its **Hawser Street**, **Ring**, **Squeeze**, **Pump Lane**, **High Planks**, **brow**, **Forefoot**, **fire float**, **mark sail** and **lookout**
+: The 39-hull quarter on a water of its own (`City/Villages/HulkLanding`, ground key `hulk-landing`;
+  `docs/design/studies/city-from-ground/quarters/hulks/`). **Hawser Street** runs from the quay between the ships' sides to the **Forefoot**,
+  the raft under the flagship's bow, and the **Ring** round her. The **Squeeze** is the narrow lane between two hulls, **Pump Lane** the low
+  one along the half-sunk hulls. The **High Planks** go from deck to deck over the streets. A **brow** is the short plank from a street
+  to a hull's door. The **fire float** carries the tar boiler and the smokehouse and can be cut loose. The **mark sail** is the flagship's patched
+  topsail with the city's mark; her **lookout** is the maintop, up the stair round the mast.
+
+**Grown skin** and **canopy** (a building kit recipe's)
+: A soft shape no box or post can say (a cap, its gills, a stem, a carved round wall), laid as sheets with smooth normals
+  (`KitGrown`). A **canopy** is how far a broad cap reaches, for the shade under it.
+
 **Fjord town** (the fjord ground's town plan), its **holm**, **wharf**, **store rows** and **passages**, **fire house**, **loft**, **back street**, **potato terraces**, **cotter**, **farm yard**, **picket** and **round-pole fences**, **stile** and **steps through a wall**
 : The town of about 480 people on the fjord ground's delta beside the fishing village (C152, `City/Villages/FjordTown`,
   drawn with the village as ground key `fjord-town`; `docs/design/studies/city-from-ground/towns/fjord/`). The **holm**
@@ -2233,6 +2258,11 @@ and the sailing word follows once in brackets.
   and the **wheel deck** and **fore deck** at the ends over the **stern room** and the **cabin**), three masts in a
   line with the middle tallest, a square sail on each. It is what makes the far islands reachable; the raft stays
   the first boat. For now it is laid off the village dock's head from the menu's Debug page.
+
+**Ship made as a home** (`ShipMade`, `-ship-made`), her **dress**, **keepsake**
+: The ship drawn as the place her crew lives in (#1655, `docs/design/studies/ship-made/`), on the same plan. Her **dress** (`ShipDress`)
+  is which ship she is: new, lived in or on the night before the last voyage; how far built on the slip; her name; whose berth is whose.
+  A **keepsake** is the one thing a great city gives a ship that has called there (`CityKind.keepsake`), hung at its own place aboard.
 
 **Second ship**
 : A second ship commissioned at a great city's yard as the first was (K27, D34), so a crew can sail two boats at

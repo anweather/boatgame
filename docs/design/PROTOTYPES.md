@@ -26,13 +26,14 @@ built in Unity. Keep the questions apart: "is sailing fun", "is risk fun",
 | P14 | A slower dusk | Would a slower dusk and dawn make twilight a moment a crew notices and uses? (#1178) | `paper/P14-slow-dusk.md`: not paper; a picture strip, then a two-build play |
 | P15 | A tall island's wind shadow | Would a crew read an island's lee on the water, shelter in it and be caught by it? (#1183) | `paper/P15-wind-shadow.md` |
 | P16 | A new home | With one ship, a village of 24 and a storm that shows itself days ahead, does a crew argue over what it does, or only ferry? (#1624, D8) | `paper/P16-a-new-home.md`; to print, `paper/print/P16-a-new-home.html`; ready, not played |
+| P16 | A piece of the ship from every town | If the small places round home each make one part of the ship, does a crew sail on to an island it has not seen, and talk of which part it wants? | `paper/P16-ship-from-the-towns.md`; to print, `paper/print/P16-chart.svg` |
 | P5 | The village | Does coming home to a village that worked while you were away pull you back out? Are jobs without micromanaging enough to care about? (D6) | not written |
 
 P1 to P3 need: hex paper (or squared paper), pencils, a few tokens, a screen
 (a book standing up) for the chart holder, and the boat cards in
 `paper/boats.md`. **No dice, no shuffled cards** (D2).
 
-P8 to P15 (P40, 2026-12-16) are kits for the research experiments only players can answer: each is one question,
+P16 (2026-12-23) is a table play of its own for the ship's parts. P8 to P15 (P40, 2026-12-16) are kits for the research experiments only players can answer: each is one question,
 its printables (A4, in `paper/print/`), its setup and rules, a one-page record sheet, what would mean take it and
 what would mean don't, and what it can't tell. Each runs in 20 to 30 minutes with two to four people. Where the
 question is how something looks or feels on the screen, the kit says it is not paper and gives the cheapest real

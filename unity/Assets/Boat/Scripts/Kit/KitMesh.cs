@@ -9,6 +9,7 @@ public sealed class KitMesh
         public readonly string look, part;
         public readonly Vector2Int cell;
         public readonly List<Vector3> vertices = new(), normals = new();
+        public readonly List<Vector2> uvs = new();
         public readonly List<int> triangles = new();
 
         public Skin(string look, string part = null, Vector2Int cell = default)
@@ -19,6 +20,10 @@ public sealed class KitMesh
         }
 
         public int Triangles => triangles.Count / 3;
+
+        public bool Painted => uvs.Count > 0;
+
+        public Vector2 UvOf(int vertex) => vertex < uvs.Count ? uvs[vertex] : Vector2.zero;
     }
 
     public readonly List<Skin> skins = new();
@@ -155,11 +160,15 @@ public sealed class KitMesh
             return;
         }
         foreach (var s in r.near) Add(s, corner, turn, mirrored ? r.frontage : float.NaN);
+        foreach (var g in r.grown)
+            if (!g.within && g.Drawn(plain)) Grow(g, corner, turn, mirrored ? r.frontage : float.NaN);
         if (!plain) foreach (var t in r.thatches) Thatched(t, corner, turn, mirrored ? r.frontage : float.NaN);
         rooms = null;
         if (leavesWithin) return;
         doorsAt = DoorsOf(r);
         foreach (var s in r.within) Add(s.Looked(IndoorLook(s.look, FromADoor(doorsAt, s.at))), corner, turn, mirrored ? r.frontage : float.NaN);
+        foreach (var g in r.grown)
+            if (g.within && g.Drawn(plain)) Grow(g, corner, turn, mirrored ? r.frontage : float.NaN);
         doorsAt = null;
         if (leavesApart) return;
         foreach (var l in r.Leaves)
@@ -182,6 +191,37 @@ public sealed class KitMesh
     }
 
     bool given;
+
+    void Grow(GrownSkin g, Vector3 corner, Quaternion turn, float mirrorFrontage)
+    {
+        bool mirrored = !float.IsNaN(mirrorFrontage);
+        var laid = new Dictionary<string, int[]>();
+        for (int i = 0; i < g.triangles.Count; i += 3)
+        {
+            string look = g.within ? IndoorLook(g.look, FromADoor(doorsAt, (g.vertices[g.triangles[i]] + g.vertices[g.triangles[i + 1]] + g.vertices[g.triangles[i + 2]]) / 3f)) : g.look;
+            var k = Of(look);
+            if (!laid.TryGetValue(look, out var at)) laid[look] = at = new int[g.vertices.Count];
+            for (int c = 0; c < 3; c++)
+            {
+                int v = g.triangles[i + (mirrored && c > 0 ? 3 - c : c)];
+                if (at[v] == 0)
+                {
+                    var p = g.vertices[v];
+                    var n = g.normals[v];
+                    if (mirrored)
+                    {
+                        p.x = mirrorFrontage - p.x;
+                        n.x = -n.x;
+                    }
+                    k.vertices.Add(corner + turn * p);
+                    k.normals.Add(turn * n);
+                    at[v] = k.vertices.Count;
+                    if (g.uvs.Count > 0) GrownSkin.Lay(k.uvs, at[v] - 1, g.UvOf(v));
+                }
+                k.triangles.Add(at[v] - 1);
+            }
+        }
+    }
 
     void Thatched(GabledThatch.Laid t, Vector3 corner, Quaternion turn, float mirrorFrontage)
     {

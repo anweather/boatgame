@@ -155,6 +155,10 @@ public static class TestGroundVillages
     {
         [FjordVillage.Key] = new(() => FjordVillage.Settlement(Fjord)),
         [FjordTown.Key] = new(() => FjordTown.Settlement(Town)),
+        [CapLanding.Key] = new(CapLanding.Settlement),
+        [HulkLanding.Key] = new(() => HulkLanding.Settlement(HulkLanding.Key)),
+        [HulkLanding.Crest] = new(() => HulkLanding.Settlement(HulkLanding.Crest)),
+        [HulkLanding.Trough] = new(() => HulkLanding.Settlement(HulkLanding.Trough)),
         [CoastalVillage.Key] = new(() => CoastalVillage.Settlement(Coastal)),
         [FieldVillage.Key] = new(() => FieldVillage.Settlement(Field)),
         [ForestVillage.Key] = new(() => ForestVillage.Settlement(ForestPads)),

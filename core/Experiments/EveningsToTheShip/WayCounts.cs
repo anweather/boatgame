@@ -62,6 +62,16 @@ public static class WayCounts
         ("evenings from the second on worth playing", g => Share(Evenings(g).Where(x => x.n > 0), x => x.w.WorthPlaying(x.n))),
         ("evenings with 90 minutes or more of nothing new", g => Share(Evenings(g), x => x.w.LongestWithoutNew(x.n) >= 90.0)),
         ("evenings not worth playing on the way, a crew", g => $"{g.Average(w => (double)Enumerable.Range(0, w.cuts.Count).Count(n => w.Whole(n) && !w.WorthPlaying(n))):0.0}"),
+        ("dull evenings among the third to fifth, a crew", g => $"{g.Average(w => (double)Enumerable.Range(2, 3).Count(n => n < w.cuts.Count && w.Whole(n) && !w.WorthPlaying(n))):0.00}"),
+        ("the third to fifth evenings worth playing", g => Share(Evenings(g).Where(x => x.n is >= 2 and <= 4), x => x.w.WorthPlaying(x.n))),
+        ("towns seen before the ship, home left out", g => Spread(g.Select(w => (double)w.townsSeen), "0")),
+        ("the same in its first three evenings", g => $"{g.Average(w => (double)w.TownsBy(3)):0.0}"),
+        ("km sailed into water new to it", g => Spread(g.Select(w => w.newWaterKm), "0")),
+        ("km into new water an hour", g => $"{g.Sum(w => w.newWaterKm) / g.Sum(w => Hours(w.End)):0.0}"),
+        ("places landed on before the ship", g => Middle(g.Select(w => (double)w.cuts[^1].places))),
+        ("towns' own parts on her when ordered", g => $"{g.Where(w => w.Ordered).Select(w => (double)w.parts.Count(p => p.part != TriedParts.Plain)).DefaultIfEmpty().Average():0.0}"),
+        ("times a crew sailed on for a part to a place new to it", g => $"{g.Average(w => (double)w.sailedOn):0.0}"),
+        ("the first piece or part of her paid for, hours", g => Spread(g.Select(w => w.FirstOfHer()))),
         ("the longest stretch with nothing new on the whole way, hours", g => Spread(g.Select(w => w.LongestOnTheWay()))),
         ("new things an evening from the second on, the middle", g => Middle(Evenings(g).Where(x => x.n > 0).Select(x => (double)x.w.NewIn(x.n).Count()))),
         ("the longest stretch with nothing new in an evening from the second on, minutes", g => Middle(Evenings(g).Where(x => x.n > 0).Select(x => x.w.LongestWithoutNew(x.n)))),
@@ -122,6 +132,20 @@ public static class WayCounts
     {
         var sb = new StringBuilder($"| | {string.Join(" | ", sets.Select(s => s.name))} |\n|---|{string.Concat(sets.Select(_ => "---|"))}\n");
         foreach (var (name, of) in Rows) sb.Append($"| {name} | {string.Join(" | ", sets.Select(s => of(s.ways)))} |\n");
+        return sb.ToString();
+    }
+
+    static readonly string[] Short = { "the ship ordered within ten evenings", "hours to the ship, the middle (a tenth to nine tenths)", "ordered in 5 to 9 hours / before / after or never", "the city reached, hours", "what was missing last", "evenings worth playing", "evenings from the second on worth playing", "evenings not worth playing on the way, a crew", "dull evenings among the third to fifth, a crew", "the third to fifth evenings worth playing", "towns seen before the ship, home left out", "the same in its first three evenings", "places landed on before the ship", "km sailed into water new to it", "km into new water an hour", "km sailed to the ship", "towns' own parts on her when ordered", "times a crew sailed on for a part to a place new to it", "the first piece or part of her paid for, hours", "the longest stretch with nothing new on the whole way, hours" };
+
+    public static string Beside(IReadOnlyList<(string name, List<WayTold> ways)> sets)
+    {
+        var sb = new StringBuilder();
+        foreach (var (who, which) in new (string, Func<WayTold, bool>)[] { ("every crew", _ => true), ("the wandering crews", w => w.crew == "wandering"), ("the greedy crews", w => w.crew == "greedy"), ("the careful crews", w => w.crew == "careful") })
+        {
+            sb.Append($"\n| {who}, {sets[0].ways.Count(which)} | {string.Join(" | ", sets.Select(s => s.name))} |\n|---|{string.Concat(sets.Select(_ => "---|"))}\n");
+            foreach (var (name, of) in Rows)
+                if (Array.IndexOf(Short, name) >= 0) sb.Append($"| {name} | {string.Join(" | ", sets.Select(s => of(s.ways.Where(which).ToList())))} |\n");
+        }
         return sb.ToString();
     }
 

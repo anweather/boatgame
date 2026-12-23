@@ -46,8 +46,24 @@ public static class Program
         return 0;
     }
 
+    static object Seen(IScene scene, float[] eye, float[] at, float[][] figures) => new
+    {
+        eye, at, lo = new[] { scene.Lo.x, scene.Lo.y, scene.Lo.z }, hi = new[] { scene.Hi.x, scene.Hi.y, scene.Hi.z }, mirror = scene.Mirror,
+        canopies = scene.Canopies.Select(c => new[] { c.at.x, c.at.y, c.at.z, c.reach }).ToArray(),
+        lamps = scene.Lamps.Select(l => new { at = new[] { l.at.x, l.at.y, l.at.z }, l.size, l.look, colour = new[] { KitMesh.ColourOf(l.look).r, KitMesh.ColourOf(l.look).g, KitMesh.ColourOf(l.look).b } }).ToArray(),
+        figures,
+    };
+
     static int Scened(string folder, string key, float[][] given)
     {
+        if (ShipScene.Has(key))
+        {
+            var ship = new ShipScene(key, new Vector3(given[0][0], given[0][1], given[0][2]));
+            Directory.CreateDirectory(folder);
+            Write(folder, ship.Built.Select((m, i) => new Thing { what = $"part {i}", mesh = m, door = "" }).ToList(), ship, Seen(ship, given[0], given[1], given.Skip(3).Select(f => new[] { f[0], f.Length > 2 ? f[2] : 0f, f[1] }).ToArray()));
+            Console.WriteLine(ship.Said);
+            return 0;
+        }
         if (!key.StartsWith(NewVillageScene.Prefix) && !TestGroundVillages.Keys.Contains(key))
         {
             Console.Error.WriteLine($"no settlement {key}: one of {string.Join(", ", TestGroundVillages.Keys)}");
@@ -59,11 +75,7 @@ public static class Program
         var scene = island != null ? new Scene(island, island.Near(), island.Palms(), island.People(), from, to, given[2][0], eye[1] > AboveFrom) : new Scene(key, from, to, given[2][0], given[2][1], given[2][2]);
         Directory.CreateDirectory(folder);
         float[] Stood(float[] p) => new[] { p[0], scene.FloorAt(p[0], p[2]) + p[1], p[2] };
-        Write(folder, scene.built.Select((m, i) => new Thing { what = i == 0 ? "near" : i == 1 ? "farther" : "stones", mesh = m, door = "" }).ToList(), scene, new
-        {
-            eye = Stood(eye), at = Stood(at), lo = new[] { scene.lo.x, scene.lo.y, scene.lo.z }, hi = new[] { scene.hi.x, scene.hi.y, scene.hi.z },
-            figures = given.Skip(3).Select(f => new[] { f[0], scene.FloorAt(f[0], f[1]) + (f.Length > 2 ? f[2] : 0f), f[1] }).ToArray(),
-        });
+        Write(folder, scene.built.Select((m, i) => new Thing { what = i == 0 ? "near" : i == 1 ? "farther" : "stones", mesh = m, door = "" }).ToList(), scene, Seen(scene, Stood(eye), Stood(at), given.Skip(3).Select(f => new[] { f[0], scene.FloorAt(f[0], f[1]) + (f.Length > 2 ? f[2] : 0f), f[1] }).ToArray()));
         return 0;
     }
 
@@ -96,12 +108,23 @@ public static class Program
         return new Thing { what = f.what, mesh = KitMesh.Of(r), frontage = r.frontage, depth = r.depth, door = door };
     }
 
+    static int[] Shown(SettlementPlan plan, string kind, int count)
+    {
+        if (!CapLandingKit.Has(kind) && !HulkLandingKit.Has(kind)) return FjordTownKit.Shown(plan, kind, count).ToArray();
+        var all = Enumerable.Range(0, plan.buildings.Count).Where(i => plan.buildings[i].kit == kind).ToList();
+        var said = all.ToDictionary(i => i, i => CapLandingKit.Has(kind) ? CapLandingKit.Features(plan.buildings[i]) : HulkLandingKit.Features(plan.buildings[i]));
+        var shown = new List<int>();
+        while (shown.Count < Math.Min(count, all.Count))
+            shown.Add(all.Where(i => !shown.Contains(i)).OrderByDescending(i => shown.Count == 0 ? said[i].Count(f => f.StartsWith("+")) : shown.Min(o => said[i].Where((f, k) => f != said[o][k]).Count())).First());
+        return shown.ToArray();
+    }
+
     static List<Thing> Houses(string key, string kind, int[] chosen, int count)
     {
         SettlementPlan plan;
         try { plan = TestGroundVillages.Plan(key); }
         catch (KeyNotFoundException) { throw new ArgumentException($"no village {key}: one of {string.Join(", ", TestGroundVillages.Keys)}"); }
-        if (plan.buildings.Any(b => b.kit == kind)) chosen ??= FjordTownKit.Shown(plan, kind, count).ToArray();
+        if (plan.buildings.Any(b => b.kit == kind)) chosen ??= Shown(plan, kind, count);
         chosen ??= Enumerable.Range(0, Math.Min(count, plan.buildings.Count)).ToArray();
         return chosen.Select(i =>
         {
@@ -111,8 +134,8 @@ public static class Program
             alone.buildings.Add(new SettlementBuilding(new Vector2(h.wide * 0.5f, h.deep * 0.5f), new Vector2(0f, -1f), h.wide, h.deep, 0f, h.eaves, h.rise, h.wall, h.roof, h.lean, h.chimney, h.seed, h.household, h.walling, h.kit, h.mirrored, h.doorOff, h.porch));
             if (h.kit != null)
             {
-                var facts = Of(FjordTownKit.Make(alone.buildings[0]));
-                return new Thing { what = $"{h.kit} {i}, {FjordTownKit.Said(h)}", mesh = QuarterPieces.Village(alone, (x, z) => 0f), frontage = h.wide, depth = h.deep, door = facts.door };
+                var facts = Of(QuarterPieces.Kinds(alone.buildings[0]));
+                return new Thing { what = $"{h.kit} {i}, {(CapLandingKit.Has(h.kit) ? CapLandingKit.Said(h) : HulkLandingKit.Has(h.kit) ? HulkLandingKit.Said(h) : FjordTownKit.Said(h))}", mesh = QuarterPieces.Village(alone, (x, z) => 0f), frontage = h.wide, depth = h.deep, door = facts.door };
             }
             return new Thing { what = $"house {i}: {h.walling} walls, {h.roof.Replace("kit.", "")} roof", mesh = QuarterPieces.Village(alone, (x, z) => 0f), frontage = h.wide, depth = h.deep, door = "" };
         }).ToList();
@@ -141,7 +164,7 @@ public static class Program
         return (y >= x && y >= z ? new Vector2(p.x, p.z) : x >= z ? new Vector2(p.z, p.y) : new Vector2(p.x, p.y)) / period;
     }
 
-    static void Write(string folder, List<Thing> things, Scene scene = null, object seen = null)
+    static void Write(string folder, List<Thing> things, IScene scene = null, object seen = null)
     {
         using var vertices = new BinaryWriter(File.Create(Path.Combine(folder, "vertices.bin")));
         using var triangles = new BinaryWriter(File.Create(Path.Combine(folder, "triangles.bin")));
@@ -171,7 +194,7 @@ public static class Program
             {
                 bool plait = KitMesh.Outdoors(k.look) is CityLooks.Plait or CityLooks.OldPlait, missing = k.look == CityLooks.Missing;
                 Skin(k.look, plait ? "plait" : missing ? "checker" : "", KitMesh.PaintOf(k.look), KitMesh.ColourOf(KitMesh.Outdoors(k.look)), LayersOf(k.look), k.vertices, k.normals, k.triangles,
-                    i => plait ? Metred(k.vertices[i], k.normals[i]) : missing ? Checked(k.vertices[i], k.normals[i]) : Vector2.zero);
+                    i => plait ? Metred(k.vertices[i], k.normals[i]) : missing ? Checked(k.vertices[i], k.normals[i]) : k.UvOf(i));
             }
             var straw = t.mesh.thatch;
             Skin("the thatch", "straw", "Thatch", Color.white, OnDefault, straw.vertices, straw.normals, straw.triangles, i => straw.uvs[i]);

@@ -36,7 +36,7 @@ public sealed class CrewAsks
         if (city != null)
         {
             economy.Add(Settlement.Make(worldSeed, city.place, SettlementKind.City, city.goods, city.fish));
-            yard = new Shipyard(city.place, null, null, city.offer);
+            yard = new Shipyard(city.place, city.price, null, city.offer);
         }
         economy.onTheStall = (s, good) => s == Home ? stall.Spare(good) : s.Stock(good) - Trader.LeavesStock;
         terms = new AskTerms { kinds = Kinds, mostEach = MostEach, covers = Covers };
@@ -188,6 +188,8 @@ public sealed class CrewAsks
     public YardQuote Quote(string player, int count = 1) => yard?.Quote(economy, yard.city, journal, Purse(player), count);
 
     public int PayTheYard(string player, double now, int count = 1) => yard == null ? -1 : yard.Pay(economy, yard.city, journal, Purse(player), Purse(player), now, count);
+
+    public int BuyPart(string player, int place, string ground, string cityKind, double now) => yard == null || economy.At(place) == null ? -1 : yard.BuyPart(economy, journal, Purse(player), place, ground, cityKind, now);
 
     public List<AskToken> Tokens(double now) => Hanging().ConvertAll(a => new AskToken(a, now));
 }

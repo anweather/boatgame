@@ -4,12 +4,14 @@ public sealed class ShipCity
     public readonly int place;
     public readonly string[] goods, fish;
     public readonly YardOffer offer;
+    public readonly ShipPrice price;
 
-    public ShipCity(int place, string[] goods, string[] fish, YardOffer offer = null)
+    public ShipCity(int place, string[] goods, string[] fish, YardOffer offer = null, ShipPrice price = null)
     {
         this.place = place;
         this.goods = goods ?? System.Array.Empty<string>();
         this.fish = fish ?? System.Array.Empty<string>();
         this.offer = offer ?? YardOffers.Builder;
+        this.price = price ?? ShipPrice.InPlay;
     }
 }

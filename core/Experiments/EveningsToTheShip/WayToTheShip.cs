@@ -38,6 +38,7 @@ public sealed partial class EveningCrew
         if (way.yardKeeps)
             foreach (var g in ShipGoods) economy.At(City).chest.MoveGood(slip, g, Math.Min(NeedInAll(g), economy.At(City).Stock(g)));
         Play();
+        told_.townsSeen = world.isles.Count(i => i.people != null && i.key != Home && sea.visited.Contains(i.key));
         told_.Close(e, Snap());
         return told_;
     }
@@ -46,9 +47,9 @@ public sealed partial class EveningCrew
 
     int NeedLeft(string good) => way.game ? yard.StillWanted(good) : way.pieces.Skip(piece).Sum(p => p.Of(good));
 
-    int CoinsLeft => way.game ? yard.pieces.Skip(yard.paidAt.Count).Sum(p => p.coins) : way.pieces.Skip(piece).Sum(p => p.coins);
+    int CoinsLeft => way.game ? yard.pieces.Skip(yard.paidAt.Count).Sum(p => p.coins) - Covered + PartsCost : way.pieces.Skip(piece).Sum(p => p.coins);
 
-    int StandingWanted => way.pieces[^1].standing;
+    int StandingWanted => Towns is { game: true } ? yard.Quote(economy, City, journal, kit, yard.Left).standing : Towns != null ? StandingForTheTownsShip : way.pieces[^1].standing;
 
     static int ClothOfASail => ShipPrice.Default.clothASail;
 
@@ -71,7 +72,7 @@ public sealed partial class EveningCrew
         return sum;
     }
 
-    bool NextPieceReady => way.backForThePiece && CityKnown && yard.Next != null && journal.Standing(City) >= yard.Next.standing && Held >= yard.Quote(economy, City, journal, kit).Total;
+    bool NextPieceReady => way.backForThePiece && CityKnown && yard.Next != null && yard.Quote(economy, City, journal, kit) is { StandingEnough: true } q && Held >= q.Total;
 
     bool CoinsReady => Held >= CoinsLeft + ToBuyCost();
 
@@ -98,6 +99,7 @@ public sealed partial class EveningCrew
     partial void Ticked(double worldStep, double real, string what)
     {
         if (way == null) return;
+        Track(what);
         sailing = what == "sailing";
         if (sailing && weather.At(pos, now).sun < NightSun)
         {
@@ -141,7 +143,7 @@ public sealed partial class EveningCrew
     partial void TakesNone(ref bool none)
     {
         if (way == null) return;
-        none = CoinsReady && StandingReady || at != City && NextPieceReady || setOut && !CityKnown || at != City && kit.Has(ShipPrice.Timber) > 0;
+        none = CoinsReady && StandingReady && !MustFindParts || at != City && NextPieceReady || setOut && !CityKnown || at != City && kit.Has(ShipPrice.Timber) > 0;
     }
 
     partial void Began(int to)
@@ -152,6 +154,7 @@ public sealed partial class EveningCrew
 
     partial void Came(int to)
     {
+        if (way != null && to != Home && !sea.visited.Contains(to) && sea.Of(to).people != null) told_.towns.Add(played);
         if (way == null || to != City || CityKnown || leftHome == null) return;
         var l = leftHome.Value;
         told_.cityAt = played;
@@ -262,6 +265,7 @@ public sealed partial class EveningCrew
     {
         if (way == null) return;
         if (at == Home) ForTheRaft(s);
+        AtATown(s);
         if (at != City) return;
         UnloadRun();
         if (way.game)
@@ -290,13 +294,23 @@ public sealed partial class EveningCrew
         {
             var q = yard.Quote(economy, City, journal, kit, way.inPieces ? 1 : yard.Left);
             int paid = yard.Pay(economy, City, journal, purse, kit, now, q.pieces.Count);
-            if (paid < 0) return;
+            if (paid < 0)
+            {
+                if (Towns is not { game: false }) return;
+                break;
+            }
             Spent("the ship's goods", q.ForGoods);
             Spent("the ship", q.building);
             piece = yard.paidAt.Count;
-            if (way.inPieces) New("ship", q.pieces[0].name);
+            if (way.inPieces && q.parts.Count == 0) New("ship", q.pieces[0].name);
             Say($"Paid the yard: {string.Join("; ", q.Said())}.");
         }
+        if (Towns is { game: false })
+        {
+            TheTownsShipAtTheYard();
+            return;
+        }
+        if (yard.Left > 0) return;
         e.orderedAt = played;
         finished = true;
     }
@@ -419,7 +433,13 @@ public sealed partial class EveningCrew
 
     partial void ToTheShip(ref bool gone)
     {
-        if (way == null || City < 0 || !TimeForTheCity()) return;
+        if (way == null || City < 0) return;
+        if (SailsOnForAPart())
+        {
+            gone = true;
+            return;
+        }
+        if (!TimeForTheCity()) return;
         gone = Further();
     }
 
@@ -432,6 +452,7 @@ public sealed partial class EveningCrew
             TakeFromHome();
         }
         if (!CityKnown) return ToTheCity();
+        if (MustFindParts && (yard.Left == 0 || at == City)) return false;
         bool paid = CoinsReady && StandingReady;
         if (at != City && NextPieceReady) return ToTheCity();
         if (GatherForTheShip()) return true;

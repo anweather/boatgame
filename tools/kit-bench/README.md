@@ -25,6 +25,15 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
   or the water): whole within 75 m, plain to 520 m and its far shapes past that (`--whole 0` pictures the plain shapes close by,
   `--whole 0 --plain 0` the far ones), the turf and the fjord's walls past the ground too, 15 to 20 s a picture. E.g. the fjord town's street:
   `node tools/kit-bench/bench.mjs scene fjord-town street out/ --eye 375.6,1.7,739 --at 373.6,2.9,800 --fov 62 --sun 34,150`.
+- A scene's light: `--lit 1` lights its lamps (each recipe's glows, the seventy-two nearest) and what glows; `--shade 0.22` is the least of the
+  sky's light left under a broad cap (`KitRecipe.canopies`); `--haze metres,from`; `--high`, `--low` and `--glow` colour the sky from the
+  zenith to the horizon and round the sun; `--whole 75` is how far things are drawn whole; `--fine 1` a quick draft.
+- `scene hulk-landing-crest` and `scene hulk-landing-trough` are `hulk-landing` with the swell lifting and dropping hulls, rafts and water.
+- `node tools/kit-bench/ship.mjs <folder> [parts of names] [--jobs 2] [--fine 1]` takes the ship made as a home (`ShipMade`) from every view its study
+  keeps; `list` names them. Its scenes are `scene ship[-new|-last][-furled][-raft][-pier][-way][-slip-<piece>] ...` with eyes in the ship's own frame
+  (`Meshes/ShipScene.cs`). There the sea mirrors what stands over it and the sun shines through the sails (`BenchWater` and the thin cloth in `LitInput.hlsl`);
+  `--bias 3` is more shadow bias for thin cloth. The people are the game's own (`PeopleShapes`), sat down by the bench.
+- `--smooth` with `draw`: more shadow bias, for grown (smooth) skins such as `village:cap-landing "stem cap house"`.
 - `python3 tools/kit-bench/kind_sheet.py <folder> <picture stem> <out.jpg> "<title>"` puts one kind's pictures on one sheet for
   the user: the corner large, the four sides, the four variations with what each is.
 - `scene new-village:<seed>:<days since the landing>[:<crew>] <name> <folder> --eye x,up,z --at x,up,z [--reach metres]` draws
@@ -52,7 +61,7 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
 
 - In a scene, what the game draws by its own shaders: the ground is one colour a face from the core's looks and palette, its
   stones are boxes, its trees a trunk and cards of leaves, the water a glossy face that mirrors nothing, the far air clear;
-  there is no haze. Judge the buildings, the street's shape and what stands where; never the ground, the trees or the water.
+  there is no haze unless asked for. The caps' shade and the lamps' light are the bench's own sums: the game has neither yet. Judge the buildings, the street's shape and what stands where; never the ground, the trees or the water.
 - `include/`: the parts of URP the passes call (its BRDF, main light, shadow bias), written small from URP's own sums. A
   shiny face mirrors the sky's fill light, not a picture of the sky.
 - `occlusion.hlsl`: URP's shade in corners, by its sum and the game's settings, with our own taps and blur.

@@ -258,6 +258,8 @@ Scripts/Boats/ShipLineHands.cs     boats
 Scripts/Boats/ShipLook.cs          boats
 Scripts/Boats/ShipMesh.cs          boats
 Scripts/Boats/ShipOars.cs          boats
+Scripts/Boats/ShipMade*            boats
+Scripts/Boats/ShipWright.cs        boats
 Scripts/Ship/                      ship
 Scripts/City/                      city
 Scripts/Land/                      land

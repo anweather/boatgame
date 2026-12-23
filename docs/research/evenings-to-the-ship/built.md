@@ -85,6 +85,9 @@ I tried this on all five mends (199 seeds). None of it is built in the game: the
 - **A parcel for the city, always on the village's board,** brings the first sight of the city's quay an hour sooner (3.5 hours, not 4.6). It also puts 15% of
   crews before five hours.
 
+> **Since (2026-12-23):** a piece of the ship from every town, played by the same crews: a crew need not go back, and the third to fifth evenings
+> are as good as with that trial. `docs/design/studies/ship-from-the-towns.md`.
+
 ## How far to trust it
 
 As the study: the prices, boards, weather and speeds are the game's; what a crew chooses is mine. A crew's "piece" counts as new when it is

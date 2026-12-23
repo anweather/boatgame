@@ -70,7 +70,7 @@ public sealed partial class EveningCrew
         foreach (var i in world.isles)
         {
             if (i.people == null) continue;
-            economy.Add(i.key == Home ? Settlement.Home(world.seed, i.key, i.Goods, i.Fish) : Settlement.Make(world.seed, i.key, i.people.Value, i.Goods, i.Fish));
+            economy.Add(i.key == Home ? Settlement.Home(world.seed, i.key, i.Goods, i.Fish) : i.key == EveningWorld.NearKey ? Settlement.Near(world.seed, i.key) : Settlement.Make(world.seed, i.key, i.people.Value, i.Goods, i.Fish));
         }
         economy.At(Home).works = new VillageWorks(Home, world.city) { wornInDay = false };
         if (rules.homeLane && world.city >= 0) economy.Lane(Home, world.city);

@@ -13,6 +13,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../../unity/Assets/Boat/Scripts/Materials/Paint.cs" Link="Paint.cs" />
+    <Compile Include="../../../unity/Assets/Boat/Scripts/World/PeopleShapes.cs" Link="PeopleShapes.cs" />
     <ProjectReference Include="../../../core/World/World.csproj" />
     <ProjectReference Include="../../../core/Islands/Islands.csproj" />
   </ItemGroup>

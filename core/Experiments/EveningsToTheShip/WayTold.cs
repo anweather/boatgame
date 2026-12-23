@@ -27,6 +27,10 @@ public sealed class WayTold
     public List<Cut> cuts = new();
     public List<(double played, string kind, string what)> seen = new();
     public List<(double played, string name)> things = new();
+    public List<(double played, string part, string ground)> parts = new();
+    public List<double> towns = new();
+    public double newWaterKm;
+    public int townsSeen, sailedOn;
     public List<(double played, string kind, int pay)> paid = new();
     public SortedDictionary<string, double> missing = new(StringComparer.Ordinal), until = new(StringComparer.Ordinal);
 
@@ -77,6 +81,10 @@ public sealed class WayTold
         }
         return Math.Max(most, End - last) / 3600.0;
     }
+
+    public double FirstOfHer() => seen.Where(s => s.kind == "ship" && s.what != "the first timber for the ship" && s.what != "the ship's sails woven at home").Select(s => s.played / 3600.0).DefaultIfEmpty(double.NaN).First();
+
+    public int TownsBy(int evening) => towns.Count(t => t <= Began(evening));
 
     public bool Whole(int evening) => Ends(evening) - Began(evening) >= Evening.Length - 1.0;
 
