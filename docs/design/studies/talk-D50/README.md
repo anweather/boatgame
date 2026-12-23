@@ -86,8 +86,9 @@ A few lines from the walk (the chalk city's first person; the giant's first and 
   fainter with distance. The lettering rises with the beats.
 - **Over the network:** the host steps the talkers and sends a `TalkSaid` as the person (town, index), the kind, the
   moment, the player spoken to and, for the way, the place; the joiners make the words and the murmur themselves.
-- **The weather's sign:** from the weather here and now, as `TalkTowns.Sign` reads it (a storm within 25 km or overhead,
-  fog, wind rising by 0.6 of a level in ten minutes, rain, a calm).
+- **The weather's sign:** from the weather here and now, as `TalkTowns.Sign` reads it (a storm overhead, fog, the wind
+  rising by 0.6 of a level or a storm overhead in ten minutes, rain, a calm). It was a storm within 25 km until
+  2026-12-23: one stands somewhere within 25 km for over half of all daylight, so the village kept indoors in sunshine.
 - **The board, the journal and the pay:** the board is where the people's tokens hang (`AskGivers.Board`: every ask with
   its giver, `Ask.by`); a token taken off the board or from the giver's hand is `Journal.Take`; the giver offers their
   ask face to face (their `Talker.ask`); done and given back to the giver, `Talker` pays from the town's chest

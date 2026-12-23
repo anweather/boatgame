@@ -235,4 +235,30 @@ public class HomeVillageTalksTests
         TestContext.Out.WriteLine(string.Join(", ", signs));
         Assert.Greater(signs.Count, 1);
     }
+
+    [Test]
+    public void AStormFarOffKeepsNobodyInAndOneOverThemDoes()
+    {
+        var s = TalkSettings.Default;
+        int hours = 0, inSight = 0;
+        for (int seed = 1; seed <= 4; seed++)
+        {
+            var at = World.Of(HomeVillageLaid.PlanOf(IslandPlan.Home(seed)).site.middle);
+            for (int day = 0; day < 7; day++)
+            {
+                var sky = TalkTowns.SkyOf(seed, at, day, s);
+                for (int h = 6; h < 20; h++)
+                {
+                    double when = s.TimeOf(day, h + 0.5f) - Warmth.DaysEast(at.x) * s.daySeconds;
+                    var now = TalkTowns.Here(seed, at, when, s.HourAt(when, at));
+                    bool over = now.stormOverhead > TalkTowns.StormOverhead;
+                    hours++;
+                    if (!over && now.nearestStorm.any && now.nearestStorm.km < 25f) inSight++;
+                    Assert.AreEqual(over, sky.signs[h] == TalkSign.Storm, $"seed {seed}, day {day}, {h}:30, the nearest {now.nearestStorm.km:0.0} km off");
+                }
+            }
+        }
+        TestContext.Out.WriteLine($"of {hours} hours of daylight a storm stood within 25 km, and not over them, in {inSight}");
+        Assert.Greater(inSight, hours / 4, "a storm somewhere about is nothing rare");
+    }
 }

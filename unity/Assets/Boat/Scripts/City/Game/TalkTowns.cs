@@ -4,7 +4,7 @@ using UnityEngine;
 
 public static partial class TalkTowns
 {
-    public const float HomeStreetMetres = 120f, StormKm = 25f, StormOverhead = 0.3f, FogLook = 0.35f, RainFrom = 0.35f, CalmBelow = 0.4f, RisingBy = 0.6f, RisingTo = 3f;
+    public const float HomeStreetMetres = 120f, StormOverhead = 0.3f, FogLook = 0.35f, RainFrom = 0.35f, CalmBelow = 0.4f, RisingBy = 0.6f, RisingTo = 3f;
     public const double RisingSeconds = 600.0;
 
     public static string StreetWord(CityStreetKind kind) => kind switch
