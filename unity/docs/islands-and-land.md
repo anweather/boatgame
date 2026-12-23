@@ -1002,7 +1002,9 @@ Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.
 (`IslandMaker/City/HomeVillage/`), keeps every piece below at its place and replaces the six round huts with nine homes,
 their households, pads, ways, shore and things; play lays it (`City/Game/HomeVillageLaid`, `HomeVillageDrawn`, filled
 into the land's face `VillageHomes`): its round huts are the huts walked into below, the long houses, the canoe shed and
-the rest drawn round them (`../Assets/Boat/Scripts/Land/CLAUDE.md`, "Resting places"). Left unfilled, `Village` lays the
+the rest drawn round them (`../Assets/Boat/Scripts/Land/CLAUDE.md`, "Resting places"). Each hut's firewood is stacked in
+the lee of its belt's steady wind (#1607, `HomeVillageSite.windBlows`, filled in `HomeVillageLaid.Site` from `WindBelts`;
+`HomeWoodpileTests`), not away from the sea. Left unfilled, `Village` lays the
 six old huts (`HutPlan.Of`). Its pictures and moves: `docs/design/studies/home-village-new/README.md`.
 
 `Village` builds the home village as it looks:

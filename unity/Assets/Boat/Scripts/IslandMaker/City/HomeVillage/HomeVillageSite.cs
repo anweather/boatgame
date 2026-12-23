@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Where the starting village stands, as the island hands it in (C149): its middle, its way to the sea, its level round, its dock and the island's ground, given by the caller so this module names nothing of the islands' plan; and the village's game pieces at the places the game lays them today (Land/Village, VillageLayout, HutPlan, CanoeBuild), worked out here in the same sums so the new village keeps each one where play expects it.
+// Where the starting village stands, as the island hands it in (C149): its middle, its way to the sea, its level round, its dock, the way the steady wind blows (its lee; away from the sea when none is given) and the island's ground, given by the caller so this module names nothing of the islands' plan; and the village's game pieces at the places the game lays them today (Land/Village, VillageLayout, HutPlan, CanoeBuild), worked out here in the same sums so the new village keeps each one where play expects it.
 public enum HomePieceKind { Fire, Seat, GamePost, RaceStake, Bench, Shelter, Loom, TorchRack, Gong, Dock, DockHead, Bell, NewMast, FlaxRack, MouldShelf, CanoeYard, CanoeLaunch, Landing, WalkInHut }
 
 public readonly struct HomePiece
@@ -47,7 +47,7 @@ public sealed class HomeVillageSite
     public const float HutDoorWide = 1f, HutFloorUp = 0.1f, HutOverhang = 0.6f, HutSweep = 260f, HutRingWas = 11.2f, ThatchSag = 0.12f;
 
     public int seed;
-    public Vector2 middle, toSea, dockFrom;
+    public Vector2 middle, toSea, dockFrom, windBlows;
     public float level, round, dockLength;
     public Func<float, float, float> height;
     public readonly List<Vector2[]> keptWays = new();
@@ -57,6 +57,8 @@ public sealed class HomeVillageSite
         new() { seed = seed, middle = middle, toSea = toSea.normalized, level = level, round = round, dockFrom = dockFrom, dockLength = dockLength, height = height };
 
     public Vector2 Side => new(toSea.y, -toSea.x);
+
+    public Vector2 Lee => windBlows.sqrMagnitude > 0f ? windBlows.normalized : -toSea;
 
     public float Facing => Mathf.Atan2(toSea.x, toSea.y) * Mathf.Rad2Deg;
 

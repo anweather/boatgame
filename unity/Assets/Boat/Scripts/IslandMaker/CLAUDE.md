@@ -20,7 +20,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   rule of sizes), `ThingKit.Make(kind, variation, wall)` (a `ThingRecipe` of `ThingPart`s), `ThingMesh` (its triangles);
   `ThingKitTests`, drawn by `things-kit <folder>`. The detail: `../../../../docs/building-kit.md`, "A household's things".
 - **The starting village's new plan** (C149): `City/HomeVillage/`, `HomeVillage.Lay(HomeVillageSite)` on the island's
-  ground handed in by the caller (this module names nothing of the islands' plan): the game's pieces where play lays
+  ground handed in by the caller with the way the steady wind blows (this module names nothing of the islands' plan or the sky): the game's pieces where play lays
   them, nine homes with households and trades on footings, a cut and filled stone platform or stilts, worn ways, the
   shore's canoes and racks, the bare ground, and every household's things (the kit's island kinds, `HomeThingKit`);
   `HomeVillageTests`, drawn by `home-village <folder> [seed]`. Its ground (`HomeVillageGround`, `HomeVillageGroundTests`): a half-metre map of trodden, worn, damp and drip, the kit stain's heights (none inside a walled hut or over the sea) and the plants tucked at the huts; the game draws it into the island's ground through `IslandPlan.VillageGround` (`LandPlan/VillageGroundMap`), which takes the village's clearing disc and blanket grass clear away; `home-village` also writes `ground.png`. Drawn in play by the city's `HomeVillageDrawn` (the long houses on posts with
