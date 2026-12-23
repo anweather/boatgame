@@ -82,7 +82,8 @@ out and leans harder), `EchoBack` (a cliff or a stone wall answers `EchoBack.Ans
 leaf, reed, grass, needles, each by the gust over it), `RainOn` (thatch, deck, sail, leaves, sand, water, hat, the drip after). Unity's thin side:
 `EarsHeard` and `PlacesSound` on the listener, `RoomPlayed` before `UnderEar`, `EarPathPlayed` on every voice (`Voices` makes its sources flat and hands
 the fall to the path). Under it `WorldSound` plays no surf and no wood of its own, and a hut is not `Sheltered`. The banks: `RecordedParts.Places`
-(`PlaceParts.cs`), `docs/research/sound/places.json`. The murmurs (`HumsHeard`) and crew voices (`NetVoice`) still use Unity's own pan and have no room.
+(`PlaceParts.cs`), `docs/research/sound/places.json`. A town's voices (`TownSound`) keep their own fall, walls and
+doors (`Voice.workedOut`) and take the two ears and the room. The murmurs (`HumsHeard`) and crew voices (`NetVoice`) still use Unity's own pan and have no room.
 Walks to listen to: `docs/design/studies/places-by-ear/`; `core/Tests.Sound/EarPlaceTests`, `EarPathTests`.
 
 **The old song and the great storm, `-song` (#1628, #1648; off by default, the user's ear decides):** the tune is data

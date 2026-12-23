@@ -10,7 +10,7 @@ public sealed class Voice
     public float near, far, position, loud = 1f, ownPitch = 1f, written = -1f;
     public System.Func<float, float> fall;
     public AllRound bed;
-    public bool onThings;
+    public bool onThings, workedOut;
     public Vector2 from;
     public float topHz = 16000f;
 }

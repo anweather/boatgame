@@ -190,6 +190,7 @@ public class EarsHeard : MonoBehaviour
         if (p.voice != null && p.voice.onThings) return EarWants.OnThings(p.voice.from, Ahead, 1f, RainOn.Around, p.voice.topHz);
         if (p.far <= 0f) return EarWants.Own(1f);
         var at = p.source.transform.position;
+        if (p.voice is { workedOut: true }) return EarWant.From(EarWants.Turned(at - ear, Ahead), 1f, Farness.OpenHz, 0f, 1f);
         float distance = (at - ear).magnitude;
         float fall = p.voice?.fall != null ? p.voice.fall(distance) : Farness.Fall(p.near, p.far, distance, p.steep);
         return EarWants.Placed(Now, ear, Ahead, at, fall, p.longer, p.walled);

@@ -98,6 +98,7 @@ public sealed class TownSound : MonoBehaviour
         {
             var v = Voices.Loop(Group, null, transform, false, 1f, Lasts);
             v.fall = _ => 1f;
+            v.workedOut = true;
             v.source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, AnimationCurve.Constant(0f, 1f, 1f));
             slots.Add(new Slot { voice = v, dulls = v.source.gameObject.AddComponent<AudioLowPassFilter>() });
         }
