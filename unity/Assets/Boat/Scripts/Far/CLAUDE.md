@@ -17,9 +17,10 @@ The far field (R19): the world's shape and bend (`IWorldShape`), the far islands
   looked at (`FarGrown`: the old height, slope and colour ride the new mesh, `_StillWas` in `FarIsland.shader`), at once
   where nobody can see it. `FarSkyline` is an outline in pixels and how far one has moved from another
   (`core/Tests.Integration.Islands/OwnShapeFromAfarTests`).
-- **Sights (#1672, `-far-sights`, off):** `FarSights` is the rule for the smoke over a smoking cone and the birds over a
-  bird mountain (in `ForestFar.Shape.sight`), `FarSightsDrawn` and `FarSpecks.shader` draw it. `FarFaces.HourAt` (null:
-  noon) tells day from night. The far shaders are in a build only by the chain of `Fallback`s from the forest's trees.
+- **Sights (#1672, `-far-sights`, off):** the smoke of a village, a city or a smoking cone, where and as tall as the island
+  maker's `LandSigns` says (handed over as `FarSmoke`), and the birds over a bird mountain: `FarSights`' specks (on
+  `ForestFar.Shape.smoke` and `.birds`), drawn by `FarSightsDrawn` and `FarSpecks.shader`. `FarFaces.HourAt` (null:
+  noon) tells day from night, `StormAt` what a storm hides. The far shaders are in a build only by the chain of `Fallback`s from the forest's trees.
 - **May reference:** `Boat.World`, `Boat.Air`.
 - **Shaders:** `Shaders/FarIsland.shader` (an island seen from afar), `Shaders/FarSpecks.shader`, `Shaders/FarCap.shader` and `Shaders/FarRain.shader`
   (the forest island's cap and rain, laid by the sky's `ForestBeacon`). **Tests:** `core/Tests.Far/` (`HorizonDipTests`, `GrownHomeReachTests`, and

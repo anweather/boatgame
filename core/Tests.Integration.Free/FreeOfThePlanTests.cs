@@ -47,7 +47,8 @@ public class FreeOfThePlanTests
         public int Detail(IslandSeen island) => 0;
         public int FarPoints(IslandSeen island) => 0;
         public int FarDetail(IslandSeen island) => 0;
-        public FarSightKind Sight(IslandSeen island) => FarSightKind.None;
+        public FarSmoke Smoke(IslandSeen island) => default;
+        public bool BirdsWheel(IslandSeen island) => false;
         public IslandSeen AsSeenFromAfar(IslandSeen island) => island;
         public bool Made(IslandSeen island) => false;
         public bool Tall(IslandSeen island) => false;

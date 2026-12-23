@@ -173,4 +173,28 @@ public class OwnShapeFromAfarTests
         IslandPlan.Focus = Off(seen * MadeIslands.SeenLetGoTimes + 2000f);
         Until(() => Now().FarDetail == IslandPlan.FarStandIn, "let go far behind");
     }
+
+    [Test]
+    public void TheSmokeDrawnIsTheSignOfLands()
+    {
+        var placed = IslandLayout.All(Seed, IslandWorld.Current.HandMade(Seed));
+        var signs = new List<LandSign>();
+        int smoking = 0;
+        foreach (var p in placed.Where(q => q.recipe.biome.smokes || q.recipe.biome.id == "downs").Take(12))
+        {
+            foreach (var people in new[] { LandPeople.None, LandPeople.Village, LandPeople.City })
+            {
+                LandSigns.Of(p, people, p.recipe.biome.smokes, 12f, 0f, 0f, signs);
+                var smoke = MadeIslands.SmokeOf(p, people);
+                Assert.That(smoke.Any, Is.EqualTo(signs.Exists(s => s.kind == LandSignKind.Smoke)));
+                if (!smoke.Any) continue;
+                smoking++;
+                Assert.That(smoke.top, Is.EqualTo(signs.Find(s => s.kind == LandSignKind.Smoke).top));
+            }
+            if (!p.recipe.biome.smokes) continue;
+            var plan = MadeIslands.Outline(p);
+            Assert.That(Shaped(plan).smoke.kind, Is.EqualTo(FarSightKind.Smoke), "a burning island smokes from its stand-in on");
+        }
+        Assert.That(smoking, Is.GreaterThan(6));
+    }
 }

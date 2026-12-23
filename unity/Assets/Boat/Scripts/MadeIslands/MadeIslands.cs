@@ -762,7 +762,8 @@ public sealed class MadeIslands : IIslandSource
             lagoon = r.lagoon,
             palms = 0f,
             rocks = 0,
-            sight = SightOf(r),
+            smoke = SmokeOf(p, LandPeople.None),
+            birdsWheel = r.biome.birdsWheel,
             outline = true,
         };
     }
@@ -780,7 +781,29 @@ public sealed class MadeIslands : IIslandSource
         return Mathf.Min(highest, r.peak);
     }
 
-    public static IslandSight SightOf(IslandRecipe r) => r.biome.smokes ? IslandSight.Smoke : r.biome.birdsWheel ? IslandSight.Birds : IslandSight.None;
+    public const float Midday = 12f;
+
+    public static IslandSmoke SmokeOf(PlacedIsland p, LandPeople people)
+    {
+        var signs = new List<LandSign>();
+        LandSigns.Of(p, people, p.recipe.biome.smokes, Midday, 0f, 0f, signs);
+        foreach (var s in signs)
+            if (s.kind == LandSignKind.Smoke) return new IslandSmoke(s.at - p.centre, s.foot, s.top, s.wide, LandSigns.StormHides, p.recipe.biome.smokes);
+        return default;
+    }
+
+    static LandPeople PeopleOf(Laid w, PlacedIsland p, IslandSites sites)
+    {
+        if (w.sites.GrantOf(p) == SiteGrant.City) return LandPeople.City;
+        return sites != null && sites.sites.Exists(s => s.type.kind == SiteKind.Settlement) ? LandPeople.Village : LandPeople.None;
+    }
+
+    IslandSmoke SmokeAsked(Laid w, PlacedIsland p)
+    {
+        if (!IslandPlan.AsksWhoSmokes) return SmokeOf(p, LandPeople.None);
+        bool city = w.sites.GrantOf(p) == SiteGrant.City;
+        return SmokeOf(p, PeopleOf(w, p, city || p.recipe.biome.smokes ? null : Settle(w, p, out _).sites));
+    }
 
     static float PalmsOf(IslandRecipe r) => r.biome.id == "palms" ? 1f : 0f;
 
@@ -894,6 +917,7 @@ public sealed class MadeIslands : IIslandSource
     {
         Making?.Invoke(p.key);
         var own = OwnFarOf(p, IslandMaker.Fitted(p.recipe, out _));
+        own.smoke = SmokeAsked(w, p);
         lock (w)
         {
             if (w.coarse.ContainsKey(p.key) || w.made.ContainsKey(p.key) || !w.outlines.TryGetValue(p.key, out var outline)) return;
@@ -912,6 +936,7 @@ public sealed class MadeIslands : IIslandSource
         IslandPlan seen;
         lock (w) w.outlines.TryGetValue(p.key, out seen);
         var plan = CoarseOf(p, city.shape ?? (seen?.own?.made as MadeGround)?.shape ?? IslandMaker.Fitted(p.recipe, out _));
+        plan.smoke = seen?.own != null ? seen.own.smoke : SmokeAsked(w, p);
         lock (w)
         {
             if (w.coarse.ContainsKey(p.key) || w.made.ContainsKey(p.key)) return;
@@ -960,7 +985,8 @@ public sealed class MadeIslands : IIslandSource
             lagoon = r.lagoon,
             palms = PalmsOf(r),
             rocks = 0,
-            sight = SightOf(r),
+            smoke = SmokeOf(p, PeopleOf(w, p, sites)),
+            birdsWheel = r.biome.birdsWheel,
         };
         plan.GridPoints(out float step);
         if (sites.city != null)

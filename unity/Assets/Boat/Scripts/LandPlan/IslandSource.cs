@@ -44,11 +44,23 @@ public interface IMadeGround
     IReadOnlyList<WornPath> WornPaths(int seed);
 }
 
-public enum IslandSight
+public readonly struct IslandSmoke
 {
-    None,
-    Smoke,
-    Birds,
+    public readonly Vector2 at;
+    public readonly float foot, top, wide, stormHides;
+    public readonly bool burns;
+
+    public IslandSmoke(Vector2 at, float foot, float top, float wide, float stormHides, bool burns)
+    {
+        this.at = at;
+        this.foot = foot;
+        this.top = top;
+        this.wide = wide;
+        this.stormHides = stormHides;
+        this.burns = burns;
+    }
+
+    public bool Any => top > 0f;
 }
 
 public interface IDarkFromAfar

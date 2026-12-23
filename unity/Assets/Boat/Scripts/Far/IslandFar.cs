@@ -13,7 +13,8 @@ public static class IslandFar
         var shape = plan.Tall ? ForestFar.Make(plan, plan.Trees()) : Make(plan, plan.Palms(worldSeed));
         if (Dulls(plan))
             for (int i = 0; i < shape.colors.Length; i++) shape.colors[i].a = DullsFar;
-        shape.sight = FarSights.Over(plan.Sight, shape, plan.radius, plan.seed);
+        shape.smoke = FarSights.Smoke(plan.Smoke, shape, plan.half, plan.seed);
+        if (plan.BirdsWheel) shape.birds = FarSights.Birds(shape, plan.radius, plan.seed);
         return shape;
     }
 

@@ -42,8 +42,13 @@ lies in patches on top. Salt scrub, weathered black coral, black wrack, bare roc
 
 ## Smoke and birds (`sights-*.png`)
 
-From 25, 20, 15, 10, 6 and 3.5 km; noon, a low sun, night. The great cone's plume stands over the horizon from past 40 km,
-the island from 34 km. Off, behind `-far-sights`.
+From 25, 20, 15, 10, 6 and 3.5 km; noon, a low sun, night. Off, behind `-far-sights`. Where smoke stands and how tall is
+#1671's rule alone (`LandSigns`, `MadeIslands.SmokeOf`): a village's to 260 m, a city's to 450, a burning cone's 900 m over
+its top, moved to the nearest land when the island's middle is water. The birds are this task's own: #1671 left them out, for
+the game's birds do not fly out far enough to lead a crew. These only turn over their mountain.
+
+Who lives on an island is known only once its sites are laid (0.05 to 2 s, on the worker, and kept for when it is made whole).
+That is done early only with `-far-sights` on.
 
 ## Memory
 

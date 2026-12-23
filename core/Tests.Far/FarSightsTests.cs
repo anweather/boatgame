@@ -3,7 +3,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
-// The smoke over a smoking cone and the birds over a bird mountain as the far view has them (#1672, FarSights): on the shape's top, as high and wide as the island's own size asks; the smoke rising, then lying over downwind, dark by night with a fire at its foot; the birds on their rings by day and down by night; no speck jumping between two looks; the same time and wind the same specks; and off without its switch.
+// The smoke and the birds as the far view has them (#1672, FarSights): the smoke on the land where the signs of land put it, as high as they say, the birds over the top; the smoke rising, then lying over downwind, dark by night with a fire at its foot; the birds on their rings by day and down by night; no speck jumping between two looks; the same time and wind the same specks; and off without its switch.
 public class FarSightsTests
 {
     static ForestFar.Shape Hill(float top)
@@ -30,26 +30,48 @@ public class FarSightsTests
     [Test]
     public void OffWithoutItsSwitch() => Assert.That(FarSights.On, Is.False);
 
-    [TestCase(FarSightKind.Smoke)]
-    [TestCase(FarSightKind.Birds)]
-    public void StandsOnTheTopWithinItsOwnHeightAndReach(FarSightKind kind)
+    static FarSight Cone() => FarSights.Smoke(new FarSmoke { at = new Vector2(100f, 0f), foot = 100f, top = 1100f, wide = 260f, stormHides = 0.45f, burns = true }, Hill(200f), 400f, 3);
+
+    static FarSight Village() => FarSights.Smoke(new FarSmoke { at = new Vector2(100f, 0f), foot = 20f, top = 260f, wide = 90f, stormHides = 0.45f }, Hill(40f), 400f, 3);
+
+    [Test]
+    public void EachStandsOnTheLandWithinItsOwnHeightAndReach()
     {
-        var s = FarSights.Over(kind, Hill(200f), 300f, 3);
-        Assert.That((new Vector2(s.at.x, s.at.z) - new Vector2(100f, 0f)).magnitude, Is.LessThan(15f), "over the summit");
-        Assert.That(s.at.y, Is.InRange(180f, 200f));
-        Assert.That(FarSights.Over(kind, Hill(40f), 60f, 3).high, Is.LessThan(s.high));
+        FarSight cone = Cone(), village = Village(), birds = FarSights.Birds(Hill(200f), 300f, 3);
+        foreach (var s in new[] { cone, village, birds }) Assert.That((new Vector2(s.at.x, s.at.z) - new Vector2(100f, 0f)).magnitude, Is.LessThan(15f), "over the summit");
+        Assert.That(cone.at.y + cone.high, Is.EqualTo(1100f).Within(1f), "as tall as the sign says");
+        Assert.That(village.at.y + village.high, Is.EqualTo(260f).Within(1f));
         var wind = new Vector2(8f, 0f);
-        foreach (var p in At(s, 500.0, wind, 1f))
-        {
-            Assert.That(p.at.y, Is.InRange(s.at.y - s.wide, FarSights.Top(s) + s.wide));
-            Assert.That(new Vector2(p.at.x - s.at.x, p.at.z - s.at.z).magnitude, Is.LessThanOrEqualTo(FarSights.Reaches(s, wind)));
-        }
+        foreach (var s in new[] { cone, village, birds })
+            foreach (var p in At(s, 500.0, wind, 1f))
+            {
+                Assert.That(p.at.y, Is.InRange(s.at.y - s.wide, FarSights.Top(s) + s.wide));
+                Assert.That(new Vector2(p.at.x - s.at.x, p.at.z - s.at.z).magnitude, Is.LessThanOrEqualTo(FarSights.Reaches(s, wind)));
+            }
+    }
+
+    [Test]
+    public void NoSmokeOverTheSeaAndNoneWithoutASign()
+    {
+        var asked = new FarSmoke { at = new Vector2(-390f, 390f), foot = 20f, top = 260f, wide = 90f };
+        Assert.That(FarSights.Smoke(asked, Hill(40f), 400f, 3).at.y, Is.GreaterThanOrEqualTo(IslandFar.DryFrom), "a sign over water stands on the nearest land");
+        Assert.That(FarSights.Smoke(default, Hill(40f), 400f, 3).kind, Is.EqualTo(FarSightKind.None));
+    }
+
+    [Test]
+    public void AStormHidesThemAndAVillagesFiresAreOutByNight()
+    {
+        Assert.That(FarSights.LeftByStorm(Village(), 0f), Is.EqualTo(1f));
+        Assert.That(FarSights.LeftByStorm(Village(), 0.5f), Is.EqualTo(0f));
+        Assert.That(At(Village(), 500.0, Vector2.right, 1f).Max(p => p.opacity), Is.GreaterThan(0.3f));
+        Assert.That(At(Village(), 500.0, Vector2.right, 0f).Max(p => p.opacity + p.glow), Is.EqualTo(0f));
+        Assert.That(At(Cone(), 500.0, Vector2.right, 0f).Max(p => p.opacity), Is.GreaterThan(0.3f));
     }
 
     [Test]
     public void TheSmokeLiesOverDownwind()
     {
-        var s = FarSights.Over(FarSightKind.Smoke, Hill(200f), 300f, 3);
+        var s = Cone();
         var east = At(s, 500.0, new Vector2(8f, 0f), 1f);
         var north = At(s, 500.0, new Vector2(0f, 8f), 1f);
         Assert.That(east.Max(p => p.at.x) - s.at.x, Is.GreaterThan(500f));
@@ -61,13 +83,13 @@ public class FarSightsTests
     [Test]
     public void ByNightTheFootGlowsAndTheBirdsAreDown()
     {
-        var smoke = FarSights.Over(FarSightKind.Smoke, Hill(200f), 300f, 3);
+        var smoke = Cone();
         Assert.That(At(smoke, 500.0, Vector2.right, 1f).Max(p => p.glow), Is.EqualTo(0f));
         var night = At(smoke, 500.0, Vector2.right, 0f);
         Assert.That(night.Max(p => p.glow), Is.GreaterThan(0.8f));
         foreach (var p in night)
             if (p.at.y > smoke.at.y + smoke.high * 0.5f) Assert.That(p.glow, Is.EqualTo(0f), "only the foot");
-        var birds = FarSights.Over(FarSightKind.Birds, Hill(200f), 300f, 3);
+        var birds = FarSights.Birds(Hill(200f), 300f, 3);
         Assert.That(At(birds, 500.0, Vector2.right, 1f).Count, Is.GreaterThanOrEqualTo(FarSights.FewestKnots));
         Assert.That(At(birds, 500.0, Vector2.right, FarSights.DayAt(1f)), Is.Empty);
         Assert.That(FarSights.DayAt(12f), Is.EqualTo(1f));
@@ -77,14 +99,14 @@ public class FarSightsTests
     [Test]
     public void NothingJumpsBetweenTwoLooks()
     {
-        var birds = FarSights.Over(FarSightKind.Birds, Hill(200f), 300f, 3);
+        var birds = FarSights.Birds(Hill(200f), 300f, 3);
         for (double t = 100000.0; t < 100060.0; t += 0.1)
         {
             List<FarSpeck> a = At(birds, t, Vector2.right, 1f), b = At(birds, t + 0.1, Vector2.right, 1f);
             for (int k = 0; k < a.Count; k++) Assert.That((a[k].at - b[k].at).magnitude, Is.LessThan(12f));
         }
-        var smoke = FarSights.Over(FarSightKind.Smoke, Hill(200f), 300f, 3);
-        double every = FarSights.SmokeLives / FarSights.Puffs, born = every * 1000.0;
+        var smoke = Cone();
+        double every = FarSights.Lives(smoke) / FarSights.Puffs, born = every * 1000.0;
         List<FarSpeck> before = At(smoke, born - 0.01, new Vector2(8f, 0f), 1f), after = At(smoke, born + 0.01, new Vector2(8f, 0f), 1f);
         Assert.That(before[0].opacity, Is.LessThan(0.02f), "the oldest puff is gone before it is dropped");
         Assert.That(after[FarSights.Puffs - 1].opacity, Is.LessThan(0.02f), "the newest is not yet there");
@@ -94,7 +116,7 @@ public class FarSightsTests
     [Test]
     public void TheSameTimeAndWindTheSameSpecks()
     {
-        var s = FarSights.Over(FarSightKind.Smoke, Hill(200f), 300f, 3);
+        var s = Cone();
         Assert.That(At(s, 12345.6, new Vector2(3f, 5f), 0.5f), Is.EqualTo(At(s, 12345.6, new Vector2(3f, 5f), 0.5f)));
     }
 }

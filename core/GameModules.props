@@ -402,6 +402,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/IslandValleys.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandsKept.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/KeptGraph.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/LandSigns.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LineBox.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/MadeIslandsSwitch.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Nature.cs"                               Module="islandmaker" />

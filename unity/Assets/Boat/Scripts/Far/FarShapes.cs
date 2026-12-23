@@ -21,7 +21,7 @@ public class FarShapes : MonoBehaviour
         public IslandSeen nextPlan;
         public Mesh mesh;
         public float highest;
-        public FarSight sight;
+        public FarSight smoke, birds;
         public int drawnAt = -1;
         public float grown = 1f, changesFor;
         public bool mayBeSeen;
@@ -256,7 +256,11 @@ public class FarShapes : MonoBehaviour
             float away = (centre - eye).magnitude;
             bool handing = islands != null && islands.ShowsNear(f.plan);
             float left = handing ? Reach.FarLeft(f.plan, away) : 1f;
-            if (FarSights.On) sights.Draw(Key(f.plan), f.sight, centre, cam.transform.position, air, left);
+            if (FarSights.On)
+            {
+                sights.Draw(Key(f.plan), f.smoke, centre, cam.transform.position, air, left);
+                sights.Draw(Key(f.plan), f.birds, centre, cam.transform.position, air, left);
+            }
             if (left <= 0f || handing && handingOver == null) continue;
             if (away - f.plan.half > Reach.SeenTo(f.plan, air, height, f.highest)) continue;
             var at = new Vector3(centre.x, 0f, centre.y);
@@ -488,7 +492,8 @@ public class FarShapes : MonoBehaviour
         f.mesh.subMeshCount = 1;
         f.mesh.SetSubMesh(0, new UnityEngine.Rendering.SubMeshDescriptor(0, s.tris.Length, MeshTopology.Triangles), quick);
         f.highest = s.highest;
-        f.sight = s.sight;
+        f.smoke = s.smoke;
+        f.birds = s.birds;
     }
 
     public static Bounds Bounds(Vector3 eye, Vector3 at, float half, float high)

@@ -107,7 +107,8 @@ public sealed class IslandPlan
     public KeptGround built;
     public bool outline, coarse;
     public int farPoints { get; set; }
-    public IslandSight sight { get; set; }
+    public IslandSmoke smoke { get; set; }
+    public bool birdsWheel { get; set; }
     public IslandPlan own { get; private set; }
     public static IIslandSource Source
     {
@@ -137,6 +138,8 @@ public sealed class IslandPlan
     }
 
     public static System.Func<float, float, float> SeenFromAfar;
+
+    public static bool AsksWhoSmokes { get; set; }
 
     public static int FocusSeed
     {
@@ -174,6 +177,7 @@ public sealed class IslandPlan
     {
         var p = (IslandPlan)MemberwiseClone();
         p.own = seenAs;
+        if (seenAs != null) p.smoke = seenAs.smoke;
         return p;
     }
 

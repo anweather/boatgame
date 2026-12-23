@@ -19,9 +19,9 @@ public sealed class FarSightsDrawn
         public int seen;
     }
 
-    readonly Dictionary<long, Shown> shown = new();
+    readonly Dictionary<(long, FarSightKind), Shown> shown = new();
     readonly List<FarSpeck> specks = new();
-    readonly List<long> gone = new();
+    readonly List<(long, FarSightKind)> gone = new();
     Material material;
     bool noShader;
     int round;
@@ -44,11 +44,14 @@ public sealed class FarSightsDrawn
         material.SetColor(GlowId, FarSights.Fire);
     }
 
-    public void Draw(long key, FarSight sight, Vector2 centre, Vector3 eye, Air air, float left)
+    public void Draw(long island, FarSight sight, Vector2 centre, Vector3 eye, Air air, float left)
     {
         if (material == null || sight.kind == FarSightKind.None) return;
         if (sight.kind == FarSightKind.Smoke) left = 1f;
         if (left <= 0f) return;
+        if (FarFaces.StormAt != null) left *= FarSights.LeftByStorm(sight, FarFaces.StormAt(centre));
+        if (left <= 0f) return;
+        var key = (island, sight.kind);
         var wind = WindOverLand.Now;
         float away = (centre - new Vector2(eye.x, eye.z)).magnitude, half = FarSights.Reaches(sight, wind) + new Vector2(sight.at.x, sight.at.z).magnitude, top = FarSights.Top(sight);
         if (away - half > Mathf.Min(Reach.OverHorizon(eye.y, top), Reach.AirSeenTo(air))) return;
@@ -71,7 +74,7 @@ public sealed class FarSightsDrawn
         gone.Clear();
         foreach (var pair in shown)
             if (pair.Value.seen != round) gone.Add(pair.Key);
-        foreach (long key in gone)
+        foreach (var key in gone)
         {
             Free(shown[key].mesh);
             shown.Remove(key);
