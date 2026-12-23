@@ -3,7 +3,7 @@ using System.IO;
 using System.Text.RegularExpressions;
 using Chem;
 
-// The valley isle's cells as the chemistry core's source (I26a, D41, D55): each cell of the isle's file made as the core's ground by its look, as the user ruled (RULINGS.md, "The valley isle's chemistry", 2026-12-05): Low, Mid and Field grass, High brush, Beach sand, Cliff stone, Road dirt, Lake, River and Sea water; versioned by the file's inputs, so a world made from another file is another world.
+// The valley isle's cells as the chemistry core's source (I26a, D41, D55): each cell of the isle's file made as the core's ground by its look, as the user ruled (RULINGS.md, "The valley isle's chemistry", 2026-12-05): Low, Mid and Field grass, High brush, Beach sand, Cliff stone, Road dirt, Lake, River and Sea water; versioned by the file's inputs, so a world made from another file is another world. HourWetness is the isle's one number for the hour and the weather (#1621, GrassWater), added to every grass cell's wetness before it is read dry, plain or lush; 0 is the clear day's mean. Own is the same isle with an hour of its own.
 public sealed class ValleyCells : IChunkSource
 {
     public readonly struct Ground
@@ -46,6 +46,10 @@ public sealed class ValleyCells : IChunkSource
 
     public static bool IsGrass(string terrain) => terrain == Grass || terrain == DryGrass || terrain == LushGrass;
 
+    public const string Brush = "brush";
+
+    public static bool Burns(string terrain) => IsGrass(terrain) || terrain == Brush;
+
     public static int WetnessOfLook(MadeLook look) => look switch
     {
         MadeLook.Low => 5000,
@@ -63,6 +67,17 @@ public sealed class ValleyCells : IChunkSource
         this.seed = seed;
         Version = "valley-isle:" + inputs + ":grass-" + seed;
     }
+
+    ValleyCells(ValleyCells of)
+    {
+        ground = of.ground;
+        seed = of.seed;
+        Version = of.Version;
+    }
+
+    public ValleyCells Own() => new ValleyCells(this);
+
+    public int HourWetness { get; set; }
 
     public static ValleyCells Read(string folder, uint seed = ValleyChemistry.Seed)
     {
@@ -84,7 +99,7 @@ public sealed class ValleyCells : IChunkSource
 
     public string GrassAt(MadeLook look, int x, int y)
     {
-        int wet = Wetness(x, y) + WetnessOfLook(look);
+        int wet = Wetness(x, y) + WetnessOfLook(look) + HourWetness;
         return wet < DryBelow ? DryGrass : wet >= LushFrom ? LushGrass : Grass;
     }
 
