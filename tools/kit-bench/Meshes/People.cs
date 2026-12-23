@@ -286,6 +286,13 @@ public sealed class Body
                 Legs(0.9f, 0.09f, -0.2f, 0.22f, 0.04f);
                 Hands(new(-0.13f, 1.46f, 0.32f), new(0.24f, 0.86f, 0.08f));
                 break;
+            case PersonPose.Sack:
+                Legs(0.87f, 0.09f, -0.3f, 0.32f, 0.12f);
+                Hands(new(-0.17f, 1.66f, 0.1f), new(0.17f, 1.66f, 0.1f));
+                b.lean = 11f;
+                b.headPitch = 12f;
+                b.hat = false;
+                break;
             case PersonPose.Give:
                 Hands(new(-0.12f, 1.12f, 0.46f), new(0.12f, 1.1f, 0.46f));
                 break;
@@ -312,6 +319,7 @@ public sealed class Body
             var jar = basket ? new[] { (0f, 0.13f), (0.02f, 0.17f), (0.2f, 0.24f), (0.22f, 0.22f), (0.27f, 0f) } : new[] { (0f, 0.09f), (0.05f, 0.18f), (0.17f, 0.21f), (0.28f, 0.13f), (0.34f, 0.1f), (0.36f, 0.12f), (0.355f, 0f) };
             into.Turned(basket ? "person basket" : "person jar", basket ? new Color(0.72f, 0.58f, 0.34f) : new Color(0.55f, 0.38f, 0.27f), b.Crown, by, jar, Vector3.one * s, 14);
         }
+        if (p.pose == PersonPose.Sack) into.Turned("person sack", new Color(0.62f, 0.52f, 0.36f), b.Crown + by * new Vector3(0f, -0.05f, -0.05f) * s, by * Quaternion.Euler(14f, 0f, 0f), new[] { (0.07f, 0.02f), (0.06f, 0.14f), (0f, 0.23f), (-0.16f, 0.27f), (-0.4f, 0.3f), (-0.39f, 0.28f), (-0.02f, 0.2f) }, new Vector3(0.95f, 1f, 0.9f) * s, 14);
         if (p.pose != PersonPose.Pole) return into;
         Vector3 W(float x, float y, float z) => p.at + by * new Vector3(x, y, z) * s;
         into.Tube("person straw", Straw, new[] { W(-0.13f, 1.43f, -0.85f), W(-0.13f, 1.46f, 0f), W(-0.13f, 1.43f, 0.85f) }, _ => 0.02f * s, 7);

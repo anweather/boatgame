@@ -252,6 +252,7 @@ public static class CommandLine
         new("-tour-swim", "measure", "off"),
         new("-tour-times", "measure", "unset: 1"),
         new("-tour-wrap", "measure", "off"),
+        new("-towns-in-the-rain", "kit", "off: rain leaves the towns dry, as before (#1110)"),
         new("-update-line", "save", "unset: no update line"),
         new("-views", "measure", "off"),
         new("-views-saved", "measure", "off"),
