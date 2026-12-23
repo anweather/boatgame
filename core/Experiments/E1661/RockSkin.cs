@@ -13,6 +13,7 @@ public sealed class RockSkin
     readonly RockTree tree;
     readonly Func<Vector3, float> face;
     readonly bool[] gone;
+    float small;
 
     public RockSkin(RockTree tree, bool[] gone, Func<Vector3, float> face)
     {
@@ -23,23 +24,28 @@ public sealed class RockSkin
 
     public bool Solid(Vector3 p) => face(p) < 0f && (gone == null || !gone[tree.LeafAt(p)]);
 
-    Vector3 Slope(Vector3 p)
+    public Vector3 Slope(Vector3 p)
     {
         const float e = 0.06f;
         return new Vector3(face(p + Vector3.right * e) - face(p - Vector3.right * e), face(p + Vector3.up * e) - face(p - Vector3.up * e), face(p + Vector3.forward * e) - face(p - Vector3.forward * e)).normalized;
     }
 
-    void Cross(Vector3 rock, Vector3 air, out Vector3 at, out Vector3 n)
+    public void Cross(Vector3 rock, Vector3 air, out Vector3 at, out Vector3 n, int halves = 9)
     {
-        for (int k = 0; k < 11; k++)
+        for (int k = 0; k < halves; k++)
         {
             var half = (rock + air) * 0.5f;
             if (Solid(half)) rock = half;
             else air = half;
         }
         at = (rock + air) * 0.5f;
-        if (gone != null && tree.LeafAt(rock) != tree.LeafAt(air))
+        if (tree != null && tree.LeafAt(rock) != tree.LeafAt(air))
         {
+            if ((gone == null || !gone[tree.LeafAt(air)]) && face(air) < small)
+            {
+                n = Slope(rock);
+                return;
+            }
             var cut = tree.Between(rock, air);
             n = Vector3.Dot(cut.n, air - rock) >= 0f ? cut.n : -cut.n;
             return;
@@ -50,6 +56,7 @@ public sealed class RockSkin
     public RockSkin Made(Vector3 lo, Vector3 hi, float step)
     {
         const int B = 8;
+        small = 0.45f * step;
         int nx = Mathf.CeilToInt((hi.x - lo.x) / step / B), ny = Mathf.CeilToInt((hi.y - lo.y) / step / B), nz = Mathf.CeilToInt((hi.z - lo.z) / step / B);
         float wide = B * step, reach = wide * 0.87f;
         var active = new ConcurrentBag<int>();

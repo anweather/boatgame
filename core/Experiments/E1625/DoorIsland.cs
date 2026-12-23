@@ -94,6 +94,16 @@ public sealed class DoorIsland : SongIsland
         return over > under && over > 1f;
     }
 
+    public float Whole(Vector2 p) => Walled(p);
+
+    public static bool Opening(Vector2 p, out float under, out float aside)
+    {
+        under = 0f;
+        if (!Way(p, out aside)) return false;
+        under = Arched(p, aside);
+        return true;
+    }
+
     public override void Vault(out Vector3[,] under, out Vector3[,] over)
     {
         const int Round = 150, Through = 110;
