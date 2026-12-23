@@ -1,9 +1,9 @@
 // The small high clouds as soft tufts under -cloud-fluff (#1546), in place of the thin sheet MidLayer cuts out of a repeating texture (SkyCommon.hlsl): each cell of a grid laid along the wind aloft (_CirrusGrid, whose 360 km every cell's size divides) holds one tuft or none, its place, size, height and thickness its own by the cell's hash, gathered in patches with clear sky between and in faint rows that wander; a tuft is thin at its edge, domed above and flatter below. Three texture reads a sample, as the sheet takes.
 static const float TuftBottom = 5000.0, TuftThick = 350.0, TuftGridPeriod = 360000.0;
-static const float TuftAlong = 720.0, TuftRow = 600.0, TuftStray = 0.42;
-static const float TuftSmallest = 130.0, TuftLargest = 520.0, TuftLonger = 1.25;
+static const float TuftAlong = 480.0, TuftRow = 600.0, TuftStray = 0.45;
+static const float TuftSmallest = 90.0, TuftLargest = 430.0, TuftLonger = 1.15;
 static const float TuftClump = 5000.0, TuftGrain = 12000.0, TuftBow = 15000.0, TuftBowReach = 2400.0;
-static const float TuftWhole = 1.15, TuftTorn = 0.75, TuftFrayed = 0.7, TuftThin = 0.42, TuftPeak = 0.12, TuftBaseLit = 0.3, TuftTopLit = 0.62, TuftPatch = 40000.0, TuftPatchFrom = 0.44, TuftMelt = 0.35;
+static const float TuftWhole = 1.15, TuftTorn = 0.85, TuftFrayed = 0.9, TuftThin = 0.42, TuftPeak = 0.12, TuftBaseLit = 0.12, TuftTopLit = 0.8, TuftPatch = 40000.0, TuftPatchFrom = 0.44, TuftMelt = 0.35;
 
 float TuftHash(float2 p)
 {
@@ -37,7 +37,7 @@ float TuftField(float2 at, float up, float amount, out float thick)
             float cellAt = cell + c;
             float2 key = float2(cellAt - cells.x * floor(cellAt / cells.x), rowKey);
             float h = TuftHash(key + 0.37), k = TuftHash(key.yx + 19.1);
-            float chance = saturate(amount * 1.6) * lerp(0.4, 1.0, rowOwn) * clumped;
+            float chance = saturate(amount * 1.6) * lerp(0.2, 1.0, rowOwn) * clumped;
             if (h >= chance) continue;
             float big = frac(k * 97.1), size = lerp(TuftSmallest, TuftLargest, big * big) * grain;
             float2 stray = (float2(frac(k * 13.7), frac(k * 41.3)) - 0.5) * 2.0 * TuftStray;
@@ -65,8 +65,8 @@ float Tufts(float3 p, float3 q, float lod)
     float thick;
     float v = TuftField(float2(dot(flat, way) + _CirrusGrid.x, dot(flat, float2(-way.y, way.x)) + _CirrusGrid.y), up, amount, thick);
     if (v <= 0.02) return 0.0;
-    float torn = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 1500.0 + 0.19, lod).r;
-    float frayed = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, q / 600.0 + 0.43, lod + 0.5).r;
+    float torn = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / 1200.0 + 0.19, max(lod - 1.0, 0.0)).r;
+    float frayed = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, q / 500.0 + 0.43, max(lod - 0.5, 0.0)).r;
     v = saturate(v * TuftWhole + (torn - 0.3) * TuftTorn + (frayed - 0.5) * TuftFrayed - TuftThin);
     return v * sqrt(v) * thick * TuftPeak;
 }
