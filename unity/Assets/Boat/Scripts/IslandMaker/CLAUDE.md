@@ -36,6 +36,9 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   stop. Any place's solids for a body are `City/Grounds/PlaceSolids`, all it gives the game `City/Grounds/SmallPlace`. `IslandHomesTests`,
   `HomesLandTests`; tools `island-homes`, `homes-laid`, `home-cost`, `homes-counted <world> <island ...>` (what they cost). The study, and
   what a builder with Unity does next: `docs/design/studies/island-homes/README.md`.
+- **What is done on a place's ground** (`-trodden-ground`, off): `City/Trodden/TroddenPlaces.Of(plan)` reads any settlement's plan by its
+  pieces' names, its buildings' uses, ways and fences; `HomeVillageTrodden` the starting village's. A new piece's name wants a row there.
+  `TroddenPlacesTests` holds the worst sight's triangles; tool `trodden-ground <key>`; `../Paths/CLAUDE.md`.
 - **The starting village as made to be looked at** (2026-12-23, not yet drawn in the game): `City/HomeVillage/HomeVillageMade.Settlement(plan)`
   turns that plan into one `SettlementPlan` (ground key `home-village`): the houses `HomeVillageKit` over `HomeThatch` and `HomeInsides`,
   what stands between them `HomeVillageWorks` over `HomeParts`, the tree `HomeFlameTree`, the people by hour `HomeVillageFolk`, the walks

@@ -39,6 +39,7 @@ Boat.exe -all-new -aboard -start-hour 9
 | An island somebody lives on, 3 km off, noon: Tas, then Ras (`tools/views/near/island-homes-views.txt` stands there) | sail in to the landing, land, wait by the grown one who comes down | one thin smoke and two whale's ribs on the brow at Tas; children running to the landing inside 300 m; the hand goes up; once a visit one true thing is said, hummed, and written by the head for whoever stands within 9 m; no gap under a wall, no tree or tall grass in a yard | `-island-homes`, `-made-islands`; the words `-talk` |
 | The same village, from dusk to 21:00 | from 3 km, 400 m, 200 m, then its middle | one light first, the doors' lamps at 300 m without a pop; people on the benches and round the fire by the slow sun's hours, children in first | `-island-homes`, `-slow-sun` |
 | Nimer in world 3, or any lived-on island with cliffs | walk from the houses to the cliff's foot | the island keeps its broken rock, and none of it is in a yard or across a way | `-island-homes` with `-broken-cliffs`, `-island-plants` |
+| The ground underfoot: home's square, the near isle's green, Ras and Sus (world 4), 12:00 and 17:00 | look down at the well, the fire, a door, the landing | each told by the ground alone: soot and a black stick, mud and planks at the well, chips and rollers at the landing; no grass standing in a lane; the loose things do not pop at 18 m. No puddles: nothing tells the ground of rain yet | `-trodden-ground` |
 | Alongside the ship at her pier, noon | Debug page, "A ship by the dock"; go aboard, down, aft; then full sail | the goose on the sail; no sea through a door; the anchor at the windlass; the stone leaves the bow | `-ship-made` |
 | The ship, 18:12 and 22:00 | from astern, then in each room | four windows and three lanterns; rooms neither black nor glaring. Her 6 lights, the village's 6 and the raft's 1 burn at once here: does any go out | `-ship-made`, the lamps |
 | A great city's quay, any hour | Debug page, sail in; lie still within 150 m | the city's gift hangs aboard, once; save, load, still there | `-ship-made`, the save |
@@ -68,6 +69,7 @@ Read the cost lines with the debug panel open, at each place, with `-all-new` an
 | `VillagePeople.Update` | the village's middle at noon, and with a talk open | as `-people` alone |
 | `NearVillageShown.Update`, `NearIsleInWorld.Update` | coming in to the near isle, then walking it | 2 ms |
 | `SmallPlaceShown.Update`, `HomesInWorld.Update` | coming in to Ras, then its middle at dusk | 2 ms, but for one piece of up to 10,000 points |
+| frames a second looking down | the middle of Sus in world 4, the most laid underfoot of the places tried: 18,008 triangles in sight (home 11,432, the near isle 9,360) | as without `-trodden-ground`, less a tenth |
 | `IslandPlantsStep.Stand`, `.Trunks` | coming in to the green downs, 69,000 things | one long frame at most |
 | the start, from the click to the first frame | with and without `-all-new`, and `-all-new -not broken-cliffs` | say all three |
 

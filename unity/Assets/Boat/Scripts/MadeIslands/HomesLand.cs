@@ -218,7 +218,7 @@ public sealed class HomesLand : IMadeGround, ILaidLand, IWorkedLand
             }
             foreach (var s in laid.spots) Tread(s.at + corner, s.at + corner, s.reach + 0.2f, 0.6f);
         }
-        return new VillageGroundMap { corner = lo, texel = texel, width = wide, height = high, rgba = rgba, bare = VillageGroundMap.Trodden(lo, texel, wide, high, rgba) };
+        return TroddenGiven.To(new VillageGroundMap { corner = lo, texel = texel, width = wide, height = high, rgba = rgba, bare = VillageGroundMap.Trodden(lo, texel, wide, high, rgba) }, places, corner, ground);
     }
 
     public VillageGroundMap Trodden => trodden;

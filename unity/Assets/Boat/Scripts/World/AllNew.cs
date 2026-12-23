@@ -15,6 +15,7 @@ public static class AllNew
         new("raft-made", "the raft made a home"),
         new("ship-made", "the crew's ship as a home"),
         new("home-village-made", "the home village as made"),
+        new("trodden-ground", "the ground trodden at each well, fire, door and landing"),
         new("people", "the people"),
         new("talk", "the village speaks when a hand is raised"),
         new("made-islands", "the made islands"),

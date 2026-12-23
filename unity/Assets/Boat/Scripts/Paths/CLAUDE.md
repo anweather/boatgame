@@ -49,6 +49,15 @@ handed to it as plain data and it gives the rest; it names no island, village or
 7. **Stones and roots laid by others** (C149): `Bedded` sets one stone as a path's are set, `Root` a root hanging
    from a cut bank's lip in the earth's colour (`FineGround.Bank`); both in the same mesh.
 
+## The trodden ground of a place (`-trodden-ground`, off)
+
+What is done on a place's ground, told by the ground. `Trodden/TroddenSite` is handed the works (each well, fire, door, rack as a
+`TroddenMark`), the ways and the walls; `TroddenMap` makes one small map of them (r how trodden, g the tone: soot and mud to ash and
+scales, b fine litter, a how hollow), `Shaders/TroddenGround.hlsl` draws it with one read (`TroddenAt`, the rain a parameter),
+`TroddenBits` and `TroddenShapes` lay what is loose, in 8 m tiles drawn within 18 m. No dice: every place by a fixed hash. A new work
+is a word in `TroddenWork`, a case in the map and one in the bits. Settlements' sites: `IslandMaker/City/Trodden/`. In play only the
+starting village has one (`HomeVillageLaid.Tread`). `TroddenGroundTests`; the study `docs/design/studies/trodden-ground/README.md`.
+
 ## Gotchas
 
 - `PathKit.hlsl`'s `PathVerge` and `PathVerge.cs` must stay the same sums: change both, and the tests.

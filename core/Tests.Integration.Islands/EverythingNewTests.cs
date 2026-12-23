@@ -8,6 +8,8 @@ using UnityEngine;
 [NonParallelizable, Property("Alone", "turns the broken cliffs, the made village and the islands' own plants on for every island made while it runs, and puts its own islands' world in place")]
 public class EverythingNewTests
 {
+    const int UnderfootMost = 20000;
+
     IslandWorld before;
     System.Action asWere;
 
@@ -15,16 +17,17 @@ public class EverythingNewTests
     public void On()
     {
         var (works, ground, areas, fine, reach, stands) = (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf, IslandPlan.VillageWorksDrawnFine, IslandPlan.VillageReachOf, IslandPlan.VillageStandsOn);
-        var (made, plants, homes) = (HomeVillageLaid.Made, IslandPlantsSwitch.On, HomesLand.On);
+        var (made, plants, homes, trodden) = (HomeVillageLaid.Made, IslandPlantsSwitch.On, HomesLand.On, TroddenLook.Shown);
         asWere = () =>
         {
             (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf, IslandPlan.VillageWorksDrawnFine, IslandPlan.VillageReachOf, IslandPlan.VillageStandsOn) = (works, ground, areas, fine, reach, stands);
-            (HomeVillageLaid.Made, IslandPlantsSwitch.On, HomesLand.On) = (made, plants, homes);
+            (HomeVillageLaid.Made, IslandPlantsSwitch.On, HomesLand.On, TroddenLook.Shown) = (made, plants, homes, trodden);
         };
         before = IslandWorld.Use(new IslandWorld(new IslandOptions(homeGrown: true)));
         HomeVillageLaid.Made = true;
         HomeVillageLaid.Fill();
         IslandPlantsSwitch.On = true;
+        TroddenLook.Shown = true;
         CliffsAnswered.Fill();
         BrokenCliffsStep.Folder = Folder();
         BrokenCliffsStep.On = true;
@@ -126,6 +129,27 @@ public class EverythingNewTests
             Assert.IsFalse(cliffs != null && cliffs.Changed(at.x + homes.corner.x, at.y + homes.corner.y), $"{what} on broken ground");
         var pieces = island.Of<IslandPlantsStep.Made>().planting?.pieces;
         TestContext.Out.WriteLine($"{homes.places[0].home.name}: {cliffs?.holes ?? 0} holes, {pieces?.Count ?? 0} plants, {pieces?.Count(p => homes.Bare(p.Local)) ?? 0} on the homes' ground");
+        Assert.IsNotNull(plan.VillageGround.trodden, "the ground tells nothing");
+        LightUnderfoot(island, homes.places[0].home.name);
         if (pieces != null) Assert.IsEmpty(pieces.Where(p => p.stem > 0f && homes.Bare(p.Local)).Select(p => $"a {p.kind} at {p.at}"));
+    }
+
+    static void LightUnderfoot(RaisedIsland island, string name)
+    {
+        var tiles = island.Of<TroddenBitsStep.Made>().tiles;
+        Assert.IsNotEmpty(tiles, name);
+        int most = tiles.Max(e => tiles.Where(t => Vector2.Distance(t.middle, e.middle) < TroddenShapes.SeenTo).Sum(t => t.tris.Count / 3));
+        TestContext.Out.WriteLine($"{name}: {tiles.Count} tiles lie on the trodden ground, {most} triangles at most in sight");
+        Assert.Less(most, UnderfootMost, name);
+    }
+
+    [Test]
+    public void TheNearIslesGroundTellsWhatIsDoneThereToo()
+    {
+        var laid = new NearIsleLaid();
+        var isle = Raised(IslandPlan.MakeNearIsle(1, laid));
+        Assert.IsNotNull(isle.plan.VillageGround.trodden);
+        LightUnderfoot(isle, "the near isle");
+        LightUnderfoot(Raised(IslandPlan.Home(1)), "home");
     }
 }

@@ -2114,6 +2114,10 @@ and the sailing word follows once in brackets.
   trees, so a player reads that there is no way there. The **prevailing weather** is part of the ground its maker is
   handed (`ISettlementGround.Weather`, the way it comes from).
 
+**Trodden ground**, a **work**, a **bit**
+: A place's ground as what is done there leaves it (`-trodden-ground`): each well, fire, door, rack or landing is a **work** that marks the
+  ground about it through one small map; a **bit** is a loose thing lying there (a chip, a float, a black end, a tuft at a wall).
+
 **Path kit**, a **worn path** and a **trodden area**
 : The one module every worn path in the game is made with (C172, `Boat.Paths`; the user, 2026-12-10: "a path kit we can
   use on any path"). A **worn path** is handed to it as its middle line, its width along it, how worn it is, the ground
