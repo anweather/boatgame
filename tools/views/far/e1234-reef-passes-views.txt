@@ -1,0 +1,10 @@
+# #1234: the home's reef where its two lee streams come out, from the boat 3 m up, 600 m and 1 km off the reef's crest on the line out from the island's middle: today the reef is whole there, with -reef-passes it has a pass at each (seed 1, the places from dotnet run --project core/Experiments/E1235 -c Release -- pass-views). Take both and lay them side by side: node tools/views/views.mjs tools/views/far/e1234-reef-passes-views.txt <folder>/off, then node tools/views/views.mjs tools/views/far/e1234-reef-passes-views.txt <folder>/on --game -reef-passes. Look for the gap in the line of breakers and the pale water in it, under the valley's cleft; the close pair looks down on the pass itself.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+e1234-stream2-600m  15.5  xyz:-1568,3,1330  144  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1234-stream2-1km  15.5  xyz:-1805,3,1652  144  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1234-stream2-1km-narrow  15.5  xyz:-1805,3,1652  144  1  25  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1234-stream2-close  15.5  xyz:-1300,40,969  144  -15  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1234-stream3-600m  15.5  xyz:-2296,3,72  86  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1234-stream3-1km  15.5  xyz:-2695,3,41  86  1  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1234-stream3-1km-narrow  15.5  xyz:-2695,3,41  86  1  25  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -
+e1234-stream3-close  15.5  xyz:-1847,40,106  86  -15  60  humidity=0.3,overcast=0.2,fog=0,as=flown  -  -

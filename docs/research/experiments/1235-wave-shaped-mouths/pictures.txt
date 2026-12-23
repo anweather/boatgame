@@ -1,0 +1,37 @@
+above-spits-1.png, column 1: world 1, bamboo, 100 m across, north up, the wind's way the white line; today above, shaped below
+above-spits-1.png, column 2: world 2, downs, 100 m across, north up, the wind's way the white line; today above, shaped below
+above-spits-1.png, column 3: world 4, fungus, 100 m across, north up, the wind's way the white line; today above, shaped below
+above-spits-1.png, column 4: world 7, fungus, 100 m across, north up, the wind's way the white line; today above, shaped below
+above-spits-1.png, column 5: world 8, pines, 100 m across, north up, the wind's way the white line; today above, shaped below
+above-spits-2.png, column 1: world 9, jungle, 100 m across, north up, the wind's way the white line; today above, shaped below
+above-spits-2.png, column 2: world 10, moor, 100 m across, north up, the wind's way the white line; today above, shaped below
+above-fans.png, column 1: world 3, fungus, 100 m across, north up, the wind's way the white line; today above, shaped below
+above-fans.png, column 2: world 5, jungle, 100 m across, north up, the wind's way the white line; today above, shaped below
+above-fans.png, column 3: world 6, jungle, 100 m across, north up, the wind's way the white line; today above, shaped below
+above-fans.png, column 4: world 1, pines, 100 m across, north up, the wind's way the white line; today above, shaped below
+above-fans.png, column 5: world 2, jungle, 100 m across, north up, the wind's way the white line; today above, shaped below
+eye-300m-raft.png, row 1: world 1, bamboo, from 300 m off the mouth and 1.9 m up, 240 by 60 pixels of the 1280 by 720 picture, four times as large; today on the left, shaped on the right
+eye-300m-raft.png, row 2: world 2, downs, from 300 m off the mouth and 1.9 m up, 240 by 60 pixels of the 1280 by 720 picture, four times as large; today on the left, shaped on the right
+eye-300m-raft.png, row 3: world 4, fungus, from 300 m off the mouth and 1.9 m up, 240 by 60 pixels of the 1280 by 720 picture, four times as large; today on the left, shaped on the right
+eye-300m-raft.png, row 4: world 7, fungus, from 300 m off the mouth and 1.9 m up, 240 by 60 pixels of the 1280 by 720 picture, four times as large; today on the left, shaped on the right
+eye-300m-raft.png, row 5: world 8, pines, from 300 m off the mouth and 1.9 m up, 240 by 60 pixels of the 1280 by 720 picture, four times as large; today on the left, shaped on the right
+eye-300m-ship.png, row 1: world 1, bamboo, from 300 m off the mouth and 3.9 m up, 240 by 60 pixels of the 1280 by 720 picture, four times as large; today on the left, shaped on the right
+eye-300m-ship.png, row 2: world 2, downs, from 300 m off the mouth and 3.9 m up, 240 by 60 pixels of the 1280 by 720 picture, four times as large; today on the left, shaped on the right
+eye-300m-ship.png, row 3: world 4, fungus, from 300 m off the mouth and 3.9 m up, 240 by 60 pixels of the 1280 by 720 picture, four times as large; today on the left, shaped on the right
+eye-300m-ship.png, row 4: world 7, fungus, from 300 m off the mouth and 3.9 m up, 240 by 60 pixels of the 1280 by 720 picture, four times as large; today on the left, shaped on the right
+eye-300m-ship.png, row 5: world 8, pines, from 300 m off the mouth and 3.9 m up, 240 by 60 pixels of the 1280 by 720 picture, four times as large; today on the left, shaped on the right
+eye-300m-nest.png, row 1: world 1, bamboo, from 300 m off the mouth and 14.9 m up, 240 by 60 pixels of the 1280 by 720 picture, four times as large; today on the left, shaped on the right
+eye-300m-nest.png, row 2: world 2, downs, from 300 m off the mouth and 14.9 m up, 240 by 60 pixels of the 1280 by 720 picture, four times as large; today on the left, shaped on the right
+eye-300m-nest.png, row 3: world 4, fungus, from 300 m off the mouth and 14.9 m up, 240 by 60 pixels of the 1280 by 720 picture, four times as large; today on the left, shaped on the right
+eye-300m-nest.png, row 4: world 7, fungus, from 300 m off the mouth and 14.9 m up, 240 by 60 pixels of the 1280 by 720 picture, four times as large; today on the left, shaped on the right
+eye-300m-nest.png, row 5: world 8, pines, from 300 m off the mouth and 14.9 m up, 240 by 60 pixels of the 1280 by 720 picture, four times as large; today on the left, shaped on the right
+eye-150m-ship.png, row 1: world 1, bamboo, from 150 m off the mouth and 3.9 m up, 240 by 60 pixels of the 1280 by 720 picture, four times as large; today on the left, shaped on the right
+eye-150m-ship.png, row 2: world 2, downs, from 150 m off the mouth and 3.9 m up, 240 by 60 pixels of the 1280 by 720 picture, four times as large; today on the left, shaped on the right
+eye-150m-ship.png, row 3: world 4, fungus, from 150 m off the mouth and 3.9 m up, 240 by 60 pixels of the 1280 by 720 picture, four times as large; today on the left, shaped on the right
+eye-150m-ship.png, row 4: world 7, fungus, from 150 m off the mouth and 3.9 m up, 240 by 60 pixels of the 1280 by 720 picture, four times as large; today on the left, shaped on the right
+eye-150m-ship.png, row 5: world 8, pines, from 150 m off the mouth and 3.9 m up, 240 by 60 pixels of the 1280 by 720 picture, four times as large; today on the left, shaped on the right
+eye-75m-ship.png, row 1: world 1, bamboo, from 75 m off the mouth and 3.9 m up, 240 by 60 pixels of the 1280 by 720 picture, four times as large; today on the left, shaped on the right
+eye-75m-ship.png, row 2: world 2, downs, from 75 m off the mouth and 3.9 m up, 240 by 60 pixels of the 1280 by 720 picture, four times as large; today on the left, shaped on the right
+eye-75m-ship.png, row 3: world 4, fungus, from 75 m off the mouth and 3.9 m up, 240 by 60 pixels of the 1280 by 720 picture, four times as large; today on the left, shaped on the right
+eye-75m-ship.png, row 4: world 7, fungus, from 75 m off the mouth and 3.9 m up, 240 by 60 pixels of the 1280 by 720 picture, four times as large; today on the left, shaped on the right
+eye-75m-ship.png, row 5: world 8, pines, from 75 m off the mouth and 3.9 m up, 240 by 60 pixels of the 1280 by 720 picture, four times as large; today on the left, shaped on the right

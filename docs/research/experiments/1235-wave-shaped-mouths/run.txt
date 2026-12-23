@@ -1,0 +1,82 @@
+worlds 1 to 10: 49 made islands whose recipe wants a river (wetness 0.7 or more, peak 45 m or more), 49 given one
+mouths: 12 beaten (a spit, a bar and a pond), 36 sheltered (a fan), 1 left straight (cliffs at the mouth, no beach to move)
+  the shore faces the wind at 16 of 49; of those 4 lie behind a whole reef and 0 behind its first gap
+  with -reef-passes: 12 mouths have a pass off them; spits among them 0 without it, 3 with it; the waves' share at the mouth 0.20 to 0.57 at the middle
+    world 1 (5, 0): the reef 170 m off, facing 0.95, share 0.50: Fan to Spit
+    world 3 (-18, -5): the reef 113 m off, facing 1.00, share 0.56: Fan to Spit
+    world 10 (6, -1): the reef 38 m off, facing 1.00, share 0.72: Fan to Spit
+spits: 9 m past the mouth at the middle (6 to 14), 0.61 m high (0.41 to 0.77); the river 5 m wide
+fans: 29 m out (13 to 35)
+spits: landings 47 to 48, the landable shore 2103 to 2154 degrees, islands left with none 0; way points moved 2 on 1 islands; the river reaches the sea on 11 of 12 (today 11); ground left under the pond's level and dry 24 m2
+fans: landings 218 to 221, the landable shore 4905 to 4917 degrees, islands left with none 0; way points moved 5 on 2 islands; the river reaches the sea on 33 of 36 (today 33); ground left under the pond's level and dry 0 m2
+
+seen from 300 m off, 1280 by 720, 60 degrees (a metre is 2.1 px)
+  the raft's eye, 1.9 m up: bar 1.4 px tall (1.1 to 1.8), 67 px long; water behind it 0.48 px tall (most 13.24); pixels plainly changed 61
+    over waves 0.4 m high: bar 1.0 px tall (0.7 to 1.4), 59 px long; water behind it 0.15 px tall (most 13.24); pixels plainly changed 15
+  the ship's main deck, 3.9 m up: bar 1.6 px tall (1.2 to 1.9), 68 px long; water behind it 0.53 px tall (most 13.42); pixels plainly changed 118
+    over waves 0.4 m high: bar 1.6 px tall (1.2 to 1.9), 68 px long; water behind it 0.53 px tall (most 13.42); pixels plainly changed 118
+  the ship's wheel deck, 6.7 m up: bar 1.8 px tall (1.3 to 2.1), 68 px long; water behind it 0.65 px tall (most 13.56); pixels plainly changed 147
+    over waves 0.4 m high: bar 1.8 px tall (1.3 to 2.1), 68 px long; water behind it 0.65 px tall (most 13.56); pixels plainly changed 147
+  the crow's nest, 14.9 m up: bar 2.2 px tall (1.7 to 2.6), 70 px long; water behind it 1.00 px tall (most 14.09); pixels plainly changed 177
+    over waves 0.4 m high: bar 2.2 px tall (1.7 to 2.6), 70 px long; water behind it 1.00 px tall (most 14.09); pixels plainly changed 177
+  the ship's main deck at 150 m: bar 3.7 px tall (2.7 to 4.5), 143 px long; water behind it 1.42 px tall (most 25.56); pixels plainly changed 408
+  the ship's main deck at 75 m: bar 9.5 px tall (6.8 to 11.5), 297 px long; water behind it 3.79 px tall (most 53.11); pixels plainly changed 2259
+  2 times the size, the ship's main deck at 300 m: bar 3.4 px tall, 142 px long, water behind it 0.87 px
+  4 times the size, the ship's main deck at 300 m: bar 7.3 px tall, 295 px long, water behind it 1.65 px
+  6 times the size, the ship's main deck at 300 m: bar 10.5 px tall, 430 px long, water behind it 2.18 px
+  fans, the raft's eye: sand 1.5 px tall, 33 px across, pixels plainly changed 32
+  fans, the ship's main deck: sand 1.7 px tall, 36 px across, pixels plainly changed 43
+  fans, the ship's wheel deck: sand 1.9 px tall, 38 px across, pixels plainly changed 52
+  fans, the crow's nest: sand 2.7 px tall, 40 px across, pixels plainly changed 70
+
+world 1 (4, 2) pines, 259 m, reef None: Fan, facing -0.05, share 1.00; landings 5 to 5; mouth at world 23992, 11665, seaward 163 degrees
+world 1 (7, -1) bamboo, 469 m, reef None: Spit, facing 0.84, share 1.00, spit 9 m by 0.71 m, 1.6 px and 1.7 px; landings 5 to 5; mouth at world 41976, -5928, seaward 37 degrees
+world 1 (15, -4) fungus, 411 m, reef None: Spit, facing 0.77, share 1.00, spit 10 m by 0.61 m, 1.4 px and 1.5 px; landings 6 to 6, way points moved 2; mouth at world 89714, -24704, seaward 103 degrees
+world 1 (5, 0) jungle, 291 m, reef Barrier: Fan, facing 0.95, share 0.20; landings 16 to 16, way points moved 3; mouth at world 29233, 280, seaward 267 degrees
+world 1 (5, 0) jungle, 105 m, reef None: Fan, facing -0.84, share 1.00; landings 4 to 5; mouth at world 29887, 2425, seaward 38 degrees
+world 2 (1, 4) downs, 518 m, reef None: Spit, facing 0.81, share 1.00, spit 6 m by 0.68 m, 1.5 px and 1.7 px; landings 1 to 1; mouth at world 7337, 23117, seaward 106 degrees
+world 2 (-2, -9) jungle, 160 m, reef Fringing: Fan, facing -0.95, share 0.67; landings 1 to 2; mouth at world -11018, -52166, seaward 206 degrees
+world 2 (0, 6) pines, 77 m, reef None: Spit, facing 0.99, share 1.00, spit 10 m by 0.62 m, 1.4 px and 1.6 px; landings 4 to 4; mouth at world 84, 35919, seaward 61 degrees
+world 2 (-3, -7) cone, 204 m, reef None: Fan, facing -0.89, share 1.00; landings 17 to 16; mouth at world -18225, -43221, seaward 197 degrees
+world 2 (-2, -9) jungle, 121 m, reef Barrier: Fan, facing -0.75, share 0.20; landings 12 to 12; mouth at world -13088, -55291, seaward 266 degrees
+world 3 (-20, -5) fungus, 480 m, reef None: Fan, facing -1.00, share 1.00; landings 3 to 3; mouth at world -120033, -29998, seaward 231 degrees
+world 3 (-20, -1) jungle, 114 m, reef Barrier: Straight (cliffs at the mouth, no beach to move), facing -0.73, share 0.20; landings 2; mouth at world -119631, -8631, seaward 113 degrees
+world 3 (-18, -5) jungle, 95 m, reef Barrier: Fan, facing 0.37, share 0.20; landings 3 to 3, the river stops short of the sea, today too; mouth at world -107878, -28568, seaward 124 degrees
+world 3 (-18, -5) jungle, 143 m, reef Barrier: Fan, facing 1.00, share 0.20; landings 7 to 8; mouth at world -107956, -29173, seaward 54 degrees
+world 3 (-20, -3) jungle, 186 m, reef Barrier: Fan, facing -0.75, share 0.20; landings 15 to 14; mouth at world -120646, -17821, seaward 209 degrees
+world 4 (15, 7) moor, 401 m, reef None: Fan, facing -0.81, share 1.00; landings 3 to 3; mouth at world 90170, 41405, seaward 206 degrees
+world 4 (14, 4) fungus, 489 m, reef None: Spit, facing 0.91, share 1.00, spit 12 m by 0.61 m, 1.4 px and 1.5 px; landings 2 to 2; mouth at world 84172, 23931, seaward 274 degrees
+world 4 (19, 4) glowmoss, 255 m, reef None: Spit, facing 0.70, share 1.00, spit 7 m by 0.65 m, 1.5 px and 1.6 px; landings 5 to 5; mouth at world 114467, 24141, seaward 24 degrees
+world 4 (15, -8) fungus, 486 m, reef None: Spit, facing 0.92, share 1.00, spit 7 m by 0.74 m, 1.7 px and 1.8 px; landings 4 to 4; mouth at world 89630, -47858, seaward 68 degrees
+world 5 (-6, -10) jungle, 114 m, reef None: Fan, facing -0.16, share 1.00; landings 3 to 4, the river stops short of the sea, today too; mouth at world -35734, -57690, seaward 306 degrees
+world 5 (-11, -4) bamboo, 239 m, reef None: Fan, facing -0.41, share 1.00; landings 3 to 3; mouth at world -67585, -26527, seaward 174 degrees
+world 5 (9, 7) moor, 243 m, reef None: Fan, facing -0.32, share 1.00; landings 4 to 4; mouth at world 52832, 42806, seaward 307 degrees
+world 5 (-8, -8) jungle, 196 m, reef Fringing: Fan, facing -0.23, share 0.20; landings 2 to 2; mouth at world -46343, -49837, seaward 301 degrees
+world 5 (-9, -4) jungle, 232 m, reef None: Fan, facing -0.92, share 1.00; landings 2 to 2; mouth at world -53721, -24396, seaward 266 degrees
+world 6 (-11, -4) jungle, 346 m, reef Barrier: Fan, facing -1.00, share 0.20; landings 13 to 13; mouth at world -66471, -22647, seaward 242 degrees
+world 6 (-20, -6) jungle, 317 m, reef Barrier: Fan, facing -1.00, share 1.00; landings 20 to 20, way points moved 2, the river stops short of the sea, today too; mouth at world -120203, -35716, seaward 222 degrees
+world 6 (19, 9) glowmoss, 415 m, reef None: Fan, facing -0.83, share 1.00; landings 4 to 4; mouth at world 113313, 53486, seaward 214 degrees
+world 6 (-7, -4) jungle, 121 m, reef None: Fan, facing -0.96, share 1.00; landings 4 to 4; mouth at world -42077, -23210, seaward 262 degrees
+world 6 (18, 5) glowmoss, 660 m, reef None: Fan, facing -0.76, share 1.00; landings 6 to 6; mouth at world 107719, 30074, seaward 291 degrees
+world 7 (15, -10) fungus, 243 m, reef None: Fan, facing -0.69, share 1.00; landings 2 to 2; mouth at world 91317, -62013, seaward 271 degrees
+world 7 (15, -10) fungus, 399 m, reef None: Spit, facing 0.97, share 1.00, spit 14 m by 0.51 m, 1.2 px and 1.3 px; landings 1 to 1; mouth at world 89961, -59681, seaward 59 degrees
+world 7 (-6, -9) jungle, 645 m, reef None: Fan, facing -0.66, share 1.00; landings 5 to 5; mouth at world -36634, -54591, seaward 274 degrees
+world 7 (-4, -10) jungle, 117 m, reef None: Fan, facing -0.90, share 1.00; landings 3 to 4; mouth at world -23119, -58326, seaward 199 degrees
+world 7 (19, 7) moor, 295 m, reef None: Spit, facing 0.40, share 1.00, spit 9 m by 0.41 m, 1.6 px and 1.7 px; landings 4 to 4; mouth at world 113487, 42087, seaward 335 degrees
+world 8 (-6, 6) pines, 163 m, reef None: Spit, facing 0.97, share 1.00, spit 14 m by 0.50 m, 1.3 px and 1.4 px; landings 3 to 3; mouth at world -36154, 35632, seaward 264 degrees
+world 8 (-7, 7) pines, 221 m, reef None: Fan, facing -0.63, share 1.00; landings 3 to 3; mouth at world -42279, 42163, seaward 43 degrees
+world 8 (-11, 5) pines, 314 m, reef None: Fan, facing -0.98, share 1.00; landings 3 to 4; mouth at world -65910, 30141, seaward 60 degrees
+world 8 (-3, 4) pines, 470 m, reef None: Fan, facing -0.56, share 1.00; landings 1 to 1; mouth at world -17859, 23399, seaward 306 degrees
+world 8 (-4, 5) pines, 101 m, reef None: Fan, facing -0.10, share 1.00; landings 6 to 6; mouth at world -22360, 28863, seaward 346 degrees
+world 9 (-10, 0) jungle, 160 m, reef Barrier: Fan, facing -0.57, share 0.20; landings 9 to 9; mouth at world -61654, 1625, seaward 15 degrees
+world 9 (-11, -6) jungle, 478 m, reef Barrier: Fan, facing -0.62, share 0.20; landings 14 to 14; mouth at world -65567, -36796, seaward 173 degrees
+world 9 (-7, -10) jungle, 145 m, reef Fringing: Fan, facing -0.29, share 0.20; landings 1 to 1; mouth at world -39760, -59168, seaward 152 degrees
+world 9 (-9, -8) jungle, 183 m, reef None: Fan, facing -0.59, share 1.00; landings 6 to 6; mouth at world -52453, -47226, seaward 279 degrees
+world 9 (-9, -10) jungle, 74 m, reef None: Spit, facing 0.86, share 1.00, spit 8 m by 0.41 m, 1.1 px and 1.2 px; landings 10 to 11, the river stops short of the sea, today too; mouth at world -53063, -59109, seaward 76 degrees
+world 10 (11, 9) moor, 130 m, reef None: Fan, facing -0.30, share 1.00; landings 7 to 6; mouth at world 64518, 53828, seaward 108 degrees
+world 10 (6, -1) jungle, 214 m, reef Fringing: Fan, facing 1.00, share 0.20; landings 4 to 4; mouth at world 36416, -6379, seaward 250 degrees
+world 10 (15, 3) pines, 293 m, reef None: Fan, facing -0.95, share 1.00; landings 4 to 4; mouth at world 89666, 17841, seaward 269 degrees
+world 10 (7, 9) moor, 444 m, reef None: Fan, facing 0.06, share 1.00; landings 3 to 3; mouth at world 40889, 53218, seaward 274 degrees
+world 10 (9, 6) moor, 207 m, reef None: Spit, facing 0.35, share 1.00, spit 8 m by 0.77 m, 1.8 px and 1.9 px; landings 2 to 2; mouth at world 54430, 36546, seaward 319 degrees
+
+time, 12 islands: the heights of a 241 x 241 grid 53.5 ms an island today, 64.4 ms with the mouth shaped; planning the mouth 0.27 ms
