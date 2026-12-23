@@ -148,11 +148,12 @@ public class FjordTownKitTests
     [Test]
     public void TheWholeTownIsUnderItsBarAtEachDistance()
     {
+        var drawn = TestGrounds.Of(FjordTown.Key);
         (int whole, int rooms, int turf, int bare) near = default;
         int plain = 0, far = 0;
         foreach (var (name, part) in parts)
         {
-            (int whole, int rooms, int turf, int bare) At(KitLevel level) => Counted(KitMesh.LaidAs(level, () => QuarterPieces.Village(part, Ground)));
+            (int whole, int rooms, int turf, int bare) At(KitLevel level) => Counted(KitMesh.LaidAs(level, () => QuarterPieces.Village(part, drawn.Height)));
             var w = At(QuarterPieces.Near);
             int p = At(QuarterPieces.Middle).whole, f = At(QuarterPieces.Skyline).whole;
             TestContext.Out?.WriteLine($"{name}: whole {w.whole}, its rooms {w.rooms}, its turf {w.turf} ({w.bare} past the blades), plain {p}, far {f}");

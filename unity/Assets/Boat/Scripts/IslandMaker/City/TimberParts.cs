@@ -133,7 +133,7 @@ public static class TimberParts
             f.Box(r, look, x + 0.003f, x1 - 0.003f, y, top, -proud, Thick - 0.03f);
             x = x1;
         }
-        }
+    }
 
     public static void Corners(KitRecipe r, TimberFace[] faces, string look, float foot, float eaves)
     {
@@ -151,7 +151,7 @@ public static class TimberParts
             f.Box(r, look, -CornerProud, CornerWide, foot, eaves, -CornerProud, 0.03f);
             f.Box(r, look, f.length - CornerWide, f.length + CornerProud, foot, eaves, -CornerProud, 0.03f);
         }
-        }
+    }
 
     public static void Band(KitRecipe r, TimberFace f, string look, float y, float high, float proud = 0.075f, float past = 0.06f, TimberHole? cut = null)
     {
@@ -164,7 +164,7 @@ public static class TimberParts
     {
         r.Begin(KitPart.Beam, look);
         foreach (var (a, b) in Clear(-past, f.length + past, y, y + high, cut is { } hole ? new[] { hole } : System.Array.Empty<TimberHole>())) f.Box(r, look, a, b, y, y + high, -proud, 0.03f);
-        }
+    }
 
     public static void Window(KitRecipe r, TimberFace f, TimberHole h, string trim, int across = 2, int up = 3)
     {
@@ -192,7 +192,7 @@ public static class TimberParts
             f.Box(r, trim, h.x, h.Right, y - Glazing * 0.5f, y + Glazing * 0.5f, GlassIn - 0.03f, GlassIn);
         }
         CasedFine(r, f, h, trim, true);
-        }
+    }
 
     public static void Cased(KitRecipe r, TimberFace f, TimberHole h, string trim, bool sill)
     {
@@ -209,7 +209,7 @@ public static class TimberParts
         f.Box(r, trim, h.Right, h.Right + Casing, h.y, h.Top, -CasingProud, 0.02f);
         f.Box(r, trim, h.x - Casing - 0.04f, h.Right + Casing + 0.04f, h.Top, h.Top + Casing * 1.15f, -CasingProud - 0.025f, 0.02f);
         if (sill) f.Box(r, trim, h.x - Casing - 0.04f, h.Right + Casing + 0.04f, h.y - Casing * 0.7f, h.y, -CasingProud - 0.04f, 0.02f);
-        }
+    }
 
     public static void Hatch(KitRecipe r, TimberFace f, TimberHole h, string look, string trim, int leaves = 2)
     {
@@ -234,7 +234,7 @@ public static class TimberParts
                 f.Box(r, CityLooks.Tarred, Mathf.Min(hinge, hinge + into * (b - a) * 0.7f), Mathf.Max(hinge, hinge + into * (b - a) * 0.7f), y, y + 0.05f, -0.03f, -0.01f);
         }
         CasedFine(r, f, h, trim, false);
-        }
+    }
 
     public static KitRecipe Leaf(string look, float wide, float high, int seed)
     {
@@ -295,7 +295,7 @@ public static class TimberParts
                 f.Box(r, Stones[Mathf.Min(3, (int)(4f * U(seed, n, 3125)))], x + 0.008f, next - 0.008f, y0 + j * each + (j > 0 ? 0.006f + sag : 0f), y0 + (j + 1) * each + (j < rows - 1 ? sag : -0.004f), -outBy, thick + (thick > 0.4f ? proud * (U(seed, n, 3127) - 0.4f) : 0f), 2f * tip, j > 0 && j < rows - 1 ? tip : 0f);
                 x = next;
             }
-        }
+    }
 
     public static void Logs(KitRecipe r, float x0, float z0, float x1, float z1, float foot, float top, string look, IReadOnlyList<TimberHole> front, int seed)
     {
@@ -327,7 +327,7 @@ public static class TimberParts
                 foreach (var (a, b) in Clear(-past, f.length + past, y, y + d, side == 0 ? front : none))
                     r.Add(SolidShape.Smooth, look, f.At((a + b) * 0.5f, y + d * 0.5f, Thick * 0.5f), new Vector3(d, b - a, Mathf.Min(d, 0.24f)), f.turn * Quaternion.Euler(0f, 0f, 90f));
             }
-        }
+    }
 
     public static void Roof(KitRecipe r, string look, string trim, float x0, float z0, float x1, float z1, float eaves, float rise, bool ridgeAlongZ, int seed, float vergeLow = Verge, float vergeHigh = Verge, float eave = Eave)
     {
@@ -391,7 +391,7 @@ public static class TimberParts
             }
             Lay(look == CityLooks.Slate ? CityLooks.Damp : look, -0.02f, run + 0.02f, -0.06f, 0.2f, UnderRoof + 0.04f, UnderRoof + 0.08f);
         }
-        }
+    }
 
     public static string FarLook(string roof) => roof == CityLooks.Turf ? CityLooks.FarTurf : roof;
 
@@ -449,5 +449,5 @@ public static class TimberParts
         foreach (float sx in new[] { -1f, 1f })
             foreach (float sz in new[] { -1f, 1f })
                 r.Box(CityLooks.Dulled, new Vector3(x + sx * (wide * 0.5f - 0.06f) - 0.06f, to + 0.06f, z + sz * (deep * 0.5f - 0.06f) - 0.06f), new Vector3(x + sx * (wide * 0.5f - 0.06f) + 0.06f, to + 0.28f, z + sz * (deep * 0.5f - 0.06f) + 0.06f));
-        }
+    }
 }

@@ -2,8 +2,9 @@
 
 Drawn from the plan's own buildings by `FjordTownKit` and `FjordTownSteads` (`unity/Assets/Boat/Scripts/IslandMaker/City/`), pictured
 by the kit bench with no Unity (`tools/kit-bench/README.md`). One sheet a kind in `kinds/`: a corner at eye height beside a
-1.8 m figure, the four sides, four of the plan's own. The town with them in it: `street.jpg`, `back-street.jpg`,
-`from-the-water.jpg` and `quay.jpg` here. Each kind against the guide (`guide.md`), line by line:
+1.8 m figure, the four sides, up to four of the plan's own. The town with them in it: `street.jpg`, `street-houses.jpg`,
+`back-street.jpg`, `back-yards.jpg`, `market.jpg`, `quay.jpg`, `quay-goods.jpg`, `evening-quay.jpg`, `cargo-boat.jpg`,
+`fish-racks.jpg`, `farm.jpg`, `mill.jpg`, `from-the-water.jpg` and `town-from-300m.jpg` here. Each kind against the guide (`guide.md`), line by line:
 
 ## 1. The wharf store (12; `kinds/wharf-store.jpg`)
 
@@ -63,7 +64,7 @@ Ours: stone steps that stop a hand short of the wall, so mice cannot cross.
 | dry-stone side walls and a timber roof frame | yes, with standing boards in both gables |
 | turf or slate roofs; tarred or grey | yes |
 
-Ours: rollers before the door. No boat lies in it yet.
+Ours: rollers before the door. A rowing boat lies in some, to one side of the way in; others are drawn up between the slips.
 
 ## 6. The cottage (9; `kinds/cottage.jpg`)
 
@@ -117,8 +118,8 @@ Everything the town lays (the village beside it apart), in triangles, before its
 
 | Level | Before | After | Of which |
 |---|---|---|---|
-| whole, to 160 m | 1,334,000 | 1,387,000 | houses 1,033,000, walls and fences 158,000, quay, boats and things 196,000 |
-| its rooms, near a door | 304,000 | 303,000 | |
+| whole, to 160 m | 1,334,000 | 1,337,000 | houses 982,000, walls and fences 158,000, quay, boats and things 196,000 |
+| its rooms, near a door | 304,000 | 304,000 | |
 | turf with its blades, to 70 m | 3,377,000 | 368,000 | a surface, blades along the eaves, the ridge and the verges only |
 | turf past its blades, to 160 m | 1,015,000 | 223,000 | |
 | plain, 160 to 520 m | 821,000 | 126,000 | houses 98,000, walls 20,000, the rest 9,000 |

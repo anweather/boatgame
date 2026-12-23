@@ -20,7 +20,7 @@ building, way, wall, opening and earthwork. The guide it follows: `guide.md`.
 
 ## The town in plain words
 
-A trading and fishing town of **487 people in 99 households, 111 buildings**, on the fjord ground's delta west and
+A trading and fishing town of **481 people in 99 households, 111 buildings**, on the fjord ground's delta west and
 north of the fishing village and across the river from it, which it leaves exactly as it is (its 39 buildings) and
 joins by a timber bridge onto the village's shore lane. The town proper spans about 265 by 350 m (x 279..543,
 z 519..869); the mill stands apart on the fall's fan 175 m south across the water.
@@ -89,6 +89,11 @@ its way passes.
    and every way but the mill's (come to by boat) is walked to from the quay. The stores' paints are given out row by row,
    so the front has red, ochre, white and bare boards side by side.
 
+6. **The town lived in (2026-12-23, `kinds.md`).** The church's west tower; every building of the town of its own kind; doors
+   aside of the middle, porches, houses set back or a few degrees askew, red the commonest paint; and the things out of doors
+   (`FjordTownLife`): a cargo boat and rowing boats at the quay, fish racks, nets, hay, six stalls, goods, washing, firewood.
+   One street barn had no room for its ramp to run out and is a woodshed now.
+
 ## Critique against the bar
 
 - From the water the wharf should read as the town: twelve stores 2 and 3 storeys, gable on, staggered with the bank,
@@ -97,9 +102,9 @@ its way passes.
 - The street is a single row each side; real towns of this size had a few lanes off it (*veiter*) to the river. A
   next round could cut two lanes east to a river path with boathouses on the river.
 - The back street's cottages and the shore cottages are near alike in size; their difference is turn, paint and roof.
-- 487 people is the low end of 400 to 1,500; the holm's south end is too narrow for back houses, and the plain north
+- 481 people is the low end of 400 to 1,500; the holm's south end is too narrow for back houses, and the plain north
   of z 880 (past the ground's grid) was left alone.
-- Left for later: mooring posts and boats on the river at the quay; the steps' and bridges' own shapes; a well or
+- Left for later: the steps' own shapes; a well or
   spring on the street; the scree's second cone (north of the church) is unused.
 
 ## The earthworks the PC's earthwork (C144) must make
@@ -119,16 +124,17 @@ its way passes.
 ## What the PC must do to draw it on the fjord test ground
 
 The plan and its drawing are plain C# in the core, on the one settlement plan (`FjordTown.Settlement`, ground key **`fjord-town`**
-in `TestGrounds`): the fjord village as it is and the town beside it, its pads and terrace treads levelled, five kinds of
-building from their own recipes (`kinds.md`), the rest from the villages' pieces, its walls, fences, gates, racks, quay, cranes,
+in `TestGrounds`): the fjord village as it is and the town beside it, its pads and terrace treads levelled, eleven kinds
+of building from their own recipes (`kinds.md`), its boats, racks, stalls and yard things, its walls, fences, gates, racks, quay, cranes,
 bridges and well. Its trees are cleared from the ways and walls (`ClearedGround`), and its test ground is drawn to 900 m, not
 800: 44 of its buildings stand north of 800 m, where the fjord's heights hold (the fjord island keeps them to 910 m) but no
 stones, tufts or trees are scattered yet.
 
-1. Pull `feature/1028-fjord-town` with the Editor closed, open it and `node tools/make/compile.mjs build`.
+1. Pull `feature/1028-fjord-town-b` with the Editor closed, open it and `node tools/make/compile.mjs build`.
 2. `node tools/measure/city/ground.mjs <folder> --biome fjord-town` (views in `tools/measure/city/ground-views-fjord-town.txt`;
    `--film` for the walk), noon and golden hour, beside `street.jpg`, `from-the-water.jpg` and `quay.jpg` here.
-3. Look first at what no picture here could judge: the three board paints on the game's own light (white reads pale grey on the
-   bench), the ground and its edge at 900 m, the turf on gables that face the street, and whether doors, floors and the quay's
+3. Look first at what no picture here could judge: the three board paints on the game's own light (the white was made
+   lighter for the bench), the ground and its edge at 900 m, the turf on gables that face the street, and whether doors, floors and the quay's
    deck can be walked.
-4. Give it its distance levels and count it against D53's bars (150,000 triangles, 100 draws whole).
+4. Count its draws and triangles in view, near and at each distance: its shapes are 126,000 triangles plain and 8,100 far
+   (`kinds.md`), its whole ones 1.34 million, which the drawer's cells must cut to D53's 150,000 near by; draws are not counted.
