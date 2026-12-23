@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace></RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../World/World.csproj" />
+    <Compile Include="../E1509/TideTrial.cs" Link="E1509/%(Filename)%(Extension)" />
+    <Compile Include="../E1509/RingScan.cs" Link="E1509/%(Filename)%(Extension)" />
+    <Compile Include="../E1509/Islands.cs" Link="E1509/%(Filename)%(Extension)" />
+    <Compile Include="../E1509/Png.cs" Link="E1509/%(Filename)%(Extension)" />
+    <Compile Include="../E1509/Font.cs" Link="E1509/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

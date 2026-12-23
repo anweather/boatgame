@@ -13,6 +13,7 @@
   lesson. TED-Ed's is by far the best received (2.2M views, 50k likes), from a channel no note has read; the
   museum's is from people who teach the star compass for a living. Guthlac's 31-minute history (154k) and the
   wave and island videos are kept for later `world` runs.
+- **Tags:** cloud-light, island-clouds, star-compass, sun-and-pole-star, swell-reading, land-signs
 
 ## What it teaches
 

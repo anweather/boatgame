@@ -1,0 +1,33 @@
+The helm's eye: ShipPlan.HelmEye 3.82 m over the ship's origin (taken as the waterline); field of view 60 degrees (Settings.FovDefault, vertical)
+
+The wash-up's clock (WashUp: SignFrom 45 s, LostAfter 90 s, a boat within 60 m stops it):
+    0 s adrift: weariness 0.00
+   45 s adrift: weariness 0.00
+   70 s adrift: weariness 0.56
+   85 s adrift: weariness 0.89
+   90 s adrift: weariness 1.00
+
+Each cue's size on the screen, fresh -> spent, in pixels (screen heights 720 and 1080):
+  head over the water (m), 0.25 -> 0.10:
+    at  60 m:   720p   2.6 ->   1.0 px  1080p   3.9 ->   1.6 px
+    at 100 m:   720p   1.6 ->   0.6 px  1080p   2.3 ->   0.9 px
+    at 150 m:   720p   1.0 ->   0.4 px  1080p   1.6 ->   0.6 px
+  arm raised over the water (m), 0.00 -> 0.92:
+    at  60 m:   720p   0.0 ->   9.6 px  1080p   0.0 ->  14.3 px
+    at 100 m:   720p   0.0 ->   5.7 px  1080p   0.0 ->   8.6 px
+    at 150 m:   720p   0.0 ->   3.8 px  1080p   0.0 ->   5.7 px
+  a stroke's splash, across (m), 0.60 -> 0.30:
+    at  60 m:   720p   6.2 ->   3.1 px  1080p   9.4 ->   4.7 px
+    at 100 m:   720p   3.7 ->   1.9 px  1080p   5.6 ->   2.8 px
+    at 150 m:   720p   2.5 ->   1.2 px  1080p   3.7 ->   1.9 px
+
+The share of a swell's time the head (fresh 0.25 m over the water, spent 0.10 m) is hidden behind the waves between, the swell 120 m long along the line of sight:
+  swell 1.0 m high,  60 m off: fresh    0%, spent    0%; the raised arm    0%
+  swell 1.0 m high, 100 m off: fresh    0%, spent    0%; the raised arm    0%
+  swell 1.0 m high, 150 m off: fresh    0%, spent    0%; the raised arm    0%
+  swell 2.0 m high,  60 m off: fresh    0%, spent    0%; the raised arm    0%
+  swell 2.0 m high, 100 m off: fresh    0%, spent   19%; the raised arm    0%
+  swell 2.0 m high, 150 m off: fresh   32%, spent   40%; the raised arm    0%
+  swell 3.0 m high,  60 m off: fresh    0%, spent   11%; the raised arm    0%
+  swell 3.0 m high, 100 m off: fresh   36%, spent   41%; the raised arm   16%
+  swell 3.0 m high, 150 m off: fresh   52%, spent   57%; the raised arm   35%

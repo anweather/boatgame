@@ -6,6 +6,7 @@ import path from 'node:path';
 import { builtHere, here, root } from '../lib/machine.mjs';
 import { releaseGuards, stampName, versionIn } from '../lib/release-guards.mjs';
 import * as updates from '../lib/updates.mjs';
+import { releaseLines, readRows as owedPrototypes } from '../work/prototypes.mjs';
 
 const usage = `node tools/make/release.mjs [alpha] [--channel stable|nightly] [--dry-run [--feed <folder>]] [--build <folder>] [--version <v>]
   alpha                    tag v0.0.1-alpha, Boat-0.0.1-alpha-windows.zip, a pre-release (stable: the release a player's copy takes)
@@ -40,6 +41,7 @@ const version = flag('--version') ?? (channel === 'nightly' ? updates.nightlyVer
 const name = version + (stage ? `-${stage}` : '');
 const rehearsal = dryRun && args.includes('--feed');
 const feedFolder = rehearsal ? path.resolve(flag('--feed') ?? stop('--dry-run --feed needs a folder')) : null;
+if (!rehearsal) for (const l of releaseLines(owedPrototypes(root))) console.log(l);
 if (!rehearsal) {
   const tag = channel === 'stable' ? `v${name}` : null;
   const checked = releaseGuards({ repo: root, build, channel, version, stampVersion: channel === 'nightly' ? gameVersion : version, tag, online: !dryRun });

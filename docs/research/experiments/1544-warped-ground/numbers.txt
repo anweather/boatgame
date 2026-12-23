@@ -1,0 +1,24 @@
+536936432 at (-723.62, -5907.08), reach 438 m, Cloud jungle (jungle), Small Dome, 132 m x1.5, peak 96 m, 4 beaches, cliffs 0.28, reef None: ground digest 6564088140505918369UL
+536936432 Cells: 45481 points in the shore and beach band unmoved; 1311 of 1354 inland points moved by over 0.5 m, the most 33.0 m
+536936432 Cells: the same recipe fitted True; its checks pass; the ways laid before on the pushed ground: 181 m steeper than a walk; laid again on it: 6 ways 2090 m long, 13 steps, 1 m steeper than a walk, 1 m of those off its steps, 10 legs over their grade
+536936432 Cloud jungle (jungle), Small Dome, 132 m x1.5, peak 96 m, 4 beaches, cliffs 0.28, reef None, high ground's slope turning between points 4 m apart and its mean bend (|laplacian|, 1/m): off: turn 13.0 deg, bend 0.113; Smooth: turn 13.9 deg, bend 0.141; Cells: turn 13.1 deg, bend 0.128
+536936432 off: 5 ways 1816 m long, 23 steps, 0 m of them steeper than a walk (0.6), 0 m of those off its steps, 11 legs over their grade
+536936432 Smooth: 45481 points in the shore and beach band unmoved; 1321 of 1354 inland points moved by over 0.5 m, the most 41.7 m
+536936432 Smooth: the same recipe fitted True; its checks pass; the ways laid before on the pushed ground: 97 m steeper than a walk; laid again on it: 7 ways 1726 m long, 12 steps, 3 m steeper than a walk, 3 m of those off its steps, 9 legs over their grade
+537067520 at (6171.80, 459.24), reach 507 m, Cloud jungle (jungle), Small Ridge, 123 m x1.6, peak 86 m, 2 beaches, cliffs 0.47, reef Barrier: ground digest 11221417432351527313UL
+537067520 Cells: 61943 points in the shore and beach band unmoved; 1025 of 1042 inland points moved by over 0.5 m, the most 31.1 m
+537067520 Cells: the same recipe fitted True; its checks pass; the ways laid before on the pushed ground: 29 m steeper than a walk; laid again on it: 2 ways 461 m long, 29 steps, 20 m steeper than a walk, 0 m of those off its steps, 22 legs over their grade
+537067520 Cloud jungle (jungle), Small Ridge, 123 m x1.6, peak 86 m, 2 beaches, cliffs 0.47, reef Barrier, high ground's slope turning between points 4 m apart and its mean bend (|laplacian|, 1/m): off: turn 7.2 deg, bend 0.048; Smooth: turn 8.6 deg, bend 0.067; Cells: turn 9.2 deg, bend 0.070
+537067520 off: 2 ways 888 m long, 35 steps, 15 m of them steeper than a walk (0.6), 0 m of those off its steps, 29 legs over their grade
+537067520 Smooth: 61943 points in the shore and beach band unmoved; 1031 of 1042 inland points moved by over 0.5 m, the most 33.4 m
+537067520 Smooth: the same recipe fitted True; its checks pass; the ways laid before on the pushed ground: 44 m steeper than a walk; laid again on it: 2 ways 638 m long, 34 steps, 18 m steeper than a walk, 0 m of those off its steps, 25 legs over their grade
+537460770 at (22579.51, 9742.28), reach 645 m, Pine fells (pines), Medium Dome, 282 m x1.4, peak 88 m, 2 beaches, cliffs 0.56, reef None: ground digest 6881617974059393821UL
+537460770 Cells: 87274 points in the shore and beach band unmoved; 12000 of 12725 inland points moved by over 0.5 m, the most 26.1 m
+537460770 Cells: the same recipe fitted True; its checks pass; the ways laid before on the pushed ground: 66 m steeper than a walk; laid again on it: 11 ways 2459 m long, 120 steps, 80 m steeper than a walk, 15 m of those off its steps, 62 legs over their grade
+537460770 off: 11 ways 2249 m long, 134 steps, 45 m of them steeper than a walk (0.6), 5 m of those off its steps, 74 legs over their grade
+537460770 Pine fells (pines), Medium Dome, 282 m x1.4, peak 88 m, 2 beaches, cliffs 0.56, reef None, high ground's slope turning between points 4 m apart and its mean bend (|laplacian|, 1/m): off: turn 7.7 deg, bend 0.024; Smooth: turn 8.6 deg, bend 0.026; Cells: turn 8.7 deg, bend 0.032
+537460770 Smooth: 87274 points in the shore and beach band unmoved; 12116 of 12725 inland points moved by over 0.5 m, the most 23.6 m
+537460770 Smooth: the same recipe fitted True; its checks pass; the ways laid before on the pushed ground: 55 m steeper than a walk; laid again on it: 12 ways 2755 m long, 155 steps, 48 m steeper than a walk, 3 m of those off its steps, 90 legs over their grade
+Cells: the push 32.2 m on average, 56.6 m at most; another seed pushes 1597 of 1600 points another way
+Smooth: the push 25.1 m on average, 56.6 m at most; another seed pushes 1600 of 1600 points another way
+the three islands made and settled, the best of 8: off 756 ms, smooth 844 ms (+11.6%), cells 812 ms (+7.4%); their bare ground read every 4 m four times: off 300 ms, smooth 313 ms (+4.3%), cells 309 ms (+3.0%)

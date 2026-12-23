@@ -108,6 +108,7 @@ Scripts/LandPlan/HomeLane.cs     shared
 Scripts/LandPlan/WeatherSteering.cs shared
 Scripts/Land/Islands.cs           middle
 Scripts/Far/IWorldShape.cs       far
+Scripts/Sky/BoltShape.cs         sky
 Scripts/Sky/Lightning.cs         sky
 Scripts/Sky/NightStars.cs        sky
 Scripts/Land/PalmStand.cs         middle

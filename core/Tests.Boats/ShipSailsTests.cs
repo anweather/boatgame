@@ -84,8 +84,7 @@ public class ShipSailsTests
         }
     }
 
-    [Test]
-    [Category("Long")]
+    [Test, Category("Long"), Parallelizable(ParallelScope.Self)]
     public void AWheelHeldAtItsBalanceHoldsHerOnEveryWindSheSailsAcrossOrOff()
     {
         var jobs = new List<System.Threading.Tasks.Task<QuickRun.Hold>>();
@@ -106,8 +105,7 @@ public class ShipSailsTests
         }
     }
 
-    [Test]
-    [Category("Long")]
+    [Test, Category("Long"), Parallelizable(ParallelScope.Self)]
     public void HardOverAtTenKnotsSheTurnsInFiveOfHerLengths()
     {
         var t = QuickRun.ShipTurns(BoatDesign.Ship, QuickRun.TurnWind, "mfa", 90f, QuickRun.TurnSet);

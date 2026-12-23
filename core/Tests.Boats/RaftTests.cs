@@ -196,7 +196,7 @@ public class RaftTests
         Assert.Less(heel, 1f);
     }
 
-    static (float speed, float atMinute, float heel, float sideways) BeforeTheWind(float level)
+    static (float speed, float heel, string line) BeforeTheWind(float level)
     {
         var along = new Vector3(0f, 0f, 1f);
         var sea = Sea(level, new Vector2(along.x, along.z), out var weather);
@@ -231,25 +231,25 @@ public class RaftTests
         float made = Vector3.Dot(boat.body.position - from, along) / 45f;
         var v = boat.body.velocity;
         v.y = 0f;
-        TestContext.Out?.WriteLine($"wind level {level} ({weather.Wind.magnitude:0.0} m/s), sea {sea.waves.SignificantHeight:0.00} m: {made:0.000} m/s before the wind from 15 s to 60 s, {v.magnitude:0.000} m/s at a minute, heeled to {heel:0.0} deg, {sideways:0.0} m off the line, sheet {boat.step.Sail.sheet:0} deg, sail's push {boat.step.Sail.Force.magnitude:0} N, the mast at {boat.step.MastStrain:0.00} of its strength");
-        return (made, v.magnitude, heel, sideways);
+        string line = $"wind level {level} ({weather.Wind.magnitude:0.0} m/s), sea {sea.waves.SignificantHeight:0.00} m: {made:0.000} m/s before the wind from 15 s to 60 s, {v.magnitude:0.000} m/s at a minute, heeled to {heel:0.0} deg, {sideways:0.0} m off the line, sheet {boat.step.Sail.sheet:0} deg, sail's push {boat.step.Sail.Force.magnitude:0} N, the mast at {boat.step.MastStrain:0.00} of its strength";
+        return (made, heel, line);
     }
 
-    [Test]
-    [Category("Long")]
+    [Test, Category("Long"), Parallelizable(ParallelScope.Self)]
     public void UnderSailBeforeAWindLevelOneTheRaftMakesTheScriptedRunsSpeed()
     {
-        var (speed, _, heel, _) = BeforeTheWind(1f);
+        var (speed, heel, line) = BeforeTheWind(1f);
+        TestContext.Out?.WriteLine(line);
         Assert.AreEqual(1.91f, speed, 1.91f * 0.15f, "the core's own since B362, twice swell.mjs's 1.09 m/s with no swell after B112 (not measured again in Unity), within 15%");
         Assert.Less(heel, 10f);
     }
 
-    [Test]
-    [Category("Long")]
+    [Test, Category("Long"), Parallelizable(ParallelScope.Self)]
     public void UnderSailBeforeAWindLevelTwoTheRaftIsFaster()
     {
-        var (one, _, _, _) = BeforeTheWind(1f);
-        var (two, _, _, _) = BeforeTheWind(2f);
+        var runs = SideBySide.Each(new[] { 1f, 2f }, BeforeTheWind);
+        foreach (var r in runs) TestContext.Out?.WriteLine(r.line);
+        float one = runs[0].speed, two = runs[1].speed;
         Assert.Greater(two, one * 1.3f);
         Assert.Less(two, 4f);
     }

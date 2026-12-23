@@ -44,8 +44,7 @@ public class ShipOarsTests
         TestContext.Out?.WriteLine($"from a standstill, one player: {ahead.Force.z:0} N ahead, {turning.Torque.y:0} N m turning");
     }
 
-    [Test]
-    [Category("Long")]
+    [Test, Category("Long"), Parallelizable(ParallelScope.Self)]
     public void OnePlayerAtTheStationRowsHerWithHerWholeComplementAndASecondAddsNothing()
     {
         var speeds = Enumerable.Range(1, 2).Select(n => System.Threading.Tasks.Task.Factory.StartNew(() => QuickRun.ShipRowedInACalm(BoatDesign.Ship, n), System.Threading.Tasks.TaskCreationOptions.LongRunning)).ToArray();
@@ -56,29 +55,29 @@ public class ShipOarsTests
 
     public const float CalmKnots = 6.27f, FreshKnots = 2f, RaftRowed = 4.789f, CanoeRowed = 8.960f;
 
-    [Test]
-    [Category("Long")]
+    [Test, Category("Long"), Parallelizable(ParallelScope.Self)]
     public void TheRaftsAndTheCanoesRowingIsAsItWas()
     {
-        var raft = QuickRun.RowedInACalm(BoatDesign.Raft);
-        var canoe = QuickRun.RowedInACalm(BoatDesign.Canoe);
+        var rowed = SideBySide.Each(new[] { BoatDesign.Raft, BoatDesign.Canoe }, QuickRun.RowedInACalm);
+        var (raft, canoe) = (rowed[0], rowed[1]);
         TestContext.Out?.WriteLine(raft.line);
         TestContext.Out?.WriteLine(canoe.line);
         Assert.That(raft.knots, Is.EqualTo(RaftRowed).Within(0.005f), "the raft");
         Assert.That(canoe.knots, Is.EqualTo(CanoeRowed).Within(0.005f), "the canoe");
     }
 
-    [Test]
-    [Category("Long")]
+    [Test, Category("Long"), Parallelizable(ParallelScope.Self)]
     public void SheTurnsAndStopsByOarsAndMakesWayIntoTheWind()
     {
         int crew = QuickRun.ShipCrew;
-        var turn = QuickRun.ShipTurnedByOars(BoatDesign.Ship, crew);
-        var stop = QuickRun.ShipStoppedByOars(BoatDesign.Ship, players: crew);
-        var upwind = QuickRun.ShipRowedIntoTheWind(BoatDesign.Ship, 0f, players: crew);
-        var close = QuickRun.ShipRowedIntoTheWind(BoatDesign.Ship, 40f, players: crew);
-        var swell = QuickRun.ShipRowedInASwell(BoatDesign.Ship, 90f, players: crew);
-        foreach (var r in new[] { turn, stop, upwind, close, swell }) TestContext.Out?.WriteLine(r.line);
+        var runs = SideBySide.Runs(
+            () => QuickRun.ShipTurnedByOars(BoatDesign.Ship, crew),
+            () => QuickRun.ShipStoppedByOars(BoatDesign.Ship, players: crew),
+            () => QuickRun.ShipRowedIntoTheWind(BoatDesign.Ship, 0f, players: crew),
+            () => QuickRun.ShipRowedIntoTheWind(BoatDesign.Ship, 40f, players: crew),
+            () => QuickRun.ShipRowedInASwell(BoatDesign.Ship, 90f, players: crew));
+        var (turn, stop, upwind, close, swell) = (runs[0], runs[1], runs[2], runs[3], runs[4]);
+        foreach (var r in runs) TestContext.Out?.WriteLine(r.line);
         Assert.Greater(turn.turnTime, 0f, "round");
         Assert.LessOrEqual(turn.turnWidth, 2f * ShipPlan.Length, "within two of her lengths");
         Assert.Less(stop.stopTime, 60f, "stopped within a minute");
@@ -137,14 +136,15 @@ public class ShipOarsTests
         Assert.That(Mathf.Abs(rudder.Torque.y) / oars, Is.InRange(0.9f, 1.1f));
     }
 
-    [Test]
-    [Category("Long")]
+    [Test, Category("Long"), Parallelizable(ParallelScope.Self)]
     public void ASecondPlayerAddsNothingIntoAFreshWindAndOneTurnsHerByTheWheel()
     {
-        var one = QuickRun.ShipRowedIntoTheWind(BoatDesign.Ship, 0f, 2f, 1);
-        var two = QuickRun.ShipRowedIntoTheWind(BoatDesign.Ship, 0f, 2f, 2);
-        var turn = QuickRun.ShipTurnedByOarsAndWheel(BoatDesign.Ship);
-        foreach (var r in new[] { one, two, turn }) TestContext.Out?.WriteLine(r.line);
+        var runs = SideBySide.Runs(
+            () => QuickRun.ShipRowedIntoTheWind(BoatDesign.Ship, 0f, 2f, 1),
+            () => QuickRun.ShipRowedIntoTheWind(BoatDesign.Ship, 0f, 2f, 2),
+            () => QuickRun.ShipTurnedByOarsAndWheel(BoatDesign.Ship));
+        var (one, two, turn) = (runs[0], runs[1], runs[2]);
+        foreach (var r in runs) TestContext.Out?.WriteLine(r.line);
         Assert.That(two.knots, Is.EqualTo(one.knots).Within(0.05f), "a second player into the wind adds nothing");
         Assert.Greater(turn.turnTime, 0f, "round by the wheel");
         Assert.LessOrEqual(turn.turnWidth, 2f * ShipPlan.Length, "within two of her lengths");

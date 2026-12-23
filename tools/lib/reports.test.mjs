@@ -448,6 +448,18 @@ test('pennant: moments with the two players far apart are left out, each feeling
   assert.match(r.lines[0], /2 with the players over 250 m apart left out/);
 });
 
+test('pennant: with the players apart at every moment, it fails by name, not by the limit (the far run, 2026-12-22)', () => {
+  const row = (who, clock, pennant, x) => `t=1.0 ${who} listening=True clients=2 clock=${clock} world=1 hour=1 times=1.0 | Log raft at (1.00,0.00,2.00) water=0.00 heading=10 rudder=0 roll=0.0 blade=0.0 pennant=${pennant} | wind toward 90.00 at 3.000 breeze none | player ${who === 'host' ? 0 : 1} (me) at (${x},1.00,0.00) on Log raft`;
+  const host = ['9.00', '10.00', '11.00', '12.00'].map((c) => row('host', c, '170.0/5.0', '0.00')).join('\n');
+  const client = ['9.50', '10.50', '11.50'].map((c) => row('client', c, '90.0/5.0', '30000.00')).join('\n');
+  const r = reports.pennant(host, client);
+  assert.equal(r.ok, false);
+  assert.equal(r.n, 0);
+  assert.match(r.lines[0], /FAIL, no moment to compare: the players were over 250 m apart/);
+  assert.doesNotMatch(r.lines[0], /the limit 10/);
+  assert.equal(reports.failing(r.lines[0]), true);
+});
+
 test('fly: the joiner flying as both machines have it, then in the water (B243)', () => {
   const host = ['NET FLY clock=20.0 host has the joiner at (1.00,25.00,2.00)', 'NET FLY clock=30.0 host has the joiner at (1.00,-1.00,17.00) in the water'].join('\n');
   const client = ['NET FLY the joiner flies, 25 m over the sea beside the raft', 'NET FLY clock=20.0 joiner has the joiner at (1.20,25.00,2.00) flying', 'NET FLY clock=30.0 joiner has the joiner at (1.00,-1.00,17.00) in the water'].join('\n');

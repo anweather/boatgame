@@ -1,4 +1,5 @@
 // Every boat driven from two places (B359, B369, B371): forward and back at her sail place (the wheel or the tiller) move how much sail is wanted, from furled to full, and it stays where it is let go; sail wanted casts her off; the helm never rows her, whatever the wind; a sail whose line a player holds is left to that player; from the wheel she makes her plan's speeds across, broad and running within a tenth; at her oar place the stroke is set, her crew rowing it (the ship, the canoe) or the player alone (the raft), and sailing a reach is faster than rowing.
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -105,11 +106,12 @@ public class WheelOrdersTests
     [Test, Category("Long")]
     public void SheTacksThroughTheWindHerCrewRowingOnTheOarPlacesStroke()
     {
-        var r = QuickRun.ShipTacks();
+        var tacks = SideBySide.Each(new[] { true, false }, oarPlace => QuickRun.ShipTacks(oarPlace: oarPlace));
+        var r = tacks[0];
         TestContext.Progress.WriteLine(r.line);
         Assert.IsTrue(r.rowed);
         Assert.GreaterOrEqual(r.seconds, 0f, "round to the other reach");
-        TestContext.Progress.WriteLine(QuickRun.ShipTacks(oarPlace: false).line);
+        TestContext.Progress.WriteLine(tacks[1].line);
     }
 
     [Test]
@@ -162,11 +164,13 @@ public class WheelOrdersTests
     [Test, Category("Long")]
     public void SailingAReachIsFasterThanRowing()
     {
-        var lines = new System.Collections.Generic.List<string>();
-        foreach (var d in new[] { BoatDesign.Raft, BoatDesign.Canoe, BoatDesign.Ship })
+        var boats = new[] { BoatDesign.Raft, BoatDesign.Canoe, BoatDesign.Ship };
+        var sails = boats.Select(d => (System.Func<(float knots, bool rowing, float set, string line)>)(() => d.wheel ? QuickRun.ShipFromTheWheel(90f, 2f, SailOrder.Full, 300f, 120f) : QuickRun.FromTheTiller(d, 90f, 2f, SailOrder.Full, 120f, 120f)));
+        var oars = boats.Select(d => (System.Func<(float knots, bool rowing, float set, string line)>)(() => d.wheel ? QuickRun.ShipFromTheWheel(90f, 2f, SailOrder.Furled, 300f, 120f, 1f) : QuickRun.FromTheTiller(d, 90f, 2f, SailOrder.Furled, 120f, 120f, 1f)));
+        var runs = SideBySide.Runs(sails.Concat(oars).ToArray());
+        for (int i = 0; i < boats.Length; i++)
         {
-            var sailed = d.wheel ? QuickRun.ShipFromTheWheel(90f, 2f, SailOrder.Full, 300f, 120f) : QuickRun.FromTheTiller(d, 90f, 2f, SailOrder.Full, 120f, 120f);
-            var rowed = d.wheel ? QuickRun.ShipFromTheWheel(90f, 2f, SailOrder.Furled, 300f, 120f, 1f) : QuickRun.FromTheTiller(d, 90f, 2f, SailOrder.Furled, 120f, 120f, 1f);
+            var (d, sailed, rowed) = (boats[i], runs[i], runs[boats.Length + i]);
             TestContext.Progress.WriteLine(sailed.line);
             TestContext.Progress.WriteLine(rowed.line);
             Assert.IsTrue(rowed.rowing, d.name);

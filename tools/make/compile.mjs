@@ -2,10 +2,12 @@
 // Has the open Editor take in changed files and compile them; with "build" it then rebuilds the scene (Boat > Build Sailing Test). Ends with "compiled", or prints each C# error and ends "NOT compiled" and exits 1 (T98: it used to end "compiled" either way, and a second run with nothing changed found the console cleared of the error: now the Editor is asked whether its last compile failed, and compiles again to read the error).
 import * as editor from '../lib/editor.mjs';
 import { claim } from '../lib/driver.mjs';
+import { onExit } from '../lib/steps.mjs';
 
 const usage = 'node tools/make/compile.mjs [build]';
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) { console.log(usage); process.exit(0); }
+onExit('compile.mjs', 'build');
 
 claim('compile.mjs');
 try {

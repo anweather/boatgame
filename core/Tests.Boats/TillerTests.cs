@@ -65,16 +65,30 @@ public class TillerTests
     [Category("Long")]
     public void SetTenDegreesAndLetGoTheTillerHoldsForAMinute()
     {
+        var left = SideBySide.Runs(() => LetGoFor(60f, 10f), () => LetGoFor(60f, 0f));
+        var (set, least, most, turned, heading) = left[0];
+        float freeTurned = left[1].turned;
+        TestContext.Out?.WriteLine($"the tiller set to {set:0.00} deg and let go, the crew at the mast, a wind level 2 abeam: over a minute the rudder from {least:0.00} to {most:0.00} deg; the raft turned {turned:0} deg (+ to starboard; with the rudder amidships {freeTurned:0}), heading {heading:0} at the end");
+        Assert.AreEqual(10f, set, 0.3f);
+        Assert.Less(most - set, 1f);
+        Assert.Less(set - least, 1f);
+    }
+
+    static (float set, float least, float most, float turned, float heading) LetGoFor(float seconds, float tiller)
+    {
         var boat = Raft(out var hand);
         Run(boat, 15f);
-        hand.Steer = 1f;
-        Run(boat, 10f / Rudder.TillerRate);
-        hand.Steer = 0f;
+        if (tiller > 0f)
+        {
+            hand.Steer = 1f;
+            Run(boat, tiller / Rudder.TillerRate);
+            hand.Steer = 0f;
+        }
         hand.HasTiller = false;
         hand.Place = new Vector3(0f, 0f, BoatDesign.Raft.mastForward);
-        float set = boat.step.Rudder.angle, least = float.MaxValue, most = float.MinValue, heading0 = boat.Yaw;
-        float turned = 0f, last = heading0;
-        for (int i = 0; i < Mathf.RoundToInt(60f / CoreBody.PhysicsStep); i++)
+        float set = boat.step.Rudder.angle, least = float.MaxValue, most = float.MinValue;
+        float turned = 0f, last = boat.Yaw;
+        for (int i = 0; i < Mathf.RoundToInt(seconds / CoreBody.PhysicsStep); i++)
         {
             boat.Tick();
             least = Mathf.Min(least, boat.step.Rudder.angle);
@@ -82,20 +96,6 @@ public class TillerTests
             turned += Mathf.DeltaAngle(last, boat.Yaw);
             last = boat.Yaw;
         }
-        var free = Raft(out var freeHand);
-        Run(free, 15f);
-        freeHand.HasTiller = false;
-        freeHand.Place = hand.Place;
-        float freeFrom = free.Yaw, freeTurned = 0f, freeLast = freeFrom;
-        for (int i = 0; i < Mathf.RoundToInt(60f / CoreBody.PhysicsStep); i++)
-        {
-            free.Tick();
-            freeTurned += Mathf.DeltaAngle(freeLast, free.Yaw);
-            freeLast = free.Yaw;
-        }
-        TestContext.Out?.WriteLine($"the tiller set to {set:0.00} deg and let go, the crew at the mast, a wind level 2 abeam: over a minute the rudder from {least:0.00} to {most:0.00} deg; the raft turned {turned:0} deg (+ to starboard; with the rudder amidships {freeTurned:0}), heading {boat.Yaw:0} at the end");
-        Assert.AreEqual(10f, set, 0.3f);
-        Assert.Less(most - set, 1f);
-        Assert.Less(set - least, 1f);
+        return (set, least, most, turned, boat.Yaw);
     }
 }
