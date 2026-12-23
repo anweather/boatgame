@@ -638,12 +638,16 @@
     <GameModuleFile Include="$(Game)Life/CaughtFish.cs"                                  Module="life" />
     <GameModuleFile Include="$(Game)Life/Colony.cs"                                      Module="life" />
     <GameModuleFile Include="$(Game)Life/FishFight.cs"                                   Module="life" />
+    <GameModuleFile Include="$(Game)Life/FishGathering.cs"                               Module="life" />
     <GameModuleFile Include="$(Game)Life/FishSigns.cs"                                   Module="life" />
     <GameModuleFile Include="$(Game)Life/FishingGrounds.cs"                              Module="life" />
     <GameModuleFile Include="$(Game)Life/FishingLine.cs"                                 Module="life" />
     <GameModuleFile Include="$(Game)Life/HandLine.cs"                                    Module="life" />
     <GameModuleFile Include="$(Game)Life/LineFish.cs"                                    Module="life" />
     <GameModuleFile Include="$(Game)Life/ReefGrowing.cs"                                 Module="life" />
+    <GameModuleFile Include="$(Game)Life/SchoolGrid.cs"                                  Module="life" />
+    <GameModuleFile Include="$(Game)Life/Schooling.cs"                                   Module="life" />
+    <GameModuleFile Include="$(Game)Life/SharkPlace.cs"                                  Module="life" />
     <GameModuleFile Include="$(Game)Life/Shoal.cs"                                       Module="life" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/CoreBoat.cs"               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Anchor.cs"                                     Module="boats" />

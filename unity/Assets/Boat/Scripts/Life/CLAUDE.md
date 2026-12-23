@@ -52,8 +52,38 @@ The same way: `Shoal` (which schools and packs there are and where each one's
 middle is, pure arithmetic, with `FishKind`) and `Fish` (bodies near the view:
 schooling, bolting from hunters and swimmers; `Fish.shader`, `Look/FishShape`).
 `Shoal.home` is in the world, its y the depth the school keeps below the sea's level 0; `range` (how far it wanders) and
-`Square` (the open sea's squares, each of which may hold a school) are metres; `bed` is the ground's world y (far below in
+`Square` and `SeaSquare` (the open water's squares near an island and past its waters, each of which may hold a school) are metres; `bed` is the ground's world y (far below in
 the open sea); a pack's `every` and `strikeFor` are seconds between strikes and a strike's length.
+
+**A school as one body (`Schooling`, `SchoolGrid`, #1603; core, `Fish` calls it with #1604):** one `Schooling` a school
+of a kind that `streams` (baitfish, reef fish, parrotfish): `Place` sets the fish swimming one way, `Swim` steps them.
+Each finds its six true nearest (the grid looks no further than last step's six are now), keeps apart, matches headings
+(`FishKind.align`) and steers toward them, a weak pull to `Shoal.Middle` keeping the school home. A hunter within 12 m of
+the school's own middle raises `Alarm`: the fish within 5.5 m flee and pass the fright on, the rest close in and rise. The
+surface and the bed are walls (`KeepInWater`). `align` hardly shows: at 0 a school is still 0.99 aligned, since every fish
+follows the same pull at the same pace. Damselfish do not stream: they closed into a knot 0.23 m across darting over
+their coral, so they keep today's ring, which lets a frightened fish out of the water: hand it to `KeepInWater` too.
+Tests: `core/Tests.Life/SchoolingTests.cs`.
+
+**A shark lives beside the bait it hunts (`SharkPlace`, #1617, core):** 25 m from one of its island's bait schools, at the
+nearest place whose real ground (`IslandPlan.Height`) is clear by a metre under its waiting circle (14 m round its home, as the
+jacks') and along its strikes; where nowhere is, it turns back before the shallows (`Shoal.runsTo`, 11 of 67 sharks). It
+knows its school (`Shoal.bait`), so it strikes the same for a player too far off to have the school in `near`.
+`Shoal.Up(clock, near)` says when it is at the surface: on each run in, and for up to three tenths of the time between
+while its bait is within 3.5 m of the top; #1618 draws it. `PackMiddle` does not rise by it. Tests:
+`core/Tests.Life/SharkTests.cs`. Not held to the real ground, as before: the baitfish's own middles (89 of 507 pass
+through it) and the jacks' strikes (63 of 247 packs).
+
+**The open sea's fish gather where the currents gather them (`FishGathering`, #1619, core):** thin (0.2) everywhere and up
+to one more along a stream's foam line (2 km off the belt's middle, falling off over 250 m), in the slack water past an
+island's waters down-current, and past a channel's outflow, times one scale from the world's belt width that keeps the
+total. `FishingGrounds.Make` multiplies a kind's share by it (`IFishingWater.Gathering`, 1 in an island's waters, 400 m
+out); `Shoal.Near` asks it in squares of 210 m (`SeaSquare`, a quarter of the old square's odds each) past an island's
+waters, and keeps the old 420 m squares within them. It gathers its own currents, a tile of 1 km at a time from the islands within 5 km of
+the tile's middle (nearer than the boats' 6 km, so it asks for no island they do not), kept behind a lock: any thread may ask, and a place answers the
+same from wherever it is looked at. The squares are the world's, not a shifted scene's. Tests:
+`core/Tests.Life/FishGatheringTests.cs`; charts and counts:
+`dotnet run -c Release --project core/Experiments/E1323 -- <folder> built` (a minute).
 
 **Drawn in a build only through a saved material:** fish and birds are drawn by `Graphics.DrawMeshInstanced`, and a
 build strips the instancing variants of a shader no saved material uses (`m_InstancingStripping`), so before
