@@ -43,12 +43,17 @@ global _GreenFlash vec4 1
 global _HazeGrey vec4 1
 global _HazeLine vec4 1
 global _HorizonColor vec3 1
+global _LandOver float 1
 global _MoonDir vec4 1
 global _MoonLight vec3 1
 global _MoonSilver float 1
 global _MoonSmall vec4 1
 global _Night vec4 1
 global _NightGlow vec3 1
+global _PeakCap vec4 1
+global _PeakCapAt vec4 1
+global _PeakCapReach vec4 1
+global _PeakCapWay vec4 1
 global _PoleStar vec4 1
 global _PrevViewForward vec3 1
 global _PrevViewRight vec3 1
@@ -82,13 +87,14 @@ global _ToneWhiteSpread float 1
 global _TrueSun vec3 1
 global _WorldShape vec4 1
 global _WorldSpaceCameraPos vec3 1
+global glstate_matrix_projection mat4 1
 global unity_FogColor vec4 1
 global unity_MatrixInvV mat4 1
 global unity_MatrixInvVP mat4 1
-global unity_MatrixP mat4 1
 global unity_MatrixVP mat4 1
 texture _AtmoMulti 2d
 texture _AtmoTransmittance 2d
+texture _BenchCap 2d
 texture _BenchClouds 2d
 texture _BenchSky 2d
 texture _BlitTexture 2d
