@@ -42,7 +42,7 @@ public sealed class DoorRock
 {
     public const string FileName = "rock.bin";
     public const int Levels = 4, Magic = 0x44524F4B;
-    public const float Cube = 48f, Under = 24f, Unit = 1f / 128f, Crease = 0.86f, CurtainPast = 0.35f, StonesShown = 190f, ColumnsFiner = 1.9f, ColumnsFinest = 84f;
+    public const float Cube = 48f, Under = 24f, Unit = 1f / 128f, Crease = 0.86f, CurtainPast = 0.35f, StonesShown = 190f, ColumnsFiner = 1.9f, ColumnsFinest = 74f;
     public static readonly float[] ShownTo = { 90f, 300f, 800f, 2000f };
     public static readonly float[] CurtainDeep = { 0.7f, 1.2f, 2.4f };
     public static readonly float[] Errors = { 0.05f, 0.3f, 1f, 2.4f, 4.6f };

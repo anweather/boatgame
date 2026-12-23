@@ -221,7 +221,7 @@ BrokenRock ColumnRockOf(float3 world, float3 n, float above, float lies, float f
     col *= 1.0 + 0.4 * grain;
 
     float bundles = RockNoise(float3(dot(world, c.across) / 3.1, dot(world, c.along) / 28.0, dot(world, c.aside) / 3.1));
-    col *= 1.0 + 0.26 * bundles * lerp(1.0, 0.55, shown);
+    col *= 1.0 + 0.36 * bundles * lerp(1.0, 0.55, shown);
     float streak = smoothstep(0.1, 0.65, RockNoise(float3(world.x / 1.1, world.y / 17.0, world.z / 1.1) + 9.0) + 0.45 * bundles) * RockSeen(0.8, footprint);
     float upright = saturate(1.2 - 1.3 * abs(n.y)), pale = streak * upright * (tangle ? 0.35 : 0.6) * saturate(0.5 + broad);
     col = lerp(col, half3(0.31, 0.3, 0.275), 0.34 * pale);
@@ -230,21 +230,21 @@ BrokenRock ColumnRockOf(float3 world, float3 n, float above, float lies, float f
     float grown = RockNoise(world / 2.3 + 40.0) * 0.55 + 0.6 * RockNoise(world / 9.0 + 11.0) + 0.25 * grain + 0.5 * shown * (c.drum - 0.5);
     float lichen = smoothstep(0.2, 0.5, grown + (tangle ? 0.04 : -0.24) + 0.5 * (open - 0.5)) * smoothstep(9.0, 26.0, above) * saturate(open * 2.2 - 0.25);
     half3 ochre = lerp(half3(0.33, 0.215, 0.052), half3(0.25, 0.235, 0.115), saturate(0.5 + 0.9 * RockNoise(world / 3.7 + 21.0)));
-    col = lerp(col, ochre * (0.8 + 0.5 * grain + 0.3 * c.drum), 0.6 * lichen);
+    col = lerp(col, ochre * (0.8 + 0.5 * grain + 0.3 * c.drum), 0.52 * lichen);
     float turf = smoothstep(0.62, 0.85, n.y + 0.16 * patch) * smoothstep(16.0, 24.0, above);
     col = lerp(col, half3(0.095, 0.115, 0.036) * (1.0 + 0.5 * grain), turf);
 
     float width = 0.014 + 0.026 * c.other, soft = max(0.02, footprint * 0.7);
     float3 parting = c.across * c.toward.x + c.aside * c.toward.y;
     float plain = smoothstep(0.85, 0.45, abs(dot(parting, n)));
-    float ended = shown * smoothstep(0.35, 0.7, endOn), lower = c.back - c.backBeside;
+    float ended = shown * smoothstep(0.14, 0.45, endOn), lower = c.back - c.backBeside;
     float overhung = ended * saturate(lower * 1.6) * smoothstep(0.16 + 0.55 * abs(lower), 0.0, c.joint), lipped = ended * saturate(-lower * 2.0) * smoothstep(0.1, 0.02, c.joint);
     float joint = plain * lerp(1.0, 0.2 + 0.45 * saturate(abs(lower) * 2.0), ended) * (1.0 - smoothstep(width, width + soft, c.joint)) * saturate(1.6 * (width + 0.5 * soft) / max(footprint, 0.03)) * shown;
     float hollow = lerp(0.35, 1.0, plain) * (1.0 - 0.75 * ended) * (1.0 - smoothstep(0.0, 0.26, c.joint)) * shown;
-    float crack = (1.0 - smoothstep(0.012, 0.03 + footprint * 0.7, c.crack)) * fineShown * sideOn * smoothstep(0.25, 0.9, c.drum);
+    float crack = (1.0 - smoothstep(0.012, 0.03 + footprint * 0.7, c.crack)) * fineShown * sideOn * smoothstep(0.25, 0.9, c.drum) * saturate(0.55 + 1.6 * RockNoise(world / 0.7 + 17.0));
     float rust = saturate(RockNoise(world / 2.9 + 55.0) * 1.5 - 0.25) * (1.0 - lichen);
     col = lerp(col, half3(0.17, 0.083, 0.038), rust * (0.5 * hollow + 0.35 * crack + 0.05));
-    col *= (1.0 - 0.24 * hollow) * (1.0 - (tangle ? 0.62 : 0.8) * joint) * (1.0 - 0.55 * crack);
+    col *= (1.0 - 0.24 * hollow) * (1.0 - (tangle ? 0.62 : 0.8) * lerp(1.0, 0.6, saturate(footprint / 0.16)) * joint) * (1.0 - 0.55 * crack);
     col *= (1.0 - 0.72 * overhung) * (1.0 + 0.3 * lipped) * (1.0 - 0.38 * ended * c.back);
     col *= 1.0 - (1.0 - shown) * 0.2;
 
@@ -257,7 +257,7 @@ BrokenRock ColumnRockOf(float3 world, float3 n, float above, float lies, float f
     col *= lerp(0.62, 1.06, lies);
 
     float line0 = 1.9 + 0.7 * patch + 0.5 * RockNoise(world / 0.9), salt = smoothstep(line0 + 0.8, line0 - 0.5, above) * smoothstep(0.5, 1.7, above + 0.4 * patch);
-    col = lerp(col, half3(0.33, 0.29, 0.205) * (0.75 + 0.6 * grain + 0.25 * c.drum), 0.62 * salt * (1.0 - 0.6 * joint) * saturate(0.75 + 0.5 * broad));
+    col = lerp(col, half3(0.33, 0.29, 0.205) * (0.75 + 0.6 * grain + 0.25 * c.drum), 0.52 * salt * (1.0 - 0.6 * joint) * saturate(0.75 + 0.5 * broad));
     float weed = 1.0 - smoothstep(0.2, 1.3, above + 0.6 * patch + 0.3 * grain);
     col = lerp(col, lerp(half3(0.03, 0.034, 0.012), half3(0.1, 0.075, 0.028), saturate(0.5 + 0.9 * RockNoise(world / 0.45))), 0.88 * weed);
     r.wet = max(max(0.8 * damp, weed), 0.4 * (1.0 - smoothstep(1.2, 2.6, above)));

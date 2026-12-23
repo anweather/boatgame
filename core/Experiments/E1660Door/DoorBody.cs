@@ -59,8 +59,10 @@ public sealed class DoorBody : IRockBody
         float f = field.Old(p);
         if (f > 24f || f < -24f) return f;
         f += 0.9f * Shaping.Noise(p.x / 15f + 0.4f * p.y / 15f, p.z / 15f + p.y / 21f, 1693);
+        f += 1.7f * Shaping.Noise(p.z / 10f, p.y / 55f + p.x / 40f, 1698) * Mathf.Clamp01((Mathf.Abs(p.z - DoorIsland.DoorNorth) - 50f) / 10f);
         if (p.x > -215f || p.x < -520f) return f;
-        f += Hollow(p, 91f, 20f, 15f, 7f * Mathf.Clamp01(0.6f + Shaping.Noise(p.x / 19f, 0.3f, 1694))) + Hollow(p, 68f, -37f, 17f, 4f * Mathf.Clamp01(0.5f + Shaping.Noise(p.x / 23f, 4.3f, 1695)));
+        f += 1.1f * Shaping.Noise(p.x / 6.5f, p.z / 6.5f + p.y / 9f, 1699) * Mathf.Clamp01((p.y - 45f) / 20f);
+        f += Hollow(p, 90f, 23f, 21f, 4.6f * Mathf.Clamp01(0.6f + Shaping.Noise(p.x / 19f, 0.3f, 1694))) + Hollow(p, 68f, -37f, 17f, 4f * Mathf.Clamp01(0.5f + Shaping.Noise(p.x / 23f, 4.3f, 1695)));
         if (p.y > 50f) return f;
         float s = p.z - DoorIsland.DoorNorth, up = Mathf.Clamp01(1f - p.y / 50f), back = (s > 0f ? 5.6f : 8.4f) + 3f * Shaping.Noise(p.x / 13f, s > 0f ? 1.5f : 8.5f, 1696);
         return Mathf.Max(f, 0.95f * (HalfOpen(Mathf.Max(p.y, 0f)) + back * up - Mathf.Abs(s)));

@@ -169,6 +169,7 @@ public sealed class LandDrawn
             {
                 for (int i = 0; i < wide; i++) h[j * wide + i] = Drawn(new Vector2((i0 + i) * step, (j0 + j) * step), step) - under;
             });
+            if (rock != null) DoorCliffs.Tuck((x, z) => Rocky(new Vector2(x, z)), h, wide, deep, i0 * step, j0 * step, step);
             var index = new int[wide * deep];
             Array.Fill(index, -1);
             int At(int i, int j)

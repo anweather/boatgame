@@ -97,10 +97,12 @@ public sealed class DoorCliffs : IBrokenRock
         return false;
     }
 
-    public static bool[] Tuck(Func<float, float, bool> under, float[] heights, int n, float step, float half)
+    public static bool[] Tuck(Func<float, float, bool> under, float[] heights, int n, float step, float half) => Tuck(under, heights, n, n, -half, -half, step);
+
+    public static bool[] Tuck(Func<float, float, bool> under, float[] heights, int n, int deep, float west, float south, float step)
     {
-        var rocky = new bool[n * n];
-        for (int k = 0; k < rocky.Length; k++) rocky[k] = under(k % n * step - half, k / n * step - half);
+        var rocky = new bool[n * deep];
+        for (int k = 0; k < rocky.Length; k++) rocky[k] = under(k % n * step + west, k / n * step + south);
         var was = (float[])heights.Clone();
         for (int k = 0; k < rocky.Length; k++)
         {
@@ -109,7 +111,7 @@ public sealed class DoorCliffs : IBrokenRock
             for (int c = 0; c < 9; c++)
             {
                 int i = k % n + c % 3 - 1, j = k / n + c / 3 - 1;
-                if (i >= 0 && j >= 0 && i < n && j < n && !rocky[j * n + i]) least = Mathf.Min(least, was[j * n + i]);
+                if (i >= 0 && j >= 0 && i < n && j < deep && !rocky[j * n + i]) least = Mathf.Min(least, was[j * n + i]);
             }
             if (least < float.MaxValue) heights[k] = Mathf.Min(was[k], least) - Tucked;
         }
