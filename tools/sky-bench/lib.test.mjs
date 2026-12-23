@@ -1,9 +1,13 @@
 // The sky bench's plain parts and the dumper's code, proved with no GPU, compiler or Unity (#1547).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { execFile } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
 import { inflateSync } from 'node:zlib';
-import { camera, cameraPush, capOnScreen, horizonRow, linearToRgb, looksOf, passProgram, png, seaLooks, skyLooks, srgb, toneNumbers, uniformBlock } from './lib.mjs';
+import { camera, cameraPush, capOnScreen, horizonRow, linearToRgb, looksOf, madeWhole, oneAtATime, passProgram, png, seaLooks, skyLooks, srgb, toneNumbers, uniformBlock } from './lib.mjs';
 import { dumpCode } from './dumper/dump.mjs';
 import { wayMoved } from './bench.mjs';
 
@@ -137,4 +141,31 @@ test('against a low sun the air takes more of a cloud than of an island as far o
       if (d >= number('FarHeapAirWhole')) assert.ok(cloud(d) >= 1 - seen(d), `${d} m`);
     }
   }
+});
+
+const lib = new URL('./lib.mjs', import.meta.url).href;
+const several = (count, code) => Promise.all(Array.from({ length: count }, () => promisify(execFile)(process.execPath, ['--input-type=module', '-e', code])));
+
+test('several draws that first make the same thing at once each find it whole, and leave nothing half made', async () => {
+  const into = mkdtempSync(join(tmpdir(), 'bench-')), folder = join(into, 'inputs');
+  const code = `import { madeWhole } from ${JSON.stringify(lib)}; import { readFileSync, writeFileSync } from 'node:fs';
+    const f = madeWhole(${JSON.stringify(folder)}, 'done.json', (at) => { for (let i = 0; i < 40; i++) writeFileSync(at + '/' + i, 'x'.repeat(20000)); writeFileSync(at + '/done.json', '{}'); });
+    for (let i = 0; i < 40; i++) if (readFileSync(f + '/' + i).length !== 20000) throw new Error('half made');`;
+  await several(6, code);
+  assert.deepEqual(readdirSync(into), ['inputs']);
+  rmSync(into, { recursive: true });
+});
+
+test('a build that several ask for is made by one at a time, and a lock whose holder has died holds nobody', async () => {
+  const into = mkdtempSync(join(tmpdir(), 'bench-')), lock = join(into, 'lock'), log = join(into, 'log');
+  writeFileSync(lock, '999999999');
+  const code = `import { oneAtATime } from ${JSON.stringify(lib)}; import { appendFileSync } from 'node:fs';
+    oneAtATime(${JSON.stringify(lock)}, () => { appendFileSync(${JSON.stringify(log)}, 'in '); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 40); appendFileSync(${JSON.stringify(log)}, 'out '); });`;
+  await several(4, code);
+  assert.equal(readFileSync(log, 'utf8'), 'in out '.repeat(4));
+  assert.equal(existsSync(lock), false);
+  assert.throws(() => oneAtATime(lock, () => { throw new Error('the build failed'); }), /the build failed/);
+  assert.equal(oneAtATime(lock, () => oneAtATime(lock, () => 7)), 7);
+  assert.equal(madeWhole(into, 'log', () => assert.fail('it was there')), into);
+  rmSync(into, { recursive: true });
 });

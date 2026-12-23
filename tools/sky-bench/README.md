@@ -61,10 +61,10 @@ node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/
   says the view, the weather at the eye, the seconds and every global left at zero.
 - `--weather humidity=0.5,overcast=0.6`: the weather held by hand, as a view gives it (`Sky.ForcedAt`). Its patches come from
   `Inputs/Perlin.cs`, Perlin's noise standing in for Unity's, never set beside Unity's own numbers: a patch may lie elsewhere
-  than the game puts it. `SKY_BENCH_BUILD` names another build folder, so two runs can go side by side.
+  than the game puts it. `SKY_BENCH_BUILD` names another build folder.
 - With `_CloudSea` set and the eye over the clouds' base, the kept clouds are laid over the picture under the horizon too (`over.hlsl`, standing in for
-  `CloudPass.shader`'s Over pass, with no depth). `--mask` writes `<out>.mask.png`, how much of each pixel the clouds hide. `--compiled` takes the
-  shaders as last compiled and `--run <name>` a run folder of its own, so several can draw at once.
+  `CloudPass.shader`'s Over pass, with no depth). `--mask` writes `<out>.mask.png`, how much of each pixel the clouds hide. Several can draw at once, the
+  first time too: what they share (the inputs, the plain code, the shaders by what is in them) is made by one, whole, while the others wait. `--run <name>` keeps the run's folder.
 - `--looks all`, or `cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow,moon-silver,fog-drifts` (the sea bench adds its own three): the looks turned on by the game's own plain code (`CloudGold.Shown` and the like, for the true sun of the picture), with the ceilings the fluff asks for, in place of a `--set` for each.
 - With `cloud-fluff` on and the eye within 9 km of the forest island (`skyinputs.dll forest 0` prints where its top is), its peak's soft cap is drawn too (`PeakCap.shader`, put on the screen by `cap.hlsl`), with no peak under it and no overcast's shade on it.
   like, for the sun of the picture), with the ceilings the fluff asks for, in place of a `--set` for each.

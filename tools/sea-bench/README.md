@@ -36,7 +36,7 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
 - `--bed home` lays the home island's ground, reef and surf (`ShoreField`, `SeaWaves`' surf); no palms, no village.
 - `--spray 1` lays the spray off the crests: the game's own `SprayFlecks` thrown through the 3 s before, its specks moved as Unity's particle systems
   move them (`Inputs/SprayLaid.cs`) and drawn by `Spray.shader`; torn when the foam is (`-foam-torn`), `--spray 2` the round specks whatever the foam. No boat's spray, rain or `SprayClouds`.
-- `--shade-kept <0 to 1>` is `-shade-kept`: 0 with `--looks all`, as `-all-looks` sets it, else 1. The films and `steady.mjs` do not know it yet.
+- `--shade-kept <0 to 1>` is `-shade-kept`: 0 with `--looks all`, as `-all-looks` sets it, else 1. The films (`looks: "all"` in the plan, or `shadeKept`) and `steady.mjs --looks all` take it the same way.
 - `--glow 1 --thick 1` is `-sea-glow` and how thick the plankton are; `--torn 1` is `-foam-torn`.
 - Beside the PNG a `.json` says the view, the weather, the light, the foam's shares (as `tools/measure/sea/foam.cs` counts
   them), the seconds, and every number the sea reads that nothing set.

@@ -4,10 +4,10 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, s
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Sequence, bearing, cloudsLaidOver, compile as compileSky, hazeLine, inputs as skyInputs, lookOf, meanOfLooks, run, skyBegun, skyPasses, skyReady, tools } from '../sky-bench/bench.mjs';
-import { camera, cameraPush, horizonRow, linearToRgb, looksOf, passProgram, png, toneNumbers } from '../sky-bench/lib.mjs';
-import { FaceSide, ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, faces, foamShares, halves, lightToward, meanColour, shadowOver, shadowRect, skyLight, smallWaveStages, sprayFades } from './lib.mjs';
+import { camera, cameraPush, horizonRow, linearToRgb, looksOf, madeWhole, oneAtATime, passProgram, png, toneNumbers } from '../sky-bench/lib.mjs';
+import { FaceSide, ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, faces, foamShares, halves, lightToward, meanColour, shadeKeptBy, shadowOver, shadowRect, skyLight, smallWaveStages, sprayFades } from './lib.mjs';
 
-export const material_ = () => material, seaDll = join(dirname(fileURLToPath(import.meta.url)), 'build/seainputs/seainputs.dll');
+export const material_ = () => material;
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
 const scripts = join(root, 'unity/Assets/Boat/Scripts');
@@ -28,7 +28,9 @@ const kernels = [['spectrum', 'SmallWaves.compute', 'Spectrum'], ['stage', 'Smal
 const sprayKinds = { 'spray-round': [], 'spray-torn': ['-D', '_TORN=1'], 'spray-mist': ['-D', '_MIST=1'] };
 export const spvOf = (keyword) => join(build, `spv${keyword ? `-${keyword}` : ''}`);
 
-export function compiled(t, keyword) {
+export const compiled = (t, keyword) => oneAtATime(`${spvOf(keyword)}.lock`, () => compiledAlone(t, keyword));
+
+function compiledAlone(t, keyword) {
   const out = spvOf(keyword), stamp = join(out, 'reflects.json'), skyStamp = join(out, 'sky-reflects.json');
   const sinceOf = (folders) => Math.max(...folders.map((f) => newest(f, shaderFile)));
   const skySince = sinceOf([skyShaders, join(scripts, 'Air/Shaders'), join(scripts, 'World/Shaders'), here, join(here, '../sky-bench')]);
@@ -121,13 +123,20 @@ export class Steps extends Sequence {
 
 export const vec4Picture = (width, height, data) => ({ dims: 2, width, height, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', data });
 
-function seaInputs(t, v, folder, skyFolder) {
+export function seaPlainBuilt(t) {
   const plain = join(here, 'build/seainputs'), dll = join(plain, 'seainputs.dll');
   const since = Math.max(newest(join(here, 'Inputs'), codeFile), newest(join(here, '../sky-bench/Inputs'), codeFile), newest(scripts, codeFile), newest(join(root, 'core/World'), codeFile));
-  if (!existsSync(dll) || statSync(dll).mtimeMs < since) {
+  const stale = () => !existsSync(dll) || statSync(dll).mtimeMs < since;
+  if (stale()) oneAtATime(`${plain}.lock`, () => {
+    if (!stale()) return;
     run(t.dotnet, ['build', join(here, 'Inputs'), '-c', 'Release', '-o', plain], t.env);
     writeFileSync(dll, readFileSync(dll));
-  }
+  });
+  return dll;
+}
+
+function seaInputs(t, v, folder, skyFolder) {
+  const dll = seaPlainBuilt(t);
   const given = { sky: skyFolder, material, seed: v.seed, world: v.world, hour: v.hour, x: v.x, z: v.z, eye: v.eye, yaw: v.yaw, pitch: v.pitch, weather: v.weather, foam: v.foam, ...v.more };
   run(t.dotnet, [dll, folder, ...Object.entries(given).map(([k, x]) => `${k}=${x}`)], t.env);
   return JSON.parse(readFileSync(join(folder, 'sea.json'), 'utf8'));
@@ -177,14 +186,12 @@ export function behindOf(t, reflects, spv, v, sky, sea, skyFolder, folder) {
   second.run(t);
   const light = skyLight(faces.map((_, i) => second.read(`face${i}.f32`)), FaceSide, v.shadeKept);
   const made = { globals: { _FarHaze: line, unity_FogColor: [...mean, 1], ...light, _CloudShadowRect: rect, _CloudShadowHere: shadowOver(shadow) }, unset: [...first.unset, ...second.unset], missing: [...first.missing, ...second.missing] };
-  const making = `${kept}-${process.pid}`;
-  mkdirSync(making, { recursive: true });
-  writeFileSync(join(making, 'sky.f32'), second.read('sky.f32'));
-  writeFileSync(join(making, 'probe.f32'), second.read('probe.f32'));
-  writeFileSync(join(making, 'shadow.f32'), shadow);
-  writeFileSync(join(making, 'behind.json'), JSON.stringify(made));
-  if (existsSync(kept)) rmSync(making, { recursive: true });
-  else renameSync(making, kept);
+  madeWhole(kept, 'behind.json', (into) => {
+    writeFileSync(join(into, 'sky.f32'), second.read('sky.f32'));
+    writeFileSync(join(into, 'probe.f32'), second.read('probe.f32'));
+    writeFileSync(join(into, 'shadow.f32'), shadow);
+    writeFileSync(join(into, 'behind.json'), JSON.stringify(made));
+  });
   return read();
 }
 
@@ -313,12 +320,12 @@ export function draw(v) {
     seq.run(t);
     lap('sea', since);
     if (made) {
-      mkdirSync(made, { recursive: true });
-      for (const n of ['wake', 'burst']) writeFileSync(join(made, `${n}.f32`), readFileSync(join(folder, 'sea', `${n}.f32`)));
+      madeWhole(made, 'burst.f32', (into) => ['wake', 'burst'].forEach((n) => writeFileSync(join(into, `${n}.f32`), readFileSync(join(folder, 'sea', `${n}.f32`)))));
     }
     if (!foamKept) {
       mkdirSync(dirname(keptFoam), { recursive: true });
-      writeFileSync(keptFoam, readFileSync(join(folder, 'sea/foam.f16')));
+      writeFileSync(`${keptFoam}.${process.pid}`, readFileSync(join(folder, 'sea/foam.f16')));
+      renameSync(`${keptFoam}.${process.pid}`, keptFoam);
     }
     mkdirSync(dirname(v.out), { recursive: true });
     writeFileSync(v.out, png(v.width, v.height, linearToRgb(seq.read('toned.f32'), v.width, v.height)));
@@ -366,8 +373,8 @@ export function options(args) {
   const v = { width, height, keep, sets, more };
   for (const [n, otherwise] of Object.entries({ seed: '1', world: '2400', x: '455.7', z: '372.2', eye: '1.7', hour: '12', weather: '', month: '', looks: '', yaw: '81', foam: 'played' })) v[n] = value(n) ?? look[n] ?? otherwise;
   for (const [n, otherwise] of Object.entries({ pitch: 0, fov: 60, frames: 48, still: 0 })) v[n] = Number(value(n) ?? look[n] ?? otherwise);
-  const everyLook = v.looks.split(',').includes('all'), asked = looksOf(v.looks);
-  v.shadeKept = Number(value('shade-kept') ?? (everyLook ? 0 : 1));
+  const asked = looksOf(v.looks);
+  v.shadeKept = Number(value('shade-kept') ?? shadeKeptBy(v.looks));
   v.looks = asked.sky;
   if (asked.sea.includes('sea-blue')) sets._SeaBlue ??= [1];
   if (asked.sea.includes('foam-torn')) more.torn ??= '1';
