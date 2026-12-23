@@ -1,4 +1,4 @@
-// The sums for a boat's real wake (#1605): the wake's square stepped 60 times a second two ways, a kernel of 13 by 13 texels in place of the four neighbours and a transform to frequencies and back (WakeWaves, the sea's own class), each on several sizes of texel, driven by #1172's push and set beside its exact answer; then the square following the boat, its edge's fade against a wake with no edge, ten minutes of sailing, a step three times as long, and heights kept in half precision. Parts: ways, edge, long, and again (the first three minutes of long once more, whose fingerprints must be the same); all with none named.
+// The sums for a boat's real wake (#1605): the wake's square stepped 60 times a second two ways, a kernel of 13 by 13 texels in place of the four neighbours and a transform to frequencies and back (WakeWaves, the sea's own class), each on several sizes of texel, driven by #1172's push and set beside its exact answer; then the square following the boat, its edge's fade against a wake with no edge, ten minutes of sailing, a step three times as long, and heights kept in half precision. Parts: check, ways, edge, long, and again (the first three minutes of long once more, whose fingerprints must be the same); all with none named.
 using System;
 using System.Globalization;
 using System.IO;
@@ -68,34 +68,36 @@ static class Program
         return (moving, Joined(w.height, w.swing));
     }
 
-    static (Complex[] moving, Complex[] stopped) Kerneled(int n, double speed, double[,] weights)
+    static (Complex[] moving, Complex[] stopped) Kerneled(int n, double speed, double[,] weights, double damp = ExactWake.LightDamp)
     {
-        var w = new KernelWake(n, Span, weights);
+        var held = (double[,])weights.Clone();
+        held[0, 0] += damp * damp;
+        var w = new KernelWake(n, Span, held);
         int steps = (int)Math.Round(ExactWake.Travel / speed / Dt);
         float[] body = new float[n * n], was = new float[n * n], change = new float[n * n];
         Complex[] moving = null;
         int all = steps + (int)Math.Round(After / Dt);
         for (int s = 0; s < all; s++)
         {
-            if (s <= steps)
+            if (s <= steps + 1)
             {
                 Array.Clear(body, 0, body.Length);
                 Push(body, n, w.Texel, Start + speed * Math.Min(s + 0.5, steps) * Dt, 0, 0, 0, Dt);
-                for (int i = 0; i < body.Length; i++) change[i] = body[i] - was[i];
+                for (int i = 0; i < body.Length; i++) change[i] = body[i] - was[i] + (float)(damp * Dt) * body[i];
                 (body, was) = (was, body);
             }
-            w.Step(change, ExactWake.LightDamp, Dt);
-            if (s == steps - 1) moving = WithSwing(w, weights);
+            w.Step(change, damp, Dt);
+            if (s == steps - 1) moving = WithSwing(w, weights, damp, was);
         }
-        return (moving, WithSwing(w, weights));
+        return (moving, WithSwing(w, weights, damp, was));
     }
 
-    static Complex[] WithSwing(KernelWake w, double[,] weights)
+    static Complex[] WithSwing(KernelWake w, double[,] weights, double damp, float[] pushed)
     {
         int n = w.N;
         var square = new ExactWake(n, Span);
         var h = w.Now.Select(v => new Complex(v, 0)).ToArray();
-        var u = w.Now.Select((v, i) => new Complex((v - w.Was[i]) / Dt, 0)).ToArray();
+        var u = w.Now.Select((v, i) => new Complex((v - w.Was[i]) / Dt + damp * 0.5 * (v + w.Was[i]) - pushed[i] / Dt, 0)).ToArray();
         square.Fft2(u, false);
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
@@ -183,6 +185,35 @@ static class Program
         var v = z.Select(c => Math.Abs(c.Real)).ToArray();
         Array.Sort(v);
         return v[(int)(v.Length * 0.995)];
+    }
+
+    static void Check()
+    {
+        const int N = 512;
+        const double V = 4.0;
+        double boat = Start + ExactWake.Travel;
+        var sq = new ExactWake(N, Span);
+        var exact = Exact(sq, V, 0.0, 1.0 / DampNow, ExactWake.Travel, Start, false);
+        double one = 1.0 / (sq.Texel * sq.Texel);
+        double[,] four = new double[KernelWake.Reach + 1, KernelWake.Reach + 1], row = new double[KernelWake.Reach + 1, KernelWake.Reach + 1];
+        four[0, 0] = 4.0 * one;
+        four[0, 1] = four[1, 0] = -one;
+        double share = 1.0;
+        for (int a = 1; a <= KernelWake.Reach; a++)
+        {
+            share *= (KernelWake.Reach + 1.0 - a) / (KernelWake.Reach + a);
+            double w = (a % 2 == 1 ? 2.0 : -2.0) * share / (a * a) * one;
+            row[0, a] = row[a, 0] = -w;
+            row[0, 0] += 4.0 * w;
+        }
+        Say("THE KERNEL'S STEPS CHECKED on today's wake (every wave at 1 m/s, today's damping) at {0} m/s, texel {1} m, against #1172's exact answer for it:", V, sq.Texel);
+        foreach (var (name, weights) in new[] { ("the four neighbours", four), ("a 13 texel cross, exact for all but the shortest waves", row) })
+        {
+            var stepped = Level(Kerneled(N, V, weights, DampNow).moving);
+            Say("  {0}: {1:0.0}% off; arms {2:0.0} degrees, exact {3:0.0}", name,
+                100 * Rms(sq, i => stepped[i].Real - exact[i].Real, boat - 40, boat - 8, 25) / Rms(sq, i => exact[i].Real, boat - 40, boat - 8, 25), sq.Arms(stepped, boat).angle, sq.Arms(exact, boat).angle);
+        }
+        Say("");
     }
 
     static void Ways()
@@ -396,7 +427,7 @@ static class Program
     {
         folder = args.Length > 0 ? args[0] : ".";
         Directory.CreateDirectory(folder);
-        foreach (var (name, part) in new (string, Action)[] { ("ways", Ways), ("edge", EdgeOf), ("long", () => Sailing(10)), ("again", () => Sailing(3)) })
+        foreach (var (name, part) in new (string, Action)[] { ("check", Check), ("ways", Ways), ("edge", EdgeOf), ("long", () => Sailing(10)), ("again", () => Sailing(3)) })
         {
             if (args.Length > 1 && !args.Skip(1).Contains(name)) continue;
             part();

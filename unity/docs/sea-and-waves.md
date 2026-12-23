@@ -152,6 +152,8 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   (B140: before, all of it lasted 7 s, and a raft slamming in a gale left a
   lacy white patch about 9 m across round it; now a trail about 5 m wide
   behind it.)
+  Its ripples all run at 1 m/s; the sums for a real wake (a V as wide at every speed, waves across the track) are in
+  `WakeWaves` (#1605), for the shader to take in #1606.
 - `WindLines`: pale lines in the air round the view that ride the wind, more
   and faster the harder it blows (`WindLine.shader`). Not drawn inside the ship's hull, as the sea is not (B413, `SeaKeptOut.hlsl`, shared with `Sea.shader`): one crossing her lower deck read as a thin line of sea on its floor.
 - `Spray`: spray off crests and bows, rain and its sheets round the view
