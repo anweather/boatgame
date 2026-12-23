@@ -112,7 +112,6 @@ declare (`node tools/measure/weather/weather.mjs kinds` prints it from the code)
 | `homeFadeKm` | 4 | how far past that the calm fades out | `-home-fade-km` |
 | `homeShare` | 0 | how stormy the home waters are against anywhere else; 1 makes them like anywhere else (a story's storm could raise it later) | `-home-share` |
 | `laneKm` | 4 | how far either side of the home lane (K17: the line from the home island's middle to the nearest great city, from the home waters' edge out) no storm comes overhead | `-lane-km` |
-| `laneFadeKm` | 4 | how far past that the lane's calm fades out | `-lane-fade-km` |
 | `laneShare` | 0 | how stormy the home lane is against anywhere else; 1 makes it like anywhere else | `-lane-share` |
 | `ruinDay` | 0 | the day of the world's clock the storm that ruins the village begins its signs; 0 never (S06, `RuiningStorm`) | `-ruin-day` |
 | `ruinSignDays` | 3 | how many days its signs last | `-ruin-sign-days` |
@@ -124,20 +123,17 @@ declare (`node tools/measure/weather/weather.mjs kinds` prints it from the code)
 | `beltShare` | 0.65 | how much of the weather's own wind's place the belt takes outside storms; 0 takes the belts away | `-belt-share` |
 | `beltKm` | 19 | how wide a belt is, in km, each world's 3 km either way by its seed (seed 1: 17.4) | `-belt-km` |
 | `seaBreezeFrom`, `seaBreezeMost`, `seaBreezeTo` | 11, 15, 20 | the hours the sea breeze begins, is strongest and ends | `-sea-breeze-from`, `-most`, `-to` |
-| `landBreezeFrom`, `landBreezeMost`, `landBreezeTo` | 21, 5.5, 11 | the hours the land breeze begins, is strongest and ends | `-land-breeze-from`, `-most`, `-to` |
+| `landBreezeFrom`, `landBreezeMost` | 21, 5.5 | the hours the land breeze begins and is strongest; it ends as the sea breeze begins | `-land-breeze-from`, `-most` |
 | `calmDays` | 2 | days between calms over a place; 0 takes them away (B59) | `-calm-days` |
 | `calmLeast`, `calmMost` | 4, 8 | how long a calm's dead wind lasts, in minutes, at least and at most | `-calm-least`, `-calm-most` |
 | `calmSignMinutes` | 4 | how long the wind eases, step by step, before a calm | `-calm-sign-minutes` |
 | `calmKm` | 9 | how far apart the calms' regions' middles are, in km | `-calm-km` |
 | `fairMinutes` | 30 | how long a new world begins fair ("The fair start"); 0: the start's own low, its rain and its grey, as before | `-fair-minutes` |
 | `showers` | 0.8 | the share of the places that have a shower on a showery afternoon ("The showers"); 0: none, the weather as before them | `-showers` |
-| `showerKm` | 3.5 | how far apart those places are, in km | `-shower-km` |
-| `slowSun` | 1 | how many times slower the sun goes near the horizon (`game-clock.md`, "The slow sun"); 1 the even sun | `-slow-sun` (3 with no number) |
 | `fogDays` | 3 (1 before 2026-12-23) | days between fogs over a place; 0 takes them away (B60) | `-fog-days` |
-| `fogLeast`, `fogMost` | 3, 10 | how long a fog lasts at a place, in minutes, at least and at most | `-fog-least`, `-fog-most` |
+| `fogMost` | 10 | the longest a fog lasts at a place, in minutes; the shortest is 0.3 of it | `-fog-most` |
 | `fogSee` | 40 | how far you can see at a fog's thickest, in metres | `-fog-see` |
 | `fogSignMinutes` | 4 | how long before a fog the wind falls light (a haze from two thirds of it) | `-fog-sign-minutes` |
-| `fogKm` | 6 | how far apart the fog banks' middles are, in km (each bank 1.2 times as wide) | `-fog-km` |
 
 - `-storm-in <s>` brings the next storm here in so many seconds; `-calm-in
   <s>` the next calm (B59), `-fog-in <s>` the next fog (B60).
@@ -168,7 +164,7 @@ higher one, so no other setting moves).
   (`PaceSettings.ToJson`, `FromJson`), the command line (`-` and the name,
   dashed: `-storm-days`), `measure/weather/weather.mjs`'s flags (`--storm-days`), the debug
   panel (a row a kind, the settings with a label), the host's share (the pace is
-  sent byte for byte, 52 settings at most: `WeatherDials.Count`) and the save
+  sent byte for byte, 48 settings at most, two of them kept free for the kind the weather's tests add: `WeatherDials.Count`) and the save
   (by name, `SaveGame.weather`, since version 8; an older save's flat names are read). A
   kind a save or a host lacks stays the world's (`Given`, `FilledFrom`); a
   kind a save or `pace.json` names in part takes the defaults for the
@@ -186,6 +182,10 @@ higher one, so no other setting moves).
   add the file to `core/World/World.csproj` (it lists the game's files one by
   one). `WeatherKindTests` makes one in the tests alone and checks it reaches
   `pace.json`, the command line, the save and `measure/weather/weather.mjs`.
+
+**What has no setting of its own any more (2026-12-23), so that the new kinds fit:** the shortest fog (0.3 of the longest), the fog banks'
+and the showers' spacing (`Fog.BanksKm`, `Showers.ApartKm`), how far the lane's calm fades (as far as the lane is wide, `laneKm`), and the hour the
+land breeze ends (when the sea breeze begins, `seaBreezeFrom`). Each came out the same number as before; a save that names an old one is read without it.
 
 ## The fair start (`FairStart`, 2026-12-23)
 
@@ -208,7 +208,7 @@ higher one, so no other setting moves).
 ## The showers (`Showers`, 2026-12-23)
 
 - On four afternoons in five (the seed's), some of the heaped clouds over the sea grow and rain. Each place of a lattice
-  (`showerKm`) has at most one an afternoon, with the chance `showers`; the seed fixes where, when between 12.5 and 17.5 h of
+  (`Showers.ApartKm`, 3.5 km) has at most one an afternoon, with the chance `showers`; the seed fixes where, when between 12.5 and 17.5 h of
   that place's own sky, how wide (1.8 to 3 km) and how long (2 to 5 minutes). It drifts with the clouds, 8 m/s downwind.
 - **Its sign:** the heap stands tall a minute or more before the first drop and its grey veil hangs under it from the first; beside it the sea is dry.
 - It uses what the sky already draws: `Local.rainSheet` for the rain where one is, `tops` for the heap, `humidity` for
@@ -217,7 +217,7 @@ higher one, so no other setting moves).
 - **Where:** only where the sky has heaped clouds (`Heaped`: damp 0.3 to 0.9, no deck, no front's veil or rain), none born over an
   island (they may drift over one), none begun in a world's first 30 minutes; the first can come about 45 minutes in.
 - They bring no storm: no lightning, no gale, no stop for the hurry. Fogs and calms are planned without them, so no fog or calm moved.
-- `core/Tests.Sky/ShowersTests.cs`; the numbers: `docs/research/a-sunset-one-can-watch/README.md`. No rainbow is drawn; what it takes is there too.
+- `core/Tests.Sky/ShowersTests.cs`; the numbers: `docs/research/a-better-mix-of-weather/README.md`. No rainbow is drawn; what it takes is there too.
 
 ## A storm's gust front (`GustFront`, #1601)
 
@@ -375,7 +375,7 @@ sea breezes and the weather ahead do; the first hour of play stays the world's. 
 
 Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; steering by sound in it is B67.
 
-- Banks: a lattice of fog sites `fogKm` (6 km) apart, each nudged by the
+- Banks: a lattice of fog sites `Fog.BanksKm` (6 km) apart, each nudged by the
   seed; each bank a disc 0.6 times the spacing in radius (3.6 km) round its
   site, drifting with the wind there (at the fog's share of it, 0.4). Each
   site has one fog a period (`fogDays`), placed at the first moment that
@@ -557,14 +557,14 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   with `homeShare` 1 (B50's again). `measure/weather/weather.mjs home` prints the share
   within 30 km and its longest clear and stormy stretches.
 - The home lane (K17, the user's ruling of 2026-11-25: "a calmer lane from home to the nearest city"): a kind of its
-  own (`Storms.HomeLaneWaters`, `home-lane`, order 70; `laneKm`, `laneFadeKm`, `laneShare`). Its line is `HomeLane.Of(seed)`
+  own (`Storms.HomeLaneWaters`, `home-lane`, order 70; `laneKm`, `laneShare`). Its line is `HomeLane.Of(seed)`
   (`Scripts/LandPlan/HomeLane.cs`, the land's plan): the home island's middle to the nearest great city's island, found once a
   seed by an `INearestCity` the game's code holds (the island maker's `NearestCity`: `IslandLayout.All` and
   `WorldSites.Make`, as play lays the islands; handed to it as the game loads, `HomeLaneFilled`, R35, so the weather does not reach
   into the maker; about 0.2 s once a seed); with none, no lane. Seed 1's: 21.8 km to the green downs city at
   (-11471, 18858). `Storms.LaneRule`: the line from the home waters' edge (`homeKm` + `homeFadeKm` out along it, so the
   home waters stay as they were and `homeShare` 1 still storms the village) to the city; a site within `laneKm` of it
-  storms only `laneShare` as often (`Kept`, by the seed, as round home), fading back over `laneFadeKm`; a storm whose
+  storms only `laneShare` as often (`Kept`, by the seed, as round home), fading back over as far again; a storm whose
   track would bring it nearer the line than its own site slides along the lane at its site's distance and weakens over
   `Turning` (3 km) as far as it would have come in (`Keep`, in `Track`, so `Gather` and the swell's `Raising` agree).
   `weather.mjs lane [--hours 100]` (`WeatherTables.Lane`): the storms over the village, the lane's middle (`homelane`)

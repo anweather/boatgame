@@ -129,7 +129,7 @@
   weather of its own (`home-lane`, `Storms.HomeLaneWaters`): the line from the home island's middle to the nearest
   great city's island (`HomeLane`, from the world's plan: the island maker's layout and cities, seed 1's green downs
   city 21.8 km off), from the home waters' edge out; a storm site within `laneKm` (4) of it storms only `laneShare` (0)
-  as often as anywhere, fading back over `laneFadeKm` (4), and a storm drifting toward it turns along it rather than
+  as often as anywhere, fading back over as far again, and a storm drifting toward it turns along it rather than
   come nearer than its own site, weakening as it would have come in (as round home). The same for every player, fixed
   by the seed. Seed 1, 100 hours: none overhead on the lane's line (82 before), 20 km off it one every 45 minutes (30
   before), the first sign a median 17.7 minutes before (7.5).
@@ -240,7 +240,9 @@
 - **As built (showers, 2026-12-23):** the fair start left a first evening 1.5% rain, one evening in four with none. On most fair
   afternoons some heaps over the sea now grow and rain two to five minutes on a patch one sees coming and can sail round
   (`Showers`; `showers` 0 takes them away). Fixed by the seed, their sign the tall heap, no gale or lightning in them.
-  `docs/research/a-sunset-one-can-watch/README.md`.
+  `docs/research/a-better-mix-of-weather/README.md`.
+- **As built (all of it beside the storm that ruins the village, 2026-12-23):** that storm wins: under it no front's squall, warning or
+  gusts, no lesser storm's gust front and no shower are felt; its wind is its own. Before and after it they come as they would.
 - **Reopen if:** ten minutes is too short to plan round or too long to wait
   for; the wind turning with a system makes sailing a chore; the sky is
   grey too much of the time to be a pleasure.

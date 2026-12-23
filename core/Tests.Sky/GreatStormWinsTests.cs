@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -88,6 +89,6 @@ public class GreatStormWinsTests
         Assert.That(Fog.Spacing(pace), Is.EqualTo(World.Fit(6000f)));
         Assert.That(Showers.Spacing(pace), Is.EqualTo(World.Fit(3500f)));
         Assert.That(LandAndSeaBreeze.LandShape(11f, pace), Is.EqualTo(0f));
-        Assert.That(WeatherKinds.Settings.Count, Is.LessThanOrEqualTo(46), "two places are the weather tests' own, for the kind they add");
+        Assert.That(WeatherKinds.Settings.Count(x => !x.name.StartsWith("test")), Is.LessThanOrEqualTo(WeatherDials.Count - 2), "two places are the weather tests' own, for the kind they add");
     }
 }

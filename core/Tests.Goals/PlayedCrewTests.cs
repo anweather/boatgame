@@ -1,4 +1,4 @@
-// A crew played by the core (K09) on the closed economy's five settlements and the forest island, laid on each seed's own sea (home where home is, the downs at the nearest great city along the home lane, the rest at their places in the economy's test turned to that lane and set on the nearest real island, every real island within 70 km a place the canoe may pass), its storms the weather's own: the home lane meets none, a leg takes its boat's minutes, the same seed plays the same and keeps every coin, and the pacing table over 40 and 150 hours of play, seeds 1 to 3, for the crew that does everything, one that only does asks and one that only trades.
+// A crew played by the core (K09) on the closed economy's five settlements and the forest island, laid on each seed's own sea (home where home is, the downs at the nearest great city along the home lane, the rest at their places in the economy's test turned to that lane and set on the nearest real island, every real island within 70 km a place the canoe may pass), its storms the weather's own: the home lane meets none, a leg takes its boat's minutes, the same seed plays the same and keeps every coin, and the pacing table over 40 and 150 hours of play (the crew's share of the coins held as the economy's own test holds it: its floor to the middle of the seeds, a lower one to any one seed, whose crew may have just paid for a second ship), seeds 1 to 3, for the crew that does everything, one that only does asks and one that only trades.
 using System.Collections.Generic;
 using System.Text;
 using NUnit.Framework;
@@ -329,12 +329,12 @@ public partial class PlayedCrewTests
         return sb.ToString();
     }
 
-    static bool Holds(Row r) => Misses(r) == "";
+    static bool Holds(Row r, int shareFloor = EconomyTests.CrewShareFloor) => Misses(r, shareFloor) == "";
 
-    static string Misses(Row r)
+    static string Misses(Row r, int shareFloor = EconomyTests.CrewShareFloor)
     {
         var m = new List<string>();
-        if (r.shareEnd < EconomyTests.CrewShareFloor) m.Add($"the crew under {EconomyTests.CrewShareFloor}%");
+        if (r.shareEnd < shareFloor) m.Add($"the crew under {shareFloor}%");
         if (r.shareEnd > 33) m.Add("the crew over a third");
         if (r.climb >= 2) m.Add("still climbing");
         if (r.poorest > 10) m.Add("a chest poor");
@@ -632,8 +632,10 @@ public partial class PlayedCrewTests
                 at40.Add(a);
                 at150.Add(b);
                 sb.AppendLine(PaceRow(rules, seed, a, b));
-                if (rules.name == "all together" && !Holds(b) && !(seed == AcceptedPoorSeed && Misses(b) == "a chest poor" && b.poorest <= AcceptedPoorHours)) missed.Add($"seed {seed}: {Misses(b)}");
+                if (rules.name == "all together" && !Holds(b, EconomyTests.OneSeedsShareFloor) && !(seed == AcceptedPoorSeed && Misses(b, EconomyTests.OneSeedsShareFloor) == "a chest poor" && b.poorest <= AcceptedPoorHours)) missed.Add($"seed {seed}: {Misses(b, EconomyTests.OneSeedsShareFloor)}");
             }
+            int middle = System.Linq.Enumerable.ElementAt(System.Linq.Enumerable.OrderBy(at150, x => x.shareEnd), at150.Count / 2).shareEnd;
+            if (rules.name == "all together" && middle < EconomyTests.CrewShareFloor) missed.Add($"the middle of the seeds: the crew at {middle}%");
             kinds.AppendLine(Kinds(rules.name, at40)).AppendLine(Kinds(rules.name, at150));
         }
         TestContext.Out?.WriteLine(sb.ToString());

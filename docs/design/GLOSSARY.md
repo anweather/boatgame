@@ -134,10 +134,6 @@ and the sailing word follows once in brackets.
   to five minutes over a patch 1.8 to 3 km wide that drifts downwind, seen coming over the water and sailed round. Not a
   **storm**: no gale, no lightning. Fixed by the seed.
 
-**Slow sun**
-: The sun lingering near the horizon (`SlowSun`, `-slow-sun`): a third of its pace within 7.5 degrees of the line, at dawn
-  and dusk, noon and night a little quicker, the day still 20 minutes. Everything that lives by the hour lives by it.
-
 **Stroll**
 : The pace a settlement's people walk at (K32): two thirds of the player's, 2.13 m/s, 107 m a game hour. A person's
   day is kept under about three game hours of it; one too far from their work does it at their own **door** (the net
@@ -1252,7 +1248,7 @@ and the sailing word follows once in brackets.
 **Fog**
 : Cloud lying on the sea (B60, `Fog`): you see a few dozen metres (`fogSee`,
   40 m at its thickest). About every third day at a place, half as often in the home waters
-  (`fogDays`), for 3 to 10 minutes (`fogLeast`, `fogMost`), mostly in the hour
+  (`fogDays`), for 3 to 10 minutes (from 0.3 of `fogMost` to all of it), mostly in the hour
   round dawn and after rain; only in a light wind, never with a storm or in
   rain; fewer in stormy waters. It comes in **banks** a few kilometres
   across that drift with the light wind. Its signs, from 4 minutes before
@@ -1584,7 +1580,8 @@ and the sailing word follows once in brackets.
   #1142): its edge stands 600 m ahead on the side the storm drifts to, so the
   wind turns to blow out from the storm and is at its full strength a minute
   and a half to two and a half before the rain. A storm that grows right
-  overhead sends it out while its towers still build. Kept off the village's
+  overhead sends it out while its towers still build. The storm that ruins the village blows over every
+  other. Kept off the village's
   waters. The pace's `gustFront`.
 
 **Gust** and **lull**

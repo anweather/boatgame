@@ -181,7 +181,9 @@ ship launched on `SecondShipDay` 94 (day 104 before) and the K22 crew's asks pai
 22,408 (11,141 before). Since #1641 the boards draw from fewer kinds, so every seed's boards fell otherwise: over 40 seeds
 the crew's share is as it was (12.3% before, 12.8% after a hundred days) and the ship a day sooner, but seed 1's crew buys its second
 ship on day 84 and holds 8% then. So the share's floor is held to the middle of `SeedsJudged` (9) seeds, one seed's to
-`OneSeedsShareFloor` (5), and `ShortPaidBeforeK27` is 18,555. The tests' crew sails between cities, so its boards are a ship's.
+`OneSeedsShareFloor` (5), and `ShortPaidBeforeK27` is 18,555. `PlayedCrewTests.ThePaceAgainstTheReference` holds its five seeds the same way since 2026-12-23: with the
+storms' gust fronts (#1601) seed 1's crew misses one storm at hour 19, comes home at hour 140 to its works' upkeep and a second ship, and has 7%
+of the coins at hour 150 and 12% at 200; on the weather before, the same crews fell as low (seed 3 to 8% at hour 60), on days nobody asked about. The tests' crew sails between cities, so its boards are a ship's.
 
 ## Home's sailcloth goes to market (K23)
 

@@ -438,7 +438,7 @@ return string.Join("|", (d.magnitude / 1000f).ToString("0.0", inv), UnityEngine.
   } finally { await stopPlay(); }
 }
 
-const breezeSettings = ['--sea-breeze', '--land-breeze', '--breeze-km', '--sea-breeze-from', '--sea-breeze-most', '--sea-breeze-to', '--land-breeze-from', '--land-breeze-most', '--land-breeze-to'];
+const breezeSettings = ['--sea-breeze', '--land-breeze', '--breeze-km', '--sea-breeze-from', '--sea-breeze-most', '--sea-breeze-to', '--land-breeze-from', '--land-breeze-most'];
 const breezeFlags = () => breezeSettings.filter((k) => Number.isFinite(flag(k, NaN))).map((k) => `q[WeatherKinds.ByFlag("${k.slice(1)}")] = ${flag(k, NaN)}f;`).join(' ');
 
 async function breezeRun(label, hour, day, start, times, minutes) {

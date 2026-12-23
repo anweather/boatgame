@@ -86,6 +86,45 @@ What else runs by days:
 
 What the trial cannot say: whether low light for a quarter of an evening (it is 9% now) is lovely or too much. Look at it first.
 
+## Showers (`Showers`, on; `-showers 0` takes them away)
+
+240 first evenings of three hours, on 40 worlds, by the study's own meter (`shares-*.json`):
+
+| | Before | With showers |
+|---|---|---|
+| rain | 1.3% | 3.2% |
+| evenings with no rain | 29.6% | 0.8% |
+| all grey, without rain or fog | 6.3% | 6.2% |
+| grey, fog or rain together | 13.8% | 15.6% |
+| fog | 6.3% | 6.3% |
+| night | 42.2% | 42.2% |
+| the sun within 8 degrees of the horizon | 9.3% | 9.3% |
+| a sunset in the hand | 24 s | 24 s |
+| the same, not hurried | 57 s | 57 s |
+
+- "Grey, fog or rain" goes up by the rain itself. The sky all grey without rain does not.
+- Each shower: 2 to 5 minutes, 80 s of it coming on and 80 s going off, 1.8 to 3 km wide, drifting 8 m/s. Its cloud stands
+  tall a minute or more before the first drop.
+- **How long one sees it come:** a shower drifts only 1 to 2.4 km while it rains, so a crew under its path sees the rain itself coming
+  for anything from no time to about four minutes, after a minute or two of its cloud growing. From the side one sees all of it.
+- **How thick they stand:** for 3% of an evening, about a tenth of the sea has rain on it in the middle of a showery afternoon, so
+  one often sees several. Fewer is `-showers 0.4`, at about half the rain.
+- A day is 20 minutes, so a long shower that begins at 14 h ends in the evening light.
+
+### Found by looking
+
+- The sky's shader reads a front's rain up to 7 km off its true place (a wide front hides it). A small shower drawn that way had its
+  cloud in one place and its rain in another. The cloud map now carries it as a small dark cloud with rain under it
+  (`WeatherMapBake.Drawn`); the sea's waves read the map without it, so it raises no storm sea.
+- Its veil is still thin near noon. A heavier one is a number in the shader (`RainShaft`), to be judged in Unity.
+
+### A rainbow
+
+There is one in the game, in the waterfall's mist (`FallsMist.shader`), and none at sea. What it takes: in `RainWithin`
+(`SkyCommon.hlsl`), where the ray goes through rain the sun reaches, add a band 40 to 42.5 degrees from the point straight away from
+the sun, red outside, times the sun's share through the cloud there and how low it is (none over 42 degrees up). Two dot products a
+step; no texture. Issues #1528 and #1529 ask for it.
+
 ## To run it again
 
 ```sh
@@ -93,7 +132,6 @@ dotnet build -c Release core/Experiments/FirstEvenings
 R=core/Experiments/FirstEvenings/bin/Release/net8.0/first-evenings.dll
 dotnet $R opening 1 10 60
 dotnet $R opening 1 10 60 fairMinutes=0 fogDays=1
-dotnet $R skies .cache/slowed 1 200 5 slowSun=7.5,7.5
 python3 docs/research/skies-of-an-evening/kinds.py count .cache/slowed out.json 20
 ```
 
