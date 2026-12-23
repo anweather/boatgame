@@ -6,8 +6,6 @@ public static class HomeSigns
 {
     public const float MastOver = 12f, ClothWide = 9f, ClothHigh = 8f;
 
-    public static HomeStorm Shown(HomeStorm storm, string sign) => storm;
-
     public static System.Func<int, int, string> Sail(string sign) => sign switch { "white" => (_, _) => CityLooks.Coral, "black" => (_, _) => CityLooks.HomeDark, "halves" => (_, j) => j < 5 ? CityLooks.HomeDark : CityLooks.Coral, _ => null };
 
     public static List<(KitRecipe recipe, Vector3 corner, float turn)> Of(HomeVillagePlan plan, HomeStorm now, string sign)

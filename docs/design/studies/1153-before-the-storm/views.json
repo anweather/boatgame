@@ -376,6 +376,40 @@
    "light": "low-sun",
    "hour": 15,
    "storm": "757,300"
+  },
+  {
+   "name": "fire-dusk",
+   "key": "home-village",
+   "eye": [
+    1283.14,
+    1.62,
+    871.3
+   ],
+   "at": [
+    1286.96,
+    0.6,
+    866.03
+   ],
+   "fov": 56,
+   "light": "dusk",
+   "hour": 18.62
+  },
+  {
+   "name": "net-lane",
+   "key": "home-village",
+   "eye": [
+    1284.82,
+    1.55,
+    886.24
+   ],
+   "at": [
+    1291.45,
+    0.8,
+    885.27
+   ],
+   "fov": 56,
+   "light": "low-sun",
+   "hour": 16.46
   }
  ],
  "film": [
@@ -454,7 +488,7 @@
   {
    "name": "the old one goes in",
    "seconds": 6,
-   "storm": -25.2,
+   "storm": -24.6,
    "hour": 17,
    "light": "storm-near",
    "eye": [

@@ -198,6 +198,16 @@ public static class PersonHands
                 for (int s = 0; s < 2; s++) Put(p, s, chest + V(Side(s) * 0.13f, -0.04f, 0.2f + 0.22f * u), new Vector3(0f, 0.9f, 0.25f), Vector3.forward, 0.12f);
                 break;
             }
+            case HandJob.Strike:
+            {
+                float u = Mathf.Repeat(t, a.seconds) / a.seconds, drawn = u < 0.6f ? PersonTurns.Soft(u / 0.6f) : u < 0.72f ? 1f - PersonTurns.Soft((u - 0.6f) / 0.12f) : 0f;
+                p.Turn(PersonBones.Chest, PersonTurns.About(Vector3.up, 0.75f * drawn - 0.2f));
+                p.Turn(PersonBones.Head, PersonTurns.About(Vector3.up, 0.2f - 0.6f * drawn));
+                p.Solve();
+                Put(p, 0, belly + V(-0.16f, 0.02f, 0.14f), new Vector3(0.6f, 0f, 0.8f), new Vector3(0.3f, 0f, -1f), 0.4f);
+                Put(p, 1, Vector3.Lerp(chest + V(0.08f, 0.04f, 0.4f), chest + V(0.42f, 0.3f, -0.08f), drawn), Vector3.Lerp(new Vector3(-0.9f, 0.1f, 0.3f), new Vector3(-0.3f, 0.6f, 0.7f), drawn), new Vector3(-0.3f, -0.9f, 0.2f), 1f, 0.015f * k);
+                break;
+            }
             case HandJob.Tow:
                 Bent(p, 0.42f);
                 chest = p.MarkAt(BodyMark.Chest, 1);

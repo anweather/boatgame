@@ -61,7 +61,7 @@ public sealed class Scene
     {
         seconds ??= new[] { 0f };
         this.storm = storm ?? HomeStorm.Calm;
-        HomeVillageMade.Storm = HomeSigns.Shown(this.storm, sign);
+        HomeVillageMade.Storm = this.storm.Any ? new HomeStorm(this.storm.since + seconds[0], this.storm.lasts) : this.storm;
         if (key == HomeVillageMade.Key) HomeIslandGround.Fill();
         plan = TestGroundVillages.Plan(key);
         ground = TestGrounds.Use(key);
@@ -125,6 +125,14 @@ public sealed class Scene
                 if (lit && sign is "smoke" or "dark" or "red" or "none") continue;
                 (lit ? sail : boats).Add(recipe, corner, Quaternion.Euler(0f, turn, 0f));
                 if (!lit) Lit(recipe, corner, Quaternion.Euler(0f, turn, 0f), false);
+            }
+            if (sign == "red" && now.Raised > 0f)
+            {
+                var red = new Plain { look = "red lamp glow", paint = "", colour = new Color(1f, 0.1f, 0.03f), smoothness = 0f, twoSided = true, frame = f };
+                var p = HomeVillageMade.Plan;
+                var tree = p.site.At(HomeVillageWorks.Tree.x, HomeVillageWorks.Tree.y);
+                Ball(red, new Vector3(tree.x, p.Ground(tree) + HomeFlameTree.High + HomeSigns.MastOver - 1.2f, tree.y), new Vector3(1.3f, 1.5f, 1.3f), 10);
+                airs.Add(red);
             }
             moving.Add((boats, f, 0f));
             moving.Add((sail, f, 1f - now.Put(HomeStorm.TreeLamps)));

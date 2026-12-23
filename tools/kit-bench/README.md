@@ -34,6 +34,8 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
 - A scene's weather and hour: `--wet 0.8` darkens and shines the ground after rain; `--mist high,metres` lays mist low; `--sea r,g,b,r,g,b,metres` is the
   sea's colour shallow and deep and how far down it clears; `--hour morning|day|evening`, or an hour as 18.6, sets the home village's 24 people (`HomeVillageAlive`), and
   `--film frames,a second,from` draws it that many times over (five frames at a time; `149-villages-alive/film.mjs` joins them). `BENCH_PEOPLE=unity/Assets/Boat/People/Whole` gives the bodies.
+  The home village's fires are the game's own flames (`Land/Shaders/Flame.shader` and its baked frames, drawn through `air.hlsl` on cards laid by `Meshes/AirLaid.cs`) and its smoke the game's `Smoke.shader`, blown by `--wind x,z`.
+  `--storm -300` is the village so many seconds before a storm's first gust (#1153; `700,600`: 700 s after it, the wind lasting 600); `--sign` tries another sign on it.
   The home village stands on the real grown island (`HomeIslandGround`), with its own palms.
 - `--smooth` with `draw`: more shadow bias, for grown (smooth) skins such as `village:cap-landing "stem cap house"`.
 - `python3 tools/kit-bench/kind_sheet.py <folder> <picture stem> <out.jpg> "<title>"` puts one kind's pictures on one sheet for

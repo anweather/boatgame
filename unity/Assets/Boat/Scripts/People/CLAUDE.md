@@ -32,7 +32,7 @@ as the move bends them from standing at ease.
 How it lives, what it costs, and what a builder with Unity does next: `docs/design/studies/149-villages-alive/README.md`.
 
 - **What somebody does** is an **act** (`PersonActs`, a row each: how they sit or stand, what each hand is at, what it holds), laid on a body by
-  `PersonActing`, its fingers closed by `PersonHands`, its things from `PersonThings`. A new act is a row; look at it with `making/acts_shown.py`.
+  `PersonActing` (acts that move the same bones the same way are baked once), its fingers closed by `PersonHands`, its things from `PersonThings`. A new act is a row; look at it with `making/acts_shown.py`.
 - **Who does which, when:** `VillageLife`, from each one's stays and walks. Six-second **beats** shared by a place; a matching gives no two the same act;
   one of a **circle** speaks and the others look at them. A town with no posts of its own goes by `TownAlive`. `LiveBody` adds the face, the eyes and the greeting.
 - **What is drawn:** `CrowdCost` says whole, baked or plain by distance; `PersonWhole` (two pieces and a hat), `CrowdMesh` (one a build), `CrowdBake`

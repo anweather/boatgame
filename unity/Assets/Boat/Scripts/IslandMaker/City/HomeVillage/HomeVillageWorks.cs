@@ -727,15 +727,42 @@ public sealed class HomeVillageWorks
         }
     }
 
-    public const float SailSpan = 66f, SailOut = 18f, SailTop = HomeFlameTree.High + 3.4f, SailFoot = 8.6f, SailOver = 3.3f, SailFalls = 0.72f;
+    public const float SailSpan = 66f, SailOut = 18f, SailTop = HomeFlameTree.High + 3.4f, SailFoot = 8.6f, SailOver = 2.2f, SailRests = 1.35f, SailFalls = 0.72f;
     public const int SailAcross = 15, SailDown = 12;
+
+    static List<HomeFlameTree.Clump> crown;
+
+    static float Lumps(Vector2 at, float y)
+    {
+        crown ??= HomeFlameTree.Crown();
+        foreach (var c in crown)
+        {
+            float d = (at - new Vector2(c.at.x, c.at.z)).magnitude / (c.size.x * SailRests);
+            if (d < 1f) y = Mathf.Max(y, c.at.y + c.size.y * SailRests * Mathf.Sqrt(1f - d * d) + 0.35f);
+        }
+        return y;
+    }
+
+    static float Edge(Vector2 way)
+    {
+        crown ??= HomeFlameTree.Crown();
+        float reach = SailOut;
+        foreach (var c in crown)
+        {
+            var at = new Vector2(c.at.x, c.at.z);
+            float beside = Mathf.Abs(at.x * way.y - at.y * way.x), round = c.size.x * SailRests;
+            if (beside < round) reach = Mathf.Max(reach, Vector2.Dot(at, way) + Mathf.Sqrt(round * round - beside * beside));
+        }
+        return reach;
+    }
 
     public static Vector3 OnSail(float across, float down)
     {
-        float out_ = SailOut * Mathf.Min(1f, down / SailFalls), fall = Mathf.Max(0f, down - SailFalls) / (1f - SailFalls);
         var way = HomeParts.Way(across * SailSpan);
-        float crown = HomeFlameTree.CrownAt(Mathf.Min(out_, HomeFlameTree.Spread)) + SailOver, taut = Mathf.Lerp(SailTop, HomeFlameTree.CrownAt(HomeFlameTree.Spread) + SailOver, out_ / SailOut);
+        float edge = Edge(new Vector2(way.x, way.z)), out_ = edge * Mathf.Min(1f, down / SailFalls), fall = Mathf.Max(0f, down - SailFalls) / (1f - SailFalls);
+        float crown = HomeFlameTree.CrownAt(Mathf.Min(out_, HomeFlameTree.Spread)) + SailOver, taut = Mathf.Lerp(SailTop, HomeFlameTree.CrownAt(HomeFlameTree.Spread) + SailOver, out_ / edge);
         float y = Mathf.Max(crown, taut) + 0.25f * Mathf.Sin(across * 9f + down * 5f) * down;
+        y = Lumps(new Vector2(0.4f + way.x * out_, 0.2f + way.z * out_), y);
         return new Vector3(0.4f, 0f, 0.2f) + way * (out_ + 0.5f * fall) + Vector3.up * (Mathf.Lerp(y, SailFoot + 1.6f * across * across, fall) + 0.5f * fall * Mathf.Sin(across * 7f));
     }
 
