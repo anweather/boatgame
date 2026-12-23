@@ -12,7 +12,7 @@ static const float3 ClearLost = float3(0.3, 0.075, 0.045), ShoalLost = float3(0.
 static const float3 ClearFalls = float3(0.24, 0.048, 0.026), ShoalFalls = float3(0.15, 0.046, 0.034);
 static const float3 ClearSent = float3(0.004, 0.056, 0.17), ShoalSent = float3(0.022, 0.17, 0.29);
 static const float ShoalReach = 14.0, ShoalFades = 6.0, OpenReach = 400.0;
-static const float SkyEnters = 0.93, SunBent = 1.333;
+static const float SkyEnters = 0.93, SunBent = 1.333, SunEnters = 1.15, SkySent = 1.5;
 static const float LeastAlong = 0.008;
 
 struct UnderWay
@@ -44,8 +44,7 @@ UnderWay UnderWayToward(float2 flat)
 
 float3 UnderSunLight(Light light)
 {
-    float over = saturate(light.direction.y);
-    return light.color * (_UnderClear.z * over * (1.0 - pow(1.0 - over, 5.0)));
+    return light.color * (_UnderClear.z * pow(saturate(light.direction.y), SunEnters));
 }
 
 float3 UnderDayLight(Light light)
@@ -84,7 +83,7 @@ float3 UnderSent(float3 dir, float reach, UnderWay way, float3 fromSky, float3 f
     float3 along = way.lost * (1.0 - exp(-left * reach)) / left;
     float spread = up > 0.0 ? 1.0 + 0.7 * up : lerp(1.0, 0.42, smoothstep(0.0, 0.9, -up));
     float glow = UnderGlowToward(dir, sunWay, reach, exp(-_UnderClear.y / 26.0));
-    return way.sent * along * (fromSky * spread + fromSun * (0.55 * spread + glow));
+    return way.sent * along * (fromSky * SkySent * spread + fromSun * (0.55 * spread + glow));
 }
 
 float3 UnderLit(UnderWay way, float deep)

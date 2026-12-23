@@ -38,10 +38,10 @@ float3 UnderDrop(float2 uv, float size, float aspect, float since, float salt)
     float2 at = float2(uv.x * aspect, uv.y) / size;
     float lane = floor(at.x);
     float3 own = UnderDropHash(float2(lane, salt));
-    at.y += since * (0.25 + 1.5 * own.x * own.x) + 0.1 * sin(since * 7.0 + own.y * 20.0) + own.y * 7.0;
+    at.y += since * (0.4 + 5.0 * own.x * own.x) + 0.12 * sin(since * 7.0 + own.y * 20.0) + own.y * 7.0;
     float2 cell = float2(lane, floor(at.y));
     float3 roll = UnderDropHash(cell + salt * 7.0);
-    float big = lerp(0.05, 0.3, roll.x * roll.x) * step(roll.y, 0.34 + 0.3 * saturate(1.0 - since));
+    float big = lerp(0.05, 0.3, roll.x * roll.x) * step(roll.y, 0.3);
     float2 off = frac(at) - 0.5 - (roll.zx - 0.5) * float2(0.4, 0.3);
     float turn = atan2(off.y, off.x), edge = big * (1.0 + 0.1 * sin(turn * 2.0 + roll.z * 6.0) + 0.06 * sin(turn * 3.0 + roll.x * 9.0));
     off.y *= off.y > 0.0 ? 0.8 : 1.0;
@@ -87,7 +87,7 @@ half4 UnderSheet(float3 world, float2 uv, float2 screen)
         float3 a = UnderDrop(uv, 0.16, _UnderLineLook.w, since, 3.0), b = UnderDrop(uv + 0.37, 0.075, _UnderLineLook.w, since * 0.7, 11.0);
         float3 drop = a.z > b.z ? a : b;
         float film = saturate(1.0 - since / FilmFor), wavy = sin(uv.x * 21.0 + sin(uv.y * 9.0 + since * 14.0) * 1.7) * 0.5 + sin(uv.x * 47.0 - uv.y * 6.0) * 0.3;
-        float hangs = smoothstep(0.15, -0.15, uv.y - (1.0 - since / FilmFor) * 1.3 + 0.2 + wavy * 0.12) * film;
+        float hangs = smoothstep(0.3, -0.2, uv.y - (1.0 - since / FilmFor) * 1.3 + 0.2 + wavy * 0.12) * film;
         float2 bend = drop.z > hangs ? drop.xy * 0.55 : float2(wavy * 0.05, 0.02);
         float3 seen = ahead + right * (view.x * 0.7 - bend.x) + up * (view.y * 0.7 - bend.y);
         float2 at = saturate(UnderScreenAt(_WorldSpaceCameraPos + seen * 4.0, world, screen));
@@ -98,7 +98,8 @@ half4 UnderSheet(float3 world, float2 uv, float2 screen)
         float rim = dot(drop.xy, drop.xy);
         color *= lerp(1.0, 0.55, smoothstep(0.4, 1.0, rim) * step(hangs, drop.z));
         color += day * 0.5 * smoothstep(0.05, 0.0, length(drop.xy - float2(-0.35, 0.4)) - 0.08) * step(0.5, drop.z);
-        cover = saturate(max(drop.z * saturate(left * 1.6) * 0.92, hangs * 0.7));
+        float ropes = 0.25 + 0.75 * saturate(0.5 + wavy);
+        cover = saturate(max(drop.z * saturate(left * 1.6) * 0.92, hangs * ropes * 0.45));
     }
     [branch] if (cut)
     {

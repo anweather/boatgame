@@ -5,6 +5,7 @@ using UnityEngine;
 public static class UnderWater
 {
     const float LightFalls = 10f, SeeFor = 22f, GlowFalls = 2.5f, SceneAmbient = 0.259f;
+    const float FineStep = 0.5f;
     static readonly Color Water = new(0.012f, 0.13f, 0.32f);
     static readonly Vector3 FallsByColour = new(0.45f, 1.2f, 3f);
 
@@ -69,7 +70,8 @@ public static class UnderWater
         var surf = new SurfSea { hs = waves.SignificantHeight, periodA = periods[0], periodB = periods[1], blend = periods[2], phaseA = phases[0], phaseB = phases[1], on = true, toward = new Unity.Mathematics.float2(phases[2], phases[3]) };
         float High(Vector2 there)
         {
-            float open = waves.Sample(new Vector2((float)(there.x - ox), (float)(there.y - oz))).height;
+            float x = (float)(there.x - ox), z = (float)(there.y - oz);
+            float open = waves.Sample(new Vector2(x, z)).height - (clear > 0f ? SeaPublished.Undrawn(waves, FineStep, x, z) : 0f);
             if (!bed.present) return open;
             var world = new Unity.Mathematics.float2(there.x, there.y);
             float high = Surf.Height0(surf.hs, 1f);

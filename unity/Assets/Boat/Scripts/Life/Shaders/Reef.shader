@@ -29,7 +29,7 @@ Shader "Boat/Reef"
             TEXTURE2D(_SeaSmall1);
             #include "../../Sea/Shaders/UnderClear.hlsl"
             float4 _UnderSurge[3];
-            static const float SurgeLeans = 1.5, SurgeMost = 0.55, FlutterKept = 0.3;
+            static const float SurgeLeans = 1.0, SurgeMost = 0.42, FlutterKept = 0.3;
 
             struct Attributes
             {

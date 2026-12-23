@@ -193,9 +193,21 @@ public class Underwater : MonoBehaviour, IEyeInWater
     {
         var sea = SeaInScene.Handed;
         var eye = cam.transform.position;
-        var water = UnderwaterClear.Round(off => sea.HeightAt(eye + new Vector3(off.x, 0f, off.y)), eye.y);
+        var water = UnderwaterClear.Round(off =>
+        {
+            var at = eye + new Vector3(off.x, 0f, off.y);
+            return sea.HeightAt(at) - (sea.InScene != null ? sea.InScene.UndrawnHeight(at) * OpenShare(sea.InScene, at) : 0f);
+        }, eye.y);
         var turned = cam.transform;
         return (water, UnderwaterClear.Seen(water, turned.forward, turned.right, turned.up, Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad), cam.aspect));
+    }
+
+    static float OpenShare(Sea sea, Vector3 at)
+    {
+        var islands = SeaFaces.Islands;
+        var bed = islands.Here ? islands.BedAt(new Vector2(at.x, at.z)) : default;
+        var surf = sea.Waves.SurfNow(sea.level);
+        return bed.present && surf.on ? Surf.OpenSeaHere(bed, new Unity.Mathematics.float2(at.x, at.z), surf.level, Surf.Height0(surf.hs, sea.Rough(at)), surf.toward) : 1f;
     }
 
     void Clear(Camera cam)

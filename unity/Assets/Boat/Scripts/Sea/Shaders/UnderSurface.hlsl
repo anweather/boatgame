@@ -53,7 +53,7 @@ half3 UnderSurfaceSeen(float3 p, float3 waveNormal, float2 local, float2 rest, f
     float3 day = UnderDayLight(light);
     float bottom = max(bedUnder, 0.2) / -back.y;
     float3 spread = way.lost - way.falls * back.y;
-    float3 mirrored = way.sent * way.lost * (1.0 - exp(-spread * bottom)) / spread * (day * lerp(1.0, 0.42, smoothstep(0.0, 0.9, -back.y)) + UnderSunLight(light) * 1.6 * pow(0.5 + 0.5 * dot(back, sunWay), 4.0));
+    float3 mirrored = way.sent * way.lost * (1.0 - exp(-spread * bottom)) / spread * ((day + SampleSH(half3(0.0, 1.0, 0.0)) * (SkySent - 1.0)) * lerp(1.0, 0.42, smoothstep(0.0, 0.9, -back.y)) + UnderSunLight(light) * 1.6 * pow(0.5 + 0.5 * dot(back, sunWay), 4.0));
     float2 there = p.xz + back.xz * bottom, wideX = ddx(there), wideY = ddy(there);
     [branch] if (bedUnder < 14.0)
     {

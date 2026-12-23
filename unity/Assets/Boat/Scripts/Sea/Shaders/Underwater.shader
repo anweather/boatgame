@@ -36,7 +36,7 @@ Shader "Boat/Underwater"
 
             half4 Frag(Varyings i) : SV_Target
             {
-                [branch] if (_UnderClear.x > 0.0) return half4(UnderOpen(normalize(i.dir)), 1.0);
+                [branch] if (_UnderClear.x > 0.0) return half4(UnderOpen(normalize(i.dir)) * (0.994 + 0.012 * InterleavedGradientNoise(i.positionCS.xy, 0)), 1.0);
                 return half4(UnderWater(normalize(i.dir), _EffectTime), 1.0);
             }
             ENDHLSL

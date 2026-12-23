@@ -32,7 +32,10 @@ export function argsOf(v, which, out) {
 export async function allAtOnce(jobs, most, begin) {
   const left = [...jobs], failed = [];
   const next = async () => {
-    for (let job = left.shift(); job; job = left.shift()) if (!(await begin(job))) failed.push(job);
+    while (left.length) {
+      const job = left.shift();
+      if (!(await begin(job))) failed.push(job);
+    }
   };
   await Promise.all(Array.from({ length: most }, next));
   return failed;

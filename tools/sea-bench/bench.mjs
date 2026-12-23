@@ -234,7 +234,7 @@ export function draw(v) {
     const beach = v.beach && beachMade(run, t, inputsBuilt(t), build, v.beach, v.seed);
     if (beach) Object.assign(v, standing(beach, v.stood), { afloat: beach.globals._BenchAfloat.join(','), bedded: beach.folder });
     if (beach && v.facing !== undefined) v.yaw = v.facing;
-    const skyFolder = skyInputs(t, { ...v, weather: v.weather.split(',').filter((p) => p && !/^(wind|loose)=/.test(p)).join(',') });
+    const skyFolder = skyInputs(t, { ...v, ...(v.skyStill && { world: v.skyStill, eye: 1.7 }), weather: v.weather.split(',').filter((p) => p && !/^(wind|loose)=/.test(p)).join(',') });
     const sky = JSON.parse(readFileSync(join(skyFolder, 'inputs.json'), 'utf8')), spv = spvOf(sky.keyword);
     v.yaw = bearing(v.yaw, sky.globals);
     const sea = seaInputs(t, v, join(folder, 'sea'), skyFolder);
@@ -411,7 +411,7 @@ export function options(args) {
   const sets = {};
   for (let s = value('set'); s; s = value('set')) sets[s.split('=')[0]] = s.split('=')[1].split(',').map(Number);
   const more = {};
-  for (const n of ['breeze', 'wind-to', 'foam-seconds', 'foam-step', 'torn', 'drifted', 'detail', 'glow', 'thick', 'boat', 'aboard', 'oar', 'bed', 'wake-steps', 'spray', 'depth', 'since-up', 'clear', 'teal']) {
+  for (const n of ['breeze', 'wind-to', 'foam-seconds', 'foam-step', 'torn', 'drifted', 'detail', 'glow', 'thick', 'boat', 'aboard', 'oar', 'bed', 'wake-steps', 'spray', 'depth', 'since-up', 'clear', 'teal', 'wet-seconds']) {
     const x = value(n);
     if (x !== undefined) more[n] = x;
   }
@@ -423,6 +423,7 @@ export function options(args) {
   const everyLook = v.looks.split(',').includes('all'), asked = looksOf(v.looks);
   v.shadeKept = Number(value('shade-kept') ?? (everyLook ? 0 : 1));
   v.under = more.depth !== undefined;
+  v.skyStill = value('sky-still');
   v.fine = Number(value('fine') ?? 1);
   v.beach = value('beach');
   if (v.beach) {
