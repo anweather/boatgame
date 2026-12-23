@@ -52,6 +52,7 @@ public partial class PauseMenu
                 spoken = WordsKept.Saved,
                 asks = AsksKept.Saved,
                 song = SongKept.Saved,
+                newHome = NewHomeKept.Saved,
                 chafedLines = ChafedSheets.Lines.Saved(),
             };
             if (raft != null)

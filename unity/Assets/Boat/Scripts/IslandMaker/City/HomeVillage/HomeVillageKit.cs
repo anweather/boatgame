@@ -92,24 +92,37 @@ public static class HomeVillageKit
         return roof;
     }
 
-    static void HouseOf(KitRecipe r, HomeVillagePlan plan, HomeHut h, Func<Vector2, float> under, HomeStyle style)
+    public static int SeedOf(HomeHut h) => h.index * 7 + 3;
+
+    public static float WallTop(HomeHut h) => h.Round ? 2.3f : 2.22f;
+
+    public static HomeRim RimOf(HomeHut h) => new(h.wide * 0.5f, h.deep * 0.5f, h.Round ? h.wide * 0.5f : Mathf.Min(Corner, h.deep * 0.5f));
+
+    public static HomeRoof RoofOf(HomeHut h, HomeStyle style) => RoofOver(RimOf(h), WallTop(h), Overhang, h.Round ? 0.9f : 0.92f, h.Round ? 0f : 0.62f, h.raise == HomeRaise.Stilts ? 0.1f : 0.3f, style.age(h), SeedOf(h), style.lined);
+
+    public static Func<int, int, HomeBay> BaysOf(HomeHut h)
     {
-        int seed = h.index * 7 + 3;
-        var trade = h.household.trade;
-        float w = h.wide * 0.5f, d = h.deep * 0.5f, top = h.Round ? 2.3f : 2.22f;
-        var rim = new HomeRim(w, d, h.Round ? w : Mathf.Min(Corner, d));
-        var roof = RoofOver(rim, top, Overhang, h.Round ? 0.9f : 0.92f, h.Round ? 0f : 0.62f, h.raise == HomeRaise.Stilts ? 0.1f : 0.3f, style.age(h), seed, style.lined);
-        roof.Lay(r);
-        style.roofed?.Invoke(r, roof);
-        bool elders = trade == HomeTrade.Elders;
-        HomeBay Bay(int k, int n)
+        int seed = SeedOf(h);
+        bool elders = h.household.trade == HomeTrade.Elders;
+        return (k, n) =>
         {
             float off = Mathf.Abs((k + 0.5f) / n - 0.5f) * 2f, roll = U(seed, k, 8001);
             if (elders && off > 0.55f) return HomeBay.Open;
             if (off < 0.42f) return roll < 0.16f ? HomeBay.Propped : HomeBay.Shut;
             return roll < 0.34f ? HomeBay.Rolled : roll < 0.62f ? HomeBay.Propped : HomeBay.Shut;
-        }
-        HomeWall.Lay(r, rim, 0f, top, DoorWide, DoorHigh, Bay, style.band(trade), seed);
+        };
+    }
+
+    public static void HouseOf(KitRecipe r, HomeVillagePlan plan, HomeHut h, Func<Vector2, float> under, HomeStyle style)
+    {
+        int seed = SeedOf(h);
+        var trade = h.household.trade;
+        float w = h.wide * 0.5f, d = h.deep * 0.5f, top = WallTop(h);
+        var rim = RimOf(h);
+        var roof = RoofOf(h, style);
+        roof.Lay(r);
+        style.roofed?.Invoke(r, roof);
+        HomeWall.Lay(r, rim, 0f, top, DoorWide, DoorHigh, BaysOf(h), style.band(trade), seed);
         Curtain(r, rim, style.curtain(trade), seed);
         if (h.raise == HomeRaise.Stilts) Stilts(r, plan, h, rim, under, seed);
         else Stones(r, h, rim, under, seed);
@@ -121,7 +134,7 @@ public static class HomeVillageKit
         r.Block(h.Round ? SolidShape.Cone : SolidShape.Prism, CityLooks.HomeThatch, new Vector3(-w - Overhang, roof.eaves, -d - Overhang), new Vector3(w + Overhang, roof.eaves + roof.rise, d + Overhang));
     }
 
-    static void Entry(KitRecipe r, HomeHut h, HomeRim rim)
+    public static void Entry(KitRecipe r, HomeHut h, HomeRim rim)
     {
         float d = h.deep * 0.5f, body = KitRecipe.Body + 0.08f, w = h.wide * 0.5f, in_ = h.Round ? 0.66f : 1f;
         r.Door(0f, DoorWide, DoorHigh, d, 0f);
@@ -129,7 +142,7 @@ public static class HomeVillageKit
         r.Room(new Vector3(-w * in_ + body, 0f, -d * in_ + body), new Vector3(w * in_ - body, DoorHigh, d * in_ - body));
     }
 
-    static void Curtain(KitRecipe r, HomeRim rim, string cloth, int seed)
+    public static void Curtain(KitRecipe r, HomeRim rim, string cloth, int seed)
     {
         var g = new Grown(r);
         float side = U(seed, 3, 8011) < 0.5f ? -1f : 1f, z = rim.lz + rim.r + 0.05f;
@@ -141,7 +154,7 @@ public static class HomeVillageKit
         r.Add(SolidShape.Round, CityLooks.Coral, new Vector3(side * 0.42f, 0.95f, z + 0.05f), new Vector3(0.1f, 0.1f, 0.1f), Quaternion.identity);
     }
 
-    static void Stones(KitRecipe r, HomeHut h, HomeRim rim, Func<Vector2, float> under, int seed)
+    public static void Stones(KitRecipe r, HomeHut h, HomeRim rim, Func<Vector2, float> under, int seed)
     {
         float low = 0f;
         foreach (float s in new[] { 0f, 0.25f, 0.5f, 0.75f }) low = Mathf.Min(low, under(Flat(rim.At(rim.length * s, 0f, 0.4f))));
@@ -166,7 +179,7 @@ public static class HomeVillageKit
 
     static Vector3 Drop(Vector3 p, float y) => new(p.x, y, p.z);
 
-    static void Stilts(KitRecipe r, HomeVillagePlan plan, HomeHut h, HomeRim rim, Func<Vector2, float> under, int seed)
+    public static void Stilts(KitRecipe r, HomeVillagePlan plan, HomeHut h, HomeRim rim, Func<Vector2, float> under, int seed)
     {
         float w = h.wide * 0.5f, d = h.deep * 0.5f;
         r.Begin(KitPart.Post, CityLooks.Drift);
@@ -203,7 +216,7 @@ public static class HomeVillageKit
         _ = run;
     }
 
-    static void Within(KitRecipe r, HomeHut h, HomeRim rim, HomeRoof roof, int seed)
+    public static void Within(KitRecipe r, HomeHut h, HomeRim rim, HomeRoof roof, int seed)
     {
         r.Within = true;
         r.Begin(KitPart.Floor, CityLooks.OldPlait);
@@ -254,7 +267,7 @@ public static class HomeVillageKit
         _ = seed;
     }
 
-    static void ShedOf(KitRecipe r, HomeVillagePlan plan, HomeHut h, Func<Vector2, float> under)
+    public static void ShedOf(KitRecipe r, HomeVillagePlan plan, HomeHut h, Func<Vector2, float> under)
     {
         float w = h.wide * 0.5f, d = h.deep * 0.5f, top = HomeVillage.ShedEaves(h) - h.floor + 0.35f;
         var rim = new HomeRim(d, w, Mathf.Min(0.9f, w));

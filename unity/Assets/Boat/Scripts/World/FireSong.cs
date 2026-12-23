@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// One evening's singing of the old song at a village's fire as a plan by the second (behind -song-in-pieces): everybody settles; then line after line, each begun with a drawn breath. A line that is known is sung, by whoever brought it alone on its first night and by everybody after; one that is lacking is nothing at all for as long as it would have lasted: the eyes go down, there is only the fire, and past the middle of it the oldest looks up at the crew. While the village has only its own line (Villages) it begins there and stops after the one silence that follows. Worked out from which lines are known and which are new tonight, so every machine that is told the same has the same second of it.
+// One evening's singing of the old song at a village's fire as a plan by the second (behind -song-in-pieces): everybody settles; then line after line, each begun with a drawn breath. A line that is known is sung, by whoever brought it alone on its first night and by everybody after; one that is lacking is nothing at all for as long as it would have lasted: the eyes go down, there is only the fire, and past the middle of it the oldest looks up at the crew. While the village has only its own line (Villages) it begins there and stops after the one silence that follows. At the new home the song is whole and there is nothing left to wait for: one line is enough, sung by everybody and once more (OneLine). Worked out from which lines are known and which are new tonight, so every machine that is told the same has the same second of it.
 public enum SongPart { Settles, Breath, Sung, Silence, Over }
 
 public readonly struct SongLine
@@ -31,6 +31,20 @@ public sealed class FireSong
     public readonly SongLine[] lines;
 
     static readonly float[] lasts = Lasting();
+
+    FireSong(int line, int times, bool _)
+    {
+        known = 1 << line;
+        lines = new SongLine[times];
+        float at = Settles;
+        for (int k = 0; k < times; k++)
+        {
+            lines[k] = new SongLine(line, true, false, at, at + Breath, at + Breath + lasts[line]);
+            at = lines[k].to + Pause;
+        }
+    }
+
+    public static FireSong OneLine(int line, int times = 2) => new(line, times, true);
 
     public FireSong(int known, int fresh = 0)
     {
