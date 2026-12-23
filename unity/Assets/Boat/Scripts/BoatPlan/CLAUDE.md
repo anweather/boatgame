@@ -20,4 +20,7 @@ network face (`ISharedBoat`), its body (`IBody`) and the boat workbench's plan (
   outrigger's, is solid and never fills (pressed under it holds the canoe up, lifted its weight holds it down, D9);
   `Longship` draws a metre, so it cannot cross the shallows a canoe can. `MastArm` is how high over the mast's foot the
   sail pushes (m). Why the raft slips through the water: D4.
+- **The stowage (`Stowage.Of(design)`, W24):** the bays ice is stowed in: the ship's on her lower deck (3.2 x 1.6 x 1.5 m between two
+  rowing places) and her main deck, an open boat's bottom, the raft's logs; a float has none. `core/Tests.Boats/IceAboardTests.cs` holds them
+  clear of her masts, stores and ways, and each boat afloat with them full.
 - **Doc:** `../Boats/CLAUDE.md`.

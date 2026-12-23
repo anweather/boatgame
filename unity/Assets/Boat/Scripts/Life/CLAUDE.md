@@ -158,6 +158,6 @@ its last test prints a day's fishing from a raft as a table).
   the nearest ground under the float, else one of the water's kinds by the moment's own draw (`ChanceSettled.Which`).
 - `CaughtFish`: counted in seconds of the world's clock (minutes of play, the owner's ruling of 2026-11-25; `GameDay`);
   fresh, going off at 45 minutes, spoiled at `GameDay.FreshFishMinutes` (90); `Salt(ref saltKg, world)` with a quarter
-  of its weight keeps it.
+  of its weight keeps it; `Chill(from, to)` is time on ice, which counts for a quarter (`IceKeeps`, W24).
 - The game's half, once it uses these, reports a landed fish as a deed (`Deed(DeedKind.Caught, kind.name, ...)`): life does not use the
   goals module.

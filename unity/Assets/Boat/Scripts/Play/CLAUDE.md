@@ -657,6 +657,8 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     `-chance-bag`); an older save's is 0 (`../Save/CLAUDE.md`).
   - 32: each boat's chafed sheets (B512, `chafedLines`, `ChafeSaved`: her name, the mast, the wear, parted, the knots), loaded
     by `ChafedSheets.Load` and sent to the crew; an older save's sheets are all whole.
+  - 34: the ice each boat carries and the drifting pieces cut (W24, `iceAboard`, `iceTaken`); an older save has none. Not yet filled or
+    loaded by the menu.
 - **A loaded raft is laid on the sea as it is now** (B227, `PauseMenu.OnTheSeaNow`): a load puts the world's
   clock back but not the shared clock the waves run on, so the raft's saved height and tilt meet another
   wave. Over open water (the ground more than `OpenWaterUnder`, 1 m, below the sea) the raft is set afloat
