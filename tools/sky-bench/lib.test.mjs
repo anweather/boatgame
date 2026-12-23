@@ -1,0 +1,99 @@
+// The sky bench's plain parts and the dumper's code, proved with no GPU, compiler or Unity (#1547).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { inflateSync } from 'node:zlib';
+import { passProgram, camera, cameraPush, uniformBlock, toneNumbers, srgb, png, linearToRgb, horizonRow } from './lib.mjs';
+import { dumpCode } from './dumper/dump.mjs';
+
+const shaders = new URL('../../unity/Assets/Boat/Scripts/Sky/Shaders/', import.meta.url);
+
+test('the sky pass is taken out of Sky.shader with its entry points and no pragmas', () => {
+  const p = passProgram(readFileSync(new URL('Sky.shader', shaders), 'utf8'));
+  assert.equal(p.vertex, 'Vert');
+  assert.equal(p.fragment, 'Frag');
+  assert.match(p.text, /#include "SkyCommon.hlsl"/);
+  assert.doesNotMatch(p.text, /#pragma/);
+});
+
+test('a pass of the cloud pass gets the shader\'s shared HLSLINCLUDE before its own program, as Unity does', () => {
+  const text = readFileSync(new URL('CloudPass.shader', shaders), 'utf8');
+  const trace = passProgram(text, 0), resolve = passProgram(text, 1);
+  assert.equal(trace.fragment, 'Trace');
+  assert.equal(resolve.fragment, 'Resolve');
+  for (const p of [trace, resolve]) assert.ok(p.text.indexOf('#include "SkyCommon.hlsl"') < p.text.indexOf(p.fragment === 'Trace' ? 'Traced Trace(' : 'Resolved Resolve('));
+  assert.throws(() => passProgram(text, 99), /HLSL programs/);
+});
+
+test('the camera looks along its yaw from north and its pitch up, right and up square to it', () => {
+  const near = (a, b) => a.forEach((x, i) => assert.ok(Math.abs(x - b[i]) < 1e-9, `${a} against ${b}`));
+  const north = camera({ yaw: 0, pitch: 0, fov: 60, width: 1280, height: 720 });
+  near(north.forward, [0, 0, 1]);
+  near(north.right, [1, 0, 0]);
+  near(north.up, [0, 1, 0]);
+  const east = camera({ yaw: 90, pitch: 30, fov: 60, width: 1280, height: 720 });
+  near(east.forward, [Math.cos(Math.PI / 6), 0.5, 0]);
+  near(east.right, [0, 0, -1]);
+  assert.ok(east.up[1] > 0.8);
+  assert.ok(Math.abs(north.tanUp - Math.tan(Math.PI / 6)) < 1e-12);
+  assert.ok(Math.abs(north.tanRight / north.tanUp - 1280 / 720) < 1e-12);
+  assert.equal(cameraPush(north).length, 48);
+});
+
+test('the horizon of a level view is the picture\'s middle, and lower as the view looks up', () => {
+  assert.equal(horizonRow(0, 60), 0.5);
+  assert.ok(horizonRow(10, 60) > 0.5);
+});
+
+test('globals are packed where the compiled block puts them, arrays at their stride, and the unset named', () => {
+  const reflect = {
+    ubos: [{ type: 'g', binding: 3, block_size: 96 }],
+    types: { g: { members: [
+      { name: '_A', type: 'float', offset: 0 },
+      { name: '_B', type: 'vec3', offset: 4 },
+      { name: '_C', type: 'vec4', offset: 32, array: [2], array_stride: 16 },
+      { name: '_D', type: 'vec2', offset: 64 },
+    ] } },
+  };
+  const b = uniformBlock(reflect, { _A: 1.5, _B: [1, 2, 3], _C: [1, 2, 3, 4, 5, 6, 7, 8], _Z: [9] });
+  assert.equal(b.binding, 3);
+  assert.equal(b.bytes.length, 96);
+  assert.equal(b.bytes.readFloatLE(0), 1.5);
+  assert.equal(b.bytes.readFloatLE(12), 3);
+  assert.equal(b.bytes.readFloatLE(48), 5);
+  assert.equal(b.bytes.readFloatLE(60), 8);
+  assert.deepEqual(b.unset, ['_D']);
+  assert.deepEqual(b.unknown, ['_Z']);
+});
+
+test('the tone curve\'s numbers are read from the game\'s own ToneCurve.cs', () => {
+  const t = toneNumbers(readFileSync(new URL('../ToneCurve.cs', shaders), 'utf8'));
+  assert.ok(t._ToneKnee > 0 && t._ToneKnee < 1);
+  assert.ok(t._ToneWhiteSpread > 0);
+  assert.throws(() => toneNumbers('class Other {}'), /Knee/);
+});
+
+test('a linear picture comes out as an sRGB PNG of its size', () => {
+  assert.equal(srgb(0), 0);
+  assert.ok(Math.abs(srgb(1) - 1) < 1e-12);
+  assert.ok(Math.abs(srgb(0.5) - 0.7354) < 1e-3);
+  const rgb = linearToRgb(new Float32Array([1, 0, 0.5, 1, 2, -1, 0, 1]), 2, 1);
+  assert.deepEqual([...rgb], [255, 0, 188, 255, 0, 0]);
+  const file = png(2, 1, rgb);
+  assert.deepEqual([...file.subarray(1, 4)], [0x50, 0x4e, 0x47]);
+  assert.equal(file.readUInt32BE(16), 2);
+  assert.equal(file.readUInt32BE(20), 1);
+  const idat = file.indexOf('IDAT');
+  const rows = inflateSync(file.subarray(idat + 4, idat + 4 + file.readUInt32BE(idat - 4)));
+  assert.deepEqual([...rows], [0, 255, 0, 188, 255, 0, 0]);
+});
+
+test('the dumper\'s code names the folder and every global and texture the passes read', () => {
+  const names = readFileSync(new URL('./dumper/names.txt', import.meta.url), 'utf8');
+  const code = dumpCode('/dumps/noon', names);
+  assert.match(code, /var outDir = "[^"]*dumps\/noon";/);
+  assert.doesNotMatch(code, /"SKY_DUMP_/);
+  for (const n of ['_SunDirection', '_CloudRegion', '_SkyTable', '_CloudShape', '_FarHaze']) assert.ok(code.includes(n), n);
+  assert.match(names, /^global _FarHaze vec4 256$/m);
+  assert.match(names, /^texture _CloudShape 3d$/m);
+});
