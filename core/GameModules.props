@@ -389,8 +389,15 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkThings.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/IslandHomes/CountryBone.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/IslandHomes/CountryBoneKit.cs"       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/IslandHomes/CountryCaps.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/IslandHomes/CountryChalk.cs"         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/IslandHomes/CountryCliff.cs"         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/IslandHomes/CountryCone.cs"          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/IslandHomes/CountryGiant.cs"         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/IslandHomes/CountryGrid.cs"          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/IslandHomes/CountryHand.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/IslandHomes/CountryHulks.cs"         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/IslandHomes/CountryStilt.cs"         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/IslandHomes/HomesFolk.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/IslandHomes/HomesHand.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/IslandHomes/HomesJetty.cs"           Module="islandmaker" />

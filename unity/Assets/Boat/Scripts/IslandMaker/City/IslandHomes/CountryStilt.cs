@@ -183,7 +183,7 @@ public sealed class CountryStilt : CountryHand
             lots.Add(Roof(HomesLot.BoatHouse, HomesPart.Work));
             return lots;
         }
-        for (int k = 0; k < homes; k++) lots.Add(k == 2 ? Old(k) : House(k == 0 ? best : order[k % order.Count], k, k == 0));
+        for (int k = 0; k < homes; k++) lots.Add(k == 2 || k > 7 ? Old(k) : House(k == 0 ? best : order[k % order.Count], k, k == 0));
         lots.Insert(Mathf.Min(3, lots.Count), Roof("pot store", HomesPart.Barn));
         lots.Add(Roof(HomesLot.BoatHouse, HomesPart.Work));
         return lots;

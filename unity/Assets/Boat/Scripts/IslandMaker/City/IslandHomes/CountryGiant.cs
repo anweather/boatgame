@@ -27,7 +27,7 @@ public sealed class CountryGiant : CountryHand
 
     static readonly Dictionary<string, GiantHousehold> trades = new()
     {
-        ["knot tier"] = H("the knot maker's house", GiantWork.Lashing, GiantLay.Along, CityLooks.DulseWeave, CityLooks.Linen),
+        ["knot tier"] = H("the ropewalker's house", GiantWork.Lashing, GiantLay.Along, CityLooks.OldWeed, CityLooks.Linen),
         ["goat keeper"] = H("the goat herd's house", GiantWork.Goats, GiantLay.Long, CityLooks.Linen, CityLooks.DriedWeed),
         ["basket maker"] = H("the basket maker's house", GiantWork.Baskets, GiantLay.Round, CityLooks.Bleached, CityLooks.Madder),
         ["mat weaver"] = H("the weed weaver's house", GiantWork.Weave, GiantLay.Along, CityLooks.DulseWeave, CityLooks.Woad),
@@ -37,15 +37,15 @@ public sealed class CountryGiant : CountryHand
         ["cord dyer"] = H("the cord dyer's house", GiantWork.Dyeing, GiantLay.Across, CityLooks.DulseWeave, CityLooks.Madder),
         ["boat lasher"] = H("the boat lasher's house", GiantWork.BoatLash, GiantLay.Along, CityLooks.Cloth, CityLooks.DulseWeave),
         ["shell picker"] = H("the pearl picker's house", GiantWork.Pearls, GiantLay.Along, CityLooks.Woad, CityLooks.Linen),
-        ["twine spinner"] = H("the ropewalker's house", GiantWork.Ropewalk, GiantLay.Long, CityLooks.Madder, CityLooks.Bleached),
+        ["twine spinner"] = H("the knot maker's house", GiantWork.Ropewalk, GiantLay.Long, CityLooks.Madder, CityLooks.Bleached),
         ["cheese presser"] = H("a hut", GiantWork.Goats, GiantLay.Along, CityLooks.DriedWeed, CityLooks.Linen),
         ["cord picker"] = H("a hut", GiantWork.Lashing, GiantLay.Along, CityLooks.DriedWeed, CityLooks.DulseWeave),
         ["shell breaker"] = H("a hut", GiantWork.Barnacles, GiantLay.Along, CityLooks.Cloth, CityLooks.Madder),
         ["mat plaiter"] = H("a hut", GiantWork.Weave, GiantLay.Along, CityLooks.OldWeed, CityLooks.Madder),
-        ["old listener"] = H("the oldest rider's house", GiantWork.Breath, GiantLay.Across, CityLooks.Linen, CityLooks.DulseWeave, 1, 0),
+        ["old listener"] = H("a hut", GiantWork.Breath, GiantLay.Across, CityLooks.Linen, CityLooks.DulseWeave, 1, 0),
         ["goat house"] = H("a hut", GiantWork.Weave, GiantLay.Along, CityLooks.DriedWeed, CityLooks.Linen, 1, 1),
         ["cord store"] = H("a hut", GiantWork.Barnacles, GiantLay.Along, CityLooks.DriedWeed, CityLooks.DulseWeave, 1, 1),
-        [HomesLot.BoatHouse] = H("a hut", GiantWork.Lashing, GiantLay.Along, CityLooks.Woad, CityLooks.Cloth, 1, 1),
+        [HomesLot.BoatHouse] = H("a hut", GiantWork.Barnacles, GiantLay.Along, CityLooks.Woad, CityLooks.Cloth, 1, 0),
     };
 
     static GiantHousehold H(string own, GiantWork work, GiantLay lay, string cover, string second, int grown = 2, int children = 1) => new(own, children, grown > 1 ? "home|home" : "home", work, lay, "", cover, second);
@@ -104,9 +104,23 @@ public sealed class CountryGiant : CountryHand
         if (hole != null && h.household.lived) BoneSkin.Smoke(r, new Vector3(h.wide * 0.5f, hole.hi.y, Mathf.Lerp(hole.lo.z, hole.hi.z, 0.42f)), 0.8f);
         r.block.Clear();
         r.Block(SolidShape.Prism, whole ? GiantGrowth.Scale : GiantGrowth.WornWeed, new Vector3(aside, 0f, Before), new Vector3(h.wide - aside, whole ? h.eaves + h.rise : 3.4f, h.deep));
+        if (!h.household.lived) r.grown.RemoveAll(s => s.within && s.look is CityLooks.Bleached or CityLooks.Woad or CityLooks.DriedWeed);
         string biome = h.wall.StartsWith("country ") ? h.wall.Substring(8) : "";
-        if (biome != WorldSites.GiantBiome) Turned(r, biome);
+        if (biome == WorldSites.GiantBiome) return r;
+        foreach (var skin in r.grown.Where(s => s.shown == GrownShown.Whole && !s.within && s.look.StartsWith(GiantGrowth.Barnacle))) Bared(skin);
+        Turned(r, biome);
         return r;
+    }
+
+    const float BarnacleMost = 0.003f;
+
+    static void Bared(GrownSkin skin)
+    {
+        for (int k = skin.triangles.Count - 3; k >= 0; k -= 3)
+        {
+            Vector3 a = skin.vertices[skin.triangles[k]], b = skin.vertices[skin.triangles[k + 1]], c = skin.vertices[skin.triangles[k + 2]];
+            if (Vector3.Cross(b - a, c - a).magnitude * 0.5f < BarnacleMost) skin.triangles.RemoveRange(k, 3);
+        }
     }
 
     static void Tied(Grown g, SettlementBuilding h, Func<Vector2, float> ground, Vector3 off)
@@ -159,7 +173,7 @@ public sealed class CountryGiant : CountryHand
         }
         HomesLot Hut(string kit, string trade, int k, HomesPart part = HomesPart.Home)
         {
-            var l = new HomesLot { kit = kit, form = kit == Basket ? "hung basket" : kit == Tent ? "tied tent" : "turned scale", trade = trade, part = part, wide = 0.6f + (kit == Scale ? 4f : kit == Tent ? 4.4f : 4.2f), deep = Before + (kit == Tent ? 5f : 5.2f), high = 2.15f };
+            var l = new HomesLot { kit = kit, form = trade == HomesLot.BoatHouse ? HomesLot.BoatHouse : kit == Basket ? "hung basket" : kit == Tent ? "tied tent" : "turned scale", trade = trade, part = part, wide = 0.6f + (kit == Scale ? 4f : kit == Tent ? 4.4f : 4.2f), deep = Before + (kit == Tent ? 5f : 5.2f), high = 2.15f };
             if (part == HomesPart.Home) HomesHands.Household(l, seed, k);
             return l;
         }
@@ -273,7 +287,7 @@ public sealed class CountryGiant : CountryHand
         r.Box(CityLooks.EarthFloor, V(-wide * 0.5f, -0.05f, -0.24f), V(wide * 0.5f, 0.12f, 0.24f));
         for (float a = -wide * 0.5f + 0.35f; a < wide * 0.5f - 0.1f; a += crop == 1 ? 0.42f : 0.62f) r.Add(crop == 1 ? SolidShape.Pyramid : SolidShape.Dome, crop == 2 ? CityLooks.Leafage : CityLooks.LeafDeep, V(a, crop == 1 ? 0.38f : 0.2f, 0f), V(crop == 1 ? 0.24f : 0.46f, crop == 1 ? 0.6f : 0.34f, 0.42f), Quaternion.Euler(0f, 60f * a, 0f));
         var g = new Grown(r) { shown = GrownShown.Whole };
-        if (crop != 1) GiantGrowth.Net(g, (u, v) => V((u - 0.5f) * wide, 0.05f + 0.4f * Mathf.Sin(Mathf.PI * v), -0.42f + 0.84f * v), Mathf.RoundToInt(wide * 2f), 4, 0.011f);
+        if (crop != 1) GiantGrowth.Net(g, (u, v) => V((u - 0.5f) * wide, 0.05f + 0.4f * Mathf.Sin(Mathf.PI * v), -0.42f + 0.84f * v), Mathf.RoundToInt(wide * 1.2f), 2, 0.016f);
     }
 
     protected override void Edge(KitRecipe r, int seed, Vector3 to)
