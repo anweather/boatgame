@@ -586,6 +586,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/HoldsOfTheRaftTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/FootingTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/TownStrideTests.cs" Project="player" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/OwnBodyAsItWasTests.cs" Project="player" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/OwnBodyTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/LadderWalkTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/FreeHandsTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/HurryTests.cs" Project="player" />

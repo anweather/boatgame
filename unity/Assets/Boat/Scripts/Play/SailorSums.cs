@@ -31,9 +31,9 @@ public static class SailorSums
 
     public static Vector3 Shoulder(Vector3 eyes, Quaternion body, int i) => eyes + body * new Vector3(i == 0 ? -0.2f : 0.2f, -0.24f, -0.04f);
 
-    public static Vector3 JumpFor(Vector3 from, Vector3 to, Vector3 carriedBy, float jumpSpeed)
+    public static Vector3 JumpFor(Vector3 from, Vector3 to, Vector3 carriedBy, float jumpSpeed, float g = Gravity)
     {
-        float lift = to.y - from.y, g = Gravity;
+        float lift = to.y - from.y;
         float under = jumpSpeed * jumpSpeed - 2f * g * lift;
         float time = under > 0f ? (jumpSpeed + Mathf.Sqrt(under)) / g : jumpSpeed / g;
         var flat = to - from;
@@ -50,7 +50,9 @@ public static class SailorSums
 
     public static Vector3 DiveSpeed(Vector3 push, Vector3 outward, float diveOut, float diveUp) => new Vector3(push.x, 0f, push.z) + outward.normalized * diveOut + Vector3.up * diveUp;
 
-    public static float Fallen(float rise, float dt) => Mathf.Max(rise - Gravity * dt, FallsAtMost);
+    public static float Fallen(float rise, float dt) => FallenBy(rise, dt, Gravity, -FallsAtMost);
+
+    public static float FallenBy(float rise, float dt, float by, float most) => Mathf.Max(rise - by * dt, -most);
 
     public static float SettledWater(bool fresh, float settled, float water, float dt, float settles) => fresh ? water : Mathf.Lerp(settled, water, 1f - Mathf.Exp(-dt / settles));
 
@@ -68,7 +70,7 @@ public static class SailorSums
 
     public static float Moving(float moving, Vector2 move, float dt) => Mathf.Lerp(moving, Mathf.Clamp01(move.magnitude), 1f - Mathf.Exp(-dt / 0.25f));
 
-    public static float Sway(bool swimming, bool dived, float stroke) => swimming ? 0.035f * Mathf.Sin(stroke * 2.2f) * (dived ? 0.3f : 1f) : 0.02f * Mathf.Abs(Mathf.Sin(stroke * 2.6f));
+    public static float Afloat(bool dived, float stroke) => 0.035f * Mathf.Sin(stroke * 2.2f) * (dived ? 0.3f : 1f);
 
     public static float Roll(bool flying, float flyBank, bool swimming, float stroke) => flying ? flyBank : swimming ? 1.2f * Mathf.Sin(stroke * 1.1f) : 0f;
 

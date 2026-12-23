@@ -316,6 +316,9 @@ People/WayBody.cs
 People/WaySigns.cs
 Play/AboardSums.cs
 Play/ArmsAndLegs.cs
+Play/BodyFelt.cs
+Play/BodyNumbers.cs
+Play/BodyState.cs
 Play/ChafedSheetsShown.cs
 Play/Flight.cs
 Play/FreeHands.cs
@@ -327,6 +330,8 @@ Play/Hurry.cs
 Play/HurryLines.cs
 Play/KnockedDown.cs
 Play/LowGrip.cs
+Play/OneBody.cs
+Play/OwnWalk.cs
 Play/PlanFacesFilled.cs
 Play/Rest.cs
 Play/SailorIntent.cs

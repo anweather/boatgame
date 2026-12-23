@@ -13,7 +13,7 @@ const turns = (out, types, ...more) => JSON.parse(spawnSync('dotnet', [turner(),
 test.after(() => rmSync(folder, { recursive: true }));
 
 test('a thousand steps, the corners of C# and the page\'s rules are .NET\'s to the bit', { skip }, () => {
-  const out = join(folder, 'same.mjs'), net = join(folder, 'net.bin'), with_ = ['Thousand', 'Corners', 'Learnt', 'Rules'];
+  const out = join(folder, 'same.mjs'), net = join(folder, 'net.bin'), with_ = ['Thousand', 'Corners', 'Learnt', 'Rules', 'OwnBodyRun'];
   const made = spawnSync('dotnet', ['build', join(here, 'Same'), '-c', 'Release', '-o', join(here, 'build/same'), '-v', 'q', '--nologo'], { encoding: 'utf8' });
   assert.equal(made.status, 0, made.stdout);
   assert.equal(spawnSync('dotnet', [join(here, 'build/same/same.dll'), net]).status, 0);

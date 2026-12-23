@@ -1380,7 +1380,10 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRunWheel.cs"           Module="player" />
     <GameModuleFile Include="$(Game)Play/AboardSums.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/ArmsAndLegs.cs"                                  Module="player" />
+    <GameModuleFile Include="$(Game)Play/BodyFelt.cs"                                     Module="player" />
+    <GameModuleFile Include="$(Game)Play/BodyNumbers.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/BodyPose.cs"                                     Module="player" />
+    <GameModuleFile Include="$(Game)Play/BodyState.cs"                                    Module="player" />
     <GameModuleFile Include="$(Game)Play/ChafedSheetsShown.cs"                            Module="player" />
     <GameModuleFile Include="$(Game)Play/ChartSheetPlan.cs"                               Module="player" />
     <GameModuleFile Include="$(Game)Play/CrewChartFeed.cs"                                Module="player" />
@@ -1400,6 +1403,8 @@
     <GameModuleFile Include="$(Game)Play/HurryWatch.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/KnockedDown.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/LowGrip.cs"                                      Module="player" />
+    <GameModuleFile Include="$(Game)Play/OneBody.cs"                                      Module="player" />
+    <GameModuleFile Include="$(Game)Play/OwnWalk.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/PassingTime.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/PlayerFigures.cs"                                Module="player" />
     <GameModuleFile Include="$(Game)Play/PsoLibrary.cs"                                   Module="player" />

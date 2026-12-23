@@ -244,6 +244,7 @@ public static class CommandLine
         new("-passage-rate", "measure", "unset: the passage's own"),
         new("-passage-ship", "measure", "off"),
         new("-passage-to", "measure", "1: the great city nearest home"),
+        new("-one-body", "player", "off: one's own body walks, jumps, swims and climbs by the game's numbers (on, by those felt out on the walking page: Play/BodyFelt)"),
         new("-people", "player", "off: the players' bodies are the robot (a name after it, Ice-cutter: the first player is that person)", "#149"),
         new("-people-make-way", "people", "off: townspeople walk through you (with -people the home village's, with -cap-town the caps')", "#149"),
         new("-pso-started-again", "player", "off"),

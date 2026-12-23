@@ -38,13 +38,8 @@ public partial class Sailor
 
     bool TownStep(Vector3 step, float dt, float water, float depth)
     {
-        bool leaps = !InAir && jumped && depth < 0.5f;
-        if (leaps)
-        {
-            JumpedFrom = at;
-            JumpTop = at.y;
-        }
-        Stride.Steps(at, step, rise, InAir, leaps, jumpSpeed, dt);
+        bool leaps = OwnWalk.Leaps(Numbers, own, !InAir, jumped, depth, dt);
+        Stride.Steps(at, step, rise, InAir, leaps, Numbers.jumpSpeed, dt);
         (at, rise, InAir) = (Stride.At, Stride.Rise, Stride.InAir);
         JumpTop = Mathf.Max(JumpTop, at.y);
         if (rise <= 0f)

@@ -1,8 +1,10 @@
 // The body that walks: a person 0.3 m wide and 1.7 m tall against the triangles that are drawn and the ground under them. It steps up what is no higher than a knee, stops at the edge of a drop taller than itself unless it jumps, is held off by anything between knee and crown, falls where nothing holds it, swims, climbs out on to a low edge, and is set back on the last ground it stood on if it ever drops out of the world. No drawing here, so that its tests can walk it.
+import { BodyState$, OneBody$, OwnWalk$, OwnWalk_Seen$, SailorSums$, Vector2$ } from './rules.js';
 import { Unit } from './town.js';
+import { at3 } from './words.js';
 
-export const Wide = 0.3, Tall = 1.7, Eye = 1.6, Walk = 1.4, Run = 4, Knee = 0.46, Swims = 1.25;
-const Bin = 0.75, Part = 0.05, Falls = 12, Leaps = 4.1, Steep = 1.7, Climbs = 1.75, Hoists = 1.15, Dares = 2.2, Ahead = 0.24;
+export const Wide = 0.3, Tall = 1.7, Eye = 1.6, Knee = 0.46, Swims = 1.25;
+const Bin = 0.75, Part = 0.05, Steep = 1.7, Climbs = 1.75, Hoists = 1.15, Dares = 2.2, Ahead = 0.24;
 
 export class Solid {
   constructor(town) {
@@ -160,6 +162,8 @@ function nearest(a, t, px, py, pz) {
 }
 
 export class Body {
+  static felt = true;
+
   constructor(solid, water) {
     this.solid = solid;
     this.water = water;
@@ -169,6 +173,21 @@ export class Body {
     this.swims = false;
     this.kept = null;
     this.home = null;
+    this.own = BodyState$.fresh();
+  }
+
+  get numbers() {
+    return OneBody$.Numbers(Body.felt);
+  }
+
+  strides(dt, [x, z], runs) {
+    const { own } = this;
+    own.at = at3(this.at);
+    own.inAir = !this.stands && !this.swims;
+    own.swimming = this.swims;
+    const step = OwnWalk$.Strides(this.numbers, own, Object.assign(OwnWalk_Seen$.fresh(), { heading: at3([x, 0, z]), runs, strokesHard: runs, hauls: 1, going: 1, crouches: 1 }), 1.4, 2.86, dt);
+    OwnWalk$.Moves(own, step, Object.assign(Vector2$.fresh(), { x, y: z }), dt);
+    return [step.x / dt, step.z / dt];
   }
 
   set(x, y, z) {
@@ -290,8 +309,10 @@ export class Body {
     }
     const [x, y, z] = this.at;
     const far = Math.hypot(dx, dz), propped = this.stands && this.lifted === y && (!far || this.floor(x + (dx / far) * Ahead, z + (dz / far) * Ahead, y + 0.05) > y - 0.03), floor = propped ? y : this.floor(x, z, y + 0.1), wet = this.water - Swims;
-    if (leaps && this.stands && !this.swims) {
-      this.up = Leaps;
+    const n = this.numbers;
+    this.own.at = at3(this.at);
+    if (!this.swims && OwnWalk$.Leaps(n, this.own, this.stands, leaps, 0, dt)) {
+      this.up = n.jumpSpeed;
       this.leapt = y;
       this.stands = false;
     }
@@ -305,7 +326,7 @@ export class Body {
       this.swims = false;
     } else {
       this.stands = this.swims = false;
-      this.up -= Falls * dt;
+      this.up = SailorSums$.FallenBy(this.up, dt, n.fallsBy, n.fallsAtMost);
       let to = y + this.up * dt;
       if (this.up > 0) {
         const roof = this.solid.under(x, z, y + Knee, y + Tall + this.up * dt);
@@ -332,6 +353,7 @@ export class Body {
 
   back(to = this.home) {
     this.at = [...to];
+    this.own.pace = at3([0, 0, 0]);
     this.up = 0;
     this.stands = true;
     this.swims = false;

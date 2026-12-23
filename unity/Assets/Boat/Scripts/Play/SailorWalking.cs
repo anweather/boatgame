@@ -4,28 +4,12 @@ public partial class Sailor
 {
     bool WalkStep(float dt, float water, float depth, float nextGround)
     {
-        bool onGround = at.y <= nextGround + 0.03f;
-        if (onGround && jumped && depth < 0.5f)
+        if (OwnWalk.Falls(Numbers, own, nextGround, jumped, depth, dt))
         {
-            rise = jumpSpeed;
             var facing = fly.sqrMagnitude > 0.01f ? fly : Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
-            if (Ahead(at, facing, null, false, out var to, out var deck) == Beyond.Boat)
-                fly = JumpFor(at, to, deck.Root.Body.GetPointVelocity(to));
-            JumpedFrom = at;
-            JumpTop = at.y;
+            if (Ahead(JumpedFrom, facing, null, false, out var to, out var deck) == Beyond.Boat)
+                fly = JumpFor(JumpedFrom, to, deck.Root.Body.GetPointVelocity(to));
         }
-        if (!onGround || rise > 0f)
-        {
-            rise = SailorSums.Fallen(rise, dt);
-            at.y += rise * dt;
-        }
-        if (at.y <= nextGround)
-        {
-            at.y = nextGround;
-            rise = 0f;
-        }
-        InAir = at.y > nextGround + 0.03f;
-        JumpTop = Mathf.Max(JumpTop, at.y);
         if (InAir) TestTrail?.Append(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.00}s feet {1:0.00} {2:0.00} {3:0.00}, ground {4:0.00}, water {5:0.00}; ", GameClock.Time, at.x, at.y, at.z, nextGround, water));
         if (InAir && rise <= 0f)
         {

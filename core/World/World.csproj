@@ -337,6 +337,11 @@
     <Compile Include="$(Game)Play/FingerSums.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/LowGrip.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/SailorSums.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/BodyNumbers.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/BodyFelt.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/OneBody.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/BodyState.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/OwnWalk.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/TownStride.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/LadderWalk.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/HurryWatch.cs" Link="Game/%(Filename)%(Extension)" />

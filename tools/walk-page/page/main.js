@@ -2,7 +2,7 @@
 import { fetched } from './town.js';
 import { Drawn } from './draw.js';
 import { within } from './gl.js';
-import { Body, Eye, Ladder, Run, Solid, Walk } from './body.js';
+import { Body, Eye, Ladder, Solid } from './body.js';
 import { Folk } from './people.js';
 import { Together, Who } from './friends.js';
 import { Life } from './life.js';
@@ -183,8 +183,8 @@ function wish() {
     }
   }
   state.ahead = z ? (z / Math.hypot(x, z)) * much : 0;
-  const m = Math.hypot(x, z) || 1, pace = much * (runs ? Run : Walk), s = Math.sin(state.yaw), c = Math.cos(state.yaw);
-  return [((x * c + z * s) / m) * pace, ((z * c - x * s) / m) * pace];
+  const m = (Math.hypot(x, z) || 1) / (much || 1), s = Math.sin(state.yaw), c = Math.cos(state.yaw);
+  return [(x * c + z * s) / m, (z * c - x * s) / m, runs];
 }
 
 let last = 0, jumped = false;
@@ -262,7 +262,7 @@ function noted(found, now) {
 together.foundSaid = (mask) => state.walking && noted(finds.together(mask), performance.now() / 1000);
 
 function moved(dt) {
-  const [vx, vz] = wish();
+  const [vx, vz, runs] = wish();
   if (state.wakes) {
     if (vx || vz || jumped) Object.assign(state, { wakes: null, rises: { u: 0, pitch: state.pitch } });
     return;
@@ -290,7 +290,7 @@ function moved(dt) {
     return;
   }
   const was = [...body.at], high = state.high;
-  const [gx, gz] = life && body.stands ? slides.bent(body, state.low, [vx, vz], dt, life.all) : [vx, vz];
+  const goes = body.strides(dt, [vx, vz], runs), [gx, gz] = life && body.stands ? slides.bent(body, state.low, goes, dt, life.all) : goes;
   body.step(dt, gx * dt, gz * dt, jumped);
   const up = body.at[1] - was[1], far = Math.hypot(body.at[0] - was[0], body.at[2] - was[2]);
   if (up > 0.5 && up < 3 && far < 1.2) state.climb = { from: [was[0], high, was[2]], u: 0 };

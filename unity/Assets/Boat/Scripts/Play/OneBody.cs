@@ -1,0 +1,30 @@
+// Which numbers one's own body goes by: the game's (BodyNumbers), or with -one-body those felt out on the page (BodyFelt) laid over them.
+public static class OneBody
+{
+    public const string Flag = "-one-body";
+
+    public static BodyNumbers Numbers(bool felt)
+    {
+        var n = new BodyNumbers();
+        if (!felt) return n;
+        var f = new BodyFelt();
+        n.walkPace = f.walkPace;
+        n.runTimesAsFast = f.runTimesAsFast;
+        n.startsIn = f.startsIn;
+        n.stopsIn = f.stopsIn;
+        n.turnsRoundIn = f.turnsRoundIn;
+        n.jumpSpeed = LeavesAt(f.jumpHigh, f.jumpHangs);
+        n.fallsBy = PulledBy(f.jumpHigh, f.jumpHangs);
+        n.jumpLateBy = f.jumpLateBy;
+        n.jumpEarlyBy = f.jumpEarlyBy;
+        n.steersInAir = f.steersInAir;
+        n.keepsToGround = f.keepsToGround;
+        n.headBobs = f.headBobs;
+        n.headBobsRound = f.headBobsRound;
+        return n;
+    }
+
+    public static float LeavesAt(float high, float hangs) => 4f * high / hangs;
+
+    public static float PulledBy(float high, float hangs) => 8f * high / (hangs * hangs);
+}
