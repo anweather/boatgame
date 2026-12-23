@@ -1131,11 +1131,11 @@ float3 GoldHeld(float3 c, float gold)
 static const float SeaValleyDark = 0.35, SeaValleyRise = 1.6, SeaValleyHeight = 1400.0;
 static const float RimBodyKept = 0.3, RimDeepens = 2.5, RimThroughHaze = 0.85;
 
-static const float FarHeapFrom = 9000.0, FarHeapWhole = 16000.0, FarHeapMeltsFrom = 34000.0, FarHeapMelted = 62000.0, FarHeapHazeKept = 0.2;
-static const float3 FarHeapReach = float3(180.0, 500.0, 1100.0), FarHeapWeights = float3(0.3, 0.35, 0.35);
-static const float FarHeapUp = 0.45, FarHeapDense = 2.0, FarHeapNarrow = 0.45, FarHeapWideAcross = 1.5, FarHeapSunHalf = 0.12, FarHeapInside = 1400.0;
-static const float3 FringeBySun = float3(1.15, 1.04, 0.42), FringeRound = float3(0.62, 0.33, 0.13), FringeFar = float3(0.25, 0.115, 0.066), LitAcross = float3(0.85, 0.54, 0.25), FringeDeep = float3(0.42, 0.17, 0.07);
-static const float3 BodyBySun = float3(0.09, 0.046, 0.042), BodyRound = float3(0.034, 0.02, 0.028), BodyAcross = float3(0.037, 0.032, 0.047);
+static const float FarHeapFrom = 9000.0, FarHeapWhole = 16000.0, FarHeapMeltsFrom = 34000.0, FarHeapMelted = 62000.0, FarHeapMeltHeld = 1.1, FarHeapHazeKept = 0.2;
+static const float3 FarHeapReach = float3(120.0, 320.0, 750.0), FarHeapWeights = float3(0.4, 0.35, 0.25);
+static const float FarHeapUp = 0.45, FarHeapDense = 2.0, FarHeapNarrow = 0.4, FarHeapWideAcross = 2.2, FarHeapSunHalf = 0.12, FarHeapInside = 1400.0;
+static const float3 FringeBySun = float3(1.15, 1.04, 0.42), FringeRound = float3(0.62, 0.33, 0.13), FringeFar = float3(0.25, 0.115, 0.066), LitAcross = float3(0.85, 0.51, 0.21), FringeDeep = float3(0.42, 0.17, 0.07);
+static const float3 BodyBySun = float3(0.09, 0.046, 0.042), BodyRound = float3(0.03, 0.017, 0.026), BodyAcross = float3(0.037, 0.032, 0.047);
 
 float FarHeapShare(float t)
 {
@@ -1161,7 +1161,7 @@ float3 FarHeapLight(float3 p, float3 d, float3 sun, float mu)
     float most = max(c.r, max(c.g, c.b));
     float3 dark = lerp(shade, BodyAcross, across);
     float3 middle = lerp(min(fringe, FringeDeep), LitAcross * float3(0.36, 0.31, 0.33), across);
-    float3 seen = lit < 0.5 ? lerp(dark, middle, smoothstep(0.0, 0.5, lit)) : lerp(middle, lerp(fringe, LitAcross, across), smoothstep(0.5, 1.0, lit));
+    float3 seen = lit < 0.6 ? lerp(dark, middle, smoothstep(0.1, 0.6, lit)) : lerp(middle, lerp(fringe, LitAcross, across), smoothstep(0.6, 1.0, lit));
     return seen * most / (most + FarHeapSunHalf);
 }
 
@@ -1312,6 +1312,8 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     float haze = smoothstep(12000.0, 58000.0, far) * 0.92 * (1.0 - HazeLessHigh * smoothstep(HazeHighFrom, HazeHighTo, height));
     [branch] if (_CloudSea > 0.0) haze *= lerp(1.0, SeaHazeKept, saturate(_CloudSea) * smoothstep(_CloudBase + 800.0, _CloudBase + 3000.0, height));
     haze = lerp(haze, lerp(haze * FarHeapHazeKept, 1.0, smoothstep(FarHeapMeltsFrom, FarHeapMelted, far)), FarHeapShare(far));
+    float held = max(behind.r, max(behind.g, behind.b));
+    behind *= lerp(1.0, min(1.0, FarHeapMeltHeld / max(held, 1e-4)), FarHeapShare(far));
     float3 own = light / max(1.0 - transmit, 1e-4);
     light = lerp(light, FarCloudMeltsInto(d, behind, own) * (1.0 - transmit), haze);
     [branch] if (rim > 0.0) light += rimSeen * haze * RimThroughHaze * (1.0 - FarHeapShare(far));
