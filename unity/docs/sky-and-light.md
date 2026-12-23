@@ -65,6 +65,15 @@ shaders in each one's `Shaders/`. The day and the night: D15,
   There is one star sky: the plan is made at home's latitude, and seen from another latitude the whole sphere tips
   about the east (`NightStars.Tipped`) so the pole stands as high as that latitude, high by the ice wall and low
   toward the sand coast; the shader's `_StarTurnX/Y/Z` carry the turn and the tip together.
+  **The star compass** (#1598, plain, `StarCompass.cs`, `core/Tests.Sky/StarCompassTests.cs`; not drawn yet, #1599):
+  `StarCompass.Groups(seed)` gives sixteen star groups, each a `Kind` (shape and colours, `Name` in words), its middle and
+  its `stars` (place, peak and width as the pointers', and a `Hue`, whose colour is `Tint`), on the same sphere as every
+  star. One of them rises first in the east and sets last in the west, seven more rise in the east, six more set in the
+  west and two skim the south, by the hour, for home's latitude; at home, over 200 seeds, a group is 3 to 20 degrees up in
+  the east for at least 85% of the dark, in the west 78%, in the south (and the north, the pole star) all of it, and no
+  stretch of horizon wider than 44.2 degrees goes without one rising or setting in the dark. The far north and south are
+  not covered. `NightStars.All` does not hold them. The sheet: `dotnet run -c Release --project core/Experiments/E1126 --
+  <folder> compass`; seeds 1 to 3 in `docs/research/experiments/1126-stars-to-steer-by/`.
   `NightSkyTests.TheStarsTurnTheSameWayAsTheSun` holds a star set on the sun to it through a day.
   `Sky.SunRiseAndSet(day, latitude, yearDays)` gives the hours and bearings of
   sunrise and sunset (6 h at 90 degrees, 18 h at 270 while `SeasonTilt` is 0),

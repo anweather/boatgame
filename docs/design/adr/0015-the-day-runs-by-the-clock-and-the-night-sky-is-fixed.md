@@ -44,7 +44,8 @@
     only part of the eye's adjusting is shown). The scene's one light turns
     to it, so the sea has a moon path and the boat a moon shadow.
 - **Not yet:** planets, meteor showers and comets; constellations a crew can
-  name (the catalogue is a scatter: none drawn by hand, no chart of them);
+  name (sixteen star groups to steer by are planned from the seed, #1598, and
+  not drawn yet, #1599; the rest is a scatter: no names, no chart of them);
   the moon's pull (tides, D13's reefs dry at low water); glowing plankton in
   wakes; lamps; clouds lit by the moon from the side as well as they are by
   the sun; the weather's own ten minutes shortened to match.

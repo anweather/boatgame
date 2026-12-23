@@ -2159,6 +2159,14 @@ and the sailing word follows once in brackets.
 : How far from ordinary an island's biome is (D26): low round home, growing with distance, so the sea gets stranger
   the farther you sail.
 
+**Star compass** and **star group**
+: The sixteen **star groups** of a world's night sky, laid so that each always rises or sets at its own place on the
+  horizon (#1598, `StarCompass`): one low in the east tells which way the boat faces, and about every two hours of the
+  dark another rises there and another sets in the west; two skim the south, and the north is the **pole star**'s. A
+  group is told by its shape (a star alone, a pair, three in a row, a tight cluster) and its colour (white, amber or
+  red); no two in a world are alike. The seed says which group has which place. Not the **pointers**, which are the pole
+  star's own.
+
 **Starting island**
 : The low cay every new game begins on, 650 m north-east of the village's
   dock, up the starting wind: about six minutes under sail.
