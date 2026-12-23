@@ -1,4 +1,4 @@
-// A colony's shared sums (B489): its fishing ground and its hunter's alarm, worked out once a frame for the whole colony, put every bird where working them out for each bird did; and a flying bird keeps apart from at most five of its colony, never itself.
+// A colony's shared sums (B489): its fishing ground and its hunter's alarm, worked out once a frame for the whole colony, put every bird where working them out for each bird did (its heights retaken with #1590, whose circles fly over the hill and the trees); and a flying bird keeps apart from at most five of its colony, never itself.
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
@@ -53,8 +53,8 @@ public class ColonySharedSumsTests
                         run(c, hour, clock, storm, c.kind.pirate ? new Vector2(300f, -200f) : null);
     }
 
-    [TestCase(false, 26712, 61442, -951531.56, -51461.316, 599774.1)]
-    [TestCase(true, 26712, 51676, -903759.44, -63882.66, 522864.8)]
+    [TestCase(false, 26712, 61442, -951531.56, -51376.434, 599774.1)]
+    [TestCase(true, 26712, 51676, -903759.44, -63035.621, 522864.8)]
     public void EveryBirdIsWhereItWasBeforeTheSumsWereShared(bool held, int birds, int doings, double x, double y, double z)
     {
         Steady(held, () =>

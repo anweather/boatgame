@@ -4,107 +4,15 @@ using System.Globalization;
 using System.IO;
 using System.Numerics;
 using System.Text;
-using System.Threading.Tasks;
+using static ExactWake;
 
 static class Program
 {
     const int N = 1024;
-    const double Edge = 0.25, LightDamp = 0.05, Span = 128.0, G = 9.81, OneSpeed = 1.0, Damp = 0.45, HullLong = 1.5, HullWide = 0.4, Travel = 90.0;
+    const double Span = 128.0;
     static readonly double[] Speeds = { 1.5, 4.0, 7.0 };
-    static readonly double Texel = Span / N;
-
-    static double K(int i) => 2.0 * Math.PI * (i < N / 2 ? i : i - N) / Span;
-
-    static Complex[] Field(double speed, bool dispersive, double after, double damp)
-    {
-        double time = Travel / speed, x0 = -Travel * 0.5 - 5.0, x1 = x0 + Travel;
-        var z = new Complex[N * N];
-        Parallel.For(0, N, j =>
-        {
-            double ky = K(j);
-            for (int i = 0; i < N; i++)
-            {
-                double kx = K(i), k = Math.Sqrt(kx * kx + ky * ky);
-                double w = dispersive ? Math.Sqrt(G * k) : OneSpeed * k;
-                double push = Math.Exp(-0.5 * (kx * kx * HullLong * HullLong + ky * ky * HullWide * HullWide));
-                var decay = new Complex(damp, w);
-                var going = new Complex(0.0, -kx * speed);
-                var start = Complex.Exp(new Complex(0.0, -kx * x0));
-                var moved = (Complex.Exp(going * time) - Complex.Exp(-decay * time)) / (decay + going) * start;
-                var still = Complex.Exp(new Complex(0.0, -kx * x1));
-                var run = moved * Complex.Exp(-decay * after) + still * (Complex.One - Complex.Exp(-decay * after)) / decay * (after > 0 ? 1.0 : 0.0);
-                z[j * N + i] = push * run;
-            }
-        });
-        Fft2(z, true);
-        return z;
-    }
-
-    static void Fft1(Complex[] a, int start, int stride, bool back)
-    {
-        var buf = new Complex[N];
-        for (int i = 0; i < N; i++) buf[i] = a[start + i * stride];
-        for (int i = 1, j = 0; i < N; i++)
-        {
-            int bit = N >> 1;
-            for (; (j & bit) != 0; bit >>= 1) j ^= bit;
-            j ^= bit;
-            if (i < j) (buf[i], buf[j]) = (buf[j], buf[i]);
-        }
-        for (int len = 2; len <= N; len <<= 1)
-        {
-            double ang = 2.0 * Math.PI / len * (back ? 1 : -1);
-            var wl = new Complex(Math.Cos(ang), Math.Sin(ang));
-            for (int i = 0; i < N; i += len)
-            {
-                var w = Complex.One;
-                for (int k = 0; k < len / 2; k++)
-                {
-                    var u = buf[i + k];
-                    var v = buf[i + k + len / 2] * w;
-                    buf[i + k] = u + v;
-                    buf[i + k + len / 2] = u - v;
-                    w *= wl;
-                }
-            }
-        }
-        for (int i = 0; i < N; i++) a[start + i * stride] = buf[i];
-    }
-
-    static void Fft2(Complex[] a, bool back)
-    {
-        Parallel.For(0, N, j => Fft1(a, j * N, 1, back));
-        Parallel.For(0, N, i => Fft1(a, i, N, back));
-    }
-
-    static int At(double x) => ((int)Math.Round(x / Texel) % N + N) % N;
-
-    static double Place(int i) => (i < N / 2 ? i : i - N) * Texel;
-
-    static (double angle, int rows) Arms(Complex[] z, double sourceX)
-    {
-        var angles = new System.Collections.Generic.List<double>();
-        for (double behind = 8.0; behind <= 40.0; behind += 1.0)
-        {
-            int i = At(sourceX - behind);
-            var across = new double[N / 2];
-            double most = 0.0;
-            for (int j = 0; j < N / 2; j++)
-            {
-                double m = 0.0;
-                foreach (int s in new[] { 1, -1 }) m += z[((s * j) % N + N) % N * N + i].Magnitude;
-                across[j] = m;
-                most = Math.Max(most, m);
-            }
-            int edge = 0;
-            for (int j = N / 2 - 1; j > 0; j--)
-                if (across[j] > Edge * most) { edge = j; break; }
-            double y = edge * Texel;
-            if (y > 0.5 && y < behind * 1.5) angles.Add(Math.Atan2(y, behind) * 180.0 / Math.PI);
-        }
-        angles.Sort();
-        return (angles.Count > 0 ? angles[angles.Count / 2] : double.NaN, angles.Count);
-    }
+    static readonly ExactWake Square = new(N, Span);
+    static double Texel => Square.Texel;
 
     static double Energy(Complex[] z, double fromX, double toX)
     {
@@ -112,7 +20,7 @@ static class Program
         for (int j = 0; j < N; j++)
             for (int i = 0; i < N; i++)
             {
-                double x = Place(i);
+                double x = Square.Place(i);
                 if (x >= fromX && x <= toX) e += z[j * N + i].Real * z[j * N + i].Real;
             }
         return e;
@@ -162,10 +70,10 @@ static class Program
             o.AppendLine(string.Format(inv, "{0:0.0} m/s (the Mach cone asin(1/v) {1:0.0}; Kelvin 19.5; the hull's Froude number by its length {2:0.00}; the wake's waves {3:0.0} m long across the track):", v, mach, froude, 2.0 * Math.PI * v * v / G));
             foreach (var (name, disp, damp) in new[] { ("now", false, Damp), ("dispersive", true, Damp), ("dispersive-light", true, LightDamp) })
             {
-                var z = Field(v, disp, 0.0, damp);
-                var (angle, rows) = Arms(z, endX);
+                var z = Square.Field(v, disp, 0.0, damp);
+                var (angle, rows) = Square.Arms(z, endX);
                 Picture(z, Path.Combine(folder, string.Format(inv, "{0}-{1:0.0}ms.bmp", name, v)), name);
-                if (v == 4.0) Picture(Field(v, disp, 6.0, damp), Path.Combine(folder, string.Format(inv, "{0}-{1:0.0}ms-stopped-6s.bmp", name, v)), name);
+                if (v == 4.0) Picture(Square.Field(v, disp, 6.0, damp), Path.Combine(folder, string.Format(inv, "{0}-{1:0.0}ms-stopped-6s.bmp", name, v)), name);
                 o.AppendLine(string.Format(inv, "  {0,-17} the arms at {1,5:0.0} degrees ({2} rows)", name, angle, rows));
             }
         }

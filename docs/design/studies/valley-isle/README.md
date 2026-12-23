@@ -56,4 +56,22 @@ site laid in each gold, numbered by its circle.
 | 4 | West strip, south half | a stargazer's tower | −729, −498 |
 | 5 | South-west, near the bottom coast | a ruined keep | −460, −813 |
 
-Tests: `core/Tests.Landplan/ValleyIsleDressTests`. Nothing of it is drawn in play yet (I24 onward).
+Tests: `core/Tests.Landplan/ValleyIsleDressTests`.
+
+## The five built (#1557)
+
+`places.png` is the sheet to judge (`dotnet run --project core/Islands -c Release -- valley-places <folder>`). A row a
+place, numbered by its circle; the columns: 3 m from its door, 30 m, inside from its door, further in (the mill's stone
+floor, the mine from outside, the temple's inner room, the stargazer's roof, the keep's hall), and from the sea, 500 m off
+the shore on the bearing that shows it best, through a 16-degree lens; right, the isle, north up. The pictures have no
+grass, trees or shadows.
+
+| # | Place | To walk into | Triangles whole, plain, block | Round (m) of its kind's |
+|---|---|---|---|---|
+| 1 | windmill | the meal floor; a stair to the stone floor under the cap | 8,130, 914, 34 | 9.0 of 10 |
+| 2 | old mine | the level; the stall at its fallen end | 3,496, 584, 50 | 17.5 of 18 |
+| 3 | temple ruins | porch, nave, inner room, all open to the sky | 9,828, 720, 96 | 19.7 of 30 |
+| 4 | stargazer's tower | three floors and the roof with its sighting stone | 12,408, 1,488, 40 | 5.8 of 10 |
+| 5 | ruined keep | the yard, the hall, the undercroft, the strongroom | 17,772, 1,212, 96 | 21.4 of 22 |
+
+They are not in play yet (#1570).

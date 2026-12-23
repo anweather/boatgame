@@ -23,16 +23,16 @@ public sealed class Passage
     public Vector2 cityCentre;
     public WorldSites sites;
 
+    [ThreadStatic] static List<TraderPlace> nearNow;
+
     public float TraderNear(Vector2 at, double world)
     {
+        var near = nearNow ??= new List<TraderPlace>();
         float nearest = float.PositiveInfinity;
         if (sites == null) return nearest;
-        foreach (var lane in sites.lanes)
-            for (int t = 0; t < lane.traders; t++)
-            {
-                var b = sites.TraderAt(lane, t, world, out bool docked);
-                if (!docked) nearest = Mathf.Min(nearest, World.Distance(b, at));
-            }
+        sites.TradersNear(at, Hurry.BoatSlows, world, near);
+        foreach (var ship in near)
+            if (!ship.docked) nearest = Mathf.Min(nearest, World.Distance(ship.at, at));
         return nearest;
     }
 
@@ -66,7 +66,9 @@ public sealed class Passage
     {
         var avoid = IslandWorld.Current.HandMade(seed);
         var placed = IslandLayout.All(seed, avoid);
-        return (placed, WorldSites.Make(seed, placed));
+        var sites = WorldSites.Make(seed, placed);
+        sites.LayWays(avoid);
+        return (placed, sites);
     }
 
     public static Passage To(int seed, List<PlacedIsland> placed, WorldSites ws, PlacedIsland cp, CityOrder order)

@@ -2,6 +2,7 @@
 # folders) that core/World/World.csproj compiles, rounded down to a tenth. The lint fails a module whose share falls below its number
 # here; the numbers may only rise. Written by node tools/work/core-share.mjs --write.
 air 81.1
+asks 100.0
 boatplan 95.0
 boats 47.9
 chart 100.0

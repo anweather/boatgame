@@ -45,6 +45,14 @@ public sealed class FallsShape
 
     public static float GrownWhite(float drop, float length) => length > 0.01f ? Mathf.Clamp01((drop / length - RapidsFrom) / (RapidsFull - RapidsFrom)) : 0f;
 
+    public static Vector2 GrownPoolAt(GrownHome g, out float level)
+    {
+        int lip = Mathf.Clamp(g.fallsLip, 0, g.falls.at.Count - 2);
+        var from = g.falls.at[lip];
+        level = g.falls.bed[lip + 1] + GrownWater;
+        return from + (g.falls.at[lip + 1] - from).normalized * (LipSpeed * Mathf.Sqrt(2f * Mathf.Max(g.falls.bed[lip] + GrownWater - level, 0.5f) / Gravity));
+    }
+
     public static FallsShape OfGrown(IslandPlan plan, Func<Vector2, float> drawn)
     {
         var g = plan.Grown;

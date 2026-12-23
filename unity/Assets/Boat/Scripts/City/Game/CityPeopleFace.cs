@@ -40,7 +40,7 @@ public sealed class CityPeopleFace : ICityPeople
         int mine = generation;
         making = Task.Run(() =>
         {
-            var town = TalkTowns.From(seed, key, plan);
+            var town = TalkTowns.From(seed, key, plan, islandAt);
             if (shape != null) TalkTowns.Land(town, shape);
             if (drawn != null && drawn.Count > 0 && town.ground != null)
             {

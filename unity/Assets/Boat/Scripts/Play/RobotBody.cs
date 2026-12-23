@@ -17,7 +17,7 @@ using UnityEngine.Playables;
 // Another player's body cross-fades to a plain figure (the city's people's far shape: its body and legs in the player's
 // own dye, as the belt and bands are, so a player is told apart from afar, its head in the skin; Andrew, 2026-12-01) at
 // SmallLevels.BodyWholeTo and out at BodyPlainTo (F51, SmallStandIns).
-public class RobotBody : MonoBehaviour
+public partial class RobotBody : MonoBehaviour
 {
     readonly Vector3[] stoodAt = new Vector3[2];
 
@@ -41,10 +41,16 @@ public class RobotBody : MonoBehaviour
     {
         var kit = RobotKit.Instance;
         if (kit == null || !kit.Whole) return null;
-        var go = Instantiate(kit.figure);
+        var person = PlayerFigures.On ? kit.PersonOf(PlayerFigures.Of(which)) : null;
+        var go = Instantiate(person != null ? person : kit.figure);
         go.name = name;
         var body = go.AddComponent<RobotBody>();
         body.Set(kit, own);
+        if (person != null)
+        {
+            body.Become(kit, own, which);
+            return body;
+        }
         body.Dress(kit, own, which);
         if (!own) body.StandIn(which);
         return body;
@@ -190,6 +196,7 @@ public class RobotBody : MonoBehaviour
         if (ownHead == null || on == HeadShown) return;
         HeadShown = on;
         ownHead.localScale = Vector3.one * (on ? 1f : 0.001f);
+        if (ownNeck != null) ownNeck.localScale = ownHead.localScale;
         if (shadowHat != null) shadowHat.enabled = !on;
         if (seenHat != null) seenHat.enabled = on;
         if (seenBand != null) seenBand.enabled = on;
@@ -227,6 +234,7 @@ public class RobotBody : MonoBehaviour
         foreach (var r in dyed)
             if (r != null) r.material.color = dye;
         if (standInCloth != null) standInCloth.SetColor("_BaseColor", dye);
+        if (dyeLook != null) PeopleLooks.Dye(dyeLook, which);
     }
 
     MeshRenderer Wear(string name, Mesh mesh, Material material, Color tint, Transform on, Vector3 at, Quaternion turn)
@@ -257,6 +265,7 @@ public class RobotBody : MonoBehaviour
         if (graph.IsValid()) graph.Destroy();
         if (standInMesh != null) Destroy(standInMesh);
         if (standInCloth != null) Destroy(standInCloth);
+        OnePersonLess();
     }
 
     public void Pose(Vector3 eyes, float yaw, float speed, float crouch, bool swimming, float pitch, Vector3? left, Vector3? right, Vector3? headFirst = null, Rest.Pose rest = Rest.Pose.Up, bool edge = false, bool flying = false)
@@ -276,13 +285,13 @@ public class RobotBody : MonoBehaviour
         walk.SetSpeed(BodyPose.WalkSpeed(pace, shows));
 
         var facing = Quaternion.Euler(0f, yaw, 0f);
-        transform.SetPositionAndRotation(BodyPose.Stood(eyes, EyeHeight, swimming, crouch, facing, back), facing);
+        transform.SetPositionAndRotation(BodyPose.Stood(eyes, swimming ? Tall : EyeHeight, swimming, crouch, facing, Behind(r)), facing);
         if (Rest.Seated(resting)) KeepOnDeck();
         swims = swimming && !headFirst.HasValue;
         if (headFirst.HasValue)
         {
             var laidOut = BodyPose.LaidOut(headFirst.Value, facing, out var along, out var chestTo);
-            transform.SetPositionAndRotation(BodyPose.LaidOutAt(eyes, laidOut, EyeHeight), laidOut);
+            transform.SetPositionAndRotation(BodyPose.LaidOutAt(eyes, laidOut, Tall), laidOut);
             BodyPose.HeadFirstHands(eyes, along, chestTo, flying, out var leftHand, out var rightHand);
             left = leftHand;
             right = rightHand;
@@ -293,11 +302,13 @@ public class RobotBody : MonoBehaviour
         if (resting == Rest.Pose.Lying)
         {
             var along = facing * Vector3.forward;
-            transform.SetPositionAndRotation(BodyPose.LyingAt(eyes, along, EyeHeight, LieHead, Rest.LieEyes, Rest.Lies), Quaternion.LookRotation(Vector3.up, -along));
+            transform.SetPositionAndRotation(BodyPose.LyingAt(eyes, along, Tall, LieHead, Rest.LieEyes, Rest.Lies), Quaternion.LookRotation(Vector3.up, -along));
             stride = 0f;
         }
         hands[0] = left;
         hands[1] = right;
+        for (int i = 0; i < 2; i++) (grasped[i], asked[i]) = (hands[i].HasValue ? asked[i] : default, default);
+        if (AsPerson) Settled();
         posedEyes = eyes;
         posedFacing = Quaternion.Euler(0f, yaw, 0f);
         laid = false;
@@ -321,6 +332,8 @@ public class RobotBody : MonoBehaviour
     public float ArmLength(int i) => upperArm[i] != null && lowerArm[i] != null && hand[i] != null
         ? (lowerArm[i].position - upperArm[i].position).magnitude + (hand[i].position - lowerArm[i].position).magnitude
         : Arms.UpperArm + Arms.Forearm;
+
+    public Vector3 HipsAt => hips != null ? hips.position : transform.position;
 
     public Vector3 HandAt(int i) => hand[i] != null ? hand[i].position : transform.position;
 
@@ -359,16 +372,18 @@ public class RobotBody : MonoBehaviour
             for (int i = 0; i < 2; i++)
             {
                 float sign = i == 0 ? -1f : 1f;
-                if (hands[i].HasValue) Reach(upperArm[i], lowerArm[i], hand[i], hands[i].Value, -transform.up + transform.right * (sign * 0.6f));
-                else SwimArm(i, sign);
+                var bend = -transform.up + transform.right * (sign * 0.6f);
+                if (!hands[i].HasValue) SwimArm(i, sign);
+                else if (!HoldsBar(i, hands[i].Value, bend, sign)) Reach(upperArm[i], lowerArm[i], hand[i], hands[i].Value, bend);
                 SwimLeg(i, sign);
             }
+            if (AsPerson) CloseFingers();
             KeepShoulders();
             return;
         }
         if (resting == Rest.Pose.Sitting)
         {
-            float down = HipsDown(stride, SeatedHipsLowest);
+            float down = HipsDown(stride, SeatLowest);
             hips.position += Vector3.down * down;
             Sit();
             LeanOver(stride - down, ReachedOver());
@@ -388,13 +403,16 @@ public class RobotBody : MonoBehaviour
         }
         for (int i = 0; i < 2; i++)
         {
-            var to = hands[i] ?? (resting == Rest.Pose.Sitting && lowerLeg[i] != null ? lowerLeg[i].position + Vector3.up * 0.1f + transform.right * (i == 0 ? -0.04f : 0.04f) : (Vector3?)null);
+            var to = hands[i] ?? OnTheKnee(i) ?? (resting == Rest.Pose.Sitting && lowerLeg[i] != null ? lowerLeg[i].position + Vector3.up * 0.1f + transform.right * (i == 0 ? -0.04f : 0.04f) : (Vector3?)null);
             if (!to.HasValue) continue;
             float side = i == 0 ? -1f : 1f;
-            Reach(upperArm[i], lowerArm[i], hand[i], to.Value, -transform.up + transform.right * (0.6f * side) - transform.forward * 0.3f);
+            var bend = -transform.up + transform.right * (0.6f * side) - transform.forward * 0.3f;
+            if (HoldsBar(i, to.Value, bend, side)) continue;
+            Reach(upperArm[i], lowerArm[i], hand[i], to.Value, bend);
             if (Deck != null && lowerArm[i] != null && Deck.Look.CrossBeamTopOver(lowerArm[i].position) + ElbowRound > lowerArm[i].position.y)
                 Reach(upperArm[i], lowerArm[i], hand[i], to.Value, transform.right * side + transform.up * 0.3f - transform.forward * 0.3f);
         }
+        if (AsPerson) CloseFingers();
         KeepShoulders();
     }
 

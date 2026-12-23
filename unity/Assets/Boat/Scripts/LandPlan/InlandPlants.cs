@@ -76,12 +76,15 @@ public static class InlandPlants
         float half = laid.half, peak = Peak(heights);
         float GroundAt(Vector2 l) => laid.Ground(l);
         palms = laid.FromPlan(palms);
+        var crowns = new WithinReach<PalmPlan.Standing>();
+        if (palms != null)
+            foreach (var p in palms) crowns.Add(p.crown, p.crownReach, p);
         var beachNear = BeachBuckets(laid.FromPlan(beach));
         var roundNear = RoundBuckets(Shifted(laid, clearOf), palms);
         var near = new Dictionary<long, List<int>>();
         List<Vector2> spots = null;
         int cells = Mathf.FloorToInt(half * 2f / Cell), most = Laying.Most(plan, Most);
-        var all = new List<Laying.Cell>(Laying.Cells(plan, half, cells, Cell));
+        var all = laid.CellsBetween(cells, Cell, Lowest, float.MaxValue);
         var found = new Piece[all.Count];
         var stands = new bool[all.Count];
         spots = BeachPlants.WashUpSpots(plan, GroundAt);
@@ -93,7 +96,7 @@ public static class InlandPlants
             if (h < Lowest) return;
             var normal = laid.Normal(local);
             if (normal.y < UprightFrom) return;
-            if (!Choose(laid, local, h, normal.y, peak, layers, palms, U(plan, index, 3), out var kind)) return;
+            if (!Choose(laid, local, h, normal.y, peak, layers, crowns, U(plan, index, 3), out var kind)) return;
             var piece = Make(plan, index, kind, local, h);
             if (!Fits(plan, laid.anchor, piece, GroundAt, peak)) return;
             if (!Clear(plan, laid.anchor, piece)) return;
@@ -169,9 +172,9 @@ public static class InlandPlants
 
     public static bool IsOpen(IslandPlan plan, float h, float peak, GroundLayers.Layers l) => OnTheHilltop(plan, h, peak) || l.dry > OpenDry || l.worn > OpenWorn;
 
-    public static bool IsOpen(IslandPlan plan, Vector2 world, float h, float peak, GroundLayers.Layers l) => OnTheHilltop(plan, world, h, peak) || l.dry > OpenDry || l.worn > OpenWorn;
+    public static bool IsOpen(IslandPlan plan, Vector2 world, float h, float peak, GroundLayers.Layers l) => IsOpen(plan, h, peak, l) || OnTheHilltop(plan, world, h, peak);
 
-    static bool Choose(Laying laid, Vector2 local, float h, float upright, float peak, GroundLayers.Map layers, List<PalmPlan.Standing> palms, float roll, out Kind kind)
+    static bool Choose(Laying laid, Vector2 local, float h, float upright, float peak, GroundLayers.Map layers, WithinReach<PalmPlan.Standing> crowns, float roll, out Kind kind)
     {
         kind = Kind.Bush;
         var plan = laid.plan;
@@ -193,7 +196,7 @@ public static class InlandPlants
         else
         {
             if (green < InlandGreen) return false;
-            float under = UnderACrown(palms, local);
+            float under = UnderACrown(crowns.At(local), local);
             if (l.lush >= ThicketLush && l.dry <= ThicketDryAtMost) kind = Kind.Thicket;
             else if (l.lush >= FernLush || under > 0f) kind = Kind.Fern;
             else return false;
@@ -238,19 +241,20 @@ public static class InlandPlants
     static bool Fits(IslandPlan plan, Vector2 anchor, Piece p, System.Func<Vector2, float> ground, float peak)
     {
         float low = float.MaxValue, high = float.MinValue;
-        bool todaysTop = false;
         foreach (var q in Footprint(p))
         {
             float g = ground(q);
             low = Mathf.Min(low, g);
             high = Mathf.Max(high, g);
-            todaysTop |= plan.Grown != null && plan.Grown.OnTodaysHilltop(anchor + q, TopOpen);
         }
-        if (todaysTop) return false;
         if (low <= Ground) return false;
         if (high > BeachPlants.WashUpAt - BeachPlants.WashedUpBelow && low < BeachPlants.WashUpAt + BeachPlants.WashedUpClear) return false;
         if (OnTheHilltop(plan, high, peak)) return false;
-        return high - low <= Mathf.Max(p.size.x, p.size.z) * 0.6f;
+        if (high - low > Mathf.Max(p.size.x, p.size.z) * 0.6f) return false;
+        if (plan.Grown != null)
+            foreach (var q in Footprint(p))
+                if (plan.Grown.OnTodaysHilltop(anchor + q, TopOpen)) return false;
+        return true;
     }
 
     public static bool Clear(IslandPlan plan, Piece p) => Clear(plan, plan.centre, p);

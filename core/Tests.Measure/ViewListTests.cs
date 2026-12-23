@@ -1,7 +1,9 @@
-// The views the game takes pictures of (T52, ViewList): every views file in tools/ reads, each view's weather goes where it should, the pictures a rocking view and a view taken apart make, what a valley view does to the isle's cells, and a mistake in a line is said rather than passed over.
+// The views the game takes pictures of (T52, ViewList): every views file in tools/ reads, each view's weather goes where it should, the pictures a rocking view and a view taken apart make, what a valley view does to the isle's cells, a mistake in a line is said rather than passed over, and a place off an island is off that island (#1591).
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
+using UnityEngine;
 
 public class ViewListTests
 {
@@ -172,5 +174,60 @@ public class ViewListTests
         Assert.That(v.FlownIn(v.FilmFrames - 1, 0f).y, Is.EqualTo(0f).Within(0.01f));
         Assert.That(v.FlownIn(900, 0f).x, Is.EqualTo(0f));
         Assert.That(ViewList.Parse("one 12 sea:300,2 out 0 60 film=2 - -").Single().Moves, Is.False);
+    }
+
+    static ViewIsland Island(string kind, int seed, IslandPlan home)
+    {
+        Assert.That(ViewIsland.Of(kind, seed, home, out var island), kind);
+        return island;
+    }
+
+    [Test]
+    public void TheHomePlaceIsTheHomeIslandsOnTodaysAndTheGrownHome([Values(false, true)] bool grown)
+    {
+        for (int seed = 1; seed <= 20; seed++)
+        {
+            var home = grown ? IslandPlan.MakeGrownHome(seed) : IslandPlan.MakeHome(seed);
+            var island = Island("home", seed, home);
+            Assert.That(island.middle, Is.EqualTo(World.HomeCentre), $"seed {seed}: over the middle the village's way is taken from");
+            Assert.That(home.Height(island.middle), Is.GreaterThan(1f), $"seed {seed}: over the home island's land");
+            var toVillage = (home.village - island.middle).normalized;
+            Assert.That(Vector2.Dot(island.away, toVillage), Is.GreaterThan(0.9f), $"seed {seed}: off along the village's way");
+            Assert.That(home.Height(island.Off(2500f)), Is.LessThan(0f), $"seed {seed}: 2.5 km off is open sea");
+            Assert.That(World.Distance(island.middle, IslandPlan.ForestCentre(seed)), Is.GreaterThan(3000f), $"seed {seed}: not the forest island");
+        }
+    }
+
+    [Test]
+    public void TheHorizonSetsViewsOverAnIslandStandInTheAirOverItsOwn()
+    {
+        var home = IslandPlan.MakeGrownHome(1);
+        var over = ViewList.Parse(File.ReadAllText(Path.Combine(Repo(), "tools", "views/far/horizon-views.txt"))).Where(v => v.name.StartsWith("over-")).ToList();
+        Assert.That(over.Count(v => v.name.StartsWith("over-home-")), Is.EqualTo(3));
+        foreach (var v in over)
+        {
+            string kind = v.place.Split(':')[0];
+            var at = v.place.Split(':')[1].Split(',').Select(t => float.Parse(t, CultureInfo.InvariantCulture)).ToArray();
+            Assert.That(v.name, Does.StartWith("over-" + kind + "-"));
+            var plan = kind == "home" ? home : IslandPlan.Forest(1);
+            var eye = Island(kind, 1, home).Off(at[0]);
+            Assert.That(plan.Height(eye), Is.GreaterThan(1f), $"{v.name}: over its island's land");
+            if (kind == "home") Assert.That(at[1], Is.GreaterThan(plan.Height(eye) + 20f), $"{v.name}: in the air, not in the hill");
+        }
+    }
+
+    [Test]
+    public void TheForestsAndTheWrecksPlacesAreTheirOwn()
+    {
+        var home = IslandPlan.MakeHome(1);
+        var forest = IslandPlan.Forest(1);
+        var wreck = IslandPlan.Wreck(1);
+        Assert.That(Island("forest", 1, home).middle, Is.EqualTo(forest.centre));
+        Assert.That(Island("forest", 1, home).away, Is.EqualTo((home.village - forest.centre).normalized));
+        Assert.That(Island("wreck", 1, home).middle, Is.EqualTo(wreck.centre));
+        Assert.That(Island("wreck", 1, home).away, Is.EqualTo((home.village - wreck.centre).normalized));
+        Assert.That(Island("forest-weather", 1, home).away, Is.EqualTo(forest.tall.weather));
+        Assert.That(Island("forest-lee", 1, home).away, Is.EqualTo(-forest.tall.weather));
+        Assert.That(ViewIsland.Of("sea", 1, home, out _), Is.False);
     }
 }
