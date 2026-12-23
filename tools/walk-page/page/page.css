@@ -46,3 +46,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid #e9b66a; outline-
 #marks i { position: absolute; left: 0; top: 0; width: 18px; height: 18px; margin: -9px; border-radius: 50%; background: var(--mark); box-shadow: 0 0 0 2px #1c1a2699; opacity: 0; transition: opacity 0.3s; }
 #marks i::after { content: ''; position: absolute; left: 14px; top: 4px; border: 5px solid transparent; border-left-color: var(--mark); transform-origin: -5px 5px; transform: rotate(var(--way)); display: var(--points); }
 @media (max-width: 600px) { #who { grid-template-columns: repeat(4, 1fr); } #who button { aspect-ratio: 1; background-size: 800% auto; } }
+#birds { position: fixed; left: max(14px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); display: none; gap: 6px; pointer-events: none; }
+#birds.on { display: flex; }
+#birds svg { width: 24px; height: 17px; fill: none; stroke: #f3ecdf; stroke-width: 1.4; opacity: 0.45; transition: opacity 0.6s, fill 0.6s; }
+#birds svg.found { fill: #e9b66a; stroke: #e9b66a; opacity: 0.95; }
+#house { position: fixed; left: 0; right: 0; top: 17%; text-align: center; font-size: 19px; text-shadow: 0 1px 6px #000b; opacity: 0; transition: opacity 0.5s; pointer-events: none; }
+#house.on { opacity: 1; }

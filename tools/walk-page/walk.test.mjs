@@ -28,7 +28,7 @@ test('from the quay up the inn\'s outside stair to the beds', { skip }, () => {
 });
 
 test('from the quay up the market cap\'s stair and over the bridges to the lookout', { skip }, () => {
-  const { path } = goes(bodyIn(town), [295.2, 5.8, 169.3], [268, 7.3, 197], [261.8, 16.3, 196.5], [283.5, 14.5, 159.7], [323.5, 13.4, 148.3]);
+  const { path } = goes(bodyIn(town), [295.2, 5.8, 169.3], [268, 7.3, 197], [261.8, 17.4, 196.5], [283.5, 14.5, 159.7], [323.5, 13.4, 148.3]);
   const bridge = path.filter((p) => p[1] > town.heightAt(p[0], p[2]) + 6);
   assert.ok(bridge.length > 40, `${bridge.length} steps high over the ground`);
 });
@@ -69,5 +69,20 @@ for (const place of JSON.parse(readFileSync(new URL('places.json', import.meta.u
       assert.ok(found.path, `no way to ${x},${z}: came to ${found.near}`);
       from = found.path.at(-1);
     }
+  });
+}
+
+for (const place of JSON.parse(readFileSync(new URL('places.json', import.meta.url), 'utf8')).places) {
+  const other = await townOf(place.key);
+  test(`${place.name}: five carved birds, each on something and apart from the rest`, { skip: other ? false : 'the page is not made' }, () => {
+    const birds = other.facts.birds, body = bodyIn(other);
+    assert.equal(birds.length, 5);
+    birds.forEach((b, i) => {
+      body.at = [b[0], b[1], b[2]];
+      body.ready();
+      const under = body.floor(b[0], b[2], b[1] + 0.05);
+      assert.ok(b[1] - under < 0.08, `bird ${i} hangs ${(b[1] - under).toFixed(2)} m over what is under it`);
+      assert.ok(birds.every((o, k) => k === i || Math.hypot(o[0] - b[0], o[2] - b[2]) > 12), `bird ${i} is beside another`);
+    });
   });
 }

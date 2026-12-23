@@ -6,7 +6,7 @@ import { opened } from './look.mjs';
 
 const [key, folder, hour, which] = process.argv.slice(2);
 mkdirSync(folder, { recursive: true });
-const { page, said, close } = await opened(join(dirname(fileURLToPath(import.meta.url)), 'out'), key);
+const { page, said, close } = await opened(process.argv[6] ?? join(dirname(fileURLToPath(import.meta.url)), 'out'), key);
 await page.addStyleTag({ content: '#bar,#hint,#debug{display:none!important}' });
 for (const n of which.split(',').map(Number)) {
   await page.evaluate(async ([k, t]) => {

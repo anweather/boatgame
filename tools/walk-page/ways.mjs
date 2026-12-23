@@ -140,9 +140,10 @@ export function lifeOf(town, said, looks, fewest = Fewest) {
     let failed = 0;
     for (const g of goes) {
       const near = said.ways.map((w) => ({ w, ...nearest(w.line, g.at[0], g.at[2]) })).filter((w) => w.long > Least && w.off < w.w.half + 2.5).sort((a, b) => a.off - a.w.half - (b.off - b.w.half));
+      const crowd = goes.filter((o) => flat(o.at, g.at) < 11).length, most = crowd > 4 ? 13 + 9 * unit(g.n, 8) : Longest;
       let path = null;
       for (const { w, along } of near.slice(0, 3)) {
-        const side = Math.max(0, Math.min(w.half - 0.3, w.half * (0.3 + 0.3 * unit(g.n, 3)))), on = walkedBy(body, g.at, w.line, along, 1, side, stood, Longest / 2), end = on.at(-1), back = walkedBy(body, end, w.line, nearest(w.line, end[0], end[2]).along, -1, side, stood, Longest), last = back.at(-1), home = walkedBy(body, last, w.line, nearest(w.line, last[0], last[2]).along, 1, side, stood, flat(last, g.at) + 1.5);
+        const side = Math.max(0, Math.min(w.half - 0.3, w.half * (0.3 + 0.3 * unit(g.n, 3)))), on = walkedBy(body, g.at, w.line, along, 1, side, stood, most / 2), end = on.at(-1), back = walkedBy(body, end, w.line, nearest(w.line, end[0], end[2]).along, -1, side, stood, most), last = back.at(-1), home = walkedBy(body, last, w.line, nearest(w.line, last[0], last[2]).along, 1, side, stood, flat(last, g.at) + 1.5);
         let cut = home.length, best = 1.2;
         home.forEach((p, k) => {
           const d = flat(p, g.at);
@@ -162,7 +163,7 @@ export function lifeOf(town, said, looks, fewest = Fewest) {
         let long = 0;
         loop.forEach((p, k) => (long += flat(p, loop[(k + 1) % loop.length])));
         if (long > Least * 1.6 && (!path || long > path.long)) path = { loop: smoothed(loop), long };
-        if (path && path.long > 40) break;
+        if (path && path.long > most * 0.8) break;
       }
       if (path) all.push({ ...g, path: path.loop, long: path.long });
       else {

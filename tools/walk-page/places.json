@@ -11,7 +11,7 @@
    "eye": [299.6, 1.45, 108.5],
    "look": [300, 8, 165],
    "made": {
-    "thin": 4.6,
+    "thin": 5.4,
     "small": 1.35,
     "rooms": 0.75
    },
@@ -61,6 +61,7 @@
   },
   {
    "key": "hulk-landing",
+   "heave": { "kind": "swell", "high": 0.07, "long": 64, "seconds": 7.5 },
    "name": "The Lashed Ships",
    "line": "Ropemakers and salvagers live here, in old ships tied side by side.",
    "views": "docs/design/studies/city-from-ground/quarters/hulks/town/views.json",
@@ -120,6 +121,7 @@
   },
   {
    "key": "giant-landing",
+   "heave": { "kind": "breath", "rise": 0.8, "x": 292, "wide": 82, "z": 152, "deep": 92, "neck": 176 },
    "name": "The Giant's Back",
    "line": "Scale carvers live here, on a sleeping giant that breathes.",
    "views": "docs/design/studies/city-from-ground/quarters/giant/views.json",

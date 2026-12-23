@@ -21,10 +21,12 @@ public sealed class Land
 
     readonly List<Grid> grids = new();
     readonly ITestGround ground;
+    readonly List<(Soup soup, Vector3 corner, Quaternion turn, float size)> stood;
 
-    public Land(MadePlace place, SettlementPlan plan, ITestGround ground, float beyond)
+    public Land(MadePlace place, SettlementPlan plan, ITestGround ground, float beyond, IEnumerable<(Soup soup, Vector3 corner, Quaternion turn, float size)> stood)
     {
         this.ground = ground;
+        this.stood = stood.ToList();
         var at = plan.buildings.Select(b => b.at).ToList();
         float x0 = at.Min(p => p.x) - beyond, x1 = at.Max(p => p.x) + beyond, z0 = at.Min(p => p.y) - beyond, z1 = at.Max(p => p.y) + beyond;
         float Down(float v) => Mathf.Clamp(Mathf.Floor(v / Coarse) * Coarse, 0f, ground.Size);
@@ -57,9 +59,42 @@ public sealed class Land
                 shade[3][k] = Mathf.RoundToInt(Mathf.Clamp01(grass) * 15f);
             }
         });
+        if (step == Fine) Shadowed(g, shade);
         g.heights = Told(high, g.wide, true);
         g.colours = shade.SelectMany(s => Told(s, g.wide, false)).ToArray();
         return g;
+    }
+
+    void Shadowed(Grid g, int[][] shade)
+    {
+        const float Over = 1.1f, Most = 0.42f, Spacing = 0.3f;
+        var near = new float[g.wide * g.deep];
+        void Mark(Vector3 p)
+        {
+            float u = (p.x - g.x) / g.step, v = (p.z - g.z) / g.step;
+            int i = Mathf.RoundToInt(u), j = Mathf.RoundToInt(v);
+            if (i < 1 || j < 1 || i >= g.wide - 1 || j >= g.deep - 1) return;
+            float over = p.y - ground.Height(p.x, p.z);
+            if (over < -0.2f || over > Over) return;
+            near[j * g.wide + i] = Mathf.Max(near[j * g.wide + i], 1f - Mathf.Max(0f, over) / Over);
+        }
+        foreach (var (soup, corner, turn, size) in stood)
+            for (int t = 0; t < soup.triangles.Count; t += 3)
+            {
+                Vector3 a = corner + turn * (soup.corners[soup.triangles[t]] * size), b = corner + turn * (soup.corners[soup.triangles[t + 1]] * size), c = corner + turn * (soup.corners[soup.triangles[t + 2]] * size);
+                int many = Mathf.Clamp(Mathf.CeilToInt(Mathf.Max((a - b).magnitude, Mathf.Max((b - c).magnitude, (c - a).magnitude)) / Spacing), 1, 60);
+                for (int i = 0; i <= many; i++)
+                    for (int j = 0; i + j <= many; j++) Mark(a + (b - a) * (i / (float)many) + (c - a) * (j / (float)many));
+            }
+        for (int j = 1; j < g.deep - 1; j++)
+            for (int i = 1; i < g.wide - 1; i++)
+            {
+                float sum = 0f;
+                for (int y = -1; y <= 1; y++)
+                    for (int x = -1; x <= 1; x++) sum += near[(j + y) * g.wide + i + x] * (x == 0 && y == 0 ? 4f : x == 0 || y == 0 ? 2f : 1f);
+                float left = 1f - Most * Mathf.Min(1f, sum / 11f);
+                for (int c = 0; c < 3; c++) shade[c][j * g.wide + i] = Mathf.RoundToInt(shade[c][j * g.wide + i] * left);
+            }
     }
 
     static int Of(float c) => Mathf.RoundToInt(Mathf.Clamp01(c) * Shades);

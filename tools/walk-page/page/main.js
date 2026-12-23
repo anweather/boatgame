@@ -7,12 +7,13 @@ import { Folk } from './people.js';
 import { Together, Who } from './friends.js';
 import { Life } from './life.js';
 import { Marks } from './marks.js';
+import { Finds } from './finds.js';
 
 const $ = (id) => document.getElementById(id), touch = matchMedia('(pointer: coarse)').matches;
 const small = touch || Math.min(screen.width, screen.height) < 600, debug = location.hash.endsWith('debug');
 const state = { t: 0.5, want: 0.5, yaw: 0, pitch: 0, keys: new Set(), stick: null, look: null, high: 0, walking: false, who: 0, waves: 0, hourTurn: 0, same: true, sat: null, climb: null, air: 0 };
 const canvas = $('view');
-const together = new Together({ onChange: () => company() }), marks = new Marks($('marks'));
+const together = new Together({ onChange: () => company() }), marks = new Marks($('marks')), finds = new Finds($('birds'), $('house'));
 let drawn = null, body = null, solid = null, list = [], began = 0, frames = [], people = null, folk = null, life = null, key = null;
 
 const shown = (id, on) => $(id).classList.toggle('on', on);
@@ -34,6 +35,7 @@ async function choose() {
   marks.clear();
   if (document.pointerLockElement) document.exitPointerLock();
   shown('bar', false);
+  shown('birds', false);
   shown('panel', false);
   shown('wait', false);
   shown('places', true);
@@ -79,11 +81,11 @@ async function enter(place) {
     await wait();
     drawn ??= new Drawn(canvas, small);
     people ??= Folk.fetched(state.people).catch(() => null);
-    const town = await fetched(place.key, place.parts, (s) => told(s * 0.6));
+    const town = await fetched(place.key, place.parts, (s) => told(s * 0.6), small ? 36 : 0);
     told(0.7);
     await wait();
     sized();
-    drawn.take(town);
+    drawn.take(town, place.key);
     solid = new Solid(town);
     body = new Body(solid, town.facts.water);
     const [x, up, z] = town.facts.eye, [lx, , lz] = town.facts.look;
@@ -104,6 +106,7 @@ async function enter(place) {
     Object.assign(state, { sat: null, climb: null, hourTurn: 0 });
     key = place.key;
     if (folk) together.enter(key, town, folk);
+    finds.take(town, solid, Number(kept(`birds ${key}`) ?? 0) & 31);
     company();
     state.high = body.at[1];
     state.yaw = Math.atan2(lx - x, lz - z);
@@ -115,6 +118,7 @@ async function enter(place) {
     state.bytes = place.bytes;
     shown('wait', false);
     shown('bar', true);
+    shown('birds', true);
     $('hint').textContent = touch ? 'Left thumb walks, right thumb looks, two fingers wave' : 'W A S D to walk, drag or click to look, Shift to run, Space to jump, F to wave, C to sit';
     shown('hint', true);
     setTimeout(() => shown('hint', false), 6000);
@@ -170,8 +174,12 @@ function frame(now) {
   const eye = state.held?.eye ?? [stood[0], stood[1] + state.low, stood[2]], way = state.held?.way ?? [Math.sin(state.yaw) * Math.cos(state.pitch), Math.sin(state.pitch), Math.cos(state.yaw) * Math.cos(state.pitch)];
   state.left = drawn.fill(eye, state.held ? 40 : 5, solid);
   const tall = innerHeight > innerWidth, others = together.step(dt);
-  if (key) together.tell({ at: stood.map((v) => Math.round(v * 1000) / 1000), yaw: Math.round(state.yaw * 1000) / 1000, pitch: Math.round(state.pitch * 1000) / 1000, doing: doing(), who: state.who, s: Math.round(now) / 1000, waves: state.waves, high: state.sat?.high ?? 0.42, hour: [state.want, state.hourTurn] });
-  drawn.frame({ eye, way, fov: state.held?.fov ?? (tall ? 76 : 64), t: state.t, clock: now / 1000, still: Math.abs(state.want - state.t) < 1e-3, figures: [...others.map((f) => f.figure), ...lives(dt, eye, stood, others), ...(state.figures ?? [])] });
+  if (key) together.tell({ at: stood.map((v) => Math.round(v * 1000) / 1000), yaw: Math.round(state.yaw * 1000) / 1000, pitch: Math.round(state.pitch * 1000) / 1000, doing: doing(), who: state.who, s: Math.round(now) / 1000, waves: state.waves, high: state.sat?.high ?? 0.42, found: finds.now, hour: [state.want, state.hourTurn] });
+  if (!state.held) {
+    noted(finds.step(stood), now / 1000);
+    finds.enters(stood, now);
+  }
+  drawn.frame({ eye, way, fov: state.held?.fov ?? (tall ? 76 : 64), t: state.t, clock: now / 1000, shared: (Date.now() / 1000) % 86400, still: Math.abs(state.want - state.t) < 1e-3, figures: [...others.map((f) => f.figure), ...lives(dt, eye, stood, others), ...(state.figures ?? [])] });
   marks.step(others, { eye, seen: drawn.seen, solid, now });
   frames.push(now);
   if (frames.length > 90) frames.shift();
@@ -196,6 +204,19 @@ function lives(dt, eye, stood, others) {
   life.hour(state.t > 0.7 ? 'dusk' : 'noon', eye, clock);
   return life.step(dt, clock, eye, [me, ...others.map((f) => ({ at: f.at, vel: f.vel ?? [0, 0, 0] }))], drawn.can.folkTo);
 }
+
+function noted(found, now) {
+  if (!found) return;
+  for (const i of found.fresh) drawn.birds[i].found = now;
+  kept(`birds ${key}`, String(finds.had | finds.now));
+  $('hint').textContent = found.all ? 'That was the fifth. Look around you.' : 'A carved bird!';
+  shown('hint', true);
+  clearTimeout(state.hinting);
+  state.hinting = setTimeout(() => shown('hint', false), found.all ? 5000 : 1800);
+  if (found.all) drawn.flying.begins(now);
+}
+
+together.foundSaid = (mask) => state.walking && noted(finds.together(mask), performance.now() / 1000);
 
 function moved(dt) {
   const [vx, vz] = wish();

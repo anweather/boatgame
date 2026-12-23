@@ -75,6 +75,13 @@ public static class Program
 
     static Soup Near(Soup whole, float k) => Thinner.Thinned(whole, NearShare * k, NearLeast * k, NearMost * Mathf.Sqrt(k));
 
+    static float Shaded(Soup s, int t)
+    {
+        if ((s.kinds[t] & Soup.Indoors) == 0) return 0f;
+        Vector3 a = s.corners[s.triangles[t * 3]], b = s.corners[s.triangles[t * 3 + 1]], c = s.corners[s.triangles[t * 3 + 2]];
+        return Vector3.Cross(b - a, c - a).magnitude * 0.5f > 0.2f ? 0.8f : 0f;
+    }
+
     static Soup[] Levels(Soup whole, bool building = false, bool low = false)
     {
         Soup near;
@@ -86,7 +93,7 @@ public static class Program
         else near = Near(whole, low ? thin * thinSmall : thin);
         var plain = Thinner.Thinned(Dropped(near, PlainDrops), PlainShare, PlainLeast, PlainMost);
         var far = Thinner.Thinned(Dropped(plain, FarDrops), FarShare, FarLeast, FarMost);
-        return new[] { near, plain, far };
+        return new[] { near.Split(t => Shaded(near, t)), plain, far };
     }
 
     static float[] A(Vector3 p) => new[] { R(p.x), R(p.y), R(p.z) };
@@ -129,12 +136,25 @@ public static class Program
             var s = SoupOf(m);
             p.levels = Levels(s, p.building, s.corners.All(c => c.y < SmallThing));
         });
+        var flocks = parts.Where(p => !p.building && p.name == "birds on the air").Select(p => new[] { R(p.corner.x), R(p.corner.y + p.levels[0].corners.Average(c => c.y)), R(p.corner.z), 16f, 14f }).ToArray();
+        parts.RemoveAll(p => p.name == "birds on the air");
         parts.AddRange(Rest(key, plan, ground));
         var middle = plan.buildings.Aggregate(Vector2.zero, (sum, b) => sum + b.at) / plan.buildings.Count;
         parts.AddRange(Trees.Of(ground, middle, Said("wood", 260f)).Select(t => new Part { corner = t.foot, turn = Quaternion.Euler(0f, t.turn, 0f), size = t.size, name = "trees", levels = t.levels }));
         Took($"{parts.Count} things made and thinned");
         File.WriteAllText(Path.Combine(folder, "folk.json"), JsonSerializer.Serialize(Folk(place)));
         Took("the people");
+
+        int shut = parts.FindIndex(p => p.name == "the shut eye");
+        object when = null;
+        if (shut >= 0)
+        {
+            var open = GiantLandingWorks.Eye(q => GiantLandingGround.HeightAt(q.x, q.y), GiantBreath.EyeWide);
+            var m = new KitMesh();
+            m.Add(open, Vector3.zero, Quaternion.identity, false);
+            when = new { shut = new[] { shut, 1 }, open = new[] { parts.Count, 1 } };
+            parts.Add(new Part { recipe = open, corner = parts[shut].corner, turn = parts[shut].turn, name = "the open eye", levels = Levels(SoupOf(m)) });
+        }
 
         var packed = new Packed();
         var shapes = new List<object>();
@@ -159,7 +179,7 @@ public static class Program
         for (int l = 0; l < 3; l++) Console.WriteLine($"maker: level {l}: {parts.Sum(p => p.levels[l].Triangles):N0} triangles laid, {parts.GroupBy(p => p.shape).Sum(g => g.First().levels[l].Triangles):N0} sent");
         Took("packed");
 
-        var land = new Land(place, plan, ground, Beyond);
+        var land = new Land(place, plan, ground, Beyond, parts.Where(p => p.name != "trees" && p.name != "stones").Select(p => (p.levels[1], p.corner, p.turn, p.size)));
         foreach (var (name, bytes) in land.Parts()) File.WriteAllBytes(Path.Combine(folder, name + ".bin"), bytes);
         Took("the ground");
 
@@ -168,7 +188,7 @@ public static class Program
         {
             key, size = ground.Size, water = ground.Water, looks, shapes,
             parts = parts.Select(p => new object[] { p.shape, R(p.corner.x), R(p.corner.y), R(p.corner.z), R(p.turn.x * 10f) / 10f, p.turn.y, R(p.turn.z * 10f) / 10f, p.turn.w, R(p.size) }).ToArray(),
-            land = land.Said, light.lamps, light.canopies, light.rooms, light.smokes, light.glows, cell = CellAcross,
+            land = land.Said, flocks, when, column = place.column is { } k ? A(k.at) : null, light.lamps, light.canopies, light.rooms, light.smokes, light.glows, cell = CellAcross,
             names = parts.Where(p => p.building).Select(p => new { p.name, at = A(p.corner + p.turn * new Vector3(p.recipe.frontage * 0.5f, 0f, 0f)) }).ToArray(),
         };
         File.WriteAllText(Path.Combine(folder, "facts.json"), JsonSerializer.Serialize(facts));

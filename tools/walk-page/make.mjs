@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { Town } from './page/town.js';
+import { shaded } from './shade.mjs';
 import { lifeOf } from './ways.mjs';
 import { linear, materials, painting, readPng, skyLight, toSun, under, workbench } from '../kit-bench/lib.mjs';
 
@@ -55,7 +56,12 @@ export function looksOfFolk() {
   return { builds: said.builds.map((b) => b.name), looks: said.looks };
 }
 
-export function packet(folder, place) {
+export function birdsOf(key) {
+  const file = join(here, 'birds.json');
+  return (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8'))[key] : null) ?? [];
+}
+
+export async function packet(folder, place) {
   const facts = JSON.parse(readFileSync(join(folder, 'facts.json'), 'utf8')), views = JSON.parse(readFileSync(join(root, place.views), 'utf8'));
   const usual = workbench(readFileSync(join(boat, 'Scripts/Kit/Editor/WorkbenchPart.cs'), 'utf8'));
   facts.hours = Object.fromEntries(['noon', 'low', 'dusk'].map((h) => {
@@ -80,7 +86,15 @@ export function packet(folder, place) {
   };
   const { noonSaid, duskSaid, ...life } = lifeOf(new Town(packed()), JSON.parse(readFileSync(join(folder, 'folk.json'), 'utf8')), looksOfFolk(), place.fewest);
   console.log(`make: ${place.key}: noon ${noonSaid}; dusk ${duskSaid}`);
+  const shade = await shaded(packed(), folder);
+  console.log(`make: ${place.key}: ${shade.said}`);
   facts.life = life;
+  Object.assign(facts, { shadeAt: shade.at, birds: birdsOf(place.key), heave: place.heave ?? null });
+  for (const [name, bytes] of [['shades', shade.corners], ['lampseen', shade.lamps]]) {
+    facts.sections[name] = [at, bytes.length];
+    parts.push({ name, bytes });
+    at += bytes.length;
+  }
   return packed();
 }
 
@@ -90,7 +104,7 @@ export function cut(bytes) {
   return out;
 }
 
-function main() {
+async function main() {
   const args = process.argv.slice(2), taken = (name) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : undefined);
   const list = JSON.parse(readFileSync(join(here, 'places.json'), 'utf8')), only = taken('only')?.split(','), out = resolve(taken('out') ?? join(here, 'out'));
   const maker = join(here, 'Maker/bin/Release/net8.0/walkmaker.dll');
@@ -106,7 +120,7 @@ function main() {
     const folder = join(here, 'build', place.key), to = join(out, place.key);
     if (!only || only.includes(place.key)) {
       if (args.includes('--again') || !existsSync(join(folder, 'facts.json'))) console.log(execFileSync('dotnet', [maker, place.key, folder, ...Object.entries(place.made ?? {}).map(([k, v]) => `${k}=${v}`), ...(place.boxes ?? []).map((b) => `box=${b}`), ...figuresOf(place), 'said'], { encoding: 'utf8' }));
-      const parts = cut(packet(folder, place));
+      const parts = cut(await packet(folder, place));
       rmSync(to, { recursive: true, force: true });
       mkdirSync(to, { recursive: true });
       parts.forEach((p, i) => writeFileSync(join(to, `${i}.json`), p));
@@ -120,4 +134,4 @@ function main() {
   writeFileSync(join(out, 'places.json'), JSON.stringify({ title: list.title, said: list.said, people: folk.length, places: said }, null, 1));
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

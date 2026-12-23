@@ -1,4 +1,12 @@
 // What the graphics card is told, by hand: the one air of the page (sky, haze and the tone at the end, the kit bench's own sums from tools/kit-bench), the light on the town, its ground, its grass, its rooms, its water and the soft halos round its lamps.
+const heaved = `
+uniform highp sampler2D heaveMap;
+uniform vec4 heaveAt, heave;
+vec3 lifted(vec3 p) {
+  float much = textureLod(heaveMap, (p.xz - heaveAt.xy) / heaveAt.zw, 0.0).r;
+  return p + vec3(0.0, much * (heave.x + heave.y * cos(p.z * heave.z - heave.w)), 0.0);
+}`;
+
 const air = `
 uniform vec3 eye, sunWay, sunLight, skyMean, skyRise, skyBend, high, low, glow;
 uniform vec4 haze, clouds;
@@ -87,6 +95,7 @@ vec4 lampsAt(vec3 p, vec3 n) {
   float facing = clamp(dot(n, way) * 0.75 + 0.25, 0.08, 1.0);
   return vec4(l.rgb * l.rgb * 8.0 * facing, l.a);
 }
+float shadeOf(float open) { return mix(0.22, 1.0, open * open * (1.6 - 0.6 * open)); }
 float openSky(float open, vec3 n) { return mix(least, 1.0, open) * mix(1.0, 0.4, clamp(-n.y, 0.0, 1.0)); }
 vec3 surfaced(vec3 own, float smoothness, vec3 p, vec3 n, float sky, vec3 more, float sunShare) {
   vec3 toEye = normalize(eye - p);
@@ -101,7 +110,7 @@ vec3 surfaced(vec3 own, float smoothness, vec3 p, vec3 n, float sky, vec3 more, 
 }`;
 
 export const town = {
-  vert: `
+  vert: `${heaved}
 uniform mat4 seen;
 uniform vec3 from;
 uniform highp sampler2D looks;
@@ -110,17 +119,20 @@ layout(location=1) in vec4 facing;
 out vec3 at, normal;
 flat out vec4 own;
 flat out vec2 burns;
+out float open;
 void main() {
+  open = facing.w;
   at = from + vec3(corner.xyz) * 0.002;
   normal = facing.xyz;
   own = texelFetch(looks, ivec2(0, corner.w), 0);
   burns = texelFetch(looks, ivec2(1, corner.w), 0).xy;
-  gl_Position = seen * vec4(at, 1.0);
+  gl_Position = seen * vec4(lifted(at), 1.0);
 }`,
   frag: `${air}${lit}
 in vec3 at, normal;
 flat in vec4 own;
 flat in vec2 burns;
+in float open;
 uniform float lit, under;
 out vec4 colour;
 void main() {
@@ -128,7 +140,7 @@ void main() {
   vec3 n = normalize(gl_FrontFacing ? normal : -normal);
   vec4 l = lampsAt(at, n);
   float grain = 0.93 + 0.14 * noise(at.xz * 9.0 + at.y * 7.0);
-  vec3 c = surfaced(own.rgb * grain, own.a, at, n, openSky(l.a, n), l.rgb * lamps, sunned(at, n));
+  vec3 c = surfaced(own.rgb * grain, own.a, at, n, openSky(l.a, n) * shadeOf(open), l.rgb * lamps * mix(1.0, shadeOf(open), 0.75), sunned(at, n) * mix(1.0, shadeOf(open), 0.25));
   c += glowing(own.rgb, burns.x * (burns.y > 0.5 ? 1.0 : min(lit, 1.0) + 1.6 * lit));
   colour = toned(hazed(c, at));
 }`,
@@ -142,6 +154,7 @@ export const room = {
 in vec3 at, normal;
 flat in vec4 own;
 flat in vec2 burns;
+in float open;
 uniform int rooms;
 uniform vec4 roomAt[ROOMS], roomSize[ROOMS], roomDoor[8], roomFire[ROOMS], roomLamp[ROOMS], roomPane[16], small[40], smallColour[40];
 uniform vec3 burning;
@@ -187,7 +200,7 @@ void main() {
     break;
   }
   float grain = 0.93 + 0.14 * noise(at.xz * 9.0 + at.y * 7.0);
-  vec3 c = surfaced(own.rgb * grain, own.a, at, n, sky, more, sunned(at, n));
+  vec3 c = surfaced(own.rgb * grain, own.a, at, n, sky * shadeOf(open), more * mix(1.0, shadeOf(open), 0.8), sunned(at, n));
   c += own.rgb * burns.x * (burns.y > 0.5 ? 1.0 : burning.x);
   colour = toned(hazed(c, at));
 }`,
@@ -216,7 +229,7 @@ float heightAt(vec2 p) {
 }`;
 
 export const ground = {
-  vert: `${heights}
+  vert: `${heights}${heaved}
 uniform mat4 seen;
 uniform vec3 patchAt;
 layout(location=0) in vec3 place;
@@ -224,7 +237,7 @@ out vec3 at;
 void main() {
   vec2 p = min(patchAt.xy + place.xy * patchAt.z, grid.xy + (gridSize - 1.0) * grid.z);
   at = vec3(p.x, heightAt(p) - place.z, p.y);
-  gl_Position = seen * vec4(at, 1.0);
+  gl_Position = seen * vec4(lifted(at), 1.0);
 }`,
   frag: `${air}${lit}
 uniform highp sampler2D slopes, colours;
@@ -253,7 +266,7 @@ void main() {
 };
 
 export const grass = {
-  vert: `${heights}
+  vert: `${heights}${heaved}
 uniform mat4 seen;
 uniform highp sampler2D colours;
 uniform vec3 patchAt;
@@ -279,7 +292,7 @@ void main() {
   vec2 lean = vec2(-side.z, side.x) * tall * (0.15 + 0.45 * more.z) + 0.02 * vec2(sin(clock * 1.7 + p.x), cos(clock * 1.3 + p.y));
   at = vec3(p.x, h - 0.01, p.y) + (k < 0.5 ? -side * wide : k < 1.5 ? side * wide : vec3(lean.x, tall, lean.y));
   own = pow(c.rgb, vec3(2.2)) * (k > 1.5 ? 1.55 : 1.0) * (0.85 + 0.4 * more.x);
-  gl_Position = seen * vec4(at, 1.0);
+  gl_Position = seen * vec4(lifted(at), 1.0);
 }`,
   frag: `${air}${lit}
 in vec3 at, own;
@@ -368,7 +381,7 @@ void main() {
 };
 
 export const halo = {
-  vert: `
+  vert: `${heaved}
 uniform mat4 seen;
 uniform vec3 eye;
 uniform vec2 shape;
@@ -381,7 +394,7 @@ void main() {
   uv = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)) * 2.0 - 1.0;
   vec3 to = normalize(eye - lamp.xyz);
   float far = distance(eye, lamp.xyz), round = lamp.w * 1.6 + 0.22 + far * 0.006;
-  gl_Position = seen * vec4(lamp.xyz + to * min(lamp.w * 0.6 + 0.2, far * 0.5), 1.0);
+  gl_Position = seen * vec4(lifted(lamp.xyz + to * min(lamp.w * 0.6 + 0.2, far * 0.5)), 1.0);
   gl_Position.xy += uv * shape * round;
   own = tint * lit * (0.10 + 0.05 * clamp(far / 60.0, 0.0, 1.0)) * smoothstep(0.6, 2.2, far);
 }`,
@@ -460,7 +473,7 @@ vec4 laid(out vec3 normal) {
 }`;
 
 export const person = {
-  vert: `${boned}
+  vert: `${boned}${heaved}
 uniform highp sampler2D colours;
 out vec3 at, normal, own;
 void main() {
@@ -471,7 +484,7 @@ void main() {
   vec4 p = laid(normal);
   at = p.xyz;
   own = pow(texelFetch(colours, ivec2(corner.w, int(one.x)), 0).rgb, vec3(2.2));
-  gl_Position = seen * p;
+  gl_Position = seen * vec4(lifted(at), 1.0);
 }`,
   frag: `${air}${lit}
 in vec3 at, normal, own;
@@ -496,13 +509,13 @@ void main() {
 };
 
 export const foot = {
-  vert: `
+  vert: `${heaved}
 uniform mat4 seen;
 layout(location=0) in vec4 one;
 out vec2 uv;
 void main() {
   uv = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)) * 2.0 - 1.0;
-  gl_Position = seen * vec4(one.x + uv.x * one.w, one.y + 0.022, one.z + uv.y * one.w, 1.0);
+  gl_Position = seen * vec4(lifted(vec3(one.x + uv.x * one.w, one.y + 0.022, one.z + uv.y * one.w)), 1.0);
 }`,
   frag: `
 in vec2 uv;
@@ -510,5 +523,62 @@ out vec4 colour;
 void main() {
   float d = 1.0 - min(1.0, dot(uv, uv));
   colour = vec4(vec3(1.0 - 0.5 * d * d), 1.0);
+}`,
+};
+
+export const bird = {
+  vert: `
+uniform mat4 seen;
+uniform float beats, share, risen, rises;
+layout(location=0) in vec4 round;
+layout(location=1) in vec4 own;
+out vec3 at;
+out float pale;
+const vec3 shape[12] = vec3[12](vec3(0.0, 0.0, 0.5), vec3(0.07, 0.0, 0.0), vec3(-0.07, 0.0, 0.0), vec3(0.07, 0.0, 0.0), vec3(0.0, 0.0, -0.5), vec3(-0.07, 0.0, 0.0), vec3(0.05, 0.0, 0.18), vec3(1.0, 1.0, -0.12), vec3(0.05, 0.0, -0.14), vec3(-0.05, 0.0, 0.18), vec3(-1.0, 1.0, -0.12), vec3(-0.05, 0.0, -0.14));
+void main() {
+  float a = own.x + beats * own.y, wide = round.w * mix(1.0, 0.25 + 0.75 * risen, rises);
+  vec3 middle = round.xyz + vec3(sin(a) * wide, rises * risen * (6.0 + 22.0 * own.w) + 1.5 * sin(beats * 0.4 + own.w * 20.0), cos(a) * wide * 0.8);
+  vec3 ahead = normalize(vec3(cos(a), 0.0, -sin(a) * 0.8)) * sign(own.y), side = vec3(ahead.z, 0.0, -ahead.x);
+  float glides = smoothstep(0.1, 0.5, sin(beats * 0.5 + own.w * 30.0)) * (1.0 - rises), flap = sin(beats * (9.0 + 3.0 * own.w) + own.w * 40.0) * (1.0 - 0.85 * glides) + 0.15;
+  vec3 s = shape[gl_VertexID] * own.z * share;
+  at = middle + side * s.x * (1.0 - 0.2 * abs(flap)) + ahead * s.z + vec3(0.0, s.y * flap * 0.6, 0.0);
+  pale = shape[gl_VertexID].y;
+  gl_Position = seen * vec4(at, 1.0);
+}`,
+  frag: `${air}
+in vec3 at;
+in float pale;
+out vec4 colour;
+void main() {
+  vec3 own = mix(vec3(0.72, 0.7, 0.66), vec3(0.16, 0.16, 0.18), smoothstep(0.75, 1.0, pale));
+  colour = toned(hazed(own * (skyLight(vec3(0.0, 0.4, 0.0)) + sunLight * 0.35), at));
+}`,
+};
+
+export const risen = {
+  vert: `
+uniform mat4 seen;
+uniform vec3 eye;
+uniform float since, share, quick, small;
+layout(location=0) in vec4 from;
+layout(location=1) in vec4 own;
+out vec2 uv;
+out float bright;
+void main() {
+  uv = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)) * 2.0 - 1.0;
+  float t = max(0.0, since - own.x * 14.0), up = t * quick * from.w;
+  vec3 p = from.xyz + vec3(sin(t * 0.5 + own.y * 20.0) * 0.8 + up * 0.08, up, cos(t * 0.4 + own.z * 20.0) * 0.8), to = normalize(eye - p), across = normalize(cross(vec3(0.0, 1.0, 0.0), to)), rise = cross(to, across);
+  bright = share * smoothstep(0.0, 1.5, t) * (0.75 + 0.25 * sin(t * 7.0 + own.w * 30.0));
+  gl_Position = seen * vec4(p + (across * uv.x + rise * uv.y) * 0.75 * small, 1.0);
+}`,
+  frag: `
+in vec2 uv;
+in float bright;
+uniform vec3 tint;
+out vec4 colour;
+void main() {
+  float d = length(uv);
+  if (d > 1.0) discard;
+  colour = vec4(tint * bright * (smoothstep(0.24, 0.16, d) * 0.9 + 0.4 * (exp(-d * d * 7.0) - 0.0009)), 0.0);
 }`,
 };

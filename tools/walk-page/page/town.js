@@ -4,7 +4,7 @@ const Curved = 1, Indoors = 2;
 const Large = 17;
 export const Unit = 0.002, Reach = 65.5;
 
-export async function fetched(folder, count, told = () => {}) {
+export async function fetched(folder, count, told = () => {}, across = 0) {
   let done = 0;
   const texts = await Promise.all(Array.from({ length: count }, async (_, i) => {
     const r = await fetch(`${folder}/${i}.json`);
@@ -13,22 +13,23 @@ export async function fetched(folder, count, told = () => {}) {
     told(++done / count);
     return text;
   }));
-  return opened(texts);
+  return opened(texts, across);
 }
 
-export async function opened(texts) {
+export async function opened(texts, across = 0) {
   const bytes = texts.map((t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0)));
   const stream = new Blob(bytes).stream().pipeThrough(new DecompressionStream('gzip'));
-  return new Town(new Uint8Array(await new Response(stream).arrayBuffer()));
+  return new Town(new Uint8Array(await new Response(stream).arrayBuffer()), across);
 }
 
 const unfolded = (v) => (v >>> 1) ^ -(v & 1);
 
 export class Town {
-  constructor(bytes) {
+  constructor(bytes, across = 0) {
     const size = new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true);
     this.facts = JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + size)));
     this.bytes = bytes.subarray(4 + size);
+    if (across) this.facts.cell = across;
     this.shapes = this.read();
     this.grids = this.facts.land.map((g) => this.land(g));
     this.cells = this.squares();
@@ -130,7 +131,7 @@ export class Town {
   }
 
   squares() {
-    const across = this.facts.cell, by = new Map(), folk = this.facts.folk ?? {};
+    const across = this.facts.cell, by = new Map(), folk = this.facts.when ?? {};
     const hourOf = (i) => Object.keys(folk).find((h) => i >= folk[h][0] && i < folk[h][0] + folk[h][1]) ?? '';
     this.facts.parts.forEach((p, i) => {
       const s = this.boundsOf(this.shapes[p[0]]);
@@ -172,18 +173,115 @@ export class Town {
   lay(cell, level, within = false) {
     const out = new Laid(cell.from);
     for (const i of cell.parts) {
-      const roomed = i < this.facts.names.length;
+      const roomed = i < this.facts.names.length, p = this.facts.parts[i];
       if (within && !roomed) continue;
-      out.part(this.facts.parts[i], this.shapes[this.facts.parts[i][0]], level, within ? Indoors : 0, !roomed);
+      out.part(p, this.cut(this.shapes[p[0]], level), within ? Indoors : 0, !roomed);
     }
     return out.done();
   }
 
   layOne(i, from) {
     const out = new Laid(from), p = this.facts.parts[i];
-    out.part(p, this.shapes[p[0]], 0, Indoors, false);
+    out.part(p, this.cut(this.shapes[p[0]], 0), Indoors, false);
     return out.done();
   }
+
+  cut(shape, level) {
+    shape.cuts ??= [];
+    const kept = shape.cuts[level]?.deref?.() ?? null;
+    if (kept) return kept;
+    const made = cutOf(shape, level);
+    this.shaded(shape, level, made);
+    shape.cuts[level] = new WeakRef(made);
+    return made;
+  }
+
+  shaded(shape, level, cut) {
+    if (!this.facts.sections.shades || level > 1) return;
+    if (!this.shadeFrom) this.shadeFrom = this.facts.shadeAt;
+    const s = this.section('shades'), [from, was] = this.shadeFrom[this.shapes.indexOf(shape) * 2 + level], out = new Uint8Array(cut.corners);
+    let v = was;
+    for (let c = 0; c < cut.corners; c++) {
+      const i = from + c;
+      v = (v + ((s[i >> 1] >> ((i & 1) * 4)) & 15)) & 7;
+      out[c] = Math.round((v / 7) * 127);
+    }
+    cut.shade = out;
+  }
+}
+
+function cutOf(shape, level) {
+  const groups = shape.levels[level], step = shape.step;
+  let corners = 0, count = 0;
+  for (const g of groups) {
+    corners += g.at.length / 3;
+    count += g.tri.length;
+  }
+  const faces = count / 3, same = new Map(), first = [], at = new Float32Array(corners * 3), tri = new Uint32Array(count), look = new Uint16Array(faces), soft = new Uint8Array(faces), kinds = new Uint8Array(faces);
+  let v = 0, t = 0;
+  for (const g of groups) {
+    const from = v, inner = g.kind & Indoors ? 1 : 0;
+    for (let i = 0; i < g.at.length; i += 3, v++) {
+      const key = ((g.at[i] + 65536) * 131072 * 131072 + (g.at[i + 1] + 65536) * 131072 + g.at[i + 2] + 65536) * 2 + inner, was = same.get(key);
+      if (was === undefined) same.set(key, v);
+      first[v] = was ?? v;
+      for (let c = 0; c < 3; c++) at[v * 3 + c] = g.at[i + c] * step;
+    }
+    for (let i = 0; i < g.tri.length; i++) tri[t + i] = first[from + g.tri[i]];
+    look.fill(g.look, t / 3, (t + g.tri.length) / 3);
+    soft.fill(g.kind & Curved, t / 3, (t + g.tri.length) / 3);
+    kinds.fill(g.kind & Indoors, t / 3, (t + g.tri.length) / 3);
+    t += g.tri.length;
+  }
+  const n = new Float32Array(faces * 3), area = new Float32Array(faces), start = new Uint32Array(corners + 2);
+  for (let f = 0; f < faces; f++) {
+    const a = tri[f * 3] * 3, b = tri[f * 3 + 1] * 3, c = tri[f * 3 + 2] * 3;
+    const ux = at[b] - at[a], uy = at[b + 1] - at[a + 1], uz = at[b + 2] - at[a + 2], vx = at[c] - at[a], vy = at[c + 1] - at[a + 1], vz = at[c + 2] - at[a + 2];
+    const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, m = Math.sqrt(x * x + y * y + z * z) || 1e-9;
+    n[f * 3] = x / m;
+    n[f * 3 + 1] = y / m;
+    n[f * 3 + 2] = z / m;
+    area[f] = m;
+    for (let k = 0; k < 3; k++) start[tri[f * 3 + k] + 2]++;
+  }
+  for (let i = 2; i < start.length; i++) start[i] += start[i - 1];
+  const round = new Uint32Array(count), out = new Uint32Array(count), made = [], from = [], facing = [], looks = [];
+  for (let i = 0; i < count; i++) round[start[tri[i] + 1]++] = i;
+  for (let p = 0; p < corners; p++) {
+    made.length = 0;
+    for (let r = start[p]; r < start[p + 1]; r++) {
+      const corner = round[r], f = (corner / 3) | 0, bends = soft[f], x0 = n[f * 3], y0 = n[f * 3 + 1], z0 = n[f * 3 + 2];
+      let x = 0, y = 0, z = 0;
+      for (let q = start[p]; q < start[p + 1]; q++) {
+        const g = (round[q] / 3) | 0, d = n[g * 3] * x0 + n[g * 3 + 1] * y0 + n[g * 3 + 2] * z0;
+        if (soft[g] !== bends || d < (bends ? 0.25 : 0.985)) continue;
+        x += n[g * 3] * area[g];
+        y += n[g * 3 + 1] * area[g];
+        z += n[g * 3 + 2] * area[g];
+      }
+      const m = Math.sqrt(x * x + y * y + z * z) || 1, X = Math.round((x / m) * 127), Y = Math.round((y / m) * 127), Z = Math.round((z / m) * 127), own = look[f];
+      let k = -1;
+      for (const o of made) if (o[1] === X && o[2] === Y && o[3] === Z && o[4] === own) k = o[0];
+      if (k < 0) {
+        k = from.length;
+        made.push([k, X, Y, Z, own]);
+        from.push(p);
+        facing.push(X, Y, Z);
+        looks.push(own);
+      }
+      out[corner] = k;
+    }
+  }
+  const many = from.length, where = new Float32Array(many * 3), mid = new Float32Array(many * 3), times = new Uint16Array(many);
+  from.forEach((p, k) => where.set(at.subarray(p * 3, p * 3 + 3), k * 3));
+  for (let f = 0; f < faces; f++)
+    for (let k = 0; k < 3; k++) {
+      const o = out[f * 3 + k];
+      times[o]++;
+      for (let c = 0; c < 3; c++) mid[o * 3 + c] += (at[tri[f * 3] * 3 + c] + at[tri[f * 3 + 1] * 3 + c] + at[tri[f * 3 + 2] * 3 + c]) / 3;
+    }
+  for (let k = 0; k < many; k++) for (let c = 0; c < 3; c++) mid[k * 3 + c] /= times[k] || 1;
+  return { corners: many, at: where, mid, facing: Int8Array.from(facing), look: Uint16Array.from(looks), tri: out, kinds, kind: kinds[0] ?? 0, mixed: kinds.some((k) => k !== kinds[0]) };
 }
 
 export function placed(p, x, y, z) {
@@ -209,84 +307,35 @@ class Laid {
     Object.assign(this, { bytes, tri, at: new Uint16Array(bytes), facing: new Int8Array(bytes) });
   }
 
-  part(p, shape, level, wanted, whole) {
-    const groups = shape.levels[level].filter((g) => whole || (g.kind & Indoors) === wanted);
-    if (!groups.length) return;
-    let corners = 0, count = 0;
-    for (const g of groups) {
-      corners += g.at.length / 3;
-      count += g.tri.length;
+  part(p, cut, wanted, whole) {
+    const many = cut.corners, [, , , , qa, qb, qc, qw, size = 1] = p, [fx, fy, fz] = this.from, first = this.corners, to = whole || !cut.mixed ? null : new Int32Array(many).fill(-1);
+    if (!many || (!whole && !cut.mixed && cut.kind !== wanted)) return;
+    if (this.corners + many > this.bytes.byteLength / 12 || this.count + cut.tri.length > this.tri.length) this.room(Math.max((this.bytes.byteLength / 12) * 2, this.corners + many), Math.max(this.tri.length * 2, this.count + cut.tri.length));
+    const put = (c) => {
+      const x = cut.at[c * 3] * size, y = cut.at[c * 3 + 1] * size, z = cut.at[c * 3 + 2] * size, tx = 2 * (qb * z - qc * y), ty = 2 * (qc * x - qa * z), tz = 2 * (qa * y - qb * x), s = this.corners * 6, b = this.corners * 12;
+      this.at[s] = (p[1] + x + qw * tx + qb * tz - qc * ty - fx) / Unit;
+      this.at[s + 1] = (p[2] + y + qw * ty + qc * tx - qa * tz - fy) / Unit;
+      this.at[s + 2] = (p[3] + z + qw * tz + qa * ty - qb * tx - fz) / Unit;
+      this.at[s + 3] = cut.look[c];
+      const X = cut.facing[c * 3], Y = cut.facing[c * 3 + 1], Z = cut.facing[c * 3 + 2], ux = 2 * (qb * Z - qc * Y), uy = 2 * (qc * X - qa * Z), uz = 2 * (qa * Y - qb * X);
+      this.facing[b + 8] = Math.round(X + qw * ux + qb * uz - qc * uy);
+      this.facing[b + 9] = Math.round(Y + qw * uy + qc * ux - qa * uz);
+      this.facing[b + 10] = Math.round(Z + qw * uz + qa * uy - qb * ux);
+      this.facing[b + 11] = cut.shade ? cut.shade[c] : 127;
+      return this.corners++;
+    };
+    if (!to) {
+      for (let c = 0; c < many; c++) put(c);
+      for (let i = 0; i < cut.tri.length; i++) this.tri[this.count + i] = first + cut.tri[i];
+      this.count += cut.tri.length;
+      return;
     }
-    const same = new Map(), first = [], at = new Float64Array(corners * 3), tri = new Uint32Array(count), look = new Uint16Array(count / 3), curved = new Uint8Array(count / 3);
-    let v = 0, t = 0;
-    for (const g of groups) {
-      const from = v;
-      for (let i = 0; i < g.at.length; i += 3, v++) {
-        const key = (g.at[i] + 262144) * 274877906944 + (g.at[i + 1] + 262144) * 524288 + g.at[i + 2] + 262144;
-        const was = same.get(key);
-        if (was === undefined) same.set(key, v);
-        first[v] = was ?? v;
-        const w = placed(p, g.at[i] * shape.step, g.at[i + 1] * shape.step, g.at[i + 2] * shape.step);
-        at[v * 3] = w[0];
-        at[v * 3 + 1] = w[1];
-        at[v * 3 + 2] = w[2];
-      }
-      for (let i = 0; i < g.tri.length; i++) tri[t + i] = first[from + g.tri[i]];
-      look.fill(g.look, t / 3, (t + g.tri.length) / 3);
-      curved.fill(g.kind & Curved, t / 3, (t + g.tri.length) / 3);
-      t += g.tri.length;
+    for (let i = 0; i < cut.tri.length; i++) {
+      if (cut.kinds[(i / 3) | 0] !== wanted) continue;
+      const c = cut.tri[i];
+      if (to[c] < 0) to[c] = put(c);
+      this.tri[this.count++] = to[c];
     }
-    this.lay(at, tri, look, curved, corners);
-  }
-
-  lay(at, tri, look, curved, corners) {
-    const faces = tri.length / 3, n = new Float32Array(faces * 3), area = new Float32Array(faces), start = new Uint32Array(corners + 2);
-    for (let f = 0; f < faces; f++) {
-      const a = tri[f * 3] * 3, b = tri[f * 3 + 1] * 3, c = tri[f * 3 + 2] * 3;
-      const ux = at[b] - at[a], uy = at[b + 1] - at[a + 1], uz = at[b + 2] - at[a + 2], vx = at[c] - at[a], vy = at[c + 1] - at[a + 1], vz = at[c + 2] - at[a + 2];
-      const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, m = Math.sqrt(x * x + y * y + z * z) || 1e-9;
-      n[f * 3] = x / m;
-      n[f * 3 + 1] = y / m;
-      n[f * 3 + 2] = z / m;
-      area[f] = m;
-      for (let k = 0; k < 3; k++) start[tri[f * 3 + k] + 2]++;
-    }
-    for (let i = 2; i < start.length; i++) start[i] += start[i - 1];
-    const round = new Uint32Array(tri.length);
-    for (let i = 0; i < tri.length; i++) round[start[tri[i] + 1]++] = i;
-    if (this.corners + tri.length > this.bytes.byteLength / 12 || this.count + tri.length > this.tri.length) this.room(Math.max((this.bytes.byteLength / 12) * 2, this.corners + tri.length), Math.max(this.tri.length * 2, this.count + tri.length));
-    const made = [], [fx, fy, fz] = this.from;
-    for (let v = 0; v < corners; v++) {
-      made.length = 0;
-      for (let r = start[v]; r < start[v + 1]; r++) {
-        const corner = round[r], f = (corner / 3) | 0, soft = curved[f], x0 = n[f * 3], y0 = n[f * 3 + 1], z0 = n[f * 3 + 2];
-        let x = 0, y = 0, z = 0;
-        for (let q = start[v]; q < start[v + 1]; q++) {
-          const g = (round[q] / 3) | 0, d = n[g * 3] * x0 + n[g * 3 + 1] * y0 + n[g * 3 + 2] * z0;
-          if (curved[g] !== soft || d < (soft ? 0.25 : 0.985)) continue;
-          x += n[g * 3] * area[g];
-          y += n[g * 3 + 1] * area[g];
-          z += n[g * 3 + 2] * area[g];
-        }
-        const m = Math.sqrt(x * x + y * y + z * z) || 1, X = Math.round((x / m) * 127), Y = Math.round((y / m) * 127), Z = Math.round((z / m) * 127), own = look[f];
-        let own_ = -1;
-        for (const o of made) if (o[1] === X && o[2] === Y && o[3] === Z && o[4] === own) own_ = o[0];
-        if (own_ < 0) {
-          own_ = this.corners++;
-          made.push([own_, X, Y, Z, own]);
-          const s = own_ * 6, b = own_ * 12;
-          this.at[s] = (at[v * 3] - fx) / Unit;
-          this.at[s + 1] = (at[v * 3 + 1] - fy) / Unit;
-          this.at[s + 2] = (at[v * 3 + 2] - fz) / Unit;
-          this.at[s + 3] = own;
-          this.facing[b + 8] = X;
-          this.facing[b + 9] = Y;
-          this.facing[b + 10] = Z;
-        }
-        this.tri[this.count + corner] = own_;
-      }
-    }
-    this.count += tri.length;
   }
 
   done() {

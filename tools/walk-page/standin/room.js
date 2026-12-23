@@ -10,6 +10,8 @@
     const say = (change) => hears.forEach((h) => h({ joined: [], left: [], updated: [], ...change, peers: peers() }));
     const send = (kind) => !left && wire.postMessage({ kind, peer, presence: mine });
     wire.onmessage = ({ data }) => {
+      alive.set(data.peer, Date.now());
+      if (data.kind === 'alive') return;
       if (data.kind === 'state' && Math.random() < set.lost) return;
       inTime(() => {
         if (left) return;
@@ -21,6 +23,15 @@
       });
     };
     send('hello');
+    const alive = new Map(), beat = setInterval(() => {
+      send('alive');
+      for (const [k, t] of alive) if (Date.now() - t > 5000 && all.has(k)) {
+        const p = all.get(k);
+        all.delete(k);
+        alive.delete(k);
+        say({ left: [p] });
+      }
+    }, 1000);
     addEventListener('pagehide', () => send('bye'));
     return {
       name,
@@ -48,6 +59,7 @@
       onConnection: (h) => (queueMicrotask(() => h(true)), () => {}),
       leave: async () => {
         send('bye');
+        clearInterval(beat);
         left = true;
         hears.clear();
         wire.close();
