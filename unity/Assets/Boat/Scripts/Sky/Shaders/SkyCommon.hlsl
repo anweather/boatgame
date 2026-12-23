@@ -88,6 +88,8 @@ static const int EmptyBeforeStriding = 4;
 static const float EmptyStride = 3.0;
 static const float EmptyStrideMost = 250.0;
 
+float PowOverZero(float base, float power) { return pow(max(base, 1e-6), power); }
+
 float Rescale(float v, float lo, float hi, float a, float b) { return a + (v - lo) / max(hi - lo, 1e-4) * (b - a); }
 
 float Exit(float3 o, float3 d, float r)
@@ -718,7 +720,7 @@ float3 UnderDeck(float3 d, float3 air, float3 sun)
 float LandAt(float2 xz)
 {
     float land = 0.0;
-    for (int isle = 0; isle < 4; isle++)
+    [unroll] for (int isle = 0; isle < 4; isle++)
     {
         float2 off = xz - _CloudLand4[isle].xy;
         float within = saturate(1.0 - dot(off, off) * _CloudLand4[isle].z);
@@ -978,10 +980,10 @@ float HeapsDensity(float3 p, float dist, out float local, out float storm)
     {
         mountain = gather > 0.0 ? Swells(q.xz + wander * 3000.0 + wobble * CottonTowerWanders) : SeaMountains(q.xz + warp * 3000.0, 64.0, 0.0);
         float widen = 1.0 + SeaMountainWide * saturate(mountain) * towering;
-        heap = 1.0 - pow(saturate(1.0 - heap), widen);
-        foot = 1.0 - pow(saturate(1.0 - foot), widen);
+        heap = 1.0 - PowOverZero(saturate(1.0 - heap), widen);
+        foot = 1.0 - PowOverZero(saturate(1.0 - foot), widen);
     }
-    float low = lerp((0.03 + 0.06 * cells.g) * (0.55 + 0.45 * small.r), lerp(0.16, GatherTall * (0.6 + 0.4 * heapCells.g), gather), type) * lerp(1.0, 0.015 + 0.985 * lerp(pow(heap, 1.35), 1.0 - pow(saturate(1.0 - heap), CottonDome), gather), type);
+    float low = lerp((0.03 + 0.06 * cells.g) * (0.55 + 0.45 * small.r), lerp(0.16, GatherTall * (0.6 + 0.4 * heapCells.g), gather), type) * lerp(1.0, 0.015 + 0.985 * lerp(PowOverZero(heap, 1.35), 1.0 - PowOverZero(saturate(1.0 - heap), CottonDome), gather), type);
     [branch] if (towering > 0.0) low = min(low * (1.0 + max(mountain, -0.3) * towering * type), 0.95);
     float tower = smoothstep(0.0, 0.8, towers) * 0.6 * (0.5 + 0.5 * heads);
     float dark = max(rg.b, wide.b);
@@ -1032,7 +1034,7 @@ float HeapsDensity(float3 p, float dist, out float local, out float storm)
     local = (layer - bottom) / (top - bottom);
     float cotton = gather * (1.0 - deck) * (1.0 - stormy) * (1.0 - saturate(towers * 4.0));
     float tall = saturate((top - 0.25) * 3.0) * (1.0 - cotton);
-    float roof = lerp(pow(saturate(1.0 - local), lerp(0.3, 0.8, type)), saturate((top - layer) / 0.18), tall);
+    float roof = lerp(PowOverZero(saturate(1.0 - local), lerp(0.3, 0.8, type)), saturate((top - layer) / 0.18), tall);
     float side = saturate(rim * lerp(2.2, 1.3, type));
     float heaped = max(tall, stormy * saturate(deckRim * 2.0));
     float curl = BaseCurl * heaped * (1.0 - saturate(side * 3.0));
@@ -1045,7 +1047,7 @@ float HeapsDensity(float3 p, float dist, out float local, out float storm)
         float rising = saturate(mountain) * FluffTower * gather * type;
         side = lerp(side, saturate((side - FluffTowerTaper * local * local) / (1.0 - FluffTowerTaper * 0.5)), rising);
     }
-    [branch] if (cotton > 0.0) roof = lerp(roof, 1.0 - pow(saturate(local), CottonRoof), cotton);
+    [branch] if (cotton > 0.0) roof = lerp(roof, 1.0 - PowOverZero(saturate(local), CottonRoof), cotton);
     float baseVaries = gather * type * (1.0 - stormy);
     float envelope = side * roof * saturate((layer - bottom - max(curl, CottonBaseVaries * (push.x + 0.5) * baseVaries)) / max(lerp(0.012, BaseSoft, heaped), CottonBaseSoft * baseVaries));
     float towerCarved = towerRim > 0.0 ? stormy : 0.0;
@@ -1094,10 +1096,10 @@ float HeapsDensity(float3 p, float dist, out float local, out float storm)
     float edge = lerp(4.0, dist < 0.0 ? FluffLightEdge : FluffEdge, saturate(_CloudFluff) * (1.0 - deck));
     [branch] if (seaForm > 0.0 && dist >= 0.0) edge = lerp(edge, edge * SeaEdgeSoft * lerp(1.0, SeaTowerSoft, saturate(mountain)) * lerp(SeaNearSoft, 1.0, smoothstep(SeaNearFrom, SeaNearTo, dist)), seaForm * (1.0 - deck));
     float shaped = saturate(v * edge);
-    [branch] if (cotton > 0.0 && dist < 0.0) shaped = lerp(shaped, pow(saturate(v * CottonEdge), CottonToe) * CottonLightDense, cotton);
+    [branch] if (cotton > 0.0 && dist < 0.0) shaped = lerp(shaped, PowOverZero(saturate(v * CottonEdge), CottonToe) * CottonLightDense, cotton);
     [branch] if (cotton > 0.0 && dist >= 0.0)
     {
-        float toe = pow(saturate(v * CottonEdge), CottonToe);
+        float toe = PowOverZero(saturate(v * CottonEdge), CottonToe);
         float wisps = CottonWisps * (1.0 - wispy) * saturate(1.0 - v * CottonWispsWithin);
         shaped = lerp(shaped, toe * (1.0 - saturate(wisps)), cotton);
     }
@@ -1133,7 +1135,7 @@ float LandTops(float3 p)
     float layer = saturate((p.y - _CloudBase) / (_CloudTop - _CloudBase));
     float2 lean = _CloudWindDir * layer * 2500.0;
     float land = 0.0;
-    for (int isle = 0; isle < 4; isle++)
+    [unroll] for (int isle = 0; isle < 4; isle++)
     {
         float2 off = p.xz - lean - _CloudLand4[isle].xy;
         float apart = max(length(off) - 360.0 - TallBulge * 0.5, 0.0);

@@ -6,6 +6,7 @@ float4 _Air;
 float4 _WorldShape;
 
 static const int FarHazeWays = 256;
+static const int FarHazeLast = FarHazeWays - 1;
 float4 _FarHaze[FarHazeWays];
 
 static const float EarthUnwritten = 6371000.0;
@@ -35,9 +36,9 @@ half3 FarHaze(float3 direction)
 {
     float turn = atan2(direction.z, direction.x) * 0.15915494;
     float way = frac(turn) * FarHazeWays;
-    int below = (int)floor(way) % FarHazeWays;
-    float3 before = _FarHaze[(below + FarHazeWays - 1) % FarHazeWays].rgb, from = _FarHaze[below].rgb;
-    float3 to = _FarHaze[(below + 1) % FarHazeWays].rgb, after = _FarHaze[(below + 2) % FarHazeWays].rgb;
+    int below = (int)floor(way) & FarHazeLast;
+    float3 before = _FarHaze[(below + FarHazeLast) & FarHazeLast].rgb, from = _FarHaze[below].rgb;
+    float3 to = _FarHaze[(below + 1) & FarHazeLast].rgb, after = _FarHaze[(below + 2) & FarHazeLast].rgb;
     float t = way - floor(way), t2 = t * t, t3 = t2 * t;
     float3 c = 0.5 * (2.0 * from + (to - before) * t + (2.0 * before - 5.0 * from + 4.0 * to - after) * t2 + (3.0 * from - before - 3.0 * to + after) * t3);
     return (half3)max(c, 0.0);
