@@ -45,7 +45,13 @@ public class CrewBookInPlay : MonoBehaviour
 
     static int Seed => Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
 
-    public static string SaveText() => Book.Text;
+    public static System.Action BeforeSaved;
+
+    public static string SaveText()
+    {
+        BeforeSaved?.Invoke();
+        return Book.Text;
+    }
 
     public static void Load(string asks, string olderStory)
     {

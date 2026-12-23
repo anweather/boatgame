@@ -26,6 +26,9 @@ its faces (`../Faces/`), its own scene (`../Scene/`) or its measurers (`../../Me
   what is in it as the chart is told, and has the Debug page's rows for the rack and the shelter. Only that city's slip ever holds her.
 - **The crew's ship at the cities:** `ShipAtCities` (`-ship-made`): the keepsake of a city she lies still at, and the pieces of her paid for on its yard's
   slip (`../../Boats/CLAUDE.md`, "The ship made as a home").
+- **The ship on the slip** (`-ship-on-the-slip`, off): `SlipInPlay` lays the yard in every city that builds ships (the kit's own yard is cleared,
+  `KitBuildings.YardCleared`), grows her by the crew's book and the world's clock (`Goals/SlipDays`), takes the keeper's coins on the bench (`Asks/SlipPay`), launches her when a hand is raised near her, and
+  holds out the wedge (a `WorldSwitch`); `LaunchRing` is the wave in the sea, `SlipWords` what the wright says. Tests: `core/Tests.Integration.Islands/SlipDaysTests`.
 - **Prove a change:** the lint, `node tools/make/compile.mjs build`, `node tools/measure/city/visit.mjs <folder> --sail-in
   bone:13`, `node tools/measure/city/city.mjs`.
 - **Doc:** `../CLAUDE.md`.

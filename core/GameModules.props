@@ -254,6 +254,7 @@
     <GameModuleFile Include="$(Game)Goals/ShipPieces.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Shipyard.cs"                                    Module="goals" />
     <GameModuleFile Include="$(Game)Goals/ShoreSigns.cs"                                  Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/SlipDays.cs"                                    Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Stall.cs"                                       Module="goals" />
     <GameModuleFile Include="$(Game)Goals/TradeCargo.cs"                                  Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Trader.cs"                                      Module="goals" />
@@ -830,6 +831,7 @@
     <GameModuleFile Include="$(Game)Asks/HomesStall.cs"                                   Module="asks" />
     <GameModuleFile Include="$(Game)Asks/NearStall.cs"                                    Module="asks" />
     <GameModuleFile Include="$(Game)Asks/ShipCity.cs"                                     Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/SlipPay.cs"                                      Module="asks" />
     <GameModuleFile Include="$(Game)Save/FileSaveStore.cs"                                Module="save" />
     <GameModuleFile Include="$(Game)Save/FlaxPull.cs"                                     Module="save" />
     <GameModuleFile Include="$(Game)Save/Grisu.cs"                                        Module="save" />
@@ -1176,6 +1178,15 @@
     <GameModuleFile Include="$(Game)Boats/ShipStory.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipWalk.cs"                                    Module="boats" />
     <GameModuleFile Include="$(Game)Boats/ShipWright.cs"                                  Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/SlipFolk.cs"                                    Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/SlipGrowth.cs"                                  Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/SlipLaid.cs"                                    Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/SlipLaunch.cs"                                  Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/SlipLie.cs"                                     Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/SlipShip.cs"                                    Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/SlipTallies.cs"                                 Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/SlipWalk.cs"                                    Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/SlipYard.cs"                                    Module="boats" />
     <GameModuleFile Include="$(Game)Boats/SmallBoatParts.cs"                              Module="boats" />
     <GameModuleFile Include="$(Game)Boats/SplitMasts.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/StoresAboard.cs"                                Module="boats" />
@@ -1216,6 +1227,7 @@
     <GameModuleFile Include="$(Game)City/Game/NearIsleMade.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NearVillageAlive.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/ShowsTheWay.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/SlipWords.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TalkHum.cs"                                 Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TalkShown.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TalkTowns.cs"                               Module="city" />

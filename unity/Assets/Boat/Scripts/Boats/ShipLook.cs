@@ -247,7 +247,7 @@ public class ShipLook : MonoBehaviour
         }
     }
 
-    static Material[] HandLooks()
+    public static Material[] HandLooks()
     {
         var cloth = BuildingKit.Of(KitLook.Cloth, KitTheme.Home, false);
         var skin = BuildingKit.Of(KitLook.Mat, KitTheme.Home, false);
@@ -266,7 +266,7 @@ public class ShipLook : MonoBehaviour
         return looks;
     }
 
-    static Mesh HandPose(PeopleShapes.Frame frame, int step)
+    public static Mesh HandPose(PeopleShapes.Frame frame, int step)
     {
         if (handPoses.TryGetValue((frame, step), out var m) && m != null) return m;
         int steps = frame == PeopleShapes.Frame.Walk ? PeopleShapes.WalkFrames : frame == PeopleShapes.Frame.Work ? PeopleShapes.WorkFrames * 2 : 1;

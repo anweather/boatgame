@@ -296,7 +296,16 @@ public static class KitBuildings
         var v = new KitVariant(variant >= 0 ? variant : Mathf.FloorToInt(Seeded.Unit(seed, 71) * KitVariant.Count));
         var r = new KitRecipe(c.id, t.name, t.role, t.open, frontage, depth, seed, v);
         t.make(r);
-        return r;
+        return YardCleared && t.role == BuildingRole.Shipyard && !t.floating && System.Array.Exists(CityThemes.All, x => x.kit == c.id && x.buildsShips) ? Cleared(r, t.role) : r;
+    }
+
+    public static bool YardCleared;
+
+    public static KitRecipe Cleared(KitRecipe r, BuildingRole role)
+    {
+        var bare = new KitRecipe(r.city, r.type, role, r.open, r.frontage, r.depth, r.seed, r.variant);
+        if (r.HoldsShip) bare.ShipOn(r.shipLo, r.shipHi);
+        return bare;
     }
 
     public static KitRecipe Make(KitCity c, KitType t, int seed, int variant = -1) => Make(c.id, t.name, t.frontage, t.depth, seed, variant);

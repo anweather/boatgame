@@ -240,6 +240,7 @@ public class Boat : MonoBehaviour, ILandBoat
             Oars?.Keep(dt);
             return;
         }
+        if (Afloat.Carry()) return;
         Harpoon.Step(dt, sea);
         if (WheelOrders.SailsFrom(design)) Helm.WorkTheWheel(dt);
         if (Afloat.Resting)

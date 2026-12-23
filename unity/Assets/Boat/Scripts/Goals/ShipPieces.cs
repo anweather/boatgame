@@ -32,8 +32,8 @@ public static class ShipPieces
         new("her keel", "a keel lies on the slip", 100, 3, 0, 0),
         new("her ribs", "her ribs stand along the keel", 120, 3, 0, 0),
         new("her planks", "her planks are closed and tarred", 140, 2, 6, 0),
-        new("her deck and masts", "her deck is laid and her masts are up", 120, 2, 0, 0),
-        new("her sails and name", "her sails are bent on and her name is on her stern", 120, 0, 0, 3),
+        new("her deck and masts", "her deck is laid and her masts lie beside her", 120, 2, 0, 0),
+        new("her sails and name", "her masts are up, her sails are bent on and her name is on her stern", 120, 0, 0, 3),
     };
 
     public static ShipPiece[] Of(ShipPrice price)

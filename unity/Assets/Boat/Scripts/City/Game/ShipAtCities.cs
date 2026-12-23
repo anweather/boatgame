@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The crew's ship at the great cities in play (-ship-made, ShipMade): calling at one (ShipCalls: lying still by its quay) hangs that city's keepsake aboard her (CityKind.keepsake, ShipStory.CallAt), and while a new ship is building at a city's yard, the pieces of her that are paid for stand on that yard's slip (ShipMadeSlip, ShipStory.Stage), her bow up the slip and her stern to the water, laid again as each is paid (worked out on a worker, laid a few skins a frame). A piece is paid for from the Debug page until the yard itself sells them (#1655). Made once the scene loads, beside the cities.
+// The crew's ship at the great cities in play (-ship-made, ShipMade): calling at one (ShipCalls: lying still by its quay) hangs that city's keepsake aboard her (CityKind.keepsake, ShipStory.CallAt), and while a new ship is building at a city's yard, the pieces of her that are paid for stand on that yard's slip (ShipMadeSlip, ShipStory.Stage), her bow up the slip and her stern to the water, laid again as each is paid (worked out on a worker, laid a few skins a frame). A piece is paid for from the Debug page until the yard itself sells them (#1655). Made once the scene loads, beside the cities. With -ship-on-the-slip the slip is SlipInPlay's, and nothing is stood on it here.
 public class ShipAtCities : MonoBehaviour
 {
     public const int YardRows = 210;
@@ -53,7 +53,7 @@ public class ShipAtCities : MonoBehaviour
             return;
         }
         Call(city);
-        Build(city, story);
+        if (!SlipLaid.On) Build(city, story);
     }
 
     static void Call(CityScene city)

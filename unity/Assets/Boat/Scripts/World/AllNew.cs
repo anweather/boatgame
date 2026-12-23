@@ -14,6 +14,7 @@ public static class AllNew
         new("cay-made", "the island one wakes on, with the camp somebody left"),
         new("raft-made", "the raft made a home"),
         new("ship-made", "the crew's ship as a home"),
+        new("ship-on-the-slip", "the crew's ship growing on the city's slip, and her launch"),
         new("home-village-made", "the home village as made"),
         new("people", "the people"),
         new("talk", "the village speaks when a hand is raised"),
