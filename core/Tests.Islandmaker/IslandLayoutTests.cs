@@ -1,4 +1,4 @@
-// The seascapes (D33): open ocean, scattered seas and archipelagos hold their shares of the sea; archipelagos hold most of the islands in clusters of three to seven; no two islands' land comes within 250 m of each other or of the hand-made islands; home's neighbours are scattered seas; every island has a landing; and the open ocean is the emptiest from the deck, the archipelagos the fullest.
+// The seascapes (D33, D63): open ocean, scattered seas, big lands and archipelagos hold their shares of the sea; an archipelago's islands lie in clusters of three to seven, the big lands' one to a square; no two islands' land comes within 250 m of each other or of the hand-made islands; home's neighbours are scattered seas; every island has a landing; and the open ocean is the emptiest from the deck, the archipelagos the fullest.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -24,6 +24,7 @@ public class IslandLayoutTests
             }
         Assert.AreEqual(IslandLayout.OpenShare, counts[Seascape.Open] / 800f, 0.02f);
         Assert.AreEqual(IslandLayout.ArchipelagoShare, counts[Seascape.Archipelago] / 800f, 0.02f);
+        Assert.AreEqual(IslandLayout.BigLandsShare, counts[Seascape.BigLands] / 800f, 0.02f);
         for (int j = -1; j <= 1; j++)
             for (int i = -1; i <= 1; i++) Assert.AreEqual(Seascape.Scattered, IslandLayout.SeaOf(1, i, j));
     }
@@ -33,13 +34,13 @@ public class IslandLayoutTests
     {
         var all = All();
         var clusters = all.Where(p => p.sea == Seascape.Archipelago).GroupBy(p => (p.i, p.j)).ToList();
-        Assert.Greater(all.Count(p => p.sea == Seascape.Archipelago), all.Count / 2);
         foreach (var c in clusters)
         {
             Assert.That(c.Count(), Is.InRange(2, IslandLayout.MostInCluster), c.Key.ToString());
             var hub = c.First(p => p.k == 0).centre;
             foreach (var p in c) Assert.Less((p.centre - hub).magnitude, 2700f);
         }
+        foreach (var one in all.Where(p => p.sea == Seascape.BigLands).GroupBy(p => (p.i, p.j))) Assert.AreEqual(1, one.Count(), one.Key.ToString());
         Assert.Less(all.Count(p => p.sea == Seascape.Open), all.Count / 10);
     }
 
@@ -51,7 +52,7 @@ public class IslandLayoutTests
         for (int a = 0; a < all.Count; a++)
         {
             for (int b = a + 1; b < all.Count; b++)
-                if (World.Distance(all[a].centre, all[b].centre) < 6000f)
+                if (World.Distance(all[a].centre, all[b].centre) < 12000f)
                     Assert.GreaterOrEqual(World.Distance(all[a].centre, all[b].centre), all[a].recipe.LandReach + all[b].recipe.LandReach + IslandLayout.Apart - 1f);
             foreach (var h in avoid) Assert.GreaterOrEqual(World.Distance(all[a].centre, new Vector2(h.x, h.y)), h.z + all[a].recipe.LandReach + IslandLayout.Apart - 1f);
         }

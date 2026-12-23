@@ -259,6 +259,7 @@ public sealed class IslandGrowth
         float dx = Height(p + new Vector2(2f, 0f)) - Height(p - new Vector2(2f, 0f)), dz = Height(p + new Vector2(0f, 2f)) - Height(p - new Vector2(0f, 2f));
         at.slope = Mathf.Sqrt(dx * dx + dz * dz) / 4f;
         at.g = GroundAt(p);
+        if (at.h <= 0f && Land(at.g)) at.g = IslandGround.Shallows;
         return at;
     }
 

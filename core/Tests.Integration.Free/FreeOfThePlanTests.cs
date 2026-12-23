@@ -45,6 +45,11 @@ public class FreeOfThePlanTests
         public float ReefAt(IslandSeen island) => 0f;
         public bool Outline(IslandSeen island) => false;
         public int Detail(IslandSeen island) => 0;
+        public int FarPoints(IslandSeen island) => 0;
+        public int FarDetail(IslandSeen island) => 0;
+        public FarSmoke Smoke(IslandSeen island) => default;
+        public bool BirdsWheel(IslandSeen island) => false;
+        public IslandSeen AsSeenFromAfar(IslandSeen island) => island;
         public bool Made(IslandSeen island) => false;
         public bool Tall(IslandSeen island) => false;
         public float TallHighest(IslandSeen island) => 0f;

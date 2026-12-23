@@ -14,10 +14,14 @@ public static class FarFaces
     {
         islands = null;
         Water = null;
+        HourAt = null;
+        StormAt = null;
     }
 
     public static IFarIslands Islands => islands ?? throw new System.InvalidOperationException("FarFaces.Islands is read before the game filled it (Play/SeaFacesFilled.Fill); a test that reset the faces fills them again");
     public static IEyeInWater Water { get; set; }
+    public static System.Func<UnityEngine.Vector2, float> HourAt { get; set; }
+    public static System.Func<UnityEngine.Vector2, float> StormAt { get; set; }
 }
 
 public interface IFarIslands

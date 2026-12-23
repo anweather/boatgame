@@ -208,6 +208,7 @@ public partial class Islands : MonoBehaviour
         Eyes(eyes);
         IslandPlan.Focus = World.Of(eyes[0]);
         IslandPlan.FocusSeed = seed;
+        if (Camera.main != null) IslandPlan.FocusHeight = Camera.main.transform.position.y;
         outlineNear = false;
         for (int e = 0; e < eyes.Count; e++)
         {

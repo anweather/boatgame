@@ -261,6 +261,28 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 - **Where islands go** (D33): `IslandLayout.All(seed, avoid)` gives `PlacedIsland`s (key, square, index in the
   square, centre, `Seascape`, recipe); `SeaOf(seed, i, j)`; `IslandRecipe.Roll(seed, i, j, k, scale, biomeRoll)`
   for the k-th island of a square. `WorldSites.Make(seed, placed)` grants great sites by distance.
+- **How big they are** (D63): `IslandLayout.All` ends with `IslandSizes.Given`: the cities are chosen on the sea as first
+  laid (`WorldSites.CitiesOf`), then a `Seascape.BigLands` square keeps one island, large to vast, and a lone island takes
+  a new class from the roll it already had (`Lone`, `InBigLands`); a changed island is `PlacedIsland.resized` and never a
+  city's, so `WorldSites.Make` finds the same five cities on the islands it is handed. **Gotcha:** the choice of cities must
+  not change between the two: the island first picked and then passed over for one nearer home (`WorldSites.passedOver`) is
+  left as laid too. A resized island keeps inside its square, `Apart` from the hand-made ones, `CityRoom` from a city and
+  `WayClear` off the straight way from home to the nearest city, or takes the next class down.
+  **Home's waters** (`HomeWaters`, 12 km) are left as laid, and a crowded square within the canoe's 24 km stays an
+  archipelago: small islands there are the crews' stepping stones (`PlayedCrewTests`, long, falls when they go).
+- **A big island's ground** (D63, `IslandRecipe.Big`: broad and vast): `Landform.Valleys`, whose heights are
+  `IslandValleys`: hills of a hill's own size (`HillEvery` one to so much land), the rain led to the sea by a priority
+  flood, valleys cut where `StreamFrom` or more runs, streams that join, on a 25 m grid read as a smooth sheet, worked out
+  once a shape when first asked. `IslandMaker.Streams` lays the streams as `RiverWork`s that look only `StreamReach` round
+  them. A city's grown land takes the same ground from `GrownValleysFrom` up, its bays held to `GrownBays`, and only the
+  streams that run to the sea clear of the city. Beaches there end `BeachesReach` inland and cliffs are `LowCliff` high.
+  Drawn and measured by `core/Islands -- sizes` (`survey`, `cost`, `sound`, `ways`, `chart`, `sheet`, `one`);
+  `IslandSizesTests`; pictures and numbers in `docs/design/studies/935-mix-of-sizes/`.
+- **A mark to know an island by** (#1274, an experiment, off): `IslandShape.mark` is null and nothing in the game fills it.
+  `IslandMarks.Give` shares the kinds out over a laid world from the recipes (rock, age, seed; none twice within 15 km),
+  `IslandMarks.Lay` finds clear ground for one on a settled island and sets `mark`, which `IslandShape.Height` applies
+  last. The arch's span, the great tree and the wood are `IslandMark.Span`'s triangles, drawn by nothing yet. Proved by
+  `IslandMarksTests`; what it does from the sea: `docs/research/experiments/1274-outlines/`.
 
 - **The ship** (D34): `ShipAccess.All(shape)` and `Best(shape)` (`Anchorage`: where she lies, the landing, the
   depth, the row, `close` for a deep landing, `quay` for a city's); `Deep` (4.5 m), `Swing` (58 m). On a grown island a floating quay
@@ -506,17 +528,17 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   outward around the city"; and "the giant's island grows as a bigger giant"):** `WorldSites.Make(seed, placed)` ends by
   `CityIslands.Grow`, which gives each city's island in `placed` (but a kind in `CityIslands.TradeAlone`, the hulks) its
   **grown land**: its recipe is the island as fitted (`IslandMaker.Fitted` of the recipe as placed, kept in
-  `PlacedIsland.asPlaced`) and the `grown*` fields, a broad island of its biome (`IslandRecipe.GrownLand()`: Rolling, or
+  `PlacedIsland.asPlaced`) and the `grown*` fields, a broad island of its biome (`IslandRecipe.GrownLand()`: Valleys, Rolling when low or little, or
   Shelf on a shelf; on the giant the giant's own form and lie, `turn` and `stretch`, so it is a bigger giant; no reef;
   its `grownStretch` at most `MostStretch` 1.3 and its long axis across the harbour's facing, its `grownRough` at most
   `MostRough` 0.22; its peak by `PeakForRadius`, never over the island's). Where: `CityIslands.Harbour` finds the
   harbour (the landing nearest the city's site, `SitePlanner.Plan`'s city on the fitted island, as `Port` takes it:
   its shore and seaward bearing); the grown land's shore runs `RimInside` (40 m) inside the harbour's shore and round
   both flanks of the city, its middle inland of the harbour (straight in, or turned up to 40 degrees, `Turns`, where
-  that gives 15% more land). Its size: as large as brings the island's land (`LandOf`, a 24 m grid of `Natural`) to
-  `LandWanted` (195 ha: a city about a tenth, and none under 7%: the giant's 14.5 ha is the smallest of the nine
-  measured), found by halving (`Halvings`); smaller where its land would come within `IslandLayout.Apart` of another
-  island, of its square's edge or within `HomeKeep` 4 km of home. `EstimatedLand` of a grown island is that measured
+  that gives 15% more land). Its size: as large as brings the island's land (`LandOf`, a 36 m grid of `IsLand`) to
+  `LandWanted` (360 ha since D63, 195 before; a city is 5 to 7% of it, and none of seeds 1 to 20 is under `LandLeast`,
+  300 ha), found by halving (`Halvings`); smaller where its land would come within `IslandLayout.Apart` of another
+  island, over `PastSquare` past its square's edge (as far as the game's `Near` looks) or within `HomeKeep` 4 km of home. `EstimatedLand` of a grown island is that measured
   land (`grownLand`). Made once a process for an island and its neighbours (a dictionary).
   **How it keeps the city's ground and harbour:** `IslandShape.Natural` is the higher of the island's own and the grown
   land's, and the grown land is held down (`KeepDrop` under it) seaward of a line square to the harbour's facing

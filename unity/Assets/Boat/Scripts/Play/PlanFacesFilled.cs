@@ -9,6 +9,8 @@ public static class PlanFacesFilled
     {
         IslandsSeen.Fill(new PlanSeen());
         SkyFaces.FillPlan(new SkyPlan());
+        IslandPlan.SeenFromAfar = Reach.LooksTo;
+        IslandPlan.AsksWhoSmokes = FarSights.On;
     }
 
     static IslandPlan Of(IslandSeen island) => (IslandPlan)island.plan;
@@ -69,6 +71,16 @@ public static class PlanFacesFilled
         public float ReefAt(IslandSeen island) => Of(island).reefAt;
         public bool Outline(IslandSeen island) => Of(island).outline;
         public int Detail(IslandSeen island) => Of(island).Detail;
+        public int FarPoints(IslandSeen island) => Of(island).farPoints;
+        public int FarDetail(IslandSeen island) => Of(island).FarDetail;
+        public FarSmoke Smoke(IslandSeen island)
+        {
+            var s = Of(island).smoke;
+            return new FarSmoke { at = s.at, foot = s.foot, top = s.top, wide = s.wide, stormHides = s.stormHides, burns = s.burns };
+        }
+
+        public bool BirdsWheel(IslandSeen island) => Of(island).birdsWheel;
+        public IslandSeen AsSeenFromAfar(IslandSeen island) => Seen(Of(island).AsSeenFromAfar);
         public bool Made(IslandSeen island) => Of(island).made != null;
         public bool Tall(IslandSeen island) => Of(island).tall != null;
         public float TallHighest(IslandSeen island) => Of(island).tall.highest;

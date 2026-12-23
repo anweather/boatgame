@@ -62,6 +62,11 @@ and the sailing word follows once in brackets.
   hinterland, people, night and voice, each part's data in its own module. Two kinds may share a plan or a ground, nothing
   else. A kind's id is its city theme's.
 
+**Land signs**
+: What an island gives of itself past where it can be seen (`LandSigns`, only the smoke drawn, behind `-far-sights`, off): the
+  **standing cloud** over a high island while the others drift, the **lagoon's green** on a cloud's belly, and a lived-in or
+  burning island's smoke by day and **glow** by night. Only ever over land; none proves nothing.
+
 **Night look**
 : The colours a great city's night is lit in (C111, `NightLook`, its data in `CityNights`): its windows' light, its lamps'
   flames and their light, its lamps and fires seen from the sea, the lit wisp over a smoke hole; named by the city kind's
@@ -308,6 +313,11 @@ and the sailing word follows once in brackets.
 : Read off a made island's outline (I40, `IslandShore`): a place's stand is how far it stands out of the chord across
   its neighbours on the shore; a point stands out, a bay is as far in, the rest is straight. With the recipe's
   beaches in bays the beaches lie in the bays, the biggest first, and the cliffs on the points.
+
+**Mark** (an island's)
+: The one thing on a made island's skyline to know it by from the sea (#1274, `IslandMark`; off, an experiment): a tooth
+  of rock, three fingers, two horns, a table top, a hill broken off to a cliff, a stack, a row of stacks, an arch, a
+  stand of tall trees or one great tree. Not a **site mark**, nor a **landmark** a city's people give directions by.
 
 **Beam**
 : A pole lashed across two hulls to hold them together (D9). Two canoes and
@@ -1782,12 +1792,14 @@ and the sailing word follows once in brackets.
 
 **Island maker** and **island recipe**
 : The island maker (D26, the `islandmaker` module) shapes an island from its **recipe**: biome, **landform** (dome,
-  ridge, caldera, mesa, spires, twins, crescent, shelf), size, stretch, peak, beaches, cliffs and reef. It checks
+  ridge, caldera, mesa, spires, twins, crescent, shelf, rolling, valleys), size, stretch, peak, beaches, cliffs and reef. It checks
   every island has a **landing** and shapes again until it does. `core/Islands` draws them.
 
-**Island scale**: **islet**, **small**, **medium**, **large**, **huge**
-: How big an island is (D30), drawn apart from its biome: an islet is 25 to 60 m across its radius, a huge island
-  560 to 900 m. Not to be confused with **Islet**, D13's old kind of steep rock.
+**Island scale**: **islet**, **small**, **medium**, **large**, **huge**, **broad**, **vast**
+: How big an island is (D30, D63), drawn apart from its biome: an islet is 25 to 60 m across its radius, a huge island
+  560 to 900 m, a broad one 950 to 1,350 m (2 to 6 km2 of land), a vast one 1,450 to 1,850 m (5 to 11 km2, an evening on
+  foot). Broad and vast islands are the **big islands**: of the **valleys** landform, many hills and streams that join.
+  **Big lands** are the seascape where each square holds one large, huge, broad or vast island. Not to be confused with **Islet**, D13's old kind of steep rock.
 
 **Islet**
 : A steep rock standing out of deep water, with no beach or reef and rocks

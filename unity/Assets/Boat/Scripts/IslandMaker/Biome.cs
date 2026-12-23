@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// What an island is made of and what lives on it (the islandmaker module, D26): its climate, how strange it is, the names and colours of its eight grounds, the landforms it likes, and what grows, roams and can be taken there. Every biome names a beach ground: every island has at least one beach.
+// What an island is made of and what lives on it (the islandmaker module, D26): its climate, how strange it is, the names and colours of its eight grounds, the landforms it likes, and what grows, roams and can be taken there, and what its hills are built of (BiomeRock: soft ground, rock out of fire, rock laid in beds, old hard rock). Every biome names a beach ground: every island has at least one beach.
 public enum IslandGround
 {
     Deep,
@@ -28,6 +28,15 @@ public enum Landform
     Crescent,
     Shelf,
     Rolling,
+    Valleys,
+}
+
+public enum BiomeRock
+{
+    Soft,
+    Fire,
+    Beds,
+    Old,
 }
 
 public sealed class GroundLook
@@ -49,7 +58,13 @@ public sealed class Biome
     public float reefShare, cliffShare, share = 1f, canopy;
     public Vector2 peak = new Vector2(20f, 80f), radius = new Vector2(80f, 260f);
     public Landform[] forms = { Landform.Dome };
+    public BiomeRock rock { get; set; }
     public GroundLook beach, low, mid, high, cliff, lake, road, hedge;
+    public GroundLook dark { get; set; }
+    public float darkTo { get; set; }
+    public float darkShare { get; set; }
+    public bool smokes { get; set; }
+    public bool birdsWheel { get; set; }
     public GroundLook[] fields = System.Array.Empty<GroundLook>();
     public string[] growth = System.Array.Empty<string>();
     public string[] roams = System.Array.Empty<string>();
