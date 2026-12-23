@@ -341,12 +341,17 @@ stops only this clone's build, by its path, never another clone's.
   network's half is still tried (`Net/Runs/NetChafeTest`, `-net-test-chafe`; `NET CHAFE` lines: frayed, parted and whole
   as each sees them, and every second the wear, parted and the sail's `SheetParted`). `reports.chafe` fails it unless both
   see it fray, part with the sail flogging and come whole with the sail set again, and the joiner's hand knotted it and
-  the host logged the knot.
+  the host logged the knot. `chafefar` (200, #1579, `-net-test-chafe-far` as well): the raft 3.2 km off with the joiner alone
+  aboard, the host on the dock, so the joiner's machine runs her and the host wears her sheet by the pull it is told.
 - `aground` (260, B491, B228): the host on the village's dock; the raft, with the joiner aboard, laid 15 m short of
   land that breaks the surface on an island 3.5 to 7 km from home, then 20 m short of a floe of the drifting ice
   55 km north. Once the joiner's machine runs her and has the reef or the ice solid, it pushes her at 3.5 m/s; each
   must strike (or run aground) on that machine, holed if she has a hold (the log raft has none: stopped, not holed, as alone).
   `Net/Runs/NetAgroundTest`; `NET AGROUND` lines.
+- `reef` (240, #1575, #1577): the ship laid 45 m short of a hard reef 3.5 to 9 km off, the joiner aboard, the host on the
+  dock; the joiner's machine drives her on at 6.5 m/s, fills for 20 s, lays her in deep water, then the host comes to 300 m
+  and takes her over (`Net/Runs/NetReefTest`, `-net-test-reef`; `NET REEF` rows). `reports.reef` fails it unless both have
+  the same broken patches, the water rose and is the same on both, and nobody hears a strike again at the handover.
 - `farleave` (120, #1384): the host on the village's dock; the raft, with the joiner aboard, laid `NetFarLeaveTest.Out`
   (3.2 km) off it in open water, so the joiner's machine runs her; 10 s after it does, the joiner leaves the session. 3 s
   later the host counts its spawned boats and the raft's place, saves, and 3 s after reads the save back

@@ -10,6 +10,8 @@ export const ShortestFor = {
   harpoonhand: { seconds: 200, why: 'the ship is laid about 14 s into the game\'s clock, which starts about 35 s into the run, and handed over four times, each settling 12 s, the last winding 6 s and the joiner winding the rest, about 160 s in' },
   cityawaylate: { seconds: 150, why: 'the friend lays the city and its indoors after it joins, its doors made about 125 s after its start (reckoned from citylate, not measured), then logs the doors held 12 s later and every 10 s' },
   citylate: { seconds: 260, why: 'the friend joins 120 s in and lays the city and its indoors, its doors made about 210 s into the world\'s clock, then both compare them for 6 s and more' },
+  chafefar: { seconds: 200, why: 'the raft is laid once both are in, about 35 s into the run, her sail set once the friend\'s machine runs her, then she frays, parts and is knotted as in the 150 s of chafe' },
+  reef: { seconds: 220, why: 'the ship is laid about 14 s into the game\'s clock, which starts about 35 s into the run; the reef is made solid at the friend\'s machine, she is driven on, fills for 20 s, lies 8 s in deep water, and the host watches her for 20 s, about 150 s in' },
   hands: { seconds: 160, why: 'the joiner takes seven holds of 8 s from 20 s of the game\'s clock and lets go of the last about 92 s in, and the clock starts about 31 s into the run' },
   lash: { seconds: 230, why: 'the test begins about 24 s into the game\'s clock, which starts about 35 s into the run; the craft is handed to the joiner and back for 45 s (B518), the host loads 130 s after it begins and both look 25 s after that, about 215 s in' },
 };

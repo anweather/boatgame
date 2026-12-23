@@ -976,6 +976,9 @@ test('the chafe run passes only when both see the sheet fray, part and flog, and
   const fails = (h, j) => reports.chafe({ host: h, client: j }).some(reports.failing);
   assert.equal(fails(host, joiner), false, reports.chafe({ host, client: joiner }).join(' | '));
   assert.equal(fails(host, joiner.replace(/NET CHAFE joiner frayed.*\n/, '')), true, 'the joiner never saw it frayed');
+  const far = (h, j) => reports.chafeFar({ host: h, client: j }).some(reports.failing);
+  assert.equal(far(host.replaceAll('remote=0', 'remote=1'), joiner), false, reports.chafeFar({ host: host.replaceAll('remote=0', 'remote=1'), client: joiner }).join(' | '));
+  assert.equal(far(host, joiner), true, 'far off, the host ran the raft itself, so the friend\'s pull was never told');
   assert.equal(fails(host, joiner.replaceAll('sheetParted=1', 'sheetParted=0')), true, "the joiner's sail never flogged");
   assert.equal(fails(host, joiner.replace(/NET CHAFE joiner whole.*\n/, '')), true, 'never whole on the joiner');
   assert.equal(fails(host.replace('CHAFE Log raft sheet 0: knotted, 0.25 m shorter\n', ''), joiner), true, 'the knot never reached the host');
@@ -1092,6 +1095,31 @@ test('the handback run compares each runner\'s last fingerprint with the next ru
   const loose = make();
   for (const k of ['host', 'client']) loose[k] = loose[k].replaceAll('lashed=1 beams=2 riding=1', 'lashed=0 beams=0 riding=0');
   assert.ok(reports.handback(loose).some((l) => l.includes('FAIL') && l.includes('B522')), 'a raft loose at setup fails (B522)');
+});
+
+test('a friend\'s ship on a reef far from the host: the same holes and water on both, and no strike heard again as the host takes her over (#1575, #1577)', () => {
+  const row = (who, world, here, f) => `NET REEF ${who} world=${world.toFixed(1)} step=Filling runs=${here ? 'here' : 'there'} strikes=${f.strikes} broken=${f.broken} leak=11.51 water=${f.water.toFixed(3)} speed=0.10 aground=1 off=4200`;
+  const make = ({ hostBroken = 3, fills = 0.0115, hostWater = 1, heardAgain = 0, watched = 18 } = {}) => {
+    const host = [], joiner = [];
+    for (let i = 0; i < 28; i++) {
+      const water = fills * i;
+      joiner.push(row('joiner', 100 + i, true, { strikes: 1, broken: 3, water }));
+      host.push(row('host', 100.4 + i, false, { strikes: 1, broken: hostBroken, water: water * hostWater }));
+    }
+    for (let i = 0; i < watched; i++) {
+      host.push(row('host', 130 + i, true, { strikes: 1 + heardAgain, broken: hostBroken, water: 0.35 }));
+      joiner.push(row('joiner', 130.2 + i, false, { strikes: 1, broken: 3, water: 0.35 }));
+    }
+    return { host: host.join('\n'), client: joiner.join('\n') };
+  };
+  const fails = (logs) => reports.reef(logs).some(reports.failing);
+  assert.equal(fails(make()), false, reports.reef(make()).join(' | '));
+  assert.equal(fails(make({ hostBroken: 0 })), true, 'the host never saw the hole');
+  assert.equal(fails(make({ fills: 0 })), true, 'the friend\'s ship never filled');
+  assert.equal(fails(make({ hostWater: 0 })), true, 'the host never saw the water');
+  assert.equal(fails(make({ heardAgain: 1 })), true, 'the old strike heard again at the handover');
+  assert.equal(fails(make({ watched: 3 })), true, 'the host hardly ran her');
+  assert.equal(fails({ host: '', client: '' }), true, 'nothing happened');
 });
 
 test('a two-player report line saying the two machines disagree fails the run (B513)', () => {

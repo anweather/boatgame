@@ -2026,6 +2026,35 @@ export function handback(logs) {
   return out;
 }
 
+export function chafeFar(logs) {
+  const frayed = chafeEvents(logs.host, 'host').find((x) => x.what === 'frayed');
+  const near = linesOf(logs.host).map((l) => /NET CHAFE host world=([\d.]+) .*remote=(\d)/.exec(l)).filter((m) => m && frayed && Math.abs(+m[1] - frayed.world) <= 2);
+  const there = near.length > 0 && near.every((m) => m[2] === '1');
+  return [...chafe(logs), there ? "chafe: the friend's machine ran the raft as her sheet frayed" : "chafe: FAIL, the friend's machine was not running the raft as her sheet frayed"];
+}
+
+const reefRows = (log, who) => linesOf(log).map((l) => new RegExp(`NET REEF ${who} world=([\\d.]+) step=\\w+ runs=(here|there) strikes=(\\d+) broken=(\\d+) leak=([\\d.]+) water=([\\d.]+)`).exec(l)).filter(Boolean)
+  .map((m) => ({ world: +m[1], here: m[2] === 'here', strikes: +m[3], broken: +m[4], leak: +m[5], water: +m[6] }));
+
+const ReefWaterRises = 0.05, ReefWaterWithin = 0.15, ReefWatched = 12;
+
+export function reef(logs) {
+  const host = reefRows(logs.host, 'host'), joiner = reefRows(logs.client, 'joiner');
+  const out = [...linesOf(logs.host), ...linesOf(logs.client)].map((l) => /NET REEF (FAIL .*)/.exec(l)).filter(Boolean).map((m) => `reef: ${m[1]}`);
+  const holed = joiner.filter((r) => r.here && r.strikes > 0);
+  if (holed.length < 2) return [...out, "reef: FAIL, the friend's machine never struck the reef with the ship"];
+  const last = holed.at(-1), seen = host.reduce((a, b) => (Math.abs(b.world - last.world) < Math.abs(a.world - last.world) ? b : a), host[0] ?? { world: NaN, strikes: 0, broken: 0, water: 0 });
+  const rose = last.water - holed[0].water;
+  const hole = last.broken > 0 && seen.broken === last.broken, water = rose >= ReefWaterRises && Math.abs(seen.water - last.water) <= ReefWaterWithin;
+  out.push(`reef: ${hole ? '' : 'FAIL, '}${last.broken} patches of the ship broken on the friend's machine, ${seen.broken} on the host's, by ${last.strikes} strikes there and ${seen.strikes} heard by the host`);
+  out.push(`reef: ${water ? '' : 'FAIL, '}her water rose ${rose.toFixed(2)} m3 in ${(last.world - holed[0].world).toFixed(0)} s on the friend's machine, to ${last.water.toFixed(2)}, and stood at ${seen.water.toFixed(2)} on the host's`);
+  const taken = host.filter((r) => r.here && r.world > last.world), after = joiner.filter((r) => r.world > last.world);
+  if (taken.length < ReefWatched) return [...out, `reef: FAIL, the host's machine ran the ship for ${taken.length} s after coming near, not ${ReefWatched}`];
+  const again = [taken.at(-1).strikes - seen.strikes, (after.at(-1) ?? last).strikes - last.strikes];
+  out.push(`reef: ${again[0] || again[1] ? 'FAIL, ' : ''}as the host's machine took her over, ${again[0]} strikes heard again by the host and ${again[1]} by the friend; ${taken.at(-1).broken} patches still broken`);
+  return out;
+}
+
 export function farLeave(logs) {
   const lines = linesOf(logs.host);
   const find = (re) => lines.map((l) => re.exec(l)).find(Boolean);
