@@ -31,6 +31,43 @@ public class AllLooksTests
         Assert.That(CloudGold.Strength(args), Is.EqualTo(1f));
     }
 
+    static float Seen(string[] args, string look, bool single) => AllLooks.Strength(args, look, single: single);
+
+    [Test]
+    public void ABuildWithoutTheSingleLooksShowsAllOrNone()
+    {
+        foreach (string look in AllLooks.Drawn)
+        {
+            Assert.That(Seen(None.Append(look).ToArray(), look, false), Is.EqualTo(0f), look);
+            Assert.That(Seen(All.Concat(new[] { look, "0" }).ToArray(), look, false), Is.EqualTo(1f), look);
+            Assert.That(Seen(None.Append(look).ToArray(), look, true), Is.EqualTo(1f), look);
+        }
+        Assert.That(Seen(new[] { SunsetBlue.Flag }, SunsetBlue.Flag, false), Is.EqualTo(1f));
+    }
+
+    [Test]
+    public void ALookNotHeededIsSaidAndOnlyThen()
+    {
+        Assert.That(AllLooks.Refused(None, false), Is.Null);
+        Assert.That(AllLooks.Refused(All, false), Is.Null);
+        Assert.That(AllLooks.Refused(None.Append(CloudFluff.Flag).ToArray(), true), Is.Null);
+        Assert.That(AllLooks.Refused(None.Append(CloudFluff.Flag).ToArray(), false), Does.StartWith("-cloud-fluff: ").And.Contain("all or none and shows none").And.Contain("--single-looks"));
+        Assert.That(AllLooks.Refused(All.Concat(new[] { MoonSilver.Flag, "0", SeaGlow.Flag, "0" }).ToArray(), false), Does.StartWith("-moon-silver -sea-glow: ").And.Contain("shows all"));
+    }
+
+    [Test]
+    public void AllOrNoneIsDrawnByWhatEveryBuildHolds()
+    {
+        foreach (var args in new[] { None, All })
+        {
+            float Of(string look) => Seen(args, look, false);
+            string sky = SkyLooks.Drawn(Of(CloudFluff.Flag), Of(CloudGold.Flag), Of(CloudRim.Flag), Of(CloudSea.Flag), Of("-cirrus-combed") > 0f, Of(Afterglow.Flag), Of(MoonSilver.Flag), Of(FogDrifts.Flag));
+            string sea = SeaLooks.Drawn(Of(SeaBlue.Flag), Of(FoamTorn.Flag), Of(SeaGlow.Flag), Of(MoonSilver.Flag));
+            Assert.That(SkyLooks.NeedSingleLooks, Does.Not.Contain(sky));
+            Assert.That(SeaLooks.NeedSingleLooks, Does.Not.Contain(sea));
+        }
+    }
+
     [Test]
     public void TheOneReaderTakesNumbersInAnyCountryAndHoldsThemInTheirBounds()
     {

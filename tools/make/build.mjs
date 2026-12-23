@@ -1,14 +1,18 @@
 #!/usr/bin/env node
-// Compiles and builds the player for this machine from the open Editor (Boat > Build Windows on the PC, Boat > Build Mac on the Mac), prints the result, and stamps a build that worked with the commit and version it was made from (build-stamp.json, which release.mjs checks).
+// Compiles and builds the player for this machine from the open Editor (Boat > Build Windows on the PC, Boat > Build Mac on the Mac), prints the result, and stamps a build that worked with the commit and version it was made from (build-stamp.json, which release.mjs checks). It waits as long as Unity's log says a shader is still being compiled (lib/building.mjs).
 import * as editor from '../lib/editor.mjs';
 import { claim, clearRunInfo } from '../lib/driver.mjs';
 import { here, root } from '../lib/machine.mjs';
 import { clearStamp, stampOf, writeStamp } from '../lib/release-guards.mjs';
-import { buildMark, buildSaid, buildWorked } from '../lib/tour.mjs';
+import { buildLooks, buildMark, buildSaid, buildWorked } from '../lib/tour.mjs';
 import { onExit } from '../lib/steps.mjs';
+import { builtOrQuiet, logSince, logSize } from '../lib/building.mjs';
+import { alive } from '../lib/reopen.mjs';
 
-const usage = `node tools/make/build.mjs     (here: ${here.menu}, into ${here.folder})`;
+const usage = `node tools/make/build.mjs [--single-looks]     (here: ${here.menu}, into ${here.folder})
+    --single-looks: with the shaders that draw one new look of the sky or the sea without the others (-cloud-fluff alone, -all-looks -moon-silver 0); a build without them has the looks all or none`;
 if (process.argv.includes('--help') || process.argv.includes('-h')) { console.log(usage); process.exit(0); }
+const single = process.argv.includes('--single-looks');
 onExit('build.mjs', 'build');
 
 claim('build.mjs');
@@ -26,17 +30,23 @@ try {
   const counts = new Map();
   for (const m of await editor.errors()) { const k = m.slice(0, 300); counts.set(k, (counts.get(k) ?? 0) + 1); }
   for (const [m, n] of [...counts].sort().slice(0, 5)) console.log(`${String(n).padStart(7)} ${m}`);
-  const stamp = stampOf(root);
+  const stamp = { ...stampOf(root), looks: single ? 'each by itself too' : 'all or none' };
   clearStamp(here.folder);
   const mark = buildMark(Date.now());
   await editor.evaluate(`UnityEngine.Debug.Log("${mark}"); return 1;`);
-  await editor.menu(here.menu, 900);
-  await editor.ready({ seconds: 600 });
+  const log = editor.text(await editor.evaluate('return UnityEngine.Application.consoleLogPath;')), pid = Number(await editor.evaluate('return System.Diagnostics.Process.GetCurrentProcess().Id;')), from = logSize(log);
+  await editor.evaluate(`UnityEditor.SessionState.SetBool(WindowsBuild.SingleLooksAsked, ${single}); return 1;`);
+  let returned = false;
+  const menu = editor.menu(here.menu, 900).then(() => { returned = true; });
+  await builtOrQuiet({ ready: async () => returned && await editor.ready({ seconds: 20 }).then(() => true, () => false), log: () => logSince(log, from), alive: () => alive(pid) });
+  await menu;
   await editor.answers();
-  const done = buildSaid(await editor.allLogs(), mark, here.name);
+  const all = await editor.allLogs(), done = buildSaid(all, mark, here.name);
+  const looks = buildLooks(all, mark, here.name);
+  if (looks) console.log(looks);
   console.log(done ? done.slice(0, 200) : `no "${here.name} build" line in the console since this build began: the build did not finish`);
   if (!buildWorked(done)) process.exit(1);
   writeStamp(here.folder, stamp);
-  console.log(`stamped: the build is of ${stamp.commit.slice(0, 9)}, version ${stamp.version}${stamp.dirty ? ', with uncommitted changes (no release can ship it)' : ''}`);
+  console.log(`stamped: the build is of ${stamp.commit.slice(0, 9)}, version ${stamp.version}${stamp.dirty ? ', with uncommitted changes (no release can ship it)' : ''}, the new looks ${stamp.looks}`);
   process.exit(0);
 } catch (e) { editor.fail(e); }

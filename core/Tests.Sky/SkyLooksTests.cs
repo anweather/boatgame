@@ -7,6 +7,14 @@ using NUnit.Framework;
 public class SkyLooksTests
 {
     [Test]
+    public void EveryLookOfTheSkyWithShadersOfItsOwnIsAllOrNoneInABuildWithoutThem()
+    {
+        var own = new[] { CloudFluff.Flag, CloudGold.Flag, CloudRim.Flag, CloudSea.Flag, "-cirrus-combed", Afterglow.Flag, MoonSilver.Flag, FogDrifts.Flag };
+        Assert.That(own, Is.SubsetOf(AllLooks.Drawn));
+        Assert.That(new[] { SkyLooks.None, SkyLooks.All }.Concat(SkyLooks.NeedSingleLooks), Is.EquivalentTo(SkyLooks.Every.Append(SkyLooks.None)));
+    }
+
+    [Test]
     public void NoLookNoKeyword() => Assert.That(SkyLooks.Drawn(0f, 0f, 0f, 0f, false, 0f, 0f, 0f), Is.EqualTo(SkyLooks.None));
 
     [Test]

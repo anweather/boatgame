@@ -650,6 +650,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     void LooksDrawn(string keyword)
     {
         if (looksDrawn == keyword) return;
+        if (looksDrawn == null && AllLooks.Refused(CommandLine.Given) is string refused) Debug.Log(refused);
         looksDrawn = keyword;
         SkyLooks.Shown = keyword;
         foreach (string k in SkyLooks.Every)

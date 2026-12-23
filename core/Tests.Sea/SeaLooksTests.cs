@@ -7,6 +7,13 @@ using NUnit.Framework;
 public class SeaLooksTests
 {
     [Test]
+    public void EveryLookOfTheSeaWithShadersOfItsOwnIsAllOrNoneInABuildWithoutThem()
+    {
+        Assert.That(new[] { SeaBlue.Flag, FoamTorn.Flag, SeaGlow.Flag }, Is.SubsetOf(AllLooks.Drawn));
+        Assert.That(new[] { SeaLooks.None, SeaLooks.All }.Concat(SeaLooks.NeedSingleLooks), Is.EquivalentTo(SeaLooks.Every.Append(SeaLooks.None)));
+    }
+
+    [Test]
     public void NoLookNoKeyword() => Assert.That(SeaLooks.Drawn(0f, 0f, 0f, 0f), Is.EqualTo(SeaLooks.None));
 
     [Test]
