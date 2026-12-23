@@ -106,6 +106,7 @@ public class VillagePeople : MonoBehaviour
         crowd = other.crowd;
         whole = other.whole;
         crowdLook = other.crowdLook;
+        talkLetters = other.talkLetters;
     }
 
     static (string name, byte[] data)[] Read(TextAsset[] all) => System.Array.ConvertAll(all, a => (a.name, a.bytes));
@@ -161,7 +162,7 @@ public class VillagePeople : MonoBehaviour
             }
             made?.talk?.Dispose();
             made = making.Result;
-            if (Talks && talkLetters != null && made.alive is HomeVillageAlive home) made.talk = new VillageTalk(home, made.acting, talkLetters, seed);
+            if (Talks && talkLetters != null && made.alive.Folk != null) made.talk = new VillageTalk(made.alive, made.acting, talkLetters, seed);
             if (SongPieces.InPlay && made.alive is HomeVillageAlive singing) made.sings = new VillageSings(singing, made.talk);
             made.stools = Stools(made.alive.life);
             making = null;
@@ -176,6 +177,11 @@ public class VillagePeople : MonoBehaviour
         float t = made.alive.SecondsAt(Hour(world));
         Before(made.alive, t);
         bool gone = made.alive is HomeVillageAlive && NewHomeInPlay.HasLeft(HomeVillageData.Kept);
+        if (gone && made.talk != null)
+        {
+            made.talk.Dispose();
+            made.talk = null;
+        }
         if (!gone) made.sings?.Step(t);
         Everybody(eye, t);
         if (!gone) made.talk?.Step(t, eye, cam.transform.forward);

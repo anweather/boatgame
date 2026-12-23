@@ -42,6 +42,7 @@ public static class PeopleLines
                 "+door since once: I will go. I will sit in the middle, and hold a taro.",
                 "once: I was in a canoe when it turned over. I was small, and the sea was not.",
                 "once: Ask me to look up when {1} climbs. No, do not.",
+                "+ashore: Black. The ground here is black.",
             },
             new[]
             {
@@ -77,6 +78,7 @@ public static class PeopleLines
                 "+door since once: I will take one seedling, in the hat.",
                 "once: I go up when you are out. There is fruit lower down.",
                 "once: Up there is the only place I am quiet. Do not tell them.",
+                "+ashore: There it is. The taller one.",
             },
             new[]
             {
@@ -109,6 +111,8 @@ public static class PeopleLines
                 "+door since once: The pot goes first, then me. Then the rest of you, in any order.",
                 "once: Watch their faces for me, when they eat. My tongue is not what it was.",
                 "once: I lay one bowl too many, every night. One night it will be right.",
+                "+ashore: First morning. Eat, then look.",
+                "evening +quiet since: Nobody came hungry. What now?",
             },
             new[]
             {
@@ -142,6 +146,7 @@ public static class PeopleLines
                 "+door since once: No, we're all going or nobody is. That's not a rule, it just is.",
                 "once: No, don't tell {4}. He pushes the best.",
                 "once: No... I don't know what comes after eleven.",
+                "+roof: No, old ones first. Rule twelve.",
             },
             new[]
             {
@@ -173,6 +178,7 @@ public static class PeopleLines
                 "+door since once: No. If we go, who tells the crab?",
                 "once: No, I could push her right over the branch. I stop just before.",
                 "once: No, keep it, I found it for you. It's only a stone.",
+                "+quiet since: No, I always water the gourds.",
             },
             new[]
             {
@@ -206,6 +212,7 @@ public static class PeopleLines
                 "+blue-answer once: My sister, still raking? She has our mother's back and nobody's patience.",
                 "once: A canoe went out under a sail of mine, once. That is why I look twice.",
                 "once: You wear it better than it is made. That is my whole compliment.",
+                "+roofs: Take the sails down. Gently.",
             },
             new[]
             {
@@ -241,6 +248,7 @@ public static class PeopleLines
                 "+teeth since once >teeth-answer: She told you my teeth, all but four? It is five now, do not say.",
                 "once: If you go where the salt is, look at her hands for me. Say if they are cracked.",
                 "once: He did ask me to dance, and I had waited all day. Then he snored.",
+                "evening +quiet since: Nobody needs anything. How restful, dear.",
             },
             new[]
             {
@@ -276,6 +284,8 @@ public static class PeopleLines
                 "+strand-answer once: We were two in that canoe, and I leave him out. He knows why, and he is right.",
                 "once: You want to know how it ends? So do I, it looked at me, and it went.",
                 "once: Leave a net torn at my door now and then. I should like the company.",
+                "+ashore: And nobody was swallowed. Pity.",
+                "+roofs since: The old dock gets longer every evening.",
             },
             new[]
             {
@@ -307,6 +317,7 @@ public static class PeopleLines
                 "once: One day I came in empty, and {12} looked in the canoe, and then at me.",
                 "once: I tear them on the reef, I go in too close. That is where the fish are.",
                 "once: When you are out, I say it will stay fine. I say it a lot.",
+                "+ashore: It will stay fine here.",
             },
             new[]
             {
@@ -343,6 +354,7 @@ public static class PeopleLines
                 "+door since once: I want to count them off her at the other end. Then I will sit down.",
                 "once: I once counted two. It was only for a moment, and I still count.",
                 "once: He is a good man, and the weather is not his fault. I have never told him.",
+                "+roofs: Eight roofs, and nobody left over.",
             },
             new[]
             {
@@ -377,6 +389,7 @@ public static class PeopleLines
                 "+door since once: No, if we go I have to say sorry first. There's a lot of stones in there.",
                 "once: No, listen, I say sorry to each one. Then I throw it.",
                 "once: No... if I stop, will it still come in?",
+                "+roofs since: No, the stones were always nine.",
             },
             new[]
             {
@@ -411,6 +424,7 @@ public static class PeopleLines
                 "+door since once: No. If we all go, who's going to watch for us?",
                 "once: No, don't tell. When you're out I say your names, so I don't mix you up.",
                 "once: No, I looked away once. And that's when you came round.",
+                "+ashore: No, I saw the beach first.",
             },
             new[]
             {
@@ -445,6 +459,7 @@ public static class PeopleLines
                 "+door since once: No, he's coming too. He's the first boat.",
                 "once: His name is Moralik.",
                 "once: No. You can hold him.",
+                "+roofs since: No. We always sit here.",
             },
             new[]
             {
@@ -478,6 +493,7 @@ public static class PeopleLines
                 "+brother-song since once >brother-answer: Stop him, he said? He taught me, and tell him it goes up at the end!",
                 "once: It is a cradle. Everybody knew, and how long have they known?",
                 "once: What if he is like me, and cannot sing? Oh, he will be loved.",
+                "+roof: A roof has an echo.",
             },
             new[]
             {
@@ -511,6 +527,7 @@ public static class PeopleLines
                 "+door since once: He will be born here, or there, or in between. I have told him it is all the same sea.",
                 "once: If it comes when you are here, get {19}. If {13} sings, take him away.",
                 "once: He cannot sing. There, I said it to one person, and do not ever.",
+                "+roofs: Now he can come any day.",
             },
             new[]
             {
@@ -544,6 +561,8 @@ public static class PeopleLines
                 "+door since once: All of us, in one hull of mine. No, ...yes, I will check every peg.",
                 "once: I called one good, out loud, and she was on the reef by dusk. So I say no.",
                 "once: She will not leak. If you ever say I said so, I will build you a bad one.",
+                "+roof: No, it leans. Good enough.",
+                "evening +quiet since: She will not leak. The house.",
             },
             new[]
             {
@@ -574,6 +593,8 @@ public static class PeopleLines
                 "+door since once: {18} on the left, {2} on the right. No, the other way, or she would list.",
                 "once: Every morning I draw one below the tide line. None of them ever leaked.",
                 "once: He said no when I asked him to marry me. Then he checked something, and came back.",
+                "+roof: One roof. Seven more, soon.",
+                "evening +quiet since: Nothing to build. I drew one.",
             },
             new[]
             {
@@ -605,6 +626,7 @@ public static class PeopleLines
                 "+door since once: No, but if everybody goes, is it still home? Or do we take it?",
                 "once: No, but when {19} counts the canoes, what does she do if it's not enough?",
                 "once: No. I don't want to know that one.",
+                "+ashore: No, but whose sand is it?",
             },
             new[]
             {
@@ -636,6 +658,8 @@ public static class PeopleLines
                 "+door since once: That is where they set out for, the first ones. They stopped here for the night.",
                 "once: The rest of it? The rest is that they got tired, and it was nice here.",
                 "once: I am not asleep at all, mostly. You hear better things.",
+                "+roof: I built that. The... door.",
+                "evening +quiet since: Nothing left to do. Mm, good.",
             },
             new[]
             {
@@ -671,6 +695,8 @@ public static class PeopleLines
                 "+door since once: Then we never arrived. All this time, and it was only the night between.",
                 "once: One evening I counted four. I do not play shells on that day.",
                 "once: When he does wake, he looks for me first. Then he asks where we are.",
+                "+ashore: So this is where we stop.",
+                "+roofs since: The old bench creaked. This will.",
             },
             new[]
             {
@@ -704,6 +730,7 @@ public static class PeopleLines
                 "+crabs-answer once: My sister would wade it, if I dared her. Do not dare her.",
                 "once: When I was small our roof burned. That is all, I sit where I can see.",
                 "once: At low sun I race her still, and I say who won. It is always very close.",
+                "+roofs: It does not burn. I looked.",
             },
             new[]
             {
@@ -735,6 +762,7 @@ public static class PeopleLines
                 "+door since once: I will leave the board up. In case somebody comes, and wonders.",
                 "once: I buy the children's things myself, at a good price. Do not tell {22}.",
                 "once: I feed him, all right? He has one leg, it is a very small tax.",
+                "+roofs: The last is best. They know.",
             },
             new[]
             {
@@ -763,6 +791,7 @@ public static class PeopleLines
                 "+door since once: No, I'll take less. I'll take what I can carry, and nobody owes me anything.",
                 "once: No, not that one, my aunt sent me that one. It isn't for sale to anybody.",
                 "once: No, here, take it. ...No, I don't want two shells.",
+                "+roofs since: No, it always costs two shells.",
             },
             new[]
             {
@@ -792,6 +821,7 @@ public static class PeopleLines
                 "+door since once: No, I can leave the leaves, I've looked. There are leaves everywhere.",
                 "once: No, it was me that asked for the arm. He'd have put me down.",
                 "once: No, stay a bit. You don't have to be the baby, you can just sit.",
+                "+quiet since: No, this was always my house.",
             },
         },
         ["near"] = new[]

@@ -1,15 +1,16 @@
-// What a village notices of the crew, turned into the deeds its people speak of (#1567, SpokenBook): stepped with what can be seen of them now (CrewSeen), it marks when the last of them is out of the village's sight and, when one is seen again, what they came home from and how: after two days or more, without the sail they left with, with no boat at all, out of a storm, with somebody new. The things that happen once (a first fish sold, the raft's hut, her lamp, the ship begun, afloat, the first landfall, the Door) are marked the first time they are seen. What the game cannot say yet is left false and nobody speaks of it.
+// What a village notices of the crew, turned into the deeds its people speak of (#1567, SpokenBook): stepped with what can be seen of them now (CrewSeen), it marks when the last of them is out of the village's sight and, when one is seen again, what they came home from and how: after two days or more, without the sail they left with, with no boat at all, out of a storm, with somebody new. The things that happen once (a first fish sold, the raft's hut, her lamp, the ship begun, afloat, the first landfall, the Door) are marked the first time they are seen. So are the days of the new home (#1631): the first of them ashore, the first roof whole, the last, and the day nothing is left to make. What the game cannot say yet is left false and nobody speaks of it.
 public struct CrewSeen
 {
     public bool anyHome, inAStorm, hasABoat, hasASail, guest;
     public bool soldAFish, hut, lamp, shipBegun, shipAfloat, landedNear, foundTheDoor;
+    public bool ashore, firstRoof, lastRoof, nothingLeft;
 }
 
 public static class CrewWatched
 {
     public const int LongAway = 2;
-    public const string Catch = "catch", Hut = "hut", Lamp = "lamp", Back = "back", NoSail = "nosail", Swam = "swam", Rode = "rode", Ship = "ship", Afloat = "afloat", Guest = "guest", Near = "near", Door = "door";
-    public static readonly string[] Deeds = { Catch, Hut, Lamp, Back, NoSail, Swam, Rode, Ship, Afloat, Guest, Near, Door };
+    public const string Catch = "catch", Hut = "hut", Lamp = "lamp", Back = "back", NoSail = "nosail", Swam = "swam", Rode = "rode", Ship = "ship", Afloat = "afloat", Guest = "guest", Near = "near", Door = "door", Ashore = "ashore", Roof = "roof", Roofs = "roofs", Quiet = "quiet";
+    public static readonly string[] Deeds = { Catch, Hut, Lamp, Back, NoSail, Swam, Rode, Ship, Afloat, Guest, Near, Door, Ashore, Roof, Roofs, Quiet };
     const string Out = "out", OutSailing = "out-sailing", OutInABoat = "out-in-a-boat", OutInAStorm = "out-in-a-storm";
 
     public static void Step(SpokenBook book, CrewSeen seen, int evening)
@@ -25,6 +26,10 @@ public static class CrewWatched
         First(seen.shipAfloat, Afloat);
         First(seen.landedNear, Near);
         First(seen.foundTheDoor, Door);
+        First(seen.ashore, Ashore);
+        First(seen.firstRoof, Roof);
+        First(seen.lastRoof, Roofs);
+        First(seen.nothingLeft, Quiet);
         if (!seen.anyHome)
         {
             First(true, Out);

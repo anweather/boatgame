@@ -10,11 +10,15 @@ public sealed class HomeVillageAlive : LiveVillage
     public readonly CityCrowd crowd;
     public readonly int day;
 
-    public Folk Folk => crowd.folk;
+    public override Folk Folk => crowd.folk;
+
+    public override int Day => day;
+
+    public override bool SaysWhy => true;
 
     DaySky sky;
 
-    public bool WetAt(float hour) => sky != null && sky.At(hour) is TalkSign.Rain or TalkSign.Storm;
+    public override bool WetAt(float hour) => sky != null && sky.At(hour) is TalkSign.Rain or TalkSign.Storm;
 
     HomeVillageAlive(HomeVillagePlan plan, CityCrowd crowd, VillageLife life, int day)
     {

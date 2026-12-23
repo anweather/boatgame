@@ -19,7 +19,7 @@ public sealed class NewHomePeople : VillagePeople
 
     protected override bool Wanted => play != null && CommandLine.Has(PeoplePicked.Flag);
 
-    protected override bool Talks => false;
+    protected override bool Talks => base.Talks && NewHomeInPlay.AllHaveLeft;
 
     protected override int Stamp
     {
@@ -38,7 +38,7 @@ public sealed class NewHomePeople : VillagePeople
         RisingDeeds.TryRead(play.Deeds.Text, out deeds);
     }
 
-    protected override LiveVillage Living(int world, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names) => new NewHomeAlive(play.Laid.Plan, deeds, dawn, EveningDoorPlace.Centre, people, frames, (float)(PeopleSettings.Default.daySeconds / 24.0));
+    protected override LiveVillage Living(int world, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names) => new NewHomeAlive(play.Laid.Plan, deeds, dawn, EveningDoorPlace.Centre, people, frames, (float)(PeopleSettings.Default.daySeconds / 24.0), world, day);
 
     protected override void Before(LiveVillage village, float t)
     {

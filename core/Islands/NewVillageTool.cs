@@ -1,4 +1,4 @@
-// The new village on the new home (S09): `new-village table <from> <to>` prints a row a seed: what was laid, how many tries, what is left out and what is at fault; `new-village trial <count>` the same on made islands of several kinds, in seconds and with no world searched; `new-village rising` the day each thing is whole for four crews; `new-village marks <seed>` where things stand in the kit bench's scene (NewVillageScene).
+// The new village on the new home (S09): `new-village table <from> <to>` prints a row a seed: what was laid, how many tries, what is left out and what is at fault; `new-village trial <count>` the same on made islands of several kinds, in seconds and with no world searched; `new-village rising` the day each thing is whole for four crews; `new-village marks <seed>` where things stand in the kit bench's scene (NewVillageScene); `new-village life` the day each thing of the new home's life comes, for four crews, and where on the Door.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -36,6 +36,7 @@ public static class NewVillageTool
         if (what == "table") return Table(Enumerable.Range(N(2, 1), N(3, 5) - N(2, 1) + 1).ToArray(), HomeOf);
         if (what == "rising") return Rising();
         if (what == "marks") return Marks(N(2, 3));
+        if (what == "life") return Life();
         return 1;
     }
 
@@ -61,6 +62,7 @@ public static class NewVillageTool
         const double day = 1200.0;
         var d = new RisingDeeds();
         if (kind == "two crossings") d.Land(0.0, 0b010000111).Land(3.0 * day, 0b110111000);
+        else if (kind.StartsWith("only the elders")) d.Land(0.0, 1 << HomeVillageData.Elders | 1 << HomeVillageData.FisherFamily);
         else d.Land(0.0);
         if (kind != "brings no timber")
             for (int k = 0; k < LoadsBrought; k++) d.Bring((k + 1) * day, TimberALoad);
@@ -79,6 +81,22 @@ public static class NewVillageTool
         string At(VillageRising r, RisingThing like) => r.Thing(like.kind, like.which) is { } t && !double.IsInfinity(t.done) ? (t.done / day).ToString("0.0", c) : "";
         foreach (var t in all[3].things) Console.WriteLine($"| {t.name} | {string.Join(" | ", all.Select(r => At(r, t)))} |");
         Console.WriteLine($"| everyone under a roof | {string.Join(" | ", all.Select(r => (r.things.Where(t => t.kind == RisingKind.Home).Max(t => t.done) / day).ToString("0.0", c)))} |");
+        return 0;
+    }
+
+    static int Life()
+    {
+        const double day = 1200.0;
+        var plan = NewVillageScene.LaidOnTheDoor.Plan;
+        var life = NewHomeLife.On(plan);
+        var crews = new[] { "brings timber", "brings no timber", "two crossings", "only the elders and the fishers" };
+        var all = crews.Select(k => life.Of(VillageRising.At(120.0 * day, Crew(k), null, plan.places))).ToArray();
+        Console.WriteLine($"| what comes | by | why | {string.Join(" | ", crews)} | where |");
+        Console.WriteLine("|---|---|---|" + string.Concat(crews.Select(_ => "---|")) + "---|");
+        foreach (var p in life.places) Console.WriteLine($"| {p.thing.name} | {p.thing.person} | {p.thing.why} | {string.Join(" | ", all.Select(a => a.Find(n => n.place == p) is { } n ? (n.done / day).ToString("0.0", c) : "never"))} | {p.at.x + 640f:0.0},{p.at.y + 640f:0.0} at {plan.village.Ground(p.at):0.0} m, turned {p.turn:0} |");
+        Console.WriteLine($"left out: {string.Join("; ", life.leftOut)}");
+        Console.WriteLine("lamps: " + string.Join(" ", life.lamps.Select((l, i) => l is { } at ? $"{i}@{at.x + 640f:0.0},{at.y + 640f:0.0}" : $"{i} none")));
+        Console.WriteLine("trails: " + string.Join(" ", life.trails.Select(t => $"{t.kind} {t.line.Length}")) + $"; stumps {life.stumps.Count}; plants {life.plants.Sum(x => x.Count)}");
         return 0;
     }
 

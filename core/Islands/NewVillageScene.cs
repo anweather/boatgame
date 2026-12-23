@@ -197,7 +197,12 @@ public sealed class NewVillageScene : ITestGround
 
     List<(KitRecipe recipe, Vector3 corner, float turn)> pieces;
 
-    public List<(KitRecipe recipe, Vector3 corner, float turn)> Pieces => pieces ??= NewHomeStands.At(plan, rising).ConvertAll(s => (s.make(), s.corner + Flat(shift, 0f), s.turn));
+    public List<(KitRecipe recipe, Vector3 corner, float turn)> Pieces => pieces ??= NewHomeStands.At(plan, rising).ConvertAll(s =>
+    {
+        var r = s.make();
+        if (!float.IsNaN(hour) && !NewHomeEvening.Lit(s, hour)) r.glows.RemoveAll(g => g.look == CityLooks.Glow);
+        return (r, s.corner + Flat(shift, 0f), s.turn);
+    });
 
     public KitMesh Near()
     {
