@@ -296,6 +296,7 @@ public static class CommandLine
         new("-views-saved", "measure", "off"),
         new("-weather-pace", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-weather-start", "sky", "unset: pace.json, else PaceSettings.Default"),
+        new("-wind-shadow", "sky", "off: the wind behind a high island as on the open sea", "#1183"),
         new("-<weather setting>", "sky", "unset: pace.json, else the setting's own (WeatherSetting), one a setting each kind of weather declares", "W01"),
     };
 }

@@ -16,6 +16,7 @@ public static class AllNew
         new("home-village-made", "the home village as made"),
         new("people", "the people"),
         new("talk", "the village speaks when a hand is raised"),
+        new("wind-shadow", "the lee of a high island"),
         new("made-islands", "the made islands"),
         new("broken-cliffs", "the islands' cliffs in broken rock"),
         new("evening-door-rock", "the Evening Door in broken rock"),

@@ -35,6 +35,7 @@ Boat.exe -all-new -aboard -start-hour 9
 | Alongside the ship at her pier, noon | Debug page, "A ship by the dock"; go aboard, down, aft; then full sail | the goose on the sail; no sea through a door; the anchor at the windlass; the stone leaves the bow | `-ship-made` |
 | The ship, 18:12 and 22:00 | from astern, then in each room | four windows and three lanterns; rooms neither black nor glaring. Her 6 lights, the village's 6 and the raft's 1 burn at once here: does any go out | `-ship-made`, the lamps |
 | A great city's quay, any hour | Debug page, sail in; lie still within 150 m | the city's gift hangs aboard, once; save, load, still there | `-ship-made`, the save |
+| Home's hill from the sea, a wind of 8 m/s or more, any hour but a still afternoon | sail past down the wind of it, half a mile to a mile off, with the sail up; then `-not wind-shadow` | a pale flat lane behind the hill with dark patches down its edges, seen BEFORE the sail goes slack; smoke, pennant, palms, grass and the wind's sound change together at the edge; frame time on and off | `-wind-shadow` |
 | The Evening Door, 15:36 | from `xyz:39000,6,0` sail to the bay; middle at 42000, 300 | the arch open from the horizon; no other island near; under the arch the ship floats | `-evening-door-rock` |
 | The Evening Door, 17:46 | walk the way up from the camp to `ground:42331,276` | the sun in the arch, ground meeting rock, no fall through | `-evening-door-rock`, `-slow-sun` |
 

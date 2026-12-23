@@ -83,7 +83,7 @@ export function compiled(t, keyword) {
   return reflects;
 }
 
-const seaDxc = (t, out, src, stage, entry, name, more = []) => run(t.dxc, [...more, '-spirv', ...(stage === 'ps' ? ['-fvk-use-dx-position-w'] : []), '-HV', '2018', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', ...widths(stage), '-E', entry, '-I', join(here, 'include'), '-I', seaShaders, src, '-Fo', join(out, name)], t.env);
+const seaDxc = (t, out, src, stage, entry, name, more = []) => run(t.dxc, [...more, '-D', 'SEA_LEE=1', '-spirv', ...(stage === 'ps' ? ['-fvk-use-dx-position-w'] : []), '-HV', '2018', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', ...widths(stage), '-E', entry, '-I', join(here, 'include'), '-I', seaShaders, src, '-Fo', join(out, name)], t.env);
 
 export const seaKeywordOf = (g) => process.env.SEA_BENCH_KEYWORD ?? seaKeyword(g._SeaBlue?.[0] ?? 0, g._FoamTorn?.[0] ?? 0, g._SeaGlow?.[0] ?? 0, g._MoonSilver?.[0] ?? 0, g._BeachLook?.[0] ?? 0, g._DuskSteady?.[0] ?? 0);
 
@@ -458,7 +458,7 @@ export function options(args) {
   const sets = {};
   for (let s = value('set'); s; s = value('set')) sets[s.split('=')[0]] = s.split('=')[1].split(',').map(Number);
   const more = {};
-  for (const n of ['breeze', 'wind-to', 'foam-seconds', 'foam-step', 'torn', 'drifted', 'detail', 'glow', 'thick', 'boat', 'aboard', 'oar', 'bed', 'wake-steps', 'spray']) {
+  for (const n of ['breeze', 'wind-to', 'foam-seconds', 'foam-step', 'torn', 'drifted', 'detail', 'glow', 'thick', 'boat', 'aboard', 'oar', 'bed', 'grown', 'lee', 'wake-steps', 'spray']) {
     const x = value(n);
     if (x !== undefined) more[n] = x;
   }

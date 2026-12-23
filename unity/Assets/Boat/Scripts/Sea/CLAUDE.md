@@ -24,7 +24,7 @@ sound (`Scripts/Sound/`, laid by `SeaSoundPart`).
 - **May reference:** `Boat.World`, `Boat.Air`, `Boat.Far`, `Boat.Sky`; Burst, Collections, Mathematics.
 - **Shaders:** `Shaders/`: `Sea.shader` with `SeaNear.hlsl` (the only sea code that reads the screen) and `SeaFar.hlsl` (with, F23, the far sea's waves as a pattern from height, `FarWaves`, its plan `FarWaves.cs` in the core, `FarWavesTests`), `SeaWaves.hlsl`
   (the land's `WetSand` and the Editor's `SurfCheck.compute` include it), `SeaRingWaves.hlsl`, `SeaWhirlpools.hlsl` (the whirlpools' dip and spiral foam, B162), `SeaGust.hlsl` (the look's sway
-  includes it), `FoamStreaks.hlsl`, `Underwater.hlsl` (the land and the reef include it), `SeaKeptOut.hlsl` (the hull the sea and the wind lines are kept out of), `Spray`, `Wake`, `Underwater`, `WindLine`,
+  includes it), `SeaLee.hlsl` (the wind shadow, #1183, `SeaWindShadow.cs`: `WindShadow.At`'s sums, changed together), `FoamStreaks.hlsl`, `Underwater.hlsl` (the land and the reef include it), `SeaKeptOut.hlsl` (the hull the sea and the wind lines are kept out of), `Spray`, `Wake`, `Underwater`, `WindLine`,
   and the computes `SeaFoam`, `SmallWaves`, `WetSand`. **Tests:** `core/Tests.Sea/` (`SeaCurrentsTests`, `SeaRulesTests`, `WavesFeltTests` and `SeaDangersTests` among them; `SeaCliffsTests`, `StormSwellTests` and `SwellBendTests` the Editor's until #1548), and
   its Unity tests in `Tests/`, its own test assembly `Boat.Sea.Tests` (R26): `CalmWaterTests`, `WetSandBindingTests`, `SeaKeptOutTests`,
   `SeaRingsDrawnTests`, `SprayCloudsStillTests`.

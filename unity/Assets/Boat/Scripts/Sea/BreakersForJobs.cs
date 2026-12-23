@@ -76,10 +76,11 @@ public static class BreakersForJobs
     public static JobHandle Schedule(SeaWaves sea, double originX, double originZ, float strength, Vector3[] places, int n, NativeArray<float4> waves, NativeArray<float> phases, NativeArray<float2> at, NativeArray<float> result)
     {
         int count = Mathf.Min(sea.drawn, SeaWaves.MaxDrawn);
+        float low = sea.ShelteredHere(new Vector2((float)(places[0].x - originX), (float)(places[0].z - originZ)));
         for (int i = 0; i < count; i++)
         {
             var w = sea.waves[i];
-            waves[i] = new float4(w.dir.x, w.dir.y, w.k, w.q * w.a);
+            waves[i] = new float4(w.dir.x, w.dir.y, w.k, w.q * (w.a * (w.tag < 0.5f ? low : 1f)));
             phases[i] = sea.phase[i];
         }
         for (int i = 0; i < n; i++) at[i] = new float2((float)(places[i].x - originX), (float)(places[i].z - originZ));

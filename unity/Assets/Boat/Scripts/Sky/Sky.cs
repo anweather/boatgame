@@ -548,7 +548,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
             }
             CalmHere = calm;
             StillHere = still;
-            windHere = LandAndSeaBreeze.Blow(OwnWindHere, Here.storm, BreezeHere, still);
+            windHere = LandAndSeaBreeze.Blow(OwnWindHere, RuiningStorm.Hushes(Here.storm, at, systems.ruin), BreezeHere, still);
             Fog.Amounts bank;
             using (Cost.Of("Sky.Fog")) bank = heldFog ?? (force != null || held != null || double.IsPositiveInfinity(breezeUntil) ? default : FogNow(at, now));
             BankHere = bank;
