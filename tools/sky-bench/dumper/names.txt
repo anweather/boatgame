@@ -1,3 +1,4 @@
+global _Afterglow vec4 1
 global _Air vec4 1
 global _AmbientBottom vec3 1
 global _AmbientTop vec3 1
@@ -16,12 +17,15 @@ global _CloudHistoryValid float 1
 global _CloudLand4 vec4 4
 global _CloudLight float 1
 global _CloudMoved vec3 1
+global _CloudNeedsLook vec4 1
 global _CloudRaysBlend float 1
 global _CloudRegionRect vec4 1
 global _CloudRim vec4 1
+global _CloudRoof float 1
 global _CloudSea float 1
 global _CloudSparse vec4 1
 global _CloudStepScale float 1
+global _CloudStepsMost float 1
 global _CloudTexel vec4 1
 global _CloudTop float 1
 global _CloudViewForward vec3 1
@@ -36,12 +40,20 @@ global _FlashColor vec4 1
 global _FlashPlace vec4 1
 global _FogLook vec4 1
 global _GreenFlash vec4 1
+global _HazeGrey vec4 1
+global _HazeLine vec4 1
 global _HorizonColor vec3 1
+global _LandOver float 1
 global _MoonDir vec4 1
 global _MoonLight vec3 1
+global _MoonSilver float 1
 global _MoonSmall vec4 1
 global _Night vec4 1
 global _NightGlow vec3 1
+global _PeakCap vec4 1
+global _PeakCapAt vec4 1
+global _PeakCapReach vec4 1
+global _PeakCapWay vec4 1
 global _PoleStar vec4 1
 global _PrevViewForward vec3 1
 global _PrevViewRight vec3 1
@@ -49,6 +61,7 @@ global _PrevViewTan vec2 1
 global _PrevViewUp vec3 1
 global _RainFall vec4 1
 global _RaysFaded float 1
+global _ScaledScreenParams vec4 1
 global _ScreenParams vec4 1
 global _SeaLevel float 1
 global _SkyDeep vec4 1
@@ -67,21 +80,32 @@ global _SunColor vec3 1
 global _SunDim float 1
 global _SunDirection vec3 1
 global _SunDisc float 1
+global _SunsetBlue vec4 1
 global _Time vec4 1
 global _ToneKnee float 1
 global _ToneWhiteSpread float 1
 global _TrueSun vec3 1
 global _WorldShape vec4 1
 global _WorldSpaceCameraPos vec3 1
+global glstate_matrix_projection mat4 1
 global unity_FogColor vec4 1
+global unity_MatrixInvV mat4 1
+global unity_MatrixInvVP mat4 1
 global unity_MatrixVP mat4 1
 texture _AtmoMulti 2d
 texture _AtmoTransmittance 2d
+texture _BenchCap 2d
+texture _BenchClouds 2d
+texture _BenchSky 2d
 texture _BlitTexture 2d
+texture _CirrusWisps 2d
 texture _CloudCeilings 2d
 texture _CloudDetail 3d
+texture _CloudFields 2d
 texture _CloudFoot 2d
 texture _CloudHistory 2d
+texture _CloudNeeds 2d
+texture _CloudPush 2d
 texture _CloudRaysHistory 2d
 texture _CloudRaysTex 2d
 texture _CloudRaysTraced 2d
@@ -89,5 +113,7 @@ texture _CloudRegion 2d
 texture _CloudRegion2 2d
 texture _CloudShape 3d
 texture _CloudTraced 2d
+texture _CloudWander 2d
+texture _CloudWarp 2d
 texture _CloudsTex 2d
 texture _SkyTable 2d

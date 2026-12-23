@@ -1,0 +1,12 @@
+# The shade as dark as real shade (#1644): what stands in the sun beside what stands in the shade, with -shade-kept 1, 0.5 and 0 (and 0 with -shade-late 0.5 late in the day): a village street, the forest floor, the deck under the sail (a deck view first lays the raft), a hut's inside, open sea with the home island, and the dock for a grey card. node tools/views/views.mjs tools/views/sky/e1644-shade-views.txt <folder> --game -shade-kept --game 0
+# name  hour  place  yaw  pitch  fov  weather  with  near
+shade-street-noon   12    xyz:98.5,5.3,326.0     200      -3    65  humidity=0.4,overcast=0.1,cirrus=0.2  -  -
+shade-street-four   16    xyz:98.5,5.3,326.0     200      -3    65  humidity=0.4,overcast=0.1,cirrus=0.2  -  -
+shade-street-late   17.5  xyz:98.5,5.3,326.0     200      -3    65  humidity=0.4,overcast=0.1,cirrus=0.2  -  -
+shade-forest        12    xyz:1996,12.7,-5358    120      -6    70  humidity=0.25,overcast=0,cirrus=0.2,clock=5  -  -
+shade-deck-laid     10    deck                   bow      -14   70  humidity=0.4,overcast=0.1,cirrus=0.2  -  -
+shade-deck          10    raft:-0.6,1.7,-1.8     bow+8    -20   75  humidity=0.4,overcast=0.1,cirrus=0.2  -  -
+shade-hut           12    xyz:118.35,5.3,328.0   33       -10   75  humidity=0.4,overcast=0.1,cirrus=0.2  -  -
+shade-sea-noon      12    sea:600,2              in       3     55  humidity=0.4,overcast=0.15,cirrus=0.3  -  -
+shade-sea-late      17.5  sea:0,2,-1500          village  3     55  humidity=0.4,overcast=0.15,cirrus=0.3  -  -
+shade-dock          12    dock:-8,1.7            in       -30   60  humidity=0.2,overcast=0,mid=0,high=0,cirrus=0.1  -  -

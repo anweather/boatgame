@@ -7,9 +7,19 @@ public static class CommandLine
 
     public static bool Has(string name) => System.Array.IndexOf(Given, name) >= 0;
 
+    public static float Strength(string[] args, string flag, float off, float most = float.MaxValue)
+    {
+        int at = System.Array.IndexOf(args, flag);
+        if (at < 0) return off;
+        if (at + 1 >= args.Length || !float.TryParse(args[at + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float s)) return 1f;
+        return System.Math.Min(System.Math.Max(0f, s), most);
+    }
+
     public static readonly CommandSwitch[] Switches =
     {
         new("-aboard", "land", "off"),
+        new("-afterglow", "sky", "off: the sky and clouds after sunset as before (a number after it: its share, 1 when none)", "#1518"),
+        new("-all-looks", "world", "off: each new look of the sky and the sea by its own switch (on, every one of them at the strength it was judged at, but for one given its own switch and number)"),
         new("-bench", "measure", "off"),
         new("-bench-arrive", "measure", "unset: no arrival views"),
         new("-bench-city", "measure", "off"),
@@ -61,9 +71,12 @@ public static class CommandLine
         new("-cloud-gold", "sky", "off: the clouds lit in a low sun as the air gives it (a number after it: the strength, 1 when none)", "#1526"),
         new("-cloud-rim", "sky", "off: no rim on the clouds' thin edges toward a low sun beyond what the light gives (a number after it: the strength, 1 when none)", "#1492"),
         new("-cloud-sea", "sky", "off: no cloud drawn below the horizon, even from above the clouds (a number after it: the strength, 1 when none)", "#1490"),
+        new("-clouds-light", "sky", "off but at the menu's low detail: the clouds traced in full", "#1647"),
         new("-day-minutes", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-detail", "world", "unset: the saved detail"),
+        new("-evening-light", "world", "off: the land's light late in the day as before (a number after it: the strength, 1 when none)", "#1644"),
         new("-fish-flick", "life", "off", "#1156"),
+        new("-foam-torn", "sea", "off: the foam as before (a number after it: the strength, 1 when none)", "#1518"),
         new("-fog-in", "sky", "unset: the weather's own"),
         new("-frame-watch", "measure", "off: no FRAME SLOW lines", "#1288"),
         new("-gc-slice", "player", "1 ms (Collector.SliceMs)"),
@@ -77,6 +90,7 @@ public static class CommandLine
         new("-join-code", "net", "unset: no join"),
         new("-loose-many", "measure", "off"),
         new("-made-islands", "islandmaker", "off"),
+        new("-moon-silver", "sky", "off: a moonlit night as before (a number after it: the strength from 0 to 1, 1 when none)", "#1518"),
         new("-net-film", "measure", "unset: no film"),
         new("-net-raft-log", "measure", "unset: no log"),
         new("-net-report", "net", "unset: no report"),
@@ -219,10 +233,13 @@ public static class CommandLine
         new("-sail-in-ship", "city", "off"),
         new("-save-folder", "world", "unset: BOAT_SAVE_FOLDER, else the game's folder"),
         new("-scene", "measure", "unset: the game's first scene"),
+        new("-sea-blue", "sea", "off: the water's colour, mirror and glitter as before (a number after it: the strength, 1 when none)", "#1518"),
         new("-sea-drift", "sea", "off: the water as before", "#1130"),
+        new("-sea-glow", "sea", "off: torn water gives no light at night (a number after it: the strength from 0 to 1, 1 when none)", "#1651"),
         new("-screen-fullscreen", "world", "Unity's own: the window as saved"),
         new("-screen-width", "world", "Unity's own: the window as saved"),
         new("-settings-window", "world", "unset: the saved window"),
+        new("-shade-kept", "sky", "off, as 1: the sky's light on shaded ground as bright as before the haze under the horizon was dimmed (a number from 0 to 1 after it: less of that, 0 the shade as dark as a clear sky makes it)", "#1644"),
         new("-ship-check", "measure", "unset: no check"),
         new("-sky-deep", "sky", "off: the clear sky deepened upward at strength 1 (a number after it: another strength)", "#1519"),
         new("-sky-flat", "sky", "off: the clear sky deepened upward", "#1519"),
@@ -236,6 +253,7 @@ public static class CommandLine
         new("-storm-line", "sky", "off", "#1293"),
         new("-storm-line-only", "sky", "off", "#1293"),
         new("-storm-village", "player", "unset: no storm brought (a lead of 600 s when given)"),
+        new("-sunset-blue", "sky", "off: the low sun's sky and darks as before (a number after it: the strength, 1 when none)", "#1549"),
         new("-torch-rain-out", "land", "60 s (Torches.RainOutDefault)"),
         new("-tour", "measure", "off"),
         new("-tour-from", "measure", "unset: 0"),
@@ -249,6 +267,7 @@ public static class CommandLine
         new("-tour-swim", "measure", "off"),
         new("-tour-times", "measure", "unset: 1"),
         new("-tour-wrap", "measure", "off"),
+        new("-under-teal", "sea", "off: the water under the surface as before (a number after it: the strength, 1 when none)", "#1493"),
         new("-update-line", "save", "unset: no update line"),
         new("-views", "measure", "off"),
         new("-views-saved", "measure", "off"),
