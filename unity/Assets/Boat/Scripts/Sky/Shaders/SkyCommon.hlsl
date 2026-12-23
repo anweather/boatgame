@@ -1063,7 +1063,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
         {
             bool farHeap = FarHeapShare(t) * (1.0 - storm) > frac(jitter + i * 0.618034);
             float floorHere = SeaOfCloudSeen() ? CastHere * FloorShare() : 0.0;
-            float od = floorHere >= 1.0 && max(Silver, _Afterglow.x) <= 0.0 ? 0.0 : LightReaching(p, lightFrom, inFarBand ? FarBandSunSamples : t < 20000.0 ? 6 : 3, t > FarOffTheMap, farHeap, d, mu);
+            float od = floorHere >= 1.0 ? 0.0 : LightReaching(p, lightFrom, inFarBand ? FarBandSunSamples : t < 20000.0 ? 6 : 3, t > FarOffTheMap, farHeap, d, mu);
             float farLit = od;
             od = farHeap ? 0.0 : od;
             float castOd = od;
@@ -1144,13 +1144,23 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
                 l = lerp(l, dot(sunHere, Luminance709) * _CloudLight * exp(-castOd * CastThrough) * max(phase, 0.8) * CastBurn
                     * lerp(CastBurnLeast, 1.0, castWay) / max(_SunDim, 0.5) * lerp(1.0, CastBurnFar, smoothstep(CastBurnFrom, CastBurnTo, t)) + shade, cast);
             }
+            float shaded = castOd, highIn = SeaOfCloudSeen() ? GlowHighIn(p.y) : local, silverIn = local;
             [branch] if (floorHere > 0.0)
             {
                 float2 lean = _CloudWindDir * (p.y - _CloudBase) / (_CloudTop - _CloudBase) * 2500.0;
-                l = lerp(l, FloorLight(float3(p.x + _CloudWind.x + _CloudBy.x - lean.x, p.y - _CloudWind.y * 0.3, p.z + _CloudWind.z + _CloudBy.z - lean.y), p.y - _CloudBase, t, sun), floorHere);
+                float3 q = float3(p.x + _CloudWind.x + _CloudBy.x - lean.x, p.y - _CloudWind.y * 0.3, p.z + _CloudWind.z + _CloudBy.z - lean.y);
+                FloorForm form = FloorSeen(q, p.y - _CloudBase, t, lightFrom);
+                l = lerp(l, FloorLight(form, sun), floorHere);
+                shaded = lerp(shaded, FloorShaded(form), floorHere);
+                highIn = lerp(highIn, saturate(form.high + form.puff * 0.5), floorHere);
+                silverIn = lerp(silverIn, form.high, floorHere);
             }
-            [branch] if (_Afterglow.x > 0.0) l = GlowComesIn(l, GlowOnCloud(d, sun, p, t, castOd, local, storm, SeaOfCloudSeen()) + flash);
-            [branch] if (Silver > 0.0) l = lerp(l, SilverCloud(mu, castOd, local, dens, SunAt(p.y, sun) * _CloudLight * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y))), Silver);
+            [branch] if (_Afterglow.x > 0.0) l = GlowComesIn(l, GlowOnCloud(d, sun, p, t, shaded, highIn, storm, SeaOfCloudSeen()) + flash);
+            [branch] if (Silver > 0.0)
+            {
+                float3 moonlight = SunAt(p.y, sun) * _CloudLight * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y));
+                l = lerp(l, SilverCloud(mu, shaded, silverIn, dens, moonlight), Silver);
+            }
             castSeen = max(castSeen, cast);
             floorKept = max(floorKept, floorHere);
             [branch] if (farHeap)

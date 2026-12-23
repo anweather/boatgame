@@ -52,6 +52,10 @@ float3 ComputeWorldSpacePosition(float2 uv, float depth, float4x4 inverse)
     return p.xyz / p.w;
 }
 
+float3 TransformObjectToWorld(float3 p) { return p; }
+
+float4 TransformWorldToHClip(float3 p) { return mul(unity_MatrixVP, float4(p, 1.0)); }
+
 float4 TransformObjectToHClip(float3 p)
 {
     return mul(unity_MatrixVP, float4(p, 1.0));

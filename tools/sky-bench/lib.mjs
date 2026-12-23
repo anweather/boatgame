@@ -12,7 +12,7 @@ export function passProgram(shaderText, index = 0) {
 }
 
 function swapped(text, from, to, what) {
-  if (!from.test(text)) throw new Error(`the count no longer finds ${what} in the shader`);
+  if (!from.test(text)) throw new Error(`the bench no longer finds ${what} in the shader`);
   return text.replace(from, to);
 }
 
@@ -33,6 +33,16 @@ export function looksOf(text) {
   const asked = text.split(',').filter(Boolean).flatMap((l) => (l === 'all' ? [...skyLooks, ...seaLooks] : [l])), strange = asked.filter((l) => ![...skyLooks, ...seaLooks].includes(l));
   if (strange.length) throw new Error(`no look ${strange.join(', ')}: one of all, ${[...skyLooks, ...seaLooks].join(', ')}`);
   return { sky: skyLooks.filter((l) => asked.includes(l)).join(','), sea: seaLooks.filter((l) => asked.includes(l)) };
+}
+
+export function capOnScreen(pass) {
+  const corner = 'float2 uv = float2((corner << 1) & 2, corner & 2) * 2.0 - 1.0; o.trueWS = _WorldSpaceCameraPos + (_CloudViewForward + _CloudViewRight * uv.x * _CloudViewTan.x - _CloudViewUp * uv.y * _CloudViewTan.y) * 2000.0;';
+  return [
+    [/Varyings Vert\(float4 positionOS : POSITION\)/, 'Varyings Vert(uint corner : SV_VertexID)', "the cap's box"],
+    [/o\.trueWS = TransformObjectToWorld\([^;]+;/, corner, "the cap's corners"],
+    [/o\.positionCS = TransformWorldToHClip\([^;]+;/, 'o.positionCS = float4(uv, 0.5, 1.0);', "the cap's place on the screen"],
+    [/float whole, cast = CastShare\([^;]+;/, 'float cast = 0.0;', "the overcast over the cap"],
+  ].reduce((text, [from, to, what]) => swapped(text, from, to, what), pass);
 }
 
 const rad = (d) => (d * Math.PI) / 180;

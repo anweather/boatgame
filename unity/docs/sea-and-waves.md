@@ -140,6 +140,7 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
     seen from above are the spindrift and wind lines, not foam.
   - The scene keeps a serialized copy of these numbers; a new default needs
     the scene rebuilt, or (as B124 did with `foldAt`) a new field name.
+  - `-all-looks` turns the sea's looks (`-sea-blue`, `-foam-torn`, `-sea-glow`) on with the sky's ("Every new look at once" in `sky-and-light.md`).
   - **The foam torn from the waves (`-foam-torn [s]`, off by default; `FoamTorn.cs`, plain, `core/Tests.Sea/FoamTornTests.cs`):**
     `SeaFoam` lays its square by the kernel `StepTorn` instead of `Step`, in `ARGBHalf` (16 MB for the two, from 8): r the foam lying
     there (a third left after 3 s), g how fresh it is (1.5 s), b the bubbles stirred under it (2.6 s, spreading round), a what breaks

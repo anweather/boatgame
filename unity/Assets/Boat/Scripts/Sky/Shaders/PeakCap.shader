@@ -97,11 +97,19 @@ Shader "Boat/Peak Cap"
                 return depth * CapScale * _CloudDensity * CapThick;
             }
 
+            float3 CapLateLit(float3 l, float y, float3 d, float3 sun, float mu, float dist, float od, float local, float dens, float kept)
+            {
+                [branch] if (_Afterglow.x > 0.0) l = GlowComesIn(l, GlowOnCloud(d, sun, float3(0.0, y, 0.0), dist, od, local, 0.0, false) * kept);
+                [branch] if (Silver > 0.0) l = lerp(l, SilverCloud(mu, od, local, dens, SunAt(y, sun) * _CloudLight * kept), Silver);
+                return l;
+            }
+
             float3 CapLit(float y, float3 d, float3 sun, float mu, float od, float local, float4 shaded)
             {
                 float phase = lerp(Phase(mu, -0.15), Phase(mu, 0.7), 0.45), body = lerp(1.0, LowSunBody, RaysShown(sun));
                 float low = 1.0 - smoothstep(0.1, 0.35, sun.y), high = smoothstep(0.3, 0.7, sun.y);
-                float rim = _CloudRim.x * smoothstep(0.2, 0.9, mu), rimLobe = rim > 0.0 ? CapRimKept * _CloudRim.z * Phase(mu, _CloudRim.y) * smoothstep(0.2, 0.5, mu) : 0.0;
+                float rim = _CloudRim.x * GlowLeaves() * smoothstep(0.2, 0.9, mu), rimLobe = rim > 0.0 ? GlowLeaves() * CapRimKept * _CloudRim.z * Phase(mu, _CloudRim.y)
+                    * smoothstep(0.2, 0.5, mu) : 0.0;
                 od *= 1.0 + FluffShade * smoothstep(0.3, 1.5, od);
                 od = lerp(od, min(od, FluffNoonDeepest), high);
                 od *= 1.0 + FluffLowShade * low * smoothstep(0.15, 1.0, od);
@@ -122,7 +130,7 @@ Shader "Boat/Peak Cap"
                 l += least * saturate(1.0 - dot(l, Luminance709) / max(dot(least, Luminance709) * 3.0, 1e-4));
                 l *= lerp(lerp(FluffBaseTint, FluffBaseLowTint, low), 1.0, smoothstep(0.0, FluffGradeTop, local));
                 l *= 1.0 + GatherTopLift * saturate(local * 1.6 - 0.5) * smoothstep(0.25, 0.6, sun.y);
-                float against = saturate(_CloudRim.x) * gold * smoothstep(0.3, 0.8, mu) * smoothstep(FarHeapSunGone, FarHeapSunSets, sun.y);
+                float against = saturate(_CloudRim.x) * gold * smoothstep(0.3, 0.8, mu) * smoothstep(FarHeapSunGone, FarHeapSunSets, sun.y) * GlowLeaves();
                 [branch] if (against > 0.0) l = lerp(l, FarHeapLight(float3(0.0, y, 0.0), sun, mu, exp(-CapLitThrough * od)) * shaded.a, against);
                 return l;
             }
@@ -130,9 +138,11 @@ Shader "Boat/Peak Cap"
             half4 Frag(Varyings i, out float depth : SV_Depth) : SV_Target
             {
                 depth = i.positionCS.z;
+                Silver = _MoonSilver;
                 float3 d = normalize(i.trueWS - _WorldSpaceCameraPos), sun = normalize(_SunDirection);
                 float3 along = float3(_PeakCapWay.x, 0.0, _PeakCapWay.y), aside = float3(along.z, 0.0, -along.x), from = _WorldSpaceCameraPos - _PeakCapAt.xyz;
-                float3 o = float3(dot(from, aside), from.y, dot(from, along)), l = float3(dot(d, aside), d.y, dot(d, along)), toSun = float3(dot(sun, aside), sun.y, dot(sun, along));
+                float3 o = float3(dot(from, aside), from.y, dot(from, along)), l = float3(dot(d, aside), d.y, dot(d, along));
+                float3 lightFrom = _Afterglow.x > 0.0 ? GlowWay(sun, false) : sun, toSun = float3(dot(lightFrom, aside), lightFrom.y, dot(lightFrom, along));
                 float3 inverse = 1.0 / (abs(l) < 1e-5 ? 1e-5 : l), a = (float3(-_PeakCapReach.x, -_PeakCapReach.y, -_PeakCapReach.z) - o) * inverse,
                     b = (float3(_PeakCapReach.x, _PeakCapReach.w, _PeakCapAt.w) - o) * inverse;
                 float3 near = min(a, b), far = max(a, b);
@@ -166,7 +176,9 @@ Shader "Boat/Peak Cap"
                     [branch] if (dens > 0.001)
                     {
                         float tr = exp(-dens * _CloudDensity * CapThick * CapScale * fine);
-                        light += transmit * (1.0 - tr) * CapLit(q.y + _PeakCapAt.y, d, sun, mu, CapToSun(q, toSun), local, i.light);
+                        float y = q.y + _PeakCapAt.y, od = CapToSun(q, toSun);
+                        float3 lit = CapLit(y, d, sun, mu, od, local, i.light);
+                        light += transmit * (1.0 - tr) * CapLateLit(lit, y, d, sun, mu, t, od, local, dens, i.light.a);
                         transmit *= tr;
                         if (begins < 0.0 && transmit < CapBegins) begins = t;
                     }

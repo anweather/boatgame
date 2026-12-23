@@ -57,9 +57,14 @@ float GlowReaches(float height, float dist, float toward)
     return smoothstep(-GlowShadowSoft, GlowShadowSoft, till - _Afterglow.y) * smoothstep(5.0, 3.5, _Afterglow.y);
 }
 
-float3 GlowOnCloud(float3 d, float3 sun, float3 p, float dist, float od, float local, float storm, bool above)
+float GlowHighIn(float height)
 {
-    float toward = GlowToward(d, sun), seen = above ? saturate((p.y - _CloudBase) / GlowFloorHigh) : saturate(local);
+    return (height - _CloudBase) / GlowFloorHigh;
+}
+
+float3 GlowOnCloud(float3 d, float3 sun, float3 p, float dist, float od, float highIn, float storm, bool above)
+{
+    float toward = GlowToward(d, sun), seen = saturate(highIn);
     float tall = smoothstep(GlowTallFrom, GlowTallTo, p.y) * (1.0 - smoothstep(GlowTallNear, GlowTallFar, dist));
     float lobe = above ? lerp(0.27, 0.56, toward * toward) * lerp(1.0, 1.55 + GlowEdge * exp(-GlowEdgeThin * od) * tall, tall)
         : max(0.03 + pow(toward, 7.0) * (0.95 * exp(-max(d.y, 0.0) * 4.2) + GlowBurns * exp(-max(d.y, 0.0) * 22.0)), GlowTallAround * tall);

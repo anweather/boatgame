@@ -1,5 +1,6 @@
 // The overcast seen from above (#1518, -cloud-fluff with -cloud-sea, the eye over the clouds' base): a floor of rounded billows with holes to the
-// sea (FloorDensity), its top a height map of domes at three sizes, lit from that map's slope and height (FloorLight). From below nothing here is read.
+// sea (FloorDensity), its top a height map of domes at three sizes, lit from that map's slope and height (FloorLight). From below nothing here is read. The afterglow and
+// the moon's silver light it by the same form: how shaded a place is (FloorShaded) in place of a march toward the light, how high in place of its height.
 #ifndef BOAT_OVERCAST_FLOOR
 #define BOAT_OVERCAST_FLOOR
 
@@ -9,6 +10,8 @@ static const float FloorPuffs = 190.0, FloorLevelFrom = 18000.0, FloorLevelTo = 
 static const float FloorBulgeTurns = 0.011, FloorPuffBig = 1200.0, FloorPuffSmall = 400.0, FloorFarFrom = 3000.0, FloorFarTo = 20000.0, FloorPuffsFar = 0.35;
 static const float FloorMidFrom = 25000.0, FloorMidTo = 60000.0, FloorMeltsFrom = 12000.0, FloorMeltsTo = 48000.0, FloorMelts = 0.85, FloorHoleAt = 0.48;
 static const float FloorHoleSpan = 0.13, FloorEyeRise = 690.0, FloorSmallFrom = 4000.0, FloorSmallTo = 10000.0;
+
+static const float FloorShadeMost = 0.03, FloorHollowLit = 0.4;
 
 static float FloorSunk = 0.0;
 
@@ -90,7 +93,12 @@ float3 FloorSteps(float3 a, float3 b, float3 c, float at)
     return at < 0.5 ? lerp(a, b, at * 2.0) : lerp(b, c, at * 2.0 - 1.0);
 }
 
-float3 FloorLight(float3 q, float up, float dist, float3 sun)
+struct FloorForm
+{
+    float facing, puff, relief, high, open, lightUp;
+};
+
+FloorForm FloorSeen(float3 q, float up, float dist, float3 sun)
 {
     float2 bent = FloorBent(q);
     float flat = max(length(sun.xz), 1e-3), reach = 70.0 + dist * 0.004;
@@ -98,21 +106,43 @@ float3 FloorLight(float3 q, float up, float dist, float3 sun)
     float slope = (FloorNear(bent - way * reach, dist) - FloorNear(bent + way * reach, dist)) / (2.0 * reach);
     float across = (FloorNear(bent - aside * reach, dist) - FloorNear(bent + aside * reach, dist)) / (2.0 * reach);
     float facing = (slope * flat + sun.y) / sqrt(1.0 + slope * slope + across * across);
-    float puff = FloorPuff(q, dist), relief = puff - FloorPuff(q + sun * lerp(28.0, 80.0, smoothstep(500.0, 6000.0, dist)), dist);
-    float high = saturate((up + FloorSunk - FloorLowest) / FloorTall);
+    FloorForm form;
+    form.facing = facing;
+    form.lightUp = saturate(sun.y);
+    form.puff = FloorPuff(q, dist);
+    form.relief = form.puff - FloorPuff(q + sun * lerp(28.0, 80.0, smoothstep(500.0, 6000.0, dist)), dist);
+    form.high = saturate((up + FloorSunk - FloorLowest) / FloorTall);
     float hidden = 0.0;
     [unroll] for (int k = 0; k < 2; k++)
     {
         float away = 400.0 + k * 800.0;
         hidden = max(hidden, (FloorNear(bent + way * away, dist) - up) / away - sun.y / flat);
     }
-    float open = 1.0 - smoothstep(0.0, 0.5, hidden);
+    form.open = 1.0 - smoothstep(0.0, 0.5, hidden);
+    return form;
+}
+
+float FloorGilt(FloorForm form)
+{
+    return saturate(smoothstep(-0.12, 0.62, form.facing + form.relief * 0.7) * lerp(0.35, 1.0, form.open) + form.puff * 0.55 - 0.03);
+}
+
+float FloorShaded(FloorForm form)
+{
+    float faces = smoothstep(-0.12 + 0.75 * form.lightUp, 0.62 + 0.4 * form.lightUp, form.facing + form.relief * 0.7);
+    float lit = saturate(faces * lerp(0.35, 1.0, form.open) + form.puff * 0.55 - 0.03) * lerp(FloorHollowLit, 1.0, form.high);
+    return -log(max(lit, FloorShadeMost));
+}
+
+float3 FloorLight(FloorForm form, float3 sun)
+{
+    float facing = form.facing, puff = form.puff, relief = form.relief, high = form.high;
     float noon = smoothstep(0.15, 0.4, sun.y);
     float faces = facing + max(FloorNoonSun - sun.y, 0.0) * 0.92;
     float lit = saturate(smoothstep(0.2, 0.8, high) * smoothstep(0.4, 0.95, faces) * 0.95 + relief * 0.5 + puff * 0.35);
     float crown = smoothstep(0.55, 0.85, high + puff * 0.4) * smoothstep(0.8, 0.97, faces + relief * 0.25) * saturate(0.55 + puff * 1.6 + relief * 2.4);
     float3 day = FloorSteps(float3(0.035, 0.05, 0.088), float3(0.092, 0.115, 0.157), float3(0.25, 0.283, 0.335), lit) * (1.0 + 0.8 * puff + 0.5 * relief) + crown * float3(0.7, 0.68, 0.63);
-    float gilt = saturate(smoothstep(-0.12, 0.62, facing + relief * 0.7) * lerp(0.35, 1.0, open) + puff * 0.55 - 0.03) * smoothstep(-0.07, 0.01, sun.y);
+    float gilt = FloorGilt(form) * smoothstep(-0.07, 0.01, sun.y);
     float3 shade = lerp(float3(0.045, 0.04, 0.065), float3(0.1, 0.085, 0.125), saturate(high + puff * 0.8));
     float3 ember = lerp(float3(1.06, 0.93, 0.83), 1.0, smoothstep(0.02, 0.11, sun.y));
     float3 low = FloorSteps(shade, float3(0.27, 0.18, 0.13) * ember, float3(0.8, 0.53, 0.27) * ember, gilt) * (1.0 + 0.7 * puff + 0.6 * relief);

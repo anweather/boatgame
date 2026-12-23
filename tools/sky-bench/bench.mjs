@@ -3,7 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, statSync, copyFileSync, linkSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { looksOf, passProgram, countedMarch, countedTrace, camera, cameraPush, uniformBlock, toneNumbers, linearToRgb, png, horizonRow } from './lib.mjs';
+import { capOnScreen, looksOf, passProgram, countedMarch, countedTrace, camera, cameraPush, uniformBlock, toneNumbers, linearToRgb, png, horizonRow } from './lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
@@ -69,6 +69,7 @@ const programs = [
   ['wander', 'CloudPass.shader', 6],
   ['warp', 'CloudPass.shader', 7],
   ['push', 'CloudPass.shader', 8],
+  ['cap', 'PeakCap.shader', 0],
 ];
 
 export function compile(t, into = build, { defines = [], count = false, reuse = false, more = [] } = {}) {
@@ -81,22 +82,26 @@ export function compile(t, into = build, { defines = [], count = false, reuse = 
     mkdirSync(counting, { recursive: true });
     writeFileSync(join(counting, 'SkyCommon.hlsl'), countedMarch(readFileSync(join(shaders, 'SkyCommon.hlsl'), 'utf8')));
   }
+  const older = (name) => (name === 'cap' ? ['-HV', '2018'] : []);
   const given = [...defines.flatMap((d) => ['-D', `${d}=1`]), ...(count ? ['-D', 'BENCH_COUNT=1', '-I', counting] : [])];
-  const dxc = (src, stage, entry, out) =>
-    run(t.dxc, ['-spirv', '-fspv-entrypoint-name=main', '-T', `${stage}_6_0`, '-E', entry, ...given, '-I', include, '-I', shaders, src, '-Fo', out], t.env);
+  const dxc = (src, stage, entry, out, more = []) =>
+    run(t.dxc, [...more, '-spirv', '-fspv-entrypoint-name=main', '-T', `${stage}_6_0`, '-E', entry, ...given, '-I', include, '-I', shaders, src, '-Fo', out], t.env);
   const reflects = {};
   for (const [name, file, index] of [...programs, ...more]) {
     if (index >= readFileSync(join(shaders, file), 'utf8').split('HLSLPROGRAM').length - 1) continue;
     const p = passProgram(readFileSync(join(shaders, file), 'utf8'), index);
     const src = join(into, `${name}-pass.hlsl`);
     writeFileSync(src, count && name === 'trace' ? countedTrace(p.text) : p.text);
-    dxc(src, 'ps', p.fragment, join(into, `${name}.frag.spv`));
-    if (name !== 'sky' && name !== 'table') dxc(src, 'vs', p.vertex, join(into, `${name}.vert.spv`));
+    dxc(src, 'ps', p.fragment, join(into, `${name}.frag.spv`), older(name));
+    if (name === 'cap') writeFileSync(src, capOnScreen(p.text));
+    if (name !== 'sky' && name !== 'table') dxc(src, 'vs', p.vertex, join(into, `${name}.vert.spv`), older(name));
     reflects[name] = JSON.parse(run(t.cross, [join(into, `${name}.frag.spv`), '--reflect'], t.env));
   }
   dxc(join(here, 'camera.hlsl'), 'vs', 'BenchVert', join(into, 'camera.vert.spv'));
   dxc(join(here, 'over.hlsl'), 'ps', 'BenchOver', join(into, 'over.frag.spv'));
   reflects.over = JSON.parse(run(t.cross, [join(into, 'over.frag.spv'), '--reflect'], t.env));
+  dxc(join(here, 'cap.hlsl'), 'ps', 'BenchCapOver', join(into, 'capover.frag.spv'));
+  reflects.capover = JSON.parse(run(t.cross, [join(into, 'capover.frag.spv'), '--reflect'], t.env));
   hostBuilt(t);
   writeFileSync(kept, JSON.stringify(reflects));
   return reflects;
@@ -183,12 +188,11 @@ export class Sequence {
         this.lines.push(`image ${image.binding} ${this.known.has(image.name) ? image.name : 'black'}`);
         continue;
       }
-      const sampler = reflect.separate_samplers.find((s) => s.name === `sampler${image.name}`) ?? reflect.separate_samplers[0];
+      const sampler = (reflect.separate_samplers ?? []).find((s) => s.name === `sampler${image.name}`) ?? reflect.separate_samplers?.[0];
       const name = images[image.name] ?? (this.known.has(image.name) ? image.name : null);
-      if (!name) {
-        this.missing.add(image.name);
-        this.lines.push(`bind ${image.binding} ${sampler.binding} ${blackOf(image)}`);
-      } else this.lines.push(`bind ${image.binding} ${sampler.binding} ${name}`);
+      if (!name) this.missing.add(image.name);
+      const seen = name ?? blackOf(image);
+      this.lines.push(sampler ? `bind ${image.binding} ${sampler.binding} ${seen}` : `image ${image.binding} ${seen}`);
     }
   }
 
@@ -333,6 +337,15 @@ export function cloudsLaidOver(seq, reflects, { g, clouds }, cam, width, height,
   return 'laid';
 }
 
+export function capLaidOver(seq, reflects, g, cam, width, height, under) {
+  if (!(g({})._CloudFluff?.[0] > 0) || !g({})._PeakCap || !reflects.cap) return under;
+  seq.target('cap', width, height);
+  seq.pass('cap', reflects.cap, { vert: 'cap.vert.spv', globals: g({}), outputs: ['cap'], images: {} });
+  seq.target('capped', width, height);
+  seq.pass('capover', reflects.capover, { vert: 'camera.vert.spv', globals: g({}), push: cameraPush(cam), outputs: ['capped'], images: { _BenchSky: under, _BenchCap: 'cap' } });
+  return 'capped';
+}
+
 function facing(view, given, fromDump) {
   if (fromDump) {
     const [fx, fy, fz] = given.made.forward;
@@ -392,7 +405,7 @@ export function draw(args) {
     return { ...counted(seq.read('counted.f32')), here: given.here };
   }
   const { g, clouds } = drawnSky;
-  const seen = cloudsLaidOver(seq, reflects, drawnSky, cam, width, height);
+  const seen = capLaidOver(seq, reflects, g, cam, width, height, cloudsLaidOver(seq, reflects, drawnSky, cam, width, height));
   seq.target('toned', width, height);
   seq.pass('tone', reflects.tone, { vert: 'tone.vert.spv', globals: g({}), outputs: ['toned'], images: { _BlitTexture: seen } });
   seq.lines.push('save toned toned.f32');

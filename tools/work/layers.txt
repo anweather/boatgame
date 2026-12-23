@@ -290,6 +290,7 @@ Scripts/Sky/Shaders/HeapsDensity.hlsl        sky
 Scripts/Sky/Shaders/MoonSilver.hlsl          sky
 Scripts/Sky/Shaders/OvercastFloor.hlsl       sky
 Scripts/Sky/Shaders/PlainHeaps.hlsl          sky
+Scripts/Sky/Shaders/SilverCurve.hlsl         sky
 Scripts/Sky/Shaders/SkyLooks.hlsl            sky
 Scripts/Sky/Shaders/ToneCurve.shader         shared
 Scripts/Sea/Shaders/SmallWaves.compute       near

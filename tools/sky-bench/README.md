@@ -14,7 +14,7 @@ What is the game's own, included or read and never copied:
 | the tone curve | `Sky/Shaders/ToneCurve.shader`, its knee and spread read from `Sky/ToneCurve.cs` |
 | the heaps' two wide fields (with `_CloudFluff` on) | `CloudPass.shader`'s Fields and Wander passes, drawn first, as `CloudFields.Make` does |
 | the noise volumes and footprints | `CloudNoise` (core), mips made by halving as Unity's `Apply(true)` does |
-| the combed cirrus's drawings (`--set _CirrusCombed=1`) | `CirrusWisps`, `CirrusFalls` (core), read with 8 times anisotropy as `CirrusCombed` asks |
+| the combed cirrus's drawings (`--looks cirrus-combed`) | `CirrusWisps` (core), its slices as a texture array read with 8 times anisotropy as `CirrusCombed` asks |
 | the air's two tables | `Atmosphere` (core), rounded to half floats as `AtmosphereTables` keeps them |
 | the weather map, its sheets and ceilings | `WeatherCells.Now` and `At`, `WeatherMapBake` (core) for the seed at the eye, `Sky.MapSize` round it |
 | the sun's way, the sky's light on the clouds, the deepening, the drift, the cirrus's grid, the islands' clouds | `Sky.SunDirection`, `Atmosphere.Sky`, `SkyDeep`, `CirrusGrid`, `WeatherCells.Steering`, `IslandsSeen`, `Sky.LandCloudsNearest` (core) |
@@ -33,8 +33,7 @@ What stands in, and why:
 
 What only a running game knows is set by hand from the view (`--hour`, `--x`, `--z`, `--eye`, `--seed`, `--world`)
 or left at zero, and `draw` names every global left at zero. For a fair day those are right at zero but for
-`_WorldShape` (the world's radius: zero draws the earth's), `_Air` (the haze's thickness) and `_RaysFaded`; at night
-the moon and stars (`_Night`, `_Moon*`, `_Star*`) are not set. A dump from the game closes that gap (below).
+`_Air` (the haze's thickness) and `_RaysFaded`. A dump from the game closes that gap (below).
 
 ## Setting up a machine (Ubuntu 24.04)
 
@@ -55,7 +54,7 @@ node tools/sky-bench/bench.mjs draw --out sky.png --hour 11 --x 455.7 --z 372.2 
 node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/ --name sky-overhead [--horizon 0.5]
 ```
 
-- `draw`: `--yaw` degrees from north, or `sun`; `--pitch` up; `--fov` the vertical field of view; `--size 1280x720`;
+- `draw`: `--yaw` degrees from north, or `sun`, `moon`, `moon+90`; `--pitch` up; `--fov` the vertical field of view; `--size 1280x720`;
   `--frames 48` of the cloud pass; `--direct` marches the clouds in the skybox itself instead (the path the game takes for
   a camera the cloud pass does not run for, step 0.35: grainy); `--set _Name=a,b,c` sets any global, after everything
   else (how a look is tried); `--inputs <folder>` reads a dump instead of making the inputs. Beside the PNG, a `.json`
@@ -66,11 +65,12 @@ node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/
 - With `_CloudSea` set and the eye over the clouds' base, the kept clouds are laid over the picture under the horizon too (`over.hlsl`, standing in for
   `CloudPass.shader`'s Over pass, with no depth). `--mask` writes `<out>.mask.png`, how much of each pixel the clouds hide. `--compiled` takes the
   shaders as last compiled and `--run <name>` a run folder of its own, so several can draw at once.
-- `--looks cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow`: the looks turned on by the game's own plain code (`CloudGold.Shown` and the
+- `--looks all`, or `cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow,moon-silver` (the sea bench adds its own three): the looks turned on by the game's own plain code (`CloudGold.Shown` and the like, for the true sun of the picture), with the ceilings the fluff asks for, in place of a `--set` for each.
+- With `cloud-fluff` on and the eye within 9 km of the forest island (`skyinputs.dll forest 0` prints where its top is), its peak's soft cap is drawn too (`PeakCap.shader`, put on the screen by `cap.hlsl`), with no peak under it and no overcast's shade on it.
   like, for the sun of the picture), with the ceilings the fluff asks for, in place of a `--set` for each.
-- `--month 0.03` (0 a full moon to 1 the next) sets the night's sky as `Sky.NightSky` does: the moon and its light, the small moon, the stars and the night's glow; without it none is set, by night too.
+- `--month 0.03` (0 a full moon to 1 the next) holds the month; without it the moon is where the world's days put it. The moon and its light, the small moon, the stars and the night's glow are set as `Sky.NightSky` does.
 - `--count` draws no picture: one frame's trace, and for each of its rays the steps of the march, how many of them looked at the cloud's density, and the texture reads (`countedMarch` and `countedTrace` in `lib.mjs` put the counters into a copy of the shader), as JSON: mean, 99th percentile and worst.
-- `--line` draws no picture: the far haze's ring (`CloudPass.shader`'s Line pass), the colour of its 256 bearings as JSON, their marches averaged as `FarHaze` does.
+- `--line` draws no picture: the far haze's ring (`CloudPass.shader`'s Line pass), the colour of its 256 bearings as JSON, their marches averaged as `FarHaze` does. Every picture draws that ring first and hazes by it, as the game does; `--flat-haze` hazes by the air's mean colour alone.
 - `--light` draws the clouds as `CloudsLight.cs` asks (`-clouds-light`); give it `--frames 128`, it gathers slower. `light.mjs take <folder> -- --light --frames 128` does so for every view.
 - `--define NAME` compiles with a keyword on. `draw` takes the looks' own (`SkyLooks.Drawn`) from the inputs; a look given by `--set`, or a dump, is drawn by `SKY_MIXED`, which leaves none out.
 - `SKY_BENCH_SHADERS` names another checkout's `Sky/Shaders`, `SKY_BENCH_INPUTS` a folder of inputs several builds share.

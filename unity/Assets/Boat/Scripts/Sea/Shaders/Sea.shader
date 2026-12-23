@@ -47,6 +47,7 @@ Shader "Boat/Sea"
             #include "../../Air/Shaders/CloudShadow.hlsl"
             #include "Underwater.hlsl"
             #include "../../Sky/Shaders/StarField.hlsl"
+            #include "../../Sky/Shaders/SilverCurve.hlsl"
             #include "FoamStreaks.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
             #include "../../World/Shaders/LowSun.hlsl"
@@ -294,6 +295,8 @@ Shader "Boat/Sea"
                 float2 off = p.xz - _SeaFlashAt.xy;
                 return half3(0.72, 0.82, 1.0) * (_SeaFlashAt.z * exp(-dot(off, off) / (_SeaFlashAt.w * _SeaFlashAt.w)));
             }
+
+            float _MoonSilver;
 
             #include "SeaNear.hlsl"
             #include "SeaFar.hlsl"
@@ -562,6 +565,7 @@ Shader "Boat/Sea"
                 half3 glinted = glint * min(lerp(4.0, 11.0, wideness) * facets * seenBoth * (0.02 + 0.98 * pow(1.0 - lh, 5.0)) * nl, 60.0) * direct;
                 [branch] if (blue > 0.0) color = lerp(color + glinted, BlueGlint(color, glinted * BlueFacets(nh, mss, v.y), sun, dot(n, v), light.direction.y), blue);
                 else color += glinted;
+                [branch] if (_MoonSilver > 0.0) color = SilverTinted(color, saturate(_MoonSilver));
 
                 for (int f = 0; f < 4; f++)
                 {
@@ -654,6 +658,7 @@ Shader "Boat/Sea"
                     }
                     half3 tornLight = SampleSH(half3(0, 1, 0)) * lerp(1.7 * sqrt(shade), 1.0, night)
                         + sun * 0.5 * lerp(1.0, clamp(dot(n, light.direction) / max(light.direction.y, 0.15), 0.3, 1.5), 0.7) + flash;
+                    [branch] if (_MoonSilver > 0.0) tornLight = SilverTinted(tornLight, saturate(_MoonSilver));
                     color = lerp(color, TornFoam(still, stillDx, stillDy, laidThere, tornLight, color), _FoamTorn.x);
                     glowTorn = GlowTorn(laidThere.y, laidThere.w);
                 }
@@ -684,7 +689,9 @@ Shader "Boat/Sea"
                 float pooled = WhirlpoolFoam(p.xz, nearer, pull.xy * 1.6 + tug.xy * 0.35, (pull.z - 0.5) * 0.9 + (tug.z - 0.5) * 0.4, throat);
                 color *= 1.0 - 0.55 * throat;
                 foam = max(foam, pooled);
-                color = lerp(color, _Foam.rgb * (SampleSH(half3(0, 1, 0)) * lerp(1.7 * sqrt(shade), 1.0, night) + sun * 0.5 + flash), foam);
+                half3 foamLight = SampleSH(half3(0, 1, 0)) * lerp(1.7 * sqrt(shade), 1.0, night) + sun * 0.5 + flash;
+                [branch] if (_MoonSilver > 0.0) foamLight = SilverTinted(foamLight, saturate(_MoonSilver));
+                color = lerp(color, _Foam.rgb * foamLight, foam);
 
                 float glowSurf = max(max(breaker * saturate(1.2 - 1.6 * max(lerp(behindA, behindB, _SeaSurf.z), 0.0)), washFoam * rising), 0.8 * breaking
                     * saturate((crest - 0.7) * 4.0)) * _SeaBedShown;

@@ -10,8 +10,8 @@ import { FaceSide, ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, faces, foam
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
 const scripts = join(root, 'unity/Assets/Boat/Scripts');
-const build = join(here, 'build');
-const seaShaders = join(scripts, 'Sea/Shaders'), skyShaders = join(scripts, 'Sky/Shaders');
+const build = process.env.SEA_BENCH_BUILD ?? join(here, 'build');
+const seaShaders = process.env.SEA_BENCH_SHADERS ?? join(scripts, 'Sea/Shaders'), skyShaders = join(scripts, 'Sky/Shaders');
 const material = join(root, 'unity/Assets/Boat/Materials/Sea.mat');
 
 const newest = (folder, kind) => readdirSync(folder, { withFileTypes: true }).reduce((most, f) => {
@@ -60,6 +60,7 @@ function compiled(t, keyword) {
   dxc(join(out, 'wake-pass.hlsl'), 'ps', wake.fragment, 'wake.frag.spv');
   reflects.wake = reflect('wake.frag.spv');
   for (const [name, file, entry] of kernels) {
+    if (!new RegExp(`#pragma kernel ${entry}\\b`).test(readFileSync(join(seaShaders, file), 'utf8'))) continue;
     dxc(join(seaShaders, file), 'cs', entry, `${name}.comp.spv`, file === 'SeaFoam.compute' ? ['-fspv-use-unknown-image-format'] : []);
     reflects[name] = reflect(`${name}.comp.spv`);
   }
@@ -111,10 +112,10 @@ class Steps extends Sequence {
 const vec4Picture = (width, height, data) => ({ dims: 2, width, height, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', data });
 
 function seaInputs(t, v, folder, skyFolder) {
-  const dll = join(build, 'seainputs/seainputs.dll');
+  const plain = join(here, 'build/seainputs'), dll = join(plain, 'seainputs.dll');
   const since = Math.max(newest(join(here, 'Inputs'), codeFile), newest(join(here, '../sky-bench/Inputs'), codeFile), newest(scripts, codeFile), newest(join(root, 'core/World'), codeFile));
   if (!existsSync(dll) || statSync(dll).mtimeMs < since) {
-    run(t.dotnet, ['build', join(here, 'Inputs'), '-c', 'Release', '-o', join(build, 'seainputs')], t.env);
+    run(t.dotnet, ['build', join(here, 'Inputs'), '-c', 'Release', '-o', plain], t.env);
     writeFileSync(dll, readFileSync(dll));
   }
   const given = { sky: skyFolder, material, seed: v.seed, world: v.world, hour: v.hour, x: v.x, z: v.z, eye: v.eye, yaw: v.yaw, weather: v.weather, foam: v.foam, ...v.more };

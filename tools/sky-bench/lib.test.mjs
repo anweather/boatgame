@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
-import { passProgram, camera, cameraPush, uniformBlock, toneNumbers, srgb, png, linearToRgb, horizonRow } from './lib.mjs';
+import { camera, cameraPush, capOnScreen, horizonRow, linearToRgb, looksOf, passProgram, png, seaLooks, skyLooks, srgb, toneNumbers, uniformBlock } from './lib.mjs';
 import { dumpCode } from './dumper/dump.mjs';
 
 const shaders = new URL('../../unity/Assets/Boat/Scripts/Sky/Shaders/', import.meta.url);
@@ -96,4 +96,18 @@ test('the dumper\'s code names the folder and every global and texture the passe
   for (const n of ['_SunDirection', '_CloudRegion', '_SkyTable', '_CloudShape', '_FarHaze']) assert.ok(code.includes(n), n);
   assert.match(names, /^global _FarHaze vec4 256$/m);
   assert.match(names, /^texture _CloudShape 3d$/m);
+});
+
+test('all names every look of the sky and the sea, a name is held to them, and the sky is given only its own', () => {
+  assert.deepEqual(looksOf('all'), { sky: skyLooks.join(','), sea: seaLooks });
+  assert.deepEqual(looksOf('sea-blue,cloud-gold'), { sky: 'cloud-gold', sea: ['sea-blue'] });
+  assert.deepEqual(looksOf(''), { sky: '', sea: [] });
+  assert.throws(() => looksOf('fluff'), /no look fluff/);
+});
+
+test("the peak's cap is put on the whole screen by its own shader's text, and a changed shader says so", () => {
+  const cap = capOnScreen(passProgram(readFileSync(new URL('PeakCap.shader', shaders), 'utf8')).text);
+  assert.match(cap, /Varyings Vert\(uint corner : SV_VertexID\)/);
+  assert.doesNotMatch(cap, /positionOS/);
+  assert.throws(() => capOnScreen('nothing of it'), /no longer finds the cap's box/);
 });
