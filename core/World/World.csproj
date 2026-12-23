@@ -425,6 +425,13 @@
     <Compile Include="$(Game)Sound/DeedRecipes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/WorldRecipes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/AskedRecipes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/OldSong.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/SungVoice.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/Echoes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/SongPlayers.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/SongRecipes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/StormHeard.cs" Link="Game/%(Filename)%(Extension)" />
+
     <Compile Include="$(Game)Sky/ThunderSound.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/BoatPace.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/CityNames.cs" Link="Game/%(Filename)%(Extension)" />
