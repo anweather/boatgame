@@ -991,7 +991,7 @@ The user (2026-11-30): "I could never get the sails up". `docs/design/adr/0052-c
   the view has arrows up, down, left and right (`Marks.Keys(mark, design)`, 3); before, it showed only left and right,
   and nothing told a player that forward set the sail.
 - **The navigator's place:** `ShipPlan.Navigator`, on the wheel deck by the chart table (`ShipPlan.ChartTable`, where
-  `ChartSheet` stands the ship's lectern), one of the wheel deck's places. The chart drawn ends her track with an
+  `ChartSheet` stands the ship's lectern), one of the wheel deck's places. The chart drawn ends the track of the boat its holder is on with an
   arrowhead the way she goes (`ChartDrawing.WayGoing`), so the navigator reads where she is and which way. A role a
   second player takes by standing there; what more it knows is P7's to find on paper.
 - **Checks:** `WheelOrdersTests` (core): `OnlyTheHelmSailsHerTheLinesAreNoPlayersPlaceAndEveryBoatHasAnOarPlace`,

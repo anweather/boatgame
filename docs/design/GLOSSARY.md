@@ -812,6 +812,11 @@ and the sailing word follows once in brackets.
   **name is learned** (H12) when heard from a person, read on a sign, or its settlement visited; an island seen from
   afar, or landed on with nobody to name it, is drawn nameless.
 
+**Track** (on the chart)
+: The red line of the way a boat has sailed with someone aboard (#1665, `ChartTrack`): one a boat, told apart by her
+  stroke and her small picture at its end; one who is aboard no boat leaves footprints of their own. A **leg** is a
+  stretch of it drawn without lifting the pen. The arrow at an end is the way of whoever holds the chart. Not a storm track.
+
 **Chart's span** and its **redrawing**
 : How much of the world the chart's cloth shows (H10, H12, `ChartSpan`): a whole number of **steps** across, each twice
   the last, the first a few of the home island's lengths. When what is known outgrows the cloth it is **redrawn**: each

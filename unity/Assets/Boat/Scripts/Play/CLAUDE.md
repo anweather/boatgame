@@ -67,7 +67,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   `FramePhases` is the core's half (the frame's phases timed from ticks given it); `FramePhasesHooked.cs` hooks it
   into the player loop and reads `GameClock.Ticks`. `HurryWatch` (from `Hurrying`): the weather's signs ahead, a
   break told once, the wind's direction, the HURRY and PASSING lines. `CrewChartFeed` (from `CrewChart`): how far
-  the eyes see, the slowest boat, ashore, a landing, the village visited. `ChartSheetPlan` (from `ChartSheet`): the
+  the eyes see, the slowest boat, ashore, a landing, the village visited, whose way the arrow shows, the boat an old save's track was of. `ChartSheetPlan` (from `ChartSheet`): the
   picture's rows turned, the daylight on the sheet, the village's lectern, a sheet looked at. `ChafedSheetsShown`
   (from `ChafedSheets`): a frayed sheet's strands and a parted one flogging. `TrailedLinePlan` (from
   `TrailedLines`): a line's place by its name, its coil, its float bobbing, the BITE lines. `HelmKeys` (from `Helm`)

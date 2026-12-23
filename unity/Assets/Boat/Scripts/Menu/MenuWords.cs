@@ -1,4 +1,4 @@
-// What the menu says that changes with what the player does: the join code screen's title, hint and middle word, why a friend's game has no Save, the Play together page's Join row, the Keys page for keys and mouse or for a pad, and each setting's value as the Settings page shows it.
+// What the menu says that changes with what the player does: the join code screen's title, hint and middle word, why a friend's game has no Save, where the log says a crew mate was saved, the Play together page's Join row, the Keys page for keys and mouse or for a pad, and each setting's value as the Settings page shows it.
 public static class MenuWords
 {
     public const string CodeTitle = "Your friend's join code";
@@ -31,6 +31,9 @@ public static class MenuWords
     }
 
     public static string NoteKept(string where) => $"Playtest note  <b>F10</b>{where}: a picture and a line, kept in the notes folder beside your saves";
+
+    public static string WhereSaved(bool aboard, bool onShip, int ownRaft) =>
+        !aboard ? ", ashore" : onShip ? ", aboard the ship" : ownRaft >= 0 ? $", aboard own raft {ownRaft + 1}" : ", aboard";
 
     public static string Keys(bool byPad) => byPad
         ? "Move  <b>left stick</b>      Look  <b>right stick</b>\n" +

@@ -183,11 +183,12 @@ public partial class PauseMenu
                     BesideMe(o);
                     continue;
                 }
-                Debug.Log($"LOAD crew {o.CrewId}: put back where {at.id} was saved{(at.aboard ? at.onShip ? ", aboard the ship" : at.ownRaft >= 0 ? $", aboard own raft {at.ownRaft + 1}" : ", aboard" : ", ashore")}");
+                Debug.Log($"LOAD crew {o.CrewId}: put back where {at.id} was saved{MenuWords.WhereSaved(at.aboard, at.onShip, at.ownRaft)}");
                 var on = at.onShip && OwnRafts.Instance != null && OwnRafts.Instance.ship != null && !OwnRafts.Instance.ship.Stowed ? OwnRafts.Instance.ship : at.ownRaft >= 0 && OwnRafts.Instance != null ? OwnRafts.Instance.Laid(at.ownRaft) : BoatOf(at.boat) ?? raft;
                 o.PutBack(at.aboard ? on : null, at.aboard ? at.feet : at.standing, at.yaw);
             }
         }
+        CrewChart.GiveTheOldTrack();
         loading = false;
     }
 }
