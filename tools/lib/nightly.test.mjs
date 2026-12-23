@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { nightOf, gitChanges, benchRows, benchDrops, lineDrops, goldenHeadline, report, summaryLine, nightData, failures, checksOf, bisectPlan, bisectHtml, waitedForLock, listedGuards, editorsOf, lineFault, desktopHolder } from './nightly.mjs';
+import { nightOf, gitChanges, benchRows, benchDrops, lineDrops, goldenHeadline, report, summaryLine, nightData, failures, didNotRun, checksOf, bisectPlan, bisectHtml, listedGuards, editorsOf, lineFault, desktopHolder } from './nightly.mjs';
+import { waitedForLock } from './nightstages.mjs';
 import { cmdFile } from '../make/nightly-install.mjs';
 
 test("a night's name is its date, with the time when that date has a report already", () => {
@@ -41,7 +42,7 @@ test('the report: failures first, films beside last night, a summary line', () =
   assert.match(r.html, /1 errors of ours in the logs/);
   assert.ok(r.html.indexOf('What failed') < r.html.indexOf('Guards'));
   const line = summaryLine(r.night, out);
-  assert.match(line, /^- 2026-11-23 at abcdef1, 80 min: \d+ failures; guards 1\/2 \(failed: body\)/);
+  assert.match(line, /^- 2026-11-23 at abcdef1, 80 min: 3 passed, 3 failed \(guard body, net moored, errors in the logs\), 0 did not run; guards 1\/2 \(failed: body\)/);
 });
 
 test("the scheduler's command file carries the PATH and appends to the log", () => {
@@ -82,7 +83,7 @@ test('after a batch: each check that fails is bisected from where it last passed
     guards: [{ name: 'tied', pass: false, editor: true }, { name: 'arrive', pass: true, build: true }, { name: 'walk', pass: false, editor: true }],
     golden: [{ name: 'dock', pass: true }],
     net: { plain: 0, 'plain-three': 1 },
-    drops: [], unmeasured: [],
+    drops: [], unmeasured: [], stops: [], errors: [], bench: {},
   };
   const checks = checksOf(n);
   assert.deepEqual(checks.filter((c) => !c.pass).map((c) => c.name), ['planted faults', 'core long', 'tour twice', 'guard tied', 'guard walk', 'net plain-three']);
@@ -110,16 +111,14 @@ test('a run that left out two players and the frame rate says so, not that they 
   assert.match(line, /frame rate not measured/);
 });
 
-test('a step stopped at its deadline while waiting for the graphics lock is reported waited, not failed (T69)', () => {
+test('a step stopped at its deadline while waiting for the graphics lock did not run, and is not failed (T69, #1551)', () => {
   assert.equal(waitedForLock('graphics lock: waiting for C:/x (views.mjs, pid 4) since 10:00:00\n(stopped after 8 min)'), true);
   assert.equal(waitedForLock('graphics lock: waiting for C:/x (views.mjs, pid 4) since 10:00:00\ngraphics lock: taken at 10:03:00\n(stopped after 8 min)'), false);
   assert.equal(waitedForLock('graphics lock: waiting for C:/x (views.mjs, pid 4) since 10:00:00\ngraphics lock: taken at 10:03:00\nexit'), false);
-  const n = { night: 'n', tip: 'abcdef0', minutes: 3, guards: [], golden: [], net: { plain: 'waited', hands: 0 }, bench: {}, drops: [], unmeasured: [], errors: [], stops: [], steps: { tour: { code: 1, waited: true }, 'net-plain': { code: 1, waited: true }, 'net-hands': { code: 0 } }, lines: null };
-  const f = failures(n);
-  assert.ok(f.includes('step tour waited for the graphics lock past its deadline, not run'));
-  assert.ok(f.includes('two players, plain: waited for the graphics lock past its deadline, not run'));
-  assert.ok(!f.some((l) => /ended|did not agree/.test(l)));
-  assert.match(summaryLine(n, 'out'), /two players waited for the lock/);
+  const n = { night: 'n', tip: 'abcdef0', minutes: 3, guards: [], golden: [], net: { plain: 'did not run', hands: 0 }, bench: {}, drops: [], unmeasured: [], errors: [], stops: [], steps: { tour: { code: 1, notRun: 'waited for the graphics lock past its deadline' }, 'net-plain': { code: 1, notRun: 'waited for the graphics lock past its deadline' }, 'net-hands': { code: 0 } }, lines: null };
+  assert.deepEqual(failures(n), []);
+  assert.deepEqual(didNotRun(n), ['tour: waited for the graphics lock past its deadline', 'net plain: waited for the graphics lock past its deadline']);
+  assert.match(summaryLine(n, 'out'), /two players agree in hands, plain did not run/);
   assert.deepEqual(checksOf(n).map((c) => c.name), ['net hands']);
 });
 
@@ -153,24 +152,24 @@ test('the desktop lock: a holder written in desktop-lock.txt keeps the nightly o
   assert.equal(desktopHolder('\r\n  \r\n'), null);
 });
 
-test('guards stopped at their deadline: those never run named and counted, not "1 failures" (#1391)', () => {
+test('guards stopped at their deadline: those never run named and counted apart from the failures (#1391, #1551)', () => {
   const home = mkdtempSync(path.join(tmpdir(), 'nightly-'));
   const last = path.join(home, 'last'), out = path.join(home, 'out');
   for (const d of [last, out]) mkdirSync(path.join(d, 'guards'), { recursive: true });
   const names = ['body', 'walk', 'far', 'dock', 'dry', 'arrive'];
   writeFileSync(path.join(last, 'guards', 'guards.json'), JSON.stringify({ results: names.map((name) => ({ name, pass: true, value: 0 })) }));
   writeFileSync(path.join(out, 'guards', 'guards.json'), JSON.stringify({ results: [{ name: 'body', pass: true, value: 0 }, { name: 'walk', pass: false, value: 0.5 }] }));
-  const steps = { guards: { code: 1, minutes: 50, text: 'FAIL walk\n(stopped after 50 min)' } };
+  const steps = { guards: { code: 1, minutes: 50, text: 'FAIL walk\n(stopped after 50 min)', notRun: 'stopped at its deadline of 50 min, before it ended' } };
   const n = nightData({ out, before: last, night: 'n', tip: 'abcdef1234', steps, minutes: 60 });
   const f = failures(n);
-  assert.ok(f.includes('4 guards NOT run: the guards step was stopped at its deadline after 2 (far, dock, dry, arrive)'), f.join('\n'));
-  assert.equal(f.filter((l) => /^guard /.test(l)).length, 1);
-  assert.match(summaryLine(n, out), /: 2 failures; guards 1\/6 \(failed: walk; NOT run: 4\)/);
+  assert.deepEqual(didNotRun(n), ['4 guards (far, dock, dry, arrive): stopped at its deadline of 50 min, before it ended']);
+  assert.deepEqual(f, ['guard walk, broken since last night: 0.5']);
+  assert.match(summaryLine(n, out), /: 2 passed, 1 failed \(guard walk\), 4 did not run \(.*\); guards 1\/6 \(failed: walk; did not run: 4\)/);
   assert.deepEqual(checksOf(n).map((c) => c.name), ['guard body', 'guard walk']);
   const r = report({ out, before: last, night: 'n', tip: 'abcdef1234', commits: '', steps, minutes: 60 });
-  assert.match(r.html, /NOT RUN<\/td><td>far/);
+  assert.match(r.html, /DID NOT RUN<\/td><td>far/);
   const asked = nightData({ out, before: null, night: 'n', tip: 'abcdef1234', steps: { guards: { code: 1, minutes: 9 } }, minutes: 10, asked: ['body', 'walk', 'errors'] });
-  assert.ok(failures(asked).includes('1 guards NOT run: the guards step ended 1 after 2 (errors)'));
+  assert.deepEqual(didNotRun(asked), ['guard errors: the guards step ended 1 before it']);
   const ranAll = nightData({ out, before: last, night: 'n', tip: 'abcdef1234', steps: { guards: { code: 1, minutes: 9 } }, minutes: 10, asked: ['body', 'walk'] });
   assert.deepEqual(failures(ranAll), ['guard walk, broken since last night: 0.5']);
   const named = nightData({ out, before: last, night: 'n', tip: 'abcdef1234', steps: { guards: { code: 0, minutes: 9 } }, minutes: 10 });
@@ -181,7 +180,7 @@ test('golden views whose compare failed with no compare.json is a failure and a 
   const out = mkdtempSync(path.join(tmpdir(), 'night-'));
   const n = nightData({ out, before: null, night: 'n', tip: 'abcdef1234', steps: { goldenTake: { code: 0, minutes: 2 }, golden: { code: 1, minutes: 1 } }, minutes: 5 });
   assert.deepEqual(failures(n), ['golden views NOT compared: the compare step ended 1 with no results']);
-  assert.match(summaryLine(n, out), /: 1 failures; .*golden views NOT compared/);
+  assert.match(summaryLine(n, out), /: 0 passed, 1 failed \(golden\), .*golden views NOT compared/);
   assert.deepEqual(checksOf(n).filter((c) => c.name === 'golden').map((c) => c.pass), [false]);
   const skipped = nightData({ out, before: null, night: 'n', tip: 'abcdef1234', steps: {}, minutes: 5 });
   assert.deepEqual(failures(skipped), []);
