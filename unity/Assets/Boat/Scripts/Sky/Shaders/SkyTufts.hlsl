@@ -2,8 +2,8 @@
 static const float TuftBottom = 5000.0, TuftThick = 350.0, TuftGridPeriod = 360000.0;
 static const float TuftAlong = 480.0, TuftRow = 600.0, TuftStray = 0.45;
 static const float TuftSmallest = 90.0, TuftLargest = 430.0, TuftLonger = 1.15;
-static const float TuftClump = 5000.0, TuftGrain = 12000.0, TuftBow = 15000.0, TuftBowReach = 2400.0;
-static const float TuftWhole = 1.15, TuftTorn = 0.85, TuftFrayed = 0.9, TuftThin = 0.42, TuftPeak = 0.12, TuftBaseLit = 0.12, TuftTopLit = 0.8, TuftPatch = 40000.0, TuftPatchFrom = 0.44, TuftMelt = 0.35;
+static const float TuftClump = 5000.0, TuftGrain = 12000.0, TuftBow = 15000.0, TuftBowReach = 2400.0, TuftBand = 2000.0, TuftBandWander = 8000.0, TuftBanded = 0.85, TuftFull = 2.6, TuftFades = 5.0;
+static const float TuftWhole = 1.15, TuftTorn = 0.85, TuftFrayed = 0.9, TuftThin = 0.42, TuftPeak = 0.09, TuftBaseLit = 0.2, TuftTopLit = 1.0, TuftPatch = 40000.0, TuftPatchFrom = 0.44, TuftMelt = 0.35;
 
 float TuftHash(float2 p)
 {
@@ -23,7 +23,9 @@ float TuftNoise(float2 at, float size, float salt)
 float TuftField(float2 at, float up, float amount, out float thick)
 {
     at.y += (TuftNoise(at, TuftBow, 3.7) - 0.5) * 2.0 * TuftBowReach;
-    float clumped = smoothstep(0.25, 0.6, TuftNoise(at, TuftClump, 11.3)), grain = lerp(0.6, 1.15, TuftNoise(at, TuftGrain, 29.7));
+    float clumped = smoothstep(0.25, 0.6, TuftNoise(at, TuftClump, 11.3)), grain = lerp(0.65, 1.2, TuftNoise(at, TuftGrain, 29.7));
+    float band = 0.5 + 0.5 * sin(6.2831853 * (at.y / TuftBand + TuftNoise(at, TuftBandWander, 47.1) * 0.9));
+    float full = saturate(amount * TuftFull) * clumped * lerp(1.0, band, TuftBanded);
     float sum = 0.0, most = 0.0, weighed = 0.0;
     float2 cells = TuftGridPeriod / float2(TuftAlong, TuftRow);
     float row = floor(at.y / TuftRow);
@@ -37,14 +39,14 @@ float TuftField(float2 at, float up, float amount, out float thick)
             float cellAt = cell + c;
             float2 key = float2(cellAt - cells.x * floor(cellAt / cells.x), rowKey);
             float h = TuftHash(key + 0.37), k = TuftHash(key.yx + 19.1);
-            float chance = saturate(amount * 1.6) * lerp(0.2, 1.0, rowOwn) * clumped;
-            if (h >= chance) continue;
+            float here = saturate((full - h) * TuftFades);
+            if (here <= 0.0) continue;
             float big = frac(k * 97.1), size = lerp(TuftSmallest, TuftLargest, big * big) * grain;
             float2 stray = (float2(frac(k * 13.7), frac(k * 41.3)) - 0.5) * 2.0 * TuftStray;
             float2 off = float2((along - cellAt - 0.5 - stray.x) * TuftAlong / TuftLonger, (at.y / TuftRow - rowAt - 0.5 - stray.y) * TuftRow);
             float tall = saturate(size / TuftLargest * 1.2 + 0.25), foot = (1.0 - tall) * frac(k * 173.9);
             float rise = (up - foot) / tall - 0.3;
-            float v = saturate(1.0 - (dot(off, off) / (size * size) + (rise > 0.0 ? rise * rise * 2.0 : rise * rise * 11.0)) * 0.6);
+            float v = saturate(1.0 - (dot(off, off) / (size * size) + (rise > 0.0 ? rise * rise * 2.0 : rise * rise * 11.0)) * 0.6) * here;
             float own = lerp(0.35, 1.0, frac(k * 57.7));
             sum += v;
             most = max(most, v);
