@@ -591,6 +591,7 @@
     <GameModuleFile Include="$(Game)Land/VillagePatchesPlan.cs"                          Module="land" />
     <GameModuleFile Include="$(Game)Land/VillageStandInsPlan.cs"                         Module="land" />
     <GameModuleFile Include="$(Game)Land/WashUpPlan.cs"                                  Module="land" />
+    <GameModuleFile Include="$(Game)Life/AlarmFlock.cs"                                  Module="life" />
     <GameModuleFile Include="$(Game)Life/BirdDoing.cs"                                   Module="life" />
     <GameModuleFile Include="$(Game)Life/CaughtFish.cs"                                  Module="life" />
     <GameModuleFile Include="$(Game)Life/Colony.cs"                                      Module="life" />

@@ -16,6 +16,13 @@ and the sailing word follows once in brackets.
   thicker haze in dark and rain, a fog bank, a storm's murk, the far air's reach, and under the water the water itself.
   Made once a frame where the camera is, and the one source every haze is drawn from.
 
+**Alarm** (of a roost) and its **lap**
+: What a colony does while a hawk stoops on its roost (D14): every bird there goes up and settles again, about 23 s, the
+  sign that a hawk is there. Today each bird circles on a ring of its own, half of them one way and half the other. The
+  lap (experiment #1271, `AlarmFlock`, `-alarm-flock`, off by default) flies the whole roost as one flock instead: off
+  sideways on the side away from the hawk, once round over the island's seaward side and back, each bird keeping its
+  place among the others.
+
 **Anchor**
 : A stone on a rope tied to the boat's bow; a hand on the rope drops it and
   hauls it in. It holds best with three times the water's depth of rope out,

@@ -10,6 +10,7 @@ public static class CommandLine
     public static readonly CommandSwitch[] Switches =
     {
         new("-aboard", "land", "off"),
+        new("-alarm-flock", "life", "off: a roost up in alarm circles bird by bird, half one way and half the other", "#1271"),
         new("-bench", "measure", "off"),
         new("-bench-arrive", "measure", "unset: no arrival views"),
         new("-bench-city", "measure", "off"),
