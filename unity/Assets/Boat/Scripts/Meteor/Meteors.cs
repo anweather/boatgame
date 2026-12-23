@@ -243,6 +243,13 @@ public class Meteors : MonoBehaviour
 
     public int Freaks { get; private set; }
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
+    static void RunningKeptInTheSave()
+    {
+        FreakWaves.Running = Running;
+        FreakWaves.RaiseAgain = text => Debug.Log($"SAVE the rogue waves running read, {TakeRunning(text)} raised");
+    }
+
     public static string Running()
     {
         if (Instance == null) return "";
