@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { png, passProgram } from '../sky-bench/lib.mjs';
 import { box, capsule, fits, linear, materials, painting, readPng, seenFrom, seenFromSun, skyLight, stand, toSun, under, unit, workbench } from './lib.mjs';
 import { options, sceneOptions } from './bench.mjs';
+import { momentsOf } from './shower.mjs';
 
 const boat = fileURLToPath(new URL('../../unity/Assets/Boat', import.meta.url));
 const near = (a, b, by = 1e-6) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < by, `${a} against ${b}`));
@@ -115,4 +116,19 @@ test('a scene is asked for by its eye, what it looks at, its reach and its figur
   assert.throws(() => sceneOptions(['fjord-town', 'street', 'out', '--eye', '1,2,3', '--at', '4,5,6', '--figure', '7']), /usage/);
   assert.throws(() => sceneOptions(['fjord-town', 'street', 'out', '--eye', '1,2,3', '--at', '4,5,6', '--figure', '7,8,0,0,flying']), /the pose one of/);
   assert.throws(() => sceneOptions(['fjord-town', 'street', 'out', '--eye', '1,2,3', '--at', '4,5,6', '--hour', 'morning']), /dawn, noon, dusk/);
+});
+
+test('a shower comes on: each moment later, wetter and brighter lit than the one before, the drops at their own pace', () => {
+  const all = momentsOf({ seconds: 15, rate: 20, faster: 16, grows: 9, lit: 0.45, litTo: 1.5 });
+  assert.equal(all.length, 300);
+  all.slice(1).forEach((m, i) => assert.ok(m.clock > all[i].clock && m.rain >= all[i].rain && m.rained > all[i].rained && m.lit >= all[i].lit));
+  assert.ok(all[0].rain < 0.1 && all.at(-1).rain === 1 && all.at(-1).rained > 150);
+  near([all[20].clock], [1]);
+});
+
+test('a scene in the rain hands on whether it falls and its slant, and a wrong count is refused', () => {
+  const o = sceneOptions('cap-landing x out --eye 1,2,3 --at 4,5,6 --rain 0.7,2,-3 --rained 600,1 --figure 1,2,0,0,sack'.split(' '));
+  assert.equal(o.asked.rain, '1,2,-3');
+  assert.deepEqual(o.rain, [0.7, 2, -3]);
+  assert.throws(() => sceneOptions('cap-landing x out --eye 1,2,3 --at 4,5,6 --rain 1,2'.split(' ')), /--rain needs/);
 });

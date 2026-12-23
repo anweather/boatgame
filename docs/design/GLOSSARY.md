@@ -581,6 +581,11 @@ and the sailing word follows once in brackets.
   and split fish dry on), **cottages** with **lean-tos** (a store under a one-sided roof against a wall) and **privies**,
   walled **hay meadows** with **hay racks** (fences the cut hay is hung on to dry), and better houses on terraces up a
   **zig-zag path** (legs across the slope joined by hairpin turns).
+**A town in the rain** (#1110), its **stuffs**, **rain's roof**, **wet ground** and **wet mirror**
+: What rain does to a town, behind `-towns-in-the-rain` (`docs/design/studies/towns-in-the-rain/`). A **stuff** is what a look is to the rain (thatch, raw wood, stone, mushroom skin): how
+  porous, how smooth when wet (`WetStuff`). The **rain's roof** is the town's depth seen from the rain's side: what lies open to it. The **wet ground** is where water stands and
+  runs (`WetGround`). The **wet mirror** is the step that lays the picture upside down in puddles and wet ways.
+
 **The home village as made** (2026-12-23), its **flame tree**, **home light**, **canoe gate**, **sail walk**, **sail house**, **Net Lane**, **children's green** and **look-out**
 : The starting village drawn anew on its own plan (`IslandMaker/City/HomeVillage/`, ground key `home-village`; `docs/design/studies/home-village-made/`).
   The **flame tree** is the great scarlet-flowered tree over the fire, hung with gourd lamps, one for every crew at sea; the **home light** is the large lamp at

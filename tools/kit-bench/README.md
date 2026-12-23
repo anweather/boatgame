@@ -26,7 +26,7 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
   `node tools/kit-bench/bench.mjs scene fjord-town street out/ --eye 375.6,1.7,739 --at 373.6,2.9,800 --fov 62 --sun 34,150`.
 - A scene's air and light: `--zenith r,g,b` (the sky overhead; `--behind` is its horizon), `--haze metres`, `--lamps brightness` (the
   recipes' glows lit, with a soft bloom). An eye's `up` is from the ground, the water or a boardwalk (`SettlementPlan.decks`), whichever is highest.
-- A scene's people: `--figure x,z[,up[,turn[,pose]]]`, the pose one of `stand walk sit carry pole give child run swing swim mend`
+- A scene's people: `--figure x,z[,up[,turn[,pose]]]`, the pose one of `stand walk sit carry pole give child run swing swim mend sack splash`
   (`lib.mjs`, `poses`; a sitter's `up` is the deck's, its seat 0.45 m over it). `--lamp-light strength` lets the 48 lamps nearest the view
   light what stands within 16 m of them, with no shadows of their own: a night street can be judged, not its shadows.
 - `node tools/kit-bench/scenes.mjs <views.json> <folder> [--only name,name] [--size 960x540]` takes a study's whole set again, about 15 s a
@@ -37,6 +37,10 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
 - A scene's weather and hour: `--wet 0.8` darkens and shines the ground after rain; `--mist high,metres` lays mist low; `--sea r,g,b,r,g,b,metres` is the
   sea's colour shallow and deep and how far down it clears; `--hour morning|day|evening` picks the home village's people (`HomeVillageFolk`).
   The home village stands on the real grown island (`HomeIslandGround`), with its own palms.
+- A scene in the rain (#1110, `docs/design/studies/towns-in-the-rain/`): `--rain 1,2.6,1.4` (how hard now, and the wind that slants it: people take cover, rims drip), `--rained 600,1[,90,0.5,3]`
+  (seconds and strength of rain before, then dry seconds, sun, wind: `WetWeather` says how wet), `--clock`, `--lamp-air`, `--wet-lamps`. The wetting, puddles and mirror are the game's own includes; the drops, drips and steam (`rain.hlsl`) the bench's.
+- `node tools/kit-bench/shower.mjs <views.json> <folder> [--part 1/12] [--join]`: a view under `showers` as a film of a shower coming on, about 1.5 s a frame.
+- A scene's meshes are kept in `build/scenes/` by what was asked (the last 24), so a second picture from the same eye takes about 6 s at 960x540.
 - `--smooth` with `draw`: more shadow bias, for grown (smooth) skins such as `village:cap-landing "stem cap house"`.
 - `python3 tools/kit-bench/kind_sheet.py <folder> <picture stem> <out.jpg> "<title>"` puts one kind's pictures on one sheet for
   the user: the corner large, the four sides, the four variations with what each is.

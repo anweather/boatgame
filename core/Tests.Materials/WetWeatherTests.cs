@@ -58,6 +58,21 @@ public class WetWeatherTests
     }
 
     [Test]
+    public void TheDarkestCalmestNightDriesWithinWhatALatecomerLooksBackOn()
+    {
+        Assert.That(WetWeather.PoolGoes / Drying(0f, 0f), Is.LessThan(WetWeather.Memory));
+        WetWeather.Air Weather(double t) => new(t < 10000.0 ? 1f : 0f, 0f, 0f);
+        for (double after = 600.0; after <= 24000.0; after += 2600.0)
+        {
+            var there = new WetWeather();
+            for (long k = 0; k <= (long)Math.Floor((10000.0 + after) / WetWeather.Step); k++) there = there.Stepped(k, Weather, Drying);
+            var late = WetWeather.At(10000.0 + after, Weather, Drying);
+            Assert.That(late.pool, Is.EqualTo(there.pool), $"{after} s after the rain");
+            Assert.That(late.soak, Is.EqualTo(there.soak), $"{after} s after the rain");
+        }
+    }
+
+    [Test]
     public void PorousStuffsAreTheDullOnes()
     {
         foreach (var s in WetStuff.All)

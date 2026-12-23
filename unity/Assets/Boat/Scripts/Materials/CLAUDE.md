@@ -90,6 +90,9 @@ patches' burn numbers (`PatchMaterial`).
   look's flora shapes; the study `docs/design/studies/island-flora/kit/`). Its rules (the three greens step from warm sun to cool shade,
   undersides paler and greyer, dead leaves warm) are `core/Tests.Materials/FloraPaletteTests.cs`.
 
+- **The rain on it** (#1110, off): `WetStuff` (how porous, how smooth when wet, in URP's clear coat slots), `WetWeather` (how wet, from the weather's rain), `TownRain` (the one writer of
+  the globals), `Shaders/KitWet.hlsl`, `KitWetField.hlsl`, `WetMirror.shader`. The study: `docs/design/studies/towns-in-the-rain/`.
+
 ## Gotchas
 
 - **Bit for bit (M01):** the kit's numbers are what `BuildingKitPart` wrote before, and `SwatchTests` holds each look to

@@ -369,7 +369,7 @@ function drawn(o, folder) {
     const view = { eye: o.eye, at: o.at, fov, width, height, near: 0.1 };
     o.moments.forEach((m, k) => {
       const then = { ...o, ...m }, wet = m.wet;
-      scene(view, firstAt, `view-${m.name}`, { ...shineOf(kit.scene, kit.glows, then, light, sun, wet), ...rainOf(then, kit.scene, light, sun, kit.glows, wet) }, k > 0);
+      scene(view, firstAt, `view-${m.name}`, { ...shineOf(kit.scene, kit.glows, then, light, sun, wet), ...rainOf(then, kit.scene, light, sun, kit.glows, wet), ...m.sets }, k > 0);
       views.push({ name: m.name, view });
     });
   } else for (const name of o.views) {
