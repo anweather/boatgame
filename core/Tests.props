@@ -186,6 +186,10 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/MountainVillageTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/TundraVillageTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/FjordGroundTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/FjordTownTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/FjordTownKitTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CapLandingTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/HulkLandingTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/FjordVillageTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/FjordIslandTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Measure/IslandSurveyTests.cs" Project="measure" />
@@ -383,6 +387,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/IceAboardTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/ShipFloodTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/ShipMeshTests.cs" Project="boats" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/ShipMadeTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/StoresAboardTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/BoatLevelsTests.cs" Project="boats" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Boats/ShipOarsTests.cs" Project="boats" />

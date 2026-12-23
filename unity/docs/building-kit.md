@@ -280,3 +280,17 @@ sheets in `docs/design/studies/city-from-ground/things/kit/`).
   `things-interior --views` (core/Islands) prints them for the fullest cottage with a hearth and a window, and `gate-1` to
   `gate-3`, straight out from the door of the lived-in home and the two with the most yard things; `ground.mjs --no-figure`
   pictures them with the stand-in figure out of shot.
+
+## A northern timber town's kinds (#1028, plain C# in the core)
+
+- **`TimberParts`** (`IslandMaker/City/`): parts over the kit's for boarded and log buildings. `TimberFace` is one side of a
+  building in its own frame (x along it as one stands before it, y up, z into the wall), `TimberHole` an opening in it; `Clad`
+  boards a face lapped or standing, cut round its holes and up its gable; `Window`, `Hatch`, `Cased`, `Corners`, `Band`; `Hang` a
+  plank door on its `KitLeaf`; `Stone` a dry-stone face course by course; `Logs`; `Roof` in boards, slates or turf, its ridge
+  either way (`GabledThatch.Laid.Stood` turns the turf); `Chimney`.
+- **`FjordTownKit.Make(building, below)`**: a `SettlementBuilding` whose `kit` names one of its kinds (wharf store, town house,
+  church, loft on posts, boathouse) as a recipe, its door in the middle of its front, its feet carried down to `below`.
+  `QuarterPieces.Village` draws a building with a `kit` from it (`mirrored` left for right) and the rest as before; a
+  settlement's other works are `SettlementPlan.pieces`, recipes with their places (`FjordTownWorks`: quay, cranes, bridges, well).
+- Three board paints among the shared looks: `RedBoard`, `OchreBoard`, `WhiteBoard`. Tests: `FjordTownKitTests`; sheets:
+  `docs/design/studies/city-from-ground/towns/fjord/kinds.md`.

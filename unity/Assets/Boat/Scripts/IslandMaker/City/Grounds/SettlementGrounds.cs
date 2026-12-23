@@ -100,7 +100,7 @@ public static class SettlementGrounds
 {
     public static readonly Vector2 FjordWeather = new(0.99943f, -0.03381f);
 
-    static readonly Lazy<ISettlementGround> fjord = new(() => new TestSettlementGround(new FjordTestGround(), FjordGround.Height, SiteMarks.None, seed: 1, weather: FjordWeather));
+    static readonly Lazy<ISettlementGround> fjord = new(() => new TestSettlementGround(new FjordTestGround(), FjordGround.Height, new SiteMarks().Line(FjordTown.FanStream, FjordGround.FanStream), seed: 1, weather: FjordWeather));
     static readonly Lazy<ISettlementGround> coastal = new(() => new TestSettlementGround(new CoastalTestGround(), CoastalGround.Height, new SiteMarks().Line("stream", CoastalGround.StreamLine), (x, z) => CoastalGround.At(x, z).water));
     static readonly Lazy<ISettlementGround> field = new(() =>
     {
@@ -133,6 +133,7 @@ public static class SettlementGrounds
 public static class TestGroundVillages
 {
     static readonly Lazy<FjordVillagePlan> fjord = new(() => FjordVillage.Make(SettlementGrounds.Fjord));
+    static readonly Lazy<FjordTownPlan> town = new(() => FjordTown.Make(Fjord));
     static readonly Lazy<CoastalVillagePlan> coastal = new(() => CoastalVillage.Make(SettlementGrounds.Coastal));
     static readonly Lazy<FieldVillage.Plan> field = new(() => FieldVillage.Laid(SettlementGrounds.Field));
     static readonly Lazy<System.Collections.Generic.List<ForestVillage.Pad>> forestPads = new(() => ForestVillage.PadsOn(SettlementGrounds.Forest));
@@ -141,6 +142,7 @@ public static class TestGroundVillages
     static readonly Lazy<QuarterPlan> quarter = new(() => FishingQuarter.Lay(SettlementGrounds.Valley));
 
     public static FjordVillagePlan Fjord => fjord.Value;
+    public static FjordTownPlan Town => town.Value;
     public static CoastalVillagePlan Coastal => coastal.Value;
     public static FieldVillage.Plan Field => field.Value;
     public static System.Collections.Generic.IReadOnlyList<ForestVillage.Pad> ForestPads => forestPads.Value;
@@ -152,6 +154,11 @@ public static class TestGroundVillages
     static readonly System.Collections.Generic.Dictionary<string, Lazy<SettlementPlan>> plans = new()
     {
         [FjordVillage.Key] = new(() => FjordVillage.Settlement(Fjord)),
+        [FjordTown.Key] = new(() => FjordTown.Settlement(Town)),
+        [CapLanding.Key] = new(CapLanding.Settlement),
+        [HulkLanding.Key] = new(() => HulkLanding.Settlement(HulkLanding.Key)),
+        [HulkLanding.Crest] = new(() => HulkLanding.Settlement(HulkLanding.Crest)),
+        [HulkLanding.Trough] = new(() => HulkLanding.Settlement(HulkLanding.Trough)),
         [CoastalVillage.Key] = new(() => CoastalVillage.Settlement(Coastal)),
         [FieldVillage.Key] = new(() => FieldVillage.Settlement(Field)),
         [ForestVillage.Key] = new(() => ForestVillage.Settlement(ForestPads)),
