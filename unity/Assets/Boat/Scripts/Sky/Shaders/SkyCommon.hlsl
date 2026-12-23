@@ -422,7 +422,7 @@ float3 Atmosphere(float3 d, float3 sun, float disc)
     float low = 1.0 - saturate(sun.y / SunLowFrom);
     float nu = saturate(dot(air, sun));
     col *= lerp(1.0, LowSunWarmth, low * nu * nu * nu * nu);
-    [branch] if (_Afterglow.x > 0.0) col = lerp(col, GlowSky(air, sun), _Afterglow.x);
+    [branch] if (_Afterglow.x > 0.0) col = lerp(col, GlowSky(air, sun), GlowSkyShare());
     float edge = lerp(0.99955, SunLowEdge, low);
     float shape = smoothstep(edge, lerp(0.9998, SunLowEdge + 0.00004, low), dot(d, sun)) * disc;
     float3 high = _SunColor * through * 20.0 * lerp(1.0, SunLowBright, low);
@@ -1647,11 +1647,12 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     float height = weight > 0.0 ? high / weight : _CloudBase;
     float haze = smoothstep(12000.0, 58000.0, far) * 0.92 * (1.0 - HazeLessHigh * smoothstep(HazeHighFrom, HazeHighTo, height));
     [branch] if (_CloudSea > 0.0) haze *= lerp(1.0, SeaHazeKept, saturate(_CloudSea) * smoothstep(_CloudBase + 800.0, _CloudBase + 3000.0, height));
-    haze *= 1.0 - GlowMeltsLater * _Afterglow.x * (1.0 - smoothstep(GlowMeltsFrom, GlowMeltsTo, far));
+    [branch] if (_Afterglow.x > 0.0) haze = GlowHaze(haze, far);
     haze = lerp(haze, smoothstep(CastMeltsFrom, CastMeltsTo, far), castSeen);
     float farShare = FarHeapShare(far);
     haze = lerp(haze, lerp(haze * FarHeapHazeKept, 1.0, smoothstep(FarHeapMeltsFrom, FarHeapMelted, far)), farShare);
     behind *= lerp(1.0, min(1.0, FarHeapMeltHeld * lerp(1.0, FarHeapDiscHeld, smoothstep(FarHeapDiscFrom, FarHeapDiscTo, mu)) / max(max(behind.r, max(behind.g, behind.b)), 1e-4)), farShare);
+    [branch] if (_Afterglow.x > 0.0) behind = GlowMelts(behind, haze);
     float3 own = light / max(1.0 - transmit, 1e-4);
     light = lerp(light, FarCloudMeltsInto(d, behind * lerp(1.0, CastStrip, castSeen), own) * (1.0 - transmit), haze);
     [branch] if (rim > 0.0) light += rimSeen * haze * RimThroughHaze * (1.0 - farShare);
