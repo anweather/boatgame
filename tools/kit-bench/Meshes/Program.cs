@@ -57,7 +57,7 @@ public static class Program
         float[] eye = given[0], at = given[1];
         Vector2 from = new(eye[0], eye[2]), to = new(at[0], at[2]);
         var island = key.StartsWith(NewVillageScene.Prefix) ? NewVillageScene.Of(key) : null;
-        var scene = island != null ? new Scene(island, island.Near(), island.Palms(), island.People(), from, to, given[2][0], eye[1] > AboveFrom) : new Scene(key, from, to, given[2][0], given[2].Length > 1 ? given[2][1] : Scene.WholeAtLeast, given[2].Length > 2 ? (FolkHour)(int)given[2][2] : FolkHour.Day);
+        var scene = island != null ? new Scene(island, island.Near(), island.Palms(), island.People(), from, to, given[2][0], eye[1] > AboveFrom) : new Scene(key, from, to, given[2][0], given[2][1], given[2][2], (FolkHour)(int)given[2][3]);
         Directory.CreateDirectory(folder);
         float[] Stood(float[] p) => new[] { p[0], scene.FloorAt(p[0], p[2]) + p[1], p[2] };
         Write(folder, scene.built.Select((m, i) => new Thing { what = i == 0 ? "near" : i == 1 ? "farther" : "stones", mesh = m, door = "" }).ToList(), scene, new
@@ -114,7 +114,7 @@ public static class Program
             var alone = new SettlementPlan(key);
             bool stilted = SettlementKinds.OverMud(h.kit);
             float under = stilted ? SettlementKinds.MudUnder : 0f, floor = !stilted ? 0f : h.kit == StiltQuarterKit.Raft ? under + 0.42f : h.floor;
-            alone.buildings.Add(new SettlementBuilding(new Vector2(h.wide * 0.5f, h.deep * 0.5f), new Vector2(0f, -1f), h.wide, h.deep, floor, h.eaves, h.rise, h.wall, h.roof, h.lean, h.chimney, h.seed, h.household, h.walling, h.kit, h.mirrored, h.sideOn));
+            alone.buildings.Add(new SettlementBuilding(new Vector2(h.wide * 0.5f, h.deep * 0.5f), new Vector2(0f, -1f), h.wide, h.deep, floor, h.eaves, h.rise, h.wall, h.roof, h.lean, h.chimney, h.seed, h.household, h.walling, h.kit, h.mirrored, h.sideOn, h.doorOff, h.porch));
             if (h.kit != null)
             {
                 var facts = Of(SettlementKinds.Make(alone.buildings[0]));

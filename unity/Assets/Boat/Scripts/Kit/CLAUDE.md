@@ -21,6 +21,8 @@ worn and fine tints, `CityLook.Bone`, `WornTint`, `FineTint`, filled by its city
   as GameObjects: skins, the paletted far mesh, the materials by look through `MaterialFaces`), `KitLevels` (the levels by
   distance, as the view's field of view moves them), `PartsDrawn` (built parts as a mesh a look under a transform, in
   the look's material from `MaterialFaces`).
+  A recipe may give its own plain shapes (`Plain`, `Fine` to `FineTo`): `../../../../docs/building-kit.md`, "A northern timber
+  town's kinds".
 - **Is not:** a city's recipes (`../IslandMaker/City/`, `KitBuildings` and each city's kit), the settlements' plans
   (`../IslandMaker/City/Grounds/`, `Villages/`), where a look comes from in its biome (`CityLookSources`, the island
   maker's), the ship's berth (`ShipBerth`), the land's older kit (`../Land/BuildingKit`).

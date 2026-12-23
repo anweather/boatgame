@@ -64,5 +64,8 @@
 - A crew that begins on a later day (an older save) begins with that day's board; the days before are not run.
 - A settled ask is put away as the day turns: its standing stays (`Journal.standings`), it and the deeds go, so the text does
   not grow.
+- **Home's board does not look at home's stock** (#1642): the rule that a place asks for nothing its own stall sells
+  (`AskTerms.stock`) is not handed in here, since home has no stall yet and its first week's resin and flax would keep
+  every fetch off the board. The stall's task (#1564) hands in what the stall has for sale.
 - **Home runs out of spare coins** in 14 to 16 game days if a crew does all it can without a voyage, 7 to 10 if it does every
   ask, spending nothing (seeds 1 to 5): the stall (#1564) brings them back. `ReserveMilli` (250) is for until then.

@@ -238,8 +238,8 @@ public static class HomeVillage
         foreach (var s in plan.shore)
             if (s.kind == HomeShoreKind.Canoe && (s.hut < 0 || s.hut != plan.layout.boatwright)) { bay += s.at - s.Along * (s.lng * 0.5f + 1f); canoes++; }
         bay /= Mathf.Max(1, canoes);
-        bool home = plan.layout == HomeVillageLayout.Home;
-        if (plan.layout.bay) Rooted(plan, along, HomeWayKind.Bay, "the way down to the canoes in the bay", -1, 1.1f, bay, home ? site.At(-6f, 9.8f) : null);
+        bool made = plan.layout == HomeVillageLayout.Made;
+        if (plan.layout.bay) Rooted(plan, along, HomeWayKind.Bay, "the way down to the canoes in the bay", -1, 1.1f, bay, made ? site.At(-6f, 9.8f) : null);
         if (plan.Has(HomePieceKind.CanoeYard))
         {
             var yard = plan.Piece(HomePieceKind.CanoeYard);
@@ -254,7 +254,7 @@ public static class HomeVillage
         }
         var doors = new List<HomeHut>(plan.huts.FindAll(h => h.form != HomeForm.Shed));
         doors.Sort((a, b) => (a.DoorOut - fire).sqrMagnitude.CompareTo((b.DoorOut - fire).sqrMagnitude));
-        foreach (var h in doors) Rooted(plan, along, HomeWayKind.Door, $"the way from {h.name}", h.index, 0.8f, h.DoorOut, home && h.index == HomeVillageData.NetMender ? site.At(-6.4f, -0.9f) : null);
+        foreach (var h in doors) Rooted(plan, along, HomeWayKind.Door, $"the way from {h.name}", h.index, 0.8f, h.DoorOut, made && h.index == HomeVillageData.NetMender ? site.At(-6.4f, -0.9f) : null);
         var ashore = plan.layout.bay ? bay : landing;
         var water = ashore;
         for (int k = 0; k < 80 && plan.Ground(water) > WaterEdge; k++) water += Downhill(plan, water) * 0.25f;
@@ -264,9 +264,9 @@ public static class HomeVillage
             var wright = plan.huts[plan.layout.boatwright];
             var shed = plan.huts[plan.layout.shed];
             var before = shed.at - shed.Front * (shed.deep * 0.5f + 0.6f);
-            Lead(plan, HomeWayKind.Shed, "from the boatwright's door to the canoe shed", wright.index, 0.8f, wright.DoorOut, before, home ? site.At(15.6f, 30.8f) : null);
+            Lead(plan, HomeWayKind.Shed, "from the boatwright's door to the canoe shed", wright.index, 0.8f, wright.DoorOut, before, made ? site.At(15.6f, 30.8f) : null);
         }
-        if (home)
+        if (made)
         {
             Lead(plan, HomeWayKind.Spring, "the way to the spring, from the hill path", -1, 0.9f, site.At(-7.6f, -6f), site.At(-0.7f, -14.4f), site.At(-6.1f, -10.2f));
             Lead(plan, HomeWayKind.Spring, "from the spring to the old folk's way", -1, 0.7f, site.At(2.3f, -16.6f), site.At(9.6f, -16.4f));
@@ -276,7 +276,7 @@ public static class HomeVillage
         {
             if (s.kind != HomeShoreKind.Canoe || s.hut < 0 || s.hut == plan.layout.boatwright) continue;
             var h = plan.huts[s.hut];
-            bool lane = s.hut == HomeVillageData.FisherFamily;
+            bool lane = made && s.hut == HomeVillageData.FisherFamily;
             Lead(plan, HomeWayKind.Shore, $"from {(lane ? "Net Lane" : h.name)} to {s.name}", lane ? -1 : h.index, 0.7f, lane ? site.At(-18.6f, 10.4f) : h.DoorOut, s.at - s.Along * (s.lng * 0.5f + 0.8f));
         }
         foreach (var w in plan.ways)
@@ -344,7 +344,7 @@ public static class HomeVillage
         float least = float.MaxValue;
         foreach (var h in plan.huts)
         {
-            if (h.raise == HomeRaise.Stilts && h.index == ownHut && (p - h.DoorOut).magnitude < OwnStep) continue;
+            if (h.raise == HomeRaise.Stilts && h.index == ownHut && (plan.layout != HomeVillageLayout.Made || (p - h.DoorOut).magnitude < OwnStep)) continue;
             least = Mathf.Min(least, h.Outside(p));
         }
         foreach (var piece in plan.pieces)

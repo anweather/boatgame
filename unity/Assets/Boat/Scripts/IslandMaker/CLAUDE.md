@@ -81,8 +81,9 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   `village-laid <folder> [quick]` (the hand-made village and four laid, `docs/design/studies/village-maker/`).
 - **The fjord town** (C152, #1028): `City/Villages/FjordTown` lays 111 buildings beside the fjord village on the ground it is
   handed (its marks: `fan stream`), given as one settlement plan with the village in it (key `fjord-town`); its own kinds of
-  building `City/FjordTownKit` over `City/TimberParts`, its quay, cranes, bridges and well `City/FjordTownWorks`; drawn on
-  `ClearedGround` (the fjord ground to 900 m, its trees off the ways and walls). `FjordTownTests`, `FjordTownKitTests`; tool
+  building `City/FjordTownKit` and `City/FjordTownSteads` over `City/TimberParts`, its boats, racks, stalls and yard things
+  `City/FjordTownThings` laid by the rules of `City/FjordTownLife`, its quay, cranes, bridges and well `City/FjordTownWorks`; drawn on
+  `ClearedGround` (the fjord ground to 900 m, its trees off the ways and walls). `FjordTownTests`, `FjordTownKitTests`, `FjordTownLifeTests`; tool
   `fjord-town <plan png> [section png]`; pictures without Unity by the kit bench's `scene`. The detail:
   `../../../../docs/building-kit.md`, "A northern timber town's kinds".
 - **The stilt quarter** (2026-12-23): `City/Villages/StiltQuarter` lays the stilt city's landing quarter, 41 buildings on
@@ -198,6 +199,10 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   lies within `HomeCityWithinKm` (24, the canoe's reach) of it (K29): when none does, the one nearest home moves to the
   island within reach nearest where it stood, one `HomeCityBeyondKm` (12) or more from home first; `Make(seed, placed,
   float.PositiveInfinity)` is the world before (`WorldSitesTests.TheNearestCityLiesWithinTheCanoesReachOfHome`).
+- **The island of dinosaurs** (K44): `DinosaurIsland.Choose` (called last in `WorldSites.Make`) gives one island a world the
+  grant `SiteGrant.Wild` and `WorldSites.dinosaurKey`: a large jungle, strange 0.5 or more, 6 ha of gentle wooded ground in
+  one piece, an anchorage; else the large strange island whose climate suits the jungle best is made one (its land kept, its
+  recipe before in `asPlaced`). `Wild` plans no site with people (`SiteType.peopled`). What lives there is `../Legend/`'s.
 - **The new home** (S05, D8): `NewHome.Of(seed, avoid)` or `Of(seed, placed, world)`: the island the old song leads to, with its
   shape, sites, landing, anchorage, `ground` (the village's fire and as much again), water and the rules that `gaveWay`.
   The rules' numbers are `NewHomeRules`, their order `NewHomeRule` (the first gives way first; water and the landing never).
@@ -413,8 +418,9 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 - **Life** (D37): `Natures.Of(biomeId)` is a biome's `Nature`: its `Plant`s (a `PlantLayer`, a `PlantHabit`, heights, the
   grounds they grow on, the plants they grow `with`, what they give), its `Stone` (`StoneKind`, `StoneShape`,
   `StonePlace`, colour, sharp) and its `Animal`s (a `LifeRole`, a `BodySize`, when `ActiveAt`, ways, what it `eats`, its `tell`,
-  `strangeFrom` for myths). `IslandNature.For(recipe, size)` is an island's own share: by its size (`Nature.RoomFor`)
-  and seed, hunters only with their prey. A new plant, stone or animal is an entry in `Natures.cs`.
+  `strangeFrom` for myths, and `met`: five of the 17 creatures of myth are met, each by a rule of its own, twelve only told
+  of). `IslandNature.For(recipe, size)` is an island's own share: by its size (`Nature.RoomFor`)
+  and seed, hunters only with their prey, and of the myths only the sleeping giant (K43). A new plant, stone or animal is an entry in `Natures.cs`.
 
 - **What grows and what is laid (I09):** `IslandGrowth.For(shape, sites, worldSeed, weatherFrom, ground)` (`Growth.cs`; the
   game is to pass `GroundLayers.WeatherFrom(worldSeed)` and the plan's own `MadeGround`, so it reads the drawn ground; without
@@ -679,6 +685,18 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   chalk draws them. Tonos: 348 pieces, 696 m in 72 runs (10 stubs), 71 m of divide on a bank,
   33 of 34 crossings edged (every major road's). Tool `quarters [seed:which ...] [--png <folder>]`; tests
   `CityQuarterEdgesTests`.
+- **What a crew can steer by (C122, #940; `docs/design/studies/C122/`):** `CitySights.Of(shape, plan)` reads from the quay,
+  just inside each gate, the market and every 25 m of the streets, 1.6 m up, whether the great building shows (2 m of it
+  and half a degree, past the ground as laid, the other buildings' far blocks and the wall) and, if not, another landmark
+  (`CityPlanRules.landmarks`, the guide's); trees and the giant caps are left out. `CityLandmarks.Lay`, in `Lay` after
+  `Gardens`: a city whose rules name a `second` (cone, salt, stilt, caps, cliff) and where over `BlindMost` (15%) of the
+  streets, or the quay, the market or a gate, see none, gets that building where the most of the blind places see it, up to
+  `Most` (4), on an open plot that holds it, else free ground beside a street (`CityLayouts.StandsClear`): no street or house
+  moves. Every kit's great building stands `GreatLeast` (15 m; afloat 12). `Lay` lays a city again, its great building
+  on other ground (`GreatElsewhere` 60 m off, `GreatLays` 3 times, till a major road
+  reaches it), where the plan dropped it (Kath, Nelor and Nir had
+  none). Bone's, chalk's, the giant's and the hulks' plans as before. Tool `sights [seed:which ...] [--png <folder>]
+  [--table <file>]`; tests `CityLandmarksTests`.
 - **The slip is served last (C94):** `Ensure` gives the works it must keep a major road in the order they were laid but
   the shipyard last, so works no road can reach (Rik's bone store and drying racks beside its slip) give their ground
   first and the slip's spur then finds a way through it (`Served`); at 8 m major roads Rik's spine slip was otherwise let
@@ -1501,7 +1519,7 @@ building type is raised from its kit recipe (`BuildingType.kit` in `KitBuildings
   found by luck alone; at most one island in ten has no vantage showing something out of reach; the bridge looks down
   on a cave (`ViewsTests`).
 - Every biome has ground cover (and a canopy and understory where it is wooded), partners that grow in it, stone on
-  its beach and inland, birds and prey; every hunter has prey and a sign; myths only on strange islands; an islet has no
+  its beach and inland, birds and prey; every hunter has prey and a sign; of the myths no island's share but the giant; an islet has no
   large land animals; the same island has the same life (`NatureTests`).
 - Every biome's growth is drawn as a kind the game draws; the forest stands about its canopy and lower to the weather;
   no plant on a cliff, way, river, lake or field but a hedge, none on a beach but a shore plant; every island's trail is

@@ -30,7 +30,7 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
   `core/Experiments/E1625`'s `e1625 land` writes (one mesh, its colours and covers, the sea's bed by the game's `ShoreField`,
   and where the eye stands, which wins over `--x`, `--z`, `--eye`, `--yaw` and `--pitch`). `--fine 2` draws the sea and the land twice as
   fine each way and halves the picture.
-- `--looks all` draws every new look of the sky and the sea, or those named with commas: `cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow,moon-silver` and `sea-blue,foam-torn,sea-glow`; the sea mirrors the sky so drawn.
+- `--looks all` draws every new look of the sky and the sea, or those named with commas: `cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow,moon-silver,fog-drifts` and `sea-blue,foam-torn,sea-glow`; the sea mirrors the sky so drawn.
 - `SEA_BENCH_SHADERS` names another checkout's `Sea/Shaders` and `SEA_BENCH_BUILD` another build folder, to set two versions beside each other. `--yaw sun+150` and `moon-90` turn from the sun's or the moon's bearing.
 - The foam laid is kept in `build/foam/` by what laid it, so a change to `Sea.shader` alone draws again in 5 s.
 - **At night:** `--hour 0 --month 0.5` (0 a full moon, 0.5 none); `--yaw moon`. The moon is the light then, and the sky's stars are

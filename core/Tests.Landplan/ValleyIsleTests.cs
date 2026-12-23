@@ -78,7 +78,6 @@ public class ValleyIsleTests
             var without = new IslandWorld();
             var three = new List<Vector3>();
             foreach (var p in new[] { without.Home(seed), without.Wreck(seed), without.Forest(seed) }) three.Add(new Vector3(p.centre.x, p.centre.y, p.half));
-            three.AddRange(EveningDoorPlace.Kept);
             var before = IslandLayout.All(seed, three);
             var after = IslandLayout.All(seed, with.HandMade(seed));
             Assert.That(after.Count, Is.EqualTo(before.Count), $"seed {seed}: the maker's islands");

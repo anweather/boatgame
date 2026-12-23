@@ -61,7 +61,7 @@ function meshesOf(t, o, folder) {
     run(t.dotnet, ['build', join(here, 'Meshes'), '-c', 'Release', '-o', join(build, 'kitmeshes')], t.env);
     writeFileSync(dll, readFileSync(dll));
   }
-  if (o.scene) return void run(t.dotnet, [dll, folder, `scene:${o.place}`, o.eye.join(','), o.at.join(','), `${o.reach},${o.whole ?? 75},${['morning', 'day', 'evening'].indexOf(o.hour)}`, ...o.figures.map((f) => f.join(','))], t.env);
+  if (o.scene) return void run(t.dotnet, [dll, folder, `scene:${o.place}`, o.eye.join(','), o.at.join(','), [o.reach, o.whole, o.plain, ['morning', 'day', 'evening'].indexOf(o.hour)].join(','), ...o.figures.map((f) => f.join(','))], t.env);
   run(t.dotnet, [dll, folder, o.place, o.kind, o.furniture ? 'furniture' : 'type', o.seed, o.count, o.variants ?? '-'], t.env);
 }
 
@@ -308,7 +308,7 @@ const usage = `usage, from the repository's root:
        [--ground r,g,b] [--behind r,g,b] [--set _Name=a,b,c] [--keep]
   node tools/kit-bench/bench.mjs scene <settlement key> <name> <folder> --eye x,up,z --at x,up,z [--figure x,z[,up] ...] [--reach metres]
        [--zenith r,g,b] [--haze metres] [--lamps brightness (the glows themselves, with a bloom)]
-       [--lit 1 (its lamps and what glows)] [--shade 0.22 (the least of the sky under a cap)] [--haze metres,from] [--high r,g,b --low r,g,b --glow r,g,b (the sky)] [--whole 75 (metres drawn whole)] [--fine 1 (a draft)]
+       [--lit 1 (its lamps and what glows)] [--shade 0.22 (the least of the sky under a cap)] [--haze metres,from] [--high r,g,b --low r,g,b --glow r,g,b (the sky)] [--whole 75 (metres drawn whole)] [--plain 520 (metres drawn plain, the far shapes past it)] [--fine 1 (a draft)]
        [--hour morning|day|evening (the home village's people)] [--wet 0.8 (after rain)] [--mist high,metres (lying low)] [--sea r,g,b,r,g,b,metres (shallow, deep, how far down it clears)]
        [--size] [--fov] [--sun] and the rest of the light: a whole settlement on its ground (x, z the ground's metres, up from the ground or water)
   node tools/kit-bench/bench.mjs beside <ours.png> <kept picture> <out.png> [--part left,top,right,bottom] [--kept-part left,top,right,bottom]
@@ -318,9 +318,11 @@ export function sceneOptions(args) {
   const figures = [];
   const rest = [...args];
   for (let i = rest.indexOf('--figure'); i >= 0; i = rest.indexOf('--figure')) figures.push(rest.splice(i, 2)[1].split(',').map(Number));
-  let reach = 400;
-  const r = rest.indexOf('--reach');
-  if (r >= 0) reach = Number(rest.splice(r, 2)[1]);
+  const metres = (name, given) => {
+    const i = rest.indexOf(`--${name}`);
+    return i < 0 ? given : Number(rest.splice(i, 2)[1]);
+  };
+  const reach = metres('reach', 400), whole = metres('whole', 75), plain = metres('plain', 520);
   let zenith, haze = 0;
   const z = rest.indexOf('--zenith');
   if (z >= 0) zenith = rest.splice(z, 2)[1].split(',').map(Number);
@@ -341,10 +343,10 @@ export function sceneOptions(args) {
   const l = rest.indexOf('--lamps');
   if (l >= 0) lamps = Number(rest.splice(l, 2)[1]);
   if (!(lamps >= 0) || zenith && (zenith.length !== 3 || zenith.some((n) => !Number.isFinite(n))) || !(haze >= 0) || air?.some((n) => !Number.isFinite(n))) throw new Error(usage);
-  if (rest.length < 3 || figures.some((f) => f.length < 2 || f.length > 3 || f.some((n) => !Number.isFinite(n))) || !(reach > 0)) throw new Error(usage);
+  if (rest.length < 3 || figures.some((f) => f.length < 2 || f.length > 3 || f.some((n) => !Number.isFinite(n))) || !(reach > 0) || !(whole >= 0) || !(plain >= 0)) throw new Error(usage);
   const o = options([rest[0], rest[1], rest[2], ...rest.slice(3)]);
   if (!o.eye) throw new Error('a scene needs --eye x,up,z and --at x,up,z (up from the ground or the water)');
-  return { ...o, scene: true, figures, reach, zenith, haze, air, lamps, hour, wet, sea: sea.length === 7 ? sea : null, mist: mist.length === 2 ? mist : null };
+  return { ...o, scene: true, figures, reach, whole, plain, zenith, haze, air, lamps, hour, wet, sea: sea.length === 7 ? sea : null, mist: mist.length === 2 ? mist : null };
 }
 
 export function options(args) {

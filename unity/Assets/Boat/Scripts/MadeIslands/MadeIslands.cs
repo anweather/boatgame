@@ -541,7 +541,7 @@ public sealed class MadeIslands : IIslandSource
                 if (!w.bySquare.TryGetValue(at, out var list)) w.bySquare[at] = list = new List<PlacedIsland>();
                 list.Add(p);
             }
-            w.sites = WorldSites.Make(worldSeed, placed);
+            w.sites = WorldSites.Make(worldSeed, placed, eveningDoor: world.Options.eveningDoor);
             w.sites.LayWays(handMade);
             worlds[worldSeed] = w;
             return w;
@@ -859,7 +859,7 @@ public sealed class MadeIslands : IIslandSource
 
     KeptLand KeptLandOf(int worldSeed, PlacedIsland p)
     {
-        lock (keptLand) return keptLand.TryGetValue((worldSeed, p.key), out var land) ? land : WorldSites.NobodyLivesOn(p);
+        lock (keptLand) return keptLand.TryGetValue((worldSeed, p.key), out var land) ? land : world.Options.eveningDoor ? WorldSites.NobodyLivesOn(p) : null;
     }
 
     (IslandShape shape, IslandSites sites) Settle(Laid w, PlacedIsland p, out bool wasKept)

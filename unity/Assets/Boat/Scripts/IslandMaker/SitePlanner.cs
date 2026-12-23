@@ -138,7 +138,7 @@ public static class SitePlanner
         var plan = new IslandSites { land = g.draft.LandArea, grant = grant };
         plan.size = SiteRules.SizeOf(shape.recipe.EstimatedLand);
         plan.profile = SiteRules.ProfileOf(shape.recipe);
-        if (grant == SiteGrant.None && plan.profile == IslandProfile.Destination) plan.profile = IslandProfile.Outpost;
+        if ((grant == SiteGrant.None || grant == SiteGrant.Wild) && plan.profile == IslandProfile.Destination) plan.profile = IslandProfile.Outpost;
         if (grant == SiteGrant.Great || grant == SiteGrant.City) plan.profile = IslandProfile.Destination;
         var biome = shape.recipe.biome;
 
@@ -226,7 +226,7 @@ public static class SitePlanner
         foreach (var t in SiteTypes.All)
         {
             k++;
-            if (t.tier != tier || t.work == SiteWork.City || (shape.kept != null && t.kind == SiteKind.Settlement) || (luresOnly && !t.lure) || !t.Suits(recipe.biome, recipe.strangeness, plan.size)) continue;
+            if (t.tier != tier || t.work == SiteWork.City || (t.peopled && plan.grant == SiteGrant.Wild) || (shape.kept != null && t.kind == SiteKind.Settlement) || (luresOnly && !t.lure) || !t.Suits(recipe.biome, recipe.strangeness, plan.size)) continue;
             float w = t.weight * (t.biomes.Length > 0 ? 3f : 1f);
             float u = Mathf.Max(1e-6f, Seeded.Plan(recipe.seed, 400 + saltIndex * 97 + k));
             order.Add((-Mathf.Log(u) / w, t));
@@ -297,7 +297,7 @@ public static class SitePlanner
     static IslandSite AtASpring(IslandShape shape, IslandSites plan, SiteType type, float loose, int salt)
     {
         foreach (var at in shape.Water.Springs(shape))
-            if (Clear(plan, type, at, loose)) return Made(shape, type, at, shape.Height(at), salt);
+            if ((shape.kept == null || !shape.kept.Touches(at, type.radius * WorkReach)) && Clear(plan, type, at, loose)) return Made(shape, type, at, shape.Height(at), salt);
         return null;
     }
 
@@ -309,7 +309,7 @@ public static class SitePlanner
             int at = plan.sites.IndexOf(spring);
             plan.sites.RemoveAt(at);
             foreach (var p in shape.Water.Springs(shape))
-                if (Clear(plan, spring.type, p, Tightest))
+                if ((shape.kept == null || !shape.kept.Touches(p, spring.type.radius * WorkReach)) && Clear(plan, spring.type, p, Tightest))
                 {
                     spring.at = p;
                     break;

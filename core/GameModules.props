@@ -281,6 +281,9 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/CityWindows.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/ConeKit.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/FjordTownKit.cs"                    Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/FjordTownLife.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/FjordTownSteads.cs"                 Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/FjordTownThings.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/FjordTownWorks.cs"                  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/GiantKit.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/BiomeGrounds.cs"            Module="islandmaker" />
@@ -411,6 +414,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/CityIslands.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityJoins.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityKeep.cs"                             Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityLandmarks.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityLayouts.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityMainStreet.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityMajors.cs"                           Module="islandmaker" />
@@ -424,6 +428,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/CityRegions.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityRows.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityShore.cs"                            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CitySights.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CitySquares.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityStreetLevel.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityStreetSurface.cs"                    Module="islandmaker" />
@@ -431,6 +436,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/CityWall.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityYard.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CliffRelief.cs"                          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/DinosaurIsland.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Earthwork.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Embankment.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/EveningDoor/DoorArch.cs"                 Module="islandmaker" />
@@ -499,6 +505,25 @@
     <GameModuleFile Include="$(Game)MadeIslands/PlannedSettlementGround.cs"              Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/ValleyIsleDress.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/ValleyIslePlaces.cs"                     Module="islandmaker" />
+    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/LegendGrounds.cs"          Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/DayRounds.cs"                                 Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/DinosaurRange.cs"                             Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/Gait.cs"                                      Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/HoofPrint.cs"                                 Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/HoofTrack.cs"                                 Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/LegendGround.cs"                              Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/LegendSettings.cs"                            Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/LoftedBody.cs"                                Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/LongNeckShape.cs"                             Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/LongNecks.cs"                                 Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/PackRush.cs"                                  Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/RaptorPack.cs"                                Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/RaptorShape.cs"                               Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/RocIsland.cs"                                 Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/RocOutline.cs"                                Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/RocPassing.cs"                                Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/Trail.cs"                                     Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/UnicornIsland.cs"                             Module="legend" />
     <GameModuleFile Include="$(Game)CityKinds/CityKinds.cs"                              Module="citykind" />
     <GameModuleFile Include="$(Game)Chart/Chart.cs"                                      Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartDrawing.cs"                               Module="chart" />
@@ -553,6 +578,7 @@
     <GameModuleFile Include="$(Game)Sky/CloudSea.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudsLight.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Fog.cs"                                          Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/FogDrifts.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/FogWallLook.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/ForestCap.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/GlowLook.cs"                                     Module="sky" />
@@ -739,6 +765,7 @@
     <GameModuleFile Include="$(Game)Life/BirdDoing.cs"                                   Module="life" />
     <GameModuleFile Include="$(Game)Life/CaughtFish.cs"                                  Module="life" />
     <GameModuleFile Include="$(Game)Life/Colony.cs"                                      Module="life" />
+    <GameModuleFile Include="$(Game)Life/ColonyHush.cs"                                  Module="life" />
     <GameModuleFile Include="$(Game)Life/FishFight.cs"                                   Module="life" />
     <GameModuleFile Include="$(Game)Life/FishGathering.cs"                               Module="life" />
     <GameModuleFile Include="$(Game)Life/FishSigns.cs"                                   Module="life" />

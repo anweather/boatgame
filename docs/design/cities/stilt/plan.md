@@ -25,7 +25,8 @@ How a player reads, remembers and finds the way round this city (the five ingred
 - **Edges:** not yet.
 - **Districts, and what sets each apart:** not yet.
 - **Nodes:** not yet.
-- **Landmarks:** not yet.
+- **Landmarks:** *the tide temple*, 15 m on the tallest stilts, and a *spoke bell* where many streets see no landmark (C122): 89, 93
+  and 97% of Kes's, Sagok's and Taho's streets see one (89, 68 and 80% before).
 
 ## Its people and its houses
 

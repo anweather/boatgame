@@ -3,8 +3,7 @@
 #ifndef BOAT_PLAIN_HEAPS
 #define BOAT_PLAIN_HEAPS
 
-TEXTURE2D(_CloudFields);
-static const float FieldsSpan = 120000.0, LandCloudReaches = 4500.0, FarOffTheMap = 50000.0, LightLeast = 0.004, CastShareEvery = 1500.0;
+static const float LandCloudReaches = 4500.0, FarOffTheMap = 50000.0, LightLeast = 0.004, LightLeastSoft = 0.008, CastShareEvery = 1500.0;
 static bool PlainHere = false, PlainOwnAir = false, PlainLumpy = true, CastKnown = false;
 static float CastShareNow = 0.0, CastWholeNow = 0.0;
 static float2 PlainAir = 0.0;
@@ -29,19 +28,20 @@ float3 PlainPlace(float3 p, out float layer, out float2 lean)
     return float3(p.x + _CloudWind.x + _CloudBy.x - lean.x, p.y - _CloudWind.y * 0.3, p.z + _CloudWind.z + _CloudBy.z - lean.y);
 }
 
-float3 PlainField(float layer, float3 q, float4 wander)
+float4 PlainField(float layer, float3 q, float4 wander)
 {
     float twist = layer * GatherWobbleTurns + wander.y * 6.0;
     float2 wobble = (SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / GatherWobbleSize + 0.47, GatherWobbleLod).r - 0.5) * float2(cos(twist), sin(twist)) * GatherWobble;
-    return SAMPLE_TEXTURE2D_LOD(_CloudFields, sampler_CloudFoot, (q.xz + wander.zw * 3000.0 + wobble) / FieldsSpan, 0).rgb;
+    return SAMPLE_TEXTURE2D_LOD(_CloudFields, sampler_CloudFoot, (q.xz + wander.zw * 3000.0 + wobble) / FieldsSpan, 0);
 }
 
-float PlainHeap(float3 field, float air, out float top, out float mountain)
+float PlainHeap(float4 field, float air, out float top, out float mountain)
 {
-    float heap = saturate((field.r - (1.0 - air * (0.8 + 0.4 * field.g) * GatherFat)) / 0.5);
+    float split = HeapsSplit(), cells = lerp(field.r, field.a, split * SplitShare);
+    float heap = saturate((cells - (1.0 - HeapsAir(air) * (0.8 + 0.4 * field.g) * GatherFat)) / 0.5);
     mountain = field.b;
     heap = 1.0 - pow(1.0 - heap, 1.0 + SeaMountainWide * saturate(mountain) * FluffTower);
-    top = min(GatherTall * (0.6 + 0.4 * field.g) * (0.015 + 0.985 * (1.0 - pow(1.0 - heap, CottonDome))) * (1.0 + max(mountain, -0.3) * FluffTower), 0.95);
+    top = min(GatherTall * (1.0 - SplitLower * split) * (0.6 + 0.4 * field.g) * (0.015 + 0.985 * (1.0 - pow(1.0 - heap, CottonDome))) * (1.0 + max(mountain, -0.3) * FluffTower), 0.95);
     return heap * smoothstep(0.05, 0.24, heap);
 }
 
@@ -104,11 +104,11 @@ float PlainHeaps(float3 p, float dist, out float local, out float storm)
     local = 1.0;
     float4 wander = SAMPLE_TEXTURE2D_LOD(_CloudWander, sampler_CloudFoot, q.xz / WanderSpan, 0);
     float top, mountain, sheets = 0.0;
-    float3 field = PlainField(layer, q, wander);
+    float4 field = PlainField(layer, q, wander);
     float inward = PlainHeap(field, DampMost, top, mountain);
     [branch] if (p.y >= SheetFrom && p.y <= SheetTo) sheets = MidLayer(p, q, MarchLod(p, dist, MidLayerTexel));
     [branch] if (sheets <= 0.0 && (inward < 0.02 || layer >= top)) return 0.0;
-    PlainAir = Region(p.xz - lean + wander.xy * 9000.0).ra;
+    PlainAir = Region(p.xz - lean + wander.xy * 9000.0).ra * float2(1.0, 1.0 - HeapsSplit());
     storm = PlainAir.y * 0.5;
     float boost = 1.0 + 1.5 * storm;
     [branch] if (sheets > 0.0) sheets *= saturate(1.0 - Region2(p.xz - lean + wander.xy * 7000.0 + StrayOver(q.xz, 6000.0) * 3000.0).g * 1.6) * boost;
@@ -130,7 +130,8 @@ float PlainLight(float3 p, float2 damp)
     float3 q = PlainPlace(p, layer, lean);
     if (layer < 0.0 || layer > 1.0) return 0.0;
     float4 wander = SAMPLE_TEXTURE2D_LOD(_CloudWander, sampler_CloudFoot, q.xz / WanderSpan, 0);
-    [branch] if (PlainOwnAir) damp = SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, (p.xz - lean + wander.xy * 9000.0 - _CloudRegionRect.xy) * _CloudRegionRect.z, 0).ra;
+    float2 own = (p.xz - lean + wander.xy * 9000.0 - _CloudRegionRect.xy) * _CloudRegionRect.z;
+    [branch] if (PlainOwnAir) damp = SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, own, 0).ra * float2(1.0, 1.0 - HeapsSplit());
     float top, mountain, local;
     float inward = PlainHeap(PlainField(layer, q, wander), saturate(max(damp.x * _CloudCoverage, damp.y * 1.4)), top, mountain);
     if (inward < 0.02 || layer >= top) return 0.0;

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // The fjord town on the fjord ground's delta (C152), beside the fjord village and grown out of it over a bridge: the wharf's gabled store rows on the holm between the river and the delta's old channel, the market at the holm's head, the street north with its church, rectory and school, fishermen's cottages and boathouses on the west shore, potato terraces stepped up the west scree cone with a cotter's switchback above, three farm yards and their walled meadows on the east bank, and the fall's mill on the fan; every building's pad chosen from the ground, every row and lot measured off the ground's own edges, every choice fixed data or a fixed hash of the place.
@@ -7,6 +8,7 @@ public static class FjordTown
     public const float StreetSteepest = 1f / 6f, TrackSteepest = 1f / 6f, PathSteepest = 1f / 3f, StepsSteepest = 1.1f, DoorReach = 1.5f;
     public const float QuayBack = 3.2f, StoreDeep = 13f, BackDeep = 10f, GardWide = 6.2f, PassageWide = 2.2f, GardEvery = 17.5f;
     public const float TerraceRise = 2f, TerraceFoot = 3f;
+    public const float BarnDeep = 7f, BarnBefore = 3f;
     public const int Terraces = 6;
     public const string Key = "fjord-town", FanStream = "fan stream";
     public const float GroundSize = 900f;
@@ -108,13 +110,17 @@ public static class FjordTown
         return true;
     }
 
-    static int Add(FjordTownPlan plan, string name, FjordTownUse use, FjordTownQuarter quarter, Vector2 at, float along, float across, float turn, FjordVillage.Rule rule, float eaves, FjordTownRoof roof, float pitch, FjordTownPaint paint, int floors, float faces, string household, string trade, int households)
+    static int Add(FjordTownPlan plan, string name, FjordTownUse use, FjordTownQuarter quarter, Vector2 at, float along, float across, float turn, FjordVillage.Rule rule, float eaves, FjordTownRoof roof, float pitch, FjordTownPaint paint, int floors, float faces, string household, string trade, int households, float porch = 0f)
     {
         var g = plan.ground;
         var pad = FjordVillage.PadOn(g, at, new Vector2(along, across), turn, rule);
         if (!Free(plan, pad)) return -1;
+        var middle = DoorOf(pad, faces);
+        var outward = (middle - pad.centre).normalized;
         int age = 15 + Mathf.RoundToInt(Unit(at, 812) * 170f);
-        plan.buildings.Add(new FjordTownBuilding(name, use, quarter, pad, eaves, roof, pitch, paint, floors, age, household, trade, households, PeopleOf(at, households), DoorOf(pad, faces)));
+        plan.buildings.Add(new FjordTownBuilding(name, use, quarter, pad, eaves, roof, pitch, paint, floors, age, household, trade, households, PeopleOf(at, households), middle, outward, porch));
+        var laid = plan.buildings[plan.buildings.Count - 1];
+        plan.buildings[plan.buildings.Count - 1] = laid.Doored(middle + laid.Side * FjordTownKit.DoorOff(laid.HalfWide * 2f, laid.HalfDeep * 2f, use, paint, floors, SeedOf(plan.buildings.Count - 1)));
         return plan.buildings.Count - 1;
     }
 
@@ -295,6 +301,7 @@ public static class FjordTown
         var g = plan.ground;
         float half = style == LotStyle.Town ? 3f : 2.1f;
         int lot = 0;
+        var last = FjordTownPaint.Red;
         while (s < length - 8f)
         {
             var a = PointAt(line, s, out var da);
@@ -316,18 +323,24 @@ public static class FjordTown
             bool gable = use != FjordTownUse.Rectory && use != FjordTownUse.School && Unit(mid, 833) < 0.45f;
             float wide = use == FjordTownUse.Rectory ? 13f : style == LotStyle.Back ? (gable ? 6f : Mathf.Min(front - 2f, 7.5f + 1.5f * Unit(mid, 862))) : gable ? 7f + 1.5f * Unit(mid, 834) : Mathf.Min(front - 2.2f, 10f + 3f * Unit(mid, 835));
             float deep = use == FjordTownUse.Rectory ? 8f : style == LotStyle.Back ? (gable ? 7.5f + Unit(mid, 863) : 5.5f) : gable ? 10f + 2f * Unit(mid, 836) : 7f + Unit(mid, 837);
-            float set = style == LotStyle.Back ? 1.2f + Unit(mid, 864) : 2.5f + 1.5f * Unit(mid, 838);
+            float ways = Unit(mid, 868), room0 = Mathf.Min(deepA, deepB) - deep, set = style == LotStyle.Back ? 1.2f + Unit(mid, 864) : 2.5f + 1.5f * Unit(mid, 838);
+            if (style == LotStyle.Town && ways < 0.24f && room0 > 13f) set += 2.4f + 1.6f * Unit(mid, 869);
+            if (style == LotStyle.Back && ways < 0.3f && room0 > 9f) set += 1.6f;
+            float aslant = use != FjordTownUse.Rectory && ways > 0.7f ? (Unit(mid, 870) < 0.5f ? -1f : 1f) * (3f + 5f * Unit(mid, 871)) : 0f;
+            float porch = use == FjordTownUse.TownHouse && set > 3.1f || use == FjordTownUse.Cottage && set > 2.4f ? (Unit(mid, 872) < 0.6f ? 1.25f : 0f) : 0f;
             var at = mid + outward * (set + deep * 0.5f);
-            float turn = gable ? Angle(outward) : Angle(dir);
+            float turn = (gable ? Angle(outward) : Angle(dir)) + aslant;
             int floors = use == FjordTownUse.School || style == LotStyle.Back ? 1 : use == FjordTownUse.Rectory ? 2 : 1 + (Unit(mid, 839) < 0.62f ? 1 : 0);
             int households = use == FjordTownUse.School ? 1 : use == FjordTownUse.Rectory ? 2 : style == LotStyle.Back ? 1 + (Unit(mid, 865) < 0.4f ? 1 : 0) : floors + Pick(mid, 840, 2);
-            var paint = use == FjordTownUse.Rectory ? FjordTownPaint.White : style == LotStyle.Back ? new[] { FjordTownPaint.Red, FjordTownPaint.Bare, FjordTownPaint.Tar, FjordTownPaint.Red }[Pick(mid, 866, 4)] : new[] { FjordTownPaint.Red, FjordTownPaint.Red, FjordTownPaint.Ochre, FjordTownPaint.White, FjordTownPaint.Red, FjordTownPaint.Ochre, FjordTownPaint.White, FjordTownPaint.Bare }[Pick(mid, 841, 8)];
+            var paint = use == FjordTownUse.Rectory ? FjordTownPaint.White : style == LotStyle.Back ? new[] { FjordTownPaint.Red, FjordTownPaint.Bare, FjordTownPaint.Tar, FjordTownPaint.Red }[Pick(mid, 866, 4)] : new[] { FjordTownPaint.Red, FjordTownPaint.Red, FjordTownPaint.Red, FjordTownPaint.White, FjordTownPaint.Red, FjordTownPaint.Ochre, FjordTownPaint.White, FjordTownPaint.Bare }[Pick(mid, 841, 8)];
+            if (style == LotStyle.Town && paint == last && use != FjordTownUse.Rectory) paint = FjordTownPaint.Red;
+            last = paint;
             var roof = style == LotStyle.Back ? (Pick(mid, 867, 4) == 0 ? FjordTownRoof.Slate : FjordTownRoof.Turf) : new[] { FjordTownRoof.Slate, FjordTownRoof.Slate, FjordTownRoof.Turf, FjordTownRoof.Turf, FjordTownRoof.Slate, FjordTownRoof.Board }[Pick(mid, 842, 6)];
             n++;
             string trade = use == FjordTownUse.Rectory ? "priest" : use == FjordTownUse.School ? "schoolmaster" : Trades[Pick(mid, 843, Trades.Length)];
             string name = use == FjordTownUse.Rectory ? "the rectory" : use == FjordTownUse.School ? "the school" : style == LotStyle.Back ? $"back street cottage {n}" : $"street house {n}";
             string owner = use == FjordTownUse.Rectory ? "the priest" : use == FjordTownUse.School ? "the schoolmaster" : $"the {trade} of {name}";
-            int built = Add(plan, name, use, FjordTownQuarter.Street, at, gable ? deep : wide, gable ? wide : deep, turn, FjordVillage.Rule.OnGround, 2.7f * floors + 0.3f - (style == LotStyle.Back ? 0.6f : 0f), roof, gable ? 45f : 38f, paint, floors, Angle(-outward), owner, trade, households);
+            int built = Add(plan, name, use, FjordTownQuarter.Street, at, gable ? deep : wide, gable ? wide : deep, turn, FjordVillage.Rule.OnGround, 2.7f * floors + 0.3f - (style == LotStyle.Back ? 0.6f : 0f), roof, gable ? 45f : 38f, paint, floors, Angle(-outward) + aslant, owner, trade, households, porch);
             if (built >= 0)
             {
                 var sides = FjordTownBoundKind.RoundpoleFence;
@@ -337,9 +350,10 @@ public static class FjordTown
                 plan.plots.Add(new FjordTownPlot($"{name}'s yard and garden", owner, FjordTownPlotKind.Yard, edge, bounds));
                 var house = plan.buildings[built].pad;
                 float behind = Mathf.Abs(Vector2.Dot(house.Along * house.size.x * 0.5f, outward)) + Mathf.Abs(Vector2.Dot(house.Across * house.size.y * 0.5f, outward));
-                int kind = use == FjordTownUse.Rectory ? 2 : style == LotStyle.Back ? 1 : Pick(mid, 844, 3);
-                var shed = kind == 0 ? (FjordTownUse.Loft, 4.6f + 1f * Unit(mid, 846), 4.6f + 0.6f * Unit(mid, 847), 4.0f + 0.9f * Unit(mid, 848), FjordTownRoof.Board) : kind == 1 ? (FjordTownUse.Woodshed, 4.5f, 3.2f, 2.3f, FjordTownRoof.Turf) : (FjordTownUse.Barn, 10f, 7f, 3.6f, FjordTownRoof.Turf);
                 float room = Mathf.Min(deepA, deepB) - set - (house.centre - mid).magnitude - behind;
+                int kind = use == FjordTownUse.Rectory ? 2 : style == LotStyle.Back ? 1 : Pick(mid, 844, 3);
+                if (kind == 2 && room < BarnDeep + BarnBefore + 1.2f) kind = 1;
+                var shed = kind == 0 ? (FjordTownUse.Loft, 4.6f + 1f * Unit(mid, 846), 4.6f + 0.6f * Unit(mid, 847), 4.0f + 0.9f * Unit(mid, 848), FjordTownRoof.Board) : kind == 1 ? (FjordTownUse.Woodshed, 4.5f, 3.2f, 2.3f, FjordTownRoof.Turf) : (FjordTownUse.Barn, 10f, BarnDeep, 3.6f, FjordTownRoof.Turf);
                 if (room > shed.Item3 + 2.5f)
                 {
                     var sat = house.centre + outward * (behind + Mathf.Min(4f, room - shed.Item3 - 1.2f) + shed.Item3 * 0.5f) + dir * ((Unit(mid, 845) - 0.5f) * Mathf.Max(0f, front - shed.Item2 - 3f));
@@ -357,7 +371,7 @@ public static class FjordTown
         float east = 372.5f;
         var yard = new[] { V(333.5f, 744f), V(east + 0.5f, 744f), V(east - 0.5f, 786f), V(333.5f, 786f) };
         plan.plots.Add(new FjordTownPlot("the churchyard", "the parish", FjordTownPlotKind.Churchyard, yard, All(4, FjordTownBoundKind.DryStoneWall)));
-        Add(plan, "the church", FjordTownUse.Church, FjordTownQuarter.Church, V(352f, 765f), 22f, 10f, 0f, FjordVillage.Rule.OnGround, 6.2f, FjordTownRoof.Slate, 50f, FjordTownPaint.White, 1, 180f, null, "the parish", 0);
+        Add(plan, "the church", FjordTownUse.Church, FjordTownQuarter.Church, V(354f, 765f), 26f, 10f, 0f, FjordVillage.Rule.OnGround, 6.2f, FjordTownRoof.Slate, 50f, FjordTownPaint.White, 1, 180f, null, "the parish", 0);
         plan.ways.Add(new FjordTownWay("the church path", FjordTownWayKind.Path, 1.8f, V(376f, 772.5f), V(339f, 772.5f), V(339f, 765f), V(341f, 765f)));
     }
 
@@ -377,7 +391,7 @@ public static class FjordTown
             plan.works.Add(new FjordTownWork($"boathouse {k}'s hard", FjordTownWorkKind.Slipway, V(x, shore + 0.5f), V(x, shore - 5f), 3f, 0f));
         }
         plan.ways.Add(new FjordTownWay("the boathouses' hard", FjordTownWayKind.Path, 2.5f, V(326f, 537f), V(302f, 541.5f)));
-        Add(plan, "the smokehouse", FjordTownUse.Smokehouse, FjordTownQuarter.Shore, V(307f, 586f), 4f, 4f, 0f, FjordVillage.Rule.OnGround, 2.1f, FjordTownRoof.Turf, 36f, FjordTownPaint.Bare, 1, 0f, null, "fish smoking", 0);
+        Add(plan, "the smokehouse", FjordTownUse.Smokehouse, FjordTownQuarter.Shore, V(307f, 586f), 4f, 4f, 0f, FjordVillage.Rule.OnGround, 2.4f, FjordTownRoof.Turf, 36f, FjordTownPaint.Bare, 1, 0f, null, "fish smoking", 0);
         Add(plan, "the tar house", FjordTownUse.TarHouse, FjordTownQuarter.Shore, V(339f, 547f), 5f, 4f, 0f, FjordVillage.Rule.OnGround, 2.3f, FjordTownRoof.Slate, 30f, FjordTownPaint.Tar, 1, 180f, null, "tar boiling", 0);
         for (int r = 0; r < 4; r++)
         {
@@ -552,11 +566,11 @@ public static class FjordTown
             var o = V(TrackX(g, z), z);
             Add(plan, $"{farm}'s house", FjordTownUse.FarmHouse, FjordTownQuarter.Farms, o + V(10f, 8f), 12f, 6.5f, 0f, FjordVillage.Rule.OnGround, 5.4f, k == 1 ? FjordTownRoof.Slate : FjordTownRoof.Turf, 38f, k == 1 ? FjordTownPaint.White : FjordTownPaint.Red, 2, 270f, $"{farm}'s farmer", "farmer", 2);
             Add(plan, $"{farm}'s loft", FjordTownUse.Loft, FjordTownQuarter.Farms, o + V(24f, 8.5f), 5f, 5f, 0f, FjordVillage.Rule.OnGround, 4.6f, FjordTownRoof.Board, 40f, FjordTownPaint.Bare, 2, 270f, $"{farm}'s farmer", "farmer", 0);
-            Add(plan, $"{farm}'s barn", FjordTownUse.Barn, FjordTownQuarter.Farms, o + V(19f, -6f), 15f, 8.5f, 0f, FjordVillage.Rule.OnGround, 4.4f, FjordTownRoof.Turf, 36f, FjordTownPaint.Red, 1, 90f, $"{farm}'s farmer", "farmer", 0);
+            Add(plan, $"{farm}'s barn", FjordTownUse.Barn, FjordTownQuarter.Farms, o + V(18.3f, -6f), 14f, 8.5f, 0f, FjordVillage.Rule.OnGround, 4.4f, FjordTownRoof.Turf, 36f, FjordTownPaint.Red, 1, 90f, $"{farm}'s farmer", "farmer", 0);
             Add(plan, $"{farm}'s byre", FjordTownUse.Byre, FjordTownQuarter.Farms, o + V(30.5f, 8f), 5f, 9f, 0f, FjordVillage.Rule.OnGround, 2.4f, FjordTownRoof.Turf, 32f, FjordTownPaint.Bare, 1, 180f, $"{farm}'s farmer", "farmer", 0);
             Add(plan, $"{farm}'s cotter's cottage", FjordTownUse.Cottage, FjordTownQuarter.Farms, o + V(7.4f, -8f), 6f, 4.5f, 0f, FjordVillage.Rule.OnGround, 2.2f, FjordTownRoof.Turf, 30f, FjordTownPaint.Bare, 1, 90f, $"{farm}'s cotter", "cotter and farmhand", 1);
             plan.ways.Add(new FjordTownWay($"{farm}'s field gate path", FjordTownWayKind.Path, 1.6f, o + V(0f, 0.5f), o + V(26f, 0.5f), o + V(40f, 0.5f)));
-            plan.works.Add(new FjordTownWork($"{farm}'s hay rack", FjordTownWorkKind.HayRack, o + V(41f, -10f), o + V(41f, 10f), 0.5f, 1.8f));
+            plan.works.Add(new FjordTownWork($"{farm}'s hay rack", FjordTownWorkKind.HayRack, o + V(42f, -10f), o + V(42f, 10f), 0.5f, 1.8f));
         }
         float[] between = { 762f, 814f, 866f };
         float[] upto = { 786f, 838f, 878f };
@@ -566,7 +580,7 @@ public static class FjordTown
             plan.plots.Add(new FjordTownPlot(name, farms[k], FjordTownPlotKind.Field, Quad(g, between[k], upto[k], 2.2f, -1f), All(4, FjordTownBoundKind.DryStoneWall)));
             var o = V(TrackX(g, (between[k] + upto[k]) * 0.5f), (between[k] + upto[k]) * 0.5f);
             plan.ways.Add(new FjordTownWay($"{name}'s gate path", FjordTownWayKind.Path, 1.6f, o + V(1.5f, 0f), o + V(8f, 0f)));
-            plan.works.Add(new FjordTownWork($"{name}'s hay rack", FjordTownWorkKind.HayRack, o + V(20f, -6f), o + V(38f, -4f), 0.5f, 1.8f));
+            plan.works.Add(new FjordTownWork($"{name}'s hay rack", FjordTownWorkKind.HayRack, o + V(20f, -2f), o + V(38f, 0f), 0.5f, 1.8f));
         }
     }
 
@@ -632,7 +646,7 @@ public static class FjordTown
         foreach (var b in plan.buildings)
         {
             if (Outbuilding(b.use) || Reach(plan, b.door, ways) <= DoorReach) continue;
-            var step = b.door + (b.door - b.pad.centre).normalized * 0.7f;
+            var step = b.door + b.outward * (0.7f + b.porch);
             float far = float.MaxValue;
             var end = step;
             for (int i = 0; i < ways; i++)
@@ -802,32 +816,24 @@ public static class FjordTown
             if (w.kind is not FjordTownWayKind.Bridge and not FjordTownWayKind.Quay) v.ways.Add((w.line, w.width * 0.5f));
         foreach (var w in plan.works)
         {
-            if (w.kind is FjordTownWorkKind.FishRack or FjordTownWorkKind.NetRack or FjordTownWorkKind.HayRack) v.racks.Add((w.from, w.to));
-            else if (w.kind is FjordTownWorkKind.Slipway or FjordTownWorkKind.Landing) v.ways.Add((new[] { w.from, w.to }, w.width * 0.5f));
+            if (w.kind is FjordTownWorkKind.Slipway or FjordTownWorkKind.Landing) v.ways.Add((new[] { w.from, w.to }, w.width * 0.5f));
         }
         v.pieces.AddRange(FjordTownWorks.Of(plan));
+        int before = v.things.Count;
         foreach (var b in plan.buildings) AtTheDoor(v, b);
+        foreach (var t in FjordTownLife.Of(plan, v.things.Skip(before).Select(k => k.at))) v.pieces.Add((t.recipe, new Vector3(t.at.x, t.up, t.at.y), t.turn));
         return v.Gated();
     }
 
     static void AtTheDoor(SettlementPlan v, FjordTownBuilding b)
     {
-        var outward = (b.door - b.pad.centre).normalized;
+        var outward = b.outward;
         var side = new Vector2(-outward.y, outward.x);
         void Put(QuarterThing kind, Vector2 at, int salt) => v.things.Add((kind, at, 360f * Unit(at, salt)));
-        if (b.use == FjordTownUse.WharfStore)
-        {
-            float quay = b.pad.centre.x + b.pad.size.x * 0.5f;
-            for (int k = 0; k < 4; k++)
-            {
-                var at = V(quay + 0.7f, b.pad.centre.y - 2.4f + k * 0.85f);
-                if (Unit(at, 872) < 0.6f && Mathf.Abs(at.y - b.pad.centre.y) > 1.1f) Put(Unit(at, 873) < 0.6f ? QuarterThing.Barrel : QuarterThing.Crate, at, 874);
-            }
-            return;
-        }
         if (!b.Home || b.use == FjordTownUse.WharfHouse) return;
         float half = Mathf.Abs(Vector2.Dot(b.pad.Along * b.pad.size.x * 0.5f, side)) + Mathf.Abs(Vector2.Dot(b.pad.Across * b.pad.size.y * 0.5f, side));
-        var corner = b.door + side * ((Unit(b.door, 875) < 0.5f ? -1f : 1f) * (half - 0.6f)) + outward * 0.55f;
+        float hand = Mathf.Abs(b.DoorOff) > 0.4f ? -Mathf.Sign(b.DoorOff) : Unit(b.door, 875) < 0.5f ? -1f : 1f;
+        var corner = b.Front + side * (hand * (half - 0.6f)) + outward * 0.55f;
         Put(Unit(b.door, 876) < 0.55f ? QuarterThing.Barrel : QuarterThing.Tub, corner, 877);
     }
 
@@ -843,7 +849,7 @@ public static class FjordTown
         float rise = Mathf.Min(wide, deep) * 0.5f * Mathf.Tan(b.pitch * Mathf.Deg2Rad);
         bool fire = b.Home || b.use is FjordTownUse.FireHouse or FjordTownUse.Smithy or FjordTownUse.Smokehouse;
         var household = new SettlementHousehold(b.use.ToString(), b.name, b.Home, TradeOf(b.trade), StandingOf(b));
-        return new SettlementBuilding(pad.centre, front, wide, deep, pad.floor, b.eaves, rise, WallOf(b), RoofOf(b.roof), false, fire, seed, household, WallingOf(b), KitOf(b), b.use == FjordTownUse.WharfStore && front.y > 0f);
+        return new SettlementBuilding(pad.centre, front, wide, deep, pad.floor, b.eaves, rise, WallOf(b), RoofOf(b.roof), false, fire, seed, household, WallingOf(b), KitOf(b), b.use == FjordTownUse.WharfStore && front.y > 0f, doorOff: b.DoorOff, porch: b.porch);
     }
 
     static string KitOf(FjordTownBuilding b) => b.use switch
@@ -853,8 +859,13 @@ public static class FjordTown
         FjordTownUse.Loft => FjordTownKit.Loft,
         FjordTownUse.Boathouse => FjordTownKit.Boathouse,
         FjordTownUse.WharfHouse or FjordTownUse.TownHouse or FjordTownUse.MerchantHouse or FjordTownUse.Inn or FjordTownUse.CustomsHouse or FjordTownUse.Bakery or FjordTownUse.Rectory or FjordTownUse.School or FjordTownUse.FarmHouse or FjordTownUse.MillHouse => FjordTownKit.TownHouse,
-        FjordTownUse.Cottage when b.quarter == FjordTownQuarter.Street || b.paint == FjordTownPaint.Red => FjordTownKit.TownHouse,
-        _ => null,
+        FjordTownUse.Cottage => b.paint is FjordTownPaint.Tar or FjordTownPaint.Bare ? FjordTownKit.Cottage : FjordTownKit.TownHouse,
+        FjordTownUse.Barn => FjordTownKit.Barn,
+        FjordTownUse.Byre => FjordTownKit.Byre,
+        FjordTownUse.Smithy or FjordTownUse.FireHouse => FjordTownKit.HearthHouse,
+        FjordTownUse.Mill or FjordTownUse.Sawmill => FjordTownKit.Mill,
+        FjordTownUse.Woodshed or FjordTownUse.TarHouse or FjordTownUse.Smokehouse => FjordTownKit.Shed,
+        _ => throw new System.ArgumentException($"no kind for {b.use}"),
     };
 
     static CottageTrade TradeOf(string trade) => trade switch

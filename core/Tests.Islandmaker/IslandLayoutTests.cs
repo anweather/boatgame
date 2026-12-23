@@ -34,7 +34,7 @@ public class IslandLayoutTests
         var all = All();
         var clusters = all.Where(p => p.sea == Seascape.Archipelago).GroupBy(p => (p.i, p.j)).ToList();
         Assert.Greater(all.Count(p => p.sea == Seascape.Archipelago), all.Count / 2);
-        foreach (var c in clusters.Where(c => c.All(p => EveningDoorPlace.Off(p.centre) > IslandRecipe.Square * 3f)))
+        foreach (var c in clusters)
         {
             Assert.That(c.Count(), Is.InRange(2, IslandLayout.MostInCluster), c.Key.ToString());
             var hub = c.First(p => p.k == 0).centre;
@@ -68,7 +68,7 @@ public class IslandLayoutTests
     public void TheGreatSitesKeepApartAmongTheClusters()
     {
         var w = WorldSites.Make(1, All());
-        var great = All().Where(p => w.GrantOf(p) != SiteGrant.None).ToList();
+        var great = All().Where(p => w.GrantOf(p) is SiteGrant.Great or SiteGrant.City).ToList();
         Assert.AreEqual(WorldSites.Cities, w.cityKeys.Count);
         for (int a = 0; a < great.Count; a++)
             for (int b = a + 1; b < great.Count; b++)

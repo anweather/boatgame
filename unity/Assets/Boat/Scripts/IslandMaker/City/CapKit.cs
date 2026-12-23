@@ -12,7 +12,7 @@ public static class CapKit
         {
             new KitType("cap house", BuildingRole.House, false, 6f, 6f, House, "round-cornered walls of carved cap flesh on a tuff footing under a domed cap roof that overhangs like a mushroom's, a shelf-fungus balcony") { floors = 2 },
             new KitType("root hut", BuildingRole.PoorHouse, false, 4f, 5f, RootHut, "a low hut of tuff rubble tucked under a root of a giant cap, its one shelf-fungus slab of a roof leaning on the root"),
-            new KitType("queen cap hall", BuildingRole.Great, true, 20f, 20f, Hall, "the great building: a hall under one vast domed cap on a stem of tuff, glow moss up its walls") { floors = 3 },
+            new KitType("queen cap hall", BuildingRole.Great, true, 20f, 20f, Hall, "the great building: a hall with a broad stem of tuff rising through its shelf roof to one vast domed cap over the town, glow moss up its walls") { floors = 3 },
             new KitType("spore market", BuildingRole.Market, true, 16f, 16f, Market, "stalls round a ring under a canopy of caps on stalks"),
             new KitType("spore mill", BuildingRole.Works, false, 8f, 10f, SporeMill, "a low flesh mill house with a tall tuff hopper tower behind it, gills drying on a rack down its side and the quern turning outside") { trade = "miller", noisy = true },
             new KitType("dye house", BuildingRole.Works, false, 8f, 10f, DyeHouse, "a yard walled in tuff with the dye vats open to the air, wet purple cloth hung high between stalks, the dye fire in a tuff shed and flue at the back") { trade = "dyer", smoky = true },
@@ -85,6 +85,8 @@ public static class CapKit
         r.Block(SolidShape.Box, Flesh, new Vector3(x0 + w * 0.78f - 0.25f, 0f, z0 + d * 0.3f), new Vector3(x0 + w * 0.78f + 0.25f, high + 1.8f, r.depth - 0.25f));
     }
 
+    const float StemHigh = 5f, StemShare = 0.5f;
+
     static void Hall(KitRecipe r)
     {
         float w = r.frontage - 3f, d = r.depth - 3f, x0 = 1.5f, z0 = 1.5f, high = 5f;
@@ -93,7 +95,10 @@ public static class CapKit
         var side = new[] { new KitOpening(2f, 1.2f, 2.4f, 1.2f), new KitOpening(d - 4f, 1.2f, 2.4f, 1.2f) };
         KitBuildings.Shell(r, Flesh, Tuff, null, x0, z0, w, d, high, 0.6f, 0f, new[] { new KitOpening(w * 0.5f - 1.5f, 3f, 3.2f) }, null, side, side);
         r.Door(x0 + w * 0.5f, 3f, 3.2f, z0);
-        KitParts.Tower(r, Flesh, Flesh, new Vector3(x0 + w * 0.5f, 0.5f + high, z0 + d * 0.5f), r.frontage - 0.2f, r.depth - 0.2f, 5f, TowerHead.Dome, 5f);
+        float cap = 0.5f + high + StemHigh;
+        KitBuildings.Slab(r, KitPart.FlatRoof, Shelf, new Vector3(x0 - 0.4f, 0.5f + high, z0 - 0.4f), new Vector3(x0 + w + 0.4f, 0.8f + high, z0 + d + 0.4f));
+        KitParts.Tower(r, Tuff, null, new Vector3(x0 + w * 0.5f, 0.8f + high, z0 + d * 0.5f), w * StemShare, d * StemShare, StemHigh - 0.3f, TowerHead.None, 0f);
+        KitParts.Tower(r, Flesh, Flesh, new Vector3(x0 + w * 0.5f, cap, z0 + d * 0.5f), r.frontage - 0.2f, r.depth - 0.2f, 5f, TowerHead.Dome, 5f);
         for (float x = x0 + 1f; x < x0 + w - 0.5f; x += 2.5f) KitBuildings.Slab(r, KitPart.Panel, Glow, new Vector3(x, 0.5f, z0 - 0.05f), new Vector3(x + 0.12f, 0.5f + high, z0));
         KitBuildings.Inner(r, Lilac, Glow, x0, z0, w, d, 0.6f, high);
         KitParts.Tower(r, Tuff, null, new Vector3(x0 + w * 0.5f, 0.5f, z0 + d * 0.6f), 1.4f, 1.4f, high, TowerHead.None, 0f);
@@ -111,7 +116,8 @@ public static class CapKit
         r.Inside = false;
         r.floor = 0f;
         r.Block(SolidShape.Box, Flesh, new Vector3(x0, 0f, z0), new Vector3(x0 + w, high + 0.5f, z0 + d));
-        r.Block(SolidShape.Dome, Flesh, new Vector3(0.1f, high + 0.5f, 0.1f), new Vector3(r.frontage - 0.1f, high + 5.5f, r.depth - 0.1f));
+        r.Block(SolidShape.Box, Tuff, new Vector3(x0 + w * (1f - StemShare) * 0.5f, high + 0.5f, z0 + d * (1f - StemShare) * 0.5f), new Vector3(x0 + w * (1f + StemShare) * 0.5f, cap, z0 + d * (1f + StemShare) * 0.5f));
+        r.Block(SolidShape.Dome, Flesh, new Vector3(0.1f, cap, 0.1f), new Vector3(r.frontage - 0.1f, cap + 5f, r.depth - 0.1f));
     }
 
     static void Market(KitRecipe r)

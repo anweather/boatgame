@@ -124,6 +124,16 @@ public class PassageTests
         Assert.AreEqual(2f, s.levelMost);
     }
 
+    [Test]
+    public void AStormDueWithinItsLeadIsReadAsAStormsStop()
+    {
+        var pace = PaceSettings.Default;
+        var at = new Vector2(30000f, 30000f);
+        double comes = WeatherKinds.Next(Storms.Weather, 1, at, 0.0, 3600f, pace, 100.0 * pace.DaySeconds, 60.0);
+        Assert.IsFalse(double.IsNaN(comes));
+        Assert.AreEqual(Hurry.Why.Storm, Passage.SignsAt(1, at, comes - 300.0, pace));
+    }
+
     [Test, Category("Long")]
     public void OnTheGamesSeedTheWayToRiksQuayKeepsClearOfEveryIslandsShoalGround()
     {

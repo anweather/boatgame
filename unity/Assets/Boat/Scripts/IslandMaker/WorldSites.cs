@@ -8,6 +8,7 @@ public enum SiteGrant
     None,
     Great,
     City,
+    Wild,
 }
 
 public sealed class WorldSites
@@ -29,12 +30,15 @@ public sealed class WorldSites
     public readonly List<SeaLane> lanes = new();
     public readonly Dictionary<int, CityTheme> themes = new();
     public readonly Dictionary<int, string> names = new();
-    public int giantKey = -1;
+    public int giantKey = -1, dinosaurKey = -1;
 
     readonly List<PlacedIsland> placed;
 
-    WorldSites(int worldSeed, List<PlacedIsland> placed)
+    readonly bool eveningDoor;
+
+    WorldSites(int worldSeed, List<PlacedIsland> placed, bool eveningDoor)
     {
+        this.eveningDoor = eveningDoor;
         this.worldSeed = worldSeed;
         this.placed = placed;
     }
@@ -63,10 +67,10 @@ public sealed class WorldSites
         return Make(worldSeed, placed, cityWithinKm);
     }
 
-    public static WorldSites Make(int worldSeed, List<PlacedIsland> placed, float cityWithinKm = HomeCityWithinKm)
+    public static WorldSites Make(int worldSeed, List<PlacedIsland> placed, float cityWithinKm = HomeCityWithinKm, bool eveningDoor = false)
     {
         CityIslands.AsPlaced(placed);
-        var w = new WorldSites(worldSeed, placed);
+        var w = new WorldSites(worldSeed, placed, eveningDoor);
         foreach (var p in placed) w.centres[p.key] = p.centre;
         var order = new List<(PlacedIsland p, float key)>();
         foreach (var p in placed) order.Add((p, Seeded.Unit(worldSeed, p.key, 61)));
@@ -77,7 +81,7 @@ public sealed class WorldSites
         PlacedIsland giant = null;
         foreach (var p in placed)
         {
-            if (Quiet(p) || p.recipe.biome.id != GiantBiome || SiteRules.SizeOf(p.recipe.EstimatedLand) < SiteSize.Small) continue;
+            if (w.LeftQuiet(p) || p.recipe.biome.id != GiantBiome || SiteRules.SizeOf(p.recipe.EstimatedLand) < SiteSize.Small) continue;
             for (int k = 0; k < marks.Count; k++)
             {
                 float km = World.Distance(marks[k], p.centre) - Mathf.Sqrt(p.recipe.EstimatedLand) * GiantRoomIsWorth;
@@ -102,7 +106,7 @@ public sealed class WorldSites
             foreach (var p in placed)
             {
                 var size = SiteRules.SizeOf(p.recipe.EstimatedLand);
-                if (size < SiteSize.Medium || Quiet(p)) continue;
+                if (size < SiteSize.Medium || w.LeftQuiet(p)) continue;
                 bool crowded = false;
                 foreach (var c in w.cityKeys) crowded |= World.Distance(w.centres[c], p.centre) < CitiesApartKm * 1000f;
                 if (crowded) continue;
@@ -136,7 +140,7 @@ public sealed class WorldSites
         foreach (var (p, _) in order)
         {
             if (w.byKey.ContainsKey(p.key)) continue;
-            if (Quiet(p) || SiteRules.ProfileOf(p.recipe) != IslandProfile.Destination)
+            if (w.LeftQuiet(p) || SiteRules.ProfileOf(p.recipe) != IslandProfile.Destination)
             {
                 w.Grant(p, SiteGrant.None);
                 continue;
@@ -149,6 +153,12 @@ public sealed class WorldSites
         }
         w.Join();
         CityIslands.Grow(w, placed);
+        var wild = DinosaurIsland.Choose(w, placed);
+        if (wild != null)
+        {
+            w.Grant(wild, SiteGrant.Wild);
+            w.dinosaurKey = wild.key;
+        }
         return w;
     }
 
@@ -191,7 +201,7 @@ public sealed class WorldSites
             if (p.key == cityKeys[move]) old = p;
             var size = SiteRules.SizeOf(p.recipe.EstimatedLand);
             float fromHome = World.Distance(p.centre, home);
-            if (size < SiteSize.Medium || fromHome > within || Quiet(p)) continue;
+            if (size < SiteSize.Medium || fromHome > within || LeftQuiet(p)) continue;
             bool crowded = false;
             for (int c = 0; c < cityKeys.Count; c++) crowded |= c != move && World.Distance(centres[cityKeys[c]], p.centre) < CitiesApartKm * 1000f;
             if (crowded) continue;
@@ -214,6 +224,8 @@ public sealed class WorldSites
     public SiteGrant GrantOf(PlacedIsland p) => byKey.TryGetValue(p.key, out var g) ? g : SiteGrant.None;
 
     public static bool Quiet(PlacedIsland p) => EveningDoorPlace.InQuiet(p.centre, (p.asPlaced ?? p.recipe).LandReach);
+
+    bool LeftQuiet(PlacedIsland p) => eveningDoor && Quiet(p);
 
     public static KeptLand NobodyLivesOn(PlacedIsland p) => Quiet(p) ? new KeptLand() : null;
 
@@ -270,7 +282,7 @@ public sealed class WorldSites
             foreach (var p in placed)
                 if (p != from && p != to) others.Add(Circle(p));
             foreach (var h in handMade) others.Add(new SeaCircle(new Vector2(h.x, h.y), h.z));
-            others.Add(new SeaCircle(EveningDoorPlace.Centre, EveningDoorPlace.Quiet));
+            if (eveningDoor) others.Add(new SeaCircle(EveningDoorPlace.Centre, EveningDoorPlace.Quiet));
             var way = SeaWays.Lay(Circle(from), Circle(to), others);
             lane.fromGoods = from.recipe.biome.goods;
             lane.toGoods = to.recipe.biome.goods;

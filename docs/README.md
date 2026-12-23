@@ -18,10 +18,16 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `design/canoe-shunt.md` | The canoe sails both ways like a proa: the shunt ordered from her helm, the design and its questions (B374) |
 | `design/lod-standins.md` | Stand-ins at distance (F46, D53): what is drawn at each distance today, the levels, the order of work, the questions |
 | `design/PROTOTYPES.md` | What to prototype, in what order, and what each answers |
-| `design/paper/` | The paper prototypes' rules and their boats (the crossing's with the sun board, H04); the kits for the experiments only players can answer, P8 to P15 (the song's verses, clues, the dark night, the re-dressed village, flax for a sail or rope, tell-tales, a slower dusk, the wind shadow), their printables in `design/paper/print/` |
+| `design/paper/` | The paper prototypes' rules and their boats (the crossing's with the sun board, H04); the kits for the experiments only players can answer, P8 to P15 (the song's verses, clues, the dark night, the re-dressed village, flax for a sail or rope, tell-tales, a slower dusk, the wind shadow) and P16 (the village carried to a new home), their printables in `design/paper/print/` |
 | `design/studies/` | Studies and reviews: the audit of 2026-11-22, the modules, the gameplay loop, the storm sea, the boat in water and weather, the winds and the currents (W14, W15), the belts in play measured again (W16), people who speak (`talk-D50/`), people with days (`people-K31/`), their evening, greens and day's end (`K36/`), the cities' signs, workplaces and yards as the user answered (`cities-C37/`), the crew's chart drawn (`chart-H10/`), sailing to the city: the plan and the estimate (`C65/`), island sizes and shapes by biome (`island-sizes/`), the grown home island going into the game (`home-island-grown/`), its five places to find (`home-places/`, #1555), three ways of making a village becoming one (`settlements-in-the-world/`, D56), the near village 7.4 km from home (`settlements-in-the-world/near-isle/`, D61), the island the story ends on, in every world (`evening-door/`, D64), cliffs as they form, for the forest island (`cliffs.md`, C184), villages laid by rules and their worn ways (`village-maker/`, #1616, #1595), the people of the game and the figures they were chosen from (`149-figures/`, #149), warmth, the sun by place, melting ice and the ice hauler (`temperature-and-ice.md`, W08) |
 | `design/reports/` | The first research reports (better water, the sky and weather) and their frame-rate tables |
 | `design/research_notes/` | The research behind those reports, and the first sea and boats model (`sea-core/`) |
+
+## `research/`: what was looked up and tried
+
+| Path | What it is |
+|---|---|
+| `research/weather/people-in-the-wind/` | What a person on foot could do in the great storm: where on the home island one can stand, stronger storms, an eye |
 
 ## `work/`: how the work is done and where it stands
 
