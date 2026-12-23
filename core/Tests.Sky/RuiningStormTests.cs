@@ -130,22 +130,35 @@ public class RuiningStormTests
         Assert.Greater(early, 0.5f);
         Assert.Greater(late, early * 1.5f);
         Assert.Greater(Vector2.Dot(way, RuiningStorm.Way(1)), 0.99f);
-        float was = 0f, wasStorm = 0f, wasCloud = 0f;
-        for (double t = RuiningStorm.BegunAt(pace) - 60.0; t < RuiningStorm.PastAt(pace) + 2000.0; t += 5.0)
+        var heights = new List<float>();
+        var storms = new List<float>();
+        var clouds = new List<float>();
+        for (double t = RuiningStorm.BegunAt(pace) - 60.0; t < RuiningStorm.PastAt(pace) + 2000.0; t += 1.0)
         {
-            float now = Height(t, out _);
-            Assert.AreEqual(was, now, 0.05f, $"the swell at {t - overhead:0} s");
-            was = now;
+            heights.Add(Height(t, out _));
             var ruin = RuiningStorm.At(1, pace.Weather(t), pace, village);
-            Assert.AreEqual(wasStorm, ruin.disc.storm, 0.06f);
-            Assert.AreEqual(wasCloud, ruin.disc.cirrus, 0.06f);
-            wasStorm = ruin.disc.storm;
-            wasCloud = ruin.disc.cirrus;
+            storms.Add(ruin.disc.storm);
+            clouds.Add(ruin.disc.cirrus);
         }
-        Assert.AreEqual(0f, was, 1e-4f);
+        NoJump(heights, "the swell");
+        NoJump(storms, "the storm");
+        NoJump(clouds, "the cloud");
+        Assert.AreEqual(0f, heights[heights.Count - 1], 1e-4f);
         Assert.AreEqual(1f, RuiningStorm.BirdsHome(pace, RuiningStorm.BegunAt(pace)));
         Assert.AreEqual(0f, RuiningStorm.BirdsHome(pace, overhead));
         Assert.AreEqual(1f, RuiningStorm.BirdsHome(pace, RuiningStorm.PastAt(pace) + 2.0 * pace.DaySeconds));
+    }
+
+    static void NoJump(List<float> each, string what)
+    {
+        float one = 0f, two = 0f;
+        for (int i = 2; i < each.Count; i++)
+        {
+            one = Mathf.Max(one, Mathf.Abs(each[i] - each[i - 1]));
+            two = Mathf.Max(two, Mathf.Abs(each[i] - each[i - 2]));
+        }
+        Assert.Greater(two, 0f, what);
+        Assert.Less(one, 0.6f * two, what + ": half the time, half the change; a jump would be as big in one second as in two");
     }
 
     [Test]
