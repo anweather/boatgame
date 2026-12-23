@@ -10,7 +10,7 @@ where people walk at dawn, noon and dusk, `table.md` every home's walks. The pic
 2. `pictures/04-white-way-dusk.jpg`: the main street as the lamps are lit.
 3. `pictures/28-the-store-hall-low-sun.jpg`: the hall of salt, the sun in at the door.
 4. `pictures/21-the-great-room-dusk.jpg`: where a family lives.
-5. `pictures/12-from-the-store-top-low-sun.jpg`: all of it, from the highest place one can walk to.
+5. `pictures/12-from-the-store-top-low-sun.jpg`: all of it, leaning out over the parapet of the highest place one can walk to.
 
 ## Where it is
 

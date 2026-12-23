@@ -59,8 +59,9 @@ The furthest walk to work is the barge captain's, who goes to the quay. Every ho
 
 ## The rounds
 
-The whole set was drawn five times: at a draft's quality for the first, at half size for the next two, and at full size for the last
-two. Between them only the views that had changed were taken again.
+The first two rounds drew some of the views; rounds 3 to 7 drew the whole set of 76, the last three of them at full size. In each of
+those every picture was looked at on sheets of small copies, and only about a third of them opened at full size, so a small fault may
+still stand in the rest.
 
 | Round | What was wrong | What was done |
 |---|---|---|
@@ -69,7 +70,8 @@ two. Between them only the views that had changed were taken again.
 | 3, the whole set, half size | doors drawn shut; feet of arches in doors; people floating; dusk black | doors open; arches moved; people set on their floors; dusk's colours raised |
 | 4, the whole set, half size | rooms alike; workshops empty; window light too red | a trade and a thing of its own for each home; people at work in the salting, boiling and glass houses; window light turned down |
 | 5, the whole set, full size | the street lamps did not shine, the bench drew them behind their own panes; an arch with slits of sky in it; the works yard empty; someone standing in a bench; nobody at home in the family's room | lamps lit on all four sides; the arch closed; salt drying on mats and a sled; a family at home |
-| 6, the whole set again, full size | see "What is weak" | these are the pictures kept |
+| 6, the whole set, full size | lamps near the eye burnt out to white balls; the parapet filled a third of the view from the store's top | the lamps turned down; the eye moved to the parapet's edge |
+| 7, the whole set, full size | see below | these are the pictures kept |
 
 ## What is weak
 

@@ -43,7 +43,7 @@
    "indoors": 0.25,
    "sea": "0.2,0.32,0.38,0.04,0.10,0.18,3.0",
    "hour": "evening",
-   "lamps": 14,
+   "lamps": 4.5,
    "lit": 1.7
   },
   "in-noon": {
@@ -677,7 +677,7 @@
    "name": "12-from-the-store-top-noon",
    "key": "salt-quarter",
    "eye": [
-    351.85,
+    351.4,
     35.7,
     226.6
    ],
@@ -694,7 +694,7 @@
    "name": "12-from-the-store-top-low-sun",
    "key": "salt-quarter",
    "eye": [
-    351.85,
+    351.4,
     35.7,
     226.6
    ],
@@ -711,7 +711,7 @@
    "name": "12-from-the-store-top-dusk",
    "key": "salt-quarter",
    "eye": [
-    351.85,
+    351.4,
     35.7,
     226.6
    ],
