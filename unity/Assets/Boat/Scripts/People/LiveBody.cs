@@ -55,9 +55,10 @@ public sealed class LiveBody
         else if (far > Forgets) near = false;
     }
 
-    public bool Step(VillageLife village, float t, float dt, Vector3? player = null)
+    public bool Step(VillageLife village, float t, float dt, Vector3? player = null) => Step(village.Now(who, t), t, dt, player);
+
+    public bool Step(LiveNow n, float t, float dt, Vector3? player = null, float? voice = null)
     {
-        var n = village.Now(who, t);
         Now = n;
         if (!n.seen) return false;
         Meets(n.at, t, player);
@@ -68,7 +69,7 @@ public sealed class LiveBody
             acting.Between(pose, before, n.share);
         }
         float since = t - greeted;
-        Greets = !n.walks && !n.act.atWork && since >= 0f && since < GreetSeconds + PersonActing.Eases;
+        Greets = voice == null && !n.walks && !n.act.atWork && since >= 0f && since < GreetSeconds + PersonActing.Eases;
         var welcome = Greets ? Welcome(n.act) : null;
         if (welcome != null)
         {
@@ -76,7 +77,7 @@ public sealed class LiveBody
             acting.Lay(pose, welcome, since, n.seat);
             acting.Between(pose, before, Mathf.Clamp01(Mathf.Min(since, GreetSeconds + PersonActing.Eases - since) / PersonActing.Eases));
         }
-        Watches = near && t - met < WatchesFor && !n.walks;
+        Watches = voice == null && near && t - met < WatchesFor && !n.walks;
         var looks = Watches && player is { } seen ? seen : n.looks;
         var way = Vector2.zero;
         if (looks is { } to)
@@ -84,7 +85,7 @@ public sealed class LiveBody
             var d = Quaternion.Euler(0f, -n.turn, 0f) * (to - n.at) - pose.EyesAt;
             way = new Vector2(Mathf.Atan2(-d.x, d.z), Mathf.Atan2(d.y, Mathf.Sqrt(d.x * d.x + d.z * d.z)));
         }
-        life.Step(dt, way, n.speaks ? Loud(seed, t) : 0f);
+        life.Step(dt, way, voice ?? (n.speaks ? Loud(seed, t) : 0f));
         life.Lay(pose, false);
         acting.Face(welcome ?? n.act, welcome != null ? since : n.actTime, felt, out var gaze);
         if (Watches) felt[(int)FaceShape.Smile] = Mathf.Max(felt[(int)FaceShape.Smile], 0.6f);

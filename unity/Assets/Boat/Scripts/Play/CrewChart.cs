@@ -38,6 +38,11 @@ public class CrewChart : MonoBehaviour
     static void Make()
     {
         if (Instance != null) return;
+        PlacesTold.NameOf = at => Instance != null && Instance.Chart != null ? ChartNames.Of(Instance.Chart.worldSeed, Chart.KeyOf(at)) : null;
+        PlacesTold.Named = (at, name) =>
+        {
+            if (Shared.Keeper && Instance != null && Instance.Chart != null) Instance.Chart.NameLearned(at, name);
+        };
         var go = new GameObject("Crew chart");
         go.AddComponent<CrewChart>();
         go.AddComponent<ChartSheet>();

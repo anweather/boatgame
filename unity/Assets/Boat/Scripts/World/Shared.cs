@@ -48,6 +48,7 @@ public interface ISharedWorld
     void Door(Vector2 city, int doorway, bool open, int under);
     void DoorSwung(Vector2 city, int doorway, bool open, int under);
     void Charm(int kind, Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat);
+    void Talk(int person, int to, int kind, int about, bool read, double at);
 }
 
 public interface ISharedDoors
@@ -107,6 +108,7 @@ public sealed class Alone : ISharedWorld
     public void Door(Vector2 city, int doorway, bool open, int under) { }
     public void DoorSwung(Vector2 city, int doorway, bool open, int under) { }
     public void Charm(int kind, Vector3 from, Vector3 aim, long tick, int landedOn, ulong boat) { }
+    public void Talk(int person, int to, int kind, int about, bool read, double at) { }
 }
 
 public static class Shared
@@ -156,6 +158,7 @@ public static class Shared
         else DoorsKept.Keep(city, doorway, open, under);
     }
 
+    public static System.Action<(int person, int to, int kind, int about, bool read), double> TalkSaid;
     public static System.Func<long> IslandsHere;
     public static System.Action<long> IslandsFollow;
     public static System.Action<double, Vector2[], System.Action> LeapTogether;

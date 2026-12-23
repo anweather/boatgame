@@ -5,7 +5,7 @@ The floor every other module stands on (T111, R17): the world's size and wrap, t
 `Shared`), the sounds asked for by name (`Sounds`), the chance moments, the city names, the menu's rows (`MenuRows`).
 It is not the weather, the sea or anything drawn: only what everything may use.
 
-- **Faces:** `Crews` and `Shared` (who is here, who is shared; the player fills them), `Sounds` (a sound by name, the sound
+- **Faces:** `Crews` and `Shared` (who is here, who is shared; the player fills them), `Hums` (a person's murmur, answered by the sound), `PlacesTold` (what an island is called, filled by the chart), `Sounds` (a sound by name, the sound
   module answers), `MenuRows` (a module adds its row, the menu reads them), the hull's water contract (`WaterFaces.cs`, R29: `IWaterSurface`,
   `IBreakingWater`, a gale's `BreakingWater`; the sea answers it, `HullWater` asks it), the home lane's city (`LaneFaces.cs`, R35:
   `INearestCity`; the made islands' `NearestCity` answers it, `HomeLane` asks it), the fire's looks (`FireLooks`, I26b: the

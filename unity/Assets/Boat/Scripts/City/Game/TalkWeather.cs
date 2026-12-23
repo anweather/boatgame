@@ -1,4 +1,4 @@
-// The bridge's weather (D50, K31), for the core's tests and tools only: the sign a town's people read in the weather here now and in ten minutes (WeatherHereNow, which play does not compile), the rest of TalkTowns being in the city's game folder (C57: play makes its crowd from it).
+// The bridge's weather (D50, K31): the sign a town's people read in the weather here now and in ten minutes (WeatherHereNow), and a whole day of it by the hour (DaySky), which sends them in from the rain (#1567, in play).
 using UnityEngine;
 
 public static partial class TalkTowns
@@ -16,9 +16,9 @@ public static partial class TalkTowns
         return TalkSign.Fair;
     }
 
-    public static WeatherHereNow Here(int seed, Vector2 at, double world, float hour)
+    public static WeatherHereNow Here(int seed, Vector2 at, double world, float hour, PaceSettings? asked = null)
     {
-        var pace = PaceSettings.Default;
+        var pace = asked ?? PaceSettings.Default;
         return WeatherHereNow.Of(new WeatherHereNow.Asked
         {
             seed = seed,
@@ -35,5 +35,13 @@ public static partial class TalkTowns
         });
     }
 
-    public static TalkSign SignAt(int seed, Vector2 at, double world, TalkSettings s) => Sign(Here(seed, at, world, s.HourAt(world, at)), Here(seed, at, world + RisingSeconds, s.HourAt(world + RisingSeconds, at)));
+    public static TalkSign SignAt(int seed, Vector2 at, double world, TalkSettings s, PaceSettings? pace = null) => Sign(Here(seed, at, world, s.HourAt(world, at), pace), Here(seed, at, world + RisingSeconds, s.HourAt(world + RisingSeconds, at), pace));
+
+    public static DaySky SkyOf(int seed, Vector2 at, int day, TalkSettings s, PaceSettings? pace = null)
+    {
+        var sky = new DaySky();
+        double east = Warmth.DaysEast(at.x) * s.daySeconds;
+        for (int h = 0; h < 24; h++) sky.signs[h] = SignAt(seed, at, s.TimeOf(day, h + 0.5f) - east, s, pace);
+        return sky;
+    }
 }

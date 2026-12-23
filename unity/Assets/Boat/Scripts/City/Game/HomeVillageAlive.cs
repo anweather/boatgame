@@ -14,6 +14,10 @@ public sealed class HomeVillageAlive
 
     public Folk Folk => crowd.folk;
 
+    DaySky sky;
+
+    public bool WetAt(float hour) => sky != null && sky.At(hour) is TalkSign.Rain or TalkSign.Storm;
+
     HomeVillageAlive(HomeVillagePlan plan, CityCrowd crowd, VillageLife life, int day)
     {
         this.plan = plan;
@@ -23,10 +27,12 @@ public sealed class HomeVillageAlive
         secondsAnHour = (float)(crowd.folk.settings.daySeconds / 24.0);
     }
 
-    public static HomeVillageAlive Of(IslandPlan island, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky = null)
+    public static HomeVillageAlive Of(IslandPlan island, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky = null, System.Func<Vector2, string> nameOf = null)
     {
         var plan = HomeVillageLaid.PlanOf(island);
-        return Of(plan, Crowd(TalkTowns.Home(island), plan), rows, frames, day, sky);
+        var town = TalkTowns.Home(island);
+        TalkTowns.Sea(town, island.seed, nameOf);
+        return Of(plan, Crowd(town, plan), rows, frames, day, sky);
     }
 
     public static CityCrowd Crowd(TalkTown town, HomeVillagePlan plan)
@@ -89,7 +95,7 @@ public sealed class HomeVillageAlive
             if (sky != null) Rained(plan, crowd, one, door, sky, hour);
             people.Add(one);
         }
-        return new HomeVillageAlive(plan, crowd, new VillageLife(plan.site.seed, people), day);
+        return new HomeVillageAlive(plan, crowd, new VillageLife(plan.site.seed, people), day) { sky = sky };
     }
 
     public static float Ground(HomeVillagePlan plan, Vector2 p)

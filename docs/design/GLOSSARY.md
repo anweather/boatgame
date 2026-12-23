@@ -120,13 +120,14 @@ and the sailing word follows once in brackets.
 
 **Wave**
 : An open, empty hand raised at a person within reach (K32, the owner's answer of 2026-11-26): the one way to open talk
-  with them, and to close it again. Not a button: a pose of the hand, as an empty hand held out toward a place asks the
+  with them, and to close it again (in play, #1567: kept up while they talk, lowered to close). Not a button: a pose of the hand, as an empty hand held out toward a place asks the
   way.
 
 **Murmur**
 : The wordless voice people speak in (K32, `Murmur`): a beat a syllable of the line, timed by the city's rhythm (its
   `voice.json`'s `murmur` block: how long a syllable, the gaps, the pause before speaking, the pitch and its fall or
-  rise, how loud, the stress) and the speaker's own pitch. Heard by everyone within hearing; the words are read only by
+  rise, how loud, the stress) and the speaker's own pitch; hummed by the speaker's own **mouth** (`HumMouth`: how long the
+  throat, how much breath, how rough, how far through the nose; theirs for life). Heard by everyone within hearing; the words are read only by
   the player spoken to.
 
 **Stroll**

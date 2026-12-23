@@ -327,6 +327,8 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public Vector3? LooseAt { get; set; }
 
     public ArmPoses FreeArms { get; private set; }
+    public bool HandRaised => FreeArms.Has(FreePose.Above);
+    public bool HandHeldOut => FreeArms.Has(FreePose.Ahead);
     ArmPoses? testFree;
 
     public void TestFree(FreePose? pose) => testFree = pose.HasValue ? ArmPoses.Both(pose.Value) : null;

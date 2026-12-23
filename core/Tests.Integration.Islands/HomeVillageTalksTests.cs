@@ -1,0 +1,238 @@
+// The home village talking, as a machine shows it (#1567, TalkShown, WordsLaid, TalkWeather): somebody walking slows, stands, turns to the player and goes on to where they were going, never jumping; somebody at work keeps their hands at it; the words are for the one spoken to and the murmur for all; a second machine told the same has them in the same place; the lettering keeps every word, no wider than the look takes in, beside the head and turned to the reader; the day's weather is known by the hour and the islands about by name.
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+
+public class HomeVillageTalksTests
+{
+    const int Day = 3;
+
+    static HomeVillageAlive alive;
+    static PersonActing acting;
+
+    static string People(params string[] parts)
+    {
+        var d = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
+        while (!Directory.Exists(Path.Combine(d.FullName, "unity", "Assets", "Boat", "People"))) d = d.Parent;
+        return Path.Combine(d.FullName, "unity", "Assets", "Boat", "People", Path.Combine(parts));
+    }
+
+    [OneTimeSetUp]
+    public void Made()
+    {
+        var rows = new PeopleRows(File.ReadAllText(People("people.txt")), File.ReadAllText(People("parts.txt")));
+        var moves = new PersonMoves();
+        foreach (var f in Directory.GetFiles(People("Moves"), "*.bytes")) moves.Add(Path.GetFileNameWithoutExtension(f), File.ReadAllBytes(f));
+        acting = new PersonActing(moves);
+        alive = HomeVillageAlive.Of(IslandPlan.Home(1), rows, PersonFrame.Read(File.ReadAllText(People("bodies.txt"))), Day, null, at => "Isle" + (int)Mathf.Abs(at.x));
+    }
+
+    static TalkSent Sent(int person, int kind, double at, int about = -1, int to = 0, bool read = true) => new(person, to, kind, about, read, at);
+
+    static (int who, float t) Somebody(System.Func<LiveNow, bool> like, float lasts = 6f)
+    {
+        for (float t = 6f * alive.secondsAnHour; t < 20f * alive.secondsAnHour; t += 1f)
+            foreach (var p in alive.life.people)
+                if (like(alive.life.Now(p, t)) && like(alive.life.Now(p, t + lasts)) && alive.life.Now(p, t).stay == alive.life.Now(p, t + lasts).stay) return (p.index, t);
+        Assert.Fail("nobody does so all day");
+        return default;
+    }
+
+    static (int who, float t) Walker() => Somebody(n => n.seen && n.walks && n.stay.Walks && n.pace > 0.7f && n.act.thing == PersonThing.None && n.act.name == "walking");
+
+    [Test]
+    public void SomebodyWalkingStopsTurnsToThePlayerAndGoesOnWithNoJump()
+    {
+        var (who, t0) = Walker();
+        var shown = new TalkShown(alive, acting);
+        var before = alive.life.Now(alive.life.people[who], t0);
+        var side = Quaternion.Euler(0f, before.turn + 100f, 0f) * Vector3.forward * 3f;
+        var eyes = before.at + side + Vector3.up * 1.6f;
+        const float dt = 0.02f;
+        LiveNow was = shown.Now(who, t0, null, dt);
+        float still = 0f, facing = 180f;
+        for (float t = t0 + dt; t < t0 + 45f; t += dt)
+        {
+            if (Mathf.Abs(t - t0 - 1f) < dt * 0.5f)
+            {
+                shown.Heard(Sent(who, TalkSent.Opens, 0.0), t);
+                shown.Heard(Sent(who, (int)TalkKind.Greeting, 0.0), t);
+            }
+            if (Mathf.Abs(t - t0 - 9f) < dt * 0.5f) shown.Heard(Sent(who, TalkSent.Ends, 8.0), t);
+            var n = shown.Now(who, t, shown.Talks(who) ? eyes : null, dt);
+            if (!n.seen) break;
+            Assert.Less((n.at - was.at).magnitude, 0.06f, $"{t - t0:0.00}");
+            if (t - t0 < 11f) Assert.Less(Mathf.Abs(Mathf.DeltaAngle(was.turn, n.turn)), 8f, $"{t - t0:0.00}");
+            if (t - t0 > 3f && t - t0 < 8.5f)
+            {
+                still += (n.at - was.at).magnitude;
+                facing = Mathf.Abs(Mathf.DeltaAngle(n.turn, Mathf.Atan2(eyes.x - n.at.x, eyes.z - n.at.z) * Mathf.Rad2Deg));
+                Assert.IsFalse(n.walks);
+            }
+            was = n;
+        }
+        Assert.Less(still, 0.01f);
+        Assert.Less(facing, 6f);
+        Assert.Less((shown.Now(who, t0 + 60f, null).at - alive.life.Now(alive.life.people[who], t0 + 60f).at).magnitude, 0.02f, "caught up");
+    }
+
+    [Test]
+    public void SomebodyAtWorkKeepsAtItAndOnlyLooks()
+    {
+        var (who, t) = Somebody(n => n.seen && !n.walks && TalkShown.KeepsAt(n.act) && n.share >= 1f, 5f);
+        var shown = new TalkShown(alive, acting);
+        shown.Heard(Sent(who, TalkSent.Opens, 0.0), t);
+        shown.Heard(Sent(who, (int)TalkKind.Greeting, 0.0), t);
+        var eyes = alive.life.Now(alive.life.people[who], t).at + new Vector3(2f, 1.6f, 1f);
+        var n = shown.Now(who, t + 1f, eyes, 0.02f);
+        Assert.IsTrue(n.act.atWork);
+        Assert.AreEqual(eyes, n.looks);
+        var does = n.act;
+        for (float s = 1f; s < 25f; s += 0.5f) Assert.AreEqual(does, shown.Now(who, t + s, eyes, 0.5f).act, "the same work the whole talk");
+    }
+
+    [Test]
+    public void ANodToALookIsSeenOnTheBodyWithNoWordsAndNoStopping()
+    {
+        var (who, t) = Somebody(n => n.seen && !n.walks && n.act.posture == Posture.Seat && !n.act.atWork && n.share >= 1f, 4f);
+        var shown = new TalkShown(alive, acting);
+        shown.Heard(Sent(who, (int)TalkKind.Nod, 0.0, read: false), t);
+        var eyes = alive.life.Now(alive.life.people[who], t).at + new Vector3(2f, 1.6f, 1f);
+        shown.Now(who, t + 0.3f, eyes, 0.1f);
+        Assert.AreEqual("nodding", VillageLife.Does(shown.Now(who, t + 0.9f, eyes, 0.1f).act));
+        Assert.AreEqual(0, shown.SpeaksTo(who, t + 0.9f));
+        Assert.IsEmpty(shown.Words(0, t + 0.9f));
+        Assert.IsEmpty(shown.Begun());
+        Assert.AreEqual(alive.life.Now(alive.life.people[who], t + 3.5f).act, shown.Now(who, t + 3.5f, null).act);
+    }
+
+    [Test]
+    public void SomebodyPickingFruitLetsItWait()
+    {
+        var (who, t) = Somebody(n => n.seen && VillageLife.Does(n.act) == "picking fruit" && n.share >= 1f, 3f);
+        var shown = new TalkShown(alive, acting);
+        shown.Heard(Sent(who, TalkSent.Opens, 0.0), t);
+        shown.Heard(Sent(who, (int)TalkKind.WhereILive, 0.0), t);
+        var eyes = alive.life.Now(alive.life.people[who], t).at + new Vector3(2f, 1.6f, 1f);
+        for (float s = 0.1f; s < 1.2f; s += 0.1f) shown.Now(who, t + s, eyes, 0.1f);
+        Assert.AreEqual("talking", VillageLife.Does(shown.Now(who, t + 1.3f, eyes, 0.1f).act));
+        Assert.AreEqual(TalkMood.Free, TalkShown.MoodOf(alive.life.Now(alive.life.people[who], t), false, false));
+    }
+
+    [Test]
+    public void SomebodyLadenStandsWithTheirLoad()
+    {
+        var (who, t) = Somebody(n => n.seen && n.walks && n.act.thing != PersonThing.None && n.act.posture == Posture.Go, 4f);
+        var shown = new TalkShown(alive, acting);
+        shown.Heard(Sent(who, TalkSent.Opens, 0.0), t);
+        var n = shown.Now(who, t + 3f, null);
+        Assert.AreEqual(alive.life.Now(alive.life.people[who], t).act, n.act);
+        var pose = new PersonPose(alive.life.people[who].frame);
+        acting.Lay(pose, n.act, n.actTime, n.seat);
+        Assert.Less(Mathf.Abs(pose.at[PersonBones.Foot(0)].z - pose.at[PersonBones.Foot(1)].z), 0.16f, "feet together");
+        Assert.AreEqual(TalkMood.Laden, TalkShown.MoodOf(alive.life.Now(alive.life.people[who], t), false, false));
+        Assert.AreEqual(TalkMood.Hurrying, TalkShown.MoodOf(alive.life.Now(alive.life.people[who], t), false, true));
+        Assert.AreEqual(TalkMood.Away, TalkShown.MoodOf(default, false, false));
+    }
+
+    [Test]
+    public void TheWordsAreForTheOneSpokenToAndTheVoiceIsForAll()
+    {
+        var shown = new TalkShown(alive, acting);
+        shown.Heard(Sent(HomeCast.Kas, TalkSent.Opens, 100.0), 500f);
+        shown.Heard(Sent(HomeCast.Kas, (int)TalkKind.Weather, 100.0, (int)TalkSign.WindRising), 500f);
+        Assert.AreEqual(1, shown.Words(0, 501f).Count());
+        Assert.IsEmpty(shown.Words(1, 501f), "a second player reads nothing");
+        var voice = shown.Begun();
+        Assert.AreEqual(1, voice.Count);
+        Assert.Greater(voice[0].hum.notes.Count, 6);
+        Assert.IsEmpty(shown.Begun());
+        Assert.Greater(Enumerable.Range(0, 100).Max(k => shown.Voice(HomeCast.Kas, 500f + 0.03f * k)), 0.5f);
+        shown.Heard(Sent(HomeCast.Kas, (int)TalkKind.WhereILive, 104.0), 504f);
+        Assert.AreEqual(2, shown.Words(0, 504.1f).Count(), "the last fades as the next comes");
+        Assert.AreEqual(1, shown.Words(0, 504.6f).Count());
+        shown.Heard(Sent(HomeCast.Kas, TalkSent.Ends, 107.0), 507f);
+        Assert.IsEmpty(shown.Words(0, 520f));
+        shown.Heard(Sent(HomeCast.Kas, (int)TalkKind.Reason, 120.0, 0, 0, false), 521f);
+        Assert.IsEmpty(shown.Words(0, 521.5f), "said in passing and not close: a murmur alone");
+    }
+
+    [Test]
+    public void TwoMachinesToldTheSameHaveThemInTheSamePlace()
+    {
+        var (who, t0) = Walker();
+        TalkShown a = new(alive, acting), b = new(alive, acting);
+        a.Heard(Sent(who, TalkSent.Opens, 0.0), t0 + 1f);
+        a.Heard(Sent(who, TalkSent.Ends, 5.0), t0 + 6f);
+        for (float t = t0; t < t0 + 3f; t += 0.02f) a.Now(who, t, null, 0.02f);
+        b.Heard(Sent(who, TalkSent.Opens, 0.0), t0 + 1f);
+        b.Heard(Sent(who, TalkSent.Opens, 0.0), t0 + 1f);
+        b.Heard(Sent(who, TalkSent.Ends, 5.0), t0 + 6f);
+        foreach (float t in new[] { 2f, 5f, 6.4f, 7f, 12f, 20f })
+            Assert.Less((a.Now(who, t0 + t, null).at - b.Now(who, t0 + t, null).at).magnitude, 1e-4f, $"{t}");
+    }
+
+    static float Advance(char c) => c is 'i' or 'l' or '.' or ',' or ' ' ? 0.28f : 0.55f;
+
+    [Test]
+    public void EveryLetterIsLaidNoWiderThanTheLookTakesInAndComesWithItsBeat()
+    {
+        const string words = "Toward the fire by the garden path to the fire, then away from the fire by the hill path to the shrine. Look right.";
+        foreach (float metres in new[] { 1.5f, 3f, 5f })
+        {
+            float wide = WordsLaid.WideAt(metres);
+            var block = WordsLaid.Of(words, wide, Advance);
+            Assert.AreEqual(words.Count(c => c != ' '), block.letters.Count);
+            Assert.LessOrEqual(block.wide, wide + 1e-4f);
+            Assert.Less(block.high, 1.15f);
+            Assert.AreEqual(block.lines, block.letters.Select(l => l.y).Distinct().Count());
+            CollectionAssert.AreEqual(block.letters.Select(l => l.word), block.letters.Select(l => l.word).OrderBy(w => w));
+            var left = WordsLaid.Of(words, wide, Advance, true);
+            Assert.LessOrEqual(left.letters.Max(l => l.x + Advance(l.c) * WordsLaid.Em), 1e-3f);
+        }
+        Assert.AreEqual(2, WordsLaid.Of("No wind. Paddle.", 2f, Advance).lines, "a sentence, a line");
+        var line = new TalkLine { who = alive.Folk.people[0], words = words, moment = 1 };
+        var beats = Murmur.Said(line);
+        Assert.AreEqual(beats.Max(b => b.word), WordsLaid.Of(words, 1f, Advance).letters.Max(l => l.word));
+        Assert.AreEqual(0f, WordsLaid.Come(beats, 9, 0.2f));
+        Assert.AreEqual(1f, WordsLaid.Come(beats, 23, Murmur.Seconds(beats)));
+    }
+
+    [Test]
+    public void TheLetteringStandsByTheHeadTurnedToItsReaderOnTheSideOfTheMiddleOfTheirLook()
+    {
+        Vector3 head = new(2f, 1.6f, 4f), eyes = new(0f, 1.6f, 0f), looks = Vector3.forward;
+        Assert.IsTrue(WordsLaid.LeftOf(head, eyes, looks), "they stand to the right, so their words go left");
+        Assert.IsFalse(WordsLaid.LeftOf(new Vector3(-2f, 1.6f, 4f), eyes, looks));
+        foreach (bool left in new[] { false, true })
+        {
+            var (at, turn) = WordsLaid.Stand(head, eyes, left, 1f);
+            Assert.That((at - head).magnitude, Is.InRange(WordsLaid.Aside, 0.4f));
+            Assert.Less(Vector3.Angle(turn * Vector3.forward, at - eyes), 0.1f);
+            float aside = Vector3.Dot(at - head, turn * Vector3.right);
+            Assert.AreEqual(left, aside < 0f);
+        }
+        Assert.Greater(WordsLaid.Stand(head, eyes, false, 3f).at.y, WordsLaid.Stand(head, eyes, false, 0f).at.y);
+    }
+
+    [Test]
+    public void TheIslandsAboutAreKnownByNameAndTheDaysWeatherByTheHour()
+    {
+        var town = alive.Folk.town;
+        Assert.That(town.neighbours.Count, Is.InRange(1, TalkTowns.IslandsKnown));
+        Assert.IsTrue(town.neighbours.All(n => n.name.StartsWith("Isle") && n.Km is > 0.2f and < 21f));
+        var s = TalkSettings.Default;
+        var at = World.Of(alive.plan.site.middle);
+        var signs = new HashSet<TalkSign>();
+        for (int day = 0; day < 6; day++)
+        {
+            var sky = TalkTowns.SkyOf(1, at, day, s);
+            CollectionAssert.AreEqual(sky.signs, TalkTowns.SkyOf(1, at, day, s).signs);
+            foreach (var g in sky.signs) signs.Add(g);
+        }
+        TestContext.Out.WriteLine(string.Join(", ", signs));
+        Assert.Greater(signs.Count, 1);
+    }
+}

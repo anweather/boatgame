@@ -100,9 +100,11 @@ public sealed class VillagerShown
         if (body.activeSelf != on) body.SetActive(on);
     }
 
-    public void Step(VillageLife village, float t, float dt, Vector3 player, bool hat)
+    public Vector3 Mouth => body.transform.position + body.transform.rotation * live.pose.EyesAt;
+
+    public void Step(LiveNow now, float t, float dt, Vector3 player, bool hat, float? voice = null)
     {
-        if (!live.Step(village, t, dt, player)) return;
+        if (!live.Step(now, t, dt, player, voice)) return;
         body.transform.SetPositionAndRotation(live.Now.at, Quaternion.Euler(0f, live.Now.turn, 0f));
         for (int b = 0; b < bones.Length; b++)
         {
