@@ -162,8 +162,21 @@ public static class CapLandingKit
         float body = annex ? h.wide - 1.5f : h.wide, across = (body - 1.5f) * 0.5f, deep = (h.deep - 1.7f) * 0.5f;
         var w = new WallForm
         {
-            at = new Vector3(h.wide * 0.5f, 0f, h.deep * 0.5f + 0.1f), across = across, deep = deep, square = 2.5f, low = 0f, high = h.eaves, thick = WallThick, belly = 0.05f, flare = 0.09f,
-            lean = new Vector2(0.4f * (U(h.seed, 1, 7131) - 0.5f), 0.3f * (U(h.seed, 2, 7131) - 0.3f)), number = h.seed, sides = 38, rows = tall ? 12 : 8, look = Flesh, inside = Flesh,
+            at = new Vector3(h.wide * 0.5f, 0f, h.deep * 0.5f + 0.1f),
+            across = across,
+            deep = deep,
+            square = 2.5f,
+            low = 0f,
+            high = h.eaves,
+            thick = WallThick,
+            belly = 0.05f,
+            flare = 0.09f,
+            lean = new Vector2(0.4f * (U(h.seed, 1, 7131) - 0.5f), 0.3f * (U(h.seed, 2, 7131) - 0.3f)),
+            number = h.seed,
+            sides = 38,
+            rows = tall ? 12 : 8,
+            look = Flesh,
+            inside = Flesh,
         };
         string Pane(int k) => U(h.seed, k, 7132) < 0.62f ? Lantern : Puff;
         var holes = new List<WallHole> { new() { angle = Front, half = 0.5f, low = 0f, high = DoorHigh, frame = Shelf } };
@@ -310,7 +323,22 @@ public static class CapLandingKit
 
     static WallForm QueenWall(SettlementBuilding h) => new()
     {
-        at = new Vector3(h.wide * 0.5f, 0f, h.deep * 0.5f), across = QueenRound, deep = QueenRound, square = 2f, low = 0f, high = QueenHigh, thick = 0.7f, belly = 0.02f, flare = 0.8f, bend = 7f, lean = new Vector2(2.2f, 1.4f), number = h.seed, sides = 60, rows = 42, look = Flesh, inside = Flesh,
+        at = new Vector3(h.wide * 0.5f, 0f, h.deep * 0.5f),
+        across = QueenRound,
+        deep = QueenRound,
+        square = 2f,
+        low = 0f,
+        high = QueenHigh,
+        thick = 0.7f,
+        belly = 0.02f,
+        flare = 0.8f,
+        bend = 7f,
+        lean = new Vector2(2.2f, 1.4f),
+        number = h.seed,
+        sides = 60,
+        rows = 42,
+        look = Flesh,
+        inside = Flesh,
     };
 
     static void Queen(KitRecipe r, SettlementBuilding h, float down, Func<Vector2, float> ground)

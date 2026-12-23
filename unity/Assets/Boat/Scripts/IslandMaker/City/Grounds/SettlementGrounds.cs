@@ -98,6 +98,10 @@ public static class SettlementLooks
 
 public static class SettlementGrounds
 {
+    static readonly Lazy<ISettlementGround> cap = new(() => new TestSettlementGround(new CapLandingGround(), CapLandingGround.HeightAt, new SiteMarks().Point(CapLanding.KnollMark, CapLandingGround.Knoll).Point(CapLanding.PoolMark, CapLandingGround.Pool).Field(CapLanding.InlandMark, CapLandingGround.Inland)));
+
+    public static ISettlementGround Cap => cap.Value;
+
     public static readonly Vector2 FjordWeather = new(0.99943f, -0.03381f);
 
     static readonly Lazy<ISettlementGround> fjord = new(() => new TestSettlementGround(new FjordTestGround(), FjordGround.Height, new SiteMarks().Line(FjordTown.FanStream, FjordGround.FanStream), seed: 1, weather: FjordWeather));
@@ -149,6 +153,11 @@ public static class TestGroundVillages
     public static FjordTownPlan Town => town.Value;
     public static StiltQuarterPlan Stilt => stilt.Value;
     public static StiltQuarterPlan StiltLow => stiltLow.Value;
+
+    static readonly Lazy<CapLandingPlan> cap = new(() => CapLanding.Make(SettlementGrounds.Cap));
+
+    public static CapLandingPlan Cap => cap.Value;
+
     public static CoastalVillagePlan Coastal => coastal.Value;
     public static FieldVillage.Plan Field => field.Value;
     public static System.Collections.Generic.IReadOnlyList<ForestVillage.Pad> ForestPads => forestPads.Value;
@@ -163,7 +172,7 @@ public static class TestGroundVillages
         [FjordTown.Key] = new(() => FjordTown.Settlement(Town)),
         [StiltQuarter.Key] = new(() => StiltQuarter.Settlement(Stilt, StiltQuarter.Key)),
         [StiltQuarter.LowKey] = new(() => StiltQuarter.Settlement(StiltLow, StiltQuarter.LowKey)),
-        [CapLanding.Key] = new(CapLanding.Settlement),
+        [CapLanding.Key] = new(() => CapLanding.Settlement(Cap)),
         [CoastalVillage.Key] = new(() => CoastalVillage.Settlement(Coastal)),
         [FieldVillage.Key] = new(() => FieldVillage.Settlement(Field)),
         [ForestVillage.Key] = new(() => ForestVillage.Settlement(ForestPads)),

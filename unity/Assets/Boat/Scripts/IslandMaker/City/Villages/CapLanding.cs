@@ -65,12 +65,19 @@ public sealed class CapSpan
 
 public sealed class CapLandingPlan
 {
+    public readonly ISettlementGround ground;
     public readonly List<CapTree> caps = new(), wild = new();
     public readonly List<CapStreet> ways = new();
     public readonly List<CapSpan> spans = new();
     public readonly List<SettlementBuilding> buildings = new();
     public readonly List<(Vector2 at, float turn)> stalls = new();
     public readonly List<(Vector2 at, float turn, bool turnedOver, bool long_)> boats = new();
+
+    public CapLandingPlan(ISettlementGround ground) => this.ground = ground;
+
+    public Vector2 QueenAt => ground.Marks.PointOf(CapLanding.KnollMark);
+
+    public float Height(Vector2 p) => ground.Height(p.x, p.y);
 
     public CapTree Cap(string name) => caps.Find(c => c.name == name);
 
@@ -93,16 +100,11 @@ public sealed class CapLandingPlan
 public static class CapLanding
 {
     public const string Key = "cap-landing", Queen = "the queen cap", QuayName = "the quay", StreetName = "Stem Street", RingName = "the Ring", CrawlName = "the Crawl", MarketName = "the market";
+    public const string KnollMark = "the knoll", PoolMark = "the pool", InlandMark = "inland";
     public const float LaneRound = 4.4f, LaneHalf = 1.1f, DeckHigh = 1.45f, RingReach = 35f, MarketReach = 10.5f;
-    public static readonly Vector2 QueenAt = CapLandingGround.Knoll, MarketAt = new(294f, 191f), Square = new(300f, 136f), QuayHead = new(300f, 97f), Family = new(262f, 268f);
-
-    static readonly Lazy<CapLandingPlan> plan = new(Make);
-
-    public static CapLandingPlan Plan => plan.Value;
+    public static readonly Vector2 MarketAt = new(294f, 191f), Square = new(300f, 136f), QuayHead = new(300f, 97f), Family = new(262f, 268f);
 
     static Vector2 V(float x, float z) => new(x, z);
-
-    static float H(Vector2 p) => CapLandingGround.HeightAt(p.x, p.y);
 
     static float U(int k, int salt) => CapGrowth.U(k, 3, salt);
 
@@ -196,20 +198,20 @@ public static class CapLanding
 
     public static Vector2 DoorOf(SettlementBuilding b) => b.at + b.front * (b.deep * 0.5f);
 
-    static float FloorFor(Vector2 at, Vector2 front, float wide, float deep)
+    static float FloorFor(CapLandingPlan p, Vector2 at, Vector2 front, float wide, float deep)
     {
         var across = new Vector2(-front.y, front.x);
         float high = float.MinValue;
         for (int i = -2; i <= 2; i++)
             for (int j = -2; j <= 2; j++)
-                if (Mathf.Abs(i) + Mathf.Abs(j) < 4) high = Mathf.Max(high, H(at + across * (wide * 0.2f * i) + front * (deep * 0.2f * j)));
+                if (Mathf.Abs(i) + Mathf.Abs(j) < 4) high = Mathf.Max(high, p.Height(at + across * (wide * 0.2f * i) + front * (deep * 0.2f * j)));
         return high + 0.1f;
     }
 
     static void Build(CapLandingPlan p, string kit, Vector2 at, Vector2 front, float wide, float deep, float eaves, float rise, bool balcony, bool flue, string roof, string name, string use, bool lived, CottageTrade trade, Standing standing)
     {
         int seed = Mathf.RoundToInt(at.x * 11f) * 31 + Mathf.RoundToInt(at.y * 11f);
-        p.buildings.Add(new SettlementBuilding(at, front, wide, deep, FloorFor(at, front, wide, deep), eaves, rise, CapGrowth.Flesh, roof, balcony, flue, seed, new SettlementHousehold(use, name, lived, trade, standing), VillageWalling.Rubble, kit, CapGrowth.U(seed, 1, 8201) < 0.5f));
+        p.buildings.Add(new SettlementBuilding(at, front, wide, deep, FloorFor(p, at, front, wide, deep), eaves, rise, CapGrowth.Flesh, roof, balcony, flue, seed, new SettlementHousehold(use, name, lived, trade, standing), VillageWalling.Rubble, kit, CapGrowth.U(seed, 1, 8201) < 0.5f));
     }
 
     static Vector2 Nearest(Vector2[] line, Vector2 p)
@@ -244,9 +246,9 @@ public static class CapLanding
         return l;
     }
 
-    static CapLandingPlan Make()
+    public static CapLandingPlan Make(ISettlementGround ground)
     {
-        var p = new CapLandingPlan();
+        var p = new CapLandingPlan(ground);
         p.caps.AddRange(Caps);
         Ways(p);
         Lay(p);
@@ -264,7 +266,7 @@ public static class CapLanding
         var street = SettlementSums.Curve(new[] { V(300f, 129f), V(301f, 140f), V(304f, 152f), V(300f, 166f), V(294f, 180f), V(294.5f, 197f), V(303f, 211f), V(316f, 224f), V(323f, 240f), V(320f, 256f), V(318f, 266f) }, 6);
         p.ways.Add(new CapStreet(StreetName, CapWay.Street, 3f, street));
         p.ways.Add(new CapStreet("the queen's path", CapWay.Street, 2f, V(318f, 266f), V(318f, 286.8f)));
-        p.ways.Add(new CapStreet(RingName, CapWay.Ring, 2.3f, Loop(QueenAt, RingReach, 60)));
+        p.ways.Add(new CapStreet(RingName, CapWay.Ring, 2.3f, Loop(p.QueenAt, RingReach, 60)));
         foreach (var c in Caps)
             if (c.lane) p.ways.Add(new CapStreet(c.name + "'s lane", CapWay.Stem, LaneHalf, Loop(c.at, c.LaneOff)));
         void Join(string name, CapWay kind, float half, params Vector2[] line) => p.ways.Add(new CapStreet(name, kind, half, line));
@@ -311,7 +313,7 @@ public static class CapLanding
             float wide = 4.3f + 0.5f * CapGrowth.U((int)along, 1, 8203), deep = 5f + 0.5f * CapGrowth.U((int)along, 2, 8203);
             Build(p, CapLandingKit.RootHut, on + out_ * (deep * 0.5f + 1.05f + 0.35f * CapGrowth.U((int)along, 3, 8203)), -out_, wide, deep, 2.25f, 1f, false, false, CapGrowth.Shelf, name, "home", true, CottageTrade.Labourer, Standing.Low);
         }
-        Build(p, CapLandingKit.QueenHall, QueenAt, V(0f, -1f), 22f, 22f, CapLandingKit.QueenHigh, 13.5f, false, false, CityLooks.CapSkin, "the queen cap hall", "hall", false, default, Standing.High);
+        Build(p, CapLandingKit.QueenHall, p.QueenAt, V(0f, -1f), 22f, 22f, CapLandingKit.QueenHigh, 13.5f, false, false, CityLooks.CapSkin, "the queen cap hall", "hall", false, default, Standing.High);
         Build(p, CapLandingKit.Inn, V(284.5f, 141.5f), Way(-24f), 8.8f, 8.8f, 5.7f, 2.3f, false, true, CityLooks.CapSkin, "the inn", "inn", true, CottageTrade.Alewife, Standing.High);
         Build(p, CapLandingKit.LanternWorks, V(355.5f, 187f), Way(238f), 6.8f, 8.4f, 2.6f, 1f, false, false, CapGrowth.Shelf, "the lantern works", "works", false, default, Standing.Middle);
     }
@@ -336,7 +338,6 @@ public static class CapLanding
 
     public static StemForm StemOf(CapTree c)
     {
-        float foot = H(c.at);
         return new StemForm { foot = new Vector3(0f, -0.35f, 0f), top = new Vector3(c.lean.x, c.high + 0.36f * c.dome, c.lean.y), round = c.round, waist = c.round * 0.8f, spread = 0.55f, toes = 1.1f * c.round / 2.2f, number = c.Number, sides = 46, rings = 22 };
     }
 
@@ -363,7 +364,7 @@ public static class CapLanding
             }
             var cap = p.Cap(name);
             var (s, r) = StemAt(cap, cap.landing);
-            return (new Vector3(cap.at.x, H(cap.at), cap.at.y) + s, r + LandingWide);
+            return (new Vector3(cap.at.x, p.Height(cap.at), cap.at.y) + s, r + LandingWide);
         }
         foreach (var (from, to) in Spans)
         {
@@ -408,10 +409,10 @@ public static class CapLanding
             {
                 int n = i * 17 + j;
                 var at = V(20f + 45f * (i + 0.5f * (U(n, 8211) - 0.5f) + (j % 2) * 0.5f), 20f + 43f * (j + 0.5f * (U(n, 8212) - 0.5f)));
-                float h = H(at), inland = CapLandingGround.Inland(at.x, at.y);
-                if (inland < 13f || U(n, 8218) < 0.36f && Vector2.Distance(at, QueenAt) < 170f || at.x > 236f && at.x < 392f && at.y < 262f || p.Off(at, w => w.kind != CapWay.Door) < 7f || p.OffWalls(at) < 7f || Vector2.Distance(at, CapLandingGround.Pool) < 17f || at.y < 170f && at.x > 240f && at.x < 350f) continue;
+                float h = p.Height(at), inland = p.ground.Marks.FieldAt(InlandMark, at.x, at.y);
+                if (inland < 13f || U(n, 8218) < 0.36f && Vector2.Distance(at, p.QueenAt) < 170f || at.x > 236f && at.x < 392f && at.y < 262f || p.Off(at, w => w.kind != CapWay.Door) < 7f || p.OffWalls(at) < 7f || Vector2.Distance(at, p.ground.Marks.PointOf(PoolMark)) < 17f || at.y < 170f && at.x > 240f && at.x < 350f) continue;
                 float high = Mathf.Lerp(8f, 25f, U(n, 8213) * U(n, 8219) * 0.6f + 0.4f * U(n, 8213)) * (h > 26f ? 0.7f : 1f), reach = high * Mathf.Lerp(0.62f, 0.95f, U(n, 8214));
-                if (Caps.Any(c => Vector2.Distance(c.at, at) < (c.reach + reach) * 0.72f) || Vector2.Distance(at, QueenAt) < 44f) continue;
+                if (Caps.Any(c => Vector2.Distance(c.at, at) < (c.reach + reach) * 0.72f) || Vector2.Distance(at, p.QueenAt) < 44f) continue;
                 p.wild.Add(new CapTree("a wild cap", at.x, at.y, high * 0.085f + 0.3f, high, reach, reach * Mathf.Lerp(0.36f, 0.62f, U(n, 8215)), 0f, 3f * (U(n, 8216) - 0.5f), 3f * (U(n, 8217) - 0.5f), false, false));
             }
     }
@@ -456,7 +457,7 @@ public static class CapLanding
         return said.Distinct().ToList();
     }
 
-    public static float Steepest(Vector2[] line, out Vector2 where)
+    public static float Steepest(CapLandingPlan p, Vector2[] line, out Vector2 where)
     {
         float worst = 0f, length = LengthOf(line);
         where = line[0];
@@ -464,46 +465,19 @@ public static class CapLanding
         {
             var a = At(line, s, out _);
             var b = At(line, s + 2f, out _);
-            float g = Mathf.Abs(CapLandingGround.HeightAt(a.x, a.y) - CapLandingGround.HeightAt(b.x, b.y)) / 2f;
+            float g = Mathf.Abs(p.Height(a) - p.Height(b)) / 2f;
             if (g > worst) (worst, where) = (g, a);
         }
         return worst;
     }
 
-    public static SettlementPlan Settlement()
+    public static SettlementPlan Settlement(CapLandingPlan p)
     {
-        var p = Plan;
         var v = new SettlementPlan(Key);
         v.buildings.AddRange(p.buildings);
         foreach (var w in p.ways)
             if (w.kind != CapWay.Quay) v.ways.Add((w.line, w.half));
-        v.pieces.AddRange(CapLandingWorks.Pieces(p, H));
+        v.pieces.AddRange(CapLandingWorks.Pieces(p, p.Height));
         return v;
-    }
-
-    public static ITestGround Drawn() => new WorkedGround(Key, new CapLandingGround(Trodden), _ => Array.Empty<EarthPad>(), null, (_, h) => QuarterPieces.Village(TestGroundVillages.Plan(Key), h, Key), null, null, null, _ => Floors(), null, null);
-
-    static readonly Lazy<WornLines> trod = new(() => new WornLines(Plan.ways.Where(w => w.kind != CapWay.Quay).Select(w => (w.line, w.half * (w.kind is CapWay.Street or CapWay.Ring ? 0.8f : 0.9f)))));
-
-    static float Trodden(float x, float z)
-    {
-        float market = Mathf.Clamp01((MarketReach - Vector2.Distance(new Vector2(x, z), MarketAt) + 1.5f * TestGround.Noise(x / 3f, z / 3f, 8221)) / 2f), square = Mathf.Clamp01((9f - Vector2.Distance(new Vector2(x, z), Square) + 1.5f * TestGround.Noise(x / 3f, z / 3f, 8221)) / 2.5f);
-        return Mathf.Max(trod.Value.Worn(x, z), 0.85f * Mathf.Max(market, square));
-    }
-
-    static IEnumerable<(Vector2[] line, float floor)> Floors()
-    {
-        foreach (var b in Plan.buildings)
-        {
-            var line = new Vector2[16];
-            float round = b.kit == CapLandingKit.QueenHall ? 8.6f : 0f;
-            for (int k = 0; k < 16; k++)
-            {
-                float a = 2f * Mathf.PI * k / 16f, c = Mathf.Cos(a), s = Mathf.Sin(a);
-                float reach = round > 0f ? round : Mathf.Pow(Mathf.Pow(Mathf.Abs(c) / (b.wide * 0.5f - 1.15f), 2.5f) + Mathf.Pow(Mathf.Abs(s) / (b.deep * 0.5f - 1.15f), 2.5f), -0.4f);
-                line[k] = b.at + b.Across * (c * reach) + b.front * (s * reach);
-            }
-            yield return (line, b.floor);
-        }
     }
 }
