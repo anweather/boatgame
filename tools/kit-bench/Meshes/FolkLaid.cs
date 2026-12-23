@@ -142,7 +142,7 @@ public sealed class FolkLaid
         if (hat) shape.Moved(moved, PersonShape.UnderHat, 1f);
         var laid = shape.Laid(pose, moved);
         var normals = shape.CornerNormals(laid);
-        var turn = Quaternion.Euler(0f, n.turn, 0f);
+        var turn = n.Turned;
         for (int f = 0; f < shape.Triangles; f++)
         {
             if (!hat && shape.parts[f] is PersonPiece.Hat or PersonPiece.Band) continue;
@@ -160,8 +160,10 @@ public sealed class FolkLaid
             if (t == PersonThing.Net) (at, by) = (Vector3.zero, Quaternion.identity);
             Put(to, s, n.at + turn * at, turn * by, t == PersonThing.Net ? 1f : pose.frame.share);
         }
-        if (n.stay.post is { stool: true } post) Put(to, PersonThings.StoolOf(post.seat), post.at, turn, 1f);
+        if (n.stay?.post is { stool: true } post) Put(to, PersonThings.StoolOf(post.seat), post.at, turn, 1f);
     }
+
+    public void Lies(int frame, PersonThing thing, Vector3 at, Quaternion turn) => Put(frames[frame], PersonThings.Of(thing), at, turn, 1f);
 
     void Put(Scene.Plain to, HeldShape s, Vector3 at, Quaternion turn, float size)
     {

@@ -38,6 +38,9 @@ Boat.exe -all-new -aboard -start-hour 9
 | The ship, 18:12 and 22:00 | from astern, then in each room | four windows and three lanterns; rooms neither black nor glaring. Her 6 lights, the village's 6 and the raft's 1 burn at once here: does any go out | `-ship-made`, the lamps |
 | A great city's quay, any hour | Debug page, sail in; lie still within 150 m | the city's gift hangs aboard, once; save, load, still there | `-ship-made`, the save |
 | Two or three great cities, 21:00, from 8, 4 and 1 km | Debug page, sail in, or by the chart | each city's own night, and no two alike; the lamps doubled in calm water stand under their lamps; the change at about 2 km | `-town-nights` |
+| Home's beach and the ship's pier, 9:00 | Debug page, "The village on the beach, the ship at her pier"; walk down the pier to the beach, raise an empty hand to a family; then two players to two families | they get up, take what is theirs, walk down the pier and up the gangway, sit; the old one on an arm; a boy runs back; the rest wait. Nobody through a rail or in the pier; the village empty behind | `-everybody-aboard` with `-people`, `-home-village-made`, `-ship-made` |
+| The ship at sea, noon, dusk, 23:00, then a gale | Debug page, "Everybody aboard the ship"; sail; walk every deck; go below | they lean a beat after her; a pot of fire always in somebody's hands; a bowl at noon; one sings at 19:00, others hum the second evening; children asleep on a sail; below in a gale and up again after; they step aside for you | `-everybody-aboard` |
+| The Evening Door's bay, any hour | Debug page, "Everybody aboard, off the new home"; lie still, raise a hand to somebody on deck | the fire first, down her side, along to the beach, the old one on a back; she sits down in the sand | `-everybody-aboard`, `-evening-door-rock` |
 | The Evening Door, 15:36 | from `xyz:39000,6,0` sail to the bay; middle at 42000, 300 | the arch open from the horizon; no other island near; under the arch the ship floats | `-evening-door-rock` |
 | The Evening Door, 17:46 | walk the way up from the camp to `ground:42331,276` | the sun in the arch, ground meeting rock, no fall through | `-evening-door-rock`, `-slow-sun` |
 
@@ -61,6 +64,7 @@ Read the cost lines with the debug panel open, at each place, with `-all-new` an
 | `ShipMadeShown.Step`, `ShipAtCities.Lay` | aboard; at 60 m; a keepsake given | 2 ms |
 | `FarShapes.Make`, `Islands.Update` | the sail from home to the jungle | 2 ms, but for one island raised |
 | `VillagePeople.Update` | the village's middle at noon, and with a talk open | as `-people` alone |
+| `AboardShown.Update` (as `VillagePeople.Update`), `AboardInPlay.Update` | on deck among them; below; from the pier | `VillagePeople.Update`'s own, and 0.3 ms |
 | `NearVillageShown.Update`, `NearIsleInWorld.Update` | coming in to the near isle, then walking it | 2 ms |
 | `IslandPlantsStep.Stand`, `.Trunks` | coming in to the green downs, 69,000 things | one long frame at most |
 | the start, from the click to the first frame | with and without `-all-new`, and `-all-new -not broken-cliffs` | say all three |
