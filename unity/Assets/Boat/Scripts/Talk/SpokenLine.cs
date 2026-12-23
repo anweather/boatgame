@@ -1,15 +1,18 @@
 using System.Collections.Generic;
 
-// One line of somebody's own words (#1567), read from the compendium's text (docs/design/cities/<id>/says.txt for a city, docs/design/cities/home/says/ for each of home's twenty-four and of the first landfall's twelve): the words, and by the plain tags before the colon what must be so for it to be said: the part of the day, the weather, who is speaking, what the crew has done ("+hut"; within a few days, or "since" for good), whether it is said once ever, whether it is one everybody knows they say, and a word it gives the crew to carry (">blue-mat"). A line that names a part of the day and no weather is not said in rain or storm; {4} is the name of the town's fifth person.
+// One line of somebody's own words (#1567), read from the compendium's text (docs/design/cities/<id>/says.txt for a city, docs/design/cities/home/says/ for each of home's twenty-four and of the first landfall's twelve): the words, and by the plain tags before the colon what must be so for it to be said: the part of the day, the weather, who is speaking, what the crew has done ("+hut"; within a few days, or "since" for good), whether it is said once ever, whether it is one everybody knows they say, and a word it gives the crew to carry (">blue-mat"). A line tagged first-wood or first-resin is the first thing said to a crew that has never talked and still lacks that for a canoe (CrewLacks), and is said at no other time. A line that names a part of the day and no weather is not said in rain or storm; {4} is the name of the town's fifth person.
+public enum CrewLacks { Nothing, Wood, Resin }
+
 public enum SpokenPart { Dawn, Work, Noon, Evening, Night }
 
 public sealed class SpokenLine
 {
-    public const string Any = "any", Day = "day", Dry = "dry", After = "after", Hello = "hello", Bye = "bye", Once = "once", Often = "often", Since = "since", Old = "old", Child = "child";
+    public const string Any = "any", Day = "day", Dry = "dry", After = "after", Hello = "hello", Bye = "bye", Once = "once", Often = "often", Since = "since", Old = "old", Child = "child", FirstWood = "first-wood", FirstResin = "first-resin";
 
     public int index;
     public string words;
     public bool hello, bye, once, often, since, old, child, after;
+    public CrewLacks first;
     public Job? job;
     public readonly HashSet<SpokenPart> parts = new();
     public readonly HashSet<TalkSign> signs = new();
@@ -42,6 +45,8 @@ public sealed class SpokenLine
                 case Since: since = true; break;
                 case Old: old = true; break;
                 case Child: child = true; break;
+                case FirstWood: first = CrewLacks.Wood; break;
+                case FirstResin: first = CrewLacks.Resin; break;
                 case After: after = true; break;
                 case Dry: signs.Add(TalkSign.Fair); signs.Add(TalkSign.Calm); break;
                 case "wind": signs.Add(TalkSign.WindRising); break;

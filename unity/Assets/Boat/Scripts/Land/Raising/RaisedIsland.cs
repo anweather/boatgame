@@ -20,6 +20,9 @@ public sealed partial class RaisedIsland
     public bool shown = true;
     public IEnumerator later, raising, colliding;
 
+    public int WorkDone => madeSteps.Count + raisedSteps + collided;
+    public static int WorkInAll => RaisingStep.ByMake.Length + 2 * RaisingStep.ByRaise.Length;
+
     public static Mesh MakeMesh(string name, Vector3[] verts, Vector3[] normals, Color[] colors, int[] tris, Vector4[] looks = null, Vector4[] overs = null, Vector4[] lichens = null)
     {
         var mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };

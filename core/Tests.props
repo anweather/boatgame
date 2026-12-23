@@ -44,6 +44,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/PlayerHarmTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/ChanceMomentsInPlayTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/SharedRolesTests.cs" Project="world" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/SameWorldTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/CommandLineTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/HurryStretchTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/GameDayTests.cs" Project="world" />
@@ -450,6 +451,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/SkyOpenStepTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/FlotsamFloatTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/HaulTests.cs" Project="land" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/StartHoldTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/HutTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/VillageLevelsTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/KitTests.cs" Project="land" />
@@ -593,6 +595,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Net/TalkPackedTests.cs" Project="net" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Menu/HelmWordsTests.cs" Project="menu" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Menu/MenuWordsTests.cs" Project="menu" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Menu/HandsLearntTests.cs" Project="menu" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Measure/ViewListTests.cs" Project="measure" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Measure/WalkerReachTests.cs" Project="measure" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Measure/HomePlacesWalkTests.cs" Project="measure" />
@@ -641,6 +644,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/TalkAsLivedTests.cs" Project="islandmaker" Why="the talk has no test project of its own; its tests run here beside TalkTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/TalkRoundTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/OwnWordsTests.cs" Project="islandmaker" Why="it uses TalkTests" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/MetFirstTests.cs" Project="islandmaker" Why="it uses TalkTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Chart/ChartTests.cs" Project="chart" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Chart/GrownHomeChartTests.cs" Project="chart" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Chart/ChartDeedsTests.cs" Project="chart" />

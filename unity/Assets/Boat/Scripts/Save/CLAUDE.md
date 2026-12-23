@@ -91,6 +91,7 @@ puts the world back from it.
   fill them yet. `SaveGameTests.TheIceAboardIsKeptAndAnOlderSaveHasNone`.
 - **The crew's ship's story (#1655, version 37):** `shipStory`, `ShipStory.Text` (her name, keepsakes, last night, pieces paid for and the yard), written
   whether or not she is laid; an older save's is a new ship. `ShipStory` reads its own text, so a new field there needs no new version here.
+- **The hands learnt (version 38):** `handsLearnt`, `HandsLearnt.Bits` (1 the left, 2 the right); `HandsKnown` gives an older save both once a third log is laid, and none before.
 - **The freak wave coming (#1582, version 35):** `freakWaves[].sign`, the sign a boat's waiting wave was foretold by (without
   it the book settled the moment "Passed" at the first step after a load), and `rogues`, the rogue waves running in the
   water (`Meteors.Running`'s text, as a friend who joins hears it; through `FreakWaves.Running` and `RaiseAgain`, since

@@ -129,7 +129,7 @@ public sealed class TalkShown
 
     public static string ActOf(TalkKind kind) => kind switch
     {
-        TalkKind.Greeting or TalkKind.LeaveTaking => "greeting",
+        TalkKind.Greeting or TalkKind.LeaveTaking or TalkKind.First => "greeting",
         TalkKind.Nod or TalkKind.Yes => "nodding",
         TalkKind.No => "telling them no",
         TalkKind.Thanks or TalkKind.Done => "thanking",

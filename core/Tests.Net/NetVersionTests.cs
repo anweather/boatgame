@@ -1,4 +1,4 @@
-// A join on another version is refused, naming both (B336).
+// A join on another version is refused, naming both (B336), and one that makes another world, saying what differs (SameWorld).
 using NUnit.Framework;
 
 public class NetVersionTests
@@ -12,5 +12,27 @@ public class NetVersionTests
         StringAssert.Contains("0.0.12", why);
         StringAssert.Contains("Start Boat again to update", why);
         StringAssert.Contains("unknown", NetVersion.Refusal("0.0.13", NetVersion.Of(null)));
+    }
+
+    [Test, Category("Smoke")]
+    public void AnotherWorldIsRefusedSayingWhatDiffersAndHowToStartTheSame()
+    {
+        Assert.IsNull(NetVersion.Refusal("0.0.14", "-people -made-islands", NetVersion.Data("0.0.14", "-people")));
+        Assert.IsNull(NetVersion.Refusal("0.0.14", "", NetVersion.Data("0.0.14")));
+        var why = NetVersion.Refusal("0.0.14", "-people -talk", NetVersion.Data("0.0.14"));
+        StringAssert.Contains("your friend's game has the people", why);
+        StringAssert.Contains("-people -talk", why);
+        StringAssert.Contains("the animals", NetVersion.Refusal("0.0.14", "", NetVersion.Data("0.0.14", "-animals-ashore")));
+        StringAssert.Contains("Start Boat again to update", NetVersion.Refusal("0.0.14", "-people", NetVersion.Data("0.0.13", "-people")), "another version is said first");
+    }
+
+    [Test]
+    public void WithNothingSwitchedOnTheDataIsTheVersionAloneAsAnOlderGameSendsIt()
+    {
+        CollectionAssert.AreEqual(System.Text.Encoding.UTF8.GetBytes("0.0.14"), NetVersion.Data("0.0.14", ""));
+        var both = NetVersion.Data("0.0.14", "-people -talk");
+        Assert.AreEqual("0.0.14", NetVersion.Of(both));
+        Assert.AreEqual("-people -talk", NetVersion.WorldOf(both));
+        Assert.AreEqual("", NetVersion.WorldOf(null));
     }
 }

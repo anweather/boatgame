@@ -50,6 +50,7 @@ public partial class PauseMenu
                 freakWaves = ChancesInPlay.Freaks.Saved(),
                 rogues = FreakWaves.Running(),
                 spoken = WordsKept.Saved,
+                handsLearnt = HandsLearnt.Mine.Bits,
                 chafedLines = ChafedSheets.Lines.Saved(),
             };
             if (raft != null)

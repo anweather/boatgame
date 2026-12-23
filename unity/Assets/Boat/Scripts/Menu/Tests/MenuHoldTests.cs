@@ -13,6 +13,8 @@ public class MenuHoldTests
         public void TakeBoatsBack() { }
         public string Status => "";
         public string Voice => "";
+        public string StartsLike => null;
+        public string JoiningTo => null;
         public void Host() => listening = true;
         public void HostOnline() => listening = true;
         public void Join(string address) => listening = true;
