@@ -9,7 +9,7 @@ import { opened } from './host.mjs';
 const slashed = (f) => f.split(path.sep).join('/');
 const hashOf = (...parts) => { const h = createHash('sha1'); for (const p of parts) h.update(p).update('\0'); return h.digest('hex'); };
 const always = new Set(['DEBUG', 'TRACE', 'UNITY_ASSERTIONS', 'UNITY_EDITOR']);
-const dllsIn = (folder, deep = false) => (folder && existsSync(folder) ? readdirSync(folder, { recursive: deep }).filter((f) => f.endsWith('.dll')).map((f) => path.join(folder, f)) : []);
+const dllsIn = (folder) => (folder && existsSync(folder) ? readdirSync(folder).filter((f) => f.endsWith('.dll')).map((f) => path.join(folder, f)) : []);
 
 export function askedDefines(text) {
   const words = new Set();
@@ -117,7 +117,7 @@ export async function compileAll({ plans, targets, version, data, cache, root })
   }
 
   const jobs = new Map();
-  for (const t of targets) for (const a of plans.get(t.id).values()) jobs.set(`${t.id} ${a.name}`, { target: t, a, left: new Set(a.needs) });
+  for (const t of targets) for (const a of plans.get(t.id).values()) jobs.set(`${t.id} ${a.name}`, { target: t, a });
   const finished = new Map(targets.map((t) => [t.id, new Map()])), results = [], untried = new Set(), running = new Map(), under = new Map();
   const most = Math.max(2, cpus().length);
   for (const [id, plan] of plans) for (const a of plan.values()) for (const n of a.needs) under.set(`${id} ${n}`, [...(under.get(`${id} ${n}`) ?? []), a.name]);

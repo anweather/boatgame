@@ -4,8 +4,9 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { root, unityDir } from '../lib/machine.mjs';
+import { versionOf } from '../lib/reopen.mjs';
 import { planFor, settingsOf, targets, walk, wholeOf } from './unity-compile/assemblies.mjs';
-import { editorData, lockedPackages, packageFolders, versionOf } from './unity-compile/editor.mjs';
+import { editorData, lockedPackages, packageFolders } from './unity-compile/editor.mjs';
 import { metaFaults } from './unity-compile/metas.mjs';
 import { compileAll, gathered } from './unity-compile/scripts.mjs';
 import { compileShaders, slowest, slowestOf } from './unity-compile/shaders.mjs';
@@ -74,8 +75,7 @@ async function main() {
     for (const [e, where] of [...shaderFaults].sort(([a], [b]) => a.localeCompare(b))) console.log(`${e} [${[...where][0]}${where.size > 1 ? ` and ${where.size - 1} more` : ''}]`);
     if (counted.times.length) console.log(`the ten slowest, in seconds (over ${slowest} is an error${counted.older ? '' : '; the older compiler, which Unity uses, is tried on Windows alone'}):\n${slowestOf(counted.times).join('\n')}`);
     if (counted.partly.size) console.log(`in pairs of keywords, not every set: ${[...counted.partly].sort().join(', ')}`);
-    console.log(`${shaderFaults.size ? `${shaderFaults.size} shader error${shaderFaults.size > 1 ? 's' : ''}` : `all ${counted.shaders} shaders compile`} (${counted.passes} passes, ${counted.variants} variants for D3D11 and Metal${counted.older ? ", D3D11 by the older compiler too" : ''}; ${counted.taken} unchanged, ${seconds()})`);
-    if (after('--shaders') && !counted.shaders) console.log('no shader of that name');
+    console.log(`${shaderFaults.size ? `${shaderFaults.size} shader error${shaderFaults.size > 1 ? 's' : ''}` : counted.shaders ? `all ${counted.shaders} shaders compile` : 'no shader of that name'} (${counted.passes} passes, ${counted.variants} variants for D3D11 and Metal${counted.older ? ', D3D11 by the older compiler too' : ''}; ${counted.taken} unchanged, ${seconds()})`);
     wrong += shaderFaults.size + (counted.shaders ? 0 : 1);
   }
   ['assemblies', 'shaders', path.join('shaders', 'whole')].forEach((f) => sweep(path.join(cache, f)));

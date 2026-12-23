@@ -64,8 +64,8 @@ test('only what is read is taken from the Editor', () => {
 });
 
 test('the Editor is looked for where the Hub puts it, and its parts where each system keeps them', () => {
-  assert.deepEqual(installedEditors('6000.3.27f1', 'win32', {}, ''), ['C:\\Program Files\\Unity\\Hub\\Editor\\6000.3.27f1\\Editor\\Data']);
-  assert.deepEqual(installedEditors('6000.3.27f1', 'darwin', { UNITY_EDITOR: '/x' }, ''), ['/x', '/Applications/Unity/Hub/Editor/6000.3.27f1/Unity.app/Contents']);
+  assert.match(installedEditors('6000.3.27f1', 'win32', {})[0].replaceAll('\\', '/'), /\/Unity\/Hub\/Editor\/6000\.3\.27f1\/Editor\/Data$/);
+  assert.deepEqual(installedEditors('6000.3.27f1', 'darwin', { UNITY_EDITOR: '/x' }), ['/x', '/Applications/Unity/Hub/Editor/6000.3.27f1/Unity.app/Contents']);
   folder({ 'Resources/Scripting/NetStandard/a': '', 'Frameworks/libdxcompiler.dylib': '' }, (at) => {
     assert.equal(partOf(at, 'NetStandard'), path.join(at, 'Resources', 'Scripting', 'NetStandard'));
     assert.equal(partOf(at, 'libdxcompiler.dylib'), path.join(at, 'Frameworks', 'libdxcompiler.dylib'));
@@ -157,6 +157,7 @@ test('the pragmas of an include count, by its own #if', () => folder({ 'more.hls
   const of = (macros) => rowsOf(pragmasOf('#include_with_pragmas "more.hlsl"', 1, 'a.shader', (f) => path.join(at, f), new Map(macros), new Set(['a.shader'])));
   assert.deepEqual(of([]), [{ kind: 'multi_compile', stage: null, words: ['_', 'PC'] }]);
   assert.deepEqual(of([['SHADER_API_METAL', '1']]), [{ kind: 'dynamic_branch', stage: null, words: ['_', 'MAC'] }]);
+  assert.deepEqual(pragmasOf('#include "more.hlsl"', 1, 'a.shader', (f) => path.join(at, f), new Map(), new Set(['a.shader'])), []);
 }));
 
 test('a keyword is on when the pipeline, a material or the code turns it on', () => {

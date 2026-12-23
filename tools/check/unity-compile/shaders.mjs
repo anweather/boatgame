@@ -55,7 +55,7 @@ function holds(expression, macros) {
   try { return Boolean(Function(`return (${js});`)()); } catch { return false; }
 }
 
-export function pragmasOf(text, line, file, place, macros = new Map(), seen = new Set()) {
+export function pragmasOf(text, line, file, place, macros = new Map(), seen = new Set(), inside = false) {
   const found = [], open = [];
   text.split('\n').forEach((raw, i) => {
     const m = /^\s*#\s*(\w+)\s*(.*?)\s*$/.exec(raw.replace(/\/\/.*/, ''));
@@ -70,10 +70,11 @@ export function pragmasOf(text, line, file, place, macros = new Map(), seen = ne
     else if (!live) return;
     else if (what === 'define') { const d = /^(\w+)(?:\s+(.*))?$/.exec(rest); if (d) macros.set(d[1], d[2] ?? '1'); }
     else if (what === 'pragma') found.push({ words: rest.split(/\s+/), file, line: line + i });
-    else if (what === 'include_with_pragmas' || (what === 'include' && seen.size)) {
+    else if (what === 'include_with_pragmas' || (what === 'include' && inside)) {
       const to = place(rest.replace(/^["<]|[">]$/g, ''), file);
       if (!to || seen.has(to)) return;
-      found.push(...pragmasOf(readFileSync(to, 'utf8'), 1, to, place, macros, new Set([...seen, to])));
+      const theirs = pragmasOf(readFileSync(to, 'utf8'), 1, to, place, macros, new Set([...seen, to]), true);
+      if (what === 'include_with_pragmas') found.push(...theirs);
     }
   });
   return found;

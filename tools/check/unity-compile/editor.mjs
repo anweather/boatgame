@@ -1,7 +1,7 @@
 // Where Unity's own files are for unity-compile: the Editor installed on this machine, or on one with none the few parts of Unity's Linux Editor that are read, kept under .cache; the packages of packages-lock.json likewise.
 import { existsSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
 import path from 'node:path';
+import { editorPath } from '../../lib/reopen.mjs';
 import { fetched, parseBlocks, unpackEditor, unpackPackage } from './archive.mjs';
 
 const blocksFile = path.join(import.meta.dirname, 'unity-blocks.txt');
@@ -10,13 +10,9 @@ const registry = 'https://packages.unity.com';
 const readInPackage = /\.(cs|asmdef|asmref|asmdef\.meta|dll|dll\.meta|hlsl|cginc|shader|compute|rsp)$|(^|\/)package\.json$/;
 const leftOut = /(^|\/)[^/]*~\/|(^|\/)\.[^/]+\//;
 
-export const versionOf = (unity) => /m_EditorVersion: (\S+)/.exec(readFileSync(path.join(unity, 'ProjectSettings', 'ProjectVersion.txt'), 'utf8'))[1];
-
-export function installedEditors(version, platform = process.platform, env = process.env, home = homedir()) {
-  const named = env.UNITY_EDITOR ? [env.UNITY_EDITOR] : [];
-  if (platform === 'win32') return [...named, `${env.ProgramFiles ?? 'C:\\Program Files'}\\Unity\\Hub\\Editor\\${version}\\Editor\\Data`];
-  if (platform === 'darwin') return [...named, `/Applications/Unity/Hub/Editor/${version}/Unity.app/Contents`];
-  return [...named, `${home}/Unity/Hub/Editor/${version}/Editor/Data`, `/opt/unity/Editor/Data`];
+export function installedEditors(version, platform = process.platform, env = process.env) {
+  const program = editorPath(version, platform), p = platform === 'win32' ? path.win32 : path.posix;
+  return [...(env.UNITY_EDITOR ? [env.UNITY_EDITOR] : []), platform === 'darwin' ? p.join(p.dirname(program), '..') : p.join(p.dirname(program), 'Data')];
 }
 
 const under = (data) => ['', 'Resources/Scripting', 'Resources', 'Tools', 'Frameworks'].map((d) => path.join(data, d));
@@ -26,16 +22,7 @@ export function partOf(data, ...names) {
   return null;
 }
 
-function hubFolder() {
-  const base = { win32: process.env.APPDATA, darwin: path.join(homedir(), 'Library', 'Application Support') }[process.platform];
-  try { return JSON.parse(readFileSync(path.join(base, 'UnityHub', 'secondaryInstallPath.json'), 'utf8')) || null; } catch { return null; }
-}
-
-function installed(version) {
-  const places = installedEditors(version), second = hubFolder();
-  if (second) places.push(path.join(second, version, process.platform === 'darwin' ? 'Unity.app/Contents' : 'Editor/Data'));
-  return places.find((p) => existsSync(p) && partOf(p, 'DotNetSdkRoslyn') && partOf(p, 'NetStandard')) ?? null;
-}
+const installed = (version) => installedEditors(version).find((p) => existsSync(p) && partOf(p, 'DotNetSdkRoslyn') && partOf(p, 'NetStandard')) ?? null;
 
 export function wantedOfEditor(builtIn) {
   const packages = new Set(builtIn);
