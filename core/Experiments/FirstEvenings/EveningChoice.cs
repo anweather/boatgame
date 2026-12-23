@@ -73,7 +73,7 @@ public sealed partial class EveningCrew
     {
         if (at == Home)
             foreach (var g in chest.goods.Keys.ToList()) chest.MoveGood(purse, g, chest.Has(g));
-        var need = new HashSet<string>(Active().SelectMany(a => a.steps).Where(st => st.kind == DeedKind.Gave && !st.Done).Select(st => st.what));
+        var need = Needed();
         int got = 0;
         foreach (var g in purse.goods.Keys.ToList())
         {
@@ -248,7 +248,7 @@ public sealed partial class EveningCrew
             if (Reckon(a).why != Why.Can || !journal.Take(a, now)) continue;
             takenAt[a.id] = now;
             noted[a.id].taken = true;
-            Say($"Took it on: {Short(a)}, for {a.reward}.");
+            Say($"Took it on: {Short(a)}, for {Coins_(a.reward.coins)}{string.Concat(a.reward.goods.Select(g => $" and {g.Value} {g.Key}"))}.");
         }
         if (Active().Count == 0) e.boardsBare++;
     }
@@ -544,19 +544,40 @@ public sealed partial class EveningCrew
         if (!WantsKit || economy.At(at) != null) return;
         foreach (var g in Shipyard.GoodsFor(Build.Canoe))
         {
-            int n = Math.Min(g.count - kit.Has(g.good), (int)(Room / Goods.Of(g.good).kg));
-            if (n <= 0 || !sea.Of(at).Goods.Contains(g.good)) continue;
+            int want = g.count - kit.Has(g.good);
+            if (want <= 0 || !sea.Of(at).Goods.Contains(g.good)) continue;
+            LeaveGoods(want * Goods.Of(g.good).kg);
+            int n = Math.Min(want, (int)(Room / Goods.Of(g.good).kg));
+            if (n <= 0) continue;
             Pass(Ashore.Gather(g.good, n, players), 1.0, "ashore");
             kit.Add(g.good, n);
             Say($"{(g.good == ShipPrice.Timber ? "Felled" : "Tapped")} {n} {g.good} for the canoe.");
         }
     }
 
+    void LeaveGoods(float forKg)
+    {
+        var need = Needed();
+        var left = new List<string>();
+        foreach (var g in purse.goods.Keys.Where(g => !need.Contains(g) && Shops(g)).OrderBy(g => Goods.Value(g) / Goods.Of(g).kg).ToList())
+        {
+            int n = Math.Min(purse.Has(g), (int)Math.Ceiling(Math.Max(0f, forKg - Room) / Goods.Of(g).kg));
+            if (n <= 0) continue;
+            purse.Take(g, n);
+            left.Add($"{n} {g}");
+        }
+        if (left.Count > 0) Say($"Left {string.Join(" and ", left)} on the beach to make room.");
+    }
+
+    HashSet<string> Needed() => new(Active().SelectMany(a => a.steps).Where(st => st.kind == DeedKind.Gave && !st.Done).Select(st => st.what));
+
     int KitPlace()
     {
-        if (!WantsKit) return kit.goods.Count > 0 && boat == AskBoat.Raft && at != Home && Held >= Shipyard.CoinsFor(Build.Canoe) + temper.floatCoins ? Home : -1;
-        return world.isles.Where(i => i.people == null && sea.sighted.Contains(i.key) && Shipyard.GoodsFor(Build.Canoe).Any(g => kit.Has(g.good) < g.count && i.Goods.Contains(g.good)))
-            .OrderBy(i => WaySeconds(at, i.key)).Where(i => i.key != at && !double.IsInfinity(WaySeconds(at, i.key))).Select(i => i.key).DefaultIfEmpty(-1).First();
+        bool saved = boat == AskBoat.Raft && Held >= Shipyard.CoinsFor(Build.Canoe) + temper.floatCoins;
+        if (!WantsKit) return kit.goods.Count > 0 && saved && at != Home ? Home : -1;
+        int nearest = world.isles.Where(i => i.people == null && sea.sighted.Contains(i.key) && Shipyard.GoodsFor(Build.Canoe).Any(g => kit.Has(g.good) < g.count && i.Goods.Contains(g.good)) && !double.IsInfinity(WaySeconds(at, i.key)))
+            .OrderBy(i => WaySeconds(at, i.key)).Select(i => i.key).DefaultIfEmpty(-1).First();
+        return nearest == at ? Home : nearest;
     }
 
     void Onward()
@@ -589,7 +610,7 @@ public sealed partial class EveningCrew
     {
         int kitAt = KitPlace();
         if (kitAt < 0 || kitAt == at) return false;
-        Say(kitAt == Home ? $"With what the canoe needs aboard, {Crew.ToLowerInvariant()} set out for home." : $"The coins for a canoe are in hand but the village has no timber or resin to spare; {Crew.ToLowerInvariant()} set out for {Called(kitAt)}.");
+        Say(kitAt == Home ? $"With timber and resin for the canoe aboard, {Crew.ToLowerInvariant()} set out for home." : $"The coins for a canoe are in hand but the village has no timber or resin to spare; {Crew.ToLowerInvariant()} set out for {Called(kitAt)}.");
         Go(kitAt);
         return true;
     }

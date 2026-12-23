@@ -19,7 +19,7 @@ public static class Ashore
 {
     static readonly CrewPace crew = CrewPace.Default;
     public const double Minute = 60.0;
-    public const float RaftBuiltByOne = 14f, RaftBuiltByTwo = 8f, FirstCrossing = 6f, NewMast = 3f, HomeHill = 5f, Hilltop = 8f, RestTimes = 4f, CoastingShare = 0.5f;
+    public const float RaftBuiltByOne = 14f, RaftBuiltByTwo = 8f, FirstCrossing = 6f, NewMast = 3f, HomeHill = 5f, Hilltop = 8f, RestTimes = 4f, CoastingShare = 1f / 1.2f;
 
     public static double Shared(double minutes, int players) => minutes / System.Math.Max(1, players) * Minute;
 
