@@ -1,0 +1,90 @@
+[
+  {
+    "id": "voyage-crossing",
+    "title": "The crossing",
+    "stands": "You hold the steering oar, an hour out, in a breeze.",
+    "files": [
+      "crossing-now.mp3",
+      "crossing-before.mp3",
+      "crossing-new.mp3"
+    ],
+    "listen": "Is it one sea, or four noises? The raft first."
+  },
+  {
+    "id": "voyage-anchored",
+    "title": "A still night",
+    "stands": "You are on the raft at anchor.",
+    "files": [
+      "anchored-now.mp3",
+      "anchored-before.mp3",
+      "anchored-new.mp3"
+    ],
+    "listen": "Quiet water, a far shore. Does any wave come back?"
+  },
+  {
+    "id": "voyage-home",
+    "title": "Home",
+    "stands": "You sit by the fire in the village at dusk.",
+    "files": [
+      "home-now.mp3",
+      "home-before.mp3",
+      "home-new.mp3"
+    ],
+    "listen": "People, then fire, then sea. The song must not crackle."
+  },
+  {
+    "id": "voyage-hut",
+    "title": "Rain",
+    "stands": "You are inside a hut.",
+    "files": [
+      "hut-now.mp3",
+      "hut-before.mp3",
+      "hut-new.mp3"
+    ],
+    "listen": "Is it rain on a roof over you?"
+  },
+  {
+    "id": "voyage-wood",
+    "title": "The hill",
+    "stands": "You stand under trees on the hill at home. A gust is on its way.",
+    "files": [
+      "wood-now.mp3",
+      "wood-before.mp3",
+      "wood-new.mp3"
+    ],
+    "listen": "The gust comes through leaves, passes, and leaves it quiet."
+  },
+  {
+    "id": "voyage-reef",
+    "title": "A reef",
+    "stands": "Still at the oar. There are rocks on the left.",
+    "files": [
+      "reef-now.mp3",
+      "reef-before.mp3",
+      "reef-new.mp3"
+    ],
+    "listen": "When do you first know there are rocks?"
+  },
+  {
+    "id": "voyage-gale",
+    "title": "The storm",
+    "stands": "You are on the open deck.",
+    "files": [
+      "gale-now.mp3",
+      "gale-before.mp3",
+      "gale-new.mp3"
+    ],
+    "listen": "Can you tell wind, sea and rain apart? Any breaking up?"
+  },
+  {
+    "id": "voyage-waking",
+    "title": "Waking",
+    "stands": "You lie on the sand of a small island at dawn, then get up and walk along the water.",
+    "files": [
+      "waking-now.mp3",
+      "waking-before.mp3",
+      "waking-new.mp3"
+    ],
+    "listen": "Would you know, eyes shut, that this is a beach?"
+  }
+]

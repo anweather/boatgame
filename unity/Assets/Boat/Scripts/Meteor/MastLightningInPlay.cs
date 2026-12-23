@@ -128,7 +128,7 @@ public class MastLightningInPlay : MonoBehaviour
             var emission = specks.emission;
             emission.rateOverTime = 70f * shown;
         }
-        if (hum != null) hum.volume = HumLoudest * shown;
+        if (hum != null) hum.volume = HumLoudest * shown * NewSounds.Unlifted;
     }
 
     void Place()

@@ -71,7 +71,7 @@ public class NetVoice : MonoBehaviour
         source.rolloffMode = AudioRolloffMode.Custom;
         source.minDistance = near;
         source.maxDistance = far;
-        source.volume = Settings.Voices;
+        source.volume = Settings.Voices * NewSounds.Unlifted;
         source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, horn ? HornCurve() : Voices.Curve(near, far, Steep));
     }
 
@@ -208,7 +208,8 @@ public class NetVoice : MonoBehaviour
                 meter.transform.localPosition = Vector3.zero;
             }
             var heard = meter.GetComponent<AudioSource>();
-            if (heard != null && heard.volume != Settings.Voices) heard.volume = Settings.Voices;
+            float loud = Settings.Voices * NewSounds.Unlifted;
+            if (heard != null && heard.volume != loud) heard.volume = loud;
             meter.Speaking = person.SpeechDetected;
             meter.Who = NetWords.Talker(body.OwnerClientId, Unity.Netcode.NetworkManager.ServerClientId);
             placed++;

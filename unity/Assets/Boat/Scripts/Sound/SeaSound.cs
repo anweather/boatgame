@@ -66,11 +66,13 @@ public class SeaSound : MonoBehaviour
             {
                 ear = listener.GetComponent<UnderEar>();
                 if (ear == null) ear = listener.gameObject.AddComponent<UnderEar>();
+                if (NewSounds.Ears && listener.GetComponent<EarCeiling>() == null) listener.gameObject.AddComponent<EarCeiling>();
                 EarFound?.Invoke(listener);
             }
         }
         var went = had ? (eye - eyeBefore) / dt : Vector3.zero;
         eyeBefore = eye;
+        Voices.Ear = eye;
         had = true;
         went.y = 0f;
         moving = Mathf.Lerp(moving, Mathf.Min(went.magnitude, 40f), 1f - Mathf.Exp(-dt / 0.5f));
@@ -90,13 +92,14 @@ public class SeaSound : MonoBehaviour
         Sheltered = Mathf.Lerp(Sheltered, indoors, 1f - Mathf.Exp(-dt / 0.4f));
         float shelter = Muffle.Gain(Sheltered);
         Dull(ref windDulled, wind);
-        Dull(ref rainDulled, rain);
-        if (rainHeavy != null) Dull(ref heavyDulled, rainHeavy);
+        Dull(ref rainDulled, rain, NewSounds.Ears);
+        if (rainHeavy != null) Dull(ref heavyDulled, rainHeavy, NewSounds.Ears);
+        float roof = NewSounds.Ears ? Truly.RoofGain(Sheltered) : shelter;
         var me = Sailor.Mine;
         if (me != null && me.Flying)
         {
             float rush = Flight.Wind(me.FlightSpeed);
-            Set(wind, (FlyingFloor + rush * FlyingTop) * shelter, 0.55f + 0.5f * rush, dt);
+            Set(wind, (FlyingFloor + rush * FlyingTop) * shelter * NewSounds.Unlifted, 0.55f + 0.5f * rush, dt);
         }
         else Set(wind, SeaRecipes.WindLoud(air) * shelter * HumsHeard.Room, RecordedParts.Pitch(SeaRecipes.WindPitch(air)), dt);
         float hs = sea.Waves.SignificantHeight, breaking = SeaRecipes.Breaking(sea.weather.windStrength);
@@ -107,8 +110,8 @@ public class SeaSound : MonoBehaviour
         float heard = sea.whirlpools.Heard(new Vector2(eye.x, eye.z), GameClock.World);
         Set(roar, heard * RoarTop, 0.75f + 0.3f * heard, dt);
         float falling = sky != null ? Mathf.Max(sky.Here.Rain, sky.Here.rainSheet) : 0f;
-        Set(rain, SeaRecipes.RainLightLoud(falling) * SeaRecipes.GustShare(gust) * shelter, 1f, dt);
-        if (rainHeavy != null) Set(rainHeavy, SeaRecipes.RainHeavyLoud(falling) * SeaRecipes.GustShare(gust) * shelter, 1f, dt);
+        Set(rain, SeaRecipes.RainLightLoud(falling) * SeaRecipes.GustShare(gust) * roof, 1f, dt);
+        if (rainHeavy != null) Set(rainHeavy, SeaRecipes.RainHeavyLoud(falling) * SeaRecipes.GustShare(gust) * roof, 1f, dt);
 
         Boat near = null;
         float best = 60f * 60f;
@@ -147,19 +150,20 @@ public class SeaSound : MonoBehaviour
         Set(creak, Mathf.Max(strained, coming) * 0.5f * close, 0.9f + 0.2f * Mathf.Max(strained, coming), dt);
         Set(hull, SeaRecipes.HullLoud(through) * close, SeaRecipes.HullPitch(through), dt);
         Set(motor, (throttle > 0.02f ? 0.25f + 0.45f * throttle : 0f) * close, 0.55f + 0.6f * throttle + 0.02f * through + 0.35f * racing * throttle, dt);
+        if (NewSounds.Ears) Voices.Rested(dt);
     }
 
-    void Dull(ref AudioLowPassFilter filter, Voice voice)
+    void Dull(ref AudioLowPassFilter filter, Voice voice, bool roof = false)
     {
         if (filter == null) filter = voice.source.gameObject.AddComponent<AudioLowPassFilter>();
         filter.enabled = Sheltered > 0.01f;
-        filter.cutoffFrequency = Muffle.Cutoff(Sheltered);
+        filter.cutoffFrequency = roof ? Truly.RoofCutoff(Sheltered) : Muffle.Cutoff(Sheltered);
     }
 
     void Set(Voice voice, float loud, float pitch, float dt)
     {
         float k = 1f - Mathf.Exp(-dt / 0.15f);
-        voice.source.volume = Mathf.Lerp(voice.source.volume, Mathf.Clamp01(loud) * volume * EarLevels.Of(voice.group), k);
+        voice.source.volume = Mathf.Lerp(voice.source.volume, Mathf.Clamp01(loud) * volume * Truly.LoopShare(voice.group), k);
         float heard = voice.source.pitch;
         LoopPitch.Ease(ref heard, ref voice.written, ref voice.ownPitch, pitch, dt, Voices.Lift);
         voice.source.pitch = heard;

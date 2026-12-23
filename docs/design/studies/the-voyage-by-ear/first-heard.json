@@ -1,0 +1,237 @@
+{
+  "about": "What a player should notice at each place, in order, and why: the design the voyage by ear is held to (tools/sound/voyage.py). A group named with a bar may be either; turns are stretches of a place, in seconds, in which one thing being done should be heard first or second.",
+  "places": {
+    "waking": {
+      "first": [
+        "Surf",
+        "Birds",
+        "Steps"
+      ],
+      "why": "The sea put you here: a wave on sand is the first thing in the game. Then something alive that is not you. Then your own feet, the first thing you do.",
+      "turns": [
+        [
+          0,
+          30,
+          "Surf"
+        ],
+        [
+          40,
+          62,
+          "Steps"
+        ]
+      ]
+    },
+    "building": {
+      "first": [
+        "Logs",
+        "Murmur",
+        "Surf"
+      ],
+      "why": "The work is what is happening: wood on wood tells whether a log lies well. Then whoever works beside you. The beach goes on behind.",
+      "turns": [
+        [
+          17,
+          20,
+          "Logs"
+        ],
+        [
+          43,
+          46,
+          "Logs"
+        ],
+        [
+          53,
+          57,
+          "Peg"
+        ]
+      ]
+    },
+    "casting-off": {
+      "first": [
+        "Steps",
+        "Oars",
+        "Sail"
+      ],
+      "why": "One after another, each the thing your body is doing now: the water at your thighs, the oars, the cloth. The surf falls away behind, and that is how one hears having left.",
+      "turns": [
+        [
+          2,
+          13,
+          "Steps"
+        ],
+        [
+          21,
+          54,
+          "Oars"
+        ],
+        [
+          57,
+          65,
+          "Sail"
+        ]
+      ]
+    },
+    "crossing": {
+      "first": [
+        "Hull",
+        "Wind",
+        "Sail"
+      ],
+      "why": "How fast she goes is under your feet, so the hull first. The wind is what you steer by. The sail is silent while it pulls, so that a flap means something.",
+      "turns": [
+        [
+          48,
+          55,
+          "Sail"
+        ],
+        [
+          5,
+          28,
+          "Hull"
+        ]
+      ]
+    },
+    "reef": {
+      "first": [
+        "Surf",
+        "Hull",
+        "Wind"
+      ],
+      "why": "A danger must be heard before it is met: from far off under the wind, and first of all as it comes abeam.",
+      "turns": [
+        [
+          36,
+          64,
+          "Surf"
+        ]
+      ]
+    },
+    "wood": {
+      "first": [
+        "Wood",
+        "Birds",
+        "Steps"
+      ],
+      "why": "The gust is heard coming through the leaves and passing. Between gusts it is so quiet that a bird far off and your own feet are all there is.",
+      "turns": [
+        [
+          30,
+          46,
+          "Wood"
+        ],
+        [
+          4,
+          20,
+          "Steps"
+        ]
+      ]
+    },
+    "home": {
+      "first": [
+        "Murmur",
+        "Fire",
+        "Surf"
+      ],
+      "why": "People first: that is what home is. Then the fire they sit at. The sea is there, but far enough to be safe from.",
+      "turns": [
+        [
+          12,
+          32,
+          "Murmur"
+        ],
+        [
+          45,
+          64,
+          "Fire"
+        ]
+      ]
+    },
+    "hut": {
+      "first": [
+        "Rain",
+        "Murmur",
+        "Fire"
+      ],
+      "why": "Rain on the roof is what makes the inside an inside. A voice near you, and a small fire.",
+      "turns": [
+        [
+          40,
+          56,
+          "Rain"
+        ],
+        [
+          12,
+          16,
+          "Murmur"
+        ]
+      ]
+    },
+    "anchored": {
+      "first": [
+        "Sea",
+        "Surf",
+        "Steps"
+      ],
+      "why": "Nearly nothing: water touching the logs, a shore a long way off, and yourself when you move. The quiet is the thing."
+    },
+    "below": {
+      "first": [
+        "Hull",
+        "Sea",
+        "Wind"
+      ],
+      "why": "Water running past the planks by your head; the weather is on the other side of them."
+    },
+    "gale": {
+      "first": [
+        "Wind",
+        "Rain|Thunder",
+        "Sea"
+      ],
+      "why": "The wind is everything, and everything else has to be shouted through it. Hard hearing is the point.",
+      "turns": [
+        [
+          0,
+          30,
+          "Wind"
+        ],
+        [
+          100,
+          140,
+          "Wind"
+        ]
+      ]
+    },
+    "market": {
+      "first": [
+        "Town",
+        "Murmur",
+        "Steps"
+      ],
+      "why": "A crowd at work, then the one who speaks to you, then your own feet among theirs. No sea."
+    },
+    "lane": {
+      "first": [
+        "Steps",
+        "Town",
+        "Wind"
+      ],
+      "why": "Your own feet, too loud. The town is behind doors.",
+      "turns": [
+        [
+          4,
+          16,
+          "Steps"
+        ]
+      ]
+    },
+    "arch": {
+      "first": [
+        "Surf",
+        "Oars",
+        "Murmur"
+      ],
+      "why": "Water moving against rock on both sides says how big it is; then only what you do yourselves."
+    }
+  }
+}

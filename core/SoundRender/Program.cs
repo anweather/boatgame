@@ -18,6 +18,7 @@ public static class Program
     {
         if (args.Length > 1 && args[0] == "murmurs") return Murmurs.Render(args[1]);
         if (args.Length > 1 && args[0] == "fire-sings") return FireEvenings.Render(args[1]);
+        if (args.Length > 2 && args[0] == "voyage") return Voyage.Render(args);
         folder = args.Length > 0 && !args[0].StartsWith("-") ? args[0] : "unity/Builds/sound/T179/ours";
         NewSounds.On = Array.IndexOf(args, NewSounds.Flag) >= 0;
         int recorded = Array.IndexOf(args, NewSounds.RecordedFlag);

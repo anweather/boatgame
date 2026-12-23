@@ -68,7 +68,7 @@ public sealed class HumsHeard : MonoBehaviour, Hums.IAnswer, SungHere.IAnswer
         p.loud = Mathf.MoveTowards(p.loud, p.ends ? 0f : p.wantLoud, GameClock.Step / Eases * 0.5f);
         p.cut = Mathf.Lerp(p.cut, p.wantCut, 1f - Mathf.Exp(-GameClock.Step / Eases));
         p.source.transform.position = p.mouth();
-        p.source.volume = p.volume * p.loud;
+        p.source.volume = LoudNow(p);
         p.dull.cutoffFrequency = p.cut;
         if (GameClock.Reached(p.looks)) Look(p);
         if (p.source.isPlaying && !(p.ends && p.loud <= 0f)) return true;
@@ -76,6 +76,8 @@ public sealed class HumsHeard : MonoBehaviour, Hums.IAnswer, SungHere.IAnswer
         Destroy(p.source.gameObject);
         return false;
     }
+
+    static float LoudNow(Playing p) => p.volume * p.loud * Truly.Share(p.sung ? "Song" : "Murmur");
 
     static float Late(Playing p) => p.since + GameClock.Time - p.asked;
 
@@ -101,7 +103,7 @@ public sealed class HumsHeard : MonoBehaviour, Hums.IAnswer, SungHere.IAnswer
         p.loud = p.wantLoud;
         p.cut = p.wantCut;
         p.dull.cutoffFrequency = p.cut;
-        p.source.volume = p.volume * p.loud;
+        p.source.volume = LoudNow(p);
         if (late > 0.05f) p.source.time = late;
         p.source.Play();
         return true;

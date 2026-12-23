@@ -20,6 +20,10 @@ public static class SurfHeard
 
     public const float Steady = 0.47f;
 
+    public static float FullWithin => NewSounds.Ears ? Truly.SurfNear : Near;
+
+    public static float Volume(float crash, float h0) => NewSounds.Ears ? Truly.Volume("surf", Truly.Surf(h0)) * Truly.OneByOne(crash, h0) : WorldRecipes.SurfLevel * Heard(crash);
+
     public static float Heard(float crash) => NewSounds.Recorded ? Steady : Loud(crash);
 
     public const float RunRise = 0.06f, RunFade = 0.25f, RunGone = 0.62f, DrawAt = 0.74f, DrawWide = 0.08f, DrawShare = 0.6f, DrawPitch = 0.7f, RunLevel = 0.45f;

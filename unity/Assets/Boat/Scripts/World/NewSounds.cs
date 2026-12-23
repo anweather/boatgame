@@ -10,7 +10,11 @@ public static class NewSounds
 
     public const string EarsFlag = "-ears";
 
+    public const float LiftDb = 14f;
+
     public static bool Ears = CommandLine.Has(EarsFlag);
+
+    public static float Unlifted => Ears ? (float)System.Math.Pow(10.0, -LiftDb / 20.0) : 1f;
 
     public static bool On = Ears || CommandLine.Has(Flag);
 
