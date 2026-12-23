@@ -28,6 +28,7 @@ public static class IslandHomes
     public const string Asked = "-island-homes";
 
     public static Func<int, List<PlacedIsland>> Islands;
+    public static Func<int, List<PlacedIsland>, WorldSites> Sites = (seed, placed) => WorldSites.Make(seed, placed);
     public static Func<int, PlacedIsland, WorldSites, (IslandShape shape, IslandSites sites)> Settled = (seed, p, w) => IslandsKept.Settled(seed, p.key, p.recipe, w.GrantOf(p), w.OrderOf(p));
 
     static readonly Dictionary<int, (List<PlacedIsland> placed, WorldSites sites)> worlds = new();
@@ -50,7 +51,7 @@ public static class IslandHomes
             if (worlds.TryGetValue(seed, out var w)) return w;
             if (Islands == null) throw new InvalidOperationException("no world's islands are handed over: IslandHomesHanded.Fill first");
             var placed = Islands(seed);
-            return worlds[seed] = (placed, WorldSites.Make(seed, placed));
+            return worlds[seed] = (placed, Sites(seed, placed));
         }
     }
 
