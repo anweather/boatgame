@@ -398,7 +398,7 @@ Made for the lashed ships' hulls (`docs/design/studies/city-from-ground/quarters
 - **`TownFooting(plan, height)`**: every thing's own shapes thinned as one stuff to 6 cm, rooms with them, in cells of 20 m (`Within(at, reach)` counts).
   Rope, net, cloth, leaves and fish are left out, doors are left to their own hinges, small things are their boxes. Hand physics the cells round a player.
 - What is thinner than 21 cm across is left out too. **A hand rail** is said by the recipe (`KitRecipe.Rail(from, to, high)`): one upright face to each side,
-  which stops a body. Leaves, feathers and what a recipe calls `soft` give way; what hangs overhead is thinned more. **See it:** `towns-light <key> feet`.
+  which stops a body. Leaves and feathers give way; what a recipe calls `soft` (undergrowth, wild caps, rock out at sea) is thinned to 25 cm, what hangs overhead more than the rest. **See it:** `towns-light <key> feet`.
   **Tests:** `HulkSkinTests`, `PaintedTownsTests`.
 
 ## The salt quarter's kinds (2026-12-23, plain C# in the core)

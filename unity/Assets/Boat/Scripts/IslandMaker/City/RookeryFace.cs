@@ -308,7 +308,7 @@ public static class RookeryFace
 
     static KitRecipe Stack(RookeryShelf.Stack t)
     {
-        var r = new KitRecipe(RookeryLandingKit.Id, "a stack", BuildingRole.Street, true, 1f, 1f, t.number);
+        var r = new KitRecipe(RookeryLandingKit.Id, "a stack", BuildingRole.Street, true, 1f, 1f, t.number) { soft = true };
         var g = new Grown(r) { at = new Vector3(-t.at.x, 0f, -t.at.y) };
         float round = 2f * Mathf.PI;
         foreach (bool fine in new[] { true, false })

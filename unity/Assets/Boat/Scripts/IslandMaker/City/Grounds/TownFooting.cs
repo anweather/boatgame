@@ -5,7 +5,7 @@ using UnityEngine;
 // What feet and hands meet of a settlement laid light (docs/building-kit.md, "Underfoot"): every thing's own shapes thinned as one stuff, so no border between two colours holds a corner, to within Tolerance of where they stand; a thing smaller than Square its own box; what hangs wholly over a head to within Overhead only; what gives way or is too slight to stop a body (rope, net, cloth, leaves, fish) left out, but where a recipe says a hand rail stands (KitRecipe.rails) one upright face, seen from both sides, stops a body; and doors left to their own hinges. Rooms are in it, always. Kept in cells of Cell, for a game to hand its physics the cells round a player only.
 public sealed class TownFooting
 {
-    public const float Cell = 20f, Tolerance = 0.06f, Least = 0.7f, Thinnest = 0.215f, Square = 1.9f, Overhead = 0.5f, SoftLeast = 1.7f, SoftSquare = 4.5f;
+    public const float Cell = 20f, Tolerance = 0.06f, Least = 0.7f, Thinnest = 0.215f, Square = 1.9f, Overhead = 0.5f, SoftTolerance = 0.25f, SoftLeast = 1.7f, SoftSquare = 4.5f;
     public const string Stuff = CityLooks.Stone;
 
     static readonly HashSet<string> gives = new()
@@ -15,7 +15,7 @@ public sealed class TownFooting
     };
 
     public static readonly KitThinning By = new(1f, Tolerance / KitThinning.Pixel(1f), false, true, Least / KitThinning.Pixel(1f), Thinnest / KitThinning.Pixel(1f), Square, Overhead);
-    static readonly KitThinning BySoft = new(1f, Tolerance / KitThinning.Pixel(1f), false, true, SoftLeast / KitThinning.Pixel(1f), Thinnest / KitThinning.Pixel(1f), SoftSquare, Overhead);
+    static readonly KitThinning BySoft = new(1f, SoftTolerance / KitThinning.Pixel(1f), false, true, SoftLeast / KitThinning.Pixel(1f), Thinnest / KitThinning.Pixel(1f), SoftSquare, Overhead);
 
     public static KitThinning For(KitRecipe r) => r.soft ? BySoft : By;
 

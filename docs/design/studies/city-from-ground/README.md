@@ -104,6 +104,8 @@ The harbour, the shipyard with the ship on her slip in five states, the main str
 horse: 47 buildings, every home furnished, all of it walked by a test on what is drawn: `quarters/chalk/README.md`.
 **`quarters/hulks/light/`:** the lashed ships made light with one painted skin a hull: eight views, whole, light before and light now.
 
+**`painted/`:** the stilts, the fjord town, the caps, the giant, the cliffs and home painted, not built, as the ships were: whole, light before and light now, and what each costs.
+
 **`towns-light/`:** the towns laid light by the kit's general step: what each costs at each distance, before and after pictures, and what a person could notice.
 ## The salt city's landing quarter (2026-12-23)
 

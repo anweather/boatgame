@@ -118,6 +118,7 @@ public static class CapLandingWorks
     static KitRecipe WildCap(CapTree c, Func<Vector2, float> height)
     {
         var r = Recipe(c.name, c.Number);
+        r.soft = true;
         var g = new Grown(r);
         var s = CapLanding.StemOf(c);
         s.sides = 18;
