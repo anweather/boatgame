@@ -49,7 +49,7 @@ They went to no new island in the second telling. And three of her four parts ar
   now 160. The wanderers' ship comes at 9.0 hours, not 11.1.
 - **As good as going back.** Last study's mend, a crew that turns round for its next piece, gives 8.0 hours and 0.31.
 - **Sailing on does not pay near home.** Crews that do it on purpose see one town more and wait an hour longer, even with a part at 100.
-- **"Only from elsewhere" shuts crews out.** Four kinds of ground lie in the raft's reach in 62% of worlds.
+- **"Only from elsewhere" shuts crews out,** though these crews sailed on for parts. Four kinds of ground lie in the raft's reach in 62% of worlds.
 - **"Any town's part" does a little better than mine,** but the yard is then only one shop of many, and the keel on the slip goes.
 
 **Why not farther?** In the raft's water there are small places only, about eight, and two in five villages stand on downs. The wonders are not there. The second
