@@ -126,6 +126,20 @@ public static class SaltFolk
             var at = S(v);
             yield return O(at.x, at.y, at.z, turn + store.Turn, pose, what);
         }
+        foreach (var (name, x, z, turn, pose, what) in new[]
+        {
+            ("the salting house", 2.3f, 5.6f, 95f, Pose.Bend, "packs fish in salt"), ("the salting house", 5.4f, 9.4f, 10f, Pose.Carry, "carries a full basket"), ("the salting house", 2.3f, 11.2f, 80f, Pose.Bend, "packs fish in salt"), ("the salting house", 7.2f, 6.6f, 100f, Pose.Bend, "fills a barrel"),
+            ("the boiling house", 2.2f, 6.2f, 85f, Pose.Rake, "draws the salt from the pan"), ("the boiling house", 5.4f, 2.9f, 10f, Pose.Bend, "feeds the fire"),
+            ("the glass house", 3.4f, 2.7f, 30f, Pose.Point, "turns the glass"), ("the glass house", 7.6f, 3.2f, -40f, Pose.Stand, "waits with the next pipe"),
+            ("the inn", 4.2f, 1.6f, 40f, Pose.Stand, "the keeper of the inn"), ("the inn", 8.6f, 1.7f, 120f, Pose.Stand, "a guest"), ("the inn", 7.4f, 1.9f, 80f, Pose.Stand, "a guest"),
+            ("the sweet cistern", 5.6f, 2.0f, 0f, Pose.Stand, "comes for water"), ("the sweet cistern", 8.4f, 3.6f, -50f, Pose.Bend, "fills a jar"),
+            ("the salter's", 4.8f, 2.2f, 180f, Pose.Stand, "the salter"), ("the glass seller's", 6f, 2.2f, 180f, Pose.Stand, "the glass seller"),
+        })
+        {
+            var b = p.Named(name);
+            var at = CottageDress.World(b, new Vector3(b.mirrored ? b.wide - x : x, 0f, z));
+            yield return O(at.x, at.y, at.z, b.Turn + (b.mirrored ? -turn : turn), pose, what);
+        }
         foreach (var (b, _, people) in p.buildings)
         {
             if (people <= 0) continue;

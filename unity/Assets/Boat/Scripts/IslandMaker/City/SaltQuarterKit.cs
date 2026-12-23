@@ -464,11 +464,11 @@ public static class SaltQuarterKit
             for (int i = 0; i < 5; i++) SaltParts.Barrel(r, V(w - t - 0.5f - 0.66f * (i % 2), i == 4 ? 0.82f : 0f, z - 0.7f + 0.68f * (i / 2) + (i == 4 ? -0.68f : 0f)), 0.6f, 0.8f, (i + k) % 3 == 0);
             r.Begin(KitPart.Beam, Grey);
             SaltParts.Bar(r, Grey, V(x0 + 0.3f, 3.05f, z), V(x1 - 0.3f, 3.05f, z), 0.13f);
-            for (int i = 0; i < 11; i++)
+            for (int i = 0; i < 15; i++)
             {
-                float fx = x0 + 0.9f + i * (x1 - x0 - 1.8f) / 10f;
+                float fx = x0 + 0.9f + i * (x1 - x0 - 1.8f) / 14f;
                 if (Mathf.Abs(fx - w * 0.55f) < 0.6f) continue;
-                Fish(r, V(fx, 2.62f, z), 0.5f, Quaternion.Euler(0f, 25f * U(seed, i, 8243), 0f), i % 2 == 0 ? CityLooks.Stockfish : Rose);
+                Fish(r, V(fx, 2.5f, z), 0.72f, Quaternion.Euler(0f, 25f * U(seed, i, 8243), 0f), i % 2 == 0 ? CityLooks.Stockfish : Rose);
             }
         }
         r.Begin(KitPart.Plank, Palm);

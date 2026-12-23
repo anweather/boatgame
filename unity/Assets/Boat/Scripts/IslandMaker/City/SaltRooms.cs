@@ -143,11 +143,11 @@ public static class SaltRooms
         for (int k = beds; k < sleepers; k++) great.Against(k % 2 == 0 ? 3 : 1, "mat to sleep on", 1.86f, 0.84f, SaltThings.RolledBed(a), 0.5f);
         if (r.placed.Contains("left out: mat to sleep on")) r.placed.Add("a sleeper with no bed");
         r.Threshold(new Vector3(workDoor > 0f ? workDoor - 0.35f : t + 0.4f, 0f, c.front - 0.4f), new Vector3(workDoor > 0f ? workDoor + 0.35f : t + 1.1f, 2f, c.court0 + 0.4f), c.front + 0.2f);
-        if (dado != null && !c.shop) Dado(r, dado, t, z0, c.split, z1, seed);
+        if (dado != null && !c.shop) Dado(r, dado, t, z0, c.split, z1, seed, true, true, false);
         Dado(r, dado == Rose ? Old : Rose, c.split + 0.25f, z0, x1, z1, seed, true, false);
     }
 
-    static void Dado(KitRecipe r, string look, float x0, float z0, float x1, float z1, int seed, bool rear = true, bool left = true)
+    static void Dado(KitRecipe r, string look, float x0, float z0, float x1, float z1, int seed, bool rear = true, bool left = true, bool right = true)
     {
         r.Within = true;
         r.Begin(KitPart.Panel, look);
@@ -158,10 +158,10 @@ public static class SaltRooms
             r.Box(Deep, new Vector3(x0, high, z0), new Vector3(x1, high + 0.05f, z0 + 0.014f));
         }
         else r.Box(look, new Vector3(x0, 0f, z1 - 0.012f), new Vector3(x1, high, z1));
-        r.Box(look, new Vector3(x1 - 0.012f, 0f, z0), new Vector3(x1, high, z1));
+        if (right) r.Box(look, new Vector3(x1 - 0.012f, 0f, z0), new Vector3(x1, high, z1));
         if (left) r.Box(look, new Vector3(x0, 0f, z0), new Vector3(x0 + 0.012f, high, z1));
         if (rear) r.Box(Deep, new Vector3(x0, high, z1 - 0.014f), new Vector3(x1, high + 0.05f, z1));
-        r.Box(Deep, new Vector3(x1 - 0.014f, high, z0), new Vector3(x1, high + 0.05f, z1));
+        if (right) r.Box(Deep, new Vector3(x1 - 0.014f, high, z0), new Vector3(x1, high + 0.05f, z1));
         if (left) r.Box(Deep, new Vector3(x0, high, z0), new Vector3(x0 + 0.014f, high + 0.05f, z1));
         r.Within = false;
     }
@@ -177,6 +177,7 @@ public static class SaltRooms
             for (int k = 0; k < 3; k++) room.Against(1, "cushions", 2f, 0.95f, SaltThings.Cushions(k % 2 == 0 ? Pink : Deep, Rose), 0.45f + 0.25f * k);
             room.Against(3, "jar oven", 1.26f, 1.16f, SaltThings.Oven(seed), 0.5f);
             room.Against(1, work, 2f, 0.95f, SaltThings.Trade(work, seed), 1f);
+            room.Hung(1, "hanging", 0.3f, 2.5f, SaltThings.Hanging(Deep, Linen, seed, 1.5f, 1.5f)).Hung(1, "hanging", 0.46f, 2.5f, SaltThings.Hanging(Rose, Deep, seed + 1, 1.2f, 1.4f)).Hung(1, "shelf", 0.86f, 1.4f, SaltThings.Shelf(seed, Glass, Rose, Pillar)).Hung(3, "hanging", 0.5f, 2.5f, SaltThings.Hanging(Pink, Deep, seed + 2, 2f, 1.4f));
             room.Lamp(0.4f, 0.5f, SaltQuarterKit.Ceiling).Lamp(0.75f, 0.5f, SaltQuarterKit.Ceiling);
             return;
         }
