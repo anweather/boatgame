@@ -29,7 +29,9 @@ How a player reads, remembers and finds the way round this city (the five ingred
 - **Edges:** not yet.
 - **Districts, and what sets each apart:** not yet.
 - **Nodes:** not yet.
-- **Landmarks:** not yet.
+- **Landmarks:** *the gannet hall*, its white front stepped up to 15 m (C122), and the *rope lift houses*, 13 m, laid again where
+  many streets see no landmark. Fan's and Nelor's streets: 88 and 91% see one (50 and 43% before). Gap: Nir, 24% see none
+  (74% before), and its quay sees none from its landing.
 
 ## Houses for its people
 

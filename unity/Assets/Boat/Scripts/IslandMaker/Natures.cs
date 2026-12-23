@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Each biome's life (D37): its plants in layers, each naming the plants it grows with; its stone and sand by where they lie and how they break; its animals by role, every hunter with the animals it eats and the sign that warns of it; and, on the stranger islands, creatures out of myth. Read by IslandNature.For to give an island its own share.
+// Each biome's life (D37): its plants in layers, each naming the plants it grows with; its stone and sand by where they lie and how they break; its animals by role, every hunter with the animals it eats and the sign that warns of it; and the creatures out of myth, kept here as the people tell of them, each marked met (the roc by its shadow, the raptor pack and the long-necked grazer on the one island of dinosaurs, the unicorn by its tracks, the sleeping giant under its city) or told of and never met (the user, 2026-12-22). Read by IslandNature.For to give an island its own share, which holds no creature of myth but the giant.
 public static class Natures
 {
     static readonly Dictionary<string, Nature> byId = new();
@@ -32,7 +32,16 @@ public static class Natures
     static Animal A(string name, LifeRole role, BodySize body, ActiveAt active, string ways, string tell = "", string gives = "", params string[] eats) =>
         new Animal { name = name, role = role, body = body, active = active, ways = ways, tell = tell, gives = gives, eats = eats };
 
-    static Animal Myth(Animal a, float from) { a.strangeFrom = from; return a; }
+    public const string Roc = "roc", Raptors = "raptor pack", LongNeck = "long-necked grazer", Unicorn = "unicorn", Giant = "the giant";
+
+    static readonly string[] Met = { Roc, Raptors, LongNeck, Unicorn, Giant };
+
+    static Animal Myth(Animal a, float from)
+    {
+        a.strangeFrom = from;
+        a.met = System.Array.IndexOf(Met, a.name) >= 0;
+        return a;
+    }
 
     static void Add(string id, Plant[] plants, Stone[] stones, Animal[] animals)
     {
@@ -155,8 +164,8 @@ public static class Natures
                 A("harpy eagle", Pr, Me, Dy, "plucks monkeys from the canopy", "a shadow and the troop scattering", "", "howler monkey"),
                 A("caiman", Pr, Me, Nt, "waits in the river's slack water", "two eyes at the waterline, red in a torch", "", "capybara"),
                 A("river snapper", Fi, Sm, Dy, "holds in the pools under the falls", "", "fish"),
-                Myth(A("raptor pack", My, Me, Dk, "hunts in threes through the ferns", "clicking calls answering each other, then silence", "", "tapir", "capybara"), 0.5f),
-                Myth(A("long-necked grazer", My, Hu, Dy, "browses the treetops; the ground shakes as it walks", "trees bent and stripped twenty metres up"), 0.5f),
+                Myth(A(Raptors, My, Me, Dk, "hunts in threes through the ferns", "clicking calls answering each other, then silence", "", "tapir", "capybara"), 0.5f),
+                Myth(A(LongNeck, My, Hu, Dy, "browses the treetops; the ground shakes as it walks", "trees bent and stripped twenty metres up"), 0.5f),
             });
 
         Add("thorn",
@@ -578,7 +587,7 @@ public static class Natures
                 A("gull", Bi, Sm, Dy, "rides along"),
                 A("hide crab", So, Sm, Al, "lives in the folds"),
                 A("back goat", Py, Me, Dy, "brought by the riders; grazes the weed"),
-                Myth(A("the giant", My, Hu, Al, "sleeps; turns a little each day; opens an eye on its hour", "the ground breathing under you"), 0f),
+                Myth(A(Giant, My, Hu, Al, "sleeps; turns a little each day; opens an eye on its hour", "the ground breathing under you"), 0f),
             });
 
         Add("ashgarden",
@@ -627,7 +636,7 @@ public static class Natures
                 A("glow vole", Py, Ti, Nt, "eats the moss and glows from inside"),
                 A("white deer", Py, Me, Dk, "pale shapes between the lantern trees"),
                 A("lynx", Pr, Me, Nt, "waits by the deer paths", "eyes that shine back green", "", "white deer", "glow vole"),
-                Myth(A("unicorn", My, La, Nt, "comes to the glowing pools to drink; never seen by day", "hoofprints that glow after it has gone"), 0.6f),
+                Myth(A(Unicorn, My, La, Nt, "comes to the glowing pools to drink; never seen by day", "hoofprints that glow after it has gone"), 0.6f),
             });
 
         Add("birdmount",
@@ -651,7 +660,7 @@ public static class Natures
                 A("skua", Pr, Me, Dy, "takes eggs and chicks", "a dark bird diving at your head", "", "puffin"),
                 A("rat", Py, Ti, Nt, "came off a wreck; eats eggs"),
                 A("mackerel", Fi, Sm, Dy, "shoals the gannets dive on", "", "fish"),
-                Myth(A("roc", My, Hu, Dy, "nests on the summit; carries off seals", "a shadow that covers the whole island for a moment", "roc feather", "booby"), 0.55f),
+                Myth(A(Roc, My, Hu, Dy, "nests on the summit; carries off seals", "a shadow that covers the whole island for a moment", "roc feather", "booby"), 0.55f),
             });
 
         Tone("downs", "oak", 0.46f, 0.34f, 0.2f);

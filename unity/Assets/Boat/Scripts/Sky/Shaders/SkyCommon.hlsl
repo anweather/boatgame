@@ -6,6 +6,7 @@
 #define BOAT_SKY_COMMON
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+#include "SkyLooks.hlsl"
 
 TEXTURE3D(_CloudShape); SAMPLER(sampler_CloudShape);
 TEXTURE3D(_CloudDetail); SAMPLER(sampler_CloudDetail);
@@ -38,7 +39,7 @@ float3 FlashGlow(float3 p)
 TEXTURE2D(_AtmoTransmittance); SAMPLER(sampler_AtmoTransmittance);
 TEXTURE2D(_AtmoMulti); SAMPLER(sampler_AtmoMulti);
 float _SkyExposure;
-float _CloudStepScale;
+float _CloudStepScale, _CloudStepsMost;
 
 float4 _CloudLand4[4];
 float4 _CloudRegionRect;
@@ -46,14 +47,13 @@ float2 _CloudWindDir;
 float4 _CloudWind;
 float4 _CloudBy;
 float4 _RainFall;
-float _CloudBase, _CloudTop, _CloudCoverage, _CloudDensity, _CloudLight, _CirrusCover, _CirrusCombed, _CloudFluff, _CloudSea;
+float _CloudBase, _CloudTop, _CloudCoverage, _CloudDensity, _CloudLight, _CirrusCover;
 
 bool SeaOfCloudSeen()
 {
     return _CloudSea > 0.0 && _WorldSpaceCameraPos.y > _CloudBase;
 }
-float4 _CloudGold;
-float4 _CloudRim;
+float4 _SunsetBlue;
 TEXTURE2D(_CloudCeilings); SAMPLER(sampler_CloudCeilings);
 float _SeaLevel;
 float3 _SunDirection, _SunColor;
@@ -62,6 +62,7 @@ float3 _HorizonColor, _AmbientTop, _AmbientBottom;
 
 #include "../../Air/Shaders/Air.hlsl"
 #include "StarField.hlsl"
+#include "Afterglow.hlsl"
 #define Earth WorldShell()
 
 bool UnderTheHorizon(float3 d)
@@ -82,9 +83,11 @@ float3 JustOverTheLine(float way, float rise)
 }
 static const float LowSunBody = 0.35;
 static const float SunWayFarthest = 60000.0;
+static const float MarchEnds = 0.01;
 static const int EmptyBeforeStriding = 4;
-static const float EmptyStride = 2.5;
+static const float EmptyStride = 3.0;
 static const float EmptyStrideMost = 250.0;
+static const float TiredSteps = 12.0, LooksFromAbove = 2.5;
 
 float Rescale(float v, float lo, float hi, float a, float b) { return a + (v - lo) / max(hi - lo, 1e-4) * (b - a); }
 
@@ -149,8 +152,10 @@ float RegionBeyond(float2 uv)
 float4 Region2(float2 xz)
 {
     float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
-    float4 mean = SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, saturate(uv), RegionWhole);
-    return lerp(SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, uv, 0), mean, RegionBeyond(uv));
+    float beyond = RegionBeyond(uv);
+    float4 here = SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, uv, 0);
+    [branch] if (beyond > 0.0) here = lerp(here, SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, saturate(uv), RegionWhole), beyond);
+    return here;
 }
 
 float4 Region2Soft(float2 xz)
@@ -179,8 +184,10 @@ float4 Region(float2 xz)
 {
     float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
     float beyond = RegionBeyond(uv);
-    float4 mean = SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, saturate(uv), RegionWhole);
-    return beyond >= 1.0 ? mean : lerp(RegionNear(xz), mean, beyond);
+    float4 here = 0.0;
+    [branch] if (beyond < 1.0) here = RegionNear(xz);
+    [branch] if (beyond > 0.0) here = lerp(here, SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, saturate(uv), RegionWhole), beyond);
+    return here;
 }
 
 float4 RegionNear(float2 xz)
@@ -335,7 +342,8 @@ float3 SinkingSun(float3 d, float3 sun, float3 glare, float3 glareUnheld)
 float4 _GreenFlash;
 static const float3 FlashGreen = float3(0.3, 0.85, 0.45);
 static const float3 Lum = float3(0.2126, 0.7152, 0.0722);
-static const float GreenRimLowest = 5.0, GreenRimInner = 0.6, GreenRimOuter = 1.04, DiscEdge = 0.9, GreenRimMost = 0.85, FlashHighest = 0.08, FlashBand = 0.12, FlashNarrowest = 0.12, FlashBright = 2.5, FlashHaloWide = 2.0, FlashHaloShare = 0.35, FlashKept = 0.6, SpotLift = 1.5, SliverGreenFrom = 0.3;
+static const float GreenRimLowest = 5.0, GreenRimInner = 0.6, GreenRimOuter = 1.04, DiscEdge = 0.9, GreenRimMost = 0.85, FlashHighest = 0.08, FlashBand = 0.12;
+static const float FlashNarrowest = 0.12, FlashBright = 2.5, FlashHaloWide = 2.0, FlashHaloShare = 0.35, FlashKept = 0.6, SpotLift = 1.5, SliverGreenFrom = 0.3;
 
 float3 GreenTinted(float3 col, float most, float amount)
 {
@@ -400,20 +408,37 @@ float3 SkyDeepened(float3 c)
     return c * pow(t, _SkyDeep.x) * pow(share, _SkyDeep.y * (1.0 - t));
 }
 
+float3 SkyTinted(float3 d, float3 sun)
+{
+    float toward = saturate(dot(d, sun));
+    return lerp(_SunColor.rgb, dot(_SunColor.rgb, Lum), _SunsetBlue.x * (1.0 - toward * toward));
+}
+
+#include "OpenSkies.hlsl"
+
+static const float3 HazeNeutral = float3(0.8, 0.86, 0.93);
+static const float HazeNeutralShare = 0.9, HazeNeutralTo = 0.16;
+
 float3 Atmosphere(float3 d, float3 sun, float disc)
 {
     float3 through;
     float3 air = OverTheHorizon(d);
-    float3 unheld = AirSkyFromTable(air, sun, through) * _SkyExposure * _SunColor;
+    float3 unheld = AirSkyFromTable(air, sun, through) * _SkyExposure * SkyTinted(air, sun);
     float3 col = UnderWhite(SkyDeepened(unheld));
+    [branch] if (_CloudFluff > 0.0) col = lerp(col, dot(col, Lum) * HazeNeutral, HazeNeutralShare * saturate(_CloudFluff) * smoothstep(0.15, 0.45, sun.y)
+        * (1.0 - smoothstep(0.0, HazeNeutralTo, air.y)));
     float low = 1.0 - saturate(sun.y / SunLowFrom);
     float nu = saturate(dot(air, sun));
     col *= lerp(1.0, LowSunWarmth, low * nu * nu * nu * nu);
+    float lowHere = _CloudFluff > 0.0 ? LowSunHere(sun) : 0.0, opened = 0.0;
+    [branch] if (lowHere > 0.0) opened = OpenHere(air.y);
+    col *= 1.0 + OpenLow * opened * lowHere;
+    [branch] if (_Afterglow.x > 0.0) col = lerp(col, GlowSky(air, sun) * (1.0 + OpenGlow * opened), GlowSkyShare());
     float edge = lerp(0.99955, SunLowEdge, low);
     float shape = smoothstep(edge, lerp(0.9998, SunLowEdge + 0.00004, low), dot(d, sun)) * disc;
     float3 high = _SunColor * through * 20.0 * lerp(1.0, SunLowBright, low);
     float sunk = smoothstep(0.0, 0.6, low);
-    float cut = disc * SeaCutsTheSun(d);
+    float cut = disc * SeaCutsTheSun(d) * step(0.0, dot(d, sun));
     col = lerp(col + high * shape * (1.0 - sunk) * SeaCutsTheSun(d), SinkingSun(d, sun, col, unheld), sunk * cut);
     [branch] if (_GreenFlash.x > 0.0) col = GreenFlashed(d, sun, col, unheld);
     return col;
@@ -464,8 +489,22 @@ float2 Footprints(float2 xz, float size)
     return SAMPLE_TEXTURE2D_LOD(_CloudFoot, sampler_CloudFoot, Smooth(xz / size, 256.0), 0).rg;
 }
 
+float2 FootprintsRound(float2 xz, float size)
+{
+    float2 t = xz / size * 256.0 - 0.5, i = floor(t), f = t - i;
+    float2 w0 = (1.0 - f) * (1.0 - f) * (1.0 - f) / 6.0, w1 = (4.0 - 6.0 * f * f + 3.0 * f * f * f) / 6.0, w3 = f * f * f / 6.0, w2 = 1.0 - w0 - w1 - w3;
+    float2 near = w0 + w1, far = w2 + w3;
+    float2 a = (i - 0.5 + w1 / near) / 256.0, b = (i + 1.5 + w3 / far) / 256.0;
+    return (SAMPLE_TEXTURE2D_LOD(_CloudFoot, sampler_CloudFoot, a, 0).rg * near.x + SAMPLE_TEXTURE2D_LOD(_CloudFoot, sampler_CloudFoot, float2(b.x, a.y), 0).rg * far.x) * near.y
+        + (SAMPLE_TEXTURE2D_LOD(_CloudFoot, sampler_CloudFoot, float2(a.x, b.y), 0).rg * near.x + SAMPLE_TEXTURE2D_LOD(_CloudFoot, sampler_CloudFoot, b, 0).rg * far.x) * far.y;
+}
+
+float4 _CirrusGrid;
+#include "SkyTufts.hlsl"
+
 float MidLayer(float3 p, float3 q, float lod)
 {
+    [branch] if (_CloudFluff > 0.0) return Tufts(p, q, lod);
     const float bottom = 5000.0, thick = 350.0;
     float h = (p.y - bottom) / thick;
     if (h < 0.0 || h > 1.0) return 0.0;
@@ -538,8 +577,10 @@ float StormSummit(float dark)
 float4 RegionAt(float2 xz, float mip)
 {
     float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
-    float4 mean = SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, saturate(uv), RegionWhole);
-    return lerp(SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, Smooth(uv, 128.0 / exp2(mip)), mip), mean, RegionBeyond(uv));
+    float beyond = RegionBeyond(uv);
+    float4 here = SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, Smooth(uv, 128.0 / exp2(mip)), mip);
+    [branch] if (beyond > 0.0) here = lerp(here, SAMPLE_TEXTURE2D_LOD(_CloudRegion, sampler_CloudRegion, saturate(uv), RegionWhole), beyond);
+    return here;
 }
 
 float4 RegionWide(float2 xz)
@@ -547,9 +588,11 @@ float4 RegionWide(float2 xz)
     return RegionAt(xz, 2.0);
 }
 
+#include "CloudBakes.hlsl"
+
 float DeckHeavyAt(float2 xz, float2 push)
 {
-    return saturate((Noise2(xz / 15000.0, 0.53) * 0.65 + (push.x + 0.5) * 0.35 - DeckHeavyFrom) * DeckHeavySharp);
+    return saturate((HeavyAt(xz) * 0.65 + (push.x + 0.5) * 0.35 - DeckHeavyFrom) * DeckHeavySharp);
 }
 
 float ScudAt(float3 q, float h, float amount, float dist)
@@ -651,8 +694,8 @@ float DeckTowardSun(float3 sun)
 
 float SunBreaksThrough(float3 sun)
 {
-    float low = smoothstep(BreakSetFrom, BreakSetTo, sun.y) * (1.0 - smoothstep(BreakHighFrom, BreakHighTo, sun.y));
-    if (low <= 0.0 || _SunDisc < 0.5) return 0.0;
+    float low = GlowLeaves() * smoothstep(BreakSetFrom, BreakSetTo, sun.y) * (1.0 - smoothstep(BreakHighFrom, BreakHighTo, sun.y));
+    if (low <= 0.0 || _SunDisc < 0.5 || SeaOfCloudSeen()) return 0.0;
     float overhead = DeckAt(_WorldSpaceCameraPos.xz);
     if (overhead <= 0.0) return 0.0;
     return low * overhead * (1.0 - DeckTowardSun(sun)) * (1.0 - saturate(_StormMurk / MurkShieldFull));
@@ -667,7 +710,7 @@ float TowardSunLobe(float3 d, float3 sun)
 float3 DeckGrey(float3 air)
 {
     float3 grey = dot(_HorizonColor, Luminance709) * UnderDeckLight * DeckGreyTint;
-    return grey * min(1.0, dot(air, Luminance709) / max(dot(grey, Luminance709), 1e-6));
+    return lerp(grey * min(1.0, dot(air, Luminance709) / max(dot(grey, Luminance709), 1e-6)), air, GlowKeptUnderDeck * _Afterglow.x * (1.0 - saturate(_StormMurk)));
 }
 
 float3 ShadedByDeck(float3 c, float deck)
@@ -722,192 +765,41 @@ float Anvil(float3 q, float layer, float2 at, bool fine)
     return saturate((amount - AnvilCarve * (1.0 - n) - 0.03) * AnvilEdge);
 }
 
-static const float GatherScale = 0.4, GatherShift = 7000.0, GatherTall = 0.38, GatherDome = 0.6, GatherHeaped = 0.3, GatherDense = 1.0, GatherBaseDark = 0.6, GatherFat = 1.2;
-static const float GatherWobble = 700.0, GatherWobbleSize = 2000.0, GatherWobbleTurns = 9.0;
-static const float FluffLightEdge = 1.5, FluffSteps = 5.0, FluffMipMost = 1.0, FluffLightStep = 150.0, FluffTiny = 120.0, FluffTinyTill = 6000.0, FluffEatsFar = 0.35, FluffEatsNear = 5000.0, FluffEatsFarFrom = 22000.0, FluffErodeSharp = 1.0, FluffStride = 1.5;
-static const float FluffMass = 2000.0, FluffMassShare = 0.5, FluffInside = 1.0, FluffEdge = 5.0, FluffFloor = 0.55;
-static const float FluffSharp = 0.5, FluffBulge = 0.4, FluffShade = 0.6, FluffHollow = 0.75, FluffBig = 800.0, FluffSmall = 300.0, FluffEats = 1.8, FluffSmallTill = 15000.0, FluffBigTill = 45000.0;
+#include "HeapShapes.hlsl"
 
-float FluffShown(float stepLong, float size)
-{
-    return saturate(2.0 - stepLong * FluffSteps / size);
-}
+#include "BrokenOvercast.hlsl"
 
-float FluffRead(float3 at, float stepLong, float size, float shown, bool detail)
-{
-    if (shown <= 0.0) return 0.5;
-    float lod = min(max(log2(stepLong * (detail ? 32.0 : 64.0) / size) - FluffSharp, 0.0), FluffMipMost);
-    float n = detail ? SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, at / size, lod).r : SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, at / size, lod).r;
-    return lerp(0.5, n, shown);
-}
+#include "HeapsDensity.hlsl"
 
-float Fluff(float3 fq, float v, float heaped, float dist)
-{
-    if (heaped <= 0.0) return 0.0;
-    float stepLong = dist < 0.0 ? FluffLightStep : 25.0 + dist * 0.006;
-    float mass = FluffRead(fq + 580.0, stepLong, FluffMass, FluffShown(stepLong, FluffMass), false);
-    float big = FluffRead(fq + 568.0, stepLong, FluffBig, FluffShown(stepLong, FluffBig), false);
-    float near = dist < 0.0 ? 0.0 : 1.0 - smoothstep(FluffSmallTill * 0.5, FluffSmallTill, dist);
-    float small = near > 0.0 ? FluffRead(fq + 39.0, stepLong, FluffSmall, FluffShown(stepLong, FluffSmall) * near, true) : 0.5;
-    float close = dist < 0.0 ? 0.0 : 1.0 - smoothstep(FluffTinyTill * 0.5, FluffTinyTill, dist);
-    float tiny = close > 0.0 ? FluffRead(fq + 77.0, stepLong, FluffTiny, FluffShown(stepLong, FluffTiny) * close, true) : 0.5;
-    float billows = mass * FluffMassShare + (big * 0.45 + small * 0.35 + tiny * 0.2) * (1.0 - FluffMassShare);
-    float reach = dist < 0.0 ? 1.0 : 1.0 - smoothstep(FluffBigTill * 0.6, FluffBigTill, dist);
-    float eats = dist < 0.0 ? FluffEats : lerp(FluffEats, FluffEatsFar, smoothstep(FluffEatsNear, FluffEatsFarFrom, dist));
-    return (FluffBulge - billows) * eats * _CloudFluff * heaped * reach * (1.0 - saturate(v * FluffInside));
-}
+#include "PlainHeaps.hlsl"
 
 float Density(float3 p, float dist, out float local, out float storm)
 {
+    CastHere = 0.0;
+    float whole = CastWholeNow, cast = CastShareNow;
+    [branch] if (_CloudFluff > 0.0 && !CastKnown) cast = CastShare(p.xz, whole);
+    CastOver = cast;
+    float heaps = 0.0;
     local = 0.0;
     storm = 0.0;
-    float layer = (p.y - _CloudBase) / (_CloudTop - _CloudBase);
-    if (layer < 0.0 || layer > 1.0) return 0.0;
-    float2 lean = _CloudWindDir * layer * 2500.0;
-    float3 q = float3(p.x + _CloudWind.x + _CloudBy.x - lean.x, p.y - _CloudWind.y * 0.3, p.z + _CloudWind.z + _CloudBy.z - lean.y);
-    float2 warp = float2(Noise2(q.xz / 24000.0, 0.21), Noise2(q.xz / 24000.0, 0.71)) - 0.5;
-    float4 wide = RegionWide(p.xz - lean);
-    float4 rg = Region(p.xz - lean + warp * 9000.0);
-    float2 isles = p.xz - lean + warp * 500.0;
-    float land = LandAt(isles);
-    float2 bulge = 0.0;
-    if (layer > TallBulgeFrom && max(max(wide.g * 4.0, NearStormTower(wide)), land) > 0.05)
+    [branch] if (cast < 1.0)
     {
-        float turn = layer * TallBulgeTurns + warp.x * 6.0;
-        bulge = (SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / TallBulgeSize, 0).r - 0.5) * float2(cos(turn), sin(turn))
-            * TallBulge * smoothstep(TallBulgeFrom, TallBulgeFull, layer);
+        [branch] if (PlainHere && dist >= 0.0) heaps = PlainHeaps(p, dist, local, storm);
+        else if (PlainHere) heaps = PlainLight(p, PlainAir);
+        else heaps = HeapsDensity(p, dist, local, storm);
+        heaps = max(heaps - CastClears * smoothstep(0.4, 1.0, cast), 0.0);
     }
-    if (bulge.x != 0.0)
-        land = LandAt(isles + bulge);
-    float towers = land;
-    if (max(wide.g, wide.b) > 0.001)
-        towers = max(saturate(RegionAt(p.xz - lean + warp * StormWobble + bulge, 1.0).g * TowersBroad), land);
-    rg.r = max(rg.r, land * 1.2);
-    float2 stray = warp * 7000.0 + (float2(Noise2(q.xz / 6000.0, 0.37), Noise2(q.xz / 6000.0, 0.91)) - 0.5) * 3000.0;
-    float4 front = Region2(p.xz - lean + stray);
-    float rainSheet = front.b;
-    float sheetBase = 0.2 * (1.0 - smoothstep(0.12, 0.75, rainSheet));
-    storm = max(max(rg.b * lerp(0.35, 1.0, saturate(max(towers, rg.a - 0.5))), rg.a * 0.5), rainSheet * sqrt(rainSheet) * 0.8);
-    float sheets = max(MidLayer(p, q, MarchLod(p, dist, MidLayerTexel)) * saturate(1.0 - front.g * 1.6), Anvil(q, layer, p.xz - lean + warp * StormWobble, dist >= 0.0));
-    float boost = 1.0 + 1.5 * storm;
-
-    float air = saturate(max(rg.r * _CloudCoverage, rg.a * 1.4));
-    float type = saturate(0.75 + (Noise2(q.xz / 20000.0, 0.77) - 0.5) * 0.5 - smoothstep(0.5, 0.8, air) * 0.9 - rainSheet * 2.0);
-    float2 cells = Footprints(q.xz + warp * 3000.0, 24000.0);
-    float gather = saturate(_CloudFluff);
-    float2 heapCells = cells;
-    [branch] if (gather > 0.0)
+    [branch] if (cast > 0.0 && p.y > _CloudBase)
     {
-        float twist = layer * GatherWobbleTurns + warp.y * 6.0;
-        float2 wobble = (SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / GatherWobbleSize + 0.47, 0).r - 0.5) * float2(cos(twist), sin(twist)) * GatherWobble;
-        heapCells = lerp(cells, Footprints((q.xz + warp * 3000.0 + wobble) * GatherScale + GatherShift, 24000.0), gather);
+        float2 lean = _CloudWindDir * (p.y - _CloudBase) / (_CloudTop - _CloudBase) * 2500.0;
+        float castLocal;
+        float sheet = CastDensity(p, float3(p.x + _CloudWind.x + _CloudBy.x - lean.x, p.y - _CloudWind.y * 0.3, p.z + _CloudWind.z + _CloudBy.z - lean.y), dist, whole
+            - CastGathers * (1.0 - cast), castLocal);
+        CastHere = sheet > 0.0 ? sheet / (sheet + heaps) : 0.0;
+        local = heaps + sheet > 0.0 ? lerp(local, castLocal, CastHere) : cast < 1.0 ? min(local, castLocal) : castLocal;
+        return heaps + sheet;
     }
-    float foot = saturate((heapCells.r - (1.0 - air * (0.8 + 0.4 * heapCells.g) * lerp(1.0, GatherFat, gather))) / 0.5);
-    float2 push = float2(Noise2(q.xz / 3000.0, 0.29), Noise2(q.xz / 3000.0, 0.83)) - 0.5;
-    float2 small = Footprints(q.xz * 4.0 + warp * 1500.0 + push * 2400.0, 24000.0);
-    float sheet = saturate((small.r * 0.85 + cells.r * 0.15 - (1.0 - air * (1.2 + 0.3 * cells.g))) / 0.35);
-    float heap = foot;
-    type = saturate(type + GatherHeaped * gather * smoothstep(0.5, 0.7, type));
-    foot = lerp(sheet, foot, type);
-    float heads = Footprints(q.xz * 0.4 + 5000.0, 24000.0).r;
-    float mass = saturate(towers * 2.0) * (0.6 + 0.4 * heads);
-    float core = saturate((rg.b - 0.03) / 0.75) * smoothstep(0.2, 0.6, rg.a);
-    storm = max(storm, StormBaseShade * core);
-    float low = lerp((0.03 + 0.06 * cells.g) * (0.55 + 0.45 * small.r), lerp(0.16, GatherTall * (0.6 + 0.4 * heapCells.g), gather), type) * lerp(1.0, 0.015 + 0.985 * pow(heap, lerp(1.35, GatherDome, gather)), type);
-    float tower = smoothstep(0.0, 0.8, towers) * 0.6 * (0.5 + 0.5 * heads);
-    float dark = max(rg.b, wide.b);
-    float stormy = smoothstep(0.0, 0.2, max(core, saturate((wide.b - 0.03) / 0.75)));
-    float stormTower = stormy * lerp(StormFoot, StormSummit(dark) * (0.94 + 0.06 * heads), smoothstep(0.0, StormFull, towers));
-    float top = max(low, max(tower * (1.0 - stormy), max(smoothstep(0.0, 1.0, core) * StormDeck, stormTower)));
-    float sheetTop = sheetBase + smoothstep(0.0, 0.6, rainSheet) * (0.22 + 0.08 * cells.g) * (1.0 - 0.6 * sheetBase / 0.2);
-    float sheetRim = saturate((rainSheet - (1.0 - cells.r * 0.7 - small.r * 0.3) * 0.35 * (1.0 - rainSheet)) * 2.4);
-    float sheetBottom = max(0.0, sheetBase + (small.r - 0.5) * 0.03 * saturate(rainSheet * 3.0));
-    float solid = foot * lerp(1.0, smoothstep(0.05, 0.24, foot), type);
-    float deckRim = saturate(core * 2.0 - DeckRagged * (1.0 - cells.r)) * (1.0 - smoothstep(StormDeck, StormDeck * 1.6, layer));
-    float towerRim = stormy * saturate(towers / (StormSkin * lerp(0.45, 1.0, StormSize(dark)))) * 0.45;
-    float rim = max(solid * (1.0 - stormy * smoothstep(low, low + 0.04, layer)), max(mass * (1.0 - stormy), max(deckRim, towerRim)));
-    float bottom = 0.0;
-    if (sheetRim >= 0.02 && sheetTop > top && layer < sheetTop)
-    {
-        if (sheetBottom <= top)
-        {
-            top = sheetTop;
-            rim = max(rim, sheetRim);
-        }
-        else if (layer > sheetBottom)
-        {
-            top = sheetTop;
-            rim = sheetRim;
-            bottom = sheetBottom;
-        }
-    }
-    if (rim < 0.02 || layer >= top)
-    {
-        local = 1.0;
-        return sheets * boost;
-    }
-    float deck = saturate(1.0 - type * 1.6) * (1.0 - saturate((top - 0.25) * 3.0));
-    float lift = 0.0, scud = 0.0;
-    if (deck > 0.0)
-    {
-        scud = deck * smoothstep(ScudFrom, ScudFull, (warp.y + 0.5) * 0.6 + (push.y + 0.5) * 0.4);
-        lift = min(DeckLift * scud, (top - bottom) * DeckLiftShare);
-    }
-    if (layer < bottom + lift)
-    {
-        local = 0.25;
-        return max(ScudAt(q, (layer - bottom) / lift, scud, dist), sheets) * boost;
-    }
-    float thick = top - bottom;
-    bottom += lift;
-    local = (layer - bottom) / (top - bottom);
-    float tall = saturate((top - 0.25) * 3.0);
-    float roof = lerp(pow(saturate(1.0 - local), lerp(0.3, 0.8, type)), saturate((top - layer) / 0.18), tall);
-    float side = saturate(rim * lerp(2.2, 1.3, type));
-    float heaped = max(tall, stormy * saturate(deckRim * 2.0));
-    float curl = BaseCurl * heaped * (1.0 - saturate(side * 3.0));
-    if (tall > 0.0)
-        side = lerp(side, saturate((side - TallTaper * local * local) / TallSoftSide), tall);
-    float envelope = side * roof * saturate((layer - bottom - curl) / lerp(0.012, BaseSoft, heaped));
-    float towerCarved = towerRim > 0.0 ? stormy : 0.0;
-    float carve = lerp(lerp(lerp(0.5, 0.8, type), 0.7, tall), lerp(StormCarveLight, 0.7, StormSize(dark)), towerCarved);
-    if (envelope < 0.03) return sheets * boost;
-    float big = lerp(lerp(lerp(0.25, 0.5, type), 0.8, tall), lerp(0.8, StormLumps, StormSize(dark)), towerCarved);
-    float3 qd = q + float3(push.x * DeckPush + warp.x * DeckWander, 0.0, push.y * DeckPush + warp.y * DeckWander) * deck;
-    float lumps = 0.0;
-    if (deck < 1.0)
-        lumps = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, qd / 1500.0 + 0.31, 0).r * (1.0 - deck);
-    float heavy = 1.0;
-    if (deck > 0.0)
-    {
-        float whole = StormSize(dark) * saturate(core * 2.0);
-        heavy = lerp(DeckHeavyAt(q.xz, push), 1.0, DeckHeartWhole * whole);
-        float coarse = warp.x + 0.5;
-        float broad = smoothstep(0.35, 0.65, coarse), mixed = 0.0;
-        if (broad < 1.0)
-            mixed = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, qd / 1000.0 + 0.17, 0).r * (1.0 - broad);
-        if (broad > 0.0)
-            mixed += SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, qd / 2400.0 + 0.53, 0).r * broad;
-        lumps += mixed * deck;
-        carve *= lerp(1.0, lerp(DeckSmooth, DeckRough, saturate(coarse * 0.6 + heavy * 0.6)), deck * (1.0 - whole));
-    }
-    float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, qd / 4000.0, 0).r * big + lumps * (1.0 - big);
-    float v = envelope - carve * (1.0 - n) * (1.0 - StormHeartWhole * towerCarved * envelope) - 0.03;
-    float detail = dist < 0.0 ? 0.0 : 1.0 - smoothstep(25000.0, 50000.0, dist);
-    if (detail > 0.0 && v > -0.15)
-    {
-        float3 dq = qd + float3(0, _CloudWind.y, 0);
-        float dn = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, dq / 600.0, _CloudFluff > 0.0 ? max(log2((25.0 + dist * 0.006) * 32.0 / 600.0) - FluffErodeSharp, 0.0) : 0.0).r;
-        float fine = 1.0 - smoothstep(3000.0, 12000.0, dist);
-        if (fine > 0.0)
-            dn = lerp(dn, dn * 0.65 + SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, dq / 150.0 + 0.37, _CloudFluff > 0.0 ? max(log2((25.0 + dist * 0.006) * 32.0 / 150.0) - FluffErodeSharp, 0.0) : 0.0).r * 0.35, fine);
-        float erode = lerp(1.0 - dn, dn, saturate(local * 3.0 + tall));
-        v -= erode * lerp(lerp(0.3, 0.15, type), 0.15, tall) * detail;
-    }
-    [branch] if (_CloudFluff > 0.0 && (detail > 0.0 || dist < 0.0) && v > -FluffEats * 0.5)
-        v -= Fluff(qd + float3(0, _CloudWind.y, 0), v, lerp(0.6, 1.0, saturate(type + tall)) * (1.0 - deck), dist);
-    float body = lerp(1.0, lerp(DeckThin, DeckDense, heavy), deck) * thick / (top - bottom);
-    return max(saturate(v * lerp(4.0, dist < 0.0 ? FluffLightEdge : FluffEdge, saturate(_CloudFluff) * (1.0 - deck))) * 2.0 * lerp(0.6, 1.0, saturate(type + tall + rainSheet)) * body * lerp(1.0, GatherDense, gather * type * (1.0 - deck)), sheets) * boost;
+    return heaps;
 }
 
 float LandTops(float3 p)
@@ -925,24 +817,72 @@ float LandTops(float3 p)
     return land > 0.0 ? _CloudBase + 0.6 * smoothstep(0.0, 0.8, land) * (_CloudTop - _CloudBase) + 100.0 : 0.0;
 }
 
+#include "ClearAir.hlsl"
+
 bool AboveEveryCloud(float3 p)
 {
-    float roof = SAMPLE_TEXTURE2D_LOD(_CloudCeilings, sampler_CloudCeilings, (p.xz - _CloudRegionRect.xy) * _CloudRegionRect.z, 0).r;
-    return _CloudRegionRect.w > 0.5 && p.y > roof && p.y > LandTops(p);
+    ClearAir air = OverHead(p);
+    [branch] if (air.room <= 0.0 && _CloudFluff <= 0.0) air = BetweenHeaps(p, air);
+    return air.room > 0.0;
 }
 
-float TowardSun(float3 p, float3 sun, int samples)
+#include "FarHeaps.hlsl"
+
+float LightReaching(float3 p, float3 sun, int samples, bool far, bool farHeap, float3 d, float mu)
 {
-    float depth = 0.0, step = samples >= 6 ? 60.0 : 60.0 * 3.61 * 1.9, t = 0.0;
-    for (int j = 0; j < 6; j++)
+    float3 way = 0.0;
+    float reach = 0.0, across = 0.0, lit = 0.0, least = 1.0;
+    [branch] if (farHeap)
+    {
+        way = FarHeapWay(d, sun, mu, reach, across);
+        samples = 3;
+    }
+    bool plain = PlainHere;
+    float2 damp = PlainAir;
+    float depth = 0.0, step = samples >= 6 ? 60.0 : 60.0 * 3.61 * 1.9, t = 0.0, weight = 1.0;
+    float modelled = max(saturate(_CloudSea), saturate(_CloudFluff));
+    float reachKept = modelled > 0.0 ? lerp(1.0, SeaReachKept, modelled * (1.0 - smoothstep(0.08, 0.35, sun.y))) : 1.0;
+    [loop] for (int j = 0; j < 6; j++)
     {
         if (j >= samples) break;
         t += step;
-        float l, s;
-        if (!AboveEveryCloud(p + sun * t)) depth += Density(p + sun * t, -1.0, l, s) * step;
+        float l, s, dens = 0.0;
+        float3 which = float3(j == 0, j == 1, j == 2);
+        float3 at = farHeap ? p + d * (dot(FarHeapInside, which) * lerp(1.0, FarHeapInsideAcross, across)) + way * (dot(FarHeapReach, which) * reach) : p + sun * t;
+        bool above = false;
+        [branch] if (plain)
+        {
+            PlainHere = true;
+            PlainOwnAir = !far;
+            PlainAir = damp;
+        }
+        else above = AboveEveryCloud(at);
+        [branch] if (!above) dens = Density(at, -1.0, l, s);
+        float clear = exp(-FarHeapDense * dens);
+        lit += dot(FarHeapWeights, which) * clear;
+        least = min(least, clear);
+        depth += dens * step * weight;
         step *= 1.9;
+        weight *= reachKept;
     }
-    return depth * _CloudDensity;
+    PlainHere = plain;
+    PlainLumpy = true;
+    PlainOwnAir = false;
+    return farHeap ? lerp(lit, least, FarHeapFoldsDark * (1.0 - across)) : depth * _CloudDensity;
+}
+
+float DensityAlone(float3 p, bool lumpy)
+{
+    float l, s;
+    bool above = AboveEveryCloud(p);
+    PlainLumpy = lumpy;
+    PlainOwnAir = true;
+    float dens = 0.0;
+    [branch] if (!above) dens = Density(p, -1.0, l, s);
+    PlainLumpy = true;
+    PlainOwnAir = false;
+    PlainHere = false;
+    return dens;
 }
 
 float3 FlashInCloud(float3 p)
@@ -953,7 +893,7 @@ float3 FlashInCloud(float3 p)
     float away = length(toward);
     if (away > FlashFarthest) return 0.0;
     float depth = 0.0;
-    [unroll] for (int j = 0; j < 3; j++)
+    [loop] for (int j = 0; j < 3; j++)
     {
         float3 q = p + toward * ((j + 0.5) / 3.0);
         float l, s;
@@ -989,37 +929,28 @@ float RaysShown(float3 sun)
     return smoothstep(-0.1, -0.04, sun.y) * (1.0 - smoothstep(0.26, 0.34, sun.y));
 }
 
+#include "MoonSilver.hlsl"
+
 float3 FarCloudMeltsInto(float3 d, float3 behind, float3 own)
 {
     float3 glow = NightGlowAt(d);
     if (glow.r + glow.g + glow.b <= 0.0) return behind;
     float under, near, beyond;
-    return lerp(behind + glow, own, DeckAlong(d, under, near, beyond) * saturate(_Night.x));
+    return lerp(SilverSky(d, normalize(_SunDirection), behind + glow), own, DeckAlong(d, under, near, beyond) * saturate(_Night.x));
 }
 
 static const float CloudSeenNowhere = 1.0e7;
 static float CloudSeenAt = CloudSeenNowhere;
 
-static const float3 GoldLight = float3(1.0, 0.5, 0.13);
-static const float GoldShoulder = 0.62, GoldShoulderSpan = 0.3;
-static const float GoldStormFrom = 0.16, GoldStormGone = 0.36, GoldStormyFrom = 0.02, GoldStormyGone = 0.15;
+#include "CloudGold.hlsl"
 
-float3 Golden(float3 c, float gold)
+static const float SeaValleyDark = 0.35, SeaValleyRise = 1.6, SeaValleyHeight = 1400.0;
+static const float RimBodyKept = 0.3, RimDeepens = 2.5, RimThroughHaze = 0.85;
+
+float HeapSunlit(float od, float body, float kept, float gilded)
 {
-    float most = max(c.r, max(c.g, c.b));
-    return lerp(c, GoldLight * most, _CloudGold.w * gold) * lerp(1.0, _CloudGold.z, gold);
+    return max(exp(-od), lerp(0.65, FluffFloor, saturate(_CloudFluff)) * exp(-0.22 * od) * body * kept * gilded);
 }
-
-float3 GoldHeld(float3 c, float gold)
-{
-    float most = max(c.r, max(c.g, c.b));
-    if (most <= GoldShoulder) return c;
-    float held = GoldShoulder + GoldShoulderSpan * (1.0 - exp(-(most - GoldShoulder) / GoldShoulderSpan));
-    return c * lerp(1.0, held / most, gold);
-}
-
-static const float SeaValleyDark = 0.35, SeaValleyRise = 2.5;
-static const float RimBodyKept = 0.3, RimDeepens = 2.5;
 
 float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
 {
@@ -1034,40 +965,84 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     float farFrom = max(start, FarBandFrom);
     float farStride = max(end - farFrom, 0.0) / FarBandStrides;
     bool inFarBand = start >= FarBandFrom;
-    float t = inFarBand ? farFrom + farStride * jitter : start + ds * jitter;
+    float t = inFarBand ? farFrom + farStride * jitter : start + min(ds * EmptyStride, EmptyStrideMost) * jitter;
 
     float mu = dot(d, sun);
     float phase = lerp(Phase(mu, -0.15), Phase(mu, 0.7), 0.45);
     float body = lerp(1.0, LowSunBody, RaysShown(sun));
-    float rim = _CloudRim.x * smoothstep(0.2, 0.9, mu);
-    float rimLobe = rim > 0.0 ? _CloudRim.z * Phase(mu, _CloudRim.y) : 0.0;
+    float rim = _CloudRim.x * GlowLeaves() * smoothstep(0.2, 0.9, mu);
+    float rimLobe = rim > 0.0 ? GlowLeaves() * _CloudRim.z * Phase(mu, _CloudRim.y) * smoothstep(0.2, 0.5, mu) : 0.0;
     float breaks = SunBreaksThrough(sun);
     float3 underGlow = breaks > 0.0 ? SunAt(0.0, sun) * BreakUnderGlow * breaks * lerp(1.0, phase, 0.5) : 0.0;
+    float3 lightFrom = sun;
+    float lightLeast = _CloudFluff > 0.0 ? LightLeastSoft : LightLeast;
+    [branch] if (_Afterglow.x > 0.0) lightFrom = GlowWay(sun, SeaOfCloudSeen());
     float transmit = 1.0;
     float3 light = 0.0;
     float weighted = 0.0, weight = 0.0, high = 0.0;
-    int empty = 0;
-    for (int i = 0; i < 220; i++)
+    float3 rimSeen = 0.0;
+    int empty = EmptyBeforeStriding;
+    float castSeen = 0.0, castTill = -1.0, floorKept = 0.0;
+    float3 roundFrom = 0.0, roundTo = 0.0, lightLast = 0.0, rimLast = 0.0;
+    bool lit = false;
+    CastKnown = _CloudFluff > 0.0;
+    CastShareNow = 0.0;
+    CastWholeNow = 0.0;
+    float stop = min(end, RoofLeft(o, d));
+    float looked = 0.0, scaleFresh = scale, looksMost = _CloudStepsMost * (SeaOfCloudSeen() ? LooksFromAbove : 1.0);
+    [loop] for (int i = 0; i < 220; i++)
     {
         if (!inFarBand && t > FarBandFrom && end > FarBandFrom)
         {
             inFarBand = true;
             t = farFrom + farStride * jitter;
         }
-        if (t > end || transmit < 0.01) break;
-        ds = inFarBand ? farStride : clamp(25.0 + t * 0.006, 25.0, 400.0) * scale;
-        float stride = !inFarBand && empty >= EmptyBeforeStriding ? max(ds, min(ds * (_CloudFluff > 0.0 ? FluffStride : EmptyStride), EmptyStrideMost)) : ds;
-        float3 pc = o + d * t;
-        float3 p = float3(camera.x + d.x * t, length(pc) - Earth, camera.z + d.z * t);
-        if (AboveEveryCloud(p))
+        if (t > stop || transmit < MarchEnds) break;
+        [branch] if (_CloudStepsMost > 0.0)
         {
-            t += stride;
-            empty++;
+            if (looked >= looksMost)
+            {
+                bool within = empty == 0 && weight > 0.0;
+                light *= within ? 1.0 / max(1.0 - transmit, 1e-4) : 1.0;
+                rimSeen *= within ? 1.0 / max(1.0 - transmit, 1e-4) : 1.0;
+                transmit = within ? 0.0 : transmit;
+                break;
+            }
+            scale = scaleFresh * (1.0 + TiredSteps * pow(max(looked / looksMost * 2.0 - 1.0, 0.0), 2.0));
+        }
+        ds = inFarBand ? farStride : StepAt(t, scale);
+        float stride = StrideAt(ds, inFarBand, empty, jitter, i);
+        float3 p = AlongRay(o, d, camera, t);
+        ClearAir air = OverHead(p);
+        bool plain = PlainHere;
+        [branch] if (CastKnown && t > castTill)
+        {
+            CastShareNow = CastShare(p.xz, CastWholeNow);
+            roundFrom = float3(DampRound, OpensHere, GreyRound);
+            roundTo = RoundOf(RegionAt(p.xz + d.xz * CastShareEvery, RoundMip));
+            castTill = t + CastShareEvery;
+        }
+        [branch] if (CastKnown) RoundIs(lerp(roundFrom, roundTo, saturate(1.0 - (castTill - t) / CastShareEvery)));
+        [branch] if (air.room <= 0.0) air = BetweenHeaps(p, air);
+        [branch] if (air.room > 0.0)
+        {
+            [loop] while (true)
+            {
+                t += stride;
+                empty++;
+                if (i >= 219 || t > stop || (!inFarBand && t > FarBandFrom && end > FarBandFrom)) break;
+                ds = inFarBand ? farStride : StepAt(t, scale);
+                stride = StrideAt(ds, inFarBand, empty, jitter, i + 1);
+                if (!StillClear(AlongRay(o, d, camera, t), air) || (CastKnown && air.asked && t > castTill)) break;
+                i++;
+            }
             continue;
         }
+        looked++;
         float local, storm;
         float dens = Density(p, t, local, storm);
-        if (dens > 0.001 && stride > ds)
+        bool beside = dens > 0.001 || local < 1.0;
+        if (beside && stride > ds)
         {
             t -= stride - ds;
             empty = 0;
@@ -1076,49 +1051,167 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
         if (dens <= 0.001)
         {
             t += stride;
-            empty++;
+            empty = beside ? 0 : empty + 1;
             continue;
         }
         empty = 0;
+        float tr = exp(-dens * _CloudDensity * ds);
+        float share = transmit * (1.0 - tr);
+        [branch] if (lit && share < lightLeast)
         {
-            float od = TowardSun(p, sun, inFarBand ? FarBandSunSamples : t < 20000.0 ? 6 : 3);
+            light += share * lightLast;
+            rimSeen += share * rimLast;
+            weighted += share * t;
+            high += share * p.y;
+            weight += share;
+            transmit *= tr;
+            t += ds;
+            continue;
+        }
+        float cast = SeaOfCloudSeen() ? 0.0 : CastHere * smoothstep(0.15, 0.4, sun.y), castWay = CastWay;
+        float3 castSpot = CastSpot;
+        {
+            bool farHeap = FarHeapShare(t) * (1.0 - storm) > frac(jitter + i * 0.618034);
+            float floorHere = SeaOfCloudSeen() ? CastHere * FloorShare() : 0.0;
+            float od = floorHere >= 1.0 ? 0.0 : LightReaching(p, lightFrom, inFarBand ? FarBandSunSamples : t < 20000.0 ? 6 : 3, t > FarOffTheMap, farHeap, d, mu);
+            float farLit = od;
+            od = farHeap ? 0.0 : od;
+            float castOd = od;
             od *= 1.0 + FluffShade * saturate(_CloudFluff) * (1.0 - storm) * smoothstep(0.3, 1.5, od);
+            [branch] if (_CloudFluff > 0.0) od = lerp(od, min(od, FluffNoonDeepest), saturate(_CloudFluff) * smoothstep(0.3, 0.7, sun.y) * (1.0 - storm));
+            float lowFluff = _CloudFluff > 0.0 ? saturate(_CloudFluff) * (1.0 - storm) * (1.0 - smoothstep(0.1, 0.35, sun.y)) : 0.0;
+            od *= 1.0 + FluffLowShade * lowFluff * smoothstep(0.15, 1.0, od);
             float kept = 1.0 - (1.0 - RimBodyKept) * rim * (1.0 - storm);
             [branch] if (rim > 0.0) od *= 1.0 + RimDeepens * rim * (1.0 - storm);
-            float sunlit = max(exp(-od), lerp(0.65, FluffFloor, saturate(_CloudFluff)) * exp(-0.22 * od) * body * kept) * phase;
+            float sunlit = HeapSunlit(od, body, kept, 1.0) * phase;
             float seep = (1.0 - exp(-0.5 * od)) / (1.0 + 0.35 * od) * 0.4;
-            float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(local * 1.2)) * lerp(1.0, (FluffHollow + (1.0 - FluffHollow) * saturate(local * 1.5)) * lerp(GatherBaseDark, 1.0, saturate(local * 2.5)), saturate(_CloudFluff) * (1.0 - storm)) * lerp(1.0, 0.3, storm * StormShadeBelow(p.y))
+            float shadeLocal = local;
+            float3 seaFloor = 0.0, seaBurn = 0.0;
+            [branch] if (_CloudSea > 0.0) shadeLocal = lerp(local, saturate((p.y - _CloudBase) / SeaValleyHeight), saturate(_CloudSea) * (1.0 - storm));
+            float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(shadeLocal * 1.2)) * lerp(1.0, (FluffHollow + (1.0 - FluffHollow) * saturate(shadeLocal * 1.5))
+                * lerp(GatherBaseDark, 1.0, saturate(shadeLocal * 2.5)), saturate(_CloudFluff) * (1.0 - storm)) * lerp(1.0, 0.3, storm * StormShadeBelow(p.y))
                 * (0.45 + 0.55 * exp(-lerp(0.04, 0.1, saturate(_CloudFluff)) * od)) * (p.y < 4000.0 ? lerp(0.5, 1.0, _SunDim) : 1.0) * (1.0 - MurkSkyLight * _StormMurk);
-            [branch] if (_CloudSea > 0.0) ambient *= lerp(1.0, SeaValleyDark + (1.0 - SeaValleyDark) * saturate(local * SeaValleyRise), saturate(_CloudSea) * (1.0 - storm));
+            float modelled = max(saturate(_CloudSea), saturate(_CloudFluff));
+            [branch] if (modelled > 0.0) ambient *= lerp(1.0, SeaValleyDark + (1.0 - SeaValleyDark) * saturate(shadeLocal * SeaValleyRise), modelled * (1.0 - storm));
+            [branch] if (modelled > 0.0)
+            {
+                float lowSea = modelled * (1.0 - storm) * (1.0 - smoothstep(0.08, 0.35, sun.y));
+                ambient *= lerp(1.0, SeaShadeLowSun, lowSea * (1.0 - saturate(shadeLocal * SeaValleyRise)));
+                od *= (1.0 - SeaThinThrough * lowSea) * lerp(1.0, SeaFarShadowKept, lowSea * smoothstep(SeaFarFrom, SeaFarTo, t));
+                float toward = pow(saturate(dot(d, sun)), SeaGlowFocus);
+                sunlit = max(max(exp(-od), SeaSoftLit * exp(-SeaSoftFalls * od)), lerp(0.65, FluffFloor, saturate(_CloudFluff)) * exp(-0.22 * od) * body * kept) * phase
+                    + SeaForwardGlow * toward * exp(-SeaGlowFalls * od) * lowSea;
+                float skyward = saturate(shadeLocal * SeaValleyRise);
+                seaBurn = dot(SunAt(p.y, sun), Luminance709) * SeaBurnTint * _CloudLight * SeaBurn * lerp(1.0, CottonBurnKept, saturate(_CloudFluff))
+                    * pow(saturate(dot(d, sun)), SeaBurnFocus) * exp(-SeaBurnFalls * od) * smoothstep(SeaBurnFrom, SeaBurnTo, t) * lowSea;
+                seaFloor = (_AmbientTop * lerp(SeaShadeLowSun * SeaHollowDark, SeaShadeLowSun * SeaSkyCool, skyward) * SeaShadeFloor + SunAt(p.y, sun) * _CloudLight
+                    * SeaBounce * float3(1.0, 0.8, 0.6) * exp(-SeaBounceFalls * od)) * lowSea;
+            }
             float3 sunHere = SunAt(p.y, sun);
             float gold = _CloudGold.x * (1.0 - smoothstep(GoldStormFrom, GoldStormGone, storm));
-            [branch] if (gold > 0.0) gold *= 1.0 - smoothstep(GoldStormyFrom, GoldStormyGone, RegionWide(p.xz).b);
+            [branch] if (gold > 0.0 && !plain) gold *= 1.0 - smoothstep(GoldStormyFrom, GoldStormyGone, RegionWide(p.xz).b);
             [branch] if (gold > 0.0)
             {
                 sunHere = Golden(sunHere, gold);
                 ambient *= lerp(1.0, _CloudGold.y, gold);
-                sunlit = max(exp(-od), lerp(0.65, FluffFloor, saturate(_CloudFluff)) * exp(-0.22 * od) * body * kept * lerp(1.0, _CloudGold.y, gold)) * phase;
+                sunlit = HeapSunlit(od, body, kept, lerp(1.0, _CloudGold.y, gold)) * phase;
             }
-            [branch] if (rim > 0.0) sunlit += rimLobe * exp(-_CloudRim.w * od) * (1.0 - storm);
-            float3 l = sunHere * _CloudLight * (sunlit + seep * body * lerp(1.0, _CloudGold.y, gold)) * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y) * (1.0 - breaks)) * (1.0 - MurkSun * _StormMurk) + ambient + FlashInCloud(p)
+            [branch] if (_CloudFluff > 0.0)
+            {
+                float neutral = FluffTopWhite * saturate(_CloudFluff) * smoothstep(0.3, 0.7, sun.y) * (1.0 - storm);
+                sunHere = lerp(sunHere, dot(sunHere, Luminance709), neutral);
+                ambient = lerp(ambient, dot(ambient, Luminance709) * FluffShadeTint, neutral);
+            }
+            float rimHere = 0.0;
+            [branch] if (rim > 0.0) { rimHere = rimLobe * exp(-_CloudRim.w * od) * (1.0 - storm) * (1.0 - floorHere); sunlit += rimHere; }
+            float3 flash = FlashInCloud(p);
+            float3 l = sunHere * _CloudLight * (sunlit + seep * body * lerp(1.0, _CloudGold.y, gold))
+                * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y) * (1.0 - breaks)) * (1.0 - MurkSun * _StormMurk) + ambient + flash
                 + underGlow * exp(-BreakGlowThrough * od) * saturate(1.0 - local * 3.0);
+            [branch] if (modelled > 0.0) l += seaFloor * saturate(1.0 - dot(l, Luminance709) / max(dot(seaFloor, Luminance709) * 2.0, 1e-4));
             [branch] if (gold > 0.0) l = GoldHeld(l, gold);
-            float sigma = dens * _CloudDensity;
-            float tr = exp(-sigma * ds);
-            light += transmit * l * (1.0 - tr);
-            weighted += transmit * (1.0 - tr) * t;
-            high += transmit * (1.0 - tr) * p.y;
-            weight += transmit * (1.0 - tr);
+            l += seaBurn;
+            [branch] if (_CloudSea > 0.0)
+            {
+                float highSea = saturate(_CloudSea) * (1.0 - storm) * smoothstep(0.35, 0.6, sun.y);
+                l *= lerp(1.0, lerp(SeaNoonHollow, SeaNoonCrown, saturate(shadeLocal * SeaValleyRise)), highSea);
+            }
+            [branch] if (_CloudFluff > 0.0)
+            {
+                float3 floorLight = _AmbientTop * FluffShadeFloor * saturate(_CloudFluff) * (1.0 - storm);
+                l += floorLight * saturate(1.0 - dot(l, Luminance709) / max(dot(floorLight, Luminance709) * 3.0, 1e-4));
+            }
+            [branch] if (_CloudFluff > 0.0)
+            {
+                float graded = saturate(_CloudFluff) * (1.0 - storm);
+                float3 baseTint = lerp(FluffBaseTint, FluffBaseLowTint, lowFluff);
+                l *= lerp(1.0, lerp(baseTint, 1.0, smoothstep(0.0, FluffGradeTop, local)), graded);
+            }
+            [branch] if (_CloudFluff > 0.0) l *= 1.0 + GatherTopLift * saturate(_CloudFluff) * saturate(local * 1.6 - 0.5) * smoothstep(0.25, 0.6, sun.y) * (1.0 - storm);
+            [branch] if (cast > 0.0)
+            {
+                float edgeLit = CastEdgeLit(castSpot, CastWholeNow - CastGathers * (1.0 - CastShareNow), sun);
+                float3 shade = dot(_AmbientTop, Luminance709) * CastShade(p.xz + _CloudWind.xz + _CloudBy.xz, castOd, edgeLit);
+                l = lerp(l, edgeLit * dot(sunHere, Luminance709) * _CloudLight * exp(-castOd * CastThrough) * max(phase, 0.8) * CastBurn
+                    * lerp(CastBurnLeast, 1.0, castWay) / max(_SunDim, 0.5) * lerp(1.0, CastBurnFar, smoothstep(CastBurnFrom, CastBurnTo, t)) + shade, cast);
+            }
+            float shaded = castOd, highIn = SeaOfCloudSeen() ? GlowHighIn(p.y) : local, silverIn = local;
+            [branch] if (floorHere > 0.0)
+            {
+                float2 lean = _CloudWindDir * (p.y - _CloudBase) / (_CloudTop - _CloudBase) * 2500.0;
+                float3 q = float3(p.x + _CloudWind.x + _CloudBy.x - lean.x, p.y - _CloudWind.y * 0.3, p.z + _CloudWind.z + _CloudBy.z - lean.y);
+                FloorForm form = FloorSeen(q, p.y - _CloudBase, t, lightFrom);
+                l = lerp(l, FloorLight(form, sun), floorHere);
+                shaded = lerp(shaded, FloorShaded(form), floorHere);
+                highIn = lerp(highIn, saturate(form.high + form.puff * 0.5), floorHere);
+                silverIn = lerp(silverIn, form.high, floorHere);
+            }
+            [branch] if (_Afterglow.x > 0.0) l = GlowComesIn(l, GlowOnCloud(d, sun, p, t, shaded, highIn, storm, SeaOfCloudSeen()) + flash);
+            [branch] if (_Afterglow.x > 0.0 && _CloudFluff > 0.0 && !SeaOfCloudSeen()) l += BurningEdge(d, sun, p, t, castOd) * (1.0 - storm);
+            [branch] if (Silver > 0.0)
+            {
+                float3 moonlight = SunAt(p.y, sun) * _CloudLight * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y));
+                l = lerp(l, SilverCloud(mu, shaded, silverIn, dens, moonlight), Silver);
+            }
+            [branch] if (_CloudFluff > 0.0) l *= 1.0 + HeapsLow * HeapsSplit() * LowSunHere(sun) * (1.0 - storm);
+            castSeen = max(castSeen, cast);
+            floorKept = max(floorKept, floorHere);
+            [branch] if (farHeap)
+            {
+                l = t > FarHeapMelted ? min(behind, FarHeapMeltHeld) : FarHeapLight(p, sun, mu, farLit);
+                rimHere = 0.0;
+            }
+            lit = _CloudFluff > 0.0;
+            lightLast = l;
+            rimLast = rim > 0.0 ? sunHere * _CloudLight * rimHere : 0.0;
+            light += share * l;
+            rimSeen += share * rimLast;
+            weighted += share * t;
+            high += share * p.y;
+            weight += share;
             transmit *= tr;
         }
         t += ds;
     }
+    CastKnown = false;
+    PlainHere = false;
     float far = weight > 0.0 ? weighted / weight : start;
     CloudSeenAt = far;
     float height = weight > 0.0 ? high / weight : _CloudBase;
     float haze = smoothstep(12000.0, 58000.0, far) * 0.92 * (1.0 - HazeLessHigh * smoothstep(HazeHighFrom, HazeHighTo, height));
+    [branch] if (_CloudSea > 0.0) haze *= lerp(1.0, SeaHazeKept, saturate(_CloudSea) * smoothstep(_CloudBase + 800.0, _CloudBase + 3000.0, height));
+    [branch] if (_Afterglow.x > 0.0) haze = GlowHaze(haze, far);
+    haze = lerp(haze, smoothstep(CastMeltsFrom, CastMeltsTo, far), castSeen);
+    haze = max(haze, floorKept * FloorMelts * smoothstep(FloorMeltsFrom, FloorMeltsTo, far));
+    float farShare = FarHeapShare(far);
+    haze = lerp(haze, lerp(haze * FarHeapHazeKept, 1.0, smoothstep(FarHeapMeltsFrom, FarHeapMelted, far)), farShare);
+    behind *= lerp(1.0, min(1.0, FarHeapMeltHeld * lerp(1.0, FarHeapDiscHeld, smoothstep(FarHeapDiscFrom, FarHeapDiscTo, mu)) / max(max(behind.r, max(behind.g, behind.b)), 1e-4)), farShare);
+    [branch] if (_Afterglow.x > 0.0) behind = GlowMelts(behind, haze);
     float3 own = light / max(1.0 - transmit, 1e-4);
-    light = lerp(light, FarCloudMeltsInto(d, behind, own) * (1.0 - transmit), haze);
+    light = lerp(light, FarCloudMeltsInto(d, behind * lerp(1.0, CastStrip, castSeen), own) * (1.0 - transmit), haze);
+    [branch] if (rim > 0.0) light += rimSeen * haze * RimThroughHaze * (1.0 - farShare);
+    [branch] if (Silver > 0.0) light = Silvered(light / max(1.0 - transmit, 1e-4)) * (1.0 - transmit);
+    [branch] if (max(_CloudSea, _CloudFluff) > 0.0) transmit = saturate((transmit - MarchEnds) / (1.0 - MarchEnds));
     return float4(light, transmit);
 }
 
@@ -1134,12 +1227,17 @@ float4 RainWithin(float3 d, float jitter, float upto, int steps, float3 air)
     for (int i = 0; i < steps; i++)
     {
         float3 p = camera + d * t;
-            float2 where = p.xz + _CloudWind.xz + _CloudBy.xz;
-            float2 stray = (float2(Noise2(where / RainRaggedWide, 0.37), Noise2(where / RainRaggedWide, 0.91)) - 0.5) * RainRagged;
-            float4 rainAbove = Region(p.xz + stray);
-            float sheetAbove = Region2(p.xz + stray).b;
-            float shaft = saturate(max(rainAbove.g, rainAbove.b) * 2.5);
-            float rain = max(saturate((rainAbove.b - 0.35) * 2.5) * lerp(0.25, RainShaft, shaft), saturate(sheetAbove * 2.2 - 1.0) * 0.5);
+        float rain = 0.0, shaft = 0.0, sheetAbove = 0.0;
+        float4 rainAbove = 0.0;
+        CeilingsAt(p.xz);
+        [branch] if (!FairHere && !PlainHere)
+        {
+            float2 stray = StrayOver(p.xz + _CloudWind.xz + _CloudBy.xz, RainRaggedWide) * RainRagged;
+            rainAbove = Region(p.xz + stray);
+            sheetAbove = Region2(p.xz + stray).b;
+            shaft = saturate(max(rainAbove.g, rainAbove.b) * 2.5);
+            rain = max(saturate((rainAbove.b - 0.35) * 2.5) * lerp(0.25, RainShaft, shaft), saturate(sheetAbove * 2.2 - 1.0) * 0.5);
+        }
         if (rain > 0.0)
         {
             float3 r = p - fall * _RainFall.w;
@@ -1165,161 +1263,13 @@ float4 Rain(float3 d, float jitter, float3 air)
 
 static const float CirrusHeight = 11500.0;
 static const float CirrusGridPeriod = 360000.0;
-static const float StreakRow = 1000.0, StreakCell = 15000.0, StreakShortest = 6000.0, StreakLongest = 30000.0, StreakSlimmest = 6.0, StreakStoutest = 40.0;
-static const float StreakFaintRow = 500.0, StreakFaintCell = 10000.0;
-static const float SheetAcross = 3000.0, SheetAlong = 15000.0, SheetBend = 3000.0, SheetBendSize = 60000.0;
-static const float StreaksFair = 0.75, StreaksFront = 1.0, SheetsFair = 0.45, SheetsFront = 0.8;
-static const float StreakNarrowest = 0.1, StreakWidestFair = 0.6, StreakWidestFront = 0.8, StreakPixels = 1.2;
-static const float StreakTilt = 0.45, StreakBend = 0.08, StreakBreak = 4000.0, StreakTuft = 0.9;
-static const float StreakThreadWidth = 0.13;
-static const float CurlSize = 120000.0, CurlReach = 4000.0, CurlAlongReach = 1500.0, CurlFine = 72000.0, CurlFineReach = 200.0;
-static const float VeilAlong = 60000.0, VeilAcross = 4000.0, VeilFair = 0.35, VeilFront = 0.55, VeilStrength = 0.3;
-static const float HookShare = 0.55, HookReach = 2.2, HookFrom = 0.68;
-
-float4 _CirrusGrid;
-static float CirrusLit = 1.0;
-
-float WispHash(float2 p)
-{
-    p = frac(p * float2(0.1031, 0.1030));
-    p += dot(p, p.yx + 33.33);
-    return frac((p.x + p.y) * p.x);
-}
-
-float WispNoise(float2 p, float salt)
-{
-    float2 i = floor(p), f = p - i, s = f * f * (3.0 - 2.0 * f);
-    float a = WispHash(i + float2(salt, 0.0)), b = WispHash(i + float2(1.0 + salt, 0.0));
-    float c = WispHash(i + float2(salt, 1.0)), e = WispHash(i + float2(1.0 + salt, 1.0));
-    return lerp(lerp(a, b, s.x), lerp(c, e, s.x), s.y);
-}
-
-float WispThreads(float u, float v, float spacing, float px, float salt, float runLength)
-{
-    float t = v / spacing, i = floor(t), f = t - i;
-    float w = max(StreakThreadWidth, 0.6 * px / spacing);
-    float peak = StreakThreadWidth / w;
-    float lit = 0.0;
-    [unroll] for (int k = -1; k <= 1; k++)
-    {
-        float cell = i + k;
-        float h = WispHash(float2(cell, salt));
-        float run = u / (runLength * (0.5 + h)) + h * 17.0;
-        float rj = floor(run), rf = run - rj;
-        float seg = lerp(WispHash(float2(cell + 0.5, rj + salt)), WispHash(float2(cell + 0.5, rj + 1.0 + salt)), rf * rf * (3.0 - 2.0 * rf));
-        float x = (f - k - 0.15 - 0.7 * h) / w;
-        lit += exp(-x * x) * smoothstep(0.35, 0.8, seg) * (0.55 + 0.45 * frac(h * 7.13));
-    }
-    float shown = saturate(spacing / (px * 5.0) - 0.4);
-    return lerp(0.3, lit * peak, shown);
-}
-
-float SheetHere(float a, float c, float sheets)
-{
-    float n = Noise2(float2(a / (SheetAlong * 4.0), c / (SheetAcross * 4.0)), 0.53);
-    return smoothstep(1.0 - sheets, 1.0 - sheets + 0.2, n);
-}
-
-float2 CellKey(float2 cell, float along, float row)
-{
-    float2 n = float2(CirrusGridPeriod / along, CirrusGridPeriod / row);
-    return cell - n * floor(cell / n);
-}
-
-float Streak(float a, float c, float2 cell, float row, float along, float chance, float sheets, float faint, float widest, float px, bool fine, float salt, inout float fibre)
-{
-    float2 key = CellKey(cell, along, row);
-    float h0 = WispHash(key + float2(salt, 0.17));
-    if (h0 >= chance) return 0.0;
-    float h1 = WispHash(key + float2(0.31 + salt, 0.6)), h2 = frac(h1 * 13.71 + 0.37), h3 = frac(h1 * 31.17 + 0.71), h4 = frac(h1 * 57.93 + 0.13), h5 = frac(h1 * 89.31 + 0.53);
-    float len = lerp(StreakShortest, StreakLongest, h1 * h1) * lerp(1.0, 0.6, faint);
-    float wide = clamp(len / lerp(StreakSlimmest, StreakStoutest, h2), row * StreakNarrowest, row * widest);
-    float2 centre = float2((cell.x + 0.5 + (h4 - 0.5) * 0.8) * along, (cell.y + 0.5 + (h5 - 0.5) * 0.8) * row);
-    float du = a - centre.x;
-    float u = du / len + 0.5;
-    if (u <= 0.0 || u >= 1.0) return 0.0;
-    float bow = (2.0 * u - 1.0);
-    float hookEnd = h4 < 0.5 ? u : 1.0 - u;
-    float hook = h3 < HookShare ? pow(saturate((1.0 - hookEnd - HookFrom) / (1.0 - HookFrom)), 2.0) * HookReach * (frac(h3 * 7.7) < 0.5 ? -1.0 : 1.0) : 0.0;
-    float dv = c - centre.y - du * (h3 - 0.5) * StreakTilt - (h2 - 0.5) * StreakBend * len * (bow * bow - 0.33) - hook * wide;
-    float swell = pow(sin(3.14159 * pow(u, lerp(0.7, 1.4, h4))), 0.6);
-    float halfWide = wide * 0.5 * (0.3 + 0.7 * swell);
-    float seenHalf = max(halfWide, px * StreakPixels);
-    float r = dv / seenHalf;
-    if (abs(r) > 2.6) return 0.0;
-    if (h0 >= chance * SheetHere((cell.x + 0.5) * along, (cell.y + 0.5) * row, sheets)) return 0.0;
-    float broken = smoothstep(0.3, 0.55, WispNoise(float2(du / StreakBreak, h5 * 31.0), 4.1 + salt));
-    float tuft = h5 > StreakTuft ? exp(-pow((u - 0.08) * 9.0, 2.0)) * (0.5 + 0.5 * sin(r * 3.0 + du / (wide * 2.0))) : 0.0;
-    float edge = 1.0;
-    float threads = 0.45;
-    if (fine)
-    {
-        float nu = du / wide, nv = dv / wide, npx = px / wide;
-        threads = WispThreads(nu * 0.25, nv, 1.0 / 5.0, npx, 3.1 + salt, 1.2) * 0.65 + WispThreads(nu * 0.35, nv, 1.0 / 11.0, npx, 7.7 + salt, 0.8) * 0.5;
-        edge = 0.75 + 0.5 * WispNoise(float2(du / (wide * 4.0), r * 1.5 + h2 * 9.0), 2.3 + salt);
-    }
-    float across = exp(-r * r * 0.6 / edge) * (halfWide / seenHalf);
-    float bright = lerp(lerp(0.35, 0.9, h2 * 0.3 + h5 * 0.7), lerp(0.2, 0.55, h5), faint);
-    float shape = across * swell * swell * max(broken, tuft);
-    fibre = max(fibre, shape * threads);
-    float frayed = lerp(1.0, 1.8, (1.0 - swell) * (1.0 - swell)) * lerp(1.0, 1.5, saturate(abs(r) - 0.4));
-    return saturate(bright * shape * saturate(lerp(1.0, threads * 1.7, saturate(0.75 * frayed))));
-}
-
-float CombedCirrus(float2 xz, float3 d, bool fine)
-{
-    if (d.y < 0.03) return 0.0;
-    float2 along = _CirrusGrid.zw;
-    float a = dot(xz, along) + _CirrusGrid.x, c = dot(xz, float2(-along.y, along.x)) + _CirrusGrid.y;
-    float thick = saturate((_CirrusCover - 0.3) / 0.55);
-    float px = abs(CirrusHeight - _WorldSpaceCameraPos.y) * SkyPixelSpread / max(d.y * d.y, 1e-6);
-    float2 curl = float2(Noise2(float2(a, c) / CurlSize, 0.21), Noise2(float2(a, c) / CurlSize + 0.5, 0.63)) - 0.5;
-    c += curl.x * 2.0 * CurlReach + (Noise2(float2(a, c) / CurlFine, 0.37) - 0.5) * 2.0 * CurlFineReach;
-    a += curl.y * 2.0 * CurlAlongReach;
-    float sheets = lerp(SheetsFair, SheetsFront, thick);
-    float chance = lerp(StreaksFair, StreaksFront, thick);
-    float widest = lerp(StreakWidestFair, StreakWidestFront, thick);
-    float clear = 1.0, fibre = 0.0, most = 0.0;
-    float3 mostAt = float3(0.0, 0.0, -1.0);
-    float2 home = floor(float2(a / StreakCell, c / StreakRow));
-    float side = frac(c / StreakRow) < 0.5 ? -1.0 : 1.0;
-    [unroll] for (int di = -1; di <= 1; di++)
-    [unroll] for (int dj = 0; dj <= 1; dj++)
-    {
-        float2 cell = home + float2(di, dj * side);
-        float s = Streak(a, c, cell, StreakRow, StreakCell, chance, sheets, 0.0, widest, px, false, 0.0, fibre);
-        clear *= 1.0 - s;
-        if (s > most) { most = s; mostAt = float3(cell, 0.0); }
-    }
-    float2 faintHome = floor(float2(a / StreakFaintCell, c / StreakFaintRow));
-    float faintSide = frac(c / StreakFaintRow) < 0.5 ? -1.0 : 1.0;
-    [unroll] for (int fi = -1; fi <= 1; fi++)
-    [unroll] for (int fj = 0; fj <= 1; fj++)
-    {
-        float2 cell = faintHome + float2(fi, fj * faintSide);
-        float s = Streak(a, c, cell, StreakFaintRow, StreakFaintCell, chance, sheets, 1.0, widest, px, false, 5.3, fibre);
-        clear *= 1.0 - s;
-        if (s > most) { most = s; mostAt = float3(cell, 1.0); }
-    }
-    if (fine && mostAt.z >= 0.0)
-    {
-        bool faint = mostAt.z > 0.5;
-        fibre = 0.0;
-        float drawn = Streak(a, c, mostAt.xy, faint ? StreakFaintRow : StreakRow, faint ? StreakFaintCell : StreakCell, chance, sheets, faint ? 1.0 : 0.0, widest, px, true, faint ? 5.3 : 0.0, fibre);
-        clear = clear / max(1.0 - most, 1e-3) * (1.0 - drawn);
-    }
-    float veil = smoothstep(1.0 - lerp(VeilFair, VeilFront, thick), 1.0, Noise2(float2(a / VeilAlong, c / VeilAcross), 0.83)) * VeilStrength;
-    clear *= 1.0 - veil;
-    float density = 1.0 - clear;
-    CirrusLit = lerp(0.85, 1.12, saturate(fibre * 1.5)) * (1.0 - 0.2 * saturate(density - 0.6));
-    return density * lerp(0.8, 0.9, thick);
-}
+#include "CombedCirrus.hlsl"
 
 float CirrusCover(float3 d, bool fine = true)
 {
     if (d.y < 0.01 || _CirrusCover <= 0.0) return 0.0;
     float t = (CirrusHeight - _WorldSpaceCameraPos.y) / d.y;
-    if (_CirrusCombed > 0.0) return CombedCirrus(_WorldSpaceCameraPos.xz + d.xz * t, d, fine) * smoothstep(0.03, 0.25, d.y);
+    if (_CirrusCombed > 0.0) return CombedCirrus(d, fine);
     float2 xz = _WorldSpaceCameraPos.xz + d.xz * t + _CloudWind.xz * 2.0 + _CloudBy.xz;
     float3 q = float3(xz.x / 30000.0, 0.37, xz.y / 10000.0);
     float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q, SheetLod(CirrusHeight, d, 10000.0 / 64.0)).r * 0.7
@@ -1337,11 +1287,18 @@ float3 Cirrus(float3 d, float3 sun, float3 sky)
     float cover = CirrusCover(d);
     if (cover <= 0.0) return sky;
     float shaded = lerp(CirrusLit, 1.0, saturate(dot(d, sun) * 1.5 - 0.3));
-    return lerp(sky, CirrusSunlight(d, sun) * shaded + _AmbientTop * 0.5, cover);
+    float3 lit = CirrusSunlight(d, sun) * shaded + _AmbientTop * 0.5;
+    [branch] if (_CirrusCombed > 0.0) lit = CombedLight(d, sun);
+    [branch] if (_Afterglow.x > 0.0) lit = lerp(lit, GlowOnHigh(d, sun, CirrusHeight), _Afterglow.x);
+    return lerp(sky, lit, cover);
 }
 
-float CloudCrossedTowardSun(float3 from, float3 sun, float height, float thick, bool midLayer)
+static const float3 CrossedAt = float3(300.0, 1000.0, 3000.0), CrossedThick = float3(600.0, 800.0, 2000.0);
+static const float MidCrossedAt = 5175.0, MidCrossedThick = 350.0;
+
+float CrossedTowardSun(float3 from, float3 sun, float height, float thick, out float2 xz)
 {
+    xz = 0.0;
     float r = length(from);
     float above = r - (Earth + height);
     float b = dot(from, sun);
@@ -1351,19 +1308,21 @@ float CloudCrossedTowardSun(float3 from, float3 sun, float height, float thick, 
     float s = above > 0.0 ? -b - sqrt(disc) : -b + sqrt(disc);
     if (s <= 0.0 || s > 400000.0) return 0.0;
     float3 at = from + sun * s;
-    float slope = abs(dot(normalize(at), sun));
-    float2 xz = _WorldSpaceCameraPos.xz + at.xz;
-    float l, storm;
-    float dens = midLayer ? MidLayerAt(xz) : Density(float3(xz.x, height, xz.y), -1.0, l, storm);
-    return dens * min(thick / max(slope, 0.01), 20000.0);
+    xz = _WorldSpaceCameraPos.xz + at.xz;
+    return min(thick / max(abs(dot(normalize(at), sun)), 0.01), 20000.0);
 }
 
 float SunPastClouds(float3 from, float3 sun)
 {
-    float depth = CloudCrossedTowardSun(from, sun, _CloudBase + 300.0, 600.0, false)
-                + CloudCrossedTowardSun(from, sun, _CloudBase + 1000.0, 800.0, false)
-                + CloudCrossedTowardSun(from, sun, 5175.0, 350.0, true)
-                + CloudCrossedTowardSun(from, sun, _CloudBase + 3000.0, 2000.0, false);
+    float2 xz;
+    float through = CrossedTowardSun(from, sun, MidCrossedAt, MidCrossedThick, xz);
+    float depth = through > 0.0 ? MidLayerAt(xz) * through : 0.0;
+    [loop] for (int k = 0; k < 3; k++)
+    {
+        float height = _CloudBase + dot(CrossedAt, float3(k == 0, k == 1, k == 2));
+        through = CrossedTowardSun(from, sun, height, dot(CrossedThick, float3(k == 0, k == 1, k == 2)), xz);
+        [branch] if (through > 0.0) depth += DensityAlone(float3(xz.x, height, xz.y), false) * through;
+    }
     return exp(-depth * _CloudDensity);
 }
 
@@ -1418,7 +1377,7 @@ float AirSunlitShare(float3 d, float3 sun, float jitter)
     }
     float top = lerp(reach, clamp(Exit(o, d, Earth + ShadowedBelow), from, reach), smoothstep(0.0, 0.03, sun.y));
     const int steps = 24, above = 4;
-    for (int i = 0; i < steps + above; i++)
+    [loop] for (int i = 0; i < steps + above; i++)
     {
         bool shaded = i < steps;
         float a = shaded ? from : top, b = shaded ? top : reach, n = shaded ? steps : above;
@@ -1476,17 +1435,20 @@ float3 Veils(float3 d, float3 sun, float3 sky)
     float fade = smoothstep(0.0, 0.03, d.y);
 
     float2 xz = camera.xz + d.xz * ((9000.0 - camera.y) / d.y);
+    float fair = FairVeils(d, camera);
     float4 w = Region2Soft(xz);
+    w.r *= lerp(1.0, FairHighKept, fair);
     float2 dr = xz + _CloudWind.xz * 2.0 + _CloudBy.xz;
     float3 lit = SunAt(9000.0, sun);
     float3 white = lit * 0.75 * (0.6 + 0.4 * Phase(mu, 0.5)) + _AmbientTop * 0.5;
+    [branch] if (_Afterglow.x > 0.0) white = lerp(white, GlowOnHigh(d, sun, 9000.0), _Afterglow.x);
     if (w.r > 0.01)
     {
         float streak = Noise2Lod(dr / float2(40000.0, 15000.0), 0.52, SheetLod(9000.0, d, 15000.0 / 64.0));
         sky = lerp(sky, white, saturate(w.r * (0.7 + 0.3 * streak) * 0.5) * fade);
         float angle = acos(clamp(mu, -1.0, 1.0)) * 57.29578;
         float ring = exp(-pow((angle - 22.5) / 1.1, 2.0)) + 0.3 * exp(-pow(max(angle - 22.5, 0.0) / 3.0, 2.0)) * step(22.5, angle);
-        sky += lit * float3(1.0, 0.94, 0.88) * ring * w.r * (1.0 - w.g) * 0.2 * fade;
+        sky += lit * float3(1.0, 0.94, 0.88) * ring * w.r * (1.0 - w.g) * 0.2 * fade * GlowLeaves();
         float thin = saturate(w.r * 5.0) * saturate((0.5 - w.r) * 5.0) * saturate((Noise2Lod(dr / 20000.0, 0.9, SheetLod(9000.0, d, 20000.0 / 64.0)) - 0.4) * 4.0);
         if (thin > 0.01)
         {
@@ -1502,7 +1464,8 @@ float3 Veils(float3 d, float3 sun, float3 sky)
         float lumps = Noise2Lod((xz2 + _CloudWind.xz + _CloudBy.xz) / 12000.0, 0.44, SheetLod(4500.0, d, 12000.0 / 64.0));
         float cover = saturate(mid * (0.8 + 0.4 * lumps) * 1.15);
         float3 grey = _AmbientTop * (0.45 + 0.15 * lumps) + SunAt(4500.0, sun) * (0.06 + 0.5 * pow(saturate(mu), 24.0));
-        sky = lerp(sky, grey, min(cover, 0.985) * fade);
+        [branch] if (_Afterglow.x > 0.0) grey = lerp(grey, GlowOnHigh(d, sun, 4500.0) * lerp(GlowSheetShare, 1.0, lumps), _Afterglow.x);
+        sky = lerp(sky, grey, min(cover, 0.985) * fade * lerp(1.0, FairMidKept * smoothstep(FairMidFrom, FairMidTo, lumps), fair));
     }
     return sky;
 }

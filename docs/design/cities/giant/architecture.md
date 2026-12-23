@@ -22,7 +22,7 @@ along another girth in a day, and the riders say a city that cannot move is a ci
 - Footing: a barnacle pad under every post. Nothing touches the bare hide but a pad and a rope.
 - Meeting the water: the city has no waterfront plots (0% on seed 1); the sea is met only by the floating pontoon on
   the lee flank, which moves with the giant (`IslandShape.floats`, `FloatingQuay`; the kit's `floating pontoon`).
-- Silhouette: a low grey hump fringed with glinting roofs, the brow house the one long shape on top.
+- Silhouette: a low grey hump fringed with glinting roofs, the brow house the one long shape on top with its watch mast over it.
 
 ## Its building types
 
@@ -58,7 +58,7 @@ the scale seller; `KitLikeness`, bound 0.8).
 |---|---|---|---|
 | girth house | 4 x 7 | 3.9 x 5.9, 3.5 high | a frame of thicket poles on barnacle pads, weed walls, a scale roof curved like a shell, lashed to the girth at four points |
 | flank hut | 3.5 x 5 | 3.5 x 4.8, 2.2 high | a lean-to on the wet flank: two tall poles at the girth and two short ones downhill, a roof of weed mat sloping to the hide, a few old scales patched on |
-| brow house | 10 x 30 | 9.8 x 29.7, 6.0 high | the great building: a long lashed hall down the brow, its floor the hide, hammocks in rows along both walls, the hearth and tables at the front, the turning drum and a lashing frame outside its door, a window of scales over the eye |
+| brow house | 10 x 30 | 9.8 x 29.7, 6.0 high, its watch mast 15.2 (C122) | the great building: a long lashed hall down the brow, its floor the hide, hammocks in rows along both walls, the hearth and tables at the front, the turning drum and a lashing frame outside its door, a window of scales over the eye |
 | barnacle market | 14 x 10 | 13.6 x 8.2, 3.2 high | stalls hung from a girth round the blowhole well, packed up before the giant turns |
 | scale smith | 6 x 8 | 5.7 x 7.8, 3.6 high | where shed scales are trimmed and drilled into armour for hulls: a hung bench, scales racked |
 | scale seller | 4 x 7 | 3.8 x 6.8, 3.1 high | a yard before a low shed: two A-frame racks of shed scales leant either side of the walk in, the shell roof ridged across the plot over the counter |
@@ -75,7 +75,9 @@ the scale seller; `KitLikeness`, bound 0.8).
 
 ## The core buildings
 
-**The brow house** (the great building). A long lashed hall across the giant's brow, its floor the hide itself, warm
+**The brow house** (the great building). Over its roof stands the watch mast (C122, proposed): four thicket poles lashed to
+the posts of its side walls, never to the hide, leaning together under a hood of scales 15 m up, with a weed-walled nest
+for the one who watches the eye; it is what a visitor steers by along the girths, and it is unlashed before a turn. A long lashed hall across the giant's brow, its floor the hide itself, warm
 underfoot, and over the eye a window of scales. On Per it stands 21 m up and sees the open sea on 12 of 16 bearings, more
 than any other city's great building on seed 1. Its sign is the mark alone, the lashing knot. Proposed: here the riders
 keep the watch on the eye; here the city's ropes are counted and its girths given out; a visitor comes to ask leave to

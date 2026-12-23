@@ -39,7 +39,7 @@ public static class AskPaceTable
     }
 
     static string Row(Ask a, IAskWorld w, string note = "") =>
-        $"{a.archetype} | {Km(a, w):0.0} | \"{a.words}\" | {(double.IsInfinity(a.until) ? "none" : ((a.until - a.offered) / 60.0).ToString("0"))} | {a.reward.coins}{note}";
+        $"{a.archetype} | {Km(a, w):0.0} | \"{a.words}\" | {(double.IsInfinity(a.DueBy(a.offered)) ? "none" : ((a.DueBy(a.offered) - a.offered) / 60.0).ToString("0"))} | {a.reward.coins}{note}";
 
     public static void Print(int seed)
     {

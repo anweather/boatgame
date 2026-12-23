@@ -63,9 +63,9 @@ public static class Storms
 
     const float HighLead = 0.8f, MidLead = 0.55f, TowersLead = 0.35f;
 
-    static readonly Overhead overhead = new();
+    const string Listed = "storms";
 
-    public static WeatherKind Weather => overhead;
+    public static WeatherKind Weather => WeatherKinds.Named(Listed);
 
     public static double Period(PaceSettings pace) => pace[StormDays] * pace.DaySeconds;
 
@@ -81,7 +81,7 @@ public static class Storms
             new("towers", TowersLead, WeatherAhead.TowersAt, false, true),
         };
 
-        public override string Name => "storms";
+        public override string Name => Listed;
 
         public override int Order => 10;
 
@@ -108,6 +108,15 @@ public static class Storms
         public override SignLevels ReadSigns(int seed, Vector2 place, double arrives, PaceSettings pace, WeatherCells.Systems s)
         {
             WeatherCells.Now(seed, pace.Weather(arrives + 1.0), pace, place, s, WeatherAhead.Near);
+            if (RuiningStorm.StormAt(place, s.ruin) >= WeatherAhead.StormOverhead)
+                return (at, into) =>
+                {
+                    var now = RuiningStorm.At(seed, pace.Weather(at), pace, place);
+                    into[0] = now.disc.cirrus;
+                    into[1] = now.disc.high;
+                    into[2] = now.disc.mid;
+                    into[3] = now.disc.towers;
+                };
             if (!Strongest(place, s, out long i, out long j)) return null;
             return (at, into) =>
             {
@@ -616,6 +625,8 @@ public static class Storms
         public double overheadAt;
         public float size, over, speed, guard, homeShare;
         public LaneRule lane;
+        public bool ruin;
+        public double swellAt;
     }
 
     public static Vector2 Along(in Raised r, double clock, out float fade) =>
@@ -627,6 +638,7 @@ public static class Storms
     public static void Raising(int seed, double weather, PaceSettings pace, Vector2 around, Vector2 downwind, float radius, double before, double after, System.Collections.Generic.List<Raised> into)
     {
         into.Clear();
+        if (RuiningStorm.Raised(seed, weather, pace, around, before, after, out var ruin)) into.Add(ruin);
         double clock = Clock(weather, pace), quiet = QuietSeconds(pace);
         var n = new Numbers(pace);
         var seasAt = SeasMiddle(seed, pace);
@@ -720,6 +732,7 @@ public static class Storms
     public static void Add(Vector2 xz, WeatherCells.Systems s, ref WeatherCells.Local l, ref float sized, ref float sizes)
     {
         if (s.line != null) StormLine.Add(xz, s, ref l, ref sized, ref sizes);
+        if (s.ruin.on) RuiningStorm.Add(xz, s.ruin, ref l, ref sized, ref sizes);
         if (!Cell(xz, s, out long ci, out long cj)) return;
         Spreads(xz, s, ci, cj, ref l);
         long b0 = System.Math.Max(cj - Around, 0), b1 = System.Math.Min(cj + Around, s.siteNj - 1), a0 = System.Math.Max(ci - Around, 0), a1 = System.Math.Min(ci + Around, s.siteNi - 1);
@@ -779,6 +792,7 @@ public static class Storms
     public static float StormAt(Vector2 xz, WeatherCells.Systems s)
     {
         float storm = s.line != null ? StormLine.StormAt(xz, s) : 0f;
+        if (s.ruin.on) storm = Mathf.Max(storm, RuiningStorm.StormAt(xz, s.ruin));
         if (!Cell(xz, s, out long ci, out long cj)) return storm;
         long b0 = System.Math.Max(cj - Around, 0), b1 = System.Math.Min(cj + Around, s.siteNj - 1), a0 = System.Math.Max(ci - Around, 0), a1 = System.Math.Min(ci + Around, s.siteNi - 1);
         for (long b = b0; b <= b1; b++)

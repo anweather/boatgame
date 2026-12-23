@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The material library's swatches (M01, round 1 of docs/design/studies/materials/): every substance's look defined once, the building kit's numbers as they were in its scene part (BuildingKitPart), and the layers over them as sums: a kind's tint, wood's forms (a plank, a pole, a log in its bark) and its variants (worn, fresh, sealed, tarred). Of(substance, kind, form, variant) lays them in that order; a form or variant a substance has no layer for leaves it as it is. Missing (C109): no substance, the look of a part a city's kit does not have yet, magenta checked with black every MissingCheck metres, glowing at MissingGlow, so it is seen at a glance from 300 m.
+// The material library's swatches (M01, round 1 of docs/design/studies/materials/): every substance's look defined once, the building kit's numbers as they were in its scene part (BuildingKitPart), and the layers over them as sums: a kind's tint, wood's forms (a plank, a pole, a log in its bark) and its variants (worn, fresh, sealed, tarred, weathered: a log left bare to sun and rain, silver-grey). Of(substance, kind, form, variant) lays them in that order; a form or variant a substance has no layer for leaves it as it is. Missing (C109): no substance, the look of a part a city's kit does not have yet, magenta checked with black every MissingCheck metres, glowing at MissingGlow, so it is seen at a glance from 300 m.
 public static class Swatches
 {
     public const float MissingCheck = 0.5f, MissingGlow = 0.5f;
@@ -37,6 +37,7 @@ public static class Swatches
         (Substance.Wood, SwatchVariant.Worn) => new SwatchLayer(new TintRatio(1.12, 1.1666667, 1.25000005), 0.08f, PaintRecipe.DockPlanks, 16, 6f),
         (Substance.Wood, SwatchVariant.Tarred) => new SwatchLayer(new TintRatio(0.44, 0.3809524, 0.328125), 0.22f, PaintRecipe.HullPlanks, 16, 6f),
         (Substance.Wood, SwatchVariant.Adzed) => new SwatchLayer(new TintRatio(0.88, 0.80952384, 0.75), 0.06f, PaintRecipe.Adzed, 0, 2f),
+        (Substance.Wood, SwatchVariant.Weathered) => new SwatchLayer(new TintRatio(1.11904762, 1.3787879, 1.75), 0.06f),
         (Substance.Fish, SwatchVariant.Fresh) => new SwatchLayer(TintRatio.Same, 0.7f),
         (Substance.Fish, SwatchVariant.Worn) => new SwatchLayer(new TintRatio(0.9, 0.9, 0.88), 0.12f),
         (Substance.Wood, SwatchVariant.Sealed) => new SwatchLayer(new TintRatio(0.58181816, 0.38636364, 0.1875), 0.35f),

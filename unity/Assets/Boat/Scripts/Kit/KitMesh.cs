@@ -155,6 +155,13 @@ public sealed class KitMesh
         storeys = leavesWithin ? null : r.storeys.FindAll(x => x.faces);
         if (storeys != null && storeys.Count == 0) storeys = null;
         doorsAt = rooms == null && storeys == null ? null : DoorsOf(r);
+        if (plain && r.plain.Count > 0)
+        {
+            PlainAs(r, corner, turn, mirrored ? r.frontage : float.NaN);
+            rooms = null;
+            storeys = null;
+            return;
+        }
         foreach (var s in r.near) Add(s, corner, turn, mirrored ? r.frontage : float.NaN);
         foreach (var g in r.grown)
             if (!g.within && g.Drawn(plain)) Grow(g, corner, turn, mirrored ? r.frontage : float.NaN);
@@ -202,6 +209,23 @@ public sealed class KitMesh
             }
         }
     }
+
+    void PlainAs(KitRecipe r, Vector3 corner, Quaternion turn, float mirrorFrontage)
+    {
+        bool far = least > PlainLeast;
+        if (!far)
+            for (int i = 0; i < r.near.Count; i++)
+                if (!r.FineIn(i)) Add(r.near[i], corner, turn, mirrorFrontage);
+        given = true;
+        try
+        {
+            foreach (var s in far && r.block.Count > 0 ? r.block : r.plain)
+                if (!far || r.block.Count > 0 || !Small(s, least)) Add(s, corner, turn, mirrorFrontage);
+        }
+        finally { given = false; }
+    }
+
+    bool given;
 
     void Thatched(GabledThatch.Laid t, Vector3 corner, Quaternion turn, float mirrorFrontage)
     {
@@ -267,7 +291,7 @@ public sealed class KitMesh
 
     public void Add(KitSolid s, Vector3 corner, Quaternion turn, float mirrorFrontage = float.NaN)
     {
-        if (plain && Small(s, least)) return;
+        if (plain && !given && Small(s, least)) return;
         if (!inRecipe || perSolid) Place(corner + turn * s.at);
         solids++;
         var k = Of(s.look);

@@ -109,7 +109,8 @@ function lives(b) {
   const size = +$('size').value, strange = +$('strange').value;
   return b.animals.map(a => {
     const room = SIZES.indexOf(a.room);
-    const why = room > size ? `needs a ${SIZE_WORDS[room]} island` : a.strange > 0 && strange < a.strange ? `only where strangeness reaches ${a.strange}` : '';
+    const legend = a.role !== 'Myth' || a.n === 'the giant' ? '' : a.met ? 'met by its sign alone, on few islands' : 'told of, never met';
+    const why = legend || (room > size ? `needs a ${SIZE_WORDS[room]} island` : a.strange > 0 && strange < a.strange ? `only where strangeness reaches ${a.strange}` : '');
     return { ...a, here: !why, why };
   });
 }

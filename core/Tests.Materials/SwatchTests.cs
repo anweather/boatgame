@@ -64,6 +64,14 @@ public class SwatchTests
     }
 
     [Test]
+    public void ALogLeftBareWeathersSilverGreyWithItsBarksPainting()
+    {
+        var log = Swatches.Of(Substance.Wood, null, SwatchForm.Bark, SwatchVariant.Weathered);
+        SameColour(0.47f, 0.455f, 0.42f, log.colour, "a weathered log");
+        Assert.AreEqual(PaintRecipe.Bark, log.paint);
+    }
+
+    [Test]
     public void EachKindLandsItsOwnToneExactly()
     {
         SameColour(0.46f, 0.34f, 0.2f, Swatches.Of(SubstanceKind.Oak).colour, "oak, the downs' tone");

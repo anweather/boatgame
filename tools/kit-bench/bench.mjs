@@ -352,8 +352,9 @@ const usage = `usage, from the repository's root:
        [--views street,right,back,left,corner] [--no-sheet] [--no-figure] [--no-occlusion] [--size 1280x720] [--fov 40] [--smooth (grown skins: more shadow bias)]
        [--eye x,y,z --at x,y,z] [--sun high,from] [--sun-strength 1.6] [--sun-colour r,g,b] [--sky r,g,b] [--side r,g,b]
        [--ground r,g,b] [--behind r,g,b] [--set _Name=a,b,c] [--keep]
-  node tools/kit-bench/bench.mjs scene <place's key> <name> <folder> --eye x,up,z --at x,up,z [--reach 400 (metres)] [--whole 75 (metres drawn whole)] [--fine 1 (a draft)] [--bias 1 (the shadow's, more for thin cloth)]
+  node tools/kit-bench/bench.mjs scene <place's key> <name> <folder> --eye x,up,z --at x,up,z [--reach 400 (metres)] [--whole 75 (metres drawn whole)] [--plain 520 (metres drawn plain, far shapes past that)] [--fine 1 (a draft)] [--bias 1 (the shadow's, more for thin cloth)]
        (a whole place on its ground: x, z the ground's metres, up from the ground, the water or a boardwalk)
+       (the new village as it rises: the key new-village:<seed>:<days since the landing>[:<crew>], an eye 14 m up or more taken as looking from above)
        [--figure x,z[,up[,turn[,pose]]] ...] [--hour dawn|noon|dusk (the place's own people)]
        [--high r,g,b --low r,g,b --glow r,g,b (the sky overhead, at its edge, round the sun)] [--clouds share,size,x,z] [--stars much,moon] [--haze metres[,from]] [--mist high,metres (lying low)]
        [--lit 1 (its lamps' light, and what glows)] [--lamps brightness (the flames themselves, with a bloom)] [--shade 0.22 (the least of the sky under a cap)]
@@ -379,10 +380,10 @@ export function sceneOptions(args) {
     if ([x, z, up, turn].some((n) => !Number.isFinite(n === '' ? NaN : Number(n))) || !poses.includes(pose)) throw new Error(`a figure is x,z[,up[,turn[,pose]]], the pose one of ${poses.join(' ')}: not ${f}\n${usage}`);
     figures.push(f);
   }
-  const [reach] = numbers('reach', [400], 1), [lamps] = numbers('lamps', [0], 1), [wet] = numbers('wet', [0], 1), [whole] = numbers('whole', [75], 1);
+  const [reach] = numbers('reach', [400], 1), [lamps] = numbers('lamps', [0], 1), [wet] = numbers('wet', [0], 1), [whole] = numbers('whole', [75], 1), [plain] = numbers('plain', [520], 1);
   const haze = numbers('haze', null, 1, 2), mist = numbers('mist', null, 2), sea = numbers('sea', null, 7), clouds = numbers('clouds', null, 4), stars = numbers('stars', null, 2), hour = taken('hour');
   if (hour && !hours.includes(hour)) throw new Error(`--hour is one of ${hours.join(', ')}\n${usage}`);
-  if (!(reach > 0) || !(lamps >= 0) || !(wet >= 0) || rest.length < 3) throw new Error(usage);
+  if (!(reach > 0) || !(whole >= 0) || !(plain >= 0) || !(lamps >= 0) || !(wet >= 0) || rest.length < 3) throw new Error(usage);
   if (hour) asked.hour = hour;
   const within = taken('in'), cut = numbers('cut', null, 1), rock = numbers('rock', null, 1), indoors = numbers('indoors', [0.9, 0, 1, 0.7], 4), smoke = numbers('smoke', [1], 1), wind = numbers('wind', [1, 0.25], 2), [ripple] = numbers('ripple', [0], 1), time = numbers('time', null, 1), sunIn = rest.indexOf('--sun-in');
   if (sunIn >= 0) rest.splice(sunIn, 1);
@@ -393,6 +394,7 @@ export function sceneOptions(args) {
   const hovers = rest.indexOf('--hovers');
   if (hovers >= 0) asked.hovers = rest.splice(hovers, 1).length;
   asked.whole = whole;
+  asked.plain = plain;
   const o = options(rest);
   if (!o.eye) throw new Error('a scene needs --eye x,up,z and --at x,up,z (up from the ground or the water)');
   return { ...o, scene: true, figures, asked, reach, haze, lamps, wet, sea, mist, clouds, stars, indoors, sunIn: sunIn >= 0, smoke: smoke[0], wind, ripple };
