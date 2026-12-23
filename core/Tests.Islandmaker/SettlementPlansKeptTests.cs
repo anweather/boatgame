@@ -19,8 +19,8 @@ public class SettlementPlansKeptTests
         yield return new TestCaseData("forest", "1DDF6BBE1021501E", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.ForestPads, ForestVillage.Stumps, AsOld(TestGroundVillages.Plan(ForestVillage.Key)))));
         yield return new TestCaseData("mountain", "545B4B94D01D5675", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.MountainPads, AsOld(TestGroundVillages.Plan(MountainVillage.Key)))));
         yield return new TestCaseData("tundra", "4E4444607150C916", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.TundraPads, AsOld(TestGroundVillages.Plan(TundraVillage.Key)), TundraWet())));
-        yield return new TestCaseData("households", "B39494A5A2DA6543", (System.Func<string>)Households);
-        yield return new TestCaseData("quarter", "853184D55166252F", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.Quarter)));
+        yield return new TestCaseData("households", "20A7EC3853C63D0C", (System.Func<string>)Households);
+        yield return new TestCaseData("quarter", "DC86799EAAA8AA10", (System.Func<string>)(() => PlanDigest.Of(TestGroundVillages.Quarter)));
     }
 
     static string Households()
@@ -62,7 +62,7 @@ public class SettlementPlansKeptTests
         yield return new TestCaseData(ForestVillage.Key, "4C9229D3F7ABC05B");
         yield return new TestCaseData(MountainVillage.Key, "FBC25B7226EA0A3C");
         yield return new TestCaseData(TundraVillage.Key, "73A8F5B61551FB9F");
-        yield return new TestCaseData(FishingQuarter.Key, "3CB776DA0AC2F1A8");
+        yield return new TestCaseData(FishingQuarter.Key, "C8EBEF29B5307C12");
     }
 
     [TestCaseSource(nameof(Settled))]

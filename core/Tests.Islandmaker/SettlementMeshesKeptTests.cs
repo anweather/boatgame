@@ -18,7 +18,7 @@ public class SettlementMeshesKeptTests
         yield return new TestCaseData("forest-village", "FDD4AC72C8D42B98");
         yield return new TestCaseData("mountain-village", "CED60DDAF9382DA1");
         yield return new TestCaseData("tundra-village", "B65E6648207AACC6");
-        yield return new TestCaseData(FishingQuarter.Key, "84A06C2AC6D257D2");
+        yield return new TestCaseData(FishingQuarter.Key, "9EF9A590B0A97E89");
     }
 
     [TestCaseSource(nameof(Kept)), Category("Long")]

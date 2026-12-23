@@ -123,6 +123,57 @@ public sealed class WayField
         return false;
     }
 
+    static readonly (int di, int dj, float len)[] Steps =
+    {
+        (1, 0, 1f), (-1, 0, 1f), (0, 1, 1f), (0, -1, 1f), (1, 1, 1.4142f), (1, -1, 1.4142f), (-1, 1, 1.4142f), (-1, -1, 1.4142f),
+        (2, 1, 2.2361f), (1, 2, 2.2361f), (-2, 1, 2.2361f), (-1, 2, 2.2361f), (2, -1, 2.2361f), (1, -2, 2.2361f), (-2, -1, 2.2361f), (-1, -2, 2.2361f),
+    };
+
+    public IEnumerable<(int to, float cost)> Beside(int k, WayWalker walker)
+    {
+        int i = k % across, j = k / across;
+        foreach (var (di, dj, len) in Steps)
+        {
+            int ni = i + di, nj = j + dj;
+            if (ni < 0 || nj < 0 || ni >= across || nj >= up) continue;
+            int m = nj * across + ni;
+            if (going[m] <= 0f) continue;
+            var (first, second) = Rises(k, di, dj);
+            float run = len * WayField.Cell;
+            bool whole = run < 1.2f * WayField.Cell;
+            float steepest = whole ? Mathf.Abs(first + second) / run : Mathf.Max(Mathf.Abs(first), Mathf.Abs(second)) / (run * 0.5f);
+            if (steepest > walker.steepest && !Climbs(At(k), At(m))) continue;
+            if (Mathf.Abs(di) + Mathf.Abs(dj) == 3 && !(going[(j + dj / 2) * across + i + di / 2] > 0f && going[(j + dj - dj / 2) * across + i + di - di / 2] > 0f)) continue;
+            if (Barred(At(k), At(m))) continue;
+            yield return (m, (whole ? walker.Cost(run, first + second) : walker.Cost(run * 0.5f, first) + walker.Cost(run * 0.5f, second)) * going[m]);
+        }
+    }
+
+    public float[] Far(WayWalker walker)
+    {
+        var cost = new float[going.Length];
+        Array.Fill(cost, float.MaxValue);
+        var open = new WayFinder.Heap();
+        for (int k = 0; k < cost.Length; k++)
+            if (leads[k])
+            {
+                cost[k] = 0f;
+                open.Push(k, 0f);
+            }
+        while (open.Count > 0)
+        {
+            int k = open.Pop(out float c);
+            if (c > cost[k]) continue;
+            foreach (var (m, step) in Beside(k, walker))
+            {
+                if (c + step >= cost[m]) continue;
+                cost[m] = c + step;
+                open.Push(m, cost[m]);
+            }
+        }
+        return cost;
+    }
+
     public float Grade(Vector2 p, Vector2 q) => Mathf.Abs(height(q.x, q.y) - height(p.x, p.y)) / Mathf.Max(0.01f, Vector2.Distance(p, q));
 }
 
@@ -171,12 +222,6 @@ public sealed class WornNet
     readonly float[] rest;
     readonly int[] startOf;
 
-    static readonly (int di, int dj, float len)[] Steps =
-    {
-        (1, 0, 1f), (-1, 0, 1f), (0, 1, 1f), (0, -1, 1f), (1, 1, 1.4142f), (1, -1, 1.4142f), (-1, 1, 1.4142f), (-1, -1, 1.4142f),
-        (2, 1, 2.2361f), (1, 2, 2.2361f), (-2, 1, 2.2361f), (-1, 2, 2.2361f), (2, -1, 2.2361f), (1, -2, 2.2361f), (-2, -1, 2.2361f), (-1, -2, 2.2361f),
-    };
-
     WornNet(WayField ground, WayWalker walker, int doors)
     {
         this.ground = ground;
@@ -194,7 +239,7 @@ public sealed class WornNet
     public static WornNet Lay(WayField ground, IReadOnlyList<WayDoor> doors, WayWalker walker)
     {
         var net = new WornNet(ground, walker, doors.Count);
-        var far = net.Far();
+        var far = ground.Far(walker);
         var order = new List<int>();
         for (int d = 0; d < doors.Count; d++)
         {
@@ -228,51 +273,6 @@ public sealed class WornNet
         return best;
     }
 
-    IEnumerable<(int to, float cost)> Beside(int k)
-    {
-        int i = k % ground.across, j = k / ground.across;
-        foreach (var (di, dj, len) in Steps)
-        {
-            int ni = i + di, nj = j + dj;
-            if (ni < 0 || nj < 0 || ni >= ground.across || nj >= ground.up) continue;
-            int m = nj * ground.across + ni;
-            if (ground.going[m] <= 0f) continue;
-            var (first, second) = ground.Rises(k, di, dj);
-            float run = len * WayField.Cell;
-            bool whole = run < 1.2f * WayField.Cell;
-            float steepest = whole ? Mathf.Abs(first + second) / run : Mathf.Max(Mathf.Abs(first), Mathf.Abs(second)) / (run * 0.5f);
-            if (steepest > walker.steepest && !ground.Climbs(ground.At(k), ground.At(m))) continue;
-            if (Mathf.Abs(di) + Mathf.Abs(dj) == 3 && !(ground.going[(j + dj / 2) * ground.across + i + di / 2] > 0f && ground.going[(j + dj - dj / 2) * ground.across + i + di - di / 2] > 0f)) continue;
-            if (ground.Barred(ground.At(k), ground.At(m))) continue;
-            yield return (m, (whole ? walker.Cost(run, first + second) : walker.Cost(run * 0.5f, first) + walker.Cost(run * 0.5f, second)) * ground.going[m]);
-        }
-    }
-
-    float[] Far()
-    {
-        var cost = new float[next.Length];
-        Array.Fill(cost, float.MaxValue);
-        var open = new WayFinder.Heap();
-        for (int k = 0; k < cost.Length; k++)
-            if (ground.leads[k])
-            {
-                cost[k] = 0f;
-                open.Push(k, 0f);
-            }
-        while (open.Count > 0)
-        {
-            int k = open.Pop(out float c);
-            if (c > cost[k]) continue;
-            foreach (var (m, step) in Beside(k))
-            {
-                if (c + step >= cost[m]) continue;
-                cost[m] = c + step;
-                open.Push(m, cost[m]);
-            }
-        }
-        return cost;
-    }
-
     bool Worn(int k) => carried[k] > 0;
 
     bool Walk(int start)
@@ -298,7 +298,7 @@ public sealed class WornNet
                 }
                 continue;
             }
-            foreach (var (m, step) in Beside(k))
+            foreach (var (m, step) in ground.Beside(k, walker))
             {
                 float to = c + step;
                 if (cost.TryGetValue(m, out float had) && had <= to) continue;
@@ -444,7 +444,8 @@ public sealed class WornNet
         {
             var p = Vector2.Lerp(a, b, (k - 1) / (float)n);
             var q = Vector2.Lerp(a, b, k / (float)n);
-            sum += walker.Cost(length / n, ground.height(q.x, q.y) - ground.height(p.x, p.y));
+            int c = ground.CellOf(q);
+            sum += walker.Cost(length / n, ground.height(q.x, q.y) - ground.height(p.x, p.y)) * (ground.Open(c) ? ground.going[c] : 1f);
         }
         return sum;
     }

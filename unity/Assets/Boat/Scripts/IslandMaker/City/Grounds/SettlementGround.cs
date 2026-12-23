@@ -2,12 +2,13 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The ground a settlement's maker is handed (D56, C162; GLOSSARY: the ground it is handed, site marks): the height at a place, the water and its level, where the ground is wet, its look, a seed and the bounds the plan may use, with the site's marks (its lane, brook, river or stream as lines, its green as a point, its widths as numbers, a river's reach as a field) in the ground's own frame; filled by a test ground, by the home island's plan and by a made island's shape, so a maker reads this and never a ground by name. SettlementSums are the sums every maker shares, a fixed hash of a place among them.
+// The ground a settlement's maker is handed (D56, C162; GLOSSARY: the ground it is handed, site marks): the height at a place, the water and its level, where the ground is wet, its look, the way the prevailing weather comes from, a seed and the bounds the plan may use, with the site's marks (its lane, brook, river or stream as lines, its green as a point, its widths as numbers, a river's reach as a field) in the ground's own frame; filled by a test ground, by the home island's plan and by a made island's shape, so a maker reads this and never a ground by name. SettlementSums are the sums every maker shares, a fixed hash of a place among them.
 public interface ISettlementGround
 {
     int Seed { get; }
     SettlementBounds Bounds { get; }
     float Water { get; }
+    Vector2 Weather { get; }
     float Height(float x, float z);
     float WaterAt(float x, float z);
     bool Wet(float x, float z);
