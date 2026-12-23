@@ -1133,9 +1133,9 @@ static const float RimBodyKept = 0.3, RimDeepens = 2.5, RimThroughHaze = 0.85;
 
 static const float FarHeapFrom = 9000.0, FarHeapWhole = 16000.0, FarHeapMeltsFrom = 34000.0, FarHeapMelted = 62000.0, FarHeapMeltHeld = 1.1, FarHeapHazeKept = 0.2;
 static const float3 FarHeapReach = float3(120.0, 320.0, 750.0), FarHeapWeights = float3(0.4, 0.35, 0.25), FarHeapInside = float3(150.0, 450.0, 1000.0);
-static const float FarHeapUp = 0.45, FarHeapDense = 4.0, FarHeapNarrow = 0.4, FarHeapWideAcross = 2.2, FarHeapSunHalf = 0.12;
-static const float3 FringeBySun = float3(1.15, 1.04, 0.42), FringeRound = float3(0.62, 0.33, 0.13), FringeFar = float3(0.25, 0.115, 0.066), LitAcross = float3(0.85, 0.51, 0.21), FringeDeep = float3(0.42, 0.17, 0.07);
-static const float3 BodyBySun = float3(0.09, 0.046, 0.042), BodyRound = float3(0.03, 0.017, 0.026), BodyAcross = float3(0.037, 0.032, 0.047);
+static const float FarHeapUp = 0.45, FarHeapDense = 4.0, FarHeapNarrow = 0.4, FarHeapWideAcross = 2.2, FarHeapWideBySun = 0.5, FarHeapInsideAcross = 0.3, FarHeapSunHalf = 0.12;
+static const float3 FringeBySun = float3(1.75, 1.5, 0.62), FringeRound = float3(0.62, 0.33, 0.13), FringeFar = float3(0.25, 0.115, 0.066), LitAcross = float3(0.85, 0.51, 0.21), FringeDeep = float3(0.42, 0.17, 0.07);
+static const float3 BodyBySun = float3(0.066, 0.034, 0.034), BodyRound = float3(0.026, 0.015, 0.023), BodyAcross = float3(0.037, 0.032, 0.047);
 
 float FarHeapShare(float t)
 {
@@ -1147,12 +1147,13 @@ float3 FarHeapLight(float3 p, float3 d, float3 sun, float mu)
     float3 aside = (sun - d * mu) / max(sqrt(1.0 - mu * mu), 0.02);
     float round = smoothstep(0.995, 0.96, mu), across = smoothstep(0.7, 0.2, mu);
     float3 way = normalize(aside * round + float3(0.0, FarHeapUp + 1.0 - round, 0.0));
-    float reach = lerp(lerp(FarHeapNarrow, 1.0, smoothstep(0.8, 0.97, mu)), FarHeapWideAcross, across);
+    float bySun = smoothstep(0.93, 0.985, mu);
+    float reach = lerp(lerp(FarHeapNarrow, 1.0, smoothstep(0.8, 0.97, mu)) + FarHeapWideBySun * bySun, FarHeapWideAcross, across);
     float lit = 0.0;
     [unroll] for (int j = 0; j < 3; j++)
     {
         float l, s;
-        float3 q = p + d * (FarHeapInside[j] * (1.0 - across)) + way * FarHeapReach[j] * reach;
+        float3 q = p + d * (FarHeapInside[j] * lerp(1.0, FarHeapInsideAcross, across)) + way * FarHeapReach[j] * reach;
         lit += FarHeapWeights[j] * (AboveEveryCloud(q) ? 1.0 : exp(-FarHeapDense * Density(q, -1.0, l, s)));
     }
     float3 fringe = lerp(lerp(FringeFar, FringeRound, smoothstep(0.75, 0.87, mu)), FringeBySun, smoothstep(0.9, 0.975, mu));
