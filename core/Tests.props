@@ -614,6 +614,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sound/EarPathTests.cs" Project="sound" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sound/SurfHeardTests.cs" Project="sound" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sound/TownHearingTests.cs" Project="sound" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sound/SeaByEarTests.cs" Project="sound" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sound/LoopPitchTests.cs" Project="sound" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sound/RecipesTests.cs" Project="sound" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sound/SongTests.cs" Project="sound" />

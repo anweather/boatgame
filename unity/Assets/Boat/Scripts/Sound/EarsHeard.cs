@@ -179,7 +179,7 @@ public class EarsHeard : MonoBehaviour
         var at = p.source.transform.position;
         var isles = Islands.Instance;
         p.longerWanted = isles != null ? Farness.Longer(ear, at, isles.HeightAt) : 0f;
-        p.walled = Physics.Linecast(ear, at, out var hit, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && (hit.point - ear).magnitude > 0.4f && (hit.point - at).magnitude > 0.6f && !(isles != null && isles.IsGround(hit.collider));
+        p.walled = !p.ofTheBoat && Physics.Linecast(ear, at, out var hit, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && (hit.point - ear).magnitude > 0.4f && (hit.point - at).magnitude > 0.6f && !(isles != null && isles.IsGround(hit.collider));
     }
 
     EarWant Want(EarPathPlayed p, Vector3 ear)

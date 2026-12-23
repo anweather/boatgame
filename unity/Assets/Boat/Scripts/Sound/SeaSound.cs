@@ -15,7 +15,7 @@ public class SeaSound : MonoBehaviour
     Voice wind, wash, hull, rain, rainHeavy, motor, creak, roar;
     AudioClip landing;
     Vector3 eyeBefore;
-    bool had;
+    bool had, byEar;
     float lastLanding, lastStruck, moving;
     UnderEar ear;
     System.Collections.Generic.List<Boat> boats = new();
@@ -28,18 +28,18 @@ public class SeaSound : MonoBehaviour
 
     void OnEnable()
     {
-        wind = Voices.Loop("Wind", RecordedSounds.Loop(RecordedParts.Wind, SeaRecipes.WindPlayed), transform, true);
-        wash = Voices.Loop("Sea", RecordedSounds.Loop(RecordedParts.Sea, SeaRecipes.SeaPlayed), transform, true);
-        hull = Voices.Loop("Hull", Noise.Loop(SeaRecipes.HullPlayed), transform, true);
+        byEar = NewSounds.Ears;
+        if (byEar && !TryGetComponent(out SeaByEarSound _)) gameObject.AddComponent<SeaByEarSound>();
+        wind = byEar ? null : Voices.Loop("Wind", RecordedSounds.Loop(RecordedParts.Wind, SeaRecipes.WindPlayed), transform, true);
+        wash = byEar ? null : Voices.Loop("Sea", RecordedSounds.Loop(RecordedParts.Sea, SeaRecipes.SeaPlayed), transform, true);
+        hull = byEar ? null : Voices.Loop("Hull", Noise.Loop(SeaRecipes.HullPlayed), transform, true);
         rain = Voices.Loop("Rain", RecordedSounds.Loop(RecordedParts.RainLight, SeaRecipes.RainPlayed), transform, true);
         rainHeavy = SeaRecipes.TwoRains ? Voices.Loop("Rain", RecordedSounds.Loop(RecordedParts.RainHeavy, SeaRecipes.Rain2), transform, true) : null;
         motor = Voices.Loop("Motor", Noise.Loop(SeaRecipes.Motor), transform, false);
-        creak = Voices.Loop("Creak", Noise.Loop(SeaRecipes.CreakPlayed), transform, false);
+        creak = byEar ? null : Voices.Loop("Creak", Noise.Loop(SeaRecipes.CreakPlayed), transform, false);
         roar = Voices.Loop("Whirlpool", Noise.Loop(SeaRecipes.Whirlpool), transform, true);
         if (NewSounds.Ears)
         {
-            wind.bed = AllRound.Wind;
-            wash.bed = AllRound.Sea;
             rain.bed = rainHeavy.bed = AllRound.Rain;
         }
         landing = Noise.Once(SeaRecipes.Landing);
@@ -62,7 +62,7 @@ public class SeaSound : MonoBehaviour
         using var cost = Cost.Of("SeaSound.Update");
         var sea = theSea.InScene;
         var cam = Camera.main;
-        if (sea == null || cam == null || wind == null) return;
+        if (sea == null || cam == null || rain == null) return;
         float dt = Mathf.Max(GameClock.Step, 1e-4f);
         var eye = cam.transform.position;
         if (ear == null)
@@ -105,14 +105,14 @@ public class SeaSound : MonoBehaviour
         if (me != null && me.Flying)
         {
             float rush = Flight.Wind(me.FlightSpeed);
-            Set(wind, (FlyingFloor + rush * FlyingTop) * shelter * NewSounds.Unlifted, 0.55f + 0.5f * rush, dt);
+            Set(wind, (FlyingFloor + rush * FlyingTop) * shelter, 0.55f + 0.5f * rush, dt);
         }
-        else Set(wind, (NewSounds.Ears ? EarsHeard.Now.WindHeard(air) : SeaRecipes.WindLoud(air)) * shelter * HumsHeard.Room, RecordedParts.Pitch(SeaRecipes.WindPitch(air)), dt);
+        else Set(wind, SeaRecipes.WindLoud(air) * shelter * HumsHeard.Room, RecordedParts.Pitch(SeaRecipes.WindPitch(air)), dt);
         EarsHeard.Air = air;
         float hs = sea.Waves.SignificantHeight, breaking = SeaRecipes.Breaking(sea.weather.windStrength);
         var isles = Islands.Instance;
         float deep = isles != null ? sea.level - isles.HeightAt(new Vector2(eye.x, eye.z)) : 100f;
-        float ashore = NewSounds.Ears ? EarsHeard.Now.SeaHeard * EarWants.SeaShare : SeaRecipes.Ashore(deep);
+        float ashore = SeaRecipes.Ashore(deep);
         Set(wash, SeaRecipes.WashLoud(hs, breaking, ashore) * SeaRecipes.GustShare(gust) * HumsHeard.Room, RecordedParts.Pitch(SeaRecipes.WashPitch(breaking)), dt);
         float heard = sea.whirlpools.Heard(new Vector2(eye.x, eye.z), GameClock.World);
         Set(roar, heard * RoarTop, 0.75f + 0.3f * heard, dt);
@@ -146,7 +146,7 @@ public class SeaSound : MonoBehaviour
                 Voices.Play("Landing", landing, null, Mathf.Clamp01(near.Afloat.StruckBy / 4f) * close * volume * 0.8f, 0.55f);
                 Debug.Log($"SEA thump heard: {near.name} struck at {near.Afloat.StruckBy:0.00} m/s{(near.remote ? ", run by another machine" : "")}");
             }
-            if (near.Afloat.Slam > 0.8f && GameClock.Time - lastLanding > 0.35f)
+            if (!byEar && near.Afloat.Slam > 0.8f && GameClock.Time - lastLanding > 0.35f)
             {
                 lastLanding = GameClock.Time;
                 float pitch = Mathf.Clamp(1.3f - near.Afloat.Slam * 0.08f, 0.7f, 1.3f) * Mathf.Clamp(1.4f - near.design.length / 14f, 0.5f, 1.2f);
@@ -162,7 +162,7 @@ public class SeaSound : MonoBehaviour
 
     void Dull(ref AudioLowPassFilter filter, Voice voice)
     {
-        if (NewSounds.Ears) return;
+        if (voice == null || NewSounds.Ears) return;
         if (filter == null) filter = voice.source.gameObject.AddComponent<AudioLowPassFilter>();
         filter.enabled = Sheltered > 0.01f;
         filter.cutoffFrequency = Muffle.Cutoff(Sheltered);
@@ -170,6 +170,7 @@ public class SeaSound : MonoBehaviour
 
     void Set(Voice voice, float loud, float pitch, float dt)
     {
+        if (voice == null) return;
         float k = 1f - Mathf.Exp(-dt / 0.15f);
         voice.source.volume = Mathf.Lerp(voice.source.volume, Mathf.Clamp01(loud) * volume * Truly.LoopShare(voice.group), k);
         float heard = voice.source.pitch;

@@ -317,3 +317,22 @@ what grows within 40 m and the wind there make it, from where most of it stands.
 
 `WhaleRecipes`: the blow, the breath drawn, the tail's water, the old one's song and the same song as a raft's logs give it back. Asked for by name; names, loudness and
 how late a sound comes are `World/WhaleHeard`. Nobody has judged them by ear. `soundrender` writes them (`whale-*.wav`), the blow at four distances.
+
+## The sea by ear (`-ears`, brief 222)
+
+Off by default, in `-all-new`; it brings `-sound-2` and `-sound-3` with it (`NewSounds.Ears`). Then `SeaSound` makes no wind, wash, hull or creak
+of its own and `DeedSound` no flap or fill: `SeaByEarSound` (Unity, thin) reads the nearest boat and the sea 60 times a second at most into
+`BoatFelt` and `SeaFelt`, `SeaByEar` says what is heard, `Voices` plays it where it comes from. Plain C#, the same in the core's renderer:
+
+- `HullHeard`: eight places round the waterline; water that climbs a side strikes it (`Lap`, `Slap`, `Blow` by how fast it closes), water that leaves
+  drains (`Suck`), on a calm night drips. A strike far weaker than that side's last ones is not heard (`StandsOut`).
+- `TimbersHeard`: `Stick`, a part that holds by its grip and slips when its load has moved farther: lashings, mast, yard, block, steering oar, the
+  ship's nine frames each a lag behind the one before; logs knock when they rack. Near breaking the mast creaks oftener and louder (`StrainSign`).
+- `SailHeard`: silent while full, a flutter from 15 degrees of attack, cracks under it, one thump as it fills.
+- `OpenSeaHeard`, `CrestsHeard`: four seas from four recordings and a still one that is nearly nothing; the wind less in a trough; a gust over the
+  tops (45 m upwind), then in the rigging, then in the ears; a big wave heard from its side; crests from where the game's own waves break.
+- What each plays, how loud and how far: `SeaTakes`; the pieces' lengths `SeaPieces` (written by the tool); `SeaBanks` reads one bank at a time in the
+  background. A new recording: `docs/research/sound/the-sea-by-ear.json`, then `python3 tools/sound/takes.py <it> . <recordings> <wavs> [bank]`.
+- Hear it with no Unity: `soundrender sea-by-ear <folder> <wavs> <-sound-3's banks as WAVs> [only=8-gale]` sails the game's own raft and ship through
+  eight places, each now, before and new. `core/Tests.Sound/SeaByEarTests`. The rounds, the numbers and what is unsure:
+  `../../../../../docs/research/sound/the-sea-by-ear.md`. Nobody has heard it.

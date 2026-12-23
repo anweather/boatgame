@@ -84,10 +84,13 @@ public static class Voices
         return voice;
     }
 
+    static bool OfTheBoat(string group) => group is "Hull" or "Creak" or "Sail";
+
     static EarPathPlayed Path(AudioSource source, Voice voice)
     {
         var path = source.gameObject.AddComponent<EarPathPlayed>();
         path.voice = voice;
+        path.ofTheBoat = voice != null && OfTheBoat(voice.group);
         path.near = voice?.near ?? 0f;
         path.far = voice?.far ?? 0f;
         Paths.Add(path);
@@ -108,7 +111,16 @@ public static class Voices
         if (voice == null) return;
         Loops.Remove(voice);
         asleep.Remove(voice);
-        if (voice.source != null) Object.Destroy(voice.source.gameObject);
+        if (voice.source == null) return;
+        Dropped(voice.source.clip);
+        Object.Destroy(voice.source.gameObject);
+    }
+
+    static void Dropped(AudioClip clip)
+    {
+        if (clip is null || !endless.Remove(clip)) return;
+        data.Remove(clip);
+        if (clip != null) Object.Destroy(clip);
     }
 
     static AudioSource Free()
@@ -218,6 +230,7 @@ public static class Voices
         path.far = at.HasValue ? far : 0f;
         path.longer = path.longerWanted = 0f;
         path.walled = false;
+        path.ofTheBoat = OfTheBoat(group);
         path.Again();
         if (EarsHeard.On) EarsHeard.Instance.Begins(path);
         if (at is { } from) EarsHeard.Called(group, clip, from, s.volume, pitch);

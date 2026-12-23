@@ -8,7 +8,7 @@ public class EarPathPlayed : MonoBehaviour
     public Voice voice;
     public AudioSource source;
     public float longer, longerWanted;
-    public bool walled, shot, echoed;
+    public bool walled, shot, echoed, ofTheBoat;
     public EarWant echo;
 
     EarPath path;

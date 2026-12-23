@@ -155,7 +155,11 @@ public struct EarPlace
 
     public static float Share(float dt) => 1f - Mathf.Exp(-Mathf.Max(dt, 0f) / Settles);
 
-    public float WindHeard(float air) => Mathf.Lerp(SeaRecipes.WindLoud(air * wind) * Mathf.Lerp(Stills, 1f, Mathf.Clamp01(wind)), SeaRecipes.WindLoud(air), inside);
+    public float Lee => Mathf.Lerp(wind, 1f, inside);
+
+    public float Still => Mathf.Lerp(Mathf.Lerp(Stills, 1f, Mathf.Clamp01(wind)), 1f, inside);
+
+    public float WindHeard(float air) => SeaRecipes.WindLoud(air * Lee) * Still;
 
     public float WindHz(float air) => Mathf.Clamp(700f * Mathf.Pow(Mathf.Max(air * wind, 0.5f), 0.95f) * (1f - 0.35f * leafy), 500f, Farness.OpenHz);
 
