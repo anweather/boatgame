@@ -12,7 +12,7 @@ using UnityEngine;
 public static class Atlas
 {
     public const int Sheet = 2048, MostPixels = 256, LeastPixels = 24;
-    public const float FinestMetres = 2f, ClearBelow = -7f;
+    public const float FinestMetres = 2f, ClearBelow = -7f, WayEvery = 100f;
 
     sealed class Made
     {
@@ -50,6 +50,7 @@ public static class Atlas
                     if (p != null && !(i == 0 && j == 0)) placed.Add(new PlacedIsland { key = IslandRecipe.Key(i, j) * 16, i = i, j = j, centre = p.centre, sea = Seascape.Scattered, recipe = IslandRecipe.Roll(seed, i, j) });
                 }
         var ws = WorldSites.Make(seed, placed);
+        ws.LayWays(Horizon.Avoid(seed));
         var made = new Made[placed.Count];
         int done = 0;
         Parallel.For(0, placed.Count, k =>
@@ -131,9 +132,9 @@ public static class Atlas
         sb.Append("\"cities\":[" + string.Join(",", ws.cityKeys.Select(c => $"[{F(ws.CentreOf(c).x)},{F(ws.CentreOf(c).y)}]")) + "],");
         sb.Append("\"lanes\":[" + string.Join(",", ws.lanes.Select(l =>
         {
-            float sail = l.km * 1000f / WorldSites.TraderMetresASecond;
-            float basePhase = Seeded.Unit(seed, l.from.x * 97 + l.to.x, 65 + l.to.y);
-            return $"{{\"a\":[{F(l.a.x)},{F(l.a.y)}],\"b\":[{F(l.b.x)},{F(l.b.y)}],\"km\":{F(l.km)},\"traders\":{l.traders},\"round\":{F(ws.Round(l))},\"dwell\":{F(WorldSites.DwellSeconds)},\"sail\":{F(sail)},\"phase\":{basePhase.ToString("0.0000", CultureInfo.InvariantCulture)}}}";
+            string way = string.Join(",", l.way.Points(WayEvery).Select(p => $"[{F(p.x)},{F(p.y)}]"));
+            string S(double seconds) => seconds.ToString("0.00", CultureInfo.InvariantCulture);
+            return $"{{\"a\":[{F(l.a.x)},{F(l.a.y)}],\"b\":[{F(l.b.x)},{F(l.b.y)}],\"km\":{F(l.km)},\"way\":[{way}],\"wayKm\":{F(l.way.length / 1000f)},\"traders\":{l.traders},\"every\":{S(SeaLane.LeavesEvery)},\"first\":{S(l.firstLeaves)},\"port\":{S(l.Port)},\"sail\":{S(l.Sailing)}}}";
         })) + "]}");
         return sb.ToString();
     }

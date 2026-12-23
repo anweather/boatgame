@@ -10,6 +10,7 @@ loads, R35); the valley isle's dress (`ValleyIsleDress`, I23: its biome, nature,
   the isle's drawn grid (`GridStep`, 4 m), so its cut is one cell wide. Not in play yet (#1570).
 
 - **Faces:** none of its own; it fills the islands' plan's `IIslandSource` and the world's `INearestCity` (`HomeLaneFilled`).
+- **Trade ships** (#1558): `MadeIslands.TradersNear(seed, at, within, time, into)`; the ways are laid as a seed's world is.
 - **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.Paths`, `Boat.IslandMaker`.
 - **Shaders:** none. **Tests:** the islands' plan's and the island maker's projects (`core/Tests.Landplan/MadeIslands*Tests`, `core/Tests.Integration.Islands/MadeIslandsOutlineSeenTests`,
   `core/Tests.Islandmaker/`); its Unity tests in `Tests/`, its own test assembly `Boat.MadeIslands.Tests` (R26): `HomeLaneFoundTests`.

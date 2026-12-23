@@ -1,4 +1,4 @@
-// The world's great sites, cities and the ground they shape (D29): no two great sites in neighbouring squares; five great cities spread round the world and joined by sea lanes whose traders keep to their lanes; a large island holds a city before a medium one up to 30 km nearer its mark, and not past it (WorldSites.LargeIsWorth); a city levels its land in terraces inside a rim and leaves the hills beyond, and dredges its harbour; a castle stands on a crag; a cave mouth cut from the ground grid leaves no gap: the ground's open edges are exactly the collar's, at the ground's own heights, and the throat lies inside the hill.
+// The world's great sites, cities and the ground they shape (D29): no two great sites in neighbouring squares; five great cities spread round the world and joined by sea lanes whose traders keep to their ways; a large island holds a city before a medium one up to 30 km nearer its mark, and not past it (WorldSites.LargeIsWorth); a city levels its land in terraces inside a rim and leaves the hills beyond, and dredges its harbour; a castle stands on a crag; a cave mouth cut from the ground grid leaves no gap: the ground's open edges are exactly the collar's, at the ground's own heights, and the throat lies inside the hill.
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
@@ -85,22 +85,19 @@ public class WorldSitesTests
     }
 
     [Test]
-    public void ATraderKeepsToItsLaneAndItsTimetable()
+    public void ATraderKeepsToItsWayAndItsTimetable()
     {
         var w = Sites();
+        w.LayWays(IslandWorld.Current.HandMade(1));
         var lane = w.lanes[0];
-        var a = WorldSites.Middle(lane.from);
-        var b = World.Near(WorldSites.Middle(lane.to), a);
         bool sailed = false, docked = false;
-        for (double t = 0; t < w.Round(lane) * 1.5; t += 1800)
+        for (double t = 0; t < lane.Round * 1.5; t += 60)
         {
-            var p = World.Near(w.TraderAt(lane, 0, t, out bool inPort), a);
-            var ab = b - a;
-            float along = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
-            Assert.Less((a + ab * along - p).magnitude, 1f);
-            sailed |= !inPort;
-            docked |= inPort;
-            Assert.AreEqual(p, World.Near(w.TraderAt(lane, 0, t, out _), a));
+            var p = w.TraderAt(lane, 0, t);
+            Assert.IsTrue(lane.way.Within(p.at, 1f, out _, out _));
+            sailed |= !p.docked;
+            docked |= p.docked;
+            Assert.AreEqual(p.at, w.TraderAt(lane, 0, t).at);
         }
         Assert.IsTrue(sailed && docked);
     }

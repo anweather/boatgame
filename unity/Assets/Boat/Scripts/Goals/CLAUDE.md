@@ -70,7 +70,9 @@ crew's hoards, and is only moved: `Economy.Coins(crew's hoards)` is the same at 
   drop the surplus; then each trade ship both ways), `Sell`, `Buy`, `CostOf`, `Claim(journal, ask, at, into)` (from
   the giver's chest, what it can), `Spend` (a crew's coins into a port's chest), `CutOff(place)`, `Coins`.
 - **`Trader`**: buys the good with the widest gap, up to `Cargo` a day each way, and spends what it holds above
-  `Float` in the port it sold in.
+  `Float` in the port it sold in. `Bought(at, byDay, out cargo)` is what it last bought there by that day.
+- **`TradeCargo.Of(seed, economy, from, to, sailedOnDay, goods)`** (#1558): the good and count a ship on a sea lane
+  carries: the lane's `Trader`'s last buy by the day she sailed, or a seeded one of the port's goods with no economy.
 - `Journal.Claim(ask, at, into, giversChest)` is the closed claim; the old `Claim(ask, at, into)` and `Stall` still
   make coins from nothing and are for the game to retire once it uses the economy.
 

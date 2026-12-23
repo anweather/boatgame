@@ -123,7 +123,21 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 
 - **The world's great sites** (D29): `WorldSites.Make(seed, holdsIsland)` (the caller says which squares hold an
   island; the maker doesn't know the islands' plan) gives `grants` (`SiteGrant`: `City`, `Great`, `None`; `Own` is an
-  island deciding alone, for sheets), the five `cities`, the `lanes` (`SeaLane`) and `TraderAt(lane, n, time)`.
+  island deciding alone, for sheets), the five `cities`, the `lanes` (`SeaLane`) and, once `LayWays(handMade)`
+  has laid the lanes' ways, `TraderAt(lane, n, time)`.
+- **The trade ships' ways and timetable** (#1558): `LayWays(handMade)` (the hand-made islands as `IslandWorld.HandMade`
+  gives them; `MadeIslands`, the passage tool and the atlas call it) gives each `SeaLane` its `way` (`SeaWay`: straight
+  legs and arcs, `At(metres, out heading)`, `Points(every)` for drawing), the shortest one 400 m off every island's
+  `Reach`, found among circles alone (`SeaWays`), from 400 m off one city's reach to 400 m off the other's; the straight
+  `a`, `b`, `km` stay for the regions and the fjord island. The harbour is not known without making the island, so the
+  stretch from a way's end to the quay is the drawing's. A ship leaves each end every two game days at `BoatPace.Ship`,
+  each lane having the ships that takes, in port at least six hours of the game's day (what is left of the round is
+  shared between the two ports: 5 to 25 minutes of play). `TraderAt` and `TradersNear(at, within, time, into)` (world
+  places, `GameClock.World`) give `TraderPlace`s: where, heading, `docked`, the ends she sails `from` and `to`, when she
+  `sailed`; the game asks `MadeIslands.TradersNear(seed, ...)`. What she carries is `../Goals/`'s `TradeCargo.Of(seed,
+  economy or null, p.from, p.to, p.SailedOnDay, p.GoodsFrom)`. Seeds 1 to 20: no way over 1.25 times its line;
+  `SeaLanesTests`, `core/Tests.Measure/LaneMeetingsTests` (how often a raft meets one), drawn by `lanes <folder> [seed]`.
+- **Settling an island with its grant:**
   `IslandMaker.Settle(shape, grant)` plans the sites and shapes the ground for them (`Shape`). The nearest city to home
   lies within `HomeCityWithinKm` (24, the canoe's reach) of it (K29): when none does, the one nearest home moves to the
   island within reach nearest where it stood, one `HomeCityBeyondKm` (12) or more from home first; `Make(seed, placed,

@@ -160,6 +160,7 @@
     <GameModuleFile Include="$(Game)Goals/Settlement.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Shipyard.cs"                                   Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Stall.cs"                                      Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/TradeCargo.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Trader.cs"                                     Module="goals" />
     <GameModuleFile Include="$(Game)Goals/VillageWorks.cs"                               Module="goals" />
     <GameModuleFile Include="$(Game)Goals/YardOffers.cs"                                 Module="goals" />
@@ -388,6 +389,9 @@
     <GameModuleFile Include="$(Game)IslandMaker/Places/SitePlaces.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Places/StargazerPlace.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Places/TemplePlace.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/SeaLane.cs"                              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/SeaWay.cs"                               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/SeaWays.cs"                              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/ShipAccess.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Sights.cs"                               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/SiteGround.cs"                           Module="islandmaker" />
@@ -761,6 +765,7 @@
     <GameModuleFile Include="$(Game)Menu/HelmWords.cs"                                   Module="menu" />
     <GameModuleFile Include="$(Game)Menu/MenuWords.cs"                                   Module="menu" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)Weather/Program.cs"              Module="measure" />
+    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/LaneMeetings.cs"           Module="measure" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/Passage.cs"                Module="measure" />
     <GameModuleFile Include="$(Game)Measure/IslandSurvey.cs"                             Module="measure" />
     <GameModuleFile Include="$(Game)Measure/PassageHelm.cs"                              Module="measure" />

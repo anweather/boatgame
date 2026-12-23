@@ -530,7 +530,8 @@ public sealed class MadeIslands : IIslandSource
         {
             if (worlds.TryGetValue(worldSeed, out var w)) return w;
             w = new Laid { seed = worldSeed };
-            var placed = IslandLayout.All(worldSeed, world.HandMade(worldSeed));
+            var handMade = world.HandMade(worldSeed);
+            var placed = IslandLayout.All(worldSeed, handMade);
             foreach (var p in placed)
             {
                 var at = new Vector2Int(p.i, p.j);
@@ -538,6 +539,7 @@ public sealed class MadeIslands : IIslandSource
                 list.Add(p);
             }
             w.sites = WorldSites.Make(worldSeed, placed);
+            w.sites.LayWays(handMade);
             worlds[worldSeed] = w;
             return w;
         }
@@ -656,6 +658,8 @@ public sealed class MadeIslands : IIslandSource
             return s.sites?.city;
         }
     }
+
+    public void TradersNear(int worldSeed, Vector2 at, float within, double time, List<TraderPlace> into) => Of(worldSeed).sites.TradersNear(at, within, time, into);
 
     public Vector2 CentreOf(int worldSeed, int key) => Of(worldSeed).sites.CentreOf(key);
 
