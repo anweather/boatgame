@@ -45,6 +45,7 @@ public static class CommandLine
         new("-bolt-forked", "sky", "off: a bolt one channel wandering sideways, no branches", "#1533"),
         new("-calm-in", "sky", "unset: the weather's own"),
         new("-cast-aboard", "measure", "off"),
+        new("-cay-made", "land", "off: the starting island a sandbank with a few palms, as before"),
         new("-chance-bag", "world", "off: each sign of a chance moment at its own odds, whatever came before", "#1341"),
         new("-cirrus-combed", "sky", "off: the cirrus as a sheet", "#1491"),
         new("-city", "city", "off"),

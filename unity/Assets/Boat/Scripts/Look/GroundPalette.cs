@@ -33,6 +33,10 @@ public sealed class GroundPalette
         new Color(0.78f, 0.71f, 0.54f), new Color(0.2f, 0.33f, 0.12f), new Color(0.09f, 0.22f, 0.07f), new Color(0.52f, 0.5f, 0.27f),
         new Color(0.43f, 0.34f, 0.23f), new Color(0.3f, 0.27f, 0.24f), new Color(0.47f, 0.39f, 0.29f), 0f, 1f, 1f, 0f);
 
+    public static readonly GroundPalette Cay = new(
+        new Color(0.78f, 0.71f, 0.54f), new Color(0.45f, 0.47f, 0.25f), new Color(0.3f, 0.38f, 0.17f), new Color(0.63f, 0.58f, 0.37f),
+        new Color(0.6f, 0.52f, 0.38f), new Color(0.42f, 0.39f, 0.34f), new Color(0.62f, 0.54f, 0.4f), 0f, 0.75f, 0.6f, 0f);
+
     public static readonly Color ForestLitter = new(0.4f, 0.32f, 0.22f);
 
     public static readonly GroundPalette Forest = new(

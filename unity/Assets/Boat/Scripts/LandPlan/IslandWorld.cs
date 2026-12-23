@@ -5,26 +5,29 @@ using UnityEngine;
 
 public readonly struct IslandOptions
 {
-    public readonly bool rocksHidden, beachPlantsHidden, inlandPlantsHidden, homeGrown, homePlaces;
+    public readonly bool rocksHidden, beachPlantsHidden, inlandPlantsHidden, homeGrown, homePlaces, cayMade;
 
-    public IslandOptions(bool rocksHidden = false, bool beachPlantsHidden = false, bool inlandPlantsHidden = false, bool homeGrown = false, bool homePlaces = false)
+    public IslandOptions(bool rocksHidden = false, bool beachPlantsHidden = false, bool inlandPlantsHidden = false, bool homeGrown = false, bool homePlaces = false, bool cayMade = false)
     {
         this.rocksHidden = rocksHidden;
         this.beachPlantsHidden = beachPlantsHidden;
         this.inlandPlantsHidden = inlandPlantsHidden;
         this.homeGrown = homeGrown;
         this.homePlaces = homePlaces;
+        this.cayMade = cayMade;
     }
 
-    public IslandOptions WithRocksHidden(bool hidden) => new IslandOptions(hidden, beachPlantsHidden, inlandPlantsHidden, homeGrown, homePlaces);
+    public IslandOptions WithRocksHidden(bool hidden) => new IslandOptions(hidden, beachPlantsHidden, inlandPlantsHidden, homeGrown, homePlaces, cayMade);
 
-    public IslandOptions WithBeachPlantsHidden(bool hidden) => new IslandOptions(rocksHidden, hidden, inlandPlantsHidden, homeGrown, homePlaces);
+    public IslandOptions WithBeachPlantsHidden(bool hidden) => new IslandOptions(rocksHidden, hidden, inlandPlantsHidden, homeGrown, homePlaces, cayMade);
 
-    public IslandOptions WithInlandPlantsHidden(bool hidden) => new IslandOptions(rocksHidden, beachPlantsHidden, hidden, homeGrown, homePlaces);
+    public IslandOptions WithInlandPlantsHidden(bool hidden) => new IslandOptions(rocksHidden, beachPlantsHidden, hidden, homeGrown, homePlaces, cayMade);
 
-    public IslandOptions WithHomeGrown(bool grown) => new IslandOptions(rocksHidden, beachPlantsHidden, inlandPlantsHidden, grown, homePlaces);
+    public IslandOptions WithHomeGrown(bool grown) => new IslandOptions(rocksHidden, beachPlantsHidden, inlandPlantsHidden, grown, homePlaces, cayMade);
 
-    public IslandOptions WithHomePlaces(bool places) => new IslandOptions(rocksHidden, beachPlantsHidden, inlandPlantsHidden, homeGrown, places);
+    public IslandOptions WithHomePlaces(bool places) => new IslandOptions(rocksHidden, beachPlantsHidden, inlandPlantsHidden, homeGrown, places, cayMade);
+
+    public IslandOptions WithCayMade(bool made) => new IslandOptions(rocksHidden, beachPlantsHidden, inlandPlantsHidden, homeGrown, homePlaces, made);
 }
 
 public sealed class IslandWorld
@@ -61,6 +64,18 @@ public sealed class IslandWorld
         {
             if (Options.homeGrown == grown) return false;
             Options = Options.WithHomeGrown(grown);
+            kept.Clear();
+            keptOrder.Clear();
+            return true;
+        }
+    }
+
+    public bool MakeTheCay(bool made)
+    {
+        lock (keptLock)
+        {
+            if (Options.cayMade == made) return false;
+            Options = Options.WithCayMade(made);
             kept.Clear();
             keptOrder.Clear();
             return true;
@@ -156,7 +171,7 @@ public sealed class IslandWorld
         lock (keptLock)
         {
             var k = KeptFor(worldSeed);
-            return k.wreck ??= IslandPlan.MakeWreck(worldSeed, Home(worldSeed));
+            return k.wreck ??= IslandPlan.MakeWreck(worldSeed, Home(worldSeed), Options.cayMade);
         }
     }
 

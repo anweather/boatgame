@@ -80,6 +80,8 @@
     <GameModuleFile Include="$(Game)LandPlan/CaveMesh.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CavePlan.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CaveWalk.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CayPlan.cs"                                 Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CaySwitch.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffBeds.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffFace.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffFrame.cs"                              Module="landplan" />
@@ -801,6 +803,11 @@
     <GameModuleFile Include="$(Game)Land/BuildingPatches.cs"                             Module="land" />
     <GameModuleFile Include="$(Game)Land/CanoeBuild.cs"                                  Module="land" />
     <GameModuleFile Include="$(Game)Land/CastawayPlaces.cs"                              Module="land" />
+    <GameModuleFile Include="$(Game)Land/CayCamp.cs"                                     Module="land" />
+    <GameModuleFile Include="$(Game)Land/CayLaid.cs"                                     Module="land" />
+    <GameModuleFile Include="$(Game)Land/CayShore.cs"                                    Module="land" />
+    <GameModuleFile Include="$(Game)Land/CayTerns.cs"                                    Module="land" />
+    <GameModuleFile Include="$(Game)Land/CayWreck.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/DockDeck.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/DockPlan.cs"                                    Module="land" />
     <GameModuleFile Include="$(Game)Land/Flax.cs"                                        Module="land" />
@@ -822,6 +829,7 @@
     <GameModuleFile Include="$(Game)Land/PalmStandLevels.cs"                             Module="land" />
     <GameModuleFile Include="$(Game)Land/PlantStandShapes.cs"                            Module="land" />
     <GameModuleFile Include="$(Game)Land/Pointing.cs"                                    Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/CayStepMade.cs"                         Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/CliffRockStepMade.cs"                   Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/CliffsStep.cs"                          Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/FlaxStepMade.cs"                        Module="land" />

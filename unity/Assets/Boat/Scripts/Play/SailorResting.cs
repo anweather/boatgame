@@ -51,6 +51,18 @@ public partial class Sailor
         RestingAt = -1;
     }
 
+    public const float WakesLooking = -30f;
+
+    public bool Lies => Pose == Rest.Pose.Lying;
+
+    public void Wake(Vector3 where, float facing)
+    {
+        Strand(where, facing);
+        BodyYaw = facing;
+        Pose = Rest.Pose.Lying;
+        pitch = WakesLooking;
+    }
+
     bool TakesRestingPlace(bool closed)
     {
         if (pointedPlace) LooseAt = null;

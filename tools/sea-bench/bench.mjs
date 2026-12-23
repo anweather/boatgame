@@ -208,7 +208,7 @@ export function draw(v) {
   try {
     const t = tools();
     let since = Date.now();
-    const beach = v.beach && beachMade(run, t, inputsBuilt(t), build, v.beach, v.seed);
+    const beach = v.beach && beachMade(run, t, inputsBuilt(t), build, v.beach, v.seed, { ...v.stood, stage: v.stage });
     if (beach) Object.assign(v, standing(beach, v.stood), { afloat: beach.globals._BenchAfloat.join(',') });
     if (beach && v.facing !== undefined) v.yaw = v.facing;
     const skyFolder = skyInputs(t, { ...v, weather: v.weather.split(',').filter((p) => p && !/^(wind|loose)=/.test(p)).join(',') });
@@ -303,6 +303,7 @@ export function draw(v) {
       seq.step('whole.vert.spv', 'behind', reflects.behind, { globals: g, outputs: ['solid'], images: { _BenchBehind: 'behind' } });
       for (const [into, deep] of [['solid', 'solidDeep'], ['lit', 'deep']]) shore.draw(reflects, g, into, deep, solid);
       shore.prints(reflects, g, 'lit', 'deep', 'solid');
+      shore.smoke(reflects, g, 'lit', 'deep', 'solid');
     }
     const before = new Set(seq.missing);
     seq.unset.clear();
@@ -380,6 +381,7 @@ export function options(args) {
   for (const [n, otherwise] of Object.entries({ pitch: 0, fov: 60, frames: 48, still: 0 })) v[n] = Number(value(n) ?? look[n] ?? otherwise);
   v.fine = Number(value('fine') ?? 1);
   v.beach = value('beach');
+  v.stage = value('stage');
   if (v.beach) {
     if (rest.includes('--yaw') || v.yaw === 'sun') v.facing = v.yaw;
     v.stood = Object.fromEntries(Object.entries({ along: 0, inland: 6, up: 1.6, face: 180 }).map(([n, otherwise]) => [n, Number(value(n) ?? otherwise)]));
