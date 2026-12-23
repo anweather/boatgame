@@ -13,7 +13,7 @@ public sealed partial class Writer
 
     static readonly Dictionary<string, string> parts = new() { ["SeaWaves.SampleSideBySide"] = "$sampleSideBySide" };
 
-    static readonly Dictionary<string, (string by, string more)> quick = new() { ["SeaWaves.Sample"] = ("$sampleOne", "Vector3"), ["OpenSea.Sheltered"] = ("$sheltered", "null"), ["OpenSea.BreakingMany"] = ("$breakingMany", "Breakers_FoldAt_Single") };
+    static readonly Dictionary<string, (string by, string more)> quick = new() { ["SeaWaves.Sample"] = ("$sampleOne", "Vector3"), ["OpenSea.BreakingEach"] = ("$breakingMany", "Breakers_FoldAt_Single") };
 
     public static bool ByHeart(IMethodSymbol m) => heart.ContainsKey(m.ToDisplayString());
 
