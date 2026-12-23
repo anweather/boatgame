@@ -19,6 +19,7 @@ public static class Program
         md.AppendLine("# #1167: the numbers").AppendLine();
         if (what == "all" || what == "paper") PaperKit.Report(md);
         if (what == "all" || what == "pairs") Pairs(md);
+        if (what == "one") md.AppendLine(HeldPair(args[2] == "raft" ? BoatDesign.Raft : BoatDesign.Canoe, float.Parse(args[3], Inv), 90f, 0).ToString());
         if (what == "all" || what == "sail") Sails(md);
         File.WriteAllText(Path.Combine(folder, "numbers.md"), md.ToString());
         System.Console.WriteLine(md.ToString());
@@ -39,8 +40,8 @@ public static class Program
     }
 
     const float Dt = CoreBody.PhysicsStep, Held = 180f, Settle = 8f, StartsApart = 60f;
-    const int Starts = 3;
-    static readonly float[] Levels = { 2f, 3f, 4f, 5f, 6f };
+    const int Starts = 2;
+    static readonly float[] Levels = { 3f, 4f, 5f, 6f };
 
     static OpenSea Sea(float level, out SeaWeather w)
     {

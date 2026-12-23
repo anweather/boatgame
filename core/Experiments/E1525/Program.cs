@@ -115,6 +115,7 @@ public static class Program
             SprintTrial.Quicken, SprintTrial.SprintPeriod, 60f / SprintTrial.SprintPeriod, SprintTrial.FillsIn, SprintTrial.EmptiesRowing, SprintTrial.EmptiesResting, SprintTrial.SpentCut)).AppendLine();
         if (what == "all" || what == "rows") Rows(md, folder);
         if (what == "all" || what == "seen") Seen(md, folder);
+        if (what == "all" || what == "kept") Kept(md);
         File.WriteAllText(Path.Combine(folder, "numbers.md"), md.ToString());
         System.Console.WriteLine(md.ToString());
         return 0;
@@ -268,7 +269,7 @@ public static class Program
         int top = 80;
         foreach (bool ship in new[] { true, false })
         {
-            var plot = new Plot(png, 140, top, 1380, 420, 0f, FromRest, 0f, ship ? 6f : 4f);
+            var plot = new Plot(png, 140, top, 1380, 420, 0f, FromRest, 0f, 8f);
             plot.Frame((ship ? "THE SHIP" : "THE LOG RAFT") + " ROWED FROM REST IN A CALM", "SECONDS", "KNOTS", 30f, 1f);
             var curves = new List<Plot.Curve>();
             for (int p = 0; p < names.Length; p++)
@@ -281,6 +282,14 @@ public static class Program
             top += 620;
         }
         png.Save(path);
+    }
+
+    static void Kept(StringBuilder md)
+    {
+        md.AppendLine("## The game's own calm rowing beside these").AppendLine();
+        md.AppendLine("- " + QuickRun.RowedInACalm(BoatDesign.Raft).line);
+        md.AppendLine("- " + QuickRun.ShipRowedInACalm(BoatDesign.Ship, 1).line);
+        md.AppendLine();
     }
 
     static void Seen(StringBuilder md, string folder)
