@@ -891,6 +891,14 @@ each course's three starts of 1,500 s, `QuickRun.ShipAtThePlansSpeed`, one after
 `KeelLiftTests.TheShipSlidesFewDegreesAtSpeedTheRaftManyAndTheCanoeLessThanTheRaft` 14 (ten `QuickRun.SailsAt` one after
 another). Each now sails its runs as tasks side by side, the same lines to the character: 13 min 17 s and 3 min 5 s.
 
+**The boats' and the ship's other long tests too (T126, 2026-12-23):** a test that sails several independent runs (headings,
+winds, seas, fights, fires, water aboard) sails them by `SideBySide.Runs` or `SideBySide.Each` (`core/Tests/SideBySide.cs`), a
+thread a run, the answers back in the order asked. Each run makes its own boat and its own sea (`CoreBoat.Tick` moves the
+sea's clock, so two boats never share an `OpenSea` across threads) and hands its line back for the test to print. In a class with several long tests
+each long test is `[Parallelizable(ParallelScope.Self)]`, so it goes to one of the project's four threads. On a 4-core cloud machine the boats' long set
+passed in 111 minutes (in two parts, 85 and 26, the machine restarted between); the ship's 53, nearly all of it
+`ShipInAStormTests`' 96 storm runs, which already sailed side by side.
+
 **The island maker's heaviest classes are long (T100, 2026-11-26):** on the PC the plain set had grown to 12 min 26 s
 (714 tests): `GorgeTests` 172 s, `ViewsTests` 136, `WhirlpoolTests` 40, `SiteTests` 39, `WaysTests` 34 and
 `ShipAccessTests` 28 between them 449 s. Each is now `[Category("Long")]` on its class: the plain set 4 min 53 s (680
