@@ -1,0 +1,297 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+// Any place of the list in the played world (-town <place>; without it nothing here runs): the place read from its file beside the game (TownKept, Towns/<place>.town, written by the core's town-keep) on the workers before the scene loads, its isle handed to the islands' plan (TownSpots; the home village, on the home island, has its own switch, -home-village-made), the town laid on it once it is raised (TownLaid), lit by the world's hour, walked as a town (TownWalk), and a row on the Debug page that puts one on its quay; -town-start begins the game there with the raft made fast. The town in the caps' own way (-cap-town, CapTownInWorld) comes first where both are asked for.
+public sealed class TownInWorld : MonoBehaviour
+{
+    public const string Flag = "-town", StartFlag = StartPlace.TownFlag, KeptIn = "Towns", Kind = ".town";
+    public const int Rows = 151;
+    public const float LaysMs = 5f, HurriesMs = 28f, LitEvery = 0.12f, RopeLong = 1.6f, WaitsFor = 180f, StandsFor = 0.6f, Smooth = 0.06f, SettlesFor = 12f;
+
+    public static TownInWorld Instance { get; private set; }
+
+    public static string Asked
+    {
+        get
+        {
+            var given = CommandLine.Given;
+            int i = System.Array.IndexOf(given, Flag);
+            return i >= 0 && i + 1 < given.Length && !CapTownInWorld.On ? given[i + 1] : null;
+        }
+    }
+
+    public static bool StartsHere => Asked != null && CommandLine.Has(StartFlag);
+
+    sealed class Opened
+    {
+        public TownKept town;
+        public TownFolkMade[] folk;
+        public Vector3 corner;
+        public TownIsle isle;
+    }
+
+    static Task<Opened> opening;
+    static string called;
+
+    [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
+
+    TownStart start;
+    TownLand land;
+    TownIsle isle;
+    TownLaid laid;
+    IEnumerator<int> laying;
+    Bollard post;
+    float nextLit, laidFrom, dark;
+    static GUIStyle named;
+
+    public bool Laid => laid != null && laid.Done;
+    public bool Arriving { get; private set; }
+    public Vector3 Corner => transform.position;
+    public TownStart Begins => start;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void HandIn()
+    {
+        opening = null;
+        if (Asked is not { } key) return;
+        if (TownSpots.Of(key) is not { } spot)
+        {
+            Debug.LogError($"TOWN no isle for {key} in TownSpots (the home village has its own switch, -home-village-made)");
+            return;
+        }
+        string file = Path.GetFullPath(Path.Combine(Application.dataPath, "..", KeptIn, key + Kind));
+        if (!File.Exists(file))
+        {
+            Debug.LogError($"TOWN no file {file}: write it with the core's town-keep {key}");
+            return;
+        }
+        called = key.Replace('-', ' ');
+        opening = LowWork.Run(() => Open(file, spot));
+        if (StartsHere)
+        {
+            StartPlace.Eye = spot.centre;
+            Sky.Waking = HoldTheEvening;
+        }
+        IslandWorld.Current.StandTown(spot, opening.Result.isle);
+        MenuRows.Place(Rows, true, add =>
+        {
+            if (Instance != null && LandCrew.Mine != null && (Castaway.Instance == null || !Castaway.Instance.Begun || Castaway.Instance.CanSkip)) add("Go to the " + called, () => Instance.StartCoroutine(Instance.ToTheQuay()));
+        });
+    }
+
+    static Opened Open(string file, TownSpot spot)
+    {
+        var town = TownKept.Read(file, () => GameClock.WorkerSeconds);
+        var place = PlaceList.All.First(p => p.key == town.key);
+        return new Opened { town = town, folk = town.folk.Select(f => new TownFolkMade(place, f)).ToArray(), corner = spot.CornerAt(town.land.sea), isle = new TownIsle(town.land) };
+    }
+
+    static void HoldTheEvening(Sky sky)
+    {
+        int seed = sky.seed;
+        sky.force = CapTownInWorld.FairEvening;
+        sky.held = (at, into) => WeatherCells.Hold(seed, at, CapTownInWorld.FairEvening, into);
+        sky.driveSea = false;
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Begin()
+    {
+        if (opening == null) return;
+        SceneManager.sceneLoaded -= Loaded;
+        SceneManager.sceneLoaded += Loaded;
+        Loaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+    }
+
+    static void Loaded(Scene scene, LoadSceneMode mode)
+    {
+        if (Instance != null || Islands.Instance == null) return;
+        var go = new GameObject("The town: " + called);
+        SceneManager.MoveGameObjectToScene(go, scene);
+        go.AddComponent<TownInWorld>();
+    }
+
+    void Awake()
+    {
+        Instance = this;
+        var o = opening.Result;
+        transform.position = o.corner;
+        (start, land, isle) = (o.town.start, o.town.land, o.isle);
+        Arriving = StartsHere;
+        dark = Arriving ? 1f : 0f;
+        TownWalk.Here = InTown;
+    }
+
+    void OnDestroy()
+    {
+        if (Instance != this) return;
+        Instance = null;
+        TownWalk.Here = null;
+    }
+
+    static bool InTown(Vector3 at)
+    {
+        if (Instance == null || Instance.laid == null) return false;
+        var from = at - Instance.Corner;
+        return Instance.land.Within(from.x, from.z) > 0f;
+    }
+
+    void Veil()
+    {
+        const float lifts = 1.5f, quiet = 0.3f;
+        dark = Arriving ? 1f : Mathf.MoveTowards(dark, 0f, GameClock.FrameTookSeconds / lifts);
+        AudioListener.volume = Settings.Sound * Mathf.Lerp(1f, quiet, dark);
+    }
+
+    void OnGUI()
+    {
+        using var cost = Cost.Of("TownInWorld.OnGUI");
+        if (dark <= 0f || Event.current.type != EventType.Repaint) return;
+        GUI.color = new Color(0f, 0f, 0f, dark);
+        GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+        named ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter };
+        named.fontSize = Mathf.Max(24, Screen.height / 14);
+        named.normal.textColor = new Color(0.86f, 0.83f, 0.74f);
+        GUI.color = new Color(1f, 1f, 1f, dark);
+        GUI.Label(new Rect(0, Screen.height * 0.4f, Screen.width, Screen.height * 0.2f), called, named);
+        GUI.color = Color.white;
+    }
+
+    IEnumerator Start()
+    {
+        if (!StartsHere) yield break;
+        Arriving = true;
+        float hour = Pace.Settings.startHour;
+        while (LandCrew.Mine == null || !SeaInScene.Handed.Here) yield return null;
+        SeaInScene.Handed.InScene.weather = CapTownInWorld.QuietSea;
+        yield return Standing();
+        StartPlace.Eye = null;
+        Moor();
+        if (theSky.Here) theSky.ShiftHour(Mathf.Repeat(hour - theSky.Hour + 12f, 24f) - 12f);
+    }
+
+    public IEnumerator ToTheQuay()
+    {
+        var cast = Castaway.Instance;
+        if (cast != null && cast.Begun && !cast.ReadyToJump()) yield break;
+        yield return Standing();
+        Moor();
+    }
+
+    void Moor()
+    {
+        foreach (var b in LandFaces.BoatsHere)
+        {
+            if (!b.IsTheRaft || b.remote || b.Stowed || !(b is Boat raft) || Castaway.Instance == null) continue;
+            if (post == null)
+            {
+                var go = new GameObject("The quay's post");
+                go.SetActive(false);
+                go.transform.SetParent(transform, false);
+                go.transform.localPosition = start.post;
+                post = go.AddComponent<Bollard>();
+                post.numbered = Bollard.FirstNumbered;
+                post.above = CitiesInWorld.PostHead;
+                go.SetActive(true);
+            }
+            Castaway.Instance.Place(b, Corner + start.berth, Quaternion.Euler(0f, start.berthYaw, 0f));
+            b.LayOnSeaAgain();
+            raft.Afloat.MakeFast(post, RopeLong);
+            return;
+        }
+    }
+
+    IEnumerator Standing()
+    {
+        Arriving = true;
+        var stand = Corner + start.stand;
+        var s = LandCrew.Mine;
+        float from = GameClock.RealFrameTime, stood = 0f, settling = 0f;
+        while (GameClock.RealFrameTime - from < WaitsFor && stood < StandsFor)
+        {
+            s.Strand(stand, start.yaw);
+            bool there = Laid && Islands.Instance.Ready && Physics.Raycast(stand + Vector3.up, Vector3.down, 1.5f);
+            if (there) settling += GameClock.FrameTookSeconds;
+            stood = there && (GameClock.FrameTookSeconds < Smooth || settling > SettlesFor) ? stood + GameClock.FrameTookSeconds : 0f;
+            yield return null;
+        }
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "TOWN on the quay {0:0.0} s after it was asked, {1:0.0} s from the game's start", GameClock.RealFrameTime - from, GameClock.RealSeconds));
+        Arriving = false;
+    }
+
+    bool Raised()
+    {
+        if (Islands.Instance == null) return false;
+        foreach (var b in Islands.Instance.Raised)
+            if (b.plan.made == isle) return b.root != null && b.raising == null && b.solid;
+        return false;
+    }
+
+    void Update()
+    {
+        using var cost = Cost.Of("TownInWorld.Update");
+        if (dark > 0f || Arriving) Veil();
+        var eye = Camera.main;
+        if (eye == null) return;
+        var at = eye.transform.position;
+        if (laid == null)
+        {
+            if (!Raised()) return;
+            var o = opening.Result;
+            Debug.Log("TOWN read: " + o.town.took);
+            laidFrom = GameClock.RealFrameTime;
+            laid = new GameObject("Laid").AddComponent<TownLaid>();
+            laid.transform.SetParent(transform, false);
+            laying = laid.Laying(o.town, o.folk, at).GetEnumerator();
+        }
+        if (laying != null) Lay();
+        laid.Cooked();
+        laid.Round(at);
+        if (GameClock.Reached(nextLit)) Light(at);
+        KitLevels.FollowTheView();
+    }
+
+    void Lay()
+    {
+        double until = GameClock.WorkerSeconds + (Arriving ? HurriesMs : LaysMs) * 0.001;
+        while (GameClock.WorkerSeconds < until)
+        {
+            if (laying.MoveNext())
+            {
+                if (laying.Current == 6) return;
+                continue;
+            }
+            laying = null;
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "TOWN laid in {0:0.0} s, {1} solids", GameClock.RealFrameTime - laidFrom, laid.Solids));
+            return;
+        }
+    }
+
+    void Light(Vector3 at)
+    {
+        nextLit = GameClock.Next(LitEvery);
+        float hour = theSky.Here ? theSky.Hour : 12f;
+        var burns = CapTownHours.At(hour);
+        laid.At((int)CapTownHours.FolkAt(hour));
+        CanopyLight.Burn(burns.lamps, burns.small, Daylight() * burns.windows, burns.bounce);
+        laid.Lit(at, burns.fire, burns.lamp);
+    }
+
+    static readonly Vector3[] ways = { Vector3.up, Vector3.forward, Vector3.back, Vector3.left, Vector3.right };
+    static readonly Color[] seen = new Color[ways.Length];
+
+    static Color Daylight()
+    {
+        RenderSettings.ambientProbe.Evaluate(ways, seen);
+        var sides = (seen[1] + seen[2] + seen[3] + seen[4]) * 0.25f;
+        var sun = RenderSettings.sun;
+        var day = sides + seen[0] * 0.35f + (sun != null ? sun.color.linear * (0.05f * sun.intensity) : Color.black);
+        return new Color(Mathf.Max(0f, day.r) * 0.85f, Mathf.Max(0f, day.g) * 0.96f, Mathf.Max(0f, day.b) * 1.15f, 1f);
+    }
+}

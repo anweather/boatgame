@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The ground of any place of the list as it is drawn and walked on in play, all of it as numbers, so the game never works the place out again: half a metre apart in a window round the town, coarsely over its whole isle and the sea bed round it, the land past the square the place was drawn on let down to the sea (TownSpot); its colours, its turf, its stones, tufts and trees. It is the place's ground (ITestGround) for whatever draws or asks one. Near the window's edge the fine ground lies on the coarse one; inside, the coarse one lies under it (UnderAt).
+// The ground of any place of the list as it is drawn and walked on in play, all of it as numbers, so the game never works the place out again: half a metre apart in a window round the town, coarsely over its whole isle and the sea bed round it, the land past the square the place was drawn on let down to the sea bed (Deep) within the rim asked for; its colours, its turf, its stones, tufts and trees. It is the place's ground (ITestGround) for whatever draws or asks one. Near the window's edge the fine ground lies on the coarse one; inside, the coarse one lies under it (UnderAt).
 public sealed class TownLand : ITestGround
 {
-    public const float Step = 0.5f, Margin = 36f, Merges = 12f, Under = 0.6f, UnderFrom = 0.25f, UnderTo = 0.8f, FallsLeast = 40f, FallsBy = 0.7f, RimLeft = 20f;
+    public const float Step = 0.5f, Margin = 36f, Merges = 12f, Meets = 6f, Under = 0.6f, Deep = 28f, UnderFrom = 0.25f, UnderTo = 0.8f, FallsLeast = 40f, FallsBy = 0.7f, RimLeft = 20f;
     public const float DivesFrom = 0.45f, DivesTo = 0.2f, Dive = 0.3f, LeftOut = 0.12f, Skirt = 0.35f;
     public const int Quads = 64, FarQuads = 16;
 
@@ -72,11 +72,10 @@ public sealed class TownLand : ITestGround
         return (lo, hi);
     }
 
-    public static TownLand Of(MadePlace place)
+    public static TownLand Of(MadePlace place, float rim, float sea, float coarse)
     {
         var ground = place.Ground;
-        var spot = TownSpots.Of(place.key);
-        float size = ground.Size, sea = spot?.sea ?? ground.Water;
+        float size = ground.Size;
         if (ground.Water > -100f && ground.Water < sea) sea = ground.Water;
         var (lo, hi) = TownIn(place.Plan);
         const float tile = Quads * Step;
@@ -103,8 +102,8 @@ public sealed class TownLand : ITestGround
                 turf[at] = new Color(look.lush, look.seeding, 0f, look.Grass);
             }
         });
-        float rim = spot?.rim ?? 0f, half = size * 0.5f + rim;
-        int n = Mathf.CeilToInt(half * 2f / (spot?.Step ?? 3f) / 4f) * 4 + 1;
+        float half = size * 0.5f + rim;
+        int n = Mathf.CeilToInt(half * 2f / coarse / 4f) * 4 + 1;
         float farStep = half * 2f / (n - 1);
         var farHeights = new float[n * n];
         var farColours = new Color32[n * n];
@@ -113,7 +112,7 @@ public sealed class TownLand : ITestGround
             float cx = Mathf.Clamp(x, 0f, size), cz = Mathf.Clamp(z, 0f, size), h = ground.Height(cx, cz), off = new Vector2(x - cx, z - cz).magnitude;
             if (off <= 0f) return h;
             float falls = Mathf.Clamp(FallsLeast + FallsBy * Mathf.Max(0f, h - sea), FallsLeast, Mathf.Max(FallsLeast, rim - RimLeft));
-            return Mathf.Lerp(h, sea - TownSpot.Deep, Mathf.SmoothStep(0f, 1f, off / falls));
+            return Mathf.Lerp(h, sea - Deep, Mathf.SmoothStep(0f, 1f, off / falls));
         }
         LowWork.For(0, n, j =>
         {
@@ -128,6 +127,16 @@ public sealed class TownLand : ITestGround
                 if (past && h < sea + 1.4f) c = palette.sand;
                 c.a = 1f;
                 farColours[j * n + i] = c;
+            }
+        });
+        LowWork.For(0, along, j =>
+        {
+            for (int i = 0; i < across; i++)
+            {
+                float within = Mathf.Min(Mathf.Min(i, across - 1 - i), Mathf.Min(j, along - 1 - j)) * Step;
+                if (within >= Meets) continue;
+                float x = from.x + i * Step + rim, z = from.y + j * Step + rim;
+                heights[j * across + i] = Mathf.Lerp(Between(farHeights, n, n, x / farStep, z / farStep), heights[j * across + i], Mathf.SmoothStep(0f, 1f, within / Meets));
             }
         });
         var all = ground.Scatter();

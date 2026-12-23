@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// Any place of the list (PlaceList) made whole as plain shapes ready to be kept in a file and laid in play: its recipes shared over the workers a level at a time and gathered into square cells, each cell's corners said from its own foot: near by look, the insides of its rooms, what glows, the straw fringed and bare, its plain and skyline shapes, a small bright stone at every lamp for the far ones, and what a body meets of it, made from the plain shapes with the rooms' floors, stairs and furniture kept, every corner said once.
+// Any place of the list (PlaceList) made whole as plain shapes ready to be kept in a file and laid in play: its recipes shared over the workers a level at a time and gathered into square cells, each cell's corners said from its own foot: near by look, the insides of its rooms, what glows, the straw fringed and bare, its plain and skyline shapes, a small bright stone at every lamp for the far ones, and what a body meets of it, made from the plain shapes with the rooms' floors, stairs and furniture kept (and, where the place says its plain shapes have no decks, its grown ones whole), every corner said once.
 public enum TownPart { Near, Rooms, Glows, FarGlows, Fringe, Bare, Plain, Skyline }
 
 public sealed class TownCell
@@ -25,8 +25,7 @@ public sealed class TownMade
     public const string Straw = "straw";
     const int Shares = 24;
 
-    public static readonly KitLevel Solid = new(QuarterPieces.Cell, QuarterPieces.FineCell, QuarterPieces.Furniture, QuarterPieces.Yards, true, SolidLeast, true);
-    static readonly KitLevel[] Levels = { QuarterPieces.Near, QuarterPieces.Middle, QuarterPieces.Skyline, Solid };
+    public static readonly KitLevel Solid = new(QuarterPieces.Cell, QuarterPieces.FineCell, QuarterPieces.Furniture, QuarterPieces.Yards, true, SolidLeast, true), SolidGrown = new(QuarterPieces.Cell, QuarterPieces.FineCell, QuarterPieces.Furniture, QuarterPieces.Yards, true, SolidLeast, true, true);
 
     public readonly List<TownCell> cells = new();
     public readonly TownLamps lamps;
@@ -42,8 +41,9 @@ public sealed class TownMade
         _ = ground.Height(0f, 0f);
         Took("plan");
         var shares = Shared(place);
-        var made = new KitMesh[Levels.Length * shares.Count];
-        LowWork.For(0, made.Length, k => made[k] = KitMesh.LaidAs(Levels[k / shares.Count], () => shares[k % shares.Count](Levels[k / shares.Count])));
+        var levels = new[] { QuarterPieces.Near, QuarterPieces.Middle, QuarterPieces.Skyline, place.wholeUnderfoot ? SolidGrown : Solid };
+        var made = new KitMesh[levels.Length * shares.Count];
+        LowWork.For(0, made.Length, k => made[k] = KitMesh.LaidAs(levels[k / shares.Count], () => shares[k % shares.Count](levels[k / shares.Count])));
         Took("shapes");
         lamps = new TownLamps(place, made.Take(shares.Count).SelectMany(m => m.hearths));
         Took("light");

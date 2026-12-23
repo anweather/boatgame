@@ -31,7 +31,7 @@ public sealed class KitMesh
     public readonly List<Vector3> hearths = new();
     readonly Dictionary<string, Skin> byLook = new();
     public int recipes, solids;
-    public bool plainBones, leavesWithin, leavesApart, plain;
+    public bool plainBones, leavesWithin, leavesApart, plain, grownWhole;
     public const float PlainLeast = 0.4f, PlainThin = 0.12f;
     public KitLeaf.Drawn leaves = KitLeaf.Drawn.Open;
     public readonly GabledThatch thatch = new();
@@ -106,6 +106,7 @@ public sealed class KitMesh
         m.finePart = laying.finePart;
         m.apartPart = laying.apartPart;
         m.plain = laying.plain;
+        m.grownWhole = laying.grownWhole;
         m.leavesWithin = laying.plain && !laying.within;
         m.least = laying.least;
         return m;
@@ -159,7 +160,7 @@ public sealed class KitMesh
         doorsAt = rooms == null && storeys == null ? null : DoorsOf(r);
         foreach (var s in r.near) Add(s, corner, turn, mirrored ? r.frontage : float.NaN);
         foreach (var g in r.grown)
-            if (!g.within && g.Drawn(plain)) Grow(g, corner, turn, mirrored ? r.frontage : float.NaN);
+            if (!g.within && g.Drawn(plain && !grownWhole)) Grow(g, corner, turn, mirrored ? r.frontage : float.NaN);
         if (!plain) foreach (var t in r.thatches) Thatched(t, corner, turn, mirrored ? r.frontage : float.NaN);
         rooms = null;
         storeys = null;
@@ -167,7 +168,7 @@ public sealed class KitMesh
         doorsAt = DoorsOf(r);
         foreach (var s in r.within) Add(s.Looked(IndoorLook(s.look, FromADoor(doorsAt, s.at))), corner, turn, mirrored ? r.frontage : float.NaN);
         foreach (var g in r.grown)
-            if (g.within && g.Drawn(plain)) Grow(g, corner, turn, mirrored ? r.frontage : float.NaN);
+            if (g.within && g.Drawn(plain && !grownWhole)) Grow(g, corner, turn, mirrored ? r.frontage : float.NaN);
         doorsAt = null;
         if (leavesApart) return;
         foreach (var l in r.Leaves)
@@ -722,11 +723,12 @@ public sealed class KitLevel
 {
     public readonly float cells, fineCells, least;
     public readonly string finePart, apartPart;
-    public readonly bool plain, within;
+    public readonly bool plain, within, grownWhole;
 
-    public KitLevel(float cells, float fineCells, string finePart, string apartPart, bool plain, float least = KitMesh.PlainLeast, bool within = false)
+    public KitLevel(float cells, float fineCells, string finePart, string apartPart, bool plain, float least = KitMesh.PlainLeast, bool within = false, bool grownWhole = false)
     {
         this.within = within;
+        this.grownWhole = grownWhole;
         this.apartPart = apartPart;
         this.cells = cells;
         this.fineCells = fineCells;

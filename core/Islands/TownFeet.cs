@@ -298,7 +298,7 @@ public sealed class TownFeet
         if (Took(t, c, span) || !Stands(t, cx, cz, span)) return false;
         if (span == Bare) t.groundReached[c] = part;
         else t.reached[span] = part;
-        taken++;
+        taken += span == Bare ? 1 : 8;
         if (span == Bare && t.ground[c] < water - Wades * 0.7f) waded = true;
         open.Enqueue((cx, cz, span));
         return true;

@@ -4,7 +4,7 @@ using UnityEngine;
 // Where on the sea each place of the list has its isle (-town), as data: the isle's middle, the half of the square the place was drawn on and how far past it the land falls away to the sea bed, and which height of the place's own is the sea's (a place high in its mountains stands on one that comes out of the water below it). They lie in rows west of the town in the caps, a short sail apart, clear of every other fixed island; a place that is another at a different moment (a tide, a swell) shares its isle. The home village has none: it stands on the home island.
 public readonly struct TownSpot
 {
-    public const float Deep = 28f, Clear = 250f, StepLeast = 1.2f, Most = 560f, RoundShare = 0.62f;
+    public const float Clear = 250f, StepLeast = 1.2f, Most = 560f, RoundShare = 0.62f;
 
     public readonly string key;
     public readonly Vector2 centre;

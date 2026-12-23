@@ -15,7 +15,7 @@ public static class HomeAhead
     static void BeforeTheScene()
     {
         HomeGrownInPlay.Begin();
-        if (!CommandLine.Has(StartPlace.CapTownFlag)) Begin(Islands.FirstSeed);
+        if (!StartPlace.Away) Begin(Islands.FirstSeed);
     }
 
     public static Task Begin(int worldSeed)

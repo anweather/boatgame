@@ -6,20 +6,23 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 
-// Any place of the list kept whole in a file for play (TownKept): `town-keep <place> <file>` makes it, walks it on its own solid parts (TownWalkedKept), puts its people and where a player begins in it, writes it, reads it again and says whether it is the same; `town-keep all <folder> [place ...]` does so for each and prints the table of numbers and the list of what cannot be walked.
+// Any place of the list kept whole in a file for play (TownKept): `town-keep <place> <file>` makes it, walks it on its own solid parts (TownWalkedKept), puts its people and where a player begins in it, writes it, reads it again and says whether it is the same; `town-keep all <folder> [place ...]` does so for each and prints the table of numbers and the list of what cannot be walked; with beside-whole the place's whole shapes are walked too, and a fault is said to be the town's own or the packing's.
 [PlaceTool("town-keep")]
 public static class TownKeepTool
 {
-    public const float NearTo = 110f, FringeTo = 70f, RoomsTo = 62f, SolidTo = 60f, LitTo = 60f, SeesHalf = 45f;
+    public const float NearTo = 110f, FringeTo = 70f, RoomsTo = 62f, SolidTo = 60f, LitTo = 60f, HomeStep = 3f, SeesHalf = 45f;
 
     public static TownKept Make(MadePlace place, Func<double> clock, out TownWalkedKept walked)
     {
-        var land = LowWork.Run(() => TownLand.Of(place));
+        var spot = TownSpots.Of(place.key);
+        var land = LowWork.Run(() => TownLand.Of(place, spot?.rim ?? 0f, spot?.sea ?? 0f, spot?.Step ?? HomeStep));
         var made = new TownMade(place, clock);
         var town = new TownKept { key = place.key, land = land.Result, lamps = made.lamps, cells = made.cells, took = made.took, start = new TownStart() };
         walked = new TownWalkedKept(place, town);
         return town;
     }
+
+    public static bool Whole;
 
     static string N(FormattableString s) => FormattableString.Invariant(s);
 
@@ -49,7 +52,9 @@ public static class TownKeepTool
         var s = again.start;
         if (walked.landed) said.Add(N($"begins at {s.stand.x:0.0} {s.stand.y:0.0} {s.stand.z:0.0} looking {s.yaw:0}; the raft at {s.berth.x:0.0} {s.berth.z:0.0} turned {s.berthYaw:0}, her post {s.post.x:0.0} {s.post.z:0.0}"));
         said.Add("tried: " + string.Join(", ", walked.counted.Select(c => $"{c.Key} {c.Value.tried - c.Value.wrong}/{c.Value.tried}")) + $"; {walked.byLadder.Count} places only by a ladder: {string.Join(", ", walked.byLadder.GroupBy(n => n).Select(g => g.Count() > 1 ? $"{g.Key} x{g.Count()}" : g.Key))}");
-        foreach (var (kind, what, at) in walked.faults) said.Add(N($"FAULT {place.key} | {kind} | {what} | {at.x:0.0}, {at.y:0.0}, {at.z:0.0}"));
+        var whole = Whole ? new TownWalkedKept(place, town, true) : null;
+        if (whole != null) said.Add("the whole shapes walked: " + string.Join(", ", whole.counted.Select(c => $"{c.Key} {c.Value.tried - c.Value.wrong}/{c.Value.tried}")));
+        foreach (var (kind, what, at) in walked.faults) said.Add(N($"FAULT {place.key} | {(whole == null || whole.faults.Exists(w => w.kind == kind && (w.at - at).magnitude < 1.5f) ? "the town's" : "the packing's")} | {kind} | {what} | {at.x:0.0}, {at.y:0.0}, {at.z:0.0}"));
         said.Add("ROW " + Row(again, folk, new FileInfo(file).Length, made, read));
         lock (Console.Out) Console.WriteLine(string.Join("\n", said));
         return differs == null ? 0 : 1;
@@ -154,6 +159,8 @@ public static class TownKeepTool
     public static int Run(string[] args)
     {
         HomeIslandGround.Fill();
+        Whole = args.Contains("beside-whole");
+        args = args.Where(a => a != "beside-whole").ToArray();
         if (args.Length < 3)
         {
             Console.WriteLine($"town-keep <place> <file>, or town-keep all <folder> [place ...]; the places: {string.Join(", ", PlaceList.Keys)}");

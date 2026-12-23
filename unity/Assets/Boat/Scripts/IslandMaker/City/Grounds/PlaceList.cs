@@ -55,6 +55,7 @@ public sealed class MadePlace
     public float tall = float.PositiveInfinity, doorLamps;
     public Action<PlacePerson, PersonSkins, float> body = (p, into, step) => PersonBody.Drawn(p, into, step);
     public Vector2? quay;
+    public bool wholeUnderfoot;
 
     readonly Lazy<SettlementPlan> plan;
     readonly Lazy<ITestGround> ground;

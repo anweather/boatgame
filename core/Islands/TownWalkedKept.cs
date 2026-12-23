@@ -6,7 +6,8 @@ using UnityEngine;
 
 public sealed class TownWalkedKept
 {
-    public const float RaftRound = 2.2f, RaftOff = 3.3f, Draws = 0.7f, QuayHigh = 2.4f, Sea = 2f;
+    public const float RaftRound = 2.2f, RaftOff = 3.3f, Draws = 0.7f, QuayHigh = 2.4f, Grid = 2f, Past = 14f;
+    const int Shelving = 7;
 
     public readonly MadePlace place;
     public readonly TownKept town;
@@ -19,7 +20,7 @@ public sealed class TownWalkedKept
     readonly Vector2 middle;
     readonly HashSet<ushort> mine = new() { 1 };
 
-    public TownWalkedKept(MadePlace place, TownKept town)
+    public TownWalkedKept(MadePlace place, TownKept town, bool whole = false)
     {
         this.place = place;
         this.town = town;
@@ -27,6 +28,7 @@ public sealed class TownWalkedKept
         land = town.land;
         middle = plan.buildings.Aggregate(Vector2.zero, (s, b) => s + b.at) / plan.buildings.Count;
         var trodden = plan.buildings.Select(b => (b.at - Vector2.one * 9f, b.at + Vector2.one * 9f)).ToList();
+        trodden.Add((land.from - Vector2.one * Past, land.from + new Vector2(land.across - 1, land.along - 1) * TownLand.Step + Vector2.one * Past));
         void Tread(Vector2[] line, float half)
         {
             for (int k = 1; k < line.Length; k++)
@@ -45,13 +47,15 @@ public sealed class TownWalkedKept
         for (int i = 0; i < town.cells.Count; i++)
         {
             var c = town.cells[i];
-            solid.Add((i, c.solidTriangles.Select(t => c.solid[t] + c.foot).ToList()));
+            solid.Add((i, !whole ? c.solidTriangles.Select(t => c.solid[t] + c.foot).ToList()
+                : new[] { TownPart.Near, TownPart.Rooms, TownPart.Glows }.SelectMany(c.Of).Where(s => place.meets(KitMesh.Outdoors(s.look))).SelectMany(s => s.triangles.Select(t => s.vertices[t] + c.foot)).ToList()));
         }
         feet = new TownFeet(solid, trodden, land.Height, land.sea);
         Land();
         Climbs();
         foreach (var (line, half) in Ways()) Way(line, half);
         foreach (var b in plan.buildings) Home(b);
+        if (whole) return;
         Folk();
         Eyes();
     }
@@ -62,18 +66,26 @@ public sealed class TownWalkedKept
 
     Vector2[] Beach()
     {
-        if (Ways().SelectMany(w => w.line).Any(p => High(p) < 0.4f)) return null;
+        var open = Open(out int n, Deep);
+        bool Sea(Vector2 p)
+        {
+            int i = Mathf.RoundToInt((p.x - land.farFrom) / Grid), j = Mathf.RoundToInt((p.y - land.farFrom) / Grid);
+            return i >= 0 && j >= 0 && i < n && j < n && open[j * n + i];
+        }
+        bool By(Vector2 p) => Enumerable.Range(0, 24).Any(k => Sea(p + new Vector2(Mathf.Cos(k * 0.785f), Mathf.Sin(k * 0.785f)) * (4f + k / 8 * 3f)));
+        if (Ways().SelectMany(w => w.line).Any(By)) return null;
+        var heart = Ways().SelectMany(w => w.line).OrderBy(p => (p - middle).sqrMagnitude).First();
         Vector2[] best = null;
         float least = float.MaxValue;
         for (int k = 0; k < 72; k++)
         {
             float a = k * 5f * Mathf.Deg2Rad;
             var way = new Vector2(Mathf.Sin(a), Mathf.Cos(a));
-            var from = Ways().SelectMany(w => w.line).OrderByDescending(p => Vector2.Dot(p - middle, way) - 0.8f * Mathf.Abs((p - middle).x * way.y - (p - middle).y * way.x)).First();
+            var from = heart;
             var line = new List<Vector2> { from };
             float steep = 0f, was = High(from);
             var p = from;
-            while (was > -1.5f && line.Count < 900)
+            while ((was > -1.5f || !Sea(p)) && line.Count < 900)
             {
                 p += way;
                 float h = High(p);
@@ -81,21 +93,22 @@ public sealed class TownWalkedKept
                 was = h;
                 line.Add(p);
             }
-            if (was > -1.5f || steep >= least) continue;
+            if (was > -1.5f || !Sea(p) || steep >= least) continue;
             least = steep;
             best = line.ToArray();
         }
         return best;
     }
 
+    bool Deep(Vector2 p) => High(p) < -Draws && Enumerable.Range(0, 12).All(k => High(p + new Vector2(Mathf.Cos(k * Mathf.PI / 6f), Mathf.Sin(k * Mathf.PI / 6f)) * RaftRound) < -0.4f);
+
     bool Floats(Vector2 p)
     {
-        if (High(p) > -Draws) return false;
+        if (!Deep(p)) return false;
         for (int k = 0; k < 12; k++)
         {
             float a = k * Mathf.PI / 6f;
             var q = p + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * RaftRound;
-            if (High(q) > -0.4f) return false;
             foreach (float r in new[] { 1f, 0.5f })
             {
                 var s = Vector2.Lerp(p, q, r);
@@ -105,14 +118,14 @@ public sealed class TownWalkedKept
         return feet.Over(new Vector3(p.x, land.sea, p.y), -0.4f, 2.6f) == null;
     }
 
-    bool[] Open(out int n)
+    bool[] Open(out int n, Func<Vector2, bool> floating)
     {
         float reach = land.farStep * (land.farAcross - 1);
-        int across = n = Mathf.FloorToInt(reach / Sea);
+        int across = n = Mathf.FloorToInt(reach / Grid);
         var floats = new bool[across * across];
         System.Threading.Tasks.Parallel.For(0, across, j =>
         {
-            for (int i = 0; i < across; i++) floats[j * across + i] = Floats(new Vector2(land.farFrom + i * Sea, land.farFrom + j * Sea));
+            for (int i = 0; i < across; i++) floats[j * across + i] = floating(new Vector2(land.farFrom + i * Grid, land.farFrom + j * Grid));
         });
         var open = new bool[floats.Length];
         var next = new Queue<int>();
@@ -142,10 +155,10 @@ public sealed class TownWalkedKept
 
     void Land()
     {
-        var open = Open(out int n);
+        var open = Open(out int n, Floats);
         bool Comes(Vector2 p)
         {
-            int i = Mathf.RoundToInt((p.x - land.farFrom) / Sea), j = Mathf.RoundToInt((p.y - land.farFrom) / Sea);
+            int i = Mathf.RoundToInt((p.x - land.farFrom) / Grid), j = Mathf.RoundToInt((p.y - land.farFrom) / Grid);
             for (int a = -1; a <= 1; a++)
                 for (int b = -1; b <= 1; b++)
                     if (i + a >= 0 && j + b >= 0 && i + a < n && j + b < n && open[(j + b) * n + i + a]) return Floats(p);
@@ -157,10 +170,10 @@ public sealed class TownWalkedKept
         System.Threading.Tasks.Parallel.For(0, stands.Count, i =>
         {
             var q = stands[i];
-            for (int k = 0; k < 16; k++)
+            for (int k = 0; k < (q.source >= 0 ? 16 : 16 * Shelving); k++)
             {
                 float a = k * Mathf.PI / 8f;
-                var p = new Vector2(q.at.x, q.at.z) + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * RaftOff;
+                var p = new Vector2(q.at.x, q.at.z) + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (RaftOff + 2.5f * (k / 16));
                 if (Comes(p))
                 {
                     berths[i] = (q, p);
@@ -190,17 +203,18 @@ public sealed class TownWalkedKept
         mine.Add(main);
         feet.part = (ushort)(parts.Count + 1);
         var wanted = place.quay ?? middle;
-        var best = all.Where(b => feet.PartAt(b.spot.at) == main).OrderBy(b => (new Vector2(b.spot.at.x, b.spot.at.z) - wanted).magnitude + (b.spot.source >= 0 ? 0f : 25f)).First();
+        var best = all.Where(b => feet.PartAt(b.spot.at) == main).OrderBy(b => (new Vector2(b.spot.at.x, b.spot.at.z) - wanted).magnitude + (b.spot.source >= 0 ? 0f : 25f) + 4f * ((b.berth - new Vector2(b.spot.at.x, b.spot.at.z)).magnitude - RaftOff)).First();
         Count("quay", false);
         landed = true;
         Vector3 stand = best.spot.at;
         var over = (best.berth - new Vector2(stand.x, stand.z)).normalized;
         var post = stand;
-        for (float r = 0.1f; r < 2.5f; r += 0.1f)
+        for (float r = 0.1f; r < (best.berth - new Vector2(stand.x, stand.z)).magnitude - 1f; r += 0.1f)
         {
             var p = stand + new Vector3(over.x, 0f, over.y) * r;
-            if (!feet.Near(p, 0.1f, 0.25f, 0.25f).Any()) break;
-            post = stand + new Vector3(over.x, 0f, over.y) * Mathf.Max(0f, r - 0.25f);
+            var under = feet.Near(new Vector3(p.x, post.y, p.z), 0.1f, 0.25f, 0.25f).Where(q => q.at.y > land.sea - 0.5f).ToList();
+            if (under.Count == 0) break;
+            if (r > 0.25f) post = new Vector3(p.x - over.x * 0.25f, under[0].at.y, p.z - over.y * 0.25f);
         }
         float yaw = 0f, far = float.MinValue;
         var toTown = (middle - new Vector2(stand.x, stand.z)).normalized;
@@ -348,7 +362,7 @@ public sealed class TownWalkedKept
         }
         bool wrong = worst > 2f;
         Count("way", wrong);
-        if (wrong) faults.Add(("way", $"{worst:0} m of it {(any ? "cannot be walked" : "cut off, none of it can be come to")}", new Vector3(at.x, land.Height(at.x, at.y), at.y)));
+        if (wrong) faults.Add(("way", $"{worst:0} m of it {(any ? "cannot be walked" : "cut off, none of it can be come to")}", new Vector3(at.x, feet.Spots(at - Vector2.one * half, at + Vector2.one * half, land.sea - 0.6f, land.sea + 400f).Where(s => s.stands).Select(s => s.at.y).DefaultIfEmpty(land.Height(at.x, at.y)).Max(), at.y)));
     }
 
     void Home(SettlementBuilding b)
@@ -377,7 +391,7 @@ public sealed class TownWalkedKept
             float y = W(room.Middle).y;
             var spots = feet.Spots(new Vector2(Mathf.Min(p.x, q.x), Mathf.Min(p.z, q.z)), new Vector2(Mathf.Max(p.x, q.x), Mathf.Max(p.z, q.z)), y - 0.2f, y + 0.2f).Where(s => s.stands).ToList();
             int come = spots.Count(Mine);
-            bool wrong = come * TownFeet.Cell * TownFeet.Cell < 0.4f;
+            bool wrong = come * TownFeet.Cell * TownFeet.Cell < 0.4f && come * 2 <= spots.Count;
             Count("room", wrong);
             if (wrong) faults.Add(("room", $"{Named(b)}: {(spots.Count == 0 ? "no floor a body can stand on" : $"{spots.Count * TownFeet.Cell * TownFeet.Cell:0.0} m2 of floor and no way in")}{Why(W(room.Middle))}", W(room.Middle)));
         }

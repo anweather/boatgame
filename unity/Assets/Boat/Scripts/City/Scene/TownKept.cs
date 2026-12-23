@@ -21,8 +21,6 @@ public sealed class TownKept
     public List<TownLand.Piece> ground;
     public string took;
 
-    public Vector3 Corner => TownSpots.Of(key) is { } spot ? spot.CornerAt(land.sea) : Vector3.zero;
-
     static void V(TownPacked w, Vector3 v)
     {
         w.Say(v.x);

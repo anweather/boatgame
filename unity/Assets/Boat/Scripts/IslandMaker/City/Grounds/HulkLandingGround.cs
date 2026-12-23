@@ -85,6 +85,7 @@ public sealed class HulkLandingGround : ITestGround
         {
             people = () => HulkLanding.Plan.buildings.Select(b => HulkHousehold.Of(b.household.name)).Where(w => w != null).Sum(w => w.grown + w.children),
             glows = new PlaceGlow[] { new(CityLooks.OiledLamp, 0.5f) },
+            wholeUnderfoot = true,
             swell = swell.At,
             shut = HulkLanding.Shut,
             stands = (h, _) =>
