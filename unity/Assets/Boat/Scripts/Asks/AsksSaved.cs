@@ -4,10 +4,10 @@ using System.Globalization;
 using System.Text;
 using UnityEngine;
 
-// Home's asks as saved text (#1554), for the save and for a friend, with a version of its own as the chart's is: the day, home's chest and stock, each purse, the crew's chest and strongbox, the coins lying and where they fell, the stall's sail, the standing kept from asks put away, and each ask of the day's board and the crew's journal with its steps, its pay and who took it. The board is written as it was laid, since what home could pay has moved since. A newer version is refused, a broken text gives a new start and says so, and an empty one (an older save's) is a new start. Version 1 had no chest, strongbox or stall: the two read as empty, the stall with its first sail.
+// Home's asks as saved text (#1554), for the save and for a friend, with a version of its own as the chart's is: the day, home's chest and stock, each purse, the crew's chest and strongbox, the coins lying and where they fell, the stall's sail, the city's yard (when each piece of the ship was paid for, what lies by the slip, the ships launched), the standing kept from asks put away, and each ask of the day's board and the crew's journal with its steps, its pay and who took it. The board is written as it was laid, since what home could pay has moved since. A newer version is refused, a broken text gives a new start and says so, and an empty one (an older save's) is a new start. Version 1 had no chest, strongbox or stall: the two read as empty, the stall with its first sail; version 2 had no yard: its slip reads as empty. A text with the city's yard in it is read only when the same city is handed in.
 public static class AsksSaved
 {
-    public const int Version = 2;
+    public const int Version = 3;
     public const string Head = "asks";
     const string Nothing = "-";
 
@@ -66,6 +66,12 @@ public static class AsksSaved
         Line(sb, "strongbox").And(asks.hoards.strongbox.coins).Append('\n');
         Held(sb, asks.hoards.strongbox);
         Line(sb, "stall").And(asks.stall.sails).Append('\n');
+        if (asks.yard != null)
+        {
+            Line(sb, "yard").And(asks.yard.city).And(asks.yard.launched).Append('\n');
+            Held(sb, asks.yard.slip);
+            foreach (double at in asks.yard.paidAt) Line(sb, "piece").And(D(at)).Append('\n');
+        }
         foreach (var h in asks.economy.lying)
         {
             Line(sb, "lying").And((int)h.kind).And(h.coins);
@@ -94,9 +100,9 @@ public static class AsksSaved
         foreach (var g in a.reward.goods) Line(sb, "pays").And(g.Value).And(Word(g.Key)).Append('\n');
     }
 
-    public static Read Parse(string text, int worldSeed, IAskWorld sea, out CrewAsks asks, AskPace pace = null)
+    public static Read Parse(string text, int worldSeed, IAskWorld sea, out CrewAsks asks, AskPace pace = null, ShipCity city = null)
     {
-        asks = new CrewAsks(worldSeed, sea, pace);
+        asks = new CrewAsks(worldSeed, sea, pace, city);
         if (string.IsNullOrEmpty(text)) return Read.Empty;
         try
         {
@@ -127,6 +133,14 @@ public static class AsksSaved
                         break;
                     case "stall":
                         asks.stall.sails = I(w[1]);
+                        break;
+                    case "yard":
+                        if (asks.yard == null || asks.yard.city != I(w[1])) throw new FormatException(lines[n]);
+                        asks.yard.launched = I(w[2]);
+                        open = asks.yard.slip;
+                        break;
+                    case "piece":
+                        asks.yard.paidAt.Add(D(w[1]));
                         break;
                     case "chest":
                         open = Opened(asks.hoards.chest, I(w[1]));
@@ -162,7 +176,7 @@ public static class AsksSaved
         }
         catch (Exception)
         {
-            asks = new CrewAsks(worldSeed, sea, pace);
+            asks = new CrewAsks(worldSeed, sea, pace, city);
             return Read.WillNotRead;
         }
         return Read.Read;

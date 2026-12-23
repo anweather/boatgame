@@ -24,7 +24,7 @@ public class YardQuoteTests
         var purse = new Hoard(HoardKind.Purse) { coins = 1000 };
         long coins = e.Coins(purse);
         int timber = e.At(City).Stock(ShipPrice.Timber);
-        var quote = yard.Quote(e, City, journal, purse);
+        var quote = yard.Quote(e, City, journal, purse, ShipPieces.Count);
         Assert.AreEqual(AllBought, quote.Total);
         Assert.AreEqual(0, quote.Saved);
         Assert.IsTrue(quote.Open);
@@ -44,7 +44,7 @@ public class YardQuoteTests
         purse.Add(ShipPrice.Timber, 4);
         purse.Add(ShipPrice.WovenSail, 2);
         purse.Add(ShipPrice.Sailcloth, 1);
-        var quote = yard.Quote(e, City, journal, purse);
+        var quote = yard.Quote(e, City, journal, purse, ShipPieces.Count);
         Assert.AreEqual(4 * 12 + 7 * 16, quote.Saved);
         Assert.AreEqual(AllBought - quote.Saved, quote.Total);
         var said = quote.Said();
@@ -61,8 +61,8 @@ public class YardQuoteTests
         var (e, journal) = Port(3);
         var yard = new Shipyard(City);
         var purse = new Hoard(HoardKind.Purse) { coins = 2000 };
-        Assert.IsFalse(yard.Quote(e, City, journal, purse).Open);
-        StringAssert.Contains("standing 5 here, and yours is 3", string.Join("; ", yard.Quote(e, City, journal, purse).Said()));
+        Assert.IsFalse(yard.Quote(e, City, journal, purse, ShipPieces.Count).Open);
+        StringAssert.Contains("standing 5 here, and yours is 3", string.Join("; ", yard.Quote(e, City, journal, purse, ShipPieces.Count).Said()));
         Assert.AreEqual(-1, yard.Order(e, City, journal, purse, purse, 0.0));
         journal.Stands(City, 2);
         purse.coins = 700;

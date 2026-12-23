@@ -129,7 +129,7 @@ public class AsksSavedTests
         Assert.AreEqual(AsksSaved.Read.Read, AsksSaved.Parse(first, 1, HomeBoardTests.SeaOf(1), out var asks));
         Assert.AreEqual((3, 880, 20), (asks.day, asks.Home.chest.coins, asks.Purse("ann").coins));
         Assert.AreEqual((0, 0, 0, 1), (asks.hoards.chest.coins, asks.hoards.strongbox.coins, asks.hoards.piles.Count, asks.stall.sails));
-        StringAssert.StartsWith("asks 2\n", AsksSaved.Write(asks));
+        StringAssert.StartsWith($"asks {AsksSaved.Version}\n", AsksSaved.Write(asks));
     }
 
     [Test]

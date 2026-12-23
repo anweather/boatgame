@@ -113,6 +113,13 @@ into a settlement's chest; the goods spent are used up.
   `Saved`, `Total`, `Open`, and `Said()`, the yard's words. Tests: `YardQuoteTests`.
   `Launch(at, now)` at the city once `buildMinutes` (20, one game day) of play have passed; one ship building at a
   time.
+- **The ship in five pieces** (#1655, `ShipPieces.Five`, `ShipPiece`): her keel, ribs, planks, deck and masts, sails and name. A
+  piece's coins, goods and minutes are the `ShipPrice`'s shared by weights (`PieceShare`), so the five always sum to her whole
+  price; the standing wanted is 1 to 5. `yard.Next`, `Quote(e, at, journal, kit, count)`, `Pay(e, at, journal, payer, kit, now,
+  count)` pay the next `count` in order (`Order` pays all that are left). `LayByTheSlip(at, from, good, count)` leaves goods at the
+  yard (`slip`) for pieces not paid yet. The yard builds one after another: `Standing(now)` pieces are up, `Rising(now)` is how far
+  the next has come, `DoneAt(k)`, `ReadyAt`. All of it is `paidAt`, `slip` and `launched`, which is what is saved
+  (`../Asks/AsksSaved.cs`). `state` is read from them. `PlayedCrew` still pays her whole. Tests: `ShipPiecesTests`.
 - **`YardOffers`** (`YardWork`, `YardOffer`; C37, the user's answers of 2026-11-26): what a great city's yard does, by its
   kind (`CityKinds.Yard(kind)`, C103, by its theme): a shipbuilding city (`YardOffers.Builds`: chalk, cone, bone,
   giant, stilt, caps, cliff) orders, mends and refits; the white grid (`Mends`) mends and refits; the hulks (`Breaks`) mend,

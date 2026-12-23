@@ -161,6 +161,7 @@
     <GameModuleFile Include="$(Game)Goals/PlayedCrew.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Provisions.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Settlement.cs"                                 Module="goals" />
+    <GameModuleFile Include="$(Game)Goals/ShipPieces.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Shipyard.cs"                                   Module="goals" />
     <GameModuleFile Include="$(Game)Goals/Stall.cs"                                      Module="goals" />
     <GameModuleFile Include="$(Game)Goals/TradeCargo.cs"                                 Module="goals" />
@@ -447,6 +448,7 @@
     <GameModuleFile Include="$(Game)Asks/CrewHoards.cs"                                  Module="asks" />
     <GameModuleFile Include="$(Game)Asks/HomeSea.cs"                                     Module="asks" />
     <GameModuleFile Include="$(Game)Asks/HomeStall.cs"                                   Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/ShipCity.cs"                                    Module="asks" />
     <GameModuleFile Include="$(Game)Save/FileSaveStore.cs"                               Module="save" />
     <GameModuleFile Include="$(Game)Save/FlaxPull.cs"                                    Module="save" />
     <GameModuleFile Include="$(Game)Save/Grisu.cs"                                       Module="save" />

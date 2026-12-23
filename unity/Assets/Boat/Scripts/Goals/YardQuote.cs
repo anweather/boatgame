@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// What the ship's yard asks, line by line (#1654): the coins for the building, and for each of the goods she needs how many, how many of them the crew brings itself and the rest sold by the yard at its worth, from its own store, kept for ships and never out of them (the city's market has a stock of its own, which can run out); the standing she wants there, and the quote as the yard says it, with what the crew's own goods saved it.
+// What the ship's yard asks for the next piece of her, or for several or the whole at once (#1655), line by line (#1654): the coins for the building, and for each of the goods she needs how many, how many of them the crew brings itself and the rest sold by the yard at its worth, from its own store, kept for ships and never out of them (the city's market has a stock of its own, which can run out); the standing she wants there, and the quote as the yard says it, with what the crew's own goods saved it.
 public readonly struct YardLine
 {
     public readonly string good;
@@ -23,6 +23,7 @@ public readonly struct YardLine
 
 public sealed class YardQuote
 {
+    public readonly List<ShipPiece> pieces = new();
     public readonly List<YardLine> lines = new();
     public int building, standing, stands;
     public string refused;
@@ -53,6 +54,8 @@ public sealed class YardQuote
 
     public bool Open => refused == null && StandingEnough;
 
+    string Named() => pieces.Count == 1 ? pieces[0].name : pieces.Count == ShipPieces.Count ? "the whole ship" : $"{pieces[0].name} to {pieces[pieces.Count - 1].name}";
+
     public List<string> Said()
     {
         var said = new List<string>();
@@ -61,10 +64,9 @@ public sealed class YardQuote
             said.Add(refused);
             return said;
         }
-        said.Add($"the building: {Coins.Say(building)}");
+        said.Add($"{Named()}: {Coins.Say(building)}");
         foreach (var l in lines)
         {
-            if (l.wanted == 0) continue;
             string yours = l.own > 0 ? $", {l.own} of them yours" : "";
             string ours = l.Sold > 0 ? $", {l.Sold} from the yard at {Coins.Say(l.each)}: {Coins.Say(l.Coins)}" : "";
             said.Add($"{l.wanted} {l.good}{yours}{ours}");
