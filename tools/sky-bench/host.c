@@ -62,6 +62,7 @@ typedef struct
     int pipeline, depth, mesh;
     uint32_t first, count, cull, wipeCount;
     Wipe wipes[MOST_OUTPUTS];
+    float lift;
     VkFramebuffer framebuffer;
 } Pass;
 
@@ -70,6 +71,7 @@ typedef struct
     char vert[128], frag[128];
     uint32_t outputCount, width, height, pushSize, cull;
     int meshed, deep;
+    float lift;
     VkFormat formats[MOST_OUTPUTS];
     VkDescriptorSetLayout setLayout;
     VkPipelineLayout layout;
@@ -334,7 +336,7 @@ static int PipelineFor(Pass *p)
     {
         Pipeline *q = &pipelines[i];
         if (!strcmp(q->vert, p->vert) && !strcmp(q->frag, p->frag) && q->outputCount == p->outputCount && q->width == first->width && q->height == first->height
-            && q->pushSize == p->pushSize && q->meshed == (p->mesh >= 0) && q->deep == (p->depth >= 0) && q->cull == p->cull && !strcmp(q->layoutKey, key))
+            && q->pushSize == p->pushSize && q->meshed == (p->mesh >= 0) && q->deep == (p->depth >= 0) && q->cull == p->cull && q->lift == p->lift && !strcmp(q->layoutKey, key))
             return (int)i;
     }
     if (pipelineCount == MOST_PIPELINES) Refuse("too many pipelines", p->frag);
@@ -349,6 +351,7 @@ static int PipelineFor(Pass *p)
     q->meshed = p->mesh >= 0;
     q->deep = p->depth >= 0;
     q->cull = p->cull;
+    q->lift = p->lift;
 
     VkDescriptorSetLayoutBinding bindings[MOST_BINDS + 1];
     uint32_t count = 0;
@@ -394,7 +397,8 @@ static int PipelineFor(Pass *p)
     VkViewport viewport = { 0, 0, (float)q->width, (float)q->height, 0, 1 };
     VkRect2D scissor = { { 0, 0 }, { q->width, q->height } };
     VkPipelineViewportStateCreateInfo viewportState = { VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO, .viewportCount = 1, .pViewports = &viewport, .scissorCount = 1, .pScissors = &scissor };
-    VkPipelineRasterizationStateCreateInfo raster = { VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO, .polygonMode = VK_POLYGON_MODE_FILL, .cullMode = q->cull ? VK_CULL_MODE_BACK_BIT : VK_CULL_MODE_NONE, .frontFace = VK_FRONT_FACE_CLOCKWISE, .lineWidth = 1 };
+    VkPipelineRasterizationStateCreateInfo raster = { VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO, .polygonMode = VK_POLYGON_MODE_FILL, .cullMode = q->cull ? VK_CULL_MODE_BACK_BIT : VK_CULL_MODE_NONE, .frontFace = VK_FRONT_FACE_CLOCKWISE,
+                                                      .depthBiasEnable = q->lift > 0, .depthBiasConstantFactor = q->lift, .depthBiasSlopeFactor = q->lift > 0 ? 0.05f : 0, .lineWidth = 1 };
     VkPipelineMultisampleStateCreateInfo multisample = { VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO, .rasterizationSamples = VK_SAMPLE_COUNT_1_BIT };
     VkPipelineColorBlendStateCreateInfo blend = { VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO, .attachmentCount = p->outputCount, .pAttachments = blends };
     VkGraphicsPipelineCreateInfo pipelineInfo = { VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO, .stageCount = 2, .pStages = stages, .pVertexInputState = &vertexInput,
@@ -403,6 +407,10 @@ static int PipelineFor(Pass *p)
     CHECK(vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineInfo, NULL, &q->pipeline));
     return (int)pipelineCount++;
 }
+
+#ifdef HOST_LINES
+static int HOST_LINES(const char *kind, const char *line, Pass *p);
+#endif
 
 static void ReadManifest(void)
 {
@@ -524,6 +532,9 @@ static void ReadManifest(void)
             if (sscanf(line, "%*s %127s %127s", saves[saveCount][0], saves[saveCount][1]) != 2) Refuse("bad line", line);
             saveCount++;
         }
+#ifdef HOST_LINES
+        else if (HOST_LINES(kind, line, p)) continue;
+#endif
         else Refuse("unknown line", line);
     }
     free(text);
@@ -537,14 +548,12 @@ static int SameTargets(const Pass *a, const Pass *b)
     return 1;
 }
 
-int main(int argc, char **argv)
-{
-    if (argc != 2) { fprintf(stderr, "usage: host <folder with manifest.txt>\n"); return 2; }
-    folder = argv[1];
+static VkInstance instance;
 
+static void Begin(void)
+{
     VkApplicationInfo app = { VK_STRUCTURE_TYPE_APPLICATION_INFO, .pApplicationName = "sky-bench", .apiVersion = VK_API_VERSION_1_2 };
     VkInstanceCreateInfo instanceInfo = { VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO, .pApplicationInfo = &app };
-    VkInstance instance;
     CHECK(vkCreateInstance(&instanceInfo, NULL, &instance));
     uint32_t count = 1;
     VkResult listed = vkEnumeratePhysicalDevices(instance, &count, &physical);
@@ -559,9 +568,10 @@ int main(int argc, char **argv)
     vkGetDeviceQueue(device, 0, 0, &queue);
     VkCommandPoolCreateInfo poolInfo = { VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO, .queueFamilyIndex = 0 };
     CHECK(vkCreateCommandPool(device, &poolInfo, NULL, &pool));
+}
 
-    ReadManifest();
-
+static void Laid(void)
+{
     VkCommandBuffer cmd = BeginOnce();
     for (uint32_t i = 0; i < imageCount; i++) ToGeneral(cmd, &images[i]);
     VkBuffer stagings[MOST_IMAGES];
@@ -586,7 +596,10 @@ int main(int argc, char **argv)
         vkDestroyBuffer(device, stagings[i], NULL);
         vkFreeMemory(device, stagingMemories[i], NULL);
     }
+}
 
+static void Bound(void)
+{
     VkDescriptorPoolSize sizes[3] = { { VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, passCount }, { VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, passCount * MOST_BINDS },
                                       { VK_DESCRIPTOR_TYPE_SAMPLER, passCount * MOST_BINDS } };
     VkDescriptorPoolCreateInfo descriptorPoolInfo = { VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO, .maxSets = passCount, .poolSizeCount = 3, .pPoolSizes = sizes };
@@ -627,8 +640,19 @@ int main(int argc, char **argv)
                                            .width = q->width, .height = q->height, .layers = 1 };
         CHECK(vkCreateFramebuffer(device, &fbInfo, NULL, &p->framebuffer));
     }
+}
 
-    cmd = BeginOnce();
+#ifndef HOST_LINES
+int main(int argc, char **argv)
+{
+    if (argc != 2) { fprintf(stderr, "usage: host <folder with manifest.txt>\n"); return 2; }
+    folder = argv[1];
+    Begin();
+    ReadManifest();
+    Laid();
+    Bound();
+
+    VkCommandBuffer cmd = BeginOnce();
     for (uint32_t k = 0; k < passCount; k++)
     {
         Pass *p = &passes[k];
@@ -682,3 +706,4 @@ int main(int argc, char **argv)
     vkDestroyInstance(instance, NULL);
     return 0;
 }
+#endif

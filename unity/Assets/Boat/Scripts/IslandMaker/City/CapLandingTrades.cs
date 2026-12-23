@@ -6,6 +6,44 @@ using UnityEngine;
 // The cap landing's working buildings beside its lantern works (docs/design/studies/city-from-ground/quarters/cap/town/kinds.md, the guide docs/design/cities/cap/architecture.md): the dye house (a tuff shed under a shelf roof, its twin flues, cloth over its eaves), the eel smokehouse (a leaning tuff kiln under a tall vented cap, eels on its rails) and the spore mill (a low flesh house under a flat shelf, its tuff hopper tower behind with a hoist, gills drying down its side), each entered by a real door.
 public static partial class CapLandingKit
 {
+    static void Floored(Grown g, WallForm w, float y, string look, float inset = 0f)
+    {
+        g.within = true;
+        g.Sheet(28, 1, (i, j) =>
+        {
+            var p = j == 0 ? CapGrowth.OnWall(w, Round * i / 28f, y, -w.thick * 0.5f - inset) : w.at;
+            return new Vector3(p.x, w.at.y + y, p.z);
+        }, (_, _) => look, true);
+        g.within = false;
+    }
+
+    static void Entered(KitRecipe r, WallForm w, float wide, float back, float side = 0f, string leaf = null, float high = LeafHigh)
+    {
+        float x = w.at.x, face = CapGrowth.OnWall(w, Front, 0.3f).z, plane = face + w.thick + 0.02f + TimberParts.LeafThick;
+        float half = wide * 0.5f, inner = 0.72f * (w.across - w.thick) - KitRecipe.Body - 0.05f - side, front = plane + (wide < 2f ? KitRecipe.Body + 0.62f * wide : KitRecipe.Body + 0.06f);
+        r.Door(x, wide, high, face, FloorTop);
+        r.Threshold(new Vector3(x - half + 0.08f, FloorTop, face), new Vector3(x + half - 0.08f, FloorTop + high - 0.06f, front), face);
+        r.Room(new Vector3(x - inner, FloorTop, front), new Vector3(x + inner, FloorTop + high, back));
+        if (wide > 2f) return;
+        r.Within = true;
+        r.Begin(KitPart.Post, Tuff);
+        foreach (float s in new[] { -1f, 1f }) r.Add(SolidShape.Round, Tuff, new Vector3(x + s * (half + 0.74f * wide), FloorTop + 0.14f, plane + 0.43f * wide), new Vector3(0.1f, 0.28f, 0.1f), Quaternion.identity);
+        r.Within = false;
+        TimberParts.Hang(r, leaf ?? Shelf, x, plane, wide - 0.03f, high, FloorTop, face, 1, wide > 1.4f);
+    }
+
+    static void Furnished(Grown g, KitRecipe r, WallForm w, float from, int seed)
+    {
+        g.within = true;
+        float x = w.at.x, reach = w.across - w.thick;
+        CapGrowth.Little(g, new Vector3(x - 0.45f * reach, 0f, from + 0.35f), 0.72f, 0.42f, seed);
+        CapGrowth.Puffball(g, new Vector3(x + 0.1f * reach, 0.2f, from + 0.25f), 0.27f, seed);
+        CapGrowth.Puffball(g, new Vector3(x + 0.55f * reach, 0.22f, from + 0.2f), 0.3f, seed + 1);
+        CapGrowth.Little(g, new Vector3(x + 0.3f * reach, 0f, from + 0.55f), 1.35f, 0.24f, seed + 2, Lantern);
+        r.Glow(SolidShape.Dome, Lantern, new Vector3(x, 1.4f, from), Vector3.one * 0.5f, Quaternion.identity);
+        g.within = false;
+    }
+
     static void Dyers(KitRecipe r, SettlementBuilding h, float down, Func<Vector2, float> ground)
     {
         var g = new Grown(r);

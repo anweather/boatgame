@@ -1,4 +1,4 @@
-// The kit bench's meshes: a building kind's recipes made by the game's own plain code (KitBuildings, KitBlueprints, SettlementGrounds, KitMesh) and written as raw vertices and triangles with each skin's look, colour, paint and rendering layers, as KitDrawn (Unity's half) hands them to the kit's shader; the paintings made at run time (the plait, the checker, the straw's palette) beside them. Usage: kitmeshes <folder> scene:<key> <eye x,up,z> <at x,up,z> <reach> [<a figure x,z[,up]> ...], a whole settlement from an eye in it (Scene.cs), or kitmeshes <folder> <city | village:<key>> <type> <type|furniture> <seed> <count> <variants a,b,c | ->.
+// The kit bench's meshes: a building kind's recipes made by the game's own plain code (KitBuildings, KitBlueprints, SettlementGrounds, KitMesh) and written as raw vertices and triangles with each skin's look, colour, paint and rendering layers, as KitDrawn (Unity's half) hands them to the kit's shader; the paintings made at run time (the plait, the checker, the straw's palette) beside them. Usage: kitmeshes <folder> home:<key>:<building[+building ...]> [cut metres], a building as seen from within, in its own frame, or several side by side cut open; kitmeshes <folder> scene:<key> <eye x,up,z> <at x,up,z> <reach> [<a figure x,z[,up]> ...], a whole settlement from an eye in it (Scene.cs), or kitmeshes <folder> <city | village:<key>> <type> <type|furniture> <seed> <count> <variants a,b,c | ->.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -9,7 +9,7 @@ using UnityEngine;
 
 public static class Program
 {
-    const string VillagePrefix = "village:", ScenePrefix = "scene:";
+    const string VillagePrefix = "village:", ScenePrefix = "scene:", HomePrefix = "home:";
     const float PlaitMetres = 0.6f;
     const uint OnDefault = 1u, UnlitByLamps = 1u << 1, IndoorNear = 1u << 8, IndoorFar = 1u << 9, IndoorFarthest = 1u << 10, Washed = 1u << 11, Sheltered = 1u << 12;
 
@@ -24,6 +24,10 @@ public static class Program
     public static int Main(string[] args)
     {
         if (args.Length > 1 && args[1].StartsWith(ScenePrefix)) return Scened(args[0], args[1].Substring(ScenePrefix.Length), args.Skip(2).Select(v => v.Split(',').Select(n => float.Parse(n, CultureInfo.InvariantCulture)).ToArray()).ToArray());
+        if (args.Length > 1 && args[1].StartsWith(HomePrefix)) return Homed(args[0], args[1].Split(':')[1], args[1].Split(':')[2], args.Length > 2 ? float.Parse(args[2], CultureInfo.InvariantCulture) : 0f);
+        if (args.Length == 3 && args[1] == "film") return Film.Made(args[0], args[2]);
+        if (args.Length == 3 && args[1] == "route") return Body.Routed(args[0], args[2]);
+        if (args.Length == 3 && args[1] == "body") return Body.Checked(args[0], args[2]);
         if (args.Length != 7)
         {
             Console.Error.WriteLine("kitmeshes <folder> <city | village:<key>> <type> <type|furniture> <seed> <count> <variants a,b,c | ->");
@@ -62,6 +66,88 @@ public static class Program
             canopies = scene.canopies.Select(c => new[] { c.at.x, c.at.y, c.at.z, c.reach }).ToArray(),
             lamps = scene.lamps.Select(l => new { at = new[] { l.at.x, l.at.y, l.at.z }, l.size, l.look, colour = new[] { KitMesh.ColourOf(l.look).r, KitMesh.ColourOf(l.look).g, KitMesh.ColourOf(l.look).b } }).ToArray(),
             figures = given.Skip(3).Select(f => new[] { f[0], scene.FloorAt(f[0], f[1]) + (f.Length > 2 ? f[2] : 0f), f[1] }).ToArray(),
+        });
+        return 0;
+    }
+
+    public static object[] LampsOf(IEnumerable<(Vector3 at, float size, string look)> lamps) => lamps.Select(l => (object)new { at = new[] { l.at.x, l.at.y, l.at.z }, l.size, l.look, colour = new[] { KitMesh.ColourOf(l.look).r, KitMesh.ColourOf(l.look).g, KitMesh.ColourOf(l.look).b } }).ToArray();
+
+    public static object RoomSaid(KitStorey l, Vector3 corner, Quaternion turn, float mirrored)
+    {
+        Vector3 W(Vector3 p) => corner + turn * (float.IsNaN(mirrored) ? p : new Vector3(mirrored - p.x, p.y, p.z));
+        float[] A(Vector3 p) => new[] { p.x, p.y, p.z };
+        var middle = W(new Vector3((l.lo.x + l.hi.x) * 0.5f, l.lo.y, (l.lo.z + l.hi.z) * 0.5f));
+        var across = turn * Vector3.right;
+        return new
+        {
+            at = new[] { middle.x, middle.y, middle.z, across.x }, size = new[] { (l.hi.x - l.lo.x) * 0.5f, l.hi.y - l.lo.y, (l.hi.z - l.lo.z) * 0.5f, across.z },
+            doors = l.doors.Select(d => A(W(d))).ToArray(), fire = l.fire is { } f ? A(W(f)) : null, lamp = l.lamp is { } p ? A(W(p)) : null,
+            windows = LampsOf(l.windows.Select(w => (W(w.at), w.size, w.look))), small = LampsOf(l.small.Select(w => (W(w.at), w.size, w.look))),
+        };
+    }
+
+    static KitMesh CutAt(KitMesh m, float high)
+    {
+        foreach (var k in m.skins)
+        {
+            var kept = new List<int>();
+            for (int i = 0; i < k.triangles.Count; i += 3)
+            {
+                var ring = new List<int>();
+                for (int c = 0; c < 3; c++)
+                {
+                    int p = k.triangles[i + c], q = k.triangles[i + (c + 1) % 3];
+                    float a = k.vertices[p].y - high, b = k.vertices[q].y - high;
+                    if (a <= 0f) ring.Add(p);
+                    if (a * b >= 0f) continue;
+                    ring.Add(k.vertices.Count);
+                    k.vertices.Add(Vector3.Lerp(k.vertices[p], k.vertices[q], a / (a - b)));
+                    k.normals.Add(Vector3.Lerp(k.normals[p], k.normals[q], a / (a - b)).normalized);
+                }
+                for (int c = 2; c < ring.Count; c++) kept.AddRange(new[] { ring[0], ring[c - 1], ring[c] });
+            }
+            k.triangles.Clear();
+            k.triangles.AddRange(kept);
+        }
+        return m;
+    }
+
+    static int Homed(string folder, string key, string names, float cut)
+    {
+        var plan = TestGroundVillages.Plan(key);
+        var homes = names.Split('+').Select(n => plan.buildings.Exists(b => b.household.name == n) ? plan.buildings.Find(b => b.household.name == n) : throw new ArgumentException($"no building {n} in {key}: {string.Join(", ", plan.buildings.Select(b => b.household.name))}")).ToList();
+        Directory.CreateDirectory(folder);
+        float[] A(Vector3 p) => new[] { p.x, p.y, p.z };
+        if (cut > 0f)
+        {
+            var mesh = new KitMesh();
+            var rooms = new List<object>();
+            float x = 0f;
+            foreach (var h in homes)
+            {
+                var r = QuarterPieces.Kinds(h);
+                var corner = new Vector3(x, 0f, 0f);
+                mesh.Add(r, corner, Quaternion.identity, h.mirrored);
+                foreach (var l in r.storeys) rooms.Add(RoomSaid(l, corner, Quaternion.identity, h.mirrored ? r.frontage : float.NaN));
+                x += h.wide + 0.5f;
+            }
+            Write(folder, new List<Thing> { new() { what = "homes", mesh = CutAt(mesh, cut), door = "" } }, null, new
+            {
+                eye = new[] { 0f, 0f, 0f }, at = new[] { 0f, 0f, 1f }, lo = new[] { -1f, -1f, -2f }, hi = new[] { x + 1f, 7f, 11f }, canopies = Array.Empty<float[]>(), lamps = Array.Empty<object>(), figures = Array.Empty<float[]>(),
+                rooms, corner = new float[3], across = new[] { 1f, 0f, 0f }, back = new[] { 0f, 0f, 1f }, frontage = 0f, floor = true,
+            });
+            return 0;
+        }
+        var b = homes[0];
+        var scene = new Scene(key, b.at, b.at + b.front, 48f, 16f, home: true);
+        var at = new Vector3(CottageDress.Corner(b).x, b.floor, CottageDress.Corner(b).y);
+        var turn = Quaternion.Euler(0f, b.Turn, 0f);
+        Write(folder, scene.built.Select((m, i) => new Thing { what = i == 0 ? "near" : i == 1 ? "farther" : "stones", mesh = m, door = "" }).ToList(), scene, new
+        {
+            eye = A(at), at = A(at + turn * Vector3.forward), lo = A(at - Vector3.one * (b.wide > 15f ? 46f : 30f)), hi = A(at + Vector3.one * (b.wide > 15f ? 60f : 36f)),
+            canopies = scene.canopies.Select(c => new[] { c.at.x, c.at.y, c.at.z, c.reach }).ToArray(), lamps = LampsOf(scene.lamps), figures = Array.Empty<float[]>(),
+            rooms = scene.rooms.OrderBy(r => Vector3.Distance(r.corner, at)).ThenBy(r => r.room.lo.y).Take(8).Select(r => RoomSaid(r.room, r.corner, r.turn, r.mirrored)).ToArray(),
+            corner = A(at), across = A(turn * Vector3.right * (b.mirrored ? -1f : 1f)), back = A(turn * Vector3.forward), frontage = b.mirrored ? b.wide : 0f, floor = false,
         });
         return 0;
     }
@@ -128,7 +214,7 @@ public static class Program
         }).ToList();
     }
 
-    static uint LayersOf(string look)
+    public static uint LayersOf(string look)
     {
         if (look.EndsWith(KitMesh.Indoors))
         {
@@ -139,16 +225,46 @@ public static class Program
         return look == CityLooks.Lining || KitMesh.IsSheltered(look) ? OnDefault | Sheltered : OnDefault;
     }
 
-    static Vector2 Metred(Vector3 p, Vector3 n)
+    public static Vector2 Metred(Vector3 p, Vector3 n)
     {
         var along = new Vector3(-n.z, 0f, n.x);
         return Mathf.Abs(n.y) > 0.7f || along.sqrMagnitude < 1e-6f ? new Vector2(p.x, p.z) / PlaitMetres : new Vector2(Vector3.Dot(p, along.normalized), p.y) / PlaitMetres;
     }
 
-    static Vector2 Checked(Vector3 p, Vector3 n)
+    public static Vector2 Checked(Vector3 p, Vector3 n)
     {
         float x = Mathf.Abs(n.x), y = Mathf.Abs(n.y), z = Mathf.Abs(n.z), period = Swatches.MissingCheck * 2f;
         return (y >= x && y >= z ? new Vector2(p.x, p.z) : x >= z ? new Vector2(p.z, p.y) : new Vector2(p.x, p.y)) / period;
+    }
+
+    public sealed class Shades
+    {
+        public float[] indoorShades { get; } = { KitMesh.NearShade, KitMesh.FarShade, KitMesh.FarthestShade };
+        public float indoorDeepest { get; } = KitDrawnSaid.DeepestSky;
+        public float[] indoorReach { get; } = { KitDrawnSaid.DoorReach, KitDrawnSaid.FireReach, KitDrawnSaid.LampReach, KitDrawnSaid.DoorLight };
+        public float[] hearthGlow { get; } = { KitDrawnSaid.GlowReach, KitDrawnSaid.GlowShare, KitDrawnSaid.GlowMost, 0f };
+        public float missingGlow { get; } = Swatches.MissingGlow;
+        public float missingGloss { get; } = Swatches.Missing.gloss;
+    }
+
+    public static void Paintings(string folder, List<Color> palette, (Color[] colours, int columns, int rows) earth, out Dictionary<string, object> said, out Shades shades)
+    {
+        var paintings = new Dictionary<string, object>();
+        void Painted(string name, Texture2D p) => Pixels(name, p.width, p.height, p.pixels);
+        void Pixels(string name, int width, int height, Color[] pixels)
+        {
+            using var file = new BinaryWriter(File.Create(Path.Combine(folder, name + ".rgb")));
+            foreach (var c in pixels)
+                foreach (float f in new[] { c.r, c.g, c.b }) file.Write((byte)Mathf.RoundToInt(Mathf.Clamp01(f) * 255f));
+            paintings[name] = new { file = name + ".rgb", width, height };
+        }
+        Painted("plait", Paint.Plait());
+        Painted("checker", Paint.Checker());
+        Pixels("straw", GabledThatch.StrawColumns, GabledThatch.StrawRows, Enumerable.Range(0, GabledThatch.StrawColumns * GabledThatch.StrawRows).Select(i => Straw.Colour(i % GabledThatch.StrawColumns, i / GabledThatch.StrawColumns)).ToArray());
+        if (palette != null) Pixels("palette", 64, 64, Enumerable.Range(0, 64 * 64).Select(i => i < palette.Count ? palette[i] : Color.white).ToArray());
+        if (earth.colours != null) Pixels("earth", earth.columns, earth.rows, earth.colours);
+        said = paintings;
+        shades = new Shades();
     }
 
     static void Write(string folder, List<Thing> things, Scene scene = null, object seen = null)
@@ -201,30 +317,26 @@ public static class Program
             }
             said.Add(new { what = "ground", frontage = 0f, depth = 0f, door = "", lo = new float[3], hi = new float[3], triangles = scene.Plains.Sum(p => p.triangles.Count / 3), skins });
         }
-        var paintings = new Dictionary<string, object>();
-        void Painted(string name, Texture2D p) => Pixels(name, p.width, p.height, p.pixels);
-        void Pixels(string name, int width, int height, Color[] pixels)
-        {
-            using var file = new BinaryWriter(File.Create(Path.Combine(folder, name + ".rgb")));
-            foreach (var c in pixels)
-                foreach (float f in new[] { c.r, c.g, c.b }) file.Write((byte)Mathf.RoundToInt(Mathf.Clamp01(f) * 255f));
-            paintings[name] = new { file = name + ".rgb", width, height };
-        }
-        Painted("plait", Paint.Plait());
-        Painted("checker", Paint.Checker());
-        Pixels("straw", GabledThatch.StrawColumns, GabledThatch.StrawRows, Enumerable.Range(0, GabledThatch.StrawColumns * GabledThatch.StrawRows).Select(i => Straw.Colour(i % GabledThatch.StrawColumns, i / GabledThatch.StrawColumns)).ToArray());
-        var missingLook = Swatches.Missing;
+        Paintings(folder, null, default, out var paintings, out var shades);
         var facts = new
         {
             vertices = vertexAt,
             indices = indexAt,
-            indoorShades = new[] { KitMesh.NearShade, KitMesh.FarShade, KitMesh.FarthestShade },
-            missingGlow = Swatches.MissingGlow,
-            missingGloss = missingLook.gloss,
+            shades.indoorShades,
+            shades.indoorDeepest,
+            shades.indoorReach,
+            shades.hearthGlow,
+            missingGlow = shades.missingGlow,
+            missingGloss = shades.missingGloss,
             paintings,
             things = said,
             scene = seen,
         };
         File.WriteAllText(Path.Combine(folder, "kit.json"), JsonSerializer.Serialize(facts));
     }
+}
+
+static class KitDrawnSaid
+{
+    public const float DeepestSky = 0.025f, DoorReach = 1.4f, FireReach = 0.85f, LampReach = 0.75f, DoorLight = 1.8f, GlowReach = 4.5f, GlowShare = 0.6f, GlowMost = 1f;
 }

@@ -56,6 +56,11 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   `ClearedGround` (the fjord ground to 900 m, its trees off the ways and walls). `FjordTownTests`, `FjordTownKitTests`; tool
   `fjord-town <plan png> [section png]`; pictures without Unity by the kit bench's `scene`. The detail:
   `../../../../docs/building-kit.md`, "A northern timber town's kinds".
+- **The cap landing's rooms:** `City/CapHomes` (a home's floors laid and drawn, its stair) over `City/CapRoomPlan` (what stands where, each place still
+  reached), `City/CapHousehold` (who lives in each home, by its name in the plan), `City/CapThings` and `City/CapCraft` (the things, and the hand that
+  shapes them), `City/CapInside` (the inn, the lantern works), `City/CapQueenHall`. A new building of the plan needs a line in `CapHousehold.All`. `CapInsideTests` walks every
+  room on its drawn triangles; tool `cap-landing homes [md]` prints each home and what it wants; pictures by the kit bench's `rooms`. Study
+  `docs/design/studies/city-from-ground/quarters/cap/inside/`.
 - **A site ground and the fjord island** (C168, D56's step 8): `SiteGround` keeps a hand-shaped ground exact inside its
   kept bounds and blends it into an island's own ground over its blend (`Blended`, `Weight`, `ToSite`, `ToIsland`,
   `Outline`); `FjordIsland` is the fjord test ground kept so inside an island fixed from home in the cold band, its own

@@ -233,13 +233,13 @@ public static class CapLanding
         (332.6f, 254.4f, 186f, 6.5f, 4.5f, true, false, "the queen's gatekeeper's house", CottageTrade.Forester, Standing.High),
         (353.4f, 140.4f, 137f, 6.4f, 2.7f, false, true, "the net dryer's house", CottageTrade.Fisher, Standing.Middle),
         (362.8f, 149.4f, 165f, 7.6f, 2.7f, false, true, "the trap maker's house", CottageTrade.Fisher, Standing.Middle),
-        (346.4f, 133.4f, 118f, 6.2f, 4.2f, true, false, "the tide watcher's house", CottageTrade.Fisher, Standing.Middle),
+        (346.4f, 133.4f, 118f, 6.4f, 4.3f, true, false, "the tide watcher's house", CottageTrade.Fisher, Standing.Middle),
     };
 
     static readonly (float along, float side, string name)[] Huts =
     {
-        (7.4f, 1f, "the ferryman's hut"), (9f, -1f, "the digger's hut"), (12.2f, 1f, "the widow's hut"), (19.2f, 1f, "the rag picker's hut"), (20f, -1f, "the eel smoker's hut"),
-        (25.4f, -1f, "the brothers' hut"), (27.6f, 1f, "the puffball picker's hut"), (34f, 1f, "the root cutter's hut"), (33f, -1f, "the ferry girl's hut"), (39.5f, 1f, "the old digger's hut"),
+        (6.9f, 1f, "the ferryman's hut"), (9f, -1f, "the digger's hut"), (11.3f, 1f, "the widow's hut"), (19.5f, 1f, "the rag picker's hut"), (20f, -1f, "the eel smoker's hut"),
+        (25.4f, -1f, "the brothers' hut"), (27.2f, 1f, "the puffball picker's hut"), (34.4f, 1f, "the root cutter's hut"), (33f, -1f, "the ferry girl's hut"), (39.5f, 1f, "the old digger's hut"),
     };
 
     static readonly (string from, string to)[] Spans =
@@ -417,6 +417,8 @@ public static class CapLanding
         Join("the mill lane", CapWay.Lane, 1.4f, SettlementSums.Curve(new[] { On("the market cap", 136f), V(252.4f, 209f), V(250.6f, 220f), V(253f, 233f), V(259f, 244f), V(264f, 250f) }, 5));
     }
 
+    static float Raised(float eaves) => eaves > 3.4f ? eaves + 0.25f : eaves;
+
     static void Lay(CapLandingPlan p)
     {
         foreach (var h in Houses)
@@ -425,9 +427,9 @@ public static class CapLanding
             var at = c.at + Way(h.angle) * h.off;
             var front = h.faces < -900f ? Way(h.angle + 180f) : Way(h.faces);
             float number = CapGrowth.U((int)(at.x * 9f), (int)(at.y * 9f), 8202);
-            Build(p, CapLandingKit.CapHouse, at, front, h.wide, 6.3f + 0.5f * number, h.eaves, (h.eaves > 3.4f ? 2f : 1.75f) + 0.5f * number, h.balcony, h.flue, CityLooks.CapSkin, h.name, "home", true, h.trade, h.standing);
+            Build(p, CapLandingKit.CapHouse, at, front, h.wide, 6.3f + 0.5f * number, Raised(h.eaves), (h.eaves > 3.4f ? 2f : 1.75f) + 0.5f * number, h.balcony, h.flue, CityLooks.CapSkin, h.name, "home", true, h.trade, h.standing);
         }
-        foreach (var h in StreetHouses) Build(p, CapLandingKit.CapHouse, V(h.x, h.z), Way(h.faces), h.wide, 6.5f, h.eaves, h.eaves > 3.4f ? 2.2f : 1.9f, h.balcony, h.flue, CityLooks.CapSkin, h.name, "home", true, h.trade, h.standing);
+        foreach (var h in StreetHouses) Build(p, CapLandingKit.CapHouse, V(h.x, h.z), Way(h.faces), h.wide, 6.5f, Raised(h.eaves), h.eaves > 3.4f ? 2.2f : 1.9f, h.balcony, h.flue, CityLooks.CapSkin, h.name, "home", true, h.trade, h.standing);
         foreach (var (along, side, name) in Huts)
         {
             var on = At(CrawlLine, along, out var way);
@@ -647,6 +649,7 @@ public static class CapLanding
 
     static float Trodden(float x, float z)
     {
+        if (Plan.OffWalls(new Vector2(x, z)) < 0.2f) return 1f;
         float market = Mathf.Clamp01((MarketReach - Vector2.Distance(new Vector2(x, z), MarketAt) + 1.5f * TestGround.Noise(x / 3f, z / 3f, 8221)) / 2f), square = Mathf.Clamp01((9f - Vector2.Distance(new Vector2(x, z), Square) + 1.5f * TestGround.Noise(x / 3f, z / 3f, 8221)) / 2.5f);
         float worn = Mathf.Max(trod.Value.Worn(x, z), 0.85f * Mathf.Max(market, square));
         var here = new Vector2(x, z);
@@ -667,7 +670,7 @@ public static class CapLanding
             for (int k = 0; k < 16; k++)
             {
                 float a = 2f * Mathf.PI * k / 16f, c = Mathf.Cos(a), s = Mathf.Sin(a);
-                float reach = round > 0f ? round : Mathf.Pow(Mathf.Pow(Mathf.Abs(c) / (b.wide * 0.5f - 1.15f), 2.5f) + Mathf.Pow(Mathf.Abs(s) / (b.deep * 0.5f - 1.15f), 2.5f), -0.4f);
+                float square = b.kit == CapLandingKit.RootHut ? 4.2f : 2.5f, reach = round > 0f ? round : Mathf.Pow(Mathf.Pow(Mathf.Abs(c) / (b.wide * 0.5f - (b.kit == CapLandingKit.RootHut ? 0.2f : 0.75f)), square) + Mathf.Pow(Mathf.Abs(s) / (b.deep * 0.5f - (b.kit == CapLandingKit.RootHut ? 0.3f : 0.8f)), square), -1f / square);
                 line[k] = b.at + b.Across * (c * reach) + b.front * (s * reach);
             }
             yield return (line, b.floor);
