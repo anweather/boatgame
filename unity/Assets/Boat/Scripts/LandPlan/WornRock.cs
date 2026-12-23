@@ -9,7 +9,7 @@ public sealed class WornRock
     readonly RockTree tree;
     readonly Func<Vector3, float> old;
     readonly Vector4[] flats;
-    readonly float[] back;
+    readonly float[] back, held;
 
     public WornRock(RockTree tree, Func<Vector3, float> old, float soft, float flat)
     {
@@ -20,6 +20,7 @@ public sealed class WornRock
         int n = tree.leaves.Count;
         flats = new Vector4[n];
         back = new float[n];
+        held = new float[n];
         System.Threading.Tasks.Parallel.For(0, n, l =>
         {
             int slab = Slab(tree, l);
@@ -29,6 +30,7 @@ public sealed class WornRock
             back[l] = runs * soft * 1.4f * Mathf.Max(0f, tree.kind.hard * 0.93f - tree.Hardness(tree.Bed(l))) * (0.5f + 1.1f * Seeded.Unit(tree.seed, 16630, tree.Bed(l)));
             const float e = 0.5f;
             var n0 = new Vector3(old(c + Vector3.right * e) - old(c - Vector3.right * e), old(c + Vector3.up * e) - old(c - Vector3.up * e), old(c + Vector3.forward * e) - old(c - Vector3.forward * e)).normalized;
+            held[l] = tree.uncut[l] ? 0f : Mathf.Clamp01((0.75f - n0.y) / 0.3f);
             Vector3 best = n0;
             float most = 0.55f;
             foreach (var cut in body.cuts)
@@ -40,7 +42,7 @@ public sealed class WornRock
             }
             var way = (n0 + best * 0.9f).normalized;
             var on = c - n0 * old(c);
-            float off = tree.kind.rough * (Seeded.Unit(tree.seed, 16631, slab) - 0.5f) + 0.07f * (Seeded.Unit(tree.seed, 16633, l) - 0.5f);
+            float off = tree.kind.rough * (Seeded.Unit(tree.seed, 16631, slab) - 0.5f) + 0.04f * (Seeded.Unit(tree.seed, 16633, l) - 0.5f);
             flats[l] = new Vector4(way.x, way.y, way.z, Vector3.Dot(way, on) + off);
         });
     }
@@ -53,7 +55,7 @@ public sealed class WornRock
             int up = tree.nodes[k].up;
             if (tree.nodes[up].bed != bed) break;
             tree.bodies[up].Bounds(out var lo, out var hi);
-            if ((hi - lo).magnitude > 11f + 9f * Seeded.Unit(tree.seed, 16634, up)) break;
+            if ((hi - lo).magnitude > 13f + 17f * Seeded.Unit(tree.seed, 16634, up)) break;
             k = up;
         }
         return k;
@@ -67,7 +69,7 @@ public sealed class WornRock
         int l = tree.LeafAt(p);
         var c = flats[l];
         float plane = c.x * p.x + c.y * p.y + c.z * p.z - c.w;
-        return f + flat * Mathf.Clamp(plane - f, -1.5f, 1.5f) + back[l];
+        return f + held[l] * (flat * Mathf.Clamp(plane - f, -1.5f, 1.5f) + back[l]);
     }
 
     public float Off(Vector3 p)
