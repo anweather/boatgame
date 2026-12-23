@@ -31,6 +31,12 @@ whole without it. Each town is a room of its own; each page says where its own b
 only if it is finite, inside the town and one of the known words (`page/friends.js`, `believed`). The lobby holds which town each is in, so that
 the first page can say where somebody walks. No names travel.
 
+## What is sent and drawn
+
+At 10 Mbit/s the first step comes after 2.4 to 4.8 s (four towns measured): the shapes round the start and every far shape first, the people next,
+the rest of the near shapes last (`later-*.json`). A phone is held to a budget of triangles, the nearest first (`page/draw.js`, `picks`): of 90 eyes
+counted by `count.mjs`, 87 are under 250,000 triangles, all under 111 draws and 36 MB. How fast that runs on a real phone is not known.
+
 ## A new place's page
 
 1. Its line in the list of places (`PlaceList`) and its study's `views.json` with lights, as the kit bench needs them.
