@@ -62,7 +62,7 @@ public abstract class HomesHand
 
 public static class HomesHands
 {
-    public static readonly HomesHand[] All = { new CountryBone(), new CountryChalk(), new CountryHulks(), new CountryGiant(), new CountryCone(), new CountryCliff(), new CountryCaps(), new CountryGrid() };
+    public static readonly HomesHand[] All = { new CountryBone(), new CountryChalk(), new CountryHulks(), new CountryGiant(), new CountryCone(), new CountryCliff(), new CountryCaps(), new CountryGrid(), new CountryStilt() };
 
     public static HomesHand Of(string people) => Array.Find(All, h => h.People == people);
 
