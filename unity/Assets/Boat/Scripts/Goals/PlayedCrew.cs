@@ -927,6 +927,7 @@ public sealed class PlayedCrew
         double tour = Tour(current);
         foreach (var a in board)
         {
+            if (economy.SellsItself(a)) continue;
             if (read.Add(a.id)) tally.kinds.Of(a.archetype).offered[(int)boat]++;
             if (journal.asks.Exists(x => x.id == a.id)) continue;
             int worth = a.reward.coins;

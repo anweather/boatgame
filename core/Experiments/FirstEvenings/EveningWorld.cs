@@ -34,6 +34,8 @@ public sealed class EveningWorld
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
     static string folder;
 
+    public static float roundTheCityKm;
+
     public int seed, city;
     public readonly List<Isle> isles = new();
 
@@ -43,7 +45,7 @@ public sealed class EveningWorld
     {
         if (folder != null) return folder;
         var root = IslandsKeptInTheCore.Root();
-        folder = Path.Combine(root, ".cache", "first-evenings", IslandsKeptInTheCore.FingerprintOf(root));
+        folder = Path.Combine(root, ".cache", roundTheCityKm > 0f ? "evenings-to-the-ship" : "first-evenings", IslandsKeptInTheCore.FingerprintOf(root));
         Directory.CreateDirectory(folder);
         return folder;
     }
@@ -68,7 +70,9 @@ public sealed class EveningWorld
         w.isles.Add(new Isle { key = ForestKey, centre = forest.centre, land = forest.radius, peak = forest.peak, biome = "pines", name = "the forest island" });
         var placed = IslandLayout.All(seed, IslandWorld.Current.HandMade(seed));
         var sites = WorldSites.Make(seed, placed);
-        var near = placed.Where(p => World.Distance(p.centre, World.HomeCentre) < WithinKm * 1000f).OrderBy(p => p.key).ToList();
+        bool Within(PlacedIsland p, Vector2 of, float km) => World.Distance(p.centre, of) < km * 1000f;
+        var cities = placed.Where(p => sites.GrantOf(p) == SiteGrant.City && Within(p, World.HomeCentre, WithinKm)).OrderBy(p => World.Distance(p.centre, World.HomeCentre)).Take(1).ToList();
+        var near = placed.Where(p => Within(p, World.HomeCentre, WithinKm) || cities.Exists(c => Within(p, c.centre, roundTheCityKm))).OrderBy(p => p.key).ToList();
         var made = new Isle[near.Count];
         Parallel.For(0, near.Count, k => made[k] = Made(seed, near[k], sites));
         w.isles.AddRange(made);

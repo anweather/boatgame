@@ -163,10 +163,18 @@ test('the repository: the broad files that ran the ship\'s hours of tests, none 
   for (const x of ['World/KeptDoors.cs', 'World/ChanceBook.cs', 'Land/Tow.cs', 'Boats/MastLightning.cs', 'Boats/Ramming.cs']) assert.ok(!picked(real, game + x).includes('ShipSailsTests'), x);
 });
 
+const experiments = ctx.tracked.filter((f) => f.startsWith('core/Experiments/'));
+const compiled = (f) => ctx.s.units.has(f) || ctx.s.helpers.has(f);
+
+test('the repository: an experiment\'s file that a test project compiles runs that project', () => {
+  for (const f of experiments.filter(compiled)) assert.ok(pickProjects([f], real).projects.length, f);
+  assert.deepEqual(pickProjects(['core/Experiments/PeopleInTheWind/Walker.cs'], real).projects.map((p) => p.split('/')[1]), ['Tests.Integration.Islands']);
+});
+
 test('the repository: an experiment kept in core/Experiments, which no project compiles, runs no test, its own project file too', () => {
-  const kept = ctx.tracked.filter((f) => f.startsWith('core/Experiments/'));
+  const kept = experiments.filter((f) => !compiled(f));
   assert.ok(kept.some((f) => f.endsWith('.csproj')) && kept.some((f) => f.endsWith('.cs')));
-  assert.ok(!kept.some((f) => ctx.s.units.has(f) || ctx.s.helpers.has(f)));
+  assert.ok(experiments.every((f) => !compiled(f) || f.startsWith('core/Experiments/PeopleInTheWind/')));
   assert.ok(!real.now('core/Boat.Core.sln').includes('Experiments'));
   assert.deepEqual(picked(real, ...kept), []);
   assert.deepEqual(picked(real, ...kept, game + 'Boats/Ramming.cs'), ['RamTests']);

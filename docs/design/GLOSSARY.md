@@ -1352,6 +1352,20 @@ and the sailing word follows once in brackets.
   or an include of a module above it. `node tools/work/modules.mjs` lists them; the lint fails a new one, and the old ones
   (`tools/work/modules-known.txt`) may only fall. Not the drawing distances of `Reach.cs`.
 
+**Cargo rack**
+: A frame lashed to the raft, sold once by home's stall (#1656, `RaftThings.Rack`): with it she carries 420 kg, not 150, so
+  seven logs and not two.
+
+**Piece of the ship**
+: One of the five the ship is paid for and built in (#1655, `ShipPieces`): her **keel**, her **ribs**, her **planks**, her **deck
+  and masts**, her **sails and name**. Each is paid for in order, wants a little more standing than the last, and stands on the
+  **slip** when the crew comes back. What a crew brings for a later one lies **by the slip**.
+
+**Raft shelter**
+: A low roof with a water cask, lashed to the raft, sold once by home's stall for coins and six flax (#1656,
+  `RaftThings.Shelter`): its crew can be out longer, so she crosses 14 km between landings, not 8. The rain does not reach who
+  sits in it.
+
 **Road rank**: **major road**, **minor street**, **lane**
 : A city's ways by their part (C30): the major roads (12 m, 1 in 12) join the quay, the market and the great building in a
   shape held in the head; the minor streets (8 m, 1 in 8) serve the plots; the lanes (4 m, 1 in 5) are the alleys, stairs
@@ -2801,6 +2815,11 @@ and the sailing word follows once in brackets.
   island and 123 km west of it. North to south the world is 120 km (20
   squares), an ice wall at its northern edge (W03: a towering ice cliff about 56 km north of
   home, the sea colder and a mist toward it; `IceWall`) and a sand coast at its southern (W04, not built yet).
+**Yard's quote**
+: What a great city's yard asks for the ship (#1654, `YardQuote`): the coins for the building, and a line for each good she
+  needs, saying how many the crew brings and how many the yard sells from its **store** (timber, resin and sailcloth kept
+  for ships, never out). What the crew brings comes off the sum, and the yard says how much.
+
 **Zone**
 : What a city plot is for and so where it goes (C30): waterfront, market, craft (by its trade), dwelling (by standing:
   high, middle, low), civic or sacred, store, garden or field.

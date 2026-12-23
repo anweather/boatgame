@@ -1,4 +1,4 @@
-// The great cities' themes, regions and names (C30): five cities and five different themes on every seed, the giant city always the giant's, the city of hulks wherever the ground fits it, every island in exactly one region with a share between 0 and 1, the same seed the same table, names by the loop prototype's own rule and no two alike in a world, and every city's materials its own biome's.
+// The great cities' themes, regions and names (C30): five cities and five different themes on every seed, the giant city always the giant's, the city of hulks wherever the ground of a city but the nearest fits it, the city nearest home always a kind that builds ships (#1657), every island in exactly one region with a share between 0 and 1, the same seed the same table, names by the loop prototype's own rule and no two alike in a world, and every city's materials its own biome's.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -22,6 +22,31 @@ public class CityThemesTests
         }
     }
 
+    static int NearestHome(List<PlacedIsland> placed, WorldSites ws) => placed.Where(p => ws.cityKeys.Contains(p.key)).OrderBy(p => World.Distance(p.centre, World.HomeCentre)).First().key;
+
+    [Test]
+    public void TheCityNearestHomeBuildsShipsOnSeedsOneToTwoHundred()
+    {
+        var kinds = new CityTheme[201];
+        System.Threading.Tasks.Parallel.For(1, 201, seed =>
+        {
+            var placed = IslandLayout.All(seed, IslandWorld.Current.HandMade(seed));
+            var ws = WorldSites.Make(seed, placed);
+            kinds[seed] = ws.ThemeOf(NearestHome(placed, ws));
+        });
+        for (int seed = 1; seed <= 200; seed++) Assert.IsTrue(kinds[seed].buildsShips, $"seed {seed}: the crew's ship cannot be ordered at {kinds[seed].name}");
+        TestContext.Out?.WriteLine(string.Join(", ", kinds.Skip(1).GroupBy(t => t.id).Select(g => $"{g.Key} {g.Count()}")));
+    }
+
+    [TestCase(168)]
+    [TestCase(7)]
+    public void AKindWithNoYardGoesToAFartherCityWhereItFits(int seed)
+    {
+        var (placed, ws) = World1(seed);
+        Assert.IsTrue(ws.cityKeys.Any(k => !ws.ThemeOf(k).buildsShips), "the world keeps its grid or its hulks");
+        Assert.IsTrue(ws.ThemeOf(NearestHome(placed, ws)).buildsShips);
+    }
+
     [Test]
     public void FiveCitiesFiveThemesOnSeedsOneToTwenty()
     {
@@ -36,7 +61,7 @@ public class CityThemesTests
             if (ws.giantKey >= 0) Assert.AreEqual("giant", ws.ThemeOf(ws.giantKey).id, $"seed {seed}");
             foreach (var k in ws.cityKeys)
                 if (k != ws.giantKey) Assert.AreNotEqual("giant", ws.ThemeOf(k).id, $"seed {seed}");
-            bool fits = ws.cityKeys.Any(k => k != ws.giantKey && CityThemes.Find("hulks").Fit(placed.First(p => p.key == k).recipe) >= CityThemes.HulksFitLeast);
+            bool fits = ws.cityKeys.Any(k => k != ws.giantKey && k != NearestHome(placed, ws) && CityThemes.Find("hulks").Fit(placed.First(p => p.key == k).recipe) >= CityThemes.HulksFitLeast);
             bool hulks = themes.Any(t => t.id == "hulks");
             if (fits) Assert.IsTrue(hulks, $"seed {seed}: ground fits the hulks but no city is theirs");
             if (hulks && ws.giantKey >= 0) both++;

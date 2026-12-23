@@ -435,10 +435,12 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 - **The great cities' themes, regions and plans (C30, the cities' design):** `CityThemes.All` (nine `CityTheme`s), drawn
   five a world by `WorldSites.Make` (`themes`, `ThemeOf`, `giantKey`; `CityThemes.Assign`: the giant city always the
   giant's, then the city of hulks on the city whose ground fits it best at `HulksFitLeast` (0.5) or more, then the rest by
-  greatest fit, nearer home first, no theme twice; then, on the game's own seed `WorldSites.GameSeed` (1) only,
+  greatest fit, nearer home first, no theme twice; the city nearest home is never given a kind that builds no ships (#1657: the
+  crew's ship is ordered there, so the white grid and the hulks go to a farther city, where they fit; it moved the kinds of
+  22 of seeds 1 to 200, seed 1 as it was); then, on the game's own seed `WorldSites.GameSeed` (1) only,
   `CityThemes.NearestTakes` makes the city nearest home, not the giant's or the hulks', `WorldSites.GameSeedsNearestCity`
   (bone), trading kinds with any city that held it: C67, the owner's answer "Put a bone city near the start", so seed 1's
-  Rik, 21.8 km from home, is a bone city on its downs and seed 1 has no chalk city; every other seed is as before,
+  Rik, 21.8 km from home, is a bone city on its downs and seed 1 has no chalk city; every other seed keeps what the fit gives,
   `GameSeedCityTests`). Before `Houses` leaves its spare plots open (C67), `CityLayouts.OffCliffs` takes out a house whose ground a street
   laid after it (an infill round's back lane) has banked into a cliff, the houses are filled in again (`Infill`, up to `InfillRounds` times) and a last sweep follows, and once more last in `Lay`. A street the last sweep took a house from and left with over a third of its houses of one form (C74) has one of that form's houses laid wider for another form that keeps the rule (`FormsAgain`, `Widen`: into the room beside it, standing as any plot, off a cliff, the water, the furniture, its doorway and the wall), the outermost first; only where none can is it given to the open plots (`CityOpen.Open`), and the city builds as many again on open plots by the form rule (since the sweep moved into the house rounds the last sweep takes no house from the four bone cities, so none is laid wider). A theme's fit is its biome's weight times its landform's (and, for
   the hulks, its reef's). `WorldSites.names` names every island of a world in the loop prototype's way (`CityNames.For`,
