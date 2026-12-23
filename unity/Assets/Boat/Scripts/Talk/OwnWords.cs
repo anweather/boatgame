@@ -35,9 +35,11 @@ public static class OwnWords
 
     public static string[] Byes(Person p) => Of(p).Where(l => l.bye && Speaks(l, p)).Select(l => l.words).ToArray();
 
+    public static SpokenLine First(Person p, CrewLacks lacks) => lacks == CrewLacks.Nothing || p.age == AgeBand.Child ? null : System.Array.Find(Of(p), l => l.first == lacks);
+
     public static bool May(SpokenLine l, Person p, SpokenWhen now, SpokenBook book)
     {
-        if (l.hello || l.bye || !Speaks(l, p) || !l.Fits(now)) return false;
+        if (l.hello || l.bye || l.first != CrewLacks.Nothing || !Speaks(l, p) || !l.Fits(now)) return false;
         int last = book.LastSaid(KeyOf(p, l));
         if (last == now.evening || l.once && last != SpokenBook.Never) return false;
         foreach (var d in l.done)

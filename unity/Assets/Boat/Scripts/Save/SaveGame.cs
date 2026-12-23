@@ -5,7 +5,7 @@ using UnityEngine;
 [System.Serializable]
 public class SaveGame
 {
-    public const int Version = 39;
+    public const int Version = 40;
     public const string Newer = "This save is from a newer Boat. Start Boat again to update.";
     public const string WillNotRead = "Your save could not be read";
     public const string NothingSaved = "Nothing saved yet.";
@@ -180,8 +180,8 @@ public class SaveGame
     public bool ChafeKept => version >= 32;
     public bool IceAboardKept => version >= 34;
     public bool RoguesKept => version >= 35;
-    public bool SpokenKept => version >= 36;
-    public bool ShipStoryKept => version >= 37;
+    public bool SpokenKept => version >= 38;
+    public bool ShipStoryKept => version >= 36;
 
     public int Lifted(System.Func<Vector3, Vector3> onto) => Lifted(onto, onto);
 

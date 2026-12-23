@@ -22,6 +22,7 @@ public enum TalkKind
     Heard,
     Reason,
     Own,
+    First,
 }
 
 public enum TalkSign
@@ -104,6 +105,13 @@ public static class Speech
     {
         var lines = OwnWords.Of(p);
         return new TalkLine { kind = TalkKind.Own, who = p, moment = s.Moment(now), about = index, words = index >= 0 && index < lines.Length ? OwnWords.Words(p, lines[index]) : "" };
+    }
+
+    public static TalkLine First(Person p, int index, double now, TalkSettings s)
+    {
+        var line = Own(p, index, now, s);
+        line.kind = TalkKind.First;
+        return line;
     }
 
     public static TalkLine Nod(Person p, double now, TalkSettings s) => new TalkLine { kind = TalkKind.Nod, who = p, moment = s.Moment(now), gesture = p.CityVoice.nod };
