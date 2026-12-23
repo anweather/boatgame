@@ -1,0 +1,97 @@
+A voice over the weather in dB (under 0 it is lost), still / fair / storm; -- cannot be heard at any wind. The weather: still -31.4 dB, fair -29.3 dB, storm -19.5 dB
+  heard to, still: a voice 20.9 m, along a deck 31.0 m, the horn 174 m
+  heard to, fair: a voice 20.1 m, along a deck 29.4 m, the horn 163 m
+  heard to, storm: a voice 5.7 m, along a deck 5.7 m, the horn 85 m
+
+On the ship, as it is: every place to every other
+  wheel                  chart table              1.4 m    +18 /   +16 /    +6
+  wheel                  stern room               2.9 m    +15 /   +13 /    +3
+  wheel                  waist                   12.7 m     +8 /    +6 /    -4
+  wheel                  main shrouds, the lead  11.0 m     +9 /    +7 /    -3
+  wheel                  crow's nest             14.9 m     +8 /    +6 /    -4
+  wheel                  oars, below             14.9 m     +8 /    +6 /    -4
+  wheel                  cabin                   22.4 m     -5 /    -7 /   -17
+  wheel                  bow                     23.9 m    -14 /   -16 /   -25
+  chart table            stern room               3.1 m    +14 /   +12 /    +3
+  chart table            waist                   12.2 m     +9 /    +6 /    -3
+  chart table            main shrouds, the lead  10.9 m     +9 /    +7 /    -3
+  chart table            crow's nest             14.5 m     +8 /    +6 /    -4
+  chart table            oars, below             14.5 m     +8 /    +6 /    -4
+  chart table            cabin                   22.0 m     -4 /    -6 /   -15
+  chart table            bow                     23.4 m    -10 /   -12 /   -22
+  stern room             waist                   11.8 m     +9 /    +7 /    -3
+  stern room             main shrouds, the lead  10.0 m     +9 /    +7 /    -2
+  stern room             crow's nest             16.1 m     +7 /    +5 /    -5
+  stern room             oars, below             13.6 m     +8 /    +6 /    -4
+  stern room             cabin                   21.6 m     -2 /    -4 /   -14
+  stern room             bow                     23.3 m    -10 /   -12 /   -22
+  waist                  main shrouds, the lead   4.1 m    +13 /   +11 /    +1
+  waist                  crow's nest             11.0 m     +9 /    +7 /    -3
+  waist                  oars, below              2.8 m    +15 /   +13 /    +3
+  waist                  cabin                    9.9 m     +9 /    +7 /    -2
+  waist                  bow                     11.7 m     +9 /    +7 /    -3
+  main shrouds, the lead crow's nest             11.6 m     +9 /    +7 /    -3
+  main shrouds, the lead oars, below              5.3 m    +12 /   +10 /     0
+  main shrouds, the lead cabin                   12.4 m     +8 /    +6 /    -3
+  main shrouds, the lead bow                     14.1 m     +8 /    +6 /    -4
+  crow's nest            oars, below             13.3 m     +8 /    +6 /    -4
+  crow's nest            cabin                   14.8 m     +8 /    +6 /    -4
+  crow's nest            bow                     14.4 m     +8 /    +6 /    -4
+  oars, below            cabin                    8.5 m    +10 /    +8 /    -2
+  oars, below            bow                     10.7 m     +9 /    +7 /    -3
+  cabin                  bow                      2.7 m    +15 /   +13 /    +3
+
+On the ship, a voice carrying to 40 m along the open deck: every place to every other
+  wheel                  chart table              1.4 m    +18 /   +16 /    +6
+  wheel                  waist                   12.7 m     +8 /    +6 /    -4
+  wheel                  main shrouds, the lead  11.0 m     +9 /    +7 /    -3
+  wheel                  crow's nest             14.9 m     +8 /    +6 /    -4
+  wheel                  bow                     23.9 m     +6 /    +4 /    -6
+  chart table            waist                   12.2 m     +9 /    +6 /    -3
+  chart table            main shrouds, the lead  10.9 m     +9 /    +7 /    -3
+  chart table            crow's nest             14.5 m     +8 /    +6 /    -4
+  chart table            bow                     23.4 m     +6 /    +4 /    -6
+  waist                  main shrouds, the lead   4.1 m    +13 /   +11 /    +1
+  waist                  crow's nest             11.0 m     +9 /    +7 /    -3
+  waist                  bow                     11.7 m     +9 /    +7 /    -3
+  main shrouds, the lead crow's nest             11.6 m     +9 /    +7 /    -3
+  main shrouds, the lead bow                     14.1 m     +8 /    +6 /    -4
+  crow's nest            bow                     14.4 m     +8 /    +6 /    -4
+
+Beyond the ship (the same on and off)              voice                 the horn
+  raft: tiller to the oar place      1.9 m    +17 /   +15 /    +5     +19 /   +17 /    +8
+  raft: tiller to the bow            4.6 m    +13 /   +11 /    +1     +19 /   +17 /    +8
+  two rafts 5 m apart                5.0 m    +12 /   +10 /    +1     +19 /   +17 /    +8
+  two rafts 15 m apart              15.0 m     +8 /    +6 /    -4     +19 /   +17 /    +7
+  two rafts 30 m apart              30.0 m     -- /    -- /    --     +19 /   +17 /    +7
+  two rafts 60 m apart              60.0 m     -- /    -- /    --     +16 /   +14 /    +4
+  deck to a swimmer 10 m off        10.0 m     +9 /    +7 /    -3     +19 /   +17 /    +8
+  deck to a swimmer 25 m off        25.0 m    -26 /   -28 /   -38     +19 /   +17 /    +7
+  beach to a boat 20 m off          20.0 m     +2 /     0 /   -10     +19 /   +17 /    +7
+  beach to a boat 40 m off          40.0 m     -- /    -- /    --     +18 /   +16 /    +6
+  beach to a boat 100 m off        100.0 m     -- /    -- /    --     +10 /    +8 /    -2
+  beach to a boat 200 m off        200.0 m     -- /    -- /    --      -2 /    -4 /   -14
+
+The bow to the wheel, 23.9 m, by how far a voice fades out
+  26 m:   -14 /   -16 /   -25   at 12 m in a storm    -3, heard in a storm to 5.7 m
+  30 m:     0 /    -2 /   -12   at 12 m in a storm    -3, heard in a storm to 5.7 m
+  32 m:    +3 /     0 /    -9   at 12 m in a storm    -3, heard in a storm to 5.7 m
+  34 m:    +4 /    +2 /    -8   at 12 m in a storm    -3, heard in a storm to 5.7 m
+  36 m:    +5 /    +3 /    -7   at 12 m in a storm    -3, heard in a storm to 5.7 m
+  38 m:    +6 /    +3 /    -6   at 12 m in a storm    -3, heard in a storm to 5.7 m
+  40 m:    +6 /    +4 /    -6   at 12 m in a storm    -3, heard in a storm to 5.7 m
+  45 m:    +6 /    +4 /    -6   at 12 m in a storm    -3, heard in a storm to 5.7 m
+  50 m:    +6 /    +4 /    -6   at 12 m in a storm    -3, heard in a storm to 5.7 m
+  60 m:    +6 /    +4 /    -6   at 12 m in a storm    -3, heard in a storm to 5.7 m
+The horn kept in the bow:   +19 /   +17 /    +7; a speaking tube (a voice as if at its mouth, 1 m):   +19 /   +17 /    +8
+  1 passing it on, 11.9 m each:    +9 /    +7 /    -3
+  2 passing it on, 8.0 m each:   +10 /    +8 /    -2
+  3 passing it on, 6.0 m each:   +12 /   +10 /     0
+  4 passing it on, 4.8 m each:   +13 /   +11 /    +1
+  5 passing it on, 4.0 m each:   +13 /   +11 /    +2
+
+Seen from the wheel, the share of the bow's width (3.2 m) a sailor may stand at and be seen, and the arm on the screen
+  sails furled: the head 35%, a raised hand 35%; from the wheel deck's side rail (2.4 m out) the raised hand 71%
+  half sail   : the head 35%, a raised hand 35%; from the wheel deck's side rail (2.4 m out) the raised hand 71%
+  full sail   : the head 0%, a raised hand 0%; from the wheel deck's side rail (2.4 m out) the raised hand 0%
+  a raised arm at 24 m is 27 pixels tall of 1080, at 12 m 53

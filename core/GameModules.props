@@ -646,6 +646,7 @@
     <GameModuleFile Include="$(Game)BoatPlan/BoatWeight.cs"                              Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/BoatWorkbenchPlan.cs"                       Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/CrewKeys.cs"                                Module="boatplan" />
+    <GameModuleFile Include="$(Game)BoatPlan/DeckVoice.cs"                               Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Fin.cs"                                     Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Grip.cs"                                    Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Grips.cs"                                   Module="boatplan" />
@@ -662,6 +663,7 @@
     <GameModuleFile Include="$(Game)BoatPlan/ShipPlan.cs"                                Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/Stowage.cs"                                 Module="boatplan" />
     <GameModuleFile Include="$(Game)BoatPlan/StrainSign.cs"                              Module="boatplan" />
+    <GameModuleFile Include="$(Game)Land/BeachFire.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/BuildingPatches.cs"                             Module="land" />
     <GameModuleFile Include="$(Game)Land/CanoeBuild.cs"                                  Module="land" />
     <GameModuleFile Include="$(Game)Land/CastawayPlaces.cs"                              Module="land" />
@@ -827,6 +829,7 @@
     <GameModuleFile Include="$(Game)Play/HelmSums.cs"                                    Module="player" />
     <GameModuleFile Include="$(Game)Play/HelpUp.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/Hurry.cs"                                       Module="player" />
+    <GameModuleFile Include="$(Game)Play/HurryAshore.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/HurryDangers.cs"                                Module="player" />
     <GameModuleFile Include="$(Game)Play/HurryLines.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/HurryWatch.cs"                                  Module="player" />

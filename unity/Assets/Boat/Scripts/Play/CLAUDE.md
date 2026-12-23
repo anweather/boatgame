@@ -331,6 +331,10 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   the boat in real time: the oars about 1 m/s hurried and at once, 3 as before); `make/net.mjs <folder> 160 local hands`
   logs how fast the joiner's hands go (not yet seated at 4 times: see B220's log). `node tools/measure/play/hurry.mjs` (Play mode), `node tools/measure/play/seated.mjs [--film <folder>]` (the view's motion kneeling, sitting and sitting hurried, against the deck's) and `node tools/make/net.mjs <folder> 90 local hurry`.
 
+- **A mate waiting ashore (#1662, `HurryAshore`, `-hurry-ashore`, off; plain rules only, `Hurrying` does not read it yet):** a mate
+  who sits on a beach counts as one who sits aboard, and the passage keeps the open sea's top until land is 1 km off
+  (`core/Tests.Player/HurryAshoreTests`).
+
 - **Down at the sand** (B216, `SailorSand`, a part of `Sailor`): crouched or sitting looking down at sand, the
   sticks move the hands over it instead of the feet and the eyes, and the hands dig, carry, pour, push and pat it:
   `../Land/CLAUDE.md`, "Hands in the sand". A scripted run moves the right hand with `TestAim` (the look's degrees).
