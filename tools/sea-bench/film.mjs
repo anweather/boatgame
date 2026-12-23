@@ -1,8 +1,8 @@
 // A film from a raft's deck, drawn without Unity by the sea bench's own passes: the sky at keys along a day (each a whole sky of the sky bench: clouds kept over many frames, probe, haze, shadows) laid one into the next, and the sea, its waves and the raft drawn anew each frame at its own moment. `node film.mjs <plan.json> <folder> keys|frames <part> <parts>`: plan { width, height, seed, x, z, yaw, pitch, fov, weather, looks, more, sets, cloudFrames, keys: [{ world, hour }], frames: [{ world, key }] }, key a number between two of the keys.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { behindOf, compiled, spvOf } from './bench.mjs';
-import { drawn, seasMade } from './moments.mjs';
+import { FaceSide } from './lib.mjs';
+import { drawn, seasMade, skiesBehind } from './moments.mjs';
 import { inputs as skyInputs, tools } from '../sky-bench/bench.mjs';
 import { linearToRgb, png } from '../sky-bench/lib.mjs';
 
@@ -19,17 +19,20 @@ const keyJson = (i) => join(folder, 'keys', `${i}.json`);
 if (what === 'keys') {
   mkdirSync(join(folder, 'keys'), { recursive: true });
   const todo = mine(plan.keys).filter((k) => !existsSync(keyJson(k.i)));
-  for (const k of todo) {
-    const began = Date.now(), skyFolder = skyOf(k), into = join(folder, `k${k.i}`);
-    seaMany([{ into, sky: skyFolder, world: k.world, hour: k.hour }], `k${part}`);
-    const sky = JSON.parse(readFileSync(join(skyFolder, 'inputs.json'), 'utf8')), sea = JSON.parse(readFileSync(join(into, 'sea.json'), 'utf8'));
-    const reflects = compiled(t, sky.keyword);
-    const v = { ...plan, frames: plan.cloudFrames, sets: plan.sets };
-    const b = behindOf(t, reflects, spvOf(sky.keyword), v, sky, sea, skyFolder, join(folder, `run${part}`));
-    const { textures, ...rest } = sky;
-    writeFileSync(keyJson(k.i), JSON.stringify({ folder: b.folder, globals: b.globals, skyFolder, keyword: sky.keyword }));
-    rmSync(into, { recursive: true, force: true });
-    console.log(`key ${k.i} hour ${k.hour.toFixed(3)} in ${((Date.now() - began) / 1000).toFixed(1)} s`);
+  const batch = plan.batch ?? 12;
+  for (let at = 0; at < todo.length; at += batch) {
+    const began = Date.now(), some = todo.slice(at, at + batch).map((k) => ({ ...k, sky: skyOf(k), into: join(folder, `k${k.i}`) }));
+    seaMany(some, `k${part}`);
+    const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
+    const moments = some.map((k) => ({ skyFolder: k.sky, sky: read(join(k.sky, 'inputs.json')), sea: read(join(k.into, 'sea.json')) }));
+    skiesBehind(t, { ...plan, frames: plan.cloudFrames, faceSide: FaceSide }, join(folder, `run${part}`), moments).forEach((b, n) => {
+      const k = some[n], kept = join(folder, 'keys', `${k.i}`);
+      mkdirSync(kept, { recursive: true });
+      for (const [name, file] of [['behind', 'sky.f32'], ['probe', 'probe.f32'], ['shadows', 'shadow.f32']]) writeFileSync(join(kept, file), b.pictures[name]);
+      writeFileSync(keyJson(k.i), JSON.stringify({ folder: kept, globals: b.globals, skyFolder: k.sky, keyword: moments[n].sky.keyword }));
+      rmSync(k.into, { recursive: true, force: true });
+    });
+    console.log(`keys ${some[0].i} to ${some.at(-1).i} in ${((Date.now() - began) / 1000).toFixed(1)} s`);
   }
 } else {
   const png0 = (i) => join(folder, 'frames', `${String(i).padStart(5, '0')}.png`);

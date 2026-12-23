@@ -82,7 +82,7 @@ float3 JustOverTheLine(float way, float rise)
     return normalize(float3(cos(way), rise - HorizonDip(EyeOver(_SeaLevel)), sin(way)));
 }
 static const float LowSunBody = 0.35;
-static const float SunWayFarthest = 60000.0;
+static const float SunWayFarthest = 60000.0, SunSetsWide = 0.0285;
 static const float MarchEnds = 0.01;
 static const int EmptyBeforeStriding = 4;
 static const float EmptyStride = 3.0;
@@ -449,7 +449,7 @@ float3 Atmosphere(float3 d, float3 sun)
     return Atmosphere(d, sun, _SunDisc);
 }
 
-static const float SunSetsWide = 0.0285, SunLastSeen = 0.012;
+static const float SunLastSeen = 0.012;
 
 float3 SunThroughAir(float r, float sunUp)
 {
@@ -685,6 +685,16 @@ float DeckAlong(float3 d, out float under, out float near, out float beyond)
     return shaded / all * fade;
 }
 
+static const float RegionTexel = 937.5;
+
+float DeckAcrossTheDisc(float2 xz, float wide)
+{
+    float mip = clamp(log2(max(wide / RegionTexel, 1.0)), 1.0, 5.0);
+    if (mip <= 1.0) return DeckAt(xz);
+    float2 uv = (xz - _CloudRegionRect.xy) * _CloudRegionRect.z;
+    return DeckOf(RegionAt(xz, mip), lerp(SAMPLE_TEXTURE2D_LOD(_CloudRegion2, sampler_CloudRegion2, saturate(uv), mip - 1.0), Region2(xz), RegionBeyond(uv)));
+}
+
 float DeckTowardSun(float3 sun)
 {
     float level = length(sun.xz);
@@ -695,7 +705,7 @@ float DeckTowardSun(float3 sun)
     [unroll] for (int k = 0; k < 3; k++)
     {
         float t = clamp((_CloudBase + 1000.0 * k - _WorldSpaceCameraPos.y) / rise, 0.0, SunWayFarthest);
-        deck += DeckAt(_WorldSpaceCameraPos.xz + way * t);
+        deck += DeckAcrossTheDisc(_WorldSpaceCameraPos.xz + way * t, t * SunSetsWide / rise);
     }
     return deck / 3.0;
 }
