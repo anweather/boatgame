@@ -2,6 +2,7 @@
 #ifndef SKY_BENCH_BLIT
 #define SKY_BENCH_BLIT
 
+#define UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input)
 #define SAMPLE_TEXTURE2D_X(tex, smp, uv) tex.SampleLevel(smp, uv, 0)
 
 Texture2D _BlitTexture;

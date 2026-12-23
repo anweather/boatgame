@@ -1,0 +1,14 @@
+167 islands of three worlds. Sharks 67: 0 ever strike (nearest prey 145 m off at best, median 280 m; it looks within 30 m). Jack packs, the same test: 247 of 247 strike.
+With the shark's home moved 25 m outside its island's nearest bait school (67 sharks have one): fin up 25% of the time (least 13%, most 41%), shown 7.5 times in ten minutes, longest wait in an hour 89 s (worst 155 s).
+
+The fin stands 0.56 m out of the water over a shark 3.5 m long whose axis is 0.45 m down. Eyes over the water: raft 1.92 m, ship's wheel 6.72 m. The share of the time at least 3 px of the fin's height shows on a 1080 line screen, the mean height then, and the longest time hidden, over 4 ways and 4 minutes each:
+light   30 m (sea 0.9 m) | raft: 100% at 17.2 px, hidden 0.0 s | ship: 100% at 17.3 px, hidden 0.0 s | raft, the shark kept level instead of riding the waves: 99% at 17.9 px, hidden 1.2 s
+light   60 m (sea 0.9 m) | raft: 100% at 8.3 px, hidden 0.4 s | ship: 100% at 8.7 px, hidden 0.0 s | raft, the shark kept level instead of riding the waves: 95% at 8.9 px, hidden 1.6 s
+light  100 m (sea 0.9 m) | raft: 95% at 4.8 px, hidden 2.0 s | ship: 100% at 5.2 px, hidden 0.4 s | raft, the shark kept level instead of riding the waves: 78% at 5.6 px, hidden 3.6 s
+fresh   30 m (sea 1.2 m) | raft: 99% at 16.4 px, hidden 1.6 s | ship: 100% at 17.3 px, hidden 0.0 s | raft, the shark kept level instead of riding the waves: 93% at 18.8 px, hidden 2.0 s
+fresh   60 m (sea 1.2 m) | raft: 92% at 7.7 px, hidden 2.4 s | ship: 100% at 8.6 px, hidden 0.8 s | raft, the shark kept level instead of riding the waves: 83% at 9.1 px, hidden 4.4 s
+fresh  100 m (sea 1.2 m) | raft: 69% at 4.6 px, hidden 5.6 s | ship: 97% at 5.0 px, hidden 1.6 s | raft, the shark kept level instead of riding the waves: 59% at 5.7 px, hidden 6.4 s
+strong  30 m (sea 2.1 m) | raft: 90% at 16.1 px, hidden 2.4 s | ship: 100% at 17.2 px, hidden 0.4 s | raft, the shark kept level instead of riding the waves: 78% at 23.3 px, hidden 3.6 s
+strong  60 m (sea 2.1 m) | raft: 70% at 7.6 px, hidden 5.6 s | ship: 97% at 8.5 px, hidden 2.0 s | raft, the shark kept level instead of riding the waves: 59% at 10.6 px, hidden 12.4 s
+strong 100 m (sea 2.1 m) | raft: 46% at 4.7 px, hidden 19.2 s | ship: 87% at 5.0 px, hidden 3.2 s | raft, the shark kept level instead of riding the waves: 37% at 6.8 px, hidden 18.4 s
+A splash 2 m high at the strike: 62, 31 and 19 px. The fin's base is 0.9 m: 17, 8 and 5 px across at the water. A shark lurking goes 1.65 m/s; a crest 13, 26 and 48 m long goes 4.5, 6.4 and 8.7 m/s.

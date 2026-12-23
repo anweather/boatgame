@@ -4,7 +4,7 @@
 
 - **Is:** `Boat.Chart` (R18): the crew's chart as plain sums. Not the chart drawn in the hand (`Play/ChartSheet.cs`, `Play/Shaders/ChartSheet.shader`, the player's).
 - **Faces:** none filled by the game. **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.Goals` (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
-- **Shaders:** none. **Tests:** `core/Tests.Chart/` (`ChartTests`, `GrownHomeChartTests`), its Unity tests in `Tests/`, its own test assembly `Boat.Chart.Tests` (R26): `BoatPaceTests`. **Scene part:** none.
+- **Shaders:** none. **Tests:** `core/Tests.Chart/` (`ChartTests`, `GrownHomeChartTests`, `BoatPaceTests`, the Editor's too until #1548); none in Unity. **Scene part:** none.
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`; `dotnet run --project core/Islands -c Release -- chart` for the chart's pictures. The rest of this file is its detail and its gotchas.
 
 Plain C# built in the core (`core/World/World.csproj` takes every file here), tested in `core/Tests.Chart/ChartTests.cs`,
@@ -133,7 +133,7 @@ an island seen from afar drawn nameless; a wide sheet, 4 by 3, held in both hand
 - **Shown on the Mac (H11):** taken by hand from the ship's lectern; carried with the raft from 60 m off the village
   to off the forest island, held, 14 islands to 15, two redraws (5.7 km to 11.3 to 22.7 km across), each inked over the
   last; the whole chart unlocked and drawn on the worker; `CrewChart.Update` and `ChartSheet.Update` 0.01 ms a frame
-  each in the Editor. Two players (`make/net.mjs <folder> 80 local chart`, `Net/NetChartTest`): both took it up by hand,
+  each in the Editor. Two players (`make/net.mjs <folder> 80 local chart`, `Net/Runs/NetChartTest`): both took it up by hand,
   the same chart's text at 58 of 65 moments (the rest within a send), each seeing the other hold it at all 54 moments
   both held it. `node tools/measure/play/chart.mjs <folder>` films it.
 

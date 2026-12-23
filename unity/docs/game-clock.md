@@ -88,7 +88,7 @@ minutes) of the last one's start: about six an hour when a sign is on all the wh
 `Seen` (5 s) at the least; then on each whole `Tick` (5 s) of the world's time it is drawn from the seed, the
 kind, the place and the tick (`Seeded.Chance`) against its kind's odds for its sign now (`ChanceRule`: lightning
 1 in 6 a minute of glow at the tallest mast, more the stronger; a frayed line 1 in 4 a minute at three quarters
-of its strength, none under half; a big sea 1 in 15 a minute in a great storm; a bite 1 in 3 a twitch, one draw
+of its strength, none under half; a freak wave 1 in 2 in a great storm, one draw 15 s before its peak (B490); a bite 1 in 3 a twitch, one draw
 after 6 s). The sign gone, it passes. Every machine settles it the same at the same tick from the moment's start
 alone (`Took`); the save keeps it (`SaveGame.chance`, version 19) and a load draws none of its ticks again
 (`Load`). `ChanceTests` in the core. In play the four kinds begin them: lightning on the mast (`MastLightning`,

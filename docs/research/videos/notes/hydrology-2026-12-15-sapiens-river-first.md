@@ -15,6 +15,7 @@ Two short videos on the same question: how to make rivers from numbers that alwa
   for their size, from channels no note has read. Sapiens says the method; Davismk3 shows the result in play
   (its transcript is mostly a fly-over, so the two together make one reading). Also seen: Artifexian's "How To River"
   (178k, worldbuilding science, a good later `world` run).
+- **Tags:** streams
 
 ## What it teaches
 

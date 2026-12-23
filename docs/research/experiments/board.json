@@ -8,7 +8,10 @@
   "status": "done",
   "verdict": "Don't",
   "result": "Almost no mid-size waves are missing in a gale (0.5% of the slope). A side finding: the small waves just under 3.5 m are twice as steep as the big ones above, so a gale's backs may lack chop for that reason; a fourth small-wave layer doubles the broken water in sketches, which only Unity can judge.",
-  "path": "docs/research/experiments/1102-mid-waves/README.md"
+  "path": "docs/research/experiments/1102-mid-waves/README.md",
+  "tags": [
+   "waves"
+  ]
  },
  {
   "issue": 1103,
@@ -19,7 +22,10 @@
   "status": "done",
   "verdict": "Don't",
   "result": "The oceanographers' curve gives the same sets, lulls, crests and foam as ours at the same height; it only adds a little more short chop, which our own settings already reach.",
-  "path": "docs/research/experiments/1103-jonswap/README.md"
+  "path": "docs/research/experiments/1103-jonswap/README.md",
+  "tags": [
+   "waves"
+  ]
  },
  {
   "issue": 1104,
@@ -30,7 +36,10 @@
   "status": "needs-unity",
   "verdict": "Take it",
   "result": "A 6 m log felt at three points pitches with the swell (0.98 match) and rides the waves' motion, for 20 against 11 microseconds a step. Found on the way: the sea's water drifts slightly backward against the swell, so floating things creep up-swell (filed as a fault, #1129). Next: into the game's flotsam in Unity.",
-  "path": "docs/research/experiments/1104-sampled-logs/README.md"
+  "path": "docs/research/experiments/1104-sampled-logs/README.md",
+  "tags": [
+   "things-adrift"
+  ]
  },
  {
   "issue": 1105,
@@ -41,7 +50,10 @@
   "status": "needs-unity",
   "verdict": "Needs Unity to tell",
   "result": "A cheap float with a roll spring is under a pixel off past about 1.1 km for the ship, and costs 1.5% of the full model for ten ships. But the full model may be cheap enough already in the game; measure ten ships on a build first. Found on the way: hulls creep forward with no sail or oars, the ship about 1 m/s (filed as a fault, #1130).",
-  "path": "docs/research/experiments/1105-far-float/README.md"
+  "path": "docs/research/experiments/1105-far-float/README.md",
+  "tags": [
+   "far-float"
+  ]
  },
  {
   "issue": 1106,
@@ -49,10 +61,13 @@
   "question": "would a small table of the sky's colour (Hillaire's sky-view table) look the same as our per-pixel march of the air and cost much less?",
   "where": "outside",
   "batch": "sky",
-  "status": "needs-unity",
+  "status": "answered",
   "verdict": "Take it",
-  "result": "A small 192 by 108 sky table matches our per-pixel sky to within 2 of 255 near the horizon at every light, with 89 times fewer sums a frame. Next: Unity builds it and times the sky both ways.",
-  "path": "docs/research/experiments/1106-sky-table/README.md"
+  "result": "In Unity too: the sky from a small table matches the full march within 3 of 255 in nine views and gives 5-8% more frames at 1440p. Being made the default.",
+  "path": "docs/research/experiments/1106-sky-table/README.md",
+  "tags": [
+   "sky-colour"
+  ]
  },
  {
   "issue": 1107,
@@ -63,7 +78,10 @@
   "status": "needs-unity",
   "verdict": "Needs Unity to tell",
   "result": "Real air turns a hill 10 km off blue first (game 115,136,137 against real 101,136,175); ours only goes pale. Worth trying in Unity beside photos of the home island at golden hour.",
-  "path": "docs/research/experiments/1107-haze-by-distance/README.md"
+  "path": "docs/research/experiments/1107-haze-by-distance/README.md",
+  "tags": [
+   "haze"
+  ]
  },
  {
   "issue": 1108,
@@ -74,7 +92,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "cloud-light"
+  ]
  },
  {
   "issue": 1109,
@@ -85,7 +106,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "cloud-light"
+  ]
  },
  {
   "issue": 1110,
@@ -96,7 +120,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "rain"
+  ]
  },
  {
   "issue": 1111,
@@ -107,7 +134,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "rain"
+  ]
  },
  {
   "issue": 1112,
@@ -118,7 +148,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "rain-on-sea"
+  ]
  },
  {
   "issue": 1113,
@@ -129,7 +162,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "tone-curve"
+  ]
  },
  {
   "issue": 1114,
@@ -140,7 +176,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "shade-and-bounce"
+  ]
  },
  {
   "issue": 1115,
@@ -151,7 +190,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "smoke"
+  ]
  },
  {
   "issue": 1116,
@@ -162,7 +204,10 @@
   "status": "done",
   "verdict": "Don't",
   "result": "Real high islands (Moorea, Kauai) are rougher on steep faces, not smoother, and fading the bumps there showed our landform's smooth creases. It also cost up to 94% more time.",
-  "path": "docs/research/experiments/1116-slope-faded-bumps/README.md"
+  "path": "docs/research/experiments/1116-slope-faded-bumps/README.md",
+  "tags": [
+   "ridges-and-valleys"
+  ]
  },
  {
   "issue": 1117,
@@ -173,7 +218,10 @@
   "status": "needs-unity",
   "verdict": "Needs Unity to tell",
   "result": "Worth it. Ridges grown from the summit give dome and ridge islands branching spurs and valleys, doubling how varied the slopes are (nearer Moorea and Kauai), and streams follow the valleys and join. 7 to 155 ms an island. Still a few straight trunks near the summit. Next: a finer grid, then look from the boat in Unity.",
-  "path": "docs/research/experiments/1117-branching-ridges/README.md"
+  "path": "docs/research/experiments/1117-branching-ridges/README.md",
+  "tags": [
+   "ridges-and-valleys"
+  ]
  },
  {
   "issue": 1118,
@@ -184,7 +232,10 @@
   "status": "done",
   "verdict": "Don't, on today's ground",
   "result": "On today's smooth islands, streams sized by what they drain come out as a few short parallel gullies that hardly join. Take it together with the branching ridges, whose valleys make them branch.",
-  "path": "docs/research/experiments/1118-stream-network/README.md"
+  "path": "docs/research/experiments/1118-stream-network/README.md",
+  "tags": [
+   "streams"
+  ]
  },
  {
   "issue": 1119,
@@ -195,7 +246,10 @@
   "status": "needs-unity",
   "verdict": "Take it",
   "result": "Small and cheap (0.2 ms): 3 of 10 wet high islands get a hill lake, flat, filled to its lip with a stream leaving, mostly on mesa tops. Lakes must be laid before the island's sites and paths. Next: one mesa-top lake seen from its shore and the sea in Unity.",
-  "path": "docs/research/experiments/1119-hill-lakes/README.md"
+  "path": "docs/research/experiments/1119-hill-lakes/README.md",
+  "tags": [
+   "lakes"
+  ]
  },
  {
   "issue": 1120,
@@ -206,7 +260,10 @@
   "status": "needs-unity",
   "verdict": "Take it",
   "result": "Handed only a ground and a seed, a rules-based maker laid villages where every door is reached from the landing (14/14 on three made islands and the fjord) with no cut deeper than the hand-made village's. It's plainer than the hand village: stiff meadows, a landing up the bank. Next: lay one in Unity and walk it.",
-  "path": "docs/research/experiments/1120-village-maker/README.md"
+  "path": "docs/research/experiments/1120-village-maker/README.md",
+  "tags": [
+   "village-layout"
+  ]
  },
  {
   "issue": 1121,
@@ -217,7 +274,10 @@
   "status": "needs-unity",
   "verdict": "Take it",
   "result": "For bending rows: square houses leave wedge gaps of 35 to 168 square metres on a curving lane; skewed and joined houses close them completely. From the lane the skew doesn't show up to 5 to 12 degrees. Next: build rows in Unity and walk them.",
-  "path": "docs/research/experiments/1121-skewed-footprints/README.md"
+  "path": "docs/research/experiments/1121-skewed-footprints/README.md",
+  "tags": [
+   "village-layout"
+  ]
  },
  {
   "issue": 1122,
@@ -228,7 +288,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "leaves-light"
+  ]
  },
  {
   "issue": 1123,
@@ -239,7 +302,10 @@
   "status": "needs-unity",
   "verdict": "Needs Unity to tell",
   "result": "Tinting plants by wet or dry ground gives a clear difference in colour sums, but a low sun's light differs far more than the tint, and the salt greying makes one plant read as another. Needs a look in Unity at three times of day.",
-  "path": "docs/research/experiments/1123-plant-green/README.md"
+  "path": "docs/research/experiments/1123-plant-green/README.md",
+  "tags": [
+   "plant-colour"
+  ]
  },
  {
   "issue": 1124,
@@ -250,7 +316,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "the-song"
+  ]
  },
  {
   "issue": 1125,
@@ -261,7 +330,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "discovery"
+  ]
  },
  {
   "issue": 1126,
@@ -272,7 +344,10 @@
   "status": "needs-unity",
   "verdict": "Take it",
   "result": "The seed's scattered stars fail as a compass: no star rises in the east or sets in the west most nights at home, and a gap of 190 degrees has none. Sixteen placed star figures fix most of it. Needs your call on the far latitudes, then Unity.",
-  "path": "docs/research/experiments/1126-stars-to-steer-by/README.md"
+  "path": "docs/research/experiments/1126-stars-to-steer-by/README.md",
+  "tags": [
+   "star-compass"
+  ]
  },
  {
   "issue": 1127,
@@ -283,7 +358,10 @@
   "status": "needs-unity",
   "verdict": "Needs Unity to tell",
   "result": "Fronds show at about 300 m and big branches at 1.2 km from a raft; at a tenth of the set amount, a 5-minute crossing 4 km downwind sees a piece 95% of the time, and sailing upwind of it finds land. It's the one land sign seen in haze all day. Needs deck pictures to see if a tiny frond reads among the waves.",
-  "path": "docs/research/experiments/1127-land-litter/README.md"
+  "path": "docs/research/experiments/1127-land-litter/README.md",
+  "tags": [
+   "land-signs"
+  ]
  },
  {
   "issue": 1128,
@@ -291,10 +369,13 @@
   "question": "which island in the world is the heaviest to make, raise and draw, and is it much heavier than the few the frame-rate bench watches?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "answered",
+  "verdict": "Don't",
+  "result": "On five seeds the three heaviest of the 97 islands near home are the ones the bench already watches: home, the nearest great city's island and the forest island. The heaviest unwatched takes 0.4 to 0.6 of their time to make.",
+  "path": "docs/research/experiments/1128-heaviest-island/README.md",
+  "tags": [
+   "frame-bench"
+  ]
  },
  {
   "issue": 1131,
@@ -302,10 +383,13 @@
   "question": "would a ring of foam where the sea meets a pile, a rock or a still hull, lifting and draining with each wave, make the waterline read, where now the sea meets them with a clean edge?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "answered",
+  "verdict": "Don't (this form); take the full pass",
+  "result": "The screen-only form draws a white collar on each dock pile, so piles read as standing in water, at no cost. But it can't ring the open water or trail with the current; the issue's pass in the wake's square is the real task.",
+  "path": "docs/research/experiments/1131-still-foam/README.md",
+  "tags": [
+   "foam-and-spray"
+  ]
  },
  {
   "issue": 1132,
@@ -316,7 +400,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "water-aboard"
+  ]
  },
  {
   "issue": 1134,
@@ -324,10 +411,13 @@
   "question": "would a luffing or let-go sail drawn as a small cloth of points (Verlet, its seams held to length) flog and swing with the roll like a real one, where now its shiver is sums of sines over a fixed shape?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "answered",
+  "verdict": "Don't",
+  "result": "A cloth sail flogs no more than today's sums, stretches at its seams, blows up on a slow frame, costs 2 to 3 times as much and holds state the crew's screens would have to share. Worth borrowing: a fluttering leech, a shiver that quickens with the wind, a let-go set.",
+  "path": "docs/research/experiments/1134-cloth-sail/README.md",
+  "tags": [
+   "sails-and-lines"
+  ]
  },
  {
   "issue": 1135,
@@ -338,7 +428,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "sails-and-lines"
+  ]
  },
  {
   "issue": 1136,
@@ -349,7 +442,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "shade-and-bounce"
+  ]
  },
  {
   "issue": 1137,
@@ -360,7 +456,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "night"
+  ]
  },
  {
   "issue": 1140,
@@ -371,7 +470,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "storm-towers"
+  ]
  },
  {
   "issue": 1141,
@@ -382,7 +484,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "cloud-base"
+  ]
  },
  {
   "issue": 1142,
@@ -393,7 +498,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "storms"
+  ]
  },
  {
   "issue": 1143,
@@ -401,10 +509,13 @@
   "question": "can a crew see a storm coming on a steady bearing and sail out of its way, as sailors dodge squalls, where now a storm comes down over its whole 8 km ground at once, and what size and drift would let them?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "answered",
+  "verdict": "Take it (the user decides)",
+  "result": "Today a storm's rain covers a hidden hexagon, so it is dodged by luck (28 to 73%, 18 min). Storms as moving discs of rain about 6 km across show a steady bearing and can always be steered round in a fresh wind for 7 to 8 min. 2 km is too small to matter.",
+  "path": "docs/research/experiments/1143-dodge-storm/README.md",
+  "tags": [
+   "storms"
+  ]
  },
  {
   "issue": 1144,
@@ -415,7 +526,11 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "shelf-cloud",
+   "storm-signs"
+  ]
  },
  {
   "issue": 1145,
@@ -423,10 +538,13 @@
   "question": "would the island's ground, sand and grass taking the screen's ambient occlusion make a rock, a hut's foot and a beached boat sit on the ground, where now the ground's shade is the sun's shadow alone?",
   "where": "unity",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "answered",
+  "verdict": "Take it",
+  "result": "The ground and grass take the screen's shade behind -ground-shade: a soft dark foot under planks and barrels, best seen overcast, about 0.1 ms. At 0.3 m it is a crease, not a pool under a hut; a wider reach is being tried as it is made the default.",
+  "path": "docs/research/experiments/1145-ground-shade/README.md",
+  "tags": [
+   "ambient-occlusion"
+  ]
  },
  {
   "issue": 1146,
@@ -437,7 +555,10 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "ambient-occlusion"
+  ]
  },
  {
   "issue": 1148,
@@ -445,10 +566,13 @@
   "question": "would a made island's woods read as real from the boat if each stand graded at its inland edges, shrubs and young trees outside and the tallest at its heart, where now a wood stops against grass or a field as a wall of full-height trees?",
   "where": "outside",
   "batch": "",
-  "status": "queued",
-  "verdict": "",
-  "result": "",
-  "path": ""
+  "status": "needs-unity",
+  "verdict": "Needs Unity to tell",
+  "result": "Worth trying only on islands with farmland, and narrowed: grade a wood's height only where it meets wide, flat open land (pasture, fields, clearings 12 m or more across).",
+  "path": "docs/research/experiments/1148-wood-edges/README.md",
+  "tags": [
+   "ground-layers"
+  ]
  },
  {
   "issue": 1149,
@@ -459,6 +583,1081 @@
   "status": "queued",
   "verdict": "",
   "result": "",
-  "path": ""
+  "path": "",
+  "tags": [
+   "cliffs"
+  ]
+ },
+ {
+  "issue": 1151,
+  "theme": "hydrology",
+  "question": "would our streams read as real if their beds fell in steps (flat runs where the water slows and widens, short drops where it speeds up and runs white), where now each bed is smoothed to an even grade and its water runs at one speed and width?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "stream-beds"
+  ]
+ },
+ {
+  "issue": 1152,
+  "theme": "hydrology",
+  "question": "would the forest island's stream read as moving water if it parted round the stones in its bed (white against each upstream face, a slack eddy behind), where now its streaks run straight past them?",
+  "where": "unity",
+  "batch": "",
+  "status": "answered",
+  "verdict": "Don't (as the stream is)",
+  "result": "The water parts round a stone and costs nothing, but the forest stream's stones stand in white rapids or lie buried in the beach sand, so it shows in only one calm stretch.",
+  "path": "docs/research/experiments/1152-stream-parts/README.md",
+  "tags": [
+   "stream-beds"
+  ]
+ },
+ {
+  "issue": 1153,
+  "theme": "building",
+  "question": "would a village readying for a storm (boats hauled up and turned over, washing in, nets carried in, doors shut) tell a crew on the water a storm is coming, and from how far?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "village-signs"
+  ]
+ },
+ {
+  "issue": 1154,
+  "theme": "building",
+  "question": "would a hand-made village laid again on a second island, turned, mirrored and each building re-dressed from that island's seed, be taken for a different village by a player who has seen the first?",
+  "where": "players",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "village-variety"
+  ]
+ },
+ {
+  "issue": 1156,
+  "theme": "life",
+  "question": "would a fish whose tail beats hard while it speeds up and rests while it coasts, and whose body bends into a tight turn, read as a living fish, where now every fish wags steadily by its speed and turns as a stiff stick?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "fish-motion"
+  ]
+ },
+ {
+  "issue": 1157,
+  "theme": "life",
+  "question": "would schools whose fish steer by their true nearest neighbours and pull into a tight ball rising to the surface when hunters strike read as a real school and a bait ball, where now each fish circles a set middle and the school scatters round a hunter?",
+  "where": "outside",
+  "batch": "",
+  "status": "answered",
+  "verdict": "Take it (the school); not yet a ball",
+  "result": "Fish steering by their six nearest neighbours make a school that streams and turns as one, where today's are all the same hollow 2 m ring. Struck, it stays whole, tightens and is driven to the surface, but it does not pack into a milling ball, so the boiling-water sign needs more.",
+  "path": "docs/research/experiments/1157-fish-school/README.md",
+  "tags": [
+   "fish-schools"
+  ]
+ },
+ {
+  "issue": 1161,
+  "theme": "play",
+  "question": "can the helm read from a crewmate's held-out arm which way a sign lies, or does the arm (out along the body, about 7 degrees off the look, never up or down) point too far off to steer by?",
+  "where": "outside",
+  "batch": "",
+  "status": "answered",
+  "verdict": "Take it",
+  "result": "The held-out arm points 6.9 degrees to the side of the look and rises 3 to 4.5 degrees, so from the wheel the helm finds the sign at first glance in 2 or 3 of 9 cases. Held along the look, all 9 pass. Filed as a task.",
+  "path": "docs/research/experiments/1161-pointing-arm/README.md",
+  "tags": [
+   "pointing"
+  ]
+ },
+ {
+  "issue": 1162,
+  "theme": "play",
+  "question": "should a swimmer overboard show the crew they are tiring (slower strokes, head lower, an arm waved), so the helm can judge reaching them in time, where now only the swimmer's own screen darkens?",
+  "where": "unity",
+  "batch": "",
+  "status": "answered",
+  "verdict": "don't, as asked: too small to see; try a call heard instead",
+  "result": "From the wheel at 60 to 150 m the whole swimmer is 1 to 3 pixels at 720p, a lowered head under 1, a raised arm 4 to 14 tall and 1 wide. Left as an idea: a sign heard (a call), not seen.",
+  "path": "",
+  "tags": [
+   "overboard"
+  ]
+ },
+ {
+  "issue": 1164,
+  "theme": "world",
+  "question": "do our shaders that run on Unity's own float time (the flames' flipbook, smoke, the grass's firelight, the ice wall, the reef, 17 files) begin to step or stutter after hours of a session, and do they need a wrapped clock as the small waves have?",
+  "where": "outside",
+  "batch": "",
+  "status": "answered",
+  "verdict": "Take it",
+  "result": "Of 21 shader terms on Unity's float time, the fire's fine noise steps visibly after 0.4 to 2 h, firelight flicker at 4 h, the flipbook at 6 to 8 h, smoke at 8 to 9 h. A wrapped clock is needed. Filed as a task.",
+  "path": "docs/research/experiments/1164-float-time/README.md",
+  "tags": [
+   "shader-time"
+  ]
+ },
+ {
+  "issue": 1167,
+  "theme": "play",
+  "question": "would a stuff with two uses for the boat (flax woven into the bigger sail, or twisted into rope that makes a lashing's beam stronger) give a crew a choice they argue over, where now each stuff gathered makes one thing?",
+  "where": "players",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "material-choices"
+  ]
+ },
+ {
+  "issue": 1168,
+  "theme": "play",
+  "question": "would binding a lashing by hand (alternate pulls, each a turn of rope seen, its strength by the turns) make lashing two hulls a craft the crew is proud of, where now a spar let go across them lashes them at once at a set strength?",
+  "where": "unity",
+  "batch": "",
+  "status": "needs-unity",
+  "verdict": "worth it by the numbers; players must tell",
+  "result": "Lashed canoes' beams carry 43% of full strength at rest, 52 to 73% sailing, 90% close-hauled in wind 7. Of 8 turns: 3 break at the dock, 4 show red and snap in wind 5, 5 to 6 hold, 8 for a hard beat. A gap: a beam has no creak or flex today.",
+  "path": "",
+  "tags": [
+   "lashing"
+  ]
+ },
+ {
+  "issue": 1170,
+  "theme": "craft",
+  "question": "would a kept line for each bench view's main-thread time, and a side-by-side of our named parts between two runs, catch the main thread's creep that the frame-rate lines miss while the graphics card sets the pace?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "frame-bench"
+  ]
+ },
+ {
+  "issue": 1171,
+  "theme": "craft",
+  "question": "does turning the eye a full circle at each bench place find a bearing much dearer than the one the view holds?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "frame-bench"
+  ]
+ },
+ {
+  "issue": 1172,
+  "theme": "water",
+  "question": "would a boat's wake drawn with water's real dispersion open into a Kelvin wake (the same narrow V of about 19.5 degrees at every speed, feathered arms, waves across the track), where now its V is as wide as the boat is slow?",
+  "where": "unity",
+  "batch": "",
+  "status": "needs-unity",
+  "verdict": "take it, with the damping lightened; the frame cost needs Unity",
+  "result": "Real dispersion gives feathered arms, crosswise waves, a V that keeps its width at 4 and 7 m/s and a wake that runs on after stopping; today's damping leaves 3 to 4 crests. A slow canoe's wake (1.5 m/s) all but goes, as in real water.",
+  "path": "",
+  "tags": [
+   "wakes"
+  ]
+ },
+ {
+  "issue": 1173,
+  "theme": "water",
+  "question": "would the sun's glitter on a windy sea read truer if the water were rougher along the wind than across it, so the path of glints stretches along the wind and changes as the boat turns, where now it is the same whichever way the wind blows?",
+  "where": "unity",
+  "batch": "",
+  "status": "answered",
+  "verdict": "Don't",
+  "result": "A sea rougher along the wind than across it changes the glitter path's width by about a tenth, at its edges only, unseen beside the drawn waves, which already make the path 13% wider across the wind.",
+  "path": "docs/research/experiments/1173-glitter/README.md",
+  "tags": [
+   "sea-light"
+  ]
+ },
+ {
+  "issue": 1174,
+  "theme": "boats",
+  "question": "would a sail that lifts and stalls as a real one does (its lift greatest near 20 degrees and falling past it) make hauling the sheet in too far slow her and heel her more, where now our flat-plate sail keeps its full push however hard it is hauled in, and could Sail.Drives come down toward 1?",
+  "where": "outside",
+  "batch": "",
+  "status": "answered",
+  "verdict": "Don't",
+  "result": "A sail that stalls slows an over-hauled sheet but does not heel her more, and it gives a player nothing new to hold or read. See the README for the speeds at each sheet setting.",
+  "path": "docs/research/experiments/1174-sail-stall/README.md",
+  "tags": [
+   "sailing-forces"
+  ]
+ },
+ {
+  "issue": 1175,
+  "theme": "boats",
+  "question": "would tell-tales (wool yarns on the sail's luff, streaming when it is set right and lifting when it is hauled in too far or eased too much) let a player find the best trim by eye, where now only a luffing shiver and the speed tell?",
+  "where": "players",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "reading-the-sail"
+  ]
+ },
+ {
+  "issue": 1176,
+  "theme": "sky",
+  "question": "would a green rim on the last of the sinking sun, and a short green flash as it goes, drawn only in clear dry air, give the island's listed green-flash sight something to see, held long enough to see at our pace?",
+  "where": "unity",
+  "batch": "",
+  "status": "answered",
+  "verdict": "Take it (1 s hold)",
+  "result": "A green rim on the sinking sun, a green last sliver and a green spot on the sea's line, in clear dry air only and nothing in haze. The green reads as a hard outline; softening it is part of making it the default.",
+  "path": "docs/research/experiments/1176-green-flash/README.md",
+  "tags": [
+   "low-sun"
+  ]
+ },
+ {
+  "issue": 1177,
+  "theme": "sky",
+  "question": "does our sky show the Earth's shadow rising as a dark blue band opposite the sunset with the pink Belt of Venus above it, as photographs do, or do the unshadowed multiple scattering, the view's brightening and the sky table wash it out?",
+  "where": "unity",
+  "batch": "",
+  "status": "answered",
+  "verdict": "Don't (it already shows)",
+  "result": "Looking east at dusk, the Earth's shadow (a grey-violet band about a fifth darker) and the pink band above it already show with the sun 1 to 4 degrees down, the same from the table and the march. The band rises about twice as fast as the real one, part of dusk being short (#1178).",
+  "path": "docs/research/experiments/1177-earth-shadow/README.md",
+  "tags": [
+   "low-sun"
+  ]
+ },
+ {
+  "issue": 1178,
+  "theme": "sky",
+  "question": "would a slower dusk and dawn (the same 20-minute day, its hours spent unevenly) make twilight a moment a crew notices and uses, the sea's line and the steering stars both out for a few minutes, where now it passes in about 20 seconds?",
+  "where": "players",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "twilight"
+  ]
+ },
+ {
+  "issue": 1181,
+  "theme": "clouds",
+  "question": "would gusts placed by the heaped clouds overhead (more wind under and just ahead of each cloud, less in the clear gaps) let a crew read the next gust by the cloud coming up from windward?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "wind"
+  ]
+ },
+ {
+  "issue": 1182,
+  "theme": "weather",
+  "question": "would the wind's lines rise over the land ahead of them, so the wind shows on an island's slopes and hilltops, where now they ride a set height over sea level and pass under the hillsides?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "wind-and-land",
+   "seeing-the-wind"
+  ]
+ },
+ {
+  "issue": 1183,
+  "theme": "weather",
+  "question": "would a tall island cast a wind shadow (the wind falling off downwind of its high ground, gusty at the edges, the water there smooth), so a crew reads the lee on the water, shelters in it and is caught by it?",
+  "where": "players",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "wind-and-land"
+  ]
+ },
+ {
+  "issue": 1186,
+  "theme": "light",
+  "question": "would moonbeams (the clouds' shadows lying across the moonlit air, a shaft where the moon breaks through a deck onto the sea) give a moonlit night depth, where now no ray is drawn by moonlight at all?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "moonlight"
+  ]
+ },
+ {
+  "issue": 1187,
+  "theme": "light",
+  "question": "would the eye's night vision (dim light turning bluer and losing its colour, by brightness, at the end of the frame) read truer than our hand-tinted blue moonlight, a red sail at midnight dark grey-blue while a fire's pool keeps its warmth?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "moonlight"
+  ]
+ },
+ {
+  "issue": 1207,
+  "theme": "land",
+  "question": "would a made island's coast read as real if its beaches lay in its bays, each curved as a half-heart bay in the lee of its headland, and its cliffs stood on the points, where now beaches sit on seeded bearings round a smooth ring whatever the shore does there?",
+  "where": "outside",
+  "batch": "",
+  "status": "answered",
+  "verdict": "Take it (without the half-heart bend)",
+  "result": "On 87 made islands, 38% of beaches sit on a headland and 39% of cliff shore lies in a bay. Beaches placed in the bays and cliffs on the points make that 8% and 19%; every island keeps a landing; about a quarter more time to make. Being built behind a flag.",
+  "path": "docs/research/experiments/1207-beaches-in-bays/README.md",
+  "tags": [
+   "coasts"
+  ]
+ },
+ {
+  "issue": 1208,
+  "theme": "land",
+  "question": "would a sand spit trailing off a made island's downwind point, and a sandbar tying two close islands together, show a crew the lee and the shallows from the deck, where now every made island's sand ends at its smooth outline?",
+  "where": "outside",
+  "batch": "",
+  "status": "needs-unity",
+  "verdict": "Needs Unity to tell",
+  "result": "137 of 150 small islands take a sand spit off the downwind point (58 m on average); the shallow water then points downwind on 65% of them, against 22% today, for 11% more time. Bars tie a twin's two lobes. Unity must show whether the pale tongue is seen from the deck.",
+  "path": "docs/research/experiments/1208-spits-and-bars/README.md",
+  "tags": [
+   "spits-and-bars"
+  ]
+ },
+ {
+  "issue": 1234,
+  "theme": "hydrology",
+  "question": "would a reef read as real, and its way in be found, if each stream's mouth had a break in the reef opposite it (fresh silty water keeps coral off), where now the reef's shallow breaks lie on seeded bearings whatever the streams do?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "reefs",
+   "river-mouths"
+  ]
+ },
+ {
+  "issue": 1235,
+  "theme": "hydrology",
+  "question": "would a stream's mouth on a wave-beaten coast read as real if the waves shaped it (pushed along the shore behind a sand spit, a bar nearly shutting it, a still pond behind), where now a made island's river just cuts through its beach to the sea?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "river-mouths"
+  ]
+ },
+ {
+  "issue": 1247,
+  "theme": "building",
+  "question": "would the starting village's houses set to the steady wind (long side across it, doors, woodpiles and the canoe shed in its lee) let a crew read the steady wind from a village, where now every door is turned to the fire and the lee is taken as away from the sea?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "houses-fit-place"
+  ]
+ },
+ {
+  "issue": 1248,
+  "theme": "building",
+  "question": "would an open-sided house of posts under a domed thatch (the island people's meeting house, blinds rolled up, on a stone platform) at the starting village's heart let a crew see the village's life from the landing, where now every home is walled and the middle is a fire ring?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "houses"
+  ]
+ },
+ {
+  "issue": 1271,
+  "theme": "life",
+  "question": "would the roost's birds going up in alarm when the hawk stoops read as a real flock (each matching its seven nearest, the cloud turning as one and the turn running out from the birds the hawk comes at), where now each bird circles the roost on its own ring, half one way and half the other?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "birds"
+  ]
+ },
+ {
+  "issue": 1272,
+  "theme": "world",
+  "question": "sailing across the sea, how often does a new island come into sight, how long are the stretches with nothing new, and does every island's summit show a next island to sail for?",
+  "where": "outside",
+  "batch": "",
+  "status": "answered",
+  "verdict": "level",
+  "result": "Every island shows another to sail for: no dead ends in 1,639 islands on three seeds. In a scattered sea a hurried raft sees a new island every 2 to 3 minutes, about 5 standing out at once; the open ocean has blanks of 30 minutes or more, as meant. No change to the islands is needed. A look from the deck and a playtest decide the rest.",
+  "path": "",
+  "tags": [
+   "islands-in-sight"
+  ]
+ },
+ {
+  "issue": 1273,
+  "theme": "world",
+  "question": "drawn over the chart, where do crews sail in a playtest: island to island by what they see, along one line, or adrift with nothing in reach?",
+  "where": "players",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "playtest-paths"
+  ]
+ },
+ {
+  "issue": 1274,
+  "theme": "world",
+  "question": "once a crew has seen an island up close, can they pick it out again from 5, 10 and 20 km by its far outline, or do our islands all read as the same low green lump?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "island-outlines"
+  ]
+ },
+ {
+  "issue": 1277,
+  "theme": "craft",
+  "question": "where do the built game's 12 GB go, by kind (textures, render targets, meshes, the managed heap, the graphics driver) and by its largest things, at the home, after a long sail and at the great city, and how much of it is held whatever the player does?",
+  "where": "unity",
+  "batch": "",
+  "status": "answered",
+  "verdict": "Answered",
+  "result": "About 10 of a build's 12 GB is the graphics driver's shader cache mapped into the game, not the game's own memory, which is 2.4 GB (1.8 GB at home, 2.8 after a 30 km sail, 3.8 at the city's quay). The driver's cache for the game is 25.6 GB on disk; clearing or capping it is the user's call.",
+  "path": "docs/research/experiments/1277-build-memory/README.md",
+  "tags": [
+   "memory"
+  ]
+ },
+ {
+  "issue": 1278,
+  "theme": "craft",
+  "question": "how much memory do the copies of our made meshes kept beside the graphics card's (the great city's 260 MB twice over) hold, and would letting go of those nothing reads back cut the game's memory with no picture changed?",
+  "where": "unity",
+  "batch": "",
+  "status": "answered",
+  "verdict": "Take it",
+  "result": "The meshes' readable main-memory copies hold 230 MB at home and 618 MB at the city; only 40 MB is read, by colliders. Letting the rest go: the city's meshes (about 300 MB), the path stones (74 MB), and 230 MB of meshes on no renderer.",
+  "path": "docs/research/experiments/1277-build-memory/README.md",
+  "tags": [
+   "memory"
+  ]
+ },
+ {
+  "issue": 1280,
+  "theme": "water",
+  "question": "would an island's surf read as real if the swell's bending over the shallows set how high it breaks (big on the points, small in the bays), where now its height depends only on which way each bit of shore faces the sea?",
+  "where": "outside",
+  "batch": "",
+  "status": "answered",
+  "verdict": "dont",
+  "result": "Points get only 1.18 times the surf of bays, not the 1.5 asked, and a stored factor would need a value for every swell. Don't. One cheap follow-up: calm the inner shore of deep crescent bays, read from the outline.",
+  "path": "",
+  "tags": [
+   "surf"
+  ]
+ },
+ {
+  "issue": 1284,
+  "theme": "weather",
+  "question": "does a front passing over a place give a sailor's sequence (the wind veering steadily ahead of the warm front, steady in the warm sector, hard at the cold front; the pressure falling, holding, then jumping; the warm sector murky; showers and gusts left behind the cold front), measured along a line through one of our lows?",
+  "where": "outside",
+  "batch": "",
+  "status": "answered",
+  "verdict": "mixed",
+  "result": "The weather's own sums give a real front: pressure falls, holds and jumps, the wind swings 70 to 80 degrees, the clouds come in order. But the crew cannot read it: the wind swings back within minutes, the warm stretch is clear with no drizzle, fog comes after the cold front and not before, and the cold front has no towers, rain or showers. Three gaps to file.",
+  "path": "",
+  "tags": [
+   "weather-systems"
+  ]
+ },
+ {
+  "issue": 1285,
+  "theme": "weather",
+  "question": "would a weather glass a crew can find and hold (its level the pressure where they are) let them call a front's passage at night or in fog, where now only the sky tells them?",
+  "where": "players",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "pressure-glass"
+  ]
+ },
+ {
+  "issue": 1286,
+  "theme": "boats",
+  "question": "would a jury rig (a broken mast's stump or an oar stepped, the sail cut down to a third and no closer than about 70 degrees to the wind) give a crew with no spare spar a slow way home, where now the sail is gone until a spare is stepped and then whole at once?",
+  "where": "players",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "masts-and-damage"
+  ]
+ },
+ {
+  "issue": 1287,
+  "theme": "boats",
+  "question": "would a broken mast that goes over the side and hangs by its lines (dragging her head round, knocking the hull) give the crew a first job, haul it aboard as the stump or let it go, where now it leans to lee and weighs nothing?",
+  "where": "players",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "masts-and-damage"
+  ]
+ },
+ {
+  "issue": 1289,
+  "theme": "sky",
+  "question": "does the ring our high veil draws round the sun and moon read as a halo, the front's warning the weather line names, and would a red inner edge and a darker sky inside it make it one?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "halos"
+  ]
+ },
+ {
+  "issue": 1290,
+  "theme": "sky",
+  "question": "would sun dogs either side of a low sun (and, rarer, the upside-down rainbow over it) give a crew a bright sign of a front at dawn and dusk, where now a low sun shows only a faint white ring?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "halos"
+  ]
+ },
+ {
+  "issue": 1292,
+  "theme": "clouds",
+  "question": "would the lit sky beyond a storm's edge showing under its dark base, brighter toward the nearer edge, show a crew from inside the rain and out which way the storm ends, where now under a great storm's rain the sky closes all round?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "cloud-light"
+  ]
+ },
+ {
+  "issue": 1293,
+  "theme": "clouds",
+  "question": "would a cold front bring a broken line of storms (three to six rain discs 10 to 20 km apart, lit gaps under the base between them) that a crew can see along the horizon and steer for a gap, where now the front's towers never rain and each storm comes on its own?",
+  "where": "unity",
+  "batch": "",
+  "status": "answered",
+  "verdict": "take as a storm kind of its own; don't join all storms to fronts",
+  "result": "From 20 km a crew sees two storm towers with a lit gap (median 7 km); steering for it from 20 km stays dry 94% of the time, from 10 km 43%. Line on top of today's storms: rain 7.4% to 7.6%. Line only: rain 0.3%, clear spells to 17.9 h. Awaits the user's eye on the sheet.",
+  "path": "docs/research/experiments/1293-storm-line/README.md",
+  "tags": [
+   "storm-lines"
+  ]
+ },
+ {
+  "issue": 1295,
+  "theme": "weather",
+  "question": "would a calm as a drifting disc of still air 2 to 8 km across, glassy water whose ripples stop at its edge, one often trailing behind a storm, be seen from a distance in time for a crew to skirt it?",
+  "where": "unity",
+  "batch": "",
+  "status": "needs-unity",
+  "verdict": "numbers in; pictures wait for Unity",
+  "result": "A 16.6 km crossing round home meets dead air 92% of the time today, 17% with discs. Seeing a disc from 2 km and steering round avoids 46% of the calms met (49% from 5 km); the rest form round the boat.",
+  "path": "",
+  "tags": [
+   "calms",
+   "calm-water"
+  ]
+ },
+ {
+  "issue": 1297,
+  "theme": "weather",
+  "question": "would fog as long banks lying along the wind and drifting with it read from a boat as a grey wall with masts above it, and let a crew choose between going round and waiting it out?",
+  "where": "unity",
+  "batch": "",
+  "status": "needs-unity",
+  "verdict": "numbers in; pictures wait for Unity",
+  "result": "For a bank seen ahead, going round avoids the fog about half the time for about 5 minutes more; waiting avoids it 55 to 58% of the time but costs 13 to 23 minutes: a real choice.",
+  "path": "",
+  "tags": [
+   "fog"
+  ]
+ },
+ {
+  "issue": 1298,
+  "theme": "light",
+  "question": "under a thick overcast deck, would the sun's light fading out (no hard shadows, the light all from the grey sky, shapes read by which way each face looks and the shade at their feet) read as an overcast day, where now the sun keeps a weak but sharp shadow under the thickest deck?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "cloud-shadows"
+  ]
+ },
+ {
+  "issue": 1299,
+  "theme": "light",
+  "question": "would the clouds' shadows reaching the far sea and the far islands (sunlit patches out to the horizon, a far island lit by its own sky) give the far view depth and show where the sun gets through, where now past 4.5 km everything is lit as the boat is?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "cloud-shadows"
+  ]
+ },
+ {
+  "issue": 1300,
+  "theme": "land",
+  "question": "would a high made island with one flank gone (a smooth shield slope on one side, a long wall hundreds of metres high on the other where the land slid into the sea) be picked out from 10 to 20 km by its outline, where now every made island is the same shape on every side?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "island-sides"
+  ]
+ },
+ {
+  "issue": 1301,
+  "theme": "land",
+  "question": "would a made island's ground read as real if its age and its weather side shaped it (a young island an unbroken dark shield with no streams; an old one cut into deep valleys on its wet windward side, its dry lee a smooth slope), where now its high ground is the same on every side and at any age?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "island-sides"
+  ]
+ },
+ {
+  "issue": 1315,
+  "theme": "hydrology",
+  "question": "would the wet seeps on the forest island's cliffs run with water (a glinting drip line where the porous bed sits on the tight one, a thin trickle down a mossy streak to a small pool at the foot), so a crew can see from the boat where fresh water comes out and fill a jar there, where now a seep is only dark paint?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "springs-and-seeps"
+  ]
+ },
+ {
+  "issue": 1316,
+  "theme": "hydrology",
+  "question": "should an island's springs rise where its rock says water comes out (where the ground cuts down to the top of a tight bed under a porous one, the same line as the cliffs' wet seeps), where now the forest island's stream rises at a fixed share of its valley and a made island's spring sits on any inland spot?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "springs-and-seeps"
+  ]
+ },
+ {
+  "issue": 1319,
+  "theme": "building",
+  "question": "would the fishing quarter's houses graded by where they stand (two storeys, stone, chimneys and a hung trade sign on the road by the landing; low board houses up the hill lanes) let a player read the main street and the quarter's heart, where now every house draws its walls, chimney and size from the same chances whatever its row?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "houses-fit-place"
+  ]
+ },
+ {
+  "issue": 1320,
+  "theme": "building",
+  "question": "would the fishing quarter's lanes laid as the ways feet wear (from each door by the easiest grade down to the road, joining where they run close, wider where more doors use them) read as a place that grew, where now lanes are set every 30 to 40 m straight up the hill and a hill-row door has only a short stub that need not reach one?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "lanes-and-paths"
+  ]
+ },
+ {
+  "issue": 1321,
+  "theme": "life",
+  "question": "would a shark that answers a swimmer with a display before it ever comes at them (a slow look-pass, then the pectoral fins dropped, the back hunched and the head swinging in a stiff swim, then a fast close pass) read as a warning a player can learn and swim away from, where now the shark ignores a swimmer and only cruises or bursts at the bait on its clock?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "sharks"
+  ]
+ },
+ {
+  "issue": 1322,
+  "theme": "life",
+  "question": "would a shark that comes up with its fin and tail tip cutting the surface (when its bait is shallow and on the run in to a strike), and whose strike throws a splash and a tail slap, let a crew see from the deck that a shark is there before anyone swims, where now it stays about 6 m down and nothing of it shows from a boat?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "sharks"
+  ]
+ },
+ {
+  "issue": 1323,
+  "theme": "world",
+  "question": "would open-sea fish gathered along the streams' edges and off islands' down-current points (thin elsewhere) make a current's foam line and its birds a place to fish, where now every open-sea square is as good?",
+  "where": "outside",
+  "batch": "",
+  "status": "answered",
+  "verdict": "take",
+  "result": "Gathering open-sea fish along the currents' foam lines works: a run along a foam line passes 3.1 times the shoals of open water (0.9 today), and the open sea still holds fish. Take it to grooming; it waits for currents in play.",
+  "path": "",
+  "tags": [
+   "fishing-grounds"
+  ]
+ },
+ {
+  "issue": 1324,
+  "theme": "world",
+  "question": "would floating weed and drift lying thick in the slack between two wind belts (as the Sargasso's weed lies in the calms) show a crew from the deck that they are sailing into the calm band before the wind dies?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "the-slack"
+  ]
+ },
+ {
+  "issue": 1325,
+  "theme": "craft",
+  "question": "how many shader variants does one session make the graphics driver compile (its cache grew 240 MB in 22 minutes), which of our shaders make most of them, and would dropping the keyword switches we never change in our copies of URP's Lit (the kit's, the test ground's, the palm's) cut them?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "shader-stutter"
+  ]
+ },
+ {
+  "issue": 1326,
+  "theme": "craft",
+  "question": "would warming an island's shaders as it is raised (its materials' variants, a few a frame, seconds before it is first drawn) take the first-draw stalls out of arriving on a cold driver cache, where a list recorded from one played round cannot cover a world made from numbers?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "shader-stutter"
+  ]
+ },
+ {
+  "issue": 1327,
+  "theme": "water",
+  "question": "does the raft capsize in a storm disc on the storm's young, steep sea, and would a storm sea that lengthens as it ages (height first, then length) leave her riding out the grown sea and in danger only at the storm's young edge?",
+  "where": "outside",
+  "batch": "",
+  "status": "answered",
+  "verdict": "drop it: a steep young sea is not what rolls the raft",
+  "result": "In a real storm crossing the sea is barely steeper at the young edge (1 in 12) than in the heart (1 in 15), and small there. Adrift beam-on with nobody aboard, 0 of 37 rafts went over in today's sea and 1 of 37 in the aged sea. The scripted run's forced storm (14 m, 1 in 10) is harsher than any real storm gave (about 10 m, 1 in 15).",
+  "path": "",
+  "tags": [
+   "waves"
+  ]
+ },
+ {
+  "issue": 1328,
+  "theme": "water",
+  "question": "would a storm's swell whose sets tell its distance (a ragged mix of periods near the storm, long clean sets with long lulls far off) let a crew judge from the swell alone how far off a storm is, where now its sets are the same at any distance?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "swell"
+  ]
+ },
+ {
+  "issue": 1329,
+  "theme": "boats",
+  "question": "where does the log raft stop coming back (her righting lever from upright to upside down), is she as steady upside down once over, and how high a breaking crest beam-on puts her over, so would a wider raft or the crew's weight on the high side ride out the scripted storm?",
+  "where": "outside",
+  "batch": "",
+  "status": "answered",
+  "verdict": "it is where the crew sit: in her middle she never goes over; on an edge she does",
+  "result": "Adrift beam-on through the greatest storm, 51 starts a crew: nobody aboard or one or two on her middle, over 0 times; two on her weather edge 8; two on her lee edge 4, and 19 more the moment she was laid. A 3 m raft passed 60 degrees twice, a 3.5 m never. She goes over near a crest that is almost never breaking: the slope rolls her. Her lever peaks at 20 to 25 degrees and is gone by 82 to 90; upside down she stays.",
+  "path": "",
+  "tags": [
+   "stability"
+  ]
+ },
+ {
+  "issue": 1330,
+  "theme": "boats",
+  "question": "would the outrigger's two booms each taking their share of the float's twist (bow lifted on a crest, stern in a trough) make a quartering sea the heading that strains them most, where now a twist loads neither boom?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "stability"
+  ]
+ },
+ {
+  "issue": 1335,
+  "theme": "sound",
+  "question": "does filling the 300 Hz to 3 kHz band with bubbles and gurgles make the sea, surf, stream and waterfall sound like water?",
+  "where": "outside",
+  "batch": "",
+  "status": "needs-unity",
+  "verdict": "measures like real water; the user's ear to judge",
+  "result": "The share of sound in water's middle band: sea in a gale 5% to 50% (real 29 to 67%), surf 14% to 41% (real 29 to 38%), stream 9% to 85% (real 66 to 82%). Behind -sound-2, off.",
+  "path": "",
+  "tags": [
+   "sea-and-wind-sound",
+   "world-sounds"
+  ]
+ },
+ {
+  "issue": 1336,
+  "theme": "sound",
+  "question": "do longer loops, or loops layered at unrelated lengths, stop the wind, rain and sea from audibly repeating?",
+  "where": "outside",
+  "batch": "",
+  "status": "needs-unity",
+  "verdict": "no repeat within 30 s; the user's ear to judge",
+  "result": "Clips of 31 to 40 s for 4 to 9: a sound matched itself 0.94 to 0.99 when it came round, now at most 0.35. Costs about 21 MB for 4 and 0.3 s of making.",
+  "path": "",
+  "tags": [
+   "sea-and-wind-sound"
+  ]
+ },
+ {
+  "issue": 1337,
+  "theme": "sound",
+  "question": "does a wind that swells and drops with the game's own gusts sound like real wind?",
+  "where": "outside",
+  "batch": "",
+  "status": "needs-unity",
+  "verdict": "swings like a real gale; the user's ear to judge",
+  "result": "A gale's loudness swings 10.8 dB for 4.7 (real 8.6 to 11.6), swells 2.9 s apart (real 2.2 to 4.6); a gust is heard 1.5 s before it reaches the sail. The quick puffs are a stand-in: the game's gust sum is too slow to hold them.",
+  "path": "",
+  "tags": [
+   "sea-and-wind-sound"
+  ]
+ },
+ {
+  "issue": 1338,
+  "theme": "sound",
+  "question": "do footsteps and knocks made as short scuffs sound like feet on a deck and on sand?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "deed-sounds"
+  ]
+ },
+ {
+  "issue": 1339,
+  "theme": "sound",
+  "question": "does thunder that builds and rolls in lumps, longer the farther the strike, sound real?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "world-sounds"
+  ]
+ },
+ {
+  "issue": 1340,
+  "theme": "sound",
+  "question": "do oars with a short sharp catch, drips and a knock in the pin, a little different each stroke, sound like rowing?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "deed-sounds"
+  ]
+ },
+ {
+  "issue": 1341,
+  "theme": "play",
+  "question": "do the chance moments' signs come true often enough to be believed: what share of glows, frays and walls of water strike, and how long a run of harmless signs can a crew see?",
+  "where": "outside",
+  "batch": "",
+  "status": "answered",
+  "verdict": "the mast's glow cries wolf; a bag does not mend it; make it one sign a storm",
+  "result": "88% of glows on the mast come to nothing (94% with sail furled); a crew in a long storm sees 10 harmless glows in a row. A bag only drops that to 8, since each 40 s glow is its own sign. The freak wave's sign is believed: 88 to 92% bring one. The bag does mend the fish's bite: the worst run of empty twitches 18 to 6. A frayed line parts 23% hauled 60 s, 57% at 3 minutes.",
+  "path": "",
+  "tags": [
+   "chance-moments",
+   "storm-signs"
+  ]
+ },
+ {
+  "issue": 1342,
+  "theme": "play",
+  "question": "would a lightning strike's harm grow with the mast's charge and the sail it carries (scorched, cracked, split), so taking sail in pays off even when struck, where now any strike splits the tallest mast?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "chance-moments",
+   "masts-and-damage"
+  ]
+ },
+ {
+  "issue": 1343,
+  "theme": "play",
+  "question": "does a glow on the mast that is rare and sure (one sign a storm that usually strikes unless the crew acts) make a warning crews believe?",
+  "where": "outside",
+  "batch": "",
+  "status": "needs-unity",
+  "verdict": "it works by the numbers: a glow worth believing and worth acting on; its look waits for Unity",
+  "result": "One glow a storm: 69% end in a strike if the crew does nothing, 20% if they furl when it shows; 4 to 28 minutes to act (14 the middle); never more than 3 harmless in a row (9 to 15 today). Cost: an idle crew is struck twice as often (2.1 for 1.0 in 3 hours of storms), a crew that furls about as today (0.6 for 0.5); furling must cut the odds to a fifth, not a half.",
+  "path": "",
+  "tags": [
+   "chance-moments",
+   "storm-signs"
+  ]
+ },
+ {
+  "issue": 1347,
+  "theme": "sky",
+  "question": "is our moon seen when the real one is, a pale half moon in the afternoon sky and a thin crescent low in the west after sunset with earthshine on its dark part, or does its dim day light leave it only a night thing?",
+  "where": "unity",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "moon",
+   "night"
+  ]
  }
 ]

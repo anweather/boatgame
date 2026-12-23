@@ -8,6 +8,7 @@ built in Unity. Keep the questions apart: "is sailing fun", "is risk fun",
 |---|---|---|---|
 | P1 | Sailing board | Is working the wind fun, or a chore? Do boats feel different? | `paper/P1-sailing-board.md` |
 | P2 | The crossing | Is "my boat isn't good enough" tension, or frustration? Do warning signs make hidden danger fair? | `paper/P2-crossing.md` |
+| P2, the sun board | A short play of its own on P2's chart (H04) | Is cutting notches and lining up the shadow fun, and does it find the way? | `paper/P2-crossing.md`, "The sun board"; to print, `paper/print/P2-sun-board.html`; ready, not played |
 | P3 | Charting | Is making a map fun as a main goal? | `paper/P3-charting.md` |
 | P4 | Two web toys | Does the hull model feel right? (side view: buoyancy, tipping, water sloshing in the hull; top view: sailing with keel and drag) | skipped: U1 answers it in Unity |
 | U1 | The sailing test | Is driving a boat fun? The water and boats for real | below; built but for the updater; its question waits on the M1 playtest |

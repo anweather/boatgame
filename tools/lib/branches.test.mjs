@@ -43,3 +43,20 @@ test('work branches are told from the lines, and the retired lines are matched',
   for (const b of retiredBranches) assert.ok(retiredPattern.test(`on ${b}-2026`));
   assert.ok(!retiredPattern.test('on develop'));
 });
+
+test('a look branch is a prototype line, named by its experiment issue (#1542)', async () => {
+  const { lookBranch, isPrototypeLine, isExperiment, branchKindOf, prefixes } = await import('./branches.mjs');
+  assert.equal(prefixes.look, 'look/');
+  assert.equal(lookBranch({ number: 1518, id: 'E1518', name: 'Experiment: fluffier heaped clouds: more small billows' }), 'look/1518-fluffier-heaped-clouds-more-small-billows');
+  assert.ok(isPrototypeLine('look/sky-rounds'));
+  assert.ok(isPrototypeLine('origin/look/1518-fluffier'));
+  assert.ok(isPrototypeLine('refs/heads/look/1518-fluffier'));
+  assert.ok(!isPrototypeLine('feature/T1-look'));
+  assert.ok(isWorkBranch('look/1518-fluffier'));
+  assert.equal(branchKindOf('origin/look/x'), 'look');
+  assert.equal(branchKindOf('develop'), null);
+  assert.ok(isExperiment({ name: 'Experiment: fluffier clouds' }));
+  assert.ok(isExperiment({ name: 'Clouds', labels: ['experiment'] }));
+  assert.ok(isExperiment({ name: 'Clouds', kind: 'experiment' }));
+  assert.ok(!isExperiment({ name: 'Clouds', kind: 'chore' }));
+});

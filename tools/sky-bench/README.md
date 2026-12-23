@@ -12,9 +12,7 @@ What is the game's own, included or read and never copied:
 | the air's small table | `Sky/Shaders/SkyTable.shader`, drawn first, as `Sky.FillTable` does |
 | the clouds | `Sky/Shaders/CloudPass.shader`'s Trace and Resolve, at half size, a quarter of the pixels a frame in `CloudFeature`'s turn, kept over 48 frames (`--frames`), then laid in by the skybox (`_CloudsFromPass` 1) |
 | the tone curve | `Sky/Shaders/ToneCurve.shader`, its knee and spread read from `Sky/ToneCurve.cs` |
-| the heaps' two wide fields (with `_CloudFluff` on) | `CloudPass.shader`'s Fields and Wander passes, drawn first, as `CloudFields.Make` does |
 | the noise volumes and footprints | `CloudNoise` (core), mips made by halving as Unity's `Apply(true)` does |
-| the combed cirrus's drawings (`--set _CirrusCombed=1`) | `CirrusWisps`, `CirrusFalls` (core), read with 8 times anisotropy as `CirrusCombed` asks |
 | the air's two tables | `Atmosphere` (core), rounded to half floats as `AtmosphereTables` keeps them |
 | the weather map, its sheets and ceilings | `WeatherCells.Now` and `At`, `WeatherMapBake` (core) for the seed at the eye, `Sky.MapSize` round it |
 | the sun's way, the sky's light on the clouds, the deepening, the drift, the cirrus's grid, the islands' clouds | `Sky.SunDirection`, `Atmosphere.Sky`, `SkyDeep`, `CirrusGrid`, `WeatherCells.Steering`, `IslandsSeen`, `Sky.LandCloudsNearest` (core) |
@@ -60,18 +58,10 @@ node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/
   a camera the cloud pass does not run for, step 0.35: grainy); `--set _Name=a,b,c` sets any global, after everything
   else (how a look is tried); `--inputs <folder>` reads a dump instead of making the inputs. Beside the PNG, a `.json`
   says the view, the weather at the eye, the seconds and every global left at zero.
-- `--weather humidity=0.5,overcast=0.6`: the weather held by hand, as a view gives it (`Sky.ForcedAt`). Its patches come from
-  `Inputs/Perlin.cs`, Perlin's noise standing in for Unity's, never set beside Unity's own numbers: a patch may lie elsewhere
-  than the game puts it. `SKY_BENCH_BUILD` names another build folder, so two runs can go side by side.
-- With `_CloudSea` set and the eye over the clouds' base, the kept clouds are laid over the picture under the horizon too (`over.hlsl`, standing in for
-  `CloudPass.shader`'s Over pass, with no depth). `--mask` writes `<out>.mask.png`, how much of each pixel the clouds hide. `--compiled` takes the
-  shaders as last compiled and `--run <name>` a run folder of its own, so several can draw at once.
-- `--looks cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow`: the looks turned on by the game's own plain code (`CloudGold.Shown` and the
-  like, for the sun of the picture), with the ceilings the fluff asks for, in place of a `--set` for each.
 - `compare`: the golden views' own sums (`tools/check/golden.py`, CIE76 by region, the horizon from `--horizon`, a
   share of the picture from the top) of ours beside a kept picture, and the three-up picture `<name>-compare.jpg`.
 - The golden views' place `sea:<out>,<up>`: `dotnet tools/sky-bench/build/skyinputs/skyinputs.dll sea <out>` prints its x,
-  z (`home <off>` the same for a `home:` place) and the village's way's bearing (seed 1, 300 m out: 455.7, 372.2, 81 degrees). That is `IslandPlan.Home`'s dock; the
+  z and the village's way's bearing (seed 1, 300 m out: 455.7, 372.2, 81 degrees). That is `IslandPlan.Home`'s dock; the
   build's own (`Village.DockHead`) may differ, which a dump settles.
 
 ## A dump from a running game (`dumper/`)

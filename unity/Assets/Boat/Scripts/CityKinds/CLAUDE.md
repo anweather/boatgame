@@ -11,8 +11,8 @@
 - **Faces:** none of its own; the record and its words are `Faces/` (`Boat.CityKindFaces`), below every part.
 - **May reference:** `Boat.World`, `Boat.CityKindFaces`, `Boat.IslandMaker`, `Boat.Talk`, `Boat.Goals` (its `.asmdef`,
   held to `tools/work/modules.txt`'s `citykind` row by the lint). It stands over the parts it joins; only the city's game side references it (C111, the study's arrows: the game hands kinds on).
-- **Shaders, scene part:** none. **Tests:** `Tests/CityKindsTests.cs`, run by the core (`core/Tests.Citykind/`, a row in
-  `core/Tests.props`) and by the Editor (`Boat.CityKinds.Tests`): the nine kinds are the nine themes in order, every part's
+- **Shaders, scene part:** none. **Tests:** `core/Tests.Citykind/CityKindsTests.cs` (a row in
+  `core/Tests.props`; the Editor's too until #1548): the nine kinds are the nine themes in order, every part's
   id found where the part lives, only the plan and the ground shared (and the one night every city has so far), every
   building of a theme its kit's laid need in the kit's order with every number the plan reads (C104), every kit meeting its
   plan's demands (`EveryKitMeetsItsPlansMustAndNeeds`: its `Must` roles among those its plan lays and in its needs, every

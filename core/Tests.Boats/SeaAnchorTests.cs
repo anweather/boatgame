@@ -120,12 +120,11 @@ public class SeaAnchorTests
         Assert.IsFalse(cone.Streamed);
     }
 
-    [Test, Category("Long")]
+    [Test, Category("Long"), Parallelizable(ParallelScope.Self)]
     public void InAGreatStormTheConeHoldsTheShipsBowToTheSeaWhereTheStoneHoldsNothing()
     {
-        var beamOn = QuickRun.Streams(3, 3, false, false);
-        var stone = QuickRun.Streams(3, 3, false);
-        var cone = QuickRun.Streams(3, 3, true, true, QuickRun.ShipLieSeconds, 0);
+        var lay = SideBySide.Runs(() => QuickRun.Streams(3, 3, false, false), () => QuickRun.Streams(3, 3, false), () => QuickRun.Streams(3, 3, true, true, QuickRun.ShipLieSeconds, 0));
+        var (beamOn, stone, cone) = (lay[0], lay[1], lay[2]);
         TestContext.Out?.WriteLine(beamOn.line + "\n" + stone.line + "\n" + cone.line);
         Assert.Greater(beamOn.shipped, 1f, "beam-on she ships green water");
         Assert.IsFalse(stone.stoneHeld, "the stone in deep water");
@@ -135,7 +134,7 @@ public class SeaAnchorTests
         Assert.That(cone.drift, Is.InRange(0.5f, 3f), "her drift on the cone");
     }
 
-    [Test, Category("Long")]
+    [Test, Category("Long"), Parallelizable(ParallelScope.Self)]
     public void StreamedByAHandWhileSheLiesBeamOnInAGreatStormSheComesHeadToSeaAndLives()
     {
         var r = QuickRun.StreamsByHand(3, 3, 90f, QuickRun.ShipLieSeconds, 0, 30f, QuickRun.ShipLieSeconds);
