@@ -101,6 +101,7 @@
     <Compile Include="$(Game)LandPlan/LandLook.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/IslandSource.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/LaidLand.cs" Link="Game/LandPlan/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/WorkedLand.cs" Link="Game/LandPlan/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/IsleFileGround.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/IslandWorld.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/HomeGrownSwitch.cs" Link="Game/%(Filename)%(Extension)" />
@@ -595,6 +596,7 @@
     <Compile Include="$(Game)IslandMaker/City/NearVillage/*.cs" Link="Game/IslandMaker/City/NearVillage/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/NearIslePalms.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/NearIsleLaid.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)MadeIslands/HomesLand.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/NearIsleHanded.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/EveningDoorHanded.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/PlannedSettlementGround.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
@@ -661,6 +663,9 @@
     <Compile Include="$(Game)City/Game/NearCast.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/NearDays.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/NearVillageAlive.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/HomesCast.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/HomesAlive.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/HomesTalk.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeVillageAlive.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/IslandHomesHanded.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeStormFolk.cs" Link="Game/City/Game/%(Filename)%(Extension)" />

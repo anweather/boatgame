@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// A people's hand on the ordinary islands (HomesHand): what the maker of a farmstead, a hamlet or a small village asks of the people who live there: which houses and works they raise and how large (HomesLot), who lives in each, where a house's door is, what they keep as the one odd thing of a place, how what stands between the houses is made, and what they wear. A country people is its city's cousin: the city's own stuff and shapes, smaller, older and mended. HomesHands is the list of them.
+// A people's hand on the ordinary islands (HomesHand): what the maker of a farmstead, a hamlet or a small village asks of the people who live there: which houses and works they raise and how large (HomesLot), who lives in each, where a house's door is, what they keep as the one odd thing of a place, what they raise on the brow of a hill that hides them from the sea (Mark), how what stands between the houses is made, and what they wear. A country people is its city's cousin: the city's own stuff and shapes, smaller, older and mended. HomesHands is the list of them.
 public enum HomesPart { Home, Barn, Store, Work }
 
 public sealed class HomesLot
@@ -42,6 +42,7 @@ public abstract class HomesHand
     public abstract List<HomesLot> Lots(HomesKind kind, int homes, int seed);
     public abstract SettlementBuilding Building(HomesHouse h, int seed, string biome);
     public abstract void Lay(HomesLaying l);
+    public abstract void Mark(KitRecipe r, int seed);
     public virtual float DoorOff(HomesHouse h) => 0f;
     public virtual KitRecipe Piece(string type, int seed) => new(People, type, BuildingRole.Street, false, 1f, 1f, seed);
 }

@@ -98,7 +98,7 @@ public static class PalmGroves
 
     public static List<Palm> Place(IslandPlan plan, int worldSeed)
     {
-        if (plan.laid != null) return new List<Palm>(plan.laid.Palms(worldSeed));
+        if (plan.laid?.Palms(worldSeed) is { } planted) return new List<Palm>(planted);
         var at = new List<Vector2>();
         var palms = Lay(plan, worldSeed, at);
         if (plan.Grown == null) return palms;

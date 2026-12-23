@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// A made island as a ground a settlement is laid on (ISettlementGround) and drawn on (ITestGround), the whole island shifted so that it all lies at positive places (Corner): its own heights, read once in tiles a metre fine, its own beaches, fields, ways and cliffs as the island maker says them, its woods and stones a stand-in for what the game grows there, kept off what is laid (Kept).
+// A made island as a ground a settlement is laid on (ISettlementGround) and drawn on (ITestGround), the whole island shifted so that it all lies at positive places (Corner): its own heights, read once in tiles a metre fine, or as the game draws them on its grid where they are handed in (drawn), its own beaches, fields, ways and cliffs as the island maker says them, its woods and stones a stand-in for what the game grows there, kept off what is laid (Kept).
 public sealed class IslandHomeGround : ITestGround, ISettlementGround
 {
     const int Tile = 32;
@@ -15,16 +15,18 @@ public sealed class IslandHomeGround : ITestGround, ISettlementGround
     readonly float span, peak;
     readonly TestPalette palette;
     readonly ConcurrentDictionary<long, float[]> tiles = new();
+    readonly Func<Vector2, float> drawn;
     public Func<Vector2, float> kept = _ => 0f;
 
-    public IslandHomeGround(IslandHome home, string key)
+    public IslandHomeGround(IslandHome home, string key, Func<Vector2, float> drawn = null)
     {
+        this.drawn = drawn;
         this.home = home;
         shape = home.shape;
         Key = key;
-        span = Mathf.Ceil(shape.recipe.Reach + Margin) * 2f;
+        span = SpanOf(shape);
         peak = Mathf.Max(shape.recipe.peak, 1f);
-        Corner = -Vector2.one * (span * 0.5f);
+        Corner = CornerOf(shape);
         Weather = WorldSites.WeatherFrom(home.worldSeed);
         var b = home.island.recipe.biome;
         static Color Worn(Color c, float by) => new(c.r * by, c.g * by, c.b * by);
@@ -43,6 +45,10 @@ public sealed class IslandHomeGround : ITestGround, ISettlementGround
         }
         palette = new TestPalette(low, mid, high, Color.Lerp(Color.Lerp(road, Worn(sand, 0.8f), 0.4f), new Color(0.4f, 0.33f, 0.25f), 0.4f), Worn(sand, 0.62f), Color.Lerp(sand, cliff, 0.45f), Worn(Color.Lerp(sand, new Color(0.3f, 0.4f, 0.38f), 0.4f), 0.8f), cliff, new Color(0.86f, 0.88f, 0.9f), sand);
     }
+
+    static float SpanOf(IslandShape shape) => Mathf.Ceil(shape.recipe.Reach + Margin) * 2f;
+
+    public static Vector2 CornerOf(IslandShape shape) => -Vector2.one * (SpanOf(shape) * 0.5f);
 
     public Vector2 Corner { get; }
     public string Key { get; }
@@ -71,6 +77,7 @@ public sealed class IslandHomeGround : ITestGround, ISettlementGround
 
     public float Height(float x, float z)
     {
+        if (drawn != null) return drawn(OnIsland(new Vector2(x, z)));
         x = Mathf.Clamp(x, 0f, span - 0.001f);
         z = Mathf.Clamp(z, 0f, span - 0.001f);
         int i = (int)x / Tile, j = (int)z / Tile;
