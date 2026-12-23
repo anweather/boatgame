@@ -43,6 +43,8 @@ public sealed class Scene
     public readonly List<(Vector3 at, float reach)> canopies = new();
     public readonly List<(Vector3 at, float size, string look)> lamps = new();
 
+    public readonly List<(Vector3 at, float strong, bool black)> smokes = new();
+
     public IEnumerable<Plain> Plains => plain.Values;
 
     public float WaterLevel => ground.Water;
@@ -50,6 +52,7 @@ public sealed class Scene
     void Lit(KitRecipe r, Vector3 corner, Quaternion turn, bool mirrored)
     {
         Vector3 W(Vector3 p) => corner + turn * (mirrored ? new Vector3(r.frontage - p.x, p.y, p.z) : p);
+        foreach (var (at, strong, black) in r.smokes) smokes.Add((W(at), strong, black));
         foreach (var c in r.canopies) canopies.Add((W(c.at), c.reach));
         foreach (var g in r.glows) lamps.Add((W(g.at), Mathf.Max(g.size.x, g.size.z), g.look));
     }

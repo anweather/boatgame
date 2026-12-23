@@ -15,8 +15,8 @@ public sealed class BoneLandingGround : ITestGround
     static readonly (float x, float s)[] share = { (0f, 0.22f), (70f, 0.36f), (120f, 0.62f), (160f, 0.84f), (200f, 1f), (460f, 1.04f) };
 
     public static readonly TestPalette Colours = new(new Color(0.27f, 0.28f, 0.15f), new Color(0.47f, 0.44f, 0.28f), new Color(0.6f, 0.55f, 0.38f),
-        new Color(0.55f, 0.5f, 0.41f), new Color(0.24f, 0.2f, 0.13f), new Color(0.8f, 0.77f, 0.68f), new Color(0.3f, 0.32f, 0.27f),
-        new Color(0.74f, 0.71f, 0.63f), new Color(0.88f, 0.9f, 0.93f), new Color(0.84f, 0.81f, 0.72f));
+        new Color(0.55f, 0.5f, 0.41f), new Color(0.24f, 0.2f, 0.13f), new Color(0.68f, 0.64f, 0.56f), new Color(0.3f, 0.32f, 0.27f),
+        new Color(0.47f, 0.45f, 0.37f), new Color(0.88f, 0.9f, 0.93f), new Color(0.84f, 0.81f, 0.72f));
 
     static readonly Lazy<float[]> grid = new(Shaped), homes = new(Homes);
 
@@ -188,15 +188,20 @@ public sealed class BoneLandingGround : ITestGround
         foreach (var l in BoneLandingWays.Levels)
             if (l.name != BoneLandingWays.Green.name) level = Mathf.Min(level, l.Outside(p));
         float beach = Mathf.Clamp01((15f + 5f * n - d) / 5f), wrack = Mathf.Clamp01(1f - Mathf.Abs(d - 9f - 3.5f * n) / 1.5f) * Mathf.Clamp01(0.55f + fine);
-        bool laid = way != null && way.kind != BoneWayKind.Path && way.kind != BoneWayKind.Strand;
-        float street = laid ? Mathf.Clamp01(1f - (off + 0.25f + 0.35f * fine) / 0.5f) : 0f, home = FromHomes(x, z), trod = Mathf.Max(Mathf.Clamp01(1f - (Mathf.Min(off, level + 0.6f) + 0.4f * n) / 1.8f), Mathf.Clamp01((5.5f + 2.4f * n + 1.6f * fine - home) / 2.6f) * 0.95f);
-        if (street > 0.5f || level < -0.8f + 0.5f * fine)
+        bool laid = way != null && way.kind is BoneWayKind.Spine or BoneWayKind.Road or BoneWayKind.Stair, lane = way != null && way.kind is BoneWayKind.Lane or BoneWayKind.Path or BoneWayKind.Strand;
+        float street = Mathf.Clamp01(1f - (off + 0.2f + 0.3f * fine) / 0.5f), home = FromHomes(x, z), trod = Mathf.Max(Mathf.Clamp01(1f - (Mathf.Min(off, level + 0.6f) + 0.4f * n) / 1.8f), Mathf.Clamp01((3.2f + 1.6f * n + 1.2f * fine - home) / 2f) * 0.95f);
+        if (level < -0.8f + 0.5f * fine || laid && street > 0.5f)
         {
-            float bone = Cobble(x, z, way != null && way.kind == BoneWayKind.Spine || level < 0f ? 0.42f : 0.34f) * (level < 0f && off > 1.5f ? 0.75f : 1f);
-            return new TestLook(0f, 0f, bone, 1f - bone, 0f);
+            float bone = Cobble(x, z, level < 0f && off > 1.5f ? 0.5f : 0.3f), wet = level < 0f && z > QuayFace - 6f ? 0.35f * Mathf.Clamp01(0.5f + fine) : 0f, pale = 0.35f + 0.3f * bone + 0.08f * n;
+            return new TestLook(0f, wet, pale * (1f - wet), (1f - pale) * (1f - wet) * 0.8f, 0f, sand: (1f - pale) * (1f - wet) * 0.2f);
+        }
+        if (lane && street > 0.35f)
+        {
+            float worn = Mathf.Clamp01(0.5f + 0.5f * fine), grit = 0.16f + 0.14f * worn;
+            return new TestLook(0f, 0.16f * (1f - worn), grit, 1f - grit - 0.16f * (1f - worn), 0f);
         }
         float rock = Mathf.Clamp01((slope - 0.75f + 0.2f * n) / 0.35f), scree = Mathf.Clamp01((slope - 0.42f + 0.25f * n) / 0.3f) * (1f - rock) * 0.6f;
-        float bald = Mathf.Clamp01((height - 20f + 4f * n) / 9f) * Mathf.Clamp01(0.45f + 0.9f * fine) * 0.6f;
+        float bald = Mathf.Clamp01((height - 24f + 4f * n) / 9f) * Mathf.Clamp01(0.45f + 0.9f * fine) * 0.6f;
         rock = Mathf.Max(rock, bald);
         float sand = beach * (1f - wrack) * (1f - rock), mud = beach * wrack * 0.85f;
         float room = Mathf.Max(0f, 1f - sand - mud - rock);

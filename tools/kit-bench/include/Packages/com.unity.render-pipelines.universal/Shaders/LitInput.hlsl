@@ -33,11 +33,14 @@ float4 _BenchSkyBend;
 float4 _BenchOcclusion;
 float _BenchLayer;
 #define BENCH_CANOPIES 32
-#define BENCH_LAMPS 40
+#define BENCH_LAMPS 112
+#define BENCH_SMOKES 48
 float4 _BenchCanopies[BENCH_CANOPIES];
 float4 _BenchLamps[BENCH_LAMPS];
 float4 _BenchLampColours[BENCH_LAMPS];
 float4 _BenchCounts;
+float4 _BenchSmokes[BENCH_SMOKES];
+float4 _BenchWeather;
 float4 _BenchHaze;
 float4 _BenchHigh;
 float4 _BenchLow;
@@ -220,7 +223,13 @@ AmbientOcclusionFactor CreateAmbientOcclusionFactor(InputData i, SurfaceData s)
 half MainLightRealtimeShadow(float3 positionWS)
 {
     float3 at = mul(_MainLightWorldToShadow[0], float4(positionWS, 1.0)).xyz;
-    return at.z <= 0.0 || at.z >= 1.0 ? 1.0 : SAMPLE_TEXTURE2D_SHADOW(_MainLightShadowmapTexture, sampler_LinearClampCompare, at);
+    if (at.z <= 0.0 || at.z >= 1.0) return 1.0;
+    float across, down;
+    _MainLightShadowmapTexture.GetDimensions(across, down);
+    half lit = 0.0;
+    for (int i = -1; i <= 1; i++)
+        for (int j = -1; j <= 1; j++) lit += SAMPLE_TEXTURE2D_SHADOW(_MainLightShadowmapTexture, sampler_LinearClampCompare, at + float3(float2(i, j) / across, 0.0)) * (2 - abs(i)) * (2 - abs(j));
+    return lit / 16.0;
 }
 
 Light GetMainLight(InputData i, half4 shadowMask, AmbientOcclusionFactor ao)
@@ -299,6 +308,13 @@ half4 UniversalFragmentPBR(InputData i, SurfaceData s)
         float up = saturate(i.normalWS.y * 1.3);
         s.albedo *= lerp(1.0, 0.62, _BenchCounts.w * (0.45 + 0.55 * up));
         s.smoothness = max(s.smoothness, _BenchCounts.w * (0.35 + 0.5 * up));
+    }
+    if (_BenchWeather.y > 0.0 && dot(s.emission, 1.0) < 0.05)
+    {
+        float open = MainLightRealtimeShadow(i.positionWS + float3(0.0, 0.05, 0.0)), rough = 0.08 * sin(i.positionWS.x * 7.1 + sin(i.positionWS.z * 5.3) * 1.7) + 0.06 * sin(i.positionWS.z * 11.7 + i.positionWS.x * 3.1);
+        float lies = saturate((i.normalWS.y + rough - 0.34) * 3.4) * open * saturate(_BenchWeather.y);
+        s.albedo = lerp(s.albedo, half3(0.80, 0.84, 0.90), lies * 0.92);
+        s.smoothness = lerp(s.smoothness, 0.1, lies);
     }
     BRDFData b;
     InitializeBRDFData(s, b);

@@ -81,8 +81,9 @@ public static class CityLooks
     public const string RedBoard = "kit.redboard", OchreBoard = "kit.ochreboard", WhiteBoard = "kit.whiteboard";
     public const string CapSkin = "kit.capskin", CapCrown = "kit.capcrown", CapRim = "kit.caprim", CapGill = "kit.capgill", CapFoot = "kit.capfoot", MilkPool = "kit.milkpool", CapBrown = "kit.capbrown";
     public const string HomeStraw = "kit.homestraw", HomeThatch = "kit.homethatch", HomeGrey = "kit.homegrey", HomeDark = "kit.homedark", Drift = "kit.drift", DarkWood = "kit.darkwood", Coral = "kit.coral", OldCoral = "kit.oldcoral", Saffron = "kit.saffron", Pandanus = "kit.pandanus", Indigo = "kit.indigo", Flame = "kit.flame", FlameDeep = "kit.flamedeep", FlameGold = "kit.flamegold", Leaf = "kit.leaf", LeafLight = "kit.leaflight", LeafDeep = "kit.leafdeep", TreeBark = "kit.treebark", GourdSkin = "kit.gourdskin", HomeFlameLow = "kit.homeflamelow", HomeFlameHigh = "kit.homeflamehigh", Tidepool = "kit.tidepool";
+    public const string BoneIvory = "kit.boneivory", BoneHoney = "kit.bonehoney", BoneGrey = "kit.bonegrey", BoneMoss = "kit.bonemoss", Ochre = "kit.ochre", OldOchre = "kit.oldochre", Hide = "kit.hide", DarkHide = "kit.darkhide", PaleHide = "kit.palehide", GutPane = "kit.gutpane", OilFlame = "kit.oilflame", BoneTurf = "kit.boneturf", KelpThatch = "kit.kelpthatch", DarkKelp = "kit.darkkelp", Fur = "kit.fur";
     public const string Missing = "kit.missing";
-    public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Plait, OldPlait, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining, OldPlank, Soot, Linen, Madder, Woad, Smoked, Stockfish, RedBoard, OchreBoard, WhiteBoard, CapSkin, CapCrown, CapRim, CapGill, CapFoot, MilkPool, CapBrown, HomeStraw, HomeThatch, HomeGrey, HomeDark, Drift, DarkWood, Coral, OldCoral, Saffron, Pandanus, Indigo, Flame, FlameDeep, FlameGold, Leaf, LeafLight, LeafDeep, TreeBark, GourdSkin, HomeFlameLow, HomeFlameHigh, Tidepool };
+    public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Plait, OldPlait, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining, OldPlank, Soot, Linen, Madder, Woad, Smoked, Stockfish, RedBoard, OchreBoard, WhiteBoard, CapSkin, CapCrown, CapRim, CapGill, CapFoot, MilkPool, CapBrown, HomeStraw, HomeThatch, HomeGrey, HomeDark, Drift, DarkWood, Coral, OldCoral, Saffron, Pandanus, Indigo, Flame, FlameDeep, FlameGold, Leaf, LeafLight, LeafDeep, TreeBark, GourdSkin, HomeFlameLow, HomeFlameHigh, Tidepool, BoneIvory, BoneHoney, BoneGrey, BoneMoss, Ochre, OldOchre, Hide, DarkHide, PaleHide, GutPane, OilFlame, BoneTurf, KelpThatch, DarkKelp, Fur };
 
     static readonly Dictionary<string, (KitLook paint, TintRatio layer)> shared = new()
     {
@@ -153,6 +154,21 @@ public static class CityLooks
         { GourdSkin, (KitLook.Resin, T(1.0, 1.11, 2.5)) },
         { HomeFlameLow, (KitLook.Cloth, T(1.07, 0.9, 0.45)) },
         { HomeFlameHigh, (KitLook.Cloth, T(1.07, 0.52, 0.12)) },
+        { BoneIvory, (KitLook.Stone, T(2.12, 2.0, 1.78)) },
+        { BoneHoney, (KitLook.Stone, T(1.72, 1.4, 0.98)) },
+        { BoneGrey, (KitLook.Stone, T(1.36, 1.36, 1.36)) },
+        { BoneMoss, (KitLook.Stone, T(1.22, 1.24, 0.96)) },
+        { Ochre, (KitLook.Cloth, T(0.84, 0.35, 0.23)) },
+        { OldOchre, (KitLook.Cloth, T(0.64, 0.38, 0.32)) },
+        { Hide, (KitLook.Cloth, T(0.92, 0.75, 0.57)) },
+        { DarkHide, (KitLook.Cloth, T(0.5, 0.41, 0.35)) },
+        { PaleHide, (KitLook.Cloth, T(1.12, 1.04, 0.92)) },
+        { GutPane, (KitLook.Shell, T(0.98, 0.72, 0.42)) },
+        { OilFlame, (KitLook.Shell, T(1.02, 0.78, 0.42)) },
+        { BoneTurf, (KitLook.Thatch, T(0.66, 0.76, 0.66)) },
+        { KelpThatch, (KitLook.Thatch, T(0.62, 0.62, 0.72)) },
+        { DarkKelp, (KitLook.Thatch, T(0.42, 0.45, 0.52)) },
+        { Fur, (KitLook.Stone, T(0.6, 0.5, 0.42)) },
         { Tidepool, (KitLook.Resin, T(0.27, 1.2, 6.6)) },
         { MilkPool, (KitLook.Resin, T(0.8, 1.44, 7.4)) },
     };

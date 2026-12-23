@@ -144,6 +144,7 @@ public sealed class KitMesh
 
     void LaidWhole(KitRecipe r, Vector3 corner, Quaternion turn, bool mirrored)
     {
+        if (plain && r.nearOnly) return;
         recipes++;
         rooms = leavesWithin ? null : r.rooms.FindAll(x => x.walled);
         if (rooms != null && rooms.Count == 0) rooms = null;

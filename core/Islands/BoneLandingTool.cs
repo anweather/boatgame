@@ -1,17 +1,17 @@
-// The bone city's landing quarter's plan drawn without the Editor: from above on its own ground's hillshade, north up, its levels, ways by their kind, gardens and yards, every building by its kind with a white dot at its door, the stretches of the way up that run under kelp in brown; and its buildings printed; bone-landing <plan png>.
+// The bone city's landing quarter's plan drawn without the Editor: from above on its own ground's hillshade, north up, its levels, ways by their kind, gardens and yards, every building by its kind with a white dot at its door; and its buildings printed; bone-landing <plan png>.
 using System;
 using UnityEngine;
 
 public static class BoneLandingTool
 {
-    const float FromX = 105f, FromZ = 66f, ToX = 365f, ToZ = 306f, Step = 0.2f;
+    const float FromX = 100f, FromZ = 24f, ToX = 366f, ToZ = 330f, Step = 0.2f;
 
     static Color OfKind(string kind) => kind switch
     {
         BoneLandingKit.RibHall => new Color(1f, 0.98f, 0.9f),
         BoneLandingKit.TryWorks => new Color(0.1f, 0.1f, 0.1f),
         BoneLandingKit.Vault => new Color(0.55f, 0.6f, 0.66f),
-        BoneLandingKit.RibBay => new Color(0.95f, 0.75f, 0.25f),
+        BoneLandingKit.Skull => new Color(0.95f, 0.85f, 0.6f),
         BoneLandingKit.KelpHut => new Color(0.62f, 0.36f, 0.62f),
         _ => new Color(0.78f, 0.27f, 0.17f),
     };
@@ -57,7 +57,7 @@ public static class BoneLandingTool
         foreach (var l in BoneLandingWays.Levels)
             if (l.Outside(p) < 0f) c = l.name == BoneLandingWays.Green.name ? new Color(0.45f, 0.62f, 0.4f) : new Color(0.86f, 0.8f, 0.68f);
         foreach (var v in BoneLandingWays.All)
-            if (v.Off(p, out _, out float along) < v.half) c = BoneLandingWays.IsCovered(v.name, along) ? new Color(0.45f, 0.33f, 0.15f) : OfWay(v.kind);
+            if (v.Off(p, out _, out _) < v.half) c = OfWay(v.kind);
         foreach (var b in BoneLanding.Houses)
         {
             if (Vector2.Distance(p, b.Door) < 0.55f) return Color.white;

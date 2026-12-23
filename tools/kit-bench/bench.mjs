@@ -11,8 +11,8 @@ const root = resolve(here, '../..');
 const boat = join(root, 'unity/Assets/Boat');
 const build = join(here, 'build');
 const kitShaders = join(boat, 'Scripts/Materials/Shaders');
-const ShadowSize = 4096, Sun = 1, Canopies = 32, Lamps = 40;
-const Glows = { 'cap.lantern': 0.5, 'cap.glowmoss': 0.36 };
+const ShadowSize = 4096, SceneShadowSize = 8192, Sun = 1, Canopies = 32, Lamps = 112, Smokes = 48;
+const Glows = { 'cap.lantern': 0.5, 'cap.glowmoss': 0.36, 'kit.gutpane': 0.36, 'kit.oilflame': 0.8, 'kit.ember': 0.7 };
 
 const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((most, f) => {
   if (f.name === 'bin' || f.name === 'obj' || f.name === 'build') return most;
@@ -110,14 +110,21 @@ export function draw(o) {
   }
 }
 
+function smokeOf(scene, o) {
+  const away = (s) => Math.hypot(s.at[0] - scene.eye[0], s.at[2] - scene.eye[2]);
+  const smokes = [...(scene.smokes ?? [])].sort((a, b) => away(a) - away(b)).slice(0, Smokes).reverse();
+  return { _BenchSmokes: smokes.flatMap((s) => [...s.at, s.black ? -s.strong : s.strong]), _BenchWeather: [smokes.length, o.snow ?? 0, 0, 0] };
+}
+
 function shineOf(scene, o, light) {
   const near = [0, 1, 2].map((i) => scene.eye[i] + 0.3 * (scene.at[i] - scene.eye[i])), from = (p) => Math.hypot(...p.map((v, i) => v - near[i]));
   const caps = [...(scene.canopies ?? [])].sort((a, b) => from(a.slice(0, 3)) - a[3] - from(b.slice(0, 3)) + b[3]).slice(0, Canopies);
-  const lamps = o.lit ? [...(scene.lamps ?? [])].filter((l) => !(l.look in Glows) || l.size > 0).sort((a, b) => from(a.at) - 6 * a.size - from(b.at) + 6 * b.size).slice(0, Lamps) : [];
+  const lamps = o.lit ? [...(scene.lamps ?? [])].filter((l) => !(l.look in Glows) || l.size > 0).sort((a, b) => from(a.at) - 6 * Math.min(a.size, 0.6) - from(b.at) + 6 * Math.min(b.size, 0.6)).slice(0, Lamps) : [];
   const high = light.high ?? light.behind, low = light.low ?? light.behind;
   return {
     _BenchCanopies: caps.flat(), _BenchLamps: lamps.flatMap((l) => [...l.at, 4 + 7 * l.size]),
     _BenchLampColours: lamps.flatMap((l) => [...l.colour.map((c) => (0.65 * linear(c) + 0.2) * o.lit * (0.35 + 1.5 * l.size) * (l.look === 'cap.glowmoss' ? 0.55 : 1.4)), 0]),
+    ...smokeOf(scene, o),
     _BenchCounts: [caps.length, lamps.length, o.shade, o.wet ?? 0], _BenchHaze: [...(o.air ?? [0, 0]), ...(o.mist ?? [0, 0])],
     _BenchHigh: [...high.map(linear), 0], _BenchLow: [...low.map(linear), 0], _BenchGlow: [...(light.glow ?? [0, 0, 0]).map(linear), light.high || light.low ? 1 : 0],
   };
@@ -192,13 +199,14 @@ function drawn(o, folder) {
     _BenchOcclusion: [o.occlusion ? 1 : 0, 0.25, 0, 0], _BenchReach: [0.8, 0.4, 0, 0], ...o.sets,
   };
   const shadows = kit.things.map((thing, i) => {
-    const seen = kit.scene ? seenFromSun(sun, thing.lo, thing.hi, ShadowSize) : seenFromSun(sun, [thing.lo[0] - 1.5, -0.1, thing.lo[2] - 1.5], [thing.hi[0] + 1.5, Math.max(thing.hi[1], 1.8), thing.hi[2] + 1.5], ShadowSize);
+    const seen = kit.scene ? seenFromSun(sun, thing.lo, thing.hi, SceneShadowSize) : seenFromSun(sun, [thing.lo[0] - 1.5, -0.1, thing.lo[2] - 1.5], [thing.hi[0] + 1.5, Math.max(thing.hi[1], 1.8), thing.hi[2] + 1.5], ShadowSize);
     const soft = seen.texel * 2.5, name = `shadow${i}`;
     let made = false;
     const cast = () => {
       if (made) return;
       made = true;
-      seq.lines.push(`depth ${name} ${ShadowSize} ${ShadowSize}`);
+      const across = kit.scene ? SceneShadowSize : ShadowSize;
+      seq.lines.push(`depth ${name} ${across} ${across}`);
       for (const s of [...skins[i], ...staged[i].slice(kit.scene ? 0 : 1)]) seq.step('shadow.vert.spv', 'shadow', { ...reflects.shadow, separate_images: [], separate_samplers: [] }, { globals: { ...steady, unity_MatrixVP: seen.clip, _ShadowBias: kit.scene || o.smooth ? [-1.2 * seen.texel, -0.75 * seen.texel, 0, 0] : [0.1 * soft, -0.3 * soft, 0, 0] }, depth: name, draw: s.draw });
     };
     return { name, map: seen.map, cast };
@@ -309,7 +317,7 @@ const usage = `usage, from the repository's root:
   node tools/kit-bench/bench.mjs scene <settlement key> <name> <folder> --eye x,up,z --at x,up,z [--figure x,z[,up] ...] [--reach metres]
        [--zenith r,g,b] [--haze metres] [--lamps brightness (the glows themselves, with a bloom)]
        [--lit 1 (its lamps and what glows)] [--shade 0.22 (the least of the sky under a cap)] [--haze metres,from] [--high r,g,b --low r,g,b --glow r,g,b (the sky)] [--whole 75 (metres drawn whole)] [--fine 1 (a draft)]
-       [--hour morning|day|evening (the home village's people)] [--wet 0.8 (after rain)] [--mist high,metres (lying low)] [--sea r,g,b,r,g,b,metres (shallow, deep, how far down it clears)]
+       [--hour morning|day|evening (the home village's people)] [--wet 0.8 (after rain)] [--snow 0.8 (falling, and lying where the sun, set overhead, falls)] [--mist high,metres (lying low)] [--sea r,g,b,r,g,b,metres (shallow, deep, how far down it clears)]
        [--size] [--fov] [--sun] and the rest of the light: a whole settlement on its ground (x, z the ground's metres, up from the ground or water)
   node tools/kit-bench/bench.mjs beside <ours.png> <kept picture> <out.png> [--part left,top,right,bottom] [--kept-part left,top,right,bottom]
        (the parts as shares of each picture, 0 to 1)`;
@@ -335,8 +343,8 @@ export function sceneOptions(args) {
     const i = rest.indexOf(`--${name}`);
     return i < 0 ? usual : rest.splice(i, 2)[1];
   };
-  const hour = taken('hour', 'day'), wet = Number(taken('wet', 0)), sea = taken('sea', '').split(',').map(Number), mist = taken('mist', '').split(',').map(Number);
-  if (!['morning', 'day', 'evening'].includes(hour) || !(wet >= 0) || ![1, 7].includes(sea.length) || ![1, 2].includes(mist.length)) throw new Error(usage);
+  const hour = taken('hour', 'day'), wet = Number(taken('wet', 0)), snow = Number(taken('snow', 0)), sea = taken('sea', '').split(',').map(Number), mist = taken('mist', '').split(',').map(Number);
+  if (!['morning', 'day', 'evening'].includes(hour) || !(wet >= 0) || !(snow >= 0) || ![1, 7].includes(sea.length) || ![1, 2].includes(mist.length)) throw new Error(usage);
   let lamps = 0;
   const l = rest.indexOf('--lamps');
   if (l >= 0) lamps = Number(rest.splice(l, 2)[1]);
@@ -344,7 +352,7 @@ export function sceneOptions(args) {
   if (rest.length < 3 || figures.some((f) => f.length < 2 || f.length > 3 || f.some((n) => !Number.isFinite(n))) || !(reach > 0)) throw new Error(usage);
   const o = options([rest[0], rest[1], rest[2], ...rest.slice(3)]);
   if (!o.eye) throw new Error('a scene needs --eye x,up,z and --at x,up,z (up from the ground or the water)');
-  return { ...o, scene: true, figures, reach, zenith, haze, air, lamps, hour, wet, sea: sea.length === 7 ? sea : null, mist: mist.length === 2 ? mist : null };
+  return { ...o, scene: true, figures, reach, zenith, haze, air, lamps, hour, wet, snow, sea: sea.length === 7 ? sea : null, mist: mist.length === 2 ? mist : null };
 }
 
 export function options(args) {
