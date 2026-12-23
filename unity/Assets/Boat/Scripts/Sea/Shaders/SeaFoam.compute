@@ -10,6 +10,7 @@
 // surface back and forth as the waves pass, as real foam does, and is carried only by its slow drift down the wind.
 // In a gale old foam is drawn out into streaks along the wind (FoamStreaks.hlsl).
 #pragma kernel Step
+#pragma kernel StepTorn
 
 #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"
 SAMPLER(sampler_LinearClamp);
@@ -31,7 +32,9 @@ float4 _Streaking;
 float4 _Drift;
 float4 _Fresh;
 
-float FoldOf(float2 x0, float spacing)
+float4 _TornShort;
+
+float FoldOf(float2 x0, float spacing, bool torn)
 {
     float2 world = x0 + _SeaOrigin.xy;
     float shares[14];
@@ -45,6 +48,7 @@ float FoldOf(float2 x0, float spacing)
     {
         float4 A = _SeaWaveSetA[i];
         float fade = saturate((6.2831853 / A.z / spacing - 2.0) * 0.5);
+        if (torn) fade *= lerp(_TornShort.x, _TornShort.y, smoothstep(_TornShort.z, _TornShort.w, A.z));
         if (fade <= 0.0) continue;
         float4 B = _SeaWaveSetB[i];
         float f = A.z * dot(A.xy, x0) - B.y;
@@ -68,7 +72,7 @@ void Step(uint3 id : SV_DispatchThreadID)
 {
     float2 x0 = _Window.xy + (id.xy + 0.5) * _Window.z;
     float spacing = max(_Window.z, SeaSpacing(x0));
-    float jacobian = FoldOf(x0, spacing);
+    float jacobian = FoldOf(x0, spacing, false);
     jacobian -= _Small.SampleLevel(sampler_LinearRepeat, x0 * _SmallAt.x + _SmallAt.yz, 1.5).a * _SmallAt.w * saturate(3.5 / spacing - 1.0);
     float fold = saturate((_Foaming.x - jacobian) / _Foaming.y);
 
@@ -83,4 +87,36 @@ void Step(uint3 id : SV_DispatchThreadID)
     float lasts = lerp(1.0, lerp(_Streaking.z, _Streaking.y, onLine), _Streaking.x);
     float laid = fold * _Foaming.z;
     _Next[id.xy] = float2(min(old.x * pow(abs(_Foaming.w), lasts) + laid, 1.5), min(old.y * _Fresh.x + laid, 1.0));
+}
+
+Texture2D<float4> _TornPrev;
+RWTexture2D<float4> _TornNext;
+static const float TornFinest = 0.9;
+float4 _TornLaid;
+float4 _TornSpread;
+
+float4 TornBefore(float2 at, int2 from, int n)
+{
+    float2 along = _TornSpread.xy * 1.5;
+    float4 middle = _TornPrev.SampleLevel(sampler_LinearClamp, at / n, 0);
+    float4 drawnOut = _TornPrev.SampleLevel(sampler_LinearClamp, (at + along) / n, 0) + _TornPrev.SampleLevel(sampler_LinearClamp, (at - along) / n, 0);
+    float round = _TornPrev[from + int2(2, 0)].b + _TornPrev[from - int2(2, 0)].b + _TornPrev[from + int2(0, 2)].b + _TornPrev[from - int2(0, 2)].b;
+    float2 lying = middle.rg * (1.0 - 2.0 * _TornSpread.z) + drawnOut.rg * _TornSpread.z;
+    return float4(lying, middle.b * (1.0 - 4.0 * _TornSpread.w) + round * _TornSpread.w, middle.a);
+}
+
+[numthreads(8, 8, 1)]
+void StepTorn(uint3 id : SV_DispatchThreadID)
+{
+    float2 x0 = _Window.xy + (id.xy + 0.5) * _Window.z;
+    float jacobian = FoldOf(x0, TornFinest, true) - _Small.SampleLevel(sampler_LinearRepeat, x0 * _SmallAt.x + _SmallAt.yz, 1.5).a * _SmallAt.w;
+    float laid = saturate((_TornLaid.x - jacobian) / _Foaming.y) * _Foaming.z;
+    float onLine = FoamStreaks(x0 + _SeaOrigin.xy, _SeaStreakA, _SeaStreakB);
+    float lasts = lerp(1.0, lerp(_Streaking.z, _Streaking.y, onLine), _Streaking.x);
+    int2 from = (int2)id.xy + (int2)_Moved.xy;
+    int n = (int)_Window.w;
+    float4 old = 0.0;
+    if (from.x >= 2 && from.y >= 2 && from.x < n - 2 && from.y < n - 2) old = TornBefore(from + 0.5 - _Drift.xy, from, n);
+    float4 left = old * float4(pow(abs(_TornLaid.y), lasts), _Fresh.x, _TornLaid.w, _TornLaid.z);
+    _TornNext[id.xy] = min(left + laid, float4(1.5, 1.0, 1.0, 1.0));
 }

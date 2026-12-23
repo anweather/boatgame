@@ -88,11 +88,11 @@ export function smallWaveStages(stages = 8) {
   return out;
 }
 
-export function foamShares(texels) {
+export function foamShares(texels, channels = 2) {
   let thick = 0, thin = 0, sum = 0;
-  const n = texels.length / 2;
+  const n = texels.length / channels;
   for (let i = 0; i < n; i++) {
-    const kept = texels[i * 2];
+    const kept = texels[i * channels];
     sum += kept;
     if (kept > 0.6) thick++;
     if (kept > 0.15) thin++;

@@ -237,7 +237,7 @@ static uint32_t Shrunk(uint32_t n, uint32_t mip)
 
 static void MakeImage(Image *t)
 {
-    t->format = t->deep ? VK_FORMAT_D32_SFLOAT : t->half ? VK_FORMAT_R16G16_SFLOAT : FormatOf(t->channels);
+    t->format = t->deep ? VK_FORMAT_D32_SFLOAT : t->half ? (t->channels == 4 ? VK_FORMAT_R16G16B16A16_SFLOAT : VK_FORMAT_R16G16_SFLOAT) : FormatOf(t->channels);
     VkImageUsageFlags usage = VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
     if (!t->layers) t->layers = 1;
     if (t->stored) usage |= VK_IMAGE_USAGE_STORAGE_BIT;
@@ -497,7 +497,7 @@ static void ReadManifest(void)
             char wrap[16], filter[16], kept[16] = "whole";
             if (sscanf(line, "%*s %63s %u %u %u %u %u %15s %15s %15s", t->name, &t->width, &t->height, &t->layers, &t->mips, &t->channels, wrap, filter, kept) < 8) Refuse("bad line", line);
             t->half = !strcmp(kept, "half");
-            if (t->half && t->channels != 2) Refuse("only two channels are kept in half floats", line);
+            if (t->half && t->channels != 2 && t->channels != 4) Refuse("only two or four channels are kept in half floats", line);
             t->dims = 2;
             t->depth = t->stored = 1;
             t->repeat = !strcmp(wrap, "repeat");

@@ -22,7 +22,7 @@ const newest = (folder, kind) => readdirSync(folder, { withFileTypes: true }).re
 }, 0);
 
 const shaderFile = /\.(shader|hlsl|compute|mjs)$/, codeFile = /\.(cs|csproj|props|targets)$/;
-const kernels = [['spectrum', 'SmallWaves.compute', 'Spectrum'], ['stage', 'SmallWaves.compute', 'Step'], ['assemble', 'SmallWaves.compute', 'Assemble'], ['foam', 'SeaFoam.compute', 'Step']];
+const kernels = [['spectrum', 'SmallWaves.compute', 'Spectrum'], ['stage', 'SmallWaves.compute', 'Step'], ['assemble', 'SmallWaves.compute', 'Assemble'], ['foam', 'SeaFoam.compute', 'Step'], ['torn', 'SeaFoam.compute', 'StepTorn']];
 
 function compiled(t) {
   const out = join(build, 'spv'), stamp = join(out, 'reflects.json'), skyStamp = join(out, 'sky-reflects.json');
@@ -47,7 +47,7 @@ function compiled(t) {
     reflects[name] = reflect(`${name}.frag.spv`);
   }
   for (const [name, file, entry] of kernels) {
-    dxc(join(seaShaders, file), 'cs', entry, `${name}.comp.spv`, name === 'foam' ? ['-fspv-use-unknown-image-format'] : []);
+    dxc(join(seaShaders, file), 'cs', entry, `${name}.comp.spv`, file === 'SeaFoam.compute' ? ['-fspv-use-unknown-image-format'] : []);
     reflects[name] = reflect(`${name}.comp.spv`);
   }
   writeFileSync(stamp, JSON.stringify(reflects));
@@ -233,12 +233,13 @@ export function draw(v) {
 
     seq.lines.push('storage ping 256 256 3 1 4 clamp nearest', 'storage pong 256 256 3 1 4 clamp nearest');
     for (const i of [0, 1, 2]) seq.lines.push(`storage small${i} 256 256 1 9 4 repeat linear`);
-    const side = sea.foam.side;
-    const foamKey = createHash('sha1').update(JSON.stringify([sea.foam, v.still, v.sets, compiledHash(kernels.map(([n]) => `${n}.comp.spv`)), Object.fromEntries((reflects.foam.ubos ?? []).flatMap((u) => reflects.foam.types[u.type].members.map((m) => [m.name, g[m.name]])))])).digest('hex').slice(0, 16);
-    const keptFoam = join(build, 'foam', `${foamKey}.f16`), foamKept = existsSync(keptFoam);
-    if (foamKept) seq.texture('foamKept', { ...vec4Picture(side, side, Float32Array.from(halves(readFileSync(keptFoam)))), channels: 2 });
-    else for (const n of ['A', 'B']) seq.lines.push(`storage foam${n} ${side} ${side} 1 1 2 clamp linear half`);
+    const side = sea.foam.side, layer = sea.foam.torn ? 'torn' : 'foam', channels = sea.foam.torn ? 4 : 2;
+    const lay = (globals) => seq.compute(layer, reflects[layer], { globals, images: { _Prev: now, _TornPrev: now, _Next: next, _TornNext: next, _Small: 'small0' }, groups: [side / 8, side / 8, 1] });
     let [now, next] = ['foamA', 'foamB'];
+    const foamKey = createHash('sha1').update(JSON.stringify([sea.foam, v.still, v.sets, compiledHash([...kernels.slice(0, 3).map(([n]) => n), layer].map((n) => `${n}.comp.spv`)), Object.fromEntries((reflects[layer].ubos ?? []).flatMap((u) => reflects[layer].types[u.type].members.map((m) => [m.name, g[m.name]])))])).digest('hex').slice(0, 16);
+    const keptFoam = join(build, 'foam', `${foamKey}.f16`), foamKept = existsSync(keptFoam);
+    if (foamKept) seq.texture('foamKept', { ...vec4Picture(side, side, Float32Array.from(halves(readFileSync(keptFoam)))), channels });
+    else for (const n of ['A', 'B']) seq.lines.push(`storage foam${n} ${side} ${side} 1 1 ${channels} clamp linear half`);
     if (foamKept) {
       now = 'foamKept';
       smallWaves(seq, reflects, sea.foam.played ? { ...g, ...sea.foam.moments.at(-1), ...v.sets } : g, [0, 1, 2]);
@@ -247,12 +248,12 @@ export function draw(v) {
     for (let n = 0; n < (foamKept ? 0 : sea.foam.steps); n++) {
       const moment = { ...g, ...sea.foam.moments[n], ...v.sets };
       if (sea.foam.played) smallWaves(seq, reflects, moment, n === sea.foam.steps - 1 ? [0, 1, 2] : [0]);
-      seq.compute('foam', reflects.foam, { globals: moment, images: { _Prev: now, _Next: next, _Small: 'small0' }, groups: [side / 8, side / 8, 1] });
+      lay(moment);
       [now, next] = [next, now];
     }
     const still = { ...g, _SeaWaveCount: 0, _Foaming: [g._Foaming[0], g._Foaming[1], 0, 1], _Fresh: [1, 0, 0, 0], _Drift: [0, 0, 0, 0], ...v.sets };
     for (let n = 0; n < (foamKept ? 0 : v.still); n++) {
-      seq.compute('foam', reflects.foam, { globals: still, images: { _Prev: now, _Next: next, _Small: 'small0' }, groups: [side / 8, side / 8, 1] });
+      lay(still);
       [now, next] = [next, now];
     }
     seq.lines.push('mesh sea sea-vertices.bin sea-triangles.bin');
@@ -284,7 +285,7 @@ export function draw(v) {
     lap('all', began);
     const { width, height, ...view } = v;
     const report = {
-      picture: v.out, view: { ...view, size: [width, height] }, horizon: horizonRow(v.pitch, v.fov), weather: sea.weather, foam: { steps: sea.foam.steps, step: sea.foam.step, played: sea.foam.played, still: v.still, ...foamShares(halves(readFileSync(keptFoam))) }, skyKept: !!behind.kept, seconds,
+      picture: v.out, view: { ...view, size: [width, height] }, horizon: horizonRow(v.pitch, v.fov), weather: sea.weather, foam: { steps: sea.foam.steps, step: sea.foam.step, played: sea.foam.played, still: v.still, ...foamShares(halves(readFileSync(keptFoam)), channels) }, skyKept: !!behind.kept, seconds,
       light: { sunWay: sea.globals._MainLightPosition, sun, skyUp: lightToward(behind.globals, [0, 1, 0]), haze: behind.globals.unity_FogColor, throughCloud: behind.globals._CloudShadowHere },
       unset, texturesMissing: missing, skyUnset: [...new Set(behind.unset)].sort(),
     };
@@ -316,7 +317,7 @@ export function options(args) {
   const sets = {};
   for (let s = value('set'); s; s = value('set')) sets[s.split('=')[0]] = s.split('=')[1].split(',').map(Number);
   const more = {};
-  for (const n of ['breeze', 'wind-to', 'foam-seconds', 'foam-step', 'drifted', 'detail']) {
+  for (const n of ['breeze', 'wind-to', 'foam-seconds', 'foam-step', 'torn', 'drifted', 'detail']) {
     const x = value(n);
     if (x !== undefined) more[n] = x;
   }
