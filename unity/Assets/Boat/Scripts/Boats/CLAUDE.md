@@ -629,7 +629,8 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   `SummedBody`: the Rigidbody read once a physics step (place, turn, speed, spin, middle of weight), a point's speed
   worked out in C# and every push added up into one force and one twist handed over at the step's end, instead of
   three calls into the engine a face; and her 24 oar ports' sea is asked in one batch (`BoatStep.seaHeightsAt`, the
-  sea's `SampleMany`, Burst on the workers) instead of 24 single samples on the main thread (0.36 ms a frame). The
+  sea's `SampleMany`, Burst on the workers) instead of 24 single samples on the main thread (0.36 ms a frame), and so
+  is her 24 blades' (#1674), only in the drive: on the back stroke they push nothing and nothing is asked. The
   core is as it was (it gives no batch and runs on `CoreBody`), so her tables there are unchanged; in play only the
   last bits of her sums move. Every other boat is as it was.
 - **The ship's parts (B268, D18):** `ShipParts` (plain, in the core) lists every piece B261 draws, worked out from
