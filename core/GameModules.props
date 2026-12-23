@@ -877,6 +877,7 @@
     <GameModuleFile Include="$(Game)Sea/SprayCloudsThrown.cs"                             Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SprayFlecks.cs"                                   Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SprayThrown.cs"                                   Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/SprayTorn.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/StormSwell.cs"                                    Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SurfPeriods.cs"                                   Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SurfShown.cs"                                     Module="sea" />

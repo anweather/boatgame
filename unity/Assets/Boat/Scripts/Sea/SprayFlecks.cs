@@ -8,6 +8,7 @@ public sealed class SprayFlecks
     public float crestsFrom = 2.4f, reach = 90f, tearsFrom = 3.6f, tearsAll = 1f, mistFrom = 12f, mistAll = 25f;
     public int crestsLooked = 90;
     const float Rounding = 0.001f;
+    public bool tornNear;
 
     public SprayScatter scatter = new(2463534242u);
     float tornShare, rainOwed, sheetOwed;
@@ -20,7 +21,8 @@ public sealed class SprayFlecks
 
     public void Thrown(ISprayDrawn drawn, Vector3 at, Vector3 velocity, float life, float size, float alpha)
     {
-        if (tornShare > 0f && Next() < tornShare) drawn.Emit(Torn, at, velocity, life * 0.7f, Mathf.Clamp(size * 0.2f, 0.06f, 0.22f), alpha, 0f);
+        if (tornNear) SprayTorn.Thrown(this, drawn, at, velocity);
+        else if (tornShare > 0f && Next() < tornShare) drawn.Emit(Torn, at, velocity, life * 0.7f, Mathf.Clamp(size * 0.2f, 0.06f, 0.22f), alpha, 0f);
         else drawn.Emit(Spray, at, velocity, life, size, alpha, 0f);
     }
 
@@ -56,6 +58,11 @@ public sealed class SprayFlecks
             float far = new Vector2(at.x - eye.x, at.z - eye.z).magnitude;
             if (Next() < Mathf.InverseLerp(mistFrom, mistAll, far))
             {
+                if (tornNear)
+                {
+                    SprayTorn.Blown(this, drawn, at, water, wind, tearing + spindrift);
+                    continue;
+                }
                 int wisps = 1 + Mathf.RoundToInt((tearing + spindrift) * 1.5f * Next());
                 for (int k = 0; k < wisps; k++)
                     drawn.Emit(Mist, at + new Vector3((Next() - 0.5f) * 3f, Next() * 0.3f, (Next() - 0.5f) * 3f),

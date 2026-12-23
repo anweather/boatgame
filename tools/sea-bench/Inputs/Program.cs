@@ -124,6 +124,7 @@ public static class SeaInputs
         SmallWavesGlobals(seed, world, weather, ox, oz);
         string foam = Foam(waves, eye, world, weather, glass, ox, oz);
         string washed = Washed(waves, world, ox, oz);
+        string spray = Sprayed(seed, waves, eye, yaw, world, weather, ox, oz);
         Material();
         LightAndAir(sky, held.Everywhere != null, here, hour, at2, seed, weatherNow, pace, held, first);
         Global("_EffectTime", EffectClock.Wrapped(world));
@@ -135,6 +136,7 @@ public static class SeaInputs
         sb.Append($"  \"weather\": {{ \"wind\": {F(weather.windStrength)}, \"speed\": {F(weather.WindSpeed)}, \"toward\": {F(Mathf.Repeat(Mathf.Atan2(weather.windToward.x, weather.windToward.y) * Mathf.Rad2Deg, 360f))}, \"gusts\": {F(weather.gusts)}, \"swell\": {F(weather.swellHeight)}, \"swellLength\": {F(weather.swellLength)}, \"storm\": {F(here.storm)}, \"overcast\": {F(here.Seen.overcast)}, \"significant\": {F(waves.SignificantHeight)}, \"drawn\": {waves.drawn}, \"stormSwells\": {storms.count}, \"glass\": {F(glass)}, \"calm\": {(calmOn ? "true" : "false")} }},\n");
         sb.Append($"  \"foam\": {foam},\n");
         sb.Append($"  \"washed\": {washed},\n");
+        sb.Append($"  \"spray\": [{spray}],\n");
         sb.Append("  \"textures\": {\n").Append(string.Join(",\n", textures)).Append("\n  },\n");
         sb.Append("  \"globals\": {\n").Append(string.Join(",\n", globals)).Append("\n  }\n}\n");
         File.WriteAllText(Path.Combine(folder, "sea.json"), sb.ToString());
@@ -564,6 +566,28 @@ public static class SeaInputs
             }
         }
         return $"{{ \"torn\": {(torn > 0f ? "true" : "false")}, \"steps\": {steps}, \"step\": {F(dt)}, \"side\": {FoamSide}, \"played\": {(played ? "true" : "false")}, \"moments\": [\n{string.Join(",\n", moments)}\n  ] }}";
+    }
+
+    static string Sprayed(int seed, SeaWaves waves, Vector3 eye, float yaw, double world, SeaWeather weather, double ox, double oz)
+    {
+        if (Number("spray", 0f) <= 0f) return "";
+        var gusts = new WindGusts();
+        gusts.Set(seed, world);
+        bool torn = Number("torn", 0f) > 0f && Number("spray", 0f) < 2f;
+        var laid = new SprayLaid(waves, ox, oz, at => gusts.At(at, weather.gusts), torn);
+        laid.Run(new SprayFlecks { tornNear = torn }, eye, weather.Wind, weather.windStrength, world, SprayLaid.Longest);
+        float pitch = Number("pitch", 0f) * Mathf.Deg2Rad;
+        var ahead = new Vector3(Mathf.Sin(yaw) * Mathf.Cos(pitch), Mathf.Sin(pitch), Mathf.Cos(yaw) * Mathf.Cos(pitch));
+        var said = new List<string>();
+        foreach (var (name, corners, triangles) in laid.Laid(eye, ahead))
+        {
+            Raw($"{name}-vertices.bin", corners);
+            var bytes = new byte[triangles.Length * 4];
+            Buffer.BlockCopy(triangles, 0, bytes, 0, bytes.Length);
+            File.WriteAllBytes(Path.Combine(folder, $"{name}-triangles.bin"), bytes);
+            said.Add($"{{ \"name\": \"{name}\", \"count\": {triangles.Length} }}");
+        }
+        return string.Join(", ", said);
     }
 
     static void Material()

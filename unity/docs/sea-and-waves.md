@@ -184,6 +184,9 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   `WakeWaves` (#1605), for the shader to take in #1606.
 - `WindLines`: pale lines in the air round the view that ride the wind, more
   and faster the harder it blows (`WindLine.shader`). Not drawn inside the ship's hull, as the sea is not (B413, `SeaKeptOut.hlsl`, shared with `Sea.shader`): one crossing her lower deck read as a thin line of sea on its floor.
+- **Spray torn (#1518, with `-foam-torn`):** `SprayTorn` (plain, in the core): a crest or a bow throws small drops, each a short streak, and a thin
+  puff torn to rags as it ages (`Spray.shader` `_TORN`), gone in about half a second; the far crests' mist is the same rags. The mist's soft streaks,
+  1 to 2 m wide from 12 m off, were the pale discs seen by day: a streak seen along its flight is a disc. Off, all is as before.
 - `Spray`: spray off crests and bows, rain and its sheets round the view
   (`Spray.shader`). From wind level 4 spindrift is torn off the crests: fine
   streaks 0.1 to 0.3 m wide drawn along their flight (`Spindrift`, its own

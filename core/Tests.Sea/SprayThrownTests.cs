@@ -26,7 +26,13 @@ public class SprayThrownTests
     sealed class Drawn : ISprayDrawn
     {
         public readonly List<(int system, Vector3 at, Vector3 velocity, float life, float size, float alpha, float rotation)> specks = new();
-        public void Emit(int system, Vector3 at, Vector3 velocity, float life, float size, float alpha, float rotation) => specks.Add((system, at, velocity, life, size, alpha, rotation));
+        public readonly List<(int system, float life, float size, float alpha)> looks = new();
+        public void Emit(int system, Vector3 at, Vector3 velocity, float life, float size, float alpha, float rotation)
+        {
+            specks.Add((system, at, velocity, life, size, alpha, rotation));
+            looks.Add((system, life, size, alpha));
+        }
+
         public int Of(int system) => specks.FindAll(s => s.system == system).Count;
     }
 
@@ -109,6 +115,33 @@ public class SprayThrownTests
         Assert.That(before.specks, Is.Not.Empty);
         Assert.That(after.specks, Is.EqualTo(before.specks));
         Assert.That(few.summed, Is.LessThan(all.summed));
+    }
+
+    [Test]
+    public void TornSprayIsSmallDropsAndThinRagsSoonGone()
+    {
+        var sea = new FlatSea { height = 5f };
+        var torn = new Drawn();
+        var flecks = new SprayFlecks { tornNear = true };
+        for (int i = 0; i < 60; i++) flecks.Crests(sea, torn, 0f, Vector3.zero, new Vector3(12f, 0f, 0f), 3.4f, 1.3f, 1f / 60f);
+        Assert.That(torn.Of(SprayFlecks.Torn), Is.GreaterThan(0), "drops off the crests near the eye");
+        Assert.That(torn.Of(SprayFlecks.Mist), Is.GreaterThan(0), "rags blown off the ones farther off");
+        foreach (var (system, life, size, _) in torn.looks)
+        {
+            Assert.That(life, Is.LessThanOrEqualTo(1.1f));
+            Assert.That(size, Is.LessThan(system == SprayFlecks.Torn ? 0.04f : system == SprayFlecks.Spray ? 0.51f : 0.91f));
+        }
+    }
+
+    [Test]
+    public void ABowsSprayIsTornTooOnlyWhenAsked()
+    {
+        var plain = new Drawn();
+        new SprayFlecks().Thrown(plain, Vector3.zero, Vector3.up, 1f, 0.5f, 0.5f);
+        Assert.That(plain.looks, Is.EqualTo(new[] { (SprayFlecks.Spray, 1f, 0.5f, 0.5f) }));
+        var torn = new Drawn();
+        new SprayFlecks { tornNear = true }.Thrown(torn, Vector3.zero, Vector3.up, 1f, 0.5f, 0.5f);
+        Assert.That(torn.Of(SprayFlecks.Torn), Is.GreaterThanOrEqualTo(SprayTorn.DropsLeast));
     }
 
     [Test]
