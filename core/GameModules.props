@@ -270,6 +270,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/ForestGround.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/ForestGroundScatter.cs"     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/GroundWorks.cs"             Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/HulkLandingGround.cs"       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/MountainGround.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/MountainGroundScatter.cs"   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/QuarterPieces.cs"           Module="islandmaker" />
@@ -292,6 +293,9 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeVillagePlan.cs"     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeVillageSite.cs"     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkKit.cs"                         Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/HulkLandingKit.cs"                  Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/HulkLandingWorks.cs"                Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/HulkShapes.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitBlueprints.cs"                   Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitBuildings.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/KitCityCost.cs"                     Module="islandmaker" />
@@ -351,6 +355,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/FjordVillagePlan.cs"       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/ForestVillage.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/ForestVillagePlan.cs"      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Villages/HulkLanding.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/MountainVillage.cs"        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/MountainVillageLayout.cs"  Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/TundraVillage.cs"          Module="islandmaker" />
@@ -670,7 +675,12 @@
     <GameModuleFile Include="$(Game)Boats/PartRoles.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/PegPlan.cs"                                    Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftCrossBeams.cs"                             Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftKeeps.cs"                                  Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftMade.cs"                                   Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftParts.cs"                                  Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftSea.cs"                                    Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftSkins.cs"                                  Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/RaftSteps.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Ramming.cs"                                    Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RollWatch.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Sail.cs"                                       Module="boats" />

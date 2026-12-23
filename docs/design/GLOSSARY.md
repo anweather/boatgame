@@ -607,6 +607,14 @@ and the sailing word follows once in brackets.
   stalks from the spring to two wells. A **spawn bed** is a garden row where small caps are grown. At the **boat slip** a great cap is
   carved into a hull. The **hill gate** is the one gap in the row of standing stones. The **lookout** is the shelf on the east gate cap.
 
+**Hulk landing** (the city of lashed hulks' landing quarter), its **Hawser Street**, **Ring**, **Squeeze**, **Pump Lane**, **High Planks**, **brow**, **Forefoot**, **fire float**, **mark sail** and **lookout**
+: The 39-hull quarter on a water of its own (`City/Villages/HulkLanding`, ground key `hulk-landing`;
+  `docs/design/studies/city-from-ground/quarters/hulks/`). **Hawser Street** runs from the quay between the ships' sides to the **Forefoot**,
+  the raft under the flagship's bow, and the **Ring** round her. The **Squeeze** is the narrow lane between two hulls, **Pump Lane** the low
+  one along the half-sunk hulls. The **High Planks** go from deck to deck over the streets. A **brow** is the short plank from a street
+  to a hull's door. The **fire float** carries the tar boiler and the smokehouse and can be cut loose. The **mark sail** is the flagship's patched
+  topsail with the city's mark; her **lookout** is the maintop, up the stair round the mast.
+
 **Grown skin** and **canopy** (a building kit recipe's)
 : A soft shape no box or post can say (a cap, its gills, a stem, a carved round wall), laid as sheets with smooth normals
   (`KitGrown`). A **canopy** is how far a broad cap reaches, for the shade under it.
@@ -2698,3 +2706,10 @@ and the sailing word follows once in brackets.
   until the tidy-up is done; till then its switch may not go on by default nor its code lose its switch. The **loop** is a
   round seen as three parts: **build** (compiling), **measure** (pictures and checks) and **learn** (the wait until the next
   round begins, the looking and deciding); `tools/work/rounds.mjs` times each.
+
+**The raft made**, a **step**, a **keepsake**, the **rack**, the **shelter**, **loose** and **lashed**
+: The raft as her crew has made her into a home (#1656, `Scripts/Boats/RaftMade.cs`, behind `-raft-made`). A **step** is one of the eight
+  things she can gain (`RaftSteps`): the mat and first box, the cargo **rack** on her starboard quarter, the **shelter** on her port
+  quarter, the lamp, the fish line, the painted sail, the carved post and the small things. A **keepsake** is one of those small things
+  (`RaftGift`), given by a city or a friend. A thing on her deck is **lashed**, and no sea takes it, or **loose**, and it slides once
+  before a later sea takes it (`RaftSea`).
