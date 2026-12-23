@@ -11,7 +11,7 @@
    "eye": [299.6, 1.45, 108.5],
    "look": [300, 8, 165],
    "made": {
-    "thin": 5.4,
+    "thin": 5.8,
     "small": 1.35,
     "rooms": 0.75
    },
@@ -50,6 +50,7 @@
    "look": [236, 4.6, 157],
    "made": {
     "thin": 1.8,
+    "drops": 0.3,
     "small": 1,
     "rooms": 0.8
    },
@@ -140,6 +141,43 @@
     [269.4, 243.6],
     [219.4, 279.5]
    ]
+  },
+  {
+   "key": "chalk-quarter",
+   "balls": true,
+   "name": "The Chalk City",
+   "line": "Shepherds, wool weavers and shipwrights live here, under a white horse cut in the hill.",
+   "views": "docs/design/studies/city-from-ground/quarters/chalk/views.json",
+   "lights": {
+    "low": "low-sun",
+    "dusk": { "of": "dusk", "lit": 1.7 }
+   },
+   "eye": [299, null, 202.5],
+   "look": [298.6, 4.6, 240],
+   "made": {
+    "thin": 1.1,
+    "small": 1,
+    "rooms": 0.8
+   },
+   "picture": "02-landing-low-sun"
+  },
+  {
+   "key": "salt-quarter",
+   "name": "The White Salt City",
+   "line": "Salt rakers and brine keepers live here, in cool white houses over a pink still water.",
+   "views": "docs/design/studies/city-from-ground/quarters/salt/views.json",
+   "lights": {
+    "low": "low-sun",
+    "dusk": { "of": "dusk", "sky": "0.36,0.38,0.58", "side": "0.3,0.28,0.38", "ground": "0.2,0.17,0.2", "lit": 2.2 }
+   },
+   "eye": [280.5, null, 75.5],
+   "look": [241, 6.6, 97],
+   "made": {
+    "thin": 0.9,
+    "small": 1,
+    "rooms": 0.8
+   },
+   "picture": "02-the-landing-low-sun"
   }
  ]
 }

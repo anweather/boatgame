@@ -3,15 +3,17 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Body, Solid } from './page/body.js';
-import { opened } from './page/town.js';
+import { opened, unzipped } from './page/town.js';
 
 const here = dirname(fileURLToPath(import.meta.url)), Stride = 0.25;
 
 export async function townOf(key, out = join(here, 'out')) {
   const folder = join(out, key);
   if (!existsSync(folder)) return null;
-  const files = readdirSync(folder).filter((f) => f.endsWith('.json')).sort((a, b) => parseInt(a) - parseInt(b));
-  return opened(files.map((f) => JSON.parse(readFileSync(join(folder, f), 'utf8'))));
+  const all = readdirSync(folder), texts = (start) => Array.from({ length: all.filter((f) => new RegExp(`^${start}\\d+\\.json$`).test(f)).length }, (_, i) => JSON.parse(readFileSync(join(folder, `${start}${i}.json`), 'utf8')));
+  const town = await opened(texts('')), later = texts('later-');
+  if (later.length) town.more(await unzipped(later));
+  return town;
 }
 
 export function bodyIn(town) {

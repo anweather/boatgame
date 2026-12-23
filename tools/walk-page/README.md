@@ -12,12 +12,24 @@ node tools/walk-page/make.mjs --only cap-landing --again   # one place, made ane
 node tools/walk-page/look.mjs cap-landing out-folder --only market-dusk,landing-low   # beside the study's kept pictures
 node tools/walk-page/rooms.mjs cap-landing out-folder 0.5 0,12                          # inside its rooms (0 noon, 0.5 low sun, 1 dusk)
 node tools/walk-page/route.mjs cap-landing homes           # can a body walk to every room?
-node --test tools/walk-page/walk.test.mjs                  # the walks held (left out where the page is not made)
+node --test tools/walk-page/*.test.mjs                     # the walks, the friends and the people held (left out where the page is not made)
+node tools/walk-page/standin/serve.mjs                     # the page with a stand-in room: two tabs of one browser are two friends (--slow: a bad line)
+node tools/walk-page/together.mjs cap-landing out-folder   # films friends walking together, and says how far their feet slid (--rate, --lost)
+node tools/walk-page/count.mjs cap-landing                 # what a phone draws and holds at the town's eyes
+node tools/walk-page/birds.mjs cap-landing                 # hides its five carved birds anew, after its shapes have changed; then make.mjs
+node tools/walk-page/folk.mjs <a clone with Scripts/People> # makes the people anew, once for every town; then who.mjs their pictures
 node tools/walk-page/publish.mjs "what changed"            # out/ on to pages/walk, by force, that branch only
 ```
 
 An address ending in `#debug` shows frames a second, triangles, draws, what was sent and how long until one could walk;
 `#cap-landing` opens that place at once.
+
+## Friends
+
+The page asks `window.claude.use('room')` for the live room an artifact is offered (the capability `room`, `{}`, declared on the server) and is
+whole without it. Each town is a room of its own; each page says where its own body is (presence only, no topics), and what arrives is believed
+only if it is finite, inside the town and one of the known words (`page/friends.js`, `believed`). The lobby holds which town each is in, so that
+the first page can say where somebody walks. No names travel.
 
 ## A new place's page
 
@@ -30,10 +42,17 @@ An address ending in `#debug` shows frames a second, triangles, draws, what was 
 | File | What it does |
 |---|---|
 | `Maker/` | plain C#: a place's shapes thinned to three levels (`Thinner`), its ground, lamps, rooms, people and trees, packed (`Packed`) |
+| `Folk/`, `folk.mjs`, `people/` | the game's own crowd as ten builds and their acts, once for every town |
+| `ways.mjs` | gives every person somewhere to stand or a way to walk, tried by the page's body against what is drawn |
+| `shade.mjs` | the soft shade of rooms and which squares of air each lamp can see |
+| `page/people.js`, `life.js` | a body laid from its acts; the people who live there, by the clock, making way |
+| `page/friends.js`, `marks.js` | friends: the room, their motion made smooth, their marks |
+| `page/alive.js`, `finds.js` | breath and swell, birds and lights; the carved birds and the names of houses |
+| `page/sound.js` | what a town sounds like (made by `tools/sound/town.mjs`) |
 | `make.mjs` | runs the maker, adds the lights and looks, gzips, writes base64 `.json` files of under 1 MB |
 | `page/town.js` | reads a town back; lays a square of it into corners as one comes near |
 | `page/draw.js`, `shaders.js`, `light.js`, `gl.js` | the drawing, WebGL2 by hand; the lamps' light is laid once into a box of air |
 | `page/body.js` | the body that walks, against the triangles that are drawn |
 
-`made` in `places.json`: `thin` (how far a surface may move, times the usual), `small` (more for low things), `rooms`, `folk` (more or less for
-those), `wood` (metres out to which trees are sent). `boxes` lays plain blocks where a town's own steps are missing: `look,x,y,z,wide,high,deep`.
+`made` in `places.json`: `thin` (how far a surface may move, times the usual), `small` (more for low things), `rooms` (more or less for
+those), `drops` (how small a piece goes from the plain shapes), `wood` (metres out to which trees are sent). `boxes` lays plain blocks where a town's own steps are missing: `look,x,y,z,wide,high,deep`.

@@ -1,25 +1,32 @@
 // A town as it was sent, read back: fetches its files, opens the gzip, and gives its facts and its shapes; then lays the shapes that stand in one square of the town into corners ready to be drawn, with their normals worked out here (soft over a curved skin, hard at an edge). No drawing here: the page and its tests both use it.
-export const Levels = 3;
 const Curved = 1, Indoors = 2;
 const Large = 17;
 export const Unit = 0.002, Reach = 65.5;
 
-export async function fetched(folder, count, told = () => {}, across = 0) {
+const read = async (folder, names, told = () => {}) => {
   let done = 0;
-  const texts = await Promise.all(Array.from({ length: count }, async (_, i) => {
-    const r = await fetch(`${folder}/${i}.json`);
+  return Promise.all(names.map(async (n) => {
+    const r = await fetch(`${folder}/${n}.json`);
     if (!r.ok) throw new Error(`the town did not come: ${r.status}`);
     const text = await r.json();
-    told(++done / count);
+    told(++done / names.length);
     return text;
   }));
-  return opened(texts, across);
+};
+
+export async function fetched(folder, count, told = () => {}, across = 0, later = 0) {
+  const town = await opened(await read(folder, Array.from({ length: count }, (_, i) => String(i)), told), across);
+  if (later) town.rest = read(folder, Array.from({ length: later }, (_, i) => `later-${i}`)).then(unzipped);
+  return town;
+}
+
+export async function unzipped(texts) {
+  const bytes = texts.map((t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0)));
+  return new Uint8Array(await new Response(new Blob(bytes).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 }
 
 export async function opened(texts, across = 0) {
-  const bytes = texts.map((t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0)));
-  const stream = new Blob(bytes).stream().pipeThrough(new DecompressionStream('gzip'));
-  return new Town(new Uint8Array(await new Response(stream).arrayBuffer()), across);
+  return new Town(await unzipped(texts), across);
 }
 
 const unfolded = (v) => (v >>> 1) ^ -(v & 1);
@@ -30,7 +37,9 @@ export class Town {
     this.facts = JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + size)));
     this.bytes = bytes.subarray(4 + size);
     if (across) this.facts.cell = across;
-    this.shapes = this.read();
+    this.shapes = this.facts.shapes.map((step) => ({ step }));
+    this.read((name) => this.section(name), this.shapes, [0, 1, 2]);
+    for (const i of this.facts.late ?? []) this.shapes[i].late = true;
     this.grids = this.facts.land.map((g) => this.land(g));
     this.cells = this.squares();
     this.wide = this.widened();
@@ -41,9 +50,26 @@ export class Town {
     return this.bytes.subarray(from, from + long);
   }
 
-  read() {
-    const heads = this.section('heads'), names = this.section('names');
-    const low = [0, 1, 2].map((c) => this.section(`low${c}`)), high = [0, 1, 2].map((c) => this.section(`high${c}`));
+  more(bytes) {
+    const size = new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true), at = JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + size))), rest = bytes.subarray(4 + size), late = (this.facts.late ?? []).map((i) => this.shapes[i]);
+    this.read((name) => rest.subarray(at[name][0], at[name][0] + at[name][1]), late, [0]);
+    for (const s of late) Object.assign(s, { late: false, cuts: undefined, weight: undefined, lo: undefined, hi: undefined });
+    const parts = new Set(this.facts.parts.flatMap((p, i) => (late.includes(this.shapes[p[0]]) ? [i] : [])));
+    const cells = this.cells.filter((c) => c.parts.some((i) => parts.has(i)));
+    for (const c of cells) {
+      for (const i of c.parts) if (parts.has(i)) this.reaches(c, i);
+      if (!c.wide) continue;
+      for (let k = 0; k < 3; k++) {
+        c.wide.lo[k] = Math.min(c.wide.lo[k], c.lo[k]);
+        c.wide.hi[k] = Math.max(c.wide.hi[k], c.hi[k]);
+      }
+    }
+    return { cells, parts };
+  }
+
+  read(section, shapes, levels) {
+    const heads = section('heads'), names = section('names');
+    const low = [0, 1, 2].map((c) => section(`low${c}`)), high = [0, 1, 2].map((c) => section(`high${c}`));
     let h = 0, n = 0, v = 0;
     const head = () => {
       let out = 0, up = 0, b;
@@ -54,9 +80,9 @@ export class Town {
       } while (b & 128);
       return out;
     };
-    return this.facts.shapes.map((step) => ({
-      step,
-      levels: Array.from({ length: Levels }, () => Array.from({ length: head() }, () => {
+    for (const shape of shapes) {
+      shape.levels ??= [];
+      for (const level of levels) shape.levels[level] = Array.from({ length: head() }, () => {
         const look = head(), kind = head(), corners = head(), triangles = head();
         const at = new Int32Array(corners * 3), tri = new Uint32Array(triangles * 3);
         let told = 0;
@@ -87,8 +113,8 @@ export class Town {
           }
         }
         return { look, kind, at, tri };
-      })),
-    }));
+      });
+    }
   }
 
   land(g) {
@@ -121,7 +147,7 @@ export class Town {
   boundsOf(shape) {
     if (shape.lo) return shape;
     const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
-    for (const g of shape.levels[0])
+    for (const g of shape.levels[0].length ? shape.levels[0] : shape.levels[1] ?? [])
       for (let i = 0; i < g.at.length; i++) {
         const c = i % 3, v = g.at[i] * shape.step;
         if (v < lo[c]) lo[c] = v;
@@ -137,19 +163,25 @@ export class Town {
       const s = this.boundsOf(this.shapes[p[0]]);
       if (s.lo[0] > s.hi[0]) return;
       const mid = placed(p, (s.lo[0] + s.hi[0]) / 2, (s.lo[1] + s.hi[1]) / 2, (s.lo[2] + s.hi[2]) / 2), hour = hourOf(i);
-      const x = Math.floor(mid[0] / across), z = Math.floor(mid[2] / across), wood = this.facts.lookNames[(this.shapes[p[0]].levels[0][0] ?? { look: 0 }).look]?.startsWith('tree ') ? 'wood' : '', large = !hour && !wood && Math.hypot(s.hi[0] - s.lo[0], s.hi[2] - s.lo[2]) > Large, key = large ? `large ${i}` : `${x},${z},${hour}${wood}`;
+      const x = Math.floor(mid[0] / across), z = Math.floor(mid[2] / across), wood = this.facts.lookNames[(this.shapes[p[0]].levels[0][0] ?? this.shapes[p[0]].levels[1][0] ?? { look: 0 }).look]?.startsWith('tree ') ? 'wood' : '', large = !hour && !wood && Math.hypot(s.hi[0] - s.lo[0], s.hi[2] - s.lo[2]) > Large, key = large ? `large ${i}` : `${x},${z},${hour}${wood}`;
       if (!by.has(key)) by.set(key, { x, z, hour, wood, from: large ? [mid[0] - Reach, mid[1] - Reach, mid[2] - Reach] : [(x + 0.5) * across - Reach, Math.floor(this.heightAt(mid[0], mid[2])) - 40, (z + 0.5) * across - Reach], parts: [], lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
       const cell = by.get(key);
       cell.parts.push(i);
-      for (let k = 0; k < 8; k++) {
-        const w = placed(p, k & 1 ? s.hi[0] : s.lo[0], k & 2 ? s.hi[1] : s.lo[1], k & 4 ? s.hi[2] : s.lo[2]);
-        for (let c = 0; c < 3; c++) {
-          cell.lo[c] = Math.min(cell.lo[c], w[c]);
-          cell.hi[c] = Math.max(cell.hi[c], w[c]);
-        }
-      }
+      this.reaches(cell, i);
     });
     return [...by.values()];
+  }
+
+  reaches(cell, i) {
+    const p = this.facts.parts[i], s = this.boundsOf(this.shapes[p[0]]);
+    if (s.lo[0] > s.hi[0]) return;
+    for (let k = 0; k < 8; k++) {
+      const w = placed(p, k & 1 ? s.hi[0] : s.lo[0], k & 2 ? s.hi[1] : s.lo[1], k & 4 ? s.hi[2] : s.lo[2]);
+      for (let c = 0; c < 3; c++) {
+        cell.lo[c] = Math.min(cell.lo[c], w[c]);
+        cell.hi[c] = Math.max(cell.hi[c], w[c]);
+      }
+    }
   }
 
   widened() {
@@ -187,6 +219,7 @@ export class Town {
   }
 
   cut(shape, level) {
+    if (shape.late && !level) level = 1;
     shape.cuts ??= [];
     const kept = shape.cuts[level]?.deref?.() ?? null;
     if (kept) return kept;

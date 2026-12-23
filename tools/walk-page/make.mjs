@@ -61,6 +61,17 @@ export function birdsOf(key) {
   return (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8'))[key] : null) ?? [];
 }
 
+function laid(parts) {
+  let at = 0;
+  const head = Buffer.from(JSON.stringify(Object.fromEntries(parts.map((p) => {
+    const from = at;
+    at += p.bytes.length;
+    return [p.name, [from, p.bytes.length]];
+  })))), size = Buffer.alloc(4);
+  size.writeUInt32LE(head.length);
+  return Buffer.concat([size, head, ...parts.map((p) => p.bytes)]);
+}
+
 export async function packet(folder, place) {
   const facts = JSON.parse(readFileSync(join(folder, 'facts.json'), 'utf8')), views = JSON.parse(readFileSync(join(root, place.views), 'utf8'));
   const usual = workbench(readFileSync(join(boat, 'Scripts/Kit/Editor/WorkbenchPart.cs'), 'utf8'));
@@ -69,6 +80,7 @@ export async function packet(folder, place) {
     const made = hourOf(light ?? views.lights.noon, usual);
     return [h, { ...made, folk: h === 'dusk' ? 'dusk' : 'noon', indoors: made.indoors ?? indoorsBy[h], lit: Math.min(made.lit, place.litMost ?? 2.5) }];
   }));
+  if (!place.balls) facts.shines = facts.shines.filter((s) => s[7] !== 2);
   facts.lookNames = facts.looks.map((l) => l.name);
   facts.looks = looksOf(facts.looks);
   Object.assign(facts, { name: place.name, line: place.line, eye: place.eye, look: place.look, sees: place.sees ?? null });
@@ -84,9 +96,11 @@ export async function packet(folder, place) {
     size.writeUInt32LE(head.length);
     return Buffer.concat([size, head, ...parts.map((p) => p.bytes)]);
   };
-  const { noonSaid, duskSaid, ...life } = lifeOf(new Town(packed()), JSON.parse(readFileSync(join(folder, 'folk.json'), 'utf8')), looksOfFolk(), place.fewest);
+  const later = laid(readdirSync(folder).filter((f) => f.endsWith('.later')).sort().map((f) => ({ name: f.slice(0, -6), bytes: readFileSync(join(folder, f)) }))), whole = new Town(packed());
+  whole.more(later);
+  const { noonSaid, duskSaid, ...life } = lifeOf(whole, JSON.parse(readFileSync(join(folder, 'folk.json'), 'utf8')), looksOfFolk(), place.fewest);
   console.log(`make: ${place.key}: noon ${noonSaid}; dusk ${duskSaid}`);
-  const shade = await shaded(packed(), folder);
+  const shade = await shaded(packed(), later, folder);
   console.log(`make: ${place.key}: ${shade.said}`);
   facts.life = life;
   Object.assign(facts, { shadeAt: shade.at, birds: birdsOf(place.key), heave: place.heave ?? null });
@@ -95,7 +109,7 @@ export async function packet(folder, place) {
     parts.push({ name, bytes });
     at += bytes.length;
   }
-  return packed();
+  return { first: packed(), later };
 }
 
 export function cut(bytes) {
@@ -119,17 +133,18 @@ async function main() {
   for (const place of list.places) {
     const folder = join(here, 'build', place.key), to = join(out, place.key);
     if (!only || only.includes(place.key)) {
-      if (args.includes('--again') || !existsSync(join(folder, 'facts.json'))) console.log(execFileSync('dotnet', [maker, place.key, folder, ...Object.entries(place.made ?? {}).map(([k, v]) => `${k}=${v}`), ...(place.boxes ?? []).map((b) => `box=${b}`), ...figuresOf(place), 'said'], { encoding: 'utf8' }));
-      const parts = cut(await packet(folder, place));
+      if (args.includes('--again') || !existsSync(join(folder, 'facts.json'))) console.log(execFileSync('dotnet', [maker, place.key, folder, ...Object.entries(place.made ?? {}).map(([k, v]) => `${k}=${v}`), ...(place.boxes ?? []).map((b) => `box=${b}`), ...figuresOf(place), `startx=${place.eye[0]}`, `startz=${place.eye[2]}`, 'said'], { encoding: 'utf8' }));
+      const made = await packet(folder, place), parts = cut(made.first), later = cut(made.later);
       rmSync(to, { recursive: true, force: true });
       mkdirSync(to, { recursive: true });
       parts.forEach((p, i) => writeFileSync(join(to, `${i}.json`), p));
-      console.log(`make: ${place.key}: ${parts.length} files, ${(parts.reduce((n, p) => n + p.length, 0) / 1e6).toFixed(2)} MB as sent`);
+      later.forEach((p, i) => writeFileSync(join(to, `later-${i}.json`), p));
+      console.log(`make: ${place.key}: ${parts.length + later.length} files, ${([...parts, ...later].reduce((n, p) => n + p.length, 0) / 1e6).toFixed(2)} MB as sent, ${(parts.reduce((n, p) => n + p.length, 0) / 1e6).toFixed(2)} before one can walk`);
     }
     if (!existsSync(to)) continue;
     const picture = join(here, 'pictures', `${place.key}.jpg`), files = readdirSync(to).filter((f) => f.endsWith('.json'));
     if (existsSync(picture)) copyFileSync(picture, join(out, `${place.key}.jpg`));
-    said.push({ key: place.key, name: place.name, line: place.line, parts: files.length, bytes: files.reduce((n, f) => n + statSync(join(to, f)).size, 0), picture: existsSync(picture) ? `${place.key}.jpg` : null });
+    said.push({ key: place.key, name: place.name, line: place.line, parts: files.filter((f) => !f.startsWith('later')).length, later: files.filter((f) => f.startsWith('later')).length, sound: existsSync(join(here, 'page', `sound-${place.key}.json`)), bytes: files.reduce((n, f) => n + statSync(join(to, f)).size, 0), picture: existsSync(picture) ? `${place.key}.jpg` : null });
   }
   writeFileSync(join(out, 'places.json'), JSON.stringify({ title: list.title, said: list.said, people: folk.length, places: said }, null, 1));
 }

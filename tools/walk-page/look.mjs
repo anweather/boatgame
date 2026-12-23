@@ -30,7 +30,7 @@ export async function opened(folder, key, { size = [1280, 720], phone = false, s
     page.on('console', (m) => m.type() === 'error' && said.push(m.text()));
     page.on('pageerror', (e) => said.push(e.message));
     await page.goto(`${site.at}${key ? `#${key}#debug` : ''}`);
-    if (key) await page.waitForFunction(() => window.walk?.state.walking || document.getElementById('trouble').classList.contains('on'), null, { timeout: 90000 }).catch((e) => said.push(e.message));
+    if (key) await page.waitForFunction(() => (window.walk?.state.walking && window.walk.folk && !window.walk.drawn.town.shapes.some((s) => s.late)) || document.getElementById('trouble').classList.contains('on'), null, { timeout: 90000 }).catch((e) => said.push(e.message));
   }
   return { page: pages[0], pages, said, close: async () => (await browser.close(), site.close()) };
 }

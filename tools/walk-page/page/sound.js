@@ -291,6 +291,7 @@ export class Ears {
 }
 
 export async function brought(context, key, from = '') {
+  if (typeof window !== 'undefined' && window.walk?.sounds && !window.walk.sounds.has(key)) return null;
   const first = await fetch(`${from}sound-${key}.json`);
   if (!first.ok) return null;
   const town = await first.json(), buffers = {};

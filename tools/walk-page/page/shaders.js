@@ -582,3 +582,27 @@ void main() {
   colour = vec4(tint * bright * (smoothstep(0.24, 0.16, d) * 0.9 + 0.4 * (exp(-d * d * 7.0) - 0.0009)), 0.0);
 }`,
 };
+
+export const shine = {
+  vert: `${heaved}
+uniform mat4 seen;
+uniform vec3 eye;
+layout(location=0) in vec4 place;
+out vec3 at;
+out float pane;
+void main() {
+  pane = place.w;
+  at = lifted(place.xyz);
+  gl_Position = seen * vec4(at + normalize(eye - at) * min(0.03 + 0.0012 * distance(eye, at), 0.2), 1.0);
+}`,
+  frag: `${air}
+in vec3 at;
+in float pane;
+uniform float lit;
+out vec4 colour;
+void main() {
+  float much = smoothstep(0.12, 0.6, lit);
+  colour = toned(hazed(mix(vec3(1.0, 0.6, 0.23) * 1.7, vec3(1.0, 0.5, 0.17) * 1.05, pane) * (0.6 + 0.4 * much), at));
+  colour.a = much;
+}`,
+};

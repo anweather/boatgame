@@ -157,29 +157,32 @@ function lampsSeen(town, from, to) {
 
 if (!isMainThread) {
   const town = new Town(new Uint8Array(workerData.packet));
+  town.more(new Uint8Array(workerData.later));
   parentPort.on('message', ({ kind, from, to }) => {
     if (kind === 'lamps') return parentPort.postMessage({ kind, from, ...lampsSeen(town, from, to) });
     parentPort.postMessage({ kind, from, shapes: Array.from({ length: to - from }, (_, i) => cornersOf(town, from + i)) });
   });
 }
 
-export async function shaded(packet, kept) {
-  const mark = createHash('sha1').update(packet).update(readFileSync(fileURLToPath(import.meta.url))).digest('hex'), file = kept && join(kept, 'shade.kept');
+export async function shaded(packet, later, kept) {
+  const f = new Town(packet).facts, from = Math.min(...Object.values(f.sections).map((x) => x[0])), mark = createHash('sha1').update(later).update(packet.subarray(4 + packet.readUInt32LE(0) + from)).update(JSON.stringify([f.parts, f.shapes, f.names, f.lookNames, f.water, f.canopies, f.lamps.map((l) => [l.at, l.size])])).update(readFileSync(fileURLToPath(import.meta.url))).digest('hex'), file = kept && join(kept, 'shade.kept');
   if (file && existsSync(file)) {
     const was = deserialize(readFileSync(file));
     if (was.mark === mark) return was;
   }
-  const made = await worked(packet);
+  const made = await worked(packet, later);
   if (file) writeFileSync(file, serialize({ ...made, mark }));
   return made;
 }
 
-async function worked(packet) {
+async function worked(packet, later) {
+  const sharedLater = new SharedArrayBuffer(later.length);
+  new Uint8Array(sharedLater).set(later);
   const shared = new SharedArrayBuffer(packet.length);
   new Uint8Array(shared).set(packet);
-  const town = new Town(new Uint8Array(shared)), jobs = [], threads = Math.max(1, Math.min(4, cpus().length));
+  const town = new Town(new Uint8Array(shared)), whole = town.more(new Uint8Array(sharedLater)), jobs = [], threads = Math.max(1, Math.min(4, cpus().length));
   const weigh = town.shapes.map((s) => s.levels[0].reduce((n, g) => n + g.tri.length, 0) + 60);
-  for (let from = 0, sum = 0, i = 0; i < weigh.length; i++) {
+  for (let from = 0, sum = 0, i = 0; whole && i < weigh.length; i++) {
     sum += weigh[i];
     if (sum > 60000 || i === weigh.length - 1) {
       jobs.push({ kind: 'corners', from, to: i + 1 });
@@ -190,7 +193,7 @@ async function worked(packet) {
   for (let from = 0; from < town.facts.lamps.length; from += 32) jobs.push({ kind: 'lamps', from, to: Math.min(from + 32, town.facts.lamps.length) });
   const shapes = new Map(), lamps = new Map();
   await Promise.all(Array.from({ length: threads }, () => new Promise((done, fails) => {
-    const w = new Worker(fileURLToPath(import.meta.url), { workerData: { packet: shared } }), next = () => (jobs.length ? w.postMessage(jobs.shift()) : w.terminate().then(done));
+    const w = new Worker(fileURLToPath(import.meta.url), { workerData: { packet: shared, later: sharedLater } }), next = () => (jobs.length ? w.postMessage(jobs.shift()) : w.terminate().then(done));
     w.on('error', fails);
     w.on('message', (m) => {
       if (m.kind === 'lamps') lamps.set(m.from, m);

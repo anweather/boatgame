@@ -82,7 +82,8 @@ async function enter(place) {
     await wait();
     drawn ??= new Drawn(canvas, small);
     people ??= Folk.fetched(state.people).catch(() => null);
-    const town = await fetched(place.key, place.parts, (s) => told(s * 0.6), small ? 36 : 0);
+    const town = await fetched(place.key, place.parts, (s) => told(s * 0.6), small ? 36 : 0, place.later);
+    town.rest?.then((bytes) => drawn.town === town && drawn.comes(bytes)).catch((e) => console.error(e));
     told(0.7);
     await wait();
     sized();
@@ -101,12 +102,16 @@ async function enter(place) {
     const [sx, sy, sz] = spotOf([x, up, z], [lx, 0, lz], state.who);
     body.home = null;
     body.set(sx, sy, sz);
-    folk = await people;
-    if (folk) drawn.peopled(folk);
-    life = folk && town.facts.life ? new Life(folk, town, new Body(solid, town.facts.water)) : null;
+    folk = life = null;
+    people.then((came) => {
+      if (!came || drawn.town !== town) return;
+      folk = came;
+      drawn.peopled(folk);
+      life = town.facts.life ? new Life(folk, town, new Body(solid, town.facts.water)) : null;
+      together.enter(place.key, town, folk);
+    });
     Object.assign(state, { sat: null, climb: null, hourTurn: 0 });
     key = place.key;
-    if (folk) together.enter(key, town, folk);
     finds.take(town, solid, Number(kept(`birds ${key}`) ?? 0) & 31);
     company();
     state.high = body.at[1];
@@ -393,6 +398,7 @@ async function start() {
   const r = await fetch('places.json'), said = await r.json();
   list = said.places;
   state.people = said.people ?? 0;
+  for (const p of list) if (p.sound) window.walk.sounds.add(p.key);
   state.low = Eye;
   Who.forEach((w, i) => {
     const b = document.createElement('button');
@@ -430,7 +436,7 @@ async function start() {
   together.start();
 }
 
-window.walk = { state, together, get folk() { return folk; }, get life() { return life; }, get body() { return body; }, get drawn() { return drawn; }, get solid() { return solid; } };
+window.walk = { state, together, sounds: new Set(), get folk() { return folk; }, get life() { return life; }, get body() { return body; }, get drawn() { return drawn; }, get solid() { return solid; } };
 start().catch((e) => {
   $('trouble-said').textContent = e.message;
   shown('trouble', true);

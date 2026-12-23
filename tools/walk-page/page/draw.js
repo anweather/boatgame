@@ -15,7 +15,7 @@ export class Drawn {
     this.canvas = canvas;
     this.small = small;
     this.can = { nearTo: small ? 26 : 44, plainTo: small ? 95 : 190, roomsTo: small ? 9 : 24, nearMost: small ? 56e3 : 520e3, plainMost: small ? 42e3 : 340e3, patch: small ? 64 : 32, tile: small ? 11 : 6, grassTo: small ? 21 : 36, deep: small ? 16 : 24, shade: small ? 1280 : 4096, near: small ? 1024 : 2048, grass: small ? 0.45 : 1, folk: small ? 512 : 1024, folkNear: small ? 9 : 20, folkMost: small ? 8 : 30, folkTo: small ? 80 : 120, mirror: small ? 0.35 : 0.5 };
-    this.names = ['town', 'room', 'shade', 'ground', 'grass', 'sky', 'water', 'halo', 'smoke'];
+    this.names = ['town', 'room', 'shade', 'ground', 'grass', 'sky', 'water', 'halo', 'smoke', 'shine'];
     this.programs = Object.fromEntries(this.names.map((n) => [n, program(gl, shaders[n])]));
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
@@ -74,6 +74,7 @@ export class Drawn {
     this.sea ??= this.seaLaid();
     this.lamps = this.lampLaid(town);
     this.smokes = this.smokeLaid(town);
+    this.shines = this.shineLaid(town);
     this.sunWas = null;
     this.nearWas = null;
     this.pickedAt = null;
@@ -89,6 +90,7 @@ export class Drawn {
     for (const m of [this.flying?.bird, this.flying?.many, this.flying?.lights]) this.drop(m);
     this.drop(this.lamps);
     this.drop(this.smokes);
+    this.drop(this.shines);
     this.town = null;
   }
 
@@ -246,6 +248,44 @@ export class Drawn {
     return { vao, buffers: [buffer], n: data.length / 11 };
   }
 
+  shineLaid(town) {
+    const gl = this.gl, at = [], put = (x, y, z, sx, sz, up, pane) => at.push(...[[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]].flatMap(([a, b]) => [x + sx * a, y + up * b, z + sz * a, pane]));
+    for (const [x, y, z, sx, sz, deep, up, kind] of town.facts.shines ?? []) {
+      const l = Math.hypot(sx, sz) || 1, nx = -sz / l, nz = sx / l;
+      if (kind === 0) put(x, y, z, sx, sz, up, 1);
+      else if (kind === 1) for (const k of [-1, 1]) {
+        put(x + nx * deep * k, y, z + nz * deep * k, sx, sz, up, 0);
+        put(x + (sx / l) * l * k, y, z + (sz / l) * l * k, nx * deep, nz * deep, up, 0);
+      } else {
+        const on = (i, j) => [x + sx * Math.cos(i * 0.7854) * Math.cos(j * 0.7854), y + up * Math.sin(j * 0.7854), z + sx * Math.sin(i * 0.7854) * Math.cos(j * 0.7854), 0];
+        for (let i = 0; i < 8; i++) for (let j = -2; j < 2; j++) at.push(...on(i, j), ...on(i + 1, j), ...on(i + 1, j + 1), ...on(i, j), ...on(i + 1, j + 1), ...on(i, j + 1));
+      }
+    }
+    if (!at.length) return null;
+    const vao = gl.createVertexArray(), buffer = gl.createBuffer();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(at), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(null);
+    return { vao, buffers: [buffer], n: at.length / 4 };
+  }
+
+  shone(all) {
+    if (!this.shines || all.lit < 0.13) return;
+    const gl = this.gl, s = this.programs.shine;
+    gl.useProgram(s.p);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    told(gl, s, all);
+    gl.bindVertexArray(this.shines.vao);
+    gl.drawArrays(gl.TRIANGLES, 0, this.shines.n);
+    gl.disable(gl.BLEND);
+    this.counted.draws++;
+    this.counted.triangles += this.shines.n / 3;
+  }
+
   smoked(all, cam) {
     if (!this.smokes) return;
     const gl = this.gl, s = this.programs.smoke;
@@ -302,6 +342,21 @@ export class Drawn {
   weigh(c, level) {
     c.weight ??= [];
     return (c.weight[level] ??= c.parts.reduce((n, i) => n + (this.town.shapes[this.town.facts.parts[i][0]].weight ??= this.town.shapes[this.town.facts.parts[i][0]].levels.map((l) => l.reduce((m, g) => m + g.tri.length / 3, 0)))[level], 0));
+  }
+
+  comes(bytes) {
+    const { cells, parts } = this.town.more(bytes);
+    for (const c of cells) {
+      if (c.made?.[0]) this.drop(c.made[0]);
+      if (c.made) c.made[0] = undefined;
+      Object.assign(c, { solid: undefined, weight: undefined });
+    }
+    this.rooms.forEach((r, i) => {
+      if (!parts.has(i) || !r.made) return;
+      this.drop(r.made);
+      r.made = null;
+    });
+    this.pickedAt = this.nearWas = null;
   }
 
   picks(eye) {
@@ -459,6 +514,7 @@ export class Drawn {
     this.stood(all, cam.seen, eye, h, 0);
     this.roomed(all, cam.seen, eye, h);
     this.grounded(all, cam.seen, eye, 0);
+    this.shone(all);
     if (folks) this.crowd.under(all, this.counted);
     if (folks) this.crowd.draw('person', all, (o) => o.f.inView, this.counted);
     this.grassed(all, cam.seen, eye);
