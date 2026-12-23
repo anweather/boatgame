@@ -55,7 +55,9 @@ public sealed class WayRules
 
     static readonly EveningRules Capped = new() { shipOnly = true, marketCapsPay = true };
 
-    static readonly EveningRules FiveGold = new() { shipOnly = true, marketCapsPay = true, price = new ShipPrice { coins = 500 } };
+    static EveningRules At(int coins) => new() { shipOnly = true, marketCapsPay = true, price = new ShipPrice { coins = coins } };
+
+    static readonly EveningRules FiveGold = At(500);
 
     static readonly TriedThing[] RackAndShelter = { TriedThing.Rack, TriedThing.Shelter };
 
@@ -97,5 +99,8 @@ public sealed class WayRules
         new() { name = "all five, and a crew that can pay for the next piece goes back to the yard", game = true, inPieces = true, soldForTheRaft = true, notTheirOwn = true, rules = Capped, backForThePiece = true },
         new() { name = "all five, the ship at 5 gold, not 6", game = true, inPieces = true, soldForTheRaft = true, notTheirOwn = true, rules = FiveGold },
         new() { name = "all five, the village's works by jobs, and back for the next piece", game = true, inPieces = true, soldForTheRaft = true, notTheirOwn = true, rules = Capped, jobsAWork = 5, backForThePiece = true },
+        new() { name = "all five, the ship at 8 gold", game = true, inPieces = true, soldForTheRaft = true, notTheirOwn = true, rules = At(800) },
+        new() { name = "all five, the ship at 10 gold", game = true, inPieces = true, soldForTheRaft = true, notTheirOwn = true, rules = At(1000) },
+        new() { name = "all five, the ship at 12 gold", game = true, inPieces = true, soldForTheRaft = true, notTheirOwn = true, rules = At(1200) },
     };
 }
