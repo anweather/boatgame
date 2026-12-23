@@ -38,3 +38,4 @@
 - **Open:** what the island is and what finding it does (an ending, a new
   sea, the village moving?). Answered: the village moves there (the user, 2026-12-22, "A new home for everyone"), and
   the island is the Evening Door (D64).
+- **Which island:** the Evening Door, 42 km due east of home in every world (D64).

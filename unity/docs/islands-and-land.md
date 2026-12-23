@@ -278,8 +278,8 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   `IslandWorld`, not raised: the steps into play are in that folder's README.
 - **The Evening Door (#1625, D64; GLOSSARY: Evening Door; the core only, raised by nothing yet).** Its place and what is
   kept clear are `World/EveningDoorPlace` (42,000 m due east; `Kept`, the circles in `IslandWorld.HandMade`; `Quiet`, read by
-  `WorldSites` for cities, great sites and lanes, and by `WorldSites.NobodyLivesOn`, which `MadeIslands` asks), all of it only in
-  a world with `IslandOptions.eveningDoor`, which `EveningDoorHanded.HandIn` sets: until it is handed in no other island moves. Its files
+  `WorldSites` for cities, great sites and lanes, and by `WorldSites.NobodyLivesOn`, which `MadeIslands` asks), in every world,
+  the Door handed in or not. Its files
   are `StreamingAssets/EveningDoor/` (`island.json`, `island.bin`: 640 cells of 2 m; `arch.json`, `arch.bin`), written by
   `core/Experiments/E1625`'s `e1625 isle door <folder>`: change the shape there and write them again.
   `EveningDoorHanded.Read(folder)` gives the `EveningDoorIsle` (`IslandMaker/EveningDoor/`): its `shape` (an `IslandShape` whose

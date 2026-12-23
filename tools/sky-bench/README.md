@@ -75,6 +75,7 @@ node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/
 - `--count` draws no picture: one frame's trace, and for each of its rays the steps of the march, how many of them looked at the cloud's density, and the texture reads (`countedMarch` and `countedTrace` in `lib.mjs` put the counters into a copy of the shader), as JSON: mean, 99th percentile and worst.
 - `--line` draws no picture: the far haze's ring (`CloudPass.shader`'s Line pass), the colour of its 256 bearings as JSON, their marches averaged as `FarHaze` does. Every picture draws that ring first and hazes by it, as the game does; `--flat-haze` hazes by the air's mean colour alone.
 - `--light` draws the clouds as `CloudsLight.cs` asks (`-clouds-light`); give it `--frames 128`, it gathers slower. `light.mjs take <folder> -- --light --frames 128` does so for every view.
+- The shaders are read by the language's rules of 2018, as Unity reads them: both sides of `a ? b : f()` are worked out (until 2026-12-23 the bench read them by newer rules, which leave one out).
 - `--define NAME` compiles with a keyword on. `draw` takes the looks' own (`SkyLooks.Drawn`) from the inputs; a look given by `--set`, or a dump, is drawn by `SKY_MIXED`, which leaves none out.
 - `SKY_BENCH_SHADERS` names another checkout's `Sky/Shaders`, `SKY_BENCH_INPUTS` a folder of inputs several builds share.
 - `compare`: the golden views' own sums (`tools/check/golden.py`, CIE76 by region, the horizon from `--horizon`, a
@@ -95,6 +96,15 @@ prints both side by side, how far each picture moved of 255, and lays before, af
 `node tools/sky-bench/flicker.mjs <film.png> [--patch 8] [--to 0.68]` after `draw --film 90 --turns 6 --frames 122 --out <film.png>`: each frame laid on the one before and after by the
 camera's turning, and how far each patch stands off the mean of the two, by degrees from the sun. 2 is just seen. The answer for a low sun's far clouds: `docs/research/looks/along-the-line/README.md`.
 
+## What a compiled variant holds (`cost.mjs`, #1647)
+
+`node tools/sky-bench/cost.mjs table [--before <another checkout's root>]` compiles what draws today's game and every look at noon, under a low sun and in a storm, and prints each shader's
+instructions and texture reads and, from Mesa's own compiler for AMD's cards (`cost.c`; no card needed, `RADV_FORCE_FAMILY` picks which), the registers, spills and cycles. An Apple card's compiler is another:
+read them as more or less. `cost.mjs variants` counts how many variants each pass's keyword lines make. About a minute on 4 cores.
+
+The bench compiles every mix of the sky's parts (`SkyParts.hlsl`) and draws with the one the game would (`partsIn`, by `SkyParts.cs`' own numbers); `SKY_BENCH_PARTS=all` draws with rays and lightning in whatever the sky,
+and `SEA_BENCH_KEYWORD=SEA_ALL` the sea with every look in, to hold the variants to one picture.
+
 ## A dump from a running game (`dumper/`)
 
 `node tools/sky-bench/dumper/dump.mjs <folder>`, with the Editor in Play mode and the main camera at the view wanted,
@@ -109,3 +119,9 @@ machine with Unity: it has never been run.
 `node --test tools/sky-bench/lib.test.mjs` (with the tools' tests): the passes taken out of their `.shader` files, the
 camera, the globals packed as the compiled block lays them out, the tone curve's numbers, the PNG and the dumper's
 code; none needs dxc, Vulkan or Unity.
+The bench's weather is the one the golden views were taken in: no fair start (`fairMinutes` 0) and a fog a day (`fogDays` 1), which a new world had until 2026-12-23. Take the two lines out of `Inputs/Program.cs` when the golden views are taken again.
+
+## Half-width numbers (`halves.mjs`, #1647)
+
+`node tools/sky-bench/halves.mjs <folder> [march|light|none]` writes a copy of the sky's shaders with 16-bit numbers in the clouds' march; draw it with `SKY_BENCH_HALF=1 SKY_BENCH_SHADERS=<folder>/Sky/Shaders`.
+`SKY_BENCH_HALF=1` makes every `half` of the sky's and the sea's shaders a true 16-bit number, as Unity's Unified precision model would. The answer: `docs/research/looks/look-only-what-is-there/README.md`.

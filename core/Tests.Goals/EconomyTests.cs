@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 public class EconomyTests
 {
-    public const int CrewShareFloor = 9, OneSeedsShareFloor = 5, SeedsJudged = 9, CrewShareMost = 33, ShortPaidBeforeK27 = 18555, SecondShipDay = 84;
+    public const int CrewShareFloor = 9, OneSeedsShareFloor = 5, SeedsJudged = 9, CrewShareMost = 33, ShortPaidBeforeK27 = 18555, SecondShipDay = 89;
     const int Seed = 1, Home = 0, Rik = 1, Downs = 2, Cove = 3, Harbour = 4, Near = 5, MinutesADay = 20, HoldMost = 20, CanoeCoins = 30, ShipCoins = 500;
     const int Yard = Downs, Players = 2, CanoeHands = 1, ShipHands = 4, StoresDays = 4, FloatCoins = 60, FloatAHand = 20, KitDearest = 4, CatchADay = 2, LineEvery = 4, HoleEvery = 9, SailEvery = 15, MastEvery = 30, PoorDivides = 10;
 

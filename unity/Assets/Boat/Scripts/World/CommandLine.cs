@@ -84,7 +84,7 @@ public static class CommandLine
         new("-day-minutes", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-deck-voice", "boats", "off: a voice gone at 26 m everywhere", "#1663"),
         new("-detail", "world", "unset: the saved detail"),
-        new("-evening-door-rock", "landplan", "off: the Evening Door stands in no world"),
+        new("-evening-door-rock", "landplan", "off: the Evening Door is not raised (its waters lie empty in every world)"),
         new("-evening-light", "world", "off: the land's light late in the day as before (a number after it: the strength, 1 when none)", "#1644"),
         new("-fish-flick", "life", "off", "#1156"),
         new("-raft-made", "boats", "off: the raft as she leaves the wreck"),
@@ -266,6 +266,7 @@ public static class CommandLine
         new("-sky-flat", "sky", "off: the clear sky deepened upward", "#1519"),
         new("-sky-openness", "land", "off: the ground and its grass take the whole sky's light wherever they are", "#1536"),
         new("-sound-2", "sound", "off: the first recipes (B05)", "#1335"),
+        new("-song", "sound", "off: the old song and the great storm not heard (S08, #1628)", "S08"),
         new("-sound-3", "sound", "off: the recipes made from numbers (T181)", "T181"),
         new("-start-hour", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-started-new", "menu", "off"),
@@ -302,6 +303,7 @@ public static class CommandLine
         new("-views-saved", "measure", "off"),
         new("-weather-pace", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-weather-start", "sky", "unset: pace.json, else PaceSettings.Default"),
+        new("-wind-shadow", "sky", "off: the wind behind a high island as on the open sea", "#1183"),
         new("-<weather setting>", "sky", "unset: pace.json, else the setting's own (WeatherSetting), one a setting each kind of weather declares", "W01"),
     };
 }

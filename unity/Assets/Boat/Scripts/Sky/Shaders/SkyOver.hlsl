@@ -63,9 +63,9 @@ struct SkyAir
 SkyAir SkyAirAt(float3 d, float3 sun, float disc)
 {
     SkyAir a;
-    float under, beyond;
+    float under, beyond, shut;
     a.deck = DeckAlong(d, under, a.near, beyond);
-    a.breaks = SunBreaksThrough(sun);
+    a.breaks = SunBreaksThrough(sun, false, shut);
     a.shut = 1.0 - a.breaks * TowardSunLobe(d, sun) * (1.0 - beyond);
     a.atmos = Atmosphere(d, sun, disc);
     a.air = ShadedByDeck(a.atmos, under * a.shut);

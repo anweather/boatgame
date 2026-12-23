@@ -36,7 +36,7 @@ public class YardOffersTests
         }
         Hoard Box()
         {
-            var b = new Hoard(HoardKind.Strongbox) { coins = 650 };
+            var b = new Hoard(HoardKind.Strongbox) { coins = 850 };
             b.Add(ShipPrice.Timber, 10);
             b.Add(ShipPrice.Resin, 6);
             b.Add(ShipPrice.WovenSail, 3);
@@ -48,7 +48,7 @@ public class YardOffersTests
             var box = Box();
             bool builds = Of(c).Offers(YardWork.Order);
             Assert.AreEqual(builds, yard.Order(City, journal, box, box, 0.0), c);
-            Assert.AreEqual(builds ? 50 : 650, box.coins, c);
+            Assert.AreEqual(builds ? 50 : 850, box.coins, c);
             if (!builds)
             {
                 Assert.AreEqual(Shipyard.NoShipsBuilt, yard.Lacks(City, journal, Box(), Box()), c);
@@ -84,19 +84,19 @@ public class YardOffersTests
     [Test]
     public void TheHulksBuyAnOldBoatForAQuarterLessATenthAHarmAndSellHerParts()
     {
-        Assert.AreEqual(Coins.Of(1, 5, 0), YardOffers.BuyPrice(Build.Ship, 0));
-        Assert.AreEqual(Coins.Of(1, 3, 5), YardOffers.BuyPrice(Build.Ship, 1));
-        Assert.AreEqual(Coins.Of(1, 2, 0), YardOffers.BuyPrice(Build.Ship, 2));
-        Assert.AreEqual(Coins.Of(0, 7, 5), YardOffers.BuyPrice(Build.Ship, 9), "never under an eighth");
+        Assert.AreEqual(Coins.Of(2, 0, 0), YardOffers.BuyPrice(Build.Ship, 0));
+        Assert.AreEqual(Coins.Of(1, 8, 0), YardOffers.BuyPrice(Build.Ship, 1));
+        Assert.AreEqual(Coins.Of(1, 6, 0), YardOffers.BuyPrice(Build.Ship, 2));
+        Assert.AreEqual(Coins.Of(1, 0, 0), YardOffers.BuyPrice(Build.Ship, 9), "never under an eighth");
         Assert.AreEqual(7, YardOffers.BuyPrice(Build.Canoe, 0));
         var (e, s) = Port();
         var hulks = new Shipyard(City, null, null, Of("hulks"));
         CollectionAssert.AreEquivalent(YardOffers.HulksStock.Select(x => (x.good, hulks.salvage.Has(x.good))), YardOffers.HulksStock, "the wrecks warped in");
         var crew = new Hoard(HoardKind.Strongbox);
         int chest = s.chest.coins;
-        Assert.AreEqual(Coins.Of(1, 3, 5), hulks.BuyOld(e, City, Build.Ship, 1, crew));
-        Assert.AreEqual(Coins.Of(1, 3, 5), crew.coins);
-        Assert.AreEqual(chest - Coins.Of(1, 3, 5), s.chest.coins);
+        Assert.AreEqual(Coins.Of(1, 8, 0), hulks.BuyOld(e, City, Build.Ship, 1, crew));
+        Assert.AreEqual(Coins.Of(1, 8, 0), crew.coins);
+        Assert.AreEqual(chest - Coins.Of(1, 8, 0), s.chest.coins);
         Assert.AreEqual(8 + 6, hulks.salvage.Has(ShipPrice.Timber), "her timber broken out");
         Assert.AreEqual(3, hulks.salvage.Has(YardOffers.OldAnchor));
         Assert.AreEqual(Goods.Value(ShipPrice.Timber) / 2, YardOffers.SalvagePrice(ShipPrice.Timber));

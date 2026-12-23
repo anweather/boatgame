@@ -9,8 +9,6 @@
 
 #include "FoamNet.hlsl"
 
-float4 _FoamTorn;
-
 static const half3 TornWhite = half3(0.7, 0.73, 0.76), TornGrey = half3(0.3, 0.42, 0.53), TornStreak = half3(0.55, 0.68, 0.78), TornStain = half3(0.055, 0.27, 0.42);
 static const float TornMean = 0.548, TornSpread = 0.218, TornLanesMean = 0.3, TornStormMore = 0.7, TornCapArea = 2.5, TornCrowding = 12.0, TornCapLives = 6.0;
 static const float TornCapsInside = 0.55, TornCapsFrom = 60.0, TornCapsWhole = 130.0, TornLowFrom = 25.0, TornLowWhole = 60.0, TornSpecksFrom = 1.2, TornSpecksWhole = 3.5;

@@ -55,4 +55,5 @@
 | D59 | [The people are one free ready-made figure in our clothes](adr/0059-the-people-are-one-free-figure-in-our-clothes.md) | Accepted |
 | D60 | [A moonless night is as dark as its sky](adr/0060-a-moonless-night-is-as-dark-as-its-sky.md) | Accepted |
 | D61 | [A near village on an isle of its own, fixed from home, the first other village a crew reaches](adr/0061-a-near-village-fixed-from-home.md) | Accepted |
+| D63 | [The islands are a real mix of sizes: broad and vast islands, big city islands, archipelagos a minority](adr/0063-a-real-mix-of-island-sizes.md) | Accepted |
 | D64 | [The story ends on the Evening Door, one island fixed from home in every world](adr/0064-the-story-ends-on-the-evening-door.md) | Accepted |

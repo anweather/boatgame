@@ -1,6 +1,6 @@
 # D25. Goals are asks made of deeds, and coins pay for them (2026-11-23)
 
-**Status:** Accepted by the user, 2026-11-23; amended by the user's ruling on the loop's pace, 2026-11-25 (K17, below), and by the owner's ruling "Pay on delivery, and more jobs nearby", 2026-11-25 (K29, below). The money is **metal coins** in bronze, silver and gold, ten of each to the next (the user, 2026-11-23), not cowrie shells; every sum is counted in bronze (`Coins`). First proposed (the user, 2026-11-23: "Define a set of gameplay primitives and then build goals from these.
+**Status:** Accepted by the user, 2026-11-23; amended by the user's ruling on the loop's pace, 2026-11-25 (K17, below), by the owner's ruling "Pay on delivery, and more jobs nearby", 2026-11-25 (K29, below), and by the curator on what a fetch pays, 2026-12-22, to be confirmed by the user (below). The money is **metal coins** in bronze, silver and gold, ten of each to the next (the user, 2026-11-23), not cowrie shells; every sum is counted in bronze (`Coins`). First proposed (the user, 2026-11-23: "Define a set of gameplay primitives and then build goals from these.
 It could be something like a quest - go get me 10 doodads. But then that also means we need some currency or quest
 reward. Then a reason to have currency, so a shop or paying crew on a boat. And a place to store currency.")
 
@@ -57,5 +57,15 @@ reward. Then a reason to have currency, so a shop or paying crew on a boat. And 
     before.
   - **Reopen if:** the near asks feel like chores (then fewer, or only at home); a carry paid far from its asker feels
     wrong (then pay half at each end); a chain of asks keeps a crew from ever going home.
+- **Amended (the curator, 2026-12-22, after the study; to be confirmed by the user; #1658): a fetch pays for the way, and for the
+  goods no more than the asker's own market charges.** In the study of the evenings to the ship 22% of the coins jobs paid were
+  for goods the asker's own market sold: a city paid 110 for cider its stall sold for 8. So:
+  - The goods' part of a fetch's pay is their worth and a half, as before, but never over the asker's market price
+    (`Economy.Offer`, `marketCapsPay`); the way's part is unchanged.
+  - A place does not ask for what its own stall holds enough of (`Economy.SellsItself`).
+  - **The numbers:** it takes the easy coins out of the way to the ship, so the middle crew orders her after 8.7 hours, not
+    7.5 (D34's amendment of the same day, `docs/research/evenings-to-the-ship/built.md`), and 43% do in 5 to 9 hours, not 48%. Over 40 seeds of the closed economy the crew's share of the world's coins after a hundred days
+    is 12.1%, 12.3% before.
+  - **Reopen if:** crews find too little to earn at the city (then the way's part pays more, never the goods).
 - **Built by:** this session's study (`docs/design/studies/gameplay-loop-2026-11-23.md`), `Scripts/Goals/`,
   `core/Tests.Goals/GoalsTests.cs`. Not yet wired into the game.

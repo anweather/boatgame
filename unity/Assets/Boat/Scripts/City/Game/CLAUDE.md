@@ -22,6 +22,8 @@ its faces (`../Faces/`), its own scene (`../Scene/`) or its measurers (`../../Me
   among them (the look's Unity tests until #1548); its own, `Tests/` (`Boat.City.Tests`): `CityBoatsTests` (B423). **Scene parts:** `../Editor/`: `CitiesPart`,
   `CityPart`, `TestGroundPart`, `VillagePeoplePart`, in `Boat.Parts` by `../Editor/Boat.Parts.asmref` (the workbench's, `WorkbenchPart`, is the kit's, `../../Kit/Editor/`) (`CityPart` stands the player by the land's
   crew face, `ILandCrew`).
+- **The crew's book in play:** `CrewBookInPlay` (`-ship-made` or `-raft-made`) opens `CrewBook.Here` on a worker with the nearest city whose yard builds ships, tells friends
+  what is in it as the chart is told, and has the Debug page's rows for the rack and the shelter. Only that city's slip ever holds her.
 - **The crew's ship at the cities:** `ShipAtCities` (`-ship-made`): the keepsake of a city she lies still at, and the pieces of her paid for on its yard's
   slip (`../../Boats/CLAUDE.md`, "The ship made as a home").
 - **Prove a change:** the lint, `node tools/make/compile.mjs build`, `node tools/measure/city/visit.mjs <folder> --sail-in

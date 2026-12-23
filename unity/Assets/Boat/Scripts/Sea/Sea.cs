@@ -256,6 +256,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
             advancedTo = double.NaN;
         }
         waves.bend = weather.swellHeight > 0.01f && !flat ? bend : null;
+        FindWindShadow(isles.Here ? isles.Seed : seed, view);
     }
     Vector4[] gust => windGusts.waves;
     double gustsAt = double.NaN;
@@ -264,16 +265,18 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
     {
         windGusts.Set(seed, now);
         gustsAt = now;
+        BlowWindShadow(now);
     }
 
     public float Gust(Vector3 at)
     {
         double now = GameClock.Now;
         if (now != gustsAt) Gusts(now);
-        return windGusts.At(at, weather.gusts);
+        float open = windGusts.At(at, weather.gusts);
+        return Shadowed ? windShadow.Gust(open, new Vector2(at.x, at.z)) : open;
     }
 
-    public Vector3 WindAt(Vector3 at) => weather.Wind * Gust(at);
+    public Vector3 WindAt(Vector3 at) => Shadowed ? ShadowedWind(at) : weather.Wind * Gust(at);
 
     public void SampleMany(Vector3[] places, int n, float[] height, Vector3[] velocity) => SeaSampler.Sample(this, places, n, height, velocity);
 
@@ -432,6 +435,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         Gusts(GameClock.Now);
         Shader.SetGlobalVectorArray(GustId, gust);
         Shader.SetGlobalFloat(GustsId, WindGusts.Capped(weather.gusts));
+        PublishWindShadow();
 
         if (detail == null) detail = Detail(seed);
         var toward = SeaDrift.Toward(weather.windToward);
@@ -452,9 +456,25 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         Shader.SetGlobalVector(StreakAId, streakA);
         Shader.SetGlobalVector(StreakBId, streakB);
         Shader.SetGlobalFloat(MurkId, SeaDrift.Murk(murk, w.SignificantHeight));
+        LooksDrawn(SeaLooks.Drawn(SeaBlue.Shown, FoamTorn.Switched, SeaGlow.Switched, Sky.MoonSilverStrength));
         Shader.SetGlobalFloat(BlueId, SeaBlue.Shown);
         Shader.SetGlobalVector(BeachId, new Vector4(BeachLook.Shown, 0f, 0f, 0f));
         Shader.SetGlobalVector(GlowId, SeaGlow.Shown(SeaGlow.Switched, SeaGlow.Thickness));
+    }
+
+    [System.NonSerialized] string looksDrawn;
+
+    void LooksDrawn(string asked)
+    {
+        string keyword = SeaLooks.For(asked, BeachLook.Shown > 0f, Sky.DuskSteady);
+        if (looksDrawn == keyword) return;
+        if (AllLooks.DrawnByTheMix(asked, keyword) is string said) Debug.Log(said);
+        looksDrawn = keyword;
+        foreach (string k in SeaLooks.Every)
+        {
+            if (k == keyword) Shader.EnableKeyword(k);
+            else Shader.DisableKeyword(k);
+        }
     }
 
     static Texture2D Lace(int seed)

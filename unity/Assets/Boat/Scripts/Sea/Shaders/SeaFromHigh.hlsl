@@ -17,7 +17,7 @@ float HighSeen(float away)
     return 1.0 - smoothstep(HighGoneFrom, HighGoneBy, away);
 }
 
-float2 HighWaves(float2 rest, float2 dx, float2 dy, float3 look, float share, float away, out float crest, out float drawnSlopes, out float2 swelling)
+float2 HighWaves(float2 rest, float2 dx, float2 dy, float3 look, float lowered, float share, float away, out float crest, out float drawnSlopes, out float2 swelling)
 {
     crest = drawnSlopes = 0.0;
     swelling = 0.0;
@@ -32,7 +32,7 @@ float2 HighWaves(float2 rest, float2 dx, float2 dy, float3 look, float share, fl
         float resolved = saturate((B.y * rsqrt(max(dot(along, along), 1e-6)) - _SeaFarPixels.x) * _SeaFarPixels.y) * seen;
         float carried = B.z > 1.5 ? 0.0 : saturate((B.y / spacing - 2.0) * 0.5);
         if (max(resolved, carried) <= 0.0) continue;
-        float a = A.w * (B.z > 0.5 && B.z < 1.5 ? look.z : 1.0) * (B.z > 1.5 ? share : 1.0);
+        float a = A.w * (B.z < 0.5 ? lowered : B.z < 1.5 ? look.z : 1.0) * (B.z > 1.5 ? share : 1.0);
         float f = A.z * dot(A.xy, rest) - B.x;
         float bend = GustNoise(at / (HighBentWide * B.y) + j * 7.77 + 3.3) - 0.5;
         float2 turned = float2(dot(at, A.xy) / HighGroupAlong, (at.y * A.x - at.x * A.y) / HighGroupAcross) / B.y;

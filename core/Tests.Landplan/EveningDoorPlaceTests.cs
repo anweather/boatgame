@@ -1,4 +1,4 @@
-// Where the Evening Door stands (#1625, D64): one place in every world, due east of home's middle; no other island within its empty water nor in its fairway from the west, and within its quiet water no great city, no sea lane and nobody living, over seeds 1 to 12 here and 1 to 60 long, in a world it is handed to, the lanes that bend round it hardly longer; and handed in it is an island of the plan's with the file's own heights.
+// Where the Evening Door stands (#1625, D64): one place in every world, due east of home's middle; no other island within its empty water nor in its fairway from the west, and within its quiet water no great city, no sea lane and nobody living, over seeds 1 to 12 here and 1 to 60 long, whether its ground is handed in or not, the lanes that bend round it hardly longer; and handed in it is an island of the plan's with the file's own heights.
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -20,10 +20,10 @@ public class EveningDoorPlaceTests
 
     static (float island, float city, float lane, float longer, int quiet) Look(int seed)
     {
-        var world = new IslandWorld(new IslandOptions(homeGrown: true, eveningDoor: true));
+        var world = new IslandWorld(new IslandOptions(homeGrown: true));
         var handMade = world.HandMade(seed);
         var placed = IslandLayout.All(seed, handMade);
-        var sites = WorldSites.Make(seed, placed, eveningDoor: true);
+        var sites = WorldSites.Make(seed, placed);
         sites.LayWays(handMade);
         float island = placed.Min(p => EveningDoorPlace.Off(p.centre) - p.recipe.LandReach);
         for (int j = -2; j <= 2; j++)
@@ -78,9 +78,9 @@ public class EveningDoorPlaceTests
     public void NobodyLivesOnTheIslandsOfItsQuietWater()
     {
         const int seed = 1;
-        var world = new IslandWorld(new IslandOptions(eveningDoor: true));
+        var world = new IslandWorld();
         var placed = IslandLayout.All(seed, world.HandMade(seed));
-        var sites = WorldSites.Make(seed, placed, eveningDoor: true);
+        var sites = WorldSites.Make(seed, placed);
         var quiet = placed.Where(WorldSites.Quiet).OrderBy(p => p.recipe.EstimatedLand).ToList();
         Assert.IsNotEmpty(quiet);
         int settled = 0;
@@ -111,9 +111,7 @@ public class EveningDoorPlaceTests
         var without = world.HandMade(1);
         var isle = EveningDoorHanded.Read(Folder());
         var ground = EveningDoorHanded.HandIn(world, isle);
-        var kept = world.HandMade(1);
-        CollectionAssert.AreEqual(without, kept.GetRange(0, without.Count), "nothing else moves");
-        CollectionAssert.AreEqual(EveningDoorPlace.Kept, kept.GetRange(without.Count, kept.Count - without.Count), "its place is kept once it is handed in, and not before");
+        CollectionAssert.AreEqual(without, world.HandMade(1), "its place is kept either way");
         foreach (int seed in new[] { 1, 2, 60 })
         {
             var plan = world.EveningDoor(seed);

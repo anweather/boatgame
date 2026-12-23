@@ -29,6 +29,7 @@ public interface ISharedWorld
     void PostState(int post, string state);
     void BellTolls(int tolls);
     void ChartText(string text);
+    void AsksText(string text, int worldSeed);
     void Patches(byte[] message);
     void PatchesAsk();
     void PatchDeed(int deed, Vector3 local, float reach);
@@ -90,6 +91,7 @@ public sealed class Alone : ISharedWorld
     public void PostState(int post, string state) { }
     public void BellTolls(int tolls) { }
     public void ChartText(string text) { }
+    public void AsksText(string text, int worldSeed) { }
     public void Patches(byte[] message) { }
     public void PatchesAsk() { }
     public void PatchDeed(int deed, Vector3 local, float reach) { }

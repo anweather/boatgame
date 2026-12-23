@@ -2,28 +2,30 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The four sailors of the study, each with their way laid on the village's own paths (HomeVillageRuin's way up to the refuge): one who heeds the signs, one who is late on the dock's landing, one who runs out in the eye to fetch the old net-mender and brings them back, and the same one if they stay with the net-mender in the lee of the second wind instead.
+// The four sailors of the study, each with their way laid on the village's own paths (HomeVillageRuin): one who heeds the signs and crosses the ridge with the others in the eye, one who is late on the dock's landing, one who runs out in the eye to fetch the one who is late (HomeLate) and brings them in with an arm under theirs, and the same one if they let the old one walk at their own pace.
 public static class Players
 {
-    public const float OldWalks = 0.8f, Gathers = 20f, SitsDownFrom = 1.5f;
-
     public static List<Walker> Of(HomeInTheStorm s)
     {
         var ruin = s.ruin;
-        var mender = ruin.people.First(p => p.hut == HomeVillageData.NetMender);
-        var first = ruin.people.First(p => p.hut == HomeVillageData.Kept);
-        var up = mender.up;
-        var down = up.Reverse().ToArray();
+        var late = ruin.late;
+        var first = ruin.people.First(p => p.hut == HomeVillageData.Kept && !p.late);
         var landing = ruin.plan.Piece(HomePieceKind.Landing).at;
         var fromLanding = new[] { landing, ruin.plan.site.middle }.Concat(first.up).ToArray();
-        float eye = s.hours.EyeFrom + StormHours.EyeEdge;
         WalkerLeg Leg(string doing, string words, Vector2[] way, float from, float speed, float waits = 0f) => new() { doing = doing, words = words, way = way, from = from, speed = speed, waits = waits };
-        WalkerLeg out_ = Leg("the wind stops; runs down for the net-mender", "at the net-mender's door", down, eye, Walker.Runs);
+        WalkerLeg Over() => Leg("the wind stops; crosses the ridge with the others", "in the lee of the far side", new[] { first.refuge, first.across }, first.legs[1].from, HomeVillageRuin.SlowWalk);
+        Walker Fetches(string name, float pace) => new(name, s, true, new()
+        {
+            Leg("the wind stops; runs down for the old one", "at their door", late.run, s.hours.EyeFrom, Walker.Runs),
+            Leg("gets them out, and they set off", "in the lee with the 24, both of them", late.back, s.hours.EyeFrom, pace, late.getsOut),
+        });
+        var up = Leg("the grey veil: sets out from the hut with the others", "in the lee with the 24, sits down", first.up, first.leaves, Walker.Walks);
         return new List<Walker>
         {
-            new("heeds the signs", s, true, new() { Leg("the grey veil: sets out from the hut with the others", "in the lee with the 24, sits down", first.up, first.leaves, Walker.Walks) }),
+            new("heeds the signs", s, true, first.legs.Count > 3 ? new() { up, Over() } : new() { up }),
             new("is late", s, false, new() { Leg("on the landing, still hauling the canoe; the wind strikes; runs", "in the lee with the 24", fromLanding, 0f, Walker.Runs) }),
-            new("runs out in the eye", s, true, new() { out_, Leg("gets the net-mender up, and they set out", "back in the lee, both of them", up, eye, OldWalks, Gathers) }),
+            Fetches("fetches the old one, an arm under theirs", late.pace * HomeVillageRuin.ArmHelps),
+            Fetches("fetches them at their own pace", late.pace),
         };
     }
 }

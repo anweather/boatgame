@@ -5,7 +5,6 @@
 #ifndef BOAT_SEA_BLUE_INCLUDED
 #define BOAT_SEA_BLUE_INCLUDED
 
-float _SeaBlue;
 float4 _SkyHere;
 static float BlueBehind = 0.0;
 float4 _Afterglow;

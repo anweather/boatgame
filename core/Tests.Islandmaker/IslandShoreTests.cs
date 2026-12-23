@@ -48,12 +48,27 @@ public class IslandShoreTests
     }
 
     [Test]
+    public void ReadFinelyOnlyNearTheWaterTheShoreIsTheOneReadWhole()
+    {
+        int points = 0;
+        foreach (var x in Pairs().Where(x => x.read != null))
+        {
+            float whole = IslandShore.StepOf(x.island.today.recipe) * 10f;
+            var full = new IslandShore(p => Mathf.Clamp(x.island.today.Inland(p, out _), -whole, whole), x.island.today.recipe);
+            Assert.AreEqual(full.loops.Count, x.read.loops.Count, x.island.today.recipe.Line());
+            for (int l = 0; l < full.loops.Count; l++) CollectionAssert.AreEqual(full.loops[l], x.read.loops[l], x.island.today.recipe.Line());
+            points += full.loops.Sum(l => l.Count);
+        }
+        Assert.Greater(points, 20000);
+    }
+
+    [Test]
     public void OnTheExperimentsIslandsTheBeachesLeaveThePointsAndTheCliffsTheBays()
     {
         var all = Pairs();
         Assert.AreEqual(120, all.Count);
         var read = all.Where(x => x.read != null).ToList();
-        Assert.AreEqual(87, read.Count);
+        Assert.AreEqual(96, read.Count);
         int[] todayMiddles = new int[3], baysMiddles = new int[3], todayCliffs = new int[3], baysCliffs = new int[3];
         foreach (var x in read)
         {

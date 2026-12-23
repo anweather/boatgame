@@ -24,7 +24,19 @@
   `Take(ask, player, now)`, `GiveUp(ask)`, `Tell(deed)` (how many of the thing it took: the rest just lies there),
   `Collect(ask, player)` (the coins paid, -1 if it pays nothing), `Purse(player)`, `TakerOf`, `Find(id)`, `Tokens(now)`, `Coins`
   (every coin there is, the same at every step). A player is the save's own id for them, a string (`CrewPlace.id`).
-- **`AsksSaved`**: `Write`, `Into`, `Parse` (`Read`, `Empty`, `Newer`, `WillNotRead`), version 1. About 1.4 KB.
+- **What is sold for the raft** (#1656): `ForSale()` lists the cargo rack and the shelter once the crew has done two jobs at home. The
+  shelter's offer has `flax` 6: that many bundles must lie on the mat, and `Buy(offer, player, out used)` names the ones it took. What
+  she has is `CrewAsks.raft` (`RaftFit`), saved.
+- **`ShipCity`** (#1655, the last argument of `CrewAsks` and of `AsksSaved.Parse`): the great city nearest home, its place's number,
+  goods, fish and yard's offer, read by the game off the seed's islands. With it the city is in the crew's economy and
+  `CrewAsks.yard` builds the ship: `Quote(player, count)`, `PayTheYard(player, now, count)`, and `yard.LayByTheSlip`, `Standing`,
+  `Rising` for the slip. **Hand in the same city for a load:** a text with a yard in it will not read against none or another.
+- **`CrewBook.Here`**: the crew's one book in play, this module's `CrewAsks` opened for the world being sailed (`City/Game/CrewBookInPlay`: the yard is the
+  nearest great city's whose yard builds ships), saved (`SaveGame.asks`) and told to friends. **What draws a thing paid for asks here** (`PiecesPaid`,
+  `Yard`, `Has(RaftThings.Rack)`), and keeps no count of its own; whoever brings the board, the stall or the yard into play uses
+  `CrewBook.Here.Asks` and makes no second `CrewAsks`. `PayAPieceByHand` and `GiveByHand` are the Debug page's: no coin moves. Nobody calls `Advance`
+  in play yet, so no day passes in it.
+- **`AsksSaved`**: `Write`, `Into`, `Parse` (`Read`, `Empty`, `Newer`, `WillNotRead`), version 3. About 1.4 KB.
 - **`AskToken`**: the numbers, `parts` (kit parts) and `discs` (each a part and its `CoinMetal`; draw it in `ColourOf`, the kit
   having no look for metal). It hangs from the origin, its face to +z, about 14 by 22 cm.
 

@@ -39,10 +39,13 @@ Shader "Boat/Sea"
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ SEA_KEPT_OUT
             #pragma multi_compile_fragment _ SEA_FROM_HIGH
+            #pragma multi_compile _ SEA_LEE
+            #pragma multi_compile_fragment _ SEA_BLUE SEA_TORN SEA_GLOW SEA_SILVER SEA_ALL
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #define SEA_LEE_COMPILED
             #include "SeaWaves.hlsl"
             #include "SeaRingWaves.hlsl"
             #include "../../Air/Shaders/CloudShadow.hlsl"
@@ -53,6 +56,7 @@ Shader "Boat/Sea"
             #include "../../Air/Shaders/Air.hlsl"
             #include "../../World/Shaders/LowSun.hlsl"
             #include "SeaKeptOut.hlsl"
+            #include "SeaLooks.hlsl"
 
             float4 _IceWall;
 
@@ -110,7 +114,8 @@ Shader "Boat/Sea"
             TEXTURE2D(_CloudRegion);
             TEXTURE2D(_CloudRegion2);
             float4 _CloudRegionRect;
-            float _CloudBase, _StormMurk, _DuskSteady;
+            float _CloudBase, _StormMurk;
+            static const float LeePale = 0.85, LeePaleRough = 0.25, LeePaleLow = 0.3, LeePawDark = 0.5;
             static const float SunWayAbove = 700.0, SunWayFarthest = 60000.0, SunWayHighFrom = 0.3, SunWayHighTo = 0.4, SunWayMurkGone = 0.6;
 
             TEXTURE2D(_WakeTex);
@@ -138,12 +143,12 @@ Shader "Boat/Sea"
 
             float SwellSteep(float2 x0, float shortest)
             {
-                float steep = 0.0;
+                float steep = 0.0, low = SeaLeeWaves(x0 + _SeaOrigin.xy);
                 for (int i = 0; i < _SeaWaveCount; i++)
                 {
                     float4 A = _SeaWaveSetA[i];
                     if (A.z > 6.2831853 / shortest) continue;
-                    float ak = A.w * SeaShare(_SeaWaveSetB[i].w, x0 + _SeaOrigin.xy) * A.z;
+                    float ak = A.w * SeaShare(_SeaWaveSetB[i].w, x0 + _SeaOrigin.xy, low) * A.z;
                     steep += ak * ak;
                 }
                 return sqrt(0.5 * steep);
@@ -237,6 +242,13 @@ Shader "Boat/Sea"
                 return most;
             }
 
+            half3 LeeSeen(half3 color, float3 p, float3 v, float slick, float paw)
+            {
+                half3 low = GlossyEnvironmentReflection(float3(-v.x, abs(v.y) * LeePaleLow + 0.02, -v.z), p, LeePaleRough, 1.0, 0.0);
+                float across = 1.0 - saturate(v.y);
+                return lerp(color, low, LeePale * slick * across * across) * (1.0 - LeePawDark * paw);
+            }
+
             float2 CalmSample(float since)
             {
                 float i = clamp(since * _SeaCalm.y, 0.0, 62.999);
@@ -303,8 +315,6 @@ Shader "Boat/Sea"
                 return half3(0.72, 0.82, 1.0) * (_SeaFlashAt.z * exp(-dot(off, off) / (_SeaFlashAt.w * _SeaFlashAt.w)));
             }
 
-            float _MoonSilver;
-
             #include "UnderClear.hlsl"
             #include "SeaShallows.hlsl"
             #include "SeaNear.hlsl"
@@ -358,7 +368,7 @@ Shader "Boat/Sea"
                 o.local = float4(input.positionOS.xz + offset.xz, input.positionOS.xz);
                 o.airDist = o.positionCS.w;
                 float2 restWorld = input.positionOS.xz + _SeaOrigin.xy;
-                o.farLook = FarWavesShare() > 0.0 ? float3(SeaRough(restWorld), SeaSeamOther(restWorld), SeaShare(1.0, restWorld)) : float3(1.0, 0.0, 1.0);
+                o.farLook = FarWavesShare() > 0.0 ? float3(SeaRough(restWorld), SeaSeamOther(restWorld), SeaShare(1.0, restWorld, 1.0)) : float3(1.0, 0.0, 1.0);
                 return o;
             }
 
@@ -401,13 +411,15 @@ Shader "Boat/Sea"
                 float far = saturate(input.surf.z / 400.0);
                 float squall = max(Squall(p.xz), BreezeWater(p.xz));
                 float gust = lerp(Gust(p.xz), GustsFar(p.xz), smoothstep(GustsSeenWithin, GustsGoneBy, length(_WorldSpaceCameraPos - p))) + 1.6 * squall;
+                float3 lee = SeaLeeWind(p.xz);
+                gust = SeaLeeGusted(gust, lee);
                 float wind = _SeaWind.w * gust;
                 float calmRatio;
                 float calmLevel = CalmAt(p.xz, calmRatio);
                 float2 calmDx = ddx(p.xz), calmDy = ddy(p.xz);
                 float glass = 0.0;
                 [branch] if (calmLevel > 0.0) glass = Oily(p.xz, calmLevel, calmDx, calmDy);
-                float ruffle = saturate((calmRatio - 1.0) / 3.0);
+                float ruffle = max(saturate((calmRatio - 1.0) / 3.0), lee.z), slick = lee.y * (1.0 - lee.z);
                 wind *= calmRatio;
 
                 float3 over = Weather(p.xz), mine = Weather(_WorldSpaceCameraPos.xz);
@@ -457,10 +469,10 @@ Shader "Boat/Sea"
                 [branch] if (farShare > 0.0)
                 {
                     #if defined(SEA_FROM_HIGH)
-                    slope += HighWaves(input.local.zw, farDx, farDy, input.farLook, high, input.surf.z, farCrest, farSlopes, highSwell) * farShare;
+                    slope += HighWaves(input.local.zw, farDx, farDy, input.farLook, SeaLeeLowered(lee), high, input.surf.z, farCrest, farSlopes, highSwell) * farShare;
                     slope += HighChopped(input.local.zw + _SeaOrigin.xy, a0.xy, a1.xy, b0.xy, b1.xy, input.surf.z) * (HighChop * high * sqrt(saturate(_SeaHs)));
                     #else
-                    slope += FarWaves(input.local.zw, farDx, farDy, input.farLook, farCrest, farSlopes) * farShare;
+                    slope += FarWaves(input.local.zw, farDx, farDy, input.farLook, SeaLeeLowered(lee), farCrest, farSlopes) * farShare;
                     #endif
                     mss = max(mss - farSlopes * farShare * farShare, mss * FarRoughKept);
                 }
@@ -590,6 +602,7 @@ Shader "Boat/Sea"
                 [branch] if (blue > 0.0) sky = lerp(sky, BlueSky(sky, blueLight, light.direction.y, sunward), blue);
                 sky *= 1.0 - FogWaterShown * _FogDrifts * _FogLook.x * (1.0 - smoothstep(FogWaterNear, FogWaterFar, input.surf.z));
                 color = lerp(color, sky, mirrorShare);
+                [branch] if (max(slick, lee.z) > 0.0) color = LeeSeen(color, p, v, slick, lee.z);
                 float2 swellSlope = input.swell.xy;
                 float swellSteep = max(input.swellSteep, SwellFlattest);
                 #if defined(SEA_FROM_HIGH)

@@ -108,6 +108,7 @@ public partial class PauseMenu
         GameClock.MoveWorldTo(save.world);
         if (theSky.Here) theSky.InScene.HourShift = save.hourShift;
         if (save.ChartKept) CrewChart.Load(save.chart);
+        CrewBookInPlay.Load(save.AsksKept ? save.asks : "", save.AsksKept ? "" : save.shipStory);
         ChancesInPlay.Load(save.chance, GameClock.World);
         ChancesInPlay.Freaks.Load(save.freakWaves);
         if (save.RoguesKept) FreakWaves.RaiseAgain(save.rogues);
