@@ -154,6 +154,8 @@ public static class CapLanding
 
     static float H(Vector2 p) => CapLandingGround.HeightAt(p.x, p.y);
 
+    public static float HeightAt(float x, float z) => H(new Vector2(x, z));
+
     static float U(int k, int salt) => CapGrowth.U(k, 3, salt);
 
     static Vector2 Way(float degrees) => new(Mathf.Cos(degrees * Mathf.Deg2Rad), Mathf.Sin(degrees * Mathf.Deg2Rad));

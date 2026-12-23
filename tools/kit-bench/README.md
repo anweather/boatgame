@@ -27,6 +27,9 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
 - A scene's light: `--lit 1` lights its lamps (each recipe's glows, the forty nearest) and what glows; `--shade 0.22` is the least of the
   sky's light left under a broad cap (`KitRecipe.canopies`); `--haze metres,from`; `--high`, `--low` and `--glow` colour the sky from the
   zenith to the horizon and round the sun; `--whole 75` is how far things are drawn whole; `--fine 1` a quick draft.
+- `--hour dawn|noon|dusk` with `scene cap-landing` puts the town's people where its day has them (`CapTown.Folk`), drawn by `Meshes/Person.cs`.
+- `node tools/kit-bench/views.mjs <place> <folder> [--only green,market-dusk] [--fine 1]` takes a place's whole set, four at a time, from
+  the eyes and lights in `views/<place>.json`. `town-maps.mjs` draws a town's key map, flow and walks from the facts `cap-town <folder>` writes.
 - `--smooth` with `draw`: more shadow bias, for grown (smooth) skins such as `village:cap-landing "stem cap house"`.
 - `python3 tools/kit-bench/kind_sheet.py <folder> <picture stem> <out.jpg> "<title>"` puts one kind's pictures on one sheet for
   the user: the corner large, the four sides, the four variations with what each is.

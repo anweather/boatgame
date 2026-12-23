@@ -22,7 +22,7 @@ const esc = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
 const label = (x, z, text, size = 5, weight = 600, colour = ink, anchor = 'middle') => `<text x="${X(x)}" y="${Y(z)}" font-size="${size}" font-weight="${weight}" fill="${colour}" text-anchor="${anchor}" class="halo">${esc(text)}</text>`;
 const line = (w, colour, wide, more = '') => `<polyline points="${pts(w.line)}" fill="none" stroke="${colour}" stroke-width="${wide}" stroke-linejoin="round" stroke-linecap="round" ${more}/>`;
 
-const beside = { 'the spring': [-6, 6, 'middle'], 'the hill gate': [6.5, 1, 'start'], 'the lookout': [-6, -3, 'end'], 'the washing stones': [-5.5, 2, 'end'], 'the root green': [0, 11, 'middle'], 'the dye house': [6.5, 1, 'start'], 'the eel smokehouse': [-6, 1, 'end'], 'the boat slip': [-6.5, -4, 'end'], 'the eel landing': [6, -3, 'start'], 'the spore mill': [-6, 4, 'end'], 'the lantern works': [0, 8, 'middle'], 'the shore green': [0, -12, 'middle'], 'the cloth green': [9, 3, 'start'], 'the family green': [10, -3, 'start'], 'the high green': [-9.5, 0, 'end'] };
+const beside = { 'the spring': [-6, 6, 'middle'], 'the hill gate': [6.5, 1, 'start'], 'the lookout': [0, -9.5, 'middle'], 'the washing stones': [5.5, -1, 'start'], 'the root green': [0, -12, 'middle'], 'the dye house': [6.5, 1, 'start'], 'the eel smokehouse': [-6, 1, 'end'], 'the boat slip': [-6.5, -4, 'end'], 'the eel landing': [6, -3, 'start'], 'the spore mill': [-6, 4, 'end'], 'the lantern works': [0, -9.5, 'middle'], 'the shore green': [9, 1, 'start'], 'the cloth green': [0, 9.5, 'middle'], 'the family green': [10, -3, 'start'], 'the high green': [0, 10.5, 'middle'] };
 
 const badge = {
   Water: (x, y) => `<g transform="translate(${x},${y})"><circle r="4.4" fill="#1f6fc4" stroke="#fff" stroke-width="0.9"/><path d="M0,-2.6 C1.9,0 2,1 2,1.2 A2,2 0 0 1 -2,1.2 C-2,1 -1.9,0 0,-2.6Z" fill="#fff"/></g>`,
@@ -73,7 +73,7 @@ function keyMap() {
   for (const q of t.quarters) {
     const own = t.buildings.filter((b) => b.quarter === q).map((b) => b.at);
     if (!own.length) continue;
-    const [x] = middle(own), spots = { 'the landing': [360, 129], 'the market yards': [352, 205], 'the family yards': [232, 291], 'the high caps': [392, 266], 'the Low Roots': [184, 200], "the queen's ground": [318, 325], 'the works shore': [200, 150], 'the hill gate': [250, 356] };
+    const [x] = middle(own), spots = { 'the landing': [360, 129], 'the market yards': [402, 198], 'the family yards': [232, 291], 'the high caps': [392, 266], 'the Low Roots': [184, 200], "the queen's ground": [318, 325], 'the works shore': [200, 150], 'the hill gate': [250, 356] };
     const at = spots[q] ?? [x, own[0][1]];
     s.push(label(at[0], at[1], q, 6.6, 800));
   }
@@ -120,7 +120,7 @@ function flow() {
 }
 
 function walks() {
-  const rows = [['Water', 'to fresh water', 100], ['Green', "to a children's green", 0], ['Market', 'to the market', 0], ['Work', 'to work, those who go out', 0], ['Landing', 'to the landing', 0]];
+  const rows = [['Water', 'to fresh water', 100], ['Green', "to a children's green", 0], ['Market', 'to the market', 0], ['Work', 'to work', 0], ['Landing', 'to the landing', 0]];
   const sets = was ? [[was, 'before', '#a8998d'], [t, 'now', '#2a78d6']] : [[t, '', '#2a78d6']], most = 350, px = (v) => 330 + (v / most) * 1000;
   let y = 60;
   const s = [0, 50, 100, 150, 200, 250, 300, 350].map((v) => `<line x1="${px(v)}" x2="${px(v)}" y1="40" y2="${60 + rows.length * sets.length * 44 + rows.length * 26}" stroke="#e6e0d8"/><text x="${px(v)}" y="30" text-anchor="middle" font-size="18" fill="${soft}">${v} m</text>`);

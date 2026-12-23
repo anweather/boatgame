@@ -279,7 +279,7 @@ public sealed class CapTown
         {
             n++;
             if (all.Any(f => Vector2.Distance(new Vector2(f.at.x, f.at.z), at) < apart)) return;
-            all.Add(new CapFolk(new Vector3(at.x, CapLandingGround.HeightAt(at.x, at.y) + up, at.y), turn, pose, child, n));
+            all.Add(new CapFolk(new Vector3(at.x, CapLanding.HeightAt(at.x, at.y) + up, at.y), turn, pose, child, n));
         }
         float To(Vector2 from, Vector2 to) => Mathf.Atan2(to.x - from.x, to.y - from.y) * Mathf.Rad2Deg;
         Vector2 Off(Vector2 at, float turn, float side, float ahead)
@@ -323,15 +323,15 @@ public sealed class CapTown
                     foreach (var (x, z, way) in new[] { (-2.4f, -2.1f, 215f), (0.9f, -2.2f, 150f), (1.4f, -0.2f, 240f), (2.6f, -4.9f, 60f) }) Put(at + new Vector2(x, z), way, CapPose.Work);
                     break;
                 case "the eel jetty" when hour != CapHour.Dusk:
-                    Put(at + new Vector2(0.1f, 9.6f), 270f, CapPose.Work, false, 1.12f - CapLandingGround.HeightAt(at.x + 0.1f, at.y + 9.6f));
-                    Put(at + new Vector2(0.2f, 4f), 200f, CapPose.Carry, false, 1.12f - CapLandingGround.HeightAt(at.x + 0.2f, at.y + 4f));
+                    Put(at + new Vector2(0.1f, 9.6f), 270f, CapPose.Work, false, 1.12f - CapLanding.HeightAt(at.x + 0.1f, at.y + 9.6f));
+                    Put(at + new Vector2(0.2f, 4f), 200f, CapPose.Carry, false, 1.12f - CapLanding.HeightAt(at.x + 0.2f, at.y + 4f));
                     break;
                 case "a spawn bed" when hour == CapHour.Dawn:
                     if (U(8714) < 0.4f) Put(Off(at, turn, 0.6f, 1.05f), turn + 180f, CapPose.Work);
                     break;
                 case "the lookout":
                     var post = Off(at, turn, 0.45f, 2.4f);
-                    Put(post, turn, CapPose.Stand, false, corner.y - CapLandingGround.HeightAt(post.x, post.y) + 0.02f);
+                    Put(post, turn, CapPose.Stand, false, corner.y - CapLanding.HeightAt(post.x, post.y) + 0.02f);
                     break;
                 case "the hill gate":
                     Put(Off(at, turn, 2.9f, -1.5f), turn + 200f, CapPose.Stand);
@@ -361,7 +361,7 @@ public sealed class CapTown
                         _ => Array.Empty<(float, float, float, float, CapPose)>(),
                     };
                     foreach (var (x, z, up, way, pose) in spots)
-                        if (U(8723) < 0.88f) Put(at + new Vector2(x, z), way, pose, true, up + corner.y - CapLandingGround.HeightAt(at.x + x, at.y + z), 0.3f);
+                        if (U(8723) < 0.88f) Put(at + new Vector2(x, z), way, pose, true, up + corner.y - CapLanding.HeightAt(at.x + x, at.y + z), 0.3f);
                 }
             }
         float total = feet[hour].Sum(f => f.Value * Vector2.Distance(net.at[f.Key.a], net.at[f.Key.b])), each = total / (hour == CapHour.Dusk ? 95f : 75f), run = 0f;
@@ -402,7 +402,7 @@ public sealed class CapTown
             foreach (var g in recipe.glows)
             {
                 var at = corner + Quaternion.Euler(0f, turn, 0f) * g.at;
-                if (at.y - CapLandingGround.HeightAt(at.x, at.z) < 7f) lights.Add(new Vector2(at.x, at.z));
+                if (at.y - CapLanding.HeightAt(at.x, at.z) < 7f) lights.Add(new Vector2(at.x, at.z));
             }
         }
     }
@@ -440,7 +440,7 @@ public sealed class CapTown
     {
         var marks = new List<Vector3>();
         var queen = CapLanding.QueenAt;
-        float foot = CapLandingGround.HeightAt(queen.x, queen.y);
+        float foot = CapLanding.HeightAt(queen.x, queen.y);
         foreach (float up in new[] { CapLandingKit.QueenHigh + 8f, CapLandingKit.QueenHigh - 2f, 20f })
             foreach (float side in up < 25f ? new[] { 0f } : new[] { -0.8f, -0.4f, 0f, 0.4f, 0.8f }) marks.Add(new Vector3(side, foot + up, 0f));
         var said = new List<(Vector2, bool)>();
@@ -448,7 +448,7 @@ public sealed class CapTown
             for (float s = 0f; s < CapLanding.LengthOf(w.line); s += 4f)
             {
                 var p = CapLanding.At(w.line, s, out _);
-                var eye = new Vector3(p.x, CapLandingGround.HeightAt(p.x, p.y) + 1.65f, p.y);
+                var eye = new Vector3(p.x, CapLanding.HeightAt(p.x, p.y) + 1.65f, p.y);
                 var way = (queen - p).normalized;
                 said.Add((p, marks.Any(m => Open(eye, new Vector3(queen.x - way.y * m.x * CapLandingKit.QueenReach, m.y, queen.y + way.x * m.x * CapLandingKit.QueenReach)))));
             }
@@ -462,10 +462,10 @@ public sealed class CapTown
         {
             var q = Vector3.Lerp(eye, to, s / far);
             var flat = new Vector2(q.x, q.z);
-            if (q.y < CapLandingGround.HeightAt(q.x, q.z)) return false;
+            if (q.y < CapLanding.HeightAt(q.x, q.z)) return false;
             foreach (var c in plan.caps.Concat(plan.wild))
             {
-                float foot = CapLandingGround.HeightAt(c.at.x, c.at.y), off = Vector2.Distance(flat, c.at + c.lean) / c.reach;
+                float foot = CapLanding.HeightAt(c.at.x, c.at.y), off = Vector2.Distance(flat, c.at + c.lean) / c.reach;
                 if (off < 1f && q.y > foot + c.high - 0.13f * c.reach && q.y < foot + c.high + c.dome * Mathf.Sqrt(1f - off * off)) return false;
                 if (q.y < foot + c.high && Vector2.Distance(flat, c.at) < c.round) return false;
             }

@@ -3,6 +3,9 @@
 Made fresh beside the old city code, which is untouched. `plan.md`: the quarter in plain words, its five, its rounds and what is
 weak. `kinds.md`: the five kinds of building against the guide. The pictures stand here, the kinds' sheets in `kinds/`.
 
+**Made to work as a town since:** `town/README.md`, with its maps and the newer pictures. The pictures here and the counts in `plan.md`
+and `kinds.md` are of the quarter before that (43 buildings).
+
 - **Code** (all in `unity/Assets/Boat/Scripts/`): the plan `IslandMaker/City/Villages/CapLanding.cs`, the ground
   `IslandMaker/City/Grounds/CapLandingGround.cs`, the kinds `IslandMaker/City/CapLandingKit.cs`, what stands between them
   `CapLandingWorks.cs`, the soft shapes `CapGrowth.cs`, the kit's grown skins `Kit/KitGrown.cs`. Ground key `cap-landing`.
