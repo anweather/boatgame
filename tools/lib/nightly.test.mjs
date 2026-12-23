@@ -104,6 +104,13 @@ test('after a batch: each check that fails is bisected from where it last passed
   assert.equal(bisectHtml([], () => ''), '<p>Nothing to bisect.</p>');
 });
 
+test("after a batch: a failing Editor test run is bisected from where it last passed, and a passing one moves up (#1585)", () => {
+  const n = (code) => ({ steps: { build: { code: 0 }, corePlain: { code: 0 }, editor: { code } }, guards: [], golden: [], net: {}, drops: [], unmeasured: [], stops: [], errors: [], bench: {} });
+  const { plans } = bisectPlan(checksOf(n(1)), { 'editor tests': 'aaaaaaaaaaaa1111' }, 'cccccccccccc');
+  assert.deepEqual(plans, [{ check: 'editor tests', base: 'aaaaaaaaaaaa1111', command: 'node tools/work/stack.mjs bisect aaaaaaaaaa --unity -- node tools/check/tests.mjs --all --quiet' }]);
+  assert.equal(bisectPlan(checksOf(n(0)), {}, 'cccccccccccc').passes['editor tests'], 'cccccccccccc');
+});
+
 test('a run that left out two players and the frame rate says so, not that they passed', () => {
   const n = { night: 'n', tip: 'abcdef0', minutes: 3, guards: [{ name: 'tied', pass: true }], golden: [], net: {}, bench: {}, drops: [], unmeasured: [], errors: [], stops: [], steps: { guards: { code: 0 } }, lines: { views: { a: 1 } } };
   const line = summaryLine(n, 'out');
