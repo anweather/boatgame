@@ -1295,16 +1295,17 @@ float4 Rain(float3 d, float jitter, float3 air)
 
 static const float CirrusHeight = 11500.0;
 static const float CirrusGridPeriod = 360000.0;
-static const float WispCellAlong = 24000.0, WispCellAcross = 12000.0, WispLeast = 13000.0, WispMost = 24000.0;
-static const float SmallCellAlong = 12000.0, SmallCellAcross = 6000.0, SmallLeast = 6500.0, SmallMost = 13000.0;
-static const float WispHead = 0.11, WispMiddle = 0.25, WispSide = -1.0, WispTurn = 0.2;
-static const float WispRaised = 0.38, WispFall = 0.12, WispFallBend = 1.4, WispLeanMost = 2.0;
-static const float WispsFair = 0.7, WispsFront = 1.0, SmallFair = 0.42, SmallFront = 0.8;
-static const float GroupAlong = 45000.0, GroupAcross = 24000.0, GroupFair = 0.43, GroupFront = 0.05;
-static const float2 GroupFrom = float2(0.0, 7.0);
-static const float FlowAlong = 120000.0, FlowReach = 16000.0;
-static const float CombedWhite = 1.15, CombedShade = 1.0, CombedDeep = 3.0, CombedSunward = 0.03, CombedLingers = 0.6;
-static const float2 WispTiles = float2(2.0, 4.0);
+static const float2 WispCell = float2(24000.0, 12000.0), SmallCell = float2(12000.0, 6000.0), SheetCell = float2(30000.0, 20000.0);
+static const float2 WispLong = float2(13000.0, 24000.0), SmallLong = float2(6500.0, 13000.0), SheetLong = float2(40000.0, 54000.0);
+static const float WispHead = 0.11, WispMiddle = 0.25, WispSide = 1.0, WispTurn = 0.17, SheetTurn = 0.05;
+static const float WispRaised = 0.38, WispFall = 0.10, SheetFall = 0.03, WispFallBend = 1.4, WispLeanMost = 1.8;
+static const float2 WispsShown = float2(0.7, 0.45), SmallShown = float2(0.42, 0.25), SheetsShown = float2(0.35, 0.9);
+static const float2 WispStrength = float2(0.6, 1.0), SheetStrength = float2(0.7, 1.0);
+static const float2 GroupSize = float2(45000.0, 24000.0), GroupFrom = float2(5.0, 4.0);
+static const float GroupLeast = 0.43, FlowAlong = 120000.0, FlowReach = 16000.0;
+static const float CombedWhite = 1.45, CombedShade = 1.0, CombedDeep = 3.0, CombedSunward = 0.03, CombedLingers = 0.6, CombedEvening = 0.62;
+static const float2 WispTiles = float2(2.0, 6.0);
+static const float WispTails = 8.0, WispSheets = 4.0;
 
 TEXTURE2D(_CirrusWisps); SAMPLER(sampler_CirrusWisps);
 float4 _CirrusGrid;
@@ -1342,42 +1343,66 @@ struct WispSeen
     float pixelAway, pixelBeside, blur;
 };
 
-float WispTexel(float2 place, float kind, float2 x, float2 y)
+struct WispKind
 {
-    float2 tile = float2(fmod(kind, WispTiles.x), floor(kind / WispTiles.x));
-    float2 uv = (tile + float2(place.x, place.y * 2.0)) / WispTiles;
-    return SAMPLE_TEXTURE2D_GRAD(_CirrusWisps, sampler_CirrusWisps, float2(uv.x, 1.0 - uv.y), float2(x.x, -x.y) * 0.5, float2(y.x, -y.y) * 0.5).r;
+    float2 cell, along, from, strength;
+    float shown, group, salt, turn, fall, first, shapes;
+};
+
+WispKind WispsOf(int n, float thick, float front)
+{
+    WispKind k;
+    k.cell = n < 6 ? WispCell : n < 12 ? SmallCell : SheetCell;
+    k.along = n < 6 ? WispLong : n < 12 ? SmallLong : SheetLong;
+    k.from = n < 12 ? float2(0.12, 0.73) : float2(0.25, 0.6);
+    k.strength = n < 12 ? WispStrength : SheetStrength * front;
+    k.shown = n < 6 ? lerp(WispsShown.x, WispsShown.y, thick) : n < 12 ? lerp(SmallShown.x, SmallShown.y, thick) : 1.0;
+    k.group = n < 12 ? GroupLeast : 0.0;
+    k.salt = n < 6 ? 1.37 : n < 12 ? 7.41 : 9.7;
+    k.turn = n < 12 ? WispTurn : SheetTurn;
+    k.fall = n < 12 ? WispFall : SheetFall;
+    k.first = n < 12 ? 0.0 : WispTails;
+    k.shapes = n < 12 ? WispTails : WispSheets;
+    return k;
 }
 
-float Wisp(float2 p, float2 cell, float2 size, float chance, float group, float2 reach, float salt, WispSeen seen, inout float sunlit)
+float WispTexel(float2 place, float shape, float2 x, float2 y)
 {
-    float2 key = CellKey(cell, size.x, size.y);
-    if (WispHash(key + float2(salt, 0.17)) >= chance) return 0.0;
-    float h1 = WispHash(key + float2(0.31 + salt, 0.6)), h2 = WispHash(key + float2(0.77 + salt, 0.23)), h3 = frac(h1 * 57.93 + 0.13), h4 = frac(h2 * 89.31 + 0.53), h5 = frac(h1 * 131.7 + 0.29), h6 = frac(h2 * 211.37 + 0.61);
-    float2 head = (cell + float2(lerp(0.12, 0.85, h2), lerp(0.2, 0.8, h3))) * size;
-    if (ClumpNoise(head / float2(GroupAlong, GroupAcross) + GroupFrom, CirrusGridPeriod / float2(GroupAlong, GroupAcross)) < group) return 0.0;
-    float longs = reach.x * pow(reach.y / reach.x, h1);
+    float2 tile = float2(fmod(shape, WispTiles.x), floor(shape / WispTiles.x));
+    float2 uv = (tile + float2(place.x, place.y * 2.0)) / WispTiles;
+    float2 share = float2(1.0, -2.0) / WispTiles;
+    return SAMPLE_TEXTURE2D_GRAD(_CirrusWisps, sampler_CirrusWisps, float2(uv.x, 1.0 - uv.y), x * share, y * share).r;
+}
+
+float Wisp(float2 p, float2 cell, WispKind kind, WispSeen seen, inout float sunlit)
+{
+    float2 key = CellKey(cell, kind.cell.x, kind.cell.y);
+    if (WispHash(key + float2(kind.salt, 0.17)) >= kind.shown) return 0.0;
+    float h1 = WispHash(key + float2(0.31 + kind.salt, 0.6)), h2 = WispHash(key + float2(0.77 + kind.salt, 0.23));
+    float2 head = (cell + float2(kind.from.x + kind.from.y * h2, 0.2 + 0.6 * frac(h1 * 57.93 + 0.13))) * kind.cell;
+    if (ClumpNoise(head / GroupSize + GroupFrom, CirrusGridPeriod / GroupSize) < kind.group) return 0.0;
+    float longs = kind.along.x * pow(kind.along.y / kind.along.x, h1);
     float s, c;
-    sincos((h4 - 0.5) * 2.0 * WispTurn, s, c);
+    sincos((frac(h2 * 89.31 + 0.53) - 0.5) * 2.0 * kind.turn, s, c);
     float2 axis = float2(c, s), across = float2(-s, c) * WispSide;
     float2 at = float2(dot(p - head, axis), dot(p - head, across)) / longs;
     float2 lean = float2(dot(seen.lean, axis), dot(seen.lean, across));
-    float fall = WispFall * pow(saturate(at.x), WispFallBend);
-    fall = WispFall * pow(saturate(at.x - lean.x * fall), WispFallBend);
+    float fall = kind.fall * pow(saturate(at.x), WispFallBend);
+    fall = kind.fall * pow(saturate(at.x - lean.x * fall), WispFallBend);
     float2 place = at - lean * fall + float2(WispHead, WispMiddle);
     if (place.x <= 0.0 || place.x >= 1.0 || place.y <= 0.0 || place.y >= 0.5) return 0.0;
     float2 x = float2(dot(seen.away, axis), dot(seen.away, across)) * seen.pixelAway / longs * seen.blur;
     float2 y = float2(dot(seen.beside, axis), dot(seen.beside, across)) * seen.pixelBeside / longs * seen.blur;
-    float kind = floor(h5 * WispTiles.x * WispTiles.y * 0.9999);
-    float here = WispTexel(place, kind, x, y) * lerp(0.6, 1.0, h6);
+    float shape = kind.first + floor(frac(h1 * 131.7 + 0.29) * kind.shapes * 0.9999);
+    float here = WispTexel(place, shape, x, y) * lerp(kind.strength.x, kind.strength.y, frac(h2 * 211.37 + 0.61));
+    float shaded = 0.0;
     [branch] if (here > 0.0 && CombedLowSun > 0.0)
     {
-        float2 toSun = float2(dot(CombedToSun, axis), dot(CombedToSun, across));
-        float2 wide = float2(CombedSunward, 0.0);
-        float deep = WispTexel(clamp(place + toSun * CombedSunward, float2(0.001, 0.001), float2(0.999, 0.499)), kind, max(abs(x), wide.xy), max(abs(y), wide.yx));
-        sunlit += here * (1.0 - CombedLowSun * (1.0 - exp(-CombedDeep * deep)));
+        float2 toward = place + float2(dot(CombedToSun, axis), dot(CombedToSun, across)) * CombedSunward;
+        float deep = WispTexel(clamp(toward, float2(0.001, 0.001), float2(0.999, 0.499)), shape, max(abs(x), float2(CombedSunward, 0.0)), max(abs(y), float2(0.0, CombedSunward)));
+        shaded = CombedLowSun * (1.0 - exp(-CombedDeep * deep));
     }
-    else sunlit += here;
+    sunlit += here * (1.0 - shaded);
     return here;
 }
 
@@ -1385,7 +1410,7 @@ float CombedCirrus(float2 eye, float3 d, bool fine)
 {
     if (d.y < 0.03) return 0.0;
     float2 along = _CirrusGrid.zw, side = float2(-along.y, along.x);
-    float thick = saturate((_CirrusCover - 0.3) / 0.55);
+    float thick = saturate((_CirrusCover - 0.3) / 0.55), front = smoothstep(SheetsShown.x, SheetsShown.y, thick);
     float over = abs(CirrusHeight - _WorldSpaceCameraPos.y) * (1.0 + WispRaised) / (d.y + WispRaised);
     float2 flat = float2(dot(d.xz, along), dot(d.xz, side));
     float2 p = float2(dot(eye, along), dot(eye, side)) + _CirrusGrid.xy + flat * over;
@@ -1401,20 +1426,18 @@ float CombedCirrus(float2 eye, float3 d, bool fine)
     CombedLowSun = 1.0 - smoothstep(0.02, 0.3, _SunDirection.y);
     float2 sunFlat = float2(dot(_SunDirection.xz, along), dot(_SunDirection.xz, side));
     CombedToSun = sunFlat / max(length(sunFlat), 1e-4);
-    float clear = 1.0, sunlit = 0.0, seenAll = 0.0;
-    float group = lerp(GroupFair, GroupFront, thick);
-    [loop] for (int n = 0; n < 12; n++)
+    float clear = 1.0, sunlit = 0.0, all = 0.0;
+    int count = front > 0.0 ? 21 : 12;
+    [loop] for (int n = 0; n < count; n++)
     {
-        bool small = n >= 6;
-        float2 size = small ? float2(SmallCellAlong, SmallCellAcross) : float2(WispCellAlong, WispCellAcross);
-        float2 reach = small ? float2(SmallLeast, SmallMost) : float2(WispLeast, WispMost);
-        float chance = small ? lerp(SmallFair, SmallFront, thick) : lerp(WispsFair, WispsFront, thick);
-        float2 cell = floor(p / size) + float2(n % 2 - 1, n / 2 % 3 - 1);
-        float one = Wisp(p, cell, size, chance, group, reach, small ? 5.3 : 0.0, seen, sunlit);
+        WispKind kind = WispsOf(n, thick, front);
+        int m = n < 12 ? n % 6 : n - 12;
+        float2 next = n < 12 ? float2(m % 2 - 1, m / 2 - 1) : float2(m % 3 - 2, m / 3 - 1);
+        float one = Wisp(p, floor(p / kind.cell) + next, kind, seen, sunlit);
         clear *= 1.0 - one;
-        seenAll += one;
+        all += one;
     }
-    CirrusLit = seenAll > 0.0 ? sunlit / seenAll : 1.0;
+    CirrusLit = all > 0.0 ? sunlit / all : 1.0;
     return (1.0 - clear) * 0.97;
 }
 
@@ -1423,7 +1446,8 @@ float3 CirrusSunlight(float3 d, float3 sun);
 float3 CombedLight(float3 d, float3 sun)
 {
     float3 above = float3(sun.x, sun.y < 0.0 ? sun.y * CombedLingers : sun.y, sun.z);
-    return lerp(_AmbientTop * CombedShade, CirrusSunlight(d, above) * CombedWhite + _AmbientTop * 0.5, CirrusLit);
+    float white = CombedWhite * lerp(1.0, CombedEvening, CombedLowSun);
+    return lerp(_AmbientTop * CombedShade, CirrusSunlight(d, above) * white + _AmbientTop * 0.5, CirrusLit);
 }
 
 float CirrusCover(float3 d, bool fine = true)
