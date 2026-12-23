@@ -18,7 +18,7 @@ public sealed class FolkLaid
     Scene.Picture painted;
     readonly Dictionary<Color32, int> at = new();
     readonly Dictionary<string, PersonShape> shapes = new();
-    static readonly string near = Environment.GetEnvironmentVariable("BENCH_PEOPLE"), song = Environment.GetEnvironmentVariable("BENCH_SONG");
+    static readonly string near = Environment.GetEnvironmentVariable("BENCH_PEOPLE"), song = Environment.GetEnvironmentVariable("BENCH_SONG"), storm = Environment.GetEnvironmentVariable("BENCH_STORM");
 
     static string Root
     {
@@ -57,17 +57,27 @@ public sealed class FolkLaid
         return new Vector2((i % Side + 0.5f) / Side, (i / Side + 0.5f) / Side);
     }
 
-    public static FolkLaid Of(string key, float hour, float[] seconds, Vector3 eye) => key == HomeVillageMade.Key ? Home(HomeVillageMade.Plan, hour, seconds, eye) : null;
+    public static FolkLaid Of(string key, float hour, float[] seconds, Vector3 eye) => key == HomeVillageMade.Key || key == HomeVillageAfter.Key || key == HomeVillageAfter.EyeKey ? Home(HomeVillageMade.Plan, hour, seconds, eye, key != HomeVillageMade.Key) : null;
 
-    static FolkLaid Home(HomeVillagePlan plan, float hour, float[] seconds, Vector3 eye)
+    static FolkLaid Home(HomeVillagePlan plan, float hour, float[] seconds, Vector3 eye, bool ruined)
     {
         var crowd = HomeVillageAlive.Crowd(TalkTowns.Home(plan, null), plan);
         var alive = HomeVillageAlive.Of(plan, crowd, Rows, Frames, 3);
+        if (storm != null || ruined)
+        {
+            var after = HomeVillageAfter.Morning;
+            float since = storm != null ? float.Parse(storm, CultureInfo.InvariantCulture) : MorningAt(after, hour, alive.secondsAnHour);
+            HomeStormLife.Lay(alive, after, HomeStormDay.Even(since - hour * alive.secondsAnHour, alive.secondsAnHour * 24f));
+        }
         var laid = new FolkLaid();
         if (song != null) laid.Sung(alive, hour, seconds, eye);
         else laid.Lay(alive.life, hour * alive.secondsAnHour, seconds, eye, i => HomeCast.All[i].hat && hour < 17f);
         return laid;
     }
+
+    const float ComesDownAt = 6.75f;
+
+    static float MorningAt(HomeVillageAfter after, float hour, float secondsAnHour) => after.ruin.people.Min(p => p.comesDown) + (hour - ComesDownAt) * secondsAnHour;
 
     void Sung(HomeVillageAlive alive, float hour, float[] seconds, Vector3 eye)
     {

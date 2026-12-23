@@ -508,6 +508,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeFlameTree.cs"        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeHouseholds.cs"       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeInsides.cs"          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeMorning.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeParts.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeThatch.cs"           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeThingKit.cs"         Module="islandmaker" />
@@ -1172,6 +1173,7 @@
     <GameModuleFile Include="$(Game)City/Game/HomeGuests.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeIslandGround.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomePosts.cs"                               Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/HomeStormLife.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeVillageAlive.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeVillageLaid.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Game/IslandHomesHanded.cs"                       Module="city" />

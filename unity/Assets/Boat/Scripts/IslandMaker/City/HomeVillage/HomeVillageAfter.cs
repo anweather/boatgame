@@ -47,7 +47,8 @@ public sealed class HomeVillageAfter : VillageLayer
     public readonly bool inTheEye;
     public readonly List<HomeStood> stood = new();
     public readonly List<HomeLain> lain = new();
-    readonly HomeClear clear;
+    readonly HomeClear clear, stops;
+    public Vector2 Pot { get; private set; }
     readonly HomeFallen fallen;
     readonly IReadOnlyList<(Vector2 foot, float height)> standing;
     readonly Vector2 blows;
@@ -79,6 +80,7 @@ public sealed class HomeVillageAfter : VillageLayer
         this.standing = standing ?? Array.Empty<(Vector2, float)>();
         blows = new Vector2(Vector2.Dot(ruin.storm.way, site.Side), Vector2.Dot(ruin.storm.way, site.toSea)).normalized;
         clear = new HomeClear(p => H(p.x, p.y) > 0.25f);
+        stops = new HomeClear(p => H(p.x, p.y) > 0.1f);
         fallen = new HomeFallen(H);
     }
 
@@ -129,6 +131,8 @@ public sealed class HomeVillageAfter : VillageLayer
         }
         TheTree();
         Works();
+        foreach (var p in HomeMorning.All) clear.Take(p.At, 0.45f);
+        ThePot();
         foreach (var way in plan.ways)
             if (way.kind == HomeWayKind.Landing) Walked(way.line, 0.5f);
         TheGatesCanoe();
@@ -153,12 +157,17 @@ public sealed class HomeVillageAfter : VillageLayer
         {
             var at = L(b.at);
             clear.Take(at - new Vector2(b.wide * 0.5f - 2.2f, 0f), at + new Vector2(b.wide * 0.5f - 2.2f, 0f), b.deep * 0.5f + 0.55f);
+            stops.Take(at - new Vector2(b.wide * 0.5f - 2.2f, 0f), at + new Vector2(b.wide * 0.5f - 2.2f, 0f), b.deep * 0.5f + 0.3f);
             return;
         }
         var h = plan.huts[b.seed];
         for (float x = -h.wide * 0.5f - 1f; x <= h.wide * 0.5f + 1f; x += 0.25f)
             for (float z = -h.deep * 0.5f - 1f; z <= h.deep * 0.5f + 1f; z += 0.25f)
-                if (h.Outside(h.World(new Vector2(x, z))) < 0.62f) clear.Take(L(h.World(new Vector2(x, z))), 0.13f);
+            {
+                var p = h.World(new Vector2(x, z));
+                if (h.Outside(p) < 0.62f) clear.Take(L(p), 0.13f);
+                if (h.Outside(p) < 0.3f) stops.Take(L(p), 0.13f);
+            }
         if (h.raise == HomeRaise.Stilts) clear.Take(L(h.Door), L(h.stepFoot + (h.stepFoot - h.Door).normalized * 0.7f), 0.75f);
         else clear.Take(L(h.Door), L(h.DoorOut), 0.55f);
     }
@@ -180,6 +189,7 @@ public sealed class HomeVillageAfter : VillageLayer
             {
                 var p = s.at + along * ((float)k / n - 0.5f);
                 if (p.y - round < H(p.x, p.z) + 0.6f && p.y + round > H(p.x, p.z)) clear.Take(new Vector2(p.x, p.z), round);
+                if (p.y + round > H(p.x, p.z) + 0.34f && p.y - round < H(p.x, p.z) + 1.7f) stops.Take(new Vector2(p.x, p.z), round);
             }
         }
         foreach (var g in r.grown)
@@ -312,6 +322,7 @@ public sealed class HomeVillageAfter : VillageLayer
     {
         var way = HomeVillageSite.Compass(turn) * Mathf.Max(0f, length * 0.5f - half);
         clear.Take(at - way, at + way, half);
+        stops.Take(at - way, at + way, half);
         lain.Add(new HomeLain(what, house, at - way, at + way, half, second));
         _ = r;
     }
@@ -321,6 +332,7 @@ public sealed class HomeVillageAfter : VillageLayer
         if (!clear.Near(ref at, ref turn, length, half, within, seed)) return false;
         var way = HomeVillageSite.Compass(turn) * Mathf.Max(0f, length * 0.5f - half);
         lain.Add(new HomeLain(what, house, at - way, at + way, half, second));
+        if (half >= 0.6f && what != "thatch") stops.Take(at - way, at + way, half * 0.85f);
         return true;
     }
 
@@ -451,6 +463,7 @@ public sealed class HomeVillageAfter : VillageLayer
         var world = site.At(t.x, t.y);
         all.Add((recipe, new Vector3(world.x, foot.y, world.y), site.Facing));
         clear.Take(t, 1.9f);
+        stops.Take(t, 1.7f);
         for (int k = 0; k < 9; k++) clear.Take(t, t + HomeVillageSite.Compass(40f * k + 8f) * 3.4f, 0.22f);
         var r = New("caught in the tree");
         int caught = 0;
@@ -658,9 +671,6 @@ public sealed class HomeVillageAfter : VillageLayer
     void Found()
     {
         var r = New("found in the morning");
-        var whole = new Vector2(-3.3f, -2.6f);
-        float round = 0f;
-        if (Lay("the pot by the fire", OfTheVillage, false, ref whole, ref round, 0.9f, 0.45f, 4f, 1)) fallen.RainPot(r, whole, 1.05f, CityLooks.OldPlait);
         int k = 0;
         foreach (var s in stood)
         {
@@ -710,6 +720,26 @@ public sealed class HomeVillageAfter : VillageLayer
             HomeParts.Face(skin, a - side, b, a + side, Vector3.up);
         }
     }
+
+    void ThePot()
+    {
+        Vector2 whole = new(-3.75f, -2.65f);
+        float round = 0f;
+        if (!Lay("the pot by the fire", OfTheVillage, false, ref whole, ref round, 0.8f, 0.4f, 3f, 1)) return;
+        fallen.RainPot(New("the pot by the fire"), whole, 1.05f, CityLooks.OldPlait);
+        Pot = whole;
+        stops.Take(whole, 0.4f);
+    }
+
+    public List<Vector2> Way(Vector2 from, Vector2 to)
+    {
+        var way = stops.Way(L(from), L(to), 0.28f);
+        way[0] = L(from);
+        way[^1] = L(to);
+        return way.ConvertAll(p => site.At(p.x, p.y));
+    }
+
+    public bool Walkable(Vector2 world, float body = 0.2f) => stops.Open(L(world), body);
 
     static void Basket(KitRecipe r, Vector3 at, float turn, float wide, int seed)
     {

@@ -111,6 +111,8 @@ public sealed class HomeVillageAlive : LiveVillage
         return ground + HomePosts.SailFloor * Mathf.Clamp01(in_ / FloorReach);
     }
 
+    public static LivePost PostAt(HomeVillagePlan plan, HomePost h) => Live(plan, h);
+
     static LivePost Live(HomeVillagePlan plan, HomePost h)
     {
         var at = plan.site.At(h.u, h.v);
