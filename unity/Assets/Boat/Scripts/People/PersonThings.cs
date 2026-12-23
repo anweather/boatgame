@@ -157,6 +157,15 @@ public static class PersonThings
                 for (int i = 0; i < 5; i++) s.Tube(ahead * (-0.42f + 0.2f * i), ahead * (-0.39f + 0.2f * i), 0.122f, 0.124f, 8, i % 2 == 0 ? dark : hemp);
                 for (int i = 0; i < 6; i++) s.Ball(new Vector3(0.1f * Mathf.Cos(i * 2.1f), 0.1f * Mathf.Sin(i * 2.1f), -0.4f + 0.16f * i), Vector3.one * 0.035f, pale, 5);
                 return s;
+            case PersonThing.SailRoll:
+                s.Tube(ahead * -0.95f, ahead * 0.85f, 0.11f, 0.13f, 9, sail);
+                for (int i = 0; i < 6; i++) s.Tube(ahead * (-0.84f + 0.31f * i), ahead * (-0.81f + 0.31f * i), 0.135f, 0.137f, 9, hemp);
+                return s;
+            case PersonThing.Chest:
+                foreach (float x in new[] { -1f, 1f })
+                    foreach (float z in new[] { -1f, 1f }) s.Tube(new Vector3(x * 0.25f, -0.15f, z * 0.15f), new Vector3(x * 0.25f, 0.13f, z * 0.15f), 0.02f, 0.02f, 4, dark);
+                for (int i = 0; i < 3; i++) s.Tube(new Vector3(-0.25f, -0.09f + 0.09f * i, 0f), new Vector3(0.25f, -0.09f + 0.09f * i, 0f), 0.19f, 0.19f, 4, i == 1 ? pale : wood);
+                return s;
             case PersonThing.Comb:
                 s.Tube(right * -0.26f, right * 0.26f, 0.018f, 0.018f, 6, wood).Tube(right * -0.26f + up * 0.12f, right * 0.26f + up * 0.12f, 0.014f, 0.014f, 6, wood);
                 for (int i = 0; i < 15; i++) s.Tube(right * (-0.24f + 0.034f * i), right * (-0.24f + 0.034f * i) + up * 0.12f, 0.004f, 0.004f, 3, pale, false, false);
@@ -209,7 +218,7 @@ public static class PersonThings
     {
         float k = p.frame.share;
         var level = Quaternion.identity;
-        if (a.hands == HandJob.Load) return (p.MarkAt(BodyMark.Crown, 1) + (t == PersonThing.CookPot ? new Vector3(-0.26f, 0.35f, 0f) : new Vector3(0f, t == PersonThing.NetRoll ? 0.11f : 0.13f, 0f)) * k, t == PersonThing.NetRoll ? PersonTurns.About(Vector3.up, 1.4f) : level);
+        if (a.hands == HandJob.Load) return (p.MarkAt(BodyMark.Crown, 1) + (t == PersonThing.CookPot ? new Vector3(-0.26f, 0.35f, 0f) : new Vector3(0f, t is PersonThing.NetRoll or PersonThing.SailRoll ? 0.11f : t == PersonThing.Chest ? 0.17f : 0.13f, 0f)) * k, t is PersonThing.NetRoll or PersonThing.SailRoll ? PersonTurns.About(Vector3.up, 1.4f) : level);
         switch (t)
         {
             case PersonThing.Cup:
@@ -228,12 +237,14 @@ public static class PersonThings
             case PersonThing.FirePot:
             case PersonThing.BirdBasket:
             case PersonThing.Bundle:
+            case PersonThing.Chest:
             case PersonThing.Comb: return ((p.PalmAt(0) + p.PalmAt(1)) * 0.5f, level);
             case PersonThing.CookPot: return (p.PalmAt(1), level);
             case PersonThing.Leaf: return ((Palm(p, 0, 0.014f) + Palm(p, 1, 0.014f)) * 0.5f, level);
             case PersonThing.Cord: return (Palm(p, 0, 0.006f), level);
             case PersonThing.Net: return (Vector3.zero, level);
             case PersonThing.NetRoll:
+            case PersonThing.SailRoll:
             case PersonThing.Log: return (p.at[PersonBones.UpperArm(1)] + new Vector3(-0.03f, 0.115f, 0.02f) * k, PersonTurns.About(Vector3.right, -0.08f) * PersonTurns.About(Vector3.up, -0.05f));
             case PersonThing.Toy: return (p.PalmAt(1) + p.PalmFacing(1) * 0.03f * k, level);
             case PersonThing.SmallSpoon:

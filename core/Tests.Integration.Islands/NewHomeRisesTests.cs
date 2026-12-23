@@ -183,6 +183,14 @@ public class NewHomeRisesTests
 
     static NewHomeAlive On(int day, bool timber = true) => new(laid.Plan, Deeds(timber), day * Day, Vector2.zero, rows, frames, Hour);
 
+    [Test]
+    public void BeforeAnybodyLandsNobodyIsThereAndItIsReadyForThem()
+    {
+        var a = new NewHomeAlive(laid.Plan, new RisingDeeds(), 0.0, Vector2.zero, rows, frames, Hour);
+        Assert.IsTrue(Enumerable.Range(0, 24).All(i => !a.Now(i, 700f).seen));
+        Assert.DoesNotThrow(() => a.Flames(NewHomeAlive.SongFrom));
+    }
+
     static List<LiveNow> Now(NewHomeAlive a, float hour) => a.life.people.Select(p => a.life.Now(p, a.SecondsAt(hour))).ToList();
 
     [Test]

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 // What the village's people are seen doing as they are carried over the sea (#1631), rows beside PersonActs' own and kept out of its list, so that a village at home bakes none of them: what each carries aboard, an arm given to the old, the fire's pot held and handed on, the bowl at noon, a hand on the rail, holding on as she heels, asleep in a heap, down her side, along the line and wading ashore with somebody on the back.
 public static class ActsAboard
 {
-    public static readonly (PersonThing thing, string name)[] OnTheHead = { (PersonThing.Bundle, "a bundle on the head"), (PersonThing.FullBasket, "a basket on the head"), (PersonThing.NetRoll, "a net on the head"), (PersonThing.BirdBasket, "a bird on the head"), (PersonThing.Gourd, "a gourd on the head"), (PersonThing.CookPot, "a pot on the head") };
+    public static readonly (PersonThing thing, string name)[] OnTheHead = { (PersonThing.Bundle, "a bundle on the head"), (PersonThing.FullBasket, "a basket on the head"), (PersonThing.NetRoll, "a net on the head"), (PersonThing.BirdBasket, "a bird on the head"), (PersonThing.Gourd, "a gourd on the head"), (PersonThing.CookPot, "a pot on the head"), (PersonThing.SailRoll, "a sail on the head"), (PersonThing.Chest, "a chest on the head") };
 
     public static List<PersonAct> Rows()
     {
@@ -21,6 +21,8 @@ public static class ActsAboard
         Loaded("carrying a bundle", "CarryInHands", PersonThing.Bundle);
         Loaded("carrying a bird", "CarryInHands", PersonThing.BirdBasket);
         Loaded("carrying a net", "CarryOnShoulder", PersonThing.NetRoll);
+        Loaded("carrying a sail", "CarryOnShoulder", PersonThing.SailRoll);
+        Loaded("carrying a chest", "CarryInHands", PersonThing.Chest);
         Going("the fire held high", HandJob.PotHigh, PersonThing.FirePot);
         foreach (var (thing, name) in OnTheHead) Going(name, HandJob.Load, thing, 1.8f, FaceShape.Effort);
         Going("the pot between two, right hand", HandJob.HangRight, PersonThing.CookPot);

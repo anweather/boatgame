@@ -223,8 +223,8 @@ public class BoatStandIns : MonoBehaviour
                 : new BoatLevels.Paints { hull = Kit(KitLook.Tarred, false), wet = Kit(KitLook.Tarred, true), deck = Kit(KitLook.WornPlank, false), waterline = ShipPlan.Waterline };
             BoatLevels.ShipHull(plain, true, paint);
             BoatLevels.ShipHull(block, false, paint);
-            BoatLevels.ShipRig(plain, true, Rigged, m => Furled(b, m));
-            BoatLevels.ShipRig(block, false, Rigged, m => Furled(b, m));
+            BoatLevels.ShipRig(plain, true, Rigged, m => Furled(b, m) && !Bare(b, m));
+            BoatLevels.ShipRig(block, false, Rigged, m => Furled(b, m) && !Bare(b, m));
             return;
         }
         var d = b.design;
@@ -236,6 +236,8 @@ public class BoatStandIns : MonoBehaviour
     }
 
     static bool Furled(Boat b, int mast) => b.SailOf(mast) is not { } s || s.set < ShipLook.FurledBelow;
+
+    static bool Bare(Boat b, int mast) => b.TryGetComponent<ShipLook>(out var look) && (look.bareYards >> mast & 1) != 0;
 
     void Sails(Boat b, HashSet<Renderer> skipped)
     {

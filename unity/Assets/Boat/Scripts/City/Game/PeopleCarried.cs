@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-// The village's people carried over the sea (#1627, S07; #1631), as one text for the save and for a friend's machine: of each of the twenty-four whether they wait at the old village, are on their way aboard, sit in the ship, are on their way ashore or are at the new home, and since when; whether they live by day, by night or below; who has the fire's pot; what was last pointed at; and the way they go ashore. One machine decides (Step, told what is seen, CarrySeen) and every machine makes the same people of the same text (AboardAlive). A raised hand brings a household: each is given a moment to be at the gangway that nobody else has, so two households called at once go up it one behind the other. Whoever has not been asked waits.
-public enum CarriedAt { Ashore, Boarding, Aboard, Landing, Landed }
+// The village's people carried over the sea (#1627, S07; #1631), as one text for the save and for a friend's machine: of each of the twenty-four whether they wait at the old village, are on their way aboard, sit in the ship, are on their way ashore, stand on its sand or have been handed to the new home (HandsOver: when nobody who came is left aboard; Handed says once which households), and since when; whether they live by day, by night or below; who has the fire's pot; what was last pointed at; and the way they go ashore. One machine decides (Step, told what is seen, CarrySeen) and every machine makes the same people of the same text (AboardAlive). A raised hand brings a household: each is given a moment to be at the gangway that nobody else has, so two households called at once go up it one behind the other. Whoever has not been asked waits.
+public enum CarriedAt { Ashore, Boarding, Aboard, Landing, Landed, Home }
 
 public struct CarriedOne
 {
@@ -15,7 +15,7 @@ public struct LandedBy
 {
     public bool there;
     public int side;
-    public Vector2 shore, inland;
+    public Vector2 shore, inland, foot;
 }
 
 public struct CarrySeen
@@ -23,7 +23,8 @@ public struct CarrySeen
     public double world;
     public float hour;
     public int day, gangway;
-    public bool heavy, lively;
+    public bool heavy, lively, newHome;
+    public Vector2 foot;
     public LandedBy land;
     public List<int> raisedTo;
     public Vector2? sighted;
@@ -33,7 +34,7 @@ public struct CarrySeen
 public sealed class PeopleCarried
 {
     public const string First = "aboard1";
-    public const float GetsUp = 1.4f, PicksUp = 2.2f, Follows = 0.7f, GangwayApart = 1.5f, PairApart = 0.8f, UpTheGangway = 3.6f, LadderApart = 4.6f, DownTheSide = 5.5f, WeatherStays = 40f, HeavyFor = 6f, NightFrom = 20.6f, DayFrom = 5.9f, WatchHours = 3f, SightEvery = 90f, Settles = 1.4f, RunsBack = 2.3f, FetchShare = 0.72f, FetchTakes = 2.6f, Moves = 0.9f, MovesApart = 1.5f, Passing = 3f;
+    public const float GetsUp = 1.4f, PicksUp = 2.2f, Follows = 0.7f, GangwayApart = 1.5f, PairApart = 0.8f, UpTheGangway = 3.6f, LadderApart = 4.6f, DownTheSide = 5.5f, WeatherStays = 40f, HeavyFor = 6f, NightFrom = 20.6f, DayFrom = 5.9f, WatchHours = 3f, SightEvery = 90f, Settles = 1.4f, RunsBack = 2.3f, FetchShare = 0.72f, FetchTakes = 2.6f, Moves = 0.9f, MovesApart = 1.5f, Passing = 3f, ShoreStays = 1200f;
 
     public readonly CarriedOne[] people = new CarriedOne[CarryPlan.People];
     public bool begun, lively;
@@ -43,7 +44,11 @@ public sealed class PeopleCarried
     public Vector2 sight;
     public LandedBy land;
 
+    public int Handed { get; private set; }
+
     double heavySince = double.PositiveInfinity, calmSince;
+
+    static string Fine(double v) => v.ToString("0.####", CultureInfo.InvariantCulture);
 
     static string N(double v) => v.ToString("0.##", CultureInfo.InvariantCulture);
 
@@ -51,8 +56,8 @@ public sealed class PeopleCarried
     {
         if (!begun) return "";
         var each = new string[people.Length];
-        for (int i = 0; i < each.Length; i++) each[i] = people[i].where is CarriedAt.Boarding or CarriedAt.Landing or CarriedAt.Landed ? $"{(int)people[i].where}:{N(people[i].at)}:{N(people[i].gate)}" : ((int)people[i].where).ToString();
-        return string.Join(";", First, string.Join(",", each), $"{(int)now},{(int)was},{N(gathered)},{(lively ? 1 : 0)},{sailedOn}", $"{fire},{fireFrom},{N(fireAt)}", $"{N(sight.x)},{N(sight.y)},{N(sightAt)}", land.there ? $"{land.side},{N(land.shore.x)},{N(land.shore.y)},{N(land.inland.x)},{N(land.inland.y)}" : "");
+        for (int i = 0; i < each.Length; i++) each[i] = people[i].where is not (CarriedAt.Ashore or CarriedAt.Aboard) ? $"{(int)people[i].where}:{N(people[i].at)}:{N(people[i].gate)}" : ((int)people[i].where).ToString();
+        return string.Join(";", First, string.Join(",", each), $"{(int)now},{(int)was},{N(gathered)},{(lively ? 1 : 0)},{sailedOn}", $"{fire},{fireFrom},{N(fireAt)}", $"{N(sight.x)},{N(sight.y)},{N(sightAt)}", land.there ? $"{land.side},{N(land.shore.x)},{N(land.shore.y)},{Fine(land.inland.x)},{Fine(land.inland.y)},{N(land.foot.x)},{N(land.foot.y)}" : "");
     }
 
     public static bool TryRead(string text, out PeopleCarried read)
@@ -75,18 +80,18 @@ public sealed class PeopleCarried
         if (!good) return false;
         var each = parts[1].Split(',');
         string[] days = parts[2].Split(','), pot = parts[3].Split(','), seen = parts[4].Split(','), way = parts[5].Split(',');
-        if (each.Length != CarryPlan.People || days.Length != 5 || pot.Length != 3 || seen.Length != 3 || way.Length != 5 && parts[5].Length > 0) return false;
+        if (each.Length != CarryPlan.People || days.Length != 5 || pot.Length != 3 || seen.Length != 3 || way.Length is not (5 or 7) && parts[5].Length > 0) return false;
         for (int i = 0; i < each.Length; i++)
         {
             var o = each[i].Split(':');
-            fresh.people[i].where = (CarriedAt)I(o[0], 0, 4);
+            fresh.people[i].where = (CarriedAt)I(o[0], 0, 5);
             if (o.Length == 3) (fresh.people[i].at, fresh.people[i].gate) = (D(o[1]), D(o[2]));
             else good &= o.Length == 1;
         }
         (fresh.now, fresh.was, fresh.gathered, fresh.lively, fresh.sailedOn) = ((DeckHours)I(days[0], 0, 2), (DeckHours)I(days[1], 0, 2), D(days[2]), I(days[3], 0, 1) == 1, I(days[4], -1, int.MaxValue));
         (fresh.fire, fresh.fireFrom, fresh.fireAt) = (I(pot[0], 0, CarryPlan.People - 1), I(pot[1], -1, CarryPlan.People - 1), D(pot[2]));
         (fresh.sight, fresh.sightAt) = (new Vector2((float)D(seen[0]), (float)D(seen[1])), D(seen[2]));
-        if (parts[5].Length > 0) fresh.land = new LandedBy { there = true, side = I(way[0], -1, 1), shore = new Vector2((float)D(way[1]), (float)D(way[2])), inland = new Vector2((float)D(way[3]), (float)D(way[4])) };
+        if (parts[5].Length > 0) fresh.land = new LandedBy { there = true, side = I(way[0], -1, 1), shore = new Vector2((float)D(way[1]), (float)D(way[2])), inland = new Vector2((float)D(way[3]), (float)D(way[4])), foot = way.Length == 7 ? new Vector2((float)D(way[5]), (float)D(way[6])) : default };
         if (!good) return false;
         read = fresh;
         return true;
@@ -103,7 +108,7 @@ public sealed class PeopleCarried
 
     public bool Settled(double world) => world > gathered + MovesTake;
 
-    public const float MovesTake = CarryPlan.People * MovesApart + 34f;
+    public const float MovesTake = CarryPlan.People * MovesApart + 44f;
 
     public static float Pace(int who)
     {
@@ -212,6 +217,7 @@ public sealed class PeopleCarried
     {
         if (!begun) return false;
         string before = Text();
+        Handed = 0;
         if (s.gangway != 0 && s.raisedTo != null)
             foreach (int who in s.raisedTo)
                 if (who >= 0 && people[who].where == CarriedAt.Ashore) Asked(CarryPlan.HouseholdOf(who), s);
@@ -225,27 +231,47 @@ public sealed class PeopleCarried
             else if (people[i].where == CarriedAt.Landing && s.world >= AshoreAt(i, s)) people[i] = new CarriedOne { where = CarriedAt.Landed, at = AshoreAt(i, s) - Settles, gate = people[i].gate };
         }
         if (sailedOn < 0 && s.gangway == 0 && Count(CarriedAt.Aboard) > 0) sailedOn = s.day;
-        if (Count(CarriedAt.Landing) == 0) Land(s.land);
+        if (Count(CarriedAt.Landing) == 0) Land(s);
         if (land.there && s.land.there && s.raisedTo != null)
             foreach (int who in s.raisedTo)
                 if (who >= 0 && InTheShip(who) && Settled(s.world)) Lands(CarryPlan.HouseholdOf(who), s);
         Weather(s);
         Fire(s);
         if (s.sighted is { } at && s.world > sightAt + SightEvery && now == DeckHours.Day && Settled(s.world) && Count(CarriedAt.Aboard) > 0) (sight, sightAt) = (at, s.world);
+        HandsOver(s);
         Rounded();
         return Text() != before;
     }
 
-    void Land(LandedBy by)
+    void Land(CarrySeen s)
     {
-        if (Count(CarriedAt.Landed) == 0) land = by;
+        var by = s.land;
+        double last = double.NegativeInfinity;
+        foreach (var p in people)
+            if (p.where == CarriedAt.Home) last = System.Math.Max(last, p.gate);
+        if (Count(CarriedAt.Landed) == 0 && s.world > last + ShoreStays) land = by;
         else if (by.there) land.side = by.side;
+    }
+
+    void HandsOver(CarrySeen s)
+    {
+        if (!s.newHome || Count(CarriedAt.Landed) == 0 || Count(CarriedAt.Boarding) + Count(CarriedAt.Aboard) + Count(CarriedAt.Landing) > 0) return;
+        land.foot = s.foot;
+        for (int i = 0; i < people.Length; i++)
+        {
+            if (people[i].where != CarriedAt.Landed) continue;
+            people[i].where = CarriedAt.Home;
+            people[i].gate = System.Math.Floor(s.world * 100.0) / 100.0;
+            Handed |= 1 << HomeCast.All[i].hut;
+        }
     }
 
     void Rounded()
     {
         static double R(double v) => System.Math.Round(v, 2);
         for (int i = 0; i < people.Length; i++) (people[i].at, people[i].gate) = (R(people[i].at), R(people[i].gate));
+        static Vector2 At(Vector2 v, int digits) => new((float)System.Math.Round((double)v.x, digits), (float)System.Math.Round((double)v.y, digits));
+        (land.shore, land.inland, land.foot) = (At(land.shore, 2), At(land.inland, 4), At(land.foot, 2));
         (gathered, fireAt, sightAt) = (R(gathered), R(fireAt), R(sightAt));
     }
 
@@ -258,7 +284,7 @@ public sealed class PeopleCarried
         bool below = now == DeckHours.Below ? s.world < calmSince + WeatherStays : s.world >= heavySince + HeavyFor;
         var wants = below ? DeckHours.Below : s.hour >= NightFrom || s.hour < DayFrom ? DeckHours.Night : DeckHours.Day;
         if (wants == now) return;
-        if (Count(CarriedAt.Aboard) == 0)
+        if (Count(CarriedAt.Boarding) + Count(CarriedAt.Aboard) + Count(CarriedAt.Landing) == 0)
         {
             (was, now, gathered) = (wants, wants, s.world - MovesTake - 1.0);
             return;

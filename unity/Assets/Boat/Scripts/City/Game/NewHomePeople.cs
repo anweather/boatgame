@@ -16,6 +16,12 @@ public sealed class NewHomePeople : VillagePeople
     FireSung sung;
     float time, began = float.NaN;
     int line;
+    CameAshore came;
+    static NewHomePeople shown;
+
+    public static bool Shows(int who) => shown != null && shown.isActiveAndEnabled && shown.laid is { came: not null } home && home.came.here[who];
+
+    NewHomeAlive laid;
 
     protected override bool Wanted => play != null && CommandLine.Has(PeoplePicked.Flag);
 
@@ -25,7 +31,7 @@ public sealed class NewHomePeople : VillagePeople
     {
         get
         {
-            string text = play.Deeds.Text;
+            string text = play.Deeds.Text + CameAshore.KeyOf(AboardInPlay.Instance != null ? AboardInPlay.Instance.Told : null) + (AboardInPlay.Instance?.Ground?.landed != null ? " placed" : "");
             if (text == told) return stamp;
             told = text;
             return ++stamp;
@@ -36,9 +42,37 @@ public sealed class NewHomePeople : VillagePeople
     {
         dawn = world - WalkedTime.Clock(hour) * (float)(PeopleSettings.Default.daySeconds / 24.0);
         RisingDeeds.TryRead(play.Deeds.Text, out deeds);
+        var aboard = AboardInPlay.Instance;
+        came = aboard == null ? null : CameAshore.Of(aboard.Told, aboard.Ground, Islands.Instance.seed, World.InScene);
+        if (came != null) came.sea = () => aboard.Ground?.sea ?? 0f;
     }
 
-    protected override LiveVillage Living(int world, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names) => new NewHomeAlive(play.Laid.Plan, deeds, dawn, EveningDoorPlace.Centre, people, frames, (float)(PeopleSettings.Default.daySeconds / 24.0));
+    protected override LiveVillage Living(int world, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names) => new NewHomeAlive(play.Laid.Plan, deeds, dawn, EveningDoorPlace.Centre, people, frames, (float)(PeopleSettings.Default.daySeconds / 24.0), came);
+
+    protected override IEnumerable<PersonAct> Acts
+    {
+        get
+        {
+            var all = new List<PersonAct>(PersonActs.All);
+            all.AddRange(Landfall.Acts());
+            return all;
+        }
+    }
+
+    protected override float Late(LiveVillage village, float t, int days) => t + days * village.SecondsAt(24f);
+
+    protected override void OnLaid(LiveVillage village) => (laid, shown) = ((NewHomeAlive)village, this);
+
+    protected override void Gone()
+    {
+        if (shown == this) shown = null;
+    }
+
+    protected override void Also(VillageCrowd drawn)
+    {
+        for (int i = 0; i < HomeCast.Count; i++)
+            if (alive != null && alive.Lies(i, time, out var thing, out var at, out var turn)) drawn.Lies(thing, at, turn);
+    }
 
     protected override void Before(LiveVillage village, float t)
     {
@@ -72,7 +106,7 @@ public sealed class NewHomePeople : VillagePeople
         return last;
     }
 
-    protected override LiveNow Stands(int person, LiveNow n) => sung == null ? n : sung.Now(person, n, time, SongInPlay.NearestEyes(sung.Flames));
+    protected override LiveNow Stands(int person, LiveNow n) => alive == null ? default : alive.Now(person, time) is var own && (sung == null || own.stay == null) ? own : sung.Now(person, own, time, SongInPlay.NearestEyes(sung.Flames));
 
     protected override float? Voice(int person, float t) => sung?.Voice(person, t);
 }

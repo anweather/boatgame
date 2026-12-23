@@ -6,7 +6,7 @@ using UnityEngine;
 // The village's people carried over the sea in the sailing world (#1627, #1631; behind -everybody-aboard, off: without it nothing here is made, loaded or sent). From when the great storm is past over home they are on the beach; the machine that decides looks five times a second at the raised hands, the ship's gangway, how she rolls, the hour and the land about her, and PeopleCarried makes of it what it makes; what is told goes to the others whenever it changes and every few seconds besides, and is saved. AboardShown draws them, and their weight is the ship's (Boat.Passengers). The Debug page sets each moment: the beach with the ship at her pier, everybody aboard, and everybody aboard off the new home.
 public sealed class AboardInPlay : MonoBehaviour
 {
-    public const float LooksEvery = 0.2f, TellsEvery = 3f, Reach = 7f, StillUnder = 0.7f, EyesUp = 1.6f, SeesOver = 1.12f, HerEye = 6f;
+    public const float LooksEvery = 0.2f, TellsEvery = 3f, Reach = 7f, StillUnder = 0.7f, EyesUp = 1.6f, SeesOver = 1.12f, HerEye = 6f, Unraised = -50f;
     public const int Rows = 716;
 
     public static AboardInPlay Instance { get; private set; }
@@ -138,7 +138,7 @@ public sealed class AboardInPlay : MonoBehaviour
             Ground.gangwayHead = gangway.Head;
             Ground.toTheGangway = AshoreWay.ToTheGangway(village, pier.from, pier.way, pier.length, gangway.Foot);
         }
-        if (!Told.land.there || Told.land.shore == laidFor.shore && World.By == laidBy) return;
+        if (!Told.land.there || Told.land.shore == laidFor.shore && World.By == laidBy || Height(World.InScene(Told.land.shore)) < Unraised) return;
         (laidFor, laidBy) = (Told.land, World.By);
         var here = Told.land;
         here.shore = World.InScene(here.shore);
@@ -190,6 +190,7 @@ public sealed class AboardInPlay : MonoBehaviour
         {
             world = world, hour = HourAboard(world), day = (int)TalkSettings.Default.Day(world, World.HomeCentre), raisedTo = asked,
             gangway = Gangway.Instance != null && Gangway.Instance.Down && Gangway.Instance.Ship == ship && ship != null && Ground.toTheGangway != null ? Ground.gangwaySide : 0,
+            newHome = NewHomeKept.Lands != null, foot = ship != null ? Ladder(ship) : default,
             lively = ship != null && felt.Lively, heavy = ship != null && felt.Heavy, sighted = ship != null ? Sighted(ship) : null, land = Landing(ship),
             toTheGangway = i => Alive.GangwayMetres(i, Ground), toTheirPlace = i => Alive.DeckMetres(i, Ground.gangwaySide, Told.now), toTheSide = i => Alive.DeckMetres(i, Told.land.side, Told.now), toTheShore = i => Alive.ShoreSeconds(i, Told, Lies(), Ground),
         };
@@ -197,6 +198,7 @@ public sealed class AboardInPlay : MonoBehaviour
         {
             changed = true;
             Debug.Log("ABOARD " + Told.Text());
+            if (Told.Handed != 0) NewHomeKept.Land(world, Told.Handed);
             if (Told.Count(CarriedAt.Aboard) > 0 && OwnRafts.Instance != null && OwnRafts.Instance.Story is { LastNight: false } story) story.BeforeTheLastVoyage(true);
         }
         if (!Shared.Together || !changed && !GameClock.Reached(nextTell)) return;
@@ -204,6 +206,14 @@ public sealed class AboardInPlay : MonoBehaviour
         nextTell = GameClock.Next(TellsEvery);
         Shared.Send.AboardText(Told.Text());
     }
+
+    Vector2 Ladder(Boat ship)
+    {
+        var foot = ship.transform.TransformPoint(AboardAlive.Outside(Told.land.side < 0 ? -1 : 1));
+        return World.Of(new Vector2(foot.x, foot.z));
+    }
+
+    public bool ComingAshore => Told.begun && Told.Count(CarriedAt.Landing) + Told.Count(CarriedAt.Landed) > 0;
 
     LandedBy Landing(Boat ship)
     {

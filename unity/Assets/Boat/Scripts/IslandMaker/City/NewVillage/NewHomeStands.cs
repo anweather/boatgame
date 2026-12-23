@@ -128,7 +128,7 @@ public sealed class NewHomeStands
         }
         foreach (var s in camp.stacks)
         {
-            if (!rising.deeds.Saved(s.thing) || Taken(s.thing)) continue;
+            if (!rising.deeds.Saved(s.thing) || Taken(s.thing) || !rising.Stacked(s.thing)) continue;
             var stack = s;
             Put($"saved {s.thing}", NewCamp.Words(s.thing), s.at, s.turn, 1.6f, true, (r, under) => Saved(r, stack.thing));
         }

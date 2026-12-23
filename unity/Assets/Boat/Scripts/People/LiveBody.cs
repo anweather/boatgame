@@ -49,6 +49,13 @@ public sealed class LiveBody
         pose.Solve();
     }
 
+    void Moods(LiveNow n)
+    {
+        if (n.feels <= 0f) return;
+        felt[(int)FaceShape.Listening] = felt[(int)FaceShape.Stern] = 0f;
+        felt[(int)n.mood] = Mathf.Max(felt[(int)n.mood], n.feels);
+    }
+
     void Meets(Vector3 at, float t, Vector3? player)
     {
         float far = player is { } p ? new Vector2(p.x - at.x, p.z - at.z).magnitude : float.PositiveInfinity;
@@ -95,6 +102,7 @@ public sealed class LiveBody
         life.Step(dt, way, voice ?? (n.speaks ? Loud(seed, t) : 0f));
         life.Lay(pose, false);
         acting.Face(welcome ?? n.act, welcome != null ? since : n.actTime, felt, out var gaze);
+        Moods(n);
         if (Watches) felt[(int)FaceShape.Smile] = Mathf.Max(felt[(int)FaceShape.Smile], 0.6f);
         PersonFace.Together(felt, gaze, life, face);
         return true;

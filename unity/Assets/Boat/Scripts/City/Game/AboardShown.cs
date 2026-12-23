@@ -4,7 +4,7 @@ using UnityEngine;
 // The village's people drawn while they are carried over the sea (#1631, behind -everybody-aboard with -people and the made village; AboardAlive, AboardInPlay): the home village's own bodies and moves (VillagePeople.Like) on the beach, on her decks and ashore, their things in their hands or lying by them, the sail under the children at night, and the old song from the mouth of the one who has a line of it, hummed by the others from the second evening. Nobody in a room of hers that no eye sees into is drawn.
 public sealed class AboardShown : VillagePeople
 {
-    public const float HeardWithin = 45f, HumsLoud = 0.32f;
+    public const float HeardWithin = 45f, HumsLoud = 0.32f, CoversFor = 20f;
 
     static AboardShown instance;
     static AboardAlive kept;
@@ -56,7 +56,11 @@ public sealed class AboardShown : VillagePeople
         return made;
     }
 
-    protected override void OnLaid(LiveVillage village) => Now.Alive = alive = (AboardAlive)village;
+    protected override void OnLaid(LiveVillage village)
+    {
+        Now.Alive = alive = (AboardAlive)village;
+        alive.taken = who => NewHomePeople.Shows(who) || GameClock.World > Now.Told.people[who].gate + CoversFor;
+    }
 
     static int Line()
     {

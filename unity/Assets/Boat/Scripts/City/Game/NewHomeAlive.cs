@@ -6,6 +6,7 @@ using UnityEngine;
 public sealed class NewHomeAlive : LiveVillage
 {
     public const float Ambles = 1.25f, Lifted = 0.03f, Settles = 1f, SongFrom = 19.9f, WaterTo = 18.1f, ComesApart = 3.5f, WallOff = 0.95f, Climbs = 0.55f, OverOpen = 110f, RoundBy = 24f;
+    public const float FirstRest = 300f, StillArriving = 600f, UnderIt = 12f;
     public const int Half = 12;
 
     static readonly (float from, float to)[] blocks = { (7.3f, 9.5f), (9.55f, 12.3f), (13.7f, 15.1f), (15.15f, 16.5f) };
@@ -16,6 +17,8 @@ public sealed class NewHomeAlive : LiveVillage
     public readonly NewVillagePlan laid;
     public readonly RisingDeeds deeds;
     public readonly double dawn;
+    public readonly Landfall landfall;
+    public readonly CameAshore came;
     readonly HomeVillagePlan plan;
     readonly Vector2 centre;
     readonly Vector2? hops;
@@ -23,7 +26,7 @@ public sealed class NewHomeAlive : LiveVillage
 
     public VillageRising At(float hour) => VillageRising.At(dawn + SecondsAt(hour), deeds, null, laid.places);
 
-    public NewHomeAlive(NewVillagePlan laid, RisingDeeds deeds, double dawn, Vector2 centre, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, float secondsAnHour)
+    public NewHomeAlive(NewVillagePlan laid, RisingDeeds deeds, double dawn, Vector2 centre, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, float secondsAnHour, CameAshore came = null)
     {
         this.laid = laid;
         this.deeds = deeds;
@@ -41,11 +44,41 @@ public sealed class NewHomeAlive : LiveVillage
         var people = new List<LivePerson>();
         for (int i = 0; i < HomeCast.Count; i++)
         {
-            var one = new LivePerson { index = i, name = HomeCast.All[i].is_, row = cast[i], frame = frames[cast[i].model] };
-            new Day(this, i, one.stays).Live();
-            people.Add(one);
+            people.Add(new LivePerson { index = i, name = HomeCast.All[i].is_, row = cast[i], frame = frames[cast[i].model] });
         }
+        this.came = came;
         life = new VillageLife(NewHomeLaid.Seed * 7919 + 1631, people);
+        if (came is { Placed: true } && !double.IsInfinity(deeds.FirstLanding)) landfall = new Landfall(plan, laid.camp, came, VillageRising.At(deeds.FirstLanding, deeds, null, laid.places), life, centre, Way, who => FlatOf(Fire(who, false, "hands in the lap").Approach));
+        for (int i = 0; i < HomeCast.Count; i++)
+        {
+            var stays = new List<LiveStay>();
+            new Day(this, i, stays).Live();
+            life.Instead(people[i], stays);
+        }
+    }
+
+    Vector2 FlatOf(Vector3 p) => new(p.x - centre.x, p.z - centre.y);
+
+    public bool Lives(int who) => came == null || came.here[who];
+
+    bool Lands(int who) => landfall != null && landfall.Has(who);
+
+    double LandedAt(int who) => Lands(who) ? came.handed[who] : deeds.LandedAt(HomeCast.All[who].hut);
+
+    public bool Arriving(int who, double world) => Lands(who) && world < landfall.Until(who);
+
+    public LiveNow Now(int who, float t)
+    {
+        double world = dawn + t;
+        if (!Lives(who) || Lands(who) && world < came.handed[who] - 0.05) return default;
+        return Arriving(who, world) ? landfall.Now(who, world) : life.Now(life.people[who], t);
+    }
+
+    public bool Lies(int who, float t, out PersonThing thing, out Vector3 at, out Quaternion turn)
+    {
+        (thing, at, turn) = (PersonThing.None, default, Quaternion.identity);
+        double world = dawn + t;
+        return Lands(who) && world >= came.handed[who] - 0.05 && !VillageRising.At(world, deeds, null, laid.places).Housed(HomeCast.All[who].hut) && landfall.Lies(who, world, out thing, out at, out turn);
     }
 
     public Vector3 Flames(float hour)
@@ -252,16 +285,16 @@ public sealed class NewHomeAlive : LiveVillage
         public void Live()
         {
             int hut = HomeCast.All[who].hut;
-            double landed = v.deeds.LandedAt(hut) - v.dawn;
+            double landed = v.LandedAt(who) - v.dawn;
             float end = S(23.999f);
-            if (landed >= end) return;
+            if (landed >= end || !v.Lives(who)) return;
             var home = v.plan.huts[hut];
             var early = v.At(4f);
-            bool comes = landed > 0.0;
+            bool comes = landed > -StillArriving;
             if (comes)
             {
-                here = EveningDoorIsle.Landing + new Vector2(-3f, (who % 5 - 2) * 1.2f);
-                free = (float)landed + who * ComesApart;
+                Arrives(hut, (float)landed);
+                if (free >= end) return;
             }
             else if (early.Housed(hut)) (here, free) = (home.DoorOut, S(5.7f + 0.8f * U(who, 11)));
             else
@@ -293,17 +326,48 @@ public sealed class NewHomeAlive : LiveVillage
             }
             if (!Old(who)) Until(v.Sunset(who), S(WaterTo + 0.3f * U(who, 19)));
             var evening = v.At(SongFrom);
-            float bed = S(Child(who) ? 21f + 0.3f * U(who, 21) : Old(who) ? 21.3f + 0.3f * U(who, 21) : 21.8f + 0.6f * U(who, 21));
+            float bed = Bed();
+            bed = Mathf.Max(bed, Covered(hut));
             Until(v.Fire(who, AtTheVillage(evening), "drinking"), bed);
             if (v.At(22.5f).Housed(hut)) To(home.DoorOut);
-            else
-            {
-                var mat = v.Asleep(who);
-                To(Out(mat));
-                To(Flat(mat.at));
-                stays.Add(new LiveStay { from = free, to = end + 60f, post = mat });
-            }
+            else Lays(end + 60f);
         }
+
+        void Lays(float until)
+        {
+            var mat = v.Asleep(who);
+            To(Out(mat));
+            To(Flat(mat.at));
+            if (until > free) stays.Add(new LiveStay { from = free, to = until, post = mat });
+            free = Mathf.Max(free, until);
+        }
+
+        float Covered(int hut)
+        {
+            var r = v.At(23.99f);
+            int k = r.Under(hut);
+            return k < 0 || r.Housed(hut) ? float.NegativeInfinity : (float)(r.sails[k].upAt - v.dawn) + UnderIt * (1f + U(who, 23));
+        }
+
+        void Arrives(int hut, float landed)
+        {
+            if (v.Lands(who)) (here, free) = (v.landfall.Ends(who), (float)(v.landfall.Until(who) - v.dawn));
+            else (here, free) = (EveningDoorIsle.Landing + new Vector2(-3f, (who % 5 - 2) * 1.2f), landed + who * ComesApart);
+            bool night = landed < S(5f), village = AtTheVillage(v.At(23.99f));
+            float rest = landed + FirstRest;
+            if (!night)
+            {
+                Until(v.Fire(who, village, "hands in the lap"), Mathf.Min(rest, Mathf.Max(Bed(), Covered(hut))));
+                return;
+            }
+            float bed = Mathf.Max(landed < 0f ? Bed() - S(23.999f) : 0f, Covered(hut)), up = S(5.6f + 0.7f * U(who, 11));
+            Until(v.Fire(who, village, "hands in the lap"), Mathf.Min(bed, up));
+            if (bed > up - 25f) return;
+            Lays(up);
+            To(Out(v.Asleep(who)));
+        }
+
+        float Bed() => S(Child(who) ? 21f + 0.3f * U(who, 21) : Old(who) ? 21.3f + 0.3f * U(who, 21) : 21.8f + 0.6f * U(who, 21));
 
         Vector2 Out(LivePost mat) => Flat(mat.at) + mat.heading * (NewCamp.SailDeep * 0.5f + 0.6f);
 

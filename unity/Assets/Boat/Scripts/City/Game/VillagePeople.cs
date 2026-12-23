@@ -90,6 +90,8 @@ public class VillagePeople : MonoBehaviour
 
     protected virtual int Stamp => 0;
 
+    protected virtual float Late(LiveVillage village, float t, int days) => t;
+
     protected virtual void Dawns(double world, float hour) { }
 
     protected virtual LiveNow Stands(int person, LiveNow n) => made.alive is HomeVillageAlive && NewHomeInPlay.HasLeft(HomeCast.All[person].hut) ? default : n;
@@ -187,6 +189,7 @@ public class VillagePeople : MonoBehaviour
         if (made == null || cam == null) return;
         var eye = cam.transform.position;
         float t = made.alive.SecondsAt(Hour(world));
+        if (day != made.day) t = Late(made.alive, t, day - made.day);
         if (Away)
         {
             foreach (var b in bodiesNear.Values) b.Show(false);
