@@ -61,6 +61,8 @@ public sealed class SprayLaid : ISprayedSea, ISprayDrawn
 
     public float Gust(Vector3 at) => gust(at);
     public float UndrawnHeight(Vector3 at) => 0f;
+
+    public float UndrawnMost(Vector3 eye, float within) => 0f;
     public void BreakingMany(Vector3[] at, int n, float[] into) => Array.Clear(into, 0, n);
 
     public void SampleMany(Vector3[] places, int n, float[] height, Vector3[] velocity)
