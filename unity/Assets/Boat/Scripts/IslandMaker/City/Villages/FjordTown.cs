@@ -337,7 +337,7 @@ public static class FjordTown
                 var house = plan.buildings[built].pad;
                 float behind = Mathf.Abs(Vector2.Dot(house.Along * house.size.x * 0.5f, outward)) + Mathf.Abs(Vector2.Dot(house.Across * house.size.y * 0.5f, outward));
                 int kind = use == FjordTownUse.Rectory ? 2 : style == LotStyle.Back ? 1 : Pick(mid, 844, 3);
-                var shed = kind == 0 ? (FjordTownUse.Loft, 5f, 5f, 4.2f, FjordTownRoof.Board) : kind == 1 ? (FjordTownUse.Woodshed, 4.5f, 3.2f, 2.3f, FjordTownRoof.Turf) : (FjordTownUse.Barn, 10f, 7f, 3.6f, FjordTownRoof.Turf);
+                var shed = kind == 0 ? (FjordTownUse.Loft, 4.6f + 1f * Unit(mid, 846), 4.6f + 0.6f * Unit(mid, 847), 4.0f + 0.9f * Unit(mid, 848), FjordTownRoof.Board) : kind == 1 ? (FjordTownUse.Woodshed, 4.5f, 3.2f, 2.3f, FjordTownRoof.Turf) : (FjordTownUse.Barn, 10f, 7f, 3.6f, FjordTownRoof.Turf);
                 float room = Mathf.Min(deepA, deepB) - set - (house.centre - mid).magnitude - behind;
                 if (room > shed.Item3 + 2.5f)
                 {
@@ -819,8 +819,19 @@ public static class FjordTown
         float rise = Mathf.Min(wide, deep) * 0.5f * Mathf.Tan(b.pitch * Mathf.Deg2Rad);
         bool fire = b.Home || b.use is FjordTownUse.FireHouse or FjordTownUse.Smithy or FjordTownUse.Smokehouse;
         var household = new SettlementHousehold(b.use.ToString(), b.name, b.Home, TradeOf(b.trade), StandingOf(b));
-        return new SettlementBuilding(pad.centre, front, wide, deep, pad.floor, b.eaves, rise, WallOf(b), RoofOf(b.roof), false, fire, seed, household, WallingOf(b));
+        return new SettlementBuilding(pad.centre, front, wide, deep, pad.floor, b.eaves, rise, WallOf(b), RoofOf(b.roof), false, fire, seed, household, WallingOf(b), KitOf(b), b.use == FjordTownUse.WharfStore && front.y > 0f);
     }
+
+    static string KitOf(FjordTownBuilding b) => b.use switch
+    {
+        FjordTownUse.WharfStore => FjordTownKit.WharfStore,
+        FjordTownUse.Church => FjordTownKit.Church,
+        FjordTownUse.Loft => FjordTownKit.Loft,
+        FjordTownUse.Boathouse => FjordTownKit.Boathouse,
+        FjordTownUse.WharfHouse or FjordTownUse.TownHouse or FjordTownUse.MerchantHouse or FjordTownUse.Inn or FjordTownUse.CustomsHouse or FjordTownUse.Bakery or FjordTownUse.Rectory or FjordTownUse.School or FjordTownUse.FarmHouse or FjordTownUse.MillHouse => FjordTownKit.TownHouse,
+        FjordTownUse.Cottage when b.quarter == FjordTownQuarter.Street || b.paint == FjordTownPaint.Red => FjordTownKit.TownHouse,
+        _ => null,
+    };
 
     static CottageTrade TradeOf(string trade) => trade switch
     {

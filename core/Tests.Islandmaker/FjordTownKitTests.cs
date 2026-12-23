@@ -1,0 +1,105 @@
+// The fjord town's own kinds of building (#1028), every one the plan lays, on the ground it is laid on: each entered by a real doorway in the middle of the front where the plan's way comes to its door, its room reached by its threshold and clear to a figure's head with its door open or shut, its leaf hung and swung clear, nothing but eaves, a hoist, steps and a door hood past its plot, every foot carried down to the ground, its looks known, the same on a second making; and each kind's four shown for the user plainly different.
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+
+public class FjordTownKitTests
+{
+    static readonly SettlementPlan plan = TestGroundVillages.Plan(FjordTown.Key);
+
+    static float Ground(float x, float z) => SettlementGrounds.Fjord.Height(x, z);
+
+    static List<SettlementBuilding> Of(string kind) => plan.buildings.Where(b => b.kit == kind).ToList();
+
+    static KitRecipe Made(SettlementBuilding b) => FjordTownKit.Make(b, CottageDress.Below(b, Ground));
+
+    static string Named(SettlementBuilding b) => $"{b.household.name} ({b.kit}, {b.wide:0.0} x {b.deep:0.0})";
+
+    [Test]
+    public void TheTownIsBuiltOfItsFiveKinds()
+    {
+        foreach (var kind in FjordTownKit.Kinds) TestContext.Out?.WriteLine($"{kind}: {Of(kind).Count}");
+        Assert.AreEqual(12, Of(FjordTownKit.WharfStore).Count);
+        Assert.AreEqual(1, Of(FjordTownKit.Church).Count);
+        Assert.Greater(Of(FjordTownKit.TownHouse).Count, 30);
+        Assert.Greater(Of(FjordTownKit.Loft).Count, 8);
+        Assert.AreEqual(7, Of(FjordTownKit.Boathouse).Count);
+    }
+
+    [Test]
+    public void EveryBuildingIsEnteredWhereThePlansWayComesToItsDoor([ValueSource(typeof(FjordTownKit), nameof(FjordTownKit.Kinds))] string kind)
+    {
+        var town = TestGroundVillages.Town.buildings.ToDictionary(b => b.name);
+        foreach (var b in Of(kind))
+        {
+            var r = Made(b);
+            Assert.AreEqual(1, r.doors.Count, Named(b));
+            Assert.GreaterOrEqual(r.doors[0].high, KitRecipe.HeadRoom - 0.02f, Named(b));
+            var at = CottageDress.World(b, new Vector3(r.doors[0].at.x, 0f, 0f));
+            Assert.Less(Vector2.Distance(new Vector2(at.x, at.z), town[b.household.name].door), 0.1f, $"{Named(b)}: its doorway stands off the plan's door");
+            foreach (var room in r.rooms) Assert.IsTrue(KitShell.Reached(r, room), $"{Named(b)}: a room no threshold reaches");
+        }
+    }
+
+    [Test]
+    public void EveryRoomAndDoorwayIsClearWithTheDoorOpenAndShut([ValueSource(typeof(FjordTownKit), nameof(FjordTownKit.Kinds))] string kind)
+    {
+        foreach (var b in Of(kind))
+        {
+            var r = Made(b);
+            Assert.Greater(r.Leaves.Count, 0, Named(b));
+            foreach (var l in r.Leaves) Assert.GreaterOrEqual(l.opens, 80f, $"{Named(b)}: its door opens {l.opens:0} degrees, shut it meets {l.FirstHit(l.Near(r), 0f) ?? "nothing"}, clear to {l.ClearTo(r):0}");
+            foreach (var leaves in new[] { KitRoomTests.Leaves.Open, KitRoomTests.Leaves.ShutUnlocked })
+            {
+                var drawn = KitRoomTests.Drawn(r, leaves);
+                foreach (var q in r.rooms)
+                {
+                    Assert.GreaterOrEqual(Mathf.Min(q.hi.x - q.lo.x, q.hi.z - q.lo.z), 0.6f, $"{Named(b)}: too small a room");
+                    float s = KitRecipe.Body;
+                    Assert.IsNull(KitRoomTests.FirstInTheWay(drawn, new Vector3(q.lo.x - s, q.lo.y + 0.1f, q.lo.z - s), new Vector3(q.hi.x + s, q.lo.y + KitRecipe.HeadRoom, q.hi.z + s), 0.15f), $"{Named(b)}: in its room, {leaves}");
+                }
+                if (leaves == KitRoomTests.Leaves.Open)
+                    foreach (var t in r.thresholds) Assert.IsNull(KitRoomTests.FirstInTheWay(drawn, new Vector3(t.lo.x, t.lo.y + 0.1f, t.lo.z), new Vector3(t.hi.x, t.hi.y - 0.02f, t.hi.z), 0.1f), $"{Named(b)}: in its doorway");
+            }
+        }
+    }
+
+    [Test]
+    public void NothingStandsPastThePlotAtAWalkersHeightButStepsAndEveryFootReachesTheGround()
+    {
+        foreach (var b in plan.buildings.Where(b => b.kit != null))
+        {
+            var r = Made(b);
+            var below = CottageDress.Below(b, Ground);
+            float deepest = 0f;
+            foreach (var s in r.near)
+            {
+                s.Bounds(out var lo, out var hi);
+                deepest = Mathf.Min(deepest, lo.y);
+                Assert.IsTrue(CityLooks.Known(KitMesh.Outdoors(s.look)), $"{Named(b)}: {s.look}");
+                float past = Mathf.Max(Mathf.Max(-lo.x, hi.x - b.wide), Mathf.Max(-lo.z, hi.z - b.deep));
+                Assert.LessOrEqual(past, 2.6f, $"{Named(b)}: {s.look} stands {past:0.00} m past its plot");
+                if (lo.y < 1.8f && hi.y > 0.7f && past > 0.35f) Assert.Fail($"{Named(b)}: {s.look} is {past:0.00} m past its plot at a walker's height");
+            }
+            for (int i = 0; i <= 4; i++)
+                for (int j = 0; j <= 4; j++) Assert.LessOrEqual(deepest, below(new Vector2(b.wide * i / 4f, b.deep * j / 4f)) + 0.01f, $"{Named(b)}: its footing hangs over the ground");
+        }
+    }
+
+    [Test]
+    public void EachKindsShownFourDifferAndTheSameBuildingIsMadeTheSameTwice()
+    {
+        foreach (var kind in FjordTownKit.Kinds)
+        {
+            var shown = FjordTownKit.Shown(plan, kind, 4);
+            Assert.AreEqual(kind == FjordTownKit.Church ? 1 : 4, shown.Count, kind);
+            Assert.AreEqual(shown.Count, shown.Select(i => string.Join("|", FjordTownKit.Features(plan.buildings[i]))).Distinct().Count(), $"{kind}: two shown alike");
+            foreach (int i in shown)
+            {
+                var b = plan.buildings[i];
+                Assert.AreEqual(KindPicture.Fingerprint(KitMesh.Of(Made(b))), KindPicture.Fingerprint(KitMesh.Of(Made(b))), Named(b));
+            }
+        }
+    }
+}

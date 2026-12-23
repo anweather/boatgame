@@ -120,9 +120,9 @@ public static class CityLooks
         { Madder, (KitLook.Cloth, T(0.95, 0.56, 0.5)) },
         { Woad, (KitLook.Cloth, T(0.62, 0.72, 0.92)) },
         { Smoked, (KitLook.Stone, T(0.6, 0.55, 0.49)) },
-        { RedBoard, (KitLook.FreshPlank, T(0.8, 0.36, 0.3)) },
-        { OchreBoard, (KitLook.FreshPlank, T(1.3, 1.2, 0.72)) },
-        { WhiteBoard, (KitLook.FreshPlank, T(1.42, 1.8, 2.3)) },
+        { RedBoard, (KitLook.FreshPlank, T(1.22, 0.5, 0.46)) },
+        { OchreBoard, (KitLook.FreshPlank, T(1.66, 1.44, 0.86)) },
+        { WhiteBoard, (KitLook.FreshPlank, T(1.84, 2.13, 2.62)) },
         { Stockfish, (KitLook.Stone, T(1.72, 1.45, 1.02)) },
     };
 

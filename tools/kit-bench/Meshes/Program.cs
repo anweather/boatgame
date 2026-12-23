@@ -33,7 +33,7 @@ public static class Program
         int seed = int.Parse(args[4], CultureInfo.InvariantCulture), count = int.Parse(args[5], CultureInfo.InvariantCulture);
         var variants = args[6] == "-" ? null : args[6].Split(',').Select(v => int.Parse(v, CultureInfo.InvariantCulture)).ToArray();
         List<Thing> things;
-        try { things = place.StartsWith(VillagePrefix) ? Houses(place.Substring(VillagePrefix.Length), variants, count) : Recipes(place, kind, furniture, seed, count, variants); }
+        try { things = place.StartsWith(VillagePrefix) ? Houses(place.Substring(VillagePrefix.Length), kind, variants, count) : Recipes(place, kind, furniture, seed, count, variants); }
         catch (ArgumentException e)
         {
             Console.Error.WriteLine(e.Message);
@@ -73,18 +73,24 @@ public static class Program
         return new Thing { what = f.what, mesh = KitMesh.Of(r), frontage = r.frontage, depth = r.depth, door = door };
     }
 
-    static List<Thing> Houses(string key, int[] chosen, int count)
+    static List<Thing> Houses(string key, string kind, int[] chosen, int count)
     {
         SettlementPlan plan;
         try { plan = TestGroundVillages.Plan(key); }
         catch (KeyNotFoundException) { throw new ArgumentException($"no village {key}: one of {string.Join(", ", TestGroundVillages.Keys)}"); }
+        if (plan.buildings.Any(b => b.kit == kind)) chosen ??= FjordTownKit.Shown(plan, kind, count).ToArray();
         chosen ??= Enumerable.Range(0, Math.Min(count, plan.buildings.Count)).ToArray();
         return chosen.Select(i =>
         {
             if (i < 0 || i >= plan.buildings.Count) throw new ArgumentException($"{key} has houses 0 to {plan.buildings.Count - 1}");
             var h = plan.buildings[i];
             var alone = new SettlementPlan(key);
-            alone.buildings.Add(new SettlementBuilding(new Vector2(h.wide * 0.5f, h.deep * 0.5f), new Vector2(0f, -1f), h.wide, h.deep, 0f, h.eaves, h.rise, h.wall, h.roof, h.lean, h.chimney, h.seed, h.household, h.walling));
+            alone.buildings.Add(new SettlementBuilding(new Vector2(h.wide * 0.5f, h.deep * 0.5f), new Vector2(0f, -1f), h.wide, h.deep, 0f, h.eaves, h.rise, h.wall, h.roof, h.lean, h.chimney, h.seed, h.household, h.walling, h.kit, h.mirrored));
+            if (h.kit != null)
+            {
+                var facts = Of(FjordTownKit.Make(alone.buildings[0]));
+                return new Thing { what = $"{h.kit} {i}, {FjordTownKit.Said(h)}", mesh = QuarterPieces.Village(alone, (x, z) => 0f), frontage = h.wide, depth = h.deep, door = facts.door };
+            }
             return new Thing { what = $"house {i}: {h.walling} walls, {h.roof.Replace("kit.", "")} roof", mesh = QuarterPieces.Village(alone, (x, z) => 0f), frontage = h.wide, depth = h.deep, door = "" };
         }).ToList();
     }
