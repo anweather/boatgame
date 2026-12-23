@@ -14,6 +14,7 @@ public sealed class GiantStreet
     public readonly GiantWay kind;
     public readonly float half;
     public readonly Vector2[] line;
+    public bool stiled;
 
     public GiantStreet(string name, GiantWay kind, float half, params Vector2[] line)
     {
@@ -40,6 +41,24 @@ public sealed class GiantRope
     }
 }
 
+public enum GiantUse { Water, Washing, Green, Square, Work, Watch, Gate, Garden }
+
+public sealed class GiantPlace
+{
+    public readonly GiantUse use;
+    public readonly string name;
+    public readonly Vector2 at;
+    public readonly float reach;
+
+    public GiantPlace(GiantUse use, string name, Vector2 at, float reach)
+    {
+        this.use = use;
+        this.name = name;
+        this.at = at;
+        this.reach = reach;
+    }
+}
+
 public sealed class GiantLandingPlan
 {
     public readonly ISettlementGround ground;
@@ -48,6 +67,9 @@ public sealed class GiantLandingPlan
     public readonly List<SettlementBuilding> buildings = new();
     public readonly List<(Vector2 at, float turn)> stalls = new();
     public readonly List<(Vector2 at, float turn, bool drawnUp, bool sails)> boats = new();
+
+    public readonly List<GiantPlace> places = new();
+    public Vector2[] pipe = System.Array.Empty<Vector2>();
 
     public GiantLandingPlan(ISettlementGround ground) => this.ground = ground;
 
@@ -92,7 +114,7 @@ public sealed class GiantLandingPlan
 
 public static class GiantLanding
 {
-    public const string Key = "giant-landing", QuayName = "the Pontoon", GangwayName = "the gangway", ArmName = "the Arm", NapeName = "Nape Way", SpineName = "the Spine Walk", ClimbName = "the Brow Climb", FoldName = "the Fold", HighLedge = "the High Ledge", LowLedge = "the Low Ledge", BlowholeMark = "blowhole", FoldMark = "fold", TendonMark = "neck tendon";
+    public const string Key = "giant-landing", QuayName = "the Pontoon", GangwayName = "the gangway", ArmName = "the Arm", NapeName = "Nape Way", SpineName = "the Spine Walk", ClimbName = "the Brow Climb", FoldName = "the Fold", HighLedge = "the High Ledge", LowLedge = "the Low Ledge", ScaleLedge = "the Scale Ledge", MarketName = "the market", BlowholeMark = "blowhole", FoldMark = "fold", TendonMark = "neck tendon";
     public const float DeckHigh = 1.15f, RopeOff = 0.42f, GreatRound = 0.3f, MarketReach = 12.5f, PadsHigh = 0.55f;
     public static readonly Vector2 Palm = new(286f, 144f), Knot = new(266f, 262f), Forecourt = new(153.5f, 266f), QuayHead = new(243f, 80f), QuayFoot = new(243f, 147f), GangwayFoot = new(265.5f, 143f);
     public static readonly float[] Girths = { 266f, 288f, 310f, 332f, 354f };
@@ -151,6 +173,7 @@ public static class GiantLanding
         Doors(p);
         Stalls(p);
         Boats(p);
+        Places(p);
         return p;
     }
 
@@ -162,8 +185,8 @@ public static class GiantLanding
         Add(ArmName, GiantWay.Arm, 2.3f, armLine);
         Add("the Palm", GiantWay.Hand, 5f, V(281f, 143f), V(291f, 144.5f));
         Add("the Finger Path", GiantWay.Hand, 1.2f, Curve(V(290f, 143f), V(293f, 131f), V(293.5f, 117f), V(294f, 101f)));
-        var spine = Curve(V(217f, 296f), V(230f, 297f), V(248f, 297.5f), V(266f, 297f), V(288f, 299f), V(310f, 300f), V(332f, 300.5f), V(355f, 301f));
-        Add(SpineName, GiantWay.Spine, 2f, spine);
+        var spine = Curve(V(217f, 296f), V(230f, 297f), V(248f, 297.5f), V(266f, 297f), V(288f, 299f), V(310f, 300f), V(332f, 300.5f), V(355f, 301f), V(366f, 301f));
+        Add(SpineName, GiantWay.Spine, 2.2f, spine);
         for (int k = 0; k < Girths.Length; k++)
         {
             float x = Girths[k], end = k == 0 ? Knot.y : k == 4 ? 254f : 231f - 0.6f * k;
@@ -176,7 +199,16 @@ public static class GiantLanding
         Add(HighLedge, GiantWay.Ledge, 1.25f, Curve(V(266.4f, 253.5f), V(277f, 253f), V(288f, 254f), V(299f, 256f), V(310f, 257f), V(332f, 257.5f), V(354f, 257f)));
         Add("the Lap", GiantWay.Ledge, 2.7f, V(297.5f, 256f), V(300.5f, 256f));
         Add(LowLedge, GiantWay.Ledge, 1f, Curve(V(272.5f, 216f), V(281f, 224f), V(288f, 231f), V(299f, 232.5f), V(310f, 232f), V(321f, 231.5f), V(332f, 231f)));
+        Add(ScaleLedge, GiantWay.Ledge, 1.25f, Curve(V(310f, 243.4f), V(317f, 243f), V(325f, 243.2f), V(332f, 243f)));
+        Add("the Rope Path", GiantWay.Ledge, 1f, V(281.5f, 299f), V(281.5f, 314.5f));
+        Add("the Slide Path", GiantWay.Ledge, 0.9f, Curve(V(266.4f, 253.5f), V(262f, 256f), V(258f, 257.6f), V(256.4f, 260.4f), V(257.6f, 264.4f), V(260.6f, 266.4f)));
+        Add("the Goat Path", GiantWay.Ledge, 0.9f, Curve(V(366f, 301f), V(376f, 300f), V(388f, 302f), V(397f, 300f)));
+        Add("the Arm's Step", GiantWay.Hand, 0.9f, V(277f, 190.4f), V(270f, 191.6f));
+        Add("the Yard Path", GiantWay.Hand, 0.9f, V(293.3f, 127f), V(299f, 126.4f));
+        Add("the Fish Path", GiantWay.Hand, 0.9f, V(283f, 143f), V(279f, 138.4f));
+        Add("the Green Step", GiantWay.Hand, 0.9f, V(284.6f, 160f), V(290.5f, 160.6f));
         Add(FoldName, GiantWay.Fold, 0.8f, new[] { V(272f, 219.5f) }.Concat(p.ground.Marks.LineOf(FoldMark)).Append(V(212f, 284f)).ToArray());
+        p.Way(FoldName).stiled = true;
     }
 
     static void Ropes(GiantLandingPlan p)
@@ -200,7 +232,7 @@ public static class GiantLanding
         foreach (float x in bareGirths)
             foreach (float off in new[] { -0.62f, 0.62f }) Add("a bare girth", GiantRopeKind.Bare, GreatRound, Across(x, GirthEnds(p, x, false), x < 250f ? 286f : GirthEnds(p, x, true)).Select(q => q + V(off, 0f)).ToArray());
         Add("the nape rope", GiantRopeKind.Breast, 0.17f, Part(Beside(p.Way(NapeName).line, -(2.1f + 0.4f)), 4f, 42f));
-        Add("the spine rope", GiantRopeKind.Breast, 0.17f, Part(Beside(p.Way(SpineName).line, -(2f + 0.4f)), 6f, 135f));
+        Add("the spine rope", GiantRopeKind.Breast, 0.17f, Part(Beside(p.Way(SpineName).line, -(2.2f + 0.4f)), 6f, 146f));
         foreach (float side in new[] { -1f, 1f }) Add("the climb rope", GiantRopeKind.Climb, 0.2f, Part(Beside(p.Way(ClimbName).line, side * 1.9f), 0f, 49f));
         Add("the ledge rope", GiantRopeKind.Breast, 0.15f, Beside(p.Way(HighLedge).line, -1.6f));
         Add("the low rope", GiantRopeKind.Breast, 0.15f, Beside(p.Way(LowLedge).line, -1.35f));
@@ -212,8 +244,8 @@ public static class GiantLanding
 
     static readonly (int girth, float z, float side, float wide, int form, string name, CottageTrade trade, Standing standing)[] GirthHouses =
     {
-        (0, 290.4f, -1f, 5.4f, 1, "the rope reeve's house", CottageTrade.Labourer, Standing.High), (0, 274.4f, 1f, 5f, 0, "the knot maker's house", CottageTrade.Labourer, Standing.Middle), (0, 283.6f, 1f, 5.6f, 2, "the scale trimmer's house", CottageTrade.Labourer, Standing.Middle), (0, 292f, 1f, 4.7f, 0, "the drum maker's house", CottageTrade.Woodman, Standing.High),
-        (1, 291.6f, -1f, 5.2f, 3, "the weaver's house", CottageTrade.Labourer, Standing.High), (1, 283f, 1f, 4.8f, 0, "the girth-keeper's house", CottageTrade.Labourer, Standing.Middle), (1, 268f, -1f, 5.5f, 1, "the scale-gatherer's house", CottageTrade.Forester, Standing.Middle), (1, 291f, 1f, 5.2f, 2, "the old rider's house", CottageTrade.Labourer, Standing.High), (1, 244.2f, 1f, 4.8f, 0, "the pearl picker's house", CottageTrade.Fisher, Standing.Middle),
+        (0, 290.4f, -1f, 5.4f, 1, "the ropewalker's house", CottageTrade.Labourer, Standing.High), (0, 274.4f, 1f, 5f, 0, "the knot maker's house", CottageTrade.Labourer, Standing.Middle), (0, 283.6f, 1f, 5.6f, 2, "the scale mender's house", CottageTrade.Labourer, Standing.Middle), (0, 292f, 1f, 4.7f, 0, "the drum maker's house", CottageTrade.Woodman, Standing.High),
+        (1, 291.6f, -1f, 5.2f, 3, "the weed weaver's house", CottageTrade.Labourer, Standing.High), (1, 283f, 1f, 4.8f, 0, "the girth-keeper's house", CottageTrade.Labourer, Standing.Middle), (1, 268f, -1f, 5.5f, 1, "the scale-gatherer's house", CottageTrade.Forester, Standing.Middle), (1, 291f, 1f, 5.2f, 2, "the oldest rider's house", CottageTrade.Labourer, Standing.High), (1, 244.2f, 1f, 4.8f, 0, "the pearl picker's house", CottageTrade.Fisher, Standing.Middle),
         (2, 293f, -1f, 4.8f, 0, "the net mender's house", CottageTrade.Fisher, Standing.Middle), (2, 281.4f, 1f, 5.5f, 3, "the goat herd's house", CottageTrade.Farmer, Standing.Middle), (2, 269f, -1f, 5f, 2, "the oil seller's house", CottageTrade.Miller, Standing.Middle), (2, 268.6f, 1f, 4.8f, 1, "the twins' house", CottageTrade.Labourer, Standing.Middle), (2, 243.4f, -1f, 5.2f, 0, "the diver's house", CottageTrade.Fisher, Standing.Middle),
         (3, 291.6f, -1f, 5.5f, 1, "the far reeve's house", CottageTrade.Labourer, Standing.High), (3, 278f, 1f, 4.8f, 2, "the basket maker's house", CottageTrade.Woodman, Standing.Middle), (3, 267.4f, -1f, 5f, 0, "the cord dyer's house", CottageTrade.Labourer, Standing.Middle),
         (4, 288f, -1f, 5.2f, 3, "the last house", CottageTrade.Farmer, Standing.Middle),
@@ -226,9 +258,9 @@ public static class GiantLanding
         (ArmName, 74f, -1f, 4.8f, 6.6f, 0, 1.5f, GiantLandingKit.GirthHouse, "the fishmonger's house", CottageTrade.Fisher, Standing.Middle),
         (ArmName, 112f, 1f, 5.2f, 6.8f, 3, 1.5f, GiantLandingKit.GirthHouse, "the harbour watch's house", CottageTrade.Labourer, Standing.Middle),
         (NapeName, 18f, -1f, 5.4f, 7f, 3, 1.3f, GiantLandingKit.GirthHouse, "the pearl seller's house", CottageTrade.Labourer, Standing.High),
-        (NapeName, 34f, -1f, 5f, 6.6f, 0, 1.3f, GiantLandingKit.GirthHouse, "the well-keeper's house", CottageTrade.Labourer, Standing.Middle),
+        (NapeName, 34f, -1f, 5f, 6.6f, 0, 1.3f, GiantLandingKit.GirthHouse, "the blowhole cook's house", CottageTrade.Labourer, Standing.Middle),
         (SpineName, 34f, -1f, 5.6f, 7.2f, 1, 1.3f, GiantLandingKit.GirthHouse, "the scale seller's house", CottageTrade.Labourer, Standing.High),
-        (SpineName, 80.5f, -1f, 5.4f, 7f, 2, 1.3f, GiantLandingKit.GirthHouse, "the elder's house", CottageTrade.Labourer, Standing.High),
+        (SpineName, 80.5f, -1f, 5.4f, 7f, 2, 1.3f, GiantLandingKit.GirthHouse, "the breath-counter's house", CottageTrade.Labourer, Standing.High),
         (FoldName, 15f, -1f, 4.2f, 5.4f, 0, 0.9f, GiantLandingKit.FlankHut, "the barnacle breaker's hut", CottageTrade.Fisher, Standing.Low),
         (FoldName, 20.6f, 1f, 4f, 5.2f, 0, 0.9f, GiantLandingKit.FlankHut, "the ferry boy's hut", CottageTrade.Fisher, Standing.Low),
         (FoldName, 28f, -1f, 4.4f, 5.4f, 0, 0.9f, GiantLandingKit.FlankHut, "the widow's hut", CottageTrade.Labourer, Standing.Low),
@@ -330,6 +362,29 @@ public static class GiantLanding
             }
         foreach (var (x, z, turn) in new[] { (283.5f, 138f, 80f), (287.6f, 138.4f, 95f) }) p.stalls.Add((V(x, z), turn));
     }
+
+    static readonly (GiantUse use, string name, float x, float z, float reach)[] PlacesLaid =
+    {
+        (GiantUse.Water, "the Fold's skins", 246.4f, 233.2f, 1.6f), (GiantUse.Water, "the Arm's skins", 268f, 192.4f, 1.6f), (GiantUse.Water, "the Palm's skins", 276.4f, 148.6f, 1.6f),
+        (GiantUse.Water, "the near rain scale", 274.6f, 303.6f, 1.6f), (GiantUse.Water, "the middle rain scale", 306.4f, 304f, 1.6f), (GiantUse.Water, "the far rain scale", 348f, 304.6f, 1.6f), (GiantUse.Water, "the Lap's rain scale", 304.6f, 261.2f, 1.5f), (GiantUse.Water, "the low rain scale", 304.6f, 228.4f, 1.4f), (GiantUse.Water, "the ledge rain scale", 336.8f, 253f, 1.5f),
+        (GiantUse.Washing, "the low washing scale", 326f, 227.6f, 2f), (GiantUse.Washing, "the nape washing scale", 229.6f, 277f, 2f),
+        (GiantUse.Green, "the Lap", 299f, 256f, 6f), (GiantUse.Green, "the Slide", 255f, 252f, 6f), (GiantUse.Green, "the Wrist green", 295.6f, 162f, 6f), (GiantUse.Green, "the Far green", 343f, 264.4f, 6f),
+        (GiantUse.Square, "the Palm", 286f, 144f, 6.5f), (GiantUse.Square, "the Shoulder", 266f, 262f, 6f), (GiantUse.Square, "the forecourt", 153.5f, 266f, 6f), (GiantUse.Square, "the Drum", 310f, 300f, 5f),
+        (GiantUse.Work, "the rope walk", 260f, 317f, 2f), (GiantUse.Work, "the scale yard", 321f, 243f, 5f), (GiantUse.Work, "the boat yard", 302f, 125f, 4f), (GiantUse.Work, "the fish landing", 277.6f, 136.4f, 4f),
+        (GiantUse.Garden, "the middle weed beds", 321.4f, 288f, 3f), (GiantUse.Garden, "the shoulder weed beds", 255f, 283.4f, 3f), (GiantUse.Garden, "the far weed beds", 344f, 294f, 3f), (GiantUse.Garden, "the ledge weed beds", 321f, 263.4f, 3f),
+        (GiantUse.Watch, "the Watch", 118f, 257f, 2f), (GiantUse.Watch, "the back's watch", 371f, 305.6f, 2f), (GiantUse.Gate, "the Last Knot", 363f, 301f, 3f),
+    };
+
+    static readonly Vector2[] skinLine = { V(207f, 286f), V(219f, 262f), V(231f, 243f), V(243.6f, 232.4f), V(254f, 216f), V(258f, 206f), V(265.8f, 192.4f), V(258.4f, 180f), V(262.4f, 166f), V(264.4f, 150.4f), V(275.6f, 147f) };
+
+    static void Places(GiantLandingPlan p)
+    {
+        p.places.Add(new GiantPlace(GiantUse.Water, "the blowhole well", p.Market, 5f));
+        foreach (var (use, name, x, z, reach) in PlacesLaid) p.places.Add(new GiantPlace(use, name, V(x, z), reach));
+        p.pipe = skinLine;
+    }
+
+    public static string QuarterOf(Vector2 p) => p.x < 176f ? "the brow" : p.y < 206f ? "the hand" : p.x < 244f || p.x < 264f && p.y < 262f ? "the nape and the Fold" : p.x < 300f ? "the near girths" : "the far girths";
 
     static void Boats(GiantLandingPlan p)
     {

@@ -184,7 +184,7 @@ public static class GiantLandingKit
 
     static void House(KitRecipe r, SettlementBuilding h, Func<Vector2, float> ground)
     {
-        var g = new Grown(r);
+        var g = new Grown(r) { thrifty = true };
         int form = Form(h);
         float inset = form == 3 ? 0.55f : 0f, half = h.wide * 0.5f - 0.12f - inset * 0.5f, cx = h.wide * 0.5f + (form == 3 ? -inset * 0.5f : 0f);
         var f = new ShellForm { at = new Vector3(cx, 0f, 0f), half = half, eaves = h.eaves + 0.15f * U(h.seed, 1, 8811), rise = h.rise + 0.35f * U(h.seed, 2, 8811), front = 0.75f, back = h.deep - 0.05f, lip = 0.75f + 0.45f * U(h.seed, 3, 8811), droop = 0.42f + 0.16f * U(h.seed, 4, 8811), close = 0.88f, number = Mathf.Abs(h.seed) % 1000, bands = (form & 1) == 1 ? 2 : 1, rows = 11, across = 11, crest = (form & 2) == 2, patched = h.household.standing == Standing.Middle };
@@ -232,7 +232,7 @@ public static class GiantLandingKit
 
     static void Hut(KitRecipe r, SettlementBuilding h, Func<Vector2, float> ground)
     {
-        var g = new Grown(r);
+        var g = new Grown(r) { thrifty = true };
         float x0 = 0.2f, x1 = h.wide - 0.2f, high = 2.75f, low = 1.55f, z0 = 1f, z1 = h.deep - 0.35f;
         float cx = h.wide * 0.5f;
         float Roof(float z) => Mathf.Lerp(high, low, Mathf.InverseLerp(0.25f, h.deep, z));
@@ -309,7 +309,7 @@ public static class GiantLandingKit
 
     static void InnOf(KitRecipe r, SettlementBuilding h, Func<Vector2, float> ground)
     {
-        var g = new Grown(r);
+        var g = new Grown(r) { thrifty = true };
         float cx = h.wide * 0.5f, half = cx - 0.15f, porch = 2.6f;
         var f = new ShellForm { at = new Vector3(cx, 0f, 0f), half = half, eaves = h.eaves, rise = h.rise, front = porch - 0.6f, back = h.deep - 0.05f, lip = 1.2f, droop = 0.4f, close = 0.86f, number = 77, bands = 3, rows = 15, across = 13, crest = true };
         Raft(r, g, h, ground, 0.3f, h.wide - 0.3f, 0f, h.deep - 0.9f);
@@ -345,7 +345,7 @@ public static class GiantLandingKit
 
     static void Tent(KitRecipe r, SettlementBuilding h, Func<Vector2, float> ground)
     {
-        var g = new Grown(r);
+        var g = new Grown(r) { thrifty = true };
         float cx = h.wide * 0.5f, ridge = h.eaves + h.rise, z0 = 0.9f, z1 = h.deep - 0.5f;
         const int frames = 6;
         Raft(r, g, h, ground, 0.6f, h.wide - 0.6f, 0f, h.deep - 0.3f, 0.3f);
@@ -403,7 +403,7 @@ public static class GiantLandingKit
 
     static void Well(KitRecipe r, SettlementBuilding h, Func<Vector2, float> ground)
     {
-        var g = new Grown(r);
+        var g = new Grown(r) { thrifty = true };
         var mid = new Vector3(h.wide * 0.5f, 0f, h.deep * 0.5f);
         Vector3 On(float a, float reach, float up) => mid + new Vector3(Mathf.Cos(a) * reach, up, Mathf.Sin(a) * reach);
         float Low(float a, float reach) => ground(new Vector2(mid.x + Mathf.Cos(a) * reach, mid.z + Mathf.Sin(a) * reach));
@@ -463,7 +463,7 @@ public static class GiantLandingKit
 
     static void Brow(KitRecipe r, SettlementBuilding h, Func<Vector2, float> ground)
     {
-        var g = new Grown(r);
+        var g = new Grown(r) { thrifty = true };
         float cx = h.wide * 0.5f, half = cx - 0.55f, wall = 3f, back = h.deep - 1f;
         var f = new ShellForm { at = new Vector3(cx, 0f, 0f), half = half, eaves = h.eaves, rise = h.rise, front = 1.2f, back = h.deep - 0.1f, lip = 1.9f, droop = 0.3f, close = 0.8f, number = 41, bands = 7, rows = 35, across = 17, crest = true };
         GiantGrowth.Shell(g, f);

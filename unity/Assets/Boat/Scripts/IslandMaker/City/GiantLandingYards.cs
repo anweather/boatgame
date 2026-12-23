@@ -56,7 +56,7 @@ public static class GiantLandingYards
         }
     }
 
-    static Func<float, float, float> Ground(Func<Vector2, float> height, Vector2 at, float turn)
+    public static Func<float, float, float> Ground(Func<Vector2, float> height, Vector2 at, float turn)
     {
         var by = Quaternion.Euler(0f, turn, 0f);
         float up = height(at);
@@ -67,7 +67,7 @@ public static class GiantLandingYards
         };
     }
 
-    static void Post(Grown g, Func<float, float, float> low, float x, float z, float high, int number, float round = 0.055f)
+    public static void Post(Grown g, Func<float, float, float> low, float x, float z, float high, int number, float round = 0.055f)
     {
         float y = low(x, z);
         GiantGrowth.Pole(g, new Vector3(x, y, z), new Vector3(x, high, z), round, number);
@@ -77,7 +77,7 @@ public static class GiantLandingYards
     static KitRecipe Curing(int seed, float half, Func<float, float, float> low)
     {
         var r = Recipe("a curing rack", seed);
-        var g = new Grown(r);
+        var g = new Grown(r) { thrifty = true };
         float high = Mathf.Max(low(-half, 0f), low(half, 0f)) + 2f;
         foreach (float x in new[] { -half, half })
             foreach (float z in new[] { -0.45f, 0.45f })
@@ -103,7 +103,7 @@ public static class GiantLandingYards
     static KitRecipe Drying(int seed, float half, Func<float, float, float> low, bool fish)
     {
         var r = Recipe(fish ? "a fish line" : "a weed line", seed);
-        var g = new Grown(r);
+        var g = new Grown(r) { thrifty = true };
         float high = Mathf.Max(low(-half, 0f), low(half, 0f)) + 2.05f;
         foreach (float x in new[] { -half, half }) Post(g, low, x, 0f, high + 0.25f, seed + (int)x, 0.06f);
         Vector3 At(float t) => new(Mathf.Lerp(-half, half, t), high - 0.5f * t * (1f - t), 0f);
@@ -121,7 +121,7 @@ public static class GiantLandingYards
     static KitRecipe Washing(int seed, float half, Func<float, float, float> low)
     {
         var r = Recipe("a washing line", seed);
-        var g = new Grown(r);
+        var g = new Grown(r) { thrifty = true };
         float high = Mathf.Max(low(-half, 0f), low(half, 0f)) + 2.1f;
         foreach (float x in new[] { -half, half }) Post(g, low, x, 0f, high + 0.2f, seed + (int)x, 0.055f);
         Vector3 At(float t) => new(Mathf.Lerp(-half, half, t), high - 0.6f * t * (1f - t), 0f);
@@ -131,7 +131,7 @@ public static class GiantLandingYards
         return r;
     }
 
-    static void Tripod(Grown g, Func<float, float, float> low, float reach, float high, int seed)
+    public static void Tripod(Grown g, Func<float, float, float> low, float reach, float high, int seed)
     {
         for (int k = 0; k < 3; k++)
         {
@@ -193,7 +193,7 @@ public static class GiantLandingYards
     static KitRecipe Hammock(int seed, Func<float, float, float> low)
     {
         var r = Recipe("a hammock", seed);
-        var g = new Grown(r);
+        var g = new Grown(r) { thrifty = true };
         foreach (float x in new[] { -1.5f, 1.5f }) Post(g, low, x, 0f, 1.75f, seed + (int)x, 0.07f);
         g.Leaf(12, 4, (i, j) =>
         {
@@ -206,7 +206,7 @@ public static class GiantLandingYards
     static KitRecipe Goat(int seed, Func<float, float, float> low, bool lying)
     {
         var r = Recipe("a back goat", seed);
-        var g = new Grown(r);
+        var g = new Grown(r) { thrifty = true };
         float up = low(0f, 0f) + (lying ? 0.28f : 0.62f);
         string coat = seed % 3 == 0 ? CityLooks.HidePale : seed % 3 == 1 ? CityLooks.Bleached : CityLooks.OldLog;
         g.Tube(new[] { new Vector3(-0.5f, up + 0.06f, 0f), new Vector3(-0.28f, up, 0f), new Vector3(0.12f, up - 0.03f, 0f), new Vector3(0.42f, up + 0.07f, 0f), new Vector3(0.55f, up + 0.22f, 0f) }, t => 0.23f * Mathf.Pow(Mathf.Sin(Mathf.PI * (0.12f + 0.74f * t)), 0.55f), 10, (_, _) => coat, (a, t) => 1f + 0.05f * CapGrowth.Wave(a + 9f * t, seed, 4, 9));
@@ -228,7 +228,7 @@ public static class GiantLandingYards
     static KitRecipe Hurdle(int seed, float length, Func<float, float, float> low)
     {
         var r = Recipe("a goat hurdle", seed);
-        var g = new Grown(r);
+        var g = new Grown(r) { thrifty = true };
         foreach (float x in new[] { -length * 0.5f, length * 0.5f }) Post(g, low, x, 0f, low(x, 0f) + 1.2f, seed + (int)x);
         GiantGrowth.Woven(g, (u, v) => new Vector3((u - 0.5f) * length, Mathf.Lerp(low(-length * 0.5f, 0f), low(length * 0.5f, 0f), u) + 0.16f + 0.85f * v, 0f), 14, 8, 0.03f, CityLooks.OldWeed, WornThicket);
         return r;
@@ -237,14 +237,14 @@ public static class GiantLandingYards
     static KitRecipe Drummed(int seed)
     {
         var r = Recipe("a turning drum", seed);
-        GiantLandingKit.Drum(new Grown(r), Vector3.zero, 1.05f);
+        GiantLandingKit.Drum(new Grown(r) { thrifty = true }, Vector3.zero, 1.05f);
         return r;
     }
 
-    static KitRecipe Swing(Func<float, float, float> low)
+    public static KitRecipe Swing(int seed, Func<float, float, float> low)
     {
-        var r = Recipe("the Lap's swing", 61);
-        var g = new Grown(r);
+        var r = Recipe("a play thing: swing", seed);
+        var g = new Grown(r) { thrifty = true };
         Tripod(g, low, 1.5f, 3.3f, 1);
         foreach (float s in new[] { -0.28f, 0.28f }) CapGrowth.Rope(g, Vector3.up * 3.2f, new Vector3(s, 0.6f, 0.1f), 0f, 0.035f, 2, CityLooks.GreatRope);
         r.Box(Thicket, new Vector3(-0.36f, 0.55f, -0.08f), new Vector3(0.36f, 0.6f, 0.26f));
@@ -252,10 +252,10 @@ public static class GiantLandingYards
         return r;
     }
 
-    static KitRecipe Bouncing(Func<float, float, float> low)
+    public static KitRecipe Bouncing(int seed, Func<float, float, float> low)
     {
-        var r = Recipe("the Lap's bouncing net", 62);
-        var g = new Grown(r);
+        var r = Recipe("a play thing: net", seed);
+        var g = new Grown(r) { thrifty = true };
         float high = 0f;
         foreach (float x in new[] { -1.9f, 1.9f }) foreach (float z in new[] { -1.6f, 1.6f }) high = Mathf.Max(high, low(x, z));
         high += 0.75f;
@@ -269,7 +269,7 @@ public static class GiantLandingYards
 
     static readonly (float x, float z, float turn, float half)[] Racks =
     {
-        (318f, 239.6f, 4f, 2.2f), (324.6f, 239f, 176f, 2.2f), (341f, 243f, 6f, 2.4f), (346.6f, 249f, 10f, 2.2f), (277f, 246.4f, 8f, 1.8f), (300.4f, 133f, 74f, 2f), (306.6f, 134f, 80f, 2f), (321f, 262.6f, 0f, 1.7f),
+        (318f, 239.6f, 4f, 2.2f), (324.6f, 239f, 176f, 2.2f), (339.6f, 243f, 6f, 2.4f), (346.6f, 249f, 10f, 2.2f), (277f, 246.4f, 8f, 1.8f), (300.4f, 133f, 74f, 2f), (306.6f, 134f, 80f, 2f), (321f, 262.6f, 0f, 1.7f),
     };
 
     static readonly (float x, float z, float turn, float half, int what)[] Lines =
@@ -288,8 +288,6 @@ public static class GiantLandingYards
                 if (p.Off(at + way * d) < 0.25f || p.OffWalls(at + way * d) < 0.3f || p.OffRopes(at + way * d) < 0.1f) return false;
             return true;
         }
-        var lap = GiantLandingGround.Lap;
-        foreach (var (at, turn, room, made) in new (Vector2, float, float, Func<Func<float, float, float>, KitRecipe>)[] { (lap + new Vector2(-3.4f, 3.6f), 20f, 1f, Swing), (lap + new Vector2(3.4f, -4f), 10f, 1.4f, Bouncing) }) lay(made(Ground(height, at, turn)), at, turn, room);
         foreach (var (x, z, turn, half) in Racks)
         {
             var at = new Vector2(x, z);
@@ -317,7 +315,7 @@ public static class GiantLandingYards
                 lay(Small(what, Mathf.Abs(b.seed + n), Ground(height, at, turn)), at, turn, room);
             }
         }
-        foreach (var (x, z, turn) in new[] { (304.6f, 252f, 30f), (276.6f, 262f, 80f), (249f, 258f, -30f) }) lay(Hammock((int)x, Ground(height, new Vector2(x, z), turn)), new Vector2(x, z), turn, 1f);
+        foreach (var (x, z, turn) in new[] { (304.6f, 252f, 30f), (276.6f, 262f, 80f) }) lay(Hammock((int)x, Ground(height, new Vector2(x, z), turn)), new Vector2(x, z), turn, 1f);
         foreach (var (at, turn) in p.stalls)
         {
             var back = new Vector2(Mathf.Cos(turn * Mathf.Deg2Rad), Mathf.Sin(turn * Mathf.Deg2Rad));
@@ -343,7 +341,7 @@ public static class GiantLandingYards
         }
         foreach (var (x, z, turn, lying) in new[]
         {
-            (331f, 316f, 20f, false), (335f, 318f, 200f, true), (334f, 313.6f, 120f, false), (330.6f, 319f, 280f, true), (281f, 240f, 40f, false), (283.4f, 238f, 190f, false), (299.6f, 243.6f, 320f, true), (341.6f, 262f, 80f, false), (343.6f, 264f, 10f, true), (253f, 282.6f, 150f, false), (250f, 285f, 30f, true),
+            (331f, 316f, 20f, false), (335f, 318f, 200f, true), (334f, 313.6f, 120f, false), (330.6f, 319f, 280f, true), (281f, 240f, 40f, false), (283.4f, 238f, 190f, false), (299.6f, 243.6f, 320f, true), (253f, 282.6f, 150f, false), (250f, 285f, 30f, true),
             (225f, 277f, 200f, false), (228f, 305f, 60f, false), (222f, 308f, 350f, true), (290f, 176f, 100f, false), (293f, 179f, 240f, true), (262f, 187f, 60f, false), (173f, 270f, 45f, false),
         }) lay(Goat(n++, Ground(height, new Vector2(x, z), turn), lying), new Vector2(x, z), turn, 0.5f);
     }

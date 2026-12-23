@@ -29,7 +29,7 @@ public static class GiantLandingWorks
 
         public void PutAt(KitRecipe r, Vector3 at, float turn = 0f) => all.Add((r, at, turn));
 
-        public bool Free(Vector2 at, float room) => p.Off(at) > room && p.OffWalls(at) > 0.75f * room && p.OffRopes(at) > 0.6f * room && taken.All(o => Vector2.Distance(o.at, at) > room + o.room) && p.stalls.All(s => Vector2.Distance(s.at, at) > room + 1.1f);
+        public bool Free(Vector2 at, float room) => p.Off(at) > room && p.OffWalls(at) > 0.75f * room && p.OffRopes(at) > 0.6f * room && taken.All(o => Vector2.Distance(o.at, at) > room + o.room) && p.places.All(o => o.use is not (GiantUse.Green or GiantUse.Garden) || Vector2.Distance(o.at, at) > o.reach + 0.3f * room) && p.stalls.All(s => Vector2.Distance(s.at, at) > room + 1.1f);
 
         public bool Lay(KitRecipe r, Vector2 at, float turn, float room)
         {
@@ -53,6 +53,11 @@ public static class GiantLandingWorks
         int n = 0;
         foreach (var (at, turn, up, sails) in p.boats) s.PutAt(Boat(n++, up, sails, height, at), new Vector3(at.x, up ? height(at) + 0.12f : -0.22f, at.y), turn);
         foreach (var (at, turn) in p.stalls) s.Put(Stall(n++, height, at, 90f - turn), at, 90f - turn);
+        GiantLandingTown.Lay(p, height, (r, at, turn, room) =>
+        {
+            s.taken.Add((at, room));
+            s.Put(r, at, turn);
+        }, (r, at, turn) => s.PutAt(r, at, turn));
         Lamps(s);
         Hung(s);
         Garlands(s);
@@ -66,7 +71,7 @@ public static class GiantLandingWorks
         var lid = GiantLandingGround.Lid;
         var mid = lid[lid.Length / 2];
         var r = Recipe("the shut eye", 1);
-        var g = new Grown(r);
+        var g = new Grown(r) { thrifty = true };
         Vector3 Local(Vector2 q, float up) => new(q.x - mid.x, s.height(q) - s.height(mid) + up, q.y - mid.y);
         g.Tube(lid.Select(q => Local(q, 0.15f)).ToArray(), t => 0.2f + 0.62f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.04f + 0.92f * t)), 10, (_, _) => CityLooks.HideDark);
         foreach (float off in new[] { 5.6f, 7.6f })
@@ -83,7 +88,7 @@ public static class GiantLandingWorks
         Fin(s);
         var nose = new Vector2(31.5f, 243f);
         var n = Recipe("the nostril", 2);
-        var ng = new Grown(n);
+        var ng = new Grown(n) { thrifty = true };
         ng.Tube(new[] { new Vector2(34f, 238.5f), new Vector2(30.6f, 240.5f), new Vector2(30f, 244f), new Vector2(32.6f, 247.5f) }.Select(q => new Vector3(q.x - nose.x, s.height(q) - s.height(nose) + 0.05f, q.y - nose.y)).ToArray(), t => 0.25f + 0.7f * Mathf.Sin(Mathf.PI * t), 9, (_, _) => CityLooks.HideDark);
         s.PutAt(n, s.On(nose));
         var spine = GiantLandingGround.Spine;
@@ -92,7 +97,7 @@ public static class GiantLandingWorks
             var at = spine[k];
             if (s.height(at) < 2f || s.p.Off(at) < 1f || s.p.OffWalls(at) < 1.5f) continue;
             var plate = Recipe("a knob of the spine", k);
-            var pg = new Grown(plate);
+            var pg = new Grown(plate) { thrifty = true };
             var way = (spine[k + 1] - spine[k - 1]).normalized;
             float size = Mathf.Lerp(2.6f, 1.2f, k / (float)spine.Length) * (0.8f + 0.5f * U(k, 1, 8901));
             for (int row = 0; row < 2; row++)
@@ -108,7 +113,7 @@ public static class GiantLandingWorks
     static void Ear(Site s, Vector2 root)
     {
         var r = Recipe("the ear", 3);
-        var g = new Grown(r);
+        var g = new Grown(r) { thrifty = true };
         float foot = s.height(root);
         Vector3 On(float u, float v, float proud)
         {
@@ -126,7 +131,7 @@ public static class GiantLandingWorks
     {
         var root = new Vector2(464f, 121f);
         var r = Recipe("the tail's fin", 4);
-        var g = new Grown(r);
+        var g = new Grown(r) { thrifty = true };
         const float bearing = 198f;
         var along = Toward(bearing * Mathf.Deg2Rad);
         var across = new Vector2(-along.y, along.x);
@@ -158,7 +163,7 @@ public static class GiantLandingWorks
                 var mid = CapLanding.At(rope.line, 0.5f * (a + b), out _);
                 var foot = s.On(mid);
                 var r = Recipe("a great rope", n);
-                var g = new Grown(r);
+                var g = new Grown(r) { thrifty = true };
                 int steps = Mathf.Max(3, Mathf.CeilToInt((b - a) / 0.9f));
                 Vector3 On(float d)
                 {
@@ -209,7 +214,7 @@ public static class GiantLandingWorks
                 if (r == null || held > 11)
                 {
                     r = Recipe("a run of rungs", n);
-                    g = new Grown(r);
+                    g = new Grown(r) { thrifty = true };
                     foot = s.On(on);
                     s.PutAt(r, foot);
                     held = 0;
@@ -246,7 +251,7 @@ public static class GiantLandingWorks
                     a += new Vector2(wa.y, -wa.x) * (e * (w.half + 0.22f));
                     b += new Vector2(wb.y, -wb.x) * (e * (w.half + 0.22f));
                     var r = Recipe("a hand line", (int)(d * 7f));
-                    var g = new Grown(r);
+                    var g = new Grown(r) { thrifty = true };
                     var foot = s.On(a);
                     GiantGrowth.Pole(g, Vector3.down * 0.05f, Vector3.up * 1.12f, 0.07f, (int)d);
                     GiantGrowth.Pad(g, Vector3.zero, 0.24f, (int)d);
@@ -277,7 +282,7 @@ public static class GiantLandingWorks
                         var way = (w.line[i] - w.line[i - 1]).normalized;
                         var side = new Vector2(way.y, -way.x);
                         var r = Recipe("boards over a rope", seen.Count);
-                        var g = new Grown(r);
+                        var g = new Grown(r) { thrifty = true };
                         var foot = s.On(on);
                         float high = 2f * rope.round + 0.2f, reach = 0.5f + 2.6f * rope.round, half = Mathf.Min(1.5f, w.half);
                         int boards = Mathf.RoundToInt(2f * reach / 0.17f);
@@ -313,7 +318,7 @@ public static class GiantLandingWorks
             if (b.kit == GiantLandingKit.WellHouse) continue;
             bool great = b.kit is GiantLandingKit.BrowHouse or GiantLandingKit.Store;
             var r = Recipe("a house's lashings", b.seed);
-            var g = new Grown(r);
+            var g = new Grown(r) { thrifty = true };
             var foot = new Vector3(b.at.x, b.floor, b.at.y);
             foreach (float x in new[] { -1f, 1f })
                 foreach (float z in new[] { 1f, -1f })
@@ -376,7 +381,7 @@ public static class GiantLandingWorks
     static void Quay(Site s)
     {
         var r = Recipe("the pontoon", 91);
-        var g = new Grown(r);
+        var g = new Grown(r) { thrifty = true };
         const float top = GiantLanding.DeckHigh, half = 2.5f;
         float end = GiantLanding.QuayFoot.y - GiantLanding.QuayHead.y;
         void Deck(float x0, float x1, float z0, float z1)
@@ -423,7 +428,7 @@ public static class GiantLandingWorks
         s.PutAt(r, new Vector3(GiantLanding.QuayHead.x, 0f, GiantLanding.QuayHead.y));
         foreach (var (x, z) in new[] { (-2.05f, 20f), (2.05f, 33f), (-2.05f, 46f), (2.05f, 58f), (-2.05f, 63f) }) s.PutAt(Crook((int)z, 0f), new Vector3(GiantLanding.QuayHead.x + x, top, GiantLanding.QuayHead.y + z), x > 0f ? 180f : 0f);
         var gang = Recipe("the gangway", 92);
-        var b = new Grown(gang);
+        var b = new Grown(gang) { thrifty = true };
         float far = GiantLanding.GangwayFoot.x + 1.2f - GiantLanding.QuayFoot.x - half, land = s.height(GiantLanding.GangwayFoot + new Vector2(1.2f, 0f)) + 0.14f;
         Vector3 G(float t, float z) => new(half - 0.4f + (far + 0.4f) * t, Mathf.Lerp(top + 0.02f, land, t) + 0.35f * Mathf.Sin(Mathf.PI * t), z);
         int logs = Mathf.RoundToInt(far / 0.24f);
@@ -445,7 +450,7 @@ public static class GiantLandingWorks
     static KitRecipe Boat(int number, bool up, bool sails, Func<Vector2, float> height, Vector2 at)
     {
         var r = Recipe(sails ? "a two-scale boat" : "a scale boat", 300 + number);
-        var g = new Grown(r);
+        var g = new Grown(r) { thrifty = true };
         float across = sails ? 1.15f : 0.85f + 0.15f * U(number, 1, 8931), along = sails ? 4.1f : 2.2f + 0.6f * U(number, 2, 8931), deep = sails ? 0.95f : 0.72f;
         bool over = up && number % 2 == 0;
         if (over)
@@ -492,7 +497,7 @@ public static class GiantLandingWorks
     static KitRecipe Stall(int number, Func<Vector2, float> height, Vector2 at, float turn)
     {
         var r = Recipe("a hung stall", 500 + number);
-        var g = new Grown(r);
+        var g = new Grown(r) { thrifty = true };
         var by = Quaternion.Euler(0f, turn, 0f);
         float up = height(at);
         float Low(float x, float z)
@@ -568,7 +573,7 @@ public static class GiantLandingWorks
     static KitRecipe Crook(int number, float lean)
     {
         var r = Recipe("a pearl lamp", 700 + number);
-        var g = new Grown(r);
+        var g = new Grown(r) { thrifty = true };
         float high = 2.75f + 0.35f * U(number, 1, 8941);
         g.Tube(new[] { new Vector3(0f, -0.05f, 0f), new Vector3(-0.08f, high * 0.45f, 0f), new Vector3(0.02f, high * 0.85f, 0f), new Vector3(0.3f, high, 0f), new Vector3(0.62f, high - 0.05f, 0f), new Vector3(0.74f, high - 0.24f, 0f) }, t => 0.075f - 0.035f * t, 7, (_, j) => j % 3 == 0 ? WornThicket : Thicket);
         GiantGrowth.Pad(g, Vector3.zero, 0.3f, number);
@@ -584,7 +589,7 @@ public static class GiantLandingWorks
         var set = new List<Vector2>();
         foreach (var w in s.p.ways)
         {
-            float every = w.kind switch { GiantWay.Arm => 12f, GiantWay.Girth => 14f, GiantWay.Spine => 15f, GiantWay.Nape => 12f, GiantWay.Climb => 13f, GiantWay.Ledge => 17f, GiantWay.Fold => 14f, GiantWay.Hand => 16f, _ => 0f };
+            float every = w.kind switch { GiantWay.Arm => 12f, GiantWay.Girth => 16f, GiantWay.Spine => 12f, GiantWay.Nape => 12f, GiantWay.Climb => 11f, GiantWay.Ledge => 17f, GiantWay.Fold => 14f, GiantWay.Hand => 16f, _ => 0f };
             if (every <= 0f) continue;
             float length = CapLanding.LengthOf(w.line);
             for (float d = every * 0.45f; d < length; d += every, n++)
@@ -593,8 +598,8 @@ public static class GiantLandingWorks
                     var on = CapLanding.At(w.line, d, out var way);
                     var out_ = new Vector2(way.y, -way.x) * side;
                     var at = on + out_ * (w.half + (w.kind is GiantWay.Arm or GiantWay.Girth ? 1.1f : 0.75f));
-                    if (s.p.Off(at) < 0.3f || s.p.OffWalls(at) < 0.3f || s.p.OffRopes(at) < 0.12f || set.Any(o => Vector2.Distance(o, at) < 7f) || s.p.stalls.Any(o => Vector2.Distance(o.at, at) < 1.7f)) continue;
-                    s.Put(Crook(n, 0f), at, Mathf.Atan2(out_.y, -out_.x) * Mathf.Rad2Deg);
+                    if (s.p.Off(at) < 0.3f || s.p.OffWalls(at) < 0.3f || s.p.OffRopes(at) < 0.12f || set.Any(o => Vector2.Distance(o, at) < 6.5f) || s.p.stalls.Any(o => Vector2.Distance(o.at, at) < 1.7f)) continue;
+                    s.Put(GiantTown.Main(w) ? GiantLandingTown.StreetLamp(n) : Crook(n, 0f), at, Mathf.Atan2(out_.y, -out_.x) * Mathf.Rad2Deg);
                     s.taken.Add((at, 0.3f));
                     set.Add(at);
                     break;
@@ -613,7 +618,7 @@ public static class GiantLandingWorks
             var post = mid + Toward(a) * 13.7f;
             for (int step = 1; step < 8 && (s.p.Off(post) < 0.35f || s.p.stalls.Any(o => Vector2.Distance(o.at, post) < 1.5f)); step++) post = mid + Toward(a + 0.07f * (step % 2 == 0 ? step : -step)) * 13.7f;
             var r = Recipe("a garland over the market", 1500 + k);
-            var g = new Grown(r);
+            var g = new Grown(r) { thrifty = true };
             var foot = s.On(post);
             GiantGrowth.Pole(g, Vector3.zero, Vector3.up * 3.5f, 0.09f, k);
             GiantGrowth.Pad(g, Vector3.zero, 0.34f, k);
@@ -645,7 +650,7 @@ public static class GiantLandingWorks
             var side = new Vector2(way.y, -way.x);
             Vector2 a = on + side * (4.4f + 0.8f * U(n, 1, 8951)), b = on - side * (4.4f + 0.8f * U(n, 2, 8951)) + way * (1.4f * (U(n, 3, 8951) - 0.5f));
             var r = Recipe("a line over the Fold", 1200 + n);
-            var g = new Grown(r);
+            var g = new Grown(r) { thrifty = true };
             var foot = s.On(on);
             float up = Mathf.Max(s.height(a), s.height(b)) - foot.y + 1.9f;
             up = Mathf.Max(up, 3.5f);
