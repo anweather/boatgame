@@ -1,0 +1,239 @@
+// A made island and what is before each eye on it, written for bench.mjs.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using UnityEngine;
+
+public static class Scene
+{
+    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+
+    public static void Write(string folder, int seed, PlacedIsland placed, string[] asked, View view, bool plants)
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var source = MadeIslands.Use();
+        source.Only = placed.key;
+        var into = new List<IslandPlan>();
+        source.In(seed, placed.i, placed.j, into);
+        var plan = into[0];
+        var sites = source.SitesOf(seed, placed.key);
+        var ground = (MadeGround)plan.made;
+        var island = new RaisedIsland(plan, seed);
+        foreach (var step in RaisingStep.ByMake) step.Make(island);
+        double made = clock.Elapsed.TotalSeconds;
+        var growth = IslandGrowth.For(ground.shape, sites, seed, GroundLayers.WeatherFrom(seed), ground);
+        var stands = Stands.Today(island);
+        var json = new StringBuilder("{");
+        void Field(string name, string value) => json.Append(json.Length > 1 ? "," : "").Append('"').Append(name).Append("\":").Append(value);
+        string N(params float[] v) => "[" + string.Join(",", v.Select(x => x.ToString("G9", Inv))) + "]";
+
+        int n = island.n;
+        var corners = new List<float>(n * n * 22);
+        for (int k = 0; k < n * n; k++) Corner(corners, island.verts[k], island.normals[k], island.colors[k], island.looks[k], island.overs[k], Vector4.zero);
+        var tris = new List<int>(island.Of<GroundStep.Made>().tris);
+        Shadeless(corners, tris, island.Of<RocksStep.Made>().cut?.Select(c => (c.verts, c.normals, c.colors, c.looks, c.lichens, c.tris)), out int rocks);
+        int stonesFrom = tris.Count;
+        Shadeless(corners, tris, island.Of<PathStonesStep.Made>().pieces?.Select(c => (c.verts, c.normals, c.colors, (Vector4[])null, (Vector4[])null, c.tris)), out int stones);
+        Bytes.Write(Path.Combine(folder, "ground.bin"), corners);
+        Bytes.Write(Path.Combine(folder, "ground-tris.bin"), tris);
+        Field("groundCount", stonesFrom.ToString());
+        Field("stonesCount", (tris.Count - stonesFrom).ToString());
+        Field("rocks", rocks.ToString());
+
+        var maps = new List<string>();
+        void Map(string name, int w, int h, byte[] cells, int channels, string filter = "linear")
+        {
+            var v = new float[w * h * 4];
+            for (int i = 0; i < w * h; i++)
+                for (int c = 0; c < channels; c++) v[i * 4 + c] = cells[i * channels + c] / 255f;
+            Bytes.Write(Path.Combine(folder, name + ".map"), v);
+            maps.Add($"{{\"name\":\"{name}\",\"width\":{w},\"height\":{h},\"filter\":\"{filter}\"}}");
+        }
+        var globals = new List<string>();
+        void Global(string name, params float[] v) => globals.Add($"\"{name}\":{N(v)}");
+        void Paint(string name, Color c)
+        {
+            var l = c.linear;
+            Global(name, l.r, l.g, l.b, 1f);
+        }
+        void Plain(string name, Color c) => Global(name, c.r, c.g, c.b, c.a);
+        var layers = island.layers;
+        Map("_GroundLayers", layers.width, layers.height, layers.rgba, 4);
+        Global("_GroundLayersRect", layers.corner.x, layers.corner.y, layers.Per.x, layers.Per.y);
+        if (island.shade != null)
+        {
+            Map("_PalmShade", island.shade.width, island.shade.height, island.shade.rg, 2);
+            Global("_PalmShadeRect", island.shade.corner.x, island.shade.corner.y, island.shade.Per.x, island.shade.Per.y);
+        }
+        var path = island.Of<GroundLookStep.Made>().pathNear;
+        if (path != null)
+        {
+            Map("_PathNear", path.wide, path.deep, path.cells, 4);
+            Global("_PathNearRect", path.Rect.x, path.Rect.y, path.Rect.z, path.Rect.w);
+            Map("_PathKinds", PathNear.Kinds, PathEarthLook.Rows, PathEarthLook.Bytes(), 4, "nearest");
+            Global("_PathFarLook", PathFar.From, PathFar.Till, PathFar.Over, PathFar.Soft);
+        }
+        var p = GroundPalette.Of(plan.made);
+        foreach (var (name, c) in new[] { ("_Sand", p.sand), ("_Grass", p.grass), ("_Lush", p.lush), ("_Dry", p.dry), ("_Earth", p.earth), ("_Rock", p.rock), ("_Worn", p.worn), ("_Litter", p.litter) }) Paint(name, c);
+        Paint("_Reef", new Color(0.42f, 0.33f, 0.24f));
+        Global("_Wet", p.wet);
+        Global("_Columns", p.columns);
+        Global("_LitterShare", p.litterShare);
+        Global("_GrassLook", p.grassTall, p.grassCover, 0f, 0f);
+        var lichen = FloraPalette.Of(FloraKind.Lichen);
+        Plain("_Lichen", lichen.mid);
+        Plain("_LichenPale", lichen.sunlit);
+        Plain("_LichenBright", lichen.Form(0f));
+        var grown = GrownGroundLook.Of(plan);
+        Global("_GrownLook", grown.x, grown.y, grown.z, grown.w);
+        Global("_MadeLook", 1f);
+        var sway = SwayPlan.At(view.clock, view.wind);
+        Global("_SwayBend", sway.Bend.x, sway.Bend.y, sway.Bend.z, 0f);
+        Global("_SwayFlap", sway.Flap.x, sway.Flap.y, 0f, 0f);
+        Global("_SwayPhase", sway.Phases.x, sway.Phases.y, sway.Phases.z, sway.Phases.w);
+        var flash = PlantStand.FlashOf(sway);
+        Global("_LeafFlash", flash.x, flash.y, 0f, 0f);
+        var (b0, b1, b2, b3) = GrassPlan.Bands(view.clock);
+        Global("_GrassBands", b0, b1, b2, b3);
+        Global("_GrassSway", GrassPlan.Flutter(view.clock), GrassPlan.Tall, GrassPlan.FadeFrom, GrassPlan.Reach);
+        var from = GroundLayers.WeatherFrom(seed);
+        Global("_SeaWind", -from.x, -from.y, 0f, view.wind);
+
+        var shapes = new List<string>();
+        foreach (var (stand, s) in stands.Select((x, i) => (x, i)))
+            for (int l = 0; l < stand.levels.Count; l++)
+            {
+                var shape = stand.levels[l].shape;
+                var v = new List<float>(shape.verts.Count * 18);
+                var unders = shape.Unders();
+                for (int i = 0; i < shape.verts.Count; i++)
+                {
+                    Vector3 a = shape.verts[i], b = shape.normals[i];
+                    Color c = shape.colors[i], u = unders[i];
+                    var w = i < shape.sway.Count ? shape.sway[i] : Vector4.zero;
+                    v.AddRange(new[] { a.x, a.y, a.z, b.x, b.y, b.z, c.r, c.g, c.b, Mathf.Min(c.a, PlantStand.Glossiest), u.r, u.g, u.b, 0f, w.x, w.y, w.z, w.w });
+                }
+                Bytes.Write(Path.Combine(folder, $"shape-{s}-{l}.bin"), v);
+                Bytes.Write(Path.Combine(folder, $"shape-{s}-{l}-tris.bin"), shape.tris);
+                shapes.Add($"{{\"id\":\"{s}-{l}\",\"name\":\"{stand.name}\",\"tris\":{shape.tris.Count},\"tint\":{N(stand.tint.x, stand.tint.y, stand.tint.z, stand.tint.w)},\"undersides\":{stand.undersides.ToString(Inv)},\"foot\":{stand.foot.ToString(Inv)},\"shadow\":{(stand.shadow ? "true" : "false")}}}");
+            }
+
+        var eyes = new Eyes(plan, growth, island, stands);
+        var seen = new List<string>();
+        foreach (var name in asked)
+        {
+            var (eye, at) = eyes.Of(name);
+            string id = "eye" + seen.Count;
+            var forward = (at - eye).normalized;
+            float half = Mathf.Atan(Mathf.Tan(view.fov * 0.5f * Mathf.Deg2Rad) * Mathf.Sqrt(1f + view.aspect * view.aspect));
+            float cos = Mathf.Cos(half);
+            var drawn = new List<string>();
+            var triangles = new float[3];
+            for (int s = 0; s < stands.Count; s++)
+            {
+                var stand = stands[s];
+                var lists = stand.levels.Select(_ => new List<Matrix4x4>()).ToArray();
+                float size = 0f;
+                foreach (var v in stand.levels[0].shape.verts) size = Mathf.Max(size, v.magnitude);
+                foreach (var m in stand.places)
+                {
+                    var foot = new Vector3(m.m03, m.m13, m.m23);
+                    float big = size * Mathf.Max(new Vector3(m.m00, m.m10, m.m20).magnitude, Mathf.Max(new Vector3(m.m01, m.m11, m.m21).magnitude, new Vector3(m.m02, m.m12, m.m22).magnitude));
+                    var off = foot - eye;
+                    float away = off.magnitude;
+                    if (away > 70f + big || !stand.shadow && away > big + 2f)
+                    {
+                        float angle = Mathf.Acos(Mathf.Clamp(Vector3.Dot(off / away, forward), -1f, 1f));
+                        if (angle - Mathf.Asin(Mathf.Clamp01(big / away)) > half) continue;
+                    }
+                    int l = stand.levels.FindIndex(x => away < x.to);
+                    if (l < 0) continue;
+                    var place = m;
+                    place.m30 = place.m31 = 0f;
+                    lists[l].Add(place);
+                    triangles[away < 30f ? 0 : away < 300f ? 1 : 2] += stand.levels[l].shape.Tris;
+                }
+                for (int l = 0; l < lists.Length; l++)
+                {
+                    if (lists[l].Count == 0) continue;
+                    Bytes.Write(Path.Combine(folder, $"{id}-{s}-{l}.places"), lists[l]);
+                    drawn.Add($"{{\"shape\":\"{s}-{l}\",\"count\":{lists[l].Count}}}");
+                }
+            }
+            var patch = GrassPlan.Near(plan, island.heights, island.colorBytes, n, island.step, plan.centre + new Vector2(eye.x, eye.z), GrassPlan.Reach + 2f);
+            var blades = new List<float>();
+            for (int k = 0; k < patch.verts.Length; k++)
+            {
+                Vector3 a = patch.verts[k], b = patch.normals[k];
+                Color c = patch.colors[k];
+                var m = patch.looks[k];
+                blades.AddRange(new[] { a.x, a.y, a.z, b.x, b.y, b.z, c.r, c.g, c.b, c.a, m.x, m.y, m.z, m.w });
+            }
+            Bytes.Write(Path.Combine(folder, id + "-grass.bin"), blades);
+            Bytes.Write(Path.Combine(folder, id + "-grass-tris.bin"), patch.tris);
+            int sea = Sea(folder, id, plan, eye);
+            seen.Add($"{{\"name\":\"{name}\",\"id\":\"{id}\",\"eye\":{N(eye.x, eye.y, eye.z)},\"at\":{N(at.x, at.y, at.z)},\"grass\":{patch.tris.Length},\"sea\":{sea},\"triangles\":{N(triangles)},\"drawn\":[{string.Join(",", drawn)}]}}");
+        }
+        Field("biome", $"\"{ground.shape.recipe.biome.id}\"");
+        Field("made", made.ToString("0.0", Inv));
+        Field("seconds", clock.Elapsed.TotalSeconds.ToString("0.0", Inv));
+        Field("stands", "{" + string.Join(",", stands.GroupBy(s => s.name).Select(g => $"\"{g.Key}\":{g.Sum(s => s.places.Count)}")) + "}");
+        Field("maps", "[" + string.Join(",", maps) + "]");
+        Field("globals", "{" + string.Join(",", globals) + "}");
+        Field("shapes", "[" + string.Join(",", shapes) + "]");
+        Field("eyes", "[" + string.Join(",", seen) + "]");
+        File.WriteAllText(Path.Combine(folder, "scene.json"), json.Append('}').ToString());
+    }
+
+    static void Corner(List<float> into, Vector3 p, Vector3 n, Color c, Vector4 look, Vector4 over, Vector4 lichen)
+    {
+        into.Add(p.x); into.Add(p.y); into.Add(p.z);
+        into.Add(n.x); into.Add(n.y); into.Add(n.z);
+        into.Add(c.r); into.Add(c.g); into.Add(c.b); into.Add(c.a);
+        into.Add(look.x); into.Add(look.y); into.Add(look.z); into.Add(look.w);
+        into.Add(over.x); into.Add(over.y); into.Add(over.z); into.Add(over.w);
+        into.Add(lichen.x); into.Add(lichen.y); into.Add(lichen.z); into.Add(lichen.w);
+    }
+
+    static void Shadeless(List<float> corners, List<int> tris, IEnumerable<(Vector3[] v, Vector3[] n, Color[] c, Vector4[] looks, Vector4[] lichens, int[] tris)> pieces, out int count)
+    {
+        count = 0;
+        if (pieces == null) return;
+        foreach (var p in pieces)
+        {
+            int from = corners.Count / 22;
+            for (int k = 0; k < p.v.Length; k++) Corner(corners, p.v[k], p.n[k], p.c[k], p.looks != null ? p.looks[k] : Vector4.zero, Vector4.zero, p.lichens != null ? p.lichens[k] : Vector4.zero);
+            foreach (int t in p.tris) tris.Add(from + t);
+            count += p.tris.Length / 3;
+        }
+    }
+
+    static int Sea(string folder, string id, IslandPlan plan, Vector3 eye)
+    {
+        var v = new List<float>();
+        var t = new List<int>();
+        const int around = 144;
+        float r = 1.5f;
+        int rings = 0;
+        for (; r < 30000f; r *= 1.055f, rings++)
+            for (int k = 0; k < around; k++)
+            {
+                float a = 2f * Mathf.PI * k / around;
+                var at = new Vector2(eye.x + Mathf.Cos(a) * r, eye.z + Mathf.Sin(a) * r);
+                float h = Mathf.Abs(at.x) < plan.half && Mathf.Abs(at.y) < plan.half ? plan.Height(plan.centre + at) : -30f;
+                v.Add(at.x); v.Add(0f); v.Add(at.y); v.Add(-h);
+            }
+        for (int j = 0; j + 1 < rings; j++)
+            for (int k = 0; k < around; k++)
+            {
+                int a = j * around + k, b = j * around + (k + 1) % around;
+                t.AddRange(new[] { a, b, a + around, b, b + around, a + around });
+            }
+        Bytes.Write(Path.Combine(folder, id + "-sea.bin"), v);
+        Bytes.Write(Path.Combine(folder, id + "-sea-tris.bin"), t);
+        return t.Count;
+    }
+}

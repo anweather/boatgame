@@ -86,6 +86,16 @@ namespace UnityEngine
             return (float)System.Math.Sqrt(dx * dx + dy * dy + dz * dz);
         }
 
+        public static Vector3 Slerp(Vector3 a, Vector3 b, float t)
+        {
+            t = Mathf.Clamp01(t);
+            float la = a.magnitude, lb = b.magnitude;
+            if (la < 1e-6f || lb < 1e-6f) return Lerp(a, b, t);
+            float angle = Mathf.Acos(Mathf.Clamp(Dot(a, b) / (la * lb), -1f, 1f)), sin = Mathf.Sin(angle);
+            if (sin < 1e-4f) return Lerp(a, b, t);
+            return (a / la * (Mathf.Sin((1f - t) * angle) / sin) + b / lb * (Mathf.Sin(t * angle) / sin)) * Mathf.Lerp(la, lb, t);
+        }
+
         public static Vector3 Lerp(Vector3 a, Vector3 b, float t)
         {
             t = Mathf.Clamp01(t);
