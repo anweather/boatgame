@@ -603,6 +603,7 @@ public static class RookeryLandingKit
         f.square = 6f;
         f.lean = 0.045f;
         f.thick = 0.7f;
+        f.returns = 7f;
         float middle = h.wide * 0.5f, each = 4.5f;
         const float tall = 5.4f, wide = 2.3f;
         for (int k = -1; k <= 1; k++) f.holes.Add(new FrontHole(middle + each * k, 0f, wide, tall, true));
@@ -627,7 +628,7 @@ public static class RookeryLandingKit
         Perch(g, f, 6.4f, 0.45f, h.seed + 2, 0.4f);
         Gannet(g, f, middle, 9f, h.seed);
         RookeryParts.Slabs(r, f, f.from - 0.2f, f.to + 0.2f, 11.6f, 0.3f, 0.55f, h.seed + 43, Black, 1.6f);
-        RookeryParts.Brow(r, g, f, 1.25f, 1.7f, h.seed + 11, 0.8f);
+        RookeryParts.Brow(r, g, f, 1.25f, 1.7f, h.seed + 11, 0.8f, 6f);
         Perch(g, f, f.high + 1.4f, 0.2f, h.seed + 3, 0.55f);
         foreach (float x in new[] { -6.75f, -2.25f, 2.25f, 6.75f }) RookeryParts.OilBowl(r, g, new Vector3(middle + x, 0f, f.Z(middle + x, 0f) - 1.15f), 1.35f, 1.9f);
         float back = h.deep - 0.4f, x0 = 2f, x1 = h.wide - 2f, face = f.Z(middle, 1f), start = face + f.thick + 0.45f;

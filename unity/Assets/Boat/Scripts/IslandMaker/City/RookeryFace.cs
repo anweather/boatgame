@@ -5,7 +5,7 @@ using UnityEngine;
 // The rookery landing's drawn cliff, as building kit recipes laid over its ground's height map (RookeryCliff is the one shape both are worked from): the face in stretches of its length, flat facets of bedded rock with black basalt columns at the foot, white where the birds have it, scraped bare and buff where people live and dig the guano, turf hung over the top; the floors of the galleries and stair ledges, open where a house's room goes in; the white stacks off the prow; and the birds, by the rule that they stand on any ledge of the white rock no one can walk to. A stretch is drawn whole near and coarser plain.
 public static class RookeryFace
 {
-    const string White = "rookery.guano", Streak = CityLooks.CliffStreak, Bare = CityLooks.CliffBare, Deep = CityLooks.CliffDeep, Black = "rookery.basalt", Turf = CityLooks.CliffTurf, Straw = "rookery.tussock", Worn = CityLooks.CliffWorn;
+    const string White = "rookery.guano", Streak = CityLooks.CliffStreak, Bare = CityLooks.CliffBare, Deep = CityLooks.CliffDeep, Black = "rookery.basalt", Turf = CityLooks.CliffTurf, Straw = "rookery.tussock";
     public const float Bed = 1.42f, Stretch = 18f;
 
     public readonly struct Room
@@ -44,6 +44,7 @@ public static class RookeryFace
             most = Mathf.Max(most, Smooth((wide - 3.6f) / 1f) * Smooth((up + 2.4f) / 1.4f) * Smooth((8.8f - up) / 2f));
         }
         float x = RookeryCliff.Foot(s).x;
+        most = Mathf.Max(most, 0.92f * Smooth((s - RookeryCliff.FlightFrom + 2.5f) / 2f) * Smooth((RookeryCliff.FlightTo + 2.5f - s) / 2f) * Smooth((49f - y) / 2f) * Smooth((y - 2f) / 2f));
         most = Mathf.Max(most, Smooth((x - 197f) / 5f) * Smooth((294f - x) / 5f) * Smooth((8.5f - y) / 2f));
         return Mathf.Max(most, Smooth((x - 377f) / 4f) * Smooth((412f - x) / 4f) * Smooth((y - 44f) / 1.5f) * Smooth((63f - y) / 2f));
     }
@@ -56,23 +57,38 @@ public static class RookeryFace
 
     static string LookAt(float s, float y, bool top, bool under, int i, int j)
     {
-        float ragged = N(s / 2.1f, y / 1.3f, 8741), run = N(s / 0.85f, y / 13f, 8742), lip = RookeryCliff.Lip(s), foot = 5.2f + 2.4f * N(s / 5.5f, 0.3f, 8743) + 0.8f * ragged;
+        float ragged = N(s / 2.6f, y / 1.7f, 8741), run = N(s / 1.5f, y / 16f, 8742), broad = N(s / 8f, y / 6f, 8746), lip = RookeryCliff.Lip(s), foot = 5f + 2.4f * N(s / 5.5f, 0.3f, 8743) + 0.8f * ragged;
         if (y > lip - 1.1f + 0.9f * run) return U(i, j, 8744) < 0.35f ? Straw : Turf;
-        if (y > lip - 5f + 5f * N(s / 4f, 2f, 8745)) return top ? Straw : run > 0f ? Turf : Bare;
-        if (y < foot) return y < foot - 1.6f && y < 2f ? Black : ragged + 0.6f * run > 0.55f && y > 3f ? Streak : Black;
-        float lived = Lived(s, y), birds = Birds(s, y);
+        if (y > lip - 4f + 4f * N(s / 4f, 2f, 8745)) return top ? Straw : run > 0f ? Turf : Bare;
+        if (y < foot) return y < 2f ? Black : ragged + 0.6f * run > 0.62f && y > 3.4f ? Streak : Black;
+        float lived = Lived(s, y), birds = Birds(s, y), gully = Gully(s, y);
+        if (gully > 0.55f) return top ? Turf : Deep;
         if (under) return lived > 0.4f ? Deep : birds > 0.35f ? Bare : Deep;
-        if (lived > 0.35f + 0.25f * ragged) return run > 0.42f ? Streak : ragged < -0.25f ? Deep : Bare;
-        float white = birds + 0.75f * run + 0.2f * ragged;
-        if (top) return white > -0.1f ? White : Streak;
-        return white > 0.42f ? White : white > 0.02f ? Streak : ragged < -0.42f ? Deep : Bare;
+        if (lived > 0.4f + 0.2f * ragged) return run > 0.7f && ragged > 0f ? Streak : broad < -0.05f ? Deep : Bare;
+        float white = birds + 0.35f * run + 0.5f * broad;
+        if (top) return white > 0f ? White : Streak;
+        return white > 0.4f ? White : white > 0.08f ? Streak : broad < -0.45f ? Deep : Bare;
     }
 
     static float Blocky(float s, float y, int bed)
     {
         float skew = 0.18f * y;
         int a = Mathf.FloorToInt((s + skew + 3f * U(bed / 2, 1, 8751)) / 3.4f), c = Mathf.FloorToInt((s - 0.1f * y) / 9.5f + 0.4f * U(bed / 6, 3, 8752));
-        return 0.62f * (U(a, bed / 2, 8753) - 0.5f) + 1.25f * (U(c, bed / 6, 8754) - 0.5f);
+        return 0.6f * (U(a, bed / 2, 8753) - 0.5f) + 1.9f * (U(c, bed / 6, 8754) - 0.5f);
+    }
+
+    static float Gully(float s, float y)
+    {
+        float off = Mathf.Abs(N(s / 12.5f + 0.35f * N(y / 17f, 3f, 8759), 5f, 8760)), stair = Mathf.Max(RookeryCliff.FlightFrom - s, s - RookeryCliff.FlightTo);
+        return Smooth(1f - off / 0.13f) * Smooth((y - 6f) / 5f) * Smooth((stair - 1f) / 4f) * (1f - Lived(s, y));
+    }
+
+    static float Bluff(float s, float y) => Smooth((N(s / 15f, y / 9.5f, 8764) - 0.02f) / 0.14f);
+
+    static float Cutting(int k, int b, int beds, float s)
+    {
+        if (b <= 0 || b >= beds) return Mathf.Clamp01(b / (float)Mathf.Max(1, beds));
+        return (b + 0.62f * (U(k * 40 + b, 2, 8765) - 0.5f) + 0.5f * N(s / 23f, b * 0.37f + k, 8766)) / beds;
     }
 
     static float Columns(float s, float y, float foot)
@@ -85,7 +101,7 @@ public static class RookeryFace
     public static float LedgeOut(float s, float y, int bed)
     {
         int cell = Mathf.FloorToInt(s / 4.6f + 2f * U(bed, 3, 8761));
-        float has = U(cell, bed, 8762) < 0.28f + 0.75f * Birds(s, y) ? 1f : 0.12f;
+        float has = U(cell, bed, 8762) < 0.2f + 0.72f * Birds(s, y) ? 1f - 0.85f * Bluff(s, y) : 0.08f;
         return has * (0.35f + 0.5f * U(cell, bed, 8763)) * (1f - Lived(s, y));
     }
 
@@ -101,7 +117,7 @@ public static class RookeryFace
         float x = RookeryCliff.Foot(s).x, stair = Mathf.Max(RookeryCliff.FlightFrom - 0.5f - s, s - RookeryCliff.FlightTo - 0.5f);
         float calm = Kept(s, y, rooms) * Mathf.Lerp(0.25f, 1f, Smooth(stair / 2f)) * Smooth(edge / 0.7f);
         float columns = Smooth((6f - y) / 2.5f) * Columns(s, y, 5.4f + 2f * N(s / 6f, 9f, 8758)) * (x > 197f && x < 292f ? 0.45f : 1f);
-        return calm * (Blocky(s, y, bed) * Mathf.Clamp01((y - 2f) / 4f) + columns);
+        return calm * (Blocky(s, y, bed) * Mathf.Clamp01((y - 2f) / 4f) + columns - 2.6f * Gully(s, y));
     }
 
     readonly struct Row
@@ -132,7 +148,7 @@ public static class RookeryFace
             int beds = Beds(k, fine);
             for (int b = 0; b < beds; b++)
             {
-                float y0 = Mathf.Lerp(from, to, b / (float)beds), y1 = Mathf.Lerp(from, to, (b + 1) / (float)beds), high = y1 - y0, mid = (y0 + y1) * 0.5f;
+                float y0 = Mathf.Lerp(from, to, Cutting(k, b, beds, s)), y1 = Mathf.Lerp(from, to, Cutting(k, b + 1, beds, s)), high = y1 - y0, mid = (y0 + y1) * 0.5f;
                 int bed = Mathf.FloorToInt(mid / Bed);
                 float edge = k == 0 || k == RookeryCliff.Ledges ? 9f : Mathf.Min(y0 - from, to - y1), ledge = Kept(s, mid, rooms) * LedgeOut(s, mid, bed) * Mathf.Clamp01((y1 - 7f) / 3f) * Mathf.Clamp01(high / 0.8f) * (b == beds - 1 && k < RookeryCliff.Ledges ? 0f : 1f);
                 void Add(float t, float out_, bool top, bool under)
@@ -216,7 +232,7 @@ public static class RookeryFace
         for (int i = j; i > 0 && rows[i - 1].floor && rows[i - 1].ledge == ledge; i--) k++;
         float worn = N(s / 2.4f, k * 0.7f, 8771);
         if (RookeryCliff.Wide(ledge, s) < 0.3f) return Bare;
-        return k == 1 ? worn > 0.1f ? Streak : Bare : k == 4 ? Bare : worn > -0.35f ? Worn : Bare;
+        return k == 1 && worn > 0.45f ? Streak : worn < -0.4f ? Deep : Bare;
     }
 
     static void Perched(Grown g, float s0, float s1, List<Room> rooms, Func<Vector3, bool> peopled, float share)
@@ -227,7 +243,7 @@ public static class RookeryFace
             for (int b = 0; b < beds; b++)
                 for (float s = s0 + 0.2f; s < s1; s += 0.62f)
                 {
-                    float from = k == 0 ? RookeryCliff.Deepest : RookeryCliff.Level((CliffLedge)(k - 1), s), to = k < RookeryCliff.Ledges ? RookeryCliff.Level((CliffLedge)k, s) : RookeryCliff.Lip(s), high = (to - from) / beds, y0 = from + high * b, y = y0 + high * 0.94f, mid = y0 + high * 0.5f;
+                    float from = k == 0 ? RookeryCliff.Deepest : RookeryCliff.Level((CliffLedge)(k - 1), s), to = k < RookeryCliff.Ledges ? RookeryCliff.Level((CliffLedge)k, s) : RookeryCliff.Lip(s), y0 = Mathf.Lerp(from, to, Cutting(k, b, beds, s)), high = Mathf.Lerp(from, to, Cutting(k, b + 1, beds, s)) - y0, y = y0 + high * 0.94f, mid = y0 + high * 0.5f;
                     if (high < 0.75f || y < 8.5f || y > to - 0.7f && k < RookeryCliff.Ledges || y > to - 2.2f) continue;
                     int bed = Mathf.FloorToInt(mid / Bed), n = Mathf.RoundToInt(s / 0.62f);
                     float ledge = Kept(s, mid, rooms) * LedgeOut(s, mid, bed), crowd = Birds(s, y) * (0.35f + 0.9f * U(n / 7, bed, 8781));

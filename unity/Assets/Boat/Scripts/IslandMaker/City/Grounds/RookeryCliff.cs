@@ -127,11 +127,18 @@ public static class RookeryCliff
         return sum;
     }
 
+    static float Eased(float s, float y, float fade)
+    {
+        float sum = 0f;
+        foreach (var k in new[] { CliffLedge.FirstFlight, CliffLedge.SecondFlight, CliffLedge.ThirdFlight, CliffLedge.FourthFlight, CliffLedge.FifthFlight }) sum += Mathf.Max(0f, FlightWide * fade - Wide(k, s)) * Smooth((y - Level(k, s)) / 5f);
+        return sum;
+    }
+
     static float Shape(float s, float y)
     {
         float x = Foot(s).x, t = Mathf.Clamp01(y / HallHigh);
         float batter = Keyed(x, (120f, 0.16f), (190f, 0.14f), (332f, 0.12f), (350f, 0f), (358f, -0.06f), (366f, -0.05f), (380f, 0.02f), (415f, 0.05f), (440f, 0.14f));
-        float past = Mathf.Max(FlightFrom - 1f - s, s - FlightTo - 1f), rib = RibOut * (1f - Smooth(past / Mathf.Lerp(8f, 2.4f, t)));
+        float past = Mathf.Max(FlightFrom - 1f - s, s - FlightTo - 1f), fade = 1f - Smooth(past / Mathf.Lerp(8f, 11f, t)), rib = RibOut * fade - Eased(s, y, fade);
         float broad = 2.6f * SettlementSums.Noise(s / 31f, y / 44f, 8611) + 1.1f * SettlementSums.Noise(s / 12f, y / 19f, 8612), kept = Mathf.Clamp01((Mathf.Abs(s - (FlightFrom + FlightTo) * 0.5f) - 12f) / 10f) * Mathf.Clamp01((y + 4f) / 10f);
         float brow = x > 366f && x < 424f ? -5.5f * Smooth((y - 62f) / 26f) * Smooth((x - 366f) / 12f) * Smooth((424f - x) / 12f) : 0f;
         return batter * y - rib + broad * (0.35f + 0.65f * kept) * kept + brow;

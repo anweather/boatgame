@@ -138,9 +138,9 @@ public static class CityLooks
         { CliffDeep, (KitLook.Stone, T(0.98, 0.95, 0.92)) },
         { CliffTurf, (KitLook.Thatch, T(0.6, 0.7, 0.5)) },
         { CliffWorn, (KitLook.Stone, T(1.62, 1.5, 1.3)) },
-        { Yolk, (KitLook.Cloth, T(1.02, 0.7, 0.2)) },
-        { Flame, (KitLook.Cloth, T(1.08, 0.86, 0.5)) },
-        { OilPane, (KitLook.Cloth, T(0.98, 0.74, 0.42)) },
+        { Yolk, (KitLook.Cloth, T(1.06, 0.86, 0.3)) },
+        { Flame, (KitLook.Cloth, T(1.08, 0.93, 0.6)) },
+        { OilPane, (KitLook.Cloth, T(0.9, 0.78, 0.55)) },
     };
 
     public static KitLook SharedPaint(string id) => shared[id].paint;

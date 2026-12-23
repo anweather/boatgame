@@ -128,7 +128,7 @@ public sealed class RookeryLandingGround : ITestGround
             for (int i = 0; i < n; i++)
             {
                 float x = i / (float)Fine, z = j / (float)Fine, y = h[j * n + i];
-                if (float.IsNaN(y)) y = Inside(land, x, z) ? RookeryCliff.LipFor(x) + 3f + 0.03f * Mathf.Max(0f, z - 360f) + 1.6f * TestGround.Noise(x / 22f, z / 22f, 8633) : -20f;
+                if (float.IsNaN(y)) y = Inside(land, x, z) ? RookeryCliff.LipFor(x) - 16f - 0.06f * Mathf.Max(0f, z - 360f) + 1.6f * TestGround.Noise(x / 22f, z / 22f, 8633) : -20f;
                 if (y < 9f)
                 {
                     float off = SettlementSums.Nearest(shelf, new Vector2(x, z), out _);
@@ -139,9 +139,9 @@ public sealed class RookeryLandingGround : ITestGround
                         var d = new Vector2(x, z) - s.at;
                         if (d.magnitude > s.round * 1.6f + 3f) continue;
                         float a = Mathf.Atan2(d.y, d.x);
-                        for (float up = s.high; up > -8f; up -= 0.5f)
+                        for (float up = s.high - 3f; up > -8f; up -= 0.5f)
                         {
-                            var p = s.On(up, a, -1.2f);
+                            var p = s.On(up, a, -2.4f);
                             if ((new Vector2(p.x, p.z) - s.at).sqrMagnitude < d.sqrMagnitude) continue;
                             y = Mathf.Max(y, up);
                             break;
@@ -210,10 +210,10 @@ public sealed class RookeryLandingGround : ITestGround
         if (height < -0.1f) return new TestLook(1f, 0f, 0f, 0f, 0f);
         float broken = TestGround.Noise(x / 3.4f, z / 3.4f, 8641), broad = TestGround.Noise(x / 11f, z / 11f, 8642);
         float wear = worn == null ? 0f : Mathf.Clamp01(worn(x, z) * (1f + 0.35f * TestGround.Noise(x / 0.9f, z / 0.9f, 8643)));
-        if (height > 40f && slope < 1.2f) return new TestLook(0f, 0f, 0f, 0.1f, Mathf.Clamp01(0.45f + 0.5f * broad), 0.5f, 0.1f);
+        if (height > RookeryCliff.LipFor(x) - 22f && height > 30f && x < 366f | x > 425f && slope < 1.2f) return new TestLook(0f, 0f, 0f, 0.1f, Mathf.Clamp01(0.45f + 0.5f * broad), 0.5f, 0.1f);
         if (height > 7f) return new TestLook(0f, 0f, 0f, 0.2f, 0f, 0f, 0.3f, 0.5f);
         float sand = Beach(x) * Mathf.Clamp01((3.1f + 0.5f * broken - height) / 0.5f), wet = Mathf.Clamp01((0.75f + 0.25f * broken - height) / 0.3f);
-        float left = 1f - sand, turf = left * Mathf.Clamp01((broad + 0.5f * broken - 0.42f + 0.25f * (height - 2.6f)) / 0.25f) * (1f - wear), guano = (left - turf) * Mathf.Clamp01((broken + 0.4f * broad - 0.3f) / 0.4f) * 0.5f * (1f - wear);
+        float left = 1f - sand, turf = left * Mathf.Clamp01((broad + 0.5f * broken - 0.5f) / 0.25f) * Mathf.Clamp01((x - 330f) / 12f) * 0.7f * (1f - wear), guano = (left - turf) * Mathf.Clamp01((broad + 0.25f * broken - 0.1f) / 0.9f) * 0.4f * (1f - wear);
         float rock = (left - turf - guano) * (1f - wear);
         return new TestLook(0.5f * wet * sand, 0f, rock * 0.55f, (left - turf - guano) * wear, Mathf.Clamp01(0.4f + 0.7f * broad), 0.4f, rock * 0.45f, guano, sand * (1f - 0.5f * wet));
     }

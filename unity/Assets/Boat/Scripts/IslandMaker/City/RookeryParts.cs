@@ -20,7 +20,7 @@ public readonly struct FrontHole
 
 public sealed class FrontForm
 {
-    public float from, to, rock = RookeryParts.Rock, bow = 1.25f, lean = 0.05f, high, thick = 0.34f, square = 2.6f;
+    public float from, to, rock = RookeryParts.Rock, bow = 1.25f, lean = 0.05f, high, thick = 0.34f, square = 2.6f, returns = 1.1f;
     public int seed;
     public readonly List<FrontHole> holes = new();
 
@@ -53,6 +53,22 @@ public static class RookeryParts
 
     public static float U(int k, int n, int salt) => 0.5f + 0.5f * KitNoise.Hash(k, n, salt);
 
+    static float Next(FrontForm f, float x, float y, float length)
+    {
+        var from = f.At(x, y);
+        float to = x;
+        while (to < f.to && (f.At(to, y) - from).sqrMagnitude < length * length) to += 0.012f;
+        return Mathf.Min(to, f.to);
+    }
+
+    static float Back(FrontForm f, float y, float length, float least)
+    {
+        var end = f.At(f.to, y);
+        float x = f.to;
+        while (x > least + 0.03f && (f.At(x, y) - end).sqrMagnitude < length * length) x -= 0.012f;
+        return x;
+    }
+
     static bool Cut(FrontForm f, float x0, float x1, float mid, out float a, out float b)
     {
         a = x0;
@@ -84,8 +100,10 @@ public static class RookeryParts
             int n = 0;
             for (float x = f.from; x < f.to - 0.02f; n++)
             {
-                float slope = f.Side(x + 0.1f, mid).x, to = Mathf.Min(f.to, x + Mathf.Max(0.12f, slope) * (0.42f + 0.5f * U(f.seed * 3 + row, n, 8812)));
-                if (f.to - to < 0.2f) to = f.to;
+                float to = Next(f, x, mid, n == 0 && row % 2 == 0 ? 0.36f : 0.42f + 0.5f * U(f.seed * 3 + row, n, 8812));
+                float left = (f.At(x, mid) - f.At(f.to, mid)).magnitude;
+                if (row % 2 == 0 && left > 0.42f && (f.At(to, mid) - f.At(f.to, mid)).magnitude < 0.5f) to = Back(f, mid, 0.36f, x);
+                if (f.to - to < 0.03f || left < 0.42f) to = f.to;
                 foreach (var h in f.holes)
                     foreach (float e in new[] { h.at - h.wide * 0.5f, h.at + h.wide * 0.5f })
                         if (mid > h.low && mid < h.low + h.high && x < e - 0.04f && to > e - 0.16f) to = e;
@@ -94,13 +112,24 @@ public static class RookeryParts
                     var p = f.At(a, mid);
                     var q = f.At(b, mid);
                     var way = q - p;
-                    float quoin = Mathf.Min(a - f.from, f.to - b), roll = U(f.seed * 5 + row, n, 8813);
-                    string l = look?.Invoke((a + b) * 0.5f, mid) ?? (quoin < 0.3f && row % 2 == 0 || mid < 0.16f ? Black : roll < 0.16f ? Streak : roll > 0.965f ? Bare : White);
+                    float quoin = Mathf.Min((f.At(a, mid) - f.At(f.from, mid)).magnitude, (f.At(b, mid) - f.At(f.to, mid)).magnitude), roll = U(f.seed * 5 + row, n, 8813);
+                    string l = look?.Invoke((a + b) * 0.5f, mid) ?? (quoin < 0.05f && row % 2 == 0 || mid < 0.16f ? Black : roll < 0.16f ? Streak : roll > 0.965f ? Bare : White);
                     var turn = Quaternion.LookRotation(new Vector3(-way.z, 0f, way.x).normalized, Vector3.up);
                     float outBy = 0.05f * (U(f.seed * 7 + row, n, 8814) - 0.4f);
                     r.Add(SolidShape.Box, l, (p + q) * 0.5f + turn * new Vector3(0f, 0f, f.thick * 0.5f - outBy), new Vector3(way.magnitude - 0.018f, next - y - 0.016f, f.thick), turn * Quaternion.Euler(0f, 0f, 1.6f * (U(f.seed * 9 + row, n, 8815) - 0.5f)));
                 }
                 x = to;
+            }
+            foreach (float e in new[] { f.from, f.to })
+            {
+                float s = e == f.from ? 1f : -1f, z = f.Z(e, mid);
+                int m = 0;
+                for (float d = 0f; d < f.returns - 0.05f; m++)
+                {
+                    float deep = Mathf.Min(f.returns - d, 0.5f + 0.5f * U(f.seed + row, m + (s > 0f ? 30 : 60), 8816));
+                    r.Box(m == 0 && row % 2 == 1 ? Black : U(f.seed + row, m, 8817) < 0.2f ? Streak : White, new Vector3(Mathf.Min(e, e + s * f.thick), y + 0.008f, z + d + (m == 0 ? 0f : 0.008f)), new Vector3(Mathf.Max(e, e + s * f.thick), next - 0.008f, z + d + deep - 0.008f));
+                    d += deep;
+                }
             }
             y = next;
         }
@@ -149,8 +178,8 @@ public static class RookeryParts
         int n = 0;
         for (float x = x0; x < x1 - 0.05f; n++)
         {
-            float slope = f.Side(x + 0.2f, y).x, to = Mathf.Min(x1, x + Mathf.Max(0.25f, slope) * each * (0.75f + 0.6f * U(seed, n, 8821)));
-            if (x1 - to < 0.3f * slope) to = x1;
+            float to = x > f.to - 0.03f ? x1 : x < f.from ? Mathf.Min(x1, x + 0.35f) : Mathf.Min(x1, Next(f, x, y, each * (0.75f + 0.6f * U(seed, n, 8821))));
+            if (x1 - to < 0.12f) to = x1;
             var p = f.At(x, y);
             var q = f.At(to, y);
             var way = q - p;
@@ -161,10 +190,10 @@ public static class RookeryParts
         }
     }
 
-    public static void Brow(KitRecipe r, Grown g, FrontForm f, float jut, float lump, int seed, float hang = 0.42f)
+    public static void Brow(KitRecipe r, Grown g, FrontForm f, float jut, float lump, int seed, float hang = 0.42f, float backBy = 0.7f)
     {
         Slabs(r, f, f.from - 0.1f, f.to + 0.1f, f.high, 0.2f, jut, seed);
-        Shag(g, f, f.from - 0.2f, f.to + 0.2f, f.high + 0.2f, jut - 0.08f, lump, seed, hang, f.rock + f.lean * f.high + 0.7f);
+        Shag(g, f, f.from - 0.2f, f.to + 0.2f, f.high + 0.2f, jut - 0.08f, lump, seed, hang, f.rock + f.lean * f.high + backBy);
     }
 
     public static void Shag(Grown g, FrontForm f, float x0, float x1, float y, float jut, float lump, int seed, float hang, float backTo)
