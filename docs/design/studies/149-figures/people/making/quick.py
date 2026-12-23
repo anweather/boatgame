@@ -30,7 +30,7 @@ LIGHT = {
     'studio': dict(mode=0, sun=(-.45, -.75, .75), sunc=np.array([1, .95, .86]) * .92, sky=lin((.72, .77, .82)) * .80, ground=np.array([.30, .30, .28]), floorc=lin((.72, .74, .71)), back=lin((.70, .745, .775)), high=lin((.70, .745, .775)), haze=.06),
     'noon': dict(mode=1, sun=(-.36, -.55, .80), sunc=np.array([1, .96, .88]) * 1.0, sky=lin((.70, .80, .90)) * .85, ground=np.array([.20, .26, .28]), floorc=lin((.13, .34, .42)), back=lin((.80, .87, .90)), high=lin((.36, .57, .80)), haze=.004),
     'low': dict(mode=1, sun=(-.80, -.45, .26), sunc=np.array([1, .66, .38]) * 1.15, sky=lin((.62, .66, .78)) * .62, ground=np.array([.13, .14, .17]), floorc=lin((.12, .24, .33)), back=lin((.92, .74, .58)), high=lin((.45, .54, .70)), haze=.006),
-    'grey': dict(mode=1, sun=(-.3, -.4, .9), sunc=np.array([.8, .9, 1.]) * .16, sky=lin((.62, .68, .72)) * .95, ground=np.array([.14, .17, .18]), floorc=lin((.13, .23, .27)), back=lin((.58, .63, .66)), high=lin((.44, .50, .55)), haze=.012),
+    'grey': dict(mode=1, sun=(-.3, -.4, .9), sunc=np.array([.95, .97, 1.]) * .42, sky=lin((.66, .72, .76)) * 1.10, ground=np.array([.14, .17, .18]), floorc=lin((.13, .23, .27)), back=lin((.58, .63, .66)), high=lin((.44, .50, .55)), haze=.012),
     'sand': dict(mode=0, sun=(-.50, -.52, .70), sunc=np.array([1, .92, .78]) * 1.02, sky=lin((.68, .78, .88)) * .78, ground=np.array([.36, .31, .23]), floorc=lin((.80, .72, .55)), back=lin((.80, .86, .88)), high=lin((.42, .62, .82)), haze=.010),
 }
 

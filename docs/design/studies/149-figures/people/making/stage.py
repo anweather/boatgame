@@ -177,8 +177,8 @@ def held(name, b, rig, t):
             X, Y, Z = Q3.T
         else:
             (cl, Ql), (cr, Qr) = gripped(b, rig, 'l'), gripped(b, rig, 'r')
-        if what == 'token':
-            o = c + Y * .012 * k - X * .030 * k
+        if what == 'token' and .30 < t < MOVES[name].seconds - .55:
+            o = c + Y * .022 * k - X * .030 * k
             out.append(rod(o - Y * .006, o + Y * .006, .038, (.85, .66, .28), 8))
         elif what == 'stone' and t < 1.36:
             out.append(rod(c - Y * .006, c + Y * .012, .026, (.45, .46, .47), 6))
@@ -247,8 +247,8 @@ def netting(b, rig, cl, cr):
     for i in range(len(rows) - 1):
         for j in range(n):
             for dj in (-1, 1):
-                if 0 <= j + dj < n and (i + j) % 2 == 0:
-                    out.append(rod(rows[i][j], rows[i + 1][j + dj], .0045, (.80, .72, .54), 3))
+                if 0 <= j + dj < n:
+                    out.append(rod(rows[i][j], rows[i + 1][j + dj], .0032, (.80, .72, .54), 3))
     return out + [rod(cr, cr + (0, .02, .09), .006, PALE, 4)]
 
 

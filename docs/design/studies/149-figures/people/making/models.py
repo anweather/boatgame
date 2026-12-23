@@ -129,7 +129,7 @@ def write(name, path):
             dict(name='Cloth', doubleSided=True, pbrMetallicRoughness=dict(metallicFactor=0, roughnessFactor=.85)),
             dict(name='Eye', pbrMetallicRoughness=dict(metallicFactor=0, roughnessFactor=.25))]
     meshes, tops = [], []
-    numbers = list(folk.LOOKS) + list(folk.FACE_NUMBERS)
+    numbers = list(folk.LOOKS) + list(folk.EYES) + list(folk.FACE_NUMBERS)
 
     def mesh(title, qs, names):
         prims = []
@@ -142,7 +142,7 @@ def write(name, path):
         e = dict(name=title, primitives=prims)
         if names:
             e['weights'] = [0.] * len(names)
-            e['extras'] = dict(targetNames=[n if n in ('Smile', 'UnderHat', 'Seated', *folk.LOOKS) else n.capitalize() for n in names])
+            e['extras'] = dict(targetNames=[n if n in ('Smile', 'UnderHat', 'Seated', *folk.LOOKS, *folk.EYES) else n.capitalize() for n in names])
         meshes.append(e)
         nodes.append(dict(name=title, mesh=len(meshes) - 1, skin=0))
         tops.append(len(nodes) - 1)

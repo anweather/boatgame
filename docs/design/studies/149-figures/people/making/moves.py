@@ -149,13 +149,13 @@ move('HandOnShoulder', 3.0, [(0, dict(r=REST, bend=0, y=0, tilt=0, Moved=0, Smil
                              (2.2, dict(r=SHOULDER(), nod=.02, ry=.16, rz=0, y=.10)), (2.5, dict(rz=.05, ry=.08)), (2.75, dict(rz=0, ry=0)), (2.85, dict(r=REST, bend=0, y=0, tilt=0, nod=0, Moved=.2)), (3.0, {})], doc='A step in, a hand set on the other\'s near shoulder and patted twice')
 
 move('HelpUp', 3.4, [(0, dict(r=REST, z=0, bend=0, tip=0, y=0, ry=0, Effort=0, Smile=.3, nod=0, rz=0)), (.55, dict(r=A((-.03, .42, -.30), (-.1, 1, -.3), (-1, 0, .25), 'soft', pole=(.8, -.5, -.6)), z=-.15, bend=.38, tip=.20, ry=.24, y=.05, nod=-.10, BrowUp=.4)),
-                     (1.15, dict(r=G((.12, .60, .74), (0, .15, 1), (-1, 0, 0), .022), z=-.17, bend=.42, tip=.22, y=.06)), (1.5, dict(r=G((.12, .56, .76), (0, .1, 1), (-1, 0, 0), .022), Effort=.9, Smile=0, y=-.04, z=-.17, bend=.20)), (2.15, dict(r=G((.12, .42, 1.04), (0, .1, 1), (-1, 0, 0), .022), Effort=.8, y=-.10, z=-.04, bend=-.02, tip=-.02, nod=0, ry=.24)),
+                     (1.15, dict(r=G((.12, .60, .62), (0, .15, 1), (-1, 0, 0), .022), z=-.20, bend=.52, tip=.30, y=.06)), (1.5, dict(r=G((.12, .56, .66), (0, .1, 1), (-1, 0, 0), .022), Effort=.9, Smile=0, y=-.04, z=-.20, bend=.30)), (2.15, dict(r=G((.12, .42, 1.02), (0, .1, 1), (-1, 0, 0), .022), Effort=.8, y=-.05, z=-.07, bend=-.02, tip=-.02, nod=0, ry=.20)),
                      (2.45, dict(r=G((.12, .40, 1.10), (0, .1, 1), (-1, 0, 0), .022), Effort=0, Laugh=.4, z=-.02)), (2.75, dict(r=G((.12, .40, 1.07), (0, .1, 1), (-1, 0, 0), .022), BrowUp=0)), (3.25, dict(r=REST, y=0, z=0, bend=0, tip=0, ry=0, Laugh=.1, Smile=.6)), (3.4, {})], hands=lambda t, v: clasp(t, True), stand=True, doc='A hand held down to one sitting, and a pull')
 
 
 def clasp(t, mine):
     y = float(eased([1.15, 1.5, 2.15, 2.45, 2.75, 3.0], [.60, .565, .43, .40, .40, .40], [t])[0])
-    z = float(eased([1.15, 1.5, 2.15, 2.45, 2.75, 3.0], [.74, .76, 1.04, 1.10, 1.07, 1.06], [t])[0])
+    z = float(eased([1.15, 1.5, 2.15, 2.45, 2.75, 3.0], [.62, .66, 1.02, 1.08, 1.06, 1.05], [t])[0])
     share = part(t, .85, 1.15) * (1 - part(t, 2.8, 3.0))
     return {'r': dict(G((.12, y if mine else .75 - y, z), (0, .1, 1) if mine else (0, 0, 1), (-1, 0, 0), .022), share=share)} if share > 0 else {}
 
@@ -163,11 +163,11 @@ def clasp(t, mine):
 def rising(t, v):
     u = part(t, 1.45, 2.35)
     lean = bump(t, 1.72, .30)
-    return dict(z=(.13 + .10 - HIP) * (1 - u), y=(-.42) * (1 - u) + .0 * u, bend=.40 * (1 - u) + .50 * lean, tip=.05 + .25 * lean - .05 * u, ly=.10 * (1 - u), ry=.02 * (1 - u), lx=.04 * (1 - u), rx=.02 * (1 - u), nod=v['nod'] - .35 * (1 - u) + .1 * u)
+    return dict(z=(.10 - HIP) * (1 - u), y=(-.42) * (1 - u) + .0 * u, bend=.40 * (1 - u) + .16 * lean, tip=.05 + .22 * lean - .05 * u, ly=.10 * (1 - u), ry=.02 * (1 - u), lx=.04 * (1 - u), rx=.02 * (1 - u), nod=v['nod'] - .35 * (1 - u) + .1 * u)
 
 
-move('GetUp', 3.4, [(0, dict(r=A((.10, .20, -.18), (0, .8, -.5), (-1, 0, 0), 'soft', 'knee', pole=(.8, -.5, -.6)), l=A((.10, -.02, .05), (0, 1, -.3), (0, 0, -1), 'soft', 'knee', pole=(.8, -.5, -.3)), Tired=.5, nod=0)), (.6, dict(Tired=.3, Smile=.4, BrowUp=.4)), (1.15, dict(r=G((.12, .15, .72), (0, 0, 1), (-1, 0, 0), .022), l=A((.12, -.10, .04), (0, 1, -.3), (0, 0, -1), 'soft', 'knee', pole=(.8, -.5, -.3)), Effort=0)),
-                    (1.5, dict(r=G((.12, .19, .76), (0, 0, 1), (-1, 0, 0), .022), Effort=.7, BrowUp=0, Tired=0)), (2.15, dict(r=G((.12, .33, 1.04), (0, 0, 1), (-1, 0, 0), .022), l=REST, Effort=.3)), (2.45, dict(r=G((.12, .35, 1.10), (0, 0, 1), (-1, 0, 0), .022), Effort=0, Smile=.9)), (2.75, dict(r=G((.12, .35, 1.07), (0, 0, 1), (-1, 0, 0), .022))), (3.25, dict(r=REST)), (3.4, {})], each=rising, hands=lambda t, v: clasp(t, False), doc='Taken by the hand and up from the ground')
+move('GetUp', 3.4, [(0, dict(r=A((.10, .20, -.18), (0, .8, -.5), (-1, 0, 0), 'soft', 'knee', pole=(.8, -.5, -.6)), l=A((.10, -.02, .05), (0, 1, -.3), (0, 0, -1), 'soft', 'knee', pole=(.8, -.5, -.3)), Tired=.5, nod=0)), (.6, dict(Tired=.3, Smile=.4, BrowUp=.4)), (1.15, dict(r=G((.12, .15, .62), (0, 0, 1), (-1, 0, 0), .022), l=A((.12, -.10, .04), (0, 1, -.3), (0, 0, -1), 'soft', 'knee', pole=(.8, -.5, -.3)), Effort=0)),
+                    (1.5, dict(r=G((.12, .19, .66), (0, 0, 1), (-1, 0, 0), .022), Effort=.7, BrowUp=0, Tired=0)), (2.15, dict(r=G((.12, .33, 1.04), (0, 0, 1), (-1, 0, 0), .022), l=REST, Effort=.3)), (2.45, dict(r=G((.12, .35, 1.10), (0, 0, 1), (-1, 0, 0), .022), Effort=0, Smile=.9)), (2.75, dict(r=G((.12, .35, 1.07), (0, 0, 1), (-1, 0, 0), .022))), (3.25, dict(r=REST)), (3.4, {})], each=rising, hands=lambda t, v: clasp(t, False), doc='Taken by the hand and up from the ground')
 
 
 def sitting(high, forward=.42, apart=.10, lean=.10, tuck=0.):
@@ -198,7 +198,7 @@ def shiver(t, v):
     return dict(twist=.020 * s_, look=.014 * s_, x=.004 * s_, z=-.035, kl=-.05, kr=-.05, lx=-.03, rx=-.03)
 
 
-HUGL, HUGR = A((-.185, .075, .045), (-1, -.15, .55), (.15, -1, .1), 'rest', 'chest', 'palm', (1, .25, -1), .22), A((-.175, .105, .0), (-1, -.15, .5), (.15, -1, .1), 'rest', 'chest', 'palm', (1, .25, -1), .22)
+HUGL, HUGR = A((-.150, .075, .045), (-1, -.15, .55), (.15, -1, .1), 'rest', 'chest', 'palm', (1, .25, -1), .22), A((-.145, .105, .0), (-1, -.15, .5), (.15, -1, .1), 'rest', 'chest', 'palm', (1, .25, -1), .22)
 move('Shiver', 4.0, [(0, dict(l=HUGL, r=HUGR, bend=.20, nod=.16, Cold=1.)), (1.0, dict(tilt=.05)), (2.0, dict(nod=.10, Cold=.8, tilt=0)), (3.0, dict(tilt=-.05)), (4.0, dict(l=HUGL, r=HUGR, bend=.20, nod=.16, Cold=1., tilt=0))], loop=True, each=shiver, doc='Arms wrapped round, shoulders up, a fast small shake')
 
 BROWH = A((-.055, .035, .012), (-.95, .35, .06), (0, .28, -1), 'flat', 'brow', 'palm', (1, .1, -.5), .20)
@@ -274,7 +274,7 @@ move('HulkKnots', 4.0, [(0, dict(nod=.10, x=0, side=0, roll=0, gy=-.3, Smile=.3)
 TAP = lambda x: A((.26 + x, .28, -.16), (.75, .6, .15), (.1, -.3, -1), 'fist', pole=(.7, -.6, -.8))
 move('HulkTap', 2.2, [(0, dict(r=REST, nod=0, look=0)), (.40, dict(r=TAP(0), look=-.18, gx=-.3)), (.58, dict(r=TAP(.055))), (.74, dict(r=TAP(0))), (.92, dict(r=TAP(.055), nod=0, gx=0)), (1.10, dict(r=TAP(0), look=0, Smile=.5)), (1.35, dict(nod=.18)), (1.7, dict(r=REST, nod=0)), (2.2, dict(Smile=.6))], kind='hulks', props=dict(set=['post']), doc='City of hulks: two knocks on the wood: done')
 
-PLUME = lambda a: A((.12, .36, .06), (-.30 + .2 * a, .55, 1 - .5 * abs(a)), (-1, .1, -.6 * a), 'flat', pole=(.8, -.4, -1), lift=.08)
+PLUME = lambda a: A((.12, .36, .06), (-.10 - .95 * a, .30, 1 - .35 * a), (-1 + .4 * a, .1, -.9 * a), 'flat', pole=(.8, -.4, -1), lift=.08)
 move('ConePlume', 3.4, [(0, dict(r=REST, nod=0, gy=0)), (.18, dict(gy=1.)), (.45, dict(nod=-.36, look=.15, gy=.4, Squint=.4)), (1.0, dict(nod=-.36, r=REST)), (1.35, dict(r=PLUME(0), nod=-.05, look=0, gy=0, Squint=0)), (1.9, dict(r=PLUME(1.), side=-.05, tilt=-.10)), (2.4, dict(r=PLUME(1.), nod=0)), (2.6, dict(nod=.16, tilt=0, Stern=.2)), (3.1, dict(r=REST, nod=0, side=0)), (3.4, dict(Stern=0))], kind='cone', doc='Cone city: a look up at the plume, then a flat hand tilted as it leans')
 
 DOWN = lambda z: A((.02, .38, z), (-.05, 1, .05), (0, 0, -1), 'flat', pole=(.8, -.6, -.4))
@@ -515,7 +515,7 @@ move('Hop', 2.24, [(0, dict(nod=.18, gy=-.4, Laugh=.5))], loop=True, kind='child
 
 move('OnShoulders', 4.48, [(0, dict(l=A((.13, .16, -.36), (-.5, .7, -.3), (-.3, 0, -1), 'soft', pole=(.8, -.6, -.4)), r=A((.13, .16, -.36), (-.5, .7, -.3), (-.3, 0, -1), 'soft', pole=(.8, -.6, -.4)), Laugh=.7, nod=.05)), (1.2, dict(l=A((.13, .16, -.36), (-.5, .7, -.3), (-.3, 0, -1), 'soft', pole=(.8, -.6, -.4)))), (1.6, dict(r=POINT(.12), look=-.3, Surprise=.3)), (2.7, dict(r=POINT(.10), look=-.3)), (3.4, dict(r=A((.13, .16, -.36), (-.5, .7, -.3), (-.3, 0, -1), 'soft', pole=(.8, -.6, -.4)), look=0, Surprise=0)), (4.48, dict(l=A((.13, .16, -.36), (-.5, .7, -.3), (-.3, 0, -1), 'soft', pole=(.8, -.6, -.4)), Laugh=.7, nod=.05))], loop=True, kind='child', child=True,
      each=lambda t, v: dict(x=.02 * sin(2 * pi * t / 1.12 + .2), side=-.04 * sin(2 * pi * t / 1.12), lx=.16, rx=.16, ly=.20, ry=.20, kl=1.1, kr=1.1, lz=.44 - .02 * cos(2 * pi * t / .56), rz=.44 + .02 * cos(2 * pi * t / .56), lp=.5, rp=.5, bend=.10 + .02 * cos(2 * pi * t / .56), z=0), doc='Riding on a father\'s shoulders, holding on to his head, one arm out at what it sees')
-move('BearChild', 1.12, [(0, dict(Smile=.7, nod=.10))], loop=True, kind='child', each=lambda t, v: gait(t, 1.12, .52, sway=.02, lean=.04), hands=lambda t, v: {q: G((.15, .25, 1.20 + .012 * cos(4 * pi * t / 1.12)), (-.2, .3, 1), (-.6, -1, 0), .030, pole=(1, -.3, -.7)) for q in SIDES}, doc='The father\'s half: walking, a hand round each ankle')
+move('BearChild', 1.12, [(0, dict(Smile=.7, nod=.10))], loop=True, kind='child', each=lambda t, v: gait(t, 1.12, .52, sway=.02, lean=.04), hands=lambda t, v: {q: G((.15, .25, 1.20 + .012 * cos(4 * pi * t / 1.12)), (-.2, .3, 1), (-.6, -1, 0), .030, pole=(1, -.3, -.7)) for q in SIDES}, doc='A child on the shoulders: walking, a hand round each ankle; the child looks about and points')
 
 
 def haul_hands(t, v):
