@@ -110,9 +110,15 @@ public sealed class TownWalked
             swam |= walk.waded;
             float area = walk.Area, more = area - before;
             before = area;
-            if (!first && !byWater) faults.Add(new WalkFault("cut", name, $"not come to from where the walk began; set down on it, a person walks {more:0} m2 more", new Vector3(from[0].x, ground.Height(from[0].x, from[0].y) + 0.8f, from[0].y), 12f + Mathf.Min(8f, more / 1000f)));
+            if (!first && !byWater) faults.Add(new WalkFault("cut", $"{name}{On(from[0])}", $"not come to from where the walk began; set down on it, a person walks {more:0} m2 more", walk.Near(new Vector3(from[0].x, Mathf.Max(ground.Height(from[0].x, from[0].y), ground.Water), from[0].y), 1.5f, 2.5f, 2.5f).Where(q => q.reached).Select(q => q.at).DefaultIfEmpty(new Vector3(from[0].x, ground.Water, from[0].y)).First() + Vector3.up * 0.8f, 12f + Mathf.Min(8f, more / 1000f)));
         }
         Count("walk", faults.Count > 0);
+    }
+
+    string On(Vector2 p)
+    {
+        var by = walk.Spots(p - Vector2.one, p + Vector2.one, ground.Water - 0.3f, 200f).Where(q => q.stands && q.source >= 0).Select(q => sources[q.source].name).GroupBy(n => n).OrderByDescending(g => g.Count()).FirstOrDefault();
+        return by == null ? "" : $" ({by.Key})";
     }
 
     bool Met(Vector2[] line, float half)
@@ -426,7 +432,7 @@ public sealed class TownWalked
             {
                 wrong = true;
                 var mid = Vector2.Lerp(from, to, 0.5f);
-                faults.Add(new WalkFault("way", name, $"not walked for {unreached:0.0} m, from {from.x:0.0}, {from.y:0.0} to {to.x:0.0}, {to.y:0.0}", new Vector3(mid.x, Mathf.Max(ground.Water, ground.Height(mid.x, mid.y)) + 0.8f, mid.y), 3f + Mathf.Min(3f, unreached * 0.2f)));
+                faults.Add(new WalkFault("way", $"{name}{On(from)}", $"not walked for {unreached:0.0} m, from {from.x:0.0}, {from.y:0.0} to {to.x:0.0}, {to.y:0.0}", new Vector3(mid.x, Mathf.Max(ground.Water, ground.Height(mid.x, mid.y)) + 0.8f, mid.y), 3f + Mathf.Min(3f, unreached * 0.2f)));
             }
             unreached = 0f;
         }
