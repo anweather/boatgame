@@ -7,7 +7,7 @@
 - **Faces:** none filled by the game; the land hands in where flax grows (`AskPlaces.Of`'s function). **May reference:**
   `Boat.World`, `Boat.LandPlan` (where the islands are), `Boat.Goals`, `Boat.Chart` (what is sighted), `Boat.Kit` (the
   token's parts), `Boat.Materials` (`KitLook`, the parts' looks).
-- **Shaders:** none. **Tests:** `core/Tests.Asks/` (7 files). **Scene part:** none.
+- **Shaders:** none. **Tests:** `core/Tests.Asks/` (8 files). **Scene part:** none.
 - **Prove a change:** `dotnet test core/Tests.Asks core/Tests.Goals`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs`;
   `dotnet run --project core/Islands -c Release -- home-board <folder> [seed] [days]` for the boards as a table and the tokens
   on a sheet, close up and as seen at 3 m.
@@ -45,6 +45,8 @@
   `Answers(now)`, `Sell(answer, player, now)` (the numbers of the things sold, none when refused). Hand back the offer the hand
   saw: it is refused if another hand has traded in that kind since or the coins have moved. What lies on the mat is not saved
   here: lay the loose things again after a load.
+- **`NearStall(economy)`** (#1571): the near village's stall by `Settlement.Near` (place `AskPlaces.Near`, 5, there once its isle is in the sea):
+  `Settle(economy, seed)` puts the village in the crew's economy; `ForSale`, `Buy`, `Answer(good, count)`, `Sell`. Called by nothing yet.
 - **`ChartDeeds(chart)`** (#228), one beside the crew's chart, made anew whenever the chart is (a load): `Landed(at)` where the
   chart's own `Landed` is called, `Look(now)` after each feed gives the deeds for `CrewAsks.Tell`, `ChartShown(place, now, out
   gave)` and `ChartPutAway()` for the chart held up at a board. `ShoreDrawn(island)` is what of a shore is drawn already.

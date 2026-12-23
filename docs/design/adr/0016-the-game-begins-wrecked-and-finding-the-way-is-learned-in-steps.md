@@ -99,3 +99,8 @@ steps 3 and 4, a mark you make and a compass you find, are not). Amended by D50 
   skip it. The scripted run's mast breaks about 103 m out and it is rowed to the dock in about a minute.
 - The raft carries no spare spar at the start; the village has a new mast by its dock, carried and stepped as a
   spar is.
+
+## Built beside it, off (2026-12-23)
+
+- The starting island made as a place, behind `-cay-made`: `docs/design/studies/the-cay/README.md`. The crossing, its bearing, the wind and
+  the launch are as they were.

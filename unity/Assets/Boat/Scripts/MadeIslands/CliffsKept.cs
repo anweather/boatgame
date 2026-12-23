@@ -22,15 +22,15 @@ public static class CliffsKept
         var standing = new List<Vector2>();
         foreach (var t in trees) standing.Add(t.Local);
         foreach (var p in palms) standing.Add(p.Foot);
-        return Of(ground, sites, standing, null, built, n, step);
+        return Of(ground, ground, sites, standing, null, built, n, step);
     }
 
-    public static List<KeptRound> Of(MadeGround ground, IslandSites sites, List<Vector2> trees, List<Vector2> palms, System.Func<Vector2, bool> built, int n, float step)
+    public static List<KeptRound> Of(MadeGround ground, IMadeGround drawn, IslandSites sites, List<Vector2> trees, List<Vector2> palms, System.Func<Vector2, bool> built, int n, float step)
     {
         var kept = new List<KeptRound>();
         var shape = ground.shape;
         float half = ground.reach;
-        void Lay(Vector2 at, float whole, float fades, bool stays) => kept.Add(new KeptRound(new Vector3(at.x, ground.Shape(at, out _, out _, out _), at.y), whole, fades, stays));
+        void Lay(Vector2 at, float whole, float fades, bool stays) => kept.Add(new KeptRound(new Vector3(at.x, High(at), at.y), whole, fades, stays));
         void Round(Vector2 at, float whole, float fades) => Lay(at, whole, fades, false);
         void Flat(Vector2 middle, float round)
         {
@@ -42,7 +42,7 @@ public static class CliffsKept
                     if (Gentle(at)) Round(at, step * 0.75f, WayFades);
                 }
         }
-        float High(Vector2 at) => ground.Shape(at, out _, out _, out _);
+        float High(Vector2 at) => drawn.Shape(at, out _, out _, out _);
         bool Gentle(Vector2 at)
         {
             float u = High(at + new Vector2(2f, 0f)) - High(at - new Vector2(2f, 0f)), v = High(at + new Vector2(0f, 2f)) - High(at - new Vector2(0f, 2f));

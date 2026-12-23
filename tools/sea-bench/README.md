@@ -32,6 +32,7 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
   fine each way and halves the picture.
 - `--looks all` draws every new look of the sky and the sea, or those named with commas: `cloud-fluff,cloud-gold,cloud-rim,cloud-sea,cirrus-combed,sunset-blue,afterglow,moon-silver,fog-drifts` and `sea-blue,foam-torn,sea-glow`; the sea mirrors the sky so drawn.
 - `SEA_BENCH_SHADERS` names another checkout's `Sea/Shaders` and `SEA_BENCH_BUILD` another build folder, to set two versions beside each other. `--yaw sun+150` and `moon-90` turn from the sun's or the moon's bearing.
+- `whale.mjs <views.json> <folder> [--only a,b] [--fine 1] [--part 0/4]` draws the whales (#1502) by the game's own shaders, stills and films' frames, many moments in one run (one process alone first after a shader changes: two compiling at once spoil each other); `Inputs/WhaleLaid.cs` says the `whale-` words. `whale-film.py` joins a film's frames with the game's sounds. No foam of the waves is laid.
 - The foam laid is kept in `build/foam/` by what laid it, so a change to `Sea.shader` alone draws again in 5 s.
 - **At night:** `--hour 0 --month 0.5` (0 a full moon, 0.5 none); `--yaw moon`. The moon is the light then, and the sky's stars are
   kept out of the probe by how little moon there is, so a moonless sea is as dark as its sky (#1632).
@@ -47,6 +48,8 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
   beach plants and a raft in plain colours, two shadow maps, the sea seen through to it all. The eye stands by the beach: `--inland` metres from the
   still water's line, `--along` it, `--up` over the ground or sea, `--face` degrees from inland. `--set _BeachLook=1` is `-beach`; `--dry` leaves the
   sea out; `--fine 2` draws twice as fine and halves. `beach-views.mjs <folder>` draws `beach-views.txt`'s views before and after in each light;
+  `--beach cay` is the made starting cay (`-cay-made`; `Inputs/CayLand.cs`): `--along` and `--inland` are then its own side and ahead, `--stage woken|building|afloat|halfway|gone`
+  how far the raft is; `cay-views.mjs <folder> [--dusk] [--sheet a.jpg]` draws its storyboard, `cay-views.txt`, 30 s to a minute a picture.
   `reads.mjs <a.spv>` counts a compiled shader's texture reads and sums. Not drawn: the shell grass, the reef's coral meshes, the forest's trees.
 - Pixel shaders are compiled with `-fvk-use-dx-position-w`: Vulkan gives them 1/w where Direct3D gives w, and the sea took a metre of shallow
   water for several before (the open sea, with nothing behind it, looked the same).

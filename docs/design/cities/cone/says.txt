@@ -1,0 +1,30 @@
+hello: You were read at dawn. You are on time.
+hello: You will want water. It is a steep place.
+hello: The mountain sees you. It will not mind.
+day: You will rest at the third flight. Everyone will say they did not.
+day: Down for water, up with it. My legs will be famous.
+day: I will sweep, and the ash will fall. We understand each other.
+day dry: It will be hot. The steps will be hotter.
+evening: Look up when it is dark. The mountain keeps a light on.
+evening: The old couple race to the top each spring. She will win.
+night: You will sleep badly, it hums. By the third night you will miss it.
+rain: You will slip on the ninth step. ...There.
+wind: The smoke leans. Tomorrow your hat will be in the harbour.
+fog: The top is gone. It will be put back.
+calm: Straight up, the smoke. The kite maker will be unbearable.
+any: The dyer will offer you yellow. He has a great deal of yellow.
+any: The knife seller has two thumbs left, and will be careful of them.
+any: The healer will say climb less. She lives on the sixth street.
+any: The callers will be heard at sea. They whisper at home, to rest.
+any: The goats lead. The goat leader will deny it.
+any: The net-maker's daughter will marry a potter. He is not told yet.
+any: The soup will be too hot. It will be worth it.
+often: It floats. It is stone, and it floats.
+often: Seen coming is half met.
+old: I have climbed to the fire ten thousand times. It will be once more.
+old: They will ask about the great lean, and I will say I told them. I had not.
+child: No. It will be my turn again.
+child: No, I'm reading the smoke. It says no.
+child: No, it isn't hot. Ow, no.
+child: No. The goat did it.
+child night: No. Forty steps... forty-one...

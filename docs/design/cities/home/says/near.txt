@@ -1,0 +1,237 @@
+== 0 Vaea
+@who: She rakes the salt and says when a pan is ready. The weaver at home is her sister.
+@never: That she would like to be asked back.
+hello: White is ready, and you are not. Sit. | You came through the gap. Good.
+bye: The salt will not wait.
+work: Rake toward you. Never toward the wind.
+work: White is ready. Blue is only sea with hopes.
+work: I was told to hurry once. That pan is still blue.
+evening: Salt in the hair, salt in the soup.
+noon: Do not look at the pans now. They look back.
+rain: A month's work, and it is soup. I am quite calm, stand further off.
+wind: A drying wind, the best kind. Do not tell the sailors I said so.
+storm: Cover the white ones. The blue ones can look after themselves.
+fog: Wet air. The salt drinks, and I watch it.
+any: My sister makes sails and never finishes. I make salt, and it finishes itself.
+any: My mother says I have my father's back. She means I left on it.
+often: White is ready.
+once >blue-mat: My sister weaves at home. Tell her I still have the blue mat.
+once >teeth: Tell my mother the girls are well. She has all her teeth but four, I believe.
++blue-answer since once: She knows where the mistake is? So do I, I have had my hand on it for years.
++teeth-answer since once: Another tooth? She said not to tell me, then I do not know it, thank you.
++near: You found us once. Now you have to keep doing it.
+
+== 1 Tovi
+@who: He lifts the sea into the pans with the dip. Nobody of his is at home.
+@never: How many lifts a day. He knows, and does not want to.
+hello: Mind the pole. | Up it comes, hello. Down it goes.
+bye: Go well. I am here, I am always here.
+work: I lift the sea. A little at a time.
+work: Seven rows down, and it is salt. The sea never notices.
+evening: The crabs are nearly red. So am I.
+noon: I could put my head in the sea, it is right here. There.
+rain: The sky is doing my job, and badly. It forgets the salt.
+storm: Now it wants to lift itself. All right, show me.
+after: It is all full. I shall sit down until somebody notices.
+any: Nobody of mine is at home. All of mine is here.
+any: {Vaea} says when, and I say how much. We married over it.
+often: A little at a time.
+once: I came to help for one summer. She said the pans were nearly ready.
++back: Still floating? Good, I left you some.
+
+== 2 Lise
+@who: Nine. She guards the white pans from the birds, and hangs crystals in the light.
+@never: That she lets one bird in. The small one.
+hello: No. The white ones are mine to guard. | No! I saw your sail first.
+bye: No, don't go yet. I haven't shown you.
+day: No, you can't walk there. That's a hundred dinners.
+day: No, look, I hung a crystal in the door. It makes colours.
+day: No, shoo! Not you, him.
+night: No, I can hear birds. I can hear them thinking.
+rain: No, no, no, don't rain on the white ones!
+storm: No, I'm not crying. It's salt.
+any: No, Grandmother is at home! She has all her teeth but four.
+evening: No, stand still. You've got salt on you, you're sparkling.
+any: No, {Pono} isn't helping. He's standing on it.
+often: No, shoo!
+once: No, I let the small one in, he only takes a bit. He says it with his head.
++back: No, I made you this, it was a boat. It's very good salt.
+
+== 3 Pono
+@who: Five. He helps.
+@never: That he has been at the salt.
+hello: No. I saw you first. | No! It bites.
+bye: No, I'm coming too. No, bye.
+day: No, that's a clean one. I only stood in it once.
+day: No, I'm five. That is nearly a crew.
+day: No, {Lise} said I could! She said no, but nicely.
+evening: No, it's not hot. Ow.
+rain: No, I'm not wet. I'm a pan.
+any: No, I didn't lick it. It licked me.
+any: No, I'm not a baby. I've got a rake, and it's nearly my size.
+any: No, {Lise} is the boss of birds. I'm the boss of under the house.
+often: No. I'm helping.
+once: No... which way is where Grandmother is? Does she know I'm five?
++back: No, I helped you come back. I did this with my arms.
+
+== 4 Hano
+@who: He sows, pulls and stooks the flax. The one who sings at home is his younger brother.
+@never: He whistles, when he thinks he is alone. It is the same tune.
+hello: You came by water. I can tell by the walk. | Ho. Not on the blue ones.
+bye: Go well. Take the seeds out of your hem.
+work: Flax flowers in the morning. By noon it has changed its mind.
+work: Pull it, never cut it. The length is in the root.
+work: A field of this and you have one sail. Then they lose it.
+night: It is very quiet here at night. That is why I came.
+rain: It will lie down, then it will get up. I know a brother like that.
+wind: Look at it go. That is the only sea I trust.
+after: Half of it stood up again. I took my hat off to that half.
+any: Two brothers, and one has the voice. We never found out which.
+any: {Keo} ties everything. I had to be cut out of my own hat.
+any: Blue flowers all the way up the hill, for one morning. Nobody asked them to.
+often: Pull it, never cut it.
+once >brother-song: My brother fishes at home. If he still sings, stop him.
++brother-answer since once: Up at the end? It never did, ...does it, hm, hm-hm-hm.
++guest since: So now they come from other places, and you carry them home. Good.
+
+== 5 Meri
+@who: She dries, breaks and combs the flax, and grows what they eat.
+@never: She does not like flax.
+hello: Watch your hands. It is all splinters until it is silk. | Oh, good. Somebody with news.
+bye: Go well. Come back with a coconut.
+work: Dry it, break it, comb it. Then it is soft, and so am I.
+work: Blue flowers, pale thread. I have never found out where the blue goes.
+work: I hit it for a week and then I stroke it. Do not read anything into that.
+evening: The taro is for eating. The flax only looks like food.
+rain: In, in, every stalk! ...Hello, in!
+storm: It is under the beds, we sleep on the harvest. It crackles.
+after: Two racks gone. Somebody on the next island is very well dressed.
+any: {Hano} talks to {Keo} of flax, {Keo} talks to me of boats. I talk to you.
+any: You have something green in your teeth. I am so glad you came.
+any: Sit by me and say a name. Any name, from anywhere, I will do the rest.
+often: Have you any news?
+once: All these palms, and we have no coconuts. I look up, and I take it personally.
++catch: They say you sell fish. Do you sell anything that is not from the sea?
+
+== 6 Keo
+@who: Seven, and wants to be a raft's crew. Yours.
+@never: That Maru has said not yet, and that it was a kind of promise.
+hello: No, throw me the rope! Me! | No, I'll tie it. I'm already tying it.
+bye: No. I'm coming with you.
+day: No, I can tie nine knots! Ask me.
+day: No, that one's meant to come undone. That's what's good about it.
+evening: No, I'm listening. I'm listening to your raft.
+night: No, I'm sleeping in my clothes. In case.
+rain: No, I like it. Crews get wet.
+wind: No, that's a good one for home! You'd go like that all the way!
+storm: No, she's fine, I tied her twice more. I've been out to look.
+any: No, my uncle has a boat at home. I will have two.
+often: No, I'm coming.
+once: No, I know, not yet. But you could say which bit would be mine.
++near: No, is that the same one? Did you bring my place?
++nosail: No, you lost it? If you'd had me, I'd have been holding it.
++ship: No, a ship, and how many crew? Is that with me or before me?
+
+== 7 Ruma
+@who: The rope-maker, who walks backward for a living. The old net-mender at home is an uncle.
+@never: What is behind the last palm. In twenty years, never once a surprise.
+hello: Mind behind me. No one else does. | Hold this and walk that way. Hello.
+bye: I would see you off, but I would have to turn round.
+work: I walk backward, sixty metres at a time. I know this isle by where I have been.
+work: One red strand in every rope. Then the sea knows whose it is.
+work: Three weak things, and you twist them until they are one strong one. Like dinner here.
+noon: I walk it in the shade of my own trees. I planted them where I used to bump.
+evening: Splicing. It is an argument between two ends, and I win it.
+night: I dream forward. It is very alarming.
+rain: Wet rope shrinks. So does the day.
+wind: Listen to it hum. That is a rope being glad.
+storm: Somewhere tonight a thing of mine is holding on. That is what I think about.
+after: Bring me the end that broke. I want to see its face.
+any: My father turns the wheel. He says it was he who moved, and I who stood still.
+any: I have never once seen where I am going. It has worked so far.
+often: Mind behind me.
+once >red-strand: My uncle mends nets at home. Tell him the red strand held.
+
+== 8 Isako
+@who: He turns the wheel and ties the knots nobody else can. The old net-mender at home is his brother.
+@never: Why they stopped speaking. It was the whale.
+hello: Turn that, will you. My arm is asleep. | Sit, but not on that coil. That is a chair, well, sit.
+bye: Go well. Show nobody that knot.
+work: I turn the wheel. My child does the walking now.
+work: There is a knot only I know. I am waiting to be asked.
+work: Never step on a rope. It remembers.
+evening: I was on the first raft. It was smaller each time I tell it.
+evening: You have heard this? Good, then you can help me with the end.
+night: At this time he will be telling it. He will have got to the eye.
+rain: My hands say it rained this morning. They are a little slow.
+wind: Knots, now. This is when you hear which of them lied.
+after: Did I say it would hold? I said it would hold.
+any: I cannot make the crossing now. I watch it.
+any: My brother mends nets, a day's sail off. We wave at evening, and neither sees it.
+often: I am waiting to be asked.
+once: There were two of us in that canoe. When he tells it, does he say two?
++strand-answer since once: He said he was right, and I was wrong? Then he is well.
++strand-answer since once: It was a log. I said log, he said whale, and that was forty years.
+
+== 9 Sina
+@who: She walks the reef, and sees every sail first. Her sister fishes the other reef, at home.
+@never: That these crabs are only as good.
+hello: I saw your sail before the birds did. | Slide the foot, there. Hello.
+bye: Go well. Between the lamps, not beside them.
+work: The reef is knee deep, and it cuts. Slide the foot, never step.
+work: Under that stone, a crab. Under him, a better one.
+evening: The reef is loud. It is only talking.
+night: She will be asleep by now, she was always first. She says second.
+rain: Good, come in. It is drier under than on.
+wind: White on the outer heads. Whoever is out, wants to be in.
+fog: Stand still and listen where it breaks. That is the edge, and all you need.
+any: I grew up on the other reef, at home. This one has better crabs.
+any: A sail comes up like a tooth, first one and then the rest. I like the first.
+any: {Fetu} walks behind me on the reef. He says it is to carry the pots.
+often: Slide the foot.
+once >crabs: Tell my sister the crabs are better here. Then watch her face for me.
++crabs-answer since once: Bring one? She wants me to come, that is how she says it.
++swam: You swam it, over the heads? My sister will want to marry you to somebody.
+
+== 10 Fetu
+@who: He walks the reef by day, and at dusk he lights the red fish that brings boats in.
+@never: That he lit it for a whole season when nobody came.
+hello: You steered by the fish. Everyone does. | Did you see the light? Good, or too yellow?
+bye: Go well. I will leave it lit.
+work: Pots down, pots up. The crabs think I am the weather.
+work: I trim the wick by day. You cannot see what is wrong with a light at night.
+evening: I light the fish at dusk. Someone may still be out.
+evening: Two lamps at the gap, one under the fish. Keep them in a row.
+night: Home has lit its fire, look, low on the water. I dip mine to it.
+rain: It spits, but it stays in. I made it a hat.
+storm: Tonight I hold the lamp and {Sina} holds me.
+fog: Twice the oil. It makes a small gold room, and that is all it does.
+after: It went out once, for as long as that. I counted.
+any: The reef broke the raft before yours. We burned it, and it was warm.
+any: {Sina} sees them first. I am who they see first, though they do not know it.
+often: Keep them in a row.
+once: One year no boat came at all, and I lit it. You get used to asking a question.
++lamp: You have one of your own now! I saw it answer.
++back: You came in straight as a string. I felt that in my hand.
+
+== 11 Maru
+@who: Maru keeps the stall, the board and the hammocks, and came in through the gap alone on a raft nobody here built.
+@never: From where.
+hello: Down the beach, and in time. Welcome. | You look like news, or like dinner. Sit.
+work: Salt, flax, rope. For coconuts, or for news.
+work: A knot for what you owe, a knot for what I owe. Look, it is nearly a net.
+work: The sea lends. We write it down in shells.
+noon: Walk round by the beach. There are four things nobody will tell you of.
+evening: Six hammocks, and you may choose. The end one creaks.
+evening: Sleep. The ground will stop moving soon.
+night: I like to hear them creak. It means there is somebody.
+rain: The hammocks are dry on five sides. Choose well.
+storm: You do not leave in this. I have seen how that goes.
+after: I walk the beach first, after one of these. In case somebody is on it.
+any: Twelve of us. It is enough for a song.
+any: I came in through the gap alone. Nobody has asked me from where.
+often: You may choose.
+once: They never asked me from where, they asked had I eaten. So I stayed.
++swam: So did I, the last of it. Nobody here knows that.
++guest: You bring people in too? Then you know what to ask first.
++door since: I have heard that arch, in the dark. I took it for the sea breathing.

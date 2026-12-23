@@ -4,7 +4,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
-// Islands raised with every new part of the land on at once (-all-new): the home village as made keeps its houses and ways clear of the broken rock, and an island planted as a place of its own has its trees and plants on the rock's new top, never in the air or inside a stone.
+// Islands raised with every new part of the land on at once (-all-new): the home village as made keeps its houses and ways clear of the broken rock, and an island planted as a place of its own has its trees and plants on the rock's new top; an island somebody lives on keeps its broken cliffs, off every house and way, and no tree grows in a yard, never in the air or inside a stone.
 [NonParallelizable, Property("Alone", "turns the broken cliffs, the made village and the islands' own plants on for every island made while it runs, and puts its own islands' world in place")]
 public class EverythingNewTests
 {
@@ -15,11 +15,11 @@ public class EverythingNewTests
     public void On()
     {
         var (works, ground, areas, fine, reach, stands) = (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf, IslandPlan.VillageWorksDrawnFine, IslandPlan.VillageReachOf, IslandPlan.VillageStandsOn);
-        var (made, plants) = (HomeVillageLaid.Made, IslandPlantsSwitch.On);
+        var (made, plants, homes) = (HomeVillageLaid.Made, IslandPlantsSwitch.On, HomesLand.On);
         asWere = () =>
         {
             (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf, IslandPlan.VillageWorksDrawnFine, IslandPlan.VillageReachOf, IslandPlan.VillageStandsOn) = (works, ground, areas, fine, reach, stands);
-            (HomeVillageLaid.Made, IslandPlantsSwitch.On) = (made, plants);
+            (HomeVillageLaid.Made, IslandPlantsSwitch.On, HomesLand.On) = (made, plants, homes);
         };
         before = IslandWorld.Use(new IslandWorld(new IslandOptions(homeGrown: true)));
         HomeVillageLaid.Made = true;
@@ -101,5 +101,31 @@ public class EverythingNewTests
         }
         TestContext.Out.WriteLine($"{pieces.Count} pieces, {trees} with a stem, {moved} on broken ground");
         Assert.Greater(trees, 500);
+    }
+
+    [TestCase(1, 537329712)]
+    [TestCase(3, 536543280)]
+    [TestCase(4, 537067536)]
+    public void ALivedOnIslandKeepsItsCliffsAndNothingStandsInItsHomes(int world, int key)
+    {
+        IslandHomesHanded.Fill();
+        HomesLand.On = true;
+        var source = MadeIslands.Use(IslandWorld.Current);
+        source.Only = key;
+        var placed = IslandLayout.All(world, IslandWorld.Current.HandMade(world)).First(q => q.key == key);
+        var found = new List<IslandPlan>();
+        source.In(world, placed.i, placed.j, found);
+        var plan = found[0];
+        var homes = (HomesLand)plan.made;
+        var island = new RaisedIsland(plan, world);
+        foreach (var step in RaisingStep.ByMake) step.Make(island);
+        Assert.IsNotNull(CliffsHanded.Of(plan, world, island.heights, island.n, island.step, new List<Vector2>(), new List<Vector2>()), "its cliffs were asked for no rock");
+        var cliffs = (island.Of<BrokenCliffsStep.Made>().rock as IslandCliffs)?.cliffs;
+        var clear = homes.places.SelectMany(l => l.houses.Select(h => (h.lot.called, h.at)).Concat(l.ways.SelectMany(w => w.line.Select(p => ("a way", p)))));
+        foreach (var (what, at) in clear)
+            Assert.IsFalse(cliffs != null && cliffs.Changed(at.x + homes.corner.x, at.y + homes.corner.y), $"{what} on broken ground");
+        var pieces = island.Of<IslandPlantsStep.Made>().planting?.pieces;
+        TestContext.Out.WriteLine($"{homes.places[0].home.name}: {cliffs?.holes ?? 0} holes, {pieces?.Count ?? 0} plants, {pieces?.Count(p => homes.Bare(p.Local)) ?? 0} on the homes' ground");
+        if (pieces != null) Assert.IsEmpty(pieces.Where(p => p.stem > 0f && homes.Bare(p.Local)).Select(p => $"a {p.kind} at {p.at}"));
     }
 }

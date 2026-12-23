@@ -67,6 +67,8 @@ and the sailing word follows once in brackets.
   flames and their light, its lamps and fires seen from the sea, the lit wisp over a smoke hole; named by the city kind's
   night. Its hours are not its own but its people's day's (`CityDay.lit`, `lightsOut`), and the two together are the
   city's **night** as drawn (`CityNight`). Every city's is `warm-windows` until its own is made.
+  A **town's own night** (#1671, `CityNights.Own`, off but for `-town-nights`) has **rows** of lights besides (`NightRow`: the
+  lamps along one kind of way, the fire on the great building), and one light no other town has.
 
 **Kit's face**
 : What a great city's kit says to the plan, the look and the people (C103, `IKit` in `Scripts/CityKinds/Faces/`): its
@@ -713,6 +715,11 @@ and the sailing word follows once in brackets.
 **Thinned** and **far block** (a town's)
 : A thing made of the building kit's parts drawn with fewer triangles by one rule for all (`KitThin`), as far as a player at that distance would
   not see it; a town's far block is the whole of it thinned to one mesh for the open sea (`TownLight`).
+
+**Painted look** and **footing** (the building kit's)
+: A look whose skin says where on a painting each of its corners lies, so one closed skin shows a ship's planks, a cask's staves or a
+  rope's strands (`KitPaintings`); past its own distance it is laid in the painting's mean colour. A town's footing is what feet and hands
+  meet of it: its shapes thinned as one stuff (`TownFooting`).
 
 **Grown skin** and **canopy** (a building kit recipe's)
 : A soft shape no box or post can say (a cap, its gills, a stem, a carved round wall), laid as sheets with smooth normals
@@ -2884,6 +2891,11 @@ and the sailing word follows once in brackets.
   is those who talk together: one speaks, the others look at them. They are drawn three ways by distance: **near** a whole
   body, **baked** one cheap body with its act read from numbers, **plain** the **crowd**'s old shapes.
 
+**A city's wardrobe**, an **outfit**, its **rare colour**, **blown** (#149)
+: What the people of one great city wear: a **wardrobe** is its seven or eight **outfits** (one for a trade or an age: cut,
+  colours, hat, feet, what hangs at the belt and what is carried), in `wardrobes.json` of #149's figures. The **rare colour** is the
+  one few there wear. **Blown** is the shape of a skirt, a cape or a plume in a wind from the front, as **seated** is its shape on a seat.
+
 **Village works**
 : The ladder of six things home builds when a crew pays coins and goods into them, each after the one below (K27,
   D6, `VillageWorks`): the **smokehouse** (smoke by the dock; fresh fish smoked into salted fish), the **loom house**
@@ -2980,6 +2992,11 @@ and the sailing word follows once in brackets.
   Since D51 (B359) the wheel sails her too: forward and back give her crew a **sail order** (furled, half sail, full
   sail), which they carry out on her halyards and sheets where it is seen, rowing her in a calm or a foul wind; let go,
   her crew hold her course.
+
+**Whales' road**, **round** and **turning aside**
+: Where the great whales swim (#1502, `-whales`): roads fixed by the seed through the deep water between the islands, each place on them
+  passed at the same hours every day. A round is 190 s of a whale's breathing: four breaths and a deep dive with the tail lifted. She turns
+  aside when a boat will be near her road: comes beside it, looks, goes under it and back to her road.
 
 **Wheel deck** (quarterdeck)
 : The ship's raised deck at the back, up the stairs from the main deck, with the wheel (D21).
@@ -3102,3 +3119,12 @@ and the sailing word follows once in brackets.
 - **Path marks:** what people have left along a planted island's footpath: a **cairn** beside it now and then and a tall one
   at the view it leads to, a **step log** let in across it where it climbs hard, **laid branches** over a wet place.
 - **Wood voices:** how what grows near you sounds in the wind: leaves hiss, needles sigh, fronds clatter, dry grass whispers.
+- **The cay made**, the **rag**, the **clover knot**, the **lying palm**: the starting island made as a place (`CayPlan`,
+  behind `-cay-made`, off). The **rag** is what is left of the wreck's sail, half an orange sun on it, seen from all over the
+  cay and half way home. The **lying palm** fell and grew up again; the days somebody spent here are cut in it. The **clover knot**
+  is a knot of three loops with one saffron tail, left there by whoever it was; the first landfall's stall is to show it again.
+**Small place** and the **mark on the brow** (of the ordinary islands' homes)
+: A **small place** (`SmallPlace`) is a farmstead, a hamlet or a small village on an island as the game draws it, stands a body on it and
+  lights it, whoever's it is. The **mark on the brow** (`HomesBrow`) is the one tall thing a farmstead that lies behind its hill raises where
+  the sea sees it: the bone people's two ribs with a red hide, the chalk people's white pillar with a black head, the lashed ships' mast
+  and old sail.
