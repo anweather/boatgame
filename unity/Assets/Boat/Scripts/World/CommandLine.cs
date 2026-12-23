@@ -220,6 +220,7 @@ public static class CommandLine
         new("-save-folder", "world", "unset: BOAT_SAVE_FOLDER, else the game's folder"),
         new("-scene", "measure", "unset: the game's first scene"),
         new("-sea-drift", "sea", "off: the water as before", "#1130"),
+        new("-sea-glow", "sea", "off: torn water gives no light at night (a number after it: the strength from 0 to 1, 1 when none)"),
         new("-screen-fullscreen", "world", "Unity's own: the window as saved"),
         new("-screen-width", "world", "Unity's own: the window as saved"),
         new("-settings-window", "world", "unset: the saved window"),
