@@ -80,7 +80,7 @@ function isled(facts, place, isle, parts) {
   if (place.steams) facts.smokes.push(...apart(stood(new RegExp(place.steams.over)).filter((q) => inside(q, 60)), place.steams.apart).map((q, i) => round([q[0], q[1] + 0.2 * q[3], q[2], 0.32 * q[3], place.steams.high * (0.7 + 0.6 * ((i * 0.618) % 1)), place.steams.leans, place.steams.pale ?? 1, 0])));
   if (place.canopies) facts.canopies.push(...stood(new RegExp(place.canopies.over)).filter((q) => inside(q, 8)).map((q) => round([q[0], q[1] + place.canopies.up * q[3], q[2], place.canopies.wide * q[3]])));
   const trail = isle.trail.flat(), beside = (q) => Math.min(...trail.map((p) => Math.hypot(p[0] - q[0], p[2] - q[2])));
-  if (place.motes) facts.motes = place.motes;
+  for (const k of ['motes', 'whale', 'strings']) if (place[k]) facts[k] = place[k];
   if (place.snails) {
     const caps = stood(new RegExp(place.snails.over)).map((q) => [beside(q), q]).filter(([d]) => d > 0.7 && d < place.snails.within).sort((a, b) => a[0] - b[0]), step = Math.max(1, Math.floor(caps.length / place.snails.many));
     facts.snails = caps.filter((_, i) => i % step === 0).map(([, q], i) => {

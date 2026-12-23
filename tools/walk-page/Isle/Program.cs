@@ -100,6 +100,7 @@ public static class Program
                 var ring = hot > 0.6f ? new Color(0.5f, 0.04f, 0.02f) : hot > 0.54f ? new Color(0.55f, 0.14f, 0.02f) : hot > 0.48f ? new Color(0.55f, 0.36f, 0.04f) : hot > 0.42f ? new Color(0.6f, 0.57f, 0.5f) : new Color(0.13f, 0.08f, 0.38f);
                 c = Color.Lerp(c, ring, (far ? 0.42f : 0.15f) * (1f - trod) * (1f - sandy) * S(0.3f, 0.4f, N(p, 7f, 3)));
             }
+            if (biome == "whalefall") c *= 0.74f;
             float warm = N2(p), grass = biome switch
             {
                 "ashgarden" => 0.62f * S(0.56f, 0.4f, warm),
@@ -173,7 +174,7 @@ public static class Program
         return 0;
     }
 
-    static float StoneShare(string biome) => biome == "ashgarden" ? 0.5f : 1f;
+    static float StoneShare(string biome) => biome == "ashgarden" ? 0.5f : biome == "whalefall" ? 0.72f : 1f;
 
     static Color IslandLooks(MadeGround ground, Vector2 p, out bool water, out Vector4 over)
     {

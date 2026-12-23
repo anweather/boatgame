@@ -5,7 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The strange islands' sounds for the walk page, from the game's own recipes and its own sums (Noise), no recording: `islesheard <folder>` writes a WAV a clip: the sea on a bank and on sand, wind, terns, broad leaves, fronds and dry grass in the wind (WoodRecipes), steam out of a hole in the ground, warm water running over, drops off a cap, a stalk creaking, a snail's tongue on a mushroom, and two gut strings the wind plays between a whale's ribs. Built against a clone that holds the wood's voices: -p:Isles=<feature/202-ashore-strange>.
+// The strange islands' sounds for the walk page, from the game's own recipes and its own sums (Noise), no recording: `islesheard <folder>` writes a WAV a clip: the sea on a bank and on sand, wind, terns, broad leaves, fronds and dry grass in the wind (WoodRecipes), steam out of a hole in the ground, warm water running over, drops off a cap, a stalk creaking, a snail's tongue on a mushroom, a whale's breath, and gut strings the wind plays between a whale's ribs. Built against a clone that holds the wood's voices: -p:Isles=<feature/202-ashore-strange>.
 public static class Program
 {
     const float Peak = 0.84f, Joined = 1.6f, Before = 0.15f, After = 0.25f;
@@ -29,6 +29,7 @@ public static class Program
             ["drop"] = () => Strokes(0.7f, 8, Drop),
             ["snail"] = () => Strokes(1.6f, 5, Snail),
             ["harp"] = Harp,
+            ["blow"] = Blow,
         };
         Parallel.ForEach(clips, new ParallelOptions { MaxDegreeOfParallelism = 3 }, c =>
         {
@@ -103,6 +104,21 @@ public static class Program
             t.data[i] = (Noise.Low(ref a, n, high) - Noise.Low(ref b, n, under)) * sum;
         }
         return t;
+    }
+
+    static float[] Blow()
+    {
+        var data = new float[(int)(4f * Noise.Rate)];
+        uint seed = 4711u;
+        float a = 0f, b = 0f, c = 0f, d = 0f;
+        for (int i = 0; i < data.Length; i++)
+        {
+            seed = seed * 1664525u + 1013904223u;
+            float n = (seed >> 8) / 8388608f - 1f, at = i / (float)Noise.Rate, out_ = Mathf.Clamp01(at / 0.06f) * Mathf.Exp(-Mathf.Max(0f, at - 0.35f) * 3.4f), in_ = Mathf.Max(0f, Mathf.Sin((at - 1.5f) / 0.9f * Mathf.PI)) * (at > 1.5f && at < 2.4f ? 1f : 0f);
+            float top = Noise.Pass(3800f * out_ + 700f), wide = Noise.Low(ref a, n, top) - Noise.Low(ref b, n, Noise.Pass(260f)), low = Noise.Low(ref c, n, Noise.Pass(420f)) - Noise.Low(ref d, n, Noise.Pass(120f));
+            data[i] = wide * out_ + 2.6f * low * (0.8f * out_ + 0.5f * in_);
+        }
+        return data;
     }
 
     static float[] Harp()

@@ -8,6 +8,7 @@ import { Flora } from './flora.js';
 import { Heat } from './heat.js';
 import { Motes } from './motes.js';
 import { Snails } from './snails.js';
+import { Whale } from './whale.js';
 import { Ropes } from './ropes.js';
 import * as shaders from './shaders.js';
 import { airBox, hourAt, linear, rekindled, roomsOf } from './light.js';
@@ -91,6 +92,7 @@ export class Drawn {
     this.heat = f.heat ? new Heat(gl, f.heat) : null;
     this.snails = f.snails ? new Snails(gl, town, f.snails, this.small) : null;
     this.motes = f.motes ? new Motes(gl, f.motes) : null;
+    this.whale = f.whale ? new Whale(gl, { ...f.whale, up: f.water }) : null;
     this.birds = this.perched(town);
     this.rooms = roomsOf(town);
     this.patches = this.patched(town);
@@ -113,7 +115,7 @@ export class Drawn {
     for (const c of [...(this.town?.cells ?? []), ...(this.town?.wide ?? [])]) for (const m of c.made ?? []) this.drop(m);
     for (const r of this.rooms ?? []) this.drop(r.made);
     for (const b of this.birds ?? []) this.drop(b.mesh);
-    for (const m of [this.flying?.bird, this.flying?.many, this.flying?.lights, this.vista, this.surf, this.fall, this.heat, this.snails, this.motes]) this.drop(m);
+    for (const m of [this.flying?.bird, this.flying?.many, this.flying?.lights, this.vista, this.surf, this.fall, this.heat, this.snails, this.motes, this.whale]) this.drop(m);
     this.flora?.gone();
     this.flora = null;
     this.drop(this.lamps);
@@ -614,12 +616,14 @@ export class Drawn {
     this.flora?.draw(all, this.counted);
     this.snails?.draw(all, eye, cam.seen, shared, Math.min(0.1, Math.max(0, clock - (this.clockWas ?? clock))), this.counted);
     this.clockWas = clock;
+    this.whale?.draw(all, cam.seen, shared, this.counted);
     this.roomed(all, cam.seen, eye, h);
     this.grounded(all, cam.seen, eye, 0);
     this.shone(all);
     if (folks) this.crowd.under(all, this.counted);
     if (folks) this.crowd.draw('person', all, (o) => o.f.inView, this.counted);
     const held = figures.flatMap((f) => (f.rope && f.hands ? [{ from: f.hands[1], to: f.hands[0], sag: 0.02 }, { from: f.hands[f.rope.hand ?? 0], to: f.rope.to, sag: f.rope.sag ?? 0.1 }, ...(f.rope.falls ? [{ from: f.hands[1], to: f.rope.falls, sag: -0.06 }] : [])] : []));
+    if (f.strings && Math.hypot(f.strings[0][0][0] - eye[0], f.strings[0][0][2] - eye[2]) < 40) f.strings.forEach(([from, to], i) => held.push({ from, to, wide: 0.004, sag: 0.006 * Math.sin(clock * (31 + 7 * i)) * (0.5 + 0.5 * Math.sin(clock * 0.26 + i)) }));
     if (held.length) this.ropes.draw(all, eye, held, this.counted);
     this.grassed(all, cam.seen, eye);
     this.vista?.draw(all, eye, this.counted);
@@ -644,6 +648,7 @@ export class Drawn {
     this.fall?.draw(all, this.counted);
     this.brook?.draw(all, cam.seen, this.counted);
     this.heat?.draw(all, eye, cam.seen, [width, height], this.counted);
+    this.whale?.blows(all, cam, this.counted);
     this.smoked(all, cam);
     this.motes?.draw(all, cam, h.lit, this.counted);
     this.flying.draw(all, clock, shared, this.counted);

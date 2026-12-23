@@ -934,7 +934,7 @@ void main() {
   if (at.y < under) discard;
   vec3 n = normalize(normal), to = normalize(eye - at);
   vec4 l = lampsAt(at, n);
-  float sun_ = sunned(at + n * clamp(tall * 0.045 - 0.05, 0.0, 0.24), n), through = clamp(-dot(n, sunWay), 0.0, 1.0) * 0.3 * (1.0 - shine);
+  float sun_ = sunned(at + n * clamp(tall * 0.045 - 0.05, 0.0, 0.24), n) * (tall > 3.0 ? smoothstep(-0.02, 0.28, dot(n, sunWay)) : 1.0), through = clamp(-dot(n, sunWay), 0.0, 1.0) * 0.3 * (1.0 - shine);
   float grain = 0.92 + 0.16 * noise(at.xz * 7.0 + at.y * 5.0);
   vec3 base = own * grain * (glowing_.a >= 0.6 ? 0.62 : 1.0), c = surfaced(base, shine * 0.3, at, n, openSky(l.a, n) * low_, l.rgb * lamps, sun_);
   c += base * sunLight * through * sun_;
@@ -1079,5 +1079,64 @@ void main() {
   float d = length(uv);
   if (d > 1.0) discard;
   colour = vec4(tint * bright * much * (smoothstep(0.42, 0.2, d) * 0.7 + 0.35 * (1.0 - d) * (1.0 - d)), 0.0);
+}`,
+};
+
+export const whale = {
+  vert: `
+uniform mat4 seen;
+uniform vec3 at_, bent;
+layout(location=0) in vec3 corner;
+layout(location=1) in vec3 facing;
+layout(location=2) in vec3 tint;
+out vec3 at, normal, own;
+void main() {
+  float a = bent.y + bent.z * corner.z / 14.0, c = cos(a), s = sin(a);
+  vec3 p = vec3(corner.x, corner.y * c + corner.z * s, corner.z * c - corner.y * s), n = vec3(facing.x, facing.y * c + facing.z * s, facing.z * c - facing.y * s);
+  float t = sin(bent.x), k = cos(bent.x);
+  at = at_ + vec3(p.x * k + p.z * t, p.y, p.z * k - p.x * t);
+  normal = vec3(n.x * k + n.z * t, n.y, n.z * k - n.x * t);
+  own = tint;
+  gl_Position = seen * vec4(at, 1.0);
+}`,
+  frag: `${air}${lit}
+in vec3 at, normal, own;
+out vec4 colour;
+void main() {
+  vec3 n = normalize(gl_FrontFacing ? normal : normal);
+  if (dot(n, eye - at) < 0.0) n = -n;
+  colour = toned(hazed(surfaced(own * (0.8 + 0.5 * noise(at.xz * 2.0)), 0.72, at, n, 1.0, vec3(0.0), 1.0), at));
+}`,
+};
+
+export const blow = {
+  vert: `
+uniform mat4 seen;
+uniform vec3 across, upward, hole;
+uniform float blown;
+out vec2 uv;
+out vec3 at;
+out float much;
+float h_(float n) { return fract(sin(n * 91.7 + 4.1) * 43758.5453); }
+void main() {
+  float i = float(gl_InstanceID), a = h_(i), b = h_(i + 33.0), c = h_(i + 67.0), t = max(0.0, blown - 0.5 * a);
+  uv = vec2(float(gl_VertexID & 1), float(gl_VertexID >> 1)) * 2.0 - 1.0;
+  float high = (4.4 + 2.4 * b) * (1.0 - exp(-t * 2.6)) - 0.5 * t * t * 0.35;
+  vec3 p = hole + vec3((c - 0.5) * (0.4 + high * 0.3) + 0.55 * t, max(high, 0.0) * (0.25 + 0.75 * b), (a - 0.5) * (0.4 + high * 0.3));
+  at = p + (across * uv.x + upward * uv.y) * (0.35 + 0.55 * t * (0.6 + 0.8 * c));
+  much = smoothstep(0.0, 0.15, t) * exp(-t * 0.95) * step(0.5 * a, blown);
+  gl_Position = seen * vec4(at, 1.0);
+}`,
+  frag: `${air}
+in vec2 uv;
+in vec3 at;
+in float much;
+out vec4 colour;
+void main() {
+  float d = dot(uv, uv);
+  if (d > 1.0) discard;
+  float thick = (1.0 - d) * smoothstep(0.15, 0.7, fbm(uv * 1.6 + at.xz) + 0.4 * (1.0 - d));
+  colour = toned(hazed(vec3(0.86) * (skyLight(vec3(0.0, 1.0, 0.0)) + sunLight * 0.4), at));
+  colour.a = thick * much * 0.62;
 }`,
 };
