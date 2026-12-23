@@ -30,9 +30,9 @@ public static class CapLandingTool
 
     public static int Run(string[] args)
     {
-        var p = CapLanding.Plan;
+        var p = TestGroundVillages.Cap;
         foreach (var b in p.buildings) Console.WriteLine($"{b.household.name}: {b.kit}, {b.wide:0.0} by {b.deep:0.0} m at {b.at.x:0.0},{b.at.y:0.0}, floor {b.floor:0.0}");
-        foreach (var w in p.ways.Where(w => w.kind != CapWay.Door)) Console.WriteLine($"{w.name}: {w.kind}, {w.half * 2f:0.0} m wide, {CapLanding.LengthOf(w.line):0} m, steepest 1 in {1f / Mathf.Max(0.001f, CapLanding.Steepest(w.line, out var at)):0.0} at {at}");
+        foreach (var w in p.ways.Where(w => w.kind != CapWay.Door)) Console.WriteLine($"{w.name}: {w.kind}, {w.half * 2f:0.0} m wide, {CapLanding.LengthOf(w.line):0} m, steepest 1 in {1f / Mathf.Max(0.001f, CapLanding.Steepest(p, w.line, out var at)):0.0} at {at}");
         for (float s = 0f; s < CapLanding.LengthOf(CapLanding.CrawlLine); s += 4f) Console.WriteLine($"the Crawl at {s:0} m: {CapLanding.At(CapLanding.CrawlLine, s, out _)}");
         foreach (var s in p.spans) Console.WriteLine($"bridge {s.from} to {s.to}: {(s.b - s.a).magnitude:0.0} m, {s.a.y:0.0} to {s.b.y:0.0} m up, 1 in {(s.b - s.a).magnitude / Mathf.Max(0.01f, Mathf.Abs(s.a.y - s.b.y)):0.0}");
         Console.WriteLine($"{p.buildings.Count} buildings, {p.stalls.Count} stalls, {p.caps.Count} caps, {p.wild.Count} wild caps");
@@ -82,7 +82,7 @@ public static class CapLandingTool
             Paint((x, z) => { float d = Vector2.Distance(new Vector2(x, z), k.at + k.lean); return d < k.reach && d > k.reach - 0.5f; }, new Color(0.7f, 0.15f, 0.1f), 0.9f, k.at.x - 30f, k.at.y - 30f, k.at.x + 30f, k.at.y + 30f);
             Paint((x, z) => Vector2.Distance(new Vector2(x, z), k.at) < k.round, new Color(0.95f, 0.88f, 0.75f), 1f, k.at.x - 4f, k.at.y - 4f, k.at.x + 4f, k.at.y + 4f);
         }
-        Paint((x, z) => Mathf.Abs(Vector2.Distance(new Vector2(x, z), CapLanding.QueenAt) - CapLandingKit.QueenReach) < 0.4f, new Color(0.5f, 0f, 0.1f), 0.9f, 270f, 250f, 370f, 350f);
+        Paint((x, z) => Mathf.Abs(Vector2.Distance(new Vector2(x, z), p.QueenAt) - CapLandingKit.QueenReach) < 0.4f, new Color(0.5f, 0f, 0.1f), 0.9f, 270f, 250f, 370f, 350f);
         foreach (var s in p.spans) Line(new[] { new Vector2(s.a.x, s.a.z), new Vector2(s.b.x, s.b.z) }, 0.7f, new Color(0.25f, 0.13f, 0.05f), 0.9f);
         foreach (var (at, _) in p.stalls) Paint((x, z) => Vector2.Distance(new Vector2(x, z), at) < 1.2f, new Color(0.55f, 0.3f, 0.6f), 1f, at.x - 2f, at.y - 2f, at.x + 2f, at.y + 2f);
         for (int j = 0; j < h; j++)

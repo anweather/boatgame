@@ -4,7 +4,7 @@ Made fresh beside the old city code, which is untouched. `plan.md`: the quarter 
 weak. `kinds.md`: the five kinds of building against the guide. The pictures stand here, the kinds' sheets in `kinds/`.
 
 - **Code** (all in `unity/Assets/Boat/Scripts/`): the plan `IslandMaker/City/Villages/CapLanding.cs`, the ground
-  `IslandMaker/City/Grounds/CapLandingGround.cs`, the kinds `IslandMaker/City/CapLandingKit.cs`, what stands between them
+  `IslandMaker/City/Grounds/CapLandingGround.cs` (worn and drawn by `CapLandingDrawn.cs`), the kinds `IslandMaker/City/CapLandingKit.cs`, what stands between them
   `CapLandingWorks.cs`, the soft shapes `CapGrowth.cs`, the kit's grown skins `Kit/KitGrown.cs`. Ground key `cap-landing`.
 - **The plan sheet:** `dotnet run --project core/Islands -c Release -- cap-landing <plan.png>`.
 - **A picture:** e.g. the landing in a low sun:
