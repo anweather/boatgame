@@ -197,7 +197,7 @@ public sealed partial class EveningCrew
 
     static bool Storming(SeaNow s) => s.comes || s.overhead;
 
-    bool HurryStops(SeaNow s) => rules.stormsStopTheHurry ? s.comes : s.signs == Hurry.Why.Storm;
+    static bool HurryStops(SeaNow s) => s.signs == Hurry.Why.Storm;
 
     void WaitOutWeather()
     {

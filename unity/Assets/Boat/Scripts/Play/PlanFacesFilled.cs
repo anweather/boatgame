@@ -80,6 +80,8 @@ public static class PlanFacesFilled
         public float CapBase(IslandSeen island) => GrownHome.CapBase;
         public Vector2 DockHead(IslandSeen island) => Of(island).DockHead;
         public Vector2 Anchor(IslandSeen island) => Of(island).Anchor;
+        public Vector2 Village(IslandSeen island) => Of(island).village;
+        public Vector2 VillageWay(IslandSeen island) => Of(island).villageWay;
 
         public IslandBounds Extent(IslandSeen island)
         {

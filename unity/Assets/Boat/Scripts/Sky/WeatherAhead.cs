@@ -233,6 +233,12 @@ public static partial class WeatherAhead
             if (prev.world >= nextRow) { Row(prev); nextRow += 600.0; }
             prev = m;
         }
+        if (RuiningStorm.Begun(pace))
+            foreach (var sign in RuiningStorm.Signs)
+            {
+                double comes = RuiningStorm.ComesAt(sign, pace);
+                if (comes >= fromWorld && comes <= end) said.Add((comes, "the ruining storm's sign: " + RuiningStorm.Words(sign)));
+            }
         Row(prev);
         var r = new StringBuilder();
         r.Append(string.Format(inv, "The weather over ({0:0}, {1:0}), seed {2}, from {3:0} s of the world's clock for {4:0.#} hours, {5}:\n", place.x, place.y, seed, fromWorld, hours, pace));

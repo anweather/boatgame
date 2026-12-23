@@ -818,6 +818,15 @@ From those, the breaking waves:
 - the open sea's own waves a fifth as high in the surf;
 - the broken waves carry things toward the shore.
 
+### The shallows and the wash's lace (`-beach`, off by default)
+
+`Shaders/SeaShallows.hlsl`, called where `_BeachLook.x > 0`; from what `Sea.shader` has read already, no texture read more at a pixel.
+`ShallowSeen` (from `SeaNear.hlsl`'s `SeenThrough`, in place of its own colour): the bottom through water that keeps its blue and green, and the
+light pale sand sends back into the water, growing with depth, so a thin sheet stays clear. `SeaStirred`: sand in the water where waves break,
+from wind level 2 (`StirFrom`), whole at 4.4. `WashLace`: the surf's and the wash's foam as bubbles' round holes at three sizes, denser at the front,
+carried up and back with the wash, within `LaceReach` (60 m); a bright bead at the sheet's edge while it rises (`washEdge`).
+The land's half and the pictures: `islands-and-land.md`, "The beach's own look".
+
 ### One island's surf drawn, coming in by degrees (F45)
 
 The sea's shaders hold one island's bed at a time (`_SeaBed`, `_SeaShoreWay`, `_SeaBedRect`, set by `SurfStep`);

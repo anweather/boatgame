@@ -119,6 +119,7 @@ public static class WeatherCells
         public int blowCount;
         public Showers.Shower[] showers;
         public int showerCount;
+        public RuiningStorm.Now ruin;
 
         public void CopyFrom(Systems from)
         {
@@ -160,6 +161,7 @@ public static class WeatherCells
             background = from.background;
             weatherTime = from.weatherTime;
             hourShift = from.hourShift;
+            ruin = from.ruin;
             if (from.line == null) line = null;
             else (line ??= new StormLine.Laid()).CopyFrom(from.line);
         }
@@ -235,6 +237,7 @@ public static class WeatherCells
         }
         Storms.Gather(seed, time, pace, around, radius, into, hourShift);
         Showers.Gather(seed, time, pace, around, radius, into, hourShift);
+        into.ruin = RuiningStorm.At(seed, time, pace, around);
         if (into.line != null) StormLine.Settle(seed, into);
     }
 
@@ -385,6 +388,7 @@ public static class WeatherCells
         into.pace = pace;
         into.homeAt = World.HomeCentre;
         into.background = background;
+        into.ruin = default;
     }
 
     static Local HeldAt(Local held, Vector2 xz, Systems s)
@@ -575,7 +579,7 @@ public static class WeatherCells
         wind *= calmed * fogged;
         if (belted && s.background == null) wind = FrontSqualls.Warned(wind * (1f + evenly), squalls * ((1f + 0.7f * rise) * (1f + evenly) * calmed * fogged), sign.Times(Mathf.Min(calmed, 1f)), s.pace[FrontSqualls.GetsUp], fogged, normalC);
         if (belted && fair > 0f) wind = Vector2.Lerp(wind, FairStart.Wind(seed), fair);
-        return Storms.Calmed(wind, xz, s);
+        return RuiningStorm.Blown(Storms.Calmed(wind, xz, s), xz, s.ruin);
     }
 
     public static float Squall(Vector2 xz, Systems s)

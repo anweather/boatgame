@@ -27,6 +27,7 @@ public static class StiltKit
             new KitType("stilt store", BuildingRole.Store, false, 10f, 16f, StiltStore, "two storeys of mud wall on tall stilts, each stilt collared in shell against the crabs, a steep roof gable to the water with a hoist beam out over it") { floors = 2 },
             new KitType("fish landing", BuildingRole.Works, false, 6f, 12f, FishLanding, "a jetty on stilts wading out from the boardwalk to a broad head over the channel, a nipa shade, gutting boards and baskets on the head, a canoe tied alongside") { zone = CityZone.Waterfront, trade = "fisher", water = true, wades = true },
             new KitType("walkway", BuildingRole.Street, false, 12f, 2f, Walkway, "a plank walkway on rope between two houses' decks over a channel"),
+            new KitType("spoke bell", BuildingRole.Works, false, 5f, 5f, SpokeBell, "a tall frame of four red mangrove legs on the mud with a great shell bell hung high under a steep nipa hat, a rope down from it: the ferry's bell at a spoke's end, heard and seen over the roofs") { laid = false },
             new KitType("workshop", BuildingRole.Works, false, 5f, 8f, Workshop, "a mud-daubed workshop on the boardwalk open to the street under a steep nipa awning, a blackwood bench at its front, mangrove poles racked inside and a tannin vat by the bench"),
         },
         new[]
@@ -217,6 +218,27 @@ public static class StiltKit
         r.Door(x0 + w * 0.5f, w - 1f, 2.6f, z0);
         r.Block(SolidShape.Prism, Nipa, new Vector3(x0, 2.8f, z0), new Vector3(x0 + w, 4.6f, z0 + d));
         r.Block(SolidShape.Box, Mangrove, new Vector3(x0, 0f, z0), new Vector3(x0 + w, 2.8f, z0 + d));
+    }
+
+    static void SpokeBell(KitRecipe r)
+    {
+        float c = r.frontage * 0.5f, m = r.depth * 0.5f, high = 13f, foot = 1.7f, head = 1f, deck = 9.4f;
+        for (int i = 0; i < 4; i++)
+        {
+            float sx = (i & 1) == 0 ? -1f : 1f, sz = (i & 2) == 0 ? -1f : 1f;
+            var from = new Vector3(c + sx * foot, 0f, m + sz * foot);
+            KitParts.Beam(r, Mangrove, from, new Vector3(c + sx * head, high, m + sz * head), 0.26f);
+            r.Begin(KitPart.Footing, Shell);
+            r.Add(SolidShape.Cone, Shell, from + Vector3.up * 1.2f, new Vector3(0.6f, 0.3f, 0.6f), Quaternion.Euler(180f, 0f, 0f));
+        }
+        KitParts.Decking(r, Black, new Vector3(c - 1.4f, deck, m - 1.4f), 2.8f, 2.8f, 0.1f, 0.25f, false);
+        r.Begin(KitPart.Tub, Shell);
+        r.Add(SolidShape.Dome, Shell, new Vector3(c, high - 1.2f, m), new Vector3(1.5f, 1.6f, 1.5f), Quaternion.identity);
+        KitParts.Beam(r, CityLooks.Rope, new Vector3(c, high - 2f, m), new Vector3(c, 1.3f, m), 0.04f);
+        KitParts.Pitch(r, Nipa, new Vector3(c, high, m), 3.8f, 3.8f, 2.4f, true);
+        r.Door(c, 1.4f, 2.2f, 0.4f);
+        r.Block(SolidShape.Pyramid, Mangrove, new Vector3(c - foot, 0f, m - foot), new Vector3(c + foot, high + 1f, m + foot));
+        r.Block(SolidShape.Cone, Nipa, new Vector3(c - 1.9f, high, m - 1.9f), new Vector3(c + 1.9f, high + 2.4f, m + 1.9f));
     }
 
     static void HoneyStore(KitRecipe r)

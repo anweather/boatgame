@@ -143,6 +143,17 @@ public static class Fog
 
     public static Amounts At(int seed, Vector2 xz, double weather, PaceSettings pace, float hourShift = 0f)
     {
+        var a = Lying(seed, xz, weather, pace, hourShift);
+        if (a.fog <= 0f && a.haze <= 0f && a.ease <= 0f || !RuiningStorm.Begun(pace)) return a;
+        float left = 1f - RuiningStorm.StormAt(xz, RuiningStorm.At(seed, weather, pace, xz));
+        a.fog *= left;
+        a.haze *= left;
+        a.ease *= left;
+        return a;
+    }
+
+    static Amounts Lying(int seed, Vector2 xz, double weather, PaceSettings pace, float hourShift)
+    {
         var none = default(Amounts);
         if (double.IsNaN(weather) || pace[FogDays] <= 0f || pace.weatherPace <= 0f) return none;
         PlanTogether(seed, xz, weather, pace, 0f, hourShift);
@@ -231,6 +242,7 @@ public static class Fog
             pace.weatherStart = 0.0;
             pace[Calm.CalmDays] = 0f;
             pace[Showers.Share] = 0f;
+            pace = RuiningStorm.Without(pace);
             this.pace = pace;
         }
 
@@ -348,6 +360,7 @@ public static class Fog
             pace.weatherStart = 0.0;
             pace[Calm.CalmDays] = 0f;
             pace[Showers.Share] = 0f;
+            pace = RuiningStorm.Without(pace);
             this.pace = pace;
         }
 
@@ -405,7 +418,7 @@ public static class Fog
     public static float RainAtPlace(int seed, Vector2 xz, double weather, PaceSettings pace, WeatherCells.Systems s, out float storm, out Vector2 own, float hourShift = 0f)
     {
         pace[Showers.Share] = 0f;
-        WeatherCells.Now(seed, weather, pace, xz, s, WeatherAhead.Near, hourShift);
+        WeatherCells.Now(seed, weather, RuiningStorm.Without(pace), xz, s, WeatherAhead.Near, hourShift);
         s.weatherTime = double.NaN;
         own = WeatherCells.Unbelted(seed, xz, s);
         var drifted = WeatherCells.Steering(seed) * 8f;

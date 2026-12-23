@@ -8,6 +8,7 @@ public enum SiteGrant
     None,
     Great,
     City,
+    Wild,
 }
 
 public sealed class WorldSites
@@ -29,7 +30,7 @@ public sealed class WorldSites
     public readonly List<SeaLane> lanes = new();
     public readonly Dictionary<int, CityTheme> themes = new();
     public readonly Dictionary<int, string> names = new();
-    public int giantKey = -1;
+    public int giantKey = -1, dinosaurKey = -1;
 
     readonly List<PlacedIsland> placed;
 
@@ -149,6 +150,12 @@ public sealed class WorldSites
         }
         w.Join();
         CityIslands.Grow(w, placed);
+        var wild = DinosaurIsland.Choose(w, placed);
+        if (wild != null)
+        {
+            w.Grant(wild, SiteGrant.Wild);
+            w.dinosaurKey = wild.key;
+        }
         return w;
     }
 

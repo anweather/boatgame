@@ -451,6 +451,9 @@ public class Lightning : MonoBehaviour
             if ((World.InScene(site.at) - new Vector2(eye.x, eye.z)).sqrMagnitude < 60000f * 60000f)
                 storms.Add(new StormAt { middle = World.InScene(site.at), radius = Storms.Radius(site.size) * Storms.TopsWide, storm = site.size, rate = site.flash, key = site.key });
         }
+        var ruin = systems.ruin;
+        if (ruin.on && ruin.Flash > 0f && (World.InScene(ruin.disc.at) - new Vector2(eye.x, eye.z)).sqrMagnitude < 60000f * 60000f)
+            storms.Add(new StormAt { middle = World.InScene(ruin.disc.at), radius = Storms.Radius(ruin.disc.size) * Storms.TopsWide, storm = ruin.disc.size, rate = ruin.Flash, key = RuiningStorm.Key });
         for (int i = 0; systems.line != null && i < systems.line.count; i++)
         {
             var disc = systems.line.discs[i];
