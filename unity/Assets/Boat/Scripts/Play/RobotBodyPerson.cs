@@ -27,6 +27,8 @@ public partial class RobotBody
 
     float Tall => AsPerson ? PlayerFigures.Eyes(Figure.model) : EyeHeight;
 
+    float SoleUnder => laying != null ? build.ankle : FootOverSole;
+
     float SeatLowest => AsPerson ? PlayerFigures.Seat(Figure.model) : SeatedHipsLowest;
 
     public void Grasps(int hand, Grasp what) => asked[hand] = what;

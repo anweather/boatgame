@@ -100,6 +100,11 @@ and the sailing word follows once in brackets.
 : The one place a great city is described (C34, `docs/design/cities/`): a folder a city theme with its region,
   materials, architecture, furniture, plan, people, goods, voice and open questions. Written first; the code follows it.
 
+**Look** (a face's), **move** (a body's)
+: A look is one thing a face can show (a smile, worry, cold: `FaceShape`), any two mixed. A move is one thing a body does, a few seconds long
+  (greeting, hauling, dozing: `PersonMove`), with the look that goes with it. What a body **says by itself** is the look, the move and the
+  gaze the game gives it for what happens to it, with no button (`BodySays`, #149).
+
 **Voice** (a people's)
 : How the people of one city speak (C34, a city's `voice.md` and `voice.json`): the rhythm of their sentences, their
   greetings, yes and no, oaths, sayings, own words, tics and the landmarks they give directions by. Words that belong to

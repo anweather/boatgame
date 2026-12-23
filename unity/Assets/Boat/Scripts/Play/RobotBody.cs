@@ -444,7 +444,7 @@ public partial class RobotBody : MonoBehaviour
     Vector3 OntoBeams(Vector3 at)
     {
         if (Deck == null) return at;
-        float top = Deck.Look.CrossBeamTopOver(at, ShinRound) + FootOverSole;
+        float top = Deck.Look.CrossBeamTopOver(at, ShinRound) + SoleUnder;
         return BodyPose.Onto(at, top);
     }
 
@@ -507,7 +507,7 @@ public partial class RobotBody : MonoBehaviour
             float sign = i == 0 ? -1f : 1f;
             var hip = upperLeg[i].position;
             if (onEdge) Reach(upperLeg[i], lowerLeg[i], foot[i], BodyPose.EdgeFoot(hip, ahead, right, sign, ThighOut, ShinDown), BodyPose.EdgeKnee(ahead));
-            else Reach(upperLeg[i], lowerLeg[i], foot[i], OntoBeams(BodyPose.SeatFoot(hips.position, ahead, right, sign, seat, FootOverSole)), BodyPose.SeatKnee(right, sign, ahead));
+            else Reach(upperLeg[i], lowerLeg[i], foot[i], OntoBeams(BodyPose.SeatFoot(hips.position, ahead, right, sign, seat, SoleUnder)), BodyPose.SeatKnee(right, sign, ahead));
         }
     }
 

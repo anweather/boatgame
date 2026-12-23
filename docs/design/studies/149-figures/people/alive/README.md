@@ -129,6 +129,9 @@ A body never moves the player's own view, nor a hand that is holding something.
 
 ## What a builder with Unity does next
 
+**[`../in-the-game.md`](../in-the-game.md) is the list to follow now;** steps 1 to 5 below are written. One thing below is wrong: `VoiceMeter.Level` is measured once a
+second, too slow for a mouth, so `VoiceMeter.Quick` was added beside it.
+
 1. **The voice-driven mouth.** Take `Mouth` in `life.py` to plain C# in the core, with its tests: silence with a hissing microphone keeps the lips shut, and they are never more than 0.4 open for longer than 0.4 s. On the voice in the film (a made one, not a person's recording) silence gave 0 and the longest was 0.38 s. Feed `Loudness` with `VoiceMeter.Level` (`Scripts/Net/VoiceMeter.cs`), which is already measured for each friend's voice.
    For villagers use `loud` in `Murmur`'s beats. Set the five `Say` shapes on `Body`.
 2. **The eyes.** Take `Life` the same way: given a point to look at, it gives the four `Look` shapes, `Blink`, and the turn of head and neck. First thing to look at: whoever is speaking.

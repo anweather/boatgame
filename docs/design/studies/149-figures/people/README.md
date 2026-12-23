@@ -174,6 +174,8 @@ was not run and does not ship. Hair, eyes, brows, teeth, lines and hats are our 
 
 ## What a builder with Unity does next
 
+**[in-the-game.md](in-the-game.md) is the list to follow now.** The one below is from before any of it was made for the game.
+
 **Steps 1 to 6 are done for the two sailors** behind `-people`: [in play](../in-play/README.md). They were made again with the newer looks
 (`python3 -c "from models import write; write('man', 'out/man.glb')"`), then readied by `python3 unity.py <folder> man woman`: colours on a small
 picture beside each model, so no shader of our own is needed, and the pieces joined. That takes the place of `fbx.py`.
