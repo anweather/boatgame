@@ -99,7 +99,7 @@ public static class HomePlaceRecipes
 
     static KitRecipe Made(IslandPlan plan, HomePlaceBuilt built, HomePlaceKind kind, bool whole, System.Func<Vector2, float> high)
     {
-        var r = new KitRecipe("home", kind.ToString(), default, true, built.plot, built.plot, 1);
+        var r = KitRecipe.Thing("home", kind.ToString(), built.plot, built.plot, 1);
         var g = new Ground { r = r, half = built.plot * 0.5f, at = local => high(local) - built.level };
         r.Begin(KitPart.Footing, CityLooks.Rubble);
         switch (kind)
