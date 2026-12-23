@@ -89,8 +89,7 @@ public class MastTests
         return (boat.step.MastBroken, most, brokeAt);
     }
 
-    [Test]
-    [Category("Long")]
+    [Test, Category("Long"), Parallelizable(ParallelScope.Self)]
     public void SailingUnderTheWovenSailAtWindLevel27TheMastDoesNotCreak()
     {
         var (broken, most, _) = Across(2.7f, 120f);
@@ -100,8 +99,7 @@ public class MastTests
 
     const float CreaksSinceB362 = 0.5f;
 
-    [Test]
-    [Category("Long")]
+    [Test, Category("Long"), Parallelizable(ParallelScope.Self)]
     public void HeldStillUnderTheWovenSailAtWindLevel5TheMastCreaksAndHolds()
     {
         var (broken, most, _) = Across(5f, 120f, held: true);
@@ -109,16 +107,14 @@ public class MastTests
         Assert.Greater(most, CreaksSinceB362, "it creaks: the warning sign, and holds (B367, the user's ruling of 2026-11-30; since B398 the mast feels 1.5 of the sail's 4 shares of drive, and held still it reads 0.82)");
     }
 
-    [Test]
-    [Category("Long")]
+    [Test, Category("Long"), Parallelizable(ParallelScope.Self)]
     public void SailingUnderTheOldSailAtWindLevel5TheMastBreaks()
     {
         var (broken, _, _) = Across(5f, 120f, cloth: SailCloth.Own);
         Assert.True(broken);
     }
 
-    [Test]
-    [Category("Long")]
+    [Test, Category("Long"), Parallelizable(ParallelScope.Self)]
     public void HeldStillUnderTheOldSailAtWindLevel5TheMastBreaksAsBefore()
     {
         var (broken, _, _) = Across(5f, 120f, cloth: SailCloth.Own, held: true);

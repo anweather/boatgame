@@ -28,7 +28,7 @@ public class OutriggerTests
         return boat;
     }
 
-    static float LetGoHeeled(CoreBoat boat, float heel, float seconds = 20f)
+    static (float heel, string line) LetGoHeeled(CoreBoat boat, float heel, float seconds = 20f)
     {
         boat.body.rotation = Quaternion.Euler(0f, 0f, heel) * boat.body.rotation;
         boat.body.velocity = Vector3.zero;
@@ -39,8 +39,7 @@ public class OutriggerTests
             boat.Tick();
             most = Mathf.Max(most, boat.Heel);
         }
-        TestContext.Out?.WriteLine($"let go at {heel:0} deg: at most {most:0} deg, {boat.Heel:0.0} deg after {seconds:0} s");
-        return boat.Heel;
+        return (boat.Heel, $"let go at {heel:0} deg: at most {most:0} deg, {boat.Heel:0.0} deg after {seconds:0} s");
     }
 
     [Test]
@@ -60,32 +59,38 @@ public class OutriggerTests
         Assert.Less(boat.body.centerOfMass.x, 0f);
     }
 
-    [Test]
-    [Category("Long")]
+    [Test, Category("Long"), Parallelizable(ParallelScope.Self)]
     public void LetGoHeeledSixtyDegreesEitherWayTheCanoeComesBackUpright()
     {
-        foreach (float heel in new[] { 45f, -45f, 60f, -60f })
-            Assert.Less(LetGoHeeled(Canoe(true), heel), 10f, $"let go at {heel} deg");
+        var heels = new[] { 45f, -45f, 60f, -60f };
+        var ends = SideBySide.Each(heels, heel => LetGoHeeled(Canoe(true), heel));
+        for (int i = 0; i < heels.Length; i++)
+        {
+            TestContext.Out?.WriteLine(ends[i].line);
+            Assert.Less(ends[i].heel, 10f, $"let go at {heels[i]} deg");
+        }
     }
 
     [Test]
     public void WithoutItTheDugoutLetGoAtTheSameHeelGoesOver()
     {
-        Assert.Greater(LetGoHeeled(Canoe(false), 70f), 60f);
+        var end = LetGoHeeled(Canoe(false), 70f);
+        TestContext.Out?.WriteLine(end.line);
+        Assert.Greater(end.heel, 60f);
     }
 
-    [Test]
-    [Category("Long")]
+    [Test, Category("Long"), Parallelizable(ParallelScope.Self)]
     public void AtWindLevelTwoAndAHalfHeldDryAtEachHeadingSheRollsAsBeforeTheCrestsBroke()
     {
-        var feels = QuickRun.Feels(40f, true, QuickRun.RollWind, out _);
+        var ways = SideBySide.Each(new[] { true, false }, emptied => QuickRun.Feels(40f, true, QuickRun.RollWind, out _, true, emptied));
+        var feels = ways[0];
         foreach (var f in feels)
         {
             TestContext.Out?.WriteLine(QuickRun.SaidWet(f));
             Assert.Less(f.overAt, 0f, f.name + ": not over");
             Assert.Less(f.rollRms, 10f, f.name);
         }
-        var carried = QuickRun.Feels(40f, true, QuickRun.RollWind, out _, true, false);
+        var carried = ways[1];
         foreach (var f in carried) TestContext.Out?.WriteLine("the water carried from heading to heading: " + QuickRun.SaidWet(f));
         foreach (var f in carried)
         {
