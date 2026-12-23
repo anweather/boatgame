@@ -13,7 +13,7 @@ public static class HomeVillageMadeShown
     {
         foreach (Transform child in village)
             if (child.name == "Hut") Bare(child);
-        HomeVillageMade.Hand(() => plan);
+        HomeVillageMade.Hand(() => plan, null);
         var made = HomeVillageMade.Settlement(plan);
         KitMesh homes = KitMesh.Made(), between = KitMesh.Made(), stops = KitMesh.Made();
         foreach (var b in made.buildings)
