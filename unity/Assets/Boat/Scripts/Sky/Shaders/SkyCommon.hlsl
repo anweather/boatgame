@@ -820,7 +820,47 @@ float SeaLumps(float3 at, float v, float local, float dist)
     return ((SeaLumpBulge - lumps) * lerp(1.0, SeaNoonLumpsDeeper, noonSea) + (0.5 - tiny) * SeaTinyEats * close) * SeaLumpEats * saturate(_CloudSea) * smoothstep(0.1, 0.5, local) * (1.0 - saturate(v * SeaLumpInside));
 }
 
-float Density(float3 p, float dist, out float local, out float storm)
+static const float CastFrom = 0.2, CastFull = 0.27, CastWhole = 0.5, CastMip = 5.0, CastLowest = 60.0, CastSag = 260.0, CastDeep = 1000.0, CastTearAt = 0.33, CastTearSpan = 0.3, CastRagged = 0.55, CastDense = 0.5, CastThins = 0.16;
+static const float3 CastDark = float3(0.13, 0.2, 0.38), CastPale = float3(1.3, 1.5, 1.85);
+static float CastHere = 0.0, CastOver = 0.0;
+
+float CastShare(float2 xz, out float whole)
+{
+    whole = 0.0;
+    if (_CloudFluff <= 0.0) return 0.0;
+    float4 broad = RegionAt(xz, CastMip);
+    whole = smoothstep(CastFull, CastWhole, broad.a);
+    return saturate(_CloudFluff) * smoothstep(CastFrom, CastFull, broad.a) * (1.0 - smoothstep(0.02, 0.1, max(broad.b, broad.g)));
+}
+
+float CastCover(float2 xz, float whole)
+{
+    float2 bent = xz + (float2(Noise2(xz / 12000.0, 0.21), Noise2(xz / 12000.0, 0.71)) - 0.3) * 2400.0;
+    float tear = Noise2(bent / 24000.0, 0.47) * 0.6 + Noise2(bent / 10000.0, 0.63) * 0.4;
+    return (CastTearAt + whole * 0.4 - tear) / CastTearSpan;
+}
+
+float CastDensity(float3 p, float3 q, float dist, float whole, out float local)
+{
+    float up = p.y - _CloudBase;
+    local = saturate(up / CastDeep);
+    CastOver = 0.0;
+    if (up > CastDeep + CastSag) return 0.0;
+    float cover = CastCover(q.xz, whole);
+    if (cover < -CastRagged) return 0.0;
+    float sag = Noise2(q.xz / 8000.0, 0.83) * CastSag;
+    float deep = CastDeep * smoothstep(-0.3, 1.1, cover);
+    float bottom = CastLowest + sag, top = bottom + deep;
+    CastOver = max(top - max(up, bottom), 0.0);
+    float stepLong = dist < 0.0 ? FluffLightStep : 25.0 + dist * 0.006;
+    float rag = FluffRead(q + 390.0, stepLong, 1500.0, FluffShown(stepLong, 1500.0), false) - 0.3;
+    if (dist >= 0.0 && dist < 15000.0) rag += (0.5 - FluffRead(q, stepLong, 500.0, FluffShown(stepLong, 500.0), true)) * 0.6;
+    float v = saturate(cover * 1.5 + 0.2 - rag * CastRagged * (1.0 - saturate(cover)));
+    v *= smoothstep(bottom - 40.0, bottom + 160.0, up) * (1.0 - smoothstep(top - 0.5 * deep, top, up));
+    return v * v * CastDense;
+}
+
+float HeapsDensity(float3 p, float dist, out float local, out float storm)
 {
     local = 0.0;
     storm = 0.0;
@@ -1017,6 +1057,27 @@ float Density(float3 p, float dist, out float local, out float storm)
     return max(shaped * 2.0 * lerp(0.6, 1.0, saturate(type + tall + rainSheet)) * body * lerp(1.0, GatherDense, gather * type * (1.0 - deck)), sheets) * boost;
 }
 
+float Density(float3 p, float dist, out float local, out float storm)
+{
+    CastHere = 0.0;
+    float whole = 0.0, cast = 0.0;
+    [branch] if (_CloudFluff > 0.0) cast = CastShare(p.xz, whole);
+    float heaps = 0.0;
+    local = 0.0;
+    storm = 0.0;
+    [branch] if (cast < 1.0) heaps = HeapsDensity(p, dist, local, storm) * (1.0 - cast);
+    [branch] if (cast > 0.0 && p.y > _CloudBase)
+    {
+        CastHere = cast;
+        float2 lean = _CloudWindDir * (p.y - _CloudBase) / (_CloudTop - _CloudBase) * 2500.0;
+        float castLocal;
+        float sheet = CastDensity(p, float3(p.x + _CloudWind.x + _CloudBy.x - lean.x, p.y - _CloudWind.y * 0.3, p.z + _CloudWind.z + _CloudBy.z - lean.y), dist, whole, castLocal) * cast;
+        local = lerp(local, castLocal, cast);
+        return heaps + sheet;
+    }
+    return heaps;
+}
+
 float LandTops(float3 p)
 {
     float layer = saturate((p.y - _CloudBase) / (_CloudTop - _CloudBase));
@@ -1191,8 +1252,10 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
             continue;
         }
         empty = 0;
+        float cast = CastHere * smoothstep(0.15, 0.4, sun.y);
         {
             float od = TowardSun(p, sun, inFarBand ? FarBandSunSamples : t < 20000.0 ? 6 : 3);
+            float castOd = od;
             od *= 1.0 + FluffShade * saturate(_CloudFluff) * (1.0 - storm) * smoothstep(0.3, 1.5, od);
             [branch] if (_CloudFluff > 0.0) od = lerp(od, min(od, FluffNoonDeepest), saturate(_CloudFluff) * smoothstep(0.3, 0.7, sun.y) * (1.0 - storm));
             float lowFluff = _CloudFluff > 0.0 ? saturate(_CloudFluff) * (1.0 - storm) * (1.0 - smoothstep(0.1, 0.35, sun.y)) : 0.0;
@@ -1259,6 +1322,11 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
                 l *= lerp(1.0, lerp(baseTint, 1.0, smoothstep(0.0, FluffGradeTop, local)), graded);
             }
             [branch] if (_CloudFluff > 0.0) l *= 1.0 + GatherTopLift * saturate(_CloudFluff) * saturate(local * 1.6 - 0.5) * smoothstep(0.25, 0.6, sun.y) * (1.0 - storm);
+            [branch] if (cast > 0.0)
+            {
+                float3 shade = dot(_AmbientTop, Luminance709) * lerp(CastDark, CastPale, 1.0 / (1.0 + CastThins * castOd));
+                l = lerp(l, dot(sunHere, Luminance709) * _CloudLight * exp(-castOd) * max(phase, 0.8) + shade, cast);
+            }
             float sigma = dens * _CloudDensity;
             float tr = exp(-sigma * ds);
             light += transmit * l * (1.0 - tr);
