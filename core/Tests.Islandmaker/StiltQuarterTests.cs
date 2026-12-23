@@ -25,7 +25,7 @@ public class StiltQuarterTests
         Assert.That(plan.buildings.Count, Is.InRange(25, 45));
         foreach (var kind in StiltQuarterKit.Kinds) Assert.IsTrue(plan.buildings.Any(b => b.building.kit == kind), kind);
         Assert.AreEqual(1, plan.buildings.Count(b => b.building.kit == StiltQuarterKit.Temple));
-        Assert.AreEqual(1, plan.buildings.Count(b => b.building.kit == StiltQuarterKit.Market));
+        Assert.AreEqual(1, plan.buildings.Count(b => b.building.kit == StiltQuarterKit.WaterMarket));
         Assert.AreEqual(plan.buildings.Count, plan.buildings.Select(b => b.building.household.name).Distinct().Count(), "every building has its own name");
         foreach (var (b, _, people) in plan.buildings) Assert.AreEqual(b.kit is StiltQuarterKit.House or StiltQuarterKit.Raft or StiltQuarterKit.Shop, people > 0, Named(b));
         TestContext.Out?.WriteLine($"{plan.buildings.Count} buildings, {plan.People} people");
@@ -141,7 +141,7 @@ public class StiltQuarterTests
             for (float s = 0.5f; s < w.Length - 0.8f; s += 0.5f) Clear(w.At(s).at, w.At(s).level, 0.3f, w.name);
         foreach (var (b, _, _) in plan.buildings)
         {
-            if (b.kit is StiltQuarterKit.Market) continue;
+            if (b.kit is StiltQuarterKit.WaterMarket) continue;
             var at = Door(b, Made(b), 0.5f);
             Clear(new Vector2(at.x, at.z), b.floor, 0.3f, $"the door of {b.household.name}", b.kit == StiltQuarterKit.Raft ? "boardwalk" : null);
         }

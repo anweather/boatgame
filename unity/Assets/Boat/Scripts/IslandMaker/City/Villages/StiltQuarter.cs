@@ -195,7 +195,7 @@ public static class StiltQuarter
         Hut(33f, -1, "the last raft", 5, true, 4.3f, 4.8f, 2.4f);
 
         var market = new Vector2(234.4f, 202.8f);
-        p.buildings.Add((new SettlementBuilding(market, new Vector2(0.05f, -1f), 24f, 9.2f, MarketLevel, 2.6f, 1.6f, Mat0, StiltParts.Nipa, false, false, 7321, new SettlementHousehold("market", "the water market", false, CottageTrade.Fisher, Standing.Middle), VillageWalling.Limewash, StiltQuarterKit.Market), MarketSteps, 0));
+        p.buildings.Add((new SettlementBuilding(market, new Vector2(0.05f, -1f), 24f, 9.2f, MarketLevel, 2.6f, 1.6f, Mat0, StiltParts.Nipa, false, false, 7321, new SettlementHousehold("market", "the water market", false, CottageTrade.Fisher, Standing.Middle), VillageWalling.Limewash, StiltQuarterKit.WaterMarket), MarketSteps, 0));
         var front = (new Vector2(207.6f, 251.9f) - StiltGround.TemplePool).normalized;
         p.buildings.Add((new SettlementBuilding(StiltGround.TemplePool, front, StiltQuarterKit.TempleDeep, StiltQuarterKit.TempleDeep, w + TempleLift, 3.05f, 15.6f, StiltParts.Shell, StiltParts.Nipa, false, false, 7411, new SettlementHousehold("temple", "the tide temple", false, CottageTrade.Fisher, Standing.High), VillageWalling.Limewash, StiltQuarterKit.Temple), TideWalk, 0));
         return p;
@@ -244,7 +244,7 @@ public static class StiltQuarter
                 if (!Apart(Corners(b, 0.35f), Corners(plan.buildings[j].building, 0f))) found.Add($"{b.household.name} and {plan.buildings[j].building.household.name}");
             foreach (var w in plan.ways)
             {
-                if (b.kit is StiltQuarterKit.Market or StiltQuarterKit.Temple) continue;
+                if (b.kit is StiltQuarterKit.WaterMarket or StiltQuarterKit.Temple) continue;
                 float into = 0f;
                 for (float u = 0f; u <= 1f; u += 0.05f)
                     for (float t = 0f; t <= 1f; t += 0.05f)

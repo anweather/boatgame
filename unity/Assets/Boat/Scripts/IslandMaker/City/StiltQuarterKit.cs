@@ -6,10 +6,10 @@ using UnityEngine;
 // The kinds of building of the stilt city's landing quarter (docs/design/cities/stilt/architecture.md; the study, docs/design/studies/city-from-ground/quarters/stilt/kinds.md), each a building kit recipe made from the settlement plan's building and the mud under it, beside the old StiltKit and using only its furniture: the stilt house (gable or long side to the boardwalk, low or a flight higher, its porch, its back deck with a ladder to the water; the inn is its widest), the raft hut (a low nipa hut on a raft of logs that floats or lies on the mud), the stilt store (two storeys on shell-collared stilts, its gable and hoist to the water), the market shop (one kind in four trades: the honey seller's spire, the tanner's roof on poles hung with red cloth, the crab seller's open shed with its pen, the fishmonger's long awning), the water market (awnings over the low deck) and the tide temple (a great round hat of nipa on the tallest stilts, a second small one over the mark keepers' lookout). The front, z = 0, is the side on the boardwalk; y = 0 is the building's own floor, h.floor over the sea at high water.
 public static class StiltQuarterKit
 {
-    public const string Id = "stilt", House = "stilt house", Raft = "raft hut", Store = "stilt store", Shop = "market shop", Market = "water market", Temple = "tide temple";
-    public static readonly string[] Kinds = { House, Raft, Store, Shop, Market, Temple };
+    public const string Id = "stilt", House = "stilt house", Raft = "raft hut", Store = "stilt store", Shop = "market shop", WaterMarket = "water market", Temple = "tide temple";
+    public static readonly string[] Kinds = { House, Raft, Store, Shop, WaterMarket, Temple };
     public const string Honey = "honey seller", Tanner = "tanner", Crab = "crab seller", Fishmonger = "fishmonger", Inn = "inn";
-    public const float FloorTop = 0f, DoorHigh = 2.02f, TallStep = 0.75f, LowStep = 0.16f, Flight = 0.95f, LookoutUp = 7.9f, TempleDeep = 21f;
+    public const float FloorTop = 0f, DoorHigh = 2.02f, TallStep = 0.75f, LowStep = 0.16f, StepRun = 0.95f, LookoutUp = 7.9f, TempleDeep = 21f;
 
     const string Mangrove = StiltParts.Mangrove, Black = StiltParts.Black, Nipa = StiltParts.Nipa, Mud = StiltParts.Mud, Shell = StiltParts.Shell, Tannin = StiltParts.Tannin, Wax = StiltParts.Wax, Mat = StiltParts.Mat;
 
@@ -22,7 +22,7 @@ public static class StiltQuarterKit
     public static KitRecipe Make(SettlementBuilding h, Func<Vector2, float> below = null)
     {
         var role = h.kit switch { Temple => BuildingRole.Great, House => BuildingRole.House, Raft => BuildingRole.PoorHouse, _ => BuildingRole.Works };
-        var r = new KitRecipe(Id, h.kit, role, h.kit is Market or Temple, h.wide, h.deep, h.seed) { floor = FloorTop };
+        var r = new KitRecipe(Id, h.kit, role, h.kit is WaterMarket or Temple, h.wide, h.deep, h.seed) { floor = FloorTop };
         float sea = -h.floor;
         below ??= _ => sea - 0.6f;
         switch (h.kit)
@@ -31,7 +31,7 @@ public static class StiltQuarterKit
             case Raft: RaftOf(r, h, below, sea); break;
             case Store: StoreOf(r, h, below, sea); break;
             case Shop: ShopOf(r, h, below, sea); break;
-            case Market: MarketOf(r, h, below, sea); break;
+            case WaterMarket: MarketOf(r, h, below, sea); break;
             case Temple: TempleOf(r, h, below, sea); break;
             default: throw new ArgumentException($"the stilt quarter has no kind {h.kit}: one of {string.Join(", ", Kinds)}");
         }
@@ -90,7 +90,7 @@ public static class StiltQuarterKit
     {
         bool tall = Tall(h), side = SideOn(h), inn = h.household.use == Inn, rich = h.household.standing == Standing.High, poor = h.household.standing == Standing.Low;
         int seed = h.seed;
-        float w = h.wide, d = h.deep, z0 = tall ? Flight : 0f, step = tall ? TallStep : LowStep, porch = inn ? 2.3f : side ? 1.5f : 1.75f, ledge = 1.05f;
+        float w = h.wide, d = h.deep, z0 = tall ? StepRun : 0f, step = tall ? TallStep : LowStep, porch = inn ? 2.3f : side ? 1.5f : 1.75f, ledge = 1.05f;
         float x0 = 0.35f, x1 = w - 0.35f, zf = z0 + porch, zb = d - ledge, top = h.eaves, mid = w * 0.5f;
         float door = inn ? mid : w * (U(seed, 1, 6111) < 0.34f ? 0.32f : U(seed, 1, 6111) < 0.67f ? 0.5f : 0.67f), wide = inn ? 1.25f : 0.98f;
         StiltParts.Under(r, 0.05f, z0 + 0.05f, w - 0.05f, d, 0f, below, sea, seed, 2.5f, 0.22f, false, 0.45f);
@@ -314,10 +314,10 @@ public static class StiltQuarterKit
     static void StoreOf(KitRecipe r, SettlementBuilding h, Func<Vector2, float> below, float sea)
     {
         int seed = h.seed;
-        float w = h.wide, d = h.deep, z0 = Flight + 0.9f, x0 = 0.55f, x1 = w - 0.55f, zb = d - 0.7f, low = 2.75f, top = h.eaves, mid = w * 0.5f, step = TallStep;
-        StiltParts.Under(r, 0.15f, Flight + 0.05f, w - 0.15f, d - 0.05f, 0f, below, sea, seed, 2.7f, 0.34f, true, 0.2f);
-        StiltParts.Deck(r, 0f, Flight, w, d, 0f, true, seed, 0.3f);
-        Steps(r, mid - 1.6f, mid + 1.6f, 0f, Flight, -step);
+        float w = h.wide, d = h.deep, z0 = StepRun + 0.9f, x0 = 0.55f, x1 = w - 0.55f, zb = d - 0.7f, low = 2.75f, top = h.eaves, mid = w * 0.5f, step = TallStep;
+        StiltParts.Under(r, 0.15f, StepRun + 0.05f, w - 0.15f, d - 0.05f, 0f, below, sea, seed, 2.7f, 0.34f, true, 0.2f);
+        StiltParts.Deck(r, 0f, StepRun, w, d, 0f, true, seed, 0.3f);
+        Steps(r, mid - 1.6f, mid + 1.6f, 0f, StepRun, -step);
         float wide = 2.0f;
         var entry = new StiltParts.Hole(mid, 0f, wide, 2.25f);
         var front = new List<StiltParts.Hole> { entry };
@@ -376,8 +376,8 @@ public static class StiltQuarterKit
         StiltParts.Bar(r, CityLooks.Rope, new Vector3(mid + 0.1f, beam - 0.15f, -1.4f), new Vector3(mid + 0.1f, 1.45f - step, -1.4f), 0.05f);
         StiltParts.Bar(r, CityLooks.Rope, new Vector3(mid - 0.1f, beam - 0.15f, -1.4f), new Vector3(mid - 0.35f, low + 1.2f, z0 - 0.4f), 0.04f);
         StiltParts.Basket(r, new Vector3(mid + 0.1f, 0.75f - step, -1.4f), 0.85f, 0.62f, Tannin, seed);
-        for (int k = 0; k < 3; k++) StiltParts.Jar(r, new Vector3(0.75f + 0.62f * k, 0f, Flight + 0.4f), 0.5f + 0.1f * U(seed, k, 6155), 0.75f, k == 1 ? Wax : CityLooks.OldPlank, Black, seed + k);
-        StiltParts.Basket(r, new Vector3(w - 0.8f, 0f, Flight + 0.42f), 0.7f, 0.5f, Shell, seed + 5);
+        for (int k = 0; k < 3; k++) StiltParts.Jar(r, new Vector3(0.75f + 0.62f * k, 0f, StepRun + 0.4f), 0.5f + 0.1f * U(seed, k, 6155), 0.75f, k == 1 ? Wax : CityLooks.OldPlank, Black, seed + k);
+        StiltParts.Basket(r, new Vector3(w - 0.8f, 0f, StepRun + 0.42f), 0.7f, 0.5f, Shell, seed + 5);
         Floored(r, x0 + 0.07f, z0 + 0.07f, x1 - 0.07f, zb - 0.07f);
         r.Within = true;
         r.Begin(KitPart.Decking, CityLooks.OldPlank);

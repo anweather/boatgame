@@ -35,7 +35,7 @@ public static class StiltQuarterTool
             var tint = b.kit switch
             {
                 StiltQuarterKit.Temple => new Color(0.95f, 0.75f, 0.2f),
-                StiltQuarterKit.Market => new Color(0.75f, 0.35f, 0.2f),
+                StiltQuarterKit.WaterMarket => new Color(0.75f, 0.35f, 0.2f),
                 StiltQuarterKit.Store => new Color(0.5f, 0.35f, 0.6f),
                 StiltQuarterKit.Shop => new Color(0.9f, 0.5f, 0.25f),
                 StiltQuarterKit.Raft => new Color(0.55f, 0.5f, 0.35f),
