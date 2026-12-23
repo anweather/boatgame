@@ -1,4 +1,4 @@
-// The islands' sizes, measured (#935): `sizes survey <from> <to> [each]` tables the classes of island over seeds, their land, breadth, shore and how long each takes to walk across and round, the cities' islands, the share in archipelagos and what a sailor sees on the way between places; `sizes cost <seed> <count>` times and weighs the making of a world's largest islands and its cities'; `sizes chart <seed> <out.png>` draws a world from above at one scale; `sizes sheet <out.png> [seeds]` draws the largest of each class from above, shaded, and in profile from the sea at one scale beside the home island.
+// The islands' sizes, measured (#935): `sizes survey <from> <to> [each]` tables the classes of island over seeds, their land, breadth, shore and how long each takes to walk across and round, the cities' islands, the share in archipelagos and what a sailor sees on the way between places; `sizes cost <seed> <count>` times and weighs the making of a world's largest islands and its cities'; `sizes sound <from> <to>` checks every broad and vast island's landings, rivers, anchorage, sites and ways; `sizes ways <from> <to>` measures the way by sea from home to the nearest city; `sizes one <out.png> <biome> <seed> <class>` draws one; `sizes chart <seed> <out.png>` draws a world from above at one scale; `sizes sheet <out.png> [seeds]` draws the largest of each class from above, shaded, and in profile from the sea at one scale beside the home island.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -25,6 +25,9 @@ public static class SizesTool
             case "ways":
                 Ways(int.Parse(args[2]), int.Parse(args[3]));
                 return 0;
+            case "sound":
+                Sound(int.Parse(args[2]), int.Parse(args[3]));
+                return 0;
             case "one":
                 One(args[2], IslandRecipe.Of(Biomes.Find(args[3]), int.Parse(args[4]), Enum.Parse<IslandScale>(args[5])));
                 return 0;
@@ -35,7 +38,7 @@ public static class SizesTool
                 Sheet(args[2], args.Skip(3).Select(int.Parse).DefaultIfEmpty(1).ToArray());
                 return 0;
         }
-        Console.WriteLine("sizes survey|cost|chart|sheet ...");
+        Console.WriteLine("sizes survey|cost|sound|ways|chart|sheet|one ...");
         return 1;
     }
 
@@ -455,6 +458,40 @@ public static class SizesTool
         foreach (var l in said.Where(l => l != null)) Console.WriteLine(l);
     }
 
+    static void Sound(int from, int to)
+    {
+        var all = Enumerable.Range(from, to - from + 1).SelectMany(s =>
+        {
+            var (placed, ws) = WorldOf(s);
+            return placed.Where(p => IslandRecipe.Big(p.recipe.scale)).Select(p => (s, ws, p));
+        }).ToList();
+        int one = 0, dry = 0, unanchored = 0, faulty = 0, pathless = 0, great = 0, quiet = 0;
+        var gate = new object();
+        var rows = new List<float>();
+        Parallel.ForEach(all, x =>
+        {
+            var grant = x.ws.GrantOf(x.p);
+            var shape = IslandMaker.Fitted(x.p.recipe, out _);
+            var sites = IslandMaker.Settle(shape, grant);
+            var best = ShipAccess.Best(shape);
+            int landings = IslandCheck.Landings(shape).Count;
+            var faults = SiteRules.Faults(sites);
+            lock (gate)
+            {
+                if (landings < 2) one++;
+                if (shape.rivers.Count == 0) dry++;
+                if (best == null) unanchored++;
+                else rows.Add(best.row);
+                if (faults.Count > 0) faulty++;
+                if (shape.ways.Count < 3) pathless++;
+                if (grant == SiteGrant.Great && sites.Count(SiteTier.Great) == 0) quiet++;
+                if (grant == SiteGrant.Great) great++;
+                if (landings == 0 || faults.Count > 0) Console.WriteLine($"seed {x.s} {x.p.key}: {landings} landings; {string.Join("; ", faults)}");
+            }
+        });
+        Console.WriteLine($"seeds {from} to {to}: {all.Count} broad and vast islands; with one landing or none {one}, no river {dry}, no anchorage {unanchored} (the middle row ashore {Mid(rows):0} m), breaking a site rule {faulty}, under three ways {pathless}; granted a great site {great}, without it {quiet}");
+    }
+
     static void One(string path, IslandRecipe recipe)
     {
         const float Mpp = 5f;
@@ -484,10 +521,13 @@ public static class SizesTool
         {
             var all = worlds.SelectMany(w => w.Item2.placed.Where(p => p.recipe.scale == scale && !p.recipe.Grown).Select(p => (w.s, w.Item2.sites, p))).OrderBy(x => x.p.recipe.EstimatedLand).ToList();
             if (all.Count == 0) continue;
+            var green = all.Where(x => x.p.recipe.biome.id is "downs" or "pines" or "jungle" or "bamboo" or "palms" or "moor").ToList();
+            if (green.Count > 0) all = green;
             var (s, ws, p) = scale >= IslandScale.Huge ? all[all.Count - 1 - all.Count / 8] : all[all.Count / 2];
             picked.Add(($"{scale}, seed {s}", IslandsKeptInTheCore.Settled(s, p, ws.GrantOf(p) == SiteGrant.City ? SiteGrant.Great : ws.GrantOf(p), null).shape));
         }
-        const int Gap = 24, Strip = 130;
+        picked.Insert(5, ("the largest before D63, seed 11", IslandsKeptInTheCore.Of(IslandRecipe.Of(Biomes.Find("downs"), 649836928, IslandScale.Huge), SiteGrant.Great).shape));
+        const int Gap = 24, Strip = 220;
         var home = IslandPlan.Home(1);
         int homeSize = Mathf.CeilToInt(2f * home.half / Mpp);
         var sizes = picked.Select(x => Mathf.CeilToInt(2f * x.shape.recipe.LandReach / Mpp)).ToList();

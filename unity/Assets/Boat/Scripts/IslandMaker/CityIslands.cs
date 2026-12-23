@@ -2,10 +2,10 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using UnityEngine;
 
-// A great city's island is about ten times the city (C95, the user, 2026-11-30: "City should be like 10% of the island area in most cases. The rest of the island exists to support the city"), grown outward round the city as one island (the user, on the second try's thin neck: "the island grows outward around the city"): once the world has its five cities and their kinds, each city's island as fitted keeps its own recipe and is given grown land, a broad rolling island of its biome (the giant's a bigger giant, its own form and lie) whose shore runs RimInside inside the city's coast and round both its flanks, centred inland of the city (straight in, or turned up to Turns either way for room), as large as brings the island's land to LandWanted; the grown land is held down seaward of the city's coast (IslandRecipe.keepFrom) and, once the city is laid, under its own ground (CityKeep), and stops where its land would come within IslandLayout.Apart of another island's, of its square's edge or of home's hand-made islands (HomeKeep). The hulks live by trade alone (TradeAlone) and are not grown. Each grown island keeps its recipe as placed, and making the world's sites again starts from those (AsPlaced).
+// A great city's island has room for its districts and the fields that feed it (C95, the user, 2026-11-30: "The rest of the island exists to support the city"; D63, the user, 2026-12-04: "the islands with cities on them feel like they should be bigger": LandWanted, never under LandLeast), grown outward round the city as one island (the user, on the second try's thin neck: "the island grows outward around the city"): once the world has its five cities and their kinds, each city's island as fitted keeps its own recipe and is given grown land, a broad rolling island of its biome (the giant's a bigger giant, its own form and lie) whose shore runs RimInside inside the city's coast and round both its flanks, centred inland of the city (straight in, or turned up to Turns either way for room, and on the city nearest home turned first off the way its boats come in), as large as brings the island's land to LandWanted; the grown land is held down seaward of the city's coast (IslandRecipe.keepFrom) and, once the city is laid, under its own ground (CityKeep), and stops where its land would come within IslandLayout.Apart of another island's, more than PastSquare past its square's edge, or near home's hand-made islands (HomeKeep). The hulks live by trade alone (TradeAlone) and are not grown. Each grown island keeps its recipe as placed, and making the world's sites again starts from those (AsPlaced).
 public static class CityIslands
 {
-    public const float LandWanted = 3600000f, LandLeast = 3000000f, HomeKeep = 4000f, PastSquare = 1400f, HomeAhead = 0.7f;
+    public const float LandWanted = 3600000f, LandLeast = 3000000f, HomeKeep = 4000f, PastSquare = 1400f, FacesHome = 0.7f;
     public const float RimInside = 40f, CutPast = 20f, Overlap = 1.6f, LeastGrown = 120f, LookStep = 8f, LandStep = 36f, TurnGain = 1.15f, Reached = 0.99f, MostStretch = 1.3f, MostRough = 0.22f;
     public const int Halvings = 10;
 
@@ -121,7 +121,7 @@ public static class CityIslands
     static float[] OffTheWayFromHome(Vector2 centre, Vector2 seaward)
     {
         var toHome = World.Offset(centre, World.HomeCentre);
-        if (toHome.magnitude > WorldSites.HomeCityWithinKm * 1000f || Vector2.Dot(toHome.normalized, seaward) > HomeAhead) return Turns;
+        if (toHome.magnitude > WorldSites.HomeCityWithinKm * 1000f || Vector2.Dot(toHome.normalized, seaward) > FacesHome) return Turns;
         float side = seaward.x * toHome.y - seaward.y * toHome.x > 0f ? 1f : -1f;
         return new[] { 40f * side, 20f * side, 0f, -20f * side, -40f * side };
     }

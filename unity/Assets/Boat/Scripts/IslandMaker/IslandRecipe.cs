@@ -146,7 +146,7 @@ public sealed class IslandRecipe
         rough = Mathf.Lerp(0.12f, 0.26f, P(5));
         radius = Mathf.Min(Mathf.Lerp(range.x, range.y, size), MostLandReach / (stretch * (1f + rough * 1.6f)));
         peak = Mathf.Clamp(Mathf.Lerp(biome.peak.x, biome.peak.y, Mathf.Lerp(0.4f, 1f, P(6))) * 1.7f, LeastBigPeak + 20f * size, IslandValleys.MostPeak);
-        beaches = FewestBigBeaches + (int)(P(7) * (MostBigBeaches - FewestBigBeaches + 1));
+        beaches = FewestBigBeaches + (int)(float)(P(7) * (MostBigBeaches - FewestBigBeaches + 1));
         beachArc = Mathf.Lerp(BigArcMetresFrom, BigArcMetresTo, P(8)) / radius * Mathf.Rad2Deg;
     }
 

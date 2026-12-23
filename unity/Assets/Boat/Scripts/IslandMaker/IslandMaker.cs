@@ -4,7 +4,7 @@ using UnityEngine;
 // The island maker's way in (D26): the island of a square from the world's seed, its recipe rolled and shaped, then checked; one that fails is shaped again from the next seed of the same recipe, and at the last its cliffs and reef are taken away, so every island has a beach to land on. The same square always makes the same island (D2).
 public static class IslandMaker
 {
-    public const int Tries = 6, MostPatches = 7;
+    public const int Tries = 6, MostPatches = 7, LandingsOnBig = 2;
     public const float FarmedLandPerPatch = 120000f, HarbourDepth = 5.5f, RiverWetness = 0.7f, RiverPeak = 45f, BridgeSag = 0.6f;
     public const string NoGorge = "ruins";
     public const float LevelShare = 0.85f, RimShare = 0.45f, CityShore = 1f;
@@ -22,7 +22,7 @@ public static class IslandMaker
         for (tries = 1; tries <= Tries; tries++)
         {
             var shape = new IslandShape(recipe);
-            if (IslandCheck.Fit(shape)) return shape;
+            if (IslandCheck.Fit(shape) && (!IslandRecipe.Big(recipe.scale) || IslandCheck.Landings(shape).Count >= LandingsOnBig)) return shape;
             var next = IslandRecipe.Of(recipe.biome, first + tries * 7919, recipe.scale);
             next.warmth = recipe.warmth;
             next.wetness = recipe.wetness;
@@ -171,7 +171,7 @@ public static class IslandMaker
         if (valleys == null) return;
         int before = shape.rivers.Count;
         shape.rivers.AddRange(IslandValleys.Works(valleys, origin, shape.Natural, open));
-        if (!IslandCheck.Fit(shape)) shape.rivers.RemoveRange(before, shape.rivers.Count - before);
+        if (!IslandCheck.Fit(shape) || (IslandRecipe.Big(shape.recipe.scale) && IslandCheck.Landings(shape).Count < LandingsOnBig)) shape.rivers.RemoveRange(before, shape.rivers.Count - before);
     }
 
     static void Farmland(IslandShape shape, IslandSites plan)

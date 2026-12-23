@@ -4,8 +4,8 @@ using UnityEngine;
 // The ground of a big island (D63, the valleys landform): many hills of a hill's own size, never one hill made larger, some of them along the coast so that they hide the sea from the low ground between, which rises gently inland; worked out once an island on a grid of Cell metres. The rain that falls on each cell is led down to the sea by a priority flood, and where the water of StreamFrom or more runs a valley is cut: its floor never rises on the way to the sea, and its sides climb at ValleySide from it, so a stream finds or makes a gap between the hills. The ground is read between the cells as a smooth sheet. Each tributary ends on the stream it joins, at that stream's bed.
 public sealed class IslandValleys
 {
-    public const float Cell = 25f, HillEvery = 300000f, HillLeast = 210f, HillWidePerMetre = 1.5f, HillFromShore = 110f, LowFrom = 2.4f, LowRise = 0.014f, ValleySide = 0.42f, StreamFrom = 140000f, SpurAcross = 230f, LeastPeak = 60f, MostPeak = 240f;
-    public const int FewestHills = 6, MostHills = 34, Lookings = 14, CreepAtLast = 3;
+    public const float Cell = 25f, HillEvery = 200000f, HillLeast = 170f, HillWidePerMetre = 1.4f, HillFromShore = 110f, LowFrom = 2.4f, LowRise = 0.014f, ValleySide = 0.42f, StreamFrom = 110000f, SpurAcross = 230f, LeastPeak = 60f, MostPeak = 240f;
+    public const int FewestHills = 6, MostHills = 44, Lookings = 14, CreepAtLast = 3;
 
     public sealed class Stream
     {
@@ -120,12 +120,12 @@ public sealed class IslandValleys
         float P(int k) => Seeded.Plan(seed, 2000 + k);
         for (int k = 0; k < want; k++)
         {
-            float share = k == 0 ? 1f : Mathf.Lerp(0.3f, 0.85f, P(k * 40 + 30)), tall = peak * share, wide = Mathf.Max(HillLeast * Mathf.Lerp(0.85f, 1.3f, P(k * 40 + 31)), tall * HillWidePerMetre), turn = P(k * 40 + 32) * Mathf.PI;
+            float share = k == 0 ? 1f : Mathf.Lerp(0.35f, 0.9f, P(k * 40 + 30)), tall = peak * share, wide = Mathf.Max(HillLeast * Mathf.Lerp(0.85f, 1.3f, P(k * 40 + 31)), tall * HillWidePerMetre), turn = P(k * 40 + 32) * Mathf.PI;
             var best = Vector2.zero;
             float most = 0f;
             for (int t = 0; t < Lookings; t++)
             {
-                int i = Mathf.Min(n - 1, (int)(P(k * 40 + t * 2) * n)), j = Mathf.Min(n - 1, (int)(P(k * 40 + t * 2 + 1) * n));
+                int i = Mathf.Min(n - 1, (int)(float)(P(k * 40 + t * 2) * n)), j = Mathf.Min(n - 1, (int)(float)(P(k * 40 + t * 2 + 1) * n));
                 float from = shore[j * n + i] - wide * 0.55f;
                 if (from < HillFromShore) continue;
                 var p = At(j * n + i);

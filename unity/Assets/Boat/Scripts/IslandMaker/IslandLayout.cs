@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Where the islands are (D33): the sea is cut into seascapes by a broad pattern from the seed that wraps with the world, ranked so each holds its share: open ocean (40%), where a square holds an island one time in eight, a lone landmark; scattered seas (42%), one in two, as the squares do today but sparser; and archipelagos (18%), where a square holds a cluster of three to eight islands a few hundred metres to a few kilometres apart round a main one, most of them small, most sharing its biome. Islands keep their land apart, and clear of the hand-made ones the caller names. The squares round home are scattered seas.
+// Where the islands are (D33, D63): the sea is cut into seascapes by a broad pattern from the seed that wraps with the world, ranked so each holds its share: open ocean, where a square seldom holds an island, a lone landmark; scattered seas, two in five holding one; big lands, one big island to a square; and archipelagos, where a square holds a cluster of three to seven islands a few hundred metres to a few kilometres apart round a main one, most of them small, most sharing its biome. Islands keep their land apart, and clear of the hand-made ones the caller names. The squares round home are scattered seas. The sizes are given last, by IslandSizes.
 public enum Seascape
 {
     Open,
