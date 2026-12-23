@@ -59,14 +59,14 @@ export function compileBeach({ dxc, reflect, out, here, scripts, seaShaders, ref
   reflects.cast = reflect('cast.vert.spv');
 }
 
-export function beachIn(seq, beach, { sun, eye, forward, afloat, look, under }) {
+export function beachIn(seq, beach, { sun, eye, forward, afloat, look, under, clear }) {
   for (const [name, tex] of Object.entries(beach.textures)) {
     seq.texture(name, { ...tex, path: join(beach.folder, tex.file) });
     seq.known.add(name);
   }
   seq.texture('white', { dims: 2, width: 1, height: 1, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', data: new Float32Array([1, 1, 1, 1]) });
-  const count = (name) => ((name === 'weed' && look) || (name === 'reef' && !under) ? 0 : beach.globals[`_Bench_${name}`][0]), centre = beach.globals._BenchCentre;
-  for (const name of ['ground', 'grown', 'weed', 'raft', 'soft', 'prints', 'reef']) {
+  const reef = clear ? 'reefclear' : 'reef', count = (name) => ((name === 'weed' && look) || (name === reef && !under) ? 0 : beach.globals[`_Bench_${name}`][0]), centre = beach.globals._BenchCentre;
+  for (const name of ['ground', 'grown', 'weed', 'raft', 'soft', 'prints', reef]) {
     for (const part of ['vertices', 'triangles']) {
       rmSync(join(seq.folder, `${name}-${part}.bin`), { force: true });
       linkSync(join(beach.folder, `${name}-${part}.bin`), join(seq.folder, `${name}-${part}.bin`));
@@ -121,7 +121,7 @@ export function beachIn(seq, beach, { sun, eye, forward, afloat, look, under }) 
       seq.step('ground.vert.spv', 'ground', reflects.ground, { globals: { ...g, unity_ObjectToWorld: moved }, outputs: [into], depth: deep, draw: { mesh: 'ground', count: count('ground') }, images: all });
       seq.step('soft.vert.spv', 'soft', reflects.soft, { globals: { ...g, unity_ObjectToWorld: still }, outputs: [into], depth: deep, draw: { mesh: 'soft', count: count('soft') }, images: all });
       for (const mesh of ['grown', 'weed']) if (count(mesh)) seq.step('grown.vert.spv', 'grown', reflects.grown, { globals: g, outputs: [into], depth: deep, draw: { mesh, count: count(mesh) }, images: all });
-      if (count('reef')) seq.step('reef.vert.spv', 'reef', reflects.reef, { globals: { ...g, unity_ObjectToWorld: still }, outputs: [into], depth: deep, draw: { mesh: 'reef', count: count('reef') }, images: all });
+      if (count(reef)) seq.step('reef.vert.spv', 'reef', reflects.reef, { globals: { ...g, unity_ObjectToWorld: still }, outputs: [into], depth: deep, draw: { mesh: reef, count: count(reef) }, images: all });
       seq.step('grown.vert.spv', 'grown', reflects.grown, { globals: { ...g, _BenchGrownMoved: [0, afloat, 0, 0] }, outputs: [into], depth: deep, draw: { mesh: 'raft', count: count('raft') }, images: all });
     },
     prints(reflects, g, into, deep, under) {

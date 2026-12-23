@@ -94,7 +94,10 @@ public static class BeachLand
         Ground(island, plan, shore);
         Grown(island, plan, shore, inland, along, seed, High);
         Prints(plan, shore, inland, along, High);
-        Reefs(plan, shore, inland, High);
+        Reefs(plan, shore, inland, High, "reef");
+        UnderwaterClear.Shown = 1f;
+        Reefs(plan, shore, inland, High, "reefclear");
+        UnderwaterClear.Shown = 0f;
         Bed(island, plan);
         Maps(island, plan);
         var at = plan.centre + shore;
@@ -241,7 +244,7 @@ public static class BeachLand
 
     const float ReefPatch = 28f, ReefWithin = 36f, ReefThick = 0.85f;
 
-    static void Reefs(IslandPlan plan, Vector2 shore, Vector2 inland, Func<Vector2, float> high)
+    static void Reefs(IslandPlan plan, Vector2 shore, Vector2 inland, Func<Vector2, float> high, string name)
     {
         var mesh = new Built();
         var shape = new ReefShape(0);
@@ -265,10 +268,10 @@ public static class BeachLand
                     normals[c] += n;
                 }
                 int first = mesh.corners.Count / 8;
-                for (int k = 0; k < normals.Length; k++) mesh.Corner(shape.verts[k], normals[k].normalized, Packed(shape.colors[k].linear), Mathf.Floor(shape.sway[k].x * 100f) + Mathf.Clamp(shape.sway[k].y / 7f, 0f, 0.99f));
+                for (int k = 0; k < normals.Length; k++) mesh.Corner(shape.verts[k], normals[k].normalized, Packed(shape.colors[k]), Mathf.Floor(shape.sway[k].x * 100f) + Mathf.Clamp(shape.sway[k].y / 7f, 0f, 0.99f));
                 foreach (int t in shape.tris) mesh.tris.Add(first + t);
             }
-        mesh.Write("reef");
+        mesh.Write(name);
     }
 
     static void Prints(IslandPlan plan, Vector2 shore, Vector2 inland, Vector2 along, Func<Vector2, float> high)

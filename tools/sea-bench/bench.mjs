@@ -258,7 +258,7 @@ export function draw(v) {
     const cam = camera({ yaw: v.yaw, pitch: v.pitch, fov: v.fov, width: v.width, height: v.height });
     const sun = sea.globals._BenchSunLight.map((c) => c * behind.globals._CloudShadowHere);
     const wide = v.width * v.fine, high = v.height * v.fine;
-    const shore = beach && beachIn(seq, beach, { sun: sea.globals._MainLightPosition, eye: sea.globals._WorldSpaceCameraPos, forward: cam.forward, afloat: sea.globals._BenchAfloatHigh?.[0] ?? 0, look: v.sets._BeachLook?.[0] > 0, under: v.under });
+    const shore = beach && beachIn(seq, beach, { sun: sea.globals._MainLightPosition, eye: sea.globals._WorldSpaceCameraPos, forward: cam.forward, afloat: sea.globals._BenchAfloatHigh?.[0] ?? 0, look: v.sets._BeachLook?.[0] > 0, under: v.under, clear: Number(v.more.clear ?? 0) > 0 });
     const g = { ...sky.globals, ...sea.globals, ...behind.globals, ...shore?.globals, _MainLightColor: sun, ...lookOf(cam, sea.globals._WorldSpaceCameraPos, wide, high), ...eyeGlobals(cam, sea.globals._WorldSpaceCameraPos, wide, high), ...toneNumbers(readFileSync(join(scripts, 'Sky/ToneCurve.cs'), 'utf8')), ...(v.under && underGlobals(sea.globals, behind.globals)), ...v.sets };
 
     if (shore && v.sets._BeachLook?.[0] > 0) g._Sand = shore.globals._BenchSandAfter;

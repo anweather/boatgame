@@ -46,4 +46,26 @@ public class ReefGrowingTests
         TestContext.Out?.WriteLine($"REEF {patches} patches grown, {points} points, {rounds} rounds of casting");
         Assert.Greater(patches, 3, "the home island has a reef");
     }
+
+    [Test]
+    public void InClearWaterTheCoralIsQuietNeverBlueAndAPlateHasAnUnderside()
+    {
+        foreach (var c in ReefGrowing.Quiet)
+        {
+            Assert.That(c.maxColorComponent, Is.LessThan(0.5f));
+            Assert.That(c.g, Is.LessThanOrEqualTo(c.r));
+        }
+        var shape = new ReefShape(3);
+        shape.Plate(Vector3.zero, 1f, ReefGrowing.Quiet[0]);
+        float highest = float.MinValue, brightest = 0f, darkest = 1f;
+        for (int i = 0; i < shape.verts.Count; i++)
+        {
+            highest = Mathf.Max(highest, shape.verts[i].y);
+            brightest = Mathf.Max(brightest, shape.colors[i].r);
+            darkest = Mathf.Min(darkest, shape.colors[i].r);
+        }
+        Assert.That(highest, Is.LessThan(0.35f), "it lies low in the reef");
+        Assert.That(brightest, Is.GreaterThan(4f * darkest), "a paler rim over a dark underside");
+        Assert.That(shape.tris, Has.All.InRange(0, shape.verts.Count - 1));
+    }
 }

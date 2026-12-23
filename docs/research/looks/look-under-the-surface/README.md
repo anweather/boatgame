@@ -7,6 +7,7 @@ are the game's, the raft is plain boxes. In each pair today's water is on the le
 |---|---|
 | [open-sea.jpg](open-sea.jpg) | up, toward the sun, away from it and straight down, at 0.3, 2, 8 and 20 m |
 | [beach-and-reef.jpg](beach-and-reef.jpg) | over sand, over the reef's lip and past it, a raft from below by day and under a low sun, a raft with her wake |
+| [coral-from-a-deck.jpg](coral-from-a-deck.jpg) | the reef seen from a deck: today's pale turquoise coral, and the quiet coral (the curator's note of 2026-12-23) |
 | [weathers.jpg](weathers.jpg) | a low sun, a full moon, a grey day, a fresh wind |
 | [line.jpg](line.jpg) | the line across the eye by the beach, toward the shore, in open sea, in a wind; the drops a third of a second after coming up |
 | [film.mp4](film.mp4), [film-strip.jpg](film-strip.jpg) | three seconds: under and up again by the home beach |

@@ -231,7 +231,8 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
   - **The surface from below** (`UnderSurface.hlsl`): the drawn waves' normal with the three small squares' slopes; inside the window the sky's probe along the
     bent ray and the sun broken in it, outside it the deep and, over a bed under 14 m, the lit bottom; the foam's square and the wake over it.
   - **The bottom:** the beach's sand (`BeachSand.hlsl`) is drawn under water whether `-beach` is on or not, with the net `UnderGathered` on it. Grass, fans and
-    weed lean with the three waves that move the bottom's water most (`UnderSurge`, `_UnderSurge`).
+    weed lean with the three waves that move the bottom's water most (`UnderSurge`, `_UnderSurge`). The coral is quiet: brown, ochre, olive and dusty violet (`ReefGrowing.Quiet`),
+    a table coral a plate with a paler rim and a dark underside, low in the reef (`ReefShape.Plate`); the places and sizes of all that grows are as without the switch.
   - **The line:** it stands on a lens 0.2 m before the eye (`UnderwaterClear.Lens`), where the drawn sea is (the height less `UndrawnHeight`), so crossing takes as long as the lens is tall. `_SeaUnder`
     is 0 over, 1 under, 2 while the line cuts the view: then the sea, the land, the cliffs and the reef ask for each pixel which side it is seen through (`UnderHere`). The sheet
     (`UnderLine.hlsl`, `Waterline.shader`) draws the line, makes what is under it up to 13% larger from the screen's picture, and the drops after.
