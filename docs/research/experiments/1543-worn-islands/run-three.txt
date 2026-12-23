@@ -1,0 +1,43 @@
+| ground | relief at an 8th, a 16th, a 32nd of the radius (% of the peak) | half-way ring's spread | streams from 0.2% of the land (joined) | orders | flattens as it gathers | foot's fall over head's | land over 0.7 steep |
+|---|---|---|---|---|---|---|---|
+| moorea | 4.4 / 3.2 / 2.0 | 1.76 | 118 (87, 74%) | 3 | 0.54 | 0.12 | 7% |
+| kauai | 4.2 / 3.4 / 2.4 | 1.94 | 118 (67, 57%) | 3 | 0.39 | 0.32 | 2% |
+| **pines-ridge**: Pine fells (pines), Large Ridge, 401 m x1.0, peak 119 m, 1 beach, cliffs 0.52, reef None, seed 160598224 | | | | | | | |
+| today | 2.1 / 1.2 / 0.6 | 0.63 | 85 (60, 71%) | 3 | 0.23 | 0.31 | 9% |
+| ridges | 3.4 / 2.7 / 1.8 | 1.16 | 103 (79, 77%) | 3 | 0.20 | 0.43 | 25% |
+| ridges, weather side | 3.0 / 2.7 / 1.8 | 1.08 | 93 (69, 74%) | 3 | 0.21 | 0.56 | 23% |
+| rain | 2.3 / 1.6 / 1.2 | 0.82 | 136 (108, 79%) | 3 | 0.12 | 0.44 | 17% |
+| rain on ridges | 2.4 / 2.0 / 1.6 | 1.03 | 130 (99, 76%) | 3 | 0.11 | 0.53 | 18% |
+| ridges as built (-worn-islands) | 3.4 / 2.7 / 1.8 | 1.12 | 99 (77, 78%) | 3 | 0.20 | 0.35 | 25% |
+<!-- pines-ridge, today: made in 0 ms; peak 120 m; streams from 0.02 km2 8 (1), from 0.005 km2 21 (10); landings 4 -->
+<!-- pines-ridge, ridges: made in 400 ms; peak 120 m; streams from 0.02 km2 9 (2), from 0.005 km2 25 (13); landings 4 -->
+<!-- pines-ridge, ridges, weather side: made in 330 ms; peak 120 m; streams from 0.02 km2 12 (4), from 0.005 km2 24 (11); landings 4 -->
+<!-- pines-ridge, rain: made in 560 ms; peak 120 m; streams from 0.02 km2 9 (1), from 0.005 km2 32 (19); landings 4 -->
+<!-- pines-ridge, rain on ridges: made in 930 ms; peak 118 m; streams from 0.02 km2 13 (3), from 0.005 km2 34 (19); landings 4 -->
+<!-- pines-ridge, ridges as built (-worn-islands): made in 270 ms; peak 119 m; streams from 0.02 km2 9 (2), from 0.005 km2 25 (15); landings 4 -->
+| **jungle-dome**: Cloud jungle (jungle), Medium Dome, 291 m x1.7, peak 168 m, 4 beaches, cliffs 0.46, reef Barrier, seed 851375424 | | | | | | | |
+| today | 2.6 / 1.1 / 0.5 | 0.69 | 128 (34, 27%) | 2 | 0.14 | 0.71 | 40% |
+| ridges | 3.5 / 2.6 / 1.6 | 0.92 | 88 (54, 61%) | 3 | 0.19 | 0.86 | 42% |
+| ridges, weather side | 3.3 / 2.5 / 1.6 | 1.17 | 81 (42, 52%) | 3 | 0.22 | 0.87 | 40% |
+| rain | 2.9 / 2.1 / 1.4 | 0.77 | 135 (51, 38%) | 3 | 0.01 | 0.67 | 28% |
+| rain on ridges | 2.9 / 2.3 / 1.7 | 1.13 | 137 (66, 48%) | 4 | 0.07 | 0.76 | 27% |
+| ridges as built (-worn-islands) | 3.5 / 2.6 / 1.6 | 0.97 | 86 (53, 62%) | 3 | 0.19 | 0.59 | 41% |
+<!-- jungle-dome, today: made in 0 ms; peak 178 m; streams from 0.02 km2 4 (0), from 0.005 km2 15 (1); landings 16 -->
+<!-- jungle-dome, ridges: made in 420 ms; peak 174 m; streams from 0.02 km2 5 (0), from 0.005 km2 21 (4); landings 16 -->
+<!-- jungle-dome, ridges, weather side: made in 310 ms; peak 174 m; streams from 0.02 km2 4 (0), from 0.005 km2 21 (5); landings 16 -->
+<!-- jungle-dome, rain: made in 320 ms; peak 177 m; streams from 0.02 km2 1 (0), from 0.005 km2 24 (2); landings 16 -->
+<!-- jungle-dome, rain on ridges: made in 500 ms; peak 170 m; streams from 0.02 km2 2 (0), from 0.005 km2 26 (5); landings 16 -->
+<!-- jungle-dome, ridges as built (-worn-islands): made in 250 ms; peak 173 m; streams from 0.02 km2 4 (0), from 0.005 km2 20 (4); landings 16 -->
+| **cone-caldera**: Smoking cone (cone), Small Caldera, 147 m x1.4, peak 153 m, 4 beaches, cliffs 0.30, reef None, seed 690160064 | | | | | | | |
+| today | 10.2 / 4.8 / 2.0 | 0.97 | 36 (6, 17%) | 2 | 0.35 | 0.62 | 84% |
+| ridges | 8.8 / 4.7 / 2.1 | 1.69 | 46 (11, 24%) | 2 | 0.19 | 0.31 | 81% |
+| ridges, weather side | 9.6 / 5.0 / 2.1 | 1.35 | 37 (4, 11%) | 2 | 0.18 | 0.42 | 81% |
+| rain | 7.0 / 4.2 / 2.1 | 1.57 | 91 (26, 29%) | 2 | 0.22 | 0.40 | 71% |
+| rain on ridges | 7.4 / 5.1 / 2.6 | 2.92 | 92 (33, 36%) | 3 | 0.36 | 0.33 | 62% |
+| ridges as built (-worn-islands) | 8.6 / 4.6 / 2.0 | 1.85 | 49 (12, 24%) | 3 | 0.18 | 0.34 | 75% |
+<!-- cone-caldera, today: made in 0 ms; peak 157 m; streams from 0.02 km2 0 (0), from 0.005 km2 0 (0); landings 4 -->
+<!-- cone-caldera, ridges: made in 60 ms; peak 155 m; streams from 0.02 km2 0 (0), from 0.005 km2 0 (0); landings 2 -->
+<!-- cone-caldera, ridges, weather side: made in 60 ms; peak 155 m; streams from 0.02 km2 0 (0), from 0.005 km2 0 (0); landings 3 -->
+<!-- cone-caldera, rain: made in 100 ms; peak 155 m; streams from 0.02 km2 0 (0), from 0.005 km2 0 (0); landings 4 -->
+<!-- cone-caldera, rain on ridges: made in 170 ms; peak 148 m; streams from 0.02 km2 0 (0), from 0.005 km2 0 (0); landings 2 -->
+<!-- cone-caldera, ridges as built (-worn-islands): made in 50 ms; peak 155 m; streams from 0.02 km2 0 (0), from 0.005 km2 0 (0); landings 4 -->

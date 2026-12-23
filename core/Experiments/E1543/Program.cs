@@ -45,6 +45,14 @@ public static class Program
             foreach (var name in new[] { "moorea", "kauai" }) Console.WriteLine(Reading.Of(Relief.Real(real, name)).Row(name));
         var weather = WorldSites.WeatherFrom(1).normalized;
         var placed = IslandLayout.All(1, IslandWorld.Current.HandMade(1));
+        if (args.Length > 2 && args[2] == "one")
+        {
+            WornIslands.On = true;
+            for (int seed = 1; seed <= 20; seed++)
+                foreach (var p in IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)))
+                    if (p.recipe.seed == int.Parse(args[3])) Settled.Ways(p.recipe);
+            return;
+        }
         if (args.Length > 2 && args[2] == "views")
         {
             float from = IslandShape.Bearing(weather), yaw = Mathf.Repeat(from + 180f, 360f);

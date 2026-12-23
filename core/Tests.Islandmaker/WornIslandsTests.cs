@@ -168,6 +168,9 @@ public class WornIslandsTests
             Assert.IsFalse(WornIslands.Wears(dome), "land grown for a city");
             var r = Three()[1];
             Assert.AreEqual(Digest(Shape(r, false)), Digest(new IslandShape(r, false)), "an island asked for plain is plain");
+            var city = new IslandShape(r);
+            city.LeaveUnworn();
+            Assert.AreEqual(Digest(Shape(r, false)), Digest(city), "an island given a city, as IslandMaker.Settle leaves it");
             return 0;
         });
         Assert.IsFalse(With(false, () => WornIslands.Wears(Three()[1])), "off");

@@ -28,19 +28,32 @@ public sealed class WornIslands
         var tree = new Tree(plain, reach);
         across = tree.across;
         cell = tree.cell;
-        ridged = tree.Heights();
+        ridged = Bent(tree.Heights(), plain);
     }
 
-    public float Share(IslandShape shape, Vector2 p, float inland)
+    float[] Bent(float[] straight, IslandShape plain)
+    {
+        float r = plain.recipe.radius, every = r * 0.15f;
+        var bent = new float[straight.Length];
+        for (int c = 0; c < bent.Length; c++)
+        {
+            var p = new Vector2((c % across + 0.5f) * cell - reach, (c / across + 0.5f) * cell - reach);
+            p += new Vector2(plain.Noise(p / every + new Vector2(311f, 17f)), plain.Noise(p / every + new Vector2(53f, 271f))) * (r * Warp);
+            float x = (p.x + reach) / cell - 0.5f, y = (p.y + reach) / cell - 0.5f;
+            int i = Mathf.Clamp(Mathf.FloorToInt(x), 0, across - 2), j = Mathf.Clamp(Mathf.FloorToInt(y), 0, across - 2), k = j * across + i;
+            bent[c] = Mathf.Lerp(Mathf.Lerp(straight[k], straight[k + 1], x - i), Mathf.Lerp(straight[k + across], straight[k + across + 1], x - i), y - j);
+        }
+        return bent;
+    }
+
+    public float Share(Vector2 p, float inland)
     {
         float worn = IslandShape.Edge(RingFrom, RingTo, inland);
-        return worn <= 0f ? 1f : 1f - worn * Deepest * (1f - At(shape, p));
+        return worn <= 0f ? 1f : 1f - worn * Deepest * (1f - At(p));
     }
 
-    float At(IslandShape shape, Vector2 p)
+    float At(Vector2 p)
     {
-        float r = shape.recipe.radius, every = r * 0.15f;
-        p += new Vector2(shape.Noise(p / every + new Vector2(311f, 17f)), shape.Noise(p / every + new Vector2(53f, 271f))) * (r * Warp);
         float x = (p.x + reach) / cell - 0.5f, y = (p.y + reach) / cell - 0.5f;
         int i = Mathf.Clamp(Mathf.FloorToInt(x), 0, across - 1), j = Mathf.Clamp(Mathf.FloorToInt(y), 0, across - 1);
         float u = Mathf.Clamp01(x - i), v = Mathf.Clamp01(y - j), sum = 0f;

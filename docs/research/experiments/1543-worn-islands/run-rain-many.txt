@@ -1,0 +1,7 @@
+seeds 2 to 2: 93 high islands of Dome, Ridge, Caldera, Twins, Crescent
+fit today 93, fit rained on 93; fit today and not after 0; landings 422 before, 422 after, fewer on 0, more on 0
+the ring within 6 m of the shore moved by 0 m at most
+made twice, apart by 0 m; made from ground nudged by under 0.01 mm, apart by 47.067 m at most, the median island's most 11.638 m
+today: relief (median) 3.2 / 1.5 / 0.7; nearer the real islands than today at two sizes or more on 0 of 93; streams from 0.2% of the land joining (median) 42%, a larger share than today on 0; from 0.02 km2 77 of 367 join
+ridges: relief (median) 4.5 / 3.0 / 1.7; nearer the real islands than today at two sizes or more on 91 of 93; streams from 0.2% of the land joining (median) 61%, a larger share than today on 80; from 0.02 km2 125 of 447 join
+rain: relief (median) 3.2 / 2.0 / 1.3; nearer the real islands than today at two sizes or more on 79 of 93; streams from 0.2% of the land joining (median) 60%, a larger share than today on 82; from 0.02 km2 77 of 381 join

@@ -38,6 +38,7 @@ public static class IslandMaker
 
     public static IslandSites Settle(IslandShape shape, SiteGrant grant, CityOrder order = null)
     {
+        if (grant == SiteGrant.City) shape.LeaveUnworn();
         var sites = Settled(shape, grant, order);
         if (sites.city != null) Hinterland.Lay(shape, sites);
         return sites;

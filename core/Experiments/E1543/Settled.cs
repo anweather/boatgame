@@ -105,6 +105,18 @@ public static class Settled
         }
     }
 
+    public static void Ways(IslandRecipe r)
+    {
+        foreach (bool wears in new[] { false, true })
+        {
+            var shape = new IslandShape(r, wears);
+            var plan = IslandMaker.Settle(shape, SiteGrant.None);
+            Console.WriteLine($"{(wears ? "worn" : "off")}: {IslandCheck.Landings(shape).Count} landings, {shape.ways.Count} ways: {string.Join("; ", shape.ways.Select(w => $"{w.kind} of {w.points.Count}"))}");
+            foreach (var l in IslandCheck.Landings(shape)) Console.WriteLine($"  landing {l.bearing:0} arc {l.arc:0} at {l.shore}");
+            foreach (var s in plan.sites) Console.WriteLine($"  site {s.type.id} at {s.at}, {shape.Natural(s.at):0} m up; nearest landing {IslandCheck.Landings(shape).Min(l => (l.shore - s.at).magnitude):0} m off");
+        }
+    }
+
     static One Make(IslandRecipe r, SiteGrant grant, bool settle)
     {
         var shape = IslandMaker.Fitted(r, out _);

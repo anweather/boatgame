@@ -1,0 +1,20 @@
+Pine fells (pines), Huge Twins, 748 m x2.0, peak 168 m, 4 beaches, cliffs 0.27, reef None: 384 across of 8.2 m, grown in 180 ms, rained on in 1210 ms; checked in 225 ms off, 530 ms on
+Cloud jungle (jungle), Large Dome, 629 m x1.5, peak 245 m, 3 beaches, cliffs 0.51, reef None: 384 across of 8.1 m, grown in 320 ms, rained on in 1250 ms; checked in 64 ms off, 380 ms on
+Smoking cone (cone), Huge Caldera, 817 m x1.3, peak 296 m, 1 beach, cliffs 0.35, reef Barrier: 384 across of 8.1 m, grown in 330 ms, rained on in 1290 ms; checked in 62 ms off, 285 ms on
+Singing bamboo (bamboo), Huge Twins, 666 m x2.1, peak 78 m, 2 beaches, cliffs 0.15, reef Fringing: 384 across of 8.1 m, grown in 320 ms, rained on in 1050 ms; checked in 240 ms off, 580 ms on
+Cloud jungle (jungle), Large Dome, 606 m x1.5, peak 240 m, 2 beaches, cliffs 0.57, reef Fringing: 384 across of 8.1 m, grown in 340 ms, rained on in 1210 ms; checked in 72 ms off, 420 ms on
+Singing bamboo (bamboo), Huge Ridge, 775 m x1.4, peak 96 m, 1 beach, cliffs 0.43, reef None: 384 across of 8.0 m, grown in 320 ms, rained on in 1440 ms; checked in 55 ms off, 265 ms on
+  settled in 970 ms off, 1550 ms on
+Palm isle (palms), Large Dome, 469 m x1.1, peak 64 m, 1 beach, cliffs 0.10, reef Barrier: 384 across of 3.7 m, grown in 330 ms, rained on in 480 ms; checked in 49 ms off, 370 ms on
+  settled in 660 ms off, 1100 ms on
+Geode isle (geode), Medium Caldera, 261 m x1.7, peak 70 m, 1 beach, cliffs 0.45, reef None: 384 across of 3.7 m, grown in 300 ms, rained on in 295 ms; checked in 43 ms off, 360 ms on
+  settled in 840 ms off, 1000 ms on
+Mushroom wood (fungus), Medium Dome, 247 m x1.2, peak 45 m, 2 beaches, cliffs 0.09, reef Barrier: 192 across of 4.9 m, grown in 57 ms, rained on in 195 ms; checked in 50 ms off, 150 ms on
+  settled in 800 ms off, 1040 ms on
+Lodestone red (rust), Medium Ridge, 186 m x1.6, peak 49 m, 3 beaches, cliffs 0.50, reef None: 192 across of 4.9 m, grown in 46 ms, rained on in 165 ms; checked in 50 ms off, 85 ms on
+  settled in 780 ms off, 920 ms on
+Smoking cone (cone), Small Dome, 160 m x1.8, peak 160 m, 1 beach, cliffs 0.46, reef None: 192 across of 4.9 m, grown in 44 ms, rained on in 143 ms; checked in 60 ms off, 113 ms on
+  settled in 600 ms off, 590 ms on
+Cloud jungle (jungle), Small Dome, 113 m x1.5, peak 72 m, 3 beaches, cliffs 0.57, reef None: 192 across of 3.2 m, grown in 44 ms, rained on in 93 ms; checked in 66 ms off, 103 ms on
+  settled in 480 ms off, 470 ms on
+Geode isle (geode), Small Caldera, 127 m x1.4, peak 43 m, 3 beaches, cliffs 0.41, reef None: 192 across of 3.2 m, grown in 43 ms, rained on in 90 ms; checked in 50 ms off, 90 ms on

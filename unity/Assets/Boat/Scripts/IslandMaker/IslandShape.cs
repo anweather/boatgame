@@ -16,7 +16,7 @@ public sealed class IslandShape
     readonly List<Vector3> spires = new();
     readonly IslandShape grown;
     readonly Vector2 grownAt, away;
-    readonly bool wears;
+    bool wears;
     volatile WornIslands worn;
     public CityKeep keep;
     public Hinterland hinterland;
@@ -80,6 +80,8 @@ public sealed class IslandShape
             return worn;
         }
     }
+
+    public void LeaveUnworn() => wears = false;
 
     public Vector2 Spine
     {
@@ -279,7 +281,7 @@ public sealed class IslandShape
                 h = peak * Edge(0f, 1f, u);
                 break;
         }
-        if (wears) h *= Worn.Share(this, p, inland);
+        if (wears) h *= Worn.Share(p, inland);
         return h + peak * 0.1f * Fbm(q / 40f) * u;
     }
 

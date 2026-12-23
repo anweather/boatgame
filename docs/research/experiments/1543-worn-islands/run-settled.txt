@@ -1,0 +1,7 @@
+seeds 1 to 20: 139 high islands that wear (one in 12, settled), and 5 more that hold a city
+the same recipe fitted on 139; settled and fit: off 139, worn 139; landings off 647, worn 642, fewer on 12, none on 0
+off: 1211 sites, 848 of them with a way to them; 1003 ways 258 km long, 3198 m of them steeper than a walk (1.2%); islands with no way 0
+worn: 1211 sites, 856 of them with a way to them; 992 ways 261 km long, 5961 m of them steeper than a walk (2.3%); islands with no way 0
+the ring within 12 m of the shore moved by 0 m at most; the ground inside by over a metre on 139 islands; the nearest any grid cell of the tree stands to being land or not: 0.0000250 m
+off: relief (median) 3.1 / 1.5 / 0.7; spread 0.69; streams from 0.2% of the land joining 35%; from 0.02 km2 125 of 544 join; land over 0.7 steep 34%
+worn: relief (median) 4.3 / 2.9 / 1.6; spread 1.05; streams from 0.2% of the land joining 62%; from 0.02 km2 208 of 673 join; land over 0.7 steep 35%

@@ -70,6 +70,13 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 - **`IslandShape`**: `Height(p)` (metres; below 0 under the sea), `GroundAt(p)` (`IslandGround`), `BeachAt`,
   `CliffAt`, `ReefAt`, `beachBearings`, all round the island's middle at (0, 0). `Edge(a, b, x)` is a smooth step
   between edges: Unity's `Mathf.SmoothStep(from, to, t)` is not one (it interpolates from and to by t).
+- **High ground worn into ridges and valleys** (experiment #1543; `-worn-islands`, off by default): `WornIslands` grows a
+  branching tree of ridges from the highest place of a Dome, Ridge, Caldera, Twins or Crescent of 40 m or more, and
+  `IslandShape.Raised` keeps the landform whole on them and as little as two fifths of it between them, faded out to
+  nothing 12 m in from the shore. Grown once a shape, when its ground is first read. A city's island is left as it is
+  (`Settle`, `LeaveUnworn`), and `new IslandShape(recipe, false)` asks for one unworn (`MadeIslands.OutlinePeak`, read for
+  every island at the start). `IslandsKept.Fingerprint` gains `+worn1` when on. `WornIslandsTests`; views
+  `tools/views/far/e1543-worn-islands-views.txt`; `docs/research/experiments/1543-worn-islands/`.
 - **Beaches in the bays, cliffs on the points** (I40, after experiment #1207; off by default): with the recipe's
   `beachesInBays` (`IslandRecipe.WithBeachesInBays()`; `Fitted` carries it to a recipe rolled again) an island of
   `IslandShore.SmallestRadius` (60 m) or more reads its shore once, in `IslandShape`'s constructor: `IslandShore` traces
