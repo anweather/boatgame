@@ -368,7 +368,7 @@ public static class SeaInputs
         Global("_Window", cornerX, cornerZ, FoamTexel, FoamSide);
         Global("_Moved", 0f, 0f, 0f, 0f);
         Global("_Foaming", Breakers.FoldAt(strength), Breakers.FoldWidth, FoamRate * dt, Mathf.Pow(1f / 3f, dt / FoamLife));
-        Global("_Fresh", Mathf.Pow(1f / 3f, dt / FoamFresh), 0f, 0f, 0f);
+        if (Number("torn", 0f) <= 0f) Global("_Fresh", Mathf.Pow(1f / 3f, dt / FoamFresh), 0f, 0f, 0f);
         Global("_Streaking", streaking, 1f / StreakLasts, OffStreakFades, 0f);
         var down = weather.windToward.normalized * (FoamDrift * weather.WindSpeed * dt / FoamTexel);
         Global("_Drift", down.x, down.y, 0f, 0f);
@@ -376,6 +376,13 @@ public static class SeaInputs
         Global("_SmallAt", 1f / side, (float)(Mod(ox, side) / side), (float)(Mod(oz, side) / side), FoamSmall * Mathf.Sqrt(0.85f * (0.003f + 0.00512f * weather.WindSpeed) * roughLeft));
         Global("_SeaFoamFold", Breakers.FoldAt(strength), Breakers.FoldWidth, streaking, 0f);
         Global("_SeaFoamRect", cornerX, cornerZ, 1f / (FoamSide * FoamTexel), 1f);
+        float torn = Number("torn", 0f);
+        Global("_FoamTorn", FoamTorn.Shown(torn));
+        Global("_TornLaid", FoamTorn.Laid(strength, dt));
+        Global("_TornNear", FoamTorn.Near);
+        Global("_TornShort", FoamTorn.Short);
+        if (torn > 0f) Global("_Fresh", FoamTorn.Fresh(dt), 0f, 0f, 0f);
+        Global("_TornSpread", FoamTorn.Spread(weather.windToward, dt));
         var moments = new List<string>();
         if (played)
         {
@@ -388,7 +395,7 @@ public static class SeaInputs
                 moments.Add($"    {{ \"_SeaWaveSetB\": {List(Flat(b))}, \"_SeaWaveSeam\": {List(Flat(seam))}, \"_SmallTime\": {F(t % SmallLoop)} }}");
             }
         }
-        return $"{{ \"steps\": {steps}, \"step\": {F(dt)}, \"side\": {FoamSide}, \"played\": {(played ? "true" : "false")}, \"moments\": [\n{string.Join(",\n", moments)}\n  ] }}";
+        return $"{{ \"torn\": {(torn > 0f ? "true" : "false")}, \"steps\": {steps}, \"step\": {F(dt)}, \"side\": {FoamSide}, \"played\": {(played ? "true" : "false")}, \"moments\": [\n{string.Join(",\n", moments)}\n  ] }}";
     }
 
     static void Material()

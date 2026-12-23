@@ -66,6 +66,7 @@ public static class CommandLine
         new("-detail", "world", "unset: the saved detail"),
         new("-evening-light", "world", "off: the land's light late in the day as before (a number after it: the strength, 1 when none)", "#1644"),
         new("-fish-flick", "life", "off", "#1156"),
+        new("-foam-torn", "sea", "off: the foam as before (a number after it: the strength, 1 when none)"),
         new("-fog-in", "sky", "unset: the weather's own"),
         new("-frame-watch", "measure", "off: no FRAME SLOW lines", "#1288"),
         new("-gc-slice", "player", "1 ms (Collector.SliceMs)"),

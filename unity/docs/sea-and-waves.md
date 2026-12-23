@@ -140,6 +140,18 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
     seen from above are the spindrift and wind lines, not foam.
   - The scene keeps a serialized copy of these numbers; a new default needs
     the scene rebuilt, or (as B124 did with `foldAt`) a new field name.
+  - **The foam torn from the waves (`-foam-torn [s]`, off by default; `FoamTorn.cs`, plain, `core/Tests.Sea/FoamTornTests.cs`):**
+    `SeaFoam` lays its square by the kernel `StepTorn` instead of `Step`, in `ARGBHalf` (16 MB for the two, from 8): r the foam lying
+    there (a third left after 3 s), g how fresh it is (1.5 s), b the bubbles stirred under it (2.6 s, spreading round), a what breaks
+    this moment (0.22 s). Every fade and spread goes by the step's time, so the foam is the same at any frame rate. A crest breaks by
+    a sum of all the waves in which short ones count 2.6 and long ones 0.35 and short ones only as far as they run with the wind, so
+    caps are many and lie across it, as thick 250 m off as near; within 110 m a crest that breaks by the hull's own measure
+    (`Breakers`) lays foam too, so water that comes aboard has its white (D2). `Shaders/FoamTorn.hlsl` draws it in one block of
+    `Sea.shader`, after the plain foam: a ragged white top, grey-white streaks along the wind, old rags, a turquoise stain, in a storm
+    combed threads on `FoamStreaks`' lines. Its patterns lie still in the water along `_SeaStreakA/B`'s two ways and turn to soft cover
+    as a pixel outgrows them. Past 60 m (25 m from a deck) and past the square, small caps from the world's cells, each living 6 s, more
+    with the wind. Laid (thin or more) at winds 2 to 6: 1.2, 3.3, 9.8, 19.8, 17.2%; plain, on the same bench: 1.2, 2.7, 9.6, 18.4, 16.6%.
+    Rounds: `docs/research/looks/look-foam-torn/`.
 - `Wake`: ripples and foam round the view from hulls, oar blades, the sailor
   and `Wake.Splash`, and a white track behind a fast hull; for looks only
   (`Wake.shader`: the ripples' step, and bodies and splashes drawn from above).
@@ -276,7 +288,10 @@ there is one; `_CloudRegionRect` and `_SeaBedRect` the same):
   1 less than the view's to 1 more, by quarters; `_SeaOrigin` the sea mesh's place, which the waves are measured from.
 - `SeaFoam.compute`: `_Window` the square's corner from the mesh's place, a texel (m), texels a side; `_Moved` texels
   moved since `_Prev`; `_Foaming` as `_SeaFoamFold`, z how much a full fold lays a step, w what is left of old foam;
-  `_SmallAt` 1 over the small square's side, the mesh's place in its repeat, how steep the small waves are.
+  `_SmallAt` 1 over the small square's side, the mesh's place in its repeat, how steep the small waves are. `StepTorn`: `_TornLaid` the
+  Jacobian a crest breaks under, then what a step leaves of the foam, of what breaks now, of the bubbles; `_TornShort` how much long and
+  short waves count, the wavenumbers between; `_TornNear` how much sooner it breaks near the eye, whole and gone at (m); `_TornSpread`
+  the wind's way, the spread along it, the bubbles' spread round. `_FoamTorn` (`Sea.shader`) the strength, the far caps' share.
 - `SmallWaves.compute`: `_KLow`, `_KHigh` each square's wavenumbers (rad/m); `_Wind` the way (unit), z the least
   wavenumber of all, w the norm; `_SmallTime` the clock within its loop (s); `_Omega0` 2 pi over the loop.
 - `Underwater.hlsl`: `_UnderColor` the water's colour level with the eye, w the eye's depth (m); `_UnderSun` the way
