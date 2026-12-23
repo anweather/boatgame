@@ -628,6 +628,14 @@
     <Compile Include="$(Game)Sound/RecordedParts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/RecordedPieces.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/SeaRecipes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/HullHeard.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/TimbersHeard.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/SailHeard.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/OpenSeaHeard.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/BoatFelt.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/SeaByEar.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/SeaTakes.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/SeaPieces.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/DeedRecipes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/WoodRecipes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/WhaleRecipes.cs" Link="Game/%(Filename)%(Extension)" />
