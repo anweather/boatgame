@@ -9,7 +9,7 @@ public sealed partial class IslandPlantStand
     public const float ShadowReach = PalmStand.ShadowReach;
     const int Whole = 0, LowShading = 1, LowQuiet = 2, Far = 3, Lists = 4;
 
-    sealed class Slot
+    sealed class SlotDrawn
     {
         public int slot;
         public IslandPlantShapes.Levels to;
@@ -37,7 +37,7 @@ public sealed partial class IslandPlantStand
 
     static readonly Dictionary<int, Mesh[]> meshes = new();
 
-    readonly List<Slot> slots = new();
+    readonly List<SlotDrawn> slots = new();
     readonly List<Square32> squares = new();
     readonly Material material;
     readonly Plane[] planes = new Plane[6];
@@ -68,10 +68,10 @@ public sealed partial class IslandPlantStand
         foreach (var _ in MeshesInParts(laid, double.MaxValue)) { }
         var c = new Vector3(plan.centre.x, 0f, plan.centre.y);
         extent = new Bounds(c, Vector3.one);
-        var bySlot = new Dictionary<int, Slot>();
+        var bySlot = new Dictionary<int, SlotDrawn>();
         foreach (int k in laid.slots)
         {
-            var slot = new Slot { slot = k, to = IslandPlantShapes.LevelsOf(KindOf(k)) };
+            var slot = new SlotDrawn { slot = k, to = IslandPlantShapes.LevelsOf(KindOf(k)) };
             for (int l = 0; l < Lists; l++) slot.drawn[l] = new List<Matrix4x4>();
             bySlot[k] = slot;
             slots.Add(slot);
@@ -136,7 +136,7 @@ public sealed partial class IslandPlantStand
         }
     }
 
-    static void Gather(Slot slot)
+    static void Gather(SlotDrawn slot)
     {
         slot.stale = false;
         foreach (var list in slot.drawn) list.Clear();
@@ -149,7 +149,7 @@ public sealed partial class IslandPlantStand
         }
     }
 
-    void Drawn(Slot slot, int which, Mesh mesh, bool shades, bool upload)
+    void Drawn(SlotDrawn slot, int which, Mesh mesh, bool shades, bool upload)
     {
         var list = slot.drawn[which];
         if (list.Count == 0) return;

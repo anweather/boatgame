@@ -2827,3 +2827,15 @@ and the sailing word follows once in brackets.
   until the tidy-up is done; till then its switch may not go on by default nor its code lose its switch. The **loop** is a
   round seen as three parts: **build** (compiling), **measure** (pictures and checks) and **learn** (the wait until the next
   round begins, the looking and deciding); `tools/work/rounds.mjs` times each.
+- **Planted island:** an ordinary island of the island maker's raised with plants, ground and a footpath of its own kind
+  (#202, `-island-plants`, off by default), where today it wears home's shore plants on painted ground. Each kind has
+  something **unseen**, a plant from no other place, that means something once learnt: the **vane** (green downs), one tall
+  leaf that stands with its edge to the weather, so a field of them points the way the wind blows; the **jar tree** (thorn
+  scrub), a ribbed pot of a trunk with a tuft on top, standing where water is near; the **cradle** (bird mountain), stiff
+  ribs grown into a bowl, with eggs in it; the **lampbell** (pine fells), an arch of pale bells in the deepest shade; the
+  **raincup** (palm isle), a leaf like a dish with rain in it; the **cloud harp** (cloud jungle), a bow strung with wet
+  threads on the side the clouds come from; and the **tide lily** (mangrove maze), whose cups all open at one height, just
+  over the highest water.
+- **Path marks:** what people have left along a planted island's footpath: a **cairn** beside it now and then and a tall one
+  at the view it leads to, a **step log** let in across it where it climbs hard, **laid branches** over a wet place.
+- **Wood voices:** how what grows near you sounds in the wind: leaves hiss, needles sigh, fronds clatter, dry grass whispers.

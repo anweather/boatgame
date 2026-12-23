@@ -16,7 +16,10 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
 
 - `--eyes`: `landing` (the shore of the landing, looking in), `in<metres>` (so far along the trail from the landing to
   the island's best view), `back` (from there toward the landing), `wood` (where most stands), `top`, `far` (the far side's shore),
-  `sea` (from a boat), or `x:z:up>x:z:up` (metres from the island's middle, up from the ground). An eye steps clear of rocks and bushes.
+  `sea` (from a boat), `road` (on a road, looking along it), `by-<Kind>` or `by<metres>-<Kind>` (before the thickest stand of a plant, e.g. `by-Vane`), or `x:z:up>x:z:up` (metres from the island's middle, up from the ground). An eye steps clear of rocks and bushes.
+- `dotnet tools/ashore-bench/build/laid/ashorelaid.dll counts 1:536936480 ...`: a line today and a line planted: what stands
+  there, then the plants' triangles near (30 m), middle (300 m), far and all, in the dearest of twelve ways looked, the most of
+  the first five eyes. `... home <seed>`: the same at six places on the home island as raised today.
 - `--plants`: the island with `-island-plants` on. Without it, as the game raises it today.
 - `--size`, `--fov`, `--hour`, `--weather` (as the sky bench's), `--wind` (m/s), `--clock` (s), `--set _Name=a,b,c`, `--keep`.
 - Beside the pictures a `.json` says what stands on the island, each picture's triangles of plants near (30 m), middle (300 m) and far,

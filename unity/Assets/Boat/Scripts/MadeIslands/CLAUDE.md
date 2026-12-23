@@ -17,3 +17,8 @@ loads, R35); the valley isle's dress (`ValleyIsleDress`, I23: its biome, nature,
 - **Prove a change:** `picked.mjs --run`, the lint, `compile.mjs`, the quick scripted run's hash.
 - **Gotchas:** a made island's numbers come from the seed through the plan; nothing here may be named by the island maker.
 - **Doc:** `../IslandMaker/CLAUDE.md`, `../../../../docs/islands-and-land.md`.
+
+- **Planted islands** (#202, `-island-plants`): `IslandPlantsHanded.Fill` hands an ordinary island its `PlantedIsland` (ways,
+  landings, sites, the footpath from `IslandGrowth`'s trail, smoothed and left out within 2.4 m of an own way) and
+  `MadeGround` its `covers` and `trodden`. Cities and kinds with no rules get none. `IslandPlan.planted` is a property, not
+  a field, so `RaisedTheSameTests`' digests (public fields) stand. Tests `core/Tests.Integration.Islands/IslandPlantsTests`.

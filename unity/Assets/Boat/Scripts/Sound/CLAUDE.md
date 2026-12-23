@@ -241,3 +241,10 @@ On the listener (put there by `SeaSound` with the dulling under water).
 - ten seconds of the beach, wading knee deep and the storm as wav files, for
   a person to listen to, each with its level and spectrum
   (`SoundCheck.BandsOfWav`).
+
+## Wind in the woods (#202)
+
+On an island planted with `-island-plants`, `WorldSound.Wood` plays `WoodVoices`' four voices from `WoodRecipes`' loops
+(24 s each, made on another thread the first time a crew comes near such an island; about 8 MB as floats), each as loud as
+what grows within 40 m and the wind there make it, from where most of it stands. Nobody has judged them by ear.
+`node tools/sound/sound.mjs render` writes them (`wood-*.wav`); `core/Tests.Sound/WoodRecipesTests`.
