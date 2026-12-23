@@ -122,10 +122,10 @@ public static class BoneLandingWays
     const float N = float.NaN;
 
     public const string Spine = "Kevak Spine", Stair = "the Old One's stair", Brow = "the brow stair", Strand = "Salok strand", Newa = "Newa lane", Well = "the Throat", Comb = "Comb lane", Pos = "Pos lane", Road = "Hata Road", Needle = "the Needle", Fish = "Fish steps";
-    public const float SkullTurn = 15f, SkullFloorAt = 22.2f, HallTurn = 312f;
+    public const float SkullTurn = 30f, SkullFloorAt = 22.2f, HallTurn = 312f;
 
     public static readonly BoneLevel Quay = new("the landing", 230f, 275f, 72f, 17f, 1.6f, 1f), MarketPlace = new("Tava market", 270f, 193f, 33f, 20f, 8.2f, 4f), WellYard = new("the listeners' well", 220f, 171f, 13f, 12f, 12.6f, 5f),
-        SkullFloor = new("the skull's floor", 198.05f, 131f, 19f, 16f, SkullFloorAt, 4f, SkullTurn), HallYard = new("the hall's yard", 211f, 113f, 22f, 22f, 25.8f, 8f), HallFloor = new("the hall's floor", 250f, 88f, 33f, 77f, 25.8f, 5f, HallTurn), Green = new("the drying green", 326f, 246f, 13f, 12f, 3.6f, 4f), NewaGreen = new("the ribs' green", 197f, 221f, 15f, 14f, 6.6f, 4f);
+        SkullFloor = new("the skull's floor", 198f, 131f, 19f, 16f, SkullFloorAt, 4f, SkullTurn), HallYard = new("the hall's yard", 211f, 113f, 22f, 22f, 25.8f, 8f), HallFloor = new("the hall's floor", 250f, 88f, 33f, 77f, 25.8f, 5f, HallTurn), Green = new("the drying green", 326f, 246f, 13f, 12f, 3.6f, 4f), NewaGreen = new("the ribs' green", 197f, 221f, 15f, 14f, 6.6f, 4f);
 
     public static readonly BoneLevel Tail = new("the tail landing", 125f, 281f, 11f, 9f, 1.5f, 4f);
 
@@ -135,14 +135,15 @@ public static class BoneLandingWays
     {
         new(Spine, BoneWayKind.Spine, 2.3f, "the quay to the market, on the Old One's backbone", (228f, 282f, 1.6f), (229f, 268f, 1.8f), (236f, 250f, N), (249f, 234f, N), (259f, 219f, N), (264f, 202f, 8.2f)),
         new(Well, BoneWayKind.Spine, 1.6f, "the market to the well, between the Old One's neck ribs", (256f, 191f, 8.2f), (244f, 186f, N), (234f, 179f, N), (223f, 173f, 12.6f)),
-        new(Stair, BoneWayKind.Stair, 1.7f, "the well to the skull, inside the Old One", (217f, 168f, 12.6f), (209.5f, 157f, N), (203.5f, 147f, N), (199.8f, 137.6f, SkullFloorAt)),
-        new(Brow, BoneWayKind.Stair, 1.5f, "out by the back of the skull to the rib hall", (196f, 123.4f, SkullFloorAt), (199.5f, 118.5f, N), (205f, 115f, 25.8f)),
+        new(Stair, BoneWayKind.Stair, 1.7f, "the well to the skull, inside the Old One", (217f, 168f, 12.6f), (212.5f, 158f, N), (207f, 147.5f, N), (201.4f, 136.8f, SkullFloorAt)),
+        new(Brow, BoneWayKind.Stair, 1.5f, "out by the back of the skull to the rib hall", (193.9f, 123.7f, SkullFloorAt), (197.4f, 118.4f, N), (203.4f, 115f, 25.8f)),
         new(Road, BoneWayKind.Road, 2f, "what is too heavy for a stair, the market to the hall", (284f, 195f, 8.2f), (302f, 190f, N), (322f, 182f, N), (337f, 169f, N), (336f, 154f, N), (320f, 143f, N), (304f, 137f, N), (292f, 130f, N), (281f, 122f, 25.8f)),
         new("the brow walk", BoneWayKind.Path, 1.4f, "along the brow, the bay below", (281f, 122f, 25.8f), (264f, 123f, 25.8f), (250f, 128f, 25.8f), (237f, 132f, 25.8f), (224f, 129f, 25.8f), (214f, 121f, 25.8f)),
         new(Strand, BoneWayKind.Strand, 2.2f, "the landing to the works", (216f, 273f, 1.6f), (196f, 271f, 1.8f), (172f, 269f, 1.8f), (150f, 270f, 1.8f), (128f, 280f, 1.5f)),
         new(Newa, BoneWayKind.Lane, 1.1f, "the works' people home, and on to the well", (168f, 269f, 1.8f), (167f, 252f, N), (162f, 240f, N), (160f, 228f, N), (164f, 215f, N), (174f, 205f, N), (188f, 196f, N), (204f, 184f, N), (216f, 175f, 12.6f)),
         new("the green path", BoneWayKind.Path, 0.9f, "Newa and Comb lane to the children's green between them", (161f, 224f, 6.1f), (176f, 222.4f, N), (190f, 221f, 6.6f), (204f, 220f, 6.6f), (213f, 214f, N), (221.4f, 209f, 8.5f)),
         new(Pos, BoneWayKind.Lane, 1.3f, "the fishers' houses, down to the drying beach", (254.6f, 231.6f, 5.35f), (268f, 230f, N), (286f, 234f, 5f), (304f, 243f, 4.2f), (318f, 257f, 2.8f), (324f, 268f, 1.9f)),
+        new("the short path", BoneWayKind.Path, 0.8f, "Pos lane to the children's drying green", (308.6f, 247.2f, 3.8f), (321f, 246f, 3.6f)),
         new("the garden path", BoneWayKind.Path, 0.75f, "the well to the rye gardens and the road above", (227f, 169f, 12.6f), (240f, 157.6f, N), (258f, 156.4f, N), (278f, 155f, N), (296f, 150f, N), (314f, 141.8f, 20.7f)),
         new("the drying beach", BoneWayKind.Path, 0.9f, "the drying beach to the landing", (324f, 268f, 1.9f), (304f, 271f, 1.7f), (282f, 272f, 1.7f), (264f, 273f, 1.6f)),
         new(Fish, BoneWayKind.Lane, 0.95f, "Pos lane to the market", (285f, 233f, 5f), (287f, 218f, N), (283f, 201f, 8.2f)),

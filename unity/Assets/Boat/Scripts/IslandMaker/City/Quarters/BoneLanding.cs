@@ -41,7 +41,7 @@ public readonly struct BoneHouse
 public static class BoneLanding
 {
     public const string Key = "bone-landing";
-    public const float FillMost = 2f, CutMost = 2.4f, YardFront = 0.6f, YardSide = 0.1f, YardBack = 0.5f, Lift = 0.06f, StepRise = 0.17f, StepTread = 0.32f;
+    public const float FillMost = 2.7f, CutMost = 2.4f, YardFront = 0.6f, YardSide = 0.1f, YardBack = 0.5f, Lift = 0.06f, StepRise = 0.17f, StepTread = 0.32f;
 
     const Standing Mid = Standing.Middle, High = Standing.High, Poor = Standing.Low;
     const string H = BoneLandingKit.RibHouse, K = BoneLandingKit.KelpHut, V = BoneLandingKit.Vault, Lean = "leaning", Low = "burrow", Shop = "shop";
@@ -87,10 +87,14 @@ public static class BoneLanding
         {
             new Lot("the scratch-carver's", Lean, 4.8f, 7.6f, 6.6f, "scratch-carver"), new Lot("the midwife's", Lean, 5f, 7.7f, 6.2f, "midwife"), new Lot("Osk's", Low, 4.8f, 7.1f, 3.7f, "whaler"), new Lot("the lantern maker's", Shop, 5.3f, 7.9f, 6.7f, "lantern maker"), new Lot("the story-keeper's", Lean, 5.1f, 7.8f, 6.9f, "story-keeper"),
         }),
+        (BoneLandingWays.Needle, 1, 9f, BoneQuarterPart.Ribs, new[] { new Lot("the two Wrens'", Low, 4.6f, 6.4f, 3.7f, "goose keepers") }),
+        (BoneLandingWays.Needle, -1, 9f, BoneQuarterPart.Ribs, new[] { new Lot("Hald the eel catcher's", Lean, 4.9f, 7.4f, 6.2f, "eel catcher"), new Lot("Berrin the tooth-puller's", Lean, 4.8f, 7.4f, 6.5f, "tooth-puller") }),
         (BoneLandingWays.Pos, 1, 10f, BoneQuarterPart.Ribs, new[] { new Lot("Tilde's", Low, 4.7f, 7f, 3.6f, "weaver"), new Lot("the two Jorans'", Lean, 5f, 7.7f, 6.1f, "boat menders"), new Lot("the kelp raker's", Low, 4.8f, 7f, 3.7f, "kelp raker") }),
         (BoneLandingWays.Pos, -1, 11f, BoneQuarterPart.Ribs, new[] { new Lot("the hide-scraper's", Lean, 5.1f, 7.8f, 6.4f, "hide-scraper"), new Lot("Joss the diver's", Lean, 4.9f, 7.6f, 6f, "diver"), new Lot("Hanno's", Lean, 5f, 7.6f, 6.3f, "fisher") }),
+        (BoneLandingWays.Road, -1, 14f, BoneQuarterPart.Brow, new[] { new Lot("the lamp-master's", Lean, 5.2f, 8.2f, 6.9f, "lamp-master", High), new Lot("the count-keeper's", Lean, 5.4f, 8.2f, 6.4f, "count-keeper", High) }),
+        (BoneLandingWays.Road, 1, 18f, BoneQuarterPart.Brow, new[] { new Lot("Teyo the ship's master's", Lean, 5.6f, 8.4f, 7.1f, "ship's master", High), new Lot("the ambergris widow's", Low, 5f, 7.4f, 3.9f, "ambergris seller", High) }),
         (BoneLandingWays.Newa, 1, 16f, BoneQuarterPart.Newa, new[] { new Lot("Ulo's hut", "hut", 4.8f, 5.8f, 4.1f, "kelp-cutter", Poor), new Lot("the kelp-layers' hut", "hut", 5.2f, 6.1f, 4.4f, "kelp-layers", Poor), new Lot("Tov's hut", "hut", 4.7f, 5.7f, 3.9f, "try-boiler", Poor), new Lot("Rusk's hut", "hut", 5.2f, 6.1f, 4.3f, "rib carrier", Poor) }),
-        (BoneLandingWays.Newa, -1, 19f, BoneQuarterPart.Newa, new[] { new Lot("Hami's hut", "hut", 4.9f, 5.9f, 4.2f, "try-boiler", Poor), new Lot("the widow Ikva's hut", "hut", 4.6f, 5.6f, 3.9f, "net mender", Poor), new Lot("Oma's hut", "hut", 5.3f, 6.2f, 4.5f, "kelp-cutter", Poor), new Lot("Yarel's hut", "hut", 4.7f, 5.7f, 4f, "crab catcher", Poor) }),
+        (BoneLandingWays.Newa, -1, 19f, BoneQuarterPart.Newa, new[] { new Lot("Hami's hut", "hut", 4.9f, 5.9f, 4.2f, "try-boiler", Poor), new Lot("the widow Ikva's hut", "hut", 4.6f, 5.6f, 3.9f, "net mender", Poor), new Lot("Oma's hut", "hut", 5.3f, 6.2f, 4.5f, "kelp-cutter", Poor), new Lot("Yarel's hut", "hut", 5f, 5.9f, 4f, "crab catcher", Poor) }),
     };
 
     static readonly BoneHouse[] placed =
@@ -106,12 +110,8 @@ public static class BoneLanding
         new(BoneQuarterPart.Market, "Mago's baleen shop", H, Shop, 270f, 178.4f, 0f, 5.4f, 8.2f, 6.5f, High, "baleen maker"),
         new(BoneQuarterPart.Market, "the rye-baker's", H, Shop, 275.7f, 178.2f, 359f, 5.5f, 8f, 6.1f, Mid, "rye baker"),
         new(BoneQuarterPart.Market, "the bell woman's", H, Lean, 281.3f, 178.6f, 356f, 5f, 7.7f, 6.7f, Mid, "bell ringer"),
-        new(BoneQuarterPart.Brow, "the lamp-master's", H, Lean, 304f, 196.8f, 194f, 5.2f, 8.2f, 6.9f, High, "lamp-master"),
-        new(BoneQuarterPart.Brow, "the count-keeper's", H, Lean, 314f, 192.8f, 203f, 5.4f, 8.2f, 6.4f, High, "count-keeper"),
-        new(BoneQuarterPart.Brow, "Teyo the ship's master's", H, Lean, 313.5f, 177.6f, 22f, 5.6f, 8.4f, 7.1f, High, "ship's master"),
-        new(BoneQuarterPart.Brow, "the ambergris widow's", H, Low, 325f, 171f, 40f, 5f, 7.4f, 3.9f, High, "ambergris seller"),
         new(BoneQuarterPart.Brow, "the rib hall", BoneLandingKit.RibHall, "hall", 250f, 88f, BoneLandingWays.HallTurn, 32f, 74f, 30f, High, "the listeners", false),
-        new(BoneQuarterPart.Brow, "the Old One's skull", BoneLandingKit.Skull, "skull", 197.74f, 129.85f, BoneLandingWays.SkullTurn, 20f, 15.6f, 15f, High, "the look-outs", false),
+        new(BoneQuarterPart.Brow, "the Old One's skull", BoneLandingKit.Skull, "skull", 197.65f, 130.39f, BoneLandingWays.SkullTurn, 20f, 14.6f, 15f, High, "the look-outs", false),
         new(BoneQuarterPart.Brow, "the listeners' house", H, Lean, 193.4f, 104f, 68f, 5.2f, 7.9f, 6.5f, High, "listener"),
     };
 
@@ -228,7 +228,7 @@ public static class BoneLanding
             foreach (var w in BoneLandingWays.All)
                 foreach (float x in new[] { -0.5f, 0f, 0.5f })
                     if (w.Off(h.Door + h.Front * s + new Vector2(-h.Front.y, h.Front.x) * (x * h.wide), out _, out _) < w.half + 0.35f) ahead = Mathf.Min(ahead, Mathf.Max(0.1f, s - 0.05f));
-        float front = hall ? 0.2f : ahead, side = hall ? 0.2f : YardSide, back = hall ? 0.2f : YardBack;
+        float front = hall ? 0.2f : h.Homely ? Mathf.Min(ahead, -0.4f) : ahead, side = hall ? 0.2f : YardSide, back = hall ? 0.2f : YardBack;
         return new EarthPad(h.at + h.Front * ((front - back) * 0.5f), h.wide + side * 2f, h.deep + front + back, FishingQuarter.Bearing(h.Front), FloorOf(h) - 0.06f, hall ? 0.3f : 0.85f);
     }
 

@@ -12,7 +12,7 @@ const boat = join(root, 'unity/Assets/Boat');
 const build = join(here, 'build');
 const kitShaders = join(boat, 'Scripts/Materials/Shaders');
 const ShadowSize = 4096, SceneShadowSize = 8192, Sun = 1, Canopies = 32, Lamps = 112, Smokes = 48;
-const Glows = { 'cap.lantern': 0.5, 'cap.glowmoss': 0.36, 'kit.gutpane': 0.36, 'kit.oilflame': 0.8, 'kit.ember': 0.7 };
+const Glows = { 'cap.lantern': 0.5, 'cap.glowmoss': 0.36, 'kit.gutpane': 0.26, 'kit.oilflame': 0.6, 'kit.ember': 0.34 };
 
 const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((most, f) => {
   if (f.name === 'bin' || f.name === 'obj' || f.name === 'build') return most;

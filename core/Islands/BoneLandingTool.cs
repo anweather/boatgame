@@ -1,4 +1,4 @@
-// The bone city's landing quarter's plan drawn without the Editor: from above on its own ground's hillshade, north up, its levels, ways by their kind, gardens and yards, every building by its kind with a white dot at its door; and its buildings printed; bone-landing <plan png>.
+// The bone city's landing quarter's plan drawn without the Editor: from above on its own ground's hillshade, north up, its levels, ways by their kind, gardens and yards, every building by its kind with a white dot at its door; and its buildings printed; bone-landing <plan png> [houses tsv].
 using System;
 using UnityEngine;
 
@@ -42,6 +42,11 @@ public static class BoneLandingTool
         });
         pic.Save(into);
         foreach (var b in BoneLanding.Houses) Console.WriteLine($"{b.name,-32} {b.kit,-15} {b.form,-13} {b.part,-8} at {b.at.x:0.0},{b.at.y:0.0} facing {b.bearing:0} floor {BoneLanding.FloorOf(b):0.0} {b.standing} {b.trade}");
+        if (args.Length > 2) System.IO.File.WriteAllLines(args[2], System.Linq.Enumerable.Select(BoneLanding.Houses, b =>
+        {
+            var f = b.kit == BoneLandingKit.RibHouse ? BoneHouses.FrameOf(BoneLanding.Building(b)) : null;
+            return FormattableString.Invariant($"{b.name}\t{b.kit}\t{b.form}\t{b.at.x:0.00}\t{b.at.y:0.00}\t{b.bearing:0.00}\t{b.wide}\t{b.deep}\t{BoneLanding.FloorOf(b):0.00}\t{f?.hand ?? 1}\t{b.high}");
+        }));
         return 0;
     }
 

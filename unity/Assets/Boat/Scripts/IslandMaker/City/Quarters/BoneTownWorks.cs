@@ -82,6 +82,7 @@ public static class BoneTownWorks
         OldOnesRibs(l);
         Overhead(l);
         Earthwork(l);
+        Footings(l);
         DoorSteps(l);
         Market(l);
         Wells(l);
@@ -348,6 +349,31 @@ public static class BoneTownWorks
         }
     }
 
+    static void Footings(Laying l)
+    {
+        foreach (var h in BoneLanding.Houses.Where(h => h.kit is BoneLandingKit.RibHouse))
+        {
+            float floor = BoneLanding.FloorOf(h), w = h.wide * 0.5f + 0.36f, d = h.deep * 0.5f;
+            foreach (var (a, b, out_) in new[] { (h.at + h.Across * w - h.Front * (d + 0.6f), h.at + h.Across * w + h.Front * (d - 0.4f), h.Across), (h.at - h.Across * w - h.Front * (d + 0.6f), h.at - h.Across * w + h.Front * (d - 0.4f), -h.Across), (h.at - h.Across * w - h.Front * (d + 0.72f), h.at + h.Across * w - h.Front * (d + 0.72f), -h.Front) })
+            {
+                int n = Mathf.Max(1, Mathf.RoundToInt(Vector2.Distance(a, b) / 1.6f));
+                for (int k = 0; k < n; k++)
+                {
+                    Vector2 p = Vector2.Lerp(a, b, k / (float)n), q = Vector2.Lerp(a, b, (k + 1f) / n), mid = (p + q) * 0.5f;
+                    float low = Mathf.Min(l.High(p + out_ * 0.45f), Mathf.Min(l.High(q + out_ * 0.45f), l.High(mid + out_ * 0.45f)));
+                    if (floor - low < 0.34f || floor - low > 3.5f) continue;
+                    if (new[] { p, q, mid }.Any(o => BoneLandingWays.All.Any(v => v.Off(o + out_ * 0.2f, out _, out _) < v.half) || BoneLanding.Houses.Any(e => e.name != h.name && Laying.ToHouse(e, o) < 0.12f))) continue;
+                    l.Put("a house's footing", p.x, p.y, 0f, (r, seed) =>
+                    {
+                        Vector3 to = new(q.x - p.x, 0f, q.y - p.y);
+                        bool turned = Vector3.Dot(Vector3.Cross(to, Vector3.up), new Vector3(out_.x, 0f, out_.y)) < 0f;
+                        BoneSkin.Wall(r, turned ? to : Vector3.zero, turned ? Vector3.zero : to, low - floor - 0.25f, 0.12f, seed, 0.46f, 0.44f);
+                    }, level: floor);
+                }
+            }
+        }
+    }
+
     static void DoorSteps(Laying l)
     {
         foreach (var h in BoneLanding.Houses.Where(h => h.kit is BoneLandingKit.RibHouse or BoneLandingKit.KelpHut or BoneLandingKit.Vault))
@@ -500,7 +526,7 @@ public static class BoneTownWorks
             ("ribs", 187.4f, 266.6f, 0f, 1.5f), ("ribs", 148f, 263.5f, 80f, 1.6f), ("ribs", 158.5f, 263f, 95f, 1.6f), ("ribs", 171.6f, 263.6f, 10f, 1.5f), ("heap", 162f, 259.4f, 0f, 1.1f), ("heap", 201.4f, 262f, 0f, 1.1f), ("heap", 128f, 272f, 0f, 1.1f),
             ("baleen", 134f, 262f, 170f, 1.3f), ("baleen", 131f, 267f, 120f, 1.3f), ("baleen", 146.4f, 267f, 160f, 1.3f), ("pots", 201f, 266.4f, 0f, 0.9f), ("pots", 160.4f, 275.6f, 0f, 0.9f), ("pots", 143f, 276.6f, 0f, 0.9f), ("pots", 194f, 268f, 0f, 0.8f),
             ("baskets", 175.6f, 274.8f, 60f, 0.8f), ("nets", 166f, 281f, 0f, 0.9f), ("nets", 178f, 278.6f, 0f, 0.9f), ("midden", 141f, 249f, 30f, 1.3f), ("midden", 176f, 247f, 70f, 1.3f), ("nets", 317f, 274f, 0f, 0.9f), ("baskets", 311f, 267f, 0f, 0.9f), ("bales", 288f, 201f, 40f, 0.9f),
-        }) l.Loose(what, x, z, turn, reach, (r, seed) => Small(r, seed, what));
+        }) l.Loose(what, x, z, turn, what == "ribs" ? 2.6f : reach, (r, seed) => Small(r, seed, what));
         foreach (var (x, z, turn, length, fish) in new[] { (136f, 286f, 60f, 10.8f, false), (131f, 292f, 58f, 8.1f, false), (163f, 276.4f, 0f, 8.1f, true), (290f, 263.5f, 96f, 10.8f, false), (293f, 276f, 88f, 8.1f, false), (331f, 262f, 20f, 8.1f, false), (310f, 262.4f, 100f, 5.4f, true), (146f, 246f, 170f, 8.1f, false), (143f, 235f, 180f, 8.1f, true), (276f, 256f, 92f, 10.8f, true), (276f, 251f, 92f, 8.1f, false) })
         {
             var way = Quaternion.Euler(0f, turn, 0f) * Vector3.forward;
@@ -666,7 +692,7 @@ public static class BoneTownWorks
             string trade = h.trade;
             string own = trade switch { "whaler" => "ribs", "rib-setter" => "ribs", "rib carrier" => "heap", "fisher" or "net mender" or "crab catcher" => "nets", "comb cutter" or "baleen splitter" => "baleen", "kelp-cutter" or "kelp-layers" or "kelp raker" => "baskets", _ => n % 3 == 0 ? "pots" : n % 3 == 1 ? "baskets" : "few pots" };
             var p = At(1.1f, 1.7f);
-            l.Loose(own, p.x, p.y, 50f * n, own is "ribs" ? 1.4f : 0.85f, (r, seed) => Small(r, seed, own), true, false, 7);
+            l.Loose(own, p.x, p.y, 50f * n, own is "ribs" ? 2f : 0.85f, (r, seed) => Small(r, seed, own), true, false, 7);
             var q = At(-1.4f, 2.2f);
             int kind = n % 4;
             l.Loose("a drying line", q.x, q.y, Heading(h.Across) - 90f, 1.4f, (r, seed) =>
@@ -770,10 +796,10 @@ public static class BoneTownWorks
             {
                 float u = U(seed, (int)s + 2, 9201);
                 if (h.form == "shop" && s * BoneHouses.Hand(seed) > 0f || h.form == "inn") continue;
-                var p = h.at + h.Front * (h.deep * 0.5f + 0.02f) + h.Across * (s * (h.wide * 0.5f - 0.35f));
+                var p = h.at + h.Front * (h.deep * 0.5f - 0.1f) + h.Across * (s * (h.wide * 0.5f - 0.35f));
                 if (Vector2.Distance(p, h.Door) < 1.05f || u > 0.72f) continue;
                 string what = u < 0.3f ? "rye" : u < 0.5f ? "drum" : "few pots";
-                if (BoneLandingWays.All.Any(w => w.Off(p, out _, out _) < w.half - 0.15f)) continue;
+                if (BoneLandingWays.All.Any(w => w.Off(p, out _, out _) < w.half * 0.8f + 0.28f)) continue;
                 l.Put("by the door", p.x, p.y, 200f * u, (r, k) =>
                 {
                     if (what == "few pots") BoneParts.Pot(r, Vector3.zero, 0.4f, 0.5f, k, true);

@@ -78,7 +78,7 @@ public static class BoneGreat
                     new Grown(r) { shown = GrownShown.Whole }.Sheet(5, 8, (k, j) => P(k / 5f, j / 8f) + new Vector3(back ? -side * 0.03f : 0f, 0f, 0f), (k, j) => Look(k, j, 5), false, side > 0 == back);
                     new Grown(r) { shown = GrownShown.Plain }.Sheet(1, 3, (k, j) => P(k, j / 3f), (_, _) => gut ? CityLooks.GutPane : CityLooks.PaleHide, false, side > 0 == back);
                 }
-                if (gut && i % 2 == 1) r.Glow(SolidShape.Round, CityLooks.Glow, P(0.5f, 0.4f) - new Vector3(side * 2f, 0f, 0f), new Vector3(1.4f, 1.4f, 1.4f), Quaternion.identity);
+                if (gut && i % 2 == 1) r.Glow(SolidShape.Round, CityLooks.HomeFlameHigh, P(0.5f, 0.4f) - new Vector3(side * 2f, 0f, 0f), new Vector3(1.4f, 1.4f, 1.4f), Quaternion.identity);
             }
         for (int i = 2; i < Pairs - 1; i += 2)
         {
@@ -217,9 +217,9 @@ public static class BoneGreat
             return s < 0.16f + 0.12f * n && z > 15f ? BoneSkin.Moss : n < 0.07f ? BoneSkin.Grey : n > 0.95f ? BoneSkin.Honey : BoneSkin.Ivory;
         }
         bool Eye(int i, int j, int m, int n) => FromEye(Mathf.Lerp(z0, z1, (j + 0.5f) / n), Mathf.PI * (i + 0.5f) / m) < EyeWide;
-        new Grown(r) { shown = GrownShown.Whole }.Sheet(across, along, (i, j) => SkullAt(mid, Z(j, along), Mathf.PI * i / across), (i, j) => Look(Z(j, along), Mathf.PI * i / across, i / 3 * 17 + j / 3), false, false, (i, j) => Eye(i, j, across, along));
-        new Grown(r) { shown = GrownShown.Whole }.Sheet(across, 20, (i, j) => SkullAt(mid, Mathf.Lerp(12.2f, z1, j / 20f), Mathf.PI * i / across, 0.4f), (_, _) => BoneSkin.Honey, false, true, (i, j) => FromEye(Mathf.Lerp(12.2f, z1, (j + 0.5f) / 20f), Mathf.PI * (i + 0.5f) / across) < EyeWide);
-        new Grown(r) { shown = GrownShown.Plain }.Sheet(12, 12, (i, j) => SkullAt(mid, Z(j, 12), Mathf.PI * i / 12f), (i, j) => j > 6 && i is 0 or 11 ? BoneSkin.Moss : BoneSkin.Ivory, false, false, (i, j) => Eye(i, j, 12, 12));
+        new Grown(r) { shown = GrownShown.Whole }.Sheet(across, along, (i, j) => SkullAt(mid, Z(j, along), Mathf.PI * i / across), (i, j) => Look(Z(j, along), Mathf.PI * i / across, i / 3 * 17 + j / 3), false, true, (i, j) => Eye(i, j, across, along));
+        new Grown(r) { shown = GrownShown.Whole }.Sheet(across, 32, (i, j) => SkullAt(mid, Mathf.Lerp(1f, z1, j / 32f), Mathf.PI * i / across, Mathf.Lerp(0.12f, 0.4f, j / 12f)), (_, _) => BoneSkin.Honey, false, false, (i, j) => FromEye(Mathf.Lerp(1f, z1, (j + 0.5f) / 32f), Mathf.PI * (i + 0.5f) / across) < EyeWide);
+        new Grown(r) { shown = GrownShown.Plain }.Sheet(12, 12, (i, j) => SkullAt(mid, Z(j, 12), Mathf.PI * i / 12f), (i, j) => j > 6 && i is 0 or 11 ? BoneSkin.Moss : BoneSkin.Ivory, false, true, (i, j) => Eye(i, j, 12, 12));
         foreach (bool under in new[] { false, true })
             new Grown(r).Sheet(6, 7, (i, j) =>
             {
@@ -242,7 +242,8 @@ public static class BoneGreat
             BoneSkin.Drum(r, eye - Vector3.up * 1.3f, 1.35f, 0.5f, seed + side, BoneSkin.Grey);
             BoneSkin.Rib(r, new[] { new Vector3(eye.x - side * 1.4f, Gallery, eye.z + 0.4f), eye - Vector3.up * 1.15f }, 0.2f, 0.16f, seed, BoneSkin.Grey, 0f, 6, 3);
             BoneHomes.Flame(r, eye - Vector3.up * 0.85f, 1.15f, seed + side);
-            r.Glow(SolidShape.Round, CityLooks.Glow, eye + new Vector3(0f, 0.05f, -0.1f), new Vector3(1.7f, 1.9f, 1.7f), Quaternion.identity);
+            r.Glow(SolidShape.Round, CityLooks.HomeFlameHigh, eye + new Vector3(0f, 0.05f, -0.1f), new Vector3(1.9f, 1.9f, 1.9f), Quaternion.identity);
+            r.Glow(SolidShape.Dome, CityLooks.Glow, eye + Vector3.down * 0.2f, new Vector3(1.5f, 1.7f, 1.5f), Quaternion.identity);
             BoneSkin.Rib(r, new[] { new Vector3(mid + side * 8.9f, 0.3f, 18.5f), new Vector3(mid + side * 9.6f, 0.9f, 15f), new Vector3(mid + side * 8.2f, 0.5f, 10.5f), new Vector3(mid + side * 6.2f, -0.5f, 6f), new Vector3(mid + side * 4.4f, -1.5f, 2f), new Vector3(mid + side * 3.2f, -2.6f, -1.6f) }, 0.72f, 0.36f, seed + 5 + side, BoneSkin.Ivory, 0.2f, 9, 16);
             BoneSkin.Rib(r, new[] { new Vector3(mid + side * 9.6f, 0.4f, 15.2f), new Vector3(mid + side * 9.5f, 3.4f, 15.6f), new Vector3(mid + side * 8.9f, 6f, 16.4f) }, 0.6f, 0.4f, seed + 8 + side, BoneSkin.Honey, 0.3f, 8, 7);
             r.Begin(KitPart.Screen, BoneParts.Baleen);

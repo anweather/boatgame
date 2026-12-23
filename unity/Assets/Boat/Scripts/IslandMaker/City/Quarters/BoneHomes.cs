@@ -18,7 +18,7 @@ public static class BoneHomes
     const string Pale = CityLooks.PaleHide, Tan = CityLooks.Hide, Dark = CityLooks.DarkHide, Red = CityLooks.Ochre, OldRed = CityLooks.OldOchre, Rye = BoneParts.Rye;
 
     static BoneHome H(string name, int grown, int children, string work, string hung, string back, string upper, string wall, string mat, bool lamp = false, bool mark = false, int face = -1, string awning = null, string sign = null) =>
-        new() { name = name, grown = grown, children = children, work = work, wallHung = hung, back = back, upper = upper, wall = wall, mat = mat, lamp = lamp, mark = mark, face = face, awning = awning ?? Tan, sign = sign ?? "", floor = grown + children > 3 ? BoneParts.OldRye : BoneParts.Shingle };
+        new() { name = name, grown = grown, children = children, work = work, wallHung = hung, back = back, upper = upper, wall = wall, mat = mat, lamp = lamp, mark = mark, face = face, awning = awning ?? Tan, sign = sign ?? "", floor = grown + children > 3 ? BoneParts.OldRye : (grown + name.Length) % 3 == 0 ? CityLooks.Cob : CityLooks.EarthFloor };
 
     static readonly BoneHome[] all =
     {
@@ -57,6 +57,9 @@ public static class BoneHomes
         H("Hanno's", 2, 1, "nets", "harpoon", "chest", "bed and toys", Tan, Red, false, false, 0),
         H("the kelp raker's", 2, 1, "herbs", "paddles", "beds", "", Dark, Rye, false, false, 1),
         H("the bell woman's", 1, 1, "sail", "masks", "table", "bed and window seat", Pale, Dark, true, false, 2),
+        H("the two Wrens'", 2, 0, "herbs", "cloths", "beds", "", Pale, Red, true, false, 1),
+        H("Hald the eel catcher's", 2, 2, "crab pots", "fish", "casks", "beds and toys", Tan, OldRed, false, false, 3),
+        H("Berrin the tooth-puller's", 1, 0, "scales", "teeth", "table", "bed and window seat", Dark, Pale, true, true, 2),
         H("Vir's fish shop", 2, 0, "fish", "adzes", "casks", "bed and chest", Tan, Dark, true, false, 0, Pale, "fishmonger"),
         H("Zehovak's bone shop", 2, 1, "teeth", "adzes", "chest", "bed and cradle", Pale, Red, true, false, 2, Red, "carver"),
         H("Ravath's oil shop", 2, 0, "casks", "lamps", "table", "two beds", Dark, OldRed, true, true, 1, Red, "oil seller"),
@@ -487,6 +490,48 @@ public static class BoneHomes
         BoneSkin.Lamp(p, new Vector3(0f, 0.9f, length * 0.5f), 0f, seed, 0.9f, false, 0.45f);
     }
 
+    static void Common(KitRecipe r, BoneFrame f, int seed)
+    {
+        float y = BoneParts.Floor, wall = f.Inner(1.3f) - 0.03f;
+        Set(r, new Vector3(f.mid + f.hand * wall, y, f.tall ? f.StairTo + 0.55f : 2.5f), -f.hand * 90f, p =>
+        {
+            foreach (float up in f.tall ? new[] { 1.05f, 1.5f } : new[] { 1.05f })
+            {
+                BoneParts.Slab(p, BoneSkin.Honey, new Vector3(0f, up, 0.13f), new Vector3(1.05f, 0.045f, 0.26f), Quaternion.identity);
+                for (int i = 0; i < 5; i++)
+                {
+                    int k = seed + i + (int)(up * 10f);
+                    if (U(k, 1, 8981) < 0.2f) Mound(p, i % 2 == 0 ? Red : CityLooks.Woad, new Vector3(-0.4f + 0.2f * i, up + 0.02f, 0.13f), new Vector3(0.18f, 0.09f, 0.18f), k, 0.6f);
+                    else BoneSkin.Drum(p, new Vector3(-0.4f + 0.2f * i, up + 0.02f, 0.13f), 0.12f + 0.05f * U(k, 2, 8981), 0.12f + 0.13f * U(k, 3, 8981), k, U(k, 4, 8981) < 0.3f ? CityLooks.Soot : null, false, 1.02f);
+                }
+            }
+        });
+        if (f.tall)
+            Set(r, new Vector3(f.StairX, y, f.StairTo - 0.55f), f.hand * 12f, p =>
+            {
+                BoneSkin.Drum(p, new Vector3(-0.1f, 0f, 0.1f), 0.5f, 0.6f, seed + 61, null, false, 1.06f);
+                BoneParts.Basket(p, new Vector3(0.1f, 0f, -0.45f), 0.44f, 0.34f, seed, seed % 2 == 0 ? BoneParts.SplitFish : null);
+            });
+        Set(r, new Vector3(f.mid + f.hand * (f.shell.half * 0.05f), y, f.room0 - 0.02f), 0f, p =>
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                BoneSkin.Rod(p, BoneSkin.Ivory, new Vector3(0.16f * i, 1.82f, 0f), new Vector3(0.16f * i, 1.88f, 0.12f), 0.025f);
+                int own = i;
+                foreach (bool back in new[] { false, true }) new Grown(p).Sheet(4, 4, (u, v) => new Vector3(0.16f * own + (u / 4f - 0.5f) * (0.18f + 0.07f * v), 1.84f - 0.27f * v, 0.09f + 0.07f * Mathf.Sin(Mathf.PI * u / 4f)), (_, v) => v == 3 ? CityLooks.Fur : own == 0 ? Tan : Dark, false, back);
+            }
+        });
+        var fire = BoneHouses.FireAt(f);
+        Set(r, fire + (f.tall ? new Vector3(f.hand * 0.55f, y, 1.05f) : new Vector3(f.hand * 0.95f, y, -0.35f)), 0f, p => Stool(p, Vector3.zero, seed + 17, FurOf(seed + 17)));
+        float high = f.tall ? BoneFrame.Level - 0.3f : f.shell.high - 0.75f, z = f.tall ? fire.z + 0.95f : f.room1 - 0.9f;
+        Set(r, new Vector3(f.mid - f.hand * (f.tall ? 0.8f : 0f), high, z), 0f, p => Hanging(p, new Vector3(-0.6f, 0f, 0f), new Vector3(0.6f, 0.02f, 0f), 6, (at, i) =>
+        {
+            if ((seed + i / 3) % 3 == 0) Bunch(p, at, seed + i);
+            else if ((seed + i / 3) % 3 == 1) BoneParts.Split(p, at, 0.38f, 0f, seed + i);
+            else BoneSkin.Drum(p, at - Vector3.up * 0.24f, 0.15f, 0.12f, seed + i, i % 2 == 0 ? CityLooks.Soot : null);
+        }));
+    }
+
     static void Back(KitRecipe r, BoneFrame f, int seed)
     {
         float z = f.room1;
@@ -560,10 +605,13 @@ public static class BoneHomes
         Set(r, new Vector3(wallX, y, f.tall ? 2.35f : 1.95f), f.hand * 90f, p => Hung(p, f.home.wallHung, seed));
         Back(r, f, seed);
         BoneSkin.Lamp(r, new Vector3(f.mid - f.hand * 0.25f, f.tall ? BoneFrame.Level - 0.12f : f.shell.high - 0.3f, Mathf.Lerp(f.room0, f.room1, f.tall ? 0.78f : 0.34f)), f.tall ? 0.36f : Mathf.Max(0.3f, f.shell.high - 2.35f), seed, 0.9f, true, 0.7f);
+        Common(r, f, seed);
         if (f.tall) Above(r, f, seed);
         if (f.long_)
         {
-            for (int i = 0; i < 2; i++) Set(r, new Vector3(f.mid - f.hand * 0.6f, y, 8.0f - 0f + 0f * i), 0f, p => { });
+            Set(r, new Vector3(f.mid + f.hand * (f.Inner(1f) - 0.1f), y, 7.6f), -f.hand * 90f, p => Work(p, "casks", seed + 3));
+            Set(r, new Vector3(f.mid + f.hand * (f.Inner(1f) - 1.2f), y, 9.6f), 0f, p => { BoneParts.Slab(p, BoneSkin.Honey, new Vector3(0f, 0.95f, 0f), new Vector3(0.6f, 0.08f, 2.3f), Quaternion.identity); for (int i = 0; i < 3; i++) for (int k = 0; k < 2; k++) BoneSkin.Drum(p, new Vector3(0f, 0.46f * k, -0.85f + 0.85f * i), 0.44f, 0.47f, seed + i); for (int i = 0; i < 6; i++) BoneSkin.Drum(p, new Vector3(0.1f * (i % 2), 0.99f, -0.9f + 0.36f * i), 0.13f, 0.16f, seed + i, i % 2 == 0 ? CityLooks.Soot : null); });
+            Set(r, new Vector3(f.mid - f.hand * 1.35f, y, 8.6f), 20f, p => Table(p, seed + 4, 3));
             BoneSkin.Lamp(r, new Vector3(f.mid, BoneFrame.Level - 0.12f, 6.4f), 0.34f, seed + 1, 1f, true, 0.8f);
         }
     }

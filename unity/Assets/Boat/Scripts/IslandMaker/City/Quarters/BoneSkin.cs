@@ -87,7 +87,7 @@ public static class BoneSkin
             for (int i = 0; i <= n; i++) p.Add(On(line, i / (float)n));
             return p;
         }
-        Of(r, far ? GrownShown.Whole : GrownShown.Always, within).Tube(Path(steps), Round, sides, (i, j) => j / (float)(steps + 2) < mossed * (0.7f + 0.6f * U(seed, i, 8803)) ? Moss : look);
+        Of(r, GrownShown.Whole, within).Tube(Path(steps), Round, sides, (i, j) => j / (float)(steps + 2) < mossed * (0.55f + 0.5f * U(seed, i, 8803)) ? Moss : j / (float)(steps + 2) < mossed * (0.95f + 0.4f * U(seed, i, 8804)) ? Grey : look);
         if (!far || from < 0.075f) return;
         int few = Mathf.Clamp((line.Count + 1) / 2 + (from > 0.3f ? 2 : 0), 2, 6);
         Of(r, GrownShown.Plain, within).Tube(Path(few), Round, from > 0.3f ? 5 : 3, (_, j) => j == 1 && mossed > 0.1f ? Moss : look, null, false);
@@ -205,6 +205,18 @@ public static class BoneSkin
         Rod(r, DarkHide, at + turn * new Vector3(-wide * 0.5f, 0.02f, -0.05f), at + turn * new Vector3(wide * 0.5f, 0.02f, -0.05f), 0.02f);
     }
 
+    public static void Inside(KitRecipe r, Vector3 at, Quaternion turn, float wide, float high)
+    {
+        Of(r, GrownShown.Whole, true).Sheet(1, 1, (i, j) => at + turn * new Vector3((i - 0.5f) * wide, (j - 0.5f) * high, 0f), (_, _) => CityLooks.GutPane, false, true);
+        foreach (float s in new[] { -1f, 1f })
+        {
+            Rod(r, Ivory, at + turn * new Vector3(s * wide * 0.55f, -high * 0.6f, 0.03f), at + turn * new Vector3(s * wide * 0.5f, high * 0.62f, 0.03f), 0.05f, 0.04f, true);
+            Rod(r, Ivory, at + turn * new Vector3(-wide * 0.62f, s * high * 0.54f, 0.04f), at + turn * new Vector3(wide * 0.62f, s * high * 0.54f, 0.04f), 0.045f, 0.04f, true);
+        }
+        Rod(r, DarkHide, at + turn * new Vector3(0f, -high * 0.5f, 0.02f), at + turn * new Vector3(0f, high * 0.5f, 0.02f), 0.02f, 0.02f, true);
+        Rod(r, DarkHide, at + turn * new Vector3(-wide * 0.5f, 0f, 0.02f), at + turn * new Vector3(wide * 0.5f, 0f, 0.02f), 0.02f, 0.02f, true);
+    }
+
     public static void Lamp(KitRecipe r, Vector3 from, float drop, int seed, float size = 1f, bool within = false, float glow = 0.5f)
     {
         var at = from - Vector3.up * drop;
@@ -220,7 +232,8 @@ public static class BoneSkin
         g.Sheet(8, 5, (i, j) => at + new Vector3(Mathf.Cos(0.7854f * i) * ws[j], ys[j], Mathf.Sin(0.7854f * i) * ws[j]) * size, (_, j) => j == 4 ? CityLooks.Soot : j == 2 ? Grey : Honey, true);
         Tongue(g, at + Vector3.up * (0.01f * size), 0.15f * size, 0.27f * size, seed, CityLooks.OilFlame);
         r.Within = was;
-        r.Glow(SolidShape.Round, CityLooks.Glow, at + Vector3.up * (0.12f * size), new Vector3(glow, glow, glow) * size, Quaternion.identity);
+        if (glow > 0.15f) r.Glow(SolidShape.Round, CityLooks.HomeFlameHigh, at + Vector3.up * (0.12f * size), Vector3.one * (glow * size), Quaternion.identity);
+        r.Glow(SolidShape.Dome, CityLooks.Glow, at + Vector3.up * (0.12f * size), new Vector3(0.2f, 0.25f, 0.2f) * size, Quaternion.identity);
     }
 
     public static void Tongue(Grown g, Vector3 at, float wide, float high, int seed, string look)
@@ -270,9 +283,9 @@ public static class BoneSkin
         {
             int side = i % 2 == 0 ? 1 : -1;
             float t = Mathf.Lerp(0.12f, Mathf.Min(0.95f, turfFrom + 0.05f), U(seed, i, 8871)), u = U(seed, i, 8873), long_ = 0.35f + 0.5f * U(seed, i, 8875);
-            Vector3 high = Pt(side, t, u, 0.2f), low = Pt(side, Mathf.Max(0.01f, t - long_ / (s.high * 1.45f)), Mathf.Clamp01(u + 0.03f * KitNoise.Hash(seed, i, 8877)), 0.23f), d = high - low;
+            Vector3 high = Pt(side, t, u, 0.09f), low = Pt(side, Mathf.Max(0.01f, t - long_ / (s.high * 1.45f)), Mathf.Clamp01(u + 0.03f * KitNoise.Hash(seed, i, 8877)), 0.23f), d = high - low;
             if (open != null && open(side, low.y, low.z)) continue;
-            r.near.Add(new KitSolid(SolidShape.Pyramid, KelpOf(seed + 5, i * 3, poor), r.parts.Count - 1, (high + low) * 0.5f, new Vector3(0.05f, d.magnitude, 0.09f + 0.08f * U(seed, i, 8879)), Quaternion.FromToRotation(Vector3.up, d.normalized), 6));
+            r.near.Add(new KitSolid(SolidShape.Pyramid, KelpOf(seed + 5, i * 3, poor), r.parts.Count - 1, (high + low) * 0.5f, new Vector3(0.05f, d.magnitude, 0.09f + 0.08f * U(seed, i, 8879)), Quaternion.FromToRotation(Vector3.up, -d.normalized), 6));
         }
         g.Sheet(across, 4, (i, j) =>
         {
@@ -290,7 +303,7 @@ public static class BoneSkin
         }
     }
 
-    public static void Lining(KitRecipe r, BoneShell s, float mid, string low, string high, float from = 0f, Func<float, float, float, bool> open = null)
+    public static void Lining(KitRecipe r, BoneShell s, float mid, string low, string high, bool closed = true)
     {
         var i_ = s.In(0.13f);
         var g = Of(r, GrownShown.Whole, true);
@@ -301,7 +314,8 @@ public static class BoneSkin
             {
                 var p = i_.At(j / (float)up);
                 return new Vector3(mid + side * p.x, p.y, Mathf.Lerp(i_.Face(p.y) + 0.02f, i_.back, i / (float)along));
-            }, (_, j) => j < 4 ? low : high, false, side > 0, open == null ? null : (i, j) => open(side, i_.At((j + 0.5f) / up).y, Mathf.Lerp(i_.front, i_.back, (i + 0.5f) / along)));
+            }, (_, j) => j < 4 ? low : high, false, side > 0);
+        if (!closed) return;
         Of(r, GrownShown.Whole, true).Sheet(8, up, (i, j) =>
         {
             float y = i_.At(j / (float)up).y;
@@ -316,8 +330,8 @@ public static class BoneSkin
             float y = s.At(j / (float)up).y;
             return new Vector3(mid + s.HalfAt(y) * (2f * i / across - 1f), y, z);
         }
-        Of(r, GrownShown.Whole).Sheet(8, 8, (i, j) => P(i, j, 8, 8) + Vector3.forward * (0.12f * KitNoise.Hash(i + 9 * j, (int)(mid * 13f), 8881)), (i, j) => U(i * 7 + j, (int)(mid * 9f), 8883) < 0.35f ? CityLooks.OldThatch : look, false, ahead);
-        Of(r, GrownShown.Plain).Sheet(2, 4, (i, j) => P(i, j, 2, 4), (_, _) => look, false, ahead);
+        Of(r, GrownShown.Whole).Sheet(8, 8, (i, j) => P(i, j, 8, 8) + Vector3.forward * (0.12f * KitNoise.Hash(i + 9 * j, (int)(mid * 13f), 8881)), (i, j) => U(i * 7 + j, (int)(mid * 9f), 8883) < 0.35f ? CityLooks.OldThatch : look, false, !ahead);
+        Of(r, GrownShown.Plain).Sheet(2, 4, (i, j) => P(i, j, 2, 4), (_, _) => look, false, !ahead);
     }
 
     public static void Stair(KitRecipe r, Vector3 foot, Vector3 head, float wide, bool within = true, string look = null)
