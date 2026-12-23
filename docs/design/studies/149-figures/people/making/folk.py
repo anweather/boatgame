@@ -5,7 +5,7 @@ os.makedirs(OUT, exist_ok=True)
 sys.path.append(os.path.join(HERE, '../../second/making'))
 import mh
 from geo import nrm, tris, vnormals, edges, lap, smooth, rot
-from fig import base, frame, scalp, EAR, BODY, BE
+from fig import base, frame, scalp, EAR, BODY, BE, SM
 from styles import LIPS, CHEEK, NOSE, FACE
 from carve import carve, mirror_of
 
@@ -26,16 +26,54 @@ FACE_NUMBERS = {
              {'eyebrows/eyebrows-trans-backward': .6, 'eyebrows/eyebrows-trans-up': .5, 'forehead/forehead-scale-vert-incr': .3}),
     'lips': ({'mouth/mouth-lowerlip-volume-incr': .7, 'mouth/mouth-upperlip-volume-incr': .7, 'mouth/mouth-scale-vert-incr': .3, 'mouth/mouth-scale-horiz-incr': .4},
              {'mouth/mouth-lowerlip-volume-decr': .5, 'mouth/mouth-upperlip-volume-decr': .5, 'mouth/mouth-scale-horiz-decr': .3}),
+    'root': ({'nose/nose-greek-incr': .8, 'nose/nose-width1-decr': .8, 'nose/nose-compression-uncompress': .4},
+             {'nose/nose-greek-decr': 1.2, 'nose/nose-width1-incr': .9, 'nose/nose-scale-depth-decr': .35}),
+    'tip': ({'nose/nose-point-up': .7, 'nose/nose-point-width-incr': .9, 'nose/nose-base-up': .4},
+            {'nose/nose-point-down': .8, 'nose/nose-point-width-decr': .9}),
+    'cheek': ({'cheek/*-cheek-bones-incr': 1.2, 'cheek/*-cheek-trans-up': .5, 'head/head-diamond': .6, 'head/head-scale-horiz-incr': .25},
+              {'cheek/*-cheek-bones-decr': .9, 'head/head-oval': .5, 'head/head-scale-horiz-decr': .3}),
+    'set': ({'eyes/*-eye-trans-out': 1.}, {'eyes/*-eye-trans-in': .9}),
+    'open': ({'eyes/*-eye-height1-incr': .4, 'eyes/*-eye-height2-incr': .6, 'eyes/*-eye-height3-incr': .4, 'eyes/*-eye-scale-incr': .4},
+             {'eyes/*-eye-height1-decr': .5, 'eyes/*-eye-height2-decr': .8, 'eyes/*-eye-height3-decr': .5, 'expression/units/african/eye-#-opened-up': -.35}),
+    'tilt': ({'eyes/*-eye-corner2-up': 1.3, 'eyes/*-eye-corner1-down': .6}, {'eyes/*-eye-corner2-down': 1.1, 'eyes/*-eye-corner1-up': .4}),
+    'fold': ({'eyes/*-eye-epicanthus-in': 1.2, 'eyes/*-eye-eyefold-down': 1., 'eyes/*-eye-eyefold-convex': 1.},
+             {'eyes/*-eye-epicanthus-out': .6, 'eyes/*-eye-eyefold-up': .9, 'eyes/*-eye-eyefold-concave': 1.}),
+    'ears': ({'ears/*-ear-scale-incr': .6, 'ears/*-ear-wing-incr': .6, 'ears/*-ear-lobe-incr': .5},
+             {'ears/*-ear-scale-decr': .5, 'ears/*-ear-wing-decr': .5, 'ears/*-ear-lobe-decr': .4}),
+}
+BODY_NUMBERS = {
+    'shoulders': ({'torso/torso-scale-horiz-incr': .55, 'torso/torso-vshape-incr': .6}, {'torso/torso-scale-horiz-decr': .5, 'torso/torso-vshape-decr': .5}),
+    'chest': ({'torso/measure-bust-circ-incr': .7}, {'torso/measure-bust-circ-decr': .55}),
+    'waist': ({'torso/measure-waist-circ-incr': .7, 'stomach/stomach-tone-decr': .4}, {'torso/measure-waist-circ-decr': .7}),
+    'hips': ({'hip/hip-scale-horiz-incr': .8, 'torso/measure-hips-circ-incr': .5, 'buttocks/buttocks-volume-incr': .5}, {'hip/hip-scale-horiz-decr': .6, 'torso/measure-hips-circ-decr': .4}),
+}
+_U = 'expression/units/african/'
+LOOKS = {
+    'Blink': {_U + 'eye-#-closure': 1.},
+    'Worry': {_U + 'eyebrows-#-inner-up': 2.2, 'eyebrows/eyebrows-angle-up': .5, _U + 'mouth-depression': .7, _U + 'mouth-depression-retraction': .35, _U + 'eye-#-opened-up': .15, _U + 'mouth-part-later': .2},
+    'Surprise': {_U + 'eyebrows-#-up': 1.5, _U + 'eye-#-opened-up': .9, _U + 'mouth-open': .55, _U + 'mouth-pursing': .3},
+    'Effort': {_U + 'eyebrows-#-down': .6, _U + 'eye-#-slit': .9, _U + 'mouth-retraction': 1.1, _U + 'mouth-upward-retraction': .35, _U + 'mouth-part-later': .5, _U + 'nose-#-dilatation': .8, 'cheek/*-cheek-trans-up': .4},
+    'Laugh': {_U + 'mouth-corner-puller': 1.1, _U + 'mouth-upward-retraction': .5, _U + 'mouth-open': .60, _U + 'eye-#-slit': .85, _U + 'eyebrows-#-up': .35, 'cheek/*-cheek-volume-incr': .4, 'cheek/*-cheek-trans-up': .5, 'mouth/mouth-dimples-in': .5},
 }
 STYLE = {'eyes/*-eye-scale-incr': .75, 'eyes/*-eye-height2-incr': .45, 'expression/units/african/eye-#-opened-up': .65,
          'hands/*-hand-fingers-diameter-incr': .9, 'arms/*-lowerarm-muscle-incr': .5, 'mouth/mouth-angles-up': .35, 'ears/*-ear-scale-incr': .2}
+SOFT = {'neck/neck-scale-horiz-decr': .6, 'neck/neck-scale-depth-decr': .4, 'chin/chin-width-decr': .35, 'head/head-oval': .35, 'mouth/mouth-lowerlip-volume-incr': .25, 'mouth/mouth-upperlip-volume-incr': .25, 'eyebrows/eyebrows-trans-up': .35, 'eyebrows/eyebrows-trans-backward': .3, 'eyes/*-eye-scale-incr': .2}
 OLD = {'head/head-age-incr': .7, 'eyes/*-eye-bag-incr': .9, 'mouth/mouth-laugh-lines-in': 1., 'cheek/*-cheek-inner-decr': .6, 'cheek/*-cheek-trans-down': .5,
        'forehead/forehead-temple-decr': .7, 'nose/nose-point-down': .5, 'nose/nose-scale-vert-incr': .25, 'ears/*-ear-scale-incr': .5, 'ears/*-ear-lobe-incr': .9,
        'eyes/*-eye-corner2-down': .5, 'neck/neck-double-incr': .5, 'mouth/mouth-upperlip-volume-decr': .5, 'chin/chin-prominent-incr': .5, 'eyes/*-eye-height2-decr': .35}
 WEATHER = {'mouth/mouth-laugh-lines-in': .6, 'eyes/*-eye-bag-incr': .3}
 SMILE = {'expression/units/african/mouth-upward-retraction': .45, 'expression/units/african/mouth-open': .16,
          'expression/units/african/mouth-corner-puller': .95, 'expression/units/african/eye-#-slit': .3}
-HAIR = {'black': (.085, .068, .062), 'brown': (.15, .10, .075), 'dark': (.115, .085, .072), 'grey': (.44, .425, .41), 'white': (.80, .78, .74), 'pepper': (.24, .22, .21)}
+HAIR = {'black': (.085, .068, .062), 'brown': (.15, .10, .075), 'dark': (.115, .085, .072), 'grey': (.44, .425, .41), 'white': (.80, .78, .74), 'pepper': (.24, .22, .21),
+        'chestnut': (.27, .145, .085), 'auburn': (.38, .155, .08), 'red': (.62, .265, .105), 'light brown': (.41, .28, .18), 'sandy': (.60, .44, .28), 'fair': (.76, .60, .37), 'pale': (.86, .75, .55), 'ash': (.50, .42, .33)}
+IRIS = {'black': (.12, .07, .045), 'brown': (.27, .15, .075), 'amber': (.45, .27, .09), 'hazel': (.40, .32, .15), 'green': (.30, .43, .27), 'grey': (.43, .50, .53), 'blue': (.33, .46, .57)}
+TONES = np.array([(.955, .835, .765), (.935, .795, .705), (.905, .750, .635), (.855, .680, .545), (.770, .580, .440), (.655, .470, .340), (.525, .360, .255), (.400, .265, .190), (.295, .195, .148), (.215, .147, .120)])
+
+
+def tone(t, warm=0.):
+    c = np.array([np.interp(t, np.arange(1, 11), TONES[:, k]) for k in range(3)])
+    return tuple(np.clip(c * (1 + np.array([.012, .010, -.095]) * warm) if warm > 0 else c * (1 + np.array([.0, .012, -.055]) * warm), 0, 1))
+
 
 P = {
     'man': dict(crew='red', wear='shorts', cloth=('crew', 'cream'), sex='male', age=.38, height=1.76, muscle=.95, fat=.74, hand=1.24, skin=(.56, .37, .255), hair='dark', style='swept', beard='full', weather=1,
@@ -70,8 +108,8 @@ def mixed(*parts):
     return out
 
 
-def number(name, k):
-    plus, minus = FACE_NUMBERS[name]
+def number(name, k, table=None):
+    plus, minus = (table or FACE_NUMBERS)[name]
     return mixed((plus, k / 2), (minus, -k / 2))
 
 
@@ -79,13 +117,16 @@ def ages(a):
     return {'young': 1 - a, 'old': a} if a >= 0 else {'child': -a, 'young': 1 + a}
 
 
-def body_of(p):
+STILL = {k: 0 for k in SM}
+
+
+def body_of(p, look=None):
     child = p['age'] < 0
-    det = mixed((STYLE, .45 if child else 1.), (OLD, max(0, p['age'] - .45) / .55), (WEATHER, min(p['weather'], 1) * (p['age'] < .9)),
-                *[(number(n, k), 1) for n, k in p['face'].items()])
+    det = mixed((STYLE, .45 if child else 1.), (SOFT, p.get('soft', 0)), (OLD, max(0, p['age'] - .45) / .55), (WEATHER, min(p['weather'], 1) * (p['age'] < .9)),
+                *[(number(n, k), 1) for n, k in p['face'].items()], *[(number(n, k, BODY_NUMBERS), 1) for n, k in p.get('body', {}).items()])
     head = (1.12, 1.12, 1.10) if child else (1.10, 1.10, 1.07)
-    st = dict(person=dict(muscle=p['muscle'], weight=p['fat'], race=(.5, .2, .3), age=ages(p['age']), details=det), height=p['height'], head=head,
-              hand=p['hand'], foot=1.05 if child else 1.1, smile=SMILE, smilek=1.05)
+    st = dict(person=dict(muscle=p['muscle'], weight=p['fat'], race=p.get('base', (.5, .2, .3)), age=ages(p['age']), details=det), height=p['height'], head=head,
+              hand=p['hand'], foot=1.05 if child else 1.1, smile=SMILE if look is None else {**STILL, **LOOKS[look]}, smilek=1.05 if look is None else 1.)
     V, S = base(p['sex'], st)
     return V, S
 
@@ -93,8 +134,16 @@ def body_of(p):
 _made = {}
 
 
+SHAPES = ('sex', 'soft', 'age', 'weather', 'face', 'body', 'base', 'muscle', 'fat', 'height', 'hand')
+
+
+def look(p, name):
+    V, S = body_of(p, name)
+    return S - V
+
+
 def shaped(p):
-    key = repr(sorted((k, repr(v)) for k, v in p.items() if k not in ('skin', 'hair', 'style', 'beard')))
+    key = repr([(k, p.get(k)) for k in SHAPES])
     if key not in _made:
         V, S = body_of(p)
         _made[key] = dict(V=V, S=S, J=mh.joints(V), fr=frame(V))

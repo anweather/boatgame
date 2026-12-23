@@ -31,17 +31,19 @@ def skin_colours(p, d, F):
     C = mix(C, np.clip(CHEEK * .30 + NOSE * .22, 0, 1), s * [1.10, .84, .78])
     C = mix(C, smooth(.15, .5, LIPS) * (.62 - .3 * old), s * [.98, .62, .60])
     C = C * (1 - (.16 + .26 * old + .06 * min(p['weather'], 1)) * np.clip(hollows(V), 0, 1) * (FACE > .4))[:, None]
+    light = float(np.clip((s.mean() - .16) / .66, 0, 1))
+    C = weathered(p, d, C)
     f = C[F].mean(1)
     mid = V[F].mean(1)
     for c, r in fr['eyes']:
         e = mid - c
         k = np.linalg.norm(e, axis=1)
         lid = (k < r * 1.13) & (e[:, 2] > .12 * r)
-        f[lid] = s * .30
+        f[lid] = s * (.30 + .22 * light)
         low = (k < r * 1.10) & (e[:, 2] < -.12 * r)
         f[low] = s * .72
     f[hidden(d)[F].sum(1) >= 2] = (.20, .075, .07)
-    palm = p['skin'] + (np.array([.72, .52, .42]) - p['skin']) * .35
+    palm = s + (np.array([.80, .60, .49]) - s) * (.58 - .43 * light)
     J = d['J']
     n = nrm(np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]))
     from body import handframe
@@ -49,6 +51,75 @@ def skin_colours(p, d, F):
         m = mh.W0[:, [BI[b] for b in mh.BN if b.endswith('_' + q) and b.startswith(('hand', 'index', 'middle', 'ring', 'pinky', 'thumb'))]].sum(1)[F].mean(1) > .6
         f[m & (n @ handframe(J, q)[1] > .45)] = palm
     return f
+
+
+def scalp_of(p, d):
+    line = LINE.copy()
+    if p['sex'] == 'female' or p['age'] < 0:
+        line[:4, 1] += .05
+    line[:4, 1] += p.get('hairline', 0)
+    return scalp(d['V'], d['fr'], line)
+
+
+def weathered(p, d, C):
+    V, fr, s = d['V'], d['fr'], np.array(p['skin'])
+    e, hh = fr['e'], fr['top'] - fr['e'][2]
+    if p.get('tan'):
+        J = d['J']
+        sun = np.zeros(len(V))
+        for q in 'lr':
+            A, B_ = J['upperarm_' + q][0], J['lowerarm_' + q][0]
+            t = (V - A) @ (B_ - A) / ((B_ - A) @ (B_ - A))
+            arm = mh.W0[:, [BI[b] for b in mh.BN if b.endswith('_' + q) and b.startswith(('upperarm', 'lowerarm', 'hand', 'index', 'middle', 'ring', 'pinky', 'thumb'))]].sum(1)
+            sun = np.maximum(sun, arm * smooth(.72, .80, t))
+        face = FACE * (1 - smooth(.44, .52, (V[:, 2] - e[2]) / hh))
+        sun = np.maximum(sun, face)[:, None] * p['tan']
+        C = C * (1 - sun) + C * [.93, .80, .72] * sun
+    c = np.array(folk.HAIR[p['hair']])
+    if p['style'] in ('shaved', 'rows'):
+        m = smooth(-.01, .03, scalp_of(p, d))[:, None] * (.62 if p['style'] == 'shaved' else .5)
+        C = C * (1 - m) + c * m
+    if p.get('beard') == 'stubble':
+        x, y, z = V.T
+        lp = LIPS > .3
+        mz, my = V[lp, 2].mean(), V[lp, 1].min()
+        ey = V[EAR][:, 1].mean()
+        low = smooth(0, .02, mz + .014 + .035 * np.clip((y - my) / (ey - my), 0, 1) - z) * smooth(0, .02, ey - y) * smooth(.4, .6, FACE)
+        m = (low * (1 - np.clip(LIPS * 3, 0, 1)) * .34)[:, None]
+        C = C * (1 - m) + c * m
+    return C
+
+
+def marks(p, d):
+    out, s = [], np.array(p['skin'])
+    fr, V = d['fr'], d['V']
+    e, r = fr['e'], fr['eyes'][0][1]
+    ax = abs(fr['eyes'][0][0][0])
+    rng = np.random.default_rng(int(p.get('seed', 4)))
+    for _ in range(int(p.get('freckles', 0))):
+        x, z = rng.normal(0, ax * .85), -r * rng.uniform(1.25, 3.1)
+        if abs(x) > ax * 1.75:
+            continue
+        q, n = surface(d, x, e[2] + z)
+        if q is None or NOSE[np.argmin(((V[:13380] - q) ** 2).sum(1))] > .9:
+            continue
+        a, b = nrm(np.cross(n, [0, 0, 1.])), None
+        b = np.cross(n, a)
+        k = rng.uniform(.0011, .0019)
+        X = q + n * .0006 + np.array([a, b * .9 - a * .6, -b * .9 - a * .6]) * k * 1.3
+        f = np.array([(0, 1, 2)])
+        if np.cross(X[1] - X[0], X[2] - X[0]) @ n < 0:
+            f = f[:, ::-1]
+        out.append(bound(d, X, f, s * [.80, .66, .56]))
+    scar = p.get('scar')
+    if scar:
+        sg = scar[1]
+        paths = {'cheek': [(sg * ax * 1.35, e[2] - r * 1.9), (sg * ax * 1.12, e[2] - r * 2.6), (sg * ax * 1.02, e[2] - r * 3.4)],
+                 'brow': [(sg * ax * 1.12, e[2] + r * 2.5), (sg * ax * 1.02, e[2] + r * 1.7), (sg * ax * .98, e[2] + r * 1.25)],
+                 'chin': [(sg * .006, e[2] - r * 6.4), (sg * .010, e[2] - r * 6.9), (sg * .015, e[2] - r * 7.3)]}[scar[0]]
+        light = s.mean() > .5
+        out.append(ribbon(d, paths, np.array([.0008, .0018, .0008]), .0022, s * [1., .84, .80] if light else np.clip(s * 1.22 + .03, 0, 1)))
+    return join(out) if out else None
 
 
 def full(d):
@@ -74,7 +145,7 @@ def ride(bind, D):
     return (D[bind[0]] * bind[1][:, :, None]).sum(1)
 
 
-def eyes(d, iris=(.27, .15, .075)):
+def eyes(d, iris=folk.IRIS['brown']):
     out = []
     size = .56
     rings = [(0, .0), (np.arcsin(size * .50), .10), (np.arcsin(size), .02), (1.02, 0), (1.62, 0)]
@@ -135,7 +206,9 @@ def surface(d, x, z):
 
 
 def ribbon(d, pts, wide, high, colour, follows=True):
-    P, N = zip(*[surface(d, *p) for p in pts])
+    hits = [surface(d, *p) for p in pts]
+    hits = [h if h[0] is not None else d['skin'].near((x, d['fr']['e'][1] + .02, z))[:2] for h, (x, z) in zip(hits, pts)]
+    P, N = zip(*hits)
     P, N = np.array(P), np.array(N)
     n = len(P)
     T = nrm(np.gradient(P, axis=0))
@@ -268,7 +341,7 @@ def tail(P, r, colour, rng, tie, d, beads=9):
     return q
 
 
-def hair(p, d, F, strength='half'):
+def hair(p, d, F, strength='half', less=1.):
     full(d)
     rng = np.random.default_rng(5)
     V, fr = d['V'], d['fr']
@@ -276,13 +349,12 @@ def hair(p, d, F, strength='half'):
     hh = top - e[2]
     k = hh / .125
     c = np.array(folk.HAIR[p['hair']])
-    many = {'third': 1.5, 'half': 1., 'two': .72, 'far': .4}[strength]
+    many = less * {'third': 1.5, 'half': 1., 'two': .72, 'far': .4}[strength]
     big = many ** -.5
     st = p['style']
-    line = LINE.copy()
-    if p['sex'] == 'female' or p['age'] < 0:
-        line[:4, 1] += .05
-    m = scalp(V, fr, line)
+    if st == 'shaved':
+        return None, []
+    m = scalp_of(p, d)
     m = m + .045 * np.cos(np.clip(np.abs(V[:, 0]) / (.045 * k), 0, 1) * np.pi) * (V[:, 1] < front + .07) * (m > -.5)
     burn = (V[:, 1] < V[EAR][:, 1].mean() + .005) & (V[:, 2] < e[2] + .030 * k)
     pick = lambda n, mm=m: roots(V, BODY, np.where(burn, -1, mm), max(3, int(n * many)), 0, rng)
@@ -293,15 +365,17 @@ def hair(p, d, F, strength='half'):
     if st == 'swept':
         out.append(shell(d, F, m, .013 * k, c * .85, rng, ridge=.25))
         flow = lambda x, n, t: np.array([np.sin(x[0] * 40) * .2, 1, .35 if x[1] < front + .06 else -.65])
-        out.append(grown(d, np.concatenate([pick(30), edge(12)]), flow, .088 * k, .0175 * big * k, .0105 * k, lambda t: .006 + .012 * np.sin(min(t * 2.6, 3)), rng, colour=c * 1.1))
+        out.append(grown(d, np.concatenate([pick(29), edge(11)]), flow, .088 * k, .0175 * big * k, .0105 * k, lambda t: .006 + .012 * np.sin(min(t * 2.6, 3)), rng, colour=c * 1.1))
         v, f = blob(np.array([0, back + .016, e[2] - .012]), .030 * k, rng, (1, .85, 1.1))
         out.append(bound(d, v, f, shaded(c, rng, len(f), .12), False))
         v, f = lock(np.array([[0, back + .024, e[2] - .03], [0, back + .035, e[2] - .065], [.004, back + .028, e[2] - .105]]), .018 * k, .013 * k, np.tile([0, 1., .2], (3, 1)), sides=5)
         out.append(bound(d, v, tris(f), c * 1.1, False))
-    if st in ('braid', 'bun', 'topknot'):
-        kn = {'braid': np.array([0, back + .006, e[2] - .012]), 'bun': np.array([0, back + .012, e[2] + hh * .30]), 'topknot': np.array([0, back - .035, top + .010])}[st]
+    if st in ('braid', 'bun', 'topknot', 'tail', 'plaits'):
+        kn = {'braid': np.array([0, back + .006, e[2] - .012]), 'bun': np.array([0, back + .012, e[2] + hh * .30]), 'topknot': np.array([0, back - .035, top + .010]), 'tail': np.array([0, back + .008, e[2] + hh * .22]), 'plaits': np.array([0, back + .004, e[2] - .03])}[st]
         out.append(shell(d, F, m, .011 * k, c * .85, rng, ridge=.2))
         n_ = 24 if st != 'topknot' else 20
+        if st in ('plaits', 'braid'):
+            kn = np.array([0, back + .004, e[2] + hh * .25])
         out.append(grown(d, np.concatenate([edge(22), pick(n_ - 8)]), H.toward(kn), lambda q: np.linalg.norm(q - kn) * 1.0, .0165 * big * k, .0095 * k, lambda t: .006 + .007 * np.sin(t * 3), rng, n=5, colour=c * 1.12, jit=.03))
         if st == 'bun':
             v, f = blob(kn + [0, .022, 0], .037 * k, rng, (1.05, .85, 1), n=4, m=8, rough=.10)
@@ -311,19 +385,33 @@ def hair(p, d, F, strength='half'):
             out.append(bound(d, v, f, shaded(c, rng, len(f), .10), False))
             v, f = lock(np.array([kn + [0, .004, -.010], kn + [0, .008, .004]]), .023 * k, .023 * k, np.tile([0, 1., 0], (2, 1)), sides=7, prof=lambda t: np.ones(2))
             out.append(bound(d, v, tris(f), tie, False))
-        if st == 'braid':
-            sh = d['J']['upperarm_l'][0]
+        if st == 'tail':
             nk = d['J']['neck_01'][0]
-            pts = [kn + [0, .012, 0], kn + [.022, .020, -.05 * k], [sh[0] * .42, nk[1] + .030, nk[2] + .035], [sh[0] * .56, nk[1] - .035, nk[2] + .018], [sh[0] * .60, nk[1] - .12, nk[2] - .05], [sh[0] * .58, nk[1] - .17, nk[2] - .14], [sh[0] * .55, nk[1] - .185, nk[2] - .25]]
+            v, f = lock(np.array([kn + [0, -.004, .004], kn + [0, .016, -.002]]), .022 * k, .022 * k, np.tile([1., 0, 0], (2, 1)), sides=6, prof=lambda t: np.ones(2))
+            out.append(bound(d, v, tris(f), tie, False))
+            for x_, w in ((-.018, .85), (.018, .85), (0, 1.)):
+                pts = np.array([kn + [0, .012, 0], kn + [x_ * .6, .046, -.030 * k], kn + [x_, .052, -.085 * k], [x_ * 1.4, back + .040, nk[2] + .02 + .02 * w]])
+                v, f = lock(pts, .023 * k * w, .017 * k, np.tile([0, 1., .1], (4, 1)), sides=5, root=.7, tip=.30)
+                f = tris(f)
+                out.append(bound(d, v, f, np.repeat(shaded(c * 1.1, rng, 1), len(f), 0), False))
+        for sg in {'braid': (1,), 'plaits': (-1, 1)}.get(st, ()):
+            sh = d['J']['upperarm_l'][0] * [sg, 1, 1]
+            nk = d['J']['neck_01'][0]
+            pts = [kn + [0, .012, 0], kn + [.022 * sg, .020, -.05 * k], [sh[0] * .42, nk[1] + .030, nk[2] + .035], [sh[0] * .56, nk[1] - .035, nk[2] + .018], [sh[0] * .60, nk[1] - .12, nk[2] - .05], [sh[0] * .58, nk[1] - .17, nk[2] - .14], [sh[0] * .55, nk[1] - .185, nk[2] - .25]]
+            if st == 'plaits':
+                ax = np.abs(V[fr['wide'], 0]).max()
+                pts[0], pts[1] = np.array([sg * ax * .80, back - .045, e[2] - .030]), np.array([sg * ax * .98, back - .055, e[2] - .080 * k])
+                pts = pts[:6]
             pts = np.array(pts, float)
             uu = np.linspace(0, len(pts) - 1, 40)
             path = np.c_[[np.interp(uu, np.arange(len(pts)), pts[:, q]) for q in range(3)]].T
+            thick = .0235 if st == 'braid' else .0175
             for i in range(4, 40):
                 q, nn, _, _ = d['skin'].near(path[i])
-                if (path[i] - q) @ nn < .050:
-                    path[i] = q + nn * .050
+                if (path[i] - q) @ nn < thick * 2.13:
+                    path[i] = q + nn * thick * 2.13
             path = np.c_[[np.convolve(np.r_[[path[0, q]] * 3, path[:, q], [path[-1, q]] * 3], np.ones(7) / 7, 'valid') for q in range(3)]].T
-            t = tail(path, .0235 * k, c, rng, tie, d)
+            t = tail(path, thick * k, c, rng, tie, d, 9 if st == 'braid' else 5)
             low = smooth(kn[2] - .02, nk[2] + .0, t.V[:, 2])
             W = np.tile(HEAD, (len(t.V), 1)) * low[:, None]
             W[:, BI['spine_03']] += 1 - low
@@ -358,35 +446,76 @@ def hair(p, d, F, strength='half'):
             v, f = lock(np.array([kn + [sg * .002, .002, 0], kn + [sg * .010, .008, -.004]]), .019 * k, .019 * k, np.tile([0, 0, 1.], (2, 1)), sides=6, prof=lambda t: np.ones(2))
             L.append(bound(d, v, tris(f), p.get('tie', tie), False))
         out.append(join(L))
-    if st == 'long':
+    if st == 'short':
+        out.append(shell(d, F, m, .012 * k, c * .88, rng, ridge=.15, count=220))
+        side = p.get('part', 1)
+        flow = lambda x, n, t: np.array([-side * (.9 if x[1] < back - .06 else .3), -.30 if x[1] < front + .05 else .5, -.15 if x[2] > e[2] + .5 * hh else -1.1])
+        out.append(grown(d, np.concatenate([pick(24), edge(12)]), flow, .058 * k, .0180 * big * k, .0085 * k, lambda t: .007 + .009 * np.sin(min(t * 2.8, 3)), rng, colour=c * 1.1, tip=.25))
+    if st == 'tight':
+        out.append(shell(d, F, m, .010 * k, c * .9, rng, ridge=.2, count=170))
+        L = []
+        for q in np.concatenate([pick(56), edge(26)]):
+            s, nn, _, _ = d['skin'].near(q)
+            v, f = blob(s + nn * .009 * k, .0115 * big * k * rng.uniform(.85, 1.15), rng, n=1, m=5, rough=.12)
+            L.append(bound(d, v, f, np.repeat(shaded(c * 1.12, rng, 1), len(f), 0), False))
+        out.append(join(L))
+    if st == 'rows':
+        L = []
+        mid = np.array([0, (front + back) / 2 + .01, e[2] + .012])
+        for phi in np.linspace(-1.38, 1.38, 10):
+            path = []
+            for th in np.linspace(.5, 2.72, 34):
+                dv = np.array([np.sin(phi) * np.sin(th), -np.cos(th), np.cos(phi) * np.sin(th)])
+                q, nn = d['skin'].ray(mid + dv * .3, -dv)
+                if q is not None and m[np.argmin(((V[:13380] - q) ** 2).sum(1))] > -.01:
+                    path.append((q, nn))
+            if len(path) < 8:
+                continue
+            at = np.linspace(0, len(path) - 1, 11).round().astype(int)
+            P = np.array([path[i][0] + path[i][1] * .0015 for i in at])
+            N = np.array([path[i][1] for i in at])
+            P = np.r_[P, [P[-1] + [0, .008, -.022 * k], P[-1] + [0, .010, -.050 * k]]]
+            N = np.r_[N, [N[-1], N[-1]]]
+            v, f = lock(P, .0098 * k, .0080 * k, N, sides=4, prof=lambda t: np.where(np.arange(13) % 2, 1.15, .80) * np.where(np.arange(13) == 12, .5, 1))
+            f = tris(f)
+            L.append(bound(d, v, f, np.repeat(shaded(c * 1.1, rng, 1), len(f), 0), False))
+        out.append(join(L))
+    if st in ('long', 'waves', 'bob', 'locs'):
         out.append(shell(d, F, m, .013 * k, c * .85, rng, ridge=.15))
         nk = d['J']['neck_01'][0]
         ax = np.abs(V[fr['wide'], 0]).max()
         cy = (front + back) / 2 + .015
         L = []
-        for i, a in enumerate(np.linspace(-2.05, 2.05, int(17 * many) | 1)):
+        strands, wide, thick, prof = {'long': (17, .0265, .011, None), 'waves': (19, .0225, .0125, lambda t: np.array([.7, 1, .9, 1, .85, .35])), 'bob': (17, .0275, .013, lambda t: np.array([.7, 1, 1, 1, 1, .8])), 'locs': (21, .0074, .0086, lambda t: np.array([.9, 1.1, .92, 1.12, .95, .8]))}[st]
+        ends = {'long': nk[2] + .015, 'waves': nk[2] - .012, 'bob': nk[2] + .058 * k, 'locs': nk[2] + .005}[st] + p.get('longer', 0)
+        if st in ('bob', 'locs') and p.get('bangs', st == 'bob'):
+            fore = roots(V, BODY, np.where((V[:, 1] < front + .055) & (m < .14), m, -1), 9, 0, rng)
+            out.append(grown(d, fore, lambda x, n, t: np.array([x[0] * 2, -.2, -1.]), .046 * k, .0170 * k, .008 * k, lambda t: .010 + .004 * t, rng, n=3, colour=c * 1.08, jit=.06, tip=.7))
+        for i, a in enumerate(np.linspace(-2.05, 2.05, int(strands * many) | 1)):
             r = np.array([np.sin(a), np.cos(a), 0])
             part = np.array([.010 * np.sign(a), cy + np.cos(a) * .045, 0])
             q0, n0 = d['skin'].ray((part[0], part[1], e[2] + .01), (0, 0, 1))
-            P, N = [q0 + n0 * .010], [n0]
+            P, N = [q0 + n0 * (.007 * k if st == 'locs' else .010)], [n0]
             for t in np.linspace(.22, 1, 5):
-                zz = q0[2] + (nk[2] + .015 + .02 * rng.random() + .02 * (abs(a) > 1.5) - q0[2]) * t
+                zz = q0[2] + (ends - (.035 * (i % 2) if st == 'locs' else 0) + (.02 * rng.random() + .02 * (abs(a) > 1.5)) * (st != 'bob') - q0[2]) * t
                 if zz > e[2] - .02:
                     q, nn = d['skin'].ray((r[0] * .3, cy + r[1] * .3, zz), (-r[0], -r[1], 0))
                     if q is None or abs(q[0]) > ax * 1.02:
                         q, nn = np.array([r[0] * ax, cy + r[1] * (back - cy), zz]), r
-                    q = q + r * .017
+                    q = q + r * (.011 if st == 'waves' else .017)
                 else:
-                    q = np.array([r[0] * (ax + .012), cy + r[1] * (back - cy + .014), zz])
+                    q = np.array([r[0] * (ax + (.004 if st == 'waves' else .012)), cy + r[1] * (back - cy + .014), zz])
                     s, sn, _, _ = d['skin'].near(q)
                     if (q - s) @ sn < .018:
                         q = s + sn * .018
                     nn = r
+                if st == 'waves':
+                    q = q + np.array([r[1], -r[0], 0]) * .012 * k * np.sin(t * 11 + i * 1.9) + r * .006 * k * (1 + np.cos(t * 11 + i * 1.9))
                 P.append(q)
                 N.append(nn)
-            v, f = lock(np.array(P), .0265 * big * k, .011 * k, np.array(N), sides=4, root=.7, tip=.35)
+            v, f = lock(np.array(P), wide * big * k, thick * k, np.array(N), sides=4, root=.7, tip=.35, prof=prof)
             f = tris(f)
-            L.append(bound(d, v, f, np.repeat(shaded(c * 1.1, rng, 1, .2), len(f), 0), False))
+            L.append(bound(d, v, f, np.repeat(shaded(c * 1.1, rng, 1, .45 if st == 'locs' else .2), len(f), 0), False))
         q = join(L)
         low = smooth(nk[2] - .02, e[2] - .05, q.V[:, 2])
         q.W = q.W * low[:, None]
@@ -404,7 +533,7 @@ def hair(p, d, F, strength='half'):
 
 def beard(p, d, F, strength='half'):
     kind = p.get('beard')
-    if not kind:
+    if not kind or kind == 'stubble':
         return None
     full(d)
     rng = np.random.default_rng(9)
@@ -428,14 +557,14 @@ def beard(p, d, F, strength='half'):
     m[hidden(d)] = -1
     out = []
     if kind != 'moustache':
-        deep = dict(full=.017, chin=.014, long=.017)[kind] * k
+        deep = dict(full=.017, chin=.014, long=.017, short=.010)[kind] * k
         volume = lambda X, q: .003 + deep * smooth(0, .55, q) * (1 + .8 * smooth(mz, chin - .01, X[:, 2]) * (X[:, 1] < my + .06))
-        out.append(shell(d, F, m, 0, c * .92, rng, follows=True, ridge=.12, count=int({'full': 230, 'chin': 60, 'long': 230}[kind] * (.3 if strength == 'far' else 1)), volume=volume))
-        n = {'full': 20, 'chin': 7, 'long': 24}[kind]
-        long = {'full': lambda q: .034 * k + .016 * k * (q[1] < my + .05), 'chin': .034 * k, 'long': lambda q: .045 * k + .060 * k * float(np.clip(1 - abs(q[0]) / .05, 0, 1))}[kind]
+        out.append(shell(d, F, m, 0, c * .92, rng, follows=True, ridge=.12, count=int({'full': 230, 'chin': 60, 'long': 230, 'short': 190}[kind] * (.3 if strength == 'far' else 1)), volume=volume))
+        n = {'full': 20, 'chin': 7, 'long': 24, 'short': 0}[kind]
+        long = {'short': .02, 'full': lambda q: .034 * k + .016 * k * (q[1] < my + .05), 'chin': .034 * k, 'long': lambda q: .045 * k + .060 * k * float(np.clip(1 - abs(q[0]) / .05, 0, 1))}[kind]
         fall = lambda q, nn, t: np.array([-q[0] * 3., -.30, -1])
         low = np.where(z < mz - (.020 if kind == 'full' else .006) + .5 * np.clip(y - my - .02, 0, .1), m, -1)
-        R_ = roots(V, BODY, low, int(n * many), 0, rng)
+        R_ = roots(V, BODY, low, int(n * many), 0, rng) if n else []
         L = []
         for q in R_:
             l = (long(q) if callable(long) else long) * rng.uniform(.88, 1.12)
@@ -446,8 +575,9 @@ def beard(p, d, F, strength='half'):
             t = b + nrm(np.array([-q[0] * 4., .10, -1.])) * l * .55
             v, f = chunk(np.array([a, b, t]), .0170 * big * k, .0100 * k, np.array([nn, nn, nn]), tip=.30, root=.8)
             L.append(bound(d, v, f, np.repeat(shaded(c, rng, 1, .18), len(f), 0)))
-        out.append(join(L))
-    if kind in ('full', 'long', 'moustache') and strength != 'far':
+        if L:
+            out.append(join(L))
+    if kind in ('full', 'long', 'moustache', 'short') and strength != 'far':
         stout = 1.35 if p['age'] > .7 else 1.
         for sg in (-1, 1):
             up = V[(LIPS > .5) & (np.abs(x) < .006)][:, 2].max() + .0045

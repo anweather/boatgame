@@ -140,12 +140,14 @@ class Pose:
     def dress(s, f, smile=.15, hat=True):
         rig = s.solve()
         out = []
+        looks = dict(smile) if isinstance(smile, dict) else {}
+        smile = looks.pop('Smile', 0) if isinstance(smile, dict) else smile
         R_ = np.stack([rig.R[b] for b in mh.BN])
         O = np.stack([rig.P[b] - rig.R[b] @ s.J[b][0] for b in mh.BN])
         for a, q in f['parts'].items():
             if a == 'hat' and not hat:
                 continue
-            V = q.V + q.S * smile
+            V = q.V + q.S * smile + sum(q.morphs[n] * w for n, w in looks.items() if n in q.morphs)
             if a == 'hair' and hat and q.tuck is not None:
                 V = q.tuck
             M = np.einsum('vb,bij->vij', q.W, R_)
@@ -159,7 +161,7 @@ class Pose:
 
 def lay(items, at=(0, 0, 0), turn=0, floor=True):
     Q = rot((0, 0, 1), turn)
-    low = min(X[:, 2].min() for a, q, X, N in items if a in ('skin', 'lower')) if floor else 0
+    low = min(X[:, 2].min() for a, q, X, N in items if a in ('skin', 'lower', 'feet')) if floor else 0
     move = np.array(at, float) - [0, 0, low]
     for a, q, X, N in items:
         put(q, X @ Q.T + move, N @ Q.T)

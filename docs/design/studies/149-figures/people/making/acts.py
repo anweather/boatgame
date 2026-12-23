@@ -137,12 +137,14 @@ ACTS = dict(oar=oar, haul=haul, sit=sit, lie=lie, wave=wave, coconut=coconut, st
 
 def act(f, what, at=(0, 0, 0), turn=0., smile=.2, hat=True, ground=True):
     s, props, Q3 = ACTS[what](f)
+    if what == 'sit':
+        smile = {**(smile if isinstance(smile, dict) else {'Smile': smile}), 'Seated': 1.}
     items = s.dress(f, smile, hat)
     if Q3 is not None:
         items = [(a, q, X @ Q3.T, N @ Q3.T) for a, q, X, N in items]
         low = min(X[:, 2].min() for a, q, X, N in items if a in ('skin', 'shirt'))
     else:
-        low = 0 if what == 'sit' else min(X[:, 2].min() for a, q, X, N in items if a == 'skin')
+        low = 0 if what == 'sit' else min(X[:, 2].min() for a, q, X, N in items if a in ('skin', 'feet'))
     Q = rot((0, 0, 1), turn)
     move = np.array(at, float) - [0, 0, low if ground else 0]
     for a, q, X, N in items:
