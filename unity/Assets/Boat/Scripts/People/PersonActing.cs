@@ -3,13 +3,13 @@ using UnityEngine;
 // One of the acts (PersonActs) laid on a person's body at a second of it: the body put down as the act rests (a seat's height is the seat's, whoever sits on it, and the feet reach the ground), the move over it or the hands at their own work, each hand shut on what it holds, and the pose between two acts, feet kept on the ground, as somebody sits down or gets up. The same sums make a near body's pose each frame and the crowd's baked frames.
 public sealed class PersonActing
 {
-    public const float Eases = 0.35f, SeatPad = 0.095f, FloorPad = 0.1f, SquatHigh = 0.3f, KneelHigh = 0.29f, Bends = 0.9f, SeatHigh = 0.42f;
+    public const float Eases = 0.35f, SeatPad = 0.095f, FloorPad = 0.1f, SquatHigh = 0.3f, KneelHigh = 0.29f, Bends = 0.9f, SeatHigh = 0.42f, ToeDeep = 0.05f;
 
     readonly PersonMoves moves;
     readonly PersonMove stand, hark;
     readonly MoveNow still = new(), now = new();
     readonly MovePlayer player = new();
-    readonly Quaternion[] wholes = new Quaternion[PersonBones.Count];
+    readonly Quaternion[] wholes = new Quaternion[PersonBones.Count], rested = new Quaternion[PersonBones.Count];
 
     public PersonActing(PersonMoves moves)
     {
@@ -61,6 +61,7 @@ public sealed class PersonActing
             if (m != null) Over(p, a, m, t);
         }
         if (a.hands != HandJob.None && (m == null || own)) PersonHands.Lay(p, a, t);
+        if (own && a.movesSeat < 0f) Grounded(p);
         return p;
     }
 
@@ -82,6 +83,7 @@ public sealed class PersonActing
         float w = Shown(a, m, t);
         PersonHands.Lay(p, a, t);
         if (w <= 0f) return;
+        Rested(p);
         m.At(a.once ? Mathf.Min(t, m.seconds) : t, now);
         for (int b = 0; b < PersonBones.Count; b++)
         {
@@ -90,7 +92,21 @@ public sealed class PersonActing
             p.turned[b] = g is LimbGroup.Trunk or LimbGroup.Head ? p.turned[b] * PersonTurns.Mix(Quaternion.identity, PersonTurns.Undone(still.turned[b]) * now.turned[b], w * Bends) : PersonTurns.Mix(p.turned[b], now.turned[b], w);
         }
         p.Solve();
+        if (a.posture != Posture.Stand)
+            for (int s = 0; s < 2; s++) KeepsLow(p, s);
         if (w > 0.99f) Reach(p, m, t, true);
+    }
+
+    void Rested(PersonPose p) => System.Array.Copy(p.turned, rested, rested.Length);
+
+    void KeepsLow(PersonPose p, int side)
+    {
+        float k = p.frame.share, up = PersonTurns.Soft((p.at[PersonBones.Hand(side)].y - p.at[PersonBones.Thigh(side)].y + 0.02f * k) / (0.16f * k));
+        if (up >= 1f) return;
+        var arm = side == 0 ? LimbGroup.LeftArm : LimbGroup.RightArm;
+        for (int b = 0; b < PersonBones.Count; b++)
+            if (PersonBones.Groups[b] == arm) p.turned[b] = PersonTurns.Mix(rested[b], p.turned[b], up);
+        p.Solve();
     }
 
     static void Reseat(PersonPose p, float up)
@@ -101,6 +117,20 @@ public sealed class PersonActing
         p.Solve();
         p.Leg(0, left, leftKnee, leftFoot);
         p.Leg(1, right, rightKnee, rightFoot);
+    }
+
+    static void Grounded(PersonPose p)
+    {
+        float lowest = 0f;
+        for (int s = 0; s < 2; s++)
+        {
+            int foot = PersonBones.Foot(s), toes = PersonBones.Toes(s);
+            lowest = Mathf.Min(lowest, p.at[toes].y - p.frame.joints[toes].y - ToeDeep * p.frame.share * (1f - (p.whole[foot] * Vector3.up).y));
+            lowest = Mathf.Min(lowest, (p.at[foot] + p.whole[foot] * new Vector3(0f, -p.frame.Ankle(s), -0.045f * p.frame.share)).y);
+        }
+        if (lowest > -0.004f) return;
+        p.hips += Vector3.up * -lowest;
+        p.Solve();
     }
 
     static Vector3 Knee(PersonPose p, int side) => p.Bend(PersonBones.Thigh(side), PersonBones.Shin(side), PersonBones.Foot(side)) + new Vector3(0f, 0f, 0.02f);
@@ -152,7 +182,7 @@ public sealed class PersonActing
                 for (int s = 0; s < 2; s++)
                 {
                     float x = Side(s);
-                    p.Leg(s, new Vector3(-x * 0.12f * k, 0.062f * k, (s == 0 ? 0.33f : 0.22f) * k), new Vector3(x, 0.32f, 0.45f), PersonTurns.About(Vector3.up, -x * 0.95f) * PersonTurns.About(Vector3.forward, -x * 0.75f) * PersonTurns.About(Vector3.right, 0.35f));
+                    p.Leg(s, new Vector3(-x * 0.12f * k, 0.1f * k, (s == 0 ? 0.33f : 0.22f) * k), new Vector3(x, 0.32f, 0.45f), PersonTurns.About(Vector3.up, -x * 0.95f) * PersonTurns.About(Vector3.forward, -x * 0.75f) * PersonTurns.About(Vector3.right, 0.35f));
                 }
                 break;
             case Posture.KneesUp:
@@ -168,7 +198,7 @@ public sealed class PersonActing
             case Posture.Kneel:
                 HipsTo(p, KneelHigh * k, -0.12f * k);
                 Lean(p, 0.18f + lean + breath, head - 0.1f);
-                for (int s = 0; s < 2; s++) p.Leg(s, new Vector3(Side(s) * 0.1f * k, 0.105f * k, -0.2f * k), new Vector3(Side(s) * 0.12f, -0.35f, 1f), PersonTurns.About(Vector3.right, 1.05f));
+                for (int s = 0; s < 2; s++) p.Leg(s, new Vector3(Side(s) * 0.1f * k, 0.075f * k, -0.24f * k), new Vector3(Side(s) * 0.12f, -0.35f, 1f), PersonTurns.About(Vector3.right, 2.72f));
                 break;
         }
     }

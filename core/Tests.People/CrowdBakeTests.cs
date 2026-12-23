@@ -1,0 +1,89 @@
+// The crowd's cheap people (CrowdMesh, CrowdBake, CrowdDrawn, CrowdCost): a baked person stands where the whole one does to within a finger's breadth, between frames too, and what a build and a town cost in bytes, draws and points is counted and held.
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+
+public class CrowdBakeTests
+{
+    static readonly string[] builds = { "man", "grower", "old-woman", "boy" };
+
+    [Test]
+    public void ABakedPersonStandsWhereTheWholeOneDoes()
+    {
+        var acting = new PersonActing(PeopleFiles.Moves);
+        foreach (var b in builds)
+        {
+            var shape = PeopleFiles.Shape(b);
+            var mesh = new CrowdMesh(shape);
+            var bake = new CrowdBake(PeopleFiles.Frames[b], acting);
+            var pose = new PersonPose(PeopleFiles.Frames[b]);
+            foreach (var a in PersonActs.All)
+            {
+                float t = 0.437f * acting.SecondsOf(a);
+                acting.Lay(pose, a, t);
+                float seated = PersonShape.SeatedShare(pose), worst = 0f, sum = 0f;
+                int n = 0;
+                var one = new CrowdOne { now = bake.At(a, t), share = 1f, hat = true };
+                for (int v = 0; v < mesh.Vertices; v += 37, n++)
+                {
+                    CrowdDrawn.Point(mesh, bake, one, v, out var at, out _);
+                    Vector3 p = mesh.points[v] + mesh.seated[v] * seated, whole = Vector3.zero;
+                    for (int k = 0; k < 2; k++)
+                    {
+                        int bone = k == 0 ? mesh.first[v] : mesh.second[v];
+                        whole += (pose.at[bone] + pose.whole[bone] * (p - pose.frame.joints[bone])) * (k == 0 ? mesh.share[v] : 1f - mesh.share[v]);
+                    }
+                    worst = Mathf.Max(worst, (at - whole).magnitude);
+                    sum += (at - whole).magnitude;
+                }
+                Assert.Less(sum / n, a.posture == Posture.Go ? 0.02f : 0.012f, $"{b}, {a.name}");
+                Assert.Less(worst, 0.09f, $"{b}, {a.name}");
+            }
+        }
+    }
+
+    [Test]
+    public void HalvesKeepWhatTheyAreGiven()
+    {
+        foreach (float v in new[] { 0f, 1f, -1f, 0.7071f, -0.0123f, 1.89f, 0.00002f, -3.5f }) Assert.AreEqual(v, CrowdBake.Whole(CrowdBake.Halved(v)), Mathf.Max(0.0006f * Mathf.Abs(v), 1e-6f));
+    }
+
+    [Test]
+    public void ABuildIsSmallAndATownOfAHundredAndFiftyIsFewDraws()
+    {
+        var acting = new PersonActing(PeopleFiles.Moves);
+        var meshes = new Dictionary<string, CrowdMesh>();
+        foreach (var f in PeopleFiles.Frames.Keys) meshes[f] = new CrowdMesh(PeopleFiles.Shape(f));
+        var bake = new CrowdBake(PeopleFiles.Frames["man"], acting);
+        int points = bake.rows * meshes["man"].Vertices * 8;
+        TestContext.Out.WriteLine($"a build: {bake.rows} frames of {bake.clips.Count} acts, {bake.Bytes / 1024} KB of bones; its points by the frame would be {points / 1048576} MB");
+        Assert.Less(bake.Bytes, 1600000);
+        Assert.Greater(points / bake.Bytes, 50);
+        var metres = Enumerable.Range(0, 150).Select(i => 3f + 57f * Mathf.Sqrt(i / 149f)).ToList();
+        var worn = Enumerable.Range(0, 150).Select(i => PeopleFiles.Frames.Keys.ElementAt(i % 16)).ToList();
+        var bill = CrowdCost.Bill(metres, worn, meshes, 12000, 6800, bake.Bytes, 12);
+        TestContext.Out.WriteLine($"a town of 150: {bill.whole} whole, {bill.baked} baked, {bill.plain} plain; {bill.draws} draws and {bill.shadowDraws} for shadows, {bill.vertices} points, {bill.triangles} triangles, {bill.bones} bones, {bill.bytes / 1048576} MB");
+        Assert.LessOrEqual(bill.draws, 120);
+        Assert.LessOrEqual(bill.vertices, 550000);
+        Assert.LessOrEqual(bill.bytes, 26L * 1048576);
+        Assert.LessOrEqual(bill.whole, CrowdCost.MostWhole);
+    }
+
+    [Test]
+    public void ChildrenTakeAfterBothParents()
+    {
+        var rows = new PeopleRows(System.IO.File.ReadAllText(PeopleFiles.Shipped("people.txt")), System.IO.File.ReadAllText(PeopleFiles.Shipped("parts.txt")));
+        PersonRow mother = PersonKin.Named(rows, "Fisher"), father = PersonKin.Named(rows, "Salt maker"), own = PersonKin.Named(rows, "Child 2");
+        PersonRow one = PersonKin.ChildOf(own, mother, father, 5), two = PersonKin.ChildOf(own, mother, father, 6), again = PersonKin.ChildOf(own, mother, father, 5);
+        Assert.AreEqual(one.face, again.face);
+        Assert.AreNotEqual(one.face, two.face);
+        foreach (var c in new[] { one, two })
+        {
+            Assert.That(c.skin.r, Is.InRange(System.Math.Min(mother.skin.r, father.skin.r), System.Math.Max(mother.skin.r, father.skin.r)));
+            float To(PersonRow p) => Enumerable.Range(0, 16).Sum(i => Mathf.Abs(c.face[i] - p.face[i]));
+            float strangers = rows.All.Where(p => p != mother && p != father).Average(To);
+            Assert.Less((To(mother) + To(father)) * 0.5f, strangers);
+        }
+    }
+}

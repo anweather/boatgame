@@ -61,7 +61,7 @@ public struct LiveNow
 
 public sealed class VillageLife
 {
-    public const float Beat = 6f, Settles = 1.4f, Changes = 0.55f, StrideMetres = 1.01f, EyeHigh = 0.93f, RunMetres = 1.45f, RunSteps = 1.72f, Joins = 4f, GlanceShare = 0.34f, SpeechShare = 0.72f;
+    public const float Beat = 6f, Settles = 1.4f, Changes = 0.55f, StrideMetres = 1.01f, EyeHigh = 0.93f, RunMetres = 1.45f, RunSteps = 1.72f, Joins = 9f, GlanceShare = 0.34f, SpeechShare = 0.72f;
     public const int Salt = 14901;
 
     static readonly string[] speech = { "talking", "shrugging", "telling them no", "pointing up", "pointing the way", "beckoning" };

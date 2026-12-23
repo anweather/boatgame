@@ -13,11 +13,44 @@ public sealed class HomePost
     public string circle, place;
     public string[] acts;
     public bool teller, quiet, stool, ring, chaser;
+
+    public HomePost Up(float floor, float high = PersonActing.SeatHigh)
+    {
+        up = floor;
+        seat = high;
+        return this;
+    }
+
+    public HomePost On(float high, bool ownStool = false)
+    {
+        seat = high;
+        stool = ownStool;
+        return this;
+    }
+
+    public HomePost Quiet()
+    {
+        quiet = true;
+        return this;
+    }
+
+    public HomePost Tells()
+    {
+        teller = true;
+        return this;
+    }
+
+    public HomePost Ring(bool chases)
+    {
+        ring = true;
+        chaser = chases;
+        return this;
+    }
 }
 
 public static class HomePosts
 {
-    public const float Log = 0.4f, Bench = 0.45f, Stool = 0.38f, RingRadius = 3.55f, SailFloor = HomeVillageKit.SailsFloor;
+    public const float Log = 0.4f, Bench = 0.45f, Stool = 0.38f, RingRadius = 4.35f, SailFloor = HomeVillageKit.SailsFloor;
 
     static readonly List<HomePost> all = new();
 
@@ -32,39 +65,6 @@ public static class HomePosts
         return p;
     }
 
-    static HomePost Up(this HomePost p, float up, float seat = PersonActing.SeatHigh)
-    {
-        p.up = up;
-        p.seat = seat;
-        return p;
-    }
-
-    static HomePost On(this HomePost p, float seat, bool stool = false)
-    {
-        p.seat = seat;
-        p.stool = stool;
-        return p;
-    }
-
-    static HomePost Quiet(this HomePost p)
-    {
-        p.quiet = true;
-        return p;
-    }
-
-    static HomePost Tells(this HomePost p)
-    {
-        p.teller = true;
-        return p;
-    }
-
-    static HomePost Ring(this HomePost p, bool chaser)
-    {
-        p.ring = true;
-        p.chaser = chaser;
-        return p;
-    }
-
     static HomePosts()
     {
         const HomeWhen Mo = HomeWhen.Morning, Af = HomeWhen.After, No = HomeWhen.Noon, Sh = HomeWhen.Shade, Pl = HomeWhen.Play, La = HomeWhen.PlayLate, Fi = HomeWhen.Fire;
@@ -75,45 +75,45 @@ public static class HomePosts
         Add(HomeCast.Nel, No, "fire", "fire", 0.7f, -1.9f, 340f, Sq, 0.7f, "turning fish", "hands on the knees", "rubbing the hands");
         Add(HomeCast.Nel, Fi, "fire", "fire", 0.7f, -1.9f, 340f, Sq, 0.6f, "turning fish", "hands on the knees", "rubbing the hands");
         Add(HomeCast.Kas, Mo, "trees", null, -14.1f, -18.2f, 180f, St, 0.6f, "picking fruit", "shading the eyes", "hands on the hips");
-        Add(HomeCast.Kas, Af, "trees", null, -12.6f, -19.4f, 120f, St, 0.6f, "picking fruit", "shading the eyes", "hands on the hips");
-        Add(HomeCast.Kas, No, "fire", "fire", 2.3f, 1.35f, 240f, Se, 0.4f, "eating", "drinking", "hands on the knees", "elbows on the knees").On(Log);
-        Add(HomeCast.Kas, Fi, "fire", "fire", 2.3f, 1.35f, 240f, Se, 0f, "drinking", "eating", "elbows on the knees", "clapping", "whittling").On(Log);
+        Add(HomeCast.Kas, Af, "trees", null, -14.1f, -18.2f, 180f, St, 0.6f, "picking fruit", "shading the eyes", "hands on the hips");
+        Add(HomeCast.Kas, No, "fire", "fire", 2.16f, 2.16f, 165f, Se, 0.4f, "eating", "drinking", "hands on the knees", "elbows on the knees").On(Log);
+        Add(HomeCast.Kas, Fi, "fire", "fire", 2.16f, 2.16f, 165f, Se, 0f, "drinking", "eating", "elbows on the knees", "clapping", "whittling").On(Log);
         Add(HomeCast.Ratasen, Mo, "spring", "spring", 2.2f, -14.2f, 250f, Sq, 0.7f, "filling a gourd", "hands on the knees", "rubbing the hands");
         Add(HomeCast.Ratasen, Sh, "sails", "sails", 3.2f, -5.4f, 250f, Fl, 0.3f, "eating", "hands in the lap", "nodding", "a hand to the ear").Up(SailFloor);
         Add(HomeCast.Ratasen, No, "sails", "sails", 3.2f, -5.4f, 250f, Fl, 0.3f, "eating", "hands in the lap", "nodding").Up(SailFloor);
-        Add(HomeCast.Ratasen, Fi, "fire", "fire", 1.85f, -1.8f, 315f, Se, 0f, "hands in the lap", "nodding", "a hand to the ear", "twisting cord", "eating").On(Log);
+        Add(HomeCast.Ratasen, Fi, "fire", "fire", 1.59f, -1.59f, 15f, Se, 0f, "hands in the lap", "nodding", "a hand to the ear", "twisting cord", "eating").On(Log);
         Add(HomeCast.Pogok, Pl, "green", "green", -13.14f, -12.34f, 90f, Se, 1f, "on a swing").Up(0f, 0.72f);
-        Add(HomeCast.Pogok, La, "fire", null, 0f, 0f, 0f, St, 0f, "clapping").Ring(true);
+        Add(HomeCast.Pogok, La, "fire", null, 0f, 0.6f, 0f, St, 0f, "clapping").Ring(true);
         Add(HomeCast.Pogok, No, "fire", "fire", 2.35f, 0.05f, 270f, Fl, 0.4f, "eating", "hands in the lap", "leaning back", "chin in hand");
         Add(HomeCast.Pogok, Fi, "fire", "fire", 2.35f, 0.05f, 270f, Kn, 0f, "arms round the knees", "leaning back");
         Add(HomeCast.Vikir, Pl, "green", "green", -14f, -12.34f, 90f, St, 1f, "pushing a swing");
-        Add(HomeCast.Vikir, La, "fire", null, 0f, 0f, 0f, St, 0f, "hopping").Ring(false);
+        Add(HomeCast.Vikir, La, "fire", null, 0f, 0.6f, 0f, St, 0f, "hopping").Ring(false);
         Add(HomeCast.Vikir, No, "fire", "fire", 2.1f, 0.75f, 250f, Fl, 0f, "eating", "leaning back", "clapping", "hands on the knees");
         Add(HomeCast.Vikir, Fi, "fire", "fire", 2.1f, 0.75f, 250f, Fl, 0f, "eating", "leaning back", "clapping", "chin in hand", "playing with a canoe");
         Add(HomeCast.Nek, Mo, "sails", "sails", 0.1f, -6.02f, 180f, St, 0.85f, "weaving at the loom", "hands on the hips").Up(SailFloor);
         Add(HomeCast.Nek, Af, "sails", "sails", 0.1f, -6.02f, 180f, St, 0.85f, "weaving at the loom", "hands on the hips").Up(SailFloor);
         Add(HomeCast.Nek, No, "sails", "sails", 0.9f, -4.75f, 200f, Fl, 0.2f, "drinking", "eating", "hands in the lap", "leaning back").Up(SailFloor);
-        Add(HomeCast.Nek, Fi, "fire", "fire", -1.84f, 1.84f, 135f, Se, 0f, "plaiting a basket", "hands in the lap", "drinking", "clapping").On(Log);
+        Add(HomeCast.Nek, Fi, "fire", "fire", -1.59f, 1.59f, 195f, Se, 0f, "plaiting a basket", "hands in the lap", "drinking", "clapping").On(Log);
         Add(HomeCast.Riramu, Mo, "sails", "sails", 2.1f, -5.2f, 250f, Fl, 0.7f, "plaiting a basket", "hands in the lap", "nodding").Up(SailFloor);
         Add(HomeCast.Riramu, Sh, "sails", "sails", 2.1f, -5.2f, 250f, Fl, 0.6f, "plaiting a basket", "hands in the lap", "nodding").Up(SailFloor);
         Add(HomeCast.Riramu, No, "sails", "sails", 2.1f, -5.2f, 250f, Fl, 0.6f, "plaiting a basket", "hands in the lap", "nodding").Up(SailFloor);
-        Add(HomeCast.Riramu, Fi, "fire", "fire", -2.2f, 1.3f, 125f, Se, 0f, "nodding", "hands in the lap", "a hand to the ear", "hushing", "dozing").On(Log);
+        Add(HomeCast.Riramu, Fi, "fire", "fire", -2.16f, 2.16f, 195f, Se, 0f, "nodding", "hands in the lap", "a hand to the ear", "hushing", "dozing").On(Log);
         Add(HomeCast.Famer, Mo, "netstool", null, -11.6f, -0.1f, 60f, Se, 0.85f, "mending a net", "hands on the knees").On(Stool);
         Add(HomeCast.Famer, No, "netstool", null, -11.6f, -0.1f, 60f, Se, 0.5f, "mending a net", "dozing", "eating").On(Stool);
-        Add(HomeCast.Famer, Fi, "fire", "fire", 1.8f, 1.85f, 225f, Se, 0f, "elbows on the knees", "hands on the knees", "drinking", "nodding").On(Log).Tells();
+        Add(HomeCast.Famer, Fi, "fire", "fire", 1.59f, 1.59f, 165f, Se, 0f, "elbows on the knees", "hands on the knees", "drinking", "nodding").On(Log).Tells();
 
         Add(HomeCast.Moralik, Mo, "lane", "lane", -16.4f, 11.6f, 320f, St, 0.75f, "hanging fish", "hands on the hips");
         Add(HomeCast.Moralik, Af, "lane", "lane", -17.1f, 7.9f, 265f, Fl, 0.5f, "twisting cord", "hands on the knees", "drinking");
         Add(HomeCast.Moralik, No, "lane", "lane", -17.1f, 7.9f, 265f, Fl, 0.3f, "eating", "drinking", "leaning back");
-        Add(HomeCast.Moralik, Fi, "fire", "fire", -1.85f, -1.85f, 45f, Se, 0f, "twisting cord", "elbows on the knees", "eating", "hands on the knees").On(Log);
+        Add(HomeCast.Moralik, Fi, "fire", "fire", -1.59f, -1.59f, 345f, Se, 0f, "twisting cord", "elbows on the knees", "eating", "hands on the knees").On(Log);
         Add(HomeCast.Sano, Mo, "lane", "lane", -17.2f, 4.4f, 300f, Se, 0.8f, "mending a net", "hands on the knees").On(Stool, true);
         Add(HomeCast.Sano, Af, "lane", "lane", -17.2f, 4.4f, 300f, Se, 0.8f, "mending a net", "hands on the knees").On(Stool, true);
         Add(HomeCast.Sano, No, "lane", "lane", -17.2f, 4.4f, 300f, Se, 0.2f, "eating", "hands in the lap", "drinking").On(Stool, true);
-        Add(HomeCast.Sano, Fi, "fire", "fire", -2.3f, -1.35f, 60f, Se, 0f, "chin in hand", "hands in the lap", "drinking", "clapping", "nodding").On(Log);
+        Add(HomeCast.Sano, Fi, "fire", "fire", -2.16f, -2.16f, 345f, Se, 0f, "chin in hand", "hands in the lap", "drinking", "clapping", "nodding").On(Log);
         Add(HomeCast.Tarith, Pl, "beach", "beach", -27.6f, 13.6f, 330f, St, 0.6f, "skipping a stone", "hopping", "cheering", "clapping");
         Add(HomeCast.Tarith, La, "beach", "beach", -27.6f, 13.6f, 330f, St, 0.6f, "skipping a stone", "hopping", "cheering", "clapping");
         Add(HomeCast.Tarith, No, "lane", "lane", -17f, 6.2f, 280f, Fl, 0.3f, "eating", "leaning back", "chin in hand");
-        Add(HomeCast.Tarith, Fi, "fire", null, 0f, 0f, 0f, St, 0f, "hopping").Ring(false);
+        Add(HomeCast.Tarith, Fi, "fire", null, 0f, 0.6f, 0f, St, 0f, "hopping").Ring(false);
         Add(HomeCast.Kal, Pl, "dockhead", "dockhead", 0.6f, 53.2f, 20f, St, 0.4f, "hailing", "shading the eyes", "hopping", "pointing the way");
         Add(HomeCast.Kal, La, "beach", "beach", -26.2f, 14.6f, 330f, St, 0.4f, "shading the eyes", "skipping a stone", "clapping", "hopping");
         Add(HomeCast.Kal, No, "lane", "lane", -18.9f, 7.2f, 100f, Sq, 0.6f, "playing with a canoe", "hands on the knees");
@@ -125,24 +125,24 @@ public static class HomePosts
 
         Add(HomeCast.Rar, Mo, "dock", "dock", 0.6f, 47.6f, 200f, St, 0.4f, "hands on the hips", "listening", "pointing the way");
         Add(HomeCast.Rar, Af, "netheap", null, -7.2f, 11.4f, 150f, Fl, 0.6f, "twisting cord", "hands on the knees", "drinking");
-        Add(HomeCast.Rar, No, "fire", "fire", -1.85f, -1.85f, 45f, Se, 0.3f, "eating", "drinking", "elbows on the knees").On(Log);
+        Add(HomeCast.Rar, No, "fire", "fire", -1.59f, -1.59f, 345f, Se, 0.3f, "eating", "drinking", "elbows on the knees").On(Log);
         Add(HomeCast.Rar, Fi, "fire", "young", -3.9f, 4.5f, 230f, St, 0f, "eating", "listening", "hands on the hips");
         Add(HomeCast.Niloth, Mo, "dock", "dock", -0.6f, 46.6f, 40f, St, 0.4f, "shading the eyes", "hands on the hips", "listening");
         Add(HomeCast.Niloth, Af, "lane", "lane", -17.6f, 9.9f, 250f, St, 0.7f, "hanging mats", "hands on the hips");
-        Add(HomeCast.Niloth, No, "fire", "fire", -2.3f, -1.35f, 60f, Se, 0.2f, "drinking", "eating", "hands in the lap", "chin in hand").On(Log);
+        Add(HomeCast.Niloth, No, "fire", "fire", -2.16f, -2.16f, 345f, Se, 0.2f, "drinking", "eating", "hands in the lap", "chin in hand").On(Log);
         Add(HomeCast.Niloth, Fi, "fire", "young", -4.65f, 3.85f, 50f, St, 0f, "a cup in the hand", "listening", "drinking");
         Add(HomeCast.Sukir, Mo, "shed", "shed", 22.8f, 33.6f, 60f, St, 0.85f, "scraping a hull", "hands on the hips");
         Add(HomeCast.Sukir, Af, "yard", "yard", 12.7f, 45.2f, 90f, St, 0.8f, "scraping a hull", "hands on the hips");
         Add(HomeCast.Sukir, No, "wright", "wright", 16.4f, 23.4f, 200f, Se, 0.2f, "eating", "whittling", "drinking").On(Stool, true);
-        Add(HomeCast.Sukir, Fi, "fire", "wrights", 3.75f, 3.1f, 80f, St, 0f, "a cup in the hand", "listening", "hands on the hips");
+        Add(HomeCast.Sukir, Fi, "fire", "wrights", 3.55f, 5.05f, 105f, St, 0f, "a cup in the hand", "listening", "hands on the hips");
         Add(HomeCast.Loth, Mo, "yard", "yard", 15.4f, 45.6f, 270f, St, 0.6f, "hands on the hips", "shading the eyes", "listening");
         Add(HomeCast.Loth, Af, "yard", "yard", 15.4f, 45.6f, 270f, St, 0.6f, "hands on the hips", "pointing the way", "listening");
         Add(HomeCast.Loth, No, "wright", "wright", 15.6f, 22.4f, 60f, Fl, 0.2f, "eating", "drinking", "hands in the lap");
-        Add(HomeCast.Loth, Fi, "fire", "wrights", 4.65f, 2.85f, 275f, St, 0f, "drinking", "hands on the hips", "listening");
+        Add(HomeCast.Loth, Fi, "fire", "wrights", 4.4f, 4.75f, 290f, St, 0f, "drinking", "hands on the hips", "listening");
         Add(HomeCast.Kemu, Pl, "pool", null, 15.4f, 33.4f, 30f, Sq, 0.75f, "playing with a canoe", "hands on the knees");
         Add(HomeCast.Kemu, La, "pool", null, 15.4f, 33.4f, 30f, Sq, 0.75f, "playing with a canoe", "hands on the knees");
         Add(HomeCast.Kemu, No, "wright", "wright", 16.9f, 22.2f, 300f, Fl, 0.2f, "eating", "leaning back", "chin in hand");
-        Add(HomeCast.Kemu, Fi, "fire", null, 0f, 0f, 0f, St, 0f, "clapping").Ring(true);
+        Add(HomeCast.Kemu, Fi, "fire", null, 0f, 0.6f, 0f, St, 0f, "clapping").Ring(true);
         Add(HomeCast.Neth, Mo, "elders", "elders", 14.6f, -20f, 335f, Se, 0.6f, "twisting cord", "elbows on the knees", "shading the eyes").On(Log);
         Add(HomeCast.Neth, Sh, "sails", "sails", -2.4f, -5f, 120f, Fl, 0.5f, "whittling", "hands on the knees", "drinking").Up(SailFloor);
         Add(HomeCast.Neth, No, "elders", "elders", 14.6f, -20f, 335f, Se, 0.6f, "eating", "dozing", "hands on the knees").On(Log);

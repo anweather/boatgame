@@ -20,6 +20,8 @@ public sealed class LiveBody
 
     public bool Greets { get; private set; }
 
+    public bool Watches { get; private set; }
+
     public LiveBody(LivePerson who, PersonActing acting, int seed)
     {
         this.who = who;
@@ -74,7 +76,8 @@ public sealed class LiveBody
             acting.Lay(pose, welcome, since, n.seat);
             acting.Between(pose, before, Mathf.Clamp01(Mathf.Min(since, GreetSeconds + PersonActing.Eases - since) / PersonActing.Eases));
         }
-        var looks = near && t - met < WatchesFor && player is { } seen ? seen : n.looks;
+        Watches = near && t - met < WatchesFor && !n.walks;
+        var looks = Watches && player is { } seen ? seen : n.looks;
         var way = Vector2.zero;
         if (looks is { } to)
         {
@@ -84,7 +87,7 @@ public sealed class LiveBody
         life.Step(dt, way, n.speaks ? Loud(seed, t) : 0f);
         life.Lay(pose, false);
         acting.Face(welcome ?? n.act, welcome != null ? since : n.actTime, felt, out var gaze);
-        if (near && t - met < WatchesFor) felt[(int)FaceShape.Smile] = Mathf.Max(felt[(int)FaceShape.Smile], 0.6f);
+        if (Watches) felt[(int)FaceShape.Smile] = Mathf.Max(felt[(int)FaceShape.Smile], 0.6f);
         PersonFace.Together(felt, gaze, life, face);
         return true;
     }

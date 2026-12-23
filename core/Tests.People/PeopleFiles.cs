@@ -37,6 +37,13 @@ public static class PeopleFiles
         }
     }
 
+    static readonly Dictionary<string, PersonShape> shapes = new();
+
+    public static PersonShape Shape(string build)
+    {
+        lock (shapes) return shapes.TryGetValue(build, out var s) ? s : shapes[build] = new PersonShape(build, File.ReadAllBytes(Shipped("Crowd", build + ".bytes")));
+    }
+
     public static Dictionary<string, PersonFrame> Frames => frames ??= PersonFrame.Read(File.ReadAllText(Shipped("bodies.txt")));
 
     public static IEnumerable<float[]> Lines(string file, string kind, int skip)

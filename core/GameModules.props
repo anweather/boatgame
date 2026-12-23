@@ -173,6 +173,10 @@
     <GameModuleFile Include="$(Game)Goals/VillageWorks.cs"                               Module="goals" />
     <GameModuleFile Include="$(Game)Goals/YardOffers.cs"                                 Module="goals" />
     <GameModuleFile Include="$(Game)People/BodySays.cs"                                  Module="people" />
+    <GameModuleFile Include="$(Game)People/CrowdBake.cs"                                 Module="people" />
+    <GameModuleFile Include="$(Game)People/CrowdCost.cs"                                 Module="people" />
+    <GameModuleFile Include="$(Game)People/CrowdDrawn.cs"                                Module="people" />
+    <GameModuleFile Include="$(Game)People/CrowdMesh.cs"                                 Module="people" />
     <GameModuleFile Include="$(Game)People/LiveBody.cs"                                  Module="people" />
     <GameModuleFile Include="$(Game)People/MovePlayer.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/PeoplePicked.cs"                              Module="people" />
