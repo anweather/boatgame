@@ -350,6 +350,7 @@
     <Compile Include="$(Game)Life/BirdDoing.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Colony.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Shoal.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Life/SharkPlace.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/Schooling.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Life/SchoolGrid.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/ReefShape.cs" Link="Game/%(Filename)%(Extension)" />

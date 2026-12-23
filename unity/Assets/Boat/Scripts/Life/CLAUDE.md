@@ -65,6 +65,15 @@ follows the same pull at the same pace. Damselfish do not stream: they closed in
 their coral, so they keep today's ring, which lets a frightened fish out of the water: hand it to `KeepInWater` too.
 Tests: `core/Tests.Life/SchoolingTests.cs`.
 
+**A shark lives beside the bait it hunts (`SharkPlace`, #1617, core):** 25 m from one of its island's bait schools, at the
+nearest place whose real ground (`IslandPlan.Height`) is clear by a metre under its waiting circle (14 m round its home, as the
+jacks') and along its strikes; where nowhere is, it turns back before the shallows (`Shoal.runsTo`, 11 of 67 sharks). It
+knows its school (`Shoal.bait`), so it strikes the same for a player too far off to have the school in `near`.
+`Shoal.Up(clock, near)` says when it is at the surface: on each run in, and for up to three tenths of the time between
+while its bait is within 3.5 m of the top; #1618 draws it. `PackMiddle` does not rise by it. Tests:
+`core/Tests.Life/SharkTests.cs`. Not held to the real ground, as before: the baitfish's own middles (89 of 507 pass
+through it) and the jacks' strikes (63 of 247 packs).
+
 **Drawn in a build only through a saved material:** fish and birds are drawn by `Graphics.DrawMeshInstanced`, and a
 build strips the instancing variants of a shader no saved material uses (`m_InstancingStripping`), so before
 `bugfix/fish-birds-drawn-in-builds` (found by experiment #1156) no build drew a fish or a bird, only the Editor. The
