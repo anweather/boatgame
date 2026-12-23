@@ -6,7 +6,11 @@ using UnityEngine;
 
 public static class TownWalkMaker
 {
-    public static KitRecipe Recipe(SettlementBuilding h, Func<float, float, float> height) => h.kit == null ? null : SettlementKinds.Make(h, CottageDress.Below(h, height));
+    public static KitMesh Drawn(string key)
+    {
+        var place = PlaceList.Find(key);
+        return KitMesh.Followed(() => place.kit == null ? place.Ground.Built() : QuarterPieces.Village(place.Plan, place.Ground.Height));
+    }
 
     public static (Vector3 corner, Quaternion turn) Stands(SettlementBuilding h, string key) => PlaceList.Find(key)?.stands(h, 0f) ?? MadePlace.Upright(h);
 
