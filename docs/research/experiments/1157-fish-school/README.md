@@ -161,3 +161,10 @@ need Unity to tell whether it reads.
 No real bait ball picture is beside these: Wikimedia's servers were out of this session's reach.
 Compare with any sardine-run film. A real ball is metres across and milling, and that is the
 honest gap.
+
+## As built (#1603)
+
+`Schooling` and `SchoolGrid` in `Scripts/Life/`, with round 5's numbers. From the trial's own start it gives the trial's
+school (`core/Tests.Life/SchoolingTests.cs`); its cost beside the trial's:
+`dotnet run -c Release --project core/Experiments/E1157 -- cost`. A weaker `align` does not loosen the school, as guessed
+above: at 0 it is still 0.98 aligned or more, since every fish follows the same pull at the same pace.

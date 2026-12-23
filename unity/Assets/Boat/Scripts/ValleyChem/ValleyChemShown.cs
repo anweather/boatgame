@@ -50,7 +50,7 @@ public class ValleyChemShown : MonoBehaviour
     bool saidJoiner;
     System.Func<bool> lookOver;
 
-    static readonly string[] PartNames = { "ValleyChemShown.Plan", "ValleyChemShown.Wake", "ValleyChemShown.Wake", "ValleyChemShown.CatchUp", "ValleyChemShown.Begin", "ValleyChemShown.Slice" };
+    static readonly string[] PartNames = { "ValleyChemShown.Plan", "ValleyChemShown.Climb", "ValleyChemShown.Wake", "ValleyChemShown.Grass", "ValleyChemShown.Wake", "ValleyChemShown.CatchUp", "ValleyChemShown.Begin", "ValleyChemShown.Slice" };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()

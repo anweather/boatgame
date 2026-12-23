@@ -75,7 +75,7 @@ node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/
   it says where the moon stands (`--hour 22 --month 0.1`: 90% lit, 21 degrees up, a little south of east). `--yaw moon`, `--yaw moon+90`,
   `--yaw moon+180` look toward it, across it and away.
 - `--weather humidity=0.5,overcast=0.6`: the weather held by hand, as a view gives it (`Sky.ForcedAt`). Its patches come from
-  `Inputs/Perlin.cs`, Perlin's noise standing in for Unity's, never set beside Unity's own numbers: a patch may lie elsewhere
+  `Inputs/HeldWeather.cs`, Perlin's noise standing in for Unity's, never set beside Unity's own numbers: a patch may lie elsewhere
   than the game puts it. `SKY_BENCH_BUILD` names another build folder, so two runs can go side by side.
 - `compare`: the golden views' own sums (`tools/check/golden.py`, CIE76 by region, the horizon from `--horizon`, a
   share of the picture from the top) of ours beside a kept picture, and the three-up picture `<name>-compare.jpg`.

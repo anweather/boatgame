@@ -1,0 +1,200 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+using UnityEngine;
+
+// Home's asks as saved text (#1554), for the save and for a friend, with a version of its own as the chart's is: the day, home's chest and stock, each purse, the crew's chest and strongbox, the coins lying and where they fell, the stall's sail, the standing kept from asks put away, and each ask of the day's board and the crew's journal with its steps, its pay and who took it. The board is written as it was laid, since what home could pay has moved since. A newer version is refused, a broken text gives a new start and says so, and an empty one (an older save's) is a new start. Version 1 had no chest, strongbox or stall: the two read as empty, the stall with its first sail.
+public static class AsksSaved
+{
+    public const int Version = 2;
+    public const string Head = "asks";
+    const string Nothing = "-";
+
+    public enum Read
+    {
+        Read,
+        Empty,
+        Newer,
+        WillNotRead,
+    }
+
+    static string D(double v) => double.IsPositiveInfinity(v) ? Nothing : v.ToString("R", CultureInfo.InvariantCulture);
+
+    static double D(string s) => s == Nothing ? double.PositiveInfinity : double.Parse(s, CultureInfo.InvariantCulture);
+
+    static string F(float v) => v.ToString("R", CultureInfo.InvariantCulture);
+
+    static float F(string s) => float.Parse(s, CultureInfo.InvariantCulture);
+
+    static int I(string s) => int.Parse(s, CultureInfo.InvariantCulture);
+
+    static string Word(string s) => s == null ? Nothing : "'" + Uri.EscapeDataString(s);
+
+    static string Unword(string s) => s == Nothing ? null : Uri.UnescapeDataString(s.Substring(1));
+
+    static StringBuilder Line(StringBuilder sb, string head) => sb.Append(head);
+
+    static StringBuilder And(this StringBuilder sb, int v) => sb.Append(' ').Append(v);
+
+    static StringBuilder And(this StringBuilder sb, string v) => sb.Append(' ').Append(v);
+
+    public static string Write(CrewAsks asks)
+    {
+        var sb = new StringBuilder();
+        Into(asks, sb);
+        return sb.ToString();
+    }
+
+    public static void Into(CrewAsks asks, StringBuilder sb)
+    {
+        sb.Clear();
+        Line(sb, Head).And(Version).Append('\n');
+        Line(sb, "day").And(asks.day).Append('\n');
+        foreach (var s in asks.economy.settlements.Values)
+        {
+            Line(sb, "place").And(s.place).And(s.chest.coins).And(s.hungryDays).And(s.lastHungryDay).Append('\n');
+            Held(sb, s.chest);
+        }
+        foreach (var p in asks.purses)
+        {
+            Line(sb, "purse").And(Word(p.Key)).And(p.Value.coins).Append('\n');
+            Held(sb, p.Value);
+        }
+        Line(sb, "chest").And(asks.hoards.chest.coins).Append('\n');
+        Held(sb, asks.hoards.chest);
+        Line(sb, "strongbox").And(asks.hoards.strongbox.coins).Append('\n');
+        Held(sb, asks.hoards.strongbox);
+        Line(sb, "stall").And(asks.stall.sails).Append('\n');
+        foreach (var h in asks.economy.lying)
+        {
+            Line(sb, "lying").And((int)h.kind).And(h.coins);
+            var pile = asks.hoards.PileOf(h);
+            if (pile != null) sb.And(pile.number).And(F(pile.at.x)).And(F(pile.at.y)).And(F(pile.at.z));
+            sb.Append('\n');
+            Held(sb, h);
+        }
+        foreach (var s in asks.journal.standings) Line(sb, "standing").And(s.Key).And(s.Value).Append('\n');
+        foreach (var a in asks.board) Asked(sb, asks, a, true);
+        foreach (var a in asks.journal.asks)
+            if (!asks.board.Contains(a)) Asked(sb, asks, a, false);
+    }
+
+    static void Held(StringBuilder sb, Hoard hoard)
+    {
+        foreach (var g in hoard.goods) Line(sb, "has").And(g.Value).And(Word(g.Key)).Append('\n');
+    }
+
+    static void Asked(StringBuilder sb, CrewAsks asks, Ask a, bool today)
+    {
+        Line(sb, "ask").And(today ? 1 : 0).And(Word(a.id)).And(Word(a.archetype)).And(a.giver).And((int)a.state).And(D(a.offered)).And(D(a.until))
+            .And(a.inOrder ? 1 : 0).And(a.onDelivery ? 1 : 0).And(a.reward.coins).And(a.reward.standing).And(a.standingGot).And(a.standingThere)
+            .And(Word(asks.TakerOf(a))).And(Word(a.by)).And(Word(a.reward.unlock)).And(Word(a.words)).Append('\n');
+        foreach (var s in a.steps) Line(sb, "step").And((int)s.kind).And(Word(s.what)).And(s.where).And(s.need).And(s.done).Append('\n');
+        foreach (var g in a.reward.goods) Line(sb, "pays").And(g.Value).And(Word(g.Key)).Append('\n');
+    }
+
+    public static Read Parse(string text, int worldSeed, IAskWorld sea, out CrewAsks asks, AskPace pace = null)
+    {
+        asks = new CrewAsks(worldSeed, sea, pace);
+        if (string.IsNullOrEmpty(text)) return Read.Empty;
+        try
+        {
+            var lines = text.Split('\n');
+            var head = lines[0].Split(' ');
+            if (head.Length < 2 || head[0] != Head) return Read.WillNotRead;
+            if (I(head[1]) > Version) return Read.Newer;
+            Hoard open = null;
+            Ask ask = null;
+            for (int n = 1; n < lines.Length; n++)
+            {
+                if (lines[n].Length == 0) continue;
+                var w = lines[n].Split(' ');
+                switch (w[0])
+                {
+                    case "day":
+                        asks.day = I(w[1]);
+                        asks.economy.day = Math.Max(0, asks.day);
+                        break;
+                    case "place":
+                        var s = asks.economy.At(I(w[1])) ?? throw new FormatException(lines[n]);
+                        s.hungryDays = I(w[3]);
+                        s.lastHungryDay = I(w[4]);
+                        open = Opened(s.chest, I(w[2]));
+                        break;
+                    case "purse":
+                        open = Opened(asks.Purse(Unword(w[1])), I(w[2]));
+                        break;
+                    case "stall":
+                        asks.stall.sails = I(w[1]);
+                        break;
+                    case "chest":
+                        open = Opened(asks.hoards.chest, I(w[1]));
+                        break;
+                    case "strongbox":
+                        open = Opened(asks.hoards.strongbox, I(w[1]));
+                        break;
+                    case "lying":
+                        open = Opened(new Hoard((HoardKind)I(w[1])) { ledger = asks.economy.ledger }, I(w[2]));
+                        if (w.Length > 3) asks.hoards.Lies(new LyingCoins(I(w[3]), open, new Vector3(F(w[4]), F(w[5]), F(w[6]))));
+                        else asks.economy.Lies(open);
+                        break;
+                    case "has":
+                        open.Add(Unword(w[2]), I(w[1]));
+                        break;
+                    case "standing":
+                        asks.journal.standings[I(w[1])] = I(w[2]);
+                        break;
+                    case "ask":
+                        ask = AskOf(w);
+                        if (w[1] == "1") asks.board.Add(ask);
+                        if (ask.state != AskState.Offered) asks.journal.asks.Add(ask);
+                        if (w[14] != Nothing) asks.takers[ask.id] = Unword(w[14]);
+                        break;
+                    case "step":
+                        ask.steps.Add(new AskStep { kind = (DeedKind)I(w[1]), what = Unword(w[2]), where = I(w[3]), need = I(w[4]), done = I(w[5]) });
+                        break;
+                    case "pays":
+                        ask.reward.goods.Add(new KeyValuePair<string, int>(Unword(w[2]), I(w[1])));
+                        break;
+                }
+            }
+        }
+        catch (Exception)
+        {
+            asks = new CrewAsks(worldSeed, sea, pace);
+            return Read.WillNotRead;
+        }
+        return Read.Read;
+    }
+
+    static Hoard Opened(Hoard hoard, int coins)
+    {
+        hoard.coins = coins;
+        hoard.goods.Clear();
+        return hoard;
+    }
+
+    static Ask AskOf(string[] w)
+    {
+        var ask = new Ask
+        {
+            id = Unword(w[2]),
+            archetype = Unword(w[3]),
+            giver = I(w[4]),
+            state = (AskState)I(w[5]),
+            offered = D(w[6]),
+            until = D(w[7]),
+            inOrder = w[8] == "1",
+            onDelivery = w[9] == "1",
+            standingGot = I(w[12]),
+            standingThere = I(w[13]),
+            by = Unword(w[15]),
+            words = Unword(w[17]),
+        };
+        ask.reward.coins = I(w[10]);
+        ask.reward.standing = I(w[11]);
+        ask.reward.unlock = Unword(w[16]);
+        return ask;
+    }
+}

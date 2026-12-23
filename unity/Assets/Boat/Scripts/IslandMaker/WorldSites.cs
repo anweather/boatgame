@@ -1,21 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Which islands may hold a great site, over the whole world (D29, D33). Five great cities stand round the world, one in each fifth of it east to west and turn about north and south of the middle, each on the island nearest its mark, a large island before a medium one up to 30 km nearer, and one always on the back of a sleeping giant (the giant city, the user's wish); the nearest city to home lies within the canoe's reach of it (K29: when none does, the one nearest home moves to the island within 24 km of home nearest where it stood, a large one before a medium one 30 km nearer, and one 12 km or more from home, past the raft's reach, before any nearer); then every other island that would be a destination keeps its great site only if no great site stands within 9 km of it (15 km of a city), taken in an order fixed by the seed, so great sites spread evenly. The cities are joined by sea lanes, each city to its two nearest, and traders sail each lane on a timetable from the seed: where a trader is is a sum of the time. Each city is given its theme (C30, CityThemes.Assign: the giant city the giant's, the hulks' where the ground fits, the rest by greatest fit, no theme twice; on the game's own seed the city nearest home, not the giant's or the hulks', is then made the bone city, trading kinds with any city that held bone, C67) and every island its name in the world's syllables.
+// Which islands may hold a great site, over the whole world (D29, D33). Five great cities stand round the world, one in each fifth of it east to west and turn about north and south of the middle, each on the island nearest its mark, a large island before a medium one up to 30 km nearer, and one always on the back of a sleeping giant (the giant city, the user's wish); the nearest city to home lies within the canoe's reach of it (K29: when none does, the one nearest home moves to the island within 24 km of home nearest where it stood, a large one before a medium one 30 km nearer, and one 12 km or more from home, past the raft's reach, before any nearer); then every other island that would be a destination keeps its great site only if no great site stands within 9 km of it (15 km of a city), taken in an order fixed by the seed, so great sites spread evenly. The cities are joined by sea lanes, each city to its two nearest, and traders sail each lane on a timetable from the seed (SeaLane): where a trader is is a sum of the time, once LayWays has laid each lane's way round the islands (SeaWays), the hand-made ones handed in as circles; until then a lane is only its straight line. Each city is given its theme (C30, CityThemes.Assign: the giant city the giant's, the hulks' where the ground fits, the rest by greatest fit, no theme twice; on the game's own seed the city nearest home, not the giant's or the hulks', is then made the bone city, trading kinds with any city that held bone, C67) and every island its name in the world's syllables.
 public enum SiteGrant
 {
     Own,
     None,
     Great,
     City,
-}
-
-public sealed class SeaLane
-{
-    public Vector2Int from, to;
-    public Vector2 a, b;
-    public float km;
-    public int traders;
 }
 
 public sealed class WorldSites
@@ -25,7 +17,6 @@ public sealed class WorldSites
     public const float LargeIsWorth = 30000f;
     public const string GiantBiome = "giant";
     public const float GiantRoomIsWorth = 80f;
-    public const float TraderMetresASecond = 3f, DwellSeconds = 6f * 3600f;
     public const int WeatherSalt = 900, GameSeed = 1;
     public static string GameSeedsNearestCity => System.Array.Find(CityThemes.All, t => t.nearestOnGameSeed).id;
 
@@ -40,7 +31,13 @@ public sealed class WorldSites
     public readonly Dictionary<int, string> names = new();
     public int giantKey = -1;
 
-    WorldSites(int worldSeed) => this.worldSeed = worldSeed;
+    readonly List<PlacedIsland> placed;
+
+    WorldSites(int worldSeed, List<PlacedIsland> placed)
+    {
+        this.worldSeed = worldSeed;
+        this.placed = placed;
+    }
 
     public SiteGrant GrantOf(int i, int j) => grants.TryGetValue(new Vector2Int(i, j), out var g) ? g : SiteGrant.None;
 
@@ -69,7 +66,7 @@ public sealed class WorldSites
     public static WorldSites Make(int worldSeed, List<PlacedIsland> placed, float cityWithinKm = HomeCityWithinKm)
     {
         CityIslands.AsPlaced(placed);
-        var w = new WorldSites(worldSeed);
+        var w = new WorldSites(worldSeed, placed);
         foreach (var p in placed) w.centres[p.key] = p.centre;
         var order = new List<(PlacedIsland p, float key)>();
         foreach (var p in placed) order.Add((p, Seeded.Unit(worldSeed, p.key, 61)));
@@ -251,31 +248,38 @@ public sealed class WorldSites
                 var key = (Mathf.Min(a, b), Mathf.Max(a, b));
                 if (!seen.Add(key)) continue;
                 float km = World.Distance(centres[cityKeys[a]], centres[cityKeys[b]]) / 1000f;
-                lanes.Add(new SeaLane { from = cities[key.Item1], to = cities[key.Item2], a = centres[cityKeys[key.Item1]], b = centres[cityKeys[key.Item2]], km = km, traders = 1 + (int)(float)(Seeded.Unit(worldSeed, key.Item1 * 8 + key.Item2, 64) * 2.99f) });
+                lanes.Add(new SeaLane { from = cities[key.Item1], to = cities[key.Item2], fromKey = cityKeys[key.Item1], toKey = cityKeys[key.Item2], a = centres[cityKeys[key.Item1]], b = centres[cityKeys[key.Item2]], km = km });
             }
         }
     }
 
-    public float Round(SeaLane lane) => 2f * (lane.km * 1000f / TraderMetresASecond + DwellSeconds);
-
-    public Vector2 TraderAt(SeaLane lane, int trader, double time, out bool docked)
+    public void LayWays(IReadOnlyList<Vector3> handMade)
     {
-        float round = Round(lane);
-        double phase = time / round + trader / (double)lane.traders + Seeded.Unit(worldSeed, lane.from.x * 97 + lane.to.x, 65 + lane.to.y);
-        float t = (float)(phase - System.Math.Floor(phase)) * round;
-        float sail = lane.km * 1000f / TraderMetresASecond;
-        var a = lane.a;
-        var b = World.Near(lane.b, a);
-        docked = true;
-        if (t < DwellSeconds) return World.Wrap(a);
-        t -= DwellSeconds;
-        docked = false;
-        if (t < sail) return World.Wrap(Vector2.Lerp(a, b, t / sail));
-        t -= sail;
-        docked = true;
-        if (t < DwellSeconds) return World.Wrap(b);
-        t -= DwellSeconds;
-        docked = false;
-        return World.Wrap(Vector2.Lerp(b, a, t / sail));
+        var byKeyPlaced = new Dictionary<int, PlacedIsland>();
+        foreach (var p in placed) byKeyPlaced[p.key] = p;
+        var others = new List<SeaCircle>();
+        foreach (var lane in lanes)
+        {
+            var from = byKeyPlaced[lane.fromKey];
+            var to = byKeyPlaced[lane.toKey];
+            others.Clear();
+            foreach (var p in placed)
+                if (p != from && p != to) others.Add(Circle(p));
+            foreach (var h in handMade) others.Add(new SeaCircle(new Vector2(h.x, h.y), h.z));
+            var way = SeaWays.Lay(Circle(from), Circle(to), others);
+            lane.fromGoods = from.recipe.biome.goods;
+            lane.toGoods = to.recipe.biome.goods;
+            lane.Sail(way, Seeded.Unit(worldSeed, lane.from.x * 97 + lane.to.x, 65 + lane.to.y) * SeaLane.LeavesEvery);
+        }
+    }
+
+    static SeaCircle Circle(PlacedIsland p) => new SeaCircle(p.centre, p.recipe.Reach);
+
+    public TraderPlace TraderAt(SeaLane lane, int trader, double time) => lane.At(trader, time);
+
+    public void TradersNear(Vector2 at, float within, double time, List<TraderPlace> into)
+    {
+        into.Clear();
+        foreach (var lane in lanes) lane.Near(at, within, time, into);
     }
 }

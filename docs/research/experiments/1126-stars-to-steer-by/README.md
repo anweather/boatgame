@@ -95,6 +95,12 @@ near the line (by `saturate(d.y * 6 + 0.1)`, 0.41 at 3 degrees).
 The cloud the issue asks for in these pictures (broken cloud from `tools/views/sky.mjs`) needs Unity and was not
 drawn.
 
+## Built since (#1598)
+
+`StarCompass.Groups(seed)`, sixteen star groups laid by the hour (`core/Tests.Sky/StarCompassTests.cs`). Their sheets,
+`star-compass-seed1.png` to `seed3.png`, are drawn by `dotnet run -c Release --project core/Experiments/E1126 -- <folder> compass`:
+where each rises and sets round home's horizon, and the four quarters at midnight.
+
 ## The real task
 
 1. **A star compass in the seed:** a plan in plain C# beside `NightStars` (`NightStars.Figures(seed)`) of about 14 to

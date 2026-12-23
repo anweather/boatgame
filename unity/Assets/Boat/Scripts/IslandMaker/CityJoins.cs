@@ -190,7 +190,7 @@ public static class CityJoins
                     float bestOff = float.MaxValue;
                     foreach (var b in plan.streets)
                     {
-                        if (b == a || !Drawn(b)) continue;
+                        if (b == a || !Drawn(b) || new LineBox(b.way.points).Beyond(e, CityStreetSurface.HalfOf(b) + CityStreetSurface.GapReach)) continue;
                         float off = CityStreetSurface.Nearest(Flat(b), e, out _, out _) - CityStreetSurface.HalfOf(b);
                         if (off > CityStreetSurface.GapReach) continue;
                         bool nearer = off < bestOff - RankSlack || off < bestOff + RankSlack && best != null && b.rank < best.rank || off < bestOff && best != null && b.rank == best.rank;
@@ -375,9 +375,10 @@ public static class CityJoins
             if (b == a || !Drawn(b) || Cutter(a, b, firsts) != a || a.rank == RoadRank.Major && b.rank == RoadRank.Major) continue;
             var lb = Flat(b);
             float hb = CityStreetSurface.HalfOf(b);
+            var box = new LineBox(lb);
             for (int k = 0; k < pts.Count; k++)
             {
-                if (inside[k]) continue;
+                if (inside[k] || box.Beyond(pts[k], hb + ha + AlongBeside)) continue;
                 float d = CityStreetSurface.Nearest(lb, pts[k], out int seg, out var foot);
                 if (d > hb + ha + AlongBeside) continue;
                 if ((foot - lb[0]).magnitude <= ha + hb || (foot - lb[lb.Count - 1]).magnitude <= ha + hb) continue;
@@ -660,8 +661,35 @@ public static class CityJoins
         var said = w.plan.joins ?? new Said();
         var gates = new List<Vector2>();
         if (w.plan.wall != null) foreach (var g in w.plan.wall.gates) gates.Add(g.at);
-        foreach (var a in w.plan.streets)
-            if (Editable(a) && a.rank != RoadRank.Major) Unhook(w, a, said, gates);
+        foreach (var a in new List<CityStreet>(w.plan.streets))
+        {
+            if (!Editable(a) || a.rank == RoadRank.Major) continue;
+            if (LoopsByAGate(a, gates) && ServesNothing(w.plan, a)) TakeOff(w, a, said);
+            else Unhook(w, a, said, gates);
+        }
+    }
+
+    static bool LoopsByAGate(CityStreet s, List<Vector2> gates)
+    {
+        var line = Flat(s);
+        return line.Count > 2 && (line[0] - line[^1]).magnitude <= s.way.halfWidth && gates.Exists(g => line.Exists(p => (g - p).magnitude <= GateWithin));
+    }
+
+    static bool ServesNothing(CityPlan plan, CityStreet s)
+    {
+        if (plan.plots.Exists(p => p.street == s || CityLayouts.FrontsOnly(plan, p, s)) || plan.open.Exists(p => p.street == s)) return false;
+        var mouth = Flat(s)[0];
+        return !plan.streets.Exists(o => o != s && o.kind != CityStreetKind.Bridge && Flat(o) is var l && (EndsUpIt(l[0]) || EndsUpIt(l[^1])));
+
+        bool EndsUpIt(Vector2 end) => (end - mouth).magnitude > CityLayouts.JoinWithin && s.way.Nearest(end, out _) <= s.way.halfWidth + StubPast;
+    }
+
+    static void TakeOff(CityWork w, CityStreet s, Said said)
+    {
+        var line = Flat(s);
+        w.Take(s);
+        w.plan.signs.RemoveAll(sign => sign.on == "street corner" && sign.words == s.name && ((sign.at - line[0]).magnitude < 1f || (sign.at - line[^1]).magnitude < 1f));
+        said.unhooked++;
     }
 
     static void Unhook(CityWork w, CityStreet s, Said said, List<Vector2> gates = null)

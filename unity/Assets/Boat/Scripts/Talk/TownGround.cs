@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The ground a town's people stand and walk on (K33), plain data the game (or a tool, from the island maker's plan) fills beside the TalkTown: each building's footprint (a box on the ground, its door on its front) and the floors of its rooms as the city drew them (C59: inside, and every one in indoors; no one is stood there yet) and the places at the pieces furnishing them (C64: uses, each where a person sits, lies, kneels or stands at a piece, facing its way, named by the piece and the pose), the play greens and open plots (C50) children play on, the landward wall's lines and their gates (C52), the benches, the market's stalls and the well-head, and where the land is dry on a lattice of LatticeMetres (the sea and the lakes wet; a street, a quay or a bridge always dry). The crowd (CityCrowd) keeps everyone out of the buildings, the wall and the water by it.
+// The ground a town's people stand and walk on (K33), plain data the game (or a tool, from the island maker's plan) fills beside the TalkTown: each building's footprint (a box on the ground, its door on its front) and the floors of its rooms as the city drew them (C59: inside, and every one in indoors; no one is stood there yet) and the places at the pieces furnishing them (C64: uses, each where a person sits, lies, kneels or stands at a piece, facing its way, named by the piece and the pose), the play greens and open plots (C50) children play on, the landward wall's lines and their gates (C52), the benches, the market's stalls and the well-head, and where the land is dry on a lattice of LatticeMetres (the sea and the lakes wet; a street, a quay or a bridge always dry). For a village (#1556): a round hut's footprint is round, the things people walk round (things), the ground they cross but never stand or sit on (clear: before a door, a mat laid out), and the mats laid round its fire of an evening (mats). The crowd (CityCrowd) keeps everyone out of the buildings, the wall and the water by it.
 public sealed class TalkBox
 {
     public Vector2 at, front = Vector2.up;
     public float width, depth;
     public string what;
+    public bool round;
     public readonly List<TalkBox> inside = new();
 
     public Vector2 Front => front.sqrMagnitude > 1e-6f ? front.normalized : Vector2.up;
@@ -25,6 +26,7 @@ public sealed class TalkBox
     public float Outside(Vector2 p)
     {
         var d = p - at;
+        if (round) return Mathf.Max(0f, d.magnitude - width * 0.5f);
         float x = Mathf.Max(0f, Mathf.Abs(Vector2.Dot(d, Side)) - width * 0.5f), y = Mathf.Max(0f, Mathf.Abs(Vector2.Dot(d, Front)) - depth * 0.5f);
         return Mathf.Sqrt(x * x + y * y);
     }
@@ -32,6 +34,7 @@ public sealed class TalkBox
     public bool Holds(Vector2 p, float pad = 0f)
     {
         var d = p - at;
+        if (round) return d.magnitude < width * 0.5f + pad;
         return Mathf.Abs(Vector2.Dot(d, Side)) < width * 0.5f + pad && Mathf.Abs(Vector2.Dot(d, Front)) < depth * 0.5f + pad;
     }
 
@@ -80,10 +83,10 @@ public sealed class TownGround
 {
     public const float LatticeMetres = 1f;
 
-    public readonly List<TalkBox> buildings = new(), greens = new(), open = new(), indoors = new();
+    public readonly List<TalkBox> buildings = new(), greens = new(), open = new(), indoors = new(), things = new(), clear = new();
     public readonly List<TalkWall> walls = new();
     public readonly List<TalkGate> gates = new();
-    public readonly List<TalkThing> benches = new(), stalls = new(), wells = new(), tables = new(), tableBenches = new(), innLights = new(), uses = new();
+    public readonly List<TalkThing> benches = new(), stalls = new(), wells = new(), tables = new(), tableBenches = new(), innLights = new(), uses = new(), mats = new();
     public float marketRadius = 30f;
     public Vector2 origin;
     public int across, up;

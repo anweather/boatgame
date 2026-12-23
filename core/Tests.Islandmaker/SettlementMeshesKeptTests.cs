@@ -1,4 +1,4 @@
-// Every test-ground village's and the fishing quarter's drawn kit and scatter kept by a digest taken before their plans became one type (C163): the meshes built from a settlement plan are the meshes built from each village's own plan, vertex for vertex.
+// Every test-ground village's and the fishing quarter's drawn kit and scatter kept by a digest taken before their plans became one type (C163): the meshes built from a settlement plan are the meshes built from each village's own plan, vertex for vertex. The quarter's was retaken when its hill ways were worn (#1616).
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -18,7 +18,7 @@ public class SettlementMeshesKeptTests
         yield return new TestCaseData("forest-village", "FDD4AC72C8D42B98");
         yield return new TestCaseData("mountain-village", "CED60DDAF9382DA1");
         yield return new TestCaseData("tundra-village", "B65E6648207AACC6");
-        yield return new TestCaseData(FishingQuarter.Key, "4786A1C1852E969C");
+        yield return new TestCaseData(FishingQuarter.Key, "9EF9A590B0A97E89");
     }
 
     [TestCaseSource(nameof(Kept)), Category("Long")]

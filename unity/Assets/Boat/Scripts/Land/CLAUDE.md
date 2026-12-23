@@ -21,6 +21,10 @@
   and flax, from `VillageHuts`), `DockPlan` (where the dock's things stand, from `VillageDock`), `VillageStandInsPlan` (from
   `VillageStandIns`), `Pointing` (a look on a point or a rod, from `GamePost`, `DockBell`, `WorldSwitch` and `VillageMast`),
   `SandcastleAim` (which mound a mould would stamp, from `Sandcastles`) and `TowLine` (from `Tow`).
+- **The home island's places (#1555):** `HomePlaceRecipes.Of(plan, kind, drawn)` builds one on the drawn ground
+  (`HomePlaceBuilt`): `whole` and `plain` kit recipes and the block in `whole.block`, laid at `Corner(plan)` turned by `Turn`;
+  the great old tree instead as `GreatTreeShape`'s three shapes at `level`, its `stems` for colliders; the spring's
+  `waterAt` and `waterRound` for its water. Not raised in play yet (#1565).
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs build`; the quick scripted run's hash; the golden views (the dock, the hill, a hut). The rest of this file is its detail and its gotchas.
 
 ## How fire looks (X31)

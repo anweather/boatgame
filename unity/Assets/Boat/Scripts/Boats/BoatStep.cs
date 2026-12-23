@@ -300,11 +300,13 @@ public sealed class BoatStep
 
     public void StepMast(float area)
     {
+        bool everyMast = MastBroken;
         MastBroken = false;
         foreach (var s in Sails)
         {
+            if (!everyMast && !s.Split) continue;
             s.MendMast();
-            s.area = area / Sails.Length;
+            s.area = area / Sails.Length * (1f - s.Burnt);
             s.set = 0f;
         }
         mastLoad = 0f;

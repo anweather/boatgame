@@ -84,6 +84,13 @@ public static class HouseForms
 
     public const float Beside = 1.5f;
 
+    static bool LikeOneBeside(List<CityPlot> plots, CityPlot plot)
+    {
+        foreach (var q in plots)
+            if (q.form == plot.form && q.mirrored == plot.mirrored && q.type.forms == plot.type.forms && SideBySide(plot, q)) return true;
+        return false;
+    }
+
     public static int FrontAlong(CityWork w, CityStreet s, int side, BuildingType type, float depth, int most, float from, float to = float.MaxValue)
     {
         var forms = type.forms;
@@ -133,7 +140,7 @@ public static class HouseForms
                 {
                     if (d < f.depth) continue;
                     var plot = new CityPlot { type = type, at = c + normal * (half + d * 0.5f), front = -normal, width = f.width, depth = d, form = form, mirrored = mirrored };
-                    if (w.plan.plots.Exists(q => q.form >= 0 && q.type.forms == forms && q.form == form && q.mirrored == mirrored && SideBySide(plot, q)))
+                    if (LikeOneBeside(w.plan.plots, plot))
                     {
                         mixRefused = true;
                         continue;

@@ -66,13 +66,13 @@ const programs = [
   ['line', 'CloudPass.shader', 3],
 ];
 
-function compile(t) {
+export function compile(t, build = join(here, 'build'), more = []) {
   mkdirSync(build, { recursive: true });
   const include = join(here, 'include');
   const dxc = (src, stage, entry, out) =>
     run(t.dxc, ['-spirv', '-fspv-entrypoint-name=main', '-T', `${stage}_6_0`, '-E', entry, '-I', include, '-I', shaders, src, '-Fo', out], t.env);
   const reflects = {};
-  for (const [name, file, index] of programs) {
+  for (const [name, file, index] of [...programs, ...more]) {
     const p = passProgram(readFileSync(join(shaders, file), 'utf8'), index);
     const src = join(build, `${name}-pass.hlsl`);
     writeFileSync(src, p.text);
@@ -93,13 +93,16 @@ export function hostBuilt(t) {
   return host;
 }
 
-function inputs(t, view) {
-  const key = `seed${view.seed}-w${view.world}-h${view.hour}-x${view.x}-z${view.z}-e${view.eye}${view.weather ? `-${view.weather}` : ''}${view.month ? `-m${view.month}` : ''}`;
+const newest = (folder) => Math.max(...readdirSync(folder).filter((f) => /\.(cs|csproj)$/.test(f)).map((f) => statSync(join(folder, f)).mtimeMs));
+
+export function inputs(t, view) {
+  const held = view.weather ? `-${view.weather.replace(/[^a-z0-9.]+/gi, '_')}` : '';
+  const key = `seed${view.seed}-w${view.world}-h${view.hour}-x${view.x}-z${view.z}-e${view.eye}${held}${view.month ? `-m${view.month}` : ''}`;
   const folder = join(build, 'inputs', key);
   if (!existsSync(join(folder, 'inputs.json'))) {
     const dll = join(build, 'skyinputs', 'skyinputs.dll');
-    if (!existsSync(dll)) run(t.dotnet, ['build', join(here, 'Inputs'), '-c', 'Release', '-o', join(build, 'skyinputs')], t.env);
-    run(t.dotnet, [dll, folder, view.seed, view.world, view.hour, view.x, view.z, view.eye, view.weather, view.month], t.env);
+    if (!existsSync(dll) || statSync(dll).mtimeMs < newest(join(here, 'Inputs'))) run(t.dotnet, ['build', join(here, 'Inputs'), '-c', 'Release', '-o', join(build, 'skyinputs')], t.env);
+    run(t.dotnet, [dll, folder, view.seed, view.world, view.hour, view.x, view.z, view.eye, view.weather ?? '', view.month ?? ''], t.env);
   }
   return folder;
 }
@@ -213,47 +216,7 @@ function parseSets(list) {
   return out;
 }
 
-export function draw(args) {
-  const began = Date.now();
-  const [width, height] = arg(args, 'size', '1280x720').split('x').map(Number);
-  const view = {
-    seed: arg(args, 'seed', '1'), world: arg(args, 'world', '2400'), hour: arg(args, 'hour', '12'),
-    x: arg(args, 'x', '0'), z: arg(args, 'z', '0'), eye: arg(args, 'eye', '1.7'), weather: arg(args, 'weather', ''), month: arg(args, 'month', ''),
-    yaw: arg(args, 'yaw', '0'), pitch: Number(arg(args, 'pitch', '10')), fov: Number(arg(args, 'fov', '60')),
-  };
-  const frames = Number(arg(args, 'frames', '48'));
-  const direct = args.includes('--direct');
-  const out = resolve(arg(args, 'out', join(build, 'sky.png')));
-  const t = tools();
-  const reflects = compile(t);
-  const compiled = (Date.now() - began) / 1000;
-  const folder = resolve(arg(args, 'inputs', '') || inputs(t, view));
-  const made = JSON.parse(readFileSync(join(folder, 'inputs.json'), 'utf8'));
-  const sets = parseSets(all(args, 'set'));
-  const base = { ...made.globals, ...toneNumbers(readFileSync(join(shaders, '..', 'ToneCurve.cs'), 'utf8')) };
-  const seq = new Sequence(join(build, 'run'));
-  seq.known = new Set(Object.keys(made.textures));
-  for (const [name, tex] of Object.entries(made.textures)) seq.texture(name, { ...tex, path: join(folder, tex.file) });
-  const black = { dims: 2, width: 1, height: 1, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', data: new Float32Array(4) };
-  seq.texture('black', black);
-  seq.texture('black3d', { ...black, dims: 3 });
-  const report = { view, frames: direct ? 0 : frames, path: direct ? 'the skybox marching the clouds itself' : 'the cloud pass traced and kept, the skybox laying it in', inputs: folder, made: made.made, here: made.here, seconds: { compile: compiled } };
-
-  const fromDump = made.made?.forward && !args.includes('--yaw');
-  if (fromDump) {
-    const [fx, fy, fz] = made.made.forward;
-    view.yaw = (Math.atan2(fx, fz) * 180) / Math.PI;
-    view.pitch = (Math.asin(fy) * 180) / Math.PI;
-    view.fov = made.made.fov;
-  } else if (view.yaw === 'sun') {
-    const [sx, , sz] = made.globals._TrueSun;
-    view.yaw = (Math.atan2(sx, sz) * 180) / Math.PI;
-  } else if (/^moon/.test(view.yaw)) {
-    const [mx, , mz] = made.globals._MoonDir;
-    view.yaw = (Math.atan2(mx, mz) * 180) / Math.PI + Number(view.yaw.slice(4) || 0);
-  } else view.yaw = Number(view.yaw);
-  report.camera = fromDump ? 'the dump\'s' : 'given';
-  const cam = camera({ yaw: view.yaw, pitch: view.pitch, fov: view.fov, width, height });
+export function skyPasses(seq, reflects, { base, sets, textures, cam, width, height, frames, direct, haze, under }) {
   const viewGlobals = {
     _CloudViewRight: cam.right, _CloudViewUp: cam.up, _CloudViewForward: cam.forward, _CloudViewTan: [cam.tanRight, cam.tanUp],
     _PrevViewRight: cam.right, _PrevViewUp: cam.up, _PrevViewForward: cam.forward, _PrevViewTan: [cam.tanRight, cam.tanUp],
@@ -264,12 +227,12 @@ export function draw(args) {
   viewGlobals.unity_MatrixInvV = [...cam.right, 0, ...cam.up, 0, ...cam.forward.map((v) => -v), 0, ...eye, 1];
   viewGlobals.unity_MatrixP = [1 / tr, 0, 0, 0, 0, 1 / tu, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0];
   const g = (more) => ({ ...base, ...viewGlobals, ...more, ...sets });
-  if (!fromDump && !args.includes('--flat-haze')) {
-    base._FarHaze = farHazeRing(t, made, folder, reflects, g({}));
+  if (haze) {
+    base._FarHaze = haze(g({}));
     base.unity_FogColor = [0, 1, 2, 3].map((c) => base._FarHaze.reduce((sum, v, i) => sum + (i % 4 === c ? v : 0), 0) / hazeWays);
   }
 
-  if (!made.textures._SkyTable) {
+  if (!textures._SkyTable) {
     const [tw, th] = base._SkyTableSize ?? [192, 108];
     seq.target('_SkyTable', tw, th);
     seq.pass('table', reflects.table, { vert: 'camera.vert.spv', globals: g({}), push: cameraPush(camera({ yaw: 0, pitch: 0, fov: 60, width: tw, height: th })), outputs: ['_SkyTable'], images: {} });
@@ -309,15 +272,60 @@ export function draw(args) {
     vert: 'camera.vert.spv', globals: g(direct ? { _CloudsFromPass: 0, _CloudStepScale: 0.35 } : { _CloudsFromPass: 1, _CloudStepScale: 1 }),
     push: cameraPush(cam), outputs: ['sky'], images: clouds,
   });
-  const cloudsUnder = !direct && (sets._CloudSea?.[0] ?? 0) > 0 && eye[1] > base._CloudBase;
+  const cloudsUnder = under && !direct && (sets._CloudSea?.[0] ?? 0) > 0 && eye[1] > base._CloudBase;
   if (cloudsUnder) {
     seq.lines.push('save sky sky.f32', `save ${clouds._CloudsTex} clouds.f32`);
-    seq.run(t);
+    seq.run(under);
     const drawn = seq.read('sky.f32').slice();
     cloudsLaidOver(drawn, seq.read('clouds.f32'), cam, eye[1], width, height, Math.round(width * cloudScale), Math.round(height * cloudScale));
     seq.lines = [];
-    seq.texture('sky', { ...black, width, height, data: drawn });
+    seq.texture('sky', { dims: 2, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', width, height, data: drawn });
   }
+  return g;
+}
+
+export function draw(args) {
+  const began = Date.now();
+  const [width, height] = arg(args, 'size', '1280x720').split('x').map(Number);
+  const view = {
+    seed: arg(args, 'seed', '1'), world: arg(args, 'world', '2400'), hour: arg(args, 'hour', '12'),
+    x: arg(args, 'x', '0'), z: arg(args, 'z', '0'), eye: arg(args, 'eye', '1.7'),
+    weather: arg(args, 'weather', ''), month: arg(args, 'month', ''), yaw: arg(args, 'yaw', '0'), pitch: Number(arg(args, 'pitch', '10')), fov: Number(arg(args, 'fov', '60')),
+  };
+  const frames = Number(arg(args, 'frames', '48'));
+  const direct = args.includes('--direct');
+  const out = resolve(arg(args, 'out', join(build, 'sky.png')));
+  const t = tools();
+  const reflects = compile(t);
+  const compiled = (Date.now() - began) / 1000;
+  const folder = resolve(arg(args, 'inputs', '') || inputs(t, view));
+  const made = JSON.parse(readFileSync(join(folder, 'inputs.json'), 'utf8'));
+  const sets = parseSets(all(args, 'set'));
+  const base = { ...made.globals, ...toneNumbers(readFileSync(join(shaders, '..', 'ToneCurve.cs'), 'utf8')) };
+  const seq = new Sequence(join(build, 'run'));
+  seq.known = new Set(Object.keys(made.textures));
+  for (const [name, tex] of Object.entries(made.textures)) seq.texture(name, { ...tex, path: join(folder, tex.file) });
+  const black = { dims: 2, width: 1, height: 1, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', data: new Float32Array(4) };
+  seq.texture('black', black);
+  seq.texture('black3d', { ...black, dims: 3 });
+  const report = { view, frames: direct ? 0 : frames, path: direct ? 'the skybox marching the clouds itself' : 'the cloud pass traced and kept, the skybox laying it in', inputs: folder, made: made.made, here: made.here, seconds: { compile: compiled } };
+
+  const fromDump = made.made?.forward && !args.includes('--yaw');
+  if (fromDump) {
+    const [fx, fy, fz] = made.made.forward;
+    view.yaw = (Math.atan2(fx, fz) * 180) / Math.PI;
+    view.pitch = (Math.asin(fy) * 180) / Math.PI;
+    view.fov = made.made.fov;
+  } else if (view.yaw === 'sun') {
+    const [sx, , sz] = made.globals._TrueSun;
+    view.yaw = (Math.atan2(sx, sz) * 180) / Math.PI;
+  } else if (/^moon/.test(view.yaw)) {
+    const [mx, , mz] = made.globals._MoonDir;
+    view.yaw = (Math.atan2(mx, mz) * 180) / Math.PI + Number(view.yaw.slice(4) || 0);
+  } else view.yaw = Number(view.yaw);
+  report.camera = fromDump ? 'the dump\'s' : 'given';
+  const cam = camera({ yaw: view.yaw, pitch: view.pitch, fov: view.fov, width, height });
+  const g = skyPasses(seq, reflects, { base, sets, textures: made.textures, cam, width, height, frames, direct, under: t, haze: fromDump || args.includes('--flat-haze') ? null : (globals) => farHazeRing(t, made, folder, reflects, globals) });
   seq.target('toned', width, height);
   seq.pass('tone', reflects.tone, { vert: 'tone.vert.spv', globals: g({}), outputs: ['toned'], images: { _BlitTexture: 'sky' } });
   seq.lines.push('save toned toned.f32');
@@ -366,8 +374,8 @@ export function compare(args) {
 
 const usage = `usage:
   node tools/sky-bench/bench.mjs draw --out <file.png> [--hour 12] [--yaw 0|sun|moon|moon+90] [--pitch 10] [--fov 60] [--size 1280x720]
-       [--seed 1] [--world 2400] [--x 0] [--z 0] [--eye 1.7] [--weather humidity=0.5,overcast=0.6] [--month 0.1] [--set _Name=a,b,c ...] [--inputs <a dump's folder>]
-       [--frames 48] [--direct]
+       [--seed 1] [--world 2400] [--x 0] [--z 0] [--eye 1.7] [--set _Name=a,b,c ...] [--inputs <a dump's folder>]
+       [--month 0.1] [--frames 48] [--direct] [--weather humidity=0.8,overcast=0.8 | --weather humidity=0.3,storm=6.4@35:0.8]
   node tools/sky-bench/bench.mjs names   (the globals and textures the passes read, for the dumper)
   node tools/sky-bench/bench.mjs compare <ours.png> <golden.jpg> <out folder> [--name <view>] [--horizon <share from the top>]`;
 

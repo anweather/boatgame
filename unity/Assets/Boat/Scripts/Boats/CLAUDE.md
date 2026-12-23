@@ -18,7 +18,7 @@ The boats' plain plans (`BoatDesign`, `HullPlan`, `HullShape`, `HullWater`, `Fin
   `Materials`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Ice`, `Look`, `Land`, `Patches`, `BoatPlan`, `Kit` and `KitDrawn` (the parts every boat is drawn from: `BuiltParts`, `PartsMesh`, `PartsDrawn`, R41); no package (its `.asmdef`, held to
   `tools/work/modules.txt` by the lint).
 - **Shaders:** `Shaders/`: `Sail.shader` with `SailSeeThrough.hlsl` and `SailCloth.hlsl` (the cloth's panels, C180; it includes the material library's `KitPatches.hlsl`),
-  `HullMask.shader`. **Tests:** `core/Tests.Boats/` and the ship's `core/Tests.Ship/`; `GripsTests`, `SeaAndHullTests` and `SplitMastsTests` among them (the Editor's until #1548); its Unity tests in `Tests/`, its own test assembly `Boat.Boats.Tests` (R26): `BoatRideTests`, `HullHoleMarkTests`, `HullsAheadTests`, `LoomTests`, `MadeSeaTests` (R27: in an empty
+  `HullMask.shader`. **Tests:** `core/Tests.Boats/` (the small rules a player would notice broken, quick: `LinesAndAnchorsTests`, `BlowsTests`, `CrewAtWorkTests`, `AfloatAndLadenTests`, `AboardAndInHarmTests`, `KeelAndHullTests`) and the ship's `core/Tests.Ship/`; `GripsTests`, `SeaAndHullTests` and `SplitMastsTests` among them (the Editor's until #1548); its Unity tests in `Tests/`, its own test assembly `Boat.Boats.Tests` (R26): `BoatRideTests`, `HullHoleMarkTests`, `HullsAheadTests`, `LoomTests`, `MadeSeaTests` (R27: in an empty
   scene the raft handed a flat sea at 12 m with a fresh wind floats on it and sails 86 m in 30 s; `Boat.theSea`, `Hull.theSea`). **Scene part:** `Editor/`: `BoatsPart`, `BoatPhysicsPart`, `OwnRaftsPart`, `BoatWorkbenchPart`, in `Boat.Parts` by
   `Editor/Boat.Parts.asmref` (the network's boats' part, `NetBoatsPart`, stays with the network: it names `NetBoat`).
 - **Prove a change:** `node tools/check/picked.mjs <base> --run`, `node tools/work/lint.mjs`, `node tools/make/compile.mjs
@@ -1136,8 +1136,8 @@ is a chance moment (`ChanceBook`, `Glow` its brightness, about 1 in 6 a minute o
 it passes. Taking sail in lowers the odds (the user, 2026-11-24): the sign, and so the odds and the glow's brightness, is
 the charge times `TakenIn` of the struck mast's sail set, `FurledOdds` (0.5) furled up to 1 set: 1 in 6 a minute set,
 1 in 12 furled. Struck, the mast splits (`Sail.SplitMast`: its sail's area 0 and drawn slack, `BoatRig.ShapeSail`), the boat sails
-on the others, until a spar is stepped (a spare or the village's new mast: `BoatStep.StepMast` mends every split sail,
-#1363; `BoatStep.NeedsAMast`, `BoatRig.NeedsAMast` say a split sail wants one, and the hands, the village's mast, the
+on the others, until a spar is stepped (a spare or the village's new mast: `BoatStep.StepMast` mends every split sail
+and leaves the other masts' sails as they were set, a burnt sail still burnt, #1363, #1637; `BoatStep.NeedsAMast`, `BoatRig.NeedsAMast` say a split sail wants one, and the hands, the village's mast, the
 network's shared broken mast, the save and the debug helm ask it), and anyone on it higher than 2 m over the deck is thrown down (`ThrowsDown`, B296's `KnockedDown`). Given
 the boat's patches' fire (`Step(..., fire)`, X14's `PatchFire`), the bolt heats them at the struck mast's head
 (`MastLightning.Head`: the ship's truck, another boat's mast top over `mastForward`; `AStrikeHeatsThePatchesAtTheStruckMastsHead`). The
@@ -1242,8 +1242,8 @@ Two buckets halve the flames but do not save her (the fire's own pace, X20's ten
 
 `StillSea(level, heel)` is a flat sea in her frame for the core; in play it is the sea's height at each patch in the
 hull's frame. **Unity's half** is `PatchesShown` and `FireHarm` (above): no `BoatFire` is made in play. It draws the
-holes and the water coming in, the burnt part of a sail gone, the mast down; `BoatRig.Fit` and `BoatStep.StepMast` set a
-sail's area again and so would undo a burn until mending is built. **A burnt-through deck plank in Unity (X15, X16;
+holes and the water coming in, the burnt part of a sail gone, the mast down; `BoatRig.Fit` sets a
+sail's area again and so would undo a burn until mending is built (`BoatStep.StepMast` keeps the burn, #1637). **A burnt-through deck plank in Unity (X15, X16;
 the Mac saw the seabed through one):** the hole is drawn through that deck's own surface only, with charred edges, and
 what is seen through it is what `Beneath` names, drawn as it is: the lower deck, or the hold's bottom and the bilge's
 water (`Bilge`), lit as below decks; the sea is never drawn inside her hull (B301), so a hole must not cut her

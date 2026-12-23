@@ -113,6 +113,8 @@ public class IslandWorldTests
         a.Keep(new InlandPlants.Stand(plan, pieces));
         Assert.Greater(a.DenseAt(at), 0f);
         Assert.AreEqual(0f, b.DenseAt(at));
+        foreach (var way in new[] { Vector2.left, Vector2.right, Vector2.up, Vector2.down })
+            Assert.AreEqual(0f, a.DenseAt(plan.centre + way * (plan.half + 5f)), "out at sea there is nothing to wade through");
         a.Drop(plan);
         Assert.AreEqual(0f, a.DenseAt(at));
     }
@@ -133,6 +135,68 @@ public class IslandWorldTests
         Assert.AreSame(kept, w.Home(1));
         Assert.AreNotEqual(Vector2.zero, w.Wreck(1).centre);
     }
+
+    [Test]
+    public void EveryIslandWithinReachIsFoundAndNoneBeyond()
+    {
+        var w = new IslandWorld();
+        var all = new Dictionary<Vector2, IslandPlan>();
+        void Into(IslandPlan p)
+        {
+            if (p != null) all[p.centre] = p;
+        }
+        for (int j = -3; j <= 3; j++)
+            for (int i = -3; i <= 3; i++) Into(w.For(1, i, j));
+        Into(w.Wreck(1));
+        Into(w.Forest(1));
+        Assert.Greater(all.Count, 10);
+        var near = new List<IslandPlan>();
+        int found = 0;
+        for (float x = -9000f; x <= 9000f; x += 1500f)
+            for (float y = -9000f; y <= 9000f; y += 1500f)
+            {
+                var at = new Vector2(x, y);
+                foreach (float range in new[] { 50f, 2500f })
+                {
+                    w.Near(1, at, range, near);
+                    var asked = new List<Vector2>();
+                    foreach (var p in all.Values)
+                        if ((p.centre - at).magnitude - p.half <= range) asked.Add(p.centre);
+                    CollectionAssert.AreEquivalent(asked, near.ConvertAll(p => p.centre), $"within {range} m of {at}");
+                    found += near.Count;
+                }
+            }
+        Assert.Greater(found, 50);
+    }
+
+    [Test]
+    public void InASceneLaidElsewhereTheIslandsStandShiftedWithIt()
+    {
+        var w = new IslandWorld();
+        var here = new List<IslandPlan>();
+        var there = new List<IslandPlan>();
+        w.Near(1, w.Home(1).DockHead, 2000f, here);
+        try
+        {
+            foreach (var by in new[] { new Vector2(3000f, -1000f), new Vector2(-2000f, 5000f) })
+            {
+                World.ShiftTo(by);
+                w.Near(1, w.Home(1).DockHead - by, 2000f, there);
+                Assert.AreEqual(here.Count, there.Count);
+                for (int k = 0; k < here.Count; k++)
+                {
+                    Assert.Less((there[k].centre + by - here[k].centre).magnitude, 0.01f, $"shifted by {by}");
+                    var local = new Vector2(20f, 30f);
+                    Assert.AreEqual(here[k].Height(here[k].centre + local), there[k].Height(there[k].centre + local), 0.02f, "the same ground");
+                }
+            }
+        }
+        finally
+        {
+            World.ShiftTo(Vector2.zero);
+        }
+    }
+
     sealed class NoIslands : IIslandSource
     {
         public void In(int worldSeed, int i, int j, List<IslandPlan> into) { }

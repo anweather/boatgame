@@ -5,6 +5,7 @@ using UnityEngine;
 public static class ShoreFlora
 {
     public const float HedgeCell = 1.5f, TreeCell = 5f, UprightFrom = 0.78f, HedgeGreenLow = 0.4f, HedgeGreenHigh = 0.97f, HedgeRise = 2.6f;
+    public const float TreeFrom = 0.3f, TreeTo = 4.5f, HedgeFrom = 0.15f;
     public const float ClearOfStem = 1f, TreeClearOfStem = 3f, ClearOfWrack = 0.6f, VillageClear = 1.6f, DockClear = 10f;
     public const float HedgeKept = 0.97f, HedgeOverlap = 0.4f;
     public const int Most = 3000, MostHeliotropes = 14, MostAlmonds = 8, MostMahoganies = 10;
@@ -21,25 +22,27 @@ public static class ShoreFlora
         stems = laid.FromPlan(stems);
         beach = laid.FromPlan(beach);
         var near = new Dictionary<long, List<int>>();
-        var wrack = new List<BeachPlants.Piece>();
+        var wrack = new WithinReach<BeachPlants.Piece>();
         if (beach != null)
             foreach (var b in beach)
-                if (BeachPlants.IsWrack(b.kind)) wrack.Add(b);
+                if (BeachPlants.IsWrack(b.kind)) wrack.Add(b.Local, WrackClear(b), b);
+        var stemsNear = WithinReach.Of(stems, TreeClearOfStem);
         var counts = new int[3];
         var candidates = new List<(float key, FloraPiece piece)>();
         int cells = Mathf.FloorToInt(half * 2f / TreeCell);
-        var treeCells = new List<Laying.Cell>(Laying.Cells(plan, half, cells, TreeCell));
+        var treeCells = laid.CellsBetween(cells, TreeCell, LandLook.HighWaterLowest + TreeFrom, LandLook.HighWaterHighest + TreeTo);
         var trees = new (float key, FloraPiece piece)?[treeCells.Count];
         GridRows.Each(treeCells.Count, k =>
         {
             int cx = treeCells[k].x, cz = treeCells[k].z, index = treeCells[k].index;
             var local = new Vector2(-half + (cx + 0.5f + (U(plan, index, 1) - 0.5f) * 0.8f) * TreeCell, -half + (cz + 0.5f + (U(plan, index, 2) - 0.5f) * 0.8f) * TreeCell);
             float h = Ground(local);
+            if (LandLook.SurelyOutside(h, TreeFrom, TreeTo)) return;
             var normal = Normal(local);
             if (normal.y < UprightFrom) return;
             if (!ChooseTree(laid, local, h, normal, U(plan, index, 3), out var kind)) return;
             var piece = MakeTree(plan, index, kind, local, h, normal);
-            if (!Clear(plan, laid.anchor, piece, stems, palms, wrack)) return;
+            if (!Clear(plan, laid.anchor, piece, stemsNear, palms, wrack)) return;
             trees[k] = (U(plan, index, 9) - (laid.Kept(local) ? 1f : 0f), piece);
         });
         foreach (var t in trees) if (t.HasValue) candidates.Add(t.Value);
@@ -55,20 +58,21 @@ public static class ShoreFlora
         }
         cells = Mathf.FloorToInt(half * 2f / HedgeCell);
         int mostHedge = Laying.Most(plan, Most);
-        var hedgeCells = new List<Laying.Cell>(Laying.Cells(plan, half, cells, HedgeCell));
+        var hedgeCells = laid.CellsBetween(cells, HedgeCell, LandLook.HighWaterLowest + HedgeFrom, LandLook.HighWaterHighest + HedgeRise);
         var hedges = new FloraPiece?[hedgeCells.Count];
         GridRows.Each(hedgeCells.Count, k =>
         {
             int cx = hedgeCells[k].x, cz = hedgeCells[k].z, index = hedgeCells[k].index;
             var local = new Vector2(-half + (cx + 0.5f + (U(plan, index, 11) - 0.5f) * 0.9f) * HedgeCell, -half + (cz + 0.5f + (U(plan, index, 12) - 0.5f) * 0.9f) * HedgeCell);
             float h = Ground(local);
+            if (LandLook.SurelyOutside(h, HedgeFrom, HedgeRise)) return;
             var normal = Normal(local);
             if (normal.y < UprightFrom) return;
             if (!InTheHedge(laid, local, h, normal.y, U(plan, index, 13))) return;
             var l = laid.Layers(layers, local);
             var piece = MakeHedge(plan, index, local, h, l.dry);
             if (!FitsTheHedge(piece, Ground)) return;
-            if (!Clear(plan, laid.anchor, piece, stems, palms, wrack)) return;
+            if (!Clear(plan, laid.anchor, piece, stemsNear, palms, wrack)) return;
             hedges[k] = piece;
         });
         foreach (var hedge in hedges)
@@ -95,7 +99,7 @@ public static class ShoreFlora
     public static bool InTheHedgeBand(Vector2 local, float h, float upright)
     {
         float water = LandLook.HighWaterAt(local);
-        if (h < water + 0.15f || h > water + HedgeRise) return false;
+        if (h < water + HedgeFrom || h > water + HedgeRise) return false;
         float green = LandLook.GreenAt(local, h, upright);
         return green >= HedgeGreenLow && green <= HedgeGreenHigh;
     }
@@ -116,7 +120,7 @@ public static class ShoreFlora
         float bare = LandLook.BareAt(local, h, normal.y);
         var world = laid.World(local);
         float pick = IslandPlan.Noise(world * 0.05f + new Vector2(613f, 271f)) + 0.5f;
-        if (h >= water + 0.3f && h < water + 2.2f && (green >= 0.3f && green <= 0.9f || bare > 0.35f))
+        if (h >= water + TreeFrom && h < water + 2.2f && (green >= 0.3f && green <= 0.9f || bare > 0.35f))
         {
             if (pick < 0.6f || bare > 0.35f)
             {
@@ -126,7 +130,7 @@ public static class ShoreFlora
             kind = FloraKind.BeachMahogany;
             return roll < 0.6f;
         }
-        if (h >= water + 2.2f && h < water + 4.5f && green > 0.7f)
+        if (h >= water + 2.2f && h < water + TreeTo && green > 0.7f)
         {
             kind = FloraKind.TropicalAlmond;
             return roll < 0.08f;
@@ -196,9 +200,9 @@ public static class ShoreFlora
         return new List<Vector2> { at, at + way * along, at - way * along, at + across * side, at - across * side };
     }
 
-    public static bool Clear(IslandPlan plan, FloraPiece p, List<Vector2> stems, List<PalmPlan.Standing> palms, List<BeachPlants.Piece> wrack) => Clear(plan, plan.centre, p, stems, palms, wrack);
+    static float WrackClear(BeachPlants.Piece w) => ClearOfWrack + 0.45f * Mathf.Max(w.size.x, w.size.z);
 
-    static bool Clear(IslandPlan plan, Vector2 origin, FloraPiece p, List<Vector2> stems, List<PalmPlan.Standing> palms, List<BeachPlants.Piece> wrack)
+    static bool Clear(IslandPlan plan, Vector2 origin, FloraPiece p, WithinReach<Vector2> stems, List<PalmPlan.Standing> palms, WithinReach<BeachPlants.Piece> wrack)
     {
         bool tree = IsTree(p.kind);
         float stemClear = tree ? TreeClearOfStem : ClearOfStem;
@@ -215,11 +219,10 @@ public static class ShoreFlora
                 if (along > 0f && along < toDock && (v - plan.villageWay * along).magnitude < DockClear + (tree ? p.Reach * 0.4f : 0f)) return false;
             }
             if (plan.path != null && (plan.path.From(world) < HillPath.Worn + 0.8f + (tree ? 1f : 0f) || (world - plan.path.Top).magnitude < HillPath.Pad * 1.6f)) return false;
-            if (stems != null)
-                foreach (var s in stems)
-                    if ((s - q).sqrMagnitude < stemClear * stemClear) return false;
-            foreach (var w in wrack)
-                if ((w.Local - q).magnitude < ClearOfWrack + 0.45f * Mathf.Max(w.size.x, w.size.z)) return false;
+            foreach (var s in stems.At(q))
+                if ((s - q).sqrMagnitude < stemClear * stemClear) return false;
+            foreach (var w in wrack.At(q))
+                if ((w.Local - q).magnitude < WrackClear(w)) return false;
         }
         if (tree && palms != null)
             foreach (var pa in palms)

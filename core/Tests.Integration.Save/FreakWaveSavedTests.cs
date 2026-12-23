@@ -57,6 +57,12 @@ public class FreakWaveSavedTests
         const string running = "120.5 8.25 -40 0.6 0 0.8 24690 -31 2064385\n1 2 3 4 5 6 24700 -1 0";
         var read = SaveGame.Parse(Json.Write(new SaveGame { rogues = running }), Json, out _);
         Assert.That(read.rogues, Is.EqualTo(running));
-        Assert.That(SaveGame.Parse("{\"version\": 33, \"world\": 1.0}", Json, out _).rogues, Is.Empty);
+        foreach (int version in new[] { 33, 34 })
+        {
+            var older = SaveGame.Parse("{\"version\": " + version + ", \"world\": 1.0}", Json, out _);
+            Assert.That(older.rogues, Is.Empty, $"version {version}");
+            Assert.That(older.RoguesKept, Is.False, $"version {version}");
+        }
+        Assert.That(read.RoguesKept, Is.True);
     }
 }
