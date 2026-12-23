@@ -33,7 +33,8 @@ and paid through `Talker`'s `Journal`, purse and town's chest) and the chart rea
 - **`Archetype`** and its kinds in `Archetypes.cs` (`FetchAsk` ... `StormAsk`): a new kind is a class and a row in
   `Archetype.All`. Return null when the world gives nothing to ask. **What nobody can do yet is in `Archetype.Waits`**
   (#1641) and on no board: raising and hunting for every boat, sounding until the canoe, a storm ridden out until the
-  ship. The task that makes one of them doable takes its row out.
+  ship. The task that makes one of them doable takes its row out. A hunt's beasts are the island's own (`IslandNature.Beasts`,
+  #1643).
 - **`Journal`**: `Take`, `Record(deed)` (keeps every deed, for the save and lockstep), `Lapse`, `Claim` (pays once,
   only at the ask's `PaysAt`: the asker's place, or for a carry or a ferry where it is delivered, K29), `Standing(place)`
   (each paid ask's `standingGot`, its standing times `standingTimes` when paid, and `standingThere` for the place a

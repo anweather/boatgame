@@ -26,7 +26,7 @@ From the field guide (`Natures.cs`, "giant", and `Biomes.cs`):
 - Animals: **oxpecker** (picks the giant's skin clean), **gull** (rides along), **hide crab** (lives in the folds),
   **back goat** (brought by the riders; grazes the weed). The biome's roamer is the remora gull and its fish the pilot fish.
 - Creature of myth: **the giant** itself, "sleeps; turns a little each day; opens an eye on its hour", its sign "the
-  ground breathing under you". The biome names it the hunter too: "the giant itself, if woken".
+  ground breathing under you". No ask names it as a beast to drive off: it is the island (#1643).
 - Goods: **barnacle pearl** and **giant's scale**. Wrecks: "boats that tied up to it". Signs: "the island is not where the
   chart says", "a slow spout at dawn".
 
