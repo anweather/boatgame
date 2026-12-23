@@ -67,4 +67,5 @@ PC's steps (`towns/fjord/plan.md`), the plan sheet and the section (`towns/fjord
 The user, on the great cities: "we can start over if it's faster". One quarter of the stilt city laid fresh on its own mud
 flats: 41 buildings of six kinds on boardwalks round a water market, out to the tide temple, at high and at low water.
 Its plan, its five, its rounds and what is weak: `quarters/stilt/plan.md`; its kinds against the guide: `quarters/stilt/kinds.md`;
-its pictures, taken without Unity: `quarters/stilt/pictures/`.
+its pictures, taken without Unity: `quarters/stilt/pictures/`. Its rooms, who lives in them and what stands there:
+`quarters/stilt/inside/`.

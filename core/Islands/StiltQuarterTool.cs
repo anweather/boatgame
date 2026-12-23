@@ -15,8 +15,8 @@ public static class StiltQuarterTool
             var r = SettlementKinds.Make(b, CottageDress.Below(b, StiltGround.HeightAt));
             var mesh = new KitMesh();
             mesh.AddInside(r, Vector3.zero, Quaternion.identity);
-            Console.WriteLine($"{b.household.name}: {b.kit}, {b.household.use}, {people} people, {b.wide:0.0} x {b.deep:0.0}{(b.sideOn ? ", side on" : "")}, door at {r.doors[0].at.x:0.00},{r.doors[0].at.z:0.00}, {r.rests.Where(q => q.lying).Sum(q => q.takes)} beds, {mesh.Triangles} triangles{(StiltInside.LeftOut(b).Count > 0 ? ", LEFT OUT: " + string.Join(", ", StiltInside.LeftOut(b)) : "")}");
-            foreach (var l in r.lits) Console.WriteLine($"    lit {l.lo.x:0.0},{l.lo.y:0.0},{l.lo.z:0.0} to {l.hi.x:0.0},{l.hi.y:0.0},{l.hi.z:0.0}, {l.panes.Count} windows, fire {l.fire}, lamp {l.lamp}");
+            Console.WriteLine($"{b.household.name}: {b.kit}, {b.household.use}, {people} people, at {b.at.x:0.0},{b.at.y:0.0} facing {b.front.x:0.00},{b.front.y:0.00}, {b.wide:0.0} x {b.deep:0.0}{(b.sideOn ? ", side on" : "")}, door at {r.doors[0].at.x:0.00},{r.doors[0].at.z:0.00}, {r.rests.Where(q => q.lying).Sum(q => q.takes)} beds, {mesh.Triangles} triangles{(StiltInside.LeftOut(b).Count > 0 ? ", LEFT OUT: " + string.Join(", ", StiltInside.LeftOut(b)) : "")}");
+            foreach (var l in r.lits) Console.WriteLine($"    lit {l.lo.x:0.0},{l.lo.y:0.0},{l.lo.z:0.0} to {l.hi.x:0.0},{l.hi.y:0.0},{l.hi.z:0.0}, windows {string.Join(" ", l.panes.Select(q => $"({q.x:0.0}, {q.y:0.0}, {q.z:0.0})"))}, fire {l.fire}, lamp {l.lamp}");
             if (named != "") foreach (var (type, front, faces) in r.placedAt) Console.WriteLine($"    {type} at {front.x:0.00},{front.y:0.00},{front.z:0.00} facing {faces.x:0},{faces.z:0}");
         }
         return 0;

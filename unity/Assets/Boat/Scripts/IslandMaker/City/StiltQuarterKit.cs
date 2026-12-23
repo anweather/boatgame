@@ -107,8 +107,8 @@ public static class StiltQuarterKit
         var front = new List<StiltParts.Hole> { entry };
         var windows = new List<(int wall, StiltParts.Hole hole)>();
         float left = door - wide * 0.5f - x0, right = x1 - door - wide * 0.5f;
-        if (left > 1.5f) front.Add(new StiltParts.Hole(x0 + left * 0.5f, 0.85f, Mathf.Min(1f, left - 0.8f), 0.85f));
-        if (right > 1.5f) front.Add(new StiltParts.Hole(x1 - right * 0.5f, 0.85f, Mathf.Min(1f, right - 0.8f), 0.85f));
+        if (left > 1.5f) front.Add(new StiltParts.Hole(inn ? x0 + left * 0.5f : x0 + 0.2f + 0.5f * Mathf.Min(1f, left - 0.8f), 0.85f, Mathf.Min(1f, left - 0.8f), 0.85f));
+        if (right > 1.5f) front.Add(new StiltParts.Hole(inn ? x1 - right * 0.5f : x1 - 0.2f - 0.5f * Mathf.Min(1f, right - 0.8f), 0.85f, Mathf.Min(1f, right - 0.8f), 0.85f));
         if (inn)
         {
             front.Add(new StiltParts.Hole(x0 + left * 0.24f, 0.85f, 1f, 0.85f));
@@ -122,6 +122,7 @@ public static class StiltQuarterKit
         var back = new List<StiltParts.Hole> { new(mid + (door < mid ? 0.7f : -0.7f), 0.03f, 0.95f, entry.high) };
         StiltParts.Daubed(r, true, x0, x1, zb, 1, 0f, top, h.wall, worn, back, seed + 2);
         StiltParts.Framed(r, true, zb, 1, back[0], false, 0f, seed);
+        StiltParts.Slat(r, Black, new Vector3(back[0].x - 0.08f, 0.02f, zb + 0.02f), new Vector3(back[0].x + back[0].wide + 0.08f, 0.02f, zb + 0.02f), 0.3f, 0.08f, Vector3.up);
         bool aside = U(seed, 8, 6127) < 0.6f;
         for (int k = 0; k < 5; k++)
         {
@@ -291,6 +292,7 @@ public static class StiltQuarterKit
         }
         r.Begin(KitPart.Panel, mat);
         for (int k = 0; k < 4; k++) r.Box(k % 2 == 0 ? pale : mat, new Vector3(x0, k * wall / 4f, zb - 0.04f), new Vector3(x1, (k + 1f) * wall / 4f + 0.01f, zb + 0.04f));
+        foreach (float x in new[] { x0, x1 }) StiltParts.Bar(r, Mangrove, new Vector3(x + (x < mid ? 0.02f : -0.02f), wall + 0.05f, front - 0.1f), new Vector3(x + (x < mid ? 0.02f : -0.02f), wall + 0.05f, zb + 0.1f), 0.17f);
         float dw = 0.9f, door = mid;
         for (int k = 0; k < 4; k++)
         {
@@ -415,7 +417,7 @@ public static class StiltQuarterKit
         for (int k = 0; k < boards; k++)
         {
             float a = Mathf.Lerp(x0 - 0.2f, x1 + 0.2f, (float)k / boards), b = Mathf.Lerp(x0 - 0.2f, x1 + 0.2f, (k + 1f) / boards) - 0.008f;
-            string board = StiltParts.BoardLook(seed, k + 420, 0.6f);
+            string board = U(seed, k, 6157) < 0.8f ? CityLooks.WornPlank : CityLooks.OldPlank;
             if (a >= well) r.Box(board, new Vector3(a, low, z0 - 0.28f), new Vector3(b, low + 0.06f, zb + 0.13f));
             else
             {

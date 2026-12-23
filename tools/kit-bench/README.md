@@ -28,6 +28,10 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
   recipes' glows lit, with a soft bloom). An eye's `up` is from the ground, the water or a boardwalk (`SettlementPlan.decks`), whichever is highest.
 - `node tools/kit-bench/scenes.mjs <views.json> <folder> [--only name,name]` takes a study's whole set again, about 15 s a
   picture: `docs/design/studies/city-from-ground/quarters/stilt/views.json` is a list to copy.
+- A scene's rooms are lit as the game lights them (`KitIndoors.hlsl`, from each recipe's `lits`): `--fire 0.9` (day; the game's evening is 2.4),
+  `--candle 0` (its night is 3.6). `--in "the net maker's"` puts the eye, the look and the figures in that building's own frame; `--whole 26`
+  draws whole only so far and sharpens the shadows; `--cut 2.2` leaves out what is higher over each floor; `--rock 2` tips the raft huts;
+  `--sun-in` lets the sun onto indoor faces, **which the game does not do**. In a views file: `in`, `whole`, `cut`, `rock`, `sunIn`.
 - `python3 tools/kit-bench/kind_sheet.py <folder> <picture stem> <out.jpg> "<title>"` puts one kind's pictures on one sheet for
   the user: the corner large, the four sides, the four variations with what each is.
 - `--count`, `--variants a,b,c`, `--seed`, `--which 3` (the one the big pictures show), `--furniture` (a piece),

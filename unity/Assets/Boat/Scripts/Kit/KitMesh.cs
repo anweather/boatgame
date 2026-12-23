@@ -292,13 +292,16 @@ public sealed class KitMesh
         return Vector3.Dot(normal, eye - at) > 0f;
     }
 
-    public const float LitSlack = 0.03f;
+    public const float LitSlack = 0.03f, LitRoofSlack = 0.2f;
 
     public static bool Indoor(KitLit lit, Vector3 at, Vector3 normal)
     {
-        if (!lit.Holds(at, LitSlack)) return false;
         float eye = lit.lo.y + IndoorEye;
+        if (!lit.Holds(at, at.y > lit.lo.y + KitRecipe.HeadRoom ? LitRoofSlack : LitSlack)) return false;
         if (at.y < eye) return true;
+        var to = new Vector3((lit.lo.x + lit.hi.x) * 0.5f, eye, (lit.lo.z + lit.hi.z) * 0.5f) - at;
+        if (Vector3.Dot(normal, to) > 0f || normal.x * to.x + normal.z * to.z > 0f) return true;
+        if (normal.y > 0.16f) return false;
         for (int k = 0; k < 4; k++)
             if (Vector3.Dot(normal, new Vector3(k % 2 == 0 ? lit.lo.x : lit.hi.x, eye, k < 2 ? lit.lo.z : lit.hi.z) - at) > 0f) return true;
         return false;

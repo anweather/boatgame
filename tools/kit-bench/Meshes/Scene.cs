@@ -93,7 +93,7 @@ public sealed class Scene
             }
             var across = turn * Vector3.right;
             Put(roomAt, i, World(new Vector3((lit.lo.x + lit.hi.x) * 0.5f, lit.lo.y, (lit.lo.z + lit.hi.z) * 0.5f)), across.x);
-            Put(roomSize, i, new Vector3((lit.hi.x - lit.lo.x) * 0.5f + KitLit.Out, lit.hi.y - lit.lo.y, (lit.hi.z - lit.lo.z) * 0.5f + KitLit.Out), across.z);
+            Put(roomSize, i, new Vector3((lit.hi.x - lit.lo.x) * 0.5f + KitLit.Out, lit.hi.y - lit.lo.y + KitLit.OutUp, (lit.hi.z - lit.lo.z) * 0.5f + KitLit.Out), across.z);
             if (lit.door is { } door) Put(roomDoor, i, World(door), 1f);
             if (lit.doorTwo is { } two) Put(roomDoorTwo, i, World(two), 1f);
             if (lit.fire is { } fire) Put(roomFire, i, World(fire), Mathf.Min(99f, lit.fireMost));
@@ -105,10 +105,10 @@ public sealed class Scene
 
     void Flames(Vector3 at, int seed)
     {
-        var s = Skin("fire glow", "", new Color(1f, 0.42f, 0.1f), 0f, true);
-        for (int k = 0; k < 7; k++)
+        for (int k = 0; k < 11; k++)
         {
-            float a = 2.4f * k, out_ = 0.03f + 0.018f * k, high = 0.2f - 0.018f * k + 0.05f * TestGround.Hash(k, seed, 9601), wide = 0.045f;
+            var s = Skin(k % 3 == 0 ? "heart fire glow" : "fire glow", "", k % 3 == 0 ? new Color(1f, 0.72f, 0.22f) : new Color(0.95f, 0.36f, 0.06f), 0f, true);
+            float a = 2.4f * k, out_ = 0.03f + 0.018f * k, high = 0.25f - 0.016f * k + 0.06f * TestGround.Hash(k, seed, 9601), wide = 0.026f;
             var foot = at + new Vector3(Mathf.Cos(a) * out_, -0.14f, Mathf.Sin(a) * out_);
             var side = new Vector3(Mathf.Sin(a), 0f, -Mathf.Cos(a)) * wide;
             var top = foot + new Vector3(0.03f * TestGround.Hash(k, seed, 9602), high, 0.03f * TestGround.Hash(k, seed, 9603));

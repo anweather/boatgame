@@ -39,7 +39,7 @@ public readonly struct KitRoom
 public sealed class KitLit
 {
     public readonly Vector3 lo, hi;
-    public const float Out = 0.08f;
+    public const float Out = 0.5f, OutUp = 0.08f;
     public Vector3? door, doorTwo, fire, lamp;
     public float fireMost = float.MaxValue;
     public readonly List<Vector4> panes = new();

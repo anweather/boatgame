@@ -29,11 +29,11 @@ public static class StiltHeart
         Rings(r, on, c, seed);
         r.Inside = false;
         float half = reach + 0.2f;
-        var lit = new KitLit(new Vector3(c.x - half, 0f, c.z - half), new Vector3(c.x + half, up - 0.2f, c.z + half)) { door = c + new Vector3(0f, 0.9f, -0.5f), fire = c + Vector3.up * 1.25f, fireMost = 1f };
+        var lit = new KitLit(new Vector3(c.x - half, 0f, c.z - half), new Vector3(c.x + half, up, c.z + half)) { door = on(0f, WindowsOut - 1f, 1.4f), fire = c + Vector3.up * 1.25f, fireMost = 1f };
         for (int k = 0; k < 4; k++)
         {
-            var p = on(90f * k, WindowsOut, 1.4f);
-            lit.panes.Add(new Vector4(p.x, p.y, p.z, 2.7f));
+            var p = k == 0 ? c + Vector3.up * 0.7f : on(90f * k, WindowsOut, 1.4f);
+            lit.panes.Add(new Vector4(p.x, p.y, p.z, k == 0 ? 2.4f : 3f));
         }
         var hearth = StiltThings.Hearth(seed + 5, true, null);
         r.Inside = true;
@@ -190,7 +190,7 @@ public static class StiltHeart
 
     static void Rings(KitRecipe r, Func<float, float, float, Vector3> on, Vector3 c, int seed)
     {
-        foreach (var (out_, step, stools) in new[] { (5.35f, 13f, false), (6.7f, 12f, true) })
+        foreach (var (out_, step, stools) in new[] { (5.35f, 10f, false), (6.7f, 12f, true) })
             for (float a = 26f; a < 335f; a += step)
             {
                 if (Mathf.Abs(Mathf.DeltaAngle(a, 180f)) < 21f || Mathf.Abs(Mathf.DeltaAngle(a, 90f)) < 9f || Mathf.Abs(Mathf.DeltaAngle(a, 270f)) < 9f || U(seed, (int)(a * 3f + out_), 7419) < 0.12f) continue;
@@ -199,6 +199,18 @@ public static class StiltHeart
                 var piece = stools ? StiltThings.Stool(seed + (int)a) : StiltThings.SeatMat(seed + (int)a);
                 r.Place(piece, p.x, p.z, -a, 0f);
             }
+        for (int k = 0; k < 36; k++)
+        {
+            float a = 10f * k + 5f;
+            if (Mathf.Repeat(a - StairFrom + 6f, 360f) < 26f) continue;
+            r.Add(SolidShape.Box, k % 2 == 0 ? Mat : CityLooks.Plait, on(a, 2.62f, 0.008f + 0.003f * (k % 2)), new Vector3(0.62f, 0.016f, 1.45f), Quaternion.Euler(0f, -a, 0f));
+        }
+        for (int k = 0; k < 7; k++)
+        {
+            var p = on(0f, 3.75f + 0.5f * k, 0.007f);
+            r.Add(SolidShape.Box, k % 2 == 0 ? Tannin : CityLooks.Madder, p, new Vector3(1.15f, 0.014f, 0.495f), Quaternion.identity);
+            foreach (float s in new[] { -0.45f, 0.45f }) StiltThings.Slab(r, Shell, p + new Vector3(s, 0.008f, 0f), new Vector3(0.11f, 0.01f, 0.11f), 45f);
+        }
         var desk = on(232f, 8.1f, 0f);
         r.Place(StiltTrades.Work("mark keeper", seed + 7), desk.x, desk.z, 180f - 232f, 0f);
         var seat = on(232f, 7.2f, 0f);

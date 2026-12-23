@@ -8,7 +8,7 @@ using UnityEngine;
 public sealed class StiltRoom
 {
     public const int Front = 0, Right = 1, Back = 2, Left = 3;
-    public const float Cell = 0.1f, Body = 0.22f, Reach = 0.45f;
+    public const float Cell = 0.1f, Body = 0.22f, UseReach = 0.45f;
 
     readonly struct Taken
     {
@@ -217,7 +217,7 @@ public sealed class StiltRoom
             (Vector2, Vector2)? front = null;
             if (reached)
             {
-                var f = turn switch { 180f => (new Vector2(lo.x, hi.z), new Vector2(hi.x, hi.z + Reach)), 0f => (new Vector2(lo.x, lo.z - Reach), new Vector2(hi.x, lo.z)), 270f => (new Vector2(hi.x, lo.z), new Vector2(hi.x + Reach, hi.z)), _ => (new Vector2(lo.x - Reach, lo.z), new Vector2(lo.x, hi.z)) };
+                var f = turn switch { 180f => (new Vector2(lo.x, hi.z), new Vector2(hi.x, hi.z + UseReach)), 0f => (new Vector2(lo.x, lo.z - UseReach), new Vector2(hi.x, lo.z)), 270f => (new Vector2(hi.x, lo.z), new Vector2(hi.x + UseReach, hi.z)), _ => (new Vector2(lo.x - UseReach, lo.z), new Vector2(lo.x, hi.z)) };
                 front = f;
             }
             if (floor || reached)
@@ -335,6 +335,10 @@ public static class StiltInside
                 for (int k = 0; k < 3; k++) StiltParts.Bar(r, Grey, On(side, v, Mathf.Lerp(l0, l1, k / 3f)) + Vector3.up * 0.06f, On(side, v, Mathf.Lerp(l0, l1, (k + 1f) / 3f)) + Vector3.up * 0.06f, 0.045f);
             }
         }
+        var alongRidge = f.alongZ ? Vector3.forward : Vector3.right;
+        foreach (float l in new[] { l0 + 0.02f, l1 - 0.02f })
+            for (int side = -1; side <= 1; side += 2)
+                for (int j = 0; j < 4; j++) StiltParts.Slat(r, Mangrove, On(side, Mathf.Lerp(low, 1f, j / 4f), l), On(side, Mathf.Lerp(low, 1f, (j + 1f) / 4f), l), 0.34f, 0.04f, alongRidge);
         for (int k = 0; k < 4; k++) StiltParts.Bar(r, Mangrove, On(1, 1f, Mathf.Lerp(l0, l1, k / 4f)), On(1, 1f, Mathf.Lerp(l0, l1, (k + 1f) / 4f)), 0.12f);
         r.Within = was;
     }
@@ -459,16 +463,17 @@ public static class StiltInside
         {
             float far = o.low ? l0 : l1, s0 = o.low ? o.edge : o.edge - StairWide, s1 = o.low ? o.edge + StairWide : o.edge, sign = o.near ? 1f : -1f;
             r.Inside = true;
-            Loft(r, P, o, a0, a1, far, s0, s1, up, seed);
+            Loft(r, P, o, a0, a1, far, s0, s1, up, seed, alongZ ? (0f, 0f) : (da, db));
             r.Inside = false;
             Vector2 Q(float a, float l) => alongZ ? new Vector2(a, l) : new Vector2(l, a);
             void Rect(float a, float b, float c, float d, Action<Vector2, Vector2> lay) => lay(Vector2.Min(Q(a, c), Q(b, d)), Vector2.Max(Q(a, c), Q(b, d)));
             float past = Mathf.Lerp(o.start, o.top, 0.8f);
-            Rect(o.start, past, s0, s1, (lo, hi) => room.Block(lo, hi, 0f, 2.3f));
+            Rect(o.start - sign * 0.3f, past, s0, s1, (lo, hi) => room.Block(lo, hi, 0f, 2.3f));
             Rect(o.start, o.end, s0, s1, (lo, hi) => room.Block(lo, hi, 2.05f, up + 1.95f));
             Rect(o.start - sign * 0.02f, o.start + sign * 0.42f, o.low ? s1 : s0 - 0.5f, o.low ? s1 + 0.5f : s0, (lo, hi) => { room.Keep(lo, hi); room.Must(lo, hi); });
             Rect(a0, a1, Mathf.Min(far, o.edge), Mathf.Max(far, o.edge), (lo, hi) => room.Block(lo, hi, up - Joist - 0.08f, up + 2f));
-            Rect(a0, a1, l0, l1, (lo, hi) => { });
+            float intoLoft = o.low ? -1f : 1f, stands = (o.low ? s1 : s0) + 0.05f * intoLoft, holds = o.edge + 0.08f * intoLoft;
+            foreach (var (a, l) in new[] { (o.end - 0.04f * sign, stands), (a0 + 0.08f, holds), (a1 - 0.08f, holds) }) Rect(a - 0.07f, a + 0.07f, l - 0.07f, l + 0.07f, (lo, hi) => room.Block(lo, hi, 0f, 2.3f));
             float g0 = Mathf.Min(far, o.edge), g1 = Mathf.Max(far, o.edge);
             var over = alongZ ? new StiltRoom(r, x0, g0, x1, g1, up, ceiling) : new StiltRoom(r, g0, z0, g1, z1, up, ceiling);
             int mouth = alongZ ? StiltRoom.Front : o.low ? StiltRoom.Right : StiltRoom.Left;
@@ -528,7 +533,7 @@ public static class StiltInside
             if (room.Stand(bed, corner, AnyWall, 0f, true) is { } at)
             {
                 beds -= Mathf.Min(bunks ? 4 : 2, beds);
-                if (!bunks) Netted(r, room, new Vector2(at.x, at.z), 1.85f, 1.15f, loft != null ? up - Joist - 0.05f : Mathf.Min(top + 0.05f, ceiling(at.x, at.z)), U(seed, 7, 7323) < 0.3f, seed);
+                if (!bunks) Netted(r, room, new Vector2(at.x, at.z), 1.72f, 1.02f, loft != null ? up - Joist - 0.05f : Mathf.Min(top + 0.05f, ceiling(at.x, at.z)), U(seed, 7, 7323) < 0.3f, seed);
             }
         }
         if (!inn && room.Stand(StiltTrades.Work(h.household.use, seed + 11), Vector2.Lerp(light, R(mid, openMid), 0.2f), AnyWall, 0f, false) == null) room.Stand(StiltTrades.Work(h.household.use, seed + 11), R(mid, openMid), null, 0f, true, 0.02f);
@@ -549,7 +554,7 @@ public static class StiltInside
         room.Stand(StiltThings.Shelf(seed + 25, 1.15f), lit.fire is { } burning ? new Vector2(burning.x, burning.z) : corner, AnyWall, 0f, false, 0.03f, false);
         room.Stand(StiltThings.Chest(seed + 27, rich), corner, AnyWall, 0f, false, 0.03f);
         room.Stand(StiltThings.Stores(seed + 29, 1.2f), R(a0, l1), AnyWall, 0f, false, 0.03f, false);
-        if (rich) room.Stand(StiltThings.Hanging(seed + 31, 1.1f, 1.25f), R(mid, l0), AnyWall, 0.15f, false, 0.02f, false);
+        if (!poor) room.Stand(StiltThings.Hanging(seed + 31, 1.1f, 1.25f), R(mid, l0), AnyWall, 0.15f, false, 0.02f, false);
         if (!poor) room.Stand(StiltThings.Shelf(seed + 33, 0.8f), corner, AnyWall, 0f, false, 0.03f, false);
         room.Stand(StiltThings.Stores(seed + 35, 0.7f), new Vector2(door, z0), AnyWall, 0f, false, 0.03f, false);
         if (inn)
@@ -558,7 +563,8 @@ public static class StiltInside
             room.Stand(StiltThings.Stowed(seed + 39, 1.3f), new Vector2(x1, z0 + 1f), AnyWall);
             room.Stand(StiltThings.Pile(seed + 41, 1.4f, 0.5f, 0), new Vector2(x1, z0), AnyWall);
         }
-        Beamed(r, f, room, l0, l1, a0, a1, top, loft is { } c3 ? (Mathf.Min(c3.low ? l0 : l1, c3.edge) - (c3.low ? 0f : StairWide), Mathf.Max(c3.low ? l0 : l1, c3.edge) + (c3.low ? StairWide : 0f)) : (l1, l1), seed, h.household.use, poor);
+        Lined(r, x0, z0, x1, z1, back, seed);
+        Beamed(r, f, room, l0, l1, a0, a1, top, loft is { } c3 ? (Mathf.Min(c3.low ? l0 : l1, c3.edge) - (c3.low ? 0f : StairWide), Mathf.Max(c3.low ? l0 : l1, c3.edge) + (c3.low ? StairWide : 0f)) : (l1, l1), seed, h.household.use, poor, door);
         left = room.left;
     }
 
@@ -592,7 +598,22 @@ public static class StiltInside
         if (stools) room.Stand(StiltThings.Stool(seed + 9), at + new Vector2(0.7f, 0.7f), null, 0f, false, 0.05f, false);
     }
 
-    static void Beamed(KitRecipe r, StiltParts.Roof f, StiltRoom room, float l0, float l1, float a0, float a1, float top, (float from, float to) taken, int seed, string use, bool poor)
+    static void Lined(KitRecipe r, float x0, float z0, float x1, float z1, float back, int seed)
+    {
+        if (U(seed, 9, 7345) < 0.35f) return;
+        string look = U(seed, 10, 7345) < 0.5f ? StiltParts.Mat : CityLooks.Plait;
+        float high = 0.62f + 0.16f * U(seed, 11, 7345);
+        r.Within = true;
+        r.Begin(KitPart.Panel, look);
+        foreach (var (lo, hi) in new[] { (new Vector3(x0, 0f, z0), new Vector3(x0 + 0.012f, high, z1)), (new Vector3(x1 - 0.012f, 0f, z0), new Vector3(x1, high, z1)), (new Vector3(x0, 0f, z1 - 0.012f), new Vector3(back - 0.55f, high, z1)), (new Vector3(back + 0.55f, 0f, z1 - 0.012f), new Vector3(x1, high, z1)) })
+        {
+            r.Box(look, lo, hi);
+            r.Box(Grey, new Vector3(lo.x, high, lo.z) - new Vector3(0.01f, 0.02f, 0.01f), hi + new Vector3(0.01f, 0.025f, 0.01f));
+        }
+        r.Within = false;
+    }
+
+    static void Beamed(KitRecipe r, StiltParts.Roof f, StiltRoom room, float l0, float l1, float a0, float a1, float top, (float from, float to) taken, int seed, string use, bool poor, float door)
     {
         r.Within = true;
         r.Begin(KitPart.Beam, Mangrove);
@@ -609,8 +630,9 @@ public static class StiltInside
             foreach (float s in new[] { 0.24f, 0.78f })
             {
                 if (hung >= (poor ? 2 : 3) || U(seed, k * 3 + (int)(s * 9f), 7341) < 0.25f) continue;
-                hung++;
                 var p = P(Mathf.Lerp(a0, a1, s), 0f, l);
+                if (p.z < room.z0 + 1.5f && Mathf.Abs(p.x - door) < 1.75f) continue;
+                hung++;
                 room.Set(StiltThings.Overhead(seed + k * 7 + hung, 0.95f, kind + hung), p.x, p.z, f.alongZ ? 0f : 90f, top - 0.03f - StiltThings.Hook);
             }
         }
@@ -618,7 +640,7 @@ public static class StiltInside
         Poles(r, f, l0, l1, a0, a1);
     }
 
-    static void Loft(KitRecipe r, Func<float, float, float, Vector3> P, LoftPlan o, float a0, float a1, float far, float s0, float s1, float up, int seed)
+    static void Loft(KitRecipe r, Func<float, float, float, Vector3> P, LoftPlan o, float a0, float a1, float far, float s0, float s1, float up, int seed, (float from, float to) door)
     {
         float g0 = Mathf.Min(far, o.edge), g1 = Mathf.Max(far, o.edge), under = up - 0.05f, sign = o.near ? 1f : -1f, lip = o.low ? g1 : g0, into = o.low ? -1f : 1f;
         void Box(string look, float a, float b, float y0, float y1, float c, float d)
@@ -645,7 +667,8 @@ public static class StiltInside
         StiltParts.Bar(r, Mangrove, P(t0 - 0.05f, under - 0.05f, outer - into * -0.05f), P(t1 + 0.05f, under - 0.05f, outer - into * -0.05f), 0.1f);
         r.Begin(KitPart.Post, Mangrove);
         StiltParts.Bar(r, Mangrove, P(o.end - sign * 0.04f, 0f, outer + into * 0.05f), P(o.end - sign * 0.04f, up + 0.95f, outer + into * 0.05f), 0.11f);
-        foreach (float a in new[] { a0 + 0.08f, a1 - 0.08f }) StiltParts.Bar(r, Mangrove, P(a, 0f, lip + into * 0.08f), P(a, under, lip + into * 0.08f), 0.12f);
+        foreach (float a in new[] { a0 + 0.08f, a1 - 0.08f })
+            if (a > a0 + 0.1f || lip + into * 0.08f < door.from - 0.1f || lip + into * 0.08f > door.to + 0.1f) StiltParts.Bar(r, Mangrove, P(a, 0f, lip + into * 0.08f), P(a, under, lip + into * 0.08f), 0.12f);
         r.Begin(KitPart.Stair, Black);
         int risers = Mathf.CeilToInt(up / 0.21f);
         for (int k = 1; k < risers; k++)
@@ -681,14 +704,14 @@ public static class StiltInside
         var lit = new KitLit(new Vector3(x0, 0f, z0), new Vector3(x1, f.High(1f, 0f), z1)) { door = new Vector3(door, 1f, z0 - DoorOut) };
         r.lits.Add(lit);
         float across = x1 - x0;
-        int lie = Mathf.Min(people, Mathf.FloorToInt(across / 0.72f));
+        int lie = Mathf.Min(people, z1 - z0 < 2.6f ? 2 : Mathf.FloorToInt(across / 0.72f));
         room.Stand(z1 - z0 < 2.6f ? StiltThings.Bed(lie, seed + 3) : StiltThings.Shared(lie, across - 0.03f, seed + 3), new Vector2((x0 + x1) * 0.5f, z1), new[] { StiltRoom.Back }, 0f, true, 0.01f);
         r.Inside = true;
         float hook = 1.5f;
         for (int k = 0; k < people - lie; k++)
         {
             var bed = StiltThings.Hammock(seed + 5 + k, across - 0.08f, 0.94f + 0.16f * k, hook + 0.05f);
-            r.Place(bed, (x0 + x1) * 0.5f, z1 - 0.45f - 0.8f * k, 0f, 0f);
+            r.Place(bed, (x0 + x1) * 0.5f, z1 - 0.45f - 0.62f * k, 0f, 0f);
         }
         r.Inside = false;
         float left0 = door - wide * 0.5f - x0;
@@ -878,7 +901,8 @@ public static class StiltInside
         loft.Keep(new Vector2(m0 - 0.75f, z0), new Vector2(m0 + 0.75f, z1 + 0.2f));
         loft.Must(new Vector2(m0 - 0.3f, z0 + 0.1f), new Vector2(m0 + 0.3f, z0 + 0.6f));
         var attic = new KitLit(new Vector3(x0 - jut, up + 0.38f, z0 - 0.35f), new Vector3(x1 + jut, f.High(1f, 0f) + 0.3f, z1 + 0.2f)) { door = new Vector3(m0, up + 1.1f, z0 - 0.35f - DoorOut), doorTwo = new Vector3(m0, up + 1f, z1 + 0.2f + DoorOut) };
-        Panes(attic, upper.Where(w => w.wall is StiltRoom.Left or StiltRoom.Right).ToList(), jut);
+        attic.panes.Add(new Vector4(m0, up + 1.1f, z0 - 0.35f - WindowOut, 3f));
+        Panes(attic, upper.Where(w => w.wall is StiltRoom.Left or StiltRoom.Right).Take(3).ToList(), jut);
         r.lits.Insert(r.lits.Count - 1, attic);
         for (int k = 0; k < 14; k++)
         {

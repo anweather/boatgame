@@ -25,7 +25,7 @@ const run = (program, args) => new Promise((done, fail) => {
 
 async function taken(v) {
   const began = Date.now(), light = Object.entries(set.lights[v.light]).flatMap(([k, a]) => [`--${k}`, String(a)]);
-  const args = ['scene', v.key, v.name, work, '--eye', v.eye.join(','), '--at', v.at.join(','), '--fov', v.fov, '--size', set.size, '--reach', v.reach ?? 260, ...['in', 'whole', 'cut', 'rock'].flatMap((k) => (v[k] === undefined ? [] : [`--${k}`, v[k]])), ...light, ...(v.figures ?? []).flatMap((f) => ['--figure', f.join(',')])];
+  const args = ['scene', v.key, v.name, work, '--eye', v.eye.join(','), '--at', v.at.join(','), '--fov', v.fov, '--size', set.size, '--reach', v.reach ?? 260, ...['in', 'whole', 'cut', 'rock'].flatMap((k) => (v[k] === undefined ? [] : [`--${k}`, v[k]])), ...(v.sunIn ? ['--sun-in'] : []), ...light, ...(v.figures ?? []).flatMap((f) => ['--figure', f.join(',')])];
   await run('node', [join(here, 'bench.mjs'), ...args.map(String)]);
   const png = join(work, `${v.key}-${v.name}-given.png`.toLowerCase()), jpg = join(folder, `${v.name}.jpg`);
   await run('python3', ['-c', 'import sys; from PIL import Image; Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2], quality=88, optimize=True)', png, jpg]);

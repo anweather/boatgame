@@ -61,8 +61,9 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   its ground `City/Grounds/StiltGround`, at two states of the tide by two keys (`stilt-quarter`, `stilt-quarter-low`: what floats
   lies on the water or the mud, `StiltQuarterPlan.Afloat`); its kinds `City/StiltQuarterKit` over `City/StiltParts`, its boardwalks,
   boats and life `City/StiltQuarterWorks`. A plan over water gives its walked boards as `SettlementPlan.decks` (`DeckAt`).
-  `SettlementKinds` finds the kit that makes a plan's building, the fjord town's or this one. `StiltQuarterTests`; tool
-  `stilt-quarter <plan png> [low]`. The detail: `../../../../docs/building-kit.md`, "The stilt quarter's kinds".
+  `SettlementKinds` finds the kit that makes a plan's building, the fjord town's or this one. Its rooms: `City/StiltInside` (where each thing stands), `StiltThings`,
+  `StiltTrades`, `StiltHeart` (the temple's middle); `StiltInsideTests`. `StiltQuarterTests`; tool
+  `stilt-quarter <plan png> [low]`, `stilt-quarter rooms [name]`. The detail: `../../../../docs/building-kit.md`, "The stilt quarter's kinds".
 - **A site ground and the fjord island** (C168, D56's step 8): `SiteGround` keeps a hand-shaped ground exact inside its
   kept bounds and blends it into an island's own ground over its blend (`Blended`, `Weight`, `ToSite`, `ToIsland`,
   `Outline`); `FjordIsland` is the fjord test ground kept so inside an island fixed from home in the cold band, its own

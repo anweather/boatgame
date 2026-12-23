@@ -161,10 +161,10 @@ public static class StiltQuarter
         House(LampRing, R(31.5f), 1, "pole cutter", "the pole cutter's", 5.4f, 7.6f, false, false, Standing.Middle, 5, true);
         House(LampRing, R(37.4f), 1, "smoker", "the crab smoker's", 6.6f, 7.2f, false, true, Standing.Low, 6);
         House(LampRing, R(45.2f), 1, "lamp keeper", "the lamp keeper's", 5f, 8.2f, true, false, Standing.Middle, 4);
-        House(LampRing, R(42.6f), -1, "ropemaker", "the ropemaker's", 5.2f, 7.8f, false, false, Standing.Low, 6, true);
+        House(LampRing, R(42.6f), -1, "ropemaker", "the ropemaker's", 5.5f, 7.8f, false, false, Standing.Low, 6, true);
         House(LampRing, R(-41f), -1, "dyer", "the dyer's", 6.8f, 6.8f, false, true, Standing.Middle, 5, true);
         House(LampRing, R(-50f), -1, "basket maker", "the basket maker's", 4.9f, 7f, false, false, Standing.Middle, 4);
-        House(LampRing, R(24f), -1, "shell burner", "the shell burner's", 5f, 8.2f, true, false, Standing.Middle, 5);
+        House(LampRing, R(24f), -1, "shell burner", "the shell burner's", 5.3f, 8.5f, true, false, Standing.Middle, 5);
         House(LampRing, R(33f), -1, "paddle carver", "the paddle carver's", 7f, 6.8f, false, true, Standing.Middle, 6);
         House(Kettle, R(-49f, Inner), 1, "harbour keeper", "the harbour keeper's", 5.6f, 7.8f, true, false, Standing.High, 4);
         House(Kettle, R(46f, Inner), 1, "midwife", "the midwife's", 5.2f, 7.6f, false, false, Standing.Middle, 4, true);
@@ -177,14 +177,14 @@ public static class StiltQuarter
         Lane(lane, 14.9f, 1, "fisher", "the youngest sister's", 6.8f, 6.6f, false, true, Standing.Middle, 5);
         Lane(lane, 21.9f, 1, "widow", "the widow's", 4.6f, 7.8f, true, false, Standing.Low, 3);
         Lane(lane, 29f, 1, "bark cutter", "the bark cutter's", 5.4f, 6.8f, false, false, Standing.Middle, 6, true);
-        Lane(p.Way(NetLane), 14f, -1, "netter", "the netter's", 5f, 7f, false, false, Standing.Middle, 6);
+        Lane(p.Way(NetLane), 14f, -1, "netter", "the netter's", 5.3f, 7.5f, false, false, Standing.Middle, 6);
         var raft = p.Way(RaftLane);
         void Hut(float s, int side, string name, int people, bool mirrored, float wide = 3.9f, float deep = 5f, float rise = 2.05f) => Put(raft, raft.At(s).at, side, StiltQuarterKit.Raft, "shell picker", name, wide, deep, 1.62f, rise, StiltParts.Mat, Standing.Low, people, false, mirrored, RaftOff);
         Hut(14.2f, 1, "the first raft", 5, false, 4.1f, 5.4f, 2.2f);
         Hut(12.6f, -1, "the crab picker's raft", 4, true);
         Hut(20.6f, 1, "the old man's raft", 2, true, 3.4f, 4.3f, 1.8f);
         Hut(22.4f, -1, "the wide raft", 6, false, 4.8f, 5.2f, 2.3f);
-        Hut(28f, 1, "the twins' raft", 4, false);
+        Hut(28f, 1, "the twins' raft", 4, false, 4.4f, 4.3f, 2.2f);
         Hut(33f, -1, "the last raft", 5, true, 4.3f, 4.8f, 2.4f);
 
         var market = new Vector2(234.4f, 202.8f);

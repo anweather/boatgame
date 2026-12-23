@@ -102,7 +102,7 @@ public static class MeshDigest
             Int(h, n);
             return;
         }
-        foreach (var f in t.GetFields(Fields).Where(f => !typeof(Delegate).IsAssignableFrom(f.FieldType) && !f.FieldType.IsInterface).OrderBy(f => f.Name, StringComparer.Ordinal))
+        foreach (var f in t.GetFields(Fields).Where(f => !typeof(Delegate).IsAssignableFrom(f.FieldType) && !f.FieldType.IsInterface && !(f.FieldType == typeof(List<KitLit>) && f.GetValue(o) == null)).OrderBy(f => f.Name, StringComparer.Ordinal))
             Walk(f.GetValue(o), h, seen, depth + 1);
     }
 }
