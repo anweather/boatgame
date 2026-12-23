@@ -1,11 +1,11 @@
 using UnityEngine;
 
-// The afterglow (off by default; -afterglow <s> turns it on, s its share, 1 when no number follows): from the sun on the sea's line to 5 degrees under it the clouds are dark plum with undersides lit crimson to coral near the sun's place, and the sky indigo over mauve over dusty rose, a thin red strip on the line (Afterglow.hlsl, which reads _Afterglow). None of it with the sun NoneAbove degrees up or more, whole by WholeBelow, handed back to the night between HeldTill and GoneBelow; while it is shown it takes over the picture's darks from -sunset-blue (DarksLeft), so the two never darken twice.
+// The afterglow (off by default; -afterglow <s> turns it on, s its share, 1 when no number follows): from the sun's setting to 5 degrees under the line the clouds are dark plum with undersides lit crimson to coral near the sun's place, and the sky indigo over mauve over dusty rose, a thin red strip on the line (Afterglow.hlsl, which reads _Afterglow). It comes from the moment the disc touches the line (NoneAbove degrees up) until some ten seconds after it is gone (WholeBelow), so orange turns to rose over the whole of the setting, and goes between HeldTill and GoneBelow, by when the air's own red is spent and cannot come back from under it; while it is shown it takes over the picture's darks from -sunset-blue (DarksLeft), so the two never darken twice.
 public static class Afterglow
 {
     public const string Flag = "-afterglow";
 
-    public const float NoneAbove = 1f, WholeBelow = 0f, HeldTill = -5f, GoneBelow = -7f;
+    public const float NoneAbove = 1.6f, WholeBelow = -3.5f, HeldTill = -5f, GoneBelow = -10f;
 
     public static float Strength(string[] args) => AllLooks.Strength(args, Flag, most: 1f);
 

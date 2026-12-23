@@ -1,5 +1,6 @@
 // Far heaps against a low sun (#1492, only with -cloud-gold and -cloud-rim both on, never from above the clouds): how near its sunward outline a
-// point is picks dark body, fringe or gold side, in place of the march toward the sun.
+// point is picks dark body, fringe or gold side, in place of the march toward the sun. The air before one takes more of it than of an island as
+// far off (FarHeapAir), so what is farther is paler and more golden than what is nearer.
 #ifndef BOAT_FAR_HEAPS
 #define BOAT_FAR_HEAPS
 
@@ -13,10 +14,22 @@ static const float3 FringeBySun = float3(1.75, 1.17, 0.35), FringeRound = float3
 static const float3 LitAcross = float3(0.85, 0.51, 0.21), FringeDeep = float3(0.42, 0.17, 0.07), FringeGlow = float3(0.72, 0.29, 0.09);
 static const float3 BodyBySun = float3(0.066, 0.034, 0.034), BodyRound = float3(0.026, 0.015, 0.023), BodyAcross = float3(0.037, 0.032, 0.047);
 
-float FarHeapShare(float t)
+static const float FarHeapAirMore = 1.25, FarHeapAirFrom = 6000.0, FarHeapAirWhole = 14000.0, FarHeapLowEnough = 0.6;
+
+float AgainstALowSun()
 {
     if (SeaOfCloudSeen()) return 0.0;
-    return saturate(_CloudRim.x) * saturate(_CloudGold.x) * smoothstep(FarHeapFrom, FarHeapWhole, t) * smoothstep(FarHeapSunGone, FarHeapSunSets, _SunDirection.y) * GlowLeaves();
+    return smoothstep(0.0, FarHeapLowEnough, saturate(_CloudRim.x) * saturate(_CloudGold.x)) * smoothstep(FarHeapSunGone, FarHeapSunSets, _SunDirection.y);
+}
+
+float FarHeapShare(float t)
+{
+    return AgainstALowSun() * smoothstep(FarHeapFrom, FarHeapWhole, t);
+}
+
+float FarHeapAir(float t)
+{
+    return (1.0 - AirSeen(t * FarHeapAirMore)) * smoothstep(FarHeapAirFrom, FarHeapAirWhole, t);
 }
 
 float3 FarHeapWay(float3 d, float3 sun, float mu, out float reach, out float across)

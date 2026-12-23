@@ -107,7 +107,8 @@ declare (`node tools/measure/weather/weather.mjs kinds` prints it from the code)
 | `seaBreezeFrom`, `seaBreezeMost`, `seaBreezeTo` | 11, 15, 20 | the hours the sea breeze begins, is strongest and ends | `-sea-breeze-from`, `-most`, `-to` |
 | `landBreezeFrom`, `landBreezeMost`, `landBreezeTo` | 21, 5.5, 11 | the hours the land breeze begins, is strongest and ends | `-land-breeze-from`, `-most`, `-to` |
 | `calmDays` | 2 | days between calms over a place; 0 takes them away (B59) | `-calm-days` |
-| `calmLeast`, `calmMost` | 4, 8 | how long a calm's dead wind lasts, in minutes, at least and at most | `-calm-least`, `-calm-most` |
+| `calmMost` | 8 | the longest a calm's dead wind lasts, in minutes; the shortest is half of it (a setting of its own, `calmLeast`, until `slowSun` needed its place) | `-calm-most` |
+| `slowSun` | 1 | how many times slower the sun goes near the horizon (`game-clock.md`, "The slow sun"); 1 the even sun | `-slow-sun` (3 with no number) |
 | `calmSignMinutes` | 4 | how long the wind eases, step by step, before a calm | `-calm-sign-minutes` |
 | `calmKm` | 9 | how far apart the calms' regions' middles are, in km | `-calm-km` |
 | `fogDays` | 1 | days between fogs over a place; 0 takes them away (B60) | `-fog-days` |
@@ -250,7 +251,7 @@ sea breezes and the weather ahead do; the first hour of play stays the world's. 
   Each site has one calm a period (`calmDays`) at a moment from the seed,
   moved to the nearest stretch of the period with no storm sign (0.1) and
   the fronts' wind under 8 m/s at its middle, shortened to fit (not under
-  `calmLeast`), and none if no stretch fits (`Calm.Plan`, kept per site and
+  half of `calmMost`), and none if no stretch fits (`Calm.Plan`, kept per site and
   period). At a place the calm also gives way to a storm's signs there and
   to a fronts' wind over 10 m/s (gone at 16).
 - Its shape in time (`Calm.Shape`): the wind eases in four steps from
