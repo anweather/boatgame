@@ -504,6 +504,9 @@
     <Compile Include="$(Game)City/Game/HomeCast.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/CapCast.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomePosts.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/HomesCast.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/HomesAlive.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/HomesTalk.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeVillageAlive.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Chart/*.cs" Link="Game/Chart/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Asks/*.cs" Link="Game/Asks/%(Filename)%(Extension)" />
