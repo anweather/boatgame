@@ -110,6 +110,21 @@ public static class OwnBodyRun
         }
     }
 
+    static void Slides(List<float> all, BodyNumbers n)
+    {
+        var s = new BodyState();
+        for (int i = 0; i < 700; i++)
+        {
+            var down = Quaternion.Euler(40f * Mathf.Sin(i * 0.02f), 0f, 58f * Mathf.Sin(i * 0.013f)) * Vector3.down;
+            s.yaw = i * 1.3f;
+            s.feet += OwnDeck.Walks(n, s, Move(9, i), i % 200 > 100, false, 1f, 1f / 60f);
+            all.Add((float)OwnDeck.Slides(n, s, down, 1.2f, 4.6f, i % 400 < 200, 1f / 60f));
+            OwnDeck.Keeps(s, 1.2f, 4.6f, 0.3f);
+            all.Add(s.feet.x);
+            all.Add(s.feet.z);
+        }
+    }
+
     static void Climbs(List<float> all, bool felt)
     {
         var line = new ClimbLine(new Vector3(3f, 1f, 2f), new Vector3(3.2f, 5.4f, 2.5f), new Vector3(0.3f, 0f, 1f), 0.5f, new Vector3(3f, 1f, 1.4f), new Vector3(3.2f, 5.4f, 3f));
@@ -138,6 +153,7 @@ public static class OwnBodyRun
             Swims(all, n);
             Dives(all, n);
             Rests(all, n);
+            Slides(all, n);
         }
     }
 }

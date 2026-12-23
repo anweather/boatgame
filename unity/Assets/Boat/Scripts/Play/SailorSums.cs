@@ -160,7 +160,7 @@ public static class SailorSums
 
     public static float AlongAboard(float z, float length) => Mathf.Clamp(z, -length * 0.42f, length * 0.42f);
 
-    public static Vector3 Slid(Vector3 feet, Vector3 slope, float steep, float slipAt, float dt) => feet + slope / steep * (Mathf.Min((steep - slipAt) * 9f, 3.5f) * dt);
+    public static Vector3 Slid(Vector3 feet, Vector3 slope, float steep, float slipAt, float by, float most, float dt) => feet + slope / steep * (Mathf.Min((steep - slipAt) * by, most) * dt);
 
     public static bool SlidOff(Vector3 feet, float half, float length, float steep, float slipAt, bool awash, float tippedOffFrom)
     {

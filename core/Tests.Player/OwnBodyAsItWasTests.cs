@@ -513,4 +513,51 @@ public class OwnBodyAsItWasTests
         }
         foreach (int many in poses) Assert.That(many, Is.GreaterThan(40), string.Join(" ", poses));
     }
+
+    [Test]
+    public void Sliding_on_a_deck_that_tips_is_as_it_was()
+    {
+        var n = OneBody.Numbers(false);
+        var dice = new Dice(12);
+        int slid = 0, over = 0;
+        foreach (bool awash in new[] { true, false })
+        {
+            const float length = 4.6f;
+            var s = new BodyState();
+            var feet = Vector3.zero;
+            float tiltX = 0f, tiltZ = 0f, slipAt = awash ? 0.34f : 0.5f;
+            for (int i = 0; i < Steps; i++)
+            {
+                float dt = dice.In(0.004f, 0.05f), yaw = dice.In(-180f, 180f), pace = dice.One(3) ? 0.5f : 1f, half = (awash ? 0.9f : 0.6f) * 1.4f;
+                if (i % 30 == 0) (tiltX, tiltZ) = (dice.In(-60f, 60f), dice.In(-60f, 60f));
+                bool runs = dice.One(2), laden = dice.One(2);
+                var move = dice.Move();
+                var down = Quaternion.Euler(tiltX, 0f, tiltZ) * Vector3.down;
+                feet += Quaternion.Euler(0f, yaw, 0f) * new Vector3(move.x, 0f, move.y) * (1.5f * (runs ? 1.75f * (laden ? 0.8f : 1f) : 1f) * pace * dt);
+                var slope = new Vector3(down.x, 0f, down.z);
+                float steep = slope.magnitude;
+                var was = OwnDeck.Now.Stands;
+                if (steep > slipAt)
+                {
+                    was = OwnDeck.Now.Slides;
+                    feet += slope / steep * (Mathf.Min((steep - slipAt) * 9f, 3.5f) * dt);
+                    if ((Mathf.Abs(feet.x) > half || Mathf.Abs(feet.z) > length * 0.42f) && steep > Mathf.Max(slipAt + (awash ? 0f : 0.14f), 0.8f)) was = OwnDeck.Now.GoesOver;
+                }
+                s.yaw = yaw;
+                s.feet += OwnDeck.Walks(n, s, move, runs, laden, pace, dt);
+                Assert.That(OwnDeck.Slides(n, s, down, half, length, awash, dt), Is.EqualTo(was), $"step {i}");
+                Same(s.feet, feet, $"the feet, step {i}");
+                if (was == OwnDeck.Now.Slides) slid++;
+                if (was == OwnDeck.Now.GoesOver)
+                {
+                    over++;
+                    s.feet = feet = Vector3.zero;
+                }
+                feet = new Vector3(Mathf.Clamp(feet.x, -half, half), 0.3f, Mathf.Clamp(feet.z, -length * 0.42f, length * 0.42f));
+                OwnDeck.Keeps(s, half, length, 0.3f);
+                Same(s.feet, feet, $"kept aboard, step {i}");
+            }
+        }
+        Assert.That(Math.Min(slid / 10, over), Is.GreaterThan(10), $"slid {slid} steps, went over {over} times");
+    }
 }

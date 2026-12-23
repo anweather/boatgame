@@ -199,7 +199,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     float dip, dipSpeed, joltedAt, struckSeen, steadyEyes;
     static float restFov => Settings.Fov;
-    Vector3 feet;
+    ref Vector3 feet => ref own.feet;
     ref float yaw => ref own.yaw;
     ref float pitch => ref own.pitch;
     Arms arms;

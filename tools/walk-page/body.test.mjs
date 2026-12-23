@@ -101,3 +101,27 @@ test('knocked over it lies, does not walk, and gets up', () => {
   walked(body, 0.6, () => ({ way: [1, 0] }));
   assert.ok(!body.down && body.own.pose === 0 && body.at[0] - x > 0.3);
 });
+
+test('from the quay on to the raft by a jump, and it carries one', () => {
+  const body = yard({ swell: 0.15 });
+  body.set(0, 1, -12);
+  walked(body, 1.6, (t, b) => ({ way: b.aboard ? [0, 0] : [0, -1], jumps: b.at[2] < -13.4 }));
+  assert.ok(body.aboard && body.stands, `it is at ${body.at}`);
+  const highs = [];
+  walked(body, 6, () => ({}), (t, b) => highs.push(b.at[1]));
+  assert.ok(Math.max(...highs) - Math.min(...highs) > 0.2, 'it rides the swell');
+});
+
+test('a deck that tips slides one down it, and over the side when it tips far', () => {
+  const body = yard();
+  body.boards(body.raft);
+  body.raft.tipped = [0, 0.3];
+  walked(body, 1, () => ({}));
+  assert.ok(body.aboard && Math.abs(body.own.feet.x) < 0.01, 'at 17 degrees one stands');
+  body.raft.tipped = [0, 0.5];
+  walked(body, 1.5, () => ({}));
+  assert.ok(body.aboard && body.own.feet.x < -0.5, 'at 29 one slides, and holds at the edge');
+  body.raft.tipped = [0, 1];
+  walked(body, 1.5, () => ({}));
+  assert.ok(!body.aboard && body.swims, 'at 57 one is in the water');
+});
