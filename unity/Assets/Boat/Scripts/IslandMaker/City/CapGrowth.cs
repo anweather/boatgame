@@ -161,7 +161,7 @@ public static class CapGrowth
             Vector3 On(float da, float ds)
             {
                 float phi = Mathf.Clamp(s + ds, 0.01f, 0.93f) * Mathf.PI * 0.5f, across = Mathf.Sin(phi);
-                return CapPoint(c, a + da, across, c.high * Mathf.Pow(Mathf.Cos(phi), 0.86f), 0f);
+                return CapPoint(c, a + da, across, c.high * Mathf.Pow(Mathf.Max(0f, Mathf.Cos(phi)), 0.86f), 0f);
             }
             var middle = On(0f, 0f);
             if (c.cut != null && c.cut(g.at + g.turn * middle)) continue;

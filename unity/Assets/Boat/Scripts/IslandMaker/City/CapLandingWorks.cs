@@ -616,7 +616,7 @@ public static class CapLandingWorks
             {
                 float t = k / 16f, x = -Mathf.Cos(Mathf.PI * t) * reach;
                 var q = side * x + way * (1.6f * (t - 0.5f));
-                float y = k is 0 or 16 ? height(on + q) - up - 0.5f : 3.9f * Mathf.Pow(Mathf.Sin(Mathf.PI * t), 0.5f) + 0.15f * Mathf.Sin(7f * t + s);
+                float y = k is 0 or 16 ? height(on + q) - up - 0.5f : 3.9f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * t)), 0.5f) + 0.15f * Mathf.Sin(7f * t + s);
                 path.Add(new Vector3(q.x, y, q.y));
             }
             var g = new Grown(r);
