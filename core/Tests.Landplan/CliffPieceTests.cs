@@ -10,6 +10,14 @@ public sealed class CliffPieceTests
     public const int MostBytes = 220 * 1024;
 
     [Test]
+    public void ACornerLiesInMemoryAsTheMeshReadsIt()
+    {
+        int Off(string field) => (int)System.Runtime.InteropServices.Marshal.OffsetOf<CliffPiece.Corner>(field);
+        Assert.That(new[] { Off("at"), Off("look"), Off("way") }, Is.EqualTo(new[] { 0, 12, 16 }), "the place, then the colour, then the first texture coordinate, as Unity orders a mesh's streams");
+        Assert.That(System.Runtime.InteropServices.Marshal.SizeOf<CliffPiece.Corner>(), Is.EqualTo(CliffPiece.CornerBytes));
+    }
+
+    [Test]
     public void EveryChunkIsSmallEnoughForAFrameAndHalfAsHeavyAsItsSkin()
     {
         var of = CliffHeadland.Made();
