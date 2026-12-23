@@ -19,7 +19,7 @@ public sealed class Cut
 
 public sealed class WayTold
 {
-    public int seed, players, cityKm;
+    public int seed, players, cityKm, coinsFromAsks, coinsForTheirOwn;
     public string crew, theme;
     public double orderedAt = double.NaN, cityAt = double.NaN, citySeen = double.NaN, wayKnown = double.NaN, coinsWaited, dared;
     public double voyageMinutes, voyageWorldHours, voyageKm;

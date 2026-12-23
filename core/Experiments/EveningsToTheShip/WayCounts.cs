@@ -67,6 +67,7 @@ public static class WayCounts
         ("the longest stretch with nothing new in an evening from the second on, minutes", g => Middle(Evenings(g).Where(x => x.n > 0).Select(x => x.w.LongestWithoutNew(x.n)))),
         ("storms that harmed the raft, a crew", g => $"{g.Average(w => (double)w.cuts[^1].harms):0.00}"),
         ("minutes a crew waited out storms or ran from them", g => Spread(g.Select(w => Time(w.cuts[^1], "waiting for weather") / 60.0), "0")),
+        ("of the coins jobs paid, for what the asker's own market sells", g => $"{100.0 * g.Sum(w => (double)w.coinsForTheirOwn) / Math.Max(1.0, g.Sum(w => (double)w.coinsFromAsks)):0}%"),
         ("coins left over when she is ordered", g => Middle(g.Where(w => w.Ordered).Select(w => (double)w.cuts[^1].coins))),
         ("village works built, a crew", g => $"{g.Average(w => (double)w.cuts[^1].works):0.00}"),
         ("km sailed to the ship", g => Middle(g.Select(w => w.cuts[^1].km))),

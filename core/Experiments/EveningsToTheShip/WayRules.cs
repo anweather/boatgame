@@ -42,7 +42,7 @@ public sealed class WayRules
     public EveningRules rules = Played;
     public RaftThing[] things = Array.Empty<RaftThing>();
     public ShipPiece[] pieces = ShipPiece.Whole(ShipPrice.Default);
-    public bool yardKeeps, slowRaft;
+    public bool yardKeeps, slowRaft, notTheirOwn;
     public int homeAsksAStanding, homeStandingMost = 4, runShareMilli;
 
     public int CoinsInAll => pieces.Sum(p => p.coins);
@@ -78,5 +78,7 @@ public sealed class WayRules
         new() { name = "the yard sells her goods, and the ship in five pieces", yardKeeps = true, pieces = ShipPiece.Five },
         new() { name = "that, with rack and shelter", yardKeeps = true, pieces = ShipPiece.Five, things = RackAndShelter },
         new() { name = "that, with the first study's mends and the cargo run", yardKeeps = true, pieces = ShipPiece.Five, things = RackAndShelter, rules = FirstMends, runShareMilli = 500 },
+        new() { name = "no one asks for what their own market sells", notTheirOwn = true },
+        new() { name = "the yard sells her goods, five pieces, rack and shelter, and no one asks for what their own market sells", notTheirOwn = true, yardKeeps = true, pieces = ShipPiece.Five, things = RackAndShelter },
     };
 }

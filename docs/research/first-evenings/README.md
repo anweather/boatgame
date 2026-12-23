@@ -1,5 +1,8 @@
 # The first evenings, played in code
 
+**Since found:** the boats' speeds here are from before they were made twice as fast (B362), so passages are about twice too long and
+crews see too little in an evening. See [the evenings to the ship](../evenings-to-the-ship/README.md).
+
 **The question:** what do a crew's first three hours look like, and where do they go wrong?
 
 **How:** `core/Experiments/FirstEvenings/` plays a careful, a greedy and a wandering crew, each as two players and as

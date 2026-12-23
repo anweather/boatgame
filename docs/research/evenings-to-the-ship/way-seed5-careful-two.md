@@ -1,0 +1,159 @@
+# Seed 5: a careful crew, two players
+
+- **0:00** (day 1, 07:00) The two of you wake wrecked on a low cay. Smoke stands over the water: a village.
+- **0:08** (day 1, 16:36) The raft is built from what washed up: logs, a mast, a strip of sail.
+- **0:14** (day 1, 23:47) Off the dock a dark band comes down the wind; the gust takes the mast and you row the last of it.
+- **0:22** (day 2, 09:24) New land from the hill over the village: 13 islands, the nearest an island 4.9 km north.
+- **0:25** (day 2, 13:00) The village's board: bringing 4 timber (too heavy for this boat); riding out a storm (not in this boat); 7 fresh reef snapper for a feast; gathering 5 salted fish off their own shore; bringing 7 aloe; bringing 5 salt.
+- **0:25** (day 2, 13:00) Took it on: 7 fresh reef snapper for a feast, for 4 silver, 1 bronze and 2 salted fish.
+- **0:25** (day 2, 13:00) Took it on: gathering 5 salted fish off their own shore, for 4 silver, 1 bronze and 2 salted fish.
+- **0:27** (day 2, 15:29) Fished off the shore until there were 7 reef snapper.
+- **0:32** (day 2, 21:29) Gathered 5 salted fish.
+- **0:34** (day 2, 23:53) Paid for 7 fresh reef snapper for a feast: 4 silver, 1 bronze and goods worth 1 silver, 8 bronze. The purse holds 4 silver, 1 bronze.
+- **0:34** (day 2, 23:53) Paid for gathering 5 salted fish off their own shore: 4 silver, 1 bronze and goods worth 1 silver, 8 bronze. The purse holds 8 silver, 2 bronze.
+- **0:35** (day 3, 07:00) Nothing worth doing. Sat by the fire until the next day's board.
+- **0:38** (day 3, 10:35) Sold goods you were paid in for 3 silver, 6 bronze.
+- **0:38** (day 3, 10:35) The village's board: raising a bronze bell off an island 8.5 km north-east (nothing in the game does this yet); a passenger to an island 12.9 km south; driving off the wolf on an island 18.4 km north (nothing in the game does this yet); gathering 4 flax off their own shore; bringing 3 seabird egg; bringing 5 salt.
+- **0:38** (day 3, 10:35) Took it on: gathering 4 flax off their own shore, for 1 silver, 7 bronze and 1 flax.
+- **0:38** (day 3, 10:35) Took it on: bringing 5 salt, for 1 silver, 7 bronze and 27 flax.
+- **0:42** (day 3, 15:24) Gathered 4 flax.
+- **0:43** (day 3, 16:35) Paid for gathering 4 flax off their own shore: 1 silver, 7 bronze and goods worth 3 bronze. The purse holds 1 gold, 2 silver, 7 bronze.
+- **0:53** (day 5, 03:02) The raft came in at a new shore after 8 minutes (0.4 hours by the sun's clock).
+- **0:53** (day 5, 03:02) First time ashore at Pogos: thorn scrub, a grave mound; nobody lives here.
+- **0:58** (day 5, 09:02) Gathered 5 salt on Pogos.
+- **1:08** (day 6, 21:04) The raft came in at the village after 8 minutes (0.5 hours by the sun's clock).
+- **1:09** (day 6, 22:16) Paid for bringing 5 salt: 1 silver, 7 bronze and goods worth 4 silver, 8 bronze. The purse holds 1 gold, 4 silver, 4 bronze.
+- **1:12** (day 7, 01:52) Sold goods you were paid in for 2 silver.
+- **1:12** (day 7, 01:52) The village's board: a parcel to an island 16.5 km south-east (too far for this boat); bringing 3 feathers; driving off the wolf on an island 18.4 km north (nothing in the game does this yet); gathering 5 flax off their own shore; 6 fresh parrotfish for a feast; bringing 10 salt.
+- **1:12** (day 7, 01:52) Took it on: 6 fresh parrotfish for a feast, for 8 bronze and 4 salted fish.
+- **1:12** (day 7, 01:52) Took it on: bringing 10 salt, for 8 bronze and 8 salted fish and 19 flax.
+- **1:14** (day 7, 07:08) Fished off the shore until there were 6 parrotfish.
+- **1:15** (day 7, 08:20) Paid for 6 fresh parrotfish for a feast: 8 bronze and goods worth 3 silver, 6 bronze. The purse holds 1 gold, 7 silver.
+- **1:25** (day 9, 01:28) The raft came in at a new shore after 8 minutes (0.5 hours by the sun's clock).
+- **1:25** (day 9, 01:28) First time ashore at Malo: thorn scrub, a fresh spring; nobody lives here.
+- **1:35** (day 9, 13:28) Gathered 10 salt on Malo.
+- **1:47** (day 11, 14:51) The raft came in at the village after 10 minutes (0.7 hours by the sun's clock).
+- **1:48** (day 11, 16:03) Paid for bringing 10 salt: 8 bronze and goods worth 1 gold, 8 bronze. The purse holds 1 gold, 7 silver, 8 bronze.
+- **1:51** (day 11, 19:39) Sold goods you were paid in for 2 silver, 4 bronze.
+- **1:51** (day 11, 19:39) The village's board: riding out a storm (not in this boat); bringing 10 salt; 9 jars of water to an island 12.9 km south; gathering 3 flax off their own shore; bringing 4 feathers; a parcel to an island 6.0 km east.
+- **1:51** (day 11, 19:39) Took it on: bringing 4 feathers, for no coins.
+- **2:07** (day 14, 12:15) The raft came in at a new shore after 13 minutes (0.9 hours by the sun's clock).
+- **2:07** (day 14, 12:15) First time ashore at Lono: bird mountain, a stone labyrinth; nobody lives here.
+- **2:11** (day 14, 17:03) Gathered 4 feathers on Lono.
+- **2:24** (day 17, 03:15) The raft came in at the village after 11 minutes (0.8 hours by the sun's clock).
+- **2:25** (day 17, 04:27) Paid for bringing 4 feathers: no coins. The purse holds 2 gold.
+- **2:28** (day 17, 08:03) Sold goods you were paid in for 3 bronze.
+- **2:28** (day 17, 08:03) The village's board: 4 fresh reef snapper for a feast; raising an old anchor off an island 21.7 km south (nothing in the game does this yet); bringing 6 deer hide (too far for this boat); a parcel to an island 6.0 km east; bringing 8 salt; gathering 4 salted fish off their own shore.
+- **2:28** (day 17, 08:03) Took it on: 4 fresh reef snapper for a feast, for no coins and 4 salted fish.
+- **2:28** (day 17, 08:03) Took it on: a parcel to an island 6.0 km east, for no coins and 8 salted fish and 2 coconut.
+- **2:29** (day 17, 09:29) Fished off the shore until there were 4 reef snapper.
+- **2:30** (day 17, 10:41) The parcel is stowed.
+- **2:31** (day 17, 11:53) Paid for 4 fresh reef snapper for a feast: no coins and goods worth 3 silver, 6 bronze. The purse holds 1 gold, 9 silver, 9 bronze.
+- **2:43** (day 19, 09:03) The raft came in at a new shore after 10 minutes (0.6 hours by the sun's clock).
+- **2:43** (day 19, 09:03) First time ashore at Maser: bird mountain, a quarry.
+- **2:44** (day 19, 10:15) Paid for a parcel to here: no coins and goods worth 7 silver, 4 bronze. The purse holds 1 gold, 9 silver, 9 bronze.
+- **2:47** (day 19, 13:51) Sold goods you were paid in for 3 bronze.
+- **2:47** (day 19, 13:51) Maser's board: 2 fresh anchovy for a feast; bringing 4 salt; a parcel to the village; gathering 4 feathers off their own shore; bringing 5 coconut; bringing 10 timber (too heavy for this boat).
+- **2:47** (day 19, 13:51) Took it on: 2 fresh anchovy for a feast, for no coins and 2 seabird egg and 2 anchovy.
+- **2:47** (day 19, 13:51) Took it on: gathering 4 feathers off their own shore, for no coins and 2 seabird egg and 2 anchovy and 2 skipjack.
+- **2:47** (day 19, 14:34) Fished off the shore until there were 2 anchovy.
+- **2:51** (day 19, 19:22) Gathered 4 feathers.
+- **2:53** (day 19, 21:46) Paid for 2 fresh anchovy for a feast: no coins and goods worth 1 silver, 6 bronze. The purse holds 2 gold, 2 bronze.
+- **2:53** (day 19, 21:46) Paid for gathering 4 feathers off their own shore: no coins and goods worth 2 silver, 4 bronze. The purse holds 2 gold, 2 bronze.
+- **2:53** (day 19, 21:46) Nothing in hand; the two of you sailed for the village.
+- **3:05** (day 21, 20:24) The raft came in at the village after 9 minutes (0.6 hours by the sun's clock).
+- **3:08** (day 22, 00:00) Sold goods you were paid in for 6 bronze.
+- **3:08** (day 22, 00:00) The village's board: bringing 8 goat hide; drawing half the shore of Lono; 2 fresh parrotfish for a feast; a parcel to Maser; gathering 5 coconut off their own shore; bringing 7 seabird egg.
+- **3:08** (day 22, 00:00) With 2 gold, 5 bronze put by, the two of you find little left to earn here and turn to the city, where the ship is built.
+- **3:08** (day 22, 00:00) Bought the ship's sailcloth from the village before leaving, 9 in all, for 3 silver, 6 bronze.
+- **3:20** (day 24, 13:40) New land from the deck: an island 15.6 km south-west.
+- **3:43** (day 28, 12:49) The raft came in at a new shore after 34 minutes (2.1 hours by the sun's clock).
+- **3:43** (day 28, 12:49) First time ashore at Sagorith: green downs, a city with a port.
+- **3:46** (day 28, 16:25) Sagorith's board: 6 fresh mackerel for a feast; bringing 6 cheese; 4 jars of water to an island 16.8 km north-east (too far for this boat); a parcel to an island 4.5 km north; bringing 8 cider; bringing 6 grain.
+- **3:46** (day 28, 16:25) Took it on: bringing 8 cider, for 1 gold, 1 silver.
+- **3:46** (day 28, 16:25) Took it on: bringing 6 cheese, for 9 silver, 8 bronze.
+- **3:46** (day 28, 16:25) Bought 8 cider for 8 bronze.
+- **3:46** (day 28, 16:25) Bought 6 cheese for 2 silver, 4 bronze.
+- **3:48** (day 28, 18:49) Paid for bringing 8 cider: 1 gold, 1 silver. The purse holds 2 gold, 3 silver, 9 bronze.
+- **3:48** (day 28, 18:49) Paid for bringing 6 cheese: 9 silver, 8 bronze. The purse holds 3 gold, 3 silver, 7 bronze.
+- **3:51** (day 29, 07:00) Nothing worth doing. Sat by the fire until the next day's board.
+- **3:54** (day 29, 10:35) Sagorith's board: drawing half the shore of Malo; 7 jars of water to Malo; 3 fresh mackerel for a feast; 2 fresh bass for a feast; bringing 9 flax; a parcel to an island 4.5 km north.
+- **3:54** (day 29, 10:35) Took it on: bringing 9 flax, for 1 gold, 2 bronze.
+- **3:54** (day 29, 10:35) Took it on: 3 fresh mackerel for a feast, for 2 silver, 4 bronze.
+- **3:54** (day 29, 10:35) Bought 9 flax for 3 silver, 6 bronze.
+- **3:55** (day 29, 11:40) Fished off the shore until there were 3 mackerel.
+- **3:57** (day 29, 14:04) Paid for bringing 9 flax: 1 gold, 2 bronze. The purse holds 3 gold, 9 silver, 7 bronze.
+- **3:57** (day 29, 14:04) Paid for 3 fresh mackerel for a feast: 2 silver, 4 bronze. The purse holds 4 gold, 2 silver, 1 bronze.
+- **4:00** (day 30, 07:00) Nothing worth doing. Sat by the fire until the next day's board.
+- **4:03** (day 30, 10:35) Sagorith's board: drawing all the shore of Lono; riding out a storm (not in this boat); 7 jars of water to the village; a parcel to an island 4.5 km north; gathering 8 grain off their own shore; 4 fresh bass for a feast.
+- **4:03** (day 30, 10:35) Took it on: 4 fresh bass for a feast, for 3 silver, 2 bronze.
+- **4:03** (day 30, 10:35) Took it on: a parcel to an island 4.5 km north, for 5 silver, 6 bronze.
+- **4:04** (day 30, 12:01) Fished off the shore until there were 4 bass.
+- **4:05** (day 30, 13:13) The parcel is stowed.
+- **4:06** (day 30, 14:25) Paid for 4 fresh bass for a feast: 3 silver, 2 bronze. The purse holds 4 gold, 5 silver, 3 bronze.
+- **4:13** (day 31, 12:32) The raft came in at a new shore after 5 minutes (0.3 hours by the sun's clock).
+- **4:13** (day 31, 12:32) First time ashore at Zepath: thorn scrub, a blowhole.
+- **4:14** (day 31, 13:44) Paid for a parcel to here: 5 silver, 6 bronze. The purse holds 5 gold, 9 bronze.
+- **4:17** (day 31, 17:20) Zepath's board: riding out a storm (not in this boat); 7 jars of water to an island 8.2 km south-west; raising an old anchor off Pogos (nothing in the game does this yet); bringing 9 wool; bringing 9 goat hide; a parcel to an island 5.2 km north.
+- **4:17** (day 31, 17:20) Took it on: a parcel to an island 5.2 km north, for 1 bronze and 1 goat hide and 1 aloe and 1 jack.
+- **4:17** (day 31, 17:20) Took it on: 7 jars of water to an island 8.2 km south-west, for 1 bronze and 1 goat hide and 1 aloe and 1 jack.
+- **4:18** (day 31, 18:32) The parcel is stowed.
+- **4:31** (day 33, 11:45) The raft came in at a new shore after 8 minutes (0.5 hours by the sun's clock).
+- **4:31** (day 33, 11:45) First time ashore at Ramus: thorn scrub, a farmstead and its fields.
+- **4:32** (day 33, 12:57) Paid for a parcel to here: 1 bronze and goods worth 1 silver, 4 bronze. The purse holds 5 gold, 1 silver.
+- **4:35** (day 33, 16:33) Sold goods you were paid in for 1 silver.
+- **4:35** (day 33, 16:33) Ramus's board: bringing 6 guano; 2 fresh jack for a feast; drawing half the shore of Maser; gathering 6 goat hide off their own shore; bringing 7 timber (too heavy for this boat); bringing 8 resin.
+- **4:35** (day 33, 16:33) Took it on: gathering 6 goat hide off their own shore, for 4 bronze and 8 goat hide.
+- **4:41** (day 33, 23:45) Gathered 6 goat hide.
+- **4:42** (day 34, 00:57) Paid for gathering 6 goat hide off their own shore: 4 bronze and goods worth 4 silver, 8 bronze. The purse holds 5 gold, 2 silver, 4 bronze.
+- **5:05** (day 37, 21:55) The raft came in at a new shore after 21 minutes (1.3 hours by the sun's clock).
+- **5:05** (day 37, 21:55) First time ashore at Fata: green downs, a windmill on the hill; nobody lives here.
+- **5:21** (day 40, 06:28) The raft came in at Zepath after 13 minutes (0.7 hours by the sun's clock).
+- **5:21** (day 40, 06:28) Paid for 7 jars of water to Fata: 1 bronze and goods worth 1 silver, 4 bronze. The purse holds 5 gold, 2 silver, 5 bronze.
+- **5:24** (day 40, 10:04) Sold goods you were paid in for 2 bronze.
+- **5:24** (day 40, 10:04) Zepath's board: 2 fresh needlefish for a feast; riding out a storm (not in this boat); a passenger to Sagorith; bringing 8 salt; 4 fresh jack for a feast; gathering 5 goat hide off their own shore.
+- **5:24** (day 40, 10:04) Took it on: 2 fresh needlefish for a feast, for no coins and 1 jack and 1 needlefish.
+- **5:24** (day 40, 10:04) Took it on: 4 fresh jack for a feast, for no coins and 1 jack and 1 needlefish.
+- **5:25** (day 40, 10:47) Fished off the shore until there were 2 needlefish.
+- **5:26** (day 40, 12:12) Fished off the shore until there were 4 jack.
+- **5:28** (day 40, 14:36) Paid for 2 fresh needlefish for a feast: no coins and goods worth 8 bronze. The purse holds 5 gold, 2 silver, 7 bronze.
+- **5:28** (day 40, 14:36) Paid for 4 fresh jack for a feast: no coins and goods worth 8 bronze. The purse holds 5 gold, 2 silver, 7 bronze.
+- **5:28** (day 40, 14:36) Left 9 goat hide and 3 jack and 2 needlefish on the beach to make room.
+- **5:28** (day 40, 14:36) Nothing in hand; the two of you sailed for Sagorith.
+- **5:36** (day 41, 14:01) The raft came in at Sagorith after 6 minutes (0.3 hours by the sun's clock).
+- **5:39** (day 41, 17:37) Sagorith's board: drawing half the shore of Pogos; a race to the wreck cay and back; 9 jars of water to an island 17.6 km north; bringing 7 aloe; 5 fresh bass for a feast; bringing 10 wool.
+- **5:39** (day 41, 17:37) Took it on: bringing 10 wool, for 1 gold, 2 silver, 2 bronze.
+- **5:39** (day 41, 17:37) Took it on: 5 fresh bass for a feast, for 4 silver.
+- **5:39** (day 41, 17:37) Bought 10 wool for 1 silver.
+- **5:40** (day 41, 19:24) Fished off the shore until there were 5 bass.
+- **5:42** (day 41, 21:48) Paid for bringing 10 wool: 1 gold, 2 silver, 2 bronze. The purse holds 6 gold, 1 silver, 5 bronze.
+- **5:42** (day 41, 21:48) Paid for 5 fresh bass for a feast: 4 silver. The purse holds 6 gold, 5 silver, 5 bronze.
+- **5:42** (day 41, 21:48) The city has no timber or resin to sell; the two of you set out for the forest island to fetch it.
+- **6:06** (day 46, 03:24) The raft came in at a new shore after 22 minutes (1.4 hours by the sun's clock).
+- **6:06** (day 46, 03:24) First time ashore at the forest island: pine fells; nobody lives here.
+- **6:10** (day 46, 08:12) Felled 2 timber for the ship: all the raft can carry.
+- **6:16** (day 46, 15:24) Gathered 6 resin for the ship.
+- **6:40** (day 50, 23:53) The raft came in at Sagorith after 23 minutes (1.4 hours by the sun's clock).
+- **6:43** (day 51, 03:29) Sagorith's board: 4 jars of water to Malo; riding out a storm (not in this boat); bringing 4 guano; 5 fresh bass for a feast; a parcel to Zepath; bringing 10 aloe.
+- **6:43** (day 51, 03:29) The city has no timber to sell; the two of you set out for the forest island to fetch it.
+- **7:10** (day 55, 18:56) The raft came in at the forest island after 25 minutes (1.5 hours by the sun's clock).
+- **7:14** (day 55, 23:44) Felled 2 timber for the ship: all the raft can carry.
+- **7:41** (day 60, 19:07) The raft came in at Sagorith after 25 minutes (1.6 hours by the sun's clock).
+- **7:44** (day 60, 22:43) Sagorith's board: a race to Malo and back; 6 fresh bass for a feast; bringing 10 cider; bringing 8 grain; gathering 4 grain off their own shore; bringing 8 cheese.
+- **7:44** (day 60, 22:43) The city has no timber to sell; the two of you set out for the forest island to fetch it.
+- **8:10** (day 65, 10:29) The raft came in at the forest island after 24 minutes (1.5 hours by the sun's clock).
+- **8:14** (day 65, 15:17) Felled 2 timber for the ship: all the raft can carry.
+- **8:41** (day 70, 14:53) The raft came in at Sagorith after 25 minutes (1.6 hours by the sun's clock).
+- **8:44** (day 70, 18:29) Sagorith's board: raising an old anchor off Fata (nothing in the game does this yet); bringing 7 cheese; a parcel to Maser; a parcel to Zepath; bringing 8 salt; gathering 6 cheese off their own shore.
+- **8:44** (day 70, 18:29) The city has no timber to sell; the two of you set out for the forest island to fetch it.
+- **9:09** (day 75, 03:16) The raft came in at the forest island after 23 minutes (1.4 hours by the sun's clock).
+- **9:13** (day 75, 08:04) Felled 2 timber for the ship: all the raft can carry.
+- **9:40** (day 80, 07:14) The raft came in at Sagorith after 25 minutes (1.6 hours by the sun's clock).
+- **9:43** (day 80, 10:50) Sagorith's board: bringing 7 goat hide; a parcel to an island 16.8 km north-east (too far for this boat); 7 fresh mackerel for a feast; a parcel to Zepath; gathering 6 cheese off their own shore; bringing 3 cider.
+- **9:43** (day 80, 10:50) The city has no timber to sell; the two of you set out for the forest island to fetch it.
+- **10:08** (day 84, 22:38) The raft came in at the forest island after 23 minutes (1.5 hours by the sun's clock).
+- **10:12** (day 85, 03:26) Felled 2 timber for the ship.
+- **10:40** (day 90, 04:15) The raft came in at Sagorith after 26 minutes (1.6 hours by the sun's clock).
+- **10:43** (day 90, 07:51) The ship is ordered at the city's yard, for 6 gold.
+- **10:43** (day 90, 07:51) Sagorith's board: a race to the forest island and back; 6 fresh bass for a feast; raising a bronze bell off Pogos (nothing in the game does this yet); bringing 4 flax; bringing 10 grain; a parcel to Zepath.
+

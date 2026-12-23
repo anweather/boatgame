@@ -160,9 +160,18 @@ public sealed partial class EveningCrew
         New("city", sea.Of(City).name);
     }
 
+    partial void Hung(List<Ask> board)
+    {
+        if (way == null || !way.notTheirOwn) return;
+        board.RemoveAll(a => a.archetype == "fetch" && a.state == AskState.Offered && economy.At(at).Stock(a.steps[^1].what) - Trader.LeavesStock >= a.steps[^1].need);
+    }
+
     partial void WorkedOn(Ask a)
     {
-        if (way == null || way.homeAsksAStanding <= 0 || a.giver != Home || homeWords >= way.homeStandingMost) return;
+        if (way == null) return;
+        told_.coinsFromAsks += a.reward.coins;
+        if (noted.TryGetValue(a.id, out var o) && o.ownMarket) told_.coinsForTheirOwn += a.reward.coins;
+        if (way.homeAsksAStanding <= 0 || a.giver != Home || homeWords >= way.homeStandingMost) return;
         if (++homeAsks % way.homeAsksAStanding != 0) return;
         journal.asks.Add(new Ask { id = $"word {++homeWords}", giver = City, state = AskState.Paid, standingGot = 1 });
         Say("The village sends word to the city of the work you do: one more standing there.");
