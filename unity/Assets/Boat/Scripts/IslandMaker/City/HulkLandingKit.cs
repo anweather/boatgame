@@ -155,13 +155,14 @@ public static class HulkLandingKit
         g.shown = GrownShown.Whole;
         HulkSkin.Sides(g, h, 0f, to, _ => -h.draw, h.Rail, HulkSkin.Of(tone), 0f, count, 0f, holes);
         if (holes != null) HulkSkin.Lip(g, h, holes.Where(o => o.hi > h.Rail(o.at)).ToList(), 0.13f, OldPlank);
-        HulkSkin.Lining(g, h, 0f, to, s => h.Rail(s) - deck - 0.05f, h.Rail, 0.12f, holes);
+        string lining = tone == Tar ? HulkSkin.Of(OldTar) : CityLooks.DeckSkin;
+        HulkSkin.Lining(g, h, 0f, to, s => h.Rail(s) - deck - 0.05f, h.Rail, 0.12f, holes, 1.6f, lining);
         if (striped) HulkShapes.Ribbon(g, h, 0f, to, s => h.Rail(s) * (count - 3f) / count, strake * 0.96f, 0.02f, Bleached, holes, 1.8f);
         HulkShapes.Ribbon(g, h, 0f, to, s => h.Rail(s) - deck - 0.24f, 0.22f, 0.11f, wale ?? (tone == Tar ? OldTar : Tar), holes);
         HulkShapes.Ribbon(g, h, 0f, to, s => 0.9f + 0.35f * (h.Rail(s) - h.side), 0.2f, 0.1f, wale ?? (tone == Tar ? OldTar : Tar), holes);
         g.shown = GrownShown.Plain;
         HulkSkin.Sides(g, h, 0f, to, _ => -0.5f, h.Rail, HulkSkin.Of(tone), 0f, count, 0f, null, 2.4f, 2.4f);
-        HulkSkin.Lining(g, h, 0f, to, s => h.Rail(s) - deck, h.Rail, 0.12f, null, 2.4f);
+        HulkSkin.Lining(g, h, 0f, to, s => h.Rail(s) - deck, h.Rail, 0.12f, null, 2.4f, lining);
         g.shown = GrownShown.Always;
         HulkShapes.Ribbon(g, h, 0f, to, s => h.Rail(s), 0.1f, 0.09f, Plank, holes, 1.6f, 0.17f);
         HulkShapes.Stem(g, h, tone == Tar ? OldTar : Tar, 0.45f);
@@ -178,13 +179,14 @@ public static class HulkLandingKit
 
     static void Port(KitRecipe r, Grown g, HullForm h, float s, float y, float hand, float half, float high, string lid, bool open, bool lit = true)
     {
-        Vector3 at = h.Skin(s, y, hand), n = h.Out(s, y, hand), along = h.fore, up = Vector3.Cross(n, along).normalized;
+        Vector3 at = h.Skin(s, y, hand), n = h.Out(s, y, hand), up = Vector3.Cross(n, h.fore).normalized;
         if (up.y < 0f) up = -up;
+        var along = Vector3.Cross(up, n).normalized;
         var turn = Quaternion.LookRotation(n, up);
         g.shown = GrownShown.Whole;
         if (open)
         {
-            RigShapes.Plug(g.Of(Lamp), at - up * 0.14f - n * 0.1f, along, up, n, 2f * half + 0.4f, high + 0.28f);
+            RigShapes.Plug(g.Of(Lamp), at - up * 0.12f - n * 0.17f, along, up, n, 2f * half + 0.36f, high + 0.24f);
             foreach (float x in new[] { -half * 0.33f, half * 0.33f }) RigShapes.Slab(g, OldTar, at + along * x + up * high * 0.5f - n * 0.08f, new Vector3(0.045f, high, 0.05f), turn);
             RigShapes.Slab(g, OldTar, at + up * high * 0.5f - n * 0.08f, new Vector3(2f * half, 0.045f, 0.05f), turn);
             foreach (float x in new[] { -half - 0.05f, half + 0.05f }) RigShapes.Slab(g, OldPlank, at + along * x + up * high * 0.5f + n * 0.02f, new Vector3(0.1f, high + 0.18f, 0.2f), turn);
@@ -199,7 +201,7 @@ public static class HulkLandingKit
         else
         {
             RigShapes.Slab(g, lid, at + up * high * 0.5f + n * 0.05f, new Vector3(2f * half, high, 0.1f), turn);
-            RigShapes.Plug(g.Of(lid), at - up * 0.15f - n * 0.06f, along, up, n, 2f * half + 0.4f, high + 0.3f);
+            RigShapes.Plug(g.Of(lid), at - up * 0.1f - n * 0.12f, along, up, n, 2f * half + 0.26f, high + 0.2f);
             foreach (float x in new[] { -half * 0.6f, half * 0.6f }) RigShapes.Slab(g, Iron, at + along * x + up * high * 0.72f + n * 0.11f, new Vector3(0.06f, high * 0.5f, 0.03f), turn);
         }
         g.shown = GrownShown.Plain;
@@ -1031,6 +1033,7 @@ public static class HulkLandingKit
             foreach (float z in new[] { LoftFace + 0.1f, d - LoftFace })
             {
                 float x = 0.7f + (w - 1.4f) * k / 4f;
+                if (z < 1f && Mathf.Abs(x - LoftDoor) < 0.7f) x = LoftDoor + (x < LoftDoor ? -0.7f : 0.7f);
                 RigShapes.Spar(g, new Vector3(x, -0.05f, z), new Vector3(x, 2.75f, z), 0.24f, 0.2f, k % 2 == 0 ? OldTar : OldPlank, 7);
             }
         float x1 = w * 0.52f;

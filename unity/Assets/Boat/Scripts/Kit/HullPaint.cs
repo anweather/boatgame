@@ -129,7 +129,7 @@ public static class HullPaint
                 for (int k = 0; k < Butts; k++)
                 {
                     float u = U(r, k, 9421);
-                    all[r, k] = Times(KitMesh.ColourOf(u < 0.24f ? RigShapes.OldPlank : u < 0.29f ? RigShapes.Fresh : RigShapes.Plank), 0.92f + 0.14f * U(r, k, 9422));
+                    all[r, k] = Times(KitMesh.ColourOf(u < 0.15f ? RigShapes.OldPlank : u < 0.18f ? RigShapes.Fresh : RigShapes.Plank), 0.9f + 0.12f * U(r, k, 9422));
                 }
             return all;
         });

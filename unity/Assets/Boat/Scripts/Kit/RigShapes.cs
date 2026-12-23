@@ -60,7 +60,18 @@ public static class RigShapes
     {
         var path = new Vector3[parts + 1];
         for (int i = 0; i <= parts; i++) path[i] = Vector3.Lerp(a, b, i / (float)parts);
+        bool always = g.shown == GrownShown.Always && !g.within;
+        if (always) g.shown = GrownShown.Whole;
         g.Tube(path, t => 0.5f * Mathf.Lerp(thickA, thickB, t), sides, (_, _) => look);
+        if (!always) return;
+        FarSpar(g, a, b, thickA, thickB, look, thickA > 0.3f ? 4 : 3);
+        g.shown = GrownShown.Always;
+    }
+
+    static void FarSpar(Grown g, Vector3 a, Vector3 b, float thickA, float thickB, string look, int sides = 3)
+    {
+        g.shown = GrownShown.Plain;
+        g.Tube(new[] { a, b }, t => 0.58f * Mathf.Lerp(thickA, thickB, t), sides, (_, _) => look, null, false);
     }
 
     public static void Fender(Grown g, Vector3 at, Vector3 axis, float round, float thick, int number, Vector3? hung = null)
@@ -182,8 +193,7 @@ public static class RigShapes
         const int parts = 14;
         var path = new Vector3[parts + 1];
         for (int i = 0; i <= parts; i++) path[i] = Vector3.Lerp(a, b, i / (float)parts) - Vector3.up * (0.12f * Mathf.Abs(Mathf.Sin(Mathf.PI * 4f * i / parts)));
-        g.shown = GrownShown.Plain;
-        g.Tube(new[] { a, Vector3.Lerp(a, b, 0.5f) - Vector3.up * 0.06f, b }, t => fat * (0.6f + 0.4f * Mathf.Sin(Mathf.PI * t)), 4, (_, _) => look, null, false);
+        FarSpar(g, a, b, fat * 1.7f, fat * 1.7f, look);
         g.shown = GrownShown.Whole;
         g.Tube(path, t => fat * (0.55f + 0.45f * Mathf.Sin(Mathf.PI * t)) * (0.85f + 0.3f * Mathf.Abs(Mathf.Sin(Mathf.PI * 4f * t))) * (0.9f + 0.2f * U(number, (int)(t * 40f), 9531)), 7, (_, _) => look);
         for (int k = 1; k < 8; k++) Wrap(g, Vector3.Lerp(path[14 * k / 8], path[14 * k / 8 + 1], 14f * k / 8f - 14 * k / 8), b - a, fat * 0.84f, 0.025f, 1, 7);
@@ -194,7 +204,10 @@ public static class RigShapes
     {
         var way = Quaternion.AngleAxis(cock, Vector3.Cross(along, Vector3.up)) * along;
         Vector3 a = mast - way * half, b = mast + way * half;
+        g.shown = GrownShown.Whole;
         g.Tube(new[] { a, mast, b }, t => thick * (0.5f - 0.27f * Mathf.Abs(2f * t - 1f)), 7, (_, _) => OldTar);
+        FarSpar(g, a, b, thick * 0.8f, thick * 0.8f, OldTar);
+        g.shown = GrownShown.Always;
         if (sail) Furled(g, Vector3.Lerp(a, b, 0.08f) + Vector3.up * thick * 0.5f, Vector3.Lerp(a, b, 0.92f) + Vector3.up * thick * 0.5f, thick * 0.95f, number, U(number, 1, 9532) < 0.5f ? Sail : OldSail);
         for (int k = 0; k < lamps; k++)
         {
@@ -346,7 +359,7 @@ public static class RigShapes
                 uv[i, j] = new Vector2(Mathf.Max(2f, Mathf.Round(round * 9f)) * i / around, profile[j].v);
             }
         g.Of(CityLooks.RopeSkin).Painted(p, n, uv);
-        Line(g, at + new Vector3(round * 0.9f, tall, 0f), at + new Vector3(round * 1.25f, thick * 0.4f, round * 0.7f), -0.05f, thick, 3);
+        Line(g, at + new Vector3(round * 0.85f, tall, 0f), at + new Vector3(-round * 0.3f, thick * 0.4f, round * 0.35f), -0.05f, thick, 3);
     }
 
     public static void Cloth(Grown g, Vector3 a, Vector3 b, float drop, int number, string look)

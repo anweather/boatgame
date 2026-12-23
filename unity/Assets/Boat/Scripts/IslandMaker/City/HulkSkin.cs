@@ -6,7 +6,7 @@ using UnityEngine;
 // A ship's planking as one closed skin with her planks painted on it (HullPaint): her two sides one sheet from the stern round the stem to the stern, her transom, her decks and the lining of her bulwarks. Every point of a sheet is shared by all the faces round it, and a hole's edges are lines of the whole sheet, so no crack can show between two faces however few are left of them. Where a point lies on the painting is said in strakes up and metres along, so a coarser skin shows the same planks.
 public static class HulkSkin
 {
-    public const float RowsEvery = 0.75f, Snug = 0.1f;
+    public const float RowsEvery = 0.75f, LiningEvery = 1.1f, Snug = 0.1f;
 
     public static string Of(string tone) => tone switch
     {
@@ -183,26 +183,28 @@ public static class HulkSkin
         g.Of(CityLooks.DeckSkin).Painted(p, n, uv, (i, c) => gap is { } hole && c == 1 && (s[i] + s[i + 1]) * 0.5f > hole.s0 && (s[i] + s[i + 1]) * 0.5f < hole.s1);
     }
 
-    public static void Lining(Grown g, HullForm h, float from, float to, Func<float, float> low, Func<float, float> high, float inward, IReadOnlyList<HullHole> holes = null, float step = 1.6f)
+    public static void Lining(Grown g, HullForm h, float from, float to, Func<float, float> low, Func<float, float> high, float inward, IReadOnlyList<HullHole> holes = null, float step = 1.6f, string look = CityLooks.DeckSkin)
     {
         var s = HulkShapes.Stations(h, from, to, step, holes);
+        int rows = Mathf.Clamp(Mathf.CeilToInt(s.Max(o => high(o) - low(o)) / LiningEvery), 1, 5);
         foreach (float hand in new[] { -1f, 1f })
         {
-            var p = new Vector3[s.Count, 2];
-            var n = new Vector3[s.Count, 2];
-            var uv = new Vector2[s.Count, 2];
+            var p = new Vector3[s.Count, rows + 1];
+            var n = new Vector3[s.Count, rows + 1];
+            var uv = new Vector2[s.Count, rows + 1];
             for (int i = 0; i < s.Count; i++)
-                for (int j = 0; j < 2; j++)
+                for (int j = 0; j <= rows; j++)
                 {
-                    float y = j == 0 ? low(s[i]) : high(s[i]);
+                    float y = Mathf.Lerp(low(s[i]), high(s[i]), j / (float)rows);
                     p[i, j] = h.Skin(s[i], y, hand, -inward);
                     n[i, j] = -h.Out(s[i], y, hand);
-                    uv[i, j] = new Vector2((h.Along(s[i]) + Start(h) + 2f * hand) / HullPaint.DeckLong, ((y - low(s[i])) / HullPaint.DeckPlank + 3f) / HullPaint.DeckRows);
+                    float along = h.Along(s[i]) + Start(h) + 2f * hand, up = y - low(s[i]);
+                    uv[i, j] = look == CityLooks.DeckSkin ? new Vector2(along / HullPaint.DeckLong, (up / HullPaint.DeckPlank + 3f) / HullPaint.DeckRows) : new Vector2(HullPaint.Along(along), HullPaint.Up(9f + up / HullPaint.Strake));
                 }
-            g.Of(CityLooks.DeckSkin).Painted(p, n, uv, (i, _) =>
+            g.Of(look).Painted(p, n, uv, (i, j) =>
             {
                 float mid = (s[i] + s[i + 1]) * 0.5f;
-                return Open(holes, hand, mid, (low(mid) + high(mid)) * 0.5f);
+                return Open(holes, hand, mid, Mathf.Lerp(low(mid), high(mid), (j + 0.5f) / rows));
             });
         }
     }

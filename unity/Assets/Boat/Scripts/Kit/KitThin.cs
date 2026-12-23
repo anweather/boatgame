@@ -836,20 +836,23 @@ public sealed class KitThin
         (p.middle, p.round, p.reach) = ((lo + hi) * 0.5f, new Vector2(hi.x - lo.x, hi.z - lo.z).magnitude * 0.5f, (hi - lo).magnitude);
     }
 
-    static bool Wraps(Piece p)
+    static List<Vector2> Wraps(Piece p)
     {
+        var by = new List<Vector2>();
         foreach (var facing in p.facing)
             for (int i = 0; i < facing.Count; i++)
                 for (int k = 0; k < i; k++)
                 {
                     var off = facing[i].uv - facing[k].uv;
                     if (facing[i].painted == null || facing[i].painted != facing[k].painted || off.sqrMagnitude < 0.25f || Vector3.Dot(facing[i].way, facing[k].way) < 0.9f) continue;
-                    if (Mathf.Abs(off.x - Mathf.Round(off.x)) < 1e-3f && Mathf.Abs(off.y - Mathf.Round(off.y)) < 1e-3f) return true;
+                    off = new Vector2(Mathf.Round(off.x), Mathf.Round(off.y));
+                    if ((facing[i].uv - facing[k].uv - off).magnitude > 2e-3f || off.x != 0f && off.y != 0f) continue;
+                    if (!by.Exists(o => (o - off).sqrMagnitude < 0.1f || (o + off).sqrMagnitude < 0.1f)) by.Add(off);
                 }
-        return false;
+        return by;
     }
 
-    static Vector2 Nearest(List<Facing> facing, string painting, Vector3 way, Vector2 by, bool wraps)
+    static Vector2 Nearest(List<Facing> facing, string painting, Vector3 way, Vector2 by, List<Vector2> wraps)
     {
         var best = by;
         float least = float.MaxValue;
@@ -857,7 +860,7 @@ public sealed class KitThin
         {
             if (f.painted != painting) continue;
             var uv = f.uv;
-            if (wraps) uv -= new Vector2(Mathf.Round(uv.x - by.x), Mathf.Round(uv.y - by.y));
+            foreach (var round in wraps) uv -= round * Mathf.Round(Vector2.Dot(uv - by, round) / round.sqrMagnitude);
             float off = (uv - by).sqrMagnitude + 1e-3f * (1f - Vector3.Dot(f.way, way));
             if (off < least) (best, least) = (uv, off);
         }
@@ -868,7 +871,7 @@ public sealed class KitThin
     {
         var placed = new Dictionary<(string, int, int, Vector2), int>();
         int flat = 0;
-        bool wraps = Wraps(p);
+        var wraps = Wraps(p);
         void Corner(int a, int b, int c, string look)
         {
             if (!by.rooms) look = KitPaintings.SeenFrom(KitMesh.Outdoors(look), by.from);

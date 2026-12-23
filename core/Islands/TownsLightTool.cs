@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// Where a town's triangles are, and what laying it light costs: `towns-light <settlement key>` prints its triangles whole and plain by kind of thing, by skin and by room; `towns-light <key> sight` lays it light (TownLight) and prints each level, what is made once and placed many times, what is in sight from the sea and the worst of a grid of places on foot looking twelve ways; `towns-light <key> rows` how far its boxes merge.
+// Where a town's triangles are, and what laying it light costs: `towns-light <settlement key>` prints its triangles whole and plain by kind of thing, by skin and by room; `towns-light <key> sight` lays it light (TownLight) and prints each level, what is made once and placed many times, what is in sight from the sea and the worst of a grid of places on foot looking twelve ways; `towns-light <key> levels` what each kind of thing costs at each level, by its skins at the middle one; `towns-light <key> feet` what feet meet of it (TownFooting).
 [PlaceTool("towns-light")]
 public static class TownsLightTool
 {

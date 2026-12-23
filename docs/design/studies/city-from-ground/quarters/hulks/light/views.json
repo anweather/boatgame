@@ -415,6 +415,44 @@
    ],
    "figures": [],
    "reach": 300
+  },
+  {
+   "name": "hall-dusk",
+   "eye": [
+    300,
+    2.8,
+    322.6
+   ],
+   "at": [
+    300,
+    2.5,
+    307
+   ],
+   "fov": 74,
+   "light": "dusk",
+   "indoors": "2.4,3.6,0,0.1",
+   "key": "hulk-landing",
+   "figures": [],
+   "reach": 120
+  },
+  {
+   "name": "hall-noon",
+   "eye": [
+    302.9,
+    4.3,
+    329.1
+   ],
+   "at": [
+    299.9,
+    2.4,
+    315
+   ],
+   "fov": 80,
+   "light": "noon",
+   "indoors": "0.9,0.8,0.1,0.07",
+   "key": "hulk-landing",
+   "figures": [],
+   "reach": 120
   }
  ]
 }

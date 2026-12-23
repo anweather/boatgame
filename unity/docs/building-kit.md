@@ -340,11 +340,31 @@ A town's recipes are drawn light by one step, with nothing said in the recipes. 
 - **Rooms** (`KitHome`): drawn only to an eye within the walls or within 10 m of a door and before it; else dark faces stand in the doorway and
   behind the windows (`kit.opening`).
 - **`TownLight(plan, height)`** (`IslandMaker/City/Grounds/`): a settlement at five levels in cells of 10 m (40 m for the two far ones), a thing
-  broader than 10 m its own group, and one far block. `LevelFrom` (its skins from `Laid`, unless its wide cell is `Whole`), `DrawnIn` (the lines nearer where a place would pass the budget; `DrawnInLast` where even that is not enough),
+  broader than 10 m its own group, and one far block; painted skins keep their places on their paintings. `LevelFrom` (its skins from `Laid`, unless its wide cell is `Whole`), `DrawnIn` (the lines nearer where a place would pass the budget; `DrawnInLast` where even that is not enough),
   `InSight`, `Seen` (all an eye is drawn, as one mesh, for the bench).
 - **Not drawn by it:** a recipe's `thatches` (the turf and straw), left to `KitMesh`; colliders.
-- **See it:** `towns-light <key> [sight | rows]` (core/Islands); `bench.mjs scene ... --thin`. **Tests:** `KitThinTests`, `TownLightTests`
+- **See it:** `towns-light <key> [sight | levels | feet]` (core/Islands); `bench.mjs scene ... --thin`. **Tests:** `KitThinTests`, `TownLightTests`
   (every town with kinds of its own is held to its budget as soon as it is in `PlaceList`).
+
+## Painted: one closed skin with its parts drawn on it (plain C# in the core)
+
+Made for the lashed ships' hulls (`docs/design/studies/city-from-ground/quarters/hulks/light/`), for any surface of many flat parts.
+
+- **A painted look** is one line in `KitPaintings` (look, name, size, a function of u and v that repeats both ways) and one in `CityLooks`, whose
+  colour is the painting's mean (a test holds it). `KitMesh.ColourOf` answers that mean, so a far level is the same colour as a near one.
+- **Laying it:** `GrownSkin.Painted(points, normals, uvs, open)`: a grid whose faces share their corners. Make a hole's edges lines of the whole
+  grid (`HulkSkin.Sides`), never cut one cell: a corner lying on a neighbour's edge is a crack.
+- **`KitThin` carries it:** each corner keeps its place on the painting; a skin that closes on itself (a cask, a rope ring) is read the short way round.
+- **`until`**: past that distance the look is laid in its mean colour with everything unpainted (`KitMesh.Afar`): one draw fewer for small things.
+- **Drawn by** `KitDrawn` (made once from its function when first asked for, compressed) and the kit bench. `KitDrawn.Paletted` leaves painted
+  skins as draws of their own beside the one with the looks' colours. Whoever keeps or packs a `KitMesh.Skin` must keep its `uvs`.
+- **There are:** ships' sides in four tones and their decks (`HullPaint`); street boards, casks, rope, lit panes (`StreetPaint`).
+
+## Underfoot: what feet and hands meet (plain C# in the core)
+
+- **`TownFooting(plan, height)`**: every thing's own shapes thinned as one stuff to 6 cm, rooms with them, in cells of 20 m (`Within(at, reach)` counts).
+  Rope, net, cloth, leaves and fish are left out, doors are left to their own hinges, small things are their boxes. Hand physics the cells round a player.
+- What is thinner than 21 cm across is left out too: hand rails stop nobody. **See it:** `towns-light <key> feet`. **Test:** `HulkSkinTests`.
 
 ## The salt quarter's kinds (2026-12-23, plain C# in the core)
 
