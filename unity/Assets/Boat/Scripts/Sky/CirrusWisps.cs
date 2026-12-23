@@ -1,38 +1,41 @@
 using System;
 using System.Threading.Tasks;
 
-// The shapes the combed cirrus is drawn from (experiment #1491), each made of a few thousand threads, as real ones are made of falling ice. Eight are mares' tails for a fair sky: short plumes sweep back from above into a ragged head, turn there along one line, which is why that edge is crisp and white, and run away down a long tail that fans out and thins to nothing. Four are sheets for the sky ahead of a front: threads falling from tufts along the top, all sweeping the same way in one long curve, a few bright strands in a thin veil. They are drawn once, from fixed seeds, so every player sees the same ones, into one texture (CirrusCombed) that SkyCommon.hlsl's Wisp lays across the sky.
+// The shapes the combed cirrus is drawn from (experiment #1491). A mare's tail is a bundle of falling ice: a small ragged head, and from it some loose strands of a few dozen threads each. Every strand has ice of its own weight, so it sinks at its own pace as the wind aloft leaves it behind, steeply at first and then sweeping out, and the strands part and leave sky between them; from the side a wisp is a hooked head with its tail hanging a kilometre or two below and behind it, and from under it is a head combed out to one side. Each bundle's threads are laid in three dimensions, from a fixed seed, so every player sees the same ones, and drawn once from Sides directions round its long axis (Angle: 0 from one side, the middle one from straight below, the last from the other side); SkyCommon.hlsl's Wisp stands the drawing for the side it is seen from in the sky, easing between two. Ten bundles, each of its own kind: one head or a row of them, a broad fan, a torn tail with no head, a few long hairs. After them come the sheets for the sky ahead of a front, seen only from below. All are slices of one texture array (CirrusCombed).
 public static class CirrusWisps
 {
-    public const int Wide = 1024, High = 512, Columns = 2, Rows = 6, Tails = 8, Sheets = 4, Count = Tails + Sheets;
-    public const float Head = 0.11f;
+    public const int Wide = 768, High = 384, Sides = 7, Bundles = 10, Sheets = 4, Slices = Bundles * Sides + Sheets;
+    public const float Head = 0.11f, Middle = 0.25f, Tilt = 0.2f;
 
-    const int Plumes = 64, Threads = 30, PlumeSteps = 220, TailSteps = 700, Margin = 24, Strands = 90, Singles = 2200, FallSteps = 420;
-    const float Lean = 0.13f, TurnLine = 0.235f, Ink = 26f, Thick = 1.7f, TailLit = 0.8f, TailEnds = 0.955f, SheetThick = 1.0f, BodyMost = 0.72f, CoreThick = 1.0f, Fringe = 0.011f;
+    const int PlumeSteps = 170, TailSteps = 620, Margin = 20, Strands = 90, Singles = 2200, FallSteps = 420;
+    const float Lean = 0.13f, Ink = 26f, SheetInk = 36f, Thick = 1.7f, SheetThick = 1.0f, BodyMost = 0.66f, CoreThick = 1.0f, FallBend = 0.52f, TailFull = 0.72f, Golden = 0.618034f;
 
-    readonly struct Shape
+    readonly struct Kind
     {
-        public readonly int seed, tufts;
-        public readonly float sag, tail, comb, broad, plume, body;
+        public readonly int seed, heads, strands, threads, plumes;
+        public readonly float head, sag, tail, broad, falls, apart, along, gaps, lit, comb;
 
-        public Shape(int seed, int tufts, float sag = 0.12f, float tail = 0.66f, float comb = 0.125f, float broad = 0.05f, float plume = 2.6f, float body = 1f)
+        public Kind(int seed, int heads, int strands, int threads = 30, int plumes = 0, float head = 1f, float sag = 0.18f, float tail = 0.72f, float broad = 0.05f, float falls = 0.17f, float apart = 0.02f, float along = 0.3f, float gaps = 0f, float lit = 1f, float comb = 0.08f)
         {
-            (this.seed, this.tufts, this.sag, this.tail, this.comb, this.broad, this.plume, this.body) = (seed, tufts, sag, tail, comb, broad, plume, body);
+            (this.seed, this.heads, this.strands, this.threads, this.plumes, this.head, this.sag, this.tail) = (seed, heads, strands, threads, plumes, head, sag, tail);
+            (this.broad, this.falls, this.apart, this.along, this.gaps, this.lit, this.comb) = (broad, falls, apart, along, gaps, lit, comb);
         }
 
-        public float Turn(float x) => TurnLine + sag * (1f - MathF.Exp(-2.4f * Math.Clamp(x - Head, -0.1f, 2f))) + 0.006f * MathF.Sin(7f * x + seed * 1.7f);
+        public float Side(float x) => sag * (1f - MathF.Exp(-2.4f * Math.Clamp(x - Head, -0.1f, 2f))) - 0.35f * sag + 0.008f * MathF.Sin(7f * x + seed * 1.7f);
     }
 
-    static readonly Shape[] Shapes =
+    static readonly Kind[] Kinds =
     {
-        new(1, 1, sag: 0.22f),
-        new(2, 1, sag: 0.15f, tail: 0.75f, comb: 0.10f),
-        new(3, 2, sag: 0.17f),
-        new(4, 3, sag: 0.19f),
-        new(5, 2, sag: 0.22f, comb: 0.16f),
-        new(6, 1, sag: 0.18f, comb: 0.09f, broad: 0.07f),
-        new(7, 1, sag: 0.24f, comb: 0.17f, plume: 3.4f, body: 0.7f),
-        new(8, 3, sag: 0.15f, comb: 0.11f, body: 0.7f),
+        new(1, 1, 9, plumes: 9, head: 0.9f, sag: 0.20f, tail: 0.80f, broad: 0.035f, falls: 0.18f, comb: 0.045f),
+        new(2, 1, 6, plumes: 4, head: 0.7f, sag: 0.03f, tail: 0.84f, broad: 0.028f, falls: 0.15f, lit: 0.85f, comb: 0.035f),
+        new(3, 1, 13, plumes: 16, sag: 0.26f, tail: 0.72f, broad: 0.07f, falls: 0.20f, comb: 0.06f),
+        new(4, 2, 18, plumes: 30, sag: 0.20f, tail: 0.62f, broad: 0.07f, falls: 0.19f, along: 0.24f, comb: 0.085f),
+        new(5, 0, 13, sag: 0.18f, tail: 0.62f, broad: 0.05f, falls: 0.17f, gaps: 1f, lit: 0.95f),
+        new(6, 1, 12, plumes: 22, sag: 0.32f, tail: 0.58f, broad: 0.05f, falls: 0.21f, comb: 0.075f),
+        new(7, 3, 20, plumes: 26, head: 0.8f, sag: 0.14f, tail: 0.46f, broad: 0.05f, falls: 0.18f, apart: 0.035f, along: 0.42f, comb: 0.06f),
+        new(8, 0, 8, threads: 26, sag: 0.10f, tail: 0.86f, broad: 0.08f, falls: 0.14f, lit: 0.9f),
+        new(9, 2, 14, plumes: 12, sag: 0.08f, tail: 0.74f, broad: 0.04f, falls: 0.19f, apart: 0.08f, along: 0.2f, comb: 0.05f),
+        new(10, 1, 17, threads: 26, plumes: 26, head: 0.5f, sag: 0.24f, tail: 0.70f, broad: 0.075f, falls: 0.18f, gaps: 0.6f, lit: 0.75f, comb: 0.085f),
     };
 
     struct Draws
@@ -60,24 +63,31 @@ public static class CirrusWisps
         }
     }
 
+    public static float Angle(int view) => MathF.PI * view / (Sides - 1);
+
     public static byte[] Texture()
     {
-        var texture = new byte[Columns * Wide * Rows * High];
-        Parallel.For(0, Count, which =>
+        var texture = new byte[Slices * Wide * High];
+        void Lay(float[] one, int slice)
         {
-            var one = Drawn(which);
-            int left = which % Columns * Wide, top = which / Columns * High, last = Rows * High - 1;
-            for (int y = 0; y < High; y++)
-                for (int x = 0; x < Wide; x++) texture[(last - top - y) * Columns * Wide + left + x] = (byte)(one[y * Wide + x] * 255f + 0.5f);
+            for (int i = 0, to = slice * Wide * High; i < one.Length; i++) texture[to + i] = (byte)(one[i] * 255f + 0.5f);
+        }
+        Parallel.For(0, Bundles + Sheets, which =>
+        {
+            if (which >= Bundles)
+            {
+                Lay(Sheet(which - Bundles), Bundles * Sides + which - Bundles);
+                return;
+            }
+            var seen = Bundle(which);
+            for (int v = 0; v < Sides; v++) Lay(seen[v], which * Sides + v);
         });
         return texture;
     }
 
-    public static float[] Drawn(int which) => which < Tails ? Tail(which) : Sheet(which);
-
     static float[] Sheet(int which)
     {
-        var draws = new Draws(which + 1);
+        var draws = new Draws(which + 9);
         var ink = new float[Wide * High];
         var gaps = new Grain(5, 2, ref draws);
         float wave = draws.Between(0f, 6f), sweep = draws.Between(0.20f, 0.28f);
@@ -87,12 +97,12 @@ public static class CirrusWisps
             for (int k = 22; k > 0; k--) Fall(ink, x + draws.Bell() * wide, high + draws.Bell() * 0.012f, down * draws.Between(0.85f, 1.1f), along * draws.Between(0.93f, 1.07f), lit, wave, gaps, ref draws);
         }
         for (int n = 0; n < Singles; n++) Fall(ink, draws.Between(0.02f, 0.76f), draws.Bell() * 0.035f, draws.Between(0.12f, 0.36f), sweep * draws.Between(0.6f, 1.3f), MathF.Exp(0.6f * draws.Bell()), wave, gaps, ref draws);
-        for (int i = 0; i < ink.Length; i++) ink[i] /= Ink;
+        for (int i = 0; i < ink.Length; i++) ink[i] /= SheetInk;
         var fine = Blurred(ink, 0.8f);
         var soft = Blurred(ink, 2.6f);
         var wider = Blurred(ink, 12f);
         for (int i = 0; i < ink.Length; i++) ink[i] = SheetThick * (0.42f * fine[i] + 0.5f * soft[i] + 0.6f * wider[i]);
-        return Ragged(ink, 0.0016f, ref draws);
+        return Ragged(ink, 0.0016f, 0.022f, 6, ref draws);
     }
 
     static float Top(float x, float wave) => 0.095f + 0.028f * MathF.Sin(5f * x + wave) + 0.012f * MathF.Sin(13f * x + 2.3f * wave);
@@ -109,108 +119,154 @@ public static class CirrusWisps
         }
     }
 
-    static float[] Tail(int which)
+    readonly struct Seen
     {
-        var shape = Shapes[which];
-        var draws = new Draws(shape.seed);
-        var at = new float[shape.tufts];
-        var weight = new float[shape.tufts];
-        (at[0], weight[0]) = (Head, 1f);
-        for (int k = 1; k < shape.tufts; k++) (at[k], weight[k]) = (Head + draws.Between(0.15f, 0.42f), draws.Between(0.3f, 0.7f));
-        var ink = new float[Wide * High];
-        Comb(ink, shape, at, weight, ref draws);
-        for (int i = 0; i < ink.Length; i++) ink[i] /= Ink;
-        var fine = Blurred(ink, 0.7f);
-        var soft = Blurred(ink, 2.4f);
-        var wide = Blurred(ink, 9f);
-        var core = new float[ink.Length];
-        Tufts(core, shape, at, weight, ref draws);
-        for (int i = 0; i < ink.Length; i++)
+        public readonly float[][] ink;
+        readonly float[] sin, cos;
+
+        public Seen(int views)
         {
-            float body = 0.62f * fine[i] + 0.42f * soft[i] + 0.3f * wide[i], veil = BodyMost * (1f - MathF.Exp(-body * Thick / BodyMost));
-            ink[i] = -MathF.Log(MathF.Max(1e-4f, (1f - veil) * MathF.Exp(-CoreThick * core[i]))) / Thick;
+            (ink, sin, cos) = (new float[views][], new float[views], new float[views]);
+            for (int v = 0; v < views; v++) (ink[v], sin[v], cos[v]) = (new float[Wide * High], MathF.Sin(Angle(v)), MathF.Cos(Angle(v)));
         }
-        return Ragged(ink, 0.0055f, ref draws);
+
+        public float Up(int view, float side, float high) => Middle - side * sin[view] + high * cos[view];
+
+        public void Dab(float x, float side, float high, float lit)
+        {
+            for (int v = 0; v < ink.Length; v++) CirrusWisps.Dab(ink[v], x * Wide, Up(v, side, high) * Wide, lit);
+        }
     }
 
-    static void Comb(float[] ink, Shape shape, float[] at, float[] weight, ref Draws draws)
+    static float Fallen(float past, float falls) => MathF.Max(past, 0f) * Tilt - falls * MathF.Pow(MathF.Max(past, 0f) / TailFull, FallBend);
+
+    public static float[][] Bundle(int which)
     {
-        var rise = new float[PlumeSteps];
-        var swept = new float[PlumeSteps];
-        var thins = new float[PlumeSteps];
-        for (int i = 0; i < PlumeSteps; i++)
+        var kind = Kinds[which];
+        var draws = new Draws(kind.seed);
+        int roots = Math.Max(1, kind.heads);
+        var at = new float[roots];
+        var beside = new float[roots];
+        var weight = new float[roots];
+        (at[0], beside[0], weight[0]) = (Head, 0f, 1f);
+        for (int k = 1; k < roots; k++) (at[k], beside[k], weight[k]) = (Head + kind.along * (k - 0.35f + 0.5f * draws.Unit()) / (roots - 0.5f), kind.apart * draws.Bell(), draws.Between(0.45f, 0.9f));
+        var gaps = new Grain(7, 2, ref draws);
+        var seen = new Seen(Sides);
+        for (int n = 0; n < kind.strands; n++) Strand(seen, kind, n, at, beside, weight, gaps, ref draws);
+        for (int n = 0; n < kind.plumes; n++) Plume(seen, kind, at, beside, weight, ref draws);
+        var cores = new Seen(Sides);
+        if (kind.heads > 0) Tufts(cores, kind, at, beside, weight, ref draws);
+        var frays = draws;
+        for (int v = 0; v < Sides; v++)
         {
-            float q = i / (PlumeSteps - 1f);
-            rise[i] = 1f - MathF.Pow(1f - q, 1.6f);
-            swept[i] = MathF.Pow(q, 1.8f);
-            thins[i] = MathF.Pow(1f - q, 1.25f) * Math.Clamp(0.3f + q / 0.1f, 0f, 1f);
+            var ink = seen.ink[v];
+            var core = cores.ink[v];
+            for (int i = 0; i < ink.Length; i++) ink[i] /= Ink;
+            var fine = Blurred(ink, 0.7f);
+            var soft = Blurred(ink, 2.0f);
+            var wide = Blurred(ink, 7f);
+            for (int i = 0; i < ink.Length; i++)
+            {
+                float body = 0.95f * fine[i] + 0.30f * soft[i] + 0.12f * wide[i], veil = BodyMost * (1f - MathF.Exp(-body * Thick / BodyMost));
+                ink[i] = -MathF.Log(MathF.Max(1e-4f, (1f - veil) * MathF.Exp(-CoreThick * core[i]))) / Thick;
+            }
+            var same = frays;
+            seen.ink[v] = Ragged(ink, 0.0028f, 0.011f, 3, ref same);
         }
-        var fades = new float[TailSteps];
-        for (int i = 0; i < TailSteps; i++)
-        {
-            float t = i / (TailSteps - 1f);
-            fades[i] = MathF.Pow(1f - t, 1.35f) * (1f + 0.8f * t);
-        }
-        var bent = new float[7];
+        return seen.ink;
+    }
+
+    static float Eased(float t)
+    {
+        t = Math.Clamp(t, 0f, 1f);
+        return t * t * (3f - 2f * t);
+    }
+
+    static int Picked(float[] weight, ref Draws draws)
+    {
         float all = 0f;
         foreach (float w in weight) all += w;
-        for (int n = 0; n < Plumes; n++)
+        int k = 0;
+        for (float pick = draws.Unit() * all; k < weight.Length - 1 && pick > weight[k]; k++) pick -= weight[k];
+        return k;
+    }
+
+    static void Strand(Seen seen, Kind kind, int n, float[] at, float[] beside, float[] weight, Grain gaps, ref Draws draws)
+    {
+        int k = n < at.Length ? n : Picked(weight, ref draws);
+        float heavy = (n + draws.Unit()) / kind.strands, sinks = kind.falls * (0.35f + 0.85f * heavy), fanned = ((n * Golden + kind.seed * 0.37f) % 1f * 2f - 1f) * kind.broad;
+        float along = kind.tail * (n == 0 ? 1f : draws.Between(0.45f, 1f)), wide = draws.Between(0.0035f, 0.0125f), lit = kind.lit * MathF.Exp(0.6f * draws.Bell()) * weight[k];
+        float root = MathF.Max(0.03f, at[k] - 0.006f + 0.014f * MathF.Min(draws.Fading(), 3f)), from = beside[k] + 0.007f * draws.Bell(), high = 0.005f * draws.Bell();
+        if (kind.heads == 0) root += 0.30f * draws.Unit() * draws.Unit();
+        var (sway, bob, side, up) = (new float[7], new float[7], new float[7], new float[7]);
+        for (int b = 0; b < 7; b++) (sway[b], bob[b]) = (draws.Bell(), draws.Bell());
+        for (int m = 0; m < kind.threads; m++)
         {
-            int k = 0;
-            for (float pick = draws.Unit() * all; k < weight.Length - 1 && pick > weight[k]; k++) pick -= weight[k];
-            float back = draws.Fading(), near = MathF.Exp(-0.5f * back) * weight[k];
-            float root = at[k] - 0.018f + 0.075f * back * (0.5f + draws.Unit());
-            float tall = shape.comb * (0.3f + 0.95f * draws.Unit()) * (0.45f + 0.55f * near), lean = Lean * (0.35f + 1.1f * draws.Unit());
-            float spread = 0.004f + 0.011f * draws.Unit(), lit = MathF.Exp(0.5f * draws.Bell()) * (0.3f + 0.9f * near), rootTurn = shape.Turn(root);
-            for (int m = 0; m < Threads; m++)
+            float off = draws.Bell(), deep = draws.Bell(), last = MathF.Min(along * draws.Between(0.5f, 1.05f), 0.955f - root), row = draws.Unit(), begins = 0.035f * draws.Unit() * draws.Unit(), eased = draws.Between(0.012f, 0.07f), early = 0.010f * draws.Bell();
+            float bright = lit * MathF.Exp(0.7f * draws.Bell()) * last * Wide / TailSteps * 1.5f;
+            for (int b = 0; b < 7; b++) (side[b], up[b]) = (draws.Bell(), draws.Bell());
+            for (int i = 0; i < TailSteps; i++)
             {
-                float off = draws.Bell() * spread, reach = 0.5f + 0.6f * draws.Unit();
-                for (int b = 0; b < 6; b++) bent[b] = draws.Bell();
-                float step = MathF.Sqrt(lean * lean + tall * tall) * reach * Wide / PlumeSteps * shape.plume * lit;
-                for (int i = 0; i < PlumeSteps; i++)
-                {
-                    float q = i / (PlumeSteps - 1f);
-                    float x = root + off * (1f - 0.88f * q) + lean * reach * swept[i] + Curve(bent, 6, q) * 0.003f * q;
-                    Dab(ink, x * Wide, (rootTurn - tall * reach * rise[i]) * Wide, thins[i] * step);
-                }
-                float along = MathF.Min(shape.tail * (0.1f + 1.05f * MathF.Pow(draws.Unit(), 1.35f)), TailEnds - root), far = draws.Unit();
-                float side = shape.broad * (MathF.Pow(far, 1.25f) - 0.1f) * (0.55f + 0.6f * near), stray = draws.Unit() < 0.5f ? Fringe * MathF.Min(draws.Fading(), 2.2f) * (0.35f + 0.65f * near) : 0f;
-                float strand = (draws.Unit() < 0.14f ? 4f : 0.75f) * TailLit * lit * (0.62f + 0.5f * (1f - far)) * along * Wide / TailSteps;
-                for (int b = 0; b < 7; b++) bent[b] = draws.Bell();
-                for (int i = 0; i < TailSteps; i++)
-                {
-                    float t = i / (TailSteps - 1f), x = root + off * (1f - t) + along * t;
-                    float fan = 0.45f + 2.3f * MathF.Pow(MathF.Min(t * along, 0.62f), 1.1f), falls = stray * t * (1f - t) * 4f;
-                    Dab(ink, x * Wide, (shape.Turn(x) - side * fan + falls + Curve(bent, 7, t) * 0.0035f * MathF.Sqrt(t)) * Wide, fades[i] * strand);
-                }
+                float t = i / (TailSteps - 1f), past = last * t, s = past / TailFull, x = root + early * (1f - t) + past, loose = wide * (0.35f + 1.9f * t);
+                float across = kind.Side(x) + from * (1f - 0.5f * t) + fanned * MathF.Pow(s, 1.25f) + off * loose + (Curve(sway, 7, t) * 0.010f + Curve(side, 7, t) * 0.0035f) * t;
+                float falls = (root - Head) * Tilt + high + Fallen(past, sinks) + deep * loose * 0.8f + (Curve(bob, 7, t) * 0.007f + Curve(up, 7, t) * 0.003f) * t;
+                float torn = kind.gaps > 0f ? 1f - 0.85f * kind.gaps * Math.Clamp((gaps.At(MathF.Min(0.99f, x), 0.15f + 0.7f * row) - 0.47f) * 5f, 0f, 1f) : 1f;
+                seen.Dab(x, across, falls, Eased((past - begins) / eased) * MathF.Pow(1f - t, 1.2f) * (1f + 2.2f * MathF.Exp(-past / 0.07f)) * bright * torn);
             }
         }
     }
 
-    static void Tufts(float[] ink, Shape shape, float[] at, float[] weight, ref Draws draws)
+    static void Plume(Seen seen, Kind kind, float[] at, float[] beside, float[] weight, ref Draws draws)
+    {
+        int k = Picked(weight, ref draws);
+        float back = MathF.Min(draws.Fading(), 2.2f), near = MathF.Exp(-0.6f * back) * weight[k], root = MathF.Max(0.03f, at[k] - 0.008f + 0.05f * back + 0.01f * draws.Bell());
+        float tall = kind.comb * (0.3f + 0.95f * draws.Unit()) * (0.45f + 0.55f * near), lean = Lean * (0.35f + 1.1f * draws.Unit()), spread = 0.004f + 0.009f * draws.Unit();
+        float lit = kind.lit * MathF.Exp(0.6f * draws.Bell()) * (0.3f + 0.9f * near), turned = draws.Between(-0.5f, 1.15f), outward = MathF.Cos(turned), upward = 0.75f * MathF.Sin(turned), from = kind.Side(root) + beside[k];
+        var (bent, up) = (new float[7], new float[7]);
+        for (int m = 0; m < 22; m++)
+        {
+            float off = draws.Bell() * spread, deep = draws.Bell() * spread * 0.8f, reach = 0.5f + 0.6f * draws.Unit(), sinks = kind.falls * (0.35f + 0.85f * draws.Unit());
+            for (int b = 0; b < 6; b++) (bent[b], up[b]) = (draws.Bell(), draws.Bell());
+            float step = MathF.Sqrt(lean * lean + tall * tall) * reach * Wide / PlumeSteps * 1.7f * lit * MathF.Exp(0.5f * draws.Bell());
+            for (int i = 0; i < PlumeSteps; i++)
+            {
+                float q = i / (PlumeSteps - 1f), narrows = 1f - 0.65f * q, swept = lean * reach * MathF.Pow(q, 1.8f), rises = tall * reach * (1f - MathF.Pow(1f - q, 1.6f));
+                float falls = (root - Head) * Tilt + deep * narrows + upward * rises + Fallen(swept, sinks) + Curve(up, 6, q) * 0.003f * q;
+                seen.Dab(root + off * narrows + swept + Curve(bent, 6, q) * 0.003f * q, from - outward * rises, falls, MathF.Pow(1f - q, 1.25f) * Math.Clamp(0.3f + q / 0.1f, 0f, 1f) * step);
+            }
+        }
+    }
+
+    static void Tufts(Seen seen, Kind kind, float[] at, float[] beside, float[] weight, ref Draws draws)
     {
         for (int k = 0; k < at.Length; k++)
-            for (int n = (int)(26f * weight[k]) + 6; n > 0; n--)
+            for (int n = (int)(46f * weight[k]) + 8; n > 0; n--)
             {
-                float back = 0.045f * draws.Fading(), size = draws.Between(0.007f, 0.020f) * (0.7f + 0.5f * weight[k]) * MathF.Exp(-5f * back);
-                float x = at[k] - 0.004f + back, y = shape.Turn(x) - 0.85f * size - MathF.Abs(draws.Bell()) * 0.022f * MathF.Exp(-7f * back);
-                float slope = (shape.Turn(x + 0.01f) - shape.Turn(x - 0.01f)) / 0.02f, lit = 0.3f * shape.body * weight[k] * MathF.Exp(-4f * back);
-                int reach = (int)(size * 5f * Wide) + 1, cx = (int)(x * Wide), cy = (int)(y * Wide);
-                for (int j = Math.Max(0, cy - reach); j < Math.Min(High, cy + reach); j++)
-                    for (int i = Math.Max(0, cx - reach); i < Math.Min(Wide, cx + reach); i++)
-                    {
-                        float dx = i / (float)Wide - x, dy = j / (float)Wide - y - slope * dx, a = dx / (2f * size), b = dy / size, d = a * a + b * b;
-                        if (d < 9f) ink[j * Wide + i] += lit * MathF.Exp(-d);
-                    }
+                float past = (0.095f * draws.Unit() * draws.Unit() + 0.004f * draws.Bell()) * kind.head, sinks = kind.falls * draws.Between(0.45f, 1.05f), s = MathF.Max(past, 0f) / TailFull, size = draws.Between(0.0025f, 0.0075f) * (0.7f + 0.4f * weight[k]) * kind.head;
+                float x = at[k] - 0.004f + past, side = kind.Side(x) + beside[k] + 0.012f * draws.Bell() * kind.head + (draws.Unit() * 2f - 1f) * kind.broad * MathF.Pow(s, 1.25f);
+                float high = (at[k] - Head) * Tilt + Fallen(past, sinks) + 0.007f * draws.Bell() * kind.head, lit = 0.33f * kind.head * (0.4f + 0.6f * weight[k]) * draws.Between(0.3f, 1.3f) * (1f - past / 0.1f);
+                float slope = Tilt - kind.falls * 0.8f * FallBend / TailFull * MathF.Pow(MathF.Max(s, 0.004f), FallBend - 1f), spin = kind.Side(x + 0.005f) - kind.Side(x - 0.005f);
+                int reach = (int)(size * 8f * Wide) + 1, cx = (int)(x * Wide);
+                for (int v = 0; v < Sides; v++)
+                {
+                    float y = seen.Up(v, side, high), way = seen.Up(v, spin * 100f, slope) - Middle, whole = MathF.Sqrt(1f + way * way), ca = 1f / whole, sa = way / whole;
+                    int cy = (int)(y * Wide);
+                    var ink = seen.ink[v];
+                    for (int j = Math.Max(0, cy - reach); j < Math.Min(High, cy + reach); j++)
+                        for (int i = Math.Max(0, cx - reach); i < Math.Min(Wide, cx + reach); i++)
+                        {
+                            float dx = i / (float)Wide - x, dy = j / (float)Wide - y, a = (dx * ca + dy * sa) / (2.6f * size), b = (dy * ca - dx * sa) / size, d = a * a + b * b;
+                            if (d < 9f) ink[j * Wide + i] += lit * MathF.Exp(-d);
+                        }
+                }
             }
     }
 
-    static float[] Ragged(float[] ink, float frayed, ref Draws draws)
+    static float[] Ragged(float[] ink, float frayed, float bent, int bends, ref Draws draws)
     {
-        const float slow = 0.022f * Wide;
-        float quick = frayed * Wide;
-        var slowX = new Grain(6, 2, ref draws);
-        var slowY = new Grain(6, 2, ref draws);
+        float slow = bent * Wide, quick = frayed * Wide;
+        var slowX = new Grain(bends, 2, ref draws);
+        var slowY = new Grain(bends, 2, ref draws);
         var quickX = new Grain(34, 3, ref draws);
         var quickY = new Grain(34, 3, ref draws);
         var thick = new Grain(24, 4, ref draws);
