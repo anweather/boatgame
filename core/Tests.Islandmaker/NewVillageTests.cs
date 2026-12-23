@@ -31,11 +31,11 @@ public class NewVillageTests
 
     static IEnumerable<(string, int)> Grounds => Made;
 
-    static void Holds(string where, NewVillagePlan plan)
+    static void Holds(string where, ISettlementGround ground, NewVillagePlan plan)
     {
         Assert.IsEmpty(plan.faults, $"{where}: {string.Join("; ", plan.faults)}");
         TheSameHouseholds(where, plan);
-        DryAndApart(where, plan);
+        DryAndApart(where, ground, plan);
         TheCamp(where, plan);
         NoWayThroughAWall(where, plan);
         Reached(where, plan);
@@ -51,7 +51,7 @@ public class NewVillageTests
         foreach (var t in v.things) Assert.IsTrue(HomeHouseholds.TheirOwn(t.kind), $"{where}: {t}");
     }
 
-    static void DryAndApart(string where, NewVillagePlan plan)
+    static void DryAndApart(string where, ISettlementGround ground, NewVillagePlan plan)
     {
         var v = plan.village;
         foreach (var h in v.huts)
@@ -63,6 +63,7 @@ public class NewVillageTests
                 foreach (var piece in v.pieces)
                     if (piece.keep > 0f) Assert.Greater(piece.Outside(p), 0f, $"{where}: {h.name} on {piece.name}");
             }
+        foreach (var h in v.huts) Assert.Greater(ground.Marks.Has(SpotFinder.Taken) ? ground.Marks.FieldAt(SpotFinder.Taken, h.at.x, h.at.y) : float.MaxValue, Mathf.Min(h.wide, h.deep) * 0.5f, $"{where}: {h.name} on a site or a footpath of the island's own");
         foreach (var s in v.shore) Assert.Greater(v.Ground(s.at), 0.8f, $"{where}: {s.name} in the water");
     }
 
@@ -149,7 +150,7 @@ public class NewVillageTests
     }
 
     [Test]
-    public void TheEightHouseholdsAreHomedOnIslandsItHasNeverSeen([ValueSource(nameof(Grounds))] (string biome, int seed) on) => Holds($"{on.biome} {on.seed}", Laid(on.biome, on.seed).plan);
+    public void TheEightHouseholdsAreHomedOnIslandsItHasNeverSeen([ValueSource(nameof(Grounds))] (string biome, int seed) on) => Holds($"{on.biome} {on.seed}", Laid(on.biome, on.seed).ground, Laid(on.biome, on.seed).plan);
 
     [Test]
     public void ASecondLayingIsTheSameAndTheWorksPaidForMoveNothing()
@@ -170,14 +171,15 @@ public class NewVillageTests
     public void SeedsOneToFiveEachHoldTheCampAndTheWholeVillage()
     {
         var plans = new NewVillagePlan[5];
+        var grounds = new ISettlementGround[5];
         Parallel.For(0, 5, new ParallelOptions { MaxDegreeOfParallelism = 4 }, k =>
         {
             var home = NewHome.Of(k + 1, IslandWorld.Current.HandMade(k + 1));
-            plans[k] = NewVillage.Lay(NewVillage.Ground(home), RisingDeeds.All);
+            plans[k] = NewVillage.Lay(grounds[k] = NewVillage.Ground(home), RisingDeeds.All);
             var again = NewVillage.Lay(NewVillage.Ground(home), RisingDeeds.All);
             CollectionAssert.AreEqual(plans[k].village.things.Select(t => (t.kind, t.at)), again.village.things.Select(t => (t.kind, t.at)), $"seed {k + 1}: a second run");
             foreach (var h in plans[k].village.huts.Where(h => h.form != HomeForm.Shed)) Assert.Less((h.at - home.ground.fire).magnitude, NewHomeRules.VillageRound + 15f, $"seed {k + 1}: {h.name} on the ground kept for it");
         });
-        for (int k = 0; k < 5; k++) Holds($"seed {k + 1}", plans[k]);
+        for (int k = 0; k < 5; k++) Holds($"seed {k + 1}", grounds[k], plans[k]);
     }
 }

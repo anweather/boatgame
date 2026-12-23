@@ -58,6 +58,7 @@ function meshesOf(t, o, folder) {
     run(t.dotnet, ['build', join(here, 'Meshes'), '-c', 'Release', '-o', join(build, 'kitmeshes')], t.env);
     writeFileSync(dll, readFileSync(dll));
   }
+  if (o.scene) return void run(t.dotnet, [dll, folder, `scene:${o.place}`, o.eye.join(','), o.at.join(','), o.reach, ...o.figures.map((f) => f.join(','))], t.env);
   run(t.dotnet, [dll, folder, o.place, o.kind, o.furniture ? 'furniture' : 'type', o.seed, o.count, o.variants ?? '-'], t.env);
 }
 
@@ -115,6 +116,11 @@ function drawn(o, folder) {
   lap('compile', began);
   meshesOf(t, o, folder);
   const kit = JSON.parse(readFileSync(join(folder, 'kit.json'), 'utf8'));
+  if (o.scene) {
+    const all = kit.things, { lo, hi } = kit.scene;
+    kit.things = [{ ...all[0], what: o.place, lo, hi, triangles: all.reduce((n, a) => n + a.triangles, 0), skins: all.flatMap((a) => a.skins) }];
+    [o.eye, o.at, o.views, o.sheet] = [kit.scene.eye, kit.scene.at, ['given'], false];
+  }
   lap('meshes', since);
   since = Date.now();
   const laid = materials(boat), light = lightOf(o), sun = toSun(light), sky = skyLight(light);
@@ -125,6 +131,7 @@ function drawn(o, folder) {
   seq.texture('black3d', { dims: 3, width: 1, height: 1, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', data: new Float32Array(4) });
   const paintings = {};
   const paintingOf = (skin) => {
+    if (skin.painting === 'none') return null;
     if (skin.painting) {
       const p = kit.paintings[skin.painting];
       return (paintings[skin.painting] ??= Object.assign(painting({ ...p, rgb: readFileSync(join(folder, p.file)) }, { firstRowOnTop: false, mips: skin.painting !== 'straw' }), { name: skin.painting }));
@@ -136,16 +143,16 @@ function drawn(o, folder) {
     const material = laid[skin.paint] ?? laid.Stone, painted = paintingOf(skin), missing = skin.painting === 'checker';
     const own = skin.painting === 'straw' || missing ? skin.colour.map(linear) : under(skin.colour, painted ? painted.mean : [1, 1, 1]);
     return {
-      draw: { mesh: 'kit', first: skin.first, count: skin.count, cull: material.cull && skin.painting !== 'straw' },
+      draw: { mesh: 'kit', first: skin.first, count: skin.count, cull: !skin.twoSided && material.cull && skin.painting !== 'straw' },
       base: painted?.name ?? 'white',
-      globals: { _BaseColor: [...own, 1], _Smoothness: missing ? kit.missingGloss : material.smoothness, _BenchLayer: skin.layers, _BenchEmission: missing ? own.map((c) => c * linear(kit.missingGlow)) : [0, 0, 0] },
+      globals: { _BaseColor: [...own, 1], _Smoothness: missing ? kit.missingGloss : skin.smoothness >= 0 ? skin.smoothness : material.smoothness, _BenchLayer: skin.layers, _BenchEmission: missing ? own.map((c) => c * linear(kit.missingGlow)) : [0, 0, 0] },
     };
   }));
   for (const p of Object.values(paintings)) texture(p.name, p, 'repeat', p.name === 'straw' ? 'nearest' : 'linear');
   const stages = { vertices: [], triangles: [] };
   const staged = kit.things.map((thing) => {
-    const { pad, figure } = stageOf(thing, o.sunk);
-    return [[pad, light.pad], [figure, light.figure]].slice(0, o.figure ? 2 : 1).map(([m, colour]) => {
+    const { pad, figure } = stageOf(thing, o.sunk), people = kit.scene?.figures.map((f) => [capsule(f, 1.8, 0.45), light.figure]);
+    return (people ?? [[pad, light.pad], [figure, light.figure]].slice(0, o.figure ? 2 : 1)).map(([m, colour]) => {
       const at = stages.vertices.length / 8, first = stages.triangles.length;
       for (const v of m.vertices) stages.vertices.push(v);
       for (const i of m.triangles) stages.triangles.push(i + at);
@@ -163,14 +170,14 @@ function drawn(o, folder) {
     _BenchOcclusion: [o.occlusion ? 1 : 0, 0.25, 0, 0], _BenchReach: [0.8, 0.4, 0, 0], ...o.sets,
   };
   const shadows = kit.things.map((thing, i) => {
-    const seen = seenFromSun(sun, [thing.lo[0] - 1.5, -0.1, thing.lo[2] - 1.5], [thing.hi[0] + 1.5, Math.max(thing.hi[1], 1.8), thing.hi[2] + 1.5], ShadowSize);
+    const seen = kit.scene ? seenFromSun(sun, thing.lo, thing.hi, ShadowSize) : seenFromSun(sun, [thing.lo[0] - 1.5, -0.1, thing.lo[2] - 1.5], [thing.hi[0] + 1.5, Math.max(thing.hi[1], 1.8), thing.hi[2] + 1.5], ShadowSize);
     const soft = seen.texel * 2.5, name = `shadow${i}`;
     let made = false;
     const cast = () => {
       if (made) return;
       made = true;
       seq.lines.push(`depth ${name} ${ShadowSize} ${ShadowSize}`);
-      for (const s of [...skins[i], ...staged[i].slice(1)]) seq.step('shadow.vert.spv', 'shadow', { ...reflects.shadow, separate_images: [], separate_samplers: [] }, { globals: { ...steady, unity_MatrixVP: seen.clip, _ShadowBias: [0.1 * soft, -0.3 * soft, 0, 0] }, depth: name, draw: s.draw });
+      for (const s of [...skins[i], ...staged[i].slice(kit.scene ? 0 : 1)]) seq.step('shadow.vert.spv', 'shadow', { ...reflects.shadow, separate_images: [], separate_samplers: [] }, { globals: { ...steady, unity_MatrixVP: seen.clip, _ShadowBias: kit.scene ? [-1.2 * seen.texel, -0.75 * seen.texel, 0, 0] : [0.1 * soft, -0.3 * soft, 0, 0] }, depth: name, draw: s.draw });
     };
     return { name, map: seen.map, cast };
   });
@@ -262,8 +269,23 @@ const usage = `usage, from the repository's root:
        [--views street,right,back,left,corner] [--no-sheet] [--no-figure] [--no-occlusion] [--size 1280x720] [--fov 40]
        [--eye x,y,z --at x,y,z] [--sun high,from] [--sun-strength 1.6] [--sun-colour r,g,b] [--sky r,g,b] [--side r,g,b]
        [--ground r,g,b] [--behind r,g,b] [--set _Name=a,b,c] [--keep]
+  node tools/kit-bench/bench.mjs scene <settlement key> <name> <folder> --eye x,up,z --at x,up,z [--figure x,z[,up] ...] [--reach metres]
+       [--size] [--fov] [--sun] and the rest of the light: a whole settlement on its ground (x, z the ground's metres, up from the ground or water)
   node tools/kit-bench/bench.mjs beside <ours.png> <kept picture> <out.png> [--part left,top,right,bottom] [--kept-part left,top,right,bottom]
        (the parts as shares of each picture, 0 to 1)`;
+
+export function sceneOptions(args) {
+  const figures = [];
+  const rest = [...args];
+  for (let i = rest.indexOf('--figure'); i >= 0; i = rest.indexOf('--figure')) figures.push(rest.splice(i, 2)[1].split(',').map(Number));
+  let reach = 400;
+  const r = rest.indexOf('--reach');
+  if (r >= 0) reach = Number(rest.splice(r, 2)[1]);
+  if (rest.length < 3 || figures.some((f) => f.length < 2 || f.length > 3 || f.some((n) => !Number.isFinite(n))) || !(reach > 0)) throw new Error(usage);
+  const o = options([rest[0], rest[1], rest[2], ...rest.slice(3)]);
+  if (!o.eye) throw new Error('a scene needs --eye x,up,z and --at x,up,z (up from the ground or the water)');
+  return { ...o, scene: true, figures, reach };
+}
 
 export function options(args) {
   const rest = [...args], flag = (name) => {
@@ -328,8 +350,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       console.log(`kit-bench: ${r.picture}: the kept picture, ours, and ours half laid over it`);
       process.exit(0);
     }
-    if (what !== 'draw') throw new Error(usage);
-    const r = draw(options(args)), s = r.seconds;
+    if (what !== 'draw' && what !== 'scene') throw new Error(usage);
+    const r = draw(what === 'scene' ? sceneOptions(args) : options(args)), s = r.seconds;
     r.things.forEach((v, i) => console.log(`kit-bench: ${i + 1}: ${v.what}; built ${v.built[0]} by ${v.built[2]} m, ${v.built[1]} m high; door ${v.door || 'none said'}; ${v.triangles} triangles`));
     for (const p of r.pictures) console.log(`kit-bench: ${p}`);
     console.log(`kit-bench: ${r.pictures.length} pictures in ${s.all.toFixed(1)} s, ${(s.all / r.pictures.length).toFixed(1)} s each (shaders ${s.compile.toFixed(1)}, recipe ${s.meshes.toFixed(1)}, made ready ${s.ready.toFixed(1)}, drawn ${s.draw.toFixed(1)}, written ${s.write.toFixed(1)})`);

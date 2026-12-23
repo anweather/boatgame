@@ -2176,6 +2176,13 @@ and the sailing word follows once in brackets.
   a stone basin where the falls' stream rises; a banyan with a room among its roots by that stream; and a fallen frame, a
   cold hearth and a post of days above the far western beach. Not the hill path's shrine or its calm stone.
 
+**New village**, its **camp**, its **sails**, and what **rises**
+: The **new village** (S09, D8; `NewVillage`) is the one the island people raise on their new home: the same eight households,
+  a hearth, a landing, the board, the stall and the loom's shelter. The **camp** is their first days by the landing: one fire
+  and round it the camp's **sails**, each a sail over two spars with mats under it, and what was saved stacked beside. A thing
+  of the village **rises** (`VillageRising`) one at a time through its stages (timber, ground, posts, frame, roof, whole), a
+  plain sum of the clock, the hands ashore and the timber brought. Not the **old camp**, a place on the home island.
+
 **Site built** (`SitePlace`)
 : A major site made as a building to walk into (#1557): its recipe whole, plain and block, the solid boxes a body
   meets, its rooms, stairs and turning parts, and the ground it wants under it. The first five are the valley isle's:

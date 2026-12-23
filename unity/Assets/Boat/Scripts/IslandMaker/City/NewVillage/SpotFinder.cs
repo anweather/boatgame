@@ -43,15 +43,15 @@ public sealed class SpotFinder
     {
         float run = (b - a).magnitude, last = Height(a);
         bool easy = true;
-        for (float t = 2f; t <= run && easy; t += 2f)
+        for (float t = 1f; t <= run && easy; t += 1f)
         {
             var p = Vector2.Lerp(a, b, t / run);
             float h = Height(p);
-            easy = Mathf.Abs(h - last) <= EasyGrade * 2f && !FreshWater(p);
+            easy = Mathf.Abs(h - last) <= EasyGrade && !FreshWater(p);
             last = h;
         }
         if (easy) return null;
-        var way = WayFinder.Find(p => FreshWater(p) ? -1f : Height(p), a, b, WayKind.Path, 3f);
+        var way = WayFinder.Find(p => FreshWater(p) ? -1f : Height(p), a, b, WayKind.Path, 2f);
         return way?.points.ConvertAll(p => new Vector2(p.x, p.z)).ToArray();
     }
 

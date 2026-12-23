@@ -1,4 +1,4 @@
-// The new village on the new home (S09): `new-village table <from> <to>` prints a row a seed: what was laid, how many tries, what is left out and what is at fault; `new-village trial <count>` the same on made islands of several kinds, in seconds and with no world searched; `new-village rising` the day each thing is whole for four crews.
+// The new village on the new home (S09): `new-village table <from> <to>` prints a row a seed: what was laid, how many tries, what is left out and what is at fault; `new-village trial <count>` the same on made islands of several kinds, in seconds and with no world searched; `new-village rising` the day each thing is whole for four crews; `new-village marks <seed>` where things stand in the kit bench's scene (NewVillageScene).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -35,7 +35,23 @@ public static class NewVillageTool
         if (what == "trial") return Table(Enumerable.Range(0, N(2, 24)).ToArray(), Made);
         if (what == "table") return Table(Enumerable.Range(N(2, 1), N(3, 5) - N(2, 1) + 1).ToArray(), HomeOf);
         if (what == "rising") return Rising();
+        if (what == "marks") return Marks(N(2, 3));
         return 1;
+    }
+
+    static int Marks(int seed)
+    {
+        var scene = new NewVillageScene(seed, 0.0, "brings timber");
+        var v = scene.plan.village;
+        void Say(string what, Vector2 p) => Console.WriteLine(string.Format(c, "{0}: {1:0.0},{2:0.0} at {3:0.0} m", what, (p + scene.shift).x, (p + scene.shift).y, v.Ground(p)));
+        Say("fire", v.site.middle);
+        Say("landing", scene.home.landing.shore);
+        Say("anchorage", scene.home.anchorage.at);
+        Say("camp", scene.plan.camp.fire);
+        Say("camp's front", scene.plan.camp.fire + HomeVillageSite.Compass(scene.plan.camp.facing) * 10f);
+        foreach (var h in v.huts) Say(h.name, h.at);
+        foreach (var p in v.pieces) if (p.keep > 0f) Say(p.name, p.at);
+        return 0;
     }
 
     public const int LoadsBrought = 6, TimberALoad = 4;

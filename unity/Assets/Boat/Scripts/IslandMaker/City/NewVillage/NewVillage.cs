@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The village the island people raise on their new island (S09, D8): the same households as the starting village's (HomeVillageData: who, their trade, the size and make of their home) laid by the starting village's own maker (HomeVillage) from a layout found on the ground it is handed, which it knows only by its marks: the fire's place, the landing, and what is taken there already. In order: the hearth on the levellest ground by the fire's mark; the way to the landing kept open; the board, the stall and the loom's shelter by the hearth; each home as near as may be to where it stood round the old fire, where the ground is level enough and its door need cross no wall, all over the storm's reach; then the shore: the camp, the canoe yard, the shed, the canoes and racks; and a place for each of the village's works, a way worn only to those that were paid for. Then it is walked (Faults) and laid again without the place at fault. What finds no room is in leftOut.
+// The village the island people raise on their new island (S09, D8): the same households as the starting village's (HomeVillageData: who, their trade, the size and make of their home) laid by the starting village's own maker (HomeVillage) from a layout found on the ground it is handed, which it knows only by its marks: the fire's place, the landing, and what is taken there already (the island's sites and its own footpaths). In order: the hearth on the levellest ground by the fire's mark; the way to the landing kept open; the board, the stall and the loom's shelter by the hearth; each home as near as may be to where it stood round the old fire, where the ground is level enough and its door need cross no wall, all over the storm's reach; then the shore: the camp, the canoe yard, the shed, the canoes and racks; and a place for each of the village's works, a way worn only to those that were paid for. Then it is walked (Faults) and laid again without the place at fault. What finds no room is in leftOut.
 public sealed class NewVillagePlan
 {
     public HomeVillagePlan village;
@@ -18,10 +18,11 @@ public static class NewVillage
 {
     public const string Key = "new-village";
     public const float KeepWithin = NewHomeRules.VillageRound, HearthWithin = 24f, HearthRound = 9f, LowestHome = NewHomeRules.LowestGround, ShoreWithin = 78f, LandingClear = 4f, WayHalf = 1.4f;
-    public const float HomesApart = 2.6f, RingRound = 7.4f, MostStep = 0.3f, MostCut = 0.5f, MostWall = 1.2f, SteepestWay = 0.6f;
+    public const float HomesApart = 2.6f, RingRound = 7.4f, MostStep = 0.3f, MostCut = 0.5f, MostWall = 1.2f, SteepestWay = 0.7f;
     public const int MostTries = 60, Shed = HomeVillageData.Shed, Works = 6;
     public const float ClimbsEasy = 0.35f, ClimbCosts = 12f;
     public const float QuayLong = 24f, QuayHalfWide = 2f, HeadlandFrom = 60f, HeadlandTo = 520f, HeadlandSea = 90f;
+    public const float PathEvery = 4f;
     public const int HeadlandOpen = 3;
 
     static readonly HomePieceKind[] works = { HomePieceKind.Smokehouse, HomePieceKind.LoomHouse, HomePieceKind.SignalFire, HomePieceKind.Longhouse, HomePieceKind.ShipwrightsShed, HomePieceKind.Quay };
@@ -36,16 +37,37 @@ public static class NewVillage
     public static ISettlementGround Ground(IslandShape shape, int seed, Vector2 landing, Vector2 fire, IslandSites sites = null)
     {
         var marks = new SiteMarks().Point(NearVillage.Fire, fire).Point(NearVillage.Landing, landing);
-        if (sites != null)
-            marks.Field(SpotFinder.Taken, (x, z) =>
-            {
-                float least = float.MaxValue;
-                foreach (var s in sites.sites)
-                    if (s.type.work != SiteWork.Gorge) least = Mathf.Min(least, (s.at - new Vector2(x, z)).magnitude - s.type.radius);
-                return least;
-            });
         float round = Mathf.Max(KeepWithin, HeadlandTo) + 30f;
-        return new ShapedSettlementGround(shape, seed, new SettlementBounds(Vector2.Min(landing, fire) - Vector2.one * round, Vector2.Max(landing, fire) + Vector2.one * round), null, marks);
+        var bounds = new SettlementBounds(Vector2.Min(landing, fire) - Vector2.one * round, Vector2.Max(landing, fire) + Vector2.one * round);
+        var paths = Paths(shape, bounds);
+        marks.Field(SpotFinder.Taken, (x, z) =>
+        {
+            var p = new Vector2(x, z);
+            float least = float.MaxValue;
+            if (sites != null)
+                foreach (var s in sites.sites)
+                    if (s.type.work != SiteWork.Gorge) least = Mathf.Min(least, (s.at - p).magnitude - s.type.radius);
+            foreach (var (a, b, half) in paths) least = Mathf.Min(least, HomeWay.Segment(p, a, b) - half);
+            return least;
+        });
+        return new ShapedSettlementGround(shape, seed, bounds, null, marks);
+    }
+
+    static List<(Vector2 a, Vector2 b, float half)> Paths(IslandShape shape, SettlementBounds bounds)
+    {
+        var paths = new List<(Vector2, Vector2, float)>();
+        foreach (var way in shape.ways)
+        {
+            int from = 0;
+            for (int k = 1; k < way.points.Count; k++)
+            {
+                Vector2 a = new(way.points[from].x, way.points[from].z), b = new(way.points[k].x, way.points[k].z);
+                if ((b - a).magnitude < PathEvery && k < way.points.Count - 1) continue;
+                if (bounds.Holds(a) || bounds.Holds(b)) paths.Add((a, b, way.halfWidth));
+                from = k;
+            }
+        }
+        return paths;
     }
 
     public static NewVillagePlan Lay(ISettlementGround ground, int paidWorks = 0)

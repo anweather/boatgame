@@ -8,6 +8,12 @@ public static class Mathf
     public static float Abs(float v) => Core.Abs(v);
     public static float Clamp(float v, float lo, float hi) => Core.Clamp(v, lo, hi);
     public static float Clamp01(float v) => Core.Clamp01(v);
+    public const float Deg2Rad = Core.Deg2Rad;
+    public static int CeilToInt(float v) => Core.CeilToInt(v);
+    public static float Cos(float v) => Core.Cos(v);
+    public static int Clamp(int v, int lo, int hi) => Core.Clamp(v, lo, hi);
+    public static int Max(int a, int b) => Core.Max(a, b);
+    public static int Min(int a, int b) => Core.Min(a, b);
     public static float Floor(float v) => Core.Floor(v);
     public static int FloorToInt(float v) => Core.FloorToInt(v);
     public static int RoundToInt(float v) => Core.RoundToInt(v);
