@@ -24,13 +24,13 @@ public static class CirrusFalls
     static readonly Shape[] Shapes =
     {
         new(1, 26),
-        new(2, 18, headWide: 0.18f, reach: 1f, torn: 0.2f),
+        new(2, 22, headWide: 0.24f, reach: 1f, torn: 0.2f),
         new(3, 34, headWide: 0.36f, tail: 0.9f, torn: 0.5f),
-        new(4, 14, head: 0.8f, headWide: 0.14f, tail: 0.9f),
+        new(4, 18, head: 0.8f, headWide: 0.22f, tail: 0.9f),
         new(5, 22, head: 1.2f, headWide: 0.30f, tail: 0.45f, reach: 0.55f),
         new(6, 20, head: 0.12f, headWide: 0.30f, tail: 0.9f, torn: 0.75f),
         new(7, 30, head: 0.9f, headWide: 0.24f, tail: 1.15f, torn: 0.35f, veil: 1.3f),
-        new(8, 10, head: 0.7f, headWide: 0.12f, tail: 0.8f, torn: 0.4f, veil: 0.6f),
+        new(8, 14, head: 0.7f, headWide: 0.2f, tail: 0.8f, torn: 0.4f, veil: 0.8f),
         new(9, 24, head: 1.1f, headWide: 0.40f, tail: 0.7f, reach: 0.8f, torn: 0.6f),
         new(10, 16, head: 0.05f, headWide: 0.22f, tail: 0.75f, torn: 0.85f, veil: 0.7f),
         new(11, 28, headWide: 0.20f, tail: 1.1f, torn: 0.15f),
@@ -76,8 +76,8 @@ public static class CirrusFalls
 
     static void Strand(float[] ink, Shape shape, CirrusWisps.Grain gaps, ref CirrusWisps.Draws draws)
     {
-        float middle = Math.Clamp(draws.Bell() * shape.headWide * 0.55f, -0.8f, 0.8f), wide = draws.Between(0.012f, 0.05f), from = -0.03f + 0.05f * draws.Fading();
-        float ends = shape.reach * draws.Between(0.45f, 1.05f), lit = MathF.Exp(0.65f * draws.Bell()), spread = draws.Between(0.5f, 1.35f), drift = draws.Bell() * 0.07f;
+        float middle = Math.Clamp(draws.Bell() * shape.headWide * 0.7f, -0.8f, 0.8f), wide = draws.Between(0.008f, 0.04f), from = -0.03f + 0.05f * draws.Fading();
+        float ends = shape.reach * draws.Between(0.45f, 1.05f), lit = MathF.Exp(0.8f * draws.Bell()), spread = draws.Between(0.5f, 1.35f), drift = draws.Bell() * 0.07f;
         int threads = 10 + (int)(26f * draws.Unit());
         var bent = new float[7];
         for (int m = 0; m < threads; m++)

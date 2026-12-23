@@ -1421,7 +1421,8 @@ static const float2 WispsShown = float2(0.7, 0.45), SmallShown = float2(0.68, 0.
 static const float2 WispStrength = float2(0.6, 1.0), SmallStrength = float2(0.3, 0.85), SheetStrength = float2(0.7, 1.0);
 static const float2 GroupSize = float2(45000.0, 24000.0), GroupFrom = float2(5.0, 4.0);
 static const float GroupLeast = 0.43, FlowAlong = 120000.0, FlowReach = 16000.0;
-static const float CombedWhite = 1.45, CombedShade = 1.0, CombedDeep = 3.0, CombedSunward = 0.03, CombedLingers = 0.6, CombedEvening = 0.62;
+static const float CombedWhite = 1.45, CombedShade = 1.0, CombedDeep = 3.0, CombedSunward = 0.03, CombedLingers = 0.6, CombedEvening = 0.95, CombedNeutral = 0.85;
+static const float3 CombedDusk = float3(1.0, 0.88, 1.08);
 static const float2 WispTiles = float2(2.0, 6.0);
 static const float WispTails = 8.0, WispSheets = 4.0;
 
@@ -1530,7 +1531,7 @@ float Wisp(float2 p, float2 cell, WispKind kind, WispSeen seen, inout float sunl
 static const float FallTop = 0.14, FallDrawn = 0.83, FallTall = 2100.0, FallHalfWide = 1250.0;
 static const float3 FallCells = float3(18000.0, 12000.0, 6000.0), FallShown = float3(1.0, 0.7, 0.14), FallLeast = float3(1.3, 0.8, 0.45), FallMost = float3(1.9, 1.3, 0.75);
 static const float2 FallLong = float2(4200.0, 7200.0);
-static const float FallTurned = 0.4, FallFans = 0.30, FallGroupLeast = 0.42, FallHalfHeadSoft = 0.06;
+static const float FallTurned = 0.4, FallFans = 0.46, FallGroupLeast = 0.42, FallHalfHeadSoft = 0.06;
 static const float2 FallTiles = float2(4.0, 3.0), FallStrength = float2(0.8, 1.05);
 static const float2 FallOverhead = float2(0.60, 0.76);
 
@@ -1576,7 +1577,7 @@ float Falling(float2 cell, float size, int kind, float2 here, float3 d, float2 a
     float2 ice = SAMPLE_TEXTURE2D_GRAD(_CirrusFalls, sampler_CirrusFalls, float2(uv.x, 1.0 - uv.y), stepBeside * flip, stepUp * flip).rg;
     float one = min(ice.r, 0.93) * low * lerp(FallStrength.x, FallStrength.y, frac(h3 * 211.7));
     float over = 0.5 + 0.5 * across * slope / (abs(slope) + halfWide);
-    sunlit += one * (1.0 - CombedLowSun * saturate(0.9 * ice.g + 0.35 * over));
+    sunlit += one * (1.0 - CombedLowSun * smoothstep(0.12, 0.72, ice.g + 0.45 * over));
     return one;
 }
 
@@ -1640,7 +1641,9 @@ float3 CombedLight(float3 d, float3 sun)
 {
     float3 above = float3(sun.x, sun.y < 0.0 ? sun.y * CombedLingers : sun.y, sun.z);
     float white = CombedWhite * lerp(1.0, CombedEvening, CombedLowSun);
-    return lerp(_AmbientTop * CombedShade, CirrusSunlight(d, above) * white + _AmbientTop * 0.5, CirrusLit);
+    float3 lit = CirrusSunlight(d, above) * white + _AmbientTop * 0.5;
+    lit = lerp(lit, dot(lit, float3(0.2126, 0.7152, 0.0722)), CombedNeutral * (1.0 - CombedLowSun));
+    return lerp(_AmbientTop * lerp(CombedShade, CombedDusk, CombedLowSun), lit, CirrusLit);
 }
 
 float CirrusCover(float3 d, bool fine = true)
