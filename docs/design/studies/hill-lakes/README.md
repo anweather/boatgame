@@ -20,3 +20,11 @@ The first three islands are the trial's, with its seven lakes. The trial read th
 
 To judge: whether a lake on a mesa's very top reads as odd (#1119 asked), and whether five lakes on one mesa are too many.
 The most an island may have is `HillWater.MostLakes`.
+
+## Left for the curator: one view test
+
+`ViewsTests.EveryIslandKeepsTheViewRules` (long) allows 4 of its 44 islands to have no lookout showing something out of
+reach, and now finds 5. Over four seeds of the same islands (3 to 6, 176 islands) such islands went from 22 to 21: by seed
+4, 6, 3, 9 before and 5, 5, 3, 8 now. So the old code already broke the limit on seeds 4 and 6, and passed on the one seed the
+test reads. The island that tipped it is a glowmoss dome whose trail now passes its ring of stones. The test is left as it
+was, failing.
