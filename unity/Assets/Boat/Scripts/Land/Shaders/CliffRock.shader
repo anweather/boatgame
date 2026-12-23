@@ -17,6 +17,7 @@ Shader "Boat/Cliff Rock"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
+        #include "../../Air/Shaders/GreatShadow.hlsl"
         #include "../../World/Shaders/LowSun.hlsl"
         #include "../../Sea/Shaders/Underwater.hlsl"
         #include "../../Air/Shaders/Air.hlsl"
@@ -370,7 +371,7 @@ Shader "Boat/Cliff Rock"
                 Rocked r = RockAt(p, n, input.paint, input.along);
                 float open = input.paint.r;
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
-                float sunHere = CloudShadow(p.xz);
+                float sunHere = CloudShadow(p.xz) * GreatShadow(p);
                 float hollow = lerp(0.6, 1.0, smoothstep(0.1, 0.7, open));
                 float facing = saturate((dot(r.n, light.direction) + Wrap) / (1.0 + Wrap)) * saturate(dot(n, light.direction) * 4.0 + 0.6);
                 half3 fromBelow = light.color * (Bounce * saturate(0.3 - r.n.y * 0.7) * saturate(light.direction.y) * sunHere);

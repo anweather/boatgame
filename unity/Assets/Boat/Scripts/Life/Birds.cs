@@ -167,7 +167,7 @@ public class Birds : MonoBehaviour
         var colony = f.colony;
         var kind = colony.kind;
         Vector2? prey = f.robs != null ? f.robs.Ground(clock) : null;
-        var shared = colony.Now(hour, clock, f.storm, prey);
+        var shared = colony.Now(hour, clock, f.storm, prey, Hushes.Over(colony.island, clock));
         float within = drawWithin * drawWithin, sea = theSea.Level;
         for (int i = 0; i < colony.count; i++)
         {
@@ -368,6 +368,7 @@ public class Birds : MonoBehaviour
                     if (!f.live[i]) continue;
                     bool sits = f.perched[i];
                     matrices[n] = Matrix4x4.TRS(f.at[i] + (sits ? Vector3.up * (kind.span * 0.08f) : Vector3.zero), sits ? Quaternion.Euler(-12f, i * 137.5f, 0f) : f.facing[i], Vector3.one * (kind.span * larger));
+                    if (sits && f.plan[i].doing == BirdDoing.Flat) matrices[n] = matrices[n] * Matrix4x4.Scale(new Vector3(Hushes.FlatWide, Hushes.FlatHigh, Hushes.FlatWide));
                     bool stoops = kind.hunter && f.plan[i].doing == BirdDoing.Stooping;
                     float depth = sits ? 0f : kind.pirate ? (f.after[i] >= 0 ? 0.5f : 0.1f) : kind.hunter ? (stoops ? 0.1f : 0.3f) : f.plan[i].diving ? 0.2f : 1f;
                     wings[n] = new Vector4(f.beat[i], depth, sits ? 1f : f.plan[i].diving || stoops ? 0.55f : 0f, 0f);

@@ -62,6 +62,7 @@ Shader "Boat/Land"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
+        #include "../../Air/Shaders/GreatShadow.hlsl"
         #include "../../Sea/Shaders/Underwater.hlsl"
         #include "../../Look/Shaders/GroundLayers.hlsl"
         #include "../../Look/Shaders/GrassWind.hlsl"
@@ -470,7 +471,7 @@ Shader "Boat/Land"
                 n = normalize(lerp(n, float3(0.0, 1.0, 0.0), water));
                 n = normalize(lerp(n, SandNormal(n, sandShape.steepen), sandy * smoothstep(0.5, 0.75, n.y)));
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
-                float sunHere = CloudShadow(p.xz);
+                float sunHere = CloudShadow(p.xz) * GreatShadow(p);
                 float deep = _SeaLevel - p.y;
                 if (_SeaUnder > 0.5 && deep > 0.0)
                 {

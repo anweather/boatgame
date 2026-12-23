@@ -6,14 +6,14 @@ import { fileURLToPath } from 'node:url';
 import { Sequence, compile as compileSky, inputs, run, skyBegun, skyPasses, tools } from '../sky-bench/bench.mjs';
 import { camera, linearToRgb, passProgram, png, toneNumbers } from '../sky-bench/lib.mjs';
 import { basis, seenFrom, seenFromSun } from '../kit-bench/lib.mjs';
-import { ambientOf, options, shadowBox } from './lib.mjs';
+import { ambientOf, filmOptions, options, shadowBox } from './lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
 const scripts = join(root, 'unity/Assets/Boat/Scripts');
 const build = join(here, 'build');
 const Fine = 2, ShadowSize = 4096, ShadowFrom = 42, ShadowTo = 50, FaceSize = 1280;
-const shaderFolders = ['Look', 'Land', 'Air', 'World', 'Paths', 'Sea', 'Sky'].map((m) => join(scripts, m, 'Shaders'));
+const shaderFolders = ['Legend/Shown', 'Look', 'Land', 'Air', 'World', 'Paths', 'Sea', 'Sky'].map((m) => join(scripts, m, 'Shaders'));
 
 const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((most, f) => {
   if (['bin', 'obj', 'build'].includes(f.name)) return most;
@@ -27,6 +27,7 @@ const passes = [
   ['tree', 'Look/Shaders/ForestTree.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
   ['treeshadow', 'Look/Shaders/ForestTree.shader', 1, []],
   ['grass', 'Look/Shaders/Grass.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
+  ['marks', 'Legend/Shown/Shaders/GroundMarks.shader', 0, []],
   ['tone', 'Sky/Shaders/ToneCurve.shader', 0, []],
 ];
 
@@ -48,7 +49,7 @@ export function compiled(t) {
     reflects[name] = { vert: dxc(src, 'vs', p.vertex, `${name}.vert.spv`, include), frag: dxc(src, 'ps', p.fragment, `${name}.frag.spv`, include) };
   }
   const around = join(here, 'around.hlsl'), include = [join(here, 'include'), join(scripts, 'Air/Shaders')];
-  for (const [name, vert, frag] of [['sky', 'SkyVert', 'SkyFrag'], ['sea', 'SeaVert', 'SeaFrag']])
+  for (const [name, vert, frag] of [['sky', 'SkyVert', 'SkyFrag'], ['sea', 'SeaVert', 'SeaFrag'], ['thing', 'ThingVert', 'ThingFrag']])
     reflects[name] = { vert: dxc(around, 'vs', vert, `${name}.vert.spv`, include), frag: dxc(around, 'ps', frag, `${name}.frag.spv`, include) };
   writeFileSync(stamp, JSON.stringify(reflects));
   return reflects;
@@ -61,7 +62,7 @@ function laidIsland(t, o, folder) {
     run(t.dotnet, ['build', join(here, 'Laid'), '-c', 'Release', '-o', join(build, 'laid')], t.env);
     writeFileSync(dll, readFileSync(dll));
   }
-  run(t.dotnet, [dll, 'lay', folder, o.seed, o.key, o.eyes.join(','), '--fov', o.fov, '--aspect', o.size[0] / o.size[1], '--wind', o.wind, '--clock', o.clock, ...(o.plants ? ['--plants'] : [])].map(String), t.env);
+  run(t.dotnet, [dll, o.shot ? 'film' : 'lay', folder, o.seed, o.key, o.shot ?? o.eyes.join(','), ...(o.shot ? ['--from', o.from, '--frames', o.frames, '--rate', o.rate] : []), '--fov', o.fov, '--aspect', o.size[0] / o.size[1], '--wind', o.wind, '--clock', o.clock, ...(o.plants ? ['--plants'] : [])].map(String), t.env);
   return JSON.parse(readFileSync(join(folder, 'scene.json'), 'utf8'));
 }
 
@@ -99,7 +100,7 @@ class Pictures extends Sequence {
     this.known = new Set();
   }
 
-  step(name, reflects, { globals, images = {}, places, outputs = [], depth, wipe = [], draw }) {
+  step(name, reflects, { globals, images = {}, places, outputs = [], depth, wipe = [], draw, over }) {
     const r = reflects[name], seen = new Map(), textures = new Map(), samplers = new Map(), lists = new Map();
     for (const stage of [r.vert, r.frag]) {
       for (const i of stage.separate_images ?? []) textures.set(i.binding, i);
@@ -112,6 +113,7 @@ class Pictures extends Sequence {
     for (const [at, s] of samplers) this.lines.push(`sampler ${at} ${s.name === 'sampler_BenchCompare' ? 'clamp linear compare' : s.name.toLowerCase().includes('point') ? 'clamp nearest' : 'clamp linear'}`);
     for (const at of lists.keys()) this.lines.push(`buffer ${at} ${places}`);
     if (depth) this.lines.push(`into ${depth}`);
+    if (over) this.lines.push('over');
     for (const [target, colour] of wipe) this.lines.push(`wipe ${target} ${colour.join(' ')}`);
     if (draw) this.lines.push(`draw ${draw.mesh} ${draw.first ?? 0} ${draw.count} ${draw.cull ? 1 : 0} ${draw.instances ?? 1}`);
     return seen;
@@ -142,8 +144,9 @@ function drawn(o, folder) {
   if (!maps._PathNear) maps._PathNear = 'white';
   seq.lines.push('mesh ground ground.bin ground-tris.bin 3,3,4,4,4,4');
   for (const s of scene.shapes) seq.lines.push(`mesh shape${s.id} shape-${s.id}.bin shape-${s.id}-tris.bin 3,3,4,4,4`);
+  if (scene.marksCount) seq.lines.push('mesh marks marks.bin marks-tris.bin 3,3,4,2,2,3');
   const shapes = Object.fromEntries(scene.shapes.map((s) => [s.id, s]));
-  const [w, h] = o.size.map((v) => v * Fine);
+  const [w, h] = o.size.map((v) => v * (o.fine ?? Fine));
   seq.target('lit', w, h);
   seq.lines.push(`depth deep ${w} ${h}`, `depth shadow ${ShadowSize} ${ShadowSize}`);
   const tone = toneNumbers(readFileSync(join(scripts, 'Sky/ToneCurve.cs'), 'utf8'));
@@ -157,10 +160,15 @@ function drawn(o, folder) {
     const tall = Math.tan((o.fov * Math.PI) / 360), wide = (tall * w) / h;
     const eye = {
       ...steady, unity_MatrixVP: seen.clip, _WorldSpaceCameraPos: e.eye, _ScreenParams: [w, h, 1 + 1 / w, 1 + 1 / h], _BenchToShadow: sun.map, _BenchShadowTo: [ShadowFrom, ShadowTo, 1 / ShadowSize, 1.5 * sun.texel / (hi[0] - lo[0])],
-      _BenchForward: [...forward, 0], _BenchRight: [...right.map((v) => v * wide), 0], _BenchUp: [...up.map((v) => v * tall), 0],
+      ...e.globals, _MarkEyeSpan: (2 * tall) / h, _BenchForward: [...forward, 0], _BenchRight: [...right.map((v) => v * wide), 0], _BenchUp: [...up.map((v) => v * tall), 0],
     };
     const cast = { ...eye, unity_MatrixVP: sun.clip, _LightDirection: sky.sun };
     const images = { ...maps, _BenchShadow: 'shadow' };
+    if (e.tread) {
+      texture(`${e.id}-tread`, e.tread, e.tread, 'linear', { path: join(folder, `${e.id}.tread`) });
+      images._TreadTex = `${e.id}-tread`;
+    }
+    if (e.things) seq.lines.push(`mesh ${e.id}things ${e.id}-things.bin ${e.id}-things-tris.bin 3,3,4`);
     seq.lines.push(`mesh ${e.id}sea ${e.id}-sea.bin ${e.id}-sea-tris.bin 3,1`);
     if (e.grass) seq.lines.push(`mesh ${e.id}grass ${e.id}-grass.bin ${e.id}-grass-tris.bin 3,3,4,4`);
     for (const d of e.drawn) seq.lines.push(`places ${e.id}-${d.shape} ${e.id}-${d.shape}.places`);
@@ -173,6 +181,8 @@ function drawn(o, folder) {
     if (scene.stonesCount) seq.step('land', reflects, { globals: { ...eye, _MadeLook: 0, _PathStonesHere: 1 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', first: scene.groundCount, count: scene.stonesCount } });
     for (const x of things) seq.step('tree', reflects, { globals: { ...eye, _FootLight: x.s.foot, _Tint: x.s.tint, _Undersides: x.s.undersides, _LitAlike: x.s.alike }, images, places: x.places, outputs: ['lit'], depth: 'deep', draw: x.draw });
     if (e.grass) for (let s = 1; s <= 8; s++) seq.step('grass', reflects, { globals: { ...eye, _GrassShell: s / 8, _GrassSlab: 1 / 8 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}grass`, count: e.grass } });
+    if (e.things) seq.step('thing', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}things`, count: e.things } });
+    if (scene.marksCount) seq.step('marks', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', over: true, draw: { mesh: 'marks', count: scene.marksCount } });
     seq.target(`out-${e.id}`, ...o.size);
     seq.step('tone', reflects, { globals: tone, images: { _BlitTexture: 'lit' }, outputs: [`out-${e.id}`] });
     seq.lines.push(`save out-${e.id} ${e.id}.f32`);
@@ -184,7 +194,7 @@ function drawn(o, folder) {
     writeFileSync(file, png(...o.size, linearToRgb(seq.read(`${e.id}.f32`), ...o.size)));
     return { eye: e.name, file, stands: e.eye.map((v) => Number(v.toFixed(1))), triangles: { near: e.triangles[0], middle: e.triangles[1], far: e.triangles[2] }, dear: e.dear };
   });
-  const report = { biome: scene.biome, seed: o.seed, key: o.key, plants: o.plants, stands: scene.stands, pictures, unset: [...seq.unset].sort(), seconds: { laid: (laid - began) / 1000, all: (Date.now() - began) / 1000, made: scene.made } };
+  const report = { biome: scene.biome, said: scene.said, seed: o.seed, key: o.key, plants: o.plants, stands: scene.stands, pictures, unset: [...seq.unset].sort(), seconds: { laid: (laid - began) / 1000, all: (Date.now() - began) / 1000, made: scene.made } };
   writeFileSync(join(o.out, `${o.name ?? scene.biome}.json`), JSON.stringify(report, null, 1) + '\n');
   return report;
 }
@@ -195,6 +205,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     if (what === 'sheet') {
       const r = spawnSync('python3', [join(here, 'sheet.py'), ...args], { stdio: 'inherit' });
       process.exit(r.status ?? 1);
+    }
+    if (what === 'film') {
+      const o = filmOptions(args), r = draw(o);
+      console.log(`ashore-bench: ${r.said}`);
+      if (o.frames > 1) run('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(o.rate), '-i', join(o.out, `${o.name}-%04d.png`), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', join(o.out, `${o.name}.mp4`)], tools().env);
+      console.log(`ashore-bench: ${r.pictures.length} frames in ${r.seconds.all.toFixed(1)} s (the island laid ${r.seconds.laid.toFixed(1)}): ${join(o.out, o.name)}`);
+      process.exit(0);
     }
     if (what !== 'draw') throw new Error('usage, from the repository\'s root: node tools/ashore-bench/bench.mjs draw <seed> <island key> <folder> [--eyes landing,in100,wood,top,far] [--plants] and more: tools/ashore-bench/README.md');
     const r = draw(options(args));

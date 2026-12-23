@@ -1,4 +1,4 @@
-// The inputs of the ashore bench: a made island raised by the game's own raising steps (their made halves, in the core), and what is before each eye on it: the ground's and the rocks' corners as the game's meshes hold them, the maps its shaders read, the grass's patch round the eye, and where every plant in view stands, each at the level its distance shows. Usage: ashorelaid find <seeds> | lay <folder> <seed> <key> <eyes> [options] | home <seed> | counts <seed>:<key> ... (today and planted: things standing, then the dearest triangles near, middle, far and all of five eyes); tools/ashore-bench/README.md.
+// The inputs of the ashore bench: a made island raised by the game's own raising steps (their made halves, in the core), and what is before each eye on it: the ground's and the rocks' corners as the game's meshes hold them, the maps its shaders read, the grass's patch round the eye, and where every plant in view stands, each at the level its distance shows. Usage: ashorelaid find <seeds> | lay <folder> <seed> <key> <eyes> [options] | film <folder> <seed> <key> <shot> --from <s> --frames <n> --rate <a second> | legends <seeds> | home <seed> | counts <seed>:<key> ... (today and planted: things standing, then the dearest triangles near, middle, far and all of five eyes); tools/ashore-bench/README.md.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -27,12 +27,23 @@ public static class Program
                 foreach (bool plants in new[] { false, true }) Costs.IslandSaid(int.Parse(one.Split(':')[0]), int.Parse(one.Split(':')[1]), plants);
             return 0;
         }
+        if (args[0] == "legends")
+        {
+            Film.Found(args.Skip(1).Select(int.Parse));
+            return 0;
+        }
         var folder = args[1];
         Directory.CreateDirectory(folder);
         int seed = int.Parse(args[2]);
         var placed = IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3]));
         var asked = args[4].Split(',');
         var view = new View { fov = Number(args, "fov", 60f), aspect = Number(args, "aspect", 16f / 9f), wind = Number(args, "wind", 5f), clock = Number(args, "clock", 30f) };
+        if (args[0] == "film")
+        {
+            var film = new Film { shot = args[4], from = Number(args, "from", 0f), rate = Number(args, "rate", 8f), frames = (int)Number(args, "frames", 1f) };
+            Scene.Write(folder, seed, placed, film.Asked, view, true, film);
+            return 0;
+        }
         Scene.Write(folder, seed, placed, asked, view, args.Contains("--plants"));
         return 0;
     }

@@ -19,6 +19,7 @@ Shader "Boat/Forest Tree"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "../../Air/Shaders/CloudShadow.hlsl"
+        #include "../../Air/Shaders/GreatShadow.hlsl"
         #include "../../Air/Shaders/Air.hlsl"
         #include "Sway.hlsl"
         #include "StandIn.hlsl"
@@ -122,7 +123,7 @@ Shader "Boat/Forest Tree"
                 float3 p = input.positionWS;
                 float3 n = normalize(input.normalWS) * (front || _LitAlike > 0.5 ? 1.0 : -1.0);
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
-                float sunHere = CloudShadow(p.xz);
+                float sunHere = CloudShadow(p.xz) * GreatShadow(p);
                 float3 view = normalize(_WorldSpaceCameraPos - p);
                 half3 sun = light.color * light.shadowAttenuation * sunHere;
                 half roomSky;

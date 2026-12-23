@@ -41,3 +41,15 @@ export function options(args) {
   [o.seed, o.key, o.out] = [Number(rest[0]), Number(rest[1]), resolve(rest[2])];
   return o;
 }
+
+export function filmOptions(args) {
+  const rest = [...args], given = {};
+  for (const [name, plain] of [['from', '0'], ['frames', '1'], ['rate', '8'], ['name', 'film'], ['fine', '1']]) {
+    const i = rest.indexOf(`--${name}`);
+    given[name] = i < 0 ? plain : rest.splice(i, 2)[1];
+  }
+  const shot = rest.splice(2, 1)[0];
+  if (!shot || shot.startsWith('--')) throw new Error('film needs a seed, an island\'s key, a shot and a folder');
+  const o = { ...options(rest.includes('--size') ? rest : [...rest, '--size', '640x360']), shot, plants: true };
+  return { ...o, name: given.name, from: Number(given.from), frames: Number(given.frames), rate: Number(given.rate), fine: Number(given.fine) };
+}

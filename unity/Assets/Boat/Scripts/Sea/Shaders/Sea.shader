@@ -45,6 +45,7 @@ Shader "Boat/Sea"
             #include "SeaWaves.hlsl"
             #include "SeaRingWaves.hlsl"
             #include "../../Air/Shaders/CloudShadow.hlsl"
+            #include "../../Air/Shaders/GreatShadow.hlsl"
             #include "Underwater.hlsl"
             #include "../../Sky/Shaders/StarField.hlsl"
             #include "../../Sky/Shaders/SilverCurve.hlsl"
@@ -458,7 +459,7 @@ Shader "Boat/Sea"
                 float3 v = GetWorldSpaceNormalizeViewDir(p);
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 light.color = LowSunOnTheSea(light.color);
-                float cloud = lerp(CloudShadow(p.xz), 1.0, saturate(over.y * 2.0));
+                float cloud = lerp(CloudShadow(p.xz), 1.0, saturate(over.y * 2.0)) * GreatShadow(p);
                 float sunOver = SunWayLight(p.xz, over.x, light.direction);
                 half3 sun = light.color * (0.35 + 0.65 * light.shadowAttenuation) * clamp(sunOver / max(mine.x, 0.05), 0.25, 3.0) * cloud;
 

@@ -8,6 +8,7 @@
 
 float4 _SeaSquall, _SeaSquallWay;
 float4 _GrassBands, _GrassSway;
+float4 _GreatRush, _GreatRushSize, _GreatRushWay;
 
 float GrassSquall(float2 xz)
 {
@@ -60,6 +61,16 @@ GrassWindHere GrassWindAt(float2 local, float2 world)
     w.speed = _SeaWind.w * (gust + 1.6 * squall);
     float windy = 0.8 * pow(saturate(w.speed / 12.0), 0.6);
     w.bend = saturate(windy * (0.08 + 0.92 * w.band + 1.2 * (gust - 1.0)) + 0.55 * squall);
+    [branch] if (_GreatRush.z > 0.0)
+    {
+        float2 off = world - _GreatRush.xy;
+        float along = dot(off, _GreatRushWay.xy), across = abs(off.x * _GreatRushWay.y - off.y * _GreatRushWay.x);
+        float front = smoothstep(_GreatRushSize.y, 0.0, along), behind = smoothstep(-_GreatRushSize.z, -0.2 * _GreatRushSize.z, along);
+        float rush = _GreatRush.z * front * behind * smoothstep(_GreatRushSize.x, 0.4 * _GreatRushSize.x, across);
+        w.way = normalize(lerp(w.way, _GreatRushWay.xy, rush) + 1e-4);
+        w.speed = lerp(w.speed, 14.0, rush);
+        w.bend = lerp(w.bend, 0.95, rush);
+    }
     return w;
 }
 

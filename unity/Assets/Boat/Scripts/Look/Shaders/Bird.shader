@@ -26,6 +26,7 @@ Shader "Boat/Bird"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
+            #include "../../Air/Shaders/GreatShadow.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
             half4 _Top, _Under;
@@ -48,6 +49,7 @@ Shader "Boat/Bird"
                 float4 positionCS : SV_POSITION;
                 float3 normalWS : TEXCOORD0;
                 float airDist : TEXCOORD1;
+                float3 positionWS : TEXCOORD2;
             };
 
             Varyings Vert(Attributes input)
@@ -65,6 +67,7 @@ Shader "Boat/Bird"
                 float3 world = TransformObjectToWorld(p);
                 o.positionCS = BentClip(world);
                 o.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                o.positionWS = world;
                 o.airDist = length(world - _WorldSpaceCameraPos);
                 return o;
             }
@@ -74,7 +77,7 @@ Shader "Boat/Bird"
                 float3 n = normalize(input.normalWS) * (front ? 1.0 : -1.0);
                 half3 color = n.y > 0.0 ? _Top.rgb : _Under.rgb;
                 Light light = GetMainLight();
-                half3 lit = light.color * (saturate(dot(n, light.direction)) * 0.8 + 0.1) + SampleSH(n);
+                half3 lit = light.color * GreatShadow(input.positionWS) * (saturate(dot(n, light.direction)) * 0.8 + 0.1) + SampleSH(n);
                 return half4(AiredBy(color * lit, input.airDist), 1.0);
             }
             ENDHLSL
