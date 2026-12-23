@@ -42,6 +42,7 @@ public sealed class BodyNumbers
     public float haulsOutAfter = 0.25f;
     public float eyesHigh = 1.6f;
     public float eyesHighAboard = 1f;
+    public float posesIn = 0.3f;
     public float headBobs = 0.02f;
     public float headBobsRound = 0f;
 }

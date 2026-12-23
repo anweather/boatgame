@@ -107,14 +107,16 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     public bool Running { get; private set; }
     public bool InAir { get => own.inAir; private set => own.inAir = value; }
-    public Rest.Pose Pose { get; private set; }
-    public bool OnEdge { get; private set; }
-    public float BodyYaw { get; private set; }
+    public Rest.Pose Pose { get => own.pose; private set => own.pose = value; }
+    public bool OnEdge { get => own.onEdge; private set => own.onEdge = value; }
+    public float BodyYaw { get => own.bodyYaw; private set => own.bodyYaw = value; }
     public float High => Rest.High(Pose);
     public float Body => Pose == Rest.Pose.Lying || OnEdge ? BodyYaw : yaw;
     public float Lowered => lowered;
     public void TestRest() => scripted.rest = true;
-    float lowered, backBy, restLowered, lean;
+    float lowered => own.lowered;
+    float restLowered => own.restLowered;
+    float lean;
     bool restPressed;
     bool runOn, jumped;
     ref float rise => ref own.rise;
@@ -481,11 +483,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
         if (intent.runToggled) runOn = !runOn;
         if (move.magnitude < 0.2f) runOn = false;
         Running = (runOn || intent.runHeld) && move.magnitude > 0.2f;
-        if (jump && Pose != Rest.Pose.Up)
-        {
-            if (Rest.Seated(Pose)) jump = false;
-            StandUp();
-        }
+        jump = OwnRest.Rises(own, jump);
         jumped = jump;
         restPressed = rest;
         if (boat == null && !Flying && DigAtSand(move, look, hand))
@@ -494,10 +492,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
             look = Vector2.zero;
             hand[0] = hand[1] = false;
         }
-        yaw += look.x;
-        if (Pose == Rest.Pose.Lying || OnEdge) yaw = Rest.Facing(yaw, BodyYaw);
-        else BodyYaw = yaw;
-        pitch = SailorDeeds.Pitched(pitch, look.y, Pose == Rest.Pose.Lying);
+        OwnRest.Looks(own, look);
 
         bool took = hand[0] && !held[0] || hand[1] && !held[1];
         closedNow[0] = hand[0] && !held[0];
@@ -628,11 +623,9 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
 
     void PlaceEyesAndBody()
     {
-        float up = boat != null ? EyesAboard : standHeight, settles = SailorDeeds.Settles(GameClock.StepAtMost(0.05f));
-        restLowered = up - Rest.Eyes(Pose, boat != null, up);
-        lowered = Mathf.Lerp(lowered, restLowered + (boat != null ? lean : 0f), settles);
-        backBy = Mathf.Lerp(backBy, Rest.Back(Pose), settles);
-        var headBack = SailorDeeds.HeadBack(BodyYaw, backBy);
+        bool aboard = boat != null;
+        OwnRest.Lowers(Numbers, own, aboard ? EyesAboard : standHeight, aboard, aboard ? lean : 0f, GameClock.StepAtMost(0.05f));
+        var headBack = SailorDeeds.HeadBack(BodyYaw, own.backBy);
         foreach (var way in Ways)
             if (way.Places(this, headBack)) return;
     }

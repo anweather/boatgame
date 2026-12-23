@@ -87,6 +87,29 @@ public static class OwnBodyRun
         }
     }
 
+    static void Rests(List<float> all, BodyNumbers n)
+    {
+        var s = new BodyState();
+        var down = new KnockedDown();
+        for (int i = 0; i < 900; i++)
+        {
+            if (i == 500)
+            {
+                down.Knock(1.5f);
+                OwnFall.Lies(s);
+            }
+            if (i % 130 == 60) OwnFall.Pushed(s, new Vector3(2f, 1f, -0.7f), i * 0.02);
+            all.Add((float)down.Step(0.02f, i % 3 == 0, false));
+            all.Add(OwnRest.Rises(s, i % 210 == 209) ? 1f : 0f);
+            OwnRest.Looks(s, new Vector2(i % 40 - 18f, i % 30 - 15f));
+            all.Add(OwnRest.Settles(s, down, i % 45 == 0, i % 200 > 190, false, i % 300 != 299, true, () => i % 2 == 0, () => i % 7 != 0) ? 1f : 0f);
+            if (i == 700) OwnRest.Takes(s, 40f, Rest.Pose.Sitting, true, 3);
+            OwnRest.Lowers(n, s, n.eyesHigh, false, 0f, 0.02f);
+            var by = OwnFall.Staggers(s, i * 0.02, 0.02f);
+            foreach (float v in new[] { by.x, by.z, s.yaw, s.pitch, s.bodyYaw, s.lowered, s.backBy, (int)s.pose, s.onEdge ? 1f : 0f, s.restingAt }) all.Add(v);
+        }
+    }
+
     static void Climbs(List<float> all, bool felt)
     {
         var line = new ClimbLine(new Vector3(3f, 1f, 2f), new Vector3(3.2f, 5.4f, 2.5f), new Vector3(0.3f, 0f, 1f), 0.5f, new Vector3(3f, 1f, 1.4f), new Vector3(3.2f, 5.4f, 3f));
@@ -114,6 +137,7 @@ public static class OwnBodyRun
             Walks(all, n);
             Swims(all, n);
             Dives(all, n);
+            Rests(all, n);
         }
     }
 }

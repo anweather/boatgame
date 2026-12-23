@@ -427,4 +427,90 @@ public class OwnBodyAsItWasTests
         }
         Assert.That(Math.Min(Math.Min(landed, swam), steps / 100), Is.GreaterThan(5), $"{landed} landed, {swam} swam, {steps} steps");
     }
+
+    [Test]
+    public void Knocked_over_and_getting_up_are_as_they_were()
+    {
+        var dice = new Dice(5);
+        var s = new BodyState();
+        var Stagger = Vector3.zero;
+        double now = 100.0, staggeredAt = double.NegativeInfinity;
+        int pushed = 0;
+        for (int i = 0; i < Steps; i++)
+        {
+            float dt = dice.In(0.004f, 0.05f);
+            now += dice.One(30) ? 2.0 : dt;
+            if (dice.One(12))
+            {
+                var push = new Vector3(dice.In(-5f, 5f), dice.In(-5f, 5f), dice.In(-5f, 5f));
+                OwnFall.Pushed(s, push, now);
+                Stagger += new Vector3(push.x, 0f, push.z);
+                staggeredAt = now;
+                pushed++;
+            }
+            if (now - staggeredAt > 0.3f * 5f) Stagger = Vector3.zero;
+            Same(OwnFall.Staggers(s, now, dt), Stagger, $"staggered, step {i}");
+            var left = Stagger * Mathf.Exp(-dt / 0.3f);
+            Stagger = left.sqrMagnitude < 1e-6f ? Vector3.zero : left;
+            (s.yaw, s.pitch) = (dice.In(-180f, 180f), dice.In(-80f, 80f));
+            float pitch = Mathf.Min(s.pitch, -40f), yaw = s.yaw;
+            OwnFall.Lies(s);
+            Assert.That((s.pitch, s.bodyYaw, s.pose, s.onEdge, s.restingAt), Is.EqualTo((pitch, yaw, Rest.Pose.Lying, false, -1)));
+        }
+        Assert.That(pushed, Is.GreaterThan(40));
+    }
+
+    [Test]
+    public void Sitting_and_lying_down_are_as_they_were()
+    {
+        var n = OneBody.Numbers(false);
+        var dice = new Dice(6);
+        var s = new BodyState();
+        var knocked = new KnockedDown();
+        var Pose = Rest.Pose.Up;
+        bool OnEdge = false;
+        float yaw = 0f, pitch = 0f, BodyYaw = 0f, lowered = 0f, backBy = 0f;
+        var poses = new int[4];
+        for (int i = 0; i < Steps * 3; i++)
+        {
+            float dt = dice.In(0.004f, 0.05f), lookX = dice.In(-30f, 30f), lookY = dice.In(-20f, 20f);
+            bool jump = dice.One(40), pressed = dice.One(6), walking = dice.One(12), running = dice.One(20), free = !dice.One(50), canSit = !dice.One(5), edge = dice.One(2), room = !dice.One(4), aboard = dice.One(2);
+            if (dice.One(200)) knocked.Knock(1f);
+            knocked.Step(dt, false, false);
+            bool jumps = jump;
+            if (jumps && Pose != Rest.Pose.Up)
+            {
+                if (Pose >= Rest.Pose.Sitting) jumps = false;
+                (Pose, OnEdge) = (Rest.Pose.Up, false);
+            }
+            Assert.That(OwnRest.Rises(s, jump), Is.EqualTo(jumps), $"jumps, step {i}");
+            yaw += lookX;
+            if (Pose == Rest.Pose.Lying || OnEdge) yaw = BodyYaw + Mathf.Clamp(Mathf.DeltaAngle(BodyYaw, yaw), -120f, 120f);
+            else BodyYaw = yaw;
+            pitch = Mathf.Clamp(pitch - lookY, -80f, Pose == Rest.Pose.Lying ? 40f : 85f);
+            OwnRest.Looks(s, new Vector2(lookX, lookY));
+            bool canLie = Pose == Rest.Pose.Lying || pressed && Pose == Rest.Pose.Sitting && room;
+            var next = knocked.Next(Pose, pressed, walking, running, free, canSit, canLie);
+            if (next != Pose)
+            {
+                if (next == Rest.Pose.Sitting && Pose < Rest.Pose.Sitting) (BodyYaw, OnEdge) = (yaw, edge);
+                if (next == Rest.Pose.Lying) pitch = Mathf.Min(pitch, -40f);
+                Pose = next;
+                if (Pose < Rest.Pose.Sitting) OnEdge = false;
+            }
+            OwnRest.Settles(s, knocked, pressed, walking, running, free, canSit, () => edge, () => room);
+            float up = aboard ? 1f : 1.6f, settles = 1f - Mathf.Exp(-dt / 0.3f), lean = aboard ? 0.1f : 0f, restLowered = up - Rest.Eyes(Pose, aboard, up);
+            lowered = Mathf.Lerp(lowered, restLowered + lean, settles);
+            backBy = Mathf.Lerp(backBy, Pose == Rest.Pose.Lying ? 0.36f : 0f, settles);
+            OwnRest.Lowers(n, s, up, aboard, lean, dt);
+            Assert.That((s.pose, s.onEdge), Is.EqualTo((Pose, OnEdge)), $"step {i}");
+            Same(s.yaw, yaw, $"yaw, step {i}");
+            Same(s.pitch, pitch, $"pitch, step {i}");
+            Same(s.bodyYaw, BodyYaw, $"the body's yaw, step {i}");
+            Same(s.lowered, lowered, $"the eyes, step {i}");
+            Same(s.backBy, backBy, $"the head back, step {i}");
+            poses[(int)Pose]++;
+        }
+        foreach (int many in poses) Assert.That(many, Is.GreaterThan(40), string.Join(" ", poses));
+    }
 }

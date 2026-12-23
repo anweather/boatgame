@@ -348,6 +348,8 @@
     <Compile Include="$(Game)Play/OwnRungs.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/OwnSwim.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/OwnDive.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/OwnFall.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/OwnRest.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/HurryWatch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/CrewChartFeed.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/ChartSheetPlan.cs" Link="Game/%(Filename)%(Extension)" />

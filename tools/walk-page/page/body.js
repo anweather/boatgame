@@ -1,5 +1,5 @@
 // The body that walks: a person 0.3 m wide and 1.7 m tall against the triangles that are drawn and the ground under them. It steps up what is no higher than a knee, stops at the edge of a drop taller than itself unless it jumps, is held off by anything between knee and crown, falls where nothing holds it, swims, climbs out on to a low edge, and is set back on the last ground it stood on if it ever drops out of the world. No drawing here, so that its tests can walk it.
-import { BodyState$, ClimbLine$, LadderWalk$, OneBody$, OwnDive$, OwnSwim$, OwnWalk$, OwnWalk_Seen$, SailorSums$, TownStride$, Vector2$ } from './rules.js';
+import { BodyState$, ClimbLine$, LadderWalk$, OneBody$, KnockedDown$, OwnDive$, OwnFall$, OwnRest$, OwnSwim$, OwnWalk$, OwnWalk_Seen$, Rest$, SailorSums$, TownStride$, Vector2$ } from './rules.js';
 import { Unit } from './town.js';
 import { at3 } from './words.js';
 
@@ -176,6 +176,8 @@ export class Body {
     this.going = [0, 0];
     this.looks = 0;
     this.own = BodyState$.fresh();
+    this.knocked = KnockedDown$.fresh();
+    this.time = 0;
     this.stride = TownStride$.make((...a) => this.moves(...a), this.numbers);
   }
 
@@ -187,13 +189,50 @@ export class Body {
     return this.at[1] + this.stride.Lift;
   }
 
+  get down() {
+    return this.knocked.Down;
+  }
+
+  knock(seconds, push = [0, 0]) {
+    OwnFall$.Pushed(this.own, at3([push[0], 0, push[1]]), this.time);
+    if (seconds > 0 && this.knocked.Knock_Single(seconds)) OwnFall$.Lies(this.own);
+  }
+
+  rests(dt, pressed, walks, runs, jumps) {
+    const { own } = this, [x, y, z] = this.at, wasDown = this.down;
+    this.time += dt;
+    this.knocked.Step_Single_Boolean_Boolean_Boolean(dt, false, this.swims, true);
+    if (wasDown && !this.down) OwnRest$.StandsUp(own);
+    const leaps = OwnRest$.Rises(own, jumps && !this.down), s = Math.sin((own.yaw * Math.PI) / 180), c = Math.cos((own.yaw * Math.PI) / 180);
+    const high = (px, pz) => Math.max(this.floor(px, pz, y + 0.5), this.water), seat = { v: 0 };
+    OwnRest$.Settles(own, this.knocked, pressed, walks && !this.down, runs, this.stands && this.water - y < Rest$.Wet, true, () => {
+      if (!Rest$.EdgeAt(y, (d) => high(x + s * d, z + c * d), seat)) return false;
+      this.at = [x + s * seat.v, y, z + c * seat.v];
+      return true;
+    }, () => Rest$.CanLie(y, high(x - s * Rest$.HeadAt, z - c * Rest$.HeadAt)));
+    return leaps;
+  }
+
+  turns(yaw, pitch) {
+    const { own } = this, deg = 180 / Math.PI;
+    own.pitch = -pitch * deg;
+    OwnRest$.Looks(own, Object.assign(Vector2$.fresh(), { x: yaw * deg - own.yaw, y: 0 }));
+    return [own.yaw / deg, -own.pitch / deg];
+  }
+
+  eyes(dt) {
+    const { own } = this, n = this.numbers;
+    OwnRest$.Lowers(n, own, n.eyesHigh, false, 0, dt);
+    return n.eyesHigh - own.lowered + (this.swims ? SailorSums$.Afloat(own.under > OwnSwim$.Dived, own.stroke) : OwnWalk$.Bobs(n, own));
+  }
+
   strides(dt, [x, z], runs, pitch = 0) {
     const { own, at } = this;
     own.at = at3(at);
     own.inAir = !this.stands && !this.swims;
     own.swimming = this.swims;
     this.looks = (-pitch * 180) / Math.PI;
-    const step = OwnWalk$.Strides(this.numbers, own, Object.assign(OwnWalk_Seen$.fresh(), { heading: at3([x, 0, z]), runs, strokesHard: runs, hauls: 1, going: 1, crouches: 1, depth: this.stands ? this.water - at[1] : 0 }), dt);
+    const step = OwnWalk$.Strides(this.numbers, own, Object.assign(OwnWalk_Seen$.fresh(), { heading: at3([x, 0, z]), runs, strokesHard: runs, pushed: OwnFall$.Staggers(own, this.time, dt), hauls: 1, going: 1, crouches: Rest$.Pace(own.pose), depth: this.stands ? this.water - at[1] : 0 }), dt);
     OwnWalk$.Moves(own, step, Object.assign(Vector2$.fresh(), { x, y: z }), dt);
     return [step.x / dt, step.z / dt];
   }

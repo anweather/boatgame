@@ -82,8 +82,6 @@ public static class SailorDeeds
 
     public static float PullShare(float pulled, float pullFor) => Mathf.Clamp01(pulled / Mathf.Max(pullFor, 0.01f));
 
-    public static float Settles(float dt) => 1f - Mathf.Exp(-dt / 0.3f);
-
     public static Vector3 HeadBack(float bodyYaw, float backBy) => Quaternion.Euler(0f, bodyYaw, 0f) * Vector3.back * backBy;
 
     public static Vector3 LandedAt(Vector3 p, float ground, Vector3 way) => new Vector3(p.x, ground, p.z) + way * 0.5f;

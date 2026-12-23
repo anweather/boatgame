@@ -9,6 +9,9 @@ const made = (tag, more = {}, ...inside) => {
 const words = (name) => name.replace(/([a-z\d])([A-Z])/g, '$1 $2').toLowerCase(), short = (v) => String(Number(v.toPrecision(4)));
 const said = made('p', { id: 'drawer-said' }), list = made('div', { id: 'drawer-list' }), finds = made('input', { type: 'search', placeholder: 'find a number' }), all = made('input', { type: 'checkbox' });
 const drawer = made('aside', { id: 'drawer' }, made('h2', { textContent: 'The rules\' numbers' }), finds, made('label', {}, all, ' the ones nothing here asks for too'), said, list), knob = made('button', { id: 'drawer-knob', textContent: 'Numbers', title: 'The rules\' numbers' });
+const falls = made('button', { textContent: 'Knock me over', title: 'Three seconds down, as a blow does it in the game' });
+drawer.append(falls);
+falls.addEventListener('click', () => window.walk.body?.knock(3, [2, 0]));
 const rows = new Map(), waits = new Map();
 let busy = false;
 

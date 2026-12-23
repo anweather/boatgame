@@ -6,6 +6,12 @@ public sealed class BodyState
     public Vector3 at, fly, jumpedFrom, diveSpeed;
     public float yaw, pitch, rise, jumpTop, stroke, moving;
     public bool inAir, swimming, diving, diveWet;
+    public Vector3 stagger;
+    public double staggeredAt = double.NegativeInfinity;
+    public Rest.Pose pose;
+    public bool onEdge;
+    public int restingAt = -1;
+    public float bodyYaw, lowered, backBy, restLowered;
     public Vector3 pace;
     public float offGround, askedJump = Long, climbedTo;
     public float floatAt, under, breath = 1f, settledWater;

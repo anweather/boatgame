@@ -32,6 +32,7 @@ public static class OneBody
         n.diveUp = f.diveUp;
         n.waterStops = f.waterStops;
         n.divesLookingDown = f.divesLookingDown;
+        n.posesIn = f.posesIn;
         n.headBobs = f.headBobs;
         n.headBobsRound = f.headBobsRound;
         return n;

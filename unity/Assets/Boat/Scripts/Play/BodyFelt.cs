@@ -29,6 +29,7 @@ public sealed class BodyFelt
     public float diveUp = 3.1f;
     public float waterStops = 2.6f;
     public float divesLookingDown = 15f;
+    public float posesIn = 0.3f;
     public float headBobs = 0.02f;
     public float headBobsRound = 0f;
 }
