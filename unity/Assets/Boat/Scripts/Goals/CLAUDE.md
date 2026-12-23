@@ -140,6 +140,11 @@ into a settlement's chest; the goods spent are used up.
   were paid in coins before it. `parts` (what she wears, kept after she sails) and `stood` (how many stand for pieces now) are saved.
   Once she has sailed the parts she lacks can still be bought. The yard alone still finishes her. Tests: `TownPartsTests`,
   `../../../../../core/Tests.Citykind/TownPartsPlacesTests.cs`.
+- **The old song in pieces** (`SongPieces`, behind `-song-in-pieces`, off; `docs/design/studies/ship-to-the-door.md`): `Of(cities)` says which
+  city keeps which of the four lines, by how far each lies from home; `SongHeard` is what one crew knows: `Heard(place)` (the yard's
+  city's line is known at once, a far city's singer comes `Aboard`), `CameHome()` (their lines become known), `Sung()` (a null is the
+  silence), `Next(from, metres)` (the city named next), `SaysWhereToSail`, `Whole`, and its `Text()`. Nothing in play reads it yet.
+  Tests: `SongPiecesTests`.
 - **`YardOffers`** (`YardWork`, `YardOffer`; C37, the user's answers of 2026-11-26): what a great city's yard does, by its
   kind (`CityKinds.Yard(kind)`, C103, by its theme): a shipbuilding city (`YardOffers.Builds`: chalk, cone, bone,
   giant, stilt, caps, cliff) orders, mends and refits; the white grid (`Mends`) mends and refits; the hulks (`Breaks`) mend,

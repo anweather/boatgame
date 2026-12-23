@@ -77,6 +77,29 @@ public sealed partial class EveningCrew
         return second;
     }
 
+    public List<AfterEvening> RaftsEvenings(WayRules way)
+    {
+        var first = PlayToTheShip(way);
+        var evenings = new List<AfterEvening>();
+        var kinds = new HashSet<string>();
+        for (double from = 0.0; from < first.End - 1.0; from += Evening.Length)
+        {
+            var n = new AfterEvening { from = from, to = Math.Min(from + Evening.Length, first.End), cities = sea.visited.Contains(City) && e.cityAt < from + Evening.Length ? 1 : 0 };
+            n.seen.AddRange(e.seen.Where(s => s.played >= n.from && s.played < n.to + 1.0));
+            foreach (var (at, kind, what) in n.seen)
+            {
+                var i = kind == "landed" ? world.isles.Find(x => x.name == what) : null;
+                var met = kind == "sighted" ? Array.Empty<string>() : i == null ? new[] { kind + " " + what } : new[] { "ground " + i.biome, i.draw.Length > 0 ? "place " + i.draw : null, i.people != null ? "people " + i.people : null };
+                foreach (var m in met)
+                    if (m != null && kinds.Add(m)) n.firsts.Add((at, m[..m.IndexOf(' ')], m[(m.IndexOf(' ') + 1)..]));
+            }
+            foreach (var p in passed)
+                if (p.played >= n.from && p.played < n.to) n.farKm = Mathf.Max(n.farKm, World.Distance(p.at, World.HomeCentre) / 1000f);
+            evenings.Add(n);
+        }
+        return evenings;
+    }
+
     void Widen()
     {
         EveningSea.never = WholeWorld.DoorKey;
@@ -221,7 +244,7 @@ public sealed partial class EveningCrew
 
     partial void AboardTakesNone(ref bool none)
     {
-        if (after != null) none = ruined || !WantsThePartHere && aboard.Count > 0 && at != City && temper.name != "greedy";
+        if (after != null) none = ruined || !WantsThePartHere && Due && Pull().to >= 0;
     }
 
     partial void AboardHung(List<Ask> board)
@@ -373,7 +396,7 @@ public sealed partial class EveningCrew
         StormBegins.ThreeWorksOrFourCities => citiesSeen.Count >= 4 || VillageWorks.Ladder.Count(w => economy.At(Home).works.Built(w.work)) >= 3,
         StormBegins.ThreeLinesHeard => lines.Count >= 3,
         StormBegins.TheSongWhole => lines.Count >= WholeSong,
-        StormBegins.TheDoorSeen => doorSeen,
+        StormBegins.TheDoorSeen => doorSeen && KnowsWhichWay,
         _ => false,
     };
 
@@ -401,7 +424,9 @@ public sealed partial class EveningCrew
         if (played - tonight.from > 90 * 60.0) SleepsOnIt();
     }
 
-    bool KnowsTheWay => doorSeen || lines.Contains(EndLine) && lines.Contains(StoneLine);
+    bool KnowsWhichWay => lines.Contains(EndLine) && lines.Contains(StoneLine);
+
+    bool KnowsTheWay => doorSeen || KnowsWhichWay;
 
     partial void AboardGoes(ref bool gone)
     {
@@ -414,35 +439,27 @@ public sealed partial class EveningCrew
             return;
         }
         if (WantsThePartHere) return;
-        if (!ruined && aboard.Count == 0 && FetchesForTheNextWork())
+        var (to, why) = Due ? Pull() : (-1, null);
+        if (to >= 0)
         {
-            gone = true;
+            gone = Pulled(to, why);
             return;
         }
-        if (!after.follows || !ruined && played - lastPull < SignFrom(temper) * 60.0) return;
-        if (after.song != SongKept.Nowhere && KnowsTheWay && !doorSeen && lines.Count >= (after.song == SongKept.WholeInEveryCity ? 1 : 2) && aboard.Count == 0)
-        {
-            gone = Pulled(WholeWorld.DoorKey, "Sail to the morning until you see");
-            return;
-        }
-        int next = pointed.Where(c => c != at && Needs(c) && (!after.parts || after.song >= SongKept.ALineACity || !double.IsNaN(sea.KmBetween(at, c)))).OrderBy(c => sea.KmBetween(at, c)).DefaultIfEmpty(-1).First();
-        if (aboard.Count > 0 && (next < 0 || sea.KmBetween(at, Home) <= sea.KmBetween(at, next)))
-        {
-            gone = Pulled(Home, "They ask for your fire");
-            return;
-        }
-        if (doorSeen && !ruined && after.storm == StormBegins.TheDoorSeen && at != Home)
-        {
-            gone = Pulled(Home, "Home, to tell them");
-            return;
-        }
-        if (after.song != SongKept.Nowhere && lines.Count > elderKnows && elderKnows >= 0 && next < 0 && at != Home)
-        {
-            gone = Pulled(Home, "Home, to sing it");
-            return;
-        }
-        if (next < 0) return;
-        gone = Pulled(next, "To the next of them");
+        if (!ruined && aboard.Count == 0 && FetchesForTheNextWork()) gone = true;
+    }
+
+    bool Due => after.follows && (ruined || played - lastPull >= SignFrom(temper) * 60.0);
+
+    (int to, string why) Pull()
+    {
+        var none = (-1, (string)null);
+        bool song = after.song != SongKept.Nowhere;
+        if (song && lines.Contains(EndLine) && lines.Contains(StoneLine) && !doorSeen && aboard.Count == 0) return (WholeWorld.DoorKey, "Sail to the morning until you see");
+        int next = pointed.Where(c => c != at && Needs(c)).OrderBy(c => sea.KmBetween(at, c)).DefaultIfEmpty(-1).First();
+        if (aboard.Count > 0 && (next < 0 || sea.KmBetween(at, Home) <= sea.KmBetween(at, next))) return at == Home ? none : (Home, "They ask for your fire");
+        if (song && doorSeen && !ruined && after.storm == StormBegins.TheDoorSeen && KnowsWhichWay && at != Home) return (Home, "Home, to tell them");
+        if (song && lines.Count > elderKnows && next < 0 && at != Home) return (Home, "Home, to sing it");
+        return next < 0 ? none : (next, "To the next of them");
     }
 
     bool Pulled(int to, string why)

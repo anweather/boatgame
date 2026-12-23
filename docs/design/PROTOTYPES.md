@@ -27,6 +27,7 @@ built in Unity. Keep the questions apart: "is sailing fun", "is risk fun",
 | P15 | A tall island's wind shadow | Would a crew read an island's lee on the water, shelter in it and be caught by it? (#1183) | `paper/P15-wind-shadow.md` |
 | P16 | A new home | With one ship, a village of 24 and a storm that shows itself days ahead, does a crew argue over what it does, or only ferry? (#1624, D8) | `paper/P16-a-new-home.md`; to print, `paper/print/P16-a-new-home.html`; ready, not played |
 | P16 | A piece of the ship from every town | If the small places round home each make one part of the ship, does a crew sail on to an island it has not seen, and talk of which part it wants? | `paper/P16-ship-from-the-towns.md`; to print, `paper/print/P16-chart.svg` |
+| P17 | The silence in the song | Told of no goal, does a crew with a ship sail for a far city because the song at its own fire falls silent, and is it the song that pulls or the person who sings it? (D8, D25) | `paper/P17-the-silence-in-the-song.md`; to print, `paper/print/P17-chart.svg`; ready, not played |
 | P5 | The village | Does coming home to a village that worked while you were away pull you back out? Are jobs without micromanaging enough to care about? (D6) | not written |
 
 P1 to P3 need: hex paper (or squared paper), pencils, a few tokens, a screen

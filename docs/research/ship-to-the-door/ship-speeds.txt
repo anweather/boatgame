@@ -1,5 +1,5 @@
-prov 40 45 50 60 75 90 135 180
-the ship|1|2.08 3.28 3.77 5.16 7.12 8.89 7.40 6.97
-the ship|2|4.49 5.64 5.93 8.20 14.25 17.90 17.06 15.25
-the ship|3|7.94 8.32 10.01 16.19 19.84 20.61 19.73 18.97
-rowed straight into the wind|0 to 4|8.9 7.75 4.4 4.1 0
+The ship's knots made good along her course, by ShipTrial; degrees off the wind: 40 45 50 60 75 90 135 180
+the ship|1|1.64 2.14 2.68 3.93 5.90 7.62 8.14 5.18
+the ship|2|3.61 4.08 5.14 7.56 11.61 15.00 16.60 12.54
+the ship|3|5.31 6.46 8.59 12.37 18.68 22.24 21.91 15.78
+rowed straight into the wind|0 to 4|9.80 9.46 6.23 4.18 0.00

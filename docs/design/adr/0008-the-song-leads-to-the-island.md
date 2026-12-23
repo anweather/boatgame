@@ -35,4 +35,8 @@
 - **To be built by:** S04 to S11 (#1624 to #1631): the paper play first, then
   the island, the storm, the carrying, the verses that lead there and the new
   village in the core, and the storm and the crossing in Unity.
+- **Proposed (2026-12-23, for the user; its rules built behind a switch, off): the song in pieces.** Five cities know the tune and
+  each keeps one line's words; the first line, which says where to sail, is only in the two farthest; a far city's singer comes
+  home with the crew, and the village's fire is silent where a line is lacking (`SongPieces`, `-song-in-pieces`). It would take the
+  place of verses scattered an island each. The study, its numbers and what to decide: `docs/design/studies/ship-to-the-door.md`.
 - **Which island:** the Evening Door, 42 km due east of home in every world (D64).

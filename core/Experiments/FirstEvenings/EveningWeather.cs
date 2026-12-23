@@ -34,41 +34,103 @@ public sealed class EveningWeather
 
     public readonly int seed;
     readonly PaceSettings pace;
+    readonly float cell, windCell;
+    readonly double every, windEvery;
     readonly WeatherCells.Systems systems = new();
     readonly Dictionary<(int, int, int), SeaNow> read = new();
     readonly Dictionary<(int, int, int), WeatherAhead.Moment> winds = new();
     readonly Dictionary<(int, int, int), bool> storms = new();
 
-    public EveningWeather(int seed, PaceSettings pace)
+    public EveningWeather(int seed, PaceSettings pace, float coarser = 1f)
     {
+        cell = Cell * coarser;
+        windCell = WindCell * coarser;
+        every = Every * coarser;
+        windEvery = WindEvery * coarser;
         this.seed = seed;
         this.pace = pace;
     }
 
     public SeaNow At(Vector2 place, double world)
     {
-        int x = Mathf.RoundToInt(place.x / Cell), y = Mathf.RoundToInt(place.y / Cell), tick = (int)(world / Every);
+        int x = Mathf.RoundToInt(place.x / cell), y = Mathf.RoundToInt(place.y / cell), tick = (int)(world / every);
         if (read.TryGetValue((x, y, tick), out var now)) return now;
-        var at = new Vector2(x * Cell, y * Cell);
-        double t = tick * Every;
-        int lead = (int)(Mathf.Min(Storms.Weather.Lead(pace), HurryWatch.LooksFurthest) / Every);
+        var at = new Vector2(x * cell, y * cell);
+        double t = tick * every;
+        int lead = (int)(Mathf.Min(Storms.Weather.Lead(pace), HurryWatch.LooksFurthest) / every);
         bool overhead = StormAt(x, y, tick), comes = false;
         for (int k = 1; k <= lead && !comes; k++) comes = StormAt(x, y, tick + k) && !StormAt(x, y, tick + k - 1);
-        now = new SeaNow(Wind(place, world), overhead, overhead ? WeatherAhead.SizeAt(seed, at, t, pace) : 0f, comes, comes ? HurryWatch.Signs(seed, at, t, pace, 0f) : Hurry.Why.None);
+        now = new SeaNow(Wind(place, world), overhead, overhead ? WeatherAhead.SizeAt(seed, at, t, pace) : 0f, comes, !comes ? Hurry.Why.None : cell > Cell ? Hurry.Why.Storm : HurryWatch.Signs(seed, at, t, pace, 0f));
         return read[(x, y, tick)] = now;
     }
 
     WeatherAhead.Moment Wind(Vector2 place, double world)
     {
-        var key = (Mathf.RoundToInt(place.x / WindCell), Mathf.RoundToInt(place.y / WindCell), (int)(world / WindEvery));
+        var key = (Mathf.RoundToInt(place.x / windCell), Mathf.RoundToInt(place.y / windCell), (int)(world / windEvery));
         if (winds.TryGetValue(key, out var m)) return m;
-        return winds[key] = WeatherAhead.At(seed, new Vector2(key.Item1 * WindCell, key.Item2 * WindCell), key.Item3 * WindEvery, pace, 0f, Sky.DefaultLatitude, systems);
+        if (cell > Cell) return winds[key] = WithoutFog(new Vector2(key.Item1 * windCell, key.Item2 * windCell), key.Item3 * windEvery);
+        return winds[key] = WeatherAhead.At(seed, new Vector2(key.Item1 * windCell, key.Item2 * windCell), key.Item3 * windEvery, pace, 0f, Sky.DefaultLatitude, systems);
+    }
+
+    const float OwnWindCell = 10000f;
+    const double OwnWindEvery = 1800.0;
+    readonly Dictionary<(int, int, int), (Vector2 own, float still)> ownWinds = new();
+
+    (Vector2 own, float still) OwnWind(Vector2 place, double world)
+    {
+        var key = (Mathf.RoundToInt(place.x / OwnWindCell), Mathf.RoundToInt(place.y / OwnWindCell), (int)(world / OwnWindEvery));
+        if (ownWinds.TryGetValue(key, out var had)) return had;
+        var at = new Vector2(key.Item1 * OwnWindCell, key.Item2 * OwnWindCell);
+        var own = WeatherCells.Wind(seed, at, Shared(at, (int)(key.Item3 * OwnWindEvery / every)), out float still, out _);
+        return ownWinds[key] = (own, still);
+    }
+
+    WeatherAhead.Moment WithoutFog(Vector2 place, double world)
+    {
+        double t = pace.Weather(world);
+        var s = Shared(place, (int)(world / every));
+        var drifted = WeatherCells.Steering(seed) * 8f;
+        var l = WeatherCells.At(seed, place, new Vector2((float)(drifted.x * t), (float)(drifted.y * t)), s);
+        var (own, still) = OwnWind(place, world);
+        float hour = pace.HourAt(world, 0f, place);
+        var breeze = LandAndSeaBreeze.At(seed, place, hour, pace, l.overcast);
+        var wind = LandAndSeaBreeze.Blow(own, RuiningStorm.Hushes(l.storm, place, s.ruin), breeze, still);
+        return new WeatherAhead.Moment { world = world, weather = t, hour = hour, sunHeight = Sky.SunDirection(hour, Sky.DefaultLatitude).y, strength = WeatherHere.FeltStrength(wind, l, still), storm = l.storm, wind = wind, own = own, see = Fog.SeeFar(default, pace), local = l };
     }
 
     bool StormAt(int x, int y, int tick)
     {
         if (storms.TryGetValue((x, y, tick), out var over)) return over;
-        return storms[(x, y, tick)] = Storms.Weather.Here(seed, new Vector2(x * Cell, y * Cell), tick * Every, pace, 0f, systems) >= Storms.Weather.Over;
+        var place = new Vector2(x * cell, y * cell);
+        float storm = cell > Cell ? WeatherCells.At(seed, place, Vector2.zero, Shared(place, tick)).storm : Storms.Weather.Here(seed, place, tick * every, pace, 0f, systems);
+        return storms[(x, y, tick)] = storm >= Storms.Weather.Over;
+    }
+
+    const float Block = 24000f;
+    const int MostShared = 6000;
+    readonly Dictionary<(int, int, int), WeatherCells.Systems> shared = new();
+
+    WeatherCells.Systems Shared(Vector2 place, int tick)
+    {
+        var key = (Mathf.RoundToInt(place.x / Block), Mathf.RoundToInt(place.y / Block), tick);
+        if (shared.TryGetValue(key, out var s)) return s;
+        if (shared.Count > MostShared) shared.Clear();
+        s = new WeatherCells.Systems();
+        WeatherCells.Now(seed, pace.Weather(tick * every), pace, new Vector2(key.Item1 * Block, key.Item2 * Block), s, WeatherAhead.Near + Block);
+        return shared[key] = s;
+    }
+
+    public int Unlike(int tries)
+    {
+        int unlike = 0;
+        for (int k = 0; k < tries; k++)
+        {
+            int x = (k * 37) % 80 - 40, y = (k * 53) % 40 - 20, tick = k * 7 % 3000;
+            var place = new Vector2(x * cell, y * cell);
+            bool direct = Storms.Weather.Here(seed, place, tick * every, pace, 0f, systems) >= Storms.Weather.Over;
+            if (direct != StormAt(x, y, tick)) unlike++;
+        }
+        return unlike;
     }
 
     public bool StormComes(Vector2 at, double world) => !double.IsNaN(WeatherKinds.Next(Storms.Weather, seed, at, world, 0f, pace, Mathf.Min(Storms.Weather.Lead(pace), HurryWatch.LooksFurthest), HurryWatch.LooksStep));
