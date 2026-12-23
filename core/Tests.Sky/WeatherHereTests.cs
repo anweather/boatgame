@@ -42,7 +42,7 @@ public class WeatherHereTests
             w.windStrength = FeltStrength(wind, h, calm);
             w.seaBelow = w.windStrength - SeaStrength(wind, h, calm);
             w.still = calm;
-            w.gusts = Mathf.Clamp01(0.15f + 0.55f * h.storm + 0.25f * h.rainSheet);
+            w.gusts = Mathf.Clamp01(0.15f + 0.55f * h.storm + 0.25f * h.rainSheet + 0.2f * h.gusty);
             if (wind.sqrMagnitude > 0.01f) w.windToward = wind.normalized;
             return w;
         }
