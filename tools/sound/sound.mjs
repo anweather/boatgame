@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // The game's sounds as files, pictures and numbers with no Unity (T179): render writes each of the game's own sounds as a WAV (core/SoundRender; with -sound-2 the new recipes behind that switch, E1335), numbers measures a WAV (tools/sound/picture.py), and compare makes a sheet a sound (ours above, the real recordings below, on the same scales; a list naming a before folder puts the old sound above the new, and a round1 folder an earlier try between them), every number in one file and a page to listen to them side by side, from a list of which real recordings go with which of ours (docs/research/sound/first-look.json, E1335.json); ground proves each sound's set of real recordings and the fingerprint that holds them (T181, tools/sound/fingerprint.py), parts cuts the banks of the sounds made from recordings (tools/sound/parts.py), score measures a WAV's distance from its sound's real set, and blind writes a page of real and ours in pairs, each pair's order fixed by a seed and told on a tap. Python with numpy, scipy, matplotlib and soundfile: SOUND_PYTHON, or a venv named sound-venv beside the clone.
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
 const usage = `node tools/sound/sound.mjs render [folder] [-sound-2] [-sound-3]   the game's sounds as WAVs (default unity/Builds/sound/T179/ours), the new recipes with -sound-2, the sounds made from recordings with -sound-3 (their banks from parts)
+node tools/sound/sound.mjs song [folder]                 the old song's and the great storm's pieces (#1628, -song): WAVs of at most 6 MB (a longer one in two parts), MP3s (ffmpeg), the score, the storm's 22 minutes as a table and a picture (default docs/research/sound/song-and-storm)
 node tools/sound/sound.mjs ground [list] [--out <dir>]   the real sets, the fingerprint and its proof (default docs/research/sound/T181.json, unity/Builds/sound/T181/ground)
 node tools/sound/sound.mjs parts [list] [sound...]       the banks cut from the recordings (unity/Assets/Resources/SoundParts, Sound/RecordedPieces.cs)
 node tools/sound/sound.mjs score <sound> <wav> [real left out...]   a WAV's distance from its real set
@@ -95,6 +97,34 @@ function render(args) {
   process.exit(r.status ?? 1);
 }
 
+const mostWav = 130;
+
+function song(folder) {
+  const out = path.resolve(root, folder ?? 'docs/research/sound/song-and-storm');
+  const made = mkdtempSync(path.join(tmpdir(), 'song-'));
+  const run = (command, args) => {
+    const r = spawnSync(command, args, { stdio: ['ignore', 'inherit', 'inherit'] });
+    if (r.status !== 0) throw new Error(`${command} ${args[0]} failed`);
+  };
+  mkdirSync(out, { recursive: true });
+  run('dotnet', ['build', path.join(root, 'core', 'SoundRender'), '-c', 'Release', '-v', 'q', '-nologo']);
+  run('dotnet', [path.join(root, 'core', 'SoundRender', 'bin', 'Release', 'net8.0', 'soundrender.dll'), made, '-song']);
+  const quiet = ['-v', 'error', '-y'];
+  for (const wav of readdirSync(made).filter((f) => f.endsWith('.wav'))) {
+    const from = path.join(made, wav), to = path.join(out, wav.replace(/\.wav$/, ''));
+    run('ffmpeg', [...quiet, '-i', from, '-codec:a', 'libmp3lame', '-b:a', '112k', to + '.mp3']);
+    const seconds = (statSync(from).size - 44) / 44100;
+    if (seconds <= mostWav) copyFileSync(from, to + '.wav');
+    else {
+      run('ffmpeg', [...quiet, '-i', from, '-t', String(seconds / 2), '-bitexact', to + '-part-1.wav']);
+      run('ffmpeg', [...quiet, '-ss', String(seconds / 2), '-i', from, '-bitexact', to + '-part-2.wav']);
+    }
+  }
+  for (const f of ['song.json', 'clips.tsv', 'storm-whole.tsv']) copyFileSync(path.join(made, f), path.join(out, f));
+  rmSync(made, { recursive: true });
+  console.log(runTool('song-pictures.py', [out]));
+}
+
 const refsOf = (refs, keys) => keys.flatMap((k) => (existsSync(path.join(refs, k + '.wav')) ? [path.join(refs, k + '.wav')] : readdirSync(refs).filter((f) => f.startsWith(k + '-') && f.endsWith('.wav')).map((f) => path.join(refs, f))));
 
 const rel = (from, to) => path.relative(from, to).split(path.sep).join('/');
@@ -138,6 +168,7 @@ if (isMain) {
   const args = process.argv.slice(2);
   const flag = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
   if (args[0] === 'render') render(args.slice(1));
+  else if (args[0] === 'song') song(args[1]);
   else if (args[0] === 'ground') {
     const list = path.resolve(root, args[1] && !args[1].startsWith('--') ? args[1] : t181);
     console.log(runTool('fingerprint.py', ['ground', list, root, path.resolve(root, flag('--out', path.join(t181Out, 'ground')))], 4 * waitAtMost));

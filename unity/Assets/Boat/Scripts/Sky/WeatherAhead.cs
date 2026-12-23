@@ -30,7 +30,7 @@ public static partial class WeatherAhead
         var own = WeatherCells.Wind(seed, place, s, out float still, out float calm);
         float hour = pace.HourAt(world, hourShift, place);
         var breeze = LandAndSeaBreeze.At(seed, place, hour, pace, l.overcast);
-        var wind = LandAndSeaBreeze.Blow(own, l.storm, breeze, still);
+        var wind = LandAndSeaBreeze.Blow(own, RuiningStorm.Hushes(l.storm, place, s.ruin), breeze, still);
         var fog = global::Fog.At(seed, place, weather, pace, hourShift);
         return new Moment
         {
@@ -234,11 +234,16 @@ public static partial class WeatherAhead
             prev = m;
         }
         if (RuiningStorm.Begun(pace))
+        {
+            var shape = RuiningStorm.ShapeOf(pace);
+            foreach (var (comes, what) in new[] { (shape.EyeFrom, "eye: still, open sky"), (shape.EyeTo, "second wall: the wind back from the other side"), (shape.SecondTo, "tail: the wind dying to rain") })
+                if (RuiningStorm.OverheadAt(pace) + comes >= fromWorld && RuiningStorm.OverheadAt(pace) + comes <= end) said.Add((RuiningStorm.OverheadAt(pace) + comes, "the ruining storm's " + what));
             foreach (var sign in RuiningStorm.Signs)
             {
                 double comes = RuiningStorm.ComesAt(sign, pace);
                 if (comes >= fromWorld && comes <= end) said.Add((comes, "the ruining storm's sign: " + RuiningStorm.Words(sign)));
             }
+        }
         Row(prev);
         var r = new StringBuilder();
         r.Append(string.Format(inv, "The weather over ({0:0}, {1:0}), seed {2}, from {3:0} s of the world's clock for {4:0.#} hours, {5}:\n", place.x, place.y, seed, fromWorld, hours, pace));

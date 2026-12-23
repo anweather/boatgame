@@ -2566,6 +2566,16 @@ and the sailing word follows once in brackets.
   passes far off or beside sends less (B115, `StormSwell`). The swell dial scales
   it too. Not the **swell** that runs from one quarter all the time.
 
+**Turn** (of the old song)
+: The one place in its tune nobody forgets (#1628): after "up", a short silence, then "inside" on the one note heard
+  nowhere else (`OldSong.Turn`). A **line** of the song here is one of its four sung lines, not a line of talk.
+
+**Storm's wall**, **push**, **eye** and **tail** (of the great storm that ruins the village)
+: The storm's shape (#1648, `StormShape`). Its **wall** is its front edge: rain and wind from the cloud to the sea, seen
+  coming. A **push** is a minute of its full wind, with a **lull** between each two; not a **gust**, which lasts seconds.
+  Its **eye** is the still middle, with open sky and a ring of cloud; after it the wind comes back from the other side.
+  Its **tail** is the end, where the wind dies before the rain. The **late one** is the old person still at home when the wall strikes.
+
 **Strake** and **wale**
 : A strake is one line of planks along a hull from end to end (B268); a wale is a thicker strake that stands out
   from the others, a dark band along her side.
