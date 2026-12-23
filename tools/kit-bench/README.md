@@ -91,7 +91,7 @@ each 1.5 to 2.5 GB: draw nothing big beside it on a machine of 16 GB, or draw fr
 - `--check` finds each take's way and checks it, drawing nothing: a body 0.3 m wide at every frame, a step under its feet, the head no faster than 40 degrees a
   second. A FAULT names the second, the place and what is touched; `near` is only close to the eye. `--unchecked` leaves that out.
 - `--size 640x360 --every 4` is a rough cut (six a second); `--stills 3,7.5` pictures at those seconds of a take; `--takes 0,2` some takes; `--go-on` draws only
-  the frames a stopped run left; `--crf` the size of the file.
+  the frames a stopped run left; `--crf` the size of the file (24 MB at 22 to 27: a sky full of birds wants the most).
 
 A film's file (`films/`), all places as in a view: `at` `[x, z]`, `up` from the floor (`level`: from the datum), or `home` and `at` in that building's own frame.
 
