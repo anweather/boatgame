@@ -27,7 +27,7 @@ const kernels = [['spectrum', 'SmallWaves.compute', 'Spectrum'], ['stage', 'Smal
 
 function compiled(t) {
   const out = join(build, 'spv'), stamp = join(out, 'reflects.json');
-  const since = Math.max(...[seaShaders, skyShaders, join(scripts, 'Air/Shaders'), join(scripts, 'World/Shaders'), here, join(here, '../sky-bench')].map((f) => newest(f, shaderFile)));
+  const since = Math.max(...[seaShaders, skyShaders, join(scripts, 'Air/Shaders'), join(scripts, 'World/Shaders'), join(scripts, 'Land/Shaders'), here, join(here, '../sky-bench')].map((f) => newest(f, shaderFile)));
   if (existsSync(stamp) && statSync(stamp).mtimeMs > since) return JSON.parse(readFileSync(stamp, 'utf8'));
   mkdirSync(out, { recursive: true });
   const reflects = compileSky(t, out, [['shadow', 'CloudPass.shader', 2], ['line', 'CloudPass.shader', 3], ['grade', 'StormGrade.shader', 0]]);

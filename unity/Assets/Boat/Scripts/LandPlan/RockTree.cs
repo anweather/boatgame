@@ -21,6 +21,7 @@ public sealed class RockTree
     public readonly List<ConvexRock> bodies = new();
     public readonly List<int> leaves = new();
     public readonly List<bool> uncut = new();
+    public readonly List<ulong> paths = new();
     public readonly List<float> bedAt = new();
     public readonly Vector3 bedUp;
     readonly Func<Vector3, float> old;
@@ -86,9 +87,9 @@ public sealed class RockTree
         if (!kept)
         {
             uncut.Add(true);
-            return Leaf(me, bedFrom, bedTo);
+            return Leaf(me, path, bedFrom, bedTo);
         }
-        if (!Choose(body, path, bedFrom, bedTo, slip, out var cut, out bool master)) return Leaf(me, bedFrom, bedTo);
+        if (!Choose(body, path, bedFrom, bedTo, slip, out var cut, out bool master)) return Leaf(me, path, bedFrom, bedTo);
         ConvexRock a = body.Under(cut), b = body.Under(cut.Turned);
         if (a == null || b == null || a == body || b == body)
         {
@@ -96,7 +97,7 @@ public sealed class RockTree
             cut = RockCut.Through(cut.n, heavy);
             (a, b) = (body.Under(cut), body.Under(cut.Turned));
         }
-        if (a == null || b == null || a == body || b == body) return Leaf(me, bedFrom, bedTo);
+        if (a == null || b == null || a == body || b == body) return Leaf(me, path, bedFrom, bedTo);
         bool slips = master && Mathf.Abs(cut.n.y) < 0.6f && N(path, 24) < 0.55f;
         int l = Grow(a, me, Down(path, 0), bedFrom, bedTo, slip), r = Grow(b, me, Down(path, 1), bedFrom, bedTo, slips ? slip + 4.4f * (N(path, 25) - 0.5f) : slip);
         var n = nodes[me];
@@ -110,10 +111,11 @@ public sealed class RockTree
         return me;
     }
 
-    int Leaf(int me, int bedFrom, int bedTo)
+    int Leaf(int me, ulong path, int bedFrom, int bedTo)
     {
         var n = nodes[me];
         leaves.Add(me);
+        paths.Add(path);
         if (uncut.Count < leaves.Count) uncut.Add(false);
         n.to = leaves.Count;
         n.bed = (bedFrom + bedTo - 1) / 2;
