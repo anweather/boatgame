@@ -664,7 +664,7 @@ public class SaveGameTests
         var second = Expected(10);
         second.world = 200.0;
         SaveGame.Write(store, "save.json", second, Json);
-        CollectionAssert.AreEquivalent(new[] { "save.json", "save.bak" }, store.Texts.Keys, "nothing left half written");
+        CollectionAssert.AreEquivalent(new[] { "save.json", "save.bak", "save.from-v10.json" }, store.Texts.Keys, "nothing left half written, and the older version's save kept beside them");
         Assert.AreEqual(Json.Write(first), store.Text("save.bak"), "the last good one is kept");
         var read = SaveGame.Read(store, "save.json", Json, out said);
         Assert.IsNull(said);
