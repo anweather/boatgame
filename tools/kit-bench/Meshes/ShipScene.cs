@@ -39,6 +39,7 @@ public sealed class ShipScene : IScene
                 case "oars": d.oarsOut = true; break;
                 case "slung": d.hammocksSlung = true; break;
                 case "square": d.braced = 0f; break;
+                case "port": d.braced = -28f; break;
             }
         bool slip = with.Contains("slip");
         if (slip)

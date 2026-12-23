@@ -173,6 +173,47 @@ public sealed class ShipWright
         r.Glow(SolidShape.Dome, CityLooks.OiledLamp, at, Vector3.one * size * 2.4f, Quaternion.identity);
     }
 
+    public void Net(Vector3 a, Vector3 b, Vector3 c, Vector3 d, float sag, float mesh, string look = null)
+    {
+        Vector3 At(float u, float v) => Vector3.Lerp(Vector3.Lerp(a, b, u), Vector3.Lerp(d, c, u), v) - Vector3.up * (4f * sag * u * (1f - u) * (0.35f + 0.65f * v));
+        int across = Mathf.Clamp(Mathf.RoundToInt(Vector3.Distance(a, b) / mesh), 3, 20), down = Mathf.Clamp(Mathf.RoundToInt(Vector3.Distance(a, d) / mesh), 2, 14);
+        for (int k = 1; k < across + down; k++)
+            for (int way = 0; way < 2; way++)
+            {
+                int j0 = Mathf.Max(0, k - across), j1 = Mathf.Min(down, k);
+                Vector3 P(float j) => At((way == 0 ? k - j : across - k + j) / across, j / down);
+                var mid = P((j0 + j1) * 0.5f);
+                Rope(P(j0), mid, 0f, 0.016f, 1, look ?? CityLooks.OldRope, 3);
+                Rope(mid, P(j1), 0f, 0.016f, 1, look ?? CityLooks.OldRope, 3);
+            }
+        Rope(a, b, sag * 0.35f, 0.034f, 4, look);
+    }
+
+    public void NetHeap(Vector3 at, float wide, float deep, float high, string look)
+    {
+        Vector3 P(float a, float t)
+        {
+            float lump = 1f + 0.09f * Mathf.Sin(3f * a) + 0.05f * Mathf.Sin(5f * a + 4f * t);
+            return at + new Vector3(Mathf.Cos(a) * wide * t * lump, high * (1f - t * t) * (0.8f + 0.25f * Mathf.Sin(2f * a + 5f * t)), Mathf.Sin(a) * deep * t * lump);
+        }
+        g.Sheet(13, 4, (i, j) => P(2f * Mathf.PI * i / 13f, 1f - j / 4f), (i, j) => (i + j) % 4 == 0 ? CityLooks.OldRope : look, true);
+        for (int k = 0; k < 9; k++)
+        {
+            float a0 = 6.28f * U(k, 55), turn = 1.2f + 1.4f * U(k, 56);
+            for (int i = 0; i < 4; i++) Rope(P(a0 + turn * i / 4f, 0.35f + 0.13f * i) + Vector3.up * 0.015f, P(a0 + turn * (i + 1) / 4f, 0.35f + 0.13f * (i + 1)) + Vector3.up * 0.015f, 0f, 0.022f, 1, k % 3 == 0 ? CityLooks.Rope : CityLooks.OldRope, 3);
+        }
+        for (int k = 0; k < 6; k++) ShipMadeThings.Lump(this, P(6.28f * U(k, 57), 0.45f + 0.5f * U(k, 58)) + Vector3.up * 0.04f, 0.055f, k % 2 == 0 ? CityLooks.BillOrange : CityLooks.Mat, 6);
+    }
+
+    public void Paper(Vector3 hook, float drop, float size)
+    {
+        var at = hook - Vector3.up * (drop + size);
+        Rope(hook, at + Vector3.up * size, 0f, 0.012f, 1, null, 3);
+        g.Tube(new[] { at - Vector3.up * size * 0.9f, at + Vector3.up * size * 0.9f }, _ => size * 0.72f, 7, (_, _) => CityLooks.OiledLamp, null, false);
+        g.Tube(new[] { at + Vector3.up * size * 0.86f, at + Vector3.up * size * 1.15f }, t => size * (0.8f - 0.62f * t), 7, (_, _) => CityLooks.Soot, null, false);
+        r.Glow(SolidShape.Dome, CityLooks.OiledLamp, at, Vector3.one * size * 2.4f, Quaternion.identity);
+    }
+
     public void Coil(Vector3 at, float round, int turns, float thick = 0.07f)
     {
         const int sides = 14;

@@ -51,10 +51,12 @@ public static class ShipMadeDecks
         return off;
     }
 
-    public static void Boards(ShipWright w, ShipDress d, string name, float from, float to, bool under, Func<float, float, bool> skip = null)
+    public static void Boards(ShipWright w, ShipDress d, string name, float from, float to, bool under, ShipPlan.Box? grating = null)
     {
         ShipParts.Floor f = null;
         foreach (var o in ShipParts.Floors) if (o.name == name) f = o;
+        var holes = new List<ShipPlan.Box>(f.holes);
+        if (grating is { } open) holes.Add(open);
         const float pitch = ShipParts.BoardPitch;
         int lanes = 18;
         for (int lane = -lanes; lane < lanes; lane++)
@@ -65,18 +67,23 @@ public static class ShipMadeDecks
             for (float a = start; a < to; a += joint)
             {
                 float z0 = Mathf.Max(a, from), z1 = Mathf.Min(a + joint, to);
-                foreach (var h in f.holes)
+                float again = float.NaN;
+                foreach (var h in holes)
                 {
                     if (x1 <= h.xMin || x0 >= h.xMax) continue;
                     if (z0 >= h.zMin && z1 <= h.zMax) z1 = z0;
-                    else if (z0 < h.zMin && z1 > h.zMin) z1 = h.zMin;
+                    else if (z0 < h.zMin && z1 > h.zMin)
+                    {
+                        if (z1 > h.zMax) again = h.zMax;
+                        z1 = h.zMin;
+                    }
                     else if (z0 < h.zMax && z1 > h.zMax) z0 = h.zMax;
                 }
                 if (z1 - z0 < 0.02f) continue;
-                float h0 = f.HalfAt(z0) - 0.02f, h1 = f.HalfAt(z1) - 0.02f;
+                if (!float.IsNaN(again)) a = again - joint;
+                float h0 = f.HalfAt(z0) + (under ? 0.06f : -0.02f), h1 = f.HalfAt(z1) + (under ? 0.06f : -0.02f);
                 if (inner >= Mathf.Max(h0, h1)) continue;
                 float mx = (x0 + x1) * 0.5f, mz = (z0 + z1) * 0.5f;
-                if (skip != null && skip(mx, mz)) continue;
                 int key = (lane + 30) * 37 + Mathf.FloorToInt((mz + 20f + butt) / 4.4f);
                 float u = ShipWright.U(key, 52), worn = d.Worn ? Trod(f.deck, mx, mz) + 0.35f * (u - 0.5f) : 9f;
                 string look = under ? Pale : !d.Worn ? u < 0.25f ? Trodden : Board : worn < 0.42f ? Trodden : u < 0.2f ? OldBoard : Board;
@@ -89,15 +96,17 @@ public static class ShipMadeDecks
         {
             for (float a = from; a < to - 0.01f; a += 1.7f)
             {
-                float b = Mathf.Min(to, a + 1.7f), ha = f.HalfAt(a) - 0.01f, hb = f.HalfAt(b) - 0.01f;
-                foreach (var (l, r) in Spans(f, a, b, ha, hb)) w.Flat(Tar, new Vector3(l, f.y - 0.045f, a), new Vector3(l, f.y - 0.045f, b), new Vector3(r, f.y - 0.045f, b), new Vector3(r, f.y - 0.045f, a), Vector3.down, 2);
+                float b = Mathf.Min(to, a + 1.7f), ha = f.HalfAt(a) + 0.07f, hb = f.HalfAt(b) + 0.07f;
+                foreach (var (l, r) in Spans(holes, a, b, ha, hb)) w.Flat(Tar, new Vector3(l, f.y - 0.045f, a), new Vector3(l, f.y - 0.045f, b), new Vector3(r, f.y - 0.045f, b), new Vector3(r, f.y - 0.045f, a), Vector3.down, 2);
             }
             return;
         }
-        for (float a = from; a < to - 0.01f; a += 1.5f)
+        for (float a = from, b; a < to - 0.01f; a = b)
         {
-            float b = Mathf.Min(to, a + 1.5f), ha = f.HalfAt(a) - 0.01f, hb = f.HalfAt(b) - 0.01f;
-            foreach (var (l, r) in Spans(f, a, b, ha, hb)) w.Quad(Tar, new Vector3(l, f.y - 0.03f, a), new Vector3(l, f.y - 0.03f, b), new Vector3(r, f.y - 0.03f, b), new Vector3(r, f.y - 0.03f, a), Vector2.one * 0.5f, Vector2.one * 0.5f, Vector2.one * 0.5f, Vector2.one * 0.5f, Vector3.up);
+            b = Mathf.Min(to, a + 1.5f);
+            foreach (var h in holes) foreach (float e in new[] { h.zMin, h.zMax }) if (e > a + 0.01f && e < b) b = e;
+            float ha = f.HalfAt(a) - 0.01f, hb = f.HalfAt(b) - 0.01f;
+            foreach (var (l, r) in Spans(holes, a, b, ha, hb)) w.Quad(Tar, new Vector3(l, f.y - 0.03f, a), new Vector3(l, f.y - 0.03f, b), new Vector3(r, f.y - 0.03f, b), new Vector3(r, f.y - 0.03f, a), Vector2.one * 0.5f, Vector2.one * 0.5f, Vector2.one * 0.5f, Vector2.one * 0.5f, Vector3.up);
         }
         foreach (float side in new[] { -1f, 1f })
         {
@@ -112,11 +121,11 @@ public static class ShipMadeDecks
         }
     }
 
-    static IEnumerable<(float, float)> Spans(ShipParts.Floor f, float a, float b, float ha, float hb)
+    static IEnumerable<(float, float)> Spans(List<ShipPlan.Box> holes, float a, float b, float ha, float hb)
     {
         float half = Mathf.Min(ha, hb);
-        foreach (var h in f.holes)
-            if (h.zMin < b && h.zMax > a)
+        foreach (var h in holes)
+            if (h.zMin < b - 0.005f && h.zMax > a + 0.005f)
             {
                 yield return (-half, h.xMin);
                 yield return (h.xMax, half);
@@ -183,7 +192,7 @@ public static class ShipMadeDecks
                 }
                 w.Bent(d.Worn ? Trodden : Pale, cap, _ => 0.2f, _ => 0.06f, Vector3.up);
                 w.Bent(d.Worn ? Trodden : Pale, rail, _ => 0.12f, _ => 0.08f, Vector3.up);
-                int posts = Mathf.CeilToInt((to - from) / 0.55f);
+                int posts = Mathf.CeilToInt((to - from) / 0.72f);
                 for (int k = 0; k <= posts; k++)
                 {
                     float z = Mathf.Lerp(from + 0.06f, to - 0.06f, k / (float)posts);
@@ -390,11 +399,11 @@ public static class ShipMadeDecks
     {
         float y = ShipPlan.WheelDeck, z = ShipPlan.WheelAt + 0.12f;
         foreach (float x in new[] { -0.2f, 0.2f })
-            w.Bent(Oak, new[] { new Vector3(x * 1.35f, y, z), new Vector3(x, y + 0.35f, z), new Vector3(x * 0.8f, y + 0.9f, z), new Vector3(x * 0.95f, y + 1.24f, z) }, _ => 0.24f, t => t < 0.2f ? 0.17f : 0.1f, Vector3.forward);
+            w.Bent(Oak, new[] { new Vector3(x * 1.35f, y, z), new Vector3(x, y + 0.35f, z), new Vector3(x * 0.8f, y + 0.9f, z), new Vector3(x * 0.95f, y + 1.24f, z) }, t => t < 0.2f ? 0.15f : 0.09f, t => t < 0.2f ? 0.34f : 0.2f, Vector3.forward);
         w.Box(Cream, new Vector3(0f, y + 1.23f, z), new Vector3(0.52f, 0.06f, 0.3f));
         w.Box(Oak, new Vector3(0f, y + 0.06f, z), new Vector3(0.74f, 0.12f, 0.42f));
         w.Spar(Tar, new Vector3(0f, y + ShipPlan.WheelAxle, z - 0.1f), new Vector3(0f, y + ShipPlan.WheelAxle, z + 0.22f), 0.12f, 0.12f, 8);
-        var b = new Vector3(0f, y, -9.95f);
+        var b = new Vector3(0.78f, y, -10.45f);
         w.Spar(Oak, new[] { b, b + Vector3.up * 0.5f, b + Vector3.up * 0.86f }, t => 0.24f - 0.05f * Mathf.Sin(Mathf.PI * t), 8);
         w.Spar(CityLooks.Copper, new[] { b + Vector3.up * 0.86f, b + Vector3.up * 0.93f }, _ => 0.25f, 12, false);
         w.g.Tube(new[] { b + Vector3.up * 0.9f, b + Vector3.up * 0.905f }, _ => 0.23f, 12, (_, _) => CityLooks.Linen);
@@ -418,7 +427,7 @@ public static class ShipMadeDecks
         ShipMadeThings.Chart(w, new Vector3(c.x, y + 1.026f, c.z), lean, 0.68f, 0.5f);
         w.Coil(new Vector3(-1.45f, y, -12.6f), 0.28f, 4, 0.05f);
         w.Spar(Iron, new Vector3(-1.45f, y + 0.2f, -12.6f), new Vector3(-1.45f, y + 0.5f, -12.55f), 0.07f, 0.1f, 6);
-        ShipMadeThings.Stool(w, new Vector3(0.75f, y, -10.55f));
+        ShipMadeThings.Stool(w, new Vector3(-0.85f, y, -11.75f));
         if (d.Worn)
         {
             ShipMadeThings.Mug(w, new Vector3(-0.72f, y + 0.63f, -10.63f), CityLooks.Woad);
@@ -432,7 +441,7 @@ public static class ShipMadeDecks
         w.Box(Trodden, new Vector3(0f, y + 0.45f, -13.45f), new Vector3(2.9f, 0.06f, 0.42f));
         foreach (float x in new[] { -1.3f, 0f, 1.3f }) w.Box(Oak, new Vector3(x, y + 0.22f, -13.45f), new Vector3(0.08f, 0.42f, 0.36f));
         if (!d.Worn) return;
-        w.Box(CityLooks.Madder, new Vector3(-0.75f, y + 0.52f, -13.45f), new Vector3(0.95f, 0.09f, 0.4f));
+        w.Box(CityLooks.Russet, new Vector3(-0.75f, y + 0.52f, -13.45f), new Vector3(0.95f, 0.09f, 0.4f));
         w.Box(CityLooks.Woad, new Vector3(0.4f, y + 0.52f, -13.45f), new Vector3(0.75f, 0.09f, 0.4f));
     }
 

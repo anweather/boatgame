@@ -86,7 +86,7 @@ public static class ShipMade
     public static readonly CrewBerth[] Berths =
     {
         new("the one who steers", 0, false, CityLooks.Woad),
-        new("the one who fishes", 0, true, CityLooks.Madder),
+        new("the one who fishes", 0, true, CityLooks.Russet),
         new("the one who grows things", 1, false, CityLooks.Herb),
         new("the one who carves", 1, true, CityLooks.OldSail),
     };

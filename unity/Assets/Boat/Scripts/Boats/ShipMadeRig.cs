@@ -125,11 +125,11 @@ public static class ShipMadeRig
                 run.Clear();
                 return;
             }
-            for (int row = 0; row < 7; row++)
+            for (int row = 0; row < 6; row++)
             {
-                float up = 0.05f + 0.13f * row;
+                float up = 0.06f + 0.155f * row;
                 string look = row % 3 == 1 ? CityLooks.OldRope : row % 3 == 0 ? CityLooks.Mat : Rope;
-                w.g.Tube(run.ConvertAll(k => On(k, up, (k + row) % 2 == 0 ? 0.035f : -0.02f)), _ => 0.068f, 4, (_, _) => look, null, false);
+                w.g.Tube(run.ConvertAll(k => On(k, up, (k + row) % 2 == 0 ? 0.035f : -0.02f)), _ => 0.08f, 4, (_, _) => look, null, false);
             }
             w.g.Tube(run.ConvertAll(k => On(k, ShipPlan.Rail)), _ => 0.06f, 6, (i, j) => j % 4 == 0 ? CityLooks.OldRope : Rope);
             foreach (int k in run) if (k % 3 == 0) w.Spar(Beam, On(k, -0.1f), On(k, ShipPlan.Rail), 0.05f, 0.04f, 5, false);
@@ -160,7 +160,7 @@ public static class ShipMadeRig
         for (int k = 0; k < 3; k++) w.Band(Vector3.Lerp(a, b, 0.17f + 0.02f * k), (b - a).normalized, 0.2f, 0.04f, k);
         for (int k = 0; k < 3; k++) w.Band(Vector3.Lerp(a, b, 0.6f + 0.012f * k), (b - a).normalized, 0.17f, 0.035f, k);
         w.Spar(Orange, Vector3.Lerp(a, b, 0.985f), Vector3.Lerp(a, b, 1.01f), 0.23f, 0.2f, 8);
-        foreach (float s in new[] { -1f, 1f }) RigShapes.Net(w.g, Vector3.Lerp(a, b, 0.24f) + Vector3.right * s * 0.1f, Vector3.Lerp(a, b, 0.6f) + Vector3.right * s * 0.1f, Vector3.Lerp(a, b, 0.52f) + new Vector3(s * 0.8f, -0.12f, 0f), new Vector3(s * 0.75f, 2.0f, 13.5f), 0.12f, 0.42f);
+        foreach (float s in new[] { -1f, 1f }) w.Net(Vector3.Lerp(a, b, 0.24f) + Vector3.right * s * 0.1f, Vector3.Lerp(a, b, 0.6f) + Vector3.right * s * 0.1f, Vector3.Lerp(a, b, 0.52f) + new Vector3(s * 0.8f, -0.12f, 0f), new Vector3(s * 0.75f, 2.0f, 13.5f), 0.12f, 0.42f);
     }
 
     static void Pennant(ShipWright w)
@@ -259,15 +259,28 @@ public static class ShipMadeRig
         for (int s = 0; s < 2; s++)
         {
             var c = cloths[s];
-            int panels = Mathf.RoundToInt(c.footHalf * 2f / 0.95f), down = 9, across = panels * 2;
-            float X(int i, float t)
-            {
-                int p = i / 2;
-                float f = (p + (i % 2 == 1 ? 0.06f : 0f)) / panels;
-                return (2f * Mathf.Min(1f, f) - 1f) * c.HalfAt(t);
-            }
-            string Look(int i, int j) => i % 2 == 0 && i > 0 ? CityLooks.OldSail : j == 0 || (j == 3 && s == 0) ? Old : Tone(d, m, s, i / 2);
-            w.g.Leaf(across, down, (i, j) => c.At(X(i, j / (float)down), j / (float)down), Look(1, 1), null, Look);
+            int panels = Mathf.RoundToInt(c.footHalf * 2f / 0.95f), down = 7;
+            float X(int p, float f, float t) => (2f * (p + f) / panels - 1f) * c.HalfAt(t);
+            for (int p = 0; p < panels; p++)
+                for (int j = 0; j < down; j++)
+                {
+                    string look = j == 0 || (j == 3 && s == 0) ? Old : Tone(d, m, s, p);
+                    foreach (var (f0, f1, l) in new[] { (0f, 0.05f, CityLooks.OldSail), (0.05f, 0.53f, look), (0.53f, 1f, look) })
+                    {
+                        float t0 = j / (float)down, t1 = (j + 1f) / down;
+                        Vector3 At(float f, float t) => c.At(X(p, f, t), t) + Vector3.forward * 0.025f * Mathf.Sin(Mathf.PI * Mathf.Max(0f, f - 0.05f)) * Mathf.Sin(Mathf.PI * t);
+                        Vector3 N(float f, float t)
+                        {
+                            float x = X(p, f, t);
+                            var n = Vector3.Cross(c.At(x + 0.1f, t) - c.At(x - 0.1f, t), c.At(x, Mathf.Min(1f, t + 0.03f)) - c.At(x, Mathf.Max(0f, t - 0.03f))).normalized;
+                            return n.z < 0f ? -n : n;
+                        }
+                        Vector3 a = At(f0, t0), b = At(f1, t0), e = At(f1, t1), g = At(f0, t1), na = N(f0, t0), nb = N(f1, t0), ne = N(f1, t1), ng = N(f0, t1);
+                        var mid = Vector2.one * 0.5f;
+                        w.Quad(l, a, b, e, g, mid, mid, mid, mid, Vector3.forward, na, nb, ne, ng);
+                        w.Quad(l, a, b, e, g, mid, mid, mid, mid, Vector3.back, -na, -nb, -ne, -ng);
+                    }
+                }
             foreach (float side in new[] { -1f, 1f })
             {
                 var leech = new List<Vector3>();
@@ -280,7 +293,7 @@ public static class ShipMadeRig
             for (int k = 0; k < panels; k++)
             {
                 float x = (2f * (k + 0.5f) / panels - 1f) * c.HalfAt(0f);
-                w.Band(new Vector3(x, c.top + 0.1f, YardZ(m)), Vector3.right, m.diameter * 0.24f, 0.022f, k);
+                if (k % 2 == 0) w.Band(new Vector3(x, c.top + 0.1f, YardZ(m)), Vector3.right, m.diameter * 0.24f, 0.022f, k);
                 if (s != 0) continue;
                 float xr = (2f * (k + 0.5f) / panels - 1f) * c.HalfAt(0.36f);
                 foreach (float off in new[] { -0.05f, 0.05f })
@@ -291,13 +304,8 @@ public static class ShipMadeRig
             }
             if (d.Worn) Patches(w, m, s, c);
         }
-        if (m.index == 0) Mark(w, cloths[0], new Vector2(0f, 3.15f), 1.95f);
-    }
-
-    static void Leaf(this Grown g, int across, int along, Func<int, int, Vector3> point, string look, string under, Func<int, int, string> looks)
-    {
-        g.Sheet(across, along, point, looks);
-        g.Sheet(across, along, point, looks, false, true);
+        if (m.index == 1) Mark(w, cloths[0], new Vector2(0f, 2.55f), 1.75f);
+        if (m.index == 2) Mark(w, cloths[1], new Vector2(0f, 2.75f), 1.5f);
     }
 
     static void Patches(ShipWright w, ShipPlan.Mast m, int s, Cloth c)
@@ -307,16 +315,17 @@ public static class ShipMadeRig
         {
             int key = m.index * 100 + s * 30 + k;
             float tall = c.top - c.foot, x = (2f * ShipWright.U(key, 41) - 1f) * c.HalfAt(0.5f) * 0.8f, y = tall * (0.14f + 0.62f * ShipWright.U(key, 42));
-            if (m.index == 0 && s == 0 && Mathf.Abs(x) < 2.8f) x = (x < 0f ? -1f : 1f) * (2.9f + 1.6f * ShipWright.U(key, 45));
+            if ((m.index == 1 && s == 0 || m.index == 2 && s == 1) && Mathf.Abs(x) < 2.6f) x = (x < 0f ? -1f : 1f) * (2.8f + 1f * ShipWright.U(key, 45));
             float wide = 0.5f + 0.5f * ShipWright.U(key, 43), high = 0.45f + 0.6f * ShipWright.U(key, 44), lean = 0.16f * (ShipWright.U(key, 46) - 0.5f);
-            string look = new[] { Tan, CityLooks.Woad, CityLooks.OldSail, CityLooks.Linen, CityLooks.Madder }[(int)(4.99f * ShipWright.U(key, 47))];
+            string look = new[] { Tan, CityLooks.Woad, CityLooks.OldSail, CityLooks.Linen, CityLooks.Russet }[(int)(4.99f * ShipWright.U(key, 47))];
             Vector3 On(float px, float py) => c.Metres(px, py);
             w.Plate(look, On, new[] { new Vector2(x, y), new Vector2(x + lean * 0.5f, y + high * 0.5f), new Vector2(x + lean, y + high) }, _ => wide * 0.5f, 0.02f, 3, true);
-            for (int e = 0; e < 5; e++)
+            for (int e = 0; e < 4; e++)
                 foreach (float side in new[] { -1f, 1f })
                 {
-                    float ty = y + high * (e + 0.5f) / 5f, tx = x + lean * (e + 0.5f) / 5f + side * wide * 0.5f;
-                    foreach (float lift in new[] { 0.035f, -0.035f }) w.Rope(On(tx - 0.05f, ty) + Vector3.forward * lift, On(tx + 0.05f, ty + 0.02f) + Vector3.forward * lift, 0f, 0.014f, 1, CityLooks.OldRope, 3);
+                    float ty = y + high * (e + 0.5f) / 4f, tx = x + lean * (e + 0.5f) / 4f + side * wide * 0.5f;
+                    w.Flat(CityLooks.OldRope, On(tx - 0.05f, ty) + Vector3.forward * 0.035f, On(tx + 0.05f, ty + 0.02f) + Vector3.forward * 0.035f, On(tx + 0.05f, ty + 0.036f) + Vector3.forward * 0.035f, On(tx - 0.05f, ty + 0.016f) + Vector3.forward * 0.035f, Vector3.forward);
+                    w.Flat(CityLooks.OldRope, On(tx - 0.05f, ty) - Vector3.forward * 0.035f, On(tx + 0.05f, ty + 0.02f) - Vector3.forward * 0.035f, On(tx + 0.05f, ty + 0.036f) - Vector3.forward * 0.035f, On(tx - 0.05f, ty + 0.016f) - Vector3.forward * 0.035f, Vector3.back);
                 }
         }
     }
@@ -341,7 +350,16 @@ public static class ShipMadeRig
             var (high, long_) = m.yards[y];
             float z = YardZ(m), fat = Mathf.Lerp(0.19f, 0.27f, long_ / 13f);
             var mid = new Vector3(0f, high - m.diameter * 0.22f - fat * 0.7f, z + 0.05f);
-            RigShapes.Furled(w.g, mid - Vector3.right * long_ * 0.44f, mid + Vector3.right * long_ * 0.44f, fat, m.index * 3 + y, m.index == 2 && y == 0 ? Tan : d.Worn && y == 1 ? Old : Canvas);
+Roll(w, mid - Vector3.right * long_ * 0.44f, mid + Vector3.right * long_ * 0.44f, fat, m.index * 3 + y, m.index == 2 && y == 0 ? Tan : d.Worn && y == 1 ? Old : Canvas);
         }
+    }
+
+    static void Roll(ShipWright w, Vector3 a, Vector3 b, float fat, int number, string look)
+    {
+        const int parts = 14;
+        var path = new Vector3[parts + 1];
+        for (int i = 0; i <= parts; i++) path[i] = Vector3.Lerp(a, b, i / (float)parts) - Vector3.up * (0.12f * Mathf.Abs(Mathf.Sin(Mathf.PI * 3.5f * i / parts)));
+        w.g.Tube(path, t => fat * (0.55f + 0.45f * Mathf.Sin(Mathf.PI * t)) * (0.9f + 0.2f * ShipWright.U(number, (int)(t * 40f))), 7, (i, _) => i == 2 ? CityLooks.OldSail : look);
+        for (int k = 0; k <= 7; k++) w.Band(Vector3.Lerp(a, b, (k + 0.5f) / 8f), (b - a).normalized, fat * (0.55f + 0.4f * Mathf.Sin(Mathf.PI * (k + 0.5f) / 8f)), 0.03f, k);
     }
 }

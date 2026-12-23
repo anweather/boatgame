@@ -78,14 +78,13 @@ public static class ShipMadeThings
 
     public static void Mug(ShipWright w, Vector3 foot, string look)
     {
-        w.g.Tube(new[] { foot, foot + Vector3.up * 0.05f, foot + Vector3.up * 0.095f }, t => 0.036f + 0.006f * Mathf.Sin(Mathf.PI * t), 8, (_, _) => look);
-        w.g.Tube(new[] { foot + Vector3.up * 0.09f, foot + Vector3.up * 0.097f }, _ => 0.03f, 8, (_, _) => Iron);
-        w.g.Tube(new[] { foot + new Vector3(0.036f, 0.075f, 0f), foot + new Vector3(0.065f, 0.06f, 0f), foot + new Vector3(0.062f, 0.035f, 0f), foot + new Vector3(0.036f, 0.025f, 0f) }, _ => 0.007f, 4, (_, _) => look, null, false);
+        w.g.Tube(new[] { foot, foot + Vector3.up * 0.092f }, _ => 0.04f, 7, (_, j) => j == 2 ? Iron : look);
+        w.g.Tube(new[] { foot + new Vector3(0.036f, 0.078f, 0f), foot + new Vector3(0.068f, 0.05f, 0f), foot + new Vector3(0.036f, 0.02f, 0f) }, _ => 0.008f, 3, (_, _) => look, null, false);
     }
 
     public static void Jar(ShipWright w, Vector3 foot, float high, float round, string look, string filled = null)
     {
-        w.g.Tube(new[] { foot, foot + Vector3.up * high * 0.25f, foot + Vector3.up * high * 0.55f, foot + Vector3.up * high * 0.82f, foot + Vector3.up * high }, t => round * (t < 0.1f ? 0.62f : t < 0.4f ? 0.95f : t < 0.7f ? 1f : t < 0.9f ? 0.62f : 0.7f), 10, (_, _) => look);
+        w.g.Tube(new[] { foot, foot + Vector3.up * high * 0.25f, foot + Vector3.up * high * 0.55f, foot + Vector3.up * high * 0.82f, foot + Vector3.up * high }, t => round * (t < 0.1f ? 0.62f : t < 0.4f ? 0.95f : t < 0.7f ? 1f : t < 0.9f ? 0.62f : 0.7f), 8, (_, j) => filled == null && j == 5 ? Iron : look);
         if (filled != null) w.g.Tube(new[] { foot + Vector3.up * high, foot + Vector3.up * (high + 0.01f) }, _ => round * 0.6f, 8, (_, _) => filled);
     }
 
@@ -126,7 +125,7 @@ public static class ShipMadeThings
         }
     }
 
-    public static void Lump(ShipWright w, Vector3 at, float round, string look, int sides = 7) => w.g.Tube(new[] { at - Vector3.up * round * 0.9f, at - Vector3.up * round * 0.55f, at, at + Vector3.up * round * 0.55f, at + Vector3.up * round * 0.9f }, t => round * Mathf.Sin(Mathf.PI * (0.1f + 0.8f * t)), sides, (_, _) => look);
+    public static void Lump(ShipWright w, Vector3 at, float round, string look, int sides = 7) => w.g.Tube(new[] { at - Vector3.up * round * 0.92f, at - Vector3.up * round * 0.42f, at + Vector3.up * round * 0.42f, at + Vector3.up * round * 0.92f }, t => round * (t is > 0.2f and < 0.8f ? 0.95f : 0.28f), sides, (_, _) => look, null, false);
 
     public static void Slung(ShipWright w, Vector3 a, Vector3 b, float sag, string cloth, string blanket, bool asleep, int number)
     {
@@ -236,11 +235,11 @@ public static class ShipMadeThings
             return;
         }
         w.g.Tube(new[] { top - Vector3.up * 0.05f, top + new Vector3(0.03f, tree * 0.4f, 0.02f), top + new Vector3(-0.02f, tree * 0.7f, 0f) }, t => 0.035f * (1f - 0.5f * t), 6, (_, _) => CityLooks.OldLog);
-        for (int k = 0; k < 34; k++)
+        for (int k = 0; k < 24; k++)
         {
-            float a = k * 2.4f, y = 1f - 2f * (k + 0.5f) / 34f, q = Mathf.Sqrt(1f - y * y);
+            float a = k * 2.4f, y = 1f - 2f * (k + 0.5f) / 24f, q = Mathf.Sqrt(1f - y * y);
             var at = top + Vector3.up * tree * 0.78f + new Vector3(Mathf.Cos(a) * q, y * 0.75f, Mathf.Sin(a) * q) * tree * 0.3f;
-            Sprig(w, at, tree * 0.2f, k + number, k % 3 == 0 ? CityLooks.Moss : CityLooks.Herb, 3);
+            Sprig(w, at, tree * 0.25f, k + number, k % 3 == 0 ? CityLooks.Moss : CityLooks.Herb, 3);
         }
     }
 
@@ -260,7 +259,7 @@ public static class ShipMadeThings
             float a = k * 2.4f, q = 0.2f * Mathf.Sqrt(k / 14f);
             Lump(w, pot + new Vector3(Mathf.Cos(a) * q, 0.34f + 0.03f * (k % 3), Mathf.Sin(a) * q), 0.05f, k % 4 == 1 ? CityLooks.Soot : CityLooks.Ember, 5);
         }
-        w.r.Glow(SolidShape.Dome, CityLooks.FireGlass, pot + Vector3.up * 0.62f, Vector3.one * 0.4f, Quaternion.identity);
+        w.r.Glow(SolidShape.Dome, CityLooks.FireLight, pot + Vector3.up * 0.62f, Vector3.one * 0.4f, Quaternion.identity);
     }
 
     public static void Loom(ShipWright w, Vector3 foot, float turn)
@@ -269,8 +268,8 @@ public static class ShipMadeThings
         Vector3 P(float x, float y, float z) => foot + q * new Vector3(x, y, z);
         foreach (float x in new[] { -0.5f, 0.5f }) w.Timber(Beam, P(x, 0f, 0.15f), P(x, 1.5f, -0.08f), 0.08f, 0.07f, q * Vector3.right);
         foreach (float y in new[] { 0.35f, 1.42f }) w.Spar(Beam, P(-0.58f, y, 0.1f - 0.11f * y), P(0.58f, y, 0.1f - 0.11f * y), 0.07f, 0.07f, 6);
-        w.Flat(CityLooks.Madder, P(-0.4f, 1.38f, -0.02f), P(0.4f, 1.38f, -0.02f), P(0.4f, 0.85f, 0.04f), P(-0.4f, 0.85f, 0.04f), q * Vector3.forward);
-        w.Flat(CityLooks.Madder, P(-0.4f, 1.38f, -0.03f), P(0.4f, 1.38f, -0.03f), P(0.4f, 0.85f, 0.03f), P(-0.4f, 0.85f, 0.03f), q * Vector3.back);
+        w.Flat(CityLooks.Russet, P(-0.4f, 1.38f, -0.02f), P(0.4f, 1.38f, -0.02f), P(0.4f, 0.85f, 0.04f), P(-0.4f, 0.85f, 0.04f), q * Vector3.forward);
+        w.Flat(CityLooks.Russet, P(-0.4f, 1.38f, -0.03f), P(0.4f, 1.38f, -0.03f), P(0.4f, 0.85f, 0.03f), P(-0.4f, 0.85f, 0.03f), q * Vector3.back);
         for (int k = 0; k < 14; k++) w.Rope(P(-0.39f + 0.06f * k, 0.86f, 0.035f), P(-0.39f + 0.06f * k, 0.37f, 0.08f), 0f, 0.006f, 1, CityLooks.Linen, 3);
     }
 
@@ -294,7 +293,7 @@ public static class ShipMadeThings
         switch (city)
         {
             case "chalk":
-                w.Rope(at + Vector3.left * 0.62f, at + Vector3.right * 0.62f, 0.13f, 0.03f, 6, CityLooks.Madder);
+                w.Rope(at + Vector3.left * 0.62f, at + Vector3.right * 0.62f, 0.13f, 0.03f, 6, CityLooks.Russet);
                 for (int i = 0; i < 5; i++)
                 {
                     float t = (i + 0.5f) / 5f;
@@ -304,7 +303,7 @@ public static class ShipMadeThings
             case "cone":
                 w.Rope(new Vector3(at.x, ShipPlan.LowerDeckRoom.ceiling, at.z), at + Vector3.up * 0.14f, 0f, 0.016f, 1, Iron);
                 w.g.Tube(new[] { at - Vector3.up * 0.12f, at - Vector3.up * 0.06f, at + Vector3.up * 0.05f, at + Vector3.up * 0.13f }, t => 0.115f * (t < 0.1f ? 0.4f : t < 0.8f ? 1f : 0.45f), 9, (_, _) => CityLooks.FireGlass);
-                RigShapes.Net(w.g, at + new Vector3(-0.1f, 0.12f, -0.08f), at + new Vector3(0.1f, 0.12f, -0.08f), at + new Vector3(0.1f, -0.1f, -0.11f), at + new Vector3(-0.1f, -0.1f, -0.11f), 0f, 0.07f, Iron);
+                w.Net(at + new Vector3(-0.1f, 0.12f, -0.08f), at + new Vector3(0.1f, 0.12f, -0.08f), at + new Vector3(0.1f, -0.1f, -0.11f), at + new Vector3(-0.1f, -0.1f, -0.11f), 0f, 0.07f, Iron);
                 w.r.Glow(SolidShape.Dome, CityLooks.FireGlass, at, Vector3.one * 0.45f, Quaternion.identity);
                 break;
             case "salt":
@@ -331,7 +330,7 @@ public static class ShipMadeThings
             case "stilt":
                 float z0 = at.z - 1.6f, z1 = at.z + 1.6f;
                 Vector3 On(float z, float up) => new(ShipParts.Half(z) - 0.2f, ShipParts.SideTop(z) + up, z);
-                RigShapes.Net(w.g, On(z0, 0.5f), On(z1, 0.5f), On(z1, -0.3f), On(z0, -0.3f), 0.18f, 0.17f, "stilt.tannin");
+                w.Net(On(z0, 0.5f), On(z1, 0.5f), On(z1, -0.3f), On(z0, -0.3f), 0.18f, 0.17f, "stilt.tannin");
                 for (int i = 0; i < 9; i++) Lump(w, On(Mathf.Lerp(z0, z1, i / 8f), 0.44f - 0.6f * (i / 8f) * (1f - i / 8f) * (i % 2 == 0 ? 1f : 1.6f)) + Vector3.left * 0.05f, 0.08f + 0.025f * (i % 3), i % 3 == 0 ? "stilt.wax" : i % 3 == 1 ? "stilt.tannin" : CityLooks.Mat);
                 break;
             case "cap":
@@ -386,7 +385,7 @@ public static class ShipMadeThings
         foreach (var k in ShipMade.Keepsakes) if (d.Has(k.city) && !Indoors(k.city)) Keepsake(w, k.city);
         foreach (float s in new[] { -1f, 1f })
         {
-            w.Cask(new Vector3(s * 2.62f, Main, 7.95f), 0.86f, 0.29f, false, 0f, Oak, CityLooks.Woad);
+            w.Cask(new Vector3(s * 2.28f, Main, 7.98f), 0.86f, 0.29f, false, 0f, Oak, CityLooks.Woad);
             if (s > 0f || d.Worn) w.Cask(new Vector3(s * 0.98f, Main, 8.02f), 0.8f, 0.27f, false, 0f, Pale);
         }
         w.Box(Oak, new Vector3(0f, Main + 0.42f, 6.1f), new Vector3(1.15f, 0.05f, 0.24f));
@@ -409,7 +408,7 @@ public static class ShipMadeThings
         foreach (float z in new[] { -2.3f, -0.7f }) w.Box(Oak, new Vector3(-2.55f, Main + 0.12f, z), new Vector3(0.42f, 0.23f, 0.06f));
         Basket(w, new Vector3(-2.6f, Main + 0.27f, -2.1f), 0.24f, 0.17f, CityLooks.OldRed);
         Mug(w, new Vector3(-2.45f, Main + 0.27f, -1.35f), Cream);
-        RigShapes.NetHeap(w.g, new Vector3(2.55f, Main, -3.4f), 0.55f, 0.75f, 0.35f, 3, CityLooks.Net);
+        w.NetHeap(new Vector3(2.55f, Main, -3.4f), 0.55f, 0.75f, 0.35f, CityLooks.Net);
         RigShapes.Fender(w.g, new Vector3(-(ShipParts.Half(-6f) + 0.18f), -0.75f, -6f), Vector3.right, 0.3f, 0.11f, 2, new Vector3(-ShipParts.Half(-6f), 0.3f, -6f));
         RigShapes.Fender(w.g, new Vector3(-(ShipParts.Half(6f) + 0.18f), -0.8f, 6f), Vector3.right, 0.3f, 0.11f, 5, new Vector3(-ShipParts.Half(6f), 0.3f, 6f));
         if (d.age == ShipAge.LastNight) LastNightOnDeck(w);
@@ -426,7 +425,7 @@ public static class ShipMadeThings
     static void Line(ShipWright w, Vector3 a, Vector3 b, int n)
     {
         w.Rope(a, b, 0.22f, 0.018f, 6);
-        string[] looks = { CityLooks.Linen, CityLooks.Woad, CityLooks.Madder, CityLooks.OldSail, CityLooks.Herb, CityLooks.Linen, CityLooks.TanSail };
+        string[] looks = { CityLooks.Linen, CityLooks.Woad, CityLooks.Russet, CityLooks.OldSail, CityLooks.Herb, CityLooks.Linen, CityLooks.TanSail };
         for (int k = 0; k < n; k++)
         {
             float t0 = 0.08f + 0.88f * k / n, t1 = t0 + 0.62f / n;
@@ -447,20 +446,20 @@ public static class ShipMadeThings
         Tub(w, new Vector3(2.7f, Main, 3.6f), 0.26f, 1.15f, 9);
         for (int k = 0; k < 4; k++) Seedlings(w, new Vector3(2.55f, Main + (k % 2) * 0.32f, -1.45f - 0.62f * (k / 2)), 0.5f, 0.55f, 0f, 0.17f, k);
         w.Box(Board, new Vector3(2.55f, Main + 0.3f, -1.76f), new Vector3(0.6f, 0.03f, 1.3f));
-        string[] cloths = { CityLooks.Madder, CityLooks.Woad, CityLooks.OldSail, CityLooks.TanSail, CityLooks.Herb, CityLooks.Linen };
+        string[] cloths = { CityLooks.Russet, CityLooks.Woad, CityLooks.OldSail, CityLooks.TanSail, CityLooks.Herb, CityLooks.Linen };
         int n = 0;
         foreach (var (x, z, s) in new[] { (-2.7f, 1.0f, 0.36f), (-2.55f, 0.35f, 0.42f), (-2.2f, 0.8f, 0.3f), (-2.75f, 6.2f, 0.4f), (-2.6f, 6.75f, 0.34f), (2.7f, 6.4f, 0.42f), (2.45f, 6.95f, 0.33f), (2.75f, 1.35f, 0.33f), (-2.6f, -3.0f, 0.4f), (-2.7f, -3.55f, 0.33f) }) Bundle(w, new Vector3(x, Main, z), s, cloths[n % 6], 37f * n++);
         Chest(w, new Vector3(-2.7f, Main, -0.2f), 90f, CityLooks.WhiteBoard);
         Cradle(w, new Vector3(1.05f, Main, 1.55f), 70f);
         Loom(w, new Vector3(-1.0f, ShipPlan.WheelDeck, -9.1f), 180f);
-        foreach (float s in new[] { -1f, 1f }) for (int k = 0; k < 3; k++) Lamp(w, new Vector3(s * (0.9f + 0.75f * k), 1.9f - 0.1f * k, ShipPlan.Forecastle - 0.3f), 0.1f, 0.1f);
+        foreach (float s in new[] { -1f, 1f }) for (int k = 0; k < 3; k++) w.Paper(new Vector3(s * (0.9f + 0.75f * k), 1.9f - 0.1f * k, ShipPlan.Forecastle - 0.3f), 0.1f, 0.1f);
         w.Rope(new Vector3(-0.35f, 2.35f, 0.75f), new Vector3(-0.3f, 2.35f, 6.75f), 0.35f, 0.02f, 8);
         w.Rope(new Vector3(0f, 2.35f, -5.25f), new Vector3(0f, 2.35f, 0.75f), 0.35f, 0.02f, 8);
         for (int k = 0; k < 5; k++)
         {
             float t = (k + 0.5f) / 5f;
-            Lamp(w, new Vector3(-0.35f, 2.35f - 1.4f * t * (1f - t), 0.75f + 6f * t), 0.05f, 0.095f);
-            Lamp(w, new Vector3(0f, 2.35f - 1.4f * t * (1f - t), -5.25f + 6f * t), 0.05f, 0.095f);
+            w.Paper(new Vector3(-0.35f, 2.35f - 1.4f * t * (1f - t), 0.75f + 6f * t), 0.05f, 0.095f);
+            w.Paper(new Vector3(0f, 2.35f - 1.4f * t * (1f - t), -5.25f + 6f * t), 0.05f, 0.095f);
         }
     }
 }
