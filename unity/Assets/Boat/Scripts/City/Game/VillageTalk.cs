@@ -37,6 +37,7 @@ public sealed class VillageTalk
     public void Dispose()
     {
         Shared.TalkSaid -= Arrived;
+        Hums.TalkedTo = false;
         words.Dispose();
     }
 
@@ -51,6 +52,9 @@ public sealed class VillageTalk
             Decide(now, t, looks);
         }
         while (arrived.Count > 0) Hear(arrived.Dequeue(), now, t);
+        bool toMe = false;
+        for (int i = 0; i < stands.Length && !toMe; i++) toMe = shown.Talks(i) && shown.TalksTo(i) == Shared.Me;
+        Hums.TalkedTo = toMe;
         foreach (var v in shown.Begun())
         {
             int who = v.person;

@@ -1234,6 +1234,7 @@
     <GameModuleFile Include="$(Game)Sound/AskedRecipes.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/DeedRecipes.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/HumMade.cs"                                     Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/HumRoom.cs"                                     Module="sound" />
     <GameModuleFile Include="$(Game)Sound/LoopPitch.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Maker.cs"                                       Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Muffle.cs"                                      Module="sound" />

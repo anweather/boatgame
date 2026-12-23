@@ -245,7 +245,7 @@ On the listener (put there by `SeaSound` with the dulling under water).
 **The murmur of people talking (#1567):** `HumMade` (plain, `core/Tests.Sound/HumMadeTests`) hums a line (`World/Hums`: its notes, its mouth) from numbers:
 folds that open and shut with jitter, five throat resonances sliding from vowel to vowel, a nose, half-shut lips, breath. The pitch leans on one word a
 sentence, sinks through it and drops at its end, or climbs for a question. About 10 ms a line, on a worker. `HumsHeard` plays it from the speaker's mouth,
-1.2 to 14 m, dulled behind something solid; a next line cuts the last. Held by number to four real readers (pitch spread, pitch movement, share voiced, noise,
+1.55 to 14 m (`HumRoom`), dulled behind something solid; for the one talked to (`Hums.TalkedTo`) the surf, wash, wind and leaves go 3 dB down; a next line cuts the last. Held by number to four real readers (pitch spread, pitch movement, share voiced, noise,
 bands); no ear has judged it but the user's. `soundrender murmurs <folder>` writes the ten manners and three of home.
 
 ## Wind in the woods (#202)

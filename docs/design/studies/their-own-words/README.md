@@ -14,6 +14,6 @@ It does tell: gone two days, home with the raft's mast gone, the ship afloat.
 
 ## To settle
 
-- **The old net-mender** is a man here, as the near village has it (Isako's brother, Ruma's uncle). His body in the game (`HomeCast`, "Net mender") is an old woman's.
+- **The old net-mender** is a man here, as the near village has it (Isako's brother, Ruma's uncle). His body in the game (`HomeCast`) is an old man's since the parts were joined.
 - **Neth and Zer** say the first canoes were bound for the Door and only stopped here for the night. It is new: the song should agree with it.
 - **Niloth is expecting,** which nobody says. If the story runs long enough, somebody will have to be born.
