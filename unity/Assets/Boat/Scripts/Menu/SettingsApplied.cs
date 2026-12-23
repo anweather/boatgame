@@ -9,6 +9,8 @@ public static class SettingsApplied
     static int editorSamples = -1;
 #endif
 
+    static string cloudsSaid;
+
     public static int SamplesDrawn => GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp ? urp.msaaSampleCount : 1;
 
     public static int SamplesFor(bool smoothing) => smoothing ? 4 : 1;
@@ -47,6 +49,8 @@ public static class SettingsApplied
         }
         CloudFeature.FullDetail = Settings.Detail >= 2;
         CloudsLight.Choose(Settings.Detail, Settings.DetailGiven, Settings.CloudsKeptLight, SystemInfo.graphicsDeviceVendor, SystemInfo.graphicsDeviceName, SystemInfo.graphicsMemorySize);
+        string clouds = $"CLOUDS {(CloudsLight.On ? "light" : "full")}: detail {Settings.Detail}{(Settings.DetailGiven ? " as given" : "")}, {SystemInfo.graphicsDeviceName}, {SystemInfo.graphicsMemorySize} MB";
+        if (clouds != cloudsSaid) Debug.Log(cloudsSaid = clouds);
         GrassShells.Few = GrassPlan.FewAt(Settings.Detail);
     }
 }
