@@ -24,6 +24,10 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
   settlement on its worked test ground from an eye in it (`Meshes/Scene.cs`; x and z the ground's metres, up from the ground
   or the water): whole within 75 m, 15 to 20 s a picture. E.g. the fjord town's street:
   `node tools/kit-bench/bench.mjs scene fjord-town street out/ --eye 375.6,1.7,739 --at 373.6,2.9,800 --fov 62 --sun 34,150`.
+- A scene's air and light: `--zenith r,g,b` (the sky overhead; `--behind` is its horizon), `--haze metres`, `--lamps brightness` (the
+  recipes' glows lit, with a soft bloom). An eye's `up` is from the ground, the water or a boardwalk (`SettlementPlan.decks`), whichever is highest.
+- `node tools/kit-bench/scenes.mjs <views.json> <folder> [--only name,name]` takes a study's whole set again, about 15 s a
+  picture: `docs/design/studies/city-from-ground/quarters/stilt/views.json` is a list to copy.
 - `python3 tools/kit-bench/kind_sheet.py <folder> <picture stem> <out.jpg> "<title>"` puts one kind's pictures on one sheet for
   the user: the corner large, the four sides, the four variations with what each is.
 - `--count`, `--variants a,b,c`, `--seed`, `--which 3` (the one the big pictures show), `--furniture` (a piece),
@@ -46,8 +50,8 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
 ## What stands in
 
 - In a scene, what the game draws by its own shaders: the ground is one colour a face from the core's looks and palette, its
-  stones are boxes, its trees a trunk and cards of leaves, the water a glossy face that mirrors nothing, the far air clear;
-  there is no haze. Judge the buildings, the street's shape and what stands where; never the ground, the trees or the water.
+  stones are boxes, its trees a trunk and cards of leaves (a mangrove on its prop roots), its people turned shapes 1.8 m tall. The
+  water mirrors the scene drawn upside down, and the sky, the haze and the lamps' bloom are our own sums (`water.hlsl`). Judge the buildings, the street's shape and what stands where; never the ground, the trees or the water.
 - `include/`: the parts of URP the passes call (its BRDF, main light, shadow bias), written small from URP's own sums. A
   shiny face mirrors the sky's fill light, not a picture of the sky.
 - `occlusion.hlsl`: URP's shade in corners, by its sum and the game's settings, with our own taps and blur.

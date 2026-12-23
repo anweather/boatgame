@@ -10,7 +10,7 @@ public sealed class StiltGround : ITestGround
 
     public static readonly Vector2 Hub = new(240f, 150f), MarketPool = new(235f, 203f), TemplePool = new(205f, 263f);
 
-    public static Vector2 At(float degrees, float out_) => Hub + new Vector2(Mathf.Sin(degrees * Mathf.Deg2Rad), Mathf.Cos(degrees * Mathf.Deg2Rad)) * out_;
+    public static Vector2 At(float degrees, float out_) => StiltQuarter.At(Hub, degrees, out_);
 
     readonly struct Channel
     {
@@ -166,6 +166,16 @@ public sealed class StiltGround : ITestGround
     };
 
     TestGroundScatter scatter;
+
+    public static ISettlementGround Handed(bool low) =>
+        new TestSettlementGround(new StiltGround(low ? Low : High, low ? -Range : 0f), HeightAt, new SiteMarks().Point(StiltQuarter.Hub, Hub).Point(StiltQuarter.TemplePool, TemplePool));
+
+    public static WorkedGround Laid(string key, bool low)
+    {
+        SettlementPlan drawn = null;
+        SettlementPlan Drawn() => drawn ??= TestGroundVillages.Plan(key);
+        return new WorkedGround(key, new ClearedGround(new StiltGround(low ? Low : High, low ? -Range : 0f), Side, Drawn), _ => Array.Empty<EarthPad>(), null, (_, h) => QuarterPieces.Village(Drawn(), h, key));
+    }
 
     public TestGroundScatter Scatter()
     {

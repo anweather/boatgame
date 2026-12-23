@@ -280,7 +280,7 @@ public static class StiltQuarterKit
             r.Box(l, new Vector3(door + dw * 0.5f, k * wall / 4f, front - 0.04f), new Vector3(x1, (k + 1f) * wall / 4f + 0.01f, front + 0.04f));
         }
         var f = new StiltParts.Roof(true, x0, x1, front - 0.35f, zb, wall, h.rise, 0.62f, 0.55f, 0.35f, 0.16f, 0.4f, 0.2f);
-        StiltParts.Gabled(r, f, seed, 0.72f, true, 0.42f, 0.7f);
+        StiltParts.Gabled(r, f, seed, 0.72f, true, 0.42f, 1.2f);
         float gap = high + 0.04f;
         StiltParts.Gable(r, f, zb, wall, seed, false, mat, false);
         r.Begin(KitPart.Panel, mat);
@@ -365,7 +365,7 @@ public static class StiltQuarterKit
             StiltParts.Bar(r, Mangrove, new Vector3(x0 - 0.8f, top + 0.02f, z), new Vector3(x1 + 0.8f, top + 0.02f, z), 0.22f);
         }
         var f = new StiltParts.Roof(true, x0 - 0.25f, x1 + 0.25f, z0 - 0.35f, zb + 0.2f, top, h.rise, 0.95f, 1.0f, 0.8f, 0.26f, 1.7f, 0.9f);
-        StiltParts.Gabled(r, f, seed, 0.42f, true, 0.5f, 0.95f);
+        StiltParts.Gabled(r, f, seed, 0.42f, true, 0.5f, 1.7f);
         StiltParts.Gable(r, f, z0 - 0.36f, top, seed, true);
         StiltParts.Gable(r, f, zb + 0.22f, top, seed + 1, true);
         float beam = top + h.rise * 0.62f;
@@ -622,7 +622,7 @@ public static class StiltQuarterKit
             foreach (float x in new[] { x0, x1 }) StiltParts.Bar(r, Mangrove, new Vector3(x, eaves, z0 - 0.3f), new Vector3(x, eaves, z1 + 0.3f), 0.12f);
             foreach (float z in new[] { z0, z1 }) StiltParts.Bar(r, Mangrove, new Vector3(x0 - 0.3f, eaves, z), new Vector3(x1 + 0.3f, eaves, z), 0.12f);
             var f = along ? new StiltParts.Roof(true, x0, x1, z0, z1, eaves, rise, 0.65f, 0.5f, 0.5f, 0.3f, 0.8f, 0.8f) : new StiltParts.Roof(false, z0, z1, x0, x1, eaves, rise, 0.65f, 0.5f, 0.5f, 0.3f, 0.8f, 0.8f);
-            StiltParts.Gabled(r, f, seed + n * 11, 0.25f + 0.15f * n, true, 0.46f, 0.8f);
+            StiltParts.Gabled(r, f, seed + n * 11, 0.25f + 0.15f * n, true, 0.46f, 1.4f);
             string cloth = n % 2 == 0 ? Tannin : CityLooks.Madder;
             if (n is 1 or 4) StiltParts.Hung(r, new Vector3(n == 1 ? x0 : x1, eaves - 0.05f, z0 + 0.2f), new Vector3(n == 1 ? x0 : x1, eaves - 0.05f, z1 - 0.2f), 1.1f, cloth, seed + n, 0.06f, 7);
             else StiltParts.Hung(r, new Vector3(x0 + 0.2f, eaves - 0.05f, n == 2 ? z0 : z1), new Vector3(x1 - 0.2f, eaves - 0.05f, n == 2 ? z0 : z1), 0.55f, cloth, seed + n, 0.06f, 7);

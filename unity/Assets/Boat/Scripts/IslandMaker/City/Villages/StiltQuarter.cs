@@ -55,17 +55,21 @@ public sealed class StiltWay
 
 public sealed class StiltQuarterPlan
 {
-    public readonly float water;
+    public readonly ISettlementGround ground;
     public readonly List<StiltWay> ways = new();
     public readonly List<(SettlementBuilding building, string way, int people)> buildings = new();
 
-    public StiltQuarterPlan(float water) => this.water = water;
+    public StiltQuarterPlan(ISettlementGround ground) => this.ground = ground;
+
+    public float Water => ground.Water;
+
+    public float Mud(float x, float z) => ground.Height(x, z);
 
     public StiltWay Way(string name) => ways.Find(w => w.name == name) ?? throw new KeyNotFoundException($"the stilt quarter has no way {name}");
 
     public int People => buildings.Sum(b => b.people);
 
-    public float Afloat(Vector2 p, float draught, float over = 0.02f) => Mathf.Max(water - draught, StiltGround.HeightAt(p.x, p.y) + over);
+    public float Afloat(Vector2 p, float draught, float over = 0.02f) => Mathf.Max(Water - draught, Mud(p.x, p.y) + over);
 }
 
 public static class StiltQuarter
@@ -74,51 +78,40 @@ public static class StiltQuarter
     public const float QuayLevel = 1.6f, WalkLevel = 1.75f, MarketLevel = 0.9f, RaftLevel = 0.55f, TempleLift = 1.6f, RaftOff = 0.75f, Inner = 35f, Outer = 72f;
     public const string Quay = "Heron Quay", LongWalk = "the Long Walk", Kettle = "Kettle Ring", LampRing = "Lamp Ring", Needle = "Needle Lane", HoneyLane = "Honey Lane", CrabLane = "Crab Lane", NetLane = "Net Lane", RaftLane = "Raft Lane", TideWalk = "the Tide Walk", MarketDeck = "the market deck", MarketSteps = "the market steps", Jetty = "the fish landing", Stage = "the canoe stage";
 
-    static readonly Dictionary<string, Lazy<StiltQuarterPlan>> laid = new()
-    {
-        [Key] = new(() => Lay(0f)),
-        [LowKey] = new(() => Lay(-StiltGround.Range)),
-    };
+    public const string Hub = "hub", TemplePool = "temple pool";
 
-    public static StiltQuarterPlan Plan(string key) => laid[key].Value;
+    public static Vector2 At(Vector2 hub, float degrees, float out_) => hub + new Vector2(Mathf.Sin(degrees * Mathf.Deg2Rad), Mathf.Cos(degrees * Mathf.Deg2Rad)) * out_;
 
-    public static WorkedGround Ground(string key)
-    {
-        var flats = new StiltGround(key == LowKey ? StiltGround.Low : StiltGround.High, key == LowKey ? -StiltGround.Range : 0f);
-        SettlementPlan drawn = null;
-        SettlementPlan Drawn() => drawn ??= TestGroundVillages.Plan(key);
-        return new WorkedGround(key, new ClearedGround(flats, StiltGround.Side, Drawn), _ => Array.Empty<EarthPad>(), null, (_, h) => QuarterPieces.Village(Drawn(), h, key));
-    }
-
-    static (float, float, float)[] Arc(float from, float to, float out_, float level)
+    static (float, float, float)[] Arc(Vector2 hub, float from, float to, float out_, float level)
     {
         int n = Mathf.CeilToInt(Mathf.Abs(to - from) * Mathf.Deg2Rad * out_ / 2.2f);
         return Enumerable.Range(0, n + 1).Select(i =>
         {
             float a = Mathf.Lerp(from, to, (float)i / n);
-            var p = StiltGround.At(a, out_ + Mathf.Sin(a * 0.11f + out_) * 0.9f * Mathf.Clamp01(4f * Mathf.Min(i, n - i) / n));
+            var p = At(hub, a, out_ + Mathf.Sin(a * 0.11f + out_) * 0.9f * Mathf.Clamp01(4f * Mathf.Min(i, n - i) / n));
             return (p.x, p.y, level);
         }).ToArray();
     }
 
     static (float, float, float) On(Vector2 p, float level) => (p.x, p.y, level);
 
-    static StiltQuarterPlan Lay(float water)
+    public static StiltQuarterPlan Make(ISettlementGround ground)
     {
-        var p = new StiltQuarterPlan(water);
+        var p = new StiltQuarterPlan(ground);
+        Vector2 hub = ground.Marks.PointOf(Hub), pool = ground.Marks.PointOf(TemplePool);
         float q = QuayLevel, w = WalkLevel, m = MarketLevel, low = RaftLevel;
         p.ways.Add(new StiltWay(Quay, StiltWayKind.Quay, 4.2f, (201f, 153.4f, q), (212f, 151.2f, q), (226f, 149.8f, q), (242f, 149.4f, q), (258f, 150f, q), (270f, 151.4f, q), (279f, 153.6f, q)));
         p.ways.Add(new StiltWay(LongWalk, StiltWayKind.Walk, 3f, (238.6f, 152f, q), (238.2f, 160f, q), (237f, 172f, q), (235.6f, 184.5f, q)));
-        p.ways.Add(new StiltWay(Kettle, StiltWayKind.Ring, 1.7f, Arc(-78f, 78f, Inner, q)));
-        p.ways.Add(new StiltWay(LampRing, StiltWayKind.Ring, 2f, Arc(-65f, 59f, Outer, w)));
+        p.ways.Add(new StiltWay(Kettle, StiltWayKind.Ring, 1.7f, Arc(hub, -78f, 78f, Inner, q)));
+        p.ways.Add(new StiltWay(LampRing, StiltWayKind.Ring, 2f, Arc(hub, -65f, 59f, Outer, w)));
         p.ways.Add(new StiltWay(MarketSteps, StiltWayKind.Walk, 2.2f, (235.4f, 185.4f, q), (235.2f, 187.4f, q), (235f, 189.4f, m), (234.7f, 198.4f, m)));
         p.ways.Add(new StiltWay(MarketDeck, StiltWayKind.Walk, 2.2f, (234.6f, 198f, m), (233.6f, 207.6f, m), (232f, 214.6f, m), (231.2f, 218.4f, w), (230.8f, 221f, w)));
         p.ways.Add(new StiltWay(TideWalk, StiltWayKind.Walk, 2.3f, (224f, 220.4f, w), (219.6f, 230f, w), (213f, 240.4f, w), (207.6f, 251.9f, w)));
-        p.ways.Add(new StiltWay(HoneyLane, StiltWayKind.Lane, 1.35f, On(StiltGround.At(-39f, Inner), q), (216.2f, 190f, q), (213.6f, 203f, w), On(StiltGround.At(-23f, Outer), w)));
-        p.ways.Add(new StiltWay(CrabLane, StiltWayKind.Lane, 1.35f, On(StiltGround.At(31f, Inner), q), (257.4f, 192f, q), (256.6f, 206f, w), On(StiltGround.At(12f, Outer), w)));
-        p.ways.Add(new StiltWay(Needle, StiltWayKind.Lane, 0.8f, On(StiltGround.At(-59f, Inner), q), (203f, 174f, q), (195f, 176.4f, q), (186.5f, 180.6f, w), On(StiltGround.At(-62f, Outer), w)));
-        p.ways.Add(new StiltWay(NetLane, StiltWayKind.Lane, 1.1f, On(StiltGround.At(62f, Inner), q), (280f, 172f, q), (287.5f, 182f, w), On(StiltGround.At(51f, Outer), w)));
-        p.ways.Add(new StiltWay(RaftLane, StiltWayKind.Low, 0.75f, On(StiltGround.At(58.6f, Outer), w), (304f, 191.4f, w), (306.2f, 193.8f, low), (311.5f, 201.5f, low), (315.4f, 212f, low), (315f, 223f, low), (311f, 231f, low)));
+        p.ways.Add(new StiltWay(HoneyLane, StiltWayKind.Lane, 1.35f, On(At(hub, -39f, Inner), q), (216.2f, 190f, q), (213.6f, 203f, w), On(At(hub, -23f, Outer), w)));
+        p.ways.Add(new StiltWay(CrabLane, StiltWayKind.Lane, 1.35f, On(At(hub, 31f, Inner), q), (257.4f, 192f, q), (256.6f, 206f, w), On(At(hub, 12f, Outer), w)));
+        p.ways.Add(new StiltWay(Needle, StiltWayKind.Lane, 0.8f, On(At(hub, -59f, Inner), q), (203f, 174f, q), (195f, 176.4f, q), (186.5f, 180.6f, w), On(At(hub, -62f, Outer), w)));
+        p.ways.Add(new StiltWay(NetLane, StiltWayKind.Lane, 1.1f, On(At(hub, 62f, Inner), q), (280f, 172f, q), (287.5f, 182f, w), On(At(hub, 51f, Outer), w)));
+        p.ways.Add(new StiltWay(RaftLane, StiltWayKind.Low, 0.75f, On(At(hub, 58.6f, Outer), w), (304f, 191.4f, w), (306.2f, 193.8f, low), (311.5f, 201.5f, low), (315.4f, 212f, low), (315f, 223f, low), (311f, 231f, low)));
         p.ways.Add(new StiltWay(Jetty, StiltWayKind.Jetty, 1.5f, (264.6f, 148f, q), (266f, 139f, q), (267.4f, 131f, q)));
         p.ways.Add(new StiltWay(Stage, StiltWayKind.Jetty, 1.3f, (222f, 147f, q), (221.4f, 143.4f, q), (221f, 138.4f, 0.55f), (220.4f, 133f, 0.55f)));
 
@@ -146,7 +139,7 @@ public static class StiltQuarter
             float rise = sideOn ? 2.9f + 0.25f * (wide - 6f) : wide * 0.66f + (tall ? 0.35f : 0f);
             Put(p.Way(way), near, side, StiltQuarterKit.House, use, name, wide, deep, tall ? 2.6f : 2.4f, rise, wall, standing, people, sideOn, mirrored);
         }
-        Vector2 R(float a, float out_ = Outer) => StiltGround.At(a, out_);
+        Vector2 R(float a, float out_ = Outer) => At(hub, a, out_);
         var quay = p.Way(Quay);
         Put(quay, new(227.6f, 153f), 1, StiltQuarterKit.Store, "store", "the west store", 10f, 15.5f, 5.05f, 6.3f, CityLooks.OldLimewash, Standing.High, 0);
         Put(quay, new(249.2f, 153f), 1, StiltQuarterKit.Store, "store", "the east store", 8.6f, 12.5f, 4.85f, 5.2f, CityLooks.OldLimewash, Standing.High, 0, false, true);
@@ -196,16 +189,17 @@ public static class StiltQuarter
 
         var market = new Vector2(234.4f, 202.8f);
         p.buildings.Add((new SettlementBuilding(market, new Vector2(0.05f, -1f), 24f, 9.2f, MarketLevel, 2.6f, 1.6f, Mat0, StiltParts.Nipa, false, false, 7321, new SettlementHousehold("market", "the water market", false, CottageTrade.Fisher, Standing.Middle), VillageWalling.Limewash, StiltQuarterKit.WaterMarket), MarketSteps, 0));
-        var front = (new Vector2(207.6f, 251.9f) - StiltGround.TemplePool).normalized;
-        p.buildings.Add((new SettlementBuilding(StiltGround.TemplePool, front, StiltQuarterKit.TempleDeep, StiltQuarterKit.TempleDeep, w + TempleLift, 3.05f, 15.6f, StiltParts.Shell, StiltParts.Nipa, false, false, 7411, new SettlementHousehold("temple", "the tide temple", false, CottageTrade.Fisher, Standing.High), VillageWalling.Limewash, StiltQuarterKit.Temple), TideWalk, 0));
+        var front = (new Vector2(207.6f, 251.9f) - pool).normalized;
+        p.buildings.Add((new SettlementBuilding(pool, front, StiltQuarterKit.TempleDeep, StiltQuarterKit.TempleDeep, w + TempleLift, 3.05f, 15.6f, StiltParts.Shell, StiltParts.Nipa, false, false, 7411, new SettlementHousehold("temple", "the tide temple", false, CottageTrade.Fisher, Standing.High), VillageWalling.Limewash, StiltQuarterKit.Temple), TideWalk, 0));
         return p;
     }
 
     const string Mat0 = StiltParts.Mat;
 
-    public static SettlementPlan Settlement(string key)
+    public static SettlementPlan Settlement(ISettlementGround ground, string key) => Settlement(Make(ground), key);
+
+    public static SettlementPlan Settlement(StiltQuarterPlan plan, string key)
     {
-        var plan = Plan(key);
         var v = new SettlementPlan(key);
         foreach (var b in plan.buildings) v.buildings.Add(b.building);
         foreach (var w in plan.ways)

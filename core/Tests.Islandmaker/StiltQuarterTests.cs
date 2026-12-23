@@ -21,7 +21,7 @@ public class StiltQuarterTests
     [Test]
     public void ItIsAQuarterOfSixKindsWithAHouseholdInEveryHome()
     {
-        var plan = StiltQuarter.Plan(StiltQuarter.Key);
+        var plan = TestGroundVillages.Stilt;
         Assert.That(plan.buildings.Count, Is.InRange(25, 45));
         foreach (var kind in StiltQuarterKit.Kinds) Assert.IsTrue(plan.buildings.Any(b => b.building.kit == kind), kind);
         Assert.AreEqual(1, plan.buildings.Count(b => b.building.kit == StiltQuarterKit.Temple));
@@ -32,12 +32,12 @@ public class StiltQuarterTests
     }
 
     [Test]
-    public void NoBuildingStandsInAnotherOrInAWay([ValueSource(nameof(Keys))] string key) => Assert.IsEmpty(StiltQuarter.Clashes(StiltQuarter.Plan(key)));
+    public void NoBuildingStandsInAnotherOrInAWay([ValueSource(nameof(Keys))] string key) => Assert.IsEmpty(StiltQuarter.Clashes((key == StiltQuarter.Key ? TestGroundVillages.Stilt : TestGroundVillages.StiltLow)));
 
     [Test]
     public void EveryWayIsWalkedToFromTheQuayAndEndsAtAPlace()
     {
-        var plan = StiltQuarter.Plan(StiltQuarter.Key);
+        var plan = TestGroundVillages.Stilt;
         static bool Meet(StiltWay a, StiltWay b)
         {
             for (float s = 0f; s <= a.Length; s += 0.25f)
@@ -71,7 +71,7 @@ public class StiltQuarterTests
     [Test]
     public void EveryDoorOpensOnItsOwnWay([ValueSource(nameof(Keys))] string key)
     {
-        var plan = StiltQuarter.Plan(key);
+        var plan = (key == StiltQuarter.Key ? TestGroundVillages.Stilt : TestGroundVillages.StiltLow);
         foreach (var (b, way, _) in plan.buildings)
         {
             var at = Door(b, Made(b), b.kit == StiltQuarterKit.Raft ? StiltQuarter.RaftOff : 0f);
@@ -85,7 +85,7 @@ public class StiltQuarterTests
     [Test]
     public void EveryKindIsEnteredByARealDoorIntoAClearRoom([ValueSource(typeof(StiltQuarterKit), nameof(StiltQuarterKit.Kinds))] string kind)
     {
-        foreach (var (b, _, _) in StiltQuarter.Plan(StiltQuarter.Key).buildings.Where(b => b.building.kit == kind))
+        foreach (var (b, _, _) in TestGroundVillages.Stilt.buildings.Where(b => b.building.kit == kind))
         {
             var r = Made(b);
             Assert.AreEqual(1, r.doors.Count, Named(b));
@@ -119,8 +119,8 @@ public class StiltQuarterTests
     [Test]
     public void NothingIsLaidOnAWaysWalkedMiddleOrBeforeADoor([ValueSource(nameof(Keys))] string key)
     {
-        var plan = StiltQuarter.Plan(key);
-        var laid = Laid(StiltQuarter.Settlement(key)).Where(l => l.of != "gangplank").ToList();
+        var plan = (key == StiltQuarter.Key ? TestGroundVillages.Stilt : TestGroundVillages.StiltLow);
+        var laid = Laid(TestGroundVillages.Plan(key)).Where(l => l.of != "gangplank").ToList();
         var found = new HashSet<string>();
         void Clear(Vector2 at, float floor, float half, string where, string but = null)
         {
@@ -151,8 +151,8 @@ public class StiltQuarterTests
     [Test]
     public void EveryBuildingStandsInTheMudAndTheTideMovesOnlyWhatFloats()
     {
-        var high = StiltQuarter.Plan(StiltQuarter.Key).buildings;
-        var low = StiltQuarter.Plan(StiltQuarter.LowKey).buildings;
+        var high = TestGroundVillages.Stilt.buildings;
+        var low = TestGroundVillages.StiltLow.buildings;
         for (int i = 0; i < high.Count; i++)
         {
             var (b, _, _) = high[i];
@@ -172,7 +172,7 @@ public class StiltQuarterTests
     [Test]
     public void ItsTrianglesWholeAndPlainAreCounted()
     {
-        var v = StiltQuarter.Settlement(StiltQuarter.Key);
+        var v = TestGroundVillages.Plan(StiltQuarter.Key);
         int Of(IEnumerable<SettlementBuilding> some, bool plain, bool pieces = false)
         {
             var mesh = plain ? new KitMesh { plain = true, leavesWithin = true } : new KitMesh();

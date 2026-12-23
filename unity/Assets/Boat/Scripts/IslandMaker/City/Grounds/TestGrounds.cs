@@ -109,8 +109,8 @@ public static class TestGrounds
         [FjordTown.Key] = VillageGround.Make(new ClearedGround(new FjordTestGround(), FjordTown.GroundSize, () => TestGroundVillages.Plan(FjordTown.Key)), () => TestGroundVillages.Plan(FjordTown.Key), FjordTown.Key),
         [StiltGround.High] = new StiltGround(StiltGround.High, 0f),
         [StiltGround.Low] = new StiltGround(StiltGround.Low, -StiltGround.Range),
-        [StiltQuarter.Key] = StiltQuarter.Ground(StiltQuarter.Key),
-        [StiltQuarter.LowKey] = StiltQuarter.Ground(StiltQuarter.LowKey),
+        [StiltQuarter.Key] = StiltGround.Laid(StiltQuarter.Key, false),
+        [StiltQuarter.LowKey] = StiltGround.Laid(StiltQuarter.LowKey, true),
     };
 
     public static ITestGround Current { get; private set; } = all[Valley];

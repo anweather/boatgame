@@ -10,7 +10,7 @@ public static class StiltQuarterTool
     public static int Run(string[] args)
     {
         string into = args.Length > 1 ? args[1] : "stilt-quarter.png", key = args.Length > 2 && args[2] == "low" ? StiltQuarter.LowKey : StiltQuarter.Key;
-        var plan = StiltQuarter.Plan(key);
+        var plan = (key == StiltQuarter.Key ? TestGroundVillages.Stilt : TestGroundVillages.StiltLow);
         Console.WriteLine($"{plan.buildings.Count} buildings, {plan.buildings.Count(b => b.people > 0)} households, {plan.People} people, {plan.ways.Count} ways, {plan.ways.Sum(w => w.Length):0} m of them");
         foreach (var g in plan.buildings.GroupBy(b => b.building.kit)) Console.WriteLine($"  {g.Key,-14} {g.Count()}");
         foreach (var w in plan.ways) Console.WriteLine($"{w.name,-18} {w.kind,-6} {w.half * 2f:0.0} m wide, {w.Length:0} m, {w.level.Min():0.00} to {w.level.Max():0.00} m over high water");
@@ -22,7 +22,7 @@ public static class StiltQuarterTool
             for (int i = 0; i < sheet.w; i++)
             {
                 float x = FromX + (i + 0.5f) * Step, z = FromZ + (j + 0.5f) * Step, y = StiltGround.HeightAt(x, z), wood = StiltGround.Wooded(x, z);
-                var c = y < plan.water ? Color.Lerp(new Color(0.45f, 0.52f, 0.5f), new Color(0.16f, 0.28f, 0.33f), Mathf.Clamp01((plan.water - y) / 2f)) : Color.Lerp(new Color(0.42f, 0.38f, 0.31f), new Color(0.62f, 0.58f, 0.48f), Mathf.Clamp01((y - plan.water) / 1f));
+                var c = y < plan.Water ? Color.Lerp(new Color(0.45f, 0.52f, 0.5f), new Color(0.16f, 0.28f, 0.33f), Mathf.Clamp01((plan.Water - y) / 2f)) : Color.Lerp(new Color(0.42f, 0.38f, 0.31f), new Color(0.62f, 0.58f, 0.48f), Mathf.Clamp01((y - plan.Water) / 1f));
                 if (wood > 0.2f) c = Color.Lerp(c, new Color(0.25f, 0.4f, 0.2f), 0.6f * wood);
                 sheet.pic.Set(i, sheet.h - 1 - j, c.r, c.g, c.b);
             }
