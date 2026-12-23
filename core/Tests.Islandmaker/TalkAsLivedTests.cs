@@ -283,4 +283,44 @@ public class TalkAsLivedTests
         Assert.That(lengths.Min(), Is.InRange(1f - m.spread, 1f - 0.8f * m.spread));
         Assert.That(lengths.Max(), Is.InRange(1f + 0.8f * m.spread, 1f + m.spread));
     }
+
+    [Test]
+    public void ASailIsSaidAsAMorningsHalfADaysADaysOrSomeDays()
+    {
+        StringAssert.StartsWith("a morning's sail", Directions.Sail(0.7f, S));
+        StringAssert.StartsWith("half a day", Directions.Sail(1f, S));
+        StringAssert.StartsWith("a day", Directions.Sail(2f, S));
+        StringAssert.StartsWith("two days", Directions.Sail(4f, S));
+        StringAssert.StartsWith("six days", Directions.Sail(20f, S));
+    }
+
+    [Test]
+    public void ARisingWindIsDangerAsAStormIsAndRainAndCalmAreNot()
+    {
+        foreach (var (sign, danger) in new[] { (TalkSign.Storm, true), (TalkSign.WindRising, true), (TalkSign.Fair, false), (TalkSign.Rain, false), (TalkSign.Calm, false) })
+        {
+            var sky = DaySky.Fair();
+            Assert.IsTrue(float.IsPositiveInfinity(sky.FirstDanger()));
+            sky.signs[14] = sign;
+            Assert.AreEqual(danger ? 14f : float.PositiveInfinity, sky.FirstDanger(), sign.ToString());
+            Assert.AreEqual(sign, sky.At(14.9f));
+        }
+        var night = DaySky.Fair();
+        night.creature[23] = true;
+        Assert.IsTrue(night.CreatureAt(24f), "midnight is the day's last hour");
+    }
+
+    [Test]
+    public void ADaysWalkIsTheSumOfItsWalks()
+    {
+        var folk = Townspeople();
+        var day = folk.Day(folk.people.First(p => p.home != null && p.work != null && !p.atDoor && p.age == AgeBand.Grown), 2);
+        var walks = day.parts.Where(p => p.Walking).ToList();
+        Assert.Greater(walks.Count, 1);
+        float sum = 0f;
+        foreach (var w in walks)
+            for (int k = 1; k < w.path.Count; k++) sum += (w.path[k] - w.path[k - 1]).magnitude;
+        Assert.Greater(sum, 10f);
+        Assert.AreEqual(sum, day.WalkMetres, 0.5f);
+    }
 }
