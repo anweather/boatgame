@@ -565,6 +565,17 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   chalk draws them. Tonos: 348 pieces, 696 m in 72 runs (10 stubs), 71 m of divide on a bank,
   33 of 34 crossings edged (every major road's). Tool `quarters [seed:which ...] [--png <folder>]`; tests
   `CityQuarterEdgesTests`.
+- **What a crew can steer by (C122, #940; `docs/design/studies/C122/`):** `CitySights.Of(shape, plan)` reads from the quay,
+  just inside each gate, the market and every 25 m of the streets, 1.6 m up, whether the great building shows (2 m of it
+  and half a degree, past the ground as laid, the other buildings' far blocks and the wall) and, if not, another landmark
+  (`CityPlanRules.landmarks`, the guide's); trees and the giant caps are left out. `CityLandmarks.Lay`, in `Lay` after
+  `Gardens`: a city whose rules name a `second` (cone, salt, stilt, caps, cliff) and where over `BlindMost` (15%) of the
+  streets, or the quay, the market or a gate, see none, gets that building where the most of the blind places see it, up to
+  `Most` (4), on an open plot that holds it, else free ground beside a street (`CityLayouts.StandsClear`): no street or house
+  moves. Every kit's great building stands `GreatLeast` (15 m; afloat 12). `Lay` lays a city again, its great building
+  on other ground (`GreatElsewhere` 60 m off, `GreatLays` 3 times), where the plan dropped it (Kath, Nelor and Nir had
+  none). Bone's, chalk's, the giant's and the hulks' plans as before. Tool `sights [seed:which ...] [--png <folder>]
+  [--table <file>]`; tests `CityLandmarksTests`.
 - **The slip is served last (C94):** `Ensure` gives the works it must keep a major road in the order they were laid but
   the shipyard last, so works no road can reach (Rik's bone store and drying racks beside its slip) give their ground
   first and the slip's spur then finds a way through it (`Served`); at 8 m major roads Rik's spine slip was otherwise let

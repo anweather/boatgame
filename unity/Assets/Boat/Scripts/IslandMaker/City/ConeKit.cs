@@ -13,7 +13,7 @@ public static class ConeKit
         {
             new KitType("terrace house", BuildingRole.House, false, 6f, 10f, House, "a lava floor and a pumice floor backed into the terrace, a flat roof walked on, a red ohia in a lava trough at the door") { floors = 2 },
             new KitType("fern hut", BuildingRole.PoorHouse, false, 4f, 6f, FernHut, "one room of dry clinker walls against the terrace face, a pioneer-fern lean-to on tree-fern rafters rising to the face, a warm-rock bed under it"),
-            new KitType("fire temple", BuildingRole.Great, true, 24f, 24f, Temple, "the great building: three lava courses stepped up to a court open to the plume, a fire kept on it, pumice pillars round"),
+            new KitType("fire temple", BuildingRole.Great, true, 24f, 24f, Temple, "the great building: three lava courses stepped up to a court open to the plume, a fire kept on it, tall pumice pillars round"),
             new KitType("black-sand slip", BuildingRole.Shipyard, false, CityThemes.YardWide, CityThemes.YardDeep, Slip, "the yard on the black sand: a lava slip on tree-fern rollers from the street down to the water, the ship on lava keel blocks and ohia shores, a fern shed at the street, ohia, plank and pumice floats stacked beside her, a steam box for bending plank over a vent, sheer legs at the water"),
             new KitType("obsidian market", BuildingRole.Market, true, 16f, 12f, Market, "the widest terrace: knapping floors and stalls under fern awnings on ohia posts"),
             new KitType("forge", BuildingRole.Works, false, 6f, 12f, Forge, "a lava barrel vault into the terrace face, glowing at night, its clinker chimney up through the face; a yard before it under a fern awning, the anvil and the quench tub") { trade = "smith", smoky = true, noisy = true },
@@ -86,6 +86,8 @@ public static class ConeKit
         r.Block(SolidShape.Box, Lava, new Vector3(Inset, top, Inset), new Vector3(Inset + w, top + 0.9f, Inset + d));
     }
 
+    const float PillarWide = 0.9f, PillarHigh = 11.8f;
+
     static void Temple(KitRecipe r)
     {
         float w = r.frontage, d = r.depth, step = 1.2f, inset = 1.6f;
@@ -102,9 +104,12 @@ public static class ConeKit
         KitParts.Wall(r, Lava, Clinker, null, new Vector3(c0, top, d - c0 - 0.6f), true, cw, 4.5f, 0.6f, 0f);
         for (int i = 0; i <= 4; i++)
         {
-            float x = c0 + 0.4f + (cw - 0.8f) * i / 4f;
-            KitParts.Tower(r, Pumice, Lava, new Vector3(x, top, c0 + 0.4f), 0.6f, 0.6f, 3.6f, TowerHead.Cap, 0.3f, 1.3f);
-            KitParts.Tower(r, Pumice, Lava, new Vector3(x, top, c0 + cd * 0.5f), 0.6f, 0.6f, 3.6f, TowerHead.Cap, 0.3f, 1.3f);
+            float x = c0 + 0.6f + (cw - 1.2f) * i / 4f;
+            foreach (float z in new[] { c0 + 0.6f, c0 + cd * 0.5f })
+            {
+                KitParts.Tower(r, Pumice, Lava, new Vector3(x, top, z), PillarWide, PillarWide, PillarHigh, TowerHead.Cap, 0.4f, 1.3f);
+                r.Block(SolidShape.Box, Pumice, new Vector3(x - PillarWide * 0.5f, top, z - PillarWide * 0.5f), new Vector3(x + PillarWide * 0.5f, top + PillarHigh, z + PillarWide * 0.5f));
+            }
         }
         KitBuildings.Inner(r, Obsidian, null, c0 - 0.3f, c0 - 0.3f, cw + 0.6f, cd + 0.6f, 0.3f, 0f);
         r.Place(KitBuildings.Furniture(Id, "lava oven"), w * 0.5f, c0 + cd * 0.7f, 0f);

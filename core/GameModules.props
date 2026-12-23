@@ -331,6 +331,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/CityIslands.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityJoins.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityKeep.cs"                             Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/CityLandmarks.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityLayouts.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityMainStreet.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/CityMajors.cs"                           Module="islandmaker" />

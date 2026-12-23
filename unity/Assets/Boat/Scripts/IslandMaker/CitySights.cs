@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What a crew walking a great city can steer by (C122, #940): from a person's eye (EyeHigh over the street) at the quay, each gate, the market and every Every metres along the city's streets, is the great building in sight, and if not, any other landmark (the building types the city's plan rules name, CityPlanRules.landmarks). A landmark is in sight where at least SeenLeast metres of its height, and at least SeenDegrees of the view, show past the ground as laid, the other buildings (their recipes' far blocks) and the wall. Trees, the giant caps' stems, people, smoke and haze are left out. Laid says the solids a building stands as; Of reads a whole plan.
+// What a crew walking a great city can steer by (C122, #940): from a person's eye (EyeHigh over the street) at the quay, just inside each gate, the market and every Every metres along the city's streets, is the great building in sight, and if not, any other landmark (the building types the city's plan rules name, CityPlanRules.landmarks). A landmark is in sight where at least SeenLeast metres of its height, and at least SeenDegrees of the view, show past the ground as laid, the other buildings (their recipes' far blocks) and the wall. Trees, the giant caps' stems, people, smoke and haze are left out. Laid says the solids a building stands as; Of reads a whole plan.
 public sealed class CitySights
 {
-    public const float EyeHigh = 1.6f, Every = 25f, SeenLeast = 2f, SeenDegrees = 0.5f, Level = 1f, Thin = 0.3f, AmongHouses = 60f, March = 2f, Bin = 16f, HeightEvery = 2f, Pad = 60f;
+    public const float EyeHigh = 1.6f, Every = 25f, SeenLeast = 2f, SeenDegrees = 0.5f, Level = 1f, Thin = 0.3f, AmongHouses = 60f, March = 2f, Bin = 16f, HeightEvery = 2f, Pad = 60f, WallPiece = 2f, InsideGate = 2f;
     public const int Across = 4, SeedFrom = 83;
 
     public enum Spot { Street, Quay, Gate, Market }
@@ -38,7 +38,7 @@ public sealed class CitySights
     readonly int side;
     readonly float[] heights;
     readonly Dictionary<Vector2Int, List<int>> bins = new();
-    int[] stamps;
+    readonly List<int> stamps = new();
     int stamp;
     public readonly List<Body> bodies = new();
     public readonly List<View> views = new();
@@ -67,7 +67,6 @@ public sealed class CitySights
             else if (System.Array.IndexOf(plan.Rules.landmarks, p.type.name) >= 0) others.Add(b);
         }
         if (plan.wall != null) Walls(plan.wall);
-        stamps = new int[bodies.Count];
         if (great != null) Shown(great);
         foreach (var b in others) Shown(b);
     }
@@ -137,6 +136,7 @@ public sealed class CitySights
     {
         int n = bodies.Count;
         bodies.Add(b);
+        stamps.Add(0);
         var lo = Cell(b.mid - Vector2.one * b.radius);
         var hi = Cell(b.mid + Vector2.one * b.radius);
         for (int i = lo.x; i <= hi.x; i++)
@@ -160,15 +160,33 @@ public sealed class CitySights
                 float foot = run.foot.Count > 0 ? Mathf.Min(run.foot[k % run.foot.Count], run.foot[(k + 1) % run.foot.Count]) : Mathf.Min(Ground(a), Ground(c));
                 k++;
                 float len = (c - a).magnitude;
-                if (len < 0.1f) continue;
-                var mid = (a + c) * 0.5f;
-                var along = (c - a) / len;
-                var b = new Body { mid = mid, radius = len * 0.5f + wall.style.thick };
-                b.solids.Add(new KitSolid(SolidShape.Box, null, 0, new Vector3(mid.x, foot + wall.style.high * 0.5f, mid.y), new Vector3(wall.style.thick, wall.style.high, len), Quaternion.LookRotation(new Vector3(along.x, 0f, along.y)), 0));
-                Measure(b);
-                Stand(b);
+                int pieces = Mathf.Max(1, Mathf.CeilToInt(len / WallPiece));
+                for (int j = 0; j < pieces && len >= 0.1f; j++)
+                {
+                    var mid = Vector2.Lerp(a, c, (j + 0.5f) / pieces);
+                    if (wall.gates.Exists(g => (g.at - mid).magnitude <= g.width * 0.5f)) continue;
+                    var b = new Body { mid = mid, radius = len / pieces * 0.5f + wall.style.thick };
+                    b.solids.Add(new KitSolid(SolidShape.Box, null, 0, new Vector3(mid.x, foot + wall.style.high * 0.5f, mid.y), new Vector3(wall.style.thick, wall.style.high, len / pieces), Quaternion.LookRotation(new Vector3(c.x - a.x, 0f, c.y - a.y)), 0));
+                    Measure(b);
+                    Stand(b);
+                }
             }
         }
+    }
+
+    public static Body Landmark(CityPlot p)
+    {
+        var b = Laid(p);
+        if (b != null) Shown(b);
+        return b;
+    }
+
+    public void Add(Body b)
+    {
+        Stand(b);
+        others.Add(b);
+        foreach (var v in views)
+            if (!v.other) v.other = Sees(v.at, v.eye, b);
     }
 
     static void Shown(Body b)
@@ -281,12 +299,14 @@ public sealed class CitySights
         return false;
     }
 
+    public static float Need(float away) => Mathf.Max(SeenLeast, away * Mathf.Tan(SeenDegrees * Mathf.PI / 180f));
+
     public bool Sees(Vector2 at, float eye, Body b)
     {
         if (b == null || b.levels.Count == 0) return false;
         float away = Mathf.Max((b.mid - at).magnitude, 1f);
         if (away <= b.radius) return true;
-        float need = Mathf.Max(SeenLeast, away * Mathf.Tan(SeenDegrees * Mathf.PI / 180f));
+        float need = Need(away);
         var from = new Vector3(at.x, eye, at.y);
         float seen = 0f;
         for (int k = b.levels.Count - 1; k >= 0 && seen + (k + 1) * Level >= need; k--)
@@ -344,7 +364,7 @@ public sealed class CitySights
         views.Add(Stood(Spot.Quay, plan.quay, CityPlans.Freeboard));
         views.Add(Stood(Spot.Market, plan.market, float.MinValue));
         if (plan.wall != null)
-            foreach (var g in plan.wall.gates) views.Add(Stood(Spot.Gate, g.at, g.foot));
+            foreach (var g in plan.wall.gates) views.Add(Stood(Spot.Gate, g.at - g.outward * (plan.wall.style.Inner + InsideGate), float.MinValue));
         foreach (var (at, floor, street) in Walk(plan)) views.Add(Stood(Spot.Street, at, floor, street));
     }
 
