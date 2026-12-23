@@ -53,6 +53,7 @@
     <GameModuleFile Include="$(Game)World/SaveFolder.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/Seeded.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/SharedRoles.cs"                                Module="world" />
+    <GameModuleFile Include="$(Game)World/SlowSun.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/SmallLevels.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/StandIns.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/StormShape.cs"                                 Module="world" />
@@ -530,18 +531,25 @@
     <GameModuleFile Include="$(Game)Sky/BoltShape.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Calm.cs"                                         Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CirrusGrid.cs"                                   Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/CirrusWisps.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudGold.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudNoise.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/CloudRim.cs"                                     Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/FairStart.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Fog.cs"                                          Module="sky" />
     <GameModuleFile Include="$(Game)Sky/FogWallLook.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/ForestCap.cs"                                    Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/FrontSqualls.cs"                                 Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/FrontWind.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/GlowLook.cs"                                     Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/GustFront.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/LandAndSeaBreeze.cs"                             Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/MoonSilver.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/NightStars.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PaceSettings.cs"                                 Module="sky" />
     <GameModuleFile Include="$(Game)Sky/RuiningStorm.cs"                                 Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SeaWeather.cs"                                   Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/Showers.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyDeep.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyFaces.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/SkyFigures.cs"                                   Module="sky" />
@@ -549,6 +557,8 @@
     <GameModuleFile Include="$(Game)Sky/StartingWind.cs"                                 Module="sky" />
     <GameModuleFile Include="$(Game)Sky/StormLine.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Storms.cs"                                       Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/SunPace.cs"                                      Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/SunsetBlue.cs"                                   Module="sky" />
     <GameModuleFile Include="$(Game)Sky/Swells.cs"                                       Module="sky" />
     <GameModuleFile Include="$(Game)Sky/ThunderSound.cs"                                 Module="sky" />
     <GameModuleFile Include="$(Game)Sky/WeatherAhead.cs"                                 Module="sky" />
@@ -588,6 +598,7 @@
     <GameModuleFile Include="$(Game)Sea/SurfPeriods.cs"                                  Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SurfShown.cs"                                    Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SwellBend.cs"                                    Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/UnderTeal.cs"                                    Module="sea" />
     <GameModuleFile Include="$(Game)Sea/WakeWaves.cs"                                    Module="sea" />
     <GameModuleFile Include="$(Game)Sea/WaterlinePlan.cs"                                Module="sea" />
     <GameModuleFile Include="$(Game)Sea/WaveBank.cs"                                     Module="sea" />

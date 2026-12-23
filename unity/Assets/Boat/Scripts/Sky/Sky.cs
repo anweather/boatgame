@@ -106,7 +106,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     public void ShiftHour(float by)
     {
-        if (dayByClock) HourShift += by;
+        if (dayByClock) HourShift += Pace.Settings.ShiftBy(by, GameClock.World, Shift, placeHere.x);
         else hour = Mathf.Repeat(hour + by, 24f);
     }
 
@@ -119,7 +119,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         }
         float from = Pending ? shiftTo : Shift;
         hourShift = Shift;
-        shiftTo = from + by;
+        shiftTo = from + Pace.Settings.ShiftBy(by, GameClock.World + (at - GameClock.Now), from, placeHere.x);
         shiftAt = at;
     }
 
@@ -130,7 +130,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     static readonly int NightId = Shader.PropertyToID("_Night"), StarXId = Shader.PropertyToID("_StarTurnX"), StarYId = Shader.PropertyToID("_StarTurnY"),
         StarZId = Shader.PropertyToID("_StarTurnZ"), PoleStarId = Shader.PropertyToID("_PoleStar"), NightGlowId = Shader.PropertyToID("_NightGlow"),
         TrueSunId = Shader.PropertyToID("_TrueSun"), MoonDirId = Shader.PropertyToID("_MoonDir"), MoonSmallId = Shader.PropertyToID("_MoonSmall"),
-        MoonLightId = Shader.PropertyToID("_MoonLight"), SunDiscId = Shader.PropertyToID("_SunDisc");
+        MoonLightId = Shader.PropertyToID("_MoonLight"), SunDiscId = Shader.PropertyToID("_SunDisc"), MoonSilverId = Shader.PropertyToID("_MoonSilver");
     static readonly int[] PointerIds = { Shader.PropertyToID("_StarPointer0"), Shader.PropertyToID("_StarPointer1"), Shader.PropertyToID("_StarPointer2") };
     static readonly Color MoonTint = new(0.62f, 0.74f, 1f), NightGlow = new(0.010f, 0.014f, 0.026f);
 
@@ -166,6 +166,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         float byMoon = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.17f, -0.27f, sunDir.y)) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.03f, 0.1f, MoonDirection.y));
         bool moonlit = sunDir.y < -0.17f && byMoon > 0f;
         SetF(SunDiscId, moonlit ? 0f : 1f);
+        SetF(MoonSilverId, MoonSilver.Shown(MoonSilverStrength, byMoon, MoonLit));
         light = moonlit ? (Vector4)(MoonTint * (moonBright * MoonLit * byMoon * baseIntensity)) : (Vector4)(sunBase.linear * baseIntensity);
         return moonlit ? MoonDirection : sunDir;
     }
@@ -213,6 +214,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public static float DeepStrength = SkyDeep.Strength(CommandLine.Given);
     public static float GoldStrength = CloudGold.Strength(CommandLine.Given);
     public static float RimStrength = CloudRim.Strength(CommandLine.Given);
+    public static float MoonSilverStrength = MoonSilver.Strength(CommandLine.Given);
+    public static float SunsetBlueStrength = SunsetBlue.Strength(CommandLine.Given);
     [System.NonSerialized] FarHaze far;
 
     public FarHaze Far => far ??= new FarHaze();
@@ -248,7 +251,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         BaseId = Shader.PropertyToID("_CloudBase"), TopId = Shader.PropertyToID("_CloudTop"),
         SunDirId = Shader.PropertyToID("_SunDirection"), SunColorId = Shader.PropertyToID("_SunColor"),
         FromPassId = Shader.PropertyToID("_CloudsFromPass"), StepScaleId = Shader.PropertyToID("_CloudStepScale"),
-        HorizonId = Shader.PropertyToID("_HorizonColor"), LightId = Shader.PropertyToID("_CloudLight"), ExposureId = Shader.PropertyToID("_SkyExposure"), SkyDeepId = Shader.PropertyToID("_SkyDeep"), CloudGoldId = Shader.PropertyToID("_CloudGold"), CloudRimId = Shader.PropertyToID("_CloudRim"),
+        HorizonId = Shader.PropertyToID("_HorizonColor"), LightId = Shader.PropertyToID("_CloudLight"), ExposureId = Shader.PropertyToID("_SkyExposure"), SkyDeepId = Shader.PropertyToID("_SkyDeep"), CloudGoldId = Shader.PropertyToID("_CloudGold"), CloudRimId = Shader.PropertyToID("_CloudRim"), SunsetBlueId = Shader.PropertyToID("_SunsetBlue"),
         AmbientTopId = Shader.PropertyToID("_AmbientTop"), AmbientBottomId = Shader.PropertyToID("_AmbientBottom"),
         TransmittanceId = Shader.PropertyToID("_AtmoTransmittance"), MultiId = Shader.PropertyToID("_AtmoMulti");
 
@@ -582,7 +585,9 @@ public partial class Sky : MonoBehaviour, IAirMaker
         SetF(ExposureId, exposure * adapt * FireDim);
         SetV(HorizonId, horizonLight * FireDim);
         var deepNow = SkyDeep.Powers(DeepStrength, dir.y);
-        SetV(SkyDeepId, new Vector4(deepNow.x, deepNow.y, Luminance(Scale(horizonMean, new Vector3(sunLight.x, sunLight.y, sunLight.z))) * exposure * adapt * FireDim, 0f));
+        float untinted = SunsetBlue.Untinted(SunsetBlueStrength, dir.y);
+        SetV(SkyDeepId, new Vector4(deepNow.x, deepNow.y, Luminance(Scale(horizonMean, SunsetBlue.Tint(new Vector3(sunLight.x, sunLight.y, sunLight.z), untinted))) * exposure * adapt * FireDim, 0f));
+        SetV(SunsetBlueId, new Vector4(untinted, SunsetBlue.Deepened(SunsetBlueStrength, dir.y), SunsetBlue.Pivot, SunsetBlue.Least));
         SetV(CloudGoldId, CloudGold.Shown(GoldStrength, dir.y));
         SetV(CloudRimId, CloudRim.Shown(RimStrength, dir.y));
         SetV(AmbientTopId, ambientTopLight * FireDim);
@@ -642,7 +647,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         s *= adapt;
         var glow = (Vector4)(NightGlow * (Night * (1f + 2f * MoonLit * Mathf.Clamp01(MoonDirection.y * 3f))));
         horizonLight = Scale(horizonSum / 8f * exposure, s) + new Vector3(glow.x, glow.y, glow.z);
-        ambientTopLight = Scale(topSum / 24f * (exposure * adapt) * 1.6f, s) + new Vector3(glow.x, glow.y, glow.z) * 0.8f;
+        ambientTopLight = Scale(topSum / 24f * (exposure * adapt) * 1.6f, SunsetBlue.Tint(s, SunsetBlue.Untinted(SunsetBlueStrength, dir.y))) + new Vector3(glow.x, glow.y, glow.z) * 0.8f;
         var sea = Atmosphere.Transmittance(Atmosphere.Ground + 0.001f, dir.y) * Mathf.Max(dir.y, 0f) * 0.06f;
         ambientBottomLight = ambientTopLight * 0.4f + Scale(sea, s);
     }
@@ -763,7 +768,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public SeaWeather PastAt(SeaWeather seaNow, double time) =>
         WeatherHere.Past(seaNow, time, seed, placeHere, drift, force, held, pastSystems ??= new WeatherCells.Systems(), Pace.Settings, FirstBreezeNow);
 
-    public float HourAt(double world) => dayByClock && Application.isPlaying ? Pace.Settings.HourAt(world, Shift) : Mathf.Repeat(hour - Warmth.HoursEast(placeHere.x), Warmth.HoursADay);
+    public float HourAt(double world) => dayByClock && Application.isPlaying ? Pace.Settings.HourAt(world, Shift) : SlowSun.Now.LocalHour(hour, -Warmth.HoursEast(placeHere.x));
 
     public float HourAt(double world, Vector2 place) => Warmth.LocalHour(HourAt(world), World.Of(place).x);
 
@@ -973,7 +978,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
             storm = wasStorm;
             rain = wasRain;
         }
-        WeatherMapBake.Ceilings(tops, storm, rain, cloudBase, cloudTop, MidLayerTop, ceilingShare, ceilingAcross, ceilingPx);
+        WeatherMapBake.Ceilings(tops, storm, rain, cloudBase, cloudTop, MidLayerTop, ceilingShare, ceilingAcross, ceilingPx, CloudFluff.Strength > 0f ? CloudFluff.CeilingLeast : CloudSea.Strength > 0f ? CloudSea.CeilingLeast : 0.16f);
         if (ceilings == null)
         {
             ceilings = new Texture2D(CeilingCells, CeilingCells, TextureFormat.RFloat, false, true)
@@ -1029,7 +1034,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         region.SetPixelData(bake.weather, 0);
         region.Apply(false, false);
         mapBlend ??= new WeatherMapBlend(RegionTexels, BakesBlendOver);
-        mapBlend.Begin(bake.weather, bake.sheets,
+        mapBlend.Begin(bake.drawn, bake.sheets,
             Mathf.RoundToInt(bakeX0 / texel), Mathf.RoundToInt(bakeZ0 / texel), GameClock.Time, bakeSmooth);
         ShowWeatherMaps();
         Ceilings();

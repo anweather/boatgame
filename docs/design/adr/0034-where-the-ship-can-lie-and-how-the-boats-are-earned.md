@@ -66,6 +66,11 @@ how each boat is earned is open, B266, the user's)
     0.9 and 1.5.
   - **Reopen if:** more than one crew in five has her before 5 hours (then a dearer ship); nobody brings a log of their own (then
     the yard asks more than their worth); the shelter means nothing in play, where no rule yet stops a raft at 8 km.
+- **Amended (2026-12-23): the raft may cross to the forest island.** Until now the first hours' wind kept her from it, so that the
+  village's canoe was the way across (the user's choice, issue #473, "D05"). The canoe is shelved since 2026-12-01 ("Let's just
+  keep the boat and the raft", `docs/work/RULINGS.md`), and a new world begins with a fair wind (`FairStart`, D11), in which a
+  raft setting out at once is across in about 26 minutes on seed 1. No wind, rule or test guards the crossing any more, and
+  none may be added for that end; the canoe, when she comes back, must be worth having for herself.
 - **Why:** the ship's draft makes most of the world an anchor-and-row world, which is good play (the canoe stays
   useful, landing is a small expedition); the cities become the places the ship belongs, which gives the five great
   cities their job; earning the ship through the city ties the boats to the gameplay loop (D25) instead of to a menu.

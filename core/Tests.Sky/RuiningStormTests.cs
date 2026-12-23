@@ -7,7 +7,7 @@ using UnityEngine;
 
 public class RuiningStormTests
 {
-    static readonly string[] NeverBegun = { "", "ae67d15b096fdb15", "d6560037b9e99618", "1a8b6891b3837f63" };
+    static readonly string[] NeverBegun = { "", "98a0fa1fec7bcf21", "d112e103712875e8", "b25e6e494744baba" };
 
     static string Weather(int seed, PaceSettings pace)
     {

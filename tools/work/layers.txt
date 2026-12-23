@@ -89,6 +89,7 @@ Scripts/World/ChanceMoment.cs      shared
 Scripts/Sky/CloudFeature.cs      sky
 Scripts/Sky/CirrusCombed.cs       sky
 Scripts/Sky/CirrusGrid.cs        sky
+Scripts/Sky/CirrusWisps.cs       sky
 Scripts/Sky/CloudFluff.cs        sky
 Scripts/Sky/CloudGold.cs         sky
 Scripts/Sky/CloudNoise.cs        sky
@@ -258,6 +259,9 @@ Scripts/Sky/Shaders/Sky.shader               sky
 Scripts/Sky/Shaders/SkyAmbient.compute       sky
 Scripts/Sky/Shaders/SkyCommon.hlsl           sky
 Scripts/Sky/Shaders/SkyOver.hlsl             sky
+Scripts/Sky/Shaders/SkyCast.hlsl             sky
+Scripts/Sky/Shaders/SkyCirrusCombed.hlsl     sky
+Scripts/Sky/Shaders/SkySilver.hlsl           sky
 Scripts/Sea/Shaders/SmallWaves.compute       near
 Scripts/Land/Shaders/Smoke.shader             middle
 Scripts/Sea/Shaders/Spray.shader             near

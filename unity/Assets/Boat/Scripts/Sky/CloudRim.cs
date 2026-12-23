@@ -5,7 +5,7 @@ public static class CloudRim
 {
     public const string Flag = "-cloud-rim";
 
-    public const float RimLobe = 0.75f, RimGain = 0.3f, RimThin = 1.2f;
+    public const float RimLobe = 0.7f, RimGain = 1.0f, RimThin = 0.9f;
 
     public static float Strength(string[] args)
     {

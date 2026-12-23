@@ -100,7 +100,17 @@ Shader "Boat/Sky"
                 return float4(lit * tone + 0.012, lit * tone + 0.012, lit * tone + 0.012, saturate((1.0 - sqrt(rr)) * 14.0));
             }
 
-            float3 Night(float3 d, float3 sky, float bodiesShown)
+            static const float StarsNeedClear = 0.8, StarsLeast = 0.12, StarsLeastNear = 1.6, StarsNearFalls = 5.0, StarsFainter = 0.45;
+
+            float3 SilverStars(float3 d, float3 stars, float clear)
+            {
+                float least = StarsLeast + StarsLeastNear * exp(-acos(clamp(dot(d, _MoonDir.xyz), -1.0, 1.0)) * StarsNearFalls);
+                float bright = max(stars.r, max(stars.g, stars.b));
+                float kept = saturate(1.0 - least / max(bright, 1e-4)) * StarsFainter * smoothstep(StarsNeedClear, 1.0, clear);
+                return stars * lerp(1.0, kept, Silver);
+            }
+
+            float3 Night(float3 d, float3 sky, float bodiesShown, float clear)
             {
                 float4 moon = Body(d, _MoonDir.xyz, _MoonDir.w, _TrueSun, 0.0);
                 float4 small = Body(d, _MoonSmall.xyz, abs(_MoonSmall.w), _TrueSun, 5.0);
@@ -110,7 +120,8 @@ Shader "Boat/Sky"
                 moon.a *= bodiesShown;
                 small.a *= bodiesShown;
                 float3 col = sky;
-                if (_Night.x > 0.001) col += (Stars(d) * bodiesShown * _Night.y * saturate(d.y * 6.0 + 0.1) * (1.0 - bodies) * _Night.x + NightGlowAt(d));
+                if (_Night.x > 0.001) col = SilverSky(d, normalize(_SunDirection), col + NightGlowAt(d)) + SilverStars(d, Stars(d), clear) * bodiesShown *
+                    _Night.y * saturate(d.y * 6.0 + 0.1) * (1.0 - bodies) * _Night.x;
                 col += (moon.rgb * moon.a + small.rgb * float3(1.0, 0.85, 0.75) * small.a) * _MoonLight;
                 return col;
             }
@@ -135,6 +146,7 @@ Shader "Boat/Sky"
                 float3 d = normalize(i.direction);
                 SkyPixelSpread = length(fwidth(d));
                 half3 haze = HazeToward(d);
+                [branch] if (_MoonSilver > 0.0 && _CloudsFromPass < 0.5) haze = lerp(haze, (half3)(_HorizonColor * (dot(haze, Lum) / max(dot(_HorizonColor, Lum), 1e-6))), (half)_MoonSilver);
                 if (UnderTheHorizon(d)) return half4(haze, 1.0);
                 float3 sun = normalize(_SunDirection);
                 SkyAir a = SkyAirAt(d, sun, _SunDisc);
@@ -144,6 +156,7 @@ Shader "Boat/Sky"
                 float2 uv = ViewUV(d, _CloudViewRight, _CloudViewUp, _CloudViewForward, _CloudViewTan, inside);
                 [branch] if (_CloudsFromPass > 0.5 && inside)
                 {
+                    Silver = _MoonSilver;
                     c = SAMPLE_TEXTURE2D_LOD(_CloudsTex, sampler_CloudsTex, uv, 0);
                     bands = RaysAgainstAround(d, SAMPLE_TEXTURE2D_LOD(_CloudRaysTex, sampler_CloudRaysTex, uv, 0).r);
                     c.a *= bands;
@@ -153,7 +166,7 @@ Shader "Boat/Sky"
                     float jitter = frac(sin(dot(i.positionCS.xy, float2(12.9898, 78.233))) * 43758.5453);
                     c = CloudsAndRain(d, sun, i.positionCS.xy, jitter, a.air);
                 }
-                return half4(SkySeen(a, d, sun, Night(d, a.air, 1.0), c, bands, haze, RainCurtains(d)), 1.0);
+                return half4(SkySeen(a, d, sun, Night(d, a.air, 1.0, c.a), c, bands, haze, RainCurtains(d)), 1.0);
             }
             ENDHLSL
         }

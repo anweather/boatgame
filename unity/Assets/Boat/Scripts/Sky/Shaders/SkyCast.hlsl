@@ -1,0 +1,77 @@
+// The broken overcast (experiment #1518, -cloud-fluff): one dark torn sheet of cloud with burning edges, its cover, its rolls and its density; read by SkyCommon.hlsl in its place.
+#ifndef BOAT_SKY_CAST
+#define BOAT_SKY_CAST
+
+static const float CastFrom = 0.2, CastFull = 0.27, CastWhole = 0.5, CastMip = 5.0, CastLowest = 60.0, CastSag = 260.0, CastDeep = 1000.0, CastTearAt = 0.41,
+    CastTearSpan = 0.3, CastOpens = 0.5, CastClosesFrom = 9000.0, CastClosesTo = 40000.0, CastRagged = 1.3, CastDense = 0.8, CastThins = 0.16,
+    CastBurnFrom = 6000.0, CastBurnTo = 20000.0, CastBurnFar = 0.1, CastBurn = 1.5, CastRollDeep = 0.96, CastGrain = 0.25, CastMeltsFrom = 18000.0,
+    CastMeltsTo = 80000.0, CastFrays = 900.0;
+static const float3 CastStrip = float3(1.27, 1.16, 1.05), CastThrough = float3(1.2, 1.05, 0.88);
+static const float3 CastDark = float3(0.07, 0.125, 0.27), CastPale = float3(1.5, 1.75, 2.15);
+static const float CastClears = 3.0, CastGathers = 1.2;
+static const float LandCapFrom = 0.12, LandCapGone = 0.3;
+static const float CastWall = 1.2, CastWedge = 3.5, CastBurnLeast = 0.5, CastRough = 1.6;
+static float CastHere = 0.0, CastWay = 0.0, CastOver = 0.0;
+
+float CastShare(float2 xz, out float whole)
+{
+    whole = 0.0;
+    if (_CloudFluff <= 0.0) return 0.0;
+    float4 broad = RegionAt(xz, CastMip);
+    whole = smoothstep(CastFull, CastWhole, broad.a);
+    return saturate(_CloudFluff) * smoothstep(CastFrom, CastFull, broad.a) * (1.0 - smoothstep(0.02, 0.1, max(broad.b, broad.g)));
+}
+
+float CastNoise(float2 xz, float slice)
+{
+    return SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, float3(xz.x, slice, xz.y), 0).r;
+}
+
+float CastCover(float2 xz, float whole, out float way)
+{
+    way = CastNoise(xz / 12000.0, 0.21);
+    float2 bent = xz + (float2(way, CastNoise(xz / 12000.0, 0.71)) - 0.3) * 2400.0;
+    float tear = CastNoise(bent / 24000.0, 0.47) * 0.6 + CastNoise(bent / 10000.0, 0.63) * 0.4;
+    return (CastTearAt + whole * 0.4 - tear) / CastTearSpan;
+}
+
+float CastRolls(float2 xz)
+{
+    float2 bent = xz + (float2(CastNoise(xz / 12000.0, 0.11), CastNoise(xz / 12000.0, 0.87)) - 0.3) * float2(2600.0, 1900.0);
+    bent = float2(bent.x + bent.y, bent.y - bent.x);
+    float broad = FootprintsRound(bent * 0.5 + 9000.0, 24000.0).r, fine = CastNoise(bent / 12000.0, 0.57);
+    float grain = CastNoise(bent / 5000.0, 0.35) * 0.6 + CastNoise(bent / 2000.0, 0.93) * 0.4 - 0.25;
+    return smoothstep(0.1, 0.75, broad * 0.65 + fine * 0.55 + grain * CastGrain);
+}
+
+float CastDensity(float3 p, float3 q, float dist, float whole, out float local)
+{
+    float up = p.y - _CloudBase;
+    local = saturate(up / CastDeep);
+    if (up > CastDeep + CastSag) return 0.0;
+    float way;
+    float cover = CastCover(q.xz, whole, way) + (dist > 0.0 ? 2.0 * smoothstep(CastClosesFrom, CastClosesTo, dist) : 0.0);
+    cover -= CastOpens * (1.0 - smoothstep(-0.2, 0.9, cover));
+    if (cover < -CastRagged)
+    {
+        local = 1.0;
+        return 0.0;
+    }
+    way = smoothstep(0.15, 0.6, way);
+    CastWay = way;
+    float sag = Noise2(q.xz / 8000.0, 0.83) * CastSag;
+    float deep = CastDeep * smoothstep(-0.4, lerp(CastWall, CastWedge, way), cover);
+    float stepLong = dist < 0.0 ? FluffLightStep : 25.0 + dist * 0.006;
+    float rag = FluffRead(q + 390.0, stepLong, 2400.0, FluffShown(stepLong, 2400.0), false) - 0.3;
+    if (dist >= 0.0 && dist < 15000.0) rag += (0.5 - FluffRead(q, stepLong, 750.0, FluffShown(stepLong, 750.0), true)) * 0.75;
+    if (dist >= 0.0 && dist < 7000.0) rag += (0.5 - FluffRead(q + 150.0, stepLong, 160.0, FluffShown(stepLong, 160.0) * (1.0 - dist / 7000.0), true)) * 0.6;
+    rag *= CastRough;
+    float bottom = CastLowest + sag, frays = saturate(1.0 - cover);
+    float top = bottom + deep * (1.0 + 0.8 * rag * frays);
+    bottom = min(bottom + frays * max(rag + 0.1, 0.0) * CastFrays, top - 0.35 * deep);
+    float v = saturate(cover * 1.5 + 0.2 - rag * CastRagged * (1.0 - saturate(cover * 0.6)));
+    v *= smoothstep(bottom - 40.0, bottom + 160.0, up) * (1.0 - smoothstep(top - 0.5 * deep, top, up));
+    return v * v * CastDense;
+}
+
+#endif

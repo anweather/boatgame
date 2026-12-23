@@ -45,6 +45,7 @@ public sealed partial class EveningCrew
     partial void Began(int to);
     partial void Came(int to);
     readonly List<(double played, double world, Vector2 at)> track = new();
+    public readonly List<Passed> passed = new();
     readonly long coinsAtStart;
     readonly Dictionary<string, Ask> known = new();
     readonly Dictionary<string, Offered> noted = new();
@@ -166,6 +167,7 @@ public sealed partial class EveningCrew
         for (int guard = 0; seconds > 1e-6 && guard < 10000; guard++)
         {
             double step = Math.Min(seconds, (day + 1) * GameDay.Seconds - now);
+            passed.Add(new Passed(played, step / times, now, step, pos, at, what));
             now += step;
             seconds -= step;
             played += step / times;

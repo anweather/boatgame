@@ -7,6 +7,14 @@ public static class CommandLine
 
     public static bool Has(string name) => System.Array.IndexOf(Given, name) >= 0;
 
+    public static float Number(string[] args, string flag, float least = 0f, float most = float.MaxValue)
+    {
+        int at = System.Array.IndexOf(args, flag);
+        if (at < 0) return 0f;
+        if (at + 1 < args.Length && float.TryParse(args[at + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float n)) return System.Math.Min(System.Math.Max(n, least), most);
+        return 1f;
+    }
+
     public static readonly CommandSwitch[] Switches =
     {
         new("-aboard", "land", "off"),
@@ -236,6 +244,8 @@ public static class CommandLine
         new("-storm-line", "sky", "off", "#1293"),
         new("-storm-line-only", "sky", "off", "#1293"),
         new("-storm-village", "player", "unset: no storm brought (a lead of 600 s when given)"),
+        new("-sunset-blue", "sky", "off: the low sun's sky and darks as before (a number after it: the strength, 1 when none)", "#1549"),
+        new("-moon-silver", "sky", "off: a moonlit night as before (a number after it: the strength from 0 to 1, 1 when none)", "#1518"),
         new("-torch-rain-out", "land", "60 s (Torches.RainOutDefault)"),
         new("-tour", "measure", "off"),
         new("-tour-from", "measure", "unset: 0"),
@@ -249,6 +259,7 @@ public static class CommandLine
         new("-tour-swim", "measure", "off"),
         new("-tour-times", "measure", "unset: 1"),
         new("-tour-wrap", "measure", "off"),
+        new("-under-teal", "sea", "off: the water under the surface as before (a number after it: the strength, 1 when none)", "#1493"),
         new("-update-line", "save", "unset: no update line"),
         new("-views", "measure", "off"),
         new("-views-saved", "measure", "off"),
