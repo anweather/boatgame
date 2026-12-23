@@ -71,6 +71,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Valleychem/ValleyCellLookTests.cs" Project="valleychem" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Valleychem/ValleyWarmthTests.cs" Project="valleychem" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/BeachPlantTests.cs" Project="landplan" />
+    <BoatTest Include="$(CoreTests)SlowSunAgreesTests.cs" Project="integration.islands" Why="the slow sun asked alike by the pace, the sky and its weather (world, sky) and the people's hours (talk)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/EverythingNewTests.cs" Project="integration.islands" Why="the broken cliffs raised with the island (land) on the made islands and home (islandmaker, landplan), and the birds that sit on them (life)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/BrokenCliffsRaisedTests.cs" Project="integration.islands" Why="the broken cliffs raised with the island (land) on the made islands and home (islandmaker, landplan), and the birds that sit on them (life)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/DoorRaisedTests.cs" Project="integration.islands" Why="the broken cliffs raised with the island (land) on the made islands and home (islandmaker, landplan), and the birds that sit on them (life)" />
