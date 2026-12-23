@@ -9,6 +9,7 @@ public static class Program
     public static int Main(string[] args)
     {
         string what = args.Length > 0 ? args[0] : "census";
+        if (PlaceToolAttribute.Find(what) is { } tool) return tool(args);
         if (what == "planexport") return PlanExport.Run(args);
         if (what == "buildings") return BuildingSheet.Run(args);
         if (what == "kind") return KindPicture.Run(args);
@@ -53,9 +54,6 @@ public static class Program
         if (what == "cliff-relief") return CliffReliefTool.Run(args);
         if (what == "forest-cliffs") return ForestCliffsTool.Run(args);
         if (what == "forest-rock") return ForestRockTool.Run(args);
-        if (what == "fjord-town") return FjordTownTool.Run(args);
-        if (what == "stilt-quarter") return StiltQuarterTool.Run(args);
-        if (what == "cap-landing") return CapLandingTool.Run(args);
         if (what == "village-coastal") return CoastalVillageTool.Run(args);
         if (what == "village-field") return FieldVillageTool.Run(args);
         if (what == "village-forest") return ForestVillageTool.Run(args);
@@ -65,7 +63,6 @@ public static class Program
         if (what == "things-interior") return ThingsInteriorTool.Run(args);
         if (what == "things-yard") return ThingsYardTool.Run(args);
         if (what == "home-village-map") return HomeVillageMapTool.Run(args);
-        if (what == "home-village") return HomeVillageTool.Run(args);
         if (what == "flora") return FloraTool.Run(args);
         if (what == "home-island") return HomeIslandTool.Run(args);
         if (what == "citytable")

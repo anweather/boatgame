@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // The test grounds by biome (C143, the user 2026-12-08: "If we solve one, move on to a new biome"): each a 400 m square of hand-shaped ground behind one face (ITestGround: its heights, its cover as a TestLook, the colours its cover is drawn in, its water's level, what lies on it and the trees that stand on it), chosen by its key (the river valley, "valley", by default; "forest", ...), so the one scene and the one views tool draw whichever is in use. Every unevenness is a fixed hash of the place, never a seed.
@@ -99,28 +100,15 @@ public static class TestGrounds
         [FieldGround.Key] = new FieldGround(),
         [FjordTestGround.Key] = new FjordTestGround(),
         [ValleyEarthwork.Key] = ValleyEarthwork.Make(),
-        [FishingQuarter.Key] = FishingQuarterDrawn.Make(),
-        [FjordVillage.Key] = VillageGround.Make(new FjordTestGround(), () => TestGroundVillages.Plan(FjordVillage.Key), FjordVillage.Key),
-        [CoastalVillage.Key] = VillageGround.Make(new CoastalTestGround(), () => TestGroundVillages.Plan(CoastalVillage.Key), CoastalVillage.Key),
-        [MountainVillage.Key] = VillageGround.Make(new MountainTestGround(), () => TestGroundVillages.Plan(MountainVillage.Key), MountainVillage.Key),
-        [FieldVillage.Key] = VillageGround.Make(new FieldGround(), () => TestGroundVillages.Plan(FieldVillage.Key), FieldVillage.Key),
-        [ForestVillage.Key] = VillageGround.Make(new ForestGround(), () => TestGroundVillages.Plan(ForestVillage.Key), ForestVillage.Key),
-        [TundraVillage.Key] = VillageGround.Make(new TundraTestGround(), () => TestGroundVillages.Plan(TundraVillage.Key), TundraVillage.Key),
-        [FjordTown.Key] = VillageGround.Make(new ClearedGround(new FjordTestGround(), FjordTown.GroundSize, () => TestGroundVillages.Plan(FjordTown.Key)), () => TestGroundVillages.Plan(FjordTown.Key), FjordTown.Key),
         [StiltGround.High] = new StiltGround(StiltGround.High, 0f),
         [StiltGround.Low] = new StiltGround(StiltGround.Low, -StiltGround.Range),
-        [StiltQuarter.Key] = StiltGround.Laid(StiltQuarter.Key, false),
-        [StiltQuarter.LowKey] = StiltGround.Laid(StiltQuarter.LowKey, true),
-        [CapLanding.Key] = CapLandingDrawn.Drawn(),
     };
 
     public static ITestGround Current { get; private set; } = all[Valley];
 
-    public static IEnumerable<string> Keys => all.Keys;
+    public static IEnumerable<string> Keys => all.Keys.Concat(PlaceList.Keys);
 
-    public static void Add(string key, ITestGround ground) => all[key] = ground;
-
-    public static ITestGround Of(string key) => all.TryGetValue(key, out var g) ? g : null;
+    public static ITestGround Of(string key) => all.TryGetValue(key, out var g) ? g : PlaceList.Find(key)?.Ground;
 
     public static ITestGround Use(string key)
     {

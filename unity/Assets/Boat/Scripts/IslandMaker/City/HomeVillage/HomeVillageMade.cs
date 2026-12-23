@@ -11,12 +11,19 @@ public static class HomeVillageMade
 
     static HomeVillagePlan plan;
     static Func<HomeVillagePlan> from;
+    static ITestGround ground;
+
+    public static readonly Place[] Places =
+    {
+        new(Key, () => Settlement(Plan), () => ground, new PlaceKit(HomeVillageKit.Kinds, HomeVillageKit.Make, Said, b => new[] { b.household.name })) { ready = () => ground != null, people = () => Plan.huts.Sum(h => h.household.People), folk = Folk, glows = new PlaceGlow[] { new(CityLooks.HomeFlameLow, 1.15f, burns: true), new(CityLooks.HomeFlameHigh, 0.95f, burns: true) } },
+    };
 
     public static HomeVillagePlan Plan => plan ??= from?.Invoke() ?? throw new InvalidOperationException("the home village has been handed no plan: HomeIslandGround.Fill first");
 
-    public static void Hand(Func<HomeVillagePlan> laid)
+    public static void Hand(Func<HomeVillagePlan> laid, ITestGround drawn)
     {
         from = laid;
+        ground = drawn;
         plan = null;
     }
 
@@ -42,7 +49,12 @@ public static class HomeVillageMade
         return s;
     }
 
-    public static string Said(SettlementBuilding b) => b.household.name;
+    public static IEnumerable<PlacePerson> Folk(PlaceHour hour) => HomeVillageFolk.At(hour).Select((f, n) =>
+    {
+        var foot = Plan.site.At(f.at.x, f.at.y);
+        float floor = Mathf.Max(0f, Mathf.Max(Plan.Ground(foot), Places[0].Plan.DeckAt(foot)));
+        return new PlacePerson(new Vector3(foot.x, floor + f.up, foot.y), f.turn + Plan.site.Facing, f.pose, n, f.tall, KitMesh.ColourOf(f.cloth), f.Old);
+    });
 
-    public static List<int> Shown(SettlementPlan p, string kind) => Enumerable.Range(0, p.buildings.Count).Where(i => p.buildings[i].kit == kind).ToList();
+    public static string Said(SettlementBuilding b) => b.household.name;
 }

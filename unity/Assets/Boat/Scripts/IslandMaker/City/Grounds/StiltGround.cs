@@ -49,6 +49,24 @@ public sealed class StiltGround : ITestGround
     public static readonly TestPalette Colours = new(new Color(0.2f, 0.3f, 0.11f), new Color(0.36f, 0.36f, 0.2f), new Color(0.42f, 0.4f, 0.26f),
         new Color(0.4f, 0.37f, 0.31f), new Color(0.3f, 0.28f, 0.235f), new Color(0.72f, 0.68f, 0.6f), new Color(0.23f, 0.21f, 0.165f), new Color(0.3f, 0.28f, 0.24f), new Color(0.82f, 0.78f, 0.7f), new Color(0.56f, 0.52f, 0.42f));
 
+    static readonly Lazy<ISettlementGround> high = new(() => Handed(false)), low = new(() => Handed(true));
+    static readonly Lazy<StiltQuarterPlan> plan = new(() => StiltQuarter.Make(high.Value)), planLow = new(() => StiltQuarter.Make(low.Value));
+
+    public static ISettlementGround HighTide => high.Value;
+    public static ISettlementGround LowTide => low.Value;
+    public static StiltQuarterPlan Plan => plan.Value;
+    public static StiltQuarterPlan PlanLow => planLow.Value;
+
+    public const float MudUnder = -0.6f, RaftOver = 0.42f;
+
+    static readonly PlaceKit Kit = new(StiltQuarterKit.Kinds, StiltQuarterKit.Make, StiltQuarterKit.Said, StiltQuarterKit.Features) { alone = h => (h.kit == StiltQuarterKit.Raft ? MudUnder + RaftOver : h.floor, MudUnder) };
+
+    public static readonly Place[] Places =
+    {
+        new(StiltQuarter.Key, () => StiltQuarter.Settlement(Plan, StiltQuarter.Key), () => Laid(StiltQuarter.Key, false), Kit) { people = () => Plan.People },
+        new(StiltQuarter.LowKey, () => StiltQuarter.Settlement(PlanLow, StiltQuarter.LowKey), () => Laid(StiltQuarter.LowKey, true), Kit) { people = () => PlanLow.People },
+    };
+
     readonly float water;
 
     public StiltGround(string key, float water)

@@ -4,6 +4,7 @@ using System.Linq;
 using UnityEngine;
 
 // The cap landing's plan drawn from above with no Unity and checked in words: `cap-landing <plan png>` lays the hand-shaped ground's hillshade, the brook and pool, every way by its kind, every building with its door, the great caps' reach, the bridges and the stalls, and prints the buildings, the ways with their steepest grade and what stands where it should not.
+[PlaceTool("cap-landing")]
 public static class CapLandingTool
 {
     const float FromX = 150f, FromZ = 80f, Wide = 290f, Deep = 330f, Step = 0.25f;
@@ -30,7 +31,7 @@ public static class CapLandingTool
 
     public static int Run(string[] args)
     {
-        var p = TestGroundVillages.Cap;
+        var p = CapLandingDrawn.Plan;
         foreach (var b in p.buildings) Console.WriteLine($"{b.household.name}: {b.kit}, {b.wide:0.0} by {b.deep:0.0} m at {b.at.x:0.0},{b.at.y:0.0}, floor {b.floor:0.0}");
         foreach (var w in p.ways.Where(w => w.kind != CapWay.Door)) Console.WriteLine($"{w.name}: {w.kind}, {w.half * 2f:0.0} m wide, {CapLanding.LengthOf(w.line):0} m, steepest 1 in {1f / Mathf.Max(0.001f, CapLanding.Steepest(p, w.line, out var at)):0.0} at {at}");
         for (float s = 0f; s < CapLanding.LengthOf(CapLanding.CrawlLine); s += 4f) Console.WriteLine($"the Crawl at {s:0} m: {CapLanding.At(CapLanding.CrawlLine, s, out _)}");

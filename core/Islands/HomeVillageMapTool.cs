@@ -115,7 +115,7 @@ public static class HomeVillageMapTool
 
     static void Flow(HomeVillagePlan plan, string file)
     {
-        var hours = new[] { (FolkHour.Morning, new Color(0.2f, 0.45f, 0.75f)), (FolkHour.Day, new Color(0.85f, 0.45f, 0.1f)), (FolkHour.Evening, new Color(0.6f, 0.15f, 0.35f)) };
+        var hours = new[] { (PlaceHour.Dawn, new Color(0.2f, 0.45f, 0.75f)), (PlaceHour.Noon, new Color(0.85f, 0.45f, 0.1f)), (PlaceHour.Dusk, new Color(0.6f, 0.15f, 0.35f)) };
         Picture pic = null;
         int at = 0;
         foreach (var (hour, colour) in hours)

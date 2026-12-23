@@ -3,6 +3,7 @@ using System;
 using System.Linq;
 using UnityEngine;
 
+[PlaceTool("stilt-quarter")]
 public static class StiltQuarterTool
 {
     public const float FromX = 150f, FromZ = 116f, ToX = 336f, ToZ = 288f, Step = 0.2f;
@@ -10,7 +11,7 @@ public static class StiltQuarterTool
     public static int Run(string[] args)
     {
         string into = args.Length > 1 ? args[1] : "stilt-quarter.png", key = args.Length > 2 && args[2] == "low" ? StiltQuarter.LowKey : StiltQuarter.Key;
-        var plan = (key == StiltQuarter.Key ? TestGroundVillages.Stilt : TestGroundVillages.StiltLow);
+        var plan = (key == StiltQuarter.Key ? StiltGround.Plan : StiltGround.PlanLow);
         Console.WriteLine($"{plan.buildings.Count} buildings, {plan.buildings.Count(b => b.people > 0)} households, {plan.People} people, {plan.ways.Count} ways, {plan.ways.Sum(w => w.Length):0} m of them");
         foreach (var g in plan.buildings.GroupBy(b => b.building.kit)) Console.WriteLine($"  {g.Key,-14} {g.Count()}");
         foreach (var w in plan.ways) Console.WriteLine($"{w.name,-18} {w.kind,-6} {w.half * 2f:0.0} m wide, {w.Length:0} m, {w.level.Min():0.00} to {w.level.Max():0.00} m over high water");

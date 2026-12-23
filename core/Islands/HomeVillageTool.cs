@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 
+[PlaceTool("home-village")]
 public static class HomeVillageTool
 {
     public const float FromU = -46f, ToU = 40f, FromV = -36f, ToV = 60f;

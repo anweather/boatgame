@@ -257,11 +257,14 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/FishingQuarterDrawn.cs"     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/FjordGround.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/FjordGroundScatter.cs"      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/FjordTownDrawn.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/ForestGround.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/ForestGroundScatter.cs"     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/GroundWorks.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/MountainGround.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/MountainGroundScatter.cs"   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/PlaceList.cs"               Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/PlacePeople.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/QuarterPieces.cs"           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/SettlementGround.cs"        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/SettlementGrounds.cs"       Module="islandmaker" />
@@ -709,11 +712,6 @@
     <GameModuleFile Include="$(Game)City/Look/CityBlocks.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Look/CityPaving.cs"                             Module="city" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/PassageStudy.cs"           Module="player" />
-    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRun.cs"               Module="player" />
-    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRunCrests.cs"         Module="player" />
-    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRunSeas.cs"           Module="player" />
-    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRunStorm.cs"          Module="player" />
-    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRunWheel.cs"          Module="player" />
     <GameModuleFile Include="$(Game)Play/AboardSums.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/ArmsAndLegs.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/BodyPose.cs"                                    Module="player" />
@@ -766,6 +764,11 @@
     <GameModuleFile Include="$(Game)Menu/MenuWords.cs"                                   Module="menu" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)Weather/Program.cs"              Module="measure" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/Passage.cs"                Module="measure" />
+    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRun.cs"               Module="measure" />
+    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRunCrests.cs"         Module="measure" />
+    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRunSeas.cs"           Module="measure" />
+    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRunStorm.cs"          Module="measure" />
+    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRunWheel.cs"          Module="measure" />
     <GameModuleFile Include="$(Game)Measure/IslandSurvey.cs"                             Module="measure" />
     <GameModuleFile Include="$(Game)Measure/PassageHelm.cs"                              Module="measure" />
     <GameModuleFile Include="$(Game)Measure/ViewList.cs"                                 Module="measure" />

@@ -26,9 +26,7 @@ public sealed class HomeIslandGround : ITestGround
         IslandWorld.Current.GrowHome(true);
         HomeVillageLaid.Fill();
         made = new HomeIslandGround(IslandPlan.Home(1));
-        HomeVillageMade.Hand(() => made.plan);
-        TestGroundVillages.Add(HomeVillageMade.Key, () => HomeVillageMade.Settlement(made.plan));
-        TestGrounds.Add(HomeVillageMade.Key, made);
+        HomeVillageMade.Hand(() => made.plan, made);
     }
 
     public static HomeIslandGround Made

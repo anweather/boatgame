@@ -28,7 +28,8 @@ public class WaysThroughWallsTests
             foreach (var c in found) TestContext.Out?.WriteLine($"  {c}");
             all.AddRange(found);
         }
-        Assert.That(keys, Is.EquivalentTo(new[] { CoastalVillage.Key, FieldVillage.Key, FjordVillage.Key, FjordTown.Key, CapLanding.Key, ForestVillage.Key, MountainVillage.Key, TundraVillage.Key, FishingQuarter.Key, StiltQuarter.Key, StiltQuarter.LowKey }), "every maker's plan");
+        Assert.That(keys, Is.EquivalentTo(PlaceList.All.Where(p => p.ready()).Select(p => p.key)), "every place's plan");
+        Assert.GreaterOrEqual(keys.Count, 11, "the places in the list");
         Assert.IsEmpty(all, string.Join("\n", all));
     }
 

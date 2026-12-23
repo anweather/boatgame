@@ -93,12 +93,7 @@ public static class SettlementLooks
 
 public static class SettlementGrounds
 {
-    static readonly Lazy<ISettlementGround> cap = new(() => new TestSettlementGround(new CapLandingGround(), CapLandingGround.HeightAt, new SiteMarks().Point(CapLanding.KnollMark, CapLandingGround.Knoll).Point(CapLanding.PoolMark, CapLandingGround.Pool).Field(CapLanding.InlandMark, CapLandingGround.Inland)));
-
-    public static ISettlementGround Cap => cap.Value;
-
     static readonly Lazy<ISettlementGround> fjord = new(() => new TestSettlementGround(new FjordTestGround(), FjordGround.Height, new SiteMarks().Line(FjordTown.FanStream, FjordGround.FanStream)));
-    static readonly Lazy<ISettlementGround> stilt = new(() => StiltGround.Handed(false)), stiltLow = new(() => StiltGround.Handed(true));
     static readonly Lazy<ISettlementGround> coastal = new(() => new TestSettlementGround(new CoastalTestGround(), CoastalGround.Height, new SiteMarks().Line("stream", CoastalGround.StreamLine), (x, z) => CoastalGround.At(x, z).water));
     static readonly Lazy<ISettlementGround> field = new(() =>
     {
@@ -120,8 +115,6 @@ public static class SettlementGrounds
     });
 
     public static ISettlementGround Fjord => fjord.Value;
-    public static ISettlementGround Stilt => stilt.Value;
-    public static ISettlementGround StiltLow => stiltLow.Value;
     public static ISettlementGround Coastal => coastal.Value;
     public static ISettlementGround Field => field.Value;
     public static ISettlementGround Forest => forest.Value;
@@ -133,8 +126,6 @@ public static class SettlementGrounds
 public static class TestGroundVillages
 {
     static readonly Lazy<FjordVillagePlan> fjord = new(() => FjordVillage.Make(SettlementGrounds.Fjord));
-    static readonly Lazy<FjordTownPlan> town = new(() => FjordTown.Make(Fjord));
-    static readonly Lazy<StiltQuarterPlan> stilt = new(() => StiltQuarter.Make(SettlementGrounds.Stilt)), stiltLow = new(() => StiltQuarter.Make(SettlementGrounds.StiltLow));
     static readonly Lazy<CoastalVillagePlan> coastal = new(() => CoastalVillage.Make(SettlementGrounds.Coastal));
     static readonly Lazy<FieldVillage.Plan> field = new(() => FieldVillage.Laid(SettlementGrounds.Field));
     static readonly Lazy<System.Collections.Generic.List<ForestVillage.Pad>> forestPads = new(() => ForestVillage.PadsOn(SettlementGrounds.Forest));
@@ -143,14 +134,6 @@ public static class TestGroundVillages
     static readonly Lazy<QuarterPlan> quarter = new(() => FishingQuarter.Lay(SettlementGrounds.Valley));
 
     public static FjordVillagePlan Fjord => fjord.Value;
-    public static FjordTownPlan Town => town.Value;
-    public static StiltQuarterPlan Stilt => stilt.Value;
-    public static StiltQuarterPlan StiltLow => stiltLow.Value;
-
-    static readonly Lazy<CapLandingPlan> cap = new(() => CapLanding.Make(SettlementGrounds.Cap));
-
-    public static CapLandingPlan Cap => cap.Value;
-
     public static CoastalVillagePlan Coastal => coastal.Value;
     public static FieldVillage.Plan Field => field.Value;
     public static System.Collections.Generic.IReadOnlyList<ForestVillage.Pad> ForestPads => forestPads.Value;
@@ -159,24 +142,7 @@ public static class TestGroundVillages
     public static QuarterPlan Quarter => quarter.Value;
     public static QuarterPlan QuarterIfLaid => quarter.IsValueCreated ? quarter.Value : null;
 
-    static readonly System.Collections.Generic.Dictionary<string, Lazy<SettlementPlan>> plans = new()
-    {
-        [FjordVillage.Key] = new(() => FjordVillage.Settlement(Fjord)),
-        [FjordTown.Key] = new(() => FjordTown.Settlement(Town)),
-        [StiltQuarter.Key] = new(() => StiltQuarter.Settlement(Stilt, StiltQuarter.Key)),
-        [StiltQuarter.LowKey] = new(() => StiltQuarter.Settlement(StiltLow, StiltQuarter.LowKey)),
-        [CapLanding.Key] = new(() => CapLanding.Settlement(Cap)),
-        [CoastalVillage.Key] = new(() => CoastalVillage.Settlement(Coastal)),
-        [FieldVillage.Key] = new(() => FieldVillage.Settlement(Field)),
-        [ForestVillage.Key] = new(() => ForestVillage.Settlement(ForestPads)),
-        [MountainVillage.Key] = new(() => MountainVillage.Settlement(MountainPads)),
-        [TundraVillage.Key] = new(() => TundraVillage.Settlement(TundraPads)),
-        [FishingQuarter.Key] = new(() => FishingQuarter.Settlement(Quarter)),
-    };
+    public static System.Collections.Generic.IEnumerable<string> Keys => PlaceList.Keys;
 
-    public static System.Collections.Generic.IEnumerable<string> Keys => plans.Keys;
-
-    public static void Add(string key, Func<SettlementPlan> plan) => plans[key] = new Lazy<SettlementPlan>(plan);
-
-    public static SettlementPlan Plan(string key) => plans[key].Value;
+    public static SettlementPlan Plan(string key) => (PlaceList.Find(key) ?? throw new System.Collections.Generic.KeyNotFoundException($"no settlement {key}: one of {string.Join(", ", Keys)}")).Plan;
 }

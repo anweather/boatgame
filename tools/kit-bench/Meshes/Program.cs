@@ -1,4 +1,4 @@
-// The kit bench's meshes: a building kind's recipes made by the game's own plain code (KitBuildings, KitBlueprints, SettlementGrounds, KitMesh) and written as raw vertices and triangles with each skin's look, colour, paint and rendering layers, as KitDrawn (Unity's half) hands them to the kit's shader; the paintings made at run time (the plait, the checker, the straw's palette) beside them. Usage: kitmeshes <folder> scene:<key> <eye x,up,z> <at x,up,z> <reach> [<a figure x,z[,up]> ...], a whole settlement from an eye in it (Scene.cs), or kitmeshes <folder> <city | village:<key>> <type> <type|furniture> <seed> <count> <variants a,b,c | ->.
+// The kit bench's meshes: a building kind's recipes made by the game's own plain code (KitBuildings, KitBlueprints, SettlementGrounds, KitMesh) and written as raw vertices and triangles with each skin's look, colour, paint and rendering layers, as KitDrawn (Unity's half) hands them to the kit's shader; the paintings made at run time (the plait, the checker, the straw's palette) beside them. Usage: kitmeshes <folder> scene:<key> eye=x,up,z at=x,up,z [reach=metres] [whole=metres] [hour=dawn|noon|dusk] [figure=x,z[,up[,turn[,pose]]] ...], a whole place from an eye in it (Scene.cs), or kitmeshes <folder> <city | village:<key>> <type> <type|furniture> <seed> <count> <variants a,b,c | ->.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -23,7 +23,7 @@ public static class Program
 
     public static int Main(string[] args)
     {
-        if (args.Length > 1 && args[1].StartsWith(ScenePrefix)) return Scened(args[0], args[1].Substring(ScenePrefix.Length), args.Skip(2).Select(v => v.Split(',').Select(n => float.Parse(n, CultureInfo.InvariantCulture)).ToArray()).ToArray());
+        if (args.Length > 1 && args[1].StartsWith(ScenePrefix)) return Scened(args[0], args[1].Substring(ScenePrefix.Length), args.Skip(2).ToArray());
         if (args.Length != 7)
         {
             Console.Error.WriteLine("kitmeshes <folder> <city | village:<key>> <type> <type|furniture> <seed> <count> <variants a,b,c | ->");
@@ -45,27 +45,62 @@ public static class Program
         return 0;
     }
 
-    static int Scened(string folder, string key, float[][] given)
+    static float Number(string n) => float.Parse(n, CultureInfo.InvariantCulture);
+
+    static Vector3 Point(string said)
     {
-        if (key == HomeVillageMade.Key) HomeIslandGround.Fill();
-        if (!TestGroundVillages.Keys.Contains(key))
+        var n = said.Split(',').Select(Number).ToArray();
+        return new Vector3(n[0], n[1], n[2]);
+    }
+
+    static PlacePerson Figure(string said, int number)
+    {
+        var f = said.Split(',');
+        string pose = f.Length > 4 ? f[4] : "stand";
+        bool child = pose == "child" || pose is "run" or "swing" or "swim";
+        var as_ = child && pose == "child" ? PersonPose.Stand : Enum.Parse<PersonPose>(pose, true);
+        return new PlacePerson(new Vector3(Number(f[0]), f.Length > 2 ? Number(f[2]) : 0f, Number(f[1])), f.Length > 3 ? Number(f[3]) : number * 137 % 360, as_, number, child ? 1.06f + 0.1f * (number % 4) : 1.6f + 0.05f * (number % 4));
+    }
+
+    static Place Handed(string key)
+    {
+        if (PlaceList.Find(key) == null) HomeIslandGround.Fill();
+        return PlaceList.Find(key);
+    }
+
+    static int Scened(string folder, string key, string[] said)
+    {
+        if (Handed(key) == null)
         {
-            Console.Error.WriteLine($"no settlement {key}: one of {string.Join(", ", TestGroundVillages.Keys)}");
+            Console.Error.WriteLine($"no settlement {key}: one of {string.Join(", ", PlaceList.Keys)}");
             return 1;
         }
-        float[] eye = given[0], at = given[1];
-        var scene = new Scene(key, new Vector2(eye[0], eye[2]), new Vector2(at[0], at[2]), given[2][0], given[2].Length > 1 ? given[2][1] : Scene.WholeAtLeast, given[2].Length > 2 ? (FolkHour)(int)given[2][2] : FolkHour.Day);
+        var set = said.Where(v => v.Contains('=')).Select(v => v.Split('=', 2)).ToLookup(v => v[0], v => v[1]);
+        var ask = new Scene.Ask { key = key, eye = Point(set["eye"].First()), at = Point(set["at"].First()) };
+        if (set["reach"].FirstOrDefault() is { } reach) ask.reach = Number(reach);
+        if (set["whole"].FirstOrDefault() is { } whole) ask.whole = Number(whole);
+        if (set["hour"].FirstOrDefault() is { } hour) ask.hour = Enum.Parse<PlaceHour>(hour, true);
+        ask.figures.AddRange(set["figure"].Select(Figure));
+        var scene = new Scene(ask);
         Directory.CreateDirectory(folder);
-        float[] Stood(float[] p) => new[] { p[0], scene.FloorAt(p[0], p[2]) + p[1], p[2] };
+        float[] A(Vector3 p) => new[] { p.x, p.y, p.z };
+        float[] Stood(Vector3 p) => new[] { p.x, scene.FloorAt(p.x, p.z) + p.y, p.z };
         Write(folder, scene.built.Select((m, i) => new Thing { what = i == 0 ? "near" : i == 1 ? "farther" : "stones", mesh = m, door = "" }).ToList(), scene, new
         {
-            eye = Stood(eye), at = Stood(at), water = scene.WaterLevel, lo = new[] { scene.lo.x, scene.lo.y, scene.lo.z }, hi = new[] { scene.hi.x, scene.hi.y, scene.hi.z },
+            eye = Stood(ask.eye), at = Stood(ask.at), water = scene.WaterLevel, lo = A(scene.lo), hi = A(scene.hi),
             canopies = scene.canopies.Select(c => new[] { c.at.x, c.at.y, c.at.z, c.reach }).ToArray(),
-            lamps = scene.lamps.Select(l => new { at = new[] { l.at.x, l.at.y, l.at.z }, l.size, l.look, colour = l.look is CityLooks.Glow or CityLooks.HomeFlameHigh ? new[] { 1f, 0.6f, 0.25f } : new[] { KitMesh.ColourOf(l.look).r, KitMesh.ColourOf(l.look).g, KitMesh.ColourOf(l.look).b } }).ToArray(),
-            figures = given.Skip(3).Select(f => new[] { f[0], scene.FloorAt(f[0], f[1]) + (f.Length > 2 ? f[2] : 0f), f[1] }).ToArray(),
+            lamps = LampsOf(scene.lamps),
         });
         return 0;
     }
+
+    static readonly Color Flame = new(1f, 0.6f, 0.25f);
+
+    static object[] LampsOf(IEnumerable<(Vector3 at, float size, string look)> lamps) => lamps.Select(l =>
+    {
+        var c = l.look == CityLooks.Glow || l.look.StartsWith(Scene.OwnFlame) ? Flame : KitMesh.ColourOf(l.look);
+        return (object)new { at = new[] { l.at.x, l.at.y, l.at.z }, l.size, l.look, colour = new[] { c.r, c.g, c.b } };
+    }).ToArray();
 
     static List<Thing> Recipes(string cityName, string kind, bool furniture, int seed, int count, int[] variants)
     {
@@ -98,7 +133,7 @@ public static class Program
 
     static List<Thing> Houses(string key, string kind, int[] chosen, int count)
     {
-        if (key == HomeVillageMade.Key) HomeIslandGround.Fill();
+        _ = Handed(key);
         SettlementPlan plan;
         try { plan = TestGroundVillages.Plan(key); }
         catch (KeyNotFoundException) { throw new ArgumentException($"no village {key}: one of {string.Join(", ", TestGroundVillages.Keys)}"); }
@@ -109,8 +144,7 @@ public static class Program
             if (i < 0 || i >= plan.buildings.Count) throw new ArgumentException($"{key} has houses 0 to {plan.buildings.Count - 1}");
             var h = plan.buildings[i];
             var alone = new SettlementPlan(key);
-            bool stilted = SettlementKinds.OverMud(h.kit);
-            float under = stilted ? SettlementKinds.MudUnder : 0f, floor = !stilted ? 0f : h.kit == StiltQuarterKit.Raft ? under + 0.42f : h.floor;
+            var (floor, under) = h.kit == null ? (0f, 0f) : PlaceList.KitOf(h.kit).alone(h);
             alone.buildings.Add(new SettlementBuilding(new Vector2(h.wide * 0.5f, h.deep * 0.5f), new Vector2(0f, -1f), h.wide, h.deep, floor, h.eaves, h.rise, h.wall, h.roof, h.lean, h.chimney, h.seed, h.household, h.walling, h.kit, h.mirrored, h.sideOn));
             if (h.kit != null)
             {
@@ -186,9 +220,9 @@ public static class Program
             foreach (var p in scene.Plains)
             {
                 for (int i = 0; i < p.vertices.Count; i++)
-                    foreach (float f in new[] { p.vertices[i].x, p.vertices[i].y, p.vertices[i].z, p.normals[i].x, p.normals[i].y, p.normals[i].z, p.deeps.Count > 0 ? p.deeps[i] : 0f, 0f }) vertices.Write(f);
+                    foreach (float f in new[] { p.vertices[i].x, p.vertices[i].y, p.vertices[i].z, p.normals[i].x, p.normals[i].y, p.normals[i].z, p.At(i).x, p.At(i).y }) vertices.Write(f);
                 foreach (int i in p.triangles) triangles.Write(i + vertexAt);
-                skins.Add(new { p.look, painting = p.paint == "" ? "none" : "", p.paint, colour = new[] { p.colour.r, p.colour.g, p.colour.b }, layers = OnDefault, first = indexAt, count = p.triangles.Count, smoothness = p.smoothness, twoSided = p.twoSided });
+                skins.Add(new { p.look, painting = p.painted != null ? p.painted.name : p.paint == "" ? "none" : "", p.paint, colour = new[] { p.colour.r, p.colour.g, p.colour.b }, layers = OnDefault, first = indexAt, count = p.triangles.Count, smoothness = p.smoothness, twoSided = p.twoSided });
                 vertexAt += p.vertices.Count;
                 indexAt += p.triangles.Count;
             }
@@ -206,6 +240,8 @@ public static class Program
         Painted("plait", Paint.Plait());
         Painted("checker", Paint.Checker());
         Pixels("straw", GabledThatch.StrawColumns, GabledThatch.StrawRows, Enumerable.Range(0, GabledThatch.StrawColumns * GabledThatch.StrawRows).Select(i => Straw.Colour(i % GabledThatch.StrawColumns, i / GabledThatch.StrawColumns)).ToArray());
+        if (scene != null)
+            foreach (var p in scene.Plains.Where(p => p.painted != null).Select(p => p.painted).Distinct()) Pixels(p.name, p.size, p.size, p.pixels);
         var missingLook = Swatches.Missing;
         var facts = new
         {
@@ -217,6 +253,7 @@ public static class Program
             paintings,
             things = said,
             scene = seen,
+            glows = PlaceList.All.SelectMany(p => p.glows).GroupBy(g => g.look).ToDictionary(g => g.Key, g => new { g.First().share, g.First().lights, g.First().burns }),
         };
         File.WriteAllText(Path.Combine(folder, "kit.json"), JsonSerializer.Serialize(facts));
     }

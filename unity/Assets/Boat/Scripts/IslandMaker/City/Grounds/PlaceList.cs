@@ -1,0 +1,96 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+// Every settlement there is, in one list (All): each place's key, the plan laid on its ground, the ground it is drawn on and its own kinds of building (PlaceKit), said by the place's own file. A new place is one line in that list; the grounds, the plans, the building kinds, the kit bench and the tests all read it, and name no place themselves (PlaceListTests). A place whose ground another module makes (the home village, on the grown home island) is in the list and ready once that module has handed it over.
+public sealed class PlaceKit
+{
+    public readonly string[] kinds;
+    public readonly Func<SettlementBuilding, Func<Vector2, float>, KitRecipe> make;
+    public readonly Func<SettlementBuilding, string> said;
+    public readonly Func<SettlementBuilding, string[]> features;
+    public Func<SettlementBuilding, (float floor, float under)> alone = _ => (0f, 0f);
+    public Func<SettlementBuilding, int> firstShown = _ => 0;
+
+    public PlaceKit(string[] kinds, Func<SettlementBuilding, Func<Vector2, float>, KitRecipe> make, Func<SettlementBuilding, string> said, Func<SettlementBuilding, string[]> features)
+    {
+        this.kinds = kinds;
+        this.make = make;
+        this.said = said;
+        this.features = features;
+    }
+
+    public bool Has(string kit) => Array.IndexOf(kinds, kit) >= 0;
+}
+
+public readonly struct PlaceGlow
+{
+    public readonly string look;
+    public readonly float share, lights;
+    public readonly bool burns;
+
+    public PlaceGlow(string look, float share, float lights = 1.4f, bool burns = false)
+    {
+        this.look = look;
+        this.share = share;
+        this.lights = lights;
+        this.burns = burns;
+    }
+}
+
+public sealed class Place
+{
+    public readonly string key;
+    public readonly PlaceKit kit;
+    public Func<bool> ready = () => true;
+    public Func<int> people;
+    public Func<PlaceHour, IEnumerable<PlacePerson>> folk;
+    public PlaceGlow[] glows = Array.Empty<PlaceGlow>();
+    public Func<float, float> swell;
+    public Func<Vector2, float> shut;
+
+    readonly Lazy<SettlementPlan> plan;
+    readonly Lazy<ITestGround> ground;
+
+    public Place(string key, Func<SettlementPlan> plan, Func<ITestGround> ground, PlaceKit kit = null)
+    {
+        this.key = key;
+        this.kit = kit;
+        this.plan = new Lazy<SettlementPlan>(plan);
+        this.ground = new Lazy<ITestGround>(ground);
+    }
+
+    public SettlementPlan Plan => plan.Value;
+    public ITestGround Ground => ground.Value;
+}
+
+public static class PlaceList
+{
+    static Place Village(string key, Func<SettlementPlan> plan, Func<ITestGround> bare) => new(key, plan, () => VillageGround.Make(bare(), () => TestGroundVillages.Plan(key), key));
+
+    public static readonly Place[] All = new[]
+    {
+        new[] { Village(FjordVillage.Key, () => FjordVillage.Settlement(TestGroundVillages.Fjord), () => new FjordTestGround()) },
+        new[] { Village(CoastalVillage.Key, () => CoastalVillage.Settlement(TestGroundVillages.Coastal), () => new CoastalTestGround()) },
+        new[] { Village(FieldVillage.Key, () => FieldVillage.Settlement(TestGroundVillages.Field), () => new FieldGround()) },
+        new[] { Village(ForestVillage.Key, () => ForestVillage.Settlement(TestGroundVillages.ForestPads), () => new ForestGround()) },
+        new[] { Village(MountainVillage.Key, () => MountainVillage.Settlement(TestGroundVillages.MountainPads), () => new MountainTestGround()) },
+        new[] { Village(TundraVillage.Key, () => TundraVillage.Settlement(TestGroundVillages.TundraPads), () => new TundraTestGround()) },
+        new[] { new Place(FishingQuarter.Key, () => FishingQuarter.Settlement(TestGroundVillages.Quarter), FishingQuarterDrawn.Make) },
+        FjordTownDrawn.Places,
+        StiltGround.Places,
+        CapLandingDrawn.Places,
+        HomeVillageMade.Places,
+    }.SelectMany(p => p).ToArray();
+
+    static readonly Dictionary<string, Place> byKey = All.ToDictionary(p => p.key);
+
+    public static IEnumerable<string> Keys => All.Where(p => p.ready()).Select(p => p.key);
+
+    public static Place Find(string key) => byKey.TryGetValue(key, out var p) && p.ready() ? p : null;
+
+    static readonly Dictionary<string, PlaceKit> byKind = All.Select(p => p.kit).Where(k => k != null).Distinct().SelectMany(k => k.kinds.Select(n => (n, k))).ToDictionary(x => x.n, x => x.k);
+
+    public static PlaceKit KitOf(string kind) => kind != null && byKind.TryGetValue(kind, out var k) ? k : throw new ArgumentException($"no place has the kind {kind}: one of {string.Join(", ", byKind.Keys)}");
+}

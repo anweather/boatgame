@@ -6,7 +6,7 @@ using UnityEngine;
 
 public class CapLandingTests
 {
-    static readonly CapLandingPlan plan = TestGroundVillages.Cap;
+    static readonly CapLandingPlan plan = CapLandingDrawn.Plan;
     static readonly SettlementPlan settlement = TestGroundVillages.Plan(CapLanding.Key);
 
     static float Ground(float x, float z) => CapLandingGround.HeightAt(x, z);
@@ -206,7 +206,7 @@ public class CapLandingTests
     [Test]
     public void TheSameQuarterIsMadeTwice()
     {
-        var again = CapLanding.Settlement(CapLanding.Make(SettlementGrounds.Cap));
+        var again = CapLanding.Settlement(CapLanding.Make(CapLandingDrawn.Ground));
         Assert.AreEqual(settlement.pieces.Count, again.pieces.Count);
         for (int k = 0; k < again.pieces.Count; k += 37)
         {

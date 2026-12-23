@@ -30,7 +30,7 @@ public class FjordTownKitTests
     [Test]
     public void EveryBuildingIsEnteredWhereThePlansWayComesToItsDoor([ValueSource(typeof(FjordTownKit), nameof(FjordTownKit.Kinds))] string kind)
     {
-        var town = TestGroundVillages.Town.buildings.ToDictionary(b => b.name);
+        var town = FjordTownDrawn.Plan.buildings.ToDictionary(b => b.name);
         foreach (var b in Of(kind))
         {
             var r = Made(b);
