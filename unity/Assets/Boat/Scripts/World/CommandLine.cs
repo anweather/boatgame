@@ -82,6 +82,7 @@ public static class CommandLine
         new("-day-minutes", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-deck-voice", "boats", "off: a voice gone at 26 m everywhere", "#1663"),
         new("-detail", "world", "unset: the saved detail"),
+        new("-door-start", "city", "off: a new game begins wrecked on the small island (on, with -evening-door-rock: aboard the ship a few minutes west of the Evening Door)"),
         new("-evening-door-rock", "landplan", "off: the Evening Door stands in no world"),
         new("-evening-light", "world", "off: the land's light late in the day as before (a number after it: the strength, 1 when none)", "#1644"),
         new("-fish-flick", "life", "off", "#1156"),

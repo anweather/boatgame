@@ -5,12 +5,12 @@ using UnityEngine;
 
 public sealed class DoorCliffs : IBrokenRock
 {
-    public const float Tucked = 0.6f, LedgeWithin = 60f, LedgeBeside = 1.6f, Sill = 1.5f, Bin = 3f, ChangedBy = 0.15f, PlantSunk = 0.12f;
+    public const float Tucked = 0.6f, LedgeWithin = 60f, LedgeBeside = 1.6f, Sill = 1.5f, Bin = 3f, ChangedBy = 0.15f, PlantSunk = 0.12f, SteepBeside = 0.6f;
     const int TopsFrom = 1;
 
     readonly DoorRock rock;
     readonly float[] heights;
-    readonly bool[] hole;
+    readonly bool[] hole, tucked;
     readonly DoorChunks chunks;
     readonly int n;
     readonly float step, half;
@@ -41,7 +41,7 @@ public sealed class DoorCliffs : IBrokenRock
                     some.Add(k);
                 }
         }
-        Tuck(Rocky, heights, n, step, half);
+        tucked = Tuck(Rocky, heights, n, step, half);
         hole = Holes();
         ledges = new Lazy<Dictionary<(int, int), List<Vector3>>>(() =>
         {
@@ -84,7 +84,20 @@ public sealed class DoorCliffs : IBrokenRock
         return all;
     }
 
-    public static void Tuck(Func<float, float, bool> under, float[] heights, int n, float step, float half)
+    public bool AmongRock(int k)
+    {
+        if (tucked[k]) return true;
+        int i = k % n, j = k / n;
+        for (int c = 0; c < 9; c++)
+        {
+            int a = i + c % 3 - 1, b = j + c / 3 - 1;
+            if (a < 0 || b < 0 || a >= n || b >= n || !tucked[b * n + a]) continue;
+            if (Mathf.Abs(heights[b * n + a] - heights[k]) > SteepBeside * step) return true;
+        }
+        return false;
+    }
+
+    public static bool[] Tuck(Func<float, float, bool> under, float[] heights, int n, float step, float half)
     {
         var rocky = new bool[n * n];
         for (int k = 0; k < rocky.Length; k++) rocky[k] = under(k % n * step - half, k / n * step - half);
@@ -100,6 +113,7 @@ public sealed class DoorCliffs : IBrokenRock
             }
             if (least < float.MaxValue) heights[k] = Mathf.Min(was[k], least) - Tucked;
         }
+        return rocky;
     }
 
     public RockChunks Chunks => chunks;

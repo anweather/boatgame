@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The murmurs of people talking as the ears have them (#1567, HumMade): each line made on a worker, then played from the speaker's mouth wherever it goes, full at arm's length and gone at fourteen metres, dulled and quieter when something solid stands between; a person's next line cuts off their last, softly.
+// The murmurs of people talking as the ears have them (#1567, HumMade): each line made on a worker, then played from the speaker's mouth wherever it goes, full within three metres, so that it carries over the surf by the fire, and gone at fourteen, dulled and quieter when something solid stands between; a person's next line cuts off their last, softly.
 public sealed class HumsHeard : MonoBehaviour, Hums.IAnswer
 {
-    public const float Near = 1.2f, Far = 14f, Volume = 0.8f, Eases = 0.08f, Looks = 0.25f, Open = 9000f, Behind = 750f, BehindLoud = 0.5f;
+    public const float Near = 3f, Far = 14f, Volume = 0.8f, Eases = 0.08f, Looks = 0.25f, Open = 9000f, Behind = 750f, BehindLoud = 0.5f;
 
     sealed class Playing
     {
