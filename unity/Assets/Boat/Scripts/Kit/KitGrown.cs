@@ -123,6 +123,23 @@ public sealed class Grown
             }
     }
 
+    public void Facet(Vector3 a, Vector3 b, Vector3 c, string look)
+    {
+        a = at + turn * a;
+        b = at + turn * b;
+        c = at + turn * c;
+        var n = Vector3.Cross(b - a, c - a);
+        if (n.sqrMagnitude < 1e-10f) return;
+        n = n.normalized;
+        var g = Of(look);
+        foreach (var p in new[] { a, b, c })
+        {
+            g.triangles.Add(g.vertices.Count);
+            g.vertices.Add(p);
+            g.normals.Add(n);
+        }
+    }
+
     public void Leaf(int across, int along, Func<int, int, Vector3> point, string look, string under = null)
     {
         Sheet(across, along, point, (_, _) => look);

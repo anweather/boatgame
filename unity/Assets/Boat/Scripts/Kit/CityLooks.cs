@@ -80,8 +80,9 @@ public static class CityLooks
     public const string Thatch = "kit.thatch", Pole = "kit.pole", Log = "kit.log", Mat = "kit.mat", Plait = "kit.plait", OldPlait = "kit.oldplait", Rubble = "kit.rubble", Net = "kit.net", Damp = "kit.damp", Mossed = "kit.mossed", Dulled = "kit.dulled", Spattered = "kit.splash", Slate = "kit.slate", Turf = "kit.turf", Limewash = "kit.limewash", OldLimewash = "kit.oldlimewash", Cob = "kit.cob", OldThatch = "kit.oldthatch", OldLog = "kit.oldlog", Ember = "kit.ember", EarthFloor = "kit.earthfloor", Lining = "kit.lining", OldPlank = "kit.oldplank", Soot = "kit.soot", Linen = "kit.linen", Madder = "kit.madder", Woad = "kit.woad", Smoked = "kit.smoked", Stockfish = "kit.stockfish";
     public const string RedBoard = "kit.redboard", OchreBoard = "kit.ochreboard", WhiteBoard = "kit.whiteboard";
     public const string CapSkin = "kit.capskin", CapCrown = "kit.capcrown", CapRim = "kit.caprim", CapGill = "kit.capgill", CapFoot = "kit.capfoot", MilkPool = "kit.milkpool", CapBrown = "kit.capbrown";
+    public const string CliffStreak = "kit.cliffstreak", CliffBare = "kit.cliffbare", CliffDeep = "kit.cliffdeep", CliffTurf = "kit.cliffturf", CliffWorn = "kit.cliffworn", Yolk = "kit.yolk", Flame = "kit.flame", OilPane = "kit.oilpane";
     public const string Missing = "kit.missing";
-    public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Plait, OldPlait, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining, OldPlank, Soot, Linen, Madder, Woad, Smoked, Stockfish, RedBoard, OchreBoard, WhiteBoard, CapSkin, CapCrown, CapRim, CapGill, CapFoot, MilkPool, CapBrown };
+    public static readonly string[] Shared = { Opening, Rope, Cloth, SailLook, WornPlank, Tarred, FreshPlank, Stone, Thatch, Pole, Log, Mat, Plait, OldPlait, Rubble, Net, Damp, Mossed, Dulled, Spattered, Slate, Turf, Limewash, OldLimewash, Cob, OldThatch, OldLog, Ember, EarthFloor, Lining, OldPlank, Soot, Linen, Madder, Woad, Smoked, Stockfish, RedBoard, OchreBoard, WhiteBoard, CapSkin, CapCrown, CapRim, CapGill, CapFoot, MilkPool, CapBrown, CliffStreak, CliffBare, CliffDeep, CliffTurf, CliffWorn, Yolk, Flame, OilPane };
 
     static readonly Dictionary<string, (KitLook paint, TintRatio layer)> shared = new()
     {
@@ -132,6 +133,14 @@ public static class CityLooks
         { CapFoot, (KitLook.Earth, T(1.06, 1.04, 1.12)) },
         { CapBrown, (KitLook.Shell, T(0.58, 0.41, 0.29)) },
         { MilkPool, (KitLook.Resin, T(0.8, 1.44, 7.4)) },
+        { CliffStreak, (KitLook.Stone, T(1.98, 1.96, 1.86)) },
+        { CliffBare, (KitLook.Stone, T(1.3, 1.24, 1.14)) },
+        { CliffDeep, (KitLook.Stone, T(0.98, 0.95, 0.92)) },
+        { CliffTurf, (KitLook.Thatch, T(0.6, 0.7, 0.5)) },
+        { CliffWorn, (KitLook.Stone, T(1.62, 1.5, 1.3)) },
+        { Yolk, (KitLook.Cloth, T(1.02, 0.7, 0.2)) },
+        { Flame, (KitLook.Cloth, T(1.08, 0.86, 0.5)) },
+        { OilPane, (KitLook.Cloth, T(0.98, 0.74, 0.42)) },
     };
 
     public static KitLook SharedPaint(string id) => shared[id].paint;
