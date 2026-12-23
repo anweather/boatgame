@@ -647,7 +647,7 @@ public sealed class TownWalked
             if (out_.magnitude < 0.5f || panes.Any(q => Vector3.Distance(q.at, p) < q.round + 0.25f)) return;
             Vector3 from = s.World(p), way = s.World(p + out_.normalized) - from;
             if (rays.Hits(from + way * 0.02f, from + way * 1.5f).Any(h => h.source == s.building)) return;
-            float wall = rays.Hits(from - way * 0.03f, from - way * 0.8f).Where(h => h.source == s.building && !s.Look(h.triangle).EndsWith(KitMesh.Indoors)).Select(h => h.far).DefaultIfEmpty(0f).Min();
+            float wall = rays.Hits(from - way * 0.03f, from - way * 0.8f).Where(h => h.source == s.building && !s.Look(h.triangle).EndsWith(KitMesh.Indoors) && !s.Look(h.triangle).Contains("flame")).Select(h => h.far).DefaultIfEmpty(0f).Min();
             if (wall < 0.05f) return;
             said.TryGetValue(what, out var o);
             said[what] = (o.n + 1, from);

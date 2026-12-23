@@ -27,15 +27,33 @@ public sealed class PlaceKit
 public readonly struct PlaceGlow
 {
     public readonly string look;
-    public readonly float share, lights;
+    public readonly float share, lights, ball, body;
     public readonly bool burns;
 
-    public PlaceGlow(string look, float share, float lights = 1.4f, bool burns = false)
+    public PlaceGlow(string look, float share, float lights = 1.4f, bool burns = false, float ball = 0.62f, float body = 1f)
     {
+        this.body = body;
+        this.ball = ball;
         this.look = look;
         this.share = share;
         this.lights = lights;
         this.burns = burns;
+    }
+}
+
+public readonly struct PlaceColumn
+{
+    public readonly Vector3 at;
+    public readonly float reach, rise, lean, pale, fire;
+
+    public PlaceColumn(Vector3 at, float reach, float rise, float lean, float pale, float fire)
+    {
+        this.at = at;
+        this.reach = reach;
+        this.rise = rise;
+        this.lean = lean;
+        this.pale = pale;
+        this.fire = fire;
     }
 }
 
@@ -49,6 +67,8 @@ public sealed class MadePlace
     public PlaceGlow[] glows = Array.Empty<PlaceGlow>();
     public Func<SettlementBuilding, float, (Vector3 corner, Quaternion turn)> stands = (h, _) => Upright(h);
     public Func<IEnumerable<(string name, Vector2[] line, float half)>> ways;
+    public PlaceColumn? column;
+    public float groundFine = 120f;
     public Func<float, float> swell;
     public Func<Vector2, float> shut;
     public Func<float, IReadOnlyList<Vector3>, PlaceMoment> alive;
@@ -92,6 +112,7 @@ public static class PlaceList
         HulkLandingGround.Places,
         GiantLandingGround.Places,
         RookeryLandingDrawn.Places,
+        ConeLanding.Places,
     }.SelectMany(p => p).ToArray();
 
     static readonly Dictionary<string, MadePlace> byKey = All.ToDictionary(p => p.key);

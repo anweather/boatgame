@@ -85,6 +85,7 @@ public sealed class Scene : IScene
     public IEnumerable<Plain> Plains => plain.Values;
 
     public float WaterLevel => ground.Water;
+    public PlaceColumn? Column => place.column;
 
     public readonly List<(KitStorey room, Func<Vector3, Vector3> world, Quaternion turn, int building)> storeys = new();
     readonly List<(KitRecipe recipe, SettlementBuilding h, Vector3 corner, Quaternion turn)> made = new();
@@ -288,6 +289,9 @@ public sealed class Scene : IScene
     }
 
     public const string OwnFlame = "kit.homeflame";
+    const float LeastSeen = 0.00085f, UsualBall = 0.62f;
+
+    float Balls(string look) => place.glows.Where(g => look.StartsWith(g.look)).Select(g => g.ball).DefaultIfEmpty(UsualBall).First();
 
     void Glows(Vector2 eye, float reach)
     {
@@ -302,7 +306,11 @@ public sealed class Scene : IScene
                 if (!float.IsNaN(mirror)) at.x = mirror - at.x;
                 at = corner + turn * at;
                 if (Vector2.Distance(eye, new Vector2(at.x, at.z)) > reach) continue;
-                if (g.shape != SolidShape.Box) Ball(lamps, at, g.size * 0.62f, 8);
+                if (g.shape != SolidShape.Box)
+                {
+                    float round = Balls(g.look);
+                    if (round > 0f) Ball(lamps, at, Vector3.Max(g.size * round, Vector3.one * (Vector2.Distance(eye, new Vector2(at.x, at.z)) * LeastSeen)), 8);
+                }
                 else if (Mathf.Min(g.size.x, g.size.z) < PaneThick)
                 {
                     Vector3 up = Vector3.up * (g.size.y * 0.5f), side = turn * (g.size.x > g.size.z ? Vector3.right * (g.size.x * 0.5f) : Vector3.forward * (g.size.z * 0.5f)), n = Vector3.Cross(side, up).normalized;
@@ -354,7 +362,8 @@ public sealed class Scene : IScene
 
     void Ground(Vector2 eye, Vector2 way, int upTo)
     {
-        var rings = new (float from, float to, float step, float under, int size)[] { (0f, 11f, 0.12f, 0f, 1024), (10.8f, 34f, 0.35f, 0.01f, 1280), (33f, 120f, 1f, 0.03f, 1024), (118f, 420f, 2f, 0.1f, 1024), (416f, 1500f, 8f, 0.4f, 512) };
+        float fine = place.groundFine, middle = Mathf.Max(420f, 2.2f * fine);
+        var rings = new (float from, float to, float step, float under, int size)[] { (0f, 11f, 0.12f, 0f, 1024), (10.8f, 34f, 0.35f, 0.01f, 1280), (33f, fine, 1f, 0.03f, 1024), (fine - 2f, middle, 2f, 0.1f, 1024), (middle - 4f, 1500f, 8f, 0.4f, 512) };
         _ = ground.Height(eye.x, eye.y);
         _ = TestGrounds.LookAt(ground, eye.x, eye.y);
         for (int ring = 0; ring < upTo; ring++)

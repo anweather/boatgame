@@ -21,7 +21,13 @@ public static class TownWalkMaker
     public static IEnumerable<(Vector3 at, float round, Vector3 from, bool outside)> Windows(KitRecipe r)
     {
         foreach (var s in r.storeys)
-            foreach (var (at, size, look) in s.windows) yield return (at, look == null ? OpenWindow : size, (s.lo + s.hi) * 0.5f, !s.Holds(new Vector3(at.x, s.lo.y, at.z)));
+            foreach (var (at, size, look) in s.windows) yield return (at, look == null ? OpenWindow : size, s.faces ? Inward(s, at) : (s.lo + s.hi) * 0.5f, !s.Holds(new Vector3(at.x, s.lo.y, at.z)));
+    }
+
+    static Vector3 Inward(KitStorey s, Vector3 at)
+    {
+        var quarter = (s.hi - s.lo) * 0.25f;
+        return new Vector3(Mathf.Clamp(at.x, s.lo.x + quarter.x, s.hi.x - quarter.x), (s.lo.y + s.hi.y) * 0.5f, Mathf.Clamp(at.z, s.lo.z + quarter.z, s.hi.z - quarter.z));
     }
 
     public static IEnumerable<(string name, Vector2[] line, float half)> Ways(SettlementPlan plan) => PlaceList.Find(plan.key).Ways;

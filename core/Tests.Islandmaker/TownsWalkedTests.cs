@@ -20,6 +20,9 @@ public class TownsWalkedTests
     public void APersonWalksAllOfTheStiltCity() => Walked(StiltQuarter.Key, 55);
 
     [Test]
+    public void APersonWalksAllOfTheTownOnTheCone() => Walked(ConeLanding.Key, 46);
+
+    [Test]
     public void APersonWalksAllOfTheFjordTown() => Walked(FjordTown.Key, 111, "cottage 8", "the south house's store");
 
     [Test]
