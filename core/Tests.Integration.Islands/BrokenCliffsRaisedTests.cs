@@ -4,12 +4,13 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
-// Islands raised with their cliffs broken (#1660, -broken-cliffs) as the game makes them, all but the drawing: the hole left out of the ground near and far, what grows and lies there on the new top, the birds on the new ledges, the far island's outline where the near skin's is, and nothing of it with the switch off.
+// Islands raised with their cliffs broken (#1660, -broken-cliffs) as the game makes them, all but the drawing: the hole left out of the ground near and far, what grows and lies there on the new top, the birds on the new ledges, the far island's outline no farther from the near skin's than it is from today's cliffs, and nothing of it with the switch off.
 [NonParallelizable, Property("Alone", "turns the broken cliffs on for every island made while it runs, and puts its own islands' world in place")]
 public class BrokenCliffsRaisedTests
 {
     static readonly Dictionary<string, RaisedIsland> raised = new();
     IslandWorld before;
+    System.Action asWere;
 
     static string Folder()
     {
@@ -24,7 +25,10 @@ public class BrokenCliffsRaisedTests
     [OneTimeSetUp]
     public void On()
     {
+        var (works, ground, areas, fine, reach) = (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf, IslandPlan.VillageWorksDrawnFine, IslandPlan.VillageReachOf);
+        asWere = () => (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf, IslandPlan.VillageWorksDrawnFine, IslandPlan.VillageReachOf) = (works, ground, areas, fine, reach);
         before = IslandWorld.Use(new IslandWorld(new IslandOptions(homeGrown: true)));
+        HomeVillageLaid.Fill();
         CliffsAnswered.Fill();
         BrokenCliffsStep.Folder = Folder();
         BrokenCliffsStep.On = true;
@@ -37,6 +41,7 @@ public class BrokenCliffsRaisedTests
         BrokenCliffsStep.Folder = null;
         CliffsHanded.AnsweredBy(null);
         IslandWorld.Use(before);
+        asWere();
         raised.Clear();
     }
 
@@ -80,9 +85,50 @@ public class BrokenCliffsRaisedTests
         }
         for (int t = 0; t < ground.tris.Length; t += 3) Assert.IsFalse(InHole(island.verts[ground.tris[t]], island.verts[ground.tris[t + 1]], island.verts[ground.tris[t + 2]]));
         for (int t = 0; t < ground.farTris.Length; t += 3) Assert.IsFalse(InHole(ground.farVerts[ground.farTris[t]], ground.farVerts[ground.farTris[t + 1]], ground.farVerts[ground.farTris[t + 2]]));
+        int both = 0;
+        if (island.fine != null)
+            for (int j = 0; j < island.n - 1; j++)
+                for (int i = 0; i < island.n - 1; i++)
+                    if (island.fine.Holds(i, j) && cliffs.hole[j * (island.n - 1) + i]) both++;
+        Assert.Zero(both, "squares taken by the village's fine ground and by the broken rock");
         Assert.AreEqual(ground.farVerts.Length, ground.farNormals.Length);
         Assert.AreEqual(ground.farVerts.Length, ground.farColors.Length);
         if (island.plan.made != null) Assert.AreEqual(ground.farVerts.Length, ground.farLooks.Length);
+    }
+
+    [TestCase("home")]
+    [TestCase(Jungle)]
+    public void EveryFaceSeenFromTheSeaLiesInAChunk(string which)
+    {
+        var island = Raised(which);
+        var g = island.Of<BrokenCliffsStep.Made>();
+        var seen = new BrokenCliffs.Seen();
+        int met = 0;
+        float half = island.plan.half;
+        for (int k = 0; k < 4000; k++)
+        {
+            float a = Seeded.Unit(k, 1, 16602) * Mathf.PI * 2f, side = (Seeded.Unit(k, 2, 16602) - 0.5f) * half, up = Seeded.Unit(k, 3, 16602) * 60f + 1f;
+            var way = new Vector3(-Mathf.Cos(a), 0f, -Mathf.Sin(a));
+            var at = new Vector3(-way.x * half - way.z * side, up, -way.z * half + way.x * side);
+            float far = 0f;
+            bool rock = false;
+            for (; far < 2f * half && !rock; far += 0.5f)
+            {
+                var p = at + way * far;
+                rock = Mathf.Abs(p.x) < half && Mathf.Abs(p.z) < half && p.y < g.cliffs.Ground(p.x, p.z) && g.cliffs.At(p, seen, out _) != RockSide.Air;
+            }
+            var hit = at + way * (far - 0.5f);
+            if (!rock || !g.cliffs.InHole(hit.x, hit.z)) continue;
+            met++;
+            for (int level = 0; level < CliffKey.Levels; level++)
+            {
+                float size = BrokenSkin.Size(CliffKey.CellOf(level));
+                var key = new CliffKey(level, Mathf.FloorToInt(hit.x / size), Mathf.FloorToInt(hit.y / size), Mathf.FloorToInt(hit.z / size));
+                Assert.IsTrue(g.stream.Listed(key), $"rock at {hit} under ground {g.cliffs.Ground(hit.x, hit.z):0} m up lies in no {key.Cell} m chunk");
+            }
+        }
+        TestContext.Out.WriteLine($"{which}: {met} faces met from the sea");
+        Assert.Greater(met, 200);
     }
 
     [TestCase("home")]
@@ -136,6 +182,141 @@ public class BrokenCliffsRaisedTests
         TestContext.Out.WriteLine($"{colonies.Count} colonies, {sitting} birds sitting, {ledges} on broken rock");
         Assert.Greater(sitting, 0);
     }
+
+    const int Columns = 1400;
+    const float Wide = 1.05f, PixelAt1080 = 0.00097f;
+
+    static float[] Outline(Vector3 eye, Vector3 middle, IEnumerable<(Vector3 a, Vector3 b)> edges)
+    {
+        var top = new float[Columns];
+        for (int k = 0; k < Columns; k++) top[k] = float.MinValue;
+        Vector3 ahead = new Vector3(middle.x - eye.x, 0f, middle.z - eye.z).normalized, right = new(ahead.z, 0f, -ahead.x);
+        (float u, float v) Seen(Vector3 p)
+        {
+            var d = p - eye;
+            float z = Mathf.Max(1f, Vector3.Dot(d, ahead));
+            return ((Vector3.Dot(d, right) / z / Wide + 0.5f) * Columns, d.y / z);
+        }
+        foreach (var (a, b) in edges)
+        {
+            var (u0, v0) = Seen(a);
+            var (u1, v1) = Seen(b);
+            if (u0 > u1) (u0, v0, u1, v1) = (u1, v1, u0, v0);
+            for (int k = Mathf.Max(0, Mathf.CeilToInt(u0)); k <= Mathf.Min(Columns - 1, Mathf.FloorToInt(u1)); k++)
+                top[k] = Mathf.Max(top[k], u1 - u0 < 1e-4f ? Mathf.Max(v0, v1) : Mathf.Lerp(v0, v1, (k - u0) / (u1 - u0)));
+        }
+        return top;
+    }
+
+    static IEnumerable<(Vector3, Vector3)> Edges(IReadOnlyList<Vector3> at, IReadOnlyList<int> tris)
+    {
+        for (int t = 0; t < tris.Count; t += 3)
+        {
+            yield return (at[tris[t]], at[tris[t + 1]]);
+            yield return (at[tris[t + 1]], at[tris[t + 2]]);
+            yield return (at[tris[t + 2]], at[tris[t]]);
+        }
+    }
+
+    static (float mean, float most20th) Apart(float[] a, float[] b)
+    {
+        var all = new List<float>();
+        for (int k = 0; k < a.Length; k++)
+            if (a[k] > 0.002f || b[k] > 0.002f) all.Add(Mathf.Abs(Mathf.Max(0f, a[k]) - Mathf.Max(0f, b[k])) / PixelAt1080);
+        all.Sort();
+        return all.Count == 0 ? (0f, 0f) : (all.Average(), all[all.Count * 19 / 20]);
+    }
+
+    [TestCase(Jungle)]
+    public void TheIslandKeepsItsOutlineFromOneToTwelveKilometres(string which)
+    {
+        var island = Raised(which);
+        var g = island.Of<BrokenCliffsStep.Made>();
+        var ground = island.Of<GroundStep.Made>();
+        PlanFacesFilled.Fill();
+        var seen = new IslandSeen(island.plan);
+        ForestFar.Shape Far() => ForestFar.Lay(seen, IslandFar.StepFor(seen), new List<ForestFar.Top>(), (p, local, up, top, rock, ashore, level) => default, IslandFar.DryFrom);
+        var far = Far();
+        var near = new List<(Vector3, Vector3)>(Edges(ground.farVerts, ground.farTris));
+        foreach (var c in g.coarse)
+        {
+            near.AddRange(Edges(c.rock.corners.Select(x => x.at).ToArray(), c.rock.tris.Select(t => (int)t).ToArray()));
+            if (c.Turfed) near.AddRange(Edges((c.turf?.Select(x => x.position) ?? c.madeTurf.Select(x => x.position)).ToArray(), c.turfTris.Select(t => (int)t).ToArray()));
+        }
+        var middling = new List<(Vector3, Vector3)>(Edges(ground.farVerts, ground.farTris));
+        foreach (var c in g.middle)
+        {
+            middling.AddRange(Edges(c.rock.corners.Select(x => x.at).ToArray(), c.rock.tris.Select(t => (int)t).ToArray()));
+            if (c.Turfed) middling.AddRange(Edges((c.turf?.Select(x => x.position) ?? c.madeTurf.Select(x => x.position)).ToArray(), c.turfTris.Select(t => (int)t).ToArray()));
+        }
+        var old = Edges(island.verts, GroundTiles.Grid(island.n, island.n)).ToList();
+        foreach (float away in new[] { 1000f, 2000f, 2500f, 4000f, 8000f, 12000f })
+        {
+            float handed = 0f, handed20 = 0f, today = 0f, today20 = 0f, finer = 0f, finer20 = 0f;
+            for (int w = 0; w < 6; w++)
+            {
+                var eye = new Vector3(Mathf.Cos(w * 1.0472f) * away, 3f, Mathf.Sin(w * 1.0472f) * away);
+                float[] skin = Outline(eye, Vector3.zero, near), shape = Outline(eye, Vector3.zero, Edges(far.verts, far.tris)), was = Outline(eye, Vector3.zero, old), fine = Outline(eye, Vector3.zero, middling);
+                (float mean, float most) = Apart(skin, shape);
+                (handed, handed20) = (Mathf.Max(handed, mean), Mathf.Max(handed20, most));
+                (mean, most) = Apart(was, shape);
+                (today, today20) = (Mathf.Max(today, mean), Mathf.Max(today20, most));
+                (mean, most) = Apart(skin, fine);
+                (finer, finer20) = (Mathf.Max(finer, mean), Mathf.Max(finer20, most));
+            }
+            TestContext.Out.WriteLine($"{away / 1000f:0.0} km: the far shape and the near skin {handed:0.00} pixels apart on average, {handed20:0.0} at the worst twentieth (today's cliffs {today:0.00} and {today20:0.0}); the 4 m skin and the 2 m {finer:0.00} and {finer20:0.0}");
+            if (away < 2000f) continue;
+            Assert.Less(handed, today + 0.5f, $"at {away} m");
+            Assert.Less(handed20, today20 + 1.5f, $"at {away} m");
+        }
+    }
+
+    [TestCase(Jungle)]
+    public void AWalkAlongTheFootAsksOnePieceOfWorkAFrame(string which)
+    {
+        var island = Raised(which);
+        var g = island.Of<BrokenCliffsStep.Made>();
+        var stream = new CliffStream(g.cliffs);
+        foreach (var key in stream.Coarsest) stream.Standing(key);
+        foreach (var key in stream.Feet) stream.Standing(key);
+        var middle = stream.Feet.OrderByDescending(k => k.y).First().Middle;
+        List<CliffKey> on = new(), off = new();
+        var making = new Queue<(int ready, CliffKey key)>();
+        var baking = new Queue<(int ready, CliffKey key)>();
+        var bytes = new Dictionary<CliffKey, int>();
+        int frames = 60 * 60, idle = 0, held = 0;
+        long most = 0;
+        for (int f = 0; f < frames; f++)
+        {
+            var eye = middle + new Vector3(Mathf.Sin(f * 0.0009f) * 120f, 0f, f * 0.07f - 120f);
+            eye.y = Mathf.Max(0f, g.cliffs.TopAt(eye.x, eye.z)) + 1.7f;
+            stream.Look(eye);
+            while (stream.Asks(out var key)) making.Enqueue((f + 6, key));
+            var job = stream.Next();
+            if (job.work == CliffWork.Nothing) idle++;
+            else stream.Did(job, on, off);
+            if (job.work == CliffWork.Lay) baking.Enqueue((f + 2, job.key));
+            while (baking.Count > 0 && baking.Peek().ready <= f) stream.Baked(baking.Dequeue().key);
+            while (making.Count > 0 && making.Peek().ready <= f)
+            {
+                var key = making.Dequeue().key;
+                if (!bytes.ContainsKey(key)) bytes[key] = 0;
+                stream.Made(key, false);
+            }
+            held = Mathf.Max(held, stream.Held - stream.Coarsest.Count - stream.Feet.Count);
+        }
+        var some = bytes.Keys.Where((_, k) => k % 6 == 0).ToList();
+        var made = new BrokenCliffsStep.Handed[some.Count];
+        LowWork.For(0, some.Count, k => made[k] = BrokenCliffsStep.Work(island.plan, g.cliffs, g.open, some[k]));
+        most = made.Max(m => (long)m.Bytes);
+        double each = made.Average(m => (double)m.Bytes);
+        TestContext.Out.WriteLine($"a minute's walk, {frames * 0.07f:0} m: {bytes.Count} chunks made, {frames - idle} of {frames} frames with a piece of work, {held} chunks held at most ({held * each / 1e6:0.0} MB); a chunk {each / 1024:0} KB, the most {most / 1024} KB; the most made with the island {g.coarse.Concat(g.middle).Max(p => p.Bytes) / 1024} KB");
+        Assert.Less(most, MostBytesAFrame);
+        Assert.Less(g.coarse.Concat(g.middle).Max(p => p.Bytes), 2 * MostBytesAFrame);
+        Assert.Greater(idle, frames / 4);
+    }
+
+    const int MostBytesAFrame = 320 * 1024;
 
     [Test]
     public void NothingOfItWithTheSwitchOff()

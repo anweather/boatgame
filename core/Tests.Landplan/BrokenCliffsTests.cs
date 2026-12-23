@@ -68,7 +68,7 @@ public sealed class BrokenCliffsTests
         Assert.That(all, Is.EqualTo(KeptDigest), "made otherwise than on the machine the digest was taken on");
     }
 
-    const long KeptDigest = 4921281498976297927;
+    const long KeptDigest = 6686215354442703829;
 
     [Test]
     public void ChunksJoinWithNoGap()

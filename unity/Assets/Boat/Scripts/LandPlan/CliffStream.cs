@@ -1,5 +1,4 @@
 // Which chunks of an island's broken cliffs are drawn and which are stood on, from where the eye is (#1660), as plain sums. The 4 m skin (drawn) and the 2 m skin (drawn and solid) are made with the island and kept; 1 m and 0.5 m are asked for near the eye, made on a worker, raised a step a frame and given back when the eye has gone. Every place is drawn by one chunk and solid in one chunk at any moment: a chunk gives way only once all the finer ones it holds stand, and comes back before they go. Next says the one piece of work the main thread does this frame (hand a chunk to the graphics card, hand its solid to the physics to be baked on a worker, take the baked solid up, change which are drawn or solid, give one back), so what a frame costs is counted here, not hoped for.
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -99,10 +98,12 @@ public sealed class CliffStream
         foreach (var key in coarsest)
         {
             Drawn(key, eye);
-            if (key.Away(eye) < SolidTill) Each(key, k => Solid(k, eye));
+            if (key.Away(eye) >= SolidTill) continue;
+            for (int k = 0; k < 8; k++)
+                if (Listed(key.Finer(k))) Solid(key.Finer(k), eye);
         }
-        parted.RemoveWhere(k => Of(k).stood);
-        foreach (var key in parted) if (key.Coarser.Away(eye) >= SolidTill) Solid(key, eye);
+        foreach (var key in parted)
+            if (key.Coarser.Away(eye) >= SolidTill) Solid(key, eye);
         gone.Clear();
         foreach (var (key, c) in all)
             if (!Kept(key.level) && !c.wanted && !c.shown && !c.stood && c.made && c.laid == c.baked) gone.Add(key);
@@ -119,15 +120,6 @@ public sealed class CliffStream
         for (int k = 0; k < 7; k++)
             if (Listed(key.Finer(k))) return key.Finer(k);
         return key.Finer(7);
-    }
-
-    void Each(CliffKey key, Action<CliffKey> does)
-    {
-        for (int k = 0; k < 8; k++)
-        {
-            var finer = key.Finer(k);
-            if (Listed(finer)) does(finer);
-        }
     }
 
     void Drawn(CliffKey key, Vector3 eye)
@@ -147,7 +139,8 @@ public sealed class CliffStream
         if (Splits(key, away, true))
         {
             if (mine != null) mine.wanted = true;
-            Each(key, k => Drawn(k, eye));
+            for (int k = 0; k < 8; k++)
+                if (Listed(key.Finer(k))) Drawn(key.Finer(k), eye);
             return;
         }
         if (Ready(key, eye)) jobs.Add(new CliffJob(CliffWork.Show, key));
@@ -274,11 +267,13 @@ public sealed class CliffStream
         {
             over.shown = false;
             off.Add(key.Coarser);
-            Each(key.Coarser, k =>
+            for (int k = 0; k < 8; k++)
             {
-                Of(k).shown = true;
-                on.Add(k);
-            });
+                var beside = key.Coarser.Finer(k);
+                if (!Listed(beside)) continue;
+                Of(beside).shown = true;
+                on.Add(beside);
+            }
             return;
         }
         Of(key).shown = true;
@@ -308,6 +303,7 @@ public sealed class CliffStream
         var over = finer ? key.Coarser : key;
         Of(over).stood = !finer;
         if (finer) parted.Add(over);
+        else parted.Remove(over);
         (finer ? off : on).Add(over);
         for (int k = 0; k < 8; k++)
         {

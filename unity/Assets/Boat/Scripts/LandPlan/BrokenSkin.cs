@@ -36,15 +36,15 @@ public sealed class BrokenSkin
         float size = Size(cell);
         var spans = new SortedDictionary<(int x, int z), (float lo, float hi)>();
         int q = of.n - 1;
+        var low = LowestBeside(of);
         for (int k = 0; k < q * q; k++)
         {
             if (!of.hole[k]) continue;
             int i = k % q, j = k / q;
-            float lo = float.MaxValue, hi = float.MinValue;
+            float lo = low[j * of.n + i], hi = float.MinValue;
             for (int c = 0; c < 4; c++)
             {
                 int o = (j + c / 2) * of.n + i + c % 2;
-                lo = Mathf.Min(lo, of.heights[o]);
                 hi = Mathf.Max(hi, Mathf.Max(of.heights[o], of.heap[o]));
             }
             int x0 = Mathf.FloorToInt((i * of.step - of.half - cell) / size), x1 = Mathf.FloorToInt(((i + 1) * of.step - of.half + cell) / size), z0 = Mathf.FloorToInt((j * of.step - of.half - cell) / size), z1 = Mathf.FloorToInt(((j + 1) * of.step - of.half + cell) / size);
@@ -55,6 +55,28 @@ public sealed class BrokenSkin
         foreach (var s in spans)
             for (int y = Mathf.FloorToInt((s.Value.lo - BrokenCliffs.CutsTo) / size); y <= Mathf.FloorToInt((s.Value.hi + cell) / size); y++) all.Add((s.Key.x, y, s.Key.z));
         return all;
+    }
+
+    const float Undercut = BrokenCliffs.CutsTo + BrokenCliffs.Gully + 2f;
+
+    static float[] LowestBeside(BrokenCliffs of)
+    {
+        int n = of.n, around = Mathf.CeilToInt(Undercut / of.step) + 1;
+        float[] along = new float[n * n], low = new float[n * n];
+        for (int k = 0; k < low.Length; k++)
+        {
+            int i = k % n, row = k - i;
+            along[k] = of.heights[k];
+            for (int a = Mathf.Max(0, i - around); a <= Mathf.Min(n - 1, i + around); a++) along[k] = Mathf.Min(along[k], of.heights[row + a]);
+        }
+        for (int k = 0; k < low.Length; k++)
+        {
+            int i = k % n, j = k / n;
+            low[k] = along[k];
+            if (j == n - 1 || i == n - 1 || !of.hole[j * (n - 1) + i]) continue;
+            for (int b = Mathf.Max(0, j - around); b <= Mathf.Min(n - 1, j + around); b++) low[k] = Mathf.Min(low[k], along[b * n + i]);
+        }
+        return low;
     }
 
     readonly List<bool> sides = new();

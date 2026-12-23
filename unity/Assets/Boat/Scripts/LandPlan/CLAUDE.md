@@ -23,7 +23,7 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
 - **Rock that breaks** (#1661, tried and not yet in play: nothing in the game calls it): `RockKind` (a rock by its numbers), `RockTree`
   (beds and cracks as a tree of cuts, each leaf a convex block), `WornRock`, `RockFalls`, `RockBreaking`, `RockSettling`, `RockSkin`
   (the drawn skin, scars flat), `ConvexRock`, `RockClearance`, `RockNoise`; `docs/research/experiments/1661-cliffs-that-break/`.
-- **Broken cliffs** (#1660, behind `-broken-cliffs`, off; nothing in Unity draws them yet): `BrokenCliffs` (from an island's drawn
+- **Broken cliffs** (#1660, behind `-broken-cliffs`, off; raised and drawn by `../Land/Raising/BrokenCliffsStep`): `BrokenCliffs` (from an island's drawn
   grid, a set of walls and the kept rounds: the grid's `hole`, rock or air at any place, `Top`), `BrokenSkin` (the skin a chunk at a
   time at any grid, `FlatFaces` merging it), `CliffStones`, `WallPiece` and `WallSets` (`StreamingAssets/Cliffs/<rock>.walls`),
   `WallMaking` (makes a wall by the falling), `BrokenCliffsSwitch`. The height map never moves. **Gotchas:** the sums that decide rock or
@@ -31,6 +31,12 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   `core/Tests.Landplan/BrokenCliffsTests`. What is spared: `../MadeIslands/CliffsKept`. Costs:
   `dotnet run --project core/Islands -c Release -- broken-cliffs <walls> <seed:key>`; pictures and the rest:
   `docs/research/experiments/1660-cliffs-of-the-islands/`.
+- **Broken cliffs in play** (#1660): `CliffKey` (a chunk: 32 cells of 4, 2, 1 or 0.5 m, eight in one of the next coarser), `CliffStream` (which is
+  drawn and solid from where the eye is, one piece of work a frame), `CliffPiece` (a chunk as drawn: skin made light by `LightSkin`, looks,
+  curtain, stones, and `Core`, the dark inside), `CliffOpen` (how open a place lies), `CliffSolid` and `CliffFeet` (what is met; whoever is left
+  in rock lifted out), `CliffPacked`, `FarGround` (the far grid round the hole), `CliffLook` (colours), `CliffsHanded` (asks the island's rock and
+  what to spare; `../MadeIslands/CliffsAnswered` answers). `IslandPlan.Standing(xz)` is the top as broken, `Height` the height map's.
+  **Gotcha:** an undercut wall lies far below its own column's ground, so a chunk's list looks at the lowest ground within the cut's reach.
 - `IslandPlan`, `IslandSource` (the island maker's islands handed in, `IIslandSource`), `HillPath`, `IslandRocks`,
   `ForestTrees`, `BeachPlants`, `InlandPlants`: the islands and what grows and lies on them
   (`../../../../docs/islands-and-land.md`).

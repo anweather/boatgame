@@ -937,6 +937,21 @@ Pictures and what the swap needs: `docs/design/studies/island-sizes/home/README.
   no ledge moss, its moss in patches only where light reaches (`ForestRock.FallsMossOpen`). Views
   `tools/views/near/c187-cliff-look-views.txt` (C186's eight and the fall from its pool and from the sea).
 
+## Broken cliffs on every other island (#1660, behind `-broken-cliffs`)
+
+- **The step** (`Land/Raising/BrokenCliffsStep`): `GroundStep` asks it for the hole, so near ground, far ground (`FarGround`: small squares round
+  the hole, stitched to the big ones) and collider leave it out; nothing answers for the forest island (its own cliffs) or the valley isle. On the
+  worker with the island: the 4 m skin and its dark core, the 2 m skin and its solid. Raised a slice a frame (`SliceMs`), solids too (`CollideInParts`).
+- **Streaming** (`CliffStream`): drawn at 2 m within 420 m, 1 m within 130, 0.5 m within 34; solid at 1 m within 40 m, 2 m beyond, each with a
+  let-go line farther out. One piece of work a frame: a copy to the card (at most about 220 KB), a solid laid, a baked solid taken up, a change
+  over, a chunk given back. A chunk gives way only once all it holds stand, so every place is drawn once and solid once in every frame.
+- **Seams:** a curtain slants past each chunk's edge into the stone, and behind the finer skins lies the core, so a pinhole shows dark rock.
+- **Feet:** `Islands.HeightAt` and `GroundBelow` read the broken top; when a new solid takes over under the player, `CliffFeet.Freed` lifts them out of
+  it. Plants on broken ground are set on its top or left out, the old rocks there left out, grass kept off it, birds seated on ledges (`Colony.Ledge`).
+- **Look:** `Boat/Broken Cliff` (`BrokenRock.hlsl`, the Door's) in `CliffLook`'s colours; ground left on the tops is the island's own material.
+- **Far off** the island's far shape is still the height map's: within 0.1 pixel on average of as near to the new skin as to today's cliffs, 2 to 12 km.
+- Tests: `CliffStreamTests`, `CliffPieceTests`, `CliffFeetTests` (`core/Tests.Landplan`), `BrokenCliffsRaisedTests` (`core/Tests.Integration.Islands`).
+
 ## The forest island's cliffs (C184, the model; drawn in C185)
 
 - **What:** the forest island's weather shore and the rock behind its fall, cut once as the island is made by the sea,

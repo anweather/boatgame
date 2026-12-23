@@ -9,7 +9,7 @@ loads, R35); the valley isle's dress (`ValleyIsleDress`, I23: its biome, nature,
   it, to hand in as `IslandWorld.ValleyGround`), `KeepsOff(local)` (no grass, plants, trees or rocks). The mine is set to
   the isle's drawn grid (`GridStep`, 4 m), so its cut is one cell wide. Not in play yet (#1570).
 
-- **What broken cliffs leave alone** (#1660): `CliffsKept.Of` (a made island) and `OfHome`, and `RockOf(biome)`, for `../LandPlan/BrokenCliffs`.
+- **What broken cliffs leave alone** (#1660): `CliffsKept.Of` (a made island) and `OfHome`, and `RockOf(biome)`, for `../LandPlan/BrokenCliffs`; `CliffsAnswered` hands them, the rock and the colours over as the game loads.
 - **Faces:** none of its own; it fills the islands' plan's `IIslandSource` and the world's `INearestCity` (`HomeLaneFilled`).
 - **Trade ships** (#1558): `MadeIslands.TradersNear(seed, at, within, time, into)`; the ways are laid as a seed's world is.
 - **May reference:** `Boat.World`, `Boat.LandPlan`, `Boat.Paths`, `Boat.IslandMaker`.

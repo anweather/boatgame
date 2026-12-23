@@ -1,7 +1,8 @@
 # #1660: broken rock for every island's cliffs
 
 **Verdict: take it, by walls made beforehand (way A).** Every steep face of the made islands, the home island and the birds' cliff city goes from draped
-cloth to broken rock, in 2.4 to 3.4 s of one thread for the worst kilometre of cliff 60 m tall. It is behind `-broken-cliffs`, off. Nothing in Unity draws it yet.
+cloth to broken rock, in 2.4 to 3.4 s of one thread for the worst kilometre of cliff 60 m tall. It is behind `-broken-cliffs`, off. Since then it is raised, streamed and
+stood on (`unity/docs/islands-and-land.md`, "Broken cliffs on every other island"), not yet seen in Unity; `10-as-streamed.jpg` is a plain drawing of what the game would show.
 
 ![From the sea](1-from-the-sea-noon.jpg)
 
@@ -98,6 +99,5 @@ dotnet run --project core/Experiments/E1660 -c Release -- look unity/Assets/Stre
 ## The islands' own digests
 
 With the switch off nothing of this is called, and no island moves: the great cities of seeds 1 to 20 and the home islands of seeds 1 to 10 raise to the same digest
-(`RaisedTheSameTests`) at the merge this branch starts from (ff27298d) and after all of it. Those digests are **not** the ones develop keeps: merging
-`chore/T162-e-cliffs-that-break` into develop changed them before any of this was written, and seed 1's near isle with them. Six other tests fail on that branch by itself: the
-evening's rain (seeds 1 to 3), a village maker naming a ground's type, a settlement's way through a wall, the firewood's lee. Whoever merges has that to look at first.
+(`RaisedTheSameTests`) at the merge this branch starts from (ff27298d) and after all of it. Those digests were not develop's at the time: the branch carried
+the Evening Door's cleared sea and the remade home village. Both are now off unless asked for, and every island is develop's own again.

@@ -51,7 +51,7 @@ public sealed class CliffPiece
         var edge = Edge(tris, at.Length);
         for (int f = 0; f < skin.faces.Count; f++)
         {
-            if (skin.faces[f].side != RockSide.Ground) continue;
+            if (!Turf(skin.faces[f], Way(at, tris, f).normalized)) continue;
             for (int c = 0; c < 3; c++) edge[tris[3 * f + c]] = true;
         }
         var light = new LightSkin(at, tris, v => edge[v]);
@@ -61,6 +61,12 @@ public sealed class CliffPiece
         for (int k = 0; k < from.Length; k++) faces[k] = skin.faces[from[k]];
         return (some, own, faces);
     }
+
+    public const float TurfFrom = 0.7f;
+
+    static bool Turf(in StoneFace face, Vector3 way) => face.side == RockSide.Ground && way.y > TurfFrom;
+
+    static Vector3 Way(Vector3[] at, int[] tris, int f) => Vector3.Cross(at[tris[3 * f + 1]] - at[tris[3 * f]], at[tris[3 * f + 2]] - at[tris[3 * f]]);
 
     static bool[] Edge(int[] tris, int points)
     {
@@ -99,7 +105,12 @@ public sealed class CliffPiece
             piece.hi = Vector3.Max(piece.hi, p);
         }
         var ways = new Vector3[faces.Length];
-        for (int f = 0; f < faces.Length; f++) ways[f] = Vector3.Cross(at[tris[3 * f + 1]] - at[tris[3 * f]], at[tris[3 * f + 2]] - at[tris[3 * f]]);
+        var turfs = new bool[faces.Length];
+        for (int f = 0; f < faces.Length; f++)
+        {
+            ways[f] = Way(at, tris, f);
+            turfs[f] = Turf(faces[f], ways[f].normalized);
+        }
         var round = new List<int>[at.Length];
         for (int k = 0; k < tris.Length; k++) (round[tris[k]] ??= new List<int>(6)).Add(k);
         var eye = new CliffOpen.Eye();
@@ -115,7 +126,7 @@ public sealed class CliffPiece
                 int c = mine[i];
                 if (c < 0) continue;
                 int f = c / 3;
-                bool turf = faces[f].side == RockSide.Ground;
+                bool turf = turfs[f];
                 var into = parts[turf ? 1 : 0];
                 var way = ways[f];
                 var facing = way.normalized;
@@ -126,7 +137,7 @@ public sealed class CliffPiece
                     int o = mine[j];
                     if (o < 0) continue;
                     ref readonly var other = ref faces[o / 3];
-                    if ((other.side == RockSide.Ground) != turf) continue;
+                    if (turfs[o / 3] != turf) continue;
                     if (!turf && (LookOf(other, out byte t, out byte s) != fresh || t != tone || s != kind)) continue;
                     if (Vector3.Dot(ways[o / 3].normalized, facing) < Crease) continue;
                     way += ways[o / 3];
@@ -139,7 +150,7 @@ public sealed class CliffPiece
         }
         for (int f = 0; f < faces.Length; f++)
         {
-            var into = parts[faces[f].side == RockSide.Ground ? 1 : 0];
+            var into = parts[turfs[f] ? 1 : 0];
             for (int c = 0; c < 3; c++) into.tris.Add(place[3 * f + c]);
         }
         foreach (var stone in StonesOf(of, key, key.level == CliffKey.Finest)) parts[0].Lay(stone, open, eye);
@@ -153,7 +164,7 @@ public sealed class CliffPiece
             outward[b] += past;
         }
         foreach (var ((a, b), c) in edges)
-            parts[faces[c / 3].side == RockSide.Ground ? 1 : 0].Hang(of, seen, place[c], place[c - c % 3 + (c + 1) % 3], outward[a].normalized, outward[b].normalized, key.Cell);
+            parts[turfs[c / 3] ? 1 : 0].Hang(of, seen, place[c], place[c - c % 3 + (c + 1) % 3], outward[a].normalized, outward[b].normalized, key.Cell);
         foreach (var c in parts[0].corners)
         {
             piece.lo = Vector3.Min(piece.lo, c.at);

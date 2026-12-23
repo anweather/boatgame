@@ -21,7 +21,7 @@ public class FarShapes : MonoBehaviour
         public IslandSeen nextPlan;
         public Mesh mesh;
         public float highest;
-        public int drawnAt = -1, detail;
+        public int drawnAt = -1;
         public MaterialPropertyBlock left;
     }
 
@@ -420,17 +420,16 @@ public class FarShapes : MonoBehaviour
             long key = Key(p);
             if (far.TryGetValue(key, out var had))
             {
-                if (p.Detail < had.detail && had.making == null && had.next == null) had.plan = p;
-                else if (p.Detail > had.detail && had.making == null && had.next == null)
+                if (p.Detail < had.plan.Detail && had.making == null && had.next == null) had.plan = p;
+                else if (p.Detail > had.plan.Detail && had.making == null && had.next == null)
                 {
                     had.nextPlan = p;
-                    had.detail = p.Detail;
                     had.next = Packed(p, seed);
                     busy++;
                 }
                 continue;
             }
-            far[key] = new Far { plan = p, detail = p.Detail, making = Packed(p, seed) };
+            far[key] = new Far { plan = p, making = Packed(p, seed) };
             busy++;
         }
         if (Application.isPlaying) return;

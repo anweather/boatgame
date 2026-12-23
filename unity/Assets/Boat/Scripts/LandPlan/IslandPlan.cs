@@ -118,25 +118,15 @@ public sealed class IslandPlan
         set => IslandWorld.Current.SourceAlone = value;
     }
 
-    public int Detail => outline ? 0 : coarse ? 1 : Broken ? 3 : 2;
+    public int Detail => outline ? 0 : coarse ? 1 : 2;
 
     System.Func<Vector2, float> brokenTop;
 
     public bool Broken => System.Threading.Volatile.Read(ref (of ?? this).brokenTop) != null;
 
-    public void Break(System.Func<Vector2, float> topAt)
-    {
-        System.Threading.Volatile.Write(ref (of ?? this).brokenTop, topAt);
-        IslandWorld.Current.Changed();
-    }
+    public void Break(System.Func<Vector2, float> topAt) => System.Threading.Volatile.Write(ref (of ?? this).brokenTop, topAt);
 
-    public float Standing(Vector2 xz) => Standing(xz, float.NaN);
-
-    public float Standing(Vector2 xz, float ground)
-    {
-        var top = System.Threading.Volatile.Read(ref (of ?? this).brokenTop);
-        return top != null ? top(xz - centre) : float.IsNaN(ground) ? Height(xz) : ground;
-    }
+    public float Standing(Vector2 xz) => System.Threading.Volatile.Read(ref (of ?? this).brokenTop)?.Invoke(xz - centre) ?? Height(xz);
     public static Vector2 Focus
     {
         get => IslandWorld.Current.Focus;

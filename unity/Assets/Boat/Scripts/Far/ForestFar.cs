@@ -76,7 +76,7 @@ public static class ForestFar
             {
                 var xz = plan.centre + new Vector2(-half + i * step, -half + j * step);
                 int k = j * n + i;
-                ground[k] = plan.Standing(xz, plan.Shape(xz, out _, out rock[k], out ashore[k]));
+                ground[k] = plan.Shape(xz, out _, out rock[k], out ashore[k]);
                 top[k] = float.MinValue;
             }
         foreach (var t in tops)
