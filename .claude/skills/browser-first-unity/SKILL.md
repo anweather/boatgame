@@ -7,7 +7,7 @@ description: "The default way to build anything in a Unity game: write the rule 
 
 ## Why
 
-An idea is worth as much as the number of times it can be tried in an hour. In Unity a try costs an import, a domain reload, a scene and a click on Play: minutes. In a browser page that runs the game's own C# a try costs a save: about a third of a second. Nothing is written twice, because the file that was tuned is the file Unity compiles.
+An idea is worth as much as the number of times it can be tried in an hour. In Unity a try costs an import, a domain reload, a scene and a click on Play: minutes. In a browser page that runs the game's own C# a try costs a save: a third of a second. Nothing is written twice, because the file that was tuned is the file Unity compiles.
 
 So the browser is where things are found out, and Unity is where they are put together. Open the Editor when there is something in it that only the Editor can show.
 
@@ -19,28 +19,35 @@ Everything else follows from this. A rule like that runs in Unity, in a plain .N
 
 | What it is | Where it lives | Seen in |
 |---|---|---|
-| **Rule:** how something moves, decides, costs, waits, speaks | plain C#, with its numbers as named constants or a settings struct | the page, with a slider for each number |
+| **Rule:** how something moves, decides, costs, waits, speaks | plain C#, each number a named `public const` in the same file | the page, with a slider for each number |
 | **Shape:** a level, a building, a creature's body made by code | plain C# that returns vertices, triangles and colours | the page, drawn as it is |
 | **Glue:** reads input, the clock and colliders, calls the rule, moves the `Transform`, uploads the mesh | one thin `MonoBehaviour` a thing, no decision in it | Unity |
 | **Look:** final shaders, particles, post-processing, sound mix | Unity | Unity; on the page a plain stand-in |
 
+In the words of the kit (below): `Rules/` holds rules and shapes, `Play/` the glue, `page/things/` a small card for each thing that says how the page draws it.
+
 ## The loop
 
 1. **Say what one should see**, in a sentence somebody at the screen could check: "walk at a gull and it lifts off before you can touch it, and lands behind you."
-2. **Write the rule** in one plain file with a step function (`Step(state, seen, dt)`), its numbers at the top with names that say what they do.
-3. **Put it on the page** with the plainest drawing that shows it: capsules, boxes, lines on the ground. No art. If the question is about a place, draw the shape the C# makes.
-4. **Tune with the sliders** until the sentence in step 1 is true, and keep the numbers: they are written back into the C# file.
-5. **Pin it with a test**: a few hundred steps in plain .NET, and what must never happen (nobody stuck, nothing through a wall). Fast enough to run at every save.
-6. **Send the link** if somebody else should feel it. A page runs on a phone; a build does not.
+2. **Write the rule** in one plain file with a step function (`Step(state, what it sees, dt)`), its numbers at the top with names that say what they do. In the kit `node tools/new-thing.mjs Gull` lays it out with its test, component and card, already working. Two things that act on each other are two rules, each handed what it needs of the other.
+3. **Put it on the page** with the plainest drawing that shows it: capsules, boxes, and above all the thing being decided, as a line or a ring on the ground. No art. If the question is about a place, draw the shape the C# makes.
+4. **Look at it**, by eye or with `node tools/picture.mjs`, and **tune with the sliders** until the sentence in step 1 is true. Keep writes a number back into the C# file.
+5. **Pin it with a test**: a few hundred steps in plain .NET, and what must never happen (nobody stuck, nothing through a wall), then `node tools/check.mjs`.
+6. **Send the page** if somebody else should feel it: `node tools/share.mjs` makes it one file. A page runs on a phone; a build does not.
 7. **Then Unity:** the thin component, the real look, and only what the page could not tell: weight, sound, frame time, the feel of a stick.
 
 Whoever comes back to change the number a month later starts at step 4, not in the Editor.
 
 ## Starting a new Unity project
 
-If `assets/starter/` is beside this file, use it: `node assets/starter/start.mjs <folder> <GameName>` lays the whole thing out, with one small rule that already runs in all three places. Read its `README.md`, then replace the sample.
+```sh
+node <this skill>/assets/starter/start.mjs <empty folder> <GameName>
+cd <folder> && node tools/see.mjs --quiet     # in the background; without --quiet it opens a browser
+```
 
-If it is not there yet, or the project has a shape of its own, set it up by [references/setup.md](references/setup.md): folders, the stand-ins for Unity's math types, the C#-to-JavaScript step, the page with its sliders, the checks. It is an hour's work and pays for itself on the first mechanic.
+That needs Node 22 and the .NET SDK 8, no Unity. In a few seconds three small rules run on a page: a flock that flees, a crag made from a seed, a walk and a jump. Then read the new folder's `CLAUDE.md`, one page with everything a builder needs, and begin at step 1 of the loop. The samples may stay as company or be taken out: delete a thing's four files and its lines in `Rules/Places.cs` and `Play/Field.cs` (keep `Walker`, the page walks by it).
+
+If the project must have a shape of its own, [references/setup.md](references/setup.md) says what the parts are and which of them matter.
 
 Do this before the first mechanic is written, not after. Logic that begins inside a `MonoBehaviour` is moved out later at five times the price, or never.
 
@@ -50,7 +57,7 @@ Read [references/adopt.md](references/adopt.md). In short: do not convert the pr
 
 ## Keeping it so
 
-A habit nobody checks lasts two weeks. [references/enforce.md](references/enforce.md) has the checks that hold it, from cheap to thorough: the command that makes a new thing the right way (so that the right way is also the easy one), the check that a component has no rules in it, the test that every rule still runs in the browser with the same numbers, and the one number to watch. Set up the first three on day one.
+A habit nobody checks lasts two weeks. [references/enforce.md](references/enforce.md) has the checks that hold it, from cheap to thorough: the command that makes a new thing the right way (so that the right way is also the easy one), the check that a component has no rules in it, the test that every rule still runs in the browser with the same numbers, and the one number to watch. The kit comes with the first three; in a project of another shape set them up on day one.
 
 ## What a page cannot tell you
 
@@ -60,7 +67,7 @@ Say this plainly when it matters, and go to Unity for it:
 - **The final look and its cost.** Simple shaders carry over by tools (HLSL to GLSL); heavy ones run on a page too slowly to judge, and compute shaders do not exist in WebGL2.
 - **Frame time, memory, loading** of the real game. Judge those on a build.
 - **Sound in its mix, a controller in the hand, two real players.**
-- **The last bit of a sine.** Sums and roots agree to the last bit; sines and exponents come from each machine's own library. Never let two machines depend on it.
+- **The last bit of a sine.** Sums and roots agree to the last bit; sines and exponents come from each machine's own library, and agree nearly always. Never let two machines depend on it.
 
 ## What good looks like
 
@@ -76,4 +83,5 @@ Say this plainly when it matters, and go to Unity for it:
 - **A page that grows its own rules.** If the JavaScript decides anything, there are two games. The page draws and asks; the C# answers.
 - **Art on the page.** An hour spent making the stand-in pretty is an hour not spent finding out whether it is fun.
 - **A rule that reads the clock or rolls dice by itself.** Hand it `dt` and a seed: then a test, a page and two players see the same.
+- **A number set in the Inspector.** It lives in the scene and quietly beats the one in the file. A number has one home: the rule.
 - **Everything at once.** One rule on one page beats a framework. Grow the page when a second rule needs it.

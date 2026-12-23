@@ -15,7 +15,7 @@ Something that is being worked on this week, that is a rule of the game's own (m
 ## 3. Cut it out in three commits
 
 1. **Move without changing.** The sums go from the component into a plain static class or struct, called from where they were. The game plays the same. Hold it with a test that runs the old and the new on the same inputs, then delete the old.
-2. **The page.** The setup of setup.md, sections 2, 4 and 5, for this one file. Show it to whoever argues about the thing, and let them hold the slider.
+2. **The page.** Lay a game out with the kit beside the project and copy the parts over (setup.md, section 7), for this one file. Show it to whoever argues about the thing, and let them hold the slider.
 3. **What they decided**, with the numbers they kept.
 
 ## 4. Then the habit

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>__Game__</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<canvas id="field" tabindex="0" aria-label="The field one walks about in"></canvas>
+<button id="shows" aria-expanded="false" aria-controls="cards">Things</button>
+<aside id="cards"></aside>
+<p id="wrong" role="alert" hidden></p>
+<p id="keys">WASD walks, the mouse looks (click first, Esc lets go), Space jumps, Shift creeps, V looks from above</p>
+<div id="stick" hidden><i></i></div>
+<button id="above">Above</button>
+<button id="jump">Jump</button>
+<script type="module" src="main.js"></script>
+</body>
+</html>

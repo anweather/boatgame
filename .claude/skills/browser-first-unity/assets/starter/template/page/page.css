@@ -1,0 +1,37 @@
+* { box-sizing: border-box; margin: 0; }
+:root { --ink: #22302f; --paper: #fbfaf5ee; --line: #22302f22; --mark: #c4512d; font: 14px/1.4 system-ui, sans-serif; color: var(--ink); }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: #dfe7e4; }
+#field { position: fixed; inset: 0; width: 100%; height: 100%; outline: none; touch-action: none; }
+button { font: inherit; color: inherit; background: var(--paper); border: 1px solid var(--line); border-radius: 7px; padding: 4px 10px; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+button:hover { border-color: #22302f66; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+#cards { position: fixed; left: 12px; top: 12px; width: 270px; max-height: calc(100% - 60px); overflow: auto; display: grid; gap: 8px; }
+.card { background: var(--paper); border-radius: 10px; padding: 10px 12px; }
+.card h2 { font-size: 15px; display: flex; gap: 8px; align-items: center; }
+.card h2 label { margin-left: auto; font-weight: 400; font-size: 12px; }
+.card p { margin: 3px 0 7px; }
+.card.off { opacity: .6; }
+.card details { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 6px; }
+.card summary { cursor: pointer; }
+.number { display: grid; grid-template-columns: 1fr auto; font-size: 12.5px; margin-top: 7px; }
+.number output { font-variant-numeric: tabular-nums; }
+.number input { grid-column: 1 / 3; width: 100%; accent-color: var(--mark); }
+.number .may { grid-column: 1 / 3; display: none; gap: 6px; }
+.number.turned .may, .number.kept .may { display: flex; }
+.number.turned output { color: var(--mark); font-weight: 600; }
+.number.kept:not(.turned) .keep { display: none; }
+#wrong { position: fixed; right: 12px; bottom: 12px; max-width: min(640px, calc(100% - 24px)); max-height: 40%; overflow: auto; background: #7c2416; color: #fff; border-radius: 10px; padding: 10px 14px; font: 12.5px/1.5 ui-monospace, monospace; white-space: pre-wrap; z-index: 2; }
+#keys { position: fixed; left: 0; right: 0; bottom: 10px; text-align: center; pointer-events: none; opacity: .75; }
+#shows, #jump, #above, #stick { position: fixed; display: none; }
+#above { display: block; right: 12px; top: 12px; }
+#stick i { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; background: #22302f55; }
+.bare #cards, .bare #keys, .bare #above, .bare #jump, .bare #shows { display: none; }
+@media (pointer: coarse), (max-width: 700px) {
+  #keys { display: none; }
+  #shows { display: block; left: 12px; top: 12px; min-height: 40px; }
+  #above { min-height: 40px; }
+  #jump { display: block; right: 22px; bottom: 34px; width: 84px; height: 84px; border-radius: 50%; }
+  #cards { top: 62px; display: none; }
+  #cards.open { display: grid; }
+  #stick:not([hidden]) { display: block; width: 110px; height: 110px; margin: -55px; border-radius: 50%; border: 2px solid #22302f44; pointer-events: none; }
+}

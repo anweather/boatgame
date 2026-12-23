@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net$(BundledNETCoreAppTargetFrameworkVersion)</TargetFramework>
+    <AssemblyName>__Game__.Rules</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../UnityMath/*.cs" />
+    <Compile Include="../../unity/Assets/__Game__/Rules/**/*.cs" />
+  </ItemGroup>
+</Project>

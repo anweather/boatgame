@@ -1,0 +1,5 @@
+{
+    "name": "__Game__.Play",
+    "rootNamespace": "__Game__.Play",
+    "references": ["__Game__.Rules"]
+}

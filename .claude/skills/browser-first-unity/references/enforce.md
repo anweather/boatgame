@@ -1,21 +1,21 @@
 # Keeping the rules out of the components
 
-From cheap to thorough. The first three belong in a project on its first day; the rest when there is more than one person or agent building.
+From cheap to thorough. The kit has the first three (`new-thing`, `check`); the rest are to be made when there is more than one person or agent building, and are not in it.
 
 ## 1. Make the right way the easy way
 
-`node tools/new-thing.mjs GullStartle` writes four files that already work together:
+`node tools/new-thing.mjs Gull` writes four files that already work together:
 
-- `Rules/GullStartle.cs`: a settings struct with one named number, a state struct, `Step(ref state, seen, dt)`;
-- `Tests/GullStartleTests.cs`: a thousand steps and one thing that must never happen;
-- `Play/GullStartleShown.cs`: the component: reads the world, calls `Step`, moves the transform;
-- a card on the page that draws it, with its sliders.
+- `Rules/Gull.cs`: its numbers as constants, a `State`, `Make`, `Step(state, what it sees, dt)`;
+- `core/Tests/GullTests.cs`: a thousand steps and one thing that must never happen;
+- `Play/GullShown.cs`: the component: reads the world, calls `Step`, moves the transform;
+- `page/things/gull.js`: the card that draws it; its sliders come by themselves.
 
 This does more than any check. People, and agents, take the path that is laid out. Without it every new thing begins as a `MonoBehaviour`, because that is what Unity's own menu offers.
 
 ## 2. A rule may not ask Unity
 
-A check over `Rules/**/*.cs` that refuses any of: `MonoBehaviour`, `ScriptableObject`, `GameObject`, `Transform`, `Component`, `Time.`, `Physics.`, `Input.`, `Random.` (Unity's), `Resources.`, `Object.`, `UnityEditor`. A dozen lines of script, run at every commit. Say in its message what to do instead: "hand the clock in as dt".
+A check over `Rules/**/*.cs` that refuses any of: `MonoBehaviour`, `ScriptableObject`, `GameObject`, `Transform`, `Component`, `Time.`, `Physics.`, `Input.`, `Random.` (Unity's), `Resources.`, `Object.`, `UnityEditor`. A dozen lines of script (`unityIn` in the kit's `tools/lib.mjs`), run at every commit. Its message says what to do instead: "a rule has no clock: take dt as a parameter".
 
 The .NET build says most of this already, since the stand-ins have none of those types. The check's value is its message, and that it names the line before a build is run.
 
