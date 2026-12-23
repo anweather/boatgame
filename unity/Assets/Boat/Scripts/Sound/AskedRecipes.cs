@@ -69,6 +69,7 @@ public static class AskedRecipes
             float rise = Mathf.Clamp01(m.t / 0.4f), fall = m.t < 1.5f ? 1f : Noise.Decay(m.t - 1.5f, 2.2f);
             return rise * fall * (3.2f * m.a + 0.35f * (m.b - m.a)) + 0.8f * Noise.Knock(m.t - 1.2f, 48f, 1.2f);
         })),
+        ("Legend", LegendRecipes.Hush), ("Legend", LegendRecipes.Rush), ("Legend", LegendRecipes.FirstBird), ("Legend", LegendRecipes.Drip), ("Legend", LegendRecipes.Breath),
         ("Peg", new SoundRecipe("Peg: knock", 0.3f, 443u, (ref Maker m) =>
             Noise.Knock(m.t, 520f, 0.04f) + 0.5f * Noise.Knock(m.t, 830f, 0.025f) + 0.4f * m.White() * Noise.Decay(m.t, 0.003f))),
         ("Pole", new SoundRecipe("Pole: strike", 0.35f, 487u, (ref Maker m) =>

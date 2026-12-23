@@ -28,7 +28,7 @@ public sealed class DinosaurRange
         this.narrow = narrow;
         this.landings = landings;
         this.anchor = anchor;
-        this.pace = pace;
+        this.pace = pace.Evenly();
         this.hourShift = hourShift;
         this.settings = settings;
         var order = new List<(float u, int c)>();

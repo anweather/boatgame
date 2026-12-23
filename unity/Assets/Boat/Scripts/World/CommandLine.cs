@@ -111,6 +111,7 @@ public static class CommandLine
         new("-join-address", "net", "unset: no join"),
         new("-join-code", "net", "unset: no join"),
         new("-leaf-light", "world", "off: a leaf lit only on its face, black against a low sun, as before (a number after it: the strength from 0 to 1, 1 when none)", "#1122"),
+        new("-legends", "islandmaker", "off: no giant bird's shadow and no tracks that glow (on, with -made-islands and -island-plants)", "#1633"),
         new("-loose-many", "measure", "off"),
         new("-made-islands", "islandmaker", "off"),
         new("-moon-silver", "sky", "off: a moonlit night as before (a number after it: the strength from 0 to 1, 1 when none)", "#1518"),

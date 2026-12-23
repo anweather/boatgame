@@ -774,6 +774,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/IslandsKept.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/KeptGraph.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/KeptLand.cs"                              Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/LegendSwitch.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/LineBox.cs"                               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/MadeIslandsSwitch.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Nature.cs"                                Module="islandmaker" />
@@ -845,6 +846,7 @@
     <GameModuleFile Include="$(Game)Legend/HoofPrint.cs"                                  Module="legend" />
     <GameModuleFile Include="$(Game)Legend/HoofTrack.cs"                                  Module="legend" />
     <GameModuleFile Include="$(Game)Legend/LegendGround.cs"                               Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/LegendMoment.cs"                               Module="legend" />
     <GameModuleFile Include="$(Game)Legend/LegendSettings.cs"                             Module="legend" />
     <GameModuleFile Include="$(Game)Legend/LongNeckActs.cs"                               Module="legend" />
     <GameModuleFile Include="$(Game)Legend/LongNeckBody.cs"                               Module="legend" />
@@ -858,11 +860,16 @@
     <GameModuleFile Include="$(Game)Legend/RaptorBody.cs"                                 Module="legend" />
     <GameModuleFile Include="$(Game)Legend/RaptorPack.cs"                                 Module="legend" />
     <GameModuleFile Include="$(Game)Legend/RaptorPose.cs"                                 Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/RocCookie.cs"                                  Module="legend" />
     <GameModuleFile Include="$(Game)Legend/RocIsland.cs"                                  Module="legend" />
-    <GameModuleFile Include="$(Game)Legend/RocOutline.cs"                                 Module="legend" />
     <GameModuleFile Include="$(Game)Legend/RocPassing.cs"                                 Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/RocSigns.cs"                                   Module="legend" />
     <GameModuleFile Include="$(Game)Legend/Trail.cs"                                      Module="legend" />
     <GameModuleFile Include="$(Game)Legend/UnicornIsland.cs"                              Module="legend" />
+    <GameModuleFile Include="$(Game)Legend/Shown/Plain/GroundMarks.cs"                    Module="legendshown" />
+    <GameModuleFile Include="$(Game)Legend/Shown/Plain/LegendHeard.cs"                    Module="legendshown" />
+    <GameModuleFile Include="$(Game)Legend/Shown/Plain/LegendIsle.cs"                     Module="legendshown" />
+    <GameModuleFile Include="$(Game)Legend/Shown/Plain/TreadSquare.cs"                    Module="legendshown" />
     <GameModuleFile Include="$(Game)CityKinds/CityKinds.cs"                               Module="citykind" />
     <GameModuleFile Include="$(Game)Chart/Chart.cs"                                       Module="chart" />
     <GameModuleFile Include="$(Game)Chart/ChartDrawing.cs"                                Module="chart" />
@@ -903,6 +910,9 @@
     <GameModuleFile Include="$(Game)Air/Air.cs"                                           Module="air" />
     <GameModuleFile Include="$(Game)Air/Atmosphere.cs"                                    Module="air" />
     <GameModuleFile Include="$(Game)Air/FarHaze.cs"                                       Module="air" />
+    <GameModuleFile Include="$(Game)Air/GreatShadowNumbers.cs"                            Module="air" />
+    <GameModuleFile Include="$(Game)Air/RocOutline.cs"                                    Module="air" />
+    <GameModuleFile Include="$(Game)Air/RocSquare.cs"                                     Module="air" />
     <GameModuleFile Include="$(Game)Far/FarKeys.cs"                                       Module="far" />
     <GameModuleFile Include="$(Game)Far/FlatWorld.cs"                                     Module="far" />
     <GameModuleFile Include="$(Game)Far/ForestFar.cs"                                     Module="far" />
@@ -1116,6 +1126,7 @@
     <GameModuleFile Include="$(Game)Land/PalmStandLevels.cs"                              Module="land" />
     <GameModuleFile Include="$(Game)Land/PlantStandShapes.cs"                             Module="land" />
     <GameModuleFile Include="$(Game)Land/Pointing.cs"                                     Module="land" />
+    <GameModuleFile Include="$(Game)Land/PrintQuads.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/BrokenCliffsStepMade.cs"                 Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/CayStepMade.cs"                          Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/CliffRockStepMade.cs"                    Module="land" />
@@ -1169,6 +1180,7 @@
     <GameModuleFile Include="$(Game)Life/BirdDoing.cs"                                    Module="life" />
     <GameModuleFile Include="$(Game)Life/CaughtFish.cs"                                   Module="life" />
     <GameModuleFile Include="$(Game)Life/Colony.cs"                                       Module="life" />
+    <GameModuleFile Include="$(Game)Life/ColonyCrowd.cs"                                  Module="life" />
     <GameModuleFile Include="$(Game)Life/ColonyHush.cs"                                   Module="life" />
     <GameModuleFile Include="$(Game)Life/FishFight.cs"                                    Module="life" />
     <GameModuleFile Include="$(Game)Life/FishGathering.cs"                                Module="life" />
@@ -1178,6 +1190,7 @@
     <GameModuleFile Include="$(Game)Life/Flocks.cs"                                       Module="life" />
     <GameModuleFile Include="$(Game)Life/GroundBelow.cs"                                  Module="life" />
     <GameModuleFile Include="$(Game)Life/HandLine.cs"                                     Module="life" />
+    <GameModuleFile Include="$(Game)Life/Hushes.cs"                                       Module="life" />
     <GameModuleFile Include="$(Game)Life/LineFish.cs"                                     Module="life" />
     <GameModuleFile Include="$(Game)Life/ReefGrowing.cs"                                  Module="life" />
     <GameModuleFile Include="$(Game)Life/RoostsHanded.cs"                                 Module="life" />
@@ -1379,6 +1392,7 @@
     <GameModuleFile Include="$(Game)Sound/Echoes.cs"                                      Module="sound" />
     <GameModuleFile Include="$(Game)Sound/HumMade.cs"                                     Module="sound" />
     <GameModuleFile Include="$(Game)Sound/HumRoom.cs"                                     Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/LegendRecipes.cs"                               Module="sound" />
     <GameModuleFile Include="$(Game)Sound/LoopPitch.cs"                                   Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Maker.cs"                                       Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Muffle.cs"                                      Module="sound" />

@@ -264,6 +264,9 @@ On an island planted with `-island-plants`, `WorldSound.Wood` plays `WoodVoices`
 what grows within 40 m and the wind there make it, from where most of it stands. Nobody has judged them by ear.
 `node tools/sound/sound.mjs render` writes them (`wood-*.wav`); `core/Tests.Sound/WoodRecipesTests`.
 
+**The legends' (#1633, #1635):** `LegendRecipes`: the hush, the rush, the first bird, a drip, a breath, asked for by name
+(`Legend: hush` and so on) at the moments of `LegendHeard`. Nobody has judged them by ear.
+
 ## The whale (#1502)
 
 `WhaleRecipes`: the blow, the breath drawn, the tail's water, the old one's song and the same song as a raft's logs give it back. Asked for by name; names, loudness and

@@ -3,7 +3,7 @@
 // once the sun is low, the gaps between a crown's leaves that let the sun lie in spots under it (LeafGap, for the shadow passes: a crown of ours is a
 // lump, whose shadow was one slab; the gaps hang on the tree, so the spots sway with it), and how far a leaf low in a wood is opened to the sky once the
 // sun is down (LeafSkyShare). All of it is compiled in
-// only with LEAF_LIT, set once when the look is on (LeafLightShown): without it LeafLit() is a constant and not a word of this is in a leaf's shader.
+// only with a word of LooksCompiled's: without one LeafLit() is a constant and not a word of this is in a leaf's shader.
 #ifndef BOAT_LEAF_LIGHT_INCLUDED
 #define BOAT_LEAF_LIGHT_INCLUDED
 
@@ -16,7 +16,7 @@ static const float LeafGapCell = 0.6, LeafGapLeast = 0.06, LeafGapMost = 0.36, L
 
 bool LeafLit()
 {
-#ifdef LEAF_LIT
+#if defined(LEAF_LIT) || defined(GROUND_NEW) || defined(GROUND_LEGEND)
     return _LeafLight.x > 0.0;
 #else
     return false;

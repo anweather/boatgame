@@ -106,17 +106,18 @@ public class LeafLightTests
         return File.ReadAllText(Path.Combine(folder, "unity/Assets/Boat/Scripts", at));
     }
 
-    [TestCase("LEAF_LIT", "World/LeafLightShown.cs", "Look/Shaders/Palm.shader", "Look/Shaders/PalmStand.shader", "Look/Shaders/ForestTree.shader", "Look/Shaders/Grass.shader", "Land/Shaders/Land.shader", "Materials/Shaders/Kit.shader")]
-    [TestCase("SEA_WHALE", "Sea/SeaBodies.cs", "Sea/Shaders/Sea.shader")]
-    [TestCase("TRODDEN_GROUND", "Land/Raising/TroddenBitsStep.cs", "Land/Shaders/Land.shader")]
-    public void WhatIsOffIsNotCompiledIn(string word, string setBy, params string[] shaders)
+    [TestCase("LEAF_LIT", "Look/Shaders/Palm.shader", "Look/Shaders/PalmStand.shader", "Materials/Shaders/Kit.shader")]
+    [TestCase("GROUND_NEW GROUND_LEGEND", "Look/Shaders/ForestTree.shader", "Look/Shaders/Grass.shader", "Land/Shaders/Land.shader")]
+    [TestCase("GREAT_SHADOW", "Land/Shaders/CliffRock.shader", "Life/Shaders/Reef.shader", "Look/Shaders/Bird.shader")]
+    [TestCase("SEA_MET", "Sea/Shaders/Sea.shader")]
+    public void WhatIsOffIsNotCompiledIn(string words, params string[] shaders)
     {
-        Assert.That(Script(setBy), Does.Contain($"\"{word}\""));
-        foreach (string shader in shaders) Assert.That(Script(shader), Does.Match($@"#pragma multi_compile\w* _ {word}\r?\n"), shader);
+        foreach (string word in words.Split(' ')) Assert.That(Script("World/LooksCompiled.cs"), Does.Contain($"\"{word}\""));
+        foreach (string shader in shaders) Assert.That(Script(shader), Does.Match($@"#pragma multi_compile\w* _ {words}\r?\n"), shader);
     }
 
     [TestCase("World/Shaders/LeafLight.hlsl", "LEAF_LIT")]
-    [TestCase("Sea/Shaders/SeaWhale.hlsl", "SEA_WHALE")]
+    [TestCase("Sea/Shaders/SeaWhale.hlsl", "SEA_MET")]
     public void WithoutItsWordTheAnswerIsAConstantNo(string shader, string word) =>
-        Assert.That(Script(shader), Does.Match($@"#ifdef {word}\s+return [^;]+;\s+#else\s+return false;\s+#endif"));
+        Assert.That(Script(shader), Does.Match($@"#if[^\n]*{word}[^\n]*\s+return [^;]+;\s+#else\s+return false;\s+#endif"));
 }

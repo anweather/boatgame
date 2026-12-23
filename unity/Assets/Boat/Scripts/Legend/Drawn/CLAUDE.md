@@ -13,7 +13,7 @@ everybody in a crew the same). What is where, when, and in what pose are the pla
 - **Is not:** what a knock does to a sailor, or who holds a torch: the player's `Play/PackAtHand.cs`, through
   `Dinosaurs.Knocked`, `Tells`, `HoldsATorch`, `TorchHere`. The message is `ISharedWorld.Pack`.
 - **May reference:** `Boat.World`, `LandPlan`, `Sky`, `Air` (its shader's includes), `IslandMaker`, `MadeIslands`, `Legend`, `Land`.
-- **Shaders:** `Shaders/Beast.shader` with `BeastHide.hlsl`. **Scene part:** `Editor/LegendPart.cs` (the material `Beast`).
+- **Shaders:** `Shaders/Beast.shader` with `BeastHide.hlsl`. **Scene part:** `Editor/DinosaurPart.cs` (the material `Beast`).
 - **Tests:** none in Unity; the plain half's in `core/Tests.Legend/`.
 - **Prove a change:** `dotnet test core/Tests.Legend`, `node tools/check/unity-compile.mjs --shaders Beast` (where the branch has
   it), and a film: `tools/ashore-bench/README.md`, `--beasts`.
