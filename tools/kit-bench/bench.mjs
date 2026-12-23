@@ -12,6 +12,19 @@ const boat = join(root, 'unity/Assets/Boat');
 const build = join(here, 'build');
 const kitShaders = join(boat, 'Scripts/Materials/Shaders');
 const ShadowSize = 4096, Sun = 1, Canopies = 32, Lamps = 40;
+const IndoorDay = 0.9;
+
+export function indoors(rooms, o, shades, kitDrawnCs) {
+  if (!rooms?.count) return {};
+  const number = (name) => Number(new RegExp(`\\b${name} = ([\\d.]+)f`).exec(kitDrawnCs)[1]);
+  const bright = (all, by) => all.map((v, i) => (i % 4 === 3 ? v * by : v));
+  return {
+    _KitRooms: rooms.count, _KitPanes: 1, _KitIndoorShades: [...shades, number('DeepestSky')],
+    _KitIndoorReach: ['DoorReach', 'FireReach', 'LampReach', 'DoorLight'].map(number), _KitHearthGlow: [...['GlowReach', 'GlowShare', 'GlowMost'].map(number), 0],
+    _KitRoomAt: rooms.at, _KitRoomSize: rooms.size, _KitRoomDoor: rooms.door, _KitRoomDoorTwo: rooms.doorTwo, _KitRoomPane: rooms.panes,
+    _KitRoomFire: rooms.fire.map((v, i) => (i % 4 === 3 ? Math.min(v, v ? o.fire ?? IndoorDay : 0) : v)), _KitRoomLamp: bright(rooms.lamp, o.candle ?? 0),
+  };
+}
 const Glows = { 'cap.lantern': 0.5, 'cap.glowmoss': 0.36 };
 
 const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((most, f) => {
@@ -61,7 +74,7 @@ function meshesOf(t, o, folder) {
     run(t.dotnet, ['build', join(here, 'Meshes'), '-c', 'Release', '-o', join(build, 'kitmeshes')], t.env);
     writeFileSync(dll, readFileSync(dll));
   }
-  if (o.scene) return void run(t.dotnet, [dll, folder, `scene:${o.place}`, o.eye.join(','), o.at.join(','), `${o.reach},${o.whole ?? 75},${['morning', 'day', 'evening'].indexOf(o.hour)}`, ...o.figures.map((f) => f.join(','))], t.env);
+  if (o.scene) return void run(t.dotnet, [dll, folder, `scene:${o.place}`, o.eye.join(','), o.at.join(','), `${o.reach},${o.whole ?? 75},${['morning', 'day', 'evening'].indexOf(o.hour)}`, ...(o.inside ? [`in=${o.inside}`] : []), ...o.figures.map((f) => f.join(','))], t.env);
   run(t.dotnet, [dll, folder, o.place, o.kind, o.furniture ? 'furniture' : 'type', o.seed, o.count, o.variants ?? '-'], t.env);
 }
 
@@ -186,9 +199,10 @@ function drawn(o, folder) {
   const shone = o.scene ? shineOf(kit.scene, o, light) : {};
   const steady = {
     ...shone,
-    _BaseMap_ST: [1, 1, 0, 0], _Surface: 0, _PatchOn: 0, _PatchCells: [1, 1, 1, 0], _KitGroundOn: 0, _KitRooms: 0, _KitIndoorShades: [...kit.indoorShades, 0],
+    _BaseMap_ST: [1, 1, 0, 0], _Surface: 0, _PatchOn: 0, _PatchCells: [1, 1, 1, 0], _KitGroundOn: 0, _KitRooms: 0, _KitPanes: 0, _KitIndoorShades: [...kit.indoorShades, 0],
     _BenchSunWay: [...sun, 0], _BenchSunLight: [...light.sunColour.map((c) => linear(c) * light.sunStrength), Sun],
     _BenchSkyMean: sky.mean, _BenchSkyRise: sky.rise, _BenchSkyBend: sky.bend, _BenchEmission: [0, 0, 0],
+    ...indoors(kit.scene?.rooms, o, kit.indoorShades, readFileSync(join(boat, 'Scripts/Kit/Drawn/KitDrawn.cs'), 'utf8')),
     _BenchOcclusion: [o.occlusion ? 1 : 0, 0.25, 0, 0], _BenchReach: [0.8, 0.4, 0, 0], ...o.sets,
   };
   const shadows = kit.things.map((thing, i) => {
@@ -309,7 +323,8 @@ const usage = `usage, from the repository's root:
   node tools/kit-bench/bench.mjs scene <settlement key> <name> <folder> --eye x,up,z --at x,up,z [--figure x,z[,up] ...] [--reach metres]
        [--zenith r,g,b] [--haze metres] [--lamps brightness (the glows themselves, with a bloom)]
        [--lit 1 (its lamps and what glows)] [--shade 0.22 (the least of the sky under a cap)] [--haze metres,from] [--high r,g,b --low r,g,b --glow r,g,b (the sky)] [--whole 75 (metres drawn whole)] [--fine 1 (a draft)]
-       [--hour morning|day|evening (the home village's people)] [--wet 0.8 (after rain)] [--mist high,metres (lying low)] [--sea r,g,b,r,g,b,metres (shallow, deep, how far down it clears)]
+       [--in <a building's name> (eye, at and figures in its own frame: x along its front, up from its floor, z back)] [--fire 0.9] [--candle 0]
+       [--hour morning|day|evening (its people, where it has them)] [--wet 0.8 (after rain)] [--mist high,metres (lying low)] [--sea r,g,b,r,g,b,metres (shallow, deep, how far down it clears)]
        [--size] [--fov] [--sun] and the rest of the light: a whole settlement on its ground (x, z the ground's metres, up from the ground or water)
   node tools/kit-bench/bench.mjs beside <ours.png> <kept picture> <out.png> [--part left,top,right,bottom] [--kept-part left,top,right,bottom]
        (the parts as shares of each picture, 0 to 1)`;
@@ -337,6 +352,7 @@ export function sceneOptions(args) {
   };
   const hour = taken('hour', 'day'), wet = Number(taken('wet', 0)), sea = taken('sea', '').split(',').map(Number), mist = taken('mist', '').split(',').map(Number);
   if (!['morning', 'day', 'evening'].includes(hour) || !(wet >= 0) || ![1, 7].includes(sea.length) || ![1, 2].includes(mist.length)) throw new Error(usage);
+  const inside = taken('in', null), fire = Number(taken('fire', IndoorDay)), candle = Number(taken('candle', 0));
   let lamps = 0;
   const l = rest.indexOf('--lamps');
   if (l >= 0) lamps = Number(rest.splice(l, 2)[1]);
@@ -344,7 +360,7 @@ export function sceneOptions(args) {
   if (rest.length < 3 || figures.some((f) => f.length < 2 || f.length > 3 || f.some((n) => !Number.isFinite(n))) || !(reach > 0)) throw new Error(usage);
   const o = options([rest[0], rest[1], rest[2], ...rest.slice(3)]);
   if (!o.eye) throw new Error('a scene needs --eye x,up,z and --at x,up,z (up from the ground or the water)');
-  return { ...o, scene: true, figures, reach, zenith, haze, air, lamps, hour, wet, sea: sea.length === 7 ? sea : null, mist: mist.length === 2 ? mist : null };
+  return { ...o, scene: true, inside, fire, candle, figures, reach, zenith, haze, air, lamps, hour, wet, sea: sea.length === 7 ? sea : null, mist: mist.length === 2 ? mist : null };
 }
 
 export function options(args) {

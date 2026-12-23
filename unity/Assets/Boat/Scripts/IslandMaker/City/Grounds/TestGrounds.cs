@@ -112,6 +112,11 @@ public static class TestGrounds
         [StiltQuarter.Key] = StiltGround.Laid(StiltQuarter.Key, false),
         [StiltQuarter.LowKey] = StiltGround.Laid(StiltQuarter.LowKey, true),
         [CapLanding.Key] = CapLanding.Drawn(),
+        [ChalkQuarter.Key] = ChalkQuarter.Drawn(),
+        [ChalkQuarter.KeyOf(1)] = ChalkQuarter.Drawn(1),
+        [ChalkQuarter.KeyOf(3)] = ChalkQuarter.Drawn(3),
+        [ChalkQuarter.KeyOf(4)] = ChalkQuarter.Drawn(4),
+        [ChalkQuarter.KeyOf(5)] = ChalkQuarter.Drawn(5),
     };
 
     public static ITestGround Current { get; private set; } = all[Valley];

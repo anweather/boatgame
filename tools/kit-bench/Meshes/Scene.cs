@@ -32,7 +32,8 @@ public sealed class Scene
 
     public const float WholeAtLeast = 75f;
     const float StonesTo = 90f, BladesTo = 42f;
-    const int Shades = 32;
+    const int Shades = 32, Rooms = 16, Panes = 4;
+    const float LitTo = 40f;
 
     readonly ITestGround ground;
     readonly SettlementPlan plan;
@@ -54,11 +55,63 @@ public sealed class Scene
         foreach (var g in r.glows) lamps.Add((W(g.at), Mathf.Max(g.size.x, g.size.z), g.look));
     }
 
-    public Scene(string key, Vector2 eye, Vector2 at, float reach, float wholeTo = WholeAtLeast, FolkHour hour = FolkHour.Day)
+    readonly string named;
+
+    static (Vector3 corner, Quaternion turn) Stood(SettlementBuilding h) => (new Vector3(CottageDress.Corner(h).x, h.floor, CottageDress.Corner(h).y), Quaternion.Euler(0f, h.Turn, 0f));
+
+    public Vector3 In(Vector3 p)
     {
+        int i = plan.buildings.FindIndex(b => b.household.name == named);
+        if (i < 0) throw new ArgumentException($"no building {named}: one of {string.Join(", ", plan.buildings.Select(b => b.household.name))}");
+        var h = plan.buildings[i];
+        var (corner, turn) = Stood(h);
+        return corner + turn * new Vector3(h.mirrored ? h.wide - p.x : p.x, p.y, p.z);
+    }
+
+    readonly float[] roomAt = new float[Rooms * 4], roomSize = new float[Rooms * 4], roomDoor = new float[Rooms * 4], roomDoorTwo = new float[Rooms * 4], roomFire = new float[Rooms * 4], roomLamp = new float[Rooms * 4], roomPane = new float[Rooms * Panes * 4];
+    int rooms;
+
+    public object Indoors => new { count = rooms, at = roomAt, size = roomSize, door = roomDoor, doorTwo = roomDoorTwo, fire = roomFire, lamp = roomLamp, panes = roomPane };
+
+    void RoomsLit(Vector2 eye, float to)
+    {
+        var all = new List<(float far, int order, KitLit lit, SettlementBuilding h)>();
+        foreach (var h in plan.buildings.Where(b => b.kit != null && Vector2.Distance(b.at, eye) <= to))
+        {
+            var recipe = SettlementKinds.Make(h, CottageDress.Below(h, ground.Height));
+            var (corner, turn) = Stood(h);
+            for (int k = 0; k < recipe.lits.Count; k++)
+            {
+                var middle = corner + turn * ((recipe.lits[k].lo + recipe.lits[k].hi) * 0.5f);
+                float far = new Vector2(middle.x - eye.x, middle.z - eye.y).magnitude;
+                if (far < LitTo) all.Add((h.household.name == named ? -1f : far, k, recipe.lits[k], h));
+            }
+        }
+        foreach (var (_, _, lit, h) in all.OrderBy(a => a.far).ThenBy(a => a.order).Take(Rooms))
+        {
+            int i = rooms++;
+            var (corner, turn) = Stood(h);
+            Vector3 World(Vector3 p) => corner + turn * new Vector3(h.mirrored ? h.wide - p.x : p.x, p.y, p.z);
+            void Put(float[] into, int at, Vector3 p, float w) => (into[at * 4], into[at * 4 + 1], into[at * 4 + 2], into[at * 4 + 3]) = (p.x, p.y, p.z, w);
+            var across = turn * Vector3.right;
+            Put(roomAt, i, World(new Vector3((lit.lo.x + lit.hi.x) * 0.5f, lit.lo.y, (lit.lo.z + lit.hi.z) * 0.5f)), across.x);
+            Put(roomSize, i, new Vector3((lit.hi.x - lit.lo.x) * 0.5f + KitLit.Out, lit.hi.y - lit.lo.y + KitLit.OutUp, (lit.hi.z - lit.lo.z) * 0.5f + KitLit.Out), across.z);
+            if (lit.door is { } door) Put(roomDoor, i, World(door), 1f);
+            if (lit.doorTwo is { } two) Put(roomDoorTwo, i, World(two), 1f);
+            if (lit.fire is { } fire) Put(roomFire, i, World(fire), Mathf.Min(99f, lit.fireMost));
+            if (lit.lamp is { } lamp) Put(roomLamp, i, World(lamp), 1f);
+            for (int k = 0; k < Mathf.Min(Panes, lit.panes.Count); k++) Put(roomPane, i * Panes + k, World(new Vector3(lit.panes[k].x, lit.panes[k].y, lit.panes[k].z)), lit.panes[k].w);
+        }
+    }
+
+    public Scene(string key, Vector3 eyeAt, Vector3 lookAt, string named, float reach, float wholeTo = WholeAtLeast, FolkHour hour = FolkHour.Day)
+    {
+        this.named = named;
         if (key == HomeVillageMade.Key) HomeIslandGround.Fill();
         plan = TestGroundVillages.Plan(key);
         ground = TestGrounds.Use(key);
+        if (named != null) (eyeAt, lookAt) = (In(eyeAt), In(lookAt));
+        Vector2 eye = new(eyeAt.x, eyeAt.z), at = new(lookAt.x, lookAt.z);
         SettlementPlan Part(Func<Vector2, bool> holds)
         {
             var p = new SettlementPlan(key);
@@ -87,6 +140,17 @@ public sealed class Scene
         Scattered(eye);
         Blades(eye);
         Glows(eye, reach);
+        RoomsLit(eye, wholeTo);
+        int state = Enumerable.Range(1, ChalkQuarter.States).FirstOrDefault(k => ChalkQuarter.KeyOf(k) == key);
+        if (state > 0)
+        {
+            int m = 0;
+            foreach (var f in ChalkQuarterFolk.At(hour, state))
+            {
+                m++;
+                if (Vector2.Distance(new Vector2(f.at.x, f.at.z), eye) is > 1.3f and < 260f) new FolkDrawn(Skin, f.at.x * 7.3f + m).Dressed(f.at, f.turn, f);
+            }
+        }
         if (key != HomeVillageMade.Key) return;
         var site = HomeVillageMade.Plan.site;
         int n = 0;
@@ -101,10 +165,11 @@ public sealed class Scene
     {
         var lamps = Skin("lamp glow", "", new Color(1f, 0.66f, 0.27f), 0f, true);
         var panes = Skin("window glow", "", new Color(1f, 0.6f, 0.25f), 0f, true);
-        void Lit(KitRecipe r, Vector3 corner, Quaternion turn, float mirror)
+        void Lit(KitRecipe r, Vector3 corner, Quaternion turn, float mirror, bool own = false)
         {
             foreach (var g in r.glows)
             {
+                if (own && g.shape == SolidShape.Box) continue;
                 if (g.look == CityLooks.HomeFlameHigh) continue;
                 var at = g.at;
                 if (!float.IsNaN(mirror)) at.x = mirror - at.x;
@@ -121,7 +186,7 @@ public sealed class Scene
         }
         foreach (var (recipe, corner, turn) in plan.pieces) Lit(recipe, corner, Quaternion.Euler(0f, turn, 0f), float.NaN);
         foreach (var h in plan.buildings)
-            if (h.kit != null) Lit(SettlementKinds.Make(h, CottageDress.Below(h, ground.Height)), new Vector3(CottageDress.Corner(h).x, h.floor, CottageDress.Corner(h).y), Quaternion.Euler(0f, h.Turn, 0f), h.mirrored ? h.wide : float.NaN);
+            if (h.kit != null) Lit(SettlementKinds.Make(h, CottageDress.Below(h, ground.Height)), new Vector3(CottageDress.Corner(h).x, h.floor, CottageDress.Corner(h).y), Quaternion.Euler(0f, h.Turn, 0f), h.mirrored ? h.wide : float.NaN, named != null && h.household.name == named);
     }
 
     Plain Skin(string look, string paint, Color colour, float smoothness, bool twoSided = false)
@@ -139,7 +204,7 @@ public sealed class Scene
 
     void Ground(Vector2 eye)
     {
-        var rings = new (float from, float to, float step, float under)[] { (0f, 11f, 0.12f, 0f), (10.8f, 34f, 0.35f, 0.01f), (33f, 120f, 1f, 0.03f), (118f, 420f, 3f, 0.1f), (416f, 1500f, 8f, 0.4f) };
+        var rings = new (float from, float to, float step, float under)[] { (0f, 11f, 0.12f, 0f), (10.8f, 34f, 0.35f, 0.01f), (33f, 190f, 1f, 0.03f), (188f, ground.Size <= 700f ? 1500f : 420f, ground.Size <= 700f ? 2f : 3f, 0.08f), (ground.Size <= 700f ? 1500f : 416f, 1500f, 8f, 0.4f) };
         foreach (var (from, to, step, under) in rings)
         {
             int i0 = Mathf.Max(0, Mathf.FloorToInt((eye.x - to) / step)), i1 = Mathf.Min(Mathf.FloorToInt(ground.Size / step) - 1, Mathf.CeilToInt((eye.x + to) / step));

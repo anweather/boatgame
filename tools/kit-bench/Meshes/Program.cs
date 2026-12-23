@@ -9,7 +9,7 @@ using UnityEngine;
 
 public static class Program
 {
-    const string VillagePrefix = "village:", ScenePrefix = "scene:";
+    const string VillagePrefix = "village:", ScenePrefix = "scene:", InPrefix = "in=";
     const float PlaitMetres = 0.6f;
     const uint OnDefault = 1u, UnlitByLamps = 1u << 1, IndoorNear = 1u << 8, IndoorFar = 1u << 9, IndoorFarthest = 1u << 10, Washed = 1u << 11, Sheltered = 1u << 12;
 
@@ -23,7 +23,7 @@ public static class Program
 
     public static int Main(string[] args)
     {
-        if (args.Length > 1 && args[1].StartsWith(ScenePrefix)) return Scened(args[0], args[1].Substring(ScenePrefix.Length), args.Skip(2).Select(v => v.Split(',').Select(n => float.Parse(n, CultureInfo.InvariantCulture)).ToArray()).ToArray());
+        if (args.Length > 1 && args[1].StartsWith(ScenePrefix)) return Scened(args[0], args[1].Substring(ScenePrefix.Length), args.Skip(2).Where(v => !v.StartsWith(InPrefix)).Select(v => v.Split(',').Select(n => float.Parse(n, CultureInfo.InvariantCulture)).ToArray()).ToArray(), args.FirstOrDefault(v => v.StartsWith(InPrefix))?.Substring(InPrefix.Length));
         if (args.Length != 7)
         {
             Console.Error.WriteLine("kitmeshes <folder> <city | village:<key>> <type> <type|furniture> <seed> <count> <variants a,b,c | ->");
@@ -45,7 +45,7 @@ public static class Program
         return 0;
     }
 
-    static int Scened(string folder, string key, float[][] given)
+    static int Scened(string folder, string key, float[][] given, string named)
     {
         if (key == HomeVillageMade.Key) HomeIslandGround.Fill();
         if (!TestGroundVillages.Keys.Contains(key))
@@ -54,15 +54,20 @@ public static class Program
             return 1;
         }
         float[] eye = given[0], at = given[1];
-        var scene = new Scene(key, new Vector2(eye[0], eye[2]), new Vector2(at[0], at[2]), given[2][0], given[2].Length > 1 ? given[2][1] : Scene.WholeAtLeast, given[2].Length > 2 ? (FolkHour)(int)given[2][2] : FolkHour.Day);
+        var scene = new Scene(key, new Vector3(eye[0], eye[1], eye[2]), new Vector3(at[0], at[1], at[2]), named, given[2][0], given[2].Length > 1 ? given[2][1] : Scene.WholeAtLeast, given[2].Length > 2 ? (FolkHour)(int)given[2][2] : FolkHour.Day);
         Directory.CreateDirectory(folder);
-        float[] Stood(float[] p) => new[] { p[0], scene.FloorAt(p[0], p[2]) + p[1], p[2] };
+        float[] Stood(float[] p)
+        {
+            if (named == null) return new[] { p[0], scene.FloorAt(p[0], p[2]) + p[1], p[2] };
+            var w = scene.In(new Vector3(p[0], p[1], p[2]));
+            return new[] { w.x, w.y, w.z };
+        }
         Write(folder, scene.built.Select((m, i) => new Thing { what = i == 0 ? "near" : i == 1 ? "farther" : "stones", mesh = m, door = "" }).ToList(), scene, new
         {
             eye = Stood(eye), at = Stood(at), water = scene.WaterLevel, lo = new[] { scene.lo.x, scene.lo.y, scene.lo.z }, hi = new[] { scene.hi.x, scene.hi.y, scene.hi.z },
             canopies = scene.canopies.Select(c => new[] { c.at.x, c.at.y, c.at.z, c.reach }).ToArray(),
             lamps = scene.lamps.Select(l => new { at = new[] { l.at.x, l.at.y, l.at.z }, l.size, l.look, colour = l.look is CityLooks.Glow or CityLooks.HomeFlameHigh ? new[] { 1f, 0.6f, 0.25f } : new[] { KitMesh.ColourOf(l.look).r, KitMesh.ColourOf(l.look).g, KitMesh.ColourOf(l.look).b } }).ToArray(),
-            figures = given.Skip(3).Select(f => new[] { f[0], scene.FloorAt(f[0], f[1]) + (f.Length > 2 ? f[2] : 0f), f[1] }).ToArray(),
+            figures = given.Skip(3).Select(f => Stood(new[] { f[0], f.Length > 2 ? f[2] : 0f, f[1] })).ToArray(), rooms = scene.Indoors,
         });
         return 0;
     }
