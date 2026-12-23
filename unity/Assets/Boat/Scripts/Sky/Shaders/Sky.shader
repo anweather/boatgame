@@ -182,7 +182,7 @@ Shader "Boat/Sky"
                 else
                 {
                     float jitter = frac(sin(dot(i.positionCS.xy, float2(12.9898, 78.233))) * 43758.5453);
-                    c = CloudsAndRain(d, sun, i.positionCS.xy, jitter, a.air);
+                    c = CloudsAndRain(d, sun, i.positionCS.xy, jitter, a.air, a.deck, a.breaks);
                 }
                 return half4(SkySeen(a, d, sun, Night(d, a.air, 1.0, c.a), c, bands, haze, RainCurtains(d)), 1.0);
             }

@@ -87,8 +87,10 @@ Shader "Hidden/Boat/Cloud Pass"
                 float3 sun = normalize(_SunDirection);
                 SkyPixelSpread = 2.0 * _CloudViewTan.y * _CloudTexel.y;
                 float jitter = frac(Scattered(block) + _CloudFrame * JitterStep);
-                float3 air = UnderDeck(d, Atmosphere(d, sun), sun);
-                float4 clouds = Clouds(d, sun, whole + 0.5, jitter, air);
+                DeckOnRay over;
+                float3 air = UnderDeck(d, Atmosphere(d, sun), sun, RaysSeen(d, sun), over);
+                SunRays rays = RaysBegun(d, sun, jitter, over.shut);
+                float4 clouds = Clouds(d, sun, whole + 0.5, jitter, air, over.deck, over.breaks, rays);
                 [branch] if (!below)
                 {
                     float4 rain = Rain(d, jitter, air);
@@ -96,7 +98,7 @@ Shader "Hidden/Boat/Cloud Pass"
                 }
                 o.clouds = clouds;
                 float seen = CloudSeenAt * 0.001;
-                o.rays = float2(RaysShade(d, sun, jitter, air), seen);
+                o.rays = float2(RaysShade(rays, d, sun, air), seen);
                 return o;
             }
             ENDHLSL
@@ -283,7 +285,7 @@ Shader "Hidden/Boat/Cloud Pass"
                 SkyAir a = SkyAirAt(d, sun, 0.0);
                 float3 night = SilverSky(d, sun, a.air + (_Night.x > 0.001 ? NightGlowAt(d) : 0.0));
                 float look = floor(i.positionCS.y);
-                float4 c = CloudsAndRain(d, sun, float2(i.positionCS.x, look), (look + 0.5) / _HazeLine.z, a.air);
+                float4 c = CloudsAndRain(d, sun, float2(i.positionCS.x, look), (look + 0.5) / _HazeLine.z, a.air, a.deck, a.breaks);
                 return float4(SkySeen(a, d, sun, night, c, 1.0, (half3)(_HazeGrey.rgb * FogLit(d, sun)), RainCurtainsOnTheLine(d)), 1.0);
             }
             ENDHLSL

@@ -17,8 +17,8 @@ function swapped(text, from, to, what) {
 }
 
 export function countedMarch(skyCommon) {
-  const march = swapped(skyCommon, /(\[loop\] for \(int i = 0; i < [^;]+; i\+\+\)\s*\{)(?=\s*if \(!inFarBand)/, '$1 BenchSteps++;', "the clouds' march");
-  return swapped(march, /float dens = Density\(p, t, local, storm\);/, 'BenchLooks++; $&', "the march's look at the cloud");
+  const march = swapped(skyCommon, /bool raying = !marching \|\| i >= 220;/, '$& if (!raying) BenchSteps++;', "the clouds' march");
+  return swapped(march, /\[branch\] if \(!above\) met = Density\(at, /, 'if (onRay) BenchLooks++; $&', "the march's look at the cloud");
 }
 
 export function countedTrace(pass) {
