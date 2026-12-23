@@ -80,6 +80,16 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   `Raising`, the afternoon storms). `Storms.Add` and `StormAt` read the line's discs too (`WeatherCells.Systems.line`,
   null when off, so the default is bit for bit as before); `Lightning` flashes them. Views: `line=<km>@<bearing>`
   (`linegap=1`, `linebare=1`). The answer: `docs/research/experiments/1293-storm-line/README.md`.
+- **The storm that ruins the village (S06, never begun by itself):** `RuiningStorm`, one great disc (`WeatherCells.Systems.ruin`)
+  read by `Storms.Add`, `StormAt`, `Raising` (its swell) and `Lightning`, over the home waters whatever `homeShare` says. It is begun by the pace:
+  `pace = RuiningStorm.Begin(pace, world)` sets `ruinDay` (0 never), so whoever holds the pace (the save, a friend, `WeatherAhead`) has it;
+  `ruinSignDays` its signs' length. `StageAt`, `ComesAt(sign)`, `SignAt`, `BirdsHome`; `Saved`/`Restored` with `RuinSaved` (`../World/`), one line of text.
+  Its shape (#1648) is `StormShape` (`../World/`): wall, rise, height in pushes, still eye, the wind back, second height, tail; its lengths are settings
+  (`ruinRise` ... `ruinLull`, `ShapeOf(pace)`). It lies on the disc in rings, so `HereAt(place, now)` gives each place its own hour, wind (`blow`, `way`),
+  `rain`, `open` (sky over the eye) and `roar` (leads every rise of the wind); `WallAt` where the wall stands. Read these to draw or sound it;
+  `l.storm` is 0 in the eye, so ask `Holds`, not the storm, whether it is still here. `core/Tests.Sky/StormShapeTests.cs`.
+  Calms and fogs are planned `Without` it, so none moves as it begins; it blows them away. What it leaves: `../IslandMaker/City/HomeVillage/HomeVillageRuin`.
+  `core/Tests.Sky/RuiningStormTests.cs`; `../../../../../docs/design/studies/ruining-storm/README.md`.
 - **Kept off a reload:** `Sky`'s byte and pixel arrays are `NonSerialized`, since a reload of the scripts would bring
   them back empty; they are made again.
 - **Doc:** `../../../../docs/weather-and-storms.md`, `../../../../docs/sky-and-light.md`.

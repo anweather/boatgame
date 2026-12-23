@@ -19,6 +19,7 @@ public sealed class IslandShape
     public CityKeep keep;
     public SiteGround site;
     public Hinterland hinterland;
+    public KeptLand kept;
 
     public IslandShape(IslandRecipe recipe)
     {
@@ -76,6 +77,7 @@ public sealed class IslandShape
         crop = 0;
         hedge = false;
         if (LakeOn(p) != null) return false;
+        if (kept != null && kept.Holds(p)) return false;
         foreach (var f in fields)
             if (f.Plot(p, out crop, out hedge)) return true;
         return false;
@@ -542,7 +544,7 @@ public sealed class IslandShape
     IslandGround Inland(Vector2 p, float h, float slope)
     {
         foreach (var patch in fields)
-            if ((patch.only != null || slope < FieldPatch.SteepestField) && patch.Holds(p)) return IslandGround.Field;
+            if ((kept == null || !kept.Holds(p)) && (patch.only != null || slope < FieldPatch.SteepestField) && patch.Holds(p)) return IslandGround.Field;
         var own = Rise(h, recipe.peak);
         if (grown == null) return own;
         var grownRise = Rise(h, grown.recipe.peak);
