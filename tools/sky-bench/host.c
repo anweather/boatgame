@@ -1,4 +1,4 @@
-// The sky bench's, the kit bench's and the sea bench's host: runs a list of steps on any Vulkan driver (Mesa's lavapipe here), each a pass (a SPIR-V vertex and fragment shader with its globals, push constants and textures, drawing a full-screen triangle, or a run of a mesh's triangles tested against a depth target, into render targets), a compute shader's dispatch writing storage pictures, or a picture's mips made by halving, later steps reading what earlier ones made; the manifest names textures read from raw float files, the meshes, the targets, the storage pictures, the steps in order and the pictures saved as raw floats.
+// The sky bench's, the kit bench's and the sea bench's host: runs a list of steps on any Vulkan driver (Mesa's lavapipe here), each a pass (a SPIR-V vertex and fragment shader with its globals, push constants and textures, drawing a full-screen triangle, or a run of a mesh's triangles (its corners laid out as its line says, once or an instance a place in a list the shader reads) tested against a depth target, into render targets), a compute shader's dispatch writing storage pictures, or a picture's mips made by halving, later steps reading what earlier ones made; the manifest names textures read from raw float files, the meshes, the targets, the storage pictures, the steps in order and the pictures saved as raw floats.
 #include <vulkan/vulkan.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -9,10 +9,11 @@
 #define MOST_STEPS_A_SUBMIT 512
 #define MOST_BINDS 48
 #define MOST_OUTPUTS 4
-#define MOST_PIPELINES 32
-#define MOST_MESHES 8
+#define MOST_PIPELINES 64
+#define MOST_MESHES 512
+#define MOST_ATTRIBUTES 8
+#define MOST_BUFFERS 1024
 #define MOST_SAMPLERS 16
-#define VERTEX_FLOATS 8
 
 typedef struct
 {
@@ -30,7 +31,16 @@ typedef struct
     char name[64];
     VkBuffer vertices, triangles;
     VkDeviceMemory vertexMemory, triangleMemory;
+    uint32_t stride, attributes, sizes[MOST_ATTRIBUTES];
 } Mesh;
+
+typedef struct
+{
+    char name[64];
+    VkBuffer buffer;
+    VkDeviceMemory memory;
+    size_t size;
+} Places;
 
 typedef struct
 {
@@ -44,6 +54,7 @@ typedef struct
     int image;
     int sampler, store;
     VkSampler own;
+    int places;
 } Bind;
 
 typedef struct
@@ -63,7 +74,7 @@ typedef struct
     int pipeline, depth, mesh;
     int compute, mipsOf;
     uint32_t groups[3];
-    uint32_t first, count, cull, wipeCount;
+    uint32_t first, count, cull, instances, wipeCount;
     Wipe wipes[MOST_OUTPUTS];
     VkFramebuffer framebuffer;
 } Pass;
@@ -72,7 +83,7 @@ typedef struct
 {
     char vert[128], frag[128];
     uint32_t outputCount, width, height, pushSize, cull;
-    int meshed, deep, compute;
+    int meshed, deep, compute, laid;
     VkFormat formats[MOST_OUTPUTS];
     VkDescriptorSetLayout setLayout;
     VkPipelineLayout layout;
@@ -90,6 +101,8 @@ static Image images[MOST_IMAGES];
 static uint32_t imageCount;
 static Mesh meshes[MOST_MESHES];
 static uint32_t meshCount;
+static Places places[MOST_BUFFERS];
+static uint32_t placesCount;
 static VkSampler samplers[MOST_SAMPLERS];
 static char samplerKeys[MOST_SAMPLERS][64];
 static uint32_t samplerCount;
@@ -144,6 +157,22 @@ static int MeshNamed(const char *name)
         if (!strcmp(meshes[i].name, name)) return (int)i;
     Refuse("no mesh named", name);
     return -1;
+}
+
+static int PlacesNamed(const char *name)
+{
+    for (uint32_t i = 0; i < placesCount; i++)
+        if (!strcmp(places[i].name, name)) return (int)i;
+    Refuse("no places named", name);
+    return -1;
+}
+
+static int LaidAs(int mesh)
+{
+    if (mesh < 0) return -1;
+    for (int i = 0; i < mesh; i++)
+        if (meshes[i].stride == meshes[mesh].stride && meshes[i].attributes == meshes[mesh].attributes && !memcmp(meshes[i].sizes, meshes[mesh].sizes, sizeof meshes[i].sizes)) return i;
+    return mesh;
 }
 
 static VkFormat FormatOf(uint32_t channels)
@@ -330,12 +359,12 @@ static VkShaderModule Module(const char *name)
 static void LayoutKey(Pass *p, char *key, size_t room)
 {
     int n = snprintf(key, room, "u%u", p->uboBinding);
-    for (uint32_t i = 0; i < p->bindCount && n < (int)room; i++) n += snprintf(key + n, room - n, ",%u%c", p->binds[i].binding, p->binds[i].sampler ? 's' : p->binds[i].store ? 'w' : 'i');
+    for (uint32_t i = 0; i < p->bindCount && n < (int)room; i++) n += snprintf(key + n, room - n, ",%u%c", p->binds[i].binding, p->binds[i].sampler ? 's' : p->binds[i].store ? 'w' : p->binds[i].places ? 'b' : 'i');
 }
 
 static VkDescriptorType TypeOf(const Bind *b)
 {
-    return b->sampler ? VK_DESCRIPTOR_TYPE_SAMPLER : b->store ? VK_DESCRIPTOR_TYPE_STORAGE_IMAGE : VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE;
+    return b->places ? VK_DESCRIPTOR_TYPE_STORAGE_BUFFER : b->sampler ? VK_DESCRIPTOR_TYPE_SAMPLER : b->store ? VK_DESCRIPTOR_TYPE_STORAGE_IMAGE : VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE;
 }
 
 static int PipelineFor(Pass *p)
@@ -348,7 +377,7 @@ static int PipelineFor(Pass *p)
     {
         Pipeline *q = &pipelines[i];
         if (!strcmp(q->vert, p->vert) && !strcmp(q->frag, p->frag) && q->outputCount == p->outputCount && q->width == first->width && q->height == first->height
-            && q->pushSize == p->pushSize && q->meshed == (p->mesh >= 0) && q->deep == (p->depth >= 0) && q->cull == p->cull && q->compute == p->compute && !strcmp(q->layoutKey, key))
+            && q->pushSize == p->pushSize && q->meshed == (p->mesh >= 0) && q->deep == (p->depth >= 0) && q->cull == p->cull && q->laid == LaidAs(p->mesh) && q->compute == p->compute && !strcmp(q->layoutKey, key))
             return (int)i;
     }
     if (pipelineCount == MOST_PIPELINES) Refuse("too many pipelines", p->frag);
@@ -363,6 +392,7 @@ static int PipelineFor(Pass *p)
     q->meshed = p->mesh >= 0;
     q->deep = p->depth >= 0;
     q->cull = p->cull;
+    q->laid = LaidAs(p->mesh);
     q->compute = p->compute;
     VkShaderStageFlags stagesRead = p->compute ? VK_SHADER_STAGE_COMPUTE_BIT : VK_SHADER_STAGE_FRAGMENT_BIT | VK_SHADER_STAGE_VERTEX_BIT;
 
@@ -409,10 +439,14 @@ static int PipelineFor(Pass *p)
     VkPipelineShaderStageCreateInfo stages[2] = {
         { VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO, .stage = VK_SHADER_STAGE_VERTEX_BIT, .module = Module(p->vert), .pName = "main" },
         { VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO, .stage = VK_SHADER_STAGE_FRAGMENT_BIT, .module = Module(p->frag), .pName = "main" } };
-    VkVertexInputBindingDescription corner = { 0, VERTEX_FLOATS * 4, VK_VERTEX_INPUT_RATE_VERTEX };
-    VkVertexInputAttributeDescription corners[3] = { { 0, 0, VK_FORMAT_R32G32B32_SFLOAT, 0 }, { 1, 0, VK_FORMAT_R32G32B32_SFLOAT, 12 }, { 2, 0, VK_FORMAT_R32G32_SFLOAT, 24 } };
+    VkVertexInputBindingDescription corner = { 0, q->meshed ? meshes[p->mesh].stride : 0, VK_VERTEX_INPUT_RATE_VERTEX };
+    VkVertexInputAttributeDescription corners[MOST_ATTRIBUTES];
+    uint32_t laid = q->meshed ? meshes[p->mesh].attributes : 0;
+    const VkFormat formats[5] = { VK_FORMAT_UNDEFINED, VK_FORMAT_R32_SFLOAT, VK_FORMAT_R32G32_SFLOAT, VK_FORMAT_R32G32B32_SFLOAT, VK_FORMAT_R32G32B32A32_SFLOAT };
+    for (uint32_t i = 0, at = 0; i < laid; at += meshes[p->mesh].sizes[i++] * 4)
+        corners[i] = (VkVertexInputAttributeDescription){ i, 0, formats[meshes[p->mesh].sizes[i]], at };
     VkPipelineVertexInputStateCreateInfo vertexInput = { VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO, .vertexBindingDescriptionCount = q->meshed ? 1 : 0, .pVertexBindingDescriptions = &corner,
-                                                         .vertexAttributeDescriptionCount = q->meshed ? 3 : 0, .pVertexAttributeDescriptions = corners };
+                                                         .vertexAttributeDescriptionCount = laid, .pVertexAttributeDescriptions = corners };
     VkPipelineDepthStencilStateCreateInfo depthTest = { VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO, .depthTestEnable = q->deep, .depthWriteEnable = q->deep, .depthCompareOp = VK_COMPARE_OP_GREATER_OR_EQUAL };
     VkPipelineInputAssemblyStateCreateInfo assembly = { VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO, .topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST };
     VkViewport viewport = { 0, 0, (float)q->width, (float)q->height, 0, 1 };
@@ -493,9 +527,37 @@ static void ReadManifest(void)
         {
             if (meshCount == MOST_MESHES) Refuse("too many meshes", line);
             Mesh *m = &meshes[meshCount++];
-            char vertexFile[256], triangleFile[256];
-            if (sscanf(line, "%*s %63s %255s %255s", m->name, vertexFile, triangleFile) != 3) Refuse("bad line", line);
+            char vertexFile[256], triangleFile[256], sizes[64] = "3,3,2";
+            if (sscanf(line, "%*s %63s %255s %255s %63s", m->name, vertexFile, triangleFile, sizes) < 3) Refuse("bad line", line);
+            char *rest;
+            for (char *o = strtok_r(sizes, ",", &rest); o; o = strtok_r(NULL, ",", &rest))
+            {
+                int size = atoi(o);
+                if (size < 1 || size > 4 || m->attributes == MOST_ATTRIBUTES) Refuse("a mesh's attributes are at most eight, of one to four floats", line);
+                m->sizes[m->attributes++] = (uint32_t)size;
+                m->stride += (uint32_t)size * 4;
+            }
             Load(m, vertexFile, triangleFile);
+        }
+        else if (!strcmp(kind, "places"))
+        {
+            if (placesCount == MOST_BUFFERS) Refuse("too many lists of places", line);
+            Places *l = &places[placesCount++];
+            char file[256];
+            if (sscanf(line, "%*s %63s %255s", l->name, file) != 2) Refuse("bad line", line);
+            void *data = ReadAll(file, &l->size);
+            MakeBuffer(l->size, VK_BUFFER_USAGE_STORAGE_BUFFER_BIT, &l->buffer, &l->memory);
+            Fill(l->memory, data, l->size);
+            free(data);
+        }
+        else if (!strcmp(kind, "buffer"))
+        {
+            char name[64];
+            uint32_t binding;
+            if (!p) Refuse("a line for a pass before any pass", line);
+            if (p->bindCount + 1 > MOST_BINDS) Refuse("too many binds", line);
+            if (sscanf(line, "%*s %u %63s", &binding, name) != 2) Refuse("bad line", line);
+            p->binds[p->bindCount++] = (Bind){ .binding = binding, .image = -1, .places = 1 + PlacesNamed(name) };
         }
         else if (!strcmp(kind, "storage"))
         {
@@ -552,7 +614,7 @@ static void ReadManifest(void)
             }
             else if (!strcmp(kind, "draw"))
             {
-                if (sscanf(line, "%*s %63s %u %u %u", name, &p->first, &p->count, &p->cull) != 4) Refuse("bad line", line);
+                if (sscanf(line, "%*s %63s %u %u %u %u", name, &p->first, &p->count, &p->cull, &p->instances) < 4) Refuse("bad line", line);
                 p->mesh = MeshNamed(name);
             }
             else if (p->bindCount + 1 > MOST_BINDS) Refuse("too many binds", line);
@@ -676,9 +738,9 @@ int main(int argc, char **argv)
         vkFreeMemory(device, stagingMemories[i], NULL);
     }
 
-    VkDescriptorPoolSize sizes[4] = { { VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, passCount }, { VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, passCount * MOST_BINDS },
-                                      { VK_DESCRIPTOR_TYPE_SAMPLER, passCount * MOST_BINDS }, { VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, passCount * 2 } };
-    VkDescriptorPoolCreateInfo descriptorPoolInfo = { VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO, .maxSets = passCount, .poolSizeCount = 4, .pPoolSizes = sizes };
+    VkDescriptorPoolSize sizes[5] = { { VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, passCount }, { VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, passCount * MOST_BINDS },
+                                      { VK_DESCRIPTOR_TYPE_SAMPLER, passCount * MOST_BINDS }, { VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, passCount * 2 }, { VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, passCount * 2 } };
+    VkDescriptorPoolCreateInfo descriptorPoolInfo = { VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO, .maxSets = passCount, .poolSizeCount = 5, .pPoolSizes = sizes };
     VkDescriptorPool descriptorPool;
     CHECK(vkCreateDescriptorPool(device, &descriptorPoolInfo, NULL, &descriptorPool));
 
@@ -698,12 +760,20 @@ int main(int argc, char **argv)
         VkDescriptorBufferInfo uboInfo = { p->uboBuffer, 0, p->uboSize };
         VkWriteDescriptorSet writes[MOST_BINDS + 1];
         VkDescriptorImageInfo infos[MOST_BINDS];
+        VkDescriptorBufferInfo lists[MOST_BINDS];
         uint32_t w = 0;
         writes[w++] = (VkWriteDescriptorSet){ VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, .dstSet = p->set, .dstBinding = p->uboBinding, .descriptorCount = 1,
                                               .descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, .pBufferInfo = &uboInfo };
         for (uint32_t i = 0; i < p->bindCount; i++)
         {
             Bind *b = &p->binds[i];
+            if (b->places)
+            {
+                lists[i] = (VkDescriptorBufferInfo){ places[b->places - 1].buffer, 0, places[b->places - 1].size };
+                writes[w++] = (VkWriteDescriptorSet){ VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, .dstSet = p->set, .dstBinding = b->binding, .descriptorCount = 1,
+                                                      .descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, .pBufferInfo = &lists[i] };
+                continue;
+            }
             infos[i] = b->sampler ? (VkDescriptorImageInfo){ b->own, VK_NULL_HANDLE, VK_IMAGE_LAYOUT_UNDEFINED } : (VkDescriptorImageInfo){ VK_NULL_HANDLE, b->store ? images[b->image].storedView : images[b->image].view, VK_IMAGE_LAYOUT_GENERAL };
             writes[w++] = (VkWriteDescriptorSet){ VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, .dstSet = p->set, .dstBinding = p->binds[i].binding, .descriptorCount = 1,
                                                   .descriptorType = TypeOf(&p->binds[i]), .pImageInfo = &infos[i] };
@@ -755,7 +825,7 @@ int main(int argc, char **argv)
             VkDeviceSize start = 0;
             vkCmdBindVertexBuffers(cmd, 0, 1, &meshes[p->mesh].vertices, &start);
             vkCmdBindIndexBuffer(cmd, meshes[p->mesh].triangles, 0, VK_INDEX_TYPE_UINT32);
-            vkCmdDrawIndexed(cmd, p->count, 1, p->first, 0, 0);
+            vkCmdDrawIndexed(cmd, p->count, p->instances ? p->instances : 1, p->first, 0, 0);
         }
         else vkCmdDraw(cmd, 3, 1, 0, 0);
         if (k + 1 < passCount && SameTargets(p, &passes[k + 1])) continue;
