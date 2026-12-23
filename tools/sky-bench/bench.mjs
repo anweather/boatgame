@@ -21,7 +21,7 @@ function all(args, name) {
   return out;
 }
 
-function which(name, guesses) {
+export function which(name, guesses) {
   const env = process.env[`SKY_BENCH_${name.toUpperCase().replace('-', '_')}`];
   if (env && existsSync(env)) return env;
   const onPath = spawnSync('sh', ['-c', `command -v ${name}`], { encoding: 'utf8' }).stdout.trim();
@@ -36,7 +36,7 @@ function which(name, guesses) {
   return null;
 }
 
-function tools() {
+export function tools() {
   const sdk = [{ dir: '/opt/vksdk', rest: 'x86_64/bin/dxc' }];
   const dxc = which('dxc', sdk);
   const cross = which('spirv-cross', [{ dir: '/opt/vksdk', rest: 'x86_64/bin/spirv-cross' }]);
@@ -51,7 +51,7 @@ function tools() {
   return { dxc, cross, dotnet, env: { ...process.env, LD_LIBRARY_PATH: [lib, process.env.LD_LIBRARY_PATH].filter(Boolean).join(':') } };
 }
 
-function run(cmd, args, env) {
+export function run(cmd, args, env) {
   const r = spawnSync(cmd, args, { env, encoding: 'utf8', maxBuffer: 64 << 20 });
   if (r.status !== 0) throw new Error(`${cmd} ${args.join(' ')} failed:\n${r.stdout}${r.stderr}`);
   return r.stdout + r.stderr;
@@ -80,10 +80,16 @@ function compile(t) {
     reflects[name] = JSON.parse(run(t.cross, [join(build, `${name}.frag.spv`), '--reflect'], t.env));
   }
   dxc(join(here, 'camera.hlsl'), 'vs', 'BenchVert', join(build, 'camera.vert.spv'));
+  hostBuilt(t);
+  return reflects;
+}
+
+export function hostBuilt(t) {
+  mkdirSync(build, { recursive: true });
   const host = join(build, 'host');
   if (!existsSync(host) || statSync(host).mtimeMs < statSync(join(here, 'host.c')).mtimeMs)
     run('cc', ['-O2', '-o', host, join(here, 'host.c'), '-lvulkan'], t.env);
-  return reflects;
+  return host;
 }
 
 function inputs(t, view) {
@@ -97,9 +103,10 @@ function inputs(t, view) {
   return folder;
 }
 
-class Sequence {
-  constructor(folder) {
+export class Sequence {
+  constructor(folder, compiled = build) {
     this.folder = folder;
+    this.compiled = compiled;
     this.lines = [];
     this.unset = new Set();
     this.missing = new Set();
@@ -140,9 +147,9 @@ class Sequence {
   }
 
   run(t) {
-    for (const spv of readdirSync(build).filter((f) => f.endsWith('.spv'))) copyFileSync(join(build, spv), join(this.folder, spv));
+    for (const spv of readdirSync(this.compiled).filter((f) => f.endsWith('.spv'))) copyFileSync(join(this.compiled, spv), join(this.folder, spv));
     writeFileSync(join(this.folder, 'manifest.txt'), this.lines.join('\n') + '\n');
-    return run(join(build, 'host'), [this.folder], t.env);
+    return run(hostBuilt(t), [this.folder], t.env);
   }
 
   read(file) {

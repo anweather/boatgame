@@ -1,0 +1,176 @@
+// The kit bench's meshes: a building kind's recipes made by the game's own plain code (KitBuildings, KitBlueprints, SettlementGrounds, KitMesh) and written as raw vertices and triangles with each skin's look, colour, paint and rendering layers, as KitDrawn (Unity's half) hands them to the kit's shader; the paintings made at run time (the plait, the checker, the straw's palette) beside them. Usage: kitmeshes <folder> <city | village:<key>> <type> <type|furniture> <seed> <count> <variants a,b,c | ->.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using UnityEngine;
+
+public static class Program
+{
+    const string VillagePrefix = "village:";
+    const float PlaitMetres = 0.6f;
+    const uint OnDefault = 1u, UnlitByLamps = 1u << 1, IndoorNear = 1u << 8, IndoorFar = 1u << 9, IndoorFarthest = 1u << 10, Washed = 1u << 11, Sheltered = 1u << 12;
+
+    sealed class Thing
+    {
+        public string what;
+        public KitMesh mesh;
+        public float frontage, depth;
+        public string door;
+    }
+
+    public static int Main(string[] args)
+    {
+        if (args.Length != 7)
+        {
+            Console.Error.WriteLine("kitmeshes <folder> <city | village:<key>> <type> <type|furniture> <seed> <count> <variants a,b,c | ->");
+            return 2;
+        }
+        string folder = args[0], place = args[1], kind = args[2];
+        bool furniture = args[3] == "furniture";
+        int seed = int.Parse(args[4], CultureInfo.InvariantCulture), count = int.Parse(args[5], CultureInfo.InvariantCulture);
+        var variants = args[6] == "-" ? null : args[6].Split(',').Select(v => int.Parse(v, CultureInfo.InvariantCulture)).ToArray();
+        List<Thing> things;
+        try { things = place.StartsWith(VillagePrefix) ? Houses(place.Substring(VillagePrefix.Length), variants, count) : Recipes(place, kind, furniture, seed, count, variants); }
+        catch (ArgumentException e)
+        {
+            Console.Error.WriteLine(e.Message);
+            return 1;
+        }
+        Directory.CreateDirectory(folder);
+        Write(folder, things);
+        return 0;
+    }
+
+    static List<Thing> Recipes(string cityName, string kind, bool furniture, int seed, int count, int[] variants)
+    {
+        var city = KitBuildings.City(cityName) ?? throw new ArgumentException($"no city {cityName}: one of {string.Join(", ", KitBuildings.All.Select(c => c.id))}, or village:<key>");
+        if (furniture)
+        {
+            var pieces = KindPicture.One(city, kind);
+            if (pieces.Count == 0) throw new ArgumentException($"no piece {kind} in {city.id}: one of {string.Join(", ", city.furniture.Select(f => f.name))}");
+            return pieces.Select(Of).ToList();
+        }
+        var t = Array.Find(city.types, k => k.name == kind) ?? KitBuildings.HinterlandKind(city.id, kind);
+        if (t == null) throw new ArgumentException($"no type {kind} in {city.id}: one of {string.Join(", ", city.types.Select(k => k.name))}");
+        if (KitBlueprints.Has(kind) && variants == null)
+            return Enumerable.Range(0, count).Select(v =>
+            {
+                int b = v % KitBlueprints.Count;
+                var plot = KitBlueprints.PlotFor(kind, b, t.frontage, t.depth);
+                return Of(KitBlueprints.Make(city.id, kind, plot.x, plot.y, seed + v, b));
+            }).ToList();
+        var laid = variants ?? KitBuildings.Variants(seed, count);
+        return laid.Select((v, i) => Of(KitBuildings.Make(city, t, seed + i, v))).ToList();
+    }
+
+    static Thing Of(KitRecipe r)
+    {
+        var f = KindPicture.FactsOf(r, 1);
+        string door = string.Join("; ", f.doors.Select(d => string.Format(CultureInfo.InvariantCulture, "{0:0.00} by {1:0.00} m", d.wide, d.high)));
+        return new Thing { what = f.what, mesh = KitMesh.Of(r), frontage = r.frontage, depth = r.depth, door = door };
+    }
+
+    static List<Thing> Houses(string key, int[] chosen, int count)
+    {
+        SettlementPlan plan;
+        try { plan = TestGroundVillages.Plan(key); }
+        catch (KeyNotFoundException) { throw new ArgumentException($"no village {key}: one of {string.Join(", ", TestGroundVillages.Keys)}"); }
+        chosen ??= Enumerable.Range(0, Math.Min(count, plan.buildings.Count)).ToArray();
+        return chosen.Select(i =>
+        {
+            if (i < 0 || i >= plan.buildings.Count) throw new ArgumentException($"{key} has houses 0 to {plan.buildings.Count - 1}");
+            var h = plan.buildings[i];
+            var alone = new SettlementPlan(key);
+            alone.buildings.Add(new SettlementBuilding(new Vector2(h.wide * 0.5f, h.deep * 0.5f), new Vector2(0f, -1f), h.wide, h.deep, 0f, h.eaves, h.rise, h.wall, h.roof, h.lean, h.chimney, h.seed, h.household, h.walling));
+            return new Thing { what = $"house {i}: {h.walling} walls, {h.roof.Replace("kit.", "")} roof", mesh = QuarterPieces.Village(alone, (x, z) => 0f), frontage = h.wide, depth = h.deep, door = "" };
+        }).ToList();
+    }
+
+    static uint LayersOf(string look)
+    {
+        if (look.EndsWith(KitMesh.Indoors))
+        {
+            float shade = KitMesh.ShadeOf(look);
+            return UnlitByLamps | (shade >= KitMesh.NearShade ? IndoorNear : shade >= KitMesh.FarShade ? IndoorFar : IndoorFarthest);
+        }
+        if (look is CityLooks.Limewash or CityLooks.OldLimewash or CityLooks.Cob) return OnDefault | Washed;
+        return look == CityLooks.Lining || KitMesh.IsSheltered(look) ? OnDefault | Sheltered : OnDefault;
+    }
+
+    static Vector2 Metred(Vector3 p, Vector3 n)
+    {
+        var along = new Vector3(-n.z, 0f, n.x);
+        return Mathf.Abs(n.y) > 0.7f || along.sqrMagnitude < 1e-6f ? new Vector2(p.x, p.z) / PlaitMetres : new Vector2(Vector3.Dot(p, along.normalized), p.y) / PlaitMetres;
+    }
+
+    static Vector2 Checked(Vector3 p, Vector3 n)
+    {
+        float x = Mathf.Abs(n.x), y = Mathf.Abs(n.y), z = Mathf.Abs(n.z), period = Swatches.MissingCheck * 2f;
+        return (y >= x && y >= z ? new Vector2(p.x, p.z) : x >= z ? new Vector2(p.z, p.y) : new Vector2(p.x, p.y)) / period;
+    }
+
+    static void Write(string folder, List<Thing> things)
+    {
+        using var vertices = new BinaryWriter(File.Create(Path.Combine(folder, "vertices.bin")));
+        using var triangles = new BinaryWriter(File.Create(Path.Combine(folder, "triangles.bin")));
+        int vertexAt = 0, indexAt = 0;
+        var said = new List<object>();
+        foreach (var t in things)
+        {
+            var lo = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+            var hi = -lo;
+            var skins = new List<object>();
+            void Skin(string look, string painting, string paint, Color colour, uint layers, List<Vector3> v, List<Vector3> n, List<int> tri, Func<int, Vector2> uv)
+            {
+                if (v.Count == 0) return;
+                for (int i = 0; i < v.Count; i++)
+                {
+                    lo = Vector3.Min(lo, v[i]);
+                    hi = Vector3.Max(hi, v[i]);
+                    var at = uv(i);
+                    foreach (float f in new[] { v[i].x, v[i].y, v[i].z, n[i].x, n[i].y, n[i].z, at.x, at.y }) vertices.Write(f);
+                }
+                foreach (int i in tri) triangles.Write(i + vertexAt);
+                skins.Add(new { look, painting, paint, colour = new[] { colour.r, colour.g, colour.b }, layers, first = indexAt, count = tri.Count });
+                vertexAt += v.Count;
+                indexAt += tri.Count;
+            }
+            foreach (var k in t.mesh.skins)
+            {
+                bool plait = KitMesh.Outdoors(k.look) is CityLooks.Plait or CityLooks.OldPlait, missing = k.look == CityLooks.Missing;
+                Skin(k.look, plait ? "plait" : missing ? "checker" : "", KitMesh.PaintOf(k.look), KitMesh.ColourOf(KitMesh.Outdoors(k.look)), LayersOf(k.look), k.vertices, k.normals, k.triangles,
+                    i => plait ? Metred(k.vertices[i], k.normals[i]) : missing ? Checked(k.vertices[i], k.normals[i]) : Vector2.zero);
+            }
+            var straw = t.mesh.thatch;
+            Skin("the thatch", "straw", "Thatch", Color.white, OnDefault, straw.vertices, straw.normals, straw.triangles, i => straw.uvs[i]);
+            said.Add(new { t.what, t.frontage, t.depth, t.door, lo = new[] { lo.x, lo.y, lo.z }, hi = new[] { hi.x, hi.y, hi.z }, triangles = t.mesh.Triangles + straw.triangles.Count / 3, skins });
+        }
+        var paintings = new Dictionary<string, object>();
+        void Painted(string name, Texture2D p) => Pixels(name, p.width, p.height, p.pixels);
+        void Pixels(string name, int width, int height, Color[] pixels)
+        {
+            using var file = new BinaryWriter(File.Create(Path.Combine(folder, name + ".rgb")));
+            foreach (var c in pixels)
+                foreach (float f in new[] { c.r, c.g, c.b }) file.Write((byte)Mathf.RoundToInt(Mathf.Clamp01(f) * 255f));
+            paintings[name] = new { file = name + ".rgb", width, height };
+        }
+        Painted("plait", Paint.Plait());
+        Painted("checker", Paint.Checker());
+        Pixels("straw", GabledThatch.StrawColumns, GabledThatch.StrawRows, Enumerable.Range(0, GabledThatch.StrawColumns * GabledThatch.StrawRows).Select(i => Straw.Colour(i % GabledThatch.StrawColumns, i / GabledThatch.StrawColumns)).ToArray());
+        var missingLook = Swatches.Missing;
+        var facts = new
+        {
+            vertices = vertexAt,
+            indices = indexAt,
+            indoorShades = new[] { KitMesh.NearShade, KitMesh.FarShade, KitMesh.FarthestShade },
+            missingGlow = Swatches.MissingGlow,
+            missingGloss = missingLook.gloss,
+            paintings,
+            things = said,
+        };
+        File.WriteAllText(Path.Combine(folder, "kit.json"), JsonSerializer.Serialize(facts));
+    }
+}
