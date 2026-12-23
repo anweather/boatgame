@@ -25,6 +25,7 @@ Shader "Boat/Beast"
         float _BonesEach;
         float4 _BarColour;
         float4 _FleckColour;
+        float4 _Island;
 
         float4x4 Carried(float4 bones, float4 weights, uint id)
         {
@@ -73,7 +74,7 @@ Shader "Boat/Beast"
             {
                 Varyings o;
                 float4x4 m = Carried(input.bones, input.weights, input.id);
-                o.positionWS = mul(m, float4(input.positionOS.xyz, 1.0)).xyz;
+                o.positionWS = mul(m, float4(input.positionOS.xyz, 1.0)).xyz + _Island.xyz;
                 o.positionCS = TransformWorldToHClip(WorldBent(o.positionWS));
                 o.normalWS = normalize(mul((float3x3)m, input.normalOS));
                 o.rest = input.positionOS.xyz;
@@ -133,7 +134,7 @@ Shader "Boat/Beast"
             float4 Vert(Attributes input) : SV_POSITION
             {
                 float4x4 m = Carried(input.bones, input.weights, input.id);
-                float3 positionWS = mul(m, float4(input.positionOS.xyz, 1.0)).xyz, normalWS = normalize(mul((float3x3)m, input.normalOS));
+                float3 positionWS = mul(m, float4(input.positionOS.xyz, 1.0)).xyz + _Island.xyz, normalWS = normalize(mul((float3x3)m, input.normalOS));
                 #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
                 float3 toLight = normalize(_LightPosition - positionWS);
                 #else
@@ -170,7 +171,7 @@ Shader "Boat/Beast"
 
             float4 Vert(Attributes input) : SV_POSITION
             {
-                return TransformWorldToHClip(WorldBent(mul(Carried(input.bones, input.weights, input.id), float4(input.positionOS.xyz, 1.0)).xyz));
+                return TransformWorldToHClip(WorldBent(mul(Carried(input.bones, input.weights, input.id), float4(input.positionOS.xyz, 1.0)).xyz + _Island.xyz));
             }
 
             half4 Frag() : SV_Target
@@ -210,7 +211,7 @@ Shader "Boat/Beast"
             {
                 Varyings o;
                 float4x4 m = Carried(input.bones, input.weights, input.id);
-                o.positionWS = mul(m, float4(input.positionOS.xyz, 1.0)).xyz;
+                o.positionWS = mul(m, float4(input.positionOS.xyz, 1.0)).xyz + _Island.xyz;
                 o.positionCS = TransformWorldToHClip(WorldBent(o.positionWS));
                 o.normalWS = normalize(mul((float3x3)m, input.normalOS));
                 return o;

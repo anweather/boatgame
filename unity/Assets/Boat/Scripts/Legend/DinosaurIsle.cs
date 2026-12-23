@@ -35,8 +35,7 @@ public sealed class DinosaurIsle : IWildWood
         herds = new LongNecks(range);
     }
 
-    public static IWildWood Settle(IslandPlan plan, int worldSeed, List<Vector3> solids) =>
-        plan.made is MadeGround made ? new DinosaurIsle(worldSeed, made.shape.recipe.seed, plan.centre, made.shape, solids) : null;
+    public static IWildWood Settle(int worldSeed, Vector2 centre, IslandShape shape, List<Vector3> solids) => new DinosaurIsle(worldSeed, shape.recipe.seed, centre, shape, solids);
 
     public void Clear(PlantedIsland planted)
     {

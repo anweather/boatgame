@@ -4,7 +4,7 @@ using UnityEngine;
 // The pack on its hunt as every machine of a crew draws it (K44, D19): the machine that masters the place steps the hunt (PackRush) and tells the others a few times a second what the pack is about and where each of the three is; each draws them a little behind that, between the last two tellings, so all see the same rush within a step of one another. A telling is a row of small numbers (Write, Read).
 public struct PackTold
 {
-    public const int Size = 33;
+    public const int Size = 34;
 
     public double clock;
     public PackDoing doing;
@@ -13,6 +13,7 @@ public struct PackTold
     public Vector2 at0, at1, at2;
     public float turn0, turn1, turn2;
     public int prey;
+    public int knocks;
 
     public Vector2 At(int k) => k == 0 ? at0 : k == 1 ? at1 : at2;
 
@@ -21,7 +22,7 @@ public struct PackTold
     public static PackTold Of(PackRush rush, double clock, int clicker, int prey)
     {
         float T(int k) => Mathf.Atan2(rush.heading[k].x, rush.heading[k].y);
-        return new PackTold { clock = clock, doing = rush.Doing, since = rush.Since, clicker = clicker, prey = prey, at0 = rush.at[0], at1 = rush.at[1], at2 = rush.at[2], turn0 = T(0), turn1 = T(1), turn2 = T(2) };
+        return new PackTold { clock = clock, doing = rush.Doing, since = rush.Since, clicker = clicker, prey = prey, knocks = -1, at0 = rush.at[0], at1 = rush.at[1], at2 = rush.at[2], turn0 = T(0), turn1 = T(1), turn2 = T(2) };
     }
 
     public byte[] Write()
@@ -36,6 +37,7 @@ public struct PackTold
         b[i++] = (byte)doing;
         b[i++] = (byte)(clicker + 1);
         b[i++] = (byte)(prey + 1);
+        b[i++] = (byte)(knocks + 1);
         Put(System.BitConverter.GetBytes(since));
         for (int k = 0; k < 3; k++)
         {
@@ -54,9 +56,10 @@ public struct PackTold
         told.doing = (PackDoing)b[8];
         told.clicker = b[9] - 1;
         told.prey = b[10] - 1;
-        told.since = System.BitConverter.ToSingle(b, 11);
-        Vector2 At(int k) => new(System.BitConverter.ToInt16(b, 15 + k * 6) / 20f, System.BitConverter.ToInt16(b, 17 + k * 6) / 20f);
-        float Turn(int k) => System.BitConverter.ToInt16(b, 19 + k * 6) / 10000f;
+        told.knocks = b[11] - 1;
+        told.since = System.BitConverter.ToSingle(b, 12);
+        Vector2 At(int k) => new(System.BitConverter.ToInt16(b, 16 + k * 6) / 20f, System.BitConverter.ToInt16(b, 18 + k * 6) / 20f);
+        float Turn(int k) => System.BitConverter.ToInt16(b, 20 + k * 6) / 10000f;
         (told.at0, told.at1, told.at2) = (At(0), At(1), At(2));
         (told.turn0, told.turn1, told.turn2) = (Turn(0), Turn(1), Turn(2));
         return !double.IsNaN(told.clock) && !float.IsNaN(told.since);

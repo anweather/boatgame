@@ -55,6 +55,18 @@ public sealed class PackRush
         s = settings;
     }
 
+    public void From(in PackTold told)
+    {
+        Become(told.doing);
+        Since = told.since;
+        for (int k = 0; k < at.Length; k++)
+        {
+            at[k] = told.At(k);
+            heading[k] = new Vector2(Mathf.Sin(told.Turn(k)), Mathf.Cos(told.Turn(k)));
+            ways[k] = null;
+        }
+    }
+
     public Knock? Step(double world, float dt, float storm, SailorNear sailor, out int clicked)
     {
         clicked = -1;

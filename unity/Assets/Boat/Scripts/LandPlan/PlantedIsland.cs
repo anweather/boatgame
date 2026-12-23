@@ -33,7 +33,7 @@ public sealed class PlantedIsland
     public readonly List<Round> rounds = new();
     public readonly List<List<Vector2>> trodden = new();
     public readonly List<Street> streets = new();
-    public bool wild;
+    public System.Func<List<Vector3>, IWildWood> wild;
     readonly Dictionary<long, List<int>> near = new();
 
     public const float TroddenHalf = 0.55f, TroddenWear = 0.8f;

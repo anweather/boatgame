@@ -34,7 +34,7 @@ public sealed partial class IslandPlantsStep : RaisingStep
             foreach (var r in rocks.rocks) solid.Add(new Vector3(r.at.x, r.at.z, Mathf.Max(r.size.x, r.size.z) * RockRoom));
         var palms = island.Of<PalmsStep.Made>().palms;
         foreach (var p in palms) solid.Add(new Vector3(p.at.x, p.at.z, 0.6f));
-        g.wild = plan.planted.wild ? WildWoods.Settles?.Invoke(plan, island.worldSeed, solid) : null;
+        g.wild = plan.planted.wild?.Invoke(solid);
         g.wild?.Clear(plan.planted);
         g.planting = IslandPlanting.Lay(plan.planted, plan.made, island.heights, island.n, island.step, plan.half, solid);
         g.wild?.Grown(g.planting.pieces, g.planting.Height);

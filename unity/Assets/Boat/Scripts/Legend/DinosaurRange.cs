@@ -13,7 +13,7 @@ public sealed class DinosaurRange
     public LegendGround narrow;
     public readonly LegendSettings settings;
     public readonly PaceSettings pace;
-    public readonly float hourShift;
+    public float hourShift;
     public readonly List<Vector2> landings;
     public readonly Vector2? anchor;
     public readonly List<int> stands = new(), waters = new();

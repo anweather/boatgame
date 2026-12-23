@@ -20,7 +20,7 @@ public struct RaptorAt
 public sealed class RaptorPack
 {
     public const int Count = 3;
-    public const float TurnOver = 1.2f, RiseSeconds = 4f, WaitSeconds = 14f, NoHuntStorm = 0.45f, LairFrom = 60f, LairTo = 260f;
+    public const float TurnOver = 1.2f, RiseSeconds = 4f, WaitSeconds = 14f, NoHuntStorm = 0.45f, LairFrom = 45f, LairTo = 120f;
 
     readonly DinosaurRange range;
     readonly LegendSettings s;

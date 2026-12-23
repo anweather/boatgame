@@ -67,13 +67,13 @@ public sealed class DinosaurSigns
         float least = float.MaxValue;
         var from = isle.range.anchor ?? Vector2.zero;
         foreach (var l in isle.range.landings)
-            for (float d = 8f; d < 30f; d += 2f)
+            for (float d = 6f; d < 64f; d += 2f)
             {
                 var p = l - l.normalized * d;
-                float h = isle.height(p), score = (l - from).magnitude + Mathf.Abs(h - 2.2f) * 12f + (Up(p).y < 0.97f ? 60f : 0f) + (isle.range.wide.InASolid(p, 3.5f) ? 90f : 0f);
+                float h = isle.height(p), score = (l - from).magnitude + Mathf.Abs(h - 1.6f) * 12f + d * 0.4f + (Up(p).y < 0.97f ? 60f : 0f) + (isle.range.wide.InASolid(p, 3.5f) ? 90f : 0f);
                 foreach (var t in isle.trunks)
                     if ((new Vector2(t.x, t.y) - p).magnitude < 4f) score += 40f;
-                if (h < 1.3f || score >= least) continue;
+                if (h < 0.7f || score >= least) continue;
                 least = score;
                 best = p;
             }
