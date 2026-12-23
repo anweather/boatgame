@@ -207,6 +207,7 @@ public class SaveGameTests
             n.Add("iceTaken", new object[] { new Node().Add("piece", IcePiece).Add("blocks", 2) });
         }
         if (version >= 35) n.Add("rogues", RoguesRunning);
+        if (version >= 36) n.Add("spoken", SpokenLines);
         return Text(n);
     }
 
@@ -356,6 +357,7 @@ public class SaveGameTests
             e.iceTaken = new List<IceTakenSaved> { new IceTakenSaved { piece = IcePiece, blocks = 2 } };
         }
         if (version >= 35) e.rogues = RoguesRunning;
+        if (version >= 36) e.spoken = SpokenLines;
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
@@ -483,7 +485,7 @@ public class SaveGameTests
     }
 
     const float ChafeWorn = 0.75f, FreakSign = 1.25f;
-    const string RoguesRunning = "120.5 8.25 -40 0.6 0 0.8 24690 -31 2064385";
+    const string RoguesRunning = "120.5 8.25 -40 0.6 0 0.8 24690 -31 2064385", SpokenLines = "spoken 1\ndeed back 4\nsaid home/6#00ab12 3\n";
 
     [Test]
     public void TheChafedSheetsAreKeptAndAnOlderSavesAreAllWhole()

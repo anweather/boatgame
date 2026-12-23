@@ -40,7 +40,7 @@ public static partial class TalkTowns
 
     public static TalkTown Home(HomeVillagePlan plan, HutPlan.Hut? smokehouse, int place = 0, string name = "home")
     {
-        var t = new TalkTown { seed = plan.site.seed, place = place, centre = plan.site.middle, name = name, voice = HomeVoice, kind = SettlementKind.Village, habits = Habits(), standing = Standing(), waysMeetWithin = WaysMeet };
+        var t = new TalkTown { seed = plan.site.seed, place = place, centre = plan.site.middle, name = name, voice = HomeVoice, cast = PeopleLines.Home, kind = SettlementKind.Village, habits = Habits(), standing = Standing(), waysMeetWithin = WaysMeet };
         Places(t, plan, smokehouse);
         Ways(t, plan);
         Gardens(t, plan);

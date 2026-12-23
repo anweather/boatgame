@@ -61,6 +61,7 @@
     <GameModuleFile Include="$(Game)World/Throwing.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/Warmth.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/WaterFaces.cs"                                 Module="world" />
+    <GameModuleFile Include="$(Game)World/WordsKept.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/World.cs"                                      Module="world" />
     <GameModuleFile Include="$(Game)Strike/LightningStrike.cs"                           Module="strike" />
     <GameModuleFile Include="$(Game)Strike/MeteorStrike.cs"                              Module="strike" />
@@ -228,16 +229,21 @@
     <GameModuleFile Include="$(Game)Talk/CityDoors.cs"                                   Module="talk" />
     <GameModuleFile Include="$(Game)Talk/CityVoice.cs"                                   Module="talk" />
     <GameModuleFile Include="$(Game)Talk/CityVoices.cs"                                  Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/CrewWatched.cs"                                 Module="talk" />
     <GameModuleFile Include="$(Game)Talk/DayPlanner.cs"                                  Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Directions.cs"                                  Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Folk.cs"                                        Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Murmur.cs"                                      Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Needs.cs"                                       Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/OwnWords.cs"                                    Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/PeopleLines.cs"                                 Module="talk" />
     <GameModuleFile Include="$(Game)Talk/PeopleSettings.cs"                              Module="talk" />
     <GameModuleFile Include="$(Game)Talk/PersonDay.cs"                                   Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Reasons.cs"                                     Module="talk" />
     <GameModuleFile Include="$(Game)Talk/Speech.cs"                                      Module="talk" />
     <GameModuleFile Include="$(Game)Talk/SpokenAsk.cs"                                   Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/SpokenBook.cs"                                  Module="talk" />
+    <GameModuleFile Include="$(Game)Talk/SpokenLine.cs"                                  Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TalkRound.cs"                                   Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TalkSettings.cs"                                Module="talk" />
     <GameModuleFile Include="$(Game)Talk/TalkTown.cs"                                    Module="talk" />

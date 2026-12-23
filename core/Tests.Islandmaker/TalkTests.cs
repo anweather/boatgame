@@ -73,6 +73,7 @@ public class TalkTests
         yield return Speech.Done(p, ask, now, S);
         yield return Speech.Heard(p, new TalkNews { kind = NewsKind.Short, good = "resin", place = 2 }, now, S);
         yield return Speech.Heard(p, new TalkNews { kind = NewsKind.Plenty, good = "salt", place = 3 }, now, S);
+        for (int k = 0; k < OwnWords.Of(p).Length; k += 7) yield return Speech.Own(p, k, now, S);
         yield return Speech.Reason(p, Reasons.Line(p, new DayPart { why = "market", doing = Doing.Market }, 1), now, S);
     }
 

@@ -88,6 +88,9 @@ puts the world back from it.
   it the book settled the moment "Passed" at the first step after a load), and `rogues`, the rogue waves running in the
   water (`Meteors.Running`'s text, as a friend who joins hears it; through `FreakWaves.Running` and `RaiseAgain`, since
   the menu may not name the meteors); an older save's are none, its waiting wave passes. `FreakWaveSavedTests`.
+- **What the villagers have said (#1567, version 36):** `spoken`, the text of the village's `SpokenBook` (its own version, 1; `../Talk/`): which lines
+  were said and when, on how many days each person was talked to, what the crew has done as they know it. Written and read through
+  `World/WordsKept`, since the menu may not name the talk; an older save's is empty (`SpokenKept`). `OwnWordsTests.TheBookIsKeptByTheSaveAsText`.
 - `LooseSaved` (`Save/LooseSaved.cs`) and `FlaxPull` (`Save/FlaxPull.cs`) are in the core too.
 - **An assembly of its own, `Boat.Save` (R17):** on `Boat.World` only. `LooseSaved`, `FlaxPull` (from `Land/`) and
   `OldSaves` (from `Play/`) moved in. `FlaxPull` carries no Netcode marker: the network keeps its list as
