@@ -54,9 +54,9 @@ public static class NewHomePosts
         famer.seat = 0.36f;
         return new[]
         {
-            R(LifeKind.Garden, HomeCast.Nel, Early | Noon, -1.4f, 2.95f, 180f, Sq, 0.8f, "digging", "hands on the knees"),
-            R(LifeKind.Garden, HomeCast.Nel, Late | Last, 1.6f, -2.95f, 0f, Sq, 0.8f, "digging", "rubbing the hands"),
-            R(LifeKind.Garden, HomeCast.Kas, Early, 1.9f, 2.95f, 180f, Sq, 0.7f, "digging", "hands on the knees"),
+            R(LifeKind.Garden, HomeCast.Nel, Early | Noon, -1.4f, 3.2f, 180f, Sq, 0.8f, "digging", "hands on the knees"),
+            R(LifeKind.Garden, HomeCast.Nel, Late | Last, 1.6f, -3.2f, 0f, Sq, 0.8f, "digging", "rubbing the hands"),
+            R(LifeKind.Garden, HomeCast.Kas, Early, 1.9f, 3.2f, 180f, Sq, 0.7f, "digging", "hands on the knees"),
             R(LifeKind.YoungPalms, HomeCast.Kas, Late, 0f, 0f, 0f, Sq, 0.7f, "digging", "hands on the knees"),
             R(LifeKind.YoungPalms, HomeCast.Kas, Noon, 1f, 0f, 0f, St, 0.5f, "shading the eyes", "hands on the hips"),
             R(LifeKind.Gourds, HomeCast.Vikir, Early | Noon, -0.6f, 1.75f, 180f, Sq, 0.8f, "filling a gourd", "hands on the knees"),
@@ -66,8 +66,8 @@ public static class NewHomePosts
             R(LifeKind.WashingLine, HomeCast.Sano, Early, -1.2f, 0.95f, 180f, St, 0.8f, "hanging mats", "hands on the hips"),
             R(LifeKind.FishRacks, HomeCast.Rar, Mornings, -1.1f, -1.75f, 0f, St, 0.75f, "hanging fish", "hands on the hips"),
             R(LifeKind.FishRacks, HomeCast.Niloth, Mornings, 1.1f, 1.75f, 180f, St, 0.6f, "hanging fish", "shading the eyes"),
-            R(LifeKind.Canoe, HomeCast.Sukir, Days, 2.2f, 0.8f, -90f, Ow, 0.85f, "scraping a hull"),
-            R(LifeKind.Canoe, HomeCast.Loth, Days, -2.2f, 1.4f, 90f, Ow, 0.7f, "hammering"),
+            R(LifeKind.Canoe, HomeCast.Sukir, All4, 2.2f, 0.8f, -90f, Ow, 0.85f, "scraping a hull"),
+            R(LifeKind.Canoe, HomeCast.Loth, All4, -2.2f, 1.4f, 90f, Ow, 0.7f, "hammering"),
             R(LifeKind.Canoe, HomeCast.Kemu, Early | Noon | Last, 2.5f, -2.6f, -60f, Sq, 0.7f, "playing with a canoe", "hands on the knees"),
             Seat(LifeKind.OldBench, HomeCast.Neth, All4, -0.42f, 0.02f, 0f, NewLifeThings.BenchSeat, 0.7f, "hands on the knees", "nodding", "whittling"),
             Seat(LifeKind.OldBench, HomeCast.Zer, All4, 0.42f, 0.02f, 0f, NewLifeThings.BenchSeat, 0.6f, "twisting cord", "nodding", "shading the eyes"),

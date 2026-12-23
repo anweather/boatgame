@@ -81,13 +81,14 @@ public sealed class NewHomeFeet
         foreach (var o in life.places)
             if (o.thing.solid)
             {
-                if (o.points.Count == 0) Block(o.at, o.thing.half.magnitude + 1f, p => o.Outside(p));
+                if (o.points.Count == 0) Block(o.at, o.thing.half.magnitude + 1f, p => o.Outside(p) - (o.thing.kind == LifeKind.Garden ? 0.25f : 0f));
                 else
                     foreach (var q in o.points) Block(q, 1.5f, p => (p - q).magnitude - o.thing.half.x);
             }
         foreach (var l in life.lamps)
             if (l is { } lamp) Block(lamp, 1f, p => (p - lamp).magnitude - 0.1f);
         foreach (var s in life.stumps) Block(s, 1f, p => (p - s).magnitude - 0.3f);
+        foreach (var g in life.greens) Block(g.at, 1f, p => (p - g.at).magnitude - 0.15f);
         Block(camp.fire, 3f, p => (p - camp.fire).magnitude - 1f);
         foreach (var s in camp.seats) Block(s, 2f, p => (p - s).magnitude - 0.85f);
         foreach (var s in camp.stacks) Block(s.at, 2f, p => (p - s.at).magnitude - s.half.magnitude);

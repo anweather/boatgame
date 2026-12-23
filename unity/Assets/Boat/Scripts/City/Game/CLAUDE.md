@@ -57,4 +57,10 @@ they brought; `SongWay` their words of the way. With the switch off none of it i
 - **What stands:** `NewHomeStands` (a list, a key a thing), a home at its step `RisingHome`, solids `NewHomeSolids`, made on a worker `NewHomeMade`, drawn
   `NewHomeShown`; on the island's drawn ground with no earth moved: `MadeIslands/NewHomeLaid`.
 - **Who lives there:** `NewHomeAlive` (a day from the deeds and the clock), `NewHomePeople`. `NewHomeKept.Where` is where the village is now, for what follows home.
-- **Prove a change:** `core/Tests.Integration.Islands/NewHomeRisesTests`; seen by `new-village:door:<day>@<hour>` on the kit bench; `docs/design/studies/new-home-rises/`.
+- **What comes after the last roof** (206): `IslandMaker/City/NewVillage/NewHomeLife` (which, when, where, by whom, how old; `Of(rising)`), its recipes `NewLifeThings`,
+  the plants, the trails and the roofs' years beside it; the ground's `NewHomeLaid.Worn`. A new thing is a row in `NewHomeLife.All`, a place in `Lay`, a recipe, and rows in `NewHomePosts`.
+- **How they walk:** `NewHomeFeet` (a grid, round what stands or will, rather on the ways), then `PeopleApart` bends or delays a walk where two would touch. Add a post
+  too near another and `NobodyIsInAnybodyOverAWholeDay` says whose.
+- **The evening:** `NewHomeEvening` says when each lamp burns, `NewHomePosts.Lighter` who stands there; `HomeVillageLamps.Hang(..., burns)` shows it; the bell is rung with the last.
+- **They talk** with `-talk` once every household has come (`TalkTowns.NewHome`, `LiveVillage.Tells`): the lines tagged `ashore`, `roof`, `roofs`, `quiet`.
+- **Prove a change:** `core/Tests.Integration.Islands/NewHomeRisesTests`, `NewHomeLivesTests`; seen by `new-village:door:<day>@<hour>` on the kit bench; `docs/design/studies/new-home-rises/`, `new-home-lives/`.

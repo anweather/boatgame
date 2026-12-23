@@ -232,7 +232,7 @@ public static class NewVillage
             Put(HomePieceKind.Landing, "the landing", landing + (site.middle - landing).normalized * 2f, new Vector2(1.5f, 1.5f), f, 0f);
             Near(HomePieceKind.Shelter, "the loom's shelter", -site.toSea * 9f, new Vector2(HomeVillageSite.ShelterHalfAcross + 0.4f, HomeVillageSite.ShelterHalfAlong + 0.4f), 0.8f, 3.4f);
             if (Has(HomePieceKind.Shelter, out var shelter)) Put(HomePieceKind.Loom, "the loom", shelter.at, new Vector2(0.9f, 0.5f), shelter.turn, 0.4f);
-            Near(HomePieceKind.AskBoard, "the ask board", site.toSea * 12f - site.Side * 4.5f, new Vector2(0.8f, 0.15f), 0.8f, 2f);
+            Near(HomePieceKind.AskBoard, "the ask board", site.toSea * 12f - site.Side * 8.5f, new Vector2(0.8f, 0.15f), 0.8f, 2f);
             Near(HomePieceKind.Stall, "the stall", site.toSea * 12.5f + site.Side * 5.5f, new Vector2(1.5f, 0.9f), 0.8f, 2.7f);
         }
 

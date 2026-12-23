@@ -48,14 +48,23 @@ public static class NewLifeThings
     static void Beds(KitRecipe r, Vector2 half, Func<Vector2, float> under, int rows)
     {
         var g = new Grown(r);
+        const int along = 14, over = 4;
         for (int j = 0; j < rows; j++)
         {
             float z = -half.y + 0.65f + j * 1.08f;
-            g.Leaf(8, 4, (i, k) =>
+            int own = j;
+            g.Leaf(along, over, (i, k) =>
             {
-                float x = Mathf.Lerp(-half.x + 0.3f, half.x - 0.3f, i / 8f), v = k / 4f * 2f - 1f;
-                return On(under, x, z + 0.4f * v, 0.02f + 0.17f * (1f - v * v) * (0.8f + 0.4f * U(i + 20 * j, 8601)));
+                float t = (float)i / along, v = k / (float)over * 2f - 1f, round = Mathf.Sqrt(Mathf.Clamp01(1f - Mathf.Pow(Mathf.Abs(2f * t - 1f), 6f)));
+                float x = Mathf.Lerp(-half.x + 0.25f, half.x - 0.25f, t) + 0.1f * (U(i + 20 * own, 8601) - 0.5f), wide = (0.36f + 0.16f * U(i + 20 * own, 8603)) * Mathf.Max(0.25f, round);
+                return On(under, x, z + wide * v + 0.08f * (U(i + 20 * own, 8605) - 0.5f), round * (1f - v * v) * (0.11f + 0.09f * U(i * 5 + k + 90 * own, 8607)) - 0.02f);
             }, CityLooks.EarthFloor);
+        }
+        r.Begin(KitPart.Tub, CityLooks.TreeBark);
+        for (int k = 0; k < rows * 11; k++)
+        {
+            float s = 0.07f + 0.1f * U(k, 8609);
+            r.Add(SolidShape.Smooth, k % 3 == 0 ? CityLooks.TreeBark : CityLooks.EarthFloor, On(under, (half.x - 0.3f) * (2f * U(k, 8611) - 1f), -half.y + 0.65f + k % rows * 1.08f + 0.9f * (U(k, 8613) - 0.5f), 0.05f), new Vector3(s, s * 0.6f, s * 0.8f), Quaternion.Euler(0f, 70f * k, 0f));
         }
     }
 

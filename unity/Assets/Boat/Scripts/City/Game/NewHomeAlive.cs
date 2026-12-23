@@ -98,8 +98,8 @@ public sealed class NewHomeAlive : LiveVillage
             var h = HomePosts.Of(who, HomeWhen.Fire);
             var at = plan.site.At(h.u, h.v);
             var post = new LivePost { at = Put(at, plan.Ground(at) + h.up), heading = HomeVillageSite.Compass(h.turn + plan.site.Facing), seat = h.seat, steady = h.steady, posture = h.posture, acts = h.acts, place = "fire", circle = h.circle, speaks = !h.quiet, teller = h.teller, firstActWith = h.firstActWith };
-            if (!h.ring && who != HomeCast.Sugon) return post;
-            var side = plan.site.middle + HomeVillageSite.Compass(plan.site.Facing + 118f + 17f * (who == HomeCast.Sugon ? -1 : who % 5)) * 3.5f;
+            if (!h.ring && who is not (HomeCast.Sugon or HomeCast.Vikir)) return post;
+            var side = plan.site.middle + HomeVillageSite.Compass(plan.site.Facing + 118f + 17f * (who == HomeCast.Sugon ? 5 : who == HomeCast.Vikir ? -1 : who % 5)) * 3.5f;
             return Post("fire", side, plan.site.middle, Posture.Floor, 0f, "clapping", "leaning back", "hands in the lap", "eating", "chin in hand");
         }
         var camp = laid.camp;
@@ -116,7 +116,7 @@ public sealed class NewHomeAlive : LiveVillage
             return post;
         }
         bool inner = n < 9;
-        float a = inner ? new[] { 28f, 50f, 72f, 128f, 152f, 208f, 232f, 288f, 312f }[n] : 20f + (n - 9) * 34.5f, r = inner ? 2.35f : 3.5f;
+        float a = inner ? new[] { 28f, 50f, 72f, 136f, 156f, 206f, 226f, 288f, 312f }[n] : 24f + (n - 9) * 34.5f, r = inner ? 2.35f : 3.5f;
         var at_ = camp.fire + HomeVillageSite.Compass(camp.facing + a) * (r + 0.25f * U(who, 1));
         return Post("fire", at_, camp.fire, n % 3 == 1 ? Posture.KneesUp : Posture.Floor, 0f, n % 3 == 1 ? "arms round the knees" : first, "leaning back", "hands in the lap", "eating", "clapping");
     }
@@ -198,7 +198,7 @@ public sealed class NewHomeAlive : LiveVillage
     {
         if (hops is { } h && r.PeopleHoused >= Half && who is HomeCast.Pogok or HomeCast.Vikir or HomeCast.Kemu)
         {
-            int k = who == HomeCast.Pogok ? 0 : who == HomeCast.Vikir ? 1 : 2;
+            int k = who == HomeCast.Pogok ? 0 : who == HomeCast.Vikir ? -1 : 2;
             var along = HomeVillageSite.Compass(plan.site.Facing + 65f);
             return Post("the hopping stones", h + along * (k == 0 ? -0.1f : -2.5f - 0.7f * k), h, k == 0 ? Posture.Own : Posture.Stand, 0.7f, k == 0 ? "hopping" : "clapping", "clapping", "pointing the way");
         }

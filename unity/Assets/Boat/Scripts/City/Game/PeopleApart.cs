@@ -6,7 +6,7 @@ using UnityEngine;
 public static class PeopleApart
 {
     public const float Room = 0.62f, Least = 0.36f, Every = 0.25f, Step = 0.3f, Most = 1.5f, KeepsRight = 0.2f, Fastest = 1.75f;
-    public const int Times = 9, Settles = 8, Waits = 40;
+    public const int Times = 9, Settles = 8, Waits = 110;
 
     static Vector2 Flat(Vector3 p) => new(p.x, p.z);
 
@@ -27,7 +27,7 @@ public static class PeopleApart
     {
         Array.Fill(at, new Vector2(float.NaN, 0f));
         foreach (var s in p.stays)
-            for (int k = Mathf.Max(0, Mathf.CeilToInt(s.from / Every)); k < at.Length && k * Every < s.to; k++) at[k] = s.Walks ? On(s, k * Every) : Flat(s.post.at);
+            for (int k = Mathf.Max(0, Mathf.CeilToInt(s.from / Every)); k < at.Length && k * Every < s.to; k++) at[k] = s.Walks ? On(s, k * Every) : Vector2.Lerp(Flat(s.post.Approach), Flat(s.post.at), Mathf.Min(k * Every - s.from, s.to - k * Every) / VillageLife.Settles);
     }
 
     public static void Lay(List<LivePerson> people, float seconds, Func<Vector2, bool> free, Func<Vector2, float> ground)
@@ -43,7 +43,7 @@ public static class PeopleApart
                     if (s.Walks && !s.rides && !s.climbs && Bent(s, i, where, free, ground, time == 0)) moved = true;
                 if (moved) Read(people[i], where[i]);
             }
-        for (int time = 0; time < 4; time++)
+        for (int time = 0; time < 6; time++)
             for (int i = 0; i < people.Count; i++)
                 for (int k = 0; k < people[i].stays.Count; k++)
                 {
@@ -64,21 +64,55 @@ public static class PeopleApart
         return n;
     }
 
+    static Vector2 Meets(LiveStay s, int who, Vector2[][] where)
+    {
+        for (int k = Mathf.Max(0, Mathf.CeilToInt(s.from / Every)); k < where[who].Length && k * Every < s.to; k++)
+        {
+            var at = On(s, k * Every);
+            for (int o = 0; o < where.Length; o++)
+                if (o != who && (where[o][k] - at).sqrMagnitude < Least * Least) return at;
+        }
+        return Flat(s.path[0]);
+    }
+
     static void Waited(LivePerson p, int k, int who, Vector2[][] where)
     {
-        LiveStay s = p.stays[k], before = k > 0 ? p.stays[k - 1] : null;
-        if (!s.Walks || s.climbs || before is { Walks: true } || Touches(s, who, where) is not (> 0 and var least)) return;
-        float from = s.from, best = from;
+        LiveStay s = p.stays[k], before = k > 0 ? p.stays[k - 1] : null, first = before;
+        if (!s.Walks || s.climbs || Touches(s, who, where) is not (> 0 and var least)) return;
+        bool two = before is { Walks: true };
+        if (two && (before.climbs || k < 2 || p.stays[k - 2].Walks)) return;
+        if (two) first = p.stays[k - 2];
+        float from = s.from, left = two ? before.from : from, best = 0f;
+        var next = k + 1 < p.stays.Count && !p.stays[k + 1].Walks ? p.stays[k + 1] : null;
+        float arrives = s.to, arrived = 0f;
+        void Late(float by, float then = 0f)
+        {
+            s.from = from + by;
+            s.to = arrives + then;
+            if (!two) return;
+            before.from = left + by;
+            before.to = from + by;
+        }
+        if (two) least += Touches(before, who, where);
         for (int w = 1; w <= Waits && least > 0; w++)
         {
-            float later = from + 0.45f * ((w + 1) / 2) * (w % 2 == 1 ? 1f : -1f);
-            if (later >= s.to || s.Metres / (s.to - later) > Fastest || before != null && later < before.from + 2f || before == null && later < 0f) continue;
-            s.from = later;
-            int touches = Touches(s, who, where);
-            if (touches < least) (least, best) = (touches, later);
+            float by = 0.45f * ((w + 1) / 2) * (w % 2 == 1 ? 1f : -1f), later = from + by;
+            if (later >= s.to || s.Metres / (s.to - later) > Fastest || first != null && left + by < first.from + 2f || first == null && later < 0f) continue;
+            Late(by);
+            int touches = Touches(s, who, where) + (two ? Touches(before, who, where) : 0);
+            if (touches < least) (least, best) = (touches, by);
         }
-        s.from = best;
-        if (before != null) before.to = best;
+        for (int w = 1; w <= Waits && least > 0 && next != null; w++)
+        {
+            float by = 0.45f * ((w + 1) / 2) * (w % 2 == 1 ? 1f : -1f);
+            if (arrives + by > next.to - 8f || first != null && left + by < first.from + 2f || first == null && left + by < 0f) continue;
+            Late(by, by);
+            int touches = Touches(s, who, where) + (two ? Touches(before, who, where) : 0);
+            if (touches < least) (least, best, arrived) = (touches, by, by);
+        }
+        Late(best, arrived);
+        if (next != null) next.from = s.to;
+        if (first != null) first.to = left + best;
         Read(p, where[who]);
     }
 
@@ -89,7 +123,8 @@ public static class PeopleApart
         var (path, along) = (s.path, s.along);
         float from = s.from, best = from;
         var (bestPath, bestAlong) = (path, along);
-        foreach (float off in asides)
+        var contact = Meets(s, who, where);
+        foreach (var (off, only) in Tried)
         {
             int last = path.Length - 1;
             var to = new Vector3[path.Length];
@@ -100,7 +135,8 @@ public static class PeopleApart
                 if (i > 0 && i < last)
                 {
                     var way = (Flat(path[i + 1]) - Flat(path[i - 1])).normalized;
-                    var at = Flat(path[i]) + new Vector2(way.y, -way.x) * (off * Mathf.Min(1f, Mathf.Min(i, last - i) * 0.5f));
+                    var at = Flat(path[i]) + new Vector2(way.y, -way.x) * (off * Mathf.Min(1f, Mathf.Min(i, last - i) * 0.5f) * (only ? Mathf.Exp(-(Flat(path[i]) - contact).sqrMagnitude) : 1f));
+                    if (!free(at)) at = Vector2.Lerp(Flat(path[i]), at, 0.6f);
                     if (free(at)) to[i] = new Vector3(at.x, ground(at), at.y);
                 }
                 if (i > 0) far[i] = far[i - 1] + Mathf.Max(1e-3f, (to[i] - to[i - 1]).magnitude);
@@ -120,7 +156,16 @@ public static class PeopleApart
         Read(p, where[who]);
     }
 
-    static readonly float[] lates = { 0f, 1f, -1f, 2f, -2f, 3.5f, -3.5f, 5f, -5f }, asides = { 0f, 0.2f, -0.2f, 0.35f, -0.35f, 0.5f, -0.5f, 0.75f, -0.75f };
+    static readonly float[] lates = { 0f, 1f, -1f, 2f, -2f, 3.5f, -3.5f, 5f, -5f }, asides = { 0f, 0.2f, -0.2f, 0.35f, -0.35f, 0.5f, -0.5f, 0.75f, -0.75f, 1.05f, -1.05f };
+
+    static IEnumerable<(float off, bool only)> Tried
+    {
+        get
+        {
+            foreach (bool only in new[] { false, true })
+                foreach (float off in asides) yield return (off, only);
+        }
+    }
 
     static bool Bent(LiveStay s, int who, Vector2[][] where, Func<Vector2, bool> free, Func<Vector2, float> ground, bool first)
     {

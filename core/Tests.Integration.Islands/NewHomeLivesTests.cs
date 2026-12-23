@@ -105,6 +105,7 @@ public class NewHomeLivesTests
                 foreach (var h in v.huts) Assert.Greater(h.Outside(q), 0.5f, $"{where}: {p.thing.name} in {h.name}");
                 foreach (var s in v.shore) Assert.Greater(s.Outside(q), 0f, $"{where}: {p.thing.name} in {s.name}");
                 foreach (var piece in v.pieces.Where(x => x.keep > 0f && x.kind != HomePieceKind.CanoeYard && NewVillage.WorkOf(x.kind) < 0)) Assert.Greater(piece.Outside(q), 0f, $"{where}: {p.thing.name} in {piece.name}");
+                if (p.thing.kind != LifeKind.WhiteStones) foreach (var stump in life.stumps) Assert.Greater((p.points.Count > 0 ? (q - stump).magnitude : p.Outside(stump)), 0.2f, $"{where}: a stump in {p.thing.name}");
                 foreach (var w in v.ways) Assert.Greater(w.Distance(q), w.wide * 0.5f, $"{where}: {p.thing.name} across {w.name}");
                 foreach (var o in life.places.Where(o => o != p && o.thing.kind is not (LifeKind.OldBoard or LifeKind.WhiteStones))) Assert.Greater(o.Outside(q), 0.3f, $"{where}: {p.thing.name} in {o.thing.name}");
             }
@@ -328,6 +329,21 @@ public class NewHomeLivesTests
         var stands = NewHomeStands.At(laid.Plan, At(40.0, d));
         Assert.AreEqual(17, stands.Count(s => s.slot != null && s.slot.StartsWith("life ")));
         CollectionAssert.AllItemsAreUnique(stands.Select(NewHomeMade.SlotOf));
+    }
+
+    [Test]
+    public void ThroughTheArchOneLooksStraightAtTheFire()
+    {
+        var fire = Plan.site.middle;
+        var stands = new NewHomeMade(laid.Plan, At(41.0, Deeds()), null).pieces.SelectMany(p => p.solids).ToList();
+        Vector3 to = new(fire.x, Plan.Ground(fire) + 0.7f, fire.y), from = new(NewHomeLaid.SeenFrom.x, 6f, NewHomeLaid.SeenFrom.y);
+        for (float t = 0.8f; t < 0.9975f; t += 0.0002f)
+        {
+            var p = Vector3.Lerp(from, to, t);
+            foreach (var b in stands) Assert.IsFalse(b.Holds(p, 0f), $"{b.what} stands before the fire");
+        }
+        var off = Plan.huts.Where(h => h.form != HomeForm.Shed).Select(h => Life.lamps[h.index].Value).Select(l => l.y - fire.y).OrderBy(y => y).ToList();
+        for (int k = 1; k < off.Count; k++) Assert.Greater(off[k] - off[k - 1], 0.9f, "two lamps in one: " + string.Join(", ", off.Select(o => o.ToString("0.0"))));
     }
 
     static readonly string[] theirDays = { CrewWatched.Ashore, CrewWatched.Roof, CrewWatched.Roofs, CrewWatched.Quiet };

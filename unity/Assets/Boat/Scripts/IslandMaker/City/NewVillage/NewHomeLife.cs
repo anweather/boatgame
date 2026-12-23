@@ -68,7 +68,8 @@ public sealed class LifeNow
 public sealed class NewHomeLife
 {
     public const float From = 8f, AfterTheLast = 1f, EachDays = 2f, NoTimberDays = 1f, FullHands = 11f, WideWay = 0.55f;
-    public const int TimberEnough = 10, Palms = 7, Stumps = 6;
+    public const int TimberEnough = 10, Palms = 7, Stumps = 6, GreensMost = 110;
+    public const float LampsApart = 3f;
     public const float RoofYoung = -0.3f, RoofHoney = 0.42f, RoofOld = 1.02f, HoneyBy = 16f, OldBy = 36f, RoofSteps = 3f, MossFrom = 48f, MossBy = 110f, SootBy = 34f;
 
     public static readonly LifeThing[] All =
@@ -106,6 +107,7 @@ public sealed class NewHomeLife
     public readonly List<Vector2> stumps = new();
     public readonly Vector2?[] lamps;
     public readonly List<(Vector2 at, int kind)>[] plants;
+    public readonly List<(Vector2 at, int kind)> greens = new();
     public readonly List<string> leftOut = new();
     readonly HomeVillagePlan plan;
     readonly NewCamp camp;
@@ -125,6 +127,7 @@ public sealed class NewHomeLife
         Lamps();
         Lay();
         for (int i = 0; i < plants.Length; i++) Plants(plan.huts[i]);
+        Greens();
         Trails();
     }
 
@@ -226,6 +229,7 @@ public sealed class NewHomeLife
             if (o.thing.kind != LifeKind.WhiteStones) least = Mathf.Min(least, o.Outside(p) - 0.9f);
         foreach (var l in lamps)
             if (l is { } lamp) least = Mathf.Min(least, (lamp - p).magnitude - 0.6f);
+        foreach (var stump in stumps) least = Mathf.Min(least, (stump - p).magnitude - 0.8f);
         if (hops is { } h0) least = Mathf.Min(least, (h0 - p).magnitude - 2.6f);
         least = Mathf.Min(least, (camp.fire - p).magnitude - NewCamp.Round);
         return Mathf.Min(least, (Site.middle - p).magnitude - 6.4f);
@@ -263,6 +267,8 @@ public sealed class NewHomeLife
 
     static float To(Vector2 a, Vector2 b) => Mathf.Atan2(b.x - a.x, b.y - a.y) * Mathf.Rad2Deg;
 
+    Vector2 Mid(float back, float side) => Site.middle - Site.toSea * back + Site.Side * side;
+
     Vector2 By(int hut, float side, float back)
     {
         var h = plan.huts[hut];
@@ -279,19 +285,19 @@ public sealed class NewHomeLife
             LifePlace p = null;
             bool found = t.kind switch
             {
-                LifeKind.Garden => Find(t, By(t.hut, 2f, 8f), at => To(at, fire), 26f, out p),
-                LifeKind.WashingLine => Find(t, Vector2.Lerp(plan.huts[t.hut].at, plan.huts[HomeVillageData.Weaver].at, 0.5f), _ => toSea + 90f, 24f, out p),
+                LifeKind.Garden => Find(t, Mid(17f, -3f), at => To(at, fire), 26f, out p),
+                LifeKind.WashingLine => Find(t, Mid(-1f, -10.5f), _ => toSea + 90f, 24f, out p),
                 LifeKind.FishRacks => Find(t, plan.huts[t.hut].at + sea * 8f, _ => toSea, 26f, out p, 1.6f),
                 LifeKind.Swing => Find(t, fire - sea * 11f + Site.Side * 4f, at => To(at, fire), 24f, out p),
                 LifeKind.YoungPalms => ThePalms(t, out p),
                 LifeKind.Canoe => TheYard(t, out p),
-                LifeKind.OldBench => Find(t, plan.huts[t.hut].DoorOut + plan.huts[t.hut].Across * 3f, _ => toSea, 14f, out p),
+                LifeKind.OldBench => Find(t, Vector2.Lerp(plan.huts[t.hut].DoorOut, Mid(14f, 9f), 0.45f), _ => toSea, 14f, out p),
                 LifeKind.Lookout => TheLookout(t, out p),
-                LifeKind.Gourds => Find(t, Place(LifeKind.Garden)?.World(5.4f, 0f) ?? By(t.hut, 5f, 6f), at => To(at, fire), 20f, out p),
+                LifeKind.Gourds => Find(t, Place(LifeKind.Garden)?.World(0f, -5.5f) ?? By(t.hut, 5f, 6f), at => To(at, fire), 20f, out p),
                 LifeKind.Bell => Find(t, fire + sea * 14f + Site.Side * 1.5f, _ => toSea, 18f, out p),
                 LifeKind.OldBoard => TheBoard(t, out p),
-                LifeKind.Den => Find(t, By(t.hut, 5f, 1f), at => To(at, fire), 18f, out p),
-                LifeKind.Shade => Find(t, Vector2.Lerp(plan.huts[t.hut].at, plan.Piece(HomePieceKind.Shelter).at, 0.5f), at => To(at, fire), 22f, out p),
+                LifeKind.Den => Find(t, Mid(13f, 9.5f), at => To(at, fire), 18f, out p),
+                LifeKind.Shade => Find(t, Mid(2f, 9.5f), at => To(at, fire), 22f, out p),
                 LifeKind.Cradle => Find(t, plan.huts[t.hut].DoorOut + plan.huts[t.hut].Across * 2.4f, at => To(at, fire), 12f, out p),
                 LifeKind.NetFrame => Find(t, plan.huts[t.hut].DoorOut - plan.huts[t.hut].Across * 3.4f, at => To(at, fire), 14f, out p),
                 LifeKind.WhiteStones => TheStones(t, out p),
@@ -393,10 +399,10 @@ public sealed class NewHomeLife
         {
             if (h.form == HomeForm.Shed) continue;
             float least = float.MaxValue;
-            for (int k = 0; k < 144; k++)
+            for (int k = 0; k < 180; k++)
             {
                 var way = HomeVillageSite.Compass(k * 10f);
-                float off = 1.35f + 0.9f * (k / 36);
+                float off = 1.35f + 0.7f * (k / 36);
                 float out_ = 0.5f;
                 while (h.Outside(h.at + way * out_) < off) out_ += 0.1f;
                 var at = h.at + way * out_;
@@ -405,7 +411,9 @@ public sealed class NewHomeLife
                 float hidden = 0f;
                 foreach (var o in plan.huts)
                     if (Vector2.Dot(o.at - at, seenFrom - at) > 0f) hidden += Mathf.Max(0f, Mathf.Max(o.wide, o.deep) * 0.5f + 1.1f - Aside(at, seenFrom, o.at));
-                float cost = hidden * 6f + 0.6f * (h.Door - at).magnitude;
+                foreach (var other in lamps)
+                    if (other is { } near) hidden += 0.05f * Mathf.Max(0f, LampsApart - Aside(at, seenFrom, near));
+                float cost = hidden * 40f + 0.6f * (h.Door - at).magnitude;
                 if (cost >= least) continue;
                 least = cost;
                 lamps[h.index] = at;
@@ -423,7 +431,7 @@ public sealed class NewHomeLife
     {
         var all = plants[h.index] = new List<(Vector2, int)>();
         if (h.form == HomeForm.Shed) return;
-        for (int k = 0; k < 24 && all.Count < 5; k++)
+        for (int k = 0; k < 36 && all.Count < 7; k++)
         {
             var way = HomeVillageSite.Compass(h.doorTo + 50f + k * 67f % 260f);
             float out_ = 0.5f, off = k % 3 == 2 ? 1.9f : 1.15f;
@@ -435,6 +443,25 @@ public sealed class NewHomeLife
             foreach (var p in places) free &= p.Outside(at) > 1f;
             foreach (var o in plan.huts) free &= o == h || o.Outside(at) > 1.2f;
             if (free) all.Add((at, (h.index + all.Count) % 4));
+        }
+    }
+
+    void Greens()
+    {
+        for (int k = 0; k < 900 && greens.Count < GreensMost; k++)
+        {
+            float r = 8.5f + 28f * HomeParts.U(206, k, 8653);
+            var at = Site.middle + HomeVillageSite.Compass(360f * HomeParts.U(206, k, 8651)) * r;
+            if (plan.Ground(at) < NewHomeRules.LowestGround || Room(at) < 0.45f) continue;
+            int near = 0;
+            foreach (var g in greens) near += (g.at - at).magnitude < 1.25f ? 9 : (g.at - at).magnitude < 3.4f ? 1 : 0;
+            if (near > 4 || greens.Count > 8 && near == 0 && k % 3 != 0) continue;
+            bool free = !stumps.Exists(s => (s - at).magnitude < 1f);
+            foreach (var h in plan.huts) free &= HomeWay.Segment(at, h.DoorOut, Site.middle) > 1.6f;
+            foreach (var p in places) free &= p.points.Count > 0 || HomeWay.Segment(at, p.World(0f, p.thing.half.y), p.World(0f, p.thing.half.y + 2.6f)) > 1.2f;
+            foreach (var all in plants)
+                if (all != null) free &= !all.Exists(q => (q.at - at).magnitude < 1.2f);
+            if (free) greens.Add((at, k % 7 == 0 ? 2 : k % 9 == 0 ? 1 : 3));
         }
     }
 

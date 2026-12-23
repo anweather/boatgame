@@ -425,6 +425,18 @@ public sealed class NewHomeStands
     {
         bool felled = rising.PeopleHoused > 0, planted = false;
         var fire = plan.site.middle;
+        if (rising.EveryoneHoused && life.greens.Count > 0)
+        {
+            int grown = NewHomeLife.PlantStage((float)rising.DaysSinceLanding - NewHomeLife.From);
+            Put($"greens {grown}", "what grows where nobody walks", fire, 0f, 30f, false, (r, under) =>
+            {
+                for (int k = 0; k < life.greens.Count * Mathf.Min(1f, 0.4f + 0.2f * grown); k++)
+                {
+                    var at = life.greens[k].at - fire;
+                    NewLifeThings.Plant(r, new Vector3(at.x, under(at) - 0.03f, at.y), life.greens[k].kind, Mathf.Clamp(grown - k % 3, 0, 4), 300 + k);
+                }
+            }, slot: "greens");
+        }
         var stumps = life.stumps.ConvertAll(p => p - fire);
         foreach (var n in life.Of(rising))
         {

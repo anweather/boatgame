@@ -41,6 +41,9 @@ Boat.exe -all-new -aboard -start-hour 9
 | The Evening Door, 15:36 | from `xyz:39000,6,0` sail to the bay; middle at 42000, 300 | the arch open from the horizon; no other island near; under the arch the ship floats | `-evening-door-rock` |
 | The Evening Door, 17:46 | walk the way up from the camp to `ground:42331,276` | the sun in the arch, ground meeting rock, no fall through | `-evening-door-rock`, `-slow-sun` |
 | The new home, any hour | Debug page: "The new home, day 0" to "day 40"; land from the raft | nobody through a sail or a wall; a post more every few seconds on day 1 and 3; the fire burns at the camp, then between the homes; smoke over the island from outside the arch | `-evening-door-rock`, `-new-home`, `-people` |
+| The new home, day 40, 18:00 to 20:00 | stand by the fire, then from the raft outside the arch | the lamps lit one after another, somebody at each; the bell once with the last; a lamp a home to count, the ship not before them | `-new-home`, `-people`, `-slow-sun` |
+| The new home, day 8, 16, 28, 40 | Debug page; walk round it | something new each time; grass off the trails; nobody through a fence, a swing or each other | `-new-home`, `-people` |
+| The new home talks | raise a hand to four of them on day 1 and day 40 | they speak of the first morning; children say "always" | `-new-home`, `-people`, `-talk` |
 | The new home, 19:50 | day 14, stand by the fire between the homes | one line sung by all, and once more | `-new-home`, `-people`, `-song-in-pieces`, `-slow-sun` |
 | The new home, two players | the host on day 3, both at the half-raised home | the same posts in the same places; saved and loaded, it goes on | the same |
 

@@ -350,7 +350,7 @@ public sealed class Scene : IScene
         var from = new Vector3(eye.x - village.shift.x, 6f, eye.y - village.shift.y);
         foreach (var c in village.Rock.cubes) Rock(c.levels[Mathf.Min(DoorRock.Levels - 1, DoorRock.LevelAt(c, from) + 1)], new Vector3(village.shift.x, 0f, village.shift.y));
         var ship = EveningDoorIsle.Anchorage + village.shift;
-        Shipped(new PlaceShip(new Vector3(ship.x + 26f, -ShipPlan.Waterline, ship.y + 34f), Quaternion.Euler(0f, 74f, 0f), (int)ShipStage.SailsAndName));
+        Shipped(new PlaceShip(new Vector3(ship.x + 26f, -ShipPlan.Waterline, ship.y + 62f), Quaternion.Euler(0f, 74f, 0f), (int)ShipStage.SailsAndName));
     }
 
     void Rock(DoorRockSkin s, Vector3 shift)
