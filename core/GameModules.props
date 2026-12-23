@@ -55,6 +55,7 @@
     <GameModuleFile Include="$(Game)World/SmallLevels.cs"                                Module="world" />
     <GameModuleFile Include="$(Game)World/StandIns.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/Throwing.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/TownHeard.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/Warmth.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/WaterFaces.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/World.cs"                                      Module="world" />
@@ -274,6 +275,10 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeLandingData.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeLandingGround.cs"          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeLandingKit.cs"             Module="islandmaker" />
+<<<<<<< HEAD
+=======
+    <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeLandingPlace.cs"           Module="islandmaker" />
+>>>>>>> origin/feature/town-sound
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeLandingWorks.cs"           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConePen.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Cone/ConeRooms.cs"                  Module="islandmaker" />
@@ -424,8 +429,8 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Things/YardSizes.cs"                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/TimberParts.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CapCompany.cs"             Module="islandmaker" />
-    <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CapLanding.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CapFolkSaid.cs"            Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CapLanding.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CapPerson.cs"              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CapStroll.cs"              Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Villages/CapTown.cs"                Module="islandmaker" />
@@ -921,10 +926,12 @@
     <GameModuleFile Include="$(Game)Sound/Maker.cs"                                      Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Muffle.cs"                                     Module="sound" />
     <GameModuleFile Include="$(Game)Sound/PartsMixer.cs"                                 Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/PlainJson.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/RecordedParts.cs"                              Module="sound" />
     <GameModuleFile Include="$(Game)Sound/RecordedPieces.cs"                             Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SeaRecipes.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SurfHeard.cs"                                  Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/TownHearing.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/WorldRecipes.cs"                               Module="sound" />
     <GameModuleFile Include="$(Game)Net/Domains.cs"                                      Module="net" />
     <GameModuleFile Include="$(Game)Net/HandoverEase.cs"                                 Module="net" />

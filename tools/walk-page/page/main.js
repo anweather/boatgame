@@ -8,6 +8,7 @@ import { Together, Who } from './friends.js';
 import { Life } from './life.js';
 import { Marks } from './marks.js';
 import { Finds } from './finds.js';
+import './sound.js';
 
 const $ = (id) => document.getElementById(id), touch = matchMedia('(pointer: coarse)').matches;
 const small = touch || Math.min(screen.width, screen.height) < 600, debug = location.hash.endsWith('debug');
