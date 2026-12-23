@@ -1,7 +1,7 @@
 // A town as it was sent, read back: fetches its files, opens the gzip, and gives its facts and its shapes; then lays the shapes that stand in one square of the town into corners ready to be drawn, with their normals worked out here (soft over a curved skin, hard at an edge) and each corner's place on its painting, sent or laid by the metre. No drawing here: the page and its tests both use it.
 import { Plants } from './flora.js';
 
-const Curved = 1, Indoors = 2, Painted = 4, Feet = 3;
+const Curved = 1, Indoors = 2, Painted = 4, Rails = 3;
 const Band = 50, Large = 17, Small = 2.6, Bulges = 0.75, Bends = 0.985;
 export const Unit = 0.002, Reach = 65.5, Stride = 16, PlaceStep = 1024, Bare = -32768;
 
@@ -42,8 +42,8 @@ export class Town {
     else if (across) this.facts.cell = across;
     this.shapes = this.facts.shapes.map((step) => ({ step }));
     this.lays = new Map((this.facts.paint?.looks ?? []).filter((l) => l.across).map((l) => [l.look, l]));
-    this.loose = new Set(this.facts.loose ?? []);
-    this.read((name) => this.section(name), this.shapes, this.facts.feet ? [0, 1, 2, Feet] : [0, 1, 2]);
+    this.gives = new Set(this.facts.gives ?? []);
+    this.read((name) => this.section(name), this.shapes, this.facts.feet ? [0, 1, 2, Rails] : [0, 1, 2]);
     for (const i of this.facts.late ?? []) this.shapes[i].late = true;
     for (const i of this.facts.far ?? []) this.shapes[i].far = true;
     this.grids = this.facts.land.map((g) => this.land(g));
@@ -61,7 +61,7 @@ export class Town {
   more(bytes) {
     const size = new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true), at = JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + size))), rest = (this.rest = bytes.subarray(4 + size)), late = (this.facts.late ?? []).map((i) => this.shapes[i]);
     this.restAt = at;
-    this.read((name) => rest.subarray(at[name][0], at[name][0] + at[name][1]), late, this.facts.feet ? [0, Feet] : [0], [0, 1, Feet]);
+    this.read((name) => rest.subarray(at[name][0], at[name][0] + at[name][1]), late, this.facts.feet ? [0, Rails] : [0], [0, 1, Rails]);
     for (const s of late) Object.assign(s, { late: false, far: false, cuts: undefined, weight: undefined, lo: undefined, hi: undefined });
     const parts = new Set(this.facts.parts.flatMap((p, i) => (late.includes(this.shapes[p[0]]) ? [i] : [])));
     const cells = this.cells.filter((c) => c.parts.some((i) => parts.has(i)));
@@ -232,16 +232,12 @@ export class Town {
   trodden(cell) {
     if (cell.flora) return null;
     if (!this.facts.feet) return [this.lay(cell, 0), this.lay(cell, 0, true)];
-    const out = new Laid(cell.from), within = new Laid(cell.from);
+    const out = new Laid(cell.from, this.gives), within = new Laid(cell.from, this.gives);
     for (const i of cell.parts) {
-      const p = this.facts.parts[i], shape = this.shapes[p[0]];
-      if (this.loose.has(p[0])) continue;
-      if (shape.levels[Feet]?.length) out.part(p, this.cut(shape, Feet), 0, true);
-      else {
-        const cut = this.cut(shape, 0), roomed = i < this.facts.names.length;
-        out.part(p, cut, 0, !roomed);
-        if (roomed) within.part(p, cut, Indoors, false);
-      }
+      const p = this.facts.parts[i], shape = this.shapes[p[0]], cut = this.cut(shape, 0), roomed = i < this.facts.names.length;
+      out.part(p, cut, 0, !roomed);
+      if (roomed) within.part(p, cut, Indoors, false);
+      if (shape.levels[Rails]?.length) out.part(p, this.cut(shape, Rails), 0, true);
     }
     return [out.done(), within.done()];
   }
@@ -438,8 +434,9 @@ export function placed(p, x, y, z) {
 }
 
 class Laid {
-  constructor(from) {
+  constructor(from, gives = null) {
     this.from = from;
+    this.gives = gives;
     this.room(4096, 8192);
     this.corners = this.count = 0;
   }
@@ -452,7 +449,7 @@ class Laid {
   }
 
   part(p, cut, wanted, whole) {
-    const many = cut.corners, [, , , , qa, qb, qc, qw, size = 1] = p, [fx, fy, fz] = this.from, first = this.corners, to = whole || !cut.mixed ? null : new Int32Array(many).fill(-1);
+    const many = cut.corners, [, , , , qa, qb, qc, qw, size = 1] = p, [fx, fy, fz] = this.from, first = this.corners, to = (whole || !cut.mixed) && !this.gives ? null : new Int32Array(many).fill(-1);
     if (!many || (!whole && !cut.mixed && cut.kind !== wanted)) return;
     if (this.corners + many > this.bytes.byteLength / Stride || this.count + cut.tri.length > this.tri.length) this.room(Math.max((this.bytes.byteLength / Stride) * 2, this.corners + many), Math.max(this.tri.length * 2, this.count + cut.tri.length));
     const put = (c) => {
@@ -479,8 +476,9 @@ class Laid {
       return;
     }
     for (let i = 0; i < cut.tri.length; i++) {
-      if (cut.kinds[(i / 3) | 0] !== wanted) continue;
+      if (!whole && cut.kinds[(i / 3) | 0] !== wanted) continue;
       const c = cut.tri[i];
+      if (this.gives?.has(cut.look[c])) continue;
       if (to[c] < 0) to[c] = put(c);
       this.tri[this.count++] = to[c];
     }

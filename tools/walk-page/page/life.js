@@ -278,7 +278,7 @@ export class Life {
     }
     if (!v.way) return;
     if (Math.hypot(...v.off) > 0.05 && ![base, v.at(clock + 0.15), v.at(clock + 0.4)].every((b) => this.free(b[0] + v.off[0], b[1], b[2] + v.off[1]))) {
-      const less = Math.max(0, 1 - (2.2 * dt) / Math.hypot(...v.off));
+      const less = Math.max(0, 1 - (2 * dt) / Math.hypot(...v.off));
       v.off = [v.off[0] * less, v.off[1] * less];
       v.behind += dt;
       return;

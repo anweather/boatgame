@@ -5,7 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The towns' paint for the walk page: a recipe with painted skins is laid by the kit's own thinner (KitThin), which carries each corner's place on its painting through every level, in place of the page's; its fourth level is what feet and hands meet (as TownFooting has it: hand rails stop a body, leaves and cloth do not). Sheet writes a town's paintings side by side on one picture at half their size, each with Pad dots of itself again on every side, and says where each lies. `seen` says how a look's colour is told, from 1, as the game draws it (a plank shows its texture's dark corner), to 0, as it is said to be. A look with no painting of its own can borrow one (`borrow=look,painting,metres across,metres up,how much[,walls (not on what lies level)]`): the page lays it by the metre and takes from it only what is light and dark, on the look's own colour.
+// The towns' paint for the walk page: a recipe with painted skins is laid by the kit's own thinner (KitThin), which carries each corner's place on its painting through every level, in place of the page's; its fourth level is its hand rails, which stop a body. The body meets the near level as it is drawn, but for what gives way to it (Gives, as TownFooting says): the town's own footing lies up to 6 cm off, and shut half the giant's doors to this page's body. Sheet writes a town's paintings side by side on one picture at half their size, each with Pad dots of itself again on every side, and says where each lies. `seen` says how a look's colour is told, from 1, as the game draws it (a plank shows its texture's dark corner), to 0, as it is said to be. A look with no painting of its own can borrow one (`borrow=look,painting,metres across,metres up,how much[,walls (not on what lies level)]`): the page lays it by the metre and takes from it only what is light and dark, on the look's own colour.
 public static class Paint
 {
     const int Pad = 8, Half = 2, Wide = 1040;
@@ -31,11 +31,11 @@ public static class Paint
         var thin = new KitThin(r, false);
         var near = new KitThinning(NearFrom * nearer * Mathf.Sqrt(looser), 3f, false, true, 2f, 0.4f);
         var plain = new KitThinning(PlainFrom * plainer * Mathf.Sqrt(looser), 3.5f, false, false, 10f, 0.8f);
-        var far = new KitThinning(FarFrom, 5f, true, false, 16f, 0.9f);
+        var far = new KitThinning(FarFrom * Mathf.Sqrt(looser), 5f, true, false, 16f, 0.9f);
         var first = thin.At(near, new KitShapes());
         var second = thin.At(plain, new KitShapes());
         var third = new KitThin(r, true).At(far, new KitShapes());
-        return new[] { SoupOf(r, mirrored, first, false), SoupOf(r, mirrored, second, false), SoupOf(r, mirrored, third, true), Footing(r, mirrored) };
+        return new[] { SoupOf(r, mirrored, first, false), SoupOf(r, mirrored, second, false), SoupOf(r, mirrored, third, true), Rails(r, mirrored) };
     }
 
     static void Put(Soup s, KitRecipe r, bool mirrored, KitMesh.Skin k)
@@ -64,10 +64,9 @@ public static class Paint
         return s;
     }
 
-    static Soup Footing(KitRecipe r, bool mirrored)
+    static Soup Rails(KitRecipe r, bool mirrored)
     {
-        var made = new KitThin(r, false, null, KitLeaf.Drawn.Open, TownFooting.As).At(TownFooting.For(r), new KitShapes());
-        var s = SoupOf(r, mirrored, made, false);
+        var s = new Soup();
         int look = Program.Look(TownFooting.Stuff);
         Vector3 At(Vector3 p) => mirrored ? new Vector3(r.frontage - p.x, p.y, p.z) : p;
         foreach (var (from, to, high) in r.rails)
@@ -78,6 +77,8 @@ public static class Paint
         }
         return s;
     }
+
+    public static int[] Gives(Dictionary<string, int> looks) => looks.Where(l => l.Key.Contains('.') && TownFooting.As(l.Key) == null).Select(l => l.Value).OrderBy(i => i).ToArray();
 
     public static object Sheet(string folder, Dictionary<string, int> looks, IEnumerable<string> borrowed)
     {

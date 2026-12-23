@@ -74,7 +74,7 @@ public sealed class NearIsleGround : ITestGround
         public float WaterAt(float x, float z) => of.WaterAt(x - Fire.x, z - Fire.y);
         public bool Wet(float x, float z) => of.Wet(x - Fire.x, z - Fire.y);
         public TestLook Look(float x, float z) => of.Look(x - Fire.x, z - Fire.y);
-        public SiteMarks Marks { get; init; }
+        public SiteMarks Marks { get; set; }
     }
 
     static SiteMarks Marks() => new SiteMarks().Point(NearVillage.Fire, Fire).Point(NearVillage.SeaWay, Vector2.up).Number(NearVillage.Level, NearVillageGround.Level).Number(NearVillage.Round, NearVillageGround.Round)

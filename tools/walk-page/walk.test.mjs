@@ -65,7 +65,7 @@ for (const place of JSON.parse(readFileSync(new URL('places.json', import.meta.u
     let from = [...body.home];
     assert.ok(from[1] > other.facts.water, 'one begins on something');
     for (const [x, z] of place.walks) {
-      const found = way(body, from, [x, Math.max(other.heightAt(x, z), other.facts.water) + 0.5, z], { within: 1.5, up: 2.4, greed: 1.7, most: 60000 });
+      const found = way(body, from, [x, Math.max(other.heightAt(x, z), other.facts.water) + 0.5, z], { within: 1.5, up: 2.4, greed: 1.7, most: 200000 });
       assert.ok(found.path, `no way to ${x},${z}: came to ${found.near}`);
       from = found.path.at(-1);
     }
