@@ -163,8 +163,10 @@ def make(name,sex):
         if getattr(h,'beard',0)==0: h.O=np.zeros_like(h.V)
         parts[f'hair{i}']=h
     return dict(parts=parts,skin=full,fr=fr,J=mh.joints(V),V=V,name=name,sex=sex,scalp=m,h=st['height'])
+def line_angle(V,fr,m):
+    i=np.where((m>.0)&(np.abs(V[:,0])<.02))[0];c=np.array([(fr['front']+fr['back'])/2,fr['e'][2]+.015]);return np.arctan2(V[i,2]-c[1],c[0]-V[i,1])[V[i,1]<c[0]].min()+.02
 def long_hair(sk,V,fr,m,rng,hc,k,n,end,wave,wid=.012,thk=.006,side_part=.012):
-    e=fr['e'];hh=fr['top']-e[2];L=[];cs=[];P=np.concatenate([roots(V,BODY,m,n,0,rng),np.array([sk.near((side_part-sg*.011,y,fr['top']+.03))[0] for y in np.linspace(fr['front']+.004,crown(fr)[1]+.05*k,26) for sg in(-1,1)])]);cy=(fr['front']+fr['back'])/2+.02;ax=np.abs(V[fr['wide'],0]).max()
+    e=fr['e'];hh=fr['top']-e[2];L=[];cs=[];P=np.concatenate([roots(V,BODY,m,n,0,rng),np.array([sk.ray((side_part-sg*.011,(fr['front']+fr['back'])/2,e[2]+.015),(0,-np.cos(q),np.sin(q)))[0] for q in np.linspace(line_angle(V,fr,m),1.9,24) for sg in(-1,1)])]);cy=(fr['front']+fr['back'])/2+.02;ax=np.abs(V[fr['wide'],0]).max()
     ear=V[EAR];ez=ear[:,2].mean();ey=ear[:,1].mean()
     for ip,p in enumerate(P):
         s=(1 if p[0]>side_part else -1) if ip<n else (-1 if (ip-n)%2==0 else 1);q,nn,_,_=sk.near(p);X=[q+nn*.004];N=[nn];frontness=smooth(ey+.0,fr['front']+.03,np.array(p[1]))
@@ -172,7 +174,7 @@ def long_hair(sk,V,fr,m,rng,hc,k,n,end,wave,wid=.012,thk=.006,side_part=.012):
         for i in range(60):
             on=x[2]>ez+.012
             if on:
-                d=np.array([s*.8,.25+.15*float(frontness),-.55]) if abs(x[0])<ax*.75 else np.array([0,.35*float(frontness),-1.])
+                d=np.array([s*.8,.25+.50*float(frontness),-.42]) if abs(x[0])<ax*.75 else np.array([0,.35*float(frontness),-1.])
                 q,nn,_,_=sk.near(x);d=d-nn*(d@nn);x2=x+nrm(d)*.011;q,nn,_,_=sk.near(x2);x2=q+nn*(.013+.004*np.sin(i*.9+p[1]*80));n2=nn
             else:
                 r=np.array([x[0],x[1]-cy]);a=np.arctan2(r[0],r[1]);a=np.clip(a,-1.75,1.75);tr=ax*1.10+.006;tgt=np.array([np.sin(a)*tr,np.cos(a)*tr*1.0+cy]);x2=np.array([*(x[:2]*.82+tgt*.18),x[2]-.012]);q,nn,_,dd=sk.near(x2);
