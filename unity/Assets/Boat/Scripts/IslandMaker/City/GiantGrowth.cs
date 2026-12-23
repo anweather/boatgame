@@ -6,11 +6,13 @@ using UnityEngine;
 public struct ShellForm
 {
     public Vector3 at;
-    public float half, eaves, rise, front, back, lip, droop, close, wall;
+    public float half, eaves, rise, front, back, lip, droop, close, wall, ends;
     public int number, bands, rows, across;
     public bool crest, patched, under;
 
     public float Length => back - front;
+
+    public bool Indoors(float z) => z > wall && (ends <= 0f || z < ends);
 }
 
 public static class GiantGrowth
@@ -129,7 +131,7 @@ public static class GiantGrowth
         }
     }
 
-    public static void Woven(Grown g, Func<float, float, Vector3> on, int across, int up, float bulge = 0.022f, string look = null, string other = null, bool both = true, Vector3? within = null)
+    public static void Woven(Grown g, Func<float, float, Vector3> on, int across, int up, float bulge = 0.022f, string look = null, string other = null, bool both = true, Vector3? within = null, Func<Vector3, bool> indoors = null)
     {
         string a = look ?? CityLooks.DriedWeed, b = other ?? CityLooks.OldWeed;
         Vector3 P(int i, int j, float side)
@@ -148,16 +150,20 @@ public static class GiantGrowth
             string Lined(int i, int j) => j % 5 == 2 ? CityLooks.DriedWeed : CityLooks.Bleached;
             var was = g.within;
             g.Sheet(across, up, (i, j) => P(i, j, 0f), Look, false, front);
-            g.within = true;
             float deep = (front ? -1f : 1f) * Mathf.Max(0.05f, 1.7f * bulge);
             float shy = Mathf.Min(0.1f, Mathf.Abs(deep) / Mathf.Max(0.1f, Vector3.Distance(on(0f, 0.5f), on(1f, 0.5f))));
-            g.Sheet(across, up, (i, j) =>
+            foreach (bool inside in indoors == null ? new[] { true } : new[] { false, true })
+            {
+                g.within = inside;
+                g.Sheet(across, up, Lining, Lined, false, !front, indoors == null ? null : (i, j) => indoors(on((i + 0.5f) / across, (j + 0.5f) / up)) != inside);
+            }
+            Vector3 Lining(int i, int j)
             {
                 float u = Mathf.Min(0.98f, i / (float)across), v = Mathf.Min(0.98f, j / (float)up);
                 var at = on(u, v);
                 var p = i == 0 || i == across ? on(i == 0 ? shy : 1f - shy, j / (float)up) : P(i, j, 0f);
                 return p + Vector3.Cross(on(u + 0.02f, v) - at, on(u, v + 0.02f) - at).normalized * deep;
-            }, Lined, false, !front);
+            }
             g.within = was;
             return;
         }
@@ -222,7 +228,7 @@ public static class GiantGrowth
         foreach (bool indoors in new[] { false, true })
         {
             g.within = indoors;
-            g.Sheet(18, 14, (i, j) => OnShell(inner, -1f + i / 9f, j / 14f) - Vector3.up * 0.05f, (_, j) => j % 4 == 1 ? CityLooks.DriedWeed : CityLooks.Bleached, false, true, (i, j) => OnShell(inner, -1f + (i + 0.5f) / 9f, (j + 1.05f) / 14f).z - f.at.z > f.wall != indoors);
+            g.Sheet(18, 14, (i, j) => OnShell(inner, -1f + i / 9f, j / 14f) - Vector3.up * 0.05f, (_, j) => j % 4 == 1 ? CityLooks.DriedWeed : CityLooks.Bleached, false, true, (i, j) => OnShell(inner, -1f + (i + 0.5f) / 9f, (j + 1.05f) / 14f) is var q && f.Indoors(q.z - f.at.z) != indoors);
         }
         g.within = false;
         for (int j = 0; j < f.rows; j++)

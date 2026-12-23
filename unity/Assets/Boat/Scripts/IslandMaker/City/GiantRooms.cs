@@ -40,6 +40,13 @@ public static class GiantRooms
         foreach (float e in new[] { -0.24f, 0.24f }) GiantGrowth.Pole(g, V(s.cx + e, s.roof(e, z) - 0.1f, z - 0.3f), V(s.cx + e, s.roof(e, z) - 0.1f, z + 0.3f), 0.03f, 2);
     }
 
+    static float BackAt(GiantShape s)
+    {
+        float z = s.z1;
+        while (z > s.z0 && s.half(z) < 0.6f) z -= 0.02f;
+        return z;
+    }
+
     static void Frame(Grown g, GiantShape s, int ribs, int number)
     {
         for (int k = 0; k < ribs; k++)
@@ -57,7 +64,7 @@ public static class GiantRooms
     {
         g.within = true;
         bool loft = who.lay == GiantLay.Loft;
-        float from = s.z0 - 1.45f, end = s.z1 - 0.06f, loftFrom = 3.55f, loftHigh = 1.99f;
+        float from = s.z0 - 1.45f, end = BackAt(s) - 0.17f, loftFrom = 3.55f, loftHigh = 1.99f;
         float Roof(Vector3 p) => loft && p.z > loftFrom && p.y < loftHigh ? loftHigh : s.roof(Mathf.Clamp(p.x - s.cx, -s.half(p.z), s.half(p.z)), Mathf.Clamp(p.z, s.z0, s.z1));
         var t = new GiantThings(r, g, room, who, Roof, seed);
         void Side(float side, float z, float reach, Action draw)
@@ -266,7 +273,7 @@ public static class GiantRooms
         g.within = true;
         const float cross = 4.3f, stage = 1.05f;
         var t = new GiantThings(r, g, room, GiantHousehold.Of("the breath-counter's house"), p => p.y < cross ? cross : s.roof(p.x - s.cx, p.z), 33) { shine = 2.1f };
-        for (int k = 0; k < 7; k++) room.windows.Add((V(s.cx, 6.2f, 4.5f + 3.8f * k), 1.2f, CityLooks.Linen));
+        for (int k = 0; k < 7; k++) room.windows.Add((V(s.cx, 6.2f, 4.5f + 3.6f * k), 1.2f, CityLooks.Linen));
         Frame(g, s, 8, 33);
         for (int k = 0; k < 9; k++)
         {
@@ -329,8 +336,8 @@ public static class GiantRooms
             foreach (bool turned in new[] { false, true }) g.Sheet(20, 2, (i, j) => Eye(Mathf.Cos(Round * i / 20f) * reach * (1f - j / 2f) / 3.2f, Mathf.Sin(Round * i / 20f) * reach * (1f - j / 2f) / 1.25f, proud), (_, _) => look, true, turned);
         for (int k = 1; k < 8; k++) if (k is not (3 or 4 or 5)) g.Tube(new[] { Eye(-1f + k / 4f, -1f, 0.02f), Eye(-1f + k / 4f, 0f, 0.03f), Eye(-1f + k / 4f, 1f, 0.02f) }, _ => 0.04f, 6, (_, _) => Thicket);
         foreach (float b in new[] { -1f, 1f }) g.Tube(Enumerable.Range(0, 19).Select(k => Eye(-1f + k / 9f, b, 0.03f)).ToArray(), _ => 0.12f, 8, (_, _) => WornThicket);
-        room.windows.Add((V(wall + 0.7f, eyeUp, eyeAt - 1.4f), 0.9f, CityLooks.PearlLit));
-        room.windows.Add((V(wall + 0.7f, eyeUp, eyeAt + 1.4f), 0.9f, CityLooks.PearlLit));
+        room.windows.Add((V(wall + 0.4f, eyeUp, eyeAt - 1.4f), 0.9f, CityLooks.PearlLit));
+        room.windows.Add((V(wall + 0.4f, eyeUp, eyeAt + 1.4f), 0.9f, CityLooks.PearlLit));
         foreach (var (x, z) in new[] { (-2.6f, 7.6f), (2.6f, 7.6f), (-2.4f, 13.6f), (0.6f, 19.6f), (2.6f, 22.6f), (-2.9f, 18.9f), (-1.6f, 27.4f), (1.6f, 27.4f) }) t.Lamp(s.cx + x, 2.7f, z, 0.24f);
         room.lamp = V(s.cx + 2.55f, 2.2f, 15.6f);
         Clear(r, s.cx - 2.45f, s.cx + 2.45f, 4.4f, 7.9f);

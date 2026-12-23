@@ -179,7 +179,7 @@ public static class GiantLandingKit
         var g = new Grown(r) { thrifty = true };
         int form = Form(h);
         float inset = form == 3 ? 0.55f : 0f, half = h.wide * 0.5f - 0.12f - inset * 0.5f, cx = h.wide * 0.5f + (form == 3 ? -inset * 0.5f : 0f);
-        var f = new ShellForm { at = new Vector3(cx, 0f, 0f), half = half, eaves = h.eaves + 0.15f * U(h.seed, 1, 8811), rise = h.rise + 0.35f * U(h.seed, 2, 8811), front = 0.75f, wall = WallAt, back = h.deep - 0.05f, lip = 0.75f + 0.45f * U(h.seed, 3, 8811), droop = 0.42f + 0.16f * U(h.seed, 4, 8811), close = 0.88f, number = Mathf.Abs(h.seed) % 1000, bands = (form & 1) == 1 ? 2 : 1, rows = 11, across = 11, crest = (form & 2) == 2, patched = h.household.standing == Standing.Middle };
+        var f = new ShellForm { at = new Vector3(cx, 0f, 0f), half = half, eaves = h.eaves + 0.15f * U(h.seed, 1, 8811), rise = h.rise + 0.35f * U(h.seed, 2, 8811), front = 0.75f, wall = WallAt, ends = h.deep - 0.75f, back = h.deep - 0.05f, lip = 0.75f + 0.45f * U(h.seed, 3, 8811), droop = 0.42f + 0.16f * U(h.seed, 4, 8811), close = 0.88f, number = Mathf.Abs(h.seed) % 1000, bands = (form & 1) == 1 ? 2 : 1, rows = 11, across = 11, crest = (form & 2) == 2, patched = h.household.standing == Standing.Middle };
         Raft(r, g, h, ground, cx - half + 0.22f, cx + half - 0.22f, 0f, h.deep - 0.9f);
         GiantGrowth.Shell(g, f);
         var shape = Shape(f, WallAt, h.deep - 0.75f, 0.36f);
@@ -244,7 +244,7 @@ public static class GiantLandingKit
             return new Vector3(x, Roof(z) + 0.12f + 0.16f * Mathf.Sin(Mathf.PI * u) - 0.1f * Mathf.Sin(Mathf.PI * v) + 0.03f * CapGrowth.Wave(5f * u + 7f * v, h.seed, 1, 4), z + rag);
         }
         g.shown = GrownShown.Whole;
-        GiantGrowth.Woven(g, Mat, 30, 26, 0.045f, WornWeed, CityLooks.OldWeed, within: new Vector3(cx, 0.5f, 3f));
+        GiantGrowth.Woven(g, Mat, 30, 26, 0.045f, WornWeed, CityLooks.OldWeed, within: new Vector3(cx, 0.5f, 3f), indoors: p => p.x > x0 && p.x < x1 && p.z > z0 && p.z < z1);
         for (int k = 0; k < 9; k++)
         {
             float u = 0.12f + 0.76f * U(h.seed, k, 8821), v = 0.06f + 0.5f * U(h.seed, k, 8822);
@@ -322,7 +322,7 @@ public static class GiantLandingKit
     {
         var g = new Grown(r) { thrifty = true };
         float cx = h.wide * 0.5f, half = cx - 0.15f, porch = 2.6f;
-        var f = new ShellForm { at = new Vector3(cx, 0f, 0f), half = half, eaves = h.eaves, rise = h.rise, front = porch - 0.6f, wall = porch, back = h.deep - 0.05f, lip = 1.2f, droop = 0.4f, close = 0.86f, number = 77, bands = 3, rows = 15, across = 13, crest = true };
+        var f = new ShellForm { at = new Vector3(cx, 0f, 0f), half = half, eaves = h.eaves, rise = h.rise, front = porch - 0.6f, wall = porch, ends = h.deep - 0.8f, back = h.deep - 0.05f, lip = 1.2f, droop = 0.4f, close = 0.86f, number = 77, bands = 3, rows = 15, across = 13, crest = true };
         Raft(r, g, h, ground, 0.3f, h.wide - 0.3f, 0f, h.deep - 0.9f);
         GiantGrowth.Shell(g, f);
         var shape = Shape(f, porch, h.deep - 0.8f, 0.38f);
@@ -383,8 +383,8 @@ public static class GiantLandingKit
         g.shown = GrownShown.Whole;
         foreach (float side in new[] { -1f, 1f })
         {
-            GiantGrowth.Woven(g, (u, v) => Side(side, u, v), 80, 30, 0.04f, CityLooks.OldWeed, CityLooks.DriedWeed, within: new Vector3(cx, 0.5f, 6f));
-            GiantGrowth.Woven(g, (u, v) => Side(side, u, 0.97f) - new Vector3(side * 0.12f * v, 0.6f * v, 0f), 80, 5, 0.02f, CityLooks.OldWeed, CityLooks.DriedWeed, within: new Vector3(cx, -0.3f, 6f));
+            GiantGrowth.Woven(g, (u, v) => Side(side, u, v), 80, 30, 0.04f, CityLooks.OldWeed, CityLooks.DriedWeed, within: new Vector3(cx, 0.5f, 6f), indoors: p => p.y > 0f && p.z > z0 + 0.6f && p.z < h.deep - 0.4f);
+            GiantGrowth.Woven(g, (u, v) => Side(side, u, 0.97f) - new Vector3(side * 0.12f * v, 0.6f * v, 0f), 80, 5, 0.02f, CityLooks.OldWeed, CityLooks.DriedWeed, within: new Vector3(cx, -0.3f, 6f), indoors: _ => false);
             GiantGrowth.Net(g, (u, v) => Side(side, 0.05f + 0.9f * u, 0.42f + 0.56f * v) + new Vector3(side * 0.16f, 0.12f, 0f), 20, 6, 0.022f);
         }
         GiantGrowth.Woven(g, (u, v) => { float t = Mathf.Lerp(0.002f, 0.998f, u), x = -0.42f + 0.84f * v; return Side(Mathf.Sign(x), t, Mathf.Abs(x) / (cx - 0.15f)) + new Vector3(0f, 0.05f, 0f); }, 60, 4, 0.02f);
@@ -470,16 +470,17 @@ public static class GiantLandingKit
             CapGrowth.Rope(g, On(a, 3.3f, h.eaves), On(a, 2.5f, 0.15f), 0f, 0.03f, 2);
             CapGrowth.Boulder(g, On(a, 2.5f, -0.1f), new Vector3(0.2f, 0.3f, 0.2f), 0f, k, WornWeed);
         }
-        r.Threshold(new Vector3(mid.x - 0.5f, FloorTop, 0f), new Vector3(mid.x + 0.5f, FloorTop + 1.95f, 0.45f), 0f);
-        r.Room(new Vector3(mid.x - 0.45f, FloorTop, 0.05f), new Vector3(mid.x + 0.45f, FloorTop + 1.95f, 0.7f), false);
-        r.Door(mid.x, 1.1f, 2.1f, 0f, FloorTop);
+        float lipTop = Low(-Mathf.PI * 0.5f, 4.6f) + 0.47f;
+        r.Threshold(new Vector3(mid.x - 0.5f, lipTop, 0f), new Vector3(mid.x + 0.5f, lipTop + 1.95f, 0.85f), 0f);
+        r.Room(new Vector3(mid.x - 0.45f, lipTop, 0.75f), new Vector3(mid.x + 0.45f, lipTop + 1.95f, 1.3f), false);
+        r.Door(mid.x, 1.1f, 2.1f, 0f, lipTop);
     }
 
     static void Brow(KitRecipe r, SettlementBuilding h, Func<Vector2, float> ground)
     {
         var g = new Grown(r) { thrifty = true };
         float cx = h.wide * 0.5f, half = cx - 0.55f, wall = 3f, back = h.deep - 1f;
-        var f = new ShellForm { at = new Vector3(cx, 0f, 0f), half = half, eaves = h.eaves, rise = h.rise, front = 1.2f, wall = wall, back = h.deep - 0.1f, lip = 1.9f, droop = 0.3f, close = 0.8f, number = 41, bands = 7, rows = 35, across = 17, crest = true };
+        var f = new ShellForm { at = new Vector3(cx, 0f, 0f), half = half, eaves = h.eaves, rise = h.rise, front = 1.2f, wall = wall, ends = back, back = h.deep - 0.1f, lip = 1.9f, droop = 0.3f, close = 0.8f, number = 41, bands = 7, rows = 35, across = 17, crest = true };
         GiantGrowth.Shell(g, f);
         Walls(r, g, f, wall, back, 0.5f, 2.6f, 2.75f, false);
         Hoop(g, f, 0.006f, 0.15f, 2.7f, 3);
