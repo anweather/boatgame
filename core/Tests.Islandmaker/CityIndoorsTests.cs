@@ -184,4 +184,60 @@ public class CityIndoorsTests
                 Assert.That(n.sign, Is.EqualTo(g));
             }
     }
+
+    [Test]
+    public void ABuildingTurnedOrMirroredKeepsItsInsidesWhereItStands()
+    {
+        var recipe = OneOfEach().First(k => k.recipe.Walled).recipe;
+        var corner = new Vector3(120f, 4f, -35f);
+        foreach (float turn in new[] { 0f, 40f, 90f, 230f })
+            foreach (bool mirrored in new[] { false, true })
+            {
+                var by = Quaternion.Euler(0f, turn, 0f);
+                var kit = new CityIndoors.Kit(recipe, corner, by, mirrored, null);
+                foreach (var at in new[] { new Vector3(0f, 0f, 0f), new Vector3(1.5f, 0.7f, 3f), new Vector3(recipe.frontage, 2f, 0.4f) })
+                {
+                    var drawn = corner + by * new Vector3(mirrored ? recipe.frontage - at.x : at.x, at.y, at.z);
+                    Assert.That((kit.Placed(at.x, at.z) - new Vector2(drawn.x, drawn.z)).magnitude, Is.LessThan(1e-3f), $"turned {turn}, mirrored {mirrored}: {at} is not where it is drawn");
+                    Assert.That((kit.Local(drawn) - at).magnitude, Is.LessThan(1e-3f), $"turned {turn}, mirrored {mirrored}: a player there is not known to be at {at}");
+                }
+            }
+    }
+
+    [Test]
+    public void ADoorAskedForIsTheNearestOfItsOwnBuilding()
+    {
+        var c = Made(false);
+        foreach (var d in c.doorways)
+        {
+            Assert.That(c.DoorwayOf(d.kit, d.middle), Is.EqualTo(d.index));
+            Assert.That(c.DoorwayOf(d.kit, d.middle + 0.1f), Is.EqualTo(d.index));
+            Assert.That(c.DoorwayOf(d.kit, d.middle - 0.1f), Is.EqualTo(d.index));
+            Assert.That(d.middle, Is.InRange(0f, c.kits[d.kit].recipe.frontage));
+        }
+        Assert.That(c.DoorwayOf(-1, 1f), Is.EqualTo(-1), "no such building");
+    }
+
+    [Test]
+    public void AHouseIsFurnishedForThePeopleWhoLiveInIt()
+    {
+        var recipe = OneOfEach().First(k => k.recipe.Walled).recipe;
+        var plot = new CityPlot { type = new BuildingType("house", BuildingRole.PoorHouse, 6f, 8f), at = new Vector2(40f, 12f), dwellers = 5, standing = Standing.Middle };
+        Person Living(Vector2 at, int flat, AgeBand age, int index, bool atDoor = false) => new() { home = new TalkHome { at = at, flat = flat }, age = age, index = index, atDoor = atDoor };
+        var folk = new List<Person>
+        {
+            Living(plot.at, 0, AgeBand.Child, 1),
+            Living(plot.at, 0, AgeBand.Old, 2),
+            Living(plot.at, 0, AgeBand.Child, 3, true),
+            Living(plot.at, 1, AgeBand.Old, 4),
+            Living(plot.at + new Vector2(9f, 0f), 0, AgeBand.Child, 5),
+            new() { age = AgeBand.Old, index = 6 },
+        };
+        var h = CityIndoors.HouseholdOf(plot, recipe, folk);
+        Assert.That((h.people, h.children, h.old), Is.EqualTo((3, 2, 1)), "its own three, not the flat's above, the neighbour's or the lodger's of nowhere");
+        Assert.That(h.craftAtDoor, Is.True);
+        Assert.That(h.poor, Is.True);
+        Assert.That(CityIndoors.HouseholdOf(plot, recipe, folk, 1).people, Is.EqualTo(1), "the flat above");
+        Assert.That(CityIndoors.HouseholdOf(plot, recipe, new List<Person>()).people, Is.EqualTo(5), "none named yet: as many as its plan says");
+    }
 }
