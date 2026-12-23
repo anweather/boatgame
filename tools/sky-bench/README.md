@@ -69,6 +69,9 @@ node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/
 - With `cloud-fluff` on and the eye within 9 km of the forest island (`skyinputs.dll forest 0` prints where its top is), its peak's soft cap is drawn too (`PeakCap.shader`, put on the screen by `cap.hlsl`), with no peak under it and no overcast's shade on it.
   like, for the sun of the picture), with the ceilings the fluff asks for, in place of a `--set` for each.
 - `--month 0.03` (0 a full moon to 1 the next) holds the month; without it the moon is where the world's days put it. The moon and its light, the small moon, the stars and the night's glow are set as `Sky.NightSky` does.
+- The camera can move: `--turned <degrees>` and `--tipped <degrees>` are a turn or a tip made in the last frame (what has just come into view has no picture
+  before it); `--turns`, `--tips` (degrees a second) and `--flies x,y,z` (metres a second) move it through the last frames at 60 a second, and
+  `--film <n>` keeps those n frames as `<out>-000.png` on. The sky's inputs stay the first place's.
 - `--count` draws no picture: one frame's trace, and for each of its rays the steps of the march, how many of them looked at the cloud's density, and the texture reads (`countedMarch` and `countedTrace` in `lib.mjs` put the counters into a copy of the shader), as JSON: mean, 99th percentile and worst.
 - `--line` draws no picture: the far haze's ring (`CloudPass.shader`'s Line pass), the colour of its 256 bearings as JSON, their marches averaged as `FarHaze` does. Every picture draws that ring first and hazes by it, as the game does; `--flat-haze` hazes by the air's mean colour alone.
 - `--light` draws the clouds as `CloudsLight.cs` asks (`-clouds-light`); give it `--frames 128`, it gathers slower. `light.mjs take <folder> -- --light --frames 128` does so for every view.

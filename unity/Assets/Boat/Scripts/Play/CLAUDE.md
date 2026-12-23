@@ -346,6 +346,20 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   each upper arm in the player's own colour, `RobotBody.Dye`, and a straw hat on the others; the cloth wrap round
   the legs is gone). One's own body is made before the game knows who you are (dye 0); `NetSailor` dyes it to the
   client id's colour when you join, the one the others see you in.
+- **The people in the robot's place (#149, `-people`, off by default):** a player is one of the two sailors, the man for an
+  even player and the woman for an odd (`PlayerFigures`), on the same Humanoid bones and motions. `RobotKit.man` and `woman`
+  are `Assets/Boat/People/*.fbx` with a 32 by 32 picture each: every face is one flat colour, so its UVs point at a texel
+  and URP's own lit shader draws it in the game's light. Their making is in
+  `docs/design/studies/149-figures/people/making/` (`models.py`, then `unity.py <folder> man woman`); the import's settings are
+  in their `.meta` (Humanoid, its own normals, no tangents). `RobotBodyPerson.cs` is what is theirs: the pieces' materials
+  (`PersonPart`, `PeopleLooks` in the material library: the player's dye on what is named Dye), the hat off, the eyes shut
+  lying down, the shorts laid on a raised thigh (the shape `Seated`), the far shape from 35 m (`PlayerFigures.NearTo`).
+  One's own head, hair and neck are not drawn; `Shade` casts their shadow.
+- **Their hands close on what they hold:** whoever poses the body says what each hand has first (`RobotBody.GraspsHandle`,
+  `GraspsLoose`, `GraspsRung`: a `Grasp`, the way the bar lies and how thick it is). `FingerSums` (core, `FingerSumsTests`,
+  the two sailors' own hands) turns the hand so its knuckles lie along the bar and closes each joint until it touches;
+  the wrist is put so that the palm, not the wrist, is on the place asked for. `RobotBody.GripAt` is where the palm holds.
+  `tools/measure/play/people.mjs <folder>` takes the pictures, `hands.mjs` the palms' distance (0.016 m at most).
 - `RobotKit` in the scene holds the figure and its three motions. (It was once
   lost from a build by sharing a file: one MonoBehaviour a file.)
 - Its body seen looking down: `Arms` or the dressed robot: your belly, your own colour's belt (a little wider on

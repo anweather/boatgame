@@ -141,6 +141,7 @@
     <GameModuleFile Include="$(Game)Materials/FloraKind.cs"                              Module="materials" />
     <GameModuleFile Include="$(Game)Materials/FloraPalette.cs"                           Module="materials" />
     <GameModuleFile Include="$(Game)Materials/KitPalette.cs"                             Module="materials" />
+    <GameModuleFile Include="$(Game)Materials/PersonPart.cs"                             Module="materials" />
     <GameModuleFile Include="$(Game)Materials/PlankStrips.cs"                            Module="materials" />
     <GameModuleFile Include="$(Game)Materials/Substance.cs"                              Module="materials" />
     <GameModuleFile Include="$(Game)Materials/SubstanceKind.cs"                          Module="materials" />
@@ -558,6 +559,7 @@
     <GameModuleFile Include="$(Game)Sea/SprayCloudsThrown.cs"                            Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SprayFlecks.cs"                                  Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SprayThrown.cs"                                  Module="sea" />
+    <GameModuleFile Include="$(Game)Sea/SprayTorn.cs"                                    Module="sea" />
     <GameModuleFile Include="$(Game)Sea/StormSwell.cs"                                   Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SurfPeriods.cs"                                  Module="sea" />
     <GameModuleFile Include="$(Game)Sea/SurfShown.cs"                                    Module="sea" />
@@ -778,10 +780,12 @@
     <GameModuleFile Include="$(Game)Play/ChafedSheetsShown.cs"                           Module="player" />
     <GameModuleFile Include="$(Game)Play/ChartSheetPlan.cs"                              Module="player" />
     <GameModuleFile Include="$(Game)Play/CrewChartFeed.cs"                               Module="player" />
+    <GameModuleFile Include="$(Game)Play/FingerSums.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/Flight.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/Footing.cs"                                     Module="player" />
     <GameModuleFile Include="$(Game)Play/FramePhases.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/FreeHands.cs"                                   Module="player" />
+    <GameModuleFile Include="$(Game)Play/Grasp.cs"                                       Module="player" />
     <GameModuleFile Include="$(Game)Play/HelmKeys.cs"                                    Module="player" />
     <GameModuleFile Include="$(Game)Play/HelmSums.cs"                                    Module="player" />
     <GameModuleFile Include="$(Game)Play/HelpUp.cs"                                      Module="player" />
@@ -791,6 +795,7 @@
     <GameModuleFile Include="$(Game)Play/HurryWatch.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/KnockedDown.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/PassingTime.cs"                                 Module="player" />
+    <GameModuleFile Include="$(Game)Play/PlayerFigures.cs"                               Module="player" />
     <GameModuleFile Include="$(Game)Play/PsoLibrary.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/Rest.cs"                                        Module="player" />
     <GameModuleFile Include="$(Game)Play/RestingPlaces.cs"                               Module="player" />

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { camera, passProgram, uniformBlock } from '../sky-bench/lib.mjs';
-import { Far, Near, ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, faces, foamShares, halves, lightToward, meanColour, shadowOver, shadowRect, skyLight, smallWaveStages } from './lib.mjs';
+import { Far, Near, ProbeLevels, ProbeSide, ShadowTexels, eyeGlobals, faces, foamShares, halves, lightToward, meanColour, shadowOver, shadowRect, skyLight, smallWaveStages, sprayFades } from './lib.mjs';
 import { looks, options } from './bench.mjs';
 
 const scripts = new URL('../../unity/Assets/Boat/Scripts/', import.meta.url);
@@ -66,6 +66,8 @@ test('an even sky lights every way alike, and a brighter top lights what looks u
   const [up, down] = [lightToward(lit, [0, 1, 0])[0], lightToward(lit, [0, -1, 0])[0]];
   assert.ok(up > down * 1.5, `${up} up, ${down} down`);
   near(lightToward(lit, [1, 0, 0]), lightToward(lit, [0, 0, 1]), 0.02);
+  const dark = skyLight(sky((up) => (up > 0 ? 1 : 0.5)), side, 0);
+  assert.ok(lightToward(dark, [0, 1, 0])[0] < up, 'the shade as dark as real shade');
   const nothing = skyLight(sky(() => 0), side);
   near(lightToward(nothing, [0, 1, 0]), [0, 0, 0]);
 });
@@ -127,4 +129,22 @@ test('the foam is counted as tools/measure/sea/foam.cs counts it', () => {
 test('the foam is read back from the half floats the game keeps it in', () => {
   assert.deepEqual([...halves(Buffer.from([0x00, 0x3c, 0x00, 0x38, 0x00, 0xc0, 0x00, 0x00, 0x00, 0x3e]))], [1, 0.5, -2, 0, 1.5]);
   assert.match(read('Sea/SeaFoam.cs'), /RenderTextureFormat\.RGHalf/);
+});
+
+test('the spray is moved, stretched and faded by the numbers the game gives its particle systems', () => {
+  const cs = read('Sea/Spray.cs'), laid = readFileSync(new URL('./Inputs/SprayLaid.cs', import.meta.url), 'utf8');
+  const fades = sprayFades(cs, read('Sea/SprayTorn.cs'));
+  assert.deepEqual(fades.spray, [0.5, 3, 0, 0]);
+  assert.deepEqual(fades.mist, [9, 6, 0, 0]);
+  assert.deepEqual(fades.puffs, [3, 5, 0, 0]);
+  assert.match(cs, /gravityModifier = streaks \? 0f : 0\.7f/);
+  assert.match(cs, /Linear\(0f, 0\.45f, 1f, 1f\)/);
+  assert.match(laid, /new\("spray", false, true, 0\.7f, 0f, 0f, 0\.45f, 1f\)/);
+  assert.match(cs, /driftMain\.gravityModifier = 0\.6f/);
+  assert.match(laid, /new\("drift", true, true, 0\.6f, 0\.09f, 1f, 1f, 1f\)/);
+  assert.match(cs, /tornMain\.gravityModifier = 0\.7f/);
+  assert.match(cs, /mistDraw\.velocityScale = 0\.25f;\s*mistDraw\.lengthScale = 1\.2f/);
+  assert.match(cs, /mistMain\.gravityModifier = 0\.03f/);
+  assert.match(laid, /"mist", true, true, 0\.03f, 0\.25f, 1\.2f, 0\.5f, 1\.6f\)/);
+  assert.match(cs, /GradientAlphaKey\(1f, 0\.12f\), new GradientAlphaKey\(0\.6f, 0\.5f\)/);
 });

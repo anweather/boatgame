@@ -69,6 +69,23 @@ public class PlayerWatchTests
     }
 
     [Test]
+    public void ATrailedLinesCoilLiesOnTheBoatAndNotInTheAir()
+    {
+        BoatDesign raft = BoatDesign.Raft, canoe = BoatDesign.Canoe;
+        var logs = new RaftParts.Raft(raft.length, raft.beam, raft.depth);
+        var on = TrailedLinePlan.CoilAt(raft);
+        float under = logs.Top(on.x, TrailedLinePlan.CoilRound);
+        TestContext.Out?.WriteLine($"the raft's coil at {on.y:0.00} m, her logs under it at {under:0.00}");
+        Assert.That(on.y - TrailedLinePlan.CoilHalf, Is.EqualTo(under).Within(0.005f), "on the raft it lies on her logs");
+        Assert.That(on.z, Is.InRange(-raft.length * 0.5f, 0f), "aboard, at her stern");
+        var thwart = TrailedLinePlan.CoilAt(canoe);
+        float beside = Mathf.Abs(thwart.x) + TrailedLinePlan.CoilRound;
+        Assert.That(beside, Is.LessThan(HullPlan.HalfWidth(canoe, thwart.z) + 0.05f), "in the canoe it lies within her sides");
+        var seats = SmallBoatParts.Thwarts(canoe, new[] { -canoe.length * TrailedLinePlan.AftThwart });
+        Assert.That(thwart.y - TrailedLinePlan.CoilHalf, Is.EqualTo(seats[0].at.y + seats[0].size.y * 0.5f).Within(0.005f), "on her aft thwart");
+    }
+
+    [Test]
     public void ALinesPlaceIsFixedByItsName()
     {
         Assert.That(TrailedLinePlan.PlaceOf("raft"), Is.EqualTo(TrailedLinePlan.PlaceOf("raft")));

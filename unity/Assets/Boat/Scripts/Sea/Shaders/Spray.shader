@@ -1,4 +1,4 @@
-// Spray and rain (Spray.cs): soft round specks, lit by the sun and the sky, drawn over the sea; far crest spray as thin torn wisps along their flight that fade into the air; clouds of spray and cliff plumes (SprayClouds.cs) as lumpy soft puffs, brightest with the sun behind them and lit by lightning; rain and its sheets drawn as streaks along their fall, each parallel to the view so none fan out from a point.
+// Spray and rain (Spray.cs): soft round specks, or with -foam-torn thin puffs torn to rags as they age (_TORN, SprayTorn.cs), lit by the sun and the sky, by night no brighter than a shade over the night's own haze behind them (lit as the ground is, they stood in the dark as pale discs), drawn over the sea; far crest spray as thin torn wisps along their flight that fade into the air; clouds of spray and cliff plumes (SprayClouds.cs) as lumpy soft puffs, brightest with the sun behind them and lit by lightning; rain and its sheets drawn as streaks along their fall, each parallel to the view so none fan out from a point.
 Shader "Boat/Spray"
 {
     SubShader
@@ -16,7 +16,7 @@ Shader "Boat/Spray"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_local _ _FALLING _MIST _CLOUD
+            #pragma multi_compile_local _ _FALLING _MIST _CLOUD _TORN
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
@@ -24,6 +24,8 @@ Shader "Boat/Spray"
             float4 _SeaFlash;
             float4 _NearFade;
             float4 _Fall;
+            float4 _Night;
+            static const half NightSpray = 1.25;
 
             struct Attributes
             {
@@ -40,7 +42,15 @@ Shader "Boat/Spray"
                 float2 uv : TEXCOORD0;
                 float airDist : TEXCOORD1;
                 half nearby : TEXCOORD2;
+            #if defined(_TORN)
+                float2 own : TEXCOORD3;
+            #endif
             };
+
+            half3 ByNight(half3 lit, half3 moon, float3 world)
+            {
+                return lerp(lit, HazeToward(world - _WorldSpaceCameraPos) * NightSpray + moon, saturate(_Night.x));
+            }
 
             Varyings Vert(Attributes input)
             {
@@ -61,12 +71,15 @@ Shader "Boat/Spray"
             #if defined(_CLOUD)
                 Light sun = GetMainLight();
                 half behind = pow(saturate(dot(normalize(world - _WorldSpaceCameraPos), sun.direction)), 4.0);
-                half3 lit = sun.color * (0.4 + 0.9 * behind) + SampleSH(half3(0, 1, 0)) * 2.3 + _SeaFlash.rgb * 1.2;
+                half3 lit = ByNight(sun.color * (0.4 + 0.9 * behind) + SampleSH(half3(0, 1, 0)) * 2.3, sun.color * (0.4 + 0.9 * behind), world) + _SeaFlash.rgb * 1.2;
             #else
-                half3 lit = GetMainLight().color * 0.45 + SampleSH(half3(0, 1, 0)) * 1.5 + _SeaFlash.rgb * 0.5;
+                half3 lit = ByNight(GetMainLight().color * 0.45 + SampleSH(half3(0, 1, 0)) * 1.5, GetMainLight().color * 0.45, world) + _SeaFlash.rgb * 0.5;
             #endif
                 o.color = half4(input.color.rgb * lit, input.color.a);
                 o.uv = input.uv.xy;
+            #if defined(_TORN)
+                o.own = input.uv.zw;
+            #endif
                 o.airDist = length(world - _WorldSpaceCameraPos);
                 return o;
             }
@@ -89,6 +102,13 @@ Shader "Boat/Spray"
                 half lumps = Lump(input.uv * 4.0) * 0.6 + Lump(input.uv * 9.0 + 5.3) * 0.4;
                 half body = saturate(1.0 - dot(d, d) * 4.0 * (1.3 - 0.6 * lumps));
                 return half4(AiredBy(input.color.rgb, input.airDist), input.color.a * body * body * (0.45 + 0.75 * lumps) * input.nearby);
+            #elif defined(_TORN)
+                float2 at = float2(input.uv.x * 3.0, input.uv.y * 2.2) + input.own.x * float2(61.0, 37.0);
+                half rags = Lump(at) * 0.5 + Lump(at * 2.3 + 7.1) * 0.3 + Lump(at * 5.1 + 3.7) * 0.2;
+                half body = saturate(1.0 - dot(d, d) * 4.0);
+                half whole = smoothstep(0.0, 0.28, body * (0.35 + rags) - 0.42 - 0.28 * input.own.y);
+                half farther = lerp(1.0, 0.45, saturate((input.airDist - 40.0) / 110.0));
+                return half4(AiredBy(input.color.rgb, input.airDist), input.color.a * whole * farther * input.nearby);
             #elif defined(_MIST)
                 half across = saturate(1.0 - d.y * d.y * 4.0);
                 half along = saturate(1.0 - d.x * d.x * 4.0);

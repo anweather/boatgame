@@ -115,17 +115,17 @@ Shader "Boat/Peak Cap"
                 od *= 1.0 + FluffLowShade * low * smoothstep(0.15, 1.0, od);
                 float kept = 1.0 - (1.0 - RimBodyKept) * rim;
                 od *= 1.0 + RimDeepens * rim;
-                float gold = _CloudGold.x;
-                float sunlit = max(exp(-od), FluffFloor * exp(-0.22 * od) * body * kept * lerp(1.0, _CloudGold.y, gold)) * phase + rimLobe * exp(-_CloudRim.w * od);
+                float gold = _CloudGold.x, front = FacesTheSun(mu) * gold, skyKept = lerp(1.0, lerp(_CloudGold.y, FrontSkyKept, front), gold);
+                float sunlit = lerp(max(exp(-od), FluffFloor * exp(-0.22 * od) * body * kept * lerp(1.0, _CloudGold.y, gold)), GoldInFront(od), front) * phase + rimLobe * exp(-_CloudRim.w * od);
                 float seep = (1.0 - exp(-0.5 * od)) / (1.0 + 0.35 * od) * 0.4;
                 float3 ambient = lerp(_AmbientBottom, _AmbientTop, saturate(local * 1.2)) * (FluffHollow + (1.0 - FluffHollow) * saturate(local * 1.5))
                     * lerp(GatherBaseDark, 1.0, saturate(local * 2.5)) * (0.45 + 0.55 * exp(-0.1 * od)) * lerp(0.5, 1.0, _SunDim);
-                ambient *= (SeaValleyDark + (1.0 - SeaValleyDark) * saturate(local * SeaValleyRise)) * lerp(1.0, _CloudGold.y, gold) * shaded.rgb;
-                float3 sunHere = Golden(SunAt(y, sun), gold) * shaded.a;
+                ambient *= (SeaValleyDark + (1.0 - SeaValleyDark) * saturate(local * SeaValleyRise)) * skyKept * shaded.rgb;
+                float3 sunHere = Golden(SunAt(y, sun), gold, front) * shaded.a;
                 float neutral = FluffTopWhite * high;
                 sunHere = lerp(sunHere, dot(sunHere, Luminance709), neutral);
                 ambient = lerp(ambient, dot(ambient, Luminance709) * FluffShadeTint, neutral);
-                float3 l = GoldHeld(sunHere * _CloudLight * (sunlit + seep * body * lerp(1.0, _CloudGold.y, gold)) + ambient, gold);
+                float3 l = GoldHeld(sunHere * _CloudLight * (sunlit + seep * body * skyKept) + ambient, gold, front);
                 float3 least = _AmbientTop * FluffShadeFloor;
                 l += least * saturate(1.0 - dot(l, Luminance709) / max(dot(least, Luminance709) * 3.0, 1e-4));
                 l *= lerp(lerp(FluffBaseTint, FluffBaseLowTint, low), 1.0, smoothstep(0.0, FluffGradeTop, local));
@@ -188,7 +188,9 @@ Shader "Boat/Peak Cap"
                 depth = front.z / front.w;
                 float shown = saturate((1.0 - transmit) / (1.0 - CapEnds)), dist = length(i.trueWS - _WorldSpaceCameraPos);
                 float kept = (0.4 + 0.6 * AirSeen(dist)) * (_PeakCap.z > 0.0 ? smoothstep(_PeakCap.z * 0.5, _PeakCap.z * 2.0, distance(_PeakCapAt.xyz, _WorldSpaceCameraPos)) : 1.0);
-                return half4(AiredToward(light / max(1.0 - transmit, 1e-4), i.trueWS), 1.0) * shown * kept;
+                float3 seen = AiredToward(light / max(1.0 - transmit, 1e-4), i.trueWS);
+                [branch] if (StarlitShare() > 0.0) seen = Starlit(seen, Atmosphere(d, sun) + NightGlowAt(d));
+                return half4(seen, 1.0) * shown * kept;
             }
             ENDHLSL
         }

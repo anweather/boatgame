@@ -38,7 +38,7 @@ public class NetAshoreHandsTest : MonoBehaviour
         {
             nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
             var held = Held(things, LooseThings.Me);
-            if (held != null) Log("joiner", Name(held), Gap(held, s.Robot.HandAt(0)), Gap(held, s.Robot.HandAt(1)), OneHand(held));
+            if (held != null) Log("joiner", Name(held), Gap(held, s.Robot.GripAt(0)), Gap(held, s.Robot.GripAt(1)), OneHand(held));
         }
         if (GameClock.Time >= stepAt) Joiner(cast, s, things);
     }
@@ -68,7 +68,7 @@ public class NetAshoreHandsTest : MonoBehaviour
         if (GameClock.Now >= nextLog)
         {
             nextLog = System.Math.Floor(GameClock.Now * 2.0 + 1.0) / 2.0;
-            Log("host", name, Gap(held, o.Robot.HandAt(0)), Gap(held, o.Robot.HandAt(1)), OneHand(held));
+            Log("host", name, Gap(held, o.Robot.GripAt(0)), Gap(held, o.Robot.GripAt(1)), OneHand(held));
         }
         if (!pictured.Contains(name) && GameClock.Time - held.Taken > 5f)
         {

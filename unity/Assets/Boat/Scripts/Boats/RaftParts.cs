@@ -7,7 +7,7 @@ public static class RaftParts
     public const float Lash = 0.025f, Rope = BuiltParts.Rope, Frap = 40f, FrapOver = Rope;
     public const int BeamTurns = BuiltParts.BeamTurns, LogTurns = BuiltParts.LogTurns, PinTurns = 2, Strands = 3;
     public const float ChockHigh = 0.085f, PinThick = 0.04f, PinHigh = 0.28f, PinApart = 0.07f, PinSunk = 0.01f, EndProud = 0.001f;
-    public const float OarDrop = 18f, OarThick = 0.055f, OarInboard = 0.45f, OarBladeLong = 0.6f, OarBladeWide = 0.17f, OarBladeThick = 0.035f;
+    public const float OarDrop = 18f, OarThick = 0.055f, OarInboard = 0.45f, RaftLoom = 0.68f, OarEnd = 0.16f, OarBladeLong = 0.6f, OarBladeWide = 0.17f, OarBladeThick = 0.035f;
     public const float LoomThick = 0.07f, SteerBladeLong = 0.8f, SteerBladeHigh = 0.42f, SteerBladeThick = 0.045f, TillerThick = 0.05f;
 
     public readonly struct Raft
@@ -132,15 +132,17 @@ public static class RaftParts
 
     public static Vector3 OarAlong(int side) => new Vector3(side * Mathf.Cos(OarDrop * Mathf.Deg2Rad), -Mathf.Sin(OarDrop * Mathf.Deg2Rad), 0f);
 
-    public static List<BuiltParts.Part> Oar(int side, float outboard)
+    public static (Vector3 inner, Vector3 outer) OarHeld(int side, float inboard) => (OarAlong(side) * -(inboard + OarEnd - 0.05f), OarAlong(side) * -0.15f);
+
+    public static List<BuiltParts.Part> Oar(int side, float outboard, float inboard = OarInboard)
     {
         var along = OarAlong(side);
         var turn = Quaternion.LookRotation(along, Vector3.Cross(along, Vector3.forward) * side);
-        float shaft = OarInboard + outboard - OarBladeLong * 0.85f;
+        float shaft = inboard + outboard - OarBladeLong * 0.85f;
         return new List<BuiltParts.Part>
         {
-            P(BuiltParts.Kind.Oar, Wood, BuiltParts.Shape.Tapered, along * (-OarInboard + shaft * 0.5f), new Vector3(OarThick, OarThick, shaft), turn),
-            P(BuiltParts.Kind.Oar, Wood, BuiltParts.Shape.Tapered, along * (-OarInboard - 0.05f), new Vector3(OarThick * 0.78f, OarThick * 0.78f, 0.22f), turn),
+            P(BuiltParts.Kind.Oar, Wood, BuiltParts.Shape.Tapered, along * (-inboard + shaft * 0.5f), new Vector3(OarThick, OarThick, shaft), turn),
+            P(BuiltParts.Kind.Oar, Wood, BuiltParts.Shape.Tapered, along * (-inboard - 0.05f), new Vector3(OarThick * 0.78f, OarThick * 0.78f, 0.22f), turn),
             P(BuiltParts.Kind.Blade, Wood, BuiltParts.Shape.Blade, along * (outboard - OarBladeLong * 0.5f), new Vector3(OarBladeWide, OarBladeThick, OarBladeLong), turn * Quaternion.Euler(0f, 0f, 90f)),
         };
     }

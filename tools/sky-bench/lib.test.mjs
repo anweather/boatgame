@@ -6,6 +6,7 @@ import { inflateSync } from 'node:zlib';
 import { camera, cameraPush, capOnScreen, horizonRow, linearToRgb, looksOf, partsName, passProgram, png, seaKeyword, seaLooks, skyLooks, skyParts, srgb, toneNumbers, uniformBlock } from './lib.mjs';
 import { variantsOf } from './cost.mjs';
 import { dumpCode } from './dumper/dump.mjs';
+import { wayMoved } from './bench.mjs';
 
 const shaders = new URL('../../unity/Assets/Boat/Scripts/Sky/Shaders/', import.meta.url);
 
@@ -104,6 +105,18 @@ test('all names every look of the sky and the sea, a name is held to them, and t
   assert.deepEqual(looksOf('sea-blue,cloud-gold'), { sky: 'cloud-gold', sea: ['sea-blue'] });
   assert.deepEqual(looksOf(''), { sky: '', sea: [] });
   assert.throws(() => looksOf('fluff'), /no look fluff/);
+});
+
+test('a camera holds still until its film begins, then turns and flies by the second, and a turn asked for is made in the last frame', () => {
+  const view = { yaw: 90, pitch: 0, fov: 60, width: 160, height: 90 }, near = (a, b) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 1e-6, `${a} ${b}`));
+  const film = wayMoved(view, [0, 10, 0], { turns: 60, flies: [6, 0, 0] }, 10);
+  near(film(0).cam.forward, film(9).cam.forward);
+  near(film(9).eye, [0, 10, 0]);
+  near(film(69).cam.forward, camera({ ...view, yaw: 150 }).forward);
+  near(film(69).eye, [6, 10, 0]);
+  const jump = wayMoved(view, [0, 10, 0], { turned: 30 }, 11);
+  near(jump(10).cam.forward, camera({ ...view, yaw: 60 }).forward);
+  near(jump(11).cam.forward, camera(view).forward);
 });
 
 test("the peak's cap is put on the whole screen by its own shader's text, and a changed shader says so", () => {
