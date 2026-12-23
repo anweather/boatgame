@@ -9,6 +9,7 @@ public sealed class Hearer
     public bool handOut, waving, tookToken;
     public string givesToken;
     public Hoard purse;
+    public int called = -1;
 }
 
 public sealed class TalkSaid

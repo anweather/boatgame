@@ -38,6 +38,8 @@ public sealed class HomeSea : IAskWorld
             if (World.Distance(all[home].at, p.at) <= reachKm * 1000f) places.Add(p.key, p);
     }
 
+    public static HomeSea Of(IEnumerable<AskPlace> handed) => new(handed);
+
     public IEnumerable<AskPlace> Places => places.Values;
 
     public IReadOnlyList<int> Near(int place, int most)

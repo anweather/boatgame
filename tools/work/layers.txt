@@ -36,6 +36,7 @@ Scripts/Games/                   shared
 Scripts/Talk/                    shared
 Scripts/Chart/                   shared
 Scripts/Asks/                    shared
+Scripts/Asks/Drawn/              middle
 Scripts/IslandMaker/             middle
 Scripts/CityKinds/               middle
 Scripts/IslandMaker/City/CitySkyline.cs far

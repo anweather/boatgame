@@ -154,6 +154,17 @@ and the sailing word follows once in brackets.
   **token's notch** down its edge for each one asked, filled for each given, the pay as gold, silver and bronze discs, and
   for an ask with a deadline a cord beside it, burning up from its foot, as long as the time left.
 
+**Giving mat**
+: The woven mat before the ask board (#1560): what a taken ask wants, let go on it, is given: a notch fills on its token, and it is the
+  village's from then on, lying there till the day turns. Anything else just lies there.
+
+**Trading mat** and the **stall's answer**
+: The mat before a stall (#1564): a thing let go on it is answered within a second by coins laid beside it, for all of that kind lying there.
+  A hand closed on the coins sells it; the thing taken back takes the coins away.
+
+**The gull's tax**
+: The one fish a day a gull takes at home's stall (#1564), circling in plain sight first; a fish somebody stands by is left alone.
+
 **Sign** (the weather's, as said)
 : The weather a person sees and says (D50, `TalkSign`): fair, wind rising, storm, fog, calm, rain. Wind rising, storm
   and fog are dangers, and a person calls them out unasked: a warning sign in words.

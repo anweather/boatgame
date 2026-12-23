@@ -2,7 +2,13 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // A resin tree of the forest island (B150, B152) where an empty hand can gather a lump of its resin from the scored bark: on the tree's trunk, as Islands raises it with the forest, with the lumps it has left by the world's clock (counted on the flax's list of pulls, Haul.ResinStand).
-public class ResinTree : MonoBehaviour
+public interface IGathered
+{
+    long Island { get; }
+    int Index { get; }
+}
+
+public class ResinTree : MonoBehaviour, IGathered
 {
     public static readonly List<ResinTree> All = new();
 

@@ -107,6 +107,7 @@ public static class Program
         ask.hovers = set["hovers"].Any();
         ask.thin = set["thin"].Any();
         ask.trodden = set["trodden"].Any();
+        ask.trade = set["trade"].FirstOrDefault();
         ask.figures.AddRange(set["figure"].Select(Figure));
         var scene = new Scene(ask, newVillage);
         Directory.CreateDirectory(folder);

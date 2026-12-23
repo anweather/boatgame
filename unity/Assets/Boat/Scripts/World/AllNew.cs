@@ -19,6 +19,7 @@ public static class AllNew
         new("home-planted", "home's hill and woods planted as six places"),
         new("people", "the people"),
         new("talk", "the village speaks when a hand is raised"),
+        new("trade", "the ask board, the stall and the coins"),
         new("made-islands", "the made islands"),
         new("broken-cliffs", "the islands' cliffs in broken rock"),
         new("evening-door-rock", "the Evening Door in broken rock"),

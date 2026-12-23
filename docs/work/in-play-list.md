@@ -24,7 +24,9 @@ Boat.exe -all-new -aboard -start-hour 9
 | The island you wake on: a new game WITHOUT `-aboard` | lie still, look, get up; walk the beach, the top, the hollow behind the fallen palm; build the raft from the logs and the mast; walk at the terns | you wake on your back with a crab in sight and the first step gets you up; the frame's two gaps, each log and the mast can be taken up, carried and laid; you walk into the hull and over the stumps without catching; the rag swings; the wreck still there from half way home | `-cay-made`, `-beach` |
 | The near isle's stall, any hour | stand by its corner post toward the beach | the old coconut on three cords, and over it the same knot, three loops and one saffron tail, as on the waking island's palm, its cup and its bed. Nobody says anything about it | `-cay-made` with `-near-isle` |
 | Off home, 9:00 | look round, then toward the sun and away from it | clouds with their real light away from a low sun, no cream patches with brown holes; blue water near you, not brown; torn streaks of spray, no pale discs | `-all-looks` |
-| The raft, 9:00 | walk her, look at the sail and the rack | her dressing is there at once and the start was not held up by it | `-raft-made` |
+| Home's dock, 9:00, the first job: the raft lies bare | close a hand on the coconut slip of the board by the way up; lay six nuts on the mat from under the palms, two a trip; take the coins and the rolled mat; let the roll go over the raft; then fish, and buy the sail at Viri's stall | a ribbon on the slip; the nuts stay where they fall and notches fill; coins in the dish; the mat and box aboard in one frame (time it); with too few coins the hand closes on nothing; a gull takes a fish left alone. The Debug page lends fifty bronze. Every step: `docs/design/studies/1560-first-coin/README.md` | `-trade`, `-home-village-made`, `-raft-made` |
+| The raft with all her things: `-all-new -not trade` | walk her, look at the sail and the rack | her dressing is there at once and the start was not held up by it | `-raft-made` |
+| The waking island's six coconuts | take one, carry it aboard, lay it on home's mat | the same nut as home's; none left drawn where it was taken | `-cay-made` with `-trade` |
 | Home's beach beside the dock, 12:00 | jump in to the knees, walk up it, look down | the bottom coming up turquoise, nets of light, the wash's lace, the weed line, your footprints near and past 12 m; frames a second looking down | `-beach` |
 | The beach where it meets the cliff, 12:00 and 17:00 | home's south face, `ground:-978,-381` | gold sand against chalk: do the two colours belong together; does the wet sand stop at the stones; no sand hanging where the rock took the ground | `-beach` with `-broken-cliffs` |
 | Home's south face from the sea, 12:00 | come in from 1 km to its foot, then walk the foot | stones, leaning trees (too many?), no gap of sky, no pop as the rock gets finer; you are not caught, lifted or dropped | `-broken-cliffs` |
@@ -72,6 +74,7 @@ Read the cost lines with the debug panel open, at each place, with `-all-new` an
 | `FarShapes.Make`, `Islands.Update` | the sail from home to the jungle | 2 ms, but for one island raised |
 | `VillagePeople.Update` | the village's middle at noon, and with a talk open | as `-people` alone |
 | `NearVillageShown.Update`, `NearIsleInWorld.Update` | coming in to the near isle, then walking it | 2 ms |
+| `TradeInPlay.Update`, `CoconutsLying.Update` | by the board with nuts on the mat, and while the gull flies | 0.5 ms |
 | `SmallPlaceShown.Update`, `HomesInWorld.Update` | coming in to Ras, then its middle at dusk | 2 ms, but for one piece of up to 10,000 points |
 | frames a second looking down | the middle of Sus in world 4, the most laid underfoot of the places tried: 18,008 triangles in sight (home 11,432, the near isle 9,360) | as without `-trodden-ground`, less a tenth |
 | `IslandPlantsStep.Stand`, `.Trunks` | coming in to the green downs, 69,000 things | one long frame at most |
@@ -103,7 +106,12 @@ frames. One piece of work can still be longer than that by itself. If islands co
 2. The joiner sees the same ship: her name, her keepsakes, her sail; and the same trees and stones underfoot at the jungle's cliffs.
 3. Two boats an hour apart, each with the chart: two lines, a picture at each end.
 4. The voice: the one talked to hears the surf go softer, the other does not.
-5. Save with two, load with two. The save is version 37 (36 keeps what the villagers have said, 37 the ship's story): an older Boat refuses it.
+5. Save with two, load with two. The save is version 38 (36 keeps what the villagers have said, 37 the ship's story, 38 the asks, the coins and what is earned): an older Boat refuses it.
+6. One takes a slip, the other lays the nuts, either is paid; both close a hand on the stall at once, ten times: ten sales. A purse is one player's.
+
+## Coins (`-trade`, in `-all-new`; with it the raft begins bare and earns its steps)
+
+The board, the stall and the first coin: the list step by step is in `docs/design/studies/1560-first-coin/README.md`.
 
 ## In the branch, but nothing to look at yet
 

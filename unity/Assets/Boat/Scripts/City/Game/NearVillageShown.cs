@@ -37,6 +37,8 @@ public sealed class NearVillageShown : MonoBehaviour
 
     public bool Ready => made != null && !pending && seen.Any && laid >= made.solids.Count;
 
+    public HomeVillagePlan Plan => made?.plan;
+
     public int Made { get; private set; }
 
     public int Shown => seen == null ? 0 : seen.Triangles();
