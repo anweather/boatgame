@@ -66,7 +66,7 @@ public static class CirrusFalls
         var ice = new float[Wide * High];
         for (int i = 0; i < ice.Length; i++)
         {
-            float body = (0.75f * fine[i] + 0.45f * soft[i] + 0.30f * wide[i]) / Ink * shape.tail;
+            float body = (0.95f * fine[i] + 0.6f * soft[i] + 0.35f * wide[i]) / Ink * shape.tail;
             ice[i] = 1f - (1f - VeilMost * (1f - MathF.Exp(-body / VeilMost))) * (1f - HeadMost * (1f - MathF.Exp(-head[i])));
         }
         return Shaded(Frayed(ice, ref draws));
@@ -89,7 +89,7 @@ public static class CirrusFalls
                 float t = i / (Steps - 1f), q = start + (last - start) * t;
                 float x = (middle + off * wide * (1f + 1.5f * q)) * (1f + 1.1f * spread * q) + drift * q + CirrusWisps.Curve(bent, 7, t) * 0.016f * t;
                 float broken = 1f - shape.torn * Math.Clamp(2.6f * (gaps.At(Math.Clamp(0.5f + 0.5f * x, 0f, 0.99f), Math.Clamp(0.12f + 0.8f * q, 0f, 0.99f)) - 0.36f), 0f, 1f);
-                float seen = MathF.Min(1f, t / 0.05f) * MathF.Pow(1f - t, 0.8f) * broken;
+                float seen = MathF.Min(1f, t / 0.05f) * MathF.Pow(1f - t, 0.7f) * broken;
                 CirrusWisps.Dab(ink, (0.5f + 0.5f * x) * Wide, Row(q), bright * seen * shape.veil, Wide, High);
             }
         }

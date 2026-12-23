@@ -1527,12 +1527,12 @@ float Wisp(float2 p, float2 cell, WispKind kind, WispSeen seen, inout float sunl
     return here;
 }
 
-static const float FallTop = 0.14, FallDrawn = 0.83, FallTall = 2300.0, FallHalfWide = 1000.0;
-static const float3 FallCells = float3(18000.0, 12000.0, 6000.0), FallShown = float3(0.9, 0.65, 0.35), FallLeast = float3(1.15, 0.7, 0.4), FallMost = float3(1.7, 1.1, 0.65);
+static const float FallTop = 0.14, FallDrawn = 0.83, FallTall = 2100.0, FallHalfWide = 1250.0;
+static const float3 FallCells = float3(18000.0, 12000.0, 6000.0), FallShown = float3(1.0, 0.7, 0.14), FallLeast = float3(1.3, 0.8, 0.45), FallMost = float3(1.9, 1.3, 0.75);
 static const float2 FallLong = float2(4200.0, 7200.0);
-static const float FallTurned = 0.4, FallFans = 0.24, FallGroupLeast = 0.45, FallHalfHeadSoft = 0.06;
-static const float2 FallTiles = float2(4.0, 3.0), FallStrength = float2(0.75, 1.0);
-static const float2 FallOverhead = float2(0.52, 0.70);
+static const float FallTurned = 0.4, FallFans = 0.30, FallGroupLeast = 0.42, FallHalfHeadSoft = 0.06;
+static const float2 FallTiles = float2(4.0, 3.0), FallStrength = float2(0.8, 1.05);
+static const float2 FallOverhead = float2(0.60, 0.76);
 
 TEXTURE2D(_CirrusFalls); SAMPLER(sampler_CirrusFalls);
 
@@ -1574,7 +1574,7 @@ float Falling(float2 cell, float size, int kind, float2 here, float3 d, float2 a
     float2 stepUp = float2(-0.5 * mirrored * (slope + across * longs * FallFans * (0.4 + 2.0 * fallen)) * dq / halfWide, dq * FallDrawn);
     float2 flip = float2(1.0, -1.0) / FallTiles;
     float2 ice = SAMPLE_TEXTURE2D_GRAD(_CirrusFalls, sampler_CirrusFalls, float2(uv.x, 1.0 - uv.y), stepBeside * flip, stepUp * flip).rg;
-    float one = ice.r * low * lerp(FallStrength.x, FallStrength.y, frac(h3 * 211.7));
+    float one = min(ice.r, 0.93) * low * lerp(FallStrength.x, FallStrength.y, frac(h3 * 211.7));
     float over = 0.5 + 0.5 * across * slope / (abs(slope) + halfWide);
     sunlit += one * (1.0 - CombedLowSun * saturate(0.9 * ice.g + 0.35 * over));
     return one;
