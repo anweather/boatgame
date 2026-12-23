@@ -52,6 +52,7 @@ public sealed class Scene
             p.racks.AddRange(plan.racks.Where(r => holds(r.from)));
             p.boats.AddRange(plan.boats.Where(b => holds(b.at)));
             p.things.AddRange(plan.things.Where(t => holds(t.at)));
+            p.pieces.AddRange(plan.pieces.Where(t => holds(new Vector2(t.corner.x, t.corner.z))));
             return p;
         }
         float Off(Vector2 p) => Vector2.Distance(p, eye);

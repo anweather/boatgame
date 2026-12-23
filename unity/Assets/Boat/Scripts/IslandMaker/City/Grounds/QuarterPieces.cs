@@ -43,7 +43,9 @@ public static class QuarterPieces
         var lived = key != null ? CottageInteriors.Of(key) : new List<InteriorLayout>();
         var seeds = new HashSet<int>(lived.Select(l => l.cottage.seed));
         mesh.Mark(Houses);
-        foreach (var h in v.buildings) Dressed(mesh, h, CottageDress.Below(h, height), seeds.Contains(h.seed), v.buildings);
+        foreach (var h in v.buildings)
+            if (h.kit != null) mesh.Add(FjordTownKit.Make(h, CottageDress.Below(h, height)), new Vector3(CottageDress.Corner(h).x, h.floor, CottageDress.Corner(h).y), Quaternion.Euler(0f, h.Turn, 0f), h.mirrored);
+            else Dressed(mesh, h, CottageDress.Below(h, height), seeds.Contains(h.seed), v.buildings);
         mesh.Mark(Furniture);
         if (!mesh.plain) foreach (var l in lived) ThingPieces.Inside(mesh, l, v.buildings.First(h => h.seed == l.cottage.seed).eaves);
         mesh.Mark(Yards);
@@ -61,6 +63,7 @@ public static class QuarterPieces
             }
         foreach (var (at, along, half, kind) in v.gates) Gate(mesh, at, along, half, kind, height, n++, v.bounds);
         mesh.Mark(Work);
+        foreach (var (recipe, corner, turn) in v.pieces) mesh.Add(recipe, corner, Quaternion.Euler(0f, turn, 0f));
         foreach (var (at, heading, over) in v.boats) Boat(mesh, at, heading, over, height, n++);
         foreach (var (from, to) in v.racks) Rack(mesh, from, to, height, n++, key == TundraVillage.Key);
         foreach (var (kind, at, turn) in v.things) Thing(mesh, kind, at, turn, height, n++);

@@ -164,12 +164,12 @@ public sealed class KitMesh
     {
         if (cells <= 0f)
         {
-            thatch.Add(GabledThatch.Of(t), corner, turn, mirrorFrontage);
+            thatch.Add(GabledThatch.Standing(t), corner, turn, mirrorFrontage);
             return;
         }
         if (!thatchByCell.TryGetValue(here, out var both)) thatchByCell[here] = both = (new GabledThatch(), new GabledThatch());
-        both.fringed.Add(GabledThatch.Of(t), corner, turn, mirrorFrontage);
-        both.bare.Add(GabledThatch.Of(t, false), corner, turn, mirrorFrontage);
+        both.fringed.Add(GabledThatch.Standing(t), corner, turn, mirrorFrontage);
+        both.bare.Add(GabledThatch.Standing(t, false), corner, turn, mirrorFrontage);
     }
 
     public void AddBlock(KitRecipe r, Vector3 corner, Quaternion turn, bool mirrored = false)

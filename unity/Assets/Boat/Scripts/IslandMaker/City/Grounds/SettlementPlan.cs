@@ -31,8 +31,10 @@ public readonly struct SettlementBuilding
     public readonly int seed;
     public readonly VillageWalling walling;
     public readonly SettlementHousehold household;
+    public readonly string kit;
+    public readonly bool mirrored;
 
-    public SettlementBuilding(Vector2 at, Vector2 front, float wide, float deep, float floor, float eaves, float rise, string wall, string roof, bool lean, bool chimney, int seed, SettlementHousehold household = default, VillageWalling? walling = null)
+    public SettlementBuilding(Vector2 at, Vector2 front, float wide, float deep, float floor, float eaves, float rise, string wall, string roof, bool lean, bool chimney, int seed, SettlementHousehold household = default, VillageWalling? walling = null, string kit = null, bool mirrored = false)
     {
         this.walling = walling ?? (wall == CityLooks.WornPlank ? VillageWalling.Plank : wall == CityLooks.Log ? VillageWalling.Log : VillageWalling.Rubble);
         this.at = at;
@@ -48,13 +50,15 @@ public readonly struct SettlementBuilding
         this.chimney = chimney;
         this.seed = seed;
         this.household = household;
+        this.kit = kit;
+        this.mirrored = mirrored;
     }
 
     public float Turn => FishingQuarter.Bearing(-front);
 
     public bool AFrame => eaves < CottageDress.AFrameUnder;
 
-    public SettlementBuilding WithEaves(float to) => new(at, front, wide, deep, floor, to, rise, wall, roof, lean, chimney, seed, household, walling);
+    public SettlementBuilding WithEaves(float to) => new(at, front, wide, deep, floor, to, rise, wall, roof, lean, chimney, seed, household, walling, kit, mirrored);
 
     public Vector2 Across => new(-front.y, front.x);
 }
@@ -71,6 +75,7 @@ public sealed class SettlementPlan
     public readonly List<(Vector2 from, Vector2 to)> racks = new();
     public readonly List<(QuarterThing kind, Vector2 at, float turn)> things = new();
     public readonly List<(Vector2[] outline, float high)> heaps = new();
+    public readonly List<(KitRecipe recipe, Vector3 corner, float turn)> pieces = new();
 
     public SettlementPlan(string key) => this.key = key;
 
