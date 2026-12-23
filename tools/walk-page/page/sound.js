@@ -147,7 +147,7 @@ export function heard(town, shape, ear, now) {
     if (s.walks) return;
     const clip = town.clips[s.clip], many = spotsOf(s);
     for (let spot = 0; spot < many; spot++) {
-      if (clip.loop) add(s, i, spot, null, shareAt(s.hours, now.hour));
+      if (clip.loop) add(s, i, spot, null, shareAt(s.hours, now.hour) * (s.wet ? s.wet[0] + (s.wet[1] - s.wet[0]) * now.wet : 1));
       else {
         const long = Math.max(...clip.takes.map((t) => t[1])) * 1.3;
         for (const k of strokesOf(town, i, spot, now.clock - long, now.clock + Ahead, now)) if (k.start + clip.takes[k.take][1] / k.pitch > now.clock) add(s, i, spot, k, 1);

@@ -5,6 +5,7 @@ using UnityEngine;
 public sealed class HomeVillageLetGo : MonoBehaviour
 {
     public Texture2D stain;
+    public TownHeard heard;
     readonly List<Mesh> meshes = new();
 
     public void Keep(Transform drawn)
@@ -17,6 +18,7 @@ public sealed class HomeVillageLetGo : MonoBehaviour
 
     void OnDestroy()
     {
+        if (heard != null && TownHeard.Here == heard) TownHeard.Here = null;
         foreach (var m in meshes) Gone(m);
         meshes.Clear();
         if (stain == null) return;

@@ -55,7 +55,11 @@ public static class HomeVillageMadeShown
         KitDrawn.Draw(root, "Homes made again", homes, false);
         KitDrawn.Draw(root, "Between the homes", between, false);
         KitDrawn.Draw(root, "The tree, the gate, the sail walk and the sail house", stops, true);
-        if (parts != null) HomeVillageWeatherShown.Begin(root, plan, parts);
+        if (parts != null)
+        {
+            HomeVillageWeatherShown.Begin(root, plan, parts);
+            VillageWetShown.Begin(root, plan.site.seed, plan.site.middle, (x, z) => plan.Ground(new Vector2(x, z)), lamps);
+        }
         foreach (var skin in far.skins) Farther(farther, skin);
         foreach (var skin in farTree.skins) Farther(farther, skin);
     }

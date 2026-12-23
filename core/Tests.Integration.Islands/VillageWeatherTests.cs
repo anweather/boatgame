@@ -44,10 +44,7 @@ public class VillageWeatherTests
     static VillageDay Lived(LiveVillage v, string which, VillageSky sky)
     {
         if (!grounds.TryGetValue(which, out var ground)) grounds[which] = ground = v.WaysGround();
-        var clock = System.Diagnostics.Stopwatch.StartNew();
-        var day = VillageDay.Lay(v, sky, ground);
-        TestContext.Out.WriteLine($"{which}: the day laid in {clock.ElapsedMilliseconds} ms");
-        return day;
+        return VillageDay.Lay(v, sky, ground);
     }
 
     static VillageSky ShowerAt(LiveVillage v, float hour, float lasts = 140f) => VillageSky.Shower((v.SecondsAt(hour), v.SecondsAt(hour) + 25f, v.SecondsAt(hour) + 25f + lasts));

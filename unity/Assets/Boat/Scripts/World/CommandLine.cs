@@ -294,7 +294,7 @@ public static class CommandLine
         new("-town-hands", "city", "off: a town's doors stand open, its ladders are not climbed and nothing in it can be sat on, struck or taken"),
         new("-town-start", "city", "off: a new game begins wrecked on the small island"),
         new("-town-try", "measure", "unset: no scripted player"),
-        new("-village-weather", "city", "off: the people of the villages know no weather; on, it turns on -people-make-way, -towns-in-the-rain, -town-sound and -trodden-ground too", "#149"),
+        new("-village-weather", "city", "off: the people of the villages know no weather; on, it turns on -people-make-way, -towns-in-the-rain, -town-sound and -trodden-ground too"),
         new("-under-teal", "sea", "off: the water under the surface as before (a number after it: the strength, 1 when none)", "#1493"),
         new("-towns-in-the-rain", "kit", "off: rain leaves the towns dry, as before (#1110)"),
         new("-update-line", "save", "unset: no update line"),

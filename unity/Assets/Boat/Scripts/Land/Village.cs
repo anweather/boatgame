@@ -37,7 +37,7 @@ public partial class Village : MonoBehaviour
 
     public static float Lid;
     public static bool InFog;
-    public const float OilyPuffs = 1.7f, LidPuffs = 0.55f, LidGlow = 0.12f;
+    public const float OilyPuffs = 1.7f, LidPuffs = 0.55f, LidGlow = 0.12f, LidHush = 0.3f;
     static readonly Color OilySmoke = new(0.36f, 0.33f, 0.3f, 1f), UsualSmoke = new(0.8f, 0.79f, 0.77f, 1f);
     bool smokesOily;
     float puffsShown = SmokePuffs;

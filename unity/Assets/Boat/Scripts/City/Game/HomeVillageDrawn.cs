@@ -121,6 +121,7 @@ public static class HomeVillageDrawn
         }
         var letGo = root.gameObject.AddComponent<HomeVillageLetGo>();
         letGo.stain = stain;
+        if (again && VillageDay.On && NewSounds.Town && TownHeard.Here == null) TownHeard.Here = letGo.heard = HomeVillageHeard.Of(plan);
         letGo.Keep(root);
         letGo.Keep(homes);
         foreach (var h in plan.huts)

@@ -87,6 +87,7 @@ public class VillagePeople : MonoBehaviour
 
     void OnDestroy()
     {
+        SolidFolk.Stand(this, null);
         if (IsHome) Home = default;
         made?.talk?.Dispose();
         drawn?.Dispose();
@@ -229,6 +230,31 @@ public class VillagePeople : MonoBehaviour
         }
     }
 
+    readonly List<Vector3> solid = new();
+    readonly Dictionary<int, float> bumped = new();
+    public const float Bumps = 0.72f, SaysAgain = 25f;
+    static readonly string[] sorry = { "Oh! That was you. I was faster.", "Sorry! I did not look.", "Ow. You are hard.", "No, you bumped me!" };
+
+    void Solid(float t, List<LivePerson> people)
+    {
+        if (!makesWay) return;
+        solid.Clear();
+        var me = Crews.Here;
+        if (me != null && !me.Aboard && !me.Swimming)
+            for (int i = 0; i < people.Count; i++)
+            {
+                if (!now[i].seen) continue;
+                var off = now[i].at - me.transform.position;
+                float far = new Vector2(off.x, off.z).magnitude;
+                if (far > SolidFolk.Near || Mathf.Abs(off.y) > 2f) continue;
+                solid.Add(now[i].at);
+                if (far > Bumps || now[i].pace < 1.2f || !LiveWay.Child(people[i]) || made.talk == null || bumped.TryGetValue(i, out float said) && t - said < SaysAgain) continue;
+                bumped[i] = t;
+                made.talk.Aside(i, sorry[(people[i].index * 7 + (int)(t / SaysAgain)) % sorry.Length], t, me.transform.position);
+            }
+        SolidFolk.Stand(this, solid);
+    }
+
     Vector3? ChildBy(int i)
     {
         if (made.way == null || made.way.Of(i).sign != WaySign.ChildHand) return null;
@@ -297,6 +323,7 @@ public class VillagePeople : MonoBehaviour
             metres.Add(wasWhole.Contains(p.index) ? far - Lets : far);
         }
         MakeWay(t, people, eye);
+        Solid(t, people);
         var levels = CrowdCost.Levels(metres);
         shownWhole = shownBaked = shownPlain = 0;
         wasWhole.Clear();

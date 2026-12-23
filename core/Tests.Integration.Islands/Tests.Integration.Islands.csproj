@@ -16,5 +16,6 @@
     <BoatModule Include="chart" />
     <BoatModule Include="asks" />
     <BoatModule Include="people" />
+    <BoatModule Include="sound" />
   </ItemGroup>
 </Project>

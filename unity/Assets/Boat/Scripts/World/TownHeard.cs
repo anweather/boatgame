@@ -13,7 +13,7 @@ public sealed class TownHeard
 
     public static TownHeard Here { get; set; }
 
-    public string town;
+    public string town, list;
     public Vector3 corner;
     public readonly List<Room> rooms = new();
     public readonly List<Vector4> canopies = new();

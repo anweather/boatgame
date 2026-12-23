@@ -6,6 +6,8 @@ public static class AllNew
 {
     public const string Flag = "-all-new", Without = "-not";
 
+    const string WeatherPart = "village-weather";
+
     public static readonly NewPart[] Parts =
     {
         new("all-looks", "the new looks of the sky and the sea"),
@@ -21,14 +23,12 @@ public static class AllNew
         new("evening-door-rock", "the Evening Door in broken rock"),
         new("near-isle", "the near isle, its village and its twelve people"),
         new("island-plants", "the ordinary islands planted as places of their own"),
-        new("village-weather", "the villages in all weathers: rain, fog, before a storm, by ear, and nobody through anybody"),
+        new(WeatherPart, "the villages in all weathers: rain, fog, before a storm, by ear, and nobody through anybody"),
         new("town-nights", "each great city's own night from the sea"),
         new("town-hands", "what hands can do in a town (a town is asked for with -town)"),
     };
 
-    public const string VillageWeather = "-village-weather";
-
-    public static readonly string[] VillageWeatherTurnsOn = { "-people-make-way", "-towns-in-the-rain", "-town-sound", "-trodden-ground" };
+    public static readonly string[] VillageWeatherTurnsOn = { "people-make-way", "towns-in-the-rain", "town-sound", "trodden-ground" };
 
     static bool Typed(string[] args, string flag) => Array.IndexOf(args, flag) >= 0;
 
@@ -55,11 +55,11 @@ public static class AllNew
 
     static string[] Weathered(string[] given, string[] typed)
     {
-        if (!Typed(given, VillageWeather)) return given;
+        if (!Typed(given, FlagOf(WeatherPart))) return given;
         var left = LeftOut(typed);
         var all = new List<string>(given);
-        foreach (string flag in VillageWeatherTurnsOn)
-            if (!Typed(given, flag) && !left.Contains(flag)) all.Add(flag);
+        foreach (string name in VillageWeatherTurnsOn)
+            if (!Typed(given, FlagOf(name)) && !left.Contains(FlagOf(name))) all.Add(FlagOf(name));
         return all.ToArray();
     }
 

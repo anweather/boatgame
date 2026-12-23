@@ -3,7 +3,7 @@ using UnityEngine;
 // A village's day with its weather in it (-village-weather): what the sky does over it (VillageSky), the showers and the fogs its people live through (VillageRain, VillageFog), and nobody through anybody at the end of it (NoneThrough). Made on a worker with the day; everything here is read by the second afterwards, the same on every machine.
 public sealed class VillageDay
 {
-    public const string Flag = AllNew.VillageWeather;
+    public const string Flag = "-village-weather";
 
     public static bool On = CommandLine.Has(Flag);
 
