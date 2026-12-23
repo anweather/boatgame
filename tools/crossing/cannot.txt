@@ -1,0 +1,1 @@
+# The plain files that cannot run in a browser, each with the reason beside it: <file> <what of it a browser cannot do>. Short on purpose: "cannot" is a decision. What merely has not been taught to the turner yet, or was here before these lists, is in not-yet.txt.
