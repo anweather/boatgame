@@ -6,19 +6,17 @@ public static class SongPieces
     public const string Flag = "-song-in-pieces";
     public const int MorningLine = 0, StoneLine = 1, SailLine = 2, EveningLine = 3, Lines = 4;
 
-    public static readonly string[] Words =
-    {
-        "Sail to the morning until you see",
-        "the sun come up inside a stone.",
-        "Lower no sail: the door is high.",
-        "Go in with the evening, and be home.",
-    };
+    public static string[] Words => OldSong.Words;
 
     static readonly int[] ByNearness = { SailLine, EveningLine, StoneLine, MorningLine };
 
     public static bool InPlay => CommandLine.Has(Flag);
 
+    public static int Given => (int)CommandLine.Strength(CommandLine.Given, Flag, 0f);
+
     public static int KeptBy(int citiesNearer) => ByNearness[System.Math.Min(citiesNearer, ByNearness.Length - 1)];
+
+    public static int LineOf(List<SongKeeper> keepers, int place) => keepers.Find(k => k.place == place).line;
 
     public static List<SongKeeper> Of(IEnumerable<(int place, float metresFromHome)> cities)
     {

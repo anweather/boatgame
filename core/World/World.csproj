@@ -52,6 +52,10 @@
     <Compile Include="$(Game)World/Hums.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/PlacesTold.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/WordsKept.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/SongKept.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/OldSong.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/FireSong.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/SungHere.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/ChanceMoment.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/ChanceBook.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/ChanceBag.cs" Link="Game/%(Filename)%(Extension)" />
@@ -552,7 +556,7 @@
     <Compile Include="$(Game)Sound/WoodRecipes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/WorldRecipes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/AskedRecipes.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)Sound/OldSong.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/SungLines.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/SungVoice.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/Echoes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/SongPlayers.cs" Link="Game/%(Filename)%(Extension)" />
@@ -648,6 +652,7 @@
     <Compile Include="$(Game)City/Game/TalkWeather.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/WordsLaid.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/TalkShown.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/FireSung.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeCast.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/CapCast.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomePosts.cs" Link="Game/City/Game/%(Filename)%(Extension)" />

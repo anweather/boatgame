@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 
 // The old song and the great storm as pieces to listen to, with no Unity (#1628): each clip of SongRecipes with the sea, the oars or the falls round it as the game would play them, the storm's 22 minutes as numbers and as three minutes from the beach and from inside a hut (StormPieces), the song's notes as song.json for the score and the tune's check, and what each clip costs (clips.tsv). Run by soundrender <folder> -song [only=<part of a name>].
-public static class SongPieces
+public static class SongToHear
 {
     const float Peak = 0.84f, SeaVolume = 0.7f;
 

@@ -112,6 +112,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void PostState(int post, string state) => PostStateRpc(post, state);
     public void BellTolls(int tolls) => BellTollsRpc(tolls);
     public void ChartText(string text) => ChartTextRpc(text);
+    public void SongText(string text) => SongTextRpc(text);
     public void Patches(byte[] message) => PatchesRpc(message);
     public void PatchesAsk() => PatchesAskRpc();
     public void PatchDeed(int deed, Vector3 local, float reach) => PatchDeedRpc(deed, local, reach);
@@ -211,6 +212,9 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     {
         if (PatchesShown.Instance != null) PatchesShown.Instance.DeedHere(deed, local, reach);
     }
+
+    [Rpc(SendTo.NotServer)]
+    public void SongTextRpc(string text) => SongKept.Told?.Invoke(text);
 
     [Rpc(SendTo.NotServer)]
     public void ChartTextRpc(string text)

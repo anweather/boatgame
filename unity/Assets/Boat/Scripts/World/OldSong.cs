@@ -32,6 +32,19 @@ public struct Sung
 
 public static class OldSong
 {
+    struct Shaken
+    {
+        public uint state;
+
+        public float White()
+        {
+            state ^= state << 13;
+            state ^= state >> 17;
+            state ^= state << 5;
+            return (state >> 8) / 8388608f - 1f;
+        }
+    }
+
     public const int EighthsPerBar = 4, Bars = 16, Highest = 12, Turn = 11;
     public const float BreathTakes = 0.45f;
 
@@ -88,7 +101,7 @@ public static class OldSong
 
     public static Sung[] Timed(float bar, float from, int firstLine = 0, int lines = 4, float sway = 0f, float loose = 0.012f, uint seed = 1u)
     {
-        var m = new Maker { state = seed * 2654435761u + 1u };
+        var m = new Shaken { state = seed * 2654435761u + 1u };
         for (int i = 0; i < 8; i++) m.White();
         var made = new System.Collections.Generic.List<Sung>();
         float eighth = bar / EighthsPerBar, at = from;

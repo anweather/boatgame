@@ -10,6 +10,7 @@ public sealed class SongStory
 
     public readonly List<SongKeeper> keepers;
     readonly SortedDictionary<int, int> homeOn = new();
+    readonly SortedSet<int> newAtTheFire = new();
 
     public SongHeard Heard { get; private set; }
     public int Waits { get; private set; } = Nobody;
@@ -59,9 +60,25 @@ public sealed class SongStory
     {
         var came = new List<int>(Heard.Aboard.Values);
         Heard.CameHome();
-        foreach (int place in came) homeOn[place] = day;
+        foreach (int place in came)
+        {
+            homeOn[place] = day;
+            newAtTheFire.Add(place);
+        }
         if (Heard.Whole) CallsWithItWhole++;
         return came;
+    }
+
+    public void Knows(int lines)
+    {
+        if (lines <= 1) return;
+        for (int line = 0; line < SongPieces.Lines; line++)
+        {
+            if (!lines.ToString(CultureInfo.InvariantCulture).Contains((char)('1' + line)) || keepers.Find(k => k.line == line) is var k && k.line != line) continue;
+            Heard.Heard(k.place);
+            Heard.CameHome();
+            if (k.comesHome) homeOn[k.place] = 0;
+        }
     }
 
     public void LandsAtTheDoor() => SeenTheDoor = true;
@@ -81,12 +98,16 @@ public sealed class SongStory
         SungLines = Heard.Known;
     }
 
+    public IReadOnlyCollection<int> NotYetHeardAtTheFire() => new List<int>(newAtTheFire);
+
+    public void SangAtTheFire(int place) => newAtTheFire.Remove(place);
+
     static string Say(int v) => v.ToString(CultureInfo.InvariantCulture);
 
     public string Text()
     {
         var home = new List<string>();
-        foreach (var h in homeOn) home.Add($"{Say(h.Key)}@{Say(h.Value)}");
+        foreach (var h in homeOn) home.Add($"{Say(h.Key)}@{Say(h.Value)}{(newAtTheFire.Contains(h.Key) ? "@new" : "")}");
         return string.Join(Between.ToString(), First, Heard.Text(), string.Join(" ", home), Say(Waits), SeenTheDoor ? "1" : "0", Say(CallsWithItWhole), Say(SungOn), Say(SungLines));
     }
 
@@ -100,8 +121,9 @@ public sealed class SongStory
         foreach (var part in parts[2].Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries))
         {
             var at = part.Split('@');
-            if (at.Length != 2 || !Number(at[0], out int place) || !Number(at[1], out int day)) return false;
+            if (at.Length is not (2 or 3) || !Number(at[0], out int place) || !Number(at[1], out int day)) return false;
             read.homeOn[place] = day;
+            if (at.Length == 3) read.newAtTheFire.Add(place);
         }
         story = read;
         return true;

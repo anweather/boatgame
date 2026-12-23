@@ -30,6 +30,7 @@ public class VillagePeople : MonoBehaviour
         public int day;
         public List<LivePost> stools;
         public VillageTalk talk;
+        public VillageSings sings;
     }
 
     static List<LivePost> Stools(VillageLife life)
@@ -82,6 +83,12 @@ public class VillagePeople : MonoBehaviour
     protected virtual bool Talks => CommandLine.Has(VillageTalk.Flag);
 
     protected virtual void Before(LiveVillage village, float t) { }
+
+    protected virtual LiveNow Stands(int person, LiveNow n) => n;
+
+    protected virtual float? Voice(int person, float t) => null;
+
+    protected virtual void MouthIs(int person, Vector3 at) { }
 
     public void Like(VillagePeople other)
     {
@@ -147,6 +154,7 @@ public class VillagePeople : MonoBehaviour
             made?.talk?.Dispose();
             made = making.Result;
             if (Talks && talkLetters != null && made.alive is HomeVillageAlive home) made.talk = new VillageTalk(home, made.acting, talkLetters, seed);
+            if (SongPieces.InPlay && made.alive is HomeVillageAlive singing) made.sings = new VillageSings(singing, made.talk);
             made.stools = Stools(made.alive.life);
             making = null;
             centre = made.alive.middle;
@@ -159,6 +167,7 @@ public class VillagePeople : MonoBehaviour
         var eye = cam.transform.position;
         float t = made.alive.SecondsAt(Hour(world));
         Before(made.alive, t);
+        made.sings?.Step(t);
         Everybody(eye, t);
         made.talk?.Step(t, eye, cam.transform.forward);
     }
@@ -170,7 +179,9 @@ public class VillagePeople : MonoBehaviour
         metres.Clear();
         foreach (var p in people)
         {
-            var n = made.talk != null ? made.talk.Now(p.index, t, eye) : made.alive.life.Now(p, t);
+            var n = made.talk != null ? made.talk.Now(p.index, t, eye) : made.alive.life.Now(p, made.sings != null ? made.sings.shown.Own(p.index, t) : t);
+            if (made.sings != null) n = made.sings.Now(p.index, n, t);
+            n = Stands(p.index, n);
             now.Add(n);
             float far = n.seen ? (n.at - eye).magnitude : float.PositiveInfinity;
             metres.Add(wasWhole.Contains(p.index) ? far - Lets : far);
@@ -190,8 +201,9 @@ public class VillagePeople : MonoBehaviour
                 shownWhole++;
                 wasWhole.Add(people[i].index);
                 if (body == null) bodiesNear[i] = body = new VillagerShown(transform, people[i], made.near[people[i].row.model], made.rows, made.acting, WholeLook, seed);
-                body.Step(now[i], t, GameClock.Step, eye, hat, made.talk != null && made.talk.shown.Speaking(i, t) ? made.talk.shown.Voice(i, t) : null);
+                body.Step(now[i], t, GameClock.Step, eye, hat, made.talk != null && made.talk.shown.Speaking(i, t) ? made.talk.shown.Voice(i, t) : made.sings != null ? made.sings.Voice(i, t) : Voice(i, t));
                 made.talk?.MouthIs(i, body.Mouth);
+                MouthIs(i, body.Mouth);
                 drawn.Shadow(i, now[i], hat);
                 drawn.Things(body.Now, body.Pose);
             }

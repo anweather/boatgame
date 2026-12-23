@@ -31,5 +31,12 @@ public static class SongCities
         return all;
     }
 
-    public static float Between(List<SongCity> cities, int a, int b) => World.Distance(cities.Find(c => c.place == a).centre, cities.Find(c => c.place == b).centre);
+    public static Vector2 CentreOf(List<SongCity> cities, int place)
+    {
+        foreach (var c in cities)
+            if (c.place == place) return c.centre;
+        return World.HomeCentre;
+    }
+
+    public static float Between(List<SongCity> cities, int a, int b) => World.Distance(CentreOf(cities, a), CentreOf(cities, b));
 }

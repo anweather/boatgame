@@ -266,7 +266,7 @@ public static class CommandLine
         new("-song", "sound", "off: the old song and the great storm not heard (S08, #1628)", "S08"),
         new("-sound-2", "sound", "off: the first recipes (B05)", "#1335"),
         new("-sound-3", "sound", "off: the recipes made from numbers (T181)", "T181"),
-        new("-song-in-pieces", "goals", "off: nobody keeps a line of the old song"),
+        new("-song-in-pieces", "goals", "off: nobody keeps a line of the old song (a number after it, 34: a new crew has those lines already, as if whoever has them had come; 1 alone is none)"),
         new("-start-hour", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-started-new", "menu", "off"),
         new("-storm-deed", "player", "off"),
