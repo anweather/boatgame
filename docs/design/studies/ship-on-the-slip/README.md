@@ -11,6 +11,18 @@ node docs/design/studies/ship-on-the-slip/film.mjs <folder> [--still 0.5]
 The ground, the quay, the houses, the sea and its foam in the pictures are the bench's stand-ins. The yard, the ship, the way she goes
 down, the rollers and where people stand are the game's own.
 
+## The five visits, as the crew would tell them
+
+1. From the sea, two tall spars where there was only a shore. In the yard a black floor chalked with half circles as big as rooms, a long box
+   that steams, and an old hand with five notched sticks on a bench. We paid, the knife went through the first, and next time her keel lay
+   there, her stem still hanging in the crane.
+2. Her ribs. We went up two ramps, in at a gap in her side and down inside her, with light through her on every hand.
+3. A skin. Inside, only the sky was open.
+4. A deck to stand on, and three square holes in it. The masts for them lay beside her, longer than our whole raft.
+5. Masts, yards, paint, and one evening a wooden goose hanging in the crane before her bow. Next morning it was on, and her name. We put a hand
+   up. They knocked the props out two by two, from aft. She stood a breath. Then she went, slowly, then not slowly, and rocked, and lay still.
+   The old hand said "She'll do." and gave us the wedge.
+
 ## Each stage beside what is known of the real thing
 
 What is said here of real ships is general knowledge, not looked up for this task.
