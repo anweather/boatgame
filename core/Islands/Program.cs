@@ -54,6 +54,7 @@ public static class Program
         if (what == "forest-cliffs") return ForestCliffsTool.Run(args);
         if (what == "forest-rock") return ForestRockTool.Run(args);
         if (what == "fjord-town") return FjordTownTool.Run(args);
+        if (what == "stilt-town") return StiltTownTool.Run(args);
         if (what == "stilt-quarter") return StiltQuarterTool.Run(args);
         if (what == "village-coastal") return CoastalVillageTool.Run(args);
         if (what == "village-field") return FieldVillageTool.Run(args);

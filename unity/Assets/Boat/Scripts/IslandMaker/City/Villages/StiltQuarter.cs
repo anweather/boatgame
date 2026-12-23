@@ -58,6 +58,7 @@ public sealed class StiltQuarterPlan
     public readonly ISettlementGround ground;
     public readonly List<StiltWay> ways = new();
     public readonly List<(SettlementBuilding building, string way, int people)> buildings = new();
+    public readonly List<StiltPlace> places = new();
 
     public StiltQuarterPlan(ISettlementGround ground) => this.ground = ground;
 
@@ -66,6 +67,9 @@ public sealed class StiltQuarterPlan
     public float Mud(float x, float z) => ground.Height(x, z);
 
     public StiltWay Way(string name) => ways.Find(w => w.name == name) ?? throw new KeyNotFoundException($"the stilt quarter has no way {name}");
+
+    public IEnumerable<(string name, Vector3 top)> Landmarks =>
+        buildings.Where(b => StiltQuarter.Tallest.Contains(b.building.household.name)).Select(b => (b.building.household.name, new Vector3(b.building.at.x, b.building.floor + b.building.eaves + b.building.rise - 0.4f, b.building.at.y)));
 
     public int People => buildings.Sum(b => b.people);
 
@@ -77,6 +81,8 @@ public static class StiltQuarter
     public const string Key = "stilt-quarter", LowKey = "stilt-quarter-low";
     public const float QuayLevel = 1.6f, WalkLevel = 1.75f, MarketLevel = 0.9f, RaftLevel = 0.55f, TempleLift = 1.6f, RaftOff = 0.75f, Inner = 35f, Outer = 72f;
     public const string Quay = "Heron Quay", LongWalk = "the Long Walk", Kettle = "Kettle Ring", LampRing = "Lamp Ring", Needle = "Needle Lane", HoneyLane = "Honey Lane", CrabLane = "Crab Lane", NetLane = "Net Lane", RaftLane = "Raft Lane", TideWalk = "the Tide Walk", MarketDeck = "the market deck", MarketSteps = "the market steps", Jetty = "the fish landing", Stage = "the canoe stage";
+
+    public static readonly string[] Tallest = { "the tide temple", "the west store", "the east store", "the honey seller's" };
 
     public const string Hub = "hub", TemplePool = "temple pool";
 
@@ -191,6 +197,16 @@ public static class StiltQuarter
         p.buildings.Add((new SettlementBuilding(market, new Vector2(0.05f, -1f), 24f, 9.2f, MarketLevel, 2.6f, 1.6f, Mat0, StiltParts.Nipa, false, false, 7321, new SettlementHousehold("market", "the water market", false, CottageTrade.Fisher, Standing.Middle), VillageWalling.Limewash, StiltQuarterKit.WaterMarket), MarketSteps, 0));
         var front = (new Vector2(207.6f, 251.9f) - pool).normalized;
         p.buildings.Add((new SettlementBuilding(pool, front, StiltQuarterKit.TempleDeep, StiltQuarterKit.TempleDeep, w + TempleLift, 3.05f, 15.6f, StiltParts.Shell, StiltParts.Nipa, false, false, 7411, new SettlementHousehold("temple", "the tide temple", false, CottageTrade.Fisher, Standing.High), VillageWalling.Limewash, StiltQuarterKit.Temple), TideWalk, 0));
+        p.places.Add(new StiltPlace(Quay, StiltPlaceKind.Landing, Quay, new(238.6f, 149.6f), new(39f, 4.2f)));
+        p.places.Add(new StiltPlace(Jetty, StiltPlaceKind.Work, Jetty, new(267f, 133f), new(3f, 3.4f)));
+        p.places.Add(new StiltPlace("the water market", StiltPlaceKind.Market, MarketSteps, market, new(12f, 4.6f), 3f));
+        p.places.Add(new StiltPlace("the tide temple", StiltPlaceKind.Temple, TideWalk, pool, new(10.5f, 10.5f)));
+        p.places.Add(new StiltPlace("the inn", StiltPlaceKind.Inn, Quay, new(215.7f, 155f)));
+        p.places.Add(new StiltPlace("the west store", StiltPlaceKind.Work, Quay, new(227.8f, 154f)));
+        p.places.Add(new StiltPlace("the east store", StiltPlaceKind.Work, Quay, new(248.9f, 154f)));
+        foreach (var (b, way, people) in p.buildings.Where(b => b.building.kit == StiltQuarterKit.Shop).ToList()) p.places.Add(new StiltPlace(b.household.name, StiltPlaceKind.Shop, way, b.at + b.front * (b.deep * 0.5f)));
+        p.places.Add(new StiltPlace("the ferry post", StiltPlaceKind.Work, LampRing, R(-65f)));
+        p.places.Add(new StiltPlace("the picking flats", StiltPlaceKind.Work, RaftLane, new(311f, 231f)));
         return p;
     }
 
