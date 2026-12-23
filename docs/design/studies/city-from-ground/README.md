@@ -68,6 +68,11 @@ The town in the caps' landing quarter on its own ground, 43 buildings, pictured 
 The city of lashed hulks' landing quarter on its own sheltered water, 39 buildings that were all ships, pictured without Unity by day,
 in a low sun and at dusk, one street on a crest and in a trough: `quarters/hulks/README.md`. Then, 44 buildings: its rooms (`inside/`) and as a town (`town/`).
 
+## The rookery landing (2026-12-23)
+
+The cliff city of the birds' landing quarter on its own cliff, 38 buildings, each home furnished by who lives in it, pictured without Unity outside and in, with
+its walks, its flow and its key map: `quarters/rookery/README.md`.
+
 ## The fjord town (C152, 2026-12-10; its buildings #1028, 2026-12-23)
 
 Its five kinds of building, a sheet each, and the town pictured in the street and from the water without Unity:
