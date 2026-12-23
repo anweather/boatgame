@@ -6,10 +6,10 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-// Experiment #1347: when our moon is up by day and in the dusk over its 8-day month, how far its lit part and its dark part stand out from the sky beside them on the screen, today's and with a brighter day moon, the earth's light growing as the crescent thins and the air reddening it low down; and the scenes the real shader is drawn at.
+// Experiment #1347: when our moon is up by day and in the dusk over its 8-day month, how far its lit part and its dark part stand out from the sky beside them on the screen, today's and with the moon's light rising from sunset on, the earth's light growing as the crescent thins and the air reddening it low down; and the scenes the real shader is drawn at.
 public static class Program
 {
-    const float DayTrial = 0.75f, AshThin = 0.06f;
+    const float AshThin = 0.09f, DuskFrom = 0.03f, DuskTo = -0.12f;
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
     struct Seen
@@ -23,14 +23,14 @@ public static class Program
 
     static float Bearing(Vector3 d) => Mathf.Repeat(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 360f);
 
-    static void Trial(SkyLit s) => s.moonLight = new Vector3(1f, 0.98f, 0.92f) * Mathf.Lerp(DayTrial, 1.1f, s.night);
+    static void Trial(SkyLit s) => s.moonLight = new Vector3(1f, 0.98f, 0.92f) * Mathf.Lerp(0.3f, 1.1f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(DuskFrom, DuskTo, s.sun.y)));
 
     static Vector3 TrialMoon(SkyLit s, Vector3 d)
     {
         float thin = 1f - s.moonLit;
         var low = Atmosphere.Transmittance(Atmosphere.Ground + 0.002f, Mathf.Max(s.moon.y, 0f));
         var high = Atmosphere.Transmittance(Atmosphere.Ground + 0.002f, 1f);
-        return SkyLit.Times(SkySum.Moon(s, d, out _, 0.012f + AshThin * thin * thin * thin * thin), new Vector3(low.x / high.x, low.y / high.y, low.z / high.z));
+        return SkyLit.Times(SkySum.Moon(s, d, out _, 0.012f + AshThin * Mathf.Pow(thin, 8f) * Mathf.Clamp01((s.moonLight.x - 0.3f) / 0.8f)), new Vector3(low.x / high.x, low.y / high.y, low.z / high.z));
     }
 
     static Seen Look(SkyLit s, bool trial)
@@ -88,15 +88,15 @@ public static class Program
             if (up > 0f) both++;
             if (up > 10f) dayHigh++;
         }
-        md.Append(string.Format(Inv, "The moon is over the line in {0:0}% of the month's daylight and over 10 degrees up in {1:0}%.\n\n## By day\n\n| day of the month | hour | sun from the moon | lit | moon's height, bearing | lit part, today | lit part, trial |\n|---|---|---|---|---|---|---|\n", both * 100f / day, dayHigh * 100f / day));
+        md.Append(string.Format(Inv, "The moon is over the line in {0:0}% of the month's daylight and over 10 degrees up in {1:0}%.\n\n## By day\n\n| day of the month | hour | sun from the moon | lit | moon's height, bearing | lit part | dark part | dark part, trial |\n|---|---|---|---|---|---|---|---|\n", both * 100f / day, dayHigh * 100f / day));
         for (int d = 0; d < 8; d++)
             foreach (float hour in new[] { 9f, 12f, 15f, 17f })
             {
                 var s = SkyLit.At(hour, DaysAt(d, hour));
                 if (Up(s.moon) < 8f) continue;
-                float today = Look(s, false).lit;
+                var today = Look(s, false);
                 Trial(s);
-                md.Append(string.Format(Inv, "| {0} | {1:0} | {2:0} | {3:0}% | {4:0}, {5:0} | {6} | {7} |\n", d + 1, hour, s.elongation, s.moonLit * 100f, Up(s.moon), Bearing(s.moon), N(today), N(Look(s, true).lit)));
+                md.Append(string.Format(Inv, "| {0} | {1:0} | {2:0} | {3:0}% | {4:0}, {5:0} | {6} | {7} | {8} |\n", d + 1, hour, s.elongation, s.moonLit * 100f, Up(s.moon), Bearing(s.moon), N(today.lit), N(today.ash), N(Look(s, true).ash)));
             }
         md.Append("\n## The crescent after sunset and before dawn\n\n| when | sun's height | sun from the moon | lit | moon's height, bearing | lit, today | dark part, today | lit, trial | dark part, trial | red less blue, today | trial |\n|---|---|---|---|---|---|---|---|---|---|---|\n");
         foreach (var (d, hours) in new (int, float[])[] { (4, new[] { 17.5f, 18f, 18.25f, 18.5f, 18.75f, 19f, 19.5f, 20f }), (5, new[] { 18.25f, 19f, 20f }), (3, new[] { 4.5f, 5f, 5.5f, 5.75f, 6f }) })
@@ -112,7 +112,7 @@ public static class Program
         File.WriteAllText(Path.Combine(doc, "numbers.md"), md.ToString());
         Console.Write(md.ToString());
         if (scenes == null) return;
-        foreach (var (name, d, hour, fov) in new[] { ("day", 5, 15f, 60f), ("day-near", 5, 15f, 12f), ("dusk", 4, 18.25f, 60f), ("dusk-near", 4, 18.25f, 12f), ("dark", 4, 19.25f, 60f), ("dark-near", 4, 19.25f, 12f) })
+        foreach (var (name, d, hour, fov) in new[] { ("day", 5, 15f, 60f), ("day-near", 5, 15f, 12f), ("sunset-near", 4, 18f, 12f), ("dusk", 4, 18.25f, 60f), ("dusk-near", 4, 18.25f, 12f), ("dark", 4, 19.25f, 60f), ("dark-near", 4, 19.25f, 12f) })
             foreach (bool trial in new[] { false, true })
             {
                 var s = SkyLit.At(hour, DaysAt(d, hour));
