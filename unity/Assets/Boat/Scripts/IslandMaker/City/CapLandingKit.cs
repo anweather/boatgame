@@ -4,10 +4,10 @@ using System.Linq;
 using UnityEngine;
 
 // The cap quarter's own kinds of building (docs/design/studies/city-from-ground/quarters/cap/, the guide docs/design/cities/cap/architecture.md), each a building kit recipe made from the settlement plan's building and entered by a real door: the cap house (carved flesh walls on tuff under a gilled cap, one storey or two), the root hut (tuff rubble under one shelf-fungus slab and an arching root), the queen cap hall (the room in the queen cap's own swollen foot, her stem, her gallery and her cap over it), the inn (a room round a tuff stem, the sleeping room up in the cap) and the lantern works (lantern caps grown on its flat roof).
-public static class CapLandingKit
+public static partial class CapLandingKit
 {
-    public const string Id = "cap-landing", CapHouse = "stem cap house", RootHut = "low root hut", QueenHall = "queen cap", Inn = "cap inn", LanternWorks = "lantern house";
-    public static readonly string[] Kinds = { CapHouse, RootHut, QueenHall, Inn, LanternWorks };
+    public const string Id = "cap-landing", CapHouse = "stem cap house", RootHut = "low root hut", QueenHall = "queen cap", Inn = "cap inn", LanternWorks = "lantern house", DyeHouse = "cap dye house", SmokeHouse = "eel smokehouse", SporeMill = "cap spore mill";
+    public static readonly string[] Kinds = { CapHouse, RootHut, QueenHall, Inn, LanternWorks, DyeHouse, SmokeHouse, SporeMill };
     public const float FloorTop = 0.02f, DoorHigh = 2.2f, LeafHigh = 1.99f, WallThick = 0.26f, Upper = 2.55f;
     public const float QueenHigh = 45f, QueenReach = 37f, QueenLanding = 8f, QueenGallery = 32f, QueenRound = 5.6f;
     const float Front = -Mathf.PI * 0.5f, Round = 2f * Mathf.PI;
@@ -39,6 +39,9 @@ public static class CapLandingKit
             case QueenHall: Queen(r, h, down, ground); break;
             case Inn: InnOf(r, h, down, ground); break;
             case LanternWorks: Works(r, h, down, ground); break;
+            case DyeHouse: Dyers(r, h, down, ground); break;
+            case SmokeHouse: Smoke(r, h, down, ground); break;
+            case SporeMill: Mill(r, h, down, ground); break;
             default: throw new ArgumentException($"the cap landing has no kind {h.kit}: one of {string.Join(", ", Kinds)}");
         }
         return r;

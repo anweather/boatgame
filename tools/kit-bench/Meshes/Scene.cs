@@ -50,7 +50,7 @@ public sealed class Scene
         foreach (var g in r.glows) lamps.Add((W(g.at), Mathf.Max(g.size.x, g.size.z), g.look));
     }
 
-    public Scene(string key, Vector2 eye, Vector2 at, float reach, float wholeTo = WholeAtLeast)
+    public Scene(string key, Vector2 eye, Vector2 at, float reach, float wholeTo = WholeAtLeast, int hour = 0)
     {
         var plan = TestGroundVillages.Plan(key);
         ground = TestGrounds.Use(key);
@@ -81,6 +81,25 @@ public sealed class Scene
         Water(eye);
         Scattered(eye);
         Blades(eye);
+        if (hour > 0 && key == CapLanding.Key) People(eye, (CapHour)(hour - 1), plan);
+    }
+
+    void People(Vector2 eye, CapHour hour, SettlementPlan plan)
+    {
+        foreach (var f in new CapTown(CapLanding.Plan, plan).Folk(hour, plan))
+        {
+            if (Vector2.Distance(new Vector2(f.at.x, f.at.z), eye) < 2.2f) continue;
+            foreach (var g in Person.Of(f).grown)
+            {
+                var s = Skin("folk " + g.look, "", Person.Colours[g.look], 0.12f);
+                var turn = Quaternion.Euler(0f, f.turn, 0f);
+                for (int i = 0; i < g.triangles.Count; i += 3)
+                {
+                    int a = g.triangles[i], b = g.triangles[i + 1], c = g.triangles[i + 2];
+                    s.Face(f.at + turn * g.vertices[a], f.at + turn * g.vertices[b], f.at + turn * g.vertices[c], turn * g.normals[a], turn * g.normals[b], turn * g.normals[c]);
+                }
+            }
+        }
     }
 
     Plain Skin(string look, string paint, Color colour, float smoothness, bool twoSided = false)

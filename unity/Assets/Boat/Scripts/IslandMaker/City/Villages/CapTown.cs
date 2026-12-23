@@ -23,6 +23,26 @@ public enum CapWalk { Water, Green, Market, Work, Landing }
 
 public enum CapHour { Dawn, Noon, Dusk }
 
+public enum CapPose { Stand, Walk, Carry, Sit, Work, Play }
+
+public readonly struct CapFolk
+{
+    public readonly Vector3 at;
+    public readonly float turn;
+    public readonly CapPose pose;
+    public readonly bool child;
+    public readonly int number;
+
+    public CapFolk(Vector3 at, float turn, CapPose pose, bool child, int number)
+    {
+        this.at = at;
+        this.turn = turn;
+        this.pose = pose;
+        this.child = child;
+        this.number = number;
+    }
+}
+
 public sealed class CapNet
 {
     public readonly List<Vector2> at = new();
@@ -137,6 +157,9 @@ public sealed class CapTown
         ("the baker's house", 2, "home|the market"), ("the ink maker's house", 1, "home|the market"), ("the queen's gatekeeper's house", 0, "the queen cap hall"), ("the ferryman's hut", 1, "the quay"), ("the digger's hut", 2, "the boat slip>the hills"),
         ("the widow's hut", 2, "the dye house>the market"), ("the rag picker's hut", 1, "the dye house>the market"), ("the eel smoker's hut", 1, "the eel smokehouse>home"), ("the brothers' hut", 0, "the boat slip>the quay|the boat slip>the quay"),
         ("the puffball picker's hut", 1, "the hills"), ("the root cutter's hut", 2, "the boat slip>the hills|the dye house>the market"), ("the ferry girl's hut", 0, "the quay"), ("the old digger's hut", 0, "home"), ("the inn", 1, "the inn|the inn"),
+        ("the boat carver's house", 2, "the boat slip|the boat slip"), ("the hull scraper's house", 2, "the boat slip|the dye house"), ("the rope walker's house", 1, "the boat slip|the market"), ("the vat keeper's house", 3, "the dye house|the dye house"),
+        ("the stone keeper's house", 1, "the hill gate|the hills"), ("the spore sower's house", 2, "the hills|the hills"), ("the puffball farmer's house", 2, "the hills|the spore mill"), ("the net dryer's house", 2, "the quay|home"),
+        ("the trap maker's house", 2, "home|the quay"), ("the tide watcher's house", 0, "the lookout|the quay"), ("the lantern maker's house", 2, "the lantern works|the lantern works"), ("the lantern trimmer's house", 1, "the lantern works|the market"),
     };
 
     public CapTown(CapLandingPlan plan, SettlementPlan settlement)
@@ -239,11 +262,123 @@ public sealed class CapTown
             Go(CapHour.Dusk, door, market, 2f * (h.works.Length + 0.7f * h.children));
             Go(CapHour.Dusk, market, inn, 0.4f * h.works.Length);
         }
-        foreach (string from in new[] { WorksName, DyeHouse, Mill, SmokeHouse }.Where(Has))
+        foreach (string from in new[] { WorksName, DyeHouse, Mill, SmokeHouse, Slip }.Where(Has))
         {
             Go(CapHour.Noon, Goal(from), quay, 8f);
             Go(CapHour.Noon, Goal(from), market, 6f);
         }
+    }
+
+    public List<CapFolk> Folk(CapHour hour, SettlementPlan settlement)
+    {
+        var all = new List<CapFolk>();
+        int n = 0;
+        float U(int salt) => CapGrowth.U(n, (int)hour, salt);
+        void Put(Vector2 at, float turn, CapPose pose, bool child = false, float up = 0f, float apart = 0.55f)
+        {
+            n++;
+            if (all.Any(f => Vector2.Distance(new Vector2(f.at.x, f.at.z), at) < apart)) return;
+            all.Add(new CapFolk(new Vector3(at.x, CapLandingGround.HeightAt(at.x, at.y) + up, at.y), turn, pose, child, n));
+        }
+        float To(Vector2 from, Vector2 to) => Mathf.Atan2(to.x - from.x, to.y - from.y) * Mathf.Rad2Deg;
+        Vector2 Off(Vector2 at, float turn, float side, float ahead)
+        {
+            float a = turn * Mathf.Deg2Rad;
+            return at + new Vector2(Mathf.Cos(a), -Mathf.Sin(a)) * side + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * ahead;
+        }
+        foreach (var (recipe, corner, turn) in settlement.pieces)
+        {
+            var at = new Vector2(corner.x, corner.z);
+            switch (recipe.type)
+            {
+                case "spore stall" when hour == CapHour.Dusk:
+                    Put(Off(at, turn, 0.55f, -0.85f), turn, CapPose.Stand);
+                    for (int k = 0; k < 3; k++)
+                        if (U(8701 + k) < 0.7f) Put(Off(at, turn, -0.9f + 0.9f * k, 1.25f + 0.3f * U(8705)), turn + 180f + 50f * (U(8706) - 0.5f), k == 1 && U(8707) < 0.5f ? CapPose.Carry : CapPose.Stand, U(8708) < 0.2f);
+                    break;
+                case "an inn table" when hour == CapHour.Dusk:
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float a = 1.57f * k + 0.5f;
+                        var seat = Off(at, turn, Mathf.Cos(a) * 1.12f, Mathf.Sin(a) * 1.12f);
+                        if (U(8711) < 0.85f) Put(seat, To(seat, at), CapPose.Sit, false, 0.38f);
+                    }
+                    break;
+                case "a well":
+                case "the spring":
+                    if (hour == CapHour.Dusk && U(8712) < 0.5f) break;
+                    Put(Off(at, turn, 0.15f, 1.95f), turn + 180f, CapPose.Work);
+                    Put(Off(at, turn, -1.3f, 2.3f), turn + 40f, CapPose.Carry);
+                    Put(Off(at, turn, 1.25f, 2.35f), turn + 230f, CapPose.Stand);
+                    if (U(8713) < 0.7f) Put(Off(at, turn, 1.9f, 1.7f), turn + 250f, CapPose.Stand, true);
+                    break;
+                case "the washing stones" when hour != CapHour.Dusk:
+                    for (int k = 0; k < 3; k++) Put(Off(at, turn, -2f + 1.4f * k, -0.55f), turn, CapPose.Work, false, -0.1f);
+                    break;
+                case "the boat slip" when hour != CapHour.Dusk:
+                    foreach (var (x, z, way, up) in new[] { (2.9f, -3.4f, 250f, 0f), (-3f, -7.6f, 90f, 0f), (3.4f, -9.2f, 270f, 1.6f), (3.5f, -6.2f, 280f, 1.6f), (-6.2f, -9.6f, 200f, 0f), (5.2f, 0.4f, 200f, 0f), (-7f, 0.6f, 200f, 0f) }) Put(at + new Vector2(x, z), way, x == 5.2f ? CapPose.Carry : x == -7f ? CapPose.Stand : CapPose.Work, false, up);
+                    break;
+                case "the dye yard" when hour != CapHour.Dusk:
+                    foreach (var (x, z, way) in new[] { (-2.4f, -2.1f, 215f), (0.9f, -2.2f, 150f), (1.4f, -0.2f, 240f), (2.6f, -4.9f, 60f) }) Put(at + new Vector2(x, z), way, CapPose.Work);
+                    break;
+                case "the eel jetty" when hour != CapHour.Dusk:
+                    Put(at + new Vector2(0.1f, 9.6f), 270f, CapPose.Work, false, 1.12f - CapLandingGround.HeightAt(at.x + 0.1f, at.y + 9.6f));
+                    Put(at + new Vector2(0.2f, 4f), 200f, CapPose.Carry, false, 1.12f - CapLandingGround.HeightAt(at.x + 0.2f, at.y + 4f));
+                    break;
+                case "a spawn bed" when hour == CapHour.Dawn:
+                    if (U(8714) < 0.4f) Put(Off(at, turn, 0.6f, 1.05f), turn + 180f, CapPose.Work);
+                    break;
+                case "the lookout":
+                    var post = Off(at, turn, 0.45f, 2.4f);
+                    Put(post, turn, CapPose.Stand, false, corner.y - CapLandingGround.HeightAt(post.x, post.y) + 0.02f);
+                    break;
+                case "the hill gate":
+                    Put(Off(at, turn, 2.9f, -1.5f), turn + 200f, CapPose.Stand);
+                    break;
+            }
+        }
+        if (hour == CapHour.Noon)
+            foreach (var g in plan.places.Where(o => o.use == CapUse.Green))
+            {
+                foreach (var (recipe, corner, turn) in settlement.pieces.Where(q => Vector2.Distance(new Vector2(q.corner.x, q.corner.z), g.at) < g.reach + 0.6f).ToList())
+                {
+                    var at = new Vector2(corner.x, corner.z);
+                    if (recipe.type == "a yard thing" && recipe.seed > 700)
+                    {
+                        Put(Off(at, turn, -0.4f, 0.12f), turn, CapPose.Sit, false, 0.5f);
+                        if (U(8721) < 0.4f) Put(Off(at, turn, 0.45f, 0.12f), turn + 20f, CapPose.Sit, U(8722) < 0.4f, 0.5f);
+                    }
+                    var spots = recipe.type switch
+                    {
+                        "a play thing: swing" => new[] { (-0.95f, 0.7f, 0.62f, 0f, CapPose.Sit), (0.95f, 0.05f, 0.55f, 0f, CapPose.Sit), (-0.9f, -0.7f, 0f, 0f, CapPose.Stand) },
+                        "a play thing: slide" => new[] { (-2.3f, 0f, 1.12f, 270f, CapPose.Sit), (-0.2f, 0.15f, 2f, 270f, CapPose.Stand), (0.9f, 1.75f, 0f, 210f, CapPose.Walk) },
+                        "a play thing: steps" => new[] { (1.35f * Mathf.Cos(1.5f), 1.35f * Mathf.Sin(1.5f), 0.5f, 300f, CapPose.Play), (1.35f * Mathf.Cos(3.75f), 1.35f * Mathf.Sin(3.75f), 0.83f, 150f, CapPose.Play) },
+                        "a play thing: bounce" => new[] { (0f, 0f, 1.15f, 40f, CapPose.Play), (1.05f, 0.5f, 0.75f, 250f, CapPose.Play), (-1.3f, 0.7f, 0f, 120f, CapPose.Stand) },
+                        "a play thing: rock" => new[] { (1.3f, 0f, 0.84f, 270f, CapPose.Sit), (-1.3f, 0f, 0.46f, 90f, CapPose.Sit) },
+                        "a play thing: hollow" => new[] { (0.3f, 0f, 1.36f, 90f, CapPose.Sit), (-2.4f, 0.2f, 0f, 90f, CapPose.Stand) },
+                        "a play thing: shell" => new[] { (1.5f, 0.9f, 0f, 235f, CapPose.Stand), (-0.1f, 0f, 2.1f, 30f, CapPose.Sit) },
+                        _ => Array.Empty<(float, float, float, float, CapPose)>(),
+                    };
+                    foreach (var (x, z, up, way, pose) in spots)
+                        if (U(8723) < 0.88f) Put(at + new Vector2(x, z), way, pose, true, up + corner.y - CapLandingGround.HeightAt(at.x + x, at.y + z), 0.3f);
+                }
+            }
+        float total = feet[hour].Sum(f => f.Value * Vector2.Distance(net.at[f.Key.a], net.at[f.Key.b])), each = total / (hour == CapHour.Dusk ? 95f : 75f), run = 0f;
+        foreach (var (key, count) in feet[hour].OrderBy(f => f.Key.a).ThenBy(f => f.Key.b))
+        {
+            run += count * Vector2.Distance(net.at[key.a], net.at[key.b]);
+            if (run < each || net.way[key.a] != net.way[key.b]) continue;
+            run -= each;
+            var way = net.way[key.a];
+            bool back = U(8731) < 0.5f;
+            Vector2 a = net.at[back ? key.b : key.a], b = net.at[back ? key.a : key.b];
+            float turn = To(a, b);
+            if (way.kind is CapWay.Door or CapWay.Quay) continue;
+            var at = Off(Vector2.Lerp(a, b, U(8732)), turn, (back ? -1f : 1f) * way.half * (0.2f + 0.55f * U(8733)), 0f);
+            Put(at, turn, U(8734) < (hour == CapHour.Dusk ? 0.2f : 0.45f) ? CapPose.Carry : CapPose.Walk, U(8735) < 0.15f, 0.03f, 0.8f);
+            if (U(8736) < 0.4f) Put(Off(at, turn, 0.75f, -0.15f), turn, CapPose.Walk, U(8737) < 0.4f, 0.03f, 0.5f);
+        }
+        return all;
     }
 
     public float Carried(CapHour hour, Func<CapStreet, bool> of)

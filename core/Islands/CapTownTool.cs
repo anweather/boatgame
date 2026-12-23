@@ -46,7 +46,7 @@ public static class CapTownTool
             buildings = p.buildings.Select(b => new { b.household.name, b.kit, b.household.lived, at = P(b.at), across = P(b.Across), front = P(b.front), b.wide, b.deep, quarter = p.QuarterOf(b.at) }),
             stalls = p.stalls.Select(s => P(s.at)), places = p.places.Select(o => new { use = o.use.ToString(), o.name, at = P(o.at), o.reach }),
             quarters = p.quarters.Select(q => q.name), market = P(CapLanding.MarketAt), marketReach = CapLanding.MarketReach, square = P(CapLanding.Square),
-            brook = CapLandingGround.Brook.Select(P), pool = P(CapLandingGround.Pool), stones = CapLandingWorks.EdgeStones(p).Select(P), pipe = CapLandingWorks.PipeLine(p).Select(P),
+            brook = CapLandingGround.Brook.Select(P), pool = P(CapLandingGround.Pool), stones = CapLandingTown.EdgeStones(p).Select(P), pipe = CapLandingTown.PipeLine().Select(P),
             lights = town.lights.Select(P), seen = seen.Select(s => new { at = P(s.at), s.seen }),
             feet = town.feet.ToDictionary(f => f.Key.ToString(), f => f.Value.Select(e => new[] { town.net.at[e.Key.a].x, town.net.at[e.Key.a].y, town.net.at[e.Key.b].x, town.net.at[e.Key.b].y, e.Value }).ToArray()),
             walks = Enum.GetValues(typeof(CapWalk)).Cast<CapWalk>().Select(w => { var (median, worst, whose, over, count) = town.Told(w); return new { walk = w.ToString(), median = count == 0 ? -1f : median, worst = count == 0 ? -1f : worst, whose, over, count }; }),

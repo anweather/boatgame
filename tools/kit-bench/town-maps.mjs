@@ -22,6 +22,8 @@ const esc = (s) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
 const label = (x, z, text, size = 5, weight = 600, colour = ink, anchor = 'middle') => `<text x="${X(x)}" y="${Y(z)}" font-size="${size}" font-weight="${weight}" fill="${colour}" text-anchor="${anchor}" class="halo">${esc(text)}</text>`;
 const line = (w, colour, wide, more = '') => `<polyline points="${pts(w.line)}" fill="none" stroke="${colour}" stroke-width="${wide}" stroke-linejoin="round" stroke-linecap="round" ${more}/>`;
 
+const beside = { 'the spring': [-6, 6, 'middle'], 'the hill gate': [6.5, 1, 'start'], 'the lookout': [-6, -3, 'end'], 'the washing stones': [-5.5, 2, 'end'], 'the root green': [0, 11, 'middle'], 'the dye house': [6.5, 1, 'start'], 'the eel smokehouse': [-6, 1, 'end'], 'the boat slip': [-6.5, -4, 'end'], 'the eel landing': [6, -3, 'start'], 'the spore mill': [-6, 4, 'end'], 'the lantern works': [0, 8, 'middle'], 'the shore green': [0, -12, 'middle'], 'the cloth green': [9, 3, 'start'], 'the family green': [10, -3, 'start'], 'the high green': [-9.5, 0, 'end'] };
+
 const badge = {
   Water: (x, y) => `<g transform="translate(${x},${y})"><circle r="4.4" fill="#1f6fc4" stroke="#fff" stroke-width="0.9"/><path d="M0,-2.6 C1.9,0 2,1 2,1.2 A2,2 0 0 1 -2,1.2 C-2,1 -1.9,0 0,-2.6Z" fill="#fff"/></g>`,
   Washing: (x, y) => `<g transform="translate(${x},${y})"><circle r="3.6" fill="#fff" stroke="#1f6fc4" stroke-width="1.2"/><path d="M-2,-0.6 q1,-1.4 2,0 t2,0 M-2,1.2 q1,-1.4 2,0 t2,0" fill="none" stroke="#1f6fc4" stroke-width="0.8"/></g>`,
@@ -71,13 +73,19 @@ function keyMap() {
   for (const q of t.quarters) {
     const own = t.buildings.filter((b) => b.quarter === q).map((b) => b.at);
     if (!own.length) continue;
-    const [x] = middle(own), spots = { 'the landing': [345, 137], 'the market yards': [352, 205], 'the family yards': [232, 291], 'the high caps': [396, 262], 'the Low Roots': [193, 187], "the queen's ground": [318, 325], 'the works shore': [200, 150], 'the hill gate': [250, 356] };
+    const [x] = middle(own), spots = { 'the landing': [360, 129], 'the market yards': [352, 205], 'the family yards': [232, 291], 'the high caps': [392, 266], 'the Low Roots': [184, 200], "the queen's ground": [318, 325], 'the works shore': [200, 150], 'the hill gate': [250, 356] };
     const at = spots[q] ?? [x, own[0][1]];
     s.push(label(at[0], at[1], q, 6.6, 800));
   }
   s.push(label(t.market[0] + 12.5, t.market[1] - 6, 'the market', 5, 800, '#8e0e40', 'start'), label(t.queen.at[0], t.queen.at[1] + 12.5, 'the queen cap hall', 4.6, 700), label(t.square[0] + 10, t.square[1] - 7, 'the square', 4.4, 700, '#8e0e40', 'start'), label(300, 88, 'the quay', 5, 700), scale(t.wide - 62, t.deep - 8));
-  for (const b of t.buildings.filter((b) => !b.lived && b.kit !== 'queen cap')) s.push(label(b.at[0], b.at[1] - 9.5, b.name, 4.2, 700));
-  for (const p of t.places.filter((p) => ['Water', 'Washing', 'Green', 'Watch', 'Gate', 'Work'].includes(p.use))) s.push(label(p.at[0], p.at[1] - (p.use === 'Green' ? p.reach + 4 : 8.2), p.name, 4, 600, soft));
+  for (const b of t.buildings.filter((b) => !b.lived && b.kit !== 'queen cap')) {
+    const [dx, dz, anchor] = beside[b.name] ?? [0, -9.5, 'middle'];
+    s.push(label(b.at[0] + dx, b.at[1] + dz, b.name, 4.2, 700, ink, anchor));
+  }
+  for (const p of t.places.filter((p) => ['Washing', 'Green', 'Watch', 'Gate', 'Work'].includes(p.use) || t.places.filter((o) => o.use === 'Water').length === 1 && p.use === 'Water' || p.name === 'the spring')) {
+    const [dx, dz, anchor] = beside[p.name] ?? [0, p.use === 'Green' ? -p.reach - 4 : -8.2, 'middle'];
+    s.push(label(p.at[0] + dx, p.at[1] + dz, p.name, 4, 600, soft, anchor));
+  }
   const row = (mark, text, sub = '') => `<div class="row"><svg viewBox="-6 -6 12 12" width="34" height="34">${mark}</svg><div><b>${text}</b>${sub ? `<span>${sub}</span>` : ''}</div></div>`;
   const stroke = (k, w) => `<path d="M-6,2 Q-1,-4 6,-1" stroke="${wayColours[k]}" stroke-width="${w}" fill="none"/>`;
   const has = (u) => t.places.some((p) => p.use === u);
