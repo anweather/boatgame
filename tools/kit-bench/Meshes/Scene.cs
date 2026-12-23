@@ -62,7 +62,7 @@ public sealed class Scene : IScene
         public PlaceHour? hour;
         public string[] rooms = Array.Empty<string>();
         public float cut = float.NaN, rock, time = float.NaN;
-        public bool water = true, hovers;
+        public bool water = true, hovers, thin;
         public float rain = -1f;
         public Vector3 fall = Vector3.down;
         public readonly List<PlacePerson> figures = new();
@@ -260,11 +260,16 @@ public sealed class Scene : IScene
             p.pieces.AddRange(pieces.Where(t => holds(new Vector2(t.corner.x, t.corner.z))));
             return p;
         }
-        var near = QuarterPieces.Village(Part(p => Off(p) <= wholeTo, false), ground.Height);
-        built.Add(near);
-        foreach (var (r, h, corner, turn) in made.Where(m => Off(m.h.at) <= wholeTo)) Built(r, h, corner, turn, near, Off(h.at) <= Mathf.Max(QuarterPieces.InsideTo, h.deep));
-        var mid = new KitLevel(0f, 0f, QuarterPieces.Furniture, QuarterPieces.Yards, false);
-        built.Add(KitMesh.LaidAs(mid, () => QuarterPieces.Village(Part(p => Off(p) > wholeTo && Off(p) <= reach, true), ground.Height)));
+        if (ask.thin) Thin(from, to);
+        else AsLaid();
+        void AsLaid()
+        {
+            var near = QuarterPieces.Village(Part(p => Off(p) <= wholeTo, false), ground.Height);
+            built.Add(near);
+            foreach (var (r, h, corner, turn) in made.Where(m => Off(m.h.at) <= wholeTo)) Built(r, h, corner, turn, near, Off(h.at) <= Mathf.Max(QuarterPieces.InsideTo, h.deep));
+            var mid = new KitLevel(0f, 0f, QuarterPieces.Furniture, QuarterPieces.Yards, false);
+            built.Add(KitMesh.LaidAs(mid, () => QuarterPieces.Village(Part(p => Off(p) > wholeTo && Off(p) <= reach, true), ground.Height)));
+        }
         var middle = Vector2.Lerp(eye, at, 0.5f);
         float half = within ? 30f : Mathf.Min(reach, 40f + Vector2.Distance(eye, at));
         lo = new Vector3(middle.x - half, within ? from.y - 12f : -4f, middle.y - half);
@@ -399,6 +404,15 @@ public sealed class Scene : IScene
                 }
             }
         }
+    }
+
+    void Thin(Vector3 eye, Vector3 at)
+    {
+        var town = new TownLight(plan, ground.Height);
+        built.Add(town.Seen(eye));
+        built.Add(new KitMesh());
+        var sight = town.InSight(eye, at - eye);
+        Console.WriteLine($"thin: {sight.triangles} triangles in sight, {sight.around} all round, {sight.draws} draws, its lines drawn in to {town.DrawnIn(eye):0.00}");
     }
 
     void People(IEnumerable<PlacePerson> people)

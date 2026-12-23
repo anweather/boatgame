@@ -135,6 +135,7 @@ public static class Program
             ask.fall = new Vector3(f[1], -8.5f, f[2]).normalized;
         }
         ask.hovers = set["hovers"].Any();
+        ask.thin = set["thin"].Any();
         ask.figures.AddRange(set["figure"].Select(Figure));
         var scene = new Scene(ask);
         Directory.CreateDirectory(folder);
