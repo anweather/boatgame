@@ -325,6 +325,7 @@ Shader "Boat/Sea"
 
             #include "SeaWhirlpools.hlsl"
             #include "FoamTorn.hlsl"
+            #include "FoamByLowSun.hlsl"
             #include "SeaGlow.hlsl"
 
             Varyings Vert(Attributes input)
@@ -679,6 +680,7 @@ Shader "Boat/Sea"
                     }
                     half3 tornLight = SampleSH(half3(0, 1, 0)) * lerp(1.7 * sqrt(shade), 1.0, night)
                         + sun * 0.5 * lerp(1.0, clamp(dot(n, light.direction) / max(light.direction.y, 0.15), 0.3, 1.5), 0.7) + flash;
+                    tornLight = FoamLitLow(tornLight, SampleSH(half3(0, 1, 0)), sun, dot(n, light.direction), light.direction.y);
                     [branch] if (_MoonSilver > 0.0) tornLight = SilverTinted(tornLight, saturate(_MoonSilver));
                     color = lerp(color, TornFoam(still, stillDx, stillDy, laidThere, blows, tornLight, color), _FoamTorn.x);
                     glowTorn = GlowTorn(laidThere.y, laidThere.w);
@@ -723,6 +725,7 @@ Shader "Boat/Sea"
                 color *= 1.0 - 0.55 * throat;
                 foam = max(foam, pooled);
                 half3 foamLight = SampleSH(half3(0, 1, 0)) * lerp(1.7 * sqrt(shade), 1.0, night) + sun * 0.5 + flash;
+                [branch] if (_FoamTorn.x > 0.0) foamLight = lerp(foamLight, FoamLitLow(foamLight, SampleSH(half3(0, 1, 0)), sun, dot(n, light.direction), light.direction.y), _FoamTorn.x);
                 [branch] if (_MoonSilver > 0.0) foamLight = SilverTinted(foamLight, saturate(_MoonSilver));
                 [branch] if (_BeachLook.x > 0.0) foamLight *= laceThick;
                 color = lerp(color, _Foam.rgb * foamLight, foam);

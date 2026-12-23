@@ -26,6 +26,7 @@ Shader "Boat/Spray"
             float4 _Fall;
             float4 _Night;
             static const half NightSpray = 1.25;
+            #include "FoamByLowSun.hlsl"
 
             struct Attributes
             {
@@ -74,6 +75,10 @@ Shader "Boat/Spray"
                 half3 lit = ByNight(sun.color * (0.4 + 0.9 * behind) + SampleSH(half3(0, 1, 0)) * 2.3, sun.color * (0.4 + 0.9 * behind), world) + _SeaFlash.rgb * 1.2;
             #else
                 half3 lit = ByNight(GetMainLight().color * 0.45 + SampleSH(half3(0, 1, 0)) * 1.5, GetMainLight().color * 0.45, world) + _SeaFlash.rgb * 0.5;
+            #endif
+            #if defined(_TORN)
+                Light low = GetMainLight();
+                lit = FoamLitLow(lit, SampleSH(half3(0, 1, 0)), low.color, 0.5 * dot(normalize(world - _WorldSpaceCameraPos), low.direction), low.direction.y);
             #endif
                 o.color = half4(input.color.rgb * lit, input.color.a);
                 o.uv = input.uv.xy;
