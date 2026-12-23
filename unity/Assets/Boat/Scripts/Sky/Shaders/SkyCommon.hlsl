@@ -820,9 +820,10 @@ float SeaLumps(float3 at, float v, float local, float dist)
     return ((SeaLumpBulge - lumps) * lerp(1.0, SeaNoonLumpsDeeper, noonSea) + (0.5 - tiny) * SeaTinyEats * close) * SeaLumpEats * saturate(_CloudSea) * smoothstep(0.1, 0.5, local) * (1.0 - saturate(v * SeaLumpInside));
 }
 
-static const float CastFrom = 0.2, CastFull = 0.27, CastWhole = 0.5, CastMip = 5.0, CastLowest = 60.0, CastSag = 260.0, CastDeep = 1000.0, CastTearAt = 0.41, CastTearSpan = 0.3, CastClosesFrom = 9000.0, CastClosesTo = 40000.0, CastRagged = 1.3, CastDense = 0.8, CastThins = 0.16, CastBurnFrom = 6000.0, CastBurnTo = 20000.0, CastBurnFar = 0.12, CastBurn = 1.35, CastRollDeep = 0.96, CastGrain = 0.25, CastMeltsFrom = 18000.0, CastMeltsTo = 80000.0, CastFrays = 900.0;
-static const float3 CastStrip = float3(1.2, 1.12, 1.04), CastThrough = float3(1.2, 1.05, 0.88);
+static const float CastFrom = 0.2, CastFull = 0.27, CastWhole = 0.5, CastMip = 5.0, CastLowest = 60.0, CastSag = 260.0, CastDeep = 1000.0, CastTearAt = 0.41, CastTearSpan = 0.24, CastClosesFrom = 9000.0, CastClosesTo = 40000.0, CastRagged = 1.3, CastDense = 0.8, CastThins = 0.16, CastBurnFrom = 6000.0, CastBurnTo = 20000.0, CastBurnFar = 0.16, CastBurn = 1.7, CastRollDeep = 0.96, CastGrain = 0.25, CastMeltsFrom = 18000.0, CastMeltsTo = 80000.0, CastFrays = 900.0;
+static const float3 CastStrip = float3(1.27, 1.16, 1.05), CastThrough = float3(1.2, 1.05, 0.88);
 static const float3 CastDark = float3(0.07, 0.125, 0.27), CastPale = float3(1.4, 1.65, 2.05);
+static const float CastClears = 3.0, CastGathers = 1.2;
 static float CastHere = 0.0;
 
 float CastShare(float2 xz, out float whole)
@@ -1081,14 +1082,14 @@ float Density(float3 p, float dist, out float local, out float storm)
     float heaps = 0.0;
     local = 0.0;
     storm = 0.0;
-    [branch] if (cast < 1.0) heaps = HeapsDensity(p, dist, local, storm) * (1.0 - cast);
+    [branch] if (cast < 1.0) heaps = max(HeapsDensity(p, dist, local, storm) - CastClears * smoothstep(0.4, 1.0, cast), 0.0);
     [branch] if (cast > 0.0 && p.y > _CloudBase)
     {
-        CastHere = cast;
         float2 lean = _CloudWindDir * (p.y - _CloudBase) / (_CloudTop - _CloudBase) * 2500.0;
         float castLocal;
-        float sheet = CastDensity(p, float3(p.x + _CloudWind.x + _CloudBy.x - lean.x, p.y - _CloudWind.y * 0.3, p.z + _CloudWind.z + _CloudBy.z - lean.y), dist, whole, castLocal) * cast;
-        local = lerp(local, castLocal, cast);
+        float sheet = CastDensity(p, float3(p.x + _CloudWind.x + _CloudBy.x - lean.x, p.y - _CloudWind.y * 0.3, p.z + _CloudWind.z + _CloudBy.z - lean.y), dist, whole - CastGathers * (1.0 - cast), castLocal);
+        CastHere = sheet > 0.0 ? sheet / (sheet + heaps) : 0.0;
+        local = lerp(local, castLocal, CastHere);
         return heaps + sheet;
     }
     return heaps;
