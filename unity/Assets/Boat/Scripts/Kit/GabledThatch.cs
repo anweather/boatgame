@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A cottage's gabled thatch as the starting village's huts have theirs (the user, 2026-12-09: "look at the thatch we already have on the starting village's huts"; ThatchShape), or its turf: each slope laid in courses from the eave up, never even bands: each course a little deeper or shallower than the next, its lower edge ragged and wandering along the ridge in long slow waves, sagging between the rafters, a thin lip of varying depth where it laps the course below, its cut ends a shade lighter than the course and lit as its face, so from below it reads as straw's edge and never as a dark crack (lips-r1); the eave's butt face ButtLighter and each bundle's cut ends a little lighter or darker than the next (ButtBundles), so the eave's thick edge reads as cut straw, not one dark band, fading to nothing in places, with strands of different lengths hanging past it where it is thick; some courses running out short of a verge, their edge lifting into the course above so no band runs whole from gable to gable; the eave a thick cut butt bulging in and out along its length (a rounded roll over a face of straw ends the thatch's depth, its underside back to the wall), short hairs under it; a ragged verge down each gable; turf laid the same way in sods, lumpy, grass blades standing out of it and a long fringe over the eave. Shades from a small palette picture (StrawColumns by StrawRows: fresh and old straw, turf, each lit and in its lips' shadow), the courses a little lighter or darker each and streaked along their length. Laid in a recipe's frame (x along the ridge, z back, y up) by CottageRoof, carried with the recipe into a KitMesh (KitMesh.thatch) and drawn by the test ground in its tufts' material; the solid body under it stays the recipe's own (the kit's look). Laid bare (not fringed), its strands, hairs and blades are left off, for the thatch seen from past about 40 m (lod-r1).
+// A cottage's gabled thatch as the starting village's huts have theirs (the user, 2026-12-09: "look at the thatch we already have on the starting village's huts"; ThatchShape), or its turf: each slope laid in courses from the eave up, never even bands: each course a little deeper or shallower than the next, its lower edge ragged and wandering along the ridge in long slow waves, sagging between the rafters, a thin lip of varying depth where it laps the course below, its cut ends a shade lighter than the course and lit as its face, so from below it reads as straw's edge and never as a dark crack (lips-r1); the eave's butt face ButtLighter and each bundle's cut ends a little lighter or darker than the next (ButtBundles), so the eave's thick edge reads as cut straw, not one dark band, fading to nothing in places, with strands of different lengths hanging past it where it is thick; some courses running out short of a verge, their edge lifting into the course above so no band runs whole from gable to gable; the eave a thick cut butt bulging in and out along its length (a rounded roll over a face of straw ends the thatch's depth, its underside back to the wall), short hairs under it; a ragged verge down each gable; turf laid the same way in sods, lumpy, grass blades standing out of it and a long fringe over the eave. Shades from a small palette picture (StrawColumns by StrawRows: fresh and old straw, turf, each lit and in its lips' shadow), the courses a little lighter or darker each and streaked along their length. Laid in a recipe's frame (x along the ridge, z back, y up) by CottageRoof, carried with the recipe into a KitMesh (KitMesh.thatch) and drawn by the test ground in its tufts' material; the solid body under it stays the recipe's own (the kit's look). Laid bare (not fringed), its strands, hairs and blades are left off, for the thatch seen from past about 40 m (lod-r1). A turf laid as a lawn (Lawn, the fjord town's many roofs) is the same surface on a coarser grid, its blades only along the eave, the ridge and the verges.
 public sealed class GabledThatch
 {
     public const int StrawColumns = 8, StrawRows = 6, OldRow = 2, TurfRow = 4, LipLighter = 1;
@@ -12,6 +12,7 @@ public sealed class GabledThatch
     public const int ToneFrom = 3, Tones = 2;
     public const float StrandEvery = 0.022f, EaveStrandEvery = 0.03f, StrandFrom = 0.04f, StrandTo = 0.15f, EaveStrandTo = 0.1f, StrandWide = 0.006f, VergeRagged = 0.05f;
     public const float SodDeep = 0.42f, SodLump = 0.035f, BladesAMetre = 80f, BladeFrom = 0.05f, BladeTo = 0.17f, BladeWide = 0.012f, FringeEvery = 0.018f, FringeTo = 0.24f, TurfLog = 0.085f, SodHang = 0.13f, SodHangLong = 0.28f, SodTuft = 0.6f;
+    public const float LawnColumn = 0.2f, LawnFringe = 0.05f, LawnBlade = 0.022f, LawnBlades = 16f;
 
     public readonly List<Vector3> vertices = new(), normals = new();
     public readonly List<Vector2> uvs = new();
@@ -27,13 +28,13 @@ public sealed class GabledThatch
     {
         public readonly float wide, deep, eaves, rise, eave, verge, vergeHigh;
         public readonly int seed;
-        public readonly bool old, turf, stood;
+        public readonly bool old, turf, stood, lawn;
         public readonly Vector3 stands;
         public readonly Quaternion turned;
 
         public Laid(float wide, float deep, float eaves, float rise, float eave, float verge, int seed, bool old, bool turf = false, float vergeHigh = float.NaN) : this(wide, deep, eaves, rise, eave, verge, seed, old, turf, vergeHigh, false, Vector3.zero, Quaternion.identity) { }
 
-        Laid(float wide, float deep, float eaves, float rise, float eave, float verge, int seed, bool old, bool turf, float vergeHigh, bool stood, Vector3 stands, Quaternion turned)
+        Laid(float wide, float deep, float eaves, float rise, float eave, float verge, int seed, bool old, bool turf, float vergeHigh, bool stood, Vector3 stands, Quaternion turned, bool lawn = false)
         {
             this.wide = wide;
             this.deep = deep;
@@ -48,9 +49,12 @@ public sealed class GabledThatch
             this.stood = stood;
             this.stands = stands;
             this.turned = turned;
+            this.lawn = lawn;
         }
 
-        public Laid Stood(Vector3 at, Quaternion by) => new(wide, deep, eaves, rise, eave, verge, seed, old, turf, vergeHigh, true, at, by);
+        public Laid Stood(Vector3 at, Quaternion by) => new(wide, deep, eaves, rise, eave, verge, seed, old, turf, vergeHigh, true, at, by, lawn);
+
+        public Laid Lawn() => new(wide, deep, eaves, rise, eave, verge, seed, old, turf, vergeHigh, stood, stands, turned, turf);
 
         public float Pitch => Mathf.Atan2(rise, deep * 0.5f);
         public float Slope => (deep * 0.5f + eave) / Mathf.Cos(Pitch);
@@ -133,7 +137,7 @@ public sealed class GabledThatch
             int salt = l.Salt(side);
             Vector3 At(float x, float d, float proud) => ridge + Vector3.right * x + down * d + outward * proud;
             float x0 = -l.verge, x1 = l.wide + l.vergeHigh;
-            int columns = Mathf.Max(2, Mathf.CeilToInt((x1 - x0) / Column));
+            int columns = Mathf.Max(2, Mathf.CeilToInt((x1 - x0) / (l.lawn ? LawnColumn : Column)));
             float Xi(int i) => Mathf.Lerp(x0, x1, (float)i / columns);
             for (int c = 0; c < courses; c++)
             {
@@ -142,7 +146,7 @@ public sealed class GabledThatch
                 int tone = ToneFrom + Mathf.FloorToInt(U(c, cs, 1501) * (Tones - 0.01f));
                 int Shade(float x, int i, int k) => Mathf.Clamp(tone + Mathf.RoundToInt(1.4f * KitNoise.Noise(x * 0.45f, (c + 0.3f * k) * 0.45f, salt + 1551)) + (U(i, cs + k, 1505) < StreakShare ? -1 : U(i, cs + k, 1505) > 1f - StreakShare ? 1 : 0), 0, StrawColumns - 1);
                 float top = Top(l, side, c);
-                int rows = l.turf ? 3 : 2;
+                int rows = l.turf && !l.lawn ? 3 : 2;
                 var lows = new Vector3[columns + 1];
                 var lipped = new Vector3[columns + 1];
                 var lips = new float[columns + 1];
@@ -190,7 +194,7 @@ public sealed class GabledThatch
                         g.Strand(root, hang * length, Vector3.right * wide, outward, Straw(shade, row), Straw(shade, row));
                     }
                 }
-                if (l.turf) g.Blades(l, side, c, x0, x1, top, At, down, outward, row, cs);
+                if (l.turf && !(l.lawn && c > 0 && c < courses - 1)) g.Blades(l, side, c, x0, x1, top, At, down, outward, row, cs);
             }
             g.Verges(l, side, x0, x1, slope, At, down, outward, row, salt);
         }
@@ -249,7 +253,7 @@ public sealed class GabledThatch
             for (int k = 0; k < points - 1; k++) Quad(mid, ring[i, k], ring[i, k + 1], ring[i, k + 1], Vector3.right * facing, Straw(1, row + 1), Straw(1, row + 1));
         }
         float x0 = xi(0), x1 = xi(columns);
-        float every = l.turf ? FringeEvery : EaveStrandEvery;
+        float every = l.lawn ? LawnFringe : l.turf ? FringeEvery : EaveStrandEvery;
         int strands = Mathf.FloorToInt((x1 - x0) / every);
         int hairAt = l.turf ? 2 : 3;
         for (int s = 0; s < strands; s++)
@@ -260,7 +264,7 @@ public sealed class GabledThatch
             var root = Vector3.Lerp(ring[i, hairAt], ring[i + 1, hairAt], t) + Vector3.Lerp(ring[i, hairAt + 1] - ring[i, hairAt], ring[i + 1, hairAt + 1] - ring[i + 1, hairAt], t) * U(s, cs, 1569) * 0.6f;
             float length = Mathf.Lerp(StrandFrom, l.turf ? FringeTo : EaveStrandTo, U(s, cs, 1571) * U(s, cs, 1573) * 1.3f);
             var hang = (Vector3.down * 1.4f + down * Mathf.Lerp(0f, 0.5f, U(s, cs, 1575)) + Vector3.right * (0.25f * KitNoise.Hash(s, cs, 1577))).normalized;
-            float wide = (l.turf ? BladeWide : StrandWide) * Mathf.Lerp(0.6f, 1.3f, U(s, cs, 1579));
+            float wide = (l.lawn ? LawnBlade : l.turf ? BladeWide : StrandWide) * Mathf.Lerp(0.6f, 1.3f, U(s, cs, 1579));
             int shade = l.turf ? 2 + Mathf.FloorToInt(U(s, cs, 1581) * (StrawColumns - 2.01f)) : Mathf.Clamp(tone + (U(s, cs, 1581) > 0.5f ? 1 : -1), 0, StrawColumns - 1);
             Strand(root, hang * length, Vector3.right * wide, down, Straw(shade, row + 1), Straw(shade, row));
         }
@@ -269,7 +273,7 @@ public sealed class GabledThatch
     void Blades(Laid l, int side, int c, float x0, float x1, float top, System.Func<float, float, float, Vector3> at, Vector3 down, Vector3 outward, int row, int cs)
     {
         float low = Edge(l, side, c);
-        int blades = Mathf.FloorToInt((x1 - x0) * Mathf.Max(0f, low - top) * BladesAMetre);
+        int blades = Mathf.FloorToInt((x1 - x0) * Mathf.Max(0f, low - top) * (l.lawn ? LawnBlades : BladesAMetre));
         float proud = ProudAt(l, c);
         for (int k = 0; k < blades; k++)
         {
@@ -281,7 +285,7 @@ public sealed class GabledThatch
             float length = Mathf.Lerp(BladeFrom, BladeTo, U(k, cs, 1591) * U(k, cs, 1593) * 1.3f);
             int shade = 2 + Mathf.FloorToInt(U(k, cs, 1595) * (StrawColumns - 2.01f));
             if (U(k, cs, 1597) < 0.12f) shade = 1;
-            Strand(root, lean * length, Vector3.Cross(lean, outward).normalized * BladeWide * Mathf.Lerp(0.6f, 1.3f, U(k, cs, 1599)), outward, Straw(shade, row), Straw(shade, row));
+            Strand(root, lean * length, Vector3.Cross(lean, outward).normalized * (l.lawn ? LawnBlade : BladeWide) * Mathf.Lerp(0.6f, 1.3f, U(k, cs, 1599)), outward, Straw(shade, row), Straw(shade, row));
         }
     }
 
@@ -291,7 +295,7 @@ public sealed class GabledThatch
         foreach (float end in new[] { x0, x1 })
         {
             float facing = end < l.wide * 0.5f ? -1f : 1f;
-            int pieces = Mathf.CeilToInt(slope / Column);
+            int pieces = Mathf.CeilToInt(slope / (l.lawn ? LawnColumn : Column));
             for (int j = 0; j < pieces; j++)
             {
                 float da = slope * j / pieces, db = slope * (j + 1f) / pieces;

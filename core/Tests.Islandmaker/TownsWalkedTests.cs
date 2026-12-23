@@ -1,0 +1,49 @@
+// A person walks all of it (core/Islands/TownWalked.cs): a body 0.30 m wide and 1.62 m tall sent over each town as it is drawn, its homes, stairs, ladders, bridges, ways, doors and windows; a place is not done until its line here passes.
+using System.Linq;
+using NUnit.Framework;
+
+public class TownsWalkedTests
+{
+    static void Walked(string key, int homes, params string[] knownElsewhere)
+    {
+        var town = new TownWalked(key);
+        TestContext.Out?.WriteLine(TownWalkTool.Table(town));
+        var faults = town.faults.Where(f => !knownElsewhere.Contains(f.who)).Select(f => f.ToString()).ToList();
+        Assert.IsEmpty(faults, $"dotnet run --project core/Islands -c Release -- walked {key} <folder> draws each\n{string.Join("\n", faults)}");
+        Assert.AreEqual(homes, town.counted["home"].walked);
+    }
+
+    [Test]
+    public void APersonWalksAllOfTheTownInTheCaps() => Walked(CapLanding.Key, 58);
+
+    [Test]
+    public void APersonWalksAllOfTheStiltCity() => Walked(StiltQuarter.Key, 55);
+
+    [Test]
+    public void APersonWalksAllOfTheTownOnTheCone() => Walked(ConeLanding.Key, 46);
+
+    [Test]
+    public void APersonWalksAllOfTheFjordTown() => Walked(FjordTown.Key, 111, "cottage 8", "the south house's store");
+
+    [Test]
+    public void ABodyIsStoppedByALowBeamAndAStepTooHighAndClimbsAStair()
+    {
+        var box = new System.Collections.Generic.List<UnityEngine.Vector3>();
+        void Box(float x0, float y0, float z0, float x1, float y1, float z1)
+        {
+            var m = new KitMesh();
+            m.Add(new KitSolid(SolidShape.Box, CityLooks.Stone, -1, new UnityEngine.Vector3(x0 + x1, y0 + y1, z0 + z1) * 0.5f, new UnityEngine.Vector3(x1 - x0, y1 - y0, z1 - z0), UnityEngine.Quaternion.identity, 12), UnityEngine.Vector3.zero, UnityEngine.Quaternion.identity);
+            foreach (var s in m.skins) box.AddRange(s.triangles.Select(i => s.vertices[i]));
+        }
+        for (int k = 0; k < 5; k++) Box(4f + 0.3f * k, 0f, 0f, 8f, 0.2f * (k + 1), 3f);
+        Box(4f, 0f, 5f, 8f, 0.6f, 8f);
+        Box(-6f, 1.4f, -8f, -4f, 1.6f, 16f);
+        var walk = new TownWalk(new[] { (0, box) }, new[] { (new UnityEngine.Vector2(-10f, 0f), new UnityEngine.Vector2(10f, 8f)) }, (_, z) => z < -1f || z > 9f ? 5f : 0f, -5f);
+        Assert.IsTrue(walk.SetDown(new UnityEngine.Vector3(0f, 0f, 4f), 0.2f, 0.1f));
+        walk.Walk();
+        Assert.IsTrue(walk.Been(new UnityEngine.Vector3(7f, 1f, 1.5f), 0.2f, 0.05f), "up the stair");
+        Assert.IsFalse(walk.Been(new UnityEngine.Vector3(6f, 0.6f, 6.5f), 0.2f, 0.05f), "onto the block 0.6 m high");
+        Assert.IsFalse(walk.Been(new UnityEngine.Vector3(-5f, 0f, 4f), 0.2f, 0.05f), "under the beam at 1.4 m");
+        Assert.IsFalse(walk.Been(new UnityEngine.Vector3(-8f, 0f, 4f), 0.2f, 0.05f), "past the beam");
+    }
+}

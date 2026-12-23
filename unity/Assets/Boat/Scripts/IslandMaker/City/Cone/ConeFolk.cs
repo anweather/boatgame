@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Where the people of the cone's landing quarter are and what they do by day, of a morning and of an evening, as the home village's are said (VillageFolk), but each by its place on the mountain: a radius from the crater's middle, metres east of the stair, how high over the floor, the way they face (0 uphill, 180 to the sea), a pose, a height, a cloth.
+// Where the people of the cone's landing quarter are and what they do by day, of a morning and of an evening, each by its place on the mountain: a radius from the crater's middle, metres east of the stair, how high over the floor, the way they face (0 uphill, 180 to the sea), a pose, a height, a cloth.
 public static class ConeFolk
 {
     const string Red = CityLooks.FlameDeep, Gold = CityLooks.Saffron, Blue = CityLooks.Indigo, Pale = CityLooks.Linen, Rose = CityLooks.Madder, Green = CityLooks.LeafDeep, Black = CityLooks.DarkWood;
@@ -33,17 +33,17 @@ public static class ConeFolk
         (268.4f, 0.6f, 0f, 0f, Work, 1.68f, Gold, "the lamplighter"), (243f, -1.6f, 0f, 180f, Walk, 1.7f, Pale, "home from the works"), (244.6f, 1.2f, 0f, 175f, Walk, 1.66f, Rose, "going down"),
     };
 
-    public static List<PlacePerson> At(PlaceHour hour)
+    public static IEnumerable<PlacePerson> At(PlaceHour hour)
     {
-        var ground = TestGrounds.Use(ConeLanding.Key);
+        var place = PlaceList.Find(ConeLanding.Key);
         var all = new List<(float r, float s, float up, float turn, PersonPose pose, float tall, string cloth, string what)>(Always);
         if (hour == PlaceHour.Dusk) all.AddRange(AtDusk);
-        var people = new List<PlacePerson>();
-        foreach (var f in all)
+        for (int n = 0; n < all.Count; n++)
         {
+            var f = all[n];
             var at = ConeLandingGround.At(f.r, f.s);
-            float uphill = FishingQuarter.Bearing(-ConeLandingGround.Out(f.r, f.s));
-            people.Add(new PlacePerson(new Vector3(at.x, ground.Height(at.x, at.y) + f.up, at.y), uphill + f.turn, f.pose, people.Count + 1, f.tall, KitMesh.ColourOf(f.cloth)));
+            float floor = Mathf.Max(place.Plan.DeckAt(at), Mathf.Max(place.Ground.Water, place.Ground.Height(at.x, at.y))), uphill = FishingQuarter.Bearing(-ConeLandingGround.Out(f.r, f.s));
+            yield return new PlacePerson(new Vector3(at.x, floor + f.up, at.y), uphill + f.turn, f.pose, n, f.tall, KitMesh.ColourOf(f.cloth), f.what.Contains("old"));
         }
         return people;
     }

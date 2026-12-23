@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
 
 // The cone's landing quarter's kinds of building behind one door: each building of the plan made from its line in ConeLandingData by the kit that knows its kind (ConeHouseKit, ConeWorkKit, ConeTempleKit).
 public static class ConeLandingKit
@@ -24,12 +25,29 @@ public static class ConeLandingKit
             case ConeLandingData.Tower: ConeTempleKit.Tower(r, h, seed); break;
             default: ConeHouseKit.House(r, h, seed); break;
         }
+        KitRoomed.Light(r, CityLooks.Linen);
+        Smoked(r, h);
         return r;
     }
 
-    public static List<int> Shown(SettlementPlan p, string kind)
+    public static string[] Features(SettlementBuilding b)
     {
-        var all = Enumerable.Range(0, p.buildings.Count).Where(i => p.buildings[i].kit == kind).ToList();
-        return all.OrderBy(i => all.Take(all.IndexOf(i)).Count(o => ConeLandingData.All[p.buildings[o].seed].front == ConeLandingData.All[p.buildings[i].seed].front)).ToList();
+        var h = ConeLandingData.All[b.seed];
+        return new[] { h.front.ToString(), h.trade.ToString(), h.flipped ? "+flipped" : "straight", $"{Mathf.RoundToInt(h.wide)} wide", $"terrace {h.terrace}" };
+    }
+
+    const float Hearth = 0.35f;
+
+    static void Smoked(KitRecipe r, ConeHome h)
+    {
+        void Smoke(float x, float y, float z, float size) => r.Glow(SolidShape.Cone, CityLooks.SmokeHole, new Vector3(x, y, z), Vector3.one * size, Quaternion.identity);
+        switch (h.name)
+        {
+            case "the great glasshouse": Smoke(h.wide * 0.5f, 14.4f, h.deep * 0.62f, 1.5f); break;
+            case "the forge": Smoke(h.wide * 0.5f + 1.2f, 9.9f, h.deep * 0.7f, 0.9f); break;
+            case "the pottery": Smoke(2.1f, 8.1f, h.deep * 0.5f, 1.1f); break;
+            case "the hot spring": Smoke(12.5f, 8.6f, 4.2f, 0.8f); break;
+            case "Man's bakery" or "the weaver's house" or "the healer's house" or "the potter's daughter's house" or "the fire-keepers' house": Smoke(h.wide - 1.15f, 7f, h.deep - 1.05f, Hearth); break;
+        }
     }
 }

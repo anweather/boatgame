@@ -12,6 +12,7 @@ public static class Program
         if (PlaceToolAttribute.Find(what) is { } tool) return tool(args);
         if (what == "planexport") return PlanExport.Run(args);
         if (what == "buildings") return BuildingSheet.Run(args);
+        if (what == "walked") return TownWalkTool.Run(args);
         if (what == "kind") return KindPicture.Run(args);
         if (what == "rooms") return RoomsTool.Run(args);
         if (what == "furniture") return FurnitureAudit.Run(args);

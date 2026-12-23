@@ -111,7 +111,7 @@ public class FjordTownTests
             float reach = FjordTown.Reach(plan, b.door, plan.ways.Count);
             if (b.use == FjordTownUse.Boathouse)
             {
-                Assert.IsTrue(ToWater(b.door, (b.door - b.pad.centre).normalized, 12f), $"{b.name}'s doors open to the water");
+                Assert.IsTrue(ToWater(b.door, b.outward, 12f), $"{b.name}'s doors open to the water");
                 continue;
             }
             bool yard = plan.plots.Any(p => p.kind != FjordTownPlotKind.Terrace && p.Holds(b.door));
@@ -232,6 +232,41 @@ public class FjordTownTests
         var quay = plan.ways.Single(w => w.kind == FjordTownWayKind.Quay);
         Assert.Greater(quay.Length, 90f);
         Assert.AreEqual(6, plan.works.Count(w => w.kind == FjordTownWorkKind.Crane), "a crane at each row");
+    }
+
+    static float HiddenTo(Vector2 eye, float up, Vector2 at)
+    {
+        float far = Vector2.Distance(eye, at), steepest = float.MinValue;
+        for (float s = 10f; s < far - 14f; s += 0.5f)
+        {
+            var p = Vector2.Lerp(eye, at, s / far);
+            float top = FjordGround.Height(p.x, p.y);
+            foreach (var b in plan.buildings)
+            {
+                if (b.use == FjordTownUse.Church || !b.pad.Holds(p, 0.4f)) continue;
+                top = Mathf.Max(top, b.pad.floor + b.Ridge);
+            }
+            steepest = Mathf.Max(steepest, (top - up) / s);
+        }
+        return up + steepest * far;
+    }
+
+    [Test]
+    public void TheChurchsSpireStandsClearOverTheRoofsFromABoatOnTheFjord()
+    {
+        const float eye = 2.5f, quayEnd = 547f;
+        var church = plan.buildings.Single(b => b.use == FjordTownUse.Church);
+        var tower = church.door - church.outward * FjordTownKit.ChurchTowerWide * 0.5f;
+        float bells = church.pad.floor + FjordTownKit.ChurchBelfryTop, tip = bells + FjordTownKit.ChurchSpire;
+        foreach (var (outBy, from, to) in new[] { (300f, 330f, 440f), (1000f, 450f, 600f) })
+            for (float x = from; x <= to; x += 10f)
+            {
+                var boat = new Vector2(x, quayEnd - outBy);
+                Assert.Less(FjordGround.Shape(boat.x, boat.y, out _), -3f, $"{boat} is on the fjord");
+                float hidden = HiddenTo(boat, eye, tower);
+                TestContext.Out?.WriteLine($"{outBy:0} m out at x {x:0}: hidden to {hidden:0.0} m, the belfry's top {bells:0.0}, the spire's {tip:0.0}");
+                Assert.Greater(tip - hidden, FjordTownKit.ChurchSpire, $"the whole spire shows from {boat}");
+            }
     }
 
     [Test]

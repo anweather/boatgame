@@ -20,13 +20,13 @@ public sealed class CapThing
     }
 }
 
-public readonly struct CapPlace
+public readonly struct CapThingPlace
 {
     public readonly CapThing thing;
     public readonly Vector2 at;
     public readonly float turn;
 
-    public CapPlace(CapThing thing, Vector2 at, float turn)
+    public CapThingPlace(CapThing thing, Vector2 at, float turn)
     {
         this.thing = thing;
         this.at = at;
@@ -81,7 +81,7 @@ public sealed class CapRoom
 
     public readonly WallForm wall;
     public readonly float floor, body;
-    public readonly List<CapPlace> placed = new();
+    public readonly List<CapThingPlace> placed = new();
     public readonly List<string> left = new();
     public readonly List<(string what, Vector2 at)> uses = new();
     readonly List<Box> boxes = new(), aisles = new();
@@ -188,7 +188,7 @@ public sealed class CapRoom
         return uses.Where(u => !Got(seen, u.at)).Select(u => u.what).ToList();
     }
 
-    CapPlace Against(CapThing t, float angle)
+    CapThingPlace Against(CapThing t, float angle)
     {
         var way = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
         Vector2 a = Edge(angle - 0.12f), b = Edge(angle + 0.12f);
@@ -198,16 +198,16 @@ public sealed class CapRoom
         var at = Edge(angle);
         for (int k = 0; k < 60; k++)
         {
-            var p = new CapPlace(t, at, turn);
+            var p = new CapThingPlace(t, at, turn);
             if (Inside(p.On(-t.wide * 0.5f, 0f)) >= 0.01f && Inside(p.On(t.wide * 0.5f, 0f)) >= 0.01f && Inside(p.On(-t.wide * 0.5f, t.deep)) >= 0.01f && Inside(p.On(t.wide * 0.5f, t.deep)) >= 0.01f) return p;
             at += inward * 0.02f;
         }
-        return new CapPlace(t, at, turn);
+        return new CapThingPlace(t, at, turn);
     }
 
     Vector2 Edge(float angle) => Middle + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * Reach(angle);
 
-    bool Hides(CapThing t, CapPlace p)
+    bool Hides(CapThing t, CapThingPlace p)
     {
         if (t.high < 1.12f) return false;
         foreach (var (angle, half) in windows)
@@ -219,7 +219,7 @@ public sealed class CapRoom
         return false;
     }
 
-    public bool Stand(CapThing t, CapPlace p, bool used, float gap = 0.03f)
+    public bool Stand(CapThing t, CapThingPlace p, bool used, float gap = 0.03f)
     {
         var box = new Box(p.On(0f, t.deep * 0.5f), p.Along, t.wide * 0.5f, t.deep * 0.5f);
         foreach (var b in boxes)

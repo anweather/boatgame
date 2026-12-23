@@ -74,6 +74,19 @@ public static class ConeLanding
 
     public static List<ConePath> Paths => paths.Value;
 
+    public static readonly PlaceColumn Column = new(new Vector3(ConeLandingGround.Middle.x, 52f, ConeLandingGround.Middle.y), 25f, 330f, 0.62f, 0.55f, 1f);
+
+    static readonly PlaceGlow[] Glass = new[] { (CityLooks.GlassBlue, 0.8f), (CityLooks.GlassGreen, 0.6f), (CityLooks.GlassAmber, 0.5f), (CityLooks.GlassRuby, 0.7f), (CityLooks.GlassClear, 0.3f) }.Select(g => new PlaceGlow(g.Item1, g.Item2, 0.9f, ball: 0f, body: 0.1f)).ToArray();
+
+    public static readonly MadePlace[] Places =
+    {
+        new(Key, Settlement, Drawn, new PlaceKit(ConeLandingData.Kinds, (h, _) => ConeLandingKit.Make(h), h => h.household.name, ConeLandingKit.Features))
+        {
+            people = () => ConeLandingData.All.Sum(h => h.people), folk = ConeFolk.At, ways = () => Paths.Where(w => w.kind != ConeWay.Door).Select(w => (w.name, w.line, w.half)), column = Column, groundFine = 345f,
+            glows = Glass.Append(new PlaceGlow(CityLooks.Glow, 0f, ball: 0.3f)).Append(new PlaceGlow(CityLooks.SmokeHole, 0f, ball: 0f)).ToArray(),
+        },
+    };
+
     public static ConeHome Home(SettlementBuilding b) => ConeLandingData.All[b.seed];
 
     static SettlementBuilding Building(int i)
@@ -217,25 +230,6 @@ public static class ConeLanding
     public static bool Walked(int terrace, float s) => ConeLandingData.All.Any(h => h.terrace == terrace && h.kit == ConeLandingData.House && Mathf.Abs(s - h.s) < h.wide * 0.5f);
 
     public static bool Climbed(int terrace, float s, float past = 0f) => Flights.Any(f => f.from == terrace && Mathf.Abs(s - f.s) < f.half + past);
-
-    public static readonly (Vector3 at, float reach, float rise, float lean, float dark, float glow)[] Smokes = SmokesOf().ToArray();
-
-    static IEnumerable<(Vector3, float, float, float, float, float)> SmokesOf()
-    {
-        var c = ConeLandingGround.Middle;
-        yield return (new Vector3(c.x, 52f, c.y), 25f, 330f, 0.62f, 0.55f, 1f);
-        foreach (int i in Enumerable.Range(0, ConeLandingData.All.Length))
-        {
-            var h = ConeLandingData.All[i];
-            var b = Building(i);
-            Vector3 W(float x, float y, float z) { var q = World(b, new Vector3(x, 0f, z)); return new Vector3(q.x, b.floor + y, q.z); }
-            if (h.name == "the great glasshouse") yield return (W(h.wide * 0.5f, 14.4f, h.deep * 0.62f), 0.7f, 26f, 0.8f, 0.5f, 0.35f);
-            if (h.name == "the forge") yield return (W(h.wide * 0.5f + 1.2f, 9.9f, h.deep * 0.7f), 0.45f, 16f, 0.85f, 0.4f, 0.3f);
-            if (h.name == "the pottery") yield return (W(2.1f, 8.1f, h.deep * 0.5f), 0.6f, 20f, 0.85f, 0.35f, 0.25f);
-            if (h.name == "the hot spring") yield return (W(12.5f, 8.6f, 4.2f), 0.6f, 11f, 0.7f, 0.95f, 0f);
-            if (h.name is "Man's bakery" or "the weaver's house" or "the healer's house" or "the potter's daughter's house" or "the fire-keepers' house") yield return (W(h.wide - 1.15f, 7f, h.deep - 1.05f), 0.28f, 8f, 0.8f, 0.8f, 0f);
-        }
-    }
 
     public static (float metres, List<int> through) Walk(Vector2 from, Vector2 to) => ConeWalks.Walk(from, to);
 }

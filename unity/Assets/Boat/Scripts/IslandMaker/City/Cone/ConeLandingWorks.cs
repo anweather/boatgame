@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // What stands between the buildings of the cone's landing quarter, as building kit pieces laid by their place on the mountain: the quay and its mole, the great stair's flights with their lamps and their run of water, the lesser stairs, the walls of great stones that hold each terrace, the low walls along the edges, the paving, the gate at the stair's foot and its arches, the market's stalls and tree, the works' yards, the fountains and the Cold Spring, the hot pools stepping down the rock, the greens with their swings and pumice heaps, the wind rose under the great vane where everyone looks up, the standing stones, the crater's lake of fire, boats, and what is hung overhead.
@@ -254,6 +255,8 @@ public static class ConeLandingWorks
 
     static bool Built(int terrace, float s) => terrace is >= 0 and <= 6 && (ConeLanding.Roofed(terrace, s, 0.05f) || ConeLanding.Climbed(terrace, s, 0.4f));
 
+    static bool Behind(int terrace, float s) => ConeLandingData.All.Any(h => h.terrace == terrace && Mathf.Abs(s - h.s * ConeLandingGround.Backs[terrace] / (ConeLandingGround.Backs[terrace] + h.deep)) < h.wide * 0.5f + 0.1f);
+
     static IEnumerable<(float from, float to)> Clear(float from, float to, float step, Func<float, bool> shut)
     {
         const float fine = 0.2f;
@@ -278,7 +281,7 @@ public static class ConeLandingWorks
     static void Faces(SettlementPlan plan, int k)
     {
         float r = ConeLandingGround.Backs[k];
-        foreach (var (a, b) in Clear(-88f, 88f, 4.6f, s => Built(k, s)))
+        foreach (var (a, b) in Clear(-88f, 88f, 4.6f, s => Built(k, s) || Behind(k, s)))
         {
             float mid = (a + b) * 0.5f;
             int seed = k * 97 + Mathf.RoundToInt(mid * 3f);
@@ -290,7 +293,7 @@ public static class ConeLandingWorks
                 foot -= 0.4f;
                 q.p.Wall(new ConeWallForm { from = V(c.x, foot, Mathf.Min(c.z, d.z)), length = d.x - c.x, high = top - foot, thick = 0.5f, batter = 0.62f, course = 0.78f, stone = 1.35f, tones = k % 2 == 0 ? ConePen.Lavas : ConePen.Clinkers, seed = 1000 + seed, lined = false });
                 for (int i = 0; i < 3; i++)
-                    if (U(seed, i, 9031) < 0.42f) q.p.FernPlant(V(Mathf.Lerp(c.x, d.x, U(seed, i, 9033)), Mathf.Lerp(foot + 0.5f, top, U(seed, i, 9035)), -0.45f), 0.5f + 0.4f * U(seed, i, 9037), seed + i);
+                    if (U(seed, i, 9031) < 0.42f) q.p.FernPlant(V(Mathf.Lerp(c.x, d.x, 0.2f + 0.6f * U(seed, i, 9033)), Mathf.Lerp(foot + 0.5f, top, U(seed, i, 9035)), -0.45f), 0.5f + 0.4f * U(seed, i, 9037), seed + i);
                 if (U(seed, 9, 9031) < 0.25f) q.p.Clump(V((c.x + d.x) * 0.5f, top - 0.2f, -0.4f), V(0.9f, 0.55f, 0.4f), seed, 0.7f);
             });
         }
@@ -631,8 +634,8 @@ public static class ConeLandingWorks
         {
             q.p.Lathe(Vector3.zero, new[] { new Vector2(1.6f, 0f), new Vector2(1.6f, 0.5f), new Vector2(1.3f, 0.5f), new Vector2(1.3f, 0.36f), new Vector2(0f, 0.37f) }, 14, (i, j) => j == 3 ? Rust : ConePen.Pick(ConePen.Lavas, i, j));
         });
-        Put(plan, "charcoal", 258f, 34.3f, Level(1), q => { for (int k = 0; k < 14; k++) q.p.Solid(SolidShape.Dome, CityLooks.Soot, ConePen.Way(137f * k) * (0.9f * Mathf.Sqrt(k / 14f)) + V(0f, 0.2f, 0f), V(0.7f, 0.5f, 0.6f), 40f * k); });
-        foreach (var (r, s, turn, k) in new[] { (262.6f, -3.8f, 200f, 4), (258.4f, 21.6f, 80f, 5) }) Put(plan, "goat", r, s, Level(1), q => Goat(q.p, Vector3.zero, turn, k, true));
+        Put(plan, "charcoal", 261.6f, 36.6f, Level(1), q => { for (int k = 0; k < 14; k++) q.p.Solid(SolidShape.Dome, CityLooks.Soot, ConePen.Way(137f * k) * (0.9f * Mathf.Sqrt(k / 14f)) + V(0f, 0.2f, 0f), V(0.7f, 0.5f, 0.6f), 40f * k); });
+        foreach (var (r, s, turn, k) in new[] { (262.6f, -3.8f, 200f, 4), (263.6f, 21.2f, 80f, 5) }) Put(plan, "goat", r, s, Level(1), q => Goat(q.p, Vector3.zero, turn, k, true));
     }
 
     static void Water(SettlementPlan plan, string name, int k, float r, float s) => Put(plan, name, r, s, Level(k), q =>
@@ -877,6 +880,8 @@ public static class ConeLandingWorks
     {
         var c = ConeLandingGround.At(ConeLandingGround.PlatformAt - 1f, 0f);
         float top = ConeLandingGround.Platform;
+        var plume = plan.buildings.Find(b => b.kit == ConeLandingData.Tower).at;
+        var tower = new Vector3(plume.x - c.x, 0f, plume.y - c.y);
         for (int k = 0; k < 36; k++)
         {
             float a0 = 10f * k, a1 = a0 + 10f, away = Mathf.Abs(Mathf.DeltaAngle(a0 + 5f, 180f));
@@ -886,7 +891,7 @@ public static class ConeLandingWorks
             Vector3 P(float a, float reach, float y) => ConePen.Way(a) * reach + Vector3.up * y;
             for (int i = 0; i < 4; i++) p.Poly(ConePen.Pick(ConePen.Lavas, k, i, 9131), Vector3.up, P(a0, 17.6f + 1.2f * i, 0.02f), P(a1, 17.6f + 1.2f * i, 0.02f), P(a1, 18.75f + 1.2f * i, 0.02f), P(a0, 18.75f + 1.2f * i, 0.02f));
             plan.pieces.Add((recipe, new Vector3(c.x, top, c.y), 0f));
-            if (away < 9f || away > 170f) continue;
+            if (away < 9f || away > 170f || (tower - P(a0 + 5f, 22.6f, 0f)).magnitude < 4.2f) continue;
             p.Poly(Clinker, -ConePen.Way(a0 + 5f), P(a0, 22.3f, 0f), P(a1, 22.3f, 0f), P(a1, 22.35f, 0.95f), P(a0, 22.35f, 0.95f));
             p.Poly(ConePen.Pick(ConePen.Rusts, k, 3), Vector3.up, P(a0, 22.35f, 0.95f), P(a1, 22.35f, 0.95f), P(a1, 22.9f, 0.95f), P(a0, 22.9f, 0.95f));
             p.Poly(Clinker, ConePen.Way(a0 + 5f), P(a0, 22.9f, 0.95f), P(a1, 22.9f, 0.95f), P(a1, 23.6f, -3f), P(a0, 23.6f, -3f));
@@ -977,8 +982,8 @@ public static class ConeLandingWorks
                 });
             });
         }
-        foreach (float s in new[] { -54f, -35.5f, -20.4f, 19f, 34f, 41f, 48f, 55f })
-            Put(plan, "high street bed", s is < -30f and > -40f ? 159.4f : s is 34f ? 162f : 156.2f, s, Level(6), q =>
+        foreach (float s in new[] { -54f, -37.2f, -19.5f, 17.7f, 35.6f, 41f, 48f, 55f })
+            Put(plan, "high street bed", s is < -30f and > -40f ? 159.4f : s is 35.6f ? 162f : 156.2f, s, Level(6), q =>
             {
                 q.p.Block(Lava, V(-1.1f, 0f, -0.8f), V(1.1f, 0.5f, 0.8f), 0.05f, 0.05f, CityLooks.Soot);
                 q.p.OhiaTree(V(-0.3f, 0.4f, 0f), 3.4f, 500 + (int)s, 0.6f);
