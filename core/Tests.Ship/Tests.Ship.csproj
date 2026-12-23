@@ -4,6 +4,7 @@
   </PropertyGroup>
   <Import Project="../Tests.props" />
   <ItemGroup>
+    <Compile Include="../Tests/SideBySide.cs" Link="Tests/%(Filename)%(Extension)" />
     <BoatModule Include="boatplan" />
     <BoatModule Include="ship;world;landplan;far;sky;sea;look;land;boats;air" />
     <BoatModule Include="patches" />

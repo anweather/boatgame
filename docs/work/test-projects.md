@@ -112,11 +112,11 @@ purpose, and now runs in an integration project.
 | Sky | islandmaker, citykindfaces | landplan's `HomeLane.cs` | production | no | stays: a follow-up |
 
 **Test-only helpers** (T141): a helper two projects' tests share is a file of its own, which each project names as a
-`Compile` (`readProject`'s helpers), never another project's test file: `unity/Assets/Boat/Scripts/LandPlan/Tests/SeededIslands.cs`
+`Compile` (`readProject`'s helpers), never another project's test file: `core/Tests/SeededIslands.cs` (in Unity's `LandPlan/Tests/` until #1548)
 (a seed's islands, `BeachPlantTests.Seeded` before; Landplan and Integration.Islands) and
 `unity/Assets/Boat/Scripts/Sky/Tests/GreatStormSeas.cs` (the great storms' hearts and seas, half of the `partial`
-`GreatStormTests`; Sky and Integration.Sailing). Both sit in their module's Unity test folder, in the same test
-assembly as before.
+`GreatStormTests`; Sky and Integration.Sailing). The sky's sits in its module's Unity test folder, in the same test
+assembly as before; the islands' left Unity with the tests that use it (#1548).
 
 Still to do (follow-ups): landplan's `HomeLane.cs` reaches the island maker (`INearestCity`) and with it the city kind's
 words: it is the named reason for islandmaker in 9 projects' rows (Landplan's own among them), and 21 of the 28 projects compile islandmaker; it needs a production change (the nearest city handed in,

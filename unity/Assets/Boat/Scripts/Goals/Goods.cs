@@ -63,6 +63,9 @@ public static class Goods
         new GoodKind { id = "carved horn", value = 16, kg = 1f },
         new GoodKind { id = "black honey", value = 11, kg = 1f },
         new GoodKind { id = "dyed cord", value = 9, kg = 1f },
+        new GoodKind { id = IceTrade.Good, value = 2, kg = 20f, spoilsAfterMinutes = IceTrade.IceHouseMinutes },
+        new GoodKind { id = IceTrade.Straw, value = 1, kg = IceStack.BaleMass },
+        new GoodKind { id = IceTrade.Sawdust, value = 1, kg = IceStack.SackMass },
     };
 
     static Dictionary<string, GoodKind> byId;

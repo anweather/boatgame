@@ -1,0 +1,147 @@
+{
+ "night": "2026-12-23",
+ "commit": "abcdef1234567890",
+ "minutes": 190,
+ "guards": [
+  "body",
+  "walk",
+  "hands",
+  "tied",
+  "dock",
+  "errors"
+ ],
+ "state": {
+  "known": {
+   "guard walk": {
+    "since": "2026-12-19",
+    "commit": "829a0e4b1",
+    "signs": [
+     "past its limit"
+    ]
+   }
+  },
+  "unrun": {
+   "net hands": 2
+  },
+  "issues": {}
+ },
+ "flakes": [
+  "2026-12-14 | guard hands | 1111111111 | first 0.12 m | again 0.05 m",
+  "2026-12-20 | guard hands | 2222222222 | first 0.1 m | again 0.06 m",
+  "2026-11-01 | guard tied | 3333333333 | first 0.3 m | again 0.1 m"
+ ],
+ "first": {
+  "guards": {
+   "code": 1,
+   "text": "FAIL walk\n(stopped after 120 min)",
+   "files": {
+    "guards/guards.json": {
+     "results": [
+      {
+       "name": "body",
+       "pass": true,
+       "value": 0.01,
+       "max": 0.03,
+       "unit": "m"
+      },
+      {
+       "name": "walk",
+       "task": "B245",
+       "pass": false,
+       "value": 0.95,
+       "min": 0.95
+      },
+      {
+       "name": "hands",
+       "pass": false,
+       "value": 0.12,
+       "max": 0.08,
+       "unit": "m",
+       "task": "B208"
+      },
+      {
+       "name": "tied",
+       "pass": false,
+       "value": 0.31,
+       "max": 0.25,
+       "unit": "m",
+       "task": "B226"
+      }
+     ]
+    }
+   }
+  },
+  "playthrough": {
+   "files": {
+    "films/stops.json": [
+     {
+      "name": "rowing",
+      "eyes": "rowing-eyes.mp4",
+      "beside": "rowing-beside.mp4"
+     }
+    ]
+   }
+  },
+  "golden": {
+   "files": {
+    "golden/compare/compare.json": {
+     "results": [
+      {
+       "name": "dock-noon",
+       "pass": true,
+       "moved": [],
+       "rails": []
+      }
+     ]
+    }
+   }
+  },
+  "net-hands": {
+   "code": 1,
+   "text": "net.mjs: a hands run needs at least 160 s, not 120: the clock starts late"
+  },
+  "bench": {
+   "files": {
+    "bench.csv": "view,fps\nisland,250\n"
+   }
+  },
+  "core": {
+   "code": 1,
+   "text": "  Failed Boat.Tests.StormSwellTests.Swells [2 s]\nFailed!  - Failed: 1, Passed: 100"
+  }
+ },
+ "again": {
+  "guards": {
+   "code": 1,
+   "files": {
+    "guards/guards.json": {
+     "results": [
+      {
+       "name": "walk",
+       "task": "B245",
+       "pass": false,
+       "value": 0.95,
+       "min": 0.95
+      },
+      {
+       "name": "hands",
+       "pass": true,
+       "value": 0.05,
+       "max": 0.08,
+       "unit": "m",
+       "task": "B208"
+      },
+      {
+       "name": "tied",
+       "pass": false,
+       "value": 0.3,
+       "max": 0.25,
+       "unit": "m",
+       "task": "B226"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

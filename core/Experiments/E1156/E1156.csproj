@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>e1156</AssemblyName>
+    <RootNamespace></RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(Game)Life/FishFlick.cs" Link="Game/FishFlick.cs" />
+    <Compile Include="../E1157/OursTrial.cs;../E1157/NeighbourTrial.cs" />
+    <ProjectReference Include="../../World/World.csproj" />
+  </ItemGroup>
+</Project>

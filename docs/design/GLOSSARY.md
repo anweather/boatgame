@@ -1155,7 +1155,7 @@ and the sailing word follows once in brackets.
 
 **Forecast strip**
 : In the paper prototypes, the fixed weather written one row per turn, of
-  which only the next few turns can be seen.
+  which only the next few turns can be seen. In the sun board's play (P2) it is the **cloud cards**, a card an hour.
 
 **Frame** (the raft's)
 : The raft's two outer logs and its cross beams, lying in the shallows of
@@ -1605,7 +1605,8 @@ and the sailing word follows once in brackets.
 : What ice is wrapped in to slow its melt: a cover, below deck, straw, sawdust.
 
 **Stowage** (D57)
-: A boat's room for cargo. Not the **hold**, which is how much water she takes before she is full.
+: A boat's room for cargo. Not the **hold**, which is how much water she takes before she is full. A **bay** is one place
+  in it (the ship's lower deck, a canoe's bottom); the blocks laid in a bay make one **stack**, which melts as one body.
 
 **Warmth** (the world's, D57)
 : The air's temperature at a place and hour: by latitude, the local hour, sun or cloud and height; the sea's lags it.
@@ -2256,6 +2257,15 @@ and the sailing word follows once in brackets.
   apart, to be picked up again. Which are lost and where the rest lie come
   from the seed, the place and the things (no chance); a part of the raft or
   the village's new mast is never lost.
+
+**Sun board** (proposed, H01, H04), its **day's line** and **notches**
+: A wooden disc with a pin standing in its middle, made by the village and held level in one hand (step 3 of D16).
+  Through the day the end of the pin's shadow runs along one line carved in it, the **day's line** (straight, while the
+  game has no seasons); turned until the shadow ends on the line, the disc lies the same way round every time. A
+  **notch** is cut in its rim ashore, toward an island in sight, and points the same way again out of sight of land. It
+  says which way, never where you are, and nothing at noon, under cloud or at night (the **pole star**'s time). On paper
+  (P2) it turns in a **deck** of 60 **marks**, counted like a clock's minutes from the bow. Not the notch the sea cuts
+  in a cliff (C184).
 
 **Swell**
 : Long, low waves from weather far away. They can arrive before the wind

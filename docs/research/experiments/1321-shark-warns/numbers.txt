@@ -1,0 +1,29 @@
+85 islands of three worlds, 36 with a shark. From the shark's home straight in to water a swimmer can stand in: nearest 204 m, median 300 m. To the nearest school it could hunt: nearest 149 m, median 272 m (it looks for prey within 30 m). It lurks within 31.5 m of its home and would notice a swimmer at 25 m.
+
+A swimmer who swims straight away from the shark, by how fast and how soon after the display begins:
+as the issue has it, display 4 s      steady 1.2 m/s  | after 0 s: passed, nearest 1.7 m | after 1 s: passed, nearest 1.8 m | after 2 s: passed, nearest 1.8 m | after 3 s: passed, nearest 1.8 m 
+as the issue has it, display 4 s      hard 1.62 m/s   | after 0 s: passed, nearest 1.9 m | after 1 s: passed, nearest 1.9 m | after 2 s: passed, nearest 1.9 m | after 3 s: passed, nearest 1.9 m 
+as the issue has it, display 6 s      steady 1.2 m/s  | after 0 s: passed, nearest 1.8 m | after 1 s: passed, nearest 1.7 m | after 2 s: passed, nearest 1.8 m | after 3 s: passed, nearest 1.7 m 
+as the issue has it, display 6 s      hard 1.62 m/s   | after 0 s: passed, nearest 1.9 m | after 1 s: passed, nearest 1.9 m | after 2 s: passed, nearest 1.9 m | after 3 s: passed, nearest 1.9 m 
+display 9 s                           steady 1.2 m/s  | after 0 s: passed, nearest 1.8 m | after 1 s: passed, nearest 1.7 m | after 2 s: passed, nearest 1.7 m | after 3 s: passed, nearest 1.7 m 
+display 9 s                           hard 1.62 m/s   | after 0 s: got clear, nearest 7.0 m | after 1 s: got clear, nearest 7.0 m | after 2 s: passed, nearest 1.9 m | after 3 s: passed, nearest 1.9 m 
+display 6 s, or 2 s of swimming away  steady 1.2 m/s  | after 0 s: got clear, nearest 7.0 m | after 1 s: got clear, nearest 7.0 m | after 2 s: got clear, nearest 7.0 m | after 3 s: got clear, nearest 7.0 m 
+display 6 s, or 2 s of swimming away  hard 1.62 m/s   | after 0 s: got clear, nearest 7.0 m | after 1 s: got clear, nearest 7.0 m | after 2 s: got clear, nearest 7.0 m | after 3 s: got clear, nearest 7.0 m 
+One who stays put: passed, nearest 1.3 m.
+
+The pose on a 1080 line screen: pixels of the shark, how many change between cruising and the display (share of the shark), and how much of the shark's own colour is left by the water.
+  8 m, coming head on   176 x 156 px,   3893 px of shark; display changes  7334 px (188%), the fins alone  561 px; seen through the water  83%
+  8 m, three quarters   269 x 159 px,  16058 px of shark; display changes 10588 px ( 66%), the fins alone 2158 px; seen through the water  83%
+  8 m, side on          396 x 167 px,  21294 px of shark; display changes 11767 px ( 55%), the fins alone 1622 px; seen through the water  83%
+ 12 m, coming head on   107 x 105 px,   1755 px of shark; display changes  3234 px (184%), the fins alone  248 px; seen through the water  65%
+ 12 m, three quarters   176 x 107 px,   6945 px of shark; display changes  4578 px ( 66%), the fins alone  933 px; seen through the water  65%
+ 12 m, side on          265 x 111 px,   9446 px of shark; display changes  5308 px ( 56%), the fins alone  660 px; seen through the water  65%
+ 15 m, coming head on    73 x  83 px,   1131 px of shark; display changes  2073 px (183%), the fins alone  159 px; seen through the water  51%
+ 15 m, three quarters   141 x  86 px,   4400 px of shark; display changes  2912 px ( 66%), the fins alone  587 px; seen through the water  51%
+ 15 m, side on          214 x  88 px,   6042 px of shark; display changes  3419 px ( 57%), the fins alone  406 px; seen through the water  51%
+ 20 m, coming head on    39 x  63 px,    639 px of shark; display changes  1170 px (183%), the fins alone   87 px; seen through the water  30%
+ 20 m, three quarters   104 x  64 px,   2453 px of shark; display changes  1623 px ( 66%), the fins alone  326 px; seen through the water  30%
+ 20 m, side on          160 x  66 px,   3396 px of shark; display changes  1939 px ( 57%), the fins alone  219 px; seen through the water  30%
+ 25 m, coming head on    27 x  49 px,    409 px of shark; display changes   756 px (185%), the fins alone   53 px; seen through the water  16%
+ 25 m, three quarters    83 x  52 px,   1562 px of shark; display changes  1026 px ( 66%), the fins alone  207 px; seen through the water  16%
+ 25 m, side on          128 x  53 px,   2173 px of shark; display changes  1245 px ( 57%), the fins alone  137 px; seen through the water  16%
