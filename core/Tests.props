@@ -228,6 +228,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Ice/IceGatherTests.cs" Project="ice" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Ice/IceSolidNearTests.cs" Project="ice" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Ice/IceWallMakeTests.cs" Project="ice" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Ice/IceLandTests.cs" Project="ice" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Far/IslandFarTests.cs" Project="far" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Far/ReachTests.cs" Project="far" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Far/WorldShapeTests.cs" Project="far" />
@@ -338,6 +339,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/GamePostPlanTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/KitRoofsTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/VillagePlainPartsTests.cs" Project="land" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/RoostCircleTests.cs" Project="life" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/HawkOverTheRoostTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/BirdFlightTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/ColonySharedSumsTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/HandLineDropTests.cs" Project="life" />
