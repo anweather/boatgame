@@ -13,9 +13,9 @@ public sealed partial class EveningCrew
     public readonly Evening e = new();
     public readonly EveningWorld world;
     public readonly EveningSea sea;
-    public readonly EveningWeather weather;
+    public EveningWeather weather;
     public readonly EveningRules rules;
-    public readonly Temper temper;
+    public Temper temper;
     public readonly Economy economy;
     public readonly Journal journal = new();
     public readonly Hoard purse = new(HoardKind.Purse), chest = new(HoardKind.Chest), cargo = new(HoardKind.Strongbox), kit = new(HoardKind.Strongbox), kept = new(HoardKind.Chest);
@@ -44,6 +44,8 @@ public sealed partial class EveningCrew
     partial void Hung(List<Ask> board);
     partial void Began(int to);
     partial void Came(int to);
+    partial void Aloft(ref float eye);
+    partial void Worth(ref double rate);
     readonly List<(double played, double world, Vector2 at)> track = new();
     public readonly List<Passed> passed = new();
     readonly long coinsAtStart;
@@ -89,6 +91,16 @@ public sealed partial class EveningCrew
     long Coins => economy.Coins(purse, chest, cargo, kit, kept, provisions.stores);
 
     public float Reach => reachNow > 0f ? reachNow : boat == AskBoat.Raft ? raftReach : boat == AskBoat.Canoe ? rules.pace.canoeReachKm : 1000f;
+
+    float LookoutEye
+    {
+        get
+        {
+            float eye = DeckEye;
+            Aloft(ref eye);
+            return eye;
+        }
+    }
 
     float Hour => rules.weather.HourAt(now, 0f);
 
@@ -297,7 +309,7 @@ public sealed partial class EveningCrew
             Pass(dt, top, "sailing");
             pos += left.normalized * (float)(v * dt);
             e.km += v * dt / 1000.0;
-            LookRound(DeckEye, "from the deck");
+            LookRound(LookoutEye, "from the deck");
         }
         if (Over) return true;
         Say($"No way made for hours; {Crew.ToLowerInvariant()} gave the passage up.");

@@ -23,6 +23,15 @@ public sealed partial class EveningCrew
     MarketRun run;
     (double played, double world, double km, int nights, int storms, int turned, int landed)? leftHome;
 
+    partial void AboardRigged(ref float v, SeaNow s, Vector2 heading);
+    partial void AboardTicked(double real, string what);
+    partial void AboardTakesNone(ref bool none);
+    partial void AboardCame(int to);
+    partial void AboardHung(List<Ask> board);
+    partial void AboardAtPort(Settlement s);
+    partial void AboardGoes(ref bool gone);
+    partial void AboardKit(string good, ref int count);
+
     int City => world.city;
 
     bool CityKnown => sea.visited.Contains(City);
@@ -91,6 +100,7 @@ public sealed partial class EveningCrew
 
     partial void Rigged(ref float v, SeaNow s, Vector2 heading)
     {
+        AboardRigged(ref v, s, heading);
         if (way == null || way.slowRaft || boat != AskBoat.Raft || v <= 0f) return;
         bool Owns(Func<TriedThing, bool> of) => way.things.Any(t => of(t) && owned.Contains(t.name));
         v = Mathf.Max(RaftSpeeds.Rowed(s.level), RaftSpeeds.MetresASecond(Owns(t => t.sail), Owns(t => t.board), Owns(t => t.oar), Carried > RaftSpeeds.LadenFromKg, s.level, Vector2.Angle(heading, -s.toward)));
@@ -98,6 +108,7 @@ public sealed partial class EveningCrew
 
     partial void Ticked(double worldStep, double real, string what)
     {
+        AboardTicked(real, what);
         if (way == null) return;
         Track(what);
         sailing = what == "sailing";
@@ -133,6 +144,7 @@ public sealed partial class EveningCrew
 
     partial void ShipKit(string good, ref int count)
     {
+        AboardKit(good, ref count);
         if (way == null) return;
         if (good is ShipPrice.Resin or ShipPrice.Sailcloth) count = Math.Max(0, NeedLeft(good) - Has(pile, good));
         if (good == ShipPrice.Timber && at == City) count = Math.Max(0, NeedLeft(good) - Has(pile, good));
@@ -142,6 +154,7 @@ public sealed partial class EveningCrew
 
     partial void TakesNone(ref bool none)
     {
+        AboardTakesNone(ref none);
         if (way == null) return;
         none = CoinsReady && StandingReady && !MustFindParts || at != City && NextPieceReady || setOut && !CityKnown || at != City && kit.Has(ShipPrice.Timber) > 0;
     }
@@ -154,6 +167,7 @@ public sealed partial class EveningCrew
 
     partial void Came(int to)
     {
+        AboardCame(to);
         if (way != null && to != Home && !sea.visited.Contains(to) && sea.Of(to).people != null) told_.towns.Add(played);
         if (way == null || to != City || CityKnown || leftHome == null) return;
         var l = leftHome.Value;
@@ -170,6 +184,7 @@ public sealed partial class EveningCrew
 
     partial void Hung(List<Ask> board)
     {
+        AboardHung(board);
         if (way == null) return;
         if (way.notTheirOwn) board.RemoveAll(a => a.state == AskState.Offered && economy.SellsItself(a));
         if (at == Home && way.villageBuilds) board.Insert(0, ForTheNextWork());
@@ -263,6 +278,7 @@ public sealed partial class EveningCrew
 
     partial void AtPort(Settlement s)
     {
+        AboardAtPort(s);
         if (way == null) return;
         if (at == Home) ForTheRaft(s);
         AtATown(s);
@@ -433,6 +449,7 @@ public sealed partial class EveningCrew
 
     partial void ToTheShip(ref bool gone)
     {
+        AboardGoes(ref gone);
         if (way == null || City < 0) return;
         if (SailsOnForAPart())
         {

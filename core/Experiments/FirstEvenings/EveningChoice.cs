@@ -237,6 +237,7 @@ public sealed partial class EveningCrew
         {
             var r = Reckon(a);
             double rate = (Pay(a) - r.cost) / Math.Max(LeastMinutes, r.minutes);
+            Worth(ref rate);
             double score = rate + temper.novelty * r.stops.Count(p => !sea.visited.Contains(p)) / Math.Max(StayFor, r.minutes);
             if (r.minutes > 0 && r.stops.Any(p => sea.KmBetween(at, p) > temper.farKm)) score *= 0.5;
             if (!noted.ContainsKey(a.id))
@@ -324,7 +325,7 @@ public sealed partial class EveningCrew
     double SightingKm(int from, int isle)
     {
         var i = sea.Of(isle);
-        return Math.Max(0.5, sea.KmBetween(from, isle) - (sea.Of(from).land + i.land + EveningSea.Reaches(i, DeckEye)) / 1000f + 0.5);
+        return Math.Max(0.5, sea.KmBetween(from, isle) - (sea.Of(from).land + i.land + EveningSea.Reaches(i, LookoutEye)) / 1000f + 0.5);
     }
 
     Reckoned Reckon(Ask a)
@@ -436,6 +437,7 @@ public sealed partial class EveningCrew
         {
             case DeedKind.Caught: return a.giver;
             case DeedKind.Sighted: return a.giver;
+            case DeedKind.Weathered: return null;
             case DeedKind.Gave:
                 if (!Shops(st.what) || purse.Has(st.what) >= st.need - st.done) return st.where;
                 int src = SourceOf(st.what, st.need - st.done);
@@ -614,6 +616,7 @@ public sealed partial class EveningCrew
             if (stop == null || stop != at && double.IsInfinity(WaySeconds(at, stop.Value)))
             {
                 dropped.Add(a.id);
+                if (stop == null && a.steps[a.Current].kind == DeedKind.Weathered) continue;
                 Say($"Gave up on {Short(a)}: no way to do it from here.");
                 continue;
             }

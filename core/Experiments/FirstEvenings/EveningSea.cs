@@ -4,7 +4,8 @@ using UnityEngine;
 
 public sealed class EveningSea : IAskWorld
 {
-    public const float RoundAnIsleKm = 0.3f, LeastKm = 0.3f;
+    public const float RoundAnIsleKm = 0.3f, LeastKm = 0.3f, StraightFromKm = 500f;
+    public static int never = int.MinValue;
 
     public readonly EveningWorld world;
     public readonly HashSet<int> sighted = new(), charted = new(), visited = new();
@@ -21,13 +22,25 @@ public sealed class EveningSea : IAskWorld
 
     public Isle Of(int place) => byKey[place];
 
+    public void Widen(IEnumerable<Isle> more)
+    {
+        foreach (var i in more)
+        {
+            if (byKey.ContainsKey(i.key)) continue;
+            world.isles.Add(i);
+            byKey[i.key] = i;
+        }
+        nearest.Clear();
+        ways.Clear();
+    }
+
     public IReadOnlyList<int> Near(int place, int most)
     {
         if (!nearest.TryGetValue(place, out var all))
         {
             all = new List<int>();
             foreach (var i in world.isles)
-                if (i.key != place) all.Add(i.key);
+                if (i.key != place && i.key != never) all.Add(i.key);
             all.Sort((a, b) => KmBetween(place, a) != KmBetween(place, b) ? KmBetween(place, a).CompareTo(KmBetween(place, b)) : a.CompareTo(b));
             nearest[place] = all;
         }
@@ -48,6 +61,7 @@ public sealed class EveningSea : IAskWorld
     public List<int> Way(int from, int to, float reachKm)
     {
         if (from == to) return new List<int> { from };
+        if (reachKm >= StraightFromKm) return new List<int> { from, to };
         var km = new Dictionary<int, float> { [from] = 0f };
         var prev = new Dictionary<int, int>();
         var done = new HashSet<int>();
@@ -93,6 +107,7 @@ public sealed class EveningSea : IAskWorld
 
     float Sum(int from, int to, float reachKm)
     {
+        if (reachKm >= StraightFromKm) return LegKm(from, to);
         var way = Way(from, to, reachKm);
         if (way == null) return float.PositiveInfinity;
         float km = 0f;

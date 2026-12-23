@@ -37,7 +37,7 @@ public sealed class TownWay
 
 public sealed partial class EveningCrew
 {
-    const float NewWaterCell = 2000f, LongestStride = 500f;
+    const float NewWaterCell = 2000f, LongestStride = 900f;
     readonly List<string> hadParts = new();
     readonly HashSet<int> townsPaid = new();
     readonly HashSet<(int, int)> water = new();

@@ -107,7 +107,7 @@ public sealed class EveningWorld
         return isle;
     }
 
-    static SettlementKind? KindOf(SiteType t)
+    public static SettlementKind? KindOf(SiteType t)
     {
         if (t.kind != SiteKind.Settlement) return null;
         if (t.tier == SiteTier.Great) return SettlementKind.GreatSite;
