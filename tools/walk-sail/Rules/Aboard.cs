@@ -1,0 +1,99 @@
+using UnityEngine;
+
+// The raft as the page's worker works her: it says who stands where and what the hands push, asks for time to pass, and gets one row of numbers to draw by. Nothing here is a rule of the sea's or hers; those are Afloat's.
+public sealed class Aboard
+{
+    public const int Told = 32, MostBehind = 24;
+    public readonly Afloat she;
+    public readonly SailSeen sail;
+    public readonly Afloat.Sailor[] sailors = new Afloat.Sailor[2];
+    public readonly float[] said;
+    public float steer, haul;
+    public int late;
+    double owed;
+
+    public Aboard(float[] told)
+    {
+        she = Afloat.Told(told);
+        sail = new SailSeen(she.boat.design);
+        said = new float[Told + SailShape.Points * 3];
+    }
+
+    public void Stands(int who, bool on, float x, float z, bool atTheOar)
+    {
+        var s = sailors[who];
+        if (on && s == null) s = sailors[who] = she.Aboard(new Vector3(x, 0f, z));
+        else if (!on && s != null)
+        {
+            she.Ashore(s);
+            sailors[who] = null;
+            return;
+        }
+        if (s == null) return;
+        s.Place = new Vector3(x, 0f, z);
+        s.HasTiller = atTheOar;
+    }
+
+    public void Holds(bool sheet) => she.boat.step.Sail.SheetParted = !sheet;
+
+    public int Pass(double seconds)
+    {
+        owed += seconds;
+        int n = 0;
+        while (owed >= Afloat.Step && n < MostBehind)
+        {
+            foreach (var s in sailors)
+                if (s != null) s.Steer = s.HasTiller ? steer : 0f;
+            she.Sheeted(haul, Afloat.Step);
+            she.Tick();
+            owed -= Afloat.Step;
+            n++;
+        }
+        if (n == MostBehind && owed > Afloat.Step)
+        {
+            late += (int)(owed / Afloat.Step);
+            owed = 0.0;
+        }
+        return n;
+    }
+
+    public void Say(float dt)
+    {
+        var body = she.boat.body;
+        var step = she.boat.step;
+        she.waves.Advance(she.boat.time);
+        sail.Shape(she.boat, dt);
+        Put(0, body.position);
+        said[3] = body.rotation.x;
+        said[4] = body.rotation.y;
+        said[5] = body.rotation.z;
+        said[6] = body.rotation.w;
+        Put(7, body.velocity);
+        Put(10, she.Wind(body.position));
+        Put(13, step.Sail.ApparentWind);
+        said[16] = step.Rudder.angle;
+        said[17] = step.Sail.sheet;
+        said[18] = sail.turn;
+        said[19] = sail.Ahead;
+        said[20] = sail.fill;
+        said[21] = sail.shiver;
+        said[22] = step.Sail.AngleOfAttack;
+        said[23] = step.MastStrain;
+        said[24] = she.aground ? 1f : 0f;
+        said[25] = she.touching ? 1f : 0f;
+        said[26] = she.gust;
+        said[27] = she.boat.water.Slam / (body.Mass * 9.81f);
+        said[28] = body.angularVelocity.y;
+        said[29] = step.Sail.BestSheet();
+        said[30] = (float)owed;
+        said[31] = step.MastBroken ? 1f : 0f;
+        for (int i = 0; i < sail.points.Length; i++) Put(Told + i * 3, sail.points[i]);
+    }
+
+    void Put(int at, Vector3 v)
+    {
+        said[at] = v.x;
+        said[at + 1] = v.y;
+        said[at + 2] = v.z;
+    }
+}

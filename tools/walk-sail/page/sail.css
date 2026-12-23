@@ -1,0 +1,14 @@
+/* The page one sails on: a first screen over the sea itself, and two faint marks where a thumb has hold. */
+#begin { position: fixed; inset: 0; display: flex; align-items: flex-end; padding: 0 max(22px, env(safe-area-inset-left)) max(40px, calc(env(safe-area-inset-bottom) + 26px)); background: linear-gradient(#0c1a2600 30%, #0c1a26d0 78%); transition: opacity 0.7s; }
+#begin.gone { opacity: 0; pointer-events: none; }
+#begin > div { max-width: 540px; margin: 0 auto; width: 100%; }
+#begin p { color: #f3ecdfe0; margin: 8px 0 18px; max-width: 40ch; font-size: 18px; text-shadow: 0 1px 8px #000a; }
+#begin .share { margin: 0 0 16px; width: 100%; }
+#go { min-height: 52px; padding: 12px 26px; border-radius: 4px; background: #e9b66a; color: #22180c; font-size: 19px; }
+#go:disabled { background: #ffffff22; color: #f3ecdf; }
+#hint { font-size: 18px; bottom: max(34px, calc(env(safe-area-inset-bottom) + 20px)); }
+#hint b { font-weight: 500; color: #ffd796; }
+#hands i { position: fixed; width: 96px; height: 96px; margin: -48px; border-radius: 50%; border: 1.5px solid #fff5; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+#hands i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px; border-radius: 50%; background: #fff4; transform: translate(var(--x, 0), var(--y, 0)); }
+#hands i.on { opacity: 1; }
+@media (max-height: 520px) { #begin p { font-size: 16px; margin: 4px 0 10px; } }
