@@ -553,12 +553,14 @@ quotes, then what it means.
   up, to sell coconuts and fish and carry parcels to. It comes before the fjord village as the first other village
   reached. D56, amended.
 - **What waits where the old song leads** (#126, #105, the verses left out of #1568): "A new home for everyone": a great
-  storm ruins the village and the crew carries its people there in the big ship. D8, accepted with this end.
+  storm ruins the village and the crew carries its people there in the big ship. D8, accepted with this end; its pieces
+  are #1624 to #1631, a paper play first.
 - **A night with no moon** (#1539, the third column of its sheet; #1137, #1537): "As dark as its sky": the beach nearly
-  black, outlines against the stars on deck, a torch needed ashore. D60.
+  black, outlines against the stars on deck, a torch needed ashore. D60; to be built by #1632.
 - **Creatures of legend** (#243): "A few, rarely seen": a giant bird's shadow, one island of dinosaurs, a unicorn's
   glowing tracks; the rest stay stories people tell. The sleeping giant stays, since a chosen city stands on it. Real
-  animals (bears, jaguars, crocodiles) were not ruled out: they do not wait on this (#246). D37, amended.
+  animals (bears, jaguars, crocodiles) were not ruled out: they do not wait on this (#246). D37, amended; to be built by
+  #1633 to #1635.
 
 ## Releases
 

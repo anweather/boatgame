@@ -32,3 +32,6 @@
   or after the crew has found the island; how long its signs last; how many
   crossings it takes; what is saved, what is left, and what of the village's
   works (D6) goes with its people.
+- **To be built by:** S04 to S11 (#1624 to #1631): the paper play first, then
+  the island, the storm, the carrying, the verses that lead there and the new
+  village in the core, and the storm and the crossing in Unity.

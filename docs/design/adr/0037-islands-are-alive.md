@@ -43,5 +43,5 @@ option.")
   - **The sleeping giant stays:** a chosen city stands on it (D30).
   - **Real animals wait on none of this:** bears, jaguars, crocodiles and the other hunters keep the rules above, their
     signs first (K20, #246).
-  - `Natures.cs` still gives islands all 17 creatures of myth by the old rule, in the core alone; the giant bird's task
-    puts it right.
+  - To be built by K43 (the shadow, #1633), K44 (the dinosaurs, #1634) and K45 (the tracks, #1635). Until K43's first step
+    `Natures.cs` still gives islands all 17 creatures of myth by the old rule, in the core alone.

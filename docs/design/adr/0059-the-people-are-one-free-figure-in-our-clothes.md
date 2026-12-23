@@ -1,8 +1,8 @@
 # D59. The people are one free ready-made figure in our clothes (2026-12-22)
 
 **Status:** Accepted (the user, 2026-12-22: "Free figure, our clothes", picked from the options shown;
-`docs/work/RULINGS.md`). It answers the roadmap's Q6. Nothing is built: the user picks one of two or three dressed
-candidates first (#149).
+`docs/work/RULINGS.md`). It answers the roadmap's Q6. Nothing is built: the user picks one of three dressed candidates
+first (B18, #149).
 
 - **Decision:**
   - **One figure for everyone.** The players and the villagers of every age come from one ready-made person with a face
