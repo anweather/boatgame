@@ -10,25 +10,50 @@ static const float BlueNoonLight = 1.4, BlueEased = 0.72, BlueGainMost = 4.0;
 static const float BlueSunLow = 0.03, BlueSunHigh = 0.3, BlueLowKept = 0.04;
 static const float BlueMirrorNear = 0.35, BlueMirrorFrom = 0.08, BlueMirrorFull = 0.6;
 static const half3 BlueThin = half3(0.11, 0.43, 0.62);
-static const float BlueThinFrom = 0.95, BlueThinFull = 1.6, BlueThinSteepFrom = 0.14, BlueThinSteepFull = 0.34;
-static const half3 BlueGold = half3(0.86, 0.47, 0.16);
+static const float BlueThinFrom = 0.7, BlueThinFull = 1.4, BlueThinSteepFrom = 0.1, BlueThinSteepFull = 0.3;
+static const float BlueIntoEye = 2.6, BlueIntoSun = 0.8, BlueIntoShare = 0.42;
+static const half3 BlueIntoTurn = half3(0.25, 0.14, 0.0);
+static const float BlueLiftLow = 0.45, BlueLiftHigh = 0.35;
+static const half3 BlueSkyTint = half3(0.62, 1.02, 1.55);
+static const float BlueSkyTinted = 0.65;
+static const half3 BlueGold = half3(0.92, 0.52, 0.18), BlueCopper = half3(0.34, 0.12, 0.035);
+static const float BlueGlintHalf = 2.5;
 
 float BlueSunUp(float sunY)
 {
     return max(smoothstep(BlueSunLow, BlueSunHigh, sunY), saturate(_Night.x));
 }
 
-half3 BlueWater(half3 light, float sunY, float facing)
+float BlueInto(float2 slope, float3 v, float3 toSun)
+{
+    float2 toEye = v.xz / max(length(v.xz), 1e-4), sunward = toSun.xz / max(length(toSun.xz), 1e-4);
+    float turned = -dot(slope, toEye), lit = -dot(slope, sunward) * length(toSun.xz);
+    return clamp(turned * BlueIntoEye + lit * BlueIntoSun, -1.0, 1.0);
+}
+
+half3 BlueWater(half3 light, float sunY, float into)
 {
     float level = max(dot(light, BlueLum), 1e-3);
     float gain = min(pow(level / BlueNoonLight, -BlueEased), BlueGainMost);
     half3 white = lerp(light, level.xxx, 0.6);
-    return BlueDeep * white * gain * lerp(BlueLowKept, 1.0, BlueSunUp(sunY)) * lerp(0.8, 1.15, facing);
+    half3 water = BlueDeep * (1.0 + into * BlueIntoTurn);
+    return water * white * gain * lerp(BlueLowKept, 1.0, BlueSunUp(sunY)) * (1.0 + BlueIntoShare * into);
 }
 
-float BlueMirror(float share)
+float BlueMirror(float share, float into)
 {
-    return share * lerp(BlueMirrorNear, 1.0, smoothstep(BlueMirrorFrom, BlueMirrorFull, share));
+    return share * lerp(BlueMirrorNear, 1.0, smoothstep(BlueMirrorFrom, BlueMirrorFull, share)) * (1.0 - 0.5 * max(into, 0.0));
+}
+
+float3 BlueMirrored(float3 way, float sunY)
+{
+    return normalize(way + float3(0.0, lerp(BlueLiftLow, BlueLiftHigh, BlueSunUp(sunY)), 0.0));
+}
+
+half3 BlueSky(half3 sky, float sunY)
+{
+    float level = dot(sky, BlueLum);
+    return lerp(sky, level * BlueSkyTint, BlueSkyTinted * BlueSunUp(sunY));
 }
 
 half3 BlueCrest(half3 color, half3 light, float height, float steep, float facing, float sunY)
@@ -41,8 +66,8 @@ half3 BlueCrest(half3 color, half3 light, float height, float steep, float facin
 half3 BlueGlint(half3 color, half3 glint, float sunY)
 {
     float low = 1.0 - smoothstep(0.08, 0.3, sunY);
-    float cover = 1.0 - exp(-dot(glint, half3(0.5, 0.4, 0.1)) * 1.2);
-    return lerp(color + glint, lerp(color, BlueGold, cover), low);
+    float strength = dot(glint, half3(0.5, 0.4, 0.1)), cover = strength / (strength + BlueGlintHalf);
+    return lerp(color + glint, lerp(color, lerp(BlueCopper, BlueGold, cover), smoothstep(0.0, 0.35, cover)), low);
 }
 
 #endif
