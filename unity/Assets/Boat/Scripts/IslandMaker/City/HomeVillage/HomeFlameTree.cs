@@ -4,7 +4,7 @@ using UnityEngine;
 // The home village's flame tree, the one thing to steer home by: a great spreading tree in scarlet flower over the fire and the sail house, its trunk on spread roots, its limbs forking three times out to an umbrella of flower and leaf, a gourd lamp hung for every crew at sea, a swing and a rope ladder up to a look-out floor in its fork, and its fallen petals on the ground; whole as petals and leaves, plain as the same clumps in lumps. Its frame is its foot at the ground, y up.
 public static class HomeFlameTree
 {
-    public const float High = 21f, Reach = 15.5f, Fork = 4.6f, TrunkRound = 1.35f, Under = 9.5f, LookOut = 7.4f;
+    public const float High = 21f, Spread = 15.5f, Fork = 4.6f, TrunkRound = 1.35f, Under = 9.5f, LookOut = 7.4f;
     public const int Limbs = 7, Clumps = 78, Petals = 1500;
 
     static float U(int k, int salt) => 0.5f + 0.5f * KitNoise.Hash(149, k, salt);
@@ -20,15 +20,15 @@ public static class HomeFlameTree
         }
     }
 
-    public static float CrownAt(float out_) => High - 6.6f * Mathf.Pow(out_ / Reach, 2.1f);
+    public static float CrownAt(float out_) => High - 6.6f * Mathf.Pow(out_ / Spread, 2.1f);
 
     public static List<Clump> Crown()
     {
         var list = new List<Clump>();
         for (int k = 0; k < Clumps; k++)
         {
-            float out_ = Reach * Mathf.Sqrt((k + 0.4f) / Clumps), a = 137.5f * k + 14f * U(k, 7901);
-            float wide = Mathf.Lerp(4.4f, 3.1f, out_ / Reach) * (0.8f + 0.45f * U(k, 7903)), up = CrownAt(out_) - 0.7f + 1.5f * (U(k, 7905) - 0.5f) + 1.7f * KitNoise.Noise(out_ * 0.16f + 3f * Mathf.Cos(a * Mathf.Deg2Rad), 2.2f * Mathf.Sin(a * Mathf.Deg2Rad), 7906);
+            float out_ = Spread * Mathf.Sqrt((k + 0.4f) / Clumps), a = 137.5f * k + 14f * U(k, 7901);
+            float wide = Mathf.Lerp(4.4f, 3.1f, out_ / Spread) * (0.8f + 0.45f * U(k, 7903)), up = CrownAt(out_) - 0.7f + 1.5f * (U(k, 7905) - 0.5f) + 1.7f * KitNoise.Noise(out_ * 0.16f + 3f * Mathf.Cos(a * Mathf.Deg2Rad), 2.2f * Mathf.Sin(a * Mathf.Deg2Rad), 7906);
             float lobe = 1f + 0.12f * Mathf.Sin(3f * a * Mathf.Deg2Rad + 1f) + 0.08f * Mathf.Sin(5f * a * Mathf.Deg2Rad);
             list.Add(new Clump(HomeParts.Way(a) * (out_ * lobe) + Vector3.up * up, new Vector3(wide, wide * 0.36f, wide)));
         }
@@ -101,7 +101,7 @@ public static class HomeFlameTree
         for (int c = 0; c < crown.Count; c++)
         {
             var clump = crown[c];
-            int leaves = 380;
+            int leaves = 430;
             for (int k = 0; k < leaves; k++)
             {
                 int own = c * 1000 + k;
@@ -113,13 +113,12 @@ public static class HomeFlameTree
                 string look = flower ? pick < 0.58f ? CityLooks.Flame : pick < 0.86f ? CityLooks.FlameDeep : CityLooks.FlameGold : pick < 0.5f ? CityLooks.LeafLight : pick < 0.88f ? CityLooks.Leaf : CityLooks.LeafDeep;
                 HomeParts.Card(whole.Of(look), at, (Vector3.Scale(way, new Vector3(0.7f, 1f, 0.7f)) + Vector3.up * 0.35f).normalized, flower ? 0.46f + 0.26f * U(own, 7941) : 0.6f, own);
             }
-            Lump(whole, clump, 0.5f, 8, CityLooks.FlameDeep, null, c);
             Lump(plain, clump, 1.05f, 9, null, CityLooks.Leaf, c);
         }
         var petals = new Grown(r) { shown = GrownShown.Whole };
         for (int k = 0; k < Petals; k++)
         {
-            float a = 360f * U(k, 7951), d = 2.2f + (Reach + 1.5f) * Mathf.Sqrt(U(k, 7953));
+            float a = 360f * U(k, 7951), d = 2.2f + (Spread + 1.5f) * Mathf.Sqrt(U(k, 7953));
             var at = HomeParts.Way(a) * d;
             at.y = ground(new Vector2(at.x, at.z)) + 0.02f;
             float s = 0.035f + 0.035f * U(k, 7955);
@@ -142,8 +141,8 @@ public static class HomeFlameTree
         foreach (var (at, drop) in lamps) HomeParts.Lamp(r, at, drop, (int)(at.x * 31f + at.z * 17f), 1.25f);
         HomeParts.Bar(r, CityLooks.Drift, new Vector3(0.4f, Fork, 0.2f), new Vector3(0.4f, High + 2.6f, 0.2f), 0.16f);
         HomeParts.Lamp(r, new Vector3(0.4f, High + 3f, 0.2f), 0.6f, 5, 4f);
-        r.canopies.Add(new KitCanopy(new Vector3(0f, Under + 1.5f, 0f), Reach * 0.66f));
-        r.Block(SolidShape.Dome, CityLooks.Flame, new Vector3(-Reach, 11f, -Reach), new Vector3(Reach, High, Reach));
+        r.canopies.Add(new KitCanopy(new Vector3(0f, Under + 1.5f, 0f), Spread * 0.66f));
+        r.Block(SolidShape.Dome, CityLooks.Flame, new Vector3(-Spread, 11f, -Spread), new Vector3(Spread, High, Spread));
         r.Block(SolidShape.Box, CityLooks.TreeBark, new Vector3(-0.9f, 0f, -0.9f), new Vector3(0.9f, 12f, 0.9f));
         return (r, lamps);
     }

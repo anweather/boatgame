@@ -286,8 +286,8 @@ public sealed class HomeVillageWorks
         foreach (float z in new[] { -1.4f, 1.4f }) foreach (float s in new[] { -0.8f, 0.8f }) HomeParts.Bar(r, CityLooks.Drift, trestle + new Vector3(s * 1.2f, -0.2f, z), trestle + new Vector3(s * 0.8f, 0.56f, z), 0.1f);
         HomeParts.Fire(r, G(at.x - 5.6f, at.y - 1.4f), 0.9f, 25, true, 0.5f);
         r.Add(SolidShape.Dome, CityLooks.Soot, G(at.x - 5.6f, at.y - 1.4f, 0.5f), new Vector3(0.5f, 0.34f, 0.5f), Quaternion.Euler(180f, 0f, 0f));
-        HomeParts.Bar(r, CityLooks.TreeBark, G(at.x + 3f, at.y - 5.6f, 0.24f), G(at.x + 3.6f, at.y - 0.6f, 0.24f), 0.5f);
-        HomeParts.Bar(r, CityLooks.TreeBark, G(at.x + 3.7f, at.y - 5.4f, 0.22f), G(at.x + 4.2f, at.y - 1.2f, 0.22f), 0.44f);
+        HomeParts.Bar(r, CityLooks.TreeBark, G(at.x + 3f, at.y - 5.6f, 0.24f), G(at.x + 3.6f, at.y - 0.6f, 0.24f), 0.5f, SolidShape.Smooth);
+        HomeParts.Bar(r, CityLooks.TreeBark, G(at.x + 3.7f, at.y - 5.4f, 0.22f), G(at.x + 4.2f, at.y - 1.2f, 0.22f), 0.44f, SolidShape.Smooth);
         HomeParts.Basket(r, G(at.x + 1.9f, at.y - 3.4f), 0.45f, 0.34f, CityLooks.HomeStraw, 26);
         LampPost(r, G(at.x - 0.6f, at.y - 7.4f), 2.3f, new Vector3(0.6f, 0f, 1f), 27);
         for (int k = 0; k < 70; k++)
@@ -328,7 +328,7 @@ public sealed class HomeVillageWorks
         string[] cloths = { CityLooks.Linen, CityLooks.Indigo, CityLooks.Saffron, CityLooks.FlameDeep, CityLooks.Linen, CityLooks.Pandanus, CityLooks.Indigo };
         for (int k = 0; k < cloths.Length; k++) StiltParts.Hung(r, Vector3.Lerp(a, b, 0.04f + 0.135f * k), Vector3.Lerp(a, b, 0.14f + 0.135f * k), 0.75f + 0.45f * U(k, 8301), cloths[k], k, 0.03f, 5);
         var cook = G(Cook.x, Cook.y);
-        HomeParts.Fire(r, cook, 0.8f, 41);
+        HomeParts.Fire(r, cook, 0.8f, 41, true, 0.5f);
         r.Add(SolidShape.Dome, CityLooks.Soot, cook + Vector3.up * 0.42f, new Vector3(0.52f, 0.34f, 0.52f), Quaternion.Euler(180f, 0f, 0f));
         r.Add(SolidShape.Smooth, CityLooks.Soot, cook + Vector3.up * 0.45f, new Vector3(0.56f, 0.06f, 0.56f), Quaternion.identity);
         var g = new Grown(r);

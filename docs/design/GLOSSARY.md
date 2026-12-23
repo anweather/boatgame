@@ -579,6 +579,13 @@ and the sailing word follows once in brackets.
   and split fish dry on), **cottages** with **lean-tos** (a store under a one-sided roof against a wall) and **privies**,
   walled **hay meadows** with **hay racks** (fences the cut hay is hung on to dry), and better houses on terraces up a
   **zig-zag path** (legs across the slope joined by hairpin turns).
+**The home village as made** (2026-12-23), its **flame tree**, **home light**, **canoe gate**, **sail walk**, **sail house**, **Net Lane**, **children's green** and **look-out**
+: The starting village drawn anew on its own plan (`IslandMaker/City/HomeVillage/`, ground key `home-village`; `docs/design/studies/home-village-made/`).
+  The **flame tree** is the great scarlet-flowered tree over the fire, hung with gourd lamps, one for every crew at sea; the **home light** is the large lamp at
+  its top; the **look-out** a floor in its limbs. The **canoe gate** at the dock's foot is the village's first canoe laid across two carved posts; the **sail
+  walk** the way up from it, under worn-out sails. The **sail house** is the open house over the loom. **Net Lane** is the narrow way between the net-mender's hut
+  and the fishers' long house. The **children's green** is the open ground under the tree.
+
 **The starting village's new plan** (C149), its **stone platform**, **stilts**, **steps** and **canoe shed**, and the island people's things: **sleeping mat**, **carved bowl**, **gourd**, **fish trap**, **net-mending frame**, **paddle** (a household's), **coconut grater**, **mortar** and **fish-drying rack**
 : The starting village laid again fresh in plain data (the user, 2026-12-09: "start over"), on the starting island's
   own ground, keeping the island people's look (`IslandMaker/City/HomeVillage/`, `HomeVillage.Lay`): round reed huts and

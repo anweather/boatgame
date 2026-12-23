@@ -103,8 +103,8 @@ public static class HomeVillageMapTool
         s.Dot(HomeVillageWorks.Board, 0.7f, new Color(0.45f, 0.35f, 0.55f));
         s.Dot(plan.site.Local(plan.Piece(HomePieceKind.Bell).at), 0.6f, new Color(0.9f, 0.25f, 0.1f));
         foreach (float x in new[] { -HomeVillageWorks.GateHalf, HomeVillageWorks.GateHalf }) s.Dot(new Vector2(x, HomeVillageWorks.GateAt), 0.6f, new Color(0.35f, 0.12f, 0.1f));
-        s.Dot(HomeVillageWorks.Tree, HomeFlameTree.Reach, new Color(0.9f, 0.2f, 0.12f), 0.16f);
-        s.Ring(HomeVillageWorks.Tree, HomeFlameTree.Reach, 0.25f, new Color(0.85f, 0.15f, 0.1f));
+        s.Dot(HomeVillageWorks.Tree, HomeFlameTree.Spread, new Color(0.9f, 0.2f, 0.12f), 0.16f);
+        s.Ring(HomeVillageWorks.Tree, HomeFlameTree.Spread, 0.25f, new Color(0.85f, 0.15f, 0.1f));
         s.Dot(HomeVillageWorks.Tree, 1.5f, new Color(0.5f, 0.1f, 0.08f));
         foreach (var l in lamps) s.Dot(l, 0.32f, new Color(1f, 0.85f, 0.1f));
         var pic = new Picture(s.w, s.h);
@@ -162,7 +162,7 @@ public static class HomeVillageMapTool
         var tree = plan.site.At(HomeVillageWorks.Tree.x, HomeVillageWorks.Tree.y);
         float eye = plan.Ground(from) + 1.65f, top = plan.Ground(tree) + HomeFlameTree.High - 1.5f;
         float far = (tree - from).magnitude;
-        for (float d = 0.5f; d < far - HomeFlameTree.Reach * 0.5f; d += 0.4f)
+        for (float d = 0.5f; d < far - HomeFlameTree.Spread * 0.5f; d += 0.4f)
         {
             var p = Vector2.Lerp(from, tree, d / far);
             float y = Mathf.Lerp(eye, top, d / far);

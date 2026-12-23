@@ -29,7 +29,7 @@ fire with wet nets, and makes a loop. The way past the spring to the old couple'
 | open ground, children | the green under the tree (stepping stones, a beam, stilts), a swing, a leaf den in a yard, a hammock |
 | fresh water near every home | the spring, a basin fed by a split-cane pipe from the hill |
 | work by the water; its own way to the landing | the canoe yard and shed on the east beach, joined to the dock's foot |
-| light | 55 lamps, one within 5 m anywhere on the main way; lanes by doors and their own few |
+| light | 57 lamps, one within 5 m anywhere on the main way; lanes by doors and their own few |
 | its edge | none: it is open, as the island people's are; the look-out in the tree, the bell and the gong keep watch |
 | homes | eight households of one to five, no two furnished alike |
 
@@ -48,7 +48,10 @@ fire with wet nets, and makes a loop. The way past the spring to the old couple'
 3. **How it is lived in.** After the curator's note: each home furnished by who lives there, the spring, the children's green, the hillside. Wrong, found by the new tests: ways running under a house, a lamp and a bench in a path, washing across another.
 4. **Rules and light.** All of those mended; distant shapes cut from 328,000 to 129,000 triangles. The fire's own light, the home light. Wrong: the look-out saw only a roof; the dusk was magenta.
 5. **Order.** The look-out raised to 7.4 m, a warmer dusk, food laid in the long houses, the maps drawn. Wrong, found by the flow map: everyone goes to the spring and no way led to it.
-6. **Last.** The way to the spring and on to the old couple's; the whole set at full size.
+6. **Full size.** The way to the spring and on to the old couple's; the set at 1600 wide. Wrong: every fire a white-hot lump, lamplight in pools too hard on faces, horns on the boatwright's model.
+7. **Fire.** Flames orange at every hour and under the pot, not over it; logs round; the light on people even.
+
+The whole set was drawn six times: rounds 1 and 3 to 7. Round 2 was judged on a part of it, twice.
 
 ## What is weak
 

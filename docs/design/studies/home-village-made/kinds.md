@@ -17,3 +17,24 @@ is an upturned hull, its ridge arched and tied with crossed sticks. A brow lifts
 | the sail house | everyone's, over the loom | a sail on the loom, rolled sails, leaf hung to dry, the chest |
 
 In every home: a neck rest and a blanket on each mat, a lamp, gourds hung from the beam, and a hearth where the floor is earth.
+
+## What it costs in triangles
+
+Whole is what is drawn near; plain is what is left far off. From `HomeVillageMadeTests.ItsTrianglesWholeAndPlainAreCounted`.
+
+| What | Whole | Plain |
+|---|---:|---:|
+| five round houses | 210,870 | 29,081 |
+| three long houses | 118,087 | 14,712 |
+| the sail house | 36,768 | 4,606 |
+| the canoe shed | 18,238 | 1,582 |
+| the flame tree | 154,136 | 19,756 |
+| the households' things | 169,104 | 6,300 |
+| stones at the walls' feet | 46,336 | 6,588 |
+| plants on the hillside | 38,012 | 4,320 |
+| coral stones along the way | 24,167 | 6,084 |
+| everything else | 115,772 | 36,032 |
+| **the village** | **931,490** | **129,061** |
+
+The tree and the things are a third of the whole: if it must shrink, start there. Today's village is drawn by Unity code and cannot be
+counted here. The one kept number is about 92,000, for the older village of six huts (`home-village-new-style.md`), before its households' things, which are 169,000 in today's as in this one.

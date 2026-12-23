@@ -56,7 +56,7 @@ public sealed class FolkDrawn
         Limb(brown, chest, neck, 0.055f, 0.05f);
         Round(brown, head, new Vector3(0.082f, 0.112f, 0.095f) * (s * big), by);
         Round(hair, head + Vector3.up * (0.03f * s * big) - by * Vector3.forward * (0.02f * s), new Vector3(0.093f, 0.1f, 0.1f) * (s * big), by);
-        if (f.cloth is CityLooks.Saffron or CityLooks.FlameDeep || f.tall < 1.3f) Round(cloth, Vector3.Lerp(pelvis, chest, 0.8f), new Vector3(0.175f, 0.2f, 0.125f) * s, by);
+        if (f.cloth is CityLooks.Saffron or CityLooks.FlameDeep || f.tall < 1.3f) Round(cloth, Vector3.Lerp(pelvis, chest, 0.8f), new Vector3(0.2f, 0.235f, 0.145f) * s, by);
         bool hat = !old && f.tall > 1.5f && pick == 1;
         if (hat) Scene.Tapered(skin("leaf hat", "", new Color(0.8f, 0.68f, 0.42f), 0.05f, true), head + Vector3.up * (0.045f * s), head + Vector3.up * (0.2f * s), 0.27f * s, 0.02f, 14);
         for (int e = -1; e <= 1; e += 2)

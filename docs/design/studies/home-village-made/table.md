@@ -11,5 +11,5 @@
 | **middle** | 37 m | 25 m | 18 m | 36 m | 45 m |
 | **farthest** | 57 m | 45 m | 37 m | 55 m | 64 m |
 
-The main way from the dock's foot to the fire is 31 m; the darkest place on it is 4.9 m from a lamp. 60 lamps in all.
+The main way from the dock's foot to the fire is 31 m; the darkest place on it is 4.9 m from a lamp. 57 lamps in all.
 The flame tree's crown is seen from 74% of all the ways.

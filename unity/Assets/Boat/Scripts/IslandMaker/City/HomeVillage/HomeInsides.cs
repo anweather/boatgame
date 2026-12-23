@@ -201,7 +201,7 @@ public static class HomeInsides
         var bench = new Vector3(w * 0.66f, 0f, -d * 0.15f);
         foreach (float x in new[] { -0.3f, 0.3f }) foreach (float z in new[] { -0.85f, 0.85f }) HomeParts.Bar(r, CityLooks.Drift, bench + new Vector3(x, 0f, z), bench + new Vector3(x * 0.8f, 0.72f, z), 0.08f);
         StiltParts.Slat(r, CityLooks.TreeBark, bench + new Vector3(0f, 0.75f, -1.05f), bench + new Vector3(0f, 0.75f, 1.05f), 0.68f, 0.08f, Vector3.up);
-        HomeParts.Canoe(r, bench + new Vector3(0f, 0.86f, 0.1f), 4f, 1.25f, 361, CityLooks.FlameDeep, false, false);
+        HomeParts.Canoe(r, bench + new Vector3(0f, 0.86f, 0.1f), 4f, 1.25f, 361, null, false, false);
         for (int k = 0; k < 6; k++)
         {
             var (at, by) = On(rim, 0.33f + 0.028f * k, 1.35f, 0.1f);

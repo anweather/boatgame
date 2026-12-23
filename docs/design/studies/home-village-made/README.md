@@ -1,7 +1,7 @@
 # The home village, made the same way (2026-12-23)
 
 The first place every player sees, made by the method of the town in the caps and the stilt city (`.claude/skills/make-a-place/`): on its own
-island, with its own nine buildings, eight households and 24 people, drawn by the kit bench from a person's eye and mended six times.
+island, with its own nine buildings, eight households and 24 people, drawn by the kit bench from a person's eye and mended round by round (the whole set drawn six times).
 `plan.md`: its five, why each way is there, how it works as a village (the maps and the table), the rounds and what is weak. `kinds.md`: each building,
 who lives in it and what it costs. The pictures are in `pictures/`; `views.json` takes them all again.
 
@@ -37,7 +37,7 @@ All in `unity/Assets/Boat/Scripts/`. Nothing here has been compiled by Unity.
 3. **Colliders:** the walls and posts (the bays `HomeWall` leaves rolled or propped are open from 0.8 m up), the tree's trunk and roots, the gate's posts, the sail walk's poles.
    The look-out (7.4 m up) has a rope ladder that nobody can climb yet.
 4. **The palms:** none of the game's stand within 8 m of the flame tree's trunk; `PalmGroves.InTheWay` should say so too (`HomeIslandGround.UnderTheTree`).
-5. **Light:** the lamps are `KitRecipe.glows` (55 of them, the fire's own light among them); the game lights few. The fire, the gate's two, the sail walk's and the home light at the tree's
+5. **Light:** the lamps are `KitRecipe.glows` (57 of them, the fire's own light among them); the game lights few. The fire, the gate's two, the sail walk's and the home light at the tree's
    top matter most. The shade under the tree and the roofs is `KitRecipe.canopies`.
 6. **People:** the 24 places and poses are plain data; the game's people take them.
 7. **Distance:** whole near, plain past it; the far block is not made. Then the golden views `village-from-sea`, `dock-noon`, `village-hill`, `hut-inside` are taken again.
