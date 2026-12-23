@@ -1,4 +1,4 @@
-// A whole settlement on its worked test ground as one thing for the bench to picture from an eye in it: its buildings, walls, fences, racks and works by the game's own drawing (QuarterPieces.Village: whole near the eye, plain past it), the ground as the core works it (its heights, looks and palette laid as coloured faces, fine near the eye and coarser out), the grass blades and scattered stones round the eye, and the water as a plane. Stand-ins, no game code: the ground's shading (one colour a face, no ground shader), the stones (boxes), the trees (a trunk and cards of leaves) and the water (a glossy face with a few standing ripples).
+// A whole settlement on its worked test ground as one thing for the bench to picture from an eye in it: its buildings, walls, fences, racks and works by the game's own drawing (QuarterPieces.Village: whole near the eye, plain past it), the ground as the core works it (its heights, looks and palette laid as coloured faces, fine near the eye and coarser out), the grass blades and scattered stones round the eye, and the water as a plane. Stand-ins, no game code: the ground's shading (one colour a face, no ground shader), the stones (boxes), the trees (a trunk and cards of leaves; a mangrove on its prop roots, in the plant kit's own colours for it) and the water (a glossy face with a few standing ripples, how deep it lies under each point beside it).
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +14,7 @@ public sealed class Scene
         public bool twoSided;
         public readonly List<Vector3> vertices = new(), normals = new();
         public readonly List<int> triangles = new();
+        public readonly List<float> deeps = new();
 
         public void Face(Vector3 a, Vector3 b, Vector3 c, Vector3 na, Vector3 nb, Vector3 nc)
         {
@@ -33,15 +34,18 @@ public sealed class Scene
     const int Shades = 32;
 
     readonly ITestGround ground;
+    readonly SettlementPlan plan;
     readonly Dictionary<string, Plain> plain = new();
     public readonly List<KitMesh> built = new();
     public Vector3 lo, hi;
 
     public IEnumerable<Plain> Plains => plain.Values;
 
+    public float WaterLevel => ground.Water;
+
     public Scene(string key, Vector2 eye, Vector2 at, float reach)
     {
-        var plan = TestGroundVillages.Plan(key);
+        plan = TestGroundVillages.Plan(key);
         ground = TestGrounds.Use(key);
         SettlementPlan Part(Func<Vector2, bool> holds)
         {
@@ -154,9 +158,12 @@ public sealed class Scene
                     if (x > 0f && z > 0f && x < ground.Size && z < ground.Size && step < 1f && ground.Height(x, z) > ground.Water + 0.6f) continue;
                     s.Face(P(i, j), P(i + 1, j), P(i + 1, j + 1), N(i, j), N(i + 1, j), N(i + 1, j + 1));
                     s.Face(P(i, j), P(i + 1, j + 1), P(i, j + 1), N(i, j), N(i + 1, j + 1), N(i, j + 1));
+                    for (int k = s.deeps.Count; k < s.vertices.Count; k++) s.deeps.Add(Deep(s.vertices[k].x, s.vertices[k].z));
                 }
         }
     }
+
+    float Deep(float x, float z) => x < 0f || z < 0f || x > ground.Size || z > ground.Size ? 9f : ground.Water - ground.Height(x, z);
 
     void Scattered(Vector2 eye)
     {
@@ -182,6 +189,10 @@ public sealed class Scene
             if (far > 700f || t.kind is TestTreeKind.Log or TestTreeKind.Mat) continue;
             Tree(t, far);
         }
+        if (wood.near.Count == 0) return;
+        var limbs = new KitMesh();
+        limbs.Add(wood, Vector3.zero, Quaternion.identity);
+        built.Add(limbs);
     }
 
     void Ball(Plain s, Vector3 at, Vector3 size, int sides)
@@ -216,8 +227,60 @@ public sealed class Scene
         }
     }
 
+    static float Of(float lo, float hi, int k, TestTree t, int salt) => Mathf.Lerp(lo, hi, 0.5f + 0.5f * TestGround.Hash(k, Mathf.RoundToInt(t.foot.x * 11f + t.foot.z * 5f), salt));
+
+    readonly KitRecipe wood = new("plain", "mangroves", BuildingRole.Street, true, 1f, 1f, 1);
+
+    void Limb(Vector3 a, Vector3 b, float thick)
+    {
+        var d = b - a;
+        wood.near.Add(new KitSolid(SolidShape.Round, d.magnitude > 0f && thick > 0.1f ? "stilt.mangrove" : "stilt.blackwood", -1, (a + b) * 0.5f, new Vector3(thick, d.magnitude * 1.04f, thick), Quaternion.FromToRotation(Vector3.up, d.normalized), 0));
+    }
+
+    void Mangrove(TestTree t, float far)
+    {
+        var pal = FloraPalette.Of(FloraKind.RedMangrove);
+        float high = t.height;
+        Color Lit(float light) { var c = pal.Leaf(light); return new Color(FloraPalette.Srgb(c.r), FloraPalette.Srgb(c.g), FloraPalette.Srgb(c.b)); }
+        var top = t.foot + Vector3.up * (high * 0.42f) + new Vector3(Of(-0.4f, 0.4f, 1, t, 9501), 0f, Of(-0.4f, 0.4f, 2, t, 9501));
+        if (far < 230f)
+        {
+            Limb(t.foot + Vector3.up * (high * 0.13f), top, t.girth * 1.25f);
+            int roots = far < 90f ? 9 : 5;
+            for (int k = 0; k < roots; k++)
+            {
+                float a = 6.283f * (k + Of(0f, 0.8f, k, t, 9503)) / roots, reach = high * Of(0.13f, 0.3f, k, t, 9505), from = high * Of(0.1f, 0.27f, k, t, 9507);
+                var way = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                Vector3 p0 = t.foot + Vector3.up * from, p1 = p0 + way * (reach * 0.6f) + Vector3.down * (from * 0.18f), p2 = t.foot + way * reach;
+                p2.y = Mathf.Min(p2.y, ground.Height(p2.x, p2.z)) - 0.15f;
+                Limb(p0, p1, t.girth * 0.42f);
+                Limb(p1, p2, t.girth * 0.36f);
+            }
+            for (int k = 0; k < 4; k++)
+            {
+                float a = 1.6f * k + t.turn;
+                Limb(top + Vector3.down * 0.2f, top + new Vector3(Mathf.Cos(a) * t.crown * 0.27f, high * 0.22f, Mathf.Sin(a) * t.crown * 0.27f), t.girth * 0.55f);
+            }
+        }
+        int heads = far < 230f ? 7 : 4, leaves = far < 45f ? 420 : far < 110f ? 150 : far < 230f ? 54 : 26;
+        float leaf = t.crown * (far < 45f ? 0.026f : far < 110f ? 0.044f : far < 230f ? 0.075f : 0.15f);
+        for (int k = 0; k < heads; k++)
+        {
+            float a = 2.4f * k + t.turn, off = t.crown * (k == 0 ? 0f : 0.3f), up = high * (k == 0 ? 0.8f : Of(0.5f, 0.72f, k, t, 9509));
+            var at = t.foot + new Vector3(Mathf.Cos(a) * off, up, Mathf.Sin(a) * off);
+            var size = new Vector3(t.crown * Of(0.2f, 0.3f, k, t, 9511), high * Of(0.11f, 0.17f, k, t, 9513), t.crown * Of(0.2f, 0.3f, k + 9, t, 9511));
+            if (far >= 30f) Ball(Shade("mangrove heart", "", Lit(0.12f), 0.05f), at, size * (far < 110f ? 0.7f : 0.86f), far < 110f ? 8 : 6);
+            for (int j = 0; j < 3; j++) Leaves(Shade("mangrove leaf", "", Lit(Mathf.Clamp01(0.2f + 0.25f * j + 0.12f * t.tone)), 0.18f, true), at + Vector3.up * (size.y * 0.13f * (j - 1)), size * (1f + 0.04f * j), leaves / 3, leaf, 100 * k + 31 * j);
+        }
+    }
+
     void Tree(TestTree t, float far)
     {
+        if (t.species == TestSpecies.Mangrove)
+        {
+            Mangrove(t, far);
+            return;
+        }
         float tone = 0.85f + 0.5f * t.tone;
         bool conifer = t.kind == TestTreeKind.Conifer;
         var green = conifer ? new Color(0.13f * tone, 0.2f * tone, 0.1f * tone) : new Color(0.27f * tone, 0.36f * tone, 0.13f * tone);
@@ -254,5 +317,5 @@ public sealed class Scene
         }
     }
 
-    public float FloorAt(float x, float z) => x < 0f || z < 0f || x > ground.Size || z > ground.Size ? ground.Water : Mathf.Max(ground.Water, ground.Height(x, z));
+    public float FloorAt(float x, float z) => Mathf.Max(plan.DeckAt(new Vector2(x, z)), x < 0f || z < 0f || x > ground.Size || z > ground.Size ? ground.Water : Mathf.Max(ground.Water, ground.Height(x, z)));
 }

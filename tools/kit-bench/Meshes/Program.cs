@@ -58,7 +58,7 @@ public static class Program
         float[] Stood(float[] p) => new[] { p[0], scene.FloorAt(p[0], p[2]) + p[1], p[2] };
         Write(folder, scene.built.Select((m, i) => new Thing { what = i == 0 ? "near" : i == 1 ? "farther" : "stones", mesh = m, door = "" }).ToList(), scene, new
         {
-            eye = Stood(eye), at = Stood(at), lo = new[] { scene.lo.x, scene.lo.y, scene.lo.z }, hi = new[] { scene.hi.x, scene.hi.y, scene.hi.z },
+            eye = Stood(eye), at = Stood(at), water = scene.WaterLevel, lo = new[] { scene.lo.x, scene.lo.y, scene.lo.z }, hi = new[] { scene.hi.x, scene.hi.y, scene.hi.z },
             figures = given.Skip(3).Select(f => new[] { f[0], scene.FloorAt(f[0], f[1]) + (f.Length > 2 ? f[2] : 0f), f[1] }).ToArray(),
         });
         return 0;
@@ -98,18 +98,18 @@ public static class Program
         SettlementPlan plan;
         try { plan = TestGroundVillages.Plan(key); }
         catch (KeyNotFoundException) { throw new ArgumentException($"no village {key}: one of {string.Join(", ", TestGroundVillages.Keys)}"); }
-        if (plan.buildings.Any(b => b.kit == kind)) chosen ??= FjordTownKit.Shown(plan, kind, count).ToArray();
+        if (plan.buildings.Any(b => b.kit == kind)) chosen ??= SettlementKinds.Shown(plan, kind, count).ToArray();
         chosen ??= Enumerable.Range(0, Math.Min(count, plan.buildings.Count)).ToArray();
         return chosen.Select(i =>
         {
             if (i < 0 || i >= plan.buildings.Count) throw new ArgumentException($"{key} has houses 0 to {plan.buildings.Count - 1}");
             var h = plan.buildings[i];
             var alone = new SettlementPlan(key);
-            alone.buildings.Add(new SettlementBuilding(new Vector2(h.wide * 0.5f, h.deep * 0.5f), new Vector2(0f, -1f), h.wide, h.deep, 0f, h.eaves, h.rise, h.wall, h.roof, h.lean, h.chimney, h.seed, h.household, h.walling, h.kit, h.mirrored));
+            alone.buildings.Add(new SettlementBuilding(new Vector2(h.wide * 0.5f, h.deep * 0.5f), new Vector2(0f, -1f), h.wide, h.deep, 0f, h.eaves, h.rise, h.wall, h.roof, h.lean, h.chimney, h.seed, h.household, h.walling, h.kit, h.mirrored, h.sideOn));
             if (h.kit != null)
             {
-                var facts = Of(FjordTownKit.Make(alone.buildings[0]));
-                return new Thing { what = $"{h.kit} {i}, {FjordTownKit.Said(h)}", mesh = QuarterPieces.Village(alone, (x, z) => 0f), frontage = h.wide, depth = h.deep, door = facts.door };
+                var facts = Of(SettlementKinds.Make(alone.buildings[0]));
+                return new Thing { what = $"{h.kit} {i}, {SettlementKinds.Said(h)}", mesh = QuarterPieces.Village(alone, (x, z) => 0f), frontage = h.wide, depth = h.deep, door = facts.door };
             }
             return new Thing { what = $"house {i}: {h.walling} walls, {h.roof.Replace("kit.", "")} roof", mesh = QuarterPieces.Village(alone, (x, z) => 0f), frontage = h.wide, depth = h.deep, door = "" };
         }).ToList();
@@ -180,7 +180,7 @@ public static class Program
             foreach (var p in scene.Plains)
             {
                 for (int i = 0; i < p.vertices.Count; i++)
-                    foreach (float f in new[] { p.vertices[i].x, p.vertices[i].y, p.vertices[i].z, p.normals[i].x, p.normals[i].y, p.normals[i].z, 0f, 0f }) vertices.Write(f);
+                    foreach (float f in new[] { p.vertices[i].x, p.vertices[i].y, p.vertices[i].z, p.normals[i].x, p.normals[i].y, p.normals[i].z, p.deeps.Count > 0 ? p.deeps[i] : 0f, 0f }) vertices.Write(f);
                 foreach (int i in p.triangles) triangles.Write(i + vertexAt);
                 skins.Add(new { p.look, painting = p.paint == "" ? "none" : "", p.paint, colour = new[] { p.colour.r, p.colour.g, p.colour.b }, layers = OnDefault, first = indexAt, count = p.triangles.Count, smoothness = p.smoothness, twoSided = p.twoSided });
                 vertexAt += p.vertices.Count;

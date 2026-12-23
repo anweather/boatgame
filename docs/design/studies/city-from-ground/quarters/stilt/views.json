@@ -1,0 +1,497 @@
+{
+ "size": "1600x900",
+ "lights": {
+  "noon": {
+   "sun": "58,152",
+   "sun-strength": 1.75,
+   "behind": "0.72,0.8,0.86",
+   "zenith": "0.27,0.47,0.72",
+   "haze": 900
+  },
+  "low-sun": {
+   "sun": "13,248",
+   "sun-strength": 1.9,
+   "sun-colour": "1,0.72,0.42",
+   "behind": "0.95,0.74,0.52",
+   "zenith": "0.36,0.47,0.66",
+   "haze": 620,
+   "sky": "0.42,0.47,0.6",
+   "side": "0.5,0.44,0.42",
+   "ground": "0.26,0.2,0.16"
+  }
+ },
+ "views": [
+  {
+   "name": "1-from-the-sea-noon",
+   "key": "stilt-quarter",
+   "eye": [
+    252,
+    3,
+    -150
+   ],
+   "at": [
+    236,
+    14,
+    190
+   ],
+   "fov": 24,
+   "light": "noon",
+   "reach": 700,
+   "figures": []
+  },
+  {
+   "name": "1-from-the-sea-low-sun",
+   "key": "stilt-quarter",
+   "eye": [
+    252,
+    3,
+    -150
+   ],
+   "at": [
+    236,
+    14,
+    190
+   ],
+   "fov": 24,
+   "light": "low-sun",
+   "reach": 700,
+   "figures": []
+  },
+  {
+   "name": "2-landing-noon",
+   "key": "stilt-quarter",
+   "eye": [
+    257.5,
+    1.7,
+    147.2
+   ],
+   "at": [
+    226,
+    4.6,
+    166
+   ],
+   "fov": 62,
+   "light": "noon",
+   "reach": 260,
+   "figures": [
+    [
+     236.2,
+     157
+    ],
+    [
+     222,
+     150.2
+    ]
+   ]
+  },
+  {
+   "name": "2-landing-low-sun",
+   "key": "stilt-quarter",
+   "eye": [
+    257.5,
+    1.7,
+    147.2
+   ],
+   "at": [
+    226,
+    4.6,
+    166
+   ],
+   "fov": 62,
+   "light": "low-sun",
+   "reach": 260,
+   "figures": [
+    [
+     236.2,
+     157
+    ],
+    [
+     222,
+     150.2
+    ]
+   ]
+  },
+  {
+   "name": "2-landing-low-water-noon",
+   "key": "stilt-quarter-low",
+   "eye": [
+    257.5,
+    1.7,
+    147.2
+   ],
+   "at": [
+    226,
+    4.6,
+    166
+   ],
+   "fov": 62,
+   "light": "noon",
+   "reach": 260,
+   "figures": [
+    [
+     236.2,
+     157
+    ],
+    [
+     222,
+     150.2
+    ]
+   ]
+  },
+  {
+   "name": "2-landing-low-water-low-sun",
+   "key": "stilt-quarter-low",
+   "eye": [
+    257.5,
+    1.7,
+    147.2
+   ],
+   "at": [
+    226,
+    4.6,
+    166
+   ],
+   "fov": 62,
+   "light": "low-sun",
+   "reach": 260,
+   "figures": [
+    [
+     236.2,
+     157
+    ],
+    [
+     222,
+     150.2
+    ]
+   ]
+  },
+  {
+   "name": "3-market-noon",
+   "key": "stilt-quarter",
+   "eye": [
+    222.4,
+    1.7,
+    221.6
+   ],
+   "at": [
+    241,
+    1.2,
+    194
+   ],
+   "fov": 60,
+   "light": "noon",
+   "reach": 260,
+   "figures": [
+    [
+     233.6,
+     206
+    ],
+    [
+     228.5,
+     202
+    ]
+   ]
+  },
+  {
+   "name": "3-market-low-sun",
+   "key": "stilt-quarter",
+   "eye": [
+    222.4,
+    1.7,
+    221.6
+   ],
+   "at": [
+    241,
+    1.2,
+    194
+   ],
+   "fov": 60,
+   "light": "low-sun",
+   "reach": 260,
+   "figures": [
+    [
+     233.6,
+     206
+    ],
+    [
+     228.5,
+     202
+    ]
+   ]
+  },
+  {
+   "name": "3-market-low-water-noon",
+   "key": "stilt-quarter-low",
+   "eye": [
+    222.4,
+    1.7,
+    221.6
+   ],
+   "at": [
+    241,
+    1.2,
+    194
+   ],
+   "fov": 60,
+   "light": "noon",
+   "reach": 260,
+   "figures": [
+    [
+     233.6,
+     206
+    ],
+    [
+     228.5,
+     202
+    ]
+   ]
+  },
+  {
+   "name": "3-market-low-water-low-sun",
+   "key": "stilt-quarter-low",
+   "eye": [
+    222.4,
+    1.7,
+    221.6
+   ],
+   "at": [
+    241,
+    1.2,
+    194
+   ],
+   "fov": 60,
+   "light": "low-sun",
+   "reach": 260,
+   "figures": [
+    [
+     233.6,
+     206
+    ],
+    [
+     228.5,
+     202
+    ]
+   ]
+  },
+  {
+   "name": "4-needle-lane-noon",
+   "key": "stilt-quarter",
+   "eye": [
+    205.8,
+    1.65,
+    172.2
+   ],
+   "at": [
+    190,
+    2.3,
+    178.4
+   ],
+   "fov": 64,
+   "light": "noon",
+   "reach": 260,
+   "figures": [
+    [
+     192.6,
+     177.6
+    ]
+   ]
+  },
+  {
+   "name": "4-needle-lane-low-sun",
+   "key": "stilt-quarter",
+   "eye": [
+    205.8,
+    1.65,
+    172.2
+   ],
+   "at": [
+    190,
+    2.3,
+    178.4
+   ],
+   "fov": 64,
+   "light": "low-sun",
+   "reach": 260,
+   "figures": [
+    [
+     192.6,
+     177.6
+    ]
+   ]
+  },
+  {
+   "name": "4-needle-lane-low-water-noon",
+   "key": "stilt-quarter-low",
+   "eye": [
+    205.8,
+    1.65,
+    172.2
+   ],
+   "at": [
+    190,
+    2.3,
+    178.4
+   ],
+   "fov": 64,
+   "light": "noon",
+   "reach": 260,
+   "figures": [
+    [
+     192.6,
+     177.6
+    ]
+   ]
+  },
+  {
+   "name": "4-needle-lane-low-water-low-sun",
+   "key": "stilt-quarter-low",
+   "eye": [
+    205.8,
+    1.65,
+    172.2
+   ],
+   "at": [
+    190,
+    2.3,
+    178.4
+   ],
+   "fov": 64,
+   "light": "low-sun",
+   "reach": 260,
+   "figures": [
+    [
+     192.6,
+     177.6
+    ]
+   ]
+  },
+  {
+   "name": "5-sisters-noon",
+   "key": "stilt-quarter",
+   "eye": [
+    189.6,
+    1.7,
+    179.2
+   ],
+   "at": [
+    203,
+    2.4,
+    174.6
+   ],
+   "fov": 70,
+   "light": "noon",
+   "reach": 260,
+   "figures": [
+    [
+     198,
+     175.6
+    ]
+   ]
+  },
+  {
+   "name": "5-sisters-low-sun",
+   "key": "stilt-quarter",
+   "eye": [
+    189.6,
+    1.7,
+    179.2
+   ],
+   "at": [
+    203,
+    2.4,
+    174.6
+   ],
+   "fov": 70,
+   "light": "low-sun",
+   "reach": 260,
+   "figures": [
+    [
+     198,
+     175.6
+    ]
+   ]
+  },
+  {
+   "name": "6-temple-noon",
+   "key": "stilt-quarter",
+   "eye": [
+    225.5,
+    1.7,
+    217.6
+   ],
+   "at": [
+    208,
+    8.6,
+    254
+   ],
+   "fov": 60,
+   "light": "noon",
+   "reach": 260,
+   "figures": [
+    [
+     214.8,
+     237.6
+    ]
+   ]
+  },
+  {
+   "name": "6-temple-low-sun",
+   "key": "stilt-quarter",
+   "eye": [
+    225.5,
+    1.7,
+    217.6
+   ],
+   "at": [
+    208,
+    8.6,
+    254
+   ],
+   "fov": 60,
+   "light": "low-sun",
+   "reach": 260,
+   "figures": [
+    [
+     214.8,
+     237.6
+    ]
+   ]
+  },
+  {
+   "name": "7-from-the-lookout-noon",
+   "key": "stilt-quarter",
+   "eye": [
+    206.6,
+    8.4,
+    259.9
+   ],
+   "at": [
+    238,
+    1.2,
+    186
+   ],
+   "fov": 66,
+   "light": "noon",
+   "reach": 260,
+   "figures": []
+  },
+  {
+   "name": "7-from-the-lookout-low-sun",
+   "key": "stilt-quarter",
+   "eye": [
+    206.6,
+    8.4,
+    259.9
+   ],
+   "at": [
+    238,
+    1.2,
+    186
+   ],
+   "fov": 66,
+   "light": "low-sun",
+   "reach": 260,
+   "figures": []
+  }
+ ]
+}
