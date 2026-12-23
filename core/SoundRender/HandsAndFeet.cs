@@ -205,7 +205,7 @@ public static class HandsAndFeet
                 if (e.Way == Way.New)
                 {
                     int count = stroke * 2 + side * 57;
-                    e.Lay(at + RowingHeard.Apart(stroke, side), TouchLevels.Oars * fall, l => RowingHeard.Stroke(l, count, period, 0.8f, false), where);
+                    e.Lay(at + RowingHeard.Apart(stroke, side), TouchLevels.Strokes * fall, l => RowingHeard.Stroke(l, count, period, 0.8f, false), where);
                 }
                 else if (e.Way == Way.Before)
                     e.Clip(Takes("oar", true, DeedRecipes.Oar2, DeedRecipes.Oar2)[DeedRecipes.OarTake(stroke, side)], at, DeedRecipes.OarLevel * DeedRecipes.OarLoud(stroke, side) * fall, DeedRecipes.OarPitch(stroke, side), where);

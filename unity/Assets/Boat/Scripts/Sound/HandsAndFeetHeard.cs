@@ -287,7 +287,7 @@ public sealed class HandsAndFeetHeard
         float apart = rowing > 1 ? RowingHeard.Apart(stroke, side) : side * RowingHeard.ApartAtLast;
         laid.Clear();
         RowingHeard.Stroke(laid, oars++, period, effort, boat.design.carved, apart);
-        PlayAt("Oars", at, TouchLevels.Oars, TouchLevels.OarsNear, TouchLevels.OarsFar);
+        PlayAt("Oars", at, TouchLevels.Strokes, TouchLevels.OarsNear, TouchLevels.OarsFar);
     }
 
     void Touched(Boat boat, Collision hit)
