@@ -9,6 +9,7 @@ float4x4 _BenchFromClip;
 float4 _BenchForward;
 float4 _BenchHorizon, _BenchZenith, _BenchShallow, _BenchDeep;
 float4 _BenchFlip;
+float4 _BenchPool, _BenchBrinePale, _BenchBrineDeep;
 
 struct Whole
 {
@@ -52,7 +53,21 @@ float4 BenchWater(Varyings input) : SV_Target
     float sun = saturate(_BenchSunWay.y) * 0.6 + 0.25;
     float3 body = lerp(_BenchShallow.rgb, _BenchDeep.rgb, saturate(deep / _BenchShallow.w)) * (_BenchSunLight.rgb * sun * 0.7 + _BenchHorizon.rgb * 0.5);
     float edge = saturate(deep / 0.1);
+    float lit = 0.5 + 0.5 * MainLightRealtimeShadow(input.positionWS);
     float3 c = lerp(body, mirrored, saturate(fresnel * 1.15 + 0.1) * lerp(0.6, 1.0, edge));
+    if (input.uv.y > 2.5)
+    {
+        float3 tile = lerp(_BenchPool.rgb, _BenchPool.rgb * 0.35, saturate(deep));
+        c = lerp(tile * (_BenchSunLight.rgb * sun * lit + _BenchHorizon.rgb * 0.35), BenchSkyAt(reflect(ray, float3(normal.x * 0.3, 1.0, normal.z * 0.3))) * 0.9, saturate(fresnel * 1.1 + 0.12));
+    }
+    else if (input.uv.y > 0.5)
+    {
+        float2 still = uv + float2(sin(input.positionWS.x * 2.1 + input.positionWS.z * 0.9), sin(input.positionWS.z * 2.7 - input.positionWS.x * 0.8)) * float2(0.0005, 0.0011);
+        float3 brine = lerp(_BenchBrinePale.rgb, _BenchBrineDeep.rgb, saturate(input.uv.y - 1.0));
+        float crust = saturate(1.0 - deep / 0.05);
+        brine = lerp(brine, float3(0.8, 0.74, 0.74), crust * 0.7);
+        c = lerp(brine * (_BenchSunLight.rgb * sun * lit + _BenchHorizon.rgb * 0.42), SAMPLE_TEXTURE2D_LOD(_BenchMirror, sampler_PointClamp, saturate(still), 0).rgb, saturate(fresnel * 1.25 + 0.13));
+    }
     return float4(BenchHazed(c, input.positionWS), 1.0);
 }
 

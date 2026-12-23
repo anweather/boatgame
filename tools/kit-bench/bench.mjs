@@ -14,6 +14,8 @@ const kitShaders = join(boat, 'Scripts/Materials/Shaders');
 const ShadowSize = 4096, Sun = 1, Canopies = 32, Lamps = 40;
 const Glows = { 'cap.lantern': 0.5, 'cap.glowmoss': 0.36 };
 
+const Wet = /^salt\.(brine|sweetwater)/;
+
 const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((most, f) => {
   if (f.name === 'bin' || f.name === 'obj' || f.name === 'build') return most;
   const p = join(folder, f.name);
@@ -23,7 +25,7 @@ const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((
 function compiled(t) {
   const out = join(build, 'spv'), stamp = join(out, 'reflects.json');
   const read = [kitShaders, join(boat, 'Scripts/World/Shaders'), join(boat, 'Scripts/Air/Shaders'), join(boat, 'Scripts/Sky/Shaders'), join(here, 'include'), join(here, '../sky-bench/include')];
-  const since = Math.max(...read.map(newest), statSync(join(here, 'occlusion.hlsl')).mtimeMs, statSync(join(here, 'water.hlsl')).mtimeMs, statSync(fileURLToPath(import.meta.url)).mtimeMs);
+  const since = Math.max(...read.map(newest), statSync(join(here, 'occlusion.hlsl')).mtimeMs, statSync(join(here, 'water.hlsl')).mtimeMs, statSync(join(here, 'skylight.hlsl')).mtimeMs, statSync(fileURLToPath(import.meta.url)).mtimeMs);
   if (existsSync(stamp) && statSync(stamp).mtimeMs > since) return JSON.parse(readFileSync(stamp, 'utf8'));
   mkdirSync(out, { recursive: true });
   const includes = [join(here, 'include'), join(here, '../sky-bench/include'), kitShaders, here].flatMap((i) => ['-I', i]);
@@ -48,7 +50,9 @@ function compiled(t) {
   for (const [name, entry] of [['facing', 'BenchFacing'], ['open', 'Open'], ['smooth', 'Smooth']]) dxc(occlusion, 'ps', entry, `${name}.frag.spv`);
   const water = join(here, 'water.hlsl');
   for (const [name, entry] of [['sky', 'BenchSky'], ['water', 'BenchWater'], ['haze', 'BenchHaze']]) dxc(water, 'ps', entry, `${name}.frag.spv`);
-  for (const name of ['kit', 'tone', 'facing', 'open', 'smooth', 'sky', 'water', 'haze']) reflects[name] = JSON.parse(run(t.cross, [join(out, `${name}.frag.spv`), '--reflect'], t.env));
+  const light = join(here, 'skylight.hlsl');
+  for (const [name, entry] of [['placed', 'BenchPlaced'], ['skyadded', 'SkyAdded']]) dxc(light, 'ps', entry, `${name}.frag.spv`);
+  for (const name of ['placed', 'skyadded', 'kit', 'tone', 'facing', 'open', 'smooth', 'sky', 'water', 'haze']) reflects[name] = JSON.parse(run(t.cross, [join(out, `${name}.frag.spv`), '--reflect'], t.env));
   reflects.shadow = JSON.parse(run(t.cross, [join(out, 'shadow.vert.spv'), '--reflect'], t.env));
   writeFileSync(stamp, JSON.stringify(reflects));
   return reflects;
@@ -123,6 +127,15 @@ function shineOf(scene, o, light) {
   };
 }
 
+function skiesOf(count, light, o, sun) {
+  const low = light.behind.map(linear), high = (o.zenith ?? light.behind).map(linear), strong = light.sunColour.map((c) => linear(c) * light.sunStrength), dim = Math.max(0, Math.min(1, 1 - sun[1] * 1.6));
+  return Array.from({ length: count }, (_, k) => {
+    const up = (k + 0.5) / count, around = k * 2.399963, across = Math.sqrt(1 - up * up), way = [across * Math.cos(around), up, across * Math.sin(around)];
+    const toSun = Math.max(0, way[0] * sun[0] + way[1] * sun[1] + way[2] * sun[2]), t = 1 - (1 - up) ** 3.2;
+    return { way, light: low.map((v, c) => ((v + (high[c] - v) * t + strong[c] * 0.3 * dim * toSun ** 5) * 2 * (o.skyGain ?? 1)) / count) };
+  });
+}
+
 function drawn(o, folder) {
   const began = Date.now(), clock = {};
   const lap = (name, since) => (clock[name] = (Date.now() - since) / 1000);
@@ -162,9 +175,9 @@ function drawn(o, folder) {
     return {
       draw: { mesh: 'kit', first: skin.first, count: skin.count, cull: !skin.twoSided && material.cull && skin.painting !== 'straw' },
       base: painted?.name ?? 'white',
-      wet: skin.look === 'water',
+      wet: skin.look.startsWith('water') || Wet.test(skin.look),
       lamp: skin.look.endsWith(' glow'),
-      globals: { _BaseColor: [...(skin.look.startsWith('kit.homeflame') ? own.map((c) => c * 0.06) : own), 1], _Smoothness: missing ? kit.missingGloss : skin.smoothness >= 0 ? skin.smoothness : material.smoothness, _BenchLayer: skin.layers, _BenchEmission: missing ? own.map((c) => c * linear(kit.missingGlow)) : skin.look.endsWith(' glow') ? own.map((c) => c * (o.lamps ?? 0) * (skin.look === 'lamp glow' ? 1 : 0.07)) : own.map((c) => c * glow) },
+      globals: { _BaseColor: [...(skin.look.startsWith('kit.homeflame') ? own.map((c) => c * 0.06) : own), 1], _Smoothness: missing ? kit.missingGloss : skin.smoothness >= 0 ? skin.smoothness : material.smoothness, _BenchLayer: o.skies ? Sun : skin.layers, _BenchEmission: missing ? own.map((c) => c * linear(kit.missingGlow)) : skin.look.endsWith(' glow') ? own.map((c) => c * (o.lamps ?? 0) * (skin.look === 'lamp glow' ? 1 : 0.07)) : own.map((c) => c * glow) },
     };
   }));
   for (const p of Object.values(paintings)) texture(p.name, p, 'repeat', p.name === 'straw' ? 'nearest' : 'linear');
@@ -189,7 +202,26 @@ function drawn(o, folder) {
     _BaseMap_ST: [1, 1, 0, 0], _Surface: 0, _PatchOn: 0, _PatchCells: [1, 1, 1, 0], _KitGroundOn: 0, _KitRooms: 0, _KitIndoorShades: [...kit.indoorShades, 0],
     _BenchSunWay: [...sun, 0], _BenchSunLight: [...light.sunColour.map((c) => linear(c) * light.sunStrength), Sun],
     _BenchSkyMean: sky.mean, _BenchSkyRise: sky.rise, _BenchSkyBend: sky.bend, _BenchEmission: [0, 0, 0],
-    _BenchOcclusion: [o.occlusion ? 1 : 0, 0.25, 0, 0], _BenchReach: [0.8, 0.4, 0, 0], ...o.sets,
+    _BenchOcclusion: [o.occlusion ? 1 : 0, 0.25, 0, 0], _BenchReach: [0.8, 0.4, 0, 0],
+    _BenchSkyLit: [o.skies ? 1 : 0, o.skies ? 1 / o.skies : 0, 0, 0], _BenchBounce: [...(o.bounce ?? [0.3, 0.28, 0.27]), o.indoors ?? 0.16],
+    _BenchPool: [...[0.05, 0.3, 0.62].map(linear), 0], _BenchBrinePale: [...[0.93, 0.7, 0.68].map(linear), 0], _BenchBrineDeep: [...[0.86, 0.26, 0.42].map(linear), 0], ...o.sets,
+  };
+  const open = kit.scene ? kit.things[0].skins.findIndex((s) => s.look.endsWith(' glow') || s.look.startsWith('water') || Wet.test(s.look)) : -1;
+  const solid = open > 0 ? { mesh: 'kit', first: 0, count: kit.things[0].skins[open].first, cull: false } : null;
+  const skies = o.skies && kit.scene ? skiesOf(o.skies, light, o, sun) : [];
+  const lightSky = (vp, name, w, h) => {
+    const g = { ...steady, _ScreenParams: [w, h, 1 + 1 / w, 1 + 1 / h] };
+    [{ draw: solid }].forEach((s, k) => seq.step('facing.vert.spv', 'placed', reflects.placed, { globals: { ...g, unity_MatrixVP: vp }, outputs: [`${name}place`, `${name}faced`], depth: `${name}deep`, wipe: k ? [] : [[`${name}place`, [0, 0, 0, 0]], [`${name}faced`, [0, 0, 0, 0]], [`${name}deep`, [0, 0, 0, 0]]], draw: s.draw }));
+    let from = `${name}sumA`, into = `${name}sumB`;
+    skies.forEach((s, k) => {
+      if (name === 'sky') {
+        if (!k) for (let d = 0; d < skies.length; d++) seq.lines.push(`depth skydeep${d} 2048 2048`);
+        seq.step('shadow.vert.spv', 'shadow', { ...reflects.shadow, separate_images: [], separate_samplers: [] }, { globals: { ...steady, unity_MatrixVP: s.seen.clip, _ShadowBias: [0, 0, 0, 0] }, depth: `skydeep${k}`, draw: solid });
+      }
+      seq.step('whole.vert.spv', 'skyadded', reflects.skyadded, { globals: { ...g, _BenchWay: [...s.way, k], _BenchWayLight: [...s.light, Math.max(0.05, s.seen.texel * 1.2)], _BenchWayMap: s.seen.map }, outputs: [into], wipe: k ? [] : [[from, [0, 0, 0, 0]]], images: { _BenchPlaces: `${name}place`, _BenchFaced: `${name}faced`, _BenchSkySum: from, _BenchSkyMap: `skydeep${k}` } });
+      [from, into] = [into, from];
+    });
+    return from;
   };
   const shadows = kit.things.map((thing, i) => {
     const seen = kit.scene ? seenFromSun(sun, thing.lo, thing.hi, ShadowSize) : seenFromSun(sun, [thing.lo[0] - 1.5, -0.1, thing.lo[2] - 1.5], [thing.hi[0] + 1.5, Math.max(thing.hi[1], 1.8), thing.hi[2] + 1.5], ShadowSize);
@@ -199,7 +231,7 @@ function drawn(o, folder) {
       if (made) return;
       made = true;
       seq.lines.push(`depth ${name} ${ShadowSize} ${ShadowSize}`);
-      for (const s of [...skins[i], ...staged[i].slice(kit.scene ? 0 : 1)]) seq.step('shadow.vert.spv', 'shadow', { ...reflects.shadow, separate_images: [], separate_samplers: [] }, { globals: { ...steady, unity_MatrixVP: seen.clip, _ShadowBias: kit.scene || o.smooth ? [-1.2 * seen.texel, -0.75 * seen.texel, 0, 0] : [0.1 * soft, -0.3 * soft, 0, 0] }, depth: name, draw: s.draw });
+      for (const s of [...(o.skies && solid ? [{ draw: solid }] : skins[i]), ...staged[i].slice(kit.scene ? 0 : 1)]) seq.step('shadow.vert.spv', 'shadow', { ...reflects.shadow, separate_images: [], separate_samplers: [] }, { globals: { ...steady, unity_MatrixVP: seen.clip, _ShadowBias: kit.scene || o.smooth ? [-1.2 * seen.texel, -0.75 * seen.texel, 0, 0] : [0.1 * soft, -0.3 * soft, 0, 0] }, depth: name, draw: s.draw });
     };
     return { name, map: seen.map, cast };
   });
@@ -219,29 +251,41 @@ function drawn(o, folder) {
         seq.lines.push(`depth under${size} ${w} ${h}`);
       }
       seq.lines.push(`depth deep${size} ${w} ${h}`);
+      if (skies.length)
+        for (const name of ['sky', 'pool']) {
+          for (const t of ['place', 'faced', 'sumA', 'sumB']) seq.target(`${name}${t}`, w, h);
+          seq.lines.push(`depth ${name}deep ${w} ${h}`);
+        }
     }
     shadows[i].cast();
     const seen = seenFrom(view);
+    let skyLit = 'white', waterLit = 'white';
+    if (skies.length) {
+      const middle = [0, 1, 2].map((c) => view.eye[c] + (kit.scene.at[c] - view.eye[c]) * Math.min(0.5, 25 / Math.hypot(...[0, 1, 2].map((d) => kit.scene.at[d] - view.eye[d])))), r = o.skyReach ?? 70;
+      for (const s of skies) s.seen = seenFromSun(s.way, [middle[0] - r, -2, middle[2] - r], [middle[0] + r, 40, middle[2] + r], 2048);
+      skyLit = lightSky(seen.clip, 'sky', w, h);
+      waterLit = lightSky(seenInWater(view, kit.scene.water), 'pool', w, h);
+    }
     const eye = { ...steady, unity_MatrixVP: seen.clip, _BenchFromClip: seen.back, _BenchForward: seen.forward, _WorldSpaceCameraPos: view.eye, _ScreenParams: [w, h, 1 + 1 / w, 1 + 1 / h], _MainLightWorldToShadow: shadows[i].map };
     const all = [...skins[i], ...staged[i]], deep = `deep${size}`;
     if (o.occlusion) {
-      all.forEach((s, k) => seq.step('facing.vert.spv', 'facing', reflects.facing, { globals: eye, outputs: [`facing${size}`], depth: deep, wipe: k ? [] : [[`facing${size}`, [0, 0, 0, 0]], [deep, [0, 0, 0, 0]]], draw: s.draw }));
+      (o.skies && solid ? [{ draw: solid }, ...skins[i].filter((s) => s.wet)] : all).forEach((s, k) => seq.step('facing.vert.spv', 'facing', reflects.facing, { globals: eye, outputs: [`facing${size}`], depth: deep, wipe: k ? [] : [[`facing${size}`, [0, 0, 0, 0]], [deep, [0, 0, 0, 0]]], draw: s.draw }));
       seq.step('whole.vert.spv', 'open', reflects.open, { globals: eye, outputs: [`open${size}`], images: { _BenchFacings: `facing${size}` } });
       seq.step('whole.vert.spv', 'smooth', reflects.smooth, { globals: eye, outputs: [`smooth${size}`], images: { _BenchFacings: `facing${size}`, _BenchOpen: `open${size}` } });
     }
     const behind = [...light.behind.map(linear), 1], air = { _BenchHorizon: behind, _BenchZenith: [...(o.zenith ?? light.behind).map(linear), 1], _BenchFlip: [1, o.haze || 1e9, o.lamps ? 1 : 0, 0], _BenchShallow: o.sea ? [...o.sea.slice(0, 3).map(linear), o.sea[6]] : [0.12, 0.105, 0.075, 1.3], _BenchDeep: o.sea ? [...o.sea.slice(3, 6).map(linear), 0] : [0.045, 0.065, 0.05, 0] };
-    const lit = (into, depth, things, globals, open) => things.forEach((s, k) => seq.step('kit.vert.spv', 'kit', reflects.kit, {
+    const lit = (into, depth, things, globals, open, sky = skyLit) => things.forEach((s, k) => seq.step('kit.vert.spv', 'kit', reflects.kit, {
       globals: { ...globals, ...s.globals }, outputs: [into], depth, draw: kit.scene && into !== `lit${size}` ? { ...s.draw, cull: false } : s.draw, wipe: k ? [] : [...(kit.scene ? [] : [[into, behind]]), [depth, [0, 0, 0, 0]]],
-      images: { _BaseMap: s.base, _MainLightShadowmapTexture: shadows[i].name, _ScreenSpaceOcclusionTexture: open },
+      images: { _BaseMap: s.base, _MainLightShadowmapTexture: shadows[i].name, _ScreenSpaceOcclusionTexture: open, _BenchSkyLight: sky },
     }));
     if (!kit.scene) lit(`lit${size}`, deep, all, eye, `smooth${size}`);
     else {
       const dry = all.filter((s) => !s.wet), wet = all.filter((s) => s.wet), sky = (into, flip) => seq.step('whole.vert.spv', 'sky', reflects.sky, { globals: { ...eye, ...air, _BenchFlip: [flip, 0, 0, 0] }, outputs: [into] });
       sky(`mirror${size}`, -1);
-      lit(`mirror${size}`, `under${size}`, dry, { ...eye, unity_MatrixVP: seenInWater(view, kit.scene.water), _BenchOcclusion: [0, 0.25, 0, 0] }, 'white');
+      lit(`mirror${size}`, `under${size}`, dry, { ...eye, unity_MatrixVP: seenInWater(view, kit.scene.water), _BenchOcclusion: [0, 0.25, 0, 0] }, 'white', waterLit);
       sky(`lit${size}`, 1);
       lit(`lit${size}`, deep, dry, eye, `smooth${size}`);
-      for (const s of wet) seq.step('facing.vert.spv', 'water', reflects.water, { globals: { ...eye, ...air }, outputs: [`lit${size}`], depth: deep, draw: { ...s.draw, cull: false }, images: { _BenchMirror: `mirror${size}` } });
+      for (const s of wet) seq.step('facing.vert.spv', 'water', reflects.water, { globals: { ...eye, ...air }, outputs: [`lit${size}`], depth: deep, draw: { ...s.draw, cull: false }, images: { _BenchMirror: `mirror${size}`, _MainLightShadowmapTexture: shadows[i].name } });
       seq.step('whole.vert.spv', 'haze', reflects.haze, { globals: { ...eye, ...air }, outputs: [`hazed${size}`], images: { _BenchLit: `lit${size}`, _BenchFacings: `facing${size}` } });
     }
     seq.target(name, view.width, view.height);
@@ -310,6 +354,7 @@ const usage = `usage, from the repository's root:
        [--zenith r,g,b] [--haze metres] [--lamps brightness (the glows themselves, with a bloom)]
        [--lit 1 (its lamps and what glows)] [--shade 0.22 (the least of the sky under a cap)] [--haze metres,from] [--high r,g,b --low r,g,b --glow r,g,b (the sky)] [--whole 75 (metres drawn whole)] [--fine 1 (a draft)]
        [--hour morning|day|evening (the home village's people)] [--wet 0.8 (after rain)] [--mist high,metres (lying low)] [--sea r,g,b,r,g,b,metres (shallow, deep, how far down it clears)]
+       [--skies 48 (the sky's light by that many shadows: rooms, courts and lanes as dark as they are)] [--sky-gain 1] [--sky-reach 70] [--bounce r,g,b (what the ground throws back)] [--indoors 0.16 (its share where no sky is seen)]
        [--size] [--fov] [--sun] and the rest of the light: a whole settlement on its ground (x, z the ground's metres, up from the ground or water)
   node tools/kit-bench/bench.mjs beside <ours.png> <kept picture> <out.png> [--part left,top,right,bottom] [--kept-part left,top,right,bottom]
        (the parts as shares of each picture, 0 to 1)`;
@@ -337,6 +382,7 @@ export function sceneOptions(args) {
   };
   const hour = taken('hour', 'day'), wet = Number(taken('wet', 0)), sea = taken('sea', '').split(',').map(Number), mist = taken('mist', '').split(',').map(Number);
   if (!['morning', 'day', 'evening'].includes(hour) || !(wet >= 0) || ![1, 7].includes(sea.length) || ![1, 2].includes(mist.length)) throw new Error(usage);
+  const skies = Number(taken('skies', 0)), bounce = taken('bounce', '').split(',').map(Number), indoors = taken('indoors'), skyGain = taken('sky-gain'), skyReach = taken('sky-reach');
   let lamps = 0;
   const l = rest.indexOf('--lamps');
   if (l >= 0) lamps = Number(rest.splice(l, 2)[1]);
@@ -344,7 +390,7 @@ export function sceneOptions(args) {
   if (rest.length < 3 || figures.some((f) => f.length < 2 || f.length > 3 || f.some((n) => !Number.isFinite(n))) || !(reach > 0)) throw new Error(usage);
   const o = options([rest[0], rest[1], rest[2], ...rest.slice(3)]);
   if (!o.eye) throw new Error('a scene needs --eye x,up,z and --at x,up,z (up from the ground or the water)');
-  return { ...o, scene: true, figures, reach, zenith, haze, air, lamps, hour, wet, sea: sea.length === 7 ? sea : null, mist: mist.length === 2 ? mist : null };
+  return { ...o, scene: true, figures, reach, zenith, haze, air, lamps, hour, wet, sea: sea.length === 7 ? sea : null, mist: mist.length === 2 ? mist : null, skies, bounce: bounce.length === 3 ? bounce : null, indoors: indoors && Number(indoors), skyGain: skyGain && Number(skyGain), skyReach: skyReach && Number(skyReach) };
 }
 
 export function options(args) {

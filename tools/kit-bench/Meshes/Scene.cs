@@ -45,6 +45,8 @@ public sealed class Scene
 
     public IEnumerable<Plain> Plains => plain.Values;
 
+    public Plain Of(string look) => Skin(look, "", KitMesh.ColourOf(KitMesh.Outdoors(look)), 0.9f, true);
+
     public float WaterLevel => ground.Water;
 
     void Lit(KitRecipe r, Vector3 corner, Quaternion turn, bool mirrored)
@@ -87,6 +89,16 @@ public sealed class Scene
         Scattered(eye);
         Blades(eye);
         Glows(eye, reach);
+        if (key == SaltQuarter.Key)
+        {
+            int k = 0;
+            foreach (var f in TestGroundVillages.Salt.folk)
+            {
+                k++;
+                if (f.hour != SaltFolk.Hour.Always && (f.hour == SaltFolk.Hour.Day) != (hour == FolkHour.Day)) continue;
+                if (Vector2.Distance(eye, new Vector2(f.at.x, f.at.z)) < 420f) new SaltFolkDrawn(Skin, k).Draw(f);
+            }
+        }
         if (key != HomeVillageMade.Key) return;
         var site = HomeVillageMade.Plan.site;
         int n = 0;
@@ -132,14 +144,15 @@ public sealed class Scene
 
     Plain Shade(string what, string paint, Color c, float smoothness, bool twoSided = false)
     {
-        int R(float v) => Mathf.RoundToInt(Mathf.Clamp01(v) * Shades * 2f);
+        float fine = what is "ground" or "wet ground" && ground.Key == SaltQuarter.Key ? 0.75f : 1f;
+        int R(float v) => Mathf.RoundToInt(Mathf.RoundToInt(Mathf.Clamp01(v) * Shades * 2f * fine) / fine);
         int r = R(c.r), g = R(c.g), b = R(c.b);
         return Skin($"{what} {r} {g} {b}", paint, new Color(r / (Shades * 2f), g / (Shades * 2f), b / (Shades * 2f)), smoothness, twoSided);
     }
 
     void Ground(Vector2 eye)
     {
-        var rings = new (float from, float to, float step, float under)[] { (0f, 11f, 0.12f, 0f), (10.8f, 34f, 0.35f, 0.01f), (33f, 120f, 1f, 0.03f), (118f, 420f, 3f, 0.1f), (416f, 1500f, 8f, 0.4f) };
+        var rings = ground.Key == SaltQuarter.Key ? new (float from, float to, float step, float under)[] { (0f, 11f, 0.12f, 0f), (10.8f, 34f, 0.35f, 0.01f), (33f, 250f, 1f, 0.03f), (246f, 1500f, 8f, 0.4f) } : new (float from, float to, float step, float under)[] { (0f, 11f, 0.12f, 0f), (10.8f, 34f, 0.35f, 0.01f), (33f, 120f, 1f, 0.03f), (118f, 420f, 3f, 0.1f), (416f, 1500f, 8f, 0.4f) };
         foreach (var (from, to, step, under) in rings)
         {
             int i0 = Mathf.Max(0, Mathf.FloorToInt((eye.x - to) / step)), i1 = Mathf.Min(Mathf.FloorToInt(ground.Size / step) - 1, Mathf.CeilToInt((eye.x + to) / step));

@@ -144,12 +144,15 @@ public static class Program
         return (y >= x && y >= z ? new Vector2(p.x, p.z) : x >= z ? new Vector2(p.z, p.y) : new Vector2(p.x, p.y)) / period;
     }
 
+    static bool Wet(string look) => look.StartsWith(SaltParts.Brine) || look.StartsWith(SaltParts.Sweet);
+
     static void Write(string folder, List<Thing> things, Scene scene = null, object seen = null)
     {
         using var vertices = new BinaryWriter(File.Create(Path.Combine(folder, "vertices.bin")));
         using var triangles = new BinaryWriter(File.Create(Path.Combine(folder, "triangles.bin")));
         int vertexAt = 0, indexAt = 0;
         var said = new List<object>();
+        var last = new List<KitMesh.Skin>();
         foreach (var t in things)
         {
             var lo = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
@@ -170,11 +173,16 @@ public static class Program
                 vertexAt += v.Count;
                 indexAt += tri.Count;
             }
-            foreach (var k in t.mesh.skins)
+            foreach (var k in t.mesh.skins.OrderBy(k => Wet(k.look)))
             {
+                if (scene != null && Wet(k.look))
+                {
+                    last.Add(k);
+                    continue;
+                }
                 bool plait = KitMesh.Outdoors(k.look) is CityLooks.Plait or CityLooks.OldPlait, missing = k.look == CityLooks.Missing;
                 Skin(k.look, plait ? "plait" : missing ? "checker" : "", KitMesh.PaintOf(k.look), KitMesh.ColourOf(KitMesh.Outdoors(k.look)), LayersOf(k.look), k.vertices, k.normals, k.triangles,
-                    i => plait ? Metred(k.vertices[i], k.normals[i]) : missing ? Checked(k.vertices[i], k.normals[i]) : Vector2.zero);
+                    i => plait ? Metred(k.vertices[i], k.normals[i]) : missing ? Checked(k.vertices[i], k.normals[i]) : k.look.StartsWith(SaltParts.Brine) ? new Vector2(0.13f, 1f + SaltParts.PinkOf(k.look)) : k.look.StartsWith(SaltParts.Sweet) ? new Vector2(0.35f, 3f) : Vector2.zero);
             }
             var straw = t.mesh.thatch;
             Skin("the thatch", "straw", "Thatch", Color.white, OnDefault, straw.vertices, straw.normals, straw.triangles, i => straw.uvs[i]);
@@ -183,10 +191,18 @@ public static class Program
         if (scene != null)
         {
             var skins = new List<object>();
-            foreach (var p in scene.Plains)
+            foreach (var k in last)
+            {
+                var brine = scene.Of(k.look);
+                for (int i = 0; i < k.vertices.Count; i++) brine.deeps.Add(k.look.StartsWith(SaltParts.Sweet) ? 0.35f : 0.13f);
+                foreach (int i in k.triangles) brine.triangles.Add(i + brine.vertices.Count);
+                brine.vertices.AddRange(k.vertices);
+                brine.normals.AddRange(k.normals);
+            }
+            foreach (var p in scene.Plains.OrderBy(p => p.look.EndsWith(" glow") || p.look == "water" || Wet(p.look)))
             {
                 for (int i = 0; i < p.vertices.Count; i++)
-                    foreach (float f in new[] { p.vertices[i].x, p.vertices[i].y, p.vertices[i].z, p.normals[i].x, p.normals[i].y, p.normals[i].z, p.deeps.Count > 0 ? p.deeps[i] : 0f, 0f }) vertices.Write(f);
+                    foreach (float f in new[] { p.vertices[i].x, p.vertices[i].y, p.vertices[i].z, p.normals[i].x, p.normals[i].y, p.normals[i].z, p.deeps.Count > 0 ? p.deeps[i] : 0f, p.look.StartsWith(SaltParts.Brine) ? 1f + SaltParts.PinkOf(p.look) : p.look.StartsWith(SaltParts.Sweet) ? 3f : 0f }) vertices.Write(f);
                 foreach (int i in p.triangles) triangles.Write(i + vertexAt);
                 skins.Add(new { p.look, painting = p.paint == "" ? "none" : "", p.paint, colour = new[] { p.colour.r, p.colour.g, p.colour.b }, layers = OnDefault, first = indexAt, count = p.triangles.Count, smoothness = p.smoothness, twoSided = p.twoSided });
                 vertexAt += p.vertices.Count;

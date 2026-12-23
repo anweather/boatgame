@@ -42,6 +42,9 @@ float4 _BenchHaze;
 float4 _BenchHigh;
 float4 _BenchLow;
 float4 _BenchGlow;
+TEXTURE2D(_BenchSkyLight);
+float4 _BenchSkyLit;
+float4 _BenchBounce;
 
 struct SurfaceData
 {
@@ -304,7 +307,16 @@ half4 UniversalFragmentPBR(InputData i, SurfaceData s)
     InitializeBRDFData(s, b);
     AmbientOcclusionFactor ao = CreateAmbientOcclusionFactor(i, s);
     Light sun = GetMainLight(i, half4(1.0, 1.0, 1.0, 1.0), ao);
-    half3 color = GlobalIllumination(b, i.bakedGI, ao.indirectAmbientOcclusion * BenchSkyOpen(i.positionWS, i.normalWS), i.normalWS, i.viewDirectionWS) + s.emission;
+    float open = BenchSkyOpen(i.positionWS, i.normalWS);
+    if (_BenchSkyLit.x > 0.0)
+    {
+        float4 sky = SAMPLE_TEXTURE2D_LOD(_BenchSkyLight, sampler_PointClamp, i.normalizedScreenSpaceUV, 0);
+        i.bakedGI = sky.rgb + _BenchBounce.rgb * ((0.62 - 0.38 * i.normalWS.y) * (_BenchBounce.w + (1.0 - _BenchBounce.w) * smoothstep(0.0, 0.55, sky.a)));
+        open = 1.0;
+        b.grazingTerm *= sky.a;
+        b.specular *= sky.a;
+    }
+    half3 color = GlobalIllumination(b, i.bakedGI, ao.indirectAmbientOcclusion * open, i.normalWS, i.viewDirectionWS) + s.emission;
     if (IsMatchingLightLayer(sun.layerMask, GetMeshRenderingLayer())) color += LightingPhysicallyBased(b, b, sun, i.normalWS, i.viewDirectionWS, 0.0, false);
     color += BenchLampLight(i.positionWS, i.normalWS, b.diffuse) * ao.indirectAmbientOcclusion;
     return half4(BenchHazed(color, i.positionWS), s.alpha);
