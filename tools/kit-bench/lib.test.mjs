@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { png, passProgram } from '../sky-bench/lib.mjs';
 import { box, capsule, fits, linear, materials, painting, readPng, seenFrom, seenFromSun, skyLight, stand, toSun, under, unit, workbench } from './lib.mjs';
-import { options } from './bench.mjs';
+import { options, sceneOptions } from './bench.mjs';
 
 const boat = fileURLToPath(new URL('../../unity/Assets/Boat', import.meta.url));
 const near = (a, b, by = 1e-6) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < by, `${a} against ${b}`));
@@ -106,4 +106,13 @@ test('a command\'s words are read, and a wrong one said', () => {
   assert.throws(() => options(['bone', 'rib house', 'out', '--sunn', '1']), /no option --sunn/);
   assert.throws(() => options(['bone', 'rib house', 'out', '--sun', '30']), /needs 2 numbers/);
   assert.throws(() => options(['bone', 'rib house', 'out', '--eye', '1,2,3']), /go together/);
+});
+
+test('a scene is asked for by its eye, what it looks at, its reach and its figures', () => {
+  const o = sceneOptions(['fjord-town', 'street', 'out', '--eye', '1,1.7,3', '--at', '4,2,6', '--figure', '7,8', '--figure', '9,10,1.4', '--reach', '250', '--fov', '60']);
+  assert.deepEqual([o.scene, o.place, o.kind, o.eye, o.at, o.figures, o.reach, o.fov], [true, 'fjord-town', 'street', [1, 1.7, 3], [4, 2, 6], [[7, 8], [9, 10, 1.4]], 250, 60]);
+  assert.deepEqual([o.whole, o.plain], [75, 520]);
+  assert.deepEqual([sceneOptions(['a', 'b', 'c', '--eye', '1,1,1', '--at', '2,1,1', '--whole', '0', '--plain', '90']).whole, sceneOptions(['a', 'b', 'c', '--eye', '1,1,1', '--at', '2,1,1', '--whole', '0', '--plain', '90']).plain], [0, 90]);
+  assert.throws(() => sceneOptions(['fjord-town', 'street', 'out']), /needs --eye/);
+  assert.throws(() => sceneOptions(['fjord-town', 'street', 'out', '--eye', '1,2,3', '--at', '4,5,6', '--figure', '7']), /usage/);
 });

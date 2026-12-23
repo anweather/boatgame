@@ -280,3 +280,24 @@ sheets in `docs/design/studies/city-from-ground/things/kit/`).
   `things-interior --views` (core/Islands) prints them for the fullest cottage with a hearth and a window, and `gate-1` to
   `gate-3`, straight out from the door of the lived-in home and the two with the most yard things; `ground.mjs --no-figure`
   pictures them with the stand-in figure out of shot.
+
+## A northern timber town's kinds (#1028, plain C# in the core)
+
+- **`TimberParts`** (`IslandMaker/City/`): parts over the kit's for boarded and log buildings. `TimberFace` is one side of a
+  building in its own frame (x along it as one stands before it, y up, z into the wall), `TimberHole` an opening in it; `Clad`
+  boards a face lapped or standing, cut round its holes and up its gable; `Window`, `Hatch`, `Cased`, `Corners`, `Band`; `Hang` a
+  plank door on its `KitLeaf`; `Stone` a dry-stone face course by course; `Logs`; `Roof` in boards, slates or turf, its ridge
+  either way (`GabledThatch.Laid.Stood` turns the turf); `Chimney`.
+- **`FjordTownKit.Make(building, below)`**: a `SettlementBuilding` whose `kit` names one of its kinds (wharf store, town house,
+  church, loft on posts, boathouse) as a recipe, its door `doorOff` metres from the middle of its front, a `porch` before it where the plan has room, its feet carried
+  down to `below`; the bare wood and stone kinds (cottage, barn, byre, stone hearth house, mill, shed) are in `FjordTownSteads`.
+  `QuarterPieces.Village` draws a building with a `kit` from it (`mirrored` left for right) and the rest as before; a
+  settlement's other works are `SettlementPlan.pieces`, recipes with their places (`FjordTownWorks`: quay, cranes, bridges, well, mill race; `FjordTownLife` lays `FjordTownThings`: boats, racks, stalls, goods, yard things; a
+  piece whose height is `NaN` stands on the worked ground).
+- **A recipe's own plain shapes** (`KitRecipe.Plain`, `PlainBox`; `Fine` to `FineTo` round the solids they stand for): at the plain
+  level `KitMesh` draws them and the solids not so marked, at the far level the recipe's `block` alone. `TimberParts` says them
+  itself (a boarded wall one box and a gable, a window a pane on its casing, a roof two slabs), so a kind made of its parts
+  has them for nothing. A recipe with none is drawn plain as before. `GabledThatch.Laid.Lawn` lays turf as a coarser surface
+  with blades along its edges only.
+- Three board paints among the shared looks: `RedBoard`, `OchreBoard`, `WhiteBoard`; and `GreyLog`, a log weathered silver. Tests: `FjordTownKitTests`; sheets:
+  `docs/design/studies/city-from-ground/towns/fjord/kinds.md`.

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A building or a piece of furniture as a building kit recipe (C31, D18): the parts it is made of, each as plain shapes with their looks, in a plot's frame (x along the street from the plot's left corner, z back from the street, y up from the ground); the whole thing near, a block with its roof's shape and wall's colour for the middle distance, and for an open building its inside (floor, inner walls, what stands in it); its door leaves (C62, KitLeaf: each settled on its jamb the first time they are asked for), its rooms (C59: the floor a person stands on inside, walled or open, each reached from a door by its threshold), what is drawn of them only near (within: the floor, the hanging) and, for a kind no one enters, why (shut); its doors on the street side, where one sits or lies, its window parts where its light shows at night (F53, windows: CityWindows) and its glows (F55, glows: a lived-in house's light through its kelp sides, a hut's smoke hole), and the house's seeded variety. Unity's kit draws what it lists; the recipe knows nothing of Unity.
+// A building or a piece of furniture as a building kit recipe (C31, D18): the parts it is made of, each as plain shapes with their looks, in a plot's frame (x along the street from the plot's left corner, z back from the street, y up from the ground); the whole thing near, a block with its roof's shape and wall's colour for the middle distance, and for an open building its inside (floor, inner walls, what stands in it); its door leaves (C62, KitLeaf: each settled on its jamb the first time they are asked for), its rooms (C59: the floor a person stands on inside, walled or open, each reached from a door by its threshold), what is drawn of them only near (within: the floor, the hanging) and, for a kind no one enters, why (shut); its doors on the street side, where one sits or lies, its window parts where its light shows at night (F53, windows: CityWindows) and its glows (F55, glows: a lived-in house's light through its kelp sides, a hut's smoke hole), and the house's seeded variety. Unity's kit draws what it lists; the recipe knows nothing of Unity. A recipe may say its own plain shapes (Plain: a boarded wall as one box, a window as two) and mark the solids they stand for (Fine to FineTo), which the plain level then leaves out.
 public readonly struct KitDoor
 {
     public readonly Vector3 at;
@@ -149,7 +149,9 @@ public sealed class KitRecipe
     public bool Rides => waterline >= 0f;
     public readonly List<KitPart> parts = new();
     public readonly List<string> partLooks = new();
-    public readonly List<KitSolid> near = new(), block = new(), inside = new(), within = new(), windows = new(), glows = new();
+    public readonly List<KitSolid> near = new(), block = new(), inside = new(), within = new(), windows = new(), glows = new(), plain = new();
+    readonly List<(int from, int to)> fine = new();
+    int fineFrom, fineDeep;
     public readonly List<GabledThatch.Laid> thatches = new();
     public readonly List<KitRoom> rooms = new(), thresholds = new();
     readonly List<KitLeaf> leaves = new();
@@ -248,6 +250,36 @@ public sealed class KitRecipe
     public void Box(string look, Vector3 lo, Vector3 hi, int tris = 0, float course = 0f) =>
         Add(SolidShape.Box, look, (lo + hi) * 0.5f, hi - lo, Quaternion.identity, tris, course);
 
+    public void Fine()
+    {
+        if (fineDeep++ == 0) fineFrom = near.Count;
+    }
+
+    public void FineTo()
+    {
+        if (--fineDeep == 0 && near.Count > fineFrom) fine.Add((fineFrom, near.Count));
+    }
+
+    public bool FineIn(int solid)
+    {
+        int lo = 0, hi = fine.Count - 1;
+        while (lo <= hi)
+        {
+            int mid = (lo + hi) / 2;
+            if (solid < fine[mid].from) hi = mid - 1;
+            else if (solid >= fine[mid].to) lo = mid + 1;
+            else return true;
+        }
+        return false;
+    }
+
+    public void Plain(SolidShape shape, string look, Vector3 at, Vector3 size, Quaternion turn)
+    {
+        if (into == near) plain.Add(new KitSolid(shape, look, -1, at, size, turn, KitCost.Of(shape), 0f, BoneForm.Plain));
+    }
+
+    public void PlainBox(string look, Vector3 lo, Vector3 hi) => Plain(SolidShape.Box, look, (lo + hi) * 0.5f, hi - lo, Quaternion.identity);
+
     public void Block(SolidShape shape, string look, Vector3 lo, Vector3 hi, float turnY = 0f) =>
         block.Add(new KitSolid(shape, look, -1, (lo + hi) * 0.5f, Turned(hi - lo, turnY), Quaternion.Euler(0f, turnY, 0f), KitCost.Block(shape)));
 
@@ -293,6 +325,8 @@ public sealed class KitRecipe
         r.doorways = doorways;
         r.shut = shut;
         foreach (var s in block) r.block.Add(s.Looked(look(s.look)));
+        foreach (var s in plain) r.plain.Add(s.Looked(look(s.look)));
+        r.fine.AddRange(fine);
         r.windows.AddRange(windows);
         r.glows.AddRange(glows);
         r.doors.AddRange(doors);
