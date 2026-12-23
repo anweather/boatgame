@@ -16,6 +16,7 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Vector2Int.cs"          Module="world" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Vector3.cs"             Module="world" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)UnityMath/Vector4.cs"             Module="world" />
+    <GameModuleFile Include="$(Game)World/AboardKept.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/AllLooks.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/AllNew.cs"                                      Module="world" />
     <GameModuleFile Include="$(Game)World/BoatPace.cs"                                    Module="world" />
@@ -288,11 +289,13 @@
     <GameModuleFile Include="$(Game)Goals/Untold.cs"                                      Module="goals" />
     <GameModuleFile Include="$(Game)Goals/VillageWorks.cs"                                Module="goals" />
     <GameModuleFile Include="$(Game)Goals/YardOffers.cs"                                  Module="goals" />
+    <GameModuleFile Include="$(Game)People/ActsAboard.cs"                                 Module="people" />
     <GameModuleFile Include="$(Game)People/BodySays.cs"                                   Module="people" />
     <GameModuleFile Include="$(Game)People/CrowdBake.cs"                                  Module="people" />
     <GameModuleFile Include="$(Game)People/CrowdCost.cs"                                  Module="people" />
     <GameModuleFile Include="$(Game)People/CrowdDrawn.cs"                                 Module="people" />
     <GameModuleFile Include="$(Game)People/CrowdMesh.cs"                                  Module="people" />
+    <GameModuleFile Include="$(Game)People/HandsAboard.cs"                                Module="people" />
     <GameModuleFile Include="$(Game)People/LiveBody.cs"                                   Module="people" />
     <GameModuleFile Include="$(Game)People/LivePause.cs"                                  Module="people" />
     <GameModuleFile Include="$(Game)People/MovePlayer.cs"                                 Module="people" />
@@ -1298,8 +1301,16 @@
     <GameModuleFile Include="$(Game)Meteor/RingRise.cs"                                   Module="meteor" />
     <GameModuleFile Include="$(Game)Meteor/StormsInPlay.cs"                               Module="meteor" />
     <GameModuleFile Include="$(Game)Meteor/StrikePatches.cs"                              Module="meteor" />
+    <GameModuleFile Include="$(Game)City/Game/AboardAlive.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/AboardCost.cs"                              Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/AshoreWay.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/CapCast.cs"                                 Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/CarryPlan.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/CityIndoors.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/CrossingSong.cs"                            Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/DeckFelt.cs"                                Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/DeckSway.cs"                                Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/DeckWays.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/FireSung.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/GuestThings.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeCast.cs"                                Module="city" />
@@ -1319,6 +1330,7 @@
     <GameModuleFile Include="$(Game)City/Game/NearIsleMade.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NearVillageAlive.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/NewHomeAlive.cs"                            Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/PeopleCarried.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/SingersAlive.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/SongWay.cs"                                 Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TalkHum.cs"                                 Module="city" />

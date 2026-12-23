@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using System.Reflection;
 using System.Security.Cryptography;
@@ -217,6 +218,7 @@ public class SaveGameTests
         if (version >= 39) n.Add("asks", AsksSaid);
         if (version >= 40) n.Add("song", TheSong);
         if (version >= 41) n.Add("newHome", TheNewHome);
+        if (version >= 42) n.Add("carried", TheCarried);
         return Text(n);
     }
 
@@ -371,6 +373,7 @@ public class SaveGameTests
         if (version >= 39) e.asks = AsksSaid;
         if (version >= 40) e.song = TheSong;
         if (version >= 41) e.newHome = TheNewHome;
+        if (version >= 42) e.carried = TheCarried;
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
@@ -445,6 +448,8 @@ public class SaveGameTests
 
     const string TheNewHome = "rising1;0;-1;5000:-1;6200.25:4,7400:1";
 
+
+    const string TheCarried = "aboard1;0,0,2,2,2,1:100.25:160.5,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0;0,0,77.25,1,9;1,0,1234.5;42000,300,50.5;-1,41000.5,20,1,0";
     const string TheSong = "song1;2 3@17;;-1;0;0;4;1";
 
     [Test]
@@ -456,7 +461,9 @@ public class SaveGameTests
         string none = Json.Write(new SaveGame { world = 5.0 }), plain = SaveGame.WithNoSong(none);
         StringAssert.DoesNotContain("song", plain);
         StringAssert.DoesNotContain("newHome", plain);
-        Assert.AreEqual(none.Length, plain.Length + System.Text.RegularExpressions.Regex.Matches(none, ",\\s*\"(song|newHome)\":\\s*\"\"").Cast<System.Text.RegularExpressions.Match>().Sum(m => m.Length));
+        StringAssert.DoesNotContain("carried", plain);
+        Assert.AreEqual(TheCarried, SaveGame.Parse(SaveGame.WithNoSong(Json.Write(new SaveGame { world = 5.0, carried = TheCarried })), Json, out _).carried);
+        Assert.AreEqual(none.Length, plain.Length + System.Text.RegularExpressions.Regex.Matches(none, ",\\s*\"(song|newHome|carried)\":\\s*\"\"").Cast<System.Text.RegularExpressions.Match>().Sum(m => m.Length));
         Assert.AreEqual("", SaveGame.Parse(plain, Json, out _).song, "an older save's crew has heard nothing");
         Assert.AreEqual(none, Json.Write(SaveGame.Parse(plain, Json, out _)));
     }

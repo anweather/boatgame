@@ -224,6 +224,16 @@ public sealed class PersonActing
                 Lean(p, 0.18f + lean + breath, head - 0.1f);
                 for (int s = 0; s < 2; s++) p.Leg(s, new Vector3(Side(s) * 0.1f * k, 0.075f * k, -0.24f * k), new Vector3(Side(s) * 0.12f, -0.35f, 1f), PersonTurns.About(Vector3.right, 2.72f));
                 break;
+            case Posture.Curled:
+                HipsTo(p, 0f, 0f);
+                Lean(p, 0.55f + 0.6f * breath, head + 0.25f);
+                for (int s = 0; s < 2; s++) p.Leg(s, new Vector3(Side(s) * 0.085f * k, (s == 0 ? -0.36f : -0.3f) * k, (s == 0 ? 0.1f : 0.02f) * k), new Vector3(0f, 0.35f, 1f), PersonTurns.About(Vector3.right, 0.9f));
+                break;
+            case Posture.Back:
+                HipsTo(p, 0f, 0f);
+                Lean(p, 0.2f + breath, head - 0.05f);
+                for (int s = 0; s < 2; s++) p.Leg(s, new Vector3(Side(s) * 0.27f * k, -0.4f * k, 0.24f * k), new Vector3(Side(s) * 0.6f, 0.4f, 1f), PersonTurns.About(Vector3.right, 0.5f));
+                break;
         }
     }
 

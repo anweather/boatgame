@@ -105,7 +105,7 @@ public sealed class VillagerShown
     public void Step(LiveNow now, float t, float dt, Vector3 player, bool hat, float? voice = null)
     {
         if (!live.Step(now, t, dt, player, voice)) return;
-        body.transform.SetPositionAndRotation(live.Now.at, Quaternion.Euler(0f, live.Now.turn, 0f));
+        body.transform.SetPositionAndRotation(live.Now.at, live.Now.Turned);
         for (int b = 0; b < bones.Length; b++)
         {
             bones[b].localPosition = live.pose.at[b];

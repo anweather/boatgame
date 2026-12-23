@@ -65,3 +65,22 @@ they brought; `SongWay` their words of the way. With the switch off none of it i
   `NewHomeShown`; on the island's drawn ground with no earth moved: `MadeIslands/NewHomeLaid`.
 - **Who lives there:** `NewHomeAlive` (a day from the deeds and the clock), `NewHomePeople`. `NewHomeKept.Where` is where the village is now, for what follows home.
 - **Prove a change:** `core/Tests.Integration.Islands/NewHomeRisesTests`; seen by `new-village:door:<day>@<hour>` on the kit bench; `docs/design/studies/new-home-rises/`.
+
+## Everybody aboard (behind `-everybody-aboard`, off; with `-people` and the made village)
+
+The village's twenty-four carried to the new home in the ship (#1627, #1631). `docs/design/studies/everybody-aboard/README.md` says what
+it is, shows it and says what is not proved.
+
+- **The plan:** `CarryPlan` (who sits where by day, by night and below, in her frame; what each saves; what it weighs), `DeckWays`
+  (the ways between, by the player's own walking, round `Lumber`), `AshoreWay` (the beach, the pier, where a ship can land them).
+  Move something that lies on her decks in `Boats/ShipMade*.cs` and `CarryPlanTests` says who now sits in it.
+- **What is told:** `PeopleCarried`, one text, saved (`SaveGame.carried`, `World/AboardKept`) and sent (`Shared.Send.AboardText`). One machine decides
+  (`AboardInPlay`: raised hands, the gangway, `DeckFelt` for the sea, the land about her); every machine makes the same people of it
+  (`AboardAlive`, `CrossingSong`), and `AboardShown` draws them with `VillagePeople`'s own bodies.
+- **A gate** is the moment somebody is at the gangway's foot (or over her side), given when their household is asked, two never the same: change a pace and the
+  gates stay apart, but `UpTheGangway` must not be so long that `GangwayApart` puts two on one plank step.
+- **How they lean:** `DeckSway`, each machine's own from the ship's turning; only how each body tips differs between machines, never where they are.
+- **While it is begun** the village at home is not drawn (`VillagePeople.Elsewhere`).
+- **Acts** of the crossing are `People/ActsAboard`, `HandsAboard`, kept out of `PersonActs.All` so a village bakes none of them; this one bakes only `AboardCost.Acts()`.
+- **Tests:** `CarryPlanTests`, `CarryingTests`, `ShipWithEverybodyTests` (its sailing long), `core/Tests.Integration.Islands`. **Pictures and films without
+  Unity:** a ship's key with the word `aboard` and a moment (`tools/kit-bench/Meshes/AboardScene.cs`); `node docs/design/studies/everybody-aboard/film.mjs <folder> [name]`.

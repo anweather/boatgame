@@ -23,6 +23,8 @@ public sealed class NewHomePeople : VillagePeople
 
     protected override bool Shares => true;
 
+    protected override bool Away => false;
+
     protected override int Stamp
     {
         get

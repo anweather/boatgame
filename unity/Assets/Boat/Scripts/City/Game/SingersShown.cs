@@ -54,6 +54,8 @@ public sealed class SingersShown : VillagePeople
 
     protected override bool Talks => false;
 
+    protected override bool Away => false;
+
     protected override LiveVillage Living(int world, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names) =>
         Made(HomeVillageAlive.Of(IslandPlan.Home(world), people, frames, day, sky, names), world, people, frames, day, sky);
 

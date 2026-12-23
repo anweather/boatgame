@@ -12,6 +12,8 @@ public sealed class NearPeople : VillagePeople
     float nextBoats;
     bool met;
 
+    protected override bool Away => false;
+
     protected override bool Wanted => plan != null;
 
     protected override bool Talks => false;

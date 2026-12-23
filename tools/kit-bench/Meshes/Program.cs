@@ -71,9 +71,10 @@ public static class Program
         return PlaceList.Find(key);
     }
 
-    static int Shipped(string folder, string key, Vector3 eye, Vector3 at)
+    static int Shipped(string folder, string key, Vector3 eye, Vector3 at, float hour, float[] seconds)
     {
-        var ship = new ShipScene(key, eye);
+        var ship = new ShipScene(key, eye, hour, seconds);
+        (eye, at) = (ship.Rides(eye), ship.Rides(at));
         float[] A(Vector3 p) => new[] { p.x, p.y, p.z };
         Directory.CreateDirectory(folder);
         Write(folder, ship.Built.Select((m, i) => new Thing { what = $"part {i}", mesh = m, door = "" }).ToList(), ship, new
@@ -88,7 +89,7 @@ public static class Program
     static int Scened(string folder, string key, string[] said)
     {
         var set = said.Where(v => v.Contains('=')).Select(v => v.Split('=', 2)).ToLookup(v => v[0], v => v[1]);
-        if (ShipScene.Has(key)) return Shipped(folder, key, Point(set["eye"].First()), Point(set["at"].First()));
+        if (ShipScene.Has(key)) return Shipped(folder, key, Point(set["eye"].First()), Point(set["at"].First()), set["hour"].FirstOrDefault() is { } clock ? Number(clock) : 12f, set["film"].FirstOrDefault()?.Split(',').Select(Number).ToArray() is { } many ? Enumerable.Range(0, (int)many[0]).Select(i => many[2] + i / many[1]).ToArray() : new[] { set["time"].FirstOrDefault() is { } when ? Number(when) : 0f });
         var newVillage = key.StartsWith(NewVillageScene.Prefix) ? NewVillageScene.Of(key) : null;
         if (newVillage == null && Handed(key) == null)
         {

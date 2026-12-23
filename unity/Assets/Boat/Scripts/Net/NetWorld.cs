@@ -114,6 +114,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void ChartText(string text) => ChartTextRpc(text);
     public void SongText(string text) => SongTextRpc(text);
     public void NewHomeText(string text) => NewHomeTextRpc(text);
+    public void AboardText(string text) => AboardTextRpc(text);
     public void Patches(byte[] message) => PatchesRpc(message);
     public void PatchesAsk() => PatchesAskRpc();
     public void PatchDeed(int deed, Vector3 local, float reach) => PatchDeedRpc(deed, local, reach);
@@ -238,6 +239,9 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     [Rpc(SendTo.NotServer)]
     public void NewHomeTextRpc(string text) => NewHomeKept.Told?.Invoke(text);
+
+    [Rpc(SendTo.NotServer)]
+    public void AboardTextRpc(string text) => AboardKept.Told?.Invoke(text);
 
     [Rpc(SendTo.NotServer)]
     public void ChartTextRpc(string text)

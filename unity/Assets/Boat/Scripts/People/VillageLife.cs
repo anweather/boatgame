@@ -59,6 +59,12 @@ public struct LiveNow
     public PersonAct act, was;
     public Vector3? looks;
     public LiveStay stay;
+    public Quaternion tipped;
+    public Vector2 bends;
+
+    public readonly bool Tipped => tipped.x != 0f || tipped.y != 0f || tipped.z != 0f || tipped.w != 0f;
+
+    public readonly Quaternion Turned => Tipped ? tipped : Quaternion.Euler(0f, turn, 0f);
 }
 
 public sealed class VillageLife

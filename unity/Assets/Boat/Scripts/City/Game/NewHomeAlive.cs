@@ -202,7 +202,7 @@ public sealed class NewHomeAlive : LiveVillage
         int hut = HomeCast.All[who].hut, n = 0;
         for (int i = 0; i < who; i++) n += HomeCast.All[i].hut == hut ? 1 : 0;
         var mat = mats[hut][n];
-        return new LivePost { at = Put(mat.at, plan.Ground(mat.at) + 0.05f), heading = HomeVillageSite.Compass(mat.facing), posture = Posture.Lying, steady = 1f, acts = new[] { Child(who) || who % 3 == 0 ? "asleep on the side" : "asleep" }, place = "mat " + who, speaks = false, roofed = true };
+        return new LivePost { at = Put(mat.at, plan.Ground(mat.at) + 0.05f), heading = HomeVillageSite.Compass(mat.facing), posture = Posture.Lying, steady = 1f, acts = new[] { Child(who) || who % 3 == 0 ? "asleep on the side" : "asleep on the back" }, place = "mat " + who, speaks = false, roofed = true };
     }
 
     bool Open(Vector2 a, Vector2 b)
