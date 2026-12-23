@@ -367,8 +367,10 @@ public partial class Islands : MonoBehaviour
         foreach (var b in built.Values)
         {
             if (b.root == null || b.raising == null) continue;
+            if (!FrameShare.Now.Begin("Islands.GoOnRaising", GameClock.Frame, GameClock.WorkerSeconds)) return;
             b.raising.MoveNext();
             if (b.raising == null) RaisingDone(b, false);
+            FrameShare.Now.End(GameClock.WorkerSeconds);
             return;
         }
     }

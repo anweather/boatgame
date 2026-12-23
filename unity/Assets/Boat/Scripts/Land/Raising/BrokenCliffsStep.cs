@@ -60,6 +60,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     public override void Begin(Islands islands)
     {
         if (!On && !DoorRockSwitch.On(CommandLine.Given)) return;
+        FrameShare.Now.Join("BrokenCliffsStep.Work");
         if (islands.brokenCliff == null && Shader.Find(Islands.BrokenCliffShader) is { } shader) islands.brokenCliff = new Material(shader) { name = Islands.BrokenCliffShader, hideFlags = HideFlags.DontSave, enableInstancing = true };
     }
 
@@ -361,6 +362,13 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         }
         var job = g.stream.Next();
         if (job.work == CliffWork.Nothing) return;
+        if (!FrameShare.Now.Begin("BrokenCliffsStep.Work", GameClock.Frame, GameClock.WorkerSeconds)) return;
+        Did(island, g, job);
+        FrameShare.Now.End(GameClock.WorkerSeconds);
+    }
+
+    static void Did(RaisedIsland island, Made g, CliffJob job)
+    {
         if (!Does(island, g, job)) return;
         g.stream.Did(job, g.on, g.off, GameClock.RealFrameTime);
         if (job.work == CliffWork.Show)

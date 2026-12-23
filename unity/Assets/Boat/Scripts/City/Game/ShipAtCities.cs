@@ -89,11 +89,13 @@ public class ShipAtCities : MonoBehaviour
             if (done.IsFaulted) Debug.LogException(done.Exception);
             else foreach (var k in done.Result) laying.Enqueue(k);
         }
-        for (int n = 0; n < SkinsAFrame && slip != null && laying.Count > 0; n++)
+        if (slip == null || laying.Count == 0 || !FrameShare.Now.Begin("ShipAtCities.Lay", GameClock.Frame, GameClock.WorkerSeconds)) return;
+        for (int n = 0; n < SkinsAFrame && laying.Count > 0 && FrameShare.Now.Left(GameClock.WorkerSeconds); n++)
         {
             var (name, skin) = laying.Dequeue();
             KitDrawn.Skin(slip, name, skin, false);
         }
+        FrameShare.Now.End(GameClock.WorkerSeconds);
     }
 
     static List<(string, KitMesh.Skin)> Made(ShipDress dress)

@@ -52,6 +52,7 @@ public sealed class ShipMadeShown
         this.story = story;
         lamps = new ShipLampsShown(boat);
         story.Changed += Again;
+        FrameShare.Now.Join("ShipMadeShown.Make");
     }
 
     public void Again() => wanted = true;
@@ -102,9 +103,10 @@ public sealed class ShipMadeShown
             catch (System.AggregateException e) { Debug.LogException(e); }
             part = skin = 0;
         }
-        if (laying == null) return;
-        for (int n = 0; part < laying.laid.parts.Count && (atOnce || n < SkinsAFrame); n++) Skin();
+        if (laying == null || !atOnce && !FrameShare.Now.Begin("ShipMadeShown.Make", GameClock.Frame, GameClock.WorkerSeconds)) return;
+        for (int n = 0; part < laying.laid.parts.Count && (atOnce || n < SkinsAFrame && FrameShare.Now.Left(GameClock.WorkerSeconds)); n++) Skin();
         if (part >= laying.laid.parts.Count) Swap();
+        FrameShare.Now.End(GameClock.WorkerSeconds);
     }
 
     void Skin()
