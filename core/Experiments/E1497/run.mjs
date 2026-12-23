@@ -1,4 +1,4 @@
-// Experiment #1497: runs each long test class alone, the island cache emptied first, with the runtime's method-load events on (EventPipe), and keeps the repository files whose methods ran (E1497's reader, through each assembly's PDB), a JSON file a class.
+// Experiment #1497: runs each long test class alone (or `Sub=Picked` a subclass the picker knows by its parent's name), the island cache emptied first, with the runtime's method-load events on (EventPipe), and keeps the repository files whose methods ran (E1497's reader, through each assembly's PDB), a JSON file a class.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -17,7 +17,9 @@ const traced = { DOTNET_EnableEventPipe: '1', DOTNET_EventPipeConfig: 'Microsoft
 
 const only = process.argv.slice(2);
 const ctx = load(root);
-const classes = longClasses(ctx, layout(ctx)).filter((x) => !only.length || only.includes(x.c)).sort((a, b) => rank(a.p) - rank(b.p) || a.c.localeCompare(b.c));
+const all = longClasses(ctx, layout(ctx));
+const under = only.filter((a) => a.includes('=')).map((a) => a.split('=')).map(([c, as]) => ({ ...all.find((x) => x.c === as), c, pickedAs: as }));
+const classes = under.length ? under : all.filter((x) => !only.length || only.includes(x.c)).sort((a, b) => rank(a.p) - rank(b.p) || a.c.localeCompare(b.c));
 mkdirSync(out, { recursive: true });
 for (const x of classes) {
   const kept = path.join(out, `${x.c}.json`);
@@ -35,7 +37,7 @@ for (const x of classes) {
   const read = spawnSync('dotnet', [reader, root, methods, ...traces], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 });
   if (read.status !== 0) console.log(read.stdout, read.stderr);
   const files = existsSync(methods) ? JSON.parse(readFileSync(methods, 'utf8')) : {};
-  writeFileSync(kept, JSON.stringify({ class: x.c, project: x.p, file: x.file, seconds, exit: r.status, results, files }, null, 1) + '\n');
+  writeFileSync(kept, JSON.stringify({ class: x.c, ...(x.pickedAs ? { pickedAs: x.pickedAs } : {}), project: x.p, file: x.file, seconds, exit: r.status, results, files }, null, 1) + '\n');
   console.log(`${x.c}: ${seconds} s, exit ${r.status}, ${JSON.stringify(results)}, ${Object.keys(files).length} files ran`);
 }
 console.log(`kept ${readdirSync(out).length} of ${classes.length}`);

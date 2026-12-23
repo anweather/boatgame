@@ -34,6 +34,9 @@ function pickOf(changed) {
 const picksClass = (pk, c, p) => pk.all || pk.whole.has(p) || pk.classes.has(c);
 
 const runs = readdirSync(path.join(folder, 'runs')).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(path.join(folder, 'runs', f), 'utf8'))).map((r) => ({ ...r, methods: r.files, files: Object.keys(r.files) })).sort((a, b) => a.class.localeCompare(b.class));
+const empty = runs.filter((r) => !r.results);
+runs.splice(0, runs.length, ...runs.filter((r) => r.results));
+const pickedAs = (r) => r.pickedAs ?? r.class;
 const isFiller = (f) => /RuntimeInitializeOnLoadMethod/.test(read(f) ?? '');
 const kind = (f) => f.startsWith('core/UnityMath/') ? 'a stand-in for Unity' : isFiller(f) ? 'a start-up filler' : 'used';
 const gameFiles = [...ctx.s.units].filter(([, u]) => u.game).map(([f]) => f);
@@ -47,12 +50,12 @@ for (const r of runs) {
   for (const f of ran) {
     if (f === r.file || !ctx.s.units.has(f) && !existsSync(path.join(root, f))) continue;
     const pk = pickOf([f]);
-    if (!pk.classes.has(r.class)) (picksClass(pk, r.class, r.project) ? wholeOnly : misses).push(f);
+    if (!pk.classes.has(pickedAs(r))) (picksClass(pk, pickedAs(r), r.project) ? wholeOnly : misses).push(f);
     if (!passRecord.has(f)) recordMisses.push(f);
-    if (isGame(f) && !namedBy(named, [f]).some((x) => x.c === r.class)) namedMisses.push(f);
+    if (isGame(f) && !namedBy(named, [f]).some((x) => x.c === pickedAs(r))) namedMisses.push(f);
   }
-  const overPicks = gameFiles.filter((g) => !ran.has(g) && pickOf([g]).classes.has(r.class));
-  const pickedGame = gameFiles.filter((g) => pickOf([g]).classes.has(r.class));
+  const overPicks = gameFiles.filter((g) => !ran.has(g) && pickOf([g]).classes.has(pickedAs(r)));
+  const pickedGame = gameFiles.filter((g) => pickOf([g]).classes.has(pickedAs(r)));
   rows.push({ class: r.class, project: r.project, seconds: r.seconds, results: r.results, ranGame: [...ran].filter(isGame).length, ranOther: [...ran].filter((f) => !isGame(f)).length, pickedGame: pickedGame.length, misses, wholeOnly, recordMisses, namedMisses: namedMisses.length, overPicks });
 }
 
@@ -68,7 +71,7 @@ for (const [sha, day] of merges) {
   if (pk.all) { month.all++; month.perMerge.push({ sha: sha.slice(0, 9), day, all: true }); continue; }
   let over = 0, missed = [];
   for (const r of runs) {
-    const picked = picksClass(pk, r.class, r.project);
+    const picked = picksClass(pk, pickedAs(r), r.project);
     const needed = changed.some((f) => ranOf.get(r.class).has(f) || f === r.file) || pk.whole.has(r.project) || (picked && changed.some((f) => !isCode(f)));
     if (picked) month.picked++;
     if (needed) month.needed++;
@@ -89,7 +92,8 @@ const grouped = (list) => Object.entries(Object.groupBy(list, (m) => m.f)).sort(
 const out = [];
 out.push(`${runs.length} long classes measured; ${merges.length} first-parent commits on develop since ${since}.`, '');
 out.push('| class | project | s | tests passed/failed/skipped | game files run | game files the picker gives it | misses | over-picks | pass record misses |', '|---|---|---|---|---|---|---|---|---|');
-for (const x of rows) out.push(`| ${x.class} | ${x.project.split('/')[1]} | ${x.seconds} | ${x.results ? `${x.results.passed}/${x.results.failed}/${x.results.skipped}` : 'none ran'} | ${x.ranGame} | ${x.pickedGame} | ${x.misses.length} | ${x.overPicks.length} | ${x.recordMisses.length} |`);
+for (const x of rows) out.push(`| ${x.class}${byRun.get(x.class).pickedAs ? ` (picked as ${byRun.get(x.class).pickedAs})` : ''} | ${x.project.split('/')[1]} | ${x.seconds} | ${x.results ? `${x.results.passed}/${x.results.failed}/${x.results.skipped}` : 'none ran'} | ${x.ranGame} | ${x.pickedGame} | ${x.misses.length} | ${x.overPicks.length} | ${x.recordMisses.length} |`);
+if (empty.length) out.push('', `## Picked by a name that runs no long test (${empty.length})`, '', ...empty.map((r) => `- ${r.class} (\`${r.file}\`): the picker's filter \`class == ${r.class}\` runs no test; the file's long tests are in a subclass`));
 const missList = rows.flatMap((x) => x.misses.map((f) => ({ f, c: x.class, n: byRun.get(x.class).methods[f] })));
 out.push('', `## Misses: a file the class runs whose change alone would not pick it (${missList.length})`, '');
 const stand = missList.filter((m) => kind(m.f) === 'a stand-in for Unity');
