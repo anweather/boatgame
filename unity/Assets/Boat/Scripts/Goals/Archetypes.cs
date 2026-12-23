@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// The kinds of ask (D25): each makes one ask from the asker's place, the day and a slot (all from the seed, D2) and what it may know of the world (IAskWorld): gather (on its own shore, K29), fetch, carry, ferry, find, chart, catch, raise, hunt, race, supply, sound, weather. A new kind is a new class here and a row in All; an archetype that finds nothing to ask (no wreck near, no fish) gives null and the board tries the next.
+// The kinds of ask (D25): each makes one ask from the asker's place, the day and a slot (all from the seed, D2) and what it may know of the world (IAskWorld): gather (on its own shore, K29), fetch, carry, ferry, find, chart, catch, raise, hunt, race, supply, sound, weather. A new kind is a new class here and a row in All; one that nothing in the game does yet, or that needs a better boat, has a row in Waits until it can be done (#1641); an archetype that finds nothing to ask (no wreck near, no fish) gives null and the board tries the next.
 public interface IAskWorld
 {
     IReadOnlyList<int> Near(int place, int most);
@@ -19,9 +19,11 @@ public readonly struct AskSeed
     public readonly int worldSeed, place, day, slot, most;
     public readonly AskPace pace;
     public readonly float withinKm;
+    readonly System.Func<string, int> stock;
 
-    public AskSeed(int worldSeed, int place, int day, int slot, AskPace pace = null, float withinKm = float.PositiveInfinity, int most = int.MaxValue)
+    public AskSeed(int worldSeed, int place, int day, int slot, AskPace pace = null, float withinKm = float.PositiveInfinity, int most = int.MaxValue, System.Func<string, int> stock = null)
     {
+        this.stock = stock;
         this.most = most;
         this.withinKm = withinKm;
         this.worldSeed = worldSeed;
@@ -31,7 +33,11 @@ public readonly struct AskSeed
         this.pace = pace ?? AskPace.Default;
     }
 
-    public AskSeed AtMost(int count) => new(worldSeed, place, day, slot, pace, withinKm, count);
+    public AskSeed AtMost(int count) => new(worldSeed, place, day, slot, pace, withinKm, count, stock);
+
+    public int Stock(string good) => stock == null ? 0 : stock(good);
+
+    public bool Lacks(string good) => Stock(good) <= Trader.LeavesStock;
 
     public int Count(int drawn) => System.Math.Max(1, System.Math.Min(most, drawn));
 
@@ -76,6 +82,16 @@ public abstract class Archetype
         new FetchAsk(), new CarryAsk(), new FerryAsk(), new FindAsk(), new ChartAsk(), new CatchAsk(), new RaiseAsk(), new HuntAsk(), new RaceAsk(), new SupplyAsk(), new SoundAsk(), new StormAsk(),
     };
 
+    public static readonly Dictionary<string, AskBoat?> Waits = new()
+    {
+        ["raise"] = null,
+        ["hunt"] = null,
+        ["sound"] = AskBoat.Canoe,
+        ["weather"] = AskBoat.Ship,
+    };
+
+    public bool DoneBy(AskBoat boat) => !Waits.TryGetValue(Id, out var least) || least != null && boat >= least;
+
     public static readonly Archetype[] Near =
     {
         new GatherAsk(), new CatchAsk(), new FetchAsk(), new CarryAsk(),
@@ -89,10 +105,11 @@ public sealed class FetchAsk : Archetype
 
     public override Ask Make(AskSeed s, IAskWorld w)
     {
-        int from = Elsewhere(s, w, 1, p => w.GoodsOf(p).Length > 0);
+        int from = Elsewhere(s, w, 1, p => System.Array.Exists(w.GoodsOf(p), s.Lacks));
         if (from < 0) return null;
-        string good = s.Pick(w.GoodsOf(from), 2);
+        string good = s.Pick(System.Array.FindAll(w.GoodsOf(from), s.Lacks), 2);
         int n = s.Count(3 + (int)(s.U(3) * 8f));
+        if (n <= s.Stock(good)) return null;
         var a = New(s, $"Bring me {n} {good}.", Goods.Value(good) * n * 3 / 2 + Trip(s, w, s.place, from));
         a.steps.Add(S(DeedKind.Gave, good, s.place, n));
         return a;
@@ -253,7 +270,7 @@ public sealed class RaceAsk : Archetype
         var a = New(s, "My boat is faster than yours. To there and back before mine.", Trip(s, w, s.place, to) * 2);
         a.steps.Add(S(DeedKind.Reached, AskStep.AnyThing, to, 1));
         a.steps.Add(S(DeedKind.Reached, AskStep.AnyThing, s.place, 1));
-        a.until = s.Start + 2.0 * s.pace.Seconds(km) * s.pace.raceTimes;
+        a.lasts = 2.0 * s.pace.Seconds(km) * s.pace.raceTimes;
         return a;
     }
 }

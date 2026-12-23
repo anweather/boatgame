@@ -26,6 +26,7 @@ public static class Program
         if (what == "above") return AboveTool.Run(args);
         if (what == "rows") return RowsTool.Run(args);
         if (what == "mainstreet") return MainStreetTool.Run(args);
+        if (what == "sights") return SightsTool.Run(args);
         if (what == "quarters") return QuartersTool.Run(args);
         if (what == "meets") return MeetsTool.Run(args);
         if (what == "level") return LevelTool.Run(args);
@@ -62,6 +63,7 @@ public static class Program
         if (what == "forest-cliffs") return ForestCliffsTool.Run(args);
         if (what == "forest-rock") return ForestRockTool.Run(args);
         if (what == "cave") return CaveTool.Run(args);
+        if (what == "fjord-town") return FjordTownTool.Run(args);
         if (what == "village-coastal") return CoastalVillageTool.Run(args);
         if (what == "village-field") return FieldVillageTool.Run(args);
         if (what == "village-forest") return ForestVillageTool.Run(args);
@@ -75,9 +77,13 @@ public static class Program
         if (what == "home-board") return HomeBoardTool.Run(args);
         if (what == "village-ways") return VillageWaysTool.Run(args);
         if (what == "village-laid") return VillageLaidTool.Run(args);
+        if (what == "new-home") return NewHomeTool.Run(args);
+        if (what == "new-village") return NewVillageTool.Run(args);
+        if (what == "home-ruin") return HomeRuinTool.Run(args);
         if (what == "flora") return FloraTool.Run(args);
         if (what == "home-island") return HomeIslandTool.Run(args);
         if (what == "home-places") return HomePlacesTool.Run(args);
+        if (what == "legend") return LegendTool.Run(args);
         if (what == "citytable")
         {
             var chosen = args.Length > 1 ? args.Skip(1).ToArray() : new[] { "1:1", "1:2", "1:3", "1:4", "1:5", "6:chalk", "9:grid", "13:bone", "5:stilt", "4:caps" };
@@ -633,7 +639,7 @@ public static class Program
         {
             Console.WriteLine($"Day {day} at home:");
             foreach (var a in AskBoard.For(seed, home, day, sea))
-                Console.WriteLine($"  [{a.archetype}] \"{a.words}\" {string.Join(", then ", a.steps.Select(s => $"{s.kind} {(s.what == AskStep.AnyThing ? "" : s.what + " ")}x{s.need}{(s.where >= 0 ? " at " + sea.Name(s.where) : "")}"))}{(double.IsInfinity(a.until) ? "" : $", within {(a.until - a.offered) / 60:0} min of play")} -> {a.reward}");
+                Console.WriteLine($"  [{a.archetype}] \"{a.words}\" {string.Join(", then ", a.steps.Select(s => $"{s.kind} {(s.what == AskStep.AnyThing ? "" : s.what + " ")}x{s.need}{(s.where >= 0 ? " at " + sea.Name(s.where) : "")}"))}{(double.IsInfinity(a.DueBy(a.offered)) ? "" : $", within {(a.DueBy(a.offered) - a.offered) / 60:0} min of play")} -> {a.reward}");
         }
     }
 

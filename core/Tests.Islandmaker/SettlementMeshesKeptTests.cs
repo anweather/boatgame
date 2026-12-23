@@ -1,4 +1,4 @@
-// Every test-ground village's and the fishing quarter's drawn kit and scatter kept by a digest taken before their plans became one type (C163): the meshes built from a settlement plan are the meshes built from each village's own plan, vertex for vertex. The quarter's was retaken when its hill ways were worn (#1616).
+// Every test-ground village's and the fishing quarter's drawn kit and scatter kept by a digest taken before their plans became one type (C163): the meshes built from a settlement plan are the meshes built from each village's own plan, vertex for vertex. The quarter's was retaken when its hill ways were worn (#1616). All were retaken when the drawn mesh took fields for the fjord town (#1028); with those left out each gave the digest it had.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -12,13 +12,13 @@ public class SettlementMeshesKeptTests
 {
     static IEnumerable<TestCaseData> Kept()
     {
-        yield return new TestCaseData("fjord-village", "69CB32A61F81F406");
-        yield return new TestCaseData("coastal-village", "B3B139A346BA1113");
-        yield return new TestCaseData("field-village", "0B38397EF7DF2548");
-        yield return new TestCaseData("forest-village", "FDD4AC72C8D42B98");
-        yield return new TestCaseData("mountain-village", "CED60DDAF9382DA1");
-        yield return new TestCaseData("tundra-village", "B65E6648207AACC6");
-        yield return new TestCaseData(FishingQuarter.Key, "9EF9A590B0A97E89");
+        yield return new TestCaseData("fjord-village", "FF5CC1685C1165E7");
+        yield return new TestCaseData("coastal-village", "4EA3A43733F54EBA");
+        yield return new TestCaseData("field-village", "05DF889894EFDC62");
+        yield return new TestCaseData("forest-village", "82D1EE9ED44FDF51");
+        yield return new TestCaseData("mountain-village", "F37E95947A44168D");
+        yield return new TestCaseData("tundra-village", "094E81A2B3870DD3");
+        yield return new TestCaseData(FishingQuarter.Key, "FA81DB4E00C5D6B5");
     }
 
     [TestCaseSource(nameof(Kept)), Category("Long")]

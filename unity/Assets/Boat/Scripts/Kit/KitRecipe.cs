@@ -247,6 +247,8 @@ public sealed class KitRecipe
     List<KitSolid> into;
     int current = -1;
 
+    public static KitRecipe Thing(string city, string type, float frontage, float depth, int seed) => new(city, type, default, true, frontage, depth, seed);
+
     public KitRecipe(string city, string type, BuildingRole role, bool open, float frontage, float depth, int seed, KitVariant variant = default)
     {
         this.city = city;

@@ -23,7 +23,8 @@ How a player reads, remembers and finds the way round this city (the five ingred
 - **Edges:** not yet.
 - **Districts, and what sets each apart:** not yet.
 - **Nodes:** not yet.
-- **Landmarks:** not yet.
+- **Landmarks:** *the brow house* with its watch mast, 15 m (C122): 79 to 86% of the streets of Per, Lori and Marith see it (59
+  to 77% before). Gap: Marith's far flank, 19% of its streets, sees none.
 
 ## Its people and its houses
 

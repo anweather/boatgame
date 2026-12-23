@@ -28,7 +28,8 @@ How a player reads, remembers and finds the way round this city (the five ingred
 - **Edges:** not yet.
 - **Districts, and what sets each apart:** not yet.
 - **Nodes:** not yet.
-- **Landmarks:** not yet.
+- **Landmarks:** *the queen cap*, 15 m up on its stem (C122), seen from 78 to 93% of the streets of Kath, Vidukin and Lolo; a *cap
+  tower* where many streets see no landmark (Lolo's). The giant caps' own stems are not counted in that sight.
 
 ## Houses for its people
 

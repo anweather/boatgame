@@ -169,7 +169,7 @@ public static class Calm
             this.i = i;
             this.j = j;
             this.g = g;
-            this.pace = pace;
+            this.pace = RuiningStorm.Without(pace);
         }
 
         public bool Equals(Key o) => seed == o.seed && i == o.i && j == o.j && g == o.g && hourShift == o.hourShift && pace.Equals(o.pace);
@@ -218,7 +218,7 @@ public static class Calm
             double weather = (from + k * Look) * pace.weatherPace;
             busy[k] = StormNear(seed, site, weather, pace, null, hourShift) > StormFrom;
             if (busy[k] || (k & 1) == 1 && !busy[k - 1]) continue;
-            WeatherCells.Now(seed, weather, pace, site, air, WeatherAhead.Near, hourShift);
+            WeatherCells.Now(seed, weather, RuiningStorm.Without(pace), site, air, WeatherAhead.Near, hourShift);
             air.weatherTime = double.NaN;
             busy[k] = WeatherCells.Unbelted(seed, site, air).magnitude > WindFrom;
         }
@@ -271,7 +271,7 @@ public static class Calm
 
     public static float StormNear(int seed, Vector2 xz, double weather, PaceSettings pace, WeatherCells.Systems storms, float hourShift = 0f)
     {
-        if (storms == null || storms.siteNi <= 0 || double.IsNaN(storms.weatherTime) || storms.weatherTime != weather || storms.hourShift != hourShift)
+        if (storms == null || storms.ruin.on || storms.siteNi <= 0 || double.IsNaN(storms.weatherTime) || storms.weatherTime != weather || storms.hourShift != hourShift)
         {
             storms = scratch ??= new WeatherCells.Systems();
             storms.hourShift = hourShift;

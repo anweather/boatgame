@@ -9,9 +9,15 @@
     <RollForward>Major</RollForward>
     <InvariantGlobalization>true</InvariantGlobalization>
     <Optimize>true</Optimize>
+    <NoWarn>$(NoWarn);CS0436</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../../core/World/World.csproj" />
     <Compile Include="../../sky-bench/Inputs/HeldWeather.cs" Link="HeldWeather.cs" />
+    <Compile Include="../../../core/Experiments/E1280/Mathematics.cs" Link="Mathematics.cs" />
+    <Compile Include="../../../unity/Assets/Boat/Scripts/Sea/ShoreField.cs" Link="Game/ShoreField.cs" />
+    <Compile Include="../../../unity/Assets/Boat/Scripts/Sea/Surf.cs" Link="Game/Surf.cs" />
+    <Compile Include="../../../unity/Assets/Boat/Scripts/Sea/SurfPeriods.cs" Link="Game/SurfPeriods.cs" />
+    <Compile Include="../../../unity/Assets/Boat/Scripts/Look/PalmShape.cs" Link="Game/PalmShape.cs" />
   </ItemGroup>
 </Project>

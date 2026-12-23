@@ -44,6 +44,7 @@ more alike in shape than 0.71 (`KitLikeness`; the bound is 0.8; the likeliest tw
 | burial island | 16 x 16 | a low bank of white shell, 3.9 m to the cairn's post | the sacred ground: six canoe biers on short stilts round a shell cairn on a mound of mud, a shell-banded post at each bier; the mooring post with its shell bell at the landing is its gate |
 | fish landing | 6 x 12 | a jetty 1.2 m up on stilts wading out to a broad head, 4.6 m high | where the catch comes in: a railed jetty from the boardwalk, a nipa shade over the head, a gutting board and baskets, a canoe tied alongside and a mooring post |
 | walkway | 12 x 2 | 2.2 m up on rope between two decks | a sagging plank way on rope over a channel (a street piece) |
+| spoke bell | 5 x 5 | 4.0 x 4.0, 15.4 m high | a frame of four mangrove legs with a great shell bell under a steep nipa hat, the ferry's bell at a spoke's end (C122, proposed); laid where many streets see no landmark |
 
 On seed 5 the plan lays 149 stilt houses, 51 raft huts, 2 stilt stores and one each of the tide temple, the canoe yards,
 the fish landing, the honey store, the inn and four shops: 211 buildings, six open inside. The smokehouse, the bark tannery

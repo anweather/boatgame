@@ -31,7 +31,7 @@ rope bridge, which the plan lays as places and streets.
 |---|---|---|---|
 | cap house (House, 2 floors) | 6 x 6 | front; 5.8 x 5.8, 4.8 high | home: carved flesh walls on a tuff footing under a domed cap, a shelf-fungus balcony on some |
 | root hut (PoorHouse) | 4 x 5 | front; 3.5 x 4.7, 3.9 high | the poor's home in the low roots: low walls of tuff rubble, one shelf-fungus slab of a roof leaning on a cap's root that arches over it |
-| queen cap hall (Great, 3 floors) | 20 x 20 | open; 19.8 x 19.8, 10.5 high | the great building: one vast domed cap on a stem of tuff, glow moss up its walls |
+| queen cap hall (Great, 3 floors) | 20 x 20 | open; 19.8 x 19.8, 15.5 high | the great building: a hall whose broad stem of tuff rises through its shelf roof to one vast domed cap over the town, glow moss up its walls (C122) |
 | spore market (Market) | 16 x 16 | open; 15 x 15, 7 high | stalls round a ring under a canopy of caps on stalks |
 | root slip (Shipyard) | 16 x 40 | the yard; 15.6 x 39.8, 9.6 high | where the ship is built: a tuff slip from the street to the water, her cradle, the boards and the fire under a cap dome, sheer legs of two stems (below) |
 | spore mill (Works, noisy) | 8 x 10 | front; 7.5 x 9.3, 7.6 high | a low flesh mill house with a flat shelf roof, a tall tuff hopper tower behind with its hoist, gills drying on a rack down its side, the quern and a sieve outside |
@@ -77,7 +77,7 @@ street end, under a cap dome on four stems, are the yard's stores: boards of she
 and coiled rope; and the fire, kept in stone because the flesh burns: a tuff stove behind a tuff wall. Proposed: the
 boards are the shelf fungus's own (the giant cap is no timber), the rest bought.
 
-**The cap tower.** The town's tall work, a 12.8 m stem of tuff and flesh up to a cap where the bridges start; proposed:
+**The cap tower.** Laid by the plan where many streets see no landmark (C122). The town's tall work, a 12.8 m stem of tuff and flesh up to a cap where the bridges start; proposed:
 it is where bridges are mended and new bridges begun, and where a crew climbs to reach the high town.
 
 **The rot garden (the sacred ground).** The tuff basin stands at its gate on the street side, the drip of the caps caught in

@@ -10,6 +10,7 @@ using UnityEngine;
 public static class Program
 {
     const string VillagePrefix = "village:", ScenePrefix = "scene:";
+    const float AboveFrom = 14f;
     const float PlaitMetres = 0.6f;
     const uint OnDefault = 1u, UnlitByLamps = 1u << 1, IndoorNear = 1u << 8, IndoorFar = 1u << 9, IndoorFarthest = 1u << 10, Washed = 1u << 11, Sheltered = 1u << 12;
 
@@ -84,10 +85,25 @@ public static class Program
         return 0;
     }
 
+    static int NewVillage(string folder, string key, Vector3 eye, Vector3 at, float reach)
+    {
+        var island = NewVillageScene.Of(key);
+        var scene = new Scene(island, island.Near(), island.Palms(), island.People(), new Vector2(eye.x, eye.z), new Vector2(at.x, at.z), reach, eye.y > AboveFrom);
+        float[] A(Vector3 p) => new[] { p.x, p.y, p.z };
+        float[] Stood(Vector3 p) => new[] { p.x, scene.FloorAt(p.x, p.z) + p.y, p.z };
+        Directory.CreateDirectory(folder);
+        Write(folder, scene.built.Select((m, i) => new Thing { what = i == 0 ? "near" : "stones", mesh = m, door = "" }).ToList(), scene, new
+        {
+            eye = Stood(eye), at = Stood(at), water = scene.WaterLevel, lo = A(scene.lo), hi = A(scene.hi), canopies = Array.Empty<float[]>(), smokes = Array.Empty<float[]>(), rooms = Array.Empty<object>(), lamps = LampsOf(scene.lamps), row = false, cut = false,
+        });
+        return 0;
+    }
+
     static int Scened(string folder, string key, string[] said)
     {
         var set = said.Where(v => v.Contains('=')).Select(v => v.Split('=', 2)).ToLookup(v => v[0], v => v[1]);
         if (ShipScene.Has(key)) return Shipped(folder, key, Point(set["eye"].First()), Point(set["at"].First()));
+        if (key.StartsWith(NewVillageScene.Prefix)) return NewVillage(folder, key, Point(set["eye"].First()), Point(set["at"].First()), set["reach"].FirstOrDefault() is { } far ? Number(far) : 400f);
         if (Handed(key) == null)
         {
             Console.Error.WriteLine($"no settlement {key}: one of {string.Join(", ", PlaceList.Keys)}");

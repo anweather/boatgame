@@ -115,6 +115,10 @@ Nothing shared may name a place: `PlaceListTests` reads the grounds, the kinds a
 
 The fjord town, the six villages and the fishing quarter have no list of their own but that last one.
 
+A new village: `scene new-village:<seed>:<days since the landing>[:<crew>]` (`core/Islands/NewVillageScene.cs`; its huts, palms and people are plain
+stand-ins); an eye 14 m up or more is taken as looking from above. `new-village marks <seed>` (core/Islands) says where things stand;
+`python3 tools/kit-bench/new_village_sheet.py <folder> <out.jpg>` makes the user's sheet.
+
 ## What is the game's own, read as it stands
 
 | Part | From |

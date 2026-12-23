@@ -7,3 +7,4 @@ up-sun2-into    17.85  sea:3000,3000  sun      -8   70  as=flown,humidity=0.8,ov
 up-sun2-away    17.85  sea:3000,3000  sun+180  -10  70  as=flown,humidity=0.8,overcast=0.25  - -
 up-noon         12.5   sea:3000,2500  sun+180  -15  70  as=flown,humidity=0.8,overcast=0.25  - -
 up-storm        17.55  sea:3000,2500  270      -5   70  as=flown,humidity=0.4,storm=15@270:0.9  - -
+up-skyline      17.7   sea:3000,2500  sun+45   -1   70  as=flown,humidity=0.8,overcast=0.25  - -

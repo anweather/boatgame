@@ -28,6 +28,7 @@ public static class SaltKit
             new KitType("fish landing", BuildingRole.Works, false, 6f, 12f, FishLanding, "palm staging on posts from the beach into the shallows: a gutting board and a brine trough on its planks, mullet hung on a rack, a saltbush shade, mooring posts at the water end") { zone = CityZone.Waterfront, trade = "fisher", water = true, wades = true },
             new KitType("dike gatehouse", BuildingRole.Street, false, 6f, 4f, Gatehouse, "a low arch over a great dike's crossing, a flat roof with a parapet"),
             new KitType("windcatcher", BuildingRole.Street, false, 3f, 3f, Windcatcher, "a tall square tower slatted at the top, catching the wind down into a cistern"),
+            new KitType("cistern tower", BuildingRole.Works, false, 6f, 8f, CisternTower, "the quarter's own great windcatcher, a tower of salt block slatted at its head and banded in the brine's pink, taking the wind down to the cistern under it; the pan-workers draw their water at its foot") { floors = 4, laid = false },
             new KitType("workshop", BuildingRole.Works, false, 12f, 12f, Workshop, "a salt-block workshop open to the street under a flat roof of salt sand, a palm-wood bench along its front, saltbush stock racked inside and a pink salt crystal tub by the bench"),
         },
         new[]
@@ -213,6 +214,20 @@ public static class SaltKit
         KitParts.Tower(r, Block, Palm, new Vector3(c, 0f, c), 2.6f, 2.6f, 10f, TowerHead.Slats, 2f);
         KitParts.FlatRoof(r, Sand, null, new Vector3(c - 1.4f, 10f, c - 1.4f), 2.8f, 2.8f, 0.25f, 0f, 0f);
         r.Block(SolidShape.Box, Block, new Vector3(c - 1.3f, 0f, c - 1.3f), new Vector3(c + 1.3f, 10.25f, c + 1.3f));
+    }
+
+    static void CisternTower(KitRecipe r)
+    {
+        float c = r.frontage * 0.5f, z = r.depth - 2.8f, wide = 3.4f, high = 17f;
+        KitBuildings.Slab(r, KitPart.Footing, Sand, new Vector3(c - 2.6f, 0f, z - 2.6f), new Vector3(c + 2.6f, 0.6f, z + 2.6f));
+        KitParts.Stair(r, Block, null, new Vector3(c - 0.7f, 0f, z - 3.8f), 1.4f, 1.2f, 0f, 0.6f, true);
+        KitParts.Tower(r, Block, Palm, new Vector3(c, 0.6f, z), wide, wide, high, TowerHead.Slats, 3f);
+        foreach (float y in new[] { 5f, 9.5f })
+            KitBuildings.Slab(r, KitPart.Wall, Pink, new Vector3(c - wide * 0.5f - 0.06f, y, z - wide * 0.5f - 0.06f), new Vector3(c + wide * 0.5f + 0.06f, y + 0.6f, z + wide * 0.5f + 0.06f));
+        KitBuildings.Slab(r, KitPart.Panel, CityLooks.Opening, new Vector3(c - 0.45f, 0.6f, z - wide * 0.5f - 0.04f), new Vector3(c + 0.45f, 2.6f, z - wide * 0.5f));
+        r.Door(c, 0.9f, 2f, 0.2f);
+        KitParts.FlatRoof(r, Sand, null, new Vector3(c - wide * 0.5f - 0.2f, 0.6f + high, z - wide * 0.5f - 0.2f), wide + 0.4f, wide + 0.4f, 0.3f, 0f, 0f);
+        r.Block(SolidShape.Box, Block, new Vector3(c - wide * 0.5f, 0f, z - wide * 0.5f), new Vector3(c + wide * 0.5f, high + 0.9f, z + wide * 0.5f));
     }
 
     static void MendingSlip(KitRecipe r)

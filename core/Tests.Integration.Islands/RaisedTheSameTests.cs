@@ -1,4 +1,4 @@
-// Everything an island's making gives, over seeds 1 to 20, held to a digest each taken on code without the faster making (develop's at 9f81fbde, then the play stack's at d9bc4f16): the home island, a made island and a great city, each planned, its ground's tiles worked out and raised by every raising step's made half (its grid, rocks, palms, plants, stones and looks), every number to the last bit. A digest moves only where a change means to move an island, and is retaken in that change's own commit.
+// Everything an island's making gives, over seeds 1 to 20, held to a digest each taken on code without the faster making (develop's at 9f81fbde, then the play stack's at d9bc4f16; the isles' and the cities' again when the plans took new fields, each island that moved named in that commit): the home island, a made island and a great city, each planned, its ground's tiles worked out and raised by every raising step's made half (its grid, rocks, palms, plants, stones and looks), every number to the last bit. A digest moves only where a change means to move an island, and is retaken in that change's own commit.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -38,50 +38,50 @@ public class RaisedTheSameTests
 
     static readonly string[] Isles =
     {
-        "f35349fb5f3e39bd",
-        "348dd1e92c774c27",
-        "42cb619240b5a7ed",
-        "441b7127c0fa623d",
-        "170987e6763a1414",
-        "2912e18a3f906642",
-        "60fc292d85723d7f",
-        "a227183f3d1ef0b2",
-        "039ab65cfdb8d8b9",
-        "e7638f4099727241",
-        "876fb7e9961b1fcf",
-        "6213d13797a97abf",
-        "4120948a5722e9c6",
-        "3524532dbcdc9e74",
-        "b28c0fe96329c90c",
-        "adfccf70246d0a53",
-        "f3e193b80a514720",
-        "ab4304a15ea90bb0",
-        "29c45319b2157921",
-        "3bdf5e691642a5d6"
+        "a119349bc0d57f37",
+        "5c27bb7ce03ad348",
+        "78eccbb452a8909e",
+        "e2c165a28673d0c2",
+        "b2e4cc43c1481b83",
+        "1c388fb32f6568f9",
+        "657ea5d45e7a963d",
+        "fb918082642fd583",
+        "8007cfe1e6e424ea",
+        "8c84b8a9486e061f",
+        "a97c436946711fc5",
+        "7bc46baf96cc7066",
+        "698ed991b4cc2c7a",
+        "52a843e5d4c88f49",
+        "6977cfb76f4981c0",
+        "dda0ea712dfc0a8f",
+        "3f6690cbd7051a98",
+        "3e31ce62e1edf594",
+        "6587504a562198a1",
+        "f6fd3c2a9cadb81a"
     };
 
     static readonly string[] Cities =
     {
-        "f921618159bd0c8a",
-        "648d57ab54abc995",
-        "e083ab2a35a0997f",
-        "d8ed36dac611e3dc",
-        "e4937130262bc66a",
-        "1ae17c2d2ae6f40f",
-        "6a0a6b282abc4e3c",
-        "fcff73aef7f83dc8",
-        "691e769a246dfe62",
-        "ccbbc8225cd0dc7f",
-        "4567bce93e1e5c56",
-        "f9b18a48f78238f8",
-        "fd76162225c9011f",
-        "dc2d2676aac0280b",
-        "a97383b2c8d5c590",
-        "2a10ac432a82240f",
-        "6376f9a4a889e4e8",
-        "e64f280561a2c3e3",
-        "463cffa576f4a7cf",
-        "5d0f30ddfa1f32fe"
+        "bbe64d6671aa67d8",
+        "3390d832477fd84e",
+        "cbe6031effece7b5",
+        "2d91ab1e0b458ec1",
+        "5e7f1e8d59cbe70d",
+        "182c16bdd67e244b",
+        "02cbf27b4fd2c03f",
+        "7da6103a9fa81743",
+        "afa1ddd2f8b91233",
+        "1d4523143f521579",
+        "84f32c1e3279c3b4",
+        "3453eced6b53d3c6",
+        "b507844ebecb9415",
+        "81dee40bf9d95a4a",
+        "934317bcde7730d5",
+        "cf37eee4dd908d96",
+        "81002a953c8010e5",
+        "6d922592a3b089e0",
+        "545fe59f10641d89",
+        "c2f67a4f17283856"
     };
 
     IslandWorld before;

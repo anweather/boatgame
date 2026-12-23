@@ -6,7 +6,7 @@ public static class IndoorLight
     public const int Rooms = 16, Panes = 4;
     public const uint Roomed = 1u << 13;
 
-    static readonly int ShadesId = Shader.PropertyToID("_KitIndoorShades"), ReachId = Shader.PropertyToID("_KitIndoorReach"), GlowId = Shader.PropertyToID("_KitHearthGlow");
+    static readonly int ShadesId = Shader.PropertyToID("_KitIndoorShades"), ReachId = Shader.PropertyToID("_KitIndoorReach"), GlowId = Shader.PropertyToID("_KitHearthGlow"), LiftedId = Shader.PropertyToID("_KitRoomsLifted");
     static readonly int AtId = Shader.PropertyToID("_KitRoomAt"), SizeId = Shader.PropertyToID("_KitRoomSize"), DoorId = Shader.PropertyToID("_KitRoomDoor"), DoorTwoId = Shader.PropertyToID("_KitRoomDoorTwo"), FireId = Shader.PropertyToID("_KitRoomFire"), LampId = Shader.PropertyToID("_KitRoomLamp"), CountId = Shader.PropertyToID("_KitRooms"), PaneId = Shader.PropertyToID("_KitRoomPane"), PanesId = Shader.PropertyToID("_KitPanes");
 
     public static void Reaches(Vector4 shades, Vector4 reach, Vector4 glow)
@@ -34,6 +34,8 @@ public static class IndoorLight
     }
 
     public static void NoWindows() => Shader.SetGlobalFloat(PanesId, 0f);
+
+    public static void Lifted(float by) => Shader.SetGlobalFloat(LiftedId, by);
 
     public static void None() => Shader.SetGlobalFloat(CountId, 0f);
 }

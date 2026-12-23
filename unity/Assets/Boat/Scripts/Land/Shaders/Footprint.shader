@@ -28,6 +28,7 @@ Shader "Boat/Footprint"
                 half4 color : COLOR;
             };
 
+            float4 _BeachLook;
             float _PrintNow, _PrintLife, _PrintFades, _PrintWashes;
 
             struct Varyings
@@ -36,6 +37,7 @@ Shader "Boat/Footprint"
                 float2 uv : TEXCOORD0;
                 half4 color : COLOR;
                 float airDist : TEXCOORD1;
+                float3 positionWS : TEXCOORD2;
             };
 
             Varyings Vert(Attributes input)
@@ -44,6 +46,7 @@ Shader "Boat/Footprint"
                 float3 p = TransformObjectToWorld(input.positionOS.xyz);
                 o.positionCS = TransformWorldToHClip(WorldBent(p));
                 o.uv = input.uv;
+                o.positionWS = p;
                 o.color = input.color;
                 float aged = saturate((_PrintNow - input.times.x - _PrintLife) / _PrintFades);
                 float washed = input.times.y < 0.0 ? 0.0 : saturate((_PrintNow - input.times.y) / _PrintWashes);
@@ -71,6 +74,16 @@ Shader "Boat/Footprint"
                 float rim = smoothstep(0.1, 0.25, foot) * smoothstep(0.75, 0.3, foot);
                 float deep = smoothstep(0.0, -0.6, sole) * 0.5 + 0.5;
                 half shade = 1.0 - hollow * 0.36 * deep + rim * 0.07;
+                float2 slope = float2(ddx(foot), ddy(foot));
+                float3 alongX = ddx(input.positionWS), alongY = ddy(input.positionWS);
+                [branch] if (_BeachLook.x > 0.0)
+                {
+                    float3 toward = slope.x * alongX / max(dot(alongX, alongX), 1e-8) + slope.y * alongY / max(dot(alongY, alongY), 1e-8);
+                    float3 sun = _MainLightPosition.xyz;
+                    float wall = smoothstep(0.3, 0.0, abs(foot + 0.05)), facing = dot(normalize(toward + 1e-5), sun) / max(sun.y, 0.25);
+                    float lit = 1.0 - hollow * 0.3 * deep + rim * 0.1 - wall * clamp(facing, -0.8, 1.4) * 0.34;
+                    shade = lerp(shade, lit, saturate(_BeachLook.x));
+                }
                 shade = lerp(1.0, shade, input.color.a);
                 shade = lerp(1.0, shade, AirSeen(input.airDist));
                 return half4(shade, shade, shade, 1.0);
