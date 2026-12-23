@@ -43,7 +43,9 @@ public class HomeVillageMadeTests
     [Test]
     public void EveryWayAndDoorIsWalkedToFromTheDock()
     {
-        var reached = new HashSet<HomeWay>(plan.ways.Where(w => w.kind == HomeWayKind.Landing));
+        var hill = plan.site.keptWays[0];
+        Assert.Less((hill[0] - plan.site.middle).magnitude, HomeVillage.FireClear, "the hill path comes in on the fire's trodden round");
+        var reached = new HashSet<HomeWay>(plan.ways.Where(w => w.kind == HomeWayKind.Landing || hill.Any(p => (p - w.line[0]).magnitude < 1f)));
         Assert.IsNotEmpty(reached);
         for (bool more = true; more;)
         {

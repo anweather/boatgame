@@ -80,7 +80,7 @@ public static class HomeVillageWalks
         }
         int k = 0;
         foreach (var w in plan.ways) Line(w.line, k++);
-        foreach (var w in plan.site.keptWays) Line(w.Where(p => (p - plan.site.middle).magnitude < 60f).ToList(), k++);
+        foreach (var w in plan.site.keptWays) Line(w.Where(p => (p - plan.site.middle).magnitude < 60f).Prepend(plan.site.middle + (w[0] - plan.site.middle).normalized * (HomeVillage.FireRing + 0.2f)).ToList(), k++);
         Line(Enumerable.Range(0, 25).Select(i => plan.site.middle + HomeVillageSite.Compass(15f * i) * (HomeVillage.FireRing + 0.2f)).ToList(), k++);
         Line(Enumerable.Range(0, 9).Select(i => plan.site.dockFrom + plan.site.toSea * (i * 2.2f - 0.5f)).ToList(), k++);
         for (int i = 0; i < n.at.Count; i++)

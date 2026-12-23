@@ -243,6 +243,8 @@ public static class HomeVillage
         var wright = plan.huts[HomeVillageData.Boatwright];
         var shed = plan.huts[HomeVillageData.Shed];
         Lead(plan, HomeWayKind.Shed, "from the boatwright's door to the canoe shed", wright.index, 0.8f, wright.DoorOut, shed.at - shed.Front * (shed.deep * 0.5f + 0.6f), site.At(15.6f, 30.8f));
+        Lead(plan, HomeWayKind.Spring, "the way to the spring, from the hill path", -1, 0.9f, site.At(-7.6f, -6f), site.At(-0.7f, -14.4f), site.At(-6.1f, -10.2f));
+        Lead(plan, HomeWayKind.Spring, "from the spring to the old folk's way", -1, 0.7f, site.At(2.3f, -16.6f), site.At(9.6f, -16.4f));
         Lead(plan, HomeWayKind.Shore, "Net Lane, from the hill path to the bay", HomeVillageData.FisherFamily, 1f, site.At(-18.3f, -11.6f), site.At(-18.6f, 10.4f));
         foreach (var s in plan.shore)
         {

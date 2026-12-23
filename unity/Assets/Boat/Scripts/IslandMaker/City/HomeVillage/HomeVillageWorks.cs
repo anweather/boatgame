@@ -6,7 +6,7 @@ using UnityEngine;
 public sealed class HomeVillageWorks
 {
     public const float GateAt = 30.4f, GateHalf = 2.35f, GateHigh = 4.7f, WalkHalf = 2.75f, SailLow = 3.1f, Clear = 2.3f;
-    public static readonly Vector2 Tree = new(-8.6f, -13f), Board = new(-3.75f, 27.2f), StallAt = new(5.4f, 22f), OldBench = new(15.1f, -20f), SpringAt = new(0.5f, -15.2f), GreenAt = new(-10.2f, -2.6f);
+    public static readonly Vector2 Tree = new(-8.6f, -13f), Board = new(-3.75f, 27.2f), StallAt = new(5.4f, 22f), OldBench = new(15.1f, -20f), SpringAt = new(0.5f, -15.2f), GreenAt = new(-10.2f, -2.6f), Cook = new(11.1f, 8.8f);
     public static readonly float[] WalkPoles = { 26.4f, 21.6f, 16.6f, 11.4f };
 
     readonly HomeVillagePlan plan;
@@ -312,7 +312,7 @@ public sealed class HomeVillageWorks
             float x0 = b.x + 2.2f, x1 = a.x - 2.35f;
             Vector3 p = new(x0, level + 2.5f + 0.15f * U(k, 8151), v), q = new(x1, level + 2.45f + 0.15f * U(k, 8153), v + 0.4f);
             if (k is 0 or 3) StiltParts.Line(r, p, q, 0.1f);
-            if (k < 3) HomeParts.Net(r, p, new Vector3(x1 - 0.1f, level + 2.55f, v + 2.7f), 0.42f, 0.3f, 91 + k);
+            if (k < 3) HomeParts.Net(r, p, new Vector3(x1 - 0.1f, level + 2.62f, v + 2.7f), 0.4f, 0.24f, 91 + k);
             if (k is 1 or 2) HomeParts.Fishes(r, p, q, 6, 95 + k);
             if (k is 0 or 3) for (int c = 0; c < 3; c++) StiltParts.Hung(r, Vector3.Lerp(p, q, 0.08f + 0.31f * c), Vector3.Lerp(p, q, 0.31f + 0.31f * c), 0.5f + 0.15f * U(c + k, 8155), c == 1 ? CityLooks.Saffron : k == 0 ? CityLooks.Indigo : CityLooks.Linen, c + k, 0.04f, 4);
         }
@@ -327,7 +327,7 @@ public sealed class HomeVillageWorks
         StiltParts.Line(r, a, b, 0.06f);
         string[] cloths = { CityLooks.Linen, CityLooks.Indigo, CityLooks.Saffron, CityLooks.FlameDeep, CityLooks.Linen, CityLooks.Pandanus, CityLooks.Indigo };
         for (int k = 0; k < cloths.Length; k++) StiltParts.Hung(r, Vector3.Lerp(a, b, 0.04f + 0.135f * k), Vector3.Lerp(a, b, 0.14f + 0.135f * k), 0.75f + 0.45f * U(k, 8301), cloths[k], k, 0.03f, 5);
-        var cook = G(12.3f, 7.9f);
+        var cook = G(Cook.x, Cook.y);
         HomeParts.Fire(r, cook, 0.8f, 41);
         r.Add(SolidShape.Dome, CityLooks.Soot, cook + Vector3.up * 0.42f, new Vector3(0.52f, 0.34f, 0.52f), Quaternion.Euler(180f, 0f, 0f));
         r.Add(SolidShape.Smooth, CityLooks.Soot, cook + Vector3.up * 0.45f, new Vector3(0.56f, 0.06f, 0.56f), Quaternion.identity);
@@ -338,7 +338,7 @@ public sealed class HomeVillageWorks
         for (int k = 0; k < 22; k++) r.Add(SolidShape.Dome, k % 4 == 0 ? CityLooks.Coral : CityLooks.Stockfish, mat + new Vector3(-0.7f + 0.22f * (k % 7) + 0.05f * U(k, 8303), 0.03f, -0.3f + 0.3f * (k / 7)), new Vector3(0.17f, 0.05f, 0.09f), Quaternion.Euler(0f, 360f * U(k, 8305), 0f));
         HomeParts.Jar(r, G(12.2f, 1.3f), 0.52f, 0.72f, CityLooks.OldPlait, 43);
         HomeParts.Jar(r, G(11.75f, 1f), 0.38f, 0.5f, CityLooks.GourdSkin, 44);
-        HomeParts.Basket(r, G(11.2f, 8.2f), 0.5f, 0.34f, CityLooks.LeafLight, 45);
+        HomeParts.Basket(r, G(10.3f, 8.1f), 0.5f, 0.34f, CityLooks.LeafLight, 45);
         HomeParts.Basket(r, G(13.2f, 8.5f), 0.42f, 0.3f, CityLooks.Coral, 46);
         HomeParts.Coconuts(r, G(9.3f, 9.9f), 13, 47);
         var den = G(18.6f, 6.4f);
@@ -455,6 +455,7 @@ public sealed class HomeVillageWorks
             float past = home.Outside(t.at);
             var at = L(past < 0.75f ? t.at + (t.at - home.at).normalized * (0.75f - past) : t.at);
             if (plan.ways.Exists(w => w.Distance(site.At(at.x, at.y)) < w.wide * 0.5f + 0.6f)) continue;
+            if ((at - Cook).magnitude < 1.9f) continue;
             var foot = G(at.x, at.y, -0.03f);
             n++;
             switch (t.kind)
@@ -467,8 +468,8 @@ public sealed class HomeVillageWorks
         }
         r = New("taro garden");
         for (int i = 0; i < 6; i++)
-            for (int j = 0; j < 4; j++) HomeParts.Taro(r, G(-0.4f + 1.05f * i + 0.25f * U(i * 9 + j, 8171), -21.6f + 1.15f * j + 0.3f * U(i * 7 + j, 8173), -0.02f), 0.75f + 0.35f * U(i * 5 + j, 8175), i * 11 + j);
-        StickFence(r, new[] { new Vector2(-1.4f, -17f), new Vector2(-1.4f, -22.6f), new Vector2(6.6f, -22.6f), new Vector2(6.6f, -17.6f) });
+            for (int j = 0; j < 4; j++) HomeParts.Taro(r, G(-0.4f + 1.05f * i + 0.25f * U(i * 9 + j, 8171), -22.8f + 1.15f * j + 0.3f * U(i * 7 + j, 8173), -0.02f), 0.75f + 0.35f * U(i * 5 + j, 8175), i * 11 + j);
+        StickFence(r, new[] { new Vector2(-1.4f, -18.4f), new Vector2(-1.4f, -23.9f), new Vector2(6.6f, -23.9f), new Vector2(6.6f, -19.4f) });
         r = New("bananas");
         int k = 0;
         foreach (var (u, v, h) in new[] { (10.6f, -16.8f, 3.6f), (11.7f, -15.7f, 2.9f), (-18f, -5.4f, 3.7f), (-19.3f, -6.6f, 3f), (19.7f, 1.6f, 3.8f), (20.7f, 3f, 3.1f), (19.5f, 5.2f, 3.3f), (12.4f, 11.4f, 3.4f), (13.3f, 12.7f, 2.8f), (-13.6f, 11.6f, 3.2f), (14.6f, 23.2f, 3.4f), (9.2f, 19.2f, 2.6f) })
@@ -496,8 +497,8 @@ public sealed class HomeVillageWorks
             foreach (float s in new[] { -0.2f, 0.2f }) HomeParts.Bar(r, CityLooks.Drift, foot + new Vector3(s, 0f, 0f), new Vector3(line[k].x - s * 0.4f, line[k].y + 0.12f, line[k].z), 0.06f);
         }
         HomeParts.Bar(r, CityLooks.Linen, line[0] + Vector3.down * 0.02f, new Vector3(basin.x, basin.y + 0.25f, basin.z - 0.12f), 0.045f);
-        HomeParts.Jar(r, G(SpringAt.x + 1.55f, SpringAt.y + 0.5f), 0.46f, 0.62f, CityLooks.OldPlait, 403);
-        HomeParts.Jar(r, G(SpringAt.x + 1.75f, SpringAt.y - 0.1f), 0.36f, 0.46f, CityLooks.GourdSkin, 404);
+        HomeParts.Jar(r, G(SpringAt.x + 1.45f, SpringAt.y + 1.1f), 0.46f, 0.62f, CityLooks.OldPlait, 403);
+        HomeParts.Jar(r, G(SpringAt.x + 1.0f, SpringAt.y + 1.55f), 0.36f, 0.46f, CityLooks.GourdSkin, 404);
         for (int k = 0; k < 7; k++) HomeParts.Fern(r, G(SpringAt.x, SpringAt.y) + HomeParts.Way(120f + 22f * k) * 1.55f, 0.5f + 0.25f * U(k, 8501), 405 + k);
         HomeParts.Stone(r, G(SpringAt.x - 1.5f, SpringAt.y + 0.75f, 0.06f), new Vector3(0.62f, 0.24f, 0.42f), 20f, 412, CityLooks.Coral);
         StiltParts.Slat(r, CityLooks.Linen, G(SpringAt.x - 1.8f, SpringAt.y + 0.75f, 0.32f), G(SpringAt.x - 1.2f, SpringAt.y + 0.8f, 0.32f), 0.4f, 0.05f, Vector3.up);
@@ -559,9 +560,10 @@ public sealed class HomeVillageWorks
         var world = site.At(Tree.x, Tree.y);
         all.Add((recipe, new Vector3(world.x, foot.y, world.y), site.Facing));
         var r = New("the swing");
-        var seat = G(-4.7f, -8.2f, 0.86f);
-        foreach (float s in new[] { -0.28f, 0.28f }) HomeParts.Bar(r, CityLooks.Rope, seat + new Vector3(s, 0f, 0.1f * s), seat + new Vector3(s * 0.8f, 8.3f, -0.6f), 0.035f, SolidShape.Box);
-        StiltParts.Slat(r, CityLooks.Drift, seat + new Vector3(-0.38f, 0f, -0.05f), seat + new Vector3(0.38f, 0f, 0.05f), 0.24f, 0.05f, Vector3.up);
+        var limb = foot + HomeFlameTree.OnLimb(4, 0.88f);
+        var seat = G(limb.x, limb.z, 0.86f);
+        foreach (float s in new[] { -0.28f, 0.28f }) HomeParts.Bar(r, CityLooks.Rope, seat + new Vector3(0f, 0f, s), limb + new Vector3(0f, 0f, s), 0.035f, SolidShape.Box);
+        StiltParts.Slat(r, CityLooks.Drift, seat + new Vector3(0f, 0f, -0.38f), seat + new Vector3(0f, 0f, 0.38f), 0.24f, 0.05f, Vector3.up);
         r = New("a kite in the tree");
         var kite = foot + new Vector3(9.5f, 14.6f, 6f);
         new Grown(r).Leaf(1, 1, (i, j) => kite + new Vector3((i + j - 1) * 0.55f, (i - j) * 0.6f, 0.3f * i), CityLooks.Indigo);

@@ -90,7 +90,7 @@ public static class HomeVillageMapTool
         Color ways = new(0.98f, 0.96f, 0.9f), lesser = new(0.86f, 0.8f, 0.68f), open = new(0.62f, 0.8f, 0.45f), water = new(0.15f, 0.55f, 0.8f);
         s.Dot(Vector2.zero, 6.6f, new Color(0.96f, 0.88f, 0.72f));
         s.Dot(HomeVillageWorks.GreenAt, 3.6f, open);
-        s.Paint(new Vector2(2.6f, -19.8f), 8f, p => Mathf.Max(Mathf.Abs(p.x - 2.6f) - 4f, Mathf.Abs(p.y + 19.8f) - 2.8f), new Color(0.45f, 0.62f, 0.3f));
+        s.Paint(new Vector2(2.6f, -21.2f), 8f, p => Mathf.Max(Mathf.Abs(p.x - 2.6f) - 4f, Mathf.Abs(p.y + 21.2f) - 2.8f), new Color(0.45f, 0.62f, 0.3f));
         s.Dot(new Vector2(11.4f, 7.6f), 4.2f, new Color(0.93f, 0.85f, 0.7f));
         foreach (var w in plan.site.keptWays)
             for (int i = 1; i < w.Length; i++) s.Line(plan.site.Local(w[i - 1]), plan.site.Local(w[i]), 0.7f, lesser);
