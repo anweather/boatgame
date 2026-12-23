@@ -319,6 +319,20 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   views. `WayFinder.Span` is a rope bridge (`WayKind.Bridge`, never touching the ground), `WayFinder.Along` a way
   along a given line (the rim walk).
 
+- **Hill lakes and springs** (#1593): `SitePlanner.Plan` first calls `HillWater.Lay(shape, full)`, so every island planned has
+  `IslandShape.Water`. On a wet, high island (`HillWater.Wants`, as its river) that is no city's it runs the `Flood` on the
+  island's own ground: the hollows over 1 m deep and 2,000 m2, the five largest at most and none by a landing, are `lakes`
+  (`HillLake`, read again at 2 m), and every other hollow is ground filled to its lip (`Raised`, in `IslandShape.Natural`).
+  In a lake `Height` is the flat water, `LakeBed(p)` the ground under it, `LakeOn(p)` the lake; works, rivers and ways never
+  cut the water nor the 4 m of bank round it (`Banked`). `HillWater.Springs(shape)` is where springs rise, best first (the
+  lakes' outlets, then the stream heads, none on a crest), but on a great city's island, whose plan is laid round its
+  sites, they stay on the ground they had; on an island with no lakes its flood runs only when a spring is
+  first asked for. The river runs through a lake and leaves over its lip; a lake it misses has `Gorge.Stream`, to the sea or
+  into the water it meets. Ways go round (`WayFinder.Find`'s `water`), and one that would end in a lake ends on its shore.
+  `Water` is a property so the seeds' prints (`IslandSeedsTests`) move only where the ground, a site or a sight does.
+  `HillWaterTests`; `dotnet run --project core/Islands -c Release -- water <folder> [trial|springs]` draws the twenty
+  islands of #1119 and #1316 from above.
+
 - **Views** (D36): `SightTypes.All` (`SightType`: where it stands as `SightPlace`, its size, how far it is seen, its
   `tell`, when it `shows`, the `VantageKind`s it is seen from, its biomes; `flat` ones seen only from above); a biome's
   `canopy` hides what lies beyond the forest. `Views.Plan(shape, sites, lay)` (run by `IslandMaker.Shape` after the

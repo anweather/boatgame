@@ -1543,6 +1543,14 @@ and the sailing word follows once in brackets.
 : A drying green is a walled patch of grass among cottages where nets and washing are spread (C145). A door path is
   the worn track from a dwelling's step to its way, wherever the step stands more than a metre off it.
 
+**Hill lake**, its **lip**, **outlet** and **banks**, the **flood** and a **stream head**
+: The small lake a wet, high island of the island maker's holds up on its hill (#1593, `HillLake`): a hollow of its own
+  ground filled to its lip, the lowest place in the banks round it, its water flat there and its bed kept beside it. Its
+  stream leaves over the lip to the sea; its outlet is the first dry ground down that stream. The flood (`Flood`) is how the
+  maker finds it: water let in from the sea over the ground, so every place knows which way it drains and how much ground
+  drains through it. A stream head is where 1% of the island's land has first drained together. A made island's **spring**
+  rises at its highest lake's outlet, or at its highest stream head, never on a crest.
+
 **Hill path**
 : The worn earth path from the home village up the island's hill to the **shrine** at its top (B81): it
   winds, across the slope in long legs with hairpin bends, never straight up, with rocks beside it.

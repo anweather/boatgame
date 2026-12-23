@@ -368,7 +368,10 @@
     <GameModuleFile Include="$(Game)IslandMaker/Fields.cs"                               Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/FjordIsland.cs"                          Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/FjordValley.cs"                          Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/Flood.cs"                                Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Gorge.cs"                                Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/HillLake.cs"                             Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/HillWater.cs"                            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/Hinterland.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/HouseForms.cs"                           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/IslandCheck.cs"                          Module="islandmaker" />
