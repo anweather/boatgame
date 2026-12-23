@@ -509,7 +509,7 @@ public static class GiantLandingKit
         Eye(r, g, f, h);
         Entered(r, cx, wall, 2.6f, 2.68f, true);
         var shape = Shape(f, wall, back, 0.55f);
-        var room = GiantRooms.Lit(r, shape, 2.6f, 9f);
+        var room = GiantRooms.Lit(r, shape, 2.6f, 9f, false);
         GiantRooms.Hall(r, g, room, shape, 20.5f, h.eaves * 0.98f);
         foreach (float side in new[] { -1f, 1f })
         {

@@ -345,7 +345,7 @@ public sealed class TownWalked
         var sill = s.World(d.at);
         if (!walk.Near(s.World(d.at + new Vector3(0f, 0f, -1.1f)), 0.9f, 1.2f, 0.4f).Any(q => q.reached)) Say("nobody can come to its door", sill + Vector3.up, 10f);
         else if (!walk.Near(s.World(d.at + new Vector3(0f, 0f, 0.7f)), 0.45f, 0.4f, 0.4f).Any(q => q.reached)) Say("its door is come to but not gone in at", sill + Vector3.up, 9f);
-        var floors = TownWalkMaker.Floors(r);
+        var floors = TownWalkMaker.Floors(r, key);
         int entered = Entered(floors, r);
         for (int i = 0; i < floors.Count; i++)
         {
@@ -584,16 +584,14 @@ public sealed class TownWalked
         bool panesOut = TownWalkMaker.PanesOut(key);
         foreach (var (at, round, from) in TownWalkMaker.Windows(r, key))
         {
-            var out_ = at - from;
-            out_.y = 0f;
-            out_ = out_.normalized;
-            var side = new Vector3(-out_.z, 0f, out_.x);
+            var out_ = Outward(r, at, from);
+            Vector3 side = out_ == Vector3.up ? Vector3.right : new Vector3(-out_.z, 0f, out_.x), rise = out_ == Vector3.up ? Vector3.forward : Vector3.up;
             int outside = 0, inside = 0, under = 0;
             string first = null, within = null;
             for (int i = -1; i <= 1; i++)
                 for (int j = -1; j <= 1; j++)
                 {
-                    var p = at + side * (0.55f * round * i) + Vector3.up * (0.55f * round * j);
+                    var p = at + side * (0.55f * round * i) + rise * (0.55f * round * j);
                     bool Hard((float far, int source, int triangle) q) => !Soft.Any(sources[q.source].Look(q.triangle).Contains);
                     var o = rays.Hits(s.World(p + out_ * (panesOut ? 0.12f : 0.62f)), s.World(p + out_ * (panesOut ? 0.75f : 1.25f))).Where(Hard).OrderBy(q => q.far).FirstOrDefault();
                     if (o.far > 0f)
@@ -613,7 +611,7 @@ public sealed class TownWalked
             if (inside >= 4) found.Add(new WalkFault("window", s.name, $"{within} stands across its window inside", s.World(at), 2f));
         }
         var strangers = new Dictionary<int, (int n, Vector3 at)>();
-        var floors = TownWalkMaker.Floors(r);
+        var floors = TownWalkMaker.Floors(r, key);
         for (int i = 0; i < floors.Count; i++)
         {
             float level = i == Entered(floors, r) && r.doors.Count > 0 ? r.doors[0].at.y : floors[i].lo.y;
@@ -637,6 +635,23 @@ public sealed class TownWalked
             for (int i = 0; i < windows; i++) Count("window", i < wrong);
             Count("room", found.Any(f => f.kind == "room" || f.kind == "furniture"));
         }
+    }
+
+    const float LongRoom = 1.25f, ByTheWall = 0.6f, UnderTheTop = 0.4f;
+
+    Vector3 Outward(KitRecipe r, Vector3 at, Vector3 from)
+    {
+        var out_ = at - from;
+        foreach (var s in r.storeys.Where(s => s.windows.Any(w => w.at == at)))
+        {
+            var walls = new[] { (at.x - s.lo.x, Vector3.left), (s.hi.x - at.x, Vector3.right), (at.z - s.lo.z, Vector3.back), (s.hi.z - at.z, Vector3.forward) };
+            var (off, way) = walls.OrderBy(w => w.Item1).First();
+            if (off > ByTheWall && s.hi.y - at.y < UnderTheTop) return Vector3.up;
+            float wide = s.hi.x - s.lo.x, deep = s.hi.z - s.lo.z;
+            if (TownWalkMaker.StraightSided(key) && off < ByTheWall && Mathf.Max(wide, deep) > LongRoom * Mathf.Min(wide, deep)) return way;
+        }
+        out_.y = 0f;
+        return out_.normalized;
     }
 
     static string Stopped(Rays rays, Source s, KitLeaf l, Func<int, int, bool> mine)

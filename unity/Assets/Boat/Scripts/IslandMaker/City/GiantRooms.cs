@@ -20,12 +20,13 @@ public static class GiantRooms
 
     static Vector3 V(float x, float y, float z) => new(x, y, z);
 
-    public static KitStorey Lit(KitRecipe r, GiantShape s, float doorWide, float high)
+    public static KitStorey Lit(KitRecipe r, GiantShape s, float doorWide, float high, bool smoked = true)
     {
         float wide = Enumerable.Range(0, 9).Max(k => s.half(Mathf.Lerp(s.z0, s.z1, k / 8f)));
         var room = new KitStorey { lo = V(s.cx - wide - 0.1f, 0f, s.z0 - 0.02f), hi = V(s.cx + wide + 0.1f, high, s.z1 + 0.12f) };
         room.doors.Add(V(s.cx, 1.1f, s.z0));
         r.storeys.Add(room);
+        if (!smoked) return room;
         float smoke = Mathf.Lerp(s.z0, s.z1, 0.42f), top = s.roof(0f, smoke);
         room.windows.Add((V(s.cx, top - 0.55f, smoke), 0.42f, CityLooks.Linen));
         return room;
@@ -274,7 +275,7 @@ public static class GiantRooms
         g.within = true;
         const float cross = 4.3f, stage = 1.05f;
         var t = new GiantThings(r, g, room, GiantHousehold.Of("the breath-counter's house"), p => p.y < cross ? cross : s.roof(p.x - s.cx, p.z), 33) { shine = 2.1f };
-        for (int k = 0; k < 7; k++) room.windows.Add((V(s.cx, 6.2f, 4.5f + 3.6f * k), 1.2f, CityLooks.Linen));
+        for (int k = 0; k < 7; k++) room.windows.Add((V(s.cx, 5.7f, 5.6f + 3f * k), 1.2f, CityLooks.Linen));
         Frame(g, s, 8, 33);
         for (int k = 0; k < 9; k++)
         {
@@ -337,8 +338,8 @@ public static class GiantRooms
             foreach (bool turned in new[] { false, true }) g.Sheet(20, 2, (i, j) => Eye(Mathf.Cos(Round * i / 20f) * reach * (1f - j / 2f) / 3.2f, Mathf.Sin(Round * i / 20f) * reach * (1f - j / 2f) / 1.25f, proud), (_, _) => look, true, turned);
         for (int k = 1; k < 8; k++) if (k is not (3 or 4 or 5)) g.Tube(new[] { Eye(-1f + k / 4f, -1f, 0.02f), Eye(-1f + k / 4f, 0f, 0.03f), Eye(-1f + k / 4f, 1f, 0.02f) }, _ => 0.04f, 6, (_, _) => Thicket);
         foreach (float b in new[] { -1f, 1f }) g.Tube(Enumerable.Range(0, 19).Select(k => Eye(-1f + k / 9f, b, 0.03f)).ToArray(), _ => 0.12f, 8, (_, _) => WornThicket);
-        room.windows.Add((V(wall + 0.4f, eyeUp, eyeAt - 1.4f), 0.9f, CityLooks.PearlLit));
-        room.windows.Add((V(wall + 0.4f, eyeUp, eyeAt + 1.4f), 0.9f, CityLooks.PearlLit));
+        room.small.Add((V(wall + 0.7f, eyeUp, eyeAt - 1.4f), 0.9f, CityLooks.PearlLit));
+        room.small.Add((V(wall + 0.7f, eyeUp, eyeAt + 1.4f), 0.9f, CityLooks.PearlLit));
         foreach (var (x, z) in new[] { (-2.6f, 7.6f), (2.6f, 7.6f), (-2.4f, 13.6f), (0.6f, 19.6f), (2.6f, 22.6f), (-2.9f, 18.9f), (-1.6f, 27.4f), (1.6f, 27.4f) }) t.Lamp(s.cx + x, 2.7f, z, 0.24f);
         room.lamp = V(s.cx + 2.55f, 2.2f, 15.6f);
         Clear(r, s.cx - 2.45f, s.cx + 2.45f, 4.4f, 7.9f);

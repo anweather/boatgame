@@ -305,6 +305,14 @@ public static class HulkLanding
         return b.at + b.Across * along + b.front * (b.deep * 0.5f - d.y);
     }
 
+    const float Alongside = 0.95f;
+
+    public static bool Abreast(SettlementBuilding b, Vector3 local)
+    {
+        var p = Stand(b, HulkSwell.Calm).World(local);
+        return Plan.buildings.Any(o => o.household.name != b.household.name && OffPlot(o, new Vector2(p.x, p.z)) < Alongside);
+    }
+
     public static Vector2 Nearest(Vector2[] line, Vector2 p, out float along)
     {
         var best = line[0];
