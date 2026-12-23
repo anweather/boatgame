@@ -129,7 +129,7 @@ function indoorsOf(rooms, o, light) {
 function shineOf(scene, o, light) {
   const near = [0, 1, 2].map((i) => scene.eye[i] + 0.3 * (scene.at[i] - scene.eye[i])), from = (p) => Math.hypot(...p.map((v, i) => v - near[i]));
   const caps = [...(scene.canopies ?? [])].sort((a, b) => from(a.slice(0, 3)) - a[3] - from(b.slice(0, 3)) + b[3]).slice(0, Canopies);
-  const rooms = (scene.rooms ?? []).slice(0, Rooms), inside = indoorsOf(rooms, o, light);
+  const rooms = (scene.rooms ?? []).slice(0, Rooms), inside = indoorsOf(rooms, o, light).slice(0, Lamps - 12);
   const lamps = o.lit ? [...(scene.lamps ?? [])].filter((l) => !(l.look in Glows) || l.size > 0).sort((a, b) => from(a.at) - 6 * a.size - from(b.at) + 6 * b.size).slice(0, Lamps - inside.length) : [];
   const high = light.high ?? light.behind, low = light.low ?? light.behind;
   const none = [0, 0, 0, 0], four = (list) => (list.length ? list.flat() : none);
@@ -379,7 +379,7 @@ export function sceneOptions(args) {
 
 const Hours = {
   noon: ['--sun', '58,170', '--lit', '0.3', '--indoors', '0.9,0.8,1,0.7'],
-  low: ['--sun', '13,236', '--sun-colour', '1,0.72,0.46', '--sun-strength', '1.9', '--high', '0.32,0.42,0.62', '--low', '0.95,0.72,0.55', '--glow', '0.9,0.5,0.25', '--haze', '700,40', '--lit', '0.6', '--indoors', '1.4,1.8,0.8,0.85'],
+  low: ['--sun', '13,236', '--sun-colour', '1,0.72,0.46', '--sun-strength', '1.9', '--high', '0.32,0.42,0.62', '--low', '0.95,0.72,0.55', '--glow', '0.9,0.5,0.25', '--lit', '0.6', '--indoors', '1.4,1.8,0.8,0.85'],
   night: ['--sun', '30,120', '--sun-colour', '0.6,0.72,1', '--sun-strength', '0.05', '--sky', '0.1,0.13,0.22', '--side', '0.08,0.1,0.17', '--ground', '0.05,0.06,0.08', '--high', '0.02,0.03,0.08', '--low', '0.1,0.12,0.22', '--lit', '1', '--indoors', '2.4,3.6,0,1'],
 };
 
@@ -409,14 +409,14 @@ async function rooms(args) {
   const homes = [...new Set(all.map((r) => `${r.home}|${r.cut}`))];
   if (k >= 0) {
     const mine = homes[Number(rest.splice(k, 2)[1])], hours = all.filter((r) => `${r.home}|${r.cut}` === mine);
-    return hours.flatMap((r, i) => draw({ ...options([key, r.home, out, '--size', '1600x900', ...Hours[r.hour], ...rest]), home: r.home, scene: true, figures: [], given: r.given, cut: r.cut, made: i > 0, shared: i < hours.length - 1 }).pictures);
+    return hours.flatMap((r, i) => draw({ ...options([key, r.home, out, '--size', '1600x900', ...Hours[r.hour], ...rest]), home: r.home, scene: true, air: r.hour === 'low' ? [700, 40] : null, figures: [], given: r.given, cut: r.cut, made: i > 0, shared: i < hours.length - 1 }).pictures);
   }
   if (!all.length) throw new Error(`no view of ${list} is asked for`);
   meshesBuilt(tools());
   compiled(tools());
   let next = 0;
   const pictures = [];
-  await Promise.all(Array.from({ length: Math.min(4, homes.length) }, async () => {
+  await Promise.all(Array.from({ length: Math.min(3, homes.length) }, async () => {
     while (next < homes.length) {
       const mine = next++;
       const said = await new Promise((done, fail) => execFile(process.execPath, [fileURLToPath(import.meta.url), 'rooms', key, list, out, '--run', String(mine), ...(only ? ['--only', only] : []), ...rest], { maxBuffer: 1 << 26 }, (e, o, err) => (e ? fail(new Error(err || e.message)) : done(o))));

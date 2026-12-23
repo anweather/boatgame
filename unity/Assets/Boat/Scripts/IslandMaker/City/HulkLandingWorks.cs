@@ -515,7 +515,9 @@ public static class HulkLandingWorks
             float w = h.Wide(s, 3f) - 0.2f;
             HulkShapes.Beam(g, OldPlank, h.On(s, 3f, -w), h.On(s, 3f, w), 0.26f, 0.26f);
         }
+        g.shown = GrownShown.Whole;
         HulkShapes.Deck(g, h, 6f, 18f, _ => 3.14f, 0.34f, (k, i) => (k + i) % 5 == 0 ? null : k % 3 == 0 ? OldPlank : Plank, 2.1f);
+        g.shown = GrownShown.Always;
         Vector3 apex = new(-0.6f, 15.5f, 3.4f);
         foreach (float s in new[] { -1f, 1f }) HulkShapes.Spar(g, new Vector3(4.6f * s, 0.6f, 5.6f), apex + new Vector3(0.35f * s, 0.6f, 0f), 0.44f, 0.26f, OldTar, 8);
         HulkShapes.Line(g, apex, new Vector3(0f, 5.6f, -length * 0.5f), 0.3f, 0.08f, 5);
@@ -523,6 +525,7 @@ public static class HulkLandingWorks
         HulkShapes.Line(g, apex, new Vector3(-0.6f, 7.6f, 3.4f), 0f, 0.07f, 1);
         HulkShapes.Beam(g, OldPlank, new Vector3(-3f, 7.2f, 3f), new Vector3(1.9f, 7.5f, 3.8f), 0.34f, 0.34f);
         foreach (float x in new[] { -1.5f, 0.5f }) HulkShapes.Line(g, new Vector3(-0.6f, 7.9f, 3.4f), new Vector3(x, 7.4f, 3.4f), 0f, 0.05f, 1);
+        g.shown = GrownShown.Whole;
         for (int k = 0; k < 6; k++) HulkShapes.Fender(g, apex + Vector3.up * (0.1f + 0.08f * k), Vector3.up, 0.32f, 0.05f, k);
         put(r, new Vector3(352.6f, swell.At(213f) * 0.3f, 213f), 0f);
         var f = Recipe("the breakers' plank", 78);
@@ -542,8 +545,10 @@ public static class HulkLandingWorks
             var r = Recipe("a mooring pile", n++);
             var g = new Grown(r);
             HulkShapes.Spar(g, new Vector3(0f, -1f, 0f), new Vector3(0.06f, up, 0.03f), 0.5f, 0.42f, Tar, 10, 2);
+            g.shown = GrownShown.Whole;
             for (int k = 0; k < 6; k++) HulkShapes.Fender(g, Vector3.up * (up * 0.55f + 0.1f * k), Vector3.up, 0.25f, 0.055f, k);
             g.Tube(new[] { new Vector3(0f, 0.05f, 0f), new Vector3(0f, 0.55f, 0f) }, _ => 0.262f, 10, (_, _) => Weed, null, false);
+            g.shown = GrownShown.Always;
             if (lamp) HulkShapes.Lantern(r, g, new Vector3(0f, up + 0.75f, 0f), 0f, 0.3f);
             put(r, new Vector3(x, 0f, z), 0f);
         }

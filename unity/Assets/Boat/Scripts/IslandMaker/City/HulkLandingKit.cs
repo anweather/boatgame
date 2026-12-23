@@ -166,10 +166,10 @@ public static class HulkLandingKit
         HulkShapes.Stem(g, h, tone == Tar ? OldTar : Tar, 0.45f);
     }
 
-    static void Decked(Grown g, HullForm h, float from, float to, Func<float, float> level)
+    static void Decked(Grown g, HullForm h, float from, float to, Func<float, float> level, HulkGap? gap = null)
     {
         g.shown = GrownShown.Whole;
-        HulkShapes.Deck(g, h, from, to, level, 0.27f, (k, i) => DeckTone(h.number, k, i));
+        HulkShapes.Deck(g, h, from, to, level, 0.27f, (k, i) => DeckTone(h.number, k, i), 0.06f, 1.6f, true, gap);
         g.shown = GrownShown.Plain;
         HulkShapes.Deck(g, h, from, to, level, h.beam * 0.25f, (_, _) => Plank, 0.06f, 4f);
         g.shown = GrownShown.Always;
@@ -205,13 +205,12 @@ public static class HulkLandingKit
         g.shown = GrownShown.Always;
     }
 
-    static void Entered(KitRecipe r, Grown g, float x, float face, float plane, float wide, float back, float side, string frame, string leaf, bool stopped = false)
+    static void Entered(KitRecipe r, Grown g, float x, float face, float plane, float wide, string frame, string leaf, bool stopped = false)
     {
         const float foot = 0.02f;
         float half = wide * 0.5f, front = plane + KitRecipe.Body + (stopped ? 1.04f : 0.1f) * wide;
         r.Door(x, wide, DoorHigh, face, foot);
         r.Threshold(new Vector3(x - half + 0.06f, foot, face), new Vector3(x + half - 0.06f, foot + DoorHigh - 0.1f, front), face);
-        r.Room(new Vector3(x - side, foot, front), new Vector3(x + side, foot + 2.02f, back));
         r.Begin(KitPart.Post, frame);
         foreach (float s in new[] { -1f, 1f }) r.Box(frame, new Vector3(x + s * (half + 0.08f) - 0.08f, -0.3f, face - 0.08f), new Vector3(x + s * (half + 0.08f) + 0.08f, DoorHigh + 0.02f, plane - TimberParts.LeafThick - 0.015f));
         if (stopped) foreach (float s in new[] { -1f, 1f }) r.Add(SolidShape.Round, frame, new Vector3(x + s * (half + 0.13f), foot + 0.2f, plane + 0.62f * wide), new Vector3(0.09f, 0.4f, 0.09f), Quaternion.identity);
@@ -222,95 +221,92 @@ public static class HulkLandingKit
         HulkShapes.Beam(g, Iron, new Vector3(x + half + 0.42f, DoorHigh + 0.14f, face + 0.05f), new Vector3(x + half + 0.42f, DoorHigh + 0.14f, face - 0.36f), 0.04f, 0.04f);
     }
 
-    static void Place(KitRecipe r, string piece, float x, float z, float turn, float y = 0.02f) => r.Place(KitBuildings.Furniture("hulks", piece), x, z, turn, y);
+    const float HutDoor = 0.8f;
 
-    static void Household(KitRecipe r, Grown g, float x0, float x1, float z0, float z1, bool alongX, bool rich)
-    {
-        r.Within = true;
-        if (alongX)
-        {
-            Place(r, "capstan table", x0 + 1f, z1 - 1.3f, 0f);
-            Place(r, "berths", x1 - 1.3f, z1 - 0.6f, 0f);
-            Place(r, "sea chest", (x0 + x1) * 0.5f, z1 - 0.5f, 0f);
-            if (rich) Place(r, "galley stove", x0 + 2.6f, z1 - 0.7f, 0f);
-        }
-        else
-        {
-            Place(r, "berths", x0 + 0.6f, z1 - 1.3f, 90f);
-            Place(r, "sea chest", x1 - 0.5f, z1 - 1.4f, 270f);
-            Place(r, "capstan table", (x0 + x1) * 0.5f, z1 - 0.8f, 0f);
-        }
-        r.Within = false;
-        HulkShapes.Lantern(r, g, new Vector3((x0 + x1) * 0.5f, 2.25f, (z0 + z1) * 0.5f + 0.5f), 0.02f, 0.13f);
-    }
-
-    static void Lined(KitRecipe r, Grown g, HullForm h, float from, float to, float ceiling, IReadOnlyList<HullHole> holes)
-    {
-        float low = -h.stem.y;
-        g.within = true;
-        g.shown = GrownShown.Whole;
-        HulkShapes.Strakes(g, h, from, to, _ => low - 0.05f, _ => low + ceiling + 0.05f, 6, (j, _) => j % 2 == 0 ? OldPlank : Plank, holes, 2f, false, 0.2f);
-        HulkShapes.Deck(g, h, from, to, _ => low + 0.005f, 0.3f, (k, _) => k % 3 == 0 ? OldPlank : Plank, 0.18f, 2f);
-        HulkShapes.Deck(g, h, from, to, _ => low + ceiling, 0.4f, (_, _) => OldPlank, 0.18f, 2f, false);
-        foreach (var (s, way) in new[] { (from, -1f), (to, 1f) })
-        {
-            float w = h.Wide(s, low + 1f) - 0.18f;
-            var at = h.On(s, low, 0f);
-            for (int k = 0; k < 10; k++) HulkShapes.Slab(g, k % 3 == 0 ? OldPlank : Plank, at + h.abeam * (w * (0.2f * k - 0.9f)) + Vector3.up * ceiling * 0.5f, new Vector3(0.2f * w - 0.01f, ceiling, 0.06f), Quaternion.LookRotation(h.fore, Vector3.up));
-        }
-        for (float s = from + 0.8f; s < to; s += 1.1f)
-        {
-            float w = h.Wide(s, low + ceiling) - 0.15f;
-            HulkShapes.Beam(g, OldPlank, h.On(s, low + ceiling - 0.08f, -w), h.On(s, low + ceiling - 0.08f, w), 0.14f, 0.16f);
-        }
-        g.within = false;
-        g.shown = GrownShown.Always;
-    }
-
-    static void House(KitRecipe r, Grown g, Vector3 lo, Vector3 hi, string wall, string roof, bool ridgeAlongX, float door, int number, bool pipe)
+    static void House(KitRecipe r, Grown g, Vector3 lo, Vector3 hi, string wall, string roof, bool ridgeAlongX, float door, int number, Vector2? pipe, KitStorey lit)
     {
         var faces = TimberFace.Round(lo.x, lo.z, hi.x, hi.z);
         float high = hi.y - lo.y;
-        g.shown = GrownShown.Whole;
         for (int f = 0; f < 4; f++)
         {
             var face = faces[f];
+            var open = new List<(float at, float half, float lo, float hi)>();
+            if (f == 0) open.Add((door - lo.x, HutDoor * 0.5f, 0f, 1.92f));
+            float mid = face.length * 0.5f;
+            foreach (float x in face.length > 4f ? new[] { face.length * 0.26f, face.length * 0.74f } : new[] { mid })
+                if (f > 0 || Mathf.Abs(x - (door - lo.x)) > 1f) open.Add((x, 0.27f, high * 0.6f - 0.24f, high * 0.6f + 0.24f));
+            g.shown = GrownShown.Whole;
             int n = Mathf.Max(3, Mathf.RoundToInt(face.length / 0.27f));
             for (int k = 0; k < n; k++)
             {
-                float a = face.length * k / n, b = face.length * (k + 1) / n;
-                HulkShapes.Slab(g, U(number + f, k, 9621) is var u && u < 0.12f ? Fresh : u < 0.4f ? OldPlank : wall, face.At((a + b) * 0.5f, lo.y + high * 0.5f, 0.03f * U(number + f, k, 9622)), new Vector3(b - a - 0.012f, high, 0.07f), face.turn);
+                float a = face.length * k / n, b = face.length * (k + 1) / n, m = (a + b) * 0.5f, deep = 0.03f * U(number + f, k, 9622);
+                string look = U(number + f, k, 9621) is var u && u < 0.12f ? Fresh : u < 0.4f ? OldPlank : wall;
+                void Board(float y0, float y1) { if (y1 - y0 > 0.02f) HulkShapes.Slab(g, look, face.At(m, lo.y + (y0 + y1) * 0.5f, deep), new Vector3(b - a + 0.002f, y1 - y0, 0.07f), face.turn); }
+                int hole = open.FindIndex(o => Mathf.Abs(m - o.at) < o.half + (b - a) * 0.3f);
+                if (hole < 0) Board(0f, high);
+                else
+                {
+                    Board(0f, open[hole].lo);
+                    Board(open[hole].hi, high);
+                }
             }
-            float mid = face.length * 0.5f;
-            void Pane(float x)
+            foreach (var (x, half, y0, y1) in open)
             {
-                HulkShapes.Slab(g, OldTar, face.At(x, lo.y + high * 0.6f, -0.04f), new Vector3(0.62f, 0.56f, 0.08f), face.turn);
-                foreach (float dx in new[] { -0.13f, 0.13f }) HulkShapes.Slab(g, Lamp, face.At(x + dx, lo.y + high * 0.6f, -0.08f), new Vector3(0.21f, 0.42f, 0.03f), face.turn);
-                r.Glow(SolidShape.Box, Lamp, face.At(x, lo.y + high * 0.6f, -0.25f), new Vector3(0.4f, 0.4f, 0.4f), Quaternion.identity);
+                bool way = y0 == 0f;
+                foreach (float d in new[] { -half - 0.05f, half + 0.05f }) HulkShapes.Slab(g, OldTar, face.At(x + d, lo.y + (y0 + y1) * 0.5f, -0.01f), new Vector3(0.1f, y1 - y0 + 0.1f, 0.15f), face.turn);
+                HulkShapes.Slab(g, OldTar, face.At(x, lo.y + y1 + 0.04f, -0.01f), new Vector3(2f * half + 0.2f, 0.09f, 0.16f), face.turn);
+                if (way)
+                {
+                    for (int k = 0; k < 4; k++) HulkShapes.Slab(g, k == 2 ? Fresh : Plank, face.At(x - half - 0.1f - 0.19f * (k + 0.5f), lo.y + 0.97f, -0.1f), new Vector3(0.18f, 1.8f, 0.04f), face.turn);
+                    foreach (float y in new[] { 0.4f, 1.5f }) HulkShapes.Slab(g, OldTar, face.At(x - half - 0.48f, lo.y + y, -0.13f), new Vector3(0.7f, 0.1f, 0.03f), face.turn);
+                    continue;
+                }
+                HulkShapes.Slab(g, OldTar, face.At(x, lo.y + y0 - 0.04f, -0.01f), new Vector3(2f * half + 0.2f, 0.09f, 0.16f), face.turn);
+                foreach (float d in new[] { -0.09f, 0.09f }) HulkShapes.Slab(g, OldTar, face.At(x + d, lo.y + (y0 + y1) * 0.5f, 0f), new Vector3(0.03f, y1 - y0, 0.03f), face.turn);
+                HulkShapes.Plug(g.Of(Lamp), face.At(x, lo.y + y0, 0.01f), face.turn * Vector3.right, Vector3.up, face.turn * Vector3.back, 2f * half, y1 - y0);
+                r.Glow(SolidShape.Box, Lamp, face.At(x, lo.y + (y0 + y1) * 0.5f, -0.25f), new Vector3(0.4f, 0.4f, 0.4f), Quaternion.identity);
+                lit?.windows.Add((face.At(x, lo.y + (y0 + y1) * 0.5f, 0.2f), 0.7f, HulkShapes.Sail));
             }
-            bool doored = f == (int)door;
-            if (doored)
-            {
-                float x = mid * (face.length > 3f ? 0.62f : 1f);
-                HulkShapes.Slab(g, OldTar, face.At(x, lo.y + 0.86f, -0.04f), new Vector3(0.86f, 1.72f, 0.08f), face.turn);
-                for (int k = 0; k < 4; k++) HulkShapes.Slab(g, k == 2 ? Fresh : Plank, face.At(x + 0.19f * (k - 1.5f), lo.y + 0.84f, -0.08f), new Vector3(0.18f, 1.6f, 0.04f), face.turn);
-                if (face.length > 4f) Pane(face.length * 0.74f);
-            }
-            else if (face.length > 4f)
-            {
-                Pane(face.length * 0.28f);
-                Pane(face.length * 0.72f);
-            }
-            else Pane(mid);
         }
         g.shown = GrownShown.Plain;
         HulkShapes.Slab(g, wall, (lo + hi) * 0.5f, hi - lo, Quaternion.identity);
         g.shown = GrownShown.Always;
         Cambered(g, lo, hi, roof, ridgeAlongX, number);
-        if (!pipe) return;
-        var at = new Vector3(Mathf.Lerp(lo.x, hi.x, 0.8f), hi.y, Mathf.Lerp(lo.z, hi.z, 0.35f));
-        HulkShapes.Spar(g, at, at + new Vector3(0.05f, 1.5f, 0.03f), 0.2f, 0.18f, Iron, 8);
-        g.Tube(new[] { at + new Vector3(0.05f, 1.55f, 0.03f), at + new Vector3(0.05f, 1.7f, 0.03f) }, t => 0.2f - 0.17f * t, 8, (_, _) => Iron);
+        if (pipe is { } p) Pipe(r, g, new Vector3(p.x, hi.y + 0.1f, p.y), 1.4f, 0.1f, 0.3f);
+    }
+
+    static void Pipe(KitRecipe r, Grown g, Vector3 at, float high, float round, float smoke)
+    {
+        var top = at + new Vector3(0.05f, high, 0.03f);
+        HulkShapes.Spar(g, at - Vector3.up * 0.2f, top, 2f * round, 1.8f * round, Iron, 7);
+        g.shown = GrownShown.Whole;
+        g.Tube(new[] { top + Vector3.up * 0.06f, top + Vector3.up * 0.22f }, t => round * (2f - 1.7f * t), 8, (_, _) => Iron);
+        g.shown = GrownShown.Always;
+        if (smoke > 0f) r.Glow(SolidShape.Cone, CityLooks.SmokeHole, top + Vector3.up * 0.2f, Vector3.one * smoke, Quaternion.identity);
+    }
+
+    static void Floored(Grown g, float x0, float z0, float x1, float z1, float y, HulkLadder l, int seed)
+    {
+        bool was = g.within;
+        g.within = true;
+        g.shown = GrownShown.Whole;
+        float w = HulkLadder.Wide * 0.5f + 0.02f;
+        Vector2 a = l.On(l.HoleFrom, -w), b = l.On(l.Long + 0.02f, w);
+        float hx0 = Mathf.Min(a.x, b.x), hx1 = Mathf.Max(a.x, b.x), hz0 = Mathf.Min(a.y, b.y), hz1 = Mathf.Max(a.y, b.y);
+        int n = Mathf.RoundToInt((z1 - z0) / 0.27f);
+        for (int k = 0; k < n; k++)
+        {
+            float za = Mathf.Lerp(z0, z1, k / (float)n), zb = Mathf.Lerp(z0, z1, (k + 1f) / n), mid = (za + zb) * 0.5f;
+            void Board(float xa, float xb) { if (xb - xa > 0.02f) HulkShapes.Slab(g, U(seed, k, 9625) < 0.4f ? OldPlank : Plank, new Vector3((xa + xb) * 0.5f, y - 0.03f, mid), new Vector3(xb - xa, 0.06f, zb - za - 0.01f), Quaternion.identity); }
+            if (mid < hz0 || mid > hz1) Board(x0, x1);
+            else
+            {
+                Board(x0, hx0);
+                Board(hx1, x1);
+            }
+        }
+        g.within = was;
+        g.shown = GrownShown.Always;
     }
 
     static void Cambered(Grown g, Vector3 lo, Vector3 hi, string look, bool ridgeAlongX, int number)
@@ -436,15 +432,46 @@ public static class HulkLandingKit
         foreach (var (s, hand) in ports) Port(r, g, h, s, low + 1.02f, hand, 0.31f, 0.58f, U(b.seed, n, 9602) < 0.3f ? Plank : OldTar, U(b.seed, n++, 9603) < 0.8f, hand < 0f);
         Hung(g, h, b, holes);
         PlainStern(g, h, b.wall, h.Rail(b.wide), gates.Where(k => k.at > b.wide - 0.1f).ToList());
-        Decked(g, h, 0.5f, b.wide, s => h.Rail(s) - HulkShapes.Bulwark);
-        Lined(r, g, h, sd - 4.2f, sd + 4.2f, Ceiling, holes.Where(o => o.lo < low + 1f).ToList());
-        float back = Mathf.Min(b.deep * 0.5f + 0.85f, b.deep - 2.55f);
-        Entered(r, g, xd, at.y, at.y + 0.34f, 0.94f, back, 3.2f, b.wall == Tar ? OldPlank : OldTar, U(b.seed, 12, 9601) < 0.5f ? Plank : Fresh);
-        Household(r, g, xd - 3.8f, xd + 3.8f, 0f, b.deep - 0.55f, true, b.chimney);
-        float mast = b.wide * 0.3f, house0 = b.wide * 0.55f, house1 = b.wide * 0.84f;
+        float back = Mathf.Min(b.deep * 0.5f + 0.85f, b.deep - 2.55f), high = deck - 0.26f, house0 = b.wide * 0.55f, house1 = b.wide * 0.84f;
+        Vector3 lo = new(b.wide - house1, deck + 0.02f, b.deep * 0.5f - 1.75f), hi = new(b.wide - house0, deck + 2.16f + 0.3f * U(b.seed, 16, 9601), b.deep * 0.5f + 1.75f);
+        var who = HulkHousehold.Of(b.household.name);
+        var plumb = HulkInside.Plumb(b);
+        float from = sd - (2.3f + 0.4f * Mathf.Min(who.People, 5)), to = Mathf.Min(b.wide * 0.9f, Mathf.Max(house0 + 3.1f, sd + 3.4f + 0.35f * Mathf.Min(who.People, 5)));
+        var climb = new HulkLadder(new Vector3(hi.x + 0.16f, 0.02f, hi.z - 0.52f), new Vector2(-1f, 0f), deck);
+        var side = (HulkInside.Side)(int)(2.99f * U(b.seed, 17, 9601));
+        float inset = side == HulkInside.Side.Ribbed ? 0.2f : 0.29f;
+        var low0 = new HulkRoom("below deck", HulkInside.Edge(h, from + 0.06f, to - 0.06f, low + 0.12f, inset), 0.02f, high, new Vector2(xd, at.y + 1f));
+        var up0 = new HulkRoom("in the deckhouse", HulkInside.Box(lo.x + 0.06f, lo.z + 0.06f, hi.x - 0.06f, hi.z - 0.06f), deck + 0.02f, hi.y - lo.y + 0.1f, climb.On(climb.Long + 0.4f));
+        float hut = hi.x - 0.85f;
+        low0.Leave(new Vector2(xd, at.y + 0.8f), Vector2.right, 0.78f, 0.75f);
+        up0.Leave(new Vector2(hut, lo.z + 0.4f), Vector2.right, 0.45f, 0.45f);
+        up0.Use("the way out on deck", new Vector2(hut, lo.z + 0.42f));
+        HulkInside.Climb(low0, up0, climb);
+        HulkInside.Below(low0, who, b.seed, new Vector2(0f, -1f), new Vector2(1f, 0f), false);
+        var pipe = HulkInside.Above(up0, who, b.seed, new Vector2(lo.x + 0.4f, hi.z), new Vector2(lo.x, lo.z), b.chimney, false);
+        var lit0 = HulkInside.Storey(r, low0);
+        var lit1 = HulkInside.Storey(r, up0, 0.1f);
+        lit0.doors.Add(new Vector3(xd, 1.1f, at.y + 0.1f));
+        lit1.doors.Add(new Vector3(hut, deck + 1.1f, lo.z));
+        var gap = HulkInside.GapOf(h, climb);
+        HulkInside.Hold(g, h, from, to, low, high, holes.Where(o => o.lo < low + 1.2f).ToList(), side, gap);
+        Decked(g, h, 0.5f, b.wide, s => h.Rail(s) - HulkShapes.Bulwark, new HulkGap(house0, house1, -1.75f, 1.75f));
+        HulkInside.Daylight(lit0, h, holes.Where(o => o.lo < low + 1.2f && o.lo > low + 0.5f), from, to);
+        Floored(g, lo.x, lo.z, hi.x, hi.z, deck + 0.02f, climb, b.seed);
+        HulkInside.Ladder(g, climb, 0.32f, true);
+        Entered(r, g, xd, at.y, at.y + 0.34f, 0.94f, b.wall == Tar ? OldPlank : OldTar, U(b.seed, 12, 9601) < 0.5f ? Plank : Fresh);
+        HulkInside.Fill(r, g, low0, lit0, plumb, b.seed, true);
+        HulkInside.Fill(r, g, up0, lit1, plumb, b.seed + 1, false);
+        HulkInside.Walls(r, g, low0, lit0, plumb, ports.Where(q => q.s > from && q.s < to).Select(q => h.Skin(q.s, low + 1.3f, q.hand, -0.25f)).Select(q => new Vector2(q.x, q.z)).Append(new Vector2(xd, at.y + 0.2f)).Append(climb.On(climb.Long * 0.6f)).ToList(), b.seed, 4);
+        HulkInside.Lamps(r, g, low0, lit0, plumb, new Vector2(xd, b.deep * 0.5f - 0.3f), new Vector2(b.wide - to + 1.6f, b.deep * 0.5f - 0.6f), new Vector2(b.wide - from - 1.5f, b.deep * 0.5f + 0.7f));
+        HulkInside.Overhead(r, g, low0, lit0, plumb, b.seed, 5, climb.On(0.6f));
+        HulkInside.Floorcloth(g, low0, new Vector2(xd - 0.6f, b.deep * 0.5f - 0.6f), 2.7f, 1.8f, who.cover, OldTar, b.seed);
+        HulkInside.Floorcloth(g, up0, new Vector2((lo.x + hi.x) * 0.5f - 1.2f, b.deep * 0.5f - 0.5f), 2.4f, 1.5f, who.second, Brown, b.seed);
+        HulkInside.Lamps(r, g, up0, lit1, plumb, new Vector2((lo.x + hi.x) * 0.5f - 0.5f, b.deep * 0.5f - 0.3f));
+        float mast = b.wide * 0.3f;
         if (b.rise > 1f) Mast(r, g, h, b, mast, b.rise, 3);
         Bowsprit(r, g, h, b.seed, 1.6f + 1.4f * U(b.seed, 13, 9601), U(b.seed, 14, 9601) < 0.5f ? Bleached : Brown, U(b.seed, 15, 9601) < 0.55f);
-        if (b.lean) House(r, g, new Vector3(b.wide - house1, deck, b.deep * 0.5f - 1.75f), new Vector3(b.wide - house0, deck + 2.05f + 0.3f * U(b.seed, 16, 9601), b.deep * 0.5f + 1.75f), Plank, Tar, true, 1f, b.seed, b.chimney);
+        House(r, g, lo, hi, Plank, Tar, true, hut, b.seed, pipe, lit1);
         OnDeck(r, g, h, b, b.wide * 0.36f, house0);
         Name(g, h, b.seed);
     }
@@ -592,7 +619,7 @@ public static class HulkLandingKit
         g.shown = GrownShown.Always;
     }
 
-    static void Castle(KitRecipe r, Grown g, HullForm h, string tone, float from, float top, float cabin, bool pipe, IReadOnlyList<float> rows, int across, bool rich, IReadOnlyList<HullHole> low, string trim, bool doored = true, float foot = -0.4f)
+    static void Castle(KitRecipe r, Grown g, HullForm h, string tone, float from, float top, float cabin, Vector2? pipe, IReadOnlyList<float> rows, int across, bool rich, IReadOnlyList<HullHole> low, string trim, bool doored = true, float foot = -0.4f, float smoke = 0.3f)
     {
         float Top(float s) => top + 0.5f * Mathf.Pow((s - from) / (h.length - from), 2f);
         var holes = new List<HullHole>();
@@ -606,7 +633,7 @@ public static class HulkLandingKit
         if (low != null) holes.AddRange(low);
         int count = Mathf.RoundToInt((Top(h.length) - Mathf.Max(0f, foot)) / 0.32f);
         g.shown = GrownShown.Whole;
-        HulkShapes.Strakes(g, h, from, h.length, h.Rail, Top, Mathf.Max(3, Mathf.RoundToInt((top - h.side) / 0.36f)), (j, k) => U(h.number + j, k, 9691) is var u && u < 0.18f ? OldPlank : u < 0.24f ? Fresh : tone == Tar ? j % 4 == 2 ? Brown : OldTar : tone);
+        HulkShapes.Strakes(g, h, from, h.length, h.Rail, Top, Mathf.Max(3, Mathf.RoundToInt((top - h.side) / 0.36f)), (j, k) => U(h.number + j, k, 9691) is var u && u < 0.18f ? OldPlank : u < 0.24f ? Fresh : tone == Tar ? j % 4 == 2 ? Brown : OldTar : tone, CastlePorts(h, from, cabin));
         HulkShapes.Transom(g, h, foot, Top(h.length), count, j => j < 2 && foot < 0f ? Weed : U(h.number, j, 9692) is var u && u < 0.16f ? OldPlank : j * 0.32f > h.side ? tone == Tar ? OldTar : tone : tone, holes);
         g.shown = GrownShown.Plain;
         HulkShapes.Strakes(g, h, from, h.length, h.Rail, Top, 1, (_, _) => tone == Tar ? OldTar : tone, null, 4f, false);
@@ -626,8 +653,7 @@ public static class HulkLandingKit
             g.shown = GrownShown.Always;
         }
         foreach (float y in rows) r.Glow(SolidShape.Box, Lamp, h.On(h.length, y + 0.5f, 0f) + way * 0.9f, new Vector3(h.beam * 0.3f, 1f, h.beam * 0.3f), Quaternion.identity);
-        for (int k = 0; k < (int)((h.length - from - 0.8f) / 1.7f); k++)
-            foreach (float hand in new[] { -1f, 1f }) Port(r, g, h, from + 1.1f + 1.7f * k, cabin + 0.95f, hand, 0.27f, 0.6f, k % 2 == 0 ? OldTar : Plank, true, k == 0);
+        foreach (var o in CastlePorts(h, from, cabin)) Port(r, g, h, o.at, o.lo, o.hand, o.half, o.hi - o.lo, (int)(o.at * 3f) % 2 == 0 ? OldTar : Plank, true, o.at < from + 1.5f);
         Decked(g, h, from, h.length, s => Top(s) - 0.02f);
         float w0 = h.Wide(from, cabin + 1f);
         int boards = Mathf.RoundToInt(2f * w0 / 0.27f);
@@ -635,12 +661,14 @@ public static class HulkLandingKit
         for (int k = 0; k < boards; k++)
         {
             float x = -w0 + 2f * w0 * (k + 0.5f) / boards;
-            Vector3 a = h.On(from, !doored && Mathf.Abs(x) < 0.95f ? cabin + 2.42f : cabin - 0.1f, x), c = h.On(from, Top(from), x * h.Wide(from, Top(from)) / w0);
-            HulkShapes.Slab(g, k % 7 == 1 ? Fresh : k % 3 == 0 ? OldPlank : Plank, (a + c) * 0.5f, new Vector3(2f * w0 / boards - 0.012f, Vector3.Distance(a, c), 0.07f), Quaternion.LookRotation(way, (c - a).normalized));
+            Vector3 a = h.On(from, !doored && Mathf.Abs(x) < 0.95f ? cabin + 2.42f : doored && Mathf.Abs(x - CabinDoor) < 0.46f ? cabin + 1.98f : cabin - 0.1f, x), c = h.On(from, Top(from), x * h.Wide(from, Top(from)) / w0);
+            HulkShapes.Slab(g, k % 7 == 1 ? Fresh : k % 3 == 0 ? OldPlank : Plank, (a + c) * 0.5f, new Vector3(2f * w0 / boards + 0.002f, Vector3.Distance(a, c), 0.06f + 0.02f * (k % 2)), Quaternion.LookRotation(way, (c - a).normalized));
         }
-        if (doored) {
-        HulkShapes.Slab(g, OldTar, h.On(from, cabin + 0.88f, 0.9f) + h.fore * 0.05f, new Vector3(0.84f, 1.76f, 0.06f), facing);
-        for (int k = 0; k < 4; k++) HulkShapes.Slab(g, Plank, h.On(from, cabin + 0.86f, 0.9f + 0.18f * (k - 1.5f)) + h.fore * 0.09f, new Vector3(0.17f, 1.64f, 0.04f), facing);
+        if (doored)
+        {
+            foreach (float x in new[] { -0.5f, 0.5f }) HulkShapes.Slab(g, OldTar, h.On(from, cabin + 1f, CabinDoor + x), new Vector3(0.1f, 2.05f, 0.14f), facing);
+            HulkShapes.Slab(g, OldTar, h.On(from, cabin + 2.02f, CabinDoor), new Vector3(1.14f, 0.1f, 0.16f), facing);
+            for (int k = 0; k < 4; k++) HulkShapes.Slab(g, k == 1 ? Fresh : Plank, h.On(from, cabin + 0.98f, CabinDoor + 0.62f) + h.fore * (0.14f + 0.2f * k), new Vector3(0.04f, 1.86f, 0.19f), Quaternion.LookRotation(h.fore, Vector3.up));
         }
         g.shown = GrownShown.Plain;
         if (doored) HulkShapes.Slab(g, Plank, h.On(from, (cabin + top) * 0.5f, 0f), new Vector3(2f * w0, top - cabin, 0.1f), facing);
@@ -669,10 +697,46 @@ public static class HulkLandingKit
             HulkShapes.Spar(g, h.On(h.length, Top(h.length) + 0.8f, x), hook - Vector3.up * 0.1f, 0.08f, 0.05f, Iron, 5);
             HulkShapes.Lantern(r, g, hook + Vector3.up * 0.55f, 0f, rich ? 0.27f : 0.22f);
         }
-        if (!pipe) return;
-        var pipeAt = h.On(from + 1.4f, Top(from), w0 * 0.5f);
-        HulkShapes.Spar(g, pipeAt, pipeAt + new Vector3(0.05f, 1.7f, 0.05f), 0.22f, 0.2f, Iron, 8);
-        g.Tube(new[] { pipeAt + new Vector3(0.05f, 1.76f, 0.05f), pipeAt + new Vector3(0.05f, 1.95f, 0.05f) }, t => 0.22f - 0.18f * t, 8, (_, _) => Iron);
+        if (pipe is { } p) Pipe(r, g, new Vector3(p.x, h.stem.y + Top(from), p.y), 1.7f, 0.11f, smoke);
+    }
+
+    const float CabinDoor = 0.9f;
+
+    static List<HullHole> CastlePorts(HullForm h, float from, float cabin)
+    {
+        var holes = new List<HullHole>();
+        for (int k = 0; k < (int)((h.length - from - 0.8f) / 1.7f); k++)
+            foreach (float hand in new[] { -1f, 1f }) holes.Add(new HullHole(hand, from + 1.1f + 1.7f * k, 0.27f, cabin + 0.95f, cabin + 1.55f));
+        return holes;
+    }
+
+    static void SternWall(Grown g, HullForm h, float cabin, float top, float row, int across, string look, float inward = 0.11f)
+    {
+        bool was = g.within;
+        g.within = true;
+        g.shown = GrownShown.Whole;
+        var turn = Quaternion.LookRotation(h.fore, Vector3.up);
+        float w = h.Wide(h.length, row) - 0.3f, each = 2f * w / across, half = each * 0.36f;
+        Vector3 At(float x, float y) => h.On(h.length, y, x) + h.fore * inward;
+        void Rows(float y0, float y1)
+        {
+            int n = Mathf.Max(1, Mathf.RoundToInt((y1 - y0) / 0.22f));
+            for (int k = 0; k < n; k++)
+            {
+                float y = Mathf.Lerp(y0, y1, (k + 0.5f) / n);
+                HulkShapes.Slab(g, U(h.number + k, (int)(y * 9f), 9626) < 0.3f ? OldPlank : look, At(0f, y), new Vector3(2f * h.Wide(h.length, y) - 0.12f, (y1 - y0) / n + 0.002f, 0.04f + 0.02f * (k % 2)), turn);
+            }
+        }
+        Rows(cabin, row - 0.04f);
+        Rows(row + 1.08f, top);
+        for (int k = 0; k <= across; k++)
+        {
+            float x0 = k == 0 ? -w - 0.34f : -w + each * (k - 0.5f) + half, x1 = k == across ? w + 0.34f : -w + each * (k + 0.5f) - half, x = (x0 + x1) * 0.5f;
+            HulkShapes.Beam(g, k % 2 == 0 ? OldPlank : look, At(x, row - 0.06f), At(x, row + 1.1f), x1 - x0, 0.06f);
+        }
+        HulkShapes.Slab(g, Brown, At(0f, row - 0.05f) + h.fore * 0.08f, new Vector3(2f * w + 0.4f, 0.05f, 0.2f), turn);
+        g.within = was;
+        g.shown = GrownShown.Always;
     }
 
     static void Quarters(Grown g, HullForm h, float top, string look)
@@ -715,13 +779,67 @@ public static class HulkLandingKit
         foreach (float hand in new[] { -1f, 1f })
             for (float s = ports; s < h.length * 0.95f; s += 2.4f) side.Add((s, hand));
         foreach (var (s, hand) in side) holes.Add(new HullHole(hand, s, 0.3f, low + 1f, low + 1.55f));
-        Hull(g, h, b.wall, h.length, holes, striped: U(b.seed, 11, 9601) < 0.5f);
+        Hull(g, h, b.wall, h.length, holes.Concat(CastlePorts(h, from, cabin)).ToList(), striped: U(b.seed, 11, 9601) < 0.5f);
         int n = 0;
         foreach (var (s, hand) in side) Port(r, g, h, s, low + 1f, hand, 0.3f, 0.55f, U(b.seed, n, 9602) < 0.4f ? Plank : OldTar, U(b.seed, n++, 9603) < 0.7f, n % 3 == 0);
         Hung(g, h, b, holes);
         var at = DoorAt(b);
         var lowHoles = new List<HullHole> { new(0f, 0f, 0.5f, low - 0.1f, low + DoorHigh + 0.12f) };
-        Castle(r, g, h, b.wall, from, top, cabin, b.chimney, new[] { cabin + 0.62f }, rich ? 5 : 4, rich, lowHoles, trim);
+        var who = HulkHousehold.Of(b.household.name);
+        var plumb = HulkInside.Plumb(b);
+        var look = (HulkInside.Side)(int)(2.99f * U(b.seed, 17, 9601));
+        float hand0 = U(b.seed, 18, 9601) < 0.5f ? -1f : 1f, first = h.length - (who.People > 3 || inn ? 8.6f : who.People > 1 ? 7.8f : 7f), high = deck - 0.26f, over = top - cabin - 0.14f;
+        var climb = new HulkLadder(new Vector3(xc + hand0 * 2.02f, 0.02f, 3.5f), new Vector2(0f, 1f), deck);
+        var low0 = new HulkRoom("below", HulkInside.Edge(h, first + 0.06f, h.length - 0.42f, low + 0.12f, look == HulkInside.Side.Ribbed ? 0.2f : 0.29f), 0.02f, high, new Vector2(xc, 1.9f));
+        var up0 = new HulkRoom("in the stern cabin", HulkInside.Edge(h, from + 0.08f, h.length - 0.1f, cabin + 0.1f, 0.28f), deck + 0.02f, over, climb.On(climb.Long + 0.4f));
+        low0.Leave(new Vector2(xc, 1.6f), Vector2.right, 0.8f, 0.72f);
+        var out_ = h.On(from + 0.5f, cabin, CabinDoor);
+        up0.Leave(new Vector2(out_.x, out_.z), Vector2.right, 0.48f, 0.5f);
+        up0.Use("the way out on deck", new Vector2(out_.x, out_.z));
+        HulkInside.Climb(low0, up0, climb);
+        Vector2? pipe;
+        if (inn)
+        {
+            HulkInside.TapRoom(low0, who, b.seed, new Vector2(xc, 9f));
+            pipe = HulkInside.InnRooms(up0, b.seed, xc);
+        }
+        else
+        {
+            up0.Put(HulkThings.WindowSeat(who.second), new Vector2(xc, 0f), true, false);
+            HulkInside.Below(low0, who, b.seed, new Vector2(0f, -1f), new Vector2(1f, 0f), true);
+            pipe = HulkInside.Above(up0, who, b.seed, new Vector2(xc - hand0 * 2.8f, 2.6f), new Vector2(xc - hand0 * 2.6f, 7f), b.chimney, true);
+        }
+        var lit0 = HulkInside.Storey(r, low0);
+        var lit1 = HulkInside.Storey(r, up0);
+        lit0.doors.Add(new Vector3(xc, 1.1f, 0.9f));
+        lit1.doors.Add(new Vector3(out_.x, deck + 1.1f, out_.z + 0.45f));
+        var gap = HulkInside.GapOf(h, climb);
+        HulkInside.Hold(g, h, first, h.length - 0.05f, low, high, holes.Where(o => o.lo < low + 1.2f).ToList(), look, gap, true, true, false);
+        HulkInside.Hold(g, h, from + 0.04f, h.length - 0.05f, cabin + 0.02f, over, CastlePorts(h, from, cabin), rich ? HulkInside.Side.Washed : HulkInside.Side.Lined, null, false, true, false, gap);
+        SternWall(g, h, cabin, top, cabin + 0.62f, rich ? 5 : 4, rich ? CityLooks.OldLimewash : Plank);
+        g.within = true;
+        g.shown = GrownShown.Whole;
+        for (int k = 0; k < 22; k++)
+        {
+            float half = h.Wide(h.length, low + 1.4f) - 0.1f, x = -half + 2f * half * (k + 0.5f) / 22f, foot = Mathf.Abs(x) < 0.6f ? low + DoorHigh + 0.08f : low;
+            HulkShapes.Beam(g, k % 3 == 0 ? OldPlank : look == HulkInside.Side.Washed ? CityLooks.OldLimewash : Plank, h.On(h.length, foot, x) + h.fore * 0.13f, h.On(h.length, low + high + 0.05f, x) + h.fore * 0.13f, 2f * half / 22f + 0.002f, 0.04f);
+        }
+        g.within = false;
+        g.shown = GrownShown.Always;
+        HulkInside.Daylight(lit0, h, holes.Where(o => o.lo < low + 1.2f && o.lo > low + 0.5f), first, h.length - 0.3f);
+        HulkInside.Daylight(lit1, h, CastlePorts(h, from, cabin), from, h.length);
+        for (int k = -1; k <= 1; k++) lit1.windows.Add((h.On(h.length, cabin + 1.15f, 1.7f * k) + h.fore * 0.35f, 1.3f, HulkShapes.Sail));
+        HulkInside.Ladder(g, climb, 0.34f, true);
+        HulkInside.Fill(r, g, low0, lit0, plumb, b.seed, true);
+        HulkInside.Fill(r, g, up0, lit1, plumb, b.seed + 1, false);
+        var shut = side.Where(q => q.s > first).Select(q => h.Skin(q.s, low + 1.3f, q.hand, -0.25f)).Select(q => new Vector2(q.x, q.z)).Append(new Vector2(xc, 1f)).Append(climb.On(climb.Long * 0.6f, -0.4f)).Append(climb.On(climb.Long * 0.6f, 0.4f)).ToList();
+        HulkInside.Walls(r, g, low0, lit0, plumb, shut, b.seed, 4);
+        HulkInside.Lamps(r, g, low0, lit0, plumb, new Vector2(xc - 0.5f * hand0, 3.4f), new Vector2(xc - 0.4f * hand0, 7f));
+        HulkInside.Lamps(r, g, up0, lit1, plumb, new Vector2(xc - 0.5f * hand0, 3.4f), new Vector2(xc, 6.6f));
+        HulkInside.Overhead(r, g, low0, lit0, plumb, b.seed, 4, climb.On(0.6f));
+        HulkInside.Floorcloth(g, low0, new Vector2(xc, 3.6f), 1.8f, 2.7f, who.cover, OldTar, b.seed);
+        HulkInside.Floorcloth(g, up0, new Vector2(xc - 0.3f * hand0, 3.9f), 2.4f, 2.7f, rich ? CityLooks.Madder : who.second, rich ? CityLooks.Woad : Brown, b.seed);
+        Castle(r, g, h, b.wall, from, top, cabin, pipe, new[] { cabin + 0.62f }, rich ? 5 : 4, rich, lowHoles, trim);
         Gallery(r, g, h, cabin + 0.02f, rich ? 0.95f : 0.62f, trim, b.wall);
         foreach (float x in new[] { -2.1f, 2.1f })
         {
@@ -731,9 +849,7 @@ public static class HulkLandingKit
             HulkShapes.Slab(g, OldTar, p + Vector3.up * 0.3f + h.fore * -0.15f, new Vector3(0.05f, 0.52f, 0.03f), Quaternion.identity);
         }
         Decked(g, h, 0.5f, from, s => h.Rail(s) - HulkShapes.Bulwark);
-        Lined(r, g, h, h.length - 6.6f, h.length - 0.75f, Ceiling, null);
-        Entered(r, g, xc, at.y, 0.86f, 0.98f, 4.6f, 1.5f, trim, b.wall == Tar ? Fresh : Plank);
-        Household(r, g, xc - 2.6f, xc + 2.6f, 1f, 7.1f, false, rich);
+        Entered(r, g, xc, at.y, 0.86f, 0.98f, trim, b.wall == Tar ? Fresh : Plank);
         if (b.rise > 1f) Mast(r, g, h, b, h.length * 0.3f, b.rise, inn ? 6 : 3);
         if (b.rise > 20f) Mizzen(r, g, h, from + 2.2f, top, b.rise * 0.52f, b.seed);
         Bowsprit(r, g, h, b.seed, 1.8f + 1.4f * U(b.seed, 13, 9601), inn ? Fresh : rich ? Bleached : Brown, U(b.seed, 15, 9601) < 0.6f);
@@ -780,31 +896,64 @@ public static class HulkLandingKit
         HulkShapes.Ribbon(g, h, 0f, h.length - 2.4f, h.Rail, 0.09f, 0.07f, OldPlank, null, 1.6f, 0.14f);
         HulkShapes.Stem(g, h, OldTar, 0.5f);
         Decked(g, h, 0.6f, h.length, _ => low - 0.005f);
-        float ridge = 2.95f, z1 = Mathf.Min(b.deep - 3.2f, SunkAt + 7.2f), half = b.wide * 0.5f - 0.12f;
+        float ridge = 3.2f, eave = 0.98f, z1 = Mathf.Min(b.deep - 2.9f, SunkAt + 7.6f), half = b.wide * 0.5f - 0.12f;
+        float Roof(float x) => Mathf.Lerp(ridge - 0.34f, eave - 0.2f, Mathf.Abs(x - xc) / (half + 0.1f));
         r.Begin(KitPart.Panel, Plank);
         const int boards = 14;
         for (int k = 0; k < boards; k++)
         {
-            float x0 = -half + 2f * half * k / boards, x1 = x0 + 2f * half / boards, xm = (x0 + x1) * 0.5f, high = (ridge - 0.35f) * (1f - Mathf.Abs(xm) / (half + 0.42f)) + 0.12f;
+            float x0 = -half + 2f * half * k / boards, x1 = x0 + 2f * half / boards, xm = (x0 + x1) * 0.5f, high = Roof(xc + xm) + 0.24f;
             if (Mathf.Abs(xm) < 0.5f) r.Box(k % 2 == 0 ? OldPlank : Plank, new Vector3(xc + x0, DoorHigh + 0.05f, SunkAt), new Vector3(xc + x1 - 0.01f, high, SunkAt + 0.07f));
             else r.Box(U(b.seed, k, 9704) < 0.3f ? Fresh : U(b.seed, k, 9705) < 0.4f ? OldPlank : Plank, new Vector3(xc + x0, 0f, SunkAt), new Vector3(xc + x1 - 0.01f, high, SunkAt + 0.07f));
         }
         var top = new[] { new Vector3(xc, ridge, SunkAt - 0.75f), new Vector3(xc, ridge + 0.1f, z1) };
         foreach (float s in new[] { -1f, 1f })
         {
-            Vector3 e0 = new(xc + s * (half + 0.22f), h.side - low + 0.02f, SunkAt - 0.55f), e1 = new(xc + s * (half + 0.05f), h.side - low + 0.05f, z1);
-            HulkShapes.Awning(g, top[0], top[1], e1, e0, 0.14f, b.seed + (int)s, s > 0f ? b.roof : b.roof == HulkShapes.Sail ? HulkShapes.OldSail : HulkShapes.Sail, 6, 0.08f);
+            Vector3 e0 = new(xc + s * (half + 0.24f), eave, SunkAt - 0.55f), e1 = new(xc + s * (half + 0.12f), eave + 0.03f, z1);
+            HulkShapes.Awning(g, top[0], top[1], e1, e0, 0.05f, b.seed + (int)s, s > 0f ? b.roof : b.roof == HulkShapes.Sail ? HulkShapes.OldSail : HulkShapes.Sail, 6, 0.08f);
         }
-        g.Leaf(2, 5, (i, j) => Vector3.Lerp(new Vector3(xc + Mathf.Lerp(-half, half, i / 2f), h.side - low, z1), new Vector3(xc, ridge + 0.1f, z1), j / 5f), HulkShapes.TanSail);
+        g.shown = GrownShown.Whole;
+        foreach (float s in new[] { -1f, 1f })
+            for (int k = 0; k < 3; k++) HulkShapes.Beam(g, U(b.seed + k, (int)s + 2, 9707) < 0.4f ? Fresh : OldPlank, h.Skin(h.length - b.deep + 0.3f + b.deep - SunkAt, h.side + 0.09f + 0.13f * k, s, -0.02f), new Vector3(xc + s * (half + 0.02f), h.side - low + 0.09f + 0.13f * k, z1), 0.04f, 0.125f);
+        g.shown = GrownShown.Always;
+        g.Leaf(4, 5, (i, j) => Vector3.Lerp(new Vector3(xc + Mathf.Lerp(-half, half, i / 4f), 0f, z1), new Vector3(xc + Mathf.Lerp(-half, half, i / 4f) * 0.98f, Roof(xc + Mathf.Lerp(-half, half, i / 4f)) + 0.28f, z1), j / 5f), b.seed % 2 == 0 ? HulkShapes.TanSail : HulkShapes.OldSail);
         HulkShapes.Spar(g, new Vector3(xc, 0f, SunkAt - 0.7f) + Vector3.right * 0.95f, top[0] + new Vector3(-0.1f, 0.25f, 0f), 0.11f, 0.08f, OldPlank, 6);
         HulkShapes.Spar(g, new Vector3(xc, 0f, SunkAt - 0.7f) - Vector3.right * 0.95f, top[0] + new Vector3(0.1f, 0.25f, 0f), 0.11f, 0.08f, OldPlank, 6);
         HulkShapes.Spar(g, new Vector3(xc, 0f, z1 + 0.5f), new Vector3(xc + 0.25f, ridge + b.rise, z1 + 0.35f), 0.3f, 0.18f, OldTar, 7);
         HulkShapes.Line(g, top[0], new Vector3(xc, h.Rail(0f) - low, b.deep), 0.1f, 0.05f, 3);
-        r.Within = true;
-        Place(r, "sea chest", xc - 0.62f, SunkAt + 3.6f, 90f);
-        Place(r, "berths", xc + 0.55f, SunkAt + 5.4f, 90f);
-        r.Within = false;
-        Entered(r, g, xc, SunkAt, SunkAt + 0.14f, 0.86f, SunkAt + 2.9f, 0.55f, OldPlank, U(b.seed, 6, 9704) < 0.5f ? Plank : Fresh, true);
+        var who = HulkHousehold.Of(b.household.name);
+        var plumb = HulkInside.Plumb(b);
+        float inner = h.Wide(b.deep - SunkAt - 0.3f, low + 0.15f) - 0.16f, inner1 = h.Wide(b.deep - z1 + 0.1f, low + 0.15f) - 0.16f;
+        var room = new HulkRoom("under the sail", new[] { new Vector2(xc - inner, SunkAt + 0.16f), new Vector2(xc + inner, SunkAt + 0.16f), new Vector2(xc + inner1, z1 - 0.06f), new Vector2(xc - inner1, z1 - 0.06f) }, 0.02f, ridge - 0.3f, new Vector2(xc, SunkAt + 1.3f)) { roof = p => Roof(p.x) };
+        room.Leave(new Vector2(xc, SunkAt + 0.85f), Vector2.right, 0.66f, 0.72f);
+        HulkInside.UnderSail(room, who, b.seed, z1);
+        var lit = HulkInside.Storey(r, room);
+        lit.doors.Add(new Vector3(xc, 1.1f, SunkAt));
+        g.within = true;
+        g.shown = GrownShown.Whole;
+        foreach (float s in new[] { -1f, 1f })
+            g.Sheet(8, 5, (i, j) => Vector3.Lerp(new Vector3(xc, ridge - 0.24f, Mathf.Lerp(SunkAt + 0.06f, z1, i / 8f)), new Vector3(xc + s * (half + 0.12f), eave - 0.1f, Mathf.Lerp(SunkAt + 0.06f, z1, i / 8f)), j / 5f) - Vector3.up * (0.1f * Mathf.Sin(Mathf.PI * j / 5f) * (0.6f + 0.4f * Mathf.Sin(3f * i))), (i, j) => U(b.seed + i, j + (s > 0f ? 9 : 0), 9708) is var u && u < 0.14f ? HulkShapes.TanSail : u < 0.24f ? CityLooks.Linen : s > 0f ? HulkShapes.OldSail : HulkShapes.Sail, false, s > 0f);
+        for (int k = 0; k < 14; k++)
+        {
+            float x = -half + 2f * half * (k + 0.5f) / 14f;
+            HulkShapes.Slab(g, k % 5 == 1 ? HulkShapes.TanSail : k % 5 == 3 ? HulkShapes.OldSail : CityLooks.Cloth, new Vector3(xc + x, (Roof(xc + x) + 0.1f) * 0.5f, z1 - 0.03f), new Vector3(2f * half / 14f + 0.002f, Roof(xc + x) + 0.1f, 0.02f), Quaternion.identity);
+        }
+        HulkShapes.Spar(g, new Vector3(xc, ridge - 0.2f, SunkAt), new Vector3(xc, ridge - 0.2f, z1), 0.09f, 0.08f, OldPlank, 6);
+        for (float z = SunkAt + 1.1f; z < z1; z += 1.25f)
+            foreach (float s in new[] { -1f, 1f })
+            {
+                float w = h.Wide(b.deep - z, low + 0.4f) - 0.12f;
+                g.Tube(new[] { new Vector3(xc + s * (w - 0.3f), 0f, z), new Vector3(xc + s * w, 0.3f, z), new Vector3(xc + s * (w + 0.08f), eave, z) }, _ => 0.055f, 5, (_, _) => OldTar);
+            }
+        HulkShapes.Deck(g, h, b.deep - z1 - 0.1f, b.deep - SunkAt, _ => low + 0.01f, 0.26f, (k, i) => (k * 3 + i) % 7 == 0 ? Fresh : (k + i) % 3 == 0 ? OldPlank : Plank, 0.12f, 1.4f);
+        for (float z = SunkAt + 0.3f; z < z1; z += 0.9f) foreach (float s in new[] { -1f, 1f }) HulkShapes.Beam(g, U(b.seed, (int)(z * 7f) + (s > 0f ? 1 : 0), 9709) < 0.4f ? OldPlank : Brown, new Vector3(xc + s * (h.Wide(b.deep - z, low + 0.5f) - 0.15f), 0.46f, z - 0.44f), new Vector3(xc + s * (h.Wide(b.deep - z - 0.44f, low + 0.5f) - 0.15f), 0.46f, z + 0.44f), 0.03f, 0.92f);
+        g.within = false;
+        g.shown = GrownShown.Always;
+        HulkInside.Fill(r, g, room, lit, plumb, b.seed, true);
+        HulkInside.Lamps(r, g, room, lit, plumb, new Vector2(xc, SunkAt + 3.4f));
+        HulkInside.Floorcloth(g, room, new Vector2(xc, SunkAt + 3.6f), 1.2f, 2.1f, who.second, CityLooks.OldRope, b.seed);
+        lit.windows.Add((new Vector3(xc + 0.8f, 1.9f, SunkAt + 4f), 0.9f, HulkShapes.Sail));
+        Entered(r, g, xc, SunkAt, SunkAt + 0.14f, 0.86f, OldPlank, U(b.seed, 6, 9704) < 0.5f ? Plank : Fresh, true);
         g.shown = GrownShown.Whole;
         if (b.lean) HulkShapes.Awning(g, new Vector3(xc - 1.7f, 2.35f, 0.3f), new Vector3(xc + 1.7f, 2.2f, 0.1f), new Vector3(xc + 1.6f, 2.6f, SunkAt - 0.2f), new Vector3(xc - 1.6f, 2.6f, SunkAt - 0.2f), 0.25f, b.seed + 9, HulkShapes.TanSail, 3);
         HulkShapes.Cask(g, new Vector3(xc + 1.35f, 0f, 1.9f), 0.7f, 0.25f, false, 0f, Brown, Weed);
@@ -816,11 +965,8 @@ public static class HulkLandingKit
         string[] washed = { CityLooks.Linen, HulkShapes.TanSail, CityLooks.Woad, HulkShapes.OldSail };
         for (int k = 0; k < 4; k++) HulkShapes.Cloth(g, Vector3.Lerp(lineA, lineB, 0.1f + 0.2f * k) - Vector3.up * 0.1f, Vector3.Lerp(lineA, lineB, 0.25f + 0.2f * k) - Vector3.up * 0.1f, 0.55f + 0.3f * U(b.seed, k, 9706), k, washed[(k + Mathf.Abs(b.seed)) % 4]);
         if (U(b.seed, 9, 9706) < 0.6f) HulkShapes.Net(g, new Vector3(xc - half - 0.1f, 1.3f, 4f), new Vector3(xc - half - 0.1f, 1.2f, 6.4f), new Vector3(xc - half - 0.25f, 0.3f, 6.2f), new Vector3(xc - half - 0.25f, 0.25f, 4.2f), 0.2f, 0.19f);
-        if (b.chimney)
-        {
-            HulkShapes.Spar(g, new Vector3(xc - 1.1f, 1f, z1 - 1.2f), new Vector3(xc - 1.15f, 3f, z1 - 1.2f), 0.18f, 0.16f, Iron, 7);
-            g.Tube(new[] { new Vector3(xc - 1.15f, 3.05f, z1 - 1.2f), new Vector3(xc - 1.15f, 3.2f, z1 - 1.2f) }, t => 0.18f - 0.15f * t, 7, (_, _) => Iron);
-        }
+        var tray = room.placed.FirstOrDefault(q => q.thing.name.Contains("embers"));
+        if (b.chimney && tray.thing != null) Pipe(r, g, new Vector3(tray.at.x, Roof(tray.at.x) + 0.05f, tray.at.y), 1.1f, 0.08f, 0.24f);
         g.shown = GrownShown.Always;
     }
 
@@ -880,17 +1026,57 @@ public static class HulkLandingKit
         Wall(0.7f, d - LoftFace, x1, d - LoftFace, false);
         Wall(0.7f, LoftFace, 0.7f, d - LoftFace, false);
         Wall(x1, LoftFace, x1, d - LoftFace, false);
-        Entered(r, g, LoftDoor, LoftFace - 0.05f, LoftFace + 0.12f, 0.94f, d - LoftFace - 1.6f, 2.2f, OldTar, Fresh);
+        Entered(r, g, LoftDoor, LoftFace - 0.05f, LoftFace + 0.12f, 0.94f, OldTar, Fresh);
+        var plumb = HulkInside.Plumb(b);
+        const float up = 2.78f;
+        float Under(float z)
+        {
+            float y = 1.9f;
+            while (y > -1f && h.Wide(h.length * 0.6f, -y) < Mathf.Abs(z - d * 0.5f) + 0.2f) y -= 0.05f;
+            return h.stem.y + y - 0.14f - up;
+        }
+        var climb = new HulkLadder(new Vector3(6.75f, 0.02f, d - LoftFace - 0.5f), new Vector2(-1f, 0f), up - 0.02f);
+        float reach = h.Wide(h.length * 0.6f, -0.35f) - 0.2f;
+        var low0 = new HulkRoom("in the loft's room", HulkInside.Box(0.78f, LoftFace + 0.16f, x1 - 0.08f, d - LoftFace - 0.05f), 0.02f, 2.64f, new Vector2(LoftDoor, LoftFace + 1.3f));
+        var up0 = new HulkRoom("under the turned hull", HulkInside.Box(1f, d * 0.5f - reach, x1 - 0.1f, d * 0.5f + reach), up, 2.7f, climb.On(climb.Long + 0.4f)) { roof = p => Under(p.y) };
+        low0.Leave(new Vector2(LoftDoor, LoftFace + 0.8f), Vector2.right, 0.75f, 0.72f);
+        HulkInside.Climb(low0, up0, climb);
+        HulkInside.Workshop(low0, up0, b.household.name, b.seed);
+        var lit0 = HulkInside.Storey(r, low0);
+        var lit1 = HulkInside.Storey(r, up0);
+        lit0.doors.Add(new Vector3(LoftDoor, 1.1f, LoftFace));
+        lit1.doors.Add(new Vector3(x1 - 0.1f, up + 1.3f, d * 0.5f));
+        lit0.windows.Add((new Vector3(2f, 1.45f, LoftFace + 0.3f), 0.9f, HulkShapes.Sail));
+        lit1.windows.Add((new Vector3(1.3f, up + 1.5f, d * 0.5f), 1.2f, HulkShapes.Sail));
+        Floored(g, 0.7f, LoftFace, x1, d - LoftFace, up, climb, b.seed);
+        g.within = true;
+        g.shown = GrownShown.Whole;
+        for (int k = 0; k < 24; k++) HulkShapes.Slab(g, U(b.seed, k, 9716) < 0.35f ? OldPlank : Plank, new Vector3(0.7f + (x1 - 0.7f) * (k + 0.5f) / 24f, 0.012f, d * 0.5f), new Vector3((x1 - 0.7f) / 24f - 0.01f, 0.02f, d - 2f * LoftFace), Quaternion.identity);
+        for (float x = 1.4f; x < x1; x += 1.2f)
+        {
+            float cutZ = x > climb.head.x - 0.1f && x < climb.foot.x - climb.HoleFrom + 0.1f ? d - LoftFace - 1f : d - LoftFace;
+            HulkShapes.Beam(g, Brown, new Vector3(x, 2.63f, LoftFace), new Vector3(x, 2.63f, cutZ), 0.16f, 0.18f);
+        }
+        g.within = false;
+        foreach (float x in new[] { 0.86f, x1 })
+            for (int k = 0; k < 21; k++)
+            {
+                float z = d * 0.5f - reach - 0.1f + (2f * reach + 0.2f) * (k + 0.5f) / 21f, top = Under(z) + 0.1f, sill = x < 1f && Mathf.Abs(z - d * 0.5f) < 0.55f ? 1f : 0f;
+                if (sill > 0f) HulkShapes.Slab(g, OldPlank, new Vector3(x, up + 0.5f, z), new Vector3(0.05f, 1f, (2f * reach + 0.2f) / 21f - 0.01f), Quaternion.identity);
+                if (top > sill + 0.75f || sill == 0f) HulkShapes.Slab(g, U(b.seed + (int)x, k, 9717) < 0.4f ? OldPlank : Plank, new Vector3(x, up + (sill > 0f ? (1.8f + top) * 0.5f : top * 0.5f), z), new Vector3(0.05f, sill > 0f ? top - 1.8f : top, (2f * reach + 0.2f) / 21f - 0.01f), Quaternion.identity);
+            }
+        g.shown = GrownShown.Always;
+        HulkInside.Ladder(g, climb, 0.16f, true);
+        HulkInside.Fill(r, g, low0, lit0, plumb, b.seed, true);
+        HulkInside.Fill(r, g, up0, lit1, plumb, b.seed + 1, false);
+        HulkInside.Lamps(r, g, low0, lit0, plumb, new Vector2(3.4f, d * 0.45f), new Vector2(5.9f, d * 0.5f));
+        HulkInside.Lamps(r, g, up0, lit1, plumb, new Vector2(3.6f, d * 0.5f));
         foreach (float x in new[] { 2f })
         {
             HulkShapes.Slab(g, OldTar, new Vector3(x, 1.45f, LoftFace - 0.06f), new Vector3(0.9f, 0.76f, 0.08f), Quaternion.identity);
             HulkShapes.Slab(g, Lamp, new Vector3(x, 1.45f, LoftFace - 0.11f), new Vector3(0.7f, 0.56f, 0.04f), Quaternion.identity);
             r.Glow(SolidShape.Box, Lamp, new Vector3(x, 1.45f, LoftFace - 0.4f), Vector3.one * 0.6f, Quaternion.identity);
         }
-        r.Within = true;
-        Place(r, "sea chest", 1.6f, d - LoftFace - 0.6f, 0f);
-        Place(r, "rope coil", 3.4f, d - LoftFace - 0.6f, 0f);
-        r.Within = false;
         HulkShapes.Lantern(r, g, new Vector3(w * 0.76f, 2.7f, d * 0.4f), 0.3f, 0.2f);
         g.shown = GrownShown.Whole;
         string name = b.household.name;
@@ -918,7 +1104,9 @@ public static class HulkLandingKit
     {
         float low = Freeboard(b.kit), cut = b.deep - 1f, xc = b.wide * 0.5f, deck = DeckOf(b), xd = DoorAt(b).x;
         Hull(g, h, b.wall, cut, null);
-        Decked(g, h, 0.5f, cut, s => h.Rail(s) - HulkShapes.Bulwark);
+        var climb = new HulkLadder(new Vector3(xc + 2.02f, 0.02f, 2.7f), new Vector2(0f, 1f), deck);
+        var gap = HulkInside.GapOf(h, climb);
+        Decked(g, h, 0.5f, cut, _ => low + deck, gap);
         float w = h.Wide(cut, low + 1f);
         r.Begin(KitPart.Panel, Plank);
         int n = Mathf.RoundToInt(2f * w / 0.28f);
@@ -929,11 +1117,19 @@ public static class HulkLandingKit
         }
         r.Box(OldPlank, new Vector3(xd - 0.62f, -low - 0.3f, 1f), new Vector3(xd + 0.62f, -0.2f, 1.09f));
         foreach (float y in new[] { 0.35f, 2.5f }) r.Box(OldTar, new Vector3(y < 1f ? xd + 0.7f : xc - w, y, 0.9f), new Vector3(xc + w, y + 0.2f, 1f));
-        Entered(r, g, xd, 1f, 1.17f, 0.94f, 4.2f, 1.3f, OldTar, OldPlank);
-        Lined(r, g, h, cut - 5.4f, cut - 0.15f, Ceiling, null);
-        r.Within = true;
-        Place(r, "sea chest", xc + 1.6f, 5f, 270f);
-        r.Within = false;
+        Entered(r, g, xd, 1f, 1.17f, 0.94f, OldTar, OldPlank);
+        var plumb = HulkInside.Plumb(b);
+        var room = new HulkRoom("in the fore hold", HulkInside.Edge(h, cut - 6f, cut - 0.2f, low + 0.12f, 0.2f), 0.02f, deck - 0.26f, new Vector2(xd, 2.2f));
+        room.Leave(new Vector2(xd, 1.8f), Vector2.right, 0.75f, 0.7f);
+        HulkInside.Climb(room, null, climb);
+        HulkInside.Workshop(room, null, b.household.name, b.seed);
+        var lit = HulkInside.Storey(r, room);
+        lit.doors.Add(new Vector3(xd, 1.1f, 1f));
+        lit.windows.Add((new Vector3(climb.On(climb.Long).x, deck - 0.3f, climb.On(climb.Long - 0.8f).y), 0.9f, HulkShapes.Sail));
+        HulkInside.Hold(g, h, cut - 6f, cut - 0.12f, low, deck - 0.26f, null, HulkInside.Side.Ribbed, gap, true, true, false);
+        HulkInside.Ladder(g, climb, 0.32f, true);
+        HulkInside.Fill(r, g, room, lit, plumb, b.seed, true);
+        HulkInside.Lamps(r, g, room, lit, plumb, new Vector2(xc - 0.6f, 3.4f), new Vector2(xc - 0.3f, 6f));
         bool smoke = b.household.name == "the smokehouse";
         float zc = 5.2f;
         if (smoke)
@@ -948,6 +1144,7 @@ public static class HulkLandingKit
                 f.Box(r, OldPlank, -0.06f, 0.1f, deck, deck + high, -0.06f, 0.1f);
             }
             Cambered(g, new Vector3(xc - half, deck, zc - half), new Vector3(xc + half, deck + high, zc + half), Tar, true, b.seed);
+            r.Glow(SolidShape.Cone, CityLooks.SmokeHole, new Vector3(xc, deck + high - 0.5f, zc), Vector3.one * 1.5f, Quaternion.identity);
             r.Glow(SolidShape.Box, Lamp, new Vector3(xc, deck + 1f, zc - half - 0.5f), Vector3.one * 0.7f, Quaternion.identity);
             g.shown = GrownShown.Whole;
             FishRack(g, new Vector3(xc - 2f, deck, zc + 2.4f), new Vector3(xc + 2f, deck, zc + 2.4f), 1.9f, b.seed);
@@ -966,13 +1163,15 @@ public static class HulkLandingKit
                 }
             g.Tube(new[] { new Vector3(xc, deck + 0.9f, zc), new Vector3(xc, deck + 1.35f, zc), new Vector3(xc, deck + 1.85f, zc), new Vector3(xc, deck + 1.95f, zc) }, t => 0.75f + 0.4f * Mathf.Sin(Mathf.PI * 0.5f * Mathf.Min(1f, t * 1.3f)), 14, (_, j) => j > 3 ? Tar : Iron);
             r.Glow(SolidShape.Dome, Lamp, new Vector3(xc, deck + 0.5f, zc - 1.5f), Vector3.one * 1.5f, Quaternion.identity);
-            g.Tube(new[] { new Vector3(xc + 1.5f, deck, zc + 0.8f), new Vector3(xc + 1.5f, deck + 2.6f, zc + 0.8f), new Vector3(xc + 1.55f, deck + b.rise, zc + 0.75f) }, t => 0.42f - 0.12f * t, 10, (_, j) => j == 2 ? Iron : CityLooks.Smoked);
-            g.Tube(new[] { new Vector3(xc + 1.55f, deck + b.rise - 0.05f, zc + 0.75f), new Vector3(xc + 1.55f, deck + b.rise + 0.25f, zc + 0.75f) }, _ => 0.38f, 10, (_, _) => Iron);
-            HulkShapes.Spar(g, new Vector3(xc - 2f, deck, zc - 1.2f), new Vector3(xc - 2f, deck + 2.7f, zc - 1.2f), 0.2f, 0.16f, OldPlank, 7);
+            g.Tube(new[] { new Vector3(xc + 1.5f, deck, zc + 1.6f), new Vector3(xc + 1.5f, deck + 2.6f, zc + 1.6f), new Vector3(xc + 1.55f, deck + b.rise, zc + 1.55f) }, t => 0.42f - 0.12f * t, 10, (_, j) => j == 2 ? Iron : CityLooks.Smoked);
+            r.Glow(SolidShape.Cone, CityLooks.SmokeHole, new Vector3(xc + 1.55f, deck + b.rise + 0.3f, zc + 1.55f), Vector3.one * 1.1f, Quaternion.identity);
+            r.Glow(SolidShape.Cone, CityLooks.SmokeHole, new Vector3(xc, deck + 2f, zc), Vector3.one * 0.7f, Quaternion.identity);
+            g.Tube(new[] { new Vector3(xc + 1.55f, deck + b.rise - 0.05f, zc + 1.55f), new Vector3(xc + 1.55f, deck + b.rise + 0.25f, zc + 1.55f) }, _ => 0.38f, 10, (_, _) => Iron);
+            HulkShapes.Spar(g, new Vector3(xc - 2.2f, deck, zc - 1.2f), new Vector3(xc - 2.2f, deck + 2.7f, zc - 1.2f), 0.2f, 0.16f, OldPlank, 7);
             HulkShapes.Spar(g, new Vector3(xc - 2.5f, deck + 2.2f, zc - 3f), new Vector3(xc - 0.3f, deck + 3.6f, zc), 0.13f, 0.08f, Fresh, 6);
             HulkShapes.Line(g, new Vector3(xc - 0.3f, deck + 3.6f, zc), new Vector3(xc - 0.3f, deck + 1.9f, zc), 0f, 0.03f, 1);
             g.shown = GrownShown.Whole;
-            for (int k = 0; k < 7; k++) HulkShapes.Cask(g, new Vector3(xc + (k < 4 ? -0.6f + 0.66f * k : -0.3f + 0.66f * (k - 4)), deck + (k < 4 ? 0f : 0.8f), k < 4 ? 2f : 2.05f), 0.8f, 0.3f, false, 0f, k % 3 == 0 ? OldTar : Brown, Tar);
+            for (int k = 0; k < 7; k++) HulkShapes.Cask(g, new Vector3(xc + (k < 4 ? -1.7f + 0.66f * k : -1.4f + 0.66f * (k - 4)), deck + (k < 4 ? 0f : 0.8f), k < 4 ? 2f : 2.05f), 0.8f, 0.3f, false, 0f, k % 3 == 0 ? OldTar : Brown, Tar);
             g.shown = GrownShown.Always;
         }
         Bowsprit(r, g, h, b.seed, 1.2f, Brown, false);
@@ -1092,16 +1291,18 @@ public static class HulkLandingKit
     {
         float low = Freeboard(b.kit), xc = b.wide * 0.5f, L = h.length;
         var gates = HulkLanding.GatesOf(b, h);
-        Hull(g, h, b.wall, L, gates, 0.42f, 1f, true);
+        Hull(g, h, b.wall, L, gates.Concat(FlagPorts(h, b)).Concat(CastlePorts(h, CabinAt, low)).ToList(), 0.42f, 1f, true);
         g.shown = GrownShown.Whole;
         HulkShapes.Ribbon(g, h, 0f, L, s => 3.1f + 0.5f * (h.Rail(s) - h.side), 0.3f, 0.16f, OldTar);
         g.shown = GrownShown.Always;
+        int port = 0;
+        foreach (var o in FlagPorts(h, b)) Port(r, g, h, o.at, o.lo, o.hand, 0.42f, 0.8f, Red, true, port++ % 7 == 1);
         for (int row = 0; row < 2; row++)
             for (int k = 0; k < 13; k++)
                 foreach (float hand in new[] { -1f, 1f })
                 {
-                    float s = 7.4f + 2.75f * k + 1.3f * row, y = 1.75f + 1.95f * row + 0.5f * (h.Rail(s) - h.side);
-                    if (s < L * 0.92f) Port(r, g, h, s, y, hand, 0.42f, 0.8f, Red, U(b.seed + k, row * 2 + (hand > 0f ? 1 : 0), 9741) < 0.45f, k % 4 == 1);
+                    var (s, y) = FlagPort(h, row, k);
+                    if (s < L * 0.92f && !FlagOpen(b, row, k, hand)) Port(r, g, h, s, y, hand, 0.42f, 0.8f, Red, false, false);
                 }
         float deck = low;
         Decked(g, h, 10.4f, CabinAt + 0.4f, _ => deck);
@@ -1112,11 +1313,12 @@ public static class HulkLandingKit
         Decked(g, h, 0.8f, 10.5f, _ => foreTop);
         Bulkhead(g, h, 10.5f, deck, foreTop, OldPlank);
         Stairs(g, new Vector3(xc - 3.6f, 0f, 13.1f), new Vector3(xc - 3.6f, 1.95f, 10.5f), 1.1f, Plank);
-        Castle(r, g, h, b.wall, CabinAt, low + Quarter, low, false, new[] { low + 0.75f }, 7, false, null, Bleached, false);
+        Castle(r, g, h, b.wall, CabinAt, low + Quarter, low, null, new[] { low + 0.75f }, 7, false, null, Bleached, false);
         Upper(r, g, h, b);
         Gallery(r, g, h, low + 0.05f, 1.3f, Bleached, b.wall);
         Gallery(r, g, h, low + Quarter + 0.05f, 1f, Bleached, b.wall);
-        Cabin(r, g, h, b);
+        HulkHall.Make(r, g, h, b);
+        CabinFront(r, g, xc);
         Stairs(g, new Vector3(xc + 4f, 0f, CabinAt - 3.3f), new Vector3(xc + 4f, Quarter, CabinAt), 1.1f, Plank);
         Stairs(g, new Vector3(xc - 2.9f, Quarter, 41f - 3f), new Vector3(xc - 2.9f, Poop, 41f), 1f, Plank);
         Main(r, g, h, b, xc);
@@ -1167,30 +1369,41 @@ public static class HulkLandingKit
     static void Upper(KitRecipe r, Grown g, HullForm h, SettlementBuilding b)
     {
         float low = Freeboard(b.kit), from = 41f;
-        Castle(r, g, h, b.wall, from, low + Poop, low + Quarter, true, new[] { low + Quarter + 0.75f }, 6, true, null, Bleached, true, low + Quarter + 0.1f);
+        Castle(r, g, h, b.wall, from, low + Poop, low + Quarter, HulkHall.Upper(r, g, h, b, from), new[] { low + Quarter + 0.75f }, 6, true, null, Bleached, true, low + Quarter + 0.1f, 0.4f);
+        SternWall(g, h, low + Quarter, low + Poop, low + Quarter + 0.75f, 6, CityLooks.OldLimewash);
     }
 
-    static void Cabin(KitRecipe r, Grown g, HullForm h, SettlementBuilding b)
+    static (float s, float y) FlagPort(HullForm h, int row, int k)
     {
-        float xc = b.wide * 0.5f;
-        g.within = true;
-        float low = -h.stem.y, z0 = CabinAt + 0.1f, z1 = 47.6f;
-        HulkShapes.Strakes(g, h, z0, z1, _ => low - 0.02f, _ => low + Quarter - 0.12f, 6, (j, _) => j % 2 == 0 ? OldPlank : Plank, null, 2f, false, 0.22f);
-        HulkShapes.Deck(g, h, z0, z1, _ => low + 0.006f, 0.34f, (k, _) => k % 3 == 0 ? OldPlank : Plank, 0.2f, 3f);
-        HulkShapes.Deck(g, h, z0, z1, _ => low + Quarter - 0.12f, 0.5f, (_, _) => OldPlank, 0.2f, 3f, false);
-        for (float z = z0 + 1f; z < z1; z += 1.6f) HulkShapes.Beam(g, OldPlank, new Vector3(xc - 4.6f, Quarter - 0.22f, z), new Vector3(xc + 4.6f, Quarter - 0.22f, z), 0.2f, 0.2f);
-        g.within = false;
-        r.Within = true;
-        Place(r, "capstan table", xc, 42f, 0f);
-        foreach (float x in new[] { -2f, 2f }) Place(r, "thwart bench", xc + x, 42f, 90f);
-        Place(r, "sea chest", xc - 3.6f, 39f, 90f);
-        Place(r, "sea chest", xc + 3.6f, 39f, 270f);
-        Place(r, "galley stove", xc + 3.2f, 44.6f, 270f);
-        r.Within = false;
-        HulkShapes.Lantern(r, g, new Vector3(xc, Quarter - 0.3f, 38f), 0.1f, 0.2f);
+        float s = 7.4f + 2.75f * k + 1.3f * row;
+        return (s, 1.75f + 1.95f * row + 0.5f * (h.Rail(s) - h.side));
+    }
+
+    static bool FlagOpen(SettlementBuilding b, int row, int k, float hand) => U(b.seed + k, row * 2 + (hand > 0f ? 1 : 0), 9741) < 0.55f;
+
+    public static List<HullHole> FlagPorts(HullForm h, SettlementBuilding b)
+    {
+        var holes = new List<HullHole>();
+        for (int row = 0; row < 2; row++)
+            for (int k = 0; k < 13; k++)
+                foreach (float hand in new[] { -1f, 1f })
+                {
+                    var (s, y) = FlagPort(h, row, k);
+                    if (s < h.length * 0.92f && FlagOpen(b, row, k, hand)) holes.Add(new HullHole(hand, s, 0.42f, y, y + 0.8f));
+                }
+        return holes;
+    }
+
+    public static List<HullHole> CabinPorts(HullForm h, float low) => CastlePorts(h, CabinAt, low);
+
+    public static List<HullHole> UpperPorts(HullForm h, float from, float cabin) => CastlePorts(h, from, cabin);
+
+    public static void SternWallOf(Grown g, HullForm h, float low) => SternWall(g, h, low, low + Quarter - 0.1f, low + 0.75f, 7, CityLooks.OldLimewash);
+
+    static void CabinFront(KitRecipe r, Grown g, float xc)
+    {
         r.Door(xc, 1.5f, 2.2f, CabinAt - 0.12f, 0.02f);
         r.Threshold(new Vector3(xc - 0.7f, 0.02f, CabinAt - 0.12f), new Vector3(xc + 0.7f, 2.1f, CabinAt + 1.1f), CabinAt - 0.12f);
-        r.Room(new Vector3(xc - 2.8f, 0.02f, CabinAt + 1.1f), new Vector3(xc + 2.8f, 2.04f, 40.6f));
         r.Begin(KitPart.Post, Red);
         foreach (float s in new[] { -1f, 1f }) r.Box(Red, new Vector3(xc + s * 0.87f - 0.11f, 0f, CabinAt - 0.25f), new Vector3(xc + s * 0.87f + 0.11f, 2.24f, CabinAt + 0.1f));
         r.Box(Red, new Vector3(xc - 1.1f, 2.2f, CabinAt - 0.3f), new Vector3(xc + 1.1f, 2.46f, CabinAt + 0.1f));

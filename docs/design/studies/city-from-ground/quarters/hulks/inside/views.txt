@@ -1,0 +1,25 @@
+# name | building | noon, low or night | eye x,up,z | at x,up,z | fov. In each building's own frame: x along its front, z in from the street.
+rope-walker-door-noon | the rope walker's hull | noon | 13.2,1.6,1.3 | 9.8,1.15,4.2 | 82
+rope-walker-bed-night | the rope walker's hull | night | 8,1.55,4.4 | 13.2,1.1,2.2 | 82
+rope-walker-up-noon | the rope walker's hull | noon | 9.6,4.4,2.3 | 5,3.6,3.8 | 82
+caulker-door-low | the caulker's hull | low | 11.9,1.6,1.3 | 8.2,1.1,4.4 | 82
+carver-door-noon | the figure carver's stern | noon | 3.6,1.6,1.8 | 3.7,1.1,6.4 | 84
+carver-cabin-noon | the figure carver's stern | noon | 4.2,4,6.9 | 3.3,3.4,1.2 | 84
+net-mother-door-night | the net mother's stern | night | 3.6,1.6,1.9 | 3.5,1.05,6.5 | 84
+net-mother-cabin-low | the net mother's stern | low | 3.9,4.55,8 | 3.4,3.7,1.4 | 84
+captain-cabin-night | the old captain's stern | night | 4.2,4.3,7.6 | 3.2,3.6,1.2 | 82
+widow-door-noon | the widow's half hull | noon | 2.2,1.6,4 | 2.2,1.05,9 | 80
+widow-log-night | the widow's half hull | night | 2.5,1.5,5.4 | 2.1,1,10 | 76
+ferryman-door-noon | the ferryman's half hull | noon | 2.2,1.6,4 | 2.2,0.95,9 | 84
+ferryman-hearth-night | the ferryman's half hull | night | 2.3,1.45,9 | 2.1,1,3.6 | 84
+cook-door-night | the cook's hull | night | 12.8,1.6,1.3 | 9.2,1.1,4.6 | 82
+cook-up-low | the cook's hull | low | 10,4.2,2.4 | 5.2,3.5,3.9 | 84
+inn-door-night | the inn | night | 4.1,1.6,2 | 4,1.2,8 | 86
+great-cabin-noon | the flagship | noon | 5.6,1.6,34.4 | 6.8,1.2,46 | 80
+hall-stair-noon | the flagship | noon | 9.4,-1.3,36.1 | 6.4,-3.2,22 | 80
+hall-middle-night | the flagship | night | 6.5,-2.8,29.6 | 6.5,-3.1,14 | 74
+hall-lost-low | the flagship | low | 4.2,-2.9,20.4 | 11.4,-3,17.6 | 84
+hall-gallery-noon | the flagship | noon | 11.6,-0.75,27.6 | 5.4,-3.2,16 | 82
+book-keeper-night | the flagship | night | 7.2,4.35,42 | 6,3.7,49 | 84
+sail-loft-up-noon | the sail loft | noon | 7.2,4.3,3.9 | 1.4,3.6,3.7 | 82
+smokehouse-hold-night | the smokehouse | night | 2.2,1.6,2.2 | 3.1,1.1,6.6 | 82

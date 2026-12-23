@@ -67,6 +67,19 @@ public struct HullHole
     }
 }
 
+public readonly struct HulkGap
+{
+    public readonly float s0, s1, a0, a1;
+
+    public HulkGap(float s0, float s1, float a0, float a1)
+    {
+        this.s0 = Mathf.Min(s0, s1);
+        this.s1 = Mathf.Max(s0, s1);
+        this.a0 = Mathf.Min(a0, a1);
+        this.a1 = Mathf.Max(a0, a1);
+    }
+}
+
 public static class HulkShapes
 {
     public const string Tar = CityLooks.HullTar, OldTar = CityLooks.HullOldTar, Bleached = CityLooks.HullBleached, Brown = CityLooks.HullBrown, Weed = CityLooks.HullWeed, Red = CityLooks.OldRed, Lamp = CityLooks.OiledLamp;
@@ -201,20 +214,37 @@ public static class HulkShapes
         }
     }
 
-    public static void Deck(Grown g, HullForm h, float from, float to, Func<float, float> level, float plank, Func<int, int, string> look, float inset = 0.06f, float step = 1.6f, bool facingUp = true)
+    public static void Deck(Grown g, HullForm h, float from, float to, Func<float, float> level, float plank, Func<int, int, string> look, float inset = 0.06f, float step = 1.6f, bool facingUp = true, HulkGap? gap = null, float seam = 0.006f)
     {
         var at = Stations(h, from, to, step, null);
+        if (gap is { } cut)
+        {
+            foreach (float s in new[] { cut.s0, cut.s1 })
+                if (s > from + 0.01f && s < to - 0.01f) at.Add(s);
+            at.Sort();
+        }
         int half = Mathf.CeilToInt(h.beam * 0.5f / plank);
         for (int k = -half; k < half; k++)
             for (int i = 1; i < at.Count; i++)
             {
-                float a = at[i - 1], b = at[i], ya = level(a), yb = level(b), wa = Mathf.Max(0f, h.Wide(a, ya) - inset), wb = Mathf.Max(0f, h.Wide(b, yb) - inset);
-                float a0 = Mathf.Clamp(k * plank + 0.006f, -wa, wa), a1 = Mathf.Clamp((k + 1) * plank - 0.006f, -wa, wa), b0 = Mathf.Clamp(k * plank + 0.006f, -wb, wb), b1 = Mathf.Clamp((k + 1) * plank - 0.006f, -wb, wb);
-                if (a1 - a0 < 0.01f && b1 - b0 < 0.01f) continue;
-                float jog = 0.012f * U(h.number + 3, k + 60, 9511);
+                float a = at[i - 1], b = at[i], ya = level(a), yb = level(b), wa = Mathf.Max(0f, h.Wide(a, ya) - inset), wb = Mathf.Max(0f, h.Wide(b, yb) - inset), mid = (a + b) * 0.5f;
+                float jog = seam > 0f ? 0.012f * U(h.number + 3, k + 60, 9511) : 0f;
                 string laid = look(k + half, (i + k * 3) / 4);
-                if (laid == null) continue;
-                Flat(g.Of(laid), h.On(a, ya + jog, a0), h.On(b, yb + jog, b0), h.On(b, yb + jog, b1), h.On(a, ya + jog, a1), facingUp ? h.up : -h.up);
+                if (laid == null || b - a < 0.002f) continue;
+                void Board(float lo, float hi)
+                {
+                    float a0 = Mathf.Clamp(lo, -wa, wa), a1 = Mathf.Clamp(hi, -wa, wa), b0 = Mathf.Clamp(lo, -wb, wb), b1 = Mathf.Clamp(hi, -wb, wb);
+                    if (a1 - a0 < 0.01f && b1 - b0 < 0.01f) return;
+                    Flat(g.Of(laid), h.On(a, ya + jog, a0), h.On(b, yb + jog, b0), h.On(b, yb + jog, b1), h.On(a, ya + jog, a1), facingUp ? h.up : -h.up);
+                }
+                float x0 = k * plank + seam, x1 = (k + 1) * plank - seam;
+                if (gap is not { } hole || mid < hole.s0 || mid > hole.s1 || x1 < hole.a0 || x0 > hole.a1)
+                {
+                    Board(x0, x1);
+                    continue;
+                }
+                if (hole.a0 > x0) Board(x0, hole.a0);
+                if (hole.a1 < x1) Board(hole.a1, x1);
             }
     }
 
@@ -306,19 +336,31 @@ public static class HulkShapes
     public static void Lantern(KitRecipe r, Grown g, Vector3 hook, float drop, float size = 0.17f, string frame = null)
     {
         frame ??= Iron;
+        var was = g.shown;
         var at = hook - Vector3.up * (drop + size);
+        if (was == GrownShown.Always) g.shown = GrownShown.Whole;
         if (drop > 0.02f) Line(g, hook, at + Vector3.up * size * 1.5f, 0f, 0.025f, 1);
         g.Tube(new[] { at - Vector3.up * size, at - Vector3.up * size * 0.3f, at + Vector3.up * size * 0.5f, at + Vector3.up * size }, t => size * (0.62f + 0.2f * Mathf.Sin(Mathf.PI * t)), 8, (_, _) => Lamp);
         g.Tube(new[] { at + Vector3.up * size * 0.98f, at + Vector3.up * size * 1.12f, at + Vector3.up * size * 1.6f }, t => size * (t < 0.4f ? 0.92f : 0.9f - 0.8f * t), 8, (_, _) => frame);
         g.Tube(new[] { at - Vector3.up * size * 1.12f, at - Vector3.up * size * 0.98f }, _ => size * 0.8f, 8, (_, _) => frame);
-        g.shown = GrownShown.Whole;
         for (int k = 0; k < 4; k++)
         {
             float a = Round * (k + 0.5f) / 4f;
             var out_ = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * size * 0.86f;
             g.Tube(new[] { at + out_ - Vector3.up * size, at + out_ + Vector3.up * size }, _ => size * 0.07f, 4, (_, _) => frame, null, false);
         }
-        g.shown = GrownShown.Always;
+        if (was == GrownShown.Always)
+        {
+            g.shown = GrownShown.Plain;
+            var s = g.Of(Lamp);
+            foreach (var way in new[] { Vector3.right, Vector3.forward })
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    var across = Vector3.Cross(Vector3.up, way);
+                    Plug(s, at + way * side * size * 0.6f - Vector3.up * size, across, Vector3.up, way * side, size * 1.3f, size * 2f);
+                }
+        }
+        g.shown = was;
         r.Glow(SolidShape.Dome, Lamp, at, Vector3.one * size * 2.4f, Quaternion.identity);
     }
 
