@@ -1,14 +1,14 @@
 using System;
 using System.Threading.Tasks;
 
-// The shapes the combed cirrus is drawn from (experiment #1491), each made of a few thousand threads, as real ones are made of falling ice. Eight are mares' tails for a fair sky: short plumes sweep back from above into a ragged head, turn there along one line, which is why that edge is crisp and white, and run away down a long tail that fans out and thins to nothing. Four are sheets for the sky ahead of a front: threads falling from tufts along the top, all sweeping the same way in one long curve, a few bright strands in a thin veil. They are drawn once, from fixed seeds, so every player sees the same ones, into one texture (CirrusCombed) that SkyCommon.hlsl's Wisp lays across the sky.
+// The shapes the combed cirrus is drawn from (experiment #1491). A mare's tail is a bundle of falling ice: tufts at one height, and from them a few thousand threads that sink as the wind aloft leaves them behind, the heavy ones fast and the light ones hardly, so that from the side a wisp is a head with its tail hanging a kilometre or two below and behind it, and from under it is a head combed out to one side. Each bundle's threads are laid in three dimensions, from a fixed seed, so every player sees the same ones, and drawn once from Sides directions round its long axis (Angle: 0 from one side, the middle one from straight below, the last from the other side); SkyCommon.hlsl's Wisp stands the drawing for the side it is seen from in the sky, easing between two. Ten bundles, each of its own kind: one head or a row of them, a broad fan, a torn tail with no head, a few long hairs. After them come the sheets for the sky ahead of a front, seen only from below. All are slices of one texture array (CirrusCombed).
 public static class CirrusWisps
 {
-    public const int Wide = 768, High = 384, Views = 7, Bundles = 10, Sheets = 4, Slices = Bundles * Views + Sheets;
+    public const int Wide = 768, High = 384, Sides = 7, Bundles = 10, Sheets = 4, Slices = Bundles * Sides + Sheets;
     public const float Head = 0.11f, Middle = 0.25f, Tilt = 0.2f;
 
     const int PlumeSteps = 170, TailSteps = 520, Margin = 20, Strands = 90, Singles = 2200, FallSteps = 420;
-    const float Lean = 0.13f, Ink = 26f, SheetInk = 36f, Thick = 1.7f, SheetThick = 1.0f, BodyMost = 0.72f, CoreThick = 1.0f, FallBend = 0.62f, TailFull = 0.72f;
+    const float Lean = 0.13f, Ink = 26f, SheetInk = 36f, Thick = 1.7f, SheetThick = 1.0f, BodyMost = 0.64f, CoreThick = 1.0f, FallBend = 0.62f, TailFull = 0.72f;
 
     readonly struct Kind
     {
@@ -30,7 +30,7 @@ public static class CirrusWisps
         new(2, 1, plumes: 34, sag: 0.13f, tail: 0.78f, comb: 0.045f, broad: 0.03f, plume: 1.2f, body: 0.7f, falls: 0.138f),
         new(3, 3, plumes: 78, sag: 0.16f, comb: 0.085f, along: 0.42f, spread: 0.06f, falls: 0.179f),
         new(4, 2, plumes: 80, sag: 0.20f, tail: 0.52f, comb: 0.16f, broad: 0.09f, plume: 3.2f, body: 0.8f, falls: 0.179f, spread: 0.11f),
-        new(5, 0, plumes: 44, sag: 0.18f, tail: 0.5f, comb: 0.02f, broad: 0.045f, plume: 0.3f, gaps: 1f, spread: 0.2f, falls: 0.138f),
+        new(5, 0, plumes: 44, sag: 0.18f, tail: 0.5f, comb: 0.02f, broad: 0.045f, plume: 0.3f, gaps: 1f, spread: 0.2f, falls: 0.175f),
         new(6, 1, sag: 0.32f, tail: 0.5f, comb: 0.09f, falls: 0.179f, spread: 0.06f),
         new(7, 5, plumes: 84, sag: 0.14f, tail: 0.42f, comb: 0.085f, broad: 0.05f, plume: 2.6f, body: 0.5f, falls: 0.179f, apart: 0.045f, along: 0.45f, spread: 0.05f),
         new(8, 0, plumes: 16, sag: 0.10f, tail: 0.82f, comb: 0.015f, broad: 0.07f, plume: 0.4f, falls: 0.11f, strands: 2.2f, spread: 0.09f),
@@ -63,7 +63,7 @@ public static class CirrusWisps
         }
     }
 
-    public static float Angle(int view) => MathF.PI * view / (Views - 1);
+    public static float Angle(int view) => MathF.PI * view / (Sides - 1);
 
     public static byte[] Texture()
     {
@@ -76,11 +76,11 @@ public static class CirrusWisps
         {
             if (which >= Bundles)
             {
-                Lay(Sheet(which - Bundles), Bundles * Views + which - Bundles);
+                Lay(Sheet(which - Bundles), Bundles * Sides + which - Bundles);
                 return;
             }
             var seen = Bundle(which);
-            for (int v = 0; v < Views; v++) Lay(seen[v], which * Views + v);
+            for (int v = 0; v < Sides; v++) Lay(seen[v], which * Sides + v);
         });
         return texture;
     }
@@ -102,7 +102,7 @@ public static class CirrusWisps
         var soft = Blurred(ink, 2.6f);
         var wider = Blurred(ink, 12f);
         for (int i = 0; i < ink.Length; i++) ink[i] = SheetThick * (0.42f * fine[i] + 0.5f * soft[i] + 0.6f * wider[i]);
-        return Ragged(ink, 0.0016f, ref draws);
+        return Ragged(ink, 0.0016f, 0.022f, 6, ref draws);
     }
 
     static float Top(float x, float wave) => 0.095f + 0.028f * MathF.Sin(5f * x + wave) + 0.012f * MathF.Sin(13f * x + 2.3f * wave);
@@ -150,12 +150,12 @@ public static class CirrusWisps
         var weight = new float[roots];
         (at[0], beside[0], weight[0]) = (Head, 0f, 1f);
         for (int k = 1; k < roots; k++) (at[k], beside[k], weight[k]) = (Head + kind.along * (k - 0.35f + 0.5f * draws.Unit()) / (roots - 0.5f), kind.apart * draws.Bell(), draws.Between(0.35f, 0.85f));
-        var seen = new Seen(Views);
+        var seen = new Seen(Sides);
         Comb(seen, kind, at, beside, weight, ref draws);
-        var cores = new Seen(Views);
+        var cores = new Seen(Sides);
         if (kind.tufts > 0) Tufts(cores, kind, at, beside, weight, ref draws);
         var frays = draws;
-        for (int v = 0; v < Views; v++)
+        for (int v = 0; v < Sides; v++)
         {
             var ink = seen.ink[v];
             var core = cores.ink[v];
@@ -169,7 +169,7 @@ public static class CirrusWisps
                 ink[i] = -MathF.Log(MathF.Max(1e-4f, (1f - veil) * MathF.Exp(-CoreThick * core[i]))) / Thick;
             }
             var same = frays;
-            seen.ink[v] = Ragged(ink, 0.0055f, ref same);
+            seen.ink[v] = Ragged(ink, 0.0028f, 0.011f, 3, ref same);
         }
         return seen.ink;
     }
@@ -185,8 +185,8 @@ public static class CirrusWisps
         {
             int k = 0;
             for (float pick = draws.Unit() * all; k < weight.Length - 1 && pick > weight[k]; k++) pick -= weight[k];
-            float back = draws.Fading(), near = MathF.Exp(-0.5f * back) * weight[k];
-            float root = at[k] - 0.018f + kind.spread * back * (0.5f + draws.Unit());
+            float back = MathF.Min(draws.Fading(), 2.6f), near = MathF.Exp(-0.5f * back) * weight[k];
+            float root = MathF.Max(0.03f, at[k] - 0.012f + kind.spread * back * (0.5f + draws.Unit()) + 0.013f * draws.Bell());
             float tall = kind.comb * (0.3f + 0.95f * draws.Unit()) * (0.45f + 0.55f * near), lean = Lean * (0.35f + 1.1f * draws.Unit());
             float spread = 0.004f + 0.011f * draws.Unit(), lit = MathF.Exp(0.5f * draws.Bell()) * (0.3f + 0.9f * near), high = draws.Bell() * 0.006f;
             float missing = kind.gaps * Math.Clamp((gaps.At(MathF.Min(0.99f, root), 0.37f) - 0.42f) * 6f, 0f, 1f);
@@ -199,7 +199,7 @@ public static class CirrusWisps
                 float step = MathF.Sqrt(lean * lean + tall * tall) * reach * Wide / PlumeSteps * kind.plume * lit;
                 for (int i = 0; i < PlumeSteps; i++)
                 {
-                    float q = i / (PlumeSteps - 1f), narrows = 1f - 0.88f * q, swept = lean * reach * MathF.Pow(q, 1.8f);
+                    float q = i / (PlumeSteps - 1f), narrows = 1f - 0.65f * q, swept = lean * reach * MathF.Pow(q, 1.8f);
                     float x = root + off * narrows + swept + Curve(bent, 6, q) * 0.003f * q;
                     float rises = tall * reach * (1f - MathF.Pow(1f - q, 1.6f)), side = from - outward * rises;
                     float falls = (root - Head) * Tilt + high + deep * narrows + upward * rises + Fallen(swept, sinks) + Curve(up, 6, q) * 0.003f * q;
@@ -207,7 +207,7 @@ public static class CirrusWisps
                 }
                 float along = MathF.Min(kind.tail * (0.1f + 1.05f * MathF.Pow(draws.Unit(), 1.35f)), 0.955f - root), far = draws.Unit();
                 float fanned = kind.broad * (MathF.Pow(far, 1.25f) - 0.1f) * (0.55f + 0.6f * near);
-                float strand = (draws.Unit() < 0.1f ? 6.5f * kind.strands : 0.62f) * 0.8f * lit * (0.62f + 0.5f * (1f - far)) * along * Wide / TailSteps;
+                float strand = (draws.Unit() < 0.16f ? 3.6f * kind.strands : 0.7f) * 0.8f * lit * (0.62f + 0.5f * (1f - far)) * along * Wide / TailSteps;
                 for (int b = 0; b < 7; b++) (bent[b], up[b]) = (draws.Bell(), draws.Bell());
                 for (int i = 0; i < TailSteps; i++)
                 {
@@ -231,7 +231,7 @@ public static class CirrusWisps
                 float x = at[k] - 0.004f + back, side = kind.Side(x) + beside[k] - 0.85f * size - MathF.Abs(draws.Bell()) * 0.022f * MathF.Exp(-7f * back);
                 float high = (x - Head) * Tilt + MathF.Abs(draws.Bell()) * 0.014f * MathF.Exp(-7f * back), lit = 0.3f * kind.body * (k == 0 ? 1f : 0.55f * weight[k]) * MathF.Exp(-4f * back);
                 int reach = (int)(size * 5f * Wide) + 1, cx = (int)(x * Wide);
-                for (int v = 0; v < Views; v++)
+                for (int v = 0; v < Sides; v++)
                 {
                     float y = seen.Up(v, side, high);
                     int cy = (int)(y * Wide);
@@ -246,12 +246,11 @@ public static class CirrusWisps
             }
     }
 
-    static float[] Ragged(float[] ink, float frayed, ref Draws draws)
+    static float[] Ragged(float[] ink, float frayed, float bent, int bends, ref Draws draws)
     {
-        const float slow = 0.022f * Wide;
-        float quick = frayed * Wide;
-        var slowX = new Grain(6, 2, ref draws);
-        var slowY = new Grain(6, 2, ref draws);
+        float slow = bent * Wide, quick = frayed * Wide;
+        var slowX = new Grain(bends, 2, ref draws);
+        var slowY = new Grain(bends, 2, ref draws);
         var quickX = new Grain(34, 3, ref draws);
         var quickY = new Grain(34, 3, ref draws);
         var thick = new Grain(24, 4, ref draws);

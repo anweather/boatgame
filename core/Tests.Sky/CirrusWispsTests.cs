@@ -4,14 +4,14 @@ using System.Diagnostics;
 using System.Linq;
 using NUnit.Framework;
 
-// The shapes the combed cirrus is drawn from (experiment #1491, CirrusWisps): bundles of falling threads, each drawn from Views sides, the same every time. None reaches its tile's edge; seen from the side a wisp's tail hangs well below its head, and seen from under it is combed out to one side; its body is thin enough to see the sky through and only its head is solid; it thins to nothing at its end; no two are alike; and a front's sheet is a thin veil with bright strands in it.
+// The shapes the combed cirrus is drawn from (experiment #1491, CirrusWisps): bundles of falling threads, each drawn from several sides, the same every time. None reaches its tile's edge; seen from the side a wisp's tail hangs well below its head, and seen from under it is combed out to one side; its body is thin enough to see the sky through and only its head is solid; it thins to nothing at its end; no two are alike; and a front's sheet is a thin veil with bright strands in it.
 public class CirrusWispsTests
 {
-    const int W = CirrusWisps.Wide, H = CirrusWisps.High, Side = 0, Under = (CirrusWisps.Views - 1) / 2;
+    const int W = CirrusWisps.Wide, H = CirrusWisps.High, Side = 0, Under = (CirrusWisps.Sides - 1) / 2;
     static readonly byte[] texture = CirrusWisps.Texture();
     static readonly float[][] slices = Enumerable.Range(0, CirrusWisps.Slices).Select(s => Enumerable.Range(0, W * H).Select(i => texture[s * W * H + i] / 255f).ToArray()).ToArray();
 
-    static float[] Seen(int bundle, int view) => slices[bundle * CirrusWisps.Views + view];
+    static float[] Seen(int bundle, int view) => slices[bundle * CirrusWisps.Sides + view];
 
     static float Sum(float[] a, float from, float to)
     {
@@ -38,8 +38,8 @@ public class CirrusWispsTests
         foreach (int which in new[] { 0, 4, CirrusWisps.Bundles - 1 })
         {
             var again = CirrusWisps.Bundle(which);
-            for (int v = 0; v < CirrusWisps.Views; v++)
-                for (int i = 0; i < W * H; i += 7) Assert.That((byte)(again[v][i] * 255f + 0.5f), Is.EqualTo(texture[(which * CirrusWisps.Views + v) * W * H + i]), $"bundle {which}, view {v}");
+            for (int v = 0; v < CirrusWisps.Sides; v++)
+                for (int i = 0; i < W * H; i += 7) Assert.That((byte)(again[v][i] * 255f + 0.5f), Is.EqualTo(texture[(which * CirrusWisps.Sides + v) * W * H + i]), $"bundle {which}, view {v}");
         }
     }
 
@@ -133,7 +133,7 @@ public class CirrusWispsTests
         for (int which = 0; which < CirrusWisps.Sheets; which++)
         {
             var body = new List<float>();
-            for (int y = H / 4; y < H / 2; y++) for (int x = W / 6; x < W * 2 / 3; x++) body.Add(slices[CirrusWisps.Bundles * CirrusWisps.Views + which][y * W + x]);
+            for (int y = H / 4; y < H / 2; y++) for (int x = W / 6; x < W * 2 / 3; x++) body.Add(slices[CirrusWisps.Bundles * CirrusWisps.Sides + which][y * W + x]);
             body.Sort();
             float middle = body[body.Count / 2], bright = body[(int)(body.Count * 0.98f)];
             TestContext.Out?.WriteLine($"CIRRUS sheet {which}: its veil {middle:0.00}, its strands {bright:0.00}");
