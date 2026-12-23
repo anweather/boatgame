@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The fresh water an island's own ground holds, before its sites are placed (#1593): on a wet, high island (as its river needs) every hollow is full: the largest that are over 1 m deep and 2,000 m2 are lakes, flat at their lip, and the rest are ground filled to theirs. And where its springs rise: at a hill lake's outlet, else at the stream heads, where 1% of the land has first drained together, the highest first, off the shore and never on a crest. An island of inner valleys (`IslandValleys`) is drained by its own streams and holds no lake. Nothing is rolled: it is read from the ground.
+// The fresh water an island's own ground holds, before its sites are placed (#1593): on a wet, high island (as its river needs) every hollow is full: the largest that are over 1 m deep, 2,000 m2 and a five-hundredth of the island are lakes, flat at their lip, and the rest are ground filled to theirs. And where its springs rise: at a hill lake's outlet, else at the stream heads, where 1% of the land has first drained together, the highest first, off the shore and never on a crest. An island of inner valleys (`IslandValleys`) is drained by its own streams and holds no lake. Nothing is rolled: it is read from the ground.
 public sealed class HillWater
 {
-    public const float LakeDeep = 1f, LakeLeast = 2000f, Hollow = 0.01f, LandingClear = 40f;
+    public const float LakeDeep = 1f, LakeLeast = 2000f, LakeShare = 0.002f, Hollow = 0.01f, LandingClear = 40f;
     public const int MostLakes = 5;
     public const float HeadShare = 0.01f, HeadShore = 25f, HeadLowest = 2f, CrestRing = 16f, SpringRoom = 7f;
 
@@ -64,9 +64,11 @@ public sealed class HillWater
         return hollows;
     }
 
+    static float Least(Flood flood) => Mathf.Max(LakeLeast, flood.Land * LakeShare);
+
     public static List<List<int>> LakesOf(Flood flood, List<List<int>> hollows)
     {
-        var found = hollows.FindAll(h => h.Count * flood.step * flood.step > LakeLeast && h.Exists(c => flood.filled[c] - flood.ground[c] > LakeDeep));
+        var found = hollows.FindAll(h => h.Count * flood.step * flood.step > Least(flood) && h.Exists(c => flood.filled[c] - flood.ground[c] > LakeDeep));
         found.Sort((a, b) => a.Count != b.Count ? b.Count.CompareTo(a.Count) : a[0].CompareTo(b[0]));
         return found;
     }
@@ -94,7 +96,7 @@ public sealed class HillWater
         foreach (var cells in wanted)
         {
             var lake = HillLake.In(flood, cells, p => Raised(p, shape.Dry(p)));
-            if (lake != null && lake.area > LakeLeast && lake.deepest > LakeDeep) lakes.Add(lake);
+            if (lake != null && lake.area > Least(flood) && lake.deepest > LakeDeep) lakes.Add(lake);
             else Level(cells);
         }
         lakes.Sort((a, b) => b.surface.CompareTo(a.surface));

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Rivers, gorges, falls and the rope bridge over them (D35). A river runs from the island's high ground to the sea down the way water would (`Flood`: every cell drained to the sea, so it never sticks in a hollow; through a hill lake it runs in and leaves over the lake's lip, and a lake the river misses has a stream of its own, to the sea or into the water it meets, #1593), its bed cut a metre or so into the ground with gentle banks, never more than 4 m deep. A gorge is a river that falls: at its falls the bed drops three times as far as the ground falls between the lip and the bridge downstream, and below the falls the river runs in a gorge with walls five to one, so that from the bridge the falls' lip stands about 20 m above you and the pool twice as far below, the gorge between them laid straight (as a retreating falls cuts one) so the falls are in sight. The bridge spans the gorge rim to rim and leaves the ground under it alone.
+// Rivers, gorges, falls and the rope bridge over them (D35). A river runs from the island's high ground to the sea down the way water would (`Flood`: every cell drained to the sea, so it never sticks in a hollow; through a hill lake it runs in and leaves over the lake's lip, and a lake the river misses has a stream of its own, by the ground as it was where the sites have raised its way out, to the sea or into the water it meets, #1593), its bed cut a metre or so into the ground with gentle banks, never more than 4 m deep. A gorge is a river that falls: at its falls the bed drops three times as far as the ground falls between the lip and the bridge downstream, and below the falls the river runs in a gorge with walls five to one, so that from the bridge the falls' lip stands about 20 m above you and the pool twice as far below, the gorge between them laid straight (as a retreating falls cuts one) so the falls are in sight. The bridge spans the gorge rim to rim and leaves the ground under it alone.
 public sealed class RiverPoint
 {
     public Vector2 at;
@@ -50,6 +50,7 @@ public static class Gorge
         var course = new Course();
         emptied.Add(lake);
         course.Over(lake, lake.lip);
+        if (BackInto(shape, lake, flood, course.Last)) flood = new Flood(shape.recipe.Reach, shape.Natural);
         RiverPoint into = null;
         for (int c = flood.LowestRound(course.Last); c >= 0; c = flood.flow[c])
         {
@@ -70,6 +71,13 @@ public static class Gorge
         Bed(shape, plan, course);
         if (into != null) plan.river[plan.river.Count - 1].bed = Mathf.Min(plan.river[plan.river.Count - 1].bed, into.bed);
         return plan;
+    }
+
+    static bool BackInto(IslandShape shape, HillLake lake, Flood flood, Vector2 from)
+    {
+        for (int c = flood.LowestRound(from); c >= 0; c = flood.flow[c])
+            if (shape.LakeOn(flood.At(c)) == lake) return true;
+        return false;
     }
 
     static RiverPoint Joining(IslandShape shape, Vector2 p)

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Where and when the giant bird's shadow passes (K43; the user, 2026-12-22): over a bird mountain island strange enough, at a moment fixed by the seed, the island, the clock and the weather (D2). The clock is cut into stretches of an hour, about half the hours of the day being under cloud; of the moments the seed gives a stretch, the first that keeps the whole passing in the sun, high enough, with no cloud, fog or storm over the island or between it and the sun, is the one, and a stretch with none has no passing. The way is a straight line in from the sea over the island's top and out again.
+// Where and when the giant bird's shadow passes (K43; the user, 2026-12-22): over a bird mountain island strange enough, at a moment fixed by the seed, the island, the clock and the weather (D2). The clock is cut into stretches of an hour, about half the hours of the day being under cloud; of the moments the seed gives a stretch, the first that keeps the whole passing in the sun, high enough, with no cloud, fog or storm over the island or between it and the sun, is the one, and a stretch with none has no passing. The way is a straight line in from the sea over the island's top and out again; at the shore it lies off to the side of the top by as far as the sun's ray slants down from it, and the land it reaches first and leaves last is read there.
 public sealed class RocIsland
 {
     public const int Salt = 1633;
@@ -83,28 +83,27 @@ public sealed class RocIsland
     {
         float turn = U(slot, 0) * Mathf.PI * 2f;
         var way = new Vector2(Mathf.Cos(turn), Mathf.Sin(turn));
-        Shores(way, out float before, out float after);
-        float least = Mathf.Sin(settings.leastSun * Mathf.Deg2Rad), half = settings.shadowSpan * 0.5f;
+        var byTheTop = Shores(top, way);
         for (int k = 0; k < settings.shadowTries; k++)
         {
             double over = (slot + Mathf.Lerp(StretchFrom, StretchTo, U(slot, 1 + k))) * settings.shadowEverySeconds;
-            double reaches = over - (before + half) / settings.shadowSpeed, leaves = over + (after + half) / settings.shadowSpeed;
-            double begins = reaches - settings.runIn / settings.shadowSpeed, ends = leaves + settings.runIn / settings.shadowSpeed;
-            if (begins < 0.0 || Sun(begins).y < least || Sun(ends).y < least || Sun(over).y < least || !InTheSun(begins, ends)) continue;
+            if (!InTheSun(over, byTheTop, out _)) continue;
             var sun = Sun(over);
+            var overAt = RocPassing.AtSea(top, topHeight, sun);
+            if (!InTheSun(over, Shores(overAt, way), out var t)) continue;
             return new RocPassing
             {
                 slot = slot,
-                begins = begins,
-                silent = reaches - settings.hushBefore,
-                flat = reaches - settings.flatBefore,
-                reaches = reaches,
+                begins = t.begins,
+                silent = t.reaches - settings.hushBefore,
+                flat = t.reaches - settings.flatBefore,
+                reaches = t.reaches,
                 over = over,
-                leaves = leaves,
-                rises = leaves + settings.riseAfter,
-                ends = ends,
+                leaves = t.leaves,
+                rises = t.leaves + settings.riseAfter,
+                ends = t.ends,
                 way = way,
-                overAt = RocPassing.AtSea(top, topHeight, sun),
+                overAt = overAt,
                 speed = settings.shadowSpeed,
                 span = settings.shadowSpan,
                 birdHigh = settings.birdHigh,
@@ -115,17 +114,28 @@ public sealed class RocIsland
         return null;
     }
 
-    void Shores(Vector2 way, out float before, out float after)
+    bool InTheSun(double over, (float before, float after) shores, out (double begins, double reaches, double leaves, double ends) t)
+    {
+        float least = Mathf.Sin(settings.leastSun * Mathf.Deg2Rad), half = settings.shadowSpan * 0.5f;
+        t.reaches = over - (shores.before + half) / settings.shadowSpeed;
+        t.leaves = over + (shores.after + half) / settings.shadowSpeed;
+        t.begins = t.reaches - settings.runIn / settings.shadowSpeed;
+        t.ends = t.leaves + settings.runIn / settings.shadowSpeed;
+        return t.begins >= 0.0 && Sun(t.begins).y >= least && Sun(t.ends).y >= least && Sun(over).y >= least && InTheSun(t.begins, t.ends);
+    }
+
+    (float before, float after) Shores(Vector2 through, Vector2 way)
     {
         var side = new Vector2(-way.y, way.x);
         float half = settings.shadowSpan * 0.5f;
-        before = after = 0f;
+        float before = 0f, after = 0f;
         for (float s = 0f; s <= reach * 2f; s += 5f)
             for (float across = -half; across <= half; across += half / 3f)
             {
-                if (height(top - way * s + side * across) > 0f) before = s;
-                if (height(top + way * s + side * across) > 0f) after = s;
+                if (height(through - way * s + side * across) > 0f) before = s;
+                if (height(through + way * s + side * across) > 0f) after = s;
             }
+        return (before, after);
     }
 
     bool InTheSun(double from, double to)

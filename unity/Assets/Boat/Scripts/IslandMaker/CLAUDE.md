@@ -431,7 +431,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
 
 - **Hill lakes and springs** (#1593): `SitePlanner.Plan` first calls `HillWater.Lay(shape, full)`, so every island planned has
   `IslandShape.Water`. On a wet, high island (`HillWater.Wants`, as its river; not one of inner valleys, which its own streams drain) that is no city's it runs the `Flood` on the
-  island's own ground: the hollows over 1 m deep and 2,000 m2, the five largest at most and none by a landing, are `lakes`
+  island's own ground: the hollows over 1 m deep, 2,000 m2 and a five-hundredth of the island, the five largest at most and none by a landing, are `lakes`
   (`HillLake`, read again at 2 m), and every other hollow is ground filled to its lip (`Raised`, in `IslandShape.Natural`).
   In a lake `Height` is the flat water, `LakeBed(p)` the ground under it, `LakeOn(p)` the lake; works, rivers and ways never
   cut the water nor the 4 m of bank round it (`Banked`). `HillWater.Springs(shape)` is where springs rise, best first (the
