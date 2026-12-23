@@ -4,7 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Sequence, run, tools } from '../sky-bench/bench.mjs';
 import { linearToRgb, passProgram, png, toneNumbers } from '../sky-bench/lib.mjs';
-import { box, capsule, linear, materials, number, painting, person, readPng, seenFrom, seenFromSun, seenInWater, sides, skyLight, stand, toSun, under, workbench } from './lib.mjs';
+import { box, byColour, capsule, linear, materials, number, painting, person, poses, readPng, seenFrom, seenFromSun, seenInWater, sides, skyLight, stand, toSun, under, workbench } from './lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
@@ -155,7 +155,7 @@ function drawn(o, folder) {
   for (const p of Object.values(paintings)) texture(p.name, p, 'repeat', p.name === 'straw' ? 'nearest' : 'linear');
   const stages = { vertices: [], triangles: [] };
   const staged = kit.things.map((thing) => {
-    const { pad, figure } = stageOf(thing, o.sunk), people = kit.scene?.figures.flatMap((f, n) => person(f, n));
+    const { pad, figure } = stageOf(thing, o.sunk), people = kit.scene ? byColour(kit.scene.figures.flatMap((f, n) => person(f, n, f[3], poses[f[4] ?? 0]))) : null;
     return (people ?? [[pad, light.pad], [figure, light.figure]].slice(0, o.figure ? 2 : 1)).map(([m, colour]) => {
       const at = stages.vertices.length / 8, first = stages.triangles.length;
       for (const v of m.vertices) stages.vertices.push(v);
@@ -171,7 +171,7 @@ function drawn(o, folder) {
   const steady = {
     _BaseMap_ST: [1, 1, 0, 0], _Surface: 0, _PatchOn: 0, _PatchCells: [1, 1, 1, 0], _KitGroundOn: 0, _KitRooms: 0, _KitIndoorShades: [...kit.indoorShades, 0],
     _BenchSunWay: [...sun, 0], _BenchSunLight: [...light.sunColour.map((c) => linear(c) * light.sunStrength), Sun],
-    _BenchSkyMean: sky.mean, _BenchSkyRise: sky.rise, _BenchSkyBend: sky.bend, _BenchEmission: [0, 0, 0],
+    _BenchSkyMean: sky.mean, _BenchSkyRise: sky.rise, _BenchSkyBend: sky.bend, _BenchEmission: [0, 0, 0], _BenchLamps: Array.from({ length: 48 }, (_, k) => (o.cast && kit.scene?.lamps[k] ? [...kit.scene.lamps[k].slice(0, 3), o.cast * kit.scene.lamps[k][3]] : [0, 0, 0, 0])).flat(),
     _BenchOcclusion: [o.occlusion ? 1 : 0, 0.25, 0, 0], _BenchReach: [0.8, 0.4, 0, 0], ...o.sets,
   };
   const shadows = kit.things.map((thing, i) => {
@@ -289,15 +289,15 @@ const usage = `usage, from the repository's root:
        [--views street,right,back,left,corner] [--no-sheet] [--no-figure] [--no-occlusion] [--size 1280x720] [--fov 40]
        [--eye x,y,z --at x,y,z] [--sun high,from] [--sun-strength 1.6] [--sun-colour r,g,b] [--sky r,g,b] [--side r,g,b]
        [--ground r,g,b] [--behind r,g,b] [--set _Name=a,b,c] [--keep]
-  node tools/kit-bench/bench.mjs scene <settlement key> <name> <folder> --eye x,up,z --at x,up,z [--figure x,z[,up] ...] [--reach metres]
-       [--zenith r,g,b] [--haze metres] [--lamps brightness] [--size] [--fov] [--sun] and the rest of the light: a whole settlement on its ground (x, z the ground's metres, up from the ground or water)
+  node tools/kit-bench/bench.mjs scene <settlement key> <name> <folder> --eye x,up,z --at x,up,z [--figure x,z[,up[,turn[,pose]]] ...] [--reach metres]
+       [--zenith r,g,b] [--haze metres] [--lamps brightness] [--lamp-light strength] [--size] [--fov] [--sun] and the rest of the light: a whole settlement on its ground (x, z the ground's metres, up from the ground or water)
   node tools/kit-bench/bench.mjs beside <ours.png> <kept picture> <out.png> [--part left,top,right,bottom] [--kept-part left,top,right,bottom]
        (the parts as shares of each picture, 0 to 1)`;
 
 export function sceneOptions(args) {
   const figures = [];
   const rest = [...args];
-  for (let i = rest.indexOf('--figure'); i >= 0; i = rest.indexOf('--figure')) figures.push(rest.splice(i, 2)[1].split(',').map(Number));
+  for (let i = rest.indexOf('--figure'); i >= 0; i = rest.indexOf('--figure')) figures.push(rest.splice(i, 2)[1].split(',').map((w) => (poses.includes(w) ? poses.indexOf(w) : Number(w))));
   let reach = 400;
   const r = rest.indexOf('--reach');
   if (r >= 0) reach = Number(rest.splice(r, 2)[1]);
@@ -306,14 +306,17 @@ export function sceneOptions(args) {
   if (z >= 0) zenith = rest.splice(z, 2)[1].split(',').map(Number);
   const h = rest.indexOf('--haze');
   if (h >= 0) haze = Number(rest.splice(h, 2)[1]);
+  let cast = 0;
+  const c = rest.indexOf('--lamp-light');
+  if (c >= 0) cast = Number(rest.splice(c, 2)[1]);
   let lamps = 0;
   const l = rest.indexOf('--lamps');
   if (l >= 0) lamps = Number(rest.splice(l, 2)[1]);
-  if (!(lamps >= 0) || zenith && (zenith.length !== 3 || zenith.some((n) => !Number.isFinite(n))) || !(haze >= 0)) throw new Error(usage);
-  if (rest.length < 3 || figures.some((f) => f.length < 2 || f.length > 3 || f.some((n) => !Number.isFinite(n))) || !(reach > 0)) throw new Error(usage);
+  if (!(lamps >= 0) || !(cast >= 0) || zenith && (zenith.length !== 3 || zenith.some((n) => !Number.isFinite(n))) || !(haze >= 0)) throw new Error(usage);
+  if (rest.length < 3 || figures.some((f) => f.length < 2 || f.length > 5 || f.some((n) => !Number.isFinite(n))) || !(reach > 0)) throw new Error(usage);
   const o = options([rest[0], rest[1], rest[2], ...rest.slice(3)]);
   if (!o.eye) throw new Error('a scene needs --eye x,up,z and --at x,up,z (up from the ground or the water)');
-  return { ...o, scene: true, figures, reach, zenith, haze, lamps };
+  return { ...o, scene: true, figures, reach, zenith, haze, lamps, cast };
 }
 
 export function options(args) {

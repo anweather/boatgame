@@ -32,6 +32,7 @@ float4 _BenchSkyRise;
 float4 _BenchSkyBend;
 float4 _BenchOcclusion;
 float _BenchLayer;
+float4 _BenchLamps[48];
 
 struct SurfaceData
 {
@@ -240,6 +241,14 @@ half4 UniversalFragmentPBR(InputData i, SurfaceData s)
     Light sun = GetMainLight(i, half4(1.0, 1.0, 1.0, 1.0), ao);
     half3 color = GlobalIllumination(b, i.bakedGI, ao.indirectAmbientOcclusion, i.normalWS, i.viewDirectionWS) + s.emission;
     if (IsMatchingLightLayer(sun.layerMask, GetMeshRenderingLayer())) color += LightingPhysicallyBased(b, b, sun, i.normalWS, i.viewDirectionWS, 0.0, false);
+    for (int k = 0; k < 48; k++)
+    {
+        float3 to = _BenchLamps[k].xyz - i.positionWS;
+        float far = length(to), window = saturate(1.0 - far / 16.0);
+        if (_BenchLamps[k].w <= 0.0 || window <= 0.0) continue;
+        half facing = saturate(dot(i.normalWS, to / max(far, 0.01)) * 0.8 + 0.2);
+        color += b.diffuse * half3(1.0, 0.56, 0.22) * (_BenchLamps[k].w * facing * window * window / (1.2 + far * far * 0.45)) * ao.indirectAmbientOcclusion;
+    }
     return half4(color, s.alpha);
 }
 

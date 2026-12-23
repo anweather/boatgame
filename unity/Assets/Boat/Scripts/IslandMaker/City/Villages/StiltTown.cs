@@ -41,14 +41,14 @@ public sealed class StiltTown
     public readonly StiltQuarterPlan plan;
     public readonly List<Home> homes = new();
     public readonly List<(StiltWay way, float s, Vector3 at)> nodes = new();
-    readonly List<List<(int to, float cost)>> links = new();
+    readonly List<List<(int to, float cost, float felt)>> links = new();
     readonly Dictionary<string, (int from, int count)> laid = new();
-    readonly Dictionary<int, (float[] far, int[] back)> known = new();
+    readonly Dictionary<(int, bool), (float[] far, int[] back)> known = new();
 
     static readonly Dictionary<string, string[]> Works = new()
     {
         ["stilt driver"] = new[] { "the canoe yard", StiltQuarter.Quay }, ["canoe builder"] = new[] { "the canoe yard" }, ["ropemaker"] = new[] { "the canoe yard" }, ["paddle carver"] = new[] { "the canoe yard" }, ["canoe mender"] = new[] { "the canoe yard", StiltQuarter.Quay }, ["shipwright"] = new[] { "the canoe yard" },
-        ["mark keeper"] = new[] { "the tide temple" }, ["watch keeper"] = new[] { "the watch" }, ["harbour keeper"] = new[] { StiltQuarter.Quay }, ["ferry keeper"] = new[] { "the ferry post" }, ["water keeper"] = new[] { "the rain house" },
+        ["mark keeper"] = new[] { "the tide temple" }, ["watch keeper"] = new[] { "the watch" }, ["pilot"] = new[] { StiltQuarter.Quay }, ["net weaver"] = new[] { StiltQuarter.Jetty }, ["harbour keeper"] = new[] { StiltQuarter.Quay }, ["ferry keeper"] = new[] { "the ferry post" }, ["water keeper"] = new[] { "the rain house" },
         ["pot hauler"] = new[] { StiltQuarter.Jetty }, ["fisher"] = new[] { StiltQuarter.Jetty }, ["netter"] = new[] { StiltQuarter.Jetty }, ["widow"] = new[] { "the water market" },
         ["smoker"] = new[] { "the smokehouse" }, ["dyer"] = new[] { "the bark tannery" }, ["bark cutter"] = new[] { "the bark tannery", OutByCanoe }, ["tannery crew"] = new[] { "the bark tannery" }, ["works crew"] = new[] { "the smokehouse" },
         ["hive climber"] = new[] { "the gardens", OutByCanoe }, ["pole cutter"] = new[] { "the gardens", OutByCanoe }, ["gardener"] = new[] { "the gardens" }, ["shell picker"] = new[] { "the picking flats" }, ["lamp keeper"] = new[] { "the ferry post" },
@@ -68,7 +68,7 @@ public sealed class StiltTown
                 float s = w.Length * i / n;
                 var (at, _, level) = w.At(s);
                 nodes.Add((w, s, new Vector3(at.x, level, at.y)));
-                links.Add(new List<(int, float)>());
+                links.Add(new List<(int, float, float)>());
                 if (i > 0) Join(nodes.Count - 2, nodes.Count - 1);
             }
         }
@@ -103,9 +103,12 @@ public sealed class StiltTown
     void Join(int a, int b)
     {
         float cost = Vector3.Distance(nodes[a].at, nodes[b].at);
-        links[a].Add((b, cost));
-        links[b].Add((a, cost));
+        float felt = cost * (Ease(nodes[a].way) + Ease(nodes[b].way)) * 0.5f;
+        links[a].Add((b, cost, felt));
+        links[b].Add((a, cost, felt));
     }
+
+    static float Ease(StiltWay w) => Main(w) ? 0.85f : w.half >= 1.5f ? 0.95f : w.half >= 1f ? 1.1f : 1.3f;
 
     int On(string way, float s)
     {
@@ -125,9 +128,9 @@ public sealed class StiltTown
         return At(p.way, p.at);
     }
 
-    (float[] far, int[] back) From(int start)
+    (float[] far, int[] back) From(int start, bool felt = false)
     {
-        if (known.TryGetValue(start, out var have)) return have;
+        if (known.TryGetValue((start, felt), out var have)) return have;
         var far = Enumerable.Repeat(float.PositiveInfinity, nodes.Count).ToArray();
         var back = Enumerable.Repeat(-1, nodes.Count).ToArray();
         var next = new PriorityQueue();
@@ -136,15 +139,16 @@ public sealed class StiltTown
         while (next.Take(out int a, out float at))
         {
             if (at > far[a]) continue;
-            foreach (var (b, cost) in links[a])
+            foreach (var (b, metres, ease) in links[a])
             {
+                float cost = felt ? ease : metres;
                 if (far[a] + cost >= far[b]) continue;
                 far[b] = far[a] + cost;
                 back[b] = a;
                 next.Put(b, far[b]);
             }
         }
-        return known[start] = (far, back);
+        return known[(start, felt)] = (far, back);
     }
 
     sealed class PriorityQueue
@@ -189,9 +193,17 @@ public sealed class StiltTown
 
     void Trip(float[] used, int from, int to, float people)
     {
-        var (far, back) = From(from);
+        var (far, back) = From(from, true);
         if (float.IsInfinity(far[to])) return;
         for (int a = to; a >= 0; a = back[a]) used[a] += people;
+    }
+
+    public List<int> Path(int from, int to)
+    {
+        var (_, back) = From(from, true);
+        var path = new List<int>();
+        for (int a = to; a >= 0; a = back[a]) path.Add(a);
+        return path;
     }
 
     void Trip(float[] used, int from, string place, float people)
@@ -211,7 +223,10 @@ public sealed class StiltTown
         StiltQuarter.Quay or StiltQuarter.LongWalk => "the landing",
         StiltQuarter.HoneyLane or StiltQuarter.CrabLane or StiltQuarter.MarketSteps or StiltQuarter.MarketDeck => "the market",
         StiltQuarter.Needle or StiltQuarter.Kettle => "the sisters' lane",
-        StiltQuarter.RaftLane => "the rafts",
+        StiltQuarter.RaftLane or StiltQuarter.DuckLane => "the rafts",
+        StiltQuarter.ShellWalk => "the shell walk",
+        StiltQuarter.WorksWalk => "the works",
+        StiltQuarter.RainCross => "the market",
         _ => "the ring houses",
     };
 
@@ -246,7 +261,9 @@ public sealed class StiltTown
             }
         }
         int quay = NodeOf(StiltQuarter.Quay);
-        const int strangers = 24;
+        const int strangers = 24, porters = 16;
+        if (hour == StiltHour.Dawn)
+            foreach (var from in new[] { "the west store", "the east store", StiltQuarter.Jetty }) Trip(used, NodeOf(from), market, porters / 2);
         if (hour == StiltHour.Noon)
         {
             Trip(used, quay, market, strangers);
@@ -254,7 +271,10 @@ public sealed class StiltTown
             foreach (var p in plan.places)
                 if (p.kind == StiltPlaceKind.Work) Trip(used, At(p.way, p.at), p.way is StiltQuarter.Jetty ? market : "the west store", 4);
         }
-        if (hour == StiltHour.Dusk) Trip(used, quay, "the inn", strangers / 2);
+        if (hour != StiltHour.Dusk) return used;
+        Trip(used, quay, "the inn", strangers / 2);
+        Trip(used, NodeOf(market), StiltQuarter.Quay, strangers);
+        Trip(used, NodeOf(market), "the west store", porters);
         return used;
     }
 

@@ -59,7 +59,8 @@ public static class Program
         Write(folder, scene.built.Select((m, i) => new Thing { what = i == 0 ? "near" : i == 1 ? "farther" : "stones", mesh = m, door = "" }).ToList(), scene, new
         {
             eye = Stood(eye), at = Stood(at), water = scene.WaterLevel, lo = new[] { scene.lo.x, scene.lo.y, scene.lo.z }, hi = new[] { scene.hi.x, scene.hi.y, scene.hi.z },
-            figures = given.Skip(3).Select(f => new[] { f[0], scene.FloorAt(f[0], f[1]) + (f.Length > 2 ? f[2] : 0f), f[1] }).ToArray(),
+            lamps = scene.lamps.OrderBy(l => Vector3.Distance(new Vector3(l.x, l.y, l.z), new Vector3(eye[0], 2f, eye[2]) + new Vector3(at[0] - eye[0], 0f, at[2] - eye[2]).normalized * 14f)).Take(48).Select(l => new[] { l.x, l.y, l.z, l.w }).ToArray(),
+            figures = given.Skip(3).Select(f => new[] { f[0], scene.FloorAt(f[0], f[1]) + (f.Length > 2 ? f[2] : 0f), f[1] }.Concat(f.Skip(3)).ToArray()).ToArray(),
         });
         return 0;
     }

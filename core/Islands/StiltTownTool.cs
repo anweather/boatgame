@@ -52,6 +52,9 @@ public static class StiltTownTool
             ["numbers"] = new { buildings = plan.buildings.Count, homes = town.homes.Count, people = plan.People, metres = R(plan.ways.Sum(w => w.Length)), mainLit = R(mainLit), mainDark = R(main.Max(w => town.Lit(w, lamps).gap)), landmarkSeen = R(any), workAtHome = R(town.WorkingAtHome) },
         };
         File.WriteAllText(Path.Combine(into, "town.json"), JsonSerializer.Serialize(data));
+        foreach (var (recipe, corner, _) in v.pieces)
+            if (recipe.type is "minders' seat" or "jumping stage" or "rain cup" or "bench" or "inn table" or "inn fire" or "market bench" or "wash stage" or "lamp post" or "play raft") Console.WriteLine($"{recipe.type} at {corner.x:0.0}, {corner.z:0.0}");
+
         void Row(string name, Func<(string home, float water, float green, float market, float work, float landing), float> of)
         {
             var some = table.Where(t => of(t) > 0f).OrderBy(of).ToList();

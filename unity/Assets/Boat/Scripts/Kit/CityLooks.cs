@@ -189,6 +189,8 @@ public static class CityLooks
         L("stilt", "greynipa", "mangrove", Md, "weathered nipa thatch", "Thatch", null, T(0.63513514, 0.67741933, 0.8611111)),
         L("stilt", "oldnipa", "mangrove", Md, "old nipa thatch", "Thatch", null, T(0.51351351, 0.54032258, 0.69444444)),
         L("stilt", "greypole", "mangrove", Md, "weathered mangrove poles", "Log", null, T(0.95238099, 1, 1.12500006)),
+        L("stilt", "leaf", "mangrove", Md, "garden leaf", "Cloth", null, T(0.23, 0.42, 0.19)),
+        L("stilt", "youngleaf", "mangrove", Md, "young garden leaf", "Cloth", null, T(0.46, 0.68, 0.34)),
         L("stilt", "mud", "mangrove", St, "grey mud", "Earth", null, T(0.66666665, 0.76, 0.8888888)),
         L("stilt", "shell", "mangrove", St, "shell banks", "Shell", null, T(0.8817204, 0.8863636, 0.875)),
         L("stilt", "tannin", "mangrove", Gd, "tannin bark", "Cloth", null, T(0.48387095, 0.27586206, 0.18918919)),

@@ -119,7 +119,10 @@ def key_map():
                 continue
             x, y = m.at(p['at'])
             label(m.d, (x + 26, y), p['name'].replace('the ', '', 1), font(27, True), c, 'lm', taken=taken)
+    named = {p['name'] for p in town['places'] if p['kind'] in MARK}
     for l in town['marks']:
+        if l['name'] in named:
+            continue
         x, y = m.at(l['at'])
         label(m.d, (x, y + 40), l['name'].replace('the ', '', 1), font(27, True), (150, 20, 30), taken=taken)
     for w in town['ways']:
@@ -220,7 +223,7 @@ def flow():
     for i, (im, words, colour) in enumerate(maps):
         d.text((20 + i * (w + 20), 84), words, font=font(23, True), fill=colour)
         sheet.paste(im.resize((w, h), Image.LANCZOS), (20 + i * (w + 20), 124))
-    d.text((20, h + 142), 'Each way is drawn as wide as it is walked; the numbers are people passing its busiest spot in that part of the day, there and not back. Everyone goes by the shortest way.', font=font(19), fill=SOFT)
+    d.text((20, h + 142), 'Each way is drawn as wide as it is walked; the numbers are people passing its busiest spot in that part of the day, there and not back. Everyone goes by the easiest way: the shortest, wide ways liked better than narrow ones.', font=font(19), fill=SOFT)
     sheet.save(os.path.join(folder, 'flow.png'), optimize=True)
 
 

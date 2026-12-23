@@ -37,6 +37,7 @@ public sealed class Scene
     readonly SettlementPlan plan;
     readonly Dictionary<string, Plain> plain = new();
     public readonly List<KitMesh> built = new();
+    public readonly List<Vector4> lamps = new();
     public Vector3 lo, hi;
 
     public IEnumerable<Plain> Plains => plain.Values;
@@ -77,8 +78,8 @@ public sealed class Scene
 
     void Glows(Vector2 eye, float reach)
     {
-        var lamps = Skin("lamp glow", "", new Color(1f, 0.66f, 0.27f), 0f, true);
-        var panes = Skin("window glow", "", new Color(1f, 0.6f, 0.25f), 0f, true);
+        var balls = Skin("lamp glow", "", new Color(1f, 0.66f, 0.27f), 0f, true);
+        var panes = Skin("window glow", "", new Color(1f, 0.74f, 0.36f), 0f, true);
         void Lit(KitRecipe r, Vector3 corner, Quaternion turn, float mirror)
         {
             foreach (var g in r.glows)
@@ -87,7 +88,11 @@ public sealed class Scene
                 if (!float.IsNaN(mirror)) at.x = mirror - at.x;
                 at = corner + turn * at;
                 if (Vector2.Distance(eye, new Vector2(at.x, at.z)) > reach) continue;
-                if (g.shape != SolidShape.Box) Ball(lamps, at, g.size * 0.62f, 8);
+                if (g.shape != SolidShape.Box)
+                {
+                    Ball(balls, at, g.size * 0.62f, 8);
+                    lamps.Add(new Vector4(at.x, at.y, at.z, g.size.x > 0.4f ? 3f : 1f));
+                }
                 else
                 {
                     Vector3 up = Vector3.up * (g.size.y * 0.5f), side = turn * (g.size.x > g.size.z ? Vector3.right * (g.size.x * 0.5f) : Vector3.forward * (g.size.z * 0.5f)), n = Vector3.Cross(side, up).normalized;
