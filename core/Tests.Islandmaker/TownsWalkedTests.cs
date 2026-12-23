@@ -42,7 +42,7 @@ public class TownsWalkedTests
     [Test]
     public void APersonWalksAllOfTheTownInTheCaps() => Walked(CapLanding.Key, 58);
 
-    [Test, Ignore("#1681: three homes cannot be got into, their own baskets and walls stand in the way")]
+    [Test]
     public void APersonWalksAllOfTheStiltCity() => Walked(StiltQuarter.Key, 55);
 
     [Test]
@@ -60,10 +60,10 @@ public class TownsWalkedTests
     [Test]
     public void APersonWalksAllOfTheFjordTown() => Walked(FjordTown.Key, 111, "cottage 8", "the south house's store");
 
-    [Test, Ignore("#1682: nobody can climb the ladder to the watch")]
+    [Test]
     public void APersonWalksAllOfTheLashedShipsAndTheirRoute() => Followed(Walked(HulkLanding.Key, 44), "ships.json");
 
-    [Test, Ignore("#1683: two house ladders cannot be climbed to the top")]
+    [Test]
     public void APersonWalksAllOfTheSleepingGiantAndItsRoute() => Followed(Walked(GiantLanding.Key, 39), "giant.json");
 
     [Test]

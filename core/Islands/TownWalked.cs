@@ -59,8 +59,9 @@ public sealed class TownWalked
     public readonly List<WalkFault> faults = new();
     public readonly SortedDictionary<string, (int walked, int wrong)> counted = new();
     public Vector3 start;
+    public readonly KitMesh drawn;
 
-    readonly MadePlace place;
+    public readonly MadePlace place;
 
     public TownWalked(string key) : this(PlaceList.Find(key), TestGroundVillages.Plan(key), TestGrounds.Use(key))
     {
@@ -77,14 +78,9 @@ public sealed class TownWalked
         this.ground = ground;
         key = place.key;
         _ = ground.Height(0f, 0f);
-        foreach (var h in plan.buildings)
-        {
-            var (corner, turn) = TownWalkMaker.Stands(h, place);
-            sources.Add(new Source { name = h.household.name ?? h.kit ?? "a cottage", kind = h.kit ?? "cottage", building = sources.Count, corner = corner, turn = turn, mirrored = h.mirrored });
-        }
-        foreach (var (recipe, corner, turn) in plan.pieces) sources.Add(new Source { name = recipe.type, kind = "piece", recipe = recipe, corner = float.IsNaN(corner.y) ? new Vector3(corner.x, ground.Height(corner.x, corner.z), corner.z) : corner, turn = Quaternion.Euler(0f, turn, 0f) });
-        sources.Add(new Source { name = "the fences, boats, racks and things", kind = "rest" });
-        Parallel.For(0, sources.Count, i => Drawn(sources[i]));
+        drawn = TownWalkMaker.Drawn(place);
+        Shared();
+        Again(TownWalkMaker.Drawn(place));
         var trodden = plan.buildings.Select(b => (b.at - Vector2.one * 8f, b.at + Vector2.one * 8f)).ToList();
         foreach (var (_, line, half) in TownWalkMaker.Ways(place))
             for (int k = 1; k < line.Length; k++)
@@ -123,7 +119,7 @@ public sealed class TownWalked
             before = area;
             if (!first && !byWater) faults.Add(new WalkFault("cut", $"{name}{On(from[0])}", $"not come to from where the walk began; set down on it, a person walks {more:0} m2 more", walk.Near(new Vector3(from[0].x, Mathf.Max(ground.Height(from[0].x, from[0].y), ground.Water), from[0].y), 1.5f, 2.5f, 2.5f).Where(q => q.reached).Select(q => q.at).DefaultIfEmpty(new Vector3(from[0].x, ground.Water, from[0].y)).First() + Vector3.up * 0.8f, 12f + Mathf.Min(8f, more / 1000f)));
         }
-        Count("walk", faults.Count > 0);
+        Count("walk", faults.Any(f => f.kind == "cut"));
     }
 
     string On(Vector2 p)
@@ -143,43 +139,46 @@ public sealed class TownWalked
         return false;
     }
 
-    SettlementPlan Part(Source s)
+    void Shared()
     {
-        var p = new SettlementPlan(key);
-        if (s.building >= 0) p.buildings.Add(plan.buildings[s.building]);
-        else
+        var by = drawn.Parted.ToDictionary(o => (o.kind ?? "", o.index));
+        for (int i = 0; i < plan.buildings.Count; i++)
         {
-            p.bounds.AddRange(plan.bounds);
-            p.gates.AddRange(plan.gates);
-            p.racks.AddRange(plan.racks);
-            p.boats.AddRange(plan.boats);
-            p.things.AddRange(plan.things);
+            var h = plan.buildings[i];
+            var (corner, turn) = TownWalkMaker.Stands(h, place);
+            var o = by[(QuarterPieces.Building, i)];
+            sources.Add(new Source { name = h.household.name ?? h.kit ?? "a cottage", kind = h.kit ?? "cottage", building = i, corner = corner, turn = turn, mirrored = h.mirrored, recipe = h.kit == null ? null : o.recipe });
+            Taken(sources[^1], o);
         }
-        return p;
+        for (int i = 0; i < plan.pieces.Count; i++)
+        {
+            var o = by[(QuarterPieces.Piece, i)];
+            sources.Add(new Source { name = o.recipe.type, kind = "piece", recipe = o.recipe, corner = o.corner, turn = o.turn });
+            Taken(sources[^1], o);
+        }
+        sources.Add(new Source { name = "the fences, boats, racks and things", kind = "rest" });
+        Taken(sources[^1], by[("", 0)]);
+        int laid = drawn.Triangles + drawn.thatch.triangles.Count / 3, walked = sources.Sum(s => s.triangles.Count / 3);
+        Count("drawn", laid != walked);
+        if (laid != walked) faults.Add(new WalkFault("drawn", key, $"{laid} triangles are drawn and {walked} walked", default, 20f));
     }
 
-    void Drawn(Source s)
+    void Taken(Source s, KitMesh.Owned o)
     {
-        if (s.kind == "piece")
-        {
-            s.mesh = new KitMesh();
-            s.mesh.Add(s.recipe, s.corner, s.turn);
-        }
-        else
-        {
-            if (s.building >= 0) s.recipe = TownWalkMaker.Recipe(plan.buildings[s.building], ground.Height);
-            s.mesh = QuarterPieces.Village(Part(s), ground.Height);
-        }
+        s.mesh = drawn;
         s.triangles = new List<Vector3>();
         s.skin = new List<int>();
-        for (int k = 0; k < s.mesh.skins.Count; k++)
+        foreach (var (k, from, to) in o.triangles)
         {
-            var skin = s.mesh.skins[k];
-            foreach (int i in skin.triangles) s.triangles.Add(skin.vertices[i]);
-            for (int i = 0; i < skin.Triangles; i++) s.skin.Add(k);
+            var skin = drawn.skins[k];
+            for (int i = from; i < to; i++) s.triangles.Add(skin.vertices[skin.triangles[i]]);
+            for (int i = from; i < to; i += 3) s.skin.Add(k);
         }
-        foreach (int i in s.mesh.thatch.triangles) s.triangles.Add(s.mesh.thatch.vertices[i]);
-        for (int i = 0; i < s.mesh.thatch.triangles.Count / 3; i++) s.skin.Add(-1);
+        foreach (var (from, to) in o.straw)
+        {
+            for (int i = from; i < to; i++) s.triangles.Add(drawn.thatch.vertices[drawn.thatch.triangles[i]]);
+            for (int i = from; i < to; i += 3) s.skin.Add(-1);
+        }
         s.lo = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
         s.hi = -s.lo;
         foreach (var v in s.triangles)
@@ -189,11 +188,54 @@ public sealed class TownWalked
         }
     }
 
+    public static string Unlike(KitMesh one, KitMesh.Owned a, KitMesh other, KitMesh.Owned b)
+    {
+        static Dictionary<string, (int n, double x, double y, double z)> Said(KitMesh m, KitMesh.Owned o)
+        {
+            var by = new Dictionary<string, (int, double, double, double)>();
+            foreach (var (k, from, to) in o.triangles)
+            {
+                var skin = m.skins[k];
+                by.TryGetValue(skin.look, out var q);
+                for (int i = from; i < to; i++)
+                {
+                    var v = skin.vertices[skin.triangles[i]];
+                    q = (q.Item1 + 1, q.Item2 + v.x, q.Item3 + v.y, q.Item4 + v.z);
+                }
+                by[skin.look] = q;
+            }
+            int straw = o.straw.Sum(r => r.to - r.from);
+            if (straw > 0) by[CityLooks.Thatch] = (straw, 0.0, 0.0, 0.0);
+            return by;
+        }
+        Dictionary<string, (int n, double x, double y, double z)> p = Said(one, a), q = Said(other, b);
+        foreach (string look in p.Keys.Union(q.Keys))
+        {
+            p.TryGetValue(look, out var u);
+            q.TryGetValue(look, out var v);
+            if (u.n != v.n) return $"{u.n / 3} triangles of {look}, {v.n / 3} the second time";
+            if (Math.Max(Math.Abs(u.x - v.x), Math.Max(Math.Abs(u.y - v.y), Math.Abs(u.z - v.z))) > 0.001 * u.n) return $"{look} lies elsewhere the second time";
+        }
+        return null;
+    }
+
+    void Again(KitMesh second)
+    {
+        var by = second.Parted.ToDictionary(o => (o.kind ?? "", o.index));
+        foreach (var o in drawn.Parted)
+        {
+            string unlike = by.TryGetValue((o.kind ?? "", o.index), out var b) ? Unlike(drawn, o, second, b) : "is not there the second time";
+            Count("made again", unlike != null);
+            string who = o.kind == QuarterPieces.Building ? sources[o.index].name : o.recipe?.type ?? "the fences, boats, racks and things";
+            if (unlike != null) faults.Add(new WalkFault("made again", who, $"the town made a second time is not the town that is drawn: {unlike}", o.corner + Vector3.up, 15f));
+        }
+    }
+
     public sealed class Climb
     {
         public Source on;
         public string kind, name;
-        public bool crawled;
+        public bool crawled, laddered;
         public List<Vector3> treads;
 
         public Vector3 Foot => treads[0];
@@ -207,7 +249,7 @@ public sealed class TownWalked
 
     public IReadOnlyList<Climb> Climbs => climbs ??= Found();
 
-    const float ClimbLeast = 0.45f, TreadWide = 0.12f, TreadArea = 0.035f, LadderRungs = 3f;
+    const float ClimbLeast = 0.45f, TreadWide = 0.12f, TreadArea = 0.035f, LadderRungs = 3f, FlightEnds = 0.75f;
 
     List<Climb> Found()
     {
@@ -217,7 +259,7 @@ public sealed class TownWalked
             if (s.recipe == null || s.name.StartsWith("children")) continue;
             foreach (var c in s.recipe.climbs)
                 if (c.treads.Count > 1) all.Add(new Climb { on = s, kind = "stair", name = c.what, crawled = c.crawled, treads = c.treads.Select(s.World).ToList() });
-            foreach (var (foot, head, _) in s.recipe.ladders) all.Add(Laddered(s, foot, head));
+            int own = all.Count;
             var solids = s.recipe.All.Where(o => o.part >= 0).ToLookup(o => o.part);
             for (int p = 0; p < s.recipe.parts.Count; p++)
             {
@@ -249,6 +291,9 @@ public sealed class TownWalked
                 }
                 all.Add(new Climb { on = s, kind = part == KitPart.Bridge ? "bridge" : "stair", name = part == KitPart.Bridge ? "a bridge" : "a stair", treads = treads });
             }
+            var walkedUp = all.Skip(own).ToList();
+            foreach (var (foot, head, _) in s.recipe.ladders)
+                if (Laddered(s, foot, head) is var l && !walkedUp.Exists(c => Vector3.Distance(c.Foot, l.Foot) < FlightEnds && Vector3.Distance(c.Head, l.Head) < FlightEnds)) all.Add(l);
         }
         foreach (var c in all) if (c.ByHand) c.kind = "ladder";
         return all;
@@ -259,7 +304,7 @@ public sealed class TownWalked
     static Climb Laddered(Source s, Vector3 foot, Vector3 head)
     {
         int n = Mathf.Max(2, Mathf.CeilToInt((head.y - foot.y) / RungsApart));
-        return new Climb { on = s, kind = "stair", name = "a ladder", treads = Enumerable.Range(0, n + 1).Select(i => s.World(Vector3.Lerp(foot, head, i / (float)n))).ToList() };
+        return new Climb { on = s, kind = "stair", name = "a ladder", laddered = true, treads = Enumerable.Range(0, n + 1).Select(i => s.World(Vector3.Lerp(foot, head, i / (float)n))).ToList() };
     }
 
     bool Wet(Climb c) => c.kind != "bridge" && ground.Height(c.Foot.x, c.Foot.z) < ground.Water - 0.3f && c.Foot.y < ground.Water + 0.6f;
