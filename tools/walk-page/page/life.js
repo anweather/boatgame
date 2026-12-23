@@ -3,6 +3,7 @@ import { Figure, RunStride, SeatHigh, Stride } from './people.js';
 import { turnTo } from './friends.js';
 import { sungAt } from './evening.js';
 import { Back, Clears, Gives, eyesOf, givesTo, goesOn } from './manners.js';
+import { WalkedLine$ } from './rules.js';
 
 const Beat = 6, Changes = 0.5, Near = 24;
 const Dyes = [[153, 60, 42], [51, 80, 115], [92, 99, 69], [178, 128, 56], [102, 115, 87], [120, 78, 56], [142, 108, 62], [84, 62, 104]];
@@ -118,14 +119,7 @@ export class Villager {
   }
 
   spot(gone) {
-    const s = ((gone % this.long) + this.long) % this.long, a = this.along;
-    let lo = 0, hi = a.length - 1;
-    while (hi - lo > 1) {
-      const mid = (lo + hi) >> 1;
-      if (a[mid] <= s) lo = mid;
-      else hi = mid;
-    }
-    const p = this.way[lo], q = this.way[hi], u = (s - a[lo]) / Math.max(1e-6, a[hi] - a[lo]);
+    const [k, u] = WalkedLine$.At(this.along, ((gone % this.long) + this.long) % this.long), p = this.way[k], q = this.way[k + 1] ?? p;
     return [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u, p[2] + (q[2] - p[2]) * u];
   }
 
