@@ -53,6 +53,19 @@ public class WheelTests
     }
 
     [Test]
+    public void FromTheHelmEachHandReachesItsOwnSideOfTheRim()
+    {
+        foreach (float side in new[] { -1f, 1f })
+        {
+            var shoulder = ShipPlan.HelmEye + new Vector3(0.19f * side, -0.25f, 0f);
+            var grip = ShipPlan.WheelGripBy(shoulder);
+            Assert.Greater(grip.x * side, 0.3f);
+            Assert.Less((grip - shoulder).magnitude, 0.72f);
+            Assert.AreEqual(ShipPlan.WheelDiameter * 0.5f, (grip - ShipPlan.WheelHub).magnitude, 1e-4f);
+        }
+    }
+
+    [Test]
     public void TheWheelGoesHardOverToHardOverInFiveSecondsAndTheTillerInUnderTwo()
     {
         var boat = Ship(out var hand);

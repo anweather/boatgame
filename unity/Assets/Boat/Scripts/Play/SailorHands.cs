@@ -171,6 +171,12 @@ public partial class Sailor
     void StepToGrips()
     {
         var d = boat.design;
+        if (d.wheel && HasTiller)
+        {
+            lean = 0f;
+            feet = ShipWalk.Step(feet, feet + AboardSums.GripStep(ShipPlan.Helm - feet, walkSpeed, GameClock.Step), HatchShut);
+            return;
+        }
         var eyes = boat.transform.TransformPoint(feet) + Vector3.up * AboardSums.EyesOver(EyesAboard, lowered);
         var body = Quaternion.Euler(0f, Heading(boat) + yaw, 0f);
         var step = Vector3.zero;
