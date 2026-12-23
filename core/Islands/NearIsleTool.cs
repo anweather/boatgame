@@ -30,11 +30,39 @@ public static class NearIsleTool
         Console.WriteLine($"{isle.shape.recipe.Line()}; land {land * 4 / 10000f:0.0} ha, highest {highest:0.0} m; middle at ({IslandPlan.NearIsleCentre.x:0}, {IslandPlan.NearIsleCentre.y:0})");
         foreach (var l in IslandCheck.Landings(isle.shape)) Console.WriteLine($"landing at {l.bearing:0} degrees over {l.arc:0}, ashore {l.shore}, {(isle.site.ToSite(l.shore) - plan.Piece(HomePieceKind.Landing).at).magnitude:0.0} m from the village's landing");
         foreach (var f in plan.Faults()) Console.WriteLine("fault: " + f);
-        HomeVillageTool.Pictures(plan, folder, "THE NEAR VILLAGE", -48f, -38f, 48f, 58f);
-        Above(isle, plan, palms).Save(Path.Combine(folder, "hillshade.png"));
-        FromTheSea(isle, plan, palms, 1500, 420).Save(Path.Combine(folder, "from-the-sea.png"));
-        Console.WriteLine($"{palms.Count} palms; wrote hillshade.png and from-the-sea.png");
+        var village = HomeVillageTool.Pictures(plan, folder, "THE NEAR VILLAGE", -48f, -38f, 48f, 58f);
+        var above = Above(isle, plan, palms);
+        above.Save(Path.Combine(folder, "hillshade.png"));
+        var sea = FromTheSea(isle, plan, palms, 1600, 420);
+        sea.Save(Path.Combine(folder, "from-the-sea.png"));
+        Sheet(above, village[0], sea, village[1]).Save(Path.Combine(folder, "sheet.png"));
+        Console.WriteLine($"{palms.Count} palms; wrote hillshade.png, from-the-sea.png and sheet.png");
         return 0;
+    }
+
+    static readonly string[] Words =
+    {
+        "A SECOND VILLAGE, 7.4 KM FROM HOME, NORTH-NORTH-WEST, IN EVERY WORLD. ABOUT NINE MINUTES BY RAFT WITH TIME SPED UP.",
+        "FIVE HOMES, TWELVE PEOPLE: SALTERS, FLAX GROWERS, A ROPE-MAKER, REEF GLEANERS, AND ONE WHO KEEPS THE STALL AND THE ASK BOARD.",
+        "THE FIRST OF EACH THEY BUY: A COCONUT AT 4 (HOME PAYS 1 OR 2), A SALTED FISH AT 36 (HOME 5 TO 13), A PARROTFISH AT 12 (HOME 2 TO 7).",
+        "THEY SELL SALT AT 1 (HOME PAYS 4, AND 20 ONCE IT RUNS SHORT) AND FLAX AT 1 (HOME 1 TO 4). THEIR CHEST PAYS ONLY 70 TO 120 COINS A CALL.",
+    };
+
+    static Picture Sheet(Picture above, Picture plan, Picture sea, Picture homes)
+    {
+        const int margin = 10, line = 24;
+        int top = Words.Length * line + 2 * margin, row = Mathf.Max(above.height, plan.height);
+        var sheet = new Picture(Mathf.Max(above.width + plan.width, Mathf.Max(sea.width, homes.width)) + 3 * margin, top + row + sea.height + homes.height + 3 * margin);
+        for (int k = 0; k < Words.Length; k++) ThingsInteriorTool.Text(sheet, margin, margin + k * line, Words[k], 3, White);
+        void Lay(Picture p, int x, int y)
+        {
+            for (int j = 0; j < p.height; j++) Array.Copy(p.rgb, j * p.width * 3, sheet.rgb, ((y + j) * sheet.width + x) * 3, p.width * 3);
+        }
+        Lay(above, margin, top);
+        Lay(plan, above.width + 2 * margin, top);
+        Lay(sea, margin, top + row + margin);
+        Lay(homes, margin, top + row + sea.height + 2 * margin);
+        return sheet;
     }
 
     static List<GrownPalm> Palms(NearIsle isle, HomeVillagePlan plan, int seed)
@@ -108,7 +136,7 @@ public static class NearIsleTool
             var (x, y) = Px(home * t);
             pic.Dot(x, y, 1, 1f, 0.2f, 0.7f);
         }
-        ThingsInteriorTool.Text(pic, 10, 12, "THE NEAR ISLE FROM ABOVE, NORTH UP, 660 M ACROSS. ORANGE: THE VILLAGE'S KEPT GROUND. PINK: IN FROM HOME, BY THE REEF'S GAP", 2, White);
+        ThingsInteriorTool.Text(pic, 10, 12, "THE NEAR ISLE, NORTH UP, 660 M ACROSS. ORANGE: VILLAGE GROUND. PINK: THE WAY IN FROM HOME", 2, White);
         return pic;
     }
 

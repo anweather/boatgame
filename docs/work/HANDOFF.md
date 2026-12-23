@@ -60,6 +60,8 @@
   test-ground villages' distance levels (the kit in 40 m cells, furniture only within 22 m); home's market run and
   the far villages' barter in the core (K23, K24; in play they are K41 and K42); the islands' fingerprints for seeds
   2 to 20 retaken and their long test in every batch's regression (T155).
+- **Built in the core, raised by nothing yet:** a second village on a small palm isle 7.4 km from home, the first other
+  village a crew will reach (#1571, D59, `NearIsle`, `NearVillage`); it comes before the fjord village.
 - **Built and waiting:** the starting village rebuilt (`feature/C149-home-village`; the user judges it once, on the
   grown island; an independent review on its task's issue found doorways a walker cannot pass and eleven more: all
   nine homes are now walked into and out of by a measure, thatch is in stepped courses, and findings 6 and 9 to 12

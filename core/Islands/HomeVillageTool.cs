@@ -33,13 +33,14 @@ public static class HomeVillageTool
         return 0;
     }
 
-    public static void Pictures(HomeVillagePlan plan, string folder, string name, float fromU, float fromV, float toU, float toV)
+    public static List<Picture> Pictures(HomeVillagePlan plan, string folder, string name, float fromU, float fromV, float toU, float toV)
     {
         Directory.CreateDirectory(folder);
         Say(plan, name.ToLowerInvariant());
-        Whole(plan, name, Path.Combine(folder, "plan.png"), 8f, fromU, fromV, toU, toV);
-        Households(plan, Path.Combine(folder, "households.png"));
+        var whole = Whole(plan, name, Path.Combine(folder, "plan.png"), 8f, fromU, fromV, toU, toV);
+        var households = Households(plan, Path.Combine(folder, "households.png"));
         Trodden(plan, name, Path.Combine(folder, "ground.png"), 8f, fromU, fromV, toU, toV);
+        return new List<Picture> { whole, households };
     }
 
     static void Say(HomeVillagePlan plan, string name)
@@ -293,16 +294,17 @@ public static class HomeVillageTool
         }
     }
 
-    static void Whole(HomeVillagePlan plan, string name, string path, float scale, float fromU, float fromV, float toU, float toV)
+    static Picture Whole(HomeVillagePlan plan, string name, string path, float scale, float fromU, float fromV, float toU, float toV)
     {
         int w = (int)((toU - fromU) * scale), h = (int)((toV - fromV) * scale);
         var pic = new Picture(w, h + 40);
         var s = new Sheet(pic, plan.site, fromU, fromV, toU, toV, scale, 0, 40);
         Ground(s, plan, true);
         Draw(s, plan, true);
-        ThingsInteriorTool.Text(pic, 10, 10, $"{name}, SEED {plan.site.seed}: SEA UP, 1 M = {scale:0} PX. MAGENTA: GAME PIECES KEPT", 3, Color.white);
+        ThingsInteriorTool.Text(pic, 10, 10, $"{name}, SEED {plan.site.seed}: SEA UP. MAGENTA: KEPT PIECES", 3, Color.white);
         pic.Save(path);
         Console.WriteLine("wrote " + path);
+        return pic;
     }
 
     static void Trodden(HomeVillagePlan plan, string name, string path, float scale, float fromU, float fromV, float toU, float toV)
@@ -339,7 +341,7 @@ public static class HomeVillageTool
         Console.WriteLine("wrote " + path);
     }
 
-    static void Households(HomeVillagePlan plan, string path)
+    static Picture Households(HomeVillagePlan plan, string path)
     {
         const float scale = 26f, span = 15f;
         int cell = (int)(span * scale), cols = 4;
@@ -362,5 +364,6 @@ public static class HomeVillageTool
         }
         pic.Save(path);
         Console.WriteLine("wrote " + path);
+        return pic;
     }
 }

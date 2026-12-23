@@ -32,10 +32,11 @@ public static class NearIslePlaceTool
         for (int j = -4; j <= 4; j++)
             for (int i = -4; i <= 4; i++)
             {
-                var p = i == 0 && j == 0 ? null : world.For(seed, i, j);
-                if (p != null) s.islands.Add((p.centre, p.half, $"the plan's square {i},{j}"));
+                var p = i == 0 && j == 0 ? null : IslandPlan.OfSquare(seed, i, j);
+                if (p != null && !IslandPlan.Crowds(world.ForestCentre(seed), p) && !IslandPlan.CrowdsValley(p)) s.islands.Add((p.centre, p.half, $"the plan's square {i},{j}"));
             }
-        var avoid = new IslandWorld().HandMade(seed);
+        var avoid = world.HandMade(seed);
+        avoid.RemoveAll(a => new Vector2(a.x, a.y) == IslandPlan.NearIsleCentre);
         var placed = IslandLayout.All(seed, avoid);
         var sites = WorldSites.Make(seed, placed);
         foreach (var p in placed)
@@ -56,7 +57,7 @@ public static class NearIslePlaceTool
     public static int Run(string[] args)
     {
         int seeds = args.Length > 1 ? int.Parse(args[1]) : 60;
-        float reach = args.Length > 2 ? float.Parse(args[2]) : 300f;
+        float reach = args.Length > 2 ? float.Parse(args[2]) : IslandPlan.NearIsleReach;
         var all = new Seen[seeds];
         Parallel.For(0, seeds, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) }, k => all[k] = Look(k + 1));
         var pace = PaceSettings.Default;
@@ -76,7 +77,7 @@ public static class NearIslePlaceTool
                 var at = World.HomeCentre + IslandPlan.Compass(bearing) * away;
                 float clear = float.MaxValue, twenty = float.MaxValue, lane = float.MaxValue;
                 int shorts = 0, near = 0;
-                string by = "";
+                string by = "", shortSeeds = "";
                 foreach (var s in all)
                 {
                     float c = float.MaxValue;
@@ -88,13 +89,17 @@ public static class NearIslePlaceTool
                     }
                     if (c < clear) { clear = c; by = $"seed {s.seed}: {what}"; }
                     if (s.seed <= 20) twenty = Mathf.Min(twenty, c);
-                    if (c < 250f) shorts++;
+                    if (c < 250f)
+                    {
+                        shorts++;
+                        shortSeeds += $" {s.seed}";
+                    }
                     if (!s.lane) continue;
                     float off = new HomeLaneEnds(World.HomeCentre, s.city, true).Off(at);
                     lane = Mathf.Min(lane, off);
                     if (off < reach + 250f) near++;
                 }
-                rows.Add((bearing, away, clear, shorts, twenty, by, lane, near));
+                rows.Add((bearing, away, clear, shorts, twenty, shorts > 0 && shorts <= 5 ? $"{by} (short:{shortSeeds})" : by, lane, near));
             }
         foreach (var g in rows.GroupBy(r => r.bearing))
         {
@@ -110,7 +115,7 @@ public static class NearIslePlaceTool
             var seven = g.First(r => Mathf.Abs(r.away - 7000f) < 1f);
             Console.WriteLine($"{g.Key,4:0} deg | wind across {across / Mathf.Max(allWind, 1e-3f):0.00} swell off {swell,3:0} | best {b.away:0} m: clear {b.clear:0} (1-20 {b.twenty:0}), {b.shortOf} short, {b.by}; lanes within {b.laneNear} | at 7000: {seven.clear:0} (1-20 {seven.twenty:0}), {seven.shortOf} short, {seven.by}, lanes within {seven.laneNear}");
         }
-        foreach (var r in rows.Where(r => Mathf.Abs(Mathf.DeltaAngle(r.bearing, 340f)) <= 25f && r.away >= 6400f && r.away <= 7600f).OrderBy(r => r.shortOf).ThenByDescending(r => r.twenty).Take(16))
+        foreach (var r in rows.Where(r => Mathf.Abs(Mathf.DeltaAngle(r.bearing, 340f)) <= 5f && r.away >= 6800f && r.away <= 7600f).OrderBy(r => r.shortOf).ThenByDescending(r => r.twenty))
             Console.WriteLine($"  near 340: {r.away:0} m at {r.bearing:0}: {r.shortOf} short, clear {r.clear:0} (1-20 {r.twenty:0}), {r.by}; home lanes within {r.laneNear}");
         return 0;
     }
