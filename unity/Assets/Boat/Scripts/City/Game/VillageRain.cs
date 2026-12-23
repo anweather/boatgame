@@ -14,7 +14,7 @@ public sealed class VillageTask
 
 public sealed class VillageRain : VillageLaying
 {
-    public const float Hurries = 1.95f, ChildRuns = 2.6f, Slow = 1.35f, LooksFor = 2.6f, SpotsApart = 0.75f, SpotClear = 0.26f, LowestRoof = 1.75f, HighestRoof = 12f, UnderShare = 0.86f, Within = 55f, Lingers = 16f, Doubles = 0.62f;
+    public const float Fastest = 3.4f, Hurries = 1.95f, ChildRuns = 2.6f, Slow = 1.35f, LooksFor = 2.6f, SpotsApart = 0.75f, SpotClear = 0.26f, LowestRoof = 1.75f, HighestRoof = 12f, UnderShare = 0.86f, Within = 55f, Lingers = 16f, Doubles = 0.62f;
     public const int Salt = 14931;
 
     public readonly struct Roof
@@ -141,10 +141,17 @@ public sealed class VillageRain : VillageLaying
         var day = new List<LiveStay>(p.stays);
         var task = village.RainTasks.Find(x => x.who == p.index);
         var now = p.StayAt(sees);
-        if (now is { rides: true }) return;
+        if (day.Exists(x => x.rides && x.to > s.drops - 5f && x.from < s.to + 20f)) return;
         if (now == null && !day.Exists(x => x.from > sees && x.from < s.to + 2f) && (task == null || !village.Awake(p.index, sees))) return;
         bool dry = now is { Walks: false } && (now.post.roofed || Under(now.post.at));
         if (dry && task == null && now.to > s.to + 4f) return;
+        if (now is { Walks: true } && Metres(village.Line(StoodAt(p, now, sees), village.DoorOf(p.index))) / PaceOf(p, "walking") > s.from + Within - sees - 6f)
+        {
+            now = NeverSetOut(day, now, sees);
+            p.stays.Clear();
+            p.stays.AddRange(day);
+        }
+        var stood = StoodAt(p, now, sees);
         p.stays.Clear();
         foreach (var x in day)
         {
@@ -152,21 +159,40 @@ public sealed class VillageRain : VillageLaying
             p.stays.Add(x.to <= sees ? x : Cut(x, sees));
         }
         var r = new Running { who = p, door = village.DoorOf(p.index), t = sees, indoors = now == null };
-        r.at = now == null ? r.door : now.Walks ? Flat(p.stays[^1].path[^1]) : Flat(now.post.Approach);
+        r.at = stood;
+        float home = now == null ? 0f : Metres(village.Line(r.at, r.door)), runs = home / PaceOf(p, "walking");
+        bool far = sees + LooksFor + 8f + runs > s.from + Within && !(Nearest(r.at, sees, s.to, p.index) is { } near && (near.at - r.at).magnitude < 60f);
         float over = s.to + 2f + Lingers * U(p.index, spell, 4);
-        if (now != null && !dry) Looks(r, now, spell, odd);
+        if (now != null && !dry && !far) Looks(r, now, spell, odd);
         if (odd) Splashes(r, now, s, spell);
         else
         {
             var does = task != null ? Does(r, task, s) : null;
-            if (does == null && now is { Walks: false } && !dry && U(p.index, spell, 2) > 0.45f && s.from + 5f * U(p.index, spell, 3) is var till && till > r.t + 2f) Wait(r, now.post, till);
-            if (does == null && dry && now.to > r.t + 2f) Wait(r, now.post, Mathf.Min(now.to, over));
+            if (does == null && now is { Walks: false } && !dry && !far && U(p.index, spell, 2) > 0.45f && s.from + 5f * U(p.index, spell, 3) is var till && till > r.t + 2f) Wait(r, now.post, till);
+            if (does == null && dry && now.to > r.t + 2f)
+            {
+                Wait(r, now.post, over);
+                r.indoors = false;
+            }
+            if (far && does == null) Go(r, r.door, Mathf.Clamp(home / Mathf.Max(5f, s.from + Within - r.t), PaceOf(p, "walking"), Fastest), "walking");
+            if (far && does == null) r.indoors = true;
             if (!r.indoors && r.t < over && !Under(new Vector3(r.at.x, village.High(r.at), r.at.y))) Shelters(r, over, does != null ? task.carries : "walking");
             else if (r.t < over && !r.indoors) Wait(r, Talks(r.at, Away(r), spell, RoofOver(r.at)), over);
             if (r.indoors) r.t = Mathf.Max(r.t, over);
             if (does != null) Back(r, task, does, s);
         }
         Resume(r, day);
+    }
+
+    static LiveStay NeverSetOut(List<LiveStay> day, LiveStay walk, float sees)
+    {
+        int k = day.IndexOf(walk);
+        day.RemoveAt(k);
+        while (k > 0 && day[k - 1].Walks) day.RemoveAt(--k);
+        if (k == 0) return null;
+        var stays = new LiveStay { from = day[k - 1].from, to = sees + 0.1f, post = day[k - 1].post };
+        day[k - 1] = stays;
+        return stays;
     }
 
     int RoofOver(Vector2 at) => roofs.FindIndex(x => x.Over(new Vector3(at.x, village.High(at), at.y)));

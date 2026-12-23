@@ -33,7 +33,7 @@ public sealed class VillageDay
         bool Storms(float from, float to) => village.Due is { } due && to > due.comes - HomeStorm.Begins - 30f && from < due.Goes + HomeStorm.BackBy;
         var rain = VillageRain.Lay(village, sky, ground, s => Storms(s.drops, s.to));
         var fog = VillageFog.Lay(village, sky, (from, to) => Storms(from, to) || sky.rain.Exists(s => s.drops < to + 30f && s.to + 60f > from));
-        var ways = NoneThrough.Settle(village.life, ground, 24f * village.secondsAnHour);
+        var ways = NoneThrough.Settle(village.life, ground, 24f * village.secondsAnHour, (from, to, by) => !sky.rain.Exists(s => from >= s.to && from + by < s.to || to < s.from + VillageRain.Within && to + by > s.from + VillageRain.Within || from < s.from && from + by > s.from + 20f));
         village.WeatherLaid();
         return village.weather = new VillageDay(sky, rain, fog, ways);
     }

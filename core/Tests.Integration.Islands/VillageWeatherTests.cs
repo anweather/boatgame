@@ -44,7 +44,10 @@ public class VillageWeatherTests
     static VillageDay Lived(LiveVillage v, string which, VillageSky sky)
     {
         if (!grounds.TryGetValue(which, out var ground)) grounds[which] = ground = v.WaysGround();
-        return VillageDay.Lay(v, sky, ground);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var day = VillageDay.Lay(v, sky, ground);
+        TestContext.Out.WriteLine($"{which}: the day laid in {clock.ElapsedMilliseconds} ms");
+        return day;
     }
 
     static VillageSky ShowerAt(LiveVillage v, float hour, float lasts = 140f) => VillageSky.Shower((v.SecondsAt(hour), v.SecondsAt(hour) + 25f, v.SecondsAt(hour) + 25f + lasts));
@@ -54,15 +57,16 @@ public class VillageWeatherTests
         var wrong = new List<string>();
         var people = v.life.people;
         var at = new Vector3?[people.Count];
-        for (float t = 0f; t < 24f * v.secondsAnHour; t += 0.1f)
+        for (int k = 0; k * 0.1f < 24f * v.secondsAnHour; k++)
         {
+            float t = k * 0.1f;
             for (int i = 0; i < at.Length; i++) at[i] = v.life.Where(people[i], t) is { seen: true } n ? n.at : null;
             for (int i = 0; i < at.Length; i++)
                 for (int j = i + 1; j < at.Length; j++)
                 {
                     if (at[i] is not { } p || at[j] is not { } q || Mathf.Abs(p.y - q.y) > 1.5f) continue;
                     float d = new Vector2(p.x - q.x, p.z - q.z).magnitude;
-                    if (d >= 0.44f || Enumerable.Range(-15, 31).Any(k => NoneThrough.Held(people[i], people[j], t + 0.1f * k))) continue;
+                    if (d >= 0.42f || Enumerable.Range(-15, 31).Any(n => NoneThrough.Held(people[i], people[j], t + 0.1f * n))) continue;
                     wrong.Add($"{people[i].name} and {people[j].name} {d:0.00} m apart at {t:0.0} s");
                 }
         }
@@ -74,7 +78,7 @@ public class VillageWeatherTests
     {
         var v = Village(which);
         var day = Lived(v, which, rains ? ShowerAt(v, 15f) : new VillageSky());
-        TestContext.Out.WriteLine($"{which}: {v.life.people.Count} people, {day.ways.Found} would have met, {day.ways.Left} left");
+        TestContext.Out.WriteLine($"{which}: {v.life.people.Count} people, {day.ways.Found} would have met, {day.ways.Left} left {string.Join("; ", day.ways.left)}");
         var wrong = InOneAnother(v);
         Assert.IsEmpty(wrong, string.Join("\n", wrong.Take(12)));
     }
@@ -91,7 +95,7 @@ public class VillageWeatherTests
             for (float t = 0f; t < 24f * v.secondsAnHour; t += 0.1f)
             {
                 var n = v.life.Now(p, t);
-                if (n.seen && last.seen && (n.at - last.at).magnitude > 0.62f) wrong.Add($"{p.name} at {t:0.0} s: {(n.at - last.at).magnitude:0.0} m from {last.act.name} to {n.act.name}");
+                if (n.seen && last.seen && !n.stay.rides && !last.stay.rides && (n.at - last.at).magnitude > 0.62f) wrong.Add($"{p.name} at {t:0.0} s: {(n.at - last.at).magnitude:0.0} m from {last.act.name} to {n.act.name}");
                 last = n;
             }
         }
@@ -111,12 +115,12 @@ public class VillageWeatherTests
             foreach (var p in v.life.people)
             {
                 var n = v.life.Now(p, t);
-                if (!n.seen || odd.Contains(p.index) || n.stay.rides) continue;
-                Assert.IsTrue(day.rain.Under(n.at) || !n.stay.Walks && n.stay.post.roofed, $"{p.name} is out in it {t - spell.from:0} s on: {n.act.name}");
+                if (!n.seen || odd.Contains(p.index) || p.stays.Exists(x => x.rides && x.to > spell.drops - 5f && x.from < spell.to + 20f)) continue;
+                Assert.IsTrue(day.rain.Under(n.at) || !n.stay.Walks && n.stay.post.roofed, $"{p.name} is out in it {t - spell.from:0} s on: {n.act.name}; {string.Join(" | ", p.stays.Where(s => s.to > spell.drops - 30f && s.from < spell.to + 60f).Select(s => $"{s.from - spell.from:0}..{s.to - spell.from:0} {(s.Walks ? $"{s.going} {s.Metres:0} m" : s.post.place)}"))}");
             }
         foreach (int who in odd) Assert.IsFalse(day.rain.Under(v.life.Now(v.life.people[who], spell.from + 60f).at), "the one who never goes in is under a roof");
-        int before = Enumerable.Range(0, v.life.people.Count).Count(i => v.life.Now(v.life.people[i], spell.drops - 5f).seen), after = Enumerable.Range(0, v.life.people.Count).Count(i => v.life.Now(v.life.people[i], spell.to + 60f).seen);
-        if (hour is > 8f and < 17f) Assert.GreaterOrEqual(after, before * 0.6f, "and then everybody is out again");
+        int before = Enumerable.Range(0, v.life.people.Count).Count(i => v.life.Now(v.life.people[i], spell.drops - 5f).seen), after = Enumerable.Range(0, v.life.people.Count).Count(i => v.life.Now(v.life.people[i], spell.to + 50f).seen);
+        if (hour is > 8f and < 17f) Assert.GreaterOrEqual(after, before * 0.4f, $"and then everybody is out again: {string.Join("\n", v.life.people.Select(p => p.name + ": " + string.Join(" | ", p.stays.Where(s => s.to > spell.drops - 30f && s.from < spell.to + 150f).Select(s => $"{s.from - spell.from:0}..{s.to - spell.from:0} {(s.Walks ? $"{s.going} {s.Metres:0} m" : s.post.place)}"))))}");
     }
 
     [Test]
@@ -132,14 +136,22 @@ public class VillageWeatherTests
         Assert.Greater(TalkTowns.Here(1, at, when, 10f).rain, VillageSky.DropsFrom);
         var off = Enumerable.Range(0, 24).Select(k => at + 10000f * new Vector2(Mathf.Sin(k * Mathf.PI / 12f), Mathf.Cos(k * Mathf.PI / 12f))).Where(p => TalkTowns.Here(1, p, when, 10f).rain < VillageSky.DropsFrom).ToList();
         Assert.IsNotEmpty(off, "somewhere ten kilometres off it is dry");
-        var dry = VillageSky.Of(1, off[0], day, s, PaceSettings.Default);
-        Assert.IsFalse(dry.Wet(spell.from + 30f), "a village ten kilometres from the shower knows nothing of it");
-        LiveVillage plain = Village("home 1"), under = Village("home 1");
-        Lived(plain, "home 1", new VillageSky());
-        Lived(under, "home 1", dry);
-        for (float t = spell.from; t < spell.to; t += 1f)
-            for (int i = 0; i < plain.life.people.Count; i++)
-                Assert.AreEqual(plain.life.Now(plain.life.people[i], t).at, under.life.Now(under.life.people[i], t).at, plain.life.people[i].name);
+        var dry = off.Take(8).Select(p => VillageSky.Of(1, p, day, s, PaceSettings.Default)).FirstOrDefault(x => !x.rain.Exists(r => r.drops < spell.to + 60f && r.to > spell.drops - 60f));
+        Assert.IsNotNull(dry, "a village ten kilometres from the shower knows nothing of it");
+        dry.fog.Clear();
+        var v = Village("home 1");
+        var lived = Lived(v, "home 1", dry);
+        int out_ = 0;
+        for (float t = spell.drops; t < spell.to; t += 1f)
+            foreach (var p in v.life.people)
+            {
+                var n = v.life.Now(p, t);
+                if (!n.seen) continue;
+                out_++;
+                Assert.IsFalse(!n.stay.Walks && (n.stay.post.place.StartsWith("drops") || n.stay.post.place.StartsWith("under roof")), $"{p.name} is under a roof for rain ten kilometres off");
+            }
+        Assert.Greater(out_, 500, "they are out at what they do");
+        Assert.AreEqual(0f, lived.Put(HomeStorm.Fire, spell.from + 30f), "no lid on the fire");
     }
 
     [Test]

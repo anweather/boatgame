@@ -42,6 +42,7 @@ public sealed class VillageFog : VillageLaying
         var p = village.life.people[who];
         var now = p.StayAt(from);
         if (now is { rides: true }) return;
+        var stood = StoodAt(p, now, from);
         var day = new List<LiveStay>(p.stays);
         p.stays.Clear();
         foreach (var x in day)
@@ -50,7 +51,7 @@ public sealed class VillageFog : VillageLaying
             p.stays.Add(x.to <= from ? x : Cut(x, from));
         }
         var r = new Running { who = p, door = village.DoorOf(who), t = from, indoors = now == null };
-        r.at = now == null ? r.door : now.Walks ? Flat(p.stays[^1].path[^1]) : Flat(now.post.Approach);
+        r.at = stood;
         Go(r, watch.at, Slow, "walking");
         float comes = r.t;
         if (comes > to - 10f)

@@ -18,6 +18,8 @@ public sealed class HomeVillageParts
     public static readonly HashSet<string> KeptByTheVillage = new() { "dock", "round the fire", "canoe yard" };
     public static readonly HashSet<string> Stopping = new() { "flame tree", "canoe gate", "sail walk" };
 
+    public static readonly HashSet<string> TakenIn = new() { HomeStorm.Fire, HomeStorm.Mats, HomeStorm.Washing, HomeStorm.FlaxHung, HomeStorm.FishRacks };
+
     readonly HomeVillagePlan plan;
     public readonly HashSet<string> changes = new();
 
@@ -25,7 +27,7 @@ public sealed class HomeVillageParts
     {
         this.plan = plan;
         var calm = Made(HomeStorm.Calm).ToDictionary(p => p.key, p => p.sum);
-        var states = new List<HomeStorm> { HomeStorm.Shower(_ => 1f) };
+        var states = new List<HomeStorm> { HomeStorm.Shower(id => TakenIn.Contains(id) ? 1f : 0f) };
         if (storms) foreach (float since in new[] { -400f, -2f, 60f }) states.Add(new HomeStorm(since, 50f));
         foreach (var state in states)
         {

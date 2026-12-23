@@ -11,6 +11,8 @@ public abstract class VillageLaying
 
     protected VillageLaying(LiveVillage village) => this.village = village;
 
+    protected Vector2 StoodAt(LivePerson p, LiveStay now, float t) => now == null ? village.DoorOf(p.index) : now.Walks ? Flat(village.life.PlaceAt(p, t) ?? now.path[^1]) : Flat(now.post.Approach);
+
     protected static Vector2 Flat(Vector3 v) => new(v.x, v.z);
 
     protected static float Metres(IReadOnlyList<Vector2> line)
