@@ -36,6 +36,7 @@
     <GameModuleFile Include="$(Game)World/FrameShare.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/FreakWaves.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/GameDay.cs"                                     Module="world" />
+    <GameModuleFile Include="$(Game)World/GreatBacks.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/HeldGlow.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/Hums.cs"                                        Module="world" />
     <GameModuleFile Include="$(Game)World/HurryStretch.cs"                                Module="world" />
@@ -69,6 +70,7 @@
     <GameModuleFile Include="$(Game)World/Throwing.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/Warmth.cs"                                      Module="world" />
     <GameModuleFile Include="$(Game)World/WaterFaces.cs"                                  Module="world" />
+    <GameModuleFile Include="$(Game)World/WhaleHeard.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/WordsKept.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/World.cs"                                       Module="world" />
     <GameModuleFile Include="$(Game)Strike/LightningStrike.cs"                            Module="strike" />
@@ -1080,6 +1082,18 @@
     <GameModuleFile Include="$(Game)Life/Schooling.cs"                                    Module="life" />
     <GameModuleFile Include="$(Game)Life/SharkPlace.cs"                                   Module="life" />
     <GameModuleFile Include="$(Game)Life/Shoal.cs"                                        Module="life" />
+    <GameModuleFile Include="$(Game)Life/Whales/WhaleDrops.cs"                            Module="life" />
+    <GameModuleFile Include="$(Game)Life/Whales/WhaleFollowers.cs"                        Module="life" />
+    <GameModuleFile Include="$(Game)Life/Whales/WhaleGroup.cs"                            Module="life" />
+    <GameModuleFile Include="$(Game)Life/Whales/WhalePose.cs"                             Module="life" />
+    <GameModuleFile Include="$(Game)Life/Whales/WhaleRoads.cs"                            Module="life" />
+    <GameModuleFile Include="$(Game)Life/Whales/WhaleRound.cs"                            Module="life" />
+    <GameModuleFile Include="$(Game)Life/Whales/WhaleSaid.cs"                             Module="life" />
+    <GameModuleFile Include="$(Game)Life/Whales/WhaleShape.cs"                            Module="life" />
+    <GameModuleFile Include="$(Game)Life/Whales/WhaleVisit.cs"                            Module="life" />
+    <GameModuleFile Include="$(Game)Life/Whales/WhaleWater.cs"                            Module="life" />
+    <GameModuleFile Include="$(Game)Life/Whales/WhaleWave.cs"                             Module="life" />
+    <GameModuleFile Include="$(Game)Life/Whales/WhalesSwitch.cs"                          Module="life" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/CoreBoat.cs"                Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Anchor.cs"                                      Module="boats" />
     <GameModuleFile Include="$(Game)Boats/Berth.cs"                                       Module="boats" />
@@ -1262,6 +1276,7 @@
     <GameModuleFile Include="$(Game)Sound/RecordedPieces.cs"                              Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SeaRecipes.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/SurfHeard.cs"                                   Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/WhaleRecipes.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Sound/WoodRecipes.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/WorldRecipes.cs"                                Module="sound" />
     <GameModuleFile Include="$(Game)Net/Domains.cs"                                       Module="net" />

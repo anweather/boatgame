@@ -299,6 +299,7 @@ public static class CommandLine
         new("-views-saved", "measure", "off"),
         new("-weather-pace", "sky", "unset: pace.json, else PaceSettings.Default"),
         new("-weather-start", "sky", "unset: pace.json, else PaceSettings.Default"),
+        new("-whales", "life", "off: no whale is met on a crossing", "#1502"),
         new("-<weather setting>", "sky", "unset: pace.json, else the setting's own (WeatherSetting), one a setting each kind of weather declares", "W01"),
     };
 }

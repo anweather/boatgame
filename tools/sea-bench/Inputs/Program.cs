@@ -108,9 +108,21 @@ public static class SeaInputs
         waves.Advance(world, ox, oz);
 
         Waves(waves, seed, weather, ox);
-        if (Number("surf", 0f) > 0f) Surfs(waves);
+        if (Number("surf", 0f) > 0f)
+            foreach (var (name, v) in Surfs(waves)) Global(name, v);
         if (given.GetValueOrDefault("bed", "") == "home") Bed(seed, waves);
+        var whales = given.ContainsKey("whale") ? new WhaleLaid(seed, at2, (name, otherwise) => given.GetValueOrDefault(name, otherwise)) : null;
+        float Swell(Vector2 at) => waves.Sample(at - new Vector2((float)ox, (float)oz)).height;
+        if (whales != null)
+        {
+            var gusts = new WindGusts();
+            gusts.Set(seed, world);
+            whales.Lay(eye, weather.Wind * gusts.At(eye, weather.gusts), Number("whale-pixels", 540f), Number("fov", 60f), Swell);
+            lifted = at => whales.water.HeightAt(at);
+        }
+        else lifted = null;
         eye.y += Boat(waves, at2, ox, oz, (int)Number("wake-steps", 480f));
+        if (whales != null) Whales(whales);
         Global("_SeaGlow", SeaGlow.Shown(Number("glow", 0f), Number("thick", 1f)));
         Global("_WakeStep3", Mathf.Exp(-WakeStep / 1.2f), SeaGlow.WakeLeft(WakeStep), 1f, 0f);
         Mesh(eye);
@@ -141,15 +153,6 @@ public static class SeaInputs
         sb.Append("  \"globals\": {\n").Append(string.Join(",\n", globals)).Append("\n  }\n}\n");
         File.WriteAllText(Path.Combine(folder, "sea.json"), sb.ToString());
         return 0;
-    }
-
-    static void Surfs(SeaWaves w)
-    {
-        T Of<T>(string field) => (T)typeof(SeaWaves).GetField(field, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(w);
-        var toward = Of<Vector2>("meanToward");
-        Global("_SeaSurf", Of<float>("surfPeriodA"), Of<float>("surfPeriodB"), Of<float>("surfBlend"), w.drawn > 0 ? 1f : 0f);
-        Global("_SeaSurfPhase", (float)Of<double>("surfPhaseA"), (float)Of<double>("surfPhaseB"), toward.x, toward.y);
-        Global("_SeaSurfWash", (float)Of<double>("surfWashA"), (float)Of<double>("surfWashB"), 0f, 0f);
     }
 
     static void Waves(SeaWaves w, int seed, SeaWeather weather, double ox)
@@ -210,6 +213,27 @@ public static class SeaInputs
     const float WakeSpan = 128f, WakeStep = 1f / 60f;
     const int WakeSide = 1024;
 
+    static Func<Vector2, float> lifted;
+
+    static void Whales(WhaleLaid laid)
+    {
+        var water = laid.water;
+        Global("_SeaWhaleBones", water.bones);
+        Global("_SeaWhaleRounds", water.rounds);
+        Global("_SeaWhaleBows", water.bows);
+        Global("_SeaWhalePrints", water.prints);
+        Global("_SeaWhales", water.whales, water.printed, 0f, 0f);
+        foreach (var (name, made) in new[] { ("whale", WhaleLaid.Body(true)), ("spout", WhaleLaid.Cards(WhaleDrops.Breath, 0.16f)), ("tail", WhaleLaid.Cards(WhaleDrops.Tail, 0.35f)) })
+        {
+            Raw($"{name}-vertices.bin", made.corners);
+            var bytes = new byte[made.triangles.Length * 4];
+            Buffer.BlockCopy(made.triangles, 0, bytes, 0, bytes.Length);
+            File.WriteAllBytes(Path.Combine(folder, $"{name}-triangles.bin"), bytes);
+            Global($"_Bench{name}", (float)made.triangles.Length);
+        }
+        File.WriteAllText(Path.Combine(folder, "whales.json"), $"[{laid.Said}]");
+    }
+
     static float Boat(SeaWaves waves, Vector2 eye, double ox, double oz, int steps)
     {
         if (!given.TryGetValue("boat", out var text)) return 0f;
@@ -219,7 +243,7 @@ public static class SeaInputs
         var beside = new Vector2(ahead.y, -ahead.x);
         bool aboard = given.GetValueOrDefault("aboard", "0") == "1";
         var at = aboard ? eye - beside * p[0] - ahead * p[1] : new Vector2(p[0], p[1]);
-        float High(float across, float along) => waves.Sample(at + beside * across + ahead * along - new Vector2((float)ox, (float)oz)).height;
+        float High(float across, float along) => waves.Sample(at + beside * across + ahead * along - new Vector2((float)ox, (float)oz)).height + (lifted?.Invoke(at + beside * across + ahead * along) ?? 0f);
         float bow = High(0f, 2f), stern = High(0f, -2f), port = High(-1.2f, 0f), starboard = High(1.2f, 0f), middle = (bow + stern + port + starboard) / 4f;
         var fore = new Vector3(ahead.x * 4f, bow - stern, ahead.y * 4f).normalized;
         var side = new Vector3(beside.x * 2.4f, starboard - port, beside.y * 2.4f).normalized;
