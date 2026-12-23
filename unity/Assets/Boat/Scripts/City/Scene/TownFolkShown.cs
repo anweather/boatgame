@@ -17,10 +17,11 @@ public sealed class TownFolkShown : MonoBehaviour
         public Vector3 heads;
     }
 
-    const float Round = 0.2f, Sitting = 1.15f, GivesWay = 1.15f, SameFloor = 1.5f;
+    const float Round = 0.2f, Sitting = 1.15f, SameFloor = 1.5f;
 
     readonly List<Walker> walkers = new();
     readonly List<Object> made = new();
+    FolkSolid solid;
     Material cloth;
 
     public void Feet(List<Vector3> into, List<Vector3> heading)
@@ -50,6 +51,7 @@ public sealed class TownFolkShown : MonoBehaviour
                 c.radius = Round;
                 c.height = p.pose is PlacePose.Sit or PlacePose.Floor or PlacePose.Mend ? Sitting * p.tall / PlacePerson.Grown : p.tall;
                 c.center = p.at + Vector3.up * (c.height * 0.5f);
+                (solid ??= new FolkSolid(this)).Stands(p.at, c.height, p.tall < PlacePerson.Grown * 0.85f);
             }
         }
         yield return 0;
@@ -94,7 +96,7 @@ public sealed class TownFolkShown : MonoBehaviour
         var to = by - w.at.localPosition;
         if (Mathf.Abs(to.y) > SameFloor) return false;
         to.y = 0f;
-        return to.sqrMagnitude < GivesWay * GivesWay && Vector3.Dot(to, w.heads) > 0f;
+        return to.sqrMagnitude < FolkSolid.GivesWay * FolkSolid.GivesWay && Vector3.Dot(to, w.heads) > 0f;
     }
 
     void Step(float seconds, Vector3? past)
@@ -113,8 +115,15 @@ public sealed class TownFolkShown : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("TownFolkShown.Update");
-        Step(GameClock.Time, Crews.Here is { } here ? transform.InverseTransformPoint(here.transform.position) : null);
+        Vector3? past = Crews.Here is { } here ? transform.InverseTransformPoint(here.transform.position) : null;
+        Step(GameClock.Time, past);
+        solid ??= new FolkSolid(this);
+        solid.Begin(transform, past);
+        foreach (var w in walkers) solid.Walks(w.at, past, w.stroll.person.who.Young ? 1.3f : PlacePerson.Grown, w.stroll.person.who.Young);
+        solid.End();
     }
+
+    void OnDisable() => solid?.Gone();
 
     void OnDestroy()
     {

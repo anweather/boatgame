@@ -4,7 +4,7 @@ using UnityEngine;
 // The talks of the village as one machine shows them (#1567), from nothing but what the host sent (TalkSent): who has stopped (LivePause: a walker slows to a stand and goes on after), turned to the player, does what with body and face while a line is out and between lines, how loud their mouth is by the murmur's own beats, whose voice is to begin, and the words for the one player they are said to; somebody who nods to a look or calls a warning without being talked to does it where they are and in the middle of what they do. Somebody at a work that cannot stop (a pot, fish on the fire, the loom, anything done sitting) keeps their hands at it the whole talk and turns only the head, while fruit, a broom or a hammer waits; somebody laden stands with their load, their feet together; a sleeper hums and sleeps on.
 public sealed class TalkShown
 {
-    public const float TurnRate = 200f, Lingers = 1.1f, ReadsAChar = 0.05f, Changes = 0.45f, GlanceLeast = 1.7f, WayShare = 0.45f;
+    public const float TurnRate = 200f, Changes = 0.45f, GlanceLeast = 1.7f, WayShare = 0.45f;
     const int Phases = 24;
 
     public sealed class Spoken
@@ -16,6 +16,7 @@ public sealed class TalkShown
         public float from, seconds;
         public bool read;
         public Vector2? toward;
+        public SpecialMoment moment;
     }
 
     public sealed class Voiced
@@ -95,7 +96,7 @@ public sealed class TalkShown
         if (line == null) return;
         var beats = Murmur.Said(line);
         o.before = o.said;
-        o.said = new Spoken { person = s.person, to = s.to, line = line, beats = beats, mouth = TalkHum.Mouthed(beats), from = t, seconds = Murmur.Seconds(beats), read = s.read && line.words.Length > 0, toward = Toward(line, s) };
+        o.said = new Spoken { person = s.person, to = s.to, line = line, beats = beats, mouth = TalkHum.Mouthed(beats), from = t, seconds = Murmur.Seconds(beats), read = s.read && line.words.Length > 0, toward = Toward(line, s), moment = SpecialMoments.Of(line.kind) };
         Does(o, ActOf(line.kind), t);
         if (o.to < 0 && line.kind != TalkKind.LeaveTaking && line.kind != TalkKind.Reason)
         {
@@ -305,7 +306,7 @@ public sealed class TalkShown
 
     public static float StillRead(Spoken s, float t, bool goesOn)
     {
-        float ends = s.from + Mathf.Max(s.seconds + Lingers, s.line.words.Length * ReadsAChar + Lingers);
+        float ends = s.from + WordsLaid.Lasts(s.line.words, s.seconds);
         if (goesOn) ends = Mathf.Max(ends, s.from + s.seconds + 2.5f);
         return Mathf.Clamp01((ends - t) / WordsLaid.Fades);
     }

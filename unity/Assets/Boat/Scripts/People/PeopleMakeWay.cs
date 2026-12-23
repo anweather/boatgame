@@ -33,7 +33,7 @@ public struct WayAside
 public sealed class PeopleMakeWay
 {
     public const string Flag = "-people-make-way";
-    public const float Asks = 12f, SameFloor = 2.2f, PlayerApart = 0.45f, KeepsOff = 0.55f, PeopleApart = 0.46f, Shoulders = 0.6f, WallApart = 0.2f, Tight = 0.6f, Runs = 2.4f, Stands = 0.3f, CatchesUp = 0.45f, Jumps = 0.5f, Strays = 1.4f, Squeezed = 0.31f, NoRoom = 0.13f, WithinWall = 0.05f, Ahead = 6f, Enough = 0.45f, Brakes = 5f, Cares = 8f, OffFloor = 0.5f, LongBehind = 45f, Beside = 2.5f;
+    public const float Asks = 12f, SameFloor = 2.2f, PlayerApart = 0.45f, KeepsOff = 0.55f, ArmOff = 0.88f, OpenFrom = 0.9f, ByTheirWay = 0.3f, PeopleApart = 0.46f, Shoulders = 0.6f, WallApart = 0.2f, Tight = 0.6f, Runs = 2.4f, Stands = 0.3f, CatchesUp = 0.45f, Jumps = 0.5f, Strays = 1.4f, Squeezed = 0.31f, NoRoom = 0.13f, WithinWall = 0.05f, Ahead = 6f, Enough = 0.45f, Brakes = 5f, Cares = 8f, OffFloor = 0.5f, LongBehind = 45f, Beside = 2.5f;
     public const int MostBeside = 10;
     public const int Salt = 14907;
 
@@ -127,7 +127,7 @@ public sealed class PeopleMakeWay
 
     float U(int i, int k) => own[i * Owns + k];
 
-    float Comfort(int i, WayWho who) => (who & WayWho.Loaded) != 0 ? 0.6f : (who & WayWho.Child) != 0 ? 0.66f : 0.78f + 0.22f * U(i, 1);
+    float Comfort(int i, WayWho who) => (who & WayWho.Child) != 0 ? 0.92f : 0.94f + 0.14f * U(i, 1);
 
     float Horizon(int i, bool walks) => (walks ? 1.7f : 1f) + (walks ? 1.1f : 0.5f) * U(i, 2);
 
@@ -687,6 +687,7 @@ public sealed class PeopleMakeWay
             var held = Without(v, way, far > apart ? (far - apart) * Brakes * 1.4f : MathF.Max(-0.6f, (far - apart) * 6f));
             v += Most(held - v, (far > apart ? 15f : 9f) * dt);
         }
+        float keepsOff = s.room > OpenFrom && s.squeeze <= 0f ? ArmOff : KeepsOff;
         for (int p = 0; p < count; p++)
         {
             if (!Reaches(s, players[p])) continue;
@@ -695,16 +696,16 @@ public sealed class PeopleMakeWay
             if (far2 > 1f) continue;
             float far = MathF.Sqrt(far2);
             var way = far > 1e-3f ? to / far : Heads(s.clock.turn);
-            if (far < KeepsOff && s.driven) v = Without(v, way, 0f);
+            if (far < keepsOff && s.driven) v = Without(v, way, 0f);
             else
             {
-                v = Without(v, way, MathF.Max(0f, far - KeepsOff) * Brakes);
-                if (far < KeepsOff) v += Most(Without(v, way, -MathF.Min(1.6f, (KeepsOff - far) * 14f)) - v, 14f * dt);
+                v = Without(v, way, MathF.Max(0f, far - keepsOff) * Brakes);
+                if (far < keepsOff) v += Most(Without(v, way, -MathF.Min(1.6f, (keepsOff - far) * 14f)) - v, 14f * dt);
             }
         }
         var next = s.at + v * dt;
         if (s.clear > 1f) return v;
-        float least = s.shut ? -1f : s.clear < WithinWall ? s.clear - 1e-3f : MathF.Min(MathF.Min(WallApart, MathF.Max(0.02f, s.clear)), ground.Clear(s.at - s.off)) - 1e-3f;
+        float least = s.shut ? -1f : s.clear < WithinWall ? s.clear - 1e-3f : MathF.Min(MathF.Min(WallApart, MathF.Max(0.02f, s.clear)), Long(s.off) < ByTheirWay ? ground.Clear(s.at - s.off) : WallApart) - 1e-3f;
         if (ground.Clear(next) >= least) return v;
         if (Long(s.off) < 0.02f && Long(v - s.basis) < 0.2f) return s.basis;
         for (int k = 1; k < 7; k++)

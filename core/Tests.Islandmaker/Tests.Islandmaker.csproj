@@ -22,5 +22,6 @@
     <BoatModule Include="kit" />
     <BoatModule Include="people" Why="the city's game side gives the home village's people their bodies (HomeCast.cs, #149)" />
     <BoatModule Include="planfaces" Why="the islands' plan handed to the far view's and the sky's faces as the game loads (PlanFacesFilled.cs, R40)" />
+    <BoatModule Include="citykind" Why="city's WordsCloth.cs uses CityKinds.cs" />
   </ItemGroup>
 </Project>

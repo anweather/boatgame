@@ -174,47 +174,32 @@ public class HomeVillageTalksTests
             Assert.Less((a.Now(who, t0 + t, null).at - b.Now(who, t0 + t, null).at).magnitude, 1e-4f, $"{t}");
     }
 
-    static float Advance(char c) => c is 'i' or 'l' or '.' or ',' or ' ' ? 0.28f : 0.55f;
-
     [Test]
-    public void EveryLetterIsLaidNoWiderThanTheLookTakesInAndComesWithItsBeat()
+    public void EveryLetterIsLaidNoWiderThanThereIsRoomAndComesWithItsBeat()
     {
         const string words = "Toward the fire by the garden path to the fire, then away from the fire by the hill path to the shrine. Look right.";
-        foreach (float metres in new[] { 1.5f, 3f, 5f })
+        foreach (float wide in new[] { 9f, 13f, 20f })
         {
-            float wide = WordsLaid.WideAt(metres);
-            var block = WordsLaid.Of(words, wide, Advance);
-            Assert.AreEqual(words.Count(c => c != ' '), block.letters.Count);
-            Assert.LessOrEqual(block.wide, wide + 1e-4f);
-            Assert.Less(block.high, 1.15f);
-            Assert.AreEqual(block.lines, block.letters.Select(l => l.y).Distinct().Count());
-            CollectionAssert.AreEqual(block.letters.Select(l => l.word), block.letters.Select(l => l.word).OrderBy(w => w));
-            var left = WordsLaid.Of(words, wide, Advance, true);
-            Assert.LessOrEqual(left.letters.Max(l => l.x + Advance(l.c) * WordsLaid.Em), 1e-3f);
+            var all = WordsLaid.Several(words, wide, WordsJudged.Advance);
+            Assert.That(all, Is.Not.Empty);
+            foreach (var block in all)
+            {
+                Assert.AreEqual(words.Count(c => c != ' '), block.letters.Count);
+                Assert.LessOrEqual(block.wide, wide + 1e-3f);
+                Assert.AreEqual(block.lines, block.letters.Select(l => l.row).Distinct().Count());
+                CollectionAssert.AreEqual(block.letters.Select(l => l.word), block.letters.Select(l => l.word).OrderBy(w => w));
+            }
         }
-        Assert.AreEqual(2, WordsLaid.Of("No wind. Paddle.", 2f, Advance).lines, "a sentence, a line");
+        Assert.AreEqual(2, WordsLaid.Of("No wind. Paddle.", 7f, WordsJudged.Advance).lines, "a sentence, a line");
         var line = new TalkLine { who = alive.Folk.people[0], words = words, moment = 1 };
         var beats = Murmur.Said(line);
-        Assert.AreEqual(beats.Max(b => b.word), WordsLaid.Of(words, 1f, Advance).letters.Max(l => l.word));
+        Assert.AreEqual(beats.Max(b => b.word), WordsLaid.Of(words, 9f, WordsJudged.Advance).letters.Max(l => l.word));
         Assert.AreEqual(0f, WordsLaid.Come(beats, 9, 0.2f));
         Assert.AreEqual(1f, WordsLaid.Come(beats, 23, Murmur.Seconds(beats)));
-    }
-
-    [Test]
-    public void TheLetteringStandsByTheHeadTurnedToItsReaderOnTheSideOfTheMiddleOfTheirLook()
-    {
-        Vector3 head = new(2f, 1.6f, 4f), eyes = new(0f, 1.6f, 0f), looks = Vector3.forward;
-        Assert.IsTrue(WordsLaid.LeftOf(head, eyes, looks), "they stand to the right, so their words go left");
-        Assert.IsFalse(WordsLaid.LeftOf(new Vector3(-2f, 1.6f, 4f), eyes, looks));
-        foreach (bool left in new[] { false, true })
-        {
-            var (at, turn) = WordsLaid.Stand(head, eyes, left, 1f);
-            Assert.That((at - head).magnitude, Is.InRange(WordsLaid.Aside, 0.4f));
-            Assert.Less(Vector3.Angle(turn * Vector3.forward, at - eyes), 0.1f);
-            float aside = Vector3.Dot(at - head, turn * Vector3.right);
-            Assert.AreEqual(left, aside < 0f);
-        }
-        Assert.Greater(WordsLaid.Stand(head, eyes, false, 3f).at.y, WordsLaid.Stand(head, eyes, false, 0f).at.y);
+        float from = beats.First(b => b.word == 5).at;
+        Assert.Greater(WordsLaid.BeingSaid(beats, 5, from + 0.15f), 0.9f);
+        Assert.AreEqual(0f, WordsLaid.BeingSaid(beats, 5, Murmur.Seconds(beats) + 1f));
+        Assert.AreEqual(4f + 24f / 3f + 1f, WordsLaid.Lasts(words, 4f), 1e-3f, "a third of a second a word after the last one, and a second more");
     }
 
     [Test]

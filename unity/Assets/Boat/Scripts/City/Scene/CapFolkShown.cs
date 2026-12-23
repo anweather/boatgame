@@ -16,10 +16,11 @@ public class CapFolkShown : MonoBehaviour
         public Vector3 heads;
     }
 
-    const float Solid = 0.2f, Tall = 1.6f, Low = 1.15f, Small = 0.72f, GivesWay = 1.15f, SameFloor = 1.5f;
+    const float Solid = 0.2f, Tall = 1.6f, Low = 1.15f, Small = 0.72f, SameFloor = 1.5f;
 
     readonly List<Walker> walkers = new();
     readonly List<Object> made = new();
+    FolkSolid solid;
 
     public int Walking => walkers.Count;
 
@@ -47,6 +48,7 @@ public class CapFolkShown : MonoBehaviour
             c.radius = Solid;
             c.height = (f.pose == CapPose.Sit ? Low : Tall) * (f.child ? Small : 1f);
             c.center = f.at + Vector3.up * (c.height * 0.5f);
+            (solid ??= new FolkSolid(this)).Stands(f.at, c.height, f.child);
         }
         foreach (var f in folk.walkers)
         {
@@ -93,7 +95,7 @@ public class CapFolkShown : MonoBehaviour
         var to = by - w.at.localPosition;
         if (Mathf.Abs(to.y) > SameFloor) return false;
         to.y = 0f;
-        return to.sqrMagnitude < GivesWay * GivesWay && Vector3.Dot(to, w.heads) > 0f;
+        return to.sqrMagnitude < FolkSolid.GivesWay * FolkSolid.GivesWay && Vector3.Dot(to, w.heads) > 0f;
     }
 
     public void Step(float seconds, Vector3? past = null)
@@ -112,8 +114,15 @@ public class CapFolkShown : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("CapFolkShown.Update");
-        Step(GameClock.Time, Crews.Here is { } here ? transform.InverseTransformPoint(here.transform.position) : null);
+        Vector3? past = Crews.Here is { } here ? transform.InverseTransformPoint(here.transform.position) : null;
+        Step(GameClock.Time, past);
+        solid ??= new FolkSolid(this);
+        solid.Begin(transform, past);
+        foreach (var w in walkers) solid.Walks(w.at, past, w.stroll.folk.child ? Tall * Small : Tall, w.stroll.folk.child);
+        solid.End();
     }
+
+    void OnDisable() => solid?.Gone();
 
     void OnDestroy()
     {
