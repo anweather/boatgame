@@ -1,0 +1,68 @@
+// The afterglow (-afterglow, Afterglow.cs, off by default): the clouds' light and the sky's colour from the sun on the sea's line to 5 degrees under it. The sunlight comes nearly level through the most air of all, so it is red; it reaches a cloud from beside or below, so the undersides near the sun's place burn crimson to coral and the bodies stay dark plum; the earth's shadow climbs, so low cloud goes dark first, high cloud last. _Afterglow: x its share (0 with the sun over 1 degree up), y how many degrees the sun is under, z the eye's dimming by a near fire. SkyCommon.hlsl reads it in Atmosphere, Cirrus and Clouds.
+#ifndef BOAT_AFTERGLOW
+#define BOAT_AFTERGLOW
+
+float4 _Afterglow;
+
+static const float3 GlowPlum = float3(0.020, 0.0028, 0.0115), GlowViolet = float3(0.0095, 0.0062, 0.022), GlowDull = float3(0.036, 0.018, 0.045);
+static const float3 GlowStrip = float3(0.74, 0.085, 0.014), GlowOrange = float3(0.70, 0.36, 0.19), GlowGreyBlue = float3(0.20, 0.215, 0.27);
+static const float3 GlowPale = float3(0.80, 0.52, 0.34), GlowMauve = float3(0.136, 0.087, 0.122), GlowIndigo = float3(0.014, 0.016, 0.058);
+static const float3 GlowBeltLow = float3(0.095, 0.060, 0.090), GlowBeltHigh = float3(0.050, 0.055, 0.105);
+static const float GlowFromBelow = -0.2, GlowFromBeside = 0.05, GlowSkin = 0.9, GlowDeep = 0.12, GlowDeepShare = 0.05;
+static const float GlowUnderTill = 0.45, GlowSidesKept = 0.16;
+static const float GlowShadowSoft = 1.1, GlowShadowLow = 0.7, GlowShadowKm = 0.95, GlowTowardLater = 2.2;
+
+float GlowToward(float3 d, float3 sun)
+{
+    return saturate(0.5 + 0.5 * dot(d.xz, sun.xz) / max(length(d.xz) * length(sun.xz), 1e-4));
+}
+
+float3 GlowWay(float3 sun, bool above)
+{
+    float3 low = normalize(float3(sun.x, above ? GlowFromBeside : GlowFromBelow, sun.z));
+    return normalize(lerp(sun, low, _Afterglow.x));
+}
+
+float3 GlowTint(float x)
+{
+    return x * float3(1.0, 0.07 + 0.45 * x * x, 0.18 + 0.06 * x * x);
+}
+
+float GlowReaches(float height, float dist, float toward)
+{
+    float till = GlowShadowLow + GlowShadowKm * sqrt(max(height, 0.0) * 0.001) + GlowTowardLater * toward * smoothstep(8000.0, 60000.0, dist);
+    return smoothstep(-GlowShadowSoft, GlowShadowSoft, till - _Afterglow.y);
+}
+
+float3 GlowOnCloud(float3 d, float3 sun, float3 p, float dist, float od, float local, bool above)
+{
+    float toward = GlowToward(d, sun), seen = saturate(local);
+    float lobe = above ? lerp(0.22, 0.8, toward * toward) : 0.05 + 1.05 * pow(toward, 5.0) * exp(-max(d.y, 0.0) * 2.6);
+    float lit = exp(-GlowSkin * od) + GlowDeepShare * exp(-GlowDeep * od);
+    float faces = above ? smoothstep(0.1, 0.9, seen) : lerp(1.0, GlowSidesKept, smoothstep(0.0, GlowUnderTill, seen));
+    float x = lit * lobe * faces * GlowReaches(p.y, dist, toward);
+    float3 body = above ? lerp(GlowViolet, GlowDull, seen * seen) : lerp(GlowPlum, GlowViolet, 0.6 * (1.0 - toward)) * lerp(0.8, 1.6, seen);
+    return (body * exp2(-0.22 * _Afterglow.y) + GlowTint(x)) * _Afterglow.z;
+}
+
+float3 GlowOnHigh(float3 d, float3 sun)
+{
+    float toward = GlowToward(d, sun);
+    float x = lerp(0.18, 0.62, toward * toward) * GlowReaches(9500.0, 30000.0, toward);
+    return (GlowDull * exp2(-0.2 * _Afterglow.y) + GlowTint(x)) * _Afterglow.z;
+}
+
+float3 GlowSky(float3 air, float3 sun)
+{
+    float toward = GlowToward(air, sun), near = pow(toward, 1.5 + 0.6 * _Afterglow.y);
+    float e = max(air.y, 0.0), high = smoothstep(1500.0, 5000.0, _WorldSpaceCameraPos.y);
+    float sinks = 1.0 + 0.15 * _Afterglow.y;
+    float3 low = lerp(GlowOrange, GlowPale, high), middle = lerp(GlowGreyBlue, GlowMauve, high);
+    float3 lit = lerp(middle, low, exp(-pow(e * sinks / lerp(0.13, 0.12, high), 1.3)));
+    lit = lerp(GlowIndigo, lit, exp(-pow(e / lerp(0.85, 0.42, high), 2.0)));
+    float3 belt = lerp(GlowIndigo, lerp(GlowBeltHigh, GlowBeltLow, exp(-e / 0.1)), exp(-pow(e / 0.6, 2.0)));
+    float3 sky = lerp(belt, lit, near) * exp2(-0.36 * _Afterglow.y);
+    return (sky + GlowStrip * (pow(toward, 4.0) * exp(-e / 0.02) * exp2(-0.25 * _Afterglow.y))) * _Afterglow.z;
+}
+
+#endif

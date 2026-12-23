@@ -63,6 +63,7 @@ float3 _HorizonColor, _AmbientTop, _AmbientBottom;
 
 #include "../../Air/Shaders/Air.hlsl"
 #include "StarField.hlsl"
+#include "Afterglow.hlsl"
 #define Earth WorldShell()
 
 bool UnderTheHorizon(float3 d)
@@ -421,11 +422,13 @@ float3 Atmosphere(float3 d, float3 sun, float disc)
     float low = 1.0 - saturate(sun.y / SunLowFrom);
     float nu = saturate(dot(air, sun));
     col *= lerp(1.0, LowSunWarmth, low * nu * nu * nu * nu);
+    [branch] if (_Afterglow.x > 0.0) col = lerp(col, GlowSky(air, sun), _Afterglow.x);
     float edge = lerp(0.99955, SunLowEdge, low);
     float shape = smoothstep(edge, lerp(0.9998, SunLowEdge + 0.00004, low), dot(d, sun)) * disc;
     float3 high = _SunColor * through * 20.0 * lerp(1.0, SunLowBright, low);
     float sunk = smoothstep(0.0, 0.6, low);
     float cut = disc * SeaCutsTheSun(d);
+    [branch] if (_Afterglow.x > 0.0) cut *= step(0.0, dot(d, sun));
     col = lerp(col + high * shape * (1.0 - sunk) * SeaCutsTheSun(d), SinkingSun(d, sun, col, unheld), sunk * cut);
     [branch] if (_GreenFlash.x > 0.0) col = GreenFlashed(d, sun, col, unheld);
     return col;
@@ -1256,10 +1259,12 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     float mu = dot(d, sun);
     float phase = lerp(Phase(mu, -0.15), Phase(mu, 0.7), 0.45);
     float body = lerp(1.0, LowSunBody, RaysShown(sun));
-    float rim = _CloudRim.x * smoothstep(0.2, 0.9, mu);
+    float rim = _CloudRim.x * (1.0 - _Afterglow.x) * smoothstep(0.2, 0.9, mu);
     float rimLobe = rim > 0.0 ? _CloudRim.z * Phase(mu, _CloudRim.y) * smoothstep(0.2, 0.5, mu) : 0.0;
     float breaks = SunBreaksThrough(sun);
     float3 underGlow = breaks > 0.0 ? SunAt(0.0, sun) * BreakUnderGlow * breaks * lerp(1.0, phase, 0.5) : 0.0;
+    float3 lightFrom = sun;
+    [branch] if (_Afterglow.x > 0.0) lightFrom = GlowWay(sun, SeaOfCloudSeen());
     float transmit = 1.0;
     float3 light = 0.0;
     float weighted = 0.0, weight = 0.0, high = 0.0;
@@ -1302,7 +1307,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
         empty = 0;
         float cast = SeaOfCloudSeen() ? 0.0 : CastHere * smoothstep(0.15, 0.4, sun.y), castWay = CastWay;
         {
-            float od = TowardSun(p, sun, inFarBand ? FarBandSunSamples : t < 20000.0 ? 6 : 3);
+            float od = TowardSun(p, lightFrom, inFarBand ? FarBandSunSamples : t < 20000.0 ? 6 : 3);
             float castOd = od;
             od *= 1.0 + FluffShade * saturate(_CloudFluff) * (1.0 - storm) * smoothstep(0.3, 1.5, od);
             [branch] if (_CloudFluff > 0.0) od = lerp(od, min(od, FluffNoonDeepest), saturate(_CloudFluff) * smoothstep(0.3, 0.7, sun.y) * (1.0 - storm));
@@ -1375,6 +1380,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
                 float3 shade = dot(_AmbientTop, Luminance709) * lerp(CastDark, CastPale, (1.0 - CastRollDeep * CastRolls(p.xz + _CloudWind.xz + _CloudBy.xz)) / (1.0 + CastThins * castOd));
                 l = lerp(l, dot(sunHere, Luminance709) * _CloudLight * exp(-castOd * CastThrough) * max(phase, 0.8) * CastBurn * lerp(CastBurnLeast, 1.0, castWay) / max(_SunDim, 0.5) * lerp(1.0, CastBurnFar, smoothstep(CastBurnFrom, CastBurnTo, t)) + shade, cast);
             }
+            [branch] if (_Afterglow.x > 0.0) l = lerp(l, GlowOnCloud(d, sun, p, t, castOd, local, SeaOfCloudSeen()) + FlashInCloud(p), _Afterglow.x);
             castSeen = max(castSeen, cast);
             float sigma = dens * _CloudDensity;
             float tr = exp(-sigma * ds);
@@ -1392,6 +1398,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind)
     float height = weight > 0.0 ? high / weight : _CloudBase;
     float haze = smoothstep(12000.0, 58000.0, far) * 0.92 * (1.0 - HazeLessHigh * smoothstep(HazeHighFrom, HazeHighTo, height));
     [branch] if (_CloudSea > 0.0) haze *= lerp(1.0, SeaHazeKept, saturate(_CloudSea) * smoothstep(_CloudBase + 800.0, _CloudBase + 3000.0, height));
+    haze *= 1.0 - 0.45 * _Afterglow.x;
     haze = lerp(haze, smoothstep(CastMeltsFrom, CastMeltsTo, far), castSeen);
     float3 own = light / max(1.0 - transmit, 1e-4);
     light = lerp(light, FarCloudMeltsInto(d, behind * lerp(1.0, CastStrip, castSeen), own) * (1.0 - transmit), haze);
@@ -1625,6 +1632,7 @@ float3 Cirrus(float3 d, float3 sun, float3 sky)
     float shaded = lerp(CirrusLit, 1.0, saturate(dot(d, sun) * 1.5 - 0.3));
     float3 lit = CirrusSunlight(d, sun) * shaded + _AmbientTop * 0.5;
     [branch] if (_CirrusCombed > 0.0) lit = CombedLight(d, sun);
+    [branch] if (_Afterglow.x > 0.0) lit = lerp(lit, GlowOnHigh(d, sun), _Afterglow.x);
     return lerp(sky, lit, cover);
 }
 
