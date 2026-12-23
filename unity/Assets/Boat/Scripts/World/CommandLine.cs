@@ -100,6 +100,7 @@ public static class CommandLine
         new("-host-online", "net", "off"),
         new("-hurry-ashore", "player", "off: a passage hurries only with every player aboard", "#1662"),
         new("-island-homes", "islandmaker", "off: nothing drawn at the farmsteads, hamlets and small villages of the ordinary islands"),
+        new("-island-plants", "islandmaker", "off: every ordinary island raised with home's shore plants, as before"),
         new("-join-address", "net", "unset: no join"),
         new("-join-code", "net", "unset: no join"),
         new("-loose-many", "measure", "off"),

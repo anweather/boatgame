@@ -147,6 +147,14 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         });
     }
 
+    public static void Seat(RaisedIsland island, IslandPlanting planting)
+    {
+        if (planting == null || island.Of<Made>().rock is not { } rock) return;
+        planting.pieces.RemoveAll(p => p.stem > 0f && rock.Changed(p.at.x, p.at.z));
+        planting.shade.RemoveAll(s => rock.Changed(s.foot.x, s.foot.y));
+        Seat(planting.pieces, rock, p => p.at, (p, at) => { p.at = at; return p; });
+    }
+
     static void Seat<T>(List<T> things, IBrokenRock rock, System.Func<T, Vector3> of, System.Func<T, Vector3, T> to)
     {
         if (things == null) return;

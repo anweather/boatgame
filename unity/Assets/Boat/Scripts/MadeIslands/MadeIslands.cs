@@ -56,9 +56,15 @@ public sealed class MadeGround : IMadeGround
         return paths;
     }
 
-    public Color Look(MadeLook look) => shape.recipe.biome.Look(GroundOf(look)).colour;
+    public Color? trodden;
 
-    public Color Look(MadeLook look, Vector2 local) => shape.hinterland != null && shape.hinterland.Looks(shape, GroundOf(look), local, out var c) ? c : Look(look);
+    public Color Look(MadeLook look) => look == MadeLook.Road && trodden.HasValue ? trodden.Value : shape.recipe.biome.Look(GroundOf(look)).colour;
+
+    public System.Func<MadeLook, Vector2, Color, Color> covers;
+
+    public Color Look(MadeLook look, Vector2 local) => covers == null ? Worked(look, local) : covers(look, local, Worked(look, local));
+
+    Color Worked(MadeLook look, Vector2 local) => shape.hinterland != null && shape.hinterland.Looks(shape, GroundOf(look), local, out var c) ? c : Look(look);
 
     public Color LookAt(Vector2 local) => shape.recipe.biome.Look(shape.GroundAt(local)).colour;
 
@@ -918,6 +924,7 @@ public sealed class MadeIslands : IIslandSource
         var ground = new MadeGround(shape, plan.half, step);
         if (background) ground.Warm();
         plan.made = ground;
+        IslandPlantsHanded.Fill(plan, shape, sites, w.seed, ground);
         lock (took) parts[(w.seed, p.key)] = (t1 - t0, t2 - t1, t3 - t2, Clock() - t3);
         lock (w)
         {

@@ -1146,3 +1146,41 @@ six old huts (`HutPlan.Of`). Its pictures and moves: `docs/design/studies/home-v
 
 How a game begins (the start, the starting wind, the gust, the skip points,
 washing up): `../Assets/Boat/Scripts/Land/CLAUDE.md`.
+
+## Ordinary islands planted (#202, `-island-plants`, off by default)
+
+Ten kinds of the island maker's islands get plants, ground, a footpath and a sound of their own in place of home's shore plants
+on painted ground: green downs, thorn scrub, bird mountain (the three a crew walks most), pine fells, palm isle, cloud jungle,
+mangrove maze, organ pipes, smoking cone and high moor. Every other kind, every great city's island and home are left as they
+were. Every copy of the game in a crew must start alike: the trunks are solid.
+
+- **The plan** (`Scripts/LandPlan/`): `IslandPlanting.Lay` reads what each place is like (`PlantPlace`: slope, shore, hollow, wet,
+  lee or weather side, shade, and three fields of drifts, 60, 22 and 7 m wide, `World/PlantFields`), then lays a kind's rules
+  (`PlantRules*.cs`) in order. A rule is a grid, a share, a size, the room it keeps, a clump, and `where`, how well a place suits it.
+  Tries run across the cores, each in its own slot, and are taken in order, so every machine has the same island. A new kind is a
+  list there, its shapes in `Look/IslandPlantShapes*.cs`, its ground in `IslandMaker/IslandGroundCovers`, which reads the same fields, so
+  the bracken stands on bracken's ground.
+- **Where nothing stands:** ways, landings, sites, rocks, water (but mangroves), rock steeper than 1.3 (`GreenBank`). A bank
+  between 0.9 and 1.3 is drawn green, and takes the kinds whose rule says `steepest` that far.
+- **The footpath** runs from the landing to the island's best view (`PlantedIsland.trodden`, drawn by the path kit) with its marks
+  (`PathMarks`).
+- **Cost** (triangles of plants, the dearest of twelve ways looked at five eyes, the island today in brackets; home today 58k near,
+  1,544k middle, 2,230k far):
+
+| Kind | Standing | Near | Middle | Far |
+|---|---|---|---|---|
+| green downs | 69,110 (2,434) | 28k (57k) | 258k (46k) | 49k (2k) |
+| thorn scrub | 46,551 (5,272) | 14k (64k) | 119k (158k) | 48k (1k) |
+| bird mountain | 17,963 (5,234) | 35k (93k) | 371k (603k) | 16k (1k) |
+| pine fells | 12,221 (712) | 21k (17k) | 203k (192k) | 1k (0) |
+| palm isle | 12,824 (5,164) | 43k (67k) | 319k (219k) | 163k (96k) |
+| cloud jungle | 8,791 (1,449) | 23k (28k) | 188k (97k) | 0 (0) |
+| mangrove maze | 7,144 (4,701) | 15k (171k) | 170k (243k) | 16k (0) |
+| organ pipes | 40,826 (5,918) | 33k (83k) | 296k (514k) | 7k (1k) |
+| smoking cone | 19,014 (2,649) | 22k (26k) | 208k (197k) | 84k (1k) |
+| high moor | 28,701 (626) | 23k (14k) | 315k (116k) | 0 (0) |
+
+  `core/Tests.Integration.Islands/IslandPlantsTests` holds the island's own plants under home's in every way looked all along the
+  footpath. Inside a palm isle's thickest grove the game's own palms, as they are today, take it to 122k near.
+- **Pictures without Unity:** `tools/ashore-bench/`; kept in `docs/design/studies/ashore/`.
+- **Still painted ground:** the kinds with no rules, the wide open beaches, faces steeper than 1.3, and the cities' islands.

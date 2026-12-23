@@ -7,6 +7,7 @@ Shader "Boat/Forest Tree"
         _Tint ("A place's hue turn from, to (degrees), brightness from, to", Vector) = (0, 0, 0.8, 1.2)
         _Undersides ("Leaves show their own undersides", Float) = 0
         _LeafFlash ("The wind's share of flicked leaves, and its phase", Vector) = (0, 0, 0, 0)
+        _LitAlike ("Lit alike from both sides, as leaves are", Float) = 0
         _Porous ("A low sun comes through it", Float) = 1
     }
     SubShader
@@ -30,6 +31,7 @@ Shader "Boat/Forest Tree"
         float _Undersides;
         float4 _LeafFlash;
         float _Porous;
+        float _LitAlike;
 
         half3 HueTurned(half3 c, float degrees)
         {
@@ -118,7 +120,7 @@ Shader "Boat/Forest Tree"
             {
                 StandInClip(input.positionCS.xy, input.band);
                 float3 p = input.positionWS;
-                float3 n = normalize(input.normalWS) * (front ? 1.0 : -1.0);
+                float3 n = normalize(input.normalWS) * (front || _LitAlike > 0.5 ? 1.0 : -1.0);
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 float sunHere = CloudShadow(p.xz);
                 float3 view = normalize(_WorldSpaceCameraPos - p);

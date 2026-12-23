@@ -247,3 +247,10 @@ folds that open and shut with jitter, five throat resonances sliding from vowel 
 sentence, sinks through it and drops at its end, or climbs for a question. About 10 ms a line, on a worker. `HumsHeard` plays it from the speaker's mouth,
 1.2 to 14 m, dulled behind something solid; a next line cuts the last. Held by number to four real readers (pitch spread, pitch movement, share voiced, noise,
 bands); no ear has judged it but the user's. `soundrender murmurs <folder>` writes the ten manners and three of home.
+
+## Wind in the woods (#202)
+
+On an island planted with `-island-plants`, `WorldSound.Wood` plays `WoodVoices`' four voices from `WoodRecipes`' loops
+(24 s each, made on another thread the first time a crew comes near such an island; about 8 MB as floats), each as loud as
+what grows within 40 m and the wind there make it, from where most of it stands. Nobody has judged them by ear.
+`node tools/sound/sound.mjs render` writes them (`wood-*.wav`); `core/Tests.Sound/WoodRecipesTests`.

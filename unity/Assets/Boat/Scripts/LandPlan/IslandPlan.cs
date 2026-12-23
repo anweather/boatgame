@@ -57,6 +57,7 @@ public sealed class IslandPlan
                 }
                 paths.Add(moved);
             }
+        if (planted != null) paths.AddRange(planted.Worn(centre));
         return paths;
     }
     public TallLand tall;
@@ -73,6 +74,7 @@ public sealed class IslandPlan
     Vector2 noiseAt;
     IslandPlan of;
     public IMadeGround made;
+    public PlantedIsland planted { get; set; }
     public System.Func<Vector2, bool> bare;
     public static System.Func<IslandPlan, Vector2, float, float> VillageWorks;
     public static System.Func<IslandPlan, VillageGroundMap> VillageGroundOf;

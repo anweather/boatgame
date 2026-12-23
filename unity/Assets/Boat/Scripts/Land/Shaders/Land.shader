@@ -46,6 +46,7 @@ Shader "Boat/Land"
         _LitterShare ("How much of the floor under a canopy is litter", Float) = 0
         _GrownLook ("The grown island: grass up steeper, no sand high up, the noise round today's middle", Vector) = (0, 0, 0, 0)
         _Columns ("Basalt columns in the cliffs", Float) = 0
+        _WaysWorn ("Ways rutted, grassy between, sand blown over", Float) = 0
         _Lichen ("Lichen on rock", Color) = (0.37, 0.42, 0.31, 1)
         _LichenPale ("Pale lichen on rock", Color) = (0.63, 0.66, 0.51, 1)
         _LichenBright ("Orange lichen on rock", Color) = (0.75, 0.35, 0.05, 1)
@@ -128,7 +129,7 @@ Shader "Boat/Land"
         CBUFFER_START(UnityPerMaterial)
         half4 _Sand, _Grass, _Lush, _Dry, _Earth, _Rock, _Reef, _Worn, _Litter, _Lichen, _LichenPale, _LichenBright;
         float4 _PalmShadeRect, _GroundLayersRect, _VillageGroundRect, _PathNearRect, _PathFarLook;
-        float _Wet, _Columns, _MadeLook, _LitterShare, _PathStonesHere;
+        float _Wet, _Columns, _MadeLook, _LitterShare, _PathStonesHere, _WaysWorn;
         float4 _GrownLook;
         CBUFFER_END
 
@@ -232,6 +233,16 @@ Shader "Boat/Land"
             return lerp(rock, crustColour * (1.0 - 0.3 * rim), max(cover, bright * a));
         }
 
+        half3 WayWorn(half3 under, float4 over, float sandy, float2 q)
+        {
+            float across = length(over.xy) / max(over.z - 8.0, 0.5) + (Noise(q * 0.45 + 61.0) - 0.5) * 0.22;
+            float rut = smoothstep(0.3, 0.12, abs(across - 0.52));
+            float grown = saturate(smoothstep(0.34, 0.1, across) + smoothstep(0.72, 0.95, across)) * smoothstep(0.3, 0.55, Noise(q * 1.7 + 13.0) * 0.6 + Noise(q * 5.3 + 3.0) * 0.4);
+            half3 earth = lerp(_Worn.rgb * lerp(1.06, 0.84, rut), under, grown * 0.8);
+            half3 sand = _Sand.rgb * lerp(1.0, 0.86, rut * (0.6 + 0.4 * Noise(q * 0.8 + 29.0)));
+            return lerp(earth, sand, sandy);
+        }
+
         half3 MadeOver(half3 under, float4 over, float2 q)
         {
             float sandEdge = over.w - 8.0 + (Noise(q * 0.31 + 23.0) - 0.5) * 0.24 + (Noise(q * 1.3 + 5.0) - 0.5) * 0.06;
@@ -239,7 +250,9 @@ Shader "Boat/Land"
             half3 ground = lerp(under, _Sand.rgb, smoothstep(-sandSoft, sandSoft, sandEdge));
             float wayEdge = over.z - 8.0 - length(over.xy) + (Noise(q * 0.9 + 37.0) - 0.5) * 0.25;
             float waySoft = max(fwidth(wayEdge) * 0.75, 0.06);
-            return lerp(ground, _Worn.rgb, smoothstep(-waySoft, waySoft, wayEdge));
+            half3 way = _Worn.rgb;
+            [branch] if (_WaysWorn > 0.0 && wayEdge > -waySoft) way = lerp(way, WayWorn(under, over, smoothstep(-0.25, 0.2, sandEdge), q), _WaysWorn);
+            return lerp(ground, way, smoothstep(-waySoft, waySoft, wayEdge));
         }
         ENDHLSL
 

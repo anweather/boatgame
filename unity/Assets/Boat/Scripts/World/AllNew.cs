@@ -19,6 +19,7 @@ public static class AllNew
         new("made-islands", "the made islands"),
         new("broken-cliffs", "the islands' cliffs in broken rock"),
         new("evening-door-rock", "the Evening Door in broken rock"),
+        new("island-plants", "the ordinary islands planted as places of their own"),
         new("town-hands", "what hands can do in a town (a town is asked for with -town)"),
     };
 
