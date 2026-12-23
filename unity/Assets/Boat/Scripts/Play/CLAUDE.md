@@ -734,3 +734,8 @@ lines first; open a picture only where a line doesn't say enough.
   unscripted one ran down the beach by itself).
 - `node tools/measure/land/landing.mjs save`, `tools/measure/land/flax.mjs`, `tools/measure/land/loom.mjs` and
   `tools/measure/weather/pace.mjs save` each save and load what they made.
+
+## The hand with the purse (#1563)
+
+`Sailor.PurseHand` (-1 none) and `PurseReach` are the trade's to set: that hand is laid by `World/OpenPalm` (`RobotBody.OpensPalm`), is no arm held up (`FreeHands.Without`)
+and takes hold of no handle. `Hips` and `Palm` say where a body's hip and palm are, for this player (`IHere`) and a friend (`IShared`).

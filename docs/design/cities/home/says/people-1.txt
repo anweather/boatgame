@@ -37,7 +37,7 @@ once: I was in a canoe when it turned over. I was small, and the sea was not.
 once: Ask me to look up when {Kas} climbs. No, do not.
 ?fish: one fish, and no story with it
 ?torch: a torch to weed by
-paid: That grew on taro. Mine, all of it. Go and eat.
+paid: That grew on taro, all of it mine. Go and eat.
 
 == 1 Kas
 @who: The breadfruit grower: long, quick, always up something. He wears the hat.
@@ -230,7 +230,7 @@ once: A canoe went out under a sail of mine, once. That is why I look twice.
 once: You wear it better than it is made. That is my whole compliment.
 ?flax*2: two bundles of flax, the sail is short a hand
 ?torch: a torch, I lost count in the dark
-paid: That is the edge done. Nearly. Here.
+paid: That is the edge done, nearly. Here.
 
 == 6 Riramu
 @who: Nek's mother, and Vaea's over the water. She plaits mats, and says kind things with an edge on them.

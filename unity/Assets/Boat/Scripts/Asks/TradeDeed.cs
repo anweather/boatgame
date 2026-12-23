@@ -115,7 +115,7 @@ public static class TradeRound
     static void Hand(CrewAsks asks, Ask job, string player, double now, TradeDone did)
     {
         if (job == null) return;
-        did.person = HandJobs.PersonOf(job);
+        did.person = HandAsks.PersonOf(job);
         switch (job.state)
         {
             case AskState.Offered:

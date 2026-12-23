@@ -44,7 +44,7 @@ public static class PeopleLines
                 "once: Ask me to look up when {1} climbs. No, do not.",
                 "?fish: one fish, and no story with it",
                 "?torch: a torch to weed by",
-                "paid: That grew on taro. Mine, all of it. Go and eat.",
+                "paid: That grew on taro, all of it mine. Go and eat.",
             },
             new[]
             {
@@ -217,7 +217,7 @@ public static class PeopleLines
                 "once: You wear it better than it is made. That is my whole compliment.",
                 "?flax*2: two bundles of flax, the sail is short a hand",
                 "?torch: a torch, I lost count in the dark",
-                "paid: That is the edge done. Nearly. Here.",
+                "paid: That is the edge done, nearly. Here.",
             },
             new[]
             {
@@ -540,7 +540,7 @@ public static class PeopleLines
                 "once: He cannot sing. There, I said it to one person, and do not ever.",
                 "?coconut*2: two coconuts, and not a word to anybody",
                 "?flax: one bundle of flax, for a very small net",
-                "paid: Thank you. I was only hungry. You saw nothing.",
+                "paid: Thank you. I was only hungry, and you saw nothing.",
             },
             new[]
             {
@@ -748,7 +748,7 @@ public static class PeopleLines
                 "once: At low sun I race her still, and I say who won. It is always very close.",
                 "?resin: one lump of resin, the spear's head turns",
                 "?flax: one bundle of flax, for a net one can walk with",
-                "paid: You walked. Good. This is mine to give.",
+                "paid: You walked, good. This is mine to give.",
             },
             new[]
             {

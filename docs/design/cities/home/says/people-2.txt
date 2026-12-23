@@ -190,7 +190,7 @@ once: If it comes when you are here, get {Zer}. If {Rar} sings, take him away.
 once: He cannot sing. There, I said it to one person, and do not ever.
 ?coconut*2: two coconuts, and not a word to anybody
 ?flax: one bundle of flax, for a very small net
-paid: Thank you. I was only hungry. You saw nothing.
+paid: Thank you. I was only hungry, and you saw nothing.
 
 == 15 Sukir
 @who: The boatwright. He shaves hulls and says no.
@@ -422,7 +422,7 @@ once: When I was small our roof burned. That is all, I sit where I can see.
 once: At low sun I race her still, and I say who won. It is always very close.
 ?resin: one lump of resin, the spear's head turns
 ?flax: one bundle of flax, for a net one can walk with
-paid: You walked. Good. This is mine to give.
+paid: You walked, good. This is mine to give.
 
 == 21 Viri
 @who: He keeps the stall, more or less, and carries the small one at the fire. Zenogok's husband.

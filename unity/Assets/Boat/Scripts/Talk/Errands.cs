@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// What some of a village's people ask from their own hands on a day (#1567): two or three, each one person's own lack in their own words (SpokenLine.lacks), never of a good the day's board asks for already, no good twice and no person twice while there is another, and always one that can be done without leaving the island. Who and what is a sum of the seed and the day. The pay is small and fixed by the thing (Pays), out of the asker's purse (HandJobs); what lies near is wanted by the next day's end, what grows on another island a day later.
+// What some of a village's people ask from their own hands on a day (#1567): two or three, each one person's own lack in their own words (SpokenLine.lacks), never of a good the day's board asks for already, no good twice and no person twice while there is another, and always one that can be done without leaving the island. Who and what is a sum of the seed and the day. The pay is small and fixed by the thing (Pays), out of the asker's purse (HandAsks); what lies near is wanted by the next day's end, what grows on another island a day later.
 public static class Errands
 {
     public const string TorchGood = "torch";

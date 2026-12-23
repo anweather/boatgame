@@ -62,12 +62,14 @@ public static class TradeThings
         }
     }
 
+    public const float InHandSize = 0.8f;
+
     public static void InAPalm(KitRecipe r, AskToken token)
     {
         var laid = Quaternion.Euler(-90f, 0f, 0f);
-        var at = laid * (Vector3.up * (AskToken.Drop + AskToken.High * 0.5f));
-        foreach (var part in token.parts) Lay(r, new[] { part }, at, laid, part.look == KitLook.FreshPlank ? CityLooks.OldBone : null);
-        foreach (var d in token.discs) Lay(r, new[] { d.part }, at, laid, LookOf(d.metal));
+        var at = laid * (Vector3.up * ((AskToken.Drop + AskToken.High * 0.5f) * InHandSize));
+        foreach (var part in token.parts) Lay(r, new[] { part }, at, laid, part.look == KitLook.FreshPlank ? CityLooks.OldBone : null, InHandSize);
+        foreach (var d in token.discs) Lay(r, new[] { d.part }, at, laid, LookOf(d.metal), InHandSize);
     }
 
     public static void Ribbon(KitRecipe r, Vector3 peg, string look)

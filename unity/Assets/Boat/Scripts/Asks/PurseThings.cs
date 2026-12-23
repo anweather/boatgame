@@ -6,7 +6,7 @@ public static class PurseThings
 {
     public const float BagLong = 0.17f, PalmSize = 1.08f, OverPalm = 0.009f, InChest = 2f, ChestWide = 0.56f, ChestDeep = 0.36f, ChestHigh = 0.34f, LidHigh = 0.05f, CoinsUnder = 0.075f, LidLeans = 108f;
     public static readonly int[] Fuller = { 1, 10, 50, 150 };
-    public static readonly Vector3 AtHip = new(0.15f, 0.05f, 0.155f), OwnAtHip = new(0.2f, 0.03f, 0.26f);
+    public static readonly Vector3 AtHip = new(0.15f, 0.05f, 0.155f), OwnAtHip = new(0.17f, 0.02f, 0.31f);
 
     public static int Fill(int coins)
     {

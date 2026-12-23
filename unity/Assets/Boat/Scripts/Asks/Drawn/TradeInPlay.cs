@@ -330,7 +330,7 @@ public sealed class TradeInPlay : MonoBehaviour
         foreach (var job in Asks.hands.all)
         {
             if (job.state != AskState.Taken) continue;
-            int person = HandJobs.PersonOf(job);
+            int person = HandAsks.PersonOf(job);
             var hand = VillageHands.Stands?.Invoke(person);
             bool mat = purses.MatOf(person, out var on);
             for (int i = things.All.Count - 1; i >= 0 && job.state == AskState.Taken; i--)

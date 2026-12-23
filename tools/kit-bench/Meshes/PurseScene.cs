@@ -39,7 +39,7 @@ public static class PurseScene
             var up = (hand * frame.faces[1]).normalized;
             var along = Vector3.ProjectOnPlane(hand * frame.points[1], up).normalized;
             var over = pose.PalmAt(1) + up * PurseThings.OverPalm;
-            if (w[0] == "token") Token(r, over, Quaternion.LookRotation(-along, up));
+            if (w[0] == "token") Token(r, over, Quaternion.LookRotation(along, up));
             else Laid(r, sum, over, Quaternion.LookRotation(along, up));
         }
         var eye = at + Quaternion.Euler(0f, turn, 0f) * pose.EyesAt;

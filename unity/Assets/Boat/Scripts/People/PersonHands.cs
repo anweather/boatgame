@@ -120,7 +120,7 @@ public static class PersonHands
             case HandJob.Offer:
             {
                 Rest(0);
-                Put(p, 1, (stands ? chest + V(0.1f, -0.13f, 0.34f) : lap + V(0.12f, 0.2f, 0.3f)) + V(0f, 0.006f * Mathf.Sin(turn), 0f), new Vector3(-0.2f, 0.06f, 1f), Vector3.up, 0.14f);
+                Put(p, 1, (stands ? chest + V(0.1f, -0.13f, 0.34f) : lap + V(0.12f, 0.2f, 0.3f)) + V(0f, 0.006f * Mathf.Sin(turn), 0f), new Vector3(-0.2f, -0.3f, 1f), new Vector3(0f, 1f, 0.36f), 0.14f);
                 break;
             }
             case HandJob.Eat:

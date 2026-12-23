@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 
 // The jobs home's people give from their own hands (#1567), beside the board's: two or three a day, each one person's own lack (Errands says who and of what), offered when somebody raises a hand to them, taken by closing on the token in their palm, done by bringing the thing to their hand or their mat, and paid out of their own purse, never the village's chest. A job is laid only when its pay is already in that purse: what is short comes out of what home can spare that day, as their share of it, so what they promise they have. One person has one job at a time; one not taken is gone with the day, one taken stays until it is done or its time is out, and its coins then stay in their purse. What is given to them as a gift goes into the same purse. Every coin of theirs is among the economy's.
-public sealed class HandJobs
+public sealed class HandAsks
 {
     public const string Head = "hand/";
     public const int Standing = 1;
@@ -13,7 +13,7 @@ public sealed class HandJobs
 
     readonly CrewAsks asks;
 
-    public HandJobs(CrewAsks asks) => this.asks = asks;
+    public HandAsks(CrewAsks asks) => this.asks = asks;
 
     public static int PersonOf(Ask ask) => ask != null && ask.id.StartsWith(Head, StringComparison.Ordinal) && int.TryParse(ask.id.Substring(ask.id.LastIndexOf('/') + 1), out int person) ? person : -1;
 

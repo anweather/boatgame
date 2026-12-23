@@ -6,23 +6,27 @@ using UnityEngine;
 
 public class HoardPlacesTests
 {
-    bool wasMade, wasTrades;
+    System.Action asItWas;
 
     [OneTimeSetUp]
     public void Made()
     {
-        (wasMade, wasTrades) = (HomeVillageLaid.Made, HomeVillageLaid.Trades);
+        var (made, trades, traded, gathered) = (HomeVillageLaid.Made, HomeVillageLaid.Trades, HomeVillageWorks.Traded, Coconuts.Gathered);
+        var (works, ground, fine, drawnFine, reach, stands) = (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf, IslandPlan.VillageWorksDrawnFine, IslandPlan.VillageReachOf, IslandPlan.VillageStandsOn);
+        var world = IslandWorld.Use(new IslandWorld());
+        asItWas = () =>
+        {
+            (HomeVillageLaid.Made, HomeVillageLaid.Trades, HomeVillageWorks.Traded, Coconuts.Gathered) = (made, trades, traded, gathered);
+            (IslandPlan.VillageWorks, IslandPlan.VillageGroundOf, IslandPlan.FineAreasOf, IslandPlan.VillageWorksDrawnFine, IslandPlan.VillageReachOf, IslandPlan.VillageStandsOn) = (works, ground, fine, drawnFine, reach, stands);
+            IslandWorld.Use(world);
+        };
         IslandWorld.Current.GrowHome(true);
         HomeVillageLaid.Made = HomeVillageLaid.Trades = true;
         HomeVillageLaid.Fill();
     }
 
     [OneTimeTearDown]
-    public void AsItWas()
-    {
-        (HomeVillageLaid.Made, HomeVillageLaid.Trades) = (wasMade, wasTrades);
-        HomeVillageLaid.Fill();
-    }
+    public void AsItWas() => asItWas();
 
     static List<string> Through(HomeVillagePlan plan, TradeFrame frame, float halfWide, float halfDeep, float from, float to)
     {

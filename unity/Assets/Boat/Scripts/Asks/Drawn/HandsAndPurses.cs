@@ -294,7 +294,7 @@ public sealed class HandsAndPurses : MonoBehaviour
                 if (palm.pays) PurseThings.Palm(r, job.reward.coins);
                 else TradeThings.InAPalm(r, new AskToken(job, GameClock.World));
             });
-            var ahead = Vector3.ProjectOnPlane(palm.pays ? palm.ahead : -palm.ahead, palm.up).normalized;
+            var ahead = Vector3.ProjectOnPlane(palm.ahead, palm.up).normalized;
             if (d.at != null) d.at.SetPositionAndRotation(palm.at + palm.up * PurseThings.OverPalm, Quaternion.LookRotation(ahead, palm.up));
             all.Add(new TradeHands.On(palm.at, PalmRound, new TradeDeed(TradeAct.Hand, 0, job.id, 0, 0, 0, 0)));
         }
@@ -303,7 +303,7 @@ public sealed class HandsAndPurses : MonoBehaviour
         put.Clear();
         foreach (var job in Asks.hands.all)
         {
-            int person = HandJobs.PersonOf(job);
+            int person = HandAsks.PersonOf(job);
             if (job.state != AskState.Taken || !MatOf(person, out var mat) || (mat.at - eye).sqrMagnitude > SeenTo * SeenTo) continue;
             if (!mats.TryGetValue(person, out var d)) mats[person] = d = new Drawn();
             put.Add(person);

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 
-public class HandJobsTests
+public class HandAsksTests
 {
     const string Ann = "ann", Bo = "bo";
     const int Nek = 5, Sukir = 15;
@@ -58,9 +58,9 @@ public class HandJobsTests
         Kept();
         Assert.AreEqual((16, village - 16), (asks.hands.Purse(Nek).coins, asks.Home.chest.coins));
         Assert.IsFalse(asks.hands.Lay(0, new[] { Job(0, Sukir, "resin", 1, 12) }), "once a day");
-        Assert.IsFalse(asks.Hanging().Exists(a => HandJobs.PersonOf(a) >= 0), "never on the board");
+        Assert.IsFalse(asks.Hanging().Exists(a => HandAsks.PersonOf(a) >= 0), "never on the board");
         Assert.IsFalse(asks.hands.Give(Nek, "flax", now, now), "not taken yet");
-        Assert.AreEqual((true, Nek), (Does(Ann).done, HandJobs.PersonOf(asks.hands.all[0])));
+        Assert.AreEqual((true, Nek), (Does(Ann).done, HandAsks.PersonOf(asks.hands.all[0])));
         Assert.AreEqual(Ann, asks.TakerOf(asks.hands.all[0]));
         Assert.IsTrue(Does(Ann).done);
         Assert.AreEqual(AskState.Offered, asks.hands.all[0].state);

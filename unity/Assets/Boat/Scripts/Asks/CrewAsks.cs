@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Home's asks in play (#1554, D25), one a crew, kept by the host: home's closed economy, the crew's journal, the crew's own coins (CrewHoards), the stall (HomeStall) and the day's board. Advance steps the economy each game day, lets asks lapse and lays the day's board within what home can pay beside all it has promised; Take, GiveUp, Tell and Collect are the hand on a token, the thing on the mat and the coins from home's chest into the purse of whoever collects. A thing given is counted once, to the ask soonest due, and goes into home's chest (a chart shown at the board stays the crew's); for a thing gathered or caught the giving is the whole ask, so it may be laid two at a time and in any order. A day that has turned puts the settled asks away, their standing kept, so what is saved does not grow. A thing given at the mat (Give) is the village's from then on and lies there, for the eye alone, until the day turns. What home's people ask from their own hands is kept beside it all (HandJobs) and is never on the board.
+// Home's asks in play (#1554, D25), one a crew, kept by the host: home's closed economy, the crew's journal, the crew's own coins (CrewHoards), the stall (HomeStall) and the day's board. Advance steps the economy each game day, lets asks lapse and lays the day's board within what home can pay beside all it has promised; Take, GiveUp, Tell and Collect are the hand on a token, the thing on the mat and the coins from home's chest into the purse of whoever collects. A thing given is counted once, to the ask soonest due, and goes into home's chest (a chart shown at the board stays the crew's); for a thing gathered or caught the giving is the whole ask, so it may be laid two at a time and in any order. A day that has turned puts the settled asks away, their standing kept, so what is saved does not grow. A thing given at the mat (Give) is the village's from then on and lies there, for the eye alone, until the day turns. What home's people ask from their own hands is kept beside it all (HandAsks) and is never on the board.
 public readonly struct GivenThing
 {
     public readonly string good;
@@ -29,7 +29,7 @@ public sealed class CrewAsks
     public readonly Economy economy;
     public readonly Journal journal = new();
     public readonly CrewHoards hoards;
-    public readonly HandJobs hands;
+    public readonly HandAsks hands;
     public readonly HomeStall stall;
     public readonly SortedDictionary<int, IStall> stalls = new();
     public readonly List<Ask> board = new();
@@ -49,7 +49,7 @@ public sealed class CrewAsks
         this.pace = pace ?? AskPace.Default;
         economy = new Economy(worldSeed) { reserveMilli = ReserveMilli, paysInKind = false };
         hoards = new CrewHoards(economy);
-        hands = new HandJobs(this);
+        hands = new HandAsks(this);
         stalls[HomeSea.Home] = stall = new HomeStall(this);
         economy.Add(Settlement.Home(worldSeed, HomeSea.Home, sea.GoodsOf(HomeSea.Home), sea.FishOf(HomeSea.Home)));
         terms = new AskTerms { kinds = Kinds, mostEach = MostEach, covers = Covers };

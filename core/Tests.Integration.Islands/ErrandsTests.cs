@@ -27,11 +27,11 @@ public class ErrandsTests
             CollectionAssert.AreEqual(asks.Select(a => a.ToString()), again.Select(a => a.ToString()));
             Assert.That(asks.Count, Is.InRange(2, 3), $"day {day}");
             three += asks.Count == 3 ? 1 : 0;
-            Assert.AreEqual(asks.Count, asks.Select(HandJobs.PersonOf).Distinct().Count());
+            Assert.AreEqual(asks.Count, asks.Select(HandAsks.PersonOf).Distinct().Count());
             Assert.IsTrue(asks.Exists(a => Errands.IsNear(a.steps[0].what)), $"day {day}: nothing to do at home");
             foreach (var a in asks)
             {
-                int person = HandJobs.PersonOf(a);
+                int person = HandAsks.PersonOf(a);
                 Assert.AreNotEqual(day % 24, person, "busy");
                 Assert.AreNotEqual(AgeBand.Child, folk.people[person].age);
                 CollectionAssert.DoesNotContain(board, a.steps[0].what, $"day {day}");
