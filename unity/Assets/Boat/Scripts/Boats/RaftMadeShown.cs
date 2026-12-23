@@ -1,20 +1,26 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The raft made a home, drawn over the game's own raft in play (#1656) behind -raft-made: every step at once, or as many as a script asks (Redraw), to be looked at; what a crew has earned is not kept yet. Never compiled in Unity by its maker.
+// The raft made a home, drawn over the game's own raft in play (#1656) behind -raft-made: every step at once, or those a script asks for (Redraw), to be looked at; with -trade only those the crew has earned (Earn, a bit a step, RaftEarned), every raft of theirs alike. Never compiled in Unity by its maker.
 public static class RaftMadeShown
 {
     const float DaysShown = 14f;
     const int SunOverAWave = 1;
     const string Name = "Raft made";
 
-    static int stepsShown = RaftSteps.All.Length;
+    static readonly int Whole = (1 << RaftSteps.All.Length) - 1;
+
+    static int stepsShown = Whole;
 
     static RaftDressed Dressed
     {
         get
         {
-            var d = RaftDressed.After(stepsShown, DaysShown);
+            var d = RaftDressed.After(0, DaysShown);
+            for (int k = 0; k < RaftSteps.All.Length; k++)
+                if ((stepsShown & 1 << k) != 0) d.steps.Add((RaftStep)k);
+            if (d.Has(RaftStep.SmallThings))
+                foreach (var g in RaftSteps.Gifts) d.gifts.Add(g.gift);
             d.mark = SunOverAWave;
             return d;
         }
@@ -24,6 +30,8 @@ public static class RaftMadeShown
     static readonly Dictionary<string, Material> thin = new();
 
     public static bool Dresses(BoatDesign design) => RaftSteps.On && design.awash && !design.carved && design.rowers > 0;
+
+    public static bool IsDressed(Boat boat) => Dresses(boat.design);
 
     public static void Draw(Transform look, Boat boat)
     {
@@ -45,12 +53,14 @@ public static class RaftMadeShown
     static List<(string id, Mesh mesh)> laid = new();
     static int laidSteps = -1;
     static System.Threading.Tasks.Task<RaftSkins> ahead;
+    static int aheadSteps = -1;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Ahead()
     {
         if (!RaftSteps.On) return;
         var dressed = Dressed;
+        aheadSteps = stepsShown;
         ahead = LowWork.Run(() => Dressing(dressed));
     }
 
@@ -66,7 +76,7 @@ public static class RaftMadeShown
         if (laidSteps == stepsShown && laid.Count > 0 && laid[0].mesh != null) return laid;
         laid = new List<(string id, Mesh mesh)>();
         laidSteps = stepsShown;
-        var skins = ahead != null && stepsShown == RaftSteps.All.Length ? ahead.Result : Dressing(dressed);
+        var skins = ahead != null && stepsShown == aheadSteps ? ahead.Result : Dressing(dressed);
         foreach (var (id, piece) in skins.skins)
         {
             if (piece.triangles.Count == 0) continue;
@@ -83,7 +93,22 @@ public static class RaftMadeShown
 
     public static void Redraw(Boat boat, int steps)
     {
+        stepsShown = (1 << steps) - 1;
+        Again(boat);
+    }
+
+    public static void EarnFrom(int steps) => stepsShown = steps;
+
+    public static void Earn(int steps)
+    {
+        if (steps == stepsShown) return;
         stepsShown = steps;
+        foreach (var boat in Every<Boat>.All)
+            if (boat != null && Dresses(boat.design)) Again(boat);
+    }
+
+    static void Again(Boat boat)
+    {
         foreach (var t in boat.GetComponentsInChildren<Transform>(true))
         {
             if (t.name != Name) continue;

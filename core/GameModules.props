@@ -53,6 +53,7 @@
     <GameModuleFile Include="$(Game)World/KeptGround.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/LadderWalk.cs"                                  Module="world" />
     <GameModuleFile Include="$(Game)World/LaneFaces.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/LeafLight.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/LowWork.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/NewSounds.cs"                                   Module="world" />
     <GameModuleFile Include="$(Game)World/PaceRecord.cs"                                  Module="world" />
@@ -362,6 +363,7 @@
     <GameModuleFile Include="$(Game)Kit/KitHidden.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitHome.cs"                                       Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitLeaf.cs"                                       Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/KitLeaves.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitMesh.cs"                                       Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitNoise.cs"                                      Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitPaintings.cs"                                  Module="kit" />
@@ -833,10 +835,16 @@
     <GameModuleFile Include="$(Game)Asks/CoinsLaid.cs"                                    Module="asks" />
     <GameModuleFile Include="$(Game)Asks/CrewAsks.cs"                                     Module="asks" />
     <GameModuleFile Include="$(Game)Asks/CrewHoards.cs"                                   Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/GullTax.cs"                                      Module="asks" />
     <GameModuleFile Include="$(Game)Asks/HomeSea.cs"                                      Module="asks" />
     <GameModuleFile Include="$(Game)Asks/HomeStall.cs"                                    Module="asks" />
     <GameModuleFile Include="$(Game)Asks/HomesStall.cs"                                   Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/IStall.cs"                                       Module="asks" />
     <GameModuleFile Include="$(Game)Asks/NearStall.cs"                                    Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/RaftEarned.cs"                                   Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/TradeDeed.cs"                                    Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/TradePlaces.cs"                                  Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/TradeThings.cs"                                  Module="asks" />
     <GameModuleFile Include="$(Game)Save/FileSaveStore.cs"                                Module="save" />
     <GameModuleFile Include="$(Game)Save/FlaxPull.cs"                                     Module="save" />
     <GameModuleFile Include="$(Game)Save/Grisu.cs"                                        Module="save" />
@@ -996,6 +1004,7 @@
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesStrand.cs"                      Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesThorn.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesWarm.cs"                        Module="look" />
+    <GameModuleFile Include="$(Game)Look/LeafGrowth.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantBrush.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantBrushTurned.cs"                             Module="look" />
     <GameModuleFile Include="$(Game)Look/PlantKit.cs"                                     Module="look" />
@@ -1040,6 +1049,7 @@
     <GameModuleFile Include="$(Game)Land/CayShore.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/CayTerns.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/CayWreck.cs"                                     Module="land" />
+    <GameModuleFile Include="$(Game)Land/Coconuts.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/DockDeck.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/DockPlan.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/DoorFar.cs"                                      Module="land" />
@@ -1257,6 +1267,7 @@
     <GameModuleFile Include="$(Game)City/Scene/TownMade.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/TownNear.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/TownPacked.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)Asks/Drawn/VillageTrade.cs"                           Module="trade" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/PassageStudy.cs"            Module="player" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRun.cs"                Module="player" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/QuickRunCrests.cs"          Module="player" />

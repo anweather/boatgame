@@ -9,6 +9,8 @@ Shader "Boat/Forest Tree"
         _LeafFlash ("The wind's share of flicked leaves, and its phase", Vector) = (0, 0, 0, 0)
         _LitAlike ("Lit alike from both sides, as leaves are", Float) = 0
         _Porous ("A low sun comes through it", Float) = 1
+        _LeafCrown ("Its crown's middle and half width", Vector) = (0, 0, 0, 1)
+        _LeafLets ("How much its leaves let through, their wax, half the crown's height, the sun its own clumps let by, 1 more at any size", Vector) = (0, 0, 1, 0)
     }
     SubShader
     {
@@ -24,6 +26,7 @@ Shader "Boat/Forest Tree"
         #include "StandIn.hlsl"
         #include "../../World/Shaders/KitIndoors.hlsl"
         #include "../../World/Shaders/LowSun.hlsl"
+        #include "../../World/Shaders/LeafLight.hlsl"
 
         StructuredBuffer<float4x4> _Trees;
         float _FootLight;
@@ -32,6 +35,7 @@ Shader "Boat/Forest Tree"
         float4 _LeafFlash;
         float _Porous;
         float _LitAlike;
+        float4 _LeafCrown, _LeafLets;
 
         half3 HueTurned(half3 c, float degrees)
         {
@@ -53,6 +57,23 @@ Shader "Boat/Forest Tree"
             float2 way = SwayWay();
             float3 moved = SwayMoved(float3(0, 0, 0), float4(sway.x * tall, sway.yzw), float4(0, 0, 0, 0), float3(way.x, 0, way.y), float3(0, 1, 0), GrassGust(foot.xz), SwayTreePhase(foot.xz));
             return TreePoint(p, id) + moved;
+        }
+
+        float LeafSkyFrom(float share, float leafy)
+        {
+            return leafy > 0.0 ? LeafSkyShare(share) : share;
+        }
+
+        float LeafWide(uint id)
+        {
+            return _LeafCrown.w * length(float3(_Trees[id]._m00, _Trees[id]._m10, _Trees[id]._m20));
+        }
+
+        float LeafCrownAt(float3 positionWS, uint id)
+        {
+            float4x4 m = _Trees[id];
+            float3 size = float3(_LeafCrown.w * length(float3(m._m00, m._m10, m._m20)), _LeafLets.z * length(float3(m._m01, m._m11, m._m21)), 0.0).xyx;
+            return pow(LeafCrown((positionWS - TreePoint(_LeafCrown.xyz, id)) / size, _MainLightPosition.xyz / size), lerp(LeafBushDense, 1.0, LeafStands(size.x)));
         }
 
         float3 TreeNormal(float3 n, uint id)
@@ -92,6 +113,7 @@ Shader "Boat/Forest Tree"
                 nointerpolation float2 band : TEXCOORD3;
                 half3 underside : TEXCOORD4;
                 float flash : TEXCOORD5;
+                float3 leaf : TEXCOORD6;
             };
 
             Varyings Vert(Attributes input, uint id : SV_InstanceID)
@@ -113,6 +135,8 @@ Shader "Boat/Forest Tree"
                 o.flash = _Undersides * windy * saturate((flick - 1.0 + 0.9 * windy) * 3.0) * step(0.001, input.sway.y);
                 o.under = saturate(input.positionOS.y / 18.0);
                 o.band = StandInBand(_Trees[id]);
+                bool leafy = LeafLit() && _LeafLets.x > 0.0 && input.sway.y > 0.0;
+                o.leaf = leafy ? float3(1.0, LeafCrownAt(o.positionWS, id), LeafOwnShade(_LeafLets.w, LeafWide(id))) : float3(0.0, 1.0, 0.0);
                 return o;
             }
 
@@ -128,11 +152,19 @@ Shader "Boat/Forest Tree"
                 half roomSky;
                 half3 roomLit;
                 bool inRoom = KitIndoors(p, n, roomSky, roomLit);
-                half3 lit = sun * saturate(dot(n, light.direction)) + SampleSH(n) * (lerp(_FootLight, 1.0, input.under) * (inRoom ? roomSky : half(1.0))) + roomLit + FireLightOn(p, n, 0.5, _EffectTime);
+                half3 lit = sun * saturate(dot(n, light.direction)) + SampleSH(n) * (LeafSkyFrom(lerp(_FootLight, 1.0, input.under), input.leaf.x) * (inRoom ? roomSky : half(1.0))) + roomLit + FireLightOn(p, n, 0.5, _EffectTime);
                 half3 glint = sun * pow(saturate(dot(n, normalize(light.direction + view))), 40.0) * input.color.a * 1.5;
                 float back = dot(normalize(input.normalWS), view) < 0.0 ? 1.0 : input.flash;
                 half3 albedo = lerp(input.color.rgb, input.underside, back);
-                return half4(Aired(albedo * lit + glint, p), 1.0);
+                half3 through = half3(0.0, 0.0, 0.0);
+                [branch] if (input.leaf.x > 0.0 && LeafSeen(view, light.direction))
+                {
+                    float3 toEye = LeafToEye(normalize(input.normalWS), view);
+                    half3 sunIn = light.color * (max(light.shadowAttenuation, input.leaf.z) * sunHere);
+                    through = LeafThrough(input.color.rgb, sunIn, SampleSH(-toEye), toEye, view, light.direction, _LeafLets.x * input.leaf.x, input.leaf.y)
+                        + LeafGleam(sunIn * input.leaf.y, toEye, view, light.direction, _LeafLets.y * input.leaf.x);
+                }
+                return half4(Aired(albedo * lit + glint + through, p), 1.0);
             }
             ENDHLSL
         }
@@ -166,6 +198,7 @@ Shader "Boat/Forest Tree"
                 nointerpolation float2 band : TEXCOORD0;
                 float3 positionWS : TEXCOORD1;
                 nointerpolation float thinned : TEXCOORD2;
+                float4 fromFoot : TEXCOORD3;
             };
 
             Varyings Vert(Attributes input, uint id : SV_InstanceID)
@@ -182,7 +215,9 @@ Shader "Boat/Forest Tree"
                 o.positionCS = positionCS;
                 o.band = StandInBand(_Trees[id]);
                 o.positionWS = positionWS;
-                o.thinned = _Porous * LowSunThinned(TreePoint(float3(0, 0, 0), id));
+                float3 foot = TreePoint(float3(0, 0, 0), id);
+                o.thinned = _Porous * LowSunThinned(foot);
+                o.fromFoot = float4(TreePoint(input.positionOS.xyz, id) - foot, LeafLit() && _LeafLets.w > 0.0 && _LeafLets.w < 1.0 && input.sway.y > 0.0 ? LeafStands(LeafWide(id)) : 0.0);
                 return o;
             }
 
@@ -190,6 +225,7 @@ Shader "Boat/Forest Tree"
             {
                 StandInClip(input.positionCS.xy, input.band);
                 LowSunThin(input.positionWS, _LightDirection, input.thinned);
+                [branch] if (input.fromFoot.w > 0.5) clip(LeafGap(input.fromFoot.xyz, _LightDirection, distance(input.positionWS, _WorldSpaceCameraPos)));
                 return 0;
             }
             ENDHLSL

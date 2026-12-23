@@ -17,6 +17,7 @@
     <BoatModule Include="planfaces" />
     <BoatModule Include="chart" />
     <BoatModule Include="asks" />
+    <BoatModule Include="trade" />
     <BoatModule Include="people" />
     <BoatModule Include="life" />
   </ItemGroup>

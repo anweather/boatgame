@@ -99,6 +99,26 @@ public class EverythingNewTests
     }
 
     [Test]
+    public void ACoconutLiesUnderAPalmThatStillStandsAndTheCaysAreOnDryLand()
+    {
+        var home = Raised(IslandPlan.Home(1));
+        var palms = home.Of<PalmsStep.Made>().palms;
+        var nuts = Coconuts.Lying(home.plan, 1);
+        Assert.Greater(nuts.Count, 40);
+        foreach (var nut in nuts)
+        {
+            var at = new Vector2(nut.x, nut.z) - home.plan.centre;
+            Assert.IsTrue(palms.Any(p => (p.Foot - at).magnitude <= Coconuts.Farthest + 0.01f), $"a coconut under no palm at {at}");
+        }
+        IslandWorld.Current.MakeTheCay(true);
+        var cay = IslandPlan.Wreck(1);
+        var own = Coconuts.OfTheCay(cay);
+        Assert.AreEqual(Coconuts.OnTheCay, own.Count);
+        foreach (var nut in own) Assert.Greater(nut.y, 0.3f, $"a coconut of the cay in the sea at {nut}");
+        TestContext.Out.WriteLine($"{nuts.Count} coconuts at home, {own.Count} on the cay");
+    }
+
+    [Test]
     public void APlantedIslandsPlantsStandOnTheBrokenRock()
     {
         const int jungle = 537591792;

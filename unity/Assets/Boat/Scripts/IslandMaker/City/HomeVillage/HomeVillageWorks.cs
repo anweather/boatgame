@@ -2,12 +2,14 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// What stands between the home village's houses, as recipes in the village's own frame (x across, z to the sea from the fire, y the height over the sea): the dock with its bell and lamps and the boats at it; the gate at its foot, the village's first canoe across two carved posts; the sail walk, worn-out sails strung over the way up on leaning poles; the board, the stall and the racks; the fire and its seats, the gong, the posts and the torch rack; Net Lane's nets overhead; the shore's canoes and drying fish; the gardens and what grows at the wall feet; the flame tree; the coral stones along the way. Every place is a named number here or the plan's own.
+// What stands between the home village's houses, as recipes in the village's own frame (x across, z to the sea from the fire, y the height over the sea): the dock with its bell and lamps and the boats at it; the gate at its foot, the village's first canoe across two carved posts; the sail walk, worn-out sails strung over the way up on leaning poles; the board, the stall and the racks; the fire and its seats, the gong, the posts and the torch rack; Net Lane's nets overhead; the shore's canoes and drying fish; the gardens and what grows at the wall feet; the flame tree; the coral stones along the way. Every place is a named number here or the plan's own. Where the village trades (Traded, -trade) the board, the stall and its counter stand bare for the real tokens and things (Asks/TradeThings), a lamp hangs over the board, two of the sail walk's stays lead aside from the mats, and the cloths that hid the keeper's face are left off.
 public sealed class HomeVillageWorks : VillageLayer
 {
     public const float GateAt = 30.4f, GateHalf = 2.35f, GateHigh = 4.7f, WalkHalf = 2.75f, SailLow = 3.1f, Clear = 2.3f;
     public static readonly Vector2 Tree = new(-8.6f, -13f), Board = new(-3.75f, 27.2f), StallAt = new(5.4f, 22f), OldBench = new(15.1f, -20f), SpringAt = new(0.5f, -15.2f), GreenAt = new(-10.2f, -2.6f), Cook = new(11.1f, 8.8f);
     public static readonly float[] WalkPoles = { 26.4f, 21.6f, 16.6f, 11.4f };
+
+    public static bool Traded;
 
     HomeVillageWorks(HomeVillagePlan plan) : base(plan) { }
 
@@ -120,7 +122,7 @@ public sealed class HomeVillageWorks : VillageLayer
                 var foot = G(s * WalkHalf, v, -0.4f);
                 var head = G(s * (WalkHalf - 0.25f), v + 0.35f * (U(k * 2 + (s > 0f ? 1 : 0), 8111) - 0.5f), high);
                 HomeParts.Bar(r, CityLooks.Drift, foot, head + Vector3.up * 0.35f, 0.16f);
-                HomeParts.Bar(r, CityLooks.Rope, head, G(s * (WalkHalf + 0.95f), v + 0.4f, 0.05f), 0.03f, SolidShape.Box);
+                HomeParts.Bar(r, CityLooks.Rope, head, StaysAside(k, s) ? G(s * (WalkHalf + 0.1f), v - 1.1f, 0.05f) : G(s * (WalkHalf + 0.95f), v + 0.4f, 0.05f), 0.03f, SolidShape.Box);
                 HomeParts.Boulders(r, d => G(s * WalkHalf, v) + HomeParts.Way(d / 0.28f * Mathf.Rad2Deg) * 0.28f, 1.7f, 0.24f, 60 + k * 2 + (int)s);
                 return head;
             }
@@ -137,32 +139,38 @@ public sealed class HomeVillageWorks : VillageLayer
         HomeParts.Lamps(r, tops[3].left, new Vector3(-1.4f, H(0f, 0f) + 5.2f, 3.2f), 0.7f, 3, 71);
     }
 
+    static bool StaysAside(int pole, float side) => Traded && (pole == 0 && side < 0f || pole == 1 && side > 0f);
+
     void BoardAndStall()
     {
         var r = New("the board");
         var at = G(Board.x, Board.y);
         foreach (float s in new[] { -0.75f, 0.75f }) KitParts.Post(r, CityLooks.DarkWood, at + new Vector3(0f, -0.3f, s), 2.35f, 0.14f);
         for (int k = 0; k < 4; k++) StiltParts.Slat(r, k == 2 ? CityLooks.HomeGrey : CityLooks.Drift, at + new Vector3(0.05f, 0.75f + 0.27f * k, -0.85f), at + new Vector3(0.05f, 0.75f + 0.27f * k, 0.85f), 0.25f, 0.05f, Vector3.right);
-        for (int k = 0; k < 6; k++)
+        for (int k = 0; k < 6 && !Traded; k++)
         {
             var p = at + new Vector3(0.1f, 0.92f + 0.42f * (k / 3), -0.55f + 0.55f * (k % 3));
             r.Add(SolidShape.Box, k == 4 ? CityLooks.Saffron : CityLooks.Pandanus, p, new Vector3(0.015f, 0.3f, 0.36f), Quaternion.Euler(6f * (U(k, 8121) - 0.5f), 0f, 0f));
             for (int j = 0; j < 3; j++) r.Add(SolidShape.Box, CityLooks.DarkWood, p + new Vector3(0.012f, 0.08f - 0.07f * j, 0f), new Vector3(0.008f, 0.022f, 0.24f - 0.05f * j), Quaternion.identity);
         }
         LittleRoof(r, at + Vector3.up * 1.95f, 90f, 1.2f, 0.55f, 0.62f, 5);
+        if (Traded) HomeParts.Lamp(r, at + new Vector3(0.55f, 2.06f, -0.98f), 0.3f, 9, 0.85f);
         r = New("the stall");
         at = G(StallAt.x, StallAt.y);
         foreach (float x in new[] { -1f, 1f })
             foreach (float z in new[] { -1.35f, 1.35f }) HomeParts.Bar(r, CityLooks.Drift, at + new Vector3(x, H(StallAt.x + x, StallAt.y + z) - at.y - 0.3f, z), at + new Vector3(x, 2.25f, z), 0.14f);
         for (int k = 0; k < 4; k++) StiltParts.Slat(r, CityLooks.Drift, at + new Vector3(-0.95f + 0.2f * k, 0.8f, -1.5f), at + new Vector3(-0.95f + 0.2f * k, 0.8f, 1.5f), 0.19f, 0.06f, Vector3.up);
         LittleRoof(r, at + Vector3.up * 2.3f, 90f, 1.95f, 1.5f, 1.25f, 6);
-        HomeParts.Basket(r, at + new Vector3(-0.65f, 0.83f, -1.05f), 0.46f, 0.24f, CityLooks.Saffron, 7);
-        HomeParts.Basket(r, at + new Vector3(-0.65f, 0.83f, -0.42f), 0.46f, 0.24f, CityLooks.LeafLight, 8);
-        HomeParts.Basket(r, at + new Vector3(-0.65f, 0.83f, 0.2f), 0.46f, 0.24f, CityLooks.Coral, 9);
-        for (int k = 0; k < 3; k++) HomeParts.Bar(r, k == 1 ? CityLooks.Saffron : CityLooks.Pandanus, at + new Vector3(-0.85f + 0.2f * k, 0.93f, 0.65f), at + new Vector3(-0.85f + 0.2f * k, 0.93f, 1.35f), 0.19f);
-        HomeParts.Coconuts(r, at + new Vector3(-1.45f, 0f, -1.1f), 11, 5);
+        if (!Traded)
+        {
+            HomeParts.Basket(r, at + new Vector3(-0.65f, 0.83f, -1.05f), 0.46f, 0.24f, CityLooks.Saffron, 7);
+            HomeParts.Basket(r, at + new Vector3(-0.65f, 0.83f, -0.42f), 0.46f, 0.24f, CityLooks.LeafLight, 8);
+            HomeParts.Basket(r, at + new Vector3(-0.65f, 0.83f, 0.2f), 0.46f, 0.24f, CityLooks.Coral, 9);
+            for (int k = 0; k < 3; k++) HomeParts.Bar(r, k == 1 ? CityLooks.Saffron : CityLooks.Pandanus, at + new Vector3(-0.85f + 0.2f * k, 0.93f, 0.65f), at + new Vector3(-0.85f + 0.2f * k, 0.93f, 1.35f), 0.19f);
+            HomeParts.Coconuts(r, at + new Vector3(-1.45f, 0f, -1.1f), 11, 5);
+        }
         HomeParts.Jar(r, at + new Vector3(0.5f, 0f, -0.9f), 0.5f, 0.7f, CityLooks.OldPlait, 6);
-        for (int k = 0; k < 4; k++) StiltParts.Hung(r, at + new Vector3(-0.98f, 2.15f, -1.2f + 0.62f * k), at + new Vector3(-0.98f, 2.15f, -0.75f + 0.62f * k), 0.42f, k % 2 == 0 ? CityLooks.Indigo : CityLooks.Saffron, k, 0.02f, 3);
+        for (int k = 0; k < 4; k += Traded ? 3 : 1) StiltParts.Hung(r, at + new Vector3(-0.98f, 2.15f, -1.2f + 0.62f * k), at + new Vector3(-0.98f, 2.15f, -0.75f + 0.62f * k), 0.42f, k % 2 == 0 ? CityLooks.Indigo : CityLooks.Saffron, k, 0.02f, 3);
         HomeParts.Lamp(r, at + new Vector3(-0.8f, 2.3f, 0f), 0.35f, 8, 1.1f);
     }
 
