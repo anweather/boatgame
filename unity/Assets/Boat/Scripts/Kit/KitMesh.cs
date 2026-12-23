@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -86,9 +87,9 @@ public sealed class KitMesh
         if (cells > 0f) here = CellAt(at, CellOf(marking));
     }
 
-    [System.ThreadStatic] static KitLevel laying;
+    [ThreadStatic] static KitLevel laying;
 
-    public static T LaidAs<T>(KitLevel level, System.Func<T> make)
+    public static T LaidAs<T>(KitLevel level, Func<T> make)
     {
         var was = laying;
         laying = level;
@@ -99,6 +100,7 @@ public sealed class KitMesh
     public static KitMesh Made()
     {
         var m = new KitMesh();
+        if (gathering) m.gathered = new();
         if (laying == null) return m;
         m.cells = laying.cells;
         m.fineCells = laying.fineCells;
@@ -127,8 +129,24 @@ public sealed class KitMesh
         return m;
     }
 
+    public List<(KitRecipe recipe, Vector3 corner, Quaternion turn, bool mirrored, string part)> gathered;
+
+    public static KitMesh Gathered(Func<KitMesh> make)
+    {
+        gathering = true;
+        try { return make(); }
+        finally { gathering = false; }
+    }
+
+    [ThreadStatic] static bool gathering;
+
     public void Add(KitRecipe r, Vector3 corner, Quaternion turn, bool mirrored = false)
     {
+        if (gathered != null)
+        {
+            gathered.Add((r, corner, turn, mirrored, marking));
+            return;
+        }
         bool was = PlaceRecipe(r, corner, turn);
         try { LaidWhole(r, corner, turn, mirrored); }
         finally { inRecipe = was; }
@@ -301,6 +319,17 @@ public sealed class KitMesh
 
     List<KitRoom> rooms;
     List<KitStorey> storeys;
+
+    public void LitFor(KitRecipe r)
+    {
+        rooms = r?.rooms.FindAll(x => x.walled);
+        if (rooms != null && rooms.Count == 0) rooms = null;
+        storeys = r?.storeys.FindAll(x => x.faces);
+        if (storeys != null && storeys.Count == 0) storeys = null;
+        doorsAt = rooms == null && storeys == null ? null : DoorsOf(r);
+    }
+
+    public bool LaidPlain(KitSolid s) => plainBones || s.bone == BoneForm.Plain || s.bone == BoneForm.Fitted && BoneOf(s.look) == Bone.None;
 
     public const float IndoorReach = 1.2f, IndoorOver = 8f, IndoorEye = 1f;
 

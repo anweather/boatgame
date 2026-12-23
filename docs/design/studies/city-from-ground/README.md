@@ -100,3 +100,4 @@ its pictures, taken without Unity: `quarters/stilt/pictures/`.
 
 The harbour, the shipyard with the ship on her slip in five states, the main street, the wool market and the great hall under a white
 horse: 47 buildings, every home furnished, all of it walked by a test on what is drawn: `quarters/chalk/README.md`.
+**`towns-light/`:** the towns laid light by the kit's general step: what each costs at each distance, before and after pictures, and what a person could notice.

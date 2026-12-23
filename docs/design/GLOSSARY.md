@@ -674,6 +674,10 @@ and the sailing word follows once in brackets.
   two galleries, to **Hath Ledge** and the hall; the **Nest Stair** is the western way up; the **Count Stair** goes on to the **lookout**, where the dusk flight is
   counted. A **drawn face** is a cliff's rock drawn over its height map from the same shape.
 
+**Thinned** and **far block** (a town's)
+: A thing made of the building kit's parts drawn with fewer triangles by one rule for all (`KitThin`), as far as a player at that distance would
+  not see it; a town's far block is the whole of it thinned to one mesh for the open sea (`TownLight`).
+
 **Grown skin** and **canopy** (a building kit recipe's)
 : A soft shape no box or post can say (a cap, its gills, a stem, a carved round wall), laid as sheets with smooth normals
   (`KitGrown`). A **canopy** is how far a broad cap reaches, for the shade under it.

@@ -53,6 +53,10 @@ public static class MeshDigest
         h.AppendData(System.Text.Encoding.UTF8.GetBytes(s));
     }
 
+    static bool AddedSinceAndUnused(FieldInfo f, object held) =>
+        held == null && (f.FieldType == typeof(List<KitStorey>) || f.Name == nameof(KitMesh.gathered)) ||
+        held is List<Vector2> { Count: 0 } && f.Name == "uvs" && (f.DeclaringType == typeof(KitMesh.Skin) || f.DeclaringType == typeof(GrownSkin));
+
     static void Walk(object o, IncrementalHash h, Dictionary<object, int> seen, int depth)
     {
         if (depth > 40) throw new InvalidOperationException("deeper than a mesh should be");
@@ -102,7 +106,7 @@ public static class MeshDigest
             Int(h, n);
             return;
         }
-        foreach (var f in t.GetFields(Fields).Where(f => !typeof(Delegate).IsAssignableFrom(f.FieldType) && !f.FieldType.IsInterface && !(f.FieldType == typeof(List<KitStorey>) && f.GetValue(o) == null) && !(o is KitMesh.Skin { Painted: false } && f.Name == nameof(KitMesh.Skin.uvs))).OrderBy(f => f.Name, StringComparer.Ordinal))
+        foreach (var f in t.GetFields(Fields).Where(f => !typeof(Delegate).IsAssignableFrom(f.FieldType) && !f.FieldType.IsInterface && !AddedSinceAndUnused(f, f.GetValue(o))).OrderBy(f => f.Name, StringComparer.Ordinal))
             Walk(f.GetValue(o), h, seen, depth + 1);
     }
 }
