@@ -29,7 +29,11 @@ public static class Truly
 
     public static float Rain(float falling) => falling < 0.01f ? 0f : Mathf.Clamp(By(77f, falling, 34f), 30f, 77f);
 
-    public static float Surf(float waves) => Mathf.Clamp(By(74f, waves, 46f), 52f, 90f);
+    public static float Surf(float waves) => Mathf.Clamp(By(73f, waves, 56f), 46f, 90f);
+
+    public const float SwellsRoar = 2.4f, BetweenWaves = 0.4f, AWave = 1.75f;
+
+    public static float OneByOne(float crash, float waves) => Mathf.Lerp(BetweenWaves + AWave * crash, 1f, Mathf.Clamp01(waves / SwellsRoar));
 
     public const float SurfNear = 18f;
 
@@ -41,7 +45,7 @@ public static class Truly
 
     static readonly (string clip, float share)[] evened = { ("sea", 0.65f), ("wind", 0.35f), ("Hull", 0.3f) };
 
-    public const float EvenedOver = 1.2f;
+    public const float EvenedOver = 1.2f, ThumpOver = 1.6f;
 
     public static float[] Evened(string clip, float[] loop)
     {
@@ -67,6 +71,16 @@ public static class Truly
             for (int k = -reach; k <= reach; k++) near += energy[(b + k + blocks) % blocks] / (2 * reach + 1);
             gain[b] = (float)Math.Pow(whole / Math.Max(near, 1e-9), share * 0.5);
         }
+        var left = new double[blocks];
+        for (int b = 0; b < blocks; b++) left[b] = Math.Sqrt(energy[b]) * gain[b];
+        var sorted = (double[])left.Clone();
+        Array.Sort(sorted);
+        double most = sorted[blocks / 2] * ThumpOver;
+        for (int b = 0; b < blocks; b++)
+        {
+            double near = Math.Max(left[b], Math.Max(left[(b + 1) % blocks], left[(b + blocks - 1) % blocks]));
+            if (near > most) gain[b] *= (float)(most / near);
+        }
         var made = new float[loop.Length];
         for (int i = 0; i < loop.Length; i++)
         {
@@ -86,7 +100,7 @@ public static class Truly
 
     static readonly (string group, float db)[] shares =
     {
-        ("Steps", 0f), ("Logs", 6f), ("Oars", 4f), ("Sail", 3f), ("Fire", -3f), ("Birds", 12f), ("Landing", 3f), ("Thunder", 12f), ("Creak", 6f), ("Wood", -3f), ("Door", 3f), ("Song", 3f),
+        ("Steps", -3f), ("Logs", 6f), ("Oars", 4f), ("Sail", 3f), ("Fire", 1f), ("Birds", 12f), ("Landing", 3f), ("Thunder", 12f), ("Creak", 6f), ("Wood", -3f), ("Door", 3f), ("Song", 3f),
     };
 
     static readonly string[] byTheirOwnClip = { "Wind", "Sea", "Hull", "Rain" };

@@ -62,6 +62,28 @@ public class EarsTests
     }
 
     [Test]
+    public void SmallWavesBreakOneByOneAndABigSwellRoars()
+    {
+        float Swing(float waves) => Truly.OneByOne(1f, waves) / Truly.OneByOne(0f, waves);
+        Assert.Greater(Swing(0.4f), 3f);
+        Assert.AreEqual(1f, Swing(3f), 1e-4f);
+        double sum = 0.0;
+        for (int i = 0; i < 1000; i++) sum += Math.Pow(Truly.OneByOne(SurfHeard.Crash(i / 1000f - 0.3f), 0f), 2.0) / 1000.0;
+        Assert.AreEqual(1.0, sum, 0.25, "as loud in all as a steady roar");
+    }
+
+    [Test]
+    public void AThumpInALoopIsTakenDownToItsFellows()
+    {
+        var clip = Hiss(20f, 0.05f);
+        for (int i = 9 * Noise.Rate; i < 9 * Noise.Rate + Noise.Rate / 5; i++) clip[i] *= 6f;
+        var even = Truly.Evened(clip, 0.35f);
+        float Loud(float[] x, int second) => Noise.Rms(x.AsSpan(second * Noise.Rate, Noise.Rate / 5).ToArray());
+        Assert.Greater(Loud(clip, 9) / Loud(clip, 3), 5f);
+        Assert.Less(Loud(even, 9) / Loud(even, 3), 2f);
+    }
+
+    [Test]
     public void NothingIsTurnedDownForAVoice()
     {
         On();

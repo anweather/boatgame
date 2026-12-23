@@ -38,6 +38,7 @@ public static class Voices
     static Transform root;
     static int next, played;
     static Playing[] playing;
+    static (Vector3 at, float near, float far)[] places;
     static readonly Dictionary<Voice, (LoopAsleep sleep, AudioClip clip)> asleep = new();
     static readonly HashSet<AudioClip> endless = new();
 
@@ -46,6 +47,8 @@ public static class Voices
         if (pool != null && root != null) return;
         root = new GameObject("Sounds") { hideFlags = HideFlags.DontSave }.transform;
         pool = new AudioSource[40];
+        playing = new Playing[pool.Length];
+        places = new (Vector3 at, float near, float far)[pool.Length];
         for (int i = 0; i < pool.Length; i++)
         {
             var go = new GameObject("Sound: one-shot") { hideFlags = HideFlags.DontSave };
@@ -93,6 +96,7 @@ public static class Voices
             pitch *= NeverTwice.Jig(group, played++, 0);
             s = Gives(volume * (at.HasValue && Ear.HasValue ? Fall(near, far, (at.Value - Ear.Value).magnitude) : 1f));
             if (s == null) return;
+            places[System.Array.IndexOf(pool, s)] = (at ?? Vector3.zero, near, at.HasValue ? far : 0f);
         }
         for (int k = 0; k < pool.Length && s == null; k++)
         {
@@ -119,13 +123,12 @@ public static class Voices
             Unheard++;
             return null;
         }
-        playing ??= new Playing[pool.Length];
         for (int i = 0; i < pool.Length; i++)
         {
             var c = pool[i];
             if (!c.isPlaying) return c;
-            float off = c.spatialBlend > 0f && Ear.HasValue ? (c.transform.position - Ear.Value).magnitude : 0f;
-            playing[i] = new Playing { loud = c.volume * (c.spatialBlend > 0f ? Fall(c.minDistance, c.maxDistance, off) : 1f), gone = c.time, lasts = c.clip.length };
+            var from = places[i];
+            playing[i] = new Playing { loud = c.volume * (from.far > 0f && Ear.HasValue ? Fall(from.near, from.far, (from.at - Ear.Value).magnitude) : 1f), gone = c.time, lasts = c.clip.length };
         }
         int gives = WhichPlays.GivesWay(playing, pool.Length, asks);
         GaveWay++;

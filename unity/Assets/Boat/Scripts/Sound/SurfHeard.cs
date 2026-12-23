@@ -22,7 +22,7 @@ public static class SurfHeard
 
     public static float FullWithin => NewSounds.Ears ? Truly.SurfNear : Near;
 
-    public static float Volume(float crash, float h0) => NewSounds.Ears ? Truly.Volume("surf", Truly.Surf(h0)) : WorldRecipes.SurfLevel * Heard(crash);
+    public static float Volume(float crash, float h0) => NewSounds.Ears ? Truly.Volume("surf", Truly.Surf(h0)) * Truly.OneByOne(crash, h0) : WorldRecipes.SurfLevel * Heard(crash);
 
     public static float Heard(float crash) => NewSounds.Recorded ? Steady : Loud(crash);
 
