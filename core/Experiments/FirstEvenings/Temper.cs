@@ -50,7 +50,7 @@ public sealed class EveningRules
     public AskPace pace = AskPace.Default;
     public ShipPrice price = ShipPrice.Default;
     public PaceSettings weather = PaceSettings.Default;
-    public bool stormsStopTheHurry, homeLane, canoeKitKept, oneSomewhereNew, withinReach;
+    public bool homeLane, canoeKitKept, oneSomewhereNew, withinReach;
     public float landShare = 1f, choreShare = 1f;
     public string[] notOffered = System.Array.Empty<string>();
     public int daysApart, reserveMilli = Economy.ReserveMilli;
@@ -65,7 +65,6 @@ public sealed class EveningRules
     public static readonly EveningRules[] Mends =
     {
         AsBuilt,
-        new() { name = "a storm's signs stop the hurry", stormsStopTheHurry = true },
         new() { name = "a trade ship from the city calls at the village", homeLane = true },
         new() { name = "the village keeps the first canoe's timber and resin", canoeKitKept = true },
         new() { name = "both: the trade ship and the timber kept", homeLane = true, canoeKitKept = true },
@@ -78,6 +77,6 @@ public sealed class EveningRules
         new() { name = "the first ask leads somewhere new in reach", oneSomewhereNew = true },
         new() { name = "one ask near by, not three", pace = new AskPace { nearAsks = 1 } },
         new() { name = "jobs on the asker's own shore pay half", choreShare = 0.5f },
-        new() { name = "the three mends: the storm's stop, the trade ship and timber, the board", pace = LongerRace, stormsStopTheHurry = true, homeLane = true, canoeKitKept = true, notOffered = NoRuleYet, withinReach = true, daysApart = 3 },
+        new() { name = "the mends together: the trade ship and timber, the board", pace = LongerRace, homeLane = true, canoeKitKept = true, notOffered = NoRuleYet, withinReach = true, daysApart = 3 },
     };
 }

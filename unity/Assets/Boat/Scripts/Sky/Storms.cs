@@ -63,9 +63,9 @@ public static class Storms
 
     const float HighLead = 0.8f, MidLead = 0.55f, TowersLead = 0.35f;
 
-    static readonly Overhead overhead = new();
+    const string Listed = "storms";
 
-    public static WeatherKind Weather => overhead;
+    public static WeatherKind Weather => WeatherKinds.Named(Listed);
 
     public static double Period(PaceSettings pace) => pace[StormDays] * pace.DaySeconds;
 
@@ -81,7 +81,7 @@ public static class Storms
             new("towers", TowersLead, WeatherAhead.TowersAt, false, true),
         };
 
-        public override string Name => "storms";
+        public override string Name => Listed;
 
         public override int Order => 10;
 
