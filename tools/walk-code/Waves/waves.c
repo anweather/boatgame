@@ -9,7 +9,7 @@ __attribute__((import_module("sure"), import_name("sin"))) double sure_sin(doubl
 __attribute__((import_module("sure"), import_name("cos"))) double sure_cos(double);
 
 enum { Most = 256, Places = 1024 };
-float waves[10][Most], places[2][Places + 4], out[4][Places + 4];
+float waves[10][Most], places[3][Places + 4], out[4][Places + 4];
 
 __attribute__((export_name("waves"))) float *waves_at(void) { return waves[0]; }
 __attribute__((export_name("places"))) float *places_at(void) { return places[0]; }
@@ -56,7 +56,7 @@ static inline void lay(float *to, f4 v) { *(f4 *)to = v; }
 __attribute__((export_name("sample"))) int sample(int count, int n, float level, int drifts) {
   const float *k = waves[0], *dirX = waves[1], *dirZ = waves[2], *sideX = waves[3], *sideZ = waves[4], *up = waves[5], *flowX = waves[6], *flowZ = waves[7], *down = waves[8], *phase = waves[9];
   for (int from = 0; from < n; from += 4) {
-    f4 px = four(places[0] + from), pz = four(places[1] + from), x0 = px, z0 = pz;
+    f4 px = four(places[0] + from), pz = four(places[1] + from), rough = four(places[2] + from), x0 = px, z0 = pz;
     for (int step = 0; step < 4; step++) {
       f4 sx = { 0 }, sz = { 0 };
       for (int i = 0; i < count; i++) {
@@ -64,8 +64,8 @@ __attribute__((export_name("sample"))) int sample(int count, int n, float level,
         sx += sideX[i] * c;
         sz += sideZ[i] * c;
       }
-      x0 = px - sx;
-      z0 = pz - sz;
+      x0 = px - sx * rough;
+      z0 = pz - sz * rough;
     }
     f4 high = { 0 }, vx = { 0 }, vy = { 0 }, vz = { 0 };
     for (int i = 0; i < count; i++) {
@@ -79,15 +79,15 @@ __attribute__((export_name("sample"))) int sample(int count, int n, float level,
     if (drifts) {
       vx = vz = (f4){ 0 };
       for (int i = 0; i < count; i++) {
-        f4 at = k[i] * (dirX[i] * px + dirZ[i] * pz) - phase[i], s = sines(at) + 0.5f * up[i] * k[i];
+        f4 at = k[i] * (dirX[i] * px + dirZ[i] * pz) - phase[i], s = sines(at) + 0.5f * (up[i] * rough) * k[i];
         vx += flowX[i] * s;
         vz += flowZ[i] * s;
       }
     }
-    lay(out[0] + from, level + high);
-    lay(out[1] + from, vx);
-    lay(out[2] + from, vy);
-    lay(out[3] + from, vz);
+    lay(out[0] + from, level + high * rough);
+    lay(out[1] + from, vx * rough);
+    lay(out[2] + from, vy * rough);
+    lay(out[3] + from, vz * rough);
   }
   return n;
 }

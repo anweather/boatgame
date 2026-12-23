@@ -40,7 +40,7 @@ const $seen = (s, i) => (i >= 0 && i < s.length ? s.a[s.from + i] : $throw('Inde
 const $wavesMade = await (async () => {
   try {
     const { instance } = await WebAssembly.instantiate(Uint8Array.from(atob($wavesCode), (c) => c.charCodeAt(0)), { sure: { sin: Math.sin, cos: Math.cos } }), e = instance.exports, m = e.memory.buffer;
-    return { sample: e.sample, breaking: e.breaking, waves: new Float32Array(m, e.waves(), 2560), places: new Float32Array(m, e.places(), 2056), out: new Float32Array(m, e.out(), 4112) };
+    return { sample: e.sample, breaking: e.breaking, waves: new Float32Array(m, e.waves(), 2560), places: new Float32Array(m, e.places(), 3084).fill(1, 2056), out: new Float32Array(m, e.out(), 4112) };
   } catch {
     return null;
   }
@@ -145,10 +145,20 @@ const $sampleSideBySide = (() => {
 })();
 
 const $sampleOne = (sea, xz, iterations, rough, Vector) => {
-  if (!$wavesMade || iterations !== 4 || rough !== 1) return;
-  const v = new Vector(), high = [0], done = { v: false };
+  if (!$wavesMade || iterations !== 4 || sea.drifts) return;
+  const v = new Vector(), high = [0], done = { v: false }, shares = $wavesMade.places.subarray(2056, 2060).fill(rough);
   $sampleSideBySide(sea, [{ x: xz.x, z: xz.y }], 1, high, [v], 0, done, true);
+  shares.fill(1);
   return done.v ? [high[0], v] : undefined;
+};
+const $sheltered = (sea, places, n, height, velocity) => {
+  if (!$wavesMade || n > 1024 || sea.waves.drifts) return;
+  const { waves } = sea, at = { x: 0, y: 0 }, rough = $wavesMade.places.subarray(2056), done = { v: false };
+  for (let p = 0; p < n; p++) (at.x = places[p].x), (at.y = places[p].z), (rough[p] = sea.shelter(at));
+  for (let p = n; p & 3; p++) rough[p] = rough[n - 1];
+  $sampleSideBySide(waves, places, n, height, velocity, sea.level, done, true);
+  rough.fill(1, 0, n + 4);
+  return done.v ? null : undefined;
 };
 const $breakingMany = (sea, at, n, into, foldAt) => {
   if (!$wavesMade || !sea.Breaks || n > 1024) return;
