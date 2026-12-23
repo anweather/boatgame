@@ -51,6 +51,10 @@ public sealed class MadePlace
     public Func<float, float> swell;
     public Func<Vector2, float> shut;
     public Func<float, IReadOnlyList<Vector3>, PlaceMoment> alive;
+    public Func<string, bool> meets = _ => true;
+    public float tall = float.PositiveInfinity, doorLamps;
+    public Action<PlacePerson, PersonSkins, float> body = (p, into, step) => PersonBody.Drawn(p, into, step);
+    public Vector2? quay;
 
     readonly Lazy<SettlementPlan> plan;
     readonly Lazy<ITestGround> ground;
@@ -71,7 +75,7 @@ public sealed class MadePlace
 
 public static class PlaceList
 {
-    static MadePlace Village(string key, Func<SettlementPlan> plan, Func<ITestGround> bare) => new(key, plan, () => VillageGround.Make(bare(), () => TestGroundVillages.Plan(key), key));
+    static MadePlace Village(string key, Func<SettlementPlan> plan, Func<ITestGround> bare) => new(key, plan, () => VillageGround.Make(bare(), () => TestGroundVillages.Plan(key), key)) { doorLamps = 0.16f };
 
     public static readonly MadePlace[] All = new[]
     {

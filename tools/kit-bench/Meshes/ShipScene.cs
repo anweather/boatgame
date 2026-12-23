@@ -273,8 +273,8 @@ public sealed class ShipScene : IScene
 
     void Peopled()
     {
-        var made = new Skins();
-        foreach (var p in people) Body.Drawn(p, made);
+        var made = new PersonSkins();
+        foreach (var p in people) PersonBody.Drawn(p, made);
         foreach (var (look, k) in made.all) Skin(look, "", k.colour, 0.15f, true).Laid(k.vertices, k.normals, k.triangles);
     }
 

@@ -1,4 +1,4 @@
-// The islands' world (R30): the context that owns what the islands' plan once kept in statics. It holds the source of islands and whether it stands alone, the focus (where the eye is and on which seed), the counters of changes and of islands being made, the generation options (rocks and plants hidden), the inland plants' stands raised in play, the valley isle's ground when it is handed in (I22), the near isle's (#1571) and the caps' isle's (-cap-town), and the kept home, wreck, forest, valley, near and caps' islands of each seed, at most SeedsKept seeds, the oldest let go first and all of them by Forget. IslandPlan's statics read and write the current world (IslandWorld.Current); a test or a tool may make its own world and ask it alone, or Use one in place of the current. A world's kept islands are its own: MakeHome, MakeWreck, MakeForest, MakeValley, MakeNearIsle and MakeCapsIsle hand a caller fresh ones to change. The valley isle's place and the near isle's are kept clear whether or not their ground is handed in, so the other islands are the same either way.
+// The islands' world (R30): the context that owns what the islands' plan once kept in statics. It holds the source of islands and whether it stands alone, the focus (where the eye is and on which seed), the counters of changes and of islands being made, the generation options (rocks and plants hidden), the inland plants' stands raised in play, the valley isle's ground when it is handed in (I22), the near isle's (#1571) and the caps' isle's (-cap-town) and the isle of whichever town is asked for (StandTown, -town), and the kept home, wreck, forest, valley, near, caps' and town's islands of each seed, at most SeedsKept seeds, the oldest let go first and all of them by Forget. IslandPlan's statics read and write the current world (IslandWorld.Current); a test or a tool may make its own world and ask it alone, or Use one in place of the current. A world's kept islands are its own: MakeHome, MakeWreck, MakeForest, MakeValley, MakeNearIsle and MakeCapsIsle hand a caller fresh ones to change. The valley isle's place and the near isle's are kept clear whether or not their ground is handed in, so the other islands are the same either way.
 using System.Collections.Generic;
 using System.Threading;
 using UnityEngine;
@@ -40,7 +40,7 @@ public sealed class IslandWorld
 
     sealed class KeptSeed
     {
-        public IslandPlan home, wreck, forest, valley, nearIsle, capsIsle;
+        public IslandPlan home, wreck, forest, valley, nearIsle, capsIsle, townIsle;
     }
 
     readonly object keptLock = new();
@@ -201,6 +201,28 @@ public sealed class IslandWorld
         }
     }
 
+    sealed class TownStood
+    {
+        public TownSpot spot;
+        public IMadeGround ground;
+    }
+
+    TownStood town;
+
+    public void StandTown(TownSpot spot, IMadeGround ground) => Volatile.Write(ref town, ground == null ? null : new TownStood { spot = spot, ground = ground });
+
+    public IslandPlan TownIsle(int worldSeed)
+    {
+        var stood = Volatile.Read(ref town);
+        if (stood == null) return null;
+        lock (keptLock)
+        {
+            var k = KeptFor(worldSeed);
+            if (k.townIsle?.made != stood.ground) k.townIsle = IslandPlan.MakeTownIsle(stood.spot, worldSeed, stood.ground);
+            return k.townIsle;
+        }
+    }
+
     public IslandPlan CapsIsle(int worldSeed)
     {
         var ground = CapsIsleGround;
@@ -220,6 +242,7 @@ public sealed class IslandWorld
         avoid.Add(new Vector3(IslandPlan.ValleyCentre.x, IslandPlan.ValleyCentre.y, IslandPlan.ValleyReach));
         avoid.Add(new Vector3(IslandPlan.NearIsleCentre.x, IslandPlan.NearIsleCentre.y, IslandPlan.NearIsleReach));
         if (CapsIsleGround != null) avoid.Add(new Vector3(IslandPlan.CapsIsleCentre.x, IslandPlan.CapsIsleCentre.y, IslandPlan.CapsIsleHalf));
+        if (Volatile.Read(ref town) is { } stood) avoid.Add(new Vector3(stood.spot.centre.x, stood.spot.centre.y, stood.spot.Half));
         return avoid;
     }
 
@@ -297,6 +320,13 @@ public sealed class IslandWorld
         if (valley != null) AddNear(valley, xz, range, into);
         var nearIsle = NearIsle(worldSeed);
         if (nearIsle != null) AddNear(nearIsle, xz, range, into);
+        var townIsle = TownIsle(worldSeed);
+        if (townIsle != null)
+        {
+            var spot = Volatile.Read(ref town).spot;
+            into.RemoveAll(spot.Crowded);
+            AddNear(townIsle, xz, range, into);
+        }
         var capsIsle = CapsIsle(worldSeed);
         if (capsIsle == null) return;
         into.RemoveAll(IslandPlan.CrowdsCapsIsle);

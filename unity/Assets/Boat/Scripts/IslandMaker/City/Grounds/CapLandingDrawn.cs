@@ -18,8 +18,21 @@ public static class CapLandingDrawn
 
     public static readonly MadePlace[] Places =
     {
-        new(CapLanding.Key, () => CapLanding.Settlement(Plan), Drawn, new PlaceKit(CapLandingKit.Kinds, CapLandingKit.Make, CapLandingKit.Said, CapLandingKit.Features)) { people = () => Town.homes.Sum(h => h.works.Length + h.children), folk = hour => Town.Folk(hour, TestGroundVillages.Plan(CapLanding.Key)), glows = new PlaceGlow[] { new(CapGrowth.Lantern, 0.5f), new(CapGrowth.Moss, 0.36f, 0.55f), new(CityLooks.Ember, 0.1f, burns: true) } },
+        new(CapLanding.Key, () => CapLanding.Settlement(Plan), Drawn, new PlaceKit(CapLandingKit.Kinds, CapLandingKit.Make, CapLandingKit.Said, CapLandingKit.Features)) { people = () => Town.homes.Sum(h => h.works.Length + h.children), folk = hour => Town.Folk(hour, TestGroundVillages.Plan(CapLanding.Key)), glows = new PlaceGlow[] { new(CapGrowth.Lantern, 0.5f), new(CapGrowth.Moss, 0.36f, 0.55f), new(CityLooks.Ember, 0.1f, burns: true) }, meets = look => !look.StartsWith(CapGrowth.Moss), tall = 14.5f, body = Bodied },
     };
+
+    static void Bodied(PlacePerson p, PersonSkins into, float step)
+    {
+        var turn = Quaternion.Euler(0f, p.turn, 0f);
+        foreach (var g in CapPerson.Of(CapFolk.Of(p), step).grown)
+        {
+            var s = into.Of(g.look, CapPerson.Colours[g.look]);
+            int first = s.vertices.Count;
+            foreach (var v in g.vertices) s.vertices.Add(p.at + turn * v);
+            foreach (var n in g.normals) s.normals.Add(turn * n);
+            foreach (int t in g.triangles) s.triangles.Add(first + t);
+        }
+    }
 
     public static ITestGround Drawn() => new WorkedGround(CapLanding.Key, new CapLandingGround(Trodden, Greened), _ => Array.Empty<EarthPad>(), null, (_, h) => QuarterPieces.Village(TestGroundVillages.Plan(CapLanding.Key), h, CapLanding.Key), null, null, null, _ => Floors(), null, null);
 

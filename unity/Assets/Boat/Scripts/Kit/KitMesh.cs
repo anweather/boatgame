@@ -106,7 +106,7 @@ public sealed class KitMesh
         m.finePart = laying.finePart;
         m.apartPart = laying.apartPart;
         m.plain = laying.plain;
-        m.leavesWithin = laying.plain;
+        m.leavesWithin = laying.plain && !laying.within;
         m.least = laying.least;
         return m;
     }
@@ -722,10 +722,11 @@ public sealed class KitLevel
 {
     public readonly float cells, fineCells, least;
     public readonly string finePart, apartPart;
-    public readonly bool plain;
+    public readonly bool plain, within;
 
-    public KitLevel(float cells, float fineCells, string finePart, string apartPart, bool plain, float least = KitMesh.PlainLeast)
+    public KitLevel(float cells, float fineCells, string finePart, string apartPart, bool plain, float least = KitMesh.PlainLeast, bool within = false)
     {
+        this.within = within;
         this.apartPart = apartPart;
         this.cells = cells;
         this.fineCells = fineCells;
