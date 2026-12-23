@@ -27,6 +27,18 @@ public static class Program
         return r;
     }
 
+    static WayRules Both(string name, Action<WayRules> change) => Game(name, r =>
+    {
+        r.tales = r.halfWay = true;
+        change(r);
+    });
+
+    static void Brings(WayRules r)
+    {
+        r.bringsWorth = 5;
+        r.bringsStanding = 1;
+    }
+
     static readonly WayRules[] Rules =
     {
         Game("as it is"),
@@ -37,7 +49,37 @@ public static class Program
         Game("not told, but goes to the nearest shore it sees", r => r.curious = true),
         Game("both, and every five jobs raise the village's next work", r => { r.tales = r.halfWay = true; r.jobsAWork = 5; }),
         Game("both, and the greedy crews heed it too", r => r.tales = r.halfWay = r.greedyHeeds = true),
+        Both("what they bring counts", Brings),
+        Both("that, and half the worth of pay left behind is cut on a tally", r => { Brings(r); r.tallyMilli = 500; }),
+        Both("the village gives", r => r.gift = true),
+        Both("the wright trusts them", r => r.trust = true),
+        Both("the village gives, and the wright trusts them", r => r.gift = r.trust = true),
+        Both("all three", r => { Brings(r); r.gift = r.trust = true; }),
+        Both("no rule, but a crew that can pay for the next piece goes back", r => r.backForThePiece = true),
+        Both("what they bring counts, and the village gives", r => { Brings(r); r.gift = true; }),
+        Both("what they bring counts, and the wright trusts them", r => { Brings(r); r.trust = true; }),
     };
+
+    static WayRules Spelt(string spec) => Both(spec, r =>
+    {
+        foreach (var part in spec.Split('_'))
+        {
+            var (name, value) = (part.TrimEnd("0123456789".ToCharArray()), int.Parse(part.TrimStart("abcdefghijklmnopqrstuvwxyz".ToCharArray()), CultureInfo.InvariantCulture));
+            if (name == "worth") r.bringsWorth = value;
+            else if (name == "standing") r.bringsStanding = value;
+            else if (name == "tally") r.tallyMilli = value;
+            else if (name == "tallymost") r.tallyMost = value;
+            else if (name == "gift") (r.gift, r.giftEach) = (true, value);
+            else if (name == "heard") r.heardKm = value;
+            else if (name == "first") r.giftFirst = value;
+            else if (name == "next") r.giftNext = value;
+            else if (name == "most") r.giftMost = value;
+            else if (name == "trust") (r.trust, r.trustDays) = (true, value);
+            else throw new ArgumentException(part);
+        }
+    });
+
+    static WayRules RuleOf(string rule) => int.TryParse(rule, out int n) ? Rules[n] : Spelt(rule);
 
     public static int Main(string[] args)
     {
@@ -48,7 +90,7 @@ public static class Program
         EveningWeather.Cell = 1000f;
         EveningWeather.Every = 240.0;
         int Arg(int k, int otherwise) => args.Length > k ? int.Parse(args[k], CultureInfo.InvariantCulture) : otherwise;
-        int[] RulesFrom(int k) => args.Length > k ? args[k].Split(',').Select(n => int.Parse(n, CultureInfo.InvariantCulture)).ToArray() : Enumerable.Range(0, Rules.Length).ToArray();
+        string[] RulesFrom(int k) => args.Length > k ? args[k].Split(',') : Enumerable.Range(0, Rules.Length).Select(n => $"{n}").ToArray();
         switch (args[0])
         {
             case "worlds":
@@ -61,14 +103,14 @@ public static class Program
                 Console.WriteLine(Made.Table(Enumerable.Range(Arg(1, 1), Arg(2, 20) - Arg(1, 1) + 1)));
                 break;
             case "kept":
-                Console.WriteLine(Table(RulesFrom(4).Select(r => (Rules[r].name, Kept(args[1], Arg(2, 1), Arg(3, 20), r))).ToList()));
+                Console.WriteLine(Table(RulesFrom(4).Select(r => (RuleOf(r).name, Kept(args[1], Arg(2, 1), Arg(3, 20), r))).ToList()));
                 break;
             case "dull":
-                foreach (var (w, n) in Judged.Later(Kept(args[1], Arg(2, 1), Arg(3, 20), Arg(4, 0))))
+                foreach (var (w, n) in Judged.Later(Kept(args[1], Arg(2, 1), Arg(3, 20), $"{Arg(4, 0)}")))
                     if (!Judged.Worth(w, n)) Console.WriteLine($"{w.seed} {w.crew} {w.players} evening {n + 1}{(Judged.BeforeTheShip(w, n) ? "" : " (ship)")}: {Judged.Why(w, n)}, {Judged.Moments(w, n).Count} moments, {Judged.LongestWithout(w, n):0} min without, idle {Judged.Idle(w, n):0}, unseen {w.cuts[n - 1].unseen}: {string.Join("; ", w.NewIn(n).Select(s => $"{s.kind} {s.what}"))}");
                 break;
             case "evening":
-                var one = Kept(args[1], Arg(2, 1), Arg(2, 1), Arg(3, 0)).First(w => w.crew == args[4] && w.players == Arg(5, 2));
+                var one = Kept(args[1], Arg(2, 1), Arg(2, 1), args[3]).First(w => w.crew == args[4] && w.players == Arg(5, 2));
                 int from = (Arg(6, 2) - 1) * (int)Evening.Length;
                 foreach (var (played, _, text) in one.log)
                     if (played >= from && played < from + Evening.Length) Console.WriteLine($"{(int)(played - from) / 3600}:{(int)(played - from) / 60 % 60:00} {text}");
@@ -77,27 +119,27 @@ public static class Program
         return 0;
     }
 
-    static string FileOf(string folder, int seed, int rule) => Path.Combine(folder, $"{seed}-{rule}.json");
+    static string FileOf(string folder, int seed, string rule) => Path.Combine(folder, $"{seed}-{rule}.json");
 
-    static void Keep(string folder, int from, int to, int every, int[] rules)
+    static void Keep(string folder, int from, int to, int every, string[] rules)
     {
         Directory.CreateDirectory(folder);
         for (int seed = from; seed <= to; seed += every)
         {
             if (EveningWorld.Of(seed).city < 0) continue;
             var weather = new EveningWeather(seed, Weather);
-            foreach (int r in rules)
+            foreach (string r in rules)
             {
                 var file = FileOf(folder, seed, r);
                 if (File.Exists(file)) continue;
-                var told = Temper.All.SelectMany(t => new[] { 2, 1 }.Select(n => new EveningCrew(EveningWorld.Of(seed), weather, t, n, Rules[r].rules).PlayToTheShip(Rules[r]))).ToArray();
+                var told = Temper.All.SelectMany(t => new[] { 2, 1 }.Select(n => new EveningCrew(EveningWorld.Of(seed), weather, t, n, RuleOf(r).rules).PlayToTheShip(RuleOf(r)))).ToArray();
                 File.WriteAllText(file + ".part", JsonSerializer.Serialize(told, Written));
                 File.Move(file + ".part", file, true);
             }
         }
     }
 
-    static List<WayTold> Kept(string folder, int from, int to, int rule) => Enumerable.Range(from, to - from + 1).Select(seed => FileOf(folder, seed, rule)).Where(File.Exists).SelectMany(f => JsonSerializer.Deserialize<WayTold[]>(File.ReadAllText(f), Written)).ToList();
+    static List<WayTold> Kept(string folder, int from, int to, string rule) => Enumerable.Range(from, to - from + 1).Select(seed => FileOf(folder, seed, rule)).Where(File.Exists).SelectMany(f => JsonSerializer.Deserialize<WayTold[]>(File.ReadAllText(f), Written)).ToList();
 
     static string Share<T>(IEnumerable<T> all, Func<T, bool> of) => $"{100.0 * all.Count(of) / Math.Max(1, all.Count()):0}%";
 
