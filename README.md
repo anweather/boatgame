@@ -26,30 +26,39 @@ One woman's mouth says the same line each time, so what differs is the place's m
 
 ## Three of home, each met with a raised hand
 
-Each has their own mouth. The words are what the player spoken to reads; a second player hears only this. Half way, a hand is held out and the way is asked.
+Each has their own mouth. The words are what the player spoken to reads; a second player hears only this. After two lines a hand is held out toward the
+dock and the way is asked; then the hand is lowered.
 
-**Nel, who grows taro** (`home-nel.mp3`)
+**Nel, who grows taro, with the wind rising** (`home-nel.mp3`)
 
 - You are up.
 - Wind is coming. Bring the canoes up.
 - In the growers' hut.
-- Toward the fire by the garden path to the fire, then away from the fire by the hill path to the shrine. Look right.
+- Along by the fire to the dock. Look left.
 - Mind the reef.
-- (a lift of the chin)
 
-**Neth, an old man** (`home-neth.mp3`)
+**Neth, an old man, with fog about** (`home-neth.mp3`)
 
 - You are up.
+- Fog. Wait for it to lift.
 - In the old folk's hut.
-- Toward the fire by the garden path to the fire, then away from the fire by the hill path to the shrine. It is on your right.
+- Toward the fire by the path to the dock. It is on your left.
 - Go well.
-- (a lift of the chin)
 
 **Pogok, a girl** (`home-pogok.mp3`)
 
 - Sit, if you like.
 - In the growers' hut.
-- Toward the fire by the garden path to the fire, then away from the fire by the hill path to the shrine. It is on your right.
+- Along by the fire to the dock. It is on your left.
 - Mind the reef.
-- (a lift of the chin)
 
+## The words in the air
+
+Drawn by the picture bench from the game's own people, village and light, by the rules the game lays the words out with; the letters themselves were
+put in after, so nothing stands in front of them here as it would in the game. Each is what one player would see at that distance; anybody else sees no words.
+
+| | |
+|---|---|
+| `day.jpg` | Kas by the trees, 4.6 m off, by day, the longest kind of line: the way to the shrine |
+| `dusk.jpg` | Sukir at the fire, 2.6 m off, at dusk: wind is rising |
+| `rain.jpg` | Viri at the stall, 3.2 m off, in the grey after rain |
