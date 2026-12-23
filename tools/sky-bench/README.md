@@ -58,6 +58,11 @@ node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/
   a camera the cloud pass does not run for, step 0.35: grainy); `--set _Name=a,b,c` sets any global, after everything
   else (how a look is tried); `--inputs <folder>` reads a dump instead of making the inputs. Beside the PNG, a `.json`
   says the view, the weather at the eye, the seconds and every global left at zero.
+- `--weather humidity=0.3,overcast=0,cirrus=0.15` holds the weather by hand as a views file does (`WeatherHere.ForcedAt`,
+  with `Inputs/Perlin.cs` in place of Unity's own noise, not checked against a running game); `--fluff 1` draws as with
+  `-cloud-fluff` (its ceilings and its slower blend too); `--shaders <folder>` draws another copy of the Sky shaders'
+  folder (kept as `Sky/Shaders` beside `Air/Shaders`), `--build <folder>` keeps two drawings at once apart.
+- The views' place `home:<out>,<up>`: `skyinputs.dll home <out>` prints its x and z (seed 1, 2,500 m: 2469.2, 691.1).
 - `compare`: the golden views' own sums (`tools/check/golden.py`, CIE76 by region, the horizon from `--horizon`, a
   share of the picture from the top) of ours beside a kept picture, and the three-up picture `<name>-compare.jpg`.
 - The golden views' place `sea:<out>,<up>`: `dotnet tools/sky-bench/build/skyinputs/skyinputs.dll sea <out>` prints its x,
