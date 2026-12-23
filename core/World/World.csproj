@@ -46,6 +46,7 @@
     <Compile Include="$(Game)World/SmallLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/CommandLine.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/AllLooks.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)World/AirLooks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/AllNew.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/FrameShare.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/NewSounds.cs" Link="Game/%(Filename)%(Extension)" />

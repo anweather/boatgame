@@ -18,7 +18,7 @@ Shader "Boat/Reef"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_fragment _ REEF_IN_LIFE
+            #pragma multi_compile _ AIR_LOOKS
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
@@ -87,7 +87,7 @@ Shader "Boat/Reef"
 
             static const float SkinSeenFrom = 9.0, SkinSeenGone = 3.0, SkinDeep = 0.011, HolesMany = 0.3, FoldedSkin = 6.5, SkinBlurs = 30.0, BakedShade = 3.0, UndersideFrom = 0.05, UndersideWhole = -0.6;
 
-            #if defined(REEF_IN_LIFE)
+            #if defined(AIR_LOOKS)
             float Knobs(float3 p)
             {
                 float3 corner = floor(p - 0.5);
@@ -127,7 +127,7 @@ Shader "Boat/Reef"
                 [branch] if (under && _UnderClear.x > 0.0)
                 {
                     under = UnderHere(p);
-                    #if defined(REEF_IN_LIFE)
+                    #if defined(AIR_LOOKS)
                     float3 dx = ddx(p), dy = ddy(p);
                     float pixel = length(dx) + length(dy), skin = _ReefAsInLife * (1.0 - input.sways.x) * smoothstep(SkinSeenFrom, SkinSeenGone, length(p - _WorldSpaceCameraPos)) * saturate(1.6 - pixel * SkinBlurs);
                     [branch] if (under)

@@ -1,4 +1,5 @@
 // The sea bench's stand-ins near the eye: the raft (boxes at her size, laid on the sea) and the home island's ground, lit by the sky and the sun or moon alone; and what the raft, an oar and a swimmer take up of the water seen from above (Wake.shader's Body pass, whose meshes are the running game's), stepped back along the raft's way.
+#define AIR_LOOKS
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "../../unity/Assets/Boat/Scripts/Air/Shaders/Air.hlsl"

@@ -3,7 +3,11 @@
 #ifndef BOAT_UNDER_CLEAR
 #define BOAT_UNDER_CLEAR
 
+#if defined(AIR_LOOKS)
 float4 _UnderClear;
+#else
+static const float4 _UnderClear = 0.0;
+#endif
 float4 _UnderBed;
 float4 _UnderLine;
 float4 _UnderLineBend;

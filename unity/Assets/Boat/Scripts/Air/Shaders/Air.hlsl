@@ -4,7 +4,11 @@
 
 float4 _Air;
 float4 _WorldShape;
+#if defined(AIR_LOOKS)
 float4 _AirAloft;
+#else
+static const float4 _AirAloft = 0.0;
+#endif
 
 static const int FarHazeWays = 256;
 float4 _FarHaze[FarHazeWays];

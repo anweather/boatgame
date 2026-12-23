@@ -46,6 +46,9 @@ Shader "Boat/Sea"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #define SEA_LEE_COMPILED
+            #if defined(SEA_ALL)
+            #define AIR_LOOKS
+            #endif
             #include "SeaWaves.hlsl"
             #include "SeaRingWaves.hlsl"
             #include "../../Air/Shaders/CloudShadow.hlsl"
