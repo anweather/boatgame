@@ -81,7 +81,7 @@ public sealed class BoatGear
 
     static Material Kit(KitLook look, Material otherwise) => BuildingKit.Of(look) is { } m ? m : otherwise;
 
-    float HandleSize => Mathf.Clamp(Design.length / 6f, 0.7f, 1.6f);
+    float HandleSize => Grips.HandleSize(Design.length);
 
     public (Vector3 a, Vector3 b, float worked) GripLine(Handle h, bool atRest = false)
     {
@@ -95,7 +95,7 @@ public sealed class BoatGear
                 return (spoke, spoke, 0f);
             }
             case Grip.Tiller:
-                return (tillerVisual != null ? tillerVisual.TransformPoint(new Vector3(0f, 0f, 0.4f * HandleSize)) : at, at, 0f);
+                return (tillerVisual != null ? tillerVisual.TransformPoint(new Vector3(0f, 0f, Grips.AlongTheTiller * HandleSize)) : at, at, 0f);
             case Grip.Oar:
             {
                 var oar = h.transform.parent;

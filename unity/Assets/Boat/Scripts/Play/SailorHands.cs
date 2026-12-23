@@ -199,7 +199,8 @@ public partial class Sailor
         float half = SailorSums.AboardWidth(HullShape.HalfWidth(d, SailorSums.AlongAboard(feet.z, d.length)), d.awash);
         feet.z = SailorSums.AlongAboard(feet.z, d.length);
         feet.x = AboardSums.Across(feet.x, half);
-        feet = boat.Rig.AwayFromMast(boat.Look.AwayFromCrossBeams(feet, AboardSums.RoomFromBeams(Rest.Seated(Pose), CrossBeamRoomSeated, CrossBeamRoom), AboardSums.GripsAt(gripsAt, grips)), MastRoom);
+        float room = AboardSums.RoomFromBeams(Rest.Seated(Pose), CrossBeamRoomSeated, CrossBeamRoom), faces = boat.transform.InverseTransformDirection(body * Vector3.forward).z;
+        feet = boat.Rig.AwayFromMast(boat.Look.AwayFromCrossBeams(feet, RobotBody.RoomFromABeam(robot, room, faces), RobotBody.RoomFromABeam(robot, room, -faces), AboardSums.GripsAt(gripsAt, grips)), MastRoom);
     }
 
     public const float MastRoom = 0.5f, CrossBeamRoom = 0.3f, CrossBeamRoomSeated = 0.5f;

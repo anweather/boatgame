@@ -7,14 +7,16 @@ public static class RaftCrossBeams
 
     public static float Middle(int i, float length) => length * (i == 0 ? -At : At);
 
-    public static Vector3 Away(Vector3 local, float room, float toward, float log, float beam, float length)
+    public static Vector3 Away(Vector3 local, float room, float toward, float log, float beam, float length) => Away(local, room, room, toward, log, beam, length);
+
+    public static Vector3 Away(Vector3 local, float roomAft, float roomForward, float toward, float log, float beam, float length)
     {
-        if (log <= 0f || Mathf.Abs(local.x) > beam * 0.52f + room) return local;
-        float r = log * 0.25f + room;
+        if (log <= 0f || Mathf.Abs(local.x) > beam * 0.52f + Mathf.Max(roomAft, roomForward)) return local;
+        float aft = log * 0.25f + roomAft, forward = log * 0.25f + roomForward;
         for (int i = 0; i < 2; i++)
         {
             float middle = Middle(i, length), dz = local.z - middle;
-            if (Mathf.Abs(dz) < r) local.z = middle + ((float.IsNaN(toward) ? dz : toward - middle) < 0f ? -r : r);
+            if (dz > -aft && dz < forward) local.z = middle + ((float.IsNaN(toward) ? dz : toward - middle) < 0f ? -aft : forward);
         }
         return local;
     }

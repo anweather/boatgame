@@ -7,6 +7,10 @@ public static class Grips
 
     public const float CarryBelow = 0.3f, CarryAhead = 0.32f, CarryOver = 0.12f, BailDip = 0.2f;
 
+    public const float AlongTheTiller = 0.4f;
+
+    public static float HandleSize(float length) => Mathf.Clamp(length / 6f, 0.7f, 1.6f);
+
     public const float Reach = 0.6f, Stroke = 0.45f, MostLean = 0.45f, LeanReach = 0.6f, Sway = 1f;
 
     public static float Lean(float shoulderHigh, float handHigh, float reach) => Mathf.Clamp(shoulderHigh - handHigh - reach * LeanReach, 0f, MostLean);
@@ -36,6 +40,8 @@ public static class Grips
         if (l < 1e-8f) return a;
         return a + ab * Mathf.Clamp01(Vector3.Dot(to - a, ab) / l);
     }
+
+    public static Vector3 Runs(Vector3 a, Vector3 b, Vector3 hangs) => (b - a).sqrMagnitude < 1e-6f ? hangs : (b - a).normalized;
 
     public static float Hauled(float worked) => (0.5f - Mathf.Repeat(worked / Stroke, 1f)) * Stroke;
 
