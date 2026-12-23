@@ -47,4 +47,5 @@ worn and fine tints, `CityLook.Bone`, `WornTint`, `FineTint`, filled by its city
   leaves nothing wet, which is the same for every part the wreck and the carried things have (R41 hashed every mesh before
   and after). The kit draws a look by its id; a new look goes into `CityLooks` with its paint and layer. Nothing here
   may name a city, an island or a settlement (the lint's module map and its city-id rule).
+- **Before drawing a barrel, a basket or a net:** `SmallThings` has it; hand it the town's stuff.
 - **Doc:** `../../../../docs/building-kit.md`, "The great cities' buildings and furniture as recipes".

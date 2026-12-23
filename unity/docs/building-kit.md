@@ -230,6 +230,10 @@ first way and sends it over all of the town as drawn: every home, storey, stair,
 their `KitPart.Stair` solids, so name a ladder's parts so.
 `route <file>` walks a town's first walk (`tools/kit-bench/walks/*.json`, `TownRoute`), each leg's metres and climb. Both held by `TownsWalkedTests`; the towns' counts and what it doesn't see: `docs/design/studies/walked/`.
 
+Small things every town wants: `Kit/SmallThings` (`Barrel`, `Coil`, `Basket`, `Jar`, `Sack`, `Crate`, `Loaf`, `Net`, `Bench`), each handed the town's own looks, colour and size, and grown
+into the caller's skin. A town that needs another shape of one adds a number there, not a second recipe. They begin no part of the recipe themselves, so what is laid after them belongs to the
+part begun last: a stair's part must be closed (`Begin`) before the crates, or their boxes are read as its treads. `SmallThingsTests`.
+
 What Unity's half draws: since C64 a door leaf as its own body on its hinge, swung by a hand and by `CityDoors`, and each walled room furnished, near only (`City/Game/CityIndoorsShown`, `KitMesh.leavesApart`). A recipe is drawn as one mesh a look (`KitDrawn.Draw`),
 each city look's material its kit look's painting under its entry's colour (`KitDrawn.Material`), the plain and block
 levels in one paletted draw (`KitDrawn.Paletted`, F47). Not built: a hulk parented to its hull's body, a span hinged.
