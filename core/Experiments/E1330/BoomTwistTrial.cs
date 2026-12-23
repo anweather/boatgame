@@ -49,7 +49,7 @@ public sealed class BoomTwistTrial
 
     public float evenLoad;
     public readonly float[] loads;
-    public float lift, twist;
+    public float lift, twist, liftSigned, twistSigned;
     public float mostApart;
 
     public BoomTwistTrial(CoreBoat boat)
@@ -125,6 +125,8 @@ public sealed class BoomTwistTrial
         var shares = Shares(held, moment, hull.at + hull.dryCentre, hull.beams);
         float span = Mathf.Abs(hull.at.x), even = Mathf.Abs(held.y) * span / hull.beams.Count;
         lift = even;
+        liftSigned = held.y * span / hull.beams.Count;
+        twistSigned = (shares[1] - shares[0]) * 0.5f * span;
         twist = Mathf.Abs(shares[0] - shares[1]) * 0.5f * span;
         age += dt;
         if (age <= CoreBoat.BeamSettle) return;

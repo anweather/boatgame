@@ -101,11 +101,71 @@ public static class Program
         b.steer = Mathf.Clamp(error / 25f - b.body.angularVelocity.y * Mathf.Rad2Deg / 40f, -1f, 1f);
     }
 
+    static (float liftMean, float twistMean, float liftSwing, float twistSwing, float aftMost, float pitch) Parts(int heading, float wind, bool still, float seat)
+    {
+        QuickRun.SwellSaid(out var weather);
+        weather.windStrength = wind;
+        weather.gusts = 0f;
+        weather.windToward = new Vector2(0f, 1f);
+        var waves = new SeaWaves();
+        if (!still) waves.Build(QuickRun.Seed, weather);
+        var sea = new OpenSea(waves) { strength = still ? 0f : wind };
+        float yaw = Mathf.Atan2(-weather.swellToward.x, -weather.swellToward.y) * Mathf.Rad2Deg + Headings[heading].turn;
+        var boat = QuickRun.SeatedCanoe(sea, Vector3.zero, yaw, true);
+        boat.crew[0] = new QuickRun.WheelHand { Place = new Vector3(0f, 0f, seat) };
+        boat.time = QuickRun.TourClock;
+        boat.wind = still ? Vector3.zero : weather.Wind;
+        boat.step.Sail.set = 0f;
+        boat.body.freezeYaw = true;
+        var trial = new BoomTwistTrial(boat);
+        int settle = Mathf.RoundToInt((still ? 20f : QuickRun.CrestSettle) / Dt), steps = Mathf.RoundToInt((still ? 10f : 120f) / Dt);
+        double l = 0, t = 0, ll = 0, tt = 0, p = 0;
+        float most = 0f, full = boat.beamStrength;
+        for (int i = 0; i < settle + steps; i++)
+        {
+            trial.Tick(Dt);
+            if (i < settle) continue;
+            float a = trial.liftSigned / full, b = trial.twistSigned / full;
+            l += a;
+            t += b;
+            ll += a * a;
+            tt += b * b;
+            p += Mathf.Asin(Mathf.Clamp(boat.body.Forward.y, -1f, 1f)) * Mathf.Rad2Deg;
+            most = Mathf.Max(most, trial.loads[1] / full);
+        }
+        l /= steps;
+        t /= steps;
+        return ((float)l, (float)t, (float)System.Math.Sqrt(System.Math.Max(0, ll / steps - l * l)), (float)System.Math.Sqrt(System.Math.Max(0, tt / steps - t * t)), most, (float)(p / steps));
+    }
+
+    static void SayParts()
+    {
+        float aft = -BoatDesign.Canoe.length * 0.25f;
+        var jobs = new List<(int h, bool still, float seat)> { (0, true, aft), (0, true, 0f) };
+        for (int h = 0; h < Headings.Length; h++) jobs.Add((h, false, aft));
+        foreach (int h in new[] { 0, 1, 2, 3 }) jobs.Add((h, false, 0f));
+        var said = new string[jobs.Count];
+        Parallel.For(0, jobs.Count, i =>
+        {
+            var (h, still, seat) = jobs[i];
+            var r = Parts(h, 2.5f, still, seat);
+            said[i] = F("| {0} | {1} | {2:0.0} | {3:0.000} | {4:0.000} | {5:0.000} | {6:0.000} | {7:0.00} |", still ? "still water" : Headings[h].name, seat < 0f ? "in the stern" : "amidships", r.pitch, r.liftMean, r.twistMean, r.liftSwing, r.twistSwing, r.aftMost);
+        });
+        System.Console.WriteLine("| heading | the paddler | bow up, degrees | lift, mean | twist, mean (+ loads the aft boom) | lift, swing (rms) | twist, swing (rms) | aft boom's largest strain |");
+        System.Console.WriteLine("|---|---|---|---|---|---|---|---|");
+        foreach (var s in said) System.Console.WriteLine(s);
+    }
+
     static string F(string f, params object[] a) => string.Format(Inv, f, a);
 
     public static void Main(string[] args)
     {
         string what = args.Length > 0 ? args[0] : "held", folder = args.Length > 1 ? args[1] : ".";
+        if (what == "parts")
+        {
+            SayParts();
+            return;
+        }
         int starts = args.Length > 2 ? int.Parse(args[2], Inv) : QuickRun.CrestTries;
         Directory.CreateDirectory(folder);
         bool sailed = what == "sailed";
