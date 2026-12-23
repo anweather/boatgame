@@ -85,9 +85,15 @@
     <GameModuleFile Include="$(Game)LandPlan/CaveWalk.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffBeds.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffFace.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CliffFeet.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffFrame.cs"                              Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CliffKey.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffMesh.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CliffOpen.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CliffPiece.cs"                              Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CliffSolid.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffStones.cs"                             Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CliffStream.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ConvexRock.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/DrawnGround.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/DrawnRocks.cs"                              Module="landplan" />
@@ -119,6 +125,7 @@
     <GameModuleFile Include="$(Game)LandPlan/IsleFileGround.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LandLook.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Laying.cs"                                  Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/LightSkin.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LineRuns.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/OldShrine.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PalmGroves.cs"                              Module="landplan" />
