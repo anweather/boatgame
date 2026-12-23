@@ -1,4 +1,4 @@
-// A whole settlement on its worked test ground as one thing for the bench to picture from an eye in it: its buildings, walls, fences, racks and works by the game's own drawing (QuarterPieces.Village: whole near the eye, plain past it), the ground as the core works it (its heights, looks and palette laid as coloured faces, fine near the eye and coarser out), the grass blades and scattered stones round the eye, and the water as a plane. Stand-ins, no game code: the ground's shading (one colour a face, no ground shader), the stones (boxes), the trees (a trunk and cards of leaves) and the water (a glossy face with a few standing ripples).
+// A whole settlement on its worked test ground as one thing for the bench to picture from an eye in it: its buildings, walls, fences, racks and works by the game's own drawing (QuarterPieces.Village: whole near the eye, plain past it), the ground as the core works it (its heights, looks and palette laid as coloured faces, fine near the eye and coarser out), the fjord's walls past the ground's edge at a coarse step, the grass blades and scattered stones round the eye, and the water as a plane. Stand-ins, no game code: the ground's shading (one colour a face, no ground shader), the stones (boxes), the trees (a trunk and cards of leaves) and the water (a glossy face with a few standing ripples).
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -65,6 +65,7 @@ public sealed class Scene
         hi = new Vector3(middle.x + half, 45f, middle.y + half);
         foreach (var b in plan.buildings) _ = TestGrounds.LookAt(ground, b.at.x, b.at.y);
         Ground(eye);
+        if (key.StartsWith("fjord")) Beyond();
         Water(eye);
         Scattered(eye);
         Blades(eye);
@@ -85,7 +86,7 @@ public sealed class Scene
 
     void Ground(Vector2 eye)
     {
-        var rings = new (float from, float to, float step, float under)[] { (0f, 11f, 0.12f, 0f), (10.8f, 34f, 0.35f, 0.01f), (33f, 120f, 1f, 0.03f), (118f, 1200f, 4f, 0.15f) };
+        var rings = new (float from, float to, float step, float under)[] { (0f, 11f, 0.12f, 0f), (10.8f, 34f, 0.35f, 0.01f), (33f, 120f, 1f, 0.03f), (118f, 1200f, 4f, 0.15f), (1190f, 2300f, 15f, 0.6f) };
         foreach (var (from, to, step, under) in rings)
         {
             int i0 = Mathf.Max(0, Mathf.FloorToInt((eye.x - to) / step)), i1 = Mathf.Min(Mathf.FloorToInt(ground.Size / step) - 1, Mathf.CeilToInt((eye.x + to) / step));
@@ -133,10 +134,37 @@ public sealed class Scene
         }
     }
 
+    void Beyond()
+    {
+        const float step = 14f, west = -420f, east = 1330f, south = -1400f, north = 1840f;
+        int w = Mathf.RoundToInt((east - west) / step), l = Mathf.RoundToInt((north - south) / step);
+        var heights = new float[w + 1, l + 1];
+        System.Threading.Tasks.Parallel.For(0, w + 1, i =>
+        {
+            for (int j = 0; j <= l; j++) heights[i, j] = FjordGround.Shape(west + i * step, south + j * step, out _) - 0.6f;
+        });
+        Vector3 P(int i, int j) => new(west + i * step, heights[i, j], south + j * step);
+        var palette = ground.Palette;
+        for (int i = 0; i < w; i++)
+            for (int j = 0; j < l; j++)
+            {
+                Vector3 a = P(i, j), b = P(i + 1, j), c = P(i + 1, j + 1), d = P(i, j + 1);
+                if (Mathf.Max(Mathf.Max(a.y, b.y), Mathf.Max(c.y, d.y)) < ground.Water - 1f) continue;
+                if (a.x > 0f && c.x < ground.Size && a.z > 0f && c.z < ground.Size) continue;
+                var n = Vector3.Cross(c - a, b - a).normalized;
+                if (n.y < 0f) n = -n;
+                float grain = 1f + 0.12f * TestGround.Hash(i, j, 9109);
+                var col = Color.Lerp(palette.rock, Color.Lerp(palette.dry, palette.lush, 0.5f), Mathf.Clamp01((n.y - 0.62f) * 4f));
+                var skin = Shade("ground", "Earth", new Color(col.r * grain, col.g * grain, col.b * grain), 0.05f);
+                skin.Face(a, b, c, n, n, n);
+                skin.Face(a, c, d, n, n, n);
+            }
+    }
+
     void Water(Vector2 eye)
     {
         var s = Skin("water", "", new Color(0.17f, 0.25f, 0.28f), 0.9f);
-        foreach (var (from, to, step) in new[] { (0f, 60f, 0.5f), (59f, 1400f, 5f) })
+        foreach (var (from, to, step) in new[] { (0f, 60f, 0.5f), (59f, 1800f, 5f) })
         {
             int n = Mathf.CeilToInt(to / step), ox = Mathf.FloorToInt(eye.x / step), oz = Mathf.FloorToInt(eye.y / step);
             Vector3 P(int i, int j) => new(i * step, ground.Water, j * step);

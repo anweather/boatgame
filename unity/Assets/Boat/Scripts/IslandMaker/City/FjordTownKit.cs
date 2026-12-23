@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The fjord town's own kinds of building (#1028; its design guide docs/design/studies/city-from-ground/towns/fjord/guide.md), each a building kit recipe made from the settlement plan's building (its plot's width and depth, its eaves and roof's rise, its boards' paint and roof, its use and seed) and the ground under it: the wharf store (its long side with the gallery on the passage, its gable with the loading doors and the hoist on the quay, at the plot's right end), the town house (long or gable to the street, one storey or two, the poor's low and turfed, the rich one's white with a gabled dormer), the church (nave, chancel, porch and a turret with its spire), the loft on posts (a log store under a jettied one) and the boathouse (dry-stone sides, its gable's double door to the water). The front, z = 0, is the side the plan's door stands in the middle of; y = 0 is the plan's floor.
+// The fjord town's own kinds of building (#1028; its design guide docs/design/studies/city-from-ground/towns/fjord/guide.md), each a building kit recipe made from the settlement plan's building (its plot's width and depth, its eaves and roof's rise, its boards' paint and roof, its use and seed) and the ground under it: the wharf store (its long side with the gallery on the passage, its gable with the loading doors and the hoist on the quay, at the plot's right end), the town house (long or gable to the street, one storey or two, the poor's low and turfed, the rich one's white with a gabled dormer), the church (nave, chancel and a west tower with its bells and a tall spire, the town's one vertical and a sailor's mark), the loft on posts (a log store under a jettied one) and the boathouse (dry-stone sides, its gable's double door to the water). The front, z = 0, is the side the plan's door stands in the middle of; y = 0 is the plan's floor.
 public static class FjordTownKit
 {
     public const string Id = "fjord-town", WharfStore = "wharf store", TownHouse = "town house", Church = "church", Loft = "loft on posts", Boathouse = "boathouse";
@@ -345,13 +345,15 @@ public static class FjordTownKit
         r.Add(SolidShape.Prism, trim, new Vector3(door, y + rise * 0.5f - 0.03f, -outBy + 0.03f), new Vector3(half * 2f - 0.1f, rise, 0.05f), Quaternion.identity);
     }
 
+    public const float ChurchTowerWide = 4.7f, ChurchBelfryTop = 20.4f, ChurchSpire = 13.5f;
+
     static void ChurchOf(KitRecipe r, SettlementBuilding h, float down)
     {
-        float wide = h.wide, deep = h.deep, t = TimberParts.Thick, door = wide * 0.5f, lift = 0.4f, top = lift + FloorTop, eaves = h.eaves, porchDeep = 2.3f, chancelDeep = deep * 0.27f, inset = 1.45f;
+        float wide = h.wide, deep = h.deep, t = TimberParts.Thick, door = wide * 0.5f, lift = 0.4f, top = lift + FloorTop, eaves = h.eaves, side = ChurchTowerWide, chancelDeep = deep * 0.23f, inset = 1.45f;
         string wall = h.wall, trim = CityLooks.WhiteBoard;
         int seed = h.seed;
         r.floor = top;
-        float z0 = porchDeep, z1 = deep - chancelDeep;
+        float z0 = side - 0.1f, z1 = deep - chancelDeep;
         var nave = TimberFace.Round(0f, z0, wide, z1);
         var chancel = TimberFace.Round(inset, z1 - 0.1f, wide - inset, deep);
         Footing(r, nave, down, lift);
@@ -369,7 +371,6 @@ public static class FjordTownKit
             var panes = new List<TimberHole>();
             if (k % 2 == 1) for (int i = 0; i < 3; i++) panes.Add(new TimberHole(f.length * (i + 0.5f) / 3f, lift + 1.35f, 1.15f, 2.75f));
             if (k == 0) foreach (float x in new[] { 1.7f, wide - 1.7f }) panes.Add(new TimberHole(x, lift + 1.6f, 0.85f, 1.9f));
-            if (k == 0) panes.Add(new TimberHole(door, eaves + 0.6f, 1.0f, 1.3f));
             TimberParts.Clad(r, f, wall, TimberCladding.Lapped, lift, eaves, k % 2 == 0 ? h.rise : 0f, k == 0 ? panes.Append(way).ToList() : k == 2 ? new List<TimberHole> { new(door, top, 3.2f, 3.6f) } : panes, seed + 3 + k);
             foreach (var p in panes) Tall(f, p);
             if (k != 2) TimberParts.Band(r, f, trim, lift - 0.04f, 0.2f, 0.09f, 0.06f, k == 0 ? way : null);
@@ -390,47 +391,47 @@ public static class FjordTownKit
         TimberParts.Roof(r, h.roof, trim, 0f, z0, wide, z1, eaves, h.rise, true, seed);
         TimberParts.Roof(r, h.roof, trim, inset, z1, wide - inset, deep, low, lowRise, true, seed + 1, 0f);
 
-        float ph = 1.75f, pe = lift + 2.65f, pr = 1.75f;
-        var porch = TimberFace.Round(door - ph, 0f, door + ph, porchDeep + 0.05f);
-        Footing(r, porch, down, lift);
-        var arch = new TimberHole(ph, top, 1.6f, 2.35f);
+        float s = side * 0.5f, ridge = eaves + h.rise, to = ChurchBelfryTop, bells = to - 4.6f;
+        var arch = new TimberHole(s, top, 1.6f, 2.35f);
+        var tower = TimberFace.Round(door - s, 0f, door + s, side);
+        Footing(r, tower, down, lift);
         for (int k = 0; k < 4; k++)
         {
-            if (k == 2) continue;
-            var panes = k == 0 ? new List<TimberHole> { arch } : new List<TimberHole> { new(porch[k].length * 0.5f, lift + 1.1f, 0.7f, 1.0f) };
-            TimberParts.Clad(r, porch[k], wall, TimberCladding.Lapped, lift, pe, k == 0 ? pr : 0f, panes, seed + 20 + k);
-            if (k != 0) TimberParts.Window(r, porch[k], panes[0], trim, 2, 3);
-            TimberParts.Band(r, porch[k], trim, lift - 0.04f, 0.18f, 0.085f, 0.06f, k == 0 ? arch : null);
-        }
-        TimberParts.Corners(r, new[] { porch[0], porch[1], porch[3] }, trim, lift, pe);
-        TimberParts.Cased(r, porch[0], arch, trim, false);
-        TimberParts.Roof(r, h.roof, trim, door - ph, 0f, door + ph, porchDeep, pe, pr, true, seed + 2, 0.3f, 0f, 0.3f);
-
-        float s = 1.55f, tz = z0 + s + 0.35f, ridge = eaves + h.rise, from = ridge - s * h.rise / (wide * 0.5f) - 0.2f, to = ridge + 3.3f;
-        var turret = TimberFace.Round(door - s, tz - s, door + s, tz + s);
-        for (int k = 0; k < 4; k++)
-        {
-            var louvre = new TimberHole(s, ridge + 1.15f, 1.15f, 1.45f);
-            TimberParts.Clad(r, turret[k], wall, TimberCladding.Lapped, from, to, 0f, new[] { louvre }, seed + 30 + k);
+            var f = tower[k];
+            var louvre = new TimberHole(s, bells + 0.95f, 1.7f, 2.35f);
+            var panes = new List<TimberHole>();
+            if (k == 0) panes.Add(new TimberHole(s, lift + 4f, 0.95f, 1.8f));
+            if (k % 2 == 1) panes.Add(new TimberHole(s, lift + 1.35f, 0.85f, 1.9f));
+            if (k != 2) panes.Add(new TimberHole(s, lift + 9.6f, 0.8f, 1.5f));
+            float foot = k == 2 ? eaves - 0.2f : lift;
+            var cut = panes.Append(louvre);
+            TimberParts.Clad(r, f, wall, TimberCladding.Lapped, foot, to, 0f, (k == 0 ? cut.Append(arch) : cut).ToList(), seed + 30 + k);
+            foreach (var p in panes) Tall(f, p);
             r.Begin(KitPart.Tower, trim);
-            turret[k].Box(r, CityLooks.Opening, louvre.x, louvre.Right, louvre.y, louvre.Top, 0.09f, 0.11f);
-            for (int j = 0; j < 7; j++) turret[k].Box(r, CityLooks.OldLimewash, louvre.x, louvre.Right, louvre.y + j * 0.207f, louvre.y + j * 0.207f + 0.17f, 0f, 0.03f, 35f);
-            TimberParts.Cased(r, turret[k], louvre, trim, true);
-            TimberParts.Band(r, turret[k], trim, ridge + 0.55f, 0.16f);
-            TimberParts.Band(r, turret[k], trim, to - 0.18f, 0.24f, 0.14f, 0.12f);
+            f.Box(r, CityLooks.Opening, louvre.x, louvre.Right, louvre.y, louvre.Top, 0.09f, 0.11f);
+            for (int j = 0; j < 11; j++) f.Box(r, CityLooks.OldLimewash, louvre.x, louvre.Right, louvre.y + j * 0.213f, louvre.y + j * 0.213f + 0.17f, 0f, 0.03f, 35f);
+            TimberParts.Cased(r, f, louvre, trim, true);
+            if (k != 2) TimberParts.Band(r, f, trim, lift - 0.04f, 0.2f, 0.09f, 0.06f, k == 0 ? arch : null);
+            if (k != 2) TimberParts.Band(r, f, trim, eaves - 0.12f, 0.22f, 0.1f, 0.09f);
+            TimberParts.Band(r, f, trim, bells, 0.24f, 0.13f, 0.11f);
+            TimberParts.Band(r, f, trim, to - 0.24f, 0.32f, 0.2f, 0.18f);
         }
-        TimberParts.Corners(r, turret, trim, from, to);
+        TimberParts.Corners(r, tower, trim, lift, to);
+        TimberParts.Cased(r, tower[0], arch, trim, false);
         r.Begin(KitPart.Tower, h.roof);
-        r.Add(SolidShape.Pyramid, h.roof, new Vector3(door, to + 0.5f, tz), new Vector3(s * 2f + 0.9f, 1.1f, s * 2f + 0.9f), Quaternion.identity);
-        r.Add(SolidShape.Pyramid, h.roof, new Vector3(door, to + 2.95f, tz), new Vector3(s * 1.25f, 5.6f, s * 1.25f), Quaternion.identity);
-        KitParts.Beam(r, CityLooks.Tarred, new Vector3(door, to + 5.5f, tz), new Vector3(door, to + 7f, tz), 0.07f);
+        r.Add(SolidShape.Pyramid, h.roof, new Vector3(door, to + 1.05f, s), new Vector3(side + 1.1f, 2.2f, side + 1.1f), Quaternion.identity);
+        r.Add(SolidShape.Pyramid, h.roof, new Vector3(door, to + ChurchSpire * 0.5f, s), new Vector3(side * 0.74f, ChurchSpire, side * 0.74f), Quaternion.identity);
+        r.Add(SolidShape.Pyramid, h.roof, new Vector3(door, to + ChurchSpire * 0.5f, s), new Vector3(side * 0.74f, ChurchSpire, side * 0.74f), Quaternion.Euler(0f, 45f, 0f));
+        float tip = to + ChurchSpire;
+        KitParts.Beam(r, CityLooks.Tarred, new Vector3(door, tip - 0.4f, s), new Vector3(door, tip + 1.7f, s), 0.1f);
         r.Begin(KitPart.Beam, CityLooks.OchreBoard);
-        r.Add(SolidShape.Dome, CityLooks.OchreBoard, new Vector3(door, to + 5.95f, tz), new Vector3(0.34f, 0.3f, 0.34f), Quaternion.identity);
-        r.Box(CityLooks.Tarred, new Vector3(door - 0.32f, to + 6.55f, tz - 0.035f), new Vector3(door + 0.32f, to + 6.62f, tz + 0.035f));
+        r.Add(SolidShape.Dome, CityLooks.OchreBoard, new Vector3(door, tip + 0.15f, s), new Vector3(0.5f, 0.44f, 0.5f), Quaternion.identity);
+        r.Box(CityLooks.Tarred, new Vector3(door - 0.5f, tip + 1.05f, s - 0.05f), new Vector3(door + 0.5f, tip + 1.15f, s + 0.05f));
 
         Steps(r, door, arch.wide, -0.05f, top, down);
         Floored(r, t, z0 + t, wide - t, z1 - t, top);
-        Floored(r, door - ph + t, t, door + ph - t, z0 + t, top);
+        Floored(r, door - s + t, t, door + s - t, z0 + t, top);
+        Ceiled(r, door - s + t, t, door + s - t, z0 + t, lift + 3.4f);
         Floored(r, inset + t, z1 - t, wide - inset - t, deep - t, top);
         Entered(r, 0f, z0, wide, z1, door, arch.wide - 0.2f, way.high, z0, top);
         r.thresholds.Clear();
@@ -441,9 +442,8 @@ public static class FjordTownKit
         r.Block(SolidShape.Prism, h.roof, new Vector3(-0.3f, eaves, z0 - 0.3f), new Vector3(wide + 0.3f, ridge, z1 + 0.3f));
         r.Block(SolidShape.Box, wall, new Vector3(inset, 0f, z1), new Vector3(wide - inset, low, deep));
         r.Block(SolidShape.Prism, h.roof, new Vector3(inset, low, z1), new Vector3(wide - inset, low + lowRise, deep + 0.3f));
-        r.Block(SolidShape.Box, wall, new Vector3(door - ph, 0f, 0f), new Vector3(door + ph, pe + 0.6f, z0));
-        r.Block(SolidShape.Box, wall, new Vector3(door - s, from, tz - s), new Vector3(door + s, to, tz + s));
-        r.Block(SolidShape.Pyramid, h.roof, new Vector3(door - s, to, tz - s), new Vector3(door + s, to + 5.7f, tz + s));
+        r.Block(SolidShape.Box, wall, new Vector3(door - s, 0f, 0f), new Vector3(door + s, to, side));
+        r.Block(SolidShape.Pyramid, h.roof, new Vector3(door - s, to, 0f), new Vector3(door + s, tip, side));
     }
 
     public static bool LogLoft(SettlementBuilding h) => h.kit == Loft && h.wall == CityLooks.WornPlank && U(h.seed, 4, 3237) < 0.34f;

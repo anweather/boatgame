@@ -33,11 +33,16 @@ cap on four stones, the doors' colours.
 
 | The guide | Kept |
 |---|---|
-| nave and chancel 22 by 10 m, eaves about 6 m, a steep slate roof | yes: 22 by 10, 6.2 m, 50 degrees |
-| a roof turret, the one vertical in town | yes: its spire's top 22 m up |
-| a west door; white | yes, in a porch of its own |
+| nave and chancel 22 by 10 m, eaves about 6 m, a steep slate roof | yes: nave and chancel 21 by 10, 6.2 m, 50 degrees |
+| a roof turret, the one vertical in town, seen over the roofs from the water | more: a west tower from the ground, its belfry's top 20 m up and its spire's 34 m, as the turret was hidden by the wharf |
+| a west door; white | yes, through the tower |
+| on the flat by the road, not on a crag | yes: it stayed where it was, the tower was enough |
 
-Ours: the windows' pointed heads, the ball and cross on the spire.
+From a boat's eye (2.5 m) the wharf hides the church's place up to 18 m from 300 m out and 16 m from 1 km out, across the
+fjord's middle; the whole spire and most of the belfry stand over that (`church-from-300m.jpg`, a 40 degree view;
+`church-from-1km.jpg`, a 24 degree view, as a spyglass would show it). `FjordTownTests` holds it.
+
+Ours: the tower in place of a turret, the windows' pointed heads, the ball and cross on the spire.
 
 ## 4. The loft on posts (12; `kinds/loft-on-posts.jpg`)
 
@@ -66,5 +71,3 @@ Ours: rollers before the door. No boat lies in it yet.
 - Barns, byres, woodsheds, the smithy, mills, fire houses, smokehouse, tar house and unpainted cottages are still drawn as the
   villages' houses are. Rooms are empty: no furniture, no beds.
 - The quay, its cranes, the bridges and the well are drawn (`FjordTownWorks`), plain shapes of the same kit.
-- From out on the fjord the church is hidden behind the stores and the mountain's foot: the guide wants its turret "over the
-  roofs from the water". A question for the user: move the church, raise the turret, or leave it to be found.

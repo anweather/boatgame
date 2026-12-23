@@ -357,7 +357,7 @@ public static class FjordTown
         float east = 372.5f;
         var yard = new[] { V(333.5f, 744f), V(east + 0.5f, 744f), V(east - 0.5f, 786f), V(333.5f, 786f) };
         plan.plots.Add(new FjordTownPlot("the churchyard", "the parish", FjordTownPlotKind.Churchyard, yard, All(4, FjordTownBoundKind.DryStoneWall)));
-        Add(plan, "the church", FjordTownUse.Church, FjordTownQuarter.Church, V(352f, 765f), 22f, 10f, 0f, FjordVillage.Rule.OnGround, 6.2f, FjordTownRoof.Slate, 50f, FjordTownPaint.White, 1, 180f, null, "the parish", 0);
+        Add(plan, "the church", FjordTownUse.Church, FjordTownQuarter.Church, V(354f, 765f), 26f, 10f, 0f, FjordVillage.Rule.OnGround, 6.2f, FjordTownRoof.Slate, 50f, FjordTownPaint.White, 1, 180f, null, "the parish", 0);
         plan.ways.Add(new FjordTownWay("the church path", FjordTownWayKind.Path, 1.8f, V(376f, 772.5f), V(339f, 772.5f), V(339f, 765f), V(341f, 765f)));
     }
 

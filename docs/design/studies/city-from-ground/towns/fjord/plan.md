@@ -92,7 +92,8 @@ its way passes.
 ## Critique against the bar
 
 - From the water the wharf should read as the town: twelve stores 2 and 3 storeys, gable on, staggered with the bank,
-  over a quay. It does (`from-the-water.jpg`, 2026-12-23), but the church's turret does not show over them.
+  over a quay. It does (`from-the-water.jpg`, 2026-12-23), and the church's tower and spire stand over them from 300 m and
+  1 km out (`church-from-300m.jpg`, `church-from-1km.jpg`).
 - The street is a single row each side; real towns of this size had a few lanes off it (*veiter*) to the river. A
   next round could cut two lanes east to a river path with boathouses on the river.
 - The back street's cottages and the shore cottages are near alike in size; their difference is turn, paint and roof.
