@@ -29,7 +29,8 @@ From the boat game (github.com/anweather/boatgame), made small and free of that 
 - **The turner knows a part of C#.** It refuses, by file and line: generic types of one's own, virtual and abstract methods, records, `async`, `yield`, `try`, arrays of more than one way, numbers written to a format, most of Linq. A rule seldom wants them.
 - **The stand-ins' values** are worked out from Unity's published formulas, and were not compared with an Editor here. `PerlinNoise`, `Matrix4x4`, `Bounds`, `Ray` and `AnimationCurve` are not there: add a file to `core/UnityMath` when a rule wants one.
 - **Sines and powers** agree in all the kept runs, after rounding to a `float`. That is likely everywhere, and promised nowhere: do not build a network game on it.
-- **One field, one walker, on heights:** no roofs to stand under, no walls thinner than a step of the walk, no sound.
+- **One field, one walker, on heights:** something to walk under has to answer by the height of one's feet (the guide says how), no walls thinner than a step of the walk, no sound.
+- **A file put back with its old date** is not built again by .NET, and `check` then speaks of the old one: save it once more.
 - Tried on Linux with .NET 8 and Chromium. Windows, macOS, Safari and Firefox are written for and untried.
 
 ## Changing the kit

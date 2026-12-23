@@ -114,9 +114,11 @@ export function drawer(canvas) {
       }
     },
     line(a, b, colour = '#22302f') {
+      const many = Math.min(40, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) / 2)), part = (i) => ({ x: a.x + (b.x - a.x) * i / many, y: a.y + (b.y - a.y) * i / many, z: a.z + (b.z - a.z) * i / many });
+      if (many > 1) { for (let i = 0; i < many; i++) see.line(part(i), part(i + 1), colour); return; }
       const c = colourOf(colour), d = [b.x - a.x, b.y - a.y, b.z - a.z], e = [eye[0] - a.x, eye[1] - a.y, eye[2] - a.z];
       const s = [d[1] * e[2] - d[2] * e[1], d[2] * e[0] - d[0] * e[2], d[0] * e[1] - d[1] * e[0]], long = Math.hypot(...s) || 1;
-      const wide = (p) => Math.max(0.015, Math.hypot(eye[0] - p.x, eye[1] - p.y, eye[2] - p.z) * 0.0013) / long, p = wide(a), q = wide(b);
+      const wide = (p) => Math.max(0.01, Math.hypot(eye[0] - p.x, eye[1] - p.y, eye[2] - p.z) * 0.0013) / long, p = wide(a), q = wide(b);
       const one = [a.x + s[0] * p, a.y + s[1] * p, a.z + s[2] * p], two = [a.x - s[0] * p, a.y - s[1] * p, a.z - s[2] * p], three = [b.x - s[0] * q, b.y - s[1] * q, b.z - s[2] * q], four = [b.x + s[0] * q, b.y + s[1] * q, b.z + s[2] * q];
       corner(...one, c), corner(...two, c), corner(...three, c), corner(...one, c), corner(...three, c), corner(...four, c);
     },

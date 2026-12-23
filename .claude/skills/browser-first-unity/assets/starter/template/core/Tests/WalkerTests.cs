@@ -52,6 +52,15 @@ public class WalkerTests
     public void Letting_go_makes_it_lower() => Assert.True(Top(1f / 60f, 2) < Walker.JumpsUp * 0.75f);
 
     [Fact]
+    public void A_wish_that_fades_to_nothing_asks_about_no_place_without_end()
+    {
+        var s = Walker.Make(Vector3.zero);
+        float wish = 1f;
+        for (int i = 0; i < 300; i++, wish *= 0.7f)
+            Walker.Step(s, new Vector2(wish, wish * 1e-6f), false, at => { Assert.True(at.magnitude < 100f, $"asked about {at.x}, {at.z}"); return 0f; }, 1f / 60f);
+    }
+
+    [Fact]
     public void A_wall_higher_than_a_step_stops_one()
     {
         var s = Walker.Make(Vector3.zero);

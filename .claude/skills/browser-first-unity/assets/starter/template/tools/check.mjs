@@ -11,10 +11,13 @@ const began = Date.now(), folder = mkdtempSync(join(tmpdir(), 'check-'));
 let wrong = 0;
 const says = (what, faults, fine) => { wrong += faults.length ? 1 : 0; console.log(faults.length ? `WRONG  ${what}\n  ${faults.join('\n  ')}` : `ok     ${what}: ${fine}`); };
 const runs = (args, env) => new Promise((done) => {
-  const child = spawn(dotnet(), args, { cwd: root, env: { ...process.env, ...env } });
+  const child = spawn(dotnet(), args, { cwd: root, env: { ...process.env, ...env }, detached: process.platform !== 'win32' });
   let said = '';
+  const ends = () => { try { process.kill(process.platform === 'win32' ? child.pid : -child.pid, 'SIGKILL'); } catch { child.kill(); } };
+  const late = setTimeout(() => { said += '\nit did not end in 60 seconds: is there a loop without an end?\n'; ends(); }, 60000);
+  process.on('SIGINT', () => { ends(); process.exit(1); });
   for (const s of [child.stdout, child.stderr]) s.on('data', (d) => (said += d));
-  child.on('close', (code) => done({ code, said }));
+  child.on('close', (code) => { clearTimeout(late); done({ code: code ?? 1, said }); });
 });
 
 const rules = filesIn(rulesAt, '.cs');
@@ -28,7 +31,7 @@ const [tests, turned] = await Promise.all([
 const passed = /^\s+Passed: (\d+)/m.exec(tests.said)?.[1];
 const told = tests.said.split('\n').filter((l) => l.trim() && !/^(?:Test run for|VSTest|VSTEST|Starting test|A total of|\s+Determining|\s+Restored|\s*Stack Trace:$|\s+Passed |\s+at (?:System|Xunit|InvokeStub)|\[xUnit|\s*(?:Standard Output|Test Run|Total tests|Total time))|: warning /.test(l)).map((l) => l.replaceAll(root, '.'));
 says('the rules\' tests', tests.code ? [...new Set(told)].slice(0, 40) : [], `${passed} pass`);
-const turn = turned.said.startsWith('{') ? JSON.parse(turned.said) : { refused: [turned.said] };
+const turn = turned.said.startsWith('{') ? JSON.parse(turned.said) : { refused: [turned.said.trim()] };
 says('every rule crosses to the page', turn.refused.map(kinder), `${turn.methods} methods`);
 
 if (turn.fine) {

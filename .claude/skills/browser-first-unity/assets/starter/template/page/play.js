@@ -55,7 +55,8 @@ export function field(rules, types, things, { asked = new URLSearchParams(locati
     const were = all;
     rules = newRules;
     types = newTypes;
-    world.walker = world.walker ? carried(world.walker, types) : rules.Walker.Make(point(0, 0, 0));
+    const comes = !world.walker;
+    world.walker = comes ? rules.Walker.Make(point(0, 0, 0)) : carried(world.walker, types);
     all = new Map();
     for (const [name, thing] of Object.entries(newThings)) {
       const was = were.get(plainName(name)), c = { name, thing, on: was?.on ?? (!only || plainName(only) === plainName(name)), broken: false, it: null, built: null };
@@ -63,7 +64,13 @@ export function field(rules, types, things, { asked = new URLSearchParams(locati
       safely(plainName(name), () => { c.it = was && !was.broken ? carried(was.it, types) : thing.make?.({ rules }) ?? null; });
       safely(plainName(name), () => { c.built = thing.build?.({ rules, it: c.it }) ?? null; });
     }
+    if (comes) stands(0, 0);
     lists();
+  }
+
+  function stands(x, z) {
+    world.walker = rules.Walker.Make(point(x, 0, z));
+    world.walker.at.y = ground(point(x, 1000, z));
   }
 
   function point(x, y, z) { return rules.Vector3.make_Single_Single_Single(x, y, z); }
@@ -94,7 +101,7 @@ export function field(rules, types, things, { asked = new URLSearchParams(locati
 
   function goes(c) {
     const p = c.thing.place({ rules }), far = Math.hypot(p.x, p.z), x = far > 0.1 ? p.x / far : 0, z = far > 0.1 ? p.z / far : 1, back = c.thing.from ?? 8;
-    world.walker = rules.Walker.Make(point(p.x - x * back, 0, p.z - z * back));
+    stands(p.x - x * back, p.z - z * back);
     turned = Math.atan2(x, z) * 180 / Math.PI;
     up = -4;
   }
@@ -175,7 +182,7 @@ export function field(rules, types, things, { asked = new URLSearchParams(locati
   }
 
   takes(rules, types, things);
-  if (asked.has('at')) { const [x, z] = asked.get('at').split(',').map(Number); world.walker = rules.Walker.Make(point(x, 0, z)); world.walker.at.y = ground(point(x, 99, z)); }
+  if (asked.has('at')) stands(...asked.get('at').split(',').map(Number));
   if (asked.has('bare')) document.body.classList.add('bare');
   const [walkX, walkY] = (asked.get('walk') ?? '0,0').split(',').map(Number);
   const until = /^(\w[\w-]*)\.([\w.]+)([<>=])(.+)$/.exec(asked.get('when') ?? ''), is = () => { const v = until[2].split('.').reduce((o, k) => o?.[k], until[1] === 'walker' ? world.walker : world.of(until[1])), to = until[4] === 'true' ? true : until[4] === 'false' ? false : Number(until[4]); return until[3] === '<' ? v < to : until[3] === '>' ? v > to : v === to; };
@@ -184,12 +191,12 @@ export function field(rules, types, things, { asked = new URLSearchParams(locati
   let tries = until ? 7200 : 0;
   while (tries && !is()) { steps(1 / 60, walkX, walkY, asked.has('jump')); if (!--tries) wrong('when', `two minutes went by and ${asked.get('when')} never was`); }
   let last = performance.now(), drawn = () => {};
-  const stands = asked.has('still');
+  const stops = asked.has('still');
   requestAnimationFrame(function each(now) {
     const dt = Math.min(Math.max(now - last, 0) / 1000, 0.05);
     last = now;
     const [x, y, jump] = wishes(dt);
-    if (dt > 0 && !stands) steps(dt, x, y, jump);
+    if (dt > 0 && !stops) steps(dt, x, y, jump);
     draws();
     drawn();
     drawn = () => {};

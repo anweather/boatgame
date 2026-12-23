@@ -19,6 +19,12 @@ namespace __Game__.Play
             eye = seen.transform;
         }
 
+        void Start()
+        {
+            var above = State.at + new Vector3(0f, 1000f, 0f);
+            State.at = new Vector3(State.at.x, Field.Here.Ground(above), State.at.z);
+        }
+
         void Update()
         {
             if (Input.GetMouseButtonDown(0)) Cursor.lockState = CursorLockMode.Locked;

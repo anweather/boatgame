@@ -27,6 +27,7 @@ export async function plays(rules, wrong) {
     c.built = tries(c, 'build', () => c.thing.build?.({ rules, it: c.it })) ?? null;
     all.set(plain(c.name), c);
   }
+  world.walker.at.y = ground(point(0, 1000, 0));
   return {
     rules, world, things: [...all.values()],
     step(dt = 1 / 60, [x, z] = [0, 0], jump = false) {

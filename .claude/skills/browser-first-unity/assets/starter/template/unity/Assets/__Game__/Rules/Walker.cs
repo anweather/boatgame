@@ -72,7 +72,7 @@ namespace __Game__.Rules
         static bool Free(State s, float x, float z, Ground ground)
         {
             float far = Mathf.Abs(x) + Mathf.Abs(z);
-            if (far == 0f) return true;
+            if (far < 0.00001f) return true;
             float reach = (far + Wide) / far;
             return ground(new Vector3(s.at.x + x * reach, s.at.y, s.at.z + z * reach)) <= s.at.y + StepsUp;
         }
