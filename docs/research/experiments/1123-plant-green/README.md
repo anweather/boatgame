@@ -182,3 +182,73 @@ If Unity says it reads, the real task would be:
   Say whether you can tell the wet side from the dry one by the plants alone (the ground's own colour turned off), and
   whether a naupaka still looks like a naupaka at the shore.
 - Check that the grass and the plants on it agree in colour, and that the grain still hides the repeats.
+
+## The game half
+
+**Verdict: pending the Mac's pictures.** Built behind `-plant-green`, off by default, on the grown home only.
+
+### What was built
+
+Of the README's two ways, the numbers ride in each plant's row of the places' buffer, not in a map the shader samples. A
+place's matrix had two numbers in its bottom row that nothing read (the other two are the dither band, `StandIn.hlsl`), so
+there is no new buffer, texture or byte uploaded.
+
+- **The rule:** `unity/Assets/Boat/Scripts/Look/PlantGreen.cs`, plain C# in the core, tests in
+  `core/Tests.Look/PlantGreenTests.cs`. The shares are this trial's (`FloraTintTrial.Trial`), number for number. The
+  wetness is `GrownHome.Wetness` on a 16 m grid, as the ground's own colour reads it. The salt is 1 at the water and 0
+  from 60 m inland, from the drawn heights. The grain is `Seeded`, from the place.
+- **The salt weight:** `FloraTint.salt` in `Materials/FloraPalette.cs`, 1 unless a kind says otherwise. It is 0 for the 14
+  kinds that live by the salt or in the water: coconut palm, beach vine, sea grass (tuft and meadow), screwpine, naupaka,
+  morning glory, tree heliotrope, tropical almond, beach mahogany, beach hibiscus, ironwood, sea purslane, red mangrove.
+- **The shader:** `Look/Shaders/ForestTree.shader` reads the hue, the brightness and the greying from the place when
+  `_GreenFromGround` is over 0, and otherwise takes its old hashes.
+- **The stands:** `ForestStand`, `FloraStand` and `PlantStand` write the shares as they lay their places; `ForestStep`
+  makes the map on the island's worker and `PlantsStep` hands it on. Driftwood and fallen palms keep today's tint.
+- **The trees needed a hue range.** The forest's own trees, bushes and ferns turn no hue today, only brightness, so the
+  rule would not have shown on them. With the switch on they take the bush's range (12 degrees either way), a fern the
+  fern's (8).
+- **Off,** no ground is measured, the places are as they were and the shader takes its old path.
+
+### Numbers
+
+From the core, on the grown home, seed 1:
+
+| | the trial | the game half |
+|---|---|---|
+| naupaka that reads nearer another kind | 52% (53.0% here with no salt weight) | **0.0%** |
+| all plants that read nearer another kind | 10.1% (10.2%) | **2.2%** |
+
+**On the trees a boat sees, the change is much smaller than this trial's.** Past 110 m only the forest's tall trees are
+drawn, not the bushes and ferns under them, and their drawn leaf is a dark, dull green (`#33432C`), far from the bush's
+`#557F2E` that the trial measured everywhere. Tall trees over 100 m to the weather of the summit against those over 100 m
+to the lee of it:
+
+| | today | `-plant-green` |
+|---|---|---|
+| ΔE between the two sides' mean leaf | 0.04 | **2.0** |
+| the same without the brightness | 0.02 | 1.3 |
+| a tree's own spread | 1.55 | 1.32 |
+| the mean hue share, weather / lee | the same | 0.64 / 0.31 |
+
+The trial's bush had a ΔE of 5.3 and stood 1.8 spreads apart; these trees stand 1.5. So expect a faint change from the
+sea. If the pictures show none, the trees' own dark green is the first thing to suspect, before the light.
+
+**The cost,** only with the switch on: about 0.24 s of the island's worker as the home is raised (4 cores of a cloud
+machine) and about 1 ms to place 15,852 trees and bushes. In a frame, the vertex shader reads two numbers more; the frame
+rate was not measured.
+
+### How to see it
+
+`tools/views/far/e1123-plant-green-views.txt`, eight views, its two commands at the top. **`both-noon` should show it
+best:** the wet weather side is on the left and the dry lee on the right of one picture. Compare it with `both-morning` and
+`both-evening` for the light, and `both-cloud` for the cloud's shadows. `naupaka` should hardly change.
+
+### Not done, not checked
+
+- Nothing was compiled or pictured in Unity. The shader's changed pass compiles in `glslangValidator`, and the three
+  stands compile in .NET, both with stand-ins for what Unity gives. The two raising steps were only read through.
+- The bearings come from a sight line worked out over the plan's heights, not from a picture.
+- The palms (`PalmStand.shader`) keep today's colour. The forest island and the made islands have no wetness of their own
+  yet, so they are as they were.
+- The ground's colour was not turned off, so the question "by the plants alone" is not asked by these views.
+- `-plant-green` has no tidy-up issue of its own: its line in `tools/work/prototypes.txt` names #1550 until one is filed.

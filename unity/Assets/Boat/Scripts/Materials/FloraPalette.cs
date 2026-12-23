@@ -1,16 +1,17 @@
 using UnityEngine;
 
-// The island flora's palette (F60; docs/design/studies/island-flora/, "What a painter would use"): for each plant kind its three leaf greens (sunlit warm and light, mid, shade cool and deep), its leaf underside, new and dead leaf, flowers, fruit and bark, any other leaf forms it grows in (red ti, a turning almond), and the range a plant's own tint moves its colours in hue and brightness, as linear colours written as the sRGB hex a painter reads. Not drawn by the game yet: the PC swaps it in after the user approves the palette.
+// The island flora's palette (F60; docs/design/studies/island-flora/, "What a painter would use"): for each plant kind its three leaf greens (sunlit warm and light, mid, shade cool and deep), its leaf underside, new and dead leaf, flowers, fruit and bark, any other leaf forms it grows in (red ti, a turning almond), and the range a plant's own tint moves its colours in hue and brightness, how far the salt by the shore greys and pales it (1 fully, 0 a plant of the salt edge that keeps its own green; PlantGreen, #1123), as linear colours written as the sRGB hex a painter reads. Not drawn by the game yet: the PC swaps it in after the user approves the palette.
 public readonly struct FloraTint
 {
-    public readonly float hueFrom, hueTo, brightFrom, brightTo;
+    public readonly float hueFrom, hueTo, brightFrom, brightTo, salt;
 
-    public FloraTint(float hueFrom, float hueTo, float brightFrom, float brightTo)
+    public FloraTint(float hueFrom, float hueTo, float brightFrom, float brightTo, float salt = 1f)
     {
         this.hueFrom = hueFrom;
         this.hueTo = hueTo;
         this.brightFrom = brightFrom;
         this.brightTo = brightTo;
+        this.salt = salt;
     }
 }
 
@@ -114,21 +115,21 @@ public static class FloraPalette
         tint = tint,
     };
 
-    static FloraTint T(float hue, float bright) => new(-hue, hue, 1f - bright, 1f + bright);
+    static FloraTint T(float hue, float bright, float salt = 1f) => new(-hue, hue, 1f - bright, 1f + bright, salt);
 
     static FloraColours[] Make()
     {
         var all = new FloraColours[FloraKinds.All.Length];
         void Add(FloraColours c) => all[(int)c.kind] = c;
 
-        var palm = K(FloraKind.CoconutPalm, "#C2C85A", "#7E9A38", "#3A5A28", "#9AA67A", "#D6D88A", "#B07838", "#8C8070", T(6f, 0.1f));
+        var palm = K(FloraKind.CoconutPalm, "#C2C85A", "#7E9A38", "#3A5A28", "#9AA67A", "#D6D88A", "#B07838", "#8C8070", T(6f, 0.1f, 0f));
         palm.flowers = H("#E8D9A0");
         palm.fruit = H("#6E8E2A", "#D9902A", "#7A5530");
         Add(palm);
 
-        Add(K(FloraKind.BeachVine, "#8FB040", "#4E7A2A", "#22482A", "#8A9E6E", "#A6B860", "#9A7A40", "#7A4E38", T(8f, 0.12f)));
+        Add(K(FloraKind.BeachVine, "#8FB040", "#4E7A2A", "#22482A", "#8A9E6E", "#A6B860", "#9A7A40", "#7A4E38", T(8f, 0.12f, 0f)));
 
-        Add(K(FloraKind.SeaGrassTuft, "#C8C27A", "#9AA05A", "#5E6E3E", "#B4B48A", "#A8B864", "#D8C690", "#8A7A50", T(8f, 0.1f)));
+        Add(K(FloraKind.SeaGrassTuft, "#C8C27A", "#9AA05A", "#5E6E3E", "#B4B48A", "#A8B864", "#D8C690", "#8A7A50", T(8f, 0.1f, 0f)));
 
         var bush = K(FloraKind.Bush, "#9CB848", "#557F2E", "#234A2C", "#8FA37C", "#B0683A", "#B89A40", "#5A4632", T(12f, 0.15f));
         bush.fruit = H("#3A2A4A");
@@ -138,7 +139,7 @@ public static class FloraPalette
         flowering.flowers = H("#E27A9A", "#E27A9A", "#F2E6C8");
         Add(flowering);
 
-        var screw = K(FloraKind.Screwpine, "#A8B852", "#627E34", "#2E4A2A", "#94A478", "#BCC878", "#C8A868", "#7A6650", T(8f, 0.1f));
+        var screw = K(FloraKind.Screwpine, "#A8B852", "#627E34", "#2E4A2A", "#94A478", "#BCC878", "#C8A868", "#7A6650", T(8f, 0.1f, 0f));
         screw.flowers = H("#EDE0B0");
         screw.fruit = H("#7E9A3A", "#E08A2A", "#C8442A");
         screw.forms = H("#B8B048");
@@ -149,28 +150,28 @@ public static class FloraPalette
         var thicket = K(FloraKind.Thicket, "#84A444", "#456E2C", "#1C3E28", "#7E9070", "#A06A3A", "#9A7E3C", "#4E3E2E", T(8f, 0.12f));
         Add(thicket);
 
-        var naupaka = K(FloraKind.Naupaka, "#C4DC6A", "#8CB848", "#44783A", "#B4C890", "#D2E48A", "#C8B060", "#8A7A5E", T(6f, 0.1f));
+        var naupaka = K(FloraKind.Naupaka, "#C4DC6A", "#8CB848", "#44783A", "#B4C890", "#D2E48A", "#C8B060", "#8A7A5E", T(6f, 0.1f, 0f));
         naupaka.flowers = H("#F4F0E8", "#E2D4EC");
         naupaka.fruit = H("#F2F2EA");
         Add(naupaka);
 
-        var glory = K(FloraKind.MorningGlory, "#9CC250", "#5C9234", "#2C5A2C", "#9AB078", "#B4CC70", "#A88A48", "#8E4A3A", T(6f, 0.1f));
+        var glory = K(FloraKind.MorningGlory, "#9CC250", "#5C9234", "#2C5A2C", "#9AB078", "#B4CC70", "#A88A48", "#8E4A3A", T(6f, 0.1f, 0f));
         glory.flowers = H("#D43C9A", "#D43C9A", "#C2368E");
         glory.fruit = H("#7A6040");
         Add(glory);
 
-        var helio = K(FloraKind.TreeHeliotrope, "#D2D8C2", "#A8B4A0", "#6E7E72", "#E0E2D6", "#C8D2B0", "#B4A47A", "#8A8478", T(4f, 0.06f));
+        var helio = K(FloraKind.TreeHeliotrope, "#D2D8C2", "#A8B4A0", "#6E7E72", "#E0E2D6", "#C8D2B0", "#B4A47A", "#8A8478", T(4f, 0.06f, 0f));
         helio.flowers = H("#F2F0E6");
         helio.fruit = H("#9AA884");
         Add(helio);
 
-        var almond = K(FloraKind.TropicalAlmond, "#8EB044", "#4E7E2E", "#24502E", "#8EA27A", "#B4C46A", "#C8402A", "#7E7872", T(8f, 0.1f));
+        var almond = K(FloraKind.TropicalAlmond, "#8EB044", "#4E7E2E", "#24502E", "#8EA27A", "#B4C46A", "#C8402A", "#7E7872", T(8f, 0.1f, 0f));
         almond.flowers = H("#F0F0E0");
         almond.fruit = H("#6E9238", "#8E3A4A");
         almond.forms = H("#D2442A", "#E88A2A", "#E2C03A");
         Add(almond);
 
-        var mahogany = K(FloraKind.BeachMahogany, "#6E9E3E", "#2E6630", "#123E2A", "#7A9670", "#9AB458", "#B89040", "#6E665E", T(8f, 0.1f));
+        var mahogany = K(FloraKind.BeachMahogany, "#6E9E3E", "#2E6630", "#123E2A", "#7A9670", "#9AB458", "#B89040", "#6E665E", T(8f, 0.1f, 0f));
         mahogany.flowers = H("#F6F2E4", "#F6F2E4", "#F0C83A");
         mahogany.fruit = H("#7A9A3A");
         Add(mahogany);
@@ -201,7 +202,7 @@ public static class FloraPalette
         banana.fruit = H("#9AB840", "#E0B030");
         Add(banana);
 
-        var hau = K(FloraKind.BeachHibiscus, "#8AB048", "#4A7A30", "#20482C", "#C8CCBC", "#A0BC60", "#C0A048", "#7E786C", T(6f, 0.1f));
+        var hau = K(FloraKind.BeachHibiscus, "#8AB048", "#4A7A30", "#20482C", "#C8CCBC", "#A0BC60", "#C0A048", "#7E786C", T(6f, 0.1f, 0f));
         hau.flowers = H("#F2D838", "#F2D838", "#E8782A", "#C8302A");
         Add(hau);
 
@@ -246,18 +247,18 @@ public static class FloraPalette
         lichen.forms = H("#E0A040");
         Add(lichen);
 
-        var ironwood = K(FloraKind.Ironwood, "#A8B494", "#74846A", "#3E5048", "#9CA890", "#B4C094", "#9A6E44", "#4E423A", T(4f, 0.06f));
+        var ironwood = K(FloraKind.Ironwood, "#A8B494", "#74846A", "#3E5048", "#9CA890", "#B4C094", "#9A6E44", "#4E423A", T(4f, 0.06f, 0f));
         ironwood.fruit = H("#7A5A3A");
         Add(ironwood);
 
-        var purslane = K(FloraKind.SeaPurslane, "#A8C050", "#6E9A3C", "#3E6430", "#90A46C", "#C8B040", "#B4482E", "#B0403A", T(12f, 0.12f));
+        var purslane = K(FloraKind.SeaPurslane, "#A8C050", "#6E9A3C", "#3E6430", "#90A46C", "#C8B040", "#B4482E", "#B0403A", T(12f, 0.12f, 0f));
         purslane.flowers = H("#E890B8");
         purslane.forms = H("#C84A3A", "#D8B03A");
         Add(purslane);
 
-        Add(K(FloraKind.SeaGrassMeadow, "#8EA84A", "#5A7A34", "#2E4A2C", "#7E9060", "#A6BC5A", "#8A7A48", "#6A5A40", T(8f, 0.1f)));
+        Add(K(FloraKind.SeaGrassMeadow, "#8EA84A", "#5A7A34", "#2E4A2C", "#7E9060", "#A6BC5A", "#8A7A48", "#6A5A40", T(8f, 0.1f, 0f)));
 
-        var mangrove = K(FloraKind.RedMangrove, "#7AA03E", "#3A6A2C", "#183E28", "#B4B860", "#96B450", "#D0B040", "#7A4A34", T(6f, 0.1f));
+        var mangrove = K(FloraKind.RedMangrove, "#7AA03E", "#3A6A2C", "#183E28", "#B4B860", "#96B450", "#D0B040", "#7A4A34", T(6f, 0.1f, 0f));
         mangrove.flowers = H("#EAE0A8");
         mangrove.fruit = H("#6A8A34");
         Add(mangrove);

@@ -4,7 +4,8 @@ using UnityEngine;
 // The forest island's trees in the scene (B150, B213: every kind, the growth under them drawn only within LowDrawn of the eye): ForestTrees' trees in squares of the island, each square's turns, places and sizes worked out once (ForestShapes.Stand), drawn many at a time with Boat/Forest Tree from a buffer of their places (no instancing variants: a build strips those no material asks for); whole within Whole of the eye (and casting the canopy's shadows within ShadowReach, as the palms', B409), plain past it, none in a square out of the view unless it is near enough to shade it; a square crossing Whole, LowDrawn or ShrubWhole cross-fades its trees between their levels, or thins its low growth away, over TreeLevels.FadeSeconds (F49), each place carrying its dither band (TreeLevels.Banded), and one out of the view takes its levels at once. Islands makes it with the forest island and draws it while the island itself is shown (past that, ForestBeacon's far shape carries the canopy).
 public sealed partial class ForestStand
 {
-    static readonly int TreesId = Shader.PropertyToID("_Trees");
+    static readonly int TreesId = Shader.PropertyToID("_Trees"), TintId = Shader.PropertyToID("_Tint");
+    internal static readonly int FromGroundId = Shader.PropertyToID("_GreenFromGround");
 
     internal sealed class Patch
     {
@@ -31,6 +32,7 @@ public sealed partial class ForestStand
     Bounds extent;
 
     public int Count { get; }
+    readonly bool green;
 
     public sealed class Laid
     {
@@ -38,6 +40,7 @@ public sealed partial class ForestStand
         internal readonly int[] counts = new int[Kinds];
         internal Bounds extent;
         internal int count;
+        internal bool green;
     }
 
     public ForestStand(IslandPlan plan, List<ForestTrees.Tree> trees, Material material) : this(Lay(plan, trees), material) { }
@@ -49,12 +52,13 @@ public sealed partial class ForestStand
         patches.AddRange(laid.patches);
         extent = laid.extent;
         Count = laid.count;
+        green = laid.green;
         System.Array.Copy(laid.counts, Counts, Kinds);
     }
 
-    public static Laid Lay(IslandPlan plan, List<ForestTrees.Tree> trees)
+    public static Laid Lay(IslandPlan plan, List<ForestTrees.Tree> trees, PlantGreen green = null)
     {
-        var laid = new Laid();
+        var laid = new Laid { green = green != null };
         var patches = laid.patches;
         var extent = new Bounds(new Vector3(plan.centre.x, 0f, plan.centre.y), Vector3.one);
         var bySquare = new Dictionary<long, Patch>();
@@ -70,7 +74,8 @@ public sealed partial class ForestStand
             }
             float reach = t.kind == ForestTrees.Kind.Windfall ? t.height : t.height * 0.45f;
             p.bounds.Encapsulate(new Bounds((at + new Vector3(t.tip.x - t.foot.x, t.tip.y - t.foot.y, t.tip.z - t.foot.z) * 0.5f), Vector3.one * (reach * 2f + 4f)));
-            p.kinds[(int)t.kind].Add(Matrix4x4.TRS(at, turn, size));
+            var place = Matrix4x4.TRS(at, turn, size);
+            p.kinds[(int)t.kind].Add(green != null ? green.Placed(place, 1f) : place);
             extent.Encapsulate(p.bounds);
             laid.count++;
             laid.counts[(int)t.kind]++;
@@ -243,6 +248,11 @@ public sealed partial class ForestStand
         var block = blocks[slot] ??= new MaterialPropertyBlock();
         block.SetBuffer(TreesId, buffer);
         var rp = new RenderParams(material) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
+        if (green)
+        {
+            block.SetVector(TintId, PlantGreen.TintOf((ForestTrees.Kind)(slot % Kinds)));
+            block.SetFloat(FromGroundId, PlantGreen.HueSteps);
+        }
         Graphics.RenderMeshPrimitives(rp, mesh, 0, list.Count);
     }
 

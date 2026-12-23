@@ -1,10 +1,11 @@
-// The forest island's trees and the islands' plants (B150, ForestShapes, ForestStand, PlantStand): moved in the wind (B165, Sway.hlsl), drawn many at a time from a buffer of their places (_Trees), coloured in their vertices (grey bark, dark leaves, amber resin that glints, its gloss in alpha), lit by the sun through the canopy's shadows and by the sky (less under the crowns, a little darker near the ground), each tree a little lighter or darker from its place and a plant's hue turned within its kind's own range (_Tint, F60), a leaf's pale underside where it is seen from behind or flicked over by a strong wind (_Undersides, the underside colour in uv2), and thinned by the air (Air.hlsl) as the island's ground is; each place's dither band in its bottom row (StandIn.hlsl, TreeLevels), so a tree crossing a line cross-fades between its two levels and one fading out thins away. A face drawn carrying the kit's room layer (the starting village's thatch) is lit as its room is where it lies in one (KitIndoors.hlsl).
+// The forest island's trees and the islands' plants (B150, ForestShapes, ForestStand, PlantStand): moved in the wind (B165, Sway.hlsl), drawn many at a time from a buffer of their places (_Trees), coloured in their vertices (grey bark, dark leaves, amber resin that glints, its gloss in alpha), lit by the sun through the canopy's shadows and by the sky (less under the crowns, a little darker near the ground), each tree a little lighter or darker from its place and a plant's hue turned within its kind's own range (_Tint, F60; with _GreenFromGround both, and a greying, from the place's bottom row, PlantGreen, #1123), a leaf's pale underside where it is seen from behind or flicked over by a strong wind (_Undersides, the underside colour in uv2), and thinned by the air (Air.hlsl) as the island's ground is; each place's dither band in its bottom row (StandIn.hlsl, TreeLevels), so a tree crossing a line cross-fades between its two levels and one fading out thins away. A face drawn carrying the kit's room layer (the starting village's thatch) is lit as its room is where it lies in one (KitIndoors.hlsl).
 Shader "Boat/Forest Tree"
 {
     Properties
     {
         _FootLight ("The sky's light at a foot", Float) = 0.35
         _Tint ("A place's hue turn from, to (degrees), brightness from, to", Vector) = (0, 0, 0.8, 1.2)
+        _GreenFromGround ("Hue, brightness and greying read from the place: its hue steps, 0 off", Float) = 0
         _Undersides ("Leaves show their own undersides", Float) = 0
         _LeafFlash ("The wind's share of flicked leaves, and its phase", Vector) = (0, 0, 0, 0)
     }
@@ -26,6 +27,7 @@ Shader "Boat/Forest Tree"
         float _FootLight;
         float4 _Tint;
         float _Undersides;
+        float _GreenFromGround;
         float4 _LeafFlash;
 
         half3 HueTurned(half3 c, float degrees)
@@ -34,6 +36,11 @@ Shader "Boat/Forest Tree"
             float3 k = float3(0.57735, 0.57735, 0.57735);
             float ca = cos(a);
             return c * ca + cross(k, c) * sin(a) + k * dot(k, c) * (1.0 - ca);
+        }
+
+        half3 Greyed(half3 c, float share)
+        {
+            return lerp(c, dot(c, half3(0.2126, 0.7152, 0.0722)).xxx, share);
         }
 
         float3 TreePoint(float3 p, uint id)
@@ -98,11 +105,24 @@ Shader "Boat/Forest Tree"
                 float3 root = TreePoint(float3(0, 0, 0), id);
                 float tone = frac(sin(dot(root.xz, float2(12.9898, 78.233))) * 43758.5453);
                 float hue = frac(sin(dot(root.xz, float2(39.3467, 11.135))) * 24634.6345);
+                float grey = 0.0;
+                if (_GreenFromGround > 0.5)
+                {
+                    float held = _Trees[id]._m32;
+                    hue = floor(held) / _GreenFromGround;
+                    grey = frac(held);
+                    tone = _Trees[id]._m33;
+                }
                 float turn = lerp(_Tint.x, _Tint.y, hue);
                 float bright = lerp(_Tint.z, _Tint.w, tone);
                 o.color = half4(max(HueTurned(input.color.rgb, turn), 0.0) * bright, input.color.a);
                 half3 back = _Undersides > 0.5 ? input.underOS.rgb : input.color.rgb;
                 o.underside = max(HueTurned(back, turn), 0.0) * bright;
+                if (_GreenFromGround > 0.5)
+                {
+                    o.color.rgb = Greyed(o.color.rgb, grey);
+                    o.underside = Greyed(o.underside, grey);
+                }
                 float windy = _LeafFlash.x;
                 float flick = sin(_LeafFlash.y * 1.7 + input.sway.z * 5.0 + 9.0 * input.sway.y + root.x * 0.37 + root.z * 0.21);
                 o.flash = _Undersides * windy * saturate((flick - 1.0 + 0.9 * windy) * 3.0) * step(0.001, input.sway.y);

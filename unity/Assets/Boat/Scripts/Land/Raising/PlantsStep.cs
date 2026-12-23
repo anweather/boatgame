@@ -19,7 +19,7 @@ public sealed partial class PlantsStep : RaisingStep
         if (material != null)
         {
             foreach (var _ in FloraStand.MeshesInParts(MeshesMsAFrame)) yield return null;
-            using (Cost.Of(Flora)) g.floraStand = new FloraStand(plan, g.flora, material);
+            using (Cost.Of(Flora)) g.floraStand = new FloraStand(plan, g.flora, material, island.Of<ForestStep.Made>().green);
             yield return null;
         }
         var centre = new Vector3(plan.centre.x, 0f, plan.centre.y);
@@ -38,7 +38,7 @@ public sealed partial class PlantsStep : RaisingStep
         {
             yield return null;
             foreach (var _ in PlantStand.ShapesInParts(MeshesMsAFrame)) yield return null;
-            using (Cost.Of(Plants)) g.plants = new PlantStand(plan, g.beach, g.inland, g.fallen, material);
+            using (Cost.Of(Plants)) g.plants = new PlantStand(plan, g.beach, g.inland, g.fallen, material, island.Of<ForestStep.Made>().green);
         }
         yield return null;
         using (Cost.Of(Kept)) InlandPlants.Keep(new InlandPlants.Stand(plan, g.inland));

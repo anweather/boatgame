@@ -9,6 +9,7 @@ public sealed class ForestStep : RaisingStep
         public List<ForestTrees.Tree> trees;
         public ForestStand.Laid laid;
         public ForestStand stand;
+        public PlantGreen green;
     }
 
     public const int TrunksAFrame = 250;
@@ -35,7 +36,8 @@ public sealed class ForestStep : RaisingStep
         if (plan.tall == null && plan.Grown == null) return;
         var g = island.Of<Made>();
         g.trees = plan.Grown != null ? GrownForest.Place(plan, island.heights, island.n, island.step) : ForestTrees.Place(plan);
-        g.laid = ForestStand.Lay(plan, g.trees);
+        g.green = PlantGreen.Of(plan, island.heights, island.n, island.step);
+        g.laid = ForestStand.Lay(plan, g.trees, g.green);
         ForestStand.Prepare();
         if (plan.Grown == null) island.shade = PalmPlan.Map(ForestStand.Shade(g.trees));
         foreach (var tree in g.trees) if (!ForestTrees.Low(tree.kind)) island.standing.Add(new Vector2(tree.foot.x, tree.foot.z));
@@ -45,7 +47,7 @@ public sealed class ForestStep : RaisingStep
     {
         var g = island.Of<Made>();
         if (g.trees == null) return;
-        g.stand = new ForestStand(g.laid ?? ForestStand.Lay(island.plan, g.trees), island.owner.forestTrunks);
+        g.stand = new ForestStand(g.laid ?? ForestStand.Lay(island.plan, g.trees, g.green), island.owner.forestTrunks);
     }
 
     public override IEnumerable Later(RaisedIsland island)

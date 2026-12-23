@@ -1,0 +1,11 @@
+# Experiment #1123: the grown home's plants greened by a hash of their place and by the ground they stand on: from the sea off its north-east side with the wet weather side on the left and the dry lee on the right, in the morning, at noon, in the evening, under broken cloud and from 60 m up; the weather side alone, the lee alone; and a naupaka at the shore, which should keep its own green. Seed 1.
+# node tools/views/views.mjs tools/views/far/e1123-plant-green-views.txt <folder>/off; node tools/views/views.mjs tools/views/far/e1123-plant-green-views.txt <folder>/on --game -plant-green
+# name  hour  place  yaw  pitch  fov  weather  with  near
+both-morning  8.5   xyz:66,3,960    228  7   55  overcast=0,mid=0  -  -
+both-noon     12.5  xyz:66,3,960    228  7   55  overcast=0,mid=0  -  -
+both-evening  16.5  xyz:66,3,960    228  7   55  overcast=0,mid=0  -  -
+both-cloud    12.5  xyz:66,3,960    228  7   55  overcast=0.5,mid=0.3  -  -
+both-high     12.5  xyz:66,60,960   228  3   55  overcast=0,mid=0  -  -
+weather-noon  12.5  xyz:234,3,-212  295  7   55  overcast=0,mid=0  -  -
+lee-noon      12.5  xyz:-839,3,1156 180  8   55  overcast=0,mid=0  -  -
+naupaka       12.5  flora-naupaka:3,1.7,0  island  -10  60  overcast=0,mid=0  -  -

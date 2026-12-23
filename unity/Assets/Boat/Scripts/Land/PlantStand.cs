@@ -22,11 +22,13 @@ public sealed partial class PlantStand
     readonly GraphicsBuffer[] buffers = new GraphicsBuffer[Kinds];
     readonly MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[Kinds];
     Bounds extent;
+    readonly bool green;
 
     public int[] Counts { get; } = new int[Kinds];
 
-    public PlantStand(IslandPlan plan, List<BeachPlants.Piece> beach, List<InlandPlants.Piece> inland, List<FallenPalms.Log> fallen, Material material)
+    public PlantStand(IslandPlan plan, List<BeachPlants.Piece> beach, List<InlandPlants.Piece> inland, List<FallenPalms.Log> fallen, Material material, PlantGreen green = null)
     {
+        this.green = green != null;
         this.material = material;
         for (int k = 0; k < Kinds; k++) near[k] = new List<Matrix4x4>();
         Shapes();
@@ -44,7 +46,8 @@ public sealed partial class PlantStand
                 patches.Add(p);
             }
             p.bounds.Encapsulate(new Bounds(at + Vector3.up * size.y * 0.5f, new Vector3(Mathf.Max(size.x, size.z), size.y, Mathf.Max(size.x, size.z)) * 1.5f + Vector3.one));
-            p.kinds[(int)kind].Add(Matrix4x4.TRS(at, turn, size));
+            var place = Matrix4x4.TRS(at, turn, size);
+            p.kinds[(int)kind].Add(green != null && Flora(kind) is { } flora ? green.Placed(place, FloraPalette.Of(flora).tint.salt) : place);
             extent.Encapsulate(p.bounds);
             Counts[(int)kind]++;
         }
@@ -163,6 +166,7 @@ public sealed partial class PlantStand
         block.SetFloat(UndersidesId, flora != null ? 1f : 0f);
         block.SetVector(LeafFlashId, Flash);
         block.SetFloat(FootLightId, UnderOpenSky((Kind)slot) ? OpenSkyFoot : material.GetFloat(FootLightId));
+        if (green && flora != null) block.SetFloat(ForestStand.FromGroundId, PlantGreen.HueSteps);
         var shadows = Shadowless((Kind)slot) ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
         var rp = new RenderParams(material) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
         var mesh = slot == (int)Kind.Vine && !ShoreShapes.GloryOpen(Hour) ? gloryClosed : meshes[slot];

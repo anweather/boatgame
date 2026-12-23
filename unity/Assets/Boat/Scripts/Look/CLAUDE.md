@@ -32,6 +32,11 @@ islands' plan) or what they do (life, the land): only how they are drawn. The pl
   and `FloraSectionTests.cs`. Drawn in the game from the kit's recipes and palette: `ShoreShapes` (the beach and strand),
   `GardenShapes` (the village's gardens) and `ZoneShapes` (the lowland, stream banks and hilltop), each a whole level near
   and a plain one far, laid by the land's `FloraStand` (`../../../../docs/islands-and-land.md`, "The island flora's new kinds").
+- **A plant's green from its ground (#1123, `-plant-green`, off by default):** `PlantGreen` measures the grown home's
+  wetness and salt once and gives each plant its share of its kind's hue and brightness and a greying, carried in its
+  place's bottom row (`m32`, `m33`; `m30`, `m31` are `TreeLevels`' band) to `ForestTree.shader`. How far a kind feels the
+  salt is `FloraTint.salt`. Tests `core/Tests.Look/PlantGreenTests.cs`; the numbers and what is left,
+  `docs/research/experiments/1123-plant-green/README.md`.
 - **The baked fire (X37, the study `docs/design/studies/fire-rendering.md`, steps 2 and 3):** `FireRecipe` (the torch, the
   bonfire, the meadow's wall, the ship's fire: grid, loop, bed, burn, cooling, lift, swirl and stir), `FireFlow` (stable
   fluids on a square grid, row 0 the bottom: semi-Lagrangian advection sharpened by a MacCormack step for heat, fuel and soot,

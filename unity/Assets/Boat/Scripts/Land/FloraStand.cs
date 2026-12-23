@@ -36,6 +36,7 @@ public sealed partial class FloraStand
     bool[] seen = new bool[0];
     float[][] shownBy = new float[0][], wholeBy = new float[0][];
     bool stale = true;
+    readonly bool green;
 
     public int[] Counts { get; }
 
@@ -69,8 +70,9 @@ public sealed partial class FloraStand
         }
     }
 
-    public FloraStand(IslandPlan plan, List<FloraPiece> pieces, Material material)
+    public FloraStand(IslandPlan plan, List<FloraPiece> pieces, Material material, PlantGreen green = null)
     {
+        this.green = green != null;
         this.material = material;
         Meshes();
         slots = new Slot[shapes.Length];
@@ -99,7 +101,8 @@ public sealed partial class FloraStand
             }
             float reach = Mathf.Max(p.size.x, p.size.z) * 1.5f + 1f;
             patch.bounds.Encapsulate(new Bounds(at + Vector3.up * p.size.y * 0.5f, new Vector3(reach, p.size.y + 1f, reach)));
-            patch.slots[slot].Add(Matrix4x4.TRS(at, Quaternion.Euler(0f, p.turn, 0f), p.size));
+            var place = Matrix4x4.TRS(at, Quaternion.Euler(0f, p.turn, 0f), p.size);
+            patch.slots[slot].Add(green != null ? green.Placed(place, FloraPalette.Of(p.kind).tint.salt) : place);
             extent.Encapsulate(patch.bounds);
             Counts[slot]++;
             placed.Add((p.kind, at, p.size));
@@ -193,6 +196,7 @@ public sealed partial class FloraStand
         block.SetVector(TintId, FloraPalette.ShaderTint(slot.kind));
         block.SetFloat(UndersidesId, 1f);
         block.SetVector(LeafFlashId, PlantStand.Flash);
+        if (green) block.SetFloat(ForestStand.FromGroundId, PlantGreen.HueSteps);
         var shadows = IsTree(slot.kind) ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
         var rp = new RenderParams(material) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
         Graphics.RenderMeshPrimitives(rp, level.mesh, 0, list.Count);
