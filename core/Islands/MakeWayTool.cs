@@ -38,7 +38,7 @@ public static class MakeWayTool
     static int Grounds(string to)
     {
         Directory.CreateDirectory(to);
-        foreach (var (key, make) in new (string, Func<Func<float, float, float, float>, WayGround>)[] { (CapLanding.Key, TownWayGround.OfCaps), (StiltQuarter.Key, TownWayGround.OfStilts) })
+        foreach (var (key, make) in new (string, Func<Func<float, float, float, float>, WayGround>)[] { (CapLanding.Key, CapWayGround.Made), (StiltQuarter.Key, StiltWayGround.Made) })
         {
             var clock = Stopwatch.StartNew();
             var walk = Walked(key);
@@ -237,7 +237,7 @@ public static class MakeWayTool
 
     static int Cost()
     {
-        Console.WriteLine(WayCost.Of());
+        Console.WriteLine(WayCost.Of(() => Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency));
         return 0;
     }
 }

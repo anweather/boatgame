@@ -24,7 +24,7 @@ public sealed class WayPlace
     public static WayPlace Caps(PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, CapHour hour = CapHour.Dusk)
     {
         var ground = Kept(CapLanding.Key);
-        var life = CapsAlive.Of(hour, rows.All, frames, 900f, ground);
+        var life = CapTownAlive.Of(hour, rows.All, frames, 900f, ground);
         return new WayPlace { name = "the caps", life = life, folk = new LiveWay(life), ground = ground, ways = CapLanding.Plan.ways.Where(w => w.kind != CapWay.Door).Select(w => (w.line, w.half)).ToList(), until = 700f };
     }
 

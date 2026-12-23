@@ -6,7 +6,8 @@ lit windows (`CityWindowsShown`), its people's face (`CityPeopleFace`), the talk
 in its scene (`CityViews`), the one file where the city's faces are filled (`CityFacesFilled`), and the starting village laid and drawn on the home island (C149:
 `HomeVillageLaid`, `HomeVillageDrawn`, `HomeVillageLetGo`; #1556: `TalkTowns.Home`, `TalkTownsHome.cs`, the village as the talk's town with its 24 people;
 #149: the 24 alive, `HomeCast` who is who, `HomePosts` a row a place, `HomeVillageAlive` their day joined; `CapCast` the town in the caps; drawn behind `-people` by
-`VillagePeople`, `VillagerShown` and `VillageCrowd`, never compiled yet: `docs/design/studies/149-villages-alive/README.md`). Not its look (`../Look/`),
+`VillagePeople`, `VillagerShown` and `VillageCrowd`, never compiled yet: `docs/design/studies/149-villages-alive/README.md`; and making way for the players behind `-people-make-way`, never compiled either:
+`TownWayGround`, `CapTownAlive`, `CapFolkWay`, `WayPlayersNear`, `CapTownMakeWay`: `docs/design/studies/149-make-way/README.md`). Not its look (`../Look/`),
 its faces (`../Faces/`), its own scene (`../Scene/`) or its measurers (`../../Measure/`: `CityWalk`, `CityVisit`, `CityChecks`, `PassageHelm`, in `Boat.Measure`).
 
 - **May reference:** `Boat.World`, `Materials`, `LandPlan`, `Paths`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Look`, `Land`, `IslandMaker`, `Boats`,

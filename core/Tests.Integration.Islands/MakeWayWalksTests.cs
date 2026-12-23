@@ -71,4 +71,16 @@ public class MakeWayWalksTests
         Assert.Greater(off, 0.3f);
         Assert.GreaterOrEqual(nearest, PeopleMakeWay.PlayerApart - 0.01f);
     }
+
+    [Test]
+    public void WhatALoadCallsIsShortAndNeverTheSameTwiceRunning()
+    {
+        foreach (var voice in CityVoices.All.Concat(CityVoices.Villages))
+            for (int time = 0; time < 6; time++)
+            {
+                string said = WayCalls.Say(voice, 1, 7, time);
+                Assert.LessOrEqual(said.Split(' ').Length, 7, said);
+                Assert.AreNotEqual(said, WayCalls.Say(voice, 1, 7, time + 1));
+            }
+    }
 }

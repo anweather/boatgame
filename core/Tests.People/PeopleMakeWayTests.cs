@@ -246,8 +246,7 @@ public class PeopleMakeWayTests
     [Test]
     public void AFrameOfAHundredAndFiftyAndFourPlayersAllocatesNothing()
     {
-        var cost = WayCost.Of(600);
-        TestContext.Out.WriteLine(cost);
+        var cost = WayCost.Of(() => 0.0, 600);
         Assert.AreEqual(0, cost.bytes);
         Assert.Greater(cost.asked, 60);
     }

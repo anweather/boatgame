@@ -29,6 +29,7 @@ export function voiceSource(id, plan, v) {
   const t = v.talk;
   const lines = [`id = ${s(id)}`, `plan = ${s(plan)}`, `name = ${s(v.name)}`, `rhythm = ${s(v.rhythm)}`, `murmur = ${murmur(v.murmur)}`];
   for (const k of lists) lines.push(`${k} = ${arr(v[k])}`);
+  if (v.mind) lines.push(`mind = ${arr(v.mind)}`);
   for (const k of talkWords) lines.push(`${k} = ${s(t[k])}`);
   for (const k of talkMaps) lines.push(`${k} = ${map(t[k])}`);
   for (const k of talkLists) lines.push(`${k} = ${arr(t[k])}`);

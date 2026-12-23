@@ -85,7 +85,7 @@ public sealed class FolkLaid
     {
         var film = System.Text.Json.JsonSerializer.Deserialize<WalkedFilm>(File.ReadAllText(walk));
         var ground = WayGround.Read(File.ReadAllBytes(Path.Combine(Root, "..", "..", "Resources", "Ways", CapLanding.Key + ".bytes")));
-        var life = CapsAlive.Of(CapHour.Dusk, Rows.All, Frames, 900f, ground);
+        var life = CapTownAlive.Of(CapHour.Dusk, Rows.All, Frames, 900f, ground);
         var laid = new FolkLaid();
         foreach (float _ in seconds) laid.frames.Add(new Scene.Plain { look = Painting, paint = "", painting = Painting, colour = Color.white, smoothness = 0.16f, twoSided = true });
         var folk = new LiveWay(life);

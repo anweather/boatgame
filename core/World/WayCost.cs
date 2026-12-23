@@ -1,6 +1,5 @@
 // What a frame of making way costs (#149, PeopleMakeWay): a town's people crowded to a hundred and fifty round four players who walk through them, timed frame by frame, and what it allocates; the people's own clock left out by a stand-in that costs nothing.
 using System;
-using System.Diagnostics;
 using System.Linq;
 using UnityEngine;
 
@@ -46,7 +45,7 @@ public sealed class WayCost
         return WayGround.Of(Enumerable.Range(0, n * n).Where(k => shut == null || !shut(k % n, k / n)).ToDictionary(k => (k % n, k / n), _ => 0f));
     }
 
-    public static WayCost Of(int frames = 1800)
+    public static WayCost Of(Func<double> seconds, int frames = 1800)
     {
         var folk = new Square();
         var way = new PeopleMakeWay(3, folk.Count, Open());
@@ -64,12 +63,13 @@ public sealed class WayCost
                 float a = t * 0.12f + p * 1.6f;
                 players[p] = new WayPlayer { at = new Vector3(40f + MathF.Cos(a) * (4f + 2f * p), 0f, 40f + MathF.Sin(a) * (4f + 2f * p)), going = new Vector2(-MathF.Sin(a), MathF.Cos(a)) * (0.12f * (4f + 2f * p)) };
             }
-            long had = GC.GetAllocatedBytesForCurrentThread(), from = Stopwatch.GetTimestamp();
+            long had = GC.GetAllocatedBytesForCurrentThread();
+            double from = seconds();
             way.Step(folk, clock, t, dt, players, 4);
-            long until = Stopwatch.GetTimestamp();
+            double until = seconds();
             if (f < 0) continue;
             cost.bytes += GC.GetAllocatedBytesForCurrentThread() - had;
-            took[f] = (until - from) * 1000.0 / Stopwatch.Frequency;
+            took[f] = (until - from) * 1000.0;
             cost.asked = Math.Max(cost.asked, way.Asked);
         }
         Array.Sort(took);

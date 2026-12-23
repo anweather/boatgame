@@ -2673,6 +2673,13 @@ and the sailing word follows once in brackets.
   is those who talk together: one speaks, the others look at them. They are drawn three ways by distance: **near** a whole
   body, **baked** one cheap body with its act read from numbers, **plain** the **crowd**'s old shapes.
 
+**Making way**: **aside**, **behind**, a **sign**, the **way's ground** (#149)
+: What a town's people do for a player who comes near (`PeopleMakeWay`), worked out by each machine for its own eye and laid over the
+  clock's place for them. **Aside** is how far they have stepped off their way; **behind** is how many seconds they are late on it, having
+  waited, and they walk a little faster until they are not. A **sign** is what they show of having seen you (a glance, a nod, a look back,
+  a hand on a child's head, a lamp lifted, a call), a few at a time in a whole place (`WaySigns`). The **way's ground** is where they can
+  stand to do it: the town's ground in small squares, each knowing how far the nearest wall or edge is (`WayGround`).
+
 **Village works**
 : The ladder of six things home builds when a crew pays coins and goods into them, each after the one below (K27,
   D6, `VillageWorks`): the **smokehouse** (smoke by the dock; fresh fish smoked into salted fish), the **loom house**

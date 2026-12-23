@@ -6,7 +6,7 @@ using UnityEngine;
 [DefaultExecutionOrder(-50)]
 public sealed class CapTownMakeWay : MonoBehaviour
 {
-    public const string Flag = "-people-make-way", Ground = "Ways/cap-landing";
+    public const string Ground = "Ways/cap-landing";
 
     readonly List<CapStroll> seen = new();
     readonly HashSet<CapStroll> asked = new();
@@ -20,7 +20,7 @@ public sealed class CapTownMakeWay : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (!CommandLine.Has(Flag) || !CapTownInWorld.On) return;
+        if (!CommandLine.Has(PeopleMakeWay.Flag) || !CapTownInWorld.On) return;
         var go = new GameObject("The caps' people make way");
         DontDestroyOnLoad(go);
         go.AddComponent<CapTownMakeWay>();

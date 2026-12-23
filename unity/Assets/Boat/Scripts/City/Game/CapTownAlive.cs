@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 
 // The town in the caps' people at one of its hours brought alive (#149): where its day puts them (CapTown.Folk) gathered into company (CapCompany), those on the move walking their ways as the town's own do (CapStroll), each handed to TownAlive with a bare word for what they do; given the ground they walk on (WayGround), those on the move go over a brook's stones and not through them.
-public static class CapsAlive
+public static class CapTownAlive
 {
     public const float Every = 0.35f;
 

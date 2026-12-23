@@ -32,6 +32,7 @@ public struct WayAside
 
 public sealed class PeopleMakeWay
 {
+    public const string Flag = "-people-make-way";
     public const float Asks = 12f, SameFloor = 2.2f, PlayerApart = 0.45f, KeepsOff = 0.55f, PeopleApart = 0.46f, Shoulders = 0.6f, WallApart = 0.2f, Tight = 0.6f, Runs = 2.4f, Stands = 0.3f, CatchesUp = 0.45f, Jumps = 0.5f, Strays = 1.4f, Squeezed = 0.31f, NoRoom = 0.13f, WithinWall = 0.05f, Ahead = 6f, Enough = 0.45f, Brakes = 5f, Cares = 8f, OffFloor = 0.5f, LongBehind = 45f, Beside = 2.5f;
     public const int MostBeside = 10;
     public const int Salt = 14907;

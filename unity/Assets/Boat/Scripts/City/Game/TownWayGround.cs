@@ -3,29 +3,13 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// A town's ground for its people to step aside on (#149, WayGround) made from the town as it is drawn: every triangle of its buildings, stems, stalls, fences and boats that a body would meet between the knee and the crown shuts the squares it is in and those a shoulder away, a floor nobody can step up to from the ways shuts itself, and so does the water. Of the town in the caps, the stilt quarter and the home village; for any other, its plan, its ways and its floor are enough.
+// A town's ground for its people to step aside on (#149, WayGround) made from the town as it is drawn: every triangle of its buildings, stems, stalls, fences and boats that a body would meet between the knee and the crown shuts the squares it is in and those a shoulder away, a floor nobody can step up to from the ways shuts itself, and so does the water. Of the home village here; of the caps by CapWayGround, of the stilts by StiltWayGround; for any other town, its plan, its ways and its floor are enough.
 public static class TownWayGround
 {
     public const float Beside = 5f, Knee = 0.34f, Crown = 1.66f, Shoulder = 0.12f, StepUp = 0.3f, OverWater = 0.05f;
     const float Cell = WayGround.Cell, Fine = 0.1f;
 
-    public static WayGround OfCaps(Func<float, float, float, float> stands = null)
-    {
-        var ground = TestGrounds.Use(CapLanding.Key);
-        var plan = TestGroundVillages.Plan(CapLanding.Key);
-        var lines = new List<(Vector2[] line, float half)>();
-        foreach (var w in CapLanding.Plan.ways) lines.Add((w.line, w.half));
-        return Of(plan, ground.Height, lines, Over(CapLanding.HeightAt, stands), ground.Water);
-    }
-
-    static Func<float, float, float> Over(Func<float, float, float> floor, Func<float, float, float, float> stands) => stands == null ? floor : (x, z) => stands(x, z, floor(x, z));
-
-    public static WayGround OfStilts(Func<float, float, float, float> stands = null)
-    {
-        var ground = TestGrounds.Use(StiltQuarter.Key);
-        var plan = TestGroundVillages.Plan(StiltQuarter.Key);
-        return Of(plan, ground.Height, plan.ways, Over((x, z) => plan.DeckAt(new Vector2(x, z)), stands), ground.Water);
-    }
+    public static Func<float, float, float> Over(Func<float, float, float> floor, Func<float, float, float, float> stands) => stands == null ? floor : (x, z) => stands(x, z, floor(x, z));
 
     public static WayGround OfHome(HomeVillagePlan plan, float water)
     {

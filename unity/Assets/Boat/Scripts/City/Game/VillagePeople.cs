@@ -65,7 +65,7 @@ public class VillagePeople : MonoBehaviour
             enabled = false;
             return;
         }
-        makesWay = CommandLine.Has(CapTownMakeWay.Flag);
+        makesWay = CommandLine.Has(PeopleMakeWay.Flag);
         seed = Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
     }
 

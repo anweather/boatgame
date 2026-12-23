@@ -7,7 +7,7 @@ using UnityEngine;
 public sealed class WayGround
 {
     public const float Cell = 0.2f, Step = 0.01f, Farthest = 2.5f, Rise = 0.02f;
-    public const int Side = 32, Mark = 0x57415931;
+    public const int Side = 32, Stamp = 0x57415931;
 
     readonly int x0, z0, wide, deep;
     readonly int[] tileAt;
@@ -122,7 +122,7 @@ public sealed class WayGround
     public void Write(Stream to)
     {
         using var w = new BinaryWriter(to, System.Text.Encoding.UTF8, true);
-        w.Write(Mark);
+        w.Write(Stamp);
         foreach (int n in new[] { x0, z0, wide, deep, Tiles }) w.Write(n);
         foreach (int t in tileAt) w.Write((short)t);
         using var small = new System.IO.Compression.DeflateStream(to, System.IO.Compression.CompressionLevel.Optimal, true);
@@ -151,7 +151,7 @@ public sealed class WayGround
     {
         using var from = new MemoryStream(data);
         using var r = new BinaryReader(from);
-        if (r.ReadInt32() != Mark) throw new InvalidDataException("not a way's ground");
+        if (r.ReadInt32() != Stamp) throw new InvalidDataException("not a way's ground");
         int x0 = r.ReadInt32(), z0 = r.ReadInt32(), wide = r.ReadInt32(), deep = r.ReadInt32(), many = r.ReadInt32() * Side * Side;
         var at = new int[wide * deep];
         for (int i = 0; i < at.Length; i++) at[i] = r.ReadInt16();
