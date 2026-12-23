@@ -112,7 +112,7 @@ public static class CapGrowth
             float swing = 0.03f * (U(c.number, k, 7013) - 0.5f);
             Vector3 P(int i, int j)
             {
-                float t = i / (float)along, share = Mathf.Lerp(start, 0.965f, t), deep = hang * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.06f + 0.94f * t)), 0.75f);
+                float t = i / (float)along, share = Mathf.Lerp(start, 0.965f, t), deep = hang * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Clamp01(0.06f + 0.94f * t))), 0.75f);
                 float up = UnderAt(c, share) - 0.6f * lip * share + 0.02f - (j == 0 ? 0f : deep);
                 return CapPoint(c, a + swing * Mathf.Sin(5f * t), share, up, share * share * share);
             }
