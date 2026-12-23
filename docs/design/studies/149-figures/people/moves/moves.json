@@ -14,7 +14,7 @@
   "seconds": 2.4,
   "loop": false,
   "body": "grown",
-  "bytes": 31940,
+  "bytes": 32728,
   "what": "A hand up beside the face, brows lifted, a small wave"
  },
  {
@@ -23,7 +23,7 @@
   "seconds": 3.0,
   "loop": false,
   "body": "grown",
-  "bytes": 33484,
+  "bytes": 34072,
   "what": "The whole arm swung over the head: read from 15 m and more"
  },
  {
@@ -41,7 +41,7 @@
   "seconds": 1.9,
   "loop": false,
   "body": "grown",
-  "bytes": 29504,
+  "bytes": 29644,
   "what": "Two deep nods, an open hand"
  },
  {
@@ -50,7 +50,7 @@
   "seconds": 2.0,
   "loop": false,
   "body": "grown",
-  "bytes": 29348,
+  "bytes": 29924,
   "what": "The head shaken, a flat hand cut sideways"
  },
  {
@@ -59,7 +59,7 @@
   "seconds": 2.8,
   "loop": false,
   "body": "grown",
-  "bytes": 30760,
+  "bytes": 31404,
   "what": "A hand laid on the heart, a small bow with the eyes shut"
  },
  {
@@ -68,7 +68,7 @@
   "seconds": 3.2,
   "loop": false,
   "body": "grown",
-  "bytes": 35968,
+  "bytes": 36508,
   "what": "A high hand whose fingers fold and open, the head to one side"
  },
  {
@@ -77,7 +77,7 @@
   "seconds": 2.6,
   "loop": false,
   "body": "grown",
-  "bytes": 35260,
+  "bytes": 34676,
   "what": "The arm goes out open and scoops you in, twice"
  },
  {
@@ -86,7 +86,7 @@
   "seconds": 3.2,
   "loop": false,
   "body": "grown",
-  "bytes": 34232,
+  "bytes": 34084,
   "what": "The eyes go first, then the head, then the arm; a look back at you to see that you saw"
  },
  {
@@ -95,7 +95,7 @@
   "seconds": 2.8,
   "loop": false,
   "body": "grown",
-  "bytes": 32676,
+  "bytes": 33692,
   "what": "An open hand laid along the way, chopped twice, and a nod"
  },
  {
@@ -104,7 +104,7 @@
   "seconds": 2.0,
   "loop": false,
   "body": "grown",
-  "bytes": 31612,
+  "bytes": 32624,
   "what": "Both palms turned up, the shoulders to the ears, the mouth pulled down"
  },
  {
@@ -113,7 +113,7 @@
   "seconds": 3.2,
   "loop": false,
   "body": "grown",
-  "bytes": 33436,
+  "bytes": 35324,
   "what": "An ask held out: a token on the open palm, the eyes from it to you"
  },
  {
@@ -122,7 +122,7 @@
   "seconds": 2.8,
   "loop": false,
   "body": "grown",
-  "bytes": 32096,
+  "bytes": 33040,
   "what": "Six claps before the chest"
  },
  {
@@ -131,7 +131,7 @@
   "seconds": 2.6,
   "loop": false,
   "body": "grown",
-  "bytes": 38976,
+  "bytes": 41456,
   "what": "Both arms thrown up and two hops: read from across the water"
  },
  {
@@ -140,7 +140,7 @@
   "seconds": 3.0,
   "loop": false,
   "body": "grown",
-  "bytes": 33100,
+  "bytes": 32748,
   "what": "The head goes back and the arm up"
  },
  {
@@ -149,7 +149,7 @@
   "seconds": 2.6,
   "loop": false,
   "body": "grown",
-  "bytes": 38516,
+  "bytes": 39092,
   "what": "A finger at the lips, the other hand pressing the air down, a small crouch"
  },
  {
@@ -158,7 +158,7 @@
   "seconds": 3.0,
   "loop": false,
   "body": "grown",
-  "bytes": 31012,
+  "bytes": 31364,
   "what": "A step in, a hand set on the other's near shoulder and patted twice"
  },
  {
@@ -167,7 +167,7 @@
   "seconds": 3.4,
   "loop": false,
   "body": "grown",
-  "bytes": 35776,
+  "bytes": 36040,
   "what": "A hand held down to one sitting, and a pull"
  },
  {
@@ -176,7 +176,7 @@
   "seconds": 3.4,
   "loop": false,
   "body": "grown",
-  "bytes": 36168,
+  "bytes": 36488,
   "what": "Taken by the hand and up from the ground"
  },
  {
@@ -203,7 +203,7 @@
   "seconds": 3.4,
   "loop": false,
   "body": "grown",
-  "bytes": 32464,
+  "bytes": 33144,
   "what": "A flat hand over the brow, and a slow look along the horizon"
  },
  {
@@ -212,7 +212,7 @@
   "seconds": 3.4,
   "loop": false,
   "body": "grown",
-  "bytes": 33220,
+  "bytes": 32740,
   "what": "Everything stops; a hand cupped behind the ear turned to the sound"
  },
  {
@@ -221,7 +221,7 @@
   "seconds": 3.4,
   "loop": false,
   "body": "grown",
-  "bytes": 32500,
+  "bytes": 33836,
   "what": "Bone city: a hand laid flat on the nearest rib before a true thing"
  },
  {
@@ -230,7 +230,7 @@
   "seconds": 3.2,
   "loop": false,
   "body": "grown",
-  "bytes": 34768,
+  "bytes": 35556,
   "what": "Stilt city: two flat hands one over the other, a lamp and its double: as it should be"
  },
  {
@@ -261,12 +261,30 @@
   "what": "Town in the caps: never a pointed finger; the whole body turned to face the way"
  },
  {
+  "name": "TurnLeft",
+  "kind": "go",
+  "seconds": 1.4,
+  "loop": false,
+  "body": "grown",
+  "bytes": 25884,
+  "what": "A quarter turn: the eyes, the head, then the feet, a step each"
+ },
+ {
+  "name": "TurnRight",
+  "kind": "go",
+  "seconds": 1.4,
+  "loop": false,
+  "body": "grown",
+  "bytes": 25888,
+  "what": "A quarter turn: the eyes, the head, then the feet, a step each"
+ },
+ {
   "name": "ChalkPlank",
   "kind": "chalk",
   "seconds": 3.2,
   "loop": false,
   "body": "grown",
-  "bytes": 31672,
+  "bytes": 33352,
   "what": "Chalk city: an eye along a flat hand, as along a plank, to show the way"
  },
  {
@@ -275,7 +293,7 @@
   "seconds": 3.2,
   "loop": false,
   "body": "grown",
-  "bytes": 29484,
+  "bytes": 30184,
   "what": "Chalk city: dust rubbed off the fingers while thinking"
  },
  {
@@ -284,7 +302,7 @@
   "seconds": 3.2,
   "loop": false,
   "body": "grown",
-  "bytes": 29616,
+  "bytes": 29956,
   "what": "Salt city: what is handed over is weighed on the palm before it is looked at"
  },
  {
@@ -293,7 +311,7 @@
   "seconds": 2.6,
   "loop": false,
   "body": "grown",
-  "bytes": 32048,
+  "bytes": 32472,
   "what": "Salt city: salt brushed from the sleeve at the end of a sentence"
  },
  {
@@ -311,7 +329,7 @@
   "seconds": 2.2,
   "loop": false,
   "body": "grown",
-  "bytes": 29648,
+  "bytes": 30100,
   "what": "City of hulks: two knocks on the wood: done"
  },
  {
@@ -320,7 +338,7 @@
   "seconds": 3.4,
   "loop": false,
   "body": "grown",
-  "bytes": 32524,
+  "bytes": 32732,
   "what": "Cone city: a look up at the plume, then a flat hand tilted as it leans"
  },
  {
@@ -329,7 +347,7 @@
   "seconds": 2.8,
   "loop": false,
   "body": "grown",
-  "bytes": 32256,
+  "bytes": 33604,
   "what": "City on the giant: a flat hand laid on the air: softly, it sleeps"
  },
  {
@@ -338,7 +356,7 @@
   "seconds": 2.6,
   "loop": false,
   "body": "grown",
-  "bytes": 29252,
+  "bytes": 29496,
   "what": "City on the giant: a touch to the lashing knot at the throat, the eyes shut as it sleeps"
  },
  {
@@ -356,7 +374,7 @@
   "seconds": 2.4,
   "loop": false,
   "body": "grown",
-  "bytes": 35272,
+  "bytes": 36348,
   "what": "City of the rookery: a thumb pressed down on the other fist: a deal made"
  },
  {
@@ -365,7 +383,7 @@
   "seconds": 2.6,
   "loop": false,
   "body": "grown",
-  "bytes": 32904,
+  "bytes": 33096,
   "what": "City of the rookery: two fingers to the brow, then up at the birds"
  },
  {
@@ -455,7 +473,7 @@
   "seconds": 6.0,
   "loop": true,
   "body": "grown",
-  "bytes": 27996,
+  "bytes": 28448,
   "what": "Sitting, elbows on the knees; one hand held to the fire a while"
  },
  {
@@ -464,7 +482,7 @@
   "seconds": 6.0,
   "loop": true,
   "body": "grown",
-  "bytes": 44720,
+  "bytes": 47012,
   "what": "Hands that talk: an open hand, both hands, a finger raised for the point"
  },
  {
@@ -527,7 +545,7 @@
   "seconds": 3.4,
   "loop": false,
   "body": "child",
-  "bytes": 39492,
+  "bytes": 42612,
   "what": "A flat stone slung low over the water, and a stoop to count the skips"
  },
  {
@@ -545,7 +563,7 @@
   "seconds": 4.48,
   "loop": true,
   "body": "child",
-  "bytes": 35288,
+  "bytes": 35564,
   "what": "Riding on a father's shoulders, holding on to his head, one arm out at what it sees"
  },
  {

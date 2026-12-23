@@ -4,14 +4,26 @@ import numpy as np
 SAY = ('SayAh', 'SayEe', 'SayOh', 'SayOo')
 LIDS = dict(Blink=1., Sad=.27, Tired=.55, Proud=.2, Effort=.55, Laugh=.45, Smile=.15, Squint=.45, Cold=.4, Moved=.22, Stern=.18, LookDown=.27, Surprise=-.35, Afraid=-.4, Listening=-.12, BrowUp=-.07, Worry=-.08, LookUp=-.08)
 MOUTHS = dict(Laugh=.75, Surprise=.7, Afraid=.6, Effort=.5, Cold=.5, Smile=.35, Sad=.3, Worry=.3, Tired=.2)
-MOUTH = dict(opens=28., closes=13., quiet=.06, rise=.035, slide=16.)
+MOUTH = dict(opens=30., closes=17., quiet=.10, rise=.05, slide=16., tires=.16, slack=.55, beat=2.4)
+VOICE = dict(floor=.035, fades=.05, gate=.07, wide=.85)
 EYES = dict(turn=.55, up=.42, share=.62, jump=.045, head=5.5, most=1.15)
+
+
+class Loudness:
+    def __init__(s):
+        s.most, s.still = VOICE['floor'], 0.
+
+    def step(s, level, dt):
+        s.most = max(level, VOICE['floor'], s.most * (1 - VOICE['fades'] * dt))
+        x = level / s.most
+        return float(np.clip((x - VOICE['gate']) / (VOICE['wide'] - VOICE['gate']), 0, 1) ** .8)
 
 
 class Mouth:
     def __init__(s, seed=0):
         s.rng = np.random.default_rng(seed)
         s.open, s.slow, s.shape, s.w, s.since, s.was = 0., 0., 0, np.zeros(4), 9., False
+        s.held = 0.
 
     def step(s, loud, dt):
         loud = float(np.clip(loud, 0, 1))
@@ -22,6 +34,9 @@ class Mouth:
             s.since = 0.
         s.was = up
         s.slow += (loud - s.slow) * min(1, 9 * dt)
+        loud = loud * float(np.clip(.62 + (loud - s.slow) * MOUTH['beat'], .22, 1))
+        s.held = s.held + dt if s.open > .30 else max(0., s.held - 4 * dt)
+        loud = loud * (1 - MOUTH['slack'] * float(np.clip((s.held - MOUTH['tires']) / .12, 0, 1)))
         s.open += (loud - s.open) * min(1, (MOUTH['opens'] if loud > s.open else MOUTH['closes']) * dt)
         s.w += (np.eye(4)[s.shape] - s.w) * min(1, MOUTH['slide'] * dt)
         talk = max(0, s.open - MOUTH['quiet'])

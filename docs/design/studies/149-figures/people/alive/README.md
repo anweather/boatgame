@@ -1,7 +1,7 @@
 # The people come alive: what they feel, say and do (issue #149)
 
 The user, 2026-12-22: "People look good. How are the emotions and gestures that people do?" There were seven looks on a still face and six still poses. Now there are
-fourteen looks that mix, eyes that look at things, a mouth that moves with a voice, and sixty-six moves.
+fourteen looks that mix, eyes that look at things, a mouth that moves with a voice, and sixty-eight moves.
 
 **See first:** [two friends talking on the raft](friends-talking.gif), [a village at work](village-at-work.gif), [a great wave](a-great-wave.gif).
 
@@ -17,7 +17,7 @@ fourteen looks that mix, eyes that look at things, a mouth that moves with a voi
 | [first-sight-of-land.gif](first-sight-of-land.gif) | A look along the horizon, a point, the other gets up, both cheer |
 | [up-you-get.gif](up-you-get.gif) | Helped up by the hand, thanks, a hand on the shoulder |
 | [children.gif](children.gif) | Tag, a hopping game, a stone thrown to skip, a ride on the shoulders |
-| [a-voice-moves-the-mouth.gif](a-voice-moves-the-mouth.gif) | Two faces driven only by the loudness drawn under them |
+| [a-voice-moves-the-mouth.gif](a-voice-moves-the-mouth.gif) | Two faces driven by the level of a spoken voice, drawn under them: loud, soft, a pause, a shout, a laugh. The voice is a machine's; the smile and the laughing look are set by hand |
 
 ## The strips
 
@@ -37,9 +37,10 @@ Every look is one blend shape, from 0 to 1, made alike on every face (`LOOKS` in
 
 ### What a face does with nobody asking
 
-[`../making/life.py`](../making/life.py) is the whole of it, under 130 lines with no Blender in them: the sums to carry over to C#.
+[`../making/life.py`](../making/life.py) is the whole of it, about 150 lines with no Blender in them: the sums to carry over to C#.
 
-- **The mouth** is driven by loudness alone, 0 to 1. It opens fast (28 a second) and shuts slower (13). Each time the loudness rises again, about once a syllable, it moves to another of the four shapes, never the same twice.
+- **`Loudness`** turns a voice's level into 0 to 1 against that voice's own loudest, so a quiet microphone still moves the mouth and its hiss does not.
+- **The mouth** is driven by that alone. It opens fast (30 a second) and shuts slower (17), it moves on the beats of the voice more than on its height, and it tires after 0.16 s, so it cannot hang open. Each time the loudness rises again, about once a syllable, it moves to another of the four shapes, never the same twice.
   A pause shuts the lips. A loud word gives a small nod.
 - **Eyes** jump to a thing in about 0.05 s. The head follows for 62% of the way in about a third of a second, and the eyes turn back in the head as it arrives. They are never quite still: a small jump every 0.5 to 1.7 s.
 - **Blinks** come every 1.8 to 5.2 s, one in six double, and one with any large turn of the eyes. `LIDS` says how far each look has already shut the lid, so that a blink ends shut and never past it.
@@ -49,13 +50,13 @@ Its picks (which mouth shape, when to blink) come from a seed a person. They cha
 
 ## 2 and 3. The moves
 
-Sixty-six files in [`../moves/`](../moves/), one a move, listed with their length and what they are in [`moves.json`](../moves/moves.json). The largest is 45 KB and all together are 2 MB.
+Sixty-eight files in [`../moves/`](../moves/), one a move, listed with their length and what they are in [`moves.json`](../moves/moves.json). The largest is 47 KB and all together are 2 MB.
 
 - **Gestures (23):** Greet, Hail, Nod, Yes, No, Thanks, Farewell, Beckon, LookThere, ThatWay, PointSky, Shrug, HoldOut, Clap, Cheer, Hush, ShieldEyes, Listen, HandOnShoulder, HelpUp and GetUp (one for each of the two), WarmHands, Shiver.
   Hail, Cheer, PointSky and LookThere are the large ones, with the whole arm away from the body.
 - **The cities' own (17), each from its guide:** bone BoneTruth; stilt StiltSame, StiltHeel; caps CapLight, CapFaceTheWay; chalk ChalkPlank, ChalkDust; salt SaltWeigh, SaltBrush; hulks HulkKnots, HulkTap; cone ConePlume; giant GiantHush, GiantThanks;
   rookery RookChin, RookKnot, RookThanks. The guides forbid some of the common ones: caps and rookery people never point with a hand, and nobody in the bone city waves near a lamp.
-- **At work:** MendNet, StirPot, Weave, Hammer, CarryOnShoulder, CarryInHands, Sweep, ScrapeHull. **At rest:** Stand, SitByFire, Talk, Hark (listening), Doze, FeedChild. **Going:** Walk.
+- **At work:** MendNet, StirPot, Weave, Hammer, CarryOnShoulder, CarryInHands, Sweep, ScrapeHull. **At rest:** Stand, SitByFire, Talk, Hark (listening), Doze, FeedChild. **Going:** Walk, TurnLeft and TurnRight (a quarter turn, the feet stepping).
 - **Children:** Fed, Chase, Flee, SkipStone, Hop, OnShoulders (and BearChild, the grown-up under it).
 - **A sailor's body:** Haul, Brace, Winded, FishOn.
 
@@ -76,6 +77,9 @@ the body. Files are at 20 frames a second with the needless keys left out. The f
 **On other people.** One set is made on a grown body (`man`) and the children's on a child's (`boy`). A move plays on anyone by turning each bone as far from the T-pose as it was turned there; Unity's Humanoid does this.
 Measured over nine moves where the hands must meet something, on all thirty: a wrist is 0.2 to 7 cm off in the middle case, and 13 cm at worst, on the most stooped of the old. In play a small reach closes that gap. **The pictures here solve each move on the
 person's own body**, so they show what it looks like with that reach.
+
+**Two people never move as one.** Each has a pace of their own (0.92 to 1.07 times), and two who do the same thing should start at least a third of a second apart, one of them with the smaller gesture. **Weight goes first:** when one
+move gives way to another, hips and feet change over the first 70% of the time, the back a little after, the arms last (`blend` in `move.py`).
 
 ## 4. What a player's body says by itself
 
@@ -118,15 +122,15 @@ A body never moves the player's own view, nor a hand that is holding something.
 - **Cloth and hair do not follow.** Sleeves stand out like boards when an arm is raised, a braid turns with the head as one piece, and a wrap stretches between the knees.
 - **Fingers** go from one shape to another together. On cupped or folded hands they stay a little spread.
 - **The knees and hips** do little in the gestures. Someone standing and speaking is alive from the waist up.
-- **Turning and starting to walk** have no moves of their own. Films cross-fade, and a foot can slide.
+- **Starting and stopping a walk** have no moves of their own. Films cross-fade, and a foot can slide.
 - **Tired, stern and strain** depend on the brows, so on a face with a low fringe they are weak.
 - The loom's shuttle, the net and the pot are stand-ins for the pictures and are not made for the game.
 - The great wave, sea, huts and light are this study's own quick drawing, not the game's.
 
 ## What a builder with Unity does next
 
-1. **The voice-driven mouth.** Take `Mouth` in `life.py` to plain C# in the core, with its test: silence keeps the lips shut, and each syllable opens them once. Feed it `VoiceMeter.Level` (`Scripts/Net/VoiceMeter.cs`), which is already measured for each friend's voice.
-   Divide it by that voice's own loudest of the last few seconds, so that neither distance nor a quiet microphone matters. For villagers use `loud` in `Murmur`'s beats. Set the five `Say` shapes on `Body`.
+1. **The voice-driven mouth.** Take `Mouth` in `life.py` to plain C# in the core, with its tests: silence with a hissing microphone keeps the lips shut, and they are never more than 0.4 open for longer than 0.4 s. On the voice in the film (a made one, not a person's recording) silence gave 0 and the longest was 0.38 s. Feed `Loudness` with `VoiceMeter.Level` (`Scripts/Net/VoiceMeter.cs`), which is already measured for each friend's voice.
+   For villagers use `loud` in `Murmur`'s beats. Set the five `Say` shapes on `Body`.
 2. **The eyes.** Take `Life` the same way: given a point to look at, it gives the four `Look` shapes, `Blink`, and the turn of head and neck. First thing to look at: whoever is speaking.
 3. **Bring in the shapes.** Use `man`, `boy`, `boatwright`, `healer`, `sled-maker`, `child-3`, `ice-cutter-in-own-clothes` and `grower-in-own-clothes` in [`../models/`](../models/): they are made again with the new shapes (1.6 to 2.4 MB). The other eight have the old ones; `models.py` makes any of them again.
 4. **One move, on one person:** Greet. Turn the `.glb` into `.fbx` as `making/fbx.py` does for a model, import it as Humanoid, and play it on the man, a woman and a child.

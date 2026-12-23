@@ -77,7 +77,7 @@ def trailing(x, dt, speed, damp, loop):
 
 
 HANDS_ = {
-    'rest': ((.28, .42, .30), 0, .15), 'flat': ((.06, .06, .04), 0, 0), 'spread': ((.05, .08, .06), 1, -.1), 'cup': ((.42, .42, .28), .1, .35), 'soft': ((.16, .26, .2), .25, .05),
+    'rest': ((.44, .56, .36), -.45, .50), 'restl': ((.56, .70, .42), -.55, .62), 'flat': ((.06, .06, .04), 0, 0), 'spread': ((.05, .08, .06), 1, -.1), 'cup': ((.42, .42, .28), .1, .35), 'soft': ((.16, .26, .2), .25, .05),
     'fist': ((1.35, 1.45, .8), 0, .75), 'curl': ((.75, .85, .45), 0, .4), 'claw': ((.4, .75, .5), .5, .2), 'thumb': ((1.35, 1.45, .8), 0, -.25),
 }
 
@@ -122,19 +122,19 @@ class Body:
             for b in FIN:
                 out[b] = R_[mh.PAR[f'{b}_{q}']].T @ R_[f'{b}_{q}']
         else:
-            how = name if isinstance(name, str) else 'rest'
+            how = 'restl' if name == 'rest' and q == 'l' else name
             base = {'point': 'fist', 'two': 'fist', 'chin': 'curl'}.get(how, how)
             c, spread, thumb = HANDS_[base]
             for i, g in enumerate(FINGERS):
                 cc = c
                 if (how == 'point' and i == 0) or (how == 'two' and i < 2):
                     cc = (.03, .04, .03)
-                more = 1 + (.13 * i if base in ('rest', 'soft') else 0)
+                more = 1 + (.13 * i if base in ('rest', 'restl', 'soft') else 0)
                 for j in (1, 2, 3):
                     out[f'{g}_0{j}'] = rot(ax, cc[j - 1] * more)
                 out[f'{g}_01'] = rot(n0, (.14, .04, -.06, -.17)[i] * -spread * sign(q) * -1) @ out[f'{g}_01'] if spread else out[f'{g}_01']
             side = nrm(J[f'index_01_{q}'][0] - J[f'pinky_01_{q}'][0])
-            out['thumb_01'] = rot(f0, sign(q) * 0) @ rot(ax, thumb * .5) @ rot(np.cross(side, f0), -thumb * .55 * np.sign(np.cross(side, f0) @ n0) * sign(q) * -sign(q))
+            out['thumb_01'] = rot(ax, thumb * .35) @ rot(np.cross(side, f0), thumb * (.95 if base in ('rest', 'restl', 'fist') else .55))
             out['thumb_02'] = rot(ax, .10 + thumb * .55)
             out['thumb_03'] = rot(ax, .05 + thumb * .75)
         s.grips[key] = out
@@ -355,12 +355,19 @@ def played(b, D, P, extra=None, sway=None):
     return s
 
 
-def blend(a, c, w):
-    if w <= 0:
+UPPER = np.array([c.startswith(('clavicle', 'upperarm', 'lowerarm', 'hand', 'thumb', *FINGERS)) for c in B.ORD])
+TRUNK = np.array([c.startswith(('spine', 'neck', 'head')) for c in B.ORD])
+
+
+def blend(a, c, u):
+    if u <= 0:
         return a
-    if w >= 1:
+    if u >= 1:
         return c
+    soft = lambda x: float(np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1)))
+    w = soft(u / .72)
+    each = np.where(UPPER, soft((u - .30) / .70), np.where(TRUNK, soft((u - .12) / .80), w))[:, None]
     qa, qc = quats(a[0]), quats(c[0])
     qc = qc * np.where((qa * qc).sum(-1, keepdims=True) < 0, -1, 1)
     keys = set(a[2]) | set(c[2])
-    return mats(qa * (1 - w) + qc * w), a[1] * (1 - w) + c[1] * w, {k: a[2].get(k, 0) * (1 - w) + c[2].get(k, 0) * w for k in keys}
+    return mats(qa * (1 - each) + qc * each), a[1] * (1 - w) + c[1] * w, {k: a[2].get(k, 0) * (1 - w) + c[2].get(k, 0) * w for k in keys}

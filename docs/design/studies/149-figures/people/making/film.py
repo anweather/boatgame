@@ -1,7 +1,8 @@
 # The films: short scenes of people alive, drawn with quick.c and written as small GIFs.
-import sys
+import subprocess, sys
 import scene as old
 from stage import *
+from life import Loudness, Mouth
 from PIL import Image, ImageDraw, ImageFont
 
 FPS = 12.5
@@ -311,15 +312,48 @@ def cities():
     gif('greetings-in-three-cities', out)
 
 
-def voice_film():
-    v = voice(12, [(.3, 1.5), (1.75, 3.0), (3.6, 5.6)], 7)
-    pair = [Actor('singer', 'Stand', seed=31, voice_=v, aim=(.2, -3, 1.72)), Actor('baker', 'Stand', seed=33, voice_=lambda t: v(t) if t < 9 else 0, aim=(-.2, -3, 1.6))]
+SPOKEN = [(.35, 'slt', 'Is that an island?', .9), (1.75, 'slt', 'There, past the rocks.', .30), (3.55, 'slt', 'Look! Look at the size of it!', 1.35), (5.45, 'slt', 'ha ha ha ha ha', 1.0)]
+
+
+def recorded(seconds, rate=48000, block=1024):
+    import wave
+    rng = np.random.default_rng(2)
+    whole = np.zeros(int(seconds * rate))
+    for i, (at, who, words, gain) in enumerate(SPOKEN):
+        path = os.path.join(folk.OUT, f'spoken-{i}.wav')
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'lavfi', '-i', f"flite=text='{words}':voice={who}", '-ar', str(rate), '-ac', '1', path], check=True)
+        x = np.frombuffer(wave.open(path).readframes(10 ** 8), np.int16) / 32768. * gain
+        a = int(at * rate)
+        x = x[:len(whole) - a]
+        whole[a:a + len(x)] += x
+    whole += rng.normal(0, .0015, len(whole))
+    n = len(whole) // block
+    level = np.sqrt((whole[:n * block].reshape(n, block) ** 2).mean(1))
+    dt, ear = block / rate, Loudness()
+    loud = np.array([ear.step(v, dt) for v in level])
+    return level, loud, dt
+
+
+def voice_film(seconds=7.4):
+    level, loud, dt_ = recorded(seconds)
+    v = lambda t: float(loud[min(len(loud) - 1, int(t / dt_))])
+    m, opened = Mouth(31), []
+    for x in loud:
+        w = m.step(x, dt_)
+        opened.append(sum(w[c] for c in w if c != 'SayMm'))
+    opened, talk = np.array(opened), np.convolve(loud > 0, np.ones(9), 'same') > 0
+    runs, run = [0], 0
+    for o in opened:
+        run = run + 1 if o > .5 else 0
+        runs.append(run)
+    print('widest in silence', round(float(opened[~talk].max()), 3), 'longest hanging open', round(max(runs) * dt_, 2), 's, openings', int(((opened[1:] > .3) & (opened[:-1] <= .3)).sum()), 'widest', round(float(opened.max()), 2))
+    pair = [Actor('singer', 'Stand', seed=31, voice_=v, aim=(.2, -3, 1.72)), Actor('baker', 'Stand', seed=33, voice_=v, aim=(-.2, -3, 1.6))]
     for a in pair:
         a.step(1e-6)
-        a.extra = lambda t: dict(Smile=.35 * part(t, 3.4, 4.2))
+        a.extra = lambda t: dict(Smile=.3 * part(t, 3.4, 4.0), Laugh=.75 * part(t, 5.3, 5.6) * (1 - .6 * part(t, 6.7, 7.2)), Surprise=.4 * part(t, 3.3, 3.5) * (1 - part(t, 4.6, 5.2)))
     out = []
-    n = int(6.3 * FPS)
-    for i in range(n):
+    top = level.max()
+    for i in range(int(seconds * FPS)):
         t = i / FPS
         im = Image.new('RGB', (640, 402), (251, 250, 246))
         for j, a in enumerate(pair):
@@ -331,10 +365,10 @@ def voice_film():
             im.paste(sc.shot((.30 * (1 - 2 * j), -2.9, z + .04), (0, 0, z - .05), (318, 318), fov=8.2, centre=(0, 0, z - .1), radius=.6, ss=3), (j * 322, 0))
         d = ImageDraw.Draw(im)
         for x in range(0, 640, 3):
-            h = v(x / 640 * 6.3) * 54
-            past = x / 640 * 6.3 <= t
-            d.rectangle([x, 390 - h, x + 1, 392], fill=(52, 96, 140) if past else (205, 208, 206))
-        write(im, 'how loud the voice is, and nothing else', (12, 324), 13, False)
+            at = x / 640 * seconds
+            h = level[min(len(level) - 1, int(at / dt_))] / top * 54
+            d.rectangle([x, 390 - h, x + 1, 392], fill=(52, 96, 140) if at <= t else (205, 208, 206))
+        write(im, 'mouths moved by the level of this voice alone; the smile and the laugh are set by hand', (12, 324), 12, False)
         out.append(im)
     gif('a-voice-moves-the-mouth', out)
 
@@ -362,8 +396,8 @@ def helping():
 
 def wave_film():
     Z = .34
-    A_ = Actor('smith', [(0, 'Haul'), (3.55, 'Brace', dict(fade=.35)), (6.6, 'Winded', dict(fade=.6)), (8.1, 'Stand', dict(fade=.6)), (9.6, 'Cheer', dict(fade=.3))], (-.75, -.1, Z), -.30, seed=3)
-    B_ = Actor('pilot', [(0, 'Stand'), (1.7, 'LookThere', dict(fade=.2)), (3.3, 'Brace', {'fade': .35, 'from': 1.}), (6.6, 'Walk', dict(fade=.5)), (7.9, 'HandOnShoulder', dict(fade=.4)), (9.9, 'Clap', dict(fade=.4))], walk=lambda t: (np.array([.65 - .76 * part(t, 6.8, 7.75), -.0 - .18 * part(t, 6.8, 7.75), Z]), -.45 - 1.05 * part(t, 6.7, 7.4)), seed=6, voice_=voice(14, [(1.9, 2.5), (2.7, 3.3), (8.0, 8.8)], 13))
+    A_ = Actor('smith', [(0, 'Haul'), (3.75, 'Brace', dict(fade=.55)), (6.6, 'Winded', dict(fade=.6)), (8.1, 'Stand', dict(fade=.6)), (9.6, 'Cheer', dict(fade=.3))], (-.75, -.1, Z), -.30, seed=3)
+    B_ = Actor('pilot', [(0, 'Stand'), (1.7, 'LookThere', dict(fade=.2)), (3.2, 'Brace', {'fade': .5, 'from': 1.}), (6.6, 'Walk', dict(fade=.5)), (7.9, 'HandOnShoulder', dict(fade=.4)), (10.05, 'Stand', dict(fade=.6))], walk=lambda t: (np.array([.65 - .76 * part(t, 6.8, 7.75), -.0 - .18 * part(t, 6.8, 7.75), Z]), -.45 - 1.05 * part(t, 6.7, 7.4)), seed=6, voice_=voice(14, [(1.9, 2.5), (2.7, 3.3), (8.0, 8.8)], 13))
     up = np.array([-7., -4., 2.9])
     A_.aim = lambda t: tuple(up) if 2.4 < t < 6.6 else (tuple(B_.eye()) if t > 8.4 else None)
     B_.aim = lambda t: None if 1.7 < t < 3.2 else (tuple(up) if t < 6.4 else tuple(A_.eye()))
@@ -458,7 +492,7 @@ def children():
 def land():
     Z = .34
     A_ = Actor('healer', [(0, 'Stand'), (.7, 'ShieldEyes'), (3.5, 'LookThere', dict(fade=.35)), (6.5, 'Cheer', dict(fade=.3)), (9.0, 'Stand')], (-.55, -.3, Z), -.10, seed=4, voice_=voice(21, [(3.7, 4.2), (4.5, 5.2), (6.9, 7.6)], 11))
-    B_ = Actor('trader', [(0, 'SitByFire'), (3.9, 'Stand', dict(fade=.9)), (6.2, 'Hail', dict(fade=.35)), (9.1, 'Stand')], walk=lambda t: (np.array([.75, .15, Z]) + np.array([-.14, -.40, 0]) * part(t, 3.95, 4.7), -.35), seed=8, voice_=voice(22, [(5.6, 6.1), (6.9, 7.8)], 11))
+    B_ = Actor('trader', [(0, 'SitByFire'), (3.9, 'Stand', dict(fade=.9)), (6.95, 'Hail', dict(fade=.4)), (9.75, 'Stand')], walk=lambda t: (np.array([.75, .15, Z]) + np.array([-.14, -.40, 0]) * part(t, 3.95, 4.7), -.35), seed=8, voice_=voice(22, [(5.6, 6.1), (6.9, 7.8)], 11))
     far = np.array([-4., -22., 1.5])
     A_.aim = lambda t: tuple(far) if t < 3.2 or t > 6.4 else None
     B_.aim = lambda t: tuple(A_.eye()) if 3.7 < t < 5.0 or t > 9 else (tuple(far) if t > 5.0 else None)
@@ -470,7 +504,7 @@ def land():
         a.step(1e-6)
         a.aim = w
     out = []
-    for i in range(int(9.8 * FPS)):
+    for i in range(int(10.4 * FPS)):
         t = i / FPS
         for _ in range(3 if i else 0):
             A_.step(1 / FPS / 3)

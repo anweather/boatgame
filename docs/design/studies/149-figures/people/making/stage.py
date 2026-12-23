@@ -45,6 +45,7 @@ def someone(name):
 
 KIDS = {f'{h} {i + 1}': p for h, ps in (('shore', K.homes()['one shore']), ('far', K.homes()['two far shores']), ('south', K.homes()['the south'])) for i, p in enumerate(q for q in ps if q['age'] < 0)}
 _clips = {}
+PAIRED = ('HelpUp', 'GetUp', 'FeedChild', 'Fed', 'OnShoulders', 'BearChild', 'Walk', 'CarryOnShoulder', 'CarryInHands', 'Chase', 'Flee', 'Hop')
 LOOSE = {n for n, m in MOVES.items() if m.stand}
 
 
@@ -257,6 +258,7 @@ class Actor:
         s.plan = [(0., p) if isinstance(p, str) else p for p in (plan if isinstance(plan, list) else [plan])]
         s.at, s.turn, s.hat, s.walk, s.aim, s.voice, s.extra, s.deck = np.array(at, float), turn, hat, walk, aim, voice_, extra, deck
         s.life = Life(seed, still)
+        s.pace = float(np.random.default_rng([seed, 77]).uniform(.92, 1.07))
         s.t, s.seed = 0., seed
 
     def pose_at(s, t):
@@ -267,10 +269,11 @@ class Actor:
             if t < start and i:
                 break
             c = clip(name, s.b.name)
-            new = c.at((t - start) * more.get('speed', 1.) + more.get('from', 0.))
+            pace = more.get('speed', 1. if name in PAIRED else s.pace)
+            new = c.at((t - start) * pace + more.get('from', 0.))
             fade = more.get('fade', .35)
-            got = new if got is None else blend(got, new, part(t, start, start + fade))
-            last = (name, (t - start) * more.get('speed', 1.) + more.get('from', 0.))
+            got = new if got is None else blend(got, new, (t - start) / fade)
+            last = (name, (t - start) * pace + more.get('from', 0.))
         return got, last
 
     def place(s, t):

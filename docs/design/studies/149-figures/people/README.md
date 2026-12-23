@@ -18,7 +18,7 @@ the first ten, whose style, bodies and making are unchanged. The hat (a shorter 
 | [eight-numbers.jpg](eight-numbers.jpg) | What each face number does, and ten strangers made from numbers alone |
 | [near-and-far.jpg](near-and-far.jpg) | The near figure and the far one |
 
-**They move now:** [`alive/`](alive/README.md) has the films, fourteen looks, a mouth that follows a voice, eyes that look at things, and sixty-six moves. The looks sheet below, and what this page says of
+**They move now:** [`alive/`](alive/README.md) has the films, fourteen looks, a mouth that follows a voice, eyes that look at things, and sixty-eight moves. The looks sheet below, and what this page says of
 strain, blinking and a smile only, are from before that.
 
 ## The crowd

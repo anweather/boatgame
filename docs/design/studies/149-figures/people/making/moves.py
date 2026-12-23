@@ -246,6 +246,23 @@ def shuffle(t, v):
 
 move('CapFaceTheWay', 3.4, [(0, dict(look=0, nod=0, BrowUp=0, gx=0)), (.2, dict(gx=-1.)), (.5, dict(look=-.4, gx=-.3)), (1.2, dict(look=0, gx=0, nod=-.06)), (1.6, dict(look=.75, gx=.6, BrowUp=.7)), (2.0, dict(look=.75, nod=.12)), (2.3, dict(look=.4, nod=0)), (3.0, dict(look=0, gx=0, BrowUp=0, Smile=.3)), (3.4, {})], each=shuffle, kind='cap', doc='Town in the caps: never a pointed finger; the whole body turned to face the way')
 
+def turning(way):
+    def each(t, v):
+        out = dict(yaw=way * 1.5708 * part(t, .20, 1.10), z=-.014 - .016 * bump(t, .62, .25), x=-way * .03 * bump(t, .40, .16) + way * .03 * bump(t, .85, .16))
+        near, off = ('l', 'r') if way > 0 else ('r', 'l')
+        for q, a, b in ((near, .18, .62), (off, .62, 1.08)):
+            th = way * 1.5708 * part(t, a, b)
+            out[q + 'x'], out[q + 'y'] = .085 * (cos(th) - 1), -sign(q) * .085 * sin(th)
+            out[q + 't'] = sign(q) * th
+            out[q + 'z'] = .065 * sin(pi * np.clip((t - a) / (b - a), 0, 1))
+            out[q + 'p'] = .30 * sin(pi * np.clip((t - a) / (b - a), 0, 1))
+        return out
+    return each
+
+
+for name_, way_ in (('TurnLeft', 1), ('TurnRight', -1)):
+    move(name_, 1.4, [(0, dict(look=0, gx=0)), (.10, dict(gx=.9 * way_)), (.35, dict(look=.55 * way_, gx=.3 * way_)), (1.05, dict(look=0, gx=0)), (1.4, {})], each=turning(way_), kind='go', doc='A quarter turn: the eyes, the head, then the feet, a step each')
+
 PLANK = A((-.12, .42, -.02), (0, 1, .02), (-1, 0, 0), 'flat', 'eye', 'wrist', (1, -.2, -.6), .22)
 move('ChalkPlank', 3.2, [(0, dict(r=REST, look=0, tilt=0, Squint=0, bend=0)), (.55, dict(r=PLANK, tilt=-.12, Squint=.8, bend=.05, look=.02, nod=.05)), (1.1, dict(r=dict(PLANK, at=(-.10, .46, -.02)))), (1.7, dict(r=PLANK, Squint=.8)), (1.95, dict(tilt=0, Squint=0, gx=.4)), (2.3, dict(nod=.14, r=PLANK, gx=0)), (2.95, dict(r=REST, nod=0, bend=0, look=0, Smile=.2)), (3.2, {})], kind='chalk', doc='Chalk city: an eye along a flat hand, as along a plank, to show the way')
 
