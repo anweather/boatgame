@@ -98,6 +98,7 @@ public class WeatherMapBakeTests
     public void TheBakeOnAWorkerIsTheOldBakeByteForByte()
     {
         var pace = PaceSettings.Default;
+        pace[Showers.Share] = 0f;
         int stormy = 0;
         foreach (var (seed, time, at) in Cases)
         {
@@ -115,6 +116,7 @@ public class WeatherMapBakeTests
             var weather = MemoryMarshal.Cast<Color32, uint>(px).ToArray();
             var sheets = MemoryMarshal.Cast<Color32, uint>(px2).ToArray();
             Assert.That(bake.weather, Is.EqualTo(weather), $"seed {seed} at {at} {time} s: the weather map");
+            Assert.That(bake.drawn, Is.EqualTo(weather), $"seed {seed} at {at} {time} s: the sky's own map, with no shower about");
             Assert.That(bake.sheets, Is.EqualTo(sheets), $"seed {seed} at {at} {time} s: the sheets");
             for (int i = 0; i < px.Length; i++) Assert.That(bake.storms[i], Is.EqualTo(px[i].b), $"seed {seed}: the sea's storm at {i}");
             if (Array.Exists(bake.storms, s => s > 0)) stormy++;
