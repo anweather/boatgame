@@ -1,4 +1,4 @@
-// Puts the made page (tools/walk-page/out) on its own branch, pages/walk: one commit with no parent, replaced by force each time, so that no history carries the towns. Only that branch is ever forced. It refuses a folder over 110 MB, without a page or without one of the places in places.json. Usage: node tools/walk-page/publish.mjs "<what changed>" [--dry].
+// Puts the made page (tools/walk-page/out) on its own branch, pages/walk: one commit with no parent, replaced by force each time, so that no history carries the towns. Only that branch is ever forced, and never over a version this clone has not fetched: somebody else may have published. It refuses a folder over 110 MB, without a page or without one of the places in places.json. Usage: node tools/walk-page/publish.mjs "<what changed>" [--dry].
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -19,5 +19,5 @@ const tree = git(['write-tree']);
 writeFileSync(message, `${said}\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n`);
 const commit = git(['commit-tree', tree, '-F', message]);
 console.log(`publish: ${commit.slice(0, 8)}, ${(all / 1e6).toFixed(1)} MB`);
-if (!process.argv.includes('--dry')) console.log(git(['push', '--force', 'origin', `${commit}:refs/heads/${Branch}`]));
+if (!process.argv.includes('--dry')) console.log(git(['push', `--force-with-lease=refs/heads/${Branch}`, 'origin', `${commit}:refs/heads/${Branch}`]));
 rmSync(work, { recursive: true });
