@@ -20,9 +20,10 @@ node tools/kit-bench/bench.mjs beside out/ours.png kept.jpg side.png --part 0.3,
   common type's four blueprints); a village's are its houses in the plan's order.
 - `village:<key>` with one of a town's own kinds (`village:fjord-town "wharf store"`, `"town house"`, `church`, `"loft on posts"`,
   `boathouse`) draws buildings of the plan that differ most (`FjordTownKit.Shown`), or `--variants` by their place in the plan.
-- `scene <settlement key> <name> <folder> --eye x,up,z --at x,up,z [--figure x,z[,up] ...] [--reach metres]` draws the whole
+- `scene <settlement key> <name> <folder> --eye x,up,z --at x,up,z [--figure x,z[,up] ...] [--reach metres] [--whole metres] [--plain metres]` draws the whole
   settlement on its worked test ground from an eye in it (`Meshes/Scene.cs`; x and z the ground's metres, up from the ground
-  or the water): whole within 75 m, 15 to 20 s a picture. E.g. the fjord town's street:
+  or the water): whole within 75 m, plain to 520 m and its far shapes past that (`--whole 0` pictures the plain shapes close by,
+  `--whole 0 --plain 0` the far ones), the turf and the fjord's walls past the ground too, 15 to 20 s a picture. E.g. the fjord town's street:
   `node tools/kit-bench/bench.mjs scene fjord-town street out/ --eye 375.6,1.7,739 --at 373.6,2.9,800 --fov 62 --sun 34,150`.
 - A scene's air and light: `--zenith r,g,b` (the sky overhead; `--behind` is its horizon), `--haze metres`, `--lamps brightness` (the
   recipes' glows lit, with a soft bloom). An eye's `up` is from the ground, the water or a boardwalk (`SettlementPlan.decks`), whichever is highest.
