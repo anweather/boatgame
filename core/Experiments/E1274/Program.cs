@@ -1,7 +1,6 @@
 // Experiment #1274: can the islands be told apart from the sea? `draw <folder> <seed> <key>` draws one as the raft's deck sees it. dotnet run --project core/Experiments/E1274 -c Release -- <what> <folder> ...
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using UnityEngine;
@@ -15,14 +14,12 @@ public static class Program
         PlanFacesFilled.Fill();
         string what = args[0], folder = args[1];
         Directory.CreateDirectory(folder);
-        var clock = Stopwatch.StartNew();
         switch (what)
         {
             case "draw": Drawn(folder, int.Parse(args[2]), args.Skip(3).Select(int.Parse).ToList()); break;
             case "numbers":
             {
                 var isles = Sampled(args.Length > 2 ? int.Parse(args[2]) : 60);
-                Console.WriteLine($"made: {clock.Elapsed.TotalSeconds:0.0} s");
                 string said = Numbers.Say(isles, "as they are");
                 File.WriteAllText(Path.Combine(folder, "numbers-before.md"), said);
                 Console.WriteLine(said);
@@ -42,7 +39,6 @@ public static class Program
                 foreach (var isle in World1.Of(int.Parse(args[2])).Sample(60)) Console.WriteLine($"{isle.id} {isle.placed.recipe.Line()} {isle.placed.sea}");
                 break;
         }
-        Console.WriteLine($"{what}: {clock.Elapsed.TotalSeconds:0.0} s");
         return 0;
     }
 
@@ -101,10 +97,7 @@ public static class Program
         var isles = keys.Count > 0 ? w.placed.Where(p => keys.Contains(p.key)).Select(w.Isle).ToList() : w.Sample(4);
         foreach (var isle in isles)
         {
-            var clock = Stopwatch.StartNew();
             isle.Make();
-            double made = clock.Elapsed.TotalSeconds;
-            clock.Restart();
             const int W = 960, H = 200;
             var sheet = new Picture(W * 2 + 8, (H + 8) * Asked.Length);
             for (int r = 0; r < Asked.Length; r++)
@@ -114,7 +107,7 @@ public static class Program
             }
             string file = Path.Combine(folder, $"{seed}-{isle.placed.key}.png");
             sheet.Save(file);
-            Console.WriteLine($"{isle.Line()}, {isle.shape.recipe.biome.name}: made in {made:0.0} s, ten pictures in {clock.Elapsed.TotalSeconds:0.0} s, {isle.coarse.points} points, {isle.coarse.triangles} triangles; {file}");
+            Console.WriteLine($"{isle.Line()}, {isle.shape.recipe.biome.name}: {isle.coarse.points} points, {isle.coarse.triangles} triangles; {file}");
         }
     }
 }
