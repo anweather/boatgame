@@ -11,8 +11,9 @@ public sealed partial class RocksStep : RaisingStep
         public GameObject part;
         public MeshRenderer farPart;
         public readonly List<MeshRenderer> near = new();
-        public readonly List<Mesh> pieces = new();
     }
+
+    public const int SquaresAFrame = 8;
 
     public override IEnumerable RaiseInParts(RaisedIsland island)
     {
@@ -24,20 +25,29 @@ public sealed partial class RocksStep : RaisingStep
         g.mesh = RaisedIsland.MakeMesh("Rocks", rocks.verts, rocks.normals, rocks.colors, rocks.tris, rocks.looks, null, rocks.lichens);
         g.part = new GameObject("Rocks") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
         g.part.transform.SetParent(island.root.transform, false);
+        var shown = island.Of<LandShownStep.Made>();
         foreach (var piece in g.cut)
         {
-            yield return null;
-            var mesh = RaisedIsland.MakeMesh("Rocks", piece.verts, piece.normals, piece.colors, piece.tris, piece.looks, null, piece.lichens);
-            g.pieces.Add(mesh);
-            var near = RaisedIsland.Part(g.part.transform, "Rocks " + g.pieces.Count, mesh, material);
+            if (g.near.Count % SquaresAFrame == 0) yield return null;
+            var meshes = new Mesh[piece.levels.Count];
+            for (int l = 0; l < meshes.Length; l++)
+            {
+                var level = piece.levels[l];
+                if (level.tris.Length == 0) continue;
+                meshes[l] = RaisedIsland.MakeMesh("Rocks", level.verts, level.normals, level.colors, level.tris, level.looks, null, level.lichens);
+                meshes[l].RecalculateBounds();
+            }
+            var near = RaisedIsland.Part(g.part.transform, "Rocks " + (g.near.Count + 1), meshes[0], material);
             g.near.Add(near);
             island.near.Add(near);
+            shown.Add(piece.square, near, meshes);
         }
         if (rocks.farVerts.Length > 0)
         {
             yield return null;
             g.far = RaisedIsland.MakeMesh("Rocks, far", rocks.farVerts, rocks.farNormals, rocks.farColors, rocks.farTris, rocks.farLooks, null, rocks.farLichens);
             g.farPart = RaisedIsland.Part(island.root.transform, "Rocks, far", g.far, material);
+            g.farPart.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             island.far.Add(g.farPart);
         }
         rocks.verts = rocks.normals = rocks.farVerts = rocks.farNormals = null;
@@ -63,8 +73,6 @@ public sealed partial class RocksStep : RaisingStep
         var g = island.Of<Made>();
         RaisedIsland.Destroy(g.mesh);
         RaisedIsland.Destroy(g.far);
-        foreach (var piece in g.pieces) RaisedIsland.Destroy(piece);
-        g.pieces.Clear();
     }
 }
 

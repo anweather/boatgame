@@ -144,7 +144,12 @@
     <Compile Include="$(Game)LandPlan/SkyOpenness.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/GroundTiles.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/DrawnGround.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)LandPlan/DrawnRocks.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/BehindHills.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/ThinGround.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/HillsSeen.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/LandLevels.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/LooseParts.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/ShadeCells.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/FineGround.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/GrassPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/GroundPalette.cs" Link="Game/%(Filename)%(Extension)" />
@@ -502,6 +507,7 @@
     <Compile Include="$(Game)Land/Raising/CliffRockStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/BrokenCliffsStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/RocksStepMade.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Raising/LandShownStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/TroddenBitsStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/PathStonesStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/WaterfallStepMade.cs" Link="Game/%(Filename)%(Extension)" />

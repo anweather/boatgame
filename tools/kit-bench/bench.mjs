@@ -268,7 +268,7 @@ function drawn(o, folder) {
     return {
       draw: { mesh: 'kit', first: skin.first, count: skin.count, cull: !lets && !skin.twoSided && material.cull && skin.painting !== 'straw' },
       base: painted?.name ?? 'white',
-      frame: skin.frame ?? -1,
+      frame: skin.frame ?? -1, caster: skin.caster, uncast: skin.uncast,
       wet: skin.look === 'water' || Boolean(still), ground: /^ground \d/.test(skin.look),
       drips: skin.look === 'rim drip',
       lamp: skin.look.endsWith(' glow') && !skin.look.endsWith('fire glow'),
@@ -296,6 +296,8 @@ function drawn(o, folder) {
     const bytes = readFileSync(join(folder, 'wetground.bin'));
     seq.texture('wetground', { dims: 2, width: kit.scene.wetGround.size, height: kit.scene.wetGround.size, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', data: new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4) });
   }
+  const casters = skins.map((all) => all.filter((s) => s.caster));
+  skins.forEach((all, i) => (skins[i] = all.filter((s) => !s.caster)));
   const drips = skins.flat().filter((s) => s.drips);
   skins.forEach((all, i) => (skins[i] = all.filter((s) => !s.drips)));
   const trodden = kit.scene?.trodden;
@@ -339,7 +341,7 @@ function drawn(o, folder) {
       if (made === frame) return;
       if (made === null) seq.lines.push(`depth ${name} ${across} ${across}`);
       made = frame;
-      [...inFrame(skins[i], frame), ...staged[i].slice(kit.scene ? 0 : 1)].forEach((s, k) => seq.step('shadow.vert.spv', 'shadow', { ...reflects.shadow, separate_images: [], separate_samplers: [] }, { globals: { ...steady, unity_MatrixVP: seen.clip, _ShadowBias: kit.scene || o.smooth ? [-1.2 * o.bias * seen.texel, -0.75 * o.bias * seen.texel, 0, 0] : [0.1 * soft, -0.3 * soft, 0, 0] }, depth: name, wipe: k ? [] : [[name, [0, 0, 0, 0]]], draw: s.draw }));
+      [...inFrame(skins[i], frame).filter((s) => !s.uncast), ...casters[i], ...staged[i].slice(kit.scene ? 0 : 1)].forEach((s, k) => seq.step('shadow.vert.spv', 'shadow', { ...reflects.shadow, separate_images: [], separate_samplers: [] }, { globals: { ...steady, unity_MatrixVP: seen.clip, _ShadowBias: kit.scene || o.smooth ? [-1.2 * o.bias * seen.texel, -0.75 * o.bias * seen.texel, 0, 0] : [0.1 * soft, -0.3 * soft, 0, 0] }, depth: name, wipe: k ? [] : [[name, [0, 0, 0, 0]]], draw: s.draw }));
     };
     return { name, map: seen.map, cast };
   });
@@ -553,6 +555,8 @@ export function sceneOptions(args) {
   if (hovers >= 0) asked.hovers = rest.splice(hovers, 1).length;
   const trodden = rest.indexOf('--trodden');
   if (trodden >= 0) asked.trodden = rest.splice(trodden, 1).length;
+  const shade = rest.indexOf('--shade-light');
+  if (shade >= 0) asked.shade = rest.splice(shade, 1).length;
   const thin = rest.indexOf('--thin');
   if (thin >= 0) asked.thin = rest.splice(thin, 1).length;
   if (thin >= 0 && (within || time)) throw new Error(`--thin is a whole town at rest, seen from outside its rooms: not with --in or --time\n${usage}`);

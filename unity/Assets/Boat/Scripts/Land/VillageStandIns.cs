@@ -113,7 +113,10 @@ public class VillageStandIns : MonoBehaviour
         group.animateCrossFading = true;
         LODGroup.crossFadeAnimationDuration = VillageLevels.FadeSeconds;
         FollowTheView();
+        if (Application.isPlaying) shade = VillageShade.Make(gameObject, whole);
     }
+
+    VillageShade shade;
 
     static VillageLevels.Shape Local(VillageLevels.Shape world, Matrix4x4 toLocal) => VillageStandInsPlan.Local(world, toLocal);
 
@@ -197,6 +200,7 @@ public class VillageStandIns : MonoBehaviour
         foreach (var r in parts) if (r != null) r.enabled = off;
         foreach (var list in new[] { whole, plain, block, apartDrawn })
             foreach (var r in list) if (r != null) r.enabled = !off;
+        if (shade != null) shade.Switch(off);
         keptFov = -1f;
         roofs = shown = 1f;
         if (off)

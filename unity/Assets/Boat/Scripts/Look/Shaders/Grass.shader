@@ -211,9 +211,17 @@ Shader "Boat/Grass"
                     GrassTipAt(cell, reach, corner + float2(k & 1, k >> 1), across, scale, salt, h, slab, grown, tufted, true, best);
             }
 
+            bool NothingRound(float inside)
+            {
+                float here = inside < 0.0 ? 0.0 : 1.0;
+                return here + abs(ddx_fine(here)) + abs(ddy_fine(here)) < 0.5;
+            }
+
             half4 Frag(Varyings input) : SV_Target
             {
-                clip(min(input.grow.x, input.grow.w) - 1e-6);
+                float grows = min(input.grow.x, input.grow.w) - 1e-6;
+                clip(grows);
+                [branch] if (NothingRound(grows)) return half4(0.0, 0.0, 0.0, 1.0);
                 float2 q = input.local;
                 float2 asToday = q - _GrownLook.zw;
                 float off = SAMPLE_TEXTURE2D_LOD(_GrassOff, sampler_LinearClamp, (q - _GrassOffRect.xy) * _GrassOffRect.zw, 0).r;
@@ -253,7 +261,9 @@ Shader "Boat/Grass"
                 bool mat = best.inside < 0.0 && h <= slab + 1e-3;
                 float matShare = smoothstep(0.1, 0.45, grow * verge.z) * input.lawn;
                 float rootShare = saturate(grow * verge.z * 3.0) * (1.0 - input.lawn) * clump - 0.05;
-                clip(mat ? max(min(matShare, 1.0 - PathEarth(verge)) - 0.02, rootShare) : best.inside);
+                float blades = mat ? max(min(matShare, 1.0 - PathEarth(verge)) - 0.02, rootShare) : best.inside;
+                clip(blades);
+                [branch] if (NothingRound(blades)) return half4(0.0, 0.0, 0.0, 1.0);
                 float3 p = input.positionWS;
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
                 half3 blade = input.turf * (0.85 + 0.3 * best.s) * lerp(half3(1, 1, 1), half3(0.92, 1.04, 0.95), frac(best.s * 3.7)) * lerp(0.55, 1.18, saturate(h / best.top));

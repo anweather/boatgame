@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { tools } from '../sky-bench/bench.mjs';
 import { meshesBuilt } from './bench.mjs';
 
-const usage = 'usage: node tools/kit-bench/scenes.mjs <views.json> <folder> [--only name,name] [--size 960x540] [--fine 1] [--thin] [--trodden]';
+const usage = 'usage: node tools/kit-bench/scenes.mjs <views.json> <folder> [--only name,name] [--size 960x540] [--fine 1] [--thin] [--shade-light] [--trodden]';
 const own = ['name', 'light', 'lights', 'key', 'eye', 'at', 'figures', 'at-once', 'title'];
 
 export function shotsOf(set, only) {
@@ -34,6 +34,7 @@ async function main() {
     const i = args.indexOf(`--${name}`);
     return i < 0 ? undefined : args.splice(i, 2)[1];
   };
+  if (args.includes('--shade-light')) more.push(...args.splice(args.indexOf('--shade-light'), 1));
   if (args.includes('--thin')) more.push(...args.splice(args.indexOf('--thin'), 1));
   if (args.includes('--trodden')) more.push(...args.splice(args.indexOf('--trodden'), 1));
   const only = taken('only')?.split(','), size = taken('size'), fine = taken('fine'), [list, folder] = args;

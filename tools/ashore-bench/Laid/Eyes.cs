@@ -46,7 +46,7 @@ public sealed class Eyes
             if (!about.TryGetValue(key, out var list)) about[key] = list = new List<Vector2>();
             list.Add(q);
         }
-        foreach (var cut in island.Of<RocksStep.Made>().cut ?? new List<RocksStep.Cut>())
+        foreach (var cut in island.Of<RocksStep.Made>().cut?.ConvertAll(c => c.levels[0]) ?? new List<RocksStep.Level>())
             for (int k = 0; k < cut.tris.Length; k += 3)
             {
                 Vector3 a = cut.verts[cut.tris[k]], b = cut.verts[cut.tris[k + 1]], c = cut.verts[cut.tris[k + 2]];

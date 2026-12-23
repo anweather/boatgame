@@ -72,8 +72,16 @@ public sealed partial class PlantsStep : RaisingStep
     public override void Draw(RaisedIsland island, Camera eye)
     {
         if (!island.shown) return;
-        island.Of<Made>().plants?.Draw(eye);
-        island.Of<Made>().floraStand?.Draw(eye);
+        var g = island.Of<Made>();
+        var hills = island.Of<LandShownStep.Made>().hills;
+        if (g.plants != null)
+        {
+            g.plants.hills = hills;
+            g.plants.Draw(eye);
+        }
+        if (g.floraStand == null) return;
+        g.floraStand.hills = hills;
+        g.floraStand.Draw(eye);
     }
 
     public override void Drop(RaisedIsland island)

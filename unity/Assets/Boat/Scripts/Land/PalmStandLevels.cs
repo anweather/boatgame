@@ -5,6 +5,18 @@ public sealed partial class PalmStand
     public const float ShadeNear = 120f, ShadowReach = 80f;
     public const int Levels = 3, Parts = 2;
 
+    public const float ShadeSquare = 16f;
+
+    public static int[] OneSided(int[] trunk, int[] fronds)
+    {
+        var tris = new int[trunk.Length + fronds.Length / 2];
+        System.Array.Copy(trunk, tris, trunk.Length);
+        int at = trunk.Length;
+        for (int t = 0; t < fronds.Length; t += 6)
+            for (int c = 0; c < 3; c++) tris[at++] = fronds[t + c];
+        return tris;
+    }
+
     public static bool Shades(float away) => away < ShadowReach;
 
     static readonly float[] Lines = { ShadowReach, TreeLevels.PalmWholeTo, TreeLevels.PalmPlainTo };

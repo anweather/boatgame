@@ -14,7 +14,7 @@ public static class Stands
         Stand Plant(PlantStand.Kind k, ForestShapes.Shape s)
         {
             var flora = PlantStand.Flora(k);
-            var stand = new Stand(k.ToString(), (s, PlantStand.Small(k) ? PlantStand.Low : PlantStand.High)) { tint = FloraPalette.ShaderTint(flora), undersides = flora != null ? 1f : 0f, leaves = flora is { } leafy ? LeafGrowth.Of(leafy) : default, foot = PlantStand.UnderOpenSky(k) ? 1f : 0.35f, shadow = !PlantStand.Shadowless(k) };
+            var stand = new Stand(k.ToString(), (s, PlantStand.Small(k) ? PlantStand.Low : PlantStand.High)) { tint = FloraPalette.ShaderTint(flora), undersides = flora != null ? 1f : 0f, leaves = flora is { } leafy ? LeafGrowth.Of(leafy) : default, foot = PlantStand.UnderOpenSky(k) ? 1f : 0.35f, shadow = !PlantStand.Shadowless(k), by = StandBy.Plants };
             all.Add(stand);
             return stand;
         }
@@ -28,7 +28,7 @@ public static class Stands
         foreach (var byKind in (g.flora ?? new List<FloraPiece>()).GroupBy(p => (p.kind, p.shape)))
         {
             var k = byKind.Key.kind;
-            var stand = new Stand(k + " " + byKind.Key.shape, (FloraStand.Make(k, byKind.Key.shape, true), FloraStand.WholeTo(k)), (FloraStand.Make(k, byKind.Key.shape, false), FloraStand.FarTo(k))) { tint = FloraPalette.ShaderTint(k), undersides = 1f, leaves = LeafGrowth.Of(k), shadow = FloraStand.IsTree(k) };
+            var stand = new Stand(k + " " + byKind.Key.shape, (FloraStand.Make(k, byKind.Key.shape, true), FloraStand.WholeTo(k)), (FloraStand.Make(k, byKind.Key.shape, false), FloraStand.FarTo(k))) { tint = FloraPalette.ShaderTint(k), undersides = 1f, leaves = LeafGrowth.Of(k), shadow = FloraStand.IsTree(k), by = StandBy.Flora };
             foreach (var p in byKind) stand.places.Add(Matrix4x4.TRS(p.at + Vector3.down * 0.05f, Quaternion.Euler(0f, p.turn, 0f), p.size));
             all.Add(stand);
         }
@@ -46,7 +46,7 @@ public static class Stands
             var kind = IslandPlantStand.KindOf(slot);
             var to = IslandPlantShapes.LevelsOf(kind);
             var shapes = IslandPlantStand.ShapesOf(slot);
-            var stand = new Stand(kind + " " + slot % 8, (shapes[0], to.whole), (shapes[1], to.low), (shapes[2], to.far)) { tint = IslandPlantStand.Tint, foot = IslandPlantStand.FootLight, shadow = to.shadow, alike = true, leaves = LeafGrowth.Of(kind) };
+            var stand = new Stand(kind + " " + slot % 8, (shapes[0], to.whole), (shapes[1], to.low), (shapes[2], to.far)) { tint = IslandPlantStand.Tint, foot = IslandPlantStand.FootLight, shadow = to.shadow, alike = true, by = StandBy.Own, leaves = LeafGrowth.Of(kind) };
             foreach (var patch in laid.patches)
                 if (patch.kinds.TryGetValue(slot, out var list)) stand.places.AddRange(list);
             all.Add(stand);
@@ -74,7 +74,8 @@ public static class Stands
         foreach (var byShape in palms.GroupBy(p => p.shape))
         {
             float tall = PalmPlan.Height(byShape.Key);
-            var stand = new Stand("Palm " + byShape.Key, (Palm(byShape.Key, tall, PalmShape.Detail.Whole), TreeLevels.PalmWholeTo), (Palm(byShape.Key, tall, PalmShape.Detail.Plain), TreeLevels.PalmPlainTo), (Palm(byShape.Key, tall, PalmShape.Detail.Distant), 1e9f)) { tint = new Vector4(0f, 0f, 0.85f, 1.1f), foot = 1f, shadow = true, leaves = LeafGrowth.Of(FloraKind.CoconutPalm) };
+            var whole = Palm(byShape.Key, tall, PalmShape.Detail.Whole);
+            var stand = new Stand("Palm " + byShape.Key, (whole, TreeLevels.PalmWholeTo), (Palm(byShape.Key, tall, PalmShape.Detail.Plain), TreeLevels.PalmPlainTo), (Palm(byShape.Key, tall, PalmShape.Detail.Distant), 1e9f)) { tint = new Vector4(0f, 0f, 0.85f, 1.1f), foot = 1f, shadow = true, by = StandBy.Palms, trunk = PalmShape.Build(byShape.Key, tall, PalmShape.Detail.Whole).triangles[0].Count, leaves = LeafGrowth.Of(FloraKind.CoconutPalm) };
             foreach (var p in byShape) stand.places.Add(Matrix4x4.TRS(p.at, Quaternion.Euler(0f, p.turn, 0f), Vector3.one * p.size));
             all.Add(stand);
         }

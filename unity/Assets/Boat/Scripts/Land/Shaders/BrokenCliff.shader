@@ -70,6 +70,7 @@ Shader "Boat/Broken Cliff"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_local_fragment _ STAND_IN_FADES
             #pragma target 4.5
             #pragma multi_compile_instancing
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
@@ -158,6 +159,7 @@ Shader "Boat/Broken Cliff"
             #pragma multi_compile_instancing
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #pragma fragment Frag
+            #pragma multi_compile_local_fragment _ STAND_IN_FADES
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
             float3 _LightDirection;
@@ -203,6 +205,7 @@ Shader "Boat/Broken Cliff"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_local_fragment _ STAND_IN_FADES
             #pragma multi_compile_instancing
 
             struct Attributes
@@ -234,6 +237,7 @@ Shader "Boat/Broken Cliff"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_local_fragment _ STAND_IN_FADES
             #pragma multi_compile_instancing
 
             struct Attributes

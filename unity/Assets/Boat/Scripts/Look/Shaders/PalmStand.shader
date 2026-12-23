@@ -71,6 +71,7 @@ Shader "Boat/Palm Stand"
             #define UNITY_INSTANCING_PROCEDURAL_FUNC PalmSetup
             #pragma vertex PalmForwardVertex
             #pragma fragment PalmForwardFragment
+            #pragma multi_compile_local_fragment _ STAND_IN_FADES
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ LEAF_LIT
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
@@ -147,6 +148,7 @@ Shader "Boat/Palm Stand"
             #define UNITY_INSTANCING_PROCEDURAL_FUNC PalmSetup
             #pragma vertex PalmShadowVertex
             #pragma fragment PalmShadowFragment
+            #pragma multi_compile_local_fragment _ STAND_IN_FADES
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/ShadowCasterPass.hlsl"
@@ -189,6 +191,7 @@ Shader "Boat/Palm Stand"
             #define UNITY_INSTANCING_PROCEDURAL_FUNC PalmSetup
             #pragma vertex PalmDepthVertex
             #pragma fragment PalmDepthFragment
+            #pragma multi_compile_local_fragment _ STAND_IN_FADES
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl"
             #include "PalmSway.hlsl"
@@ -228,6 +231,7 @@ Shader "Boat/Palm Stand"
             #define UNITY_INSTANCING_PROCEDURAL_FUNC PalmSetup
             #pragma vertex PalmDepthNormalsVertex
             #pragma fragment PalmDepthNormalsFragment
+            #pragma multi_compile_local_fragment _ STAND_IN_FADES
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitDepthNormalsPass.hlsl"

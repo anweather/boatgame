@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -8,8 +9,7 @@ public sealed partial class GroundStep : RaisingStep
     public sealed partial class Made
     {
         public Bounds bounds;
-        public DrawnTile[] drawn;
-        public Mesh[] drawnMeshes;
+        public DrawnTile[][] drawn;
         public Mesh[] solids;
         public Mesh mesh, far, fine;
         public Renderer farPart;
@@ -42,7 +42,7 @@ public sealed partial class GroundStep : RaisingStep
     static partial void PackForTheMesh(RaisedIsland island, Made g, System.Func<int, int, bool> hole)
     {
         Pack(island, g);
-        g.drawn = Drawn(island, g, hole);
+        g.drawn = Drawn(g);
     }
 
     static void Pack(RaisedIsland island, Made g)
@@ -70,42 +70,20 @@ public sealed partial class GroundStep : RaisingStep
         }
     }
 
-    static DrawnTile[] Drawn(RaisedIsland island, Made g, System.Func<int, int, bool> hole)
+    static DrawnTile[][] Drawn(Made g)
     {
-        int n = island.n;
-        if (GroundTiles.Across(n) <= 1) return null;
-        int across = DrawnGround.Across(n);
-        var drawn = new DrawnTile[across * across];
-        GridRows.Each(across * across, k =>
+        if (g.squares == null) return null;
+        var drawn = new DrawnTile[g.squares.Count][];
+        GridRows.Each(drawn.Length, k =>
         {
-            var (i0, i1) = DrawnGround.Span(n, k % across);
-            var (j0, j1) = DrawnGround.Span(n, k / across);
-            int w = i1 - i0 + 1, h = j1 - j0 + 1;
-            var t = new DrawnTile { tris = GroundTiles.Grid(w, h, hole == null ? null : (i, j) => hole(i0 + i, j0 + j)) };
-            if (g.packedLooks != null) t.packedLooks = new PackedLooks[w * h];
-            else t.packed = new Packed[w * h];
-            var low = new Vector3(float.PositiveInfinity, float.PositiveInfinity, float.PositiveInfinity);
-            var high = new Vector3(float.NegativeInfinity, float.NegativeInfinity, float.NegativeInfinity);
-            for (int j = 0; j < h; j++)
-                for (int i = 0; i < w; i++)
-                {
-                    int from = (j0 + j) * n + i0 + i, to = j * w + i;
-                    Vector3 at;
-                    if (t.packedLooks != null)
-                    {
-                        t.packedLooks[to] = g.packedLooks[from];
-                        at = g.packedLooks[from].position;
-                    }
-                    else
-                    {
-                        t.packed[to] = g.packed[from];
-                        at = g.packed[from].position;
-                    }
-                    low = Vector3.Min(low, at);
-                    high = Vector3.Max(high, at);
-                }
-            t.bounds = new Bounds((low + high) * 0.5f, high - low);
-            drawn[k] = t;
+            var square = g.squares[k];
+            var bounds = new Bounds((square.lo + square.hi) * 0.5f, square.hi - square.lo);
+            drawn[k] = new DrawnTile[square.levels.Count];
+            for (int l = 0; l < drawn[k].Length; l++)
+            {
+                var piece = square.levels[l];
+                drawn[k][l] = new DrawnTile { tris = piece.tris, bounds = bounds, packedLooks = g.packedLooks != null ? CornerPiece.Taken(g.packedLooks, piece.corners) : null, packed = g.packedLooks == null ? CornerPiece.Taken(g.packed, piece.corners) : null };
+            }
         });
         g.packed = null;
         g.packedLooks = null;
@@ -141,7 +119,9 @@ public sealed partial class GroundStep : RaisingStep
         return mesh;
     }
 
-    public override void Raise(RaisedIsland island)
+    public const int SquaresAFrame = 24;
+
+    public override IEnumerable RaiseInParts(RaisedIsland island)
     {
         var g = island.Of<Made>();
         var material = island.owner.material;
@@ -166,15 +146,18 @@ public sealed partial class GroundStep : RaisingStep
         g.packedLooks = null;
         if (g.drawn != null)
         {
-            g.drawnMeshes = new Mesh[g.drawn.Length];
+            var shown = island.Of<LandShownStep.Made>();
             for (int k = 0; k < g.drawn.Length; k++)
             {
-                var t = g.drawn[k];
-                g.drawnMeshes[k] = PackedMesh($"Island, drawn {k + 1} of {g.drawn.Length}", t.packed, t.packedLooks, t.tris, t.bounds);
-                var part = RaisedIsland.Part(island.root.transform, $"Ground {k + 1}", g.drawnMeshes[k], material);
-                if (DrawnGround.Flat(t.bounds.size.y)) part.shadowCastingMode = ShadowCastingMode.Off;
+                var tile = g.drawn[k];
+                var meshes = new Mesh[tile.Length];
+                for (int l = 0; l < meshes.Length; l++) meshes[l] = PackedMesh($"Island, square {k + 1} of {g.drawn.Length}, {l}", tile[l].packed, tile[l].packedLooks, tile[l].tris, tile[l].bounds);
+                var part = RaisedIsland.Part(island.root.transform, $"Ground {k + 1}", meshes[0], material);
+                if (DrawnGround.Flat(tile[0].bounds.size.y)) part.shadowCastingMode = ShadowCastingMode.Off;
                 if (island.ground == null) island.ground = part;
                 island.near.Add(part);
+                shown.Add(g.squares[k], part, meshes);
+                if (k % SquaresAFrame == SquaresAFrame - 1) yield return null;
             }
             g.drawn = null;
         }
@@ -247,8 +230,6 @@ public sealed partial class GroundStep : RaisingStep
             foreach (var solid in g.solids)
                 if (solid != g.mesh && solid != g.fine) RaisedIsland.Destroy(solid);
         RaisedIsland.Destroy(g.mesh);
-        if (g.drawnMeshes != null)
-            foreach (var m in g.drawnMeshes) RaisedIsland.Destroy(m);
         RaisedIsland.Destroy(g.fine);
         RaisedIsland.Destroy(g.far);
     }

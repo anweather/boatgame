@@ -45,6 +45,7 @@ public class BuildingKit : MonoBehaviour
         {
             straw = new Material(shader) { name = "Thatch, frayed", hideFlags = HideFlags.DontSave };
             straw.SetFloat(PorousId, 0f);
+            straw.EnableKeyword(StandInFades.Word);
         }
         if (straw == null) return;
         if (!kept.banded && (roofBounds.ClosestPoint(cam.transform.position) - cam.transform.position).magnitude > RoofsDrawnTo) return;

@@ -16,6 +16,7 @@ public sealed partial class IslandPlantStand
         public readonly List<Matrix4x4>[] drawn = new List<Matrix4x4>[Lists];
         public readonly GraphicsBuffer[] buffers = new GraphicsBuffer[Lists];
         public readonly MaterialPropertyBlock[] blocks = new MaterialPropertyBlock[Lists];
+        public readonly bool[] fades = new bool[Lists];
         public readonly List<Held> held = new();
         public bool stale = true;
     }
@@ -41,6 +42,8 @@ public sealed partial class IslandPlantStand
     readonly List<Square32> squares = new();
     readonly Material material;
     readonly Plane[] planes = new Plane[6];
+    readonly HiddenBoxes hidden = new();
+    public HillsSeen hills;
     Bounds extent;
 
     public int Count { get; }
@@ -104,11 +107,13 @@ public sealed partial class IslandPlantStand
         if (material == null || cam == null || squares.Count == 0) return;
         GeometryUtility.CalculateFrustumPlanes(cam, planes);
         var eye = cam.transform.position;
-        foreach (var s in squares)
+        hidden.Look(hills, squares.Count, i => (squares[i].bounds.min, squares[i].bounds.max));
+        for (int i = 0; i < squares.Count; i++)
         {
+            var s = squares[i];
             s.away = Vector3.Distance(eye, s.bounds.ClosestPoint(eye));
             s.wasSeen = s.seen;
-            s.seen = s.away <= ShadowReach || GeometryUtility.TestPlanesAABB(planes, s.bounds);
+            s.seen = s.away <= ShadowReach || !hidden[i] && GeometryUtility.TestPlanesAABB(planes, s.bounds);
         }
         float step = GameClock.Step;
         foreach (var slot in slots)
@@ -164,6 +169,7 @@ public sealed partial class IslandPlantStand
         if (upload)
         {
             buffer.SetData(list);
+            slot.fades[which] = TreeLevels.AnyFades(list);
             ForestStand.UploadedBytes += list.Count * 64L;
         }
         var block = slot.blocks[which] ??= new MaterialPropertyBlock();
@@ -175,7 +181,7 @@ public sealed partial class IslandPlantStand
         block.SetVector(LeafFlashId, PlantStand.Flash);
         LeafGrowthShown.Put(block, ShapesOf(slot.slot)[0], LeafGrowth.Of(KindOf(slot.slot)));
         var shadows = shades ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
-        var rp = new RenderParams(material) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
+        var rp = new RenderParams(StandInFades.Of(material, slot.fades[which])) { shadowCastingMode = shadows, receiveShadows = true, worldBounds = extent, matProps = block };
         Graphics.RenderMeshPrimitives(rp, mesh, 0, list.Count);
     }
 

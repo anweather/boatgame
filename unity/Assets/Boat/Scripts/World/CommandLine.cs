@@ -239,6 +239,7 @@ public static class CommandLine
         new("-no-skyline", "city", "off"),
         new("-no-small-standins", "world", "off"),
         new("-no-tree-standins", "look", "off"),
+        new("-no-hills-hide", "landplan", "off: what an island's own hills hide is not drawn (on, it is drawn as before, to tell what that saves)"),
         new("-no-village-standins", "land", "off"),
         new("-no-windows", "city", "off"),
         new("-not", "world", "unset: none left out (the names after it, beach talk: parts and looks -all-new leaves off)"),
