@@ -554,9 +554,9 @@ public static class FjordTown
             var o = V(TrackX(g, z), z);
             Add(plan, $"{farm}'s house", FjordTownUse.FarmHouse, FjordTownQuarter.Farms, o + V(10f, 8f), 12f, 6.5f, 0f, FjordVillage.Rule.OnGround, 5.4f, k == 1 ? FjordTownRoof.Slate : FjordTownRoof.Turf, 38f, k == 1 ? FjordTownPaint.White : FjordTownPaint.Red, 2, 270f, $"{farm}'s farmer", "farmer", 2);
             Add(plan, $"{farm}'s loft", FjordTownUse.Loft, FjordTownQuarter.Farms, o + V(24f, 8.5f), 5f, 5f, 0f, FjordVillage.Rule.OnGround, 4.6f, FjordTownRoof.Board, 40f, FjordTownPaint.Bare, 2, 270f, $"{farm}'s farmer", "farmer", 0);
-            Add(plan, $"{farm}'s barn", FjordTownUse.Barn, FjordTownQuarter.Farms, o + V(17.8f, -6f), 15f, 8.5f, 0f, FjordVillage.Rule.OnGround, 4.4f, FjordTownRoof.Turf, 36f, FjordTownPaint.Red, 1, 90f, $"{farm}'s farmer", "farmer", 0);
+            Add(plan, $"{farm}'s barn", FjordTownUse.Barn, FjordTownQuarter.Farms, o + V(18.3f, -6f), 14f, 8.5f, 0f, FjordVillage.Rule.OnGround, 4.4f, FjordTownRoof.Turf, 36f, FjordTownPaint.Red, 1, 90f, $"{farm}'s farmer", "farmer", 0);
             Add(plan, $"{farm}'s byre", FjordTownUse.Byre, FjordTownQuarter.Farms, o + V(30.5f, 8f), 5f, 9f, 0f, FjordVillage.Rule.OnGround, 2.4f, FjordTownRoof.Turf, 32f, FjordTownPaint.Bare, 1, 180f, $"{farm}'s farmer", "farmer", 0);
-            Add(plan, $"{farm}'s cotter's cottage", FjordTownUse.Cottage, FjordTownQuarter.Farms, o + V(6.2f, -8f), 6f, 4.5f, 0f, FjordVillage.Rule.OnGround, 2.2f, FjordTownRoof.Turf, 30f, FjordTownPaint.Bare, 1, 90f, $"{farm}'s cotter", "cotter and farmhand", 1);
+            Add(plan, $"{farm}'s cotter's cottage", FjordTownUse.Cottage, FjordTownQuarter.Farms, o + V(7.4f, -8f), 6f, 4.5f, 0f, FjordVillage.Rule.OnGround, 2.2f, FjordTownRoof.Turf, 30f, FjordTownPaint.Bare, 1, 90f, $"{farm}'s cotter", "cotter and farmhand", 1);
             plan.ways.Add(new FjordTownWay($"{farm}'s field gate path", FjordTownWayKind.Path, 1.6f, o + V(0f, 0.5f), o + V(26f, 0.5f), o + V(40f, 0.5f)));
             plan.works.Add(new FjordTownWork($"{farm}'s hay rack", FjordTownWorkKind.HayRack, o + V(41f, -10f), o + V(41f, 10f), 0.5f, 1.8f));
         }
