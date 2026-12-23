@@ -38,8 +38,29 @@ sun sinks at a slant and the zone is 3.9 degrees either way there.
 Eleven, all asking one place. The night has no cost line of its own that reads the sun: the cost lines count real time. Two were left,
 on purpose: `PlayedCrew` (the economy's played crew, whose fishing hours are even and only counted) and the old experiments.
 
-What goes by hours goes slower with them near the horizon: **people walking in a city or the village then walk at a third of their
-pace**, for `CityCrowd` places a walker by the hour. That needs Unity to look at, and a mend if it shows.
+What goes by hours goes slower with them near the horizon. People walked home at a third of their pace; `feature/pace-by-seconds` mends
+that in one place (`Talk/WalkedTime.cs`).
+
+### What jumped, and what it was (2026-12-23, on `look/1518-slow-sun`)
+
+Measured with `tools/sea-bench/steady.mjs`: ten skies as the seed gives them (two open, two broken, two grey, two with a storm, a fog,
+rain), only the hour moving. The number is the quickest change of a band of the picture in half a second of the even sun, in steps of
+CIE Lab (2 is just seen); the slow sun takes three times as long over each.
+
+| What was seen | What it was |
+|---|---|
+| the golden path went out with a third of the disc up | the water was lit by the disc's middle alone; now by what is left of the disc (`SunsDisc`) |
+| orange to rose in three seconds | the afterglow came in over one degree of the sun; now from the disc's touching the line to 3.5 degrees under |
+| pink streaks along the horizon, gone again | far clouds lit white, for they lost what hides them before the afterglow's own hiding had come; now they stay hidden |
+| the path came and went with small clouds | the clouds' shade at the raft was one thin ray through seven points; now the whole disc's |
+| the clouds' shadows switched off at 3.4 degrees | a plain cut in the shader; now they fade |
+| the red band came back after the afterglow | the afterglow left while the air's own red still stood under it; it now leaves later and slower |
+| low clouds went dark at once | the earth's shadow had no soft edge; now the disc's width |
+| the moon took the light over in one frame | the sun's light now fades first, and the clouds' shading goes over with it |
+| a cloud's bright rim, and its gold, came on at full strength | both now come in from nothing |
+| the light under a grey deck and on the water flickered | read at one point racing over the weather's map; now across the disc |
+
+Left as it is: by day a patch of sunlight between two cloud shadows may cross the raft in a second or two.
 
 ### The hurry, today, and the smallest change (not built)
 
@@ -94,14 +115,14 @@ step; no texture. Issues #1528 and #1529 ask for it.
 
 ## The films
 
-`films/2026-12-22`: `sunset-24s-beside-64s.mp4` and `shower-crossing.mp4`. The sky, the sea and their light are the game's own
+`films/2026-12-22`: `sunset-24s-beside-64s.mp4` (taken again on 2026-12-23 without its jumps), `dawn-64s.mp4` and `shower-crossing.mp4`. The sky, the sea and their light are the game's own
 shaders, every new look on, drawn without Unity; the raft is boxes. In the sunset the sun takes 24 and 64 s as in the hand, while the
 waves run at their own pace. In the shower the sky runs 6 times as fast, the waves at their
 own pace; it is seen from 5 km to the side, from noon to dusk, and reads as a heavy cloud gathering, raining and thinning more than as
 one small shower crossing: others stand behind it.
 
-To draw them again: merge `look/1518-all-looks` into this branch, apply `film.patch` (the looks' branch keeps its own cloud map, so the shower's part of it is in there), `node plans.mjs`, then
-`node tools/sea-bench/film.mjs <plan.json> <folder> keys` and `... frames`.
+To draw them again: `node docs/research/a-sunset-one-can-watch/plans.mjs <folder>`, then for each plan
+`node tools/sea-bench/film.mjs <plan.json> <folder> keys` and `... frames` (a part of the parts at a time: `keys 0 4` to `keys 3 4`, side by side).
 
 ## To count again
 
