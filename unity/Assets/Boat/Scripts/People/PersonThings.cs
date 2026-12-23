@@ -76,6 +76,8 @@ public static class PersonThings
 {
     static readonly Color32 wood = new(133, 97, 66, 255), pale = new(184, 148, 102, 255), dark = new(92, 66, 46, 255), straw = new(196, 160, 92, 255), leaf = new(120, 140, 66, 255), hemp = new(178, 153, 107, 255), clay = new(168, 100, 66, 255), water = new(96, 142, 150, 255), fish = new(164, 172, 170, 255), iron = new(84, 86, 88, 255), food = new(214, 184, 120, 255), shell = new(226, 216, 196, 255), fruit = new(206, 128, 44, 255);
 
+    public static readonly Color32[] Colours = { wood, pale, dark, straw, leaf, hemp, clay, water, fish, iron, food, shell, fruit };
+
     static readonly Dictionary<PersonThing, HeldShape> made = new();
 
     public static HeldShape Of(PersonThing t)

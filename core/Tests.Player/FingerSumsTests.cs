@@ -36,6 +36,9 @@ public class FingerSumsTests
     }
 
     [Test]
+    public void TheVillagesPeopleGoByTheSameSwitchAsThePlayers() => Assert.AreEqual(PlayerFigures.Flag, PeoplePicked.Flag);
+
+    [Test]
     public void TheFingersCloseOnABarAndNoneGoesIntoIt([Values(0, 1)] int person, [Values(0, 1)] int side, [Values(0.012f, 0.024f, 0.045f)] float round)
     {
         var h = Hand(person, side);

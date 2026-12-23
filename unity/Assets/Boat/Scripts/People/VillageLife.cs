@@ -10,7 +10,7 @@ public sealed class LivePost
     public Posture posture = Posture.Stand;
     public string[] acts;
     public string place, circle;
-    public bool speaks = true, teller, roofed;
+    public bool speaks = true, teller, roofed, stool;
     public float ringRadius, ringFrom;
     public Vector3 ringAt;
     public bool chaser;
@@ -89,6 +89,16 @@ public sealed class VillageLife
                 if (!places.TryGetValue(s.post.place, out var l)) places[s.post.place] = l = new List<(LivePerson, LiveStay)>();
                 l.Add((p, s));
             }
+    }
+
+    public IReadOnlyDictionary<string, PersonFrame> Frames
+    {
+        get
+        {
+            var all = new Dictionary<string, PersonFrame>();
+            foreach (var p in people) all[p.row.model] = p.frame;
+            return all;
+        }
     }
 
     static int Key(string s)

@@ -117,7 +117,7 @@ public sealed class FolkLaid
             if (t == PersonThing.Net) (at, by) = (Vector3.zero, Quaternion.identity);
             Put(to, s, n.at + turn * at, turn * by, t == PersonThing.Net ? 1f : pose.frame.share);
         }
-        if (n.stay.post is { posture: Posture.Seat, seat: HomePosts.Stool } post) Put(to, PersonThings.StoolOf(post.seat), post.at, turn, 1f);
+        if (n.stay.post is { stool: true } post) Put(to, PersonThings.StoolOf(post.seat), post.at, turn, 1f);
     }
 
     void Put(Scene.Plain to, HeldShape s, Vector3 at, Quaternion turn, float size)

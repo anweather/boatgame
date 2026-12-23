@@ -71,6 +71,13 @@ public sealed class PeopleRows
 
     public float FaceMoved(PersonRow p, int number) => p.face[number] - models[p.model].face[number];
 
+    public Color32[] Squares(PersonRow p, PersonShape shape)
+    {
+        var row = new Color32[shape.painted.Count];
+        for (int i = 0; i < row.Length; i++) row[i] = Recoloured(p, shape.painted[i].part, shape.painted[i].colour);
+        return row;
+    }
+
     public Color32 Recoloured(PersonRow p, PersonPiece part, Color32 c)
     {
         var model = models[p.model];

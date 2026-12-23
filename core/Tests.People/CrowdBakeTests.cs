@@ -44,6 +44,27 @@ public class CrowdBakeTests
     }
 
     [Test]
+    public void AWholePersonIsAHeadARestAndAHatAndOnlyTheHeadHasAFace()
+    {
+        foreach (var b in PeopleFiles.Frames.Keys)
+        {
+            var shape = new PersonShape(b, System.IO.File.ReadAllBytes(PeopleFiles.Shipped("Whole", b + ".bytes")));
+            var whole = new PersonWhole(shape);
+            Assert.AreEqual(shape.Triangles * 3, whole.parts.Sum(p => p.triangles.Length), b);
+            foreach (var f in PersonFace.Names) Assert.IsTrue(whole.parts[0].shapes.ContainsKey(f), $"{b} {f}");
+            foreach (var f in PeopleRows.FaceNumbers) Assert.IsTrue(whole.parts[0].shapes.ContainsKey(f), $"{b} {f}");
+            Assert.LessOrEqual(whole.parts[1].shapes.Count, 1, b);
+            float lost = 0f;
+            foreach (var kv in shape.shapes.Where(k => k.Key != PersonShape.Seated))
+                for (int i = 0; i < kv.Value.of.Length; i++)
+                    if (shape.bones[kv.Value.of[i] * 4] is not (PersonBones.Head or PersonBones.Neck) && !kv.Key.StartsWith("Jaw")) lost = Mathf.Max(lost, kv.Value.by[i].magnitude);
+            Assert.Less(lost, 0.02f, b);
+            Assert.LessOrEqual(shape.painted.Count, 700, b);
+            Assert.LessOrEqual(whole.parts.Sum(p => p.points.Length), 20000, b);
+        }
+    }
+
+    [Test]
     public void HalvesKeepWhatTheyAreGiven()
     {
         foreach (float v in new[] { 0f, 1f, -1f, 0.7071f, -0.0123f, 1.89f, 0.00002f, -3.5f }) Assert.AreEqual(v, CrowdBake.Whole(CrowdBake.Halved(v)), Mathf.Max(0.0006f * Mathf.Abs(v), 1e-6f));

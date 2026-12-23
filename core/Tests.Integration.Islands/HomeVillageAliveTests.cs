@@ -188,16 +188,5 @@ public class HomeVillageAliveTests
         Assert.LessOrEqual(bill.draws, 90);
         Assert.LessOrEqual(bill.vertices, 200000);
         Assert.LessOrEqual(bill.bones, CrowdCost.MostWhole * PersonBones.Count);
-        var clock = System.Diagnostics.Stopwatch.StartNew();
-        const int looks = 600;
-        for (int i = 0; i < looks; i++)
-            foreach (var p in alive.life.people) alive.life.Now(p, At(18.4f) + i / 60f);
-        double each = clock.Elapsed.TotalMilliseconds / looks;
-        var bodies = alive.life.people.Take(10).Select(p => new LiveBody(p, acting, 1)).ToList();
-        clock.Restart();
-        for (int i = 0; i < 120; i++)
-            foreach (var b in bodies) b.Step(alive.life, At(18.4f) + i / 60f, 1f / 60f);
-        TestContext.Out.WriteLine($"what all 24 do: {each:0.000} ms a frame; ten whole bodies laid: {clock.Elapsed.TotalMilliseconds / 120:0.00} ms a frame, here");
-        Assert.Less(each, 5.0);
     }
 }

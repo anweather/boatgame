@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The far figure of one build made ready to be drawn many times in one draw (#149): its flat faces' points split where the plane or the colour changes, each on two bones at most, the fingers and toes given to the hand and the foot, its colour as the model has it and the part of a person it is a colour of, and how far it moves when seated. The bones are the twenty-three from the root to the head. CrowdBake gives the frames; the shader (People/Shaders/CrowdPerson.shader) does with both what CrowdDrawn does here.
+// The far figure of one build made ready to be drawn many times in one draw (#149): its flat faces' points split where the plane or the colour changes, each on two bones at most, the fingers and toes given to the hand and the foot, the square of the person's own small picture it is painted from, and how far it moves when seated. The bones are the twenty-three from the root to the head. CrowdBake gives the frames; the shader (People/Shaders/CrowdPerson.shader) does with both what CrowdDrawn does here.
 public sealed class CrowdMesh
 {
     public const int Bones = PersonBones.FirstFinger;
 
     public readonly string name;
     public readonly Vector3[] points, normals, seated;
-    public readonly Color32[] colours;
+    public readonly int[] squares;
     public readonly PersonPiece[] parts;
     public readonly byte[] first, second;
     public readonly float[] share;
@@ -29,22 +29,22 @@ public sealed class CrowdMesh
         var corner = shape.CornerNormals(shape.points);
         var moved = new Vector3[shape.points.Length];
         shape.Moved(moved, PersonShape.Seated, 1f);
-        var at = new Dictionary<(int, int, Color32, PersonPiece), int>();
+        var at = new Dictionary<(int, int, int), int>();
         var of = new List<int>();
         var n = new List<Vector3>();
-        var c = new List<Color32>();
+        var c = new List<int>();
         var part = new List<PersonPiece>();
         triangles = new int[shape.corners.Length];
         for (int i = 0; i < triangles.Length; i++)
         {
             int f = i / 3;
-            var key = (shape.corners[i], shape.planes[f], shape.colours[f], shape.parts[f]);
+            var key = (shape.corners[i], shape.planes[f], shape.squares[f]);
             if (!at.TryGetValue(key, out int v))
             {
                 at[key] = v = of.Count;
                 of.Add(shape.corners[i]);
                 n.Add(corner[i]);
-                c.Add(shape.colours[f]);
+                c.Add(shape.squares[f]);
                 part.Add(shape.parts[f]);
             }
             triangles[i] = v;
@@ -56,7 +56,7 @@ public sealed class CrowdMesh
         second = new byte[count];
         share = new float[count];
         normals = n.ToArray();
-        colours = c.ToArray();
+        squares = c.ToArray();
         parts = part.ToArray();
         var weigh = new float[Bones];
         for (int v = 0; v < count; v++)

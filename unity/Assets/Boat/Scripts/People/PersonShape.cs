@@ -16,6 +16,8 @@ public sealed class PersonShape
     public readonly int[] corners, planes;
     public readonly Color32[] colours;
     public readonly PersonPiece[] parts;
+    public readonly int[] squares;
+    public readonly List<(Color32 colour, PersonPiece part)> painted = new();
     public readonly Dictionary<string, (int[] of, Vector3[] by)> shapes = new();
 
     public int Triangles => corners.Length / 3;
@@ -37,6 +39,17 @@ public sealed class PersonShape
         for (int i = 0; i < faces; i++) parts[i] = (PersonPiece)d[at++];
         planes = new int[faces];
         for (int i = 0; i < faces; i++, at += 2) planes[i] = System.BitConverter.ToUInt16(d, at);
+        squares = new int[faces];
+        var known = new Dictionary<(int, PersonPiece), int>();
+        for (int i = 0; i < faces; i++)
+        {
+            var key = (colours[i].r << 16 | colours[i].g << 8 | colours[i].b, parts[i]);
+            if (!known.TryGetValue(key, out squares[i]))
+            {
+                known[key] = squares[i] = painted.Count;
+                painted.Add((colours[i], parts[i]));
+            }
+        }
         for (int m = 0; m < moved; m++)
         {
             int letters = d[at++];

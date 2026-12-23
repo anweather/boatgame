@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// How near a person must be to be drawn as what, and what that costs, counted (#149): the whole body with its face to Near metres and for the nearest few only; the baked figure, a draw a build however many wear it, to Baked metres; past that the plain shapes the cities' people already have, to where people stop being drawn. A place's cost is worked out here from where its people stand, and held by tests (CrowdCostTests).
+// How near a person must be to be drawn as what, and what that costs, counted (#149): the whole body with its face, two pieces and a hat, to Near metres and for the nearest few only; the baked figure, a draw a build however many wear it, to Baked metres, which casts the whole ones' shadows too; past that the plain shapes the cities' people already have, to where people stop being drawn. A place's cost is worked out here from where its people stand, and held by tests (CrowdCostTests).
 public enum CrowdLevel { Whole, Baked, Plain, None }
 
 public struct CrowdBill
@@ -14,7 +14,7 @@ public static class CrowdCost
 {
     public const float Near = 11f, Baked = 45f, Shown = 150f;
     public const int MostWhole = 10;
-    public const int WholeDraws = 6, WholeBones = PersonBones.Count, PlainDraws = 3, PlainVertices = 120, PlainTriangles = 60, PlainVariants = 8;
+    public const int WholeDraws = 2, HatDraws = 1, WholeBones = PersonBones.Count, PlainDraws = 3, PlainVertices = 120, PlainTriangles = 60, PlainVariants = 8;
 
     public static List<CrowdLevel> Levels(IReadOnlyList<float> metres)
     {
@@ -34,6 +34,7 @@ public static class CrowdCost
     {
         var levels = Levels(metres);
         var used = new HashSet<string>();
+        var under = new HashSet<string>();
         var all = new HashSet<string>(builds);
         var bill = new CrowdBill();
         for (int i = 0; i < levels.Count; i++)
@@ -43,6 +44,7 @@ public static class CrowdCost
             {
                 case CrowdLevel.Whole:
                     bill.whole++;
+                    under.Add(builds[i]);
                     bill.bones += WholeBones;
                     bill.vertices += wholeVertices;
                     bill.triangles += wholeTriangles;
@@ -62,8 +64,8 @@ public static class CrowdCost
         }
         bill.builds = all.Count;
         int plainDraws = bill.plain == 0 ? 0 : Mathf.Min(bill.plain, PlainVariants) * PlainDraws;
-        bill.draws = bill.whole * WholeDraws + used.Count + (bill.baked > 0 ? things : 0) + plainDraws;
-        bill.shadowDraws = bill.whole * WholeDraws + used.Count;
+        bill.draws = bill.whole * (WholeDraws + HatDraws) + used.Count + (bill.baked > 0 ? things : 0) + plainDraws;
+        bill.shadowDraws = used.Count + under.Count;
         bill.bytes = (long)all.Count * bytesABuild;
         return bill;
     }

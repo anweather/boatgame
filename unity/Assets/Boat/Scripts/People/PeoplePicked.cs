@@ -4,6 +4,7 @@ using UnityEngine;
 // Who gets which person, by the seed and the same on every machine: the players each another grown person, whoever joins when; a village's people by their ages, most of them from near how far north the place lies (more from everywhere the more mixed it is), none twice while any is left; a hired hand by their own number. A player's own choice comes before all of this once there is one.
 public static class PeoplePicked
 {
+    public const string Flag = "-people";
     public const int PlayerSalt = 1491, VillageSalt = 1492, HiredSalt = 1493;
 
     static List<PersonRow> Of(PeopleRows rows, PersonAge age)

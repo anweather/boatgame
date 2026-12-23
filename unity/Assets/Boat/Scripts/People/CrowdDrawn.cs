@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// What the crowd's shader does to one point, in C#, so it can be tested and pictured without Unity: the point moved for sitting, put through its two bones at two rows mixed, then mixed with the act before; the head turned to whoever is looked at about the neck; a bare head's hat shrunk to nothing; its colour made the person's own.
+// What the crowd's shader does to one point, in C#, so it can be tested and pictured without Unity: the point moved for sitting, put through its two bones at two rows mixed, then mixed with the act before; the head turned to whoever is looked at about the neck; a bare head's hat shrunk to nothing. Its colour is a square of the person's own row of a small picture (PeopleRows.Squares).
 public struct CrowdOne
 {
     public CrowdBake.Rows now, was;
