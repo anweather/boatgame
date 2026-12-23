@@ -20,7 +20,7 @@ static const float GlowUnderTill = 0.4, GlowSidesKept = 0.10, GlowTallKept = 0.6
 static const float GlowTallNear = 7000.0, GlowTallFar = 15000.0, GlowTallFrom = 3400.0, GlowTallTo = 6000.0, GlowKeptUnderDeck = 1.0, GlowStripShare = 1.0;
 static const float GlowStripRise = 1.6, GlowStormDark = 0.5, GlowClears = 0.75, GlowSheetShare = 0.45, GlowMeltsLater = 0.75, GlowMeltsFrom = 25000.0;
 static const float GlowMeltsTo = 58000.0;
-static const float GlowShadowSoft = 1.5, GlowShadowLow = 1.0, GlowShadowKm = 0.55, GlowTowardLater = 2.2, GlowHighTill = 3.2, GlowHighToward = 1.6, GlowHighSoft = 1.3;
+static const float GlowShadowSoft = 1.8, GlowShadowLow = 1.0, GlowShadowKm = 0.55, GlowTowardLater = 2.2, GlowHighTill = 3.2, GlowHighToward = 1.6, GlowHighSoft = 1.3;
 
 float GlowLeaves()
 {

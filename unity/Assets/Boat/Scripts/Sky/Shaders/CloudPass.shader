@@ -189,7 +189,7 @@ Shader "Hidden/Boat/Cloud Pass"
 
             float4 _CloudShadowRect;
             float _CloudShadowLeast;
-            static const float ShadowNone = 0.06, ShadowWhole = 0.16, DiscTall = 0.0285, DiscWide = 0.036, DiscFeltBelow = 0.3, DiscFeltNone = 0.5, GoldenTurn = 2.399963;
+            static const float ShadowNone = 0.06, ShadowWhole = 0.16, DiscTall = 0.0285, DiscWide = 0.036, DiscFeltBelow = 0.5, DiscFeltNone = 0.9, GoldenTurn = 2.399963;
             static const int DiscParts = 256;
 
             float ThroughToward(float3 p, float3 sun, float within)
