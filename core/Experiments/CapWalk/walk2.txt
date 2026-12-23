@@ -1,0 +1,56 @@
+# The walk of the second film: in from the end of the quay, up Stem Street, the market, the baker's house and its window, the green, the lookout.
+# shot <name> <light at its start> <at its end> <the town's hour> <field of view>; go <x> <z> [level]; pace m/s; stop s; gaze x y z [how much]
+shot quay 0.00 0.12 noon 68
+go 299.6 112.5 1.45
+gaze 300 10 165 0.8
+go 299.8 119 1.45
+gaze 294 11 158 0.7
+go 300 126 1.45
+gaze 291 4.5 145 0.55
+go 300.6 131
+shot street 0.16 0.32 noon 68
+go 303.4 157
+gaze 303 13 176 0.7
+go 300.8 164.5
+gaze 286 4.6 175.6 0.7
+go 295.6 176.5
+gaze 294 6 200 0.7
+go 294.2 182
+shot market 0.42 0.52 dusk 68
+go 294.8 196
+gaze 291 6 206 0.6
+go 299 206
+gaze 312 13 222 0.7
+go 302.4 210
+gaze 318 12 224 0.8
+shot home 0.52 0.60 dusk 74
+go 325.4 223
+gaze 330.4 12.6 219.8 0.9
+go 327.6 221.7
+gaze 330.6 12.4 219.6 0.9
+pace 0.95
+go 330.3 220.1 11.13
+gaze 332.3 12.2 219.2 0.9
+stop 0.6
+go 330.0 219.2 11.13
+gaze 331.6 13.4 217.8 0.7
+go 332.2 217.8 13.46
+gaze 331.4 14.7 220.4 0.8
+go 330.45 220.12 13.46
+gaze 314 11.6 230 1
+lean -0.27 -0.6 0.19
+stop 3.4
+shot green 0.60 0.68 noon 68
+go 344.2 251.4
+pace 0.75
+gaze 347 15.6 261.5 0.95
+go 348.8 252.4
+gaze 346.6 15.6 261.5 0.95
+shot lookout 0.90 1.0 dusk 72
+go 311.5 154.4 12.6
+gaze 322 15.4 151.6 0.8
+go 319.6 153 13.4
+gaze 323 14 148 0.6
+go 323.5 148.3 13.4
+gaze 302 3 138 0.95
+stop 9.5

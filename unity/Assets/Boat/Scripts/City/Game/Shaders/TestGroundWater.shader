@@ -39,6 +39,7 @@ Shader "Boat/Test ground water"
             float4 _TestGroundDepthArea;
             half4 _TestGroundSkyLow;
             half4 _TestGroundSkyHigh;
+            half4 _TestGroundSkyRound;
 
             struct Attributes { float4 positionOS : POSITION; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; float fog : TEXCOORD1; };
@@ -103,6 +104,8 @@ Shader "Boat/Test ground water"
 
                 float3 r = reflect(-view, n);
                 half3 sky = lerp(_TestGroundSkyLow.rgb, _TestGroundSkyHigh.rgb, sqrt(saturate(r.y))) * 0.85;
+                float toward = saturate(dot(normalize(float3(r.x, max(r.y, 0.0) * 0.45, r.z)), normalize(float3(sun.direction.x, sun.direction.y * 0.45, sun.direction.z))));
+                sky += _TestGroundSkyRound.rgb * (0.35 * pow(toward, 8.0) + 1.1 * pow(toward, 90.0));
                 float skyline = 0.03 + 0.07 * WNoise(p.xz / 40.0 + 3.3) + 0.04 * WNoise(p.xz / 9.0 + 7.1);
                 half3 land = _Banks.rgb * (0.7 + 0.15 * sun.color);
                 half3 bank = lerp(land, sky, smoothstep(skyline - 0.03, skyline + 0.03, r.y)) * lerp(0.6, 1.0, shade);

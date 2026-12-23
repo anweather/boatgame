@@ -7,9 +7,7 @@ using UnityEngine.Rendering;
 [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider))]
 public class TestGroundDrawn : MonoBehaviour
 {
-    public const float Step = 1f, Beyond = 1600f, Grow = 1.03f, LookStep = 0.5f, FarStep = 3f, SteadyFrom = 0.8f, SteadyFull = 0.55f, SoftFrom = 0.5f;
-    public const int SteadyReach = 2;
-    const float HollowReach = 6f;
+    public const float Step = 1f, Beyond = 1600f, Grow = 1.03f, LookStep = 0.5f, FarStep = 3f, SoftFrom = 0.5f;
 
     public static readonly Color LushGrass = new(0.17f, 0.3f, 0.08f), DryGrass = new(0.34f, 0.37f, 0.16f), Seeding = new(0.5f, 0.46f, 0.3f), Bed = new(0.22f, 0.2f, 0.15f);
 
@@ -50,47 +48,18 @@ public class TestGroundDrawn : MonoBehaviour
         var palette = ground.Palette;
         float size = ground.Size;
         int m = Mathf.RoundToInt(size / LookStep) + 1;
-        var fine = new float[m * m];
-        LowWork.For(0, m, j =>
-        {
-            for (int i = 0; i < m; i++) fine[j * m + i] = ground.Height(i * LookStep, j * LookStep);
-        });
+        var fine = TestGroundPicture.Heights(ground, LookStep, m);
         var colours = new Color32[m * m];
         bool rippled = ground.Rippled;
         var shore = rippled ? new Color32[m * m] : null;
-        int reach = Mathf.RoundToInt(HollowReach / LookStep);
         LowWork.For(0, m, j =>
         {
             for (int i = 0; i < m; i++)
             {
-                float h = fine[j * m + i];
-                float dx = (At(fine, m, i + 1, j) - At(fine, m, i - 1, j)) / (2f * LookStep);
-                float dz = (At(fine, m, i, j + 1) - At(fine, m, i, j - 1)) / (2f * LookStep);
-                float around = (At(fine, m, i + reach, j) + At(fine, m, i - reach, j) + At(fine, m, i, j + reach) + At(fine, m, i, j - reach)) * 0.25f;
-                float x = i * LookStep, z = j * LookStep, slope = Mathf.Sqrt(dx * dx + dz * dz);
-                var c = Seen(ground, palette, x, z, h, slope, around - h);
-                if (rippled)
-                {
-                    var l = ground.Look(x, z, h, slope, around - h);
-                    shore[j * m + i] = new Color32(0, (byte)Mathf.RoundToInt(Mathf.Clamp01(l.sand + l.bed) * 255f), (byte)Mathf.RoundToInt(Mathf.Clamp01(l.bed) * 255f), 0);
-                }
-                if (slope > TestGrounds.FaceFrom)
-                {
-                    float highest = h, lowest = h;
-                    foreach (float r in TestGrounds.FaceReach)
-                    {
-                        int s = Mathf.RoundToInt(r / LookStep);
-                        for (int a = 0; a < 8; a++)
-                        {
-                            float v = At(fine, m, i + Around[a].x * s, j + Around[a].y * s);
-                            highest = Mathf.Max(highest, v);
-                            lowest = Mathf.Min(lowest, v);
-                        }
-                    }
-                    float shade = TestGrounds.FaceShade(x, z, slope, h, highest, lowest, ground.Water);
-                    c = new Color(c.r * shade, c.g * shade, c.b * shade, c.a);
-                }
-                colours[j * m + i] = c;
+                colours[j * m + i] = TestGroundPicture.Painted(ground, palette, fine, m, i, j, LookStep, out float slope, out float hollow);
+                if (!rippled) continue;
+                var l = ground.Look(i * LookStep, j * LookStep, fine[j * m + i], slope, hollow);
+                shore[j * m + i] = new Color32(0, (byte)Mathf.RoundToInt(Mathf.Clamp01(l.sand + l.bed) * 255f), (byte)Mathf.RoundToInt(Mathf.Clamp01(l.bed) * 255f), 0);
             }
         });
         if (ground.Ragged > 0f) colours = Softened(colours, m, Mathf.RoundToInt(ground.Ragged / LookStep));
@@ -126,7 +95,7 @@ public class TestGroundDrawn : MonoBehaviour
         mesh.uv = uv;
         mesh.triangles = triangles;
         mesh.RecalculateNormals();
-        mesh.normals = Steadied(mesh.normals, n);
+        mesh.normals = TestGroundPicture.Steadied(mesh.normals, n);
         mesh.RecalculateBounds();
         look = new Texture2D(m, m, TextureFormat.RGBA32, true) { name = "Test ground look", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 8, hideFlags = HideFlags.DontSave };
         look.SetPixels32(colours);
@@ -172,16 +141,16 @@ public class TestGroundDrawn : MonoBehaviour
             for (int i = 0; i < n; i++) heights[j * n + i] = ground.Height(from + i * FarStep, from + j * FarStep);
         });
         var colours = new Color32[n * n];
-        int reach = Mathf.Max(1, Mathf.RoundToInt(HollowReach / FarStep));
+        int reach = Mathf.Max(1, Mathf.RoundToInt(TestGroundPicture.HollowReach / FarStep));
         LowWork.For(0, n, j =>
         {
             for (int i = 0; i < n; i++)
             {
                 float h = heights[j * n + i];
-                float dx = (At(heights, n, i + 1, j) - At(heights, n, i - 1, j)) / (2f * FarStep);
-                float dz = (At(heights, n, i, j + 1) - At(heights, n, i, j - 1)) / (2f * FarStep);
-                float around = (At(heights, n, i + reach, j) + At(heights, n, i - reach, j) + At(heights, n, i, j + reach) + At(heights, n, i, j - reach)) * 0.25f;
-                var c = Seen(ground, palette, from + i * FarStep, from + j * FarStep, h, Mathf.Sqrt(dx * dx + dz * dz), around - h);
+                float dx = (TestGroundPicture.At(heights, n, i + 1, j) - TestGroundPicture.At(heights, n, i - 1, j)) / (2f * FarStep);
+                float dz = (TestGroundPicture.At(heights, n, i, j + 1) - TestGroundPicture.At(heights, n, i, j - 1)) / (2f * FarStep);
+                float around = (TestGroundPicture.At(heights, n, i + reach, j) + TestGroundPicture.At(heights, n, i - reach, j) + TestGroundPicture.At(heights, n, i, j + reach) + TestGroundPicture.At(heights, n, i, j - reach)) * 0.25f;
+                var c = TestGroundPicture.Seen(ground, palette, from + i * FarStep, from + j * FarStep, h, Mathf.Sqrt(dx * dx + dz * dz), around - h);
                 colours[j * n + i] = float.IsNaN(c.r + c.g + c.b + c.a) ? new Color32(80, 80, 60, 128) : (Color32)c;
             }
         });
@@ -226,8 +195,6 @@ public class TestGroundDrawn : MonoBehaviour
         r.shadowCastingMode = ShadowCastingMode.Off;
     }
 
-    static readonly Vector2Int[] Around = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1), new(1, 1), new(-1, 1), new(1, -1), new(-1, -1) };
-
     static Color32[] Softened(Color32[] colours, int m, int reach)
     {
         var across = new Color32[colours.Length];
@@ -256,41 +223,5 @@ public class TestGroundDrawn : MonoBehaviour
             if (drop >= 0 && drop < m) { var c = from[start + drop * stride]; r -= c.r; g -= c.g; b -= c.b; a -= c.a; count--; }
             if (t >= 0 && t < m) into[start + t * stride] = new Color32((byte)(r / count), (byte)(g / count), (byte)(b / count), (byte)(a / count));
         }
-    }
-
-    static Color Seen(ITestGround ground, TestPalette palette, float x, float z, float h, float slope, float hollow)
-    {
-        float ragged = ground.Ragged;
-        if (ragged <= 0f) return palette.Of(ground.Look(x, z, h, slope, hollow));
-        var a = TestGrounds.Rag(x, z, ragged, 2301);
-        var b = TestGrounds.Rag(x, z, ragged, 2311);
-        var one = palette.Of(ground.Look(x + a.x, z + a.y, h, slope, hollow));
-        var two = palette.Of(ground.Look(x - b.x, z - b.y, h, slope, hollow));
-        return (one + two) * 0.5f;
-    }
-
-    static float At(float[] fine, int m, int i, int j) => fine[Mathf.Clamp(j, 0, m - 1) * m + Mathf.Clamp(i, 0, m - 1)];
-
-    static Vector3[] Steadied(Vector3[] normals, int n)
-    {
-        var steadied = (Vector3[])normals.Clone();
-        LowWork.For(0, n, j =>
-        {
-            for (int i = 0; i < n; i++)
-            {
-                var own = normals[j * n + i];
-                if (own.y >= SteadyFrom) continue;
-                var sum = Vector3.zero;
-                for (int dj = -SteadyReach; dj <= SteadyReach; dj++)
-                    for (int di = -SteadyReach; di <= SteadyReach; di++)
-                    {
-                        int a = Mathf.Clamp(i + di, 0, n - 1), b = Mathf.Clamp(j + dj, 0, n - 1);
-                        sum += normals[b * n + a];
-                    }
-                float steep = Mathf.Clamp01((SteadyFrom - own.y) / (SteadyFrom - SteadyFull));
-                steadied[j * n + i] = Vector3.Lerp(own, sum.normalized, steep).normalized;
-            }
-        });
-        return steadied;
     }
 }

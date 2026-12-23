@@ -11,6 +11,7 @@ public sealed class KitMesh
         public readonly List<Vector3> vertices = new(), normals = new();
         public readonly List<Vector2> uvs = new();
         public readonly List<int> triangles = new();
+        public readonly List<(int from, int to)> soft = new();
 
         public Skin(string look, string part = null, Vector2Int cell = default)
         {
@@ -150,6 +151,7 @@ public sealed class KitMesh
     void LaidWhole(KitRecipe r, Vector3 corner, Quaternion turn, bool mirrored)
     {
         recipes++;
+        underLids = r.canopies.Count > 0;
         rooms = leavesWithin ? null : r.rooms.FindAll(x => x.walled);
         if (rooms != null && rooms.Count == 0) rooms = null;
         storeys = leavesWithin ? null : r.storeys.FindAll(x => x.faces);
@@ -176,10 +178,12 @@ public sealed class KitMesh
     {
         bool mirrored = !float.IsNaN(mirrorFrontage);
         var laid = new Dictionary<string, int[]>();
+        var began = underLids && g.shown == GrownShown.Whole ? new Dictionary<Skin, int>() : null;
         for (int i = 0; i < g.triangles.Count; i += 3)
         {
             string look = g.within ? IndoorLook(g.look, FromADoor(doorsAt, (g.vertices[g.triangles[i]] + g.vertices[g.triangles[i + 1]] + g.vertices[g.triangles[i + 2]]) / 3f)) : g.look;
             var k = Of(look);
+            if (began != null && !began.ContainsKey(k)) began[k] = k.triangles.Count;
             if (!laid.TryGetValue(look, out var at)) laid[look] = at = new int[g.vertices.Count];
             for (int c = 0; c < 3; c++)
             {
@@ -201,7 +205,11 @@ public sealed class KitMesh
                 k.triangles.Add(at[v] - 1);
             }
         }
+        if (began == null) return;
+        foreach (var (k, from) in began) k.soft.Add((from, k.triangles.Count));
     }
+
+    bool underLids;
 
     void Thatched(GabledThatch.Laid t, Vector3 corner, Quaternion turn, float mirrorFrontage)
     {

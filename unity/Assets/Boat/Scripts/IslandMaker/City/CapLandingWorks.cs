@@ -90,9 +90,9 @@ public static class CapLandingWorks
             return Mathf.Atan2(e.z - c.at.y - mid.z, e.x - c.at.x - mid.x);
         }).ToArray();
         if (p.All(CapUse.Watch).Any(o => o.at == c.at)) ways = ways.Append(CapLandingTown.LookoutTurn * Mathf.Deg2Rad).ToArray();
-        float ends = c.stair ? Mathf.Repeat(ways[0] + 1.1f, Round) : 99f;
-        CapLandingKit.Landing(g, r, mid, round, CapLanding.LandingWide, c.Number, ways, 0.95f, c.stair ? ends + 0.18f : ways[0]);
-        if (c.stair) CapLandingKit.Spiral(g, r, y => CapLanding.StemAt(c, y), 0f, c.landing, ends, 1f);
+        float head = CapStemStair.Head(ways);
+        CapLandingKit.Landing(g, r, mid, round, CapLanding.LandingWide, c.Number, ways, 0.95f, ways[0], c.stair ? CapStemStair.WellOf(head) : null);
+        if (c.stair) CapStemStair.Lay(g, r, c, head);
         return r;
     }
 
@@ -665,7 +665,7 @@ public static class CapLandingWorks
                 if (U(b.seed, n, 8401) > 0.78f) continue;
                 var at = b.at + b.Across * x + b.front * (face + z);
                 int what = (int)(U(b.seed, n, 8402) * 8f);
-                float room = what switch { 0 or 5 => 0.75f, 1 => 0.6f, _ => 0.36f };
+                float room = what switch { 0 or 5 => 0.75f, 1 => 0.6f, _ => 0.52f };
                 if (!Free(at, room)) continue;
                 taken.Add(at);
                 put(Thing(what, b.seed + n, b.household.standing), at, b.Turn + 24f * (U(b.seed, n, 8403) - 0.5f));

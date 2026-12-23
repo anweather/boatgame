@@ -316,7 +316,7 @@ public sealed class CapCraft
         Lie(new Vector3(0f, high * 1.25f, 0f), 90f, sleeps, piece);
     });
 
-    bool Windowed(float x, float wide)
+    public bool Windowed(float x, float wide)
     {
         var p = World(new Vector3(x, 0f, 0f));
         var m = room.Middle;
