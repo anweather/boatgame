@@ -357,13 +357,13 @@ public sealed class CountryHulks : HomesHand
     public override void Mark(KitRecipe r, int seed)
     {
         r.Begin(KitPart.Beam, CityLooks.ShipOakDark);
-        r.Add(SolidShape.Box, CityLooks.ShipOakDark, new Vector3(0f, HomesBrow.High * 0.5f, 0f), new Vector3(0.3f, HomesBrow.High + 0.8f, 0.3f), Quaternion.identity);
-        r.Add(SolidShape.Box, CityLooks.ShipOakDark, new Vector3(0f, HomesBrow.High * 0.88f, 0.2f), new Vector3(3.6f, 0.16f, 0.16f), Quaternion.Euler(0f, 0f, 7f));
-        r.Add(SolidShape.Box, CityLooks.ShipCanvasOld, new Vector3(0f, HomesBrow.High * 0.63f, 0.2f), new Vector3(3.1f, 3.2f, 0.05f), Quaternion.Euler(0f, 0f, 5f));
-        r.Add(SolidShape.Box, CityLooks.BillOrange, new Vector3(0.35f, HomesBrow.High * 0.64f, 0.26f), new Vector3(1.1f, 1.1f, 0.05f), Quaternion.Euler(0f, 0f, 48f));
+        r.Add(SolidShape.Box, CityLooks.ShipOakDark, new Vector3(0f, HomesBrow.High * 0.5f, 0f), new Vector3(0.42f, HomesBrow.High + 0.8f, 0.42f), Quaternion.identity);
+        r.Add(SolidShape.Box, CityLooks.ShipOakDark, new Vector3(0f, HomesBrow.High * 0.88f, 0.2f), new Vector3(5.6f, 0.22f, 0.22f), Quaternion.Euler(0f, 0f, 7f));
+        r.Add(SolidShape.Box, CityLooks.ShipCanvasOld, new Vector3(0f, HomesBrow.High * 0.63f, 0.2f), new Vector3(4.9f, 5f, 0.06f), Quaternion.Euler(0f, 0f, 5f));
+        r.Add(SolidShape.Box, CityLooks.BillOrange, new Vector3(0.5f, HomesBrow.High * 0.64f, 0.27f), new Vector3(1.9f, 1.9f, 0.06f), Quaternion.Euler(0f, 0f, 48f));
         foreach (int side in new[] { -1, 1 })
         {
-            Vector3 a = new(side * 1.7f, 0f, -0.5f), b = new(0f, HomesBrow.High * 0.8f, 0f);
+            Vector3 a = new(side * 2.6f, 0f, -0.7f), b = new(0f, HomesBrow.High * 0.8f, 0f);
             r.Add(SolidShape.Box, CityLooks.Rope, (a + b) * 0.5f, new Vector3(0.05f, (b - a).magnitude, 0.05f), Quaternion.FromToRotation(Vector3.up, (b - a).normalized));
         }
     }

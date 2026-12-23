@@ -291,6 +291,20 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   the plan's `centre` more to the world's. Tests `NearIsleTests`, `NearVillageTests`, `NearIslePlaceTests`,
   `NearVillageTradeTests`; tools `near-isle <folder> [seed]` (its pictures and the sheet) and `near-isle-place [seeds] [reach]`
   (the search for its place); pictures and the steps into play: `docs/design/studies/settlements-in-the-world/near-isle/`.
+- **The ordinary islands' homes in play (`-island-homes`, off; needs the made islands; compiled against Unity's assemblies, not yet seen).**
+  One way for any **small place** on an island. *Laid:* as an island is made whole (within 5 km, on the maker's low worker) `HomesLand` lays its
+  farmstead, hamlet or small village (`HomesMaker`) on the very grid the game draws, works the pads into the ground, and is the plan's `made`,
+  `laid` and `bare`: trodden yards (`VillageGroundMap`), worn ways, nothing wild in them, and a fine skin over every pad and bed
+  (`IWorkedLand.Fine`, the made ground's looks carried on it). A place with a fault is left out and named. *Drawn:* within 4.4 km `HomesInWorld` makes
+  each place's plain half on a low worker (`SmallPlace`: `TownLight`'s levels, one far block, solids, lamps, hearths); then its homes smoke
+  (`SmallPlaceSmokes`, one draw) and its block and its landing's one lamp stand beside the far shape (`FarShapes.Beside`). While the island is raised
+  `SmallPlaceShown` draws the levels, 2.5 ms a frame at most, lays the solids, 40 a frame, and hangs the lamps: the landing's always, the
+  doors' within 300 m, the rooms' within 45 m. *Lived in:* within 650 m `HomesPeople` (a `VillagePeople`; the bodies' files read once for all) lives
+  `HomesAlive`: `HomesFolk`'s places by the hour, `HomesWalks` between; a boat within 300 m of the landing brings the children running and a
+  grown one behind; 40 s after she lands they go back. *Asked:* `HomesTalk.Said` is raised once a visit with what the place knows; the
+  stall's rules are `Asks/HomesStall`, called by nothing yet, as home's. **The near isle can stand on it:** give `SmallPlace` its settlement
+  plan and ground and hand that to `SmallPlaceShown`; its `ILaidLand`, its people and its raft stay its own. `HomesLandTests`,
+  `HomesAliveTests`, `HomesStallTests`; counts `islands homes-counted`; pictures `tools/views/near/island-homes-views.txt`.
 - **The forest island (B147; GLOSSARY: forest island).** `IslandPlan.Forest(seed)`, one plan a seed, kept (as
   `Wreck`): kind `IslandKind.Tall`, its ground made by `TallLand` (the same file), which `Shape` hands it to; no flax
   (`Flax.Grows` wants `High`), no palms, no reef, no land or sea breeze yet (`LandAndSeaBreeze.Share` gives a new kind

@@ -2977,3 +2977,8 @@ and the sailing word follows once in brackets.
   stone channel beside the main street; the **mould loft** the shipyard's long upper room, on whose white floor a ship's ribs are
   drawn at full size; the **sheer legs** the two great spars lashed at the head that lift her timbers; **the white horse** the
   figure cut through the turf to the chalk on the hill, which sailors steer by, and a **scourer** one of those who keep it white.
+**Small place** and the **mark on the brow** (of the ordinary islands' homes)
+: A **small place** (`SmallPlace`) is a farmstead, a hamlet or a small village on an island as the game draws it, stands a body on it and
+  lights it, whoever's it is. The **mark on the brow** (`HomesBrow`) is the one tall thing a farmstead that lies behind its hill raises where
+  the sea sees it: the bone people's two ribs with a red hide, the chalk people's white pillar with a black head, the lashed ships' mast
+  and old sail.

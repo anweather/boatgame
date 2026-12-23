@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What somebody on an ordinary island says to a crew that has landed (HomesAlive.Hears), once a visit, in the talk's own way (D50): a line of the talk's (TalkLine, a Reason) by a person of a town of its own (TalkTown, in the voice of the nearest great city's people), two short sentences and no number, with the murmur it is hummed in (Murmur). Said is where whoever shows or sounds words listens: the raised hand's words in the air (#1567) join by one line there. Nobody listening, only the talking hands are seen.
+// What somebody on an ordinary island says to a crew that has landed (HomesAlive.Hears), once a visit, in the talk's own way (D50): a line of the talk's (TalkLine, a Reason) by a person of a town of its own (TalkTown, in the voice of the nearest great city's people), two short sentences and no number, with the murmur it is hummed in (Murmur). Said hands on the line, who says it and where their mouth is, to whoever shows or sounds words: the raised hand's words in the air (#1567) join by one line there. Nobody listening, only the talking hands are seen.
 public static class HomesTalk
 {
-    public static System.Action<TalkLine, System.Func<Vector3>> Said;
+    public static System.Action<TalkLine, LivePerson, System.Func<Vector3>> Said;
 
     static readonly Dictionary<string, TalkTown> towns = new();
 

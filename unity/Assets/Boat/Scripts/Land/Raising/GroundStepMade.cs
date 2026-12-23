@@ -14,7 +14,7 @@ public sealed partial class GroundStep : RaisingStep
         public Vector4[] farLooks, farOvers;
         public GroundTiles.Tile[] tiles;
         public FineGround skin;
-        public Vector4[] skinLooks, skinOvers;
+        internal Vector4[] skinLooks, skinOvers;
     }
 
     [StructLayout(LayoutKind.Sequential)]

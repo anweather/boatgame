@@ -306,7 +306,7 @@ public sealed class CountryChalk : HomesHand
         r.Begin(KitPart.Wall, CityLooks.Limewash);
         for (int k = 0; k < 4; k++)
         {
-            float wide = 2.3f - 0.42f * k, high = HomesBrow.High * 0.25f;
+            float wide = 3.5f - 0.6f * k, high = HomesBrow.High * 0.25f;
             r.Add(SolidShape.Box, k == 3 ? CityLooks.Tarred : CityLooks.Limewash, new Vector3(0f, high * (k + 0.5f) - 0.2f, 0f), new Vector3(wide, high + 0.05f, wide), Quaternion.Euler(0f, 4f * k, 0f));
         }
     }

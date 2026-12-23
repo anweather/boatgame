@@ -128,6 +128,8 @@ public class HomesLandTests
         float seen = HomesBrow.Seen(laid, laid.brow.Value);
         TestContext.Out?.WriteLine($"seen from {seen:P0} of the water off its landing, {Vector2.Distance(laid.brow.Value, laid.landing):0} m up from it");
         Assert.Greater(seen, 0.6f);
+        var foot = laid.ground.Height(laid.brow.Value.x, laid.brow.Value.y);
+        Assert.IsTrue(Made(0).place.vertices.Any(v => Vector2.Distance(new Vector2(v.x, v.z), laid.brow.Value) < 4f && v.y > foot + HomesBrow.High * 0.6f), "it is left out of what is seen from far off");
         Assert.IsNull(Made(2).land.places[0].brow, "a place on its shore needs none");
     }
 

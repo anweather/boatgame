@@ -169,7 +169,7 @@ public sealed class HomesMaker
             }
             if (best.faults.Count == 0) break;
         }
-        ground.kept = p => best.houses.Any(h => h.Outside(p) < 5f) || best.beds.Any(b => b.Outside(p) < 2.5f) || best.ToWays(p) < 2.2f || Vector2.Distance(p, best.middle) < 9f || Vector2.Distance(p, best.landing) < 9f || Vector2.Distance(p, best.oddAt) < 5f ? 1f : 0f;
+        ground.kept = p => best.houses.Any(h => h.Outside(p) < 5f) || best.beds.Any(b => b.Outside(p) < 2.5f) || best.ToWays(p) < 2.2f || Vector2.Distance(p, best.middle) < 9f || Vector2.Distance(p, best.landing) < 9f || Vector2.Distance(p, best.oddAt) < 5f || best.brow is { } brow && Vector2.Distance(p, brow) < 16f ? 1f : 0f;
         return best;
     }
 

@@ -37,7 +37,7 @@ public sealed class HomesPeople : VillagePeople
             if (words == null) continue;
             var alive = Now;
             Debug.Log($"HOMES said at {laid.home.name}: {words}");
-            HomesTalk.Said?.Invoke(HomesTalk.Line(alive, words, GameClock.World), () => alive.TellerNow(t).at + Vector3.up * 1.5f);
+            HomesTalk.Said?.Invoke(HomesTalk.Line(alive, words, GameClock.World), alive.life.people[alive.Teller], () => alive.TellerNow(t).at + Vector3.up * 1.5f);
             break;
         }
     }

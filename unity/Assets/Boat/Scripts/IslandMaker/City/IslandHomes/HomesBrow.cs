@@ -4,7 +4,7 @@ using UnityEngine;
 public static class HomesBrow
 {
     public const string Name = "the mark on the brow";
-    public const float High = 6.6f, Room = 1.9f, Beside = 90f, Steepest = 0.55f, EyeHigh = 2.6f, Shown = 0.35f;
+    public const float High = 10.5f, Room = 2.8f, Beside = 90f, Steepest = 0.55f, EyeHigh = 2.6f, Shown = 0.35f;
     static readonly float[] eyes = { 350f, 900f, 1800f, 3000f }, turns = { -35f, 0f, 35f };
 
     public static float Seen(HomesLaid laid, Vector2 p)

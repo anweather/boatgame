@@ -15,6 +15,8 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   `IMadeGround` (`../../../../docs/islands-and-land.md`, "The valley isle's file"); placed by I22 (D55): `IslandPlan.MakeValley`,
   `ValleyCentre` (12,250 m at 315 degrees from home's middle), `IslandWorld.ValleyGround`, `Valley(seed)`, `HandMade(seed)`
   (the hand-made islands and the valley's place, the one avoid list for `IslandLayout.All`), `CrowdsValley`; `ValleyIsleTests`.
+- What is laid on an island and handed in with its ground (`ILaidLand`, `IslandPlan.laid`): trodden ground, bare places, and palms where
+  they were planted (`Palms` null: its wild ones grow as ever); with `IWorkedLand` the fine skin's areas over its pads (`GroundStep`).
 - The near isle's place (#1571, D61): `IslandPlan.NearIsleCentre` (7,400 m at 335 degrees from home's middle), `MakeNearIsle`,
   `CrowdsNearIsle`, `IslandWorld.NearIsleGround`, `NearIsle(seed)`, its place in `HandMade` with the valley's; `NearIslePlaceTests`
   (seeds 1 to 20, 1 to 60 long).
