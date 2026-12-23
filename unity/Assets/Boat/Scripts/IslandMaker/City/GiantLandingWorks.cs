@@ -670,10 +670,12 @@ public static class GiantLandingWorks
     {
         var line = s.p.Way(GiantLanding.FoldName).line;
         int n = 0;
-        bool Within(Vector2 from, Vector2 to) => Enumerable.Range(0, 13).Any(k => s.p.OffWalls(Vector2.Lerp(from, to, k / 12f)) < 0.3f);
+        bool Within(Vector2 from, Vector2 to) => Enumerable.Range(0, 13).Any(k => Vector2.Lerp(from, to, k / 12f) is var q && (s.p.OffWalls(q) < 0.3f || s.p.buildings.Any(o => GiantLandingKit.OffSteps(o, q, s.height) < 0.85f)));
         for (float d = 9f; d < 62f; d += 4.3f, n++)
         {
-            var on = CapLanding.At(line, d, out var way);
+            float along = d;
+            for (int k = 1; k < 9 && s.p.buildings.Any(o => GiantLandingKit.OffSteps(o, CapLanding.At(line, along, out _), s.height) < 1.4f); k++) along = d + 0.6f * (k / 2 + k % 2) * (k % 2 == 0 ? 1f : -1f);
+            var on = CapLanding.At(line, along, out var way);
             var side = new Vector2(way.y, -way.x);
             Vector2 a = on + side * (4.4f + 0.8f * U(n, 1, 8951)), b = on - side * (4.4f + 0.8f * U(n, 2, 8951)) + way * (1.4f * (U(n, 3, 8951) - 0.5f));
             for (int pulled = 0; pulled < 14 && (Within(on, a) || Within(on, b)); pulled++)

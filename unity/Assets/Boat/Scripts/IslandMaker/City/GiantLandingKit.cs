@@ -93,12 +93,14 @@ public static class GiantLandingKit
         float z = -out_, y = 0f;
         bool ladder = -ground(new Vector2(x, z - 0.4f)) > 1.75f;
         float rise = ladder ? 0.27f : 0.2f, run = ladder ? 0.1f : 0.29f;
+        var treads = new List<Vector3> { new(x, -0.02f, z + 0.15f) };
         for (int k = 0; k < 26; k++)
         {
             float land = ground(new Vector2(x, z - 0.2f));
             if (y - land < 0.24f) break;
             y -= Mathf.Min(rise, y - land - 0.04f);
             z -= run;
+            treads.Add(new Vector3(x, y + 0.016f, z + 0.13f));
             foreach (float off in ladder ? new[] { 0f } : new[] { -0.07f, 0.07f }) g.Tube(new[] { new Vector3(x - wide * 0.55f, y - 0.05f, z + 0.13f + off), new Vector3(x + wide * 0.55f, y - 0.05f, z + 0.13f + off) }, _ => 0.066f, 6, (_, _) => k % 2 == 0 ? Thicket : WornThicket);
         }
         foreach (float side in new[] { -1f, 1f })
@@ -106,7 +108,10 @@ public static class GiantLandingKit
             float low = ground(new Vector2(x + side * wide * 0.42f, z + 0.05f));
             g.Tube(new[] { new Vector3(x + side * wide * 0.42f, -0.14f, 0f), new Vector3(x + side * wide * 0.42f, -0.14f, -out_), new Vector3(x + side * wide * 0.42f, Mathf.Min(low, y) - 0.02f, z + 0.05f) }, _ => 0.055f, 6, (_, _) => WornThicket);
             GiantGrowth.Pad(g, new Vector3(x + side * wide * 0.42f, low, z + 0.05f), 0.2f, 7 + (int)side);
+            if (ladder) CapGrowth.Rope(g, new Vector3(x + side * wide * 0.56f, 0.85f, 0f), new Vector3(x + side * wide * 0.56f, Mathf.Min(low, y) + 0.95f, z - 0.1f), 0.05f, 0.03f, 8, CityLooks.GreatRope);
         }
+        treads.Reverse();
+        if (treads.Count > 2) r.climbs.Add(new KitClimb(ladder ? "its ladder of poles" : "its steps", treads));
         return z;
     }
 
@@ -220,6 +225,17 @@ public static class GiantLandingKit
             }
         }
     }
+
+    public static float OffSteps(SettlementBuilding b, Vector2 p, Func<Vector2, float> height)
+    {
+        if (b.kit is WellHouse or BrowHouse) return float.MaxValue;
+        float x = b.kit is Inn or Store ? b.wide * 0.5f : StepAt(b, CottageDress.Below(b, (u, v) => height(new Vector2(u, v))));
+        var along = Quaternion.Euler(0f, b.Turn, 0f) * Vector3.right;
+        var head = CottageDress.Corner(b) + new Vector2(along.x, along.z) * x;
+        return SettlementSums.Nearest(new[] { head, head + b.front * StepsReach }, p, out _);
+    }
+
+    const float StepsReach = 3.4f;
 
     static float StepAt(SettlementBuilding h, Func<Vector2, float> ground) => ground(new Vector2(h.wide - 0.75f, -0.5f)) >= ground(new Vector2(0.75f, -0.5f)) ? h.wide - 0.75f : 0.75f;
 

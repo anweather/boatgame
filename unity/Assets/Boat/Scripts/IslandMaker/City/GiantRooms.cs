@@ -173,12 +173,13 @@ public static class GiantRooms
             CapGrowth.Boulder(t.g, V(s.cx + x, high + 0.22f, from + 0.62f), V(0.31f, 0.1f, 0.36f), 0f, k + 3, k % 2 == 0 ? who.cover : k == 1 ? CityLooks.Woad : CityLooks.Linen);
         }
         for (int k = 0; k < 2; k++) t.Cord(V(s.cx - leaf * 0.35f, high + 0.35f + 0.25f * k, from), V(s.cx - leaf * 1.7f, high + 0.35f + 0.25f * k, from), 0.022f, CityLooks.Dulse, 0.04f);
-        Ladder(t.g, V(s.cx + leaf * 0.98f, 0f, from - 0.72f), V(s.cx + leaf * 0.98f, high + 0.85f, from - 0.02f), 0.24f, 0.27f, high);
+        Ladder(t.r, t.g, V(s.cx + leaf * 0.98f, 0f, from - 0.72f), V(s.cx + leaf * 0.98f, high + 0.85f, from - 0.02f), 0.24f, 0.27f, high);
         t.Lamp(s.cx + leaf * 0.2f, high + 0.75f, from + 0.7f, 0.1f);
     }
 
-    public static void Ladder(Grown g, Vector3 foot, Vector3 top, float half, float every, float to)
+    public static void Ladder(KitRecipe r, Grown g, Vector3 foot, Vector3 top, float half, float every, float to)
     {
+        r.climbs.Add(new KitClimb("the ladder to the loft", Enumerable.Range(0, Mathf.FloorToInt((to + 0.05f) / every) + 1).Select(k => Vector3.Lerp(foot, top, k * every / (top.y - foot.y))), true));
         foreach (float x in new[] { -half, half }) GiantGrowth.Pole(g, foot + V(x, 0f, 0f), top + V(x, 0f, 0f), 0.042f, 3);
         for (float y = every; y <= to + 0.05f; y += every)
         {
@@ -262,7 +263,7 @@ public static class GiantRooms
             GiantGrowth.Net(g, (u, v) => V(s.cx + x - 0.6f + 1.2f * u, loft + 0.16f + 0.72f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * v)), 0.6f) * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * (0.12f + 0.76f * u))), 0.5f), z - 0.65f + 1.3f * v), 5, 5, 0.014f);
         }
         foreach (float y in new[] { 0.5f, 0.95f }) t.Cord(V(s.cx - 0.45f, loft + 0.1f + y, from), V(s.cx + 1.8f, loft + 0.1f + y, from), 0.045f, y > 0.6f ? CityLooks.Dulse : CityLooks.GreatRope, 0.06f);
-        Ladder(g, V(s.cx - 0.95f, 0f, ladder), V(s.cx - 0.95f, loft + 1.1f, from + 0.1f), 0.3f, 0.28f, loft);
+        Ladder(r, g, V(s.cx - 0.95f, 0f, ladder), V(s.cx - 0.95f, loft + 1.1f, from + 0.1f), 0.3f, 0.28f, loft);
         for (int k = 0; k < 3; k++) t.Lamp(s.cx + (k == 2 ? 0.9f : 0.25f), k == 2 ? 3.4f : 2.3f, new[] { 4f, 7f, 10.6f }[k], 0.17f, k == 0);
         t.In(V(s.cx + 1.32f, 0f, 2.9f), 0f, () => t.Bell(0f, 0f));
         Clear(r, s.cx - 0.55f, s.cx + 1.1f, 3.1f, 13.2f);

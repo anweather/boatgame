@@ -72,10 +72,12 @@ public sealed class KitStorey
 public sealed class KitClimb
 {
     public readonly string what;
+    public readonly bool crawled;
     public readonly List<Vector3> treads = new();
 
-    public KitClimb(string what, IEnumerable<Vector3> treads)
+    public KitClimb(string what, IEnumerable<Vector3> treads, bool crawled = false)
     {
+        this.crawled = crawled;
         this.what = what;
         this.treads.AddRange(treads);
     }

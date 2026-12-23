@@ -182,6 +182,7 @@ public sealed class TownWalked
     {
         public Source on;
         public string kind, name;
+        public bool crawled;
         public List<Vector3> treads;
 
         public Vector3 Foot => treads[0];
@@ -204,7 +205,7 @@ public sealed class TownWalked
         {
             if (s.recipe == null || s.name.StartsWith("children")) continue;
             foreach (var c in s.recipe.climbs)
-                if (c.treads.Count > 1) all.Add(new Climb { on = s, kind = "stair", name = c.what, treads = c.treads.Select(s.World).ToList() });
+                if (c.treads.Count > 1) all.Add(new Climb { on = s, kind = "stair", name = c.what, crawled = c.crawled, treads = c.treads.Select(s.World).ToList() });
             foreach (var (foot, head, _) in s.recipe.ladders) all.Add(Laddered(s, foot, head));
             var solids = s.recipe.All.Where(o => o.part >= 0).ToLookup(o => o.part);
             for (int p = 0; p < s.recipe.parts.Count; p++)
@@ -405,6 +406,8 @@ public sealed class TownWalked
         return s.Look(best);
     }
 
+    const float CrawlHigh = 0.8f, CrawlLeast = 0.6f;
+
     void Climbed(Climb c)
     {
         bool wrong = false;
@@ -417,7 +420,12 @@ public sealed class TownWalked
         if (!Wet(c) && !walk.Near(c.Foot, 0.8f, 0.45f, 0.35f).Any(q => q.reached)) Say(c.kind == "bridge" ? "its one end is not come to" : "its foot is not come to", c.Foot + Vector3.up * 0.5f, 6f);
         var heads = walk.Near(c.Head, 0.95f, c.kind == "bridge" ? 0.35f : 0.12f, 0.5f).Where(q => q.reached).ToList();
         var past = heads.Where(q => c.treads.Take(c.treads.Count - 1).All(t => new Vector2(t.x - q.at.x, t.z - q.at.z).magnitude > 0.2f || Mathf.Abs(t.y - q.at.y) > 0.05f)).ToList();
-        if (heads.Count == 0) Say(c.kind == "bridge" ? "its other end is not come to" : "its head is not come to" + Upto(c), c.Head + Vector3.up * 0.5f, 6.5f);
+        if (c.crawled)
+        {
+            float lies = walk.Near(c.Head, 1.2f, 0.35f, 0.6f).Count(q => q.source >= 0 && q.clear > CrawlHigh) * TownWalk.Cell * TownWalk.Cell;
+            if (lies < CrawlLeast) Say($"no room to crawl in at its head: {lies:0.0} m2", c.Head, 6f);
+        }
+        else if (heads.Count == 0) Say(c.kind == "bridge" ? "its other end is not come to" : "its head is not come to" + Upto(c), c.Head + Vector3.up * 0.5f, 6.5f);
         else if (past.Count * TownWalk.Cell * TownWalk.Cell < HeadLand) Say("no room to stand at its head", c.Head + Vector3.up * 0.5f, 5f);
         if (c.kind != "ladder")
         {
@@ -642,13 +650,13 @@ public sealed class TownWalked
     Vector3 Outward(KitRecipe r, Vector3 at, Vector3 from)
     {
         var out_ = at - from;
-        foreach (var s in r.storeys.Where(s => s.windows.Any(w => w.at == at)))
+        if (TownWalkMaker.StraightSided(key)) foreach (var s in r.storeys.Where(s => s.windows.Any(w => w.at == at)))
         {
             var walls = new[] { (at.x - s.lo.x, Vector3.left), (s.hi.x - at.x, Vector3.right), (at.z - s.lo.z, Vector3.back), (s.hi.z - at.z, Vector3.forward) };
             var (off, way) = walls.OrderBy(w => w.Item1).First();
             if (off > ByTheWall && s.hi.y - at.y < UnderTheTop) return Vector3.up;
             float wide = s.hi.x - s.lo.x, deep = s.hi.z - s.lo.z;
-            if (TownWalkMaker.StraightSided(key) && off < ByTheWall && Mathf.Max(wide, deep) > LongRoom * Mathf.Min(wide, deep)) return way;
+            if (off < ByTheWall && Mathf.Max(wide, deep) > LongRoom * Mathf.Min(wide, deep)) return way;
         }
         out_.y = 0f;
         return out_.normalized;

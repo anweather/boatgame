@@ -285,7 +285,7 @@ public static class GiantLandingYards
         {
             var way = new Vector2(Mathf.Cos(turn * Mathf.Deg2Rad), -Mathf.Sin(turn * Mathf.Deg2Rad));
             for (float d = -half - 0.2f; d <= half + 0.2f; d += 0.4f)
-                if (p.Off(at + way * d) < 0.25f || p.OffWalls(at + way * d) < 0.3f || p.OffRopes(at + way * d) < 0.1f) return false;
+                if (p.Off(at + way * d) < 0.25f || p.OffWalls(at + way * d) < 0.3f || p.OffRopes(at + way * d) < 0.1f || p.buildings.Any(b => GiantLandingKit.OffSteps(b, at + way * d, height) < 0.85f)) return false;
             return true;
         }
         foreach (var (x, z, turn, half) in Racks)
@@ -295,8 +295,10 @@ public static class GiantLandingYards
         }
         foreach (var (x, z, turn, half, what) in Lines)
         {
-            var at = new Vector2(x, z);
-            if (!Whole(at, turn, half)) continue;
+            var way = new Vector2(Mathf.Cos(turn * Mathf.Deg2Rad), -Mathf.Sin(turn * Mathf.Deg2Rad));
+            var tries = Enumerable.Range(0, 17).Select(k => new Vector2(x, z) + way * (0.4f * (k / 2 + k % 2) * (k % 2 == 0 ? 1f : -1f))).Where(q => Whole(q, turn, half)).ToList();
+            if (tries.Count == 0) continue;
+            var at = tries[0];
             var low = Ground(height, at, turn);
             lay(what == 2 ? Washing(40 + n++, half, low) : Drying(40 + n++, half, low, what == 1), at, turn, 0.6f);
         }
