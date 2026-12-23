@@ -409,12 +409,14 @@
      "name": "The sun's path and the day",
      "what": "The sun by place and hour, night sweeping round the world (W21, D57).",
      "level": 3,
-     "why": "Built and checked by its own tests; no reference compared beyond the dusk length.",
+     "why": "Does what the real one does: the sun is an hour on for every 10 km east and its height goes by the latitude, exact and the same for every crew, so time tells place here as it did for sailors. But nothing aboard or ashore keeps home's hour, so nobody can notice; and there are no seasons.",
      "evidence": [
       "docs/design/adr/0057-the-world-has-warmth-and-the-sun-by-place.md",
-      "docs/design/adr/0015-the-day-runs-by-the-clock-and-the-night-sky-is-fixed.md"
+      "docs/design/adr/0015-the-day-runs-by-the-clock-and-the-night-sky-is-fixed.md",
+      "world-2026-12-23-drachinifel-longitude.md",
+      "#1670"
      ],
-     "checked": "built"
+     "checked": "read"
     },
     {
      "id": "rainbows",
@@ -1816,11 +1818,14 @@
      "name": "The chart",
      "what": "What the crew has found, drawn to fill the cloth (Scripts/Chart/, Play/ChartSheet).",
      "level": 3,
-     "why": "Built and tested; not compared with a reference.",
+     "why": "Draws itself from what the crew has seen, measured in days' sail as old navigators did, and is never wrong. It also ends the crew's track in an arrowhead within 400 m of her true place, so nobody aboard ever has to work out where she is, which was the navigator's whole craft; whether it may ever be wrong is the user's to say (#228).",
      "evidence": [
-      "unity/Assets/Boat/Scripts/Chart/CLAUDE.md"
+      "unity/Assets/Boat/Scripts/Chart/CLAUDE.md",
+      "world-2026-12-23-drachinifel-longitude.md",
+      "#1670",
+      "#228"
      ],
-     "checked": "built"
+     "checked": "read"
     },
     {
      "id": "star-compass",
@@ -1839,9 +1844,11 @@
      "name": "The sun and the pole star",
      "what": "Sunrise in the east, the pole star and its pointers (Sky.SunRiseAndSet).",
      "level": 3,
-     "why": "Level with the wayfinding lesson.",
+     "why": "Level with the wayfinding lesson for holding a heading. The star also stands as high as the latitude, to half a degree all night, as sailors used it to find their island's row, but nothing a hand holds can measure it.",
      "evidence": [
-      "world-2026-12-15-ted-ed-polynesian-wayfinding.md"
+      "world-2026-12-15-ted-ed-polynesian-wayfinding.md",
+      "world-2026-12-23-drachinifel-longitude.md",
+      "#1670"
      ],
      "checked": "read"
     },
@@ -1861,10 +1868,24 @@
      "name": "Signs of land",
      "what": "Birds, cloud caps and drift that say land is near.",
      "level": 2,
-     "why": "Birds and cloud caps are there; nothing floats off an island to say it is near (tested, waiting for Unity).",
+     "why": "Birds and cloud caps are there; nothing floats off an island to say it is near (tested, waiting for Unity). The sea's floor is no sign either: it rises only in the last 160 to 220 m, where sailors found it a day out, and the lead line is not built.",
      "evidence": [
       "world-2026-12-15-ted-ed-polynesian-wayfinding.md",
-      "#1127"
+      "#1127",
+      "world-2026-12-23-drachinifel-longitude.md"
+     ],
+     "checked": "read"
+    },
+    {
+     "id": "harbour-lights",
+     "name": "Lights that say which place it is",
+     "what": "What a town, a village or a harbour shows over dark water, and how a crew tells one from another (CitySkyline, CityNights, FarLights.shader, Village).",
+     "level": 1,
+     "why": "A town's lamps and windows show from 12 km and the village's fire from 2.7, but all nine towns burn the same three oranges though each guide gives its own night, no harbour has a light of its own, and the lamps of the bone and chalk towers are not lit.",
+     "evidence": [
+      "world-2026-12-23-drachinifel-longitude.md",
+      "#1671",
+      "docs/design/cities/README.md"
      ],
      "checked": "read"
     },

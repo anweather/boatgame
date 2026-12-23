@@ -117,10 +117,10 @@
   "question": "should rain wet the islands and the things built on them before your eyes, each stuff by how porous it is (earth and wood darken, stone turns glossy), and dry after?",
   "where": "unity",
   "batch": "",
-  "status": "running",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "answered",
+  "verdict": "Yes: wet stone, puddles and the lamps lying in them sell the rain",
+  "result": "Each stuff wets by how porous it is, dry under caps and eaves; the market in a shower is the best picture. About two fifths more work a pixel, not measured on a graphics card. Behind -towns-in-the-rain.",
+  "path": "docs/design/studies/towns-in-the-rain/README.md",
   "tags": [
    "rain"
   ]
@@ -622,10 +622,10 @@
   "question": "would a village readying for a storm (boats hauled up and turned over, washing in, nets carried in, doors shut) tell a crew on the water a storm is coming, and from how far?",
   "where": "unity",
   "batch": "",
-  "status": "running",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "answered",
+  "verdict": "Yes, by one great sign: a black and white storm sail over the village's tree; the small signs never reach a boat",
+  "result": "The sail is 31 by 15 pixels from 1 km by day and by night, and means only this: up, come home; down, too late. Ashore the hour itself is worth having: 24 people haul, lash, call the children in, and one waits on the dock for you. Turned boats, bare lines and shut doors are lost by 250 m.",
+  "path": "docs/design/studies/1153-before-the-storm/README.md",
   "tags": [
    "village-signs"
   ]
@@ -1072,10 +1072,10 @@
   "question": "once a crew has seen an island up close, can they pick it out again from 5, 10 and 20 km by its far outline, or do our islands all read as the same low green lump?",
   "where": "unity",
   "batch": "",
-  "status": "running",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "answered",
+  "verdict": "Partly from 5 km, hardly from 10, not at all from 20; one mark on each skyline helps",
+  "result": "Three in five of the bigger islands are one low hump with nothing to know them by, even from 1 km. With a mark (a leaning tooth, an arch, a great tree alone) half of them have something out to 7 km. Past 12 km the game draws another island than the one you reach: that is now a task.",
+  "path": "docs/research/experiments/1274-outlines/README.md",
   "tags": [
    "island-outlines"
   ]
@@ -1666,10 +1666,10 @@
   "question": "would cliffs worn by a run of falling rock (hard and soft layers, cracks that cut them into blocks, what is undercut breaking off and piling at the foot) read as real rock from a boat and from right under them, where now they read as draped cloth? (the user, with a friend's picture)",
   "where": "outside",
   "batch": "",
-  "status": "running",
-  "verdict": "",
-  "result": "",
-  "path": "",
+  "status": "answered",
+  "verdict": "Yes, take it: it is the falling that makes a cliff read as rock, not the wear",
+  "result": "A wall cut by its own cracks and worn by thirty thousand falls reads as real rock from a boat, at anchor and from its foot; the falls' sizes come out as in studies of real cliffs. 95 s and 1.6 GB a wall, so made beforehand. Next: the whole Evening Door, and a faster way for every island (#1660).",
+  "path": "docs/research/experiments/1661-cliffs-that-break/README.md",
   "tags": [
    "cliffs"
   ]
@@ -1719,6 +1719,35 @@
   "tags": [
    "two-hands",
    "crew-roles"
+  ]
+ },
+ {
+  "issue": 1670,
+  "theme": "world",
+  "question": "could a crew find where they are from our sky alone (how far north or south by how high the pole star stands, how far east or west by how much sooner the sun comes up than at home), near enough to raise a far island, and is it a pleasure for two, where now the chart's arrow always tells them?",
+  "where": "outside",
+  "batch": "",
+  "status": "queued",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "sun-and-pole-star",
+   "the-chart"
+  ]
+ },
+ {
+  "issue": 1671,
+  "theme": "world",
+  "question": "on a dark night, would a crew know which of the nine towns they have raised by its lights alone, each lit as its own guide says (rings of lamps up the black cone with a fire on top, an amber grid on the salt, every lamp doubled among the stilts), where now all nine burn the same three oranges?",
+  "where": "outside",
+  "batch": "",
+  "status": "running",
+  "verdict": "",
+  "result": "",
+  "path": "",
+  "tags": [
+   "harbour-lights"
   ]
  }
 ]
