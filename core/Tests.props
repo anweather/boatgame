@@ -23,6 +23,7 @@
   <Import Project="GameModules.props" />
 
   <ItemGroup>
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/EveningLightTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/SaveFolderTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/SeededTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/LowWorkTests.cs" Project="world" />
@@ -96,9 +97,18 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/FogAsItWasTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/GlowLookTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/SkyDeepTests.cs" Project="sky" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/CloudFluffAndSeaTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/CloudGoldTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/CloudRimTests.cs" Project="sky" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/SunsetBlueTests.cs" Project="sky" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/AfterglowTests.cs" Project="sky" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/SkyLooksTests.cs" Project="sky" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/CloudsLightTests.cs" Project="sky" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/CloudNeedsTests.cs" Project="sky" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/ShadeKeptTests.cs" Project="sky" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/MoonSilverTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/CirrusGridTests.cs" Project="sky" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/CirrusWispsTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/WeatherByHeatTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/AfternoonStormsMeasureTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/AfternoonStormsTests.cs" Project="sky" />
@@ -199,6 +209,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/GameSeedCityTests.cs" Project="islandmaker" Why="it uses CityPlanTests and CityThemesTests" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Measure/PassageTests.cs" Project="measure" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/PassageStudyTests.cs" Project="player" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Free/AllLooksTests.cs" Project="integration.free" Why="one switch asks the sky's and the sea's looks alike (world, sky, sea)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Free/FreeOfThePlanTests.cs" Project="integration.free" Why="the far view, the sky and the sea built and run on their faces without the islands' plan (world, air, far, sky, sea; R40)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Save/SaveGameTests.cs" Project="integration.save" Why="every save version loads to the same snapshot of the islands, the world's shape, the pace, the boats, the cities and the chart (landplan, far, sky, boatplan, islandmaker, chart)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Save/OldSavesOnTheGrownHomeTests.cs" Project="integration.save" Why="an old save lifted onto the grown home island (save, landplan)" />
@@ -259,6 +270,8 @@
     <BoatTest Include="$(Game)Sky/Tests/WeatherTests.cs" Project="sky" />
     <BoatTest Include="$(Game)Sky/Tests/WorldWrapTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/BreakingCrestsTests.cs" Project="sea" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/FoamTornTests.cs" Project="sea" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SeaGlowTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SeaLookTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SeaDangersTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/WaterlinePlanTests.cs" Project="sea" />
@@ -268,6 +281,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SeaSeamTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/WaveOwnersTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SeaSampleManyTests.cs" Project="sea" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SeaBlueTests.cs" Project="sea" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/UnderTealTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SeaDriftTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SolidTrunksTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/StormSwellTests.cs" Project="sea" />

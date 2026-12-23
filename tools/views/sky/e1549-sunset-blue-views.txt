@@ -1,0 +1,13 @@
+# #1549: the blue kept in a low sun's sky (-sunset-blue): the sun about 8, 3, 1, 0 and -3 degrees up in fair dry air, across from it and away, and noon to show it unchanged. Seed 1.
+# name  hour  place  yaw  pitch  fov  weather  with  near
+sun8-across  17.47  home:2500,2  sun+90  15  70  humidity=0.3,overcast=0.1,cirrus=0  - -
+sun8-away  17.47  home:2500,2  sun+180  15  70  humidity=0.3,overcast=0.1,cirrus=0  - -
+sun3-across  17.87  home:2500,2  sun+90  15  70  humidity=0.3,overcast=0.1,cirrus=0  - -
+sun3-away  17.87  home:2500,2  sun+180  15  70  humidity=0.3,overcast=0.1,cirrus=0  - -
+sun1-across  18.03  home:2500,2  sun+90  15  70  humidity=0.3,overcast=0.1,cirrus=0  - -
+sun1-away  18.03  home:2500,2  sun+180  15  70  humidity=0.3,overcast=0.1,cirrus=0  - -
+sun0-across  18.11  home:2500,2  sun+90  15  70  humidity=0.3,overcast=0.1,cirrus=0  - -
+sun0-away  18.11  home:2500,2  sun+180  15  70  humidity=0.3,overcast=0.1,cirrus=0  - -
+sunset-across  18.35  home:2500,2  sun+90  15  70  humidity=0.3,overcast=0.1,cirrus=0  - -
+sunset-away  18.35  home:2500,2  sun+180  15  70  humidity=0.3,overcast=0.1,cirrus=0  - -
+noon-across  12  home:2500,2  sun+90  15  70  humidity=0.3,overcast=0.1,cirrus=0  - -

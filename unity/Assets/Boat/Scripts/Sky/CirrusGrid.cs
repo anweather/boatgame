@@ -1,15 +1,15 @@
 using UnityEngine;
 
-// Where the combed cirrus's streaks lie (experiment #1491): the grid of streaks is laid along the wind aloft, the steering wind turned Sheared off it, and every size in it divides Period, so the cirrus's drift can be given in the grid's own frame wrapped at Period (Offset) and the streaks never jump when the clouds' own drift wraps at the map's 120 km; SkyCommon.hlsl CombedCirrus reads it as _CirrusGrid (the drift along and across, then the way along).
+// Where the combed cirrus's wisps lie (experiment #1491): the grid of wisps is laid the way their tails trail, back against the wind aloft, which is the steering wind turned Sheared off it, far enough that a crew looking at the sun set down the trade wind sees them lie across the sky and not end on. Every size in it divides Period, so the cirrus's drift can be given in the grid's own frame wrapped at Period (Offset) and the wisps never jump when the clouds' own drift wraps at the map's 120 km; SkyCommon.hlsl CombedCirrus reads it as _CirrusGrid (the drift along and across, then the way along).
 public static class CirrusGrid
 {
-    public const float Sheared = 0.6f, Period = 360000f;
+    public const float Sheared = 1.15f, Period = 360000f;
 
     public static Vector2 Along(Vector2 steering)
     {
         var w = steering.sqrMagnitude > 1e-12f ? steering.normalized : new Vector2(1f, 0f);
         float c = Mathf.Cos(Sheared), s = Mathf.Sin(Sheared);
-        return new Vector2(w.x * c - w.y * s, w.x * s + w.y * c);
+        return new Vector2(w.y * s - w.x * c, -w.x * s - w.y * c);
     }
 
     public static Vector2 Offset(Vector2 along, double x, double z)

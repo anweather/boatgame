@@ -8,6 +8,7 @@
 float4 _UnderColor;
 float4 _UnderSun;
 float _UnderGlow;
+float _UnderTeal;
 
 float UnderHash(float2 p)
 {
@@ -44,6 +45,8 @@ float UnderRays(float3 dir, float time)
 
 static const float WaterBends = 1.333;
 static const float GlowWide = 5.0, GlowWideBright = 1.2, GlowCore = 60.0, GlowCoreBright = 3.0;
+static const float TealGlowWide = 2.2, TealGlowWideBright = 2.2, TealUpBright = 3.2, TealBroad = 1.4, TealBroadBright = 3.2;
+static const float3 TealLitTint = float3(0.97, 1.15, 1.02), TealDeepTint = float3(0.87, 0.92, 1.07);
 
 float3 UnderSunSeen()
 {
@@ -55,10 +58,14 @@ float3 UnderWater(float3 dir, float time)
 {
     float up = dir.y;
     float3 level = _UnderColor.rgb;
-    float3 water = level * (up > 0.0 ? lerp(1.0, 2.4, smoothstep(0.0, 0.9, up)) : lerp(1.0, 0.06, smoothstep(0.0, 0.85, -up)));
+    float3 water = level * (up > 0.0 ? lerp(1.0, lerp(2.4, TealUpBright, saturate(_UnderTeal)), smoothstep(0.0, 0.9, up)) : lerp(1.0, 0.06, smoothstep(0.0, 0.85, -up)));
     float toward = saturate(dot(dir, UnderSunSeen()));
-    float glow = (pow(toward, GlowWide) * GlowWideBright + pow(toward, GlowCore) * GlowCoreBright) * saturate(_UnderSun.y * 3.0) * _UnderGlow;
-    return water + level * float3(1.4, 2.0, 1.8) * (UnderRays(dir, time) + glow);
+    float teal = saturate(_UnderTeal);
+    float glow = (pow(toward, lerp(GlowWide, TealGlowWide, teal)) * lerp(GlowWideBright, TealGlowWideBright, teal) + pow(toward, GlowCore) * GlowCoreBright) * saturate(_UnderSun.y * 3.0) * _UnderGlow;
+    float lightHere = saturate(up * 0.7 + toward * 0.6) * saturate(_UnderGlow * 1.5);
+    water *= lerp(1.0, lerp(TealDeepTint, TealLitTint, lightHere), teal);
+    glow += pow(toward, TealBroad) * TealBroadBright * saturate(up + 0.3) * saturate(_UnderSun.y * 3.0) * _UnderGlow * teal;
+    return water + level * lerp(float3(1.4, 2.0, 1.8), float3(1.2, 2.2, 1.9), teal) * (UnderRays(dir, time) + glow);
 }
 
 #endif
