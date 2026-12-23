@@ -17,7 +17,7 @@ public sealed class TalkSaid
     public int to = -1;
     public readonly List<int> heard = new(), words = new(), murmur = new();
 
-    public List<MurmurBeat> Beats => Murmur.Of(line);
+    public List<MurmurBeat> Beats => Murmur.Said(line);
 
     public override string ToString() => $"{line.who.name} to {to}: {line}";
 }

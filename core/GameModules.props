@@ -32,6 +32,7 @@
     <GameModuleFile Include="$(Game)World/FreakWaves.cs"                                 Module="world" />
     <GameModuleFile Include="$(Game)World/GameDay.cs"                                    Module="world" />
     <GameModuleFile Include="$(Game)World/HeldGlow.cs"                                   Module="world" />
+    <GameModuleFile Include="$(Game)World/Hums.cs"                                       Module="world" />
     <GameModuleFile Include="$(Game)World/HurryStretch.cs"                               Module="world" />
     <GameModuleFile Include="$(Game)World/IceBay.cs"                                     Module="world" />
     <GameModuleFile Include="$(Game)World/IceBody.cs"                                    Module="world" />
@@ -924,6 +925,7 @@
     <GameModuleFile Include="$(Game)City/Game/HomePosts.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeVillageAlive.cs"                       Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeVillageLaid.cs"                        Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/TalkHum.cs"                                Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TalkTowns.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/TalkTownsHome.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Look/CityBlocks.cs"                             Module="city" />
@@ -971,6 +973,7 @@
     <GameModuleFile Include="$(Game)Play/ViewClear.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Sound/AskedRecipes.cs"                               Module="sound" />
     <GameModuleFile Include="$(Game)Sound/DeedRecipes.cs"                                Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/HumMade.cs"                                    Module="sound" />
     <GameModuleFile Include="$(Game)Sound/LoopPitch.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Maker.cs"                                      Module="sound" />
     <GameModuleFile Include="$(Game)Sound/Muffle.cs"                                     Module="sound" />
