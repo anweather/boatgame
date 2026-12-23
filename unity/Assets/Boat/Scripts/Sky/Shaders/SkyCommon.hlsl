@@ -1209,9 +1209,11 @@ float RaysShown(float3 sun)
 float _MoonSilver;
 static float Silver = 0.0;
 static const float SilverInk = 0.002, SilverWhite = 0.4;
+static const float3 SilverInkDeep = float3(0.05, 0.1, 1.0), SilverInkLight = float3(0.1, 0.215, 1.0);
+static const float SilverDull = 12.0, SilverInkLightFrom = 0.012;
 static const float SilverDeep = 0.16, SilverHighest = 0.55, SilverLineFalls = 20.0, SilverRound = 0.8, SilverRoundFalls = 9.0, SilverHalo = 1.2, SilverHaloFalls = 30.0;
-static const float SilverBody = 0.18, SilverBase = 0.55, SilverSkin = 1.1, SilverSeeps = 0.5, SilverSeepsLess = 0.3, SilverFormShows = 0.12, SilverThin = 1.9, SilverThick = 0.6, SilverMost = 0.42;
-static const float SilverFacing = 1.1, SilverFringe = 6.0, SilverFringeFocus = 7.0, SilverBurn = 60.0, SilverBurnFocus = 50.0;
+static const float SilverBody = 0.15, SilverBase = 0.55, SilverSkin = 1.1, SilverSeeps = 0.42, SilverSeepsLess = 0.4, SilverFormShows = 0.12, SilverThin = 1.9, SilverThick = 0.6, SilverMost = 0.42;
+static const float SilverFacing = 0.85, SilverFringe = 6.0, SilverFringeFocus = 7.0, SilverBurn = 60.0, SilverBurnFocus = 50.0;
 
 float3 Silvered(float3 c)
 {
@@ -1219,7 +1221,8 @@ float3 Silvered(float3 c)
     float t = saturate(log2(max(lum, 1e-6) / SilverInk) / log2(SilverWhite / SilverInk));
     float3 hue = float3(0.05 + 0.35 * pow(t, 2.4), 0.13 + 0.42 * pow(t, 1.6), 1.0);
     hue = lerp(hue, float3(1.0, 0.98, 0.93), smoothstep(SilverWhite, 1.0, lum));
-    return lerp(c, hue * (lum / dot(hue, Lum)), Silver);
+    float dull = saturate((1.0 - c.b * dot(hue, Lum) / max(lum, 1e-6)) * SilverDull);
+    return lerp(c, hue * (lum / dot(hue, Lum)), Silver * dull);
 }
 
 float3 SilverSky(float3 d, float3 moon, float3 c)
@@ -1227,7 +1230,9 @@ float3 SilverSky(float3 d, float3 moon, float3 c)
     float up = saturate(d.y), away = acos(clamp(dot(d, moon), -1.0, 1.0));
     float share = lerp(SilverDeep * lerp(1.0, SilverHighest, up), 1.0, exp(-up * SilverLineFalls))
         + SilverRound * exp(-away * SilverRoundFalls) + SilverHalo * exp(-away * SilverHaloFalls);
-    return Silvered(c * lerp(1.0, share, Silver));
+    float lum = dot(c, Lum) * share;
+    float3 ink = lerp(SilverInkDeep, SilverInkLight, saturate(lum / SilverInkLightFrom));
+    return lerp(c, ink * (lum / dot(ink, Lum)), Silver);
 }
 
 float3 SilverCloud(float mu, float od, float local, float dens, float3 moonlight)
