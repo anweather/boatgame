@@ -84,7 +84,7 @@ public static class InlandPlants
         var near = new Dictionary<long, List<int>>();
         List<Vector2> spots = null;
         int cells = Mathf.FloorToInt(half * 2f / Cell), most = Laying.Most(plan, Most);
-        var all = new List<Laying.Cell>(Laying.Cells(plan, half, cells, Cell));
+        var all = laid.CellsBetween(cells, Cell, Lowest, float.MaxValue);
         var found = new Piece[all.Count];
         var stands = new bool[all.Count];
         spots = BeachPlants.WashUpSpots(plan, GroundAt);

@@ -8,6 +8,7 @@ public static class BeachPlants
 
     public const float Cell = 1.5f, WashUpAt = 1f, WashedUpBelow = 0.05f, WashUpSpotClear = 0.6f, SeaForSure = 3f, WashedUpClear = 0.25f, WrackBand = 0.08f, AboveWrack = 0.4f, UprightFrom = 0.62f;
     public const float VineGreenLow = 0.3f, VineGreenHigh = 0.85f, OnSand = 0.5f, GrassGreenAtMost = 0.2f, ClearOfStem = 1.5f;
+    public const float LowestGrown = 0.5f, HighestGrown = 6f;
     public const int Most = 6000;
 
     public struct Piece
@@ -91,7 +92,7 @@ public static class BeachPlants
         var spots = WithinReach.Of(WashUpSpots(plan, Ground), WashUpSpotClear);
         var stems = WithinReach.Of(clearOf, ClearOfStem);
         int cells = Mathf.FloorToInt(half * 2f / Cell), most = Laying.Most(plan, Most);
-        var all = new List<Laying.Cell>(Laying.Cells(plan, half, cells, Cell));
+        var all = laid.CellsBetween(cells, Cell, LowestGrown, HighestGrown);
         var found = new Piece[all.Count];
         var stands = new bool[all.Count];
         GridRows.Each(all.Count, k =>
@@ -99,7 +100,7 @@ public static class BeachPlants
             int cx = all[k].x, cz = all[k].z, index = all[k].index;
             var local = new Vector2(-half + (cx + 0.5f + (U(plan, index, 1) - 0.5f) * 0.9f) * Cell, -half + (cz + 0.5f + (U(plan, index, 2) - 0.5f) * 0.9f) * Cell);
             float h = Ground(local);
-            if (h < 0.5f || h > 6f) return;
+            if (h < LowestGrown || h > HighestGrown) return;
             var normal = laid.Normal(local);
             if (normal.y < UprightFrom) return;
             if (!Choose(laid, local, h, normal, U(plan, index, 3), out var kind)) return;

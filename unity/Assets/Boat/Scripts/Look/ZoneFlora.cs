@@ -82,10 +82,14 @@ public static class ZoneFlora
         int cells = Mathf.FloorToInt(plan.half * 2f / Cell), total = cells * cells;
         int stride = Stride(total);
         int offset = (int)(U(plan, 1, 0) * total);
+        var blocks = new HeightBlocks(heights, n);
+        var cellOnTheGrid = Vector2.one * (Cell / step);
         for (int k = 0; k < total; k++)
         {
             int index = (int)((offset + (long)k * stride) % total);
             int cx = index % cells, cz = index / cells;
+            var corner = new Vector2(cx * Cell / step, cz * Cell / step);
+            if (!blocks.May(corner, corner + cellOnTheGrid, LandLook.HighWaterLowest + AboveWater, float.MaxValue)) continue;
             var local = new Vector2(-plan.half + (cx + 0.5f + (U(plan, 2, index) - 0.5f) * 0.9f) * Cell, -plan.half + (cz + 0.5f + (U(plan, 3, index) - 0.5f) * 0.9f) * Cell);
             if (!Choose(g, local, U(plan, 4, index), out var kind)) continue;
             counts.TryGetValue(kind, out int had);
