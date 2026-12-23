@@ -945,7 +945,7 @@ float FloorDensity(float3 q, float up, float far, float whole, out float local)
     FloorSunk = sinks * (1.0 - whole);
     roof += ragged * FloorPuffs - sinks;
     local = 0.9;
-    return saturate(open * 2.0 + 1.0) * smoothstep(0.0, 160.0, up) * (1.0 - smoothstep(roof - FloorSoft - far * 0.002, roof, up)) * FloorDense;
+    return saturate(open * 2.0 + 1.0) * smoothstep(0.0, 160.0, up) * (1.0 - smoothstep(roof - FloorSoft - far * 0.002 - 150.0 * smoothstep(FloorLevelFrom, FloorLevelTo, far), roof, up)) * FloorDense;
 }
 
 float3 Steps3(float3 a, float3 b, float3 c, float at)
@@ -972,11 +972,12 @@ float3 FloorLight(float3 q, float up, float dist, float3 sun, float3 sunHere)
     float open = 1.0 - smoothstep(0.0, 0.5, hidden);
     float noon = smoothstep(0.15, 0.4, sun.y);
     float lit = saturate(smoothstep(0.2, 0.8, high) * smoothstep(0.4, 0.95, facing) * 0.95 + relief * 0.5 + puff * 0.35);
-    float crown = smoothstep(0.55, 0.85, high + puff * 0.4) * smoothstep(0.8, 0.97, facing + relief * 0.25) * saturate(0.6 + puff * 1.5 + relief * 2.0);
-    float3 day = Steps3(float3(0.035, 0.05, 0.088), float3(0.12, 0.147, 0.195), float3(0.3, 0.336, 0.39), lit) * (1.0 + 0.8 * puff + 0.5 * relief) + crown * float3(0.7, 0.68, 0.63);
-    float gilt = saturate(smoothstep(-0.12, 0.62, facing + relief * 0.7) * lerp(0.35, 1.0, open) + puff * 0.2);
+    float crown = smoothstep(0.55, 0.85, high + puff * 0.4) * smoothstep(0.8, 0.97, facing + relief * 0.25) * saturate(0.55 + puff * 1.6 + relief * 2.4);
+    float3 day = Steps3(float3(0.035, 0.05, 0.088), float3(0.092, 0.115, 0.157), float3(0.25, 0.283, 0.335), lit) * (1.0 + 0.8 * puff + 0.5 * relief) + crown * float3(0.7, 0.68, 0.63);
+    float gilt = saturate(smoothstep(-0.12, 0.62, facing + relief * 0.7) * lerp(0.35, 1.0, open) + puff * 0.55 - 0.03);
     float3 shade = lerp(float3(0.045, 0.04, 0.065), float3(0.1, 0.085, 0.125), saturate(high + puff * 0.8));
-    float3 low = Steps3(shade, float3(0.27, 0.18, 0.13), float3(0.8, 0.53, 0.27), gilt);
+    float3 ember = lerp(float3(1.12, 0.86, 0.66), 1.0, smoothstep(0.02, 0.11, sun.y));
+    float3 low = Steps3(shade, float3(0.27, 0.18, 0.13) * ember, float3(0.82, 0.54, 0.27) * ember, gilt);
     return lerp(low, day, noon);
 }
 
